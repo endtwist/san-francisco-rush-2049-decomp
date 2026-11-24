@@ -1,18 +1,12 @@
 /*
- * option_default_get — default value of option byte n.
+ * option_default_get — default value of an option.
  *
- * Returns the built-in default (0..69) for option selectors 0..40. Option
- * 9 defaults to 1 when the word at 0x80000300 (the console's TV type) is
- * 0. A selector above 40 falls off the end without returning a value.
+ * Returns the built-in default (0..69) for the option selectors 0 to 40. Option 9 defaults to 1 on a console whose TV type
+ * (osTvType) is 0. A selector outside 0 to 40 returned no value in the original (it fell off the end); here it returns -1.
  *
  * ROM: 0x800CCB40 (396 bytes)
- * Native: the defaults are a table indexed by the selector (0 to 40); option 9 is 1 on a console whose TV type word (osTvType) is 0.
- * A selector outside 0 to 40 returned no value in the original (it fell off the end); here it returns -1.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-
-s8 pp_option_default_get(s32 selector);
 
 s8 pp_option_default_get(s32 selector)
 {
@@ -32,11 +26,3 @@ s8 pp_option_default_get(s32 selector)
     }
     return defaults[selector];
 }
-
-PPRet pp_thunk_option_default_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_option_default_get((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_option_default_get = { "option_default_get", 0x800CCB40u, "i", 'i', 8, pp_thunk_option_default_get, 'g' };

@@ -15,27 +15,12 @@
  */
 #include "boot.h"
 
-extern const PPPortInfo pp_info_title_pos_calc;   /* title_pos_calc.c: native */
-extern const PPPortInfo pp_info_viewport_setup;   /* viewport_setup.c: native */
-
-static const PPPortInfo *const g_boot_hand[] = {
-    &pp_info_viewport_setup, &pp_info_title_pos_calc, NULL
-};
-
-const PPPortInfo *const *hand_boot_register(void) { return g_boot_hand; }
-
-extern const PPPortInfo *const boot_os_entries[];
-extern const PPPortInfo *const boot_inflate_entries[];   /* boot_inflate.c: the DEFLATE decoder */
-
 void boot_install(void)
 {
     static int done;
     if (done) return;
     done = 1;
     pp_rt_init();                       /* production: installs the merged hand table first */
-    pp_hand_add_list_from("game/boot/boot_adapters.c boot_install: g_boot_hand", g_boot_hand);
-    pp_hand_add_list_from("game/boot/boot_inflate.c boot_inflate_entries", boot_inflate_entries);
-    pp_hand_add_list_from("game/boot/boot_os.c boot_os_entries", boot_os_entries);
     boot_overlay_install();
     boot_online_install();              /* NEW, opt-in: nothing unless the online option is on */
 }

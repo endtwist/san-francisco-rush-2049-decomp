@@ -1,29 +1,18 @@
 /*
  * profile_colour_set — stores the car colour in the profile's current mode block.
  *
- * Takes a profile handle and a colour value. The mode byte at +71 picks the
- * block: the colour byte is +78 for modes 0-3, +98 for mode 6, +114 for mode 4
- * and +134 for mode 5; other modes do nothing. If the byte already holds the
- * value the function returns. Otherwise it writes it, recomputes the block's
- * checksum word (over 16, 12, 16 or 8 bytes) and marks the block dirty in the
- * pak note (20, 16, 20 or 12 bytes).
- *
- * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock (the note image, native/nat_profile_blk.h); the checksum is the native pp_pak_block_checksum over the block bytes and the dirty range is the N64 address of the block member, passed with the note handle to pak_note_mark_dirty (a registry call: the harness checks its arguments; a null link or a range outside the note image is a fault).
- *
+ * Takes a profile handle and a colour value. The profile's mode picks the group: the race group for modes 0-3, the battle group for
+ * mode 6, the stunt group for mode 4 and the other group for mode 5; other modes do nothing. If the group's colour byte already
+ * holds the value the function returns. Otherwise it writes it, recomputes the group's checksum word (over 16, 12, 16 or 8 bytes)
+ * and marks the group dirty in the pak note (20, 16, 20 or 12 bytes, from the checksum word). A null link is a fault.
  *
  * ROM: 0x800CDCAC (316 bytes)
  */
 
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_profile_blk.h"
-#include "rom_calls.h"
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
-
-void pp_profile_colour_set(ProfileRef *handle, u8 value);
 
 void pp_profile_colour_set(ProfileRef *handle, u8 value)
 {
@@ -68,11 +57,3 @@ void pp_profile_colour_set(ProfileRef *handle, u8 value)
             break;
     }
 }
-
-PPRet pp_thunk_profile_colour_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_profile_colour_set((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (u8)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_profile_colour_set = { "profile_colour_set", 0x800CDCACu, "ii", 'v', 32, pp_thunk_profile_colour_set, 'g' };

@@ -34,7 +34,6 @@
 #include "boot_platform.h"
 #include "native/nat_queues.h"
 #include <stdbool.h>
-#include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_lock_ids.h"

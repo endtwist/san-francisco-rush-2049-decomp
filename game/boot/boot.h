@@ -10,7 +10,7 @@
  * task goes to a hook and osViSwapBuffer goes to the present hook. Everything else (the
  * boot, idle and main threads, the scheduler, the loader, sim and game threads, the game loop
  * and what it calls) is game code, called directly. The spine is boot_spine.c, the scheduler
- * boot_sched.c; boot_adapters.c installs the registry tables that remain.
+ * boot_sched.c; boot_adapters.c installs the remaining hand tables.
  *
  * ROM: none (C helper)
  */
@@ -49,7 +49,6 @@ typedef struct {
 int  boot_run(const BootConfig *cfg);
 /* install the boot hand entries (also done by boot_run) */
 void boot_install(void);
-const PPPortInfo *const *hand_boot_register(void);
 /* the ONLINE screens (boot_online.c; NEW, not original behaviour): off unless
  * boot_online_set(1) is called before boot_run; boot_install() runs boot_online_install() */
 extern int boot_online_on;

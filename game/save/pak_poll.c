@@ -1,49 +1,24 @@
 /*
  * pak_poll — polls the four controller ports for pak changes.
  *
- * Returns at once while the pak system is off (0x8011EAE0). Otherwise,
- * under the pak lock, it visits each port (skipping all but the port
- * currently showing an error, 0x8011EAE8, when there is one). A port with
- * no controller, no pak or a changed pak has its notes closed and its
- * record reset. A newly inserted pak is set up with osPfsInitPak, retried
- * through the error callback at 0x80144008 (codes 10 to 13, with
- * osPfsRepairId); when there is no memory pak it tries osMotorInit and
- * records a Rumble Pak (record +6). Errors are mapped with pak_err_map
- * into record +116. The pak's 32-byte ID is compared with the one last
- * stored for the port: if it matches, the free-block count is refreshed
- * and the notes are checked for unsaved changes; if the same pak is
- * found on another port, its note list and file table move to this port;
- * otherwise the port's modified notes are flushed (pak_port_flush), the
- * 16 file slots are read with osPfsFileState and a note handle is made
- * for each file (names decoded with pak_str_decode, linked with
- * pak_note_link). If arg1 is nonzero errors are not reported and the
- * port is just marked not enabled. At the end a per-port flag computed
- * during the call is stored into byte 0 of each record. arg0 is not
- * used.
- *
- * Native: the port records are PakState (paks[4]), the note lists pak_note_lists[4] of PakNoteHandle / PakNote, the free list
- * pak_note_free_list; the per-port flags are a local array. The OSPfs (104 bytes, ROM sp+0x138) is a local typed object copied from and to the
- * record's own OSPfs members (pak_pfs.h), the two flags the error callback writes are the CallbackFlags of the function; osPfsInitPak,
- * osPfsFileState, osPfsFreeBlocks, osPfsRepairId and osMotorInit are the typed library functions (boot/boot_pfs.h) on the SI event queue
- * object (pfs_si_queue), the pak ids are compared and the records copied with memcmp / assignments, the file names decoded with
- * pp_pak_str_decode. The Controller Pak lock is taken and released with nat_pak_lock_take / nat_pak_lock_release. pak_err_map,
- * pak_notes_close_all, pak_state_reset, pak_port_flush and pak_note_link are called directly.
- * The image bytes of a note (the dirty bitmap behind the payload) are read with nat_peek_u32 (a heap payload). A note made here gets its length,
- * pages, callback word and extension through the PakNote members; a port index or file index outside the four records / sixteen
- * entries is a fault (NAT_AT). The immediate takeover branch of the original (same pak on another port while this port's
- * poll_pending is clear) cannot run: poll_pending is set just before the search, so it is not written.
+ * Returns at once while the pak system is off (pak.active). Otherwise, under the pak lock, it visits each port (all but the port
+ * currently showing an error, pak.error_port, are skipped when there is one). A port with no controller, no pak or a changed pak has
+ * its notes closed and its record reset. A newly inserted pak is set up with osPfsInitPak; when the pak is not a memory pak it
+ * tries osMotorInit and records a Rumble Pak, and otherwise the error box lets the player repair the pak id, leave the pak unused
+ * or retry (pak_error_dialog). Errors are mapped with pak_err_map into the port's status. The pak's 32-byte id is compared with
+ * the one last stored for the port: if it matches, the free-block count is refreshed and the notes are checked for unsaved changes;
+ * if the same pak is found on another port, its note list and file table move to this port; otherwise the port's modified notes
+ * are flushed (pak_port_flush), the 16 file entries are read with osPfsFileState and a note handle is made for each file (names
+ * decoded with pak_str_decode, linked with pak_note_link). With `quiet` set errors are not reported and the port is just marked not
+ * enabled. At the end the per-port has_pak flag computed during the call is stored into each port record. `unused` is not used.
+ * A port or file index outside the four records / sixteen entries is a fault.
  *
  * ROM: 0x800A377C (3200 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "audio/nat_frame.h"
-#include "native/nat_stage.h"
 #include "native/nat_locks.h"
 #include "native/nat_list.h"
-#include "rom_calls.h"
+#include "save/pak_note_cb.h"
 #include "save/pak_pfs.h"
 void pp_pak_lock(void);
 s32 pp_pak_err_map(s32 error);
@@ -59,7 +34,6 @@ extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 p
 
 void pp_pak_poll(s32 unused, s32 quiet);
 
-#define PAK_IS_DISABLED 0x8008A6A4u
 #define PAK_STATUS_NO_MEMORY_PAK 10
 
 /* Takes the pak lock */
@@ -79,6 +53,57 @@ static void error_report(s32 port, s32 code, CallbackFlags *flags, u32 last)
 {
     pak.error_port = (s8)port;
     pak_error_box_show(port, code, &flags->ignore, &flags->repair, last);
+}
+
+/* What the player's answers to the "pak not usable" box leave the poll to do for a port. */
+typedef enum PakDialog {
+    PAK_DIALOG_REPAIRED,   /* the pak initialises now: go on with it */
+    PAK_DIALOG_LEAVE,      /* the pak stays unused: nothing more to do for this port */
+    PAK_DIALOG_RETRY       /* start over with osPfsInitPak */
+} PakDialog;
+
+/* Shows the pak error box for a port that has no memory pak and no rumble pak, until the player repairs the pak id, leaves the pak
+ * unused or asks for a retry. Runs with the pak lock released and returns with it taken. */
+static PakDialog pak_error_dialog(PakState *p, OSPfs *pfs, s32 port, CallbackFlags *callback, s32 *result, u8 *has_pak)
+{
+    nat_pak_lock_release();
+    for (;;) {
+        error_report(port, 10, callback, PAK_ERROR_POLL_IS_DISABLED);
+        pak.error_port = -1;
+        if (p->enabled == 0) {
+            lock_take();
+            *has_pak = 0;
+            return PAK_DIALOG_LEAVE;
+        }
+        if (callback->repair != 0) {
+            lock_take();
+            *result = osPfsInitPak(pfs_si_queue(), pfs, port);
+            if (*result == 0) {
+                return PAK_DIALOG_REPAIRED;
+            }
+            if (osPfsRepairId(pfs) == 0) {
+                nat_pak_lock_release();
+                error_report(port, 13, callback, 0);
+                break;
+            }
+            nat_pak_lock_release();
+            error_report(port, 12, callback, 0);
+            pak.error_port = -1;
+            continue;
+        }
+        if (callback->ignore != 0) {
+            lock_take();
+            p->faulted = 1;
+            p->file_table_valid = 0;
+            *has_pak = 0;
+            return PAK_DIALOG_LEAVE;
+        }
+        error_report(port, 11, callback, 0);
+        break;
+    }
+    pak.error_port = -1;
+    lock_take();
+    return PAK_DIALOG_RETRY;
 }
 
 static u8 image_byte(u32 a)
@@ -145,8 +170,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
         p->enabled = 1;
         pak_pfs_load(&pfs, p);
         for (;;) {
-            int leave = 0;
-            int reinit = 0;
+            PakDialog dialog;
 
             pfs.queue = NULL;
             result = osPfsInitPak(pfs_si_queue(), &pfs, port);
@@ -168,51 +192,11 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     flags[port] = 0;
                     break;
                 }
-                nat_pak_lock_release();
-                for (;;) {
-                    error_report(port, 10, &callback, PAK_IS_DISABLED);
-                    pak.error_port = -1;
-                    if (p->enabled == 0) {
-                        lock_take();
-                        flags[port] = 0;
-                        leave = 1;
-                        break;
-                    }
-                    if (callback.repair != 0) {
-                        lock_take();
-                        result = osPfsInitPak(pfs_si_queue(), &pfs, port);
-                        if (result == 0) {
-                            break;
-                        }
-                        if (osPfsRepairId(&pfs) == 0) {
-                            nat_pak_lock_release();
-                            error_report(port, 13, &callback, 0);
-                            reinit = 1;
-                            break;
-                        }
-                        nat_pak_lock_release();
-                        error_report(port, 12, &callback, 0);
-                        pak.error_port = -1;
-                        continue;
-                    }
-                    if (callback.ignore != 0) {
-                        lock_take();
-                        p->faulted = 1;
-                        p->file_table_valid = 0;
-                        flags[port] = 0;
-                        leave = 1;
-                        break;
-                    }
-                    error_report(port, 11, &callback, 0);
-                    reinit = 1;
+                dialog = pak_error_dialog(p, &pfs, port, &callback, &result, &flags[port]);
+                if (dialog == PAK_DIALOG_LEAVE) {
                     break;
                 }
-                if (leave) {
-                    break;
-                }
-                if (reinit) {
-                    pak.error_port = -1;
-                    lock_take();
+                if (dialog == PAK_DIALOG_RETRY) {
                     continue;
                 }
             }
@@ -312,7 +296,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     h->note->port = (u8)port;
                 }
                 for (i = 0; i < 16; i++) {
-                    /* the 16 file entries (640 bytes from +132) */
+                    /* the 16 file entries */
                     p->file_active[i] = other->file_active[i];
                     p->file_on[i] = other->file_on[i];
                     p->file_busy[i] = other->file_busy[i];
@@ -380,11 +364,3 @@ void pp_pak_poll(s32 unused, s32 quiet)
         NAT_AT(paks, port).has_pak = (s8)flags[port];
     }
 }
-
-PPRet pp_thunk_pak_poll(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_pak_poll((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_poll = { "pak_poll", 0x800A377Cu, "ii", 'v', 32, pp_thunk_pak_poll, 'o' };

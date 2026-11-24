@@ -9,9 +9,7 @@
  * ROM: 0x800B73E4 (84 bytes)  the first-use clearing, standalone in frame_callbacks_init.c
  * Native: the slot table has no array root in the model (slot 0 and slots 1..9 live in two different blocks), so frame_callback_slot() picks the member by index; the slot holds the callback's address as an s32 in the model.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_frame_callback_add(s32 arg0);
 
@@ -24,7 +22,7 @@ static s32 *frame_callback_slot(int i)
     return i == 0 ? &track_state_block.frame_callback_0 : (s32 *)&frame_callbacks_1_9.slots[i - 1];
 }
 
-/* the first-use clearing of the table (ROM 0x800B73E4; the standalone copy is pp_frame_callbacks_init) */
+/* the first-use clearing of the table (the standalone copy is pp_frame_callbacks_init) */
 static void callbacks_clear_once(void)
 {
     if (frame_callbacks.initialized == 0) {
@@ -49,11 +47,3 @@ void pp_frame_callback_add(s32 arg0)
         }
     }
 }
-
-PPRet pp_thunk_frame_callback_add(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_frame_callback_add((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_frame_callback_add = { "frame_callback_add", 0x800B7438u, "i", 'v', 32, pp_thunk_frame_callback_add, 'g' };

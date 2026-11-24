@@ -1,22 +1,14 @@
 /*
  * car_steer_input — turns the stick X axis into the car's steering value.
  *
- * st is the car state, in the player's input record. Steering (st+0x720) is 0 while controls are frozen
- * (freeze_ctrl race_over). Otherwise the stick X of the player's pad is taken from pad_sticks and, when the
- * steering binding (map slot 2) is the stick-with-dead-zone kind (25), a dead zone is cut out of it; for any other
- * kind the value is cubed (|x| * |x| * x). The result is rounded to steps of 1/127, only replaces the previous
- * steering when it changed by more than the two thresholds at 0x801244A4 / 0x801244A8, and is negated when the
- * mirror flags (mirror_a, mirror_b, mirror_c) call for it.
+ * `st` is the car, `in` the player's input record. Steering is 0 once the race is over. Otherwise the stick X of the player's pad is
+ * taken and, when the steering binding is the stick-with-dead-zone kind (25), a dead zone is cut out of it; for any other kind the
+ * value is cubed (|x| * |x| * x). The result is rounded to steps of 1/127, only replaces the previous steering when it changed by
+ * more than the two thresholds of steer_k, and is negated when the mirror flags (mirror_a, mirror_b, mirror_c) call for it.
  *
  * ROM: 0x800E627C (484 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "input/pad_homes.h"
-
-void car_steer_input(Car *st, const PlayerRec *in);
 
 void car_steer_input(Car *st, const PlayerRec *in)
 {

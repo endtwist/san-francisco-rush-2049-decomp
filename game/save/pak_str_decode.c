@@ -1,23 +1,15 @@
 /*
  * pak_str_decode — converts Controller Pak font codes to a string.
  *
- * Takes `len` pak codes from `in`, drops trailing codes 0 and 15, and
- * maps the rest through the table of 256 halfwords at 0x8011EAEC. If any
- * code is above 65 the output is the 0xFF marker followed by two bytes
- * (high, low) per character and two zero bytes; otherwise it is one byte
- * per character and a zero. Embedded 0 codes become 15 first.
+ * Takes `len` pak codes from `in`, drops trailing codes 0 and 15, and maps the rest through the 256-entry character table
+ * (pak.char_table). If any code is above 65 the output is the 0xFF marker followed by two bytes (high, low) per character and two
+ * zero bytes; otherwise it is one byte per character and a zero. Embedded 0 codes become 15 first. Returns the number of bytes
+ * written (the original returned nothing; its callers ignore the value). The ROM routine staged the codes in a 72-byte frame and
+ * wrote past it for a longer string; the codes are mapped straight from `in` here, which gives the same result for every length.
  *
  * ROM: 0x800A1644 (716 bytes)
- *
- * Native: `in` and `out` are byte runs the caller owns. The ROM routine staged the codes in the free part of its 104-byte frame (72 bytes) and
- * wrote past it for a longer string; the staging only renames the codes, so the native function maps each code straight from `in` (the
- * result is the same for every length, 0 to 255). The table is pak.char_table. The function returns the number of bytes it wrote (the ROM
- * routine returns nothing; its callers ignore the register), which the thunk writes back.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 
 #define PAK_MAX_CODES 255   /* the length is a byte */
 #define PAK_DECODED_BYTES (1 + 2 * PAK_MAX_CODES + 2)   /* the widest output */
@@ -64,22 +56,3 @@ u32 pp_pak_str_decode(u8 *out, const u8 *in, u8 len)
     }
     return (u32)(dst - out);
 }
-
-PPRet pp_thunk_pak_str_decode(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u8 in[PAK_MAX_CODES];
-    u8 out[PAK_DECODED_BYTES];
-    u8 len = (u8)a[2].v.i;
-    u32 i, n;
-
-    for (i = 0; i < len; i++) {
-        in[i] = nt_rd8(a[1].v.i + i);
-    }
-    n = pp_pak_str_decode(out, in, len);
-    for (i = 0; i < n; i++) {
-        nt_wr8(a[0].v.i + i, out[i]);
-    }
-    return r;
-}
-const PPPortInfo pp_info_pak_str_decode = { "pak_str_decode", 0x800A1644u, "iii", 'v', 32, pp_thunk_pak_str_decode, 'g' };

@@ -1,42 +1,23 @@
 /*
  * circuit_code_pack — records a circuit race result and levels the session up.
  *
- * `values` points at one result byte per racer (6, or 4 when there is
- * more than one human player). If the current player is not player 0 the
- * first two bytes are swapped. The low 3 bits of each value are written
- * into that racer's 9-byte packed field of the session, at 3-bit slot
- * number s8 0x80154628. The race time is added to the session score and
- * its length is incremented; circuit_session_rebuild is called and the slot
- * counter 0x80154628 is decremented. Once the length reaches the s8 at
- * 0x80154640, circuit_stats_add is called. In session mode 3 the session
- * level is raised by one when the player's placing (the better of the two
- * humans' when there are two) and the score gap between first and second
- * place meet the level's threshold: a win by 20 or more below level 5, a
- * win by 6 or more below level 4, a top-2 place below level 3, a top-3
- * place below level 2, a top-4 place at level 0. It ends by updating the
- * pak note checksum of the player's handle.
- *
- * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
- * native/nat_profile_blk.h: the 76-byte session is the bytes at +1780: level +7, mode +8, length +9, score (float) +16, the nine-byte packed fields
- * from +20). `values` is a byte run the caller owns: the function gets a pointer, the thunk reads the bytes first and writes the changed ones
- * back. No first or second place among the six rankings is a fault (the original used whatever the registers held). circuit_session_rebuild,
- * circuit_stats_add and pak_note_block_checksum_update are called directly (the profile handle is the ProfileRef of default_car_t).
+ * `values` holds one result byte per racer (six, or four with more than one human). For a player other than player 0 the first two
+ * bytes are swapped. The low three bits of each value go into that racer's nine-byte packed field of the session, at the 3-bit slot
+ * of the current race index. The race time is added to the session score and the session length (races run) grows by one;
+ * circuit_session_rebuild runs and the race index steps back by one. Once the length reaches the circuit's race count,
+ * circuit_stats_add runs. In session mode 3 the session level rises by one when the player's best placing (the better of the two
+ * humans' with two players) and the score gap between first and second place meet the level's threshold: a win by 20 or more below
+ * level 5, a win by 6 or more below level 4, a top-2 place below level 3, a top-3 place below level 2, a top-4 place at level 0. It
+ * ends by updating the checksum of the player's pak note block. Finding no first or second place among the six rankings is a fault.
  *
  * ROM: 0x800F45F8 (900 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
-#include "native/nat_thunk.h"
-#include "rom_calls.h"
 #include "modes/modes.h"
 
 void pp_circuit_stats_add(void);
 void pp_pak_note_block_checksum_update(const ProfileRef *handle);
-
-void pp_circuit_code_pack(u8 *values, f32 time);
 
 void pp_circuit_code_pack(u8 *values, f32 time)
 {
@@ -100,22 +81,3 @@ void pp_circuit_code_pack(u8 *values, f32 time)
     }
     pp_pak_note_block_checksum_update((const ProfileRef *)player->profile);   /* default_car_t and ProfileRef are the one record of the profile handle */
 }
-
-PPRet pp_thunk_circuit_code_pack(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u8 values[6], before[6];
-    s32 i;
-
-    for (i = 0; i < 6; i++) {
-        values[i] = before[i] = nt_rd8(a[0].v.i + i);
-    }
-    pp_circuit_code_pack(values, a[1].v.f);
-    for (i = 0; i < 6; i++) {
-        if (values[i] != before[i]) {
-            nt_wr8(a[0].v.i + i, values[i]);
-        }
-    }
-    return r;
-}
-const PPPortInfo pp_info_circuit_code_pack = { "circuit_code_pack", 0x800F45F8u, "if", 'v', 32, pp_thunk_circuit_code_pack, 'g' };

@@ -3,7 +3,7 @@
  *
  * Arguments: car slot (s16), effect type, an `alt` flag and an offsets vector. Types: 5 is
  * the wreck explosion (started when the wreck timer has set rec->respawn_event = -1), 0..4 the
- * per-frame wheel and exhaust effects (with alt set they go to 0x8008E408 instead),
+ * per-frame wheel and exhaust effects (with alt set they go to the alternate effect handler instead),
  * 6 and 7 the trail effects (vec = three offsets along the body axes).
  * It first returns early for a quiet car (speed below 10, or humans >= 3 for the
  * non-explosion types). The particle count depends on type and speed: 5 for the
@@ -14,36 +14,23 @@
  * the model record table. Randomness comes from the game's LCG (seed).
  *
  * ROM: 0x8008EA10 (5544 bytes)
- * Native: slot is an index, the car's records are cars[slot] (Car) and game_car[slot] (CarData), an entity is an EffectEntity of the pool
- * (entity_pool) and its scene node a ModelRec of models[]; vec points at three floats of the caller (type 6 and 7) and is NULL for the
- * other types. The first-particle flag, the previous trail point, the direction to it and the running position are locals of the loop (the
- * unconverted port kept them in its 0x2D8-byte frame). obj_pool_alloc (on the pool header cast to PoolHdr: EntityPool has its member order), the
- * scene node functions and car_wheel_fx_spawn are direct calls: a scene node takes the entity's matrix and a texture record by pointer; the
- * direction handed to vec3_normalize is the converted function's local.
- * The per-wheel arrays of the car records are runs of scalar members, checked below.
+ * The car's records are cars[slot] (Car) and game_car[slot] (CarData), an entity is an EffectEntity of the pool (entity_pool) and its
+ * scene node a ModelRec of models[]; vec points at three floats of the caller (type 6 and 7) and is NULL for the other types. The
+ * entities come from obj_pool_alloc (EntityPool has the member order of PoolHdr). The per-wheel arrays of the car records are runs of
+ * scalar members, checked below.
  */
 #include <stddef.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/nat_pool.h"
 #include "native/loaders/nl_objs.h"
-#include "native/nat_stage.h"
-#include "rom_calls.h"
-#include "crash/crash.h"
-#undef scene_node_hide
 void scene_node_hide(s32 node, s32 mode, u32 views);
-#undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
 s32 scene_node_create(s32 id, void *object, s16 parent, s32 flags);
 void pp_car_wheel_fx_spawn(s16 idx, u32 type);
 void pp_scene_node_tex_set(s16 node_index, const NlTexture *texture, s32 word);
 PoolNode *pp_obj_pool_alloc(PoolHdr *pool);   /* objects/obj_pool_alloc.c */
 
-#undef crash_effect_spawn
 
 f32 pp_vec3_normalize(f32 *v);
 
@@ -484,16 +471,3 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
         ent->position[2] = z;
     }
 }
-
-PPRet pp_thunk_crash_effect_spawn(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 vec[3];
-    int has_vec = a[1].v.i >= 6 && a[3].v.i != 0;   /* only the trail types (6 and 7) read the offsets */
-
-    if (has_vec)
-        nat_ld_f32v(a[3].v.i, vec, 3);
-    crash_effect_spawn((s32)a[0].v.i, a[1].v.i, (s32)a[2].v.i, has_vec ? vec : NULL);
-    return r;
-}
-const PPPortInfo pp_info_crash_effect_spawn = { "crash_effect_spawn", 0x8008EA10u, "iiii", 'v', 32, pp_thunk_crash_effect_spawn, 'h' };

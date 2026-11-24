@@ -17,8 +17,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_res.h"
 
 int boot_res_overlay;

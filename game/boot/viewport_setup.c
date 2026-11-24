@@ -11,9 +11,7 @@
  * gViewportLeftEdge ... gViewportBottomEdge, the overflows and scales and the stored size. The VI mode table is vi_mode_table, the per-type offset table is
  * gViewportOffsetXExtra (a halfword pair per word); vi_mode_build (bv_mode_build) and viewport_scale are direct calls.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 
 void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
@@ -60,11 +58,3 @@ void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h)
     gViewportScaleYAlt = (s16)h;
     bv_mode_build();
 }
-
-PPRet pp_thunk_viewport_setup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_viewport_setup(a[0].v.i, a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_viewport_setup = { "viewport_setup", 0x80001B44u, "iiii", 'v', 32, pp_thunk_viewport_setup, 'h' };

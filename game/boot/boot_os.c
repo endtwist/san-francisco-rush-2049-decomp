@@ -20,10 +20,8 @@
  */
 #define _XOPEN_SOURCE 700
 #include "boot.h"
-#include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_hw.h"
-#include "native/nat_platform.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -229,9 +227,6 @@ static void audio_hook(void *user, const void *buffer, u32 length)
 
 /* the legacy PI shim of the runtime (runtime/shims/shims.c: pp_shim_osPiStartDma) reads the cartridge through the host core's name for it */
 __attribute__((weak)) int gc_pi_dma_to_rdram(u32 rom, u32 address, u32 size) { return boot_res_pi_read_n64(rom, nat_map_host(address), size); }
-
-/* the listing of the kernel's registry entries is empty: the kernel is called by name (boot_adapters.c registers this list) */
-const PPPortInfo *const boot_os_entries[] = { NULL };
 
 /* ---- power on --------------------------------------------------------------- */
 /* the code the IPL3 jumps to (bsp_entry: clear .bss, boot_main) runs as the thread of priority -1 */

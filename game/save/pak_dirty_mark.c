@@ -1,21 +1,14 @@
 /*
  * pak_dirty_mark — sets or clears the dirty bits of an address range of a note image.
  *
- * h -> note n. The image is the payload that the heap handle slot n->enabled holds (word 0 of the slot = the payload address buf);
- * n->length is the file size, and the dirty bitmap follows the file bytes at buf + length, one bit per 32-byte block. The blocks
- * from (addr - buf) >> 5 to (addr + len - buf - 1) >> 5 get the bit set (set != 0) or cleared; an empty range (last < first)
- * changes nothing. The ROM compares addr with [buf, buf + length) on the way but every path selects the same bitmap address, so
- * there is no clamping.
- *
- * Native: the handle is a PakNoteHandle, the note a PakNote (`length` at +64, the image handle slot in `enabled` as in
- * pak_note_image_free); the image bytes are the heap payload at that address (nat_peek_u32 / nat_poke_u32).
+ * `h` is the handle of a pak note. The image is the heap payload that the note's `enabled` handle holds; the note's `length` is the
+ * file size and the dirty bitmap follows the file bytes, one bit per 32-byte block. The blocks from (addr - image) >> 5 to
+ * (addr + len - image - 1) >> 5 get the bit set (set != 0) or cleared; an empty range changes nothing.
  *
  * ROM: 0x800A1DD4 (192 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 
 void pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set);
 
@@ -43,7 +36,7 @@ void pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set)
     if (last < k) {
         return;
     }
-    do {
+    for (; k <= last; k++) {
         u32 p = (k >> 3) + bitmap;
 
         if (set != 0) {
@@ -51,8 +44,7 @@ void pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set)
         } else {
             image_set(p, (u8)(image_get(p) & ~(1u << (k & 7u))));
         }
-        k++;
-    } while (!(last < k));
+    }
 }
 
 PPRet pp_thunk_pak_dirty_mark(const PPArg *a)

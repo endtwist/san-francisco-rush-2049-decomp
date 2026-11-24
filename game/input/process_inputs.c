@@ -1,22 +1,14 @@
 /*
  * process_inputs — copies each local player's pad state into the player records.
  *
- * Calls controller_poll, then for each of the four player records (players, 76 bytes each) copies the pad's current
- * buttons, previous buttons, newly pressed buttons and the two stick axes from the pad word tables
- * (p1_cur_words, 0x80156998, repeat, pad_axes) selected by the record's port byte (+1). Records whose port is 5
- * (no pad) or whose index is at or beyond num_humans get zeros.
+ * Calls controller_poll, then for each of the four player records copies the pad's current buttons, newly pressed buttons, repeat
+ * buttons and the two stick axes from the pad tables, selected by the record's port. Records whose port is 5 (no pad) or whose index
+ * is at or beyond num_humans get zeros.
  *
  * ROM: 0x800C997C (356 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "input/pad_homes.h"
-#include "rom_calls.h"
-#include "input/input.h"
 
-#undef process_inputs   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 void process_inputs(void);
 void pp_controller_poll(void);

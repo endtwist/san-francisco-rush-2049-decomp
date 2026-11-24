@@ -1,37 +1,19 @@
 /*
  * pak_ghost_compress — packs a ghost record into a pak save block.
  *
- * arg0 is the ghost record (data buffer at +76, length n at +84, 88-byte
- * header). The three n-byte arrays in the buffer are compacted from a
- * wider stride (computed from the table at 0x80111754, indexed by the
- * byte at 0x8014978C) to stride n, giving 3n bytes, which are
- * checksummed and deflated into a temporary block. The original buffer
- * is freed, and a new pak entry (pak_entry_alloc) receives a block made
- * of the 88-byte header (format byte 0x11, lengths at +60/+64, checksums
- * at +0/+68/+72) followed by the compressed data. The entry's summary
- * fields are copied from the header, the temporary block is freed, the
- * block's size in 256-byte pages is stored through arg1 and the entry is
- * returned. Heap frees run under the 0x80152770 lock.
+ * `arg0` is the ghost record: its header, its sample buffer and its entry count n. The three n-byte arrays in the buffer are
+ * compacted from the wider stride the track's time limit gives (track_time_limit, in ticks) to stride n, which makes 3n bytes; they
+ * are checksummed and deflated into a temporary block. The original buffer is freed and a new pak entry (pak_entry_alloc) receives a
+ * block made of the 88-byte header (format byte 0x11, stream and sample lengths, header, stream and sample checksums) followed by
+ * the compressed data. The entry's summary fields (track, mode, name, ident, score) are copied from the header, the temporary block
+ * is freed and the block's size in 256-byte pages is stored through `arg1`. The entry's slot is returned. Heap blocks are freed
+ * under the heap lock. A track index past the six time limits is a fault.
  *
  * ROM: 0x800CC50C (760 bytes)
- *
- * Native: arg0 is the ghost's GhostHeader (`offset` the sample buffer, `tail` the entry count n). The sample buffer and the packed stream are heap
- * payloads: each is a byte window (nat_win) the typed callees (pp_pak_block_checksum, pp_deflate_mem, memmove / memcpy) work on directly, written
- * back when the function is done with it; the header checksum runs over the header bytes (ghost_header_encode). The result is the PakEntrySlot pak_entry_alloc hands
- * out, with its PakEntry filled in: `image` the GhostHandle of the new block (the handle slot heap_handle_alloc answers, made an object
- * where the entry takes it), then track / hhigh / name / ident_a / ident_b / score copied from the block's player / mode / name / ident_a /
- * ident_b / score. `track_index` indexes the six-entry table track_time_limit (a track beyond it, which read the next words in the original,
- * is a fault). arg1 is the byte that receives the block's size in 256-byte pages.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "native/nat_ghost.h"
-#include "native/nat_thunk.h"
-#include "native/nat_stage.h"
 u32 pp_heap_alloc_top(Heap *heap, u32 size);
 void heap_free(void *payload, s32 tag);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
@@ -111,16 +93,3 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     *arg1 = (s8)((pp_heap_block_size(entry->image) + 255) >> 8);
     return slot;
 }
-
-PPRet pp_thunk_pak_ghost_compress(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    s8 pages = 0;
-    PakEntrySlot *slot;
-
-    slot = pp_pak_ghost_compress((GhostHeader *)nat_obj_at(NAT_SID_GhostHeader, a[0].v.i), &pages);
-    nt_wr8(a[1].v.i, (u8)pages);
-    r.i = nat_map_n64(slot);
-    return r;
-}
-const PPPortInfo pp_info_pak_ghost_compress = { "pak_ghost_compress", 0x800CC50Cu, "ii", 'i', 32, pp_thunk_pak_ghost_compress, 'g' };

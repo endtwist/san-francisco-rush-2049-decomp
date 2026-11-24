@@ -28,10 +28,7 @@
  * ROM: 0x8038F648  fe_menu_sequence
  * ROM: 0x80390418  fe_menu_screen
  */
-#include "boot.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "native/nat_bounds.h"
 #include "native/nat_dispatch.h"

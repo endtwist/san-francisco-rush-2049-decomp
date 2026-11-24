@@ -1,34 +1,17 @@
 /*
  * pak_note_scan — scans each port's pak notes for the game's own saves.
  *
- * Calls pp_pak_poll(a0, a1), then waits out a frame counter (0x8011742C).
- * For each port that has a usable pak and has not been scanned (flags at
- * 0x80117434), it walks the port's note list, keeping notes whose name
- * at +18 matches the game's note name (string at 0x801211BC). A note
- * whose suffix at +53 matches 0x801211C8 goes to pak_ghost_entry_add.
- * Any other note not yet in the list at 0x80152028 has its 88-byte
- * header loaded, gets a pak entry (pak_entry_alloc) and is checked with
- * pak_block_verify; on success the entry's summary fields are copied
- * from the header, the image is freed, and the entry is inserted into the
- * list at 0x80152020 in ascending order of the float at entry +32.
- *
- * Native: the ports are paks[], the scanned flags pak_ports_scanned[], the port's note list pak_note_lists[port] (a PakNoteHandle chain: a handle's note record
- * is the PakNote whose first word links to the next handle), the ghost entry list the chain of PakEntrySlot -> PakEntry that pak_entry_alloc hands out (the
- * head word ghost_refs_b is declared GhostRefB* for its other users: the thunk makes it the slot it names, as ghost_record_match). An entry's data is the
- * GhostHandle of the note's image, whose header (GhostHeader) the summary fields are copied from. The strings (0x801211BC, 0x801211C8: ROM data), pak_poll,
- * pak_note_load, pak_note_image_free, pak_entry_alloc, pak_block_verify, pak_ghost_entry_add and list_insert_before are registry calls with the N64 addresses of the
- * typed objects until the switch; the memset and the two copies are the C library in the end state. A note handle without a note, or a list link without an
- * entry, is a fault (the original read low memory).
+ * Calls pak_poll(a0, a1), then waits out a frame counter (pak_scan.wait_frames). For each port that has a usable pak and has not been
+ * scanned (pak_ports_scanned), it walks the port's note list, keeping the notes whose name begins with the game's note name. A note
+ * whose extension marks a ghost profile goes to pak_ghost_entry_add. Any other note not yet in the ghost entry list (ghost_refs_b)
+ * has its 88-byte header loaded, gets a pak entry (pak_entry_alloc) and is checked with pak_block_verify; on success the entry's
+ * summary fields (track, mode, name, ident, score) are copied from the header, the image is freed and the entry is inserted into the
+ * list in ascending order of its score. A note handle without a note, or a list link without an entry, is a fault.
  *
  * ROM: 0x800C813C (900 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "save/pak_note_cb.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
-#include "native/nat_str.h"
 #include "native/nat_list.h"
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 PakEntrySlot *pp_pak_entry_alloc(void);
@@ -148,13 +131,3 @@ void pp_pak_note_scan(u32 a0, u32 a1)
     pak_scan.port = current;
     pak_scan.wait_frames = 0;
 }
-
-PPRet pp_thunk_pak_note_scan(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    /* the harness state keeps the list head as a plain word of the image: make it the slot it names */
-    ghost_refs_b.first = (GhostRefB *)nat_map_host(nat_peek_u32(0x80152028u));
-    pp_pak_note_scan(a[0].v.i, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_note_scan = { "pak_note_scan", 0x800C813Cu, "ii", 'v', 32, pp_thunk_pak_note_scan, 'o' };

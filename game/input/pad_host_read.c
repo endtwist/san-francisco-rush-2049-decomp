@@ -1,16 +1,15 @@
 /*
- * pad_host_read -- the host controllers into the game's pad records.
+ * pad_host_read — the host controllers into the game's pad records.
  *
- * Per pad: a pad that is present and error free is connected (a pad that is not has its sticks zeroed and its buttons cleared), the button word is the
- * set of game button bits whose controller mask (remap[bit].hw_button_mask, 19 entries) is held, then the two stick bytes; the four bytes after them are zero.
- * This is the record fill of the controller thread's pad_read (boot/boot_spine.c bsp_pad_read) for a host that has no controller thread.
+ * Per pad: a pad that is present and error free is connected (a pad that is not has its sticks zeroed and its buttons cleared), the
+ * button word is the set of game button bits whose controller mask (remap[bit].hw_button_mask, 19 entries) is held, then the two
+ * stick bytes; the four bytes after them are zero. This is the record fill of the controller thread's pad read for a host that has
+ * no controller thread.
  *
  * ROM: none (host adapter of pad_read, ROM 0x800E73D8)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "input/pad_host.h"
 
 #define PAD_BUTTON_BITS 19   /* entries of the controller mask table */

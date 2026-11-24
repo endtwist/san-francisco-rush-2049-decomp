@@ -1,23 +1,18 @@
 /*
  * pak_insert_poll — tracks pak insertion for each of the four ports.
  *
- * Does nothing until the pak system is active (0x8011EAE0). Per port it
- * reads the controller status byte at 0x80149440 + port * 4 + 2: with
- * bit 0 set and bit 1 clear the port's inserted byte (record +2) is set;
- * otherwise a previously inserted pak is cleared and the changed byte
- * (record +3) is set so pak_poll re-reads the port.
+ * Does nothing until the pak system is active. Per port it reads the controller status byte: with bit 0 set and bit 1 clear the
+ * port's inserted flag is set; otherwise a previously inserted pak is cleared and the changed flag is set so pak_poll re-reads the
+ * port.
  *
  * ROM: 0x800A43FC (212 bytes)
- * Native: the pak system flag is pak.active, the controller status bytes cont_status[port].status and the port records paks[port] (four ports).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-
-void pp_pak_insert_poll(void);
 
 void pp_pak_insert_poll(void)
 {
     s32 i;
+
     if (pak.active) {
         for (i = 0; i != 4; i++) {
             if ((cont_status[i].status & 1) && !(cont_status[i].status & 2)) {
@@ -31,11 +26,3 @@ void pp_pak_insert_poll(void)
         }
     }
 }
-
-PPRet pp_thunk_pak_insert_poll(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_pak_insert_poll();
-    return r;
-}
-const PPPortInfo pp_info_pak_insert_poll = { "pak_insert_poll", 0x800A43FCu, "", 'v', 32, pp_thunk_pak_insert_poll, 'g' };

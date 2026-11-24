@@ -21,11 +21,3 @@ u32 pp_dcache_create_dirty_range(u32 a0, u32 a1)
     } while (v0 < a1);
     return v0;
 }
-
-PPRet pp_thunk_dcache_create_dirty_range(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = pp_dcache_create_dirty_range(a[0].v.i, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_dcache_create_dirty_range = { "dcache_create_dirty_range", 0x8002C5E0u, "ii", 'i', 32, pp_thunk_dcache_create_dirty_range, 'o' };

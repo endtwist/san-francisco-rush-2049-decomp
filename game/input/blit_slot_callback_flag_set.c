@@ -1,17 +1,12 @@
 /*
  * blit_slot_callback_flag_set — sets or clears the "enabled" bit of a sprite slot.
  *
- * Slot arg0 of the sprite slot table (input_buffer, 32 bytes each): when arg1 is nonzero bit 0x80 of its flags
- * byte (+0x15) is set, otherwise cleared.
+ * Slot `slot` of the sprite table: when `enable` is nonzero bit 0x80 of its flags is set, otherwise cleared.
  *
  * ROM: 0x80094D20 (72 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-
-void blit_slot_callback_flag_set(s32 slot, s32 enable);
 
 void blit_slot_callback_flag_set(s32 slot, s32 enable)
 {

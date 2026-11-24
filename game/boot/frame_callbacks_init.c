@@ -6,9 +6,7 @@
  * ROM: 0x800B73E4 (84 bytes)
  * Native: the slot table has no array root in the model (slot 0 and slots 1..9 live in two different blocks), so frame_callback_slot() picks the member by index.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_frame_callbacks_init(void);
 
@@ -31,11 +29,3 @@ void pp_frame_callbacks_init(void)
             *frame_callback_slot(i) = 0;
     }
 }
-
-PPRet pp_thunk_frame_callbacks_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_frame_callbacks_init();
-    return r;
-}
-const PPPortInfo pp_info_frame_callbacks_init = { "frame_callbacks_init", 0x800B73E4u, "", 'v', 32, pp_thunk_frame_callbacks_init, 'g' };

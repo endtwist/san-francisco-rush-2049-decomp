@@ -72,10 +72,135 @@ static u8 *emit_pad(u8 *out, const u8 *block, s32 n)
     return out;
 }
 
-/* vsprintf @ 0x80002CD0: formats into `output` (NUL terminated) and returns the length of the output string. */
+/* The digits of an integer conversion (%d %o %u %b %x %p), written backwards from the end of `digits`. Sets *dprec to the precision, drops the zero-pad
+ * flag when a precision is given, sets *cp to the first digit and returns the length. */
+static s32 number_digits(u8 digits[DIGITS_MAX], u32 *flags, s32 prec, s32 *dprec, u32 value, s32 base, const u8 *xdigs, const u8 **cp)
+{
+    u8 *np = digits + DIGITS_MAX;
+
+    if ((*dprec = prec) >= 0)
+        *flags &= ~FLAG_ZERO;
+    *cp = np;
+    if (value != 0 || prec != 0) {
+        switch (base) {
+        case 0:
+            do {
+                *--np = (u8)((value & 7) + '0');
+                value = value >> 3;
+            } while (value);
+            if ((*flags & FLAG_ALT) && *np != '0')
+                *--np = '0';
+            break;
+        case 1:
+            while (value >= 10) {
+                *--np = (u8)(value % 10 + '0');
+                value = value / 10;
+            }
+            *--np = (u8)(value + '0');
+            break;
+        case 2:
+            do {
+                *--np = xdigs[value & 15];
+                value = value >> 4;
+            } while (value);
+            break;
+        case 3:
+            do {
+                *--np = (u8)((value & 1) + '0');
+                value = value >> 1;
+            } while (value);
+            break;
+        default:
+            *cp = text_bad_base;
+            return (s32)nat_strlen((const char *)*cp);
+        }
+    }
+    *cp = np;
+    return (s32)(digits - *cp) + DIGITS_MAX;
+}
+
+/* The conversion specification after a '%': the flags, width, precision and length modifiers, read up to the conversion character, which
+ * is returned. *fmt is left after it. */
+static s32 parse_spec(const u8 **fmt, const NatFormatArgs *args, u32 *flags, s32 *width, s32 *prec, u8 *sign)
+{
+    const u8 *p = *fmt;
+    s32 ch = *p++;
+
+    for (;;) {
+        s32 n;
+
+        switch (ch) {
+        case ' ':
+            if (!*sign)
+                *sign = ' ';
+            break;
+        case '#':
+            *flags |= FLAG_ALT;
+            break;
+        case '*':
+            if ((*width = (s32)args->word(args->ctx)) >= 0)
+                break;
+            *width = -*width;
+            *flags |= FLAG_LEFT;
+            break;
+        case '-':
+            *flags |= FLAG_LEFT;
+            break;
+        case '+':
+            *sign = '+';
+            break;
+        case '.':
+            if ((ch = *p++) == '*') {
+                n = (s32)args->word(args->ctx);
+                *prec = n < 0 ? -1 : n;
+                break;
+            }
+            n = 0;
+            while ((u32)(ch - '0') <= 9) {
+                n = 10 * n + ch - '0';
+                ch = *p++;
+            }
+            *prec = n < 0 ? -1 : n;
+            continue;
+        case '0':
+            *flags |= FLAG_ZERO;
+            break;
+        case '1': case '2': case '3': case '4': case '5': case '6': case '7': case '8': case '9':
+            n = 0;
+            do {
+                n = 10 * n + ch - '0';
+                ch = *p++;
+            } while ((u32)(ch - '0') <= 9);
+            *width = n;
+            continue;
+        case 'L':
+            *flags |= FLAG_LDBL;
+            break;
+        case 'h':
+            *flags |= FLAG_SHORT;
+            break;
+        case 'l':
+            *flags |= FLAG_LONG;
+            break;
+        default:
+            *fmt = p;
+            return ch;
+        }
+        ch = *p++;
+    }
+}
+
+/* ends the output string; returns its length */
+static s32 finish(u8 *fp, const u8 *output)
+{
+    *fp = 0;
+    return (s32)nat_strlen((const char *)output);
+}
+
+/* vsprintf: formats into `output` (NUL terminated) and returns the length of the output string. */
 s32 nat_format(u8 *output, const u8 *fmt, const NatFormatArgs *args)
 {
-    u8 digits[DIGITS_MAX];      /* the conversion buffer (the ROM's frame bytes 8..355) */
+    u8 digits[DIGITS_MAX];      /* the conversion buffer */
     u8 strbuf[NAT_FORMAT_STR_MAX];         /* the string of a %s conversion */
     u8 sign;                    /* the sign character to put before the number, or 0 */
     u8 float_sign;              /* __ecvt_internal's sign byte */
@@ -83,7 +208,6 @@ s32 nat_format(u8 *output, const u8 *fmt, const NatFormatArgs *args)
     u8 *fp = output;
     const u8 *cp;
     const u8 *start;
-    u8 *np;                     /* the digit being written, backwards from the end of the buffer */
     const u8 *xdigs = NULL;
     s32 ch;
     s32 n;
@@ -94,11 +218,11 @@ s32 nat_format(u8 *output, const u8 *fmt, const NatFormatArgs *args)
     f64 value;
     s32 fpprec;
     u32 ulong_arg;
-    s32 base;
     s32 dprec;
     s32 fieldsz;
     s32 realsz;
     s32 size;
+
     for (;;) {
         for (start = fmt; (ch = *fmt) != 0 && ch != '%'; fmt++)
             ;
@@ -108,7 +232,7 @@ s32 nat_format(u8 *output, const u8 *fmt, const NatFormatArgs *args)
             ret = ret + n;
         }
         if (ch == 0)
-            goto done;
+            return finish(fp, output);
         fmt++;
         flags = 0;
         dprec = 0;
@@ -116,61 +240,8 @@ s32 nat_format(u8 *output, const u8 *fmt, const NatFormatArgs *args)
         width = 0;
         prec = -1;
         sign = 0;
-rflag:
-        ch = *fmt++;
-reswitch:
+        ch = parse_spec(&fmt, args, &flags, &width, &prec, &sign);
         switch (ch) {
-        case ' ':
-            if (!sign)
-                sign = ' ';
-            goto rflag;
-        case '#':
-            flags |= FLAG_ALT;
-            goto rflag;
-        case '*':
-            if ((width = (s32)args->word(args->ctx)) >= 0)
-                goto rflag;
-            width = -width;
-            /* fall through */
-        case '-':
-            flags |= FLAG_LEFT;
-            goto rflag;
-        case '+':
-            sign = '+';
-            goto rflag;
-        case '.':
-            if ((ch = *fmt++) == '*') {
-                n = (s32)args->word(args->ctx);
-                prec = n < 0 ? -1 : n;
-                goto rflag;
-            }
-            n = 0;
-            while ((u32)(ch - '0') <= 9) {
-                n = 10 * n + ch - '0';
-                ch = *fmt++;
-            }
-            prec = n < 0 ? -1 : n;
-            goto reswitch;
-        case '0':
-            flags |= FLAG_ZERO;
-            goto rflag;
-        case '1': case '2': case '3': case '4': case '5': case '6': case '7': case '8': case '9':
-            n = 0;
-            do {
-                n = 10 * n + ch - '0';
-                ch = *fmt++;
-            } while ((u32)(ch - '0') <= 9);
-            width = n;
-            goto reswitch;
-        case 'L':
-            flags |= FLAG_LDBL;
-            goto rflag;
-        case 'h':
-            flags |= FLAG_SHORT;
-            goto rflag;
-        case 'l':
-            flags |= FLAG_LONG;
-            goto rflag;
         case 'c':
             digits[0] = (u8)args->word(args->ctx);
             cp = digits;
@@ -187,8 +258,8 @@ reswitch:
                 ulong_arg = -ulong_arg;
                 sign = '-';
             }
-            base = 1;
-            goto number;
+            size = number_digits(digits, &flags, prec, &dprec, ulong_arg, 1, xdigs, &cp);
+            break;
         case 'e': case 'E': case 'f': case 'g': case 'G':
             value = args->dbl(args->ctx);
             if (nat_dbl_is_inf(value)) {
@@ -230,15 +301,17 @@ reswitch:
             /* fall through */
         case 'o':
             ulong_arg = arg_unsigned(args, flags);
-            base = 0;
-            goto nosign;
+            sign = 0;
+            size = number_digits(digits, &flags, prec, &dprec, ulong_arg, 0, xdigs, &cp);
+            break;
         case 'p':
             ulong_arg = args->word(args->ctx);
-            base = 2;
             xdigs = digits_lower;
             flags |= FLAG_PREFIX;
             ch = 'x';
-            goto nosign;
+            sign = 0;
+            size = number_digits(digits, &flags, prec, &dprec, ulong_arg, 2, xdigs, &cp);
+            break;
         case 's':
             {   /* the string argument, copied (at most 1023 bytes) so the conversion reads a stable text */
                 const u8 *str = args->str(args->ctx, strbuf);
@@ -271,72 +344,27 @@ reswitch:
             /* fall through */
         case 'u':
             ulong_arg = arg_unsigned(args, flags);
-            base = 1;
-            goto nosign;
+            sign = 0;
+            size = number_digits(digits, &flags, prec, &dprec, ulong_arg, 1, xdigs, &cp);
+            break;
         case 'B':
         case 'b':
             ulong_arg = arg_unsigned(args, flags);
-            base = 3;
-            goto nosign;
+            sign = 0;
+            size = number_digits(digits, &flags, prec, &dprec, ulong_arg, 3, xdigs, &cp);
+            break;
         case 'X':
-            xdigs = digits_upper;
-            goto hex;
         case 'x':
-            xdigs = digits_lower;
-hex:
+            xdigs = ch == 'X' ? digits_upper : digits_lower;
             ulong_arg = arg_unsigned(args, flags);
-            base = 2;
             if ((flags & FLAG_ALT) && ulong_arg != 0)
                 flags |= FLAG_PREFIX;
-nosign:
             sign = 0;
-number:
-            if ((dprec = prec) >= 0)
-                flags &= ~FLAG_ZERO;
-            np = digits + DIGITS_MAX;
-            cp = np;
-            if (ulong_arg != 0 || prec != 0) {
-                switch (base) {
-                case 0:
-                    do {
-                        *--np = (u8)((ulong_arg & 7) + '0');
-                        ulong_arg = ulong_arg >> 3;
-                    } while (ulong_arg);
-                    if ((flags & FLAG_ALT) && *np != '0')
-                        *--np = '0';
-                    break;
-                case 1:
-                    while (ulong_arg >= 10) {
-                        *--np = (u8)(ulong_arg % 10 + '0');
-                        ulong_arg = ulong_arg / 10;
-                    }
-                    *--np = (u8)(ulong_arg + '0');
-                    break;
-                case 2:
-                    do {
-                        *--np = xdigs[ulong_arg & 15];
-                        ulong_arg = ulong_arg >> 4;
-                    } while (ulong_arg);
-                    break;
-                case 3:
-                    do {
-                        *--np = (u8)((ulong_arg & 1) + '0');
-                        ulong_arg = ulong_arg >> 1;
-                    } while (ulong_arg);
-                    break;
-                default:
-                    cp = text_bad_base;
-                    size = (s32)nat_strlen((const char *)cp);
-                    goto skipsize;
-                }
-            }
-            cp = np;
-            size = (s32)(digits - cp) + DIGITS_MAX;
-skipsize:
+            size = number_digits(digits, &flags, prec, &dprec, ulong_arg, 2, xdigs, &cp);
             break;
         default:
             if (ch == 0)
-                goto done;
+                return finish(fp, output);
             cp = digits;
             digits[0] = (u8)ch;
             size = 1;
@@ -371,12 +399,9 @@ skipsize:
         ret = ret + (width > realsz ? width : realsz);
         *fp = 0;
     }
-done:
-    *fp = 0;
-    return (s32)nat_strlen((const char *)output);
 }
 
-/* __ecvt_internal @ 0x80003C3C: the digits of `number` for %e %f %g into [startp, endp) (the first byte is left for a carry), `*signp` the sign; returns the length. */
+/* __ecvt_internal: the digits of `number` for %e %f %g into [startp, endp) (the first byte is left for a carry), `*signp` the sign; returns the length. */
 s32 nat_ecvt_internal(f64 number, s32 prec, s32 flags, u8 *signp, s32 fmtch, u8 *startp, u8 *endp)
 {
     u8 *p;
@@ -402,6 +427,16 @@ s32 nat_ecvt_internal(f64 number, s32 prec, s32 flags, u8 *signp, s32 fmtch, u8 
         }
     } else
         p = endp - 1;
+    if (fmtch == 'g' || fmtch == 'G') {
+        if (!prec)
+            ++prec;
+        if (expo > prec || (!expo && fract != 0.0 && fract < G_SMALL)) {
+            /* the exponent form: %g becomes %e (or %E) and drops trailing zeros */
+            --prec;
+            fmtch = fmtch - 2;
+            gformat = 1;
+        }
+    }
     switch (fmtch) {
     case 'f':
         if (expo)
@@ -425,7 +460,6 @@ s32 nat_ecvt_internal(f64 number, s32 prec, s32 flags, u8 *signp, s32 fmtch, u8 
         break;
     case 'e':
     case 'E':
-eformat:
         if (expo) {
             *t++ = *++p;
             if (prec || (flags & (s32)FLAG_ALT))
@@ -473,14 +507,6 @@ eformat:
         break;
     case 'g':
     case 'G':
-        if (!prec)
-            ++prec;
-        if (expo > prec || (!expo && fract != 0.0 && fract < G_SMALL)) {
-            --prec;
-            fmtch = fmtch - 2;
-            gformat = 1;
-            goto eformat;
-        }
         if (expo)
             for (; ++p < endp; *t++ = *p, --prec)
                 ;

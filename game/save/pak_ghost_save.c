@@ -1,38 +1,22 @@
 /*
  * pak_ghost_save — saves the ghost run of a controller into a Controller Pak note, or drops it.
  *
- * Arguments are the controller (port), the player's profile handle, the ghost entry slot to save and a discard flag; returns 1 / 0.
- * The ghost g is the entry's data handle's block (GhostHeader). With discard set the ghost's buffer is released (ghost_record_insert (g, g + 0x58)),
- * its data handle freed under the lock queue 0x80152770 and the slot's entry cleared; the result is 1.
- * Otherwise an older ghost on the pak of the same track / car / name / mode (the entry list 0x80152028: the entry's note on the port, its name
- * (+10), its two identity words (+24 / +28) and its track and mode bytes against g's name (+22), identity (+40 / +44), player (+6) and mode (+7))
- * is removed first: the ghost bind that holds its slot is cleared (ghost_binds[4]), ghost_slot_bind (slot, 0, 0) is asked to release it and, when it
- * says so, its ghost buffer is released and its note deleted. Then the note "<profile note name> <player + 1><extension>" (sprintf; the extension
- * is one of two strings by the mode byte) is created with pak_note_open (port, name, 0x801211F4, the ghost's size from heap_block_size, 0x3544,
- * 0x4E525545), the callbacks 0x80094C28 / 0x800949D4 installed in it, the ghost copied into the note image, the old data handle freed under the
- * lock, the image range marked dirty and written (pak_note_flush_locked, pak_port_flush), the image released, the entry's data and the word at +36
- * cleared and the slot inserted into the list at 0x80152020 before the first entry whose time (+32) is above this one's. A pak_note_open that fails gives 0.
- *
- * Native: the profile is players[0].profile (default_car_t -> ProfileSlot -> its note handle -> PakNote name), the slot a PakEntrySlot -> PakEntry
- * (image = GhostHandle -> GhostHeader, note, track, hhigh, name, ident_a / ident_b, score, samples), the entry list the ghost_refs_b chain as ghost_record_match
- * reads it (the thunk makes the head word the slot it names). The name buffer is the original's frame slot (frame 0xB8, +0x90: the callees sprintf and
- * pak_note_open take its address). The note name is formatted by the host sprintf (nat_sprintf) from the format and suffix strings of the data (ghost_note_format, ghost_note_suffix_mode_set / _clear) and staged into the frame slot for the callee that still takes its address. The entry list is changed with pp_list_insert_before on the typed header, the names are compared with strcmp, and pak_note_mark_dirty,
- * pak_note_flush_locked and pak_note_image_free are called on the typed note handle. The heap, ghost_record_insert, pak_note_open and memcpy
- * are registry calls with N64 addresses of the typed objects until the switch. An entry slot without an entry or a ghost without a
- * block is a fault (the original read low memory).
+ * Arguments are the controller (port), the player's profile, the ghost entry slot to save and a discard flag; returns 1 or 0.
+ * With `discard` set the ghost's record is released (ghost_record_insert), its image freed under the heap lock and the slot's entry
+ * cleared; the result is 1. Otherwise an older ghost on the same pak with the same track, car, name and mode (searched in the entry
+ * list ghost_refs_b) is removed first: the ghost bind that holds its slot is cleared, ghost_slot_bind is asked to release it and,
+ * when it says so, its ghost record is released and its note deleted. Then the note "<profile note name> <player + 1><suffix>"
+ * (the suffix depends on the mode) is created with pak_note_open on the port, the callbacks ghost_entries_drop and ghost_ref_replace
+ * are installed in it, the ghost is copied into the note image, the old image freed under the lock, the image marked dirty and
+ * written (pak_note_flush_locked, pak_port_flush) and released, the entry's image and samples cleared and the slot inserted into
+ * ghost_refs_b before the first entry whose score is above this one's. A pak_note_open that fails gives 0. An entry slot without an
+ * entry, a ghost without a block, or a profile without a note is a fault.
  *
  * ROM: 0x800CC040 (896 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "save/pak_note_cb.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
-#include "native/nat_str.h"
-#include "native/nat_host.h"
 #include "native/nat_list.h"
-#include "native/nat_buf.h"
 #include "native/nat_ghost.h"
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
 void pp_ghost_record_insert(const u8 *entry, const u8 *payload);   /* save/ghost_record_insert.c */
@@ -49,7 +33,7 @@ void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 NAT_LIST_CHECK(GhostRefHeadB, first, last);
 s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);
 
-#define NOTE_NAME_BYTES 40   /* the name buffer of the original's frame (+0x90 .. +0xB8) */
+#define NOTE_NAME_BYTES 40
 
 static PakEntry *entry_of(PakEntrySlot *link)
 {
@@ -73,7 +57,7 @@ static void free_locked(void *payload)
     nat_heap_lock_give();
 }
 
-/* the ghost's sample buffer released from the record table: ghost_record_insert takes the 88 header bytes and the stream that follows them */
+/* hands the ghost back to the record table: ghost_record_insert takes the 88 header bytes and the stream that follows them */
 static void ghost_buffer_release(GhostHeader *ghost)
 {
     u8 header_bytes[GHOST_HEADER_BYTES];
@@ -96,7 +80,7 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     GhostHandle *image;
     s32 size;
     s32 i;
-    char note_name[NOTE_NAME_BYTES];   /* the original's frame slot (frame 0xB8, +0x90) */
+    char note_name[NOTE_NAME_BYTES];
 
     if (discard != 0) {
         ghost_buffer_release(ghost);
@@ -104,40 +88,34 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
         slot->entry = NULL;
         return 1;
     }
-    entry = entry_of(slot);
-    link = (PakEntrySlot *)ghost_refs_b.first;
-    if (link != NULL) {
-        do {
-            PakEntry *old = entry_of(link);
-            PakNote *old_note;
+    for (link = (PakEntrySlot *)ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
+        PakEntry *old = entry_of(link);
+        PakNote *old_note;
 
-            if (old->note == NULL || old->note->note == NULL)
-                pp_fault("pak_ghost_save: listed entry without a note", 0);
-            old_note = old->note->note;
-            if (port == (s32)old_note->port) {
-                if (strcmp((const char *)&old->name[0], (const char *)&ghost->name[0]) == 0 &&
-                    old->ident_a == ghost->ident_a && old->ident_b == ghost->ident_b &&
-                    ghost->player == old->track && ghost->mode == old->hhigh) {
-                    for (i = 0; i < 4; i++) {
-                        if (NAT_AT(ghost_binds, i).slot == link) {
-                            NAT_AT(ghost_binds, i).slot = NULL;
-                            break;
-                        }
+        if (old->note == NULL || old->note->note == NULL)
+            pp_fault("pak_ghost_save: listed entry without a note", 0);
+        old_note = old->note->note;
+        if (port == (s32)old_note->port) {
+            if (strcmp((const char *)&old->name[0], (const char *)&ghost->name[0]) == 0 &&
+                old->ident_a == ghost->ident_a && old->ident_b == ghost->ident_b &&
+                ghost->player == old->track && ghost->mode == old->hhigh) {
+                for (i = 0; i < 4; i++) {
+                    if (NAT_AT(ghost_binds, i).slot == link) {
+                        NAT_AT(ghost_binds, i).slot = NULL;
+                        break;
                     }
-                    if (pp_ghost_slot_bind(link, 0, 0) != 0) {
-                        GhostHeader *older = ghost_of(old);
-
-                        ghost_buffer_release(older);
-                        if (link->entry->note != NULL)
-                            pak_note_delete(link->entry->note);
-                    }
-                    break;
                 }
+                if (pp_ghost_slot_bind(link, 0, 0) != 0) {
+                    GhostHeader *older = ghost_of(old);
+
+                    ghost_buffer_release(older);
+                    if (link->entry->note != NULL)
+                        pak_note_delete(link->entry->note);
+                }
+                break;
             }
-            link = old->next;
-        } while (link != NULL);
+        }
     }
-    /* the entry the note is made for is the slot's entry in every case */
     entry = entry_of(slot);
     size = pp_heap_block_size(entry->image);
     if (profile == NULL || profile->object == NULL || profile->object->note == NULL || profile->object->note->note == NULL)
@@ -154,7 +132,7 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     note->func_arg = PAK_NOTE_FUNC_ARG_GHOST_REF_REPLACE;
     image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)note->enabled);
     {
-        /* the ghost block into the note image: the 88 header bytes through the header members, the stream behind them as bytes */
+        /* the ghost block into the note image: the header members, then the stream behind them */
         GhostHeader *source = ghost_of(entry);
         NatWin from_win;
         NatWin to_win;

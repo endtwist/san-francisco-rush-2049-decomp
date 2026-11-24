@@ -1,25 +1,15 @@
 /*
  * ghost_entries_drop — drops the ghost entry that belongs to a note id.
  *
- * Looks first in the ghost list at 0x8012E6D8 for the node whose object
- * has primary_id == `identifier`. If found, every player slot whose handle
- * is that node is cleared, the node is passed to the callee at 0x80094A54
- * and removed with list_remove. Otherwise the pending list at 0x80152020 is
- * searched for an object with secondary_id == `identifier`; that node is
- * removed with list_remove and its object pointer cleared.
+ * Looks first in the ghost list (ghost_refs_a) for the node whose object has id == `identifier`. If found, every player whose
+ * profile is that node loses it, the node's records are released (records_remove_owner) and the node is removed with list_remove.
+ * Otherwise the pending list (ghost_refs_b) is searched for an object with that id; that node is removed with list_remove and its
+ * object pointer cleared. A node without an object is a fault. This is the completion callback of a pak note (PakNote.func).
  *
  * ROM: 0x80094C28 (248 bytes)
- * Native: the nodes are GhostRefA (ghost list) and GhostRefB (pending list) link records (heap_types.spec): `next` of a node is its object, and the object's `next`
- * is the node after it. The two list headers are the generic list records the list routines take by address (their head words are ghost_refs_a and
- * ghost_refs_b). A player's handle word (handle_48) holds the node's N64 address. A node without an object is a fault (the original read low memory).
- * This is the completion callback of a note object (PakNote.func); pak_note_delete and pak_notes_close_all call it through the registry.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_list.h"
-#include "rom_calls.h"
 void pp_records_remove_owner(const void *owner);
 
 void pp_ghost_entries_drop(u32 identifier);

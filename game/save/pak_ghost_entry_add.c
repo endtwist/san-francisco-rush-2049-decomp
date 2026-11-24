@@ -1,33 +1,23 @@
 /*
  * pak_ghost_entry_add — adds the ghost profile of a Controller Pak note to the ghost profile list.
  *
- * Returns 0 when the note's handle is already in the list at 0x8012E6D8 (an entry's note handle, +8 of its slot record) or has no image after pak_note_load.
- * Otherwise it takes the handle cell and the slot record of the note's port and file (64 * port + 4 * file from 0x8013C128, 0x300 * port + 0x30 * file
- * from 0x8013E5D8), points the cell at the record and the record at the note and at the note's data, installs the note's two callbacks (0x80094C28,
- * 0x800949D4), checks the data with pak_note_check_repair (pass 0 and, when that returns nonzero, pass 1; a zero from pass 1 gives 0), copies the name
- * (13 bytes from data +0xD), two words (from +4) and the control config (11 bytes from +0x3C) into the record, loads the 21 general options from
- * the profile when the options are not synced yet and the list is empty (the language to 0x8013FEC8, lang_update, update_viewport), inserts the
- * cell before the first entry whose name sorts above the new one (rom strcmp), merges the player's records and releases the image. Returns the cell.
- *
- * Native: the list is the chain of ProfileRef cells that ghost_refs_a starts (the head word is declared GhostRefA* for its other users; the thunk makes it the
- * cell it names, and a record's link is the next cell), the cell a ProfileRef of
- * ghost_profile_refs[], the record a ProfileSlot of ghost_profile_slots[] (note, w12 / w16, name, ctrl, next = the data handle, whose word is
- * the ProfileBlock the note image is). The live options are the members of `options` in N64 order (option_cell, as profile_options_sync). The
- * checks, the loads, strcmp, list_insert_before, records_merge_player, pak_note_image_release, lang_update and update_viewport are registry calls with the N64
- * addresses of the typed objects until the switch (pak_note_check_repair is converted: a direct call in the end state); the three copies
- * are the C library in the end state. A port or file outside the 64 cells is a fault.
+ * Returns 0 when the note is already in the list (ghost_refs_a) or has no image after pak_note_load. Otherwise it takes the profile
+ * cell and slot record of the note's port and file, links the cell to the record and the record to the note and its image, installs
+ * the note's two callbacks (ghost_entries_drop, ghost_ref_replace) and checks the image with pak_note_check_repair (pass 0 and, when
+ * that returns nonzero, pass 1; a zero from pass 1 gives 0). It copies the name, the two identity words and the control
+ * configuration from the image into the record; when the options are not synced yet and the list is empty it loads the 21 general
+ * options from the profile (language, lang_update, update_viewport). It inserts the cell before the first entry whose name sorts
+ * above the new one, merges the player's records and releases the image. Returns the cell. A port or file outside the 64 cells is a
+ * fault.
  *
  * ROM: 0x800C7EC8 (628 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "save/pak_note_cb.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_language.h"
-#include "native/nat_stage.h"
 #include "native/nat_str.h"
 #include "native/nat_list.h"
+#include "save/profile_options.h"
 s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
 void pp_lang_update(void);
 void pp_update_viewport(s32 x, s32 y);
@@ -38,19 +28,6 @@ void pp_pak_note_image_release(PakImageObj *obj);   /* objects/pak_note_image_re
 ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry);
 NAT_LIST_CHECK(GhostRefHeadA, first, last);
 s32 pak_note_check_repair(ProfileRef *handle, s32 repair);
-
-/* option i of the 21 general options (the byte 0x80146108 + i) */
-static s8 *option_cell(s32 i)
-{
-    s8 *const cells[21] = {
-        &options.value, &options.radar_on, &options.clock_on, &options.countdown_clock_on, &options.tach_on, &options.speedo_on,
-        &options.odometer_on, &options.counters_on, &options.shifter_on, &options.metric, &options.player_arrows, &options.coin_display,
-        &options.music_volume, &options.sfx_volume, &options.song, &options.music_mode, &options.language, (s8 *)&language_chosen,
-        &options.wrong_way_on, &options.screen_x_offset, &options.screen_y_offset,
-    };
-
-    return cells[i];
-}
 
 ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
 {

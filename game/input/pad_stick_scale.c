@@ -7,22 +7,14 @@
  */
 #include "pp_rt.h"
 
-f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);
-
 f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw)
 {
-    {
-        f32 v;
-        v = ((f32)raw * range) / calib;
-        if (v < -range)
-            {
-                v = -range;
-            }
-        else
-            if (range < v)
-                {
-                    v = range;
-                }
-        return v;
+    f32 v = ((f32)raw * range) / calib;
+
+    if (v < -range) {
+        v = -range;
+    } else if (range < v) {
+        v = range;
     }
+    return v;
 }

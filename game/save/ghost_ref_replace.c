@@ -1,23 +1,15 @@
 /*
  * ghost_ref_replace — replaces one id in the ghost lists.
  *
- * Searches the list at 0x8012E6E0 for the entry whose id (entry +8) equals
- * arg0 and overwrites that id with arg1. If it is not there, does the same
- * on the list at 0x80152028 (id at entry +4). Only the first match is
- * changed. Lists are linked through the first word of each entry.
+ * Searches the first ghost list (ghost_refs_a) for the entry whose id equals `arg0` and overwrites that id with `arg1`. If it is not
+ * there, does the same on the second list (ghost_refs_b). Only the first match is changed. A null link inside a list is a fault.
  *
  * ROM: 0x800949D4 (112 bytes)
- * Native: the two id lists are ghost_refs_a / ghost_refs_b (typed link records GhostRefA / GhostRefB, heap_types.spec); a null link inside a list is a fault (the original read low memory). The thunk makes the first entry of each list an object (the heads are root members: the importer does not follow them).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 
-void pp_ghost_ref_replace(s32 arg0, s32 arg1);
-
-/* Two lists of ids, each walked two links at a time: a link record's first word points to the next entry, whose id sits at +8 in the first list
- * and at +4 in the second (GhostRefA / GhostRefB, heap_types.spec). Only the first match is changed. An entry link that is null is a fault
- * (the original read low memory). */
+/* Each list is walked two links at a time: a link record points to an entry that holds the id and the link to the next record. */
 void pp_ghost_ref_replace(s32 arg0, s32 arg1)
 {
     GhostRefA *a;

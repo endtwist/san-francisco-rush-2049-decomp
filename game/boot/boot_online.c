@@ -25,11 +25,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_lock_ids.h"
-#include "runtime/pp_rt.h"
 
 void pp_view_frame_quads_free(void);
 void pp_view_records_reset_all(void);

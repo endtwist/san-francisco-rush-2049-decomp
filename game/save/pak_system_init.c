@@ -1,21 +1,13 @@
 /*
  * pak_system_init — initialises the Controller Pak system.
  *
- * Stores `mode` at 0x80144008 (the error callback the pak code calls).
- * Sets up the free list at 0x801460E0 and fills it with 64 note handles
- * (0x80144C60, 4 bytes each) pointing at the 76-byte records from
- * 0x80144DC0. For each of the four ports it initialises the note list
- * (pak_note_lists[port]), clears byte 5 of the port's record and calls
- * pak_state_reset. It then creates and starts the pak thread (thread 2,
- * entry rumble_thread_main, priority 6), sets the pak active flag and runs
- * pak_insert_poll once.
+ * Stores `mode` as the error callback the pak code calls (a ROM code id until that callee is converted). Sets up the free list and
+ * fills it with the 64 note handles of pak_note_handles, each bound to its record of pak_notes. For each of the four ports it
+ * initialises the note list, clears the faulted flag and calls pak_state_reset. It then creates and starts the pak thread (entry
+ * rumble_thread_main, priority 6), sets pak.active and runs pak_insert_poll once.
  *
  * ROM: 0x800A4508 (324 bytes)
- * Native: the note pool is pak_note_handles[64] / pak_notes[64] with typed list headers (heap_types.spec); the callees take N64 addresses (nat_map_n64); the thread is a platform handle started from its entry function (nat_queues.h); the error callback is a ROM code address (a callback id until the callee is converted).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_list.h"
 #include "native/nat_queues.h"
 void pp_pak_state_reset(u8 port);
@@ -26,9 +18,6 @@ void pp_pak_system_init(s32 mode);
 
 NAT_LIST_CHECK(pak_note_free_list_t, head, tail);
 
-/* The pak system: the error callback (a ROM code address, a callback id until the callee is converted), the free list of 64 note handles
- * (pak_note_handles bound to pak_notes, heap_types.spec) built with pp_list_insert_before, the four port lists, the port records, the
- * pak thread and the first insertion poll. */
 void pp_pak_system_init(s32 mode)
 {
     s32 i;
@@ -58,11 +47,3 @@ void pp_pak_system_init(s32 mode)
     pak.active = 1;
     pp_pak_insert_poll();
 }
-
-PPRet pp_thunk_pak_system_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_pak_system_init((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_system_init = { "pak_system_init", 0x800A4508u, "i", 'v', 32, pp_thunk_pak_system_init, 'g' };

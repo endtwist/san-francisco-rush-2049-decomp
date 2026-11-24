@@ -1,19 +1,14 @@
 /*
  * trk_poly_segment_test — tests a segment against one track polygon and returns the crossing point.
  *
- * p1 and p2 are the segment ends in world space, poly is a track polygon record (up to 15 vertex indices, run-length coded,
- * into the vertex table at g_verts; the polygon's nine frame values are scaled by 2^-14 into a 3x3 matrix, mat). Both
- * points are moved into the polygon's frame; if p1 is below the polygon plane or p2 above it the result is 0. Otherwise the segment
- * is cut at the plane, and the crossing is tested against every polygon edge. Returns 1 with the crossing point in out (world
- * space), -1 with the nearest edge point in vcOut when the crossing lies outside an edge by less than rad2 (and flag is not
- * positive), else 0. outIdx receives the polygon's last vertex index. The helpers are lsq, trk_edge_near (nearest point
- * on an edge), trk_vidx_decode (run-length vertex index list) and trk_poly_mat.
- *
- * Native: poly is a CollPoly record, the vertices and the index stream are typed views of the loaded collision data (g_verts, g_vidx:
- * loader-owned, the registry thunk gathers the entries the polygon names), the points and the results are float arrays. The helpers that
- * were private copies are the converted functions trk_vidx_decode (track), trk_poly_mat (track), trk_edge_near (race) and the math
- * functions mat3_mul_vec3 / vec3_mul_mat3, called directly. The index list holds up to 15 entries plus a run of 32 (idx[48]); an
- * index past it, or a vertex count below 2, is a fault (the original read its own frame there).
+ * p1 and p2 are the segment ends in world space, poly is a track polygon record (up to 15 vertex indices, run-length coded, into
+ * the vertex table `verts`; the polygon's nine frame values are scaled by 2^-14 into a 3x3 matrix, mat). Both points are moved into
+ * the polygon's frame; if p1 is below the polygon plane or p2 above it the result is 0. Otherwise the segment is cut at the plane,
+ * and the crossing is tested against every polygon edge. Returns 1 with the crossing point in out (world space), -1 with the nearest
+ * edge point in vc_out when the crossing lies outside an edge by less than rad2 (and flag is not positive), else 0. out_idx receives
+ * the polygon's last vertex index. The helpers are trk_edge_near (nearest point on an edge), trk_vidx_decode (run-length vertex
+ * index list) and trk_poly_mat. The index list holds up to 15 entries plus a run of 32 (idx[48]); an index past it, or a vertex
+ * count below 2, is a fault.
  *
  * ROM: 0x800AD734 (1452 bytes)  trk_poly_segment_test
  * ROM: 0x800AD4C8 (264 bytes)  trk_edge_near
@@ -21,13 +16,8 @@
  * ROM: 0x800AD650 (228 bytes)  trk_poly_mat
  */
 #include <stdlib.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_thunk_b6.h"
-#include "native/nat_thunk_buf.h"
-#include "rom_calls.h"
 
 /* one vertex of the collision data: three s16 and the u16 that holds the low five bits of each coordinate */
 typedef struct TrkVert { s16 x, y, z; u16 w; } TrkVert;
@@ -50,8 +40,6 @@ static void vert_pos(const TrkVert *v, f32 *out)
     out[2] = (f32)((v->z << 5) + (v->w & 31)) * 0.03125f;
 }
 
-/* trk_poly_segment_test @ 0x800AD734: the segment p1..p2 against the polygon; 1 with the crossing in `out`, -1 with the nearest edge
- * point in `vc_out` (crossing outside an edge by less than rad2, flag not positive), else 0. */
 s16 pp_trk_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollPoly *poly, s16 *out_idx, s32 flag, f32 *vc_out,
                              f32 *mat, f32 rad2, const TrkVert *verts, const u8 *vidx)
 {
@@ -143,66 +131,3 @@ s16 pp_trk_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollP
     out[2] = out[2] + origin[2];
     return (s16)res;
 }
-
-/* The thunk gathers what the function reads from the state: the points and the polygon record, the index stream of the polygon, and
- * the vertices its indices name (the table itself is loader data of unknown length); results are written back by word. */
-PPRet pp_thunk_trk_poly_segment_test(const PPArg *args)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u32 ad_p1 = args[0].v.i, ad_p2 = args[1].v.i, ad_out = args[2].v.i, ad_poly = args[3].v.i, ad_idx = args[4].v.i;
-    u32 ad_vc = args[6].v.i, ad_mat = args[7].v.i;
-    u32 vidx_base = g_vidx, verts_base = nat_map_n64(g_verts);
-    f32 p1[3], p2[3], out[3], vc[3], mat[9], vc0[3];
-    CollPoly poly;
-    s16 out_idx;
-    u8 *stream;
-    TrkVert *verts;
-    s16 tmp[IDX_MAX];
-    u32 n, i, hi = 0;
-    s32 k;
-
-    for (k = 0; k < 3; k++) {
-        p1[k] = nt_get_f32(ad_p1 + 4 * (u32)k);
-        p2[k] = nt_get_f32(ad_p2 + 4 * (u32)k);
-        out[k] = nt_get_f32(ad_out + 4 * (u32)k);
-        vc0[k] = vc[k] = nt_get_f32(ad_vc + 4 * (u32)k);
-    }
-    for (k = 0; k < 9; k++)
-        mat[k] = nt_get_f32(ad_mat + 4 * (u32)k);
-    memset(&poly, 0, sizeof poly);
-    poly.type = nt_get_u16(ad_poly + 0);
-    poly.cnt = nt_get_u16(ad_poly + 2);
-    for (k = 0; k < 9; k++)
-        poly.body[k] = nt_get_s16(ad_poly + 4 + 2 * (u32)k);
-    poly.off = nt_get_s16(ad_poly + 22);
-    out_idx = (s16)nt_get_s16(ad_idx);
-    n = (u32)(poly.cnt & 15);
-    stream = (u8 *)calloc((size_t)(u16)poly.off + 128u, 1);
-    nt_get(vidx_base + (u16)poly.off, stream + (u16)poly.off, 128);
-    memset(tmp, 0, sizeof tmp);
-    trk_vidx_decode(stream + (u16)poly.off, (s32)n, tmp);
-    for (i = 0; i < n && i < IDX_MAX; i++)
-        if ((u16)tmp[i] > hi)
-            hi = (u16)tmp[i];
-    verts = (TrkVert *)calloc((size_t)hi + 1u, sizeof *verts);
-    for (i = 0; i < n && i < IDX_MAX; i++) {
-        u32 at = verts_base + (u32)(u16)tmp[i] * 8u;
-        verts[(u16)tmp[i]].x = nt_get_s16(at + 0);
-        verts[(u16)tmp[i]].y = nt_get_s16(at + 2);
-        verts[(u16)tmp[i]].z = nt_get_s16(at + 4);
-        verts[(u16)tmp[i]].w = nt_get_u16(at + 6);
-    }
-    r.i = (u32)(s32)pp_trk_poly_segment_test(p1, p2, out, &poly, &out_idx, (s32)args[5].v.i, vc, mat, args[8].v.f, verts, stream);
-    nt_put_s16(ad_idx, out_idx);
-    for (k = 0; k < 3; k++)
-        nt_put_f32(ad_out + 4 * (u32)k, out[k]);
-    for (k = 0; k < 9; k++)
-        nt_put_f32(ad_mat + 4 * (u32)k, mat[k]);
-    for (k = 0; k < 3; k++)
-        if (memcmp(&vc[k], &vc0[k], 4) != 0)
-            nt_put_f32(ad_vc + 4 * (u32)k, vc[k]);
-    free(stream);
-    free(verts);
-    return r;
-}
-const PPPortInfo pp_info_trk_poly_segment_test = { "trk_poly_segment_test", 0x800AD734u, "iiiiiiiif", 'i', 16, pp_thunk_trk_poly_segment_test, 'g' };
