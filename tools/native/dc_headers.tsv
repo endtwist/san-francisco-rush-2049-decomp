@@ -212,3 +212,7 @@ game/memory/heap_free_locked.c	dc-ignore: 80152770-801527A3   (the heap lock que
 game/memory/heap_alloc_at.c	dc-ignore: 80152770-801527A3   (the heap lock queue: a host queue natively)
 game/memory/heap_free_locked.c	dc-direct: 0x80095FD8=memory/heap_free.c, 0x80095EC0=memory/heap_poison.c   (the freed payload: the reference runs heap_free for real on a variant, so its poison words are in the variant)
 game/memory/res_load.c	dc-objects: attach   (the resource data is written into the payload of a heap block no member holds: the live memory view keeps those bytes in the image)
+game/memory/res_load.c	dc-ignore: 8002B030-8002B033, 8002F190-8002F1A7, 800354A0-800354D7   (the ROM decompressors the native fill replaces: their working variables, the DMA queue they wait on and the message of it)
+game/memory/event_alloc.c	dc-direct: 0x8009211C=memory/list_remove.c   (the free list removal runs for real on a variant: the reference does too, so the words list_remove reads are in the variant)
+game/memory/lookup_with_output.c	dc-direct: 0x80096B00=memory/res_chunk_find.c   (the chunk search runs for real on a variant: the reference does too, so the table words it reads are in the variant)
+game/memory/heap_block_size.c	dc-direct: 0x80095EF4=memory/heap_block_find.c, 0x80095F8C=memory/heap_find.c   (the heap lookups run for real on a variant: the reference does too, so the block chain they read is in the variant)
