@@ -249,6 +249,16 @@ static void parse_answer_ptr(const char *s)
 }
 static int is_answer_ptr(u32 a) { for (int i = 0; i < g_nansp; i++) if (g_ansp[i] == a) return 1; return 0; }
 __attribute__((weak)) void *dc_native_host(u32 n64) { return (void *)(uintptr_t)n64; }
+/* --answer-bytes ADDR,...: as --answer-ptr, for a callee that returns a pointer into resource data (a byte run the caller reads big-endian): the pointer is a byte view of
+ * the words of the case at the recorded address (dc_native_bytes) */
+static u32 g_ansb[64]; static int g_nansb;
+static void parse_answer_bytes(const char *s)
+{
+    while (*s && g_nansb < 64) { char *e; g_ansb[g_nansb++] = (u32)strtoul(s, &e, 16); s = *e == ',' ? e + 1 : e; if (e == s && *s) break; }
+}
+static int is_answer_bytes(u32 a) { for (int i = 0; i < g_nansb; i++) if (g_ansb[i] == a) return 1; return 0; }
+__attribute__((weak)) void *dc_native_bytes(u32 n64) { return (void *)(uintptr_t)n64; }
+static int g_answered_bytes;
 
 /* the trampoline of an answered callee: the recorded result into the saved result registers (integer pair, then the first float register) */
 void dc_stub_result(u64 *iregs, u64 *fregs)
@@ -257,7 +267,7 @@ void dc_stub_result(u64 *iregs, u64 *fregs)
     u64 argv[8];
     if (!d) return;
     memcpy(argv, iregs, sizeof argv);
-    iregs[0] = g_answered_ptr ? (u64)(uintptr_t)dc_native_host((u32)d->ri) : d->ri; iregs[1] = d->ri2;
+    iregs[0] = g_answered_bytes ? (u64)(uintptr_t)dc_native_bytes((u32)d->ri) : g_answered_ptr ? (u64)(uintptr_t)dc_native_host((u32)d->ri) : d->ri; iregs[1] = d->ri2;
     fregs[0] = d->rd ? d->rd : (u64)d->rf;
     /* a word the recorded callee wrote through a pointer argument into a local of the original's frame (an out parameter: sndConvertMs(&time)): the native argument
      * is a pointer to the native local, so the word is stored there (the callee is not run; dc_callee_enter skips the frame words for the state) */
@@ -284,7 +294,7 @@ int dc_callee_enter(u32 addr)
     if (next_kid >= cur->nk) { fail("extra call 0x%08X (recorded %u calls)", addr, cur->nk); return 0; }
     const DChild *d = &cur->kid[next_kid++];
     if (d->addr != addr) { fail("call %u: made 0x%08X, recorded 0x%08X", next_kid - 1, addr, d->addr); return 0; }
-    if (is_answer(addr) || is_answer_ptr(addr)) {
+    if (is_answer(addr) || is_answer_ptr(addr) || is_answer_bytes(addr)) {
         u32 *ph = malloc(d->nchg * 4 + 4), *va = malloc(d->nchg * 4 + 4);
         u32 np = 0;
         for (u32 i = 0; i < d->nchg; i++) {
@@ -292,11 +302,12 @@ int dc_callee_enter(u32 addr)
             if (p >= GC_RDRAM_SIZE) continue;       /* a word of the original's emulated frame: the native code has none */
             ph[np] = p; va[np] = d->chg[2 * i + 1]; np++;
         }
-        if (getenv("DC_ANS_TRACE")) { fprintf(stderr, "answer 0x%08X: %u words", addr, np); for (u32 q = 0; q < np && q < 12; q++) fprintf(stderr, " %05X=%08X", ph[q], va[q]); fprintf(stderr, "\n"); }
+        if (getenv("DC_ANS_TRACE")) { fprintf(stderr, "answer 0x%08X: %u words", addr, np); for (u32 q = 0; q < np && q < 12; q++) fprintf(stderr, " %05X=%08X", ph[q], va[q]); fprintf(stderr, "\n"); }   /* DC_ANS_TRACE=1: what an answered callee applies */
         if (np) dc_native_patch(ph, va, (int)np);
         free(ph); free(va);
         g_answered = d;
         g_answered_ptr = is_answer_ptr(addr);
+        g_answered_bytes = is_answer_bytes(addr);
         return 1;
     }
     return 0;
@@ -741,6 +752,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--direct") && i + 1 < argc) parse_direct(argv[++i]);
         else if (!strcmp(argv[i], "--answer") && i + 1 < argc) parse_answer(argv[++i]);
         else if (!strcmp(argv[i], "--answer-ptr") && i + 1 < argc) parse_answer_ptr(argv[++i]);
+        else if (!strcmp(argv[i], "--answer-bytes") && i + 1 < argc) parse_answer_bytes(argv[++i]);
         else if (!strcmp(argv[i], "--fn") && i + 1 < argc) want = (u32)strtoul(argv[++i], NULL, 16);
         else if (argv[i][0] == '-') { fprintf(stderr, "dc: unknown option %s\n", argv[i]); return 2; }
         else if (nfiles < 4096) files[nfiles++] = argv[i];
