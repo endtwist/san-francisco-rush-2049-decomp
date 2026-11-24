@@ -103,26 +103,26 @@
   "via": "native-diffcheck"
  },
  "ZOID_AddBlit": {
-  "cases": 975,
+  "cases": 351,
   "code_lines": 31,
   "equivalent": 0,
   "executed_lines": 30,
   "killed": 6,
   "log": [
-   "' == ' -> ' != ' line 24: killed",
-   "' - ' -> ' + ' line 43: killed",
-   "' < ' -> ' <= ' line 23: killed",
-   "' >= ' -> ' > ' line 27: SURVIVED",
-   "' - ' -> ' + ' line 44: killed",
-   "' >= ' -> ' > ' line 29: killed",
-   "' + ' -> ' - ' line 30: killed",
-   "' < ' -> ' <= ' line 33: SURVIVED"
+   "' >= ' -> ' > ' line 24: killed",
+   "' - ' -> ' + ' line 39: killed",
+   "' - ' -> ' + ' line 38: killed",
+   "' < ' -> ' <= ' line 18: killed",
+   "' + ' -> ' - ' line 25: killed",
+   "' < ' -> ' <= ' line 28: SURVIVED",
+   "' == ' -> ' != ' line 19: killed",
+   "' >= ' -> ' > ' line 22: SURVIVED"
   ],
   "mutants": 8,
   "sites_executed": 8,
   "sites_total": 8,
   "src": "game/hud/ZOID_AddBlit.c",
-  "src_sha": "006104da7d74bdc3537bb944ea608b4e8e65628e44822786d9c5b99fd2c0bebd",
+  "src_sha": "4e7e6afb8d2f45600cd0c52fb4ee4205bc4baa7f5f0b1f39e8409fabba0eee96",
   "via": "native-diffcheck"
  },
  "attract_demo_race": {
@@ -1227,16 +1227,16 @@
   "executed_lines": 19,
   "killed": 4,
   "log": [
-   "' * ' -> ' + ' line 36: killed",
-   "' * ' -> ' + ' line 34: killed",
-   "' * ' -> ' + ' line 35: killed",
-   "' * ' -> ' + ' line 33: killed"
+   "' * ' -> ' + ' line 26: killed",
+   "' * ' -> ' + ' line 27: killed",
+   "' * ' -> ' + ' line 28: killed",
+   "' * ' -> ' + ' line 25: killed"
   ],
   "mutants": 4,
   "sites_executed": 4,
   "sites_total": 4,
   "src": "game/camera/view_setup.c",
-  "src_sha": "cf846edc7df00cb58a42a97eeca7872eb11a6dd2bc5d045e134879af92d8a69f",
+  "src_sha": "0a01b98362d2f3c29706aa94f2cae0e2bb4084635afc321beb56d7b9c9ce9837",
   "via": "native-diffcheck"
  },
  "viewport_fullscreen_set": {

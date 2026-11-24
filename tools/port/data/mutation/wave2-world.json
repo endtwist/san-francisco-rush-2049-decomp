@@ -762,25 +762,27 @@
   "via": "native-diffcheck"
  },
  "race_clock_preset": {
-  "code_lines": 21,
+  "cases": 87,
+  "code_lines": 20,
   "equivalent": 0,
-  "executed_lines": 21,
-  "killed": 8,
+  "executed_lines": 20,
+  "killed": 7,
   "log": [
-   "' + ' -> ' - ' line 29: killed",
-   "' != ' -> ' == ' line 21: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "' * ' -> ' + ' line 15: killed",
-   "' + ' -> ' - ' line 24: killed",
-   "' != ' -> ' == ' line 19: killed",
-   "' + ' -> ' - ' line 28: killed"
+   "' < ' -> ' <= ' line 33: SURVIVED",
+   "' * ' -> ' + ' line 20: killed",
+   "' < ' -> ' <= ' line 23: killed",
+   "' != ' -> ' == ' line 26: killed",
+   "' - ' -> ' + ' line 33: killed",
+   "' == ' -> ' != ' line 26: killed",
+   "' + ' -> ' - ' line 33: killed",
+   "' == ' -> ' != ' line 26: killed"
   ],
   "mutants": 8,
-  "sites_executed": 14,
-  "sites_total": 14,
+  "sites_executed": 8,
+  "sites_total": 8,
   "src": "game/race/race_clock_preset.c",
-  "src_sha": "771c5a86d409a1deb07766e7a492ed610fe868b7455688a40427d0bfb7230cd3"
+  "src_sha": "1d959fad07ff30b2ab490c40f4d9f0b19929be167167ab6c726742c5ba969953",
+  "via": "native-diffcheck"
  },
  "race_distance_stats_commit": {
   "cases": 144,

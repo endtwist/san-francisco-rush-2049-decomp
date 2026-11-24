@@ -1,21 +1,21 @@
 {
  "attract_slots_setup": {
-  "cases": 23,
-  "code_lines": 22,
+  "cases": 9,
+  "code_lines": 18,
   "equivalent": 0,
-  "executed_lines": 22,
+  "executed_lines": 17,
   "killed": 3,
   "log": [
-   "' < ' -> ' <= ' line 22: killed",
-   "' >= ' -> ' > ' line 30: SURVIVED",
-   "' + ' -> ' - ' line 29: killed",
-   "' + 1)' -> ' + 5)' line 29: killed"
+   "' < ' -> ' <= ' line 19: killed",
+   "' + ' -> ' - ' line 25: killed",
+   "' >= ' -> ' > ' line 26: SURVIVED",
+   "' + 1)' -> ' + 5)' line 25: killed"
   ],
   "mutants": 4,
   "sites_executed": 4,
   "sites_total": 4,
   "src": "game/frontend/attract_slots_setup.c",
-  "src_sha": "a2f2cc7d7b6740594f8670043e1ada1348719a78121d85031b99e61c228570ad",
+  "src_sha": "3d212c86dc5e22d5b233301ae61d094975a4e1b10157233826df6d7b07ec12d6",
   "via": "native-diffcheck"
  },
  "audio_options_boxes_create_once": {
@@ -727,25 +727,23 @@
   "via": "native-diffcheck"
  },
  "race_stats_commit_mode2": {
-  "cases": 158,
-  "code_lines": 28,
+  "cases": 1,
+  "code_lines": 27,
   "equivalent": 0,
-  "executed_lines": 28,
-  "killed": 7,
+  "executed_lines": 20,
+  "killed": 3,
   "log": [
-   "' + ' -> ' - ' line 123: killed",
-   "' < ' -> ' <= ' line 125: killed",
-   "' == ' -> ' != ' line 131: killed",
-   "' + ' -> ' - ' line 122: killed",
-   "' + ' -> ' - ' line 138: killed",
-   "' == ' -> ' != ' line 135: killed",
-   "' * ' -> ' + ' line 138: killed"
+   "' < ' -> ' <= ' line 111: killed",
+   "' == ' -> ' != ' line 121: killed",
+   "' == ' -> ' != ' line 117: SURVIVED",
+   "' + ' -> ' - ' line 124: SURVIVED",
+   "' * ' -> ' + ' line 124: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 7,
+  "mutants": 5,
+  "sites_executed": 5,
   "sites_total": 7,
   "src": "game/ai/race_stats_commit_mode2.c",
-  "src_sha": "4a803c2b28d68361097a0c70536699cf3e7c9aabcad02b0e88de1a5363eba21b",
+  "src_sha": "24b720a4c4702dadc43e9a09a3adf8261d97d9070bddc6337f449ad2be77d469",
   "via": "native-diffcheck"
  },
  "res_release_by_id": {
