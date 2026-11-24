@@ -18,19 +18,40 @@
 
 const int dc_native_identity = 0;
 
+/* The effect of an answered callee (dc_native_patch) on bytes the native model holds in no member (padding the native code never reads or writes) has no
+ * place in the native state: the words are kept and written over the image before the export, which then overwrites only the bytes some member holds. */
+static u32 *g_pw, *g_pv; static unsigned g_np, g_cap;
+
 void dc_native_import(const u8 *rdram, const u8 *scratch)
 {
+    g_np = 0;
     nat_import(rdram);
     nat_scratch_import(scratch);
 }
 
 void dc_native_export(u8 *rdram, u8 *scratch)
 {
+    for (unsigned i = 0; i < g_np; i++) {
+        u32 p = g_pw[i] & 0x1FFFFFFFu;
+        if (p + 4 <= 0x800000u) {                     /* RDRAM (the frame words above it are no state) */
+            rdram[p] = (u8)(g_pv[i] >> 24); rdram[p + 1] = (u8)(g_pv[i] >> 16); rdram[p + 2] = (u8)(g_pv[i] >> 8); rdram[p + 3] = (u8)g_pv[i];
+        }
+    }
     nat_export(rdram);
     nat_scratch_export(scratch);
 }
 
-void dc_native_patch(const u32 *phys, const u32 *val, int n) { nat_patch_words(phys, val, n); }
+void dc_native_patch(const u32 *phys, const u32 *val, int n)
+{
+    for (int i = 0; i < n; i++) {
+        if (g_np == g_cap) {
+            g_cap = g_cap ? g_cap * 2 : 1024;
+            g_pw = (u32 *)realloc(g_pw, g_cap * sizeof *g_pw); g_pv = (u32 *)realloc(g_pv, g_cap * sizeof *g_pv);
+        }
+        g_pw[g_np] = phys[i]; g_pv[g_np] = val[i]; g_np++;
+    }
+    nat_patch_words(phys, val, n);
+}
 void dc_native_poke_local(u32 n64, u32 val) { u32 *p = (u32 *)nat_foreign_host(n64); if (p) *p = val; }
 
 /* ---- the heap objects of the touched state ------------------------------------------------------------------------------------------------
