@@ -42,7 +42,8 @@ void pp_ai_path_search(s32 flag, Car *car, CarData *nav)
     }
     now = race_clock;
     if (flag != 0 && now - fov_and_search_clock.last_search_time > 0.5f && (rr_idx == -1 || car->slot == NAT_AT(rr_list, rr_idx))) {
-        s16 i = 0;
+        s16 i;
+        s16 rr_total = (s16)((u32)rr_count >> 16);
         s16 best = 0, sel = -1;
         f32 best_score = 0.0f;
         f32 cx, cz;
@@ -54,15 +55,13 @@ void pp_ai_path_search(s32 flag, Car *car, CarData *nav)
         f32 tm;
         s16 cur;
 
-        if ((s16)((u32)rr_count >> 16) > 0) {
-            do {
-                rr_idx = (s16)(rr_idx + 1);
-                if (!(rr_idx < (s16)((u32)rr_count >> 16)))
-                    rr_idx = 0;
-                if (NAT_AT(cars, NAT_AT(rr_list, rr_idx)).s7CA != 0)
-                    break;
-                i = (s16)(i + 1);
-            } while (i < (s16)((u32)rr_count >> 16));
+        /* step the round-robin index to the next car in the list that has s7CA set */
+        for (i = 0; i < rr_total; i++) {
+            rr_idx = (s16)(rr_idx + 1);
+            if (rr_idx >= rr_total)
+                rr_idx = 0;
+            if (NAT_AT(cars, NAT_AT(rr_list, rr_idx)).s7CA != 0)
+                break;
         }
         fov_and_search_clock.last_search_time = now;
         cx = car->reckonRWR[0];

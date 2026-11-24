@@ -46,11 +46,11 @@ void gate_path_lengths_compute(const RoutePtW *pts)
     f32 sum, third;
 
     for (pass = 0; pass < 2; pass++) {
-        /* the second lap of pass 0 is taken unless the arming checkpoint is 0 (then it ends at the first return to finish) */
-        s32 done_lap = cp_hdr.arming_checkpoint == 0 || pass != 0;
+        /* pass 0 walks the loop a second time unless the arming checkpoint is 0 (then it ends at the first arrival at the finish checkpoint) */
+        s32 laps = (cp_hdr.arming_checkpoint == 0 || pass != 0) ? 1 : 2;
 
         cur = pass == 0 ? cp_hdr.arming_checkpoint : finish;
-        for (;;) {
+        do {
             Checkpoint *c = &checkpoints[nat_idx(cur, 10)];
             s32 stop;
             s16 i;
@@ -81,12 +81,9 @@ void gate_path_lengths_compute(const RoutePtW *pts)
             len += sqrtf(dz * dz + (dx * dx + dy * dy)) / ((f32)p->speed * route_speed_scale);
             *(pass == 0 ? &c->timer_a : &c->timer_b) = (s16)pp_f2i_s32(len);
             cur = next;
-            if (next != finish)
-                continue;
-            if (done_lap)
-                break;
-            done_lap = 1;
-        }
+            if (next == finish)
+                laps--;
+        } while (laps > 0);
     }
 
     sum_cp = finish;
