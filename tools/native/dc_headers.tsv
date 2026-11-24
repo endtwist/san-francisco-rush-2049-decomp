@@ -231,3 +231,4 @@ game/camera/anim_object_start.c	dc-pre: if (a[0].v.i) nat_obj_at(NAT_SID_AnimObj
 game/camera/anim_object_start.c	dc-direct: 0x800C085C=objects/anim_path_reset.c   (the original has the path reset inlined: its calls are in the log of this function)
 
 game/objects/view_frame_quads_create.c	dc-answer: 0x800B37E8=Blit   (NewMultiBlit takes its blits from the pool of heap records and the texture names from the heap, which the state import does not hold: its recorded words and result are applied and it is not run)
+game/objects/car_anim_slot_update.c	dc-answer: 0x8008AE8C, 0x8008B26C   (scene_node_hide and scene_node_show: the reference answers them from the recording, so the native side answers them too; a variant that changes the node flags word would otherwise be compared with the seed's recorded result of the callee. They have their own diffcheck)
