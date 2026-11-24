@@ -14,7 +14,6 @@
  * fault; a reference record without a data link returns 1 on the track branch.
  *
  * ROM: 0x800F7A98 (392 bytes)
- * dc-vary: 8014978C=05000000; 8014978C=06000000; 8014978C=0D000000; 8014978C=0E000000; 8014978C=11000000; 8014978C=12000000
  */
 #include "native/types.h"
 #include "native/nat_idx.h"

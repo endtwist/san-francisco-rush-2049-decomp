@@ -5,7 +5,6 @@
  *
  * ROM: 0x8008B2E4 (72 bytes)
  *
- * dc-direct: 0x8008B2B4=math/rand.c
  */
 #include "native/types.h"
 

@@ -17,7 +17,6 @@
  * the vector is zero there.
  *
  * ROM: 0x8009C8F0 (2900 bytes)  scene_node_model_draw
- * dc-direct: 0x80099BFC=render/render_display_list.c, 0x80099B30=render/tex_tlut_load.c, 0x8009C3F8=math/asin_acos_kernel.c, 0x8008E0B8=math/vec3_normalize.c, 0x8009C5E0=camera/gfx_lookat_build.c, 0x800EDDC0=frontend/gfx_frame_begin.c
  */
 #include <math.h>
 #include "native/types.h"

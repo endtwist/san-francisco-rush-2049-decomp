@@ -6,7 +6,6 @@
  * 64-byte block (checksum over 60 bytes) and anything else a 24-byte block (checksum over 20 bytes). The checksum is recomputed
  * and the whole block marked dirty in the pak note. A null link or a range outside the note image is a fault.
  *
- * dc-inline: 0x800B466C
  * ROM: 0x800CD8EC (372 bytes)
  */
 

@@ -13,7 +13,6 @@
  *
  * ROM: 0x800AA454 (692 bytes)
  *
- * dc-inline: 0x80007C68   (memcpy: the window slide and read_buf copy directly)
  */
 #include <string.h>
 #include "native/types.h"

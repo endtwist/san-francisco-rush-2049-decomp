@@ -4,7 +4,6 @@
  * Takes a profile handle. When the handle's slot has a pak note the profile is loaded from it, and on success the note is released
  * with pak_note_delete. When there is no note a fresh profile is built with profile_init.
  *
- * dc-inline: 0x800B466C
  * ROM: 0x800CD058 (156 bytes)
  */
 #include "native/types.h"

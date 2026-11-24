@@ -6,7 +6,6 @@
  *
  * ROM: 0x8008D6FC (104 bytes)
  *
- * dc-direct: 0x8008D6B0=math/mat3_copy.c
  */
 #include "native/types.h"
 #include "scene_native.h"

@@ -6,7 +6,6 @@
  * y = farz - p.y / d * invy * h, each stored as an s16 in xy (below -32768.0 gives 0x8000, above the float limit of its axis
  * gives 0x7FFF, else the truncated value). p goes to cam when cam is not NULL.
  *
- * dc-inline: 0x800A61B0   (mat3_mul_vec3 is a native function called directly)
  *
  * ROM: 0x800A6244
  */

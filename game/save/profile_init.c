@@ -7,7 +7,6 @@
  * and restored), the 20 per-track options, all from option_default_get. Finally, for every mode value 0-6 it stores car 2 and view
  * 2, and leaves the mode at 0.
  *
- * dc-inline: 0x800B466C
  * ROM: 0x800CCCCC (400 bytes)
  */
 #include "native/nat_profile_blk.h"

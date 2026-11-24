@@ -16,7 +16,6 @@
  * wheel_contact_count and wheel_contact_avg, the car models models[].obj (Xform). The camera functions init_view3, profile_view_set, blink_resurrecting_cars,
  * mat3_copy are called directly; init_camera_on_track_for and setcamview_for gather the road and the profile and call the typed functions.
  *
- * dc-direct: 0x800EB690=game/camera/init_camera_on_track.c, 0x800EB028=game/camera/setcamview.c, 0x80001578=runtime/shims/shims.c
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

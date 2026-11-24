@@ -10,7 +10,6 @@
  *
  * ROM: 0x800D6698 (296 bytes)
  *
- * dc-direct: 0x80091B00=audio/snd_cmd_alloc.c, 0x800B45BC=audio/ui_boxes_release_all.c, 0x800B557C=audio/view_frame_quads_free.c
  */
 #include "native/nat_bounds.h"
 #include "native/nat_locks.h"

@@ -9,7 +9,6 @@
  * ROM: 0x800BE7BC (484 bytes)
  * The text functions are the typed pp_text_* ones. The ellipsis is the string in debris_accel (a model member typed f32; its bytes are the string).
  *
- * dc-direct: 0x800B3FA4=game/frontend/text_width.c, 0x800BE6A4=game/frontend/text_strcpy.c, 0x800BE4F0=game/frontend/text_strcat.c, 0x800BE744=game/frontend/text_char_count.c
  */
 #include "frontend/text_native.h"
 

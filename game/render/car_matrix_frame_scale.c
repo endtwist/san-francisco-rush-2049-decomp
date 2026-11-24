@@ -7,7 +7,6 @@
  *
  * ROM: 0x800E8CB8 (152 bytes)
  *
- * dc-direct: 0x8008D6B0=math/mat3_copy.c, 0x8008D6FC=render/scene_node_pose_set.c
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

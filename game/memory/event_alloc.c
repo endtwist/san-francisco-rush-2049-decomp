@@ -10,7 +10,6 @@
  *
  * ROM: 0x800D18D8 (164 bytes)
  *
- * dc-vary: 80110258=0FFFFFFE,801460F8=3,80146104=7; 80110258=0FFFFFFF,801460F8=3,80146104=7; 80110258=10000000,801460F8=3,80146104=7
  */
 #include "native/types.h"
 #include "native/nat_event.h"

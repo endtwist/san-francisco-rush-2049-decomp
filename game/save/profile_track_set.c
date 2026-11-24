@@ -7,7 +7,6 @@
  * 16, 20 or 12 bytes, from the checksum word). In every handled case the selector is then stored as the profile's mode with
  * profile_mode_set. A null link is a fault.
  *
- * dc-inline: 0x800A2504, 0x800A1DD4, 0x800CDA90
  * ROM: 0x800CDAE0 (348 bytes)
  */
 #include "native/types.h"

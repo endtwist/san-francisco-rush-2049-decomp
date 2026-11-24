@@ -12,7 +12,6 @@
  *
  * ROM: 0x80091874 (636 bytes)
  *
- * dc-direct: 0x8008D6B0=math/mat3_copy.c
  */
 #include "native/nat_idx.h"
 #include "render/car_native.h"

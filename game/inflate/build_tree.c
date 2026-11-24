@@ -10,7 +10,6 @@
  *
  * ROM: 0x800A9390 (1,336 bytes)
  *
- * dc-direct: 0x800A928C=inflate/pqdownheap.c, 0x800A9054=inflate/gen_bitlen.c, 0x800A8F64=inflate/gen_codes.c
  */
 #include "native/types.h"
 #include "deflate_native.h"

@@ -19,9 +19,6 @@
  * a level outside the configuration table, a block the heap cannot give is a fault: the original
  * wrote through whatever the allocator returned).
  *
- * dc-direct: 0x800AAB3C=inflate/_tr_init.c, 0x800AA708=inflate/deflate_slow.c, 0x800AA454=inflate/fill_window.c, 0x800AA224=inflate/longest_match.c, 0x800AA028=inflate/_tr_tally.c, 0x800A99C8=inflate/_tr_flush_block.c, 0x800A80D0=inflate/flush_pending.c, 0x800A81FC=inflate/init_block.c, 0x800A9390=inflate/build_tree.c, 0x800A9710=inflate/scan_tree.c, 0x800A8778=inflate/send_tree.c, 0x800A8D9C=inflate/_tr_stored_block.c, 0x800A8284=inflate/compress_block.c, 0x800A8174=inflate/bi_windup.c, 0x800A928C=inflate/pqdownheap.c, 0x800A9054=inflate/gen_bitlen.c, 0x800A8F64=inflate/gen_codes.c
- * dc-inline: 0x80007C68   (memcpy: fill_window and flush_pending copy directly)
- * dc-keep: 8011E838-8011E9E8   (the config table, the extra-bit tables and the static descriptors are ROM constants: the variants keep them valid)
  *
  * ROM: 0x800AAE68 (804 bytes)
  */

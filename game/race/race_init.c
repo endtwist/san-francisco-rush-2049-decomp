@@ -12,7 +12,6 @@
  * fifth table is car_tex_index); the bounds of a body are bounds[]; the input struct of a car is players[i]; the AI schedule words are ai_sched_row and
  * track_state_block.sched_row. race_record_init and car_slots_clear are direct calls.
  *
- * dc-direct: 0x800EC270=race/race.c, 0x800B27E4=render/car_slots_clear.c
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

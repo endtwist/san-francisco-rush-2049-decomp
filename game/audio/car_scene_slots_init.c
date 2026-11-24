@@ -16,7 +16,6 @@
  * ROM: 0x800B08FC (396 bytes)  car_anim_slot_init
  * ROM: 0x800B0A88 (448 bytes)  car_trail_slot_init
  *
- * dc-direct: 0x800B0A88=render/car_trail_slot_init.c, 0x800B08FC=render/car_anim_slot_init.c
  */
 #include "pp_rt.h"
 #include "native/types.h"

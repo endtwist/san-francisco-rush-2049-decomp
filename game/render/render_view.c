@@ -17,7 +17,6 @@
  *
  * ROM: 0x8009F058 (5228 bytes)
  *
- * dc-direct: 0x8009EBC0=track/trk_scenery_cull.c, 0x8009DD88=render/scene_walk.c, 0x80099BFC=render/render_display_list.c, 0x80008BB4=runtime/shims/gen/guOrtho.c, 0x80008E50=runtime/shims/gen/guPerspective.c, 0x80008EB0=runtime/shims/gen/guLookAtF.c, 0x8000941C=runtime/shims/gen/guMtxIdent.c, 0x8008D6B0=math/mat3_copy.c, 0x8009EA68=math/mat3_rotate_z.c, 0x8009E820=math/vec3_mul_mat3.c, 0x8009E8B4=math/mtx_rot_to_fixed.c, 0x8009E9D8=camera/billboard_yaw_mtx.c
  */
 #include "native/types.h"
 #include "native/nat_lib.h"

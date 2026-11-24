@@ -16,7 +16,6 @@
  * the keys AnimKey records of the scene's key array (anim_key: the keys of one array are made at their addresses, 68 bytes apart, the way the
  * sound nodes of snd_node_slot are). The three matrix operations are direct calls on the members.
  *
- * dc-direct: 0x8008D6B0=math/mat3_copy.c
  */
 #include "native/types.h"
 #include "native/nat.h"

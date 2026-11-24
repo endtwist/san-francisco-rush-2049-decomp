@@ -36,6 +36,7 @@ for f in specs:
     dctree = False
     if srcf:
         hd = open(ROOT + '/' + srcf[0], errors='replace').read(6000)
+        hd += ''.join(l for l in open(ROOT + '/tools/native/dc_headers.tsv') if l.startswith(srcf[0] + '\t'))     # the directives live in the sidecar
         dctree = 'dc-inline' in hd or 'dc-direct' in hd
     if '--dconly' in sys.argv and not dctree:
         continue

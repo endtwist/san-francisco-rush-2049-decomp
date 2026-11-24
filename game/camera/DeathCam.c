@@ -8,7 +8,6 @@
  * ROM: 0x800EA108 (468 bytes)  DeathCam
  * ROM: 0x800E92C8 (788 bytes)  update_rear_camera
  *
- * dc-direct: 0x8008D6FC=render/scene_node_pose_set.c, 0x8008D6B0=math/mat3_copy.c, 0x8008B4C4=math/LookInDir.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c, 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800CFDEC=math/interpolate.c
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

@@ -9,8 +9,6 @@
  * audio_options.rows_11_pos_pos, the strings are the language tables (nat_be32 of the entries), the value buffer is a local array and the screen position of
  * title_pos_calc is a local s16 pair. The limits are slide_dim_hi ... slide_select_angle.
  *
- * dc-const: 80124828=4032B8C2,8012482C=3EB2B8C2,80124830=401C61AA,80124834=3F32B8C2,80124838=3FC90FDB   (the limits and the colour threshold compiled in)
- * dc-vary: 801102BC=4032B8C2; 801102BC=3EB2B8C2; 801102BC=401C61AA; 801102BC=3F32B8C2; 801102BC=3FC90FDB; 801102FC=4032B8C2; 801102FC=3EB2B8C2; 801102FC=401C61AA; 801102FC=3F32B8C2; 801102FC=3FC90FDB; 8011033C=4032B8C2; 8011033C=3EB2B8C2; 8011033C=401C61AA; 8011033C=3F32B8C2; 8011033C=3FC90FDB; 8011037C=4032B8C2; 8011037C=3EB2B8C2; 8011037C=401C61AA; 8011037C=3F32B8C2; 8011037C=3FC90FDB
  */
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"

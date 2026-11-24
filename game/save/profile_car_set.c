@@ -6,7 +6,6 @@
  * the value the function returns. Otherwise it writes it, recomputes the group's checksum word (over 16, 12, 16 or 8 bytes) and
  * marks the group dirty in the pak note (20, 16, 20 or 12 bytes, from the checksum word). A null link is a fault.
  *
- * dc-inline: 0x800A2504, 0x800A1DD4
  * ROM: 0x800CCA04 (316 bytes)
  */
 #include "native/types.h"

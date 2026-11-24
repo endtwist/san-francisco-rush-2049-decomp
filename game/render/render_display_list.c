@@ -14,7 +14,6 @@
  *
  * ROM: 0x80099BFC (10236 bytes)  render_display_list
  *
- * dc-direct: 0x80087804=render/tex_dim_log2.c, 0x80099B30=render/tex_tlut_load.c
  */
 #include "native/types.h"
 #include "native/nat_gbi.h"

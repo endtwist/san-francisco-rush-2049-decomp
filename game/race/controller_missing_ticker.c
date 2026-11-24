@@ -17,7 +17,6 @@
  * position is controller_missing_x and the first pad without a controller first_missing_pad. The two text buffers (the number, 8 bytes; the line, 256 bytes) are local arrays; the two format strings ("%d" and "%s%s%s%s%s%d%s") are string literals; the text functions are the
  * typed pp_text_* ones. The font lock is NAT_LOCK_FONT (platform state).
  *
- * dc-direct: 0x800B4360=render/rdl_text_sprintf.c, 0x800A4770=game/libc/strcat.c, 0x800B71D4=game/frontend/text_draw.c, 0x800B3FA4=game/frontend/text_width.c
  */
 #include "native/nat_lock_ids.h"
 #include "frontend/fe10_pt_text.h"

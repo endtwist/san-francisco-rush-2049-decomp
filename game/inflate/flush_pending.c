@@ -8,7 +8,6 @@
  *
  * ROM: 0x800A80D0 (164 bytes)
  *
- * dc-inline: 0x80007C68   (memcpy: the native code copies directly)
  */
 #include <string.h>
 #include "native/types.h"

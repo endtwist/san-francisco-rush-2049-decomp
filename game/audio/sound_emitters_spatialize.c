@@ -10,7 +10,6 @@
  *
  * ROM: 0x80098AE4 (1236 bytes)
  *
- * dc-direct: 0x80098A54=race/race.c
  */
 #include "pp_rt.h"
 #include "native/types.h"

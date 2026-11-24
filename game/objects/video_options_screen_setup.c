@@ -13,7 +13,6 @@
  * read back. The two lists the multi-blits are made from are the halves of video_options_blits (BlitDescriptor x 2 each); video_options.multiblit is the Blit pointer pp_NewMultiBlit returns; the texture names are strings.
  * view_frame_quads_create is a direct call.
  *
- * dc-direct: 0x800B8374=objects/view_frame_quads_create.c
  */
 #include "native/nat_bounds.h"
 #include "hud/blit_native.h"

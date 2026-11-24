@@ -8,7 +8,6 @@
  * audio_frame_callback_clear.
  *
  * ROM: 0x80014140 (88 bytes)
- * dc-direct: 0x8010FC70=memory/audio_frame_callback_clear.c   (the service hook: musyx_hooks.h)
  */
 #include "musyx_hooks.h"
 #include "native/types.h"

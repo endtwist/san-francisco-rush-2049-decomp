@@ -11,7 +11,6 @@
  *
  * ROM: 0x800AD128 (928 bytes)
  *
- * dc-direct: 0x800AD090=track/trk_rot01.c, 0x800ACFF8=track/trk_rot12.c
  */
 #include <math.h>
 #include "native/types.h"

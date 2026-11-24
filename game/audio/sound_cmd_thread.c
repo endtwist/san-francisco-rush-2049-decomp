@@ -30,7 +30,6 @@
  * opcodes 0 and 11 are the top byte of the command's 32-bit operand word.
  *
  * ROM: 0x800992AC (2180 bytes)
- * dc-park: yes   (a thread main that never returns: a case ends at the first blocking osRecvMesg the recorded call log has no answer for)
  */
 #include "native/types.h"
 #include "native/nat_bits.h"

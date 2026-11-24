@@ -13,7 +13,6 @@
  *
  * ROM: 0x800E543C (700 bytes)
  *
- * dc-direct: 0x800D1CE0=race/race.c, 0x800D3B28=race/respawn.c
  */
 #include "native/types.h"
 #include "native/nat_idx.h"

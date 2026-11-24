@@ -25,7 +25,6 @@
  * ROM's rodata floats (attract_start_speed_scale .. route_start_speed_scale, far_124190, maxspd) under the names of their use, the lui immediates
  * (2.0, 3.0, 10.0, 20.0, 1.5) are literals.
  *
- * dc-direct: 0x800C4200=game/camera/trk_surface_probe.c
  */
 #include <math.h>
 #include <stdlib.h>

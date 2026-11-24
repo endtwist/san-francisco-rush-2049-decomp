@@ -8,7 +8,6 @@
  * ROM: 0x800DFBA0 (1192 bytes)  rf_car_surface_layers
  * ROM: 0x800DFB08 (152 bytes)  rf_layer_update
  *
- * dc-direct: 0x80091C04=audio/snd_free.c, 0x80091CA4=audio/snd_params_set.c, 0x80091E5C=audio/snd_volume_set.c, 0x80092360=audio/snd_play.c
  */
 #include "native/nat_locks.h"
 #include "native/nat_idx.h"

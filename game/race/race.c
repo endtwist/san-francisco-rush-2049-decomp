@@ -26,7 +26,6 @@
  * and cp_hdr; the road is route_pts->pts[] (the main road, map_net nodes) and road_graph.branches->b[] (each branch has its own points). The frame
  * arrays of the ROM (the sort lists and the times of the ranking functions) are locals of the size of the car table; an index past it is a fault.
  *
- * dc-direct: 0x800D3430=race/branch.c, 0x800B9F60=race/race_road_next.c, 0x800CF604=race/race_car_tracked.c
  */
 #include "race.h"
 #include "native/types.h"

@@ -7,7 +7,6 @@
  *
  * ROM: 0x800B1F30 (220 bytes)
  *
- * dc-direct: 0x8008AE8C=render/scene_node_hide.c, 0x8008D120=objects/car_shadow_quad_update.c, 0x8008C884=race/rf_quad.c, 0x80093B20=render/car_draw_cb.c, 0x8038AA8C=battle/src/battle_hud3.c, 0x8008B964=physics/car_spark_bottom_update.c, 0x8008BA84=physics/car_spark_update_tire2.c, 0x8008BB8C=physics/car_spark_update_tire0.c, 0x8008BC94=physics/car_spark_update_tire3.c, 0x8008BD9C=physics/car_spark_update_tire1.c, 0x8008BEA4=render/car_light_tex_select.c, 0x8008D93C=render/anim_state_update.c, 0x80091874=objects/car_anim_slot_update.c, 0x800924F4=render/car_visuals_update.c
  */
 #include "native/types.h"
 #include "car_native.h"

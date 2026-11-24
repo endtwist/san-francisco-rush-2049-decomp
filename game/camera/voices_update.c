@@ -13,7 +13,6 @@
  *
  * ROM: 0x80097CA0 (2228 bytes)
  *
- * dc-keep: 801460F4-801460F7   (the voice count)
  */
 #include "native/types.h"
 #include "native/nat_voice.h"

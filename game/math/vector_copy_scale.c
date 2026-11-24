@@ -6,7 +6,6 @@
  *
  * ROM: 0x8008B474 (80 bytes)
  *
- * dc-direct: 0x8008B424=math/vec3_inv_len.c
  */
 #include "native/types.h"
 

@@ -17,7 +17,6 @@
  *    dirty.
  * A handle without a slot or data link is a fault.
  *
- * dc-inline: 0x800B466C
  * ROM: 0x800C7818 (1704 bytes)
  */
 #include "native/nat_str.h"

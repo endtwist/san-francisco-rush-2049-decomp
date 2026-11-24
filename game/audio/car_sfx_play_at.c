@@ -8,7 +8,6 @@
  *
  * ROM: 0x800FEA00 (608 bytes)
  *
- * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c
  */
 #include "pp_rt.h"
 #include "native/types.h"

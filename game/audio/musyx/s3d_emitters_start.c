@@ -15,7 +15,6 @@
  *
  * ROM: 0x8001DC08 (472 bytes)
  *
- * dc-const: 8002D904=3E19999A,8002D908=3DA3D70A   (the two thresholds, rodata words compiled in)
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

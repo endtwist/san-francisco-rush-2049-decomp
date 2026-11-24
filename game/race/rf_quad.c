@@ -13,7 +13,6 @@
  * and the split-screen layout are cars[], game_car[], views[], view_projections[] (the viewport records) and split_layout. The colour word and the four
  * corners are locals; the corner table is corner[]. The battle band constants are the marker_* roots of the spec.
  *
- * dc-direct: 0x8008C074=render/poly_record_set.c, 0x8008C768=math/atan2f.c, 0x8008B3C8=math/vec3_length.c, 0x8008C544=math/vec3_mul_mat3_signed.c
  */
 #include "native/ptr_placeholders.h"
 #include "render/car_native.h"

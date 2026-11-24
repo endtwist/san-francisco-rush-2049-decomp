@@ -14,7 +14,6 @@
  *
  * ROM: 0x8001DDE0 (736 bytes)
  *
- * dc-const: 8002D90C=3E99999A   (the fade-in step, a rodata word compiled in)
  */
 #include "native/types.h"
 #include "native/nat_s3d.h"

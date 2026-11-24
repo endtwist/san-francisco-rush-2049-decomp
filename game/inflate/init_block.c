@@ -8,7 +8,6 @@
  *
  * ROM: 0x800A81FC (136 bytes)
  *
- * dc-const: 804204F0=DEADBEEF,804209E4=DEADBEEF,80420AAC=DEADBEEF   (sentinels one node past each tree: an overrun is a stray write)
  */
 #include "native/types.h"
 #include "deflate_native.h"

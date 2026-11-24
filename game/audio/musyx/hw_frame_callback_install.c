@@ -6,7 +6,6 @@
  * 0) and registers snd_audio_frame through audio_frame_callback_set.
  *
  * ROM: 0x800140F8 (72 bytes)
- * dc-direct: 0x8010FC60=memory/audio_frame_callback_set.c   (the service hook: musyx_hooks.h)
  */
 #include "musyx_hooks.h"
 #include "native/types.h"

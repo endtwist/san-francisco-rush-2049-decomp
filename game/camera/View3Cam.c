@@ -16,9 +16,6 @@
  * ROM: 0x800CFDEC  interpolate
  * ROM: 0x800E8CB8  car_matrix_frame_scale
  *
- * dc-const: 801244EC=3B23D70A,801244F0=3F19999A,801244F4=3F4CCCCD,801244F8=3E4CCCCD,801244FC=3F666666,80124500=3DCCCCCD,80124504=3DCCCCCD,80124508=3DCCCCCD,8012450C=3DCCCCCD,80124510=3DCCCCCD,80124514=3A83126F,801141BC=00000000,801141C0=3F800000,801141C4=00000000   (the rodata words compiled in)
- * dc-vary: 8015282C=42C80000,80152830=00000000,80152834=00000000; 8015282C=41F00000,80152830=00000000,80152834=00000000; 80152680=3F000000,801525F8=03000000; 80152680=3F800000,801525F8=03000000; 80152680=3FC00000,801525F8=03000000   (car 0 with a velocity of exactly 100 and exactly 30, and wheel averages at the 0.5 / 1.0 / 1.5 thresholds with three wheels down)
- * dc-direct: 0x800E8CB8=render/car_matrix_frame_scale.c, 0x8008D6B0=math/mat3_copy.c, 0x8008D6FC=render/scene_node_pose_set.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c, 0x800CFDEC=math/interpolate.c
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

@@ -10,7 +10,6 @@
  *
  * ROM: 0x800FE4AC (116 bytes)
  *
- * dc-direct: 0x80095FD8=game/memory/heap_free.c, 0x80095EC0=game/memory/heap_poison.c
  */
 #include "native/nat_idx.h"
 #include "native/nat_host.h"

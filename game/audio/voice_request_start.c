@@ -11,8 +11,6 @@
  * The handle carries the slot index in its low byte, so a table of more than 256 voices is not addressable (voice_slot refuses an index above
  * 255). With the node pool used up the call returns -1 before it takes an entry.
  *
- * dc-vary: 80110288=00FFFFFF; 80110288=00FFFFFE; 80110288=01000000   (the handle counter at its wrap point)
- * dc-keep: 801460F4-801460F7   (the voice count, 16 in every session: a perturbed count would read past the table)
  */
 #include "native/types.h"
 #include "native/nat_voice.h"

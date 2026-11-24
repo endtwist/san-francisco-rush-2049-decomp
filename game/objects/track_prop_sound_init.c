@@ -11,7 +11,6 @@
  * for "BLU", "GRN" and "_OFF", and the team digit is the character after "_OFF". The palette name of the team is a string of flag_palette
  * (REDFLAG, GRNFLAG, BLUFLAG). res_palette_find is a direct call (its id output is a local that is not read back).
  *
- * dc-direct: 0x800B0F68=audio/res_palette_find.c
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

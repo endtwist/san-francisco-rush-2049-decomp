@@ -827,6 +827,26 @@ def own_srcs(tree, addr):
 
 
 DIRECT_FILES = {}     # target ROM address -> tree-relative sources of the callees its header declares with `dc-direct:`
+_SIDECAR = None
+
+
+def header_directives(path):
+    """the diffcheck directive lines of a source file: `tools/native/dc_headers.tsv` (file<TAB>directive; the tree's own sources no longer carry them)
+    keyed by the path from `game/` on, then the directive lines still in the file's header (a reference tree from before the move)"""
+    global _SIDECAR
+    if _SIDECAR is None:
+        _SIDECAR = {}
+        try:
+            for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dc_headers.tsv'), errors='replace'):
+                if line.startswith('#') or '\t' not in line:
+                    continue
+                f, d = line.rstrip('\n').split('\t', 1)
+                _SIDECAR.setdefault(f, []).append(d)
+        except OSError:
+            pass
+    ap = os.path.abspath(path).replace(os.sep, '/')
+    k = ap.rfind('/game/')
+    return '\n'.join(' * ' + d for d in _SIDECAR.get('game/' + ap[k + 6:] if k >= 0 else path, []))
 
 
 def hdr_flags(srcs, addr=None):
@@ -838,7 +858,7 @@ def hdr_flags(srcs, addr=None):
     park = False
     for sp in srcs:
         try:
-            head = open(sp, errors='replace').read(6000)
+            head = open(sp, errors='replace').read(6000) + '\n' + header_directives(sp)
         except (OSError, TypeError):
             continue
         if re.search(r'dc-park:', head):

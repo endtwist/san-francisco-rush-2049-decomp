@@ -5,7 +5,6 @@
  * config differs from the new one (memcmp), the new bytes are copied to the handle's slot and to the profile, the config's checksum
  * word is recomputed over them and the checksum word with the config behind it (15 bytes) is marked dirty in the pak note.
  *
- * dc-inline: 0x800B466C, 0x800A2504, 0x800A1DD4
  * ROM: 0x800CCE5C (160 bytes)
  */
 #include "native/types.h"

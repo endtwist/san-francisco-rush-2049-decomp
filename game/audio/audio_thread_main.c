@@ -9,7 +9,6 @@
  * The wait passes pp_spin() on each pass so the scheduler thread, which ends it, can run.
  *
  * ROM: 0x8008AA40 (420 bytes)
- * dc-park: yes   (a thread main that never returns: a case ends at the first blocking osRecvMesg the recorded call log has no answer for)
  */
 #include "native/types.h"
 #include "native/nat_queues.h"

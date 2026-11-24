@@ -10,7 +10,6 @@
  * ROM: 0x80095B10 (236 bytes)
  * A handle whose index is not below the voice count names no entry and is ignored; an exhausted node pool drops the request.
  *
- * dc-const: 801460F4=00000010   (the voice count, 16 in every session: the bound of the table index reads it; no session word held it for this call)
  */
 #include "native/types.h"
 #include "native/nat_voice.h"

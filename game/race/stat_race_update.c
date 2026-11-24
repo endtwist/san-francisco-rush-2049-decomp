@@ -8,7 +8,6 @@
  *
  * ROM: 0x800FE5B0 (396 bytes)
  *
- * dc-direct: 0x800EF5B0=game/hud/RenameBlit.c
  */
 #include "native/types.h"
 void pp_UpdateBlit(Blit *spr);

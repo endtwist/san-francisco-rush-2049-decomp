@@ -10,7 +10,6 @@
  * the pak lock is released, the error box is shown with the port in pak.error_port, the lock is taken again and the same write is
  * repeated while the box asks for a retry; otherwise the flag is cleared as above and the result is 0.
  *
- * dc-inline: 0x800A1C6C, 0x800A1DD4, 0x800A1BB4
  * ROM: 0x800A1F18 (652 bytes)
  */
 #include "native/nat_host.h"

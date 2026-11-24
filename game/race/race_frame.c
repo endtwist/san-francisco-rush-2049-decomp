@@ -14,7 +14,6 @@
  * update_game_data, scene_node_pose_set, blast_effect_spawn, car_sounds_stop, snd_play, voice_play_3d, stunt_abort, view_vec_clear,
  * car_effects_update, race_car_object_hit_test, car_effect_entities_update, tex_anim_update and race_hud_and_hint_update are called directly.
  *
- * dc-direct: 0x8038FCE0=battle/battle.c, 0x80390F60=battle/battle.c, 0x800D169C=race/race_modes.c, 0x800F8EC8=race/race.c, 0x800AEB54=race/load_frame.c, 0x800CF69C=race/race_car_reset_check.c
  */
 #include "pp_rt.h"
 #include "native/types.h"

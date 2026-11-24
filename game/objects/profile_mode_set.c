@@ -6,7 +6,6 @@
  *
  * A null link is a fault.
  *
- * dc-inline: 0x800A2504, 0x800A1DD4   (pak_note_mark_dirty and its callee pak_dirty_mark are native functions called directly)
  *
  * ROM: 0x800CDA90 (80 bytes)
  */

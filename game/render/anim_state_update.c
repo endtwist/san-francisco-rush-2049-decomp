@@ -14,7 +14,6 @@
  *
  * ROM: 0x8008D93C (1840 bytes)
  *
- * dc-direct: 0x8008B32C=math/mat3_scale.c
  */
 #include "native/types.h"
 #include "car_native.h"

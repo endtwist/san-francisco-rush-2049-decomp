@@ -6,7 +6,6 @@
  *
  * ROM: 0x8008B640 (92 bytes)
  *
- * dc-direct: 0x8008B4C4=math/LookInDir.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c
  */
 #include "native/types.h"
 #include "scene_native.h"

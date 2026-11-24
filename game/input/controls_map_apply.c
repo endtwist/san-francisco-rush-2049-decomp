@@ -8,7 +8,6 @@
  * configuration byte in the button table ctrl_button_table.
  *
  * ROM: 0x800D7E88 (496 bytes)
- * dc-direct: profile_ctrl_config_set=save/profile_ctrl_config_set.c
  */
 #include <stddef.h>
 #include "native/types.h"

@@ -7,7 +7,6 @@
  *
  * ROM: 0x800D5798 (144 bytes)
  *
- * dc-direct: 0x800A13E8=game/input/rumble_init_all.c
  */
 #include "native/types.h"
 #include "race/native_bound.h"

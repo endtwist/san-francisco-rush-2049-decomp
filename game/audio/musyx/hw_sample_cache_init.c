@@ -8,7 +8,6 @@
  * (sample_cache_free), each pointing at its line.
  *
  * ROM: 0x800123A8 (628 bytes)
- * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
  */
 #include "musyx_hooks.h"
 #include "native/types.h"

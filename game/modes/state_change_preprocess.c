@@ -9,7 +9,6 @@
  * The file keeps private copies of the slot lookup and res_ensure_active.
  *
  * ROM: 0x800CA300 (180 bytes)
- * dc-direct: res_release_by_id=memory/res_release_by_id.c, 0x800A5BB8=race/race_load_slots_reset.c, player_cleanup_slots=race/player_cleanup_slots.c
  */
 #include "state.h"
 void pp_res_slot_activate(s32 index);

@@ -6,7 +6,6 @@
  * calls UpdateBlit. Despite its name it checks no unlock.
  *
  * ROM: 0x800DC794 (248 bytes)
- * dc-direct: UpdateBlit=hud/UpdateBlit.c
  */
 #include "hud/blit_native.h"
 

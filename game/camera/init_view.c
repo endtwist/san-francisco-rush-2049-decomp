@@ -8,7 +8,6 @@
  *
  * ROM: 0x800FADE0 (260 bytes)
  *
- * dc-direct: 0x800E9234=camera/init_view3.c, 0x800FAD50=camera/init_steady_move_cam.c, 0x800E95DC=camera/steady_move_cam.c, 0x800E8D50=camera/cam_view_follow.c, 0x800E8CB8=render/car_matrix_frame_scale.c, 0x8008D6B0=math/mat3_copy.c, 0x8008D6FC=render/scene_node_pose_set.c, 0x8008B4C4=math/LookInDir.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c, 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800CFDEC=math/interpolate.c, 0x800CDE38=save/profile_view_get.c
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

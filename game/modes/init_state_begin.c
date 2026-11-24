@@ -5,7 +5,6 @@
  * those come from the options table, some are fixed per mode and in mode 3 they come from the circuit session and the player's profile. In attract
  * mode the settings are fixed demo values (3 laps and so on).
  *
- * dc-direct: profile_option_set=save/profile_option_set.c
  * ROM: 0x800C9BE0 (1816 bytes)
  * Native: the 21 option bytes are read through a switch over the members (byte 17 of the original's run is the global language_chosen: the model
  * keeps it apart); the circuit rows of mode 3 are circuit_schedule[race_index] (bytes 0 to 2) and circuit_schedule[race_index] (bytes 3 and 4); the

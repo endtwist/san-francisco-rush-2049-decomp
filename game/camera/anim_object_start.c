@@ -10,7 +10,6 @@
  *
  * ROM: 0x800C1604 (1020 bytes)
  *
- * dc-direct: 0x800C085C=objects/anim_path_reset.c
  */
 #include "native/nat_idx.h"
 #include "native/types.h"

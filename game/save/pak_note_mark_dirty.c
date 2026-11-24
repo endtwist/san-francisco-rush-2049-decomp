@@ -6,7 +6,6 @@
  * data block (or, for pak_note_mark_dirty_member, as a member of the profile block). A port outside the four records or a file
  * outside the 16 entries is a fault.
  *
- * dc-inline: 0x800A1DD4   (pak_dirty_mark is a native function called directly)
  * ROM: 0x800A2504 (188 bytes)
  */
 #include "native/types.h"

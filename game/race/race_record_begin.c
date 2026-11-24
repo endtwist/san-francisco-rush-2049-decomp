@@ -8,7 +8,6 @@
  * circuit_difficulty[arg0], the track, the stamp (the low 20 bits of the clock word, the bits of the float timer_sec) and a float 0. A player with no
  * loaded profile data, a player byte beyond the four records or a track index beyond circuit_difficulty is a fault.
  *
- * dc-inline: 0x800A2504, 0x800A1DD4
  *
  * ROM: 0x800FDF88 (248 bytes)
  */

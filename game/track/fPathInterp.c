@@ -7,7 +7,6 @@
  * the 3x3 matrix times vector helper both use (the file's own copies of the two ROM routines). The
  * segments are a typed parameter; trk_lerp3 is a direct call on the segment vectors and local vectors.
  *
- * dc-direct: 0x800ACBC4=track/trk_lerp3.c
  *
  * ROM: 0x800ACC18 (992 bytes)  fPathInterp
  * ROM: 0x800ACB74  trk_seg_local

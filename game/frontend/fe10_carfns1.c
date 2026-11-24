@@ -24,7 +24,6 @@
  * ROM: 0x8039D6A4 (2908 bytes)  fe_car_rows_update
  
  *
- * dc-direct: 0x8008AD04=libc/strcmp.c, 0x8008AE8C=render/scene_node_hide.c, 0x8008B0D8=render/scene_node_show.c, 0x8008B32C=math/mat3_scale.c, 0x8008D870=render/scene_node_tex_set.c, 0x8008E06C=render/scene_node_color_set.c, 0x8008E398=math/sign_extend_call.c, 0x80090254=render/scene_node_release_one.c, 0x80091C04=audio/snd_free.c, 0x80092E2C=frontend/res_record_find_by_name.c, 0x800A4AC4=memory/res_release_by_id.c, 0x800A5A40=camera/viewport_fullscreen_set.c, 0x800A5B3C=render/scene_reset.c, 0x800B24EC=hud/MBOX_FindTexture_Err.c, 0x800B358C=hud/RemoveBlit.c, 0x800B557C=audio/view_frame_quads_free.c, 0x800B5898=math/mat3_tilt_x.c, 0x800B5940=math/mat3_turn_z.c, 0x800B82C8=objects/view_records_reset_all.c, 0x800CBE8C=frontend/ghost_entry_images_release.c, 0x800CC804=frontend/ghost_slot_bind_back_select.c, 0x800DC720=audio/ui_box_release.c
  */
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"

@@ -5,7 +5,6 @@
  * into the sprite slot table; the (new) value is returned.
  *
  * ROM: 0x80094F88 (60 bytes)
- * dc-direct: UpdateBlit=hud/UpdateBlit.c
  */
 #include "native/types.h"
 

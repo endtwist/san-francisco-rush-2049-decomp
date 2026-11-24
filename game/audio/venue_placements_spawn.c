@@ -19,7 +19,6 @@
  * placement keys (level.placement_keys) are loader words, read only; the object made for each key is an entry of the table behind
  * placement_object (the original overwrote the key word with the object's address, or 0).
  *
- * dc-direct: 0x800ABCC8=physics/venue_object_spawn_node.c, 0x800AB7D8=physics/venue_object_node_activate.c
  */
 #include "native/types.h"
 void movcoll_disable_tag(u32 id);

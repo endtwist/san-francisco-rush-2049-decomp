@@ -8,7 +8,6 @@
  * process_inputs and frame_callbacks_run. The state change code calls it three times
  * after entering state 1 to settle the frame timing.
  *
- * dc-direct: process_inputs=input/process_inputs.c, frame_callbacks_run=input/frame_callbacks_run.c
  * ROM: 0x800C9AE0 (256 bytes)
  * Native: the flags are gGameStateFlag, game_update_active.flag and frame_begun.flag; gfxp is the display list cursor gfxp, whose word the
  * original copies into the pointer frame_dl_start. The queues are platform handles (nat_queues.h); the request is a NatFrameMsg local that

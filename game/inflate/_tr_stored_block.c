@@ -11,7 +11,6 @@
  *
  * ROM: 0x800A8D9C (412 bytes)
  *
- * dc-direct: 0x800A8174=inflate/bi_windup.c
  */
 #include "native/types.h"
 #include "deflate_native.h"

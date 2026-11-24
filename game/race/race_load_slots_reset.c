@@ -11,7 +11,6 @@
  * language slot lang.language, the word scene_misc_state.bbox_slot_count after the task records and the viewport record default_view. The lock queue is the loader lock of nat_queues.h.
  * The callees are direct calls.
  *
- * dc-direct: 0x800A5A40=camera/viewport_fullscreen_set.c, 0x800A5488=hud/hud_obj_pool_init.c, 0x80096130=race/res_slot_release.c,
  * heap_compact=memory/heap_compact.c, lang_init=frontend/lang_init.c
  */
 #include "native/nat.h"

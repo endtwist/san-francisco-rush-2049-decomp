@@ -7,7 +7,6 @@
  *
  * ROM: 0x800B7FF8 (208 bytes)
  *
- * dc-direct: 0x80391B00=battle/battle_adapters.c
  */
 #include "native/types.h"
 

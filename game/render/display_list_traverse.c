@@ -9,7 +9,6 @@
  *
  * ROM: 0x800963E8 (468 bytes)
  *
- * dc-direct: 0x8008AD6C=render/dl_tri_winding_flip.c
  */
 #include "native/types.h"
 #include "dl_bytes.h"

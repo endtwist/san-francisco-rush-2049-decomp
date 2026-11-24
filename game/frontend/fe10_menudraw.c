@@ -20,7 +20,6 @@
  * format strings are entries of mode_select_text, players_text and cir_text[0x17], the sprintf arguments RdlArg. fe_md_name takes the player as its argument (the original reads the word at
  * its caller's stack pointer); fe_md_players_draw's other callees are called directly.
  *
- * dc-direct: 0x80399394=boot/boot_mode.c, 0x80395E24=boot/boot_players.c, 0x80396F44=boot/boot_players.c, 0x80396EE8=boot/boot_players.c, 0x800B39BC=frontend/ui_box_move.c, 0x800B3F00=objects/text_glyph_height.c, 0x800B3F50=frontend/text_line_height.c, 0x800B3FA4=frontend/text_width.c, 0x800B7170=audio/text_right_align_x.c, 0x800B71A0=audio/text_center_x.c, 0x800B71D4=frontend/text_draw.c, 0x800B74A0=frontend/text_color_set.c, 0x800BDEBC=camera/text_wrap_line_count.c, 0x800BE078=camera/text_draw_wrapped.c, 0x800BE9A0=audio/text_draw_fitted.c, 0x800ED764=modes/text_char_spacing_set.c, 0x800B669C=frontend/text_mode_set.c, 0x800ED66C=render/screen_fade_set.c, 0x800F6928=render/screen_dim_curve_set.c, 0x800B65B4=frontend/text_depth_set.c, 0x800B42F0=frontend/font_size_set.c, 0x800BEA3C=frontend/text_shadow_set.c, 0x800B4360=render/rdl_text_sprintf.c
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

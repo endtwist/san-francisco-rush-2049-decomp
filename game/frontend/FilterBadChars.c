@@ -10,7 +10,6 @@
  *
  * ROM: 0x800F084C (200 bytes)
  *
- * dc-direct: 0x800F0674=frontend/checkword.c
  */
 #include "native/types.h"
 #include "native/nat_idx.h"

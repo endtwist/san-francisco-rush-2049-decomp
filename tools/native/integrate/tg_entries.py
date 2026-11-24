@@ -34,7 +34,7 @@ for mod, entry, name in ENT:
     s = open(ROOT + '/' + src, errors='replace').read()
     m = [x for x in INFO.finditer(s) if x.group(2) == name]
     ret = m[0].group(4) if m else 'v'
-    hd = s[:6000]
+    hd = s[:6000] + ''.join(l for l in open(ROOT + '/tools/native/dc_headers.tsv') if l.startswith(src + '\t'))     # the directives live in the sidecar
     dctree = 'dc-inline' in hd or 'dc-direct' in hd
     w = '%s/%s_%s.py' % (W, mod, name)
     open(w, 'w').write(

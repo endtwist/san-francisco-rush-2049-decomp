@@ -17,7 +17,6 @@
  *
  * ROM: 0x800FE080 (1068 bytes)
  *
- * dc-direct: 0x800DC628=game/save/code_bits_begin.c, 0x800DC57C=game/save/code_bits_read.c, 0x800FDF88=game/race/race_record_begin.c, 0x800F34D8=game/modes/circuit_session_rebuild.c
  */
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"

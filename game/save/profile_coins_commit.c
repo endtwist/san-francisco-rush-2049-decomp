@@ -7,7 +7,6 @@
  * race blocks the same two ranges are also marked in the block's mirror copy. A null link or a range outside the note image is a
  * fault.
  *
- * dc-inline: 0x800B466C
  * ROM: 0x800CD798 (340 bytes)
  */
 

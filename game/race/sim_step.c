@@ -13,7 +13,6 @@
  * halfwords) with the row and column words, the row after a wrap and the cursor in the car list (ai_list). The replay step's delta time is a local f32 that
  * race_replay_step writes. All callees are direct calls of the converted functions.
  *
- * dc-direct: 0x800E5D64=race/replay.c, 0x800CED3C=physics/pa_phase_a_tail.c, 0x800E681C=input/car_controls.c, 0x800E5C9C=physics/car_auto_clutch.c, 0x800C3578=modes/stunt_abort.c, 0x800C54F0=cars/car_respawn_start.c,
  * update_model=cars/update_model.c, players_race_update=race/players_race_update.c, snd_listeners_update=frontend/snd_listeners_update.c
  */
 #include "native/types.h"

@@ -19,7 +19,6 @@
  * scene_misc_state.z_rate_reversed). stunt_award and the detectors are direct calls (stunt_award reads its own stale local in the original; the converted one handles
  * it).
  *
- * dc-direct: 0x800C1B60=modes/stunt_award.c, 0x800C2944=modes/stunt_detect_roll.c, 0x800C26C4=modes/stunt_detect_spin.c, 0x800C2430=modes/stunt_detect_flip.c,
  * stunt_detect_endo=modes/stunt_detect_endo.c, stunt_detect_wheelie=modes/stunt_detect_wheelie.c
  */
 #include "native/types.h"

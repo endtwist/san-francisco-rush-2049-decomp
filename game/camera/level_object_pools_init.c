@@ -11,7 +11,6 @@
  * ROM: 0x800BB834 (380 bytes)  level_object_pools_init
  * ROM: none (C helper)  pool_init
  *
- * dc-direct: 0x800BB7F4=camera/camera_list_clear.c, 0x800B04D0=memory/pool_linked_list_init.c
  */
 #include "native/types.h"
 #include "native/nat_idx.h"

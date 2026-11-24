@@ -11,7 +11,6 @@
  * text is a local array and the screen position of title_pos_calc a local s16 pair. The four floats the original reads from the ROM (the scale of one player, the two row
  * limits and the highlight limit) are compiled in.
  *
- * dc-const: 80112A9C=3F800000,80124840=3F32B8C2,8012483C=401C61AA,80124844=3FC90FDB   (the scale and the limits compiled in)
  */
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"

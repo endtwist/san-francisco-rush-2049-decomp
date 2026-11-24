@@ -8,7 +8,6 @@
  * freed (snd_free) after a delay; a change of collision kind (1 to 4) plays one of three further sounds.
  *
  * ROM: 0x800DEF68 (2976 bytes)
- * dc-direct: impact_point_record=physics/impact_point_record.c, impact_state_reset=physics/impact_state_reset.c
  */
 #include "native/nat_idx.h"
 #include "native/types.h"

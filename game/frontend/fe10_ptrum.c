@@ -12,7 +12,6 @@
  * ROM: 0x8010BC84 (928 bytes)  pause_rumble_status_draw
  
  *
- * dc-direct: 0x80094EC8=hud/UpdateBlit.c, 0x800B3F50=frontend/text_line_height.c, 0x800B3FA4=frontend/text_width.c, 0x800B4200=frontend/text_font_set.c, 0x800B65B4=frontend/text_depth_set.c, 0x800B71D4=frontend/text_draw.c, 0x800B74A0=frontend/text_color_set.c
  */
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"

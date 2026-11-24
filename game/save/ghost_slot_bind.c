@@ -14,7 +14,6 @@
  * ROM: 0x80095FD8  heap_free
  * ROM: 0x800A25C0  pak_note_image_free
  * ROM: 0x800CBE8C  ghost_entry_images_release
- * dc-direct: 0x800CBE8C=frontend/ghost_entry_images_release.c
  */
 #include "native/nat_ghost.h"
 void pp_ghost_load_inflate(PakEntrySlot *h);

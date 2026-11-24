@@ -6,7 +6,6 @@
  * callback (dma_list_start, via musyx_hooks.h).
  *
  * ROM: 0x80011D24 (80 bytes)
- * dc-direct: 0x8010FD1C=memory/dma_list_start.c   (the service hook: musyx_hooks.h)
  */
 #include "musyx_os.h"
 #include "musyx_hooks.h"

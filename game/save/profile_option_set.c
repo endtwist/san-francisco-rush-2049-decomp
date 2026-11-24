@@ -7,7 +7,6 @@
  * table has its own checksum word (covering 16, 12, 16 or 8 bytes). Each write marks the checksum and the bytes behind it dirty in
  * the pak note. An unknown selector writes nothing. A handle with a note but no data link is a fault.
  *
- * dc-inline: 0x800B466C
  * ROM: 0x800B4818 (720 bytes)
  * ROM: 0x800B4738  profile_track_option_set
  */

@@ -12,8 +12,6 @@
  *
  * ROM: 0x800AAB3C (812 bytes)
  *
- * dc-direct: 0x800A81FC=inflate/init_block.c, 0x800A8F64=inflate/gen_codes.c
- * dc-keep: 8011E888-8011E973   (the extra-bit tables are ROM constants: the variants keep them valid)
  */
 #include "native/types.h"
 #include "deflate_native.h"

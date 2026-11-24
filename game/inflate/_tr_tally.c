@@ -11,7 +11,6 @@
  *
  * ROM: 0x800AA028 (508 bytes)
  *
- * dc-keep: 80152260-80152567,8011E8FC-8011E96F   (the length / distance code tables and the distance extra bits: the variants keep them valid)
  */
 #include "native/types.h"
 #include "deflate_native.h"

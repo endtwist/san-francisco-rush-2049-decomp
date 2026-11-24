@@ -6,7 +6,6 @@
  * (pak_block_checksum) and the car's 16 bytes are marked dirty in the profile's pak note (pak_note_mark_dirty). A null link or a
  * range outside the note image is a fault.
  *
- * dc-inline: 0x800B466C
  * ROM: 0x800C7578 (148 bytes)
  */
 
