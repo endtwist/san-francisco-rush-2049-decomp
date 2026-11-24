@@ -284,14 +284,16 @@ static int s_si_queue_ready;
 
 OSMesgQueue *nat_si_queue(void)
 {
-    if (!s_si_queue_ready)
+    if (!s_si_queue_ready) {
         nat_si_queue_create();
+        osSendMesg(&s_si_queue, NULL, OS_MESG_NOBLOCK);
+    }
     return &s_si_queue;
 }
 
+/* osCreateMesgQueue of the lock: an empty queue of one slot; the caller then gives the one token (nat_si_lock_give), as the original's two calls did */
 void nat_si_queue_create(void)
 {
     s_si_queue_ready = 1;
     osCreateMesgQueue(&s_si_queue, s_si_queue_msg, 1);
-    osSendMesg(&s_si_queue, NULL, OS_MESG_NOBLOCK);
 }

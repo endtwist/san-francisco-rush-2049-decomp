@@ -15,6 +15,7 @@ void nat_lock_create(NatLockId id)
         break;
     case NAT_LOCK_PAK:
         nat_si_queue_create();
+        nat_si_lock_give();
         break;
     case NAT_LOCK_FONT:
         (void)nat_text_lock();

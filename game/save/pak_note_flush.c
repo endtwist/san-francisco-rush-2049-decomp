@@ -30,6 +30,7 @@ static void pak_lock_take(void)
     if (siq_created == 0) {
         siq_created = 1;
         nat_si_queue_create();
+        nat_si_lock_give();
     }
     nat_si_lock_take();
 }

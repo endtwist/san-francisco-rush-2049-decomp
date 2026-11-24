@@ -248,3 +248,4 @@ game/audio/validate_and_call.c	dc-answer: 0x800950AC   (strncmp of two strings t
 game/frontend/res_record_find_by_name.c	dc-include: "dc_tex_banks.h"
 game/frontend/res_record_find_by_name.c	dc-pre: dc_model_tabs_prepare();   (the model records of the loaded slots are loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/save/pak_poll.c	dc-const: 8011194C=01000000   (siq_created: the serial interface lock exists in every session; a callee reads the flag, so a case may lack its word)
+game/save/pak_port_flush.c	dc-answer: 0x800A1F18   (pak_note_flush writes the pak and has its own diffcheck: its recorded words and result are used, it is not run)
