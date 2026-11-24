@@ -19,27 +19,7 @@
 
 #include <stdint.h>
 #include "native/types.h"
-/* rom_calls.h names some libultra functions as registry call macros; nat_platform.h declares them with typed parameters (a file that
- * includes both undefines the macros it replaces by the typed call) */
-#pragma push_macro("osCreateThread")
-#pragma push_macro("osStartThread")
-#pragma push_macro("osStopThread")
-#pragma push_macro("osSetThreadPri")
-#pragma push_macro("osContInit")
-#pragma push_macro("osMotorInit")
-#pragma push_macro("__osMotorAccess")
-#undef osStartThread
-#undef osStopThread
-#undef osMotorInit
-#undef __osMotorAccess
 #include "native/nat_platform.h"
-#pragma pop_macro("osCreateThread")
-#pragma pop_macro("osStartThread")
-#pragma pop_macro("osStopThread")
-#pragma pop_macro("osSetThreadPri")
-#pragma pop_macro("osContInit")
-#pragma pop_macro("osMotorInit")
-#pragma pop_macro("__osMotorAccess")
 
 typedef enum NatQueueId {
     NAT_Q_AUDIO_REPLY,      /* reply queue of the audio scheduler task (1 slot) */
