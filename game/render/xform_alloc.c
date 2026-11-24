@@ -16,11 +16,9 @@ static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f
 Xform *pp_xform_alloc(void)
 {
     Xform *e;
-    s32 over;
     xform_count = xform_count + 1;
-    over = xform_count - xform_peak;            /* the high-water mark follows the count */
-    if (over > 0)
-        xform_peak = xform_peak + over;
+    if (xform_peak < xform_count)               /* the high-water mark follows the count */
+        xform_peak = xform_count;
     e = xform_pool + NAT_IDX(xform_count, 131);
     e->pos_x = 0.0f;
     e->pos_y = 0.0f;
