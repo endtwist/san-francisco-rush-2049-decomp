@@ -176,6 +176,7 @@ static u32 peek_word(const u8 *r, const u8 *s, u32 phys)
 /* the state module's step between the import and the call (dc_iface.h); a module that has none leaves the state as imported */
 __attribute__((weak)) void dc_native_prepare(const u32 *w, u32 nw, const char *objects) { (void)w; (void)nw; (void)objects; }
 static const char *g_objects = "";      /* --objects NAME,ROOT.MEMBER,...: pointers whose objects the state module makes (dc_iface.h) */
+__attribute__((weak)) u64 dc_native_answer_ptr(const char *type, u32 w) { (void)type; return w; }
 __attribute__((weak)) void dc_native_poke_local(u32 n64, u32 val) { (void)n64; (void)val; }
 __attribute__((weak)) void dc_native_patch(const u32 *phys, const u32 *val, int n)
 {
@@ -233,12 +234,18 @@ static void skip_direct(u32 want)       /* leave the recorded direct callees tha
 /* --answer ADDR,...: callees the function under test makes through a trampoline that are not run: a loader, a heap or a file read whose effect the state of the
  * case cannot reproduce. Their recorded call is checked like any other (address and order), the words the recorded call changed are applied to the native state and
  * the recorded result is returned (dc-answer in tools/native/dc_headers.tsv). Not applied to the reference run of --perturb. */
-static u32 g_ans[64]; static int g_nans;
+static u32 g_ans[64]; static char g_ans_type[64][48]; static int g_nans;      /* g_ans_type: the record type a pointer result names ("" for a number) */
 static void parse_answer(const char *s)
 {
-    while (*s && g_nans < 64) { char *e; g_ans[g_nans++] = (u32)strtoul(s, &e, 16); s = *e == ',' ? e + 1 : e; if (e == s && *s) break; }
+    while (*s && g_nans < 64) {
+        char *e; g_ans[g_nans] = (u32)strtoul(s, &e, 16); g_ans_type[g_nans][0] = 0;
+        if (*e == '=') { size_t n = strcspn(e + 1, ","); if (n >= sizeof g_ans_type[0]) n = sizeof g_ans_type[0] - 1; memcpy(g_ans_type[g_nans], e + 1, n); g_ans_type[g_nans][n] = 0; e += 1 + strcspn(e + 1, ","); }
+        g_nans++;
+        s = *e == ',' ? e + 1 : e; if (e == s && *s) break;
+    }
 }
 static int is_answer(u32 a) { for (int i = 0; i < g_nans; i++) if (g_ans[i] == a) return 1; return 0; }
+static const char *answer_type(u32 a) { for (int i = 0; i < g_nans; i++) if (g_ans[i] == a) return g_ans_type[i]; return ""; }
 static const DChild *g_answered;
 
 /* the trampoline of an answered callee: the recorded result into the saved result registers (integer pair, then the first float register) */
@@ -247,6 +254,7 @@ void dc_stub_result(u64 *iregs, u64 *fregs)
     const DChild *d = g_answered;
     if (!d) return;
     iregs[0] = d->ri; iregs[1] = d->ri2;
+    if (*answer_type(d->addr) && !dc_native_identity) iregs[0] = dc_native_answer_ptr(answer_type(d->addr), d->ri);      /* a pointer result: the native object of the recorded address */
     fregs[0] = d->rd ? d->rd : (u64)d->rf;
 }
 
@@ -635,6 +643,41 @@ static int record_touches_low(const char *rf, const DCase *seed)
     return low;
 }
 
+/* Appends the record the reference wrote for variant `v` to the case file. The reference answers the callees it replays from the recording and so touches none of the words
+ * they read; the native code runs those callees for real and reads them from the case. Every entry word of the variant that the record lacks is added to it (entry = exit:
+ * the reference did not touch it), so that the case holds what the native side reads. */
+static int append_variant(FILE *of, const char *rf, const DCase *v)
+{
+    FILE *f = fopen(rf, "rb");
+    if (!f) return 0;
+    fseek(f, 0, SEEK_END); long len = ftell(f); fseek(f, 0, SEEK_SET);
+    u8 *b = malloc((size_t)len + 4);
+    if (len < 28 || fread(b, 1, (size_t)len, f) != (size_t)len) { fclose(f); free(b); return 0; }
+    fclose(f);
+    u32 nargs, sl, off, nw;
+    memcpy(&nargs, b + 16, 4); memcpy(&sl, b + 24, 4);
+    off = 28 + ((sl + 3) & ~3u) + nargs * 12u + 20u;
+    if (off + 4 > (u32)len) { free(b); return 0; }
+    memcpy(&nw, b + off, 4);
+    if (off + 4 + nw * 12u > (u32)len) { free(b); return 0; }
+    const u32 *w = (const u32 *)(b + off + 4);
+    u32 *extra = malloc((size_t)v->nw * 12 + 4), ne = 0;
+    for (u32 i = 0; i < v->nw; i++) {
+        int has = 0;
+        for (u32 j = 0; j < nw; j++) if (w[3 * j] == v->w[3 * i]) { has = 1; break; }
+        if (has) continue;
+        extra[3 * ne] = v->w[3 * i]; extra[3 * ne + 1] = v->w[3 * i + 1]; extra[3 * ne + 2] = v->w[3 * i + 1]; ne++;
+    }
+    u32 total = nw + ne;
+    fwrite(b, 1, off, of);
+    fwrite(&total, 4, 1, of);
+    fwrite(b + off + 4, 12, nw, of);
+    fwrite(extra, 12, ne, of);
+    fwrite(b + off + 4 + nw * 12u, 1, (size_t)len - (off + 4 + nw * 12u), of);
+    free(b); free(extra);
+    return 1;
+}
+
 static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 want)
 {
     if (!outdir) { fprintf(stderr, "dc: --perturb needs --perturb-out DIR\n"); return 2; }
@@ -666,8 +709,9 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
             pid_t pid = fork();
             if (pid == 0) {
                 signal(SIGALRM, on_alarm); alarm((unsigned)secs);
-                int fd = open("/dev/null", 1); dup2(fd, 3);
+                int fd = open(getenv("DC_PERTURB_DEBUG") ? "/dev/stderr" : "/dev/null", 1); dup2(fd, 3);       /* DC_PERTURB_DEBUG=1: why a variant was dropped */
                 int bad = run_case(&v);
+                if (bad && getenv("DC_PERTURB_DEBUG")) fprintf(stderr, "DROP variant %d of case %d: %s\n", n, i, why);
                 /* A write through a null-derived address (the exception vector page, 0x80000000..0x800003FF: g_cache_exception_vector) that the
                  * recorded case did not make is an out-of-domain variant, not a behaviour: the native code cannot write through a null
                  * pointer. The variant is dropped when the reference changed a word of the page the seed case did not touch. */
@@ -682,8 +726,7 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
             int st; waitpid(pid, &st, 0);
             char rf[1200]; snprintf(rf, sizeof rf, "%s/%08X.dcc", tmp, want);
             if (WIFEXITED(st) && WEXITSTATUS(st) == 0 && !record_touches_low(rf, c)) {
-                FILE *f = fopen(rf, "rb");
-                if (f) { char b[65536]; size_t m; while ((m = fread(b, 1, sizeof b, f)) > 0) fwrite(b, 1, m, of); fclose(f); made++; }
+                if (append_variant(of, rf, &v)) made++;
             }
             unlink(rf);
             free(v.w);

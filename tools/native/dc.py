@@ -1055,8 +1055,13 @@ def hdr_flags(srcs, addr=None):
             const += [x.strip() for x in m.group(1).split(',') if x.strip()]
         for m in re.finditer(r'dc-inline:\s*([0-9A-Fa-fx,  ]+)', head):
             inl += [name_addr(x.strip(), '') for x in m.group(1).split(',') if x.strip() and name_addr(x.strip(), '')]
-        for m in re.finditer(r'dc-answer:\s*((?:0x)?[0-9A-Fa-f]{8}(?:\s*,\s*(?:0x)?[0-9A-Fa-f]{8})*)', head):
-            answer += [name_addr(x.strip(), '') for x in m.group(1).split(',') if x.strip() and name_addr(x.strip(), '')]
+        for m in re.finditer(r'dc-answer:\s*((?:0x)?[0-9A-Fa-f]{8}(?:=[A-Za-z0-9_]+)?(?:\s*,\s*(?:0x)?[0-9A-Fa-f]{8}(?:=[A-Za-z0-9_]+)?)*)', head):
+            # ADDR or ADDR=Type: the callee returns a pointer to the record type Type (the recorded result word is turned into the native object)
+            for x in m.group(1).split(','):
+                x = x.strip()
+                ad, _, ty = x.partition('=')
+                if ad and name_addr(ad.strip(), ''):
+                    answer.append(name_addr(ad.strip(), '') + ('=' + ty if ty else ''))
         for m in re.finditer(r'dc-vary:\s*([0-9A-Fa-f=,; ]+)', head):
             vary.append(m.group(1).strip().replace(' ', ''))
         # `dc-direct: 0xADDR=dir/file.c, ...`: callees the native code calls directly (they are converted, with their own diffcheck;

@@ -31,6 +31,16 @@ void dc_native_export(u8 *rdram, u8 *scratch)
 }
 
 void dc_native_patch(const u32 *phys, const u32 *val, int n) { nat_patch_words(phys, val, n); }
+
+u64 dc_native_answer_ptr(const char *type, u32 w)
+{
+    if (w == 0) return 0;
+    if (w == 0xFFFFFFFFu) return (u64)(uintptr_t)NAT_PTR_NONE;
+    for (s32 sid = 0; sid < (s32)nat_nstructs; sid++)
+        if (!strcmp(nat_structs[sid].name, type))
+            return (u64)(uintptr_t)(nat_structs[sid].heap_size ? nat_obj_at(sid, w) : nat_map_host(w));
+    return w;
+}
 void dc_native_poke_local(u32 n64, u32 val) { u32 *p = (u32 *)nat_foreign_host(n64); if (p) *p = val; }
 
 /* ---- the heap objects of the touched state ------------------------------------------------------------------------------------------------
