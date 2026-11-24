@@ -51,9 +51,9 @@ void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque,
     if (normalforce <= 0.0f) {
         *trp = *sfp = 0.0f;
         *t.slipflag = (s8)(*t.slipflag + 3);
-        *t.angvel = *t.angvel + (realtorque * *t.invmi) * m->dt_634_;
+        *t.angvel = *t.angvel + (realtorque * *t.invmi) * m->dt;
         if (m->brake > 0.0f) {
-            *t.angvel = *t.angvel - ((m->brake * 1000.0f) * *t.invmi) * m->dt_634_;
+            *t.angvel = *t.angvel - ((m->brake * 1000.0f) * *t.invmi) * m->dt;
             if (*t.angvel < 0.0f)
                 *t.angvel = 0.0f;
         }
@@ -64,7 +64,7 @@ void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque,
     roadangvel = tirev[2] / *t.tradius;
     if (*t.angvel > roadangvel) {
         *t.sliptorque = maxtorque;
-        *t.angvel = *t.angvel + ((realtorque - *t.sliptorque) * *t.invmi) * m->dt_634_;
+        *t.angvel = *t.angvel + ((realtorque - *t.sliptorque) * *t.invmi) * m->dt;
         if (*t.angvel <= roadangvel) {
             *t.slipflag = 10;
             *t.angvel = roadangvel;
@@ -86,7 +86,7 @@ void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque,
         if (m->brake > brake_lock_threshold && roadangvel > 5.0f)
             *t.angvel = roadangvel - fabsf(m->steerangle) * (roadangvel - *t.angvel);
         else
-            *t.angvel = *t.angvel + ((realtorque - *t.sliptorque) * *t.invmi) * m->dt_634_;
+            *t.angvel = *t.angvel + ((realtorque - *t.sliptorque) * *t.invmi) * m->dt;
         if (*t.angvel >= roadangvel) {
             *t.angvel = roadangvel;
             *t.slipflag = 30;
@@ -116,7 +116,7 @@ void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque,
             *sfp = 0.0f;
             *t.slipflag = (s8)(*t.slipflag + 4);
             *t.sliptorque = maxtorque;
-            *t.angvel = *t.angvel + ((realtorque - *t.sliptorque) * *t.invmi) * m->dt_634_;
+            *t.angvel = *t.angvel + ((realtorque - *t.sliptorque) * *t.invmi) * m->dt;
             return;
         }
         if (torque <= -maxtorque) {
@@ -124,7 +124,7 @@ void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque,
             *sfp = 0.0f;
             *t.slipflag = (s8)(*t.slipflag + 5);
             *t.sliptorque = -maxtorque;
-            *t.angvel = *t.angvel + ((realtorque - *t.sliptorque) * *t.invmi) * m->dt_634_;
+            *t.angvel = *t.angvel + ((realtorque - *t.sliptorque) * *t.invmi) * m->dt;
             return;
         }
         *trp = torque / *t.tradius;
@@ -148,7 +148,7 @@ void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque,
     if (alpha >= 0.0f) {
         if (alpha >= Afmax) {
             ydot = -tirev[0];
-            *t.patchy = *t.patchy + ydot * m->dt_634_;
+            *t.patchy = *t.patchy + ydot * m->dt;
             *sfp = *t.spring_k * *t.patchy + *t.rubdamp * ydot;
             if (*sfp < -maxf) {
                 *sfp = -maxf;
@@ -156,16 +156,16 @@ void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque,
             }
             *t.slipflag = (s8)(*t.slipflag + 6);
             *t.sliptorque = *trp * *t.tradius;
-            *t.angvel = *t.angvel + ((realtorque - *t.sliptorque) * *t.invmi) * m->dt_634_;
+            *t.angvel = *t.angvel + ((realtorque - *t.sliptorque) * *t.invmi) * m->dt;
             return;
         }
         *t.slipflag = (s8)(*t.slipflag + 7);
         p = (tirev[2] * *t.spring_k) / (normalforce * ((*t.k1 - l2 * alpha) + (l3 * alpha) * alpha));
         if (p < 0.0f)
             p = -p;
-        if (p * m->dt_634_ < 0.5f) {
+        if (p * m->dt < 0.5f) {
             ydot = -p * *t.patchy - tirev[0];
-            *t.patchy = *t.patchy + ydot * m->dt_634_;
+            *t.patchy = *t.patchy + ydot * m->dt;
             *sfp = *t.spring_k * *t.patchy + *t.rubdamp * ydot;
             *t.slipflag = (s8)(*t.slipflag + 100);
         } else {
@@ -176,7 +176,7 @@ void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque,
     } else {
         if (alpha <= -Afmax) {
             ydot = -tirev[0];
-            *t.patchy = *t.patchy + ydot * m->dt_634_;
+            *t.patchy = *t.patchy + ydot * m->dt;
             *sfp = *t.spring_k * *t.patchy + *t.rubdamp * ydot;
             if (*sfp > maxf) {
                 *sfp = maxf;
@@ -184,16 +184,16 @@ void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque,
             }
             *t.slipflag = (s8)(*t.slipflag + 8);
             *t.sliptorque = *trp * *t.tradius;
-            *t.angvel = *t.angvel + ((realtorque - *t.sliptorque) * *t.invmi) * m->dt_634_;
+            *t.angvel = *t.angvel + ((realtorque - *t.sliptorque) * *t.invmi) * m->dt;
             return;
         }
         *t.slipflag = (s8)(*t.slipflag + 9);
         p = (tirev[2] * *t.spring_k) / (normalforce * ((*t.k1 + l2 * alpha) + (l3 * alpha) * alpha));
         if (p < 0.0f)
             p = -p;
-        if (p * m->dt_634_ < 0.5f) {
+        if (p * m->dt < 0.5f) {
             ydot = -p * *t.patchy - tirev[0];
-            *t.patchy = *t.patchy + ydot * m->dt_634_;
+            *t.patchy = *t.patchy + ydot * m->dt;
             *sfp = *t.spring_k * *t.patchy + *t.rubdamp * ydot;
             *t.slipflag = (s8)(*t.slipflag + 100);
         } else {

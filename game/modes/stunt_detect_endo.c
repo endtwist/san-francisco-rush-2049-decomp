@@ -3,7 +3,7 @@
  *
  * Watches the front and rear wheel load measures of the player's car. It starts when the rear wheels are light and the front heavily loaded, and
  * keeps going while that holds; when it ends it pays one award per 0.15 s beyond the first 0.25 s. It uses bit 2 of the player's detector flags and
- * the start and end times (endo_start_44_ and t48) of the detector slice. The file holds a private copy of stunt_award (ROM stunt_award).
+ * the start and end times (endo_start and t48) of the detector slice. The file holds a private copy of stunt_award (ROM stunt_award).
  *
  * ROM: 0x800C220C (524 bytes)  stunt_detect_endo
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
@@ -25,7 +25,7 @@ void pp_stunt_detect_endo(s32 idx)
             || h->wheel_gap[2] < 1.0f || h->wheel_gap[3] < 1.0f) {
             p->flags = fl & ~2;
             p->t48 = race_clock;
-            r = p->t48 - p->endo_start_44_;
+            r = p->t48 - p->endo_start;
             if (r > 0.25f) {
                 r = r - 0.25f;
                 while (r > 0.0f) {
@@ -38,7 +38,7 @@ void pp_stunt_detect_endo(s32 idx)
                || ((h->wheel_gap[0] < 0.75f || h->wheel_gap[1] < 0.75f) && h->wheel_gap[2] > 2.5f)
                || h->wheel_gap[3] > 2.5f) {
         p->flags = fl | 2;
-        p->endo_start_44_ = race_clock;
+        p->endo_start = race_clock;
         p->t48 = -1.0f;
     }
 }

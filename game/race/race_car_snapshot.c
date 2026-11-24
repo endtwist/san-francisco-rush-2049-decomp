@@ -2,7 +2,7 @@
  * race_car_snapshot — copies a car's frame values into its snapshot fields.
  *
  * The car's angular acceleration (RWA x, y, z) goes unchanged to the snapshot words at 0x734, 0x738, 0x73C; the angular
- * velocity (RWV x, y, z) multiplied by the time fudge (time_fudge_7F4_) to 0x740, 0x744, 0x748; the three rotation words RWR
+ * velocity (RWV x, y, z) multiplied by the time fudge (time_fudge) to 0x740, 0x744, 0x748; the three rotation words RWR
  * to 0x74C, 0x750, 0x754. The second argument is spilled by the original and never read.
  *
  * ROM: 0x800D4D84 (120 bytes)
@@ -20,7 +20,7 @@ void race_car_snapshot(s32 car_index, s32 unused)
     (void)unused;
     NAT_IDX(car_index, 9);
     car = &cars[car_index];
-    k = car->time_fudge_7F4_;
+    k = car->time_fudge;
     car->base_RWA_x = car->RWA_x;
     car->base_RWA_y = car->RWA_y;
     car->base_RWA_z = car->RWA_z;

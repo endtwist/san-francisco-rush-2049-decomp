@@ -14,7 +14,7 @@
 typedef s32 (*SortKey)(s16 slot);
 
 static s32 key_stunt_score(s16 slot) { return stunt_scores[nat_idx(slot, 4)].key; }
-static s32 key_pl_3a3(s16 slot) { return game_car[nat_idx(slot, 6)].pl_3a3; }
+static s32 key_pl_3a3(s16 slot) { return game_car[nat_idx(slot, 6)].pl_kills; }
 static s32 key_team_kills(s16 slot) { return team_kills[nat_idx(team_table[nat_idx(slot, 20)], 4)].kills; }
 static s32 key_place(s16 slot) { return game_car[nat_idx(slot, 6)].place; }
 

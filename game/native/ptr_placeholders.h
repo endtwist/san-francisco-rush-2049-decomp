@@ -6,41 +6,11 @@
 #define PTR_PLACEHOLDERS_H
 #include "pp_rt.h"
 
-typedef struct CellU16 {
-    u16 f_0;
-} CellU16;
-typedef struct ForceCurve {
-    f32 f_0;
-    f32 f_4;
-    f32 f_8;
-    f32 f_12;
-    f32 f_16;
-    f32 f_20;
-    f32 f_24;
-    f32 f_28;
-    f32 f_32;
-} ForceCurve;
-typedef struct HandleTable {
-    u32 f_0;
-    u32 f_4;
-    u32 f_8;
-} HandleTable;
-typedef struct HeapHandle {
-    u32 f_0;
-} HeapHandle;
-typedef struct List {
-    u8 f_0;
-    u8 f_1;
-    u8 gap_2[2];
-    s32 f_4;
-    u32 f_8;
-    u32 f_12;
-} List;
 typedef struct ph_PolyCell ph_PolyCell;   /* incomplete: record PolyCell */
 typedef struct Vec3 {
-    f32 f_0;
-    f32 f_4;
-    f32 f_8;
+    f32 x;
+    f32 y;
+    f32 z;
 } Vec3;
 
 #endif

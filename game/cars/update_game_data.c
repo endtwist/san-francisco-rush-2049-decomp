@@ -92,9 +92,9 @@ void update_game_data(void)
                 value = 0.0f;
             }
         }
-        gc->roll_E0_ = gc->roll_E0_ * 0.6f + 0.4f * value;
+        gc->roll = gc->roll * 0.6f + 0.4f * value;
         tilt = &gc->dr_uvs_tilt_00;
-        mat3_rotate_x(gc->roll_E0_, (f32 (*)[3])tilt);
+        mat3_rotate_x(gc->roll, (f32 (*)[3])tilt);
         bound = curve->v[6];
         value = sum[0] - bound;
         if (value > 0.0f) {
@@ -113,8 +113,8 @@ void update_game_data(void)
                 value = 0.0f;
             }
         }
-        gc->pitch_E4_ = gc->pitch_E4_ * 0.7f + 0.3f * value;
-        mat3_rotate_z(gc->pitch_E4_, (f32 (*)[3])tilt);
+        gc->pitch = gc->pitch * 0.7f + 0.3f * value;
+        mat3_rotate_z(gc->pitch, (f32 (*)[3])tilt);
         for (j = 0; j < 4; j++) {
             const CarSpec *spec = m->tires;
             f32 *tp[3];
@@ -199,9 +199,9 @@ void update_game_data(void)
                 m->flags = m->flags | 8192;
             else
                 m->flags = m->flags & (u32)~8192;
-            if (m->thumpflag_642_ > 2)
+            if (m->thumpflag > 2)
                 m->flags = m->flags | 2048;
-            else if (m->thumpflag_642_ == 0)
+            else if (m->thumpflag == 0)
                 m->flags = m->flags & (u32)~2048;
             if (gc->collidable && !m->done_b)
                 m->flags = m->flags & (u32)~8;
@@ -211,20 +211,20 @@ void update_game_data(void)
             gc->V[0] = m->V_x;
             gc->V[1] = m->V_y;
             gc->V[2] = m->V_z;
-            gc->mph_F8_ = m->mph_758_;
+            gc->mph = m->mph;
         }
         gc->flags = m->flags;
         m->flags = m->flags & (u32)~1048576;
         gc->pl_active = m->done_a;
         gc->collidable = m->done_b;
-        if (gc->collidable == 0 && gc->collide_time_30C_ == 0.0f) {
-            gc->collide_count_311_ = -1;
-            gc->collide_state_310_ = -1;
-            gc->collide_time_30C_ = m->clock;
+        if (gc->collidable == 0 && gc->collide_time == 0.0f) {
+            gc->collide_count = -1;
+            gc->collide_state = -1;
+            gc->collide_time = m->clock;
         }
         if (gc->collidable == 1)
-            gc->collide_time_30C_ = 0.0f;
-        gc->data_valid_EC_ = m->data_valid_7DD_;
+            gc->collide_time = 0.0f;
+        gc->data_valid = m->data_valid;
     }
     osStartThread(boot_game_thread());
 }

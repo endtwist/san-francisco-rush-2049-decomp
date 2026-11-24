@@ -105,7 +105,7 @@ void carsetup(Car *m)
     m->mainin_gear = 0;
     m->commandgear = 0;
     m->wing_deployed = 0;
-    m->idt_638_ = 0.0f;
+    m->idt = 0.0f;
     m->D_x = 0.0f;
     m->D_y = 0.0f;
     m->D_z = 0.0f;

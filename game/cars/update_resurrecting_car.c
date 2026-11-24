@@ -63,7 +63,7 @@ void update_resurrecting_car(Car *m)
             m->flags = (u32)((s32)m->flags & ~16);
         m->respawn = -2;
         if (slots[nat_idx(node, 14)].kind == 6 || m->s7CA)
-            m->hide_car_7DF_ = 0;
+            m->hide_car = 0;
     } else {
         if ((s32)m->flags & 16)
             m->flags = (u32)((s32)m->flags & ~16);

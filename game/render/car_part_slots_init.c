@@ -2,7 +2,7 @@
  * car_part_slots_init — sets up the five part slots of a car.
  *
  * Does nothing when game-state bit 3 is set. Otherwise fills slots 1 to 5 of the car's slot table: the spark callback of each (the four tires
- * and the underside), state -1, the car, and the scene-node id of the part, taken from the car's player record (car_part_slots[idx].details_1C_[4..8],
+ * and the underside), state -1, the car, and the scene-node id of the part, taken from the car's player record (car_part_slots[idx].details[4..8],
  * one per slot).
  *
  * ROM: 0x800AC8D4 (232 bytes)
@@ -27,6 +27,6 @@ void car_part_slots_init(s16 idx)
         slots[1 + k].cb = callbacks[k];
         slots[1 + k].state = -1;
         slots[1 + k].index = idx;
-        slots[1 + k].handle = (s16)rec->details_1C_[4 + k];
+        slots[1 + k].handle = (s16)rec->details[4 + k];
     }
 }

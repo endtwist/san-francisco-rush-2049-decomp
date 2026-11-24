@@ -345,10 +345,10 @@ void race_respawn_place(Car *car)
         rec->pl_active = car->done_a;
         car->done_b = 0;
         rec->collidable = car->done_b;
-        rec->collide_count_311_ = -1;
-        rec->collide_state_310_ = -1;
-        rec->collide_time_30C_ = car->clock;
-        car->hide_car_7DF_ = 1;
+        rec->collide_count = -1;
+        rec->collide_state = -1;
+        rec->collide_time = car->clock;
+        car->hide_car = 1;
 
         if (arena) {
             pp_respawn_node_select(car, &node, &idx);
@@ -520,9 +520,9 @@ void race_respawn_place(Car *car)
     car->sound_flags_1 = 0; car->BODYFORCE_1_x = 0.0f; car->suscomp_1 = 0.0f; rec->sound_flags_1 = 0;
     car->sound_flags_2 = 0; car->BODYFORCE_2_x = 0.0f; car->suscomp_2 = 0.0f; rec->sound_flags_2 = 0;
     car->sound_flags_3 = 0; car->BODYFORCE_3_x = 0.0f; car->suscomp_3 = 0.0f; rec->sound_flags_3 = 0;
-    car->thumpflag_642_ = 0;
+    car->thumpflag = 0;
     car->topscrape = 0;
-    car->last_collision_kind = car->thumpflag_642_;
+    car->last_collision_kind = car->thumpflag;
     car->RWV_x = save[0];
     car->RWV_y = save[1];
     car->RWV_z = save[2];

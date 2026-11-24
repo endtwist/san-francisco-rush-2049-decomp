@@ -7,7 +7,7 @@
  * the orientation of the car's first model node to each of them with a
  * position 5.6 units behind it along the node's third row. It then sets the
  * car's scale vector: 0.1, 0.1, 0.2 for a car of the special type in mode 6;
- * a random flicker around 0.25, 0.25, 0.55 when the car's speed word (mph_F8_) is
+ * a random flicker around 0.25, 0.25, 0.55 when the car's speed word (mph) is
  * negative; otherwise a value that depends on the car's throttle and rpm state and the same random flicker. The scale is applied with
  * mat3_scale. et_rand is the game's linear congruential generator
  * (seed, 1103515245 * x + 12345, bits 16 to 30).
@@ -16,7 +16,7 @@
  * ROM: none (C helper)  et_rand
  *
  * Native: the three flame models are the car part slot's ids 1 to 3 (CarPartSlot), their scene objects the Xform that the model's obj word points at (a
- * matrix and a translation), the source the object of id 0; the car is a CarData (flame_scale, mph_F8_, the flags), its state a Car (throttle, rpm, respawn). The colour
+ * matrix and a translation), the source the object of id 0; the car is a CarData (flame_scale, mph, the flags), its state a Car (throttle, rpm, respawn). The colour
  * word is a local and is stored into the three models (v3C). mat3_copy and mat3_scale are direct calls on the objects' matrices.
  */
 #include "native/types.h"
@@ -108,7 +108,7 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
         car->flame_scale[0] = 0.1f;
         car->flame_scale[1] = 0.1f;
         car->flame_scale[2] = 0.2f;
-    } else if ((car->mph_F8_ >> 2) < 0) {
+    } else if ((car->mph >> 2) < 0) {
         car->flame_scale[0] = 0.25f - ((f32)pp_et_rand() * 0.15f) / 32768.0f;
         car->flame_scale[1] = 0.25f - ((f32)pp_et_rand() * 0.15f) / 32768.0f;
         car->flame_scale[2] = 0.55f - ((f32)pp_et_rand() * 0.1f) / 32768.0f;

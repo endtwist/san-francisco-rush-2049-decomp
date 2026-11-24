@@ -81,7 +81,7 @@ void fe_car_wheels(s16 car, s16 slot)
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        s16 node = (s16)NAT_AT(car_part_slots, car).details_1C_[i];
+        s16 node = (s16)NAT_AT(car_part_slots, car).details[i];
         s32 row = CARS_PER_PLAYER * (1 + slot) + model;
         f32 scale;
 
@@ -223,10 +223,10 @@ void fe_car_model(s16 car, s16 slot_arg, u8 red, u8 green, u8 blue, s16 part_tex
         parts->model_nodes[3] = 0;
         parts->companion_node_a = 0;
         parts->node = 0;
-        parts->details_1C_[0] = 0;
-        parts->details_1C_[1] = 0;
-        parts->details_1C_[2] = 0;
-        parts->details_1C_[3] = 0;
+        parts->details[0] = 0;
+        parts->details[1] = 0;
+        parts->details[2] = 0;
+        parts->details[3] = 0;
         return;
     }
     if (cm->sound_allocated == 0) {
@@ -274,13 +274,13 @@ void fe_car_model(s16 car, s16 slot_arg, u8 red, u8 green, u8 blue, s16 part_tex
     if (cm->tyre != tyre) {
         cm->tyre = tyre;
         if (expansion_pak == 0 && track_index >= 0 && track_index < 6)
-            pp_scene_node_tex_set((s16)parts->details_1C_[0], (NlTexture *)NAT_AT(texdef_ref, 16).def, -1);
+            pp_scene_node_tex_set((s16)parts->details[0], (NlTexture *)NAT_AT(texdef_ref, 16).def, -1);
         else
-            pp_scene_node_tex_set((s16)parts->details_1C_[0], (NlTexture *)NAT_AT(texdef_ref, tyre + 3).def, -1);
+            pp_scene_node_tex_set((s16)parts->details[0], (NlTexture *)NAT_AT(texdef_ref, tyre + 3).def, -1);
     }
     if (expansion_pak == 0) {
         if (track_index >= 0 && track_index < 6)
-            pp_scene_node_tex_set((s16)parts->details_1C_[0], (NlTexture *)NAT_AT(texdef_ref, 16).def, -1);
+            pp_scene_node_tex_set((s16)parts->details[0], (NlTexture *)NAT_AT(texdef_ref, 16).def, -1);
     }
     {
         s32 row = CARS_PER_PLAYER * (1 + slot) + model;
@@ -317,7 +317,7 @@ void fe_car_tint(s32 flag)
     scene_node_color_set((s16)parts->companion_node_a, &colour);
     scene_node_color_set((s16)parts->node, &colour);
     for (i = 0; i < 4; i++)
-        scene_node_color_set((s16)parts->details_1C_[i], &colour);
+        scene_node_color_set((s16)parts->details[i], &colour);
 }
 
 /* ---- ROM: 0x8039E444: the stat bars (one player) ------------------------------
@@ -342,7 +342,7 @@ static void stat_value(const s8 *current, s32 player, s32 car, s32 option_count,
 
 static void stat_place(StatBar *bar, const CarPartSlot *parts, s32 part, f32 scale, int turn, f32 turn_angle)
 {
-    s16 node = (s16)parts->details_1C_[part];
+    s16 node = (s16)parts->details[part];
 
     mat3_scale((const f32 (*)[3])scene_node_obj_f32(node, 0), MATRIX(bar->xf.m), scale);
     bar->xf.pos_x = *scene_node_obj_f32(node, 36);

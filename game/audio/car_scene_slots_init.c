@@ -61,6 +61,6 @@ void pp_car_scene_slots_init(s16 slot)
         table[6 + i].index = slot;
         table[6 + i].idx = 0;
         table[6 + i].time = race_clock;
-        table[6 + i].handle = (s16)NAT_AT(car_part_slots, slot).details_1C_[i];
+        table[6 + i].handle = (s16)NAT_AT(car_part_slots, slot).details[i];
     }
 }

@@ -4202,11 +4202,11 @@ typedef struct {
     f32 pl_shield_phase_time;  /* +0x394 */
     f32 pl_shield_scale;  /* +0x398 */
     f32 pl_shield_spin;  /* +0x39C */
-    u8 pl_3a0;  /* +0x3A0 */
+    u8 pl_fire_flash;  /* +0x3A0 */
     u8 pl_armour_alpha;  /* +0x3A1 */
-    u8 pl_3a2;  /* +0x3A2 */
-    s8 pl_3a3;  /* +0x3A3 */
-    u32 pl_3a4;  /* +0x3A4 */
+    u8 pl_armour_state;  /* +0x3A2 */
+    s8 pl_kills;  /* +0x3A3 */
+    u32 pl_held_mine_state;  /* +0x3A4 */
     f32 pl_armour_fade_time;  /* +0x3A8 */
     f32 pl_refire_time;  /* +0x3AC */
     f32 pl_aim_pitch;  /* +0x3B0 */
@@ -4276,11 +4276,11 @@ _Static_assert(offsetof(game_car_t, pl_status_time) == 0x390, "game_car_t.pl_sta
 _Static_assert(offsetof(game_car_t, pl_shield_phase_time) == 0x394, "game_car_t.pl_shield_phase_time");
 _Static_assert(offsetof(game_car_t, pl_shield_scale) == 0x398, "game_car_t.pl_shield_scale");
 _Static_assert(offsetof(game_car_t, pl_shield_spin) == 0x39C, "game_car_t.pl_shield_spin");
-_Static_assert(offsetof(game_car_t, pl_3a0) == 0x3A0, "game_car_t.pl_3a0");
+_Static_assert(offsetof(game_car_t, pl_fire_flash) == 0x3A0, "game_car_t.pl_fire_flash");
 _Static_assert(offsetof(game_car_t, pl_armour_alpha) == 0x3A1, "game_car_t.pl_armour_alpha");
-_Static_assert(offsetof(game_car_t, pl_3a2) == 0x3A2, "game_car_t.pl_3a2");
-_Static_assert(offsetof(game_car_t, pl_3a3) == 0x3A3, "game_car_t.pl_3a3");
-_Static_assert(offsetof(game_car_t, pl_3a4) == 0x3A4, "game_car_t.pl_3a4");
+_Static_assert(offsetof(game_car_t, pl_armour_state) == 0x3A2, "game_car_t.pl_armour_state");
+_Static_assert(offsetof(game_car_t, pl_kills) == 0x3A3, "game_car_t.pl_kills");
+_Static_assert(offsetof(game_car_t, pl_held_mine_state) == 0x3A4, "game_car_t.pl_held_mine_state");
 _Static_assert(offsetof(game_car_t, pl_armour_fade_time) == 0x3A8, "game_car_t.pl_armour_fade_time");
 _Static_assert(offsetof(game_car_t, pl_refire_time) == 0x3AC, "game_car_t.pl_refire_time");
 _Static_assert(offsetof(game_car_t, pl_aim_pitch) == 0x3B0, "game_car_t.pl_aim_pitch");

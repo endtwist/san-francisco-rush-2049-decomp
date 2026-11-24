@@ -8,7 +8,7 @@
  * it. It also stores the effective driveline inverse inertia and the torque passed to the driveline. Engine speed is never allowed below 1000 rpm.
  *
  * The car's members are engangvel, engtorque, clutch, clutchtorque, clutchangvel, dwangvel, dwtorque, dwinvmi, efdwinvmi, totalratio, gear and
- * dt_634_; its parameter record Car.tires is a CarSpec (enginvmi, clutchmaxt), its tuning record Car.params a CarTuning (clutch_gain).
+ * dt; its parameter record Car.tires is a CarSpec (enginvmi, clutchmaxt), its tuning record Car.params a CarTuning (clutch_gain).
  *
  * ROM: 0x800E2AC4
  */
@@ -35,7 +35,7 @@ void whatslips(Car *m)
         m->clutchtorque = (f32)0;
         m->dwtorque = (f32)0;
         m->clutchangvel = m->engangvel;
-        m->engangvel = m->engangvel + (m->engtorque * spec->enginvmi) * m->dt_634_;
+        m->engangvel = m->engangvel + (m->engtorque * spec->enginvmi) * m->dt;
         m->efdwinvmi = m->dwinvmi;
         return;
     }
@@ -48,7 +48,7 @@ void whatslips(Car *m)
         m->clutchtorque = curclmaxt;
     else
         m->clutchtorque = -curclmaxt;
-    angvel = ((m->engtorque - m->clutchtorque) * spec->enginvmi) * m->dt_634_;
+    angvel = ((m->engtorque - m->clutchtorque) * spec->enginvmi) * m->dt;
     if ((m->engangvel + angvel > m->clutchangvel) ^ was_slipping) {
         m->engangvel = m->clutchangvel;
         m->clutchtorque = m->engtorque;

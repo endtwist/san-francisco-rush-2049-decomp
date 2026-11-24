@@ -165,7 +165,7 @@ void race_rank_update(void)
  * fade's saved words, which at most six cars never reach. */
 void race_finish_place(s32 slot, f32 t)
 {
-    CarData *rec0 = &NAT_AT(game_car, slot);
+    CarData *finisher = &NAT_AT(game_car, slot);
     s16 list[CARS];
     f32 times[CARS];
     s32 n, total;
@@ -175,8 +175,8 @@ void race_finish_place(s32 slot, f32 t)
 
     memset(list, 0, sizeof list);
     memset(times, 0, sizeof times);
-    rec0->place_locked = 1;
-    rec0->fintime = t;
+    finisher->place_locked = 1;
+    finisher->fintime = t;
     n = num_cars;
 
     for (i = 0; i < n; i++) {
@@ -341,8 +341,8 @@ void race_passed_checkpoint(Car *car, f32 t)
                 if (sfx_enable.enabled) call_sfx(snd, slot, 1, 1);
                 rec->pl_active = 1;
                 rec->collidable = 1;
-                rec->collide_count_311_ = (s8)((u8)rec->collide_count_311_ | 1);
-                rec->collide_time_30C_ = 0.0f;
+                rec->collide_count = (s8)((u8)rec->collide_count | 1);
+                rec->collide_time = 0.0f;
                 car->done_a = 1;
                 car->done_b = 1;
                 car->flags = car->flags & ~8u;

@@ -34,7 +34,7 @@ void phys_phase_g(Car *car)
     s32 i;
 
     for (i = 0; i < 3; i++)
-        d[i] = accel[i] * car->dt_634_;
+        d[i] = accel[i] * car->dt;
     for (i = 0; i < 3; i++)
         v[i] = d[i] + v[i];
     if (car->throttle < phys_vel_zero_throttle) {
@@ -56,7 +56,7 @@ void phys_phase_g(Car *car)
         return;
     }
     for (i = 0; i < 3; i++)
-        d[i] = angaccel[i] * car->dt_634_;
+        d[i] = angaccel[i] * car->dt;
     if (car->forceavg != 0.0f) {
         f32 k = phys_angvel_damping;
 

@@ -6,41 +6,5 @@
 #include <stddef.h>
 
 /* the complete records (verdict EXACT, evidence concrete): three and sixteen consecutive floats, no padding */
-_Static_assert(sizeof(Vec3) == 12 && offsetof(Vec3, f_4) == 4 && offsetof(Vec3, f_8) == 8, "Vec3 is three floats");
+_Static_assert(sizeof(Vec3) == 12 && offsetof(Vec3, y) == 4 && offsetof(Vec3, z) == 8, "Vec3 is three floats");
 
-_Static_assert(offsetof(HandleTable, f_0) == 0, "HandleTable: HeapHandleTable.count");
-_Static_assert(offsetof(HeapHandleTable, count) + 0 == 0, "HeapHandleTable.count native offset");
-_Static_assert(offsetof(HandleTable, f_4) == 4, "HandleTable: HeapHandleTable.slots");
-_Static_assert(offsetof(HeapHandleTable, slots) + 0 == 8, "HeapHandleTable.slots native offset");
-_Static_assert(offsetof(HandleTable, f_8) == 8, "HandleTable: HeapHandleTable.next");
-_Static_assert(offsetof(HeapHandleTable, next) + 0 == 16, "HeapHandleTable.next native offset");
-_Static_assert(offsetof(List, f_0) == 0, "List: voice_req_active_list_t.indirect");
-_Static_assert(offsetof(voice_req_active_list_t, indirect) + 0 == 0, "voice_req_active_list_t.indirect native offset");
-_Static_assert(offsetof(List, f_1) == 1, "List: voice_req_active_list_t.doubly");
-_Static_assert(offsetof(voice_req_active_list_t, doubly) + 0 == 1, "voice_req_active_list_t.doubly native offset");
-_Static_assert(offsetof(List, f_4) == 4, "List: voice_req_active_list_t.count");
-_Static_assert(offsetof(voice_req_active_list_t, count) + 0 == 4, "voice_req_active_list_t.count native offset");
-_Static_assert(offsetof(List, f_8) == 8, "List: voice_req_active_list_t.head");
-_Static_assert(offsetof(voice_req_active_list_t, head) + 0 == 8, "voice_req_active_list_t.head native offset");
-_Static_assert(offsetof(List, f_12) == 12, "List: voice_req_active_list_t.tail");
-_Static_assert(offsetof(voice_req_active_list_t, tail) + 0 == 16, "voice_req_active_list_t.tail native offset");
-_Static_assert(offsetof(HeapHandle, f_0) == 0, "HeapHandle: HandleSlot.payload");
-_Static_assert(offsetof(HandleSlot, payload) + 0 == 0, "HandleSlot.payload native offset");
-_Static_assert(offsetof(ForceCurve, f_0) == 0, "ForceCurve: BodyCurve.v");
-_Static_assert(offsetof(BodyCurve, v) + 0 == 0, "BodyCurve.v native offset");
-_Static_assert(offsetof(ForceCurve, f_4) == 4, "ForceCurve: BodyCurve.v");
-_Static_assert(offsetof(BodyCurve, v) + 4 == 4, "BodyCurve.v native offset");
-_Static_assert(offsetof(ForceCurve, f_8) == 8, "ForceCurve: BodyCurve.v");
-_Static_assert(offsetof(BodyCurve, v) + 8 == 8, "BodyCurve.v native offset");
-_Static_assert(offsetof(ForceCurve, f_12) == 12, "ForceCurve: BodyCurve.v");
-_Static_assert(offsetof(BodyCurve, v) + 12 == 12, "BodyCurve.v native offset");
-_Static_assert(offsetof(ForceCurve, f_16) == 16, "ForceCurve: BodyCurve.v");
-_Static_assert(offsetof(BodyCurve, v) + 16 == 16, "BodyCurve.v native offset");
-_Static_assert(offsetof(ForceCurve, f_20) == 20, "ForceCurve: BodyCurve.v");
-_Static_assert(offsetof(BodyCurve, v) + 20 == 20, "BodyCurve.v native offset");
-_Static_assert(offsetof(ForceCurve, f_24) == 24, "ForceCurve: BodyCurve.v");
-_Static_assert(offsetof(BodyCurve, v) + 24 == 24, "BodyCurve.v native offset");
-_Static_assert(offsetof(ForceCurve, f_28) == 28, "ForceCurve: BodyCurve.v");
-_Static_assert(offsetof(BodyCurve, v) + 28 == 28, "BodyCurve.v native offset");
-_Static_assert(offsetof(ForceCurve, f_32) == 32, "ForceCurve: BodyCurve.v");
-_Static_assert(offsetof(BodyCurve, v) + 32 == 32, "BodyCurve.v native offset");

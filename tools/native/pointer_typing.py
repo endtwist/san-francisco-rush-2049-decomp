@@ -31,6 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 ACCW = {'u8': 1, 's8': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'f32': 4, 'u64': 8, 's64': 8, 'f64': 8}
+SHAPE_MEMBERS = {'Vec3': {0: 'x', 4: 'y', 8: 'z'}}     # the placeholder shapes still in use (offset -> member name); every other shape is a native struct now
 CT = {'u8': 'u8', 's8': 's8', 'u16': 'u16', 's16': 's16', 'u32': 'u32', 's32': 's32', 'f32': 'f32', 'u64': 'u64', 's64': 's64', 'f64': 'f64'}
 BASE = re.compile(r'^(?:addr:)?(0x[0-9A-Fa-f]+):(\d+):(\w+):(.*)$')
 
@@ -257,6 +258,8 @@ def main():
         for n in sorted(placeholders):
             sh = placeholders[n]
             if sh:
+                if n not in SHAPE_MEMBERS:
+                    continue                  # a shape whose variables are typed as native structs (shape_replaced.tsv) has no use: not emitted
                 f.write('typedef struct %s {\n' % n)
                 pos = 0
                 for o, a in sorted(set(sh)):
@@ -264,7 +267,7 @@ def main():
                         continue              # an overlapping access of another width: same bytes, one member
                     if o > pos:
                         f.write('    u8 gap_%d[%d];\n' % (pos, o - pos))
-                    f.write('    %s f_%d;\n' % (CT[a], o))
+                    f.write('    %s %s;\n' % (CT[a], SHAPE_MEMBERS[n][o]))
                     pos = o + ACCW[a]
                 f.write('} %s;\n' % n)
             else:

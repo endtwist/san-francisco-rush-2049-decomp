@@ -97,7 +97,7 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     lucent = cheat_invisible_car != 0;
     if (!lucent)
         lucent = (car->flags & 8) != 0;
-    mph = (s16)(car->mph_F8_ >> 2);
+    mph = (s16)(car->mph >> 2);
     controller = car->view_slot;
     appearance = (s32)car->flags;
     if (m->kind == 2)

@@ -184,12 +184,12 @@ def main():
          ' * offset, and the native storage struct has a member of the same width at base + offset with the generated native offset. */',
          '#include "native/types.h"', '#include "native/ptr_placeholders.h"', '#include <stddef.h>', '',
          '/* the complete records (verdict EXACT, evidence concrete): three and sixteen consecutive floats, no padding */',
-         '_Static_assert(sizeof(Vec3) == 12 && offsetof(Vec3, f_4) == 4 && offsetof(Vec3, f_8) == 8, "Vec3 is three floats");',
+         '_Static_assert(sizeof(Vec3) == 12 && offsetof(Vec3, y) == 4 && offsetof(Vec3, z) == 8, "Vec3 is three floats");',
          ] + (['_Static_assert(sizeof(Mat4) == 64, "Mat4 is sixteen floats");'] if any(r[2] == 'Mat4' for r in rows) else []) + ['']
     done = set()
     for r in sorted(rows):
         fn, var, sh, cont, st, b, n, verdict, ev, det = r
-        if verdict not in ('EXACT', 'INTERIOR') or (sh, st, b) in done or sh in ('Vec3', 'Mat4') or st not in members:
+        if verdict not in ('EXACT', 'INTERIOR') or (sh, st, b) in done or sh in ('Vec3', 'Mat4') or sh not in shapes or st not in members:   # a shape ptr_placeholders.h no longer declares was typed as the native struct
             continue
         done.add((sh, st, b))
         c = cells(members[st])

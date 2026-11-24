@@ -1,7 +1,7 @@
 /*
  * car_parts_color_set — gives six scene entries of a car the same colour word.
  *
- * The car's player record (car_part_slots[idx]) holds six scene object ids (model_nodes[0], companion_node_a and details_1C_[0..3]); the u32 read
+ * The car's player record (car_part_slots[idx]) holds six scene object ids (model_nodes[0], companion_node_a and details[0..3]); the u32 read
  * from val is stored in the colour member of each object's entry in the scene-node pool.
  *
  * ROM: 0x80092FE0 (188 bytes)
@@ -20,7 +20,7 @@ void car_parts_color_set(s16 idx, const u32 *color)
     ids[0] = (s16)rec->model_nodes[0];
     ids[1] = (s16)rec->companion_node_a;
     for (k = 0; k < 4; k++)
-        ids[2 + k] = (s16)rec->details_1C_[k];
+        ids[2 + k] = (s16)rec->details[k];
     for (k = 0; k < 6; k++)
         SCENE_NODE(ids[k]).v3C = *color;
 }

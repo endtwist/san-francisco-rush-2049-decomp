@@ -22,7 +22,7 @@
 int boot_res_overlay;
 u32 boot_res_overlay_rom;
 
-/* the overlay ROM offsets of the boot data: the front-end overlay (gViewportOffsetXExtra[5].word0) and the battle-HUD overlay (.unk_4) */
+/* the overlay ROM offsets of the boot data: the front-end overlay (gViewportOffsetXExtra[5].word0) and the battle-HUD overlay (gViewportOffsetXExtra[5].word1) */
 #define OVERLAY_A_ROM   (gViewportOffsetXExtra[5].word0)
 #define OVERLAY_B_ROM   (gViewportOffsetXExtra[5].word1)
 

@@ -176,7 +176,7 @@ static void battle_end(void)
     for (i = 0; i < 4; i++) team_kills[i].kills = 0;
     for (i = 0; i < num_humans; i++) {
         team_kills_t *t = &NAT_AT(team_kills, (s32)NAT_AT(team_table, i));
-        t->kills = (s8)(t->kills + NAT_AT(game_car, i).pl_3a3);
+        t->kills = (s8)(t->kills + NAT_AT(game_car, i).pl_kills);
     }
     for (i = 0; i < 4; i++) {
         team_kills_t *t = &team_kills[i];

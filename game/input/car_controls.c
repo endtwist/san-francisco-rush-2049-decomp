@@ -79,7 +79,7 @@ static void manual_gear_update(Car *st, const PlayerRec *in)
     } else if (st->mainin_gear >= 0) {
         return;
     }
-    speed = game_car[NAT_IDX(st->slot, NGAMECARS)].mph_F8_ >> 2;
+    speed = game_car[NAT_IDX(st->slot, NGAMECARS)].mph >> 2;
     if (speed >= 111) {
         st->mainin_gear = 4;
     } else if (speed >= 81) {

@@ -124,7 +124,7 @@ void pp_update_model(s32 index)
     {
         f32 factor = (car->scale * car->time_boost) * ((f32)car->roadboost * k_car.roadboost_scale + 1.0f);
 
-        car->time_fudge_7F4_ = factor;
+        car->time_fudge = factor;
         car->fastin_modeltime = car->fastin_modeltime * factor;
     }
     if (car->respawn >= 0) {
@@ -159,16 +159,16 @@ void pp_update_model(s32 index)
 
         if (car->respawn >= 0) {
             var_f0 = 0.0f;
-            rec->collide_time_30C_ = car->clock;
+            rec->collide_time = car->clock;
         } else {
-            var_f0 = car->clock - rec->collide_time_30C_;
+            var_f0 = car->clock - rec->collide_time;
         }
         /* (game_mode != 6 || game_mode != 5) is always true */
         if ((race_over.flag != 0 || var_f0 >= 5.0f || ((game_mode == 6 || game_mode == 5) && k_car.collidable_grace_modes_5_6 < var_f0)) &&
             ((kind = NAT_AT(slots, car->slot).kind) == 0 || kind == 6)) {
             car->done_a = 1;
             car->done_b = 1;
-            rec->collide_time_30C_ = 0.0f;
+            rec->collide_time = 0.0f;
         }
     }
 }

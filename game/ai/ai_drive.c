@@ -182,7 +182,7 @@ void ai_drive(Car *car)
 
     /* steering */
     slot = car->slot;
-    target[0] = target[0] * (car->dt_634_ * ai_steer_dt_gain);
+    target[0] = target[0] * (car->dt * ai_steer_dt_gain);
     ang = pp_atan2f(nav->nav_target_z, target[0]);
     if (ang < 0.0f) {
         cl = 0.0f;

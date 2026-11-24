@@ -217,7 +217,7 @@ void car_impact_feedback(Car *m)
         *kind_time = 0.0f;
     }
     {
-        s8 kind = m->thumpflag_642_;
+        s8 kind = m->thumpflag;
         if (kind < m->last_collision_kind) {
             m->last_collision_kind = kind;
         }

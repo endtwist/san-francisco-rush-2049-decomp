@@ -2100,8 +2100,8 @@ _Static_assert(offsetof(voice_pool_t, external_in_use) == 4, "voice_pool_t.exter
 _Static_assert(offsetof(voice_pool_t, sequenced_in_use) == 5, "voice_pool_t.sequenced_in_use");
 _Static_assert(sizeof(synth_voices_t) == 76, "synth_voices_t size");
 _Static_assert(offsetof(synth_voices_t, volume_curve) == 0, "synth_voices_t.volume_curve");
-_Static_assert(offsetof(synth_voices_t, pitch_accum_40_) == 4, "synth_voices_t.pitch_accum_40_");
-_Static_assert(offsetof(synth_voices_t, pitch_step_reload_48_) == 8, "synth_voices_t.pitch_step_reload_48_");
+_Static_assert(offsetof(synth_voices_t, pitch_accum) == 4, "synth_voices_t.pitch_accum");
+_Static_assert(offsetof(synth_voices_t, pitch_step_reload) == 8, "synth_voices_t.pitch_step_reload");
 _Static_assert(offsetof(synth_voices_t, bend_range_down) == 9, "synth_voices_t.bend_range_down");
 _Static_assert(offsetof(synth_voices_t, bend_range_up) == 10, "synth_voices_t.bend_range_up");
 _Static_assert(offsetof(synth_voices_t, vibrato_phase) == 12, "synth_voices_t.vibrato_phase");
@@ -3699,12 +3699,12 @@ _Static_assert(offsetof(Car, sound_flags_0) == 1592, "Car.sound_flags_0");
 _Static_assert(offsetof(Car, sound_flags_1) == 1594, "Car.sound_flags_1");
 _Static_assert(offsetof(Car, sound_flags_2) == 1596, "Car.sound_flags_2");
 _Static_assert(offsetof(Car, sound_flags_3) == 1598, "Car.sound_flags_3");
-_Static_assert(offsetof(Car, dt_634_) == 1600, "Car.dt_634_");
-_Static_assert(offsetof(Car, idt_638_) == 1604, "Car.idt_638_");
+_Static_assert(offsetof(Car, dt) == 1600, "Car.dt");
+_Static_assert(offsetof(Car, idt) == 1604, "Car.idt");
 _Static_assert(offsetof(Car, crashthreshold) == 1608, "Car.crashthreshold");
 _Static_assert(offsetof(Car, enabled) == 1612, "Car.enabled");
-_Static_assert(offsetof(Car, topscrape_641_) == 1613, "Car.topscrape_641_");
-_Static_assert(offsetof(Car, thumpflag_642_) == 1614, "Car.thumpflag_642_");
+_Static_assert(offsetof(Car, topscrape_s8) == 1613, "Car.topscrape_s8");
+_Static_assert(offsetof(Car, thumpflag) == 1614, "Car.thumpflag");
 _Static_assert(offsetof(Car, last_collision_kind) == 1615, "Car.last_collision_kind");
 _Static_assert(offsetof(Car, collision_mask) == 1616, "Car.collision_mask");
 _Static_assert(offsetof(Car, push_poly) == 1624, "Car.push_poly");
@@ -3770,7 +3770,7 @@ _Static_assert(offsetof(Car, base_RWV_z) == 1880, "Car.base_RWV_z");
 _Static_assert(offsetof(Car, base_RWR_x) == 1884, "Car.base_RWR_x");
 _Static_assert(offsetof(Car, base_RWR_y) == 1888, "Car.base_RWR_y");
 _Static_assert(offsetof(Car, base_RWR_z) == 1892, "Car.base_RWR_z");
-_Static_assert(offsetof(Car, mph_758_) == 1896, "Car.mph_758_");
+_Static_assert(offsetof(Car, mph) == 1896, "Car.mph");
 _Static_assert(offsetof(Car, wheelHeight_vj_wheelHeight) == 1900, "Car.wheelHeight_vj_wheelHeight");
 _Static_assert(offsetof(Car, wheelHeight_1) == 1904, "Car.wheelHeight_1");
 _Static_assert(offsetof(Car, wheelHeight_2) == 1908, "Car.wheelHeight_2");
@@ -3804,9 +3804,9 @@ _Static_assert(offsetof(Car, rpm) == 2016, "Car.rpm");
 _Static_assert(offsetof(Car, flags) == 2020, "Car.flags");
 _Static_assert(offsetof(Car, stuck_time) == 2024, "Car.stuck_time");
 _Static_assert(offsetof(Car, laparmed) == 2028, "Car.laparmed");
-_Static_assert(offsetof(Car, data_valid_7DD_) == 2029, "Car.data_valid_7DD_");
+_Static_assert(offsetof(Car, data_valid) == 2029, "Car.data_valid");
 _Static_assert(offsetof(Car, avoid_ok) == 2030, "Car.avoid_ok");
-_Static_assert(offsetof(Car, hide_car_7DF_) == 2031, "Car.hide_car_7DF_");
+_Static_assert(offsetof(Car, hide_car) == 2031, "Car.hide_car");
 _Static_assert(offsetof(Car, force) == 2032, "Car.force");
 _Static_assert(offsetof(Car, last_cp) == 2034, "Car.last_cp");
 _Static_assert(offsetof(Car, next_cp) == 2036, "Car.next_cp");
@@ -3817,7 +3817,7 @@ _Static_assert(offsetof(Car, done_a) == 2042, "Car.done_a");
 _Static_assert(offsetof(Car, done_b) == 2043, "Car.done_b");
 _Static_assert(offsetof(Car, drone_scale) == 2044, "Car.drone_scale");
 _Static_assert(offsetof(Car, time_boost) == 2048, "Car.time_boost");
-_Static_assert(offsetof(Car, time_fudge_7F4_) == 2052, "Car.time_fudge_7F4_");
+_Static_assert(offsetof(Car, time_fudge) == 2052, "Car.time_fudge");
 _Static_assert(offsetof(Car, level_vj_level) == 2056, "Car.level_vj_level");
 _Static_assert(offsetof(Car, wheel_b) == 2060, "Car.wheel_b");
 _Static_assert(offsetof(Car, wheel_c) == 2064, "Car.wheel_c");
@@ -3931,7 +3931,7 @@ _Static_assert(offsetof(Checkpoint, flags) == 28, "Checkpoint.flags");
 _Static_assert(offsetof(Checkpoint, timer_a) == 30, "Checkpoint.timer_a");
 _Static_assert(offsetof(Checkpoint, timer_b) == 32, "Checkpoint.timer_b");
 _Static_assert(offsetof(Checkpoint, node) == 34, "Checkpoint.node");
-_Static_assert(offsetof(Checkpoint, first_point_24_) == 36, "Checkpoint.first_point_24_");
+_Static_assert(offsetof(Checkpoint, first_point) == 36, "Checkpoint.first_point");
 _Static_assert(offsetof(Checkpoint, first_point_alt) == 38, "Checkpoint.first_point_alt");
 _Static_assert(offsetof(Checkpoint, second_point) == 44, "Checkpoint.second_point");
 _Static_assert(offsetof(Checkpoint, second_point_rest) == 46, "Checkpoint.second_point_rest");
@@ -4044,10 +4044,10 @@ _Static_assert(offsetof(CarData, TIRER_2_x) == 200, "CarData.TIRER_2_x");
 _Static_assert(offsetof(CarData, TIRER_2_y) == 204, "CarData.TIRER_2_y");
 _Static_assert(offsetof(CarData, TIRER_2_z) == 208, "CarData.TIRER_2_z");
 _Static_assert(offsetof(CarData, TIRER_3_TIRER) == 212, "CarData.TIRER_3_TIRER");
-_Static_assert(offsetof(CarData, roll_E0_) == 224, "CarData.roll_E0_");
-_Static_assert(offsetof(CarData, pitch_E4_) == 228, "CarData.pitch_E4_");
+_Static_assert(offsetof(CarData, roll) == 224, "CarData.roll");
+_Static_assert(offsetof(CarData, pitch) == 228, "CarData.pitch");
 _Static_assert(offsetof(CarData, flags) == 232, "CarData.flags");
-_Static_assert(offsetof(CarData, data_valid_EC_) == 236, "CarData.data_valid_EC_");
+_Static_assert(offsetof(CarData, data_valid) == 236, "CarData.data_valid");
 _Static_assert(offsetof(CarData, respawn_event) == 237, "CarData.respawn_event");
 _Static_assert(offsetof(CarData, place) == 238, "CarData.place");
 _Static_assert(offsetof(CarData, place_locked) == 239, "CarData.place_locked");
@@ -4067,9 +4067,9 @@ _Static_assert(offsetof(CarData, _pad_0x1AA) == 282, "CarData._pad_0x1AA");
 _Static_assert(offsetof(CarData, _pad_0x231) == 284, "CarData._pad_0x231");
 _Static_assert(offsetof(CarData, pl_active) == 287, "CarData.pl_active");
 _Static_assert(offsetof(CarData, collidable) == 288, "CarData.collidable");
-_Static_assert(offsetof(CarData, collide_time_30C_) == 292, "CarData.collide_time_30C_");
-_Static_assert(offsetof(CarData, collide_state_310_) == 296, "CarData.collide_state_310_");
-_Static_assert(offsetof(CarData, collide_count_311_) == 297, "CarData.collide_count_311_");
+_Static_assert(offsetof(CarData, collide_time) == 292, "CarData.collide_time");
+_Static_assert(offsetof(CarData, collide_state) == 296, "CarData.collide_state");
+_Static_assert(offsetof(CarData, collide_count) == 297, "CarData.collide_count");
 _Static_assert(offsetof(CarData, nav_along) == 300, "CarData.nav_along");
 _Static_assert(offsetof(CarData, nav_across) == 304, "CarData.nav_across");
 _Static_assert(offsetof(CarData, cross) == 308, "CarData.cross");
@@ -4113,11 +4113,11 @@ _Static_assert(offsetof(CarData, pl_status_time) == 428, "CarData.pl_status_time
 _Static_assert(offsetof(CarData, pl_shield_phase_time) == 432, "CarData.pl_shield_phase_time");
 _Static_assert(offsetof(CarData, pl_shield_scale) == 436, "CarData.pl_shield_scale");
 _Static_assert(offsetof(CarData, pl_shield_spin) == 440, "CarData.pl_shield_spin");
-_Static_assert(offsetof(CarData, pl_3a0) == 444, "CarData.pl_3a0");
+_Static_assert(offsetof(CarData, pl_fire_flash) == 444, "CarData.pl_fire_flash");
 _Static_assert(offsetof(CarData, pl_armour_alpha) == 445, "CarData.pl_armour_alpha");
-_Static_assert(offsetof(CarData, pl_3a2) == 446, "CarData.pl_3a2");
-_Static_assert(offsetof(CarData, pl_3a3) == 447, "CarData.pl_3a3");
-_Static_assert(offsetof(CarData, pl_3a4) == 448, "CarData.pl_3a4");
+_Static_assert(offsetof(CarData, pl_armour_state) == 446, "CarData.pl_armour_state");
+_Static_assert(offsetof(CarData, pl_kills) == 447, "CarData.pl_kills");
+_Static_assert(offsetof(CarData, pl_held_mine_state) == 448, "CarData.pl_held_mine_state");
 _Static_assert(offsetof(CarData, pl_armour_fade_time) == 452, "CarData.pl_armour_fade_time");
 _Static_assert(offsetof(CarData, pl_refire_time) == 456, "CarData.pl_refire_time");
 _Static_assert(offsetof(CarData, pl_aim_pitch) == 460, "CarData.pl_aim_pitch");
@@ -4191,10 +4191,10 @@ _Static_assert(offsetof(StuntTrick, air_start) == 52, "StuntTrick.air_start");
 _Static_assert(offsetof(StuntTrick, air_end) == 56, "StuntTrick.air_end");
 _Static_assert(offsetof(StuntTrick, two_wheel_start) == 60, "StuntTrick.two_wheel_start");
 _Static_assert(offsetof(StuntTrick, two_wheel_end) == 64, "StuntTrick.two_wheel_end");
-_Static_assert(offsetof(StuntTrick, endo_start_44_) == 68, "StuntTrick.endo_start_44_");
+_Static_assert(offsetof(StuntTrick, endo_start) == 68, "StuntTrick.endo_start");
 _Static_assert(offsetof(StuntTrick, t48) == 72, "StuntTrick.t48");
-_Static_assert(offsetof(StuntTrick, wheelie_start_4C_) == 76, "StuntTrick.wheelie_start_4C_");
-_Static_assert(offsetof(StuntTrick, wheelie_end_50_) == 80, "StuntTrick.wheelie_end_50_");
+_Static_assert(offsetof(StuntTrick, wheelie_start) == 76, "StuntTrick.wheelie_start");
+_Static_assert(offsetof(StuntTrick, wheelie_end) == 80, "StuntTrick.wheelie_end");
 _Static_assert(offsetof(StuntTrick, combo_start) == 84, "StuntTrick.combo_start");
 _Static_assert(offsetof(StuntTrick, ucode) == 88, "StuntTrick.ucode");
 _Static_assert(offsetof(StuntTrick, ucode_data) == 92, "StuntTrick.ucode_data");
@@ -4391,7 +4391,7 @@ _Static_assert(sizeof(fe_ovl_players_block_t) == 76, "fe_ovl_players_block_t siz
 _Static_assert(offsetof(fe_ovl_players_block_t, rows_vj_highlight_8_) == 0, "fe_ovl_players_block_t.rows_vj_highlight_8_");
 _Static_assert(offsetof(fe_ovl_players_block_t, rows_vj_x) == 4, "fe_ovl_players_block_t.rows_vj_x");
 _Static_assert(offsetof(fe_ovl_players_block_t, rows_vj_y) == 8, "fe_ovl_players_block_t.rows_vj_y");
-_Static_assert(offsetof(fe_ovl_players_block_t, rows_vj_z_38_) == 12, "fe_ovl_players_block_t.rows_vj_z_38_");
+_Static_assert(offsetof(fe_ovl_players_block_t, rows_vj_z) == 12, "fe_ovl_players_block_t.rows_vj_z");
 _Static_assert(offsetof(fe_ovl_players_block_t, rows_vj_alpha) == 16, "fe_ovl_players_block_t.rows_vj_alpha");
 _Static_assert(offsetof(fe_ovl_players_block_t, rows_14_highlight) == 20, "fe_ovl_players_block_t.rows_14_highlight");
 _Static_assert(offsetof(fe_ovl_players_block_t, rows_14_x) == 24, "fe_ovl_players_block_t.rows_14_x");
@@ -4644,33 +4644,33 @@ _Static_assert(offsetof(HeapRecord12544, release) == 6, "HeapRecord12544.release
 _Static_assert(sizeof(HeapRecord12864) == 548, "HeapRecord12864 size");
 _Static_assert(offsetof(HeapRecord12864, _pad_0x0) == 0, "HeapRecord12864._pad_0x0");
 _Static_assert(offsetof(HeapRecord12864, _pad_0x28) == 4, "HeapRecord12864._pad_0x28");
-_Static_assert(offsetof(HeapRecord12864, str_idx_2a) == 6, "HeapRecord12864.str_idx_2a");
-_Static_assert(offsetof(HeapRecord12864, str_idx_2c) == 8, "HeapRecord12864.str_idx_2c");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x2A) == 6, "HeapRecord12864._pad_0x2A");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x2C) == 8, "HeapRecord12864._pad_0x2C");
 _Static_assert(offsetof(HeapRecord12864, _pad_0x30) == 10, "HeapRecord12864._pad_0x30");
-_Static_assert(offsetof(HeapRecord12864, str_idx_4a) == 18, "HeapRecord12864.str_idx_4a");
-_Static_assert(offsetof(HeapRecord12864, str_idx_4e) == 20, "HeapRecord12864.str_idx_4e");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x4A) == 18, "HeapRecord12864._pad_0x4A");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x4E) == 20, "HeapRecord12864._pad_0x4E");
 _Static_assert(offsetof(HeapRecord12864, _pad_0x50) == 22, "HeapRecord12864._pad_0x50");
 _Static_assert(offsetof(HeapRecord12864, _pad_0x58) == 24, "HeapRecord12864._pad_0x58");
-_Static_assert(offsetof(HeapRecord12864, str_idx_6c) == 28, "HeapRecord12864.str_idx_6c");
-_Static_assert(offsetof(HeapRecord12864, str_idx_6e) == 30, "HeapRecord12864.str_idx_6e");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x6C) == 28, "HeapRecord12864._pad_0x6C");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x6E) == 30, "HeapRecord12864._pad_0x6E");
 _Static_assert(offsetof(HeapRecord12864, _pad_0x70) == 32, "HeapRecord12864._pad_0x70");
-_Static_assert(offsetof(HeapRecord12864, str_cc) == 80, "HeapRecord12864.str_cc");
-_Static_assert(offsetof(HeapRecord12864, str_d0) == 84, "HeapRecord12864.str_d0");
+_Static_assert(offsetof(HeapRecord12864, _pad_0xCC) == 80, "HeapRecord12864._pad_0xCC");
+_Static_assert(offsetof(HeapRecord12864, _pad_0xD0) == 84, "HeapRecord12864._pad_0xD0");
 _Static_assert(offsetof(HeapRecord12864, _pad_0xD4) == 88, "HeapRecord12864._pad_0xD4");
-_Static_assert(offsetof(HeapRecord12864, str_d8) == 92, "HeapRecord12864.str_d8");
-_Static_assert(offsetof(HeapRecord12864, str_fc) == 96, "HeapRecord12864.str_fc");
+_Static_assert(offsetof(HeapRecord12864, _pad_0xD8) == 92, "HeapRecord12864._pad_0xD8");
+_Static_assert(offsetof(HeapRecord12864, _pad_0xFC) == 96, "HeapRecord12864._pad_0xFC");
 _Static_assert(offsetof(HeapRecord12864, _pad_0x158) == 100, "HeapRecord12864._pad_0x158");
-_Static_assert(offsetof(HeapRecord12864, str_25c) == 360, "HeapRecord12864.str_25c");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x25C) == 360, "HeapRecord12864._pad_0x25C");
 _Static_assert(offsetof(HeapRecord12864, _pad_0x260) == 364, "HeapRecord12864._pad_0x260");
-_Static_assert(offsetof(HeapRecord12864, str_2ac) == 436, "HeapRecord12864.str_2ac");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x2AC) == 436, "HeapRecord12864._pad_0x2AC");
 _Static_assert(offsetof(HeapRecord12864, _pad_0x334) == 440, "HeapRecord12864._pad_0x334");
 _Static_assert(offsetof(HeapRecord12864, tempo) == 444, "HeapRecord12864.tempo");
 _Static_assert(offsetof(HeapRecord12864, _pad_0x340) == 448, "HeapRecord12864._pad_0x340");
-_Static_assert(offsetof(HeapRecord12864, str_35c) == 472, "HeapRecord12864.str_35c");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x35C) == 472, "HeapRecord12864._pad_0x35C");
 _Static_assert(offsetof(HeapRecord12864, _pad_0x360) == 476, "HeapRecord12864._pad_0x360");
-_Static_assert(offsetof(HeapRecord12864, str_3a8) == 536, "HeapRecord12864.str_3a8");
-_Static_assert(offsetof(HeapRecord12864, str_3ac) == 540, "HeapRecord12864.str_3ac");
-_Static_assert(offsetof(HeapRecord12864, str_3b0) == 544, "HeapRecord12864.str_3b0");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x3A8) == 536, "HeapRecord12864._pad_0x3A8");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x3AC) == 540, "HeapRecord12864._pad_0x3AC");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x3B0) == 544, "HeapRecord12864._pad_0x3B0");
 _Static_assert(sizeof(HeapRecord157728) == 2, "HeapRecord157728 size");
 _Static_assert(offsetof(HeapRecord157728, flags) == 0, "HeapRecord157728.flags");
 _Static_assert(sizeof(HeapRecord160512) == 10, "HeapRecord160512 size");
@@ -4895,14 +4895,14 @@ _Static_assert(sizeof(HeapRecord200576) == 1280, "HeapRecord200576 size");
 _Static_assert(offsetof(HeapRecord200576, pos_x) == 0, "HeapRecord200576.pos_x");
 _Static_assert(offsetof(HeapRecord200576, pos_y) == 8, "HeapRecord200576.pos_y");
 _Static_assert(offsetof(HeapRecord200576, pos_z) == 12, "HeapRecord200576.pos_z");
-_Static_assert(offsetof(HeapRecord200576, turn_angle_c) == 16, "HeapRecord200576.turn_angle_c");
+_Static_assert(offsetof(HeapRecord200576, _pad_0xC) == 16, "HeapRecord200576._pad_0xC");
 _Static_assert(offsetof(HeapRecord200576, _pad_0x10) == 20, "HeapRecord200576._pad_0x10");
 _Static_assert(offsetof(HeapRecord200576, venue_pos_x) == 64, "HeapRecord200576.venue_pos_x");
 _Static_assert(offsetof(HeapRecord200576, venue_pos_y) == 68, "HeapRecord200576.venue_pos_y");
 _Static_assert(offsetof(HeapRecord200576, venue_pos_z) == 72, "HeapRecord200576.venue_pos_z");
 _Static_assert(offsetof(HeapRecord200576, track_id) == 76, "HeapRecord200576.track_id");
 _Static_assert(offsetof(HeapRecord200576, _pad_0x54) == 80, "HeapRecord200576._pad_0x54");
-_Static_assert(offsetof(HeapRecord200576, scene_handle_1c4) == 440, "HeapRecord200576.scene_handle_1c4");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x1C4) == 440, "HeapRecord200576._pad_0x1C4");
 _Static_assert(offsetof(HeapRecord200576, anim_time) == 444, "HeapRecord200576.anim_time");
 _Static_assert(offsetof(HeapRecord200576, _pad_0x1F0) == 448, "HeapRecord200576._pad_0x1F0");
 _Static_assert(offsetof(HeapRecord200576, cir_e0_pos_x_f32) == 472, "HeapRecord200576.cir_e0_pos_x_f32");
@@ -4930,7 +4930,7 @@ _Static_assert(offsetof(HeapRecord200576, ply_pos_x) == 724, "HeapRecord200576.p
 _Static_assert(offsetof(HeapRecord200576, ply_pos_y) == 728, "HeapRecord200576.ply_pos_y");
 _Static_assert(offsetof(HeapRecord200576, ply_pos_z) == 732, "HeapRecord200576.ply_pos_z");
 _Static_assert(offsetof(HeapRecord200576, _pad_0x3BC) == 736, "HeapRecord200576._pad_0x3BC");
-_Static_assert(offsetof(HeapRecord200576, scene_handle_3c4) == 740, "HeapRecord200576.scene_handle_3c4");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x3C4) == 740, "HeapRecord200576._pad_0x3C4");
 _Static_assert(offsetof(HeapRecord200576, _pad_0x3C8) == 744, "HeapRecord200576._pad_0x3C8");
 _Static_assert(offsetof(HeapRecord200576, ply_alpha) == 796, "HeapRecord200576.ply_alpha");
 _Static_assert(offsetof(HeapRecord200576, _pad_0x42C) == 797, "HeapRecord200576._pad_0x42C");
@@ -4940,7 +4940,7 @@ _Static_assert(offsetof(HeapRecord200576, title_angle) == 884, "HeapRecord200576
 _Static_assert(offsetof(HeapRecord200576, title_pos_x) == 888, "HeapRecord200576.title_pos_x");
 _Static_assert(offsetof(HeapRecord200576, title_pos_y) == 892, "HeapRecord200576.title_pos_y");
 _Static_assert(offsetof(HeapRecord200576, _pad_0x4B8) == 896, "HeapRecord200576._pad_0x4B8");
-_Static_assert(offsetof(HeapRecord200576, scene_handle_4c4) == 900, "HeapRecord200576.scene_handle_4c4");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x4C4) == 900, "HeapRecord200576._pad_0x4C4");
 _Static_assert(offsetof(HeapRecord200576, _pad_0x4C8) == 904, "HeapRecord200576._pad_0x4C8");
 _Static_assert(offsetof(HeapRecord200576, car_pos_x) == 908, "HeapRecord200576.car_pos_x");
 _Static_assert(offsetof(HeapRecord200576, car_pos_y) == 912, "HeapRecord200576.car_pos_y");
@@ -4956,19 +4956,19 @@ _Static_assert(offsetof(HeapRecord200576, venue_anim_y_f32) == 968, "HeapRecord2
 _Static_assert(offsetof(HeapRecord200576, venue_anim_z_f32) == 972, "HeapRecord200576.venue_anim_z_f32");
 _Static_assert(offsetof(HeapRecord200576, _pad_0x984) == 976, "HeapRecord200576._pad_0x984");
 _Static_assert(offsetof(HeapRecord200576, _pad_0x9B0) == 980, "HeapRecord200576._pad_0x9B0");
-_Static_assert(offsetof(HeapRecord200576, scene_node_id_9c6) == 992, "HeapRecord200576.scene_node_id_9c6");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x9C6) == 992, "HeapRecord200576._pad_0x9C6");
 _Static_assert(offsetof(HeapRecord200576, car_anim_time) == 996, "HeapRecord200576.car_anim_time");
 _Static_assert(offsetof(HeapRecord200576, _pad_0x9F0) == 1000, "HeapRecord200576._pad_0x9F0");
-_Static_assert(offsetof(HeapRecord200576, scene_node_id_a06) == 1012, "HeapRecord200576.scene_node_id_a06");
+_Static_assert(offsetof(HeapRecord200576, _pad_0xA06) == 1012, "HeapRecord200576._pad_0xA06");
 _Static_assert(offsetof(HeapRecord200576, _pad_0xA30) == 1014, "HeapRecord200576._pad_0xA30");
-_Static_assert(offsetof(HeapRecord200576, scene_node_id_a86) == 1090, "HeapRecord200576.scene_node_id_a86");
+_Static_assert(offsetof(HeapRecord200576, _pad_0xA86) == 1090, "HeapRecord200576._pad_0xA86");
 _Static_assert(offsetof(HeapRecord200576, _pad_0xAB0) == 1092, "HeapRecord200576._pad_0xAB0");
-_Static_assert(offsetof(HeapRecord200576, scene_node_id_ac6) == 1104, "HeapRecord200576.scene_node_id_ac6");
+_Static_assert(offsetof(HeapRecord200576, _pad_0xAC6) == 1104, "HeapRecord200576._pad_0xAC6");
 _Static_assert(offsetof(HeapRecord200576, track_anim_time) == 1108, "HeapRecord200576.track_anim_time");
 _Static_assert(offsetof(HeapRecord200576, _pad_0xAF0) == 1112, "HeapRecord200576._pad_0xAF0");
-_Static_assert(offsetof(HeapRecord200576, scene_node_id_b06) == 1124, "HeapRecord200576.scene_node_id_b06");
+_Static_assert(offsetof(HeapRecord200576, _pad_0xB06) == 1124, "HeapRecord200576._pad_0xB06");
 _Static_assert(offsetof(HeapRecord200576, _pad_0xB30) == 1126, "HeapRecord200576._pad_0xB30");
-_Static_assert(offsetof(HeapRecord200576, scene_node_id_b86) == 1202, "HeapRecord200576.scene_node_id_b86");
+_Static_assert(offsetof(HeapRecord200576, _pad_0xB86) == 1202, "HeapRecord200576._pad_0xB86");
 _Static_assert(offsetof(HeapRecord200576, _pad_0xBB0) == 1204, "HeapRecord200576._pad_0xBB0");
 _Static_assert(sizeof(HeapRecord384) == 6, "HeapRecord384 size");
 _Static_assert(offsetof(HeapRecord384, mode) == 0, "HeapRecord384.mode");
@@ -5532,7 +5532,7 @@ _Static_assert(offsetof(CarPartSlot, model_nodes) == 0, "CarPartSlot.model_nodes
 _Static_assert(offsetof(CarPartSlot, companion_node_a) == 16, "CarPartSlot.companion_node_a");
 _Static_assert(offsetof(CarPartSlot, node) == 20, "CarPartSlot.node");
 _Static_assert(offsetof(CarPartSlot, hud_node) == 24, "CarPartSlot.hud_node");
-_Static_assert(offsetof(CarPartSlot, details_1C_) == 28, "CarPartSlot.details_1C_");
+_Static_assert(offsetof(CarPartSlot, details) == 28, "CarPartSlot.details");
 _Static_assert(sizeof(MovcollItem) == 32, "MovcollItem size");
 _Static_assert(offsetof(MovcollItem, id) == 0, "MovcollItem.id");
 _Static_assert(offsetof(MovcollItem, poly) == 2, "MovcollItem.poly");
@@ -23792,7 +23792,7 @@ _Static_assert(offsetof(GhostHeader, wheel_front) == 20, "GhostHeader.wheel_fron
 _Static_assert(offsetof(GhostHeader, wheel_rear) == 21, "GhostHeader.wheel_rear");
 _Static_assert(offsetof(GhostHeader, name) == 22, "GhostHeader.name");
 _Static_assert(offsetof(GhostHeader, name_pad) == 35, "GhostHeader.name_pad");
-_Static_assert(offsetof(GhostHeader, cleared_36) == 36, "GhostHeader.cleared_36");
+_Static_assert(offsetof(GhostHeader, cleared) == 36, "GhostHeader.cleared");
 _Static_assert(offsetof(GhostHeader, cleared_pad) == 38, "GhostHeader.cleared_pad");
 _Static_assert(offsetof(GhostHeader, ident_a) == 40, "GhostHeader.ident_a");
 _Static_assert(offsetof(GhostHeader, ident_b) == 44, "GhostHeader.ident_b");
@@ -27696,8 +27696,8 @@ const NatMember nat_members[] = {
     { 2729, offsetof(voice_pool_t, external_in_use), 1, 1, 1, 1, -1, "external_in_use", 0 },
     { 2730, offsetof(voice_pool_t, sequenced_in_use), 1, 1, 1, 1, -1, "sequenced_in_use", 0 },
     { 47, offsetof(synth_voices_t, volume_curve), 1, 1, 1, 1, -1, "volume_curve", 0 },
-    { 64, offsetof(synth_voices_t, pitch_accum_40_), 1, 4, 5, 4, -1, "pitch_accum_40_", 0 },
-    { 72, offsetof(synth_voices_t, pitch_step_reload_48_), 1, 1, 1, 1, -1, "pitch_step_reload_48_", 0 },
+    { 64, offsetof(synth_voices_t, pitch_accum), 1, 4, 5, 4, -1, "pitch_accum", 0 },
+    { 72, offsetof(synth_voices_t, pitch_step_reload), 1, 1, 1, 1, -1, "pitch_step_reload", 0 },
     { 106, offsetof(synth_voices_t, bend_range_down), 1, 1, 1, 1, -1, "bend_range_down", 0 },
     { 107, offsetof(synth_voices_t, bend_range_up), 1, 1, 1, 1, -1, "bend_range_up", 0 },
     { 108, offsetof(synth_voices_t, vibrato_phase), 1, 4, 5, 4, -1, "vibrato_phase", 0 },
@@ -29012,12 +29012,12 @@ const NatMember nat_members[] = {
     { 1582, offsetof(Car, sound_flags_1), 1, 2, 2, 2, -1, "sound_flags_1", 0 },
     { 1584, offsetof(Car, sound_flags_2), 1, 2, 2, 2, -1, "sound_flags_2", 0 },
     { 1586, offsetof(Car, sound_flags_3), 1, 2, 2, 2, -1, "sound_flags_3", 0 },
-    { 1588, offsetof(Car, dt_634_), 1, 4, 8, 4, -1, "dt_634_", 0 },
-    { 1592, offsetof(Car, idt_638_), 1, 4, 8, 4, -1, "idt_638_", 0 },
+    { 1588, offsetof(Car, dt), 1, 4, 8, 4, -1, "dt", 0 },
+    { 1592, offsetof(Car, idt), 1, 4, 8, 4, -1, "idt", 0 },
     { 1596, offsetof(Car, crashthreshold), 1, 4, 8, 4, -1, "crashthreshold", 0 },
     { 1600, offsetof(Car, enabled), 1, 1, 0, 1, -1, "enabled", 0 },
-    { 1601, offsetof(Car, topscrape_641_), 1, 1, 0, 1, -1, "topscrape_641_", 0 },
-    { 1602, offsetof(Car, thumpflag_642_), 1, 1, 0, 1, -1, "thumpflag_642_", 0 },
+    { 1601, offsetof(Car, topscrape_s8), 1, 1, 0, 1, -1, "topscrape_s8", 0 },
+    { 1602, offsetof(Car, thumpflag), 1, 1, 0, 1, -1, "thumpflag", 0 },
     { 1603, offsetof(Car, last_collision_kind), 1, 1, 0, 1, -1, "last_collision_kind", 0 },
     { 1604, offsetof(Car, collision_mask), 1, 2, 2, 2, -1, "collision_mask", 0 },
     { 1608, offsetof(Car, push_poly), 1, 4, 10, 4, 608, "push_poly", 0 },
@@ -29083,7 +29083,7 @@ const NatMember nat_members[] = {
     { 1868, offsetof(Car, base_RWR_x), 1, 4, 8, 4, -1, "base_RWR_x", 0 },
     { 1872, offsetof(Car, base_RWR_y), 1, 4, 8, 4, -1, "base_RWR_y", 0 },
     { 1876, offsetof(Car, base_RWR_z), 1, 4, 8, 4, -1, "base_RWR_z", 0 },
-    { 1880, offsetof(Car, mph_758_), 1, 2, 2, 2, -1, "mph_758_", 0 },
+    { 1880, offsetof(Car, mph), 1, 2, 2, 2, -1, "mph", 0 },
     { 1884, offsetof(Car, wheelHeight_vj_wheelHeight), 1, 4, 8, 4, -1, "wheelHeight_vj_wheelHeight", 0 },
     { 1888, offsetof(Car, wheelHeight_1), 1, 4, 8, 4, -1, "wheelHeight_1", 0 },
     { 1892, offsetof(Car, wheelHeight_2), 1, 4, 8, 4, -1, "wheelHeight_2", 0 },
@@ -29117,9 +29117,9 @@ const NatMember nat_members[] = {
     { 2004, offsetof(Car, flags), 1, 4, 5, 4, -1, "flags", 0 },
     { 2008, offsetof(Car, stuck_time), 1, 4, 8, 4, -1, "stuck_time", 0 },
     { 2012, offsetof(Car, laparmed), 1, 1, 0, 1, -1, "laparmed", 0 },
-    { 2013, offsetof(Car, data_valid_7DD_), 1, 1, 0, 1, -1, "data_valid_7DD_", 0 },
+    { 2013, offsetof(Car, data_valid), 1, 1, 0, 1, -1, "data_valid", 0 },
     { 2014, offsetof(Car, avoid_ok), 1, 1, 0, 1, -1, "avoid_ok", 0 },
-    { 2015, offsetof(Car, hide_car_7DF_), 1, 1, 0, 1, -1, "hide_car_7DF_", 0 },
+    { 2015, offsetof(Car, hide_car), 1, 1, 0, 1, -1, "hide_car", 0 },
     { 2016, offsetof(Car, force), 1, 2, 2, 2, -1, "force", 0 },
     { 2018, offsetof(Car, last_cp), 1, 2, 2, 2, -1, "last_cp", 0 },
     { 2020, offsetof(Car, next_cp), 1, 2, 2, 2, -1, "next_cp", 0 },
@@ -29130,7 +29130,7 @@ const NatMember nat_members[] = {
     { 2027, offsetof(Car, done_b), 1, 1, 0, 1, -1, "done_b", 0 },
     { 2028, offsetof(Car, drone_scale), 1, 4, 8, 4, -1, "drone_scale", 0 },
     { 2032, offsetof(Car, time_boost), 1, 4, 8, 4, -1, "time_boost", 0 },
-    { 2036, offsetof(Car, time_fudge_7F4_), 1, 4, 8, 4, -1, "time_fudge_7F4_", 0 },
+    { 2036, offsetof(Car, time_fudge), 1, 4, 8, 4, -1, "time_fudge", 0 },
     { 2040, offsetof(Car, level_vj_level), 1, 4, 8, 4, -1, "level_vj_level", 0 },
     { 2044, offsetof(Car, wheel_b), 1, 4, 8, 4, -1, "wheel_b", 0 },
     { 2048, offsetof(Car, wheel_c), 1, 4, 8, 4, -1, "wheel_c", 0 },
@@ -29227,7 +29227,7 @@ const NatMember nat_members[] = {
     { 30, offsetof(Checkpoint, timer_a), 1, 2, 2, 2, -1, "timer_a", 0 },
     { 32, offsetof(Checkpoint, timer_b), 1, 2, 2, 2, -1, "timer_b", 0 },
     { 34, offsetof(Checkpoint, node), 1, 2, 2, 2, -1, "node", 0 },
-    { 36, offsetof(Checkpoint, first_point_24_), 1, 2, 2, 2, -1, "first_point_24_", 0 },
+    { 36, offsetof(Checkpoint, first_point), 1, 2, 2, 2, -1, "first_point", 0 },
     { 38, offsetof(Checkpoint, first_point_alt), 3, 2, 2, 2, -1, "first_point_alt", 0 },
     { 44, offsetof(Checkpoint, second_point), 1, 2, 2, 2, -1, "second_point", 0 },
     { 46, offsetof(Checkpoint, second_point_rest), 4, 2, 2, 2, -1, "second_point_rest", 0 },
@@ -29323,10 +29323,10 @@ const NatMember nat_members[] = {
     { 204, offsetof(CarData, TIRER_2_y), 1, 4, 8, 4, -1, "TIRER_2_y", 0 },
     { 208, offsetof(CarData, TIRER_2_z), 1, 4, 8, 4, -1, "TIRER_2_z", 0 },
     { 212, offsetof(CarData, TIRER_3_TIRER), 3, 4, 8, 4, -1, "TIRER_3_TIRER", 0 },
-    { 224, offsetof(CarData, roll_E0_), 1, 4, 8, 4, -1, "roll_E0_", 0 },
-    { 228, offsetof(CarData, pitch_E4_), 1, 4, 8, 4, -1, "pitch_E4_", 0 },
+    { 224, offsetof(CarData, roll), 1, 4, 8, 4, -1, "roll", 0 },
+    { 228, offsetof(CarData, pitch), 1, 4, 8, 4, -1, "pitch", 0 },
     { 232, offsetof(CarData, flags), 1, 4, 5, 4, -1, "flags", 0 },
-    { 236, offsetof(CarData, data_valid_EC_), 1, 1, 0, 1, -1, "data_valid_EC_", 0 },
+    { 236, offsetof(CarData, data_valid), 1, 1, 0, 1, -1, "data_valid", 0 },
     { 237, offsetof(CarData, respawn_event), 1, 1, 0, 1, -1, "respawn_event", 0 },
     { 238, offsetof(CarData, place), 1, 1, 0, 1, -1, "place", 0 },
     { 239, offsetof(CarData, place_locked), 1, 1, 0, 1, -1, "place_locked", 0 },
@@ -29346,9 +29346,9 @@ const NatMember nat_members[] = {
     { 561, offsetof(CarData, _pad_0x231), 3, 1, 11, 1, -1, "_pad_0x231", 0 },
     { 776, offsetof(CarData, pl_active), 1, 1, 0, 1, -1, "pl_active", 0 },
     { 777, offsetof(CarData, collidable), 1, 1, 0, 1, -1, "collidable", 0 },
-    { 780, offsetof(CarData, collide_time_30C_), 1, 4, 8, 4, -1, "collide_time_30C_", 0 },
-    { 784, offsetof(CarData, collide_state_310_), 1, 1, 0, 1, -1, "collide_state_310_", 0 },
-    { 785, offsetof(CarData, collide_count_311_), 1, 1, 0, 1, -1, "collide_count_311_", 0 },
+    { 780, offsetof(CarData, collide_time), 1, 4, 8, 4, -1, "collide_time", 0 },
+    { 784, offsetof(CarData, collide_state), 1, 1, 0, 1, -1, "collide_state", 0 },
+    { 785, offsetof(CarData, collide_count), 1, 1, 0, 1, -1, "collide_count", 0 },
     { 788, offsetof(CarData, nav_along), 1, 4, 8, 4, -1, "nav_along", 0 },
     { 792, offsetof(CarData, nav_across), 1, 4, 8, 4, -1, "nav_across", 0 },
     { 796, offsetof(CarData, cross), 1, 4, 8, 4, -1, "cross", 0 },
@@ -29392,11 +29392,11 @@ const NatMember nat_members[] = {
     { 916, offsetof(CarData, pl_shield_phase_time), 1, 4, 8, 4, -1, "pl_shield_phase_time", 0 },
     { 920, offsetof(CarData, pl_shield_scale), 1, 4, 8, 4, -1, "pl_shield_scale", 0 },
     { 924, offsetof(CarData, pl_shield_spin), 1, 4, 8, 4, -1, "pl_shield_spin", 0 },
-    { 928, offsetof(CarData, pl_3a0), 1, 1, 1, 1, -1, "pl_3a0", 0 },
+    { 928, offsetof(CarData, pl_fire_flash), 1, 1, 1, 1, -1, "pl_fire_flash", 0 },
     { 929, offsetof(CarData, pl_armour_alpha), 1, 1, 1, 1, -1, "pl_armour_alpha", 0 },
-    { 930, offsetof(CarData, pl_3a2), 1, 1, 1, 1, -1, "pl_3a2", 0 },
-    { 931, offsetof(CarData, pl_3a3), 1, 1, 0, 1, -1, "pl_3a3", 0 },
-    { 932, offsetof(CarData, pl_3a4), 1, 4, 5, 4, -1, "pl_3a4", 0 },
+    { 930, offsetof(CarData, pl_armour_state), 1, 1, 1, 1, -1, "pl_armour_state", 0 },
+    { 931, offsetof(CarData, pl_kills), 1, 1, 0, 1, -1, "pl_kills", 0 },
+    { 932, offsetof(CarData, pl_held_mine_state), 1, 4, 5, 4, -1, "pl_held_mine_state", 0 },
     { 936, offsetof(CarData, pl_armour_fade_time), 1, 4, 8, 4, -1, "pl_armour_fade_time", 0 },
     { 940, offsetof(CarData, pl_refire_time), 1, 4, 8, 4, -1, "pl_refire_time", 0 },
     { 944, offsetof(CarData, pl_aim_pitch), 1, 4, 8, 4, -1, "pl_aim_pitch", 0 },
@@ -29456,10 +29456,10 @@ const NatMember nat_members[] = {
     { 56, offsetof(StuntTrick, air_end), 1, 4, 8, 4, -1, "air_end", 0 },
     { 60, offsetof(StuntTrick, two_wheel_start), 1, 4, 8, 4, -1, "two_wheel_start", 0 },
     { 64, offsetof(StuntTrick, two_wheel_end), 1, 4, 8, 4, -1, "two_wheel_end", 0 },
-    { 68, offsetof(StuntTrick, endo_start_44_), 1, 4, 8, 4, -1, "endo_start_44_", 0 },
+    { 68, offsetof(StuntTrick, endo_start), 1, 4, 8, 4, -1, "endo_start", 0 },
     { 72, offsetof(StuntTrick, t48), 1, 4, 8, 4, -1, "t48", 0 },
-    { 76, offsetof(StuntTrick, wheelie_start_4C_), 1, 4, 8, 4, -1, "wheelie_start_4C_", 0 },
-    { 80, offsetof(StuntTrick, wheelie_end_50_), 1, 4, 8, 4, -1, "wheelie_end_50_", 0 },
+    { 76, offsetof(StuntTrick, wheelie_start), 1, 4, 8, 4, -1, "wheelie_start", 0 },
+    { 80, offsetof(StuntTrick, wheelie_end), 1, 4, 8, 4, -1, "wheelie_end", 0 },
     { 84, offsetof(StuntTrick, combo_start), 1, 4, 8, 4, -1, "combo_start", 0 },
     { 88, offsetof(StuntTrick, ucode), 1, 4, 5, 4, -1, "ucode", 0 },
     { 96, offsetof(StuntTrick, ucode_data), 1, 4, 5, 4, -1, "ucode_data", 0 },
@@ -29617,7 +29617,7 @@ const NatMember nat_members[] = {
     { 8, offsetof(fe_ovl_players_block_t, rows_vj_highlight_8_), 1, 4, 8, 4, -1, "rows_vj_highlight_8_", 0 },
     { 48, offsetof(fe_ovl_players_block_t, rows_vj_x), 1, 4, 8, 4, -1, "rows_vj_x", 0 },
     { 52, offsetof(fe_ovl_players_block_t, rows_vj_y), 1, 4, 8, 4, -1, "rows_vj_y", 0 },
-    { 56, offsetof(fe_ovl_players_block_t, rows_vj_z_38_), 1, 4, 8, 4, -1, "rows_vj_z_38_", 0 },
+    { 56, offsetof(fe_ovl_players_block_t, rows_vj_z), 1, 4, 8, 4, -1, "rows_vj_z", 0 },
     { 60, offsetof(fe_ovl_players_block_t, rows_vj_alpha), 1, 1, 1, 1, -1, "rows_vj_alpha", 0 },
     { 904, offsetof(fe_ovl_players_block_t, rows_14_highlight), 1, 4, 8, 4, -1, "rows_14_highlight", 0 },
     { 944, offsetof(fe_ovl_players_block_t, rows_14_x), 1, 4, 8, 4, -1, "rows_14_x", 0 },
@@ -29821,33 +29821,33 @@ const NatMember nat_members[] = {
     { 6, offsetof(HeapRecord12544, release), 1, 2, 3, 2, -1, "release", 0 },
     { 0, offsetof(HeapRecord12864, _pad_0x0), 1, 4, 5, 4, -1, "_pad_0x0", 0 },
     { 40, offsetof(HeapRecord12864, _pad_0x28), 2, 1, 11, 1, -1, "_pad_0x28", 0 },
-    { 42, offsetof(HeapRecord12864, str_idx_2a), 1, 2, 3, 2, -1, "str_idx_2a", 0 },
-    { 44, offsetof(HeapRecord12864, str_idx_2c), 1, 2, 3, 2, -1, "str_idx_2c", 0 },
+    { 42, offsetof(HeapRecord12864, _pad_0x2A), 1, 2, 3, 2, -1, "_pad_0x2A", 0 },
+    { 44, offsetof(HeapRecord12864, _pad_0x2C), 1, 2, 3, 2, -1, "_pad_0x2C", 0 },
     { 48, offsetof(HeapRecord12864, _pad_0x30), 8, 1, 11, 1, -1, "_pad_0x30", 0 },
-    { 74, offsetof(HeapRecord12864, str_idx_4a), 1, 2, 3, 2, -1, "str_idx_4a", 0 },
-    { 78, offsetof(HeapRecord12864, str_idx_4e), 1, 2, 3, 2, -1, "str_idx_4e", 0 },
+    { 74, offsetof(HeapRecord12864, _pad_0x4A), 1, 2, 3, 2, -1, "_pad_0x4A", 0 },
+    { 78, offsetof(HeapRecord12864, _pad_0x4E), 1, 2, 3, 2, -1, "_pad_0x4E", 0 },
     { 80, offsetof(HeapRecord12864, _pad_0x50), 2, 1, 11, 1, -1, "_pad_0x50", 0 },
     { 88, offsetof(HeapRecord12864, _pad_0x58), 1, 4, 5, 4, -1, "_pad_0x58", 0 },
-    { 108, offsetof(HeapRecord12864, str_idx_6c), 1, 2, 3, 2, -1, "str_idx_6c", 0 },
-    { 110, offsetof(HeapRecord12864, str_idx_6e), 1, 2, 3, 2, -1, "str_idx_6e", 0 },
+    { 108, offsetof(HeapRecord12864, _pad_0x6C), 1, 2, 3, 2, -1, "_pad_0x6C", 0 },
+    { 110, offsetof(HeapRecord12864, _pad_0x6E), 1, 2, 3, 2, -1, "_pad_0x6E", 0 },
     { 112, offsetof(HeapRecord12864, _pad_0x70), 48, 1, 11, 1, -1, "_pad_0x70", 0 },
-    { 204, offsetof(HeapRecord12864, str_cc), 1, 4, 5, 4, -1, "str_cc", 0 },
-    { 208, offsetof(HeapRecord12864, str_d0), 1, 4, 5, 4, -1, "str_d0", 0 },
+    { 204, offsetof(HeapRecord12864, _pad_0xCC), 1, 4, 5, 4, -1, "_pad_0xCC", 0 },
+    { 208, offsetof(HeapRecord12864, _pad_0xD0), 1, 4, 5, 4, -1, "_pad_0xD0", 0 },
     { 212, offsetof(HeapRecord12864, _pad_0xD4), 4, 1, 11, 1, -1, "_pad_0xD4", 0 },
-    { 216, offsetof(HeapRecord12864, str_d8), 1, 4, 5, 4, -1, "str_d8", 0 },
-    { 252, offsetof(HeapRecord12864, str_fc), 1, 4, 5, 4, -1, "str_fc", 0 },
+    { 216, offsetof(HeapRecord12864, _pad_0xD8), 1, 4, 5, 4, -1, "_pad_0xD8", 0 },
+    { 252, offsetof(HeapRecord12864, _pad_0xFC), 1, 4, 5, 4, -1, "_pad_0xFC", 0 },
     { 344, offsetof(HeapRecord12864, _pad_0x158), 260, 1, 11, 1, -1, "_pad_0x158", 0 },
-    { 604, offsetof(HeapRecord12864, str_25c), 1, 4, 5, 4, -1, "str_25c", 0 },
+    { 604, offsetof(HeapRecord12864, _pad_0x25C), 1, 4, 5, 4, -1, "_pad_0x25C", 0 },
     { 608, offsetof(HeapRecord12864, _pad_0x260), 72, 1, 11, 1, -1, "_pad_0x260", 0 },
-    { 684, offsetof(HeapRecord12864, str_2ac), 1, 4, 5, 4, -1, "str_2ac", 0 },
+    { 684, offsetof(HeapRecord12864, _pad_0x2AC), 1, 4, 5, 4, -1, "_pad_0x2AC", 0 },
     { 820, offsetof(HeapRecord12864, _pad_0x334), 4, 1, 11, 1, -1, "_pad_0x334", 0 },
     { 824, offsetof(HeapRecord12864, tempo), 1, 4, 4, 4, -1, "tempo", 0 },
     { 832, offsetof(HeapRecord12864, _pad_0x340), 24, 1, 11, 1, -1, "_pad_0x340", 0 },
-    { 860, offsetof(HeapRecord12864, str_35c), 1, 4, 5, 4, -1, "str_35c", 0 },
+    { 860, offsetof(HeapRecord12864, _pad_0x35C), 1, 4, 5, 4, -1, "_pad_0x35C", 0 },
     { 864, offsetof(HeapRecord12864, _pad_0x360), 60, 1, 11, 1, -1, "_pad_0x360", 0 },
-    { 936, offsetof(HeapRecord12864, str_3a8), 1, 4, 5, 4, -1, "str_3a8", 0 },
-    { 940, offsetof(HeapRecord12864, str_3ac), 1, 4, 5, 4, -1, "str_3ac", 0 },
-    { 944, offsetof(HeapRecord12864, str_3b0), 1, 4, 5, 4, -1, "str_3b0", 0 },
+    { 936, offsetof(HeapRecord12864, _pad_0x3A8), 1, 4, 5, 4, -1, "_pad_0x3A8", 0 },
+    { 940, offsetof(HeapRecord12864, _pad_0x3AC), 1, 4, 5, 4, -1, "_pad_0x3AC", 0 },
+    { 944, offsetof(HeapRecord12864, _pad_0x3B0), 1, 4, 5, 4, -1, "_pad_0x3B0", 0 },
     { 2, offsetof(HeapRecord157728, flags), 1, 2, 3, 2, -1, "flags", 0 },
     { 0, offsetof(HeapRecord160512, tag), 1, 2, 3, 2, -1, "tag", 0 },
     { 2, offsetof(HeapRecord160512, matrix), 1, 2, 3, 2, -1, "matrix", 0 },
@@ -30045,14 +30045,14 @@ const NatMember nat_members[] = {
     { 0, offsetof(HeapRecord200576, pos_x), 1, 4, 10, 4, -1, "pos_x", 0 },
     { 4, offsetof(HeapRecord200576, pos_y), 1, 4, 8, 4, -1, "pos_y", 0 },
     { 8, offsetof(HeapRecord200576, pos_z), 1, 4, 8, 4, -1, "pos_z", 0 },
-    { 12, offsetof(HeapRecord200576, turn_angle_c), 1, 4, 8, 4, -1, "turn_angle_c", 0 },
+    { 12, offsetof(HeapRecord200576, _pad_0xC), 1, 4, 8, 4, -1, "_pad_0xC", 0 },
     { 16, offsetof(HeapRecord200576, _pad_0x10), 44, 1, 11, 1, -1, "_pad_0x10", 0 },
     { 60, offsetof(HeapRecord200576, venue_pos_x), 1, 4, 8, 4, -1, "venue_pos_x", 0 },
     { 64, offsetof(HeapRecord200576, venue_pos_y), 1, 4, 8, 4, -1, "venue_pos_y", 0 },
     { 68, offsetof(HeapRecord200576, venue_pos_z), 1, 4, 8, 4, -1, "venue_pos_z", 0 },
     { 72, offsetof(HeapRecord200576, track_id), 1, 4, 5, 4, -1, "track_id", 0 },
     { 84, offsetof(HeapRecord200576, _pad_0x54), 360, 1, 11, 1, -1, "_pad_0x54", 0 },
-    { 452, offsetof(HeapRecord200576, scene_handle_1c4), 1, 4, 5, 4, -1, "scene_handle_1c4", 0 },
+    { 452, offsetof(HeapRecord200576, _pad_0x1C4), 1, 4, 5, 4, -1, "_pad_0x1C4", 0 },
     { 456, offsetof(HeapRecord200576, anim_time), 1, 4, 8, 4, -1, "anim_time", 0 },
     { 496, offsetof(HeapRecord200576, _pad_0x1F0), 24, 1, 11, 1, -1, "_pad_0x1F0", 0 },
     { 560, offsetof(HeapRecord200576, cir_e0_pos_x_f32), 1, 4, 8, 4, -1, "cir_e0_pos_x_f32", 0 },
@@ -30080,7 +30080,7 @@ const NatMember nat_members[] = {
     { 948, offsetof(HeapRecord200576, ply_pos_y), 1, 4, 8, 4, -1, "ply_pos_y", 0 },
     { 952, offsetof(HeapRecord200576, ply_pos_z), 1, 4, 8, 4, -1, "ply_pos_z", 0 },
     { 956, offsetof(HeapRecord200576, _pad_0x3BC), 1, 4, 8, 4, -1, "_pad_0x3BC", 0 },
-    { 964, offsetof(HeapRecord200576, scene_handle_3c4), 1, 4, 5, 4, -1, "scene_handle_3c4", 0 },
+    { 964, offsetof(HeapRecord200576, _pad_0x3C4), 1, 4, 5, 4, -1, "_pad_0x3C4", 0 },
     { 968, offsetof(HeapRecord200576, _pad_0x3C8), 52, 1, 11, 1, -1, "_pad_0x3C8", 0 },
     { 1020, offsetof(HeapRecord200576, ply_alpha), 1, 1, 1, 1, -1, "ply_alpha", 0 },
     { 1068, offsetof(HeapRecord200576, _pad_0x42C), 12, 1, 11, 1, -1, "_pad_0x42C", 0 },
@@ -30090,7 +30090,7 @@ const NatMember nat_members[] = {
     { 1200, offsetof(HeapRecord200576, title_pos_x), 1, 4, 8, 4, -1, "title_pos_x", 0 },
     { 1204, offsetof(HeapRecord200576, title_pos_y), 1, 4, 8, 4, -1, "title_pos_y", 0 },
     { 1208, offsetof(HeapRecord200576, _pad_0x4B8), 4, 1, 11, 1, -1, "_pad_0x4B8", 0 },
-    { 1220, offsetof(HeapRecord200576, scene_handle_4c4), 1, 4, 5, 4, -1, "scene_handle_4c4", 0 },
+    { 1220, offsetof(HeapRecord200576, _pad_0x4C4), 1, 4, 5, 4, -1, "_pad_0x4C4", 0 },
     { 1224, offsetof(HeapRecord200576, _pad_0x4C8), 4, 1, 11, 1, -1, "_pad_0x4C8", 0 },
     { 1264, offsetof(HeapRecord200576, car_pos_x), 1, 4, 8, 4, -1, "car_pos_x", 0 },
     { 1268, offsetof(HeapRecord200576, car_pos_y), 1, 4, 8, 4, -1, "car_pos_y", 0 },
@@ -30106,19 +30106,19 @@ const NatMember nat_members[] = {
     { 1436, offsetof(HeapRecord200576, venue_anim_z_f32), 1, 4, 8, 4, -1, "venue_anim_z_f32", 0 },
     { 2436, offsetof(HeapRecord200576, _pad_0x984), 1, 4, 5, 4, -1, "_pad_0x984", 0 },
     { 2480, offsetof(HeapRecord200576, _pad_0x9B0), 12, 1, 11, 1, -1, "_pad_0x9B0", 0 },
-    { 2502, offsetof(HeapRecord200576, scene_node_id_9c6), 1, 2, 2, 2, -1, "scene_node_id_9c6", 0 },
+    { 2502, offsetof(HeapRecord200576, _pad_0x9C6), 1, 2, 2, 2, -1, "_pad_0x9C6", 0 },
     { 2504, offsetof(HeapRecord200576, car_anim_time), 1, 4, 8, 4, -1, "car_anim_time", 0 },
     { 2544, offsetof(HeapRecord200576, _pad_0x9F0), 12, 1, 11, 1, -1, "_pad_0x9F0", 0 },
-    { 2566, offsetof(HeapRecord200576, scene_node_id_a06), 1, 2, 2, 2, -1, "scene_node_id_a06", 0 },
+    { 2566, offsetof(HeapRecord200576, _pad_0xA06), 1, 2, 2, 2, -1, "_pad_0xA06", 0 },
     { 2608, offsetof(HeapRecord200576, _pad_0xA30), 76, 1, 11, 1, -1, "_pad_0xA30", 0 },
-    { 2694, offsetof(HeapRecord200576, scene_node_id_a86), 1, 2, 2, 2, -1, "scene_node_id_a86", 0 },
+    { 2694, offsetof(HeapRecord200576, _pad_0xA86), 1, 2, 2, 2, -1, "_pad_0xA86", 0 },
     { 2736, offsetof(HeapRecord200576, _pad_0xAB0), 12, 1, 11, 1, -1, "_pad_0xAB0", 0 },
-    { 2758, offsetof(HeapRecord200576, scene_node_id_ac6), 1, 2, 2, 2, -1, "scene_node_id_ac6", 0 },
+    { 2758, offsetof(HeapRecord200576, _pad_0xAC6), 1, 2, 2, 2, -1, "_pad_0xAC6", 0 },
     { 2760, offsetof(HeapRecord200576, track_anim_time), 1, 4, 8, 4, -1, "track_anim_time", 0 },
     { 2800, offsetof(HeapRecord200576, _pad_0xAF0), 12, 1, 11, 1, -1, "_pad_0xAF0", 0 },
-    { 2822, offsetof(HeapRecord200576, scene_node_id_b06), 1, 2, 2, 2, -1, "scene_node_id_b06", 0 },
+    { 2822, offsetof(HeapRecord200576, _pad_0xB06), 1, 2, 2, 2, -1, "_pad_0xB06", 0 },
     { 2864, offsetof(HeapRecord200576, _pad_0xB30), 76, 1, 11, 1, -1, "_pad_0xB30", 0 },
-    { 2950, offsetof(HeapRecord200576, scene_node_id_b86), 1, 2, 2, 2, -1, "scene_node_id_b86", 0 },
+    { 2950, offsetof(HeapRecord200576, _pad_0xB86), 1, 2, 2, 2, -1, "_pad_0xB86", 0 },
     { 2992, offsetof(HeapRecord200576, _pad_0xBB0), 76, 1, 11, 1, -1, "_pad_0xBB0", 0 },
     { 1, offsetof(HeapRecord384, mode), 1, 1, 1, 1, -1, "mode", 0 },
     { 4, offsetof(HeapRecord384, f4), 1, 1, 1, 1, -1, "f4", 0 },
@@ -30633,7 +30633,7 @@ const NatMember nat_members[] = {
     { 16, offsetof(CarPartSlot, companion_node_a), 1, 4, 4, 4, -1, "companion_node_a", 0 },
     { 20, offsetof(CarPartSlot, node), 1, 4, 4, 4, -1, "node", 0 },
     { 24, offsetof(CarPartSlot, hud_node), 1, 4, 5, 4, -1, "hud_node", 0 },
-    { 28, offsetof(CarPartSlot, details_1C_), 9, 4, 4, 4, -1, "details_1C_", 0 },
+    { 28, offsetof(CarPartSlot, details), 9, 4, 4, 4, -1, "details", 0 },
     { 0, offsetof(MovcollItem, id), 1, 2, 3, 2, -1, "id", 0 },
     { 2, offsetof(MovcollItem, poly), 1, 2, 3, 2, -1, "poly", 0 },
     { 4, offsetof(MovcollItem, poly_data), 18, 1, 1, 1, -1, "poly_data", 0 },
@@ -48799,7 +48799,7 @@ const NatMember nat_members[] = {
     { 21, offsetof(GhostHeader, wheel_rear), 1, 1, 0, 1, -1, "wheel_rear", 0 },
     { 22, offsetof(GhostHeader, name), 13, 1, 1, 1, -1, "name", 0 },
     { 35, offsetof(GhostHeader, name_pad), 1, 1, 1, 1, -1, "name_pad", 0 },
-    { 36, offsetof(GhostHeader, cleared_36), 1, 2, 2, 2, -1, "cleared_36", 0 },
+    { 36, offsetof(GhostHeader, cleared), 1, 2, 2, 2, -1, "cleared", 0 },
     { 38, offsetof(GhostHeader, cleared_pad), 2, 1, 1, 1, -1, "cleared_pad", 0 },
     { 40, offsetof(GhostHeader, ident_a), 1, 4, 4, 4, -1, "ident_a", 0 },
     { 44, offsetof(GhostHeader, ident_b), 1, 4, 4, 4, -1, "ident_b", 0 },

@@ -146,7 +146,7 @@ s32 battle_scoreboard_hud(void)
         s32 x = NAT_AT(NAT_AT(battle_score_pos, nplayers - 1).x, i);
         s32 y = NAT_AT(NAT_AT(battle_score_pos, nplayers - 1).y, i);
 
-        format_number(buf, BATTLE_PLAYER(i)->pl_3a3);
+        format_number(buf, BATTLE_PLAYER(i)->pl_kills);
         draw_shadowed(x, y, buf);
     }
     for (e = 0; e != 4; e++) {
@@ -166,7 +166,7 @@ s32 battle_scoreboard_hud(void)
                 v = ev->value;
             }
             who = BATTLE_PLAYER(ev->score_player);
-            who->pl_3a3 = (s8)(who->pl_3a3 + v);
+            who->pl_kills = (s8)(who->pl_kills + v);
             continue;
         }
         {

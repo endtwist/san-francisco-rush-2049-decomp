@@ -132,14 +132,14 @@ void battle_weapons_update(void)
             held_mine_position(rec, pl, car);
             mat3_copy(pl->matrix, rec->mat);
             mat3_rotate_x(2.0734513f, ROWS(rec->mat));
-            if (pl->pl_3a4 == 1) {
+            if (pl->pl_held_mine_state == 1) {
                 if (!held_mine_ok(pl, car)) {
-                    pl->pl_3a4 = 0;
+                    pl->pl_held_mine_state = 0;
                     free_record(rec);
                     rec = next;
                     continue;
                 }
-                pl->pl_3a4 = 2;
+                pl->pl_held_mine_state = 2;
                 if (rec->fx_a == NULL) {
                     u32 col = battle_owner_color(pl);
                     FxNode *b;
@@ -153,12 +153,12 @@ void battle_weapons_update(void)
                 }
                 rec->radius = 0.0f;
             }
-            if (pl->pl_3a4 == 2) {
+            if (pl->pl_held_mine_state == 2) {
                 PlayerRec *input;
                 u32 col;
 
                 if (!held_mine_ok(pl, car)) {
-                    pl->pl_3a4 = 0;
+                    pl->pl_held_mine_state = 0;
                     battle_wrec_release_fx(rec);
                     free_record(rec);
                     rec = next;
@@ -181,13 +181,13 @@ void battle_weapons_update(void)
                     am = pl->pl_ammo;
                     if (am > 0)
                         pl->pl_ammo = (s8)(am - 1);
-                    pl->pl_3a0 = 6;
+                    pl->pl_fire_flash = 6;
                     pp_sfx_play(weapon_sound[3], rec->owner, 1, 1);
                     pl->pl_refire_time = 1.0f;
                     rec->vel[0] = rec->mat[3] * 15.0f + pl->vel[0];
                     rec->vel[1] = rec->mat[4] * 15.0f + pl->vel[1];
                     rec->vel[2] = rec->mat[5] * 15.0f + pl->vel[2];
-                    pl->pl_3a4 = 0;
+                    pl->pl_held_mine_state = 0;
                     rec->life = 5.0f;
                 } else {
                     mat3_scale((const f32 (*)[3])rec->fx_a->xf.m, ROWS(rec->fx_a->xf.m), 0.5f);
@@ -522,9 +522,9 @@ void battle_frame(void)
             continue;
         w = pl->pl_weapon;
         if (w == 3) {
-            if (pl->pl_3a4 != 0)
+            if (pl->pl_held_mine_state != 0)
                 continue;
-            pl->pl_3a4 = 1;
+            pl->pl_held_mine_state = 1;
         } else {
             PlayerRec *in2 = pl->pl_input;
             u32 a0;
@@ -546,7 +546,7 @@ void battle_frame(void)
                 continue;
             if (pl->pl_excluded != 0)
                 continue;
-            pl->pl_3a0 = 6;
+            pl->pl_fire_flash = 6;
         }
         /* create projectile record */
         rec = nat_pool_alloc(NAT_POOL(weapon_pool));

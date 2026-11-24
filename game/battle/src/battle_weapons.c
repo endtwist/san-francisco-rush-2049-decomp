@@ -393,7 +393,7 @@ void battle_status_fx(CarData *pl, Car *car, s32 car_index)
     s32 a;
 
     if (pl->pl_flags & 1u) {
-        if (pl->pl_3a2 != 2) {
+        if (pl->pl_armour_state != 2) {
             s32 expire = 0;
 
             pl->pl_status_time = pl->pl_status_time - tick_dt;
@@ -405,7 +405,7 @@ void battle_status_fx(CarData *pl, Car *car, s32 car_index)
                 expire = 1;
             }
             if (expire) {
-                pl->pl_3a2 = 2;
+                pl->pl_armour_state = 2;
                 pl->pl_armour_alpha = 0x10;
                 pl->pl_armour_fade_time = 0.666667f;
             }

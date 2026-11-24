@@ -68,10 +68,10 @@ void surface_push_apply(Car *m)
     if (count >= 3) {
         if (p->cnt & 32) {
             camera_scene_dir_get(mag, a);
-            m->RWR[0] = m->RWR[0] + a[0] * m->dt_634_;
-            m->RWR[2] = m->RWR[2] + a[2] * m->dt_634_;
+            m->RWR[0] = m->RWR[0] + a[0] * m->dt;
+            m->RWR[2] = m->RWR[2] + a[2] * m->dt;
         } else {
-            d = ((f32)mag * 1.4666667f) * m->dt_634_;
+            d = ((f32)mag * 1.4666667f) * m->dt;
             m->RWR[0] = m->RWR[0] + (d * (f32)(s32)p->body[0]) * (1.0f / 16384.0f);
             m->RWR[2] = m->RWR[2] + (d * (f32)(s32)p->body[2]) * (1.0f / 16384.0f);
         }

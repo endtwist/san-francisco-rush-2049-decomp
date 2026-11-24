@@ -4,14 +4,14 @@
 #include "nl_core.h"
 
 typedef struct NlWObj {
-    char name[16];   /* +0x00 */
-    f32 rot[9];   /* +0x10 */
-    f32 pos[3];   /* +0x34 */
-    u32 w40;   /* +0x40 */
-    u32 w44;   /* +0x44 */
-    u32 w48;   /* +0x48 */
-    s32 w4c;   /* +0x4C */
-    f32 bbox[6];   /* +0x50 */
+    char name[16];
+    f32 rot[9];
+    f32 pos[3];
+    u32 w40;
+    u32 w44;
+    u32 w48;
+    s32 w4c;
+    f32 bbox[6];
 } NlWObj;
 #define NL_WOBJ_SIZE 104
 #define NL_WOBJ_NAMED 104
@@ -41,10 +41,10 @@ static inline void nl_WObj_write(const void *src, u8 *p)
 }
 
 typedef struct NlGCell {
-    s16 a;   /* +0x00 */
-    u16 b;   /* +0x02 */
-    f32 f[4];   /* +0x04 */
-    u16 idx[4];   /* +0x14 */
+    s16 a;
+    u16 b;
+    f32 f[4];
+    u16 idx[4];
 } NlGCell;
 #define NL_GCELL_SIZE 28
 #define NL_GCELL_NAMED 28
@@ -66,8 +66,8 @@ static inline void nl_GCell_write(const void *src, u8 *p)
 }
 
 typedef struct NlRoadHeader {
-    u16 count[6];   /* +0x00 */
-    u32 polylist_bytes;   /* +0x0C */
+    u16 count[6];
+    u32 polylist_bytes;
 } NlRoadHeader;
 #define NL_ROADHEADER_SIZE 16
 #define NL_ROADHEADER_NAMED 16
@@ -85,23 +85,23 @@ static inline void nl_RoadHeader_write(const void *src, u8 *p)
 }
 
 typedef struct NlRoadSeg {
-    f32 origin[3];   /* +0x00 */
-    f32 frame[9];   /* +0x0C */
-    f32 ve[3];   /* +0x30 */
-    f32 vl[3];   /* +0x3C */
-    f32 vr[3];   /* +0x48 */
-    f32 width;   /* +0x54 */
-    f32 w;   /* +0x58 */
-    f32 m0;   /* +0x5C */
-    f32 m1;   /* +0x60 */
-    f32 wl;   /* +0x64 */
-    f32 ml;   /* +0x68 */
-    f32 wr;   /* +0x6C */
-    f32 mr;   /* +0x70 */
-    f32 m0l;   /* +0x74 */
-    f32 m0r;   /* +0x78 */
-    f32 m1l;   /* +0x7C */
-    f32 m1r;   /* +0x80 */
+    f32 origin[3];
+    f32 frame[9];
+    f32 ve[3];
+    f32 vl[3];
+    f32 vr[3];
+    f32 width;
+    f32 w;
+    f32 m0;
+    f32 m1;
+    f32 wl;
+    f32 ml;
+    f32 wr;
+    f32 mr;
+    f32 m0l;
+    f32 m0r;
+    f32 m1l;
+    f32 m1r;
 } NlRoadSeg;
 #define NL_ROADSEG_SIZE 132
 #define NL_ROADSEG_NAMED 132
@@ -149,14 +149,14 @@ static inline void nl_RoadSeg_write(const void *src, u8 *p)
 }
 
 typedef struct NlRoadNode {
-    s16 parent;   /* +0x00 */
-    u8 zero;   /* +0x02 */
-    u8 bits;   /* +0x03 */
-    s16 xmin;   /* +0x04 */
-    s16 xmax;   /* +0x06 */
-    s16 zmin;   /* +0x08 */
-    s16 zmax;   /* +0x0A */
-    u16 child[4];   /* +0x0C */
+    s16 parent;
+    u8 zero;
+    u8 bits;
+    s16 xmin;
+    s16 xmax;
+    s16 zmin;
+    s16 zmax;
+    u16 child[4];
 } NlRoadNode;
 #define NL_ROADNODE_SIZE 20
 #define NL_ROADNODE_NAMED 20
@@ -186,10 +186,10 @@ static inline void nl_RoadNode_write(const void *src, u8 *p)
 }
 
 typedef struct NlRoadPoly {
-    u16 flags;   /* +0x00 */
-    u16 attr;   /* +0x02 */
-    s16 frame[9];   /* +0x04 */
-    u16 vofs;   /* +0x16 */
+    u16 flags;
+    u16 attr;
+    s16 frame[9];
+    u16 vofs;
 } NlRoadPoly;
 #define NL_ROADPOLY_SIZE 24
 #define NL_ROADPOLY_NAMED 24
@@ -211,10 +211,10 @@ static inline void nl_RoadPoly_write(const void *src, u8 *p)
 }
 
 typedef struct NlRoadVert {
-    s16 x;   /* +0x00 */
-    s16 y;   /* +0x02 */
-    s16 z;   /* +0x04 */
-    u16 frac;   /* +0x06 */
+    s16 x;
+    s16 y;
+    s16 z;
+    u16 frac;
 } NlRoadVert;
 #define NL_ROADVERT_SIZE 8
 #define NL_ROADVERT_NAMED 8
@@ -236,12 +236,12 @@ static inline void nl_RoadVert_write(const void *src, u8 *p)
 }
 
 typedef struct NlRoadMover {
-    u16 tag;   /* +0x00 */
-    u16 poly;   /* +0x02 */
-    s16 rot[9];   /* +0x04 */
-    u16 vert;   /* +0x16 */
-    s16 pos[3];   /* +0x18 */
-    u16 frac;   /* +0x1E */
+    u16 tag;
+    u16 poly;
+    s16 rot[9];
+    u16 vert;
+    s16 pos[3];
+    u16 frac;
 } NlRoadMover;
 #define NL_ROADMOVER_SIZE 32
 #define NL_ROADMOVER_NAMED 32
@@ -267,22 +267,22 @@ static inline void nl_RoadMover_write(const void *src, u8 *p)
 }
 
 typedef struct NlFontHdr {
-    u8 b0;   /* +0x00 */
-    u8 mode;   /* +0x01 */
-    u8 b2;   /* +0x02 */
-    u8 b3;   /* +0x03 */
-    u8 b4;   /* +0x04 */
-    u8 b5;   /* +0x05 */
-    u8 fixed_width;   /* +0x06 */
-    u8 space_width;   /* +0x07 */
-    u8 char_gap;   /* +0x08 */
-    u8 monospace;   /* +0x09 */
-    u8 kerning;   /* +0x0A */
-    u8 b11;   /* +0x0B */
-    u8 table_count;   /* +0x0C */
-    u8 b13;   /* +0x0D */
-    u8 b14;   /* +0x0E */
-    u8 b15;   /* +0x0F */
+    u8 b0;
+    u8 mode;
+    u8 b2;
+    u8 b3;
+    u8 b4;
+    u8 b5;
+    u8 fixed_width;
+    u8 space_width;
+    u8 char_gap;
+    u8 monospace;
+    u8 kerning;
+    u8 b11;
+    u8 table_count;
+    u8 b13;
+    u8 b14;
+    u8 b15;
 } NlFontHdr;
 #define NL_FONTHDR_SIZE 16
 #define NL_FONTHDR_NAMED 16
@@ -328,15 +328,15 @@ static inline void nl_FontHdr_write(const void *src, u8 *p)
 }
 
 typedef struct NlFontGlyph {
-    u32 image;   /* +0x00 */
-    u8 code;   /* +0x04 */
-    u8 b5;   /* +0x05 */
-    u8 b6;   /* +0x06 */
-    u8 b7;   /* +0x07 */
-    u8 b8;   /* +0x08 */
-    u8 b9;   /* +0x09 */
-    u8 b10;   /* +0x0A */
-    u8 b11;   /* +0x0B */
+    u32 image;
+    u8 code;
+    u8 b5;
+    u8 b6;
+    u8 b7;
+    u8 b8;
+    u8 b9;
+    u8 b10;
+    u8 b11;
 } NlFontGlyph;
 #define NL_FONTGLYPH_SIZE 12
 #define NL_FONTGLYPH_NAMED 12
@@ -368,16 +368,16 @@ static inline void nl_FontGlyph_write(const void *src, u8 *p)
 }
 
 typedef struct NlSdirEnt {
-    u16 id;   /* +0x00 */
-    u16 refcount;   /* +0x02 */
-    u32 sample_off;   /* +0x04 */
-    u32 cart_addr;   /* +0x08 */
-    u8 base_key;   /* +0x0C */
-    u8 z0d;   /* +0x0D */
-    u16 rate;   /* +0x0E */
-    u32 fmt_len;   /* +0x10 */
-    u32 loop_start;   /* +0x14 */
-    u32 loop_len;   /* +0x18 */
+    u16 id;
+    u16 refcount;
+    u32 sample_off;
+    u32 cart_addr;
+    u8 base_key;
+    u8 z0d;
+    u16 rate;
+    u32 fmt_len;
+    u32 loop_start;
+    u32 loop_len;
 } NlSdirEnt;
 #define NL_SDIRENT_SIZE 28
 #define NL_SDIRENT_NAMED 28
@@ -411,9 +411,9 @@ static inline void nl_SdirEnt_write(const void *src, u8 *p)
 }
 
 typedef struct NlProjGroupHdr {
-    u32 length;   /* +0x00 */
-    u16 id;   /* +0x04 */
-    u16 type;   /* +0x06 */
+    u32 length;
+    u16 id;
+    u16 type;
 } NlProjGroupHdr;
 #define NL_PROJGROUPHDR_SIZE 8
 #define NL_PROJGROUPHDR_NAMED 8
@@ -433,15 +433,15 @@ static inline void nl_ProjGroupHdr_write(const void *src, u8 *p)
 }
 
 typedef struct NlProjSfx {
-    u16 id;   /* +0x00 */
-    u16 macro;   /* +0x02 */
-    u8 priority;   /* +0x04 */
-    u8 max_voices;   /* +0x05 */
-    u8 velocity;   /* +0x06 */
-    u8 pan;   /* +0x07 */
-    u8 key;   /* +0x08 */
-    u8 flag;   /* +0x09 */
-    u16 z0a;   /* +0x0A */
+    u16 id;
+    u16 macro;
+    u8 priority;
+    u8 max_voices;
+    u8 velocity;
+    u8 pan;
+    u8 key;
+    u8 flag;
+    u16 z0a;
 } NlProjSfx;
 #define NL_PROJSFX_SIZE 12
 #define NL_PROJSFX_NAMED 12
@@ -473,9 +473,9 @@ static inline void nl_ProjSfx_write(const void *src, u8 *p)
 }
 
 typedef struct NlPoolObjHdr {
-    u32 size;   /* +0x00 */
-    u16 id;   /* +0x04 */
-    u16 z06;   /* +0x06 */
+    u32 size;
+    u16 id;
+    u16 z06;
 } NlPoolObjHdr;
 #define NL_POOLOBJHDR_SIZE 8
 #define NL_POOLOBJHDR_NAMED 8
@@ -495,8 +495,8 @@ static inline void nl_PoolObjHdr_write(const void *src, u8 *p)
 }
 
 typedef struct NlMacroCmd {
-    u32 w0;   /* +0x00 */
-    u32 w1;   /* +0x04 */
+    u32 w0;
+    u32 w1;
 } NlMacroCmd;
 #define NL_MACROCMD_SIZE 8
 #define NL_MACROCMD_NAMED 8
@@ -514,12 +514,12 @@ static inline void nl_MacroCmd_write(const void *src, u8 *p)
 }
 
 typedef struct NlSongHdr {
-    u32 track_idx;   /* +0x00 */
-    u32 region_idx;   /* +0x04 */
-    u32 chan_map;   /* +0x08 */
-    u32 tempo_table;   /* +0x0C */
-    u32 tempo_raw;   /* +0x10 */
-    u32 z14;   /* +0x14 */
+    u32 track_idx;
+    u32 region_idx;
+    u32 chan_map;
+    u32 tempo_table;
+    u32 tempo_raw;
+    u32 z14;
 } NlSongHdr;
 #define NL_SONGHDR_SIZE 24
 #define NL_SONGHDR_NAMED 24
@@ -545,11 +545,11 @@ static inline void nl_SongHdr_write(const void *src, u8 *p)
 }
 
 typedef struct NlSongSeg {
-    u32 start_tick;   /* +0x00 */
-    u16 u4;   /* +0x04 */
-    u16 u6;   /* +0x06 */
-    s16 region;   /* +0x08 */
-    s16 loop_to;   /* +0x0A */
+    u32 start_tick;
+    u16 u4;
+    u16 u6;
+    s16 region;
+    s16 loop_to;
 } NlSongSeg;
 #define NL_SONGSEG_SIZE 12
 #define NL_SONGSEG_NAMED 12
@@ -573,9 +573,9 @@ static inline void nl_SongSeg_write(const void *src, u8 *p)
 }
 
 typedef struct NlSongRegionHdr {
-    u32 w0;   /* +0x00 */
-    u32 pitch_off;   /* +0x04 */
-    u32 mod_off;   /* +0x08 */
+    u32 w0;
+    u32 pitch_off;
+    u32 mod_off;
 } NlSongRegionHdr;
 #define NL_SONGREGIONHDR_SIZE 12
 #define NL_SONGREGIONHDR_NAMED 12
@@ -595,14 +595,14 @@ static inline void nl_SongRegionHdr_write(const void *src, u8 *p)
 }
 
 typedef struct NlRouteNet {
-    u16 point_count;   /* +0x00 */
-    u16 b2;   /* +0x02 */
-    u32 points_file;   /* +0x04 */
-    u8 sections;   /* +0x08 */
-    u8 b9;   /* +0x09 */
-    u8 b10;   /* +0x0A */
-    u8 b11;   /* +0x0B */
-    u32 records_file;   /* +0x0C */
+    u16 point_count;
+    u16 b2;
+    u32 points_file;
+    u8 sections;
+    u8 b9;
+    u8 b10;
+    u8 b11;
+    u32 records_file;
 } NlRouteNet;
 #define NL_ROUTENET_SIZE 16
 #define NL_ROUTENET_NAMED 16
@@ -632,13 +632,13 @@ static inline void nl_RouteNet_write(const void *src, u8 *p)
 }
 
 typedef struct NlRouteSection {
-    u16 w0;   /* +0x00 */
-    u16 w2;   /* +0x02 */
-    u16 w4;   /* +0x04 */
-    u16 w6;   /* +0x06 */
-    u16 w8;   /* +0x08 */
-    u16 npoints;   /* +0x0A */
-    u32 file_ptr;   /* +0x0C */
+    u16 w0;
+    u16 w2;
+    u16 w4;
+    u16 w6;
+    u16 w8;
+    u16 npoints;
+    u32 file_ptr;
 } NlRouteSection;
 #define NL_ROUTESECTION_SIZE 16
 #define NL_ROUTESECTION_NAMED 16
@@ -666,9 +666,9 @@ static inline void nl_RouteSection_write(const void *src, u8 *p)
 }
 
 typedef struct NlRoutePt6 {
-    s16 x;   /* +0x00 */
-    s16 y;   /* +0x02 */
-    s16 z;   /* +0x04 */
+    s16 x;
+    s16 y;
+    s16 z;
 } NlRoutePt6;
 #define NL_ROUTEPT6_SIZE 6
 #define NL_ROUTEPT6_NAMED 6
@@ -688,11 +688,11 @@ static inline void nl_RoutePt6_write(const void *src, u8 *p)
 }
 
 typedef struct NlRoutePt8 {
-    s16 x;   /* +0x00 */
-    s16 y;   /* +0x02 */
-    s16 z;   /* +0x04 */
-    u8 speed;   /* +0x06 */
-    u8 type;   /* +0x07 */
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 speed;
+    u8 type;
 } NlRoutePt8;
 #define NL_ROUTEPT8_SIZE 8
 #define NL_ROUTEPT8_NAMED 8
@@ -716,9 +716,9 @@ static inline void nl_RoutePt8_write(const void *src, u8 *p)
 }
 
 typedef struct NlRoutePathHdr {
-    u16 count;   /* +0x00 */
-    u16 w2;   /* +0x02 */
-    u32 file_ptr;   /* +0x04 */
+    u16 count;
+    u16 w2;
+    u32 file_ptr;
 } NlRoutePathHdr;
 #define NL_ROUTEPATHHDR_SIZE 8
 #define NL_ROUTEPATHHDR_NAMED 8
@@ -738,16 +738,16 @@ static inline void nl_RoutePathHdr_write(const void *src, u8 *p)
 }
 
 typedef struct NlProfHead {
-    u32 cs_head;   /* +0x00 */
-    u8 pad_04[8];
-    u8 version;   /* +0x0C */
-    char name[15];   /* +0x0D */
-    u32 cs_opts;   /* +0x1C */
-    u8 opts[21];   /* +0x20 */
-    u8 pad_35[3];
-    u32 cs_ctl;   /* +0x38 */
-    u8 ctl[11];   /* +0x3C */
-    u8 mode;   /* +0x47 */
+    u32 cs_head;
+    u8 _pad_0x04[8];
+    u8 version;
+    char name[15];
+    u32 cs_opts;
+    u8 opts[21];
+    u8 _pad_0x35[3];
+    u32 cs_ctl;
+    u8 ctl[11];
+    u8 mode;
 } NlProfHead;
 #define NL_PROFHEAD_SIZE 72
 #define NL_PROFHEAD_NAMED 61
@@ -755,12 +755,12 @@ static inline void nl_ProfHead_read(void *dst, const u8 *p)
 {
     NlProfHead *o = (NlProfHead *)dst;
     o->cs_head = nl_be32(p + 0);
-    memcpy(o->pad_04, p + 4, 8);
+    memcpy(o->_pad_0x04, p + 4, 8);
     o->version = p[12];
     memcpy(o->name, p + 13, 15);
     o->cs_opts = nl_be32(p + 28);
     for (int i = 0; i < 21; i++) o->opts[i] = p[32 + 1 * i];
-    memcpy(o->pad_35, p + 53, 3);
+    memcpy(o->_pad_0x35, p + 53, 3);
     o->cs_ctl = nl_be32(p + 56);
     for (int i = 0; i < 11; i++) o->ctl[i] = p[60 + 1 * i];
     o->mode = p[71];
@@ -769,25 +769,25 @@ static inline void nl_ProfHead_write(const void *src, u8 *p)
 {
     const NlProfHead *o = (const NlProfHead *)src;
     nl_put32(p + 0, (u32)(o->cs_head));
-    memcpy(p + 4, o->pad_04, 8);
+    memcpy(p + 4, o->_pad_0x04, 8);
     p[12] = (u8)(o->version);
     memcpy(p + 13, o->name, 15);
     nl_put32(p + 28, (u32)(o->cs_opts));
     for (int i = 0; i < 21; i++) p[32 + 1 * i] = (u8)(o->opts[i]);
-    memcpy(p + 53, o->pad_35, 3);
+    memcpy(p + 53, o->_pad_0x35, 3);
     nl_put32(p + 56, (u32)(o->cs_ctl));
     for (int i = 0; i < 11; i++) p[60 + 1 * i] = (u8)(o->ctl[i]);
     p[71] = (u8)(o->mode);
 }
 
 typedef struct NlProfMode20 {
-    u32 cs;   /* +0x00 */
-    u8 track;   /* +0x04 */
-    u8 car;   /* +0x05 */
-    u8 colour;   /* +0x06 */
-    u8 view;   /* +0x07 */
-    u8 opts[10];   /* +0x08 */
-    u8 pad_12[2];
+    u32 cs;
+    u8 track;
+    u8 car;
+    u8 colour;
+    u8 view;
+    u8 opts[10];
+    u8 _pad_0x12[2];
 } NlProfMode20;
 #define NL_PROFMODE20_SIZE 20
 #define NL_PROFMODE20_NAMED 18
@@ -800,7 +800,7 @@ static inline void nl_ProfMode20_read(void *dst, const u8 *p)
     o->colour = p[6];
     o->view = p[7];
     for (int i = 0; i < 10; i++) o->opts[i] = p[8 + 1 * i];
-    memcpy(o->pad_12, p + 18, 2);
+    memcpy(o->_pad_0x12, p + 18, 2);
 }
 static inline void nl_ProfMode20_write(const void *src, u8 *p)
 {
@@ -811,16 +811,16 @@ static inline void nl_ProfMode20_write(const void *src, u8 *p)
     p[6] = (u8)(o->colour);
     p[7] = (u8)(o->view);
     for (int i = 0; i < 10; i++) p[8 + 1 * i] = (u8)(o->opts[i]);
-    memcpy(p + 18, o->pad_12, 2);
+    memcpy(p + 18, o->_pad_0x12, 2);
 }
 
 typedef struct NlProfMode16 {
-    u32 cs;   /* +0x00 */
-    u8 track;   /* +0x04 */
-    u8 car;   /* +0x05 */
-    u8 colour;   /* +0x06 */
-    u8 view;   /* +0x07 */
-    u8 opts[8];   /* +0x08 */
+    u32 cs;
+    u8 track;
+    u8 car;
+    u8 colour;
+    u8 view;
+    u8 opts[8];
 } NlProfMode16;
 #define NL_PROFMODE16_SIZE 16
 #define NL_PROFMODE16_NAMED 16
@@ -846,12 +846,12 @@ static inline void nl_ProfMode16_write(const void *src, u8 *p)
 }
 
 typedef struct NlProfMode12 {
-    u32 cs;   /* +0x00 */
-    u8 track;   /* +0x04 */
-    u8 car;   /* +0x05 */
-    u8 colour;   /* +0x06 */
-    u8 view;   /* +0x07 */
-    u8 opts[4];   /* +0x08 */
+    u32 cs;
+    u8 track;
+    u8 car;
+    u8 colour;
+    u8 view;
+    u8 opts[4];
 } NlProfMode12;
 #define NL_PROFMODE12_SIZE 12
 #define NL_PROFMODE12_NAMED 12
@@ -877,12 +877,12 @@ static inline void nl_ProfMode12_write(const void *src, u8 *p)
 }
 
 typedef struct NlProfTrack {
-    u32 cs;   /* +0x00 */
-    f32 best[15];   /* +0x04 */
-    u8 pad_40[24];
-    s32 mileage;   /* +0x58 */
-    u16 coins;   /* +0x5C */
-    u8 pad_5E[2];
+    u32 cs;
+    f32 best[15];
+    u8 _pad_0x40[24];
+    s32 mileage;
+    u16 coins;
+    u8 _pad_0x5E[2];
 } NlProfTrack;
 #define NL_PROFTRACK_SIZE 96
 #define NL_PROFTRACK_NAMED 70
@@ -891,29 +891,29 @@ static inline void nl_ProfTrack_read(void *dst, const u8 *p)
     NlProfTrack *o = (NlProfTrack *)dst;
     o->cs = nl_be32(p + 0);
     for (int i = 0; i < 15; i++) o->best[i] = nl_bef32(p + 4 + 4 * i);
-    memcpy(o->pad_40, p + 64, 24);
+    memcpy(o->_pad_0x40, p + 64, 24);
     o->mileage = (s32)nl_be32(p + 88);
     o->coins = nl_be16(p + 92);
-    memcpy(o->pad_5E, p + 94, 2);
+    memcpy(o->_pad_0x5E, p + 94, 2);
 }
 static inline void nl_ProfTrack_write(const void *src, u8 *p)
 {
     const NlProfTrack *o = (const NlProfTrack *)src;
     nl_put32(p + 0, (u32)(o->cs));
     for (int i = 0; i < 15; i++) nl_putf32(p + 4 + 4 * i, o->best[i]);
-    memcpy(p + 64, o->pad_40, 24);
+    memcpy(p + 64, o->_pad_0x40, 24);
     nl_put32(p + 88, (u32)(o->mileage));
     nl_put16(p + 92, (u32)(o->coins));
-    memcpy(p + 94, o->pad_5E, 2);
+    memcpy(p + 94, o->_pad_0x5E, 2);
 }
 
 typedef struct NlProfStunt {
-    u32 cs;   /* +0x00 */
-    u8 pad_04[8];
-    s32 points;   /* +0x0C */
-    u8 pad_10[44];
-    u16 coins;   /* +0x3C */
-    u8 pad_3E[2];
+    u32 cs;
+    u8 _pad_0x04[8];
+    s32 points;
+    u8 _pad_0x10[44];
+    u16 coins;
+    u8 _pad_0x3E[2];
 } NlProfStunt;
 #define NL_PROFSTUNT_SIZE 64
 #define NL_PROFSTUNT_NAMED 10
@@ -921,28 +921,28 @@ static inline void nl_ProfStunt_read(void *dst, const u8 *p)
 {
     NlProfStunt *o = (NlProfStunt *)dst;
     o->cs = nl_be32(p + 0);
-    memcpy(o->pad_04, p + 4, 8);
+    memcpy(o->_pad_0x04, p + 4, 8);
     o->points = (s32)nl_be32(p + 12);
-    memcpy(o->pad_10, p + 16, 44);
+    memcpy(o->_pad_0x10, p + 16, 44);
     o->coins = nl_be16(p + 60);
-    memcpy(o->pad_3E, p + 62, 2);
+    memcpy(o->_pad_0x3E, p + 62, 2);
 }
 static inline void nl_ProfStunt_write(const void *src, u8 *p)
 {
     const NlProfStunt *o = (const NlProfStunt *)src;
     nl_put32(p + 0, (u32)(o->cs));
-    memcpy(p + 4, o->pad_04, 8);
+    memcpy(p + 4, o->_pad_0x04, 8);
     nl_put32(p + 12, (u32)(o->points));
-    memcpy(p + 16, o->pad_10, 44);
+    memcpy(p + 16, o->_pad_0x10, 44);
     nl_put16(p + 60, (u32)(o->coins));
-    memcpy(p + 62, o->pad_3E, 2);
+    memcpy(p + 62, o->_pad_0x3E, 2);
 }
 
 typedef struct NlProfBattle {
-    u32 cs;   /* +0x00 */
-    u8 pad_04[4];
-    u16 points;   /* +0x08 */
-    u8 pad_0A[2];
+    u32 cs;
+    u8 _pad_0x04[4];
+    u16 points;
+    u8 _pad_0x0A[2];
 } NlProfBattle;
 #define NL_PROFBATTLE_SIZE 12
 #define NL_PROFBATTLE_NAMED 6
@@ -950,22 +950,22 @@ static inline void nl_ProfBattle_read(void *dst, const u8 *p)
 {
     NlProfBattle *o = (NlProfBattle *)dst;
     o->cs = nl_be32(p + 0);
-    memcpy(o->pad_04, p + 4, 4);
+    memcpy(o->_pad_0x04, p + 4, 4);
     o->points = nl_be16(p + 8);
-    memcpy(o->pad_0A, p + 10, 2);
+    memcpy(o->_pad_0x0A, p + 10, 2);
 }
 static inline void nl_ProfBattle_write(const void *src, u8 *p)
 {
     const NlProfBattle *o = (const NlProfBattle *)src;
     nl_put32(p + 0, (u32)(o->cs));
-    memcpy(p + 4, o->pad_04, 4);
+    memcpy(p + 4, o->_pad_0x04, 4);
     nl_put16(p + 8, (u32)(o->points));
-    memcpy(p + 10, o->pad_0A, 2);
+    memcpy(p + 10, o->_pad_0x0A, 2);
 }
 
 typedef struct NlProfOther {
-    u32 cs;   /* +0x00 */
-    u8 pad_04[20];
+    u32 cs;
+    u8 _pad_0x04[20];
 } NlProfOther;
 #define NL_PROFOTHER_SIZE 24
 #define NL_PROFOTHER_NAMED 4
@@ -973,22 +973,22 @@ static inline void nl_ProfOther_read(void *dst, const u8 *p)
 {
     NlProfOther *o = (NlProfOther *)dst;
     o->cs = nl_be32(p + 0);
-    memcpy(o->pad_04, p + 4, 20);
+    memcpy(o->_pad_0x04, p + 4, 20);
 }
 static inline void nl_ProfOther_write(const void *src, u8 *p)
 {
     const NlProfOther *o = (const NlProfOther *)src;
     nl_put32(p + 0, (u32)(o->cs));
-    memcpy(p + 4, o->pad_04, 20);
+    memcpy(p + 4, o->_pad_0x04, 20);
 }
 
 typedef struct NlProfCircuit {
-    u32 cs;   /* +0x00 */
-    u16 races;   /* +0x04 */
-    u16 first;   /* +0x06 */
-    u16 second;   /* +0x08 */
-    u16 third;   /* +0x0A */
-    u8 pad_0C[16];
+    u32 cs;
+    u16 races;
+    u16 first;
+    u16 second;
+    u16 third;
+    u8 _pad_0x0C[16];
 } NlProfCircuit;
 #define NL_PROFCIRCUIT_SIZE 28
 #define NL_PROFCIRCUIT_NAMED 12
@@ -1000,7 +1000,7 @@ static inline void nl_ProfCircuit_read(void *dst, const u8 *p)
     o->first = nl_be16(p + 6);
     o->second = nl_be16(p + 8);
     o->third = nl_be16(p + 10);
-    memcpy(o->pad_0C, p + 12, 16);
+    memcpy(o->_pad_0x0C, p + 12, 16);
 }
 static inline void nl_ProfCircuit_write(const void *src, u8 *p)
 {
@@ -1010,22 +1010,22 @@ static inline void nl_ProfCircuit_write(const void *src, u8 *p)
     nl_put16(p + 6, (u32)(o->first));
     nl_put16(p + 8, (u32)(o->second));
     nl_put16(p + 10, (u32)(o->third));
-    memcpy(p + 12, o->pad_0C, 16);
+    memcpy(p + 12, o->_pad_0x0C, 16);
 }
 
 typedef struct NlProfSession {
-    u32 cs;   /* +0x00 */
-    u8 pad_04[1];
-    u8 b5;   /* +0x05 */
-    u8 f6;   /* +0x06 */
-    u8 b7;   /* +0x07 */
-    s8 b8;   /* +0x08 */
-    s8 b9;   /* +0x09 */
-    u8 pad_0A[2];
-    u32 w12;   /* +0x0C */
-    u8 pad_10[4];
-    u8 bits[54];   /* +0x14 */
-    u8 pad_4A[2];
+    u32 cs;
+    u8 _pad_0x04[1];
+    u8 b5;
+    u8 f6;
+    u8 b7;
+    s8 b8;
+    s8 b9;
+    u8 _pad_0x0A[2];
+    u32 w12;
+    u8 _pad_0x10[4];
+    u8 bits[54];
+    u8 _pad_0x4A[2];
 } NlProfSession;
 #define NL_PROFSESSION_SIZE 76
 #define NL_PROFSESSION_NAMED 67
@@ -1033,38 +1033,38 @@ static inline void nl_ProfSession_read(void *dst, const u8 *p)
 {
     NlProfSession *o = (NlProfSession *)dst;
     o->cs = nl_be32(p + 0);
-    memcpy(o->pad_04, p + 4, 1);
+    memcpy(o->_pad_0x04, p + 4, 1);
     o->b5 = p[5];
     o->f6 = p[6];
     o->b7 = p[7];
     o->b8 = (s8)p[8];
     o->b9 = (s8)p[9];
-    memcpy(o->pad_0A, p + 10, 2);
+    memcpy(o->_pad_0x0A, p + 10, 2);
     o->w12 = nl_be32(p + 12);
-    memcpy(o->pad_10, p + 16, 4);
+    memcpy(o->_pad_0x10, p + 16, 4);
     for (int i = 0; i < 54; i++) o->bits[i] = p[20 + 1 * i];
-    memcpy(o->pad_4A, p + 74, 2);
+    memcpy(o->_pad_0x4A, p + 74, 2);
 }
 static inline void nl_ProfSession_write(const void *src, u8 *p)
 {
     const NlProfSession *o = (const NlProfSession *)src;
     nl_put32(p + 0, (u32)(o->cs));
-    memcpy(p + 4, o->pad_04, 1);
+    memcpy(p + 4, o->_pad_0x04, 1);
     p[5] = (u8)(o->b5);
     p[6] = (u8)(o->f6);
     p[7] = (u8)(o->b7);
     p[8] = (u8)(o->b8);
     p[9] = (u8)(o->b9);
-    memcpy(p + 10, o->pad_0A, 2);
+    memcpy(p + 10, o->_pad_0x0A, 2);
     nl_put32(p + 12, (u32)(o->w12));
-    memcpy(p + 16, o->pad_10, 4);
+    memcpy(p + 16, o->_pad_0x10, 4);
     for (int i = 0; i < 54; i++) p[20 + 1 * i] = (u8)(o->bits[i]);
-    memcpy(p + 74, o->pad_4A, 2);
+    memcpy(p + 74, o->_pad_0x4A, 2);
 }
 
 typedef struct NlProfCar {
-    u32 cs;   /* +0x00 */
-    u8 opts[12];   /* +0x04 */
+    u32 cs;
+    u8 opts[12];
 } NlProfCar;
 #define NL_PROFCAR_SIZE 16
 #define NL_PROFCAR_NAMED 16
@@ -1082,17 +1082,17 @@ static inline void nl_ProfCar_write(const void *src, u8 *p)
 }
 
 typedef struct NlGhostHdr {
-    u32 cs;   /* +0x00 */
-    u8 format;   /* +0x04 */
-    u8 loaded;   /* +0x05 */
-    u8 pad_06[54];
-    u32 csize;   /* +0x3C */
-    u32 isize;   /* +0x40 */
-    u32 cs_a;   /* +0x44 */
-    u32 cs_b;   /* +0x48 */
-    u32 buffer;   /* +0x4C */
-    u8 pad_50[4];
-    u32 count;   /* +0x54 */
+    u32 cs;
+    u8 format;
+    u8 loaded;
+    u8 _pad_0x06[54];
+    u32 csize;
+    u32 isize;
+    u32 cs_a;
+    u32 cs_b;
+    u32 buffer;
+    u8 _pad_0x50[4];
+    u32 count;
 } NlGhostHdr;
 #define NL_GHOSTHDR_SIZE 88
 #define NL_GHOSTHDR_NAMED 30
@@ -1102,13 +1102,13 @@ static inline void nl_GhostHdr_read(void *dst, const u8 *p)
     o->cs = nl_be32(p + 0);
     o->format = p[4];
     o->loaded = p[5];
-    memcpy(o->pad_06, p + 6, 54);
+    memcpy(o->_pad_0x06, p + 6, 54);
     o->csize = nl_be32(p + 60);
     o->isize = nl_be32(p + 64);
     o->cs_a = nl_be32(p + 68);
     o->cs_b = nl_be32(p + 72);
     o->buffer = nl_be32(p + 76);
-    memcpy(o->pad_50, p + 80, 4);
+    memcpy(o->_pad_0x50, p + 80, 4);
     o->count = nl_be32(p + 84);
 }
 static inline void nl_GhostHdr_write(const void *src, u8 *p)
@@ -1117,13 +1117,13 @@ static inline void nl_GhostHdr_write(const void *src, u8 *p)
     nl_put32(p + 0, (u32)(o->cs));
     p[4] = (u8)(o->format);
     p[5] = (u8)(o->loaded);
-    memcpy(p + 6, o->pad_06, 54);
+    memcpy(p + 6, o->_pad_0x06, 54);
     nl_put32(p + 60, (u32)(o->csize));
     nl_put32(p + 64, (u32)(o->isize));
     nl_put32(p + 68, (u32)(o->cs_a));
     nl_put32(p + 72, (u32)(o->cs_b));
     nl_put32(p + 76, (u32)(o->buffer));
-    memcpy(p + 80, o->pad_50, 4);
+    memcpy(p + 80, o->_pad_0x50, 4);
     nl_put32(p + 84, (u32)(o->count));
 }
 

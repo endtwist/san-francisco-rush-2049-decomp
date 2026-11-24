@@ -69,8 +69,8 @@ static void set_options(Car *car, CarData *rec, const SlotStatus *slot)
     car->tune = (s8)slot->car_type;
     car->variant = (s8)slot->tune_3_;
     car->style = (s8)slot->variant_4_;
-    car->data_valid_7DD_ = 1;
-    rec->data_valid_EC_ = 1;
+    car->data_valid = 1;
+    rec->data_valid = 1;
 }
 
 static void init_slot(s32 i)
@@ -95,7 +95,7 @@ static void init_slot(s32 i)
     rec->distance = (f32)-grid;
     car->done_b = 1;
     car->done_a = 1;
-    rec->collide_count_311_ = -1;
+    rec->collide_count = -1;
     rec->collidable = car->done_b;
     car->drone_target = 0;
     car->drone_scale = 1.0f;

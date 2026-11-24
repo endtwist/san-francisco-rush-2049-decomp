@@ -13,9 +13,9 @@
 #include "native/types.h"
 
 /* the nine s16 path-point words of a checkpoint record are consecutive */
-_Static_assert(offsetof(Checkpoint, first_point_alt) == offsetof(Checkpoint, first_point_24_) + 2 &&
-               offsetof(Checkpoint, second_point) == offsetof(Checkpoint, first_point_24_) + 8 &&
-               offsetof(Checkpoint, second_point_rest) == offsetof(Checkpoint, first_point_24_) + 10,
+_Static_assert(offsetof(Checkpoint, first_point_alt) == offsetof(Checkpoint, first_point) + 2 &&
+               offsetof(Checkpoint, second_point) == offsetof(Checkpoint, first_point) + 8 &&
+               offsetof(Checkpoint, second_point_rest) == offsetof(Checkpoint, first_point) + 10,
                "Checkpoint path points are not nine consecutive s16");
 
 void car_path_point_from_section(s16 index);
@@ -23,7 +23,7 @@ void car_path_point_from_section(s16 index);
 void car_path_point_from_section(s16 index)
 {
     CarData *gc = &game_car[NAT_IDX(index, 6)];
-    s16 *points = &checkpoints[NAT_IDX(cars[NAT_IDX(index, 6)].last_cp, 10)].first_point_24_;
+    s16 *points = &checkpoints[NAT_IDX(cars[NAT_IDX(index, 6)].last_cp, 10)].first_point;
     s16 slot = (s16)(gc->route >> 16);                          /* the high half of route */
     s16 point = points[NAT_IDX(slot, 9)];
 

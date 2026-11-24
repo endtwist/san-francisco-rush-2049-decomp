@@ -69,20 +69,20 @@ void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
     model->objnum = slot->model_nodes[0];
     resource_set_object((s16)slot->companion_node_a, NAT_AT(texframes, (s16)(player * 3) + 1).res_id);
     for (i = 0; i < 4; i++)
-        resource_set_object((s16)slot->details_1C_[i], CAR_DETAIL_MODEL_ID);
+        resource_set_object((s16)slot->details[i], CAR_DETAIL_MODEL_ID);
     if (expansion_pak || track_index >= 6)
-        pp_scene_node_tex_set((s16)slot->details_1C_[0], NAT_AT(texdef_ref, 3 + car->body_type).def, -1);
+        pp_scene_node_tex_set((s16)slot->details[0], NAT_AT(texdef_ref, 3 + car->body_type).def, -1);
     else
-        pp_scene_node_tex_set((s16)slot->details_1C_[0], texdef_ref[16].def, -1);
+        pp_scene_node_tex_set((s16)slot->details[0], texdef_ref[16].def, -1);
     scene_node_show(slot->model_nodes[0], 1, 15);
     if (model->render_state != 1)
         scene_node_hide(slot->companion_node_a, 1, 15);
     if (apply) {
         for (i = 0; i < 5; i++)
-            scene_node_hide(slot->details_1C_[4 + i], 1, 15);
+            scene_node_hide(slot->details[4 + i], 1, 15);
         if (mode == 13 || model->render_state < 2) {
             for (i = 0; i < 4; i++)
-                scene_node_hide(slot->details_1C_[i], 1, 15);
+                scene_node_hide(slot->details[i], 1, 15);
             if (mode == 13) {
                 scene_node_hide(slot->companion_node_a, 1, 15);
                 osStopThread(GAME_THREAD);

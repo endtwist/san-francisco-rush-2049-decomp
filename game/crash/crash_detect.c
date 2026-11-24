@@ -4,15 +4,15 @@
  * Called once per car; rec is the car's CarData record (game_car[car->slot]).
  * Does nothing while rec->pl_excluded is set (car finished or out). Then:
  * 1. Wheel load levels: each wheel's load (tpcomp) is compared with the three floors crash_load_floor_1..3;
- *    car->thumpflag_642_ = highest level reached (0..3), car->collision_mask = mask of wheels that raised it.
+ *    car->thumpflag = highest level reached (0..3), car->collision_mask = mask of wheels that raised it.
  * 2. Body impact: the body speed |F| is reduced when 3 or 4 of the four corner forces are long
  *    (crash_corner_ratio, crash_corner_cut_4, crash_corner_cut_3).
  * 3. Outside game mode 6 it sets the crash byte car->enabled = 1 when that speed exceeds
  *    car->crashthreshold, the forward speed magvel exceeds 400, or the spin rate W_y is beyond +/-10.
  *    A human car (kind == 2) is exempt while human_nocrash is set.
- * 4. Roof: car->topscrape_641_ = 0; when one of four corner heights is below -700, a roof score of 1..3 is built
+ * 4. Roof: car->topscrape_s8 = 0; when one of four corner heights is below -700, a roof score of 1..3 is built
  *    from the four wheel gaps and, for slow, near-stationary or upside-down cars (thresholds 5, 40, 100 with
- *    crash_roof_up_slow and crash_roof_up_fast), the car crashes and car->topscrape_641_ may be set.
+ *    crash_roof_up_slow and crash_roof_up_fast), the car crashes and car->topscrape_s8 may be set.
  *    In game modes 4 and 6 a first crash also calls the battle overlay's hit event.
  *
  * ROM: 0x800E0B20 (1580 bytes)
@@ -75,7 +75,7 @@ void crash_detect(Car *car)
         }
     }
     car->collision_mask = (s16)mask;
-    car->thumpflag_642_ = (s8)level;
+    car->thumpflag = (s8)level;
 
     /* 2. body impact */
     speed = pp_vec3_length(&car->F_x);
@@ -119,7 +119,7 @@ void crash_detect(Car *car)
         car->enabled = 1;
 
     /* 4. roof */
-    car->topscrape_641_ = 0;
+    car->topscrape_s8 = 0;
     if (car->BODYFORCE_2_y < -700.0f || car->BODYFORCE_3_y < -700.0f || car->BODYFORCE_0_y < -700.0f
         || car->BODYFORCE_1_y < -700.0f) {
         f32 c;
@@ -156,5 +156,5 @@ void crash_detect(Car *car)
         return;
     if (car->magvel < 100.0f && car->enabled == 0)
         crash_set(car);
-    car->topscrape_641_ = 1;
+    car->topscrape_s8 = 1;
 }

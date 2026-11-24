@@ -397,7 +397,7 @@ void battle_results_draw(void)
                 if (c == 1) {
                     s32 v = NAT_AT(finish_order, r - 1).player;
 
-                    n = game_car[NAT_AT(players, v).car_slot].pl_3a3;
+                    n = game_car[NAT_AT(players, v).car_slot].pl_kills;
                 } else if (c == 2) {
                     if (num_humans > 0) {
                         s32 k;

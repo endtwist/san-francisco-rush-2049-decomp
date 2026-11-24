@@ -20,7 +20,7 @@ void pp_car_spark_bottom_update(CarSlot *slot, s16 enable)
     s32 t;
 
     lvl = (s16)pp_f2i_s32(cars[car].magvel);
-    t = cars[car].topscrape_641_;
+    t = cars[car].topscrape_s8;
     pp_car_spark_update(slot, lvl >= 13 && (t != 0 || (game_car[car].flags & 2048) != 0), 194, 0.0f,
                         game_car[car].TIRER_3_TIRER[1] + (t != 0 ? 2.0f : cars[car].tire3_tradius), game_car[car].TIRER_3_TIRER[2] - 2.0f, enable);
 }

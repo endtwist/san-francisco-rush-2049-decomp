@@ -12,7 +12,7 @@ import r2_b4_lib as L
 import dcc_lib as D
 
 TEMPLATE = {'addr': 0x800BCBB8, 'sym': b'', 'ret': 'v'}
-MASS, MASS_SCALE, IDT = 1468, 1472, 1592          # Car.mass, mass_scale, idt_638_ (N64 offsets)
+MASS, MASS_SCALE, IDT = 1468, 1472, 1592          # Car.mass, mass_scale, idt (N64 offsets)
 C10, C14 = 0x80123E10, 0x80123E14
 
 

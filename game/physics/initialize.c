@@ -36,11 +36,11 @@ void initialize(Car *car)
     car->torque_0 = 0.0f;
     car->torque_2 = 5.0e1f;
     car->torque_3 = 5.0e1f;
-    car->dt_634_ = car_init_dt;
+    car->dt = car_init_dt;
     car->brakeroll = 3.0f;
     car->shifttime = 0.0f;
     car->thumpthreshold = car_init_thumpthreshold;
-    car->thumpflag_642_ = 0;
+    car->thumpflag = 0;
     for (i = 0; i < 18; i++)
         vectors[NAT_IDX(i, 18)] = 0.0f;
     car->engangvel = 0.0f;
@@ -57,8 +57,8 @@ void initialize(Car *car)
     init_collision(car);
     car->enabled = 0;
     rec->pl_health = 800;
-    rec->pl_3a0 = 0;
-    rec->pl_3a2 = 0;
+    rec->pl_fire_flash = 0;
+    rec->pl_armour_state = 0;
     rec->pl_flags = 0;
     rec->pl_aim_pitch = 0.0f;
     rec->pl_aim_yaw = 0.0f;

@@ -205,8 +205,8 @@ void battle_hit_event(s32 a0, s32 a1, s32 a2)
         battle_score_add(a, b, c);
         if (options.battle_penalty_option == 0)
             return;
-        if (BATTLE_PLAYER(a)->pl_3a3 <= 0) {
-            BATTLE_PLAYER(a)->pl_3a3 = 0;
+        if (BATTLE_PLAYER(a)->pl_kills <= 0) {
+            BATTLE_PLAYER(a)->pl_kills = 0;
             return;
         }
     }

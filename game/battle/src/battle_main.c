@@ -63,7 +63,7 @@ void battle_pickup_handler(LevelObject *obj)
         return;
     case 4:
         pl->pl_flags = pl->pl_flags | 1u;
-        pl->pl_3a2 = 1;
+        pl->pl_armour_state = 1;
         pl->pl_status_time = 30.0f;
         pl->pl_armour_alpha = 0xFF;
         pl->pl_armour_fade_time = 0.666667f;
@@ -212,29 +212,29 @@ void battle_pickups_frame(void)
         s32 v1;
 
         if (pl->pl_flags & 1u) {
-            v1 = pl->pl_3a2;
+            v1 = pl->pl_armour_state;
             if (v1 == 3) {
-                pl->pl_armour_alpha = NAT_AT(flash_alpha, (s8)pl->pl_3a0);
+                pl->pl_armour_alpha = NAT_AT(flash_alpha, (s8)pl->pl_fire_flash);
             } else if (v1 == 1) {
                 f32 t = pl->pl_armour_fade_time;
 
-                pl->pl_3a0 = 0;
+                pl->pl_fire_flash = 0;
                 if (0.0f < t) {
                     u32 a = pl->pl_armour_alpha - 8u;
 
                     pl->pl_armour_alpha = (u8)a;
                     if ((a & 0xFFu) < 0x11) {
                         pl->pl_armour_alpha = 0x10;
-                        pl->pl_3a2 = 3;
+                        pl->pl_armour_state = 3;
                     }
                     pl->pl_armour_fade_time = pl->pl_armour_fade_time - tick_dt;
                 } else {
-                    pl->pl_3a2 = 3;
+                    pl->pl_armour_state = 3;
                 }
             } else {
                 f32 t = pl->pl_armour_fade_time;
 
-                pl->pl_3a0 = 0;
+                pl->pl_fire_flash = 0;
                 if (0.0f < t) {
                     s32 a = pl->pl_armour_alpha + 8;
 
@@ -243,14 +243,14 @@ void battle_pickups_frame(void)
                 } else {
                     u32 f = pl->pl_flags;
 
-                    pl->pl_3a2 = 0;
+                    pl->pl_armour_state = 0;
                     pl->pl_flags = f & 0xFFFFFFFEu;
                 }
             }
         }
-        v1 = (s8)pl->pl_3a0;
+        v1 = (s8)pl->pl_fire_flash;
         if (v1 > 0)
-            pl->pl_3a0 = (u8)(v1 - 1);
+            pl->pl_fire_flash = (u8)(v1 - 1);
     }
     pickup_respawn(&pick_tab.timer_armour, &pick_tab.slot_armour, 2, 0x162, NAT_AT(texframes, 354).res_id, 60.0f, 90.0f);
 }

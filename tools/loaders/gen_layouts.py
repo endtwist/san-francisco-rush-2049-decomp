@@ -10,7 +10,7 @@ For every `struct Name size` of the spec it emits
   #define NL_NAME_NAMED n                                   bytes covered by named fields
   static inline void nl_Name_read(void *dst, const u8 *p)   file bytes -> struct (every field converted)
   static inline void nl_Name_write(const void *src, u8 *p)  struct -> file bytes
-Bytes no field covers become `pad_<offset>` byte runs, copied verbatim, so write(read(x)) == x always.
+Bytes no field covers become `_pad_0x<offset>` byte runs, copied verbatim, so write(read(x)) == x always.
 """
 import os, sys
 
@@ -52,13 +52,13 @@ def layout(s):
         if off % W[kind] and kind != 'chr':
             sys.exit('%s: field %s misaligned' % (s['name'], name))
         if off > pos:
-            out.append((pos, 'pad', 'pad_%02X' % pos, off - pos))
+            out.append((pos, 'pad', '_pad_0x%02X' % pos, off - pos))
         out.append((off, kind, name, cnt))
         pos = off + W[kind] * cnt
     if pos > s['size']:
         sys.exit('%s: fields run past the record size' % s['name'])
     if pos < s['size']:
-        out.append((pos, 'pad', 'pad_%02X' % pos, s['size'] - pos))
+        out.append((pos, 'pad', '_pad_0x%02X' % pos, s['size'] - pos))
     return out
 
 
@@ -79,9 +79,9 @@ def gen():
             if kind == 'pad':
                 L.append('    u8 %s[%d];' % (name, cnt))
             elif kind == 'chr':
-                L.append('    char %s[%d];   /* +0x%02X */' % (name, cnt, off))
+                L.append('    char %s[%d];' % (name, cnt))
             else:
-                L.append('    %s %s%s;   /* +0x%02X */' % (CT[kind], name, '[%d]' % cnt if cnt > 1 else '', off))
+                L.append('    %s %s%s;' % (CT[kind], name, '[%d]' % cnt if cnt > 1 else ''))
         L.append('} Nl%s;' % n)
         L.append('#define NL_%s_SIZE %d' % (U, s['size']))
         L.append('#define NL_%s_NAMED %d' % (U, named))

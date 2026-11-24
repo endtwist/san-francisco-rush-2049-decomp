@@ -23,10 +23,10 @@ void pp_snd_volume_set(s32 h, f32 opacity);
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16), "the wheel surface codes are not four consecutive halfwords");
 _Static_assert(offsetof(Car, wheel_d) == offsetof(Car, level_vj_level) + 3 * sizeof(f32), "the wheel levels are not four consecutive floats");
 
-/* the surface weight of a wheel from the car's speed (the halfword mph_758_, a quarter of it) */
+/* the surface weight of a wheel from the car's speed (the halfword mph, a quarter of it) */
 static f32 surf_x(const Car *car, f32 div, int zero_skip)
 {
-    f32 x = (f32)(car->mph_758_ >> 2) / div;
+    f32 x = (f32)(car->mph >> 2) / div;
     f32 o;
 
     if (zero_skip && x == 0.0f) return x;

@@ -57,7 +57,7 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     memmove(samples + count, samples + (u32)stride, count);
     memmove(samples + (u32)((s32)count * 2), samples + (u32)(stride * 2), count);
     samples_sum = (s32)pp_pak_block_checksum(samples, (u32)total);
-    arg0->cleared_36 = 0;
+    arg0->cleared = 0;
     packed_n64 = pp_heap_alloc_top(NULL, (u32)total);
     packed = nat_win_open(&packed_win, packed_n64, (u32)total);
     packed_len = (s32)pp_deflate_mem(samples, (u32)total, packed, (u32)total, 9, 10, 4);

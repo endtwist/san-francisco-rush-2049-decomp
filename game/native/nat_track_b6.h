@@ -40,7 +40,7 @@ typedef struct RoadView {
 static inline s16 cp_first_point(const Checkpoint *c, s32 path)
 {
     switch (path) {
-    case 0: return c->first_point_24_;
+    case 0: return c->first_point;
     case 1: case 2: case 3: return c->first_point_alt[path - 1];
     }
     __builtin_trap();

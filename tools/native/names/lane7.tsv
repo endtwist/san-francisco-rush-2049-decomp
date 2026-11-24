@@ -1,0 +1,65 @@
+# tools/native/names/lane7.tsv -- the offset-suffixed member names of types.h (names ending in the member's own hex offset) replaced in the cleanup. Same columns as lane*.tsv.
+# old_name is the member name types.h had before this change. behavior: named from the use in the code; the members no code reads or writes became padding (_pad_0x<offset>, neutral).
+# These rows were applied to types.h, native_layout.c and the sources directly (gen_native.py does not run in this tree); names_merge.py / gen_native.py have not been rerun on them.
+old_name	new_name	kind	evidence	source
+Car.dt_634_	dt	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+Car.idt_638_	idt	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+Car.topscrape_641_	topscrape_s8	field	the signed view of the topscrape byte (crash_detect.c clears and sets it, car_spark_bottom_update.c reads it); the unsigned view keeps topscrape	behavior
+Car.thumpflag_642_	thumpflag	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+Car.mph_758_	mph	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+Car.data_valid_7DD_	data_valid	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+Car.hide_car_7DF_	hide_car	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+Car.time_fudge_7F4_	time_fudge	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+CarData.roll_E0_	roll	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+CarData.pitch_E4_	pitch	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+CarData.appearance_E8_	appearance	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+CarData.mph_F8_	mph	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+CarData.data_valid_EC_	data_valid	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+CarData.collide_time_30C_	collide_time	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+CarData.collide_state_310_	collide_state	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+CarData.collide_count_311_	collide_count	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+CarData.pl_3a0	pl_fire_flash	field	battle: set to 6 when a weapon fires, counts down one a frame, indexes flash_alpha[] and quad_battle_alpha[] (battle_main.c, battle_update.c, rf_quad.c)	behavior
+CarData.pl_3a2	pl_armour_state	field	battle: the armour state 0..3 (1 fading out, 3 flashing, 2 set by the pick-up), battle_main.c, battle_weapons.c, rf_quad.c	behavior
+CarData.pl_3a3	pl_kills	field	battle: the player kill count: shown by the battle HUD, added to the team kills (race_state.c), the results sort key	behavior
+CarData.pl_3a4	pl_held_mine_state	field	battle: the held mine 0 none, 1 armed, 2 held (battle_update.c)	behavior
+StuntTrick.endo_start_44_	endo_start	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+StuntTrick.wheelie_start_4C_	wheelie_start	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+StuntTrick.wheelie_end_50_	wheelie_end	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+Checkpoint.first_point_24_	first_point	field	the first path point of the checkpoint (first_point_alt holds the rest)	behavior
+CarPartSlot.details_1C_	details	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+synth_voices_t.pitch_accum_40_	pitch_accum	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+synth_voices_t.pitch_step_reload_48_	pitch_step_reload	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+fe_ovl_players_block_t.rows_vj_z_38_	rows_vj_z	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
+GhostHeader.cleared_36	cleared	field	the name it had without its offset (a halfword of the ghost header stored big-endian by nat_ghost.h, cleared to 0 by pak_ghost_compress.c)	neutral
+HeapRecord12864.str_idx_2a	_pad_0x2A	field	no code reads or writes it: padding for the bytes at +0x2A	neutral
+HeapRecord12864.str_idx_2c	_pad_0x2C	field	no code reads or writes it: padding for the bytes at +0x2C	neutral
+HeapRecord12864.str_idx_4a	_pad_0x4A	field	no code reads or writes it: padding for the bytes at +0x4A	neutral
+HeapRecord12864.str_idx_4e	_pad_0x4E	field	no code reads or writes it: padding for the bytes at +0x4E	neutral
+HeapRecord12864.str_idx_5a	_pad_0x5A	field	no code reads or writes it: padding for the bytes at +0x5A	neutral
+HeapRecord12864.str_idx_6c	_pad_0x6C	field	no code reads or writes it: padding for the bytes at +0x6C	neutral
+HeapRecord12864.str_idx_6e	_pad_0x6E	field	no code reads or writes it: padding for the bytes at +0x6E	neutral
+HeapRecord12864.str_cc	_pad_0xCC	field	no code reads or writes it: padding for the bytes at +0xCC	neutral
+HeapRecord12864.str_d0	_pad_0xD0	field	no code reads or writes it: padding for the bytes at +0xD0	neutral
+HeapRecord12864.str_d8	_pad_0xD8	field	no code reads or writes it: padding for the bytes at +0xD8	neutral
+HeapRecord12864.str_fc	_pad_0xFC	field	no code reads or writes it: padding for the bytes at +0xFC	neutral
+HeapRecord12864.str_25c	_pad_0x25C	field	no code reads or writes it: padding for the bytes at +0x25C	neutral
+HeapRecord12864.str_2ac	_pad_0x2AC	field	no code reads or writes it: padding for the bytes at +0x2AC	neutral
+HeapRecord12864.str_35c	_pad_0x35C	field	no code reads or writes it: padding for the bytes at +0x35C	neutral
+HeapRecord12864.str_3a8	_pad_0x3A8	field	no code reads or writes it: padding for the bytes at +0x3A8	neutral
+HeapRecord12864.str_3ac	_pad_0x3AC	field	no code reads or writes it: padding for the bytes at +0x3AC	neutral
+HeapRecord12864.str_3b0	_pad_0x3B0	field	no code reads or writes it: padding for the bytes at +0x3B0	neutral
+HeapRecord200576.turn_angle_c	_pad_0xC	field	no code reads or writes it: padding for the bytes at +0xC	neutral
+HeapRecord200576.scene_handle_1c4	_pad_0x1C4	field	no code reads or writes it: padding for the bytes at +0x1C4	neutral
+HeapRecord200576.scene_node_id_1c6	_pad_0x1C6	field	no code reads or writes it: padding for the bytes at +0x1C6	neutral
+HeapRecord200576.scene_handle_3c4	_pad_0x3C4	field	no code reads or writes it: padding for the bytes at +0x3C4	neutral
+HeapRecord200576.scene_node_id_3c6	_pad_0x3C6	field	no code reads or writes it: padding for the bytes at +0x3C6	neutral
+HeapRecord200576.scene_handle_4c4	_pad_0x4C4	field	no code reads or writes it: padding for the bytes at +0x4C4	neutral
+HeapRecord200576.scene_node_id_4c6	_pad_0x4C6	field	no code reads or writes it: padding for the bytes at +0x4C6	neutral
+HeapRecord200576.scene_node_id_9c6	_pad_0x9C6	field	no code reads or writes it: padding for the bytes at +0x9C6	neutral
+HeapRecord200576.scene_node_id_a06	_pad_0xA06	field	no code reads or writes it: padding for the bytes at +0xA06	neutral
+HeapRecord200576.scene_node_id_a86	_pad_0xA86	field	no code reads or writes it: padding for the bytes at +0xA86	neutral
+HeapRecord200576.scene_node_id_ac6	_pad_0xAC6	field	no code reads or writes it: padding for the bytes at +0xAC6	neutral
+HeapRecord200576.scene_node_id_b06	_pad_0xB06	field	no code reads or writes it: padding for the bytes at +0xB06	neutral
+HeapRecord200576.scene_node_id_b86	_pad_0xB86	field	no code reads or writes it: padding for the bytes at +0xB86	neutral
+HeapRecord200576.alpha_3c	_pad_0x3F	field	no code reads or writes it: padding for the bytes at +0x3F	neutral
+HeapRecord200576.alpha_3bc	_pad_0x3BF	field	no code reads or writes it: padding for the bytes at +0x3BF	neutral

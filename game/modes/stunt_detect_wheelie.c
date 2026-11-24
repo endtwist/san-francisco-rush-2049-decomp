@@ -3,7 +3,7 @@
  *
  * Watches the front and rear wheel load measures of the player's car. It starts when the front wheels are light and the rear heavily loaded, and
  * keeps going while that holds; when it ends it pays one award per 0.15 s beyond the first 0.25 s. It uses bit 4 of the player's detector flags and
- * the start and end times (wheelie_start_4C_ and wheelie_end_50_) of the detector slice. The file holds a private copy of stunt_award (ROM
+ * the start and end times (wheelie_start and wheelie_end) of the detector slice. The file holds a private copy of stunt_award (ROM
  * stunt_award).
  *
  * ROM: 0x800C2004 (520 bytes)  stunt_detect_wheelie
@@ -25,8 +25,8 @@ void pp_stunt_detect_wheelie(s32 idx)
         if (g_mode_addr >= 3 || g_f730_addr > 0 || h->wheel_gap[2] > 0.75f || h->wheel_gap[3] > 0.75f
             || h->wheel_gap[0] < 1.0f || h->wheel_gap[1] < 1.0f) {
             p->flags = fl & ~4;
-            p->wheelie_end_50_ = race_clock;
-            r = p->wheelie_end_50_ - p->wheelie_start_4C_;
+            p->wheelie_end = race_clock;
+            r = p->wheelie_end - p->wheelie_start;
             if (r > 0.25f) {
                 r = r - 0.25f;
                 while (r > 0.0f) {
@@ -38,7 +38,7 @@ void pp_stunt_detect_wheelie(s32 idx)
     } else if ((g_mode_addr == 2 && g_f728_addr == 2)
                || ((h->wheel_gap[2] < 0.75f || h->wheel_gap[3] < 0.75f) && h->wheel_gap[0] > 2.5f && h->wheel_gap[1] > 2.5f)) {
         p->flags = fl | 4;
-        p->wheelie_start_4C_ = race_clock;
-        p->wheelie_end_50_ = -1.0f;
+        p->wheelie_start = race_clock;
+        p->wheelie_end = -1.0f;
     }
 }

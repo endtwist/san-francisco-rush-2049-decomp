@@ -40,7 +40,7 @@ static inline void ghost_header_encode(const GhostHeader *g, u8 raw[GHOST_HEADER
     raw[0x14] = (u8)g->wheel_front; raw[0x15] = (u8)g->wheel_rear;
     memcpy(raw + 0x16, g->name, 13);
     raw[0x23] = g->name_pad;
-    raw[0x24] = (u8)((u16)g->cleared_36 >> 8); raw[0x25] = (u8)g->cleared_36;
+    raw[0x24] = (u8)((u16)g->cleared >> 8); raw[0x25] = (u8)g->cleared;
     memcpy(raw + 0x26, g->cleared_pad, 2);
     gh_put32(raw + 0x28, (u32)g->ident_a); gh_put32(raw + 0x2C, (u32)g->ident_b);
     gh_put32(raw + 0x30, g->best_time); gh_putf(raw + 0x34, g->tick_len); gh_putf(raw + 0x38, g->score);
@@ -59,7 +59,7 @@ static inline void ghost_header_decode(GhostHeader *g, const u8 raw[GHOST_HEADER
     g->wheel_front = (s8)raw[0x14]; g->wheel_rear = (s8)raw[0x15];
     memcpy(g->name, raw + 0x16, 13);
     g->name_pad = raw[0x23];
-    g->cleared_36 = (s16)((u16)raw[0x24] << 8 | raw[0x25]);
+    g->cleared = (s16)((u16)raw[0x24] << 8 | raw[0x25]);
     memcpy(g->cleared_pad, raw + 0x26, 2);
     g->ident_a = (s32)gh_get32(raw + 0x28); g->ident_b = (s32)gh_get32(raw + 0x2C);
     g->best_time = gh_get32(raw + 0x30); g->tick_len = gh_getf(raw + 0x34); g->score = gh_getf(raw + 0x38);

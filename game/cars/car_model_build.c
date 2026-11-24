@@ -6,7 +6,7 @@
  * In mode 0 the extra five detail handles are set to -1. In a non-zero mode it also sets the player record's colour (255) and texture words, and
  * builds the paint palette from the car's tune, variant and style. Finishes with car_parts_color_set using car_default_color.
  *
- * The car's instances are a CarPartSlot (model_nodes[0] the root, companion_node_a the companion part, node the body, details_1C_[9]); a handle
+ * The car's instances are a CarPartSlot (model_nodes[0] the root, companion_node_a the companion part, node the body, details[9]); a handle
  * word's low halfword is the scene node id the texture calls take. The per-track texture word table (venue_ptr_table) names a word of the loaded
  * data by address.
  *
@@ -59,20 +59,20 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
         flags = (u32)(variant | offset | 8192);
     }
     for (k = 0; k < 4; k++)
-        slot->details_1C_[k] = scene_node_create_owned(NAT_AT(texframes, 156).res_id, palette, (s16)slot->model_nodes[0], flags, index, 3 + k, mode);
+        slot->details[k] = scene_node_create_owned(NAT_AT(texframes, 156).res_id, palette, (s16)slot->model_nodes[0], flags, index, 3 + k, mode);
     if (expansion_pak || track_index >= 6) {
         car = index % 13;
         variant = NAT_AT(slots, car).kind == 6 ? car + 1 : 0;
-        pp_scene_node_tex_set((s16)slot->details_1C_[0], (NlTexture *)NAT_AT(texdef_ref, 3 + NAT_AT(car_tex_index, variant * 13 + car)).def, -1);
+        pp_scene_node_tex_set((s16)slot->details[0], (NlTexture *)NAT_AT(texdef_ref, 3 + NAT_AT(car_tex_index, variant * 13 + car)).def, -1);
     } else {
-        pp_scene_node_tex_set((s16)slot->details_1C_[0], (NlTexture *)NAT_AT(texdef_ref, 16).def, -1);
+        pp_scene_node_tex_set((s16)slot->details[0], (NlTexture *)NAT_AT(texdef_ref, 16).def, -1);
     }
     if (mode) {
         for (k = 4; k < 9; k++)
-            slot->details_1C_[k] = scene_node_create_owned(NAT_AT(texframes, 194).res_id, palette, (s16)slot->model_nodes[0], 3840, index, 3 + k, mode);
+            slot->details[k] = scene_node_create_owned(NAT_AT(texframes, 194).res_id, palette, (s16)slot->model_nodes[0], 3840, index, 3 + k, mode);
     } else {
         for (k = 4; k < 9; k++)
-            slot->details_1C_[k] = -1;
+            slot->details[k] = -1;
     }
     if (mode) {
         CarData *state = &NAT_AT(game_car, index);

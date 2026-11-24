@@ -1,7 +1,7 @@
 /*
  * race_drone_catchup — drone catch-up ("rubber band") update.
  *
- * Sets each drone's speed scale (car+0x7EC) and time boost (car+0x7F0) from its
+ * Sets each drone's speed scale (drone_scale) and time boost (time_boost) from its
  * race place. It draws nothing; older notes call it the place display, which is
  * wrong. In attract mode every scale is 1.0. Before 5 s of race clock, drone k of
  * n gets boost 0.98 + 0.02 * (n - 1 - k). After that, humans closer than 70 to

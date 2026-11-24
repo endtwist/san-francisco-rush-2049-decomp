@@ -22,32 +22,32 @@ void blink_resurrecting_cars(void)
         f32 elapsed;
         if (car->in_game == 0)
             continue;
-        if (gc->data_valid_EC_ == 0)
+        if (gc->data_valid == 0)
             continue;
         if (gc->collidable != 0) {
             car->flags &= ~8;
             continue;
         }
-        gc->collide_state_310_ = (s8)(gc->collide_state_310_ - 1);
-        elapsed = car->clock - gc->collide_time_30C_;
-        if (gc->collide_state_310_ >= 0)
+        gc->collide_state = (s8)(gc->collide_state - 1);
+        elapsed = car->clock - gc->collide_time;
+        if (gc->collide_state >= 0)
             continue;
-        gc->collide_count_311_ = (s8)(gc->collide_count_311_ + 1);
-        if (gc->collide_count_311_ & 1) {
-            gc->collide_state_310_ = 0;
+        gc->collide_count = (s8)(gc->collide_count + 1);
+        if (gc->collide_count & 1) {
+            gc->collide_state = 0;
             car->flags &= ~8;
         } else {
             switch ((u32)pp_f2i_s32(elapsed)) {
             default:
-                gc->collide_state_310_ = 0;
+                gc->collide_state = 0;
                 break;
             case 0:
             case 1:
-                gc->collide_state_310_ = 2;
+                gc->collide_state = 2;
                 break;
             case 2:
             case 3:
-                gc->collide_state_310_ = 1;
+                gc->collide_state = 1;
                 break;
             }
             if (gc->pl_excluded <= 0)

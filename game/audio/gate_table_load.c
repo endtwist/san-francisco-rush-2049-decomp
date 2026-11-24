@@ -35,7 +35,7 @@ static void checkpoint_load(s32 i, u32 at)
     c->timer_a = track_blob_s16(at + 0x1E);
     c->timer_b = track_blob_s16(at + 0x20);
     c->node = track_blob_s16(at + 0x22);
-    c->first_point_24_ = track_blob_s16(at + 0x24);
+    c->first_point = track_blob_s16(at + 0x24);
     for (j = 0; j < 3; j++)
         c->first_point_alt[j] = track_blob_s16(at + 0x26 + (u32)j * 2u);
     c->second_point = track_blob_s16(at + 0x2C);
@@ -55,7 +55,7 @@ static void checkpoint_cells_clear(s32 i)
     Checkpoint *c = &NAT_AT(checkpoints, i);
     s32 j;
     c->node = 0;
-    c->first_point_24_ = 0;
+    c->first_point = 0;
     for (j = 0; j < 3; j++)
         c->first_point_alt[j] = 0;
     c->second_point = 0;

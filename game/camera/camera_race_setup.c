@@ -20,7 +20,7 @@ void camera_race_setup(void)
         s16 slot = cars[NAT_IDX(i, 9)].slot;
         Car *car = &cars[NAT_IDX(slot, 9)];
 
-        if (car->data_valid_7DD_ != 0) {
+        if (car->data_valid != 0) {
             if (car_appearance_applied[NAT_IDX(slot, 8)] == 0)
                 pp_car_model_appearance_set(slot, car->car_type, 1);
             car_appearance_applied[NAT_IDX(slot, 8)] = 1;

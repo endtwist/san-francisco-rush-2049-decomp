@@ -231,7 +231,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
     for (i = 0; i < num_humans; i++) {
         players[nb_idx(i, 4)].count = 0;
         game_car[i].pl_health = 800;
-        game_car[i].pl_3a3 = 0;
+        game_car[i].pl_kills = 0;
         game_car[i].pl_refire_time = 0.0f;
         if (game_mode == 6)
             battle_player_reset((s16)i);

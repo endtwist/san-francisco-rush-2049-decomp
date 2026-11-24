@@ -69,12 +69,12 @@ void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter
         }
         if (positions != NULL) {
             if (POLY_RECORD(record).flags & 16384) {
-                vertex->x = positions[i].f_0;
-                vertex->y = positions[i].f_4;
+                vertex->x = positions[i].x;
+                vertex->y = positions[i].y;
             } else {
-                vertex->x = positions[i].f_0 * 16.0f;
-                vertex->y = positions[i].f_4 * 16.0f;
-                vertex->z = positions[i].f_8 * 16.0f;
+                vertex->x = positions[i].x * 16.0f;
+                vertex->y = positions[i].y * 16.0f;
+                vertex->z = positions[i].z * 16.0f;
             }
         }
         if (color != NULL)

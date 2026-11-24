@@ -50,7 +50,7 @@ void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_inde
         damping = rdamping;
     if (suscomp > 10.0f) {
         if (tirev[1] < 1.0f)
-            vec[1] = (((1.0f - tirev[1]) * m->mass_scale) * -0.25f) * m->idt_638_;
+            vec[1] = (((1.0f - tirev[1]) * m->mass_scale) * -0.25f) * m->idt;
         else
             vec[1] = (arforce + suscomp * springrate) - tirev[1] * damping;
     } else if (suscomp > 0.0f) {
@@ -58,7 +58,7 @@ void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_inde
     } else {
         vec[1] = 0.0f;
     }
-    vec[1] = vec[1] * (m->idt_638_ * (m->idt_638_ * tire_normal_dt_scale_a - tire_normal_dt_scale_b));
+    vec[1] = vec[1] * (m->idt * (m->idt * tire_normal_dt_scale_a - tire_normal_dt_scale_b));
     normal = vec[1];
     if (normal < 0.0f) {
         normal = 0.0f;

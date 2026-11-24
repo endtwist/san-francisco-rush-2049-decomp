@@ -2,7 +2,7 @@
  * positions -- car integrator: moves the car by its velocity and spin for one step.
  *
  * Takes the car. Saves the last world position (lastRWR), takes the local acceleration and velocity into world space (RWA, RWV), advances the world
- * position (RWR) by velocity * dt (dt_634_) and rotates the orientation (UV) by angular velocity * dt via rotateuv; in game mode 4 the Euler angle sum
+ * position (RWR) by velocity * dt (dt) and rotates the orientation (UV) by angular velocity * dt via rotateuv; in game mode 4 the Euler angle sum
  * (euler_sum) is also advanced. Every 1024th frame (the frame counter fastin_lasttime & 1023 == 1023) the orientation is re-normalised
  * (car_orientation_renormalize when cheat_super_speed is set, otherwise each row by 1/|row|). The world velocity is taken back into the car's frame,
  * the largest tire-pressure excess over 0.5 (tpcomp, four entries) is turned into a lift of the car and the four tire entries are reset to 0.5, and
@@ -51,15 +51,15 @@ void positions(Car *m)
     m->lastRWR_x = rwr[0], m->lastRWR_y = rwr[1], m->lastRWR_z = rwr[2];
     vec3_mul_mat3(&m->A_x, &m->RWA_x, uv);
     vec3_mul_mat3(&m->V_x, rwv, uv);
-    u[0] = rwv[0] * m->dt_634_;
-    u[1] = rwv[1] * m->dt_634_;
-    u[2] = rwv[2] * m->dt_634_;
+    u[0] = rwv[0] * m->dt;
+    u[1] = rwv[1] * m->dt;
+    u[2] = rwv[2] * m->dt;
     rwr[0] = u[0] + rwr[0];
     rwr[1] = u[1] + rwr[1];
     rwr[2] = u[2] + rwr[2];
-    u[0] = m->W_x * m->dt_634_;
-    u[1] = m->W_y * m->dt_634_;
-    u[2] = m->W_z * m->dt_634_;
+    u[0] = m->W_x * m->dt;
+    u[1] = m->W_y * m->dt;
+    u[2] = m->W_z * m->dt;
     if (game_mode == 4) {
         m->euler_sum[0] = u[0] + m->euler_sum[0];
         m->euler_sum[1] = u[1] + m->euler_sum[1];

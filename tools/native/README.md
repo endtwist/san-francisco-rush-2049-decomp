@@ -320,3 +320,12 @@ and `nocases` (272: no recorded calls). After step 5, for each function:
 - `game/runtime/pp_registry.c`, `pp_rt.h` -- the `PP_CALLREC` recorder (off unless built with `PP_CALLREC=1`).
 
 Build directory: `$DC_BUILD` (default `$TMPDIR/native-diffcheck-build`).
+
+## The readability gate
+
+`python3 tools/native/readability_gate.py . [--list N]` counts over every `.c` and `.h` under `game/` (all directories, tests and the generated
+`game/native` files included) four things: placeholder identifiers (`unk_*`, address names, `rec<N>`, hex-suffixed names, members named after
+their own offset in `native_layout.c` or with an offset-shaped suffix in `types.h`; `_pad_0x<offset>` is the one allowed form), transition bridging
+(`pp_thunk_*`, `pp_info_*`, `PPArg`/`PPRet`, `nat_ptr*`, `pp_ld_*`/`pp_st_*`), comments that give raw offsets or ROM addresses (a `ROM: 0x........`
+origin line is allowed), and `goto`. It prints the counts per file class (the classes of `end_state_audit.py`) and, with `--list`, the files with
+most hits. `end_state_audit.py` stays the gate for address, cpu, dispatch, lit and image.

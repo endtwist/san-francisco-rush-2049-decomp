@@ -5,7 +5,7 @@
  * is the time left to the deadline that the first pre-GO frame set, rounded
  * towards zero. When it reaches zero the GO state (0x100000) is requested in
  * gstate_next. race_go_reset runs at GO: it clears lead_time and the
- * byte at lead_flag, and for each car clears its record +0x108 and copies its
+ * byte at lead_flag, and for each car clears its odometer (odo) and copies its
  * position to prev_pos + 12 * i. race_time_limit gives the race deadline in
  * seconds: 600 unless game_mode is 2 and track_index is 0 to 5, when it is the
  * table entry for that track (track_time_limit).

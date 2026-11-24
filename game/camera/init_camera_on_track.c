@@ -24,7 +24,7 @@ s16 path_point_next(s16 point, s16 path);
  * random height above the path point) */
 void init_camera_on_track(const CarData *object, const RoadPointV *points, s32 npoints, const Position16V *table, s32 ntable)
 {
-    s16 advances = (s16)((object->mph_F8_ >> 6) + 4);
+    s16 advances = (s16)((object->mph >> 6) + 4);
     s16 index = (s16)((u32)object->nav_point >> 16);         /* the high half of the car's nav_point word */
     f32 point[3];
     f32 pos[3];

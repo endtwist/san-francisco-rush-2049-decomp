@@ -176,7 +176,7 @@ void battle_player_hud(CarSlot *rec, s32 alive)
                     scene_node_hide(lock->handle[i], 1, 0xF);
             }
         }
-        if ((s8)pl->pl_3a0 >= 5) {
+        if ((s8)pl->pl_fire_flash >= 5) {
             s32 idx;
             f32 ang;
             f32 sc;
@@ -242,7 +242,7 @@ void battle_player_hud(CarSlot *rec, s32 alive)
                 scene_node_hide(hud->handle[i], 1, 0xF);
         }
     }
-    if ((s8)pl->pl_3a0 >= 5) {
+    if ((s8)pl->pl_fire_flash >= 5) {
         f32 rr;
 
         hud->scale = pp_rand_float_max(1.5f) + 1.5f;

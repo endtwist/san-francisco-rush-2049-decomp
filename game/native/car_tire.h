@@ -1,6 +1,6 @@
 /*
  * car_tire.h -- the four tire records of a car as a table of member references. The N64 car record holds four 92-byte tire
- * records at +0x430 (tradius, springK, rubdamp, Cstiff, Cfmax, invmi, Zforce, Afmax, k1, k2, k3, l2, l3, m1..m4, patchy, angvel, sliptorque, slipflag); the
+ * records, each (tradius, springK, rubdamp, Cstiff, Cfmax, invmi, Zforce, Afmax, k1, k2, k3, l2, l3, m1..m4, patchy, angvel, sliptorque, slipflag); the
  * native Car has them as the members tire0_* .. tire3_* (only the bytes some port touched have members, so they are not one
  * array). A converted function that takes "a tire" takes the car and the tire index and reaches the members through this table.
  */

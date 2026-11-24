@@ -4,7 +4,7 @@
  * Takes the car and the contact record (ContactRecord: face, face basis, corner index, depth). The car and all of its tire and body corner positions
  * are moved out of the face by depth along the face normal (matrix row 1), and bit 0x100000 is set in the car's flags. The velocity of the contact
  * corner (linear plus angular x arm) is brought into face space; the response there is -v times a factor k that depends on the face type (types 5 and
- * 6 and wall faces use one constant, the rest another), on the car's mass_scale and idt_638_, and on the corner's alignment with the normal for the
+ * 6 and wall faces use one constant, the rest another), on the car's mass_scale and idt, and on the corner's alignment with the normal for the
  * vertical part. The result is taken back to the car's frame and added to the corner's force accumulator (BODYFORCE of that corner). For faces of
  * type 5 or 6, when that wheel's road code is 8 and the values are small (under 4000), the z part goes to the centre force (CENTERFORCE_z) instead.
  *
@@ -77,16 +77,16 @@ void phys_contact_apply(Car *car, const ContactRecord *col)
     i = col->poly->type & 15;
     mass_term = k_contact.mass_numerator / car->mass_scale;
     if (i == 5 || (col->poly->type & 8192) || i == 6)
-        k = (car->idt_638_ * mass_term) * k_contact.response_wall;
+        k = (car->idt * mass_term) * k_contact.response_wall;
     else
-        k = (car->idt_638_ * mass_term) * k_contact.response_rest;
+        k = (car->idt * mass_term) * k_contact.response_rest;
     b[0] = -a[0] * k;
     b[2] = -a[2] * k;
     if (car->kind == 1)
         k = fabsf((mat[6] * col->m[3] + mat[7] * col->m[4]) + mat[8] * col->m[5]) * contact_vertical_slope_drone + contact_vertical_base_drone;
     else
         k = fabsf((mat[6] * col->m[3] + mat[7] * col->m[4]) + mat[8] * col->m[5]) * contact_vertical_slope_non_drone + contact_vertical_base_non_drone;
-    b[1] = ((-a[1] * mass_term) * car->idt_638_) * k;
+    b[1] = ((-a[1] * mass_term) * car->idt) * k;
     vec3_mul_mat3(b, a, col->m);
     mat3_mul_vec3(a, b, mat);
     if ((i == 5 || i == 6) && *roadcode[idx] == 8 && fabsf(b[2]) < 4.0e3f && fabsf(b[1]) < 4.0e3f) {

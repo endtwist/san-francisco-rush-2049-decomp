@@ -604,7 +604,7 @@ struct CarPartSlot 64
   body_10 16 s32
   node 20 s32
   unk_18 24 u32
-  details_1C_ 28 s32[9]
+  details 28 s32[9]
 root car_part_slots 0x80139320 CarPartSlot 52
 # ---- lane r1-B3, second part
 #   the priority of a sound node (heap_800992AC_5440, +28): the comparator of the priority tree reads it, the record table names no field there
@@ -709,7 +709,7 @@ root car_slots_2 0x80153098 CarSlot 21
 root car_slots_3 0x80153450 CarSlot 21
 root car_slots_4 0x80153808 CarSlot 21
 root car_slots_5 0x80153BC0 CarSlot 21
-# (the 64-byte records at 0x80139320: B4's per-car view (id_0, body_10, details_1C_) and B3's per-part view (node) are one CarPartSlot, root car_part_slots)
+# (the 64-byte records at 0x80139320: B4's per-car view (id_0, body_10, details) and B3's per-part view (node) are one CarPartSlot, root car_part_slots)
 # ---- lane r1-B4 (game/render car_light_tex_select.c): the three eight-entry u16 tables of light texture indices at 0x8011B57C / B58C / B59C (the state map
 #      has each entry as a scalar of its own; the function copies a whole table)
 array unk_8011B57C 0x8011B57C u16 8

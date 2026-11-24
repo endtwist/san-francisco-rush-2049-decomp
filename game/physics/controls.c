@@ -24,8 +24,8 @@ void controls(Car *car)
 
     assert(car->slot >= 0 && car->slot < 6);   /* game_car has 6 entries (audit rule R6) */
     data = &game_car[car->slot];
-    car->dt_634_ = car->fastin_modeltime;
-    car->idt_638_ = 1.0f / car->dt_634_;
+    car->dt = car->fastin_modeltime;
+    car->idt = 1.0f / car->dt;
     car->steerangle = car->steergain * car->steer;
     car->clutch = car->mainin_clutch;
     if (data->place_locked == 1)

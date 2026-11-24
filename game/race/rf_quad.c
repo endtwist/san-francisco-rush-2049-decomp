@@ -75,13 +75,13 @@ static void car_quad(const CarSlot *task)
     }
     mode = game_mode;
     if (mode == BATTLE && (rec->pl_flags & 1)) {
-        s8 phase = (s8)rec->pl_3a2;
+        s8 phase = (s8)rec->pl_armour_state;
         u8 alpha;
 
         if (phase == 1 || phase == 2)
             alpha = rec->pl_armour_alpha;
         else
-            alpha = NAT_AT(quad_battle_alpha, (s32)(s8)rec->pl_3a0);
+            alpha = NAT_AT(quad_battle_alpha, (s32)(s8)rec->pl_fire_flash);
         colour = colour_byte_set(colour, 3, alpha);
         if (colour_byte_get(colour, 3) < 0x20)
             colour = colour_byte_set(colour, 3, 0x20);

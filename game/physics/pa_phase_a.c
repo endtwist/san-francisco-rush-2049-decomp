@@ -66,7 +66,7 @@ void road(Car *car)
             vis[i] = 8;
             code[i] = 8;
         }
-        air[i] = (car->wheel_gap[i] - last) * car->idt_638_;
+        air[i] = (car->wheel_gap[i] - last) * car->idt;
         if (air[i] < -40.0f)
             air[i] = -40.0f;
         else if (air[i] > 40.0f)

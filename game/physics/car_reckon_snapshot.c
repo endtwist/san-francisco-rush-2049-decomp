@@ -1,7 +1,7 @@
 /*
  * car_reckon_snapshot -- copies a car's state into its dead-reckoning copy.
  *
- * Copies the orientation (UV) to reckon_UV, computes the scaled speed (mph_758_) as the mean of the two rear wheels' radius * angular velocity times a
+ * Copies the orientation (UV) to reckon_UV, computes the scaled speed (mph) as the mean of the two rear wheels' radius * angular velocity times a
  * constant, copies the four suspension compressions (suscomp) to wheelHeight_* and the four wheel gaps (wheel_gap) to airdist, and the
  * base vectors base_RWA, base_RWV and base_RWR to reckon_RWV, reckon_RWA and reckonRWR.
  *
@@ -19,7 +19,7 @@ void mat3_copy(const f32 *src, f32 *dst);
 void car_reckon_snapshot(Car *object)
 {
     mat3_copy(&object->UV_00, &object->reckon_UV_00);
-    object->mph_758_ = (s16)pp_f2i_s32(((object->tire3_tradius * object->tire3_angvel + object->tire2_angvel * object->tire2_tradius) * 0.5f) * 2.7272727f);
+    object->mph = (s16)pp_f2i_s32(((object->tire3_tradius * object->tire3_angvel + object->tire2_angvel * object->tire2_tradius) * 0.5f) * 2.7272727f);
     object->wheelHeight_vj_wheelHeight = object->suscomp_0;
     object->wheelHeight_1 = object->suscomp_1;
     object->wheelHeight_2 = object->suscomp_2;

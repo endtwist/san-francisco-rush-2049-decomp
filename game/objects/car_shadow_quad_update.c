@@ -55,7 +55,7 @@ void car_shadow_quad_update(CarSlot *v, s16 op)
     fscale = m->airdist[1] - m->airdist[0];
     bscale = m->airdist[3] - m->airdist[2];
     if (fabsf(d1) > (f32)20 || fabsf(offset) > (f32)20 || fabsf(fscale) > (f32)20 || fabsf(bscale) > (f32)20 || gc->hidden != 0
-        || m->respawn > -1 || (gc->flags & 8) || cheat_invisible_car != 0 || m->hide_car_7DF_) {
+        || m->respawn > -1 || (gc->flags & 8) || cheat_invisible_car != 0 || m->hide_car) {
         poly->flags = (u16)(poly->flags | 32768);
         return;
     }

@@ -182,7 +182,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
                 }
             }
         } else if (mode == 6) {
-            const RdlArg args[] = { ARG_STR(name), ARG_INT(NAT_AT(game_car, i).pl_3a3), ARG_STR(strtab(0x208)), ARG_END };
+            const RdlArg args[] = { ARG_STR(name), ARG_INT(NAT_AT(game_car, i).pl_kills), ARG_STR(strtab(0x208)), ARG_END };
 
             pp_text_sprintf(line, &hud_text[TEXT_FMT_BATTLE_COUNT], args);
         } else {

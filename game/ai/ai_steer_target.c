@@ -4,7 +4,7 @@
  * n is the car's slot: the car is cars[n] and its navigation record game_car[n] (nav_target_speed, the target point nav_target_x, y, z); the previous
  * target and the stored base are ai_prev[n] and ai_base[n].
  *
- * The target point is moved into the car's frame. Three early exits (the car's idt_638_ flag clear or its speed below a constant; speed below half the
+ * The target point is moved into the car's frame. Three early exits (the car's idt flag clear or its speed below a constant; speed below half the
  * point's speed flag; target behind the car) replace the target with the local vector and reset the previous target. Otherwise the target is scaled to
  * speed * dt and every other car within a distance limit and ahead of this one reduces a factor k (full speed far away, a smaller one close in), which
  * slows the target speed and nudges the target sideways (x). The point's type byte then picks how the new target blends with the previous one and the
@@ -53,7 +53,7 @@ void pp_ai_steer_target(s32 n_in)
     for (k = 0; k < 3; k++)
         d[k] = target[k] - car->reckonRWR[k];
     mat3_mul_vec3(d, l, &car->reckon_UV_00);
-    if (car->idt_638_ == 0.0f || car->magvel < ai_path_consts[AI_STEER_MIN_SPEED]) {
+    if (car->idt == 0.0f || car->magvel < ai_path_consts[AI_STEER_MIN_SPEED]) {
         car->avoid_ok = 0;
         l[0] = 0.0f;
         rec->nav_target_speed = 100.0f;
@@ -85,7 +85,7 @@ void pp_ai_steer_target(s32 n_in)
     }
     {
         f32 len = pp_vec3_length(l);
-        f32 g = car->magvel * car->dt_634_ / len;
+        f32 g = car->magvel * car->dt / len;
         f32 t[3], raw[3], mypos[3];
         f32 factor = 1.0f;          /* k lives in memory: the slow-factor callee gets its address */
         f32 kf;

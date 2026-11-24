@@ -29,7 +29,7 @@ void game_reckon_all(f32 time)
         if (m->in_game && game_car[i].pl_excluded < 2) {
             const f32 *rwv = &m->RWV_x;
 
-            deltime = (time - m->clock) * m->time_fudge_7F4_;
+            deltime = (time - m->clock) * m->time_fudge;
             vec[0] = rwv[0] * deltime;
             vec[1] = rwv[1] * deltime;
             vec[2] = rwv[2] * deltime;

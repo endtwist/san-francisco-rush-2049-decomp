@@ -210,10 +210,10 @@ static void gate_path_lengths_compute(void)
             if (next < section)
                 end_point = route_count(0);
             else
-                end_point = (u16)NAT_AT(checkpoints, next).first_point_24_;
+                end_point = (u16)NAT_AT(checkpoints, next).first_point;
             end_point -= 1;
             cp = &NAT_AT(checkpoints, section);
-            p = cp->first_point_24_;
+            p = cp->first_point;
             points = routes[0].points ? nat_map_n64(routes[0].points) : 0;
             while (p < end_point) {
                 length = length + segment_length(points, p, p + 1, &w) / (w * k);

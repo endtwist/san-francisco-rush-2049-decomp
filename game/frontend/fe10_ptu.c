@@ -9,7 +9,7 @@
  * ROM: 0x80104B14 (2404 bytes)  ghost_save_draw
  *
  * Native: the kills table reads the finishing teams team_table[], the names players[i].profile->object->name, the kill counts score_grid[] (four per column) and the
- * stunt-less car record game_car[].pl_3a3; the unlocks message compares the unlock tables unlock_*[player] with their snapshots old_unlock_*[player] taken before the
+ * stunt-less car record game_car[].pl_kills; the unlocks message compares the unlock tables unlock_*[player] with their snapshots old_unlock_*[player] taken before the
  * race (new_flag[] says which player has news), places its text by the player's box results_player_boxes[(nplayers - 1) * 4 + player] and sizes the player's box group
  * results_boxes[player].handle with it; the ghost save screen reads ghost.compressed (the entry being saved), ghost.save_port, the per-port entry slots pak_port_slots[] and states
  * ghost_port_status[], the port names ui_word_table[] and the ghost_save flags. The text buffers are local arrays.
@@ -128,7 +128,7 @@ void pp_results_kills_table_draw(void)
                     continue;
                 }
             } else if (r == 1) {
-                RdlArg args[] = { RDL_I(NAT_AT(game_car, player_first_byte(c - 1)).pl_3a3), RDL_END };
+                RdlArg args[] = { RDL_I(NAT_AT(game_car, player_first_byte(c - 1)).pl_kills), RDL_END };
 
                 text = number;
                 pp_text_color_set(1);

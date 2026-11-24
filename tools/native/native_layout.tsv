@@ -2047,8 +2047,8 @@ member	voice_pool_t	free_tail	0xAA8	3	1	1	1	be	u8			N4b.tsv	7
 member	voice_pool_t	external_in_use	0xAA9	4	1	1	1	be	u8			N4b.tsv	7
 member	voice_pool_t	sequenced_in_use	0xAAA	5	1	1	1	be	u8			N4b.tsv	7
 member	synth_voices_t	volume_curve	0x2F	0	1	1	1	be	u8			N4.tsv	1
-member	synth_voices_t	pitch_accum_40_	0x40	4	4	1	4	be	u32			N4.tsv	3
-member	synth_voices_t	pitch_step_reload_48_	0x48	8	1	1	1	be	u8			N4.tsv	2
+member	synth_voices_t	pitch_accum	0x40	4	4	1	4	be	u32			N4.tsv	3
+member	synth_voices_t	pitch_step_reload	0x48	8	1	1	1	be	u8			N4.tsv	2
 member	synth_voices_t	bend_range_down	0x6A	9	1	1	1	be	u8			N4.tsv	1
 member	synth_voices_t	bend_range_up	0x6B	10	1	1	1	be	u8			N4.tsv	1
 member	synth_voices_t	vibrato_phase	0x6C	12	4	1	4	be	u32			N4.tsv	3
@@ -3363,12 +3363,12 @@ member	Car	sound_flags_0	0x62C	1592	2	1	2	be	s16		sound_flags_vj_sound_flags:u16
 member	Car	sound_flags_1	0x62E	1594	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
 member	Car	sound_flags_2	0x630	1596	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
 member	Car	sound_flags_3	0x632	1598	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
-member	Car	dt_634_	0x634	1600	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	idt_638_	0x638	1604	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	dt	0x634	1600	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	idt	0x638	1604	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	Car	crashthreshold	0x63C	1608	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	Car	enabled	0x640	1612	1	1	1	be	s8			decomp struct field Car.enabled (port generator comment)	34
-member	Car	topscrape_641_	0x641	1613	1	1	1	be	s8		topscrape:u8	rec rr+rushtherock_game/modeldat.h	13
-member	Car	thumpflag_642_	0x642	1614	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
+member	Car	topscrape_s8	0x641	1613	1	1	1	be	s8		topscrape:u8	rec rr+rushtherock_game/modeldat.h	13
+member	Car	thumpflag	0x642	1614	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
 member	Car	last_collision_kind	0x643	1615	1	1	1	be	s8			rec H2	13
 member	Car	collision_mask	0x644	1616	2	1	2	be	s16			rec H2	13
 member	Car	push_poly	0x648	1624	4	1	4	be	ptr	CollPoly		rec H2+low-demoted	3
@@ -3434,7 +3434,7 @@ member	Car	base_RWV_z	0x748	1880	4	1	4	be	f32				2
 member	Car	base_RWR_x	0x74C	1884	4	1	4	be	f32				2
 member	Car	base_RWR_y	0x750	1888	4	1	4	be	f32				2
 member	Car	base_RWR_z	0x754	1892	4	1	4	be	f32				2
-member	Car	mph_758_	0x758	1896	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	mph	0x758	1896	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
 member	Car	wheelHeight_vj_wheelHeight	0x75C	1900	4	1	4	be	f32			decomp struct field .wheelHeight (port generator comment)	7
 member	Car	wheelHeight_1	0x760	1904	4	1	4	be	f32			rec heap_types.spec	3
 member	Car	wheelHeight_2	0x764	1908	4	1	4	be	f32			rec heap_types.spec	3
@@ -3468,9 +3468,9 @@ member	Car	rpm	0x7D0	2016	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
 member	Car	flags	0x7D4	2020	4	1	4	be	u32			ours race/race.h:93 (CAR_FLAGS)	68
 member	Car	stuck_time	0x7D8	2024	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	Car	laparmed	0x7DC	2028	1	1	1	be	s8			ours race/race.h:94 (CAR_LAPARMED)	3
-member	Car	data_valid_7DD_	0x7DD	2029	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
+member	Car	data_valid	0x7DD	2029	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
 member	Car	avoid_ok	0x7DE	2030	1	1	1	be	s8			N12.tsv	8
-member	Car	hide_car_7DF_	0x7DF	2031	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
+member	Car	hide_car	0x7DF	2031	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
 member	Car	force	0x7E0	2032	2	1	2	be	s16			decomp struct field Vehicle2056.force (port generator comment)	1
 member	Car	last_cp	0x7E2	2034	2	1	2	be	s16			ours race/race.h:95 (CAR_LAST_CP)	26
 member	Car	next_cp	0x7E4	2036	2	1	2	be	s16			ours race/race.h:96 (CAR_NEXT_CP)	19
@@ -3481,7 +3481,7 @@ member	Car	done_a	0x7EA	2042	1	1	1	be	s8			ours race/race.h:99 (CAR_DONE_A)	9
 member	Car	done_b	0x7EB	2043	1	1	1	be	s8			ours race/race.h:100 (CAR_DONE_B)	13
 member	Car	drone_scale	0x7EC	2044	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	Car	time_boost	0x7F0	2048	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	time_fudge_7F4_	0x7F4	2052	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	time_fudge	0x7F4	2052	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	Car	level_vj_level	0x7F8	2056	4	1	4	be	f32			decomp struct field Car.level (port generator comment)	10
 member	Car	wheel_b	0x7FC	2060	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_b (port generator comment)	3
 member	Car	wheel_c	0x800	2064	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_c (port generator comment)	3
@@ -3578,7 +3578,7 @@ member	Checkpoint	flags	0x1C	28	2	1	2	be	s16			decomp struct field Track80.flags
 member	Checkpoint	timer_a	0x1E	30	2	1	2	be	s16			decomp struct field Track80.timer_a (port generator comment)	3
 member	Checkpoint	timer_b	0x20	32	2	1	2	be	s16			decomp struct field Track80.timer_b (port generator comment)	8
 member	Checkpoint	node	0x22	34	2	1	2	be	s16			ours race/race.h:85 (CP_NODE)	37
-member	Checkpoint	first_point_24_	0x24	36	2	1	2	be	s16			N2.tsv	23
+member	Checkpoint	first_point	0x24	36	2	1	2	be	s16			N2.tsv	23
 member	Checkpoint	first_point_alt	0x26	38	2	3	2	be	s16			view bytes	0
 member	Checkpoint	second_point	0x2C	44	2	1	2	be	s16			N12.tsv	20
 member	Checkpoint	second_point_rest	0x2E	46	2	4	2	be	s16			view bytes	0
@@ -3674,16 +3674,16 @@ member	CarData	TIRER_2_x	0xC8	200	4	1	4	be	f32			rec rr+rushtherock_game/modelda
 member	CarData	TIRER_2_y	0xCC	204	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	CarData	TIRER_2_z	0xD0	208	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	CarData	TIRER_3_TIRER	0xD4	212	4	3	4	be	f32			N1.tsv	17
-member	CarData	roll_E0_	0xE0	224	4	1	4	be	f32			rec rr+ours_game/cars/update_game_data.c	13
-member	CarData	pitch_E4_	0xE4	228	4	1	4	be	f32			rec rr+ours_game/cars/update_game_data.c	13
-member	CarData	flags	0xE8	232	4	1	4	be	u32		appearance_E8_:s32	decomp struct field .flags (port generator comment)	49
-member	CarData	data_valid_EC_	0xEC	236	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
+member	CarData	roll	0xE0	224	4	1	4	be	f32			rec rr+ours_game/cars/update_game_data.c	13
+member	CarData	pitch	0xE4	228	4	1	4	be	f32			rec rr+ours_game/cars/update_game_data.c	13
+member	CarData	flags	0xE8	232	4	1	4	be	u32		appearance:s32	decomp struct field .flags (port generator comment)	49
+member	CarData	data_valid	0xEC	236	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
 member	CarData	respawn_event	0xED	237	1	1	1	be	s8			N12.tsv	11
 member	CarData	place	0xEE	238	1	1	1	be	s8			rushtherock game/modeldat.h (CAR_DATA)	27
 member	CarData	place_locked	0xEF	239	1	1	1	be	s8			rushtherock game/modeldat.h (CAR_DATA)	46
 member	CarData	fintime	0xF0	240	4	1	4	be	f32			ours race/race.h:106 (REC_FINTIME)	13
 member	CarData	objnum	0xF4	244	4	1	4	be	s32		pose_node:s16@0	decomp struct field Model952.model (port generator comment)	3
-member	CarData	mph_branch	0xF8	248	4	1	4	be	s32		branch:s16@0,mph_F8_:s16@2	N1.tsv	14
+member	CarData	mph_branch	0xF8	248	4	1	4	be	s32		branch:s16@0,mph:s16@2	N1.tsv	14
 member	CarData	node	0xFC	252	2	1	2	be	s16			ours race/race.h:170 (REC_NODE)	11
 member	CarData	mainnode	0xFE	254	2	1	2	be	s16			ours race/race.h:171 (REC_MAINNODE)	10
 member	CarData	distance	0x100	256	4	1	4	be	f32			rushtherock game/modeldat.h (CAR_DATA)	50
@@ -3697,9 +3697,9 @@ member	CarData	_pad_0x1AA	0x1AA	282	1	2	1	be	bytes			prune	0
 member	CarData	_pad_0x231	0x231	284	1	3	1	be	bytes			prune	0
 member	CarData	pl_active	0x308	287	1	1	1	be	s8			ours battle/src/battle.h:20 (PL_ACTIVE)	12
 member	CarData	collidable	0x309	288	1	1	1	be	s8			N1.tsv	14
-member	CarData	collide_time_30C_	0x30C	292	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	CarData	collide_state_310_	0x310	296	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
-member	CarData	collide_count_311_	0x311	297	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
+member	CarData	collide_time	0x30C	292	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	CarData	collide_state	0x310	296	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
+member	CarData	collide_count	0x311	297	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
 member	CarData	nav_along	0x314	300	4	1	4	be	f32			N12.tsv	11
 member	CarData	nav_across	0x318	304	4	1	4	be	f32			N12.tsv	9
 member	CarData	cross	0x31C	308	4	1	4	be	f32			rec H5	13
@@ -3743,11 +3743,11 @@ member	CarData	pl_status_time	0x390	428	4	1	4	be	f32			N3b.tsv	6
 member	CarData	pl_shield_phase_time	0x394	432	4	1	4	be	f32			N3b.tsv	9
 member	CarData	pl_shield_scale	0x398	436	4	1	4	be	f32			N3b.tsv	11
 member	CarData	pl_shield_spin	0x39C	440	4	1	4	be	f32			N3b.tsv	4
-member	CarData	pl_3a0	0x3A0	444	1	1	1	be	u8			ours battle/src/battle.h:29 (PL_3A0)	12
+member	CarData	pl_fire_flash	0x3A0	444	1	1	1	be	u8			ours battle/src/battle.h:29 (PL_3A0)	12
 member	CarData	pl_armour_alpha	0x3A1	445	1	1	1	be	u8			N3b.tsv	16
-member	CarData	pl_3a2	0x3A2	446	1	1	1	be	u8			ours battle/src/battle.h:30 (PL_3A2)	10
-member	CarData	pl_3a3	0x3A3	447	1	1	1	be	s8			ours battle/src/battle.h:31 (PL_3A3)	15
-member	CarData	pl_3a4	0x3A4	448	4	1	4	be	u32			ours battle/src/battle.h:32 (PL_3A4)	9
+member	CarData	pl_armour_state	0x3A2	446	1	1	1	be	u8			ours battle/src/battle.h:30 (PL_3A2)	10
+member	CarData	pl_kills	0x3A3	447	1	1	1	be	s8			ours battle/src/battle.h:31 (PL_3A3)	15
+member	CarData	pl_held_mine_state	0x3A4	448	4	1	4	be	u32			ours battle/src/battle.h:32 (PL_3A4)	9
 member	CarData	pl_armour_fade_time	0x3A8	452	4	1	4	be	f32			N3b.tsv	8
 member	CarData	pl_refire_time	0x3AC	456	4	1	4	be	f32			N3b.tsv	16
 member	CarData	pl_aim_pitch	0x3B0	460	4	1	4	be	f32			N12.tsv	9
@@ -3807,10 +3807,10 @@ member	StuntTrick	air_start	0x34	52	4	1	4	be	f32			heap_types.spec	20
 member	StuntTrick	air_end	0x38	56	4	1	4	be	f32			heap_types.spec	20
 member	StuntTrick	two_wheel_start	0x3C	60	4	1	4	be	f32			heap_types.spec	20
 member	StuntTrick	two_wheel_end	0x40	64	4	1	4	be	f32			heap_types.spec	20
-member	StuntTrick	endo_start_44_	0x44	68	4	1	4	be	f32			N3.tsv	16
+member	StuntTrick	endo_start	0x44	68	4	1	4	be	f32			N3.tsv	16
 member	StuntTrick	t48	0x48	72	4	1	4	be	f32			decomp struct field Ply.t48 (port generator comment)	13
-member	StuntTrick	wheelie_start_4C_	0x4C	76	4	1	4	be	f32			N3.tsv	15
-member	StuntTrick	wheelie_end_50_	0x50	80	4	1	4	be	f32			rec rr+ours_game/modes/stunt_detect_wheelie.c	13
+member	StuntTrick	wheelie_start	0x4C	76	4	1	4	be	f32			N3.tsv	15
+member	StuntTrick	wheelie_end	0x50	80	4	1	4	be	f32			rec rr+ours_game/modes/stunt_detect_wheelie.c	13
 member	StuntTrick	combo_start	0x54	84	4	1	4	be	f32			heap_types.spec	20
 member	StuntTrick	ucode	0x58	88	4	1	4	be	u32			rec H4	13
 member	StuntTrick	ucode_data	0x60	92	4	1	4	be	u32			rec H4	13
@@ -3968,7 +3968,7 @@ member	fe_ovl_mode_items_t	z	0x38	20	4	1	4	be	f32			N3a.tsv	2
 member	fe_ovl_players_block_t	rows_vj_highlight_8_	0x8	0	4	1	4	be	f32			N3a.tsv	7
 member	fe_ovl_players_block_t	rows_vj_x	0x30	4	4	1	4	be	f32			N3a.tsv	3
 member	fe_ovl_players_block_t	rows_vj_y	0x34	8	4	1	4	be	f32			N3a.tsv	7
-member	fe_ovl_players_block_t	rows_vj_z_38_	0x38	12	4	1	4	be	f32			N3a.tsv	3
+member	fe_ovl_players_block_t	rows_vj_z	0x38	12	4	1	4	be	f32			N3a.tsv	3
 member	fe_ovl_players_block_t	rows_vj_alpha	0x3C	16	1	1	1	be	u8			N3a.tsv	8
 member	fe_ovl_players_block_t	rows_14_highlight	0x388	20	4	1	4	be	f32			N3a.tsv	8
 member	fe_ovl_players_block_t	rows_14_x	0x3B0	24	4	1	4	be	f32			N3a.tsv	1
@@ -4172,33 +4172,33 @@ member	HeapRecord12544	id	0x4	4	2	1	2	be	u16			rec H5+review-ok	13
 member	HeapRecord12544	release	0x6	6	2	1	2	be	u16			rec H5	13
 member	HeapRecord12864	_pad_0x0	0x0	0	4	1	4	be	u32		lead_byte:u8@3	rec H2	13
 member	HeapRecord12864	_pad_0x28	0x28	4	1	2	1	be	bytes			prune	0
-member	HeapRecord12864	str_idx_2a	0x2A	6	2	1	2	be	u16			rec H2	13
-member	HeapRecord12864	str_idx_2c	0x2C	8	2	1	2	be	u16			rec H2	13
+member	HeapRecord12864	_pad_0x2A	0x2A	6	2	1	2	be	u16			rec H2	13
+member	HeapRecord12864	_pad_0x2C	0x2C	8	2	1	2	be	u16			rec H2	13
 member	HeapRecord12864	_pad_0x30	0x30	10	1	8	1	be	bytes			prune	0
-member	HeapRecord12864	str_idx_4a	0x4A	18	2	1	2	be	u16			rec H2	13
-member	HeapRecord12864	str_idx_4e	0x4E	20	2	1	2	be	u16			rec H2	13
+member	HeapRecord12864	_pad_0x4A	0x4A	18	2	1	2	be	u16			rec H2	13
+member	HeapRecord12864	_pad_0x4E	0x4E	20	2	1	2	be	u16			rec H2	13
 member	HeapRecord12864	_pad_0x50	0x50	22	1	2	1	be	bytes			prune	0
-member	HeapRecord12864	_pad_0x58	0x58	24	4	1	4	be	u32		str_idx_5a:u16@0	rec H2	13
-member	HeapRecord12864	str_idx_6c	0x6C	28	2	1	2	be	u16			rec H2	13
-member	HeapRecord12864	str_idx_6e	0x6E	30	2	1	2	be	u16			rec H2	13
+member	HeapRecord12864	_pad_0x58	0x58	24	4	1	4	be	u32		_pad_0x5A:u16@0	rec H2	13
+member	HeapRecord12864	_pad_0x6C	0x6C	28	2	1	2	be	u16			rec H2	13
+member	HeapRecord12864	_pad_0x6E	0x6E	30	2	1	2	be	u16			rec H2	13
 member	HeapRecord12864	_pad_0x70	0x70	32	1	48	1	be	bytes			prune	0
-member	HeapRecord12864	str_cc	0xCC	80	4	1	4	be	u32			rec H2	13
-member	HeapRecord12864	str_d0	0xD0	84	4	1	4	be	u32			rec H2+review-ok	13
+member	HeapRecord12864	_pad_0xCC	0xCC	80	4	1	4	be	u32			rec H2	13
+member	HeapRecord12864	_pad_0xD0	0xD0	84	4	1	4	be	u32			rec H2+review-ok	13
 member	HeapRecord12864	_pad_0xD4	0xD4	88	1	4	1	be	bytes			prune	0
-member	HeapRecord12864	str_d8	0xD8	92	4	1	4	be	u32			rec H2	13
-member	HeapRecord12864	str_fc	0xFC	96	4	1	4	be	u32			rec H2+review-ok	13
+member	HeapRecord12864	_pad_0xD8	0xD8	92	4	1	4	be	u32			rec H2	13
+member	HeapRecord12864	_pad_0xFC	0xFC	96	4	1	4	be	u32			rec H2+review-ok	13
 member	HeapRecord12864	_pad_0x158	0x158	100	1	260	1	be	bytes			prune	0
-member	HeapRecord12864	str_25c	0x25C	360	4	1	4	be	u32			rec H2	13
+member	HeapRecord12864	_pad_0x25C	0x25C	360	4	1	4	be	u32			rec H2	13
 member	HeapRecord12864	_pad_0x260	0x260	364	1	72	1	be	bytes			prune	0
-member	HeapRecord12864	str_2ac	0x2AC	436	4	1	4	be	u32			rec H2+review-ok	13
+member	HeapRecord12864	_pad_0x2AC	0x2AC	436	4	1	4	be	u32			rec H2+review-ok	13
 member	HeapRecord12864	_pad_0x334	0x334	440	1	4	1	be	bytes			prune	0
 member	HeapRecord12864	tempo	0x338	444	4	1	4	be	s32			rec H2+review-ok	13
 member	HeapRecord12864	_pad_0x340	0x340	448	1	24	1	be	bytes			prune	0
-member	HeapRecord12864	str_35c	0x35C	472	4	1	4	be	u32			rec H2+review-ok	13
+member	HeapRecord12864	_pad_0x35C	0x35C	472	4	1	4	be	u32			rec H2+review-ok	13
 member	HeapRecord12864	_pad_0x360	0x360	476	1	60	1	be	bytes			prune	0
-member	HeapRecord12864	str_3a8	0x3A8	536	4	1	4	be	u32			rec H2	13
-member	HeapRecord12864	str_3ac	0x3AC	540	4	1	4	be	u32			rec H2	13
-member	HeapRecord12864	str_3b0	0x3B0	544	4	1	4	be	u32			rec H2	13
+member	HeapRecord12864	_pad_0x3A8	0x3A8	536	4	1	4	be	u32			rec H2	13
+member	HeapRecord12864	_pad_0x3AC	0x3AC	540	4	1	4	be	u32			rec H2	13
+member	HeapRecord12864	_pad_0x3B0	0x3B0	544	4	1	4	be	u32			rec H2	13
 member	HeapRecord157728	flags	0x2	0	2	1	2	be	u16			rec H5	13
 member	HeapRecord160512	tag	0x0	0	2	1	2	be	u16			rec H5	13
 member	HeapRecord160512	matrix	0x2	2	2	1	2	be	u16			rec H5	13
@@ -4396,14 +4396,14 @@ member	ListenerNode	d_z	0x38	64	4	1	4	be	f32			rec H4	13
 member	HeapRecord200576	pos_x	0x0	0	4	1	4	be	ptr			rec H1	13
 member	HeapRecord200576	pos_y	0x4	8	4	1	4	be	f32		node_handle:s32	rec H1	13
 member	HeapRecord200576	pos_z	0x8	12	4	1	4	be	f32		color_b_s8:s8@1,color_g_s8:s8@2,color_r_s8:s8@3	rec H1+review-ok	13
-member	HeapRecord200576	turn_angle_c	0xC	16	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	_pad_0xC	0xC	16	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	_pad_0x10	0x10	20	1	44	1	be	bytes			prune	0
-member	HeapRecord200576	venue_pos_x	0x3C	64	4	1	4	be	f32		alpha_3c:u8@3	rec H1+review-ok	13
+member	HeapRecord200576	venue_pos_x	0x3C	64	4	1	4	be	f32		_pad_0x3F:u8@3	rec H1+review-ok	13
 member	HeapRecord200576	venue_pos_y	0x40	68	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	venue_pos_z	0x44	72	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	track_id	0x48	76	4	1	4	be	u32			rec H1	13
 member	HeapRecord200576	_pad_0x54	0x54	80	1	360	1	be	bytes			prune	0
-member	HeapRecord200576	scene_handle_1c4	0x1C4	440	4	1	4	be	u32		scene_node_id_1c6:s16@0	rec H1+review-ok	13
+member	HeapRecord200576	_pad_0x1C4	0x1C4	440	4	1	4	be	u32		_pad_0x1C6:s16@0	rec H1+review-ok	13
 member	HeapRecord200576	anim_time	0x1C8	444	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	_pad_0x1F0	0x1F0	448	1	24	1	be	bytes			prune	0
 member	HeapRecord200576	cir_e0_pos_x_f32	0x230	472	4	1	4	be	f32		cir_e0_pos_x_u32:u32	rec H1	13
@@ -4430,8 +4430,8 @@ member	HeapRecord200576	_pad_0x388	0x388	720	1	4	1	be	bytes			prune	0
 member	HeapRecord200576	ply_pos_x	0x3B0	724	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	ply_pos_y	0x3B4	728	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	ply_pos_z	0x3B8	732	4	1	4	be	f32			rec H1	13
-member	HeapRecord200576	_pad_0x3BC	0x3BC	736	4	1	4	be	f32		alpha_3bc:u8@3	rec H1	3
-member	HeapRecord200576	scene_handle_3c4	0x3C4	740	4	1	4	be	u32		scene_node_id_3c6:s16@0	rec H1	13
+member	HeapRecord200576	_pad_0x3BC	0x3BC	736	4	1	4	be	f32		_pad_0x3BF:u8@3	rec H1	3
+member	HeapRecord200576	_pad_0x3C4	0x3C4	740	4	1	4	be	u32		_pad_0x3C6:s16@0	rec H1	13
 member	HeapRecord200576	_pad_0x3C8	0x3C8	744	1	52	1	be	bytes			prune	0
 member	HeapRecord200576	ply_alpha	0x3FC	796	1	1	1	be	u8			rec H1	13
 member	HeapRecord200576	_pad_0x42C	0x42C	797	1	12	1	be	bytes			prune	0
@@ -4441,7 +4441,7 @@ member	HeapRecord200576	title_angle	0x488	884	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	title_pos_x	0x4B0	888	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	title_pos_y	0x4B4	892	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	_pad_0x4B8	0x4B8	896	1	4	1	be	bytes			prune	0
-member	HeapRecord200576	scene_handle_4c4	0x4C4	900	4	1	4	be	u32		scene_node_id_4c6:s16@0	rec H1	13
+member	HeapRecord200576	_pad_0x4C4	0x4C4	900	4	1	4	be	u32		_pad_0x4C6:s16@0	rec H1	13
 member	HeapRecord200576	_pad_0x4C8	0x4C8	904	1	4	1	be	bytes			prune	0
 member	HeapRecord200576	car_pos_x	0x4F0	908	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	car_pos_y	0x4F4	912	4	1	4	be	f32			rec H1	13
@@ -4457,19 +4457,19 @@ member	HeapRecord200576	venue_anim_y_f32	0x598	968	4	1	4	be	f32		venue_anim_y_u3
 member	HeapRecord200576	venue_anim_z_f32	0x59C	972	4	1	4	be	f32		venue_anim_z_u32:u32	rec H1	13
 member	HeapRecord200576	_pad_0x984	0x984	976	4	1	4	be	u32		ply_scene_node_id_c:s16@0	rec H1	13
 member	HeapRecord200576	_pad_0x9B0	0x9B0	980	1	12	1	be	bytes			prune	0
-member	HeapRecord200576	scene_node_id_9c6	0x9C6	992	2	1	2	be	s16			rec H1+review-ok	13
+member	HeapRecord200576	_pad_0x9C6	0x9C6	992	2	1	2	be	s16			rec H1+review-ok	13
 member	HeapRecord200576	car_anim_time	0x9C8	996	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	_pad_0x9F0	0x9F0	1000	1	12	1	be	bytes			prune	0
-member	HeapRecord200576	scene_node_id_a06	0xA06	1012	2	1	2	be	s16			rec H1	13
+member	HeapRecord200576	_pad_0xA06	0xA06	1012	2	1	2	be	s16			rec H1	13
 member	HeapRecord200576	_pad_0xA30	0xA30	1014	1	76	1	be	bytes			prune	0
-member	HeapRecord200576	scene_node_id_a86	0xA86	1090	2	1	2	be	s16			rec H1	13
+member	HeapRecord200576	_pad_0xA86	0xA86	1090	2	1	2	be	s16			rec H1	13
 member	HeapRecord200576	_pad_0xAB0	0xAB0	1092	1	12	1	be	bytes			prune	0
-member	HeapRecord200576	scene_node_id_ac6	0xAC6	1104	2	1	2	be	s16			rec H1	13
+member	HeapRecord200576	_pad_0xAC6	0xAC6	1104	2	1	2	be	s16			rec H1	13
 member	HeapRecord200576	track_anim_time	0xAC8	1108	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	_pad_0xAF0	0xAF0	1112	1	12	1	be	bytes			prune	0
-member	HeapRecord200576	scene_node_id_b06	0xB06	1124	2	1	2	be	s16			rec H1	13
+member	HeapRecord200576	_pad_0xB06	0xB06	1124	2	1	2	be	s16			rec H1	13
 member	HeapRecord200576	_pad_0xB30	0xB30	1126	1	76	1	be	bytes			prune	0
-member	HeapRecord200576	scene_node_id_b86	0xB86	1202	2	1	2	be	s16			rec H1	13
+member	HeapRecord200576	_pad_0xB86	0xB86	1202	2	1	2	be	s16			rec H1	13
 member	HeapRecord200576	_pad_0xBB0	0xBB0	1204	1	76	1	be	bytes			prune	0
 member	HeapRecord384	mode	0x1	0	1	1	1	be	u8			rec H4	13
 member	HeapRecord384	f4	0x4	1	1	1	1	be	u8			rec H4	13
@@ -4984,7 +4984,7 @@ member	CarPartSlot	model_nodes	0x0	0	4	4	4	be	s32			heap_types.spec	20
 member	CarPartSlot	companion_node_a	0x10	16	4	1	4	be	s32			heap_types.spec	20
 member	CarPartSlot	node	0x14	20	4	1	4	be	s32			heap_types.spec	20
 member	CarPartSlot	hud_node	0x18	24	4	1	4	be	u32			heap_types.spec	20
-member	CarPartSlot	details_1C_	0x1C	28	4	9	4	be	s32			heap_types.spec	20
+member	CarPartSlot	details	0x1C	28	4	9	4	be	s32			heap_types.spec	20
 member	MovcollItem	id	0x0	0	2	1	2	be	u16			heap_types.spec	20
 member	MovcollItem	poly	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	MovcollItem	poly_data	0x4	4	1	18	1	be	u8			heap_types.spec	20
@@ -23150,7 +23150,7 @@ member	GhostHeader	wheel_front	0x14	20	1	1	1	be	s8			heap_types.spec	20
 member	GhostHeader	wheel_rear	0x15	21	1	1	1	be	s8			heap_types.spec	20
 member	GhostHeader	name	0x16	22	1	13	1	be	u8			heap_types.spec	20
 member	GhostHeader	name_pad	0x23	35	1	1	1	be	u8			heap_types.spec	20
-member	GhostHeader	cleared_36	0x24	36	2	1	2	be	s16			heap_types.spec	20
+member	GhostHeader	cleared	0x24	36	2	1	2	be	s16			heap_types.spec	20
 member	GhostHeader	cleared_pad	0x26	38	1	2	1	be	u8			heap_types.spec	20
 member	GhostHeader	ident_a	0x28	40	4	1	4	be	s32			heap_types.spec	20
 member	GhostHeader	ident_b	0x2C	44	4	1	4	be	s32			heap_types.spec	20

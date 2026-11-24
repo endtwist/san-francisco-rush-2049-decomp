@@ -203,7 +203,7 @@ void race_player_update(void)
         if (car->in_game == 0)
             continue;
         model = rec->objnum;
-        if (model < 0 || car->kind == 2 || car->hide_car_7DF_ != 0)
+        if (model < 0 || car->kind == 2 || car->hide_car != 0)
             continue;
         obj = NAT_AT(models, (s16)model).obj;
         obj->pos_x = rec->pos[0];
