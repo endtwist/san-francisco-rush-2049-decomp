@@ -247,7 +247,8 @@ static void dc_end(void)
             }
         }
     }
-    dc_free_();
+    /* the copies stay until the next call (dc_begin): a pointer into one that the function stored in the state maps back to its N64 address when the
+     * state is exported after the call (dc_hook_) */
 }
 
 static void *dc_arg_struct(s32 sid, u32 n64)
