@@ -243,3 +243,4 @@ game/save/profile_track_set.c	dc-objects: ghost_profile_refs.slot, ghost_race_pr
 game/save/profile_car_part_set.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
 game/save/profile_init.c	dc-const: 80000300=00000001   (osTvType: option_default_get reads it for option 9)
 game/save/option_default_get.c	dc-const: 80000300=00000001   (osTvType)
+game/save/pak_note_link.c	dc-const: 80144D60=01010000, 80144D70=01010000, 80144D80=01010000, 80144D90=01010000   (the port lists are indirect and doubly linked: the flags pak_system_init sets, which list_insert_before reads in the callee)
