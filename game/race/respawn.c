@@ -8,7 +8,7 @@
  *
  * ROM: 0x800D3B28 (4700 bytes)  race_respawn_place
  *
- * race_respawn_place (ROM race_respawn_place..0x800D4D83, 4700 bytes): puts a car back on the road. Called by race_car_reset with the car.
+ * race_respawn_place puts a car back on the road. Called by race_car_reset with the car.
  *
  * Car fields: slot_7C6 the slot; resurrect_velocity the time of the last placement (0 = first placement of the race); state_6CC "reset requested";
  * index; clock the car clock; raw_660 / unk_664 / raw_668 the placement position; resurrect_uvs_00 the orientation block; grid_pos_x / y / z the grid
@@ -63,7 +63,7 @@ float nat_rom_cosf(float x);
 _Static_assert(offsetof(Car, resurrect_uvs_22) == offsetof(Car, resurrect_uvs_00) + 8 * sizeof(f32) && offsetof(Car, resurrect_uvs_12) == offsetof(Car, resurrect_uvs_00) + 5 * sizeof(f32),
                "the orientation block is not nine consecutive floats");
 
-/* The track functions take the loaded road as gathered views (typed arrays copied from the loader-owned blob), as their registry entries gather them. */
+/* The track functions take the loaded road as gathered views (typed arrays copied from the loader-owned blob). */
 
 /* the orientation of the car's block on point `idx` of path `path`: mode 0 reads the route set `path`, any other mode the arena node `path`, path < 0 the route block */
 static void orient_on_path(Car *car, s32 mode, s32 idx, s32 path)

@@ -17,7 +17,7 @@
  * the pool record as its LevelObject element (level_object_of). An object type or shape index outside its table is a fault (the original read
  * whatever lay beyond).
  *
- * dc-direct: 0x8010C6C8=game/physics/car_proximity_test.c, 0x8010C448=game/objects/OverlapTarget.c, 0x8010C588=game/objects/target_overlap_low.c, 0x8010C7CC=game/objects/target_overlap_none.c, 0x8010C02C=game/objects/object_box_car_collide.c, 0x8010C2E4=game/camera/camera_scene_trigger_update.c, 0x800C1604=game/camera/anim_object_start.c, 0x8010DF90=game/objects/target_pickup_collect.c, 0x8010E72C=game/objects/target_visual_start.c, 0x8010D9CC=game/objects/target_knockdown_start.c, 0x8010DCFC=frontend/fe10_ptpak.c, 0x8010DAF8=game/objects/target_hit_stationary_start.c, 0x8010DBB8=game/objects/target_hit_turn_start.c, 0x8010D3C0=battle/battle_adapters.c, 0x8010C7F4=battle/battle_adapters.c, 0x800AFA84=game/memory/pool_node_remove.c
+ * dc-direct: 0x8010C6C8=game/physics/car_proximity_test.c, 0x8010C448=game/objects/OverlapTarget.c, 0x8010C588=game/objects/target_overlap_low.c, 0x8010C7CC=game/objects/target_overlap_none.c, 0x8010C02C=game/objects/object_box_car_collide.c, 0x8010C2E4=game/camera/camera_scene_trigger_update.c, 0x800C1604=game/camera/anim_object_start.c, 0x8010DF90=game/objects/target_pickup_collect.c, 0x8010E72C=game/objects/target_visual_start.c, 0x8010D9CC=game/objects/target_knockdown_start.c, 0x8010DCFC=frontend/fe10_ptpak.c, 0x8010DAF8=game/objects/target_hit_stationary_start.c, 0x8010DBB8=game/objects/target_hit_turn_start.c, 0x8010D3C0=battle/battle.c, 0x8010C7F4=battle/battle.c, 0x800AFA84=game/memory/pool_node_remove.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -37,7 +37,7 @@ void pp_race_car_object_hit_test(s16 player);
 #define TREE_NODE_SIZE 28u
 #define SHAPE_COUNT 6
 
-/* One node of the object tree (28 bytes in the loaded data: flags +3, bounds +4 .. +16, count +20, first +22, child2 +24, child3 +26), read
+/* One node of the object tree (28 bytes in the loaded data: flags, the x and z bounds, count, first, child2 and child3), read
  * through the address the tree pointer holds. */
 static ObjTreeNode tree_node(u32 base, u32 idx)
 {

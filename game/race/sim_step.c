@@ -108,9 +108,9 @@ void race_sim_step(void)
 
     car_controls();
 
-    /* local players. n mirrors the ROM's stack word: written only in
+    /* local players. n is the result of the replay step: written only in
      * mode 2, read by the "step again" test in every mode, kept across players
-     * (its value on entry is stack garbage in the ROM; 0 here). */
+     * (0 on entry). */
     n = 0;
     for (p = 0; p < local_player_count; p++) {
         const PlayerRec *player = &NAT_AT(players, p);

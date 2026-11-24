@@ -4,9 +4,9 @@
  * Clears the 76-byte race record of the current player and fills in the track, the time stamp and the flags.
  *
  * Native: the player is players[current_player] (the current-player byte); its handle_48 is the default_car entry whose ProfileSlot leads (link,
- * data) to the ProfileBlock, and the record is ProfileBlock.rec (note image +0x6F4): +4 started flag, +5 elimination flag (options.elimination_rule),
- * +7 the byte of circuit_difficulty[arg0], +8 the track, +12 the stamp (the low 20 bits of the clock word, the bits of the float timer_sec), +16 the
- * float 0. A player with no loaded profile data, a player byte beyond the four records or a track index beyond circuit_difficulty is a fault.
+ * data) to the ProfileBlock, and the record is ProfileBlock.rec: the started flag, the elimination flag (options.elimination_rule), the byte of
+ * circuit_difficulty[arg0], the track, the stamp (the low 20 bits of the clock word, the bits of the float timer_sec) and a float 0. A player with no
+ * loaded profile data, a player byte beyond the four records or a track index beyond circuit_difficulty is a fault.
  *
  * dc-inline: 0x800A2504, 0x800A1DD4
  *
