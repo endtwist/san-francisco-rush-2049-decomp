@@ -1,40 +1,28 @@
 /*
  * prompt_box_text_draw — draws the text of a prompt box slot.
  *
- * row and col come from the caller's argument home slots (prompt_box_update) and select a 44-byte slot record at 0x80153FD8 + 88 * row + 44 * col (x, y, width and height as s16 at +0x18..+0x1E). It builds the
- * string (text_strcpy and text_strcat) in a 256-byte buffer and draws it centred in the rectangle; outside the front-end states (none of the bits 0x7C03FFFE set in 0x801174B4) it draws two more lines. Each draw runs
- * under the 0x801461D0 text lock.
+ * row and col select the slot prompt_boxes[row * 2 + col] (x, y, width and height are its arg[0 .. 3]). The message is built from two language strings
+ * (text_strcpy and text_strcat) and drawn centred in the rectangle. Outside the front-end states it also draws the two option lines under it, the one
+ * the slot's enabled flag selects in the highlight colour.
  *
  * ROM: 0x800DD0C0 (908 bytes)
- * Native: the slot record is prompt_boxes[row * 2 + col] (x, y, width, height are its arg[0 .. 3], the option flag its enabled byte; a record outside the eight is a fault); the game
- * state is gstate; the string pieces are entries of the language table (native/nat_str.h) and of the menu-asset table (lang_text.strings with the header halfword +0x32); the
- * string buffer is a local array for the text_strcpy / text_strcat callees.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
-void pp_text_draw(s16 x, s16 y, const u8 *object);
+#include "frontend/text_native.h"
 u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 u8 *pp_text_strcat(u8 *destination, const u8 *source);
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
-
-s32 pp_text_font_set(s32 selection);
-void pp_text_color_set(s32 mode);
-s16 pp_text_line_height(void);
-
-#undef prompt_box_text_draw /* rom_calls.h: the registry call macro of this function */
-
-void pp_prompt_box_text_draw(s32 row, s32 col);
 
 void pp_prompt_box_text_draw(s32 row, s32 col)
 {
     u8 str[268];
     s32 wide = (gstate & 0x7C03FFFEu) == 0;
-    s32 v1, s4, a2, x, y, h;
+    s32 reserved = wide ? 40 : 20;     /* the height kept free under the message for the option lines */
+    s32 width, x, y, h;
     const PromptBox *r;
 
     nat_font_set_locked(11);
@@ -43,14 +31,12 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
     pp_text_strcat(str, nat_str_entry(lang_text.strs, wide ? 0x19C : 0x198));
     justify = 1;
     justify_v = 1;
-    v1 = wide ? 40 : 20;
-    s4 = wide ? 40 : 20;
     r = &NAT_AT(prompt_boxes, row * 2 + col);
-    a2 = r->arg[2];
+    width = r->arg[2];
     h = r->arg[3];
-    x = (s16)(a2 / 2 + r->arg[0]);
-    y = (s16)((h - v1) / 2 + r->arg[1] + 20);
-    pp_text_draw_wrapped(x, y, a2, (s32)(s16)(h - s4), -1, 0, str);
+    x = (s16)(width / 2 + r->arg[0]);
+    y = (s16)((h - reserved) / 2 + r->arg[1] + 20);
+    pp_text_draw_wrapped(x, y, width, (s32)(s16)(h - reserved), -1, 0, str);
     if (wide) {
         s32 n = pp_text_line_height();
         s32 cx = r->arg[2] / 2 + r->arg[0];
@@ -69,11 +55,3 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
     justify = 0;
     nat_font_set_locked(11);
 }
-
-PPRet pp_thunk_prompt_box_text_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_prompt_box_text_draw((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_prompt_box_text_draw = { "prompt_box_text_draw", 0x800DD0C0u, "ii", 'v', 32, pp_thunk_prompt_box_text_draw, 'o' };

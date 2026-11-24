@@ -1,32 +1,23 @@
 /*
  * results_standings_stunt_draw — draws the stunt-mode results table.
  *
- * One row per player plus a header row, three columns: the player's name, their best stunt score and their total. Cells are boxed in the player's colour (blue, red, yellow, green) and the numbers printed with "%d".
- * Each print holds the ROM: 0x801461D0 display lock. Dispatched for game mode 4 by results_menu_draw.
+ * One row per car plus a header row, three columns: the player's name, the stunt score and the best stunt score. Cells are boxed in the player's
+ * colour (blue, red, yellow, green) and the numbers are printed with fmt_stunt_score and fmt_stunt_best. Each font change is taken under the text
+ * lock. Called for game mode 4 by results_menu_draw.
  *
  * ROM: 0x80101D84 (1176 bytes)
- * Native: the player slot of each row is finish_order[row - 1].player, the scores are stunt_scores[slot].key / .best (the words at ROM: 0x8015204C and 0x80152040), the name is the string inside the note
- * object the player's handle names (ProfileRef.slot->name, as results_standings_text); the colour of a cell box (4 bytes), the name buffer (204 bytes) and the number buffer (40 bytes)
- * are locals. The string stunt_drone_name and the formats fmt_stunt_score / fmt_stunt_best are ROM strings of the model; the header texts are entries of the language table.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
 #include "render/rdl_text.h"
+#include "frontend/text_native.h"
 
-s32 pp_text_font_set(s32 selection);
-void pp_text_color_set(s32 mode);
-void pp_text_depth_set(f32 value);
-
-void pp_results_standings_stunt_draw(void);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void pp_results_cell_box_draw(s32 x, s32 width, const u8 *color, s32 y, s32 height);   /* frontend/results_cell_box_draw.c */
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);                  /* race/text_ellipsize_to_width.c */
-void pp_text_draw(s16 x, s16 y, const u8 *object);                                     /* frontend/text_draw.c */
 
 static void slot_locked(s32 sel)
 {
@@ -130,11 +121,3 @@ void pp_results_standings_stunt_draw(void)
     justify_v = 3;
     justify = 0;
 }
-
-PPRet pp_thunk_results_standings_stunt_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_results_standings_stunt_draw();
-    return r;
-}
-const PPPortInfo pp_info_results_standings_stunt_draw = { "results_standings_stunt_draw", 0x80101D84u, "", 'v', 32, pp_thunk_results_standings_stunt_draw, 'o' };

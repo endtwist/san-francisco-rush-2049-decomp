@@ -1,24 +1,19 @@
 /*
- * snd_listeners_update — places the node of each player with one.
+ * snd_listeners_update — places the sound listener of each human player.
  *
- * For each of the num_humans (num_humans) player records (players, 76 bytes) whose node (+0x44) is not -1, calls snd_listener_vectors_set with the node and the vectors of the player's car model
- * (cars + 0x808 * model).
+ * For each of the num_humans player records whose listener is set, calls snd_listener_vectors_set with the listener node and the vectors of the
+ * player's car (its position) and view (the default view position and two rows of the view orientation). The record counts of players[] and views[]
+ * bound the loop.
  *
  * ROM: 0x800DEC8C (236 bytes)
- * Native: the player records, the car records and the view records are players[], cars[] and views[] of native/types.h; the vectors go to the callee
- * as float triples (the listener node's own four vectors). The record count of players[] in the model is 2: the loop bound is checked against it.
  */
-#include "pp_rt.h"
+#include <assert.h>
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_none.h"
-#include "rom_calls.h"
 #include "audio/snd_listener.h"
 
-void pp_snd_listeners_update(void);
 void pp_snd_listener_vectors_set(f32 (*node_vectors)[3], const f32 *a, const f32 *b, const f32 *c, const f32 *d);   /* snd_listener_vectors_set.c */
-
-#include <assert.h>
 
 void pp_snd_listeners_update(void)
 {
@@ -34,11 +29,3 @@ void pp_snd_listeners_update(void)
         }
     }
 }
-
-PPRet pp_thunk_snd_listeners_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_listeners_update();
-    return r;
-}
-const PPPortInfo pp_info_snd_listeners_update = { "snd_listeners_update", 0x800DEC8Cu, "", 'v', 32, pp_thunk_snd_listeners_update, 'g' };

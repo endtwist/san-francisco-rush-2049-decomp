@@ -31,7 +31,6 @@ extern const PPPortInfo pp_info_update_model;
 extern const PPPortInfo pp_info_text_cmd_queue_replay;
 extern const PPPortInfo pp_info_frame_task_submit;
 extern const PPPortInfo pp_info_race_stats_commit_mode2;
-extern const PPPortInfo pp_info_results_flow_update;
 extern const PPPortInfo pp_info_finish_state_alt;
 extern const PPPortInfo pp_info_controller_missing_ticker;
 extern const PPPortInfo pp_info_circuit_code_apply;
@@ -39,7 +38,6 @@ extern const PPPortInfo pp_info_audio_options_boxes_create_once;
 extern const PPPortInfo pp_info_hud_elapsed_bg_anim;
 extern const PPPortInfo pp_info_hud_place_counter_draw;
 extern const PPPortInfo pp_info_track_prop_car_match_update;
-extern const PPPortInfo pp_info_notice_box_create_once;
 const PPPortInfo *const pp_registry[] = {
     &pp_info_explosion_flipbook_update,   /* 0x800908A0 */
     &pp_info_car_explosion_particles_update,   /* 0x80090FEC */
@@ -71,7 +69,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_text_cmd_queue_replay,   /* 0x800ED804 */
     &pp_info_frame_task_submit,   /* 0x800EDACC */
     &pp_info_race_stats_commit_mode2,   /* 0x800F4FEC */
-    &pp_info_results_flow_update,   /* 0x800F5F90 */
     &pp_info_finish_state_alt,   /* 0x800F8B70 */
     &pp_info_controller_missing_ticker,   /* 0x800FBC30 */
     &pp_info_circuit_code_apply,   /* 0x800FE080 */
@@ -79,6 +76,5 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_hud_elapsed_bg_anim,   /* 0x801073D8 */
     &pp_info_hud_place_counter_draw,   /* 0x80107AF4 */
     &pp_info_track_prop_car_match_update,   /* 0x8010D680 */
-    &pp_info_notice_box_create_once,   /* 0x8010E8B4 */
     0 };
 const int pp_registry_count = (int)(sizeof pp_registry / sizeof pp_registry[0]);

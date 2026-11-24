@@ -1,17 +1,17 @@
 /*
  * results_screen_step — per-frame step of the post-race screens.
  *
- * On the first frame (0x801148A4 == 0) it runs results_flow_update, pp_pak_note_scan(1, 0) and visual_objects_update. With the abort flag (0x80157244) set it goes to mode 0. Otherwise it switches on the screen state
- * (0x80140B20): it calls results_standings_text, unlocks_msg_update and GetHighScoreName, and changes mode with results_screen_mode_set; it also uses deadlines (viDeadlinePassed) and button presses.
+ * On the first frame (results.started == 0) it runs results_flow_update, pak_note_scan(1, 0) and visual_objects_update. With the abort flag set it
+ * goes to mode 0. Otherwise it switches on results_screen_mode: 1 runs unlocks_msg_update; 2 waits for A, B or the deadline (viDeadlinePassed) and
+ * goes to mode 3; 3 runs GetHighScoreName for each player entering a name and, when all are done, compresses the ghost to save (game mode 2) and goes
+ * to mode 4 or 5; 4 runs ghost_save_update; 5 switches the record table with left and right and leaves on A, B or the deadline.
  *
  * ROM: 0x800F64D4 (976 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
-void pp_ui_box_release(UiBox *box);
+#include "frontend/text_native.h"
 void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: the frame deadline */
 s32 pp_viDeadlinePassed(void);
 PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1);
@@ -27,7 +27,6 @@ void pp_GetHighScoreName(s32 player);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_pak_note_scan(u32 a0, u32 a1);
 
-void pp_results_screen_step(void);
 s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);   /* save/pak_ghost_save.c */
 
 void pp_results_screen_step(void)
@@ -111,11 +110,3 @@ void pp_results_screen_step(void)
         break;
     }
 }
-
-PPRet pp_thunk_results_screen_step(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_results_screen_step();
-    return r;
-}
-const PPPortInfo pp_info_results_screen_step = { "results_screen_step", 0x800F64D4u, "", 'v', 32, pp_thunk_results_screen_step, 'g' };

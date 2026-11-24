@@ -1,18 +1,14 @@
 /*
  * ui_draw_flags_set — sets bits of the 2D draw flag word and emits the matching RDP modes.
  *
- * Sets the bits of mask in 0x8012E608; the 0x4000 bit also appends a combiner command and resets the cached draw mode, and the 0x10 and 0x20 bits switch the
- * draw mode through ui_draw_mode_set.
+ * Sets the bits of mask in ui_draw_flags; bit 0x4000 also appends a combiner command and resets the cached draw mode, bit 1 appends an RDP mode
+ * command, and bits 0x10 and 0x20 switch the draw mode through ui_draw_mode_set.
  *
  * ROM: 0x800878E0 (296 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_gfx2d.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
-
-void pp_ui_draw_flags_set(u32 mask);
 
 void pp_ui_draw_flags_set(u32 mask)
 {
@@ -43,11 +39,3 @@ void pp_ui_draw_flags_set(u32 mask)
         }
     }
 }
-
-PPRet pp_thunk_ui_draw_flags_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_draw_flags_set(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ui_draw_flags_set = { "ui_draw_flags_set", 0x800878E0u, "i", 'v', 32, pp_thunk_ui_draw_flags_set, 'g' };

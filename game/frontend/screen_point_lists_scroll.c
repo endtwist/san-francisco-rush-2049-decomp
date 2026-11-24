@@ -1,24 +1,19 @@
 /*
  * screen_point_lists_scroll — scrolls the four point lists of the screen background.
  *
- * Moves the points of the four lists at point_lists by the per-list velocities (scroll_points table, chosen by the player count nplayers) times the frame time (tick_dt), and wraps points that pass the
- * screen width or height (multiplied by 32).
+ * Moves the points of the four lists (point_lists[slot].list) by the per-list velocities (scroll_points, chosen by the player count nplayers) times
+ * the frame time (tick_dt), and wraps points that pass the screen size (point_scroll_dims.dims, in 1/32 pixel: the size shifted left by 5). More than
+ * 4 points in a list or a player count outside 1..4 is a fault.
  *
  * ROM: 0x800FC9F8 (1016 bytes)
- * Native: the point lists, the size record, the velocity rows and the done flags are typed state (heap_types.spec); the thunk makes the list and size record objects (the root pointers are not followed by the importer); more than 4 points in a list (the record holds four) or a player count outside 1..4 is a fault (NAT_AT).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
-void pp_screen_point_lists_scroll(void);
-
-/* The four point lists of the screen background (point_lists[slot].list: a count and 20-byte points whose first two halfwords are x and y), the
- * screen size record (point_scroll_dims.dims), the per-player-count velocity rows (scroll_points: 4 rows per player count, dx / dy and the
- * point copies xs / ys) and the per-player-count done flag (scroll_done), all from heap_types.spec. The points are in 1/32 pixel
- * (size << 5). More than 4 points in a list, 64 in the record, or a player count outside 1..4 is a fault (NAT_AT): the original wrote the
- * copies past the row. */
+/* The four point lists of the screen background (point_lists[slot].list: a count and points with x and y), the screen size record
+ * (point_scroll_dims.dims), the per-player-count velocity rows (scroll_points: 4 rows per player count, dx / dy and the point copies xs / ys) and
+ * the per-player-count done flag (scroll_done). The points are in 1/32 pixel (size << 5). More than 4 points in a list or a player count outside
+ * 1..4 is a fault (NAT_AT): the original wrote the copies past the row. */
 void pp_screen_point_lists_scroll(void)
 {
     s32 slot;
@@ -79,25 +74,3 @@ void pp_screen_point_lists_scroll(void)
         }
     }
 }
-
-PPRet pp_thunk_screen_point_lists_scroll(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    /* the harness state keeps the list pointers and the size record pointer as plain words of the image: make their targets objects */
-    u32 addr;
-    s32 slot;
-
-    for (slot = 0; slot < 4; slot++) {
-        addr = nat_peek_u32(0x80114628u + 4u * (u32)slot);
-        if (addr) {
-            point_lists[slot].list = (PointList *)nat_obj_at(NAT_SID_PointList, addr);
-        }
-    }
-    addr = nat_peek_u32(0x80114638u);
-    if (addr) {
-        point_scroll_dims.dims = (ScreenDims *)nat_obj_at(NAT_SID_ScreenDims, addr);
-    }
-    pp_screen_point_lists_scroll();
-    return r;
-}
-const PPPortInfo pp_info_screen_point_lists_scroll = { "screen_point_lists_scroll", 0x800FC9F8u, "", 'v', 32, pp_thunk_screen_point_lists_scroll, 'g' };

@@ -1,31 +1,18 @@
 /*
  * prompt_box_title_two_options_draw — draws a prompt box slot with a title and two option lines.
  *
- * Helper of prompt_box_update. One 44-byte rectangle record (0x80153FD8 + row * 88 + col * 44) gets its title (drawn with text_draw_wrapped) and two option lines (the
- * language string 0x3B0 and the menu-asset string the header names), the one the flag selects drawn in the highlight colour.
- *
- * Native: the rectangle record is prompt_boxes[row * 2 + col] (x, y, width and height are its arg[0 .. 3]); the title is a byte string the caller owns, handed on to the
- * text calls as its N64 address (the thunk gives the function a read-only view of it); the option strings are entries of the language table (native/nat_str.h): the
- * string table of the menu assets is lang_text.strings with its header lang_text.header. A record outside the eight is a fault. The text calls stay registry calls.
+ * Helper of prompt_box_update. The slot rectangle prompt_boxes[row * 2 + col] gets its title (drawn with text_draw_wrapped) and two option lines (a
+ * language string and the menu string the lang_text header names). The first is highlighted unless flag is set, the second when it is.
  *
  * ROM: 0x800DCDF4 (692 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
-#include "native/nat_thunk.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
-void pp_text_draw(s16 x, s16 y, const u8 *object);
+#include "frontend/text_native.h"
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
-
-s32 pp_text_font_set(s32 selection);
-void pp_text_color_set(s32 mode);
-s16 pp_text_line_height(void);
-
-void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, const u8 *buf);
 
 void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, const u8 *buf)
 {
@@ -52,11 +39,3 @@ void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, const u8 *
     justify_v = 3;
     justify = 0;
 }
-
-PPRet pp_thunk_prompt_box_title_two_options_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_prompt_box_title_two_options_draw((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, nat_bytes_view(a[3].v.i, 1));
-    return r;
-}
-const PPPortInfo pp_info_prompt_box_title_two_options_draw = { "prompt_box_title_two_options_draw", 0x800DCDF4u, "iiii", 'v', 32, pp_thunk_prompt_box_title_two_options_draw, 'o' };

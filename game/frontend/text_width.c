@@ -1,20 +1,14 @@
 /*
  * text_width — returns the width of a text string in pixels in the current font.
  *
- * Sums the character widths (font metrics glyph extent plus the character gap), handles one-byte and two-byte (0xFF prefixed) strings, and stops at maxlen
- * characters when maxlen is not negative.
+ * Sums the character widths (font metrics glyph extent plus the character gap, less the kerning of the pair), handles one-byte and two-byte (0xFF
+ * prefixed) strings, and stops at maxlen characters when maxlen is not negative or at a newline.
  *
  * ROM: 0x800B3FA4 (532 bytes)
- * Native: the font metrics are the loader's NlFontMetrics that text_font_tables_refresh (a callee, still called) leaves installed in text.bank (native/nat_font.h; the kerning
- * rows are the glyph's `image` words, nat_font_kern_row); the string is a `const u8 *` into a window of the bytes at its N64 address (native/nat_buf.h, built by the thunk).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_font.h"
-#include "native/nat_buf.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 
 s32 pp_text_width(const u8 *str, s16 maxlen)
@@ -78,17 +72,3 @@ s32 pp_text_width(const u8 *str, s16 maxlen)
     }
     return width - (s8)text.char_gap;
 }
-
-PPRet pp_thunk_text_width(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin w;
-    const u8 *str;
-
-    nat_font_attach();
-    str = nat_win_open(&w, a[0].v.i, NAT_WIN);
-    r.i = (u32)pp_text_width(str, (s16)a[1].v.i);
-    nat_win_close(&w);
-    return r;
-}
-const PPPortInfo pp_info_text_width = { "text_width", 0x800B3FA4u, "ii", 'i', 32, pp_thunk_text_width, 'g' };

@@ -1,35 +1,25 @@
 /*
  * postrace_screen_draw — draws the high-score and name-entry screens.
  *
- * Task handler (descriptor 0x801148C4; returns 1). Switches on the screen state 0x80140B20: 1 the unlocks message (unlocks_msg_draw); 2 the entered name (0x80143EF0, at most 22 characters) laid out centred in two rows one
- * glyph at a time; 3 for each player whose entry flag (0x80143F18[i]) is 1, highscore_name_entry_draw; 4 ghost_save_draw; 5 the top-5 table for track 0x801148D0 (rank with "%d", team colour from 0x80151AC0, name column,
- * time via text_ellipsize_to_width, score right-aligned at x 0x130).
+ * Task handler (returns 1). Switches on the screen state results_screen_mode: 1 the unlocks message (unlocks_msg_draw); 2 the entered name
+ * (entry_name, at most 22 characters) laid out centred in two rows, one glyph at a time; 3 for each player whose new_aux flag is 1 the high-score name
+ * entry; 4 ghost_save_draw; 5 the top-5 table of the record kind results.record_kind (rank with "%d", team colour from places and player_text_colors,
+ * name column ellipsized to its width, score right-aligned at x 304).
  *
  * ROM: 0x80105480 (1780 bytes)
- * Native: the screen state is results_screen_mode, the entered name entry_name, the entry flags new_aux[i].flag, the record kind results.record_kind, the team slots places[kind].slot[row],
- * the colours player_text_colors, the table names standings_names (string pointers) and standings_text[r].text; the strings are entries of the language table (native/nat_str.h) and
- * of the menu-asset table (lang_text.strings with the header halfwords +0x36 and +0x6E); the rank format is the static string fmt_place. The three buffers
- * (one glyph with its terminator, the rank text, the ellipsized name) are local arrays.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_host.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
+#include "frontend/text_native.h"
 void pp_unlocks_msg_draw(void);
-void pp_text_draw(s16 x, s16 y, const u8 *object);
-s32 pp_text_width(const u8 *str, s16 maxlen);
 s32 pp_text_char_count(const u8 *string);
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
 void hs_entry_draw(s32 p);    /* frontend/fe10_ptend.c: the high-score name entry of a player */
 void pp_ghost_save_draw(void);
-void pp_text_depth_set(f32 value);
-void pp_text_color_set(s32 mode);
-s32 pp_text_font_set(s32 selection);
-
-s32 pp_postrace_screen_draw(s32 arg0);
 
 #define COLOR(c) pp_text_color_set(c)
 #define DRAW(x, y, s) pp_text_draw((s16)(x), (s16)(y), s)
@@ -147,11 +137,3 @@ s32 pp_postrace_screen_draw(s32 arg0)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_postrace_screen_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_postrace_screen_draw((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_postrace_screen_draw = { "postrace_screen_draw", 0x80105480u, "i", 'i', 32, pp_thunk_postrace_screen_draw, 'o' };

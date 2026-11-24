@@ -3,16 +3,8 @@
  * present, else generated), sorted by ROM address for binary search. */
 #include "pp_rt.h"
 
-extern const PPPortInfo pp_info_ui_draw_mode_set;
-extern const PPPortInfo pp_info_ui_draw_flags_clear;
 extern const PPPortInfo pp_info_tex_dim_log2;
-extern const PPPortInfo pp_info_ui_draw_flags_set;
 extern const PPPortInfo pp_info_tex_image_load_emit;
-extern const PPPortInfo pp_info_ui_palette_set;
-extern const PPPortInfo pp_info_ui_fade_apply;
-extern const PPPortInfo pp_info_ui_clip_rect_set;
-extern const PPPortInfo pp_info_ui_fill_rect;
-extern const PPPortInfo pp_info_ui_prim_depth_set;
 extern const PPPortInfo pp_info_pak_is_disabled;
 extern const PPPortInfo pp_info_pak_lock;
 extern const PPPortInfo pp_info_audio_thread_main;
@@ -59,9 +51,7 @@ extern const PPPortInfo pp_info_car_vis_flag_clear;
 extern const PPPortInfo pp_info_car_model_texture_get;
 extern const PPPortInfo pp_info_scene_node_color2_set;
 extern const PPPortInfo pp_info_bsearch;
-extern const PPPortInfo pp_info_res_record_find_by_name;
 extern const PPPortInfo pp_info_car_parts_color_set;
-extern const PPPortInfo pp_info_text_pulse_update;
 extern const PPPortInfo pp_info_ghost_ref_replace;
 extern const PPPortInfo pp_info_ghost_entries_drop;
 extern const PPPortInfo pp_info_UpdateBlit;
@@ -87,7 +77,6 @@ extern const PPPortInfo pp_info_scene_node_visible;
 extern const PPPortInfo pp_info_scene_walk;
 extern const PPPortInfo pp_info_billboard_yaw_mtx;
 extern const PPPortInfo pp_info_mat3_rows_rotate_y;
-extern const PPPortInfo pp_info_ui_frame_draw;
 extern const PPPortInfo pp_info_heap_alloc_at;
 extern const PPPortInfo pp_info_sync_maxpath_to_checkpoint;
 extern const PPPortInfo pp_info_pak_str_encode;
@@ -103,8 +92,6 @@ extern const PPPortInfo pp_info_pak_free_pages;
 extern const PPPortInfo pp_info_pak_state_byte5_get;
 extern const PPPortInfo pp_info_pak_present_get;
 extern const PPPortInfo pp_info_pak_insert_poll;
-extern const PPPortInfo pp_info_ui_dl_end;
-extern const PPPortInfo pp_info_ui_dl_begin;
 extern const PPPortInfo pp_info_voices_shutdown;
 extern const PPPortInfo pp_info_audio_shutdown;
 extern const PPPortInfo pp_info_heap_compact;
@@ -170,28 +157,18 @@ extern const PPPortInfo pp_info_venue_ids_init_and_spawn;
 extern const PPPortInfo pp_info_RemoveBlit;
 extern const PPPortInfo pp_info_InitBlit;
 extern const PPPortInfo pp_info_NewMultiBlit;
-extern const PPPortInfo pp_info_ui_box_move;
-extern const PPPortInfo pp_info_ui_box_create;
 extern const PPPortInfo pp_info_text_glyph_height;
 extern const PPPortInfo pp_info_object_type_byte3_get;
-extern const PPPortInfo pp_info_text_width;
-extern const PPPortInfo pp_info_text_spacing_set;
 extern const PPPortInfo pp_info_pak_block_checksum;
 extern const PPPortInfo pp_info_profile_option_get;
 extern const PPPortInfo pp_info_profile_options_sync;
-extern const PPPortInfo pp_info_pause_panel_clear;
 extern const PPPortInfo pp_info_visual_objects_update;
 extern const PPPortInfo pp_info_menu_input_sound_updown;
 extern const PPPortInfo pp_info_menu_input_sound_leftright;
 extern const PPPortInfo pp_info_controller_input_state_clear;
 extern const PPPortInfo pp_info_controller_and_player_input_clear;
-extern const PPPortInfo pp_info_text_depth_set;
-extern const PPPortInfo pp_info_text_mode_set;
-extern const PPPortInfo pp_info_text_style_defaults;
-extern const PPPortInfo pp_info_set_text_rgba;
 extern const PPPortInfo pp_info_frame_callbacks_init;
 extern const PPPortInfo pp_info_frame_callback_add;
-extern const PPPortInfo pp_info_text_color_set;
 extern const PPPortInfo pp_info_player_coin_count;
 extern const PPPortInfo pp_info_hud_icons_task;
 extern const PPPortInfo pp_info_view_record_pos_to_player_node;
@@ -222,11 +199,6 @@ extern const PPPortInfo pp_info_tex_anim_update;
 extern const PPPortInfo pp_info_tex_dl_image_get;
 extern const PPPortInfo pp_info_tex_anim_init;
 extern const PPPortInfo pp_info_text_wrap_line_count;
-extern const PPPortInfo pp_info_text_strcat;
-extern const PPPortInfo pp_info_text_strcpy;
-extern const PPPortInfo pp_info_text_char_count;
-extern const PPPortInfo pp_info_text_scale_get;
-extern const PPPortInfo pp_info_text_shadow_set;
 extern const PPPortInfo pp_info_race_car_object_hit_test;
 extern const PPPortInfo pp_info_ai_moving_body_slow_factor;
 extern const PPPortInfo pp_info_voice_release;
@@ -269,7 +241,6 @@ extern const PPPortInfo pp_info_option_default_get;
 extern const PPPortInfo pp_info_profile_init;
 extern const PPPortInfo pp_info_profile_load;
 extern const PPPortInfo pp_info_profile_load_or_init;
-extern const PPPortInfo pp_info_profile_progress_erase;
 extern const PPPortInfo pp_info_profile_circuit_commit;
 extern const PPPortInfo pp_info_pak_note_block_checksum_update;
 extern const PPPortInfo pp_info_profile_car_part_get;
@@ -279,7 +250,6 @@ extern const PPPortInfo pp_info_profile_colour_set;
 extern const PPPortInfo pp_info_profile_colour_get;
 extern const PPPortInfo pp_info_profile_car_get;
 extern const PPPortInfo pp_info_profile_mode_get;
-extern const PPPortInfo pp_info_profile_slots_init;
 extern const PPPortInfo pp_info_ForceApart;
 extern const PPPortInfo pp_info_setFBCollisionForce;
 extern const PPPortInfo pp_info_PointInBody;
@@ -322,13 +292,8 @@ extern const PPPortInfo pp_info_code_bits_write;
 extern const PPPortInfo pp_info_code_string_encode;
 extern const PPPortInfo pp_info_code_bits_read;
 extern const PPPortInfo pp_info_code_bits_begin;
-extern const PPPortInfo pp_info_prompt_box_mark_done;
-extern const PPPortInfo pp_info_prompt_box_toggle_enable;
-extern const PPPortInfo pp_info_prompt_box_mode_clear;
 extern const PPPortInfo pp_info_prompt_box_open;
 extern const PPPortInfo pp_info_set_catchup;
-extern const PPPortInfo pp_info_snd_listener_vectors_set;
-extern const PPPortInfo pp_info_snd_listeners_update;
 extern const PPPortInfo pp_info_calcaa;
 extern const PPPortInfo pp_info_surface_push_apply;
 extern const PPPortInfo pp_info_car_physics_pipeline;
@@ -360,9 +325,6 @@ extern const PPPortInfo pp_info_screen_fade_set;
 extern const PPPortInfo pp_info_input_and_ctrl_configs_reset;
 extern const PPPortInfo pp_info_RenameBlit;
 extern const PPPortInfo pp_info_AnimateTach;
-extern const PPPortInfo pp_info_results_boxes_free;
-extern const PPPortInfo pp_info_name_table_find_or_add;
-extern const PPPortInfo pp_info_name_entry_init;
 extern const PPPortInfo pp_info_circuit_code_build;
 extern const PPPortInfo pp_info_circuit_stats_add;
 extern const PPPortInfo pp_info_profile_obstacle_stats_accumulate;
@@ -373,7 +335,6 @@ extern const PPPortInfo pp_info_UpdateActiveObjects;
 extern const PPPortInfo pp_info_gfx_fill_screen;
 extern const PPPortInfo pp_info_track_coin_collected;
 extern const PPPortInfo pp_info_race_lap_state_reset;
-extern const PPPortInfo pp_info_results_menu_row_enabled;
 extern const PPPortInfo pp_info_camera_race_setup;
 extern const PPPortInfo pp_info_view_vec_clear;
 extern const PPPortInfo pp_info_init_steady_move_cam;
@@ -381,7 +342,6 @@ extern const PPPortInfo pp_info_init_view;
 extern const PPPortInfo pp_info_view_float_tables_reset;
 extern const PPPortInfo pp_info_sfx_flag_set_effects_volume;
 extern const PPPortInfo pp_info_countdown_player_noop;
-extern const PPPortInfo pp_info_screen_point_lists_scroll;
 extern const PPPortInfo pp_info_fe_screen_dispatch;
 extern const PPPortInfo pp_info_car_push_apply;
 extern const PPPortInfo pp_info_car_object_collide;
@@ -391,7 +351,6 @@ extern const PPPortInfo pp_info_stat_race_update;
 extern const PPPortInfo pp_info_car_sfx_play_at;
 extern const PPPortInfo pp_info_callback_return_true;
 extern const PPPortInfo pp_info_callback_init;
-extern const PPPortInfo pp_info_results_order_build;
 extern const PPPortInfo pp_info_hud_crossbones_anim;
 extern const PPPortInfo pp_info_hud_odometer_anim;
 extern const PPPortInfo pp_info_AnimateRadar;
@@ -415,21 +374,12 @@ extern const PPPortInfo pp_info_debris_object_update;
 extern const PPPortInfo pp_info_object_rotate_by_velocity_update;
 extern const PPPortInfo pp_info_target_visual_start;
 extern const PPPortInfo pp_info_object_rotate_countdown_update;
-extern const PPPortInfo pp_info_sync_acquire_menu;
 extern const PPPortInfo pp_info_heap_free_locked_tail;
 extern const PPPortInfo pp_info_dma_list_start;
 
 const PPPortInfo *const pp_registry[] = {
-    &pp_info_ui_draw_mode_set,
-    &pp_info_ui_draw_flags_clear,
     &pp_info_tex_dim_log2,
-    &pp_info_ui_draw_flags_set,
     &pp_info_tex_image_load_emit,
-    &pp_info_ui_palette_set,
-    &pp_info_ui_fade_apply,
-    &pp_info_ui_clip_rect_set,
-    &pp_info_ui_fill_rect,
-    &pp_info_ui_prim_depth_set,
     &pp_info_pak_is_disabled,
     &pp_info_pak_lock,
     &pp_info_audio_thread_main,
@@ -476,9 +426,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_car_model_texture_get,
     &pp_info_scene_node_color2_set,
     &pp_info_bsearch,
-    &pp_info_res_record_find_by_name,
     &pp_info_car_parts_color_set,
-    &pp_info_text_pulse_update,
     &pp_info_ghost_ref_replace,
     &pp_info_ghost_entries_drop,
     &pp_info_UpdateBlit,
@@ -504,7 +452,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_scene_walk,
     &pp_info_billboard_yaw_mtx,
     &pp_info_mat3_rows_rotate_y,
-    &pp_info_ui_frame_draw,
     &pp_info_heap_alloc_at,
     &pp_info_sync_maxpath_to_checkpoint,
     &pp_info_pak_str_encode,
@@ -520,8 +467,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_pak_state_byte5_get,
     &pp_info_pak_present_get,
     &pp_info_pak_insert_poll,
-    &pp_info_ui_dl_end,
-    &pp_info_ui_dl_begin,
     &pp_info_voices_shutdown,
     &pp_info_audio_shutdown,
     &pp_info_heap_compact,
@@ -587,28 +532,18 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_RemoveBlit,
     &pp_info_InitBlit,
     &pp_info_NewMultiBlit,
-    &pp_info_ui_box_move,
-    &pp_info_ui_box_create,
     &pp_info_text_glyph_height,
     &pp_info_object_type_byte3_get,
-    &pp_info_text_width,
-    &pp_info_text_spacing_set,
     &pp_info_pak_block_checksum,
     &pp_info_profile_option_get,
     &pp_info_profile_options_sync,
-    &pp_info_pause_panel_clear,
     &pp_info_visual_objects_update,
     &pp_info_menu_input_sound_updown,
     &pp_info_menu_input_sound_leftright,
     &pp_info_controller_input_state_clear,
     &pp_info_controller_and_player_input_clear,
-    &pp_info_text_depth_set,
-    &pp_info_text_mode_set,
-    &pp_info_text_style_defaults,
-    &pp_info_set_text_rgba,
     &pp_info_frame_callbacks_init,
     &pp_info_frame_callback_add,
-    &pp_info_text_color_set,
     &pp_info_player_coin_count,
     &pp_info_hud_icons_task,
     &pp_info_view_record_pos_to_player_node,
@@ -639,11 +574,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_tex_dl_image_get,   /* override */
     &pp_info_tex_anim_init,
     &pp_info_text_wrap_line_count,
-    &pp_info_text_strcat,
-    &pp_info_text_strcpy,
-    &pp_info_text_char_count,
-    &pp_info_text_scale_get,
-    &pp_info_text_shadow_set,
     &pp_info_race_car_object_hit_test,
     &pp_info_ai_moving_body_slow_factor,
     &pp_info_voice_release,
@@ -686,7 +616,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_profile_init,
     &pp_info_profile_load,
     &pp_info_profile_load_or_init,
-    &pp_info_profile_progress_erase,
     &pp_info_profile_circuit_commit,
     &pp_info_pak_note_block_checksum_update,
     &pp_info_profile_car_part_get,
@@ -696,7 +625,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_profile_colour_get,
     &pp_info_profile_car_get,
     &pp_info_profile_mode_get,
-    &pp_info_profile_slots_init,
     &pp_info_ForceApart,
     &pp_info_setFBCollisionForce,
     &pp_info_PointInBody,
@@ -739,13 +667,8 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_code_string_encode,
     &pp_info_code_bits_read,
     &pp_info_code_bits_begin,
-    &pp_info_prompt_box_mark_done,
-    &pp_info_prompt_box_toggle_enable,
-    &pp_info_prompt_box_mode_clear,
     &pp_info_prompt_box_open,
     &pp_info_set_catchup,
-    &pp_info_snd_listener_vectors_set,
-    &pp_info_snd_listeners_update,
     &pp_info_calcaa,
     &pp_info_surface_push_apply,
     &pp_info_car_physics_pipeline,
@@ -777,9 +700,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_input_and_ctrl_configs_reset,
     &pp_info_RenameBlit,
     &pp_info_AnimateTach,
-    &pp_info_results_boxes_free,
-    &pp_info_name_table_find_or_add,
-    &pp_info_name_entry_init,
     &pp_info_circuit_code_build,
     &pp_info_circuit_stats_add,
     &pp_info_profile_obstacle_stats_accumulate,
@@ -790,7 +710,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_gfx_fill_screen,
     &pp_info_track_coin_collected,
     &pp_info_race_lap_state_reset,
-    &pp_info_results_menu_row_enabled,
     &pp_info_camera_race_setup,
     &pp_info_view_vec_clear,
     &pp_info_init_steady_move_cam,
@@ -798,7 +717,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_view_float_tables_reset,
     &pp_info_sfx_flag_set_effects_volume,
     &pp_info_countdown_player_noop,
-    &pp_info_screen_point_lists_scroll,
     &pp_info_fe_screen_dispatch,
     &pp_info_car_push_apply,
     &pp_info_car_object_collide,
@@ -808,7 +726,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_car_sfx_play_at,
     &pp_info_callback_return_true,
     &pp_info_callback_init,
-    &pp_info_results_order_build,
     &pp_info_hud_crossbones_anim,
     &pp_info_hud_odometer_anim,
     &pp_info_AnimateRadar,
@@ -832,7 +749,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_object_rotate_by_velocity_update,
     &pp_info_target_visual_start,
     &pp_info_object_rotate_countdown_update,
-    &pp_info_sync_acquire_menu,
     &pp_info_heap_free_locked_tail,
     &pp_info_dma_list_start,
     0 };

@@ -1,20 +1,16 @@
 /*
  * ui_box_move — moves a group of UI boxes to a new rectangle.
  *
- * Orders the corners (x1 <= x2, y1 <= y2) and applies the new rectangle to every box of the group.
+ * Orders the corners (x1 <= x2, y1 <= y2) and applies the new rectangle to the five blits of the box: the top edge, the left edge, the fill, the right
+ * edge and the bottom edge (the edges are one pixel wide), then updates them.
  *
  * ROM: 0x800B39BC (400 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
-#include "rom_calls.h"
 #include "hud/blit_native.h"
+#include "frontend/text_native.h"
 
-/* Moves a UI box record (as ui_box_create makes it): the five blits that draw it are the four edges and the fill, parts[0] .. parts[4]. */
-void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);
-
+/* Moves a UI box record (as ui_box_create makes it): the five blits that draw it are parts[0] .. parts[4]: top edge, left edge, fill, right edge, bottom edge. */
 void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2)
 {
     Blit *const *part = box->parts;
@@ -53,11 +49,3 @@ void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2)
     for (i = 0; i < 5; i++)
         pp_UpdateBlit(part[i]);
 }
-
-PPRet pp_thunk_ui_box_move(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_box_move_record((const UiBox *)nat_ptr(a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, (s32)a[4].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ui_box_move = { "ui_box_move", 0x800B39BCu, "iiiii", 'v', 32, pp_thunk_ui_box_move, 'g' };

@@ -1,27 +1,16 @@
 /*
  * prompt_box_title_draw — draws the title of a prompt box slot.
  *
- * Helper of prompt_box_update: draws the string buffer (third argument) as the title of the 44-byte rectangle record at 0x80153FD8 + row * 88 + col * 44, using text_draw_wrapped under the text lock.
- *
- * Native: the rectangle record is prompt_boxes[row * 2 + col] (x, y, width and height are its arg[0 .. 3]); the title is a byte string the caller owns, handed on to
- * text_draw_wrapped as its N64 address (the thunk gives the function a read-only view of it). A record outside the eight is a fault. The
- * text calls stay registry calls.
+ * Helper of prompt_box_update: draws the string buffer (third argument) with text_draw_wrapped as the title of the slot rectangle prompt_boxes[row * 2
+ * + col] (x, y, width and height are its arg[0 .. 3]).
  *
  * ROM: 0x800DC88C (264 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_thunk.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
+#include "frontend/text_native.h"
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
-
-s32 pp_text_font_set(s32 selection);
-void pp_text_color_set(s32 mode);
-
-void pp_prompt_box_title_draw(s32 row, s32 col, const u8 *buf);
 
 void pp_prompt_box_title_draw(s32 row, s32 col, const u8 *buf)
 {
@@ -39,11 +28,3 @@ void pp_prompt_box_title_draw(s32 row, s32 col, const u8 *buf)
     justify_v = 3;
     justify = 0;
 }
-
-PPRet pp_thunk_prompt_box_title_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_prompt_box_title_draw((s32)a[0].v.i, (s32)a[1].v.i, nat_bytes_view(a[2].v.i, 1));
-    return r;
-}
-const PPPortInfo pp_info_prompt_box_title_draw = { "prompt_box_title_draw", 0x800DC88Cu, "iii", 'v', 32, pp_thunk_prompt_box_title_draw, 'o' };

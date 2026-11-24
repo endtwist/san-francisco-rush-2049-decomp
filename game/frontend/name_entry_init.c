@@ -1,23 +1,19 @@
 /*
  * name_entry_init — prepares the high-score name entry.
  *
- * For each human player (num_humans) clears the entry buffers (name_entry_source, entry_names, name_entry, places), copies the player's saved name (strcpy) into the entry and sets the entry flag array new_aux; also sets port_name_index.
- *
- * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot (note handle +8, name +20); entry slot name_entry_source[i] holds the
- * N64 address of that profile handle (a name-source word, read by the name entry screen) or the name-table index of the player's port
- * (port_name_index[port]); the entered names are entry_names[i] (13 bytes) and the table of preset names name_table[]. strcpy, memset and
- * strlen are hosted routines: registry calls with the N64 addresses of the typed buffers. A preset index outside the 20 names is a fault.
+ * For each human player (num_humans) records the source of the player's name (name_entry_source: the profile when it has a saved note, otherwise the
+ * preset name row of the player's port, port_name_index). A player who finished in a place of the results table (places) gets an entry: without a
+ * saved note new_aux is set, the cell is -1 and entry_names (13 bytes) starts as the preset name of the port (empty when it has none) with name_cursor
+ * at its end; with a saved note new_aux is cleared and entry_names gets the profile's saved name. A preset index outside the 20 names of name_table is
+ * a fault.
  *
  * ROM: 0x800F2888 (416 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_lib.h"
 #include "native/rank_id.h"
 
-void pp_name_entry_init(void);
 u8 *pp_strcpy(u8 *dest, const u8 *src);
 
 void pp_name_entry_init(void)
@@ -66,11 +62,3 @@ void pp_name_entry_init(void)
         }
     }
 }
-
-PPRet pp_thunk_name_entry_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_name_entry_init();
-    return r;
-}
-const PPPortInfo pp_info_name_entry_init = { "name_entry_init", 0x800F2888u, "", 'v', 32, pp_thunk_name_entry_init, 'g' };

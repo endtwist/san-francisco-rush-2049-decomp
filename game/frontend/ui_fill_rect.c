@@ -1,19 +1,14 @@
 /*
  * ui_fill_rect — fills a rectangle with a colour, clipped to the clip rectangle.
  *
- * Clamps x0, y0, x1, y1 to the clip rectangle (0x8012E60C, 0x8012E668, 0x8012E610, 0x8012E674) and appends the fill commands for the given colour.
+ * Clamps x0, y0, x1, y1 to the clip rectangle (ui_clip_x0, ui_clip_y0, ui_clip_x1, ui_clip_y1) and appends the fill commands for the given colour
+ * (four bytes: r, g, b, a).
  *
  * ROM: 0x8008A46C (472 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 #include "native/nat_gfx2d.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
-
-void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, const u8 *color);
 
 void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, const u8 *color)
 {
@@ -38,11 +33,3 @@ void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, const u8 *color)
     gfx2d_emit(0xE7000000u, 0x00000000u);
     pp_ui_draw_flags_clear(16384);
 }
-
-PPRet pp_thunk_ui_fill_rect(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_fill_rect((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, nat_bytes_view(a[4].v.i, 4));
-    return r;
-}
-const PPPortInfo pp_info_ui_fill_rect = { "ui_fill_rect", 0x8008A46Cu, "iiiii", 'v', 32, pp_thunk_ui_fill_rect, 'g' };

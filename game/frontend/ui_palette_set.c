@@ -1,18 +1,14 @@
 /*
  * ui_palette_set — emits the palette or colour load for a 2D image.
  *
- * Does nothing when img is the image already cached (0x8012E6D0). For modes 2 and 5 with pal 1 it appends a load-palette RDP command pointing at img; other
- * modes and banks are handled by further branches.
+ * Does nothing when img is the image already cached (ui_palette_img). Modes 2 and 5 with pal 1 append a load of a 256-colour palette from img, mode 2
+ * with pal 0 a load of 16 colours into a bank; modes 3 and 4 set the primitive and environment colours from the two 4-byte colours at img.
  *
  * ROM: 0x8008A148 (580 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 #include "native/nat_gfx2d.h"
-
-void pp_ui_palette_set(const u8 *img, s32 mode, s32 pal, s32 bank);
+#include "frontend/text_native.h"
 
 /* a 4-byte colour as the big-endian word the RDP command carries */
 static u32 colour_word(const u8 *c)
@@ -45,7 +41,7 @@ void pp_ui_palette_set(const u8 *img, s32 mode, s32 pal, s32 bank)
     ui_palette_img = (void *)img;
 }
 
-/* ui_palette_set of the fade colour at 0x8011EACC with mode 4: the fade colour as the primitive colour (red, green, blue of ui_fill_rgb and the alpha of ui_fill_alpha) and the
+/* ui_palette_set of the fade colour with mode 4: the fade colour as the primitive colour (red, green, blue of ui_fill_rgb and the alpha of ui_fill_alpha) and the
  * word that follows it as the environment colour; the cached image is the colour's own address. */
 void pp_ui_palette_fade_set(void)
 {
@@ -55,11 +51,3 @@ void pp_ui_palette_fade_set(void)
     gfx2d_emit(0xFB000000u, ui_word_table[0]);                                                                                                           /* gDPSetEnvColor */
     ui_palette_img = ui_fill_rgb;
 }
-
-PPRet pp_thunk_ui_palette_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_palette_set(nat_bytes_view(a[0].v.i, 8), (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ui_palette_set = { "ui_palette_set", 0x8008A148u, "iiii", 'v', 32, pp_thunk_ui_palette_set, 'g' };

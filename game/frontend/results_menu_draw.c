@@ -1,30 +1,20 @@
 /*
  * results_menu_draw — draws the results screen of the current game mode.
  *
- * Selects depth 0 and justify (1, 3), draws the title (text table 0x8017A4E4 +0xFC) with font 13 and then the enabled menu rows (results_menu_row_enabled) with font 10, and calls the per-mode table: stunt
- * (results_standings_stunt_draw) or battle (results_standings_battle_draw).
- *
- * Native form: the language text tables are pointers into the byte run lang_data (lang_text_parse); the strings are the entries nat_str_entry names.
+ * Selects depth 0 and justify (1, 3), draws the title with font 13 and then the enabled menu rows (results_menu_row_enabled) with font 10, the
+ * selected row (results_menu.selected) highlighted. It ends by drawing the standings table of the game mode: race (modes 0, 2, 3 and 5), stunt (4) or
+ * battle (6).
  *
  * ROM: 0x8010221C (548 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
-s16 pp_text_line_height(void);
+#include "frontend/text_native.h"
 void pp_results_standings_race_draw(void);
-void pp_text_draw(s16 x, s16 y, const u8 *object);
 void battle_results_draw(void);    /* frontend/fe10_ptend.c: the battle standings table */
 void pp_results_standings_stunt_draw(void);
-s32 pp_text_font_set(s32 selection);
-void pp_text_depth_set(f32 value);
-void pp_text_color_set(s32 mode);
 s32 pp_results_menu_row_enabled(s32 row);
-
-void pp_results_menu_draw(void);
 
 void pp_results_menu_draw(void)
 {
@@ -73,11 +63,3 @@ void pp_results_menu_draw(void)
         break;
     }
 }
-
-PPRet pp_thunk_results_menu_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_results_menu_draw();
-    return r;
-}
-const PPPortInfo pp_info_results_menu_draw = { "results_menu_draw", 0x8010221Cu, "", 'v', 32, pp_thunk_results_menu_draw, 'o' };

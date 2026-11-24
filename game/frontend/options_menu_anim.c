@@ -1,38 +1,24 @@
 /*
  * options_menu_anim — animates the options screen's 3D rows.
  *
- * Per frame it moves, scales and turns the scene nodes of the options rows (mat3_tilt_x, mat3_turn_z, mat3_scale; slide angles at 0x8011650C), shows or hides them (scene_node_show, scene_node_hide), and switches the
- * texture of the BUTTON and BUTTON_SELECT nodes for the selected row (0x80116D9C).
+ * Per frame it moves, scales and turns the scene nodes of the options rows (the selector arrow options_nodes[28] and the 14 button pairs), shows or
+ * hides them by their fade alpha, and switches the texture of the BUTTON and BUTTON_SELECT nodes for the selected row (the cursor row). Rows scroll
+ * towards their target position at a limited speed; the options_menu.snap flag jumps them there.
  *
  * ROM: 0x800DA2C0 (2316 bytes)
- *
- * dc-vary: 80152740=43000000; 80152740=42200000; 80152740=44200000; 80152740=3f800000
- *
- * Native: the rows are options_nodes (the model's 64-byte row records: kind, node, angle, matrix, position, alpha), the row enables options_menu_rows. The callees
- * take typed pointers. The position a row had before the frame moves it is the local old_y. The colour word of the rows is the local `color` (alpha in its low byte),
- * copied into the scene nodes' colour word.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/loaders/nl_objs.h"
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
-#undef scene_node_hide
 void scene_node_hide(s32 node, s32 mode, u32 views);
-#undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 
-static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
-void pp_options_menu_anim(void);
-
-/* NOTE: string "BUTTON": 4 copies in the image; the retail code of options_menu_anim addresses 0x80121058 */
-
-/* NOTE: string "BUTTON_SELECT": 4 copies in the image; the retail code of options_menu_anim addresses 0x80121048 */
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
 void pp_options_menu_anim(void)
 {
@@ -175,11 +161,3 @@ void pp_options_menu_anim(void)
         options_row_scroll_speed = 0.0f;
     options_menu.snap = 0;
 }
-
-PPRet pp_thunk_options_menu_anim(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_options_menu_anim();
-    return r;
-}
-const PPPortInfo pp_info_options_menu_anim = { "options_menu_anim", 0x800DA2C0u, "", 'v', 32, pp_thunk_options_menu_anim, 'g' };

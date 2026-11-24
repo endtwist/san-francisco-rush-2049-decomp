@@ -1,31 +1,21 @@
 /*
  * results_flow_update — runs the post-race flow.
  *
- * Sends sound command 1, then, depending on the game mode (game_mode), snapshots the unlock arrays (memcpy), recomputes them and compares with the snapshot (memcmp) to find new unlocks, picks the results screen mode with
- * results_screen_mode_set, starts the name entry (name_entry_init), packs or builds the circuit code (circuit_code_pack, circuit_code_build), validates the network state and sets the race state. The mode-specific
- * branches differ per game mode.
- *
- * Native: the sound command is a SndCmdSlot (snd_cmd_alloc is called directly); the snapshot is old_unlock_*[4] (the model rows of the old_* blocks of unlocks.h, one row
- * per player in the same shape as unlock_*[4]) and the copy and the per-player comparison are memcpy / memcmp of those rows (called directly: dc-inline); the six places handed to
- * circuit_code_pack are a local array and its time is the finish time of the current player's car. The profile chain of players[].profile is the ProfileOwner view of the profile code
- * (native/profile_types.h), which circuit_code_build takes as built from the profile slot (nat_profile_owner_of) and unl_recompute builds itself: both are direct calls. The
- * callees that are not converted yet (results_stats_commit_by_mode, results_screen_mode_set) are called directly by their native names. The current player byte indexes game_car and players
- * (a byte past 5 / 3 is a fault); the human count indexes new_flag and new_aux.
+ * Sends sound command 1, queues the music volume when a song is selected, snapshots the unlock arrays (old_unlock_*) and commits the statistics of the
+ * game mode (results_stats_commit_by_mode). In circuit mode (game_mode 3) it packs the circuit code from the finishing places and, for a player
+ * without a saved profile note, builds the code string (circuit_code_build). Then it recomputes the unlocks (unl_recompute), sets new_flag for each
+ * human player whose unlock rows differ from the snapshot, clears new_aux, selects the record group and starts the name entry (name_entry_init) in
+ * modes 0, 2 and 3. It ends by choosing the results screen mode with results_screen_mode_set: 1 for new unlocks, 2 for a circuit code, 3 for the
+ * high-score entry; otherwise the results boxes are freed.
  *
  * ROM: 0x800F5F90 (1348 bytes)
- *
- * dc-direct: snd_cmd_alloc=audio/snd_cmd_alloc.c
- * dc-inline: ROM: 0x80007C68, memcmp
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "native/nat_locks.h"
 #include "native/profile_types.h"
-#include "native/nat_thunk.h"
 #include "native/nat_profile_view.h"
 #include "modes/modes.h"
 void pp_results_stats_commit_by_mode(void);
@@ -39,7 +29,6 @@ void pp_circuit_code_pack(u8 *values, f32 time);
 void pp_name_entry_init(void);
 void controller_and_player_input_clear(void);
 void pp_results_boxes_free(void);
-void pp_results_flow_update(void);
 
 _Static_assert(sizeof(UnlockTrackRow) == sizeof(unlock_tracks[0]), "snapshot row of the track unlocks");
 
@@ -131,11 +120,3 @@ void pp_results_flow_update(void)
     else
         pp_results_boxes_free();
 }
-
-PPRet pp_thunk_results_flow_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_results_flow_update();
-    return r;
-}
-const PPPortInfo pp_info_results_flow_update = { "results_flow_update", 0x800F5F90u, "", 'v', 32, pp_thunk_results_flow_update, 'g' };

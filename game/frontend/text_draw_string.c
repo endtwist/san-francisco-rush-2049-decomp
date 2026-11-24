@@ -1,35 +1,24 @@
 /*
  * text_draw_string — lays out and draws one string.
  *
- * Called by text_draw. Measures the string (text_byte_len), copies it into the working buffer (memcpy, strcpy, strncpy) and passes each line to text_glyphs_emit, using the text state words around 0x80149D92 and 0x80149DD0.
+ * Called by text_draw. With a depth set (text_depth.depth >= 0) the glyphs are emitted at once (text_byte_len, text_glyphs_emit). Otherwise, under the
+ * text lock, the string is appended to the text command queue text_cmd_buf, preceded by the records for the style changes since the last one: 0 font,
+ * 1 line gap, 2 character gap, 3 position, 4 fade, 5 colour, then 6 the string. A message that does not fit the queue of 800 bytes is dropped.
  *
  * ROM: 0x800B6BEC (1280 bytes)
- * Native: the command queue is text_cmd_buf[] (800 bytes) with its length word text_cmd_count, the style the queue last recorded is the shadow_color / amount / x / y /
- * bank / mode / variant members of track_state_block; the queue records are 0 font, 1 line gap, 2 character gap, 3 position, 4 fade, 5 colour, 6 string. The string is a
- * `const u8 *` into a window of the bytes at its N64 address, handed on to the callees through the address map. The 256-byte frame buffer of the original (the
- * strcpy / strncpy target that nothing reads again) is a local array at its frame address.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "native/nat_text.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 #include "native/nat_lock_ids.h"
-u8 *pp_strcpy(u8 *dest, const u8 *src);                  /* libc/strcpy.c */
-u8 *pp_strncpy(u8 *dest, const u8 *src, u32 n);          /* libc/strncpy.c */
 s32 pp_text_byte_len(const u8 *str, s16 max);
 void pp_text_glyphs_emit(const u8 *str, u32 length);
 
-
-void pp_text_draw_string(const u8 *str, s16 len);
-
 #define QUEUE_END 800
 
-/* The text display lock: the queue of one message at ghost_port_status[4] that serialises the text command queue. The queue object is the kernel's
- * (osCreateMesgQueue in the boot code), so it is taken and given through the kernel calls. */
+/* The text display lock: it serialises the text command queue. */
 void pp_text_lock_acquire(void)
 {
     nat_lock_take(NAT_LOCK_FONT);
@@ -40,7 +29,7 @@ void pp_text_lock_release(void)
     nat_lock_give(NAT_LOCK_FONT);
 }
 
-/* appends one byte to the command queue */
+/* stores one byte of the command queue */
 static void q_put(s32 at, u32 v)
 {
     NAT_AT(text_cmd_buf, at).byte = (u8)v;
@@ -56,7 +45,6 @@ static u32 f32_bits(f32 f)
 
 void pp_text_draw_string(const u8 *str, s16 len)
 {
-    u8 frame_buf[256];
     s32 needed, n, at, k;
     f32 fade;
 
@@ -64,13 +52,6 @@ void pp_text_draw_string(const u8 *str, s16 len)
         n = pp_text_byte_len(str, len);
         pp_text_glyphs_emit(str, (u16)n);
         return;
-    }
-    if (text_replay_mode != 0) {
-        if (len < 0) {
-            pp_strcpy(frame_buf, str);
-        } else {
-            pp_strncpy(frame_buf, str, (u32)len);
-        }
     }
     pp_text_lock_acquire();
     if (nat_text_q_on_get() == 0) {
@@ -159,18 +140,3 @@ void pp_text_draw_string(const u8 *str, s16 len)
     text_cmd_count = text_cmd_count + n;
     pp_text_lock_release();
 }
-
-PPRet pp_thunk_text_draw_string(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin w;
-    const u8 *str;
-
-    str = nat_win_open(&w, a[0].v.i, NAT_WIN);
-    nat_win_map(&w);
-    pp_text_draw_string(str, (s16)a[1].v.i);
-    nat_win_unmap(&w);
-    nat_win_close(&w);
-    return r;
-}
-const PPPortInfo pp_info_text_draw_string = { "text_draw_string", 0x800B6BECu, "ii", 'v', 32, pp_thunk_text_draw_string, 'g' };

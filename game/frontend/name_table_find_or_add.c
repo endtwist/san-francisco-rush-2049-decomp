@@ -1,25 +1,21 @@
 /*
  * name_table_find_or_add — finds a name in the high-score name table, or adds it.
  *
- * Compares the name (strcmp) with the entries of the table at 0x80151968 / 0x80151A78 and returns the index of a match; otherwise copies it (strcpy) into a free or replaced entry and returns that index.
+ * Ages every entry of name_table by one, then returns the index of the entry equal to the name (its age is reset). Otherwise the name is stored in the
+ * first empty entry, or in an entry no score table refers to, or in the oldest entry (which is cleared out of the score tables first), and that index
+ * is returned.
  *
  * ROM: 0x800F1D04 (888 bytes)
- * Native: the name table is name_table[20] (13-byte names), the ages name_table_ages[20] and the score tables rank_ids[12].id[15] (heap_types.spec; native/rank_id.h); an index past a table is a fault (NAT_AT); the oldest-name search starts from entry 0 (the original left its result unset when no age was above 0, which the +1 on every age rules out).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/rank_id.h"
-#include "rom_calls.h"
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
 u8 *pp_strcpy(u8 *dest, const u8 *src);
 
-s16 pp_name_table_find_or_add(const u8 *name);
-
 /* The high-score name table: 20 names of 13 bytes (name_table), the age of each (name_table_ages), and the score tables that refer to a name by
- * its index (rank_ids[track].id[15], none: the -1 value). The strcmp / strcpy callees are the native libc functions. */
+ * its index (rank_ids[track].id[15], none: -1). */
 s16 pp_name_table_find_or_add(const u8 *name)
 {
     s16 uses[20];
@@ -84,11 +80,3 @@ s16 pp_name_table_find_or_add(const u8 *name)
     NAT_AT(name_table_ages, best) = 0;
     return best;
 }
-
-PPRet pp_thunk_name_table_find_or_add(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_name_table_find_or_add((const u8 *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_name_table_find_or_add = { "name_table_find_or_add", 0x800F1D04u, "i", 'i', 16, pp_thunk_name_table_find_or_add, 'g' };

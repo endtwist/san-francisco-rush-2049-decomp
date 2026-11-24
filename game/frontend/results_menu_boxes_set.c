@@ -1,26 +1,18 @@
 /*
  * results_menu_boxes_set — creates the boxes of the results menu rows.
  *
- * Loads the font resources if needed (res_slot_find, res_request, res_slot_activate), measures each of the seven row labels with text_width and creates a box per enabled row (results_menu_row_enabled) with
- * ui_box_create; the rows' heights come from text_line_height and the letter spacing is set around the measuring.
+ * When the mode changes it releases the boxes of the old mode (ui_boxes_release_all after mode 1). For mode 1 it measures the title (font 13) and
+ * creates its box, then measures the label of every enabled row (results_menu_row_enabled; font 10) and creates one box as wide as the widest label
+ * and as high as the enabled rows.
  *
  * ROM: 0x800F857C (464 bytes)
- * Native: the font selection the original inlined is text_font_set (nat_font_set_locked); the row labels are `const u8 *`
- * from the language string tables (native/nat_str.h) passed to text_width.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
-s16 pp_text_line_height(void);
-UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+#include "frontend/text_native.h"
 void pp_ui_boxes_release_all(s32 arg0);
 s32 pp_results_menu_row_enabled(s32 row);
-s32 pp_text_width(const u8 *str, s16 maxlen);
-
-void pp_results_menu_boxes_set(s32 mode);
 
 void pp_results_menu_boxes_set(s32 mode)
 {
@@ -61,11 +53,3 @@ void pp_results_menu_boxes_set(s32 mode)
         pp_ui_box_create(x - width / 2 - 8, 114, width / 2 + x + 8, h * count + 122, 176, 0, 0, 0);
     }
 }
-
-PPRet pp_thunk_results_menu_boxes_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_results_menu_boxes_set((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_results_menu_boxes_set = { "results_menu_boxes_set", 0x800F857Cu, "i", 'v', 32, pp_thunk_results_menu_boxes_set, 'g' };

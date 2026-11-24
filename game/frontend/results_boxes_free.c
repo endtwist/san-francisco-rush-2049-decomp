@@ -1,18 +1,14 @@
 /*
  * results_boxes_free — releases the results screen's boxes and sound handles.
  *
- * Clears the sound handle arrays of the results screen (0x80146208, 0x80149418, 0x80149778, 0x80149798, one pass per player where an array is per player), then sets 0x801148A4 and the next game state
- * (0x801174B8).
+ * Releases the sound-handle box, the boxes of the human players (results_boxes), the title boxes and the menu boxes of the results screen, clears
+ * results.started and sets the next game state.
  *
  * ROM: 0x800F1114 (252 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
-void pp_ui_box_release(UiBox *box);
-
-void pp_results_boxes_free(void);
+#include "frontend/text_native.h"
 
 void pp_results_boxes_free(void)
 {
@@ -47,11 +43,3 @@ void pp_results_boxes_free(void)
     results.started = 0;
     gstate_next = 8388608;
 }
-
-PPRet pp_thunk_results_boxes_free(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_results_boxes_free();
-    return r;
-}
-const PPPortInfo pp_info_results_boxes_free = { "results_boxes_free", 0x800F1114u, "", 'v', 32, pp_thunk_results_boxes_free, 'g' };

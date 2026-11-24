@@ -1,21 +1,14 @@
 /*
  * ui_frame_draw — the per-frame draw driver.
  *
- * Resets the draw state, then for each view renders the scene (render_view) and the screen objects, switching the 2D flags, palette, clip rectangle and fade (ui_fade_apply)
- * around textured and filled rectangles, and finally draws the sprite slots of the HUD blit table.
+ * Resets the draw state and, for each view, renders the scene (render_view). Unless arg0 is set it then draws the sprite slots of the HUD sprite table
+ * (input_buffer, ui_sprites): textured slots in strips, switching the 2D flags, palette, clip rectangle and fade (ui_fade_apply) around them, filled
+ * rectangles for slots without a texture, and the callback slots (flag 0x80), whose `draw` function is called with the slot's blit.
  *
  * ROM: 0x800A04C4 (2720 bytes)
- * dc-direct: 0x8009F058=render/render_view.c, 0x800878E0=frontend/ui_draw_flags_set.c, 0x8008705C=frontend/ui_draw_flags_clear.c, 0x8008A644=frontend/ui_prim_depth_set.c, 0x8008A38C=frontend/ui_fade_apply.c, 0x8008A3E4=frontend/ui_clip_rect_set.c, 0x8008A46C=frontend/ui_fill_rect.c, 0x8008A148=frontend/ui_palette_set.c, 0x80087A08=objects/tex_image_load_emit.c, 0x80087110=render/draw_tex_rect.c
- *
- * Native: the sprite slots are the records of input_buffer (image, palette, position, size, crop; the texture and palette pointers are the loader's
- * texture and palette records or the colour, which the slot setters store) and ui_sprites (flags, hidden), the textures NlTexture and the
- * palettes NlPalette of the loader (nl_objs.h), the draw state is the 3D list cursor gfxp and the vertex buffer vtx_buffer of the frame. A slot whose
- * flag 0x80 is set holds a draw function (BlitFn, the member `draw` of the texture pointer) and its blit (the palette pointer) instead of an image.
  */
 #include <string.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/nat_gbi.h"
@@ -23,21 +16,16 @@
 #include "native/nat_render_glue.h"
 #include "native/nat_scene_emit.h"
 #include "native/loaders/nl_objs.h"
-
-
-void ui_frame_draw(s32 arg0);
+#include "frontend/text_native.h"
 
 GfxCmd *scene_emit_first;   /* the span of the main display list the scenes of this frame wrote (nat_scene_emit.h) */
 GfxCmd *scene_emit_last;
 s32 scene_emit_views;
 void render_view(s32 view, const View *eye);
-void pp_ui_draw_flags_set(u32 mask);
-void pp_ui_draw_flags_clear(u32 mask);
 void pp_ui_prim_depth_set(u16 depth);
 void pp_ui_fade_apply(u16 arg0);
 void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, const u8 *color);
-void pp_ui_palette_set(const u8 *img, s32 mode, s32 pal, s32 bank);
 void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 pal, s32 tile);
 void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
 
@@ -47,7 +35,7 @@ void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
 #define SPRITE_FLAG_ONE 0x01u       /* flags: bit 0 of the 2D draw state during the slot */
 #define TEX_FMT_IA 3u               /* the texel format whose colour is the slot's colour byte */
 
-/* the lighting words of the viewport record the 3D list starts with (the record at viewport_ptr: the ambient light at +0, then the lights of 16 bytes from +8) */
+/* the lighting words of the viewport record the 3D list starts with (the record at viewport_ptr: the ambient light, then the lights) */
 static void viewport_lights_emit(s32 layout)
 {
     if (layout < 0)
@@ -231,16 +219,3 @@ void ui_frame_draw(s32 arg0)
         pp_ui_draw_flags_set(32768);
     sprites_draw();
 }
-
-PPRet pp_thunk_ui_frame_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatScene scene_state;
-
-    nat_scene_open(&scene_state);
-    nat_scene_sprites(&scene_state);
-    ui_frame_draw((s32)a[0].v.i);
-    nat_scene_close(&scene_state);
-    return r;
-}
-const PPPortInfo pp_info_ui_frame_draw = { "ui_frame_draw", 0x800A04C4u, "i", 'v', 32, pp_thunk_ui_frame_draw, 'g' };

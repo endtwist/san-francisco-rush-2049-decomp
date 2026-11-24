@@ -1,21 +1,17 @@
 /*
  * text_strcat — appends a text string to another.
  *
- * If either string starts with 0xFF the result is a two-byte string (a one-byte operand is widened); otherwise it is a plain byte append. Uses a
- * 256-byte stack buffer for the widening. Returns the destination.
+ * If either string starts with 0xFF the result is a two-byte string (a one-byte operand is widened); otherwise it is a plain byte append. A one-byte
+ * destination is widened through a 256-byte buffer: one longer than 255 characters is cut at 255 (the original overran its buffer). Returns the
+ * destination.
  *
  * ROM: 0x800BE4F0 (436 bytes)
- * Native: both strings are `u8 *` into contiguous windows of the bytes at their N64 addresses (native/nat_buf.h; one shared window when they overlap); the thunk writes the changed bytes back and returns the destination address. The 256-byte frame buffer of the original is a local array; a one-byte destination longer than 255 characters, which overran that buffer, is cut at 255.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_buf.h"
-
-u8 *pp_text_strcat(u8 *destination, const u8 *source);
 
 u8 *pp_text_strcat(u8 *destination, const u8 *source)
 {
-    u8 buffer[256];     /* the 256-byte frame buffer of the original, which widens a one-byte destination in place */
+    u8 buffer[256];     /* holds a one-byte destination while it is widened in place */
     u8 *ret;
     u8 *out;
     const u8 *in;
@@ -65,16 +61,3 @@ u8 *pp_text_strcat(u8 *destination, const u8 *source)
     }
     return ret;
 }
-
-PPRet pp_thunk_text_strcat(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin2 w;
-    u8 *dst, *src;
-    nat_win2_open(&w, a[0].v.i, NAT_WIN, a[1].v.i, NAT_WIN, &dst, &src);
-    (void)pp_text_strcat(dst, src);
-    nat_win2_close(&w);
-    r.i = a[0].v.i;
-    return r;
-}
-const PPPortInfo pp_info_text_strcat = { "text_strcat", 0x800BE4F0u, "ii", 'i', 32, pp_thunk_text_strcat, 'g' };
