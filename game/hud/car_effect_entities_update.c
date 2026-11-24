@@ -15,6 +15,7 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
+#include "native/nat_pool.h"
 
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);   /* render/scene_node_free.c */
 void scene_node_hide(s32 node, s32 mode, u32 views);                     /* render/scene_node_hide.c */
@@ -23,17 +24,13 @@ f32 pp_vec3_normalize(f32 *v);                                           /* math
 void LookInDir(const f32 *dir, f32 (*m)[3]);                             /* math/LookInDir.c */
 void mat3_copy(const f32 *src, f32 *dst);                                /* math/mat3_copy.c */
 
-/* the pool header as pp_pool_node_remove (memory/pool_node_remove.c) takes it */
-typedef struct PoolNode PoolNode;
-struct PoolNode { PoolNode *prev; PoolNode *next; };
-typedef struct Pool { u8 doubly; PoolNode *active; PoolNode *free; } Pool;
-void pp_pool_node_remove(Pool *pool, PoolNode *node);
-
 #define WHEEL_POS_AT(k, m) (offsetof(CarData, m) == offsetof(CarData, dr_tirepos_0_dr_tirepos) + 4 * (k))
 _Static_assert(WHEEL_POS_AT(3, dr_tirepos_1_x) && WHEEL_POS_AT(4, dr_tirepos_1_y) && WHEEL_POS_AT(5, dr_tirepos_1_z) &&
                WHEEL_POS_AT(6, dr_tirepos_2_x) && WHEEL_POS_AT(7, dr_tirepos_2_y) && WHEEL_POS_AT(8, dr_tirepos_2_z) &&
                WHEEL_POS_AT(9, dr_tirepos_3_x) && WHEEL_POS_AT(10, dr_tirepos_3_y) && WHEEL_POS_AT(11, dr_tirepos_3_z),
                "the wheel positions are not twelve consecutive floats");
+_Static_assert(offsetof(EntityPool, active) == offsetof(PoolHdr, active) && offsetof(EntityPool, free) == offsetof(PoolHdr, free) && offsetof(EntityPool, doubly) == offsetof(PoolHdr, doubly),
+               "entity_pool is not laid out as a PoolHdr");
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 6, "the wheel codes are not four consecutive u16");
 
 static s32 pp_rand(void)
@@ -61,15 +58,11 @@ static s32 puff_handle(const EffectEntity *puff)
     return (s32)(((u32)(u16)puff->handle_hi << 16) | (u16)puff->index);
 }
 
-/* frees the puff's scene node and returns it to the pool */
+/* frees the puff's scene node and returns it to the pool (entity_pool has the members of a PoolHdr, a puff starts with the link of a PoolNode) */
 static void puff_remove(EffectEntity *puff)
 {
-    Pool pool = { entity_pool.doubly, (PoolNode *)entity_pool.active, (PoolNode *)entity_pool.free };
-
     scene_node_free(puff->index, 0, 0);
-    pp_pool_node_remove(&pool, (PoolNode *)puff);
-    entity_pool.active = (EffectEntity *)pool.active;
-    entity_pool.free = (EffectEntity *)pool.free;
+    pp_pool_node_remove((PoolHdr *)&entity_pool, (PoolNode *)puff);
 }
 
 void pp_car_effect_entities_update(void)
