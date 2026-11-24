@@ -12,7 +12,6 @@
  */
 #ifndef MUSYX_HOOKS_H
 #define MUSYX_HOOKS_H
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 

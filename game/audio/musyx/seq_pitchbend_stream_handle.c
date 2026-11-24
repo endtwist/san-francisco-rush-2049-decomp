@@ -12,61 +12,56 @@
 #include "musyx_native.h"
 #include "musyx.h"
 
-
 void pp_seq_pitchbend_stream_handle(void)
 {
     SequenceContext *context = seq.current_context;
     s32 i;
     for (i = 0; i < MX_COUNT(context->track_pitch_stream); i++) {
-        u8 done = 0;
         MX_CHECK(i, context->track_pitch_stream);
-        if (context->track_pitch_stream[i] != NULL) {
-            do {
-                const u8 *stream = (const u8 *)context->track_pitch_stream[i];
-                u8 first = stream[0];
-                u8 second = stream[1];
-                if (first == 128 && second == 0) {
-                    context->track_pitch_stream[i] = NULL;
-                    done = 1;
-                } else {
-                    u32 now = (u32)context->track_whole[i] + context->half120;
-                    u16 increment;
-                    s32 width;
-                    u32 deadline;
-                    if (first & 0x80) {
-                        increment = (u16)(((first & 0x7F) << 8) | second);
-                        width = 2;
-                    } else {
-                        increment = first;
-                        width = 1;
-                    }
-                    deadline = context->track_pitch_time[i] + increment;
-                    if (now >= deadline) {
-                        s16 change;
-                        context->track_pitch_stream[i] = (u8 *)context->track_pitch_stream[i] + width;
-                        context->track_pitch_time[i] = deadline;
-                        stream = (const u8 *)context->track_pitch_stream[i];
-                        first = stream[0];
-                        second = stream[1];
-                        if (first & 0x80) {
-                            change = (s16)(((u32)first << 8) | second);
-                            change = (s16)((u16)change << 1);
-                            change = (s16)(change >> 1);
-                            context->track_pitch_stream[i] = (u8 *)context->track_pitch_stream[i] + 2;
-                        } else {
-                            change = first;
-                            change = (s16)((u16)change << 9);
-                            change = (s16)(change >> 9);
-                            context->track_pitch_stream[i] = (u8 *)context->track_pitch_stream[i] + 1;
-                        }
-                        context->track_pitch_value[i] = (u16)(context->track_pitch_value[i] + change);
-                        pp_inpSetMidiCtrl(128, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_pitch_value[i] >> 7));
-                        pp_inpSetMidiCtrl(129, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_pitch_value[i] & 0x7F));
-                    } else {
-                        done = 1;
-                    }
-                }
-            } while (!done);
+        while (context->track_pitch_stream[i] != NULL) {
+            const u8 *stream = (const u8 *)context->track_pitch_stream[i];
+            u8 first = stream[0];
+            u8 second = stream[1];
+            u32 now;
+            u16 increment;
+            s32 width;
+            u32 deadline;
+            s16 change;
+            if (first == 0x80 && second == 0) {
+                context->track_pitch_stream[i] = NULL;
+                break;
+            }
+            now = (u32)context->track_whole[i] + context->half120;
+            if (first & 0x80) {
+                increment = (u16)(((first & 0x7F) << 8) | second);
+                width = 2;
+            } else {
+                increment = first;
+                width = 1;
+            }
+            deadline = context->track_pitch_time[i] + increment;
+            if (now < deadline) {
+                break;
+            }
+            context->track_pitch_stream[i] = (u8 *)context->track_pitch_stream[i] + width;
+            context->track_pitch_time[i] = deadline;
+            stream = (const u8 *)context->track_pitch_stream[i];
+            first = stream[0];
+            second = stream[1];
+            if (first & 0x80) {
+                change = (s16)(((u32)first << 8) | second);
+                change = (s16)((u16)change << 1);
+                change = (s16)(change >> 1);
+                context->track_pitch_stream[i] = (u8 *)context->track_pitch_stream[i] + 2;
+            } else {
+                change = first;
+                change = (s16)((u16)change << 9);
+                change = (s16)(change >> 9);
+                context->track_pitch_stream[i] = (u8 *)context->track_pitch_stream[i] + 1;
+            }
+            context->track_pitch_value[i] = (u16)(context->track_pitch_value[i] + change);
+            pp_inpSetMidiCtrl(128, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_pitch_value[i] >> 7));
+            pp_inpSetMidiCtrl(129, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_pitch_value[i] & 0x7F));
         }
     }
 }

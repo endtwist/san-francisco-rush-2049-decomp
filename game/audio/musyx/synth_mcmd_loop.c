@@ -17,7 +17,7 @@ u8 pp_synth_mcmd_loop(VoiceState *state, MacroCommand *command)
 {
     u32 word0 = command->word0;
     u32 word1 = command->word1;
-    int again;                     /* the original's label `skip`: the code that either ends the loop or jumps back */
+    int again;                     /* the loop jumps back */
     if (state->loop68 == 0) {
         if ((u8)(word0 >> 16) & 1)
             state->loop68 = (u16)pp_rem_s32((u16)pp_sndRand(), (u16)(word1 >> 16));

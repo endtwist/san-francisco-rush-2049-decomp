@@ -34,7 +34,6 @@ static void *ai_ring_buffer(s32 i)
 void pp_hw_ai_thread(void *argument)
 {
     s32 i;
-    u32 stop;
     OSMesg message = NULL;
     const u8 *event;
     (void)argument;
@@ -55,8 +54,7 @@ void pp_hw_ai_thread(void *argument)
     osWritebackDCache(ai_ring_buffer(0), hw.ai_buffer_count * AI_BUFFER_BYTES);
     hw.ai_playing_index = 0;
     osAiSetNextBuffer(ai_ring_buffer(0), AI_BUFFER_BYTES);
-    stop = 0;
-    do {
+    for (;;) {
         osRecvMesg(nat_queue(NAT_Q_AI_EVENT), &message, OS_MESG_BLOCK);
         if (hw.ai_paused == 0) {
             event = (const u8 *)message;
@@ -67,9 +65,8 @@ void pp_hw_ai_thread(void *argument)
                 osAiSetNextBuffer(ai_ring_buffer(hw.ai_playing_index), AI_BUFFER_BYTES);
                 break;
             case 255:
-                stop = 1;
-                break;
+                return;
             }
         }
-    } while (stop == 0);
+    }
 }
