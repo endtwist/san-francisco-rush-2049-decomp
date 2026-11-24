@@ -299,3 +299,11 @@ game/frontend/ui_fill_rect.c	dc-direct: 0x80086A50=frontend/ui_draw_mode_set.c, 
 game/frontend/results_order_build.c	dc-direct: 0x800D2128=hud/time_to_digits.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
 game/frontend/pause_panel_clear.c	dc-direct: 0x800B358C=hud/RemoveBlit.c, 0x800B45BC=audio/ui_boxes_release_all.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
 game/audio/results_menu_close.c	dc-direct: 0x800B358C=hud/RemoveBlit.c, 0x800B45BC=audio/ui_boxes_release_all.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/audio/audio_options_anim.c	dc-direct: 0x8008B0D8=render/scene_node_show.c, 0x8008B32C=math/mat3_scale.c, 0x8008D870=render/scene_node_tex_set.c, 0x800B24EC=hud/MBOX_FindTexture_Err.c, 0x800B5898=math/mat3_tilt_x.c, 0x800B5940=math/mat3_turn_z.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/gfx_frame_begin.c	dc-include: "dc_g3.h"
+game/frontend/gfx_frame_begin.c	dc-pre: dc_frame_blocks();   (the frame display-list blocks are native objects: registered at the addresses taskrec[i].commands holds, the appended commands written back into the image: dc_g3.h)
+game/frontend/res_record_find_by_name.c	dc-inline: 0x80092C58, 0x80092DCC   (bsearch and strncpy: the native code searches and copies the name itself, so the reference of a perturbed variant runs them for real too)
+game/frontend/options_menu_setup.c	dc-inline: 0x80007C68   (memcpy: the native code copies directly, so the reference of a perturbed variant runs it for real too)
+game/render/video_options_draw.c	dc-inline: 0x80007C68   (memcpy: the native code copies directly, so the reference of a perturbed variant runs it for real too)
+game/objects/video_options_screen_setup.c	dc-inline: 0x80007C68   (memcpy: the native code copies directly, so the reference of a perturbed variant runs it for real too)
+game/frontend/postrace_screen_draw.c	dc-inline: 0x80004990   (sprintf: the native code formats the rank text itself, so the reference of a perturbed variant runs it for real too)

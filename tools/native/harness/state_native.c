@@ -16,8 +16,12 @@
 #include "dc_iface.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
+#include "native/nat_queues.h"
 
 const int dc_native_identity = 0;
+
+/* a function's step after the native state is written back into the image (dc-pre statements set it: dc_g3.h dc_frame_blocks) */
+void (*dc_export_hook)(u8 *rdram);
 
 /* ---- the host locks ------------------------------------------------------------------------------------------------------------------------
  * The input lock and the serial interface lock (Controller Pak, controllers, rumble) are host queues (nat_host.c), not members of the native state; the original kept
@@ -25,7 +29,16 @@ const int dc_native_identity = 0;
  * queue words of a case are mirrored: dc_native_prepare sets the host queue to the entry words the recorded call touched, and dc_native_export writes validCount and
  * first back to the image when the function changed them. */
 typedef struct { u32 n64; OSMesgQueue *(*get)(void); s32 valid, first; int snap; } DcLock;
-static DcLock dc_locks[] = { { 0x801497D0u, nat_si_queue }, { 0x801497A8u, nat_input_lock } };
+/* the audio task reply queue, which the menu code takes as a lock (sync_acquire_menu): a host queue that the game creates at start-up */
+static OSMesgQueue *dc_audio_reply_queue(void)
+{
+    OSMesgQueue *q = nat_queue(NAT_Q_AUDIO_REPLY);
+
+    if (q->msgCount == 0)
+        nat_queue_create(NAT_Q_AUDIO_REPLY);
+    return q;
+}
+static DcLock dc_locks[] = { { 0x801497D0u, nat_si_queue }, { 0x801497A8u, nat_input_lock }, { 0x80152750u, dc_audio_reply_queue } };
 #define DC_NLOCKS (sizeof dc_locks / sizeof dc_locks[0])
 static void dc_img_wr32(u8 *rdram, u32 n64, u32 v)
 {
@@ -52,6 +65,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
         if (q->validCount != l->valid) dc_img_wr32(rdram, l->n64 + 8, (u32)q->validCount);
         if (q->first != l->first) dc_img_wr32(rdram, l->n64 + 0xC, (u32)q->first);
     }
+    if (dc_export_hook) dc_export_hook(rdram);
 }
 
 void dc_native_patch(const u32 *phys, const u32 *val, int n) { nat_patch_words(phys, val, n); }

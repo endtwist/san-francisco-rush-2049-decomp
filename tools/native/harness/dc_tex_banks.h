@@ -40,8 +40,10 @@ static inline void dc_texture_banks_prepare(void)
         s32 count = texture_tabs[slot].count;
         NlTexture *host;
 
-        if (texture_tabs[slot].first == NULL || count <= 0 || count > 8192 || nat_obj_n64(texture_tabs[slot].first) != 0)
+        if (texture_tabs[slot].first == NULL || count > 8192 || nat_obj_n64(texture_tabs[slot].first) != 0)
             continue;
+        if (count < 4)
+            count = 4;      /* a bank whose count word the call did not read still holds the page textures a font refresh names (at most 4); entries the call did not read are zero */
         n64 = nat_map_n64(texture_tabs[slot].first);
         host = (NlTexture *)calloc((size_t)count, sizeof *host);
         for (i = 0; i < (u32)count; i++) {
