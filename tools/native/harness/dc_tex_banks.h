@@ -16,6 +16,7 @@
 #define DC_TEXTURE_ENTRY_N64 0x24u
 
 int dc_case_exit_word(u32 n64, u32 *val);
+int dc_case_kid_result(u32 addr, u32 n, u32 *ret);
 
 /* the host array of `count` directory entries at n64, decoded from the words of the case (once for an address), registered in the address map as an array of
  * 0x24-byte records */
@@ -112,6 +113,17 @@ static inline NlTexture *dc_texture_entry(u32 n64)
     host->spare = nt_rd32(n64 + 0x20);
     nat_foreign_add(n64, DC_TEXTURE_ENTRY_N64, host, (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture entry");
     return host;
+}
+
+/* the directory entries the answered calls of a texture lookup (callee) returned: made as host entries from the words of the case, so the pointer the answer
+ * carries (dc-answer-ptr) is the object at the recorded address */
+static inline void dc_answered_texture_entries(u32 callee)
+{
+    u32 ret, n;
+
+    for (n = 0; dc_case_kid_result(callee, n, &ret); n++)
+        if (ret != 0)
+            (void)dc_texture_entry(ret);
 }
 
 /* the info of every blit of the pool that names a directory entry becomes the host entry */

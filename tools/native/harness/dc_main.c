@@ -185,6 +185,16 @@ int dc_case_exit_word(u32 n64, u32 *val)
     return 0;
 }
 
+/* The result of the n-th recorded call of the callee at `addr` (1 when the case recorded such a call): for dc-pre statements that make the object an answered
+ * callee returns a pointer to. */
+int dc_case_kid_result(u32 addr, u32 n, u32 *ret)
+{
+    if (!cur) return 0;
+    for (u32 k = 0; k < cur->nk; k++)
+        if (cur->kid[k].addr == addr && n-- == 0) { *ret = cur->kid[k].ri; return 1; }
+    return 0;
+}
+
 /* A word of the memory the original held but did not read, which the native model needs (a count that sizes an object the model makes from the words: the
  * recorded call touched only what the original read). The word becomes part of the entry image and of the native state, so it is no stray write; dc-pre
  * statements call it (harness/dc_font.h). */
