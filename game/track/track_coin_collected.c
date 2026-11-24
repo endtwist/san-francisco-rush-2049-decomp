@@ -13,7 +13,7 @@
  * coins offset in a block). A slot that has no object or no block (the original read through address 0) is a
  * fault; a reference record without a data link returns 1 on the track branch.
  *
- * ROM: 0x800F7A98 (392 bytes)
+ * ROM: 0x800F7A98 (392 bytes)  track_coin_collected_of_player
  */
 #include "native/types.h"
 #include "native/nat_idx.h"

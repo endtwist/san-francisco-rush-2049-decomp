@@ -10,7 +10,7 @@
  * and the face basis are locals of the probe. The polygon found is a CollPoly (trk_surface_probe_poly). The four position tries are a loop; the
  * position is moved by the same adds and subtracts in the same order.
  *
- * ROM: 0x800C4200 (1232 bytes)
+ * ROM: 0x800C4200 (1232 bytes)  trk_surface_probe_poly
  */
 #include "native/types.h"
 #include "physics/contact_native.h"

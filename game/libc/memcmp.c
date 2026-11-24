@@ -9,9 +9,9 @@
  */
 #include "native/types.h"
 
-s32 libc_memcmp(const u8 *left, const u8 *right, s32 count);
+s32 pp_memcmp(const u8 *left, const u8 *right, s32 count);
 
-s32 libc_memcmp(const u8 *left, const u8 *right, s32 count)
+s32 pp_memcmp(const u8 *left, const u8 *right, s32 count)
 {
     if (count != 0) {
         do {
