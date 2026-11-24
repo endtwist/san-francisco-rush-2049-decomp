@@ -35,7 +35,7 @@ dataInsertSDir	audio/musyx/dataInsertSDir.c	0x8001605C	B1	types.h	NOTRUN	not run
 dataRemoveCurve	audio/musyx/dataRemoveCurve.c	0x80015F28	B1	types.h	NOTRUN	not run on this tree
 dataRemoveKeymap	audio/musyx/dataRemoveKeymap.c	0x800158D8	B1	types.h	NOTRUN	not run on this tree
 dataRemoveLayer	audio/musyx/dataRemoveLayer.c	0x80015C0C	B1	types.h	NOTRUN	not run on this tree
-dataRemoveMacro	audio/musyx/dataRemoveMacro.c	0x80016998	B1	types.h	NOTRUN	not run on this tree
+dataRemoveMacro	audio/musyx/dataRemoveMacro.c	0x80016998	B1	types.h	FAIL	2 of 74 cases failed
 dataRemoveSampleReference	audio/musyx/dataRemoveSampleReference.c	0x800163A8	B1	types.h	NOTRUN	not run on this tree
 hwBreak	audio/musyx/hwBreak.c	0x80014AF0	B1	types.h	NOTRUN	not run on this tree
 hwGetPos	audio/musyx/hwGetPos.c	0x80014C18	B1	types.h	NOTRUN	not run on this tree
@@ -93,7 +93,7 @@ snd_group_insert_curves	audio/musyx/snd_group_insert_curves.c	0x80014F80	B2	type
 snd_group_insert_fx	audio/musyx/snd_group_insert_fx.c	0x80015318	B2	types.h	NOTRUN	not run on this tree
 snd_group_insert_keymaps	audio/musyx/snd_group_insert_keymaps.c	0x80014FEC	B2	types.h	NOTRUN	not run on this tree
 snd_group_insert_layers	audio/musyx/snd_group_insert_layers.c	0x80015058	B2	types.h	NOTRUN	not run on this tree
-snd_group_insert_macros	audio/musyx/snd_group_insert_macros.c	0x80014F14	B2	types.h	NOTRUN	not run on this tree
+snd_group_insert_macros	audio/musyx/snd_group_insert_macros.c	0x80014F14	B2	types.h	FAIL	5 of 5 cases failed
 snd_group_insert_sdir	audio/musyx/snd_group_insert_sdir.c	0x80015228	B2	types.h	NOTRUN	not run on this tree
 snd_group_remove_curves	audio/musyx/snd_group_remove_curves.c	0x80015120	B2	types.h	NOTRUN	not run on this tree
 snd_group_remove_keymaps	audio/musyx/snd_group_remove_keymaps.c	0x80015178	B2	types.h	NOTRUN	not run on this tree
@@ -160,7 +160,7 @@ voiceKillSound	audio/musyx/voiceKillSound.c	0x8001FA18	B3	types.h	NOTRUN	not run
 voiceRemovePriority	audio/musyx/voiceRemovePriority.c	0x8001EE9C	B3	types.h	NOTRUN	not run on this tree
 voiceResetLastStarted	audio/musyx/voiceResetLastStarted.c	0x80021844	B3	types.h	NOTRUN	not run on this tree
 voiceSetLastStarted	audio/musyx/voiceSetLastStarted.c	0x800217E4	B3	types.h	NOTRUN	not run on this tree
-voiceSetPriority	audio/musyx/voiceSetPriority.c	0x8001EF8C	B3	types.h	NOTRUN	not run on this tree
+voiceSetPriority	audio/musyx/voiceSetPriority.c	0x8001EF8C	B3	types.h	FAIL	21 of 469 cases failed
 voice_free_list_init	audio/musyx/voice_free_list_init.c	0x8001F7EC	B3	types.h	NOTRUN	not run on this tree
 records_remove_owner	audio/records_remove_owner.c	0x80094A54	B3	types.h	NOTRUN	not run on this tree
 res_palette_find	audio/res_palette_find.c	0x800B0F68	B3	types.h	NOTRUN	not run on this tree
@@ -184,7 +184,7 @@ car_visuals_hide	render/car_visuals_hide.c	0x800B1F30	B4	types.h	NOTRUN	not run 
 display_list_traverse	render/display_list_traverse.c	0x800963E8	B4	types.h	NOTRUN	not run on this tree
 dl_relocate	render/dl_relocate.c	0x80096734	B4	types.h	NOTRUN	not run on this tree
 dl_tri_winding_flip	render/dl_tri_winding_flip.c	0x8008AD6C	B4	types.h	NOTRUN	not run on this tree
-dl_vtx_records_mark	render/dl_vtx_records_mark.c	0x800966D8	B4	types.h	NOTRUN	not run on this tree
+dl_vtx_records_mark	render/dl_vtx_records_mark.c	0x800966D8	B4	types.h	PASS	261 cases
 mat3_rows_rotate_y	render/mat3_rows_rotate_y.c	0x8009EB10	B4	types.h	NOTRUN	not run on this tree
 model_bbox_vertices	render/model_bbox_vertices.c	0x800A7E10	B4	types.h	NOTRUN	not run on this tree
 model_part_set	render/model_part_set.c	0x8008B000	B4	types.h	NOTRUN	not run on this tree
@@ -238,12 +238,12 @@ find_best_gear	physics/find_best_gear.c	0x800E313C	B5	types.h	NOTRUN	not run on 
 impact_point_record	physics/impact_point_record.c	0x800DED78	B5	types.h	NOTRUN	not run on this tree
 init_collision	physics/init_collision.c	0x800D0810	B5	types.h	NOTRUN	not run on this tree
 player_xform_table_clear	physics/player_xform_table_clear.c	0x800B90F8	B5	types.h	NOTRUN	not run on this tree
-segment_midpoint_store	physics/segment_midpoint_store.c	0x800AF844	B5	types.h	NOTRUN	not run on this tree
+segment_midpoint_store	physics/segment_midpoint_store.c	0x800AF844	B5	types.h	PASS	850 cases
 skid_quad_init	physics/skid_quad_init.c	0x800AF8C0	B5	types.h	NOTRUN	not run on this tree
 split_views_setup_2p_narrow	physics/split_views_setup_2p_narrow.c	0x800A6BE4	B5	types.h	NOTRUN	not run on this tree
 steer_constants	physics/steer_constants.c	0x800D0894	B5	types.h	NOTRUN	not run on this tree
 tire_constants	physics/tire_constants.c	0x800D08E4	B5	types.h	NOTRUN	not run on this tree
-tire_desc_copy	physics/tire_desc_copy.c	0x800D09E8	B5	types.h	NOTRUN	not run on this tree
+tire_desc_copy	physics/tire_desc_copy.c	0x800D09E8	B5	types.h	PASS	8 cases
 transmission	physics/transmission.c	0x800E2C70	B5	types.h	NOTRUN	not run on this tree
 whatslips	physics/whatslips.c	0x800E2AC4	B5	types.h	NOTRUN	not run on this tree
 wheel_surface_flags_update	physics/wheel_surface_flags_update.c	0x800E7FA0	B5	types.h	NOTRUN	not run on this tree
@@ -262,17 +262,17 @@ UpdateActiveObjects	objects/UpdateActiveObjects.c	0x800F733C	B6	types.h	NOTRUN	n
 controller_and_player_input_clear	objects/controller_and_player_input_clear.c	0x800B6138	B6	types.h	NOTRUN	not run on this tree
 dl_image_addrs_rebase	objects/dl_image_addrs_rebase.c	0x80096A00	B6	types.h	NOTRUN	not run on this tree
 view_record_pos_to_player_node	objects/view_record_pos_to_player_node.c	0x800B80C8	B6	types.h	NOTRUN	not run on this tree
-path_dist_to_section	track/path_dist_to_section.c	0x800D2A74	B6	types.h	NOTRUN	not run on this tree
-path_nearest_point	track/path_nearest_point.c	0x800D2C10	B6	types.h	NOTRUN	not run on this tree
-path_nearest_point_set	track/path_nearest_point_set.c	0x800C4CF8	B6	types.h	NOTRUN	not run on this tree
+path_dist_to_section	track/path_dist_to_section.c	0x800D2A74	B6	types.h	NOCASES	no call in the recorded sessions
+path_nearest_point	track/path_nearest_point.c	0x800D2C10	B6	types.h	PASS	10 cases
+path_nearest_point_set	track/path_nearest_point_set.c	0x800C4CF8	B6	types.h	PASS	4 cases
 path_point_next	track/path_point_next.c	0x800B9338	B6	types.h	NOTRUN	not run on this tree
 path_point_prev	track/path_point_prev.c	0x800DC080	B6	types.h	NOTRUN	not run on this tree
-path_pos_advance	track/path_pos_advance.c	0x800D2928	B6	types.h	NOTRUN	not run on this tree
-road_graph_nearest	track/road_graph_nearest.c	0x800B9B64	B6	types.h	NOTRUN	not run on this tree
-road_node_walk_check	track/road_node_walk_check.c	0x800B98D8	B6	types.h	NOTRUN	not run on this tree
-text_style_reset	track/text_style_reset.c	0x800EDCE8	B6	types.h	NOTRUN	not run on this tree
+path_pos_advance	track/path_pos_advance.c	0x800D2928	B6	types.h	PASS	18 cases
+road_graph_nearest	track/road_graph_nearest.c	0x800B9B64	B6	types.h	NOCASES	no call in the recorded sessions
+road_node_walk_check	track/road_node_walk_check.c	0x800B98D8	B6	types.h	NOCASES	no call in the recorded sessions
+text_style_reset	track/text_style_reset.c	0x800EDCE8	B6	types.h	FAIL	120 of 155 cases failed
 track_point_list_advance	track/track_point_list_advance.c	0x800B9284	B6	types.h	NOTRUN	not run on this tree
-trk_grid_descend	track/trk_grid_descend.c	0x800AC9BC	B6	types.h	NOTRUN	not run on this tree
+trk_grid_descend	track/trk_grid_descend.c	0x800AC9BC	B6	types.h	PASS	89 cases
 trk_lerp3	track/trk_lerp3.c	0x800ACBC4	B6	types.h	NOTRUN	not run on this tree
 trk_polylist_decode	track/trk_polylist_decode.c	0x800ADCE0	B6	types.h	NOTRUN	not run on this tree
 trk_rot01	track/trk_rot01.c	0x800AD090	B6	types.h	NOTRUN	not run on this tree
@@ -288,7 +288,7 @@ screen_point_lists_scroll	frontend/screen_point_lists_scroll.c	0x800FC9F8	B7	typ
 text_byte_len	frontend/text_byte_len.c	0x800B66B0	B7	types.h	NOTRUN	not run on this tree
 text_char_count	frontend/text_char_count.c	0x800BE744	B7	types.h	NOTRUN	not run on this tree
 text_line_height	frontend/text_line_height.c	0x800B3F50	B7	types.h	NOTRUN	not run on this tree
-text_spacing_set	frontend/text_spacing_set.c	0x800B41C0	B7	types.h	NOTRUN	not run on this tree
+text_spacing_set	frontend/text_spacing_set.c	0x800B41C0	B7	types.h	PASS	27 cases
 text_strcat	frontend/text_strcat.c	0x800BE4F0	B7	types.h	NOTRUN	not run on this tree
 text_strcpy	frontend/text_strcpy.c	0x800BE6A4	B7	types.h	NOTRUN	not run on this tree
 ui_clip_rect_set	frontend/ui_clip_rect_set.c	0x8008A3E4	B7	types.h	NOTRUN	not run on this tree
@@ -296,7 +296,7 @@ stunt_detect_endo	modes/stunt_detect_endo.c	0x800C220C	B7	types.h	NOTRUN	not run
 stunt_detect_roll	modes/stunt_detect_roll.c	0x800C2944	B7	types.h	NOTRUN	not run on this tree
 stunt_detect_wheelie	modes/stunt_detect_wheelie.c	0x800C2004	B7	types.h	NOTRUN	not run on this tree
 text_char_spacing_set	modes/text_char_spacing_set.c	0x800ED764	B7	types.h	NOTRUN	not run on this tree
-text_line_spacing_set	modes/text_line_spacing_set.c	0x800ED7B4	B7	types.h	NOTRUN	not run on this tree
+text_line_spacing_set	modes/text_line_spacing_set.c	0x800ED7B4	B7	types.h	PASS	6 cases
 car_slot_nodes_init	save/car_slot_nodes_init.c	0x800AF690	B7	types.h	NOTRUN	not run on this tree
 code_bits_checksum	save/code_bits_checksum.c	0x800DC120	B7	types.h	NOTRUN	not run on this tree
 code_bits_write	save/code_bits_write.c	0x800DC1AC	B7	types.h	NOTRUN	not run on this tree
@@ -312,7 +312,7 @@ pak_insert_poll	save/pak_insert_poll.c	0x800A43FC	B7	types.h	NOTRUN	not run on t
 pak_is_disabled	save/pak_is_disabled.c	0x8008A6A4	B7	types.h	NOTRUN	not run on this tree
 pak_note_link	save/pak_note_link.c	0x800A2D0C	B7	types.h	NOTRUN	not run on this tree
 pak_port_dirty_refresh	save/pak_port_dirty_refresh.c	0x800A1BB4	B7	types.h	NOTRUN	not run on this tree
-pak_present_get	save/pak_present_get.c	0x800A361C	B7	types.h	NOTRUN	not run on this tree
+pak_present_get	save/pak_present_get.c	0x800A361C	B7	types.h	PASS	15 cases
 pak_state_byte5_get	save/pak_state_byte5_get.c	0x800A35F8	B7	types.h	NOTRUN	not run on this tree
 pak_state_byte6_get	save/pak_state_byte6_get.c	0x80094FC4	B7	types.h	NOTRUN	not run on this tree
 pak_state_reset	save/pak_state_reset.c	0x800A3724	B7	types.h	NOTRUN	not run on this tree
@@ -325,10 +325,10 @@ blit_slot_crop_set	input/blit_slot_crop_set.c	0x80094E00	B8	types.h	NOTRUN	not r
 blit_slot_data_set	input/blit_slot_data_set.c	0x80094DB0	B8	types.h	NOTRUN	not run on this tree
 blit_slot_flip_flag_set	input/blit_slot_flip_flag_set.c	0x80094D68	B8	types.h	NOTRUN	not run on this tree
 car_controls	input/car_controls.c	0x800E681C	B8	types.h	NOTRUN	not run on this tree
-car_impact_feedback	input/car_impact_feedback.c	0x800DEF68	B8	types.h	NOTRUN	not run on this tree
+car_impact_feedback	input/car_impact_feedback.c	0x800DEF68	B8	types.h	FAIL	4 of 607 cases failed
 car_pedal_input	input/car_pedal_input.c	0x800E6460	B8	types.h	NOTRUN	not run on this tree
 car_steer_input	input/car_steer_input.c	0x800E627C	B8	types.h	NOTRUN	not run on this tree
-ctrl_map_entry_valid	input/ctrl_map_entry_valid.c	0x800D8078	B8	types.h	NOTRUN	not run on this tree
+ctrl_map_entry_valid	input/ctrl_map_entry_valid.c	0x800D8078	B8	types.h	NOSRC	0x800D8078 (ctrl_map_entry_valid): the harness cannot generate the entry of ctrl_map_entry_valid (game/input/ctrl_map_entry_valid.c): the native function takes 2 parameters, the registry signature of the original has 1
 fe_screen_dispatch	input/fe_screen_dispatch.c	0x800FD238	B8	types.h	NOTRUN	not run on this tree
 frame_callbacks_run	input/frame_callbacks_run.c	0x800C9528	B8	types.h	NOTRUN	not run on this tree
 in_any_enable_get	input/in_any_enable_get.c	0x800DDF28	B8	types.h	NOTRUN	not run on this tree
@@ -344,7 +344,7 @@ interpolate	math/interpolate.c	0x800CFDEC	B8	types.h	NOTRUN	not run on this tree
 make_quat_from_uvs	math/make_quat_from_uvs.c	0x800D14F4	B8	types.h	NOTRUN	not run on this tree
 make_uvs_from_quat	math/make_uvs_from_quat.c	0x800CFE74	B8	types.h	NOTRUN	not run on this tree
 map_range_clamped	math/map_range_clamped.c	0x800F92C8	B8	types.h	NOTRUN	not run on this tree
-mat3_mul	math/mat3_mul.c	0x800BF780	B8	types.h	NOTRUN	not run on this tree
+mat3_mul	math/mat3_mul.c	0x800BF780	B8	types.h	PASS	53 cases
 mat3_rot02	math/mat3_rot02.c	0x800C40E8	B8	types.h	NOTRUN	not run on this tree
 mat3_rotate_x	math/mat3_rotate_x.c	0x80090F44	B8	types.h	NOTRUN	not run on this tree
 mat3_rotate_y	math/mat3_rotate_y.c	0x80090E9C	B8	types.h	NOTRUN	not run on this tree
@@ -367,7 +367,7 @@ frame_callback_add	boot/frame_callback_add.c	0x800B7438	B9	types.h	NOTRUN	not ru
 frame_callbacks_init	boot/frame_callbacks_init.c	0x800B73E4	B9	types.h	NOTRUN	not run on this tree
 memcmp	libc/memcmp.c	0x800A1910	B9	types.h	NOTRUN	not run on this tree
 strcat	libc/strcat.c	0x800A4770	B9	types.h	NOTRUN	not run on this tree
-strcmp	libc/strcmp.c	0x8008AD04	B9	types.h	NOTRUN	not run on this tree
+strcmp	libc/strcmp.c	0x8008AD04	B9	types.h	PASS	464 cases
 strcpy	libc/strcpy.c	0x800A473C	B9	types.h	NOTRUN	not run on this tree
 strncmp	libc/strncmp.c	0x800950AC	B9	types.h	NOTRUN	not run on this tree
 strncpy	libc/strncpy.c	0x80092DCC	B9	types.h	NOTRUN	not run on this tree
@@ -397,7 +397,7 @@ res_ensure_active	memory/res_ensure_active.c	0x800C9334	B9	types.h	NOTRUN	not ru
 res_models_mirror_apply	memory/res_models_mirror_apply.c	0x800965BC	B9	types.h	NOTRUN	not run on this tree
 res_slot_activate	memory/res_slot_activate.c	0x8009638C	B9	types.h	NOTRUN	not run on this tree
 res_slot_data_get	memory/res_slot_data_get.c	0x80096298	B9	types.h	NOTRUN	not run on this tree
-res_slot_find	memory/res_slot_find.c	0x80097694	B9	types.h	NOTRUN	not run on this tree
+res_slot_find	memory/res_slot_find.c	0x80097694	B9	types.h	PASS	414 cases
 res_slot_loaded_get	memory/res_slot_loaded_get.c	0x80092D80	B9	types.h	NOTRUN	not run on this tree
 res_slot_type_init	memory/res_slot_type_init.c	0x800972C4	B9	types.h	NOTRUN	not run on this tree
 slot_deactivate	memory/slot_deactivate.c	0x800AC840	B9	types.h	NOTRUN	not run on this tree
@@ -420,8 +420,8 @@ update_viewport	runtime/shims/gen/update_viewport.c	0x80001F2C	B9	types.h	NOTRUN
 music_start	audio/music_start.c	0x800979A0	U2-types-model	types.h	NOTRUN	not run on this tree
 lang_text_parse	frontend/lang_text_parse.c	0x800A4E58	U2-types-model	types.h	NOTRUN	not run on this tree
 scene_reset	render/scene_reset.c	0x800A5B3C	U2-types-model	types.h	NOTRUN	not run on this tree
-xform_alloc	render/xform_alloc.c	0x800A7D6C	U2-types-model	types.h	NOTRUN	not run on this tree
-crash_wreck_timer	crash/crash_wreck.c	0x800D138C	U3-handports	types.h	NOTRUN	not run on this tree
+xform_alloc	render/xform_alloc.c	0x800A7D6C	U2-types-model	types.h	FAIL	1 of 24 cases failed
+crash_wreck_timer	crash/crash_wreck.c	0x800D138C	U3-handports	types.h	FAIL	6 of 34 cases failed
 drivetrain	physics/drivetrain.c	0x800E32CC	U3-handports	types.h	NOTRUN	not run on this tree
 car_orientation_renormalize	physics/pa_flag_reset.c	0x800CF290	U3-handports	types.h	NOTRUN	not run on this tree
 engine	physics/pa_input_smooth.c	0x800E2F00	U3-handports	types.h	NOTRUN	not run on this tree
@@ -475,7 +475,7 @@ synth_mcmd_split_rnd	audio/musyx/synth_mcmd_split_rnd.c	0x80021DF8	U5-pointers-a
 synth_mcmd_split_vel	audio/musyx/synth_mcmd_split_vel.c	0x80021CDC	U5-pointers-audio-core	types.h	NOTRUN	not run on this tree
 synth_mcmd_trap_event	audio/musyx/synth_mcmd_trap_event.c	0x80021F08	U5-pointers-audio-core	types.h	NOTRUN	not run on this tree
 synth_mcmd_var_calc	audio/musyx/synth_mcmd_var_calc.c	0x80023BDC	U5-pointers-audio-core	types.h	NOTRUN	not run on this tree
-snd_layer_state_init	audio/snd_layer_state_init.c	0x800D54BC	U5-pointers-audio-core	types.h	NOTRUN	not run on this tree
+snd_layer_state_init	audio/snd_layer_state_init.c	0x800D54BC	U5-pointers-audio-core	types.h	NOSRC	0x800D54BC (snd_layer_state_init): the harness cannot generate the entry of pp_snd_layer_state_init (game/audio/snd_layer_state_init.c): parameter 0 (SndLayerRef): a record passed by value
 memmove	libc/memmove.c	0x800A47C0	U5-pointers-audio-core	types.h	NOTRUN	not run on this tree
 strstr	libc/strstr.c	0x800A464C	U5-pointers-audio-core	types.h	NOTRUN	not run on this tree
 mat3_copy	math/mat3_copy.c	0x8008D6B0	U5-pointers-audio-core	types.h	NOTRUN	not run on this tree
@@ -488,7 +488,7 @@ heap_block_alloc	memory/heap_block_alloc.c	0x80097384	U5-pointers-audio-core	typ
 heap_block_find	memory/heap_block_find.c	0x80095EF4	U5-pointers-audio-core	types.h	NOTRUN	not run on this tree
 heap_free	memory/heap_free.c	0x80095FD8	U5-pointers-audio-core	types.h	NOTRUN	not run on this tree
 heap_init	memory/heap_init.c	0x800E7B44	U5-pointers-audio-core	types.h	NOTRUN	not run on this tree
-gfx_lookat_build	camera/gfx_lookat_build.c	0x8009C5E0	U6-pointers-game-opaque	types.h	NOTRUN	not run on this tree
+gfx_lookat_build	camera/gfx_lookat_build.c	0x8009C5E0	U6-pointers-game-opaque	types.h	PASS	87 cases
 results_cell_box_draw	frontend/results_cell_box_draw.c	0x80100D5C	U6-pointers-game-opaque	types.h	NOTRUN	not run on this tree
 ui_box_move	frontend/ui_box_move.c	0x800B39BC	U6-pointers-game-opaque	types.h	NOTRUN	not run on this tree
 ui_dl_begin	frontend/ui_dl_begin.c	0x800A4934	U6-pointers-game-opaque	types.h	NOTRUN	not run on this tree
@@ -533,7 +533,7 @@ snd_voice_start	audio/snd_voice_start.c	0x80097AFC	audio-2	types.h	NOTRUN	not ru
 voice_is_active	audio/voice_is_active.c	0x800987E8	audio-2	types.h	NOTRUN	not run on this tree
 voices_stop_all	audio/voices_stop_all.c	0x800958B8	audio-2	types.h	NOTRUN	not run on this tree
 effect_node_alloc	objects/effect_node_alloc.c	0x80090284	battle-objects	types.h	NOTRUN	not run on this tree
-effect_node_free	objects/effect_node_free.c	0x8009079C	battle-objects	types.h	NOTRUN	not run on this tree
+effect_node_free	objects/effect_node_free.c	0x8009079C	battle-objects	types.h	PASS	232 cases
 effect_node_pool_init	objects/effect_node_pool_init.c	0x800B2BDC	battle-objects	types.h	NOTRUN	not run on this tree
 set_catchup	ai/set_catchup.c	0x800DE860	cars-ai-camera	types.h	NOTRUN	not run on this tree
 camera_list_clear	camera/camera_list_clear.c	0x800BB7F4	cars-ai-camera	types.h	NOTRUN	not run on this tree
@@ -542,7 +542,7 @@ view_float_tables_reset	camera/view_float_tables_reset.c	0x800FAEE4	cars-ai-came
 view_fog_get	camera/view_fog_get.c	0x800A7428	cars-ai-camera	types.h	NOTRUN	not run on this tree
 view_fog_set	camera/view_fog_set.c	0x800A7480	cars-ai-camera	types.h	NOTRUN	not run on this tree
 view_vec_clear	camera/view_vec_clear.c	0x800F8E90	cars-ai-camera	types.h	NOTRUN	not run on this tree
-blink_resurrecting_cars	cars/blink_resurrecting_cars.c	0x800CFCA8	cars-ai-camera	types.h	NOTRUN	not run on this tree
+blink_resurrecting_cars	cars/blink_resurrecting_cars.c	0x800CFCA8	cars-ai-camera	types.h	PASS	439 cases
 car_mass_scale_calc	cars/car_mass_scale_calc.c	0x800D0B14	cars-ai-camera	types.h	NOTRUN	not run on this tree
 car_respawn_start	cars/car_respawn_start.c	0x800C54F0	cars-ai-camera	types.h	NOTRUN	not run on this tree
 attract_demo_race	frontend/attract_demo_race.c	0x800FCDF8	frontend-1	types.h	NOTRUN	not run on this tree
@@ -569,14 +569,14 @@ text_color_set	frontend/text_color_set.c	0x800B74A0	frontend-4	types.h	NOTRUN	no
 text_depth_set	frontend/text_depth_set.c	0x800B65B4	frontend-4	types.h	NOTRUN	not run on this tree
 text_draw	frontend/text_draw.c	0x800B71D4	frontend-4	types.h	NOTRUN	not run on this tree
 text_font_set	frontend/text_font_set.c	0x800B4200	frontend-4	types.h	NOTRUN	not run on this tree
-text_mode_set	frontend/text_mode_set.c	0x800B669C	frontend-4	types.h	NOTRUN	not run on this tree
+text_mode_set	frontend/text_mode_set.c	0x800B669C	frontend-4	types.h	PASS	57 cases
 text_pulse_update	frontend/text_pulse_update.c	0x800947F0	frontend-4	types.h	NOTRUN	not run on this tree
 text_scale_get	frontend/text_scale_get.c	0x800BEA30	frontend-4	types.h	NOTRUN	not run on this tree
 text_shadow_set	frontend/text_shadow_set.c	0x800BEA3C	frontend-4	types.h	NOTRUN	not run on this tree
 text_style_defaults	frontend/text_style_defaults.c	0x800B6748	frontend-4	types.h	NOTRUN	not run on this tree
 ui_fade_apply	frontend/ui_fade_apply.c	0x8008A38C	frontend-4	types.h	NOTRUN	not run on this tree
 unl_any_circuit	unlocks/unl_any_circuit.c	0x800F7564	hud	types.h	NOTRUN	not run on this tree
-unl_any_track	unlocks/unl_any_track.c	0x800F7644	hud	types.h	NOTRUN	not run on this tree
+unl_any_track	unlocks/unl_any_track.c	0x800F7644	hud	types.h	PASS	53 cases
 unl_car_unlocked	unlocks/unl_car_unlocked.c	0x800F7620	hud	types.h	NOTRUN	not run on this tree
 unl_engine_unlocked	unlocks/unl_engine_unlocked.c	0x800F7604	hud	types.h	NOTRUN	not run on this tree
 unl_frame_unlocked	unlocks/unl_frame_unlocked.c	0x800F75B0	hud	types.h	NOTRUN	not run on this tree
@@ -644,7 +644,7 @@ sndMasterVolume	audio/musyx/sndMasterVolume.c	0x80020494	musyx	types.h	NOTRUN	no
 sndPitchUpOne	audio/musyx/sndPitchUpOne.c	0x8001E440	musyx	types.h	NOTRUN	not run on this tree
 sndQuit	audio/musyx/sndQuit.c	0x800109C0	musyx	types.h	NOTRUN	not run on this tree
 sndRand	audio/musyx/sndRand.c	0x8001E790	musyx	types.h	NOTRUN	not run on this tree
-sndSeqPlayEx	audio/musyx/sndSeqPlayEx.c	0x800156E8	musyx	types.h	NOTRUN	not run on this tree
+sndSeqPlayEx	audio/musyx/sndSeqPlayEx.c	0x800156E8	musyx	types.h	FAIL	20 of 20 cases failed
 sndSilence	audio/musyx/sndSilence.c	0x80020274	musyx	types.h	NOTRUN	not run on this tree
 sndVolume	audio/musyx/sndVolume.c	0x8002043C	musyx	types.h	NOTRUN	not run on this tree
 snd_fx_doppler	audio/musyx/snd_fx_doppler.c	0x8001FFA0	musyx	types.h	NOTRUN	not run on this tree
@@ -676,7 +676,7 @@ PointInBody	physics/PointInBody.c	0x800CEC8C	physics	types.h	NOTRUN	not run on t
 car_auto_clutch	physics/car_auto_clutch.c	0x800E5C9C	physics	types.h	NOTRUN	not run on this tree
 car_physics_pipeline	physics/car_physics_pipeline.c	0x800E2A64	physics	types.h	NOTRUN	not run on this tree
 controls	physics/controls.c	0x800E3430	physics	types.h	NOTRUN	not run on this tree
-downshift	physics/downshift.c	0x800E30AC	physics	types.h	NOTRUN	not run on this tree
+downshift	physics/downshift.c	0x800E30AC	physics	types.h	PASS	198 cases
 scene_node_create_for_views	physics/scene_node_create_for_views.c	0x800AB70C	physics	types.h	NOTRUN	not run on this tree
 sym	physics/sym.c	0x800E3724	physics	types.h	NOTRUN	not run on this tree
 tire_slip_factor_get	physics/tire_slip_factor_get.c	0x800D0AA0	physics	types.h	NOTRUN	not run on this tree
@@ -722,10 +722,10 @@ movcoll_disable_tag	physics/movcoll_disable_tag.c	0x800B2CB4	r2-B4	types.h	NOTRU
 movcoll_rotate	physics/movcoll_rotate.c	0x800BF838	r2-B4	types.h	NOTRUN	not run on this tree
 phys_contact_apply	physics/phys_contact_apply.c	0x800C36A0	r2-B4	types.h	NOTRUN	not run on this tree
 positions	physics/positions.c	0x800D0424	r2-B4	types.h	NOTRUN	not run on this tree
-road_graph_link_build	physics/road_graph_link_build.c	0x800B9D68	r2-B4	types.h	NOTRUN	not run on this tree
+road_graph_link_build	physics/road_graph_link_build.c	0x800B9D68	r2-B4	types.h	PASS	13 cases
 venue_ids_init_and_spawn	physics/venue_ids_init_and_spawn.c	0x800B338C	r2-B4	types.h	NOTRUN	not run on this tree
 hud_place_counter_draw	race/hud_place_counter_draw.c	0x80107AF4	r2-B4	types.h	NOTRUN	not run on this tree
-player_coin_count	race/player_coin_count.c	0x800B78F0	r2-B4	types.h	NOTRUN	not run on this tree
+player_coin_count	race/player_coin_count.c	0x800B78F0	r2-B4	types.h	FAIL	12 of 32 cases failed
 race_teardown	race/race_teardown.c	0x800D5A04	r2-B4	types.h	NOTRUN	not run on this tree
 update_game_data	cars/update_game_data.c	0x800E847C	r2-B5	types.h	NOTRUN	not run on this tree
 update_resurrecting_car	cars/update_resurrecting_car.c	0x800D000C	r2-B5	types.h	NOTRUN	not run on this tree
@@ -735,16 +735,16 @@ car_shadow_quad_update	objects/car_shadow_quad_update.c	0x8008D120	r2-B5	types.h
 explosion_ring_update	objects/explosion_ring_update.c	0x80090B68	r2-B5	types.h	NOTRUN	not run on this tree
 stat_race_end	race/stat_race_end.c	0x800FE4AC	r2-B5	types.h	NOTRUN	not run on this tree
 stat_race_update	race/stat_race_update.c	0x800FE5B0	r2-B5	types.h	NOTRUN	not run on this tree
-coll_quad_find	track/coll_quad_find.c	0x800ACA9C	r2-B5	types.h	NOTRUN	not run on this tree
-fPathInterp	track/fPathInterp.c	0x800ACC18	r2-B5	types.h	NOTRUN	not run on this tree
+coll_quad_find	track/coll_quad_find.c	0x800ACA9C	r2-B5	types.h	PASS	89 cases
+fPathInterp	track/fPathInterp.c	0x800ACC18	r2-B5	types.h	PASS	90 cases
 frame_event_dispatch	track/frame_event_dispatch.c	0x800EE5DC	r2-B5	types.h	NOTRUN	not run on this tree
 frame_task_submit	track/frame_task_submit.c	0x800EDACC	r2-B5	types.h	NOTRUN	not run on this tree
-gate_road_cross_find	track/gate_road_cross_find.c	0x800BA61C	r2-B5	types.h	NOTRUN	not run on this tree
-road_tables_init	track/road_tables_init.c	0x800AB638	r2-B5	types.h	NOTRUN	not run on this tree
+gate_road_cross_find	track/gate_road_cross_find.c	0x800BA61C	r2-B5	types.h	PASS	31 cases
+road_tables_init	track/road_tables_init.c	0x800AB638	r2-B5	types.h	PASS	7 cases
 sync_maxpath_to_checkpoint	track/sync_maxpath_to_checkpoint.c	0x800A133C	r2-B5	types.h	NOTRUN	not run on this tree
-trk_poly_test	track/trk_poly_test.c	0x800C3AD0	r2-B5	types.h	NOTRUN	not run on this tree
+trk_poly_test	track/trk_poly_test.c	0x800C3AD0	r2-B5	types.h	FAIL	104 of 111 cases failed
 trk_seg_local	track/trk_seg_local.c	0x800ACB74	r2-B5	types.h	NOTRUN	not run on this tree
-AnimateDot	hud/AnimateDot.c	0x80109A60	r2-B6	types.h	NOTRUN	not run on this tree
+AnimateDot	hud/AnimateDot.c	0x80109A60	r2-B6	types.h	FAIL	287 of 306 cases failed
 AnimateRadar	hud/AnimateRadar.c	0x80108DA8	r2-B6	types.h	NOTRUN	not run on this tree
 AnimateTach	hud/AnimateTach.c	0x800EF62C	r2-B6	types.h	NOTRUN	not run on this tree
 AnimateTraffic	hud/AnimateTraffic.c	0x80108F40	r2-B6	types.h	NOTRUN	not run on this tree
@@ -793,10 +793,10 @@ inflate_io_wait	inflate/inflate_io_wait.c	0x80004A10	r2-B9	types.h	NOTRUN	not ru
 input_init	input/input_init.c	0x800E7038	r2-B9	types.h	NOTRUN	not run on this tree
 pad_process	input/pad_process.c	0x800E7134	r2-B9	types.h	NOTRUN	not run on this tree
 rumble_init_all	input/rumble_init_all.c	0x800A13E8	r2-B9	types.h	NOTRUN	not run on this tree
-trk_poly_segment_test	input/trk_poly_segment_test.c	0x800AD734	r2-B9	types.h	NOTRUN	not run on this tree
+trk_poly_segment_test	input/trk_poly_segment_test.c	0x800AD734	r2-B9	types.h	NOSRC	0x800AD734 (trk_poly_segment_test): the harness cannot generate the entry of pp_trk_poly_segment_test (game/input/trk_poly_segment_test.c): the native function takes 11 parameters, the registry signature of the original has 9
 dma_list_next	memory/dma_list_next.c	0x8008ABE4	r2-B9	types.h	NOTRUN	not run on this tree
-event_post	memory/event_post.c	0x800D197C	r2-B9	types.h	NOTRUN	not run on this tree
-game_load_overlay	memory/game_load_overlay.c	0x800A11E4	r2-B9	types.h	NOTRUN	not run on this tree
+event_post	memory/event_post.c	0x800D197C	r2-B9	types.h	NOSRC	0x800D197C (event_post): the harness cannot generate the entry of pp_event_post (game/memory/event_post.c): a variadic parameter
+game_load_overlay	memory/game_load_overlay.c	0x800A11E4	r2-B9	types.h	NOSRC	0x800A11E4 (game_load_overlay): the harness cannot generate the entry of pp_game_load_overlay (game/memory/game_load_overlay.c): the native function takes 6 parameters, the registry signature of the original has 8
 heap_alloc	memory/heap_alloc.c	0x80097470	r2-B9	types.h	NOTRUN	not run on this tree
 heap_block_relocate	memory/heap_block_relocate.c	0x800CB9D0	r2-B9	types.h	NOTRUN	not run on this tree
 heap_block_size	memory/heap_block_size.c	0x8009731C	r2-B9	types.h	NOTRUN	not run on this tree
@@ -806,15 +806,15 @@ heap_system_init	memory/heap_system_init.c	0x800E7D0C	r2-B9	types.h	NOTRUN	not r
 overlay_b_load	memory/overlay_b_load.c	0x800A1244	r2-B9	types.h	NOTRUN	not run on this tree
 res_release_by_id	memory/res_release_by_id.c	0x800A4AC4	r2-B9	types.h	NOTRUN	not run on this tree
 resource_alloc_init	memory/resource_alloc_init.c	0x8010FC80	r2-B9	types.h	NOTRUN	not run on this tree
-title_pos_calc	boot/title_pos_calc.c	0x800A6244	r2-U1-platform-handports	types.h	NOTRUN	not run on this tree
+title_pos_calc	boot/title_pos_calc.c	0x800A6244	r2-U1-platform-handports	types.h	FAIL	126 of 294 cases failed
 race_road_next	race/race_road_next.c	0x800B9F60	r2-U1-platform-handports	types.h	NOTRUN	not run on this tree
 heap_compact	memory/heap_compact.c	0x800A51E0	r2-U2-types-model	types.h	NOTRUN	not run on this tree
 list_remove	memory/list_remove.c	0x8009211C	r2-U2-types-model	types.h	NOTRUN	not run on this tree
 lookup_with_output	memory/lookup_with_output.c	0x80096B5C	r2-U2-types-model	types.h	NOTRUN	not run on this tree
 menu_input_sound_play_two_way	memory/menu_input_sound_play_two_way.c	0x800FEC60	r2-U2-types-model	types.h	NOTRUN	not run on this tree
 poly_pool_reset	memory/poly_pool_reset.c	0x800B0580	r2-U2-types-model	types.h	NOTRUN	not run on this tree
-pool_header_init	memory/pool_header_init.c	0x800B0550	r2-U2-types-model	types.h	NOTRUN	not run on this tree
-pool_linked_list_init	memory/pool_linked_list_init.c	0x800B04D0	r2-U2-types-model	types.h	NOTRUN	not run on this tree
+pool_header_init	memory/pool_header_init.c	0x800B0550	r2-U2-types-model	types.h	PASS	4 cases
+pool_linked_list_init	memory/pool_linked_list_init.c	0x800B04D0	r2-U2-types-model	types.h	PASS	8 cases
 res_chunks_init	memory/res_chunks_init.c	0x80096C28	r2-U2-types-model	types.h	NOTRUN	not run on this tree
 res_chunks_rebase	memory/res_chunks_rebase.c	0x80096BBC	r2-U2-types-model	types.h	NOTRUN	not run on this tree
 guLookAtF	runtime/shims/gen/guLookAtF.c	0x80008EB0	r2-U2-types-model	types.h	NOTRUN	not run on this tree
@@ -840,7 +840,7 @@ synth_volume_curve	audio/musyx/synth_volume_curve.c	0x8002321C	r2-U3-pointers-au
 synth_volume_ramp_start	audio/musyx/synth_volume_ramp_start.c	0x800233B0	r2-U3-pointers-audio	types.h	NOTRUN	not run on this tree
 snd_cmd_music_fade_post	audio/snd_cmd_music_fade_post.c	0x800D6E00	r2-U3-pointers-audio	types.h	NOTRUN	not run on this tree
 snd_free	audio/snd_free.c	0x80091C04	r2-U3-pointers-audio	types.h	NOTRUN	not run on this tree
-snd_handle_lookup	audio/snd_handle_lookup.c	0x80091BA8	r2-U3-pointers-audio	types.h	NOTRUN	not run on this tree
+snd_handle_lookup	audio/snd_handle_lookup.c	0x80091BA8	r2-U3-pointers-audio	types.h	PASS	338 cases
 snd_params_set	audio/snd_params_set.c	0x80091CA4	r2-U3-pointers-audio	types.h	NOTRUN	not run on this tree
 snd_voice_rank_apply	audio/snd_voice_rank_apply.c	0x800951E0	r2-U3-pointers-audio	types.h	NOTRUN	not run on this tree
 snd_volume_set	audio/snd_volume_set.c	0x80091E5C	r2-U3-pointers-audio	types.h	NOTRUN	not run on this tree
@@ -885,7 +885,7 @@ callback_init	boot/callback_init.c	0x80100D30	r2-U6-pointers-objects-race-track	
 sfx_flag_set_effects_volume	boot/sfx_flag_set_effects_volume.c	0x800FB234	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
 struct_callback_init	boot/struct_callback_init.c	0x8010B528	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
 speed_mode0_wrapper	memory/speed_mode0_wrapper.c	0x800C92DC	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
-obj_pool_alloc	objects/obj_pool_alloc.c	0x8008E3C0	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
+obj_pool_alloc	objects/obj_pool_alloc.c	0x8008E3C0	r2-U6-pointers-objects-race-track	types.h	FAIL	124 of 473 cases failed
 pos_pull_toward_target_if_blocked	objects/pos_pull_toward_target_if_blocked.c	0x800C69C0	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
 target_hit_stationary_start	objects/target_hit_stationary_start.c	0x8010DAF8	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
 target_hit_turn_start	objects/target_hit_turn_start.c	0x8010DBB8	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
@@ -896,14 +896,14 @@ target_visual_start	objects/target_visual_start.c	0x8010E72C	r2-U6-pointers-obje
 finish_state_alt	race/finish_state_alt.c	0x800F8B70	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
 snd_master_volume_queue	race/snd_master_volume_queue.c	0x800C9210	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
 sync_entry_register	race/sync_entry_register.c	0x800C9194	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
-gate_route_cross_find	track/gate_route_cross_find.c	0x800BA2B8	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
-path_pos_retreat	track/path_pos_retreat.c	0x800D2CDC	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
-path_walk_next	track/path_walk_next.c	0x800D2DCC	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
-path_walk_prev	track/path_walk_prev.c	0x800D2E94	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
-road_box_scene_find	track/road_box_scene_find.c	0x800AB53C	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
+gate_route_cross_find	track/gate_route_cross_find.c	0x800BA2B8	r2-U6-pointers-objects-race-track	types.h	PASS	42 cases
+path_pos_retreat	track/path_pos_retreat.c	0x800D2CDC	r2-U6-pointers-objects-race-track	types.h	NOCASES	no call in the recorded sessions
+path_walk_next	track/path_walk_next.c	0x800D2DCC	r2-U6-pointers-objects-race-track	types.h	NOCASES	no call in the recorded sessions
+path_walk_prev	track/path_walk_prev.c	0x800D2E94	r2-U6-pointers-objects-race-track	types.h	NOCASES	no call in the recorded sessions
+road_box_scene_find	track/road_box_scene_find.c	0x800AB53C	r2-U6-pointers-objects-race-track	types.h	NOCASES	no call in the recorded sessions
 track_bounds_compute	track/track_bounds_compute.c	0x800B9740	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
 track_coin_collected	track/track_coin_collected.c	0x800F7A98	r2-U6-pointers-objects-race-track	types.h	NOTRUN	not run on this tree
-audio_options_setup	ai/audio_options_setup.c	0x800D71D0	r3-B1	types.h	NOTRUN	not run on this tree
+audio_options_setup	ai/audio_options_setup.c	0x800D71D0	r3-B1	types.h	FAIL	1 of 1 cases failed
 audio_options_input	audio/audio_options_input.c	0x800D7634	r3-B1	types.h	NOTRUN	not run on this tree
 snd_listener_add	audio/snd_listener_add.c	0x800D63EC	r3-B1	types.h	NOTRUN	not run on this tree
 snd_listeners_free	audio/snd_listeners_free.c	0x800D5374	r3-B1	types.h	NOTRUN	not run on this tree
@@ -923,7 +923,7 @@ View3Cam	camera/View3Cam.c	0x800EA3F4	r3-B3	types.h	NOTRUN	not run on this tree
 init_steady_move_cam	camera/init_steady_move_cam.c	0x800FAD50	r3-B4	types.h	NOTRUN	not run on this tree
 init_view	camera/init_view.c	0x800FADE0	r3-B4	types.h	NOTRUN	not run on this tree
 level_object_pools_init	camera/level_object_pools_init.c	0x800BB834	r3-B4	types.h	NOTRUN	not run on this tree
-setcamview	camera/setcamview.c	0x800EB028	r3-B4	types.h	NOTRUN	not run on this tree
+setcamview	camera/setcamview.c	0x800EB028	r3-B4	types.h	PASS	137 cases
 steady_move_cam	camera/steady_move_cam.c	0x800E95DC	r3-B4	types.h	NOTRUN	not run on this tree
 FilterBadChars	frontend/FilterBadChars.c	0x800F084C	r3-B4	types.h	NOTRUN	not run on this tree
 audio_options_exit	frontend/audio_options_exit.c	0x800D6698	r3-B4	types.h	NOTRUN	not run on this tree
@@ -1042,9 +1042,9 @@ profile_option_get	save/profile_option_get.c	0x800B4B94	r3-U4-pointers-frontend-
 profile_option_set	save/profile_option_set.c	0x800B4818	r3-U4-pointers-frontend-save	types.h	NOTRUN	not run on this tree
 profile_options_sync	save/profile_options_sync.c	0x800B4DA4	r3-U4-pointers-frontend-save	types.h	NOTRUN	not run on this tree
 profile_stats_commit	save/profile_stats_commit.c	0x800CD8EC	r3-U4-pointers-frontend-save	types.h	NOTRUN	not run on this tree
-car_orient_on_path	camera/car_orient_on_path.c	0x800C46D0	r3-U5-pointers-physics-render-inflate	types.h	NOTRUN	not run on this tree
-init_camera_on_track	camera/init_camera_on_track.c	0x800EB690	r3-U5-pointers-physics-render-inflate	types.h	NOTRUN	not run on this tree
-car_place_on_path	cars/car_place_on_path.c	0x800C4F68	r3-U5-pointers-physics-render-inflate	types.h	NOTRUN	not run on this tree
+car_orient_on_path	camera/car_orient_on_path.c	0x800C46D0	r3-U5-pointers-physics-render-inflate	types.h	PASS	24 cases
+init_camera_on_track	camera/init_camera_on_track.c	0x800EB690	r3-U5-pointers-physics-render-inflate	types.h	PASS	5 cases
+car_place_on_path	cars/car_place_on_path.c	0x800C4F68	r3-U5-pointers-physics-render-inflate	types.h	FAIL	17 of 28 cases failed
 _tr_flush_block	inflate/_tr_flush_block.c	0x800A99C8	r3-U5-pointers-physics-render-inflate	types.h	NOTRUN	not run on this tree
 _tr_init	inflate/_tr_init.c	0x800AAB3C	r3-U5-pointers-physics-render-inflate	types.h	NOTRUN	not run on this tree
 _tr_stored_block	inflate/_tr_stored_block.c	0x800A8D9C	r3-U5-pointers-physics-render-inflate	types.h	NOTRUN	not run on this tree
@@ -1071,8 +1071,8 @@ stunt_detect_flip	modes/stunt_detect_flip.c	0x800C2430	r3-U6-pointers-objects-ra
 stunt_detect_spin	modes/stunt_detect_spin.c	0x800C26C4	r3-U6-pointers-objects-race-hud-modes	types.h	NOTRUN	not run on this tree
 unl_recompute	modes/unl_recompute.c	0x800F2A28	r3-U6-pointers-objects-race-hud-modes	types.h	NOTRUN	not run on this tree
 pak_note_block_checksum_update	objects/pak_note_block_checksum_update.c	0x800CD748	r3-U6-pointers-objects-race-hud-modes	types.h	NOTRUN	not run on this tree
-player_conditional_check	race/player_conditional_check.c	0x800D54E0	r3-U6-pointers-objects-race-hud-modes	types.h	NOTRUN	not run on this tree
-circuit_code_build	save/circuit_code_build.c	0x800F42C8	r3-U6-pointers-objects-race-hud-modes	types.h	NOTRUN	not run on this tree
+player_conditional_check	race/player_conditional_check.c	0x800D54E0	r3-U6-pointers-objects-race-hud-modes	types.h	NOSRC	0x800D54E0 (player_conditional_check): the harness cannot generate the entry of pp_player_conditional_check (game/race/player_conditional_check.c): parameter 0 (SndLayerRef): a record passed by value
+circuit_code_build	save/circuit_code_build.c	0x800F42C8	r3-U6-pointers-objects-race-hud-modes	types.h	PASS	1 cases
 car_engine_sound_update	audio/car_engine_sound_update.c	0x800E0050	r4-B1	types.h	NOTRUN	not run on this tree
 pak_error_box	frontend/pak_error_box.c	0x800DE20C	r4-B1	types.h	NOTRUN	not run on this tree
 results_menu_row_blit_update	frontend/results_menu_row_blit_update.c	0x800FF724	r4-B1	types.h	NOTRUN	not run on this tree
@@ -1082,7 +1082,7 @@ results_flow_update	frontend/results_flow_update.c	0x800F5F90	r4-B3	types.h	NOTR
 visual_objects_update	render/visual_objects_update.c	0x800B55FC	r4-B3	types.h	NOTRUN	not run on this tree
 deflate_mem	inflate/deflate_mem.c	0x800AAE68	r4-B4	types.h	NOTRUN	not run on this tree
 race_record_begin	race/race_record_begin.c	0x800FDF88	r4-B4	types.h	NOTRUN	not run on this tree
-gate_path_lengths_compute	physics/gate_path_lengths_compute.c	0x800B93A8	r4-B5	types.h	NOTRUN	not run on this tree
+gate_path_lengths_compute	physics/gate_path_lengths_compute.c	0x800B93A8	r4-B5	types.h	NOCASES	no call in the recorded sessions
 circuit_code_apply	race/circuit_code_apply.c	0x800FE080	r4-B6	types.h	NOTRUN	not run on this tree
 ghost_record_match	save/ghost_record_match.c	0x800F0F44	r4-B6	types.h	NOTRUN	not run on this tree
 race_stats_commit	race/race_stats_commit.c	0x800F56E0	r4-B7	types.h	NOTRUN	not run on this tree
@@ -1104,7 +1104,7 @@ car_models_quads_create	audio/car_models_quads_create.c	0x800B1B48	r4-U2-types-m
 hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c	0x80012D18	r4-U2-types-model	types.h	NOTRUN	not run on this tree
 prompt_box_update	input/prompt_box_update.c	0x800DD4AC	r4-U2-types-model	types.h	NOTRUN	not run on this tree
 circuit_session_rebuild	modes/circuit_session_rebuild.c	0x800F34D8	r4-U2-types-model	types.h	NOTRUN	not run on this tree
-ai_drive	ai/ai_drive.c	0x800E4B58	r4-U3-handports-cars-crash	types.h	NOTRUN	not run on this tree
+ai_drive	ai/ai_drive.c	0x800E4B58	r4-U3-handports-cars-crash	types.h	FAIL	107 of 161 cases failed
 check_if_finished_resurrecting	cars/check_if_finished_resurrecting.c	0x800D1248	r4-U3-handports-cars-crash	types.h	NOTRUN	not run on this tree
 respawn_node_select	cars/respawn_node_select.c	0x800D348C	r4-U3-handports-cars-crash	types.h	NOTRUN	not run on this tree
 update_model	cars/update_model.c	0x800E56F8	r4-U3-handports-cars-crash	types.h	NOTRUN	not run on this tree
@@ -1138,15 +1138,15 @@ car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	0x8008E408	r4-U5-pointers-render
 skid_segment_start	physics/skid_segment_update.c	0x800AFB38	r4-U5-pointers-render-physics-track	types.h	NOTRUN	not run on this tree
 surface_push_apply	physics/surface_push_apply.c	0x800E1F80	r4-U5-pointers-render-physics-track	types.h	NOTRUN	not run on this tree
 car_anim_slot_init	render/car_anim_slot_init.c	0x800B08FC	r4-U5-pointers-render-physics-track	types.h	NOTRUN	not run on this tree
-trk_road_tube	track/trk_road_tube.c	0x800AD128	r4-U5-pointers-render-physics-track	types.h	NOTRUN	not run on this tree
+trk_road_tube	track/trk_road_tube.c	0x800AD128	r4-U5-pointers-render-physics-track	types.h	NOCASES	no call in the recorded sessions
 world_raycast	track/world_raycast.c	0x800ADD58	r4-U5-pointers-render-physics-track	types.h	NOTRUN	not run on this tree
 battle_apply_damage	battle/battle_apply_damage.c	0x8038D3A4	r4-U6-objects-race-battle	types.h	NOTRUN	not run on this tree
 battle_hud_attach	battle/battle_hud_attach.c	0x8038C910	r4-U6-objects-race-battle	types.h	NOTRUN	not run on this tree
 battle_player_reset	battle/battle_player_reset.c	0x8038CA24	r4-U6-objects-race-battle	types.h	NOTRUN	not run on this tree
-battle_scorch_place	battle/battle_scorch_place.c	0x8038A408	r4-U6-objects-race-battle	types.h	NOTRUN	not run on this tree
+battle_scorch_place	battle/battle_scorch_place.c	0x8038A408	r4-U6-objects-race-battle	types.h	FAIL	11 of 18 cases failed
 car_slots_shuffle_load	cars/car_slots_shuffle_load.c	0x800BB140	r4-U6-objects-race-battle	types.h	NOTRUN	not run on this tree
 fe_car_slots_reset	frontend/fe_car_slots_reset.c	0x8039156C	r4-U6-objects-race-battle	types.h	NOTRUN	not run on this tree
-AnimateTrackMap	hud/AnimateTrackMap.c	0x80109468	r4-U6-objects-race-battle	types.h	NOTRUN	not run on this tree
+AnimateTrackMap	hud/AnimateTrackMap.c	0x80109468	r4-U6-objects-race-battle	types.h	FAIL	2 of 5 cases failed
 car_exhaust_flames_update	objects/car_exhaust_flames_update.c	0x800930A4	r4-U6-objects-race-battle	types.h	NOTRUN	not run on this tree
 debris_object_update	objects/debris_object_update.c	0x8010E4E4	r4-U6-objects-race-battle	types.h	NOTRUN	not run on this tree
 explosion_flipbook_update	objects/explosion_flipbook_update.c	0x800908A0	r4-U6-objects-race-battle	types.h	NOTRUN	not run on this tree
