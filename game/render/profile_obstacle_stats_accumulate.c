@@ -1,33 +1,23 @@
 /*
  * profile_obstacle_stats_accumulate — adds the finished race to each player's time statistics.
  *
- * For every player in the race, in both the saved profile block (24 bytes per
- * entry from +1644) and the session copy at 0x801515F8, for entry
- * (0x8014978C - 18): adds the player's race time (+240 of the 952-byte car
- * record) to the total, bumps the count, and when the player finished
- * (0x80144018 == 1) bumps the finished count and lowers the minimum time.
- * Also adds the player's counter (+64 of the player record) to a sum and, when
- * 0x80142760 is set, bumps two further counters. Finishes by calling
- * profile_stats_commit for the player. Stops at once if a profile has no
- * resource.
+ * For every player in the race, in both the saved profile block and the session copy obstacle_stats[], for entry (track_index - 18): adds the
+ * player's race time to the total, bumps the count, and when the player finished (lap_index == 1) bumps the finished count and lowers the minimum
+ * time. Also adds the player's counter to a sum and, when elimination_rule is set, bumps two further counters. Finishes by calling
+ * profile_stats_commit for the player. Stops at once if a profile has no resource.
  *
- * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
- * native/nat_profile_blk.h: the record is the 24 big-endian bytes at +1644 + 24 * (track_index - 18), read into an ObstacleStat, updated and
- * written back); the session copy is obstacle_stats[] (one record). One update routine serves both. A record outside the profile's or the
- * session's is a fault. The player's car is game_car[index] (index: the byte at +0 of the player record). pp_profile_stats_commit is
- * called directly with the handle.
+ * The player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
+ * native/nat_profile_blk.h: the 24 big-endian bytes of the entry, read into an ObstacleStat, updated and written back); the session copy is
+ * obstacle_stats[] (one record). One update routine serves both. A record outside the profile's or the session's is a fault. The player's car is
+ * game_car[index] (index: the first byte of the player record).
  *
  * ROM: 0x800F4B8C (520 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
 
 void pp_profile_stats_commit(ProfileRef *handle, u8 mode);
-
-void pp_profile_obstacle_stats_accumulate(void);
 
 static void stat_load(ObstacleStat *s, const u8 *b)
 {
@@ -103,11 +93,3 @@ void pp_profile_obstacle_stats_accumulate(void)
         pp_profile_stats_commit((ProfileRef *)record->profile, (u8)track_index);   /* default_car_t and ProfileRef are the same one-pointer record */
     }
 }
-
-PPRet pp_thunk_profile_obstacle_stats_accumulate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_profile_obstacle_stats_accumulate();
-    return r;
-}
-const PPPortInfo pp_info_profile_obstacle_stats_accumulate = { "profile_obstacle_stats_accumulate", 0x800F4B8Cu, "", 'v', 32, pp_thunk_profile_obstacle_stats_accumulate, 'g' };

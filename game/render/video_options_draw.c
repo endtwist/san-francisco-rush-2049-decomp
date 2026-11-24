@@ -15,10 +15,7 @@
  *
  * ROM: 0x800B59F0 (1372 bytes)
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -36,8 +33,6 @@ static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 #define ROWS 4                      /* buttons; row i + 4 is the right copy of row i */
 #define ALL_VIEWS 15
 
-void video_options_draw(void);
-
 void video_options_draw(void)
 {
     f32 sel_y = 0.0f;
@@ -47,7 +42,7 @@ void video_options_draw(void)
 
     if (video_options.rows_built == 0)
         return;
-    y = 1.0e2f;
+    y = 100.0f;
     for (i = 0; i < ROWS; i++) {
         VideoNode *row = &NAT_AT(video_nodes, i);
         VideoNode *right = &NAT_AT(video_nodes, i + ROWS);
@@ -68,9 +63,9 @@ void video_options_draw(void)
         }
         memcpy(&row->mat[0], identity, sizeof identity);
         memcpy(old_pos, &row->pos[0], sizeof old_pos);
-        row->pos[0] = -9.0e1f;
+        row->pos[0] = -90.0f;
         row->pos[1] = y;
-        row->pos[2] = 3.0e2f;
+        row->pos[2] = 300.0f;
         if (video_options.snap_rows == 0) {
             /* the button eases from where it was (the saved y) toward the stacked place */
             if (old_pos[1] + 1.8e2f * tick_dt < row->pos[1])
@@ -97,7 +92,7 @@ void video_options_draw(void)
                 scene_node_show(right->node, 0, ALL_VIEWS);
             else
                 scene_node_hide(right->node, 1, ALL_VIEWS);
-            y = y - 4.0e1f;
+            y = y - 40.0f;
         }
     }
 
@@ -109,13 +104,13 @@ void video_options_draw(void)
     memcpy(&NAT_AT(video_nodes, 8).mat[0], identity, sizeof identity);
     NAT_AT(video_nodes, 8).pos[0] = -1.6e2f;
     NAT_AT(video_nodes, 8).pos[2] = 225.0f;
-    NAT_AT(video_nodes, 8).pos[1] = (sel_y * 225.0f) / 3.0e2f;
+    NAT_AT(video_nodes, 8).pos[1] = (sel_y * 225.0f) / 300.0f;
     if (video_options.snap_rows == 0) {
         f32 prev_y = old_pos[1];
 
         y = NAT_AT(video_nodes, 8).pos[1];
-        if (video_selector.selector_step < (fabsf(y - prev_y) * 6.0e1f) / 1.0e1f) {
-            f32 step = (fabsf(y - prev_y) * 6.0e1f) / 1.0e1f;
+        if (video_selector.selector_step < (fabsf(y - prev_y) * 60.0f) / 10.0f) {
+            f32 step = (fabsf(y - prev_y) * 60.0f) / 10.0f;
 
             step = step < 5.4e2f * video_options.speed_scale ? step : 5.4e2f * video_options.speed_scale;
             step = 1.8e2f * video_options.speed_scale < step ? step : 1.8e2f * video_options.speed_scale;
@@ -133,11 +128,3 @@ void video_options_draw(void)
     mat3_scale((const f32 (*)[3])(&NAT_AT(video_nodes, 8).mat[0]), (f32 (*)[3])(&NAT_AT(video_nodes, 8).mat[0]), 0.4f);
     video_options.snap_rows = 0;
 }
-
-PPRet pp_thunk_video_options_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    video_options_draw();
-    return r;
-}
-const PPPortInfo pp_info_video_options_draw = { "video_options_draw", 0x800B59F0u, "", 'v', 32, pp_thunk_video_options_draw, 'g' };

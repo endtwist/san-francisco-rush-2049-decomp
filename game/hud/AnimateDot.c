@@ -1,27 +1,20 @@
 /*
  * AnimateDot — blit callback of a player's dot on the track map.
  *
- * AnimID selects the player slot through 0x80142DB4. Hidden with five or more players, an unused slot or the map option (0x80156BDCu) off. Otherwise
- * it scales the world bounds (0x801407B4 maximum, 0x801407D4 minimum, x and z) into the map texture (size 0x801161C4 minus 8, keeping the aspect
- * ratio), puts the dot at the car's position, and flashes it.
+ * AnimID selects the player slot through results_order_slots. Hidden with five or more players, an unused slot or the map option
+ * (gfx_stunt_map_misc.map_on) off. Otherwise it scales the world bounds (map_max, map_min; x and z) into the map texture (size
+ * hud_word_table[5].second minus 8, keeping the aspect ratio), puts the dot at the car's position, and flashes it. The blit is a Blit record, the
+ * cars are cars[] / game_car[], the map origin is map_origin[players - 1], and the blit's draw slot is ui_sprites[render_slot].
  *
  * ROM: 0x80109A60 (1268 bytes)
- * Native: the blit is a Blit record, the cars are cars[] / game_car[], the map origin is map_origin[players - 1] (spec) and the texture size
- * hud_word_table[5].second; the draw slot of the blit is ui_sprites[render_slot].
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "hud/blit_native.h"
 
 #define MAP_MAX_Z (map_z_bounds.map_max_z) /* the z of the world bounds, next to x (map_max / map_min) */
 #define MAP_MIN_Z (map_min_z)
 #define MAP_TEXTURE_SIZE (hud_word_table[5].second)
-
-static s32 pp_Hidden(Blit *blt, s32 hide);
-s32 pp_AnimateDot(Blit *blt);
 
 static s32 pp_Hidden(Blit *blt, s32 hide)
 {
@@ -91,11 +84,3 @@ s32 pp_AnimateDot(Blit *blt)
     pp_UpdateBlit(blt);
     return 1;
 }
-
-PPRet pp_thunk_AnimateDot(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_AnimateDot((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_AnimateDot = { "AnimateDot", 0x80109A60u, "i", 'i', 32, pp_thunk_AnimateDot, 'g' };

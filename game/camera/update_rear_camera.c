@@ -1,42 +1,28 @@
 /*
  * update_rear_camera — computes the chase camera's rear offset.
  *
- * For a car, a rear distance ab and a height AB it rotates the offset into the
- * car's frame and blends it with the car's velocity direction according to speed
- * (the full velocity effect below 100). It writes the offset into camoff and a
- * blend factor into 0x80152720[player].
- *
- * Native: the car is a CarData (game_car[]); its velocity dir_14, its matrix and V_A4 (the words at +168 and +172) are members, the three
- * vectors are locals and camoff a pointer to three floats. The callees (vec3_mul_mat3, mat3_mul_vec3, interpolate) are the native
- * functions, called directly in the end state; under the harness their registry calls are replayed and the results are the recorded ones
- * (nat_stage.h; the original's frame is 80 bytes: the vectors at +0, +12 and +24). No session calls this function through the registry
- * (the camera files call a private copy), so its evidence is targeted cases.
+ * For a car, a rear distance ab and a height AB it rotates the offset into the car's frame and blends it with the car's velocity direction
+ * according to speed (the full velocity effect below 100). It writes the offset into camoff and a blend factor into rear_view_blend[player].
+ * The car is a CarData; its velocity, matrix and V_A4 members are used, the three vectors are locals and camoff points to three floats. The camera
+ * files call a private copy of this function.
  *
  * ROM: 0x800E92C8 (788 bytes)
  */
-#include <math.h>
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
-#include "native/nat_thunk.h"
 #include "native/types.h"
-#include "native/nat.h"
 
-/* V_A4[1] and V_A4[2] are the words at +168 and +172 of the car record */
+/* V_A4[1] and V_A4[2] are two consecutive words of the car record */
 _Static_assert(offsetof(CarData, V) + sizeof(f32) == 168, "CarData.V_A4 is not at +164");
 
-void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff);
-void (vec3_mul_mat3)(const f32 *vec, f32 *out, const f32 *mat);
-void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
-void (interpolate)(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
+void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
+void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
+void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
 
-/* update_rear_camera @ 0x800E92C8 */
 void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
 {
-    f32 u[3];             /* the frame's +0 vector */
-    f32 v[3];             /* +12 */
-    f32 w[3] = { 0 };     /* +24 */
+    f32 u[3];
+    f32 v[3];
+    f32 w[3] = { 0 };
     f32 A;
     f32 a;
     f32 B;
@@ -47,10 +33,10 @@ void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
 
     pl = car->view_slot;
     if (car->render_state == 8)
-        magvel = (f32)0;
+        magvel = 0.0f;
     else
         magvel = sqrtf(car->vel[0] * car->vel[0] + car->vel[2] * car->vel[2]);
-    if (magvel <= 1.0e2f) {
+    if (magvel <= 100.0f) {
         u[0] = 0.0f;
         u[1] = AB;
         u[2] = -ab;
@@ -59,27 +45,27 @@ void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
             w[1] = u[1];
             w[2] = u[2];
         } else {
-            (vec3_mul_mat3)(u, w, car->matrix);
+            vec3_mul_mat3(u, w, car->matrix);
         }
         w[1] = fabsf(w[1]);
     }
-    if (magvel > (f32)1) {
+    if (magvel > 1.0f) {
         if (car->render_state == 4) {
             u[0] = car->V[2];
             u[1] = car->V[1];
             u[2] = 0.0f;
-            (vec3_mul_mat3)(u, v, car->matrix);
+            vec3_mul_mat3(u, v, car->matrix);
             v[0] = -v[0];
             v[2] = -v[2];
         } else {
             v[0] = car->vel[0];
             v[1] = car->vel[1];
             v[2] = car->vel[2];
-            if (ab < (f32)0)
+            if (ab < 0.0f)
                 v[1] = -v[1];
-            (mat3_mul_vec3)(v, u, car->matrix);
+            mat3_mul_vec3(v, u, car->matrix);
             u[2] = fabsf(u[2]);
-            (vec3_mul_mat3)(u, v, car->matrix);
+            vec3_mul_mat3(u, v, car->matrix);
             v[0] = -v[0];
             v[2] = -v[2];
         }
@@ -97,8 +83,8 @@ void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
         }
         B = (b * AB) / ab;
         v[1] = fabsf(B - v[1]);
-        if (magvel < 1.0e2f) {
-            (interpolate)(w, v, 3, (f32)1, 1.0e2f, magvel, v);
+        if (magvel < 100.0f) {
+            interpolate(w, v, 3, 1.0f, 100.0f, magvel, v);
         }
     } else {
         v[0] = w[0];
@@ -108,8 +94,8 @@ void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
     if (car->render_state == 8)
         rear_view_blend[NAT_IDX(pl, 5)].blend = 0.0f;
     else if (car->render_state == 4)
-        rear_view_blend[NAT_IDX(pl, 5)].blend = 1.0f - magvel / 1.0e2f;
-    else if (magvel < 1.0e2f)
+        rear_view_blend[NAT_IDX(pl, 5)].blend = 1.0f - magvel / 100.0f;
+    else if (magvel < 100.0f)
         rear_view_blend[NAT_IDX(pl, 5)].blend = 1.0f - magvel * 0.01f;
     else
         rear_view_blend[NAT_IDX(pl, 5)].blend = 0.0f;
@@ -117,17 +103,3 @@ void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
     camoff[1] = v[1];
     camoff[2] = v[2];
 }
-
-PPRet pp_thunk_update_rear_camera(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    f32 camoff[3];
-
-    for (int i = 0; i < 3; i++)
-        camoff[i] = nt_rdf(a[3].v.i + 4u * (u32)i);
-    update_rear_camera((const CarData *)nat_ptr(a[0].v.i), a[1].v.f, a[2].v.f, camoff);
-    for (int i = 0; i < 3; i++)
-        nt_wrf(a[3].v.i + 4u * (u32)i, camoff[i]);
-    return r;
-}
-const PPPortInfo pp_info_update_rear_camera = { "update_rear_camera", 0x800E92C8u, "iffi", 'v', 32, pp_thunk_update_rear_camera, 'g' };

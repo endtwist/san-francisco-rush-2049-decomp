@@ -13,7 +13,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/loaders/nl_objs.h"
-#include <string.h>
 
 #define MODEL_LEVELS 4          /* levels of one model record (NlModel.level) */
 #define MAX_LEVELS 8            /* a model with more levels than this is not drawn */

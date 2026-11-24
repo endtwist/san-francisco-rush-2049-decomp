@@ -1,24 +1,15 @@
 /*
  * scene_mtx_axes — builds a fixed-point N64 Mtx from a float basis matrix and a position.
  *
- * Arguments: view index, a 4x4 float matrix whose first three columns give
- * the axes, a position (vec3), the output Mtx, a w value and an "absolute"
- * flag. The position is taken relative to the view's camera position
- * (0x80150B70 + 152*view + 36) unless absolute is set. Returns 0 without
- * writing when any component of the position is outside +-2048. Otherwise it
- * writes the 3x3 axes scaled by 65536, the position scaled by 2^20 and w
- * scaled by 65536 into the Mtx (integer halves in words 0-7, fraction halves
- * in words 8-15) and returns 1.
+ * Arguments: view index, a 4x4 float matrix whose first three columns give the axes, a position (vec3), the output Mtx, a w value and an "absolute"
+ * flag. The position is taken relative to the view's camera position (views[view].eye) unless absolute is set. Returns 0 without writing when any
+ * component of the position is outside +-2048. Otherwise it writes the 3x3 axes scaled by 65536, the position scaled by 2^20 and w scaled by 65536
+ * into the Mtx (integer halves in words 0-7, fraction halves in words 8-15) and returns 1.
  *
  * ROM: 0x8009D99C (692 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "scene_native.h"
-#include "thunk_words.h"
-
-s32 scene_mtx_axes(s32 view, const f32 (*axes)[4], const f32 *pos, u32 *out, f32 w, s32 absolute);
 
 /* Builds the RDP fixed-point matrix (integer halves in out[0..7], fraction halves in out[8..15]) of an object with the given axes (the
  * upper 3x3 of a 4x4 f32 matrix) at `pos`, relative to the view unless `absolute`. 0 (nothing written) when the position is not
@@ -65,16 +56,3 @@ s32 scene_mtx_axes(s32 view, const f32 (*axes)[4], const f32 *pos, u32 *out, f32
     }
     return 1;
 }
-
-PPRet pp_thunk_scene_mtx_axes(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    ThunkWords axes, pos, out;
-
-    r.i = (u32)scene_mtx_axes((s32)a[0].v.i, (const f32 (*)[4])thunk_words_load(&axes, a[1].v.i, 12),
-                              (const f32 *)thunk_words_load(&pos, a[2].v.i, 3), (u32 *)thunk_words_load(&out, a[3].v.i, 16),
-                              a[4].v.f, (s32)a[5].v.i);
-    thunk_words_store(&out);
-    return r;
-}
-const PPPortInfo pp_info_scene_mtx_axes = { "scene_mtx_axes", 0x8009D99Cu, "iiiifi", 'i', 32, pp_thunk_scene_mtx_axes, 'g' };

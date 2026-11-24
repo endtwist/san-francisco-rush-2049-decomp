@@ -1,23 +1,17 @@
 /*
  * render_adapters — registers the hand-written render functions for the per-frame graphics-task build.
  *
- * ROM functions reached by the frame build that are replaced here:
- *   0x8009EBC0  per-road-stretch scenery mask (the one callee of the view
- *               renderer without a generated port); calls trk_scenery_cull
- *               from the track code (game/track/trk_scenery_cull.c, native state; the
- *               registry entry is its pp_info). The ROM passes force_all = 0; a host
- *               may widen it for views wider than 4:3 through rdl_scenery_cull_hook
- *               (the app points it at rdl_host_scenery_cull_rom). NULL = the ROM behaviour.
- *   0x8010761C  race clock HUD element (rdl_hud.c).
- *   0x800B4360  sprintf wrapper and 0x800BE9E8 text printf (the variadic
- *               ports of rdl_text_sprintf.c and rdl_text_printf.c). They take every argument word the ROM
- *               caller placed, so they can shadow the generated
- *               fcvt_wrapper / music_tempo_adjust entries.
+ * Functions reached by the frame build that are replaced here:
+ *   - the per-road-stretch scenery mask (the one callee of the view renderer without a generated port); it calls trk_scenery_cull from the track
+ *     code (game/track/trk_scenery_cull.c, native state). The original passes force_all = 0; a host may widen it for views wider than 4:3 through
+ *     rdl_scenery_cull_hook (the app points it at rdl_host_scenery_cull_rom). NULL = the original behaviour.
+ *   - the race clock HUD element (rdl_hud.c).
+ *   - the sprintf wrapper and the text printf (the variadic ports of rdl_text_sprintf.c and rdl_text_printf.c). They take every argument word the
+ *     caller placed, so they can shadow the generated fcvt_wrapper / music_tempo_adjust entries.
  * rdl_hud.c is compiled into this unit.
  *
  * ROM: none (C helper)
  */
-#include "pp_rt.h"
 #include "rdl_hud.c"
 
 static PPRet hr_race_clock(const PPArg *a)

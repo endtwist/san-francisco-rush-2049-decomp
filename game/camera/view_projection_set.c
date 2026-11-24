@@ -1,25 +1,15 @@
 /*
  * view_projection_set — sets a view's projection.
  *
- * Computes the projection from the view's zoom (arctangent and tangent of the
- * zoom).
- *
- * Native: the view is view_projections[idx] (the model's view descriptor; the descriptor pointer the original returns is the descriptor);
- * invy is a float member; the arctangent and tangent are ROM routines reached through the registry.
+ * Computes the projection from the view's zoom (arctangent and tangent of the zoom) into view_projections[idx] and returns that descriptor.
  *
  * ROM: 0x800A5744 (452 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_bits.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 f32 pp_atanf(f32 arg0);
 f32 pp_tanf(f32 x);
 
-ViewDesc *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz);
-
-/* view_projection_set @ 0x800A5744 */
 ViewDesc *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz)
 {
     ViewDesc *v = &view_projections[NAT_IDX(idx, 4)];
@@ -44,7 +34,7 @@ ViewDesc *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height
                 h = height / 2.0f;
             else
                 h = height;
-            fy = pp_atanf((pp_tanf(fx / 2.0f) * h) / width) * (f32)2;
+            fy = pp_atanf((pp_tanf(fx / 2.0f) * h) / width) * 2.0f;
         }
         v->ortho = 0;
     } else {
@@ -59,11 +49,3 @@ ViewDesc *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height
     v->invx = 0.5f / v->tanx;
     return v;
 }
-
-PPRet pp_thunk_view_projection_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = nat_map_n64(view_projection_set((s32)a[0].v.i, a[1].v.f, a[2].v.f, a[3].v.f, a[4].v.f, a[5].v.f, a[6].v.f));
-    return r;
-}
-const PPPortInfo pp_info_view_projection_set = { "view_projection_set", 0x800A5744u, "iffffff", 'i', 32, pp_thunk_view_projection_set, 'g' };

@@ -1,46 +1,30 @@
 /*
  * render_view — draws one camera view into the display list.
  *
- * Arguments: view index and the eye record. Sets up the view and then
- * emits it in this order: the scenery cull for the view; the
- * viewport (the camera's scale and translation, doubled and quadrupled for
- * the RSP) and the scissor from the camera record; fog colour and the
- * fog multiplier/offset from the camera's min and max; the projection
- * (guOrtho when the camera is orthographic, otherwise guPerspective with the
- * fov in degrees); the look-at matrix (flipped when mirror_b is set, and
- * rebuilt from the camera when mirror_a is set), whose rotation is
- * also scaled by the view scale when that is not 1 and converted to a fixed-point
- * Mtx; and an identity matrix. The scene walk then draws
- * the main scene root, followed by the list of 88-byte
- * poly records that are flagged for this view (flag bit 1<<view),
- * each emitted as a filled rectangle, a textured quad or a vertex list
- * according to its flags and the fog state, and finally the two extra scene
- * roots (each with its own flag in scene_extra).
+ * Arguments: view index and the eye record. Sets up the view and then emits it in this order: the scenery cull for the view; the viewport (the
+ * camera's scale and translation, doubled and quadrupled for the RSP) and the scissor from the camera record; fog colour and the fog
+ * multiplier/offset from the camera's min and max; the projection (guOrtho when the camera is orthographic, otherwise guPerspective with the fov in
+ * degrees); the look-at matrix (flipped when mirror_b is set, and rebuilt from the camera when mirror_a is set), whose rotation is also scaled by
+ * the view scale when that is not 1 and converted to a fixed-point Mtx; and an identity matrix. The scene walk then draws the main scene root,
+ * followed by the list of poly records that are flagged for this view (flag bit 1<<view), each emitted as a filled rectangle, a textured quad or a
+ * vertex list according to its flags and the fog state, and finally the two extra scene roots (each with its own flag in scene_extra).
+ *
+ * The camera is the view_projections record of the view, the eye a View record, the display list is written through the cursor gfxp into the frame
+ * block (gfx_frame.block is its head: the viewport, vertex, projection, look-at and identity matrices of the view), the poly records are
+ * poly_records / poly_vertices_k (poly_native.h), the vertices of the poly list go into the vertex buffer vtx_buffer through vtx_cursor, and a
+ * command's address word is the N64 address of the object it names (nat_map_n64). A poly record's texture is a record of the texture table of its
+ * list.
  *
  * ROM: 0x8009F058 (5228 bytes)
- * dc-direct: 0x8009EBC0=track/trk_scenery_cull.c, 0x8009DD88=render/scene_walk.c, 0x80099BFC=render/render_display_list.c, 0x80008BB4=runtime/shims/gen/guOrtho.c, 0x80008E50=runtime/shims/gen/guPerspective.c, 0x80008EB0=runtime/shims/gen/guLookAtF.c, 0x8000941C=runtime/shims/gen/guMtxIdent.c, 0x8008D6B0=math/mat3_copy.c, 0x8009EA68=math/mat3_rotate_z.c, 0x8009E820=math/vec3_mul_mat3.c, 0x8009E8B4=math/mtx_rot_to_fixed.c, 0x8009E9D8=camera/billboard_yaw_mtx.c
  *
- * Native: the camera is the view_projections record of the view, the eye a View record, the display list is written through the cursor gfxp into the
- * frame block (gfx_frame.block is its head: the viewport, vertex, projection, look-at and identity matrices of the view), the poly records are
- * poly_records / poly_vertices_k (poly_native.h), the vertices of the poly list go into the vertex buffer vtx_buffer through vtx_cursor, and a
- * command's address word is the N64 address of the object it names (nat_map_n64). A poly record's texture is a record of the texture table of its list.
+ * dc-direct: 0x8009EBC0=track/trk_scenery_cull.c, 0x8009DD88=render/scene_walk.c, 0x80099BFC=render/render_display_list.c, 0x80008BB4=runtime/shims/gen/guOrtho.c, 0x80008E50=runtime/shims/gen/guPerspective.c, 0x80008EB0=runtime/shims/gen/guLookAtF.c, 0x8000941C=runtime/shims/gen/guMtxIdent.c, 0x8008D6B0=math/mat3_copy.c, 0x8009EA68=math/mat3_rotate_z.c, 0x8009E820=math/vec3_mul_mat3.c, 0x8009E8B4=math/mtx_rot_to_fixed.c, 0x8009E9D8=camera/billboard_yaw_mtx.c
  */
-#include <string.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_idx.h"
 #include "native/nat_lib.h"
 #include "native/nat_gbi.h"
-#include "native/nat_gfx3d.h"
 #include "native/nat_render_glue.h"
-#include "native/loaders/nl_objs.h"
 #include "poly_native.h"
-#include "scene_native.h"
 
-
-void render_view(s32 view, const View *eye);
 s32 trk_scenery_cull(s32 vp, const f32 *pos, s32 force_all);
 s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s32 count, s32 more_in, s32 flags6, const NlPalette *pal);
 void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, const DlRect *clip, const NlPalette *palettes);
@@ -50,7 +34,7 @@ void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 void mtx_rot_to_fixed(const f32 *matrix, u32 *fixed);
 void billboard_yaw_mtx(Mtx4F *m);
 
-/* the vertices the poly list of the frame writes (16 bytes each, 3200 per frame block; the original had no bound), output to the RSP, not game state */
+/* the vertices the poly list of the frame writes (3200 per frame block; the original had no bound), output to the RSP, not game state */
 VtxRec vtx_buffer[2][GFX3D_VTX_COUNT];
 
 #define POLY_HIDDEN 0x8000u         /* flag: record not drawn */
@@ -334,7 +318,7 @@ void render_view(s32 view, const View *eye)
         nat_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, -camera->orientation[6], camera->orientation[7], camera->orientation[8], -camera->orientation[3], camera->orientation[4], camera->orientation[5]);
     }
     nat_guLookAtF((f32 (*)[4])view_mtx.f, camera->orientation[6], camera->orientation[7], camera->orientation[8], 0.0f, 0.0f, 0.0f, camera->orientation[3], camera->orientation[4], camera->orientation[5]);
-    if (scene_scale.view_scale != (f32)1) {
+    if (scene_scale.view_scale != 1.0f) {
         s32 j;
 
         for (i = 0; i < 3; i++)

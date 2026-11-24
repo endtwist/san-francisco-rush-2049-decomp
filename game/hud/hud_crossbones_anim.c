@@ -1,21 +1,16 @@
 /*
  * hud_crossbones_anim — blit callback of the crossbones marker.
  *
- * Hidden unless elimination_rule (0x80142760) is nonzero, the blit's player index is below the player count and that player's car is not finished. When shown it is
- * centred horizontally on the player's anchor (crossbones_pos) and placed at its y, then UpdateBlit runs.
+ * Hidden unless elimination_rule is nonzero, the blit's player index is below the player count and that player's car is not finished. When shown
+ * it is centred horizontally on the player's anchor (crossbones_pos[(players - 1) * 4 + player]) and placed at its y, then UpdateBlit runs. The
+ * blit is a Blit record (anim_id is the player index). A player index at or above the car table, or a player count outside 1..4, is a fault
+ * (NAT_AT): the original read the words behind the tables.
  *
  * ROM: 0x80105DA8 (256 bytes)
- * Native: the blit is a Blit record (anim_id is the player index); the anchor is crossbones_pos[(players - 1) * 4 + player]. UpdateBlit still takes the
- * N64 address of the blit (nat_map_n64) until it is called natively. A player index at or above the car table, or a player count outside 1..4,
- * is a fault (NAT_AT): the original read the words behind the tables.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "hud/blit_native.h"
-
-s32 pp_hud_crossbones_anim(Blit *blit);
 
 s32 pp_hud_crossbones_anim(Blit *blit)
 {
@@ -35,11 +30,3 @@ s32 pp_hud_crossbones_anim(Blit *blit)
     pp_UpdateBlit(blit);
     return 1;
 }
-
-PPRet pp_thunk_hud_crossbones_anim(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_crossbones_anim((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hud_crossbones_anim = { "hud_crossbones_anim", 0x80105DA8u, "i", 'i', 32, pp_thunk_hud_crossbones_anim, 'g' };

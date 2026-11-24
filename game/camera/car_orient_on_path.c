@@ -1,28 +1,20 @@
 /*
  * car_orient_on_path — works out a car's orientation from its route.
  *
- * Given a mode, an index, a path and a matrix, it reads the route's points
- * (0x801407F4, road records at 0x80151CE8, 0x8012E5E8), calls
- * trk_surface_probe for the road under the car, and builds the heading with
- * matrix_heading, sinf, cosf, asin_acos_kernel and mat3_rot02, normalising with
- * vec3_normalize_safe.
+ * Given a mode, an index, a path and a matrix, it reads the route's points (the route block, the route sets, the road descriptors, and the checkpoint
+ * header cp_hdr), calls trk_surface_probe for the road under the car, and builds the heading with matrix_heading, sinf, cosf, asin_acos_kernel and
+ * mat3_rot02, normalising with vec3_normalize_safe. path < 0 reads the route block, mode 0 the route set `path`, any other mode the road descriptor
+ * `path`. The point lists are typed views (RoadPointV, RoadView; native/nat_track_b6.h) and the matrix a native f32[9].
  *
  * ROM: 0x800C46D0 (1484 bytes)
- *
- * Native: the route and road tables are typed views the thunk gathers (RoadPointV lists, RoadView, native/nat_track_b6.h); the matrix is a
- * native f32[9]; the probe is trk_surface_probe_poly on the locals, the other callees are direct calls on native vectors.
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_buf.h"
 #include "native/nat_host.h"
 #include "native/nat_track_b6.h"
 
-#define ROAD_LIST_N 256     /* the points of a road descriptor's list the thunk gathers (the code reads the lists of other descriptors without their counts) */
-#define ROUTE_SET_N 1024    /* the 8-byte points of a route set the thunk gathers */
-#define ROUTE_PTS_N 816     /* the 6-byte points of the route block (4,896 bytes) */
+#define ROAD_LIST_N 256     /* capacity of a road descriptor's point list (the code reads the lists of other descriptors without their counts) */
+#define ROUTE_SET_N 1024    /* capacity of a route set's point list */
+#define ROUTE_PTS_N 816     /* capacity of the route block's point list */
 
 f32 race_vec_normalize(f32 v[3]);
 const CollPoly *trk_surface_probe_poly(f32 pos[3], f32 out[3], f32 mat[9]);
@@ -30,9 +22,7 @@ void pp_matrix_heading(const f32 *m, f32 *out);
 void mat3_rot02(f32 sine, f32 cosine, f32 (*m)[3]);
 f32 asin_acos_kernel(f32 x, s32 flag);
 
-void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPointV *route_pts, const RoadPointV *route_set, const RoadView *road);
-
-/* car_orient_on_path @ 0x800C46D0: the orientation of a car on a point of a path; path < 0 reads the route block, mode 0 the route set
+/* The orientation of a car on a point of a path; path < 0 reads the route block, mode 0 the route set
  * `path`, any other mode the road descriptor `path` */
 void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPointV *route_pts, const RoadPointV *route_set, const RoadView *road)
 {
@@ -128,33 +118,3 @@ void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPoin
     }
     mat3_rot02(-s, c, m);
 }
-
-PPRet pp_thunk_car_orient_on_path(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    s32 mode = (s32)a[0].v.i, idx = (s32)a[1].v.i, path = (s32)a[2].v.i;
-    RoadPointV *rpts = nt_get_points(nat_map_n64(route_pts), ROUTE_PTS_N);
-    RoadPointV *set = NULL;
-    RoadView road = { 0, NULL };
-
-    if (path >= 0 && mode == 0)
-        set = nt_get_points_stride(nt_points_addr(routes[nat_idx(path, 4)].points), ROUTE_SET_N, 8);
-    else if (path >= 0) {
-        nt_road_gather(&road, 1, 256);
-        for (s32 b = 0; b < road.count; b++) {
-            u32 lp = nt_word(nat_map_n64(road_graph.branches) + 16u * (u32)b + 12u);
-
-            if (lp != 0) {
-                free((void *)road.branch[b].points);
-                road.branch[b].points = nt_get_points(lp, ROAD_LIST_N);
-            }
-        }
-    }
-    car_orient_on_path(mode, idx, path, (f32 (*)[3])nat_ptr(a[3].v.i), rpts, set, &road);
-    if (road.branch)
-        nt_road_free(&road);
-    free(set);
-    free(rpts);
-    return r;
-}
-const PPPortInfo pp_info_car_orient_on_path = { "car_orient_on_path", 0x800C46D0u, "iiii", 'v', 32, pp_thunk_car_orient_on_path, 'g' };

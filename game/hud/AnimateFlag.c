@@ -7,20 +7,16 @@
  * mode 1, not with gstate bit 8) the lap count is drawn as text at the marker's position, in a shadow and a face colour; otherwise the blit is shown
  * (alpha 128, mirrored in a mirrored race) and its flag animation steps through five frames every 100 ticks.
  *
- * Native: the blit is a Blit record (anim_id the frame, unk_30 the frame timer), the checkpoint a Checkpoint of checkpoints[], the map origin
- * map_origin[players - 1] and the texture size hud_word_table[5].second as in AnimateDot. The two lap count formats are entries of the pool hud_text, handed to the text
- * printer as typed arguments. The text branch is carried over from the ROM
- * but cannot run: the first test hides the blit and returns whenever laps_left >= 2, which is the only way the second test can hide it without
- * game mode 1 or gstate bit 8 (the seeded and perturbed cases, whose callee logs the unconverted port confirmed, never take it).
+ * The blit is a Blit record (anim_id the frame, unk_30 the frame timer), the checkpoint a Checkpoint of checkpoints[], the map origin
+ * map_origin[players - 1] and the texture size hud_word_table[5].second as in AnimateDot. The two lap count formats are entries of the pool hud_text.
+ * The text branch is carried over from the original but cannot run: the first test hides the blit and returns whenever laps_left >= 2, which is the
+ * only way the second test can hide it without game mode 1 or gstate bit 8.
  *
  * ROM: 0x80109F54 (1504 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
 #include "render/rdl_text.h"
@@ -32,8 +28,6 @@ void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args);
 #define MAP_TEXTURE_SIZE (hud_word_table[5].second)
 #define LAP_FMT_SHADOW 0xAC /* offset in hud_text of the format of the shadow pass of the lap count */
 #define LAP_FMT_FACE 0xB0   /* offset in hud_text of the format of the face pass */
-
-s32 pp_AnimateFlag(Blit *blt);
 
 /* a hidden flag changes the blit's hide byte once, and the HUD is told */
 static void hide_set(Blit *blt, s32 hide)
@@ -110,7 +104,7 @@ s32 pp_AnimateFlag(Blit *blt)
             blt->flip = 1;
         blt->alpha = 128;
         if (walk_disable == 0)
-            blt->user_word = pp_f2i_s32((f32)blt->user_word - tick_dt * 1.0e3f);
+            blt->user_word = pp_f2i_s32((f32)blt->user_word - tick_dt * 1000.0f);
         if (blt->user_word <= 0) {
             blt->user_word = 100;
             blt->anim_id = pp_rem_u32(blt->anim_id + 1, 5u);
@@ -119,11 +113,3 @@ s32 pp_AnimateFlag(Blit *blt)
     }
     return 1;
 }
-
-PPRet pp_thunk_AnimateFlag(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_AnimateFlag((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_AnimateFlag = { "AnimateFlag", 0x80109F54u, "i", 'i', 32, pp_thunk_AnimateFlag, 'g' };

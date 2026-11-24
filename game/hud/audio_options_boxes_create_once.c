@@ -1,18 +1,17 @@
 /*
  * audio_options_boxes_create_once — builds a text box once.
  *
- * Returns 1. On the first call (flag 0x80110634) outside the front-end states it sets font 13, records whether the current pad is disconnected
- * (0x8011064C), runs audio_options_title_box_set, and creates a box with ui_box_create sized from the text line height and the rectangle at 0x80110650.
+ * Returns 1. On the first call (audio_options.boxes_created) outside the front-end states it sets font 13, records whether the current pad is
+ * disconnected (audio_options.controller_flag), runs audio_options_title_box_set, and creates a box with ui_box_create sized from the text line
+ * height and the rectangle audio_options.layout_x.
  *
  * ROM: 0x800FECA4 (352 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "frontend/text_native.h"
 
 void pp_audio_options_title_box_set(void);   /* frontend/audio_options_title_box_set.c */
-s32 pp_audio_options_boxes_create_once(s32 arg0);
 
 s32 pp_audio_options_boxes_create_once(s32 arg0)
 {
@@ -32,11 +31,3 @@ s32 pp_audio_options_boxes_create_once(s32 arg0)
     }
     return 1;
 }
-
-PPRet pp_thunk_audio_options_boxes_create_once(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_audio_options_boxes_create_once((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_audio_options_boxes_create_once = { "audio_options_boxes_create_once", 0x800FECA4u, "i", 'i', 32, pp_thunk_audio_options_boxes_create_once, 'g' };

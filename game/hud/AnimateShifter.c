@@ -1,22 +1,16 @@
 /*
  * AnimateShifter — draws each player's name and gear letter.
  *
- * An address-taken draw callback: for each player (0x8014A250 + 0x808 * i) it draws the name twice (shadow and face, centred by its width) and a
- * one-letter gear tag: R for gear -1, N for 0, otherwise the gear digit. Text is drawn between depth 0.0 and -1.0; returns 1.
+ * A draw callback: for each player (cars[i]) it draws the name twice (shadow and face, centred by its width) and a one-letter gear tag: R for
+ * gear -1, N for 0, otherwise the gear digit. Text is drawn between depth 0.0 and -1.0; returns 1. The anchors are hud_shifter_pos (flat entry
+ * n * 4 + i - 4: the table starts at n = 1), the name a language string of lang_text.strs (native/nat_str.h), the gear letter a local array.
  *
  * ROM: 0x800EF288 (808 bytes)
- * Native: the players are cars[i], the anchors hud_shifter_pos (flat entry n * 4 + i - 4: the table starts at n = 1), the name the language string at +0x330 of lang_text.strs (native/nat_str.h); the
- * gear letter is a local array (nat_frame_local gives it its frame address for text_draw); the lock is ghost_port_status[4].
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
-
-s32 pp_AnimateShifter(s32 arg0);
 
 s32 pp_AnimateShifter(s32 arg0)
 {
@@ -67,11 +61,3 @@ s32 pp_AnimateShifter(s32 arg0)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_AnimateShifter(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_AnimateShifter((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_AnimateShifter = { "AnimateShifter", 0x800EF288u, "i", 'i', 32, pp_thunk_AnimateShifter, 'o' };

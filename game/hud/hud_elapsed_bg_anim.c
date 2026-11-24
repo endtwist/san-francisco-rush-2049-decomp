@@ -3,21 +3,16 @@
  *
  * Hidden when its mode (anim_id: 1 or 2) does not suit the player count (1 only below two players, 2 only from two), or when game state bit 8
  * is set, the race is not running (0x400000) or the clock is off (clock_on). Otherwise it measures the digit widths (characters 56 and 58) with font
- * 1 or 2, centres the blit on the anchor from elapsed_bg_pos, sets its state to 100 and its alpha from hud_bg_alpha and calls UpdateBlit.
+ * 1 or 2, centres the blit on the anchor from elapsed_bg_pos[players - 1], sets its state to 100 and its alpha from hud_bg_alpha and calls
+ * UpdateBlit. A player count outside 1..4 is a fault (NAT_AT).
  *
  * ROM: 0x801073D8 (580 bytes)
- * Native: the blit is a Blit record; the anchor of a player count is elapsed_bg_pos[players - 1] (a count outside 1..4 is a fault: NAT_AT).
- * The font calls and UpdateBlit are callees that still take N64 addresses and values (the lock queue 0x801461D0 is a platform object).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
 s32 pp_font_char_width(u16 id);
-
-s32 pp_hud_elapsed_bg_anim(Blit *blit);
 
 s32 pp_hud_elapsed_bg_anim(Blit *blit)
 {
@@ -57,11 +52,3 @@ s32 pp_hud_elapsed_bg_anim(Blit *blit)
     pp_UpdateBlit(blit);
     return 1;
 }
-
-PPRet pp_thunk_hud_elapsed_bg_anim(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_elapsed_bg_anim((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hud_elapsed_bg_anim = { "hud_elapsed_bg_anim", 0x801073D8u, "i", 'i', 32, pp_thunk_hud_elapsed_bg_anim, 'g' };

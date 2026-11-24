@@ -12,7 +12,6 @@ extern const PPPortInfo pp_info_profile_ctrl_config_set;
 extern const PPPortInfo pp_info_race_car_reset_check;
 extern const PPPortInfo pp_info_mainui_ncols_update;
 extern const PPPortInfo pp_info_impact_point_record;
-extern const PPPortInfo pp_info_AnimateSpeed;
 extern const PPPortInfo pp_info_attract_state_run;
 const PPPortInfo *const pp_registry[] = {
     &pp_info_pak_port_dirty_refresh,
@@ -27,7 +26,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_race_car_reset_check,
     &pp_info_mainui_ncols_update,
     &pp_info_impact_point_record,
-    &pp_info_AnimateSpeed,
     &pp_info_attract_state_run,
     0
 };

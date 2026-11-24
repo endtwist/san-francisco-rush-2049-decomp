@@ -8,12 +8,9 @@ extern const PPPortInfo pp_info_sound_emitters_spatialize;
 extern const PPPortInfo pp_info_sound_cmd_thread;
 extern const PPPortInfo pp_info_audio_init;
 extern const PPPortInfo pp_info_car_scene_slots_init;
-extern const PPPortInfo pp_info_rgba5551_lerp;
 extern const PPPortInfo pp_info_car_paint_palette_build;
 extern const PPPortInfo pp_info_car_model_build;
-extern const PPPortInfo pp_info_NewBlit;
 extern const PPPortInfo pp_info_profile_option_set;
-extern const PPPortInfo pp_info_video_options_draw;
 extern const PPPortInfo pp_info_gate_node_cross_find;
 extern const PPPortInfo pp_info_gate_cross_indices_update;
 extern const PPPortInfo pp_info_car_slots_shuffle_load;
@@ -26,12 +23,9 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_sound_cmd_thread,
     &pp_info_audio_init,
     &pp_info_car_scene_slots_init,
-    &pp_info_rgba5551_lerp,
     &pp_info_car_paint_palette_build,
     &pp_info_car_model_build,
-    &pp_info_NewBlit,
     &pp_info_profile_option_set,
-    &pp_info_video_options_draw,
     &pp_info_gate_node_cross_find,
     &pp_info_gate_cross_indices_update,
     &pp_info_car_slots_shuffle_load,

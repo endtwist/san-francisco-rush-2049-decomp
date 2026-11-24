@@ -1,23 +1,14 @@
 /*
  * viewport_scale — scales every view's bounds by x and y.
  *
- * For each view descriptor (72 bytes at 0x8017A510, count in the byte 0x80146204)
- * the first and third bounds halfwords and the float fields +36 and +44 are
- * multiplied by x; the second and fourth halfwords and +40 and +48 by y.
- *
- * Native: the descriptors are view_projections[0..nviews), each one's clip rectangle the Rect16 its pointer holds (the bounds halfwords
- * +0 and +4 scaled by x, +2 and +6 by y); the floats +36/+44 and +40/+48 are the descriptor's w, nearz and h, farz. No session calls it.
+ * For each of the nviews view descriptors in view_projections the clip rectangle's left and right edges and the descriptor's w and nearz are
+ * multiplied by x; the top and bottom edges and h and farz by y.
  *
  * ROM: 0x800A7508 (808 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
-void viewport_scale(f32 x, f32 y);
-
-/* viewport_scale @ 0x800A7508 */
 void viewport_scale(f32 x, f32 y)
 {
     s32 i;
@@ -36,11 +27,3 @@ void viewport_scale(f32 x, f32 y)
         record->farz = record->farz * y;
     }
 }
-
-PPRet pp_thunk_viewport_scale(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    viewport_scale(a[0].v.f, a[1].v.f);
-    return r;
-}
-const PPPortInfo pp_info_viewport_scale = { "viewport_scale", 0x800A7508u, "ff", 'v', 32, pp_thunk_viewport_scale, 'g' };

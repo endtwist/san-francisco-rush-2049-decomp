@@ -1,11 +1,9 @@
 /*
- * car_native.h -- the per-car tables of game/render as the native conversion sees them.
+ * car_native.h -- the per-car tables of game/render.
  *
- * The 21 scene-node slots of a car sit in the car record (CarData, 952 bytes in the N64 state, six cars) from +272, 24 bytes each. They are one
- * root per car in the native state (heap_types.spec, lane r1-B4: car_slots_0 .. car_slots_5), so a car index picks the table; slots 1 to 5 are the
- * five part slots car_part_slots_init sets up. A car is named by its index, never by the N64 address of its record: the address of record c is
- * what the thunks and the calls to functions not yet converted get from the address map, which the two thunk helpers below read from the model
- * itself (the address of the native object), not from a constant.
+ * The 21 scene-node slots of a car (CarSlot) are one root per car (car_slots_0 .. car_slots_5), so a car index picks the table; slots 1 to 5 are
+ * the five part slots car_part_slots_init sets up. A car is named by its index. car_index_of and car_slot_at turn the address of a car record or
+ * of a slot (what a caller outside the native state holds) back into the index or the slot, from the address of the native object.
  */
 #ifndef CAR_NATIVE_H
 #define CAR_NATIVE_H
@@ -42,7 +40,7 @@ static inline CarSlot *car_slot_table(s32 car)
     }
 }
 
-/* thunk side: the index of the car record at an N64 address (a fault when the address is no record of the table) */
+/* The index of the car record at an N64 address (a fault when the address is no record of the table). */
 static inline s32 car_index_of(u32 n64)
 {
     u32 first = nat_map_n64(&game_car[0]);
@@ -54,7 +52,7 @@ static inline s32 car_index_of(u32 n64)
     return (s32)(offset / stride);
 }
 
-/* thunk side: the slot at an N64 address (a slot of one of the six car tables) */
+/* The slot at an N64 address (a slot of one of the six car tables). */
 static inline CarSlot *car_slot_at(u32 n64)
 {
     s32 car;

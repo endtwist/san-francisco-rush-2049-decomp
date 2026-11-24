@@ -1,29 +1,22 @@
 /*
  * tex_anim_init — prepares the track's texture animation tables.
  *
- * Skipped when HUD flag 8 of 0x801174B4 is set without 0x80156994. For the
- * scroll and palette rows of the current track (20-byte rows at
- * 0x8011A840[track]) it sets each timer to 1/30 and resolves the row's resource
- * (a texture for kinds 9 and up, otherwise a bank). For the flipbook sequences
- * (0x8011A31C[track], 20 bytes each) it resolves each item's texture, stores its
- * image or display list in the item's output, and resets the sequence timer
- * and frame counters.
+ * Skipped when HUD flag 8 of gstate is set without expansion_pak. For the scroll and palette rows of the current track (tex_anim_table[track],
+ * 20-byte rows) it sets each timer to 1/30 and resolves the row's resource (a texture for kinds 9 and up, otherwise a bank). For the flipbook
+ * sequences (tex_flipbook_table[track]) it resolves each item's texture, stores its image or display list in the item's output, and resets the
+ * sequence timer and frame counters.
+ *
+ * The table words are the addresses of the track data's TexAnimRow and TexSequence lists (the lists end at a row with no name or a sequence with no
+ * frames; every element is made at its address with nat_obj_at), the items are TexItem records. The resource lookups are direct calls; the entries
+ * they return are bank data outside the model, whose data and flags words are read through nat_peek_u32. tex_dl_image_get is a direct call on the
+ * commands of the entry's display list.
  *
  * ROM: 0x800BDAA8 (744 bytes)
- *
- * Native: the table words are the addresses of the track data's TexAnimRow / TexSequence lists (the lists end at a row with no name / a sequence with
- * no frames; every element is made at its address with nat_obj_at), the items TexItem records. The resource lookups (pp_MBOX_FindTexture_Err, res_palette_find) are direct calls (the id goes to a local); the resource entries they return are
- * bank data outside the model, whose words (bank +20, data +24, flags +28) are read through nat_peek_u32. tex_dl_image_get is a direct call on the commands of the entry's display list.
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/loaders/nl_objs.h"
 #include "render/thunk_words.h"
 
-void pp_tex_anim_init(void);
 void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 u32 tex_dl_image_get(const u8 *dl);     /* render/tex_dl_image_get.c */
@@ -61,14 +54,13 @@ static const NlTexture *find_texture(const char *name)
     return (const NlTexture *)pp_MBOX_FindTexture_Err(name, &id, 0, (s8)(lang.language - 1), 1);
 }
 
-/* the 32-bit word at `offset` of a bank entry (texture +24 data, +28 flags; palette +20 data): the bank is data outside the model, an absent
+/* the 32-bit word at `offset` of a bank entry (a texture's data and flags words, a palette's data word): the bank is data outside the model, an absent
  * entry reads the words at its offset from the address 0 */
 static u32 entry_word(const void *entry, u32 offset)
 {
     return nat_peek_u32((entry != NULL ? nat_map_n64(entry) : 0u) + offset);
 }
 
-/* tex_anim_init @ 0x800BDAA8 */
 void pp_tex_anim_init(void)
 {
     u32 first_row;
@@ -108,7 +100,7 @@ void pp_tex_anim_init(void)
 
             if (expansion_pak || track_index >= 6) {
                 entry = find_texture(name_string(item->name));
-            } else if (!expansion_pak && track_index >= 0 && track_index < 6 && nat_map_n64(seq->items) != 0x8011905Cu) {
+            } else if (!expansion_pak && track_index >= 0 && track_index < 6 && nat_map_n64(seq->items) != nat_map_n64(&static_flipbook_frames[0])) {
                 entry = find_texture(name_string(item->name));
             } else {
                 continue;
@@ -127,11 +119,3 @@ void pp_tex_anim_init(void)
         }
     }
 }
-
-PPRet pp_thunk_tex_anim_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_tex_anim_init();
-    return r;
-}
-const PPPortInfo pp_info_tex_anim_init = { "tex_anim_init", 0x800BDAA8u, "", 'v', 32, pp_thunk_tex_anim_init, 'g' };

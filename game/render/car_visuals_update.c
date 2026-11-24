@@ -1,28 +1,18 @@
 /*
  * car_visuals_update — update callback of a car's trail effect object (op 0 hides it).
  *
- * v is the 24-byte visual slot (callback set by car_trail_slot_init). With
- * op 0 it hides the scene object and clears the callback and object id.
- * Otherwise, while the car's model state (s16 +0x3F8) is nonzero it shows the
- * object, plays sound 61 for the car (kept in model +0x3FC), and scales the
- * object up in six steps (index 0..6, one step per timer interval); when the state returns to zero it steps back down to nothing,
- * frees the sound and clears the flags. While active it also poses the object
- * from the car's pose angle and, in a one-player game (num_humans == 1),
- * spawns the crash effect for the car. Visibility and translucency
- * follow the car flags (0x10 hides, 0x08 makes translucent).
+ * v is the visual slot (a CarSlot: state = the scale step, handle = the scene object, index = the car, flags, time; the callback is set by
+ * car_trail_slot_init). With op 0 it hides the scene object and clears the callback and object id. Otherwise, while the car's model state is
+ * nonzero it shows the object, plays sound 61 for the car (kept in the car's sound member), and scales the object up in six steps (index 0..6,
+ * one step per timer interval); when the state returns to zero it steps back down to nothing, frees the sound and clears the flags. While active
+ * it also poses the object from the car's pose angle and, in a one-player game (num_humans == 1), spawns the crash effect for the car. Visibility
+ * and translucency follow the car flags (0x10 hides, 0x08 makes translucent). The car's model record is cars[slot] and its game record
+ * game_car[slot]. The sound start of the two show paths is one helper.
  *
  * ROM: 0x800924F4 (1676 bytes)
- * Native: v is a CarSlot (state = the scale step, handle = the scene object, index = the car, flags, time), the car's model record is
- * cars[slot] and its game record game_car[slot]. The scale vector and the matrix are one local frame (the original's 48 bytes: the vector at
- * +0, the matrix at +12); the callees that take them are the native functions, called directly. The growth and shrink steps of the original share one body that the shrink branch enters with
- * a goto; here the branch decides first (`growing`). The sound start of the two show paths is one helper.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "car_native.h"
 s32 pp_visual_show_set(s32 flag, const s16 *object);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -34,8 +24,6 @@ void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 void pp_snd_volume_set(s32 h, f32 opacity);
 void pp_snd_free(s32 h);
 void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec);
-
-void pp_car_visuals_update(CarSlot *v, s16 op);
 
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
 void mat3_copy(const f32 *src, f32 *dst);
@@ -50,7 +38,7 @@ void mat3_rotate_x(f32 angle, f32 (*uv)[3]);
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity matrix */
 
-/* The original's frame: the scale vector (+0) and the object's matrix (+12). */
+/* The scale vector and the object's matrix. */
 typedef struct Frame {
     f32 pos[3];
     f32 mat[9];
@@ -85,7 +73,6 @@ static void scale_step(CarSlot *v, Frame *frame, s32 delta, f32 interval)
     v->time = race_clock + interval;
 }
 
-/* car_visuals_update @ 0x800924F4 */
 void pp_car_visuals_update(CarSlot *v, s16 op)
 {
     Frame frame;
@@ -176,11 +163,3 @@ void pp_car_visuals_update(CarSlot *v, s16 op)
             NAT_AT(models, v->handle).flags &= 2147483647u;
     }
 }
-
-PPRet pp_thunk_car_visuals_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_visuals_update(car_slot_at(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_visuals_update = { "car_visuals_update", 0x800924F4u, "ii", 'v', 32, pp_thunk_car_visuals_update, 'g' };

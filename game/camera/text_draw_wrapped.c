@@ -1,33 +1,21 @@
 /*
  * text_draw_wrapped — draws a text block wrapped to a width, with paging.
  *
- * Takes a position, width, height, a page number and a number of lines to skip
- * and the string (a leading 0xFF byte marks 16-bit characters). It counts the
- * lines with text_wrap_line_count, places the first line from the vertical
- * alignment word 0x80118E24 (1 centres, otherwise the block ends at y) and breaks
- * lines at spaces using font_char_width plus the letter gap 0x80149B70. Each
- * line is drawn with text_draw_string at an x chosen by the horizontal
- * alignment word 0x80118E20 (1 centre, 2 right) through the cursor words
- * 0x80149D92 and 0x80149D9E.
+ * Takes a position, width, height, a page number and a number of lines to skip and the string (a leading 0xFF byte marks 16-bit characters). It
+ * counts the lines with text_wrap_line_count, places the first line from the vertical alignment word justify_v (1 centres, otherwise the block
+ * ends at y) and breaks lines at spaces using font_char_width plus the letter gap text.char_gap. Each line is drawn with text_draw_string at an x
+ * chosen by the horizontal alignment word justify (1 centre, 2 right) through the cursor text.x / text.y. The byte before a 16-bit line is set to
+ * 0xFF for the width and draw calls and restored afterwards, so the string has to be writable.
  *
  * ROM: 0x800BE078 (1084 bytes)
- * Native: the alignment words are justify (horizontal) and justify_v, the letter gap is text.char_gap, the cursor is text.x / text.y; the string is a `u8 *` into a window of
- * the bytes at its N64 address (native/nat_buf.h): the byte before a 16-bit line is set to 0xFF for the width and draw calls and restored, so the window is writable and
- * mapped back to addresses for the callees.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_buf.h"
-#include "rom_calls.h"
 s16 text_wrap_line_count(s16 width, const u8 *string);
 s16 pp_text_line_height(void);
 s32 pp_font_char_width(u16 id);
 
 s32 pp_text_width(const u8 *str, s16 maxlen);        /* frontend/text_width.c */
 void pp_text_draw_string(const u8 *str, s16 len);    /* frontend/text_draw_string.c */
-
-void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str)
 {
@@ -157,18 +145,3 @@ void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 ski
         last_space = NULL;
     }
 }
-
-PPRet pp_thunk_text_draw_wrapped(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin w;
-    u8 *str;
-
-    str = nat_win_open(&w, a[6].v.i, NAT_WIN);
-    nat_win_map(&w);
-    pp_text_draw_wrapped((s16)a[0].v.i, (s16)a[1].v.i, (s16)a[2].v.i, (s16)a[3].v.i, (s16)a[4].v.i, (s16)a[5].v.i, str);
-    nat_win_unmap(&w);
-    nat_win_close(&w);
-    return r;
-}
-const PPPortInfo pp_info_text_draw_wrapped = { "text_draw_wrapped", 0x800BE078u, "iiiiiii", 'v', 32, pp_thunk_text_draw_wrapped, 'g' };

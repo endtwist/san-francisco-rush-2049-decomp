@@ -1,23 +1,16 @@
 /*
  * scene_node_free — frees a scene node, optionally with its children and later siblings.
  *
- * Arguments: node index, free-children flag, free-siblings flag. Later
- * siblings (+24) are freed first (recursively, children and siblings
- * included), then the first child chain (+22). The node is then unlinked: if
- * it is some node's first child that node takes over its sibling; otherwise
- * if it is the scene root (0x8015B254) the root moves to its sibling;
- * otherwise the previous sibling's link skips it. Its id is set to 0xFFFF and
- * its links to -1, and when it was the last record the live count at
- * 0x80156990 shrinks past trailing free records.
+ * Arguments: node index, free-children flag, free-siblings flag. Later siblings are freed first (recursively, children and siblings included), then
+ * the first child chain. The node is then unlinked: if it is some node's first child that node takes over its sibling; otherwise if it is the scene
+ * root (scene.root) the root moves to its sibling; otherwise the previous sibling's link skips it. Its id is set to 0xFFFF and its links to -1, and
+ * when it was the last record the live count scene_node_count shrinks past trailing free records.
  *
  * ROM: 0x80090088 (416 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "scene_native.h"
 
-void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 s16 scene_node_find_parent(s16 node);
 s16 scene_node_find_prev(s16 node);
 
@@ -61,11 +54,3 @@ void scene_node_free(s16 index, s32 free_children, s32 free_siblings)
         } while (SCENE_NODE_COUNT > 0 && SCENE_NODE(SCENE_NODE_COUNT - 1).id == 0xFFFF);
     }
 }
-
-PPRet pp_thunk_scene_node_free(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    scene_node_free((s16)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_scene_node_free = { "scene_node_free", 0x80090088u, "iii", 'v', 32, pp_thunk_scene_node_free, 'g' };

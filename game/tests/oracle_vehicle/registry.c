@@ -4,24 +4,17 @@
 extern const PPPortInfo pp_info_explosion_flipbook_update;
 extern const PPPortInfo pp_info_car_explosion_particles_update;
 extern const PPPortInfo pp_info_car_exhaust_flames_update;
-extern const PPPortInfo pp_info_car_draw_cb;
-extern const PPPortInfo pp_info_dl_relocate;
-extern const PPPortInfo pp_info_voices_update;
 extern const PPPortInfo pp_info_pak_port_flush;
 extern const PPPortInfo pp_info_pak_note_delete;
 extern const PPPortInfo pp_info_pak_note_load;
 extern const PPPortInfo pp_info_pak_system_init;
 extern const PPPortInfo pp_info_lang_res_swap;
-extern const PPPortInfo pp_info_split_views_setup_2p_full_width;
 extern const PPPortInfo pp_info_split_views_setup_2p_narrow;
 extern const PPPortInfo pp_info_model_node_tree_create;
 extern const PPPortInfo pp_info_video_options_screen_setup;
-extern const PPPortInfo pp_info_video_options_screen;
 extern const PPPortInfo pp_info_gate_path_lengths_compute;
-extern const PPPortInfo pp_info_text_draw_wrapped;
 extern const PPPortInfo pp_info_text_ellipsize_to_width;
 extern const PPPortInfo pp_info_trk_poly_test;
-extern const PPPortInfo pp_info_car_orient_on_path;
 extern const PPPortInfo pp_info_car_place_on_path;
 extern const PPPortInfo pp_info_audio_options_layout_measure;
 extern const PPPortInfo pp_info_audio_options_setup;
@@ -34,32 +27,23 @@ extern const PPPortInfo pp_info_race_stats_commit_mode2;
 extern const PPPortInfo pp_info_finish_state_alt;
 extern const PPPortInfo pp_info_controller_missing_ticker;
 extern const PPPortInfo pp_info_circuit_code_apply;
-extern const PPPortInfo pp_info_audio_options_boxes_create_once;
-extern const PPPortInfo pp_info_hud_elapsed_bg_anim;
 extern const PPPortInfo pp_info_hud_place_counter_draw;
 extern const PPPortInfo pp_info_track_prop_car_match_update;
 const PPPortInfo *const pp_registry[] = {
     &pp_info_explosion_flipbook_update,   /* 0x800908A0 */
     &pp_info_car_explosion_particles_update,   /* 0x80090FEC */
     &pp_info_car_exhaust_flames_update,   /* 0x800930A4 */
-    &pp_info_car_draw_cb,   /* 0x80093B20 */
-    &pp_info_dl_relocate,   /* 0x80096734 */
-    &pp_info_voices_update,   /* 0x80097CA0 */
     &pp_info_pak_port_flush,   /* 0x800A21A4 */
     &pp_info_pak_note_delete,   /* 0x800A2680 */
     &pp_info_pak_note_load,   /* 0x800A2990 */
     &pp_info_pak_system_init,   /* 0x800A4508 */
     &pp_info_lang_res_swap,   /* 0x800A501C */
-    &pp_info_split_views_setup_2p_full_width,   /* 0x800A6404 */
     &pp_info_split_views_setup_2p_narrow,   /* 0x800A6BE4 */
     &pp_info_model_node_tree_create,   /* 0x800AC3D8 */
     &pp_info_video_options_screen_setup,   /* 0x800B8820 */
-    &pp_info_video_options_screen,   /* 0x800B8C14 */
     &pp_info_gate_path_lengths_compute,   /* 0x800B93A8 */
-    &pp_info_text_draw_wrapped,   /* 0x800BE078 */
     &pp_info_text_ellipsize_to_width,   /* 0x800BE7BC */
     &pp_info_trk_poly_test,   /* 0x800C3AD0 */
-    &pp_info_car_orient_on_path,   /* 0x800C46D0 */
     &pp_info_car_place_on_path,   /* 0x800C4F68 */
     &pp_info_audio_options_layout_measure,   /* 0x800D6E7C */
     &pp_info_audio_options_setup,   /* 0x800D71D0 */
@@ -72,8 +56,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_finish_state_alt,   /* 0x800F8B70 */
     &pp_info_controller_missing_ticker,   /* 0x800FBC30 */
     &pp_info_circuit_code_apply,   /* 0x800FE080 */
-    &pp_info_audio_options_boxes_create_once,   /* 0x800FECA4 */
-    &pp_info_hud_elapsed_bg_anim,   /* 0x801073D8 */
     &pp_info_hud_place_counter_draw,   /* 0x80107AF4 */
     &pp_info_track_prop_car_match_update,   /* 0x8010D680 */
     0 };

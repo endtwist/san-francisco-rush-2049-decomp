@@ -28,7 +28,6 @@
 #define TRK_NODE_STRIDE  0x44u
 #define TRK_MODEL_TABS   0x801161F4u
 
-#include <string.h>
 
 /* in a tool the interpreter takes the draw-driver map from the image of its memory when the caller gave none (rdl_interp.c) */
 __attribute__((constructor)) static void install_image_objmap(void) { rdl_image_objmap = rdl_driver_track_objmap; }

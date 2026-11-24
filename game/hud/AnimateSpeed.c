@@ -1,26 +1,18 @@
 /*
  * AnimateSpeed — draws each player's three-digit speed readout.
  *
- * For each player whose car is not finished: speed = |(s16 at 0x80152818[p]+0xF8 >> 2) * K| with K = 0x801245AC (times 0x801245B0 when the
- * units flag 0x801613AA is set). It draws the hundreds, tens and units digits one by one, each over a dim '8', then the units label string
- * (string table +0x32C or +0x328) below.
+ * For each player whose car is not finished: speed = |(the car's speed word >> 2) * speed_k| (times speed_kph when the units flag metric is set).
+ * It draws the hundreds, tens and units digits one by one, each over a dim '8', then the units label string (a language string of lang_text.strs,
+ * native/nat_str.h: km/h or mph) below. The players are cars[i] / game_car[i], the anchors speedo_pos (flat entry (n - 1) * 4 + i), the two text
+ * buffers locals, and the font header bytes the loader's NlFontMetrics (native/nat_font.h).
  *
  * ROM: 0x800EF8F4 (1460 bytes)
- * Native: the players are cars[i] / game_car[i], the anchors speedo_pos (flat entry (n - 1) * 4 + i), the units label the language string at +0x32C (km/h) or
- * +0x328 of lang_text.strs (native/nat_str.h); the two text buffers are locals that get their frame addresses for text_draw (nat_frame_local); the font
- * header bytes are the loader's NlFontMetrics (native/nat_font.h).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_font.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 s32 pp_font_char_width(u16 id);
-
-s32 pp_AnimateSpeed(s32 arg0);
 
 s32 pp_AnimateSpeed(s32 arg0)
 {
@@ -105,12 +97,3 @@ s32 pp_AnimateSpeed(s32 arg0)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_AnimateSpeed(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    nat_font_attach();
-    r.i = (u32)pp_AnimateSpeed((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_AnimateSpeed = { "AnimateSpeed", 0x800EF8F4u, "i", 'i', 32, pp_thunk_AnimateSpeed, 'o' };

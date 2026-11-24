@@ -1,33 +1,25 @@
 /*
  * AnimateWrongWay — per-frame task that shows the wrong-way warning.
  *
- * Unless game mode 0x8014A110 is 5, for each of the 0x80151AD0 players it decides whether the player is going the wrong way (value at +0x364 of the
- * race record outside the range 0x801248C4..0x801248C8 while state bit 0x400000 is set, car not finished, 0x801613A0 nonzero, mode not 1). It keeps a
- * flag (0x8013F2F8[i]) and start time (0x801543B8[i]) and after 2 seconds draws the warning under the 0x801461D0 lock.
+ * Unless game mode is 5, for each of the nplayers players it decides whether the player is going the wrong way (the car's angle outside the range
+ * wrong_way.range_min..range_max while state bit 0x400000 is set, car not finished, hud_shifter_wrong_way.wrong_way_on nonzero, mode not 1). It
+ * keeps a flag (wrong_way_active[i]) and start time (track_state_block.wrong_way_time[i]) and after 2 seconds draws the warning under the
+ * ghost_port_status[4] lock. The race record is game_car[i]; the warning position is wrong_way_anchor[players - 1]. The warning text is a language
+ * string of lang_text.strs.
  *
  * ROM: 0x80108AB0 (760 bytes)
- * Native: the race record is game_car[i] (angle at +0x364), the flags are wrong_way_active[i] and the start times the track block's wrong_way_time[i]
- * (spec: four elements); the warning position is wrong_way_anchor[players - 1] (spec). The warning text is the language string at word 26 of the
- * string table: lang_text.strs points into the language data (big-endian words), whose word is read through the address map until the text
- * callees take pointers. The queue at 0x801461D0 is ghost_port_status[4].
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
-
-s32 pp_AnimateWrongWay(s32 arg0);
 
 /* the "wrong way" string: entry 26 of the language string table */
 static const u8 *warning_text(void)
 {
     return nat_str_entry(lang_text.strs, 0x68u);
 }
-
 
 s32 pp_AnimateWrongWay(s32 arg0)
 {
@@ -89,11 +81,3 @@ s32 pp_AnimateWrongWay(s32 arg0)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_AnimateWrongWay(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_AnimateWrongWay((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_AnimateWrongWay = { "AnimateWrongWay", 0x80108AB0u, "i", 'i', 32, pp_thunk_AnimateWrongWay, 'o' };

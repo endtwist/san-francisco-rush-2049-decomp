@@ -8,17 +8,13 @@
  *
  * ROM: 0x800F7448 (284 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 #define G_RDPPIPESYNC 0xE7u
 #define G_SETCIMG 0xFFu
 #define G_SETFILLCOLOR 0xF7u
 #define G_FILLRECT 0xF6u
-
-void gfx_fill_screen(u16 color);
 
 /* The physical address of a frame buffer word as the display list carries it: a kernel segment address (0x80000000 .. 0xBFFFFFFF) loses its top
  * three bits; any other address would need the TLB, which the game does not use (the library function answers -1). */
@@ -50,11 +46,3 @@ void gfx_fill_screen(u16 color)
     dl_emit((G_FILLRECT << 24) | (((u32)(video.width - 1) & 0x3FFu) << 14) | (((u32)(video.height - 1) & 0x3FFu) << 2), 0);
     dl_emit(G_RDPPIPESYNC << 24, 0);
 }
-
-PPRet pp_thunk_gfx_fill_screen(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    gfx_fill_screen((u16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_gfx_fill_screen = { "gfx_fill_screen", 0x800F7448u, "i", 'v', 32, pp_thunk_gfx_fill_screen, 'g' };

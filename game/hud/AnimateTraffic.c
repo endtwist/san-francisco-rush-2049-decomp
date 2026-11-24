@@ -1,28 +1,22 @@
 /*
  * AnimateTraffic — blit callback of the other-car markers.
  *
- * AnimID gives the viewing player (bits 8..11) and the tracked slot (bits 0..3). Hidden when the viewer is beyond the player count, in the debug state, with fewer
- * than two players, with the option 0x80156CE8 off, when the viewer's car is finished, when the slot has no car in the game, or when a non-viewer car is not
- * tracked (race_car_tracked). Otherwise it scales the marker from the blit width and places it for that viewer.
+ * AnimID gives the viewing player (bits 8..11) and the tracked slot (bits 0..3). Hidden when the viewer is beyond the player count, in the debug
+ * state, with fewer than two players, with the option scene_misc_state.radar_on off, when the viewer's car is finished, when the slot has no car in
+ * the game, or when a non-viewer car is not tracked (race_car_tracked). Otherwise it scales the marker from the blit width and places it for that
+ * viewer. The blit is a Blit record, the cars are cars[] / game_car[], the viewer anchor is radar_anchor[players - 1] and the radar size radar_w /
+ * radar_h; the relative position and its image in the viewer's frame are locals.
  *
  * ROM: 0x80108F40 (1320 bytes)
- * Native: the blit is a Blit record, the cars are cars[] / game_car[], the viewer anchor is radar_anchor[players - 1] (spec) and the radar size radar_w /
- * radar_h; the relative position and its image in the viewer's frame are locals.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 #include "hud/blit_native.h"
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);   /* math/mat3_mul_vec3.c */
 s32 race_car_tracked(s32 slot);                                 /* race/race_car_tracked.c */
-
-static s32 pp_Hidden(Blit *blt, s32 hide);
-s32 pp_AnimateTraffic(Blit *blt);
 
 #define CAR_N64_SIZE 2056u        /* the N64 record of a car */
 #define CAR_IN_GAME_OFFSET 0x7C8u
@@ -109,11 +103,3 @@ s32 pp_AnimateTraffic(Blit *blt)
     pp_UpdateBlit(blt);
     return 1;
 }
-
-PPRet pp_thunk_AnimateTraffic(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_AnimateTraffic((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_AnimateTraffic = { "AnimateTraffic", 0x80108F40u, "i", 'i', 32, pp_thunk_AnimateTraffic, 'g' };

@@ -1,26 +1,16 @@
 /*
  * view_fog_update — per-frame fog and clip range of each view.
  *
- * Sets each view's fog and clip range from per-player-count tables (0x8011E810
- * and 0x8011E7F0) and adjusts them.
- *
- * Native: the view is view_projections[index], the three tables are the roots view_clip_tab (s16: fog distance, then near clip 16 words on) and
- * view_fog_tab (f32), indexed by num_humans * 4 + sel as the original's byte offsets num_humans * 8 + sel * 2 and num_humans * 16 + sel * 4
- * come to; every index is bounded by its table. The per-track region list is fog_region_tab.list[track] (a FogRegionList: regions ended by a zero
- * radius, at most 32; the retail data holds null pointers there, so the lists are not exercised by any recorded call). pos is the three floats of a
- * position.
+ * Sets each view's fog and clip range from the per-player-count tables view_clip_tab and view_fog_tab and adjusts them. The view is
+ * view_projections[index]; the tables are indexed by num_humans * 4 + sel (view_clip_tab holds s16 values: the fog distance, then the near clip 16
+ * words on; view_fog_tab holds f32 values), and every index is bounded by its table. The per-track region list is fog_region_tab.list[track] (a
+ * FogRegionList: regions ended by a zero radius, at most 32; the retail data holds null pointers there). pos is the three floats of a position.
  *
  * ROM: 0x800AB18C (924 bytes)
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
-void view_fog_update(s32 index, const f32 *pos);
-
-/* view_fog_update @ 0x800AB18C */
 void view_fog_update(s32 index, const f32 *pos)
 {
     ViewDesc *view;
@@ -75,18 +65,3 @@ void view_fog_update(s32 index, const f32 *pos)
         }
     }
 }
-
-PPRet pp_thunk_view_fog_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    /* the region lists are data the model does not own: the import leaves a pointer to one as a token, the harness makes the list object */
-    for (int t = 0; t < 15; t++) {
-        FogRegionList *l = fog_region_tab.list[t];
-
-        if (l && nat_is_token(l))
-            fog_region_tab.list[t] = (FogRegionList *)nat_obj_at(NAT_SID_FogRegionList, nat_map_n64(l));
-    }
-    view_fog_update((s32)a[0].v.i, (const f32 *)nat_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_view_fog_update = { "view_fog_update", 0x800AB18Cu, "ii", 'v', 32, pp_thunk_view_fog_update, 'g' };

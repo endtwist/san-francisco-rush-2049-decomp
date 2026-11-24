@@ -1,25 +1,24 @@
 /*
  * hud_finish_panel_anim — finish-screen HUD task.
  *
- * Counts the finished players (byte +0xEF of the 952-byte race records) and whether the local team (0x80152734) is present. When two or
- * more players have all finished it draws the centre banner box (cached in 0x80154360). Then, for each finished player, it draws a result panel at
- * the player's anchor (0x80115F28), with text chosen by game mode 0x8014A110: mode 4 a score line, 5 a time (m:ss.mmm) or a fixed string, 6 a count,
- * otherwise the position with the best lap and the time or team line. Text is formatted with sprintf into stack buffers. Returns 1.
+ * Counts the finished players and whether the local team (total_laps) is present. When two or more players have all finished it draws the centre
+ * banner box (cached in rumble_box[4]). Then, for each finished player, it draws a result panel at the player's anchor (wrong_way_anchor), with text
+ * chosen by game mode: mode 4 a score line, 5 a time (m:ss.mmm) or a fixed string, 6 a count, otherwise the position with the best lap and the time
+ * or team line. Text is formatted with sprintf into local buffers. Returns 1.
+ *
+ * The player records are cars[i] (laps_7E8, slot_7C6, kind), the race records game_car[i], the panel anchors wrong_way_anchor[players - 1].x[i] /
+ * .y[i], the box handles rumble_box[i].box (rumble_box[4] is the cached banner box; a box pointer one past the table means that no group was free).
+ * The player's race record index is the first byte of players[i].car, the name the string inside the note object the player's handle names. The
+ * three text buffers (140, 32 and 32 bytes) are plain locals; the format strings are entries of the pool hud_text and the language strings entries
+ * of the language string table (native/nat_str.h). The unsigned float conversion is kept as in the original (w2_f2u).
  *
  * ROM: 0x80105EA8 (2508 bytes)
- * Native: the player records are cars[i] (laps_7E8, slot_7C6, kind), the race records game_car[i], the panel anchors wrong_way_anchor[players - 1].x[i] / .y[i] (the same 32-byte rows), the box handles
- * rumble_box[i].box (rumble_box[4] is the cached banner box; a box pointer one past the table means that no group was free), the player's race record index is the first byte of players[i].car, the name the string inside the note object the player's handle names,
- * the strings the language string tables' entries (native/nat_str.h). The three text buffers (140, 32 and 32 bytes) are plain locals; the format strings are entries of the pool hud_text and the language strings entries of the language string table, handed to the text sprintf callee as typed arguments. The unsigned float conversion
- * is kept as in the original (w2_f2u).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
-#include "native/nat_stage.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
 #include "native/nat_bits.h"
@@ -29,8 +28,6 @@ void pp_text_depth_set(f32 value);
 
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);   /* camera/text_draw_wrapped.c */
-
-s32 pp_hud_finish_panel_anim(s32 arg0);
 
 /* IDO float -> unsigned under round-to-zero (as emitted here): a valid cvt.w.s that
  * is negative gives 0xFFFFFFFF; an invalid one (>= 2^31 / NaN) retries biased by 2^31
@@ -81,9 +78,9 @@ static void time_parts(f32 t, u32 *min, u32 *sec, u32 *ms)
 
 s32 pp_hud_finish_panel_anim(s32 arg0)
 {
-    u8 line[0x8C];      /* the text of a panel (frame +0x104) */
-    u8 pos_text[0x20];  /* the position and ordinal (frame +0xC8) */
-    u8 time_text[0x20]; /* the best lap or time (frame +0xA8) */
+    u8 line[0x8C];      /* the text of a panel */
+    u8 pos_text[0x20];  /* the position and ordinal */
+    u8 time_text[0x20]; /* the best lap or time */
     s32 n;
     s32 i;
     s32 finished = 0;
@@ -221,11 +218,3 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
     justify = 0;
     return 1;
 }
-
-PPRet pp_thunk_hud_finish_panel_anim(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_finish_panel_anim((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hud_finish_panel_anim = { "hud_finish_panel_anim", 0x80105EA8u, "i", 'i', 32, pp_thunk_hud_finish_panel_anim, 'o' };

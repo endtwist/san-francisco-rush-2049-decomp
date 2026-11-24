@@ -1,26 +1,15 @@
 /*
  * tex_dl_set_image — sets the image address of a texture display list.
  *
- * Stores `value` as the image address (second word) of the first G_SETTIMG
- * (0xFD) in a display list. Commands are 8 bytes; the scan stops at G_ENDDL
- * (0xDF) without writing anything.
- *
- * Native: the display list is an array of GfxCmd (nat_gfx.h) and the stored value the address word of the image; the harness thunk copies the
- * commands up to the first set-image or end command out of the caller's memory (nt_rd32) and writes the changed word back (a display list is
- * a byte command buffer, not model state).
+ * Stores `value` as the image address (second word) of the first G_SETTIMG (0xFD) in a display list. Commands are 8 bytes; the scan stops at
+ * G_ENDDL (0xDF) without writing anything. The display list is an array of GfxCmd (nat_gfx.h) and the stored value the address word of the image.
  *
  * ROM: 0x800BD080 (132 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_gfx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_thunk.h"
 
-void tex_dl_set_image(GfxCmd *dl, u32 value);
-void tex_dl_set_image_at(u32 addr, u32 value);
-
-/* tex_dl_set_image @ 0x800BD080 */
 void tex_dl_set_image(GfxCmd *dl, u32 value)
 {
     /* every other opcode is skipped (the original lists the classes it skips, none of which contains 0xFD or 0xDF) */
@@ -58,11 +47,3 @@ void tex_dl_set_image_at(u32 addr, u32 value)
     if (n < NAT_GFX_SPAN && (buf[n].w0 >> 24) == 253)
         nt_wr32(addr + 8 * n + 4, buf[n].w1);
 }
-
-PPRet pp_thunk_tex_dl_set_image(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    tex_dl_set_image_at(a[0].v.i, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_tex_dl_set_image = { "tex_dl_set_image", 0x800BD080u, "ii", 'v', 32, pp_thunk_tex_dl_set_image, 'g' };

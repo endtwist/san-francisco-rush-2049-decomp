@@ -1,27 +1,23 @@
 /*
  * hud_laptime_box_anim — blit callback of the lap-time box.
  *
- * Its player index is anim_id. Hidden when the index is beyond the player count (also clearing anim_func), when game state bit 8 is set, the clock is off
- * (clock_on), the player's lap timer (laptime_timer[index]) is 0 or the player's car is finished; each change of the hide byte calls UpdateBlit.
+ * Its player index is anim_id. Hidden when the index is beyond the player count (also clearing anim_func), when game state bit 8 is set, the clock is
+ * off (clock_on), the player's lap timer (laptime_timer[index]) is 0 or the player's car is finished; each change of the hide byte calls UpdateBlit.
  * When shown it sizes and places the box for the player.
  *
+ * The blit is a Blit record; the timer is a native f32. The original tests the timer through its first byte (the high byte of the word: sign and
+ * exponent bits) read as an unsigned byte, so the box hides when the timer's bits are below 0x01000000 (zero, tiny positive); that byte is the top 8
+ * bits of nat_f32_bits. The blit's image word holds the address of the player's fade colour record (laptime_color[player]) and the record's alpha is
+ * what the blit takes. The anchor is laptime_pos[(players - 1) * 4 + player]. A player index outside the tables is a fault (NAT_AT).
+ *
  * ROM: 0x80108154 (896 bytes)
- * Native: the blit is a Blit record; the timer is a native f32. The original tests the timer through its first byte (the high byte of the
- * big-endian word: sign, exponent bits) read as an unsigned byte, so the box hides when the timer's bits are below 0x01000000 (zero, tiny
- * positive); that byte is the top 8 bits of nat_f32_bits. The blit's image word holds the N64 address of the player's fade colour record
- * (laptime_color[player], nat_map_n64) and the record's alpha is what the blit takes. The anchor is laptime_pos[(players - 1) * 4 + player].
- * A player index outside the tables (negative, or four and above in the tables of four) is a fault (NAT_AT).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bits.h"
 #include "native/nat_bounds.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
 s32 pp_font_char_width(u16 id);
-
-s32 pp_hud_laptime_box_anim(Blit *blit);
 
 s32 pp_hud_laptime_box_anim(Blit *blit)
 {
@@ -91,11 +87,3 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
     pp_UpdateBlit(blit);
     return 1;
 }
-
-PPRet pp_thunk_hud_laptime_box_anim(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_laptime_box_anim((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hud_laptime_box_anim = { "hud_laptime_box_anim", 0x80108154u, "i", 'i', 32, pp_thunk_hud_laptime_box_anim, 'g' };

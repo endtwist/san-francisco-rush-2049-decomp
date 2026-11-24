@@ -1,23 +1,20 @@
 /*
  * car_effect_entities_update — updates the puffs of the HUD list each frame.
  *
- * Walks the puff list from 0x8013F1F0. For puffs with flag 0x10 it takes the car's speed (s16 +0xF8 >> 2, absolute) and, according to the owning player's view
- * byte (+0x35D), hides or shows the puff's scene node for the player views and scales it by speed; other puffs are handled by type. Uses the frame time 0x8002EB94.
+ * Walks the puff list from entity_pool.active. For puffs with flag 0x10 it takes the car's speed (the speed halfword >> 2, absolute) and, according
+ * to the owning player's view mode, hides or shows the puff's scene node for the player views and scales it by speed; other puffs are handled by
+ * type. Uses the frame time tick_dt.
+ *
+ * A puff is an EffectEntity of entity_pool (100 records, effect_entities); the cars are cars[] / game_car[]; the resource records of the scene nodes
+ * are models[]. The wheel codes the dust puffs follow are the four halfwords cars[].sviscode[]; the wheel positions are the twelve consecutive floats
+ * from game_car[].dr_tirepos_0_dr_tirepos (the same idiom as skid_quad_init). vec3_normalize, LookInDir and mat3_copy are called on the locals
+ * dir[3] and mat[3][3].
  *
  * ROM: 0x800CADA4 (2420 bytes)
- * Native: a puff is an EffectEntity of the pool at 0x8013F1E0 (entity_pool, 100 records from 0x8013C378: spec); the cars are cars[] / game_car[]; the
- * resource records of the scene nodes are models[]. The wheel codes the dust puffs follow are the four halfwords cars[].sviscode[]; the wheel
- * positions are the twelve consecutive floats from game_car[].dr_tirepos_0_dr_tirepos (the same idiom as skid_quad_init). vec3_normalize, LookInDir and
- * mat3_copy are direct calls on the locals dir[3] and mat[3][3].
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-
 
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);   /* render/scene_node_free.c */
 void scene_node_hide(s32 node, s32 mode, u32 views);                     /* render/scene_node_hide.c */
@@ -38,13 +35,6 @@ _Static_assert(WHEEL_POS_AT(3, dr_tirepos_1_x) && WHEEL_POS_AT(4, dr_tirepos_1_y
                WHEEL_POS_AT(9, dr_tirepos_3_x) && WHEEL_POS_AT(10, dr_tirepos_3_y) && WHEEL_POS_AT(11, dr_tirepos_3_z),
                "the wheel positions are not twelve consecutive floats");
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 6, "the wheel codes are not four consecutive u16");
-
-static s32 pp_rand(void);
-static f32 pp_rand_float_max(f32 max);
-static void pp_resource_set_frame(s16 index, u16 frame);
-static s32 puff_handle(const EffectEntity *puff);
-static void puff_remove(EffectEntity *puff);
-void pp_car_effect_entities_update(void);
 
 static s32 pp_rand(void)
 {
@@ -105,7 +95,7 @@ void pp_car_effect_entities_update(void)
             u32 *flags;
 
             player = &NAT_AT(game_car, car);
-            /* the speed is the halfword at +0xF8: the upper half of the word the model holds as mph_F8 */
+            /* the speed is the upper half of the word the model holds as mph_F8 */
             speed = (s16)((s16)((u32)player->mph_branch >> 16) >> 2);
             aspeed = pp_f2i_s16(fabsf((f32)speed));
             if (player->render_state < 2)
@@ -139,9 +129,9 @@ void pp_car_effect_entities_update(void)
             mat3_copy(&mat[0][0], puff->matrix);
             if (aspeed < 90) {
                 if (speed < 0)
-                    scale = ((f32)(s32)aspeed / 7.0e1f) * 0.75f + 0.25f;
+                    scale = ((f32)(s32)aspeed / 70.0f) * 0.75f + 0.25f;
                 else
-                    scale = ((f32)(s32)aspeed / 9.0e1f) * 0.85f + 0.15f;
+                    scale = ((f32)(s32)aspeed / 90.0f) * 0.85f + 0.15f;
                 for (i = 0; i < 3; i++) {
                     for (j = 0; j < 3; j++)
                         puff->matrix[i * 3 + j] = puff->matrix[i * 3 + j] * scale;
@@ -252,11 +242,3 @@ void pp_car_effect_entities_update(void)
         }
     }
 }
-
-PPRet pp_thunk_car_effect_entities_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_effect_entities_update();
-    return r;
-}
-const PPPortInfo pp_info_car_effect_entities_update = { "car_effect_entities_update", 0x800CADA4u, "", 'v', 32, pp_thunk_car_effect_entities_update, 'g' };

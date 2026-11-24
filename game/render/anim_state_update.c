@@ -9,18 +9,14 @@
  * wheels, and for tire 0 picks the blurred or sharp tire texture. It then builds the rotation, applies a per-car-type scale and sets the scene
  * node pose; translucency toggles node flag bit 31.
  *
+ * The pose, matrix and euler angles are locals that the callees (euler_to_matrix, mat3_scale, scene_node_pose_set) take by pointer. The per-tire
+ * members of the car record (suspension, angular velocity, surface code, tire description) are named per tire in the model, hence the switches.
+ *
  * ROM: 0x8008D93C (1840 bytes)
- * Native: the pose, matrix and euler angles are locals the typed callees (euler_to_matrix, mat3_scale, scene_node_pose_set) take by pointer. The per-tire members
- * of the car record (suspension, angular velocity, surface code, tire description) are named per tire in the model, hence the switches; the byte
- * 0x8015978C is the high byte of bbox_vertices[596].pos16[2] (the model has no member of its own for it).
  *
  * dc-direct: 0x8008B32C=math/mat3_scale.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "car_native.h"
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
@@ -28,10 +24,8 @@ s32 pp_visual_show_set(s32 flag, const s16 *object);
 s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *value, s32 word);   /* the typed form of the contract (render/scene_node_tex_set.c) */
 void euler_to_matrix(f32 (*matrix)[3], const f32 *angle);
-void (mat3_scale)(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 s32 pp_rand(void);
-
-void pp_anim_state_update(CarSlot *v, s16 op);
 
 static f32 tire_suspension(const Car *m, s32 tire)
 {
@@ -71,13 +65,12 @@ static f32 tire_radius(const CarSpec *spec, s32 tire)
     return d->v[0];
 }
 
-/* the byte at N64 0x8015978C */
+/* a byte the model has no member of its own for: the high byte of bbox_vertices[596].pos16[2] */
 static s8 bbox_vertex_596_high_byte(void)
 {
     return (s8)((u16)bbox_vertices[596].pos16[2] >> 8);
 }
 
-/* anim_state_update @ 0x8008D93C */
 void pp_anim_state_update(CarSlot *v, s16 op)
 {
     f32 pos[3];
@@ -125,8 +118,8 @@ void pp_anim_state_update(CarSlot *v, s16 op)
             t = wheel_jitter_max;
         spring = spring + ((f32)pp_rand() * t) / 32768.0f;
     }
-    if (spring < (f32)0)
-        spring = (f32)0;
+    if (spring < 0.0f)
+        spring = 0.0f;
     else if (spring > 0.5f)
         spring = 0.5f;
     memset(pos, 0, sizeof pos);
@@ -142,7 +135,7 @@ void pp_anim_state_update(CarSlot *v, s16 op)
         if (tire_surface_code(m, tire) == 1)
             spring2 = (((f32)pp_rand() * 2.0f) / 32768.0f - 1.0f) * t;
         else if (tire_surface_code(m, tire) == 8)
-            spring2 = (f32)0;
+            spring2 = 0.0f;
         else
             spring2 = ((((f32)pp_rand() * 2.0f) / 32768.0f - 1.0f) * t) * 0.25f;
         view->spring_save = view->spring_save * 0.75f + spring2;
@@ -156,8 +149,8 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     v->angle = lastpos;
     v->time = race_clock;
     euler[0] = -lastpos;
-    euler[1] = tire < 2 ? -m->steerangle : (f32)0;
-    euler[2] = (f32)0;
+    euler[1] = tire < 2 ? -m->steerangle : 0.0f;
+    euler[2] = 0.0f;
     if (tire == 0) {
         index = m->body_type;
         if (vel > 64.0f) {
@@ -178,18 +171,10 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     else
         scale = NAT_AT(wheel_scale_front, row * 13 + m->car_type);
     if (scale != 1.0f)
-        (mat3_scale)((const f32 (*)[3])mat, mat, scale);
+        mat3_scale((const f32 (*)[3])mat, mat, scale);
     scene_node_pose_set(v->handle, pos, &mat[0][0]);
     if (lucent)
         NAT_AT(models, v->handle).flags ^= 2147483648u;
     else
         NAT_AT(models, v->handle).flags &= 2147483647u;
 }
-
-PPRet pp_thunk_anim_state_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_anim_state_update(car_slot_at(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_anim_state_update = { "anim_state_update", 0x8008D93Cu, "ii", 'v', 32, pp_thunk_anim_state_update, 'g' };

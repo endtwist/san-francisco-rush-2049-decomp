@@ -1,17 +1,14 @@
 /*
  * hud_speed_bg_anim — visibility and layout of the speed background blit.
  *
- * obj+0x2C holds the player slot in its low nibble and a mode in its high nibble: mode 1 shows the blit only with two or more players, mode 2
- * only with fewer than two. Sets its hide byte and position accordingly, calling UpdateBlit on a change, and returns 1.
+ * The blit's anim_id holds the player slot in its low nibble and a mode in its high nibble: mode 1 shows the blit only with two or more players,
+ * mode 2 only with fewer than two. Sets its hide byte and position accordingly, calling UpdateBlit on a change, and returns 1.
  *
  * ROM: 0x800EFEA8 (600 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "frontend/text_native.h"
-#include "hud/blit_native.h"
 void pp_UpdateBlit(Blit *spr);
 s32 pp_font_char_width(u16 id);
 
@@ -19,11 +16,9 @@ s32 pp_text_font_set(s32 selection);
 
 #define APPLY(o) pp_UpdateBlit(o)
 
-s32 pp_hud_speed_bg_anim(Blit *obj);
-
 s32 pp_hud_speed_bg_anim(Blit *obj)
 {
-    u32 w = obj->anim_id;                      /* +0x2C: the player slot in the low nibble, the mode in the high nibble */
+    u32 w = obj->anim_id;                      /* the player slot in the low nibble, the mode in the high nibble */
     u32 kind = (w & 0xF0) >> 4;
     s32 idx = (s32)(w & 0xF);
     s32 n = nplayers;
@@ -56,11 +51,3 @@ s32 pp_hud_speed_bg_anim(Blit *obj)
     APPLY(obj);
     return 1;
 }
-
-PPRet pp_thunk_hud_speed_bg_anim(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_speed_bg_anim((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hud_speed_bg_anim = { "hud_speed_bg_anim", 0x800EFEA8u, "i", 'i', 32, pp_thunk_hud_speed_bg_anim, 'o' };

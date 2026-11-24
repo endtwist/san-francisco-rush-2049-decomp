@@ -1,36 +1,25 @@
 /*
  * render_display_list — appends the commands that bind a texture to the display list.
  *
- * Arguments: display-list cursor pointer, texture record, optional rect and
- * clip rectangles, and the palette table. A texture flagged as a display-list
- * image gets a single G_DL to its image. Otherwise the texture is loaded:
- * the tile size masks come from tex_dim_log2 of its width and height (or of
- * the rect extent, minus 5, when a rect is given), the clamp and mirror
- * flags set the cm/mask fields, and a SETTIMG / LOADBLOCK / SETTILE
- * sequence is emitted for each supported format and texel size (one
- * branch per format 0, 2, 4 and 3; a rect makes it a LOADTILE of the rect
- * instead of a LOADBLOCK of the whole texture). When the texture uses a palette
- * (index >= 0, not flagged otherwise) a TLUT load is appended for it. A
- * clip (or, failing that, the rect) is applied as a G_SETTILESIZE (0xF2)
- * built from its x0/y0/x1/y1 shifted down by 3, over the command before the
- * cursor. The updated cursor is written back.
+ * Arguments: display-list cursor pointer, texture record, optional rect and clip rectangles, and the palette table. A texture flagged as a
+ * display-list image gets a single G_DL to its image. Otherwise the texture is loaded: the tile size masks come from tex_dim_log2 of its width and
+ * height (or of the rect extent, minus 5, when a rect is given), the clamp and mirror flags set the cm/mask fields, and a SETTIMG / LOADBLOCK /
+ * SETTILE sequence is emitted for each supported format and texel size (one branch per format 0, 2, 4 and 3; a rect makes it a LOADTILE of the
+ * rect instead of a LOADBLOCK of the whole texture). When the texture uses a palette (index >= 0, not flagged otherwise) a TLUT load is appended
+ * for it. A clip (or, failing that, the rect) is applied as a G_SETTILESIZE (0xF2) built from its x0/y0/x1/y1 shifted down by 3, over the command
+ * before the cursor. The updated cursor is written back.
+ *
+ * The cursor is a GfxCmd pointer (nat_gfx.h), the texture an NlTexture of the loader (nl_objs.h) and the palettes the loader's NlPalette records;
+ * a texel address in a command is the image's address (gfx_emit_ptr).
  *
  * ROM: 0x80099BFC (10236 bytes)  render_display_list
- * dc-direct: 0x80087804=render/tex_dim_log2.c, 0x80099B30=render/tex_tlut_load.c
  *
- * Native: the cursor is a GfxCmd pointer (nat_gfx.h), the texture an NlTexture of the loader (nl_objs.h) and the palettes the loader's
- * NlPalette records (24 bytes each in the N64 image); a texel address in a command is the image's address (gfx_emit_ptr).
+ * dc-direct: 0x80087804=render/tex_dim_log2.c, 0x80099B30=render/tex_tlut_load.c
  */
-#include <stdlib.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_gbi.h"
-#include "native/nat_render_glue.h"
 #include "native/loaders/nl_objs.h"
 
-
-void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, const DlRect *clip, const NlPalette *palettes);
 s32 pp_tex_dim_log2(s32 arg0);
 void tex_tlut_load(GfxCmd **gfxp, const NlPalette *palette);
 
@@ -270,7 +259,6 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
         }
     }
 
-
     if (clip != NULL) {
         gfx--;
         gfx_emit(&gfx, G_SETTILESIZE << 24 | (u32)(((clip->x0 >> 3) & 0xFFF) << 12) | ((clip->y0 >> 3) & 0xFFF),
@@ -284,35 +272,3 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
         tex_tlut_load(&gfx, &palettes[tex->palette]);
     *gp = gfx;
 }
-
-PPRet pp_thunk_render_display_list(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatGlueList list;
-    NlTexture tex;
-    DlRect rect;
-    DlRect clip;
-    NlPalette *palettes = NULL;
-    s32 palette_count = 0;
-
-    nat_glue_list_open(&list, a[0].v.i);
-    if (a[1].v.i == 0) {
-        render_display_list(&list.cursor, NULL, NULL, NULL, NULL);
-        return r;
-    }
-    nat_glue_tex(&tex, a[1].v.i);
-    if (a[2].v.i != 0)
-        nat_glue_rect(&rect, a[2].v.i);
-    if (a[3].v.i != 0)
-        nat_glue_rect(&clip, a[3].v.i);
-    if (a[4].v.i != 0 && tex.palette >= 0) {
-        palette_count = tex.palette + 1;
-        palettes = (NlPalette *)calloc((size_t)palette_count, sizeof *palettes);
-        nat_glue_palette(&palettes[tex.palette], a[4].v.i + 24u * (u32)tex.palette);
-    }
-    render_display_list(&list.cursor, &tex, a[2].v.i != 0 ? &rect : NULL, a[3].v.i != 0 ? &clip : NULL, a[4].v.i != 0 ? palettes : NULL);
-    free(palettes);
-    nat_glue_list_close(&list);
-    return r;
-}
-const PPPortInfo pp_info_render_display_list = { "render_display_list", 0x80099BFCu, "iiiii", 'v', 32, pp_thunk_render_display_list, 'g' };

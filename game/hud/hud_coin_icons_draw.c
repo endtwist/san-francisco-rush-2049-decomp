@@ -1,25 +1,22 @@
 /*
  * hud_coin_icons_draw — draws the two spinning coin icons and their counts for each player.
  *
- * For each of the 0x80151AD0 players, two icons: the first time it creates a scene node for the icon model, then scales and spins it (angle
- * 0x80116178), places it at the player's HUD anchor and renders it. When the coin display is on (0x80146113) and the player is not
- * finished it shows the node and prints the coin count (player_coin_count) twice, shadow first, otherwise hides it. Text is drawn under the
- * 0x801461D0 lock with font 10 (one player) or 12.
+ * For each of the nplayers players, two icons: the first time it creates a scene node for the icon model, then scales and spins it (hud_icon_angle),
+ * places it at the player's HUD anchor and renders it. When the coin display is on (options.coin_display) and the player is not finished it shows
+ * the node and prints the coin count (player_coin_count) twice, shadow first, otherwise hides it. Text is drawn under the ghost_port_status[4] lock
+ * with font 10 (one player) or 12.
+ *
+ * The icons are hud_coin_icon[player * 2 + k] (the scene-node handle and the Xform the node is drawn with); the anchor of an icon is the entry
+ * (players - 1) * 4 + player of coin_pos (battle_coin_pos in the battle mode, game mode 4); the camera record of a player is views[player]; the two
+ * resource names are coin_icon_names[k].name (handed on to res_record_find_by_name); the screen point and the count text are locals; the profile of a
+ * player's coin count is the chain nat_profile_view_of makes from the player's handle.
  *
  * ROM: 0x800B7A40 (1464 bytes)
- * Native: the icons are hud_coin_icon[player * 2 + k] (the scene-node handle and the Xform the node is drawn with); the anchor of an icon is the entry
- * (players - 1) * 4 + player of coin_pos (battle_coin_pos in the battle mode, game mode 4); the camera record of a player is views[player]; the two
- * resource names are coin_icon_names[k].name (pointers to ROM strings, handed on to res_record_find_by_name); the screen point the original kept in
- * its frame (two halfwords at +0xFC) and the count text (+0xF4) are locals; the profile of a player's coin count is the chain nat_profile_view_of makes from the player's handle.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
-#include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "native/profile_types.h"
 #include "native/nat_profile_view.h"
 #include "render/rdl_text.h"
 void pp_text_draw(s16 x, s16 y, const u8 *object);
@@ -35,7 +32,6 @@ void pp_text_depth_set(f32 value);
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 
-s32 pp_hud_coin_icons_draw(s32 arg0);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 #define TEXT_FMT_COIN_COUNT 0x90        /* offset in hud_text of the coin count format */
@@ -126,11 +122,3 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_hud_coin_icons_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_coin_icons_draw((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hud_coin_icons_draw = { "hud_coin_icons_draw", 0x800B7A40u, "i", 'i', 32, pp_thunk_hud_coin_icons_draw, 'o' };

@@ -1,22 +1,15 @@
 /*
  * viewport_fullscreen_set — sets a single full-screen view.
  *
- * Sets the viewport (0x8011EA30), bounds (0x80149870) and view descriptor
- * 0x8017A510[0] for one full-screen view.
- *
- * Native: viewport 0 is viewports[0], the clip rectangle at 0x80149870 view_rect_full; view_setup is called directly with the two records.
+ * Sets the viewport (viewports[0]), the clip rectangle view_rect_full and view_projections[0] for one full-screen view; view_setup is called
+ * with the two records.
  *
  * ROM: 0x800A5A40 (252 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
-void viewport_fullscreen_set(void);
 void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane);
 
-/* viewport_fullscreen_set @ 0x800A5A40 */
 void viewport_fullscreen_set(void)
 {
     u16 width;
@@ -36,11 +29,3 @@ void viewport_fullscreen_set(void)
     view_rect_full.bottom = (s16)height;
     view_rect_full.right = (s16)width;
 }
-
-PPRet pp_thunk_viewport_fullscreen_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    viewport_fullscreen_set();
-    return r;
-}
-const PPPortInfo pp_info_viewport_fullscreen_set = { "viewport_fullscreen_set", 0x800A5A40u, "", 'v', 32, pp_thunk_viewport_fullscreen_set, 'g' };

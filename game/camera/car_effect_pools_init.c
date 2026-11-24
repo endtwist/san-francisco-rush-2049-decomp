@@ -1,25 +1,15 @@
 /*
  * car_effect_pools_init — initialises the effect pools.
  *
- * Allocates 50 transforms into the table at 0x8013C238, marks the handles of
- * the six per-car effect records (60 bytes at 0x80154FD8) and of the five
- * particle slots of each of the six car particle pools (400 bytes at 0x80154660,
- * offsets 0, 84, 168, 252 and 336) as unused (-1), and clears the s16 at
- * 0x8013C094.
- *
- * Native: the transform table is blast_effect_nodes[50] (each word points at the element of xform_pool xform_alloc returns), the effect records car_effect_recs[] and the particle pools car_particle_pools[] (spec structs,
- * five slot handles each), the slot counter blast_effects.next_slot.
+ * Allocates 50 transforms into blast_effect_nodes, marks the handles of the six per-car effect records (car_effect_recs) and of the five particle
+ * slots of each of the six car particle pools (car_particle_pools) as unused (-1), and clears blast_effects.next_slot.
  *
  * ROM: 0x800AF51C (196 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
-void car_effect_pools_init(void);
 Xform *pp_xform_alloc(void);   /* render/xform_alloc.c */
 
-/* car_effect_pools_init @ 0x800AF51C */
 void car_effect_pools_init(void)
 {
     s16 i;
@@ -36,11 +26,3 @@ void car_effect_pools_init(void)
     }
     blast_effects.next_slot = 0;
 }
-
-PPRet pp_thunk_car_effect_pools_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    car_effect_pools_init();
-    return r;
-}
-const PPPortInfo pp_info_car_effect_pools_init = { "car_effect_pools_init", 0x800AF51Cu, "", 'v', 32, pp_thunk_car_effect_pools_init, 'g' };

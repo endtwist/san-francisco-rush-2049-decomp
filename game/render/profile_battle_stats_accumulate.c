@@ -1,32 +1,24 @@
 /*
  * profile_battle_stats_accumulate — adds the finished race to each player's win/count statistics.
  *
- * For every player in the race (count 0x8014A108), in both the saved profile
- * block (found through the player's handle, +1548 bytes plus 12 per entry) and
- * the session copy at 0x80151578, for entry (0x8014978C - 6): adds the other
- * players' entries of the 0x80149428 score matrix (player's row, "others") and
- * the absolute values of the matching column ("absolute"), bumps the count, and
- * bumps the win count when the player is the one in 0x80143F54, shares its team
- * (0x8012E67C) or has 0x80150B68 equal to 1. Finishes by calling
- * profile_stats_commit for the player. Stops at once if a profile has no
- * resource.
+ * For every player in the race (num_humans), in both the saved profile block (found through the player's handle) and the session copy
+ * battle_stats[], for entry (track_index - 6): adds the other players' entries of the score matrix score_grid (player's row, "others") and the
+ * absolute values of the matching column ("absolute"), bumps the count, and bumps the win count when the player is the one in finish_order, shares
+ * its team (team_table) or has tied_with_winner equal to 1. Finishes by calling profile_stats_commit for the player. Stops at once if a profile has
+ * no resource.
  *
- * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
- * native/nat_profile_blk.h: the record is the 12 big-endian bytes at +1548 + 12 * (track_index - 6), read into a BattleStat, updated and
- * written back); the session copy is battle_stats[] (eight records). One update routine serves both; the score matrix is score_grid[row * 4 +
- * column]. A record outside the profile's eight or the session's eight is a fault. pp_profile_stats_commit is called directly with the handle.
+ * The player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
+ * native/nat_profile_blk.h: the 12 big-endian bytes of the entry, read into a BattleStat, updated and written back); the session copy is
+ * battle_stats[] (eight records). One update routine serves both; the score matrix is score_grid[row * 4 + column]. A record outside the profile's
+ * eight or the session's eight is a fault.
  *
  * ROM: 0x800F497C (528 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
 
 void pp_profile_stats_commit(ProfileRef *handle, u8 mode);
-
-void pp_profile_battle_stats_accumulate(void);
 
 static void stat_load(BattleStat *s, const u8 *b)
 {
@@ -91,11 +83,3 @@ void pp_profile_battle_stats_accumulate(void)
         pp_profile_stats_commit((ProfileRef *)record->profile, (u8)track_index);   /* default_car_t and ProfileRef are the same one-pointer record */
     }
 }
-
-PPRet pp_thunk_profile_battle_stats_accumulate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_profile_battle_stats_accumulate();
-    return r;
-}
-const PPPortInfo pp_info_profile_battle_stats_accumulate = { "profile_battle_stats_accumulate", 0x800F497Cu, "", 'v', 32, pp_thunk_profile_battle_stats_accumulate, 'g' };

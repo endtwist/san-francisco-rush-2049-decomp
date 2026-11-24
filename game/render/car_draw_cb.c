@@ -5,23 +5,20 @@
  * callback and object id. Otherwise it mixes the body colour from four palette entries picked by the 5-bit fields of the car's four sound-flag
  * words (blended towards another palette entry once the wheel gap value passes 20), steps the car's alpha (color word) by 25 towards 255, or
  * towards 0 while the car is in a tunnel, and writes the colours to the object's entry and to the six parts through car_parts_color_set. It
- * then chooses the texture (car_model_texture_get, or the alternate (unk_80142998) when the car's hidden byte is set and the debug flag 0x100 is
- * on, or the fixed one for a hulk), shows or hides the two companion scene objects (body_10 and node of the player's part-slot record)
- * according to game mode, player count and the car's render state, and sets or toggles the translucency flag (bit 31) of the object.
+ * then chooses the texture (car_model_texture_get, or the alternate when the car's hidden byte is set and the debug flag 0x100 is on, or the
+ * fixed one for a hulk), shows or hides the two companion scene objects (body_10 and node of the player's part-slot record) according to game
+ * mode, player count and the car's render state, and sets or toggles the translucency flag (bit 31) of the object.
+ *
+ * The palette of the track is a table of 32 colour words that venue_ptr_table names (a word table of the rodata, read with nat_peek_u32); the
+ * colour words are locals; the scene-node, part and colour callees are direct calls (the visual record the part call takes is the slot, its
+ * scene-node handle member); the car-mines texture name is built as bytes from the words of the name table and passed to the typed
+ * pp_res_record_find_by_name.
  *
  * ROM: 0x80093B20 (3280 bytes)
- * Native: the palette of the track is a table of 32 colour words that venue_ptr_table names by address (a word table of the rodata: read with
- * nat_peek_u32); the colour words are locals; the scene-node, part and colour callees are direct calls (the visual record the part call takes is the slot, its scene-node handle member); the car-mines texture name is built as bytes from the words of the name table and passed to the typed pp_res_record_find_by_name.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_buf.h"
-#include "car_native.h"
 #include "scene_native.h"
 
-void pp_car_draw_cb(CarSlot *ent, s16 alive);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
 void pp_car_exhaust_flames_update(s16 idx, s32 hidden);
@@ -241,11 +238,3 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
             node->flags &= 2147483647u;
     }
 }
-
-PPRet pp_thunk_car_draw_cb(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_draw_cb(car_slot_at(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_draw_cb = { "car_draw_cb", 0x80093B20u, "ii", 'v', 32, pp_thunk_car_draw_cb, 'g' };

@@ -1,30 +1,20 @@
 /*
  * tex_tlut_load — appends the palette load commands for a palette record.
  *
- * Appends the commands that load a palette to the display list whose write
- * pointer is at `gfxp`, unless the same palette table is already loaded. The
- * record gives the table (colors) and the entry range (first to last). The
- * loaded table is remembered at 0x8017A4B0 and is reloaded anyway while 0x80161430
- * (dl_patch) is non-zero. Six commands are written: G_SETTIMG of the table, tile
- * sync, G_SETTILE at TMEM address 256 + first, load sync, G_LOADTLUT of
- * last - first + 1 entries, pipe sync.
+ * Appends the commands that load a palette to the display list whose write pointer is at `gfxp`, unless the same palette table is already loaded.
+ * The record gives the table (colors) and the entry range (first to last). The loaded table is remembered in palette_cache and is reloaded anyway
+ * while dl_patch is non-zero. Six commands are written: G_SETTIMG of the table, tile sync, G_SETTILE at TMEM address 256 + first, load sync,
+ * G_LOADTLUT of last - first + 1 entries, pipe sync.
  *
- * Native: the display list is written as GfxCmd words (nat_gfx.h) through the write pointer; the palette record is the loader's NlPalette
- * (nl_objs.h) and the table's address goes into the command as the address word the renderer reads; the remembered table is
- * palette_cache.last_palette_table.
+ * The display list is written as GfxCmd words (nat_gfx.h) through the write pointer; the palette record is the loader's NlPalette (nl_objs.h) and
+ * the table's address goes into the command as the address word the renderer reads; the remembered table is palette_cache.last_palette_table.
  *
  * ROM: 0x80099B30 (204 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_gfx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
 
-void tex_tlut_load(GfxCmd **gfxp, const NlPalette *palette);
-
-/* tex_tlut_load @ 0x80099B30 */
 void tex_tlut_load(GfxCmd **gfxp, const NlPalette *palette)
 {
     GfxCmd *gfx = *gfxp;
@@ -59,30 +49,3 @@ void tex_tlut_load(GfxCmd **gfxp, const NlPalette *palette)
         *gfxp = gfx;
     }
 }
-
-PPRet pp_thunk_tex_tlut_load(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    /* the display-list write pointer is a word of the image (the renderer's, or the caller's frame): the six commands the function appends
-     * are made in a scratch buffer and written to the image at that pointer, and the pointer is advanced by what was written */
-    GfxCmd buf[6];
-    GfxCmd *write = buf;
-    u32 gfx_addr = nt_rd32(a[0].v.i);
-    u32 head = nt_rd32(a[1].v.i + 0x10);
-    NlPalette palette;
-    u32 k;
-
-    memset(&palette, 0, sizeof palette);
-    palette.first = (u8)(head >> 24);
-    palette.last = (u8)(head >> 16);
-    palette.colors = (u8 *)nat_map_host(nt_rd32(a[1].v.i + 0x14));
-    tex_tlut_load(&write, &palette);
-    for (k = 0; k < (u32)(write - buf); k++) {
-        nt_wr32(gfx_addr + 8 * k, buf[k].w0);
-        nt_wr32(gfx_addr + 8 * k + 4, buf[k].w1);
-    }
-    if (write != buf)
-        nt_wr32(a[0].v.i, gfx_addr + 8 * (u32)(write - buf));
-    return r;
-}
-const PPPortInfo pp_info_tex_tlut_load = { "tex_tlut_load", 0x80099B30u, "ii", 'v', 32, pp_thunk_tex_tlut_load, 'g' };

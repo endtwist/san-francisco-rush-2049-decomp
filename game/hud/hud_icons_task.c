@@ -2,20 +2,17 @@
  * hud_icons_task — per-frame HUD task of the race states.
  *
  * When the game state has bit 0x200000 or 0x400000: advances the icon spin angle (hud_icon_angle) by hud_icons.spin_rate times the frame time
- * unless the walker is disabled (walk_disable), runs hud_coin_icons_draw for race kinds 0 to 4, and runs the battle icon drawing (battle_icons) for kinds 6 and 4.
+ * unless the walker is disabled (walk_disable), runs hud_coin_icons_draw for race kinds 0 to 4, and runs the battle icon drawing (battle_icons) for
+ * kinds 6 and 4.
  *
  * ROM: 0x800B7FF8 (208 bytes)
- * Native: the state word, the spin angle and the rate are the native globals; hud_coin_icons_draw and battle_icons (the battle icon drawing of the battle overlay) are called directly.
  *
  * dc-direct: 0x80391B00=battle/battle_adapters.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void battle_icons(void);   /* battle/src/battle_hud2.c: the battle icon drawing of the battle overlay */
 s32 pp_hud_coin_icons_draw(s32 arg0);
-void pp_hud_icons_task(void);
 
 void pp_hud_icons_task(void)
 {
@@ -32,11 +29,3 @@ void pp_hud_icons_task(void)
         battle_icons();
     }
 }
-
-PPRet pp_thunk_hud_icons_task(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hud_icons_task();
-    return r;
-}
-const PPPortInfo pp_info_hud_icons_task = { "hud_icons_task", 0x800B7FF8u, "", 'v', 32, pp_thunk_hud_icons_task, 'g' };

@@ -1,21 +1,15 @@
 /*
  * scene_find_by_name — finds the scene node whose model name matches a string.
  *
- * Scans the live scene nodes (count at 0x80156990, 68-byte records at
- * 0x8012E700) and compares the given string, with strcmp, against the model
- * name that each node's key (+20) selects in the model tables at 0x801161F4
- * (table = key >> 10, entry = key & 0x3FF). Returns the index of the first
- * match, or -1 when none matches.
+ * Scans the live scene nodes (scene_node_count entries of models) and compares the given string, with strcmp, against the model name that each
+ * node's key selects in the model tables model_tabs (table = key >> 10, entry = key & 0x3FF). Returns the index of the first match, or -1 when
+ * none matches.
  *
  * ROM: 0x800A7C9C (208 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/loaders/nl_objs.h"
 #include "scene_native.h"
-
-s16 scene_find_by_name(const char *name);
 
 /* The first 20 bytes of a model record as the resource holds them (big-endian words): the name of 13 to 16 characters runs on into the format word,
  * and the comparison goes on into the radius when a name has no end there (a name of 20 or more characters is not met). */
@@ -35,7 +29,7 @@ static void model_head_bytes(const NlModel *m, char out[21])
     out[20] = '\0';
 }
 
-/* The first live node whose model record (88 bytes, in the table the node's id selects: id >> 10, record id & 1023) starts with the given name.
+/* The first live node whose model record (in the table the node's id selects: id >> 10, record id & 1023) starts with the given name.
  * A table with no records loaded (NULL) matches nothing. */
 s16 scene_find_by_name(const char *name)
 {
@@ -54,11 +48,3 @@ s16 scene_find_by_name(const char *name)
     }
     return -1;
 }
-
-PPRet pp_thunk_scene_find_by_name(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)scene_find_by_name((const char *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_scene_find_by_name = { "scene_find_by_name", 0x800A7C9Cu, "i", 'i', 16, pp_thunk_scene_find_by_name, 'g' };

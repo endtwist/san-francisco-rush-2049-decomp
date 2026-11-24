@@ -6,9 +6,7 @@
  *
  * ROM: 0x800BE9E8 (size not recorded)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "rdl_text.h"
 
 void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args);
