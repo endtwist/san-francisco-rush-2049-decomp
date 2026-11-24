@@ -1,14 +1,10 @@
 /*
- * calcaa — angular acceleration from a moment.
+ * calcaa -- angular acceleration from a moment.
  *
- * out[i] = moment[i] * inverse inertia[i], the diagonal inverse inertia
- * being the floats 3..5 of the record that the first argument points at.
- * Arguments: (model, moment, out).
+ * out[i] = moment[i] * inverse inertia[i], the diagonal inverse inertia being the three floats after the mass entries of the car's parameter record
+ * (Car.tires, a CarSpec). Arguments: (model, moment, out); the moment and the result are three consecutive floats of a car (M_x.., AA_x..).
  *
- * Native: the model is a Car, its record is the parameter record Car.tires (CarSpec, floats at +0xC, +0x10, +0x14), the moment and
- * the result are three consecutive floats of a car (M_x.., AA_x..: checked consecutive below).
- *
- * ROM: 0x800E1500 (64 bytes)
+ * ROM: 0x800E1500
  */
 #include "native/types.h"
 
@@ -17,7 +13,6 @@ _Static_assert(offsetof(Car, AA_y) == offsetof(Car, AA_x) + 4 && offsetof(Car, A
 
 void calcaa(const Car *model, const f32 *moment, f32 *out);
 
-/* calcaa @ 0x800E1500 */
 void calcaa(const Car *model, const f32 *moment, f32 *out)
 {
     const CarSpec *spec = model->tires;

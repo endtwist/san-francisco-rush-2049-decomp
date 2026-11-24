@@ -1,21 +1,18 @@
 /*
- * ai_path_search — scores the four AI paths against the car and fills in
- * the car's position along the chosen path.
+ * ai_path_search -- scores the four AI paths against the car and fills in the car's position along the chosen path.
  *
- * nav (the AI navigation record, the block of the car's game record from nav_along): nav_along the distance along the segment, nav_across across,
- * cross across of the next segment, nav_seg_len the segment length, nav_switch_time the time of the last path switch, the point (high half of
- * nav_point), nav_switch_flag the switch flag, the selected path (high half of route) and the preferred path (its low half). When the flag argument is set,
- * more than half a second has passed since the last search and it is this car's turn in the round-robin list (rr_idx steps through rr_list), every path
- * is scored from the nearest point to the car (ai_path_nearest): closeness to the line, how well the car's speed matches the point's speed flag, a
- * bonus for the preferred path and one for matching the heading. The first best score wins and, if it differs from the current path, switches the
- * navigation record to it. Finally the segment vector, its normalised length and the car's offset along and across it are computed. Constants
- * 0.5, 400, 10 and 1 are ROM immediates. The path-count word rr_count is read as a halfword (its high half), as in the ROM.
+ * nav (the car's CarData navigation fields): nav_along is the distance along the segment, nav_across across, cross across of the next segment,
+ * nav_seg_len the segment length, nav_switch_time the time of the last path switch, the point is the high half of nav_point, nav_switch_flag the switch
+ * flag, the selected path the high half of route and the preferred path its low half. When the flag argument is set, more than half a second has passed
+ * since the last search and it is this car's turn in the round-robin list (rr_idx steps through rr_list), every path is scored from the nearest point to
+ * the car (ai_path_nearest): closeness to the line, how well the car's speed matches the point's speed flag, a bonus for the preferred path and one for
+ * matching the heading. The first best score wins and, if it differs from the current path, switches the navigation record to it. Finally the segment
+ * vector, its normalised length and the car's offset along and across it are computed. The path-count word rr_count is read as a halfword (its high half).
  *
- * ROM: 0x800E451C (1588 bytes)
- * Native: takes the Car and its CarData; the points are ai_route_point(path, index), the ROM floats ai_path_consts; the segment vector is a local pair that vec2_normalize
- * normalises in place; ai_path_search (the registry entry the ROM callers use) takes the addresses of the car and of the navigation record.
+ * The points are ai_route_point(path, index), the float constants ai_path_consts; the segment vector is a local pair that vec2_normalize normalises
+ * in place.
  *
- * dc-direct: 0x800E4300=ai/ai_path_nearest.c, 0x800B9338=track/path_point_next.c, 0x800BDD90=math/vec2_normalize.c
+ * ROM: 0x800E451C
  */
 #include "ai/ai_route.h"
 #include "native/nat_bounds.h"

@@ -1,18 +1,12 @@
 /*
- * enginetorque — engine torque from rpm and throttle.
+ * enginetorque -- engine torque from rpm and throttle.
  *
- * Reads a torque curve of s16 rows (12 entries per throttle step) with
- * bilinear interpolation: the rpm splits into steps of 1150 (clamped to
- * 0..10) and the throttle into steps of 14 (clamped to 0..8). The
- * interpolated value is multiplied by the car type's factor (+8 of the
- * tune table) and a table value from 0x801110C4 indexed by two bytes of
- * the model, and returned as an s16.
+ * Reads the torque curve (torque_curve, s16 rows of 12 entries per throttle step) with bilinear interpolation: the rpm splits into steps of 1150
+ * (clamped to 0..10) and the throttle into steps of 14 (clamped to 0..8). The interpolated value is multiplied by the car type's torque factor (the
+ * first float of the tuning record Car.params, a CarTuning) and the car-category factor torque_factors[category].factor[tune_type_B], and returned
+ * as an s16. The bound of every table index is asserted.
  *
- * Native: the model is a Car; its tuning record is Car.params (CarTuning: the torque factor is unk_8), the torque curve is the s16 table
- * torque_curve (TorqueCurve, 12 rpm steps x 10 throttle rows (the row above the last step is read too): 120 words), the car-category
- * factor torque_factors[category].factor[tune_type_B]. The bound of every table index is asserted.
- *
- * ROM: 0x800E2D18 (488 bytes)
+ * ROM: 0x800E2D18
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
@@ -25,7 +19,6 @@ static s16 interp(s32 a, s32 b, s32 rem, s32 total)
     return (s16)(a + pp_div_s32((b - a) * rem, total));
 }
 
-/* enginetorque @ 0x800E2D18 */
 s16 enginetorque(const Car *m, s16 rpm, s16 throttle, const TorqueCurve *torquecurve)
 {
     s16 rindex = (s16)pp_div_s32(rpm, 1150);

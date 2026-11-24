@@ -1,11 +1,10 @@
 /*
- * PointInBody — tests whether a point lies inside a car's body box.
+ * PointInBody -- tests whether a point lies inside a car's body box.
  *
- * Returns 1 when the point's x is between the body limits at +244 and +280,
- * its z between those at +252 and +288, and its y between -1 and the third
- * argument; otherwise 0.
+ * Returns 1 when the point's x is between the body limits BODYR_0_x and BODYR_3_x, its z between BODYR_0_z and BODYR_3_z, and its y between -1 and
+ * the third argument; otherwise 0.
  *
- * ROM: 0x800CEC8C (176 bytes)
+ * ROM: 0x800CEC8C
  */
 #include "native/types.h"
 

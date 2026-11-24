@@ -1,24 +1,17 @@
 /*
- * road_graph_link_build — links the road-node graph and assigns each node its route section.
+ * road_graph_link_build -- links the road-node graph and assigns each node its route section.
  *
- * The road graph at 0x801407F0 has 16-byte nodes (type, next, nextPos, prev,
- * prevPos, section, point count, point list). For each node that is not type 2, the
- * nearest point (among the plain road points and the points of the other nodes,
- * skipping nodes that already link to it) to its first point gives its
- * "next" node and position and the nearest to its last point gives "prev"; type 2
- * nodes get next -1 and prev -1. A second pass then stores in each node's section
- * byte the route section found by following the links (road_node_section_find), or
- * -1.
- * The file carries file-local copies of road_walk_check_local, road_graph_nearest and
- * road_node_section_find.
+ * The road graph has 16-byte nodes (type, next, nextPos, prev, prevPos, section, point count, point list). For each node that is not type 2, the
+ * nearest point (among the plain road points and the points of the other nodes, skipping nodes that already link to it) to its first point gives its
+ * "next" node and position and the nearest to its last point gives "prev"; type 2 nodes get next -1 and prev -1. A second pass then stores in each
+ * node's section byte the route section found by following the links (road_node_section_find), or -1.
+ * The file carries local copies of the walk check, the nearest-point search and road_node_section_find.
  *
- * Native: the road descriptors and the route point list are the typed views of nat_track_b6.h (the model has no typed members for the
- * loader-owned arrays; the registry thunk gathers them from the state and writes the links and sections back); the walk record is
- * road_walk_nodes[24], the sections come from checkpoints[] (node) and cp_hdr.count. The two result words of the nearest search are locals
- * (zero at the start of the build: the original left them to whatever the frame held, which a search that finds no point inside the
- * start radius would have stored).
+ * The road descriptors and the route point list are the typed views of nat_track_b6.h (the model has no typed members for the loader-owned arrays);
+ * the walk record is road_walk_nodes[24], the sections come from checkpoints[] (node) and cp_hdr.count. The two result words of the nearest search
+ * are locals, zero at the start of the build.
  *
- * ROM: 0x800B9D68 (504 bytes)
+ * ROM: 0x800B9D68
  */
 #include "native/nat_track_b6.h"
 
@@ -91,8 +84,8 @@ static void road_graph_nearest(const RoadView *road, const RoadPointV *route, s3
     }
 }
 
-/* the halfword `node` of a checkpoint's per-path array at +0x2C (second_point[node]): five members of Checkpoint, then index (+0x36), then the
- * cells of checkpoint_cells_tail (+0x38 ..); the original indexed past the named ones, node is at most 9 */
+/* the halfword `node` of a checkpoint's per-path array (second_point[node]): five members of Checkpoint, then index, then the cells of
+ * checkpoint_cells_tail; node is at most 9 */
 static s16 cp_second(s32 i, s32 node)
 {
     const Checkpoint *c = &checkpoints[NAT_IDX(i, 10)];
@@ -134,13 +127,12 @@ static s32 road_node_section_find(const RoadView *road, s32 node, s32 pos, s32 *
     return road_node_section_find(road, road_branch(road, node)->next, road_branch(road, node)->next_pos, out, depth + 1);
 }
 
-/* road_graph_link_build @ 0x800B9D68 */
 void road_graph_link_build(RoadView *road, const RoadPointV *route)
 {
     s32 i;
-    s32 node = 0;     /* the frame's +4 and +8 words */
-    s32 idx = 0;
-    s32 sect = 0;     /* +0 */
+    s32 node = 0;     /* the nearest node found for a point */
+    s32 idx = 0;      /* its position */
+    s32 sect = 0;     /* the section found for a node */
 
     for (i = 0; i < road->count; i++) {
         RoadBranchV *b = &road->branch[i];

@@ -1,14 +1,11 @@
 /*
- * phys_phase_f — pipeline phase F: linear and angular acceleration.
+ * phys_phase_f -- pipeline phase F: linear and angular acceleration.
  *
- * Acceleration (A, three floats) = force sum (F) * (force_scale / mass); then calcaa turns the torque (M) into the angular acceleration
- * (AA) using per-axis factors of the car type.
+ * Acceleration (A, three floats) = force sum (F) * (force_scale / mass); then calcaa turns the torque (M) into the angular acceleration (AA) using
+ * per-axis factors of the car type. The force, acceleration, torque and angular acceleration vectors are runs of consecutive floats of the car
+ * (checked below).
  *
- * ROM: 0x800E1540 (96 bytes)
- * Native: takes the car; the force, acceleration, torque and angular acceleration vectors are runs of consecutive floats of the car (checked
- * below). calcaa is the native function, called directly.
- *
- * dc-direct: 0x800E1500=physics/calcaa.c
+ * ROM: 0x800E1540
  */
 #include "native/types.h"
 
@@ -18,7 +15,6 @@ _Static_assert(offsetof(Car, AA_y) == offsetof(Car, AA_x) + 4 && offsetof(Car, A
 void calcaa(const Car *model, const f32 *moment, f32 *out);
 void phys_phase_f(Car *car);
 
-/* phys_phase_f @ 0x800E1540 */
 void phys_phase_f(Car *car)
 {
     f32 scale = force_scale / car->mass;

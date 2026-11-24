@@ -1,26 +1,17 @@
 /*
- * surface_push_apply — applies a push from the surface under a car (boost or wind strip).
+ * surface_push_apply -- applies a push from the surface under a car (boost or wind strip).
  *
- * m is the car body; its push record (car+0x648) gives a magnitude (flags bits
- * 11-15) and a direction (three s16 scaled by 1/16384, or a scene direction
- * when flag 0x20 is set). When flag 0x10 is set and the magnitude (x8) exceeds
- * 50 it adds a force that drives the car's speed along the direction towards
- * magnitude * 1.4667 (mass-scaled) and returns. Otherwise it counts the wheels
- * that carry no load and sit on a surface with flag 0x30: three or more of
- * them add x and z torque from the push, and fewer add a 30 * mass force to
- * each such wheel.
+ * m is the car body; the surface it stands on (the CollPoly named by Car.push_poly) gives a magnitude (flags bits 11-15) and a direction (three s16
+ * scaled by 1/16384, or a scene direction when flag 0x20 is set). When flag 0x10 is set and the magnitude (x8) exceeds 50 it adds a force that drives
+ * the car's speed along the direction towards magnitude * 1.4667 (mass-scaled by Car.mass_scale) and returns. Otherwise it counts the wheels that
+ * carry no load (Car.wheel_gap[]) and sit on a surface with flag 0x30 (wheelPoly[], CollPoly records of the road table): three or more of them add x
+ * and z torque from the push, and fewer add a 30 * mass force to each such wheel.
  *
- * ROM: 0x800E1F80 (1060 bytes)
- *
- * Native: m is the Car (the mass the code scales by is the word at +0x5C0, Car.mass_scale: the old name `Car_x.mass`), its push record the CollPoly it stands on (the address word Car.push_poly, made with nat_obj_at: flags +2, direction = the first three body words), the
- * wheel loads Car.wheel_gap[], the wheel surfaces the polygon numbers wheelPoly_5A0[] (CollPoly records of the road table). The vectors
- * the original keeps in its frame are locals; the three vector callees are called directly.
- *
- * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8008E0B8=math/vec3_normalize.c, 0x800C1A00=camera/camera_scene_dir_get.c
+ * ROM: 0x800E1F80
  */
 #include "camera/camera_native.h"
 
-/* the twelve force words at +100 are four wheel vectors, the nine words at +748 a 3x3 matrix: contiguous members */
+/* the twelve tire force floats are four wheel vectors and the nine orientation floats a 3x3 matrix: contiguous members */
 _Static_assert(offsetof(Car, TIREFORCE_3_z) == offsetof(Car, TIREFORCE_0_x) + 11 * sizeof(f32), "Car wheel force words are not contiguous");
 _Static_assert(offsetof(Car, UV_22) == offsetof(Car, UV_00) + 8 * sizeof(f32), "Car body matrix words are not contiguous");
 _Static_assert(offsetof(Car, RWV_z) == offsetof(Car, RWV_x) + 2 * sizeof(f32), "Car RWV words are not contiguous");
@@ -31,11 +22,10 @@ f32 pp_vec3_normalize(f32 *v);
 void camera_scene_dir_get(s32 id, f32 *out);
 void surface_push_apply(Car *m);
 
-/* surface_push_apply @ 0x800E1F80 */
 void surface_push_apply(Car *m)
 {
-    f32 a[3];      /* the frame's +0 vector */
-    f32 b[3];      /* +12 */
+    f32 a[3];      /* the push direction, then the force in the car's frame */
+    f32 b[3];      /* the force along the direction */
     const CollPoly *p = m->push_poly;
     s32 i;
     s32 count = 0;

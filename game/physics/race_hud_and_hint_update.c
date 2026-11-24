@@ -1,25 +1,17 @@
 /*
- * race_hud_and_hint_update — race HUD start-up and the rotating hint box.
+ * race_hud_and_hint_update -- race HUD start-up and the rotating hint box.
  *
- * The first time through a race (0x80154198 == 0) it clears the four HUD icon
- * slots (three floats and two s16 model ids each) and starts the HUD sounds
- * and loops (variants for the pad configuration, debug_flags bit 3 and 2 or 3
- * players; modes 4 and 6 call the overlay 0x803925D0 instead of cue
- * 0x80114C58). With debug_flags bit 3 and 0x80138660 set, every 0x8015462C
- * seconds it advances to the next hint text, picks a random screen corner
- * (0..3) from the LCG at 0x8011735C, measures the title and lines (up to 11
- * pointers per hint) and opens a text box at that corner. Despite the name
- * it draws no skid marks.
+ * The first time through a race it clears the four HUD icon slots (three floats and two s16 model ids each) and starts the HUD sounds and loops
+ * (variants for the pad configuration, debug_flags bit 3 and 2 or 3 players; modes 4 and 6 call the battle HUD setup instead of the standard cue).
+ * With debug_flags bit 3 and the hint enable flag set, every hint interval it advances to the next hint text, picks a random screen corner (0..3)
+ * from the seed generator, measures the title and lines (up to 11 pointers per hint) and opens a text box at that corner.
  *
- * ROM: 0x800F0100 (1396 bytes)
- * dc-direct: 0x800B4200=frontend/text_font_set.c, 0x800B45BC=audio/ui_boxes_release_all.c, 0x800B3B4C=frontend/ui_box_create.c
- * Native: the four players' icon slots are laptime_timer[i], split_time[i] and split_last[i] (the three floats) and hud_coin_icon[i * 2 + j].handle (the two
- * model ids); text_font_set, ui_boxes_release_all and ui_box_create are the native functions, called directly (the scalar callees). The blit lists are the roots
- * race_hud_blits (the standard list from entry 0, the main list from entry 89, the two- and three-player entries 97 and 98) and race_hud_debug_blit, handed to
- * pp_NewMultiBlit as descriptor tables; the blit chains the HUD keeps are the typed pointers race_hud.blit_main / blit_standard and players_hud_blit. bv_deadline_set (the
- * tick start) and the battle HUD setup battle_hud_setup are called directly; the time to the deadline is pp_shim_viGetTimeToDeadline. The hint lines are
- * hint_texts[hint].strs[line] (string pointers of the data segment, measured through a byte window), the hint title an entry of the menu
- * strings (lang_text.strings with the header halfword 0, nat_be16 / nat_be32).
+ * The four players' icon slots are laptime_timer[i], split_time[i] and split_last[i] (the three floats) and hud_coin_icon[i * 2 + j].handle (the two
+ * model ids). The blit lists are race_hud_blits and race_hud_debug_blit, handed to pp_NewMultiBlit as descriptor tables; the blit chains the HUD keeps
+ * are race_hud.blit_main / blit_standard and players_hud_blit. The hint lines are hint_texts[hint].strs[line], the hint title an entry of the menu
+ * strings (lang_text.strings with the header halfword 0).
+ *
+ * ROM: 0x800F0100
  */
 #include "native/nat_str.h"
 #include "native/nat_font.h"
@@ -28,7 +20,7 @@
 
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
 void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: viScheduleTick */
-void battle_hud_setup(void);   /* battle/src/battle_hud.c: the battle HUD setup, 0x803925D0 */
+void battle_hud_setup(void);   /* battle/src/battle_hud.c: the battle HUD setup */
 s32 pp_text_font_set(s32 selection);
 void pp_ui_boxes_release_all(s32 all);
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
@@ -44,7 +36,7 @@ void pp_race_hud_and_hint_update(void);
 #define HUD_LIST_TWO_PLAYERS 97
 #define HUD_LIST_THREE_PLAYERS 98
 
-/* the width of a hint line (a ROM string of the data segment: the bytes are read through a window) */
+/* the width of a hint line (a string of the data segment) */
 static u32 width(const void *s)
 {
     NatWin w;

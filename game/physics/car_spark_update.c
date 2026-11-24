@@ -1,28 +1,20 @@
 /*
- * car_spark_update — updates one car-attached flicker effect model (shared by b to f).
+ * car_spark_update -- updates one car-attached flicker effect model (shared by the car spark slot callbacks).
  *
- * Takes the effect slot (state s16 at +4, model node at +6, player at +8), an enable
- * flag, an effect id (index into the u16 table at 0x801427C0), a position and a
- * direction. When enabled and bit 8 of the word at 0x801174B4 is clear: from the
- * hidden state (-1) with the flag set the state becomes 0 and the model is placed
- * at the car's record position (0x80152818+player*952, +164..172) with the given
- * direction, scaled by speed/100 when the car's speed (car+0x3F0) is below 100;
- * while shown with the flag set it is placed again and the state steps up, jumping to
- * a random 2 to 5 when it reaches 3; with the flag clear it counts down (4 or more
- * drops to 3). The state is capped at 5. State 0 or more shows the model and sets its
- * texture from the u16 table at 0x80161368[state]; otherwise (or when disabled) the
- * model is hidden and the state is -1.
- * The file also carries file-local copies of visual_show_set, rand, Random,
- * model_mat and scene_node_orient_place (0x8008B640).
+ * Takes the effect slot (state, model node handle, car index), an enable flag, an effect id (index into texframes), a position and a direction. When
+ * enabled and bit 8 of gstate is clear: from the hidden state (-1) with the flag set the state becomes 0 and the model is placed at the car record's
+ * position (game_car[].V) with the given direction, scaled by speed/100 when the car's speed (magvel) is below 100; while shown with the flag set it is
+ * placed again and the state steps up, jumping to a random 2 to 5 when it reaches 3; with the flag clear it counts down (4 or more drops to 3). The
+ * state is capped at 5. State 0 or more shows the model and sets its texture from effect_texture_ids[state]; otherwise (or when disabled) the model is
+ * hidden and the state is -1.
  *
- * ROM: 0x8008B69C (712 bytes)
+ * The slot is a CarSlot, the car record a CarData, the node's transform an Xform. The file carries local helpers for showing a node, the random
+ * generator and placing a node.
  *
- * Native: the slot is a CarSlot (state, handle = scene node, index = car), the car record a CarData, the node's transform an Xform;
- * the node calls, the orientation (LookInDir), the scaling (mat3_scale) and the texture set (model_part_set) are called directly on the transform. The random generator is the shared seed word. The original reaches the hide at its end by a jump from two places; here
- * the same two conditions guard the body, and a state below 0 after the body falls through to the hide (which ran twice there too:
- * once in visual_show_set, once at the end).
+ * ROM: 0x8008B69C
  */
 #include "native/nat_idx.h"
+#include "physics/car_spark.h"
 #include "render/car_native.h"
 
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -31,9 +23,7 @@ void LookInDir(const f32 *dir, f32 (*m)[3]);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 s32 model_part_set(u16 id, s16 part, u16 value);   /* render/model_part_set.c */
 
-void pp_car_spark_update(CarSlot *slot, s32 on, s32 id, f32 dx, f32 dy, f32 dz, s16 update);
-
-/* visual_show_set: shows (flag set) or hides the slot's model node; returns the flag */
+/* shows (flag set) or hides the slot's model node; returns the flag */
 static s32 spark_show_set(s32 flag, const CarSlot *slot)
 {
     if (flag)
@@ -43,14 +33,14 @@ static s32 spark_show_set(s32 flag, const CarSlot *slot)
     return flag;
 }
 
-/* rand: steps the shared generator, 15 bits from bit 16 */
+/* steps the shared random generator: 15 bits from bit 16 */
 static s32 rand_step(void)
 {
     seed.state = (s32)((u32)seed.state * 1103515245u + 12345u);
     return (seed.state >> 16) & 32767;
 }
 
-/* Random: a float in [0, max) */
+/* a random float in [0, max) */
 static f32 random_f32(f32 max)
 {
     f32 rannum;
@@ -65,7 +55,7 @@ static Xform *model_mat(s16 node)
     return models[nat_idx(node, 600)].obj;
 }
 
-/* scene_node_orient_place: the position slot holds (x, y, z) while LookInDir builds the matrix from it, then it takes (nx, ny, nz) */
+/* orients the node: the position holds (x, y, z) while LookInDir builds the matrix from it, then it takes (nx, ny, nz) */
 static void node_orient_place(s32 node, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz)
 {
     Xform *v;

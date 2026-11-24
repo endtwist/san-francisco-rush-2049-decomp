@@ -1,18 +1,15 @@
 /*
- * tire_desc_copy — copies the first six floats of a tire descriptor.
+ * tire_desc_copy -- copies the first six floats of a tire descriptor.
  *
- * Copies 24 bytes from the descriptor at arg0 to the one at arg1.
+ * Copies a TireDesc (six floats, an entry of the descriptor table) into the first six members of a car's tire record (car_tire.h: tradius, springK,
+ * rubdamp, Cstiff, Cfmax, invmi).
  *
- * Native: the source is a TireDesc (six floats, the table at 0x8011F814), the destination the first six members of a car's tire
- * record (car_tire.h: tradius, springK, rubdamp, Cstiff, Cfmax, invmi).
- *
- * ROM: 0x800D09E8 (52 bytes)
+ * ROM: 0x800D09E8
  */
 #include "native/car_tire.h"
 
 void tire_desc_copy(const TireDesc *src, Car *m, s32 tire);
 
-/* tire_desc_copy @ 0x800D09E8 */
 void tire_desc_copy(const TireDesc *src, Car *m, s32 tire)
 {
     CarTireRef t = car_tire_ref(m, tire);

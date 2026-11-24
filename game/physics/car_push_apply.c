@@ -1,15 +1,11 @@
 /*
- * car_push_apply — shoves a car along a direction.
+ * car_push_apply -- shoves a car along a direction.
  *
- * The magnitude is one constant when the car's flag at +0x640 is 0 and
- * another otherwise. The direction is normalised and scaled by it (a
- * fixed vector along x when its squared length is below a constant),
- * rotated into the car's frame with the basis at +0x7A0 and added to the
- * car's force at +0x124.
+ * The magnitude is one constant when the car's `enabled` flag is 0 and another otherwise. The direction is normalised and scaled by it (a fixed
+ * vector along x when its squared length is below a constant), rotated into the car's frame with the reckon_UV basis and added to the car's centre
+ * force (CENTERFORCE).
  *
- * ROM: 0x800FD8DC (284 bytes)
- *
- * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c
+ * ROM: 0x800FD8DC
  */
 #include "native/types.h"
 

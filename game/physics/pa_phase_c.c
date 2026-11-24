@@ -1,16 +1,12 @@
 /*
- * phys_phase_c — pipeline phase C: total body force.
+ * phys_phase_c -- pipeline phase C: total body force.
  *
- * If the no-thrust flag (Car.nothrusttorque) is set and the mean of the two rear tire forces'
- * z is positive, each rear wheel's z is blended toward it (zeroed when that wheel's
- * road code is 8). The force Car.F is then the sum of the four tire forces plus
- * gravity, drag (Car.D) and the summed body forces (whose length goes to
- * Car.forceavg) and the centre force. Gravity is mass_scale times force_scale
- * down the world y axis, scaled through a per-car table when state_3F8
- * is nonzero and the car is moving in -x, then taken into the car's frame
- * (Car.UV) as Car.G.
+ * If the no-thrust flag (Car.nothrusttorque) is set and the mean of the two rear tire forces' z is positive, each rear wheel's z is blended toward it
+ * (zeroed when that wheel's road code is 8). The force Car.F is then the sum of the four tire forces plus gravity, drag (Car.D) and the summed body
+ * forces (whose length goes to Car.forceavg) and the centre force. Gravity is mass_scale times force_scale down the world y axis, scaled through a
+ * per-car table when state_3F8 is nonzero and the car is moving in -x, then taken into the car's frame (Car.UV) as Car.G.
  *
- * ROM: 0x800E1C30 (848 bytes)
+ * ROM: 0x800E1C30
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
@@ -28,7 +24,7 @@ _Static_assert(RUN(D_x, D_z, 3), "D is not three consecutive floats");
 _Static_assert(RUN(CENTERFORCE_x, CENTERFORCE_z, 3), "the centre force is not three consecutive floats");
 _Static_assert(RUN(UV_00, UV_22, 9), "UV is not nine consecutive floats");
 
-void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
+void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 
 static void vadd_to(f32 *dst, const f32 *a)            /* dst = a + dst (ROM operand order) */
 {
@@ -50,7 +46,6 @@ static void rear_blend(const Car *car, f32 *wz, s32 code, f32 t)
     }
 }
 
-/* phys_phase_c @ 0x800E1C30 */
 void phys_phase_c(Car *car)
 {
     f32 *const tf = &car->TIREFORCE_0_x;
@@ -78,7 +73,7 @@ void phys_phase_c(Car *car)
 
         car->GRW_y = car->GRW_y * NAT_AT(gravity_gear_scale, k);
     }
-    (mat3_mul_vec3)(&car->GRW_x, &car->G_x, &car->UV_00);
+    mat3_mul_vec3(&car->GRW_x, &car->G_x, &car->UV_00);
     vadd_to(f, &car->G_x);
     vadd_to(f, &car->D_x);
     for (i = 0; i < 3; i++)

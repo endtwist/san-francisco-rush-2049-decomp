@@ -1,27 +1,19 @@
 /*
- * model_node_tree_create — creates the scene nodes for a tree of model nodes.
+ * model_node_tree_create -- creates the scene nodes for a tree of model nodes.
  *
- * The model nodes are 104-byte records in the list at [0x80149B80] linked
- * by sibling and child indices. For every node in the sibling chain that
- * the filter call accepts, it makes a scene node from the node's model
- * name with the node's transform under the given parent (the flags depend
- * on bit 8 of debug_flags), adds a bounding-box record for root-level
- * nodes whose min and max differ, remembers the first created id in
- * 0x80149D90 and returns through `first`. A second pass recurses into each
- * node's children with the node's scene id as parent. The name is the
- * original's; the function does no differential work.
+ * The model nodes (ModelNode records, venue_native.h) are linked by sibling and child indices. For every node in the sibling chain that the filter call
+ * (venue_object_spawn_node) accepts, it makes a scene node from the node's model name with the node's transform under the given parent (the flags
+ * depend on bit 8 of debug_flags), adds a bounding-box record for root-level nodes whose min and max differ, remembers the first created id in
+ * scenery_first and returns through `first`. A second pass recurses into each node's children with the node's scene id as parent. The node being made
+ * is kept in model_node_current.
  *
- * ROM: 0x800AC3D8 (648 bytes)
- *
- * Native: the nodes are ModelNode records (venue_native.h), the node being made is kept in model_node_current, the id of the first scene node in
- * scenery_first. The filter call venue_object_spawn_node is a direct call; the
- * scene node call takes the node's matrix as the transform the scene node follows.
+ * ROM: 0x800AC3D8
  */
 #include "venue_native.h"
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);   /* render/scene_node_create.c (the hub contract: the transform the node follows) */
 
-s32 (pp_res_record_find_by_name)(const u8 *name, s8 first, s8 last, s8 complain);
-void (model_bbox_vertices)(const f32 *min, const f32 *max, s16 node);
+s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
+void model_bbox_vertices(const f32 *min, const f32 *max, s16 node);
 s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, const f32 *pos, s8 index, s32 place, s32 other);
 void pp_model_node_tree_create(ModelNode *node, s16 parent);
 
@@ -34,10 +26,9 @@ static ModelNode *next_sibling(const ModelNode *node)
     return node->sibling >= 0 ? venue_model_node(node->sibling) : NULL;
 }
 
-/* model_node_tree_create @ 0x800AC3D8 */
 void pp_model_node_tree_create(ModelNode *node, s16 parent)
 {
-    static const f32 no_position[3] = { 0.0f, 0.0f, 0.0f };   /* the original passes no position for a model node */
+    static const f32 no_position[3] = { 0.0f, 0.0f, 0.0f };   /* a model node has no position of its own: none is passed */
     ModelNode *current;
     s16 first = -1;
 
@@ -50,14 +41,14 @@ void pp_model_node_tree_create(ModelNode *node, s16 parent)
             s32 model = 0;
             s32 result = parent;
 
-            model = (pp_res_record_find_by_name)(current->name, 0, (s8)(lang.language - 1), 1);
+            model = pp_res_record_find_by_name(current->name, 0, (s8)(lang.language - 1), 1);
             if (gstate & GSTATE_ATTRACT)
                 result = (s16)scene_node_create(model, (Xform *)current->matrix, (s16)result, (s32)(current->flags | SCENE_FLAGS_ATTRACT));
             else
                 result = (s16)scene_node_create(model, (Xform *)current->matrix, (s16)result, (s32)current->flags);
             if (current->minimum[0] != current->maximum[0] || current->minimum[1] != current->maximum[1]) {
                 if (parent == -1)
-                    (model_bbox_vertices)(current->minimum, current->maximum, (s16)result);
+                    model_bbox_vertices(current->minimum, current->maximum, (s16)result);
             }
             if (scenery_first == -1)
                 scenery_first = (s16)result;

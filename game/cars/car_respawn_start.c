@@ -1,14 +1,11 @@
 /*
- * car_respawn_start — starts the respawn of a car.
+ * car_respawn_start -- starts the respawn of a car.
  *
- * Does nothing when the float at 0x801543CC is below 5.0. Otherwise: in
- * game_mode 4 aborts the stunt (ROM 0x800C3578), in game_mode 6 calls an
- * overlay routine (ROM 0x8038CA24), re-places the car with
- * car_place_on_path mode 2, sets the player record's byte +856 to 2 and
- * its byte +857 to 0 (if reset_speed is set and the second argument is
- * non-zero) or -1.
+ * Does nothing while race_clock is below 5.0. Otherwise: in game_mode 4 aborts the stunt, in game_mode 6 resets the battle player, re-places the car
+ * with car_place_on_path mode 2, sets the player record's clear to 2 and its pl_excluded to 0 (if elimination_rule is set and the second argument
+ * is non-zero) or -1.
  *
- * ROM: 0x800C54F0 (244 bytes)
+ * ROM: 0x800C54F0
  */
 #include "native/nat_stage.h"
 

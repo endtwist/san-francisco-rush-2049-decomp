@@ -1,9 +1,9 @@
 /*
- * mainui_column_enabled — says whether a main-menu column is shown.
+ * mainui_column_enabled -- says whether a main-menu column is shown.
  *
  * Returns 0 for column 8 and 1 for every other column.
  *
- * ROM: 0x800D8154 (24 bytes)
+ * ROM: 0x800D8154
  */
 #include "pp_rt.h"
 

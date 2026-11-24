@@ -1,10 +1,9 @@
 /*
- * car_physics_pipeline — runs the physics steps for one car.
+ * car_physics_pipeline -- runs the physics steps for one car.
  *
- * Calls, in order: road, forces1, forces2, antispin, torques,
- * accelerations, velocities, positions.
+ * Calls, in order: road, forces1, forces2, antispin, torques, accelerations, velocities, positions.
  *
- * ROM: 0x800E2A64 (96 bytes)
+ * ROM: 0x800E2A64
  */
 #include "native/types.h"
 

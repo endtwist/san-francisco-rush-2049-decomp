@@ -1,21 +1,17 @@
 /*
- * phys_phase_a_tail — car-vs-car contact test at the end of phase A.
+ * phys_phase_a_tail -- car-vs-car contact test at the end of phase A.
  *
- * Also called by the sim step for cars not stepped this tick. Returns at once if
- * the lock byte (tail_lock) is set and game_mode is not 1, if the car's done_a flag (+0x7EA) is 0, or
- * if game_mode is 2. Otherwise, for every later car in the six-car array that has
- * in_game_7C8 and done_a set, and whose bounding spheres (colrad) overlap, it takes each of the
- * four body corners of this car (BODYR) into the other car's frame and tests the corner with PointInBody;
- * the first corner inside calls setFBCollisionForce and ends the test. The same is then tried with
- * the roles swapped. The 5.0 is the height limit of the body test.
+ * Also called by the sim step for cars not stepped this tick. Returns at once if the lock byte (tail_lock) is set and game_mode is not 1, if the car's
+ * done_a flag is 0, or if game_mode is 2. Otherwise, for every later car in the six-car array that has in_game_7C8 and done_a set, and whose bounding
+ * spheres (colrad) overlap, it takes each of the four body corners of this car (BODYR) into the other car's frame and tests the corner with
+ * PointInBody; the first corner inside calls setFBCollisionForce and ends the test. The same is then tried with the roles swapped. The 5.0 is the
+ * height limit of the body test.
  *
- * ROM: 0x800CED3C (816 bytes)
- * Native: takes the car; the later cars are the following elements of `cars`. The body corners (BODYR), the world positions (reckonRWR) and the
- * matrices (reckon_UV) are runs of consecutive floats of the record (checked below). The three vector callees, PointInBody and
- * setFBCollisionForce are the native functions, called directly with the locals of the original's frame (the offset vector d, the corner in the
- * other frame q and the corner in world space p).
+ * The later cars are the following elements of `cars`. The body corners (BODYR), the world positions (reckonRWR) and the matrices (reckon_UV) are runs
+ * of consecutive floats of the record (checked below). The locals are the offset vector d, the corner in the other frame q and the corner in world
+ * space p.
  *
- * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800CEC8C=physics/PointInBody.c, 0x800CE358=physics/setFBCollisionForce.c
+ * ROM: 0x800CED3C
  */
 #include "native/types.h"
 
@@ -50,12 +46,11 @@ static s32 corner_hits(const Car *a, const Car *b, const f32 *corner, f32 *p, f3
     return PointInBody(b, q, HEIGHT_LIMIT) != 0;
 }
 
-/* phys_phase_a_tail @ 0x800CED3C */
 void phys_phase_a_tail(Car *car)
 {
-    f32 d[3];      /* the frame's +0 */
-    f32 p[3];      /* +12 */
-    f32 q[3];      /* +24 */
+    f32 d[3];      /* the offset between the two cars */
+    f32 p[3];      /* a corner in world space */
+    f32 q[3];      /* the corner in the other car's frame */
     const Car *end = &cars[sizeof cars / sizeof cars[0]];
     Car *other;
 

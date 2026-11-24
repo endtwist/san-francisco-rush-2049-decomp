@@ -1,15 +1,12 @@
 /*
  * sym -- per-car physics step.
  *
- * Runs controls on the body, zeroes steer, clutch, brake and throttle when the crash flag or the car's
- * excluded-player state is set, then calls drivetrain, the body update at 0x800E2A64 and crash_detect. It sets
- * rpm from engine angular velocity (x 9.5493 x 0.9), moves the engine-bog state to 1 or 3 for a manual car held at
- * full throttle, and in mode 2 tracks the peak centre and body forces. Finally it saves the centre force as
- * lastforce and clears it.
+ * Runs controls on the body, zeroes steer, clutch, brake and throttle when the crash flag or the car's excluded-player state is set, then calls
+ * drivetrain, car_physics_pipeline and crash_detect. It sets rpm from engine angular velocity (x 9.5493 x 0.9), moves the engine-bog state to 1 or 3
+ * for a manual car held at full throttle, and in mode 2 tracks the peak centre and body forces. Finally it saves the centre force as lastforce and
+ * clears it.
  *
- * ROM: 0x800E3724 (600 bytes)
- *
- * dc-direct: 
+ * ROM: 0x800E3724
  */
 #include "native/types.h"
 #include <assert.h>

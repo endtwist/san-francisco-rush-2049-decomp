@@ -1,18 +1,14 @@
 /*
- * phys_phase_g — pipeline phase G: velocity update, speed cap and rest damping.
+ * phys_phase_g -- pipeline phase G: velocity update, speed cap and rest damping.
  *
- * Local velocity (Car.V) += acceleration (Car.A) * dt. With
- * throttle below a constant the tiny x and z components are zeroed. Speed magvel
- * is the length of the velocity unless the car's player record is excluded with state 2. Over 300 the
- * velocity is scaled back to 300 and the phase ends. Otherwise the angular
- * velocity (Car.W) gains angular acceleration * dt, minus damping by phys_angvel_damping when
- * forceavg (body force length) is nonzero; with all four
- * wheel heights above 0 or the car enabled flag set it is also reduced by |w|^2 times a drag
- * constant (phys_angdrag_enabled or phys_angdrag_airborne). At speed under 3 the car is stopped when
- * the pedal (brake_3D4) exceeds 0.5 or the up y (UV_11) is negative, and the spin
- * is zeroed when upside down (up y < -0.75) and slow.
+ * Local velocity (Car.V) += acceleration (Car.A) * dt. With throttle below a constant the tiny x and z components are zeroed. Speed magvel is the
+ * length of the velocity unless the car's player record is excluded with state 2. Over 300 the velocity is scaled back to 300 and the phase ends.
+ * Otherwise the angular velocity (Car.W) gains angular acceleration * dt, minus damping by phys_angvel_damping when forceavg (body force length) is
+ * nonzero; with all four wheel heights above 0 or the car enabled flag set it is also reduced by |w|^2 times a drag constant (phys_angdrag_enabled or
+ * phys_angdrag_airborne). At speed under 3 the car is stopped when the pedal (brake_3D4) exceeds 0.5 or the up y (UV_11) is negative, and the spin is
+ * zeroed when upside down (up y < -0.75) and slow.
  *
- * ROM: 0x800E114C (948 bytes)
+ * ROM: 0x800E114C
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
@@ -26,7 +22,6 @@ _Static_assert(RUN(AA_x, AA_z, 3), "AA is not three consecutive floats");
 _Static_assert(RUN(V_x, V_z, 3), "V is not three consecutive floats");
 _Static_assert(RUN(W_x, W_z, 3), "W is not three consecutive floats");
 
-/* phys_phase_g @ 0x800E114C */
 void phys_phase_g(Car *car)
 {
     f32 d[3];

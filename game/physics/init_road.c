@@ -1,24 +1,17 @@
 /*
- * init_road — places a car at its start position and resets its per-wheel road state.
+ * init_road -- places a car at its start position and resets its per-wheel road state.
  *
- * Takes the car. Copies the start orientation (car+1760) to the live orientation
- * (car+748), to the second copy at car+1952 and to the car's race record
- * (0x80152818 + slot*952 + 44); when the byte at 0x801427A1 is set it also
- * re-normalises the orientation. The world position (car+556) is the start
- * position (car+1748) plus the start offset (car+1796) rotated by the orientation;
- * it is copied to car+1940, car+1868 and the record's +8. For each of the four
- * wheels it then builds the world positions of the tire and body corners (rotated
- * corner offset plus the car position, with the body corner copied to its
- * "last" slot), zeroes suspension compression, tire compression, road boost and
- * sound flags, and sets the road code to 8 (airborne).
+ * Takes the car. Copies the start orientation (inituv) to the live orientation (UV), to the reckoned copy (reckon_UV) and to the car's game record
+ * (game_car[slot].matrix); when cheat_super_speed is set it also re-normalises the orientation. The world position (RWR) is the start position
+ * (init_pos) plus the grid offset (grid_pos) rotated by the orientation; it is copied to reckonRWR, base_RWR and the game record's position. For each
+ * of the four wheels it then builds the world positions of the tire and body corners (rotated corner offset plus the car position, with the body
+ * corner copied to its "last" slot), zeroes suspension compression, tire compression, road boost and sound flags, and sets the road code to 8
+ * (airborne).
  *
- * Native: the car is a Car (members the trace named: the 3-vectors are runs of consecutive floats, checked below; "roadcode" at +1564 is the
- * model's sviscode u16 run and "sviscode" at +1548 its roadcode s32 members: the model took the names the other way round); the tire corners
- * are CarSpec.tire_pos_x / tire_pos_y / tire_positions (z); the callees (mat3_copy, car_orientation_renormalize, vec3_mul_mat3) are the
- * native functions, called directly in the end state; under the harness their registry calls are replayed and their effects applied (the
- * original's frame is 16 bytes: the rotated offset at +0).
+ * The 3-vectors are runs of consecutive floats (checked below); the model names the road-code members the other way round: "roadcode" is the sviscode
+ * halfword run and "sviscode" the roadcode s32 members. The tire corners are CarSpec.tire_pos_x / tire_pos_y / tire_positions (z).
  *
- * ROM: 0x800CF374 (656 bytes)
+ * ROM: 0x800CF374
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
@@ -36,11 +29,10 @@ RUN(lastBODYRWR_11, lastBODYRWR_0, 12);
 _Static_assert(offsetof(Car, sviscode_3) - offsetof(Car, sviscode) == 3 * sizeof(u16), "Car.sviscode is not four consecutive halfwords");
 
 void init_road(Car *m);
-void (mat3_copy)(const f32 *src, f32 *dst);
-void (car_orientation_renormalize)(Car *car);
-void (vec3_mul_mat3)(const f32 *vec, f32 *out, const f32 *mat);
+void mat3_copy(const f32 *src, f32 *dst);
+void car_orientation_renormalize(Car *car);
+void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 
-/* init_road @ 0x800CF374 */
 void init_road(Car *m)
 {
     s32 i;
@@ -57,13 +49,13 @@ void init_road(Car *m)
     f32 *const bodyrwr = &m->BODYRWR_0_x;
     f32 *const lastbodyrwr = &m->lastBODYRWR_0;
 
-    (mat3_copy)(&m->inituv_0, &m->UV_00);
+    mat3_copy(&m->inituv_0, &m->UV_00);
     if (cheat_super_speed.super_speed) {
-        (car_orientation_renormalize)(m);
+        car_orientation_renormalize(m);
     }
-    (mat3_copy)(&m->inituv_0, &m->reckon_UV_00);
-    (mat3_copy)(&m->inituv_0, rec->matrix);
-    (vec3_mul_mat3)(&m->grid_pos_x, vec, &m->UV_00);
+    mat3_copy(&m->inituv_0, &m->reckon_UV_00);
+    mat3_copy(&m->inituv_0, rec->matrix);
+    vec3_mul_mat3(&m->grid_pos_x, vec, &m->UV_00);
     m->RWR[0] = m->init_pos[0] + vec[0];
     m->RWR[1] = m->init_pos[1] + vec[1];
     m->RWR[2] = m->init_pos[2] + vec[2];
@@ -82,7 +74,7 @@ void init_road(Car *m)
         corner[0] = m->tires->tire_pos_x[i];
         corner[1] = m->tires->tire_pos_y[i];
         corner[2] = m->tires->tire_positions[i];
-        (vec3_mul_mat3)(corner, &tirerwr[i * 3], &m->UV_00);
+        vec3_mul_mat3(corner, &tirerwr[i * 3], &m->UV_00);
         tirerwr[i * 3 + 0] = tirerwr[i * 3 + 0] + m->RWR[0];
         tirerwr[i * 3 + 1] = tirerwr[i * 3 + 1] + m->RWR[1];
         tirerwr[i * 3 + 2] = tirerwr[i * 3 + 2] + m->RWR[2];
@@ -92,7 +84,7 @@ void init_road(Car *m)
         *sviscode[i] = roadcode[i];
         *roadboost[i] = 0;
         *sound_flags[i] = 0;
-        (vec3_mul_mat3)(&bodyr[i * 3], &bodyrwr[i * 3], &m->UV_00);
+        vec3_mul_mat3(&bodyr[i * 3], &bodyrwr[i * 3], &m->UV_00);
         bodyrwr[i * 3 + 0] = bodyrwr[i * 3 + 0] + m->RWR[0];
         bodyrwr[i * 3 + 1] = bodyrwr[i * 3 + 1] + m->RWR[1];
         bodyrwr[i * 3 + 2] = bodyrwr[i * 3 + 2] + m->RWR[2];

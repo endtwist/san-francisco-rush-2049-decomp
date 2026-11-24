@@ -1,34 +1,22 @@
 /*
- * ai_drive — the per-step driver for one AI car: path following, target
- * speed, throttle/brake and steering.
+ * ai_drive -- the per-step driver of one AI car: path following, target speed, throttle, brake and steering.
  *
- * Runs the path search on the car's navigation record (the block of the car's
- * game record, game_car[slot], from nav_along), advances to the next or previous path
- * point when the car has passed the end of its segment, and sets the target
- * speed (nav_target_speed) from the speed flags of the two bounding points, reduced
- * for a large sideways offset and floored at 28. A look-ahead of 80 units
- * along the path gives the target point (nav_target_328 ..), which ai_steer_target
- * then turns into a steering target. The throttle law compares the target
- * speed (scaled per difficulty, spd_mul; reversing uses a separate
- * factor table, forward travel a per-difficulty floor, spd_floor) with the car's
- * speed: gas (ai_gas[slot], car->gas) integrates the error, brake
- * (ai_brake[slot], car->brake_728) takes over below -0.75, both clamped to
- * [0,1]. Steering (ai_steer[slot], car->steer) is 1 minus the target
- * heading angle scaled by a constant. car->force is set when the car has
- * been off the path for over a second at point 11 or later, or is more
- * than 100 units along/across from it. A segment shorter than a constant
- * prints a debug message. 28, 80, 100 and 0.75 are ROM immediates.
+ * Runs the path search on the car's navigation record (game_car[slot]), advances to the next or previous path point when the car has passed the end of
+ * its segment, and sets the target speed (nav_target_speed) from the speed flags of the two bounding points, reduced for a large sideways offset and
+ * floored at 28. A look-ahead of 80 units along the path gives the target point (nav_target_x, y, z), which ai_steer_target then turns into a steering
+ * target. The throttle law compares the target speed (scaled per difficulty by spd_mul when reversing, floored per difficulty by spd_floor going
+ * forward) with the car's speed: gas (ai_gas[slot], car->gas) integrates the error, brake (ai_brake[slot], car->mainin_brake) takes over below -0.75,
+ * both clamped to [0,1]. Steering (ai_steer[slot], car->steer) is 1 minus the target heading angle scaled by a constant. car->force is set when the car
+ * has been off the path for over a second at point 11 or later, or is more than 100 units along or across from it. A segment shorter than a constant
+ * prints a debug message.
  *
- * ROM: 0x800E4B58 (2268 bytes)
- * Native: takes the Car; the navigation record is game_car[car->slot_7C6] (CarData). The point index and the path of the car are the high halves of
- * its words nav_point and route (the model holds the words); the route's points are the loader-owned point list behind routes[path].points
- * (8 bytes each: x, y, z, speed, type). The path search, the steering target, the path point walkers, atan2f and the debug text are direct calls
- * on the car and the navigation record.
+ * The point index and the path of the car are the high halves of the words nav_point and route; the route's points are read with ai_route_point.
+ *
+ * ROM: 0x800E4B58
  */
 #include "native/nat_bounds.h"
 #include "ai/ai_route.h"
 f32 pp_atan2f(f32 y, f32 x);
-
 
 s16 path_point_next(s16 point, s16 path);
 s16 path_point_prev(s16 point, s16 path);
@@ -42,22 +30,12 @@ _Static_assert(offsetof(CarData, nav_target_z) == offsetof(CarData, nav_target_x
 
 void ai_drive(Car *car);
 
-#define TEXT_SHORT_SEGMENT 0xB4  /* offset in hud_text of the message the short-segment test prints */
+#define TEXT_SHORT_SEGMENT 0xB4  /* index in hud_text of the message the short-segment test prints */
 
 /* the point index and the path of the navigation record: the high halves of the words nav_point and route */
 static s16 point_of(const CarData *g) { return (s16)((u32)g->nav_point >> 16); }
 static void point_set(CarData *g, s16 v) { g->nav_point = (s32)(((u32)(u16)v << 16) | ((u32)g->nav_point & 0xFFFFu)); }
 static s16 path_of(const CarData *g) { return (s16)((u32)g->route >> 16); }
-
-static s16 next_pt(s16 i, s16 path)
-{
-    return path_point_next(i, path);
-}
-
-static void path_search(u32 flag, Car *car, CarData *nav)
-{
-    pp_ai_path_search((s32)flag, car, nav);
-}
 
 void ai_drive(Car *car)
 {
@@ -88,16 +66,16 @@ void ai_drive(Car *car)
     s32 far;
     f32 *target = &nav->nav_target_x;
 
-    path_search(1, car, nav);
+    pp_ai_path_search(1, car, nav);
     if (nav->nav_seg_len <= nav->nav_along) {
-        point_set(nav, next_pt(point_of(nav), path_of(nav)));
+        point_set(nav, path_point_next(point_of(nav), path_of(nav)));
         nav->nav_switch_time = race_clock;
-        path_search(0, car, nav);
+        pp_ai_path_search(0, car, nav);
     } else if (nav->nav_along < 0.0f) {
         point_set(nav, path_point_prev(point_of(nav), path_of(nav)));
-        path_search(0, car, nav);
+        pp_ai_path_search(0, car, nav);
     }
-    ni = next_pt(point_of(nav), path_of(nav));
+    ni = path_point_next(point_of(nav), path_of(nav));
     t = nav->nav_along / nav->nav_seg_len;
     if (t < 0.0f)
         t = 0.0f;
@@ -122,7 +100,7 @@ void ai_drive(Car *car)
     /* look-ahead along the selected path */
     sel = path_of(nav);
     p = ai_route_point(sel, point_of(nav));
-    idx = next_pt(point_of(nav), sel);
+    idx = path_point_next(point_of(nav), sel);
     q = ai_route_point(path_of(nav), idx);
     rem = nav->nav_along + 80.0f;
     rem = rem - nav->nav_seg_len;
@@ -133,7 +111,7 @@ void ai_drive(Car *car)
         f32 dz;
 
         p = q;
-        idx = next_pt(idx, path_of(nav));
+        idx = path_point_next(idx, path_of(nav));
         q = ai_route_point(path_of(nav), idx);
         dx = (f32)(q.x - p.x);
         dy = (f32)(q.y - p.y);
@@ -157,7 +135,7 @@ void ai_drive(Car *car)
     target[2] = (f32)(q.z - p.z) * w + (f32)p.z;
     pp_ai_steer_target((s32)car->slot);
 
-    /* throttle law (0x800E5074..0x800E52C4) */
+    /* throttle law */
     vy = car->RWV_y;
     s = nav->nav_target_speed;
     dif = ai_settings.difficulty;

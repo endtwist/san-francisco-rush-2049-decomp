@@ -1,13 +1,11 @@
 /*
- * car_auto_clutch — sets the automatic clutch input (car+0x724).
+ * car_auto_clutch -- sets the automatic clutch input (mainin_clutch).
  *
- * With m = |s16 at car+0x7D0|: if m < 1000 and the gas value (+0x72C) is
- * below a constant, the clutch is 1.0. Otherwise, when the brake value
- * (+0x728) is above a constant, the clutch is 1.0 below 4000, 0.0 from
- * 5000 and falls linearly in between ((5000 - m) * constant); with the
- * brake value at or below it the clutch is 0.
+ * With m = |rpm|: if m < 1000 and the gas value (gas) is below a constant, the clutch is 1.0. Otherwise, when the brake value (mainin_brake) is above
+ * a constant, the clutch is 1.0 below 4000, 0.0 from 5000 and falls linearly in between ((5000 - m) * constant); with the brake value at or below it
+ * the clutch is 0.
  *
- * ROM: 0x800E5C9C (200 bytes)
+ * ROM: 0x800E5C9C
  */
 #include "native/types.h"
 

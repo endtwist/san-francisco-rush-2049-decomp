@@ -1,14 +1,10 @@
 /*
- * scene_node_create_for_views — thin wrapper that creates a scene node and returns its
- * handle.
+ * scene_node_create_for_views -- thin wrapper that creates a scene node and returns its handle.
  *
- * Calls scene_node_create(arg0, arg1, (s16)arg3, ((arg2 << 8) ^ 0xF00) |
- * arg4) and returns the result; the ROM leaves the callee's return value
- * in v0. The only caller is the car-select stat bar code, which uses the
- * returned handle as the bars' header object. The name is the original's;
- * nothing here computes engine rpm.
+ * Calls scene_node_create(arg0, arg1, (s16)arg3, ((arg2 << 8) ^ 0xF00) | arg4) and returns the result. The only caller is the car-select stat bar
+ * code, which uses the returned handle as the bars' header object.
  *
- * ROM: 0x800AB70C (68 bytes)
+ * ROM: 0x800AB70C
  */
 #include "native/types.h"
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);   /* render/scene_node_create.c */

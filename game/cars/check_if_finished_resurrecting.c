@@ -1,27 +1,19 @@
 /*
- * check_if_finished_resurrecting — completes a car's respawn once its flight
- * has ended.
+ * check_if_finished_resurrecting -- completes a car's respawn once its flight has ended.
  *
- * Does nothing unless the car's respawn state (moving_state, +1732) is -2,
- * the value update_resurrecting_car leaves when the flight is over. Then it sets
- * it to -1, clears `selected` (+1820), copies the respawn position
- * (+1632) into the init position (+1748) and the 3x3 orientation at +1656
- * into +1760, and runs syminit on the car to reset its physics state. The
- * speed (+1724) selects the start setting: 2 when it is at least 44, else 1,
- * stored in +1840, +1012 and +1014. The velocity z of the four tires (+156 + 12 i) is
- * then set to the speed, the first one also at +72, and each tire's angular velocity
- * (+1144 + 92 i) is that divided by the tire radius (+1072 + 92 i). Last, `selected`
- * of the car in the slot named by the car (+1990) is set to 1.
+ * Does nothing unless the car's respawn state is -2, the value update_resurrecting_car leaves when the flight is over. Then it sets it to -1, clears
+ * `selected`, copies the respawn position into init_pos and the 3x3 orientation resurrect_uvs into inituv, and runs syminit on the car to reset its
+ * physics state. The speed selects the start gear: 2 when it is at least 44, else 1, stored in mainin_gear, commandgear and gear. The velocity z of the
+ * four tires is then set to the speed, the first one also in V_z, and each tire's angular velocity is that divided by the tire radius. Last,
+ * `selected` of the car in the slot named by the car is set to 1.
  *
- * ROM: 0x800D1248 (324 bytes)
- * Native: takes the car (cars[]). mat3_copy and syminit are converted: the end state calls them directly, the harness replays the
- * registry calls.
+ * ROM: 0x800D1248
  */
 #include "native/nat_bounds.h"
 #include "native/car_tire.h"
 
 void pp_check_if_finished_resurrecting(Car *car);
-void (mat3_copy)(const f32 *src, f32 *dst);
+void mat3_copy(const f32 *src, f32 *dst);
 void pp_syminit(Car *car);
 
 _Static_assert(offsetof(Car, TIREV_3_z) == offsetof(Car, TIREV_0_z) + 9 * sizeof(f32), "the tire velocities are not twelve consecutive floats");
@@ -37,7 +29,7 @@ void pp_check_if_finished_resurrecting(Car *car)
     car->init_pos[0] = car->respawn_pos_x;
     car->init_pos[1] = car->respawn_pos_y;
     car->init_pos[2] = car->respawn_pos_z;
-    (mat3_copy)(&car->resurrect_uvs_00, &car->inituv_0);
+    mat3_copy(&car->resurrect_uvs_00, &car->inituv_0);
     pp_syminit(car);
     if ((f32)car->speed >= 44.0f) {
         car->mainin_gear = 2;

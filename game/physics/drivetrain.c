@@ -1,16 +1,12 @@
 /*
- * drivetrain — per-car drivetrain step: engine, transmission and torque
- * split.
+ * drivetrain -- per-car drivetrain step: engine, transmission and torque split.
  *
- * Runs the automatic shift (when the model's autotrans byte is set), the
- * engine, the transmission and the clutch slip, setting the driveshaft
- * angular velocity from the two rear tyres. The drive torque is then added
- * to the rear tyres' torques: evenly when the limited-slip flag is off or
- * the rear load is below 500, all to one tyre when the other has no load,
- * else in proportion to the loads. The rear tyres' inverse inertia is set
- * to twice the effective driveshaft value.
+ * Runs the automatic shift (when the car's autotrans byte is set), the engine, the transmission and the clutch slip, setting the driveshaft angular
+ * velocity from the two rear tyres. The drive torque is then added to the rear tyres' torques: evenly when the limited-slip flag is off or the rear
+ * load is below 500, all to one tyre when the other has no load, else in proportion to the loads. The rear tyres' inverse inertia is set to twice the
+ * effective driveshaft value.
  *
- * ROM: 0x800E32CC (356 bytes)
+ * ROM: 0x800E32CC
  */
 #include "native/types.h"
 

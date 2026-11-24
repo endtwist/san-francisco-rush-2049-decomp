@@ -1,24 +1,16 @@
 /*
- * phys_contact_apply — applies one body-vs-face contact to a car.
+ * phys_contact_apply -- applies one body-vs-face contact to a car.
  *
- * Takes the car and the contact record (face, face basis at +4, corner index at
- * +40, depth at +44). The car and all of its tire and body corner positions are moved out of the
- * face by depth along the face normal (matrix row 1), and bit 0x100000 is set in
- * car+2004. The velocity of the contact corner (linear plus angular x arm) is
- * brought into face space; the response there is -v times a factor k that depends on
- * the face type (types 5 and 6 and wall faces use the constants at 0x80123F58, the
- * rest 0x80123F5C), on mass (car+1472) and car+1592, and on the corner's
- * alignment with the normal for the vertical part. The result is taken back to
- * the car's frame and added to the corner's force accumulator at car+196+12*corner.
- * For faces of type 5 or 6, when that wheel's road code is 8 and the values are small
- * (under 4000), the z part goes to car+300 instead.
+ * Takes the car and the contact record (ContactRecord: face, face basis, corner index, depth). The car and all of its tire and body corner positions
+ * are moved out of the face by depth along the face normal (matrix row 1), and bit 0x100000 is set in the car's flags. The velocity of the contact
+ * corner (linear plus angular x arm) is brought into face space; the response there is -v times a factor k that depends on the face type (types 5 and
+ * 6 and wall faces use one constant, the rest another), on the car's mass_scale and idt_638_, and on the corner's alignment with the normal for the
+ * vertical part. The result is taken back to the car's frame and added to the corner's force accumulator (BODYFORCE of that corner). For faces of
+ * type 5 or 6, when that wheel's road code is 8 and the values are small (under 4000), the z part goes to the centre force (CENTERFORCE_z) instead.
  *
- * Native: the car is a Car and the contact a ContactRecord (below: the caller's frame record as a C struct, the face a CollPoly); the corner
- * index goes through fc_corner (8 entries). The callees (vec3_mul_mat3, mat3_mul_vec3) are the native functions, called directly in the end
- * state; under the harness their registry calls are replayed (the contact record's N64 address is the one the thunk got, `harness_col`; the
- * original's frame is 24 bytes: the vectors at +0 and +12).
+ * The corner index goes through fc_corner (8 entries).
  *
- * ROM: 0x800C36A0 (1072 bytes)
+ * ROM: 0x800C36A0
  */
 #include "native/nat_idx.h"
 #include "physics/contact_native.h"   /* ContactRecord */
@@ -33,20 +25,17 @@ RUN(V_z, V_x, 3);
 RUN(W_z, W_x, 3);
 
 void phys_contact_apply(Car *car, const ContactRecord *col);
-void (vec3_mul_mat3)(const f32 *vec, f32 *out, const f32 *mat);
-void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
+void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
+void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 
-static u32 harness_col;     /* the N64 address of the contact record of the call being checked (thunk only) */
-
-/* phys_contact_apply @ 0x800C36A0 */
 void phys_contact_apply(Car *car, const ContactRecord *col)
 {
     s32 i;
     f32 f12;
     f32 k;
     s32 idx;
-    f32 a[3];    /* the frame's +0 vector */
-    f32 b[3];    /* +12 */
+    f32 a[3];    /* the corner velocity, then the response in face space */
+    f32 b[3];    /* the response in the car's frame */
     f32 *const bodyr = &car->BODYR_0_x;
     f32 *const tirerwr = &car->TIRERWR_0_x;
     f32 *const bodyrwr = &car->BODYRWR_0_x;
@@ -82,8 +71,8 @@ void phys_contact_apply(Car *car, const ContactRecord *col)
     a[0] = a[0] + v[0];
     a[1] = a[1] + v[1];
     a[2] = a[2] + v[2];
-    (vec3_mul_mat3)(a, b, mat);
-    (mat3_mul_vec3)(b, a, col->m);
+    vec3_mul_mat3(a, b, mat);
+    mat3_mul_vec3(b, a, col->m);
     car->flags = car->flags | 1048576;
     i = col->poly->type & 15;
     f12 = k_contact.mass_numerator / car->mass_scale;
@@ -98,8 +87,8 @@ void phys_contact_apply(Car *car, const ContactRecord *col)
     else
         k = fabsf((mat[6] * col->m[3] + mat[7] * col->m[4]) + mat[8] * col->m[5]) * contact_vertical_slope_non_drone + contact_vertical_base_non_drone;
     b[1] = ((-a[1] * f12) * car->idt_638_) * k;
-    (vec3_mul_mat3)(b, a, col->m);
-    (mat3_mul_vec3)(a, b, mat);
+    vec3_mul_mat3(b, a, col->m);
+    mat3_mul_vec3(a, b, mat);
     if ((i == 5 || i == 6) && *roadcode[idx] == 8 && fabsf(b[2]) < 4.0e3f && fabsf(b[1]) < 4.0e3f) {
         car->CENTERFORCE_z = car->CENTERFORCE_z + b[2];
         force[idx * 3 + 0] = force[idx * 3 + 0] + b[0];

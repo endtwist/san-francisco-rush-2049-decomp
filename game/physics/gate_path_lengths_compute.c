@@ -1,21 +1,18 @@
 /*
- * gate_path_lengths_compute — computes the length of each route section.
+ * gate_path_lengths_compute -- computes the length of each route section.
  *
- * Walks the checkpoint records (checkpoints[], count in cp_hdr.count) twice: pass 0 stores each section's length in
- * timer_a, pass 1 in timer_b. A section runs from its first route point (path 0) to the first point of the next
- * checkpoint (the point count of the route when the next checkpoint is not ahead); its length is the sum of the segment lengths of
- * the route points (8 bytes each: x, y, z as s16, a speed byte at +6), each divided by (speed * route_speed_scale). The last segment
- * of a section ends at path_point_next of its start point (the call is made once per axis, three times in a row, as the ROM does).
- * Pass 0 starts at the arming checkpoint, pass 1 at the finish checkpoint; both walk the loop until the finish checkpoint is
- * reached (pass 0 walks it a second time when the arming checkpoint is not 0). It then sets cp_hdr.start_time to timer_a of
- * checkpoint 0 plus 10 and adds one thirtieth of the sum of the timer_b values of the loop (finish checkpoint round the
- * loop) to it and to timer_b of the finish checkpoint. The IPA callers pass no arguments.
+ * Walks the checkpoint records (checkpoints[], count in cp_hdr.count) twice: pass 0 stores each section's length in timer_a, pass 1 in timer_b. A
+ * section runs from its first route point (path 0) to the first point of the next checkpoint (the point count of the route when the next checkpoint
+ * is not ahead); its length is the sum of the segment lengths of the route points (x, y, z as s16 and a speed byte), each divided by
+ * (speed * route_speed_scale). The last segment of a section ends at path_point_next of its start point (the call is made once per axis, three times in
+ * a row). Pass 0 starts at the arming checkpoint, pass 1 at the finish checkpoint; both walk the loop until the finish checkpoint is reached (pass 0
+ * walks it a second time when the arming checkpoint is not 0). It then sets cp_hdr.start_time to timer_a of checkpoint 0 plus 10 and adds one
+ * thirtieth of the sum of the timer_b values of the loop (finish checkpoint round the loop) to it and to timer_b of the finish checkpoint.
  *
- * The route points are a typed parameter (the registry thunk gathers them from the loaded route 0: the walk reads the point count
- * only where a section wraps, so the points are bounded by what an s16 index can name, not by the count).
- * dc-const: 8012E5E8=00280000   (route 0 has 40 points in the seeds: the point count is read only where a section wraps, so no recorded word held it for the other calls)
+ * The route points are a typed parameter: the walk reads the point count only where a section wraps, so the points are bounded by what an s16 index
+ * can name, not by the count.
  *
- * ROM: 0x800B93A8 (920 bytes)
+ * ROM: 0x800B93A8
  */
 #include "native/nat_track_b6.h"
 

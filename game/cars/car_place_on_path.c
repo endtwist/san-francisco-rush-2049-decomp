@@ -1,24 +1,16 @@
 /*
- * car_place_on_path — places a car on the track at its start or
- * respawn point.
+ * car_place_on_path -- places a car on the track at its start or respawn point.
  *
- * mode 0 puts the car at a start position and sets its speed to 0.
- * With bit 3 of debug_flags set, it uses the section index:
- * takes the car's current and next section and the route point of its
- * player. In game_mode 4 or 6 it takes the position and orientation from
- * the start-slot record (the checkpoint table, 80-byte entries, slots
- * in the order 0, 2, 1, 3) and builds a normalised heading matrix.
- * Otherwise it uses the track point of the car's current section. mode 2
- * restores the saved position and saved speed. Other modes do nothing.
- * The callbackFlag argument is not used.
+ * mode 0 puts the car at a start position and sets its speed to 0. With bit 3 of debug_flags set, it uses the section index: takes the car's current
+ * and next section and the route point of its player. In game_mode 4 or 6 it takes the position and orientation from the start-slot record (the
+ * checkpoint table, slots in the order 0, 2, 1, 3) and builds a normalised heading matrix. Otherwise it uses the track point of the car's current
+ * section. mode 2 restores the saved position and saved speed. Other modes do nothing. The callbackFlag argument is not used.
  *
- * ROM: 0x800C4F68 (1416 bytes)
+ * The car is a Car record; the route block and the route set of the player's path are RoadPointV lists (native/nat_track_b6.h); car_orient_on_path and
+ * path_nearest_point_set work on those lists and the car. The members used: position resurrect_pos_x_66C (3 floats), matrix resurrect_uvs_00
+ * (9 floats), speed resurrect_velocity, saved speed clock, saved position reckonRWR, player slot_7C6, current section last_cp, next section next_cp.
  *
- * Native: the car is a Car record; the route block and the route set of the player's path are typed views the thunk gathers (RoadPointV
- * lists, native/nat_track_b6.h); car_orient_on_path and path_nearest_point_set are direct calls on those lists and the car.
- * The Car members at the offsets the code uses carry the model's names: position +0x66C (resurrect_pos_x_66C, 3 floats), matrix +0x678
- * (resurrect_uvs_00, 9 floats), speed +0x6C0 (resurrect_velocity), saved speed +0x714 (clock), saved position +0x794 (reckonRWR),
- * player +0x7C6 (slot_7C6), current section +0x7E2 (last_cp), next section +0x7E4 (next_cp).
+ * ROM: 0x800C4F68
  */
 #include "native/nat_track_b6.h"
 void mat3_copy(const f32 *src, f32 *dst);
@@ -32,7 +24,6 @@ void path_nearest_point_set(Car *state, s16 selector, s16 point, const RoadPoint
 
 void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV *route_pts, const RoadPointV *route_set);
 
-/* car_place_on_path @ 0x800C4F68 */
 void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV *route_pts, const RoadPointV *route_set)
 {
     f32 *position = &state->resurrect_pos_x;
@@ -70,7 +61,7 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
             s32 slot = state->slot == 0 ? 0 : (state->slot == 1 ? 2 : (state->slot == 2 ? 1 : 3));
             const Checkpoint *c = &checkpoints[nat_idx(slot, 10)];
 
-            position[0] = c->pos[0];     /* the table words the code names by the header's address: +12 is the first record's first float */
+            position[0] = c->pos[0];     /* the position of the start-slot record */
             position[1] = c->pos[1];
             position[2] = c->pos[2];
             mat3_copy(identity, matrix);

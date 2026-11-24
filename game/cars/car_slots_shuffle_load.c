@@ -1,25 +1,14 @@
 /*
- * car_slots_shuffle_load — chooses and loads the car models for the 13
- * race slots.
+ * car_slots_shuffle_load -- chooses and loads the car models for the 13 race slots.
  *
- * With force non-zero, only calls fe_car_slots_reset (overlay ROM
- * overlay) and returns. Otherwise walks the 13 slots (slots[], the
- * model ids loaded for them in car_model_slot[]). For a slot below 6
- * with debug_flags bit 3 set or vehicle mode 1, it picks a random car model
- * (LCG on the game seed) that no earlier slot has, copies the type, tune
- * and variant from the model tables, and loads the model resource (88 +
- * model, res_slot_find / res_request) if enough memory is free (heap_free_bytes
- * against the archive size + 512), trying following models
- * otherwise and, if none fits, reusing one already chosen. For slots
- * below 6 in vehicle mode 2 it loads the slot's own model in the same way.
- * Each loaded slot is set up with car_model_slot_init; every other slot
- * copies the first slot's model and handle.
+ * With force non-zero, only calls fe_car_slots_reset and returns. Otherwise walks the 13 slots (slots[], the model ids loaded for them in
+ * car_model_slot[]). For a slot below 6 with debug_flags bit 3 set or vehicle mode 1, it picks a random car model (LCG on the game seed) that no
+ * earlier slot has, copies the type, tune and variant from the model tables (car_tex_index row 136, car_tune_idx, car_variant_idx), and loads the model
+ * resource (88 + model; res_size_table gives its archive size) if enough memory is free (heap_free_bytes against the archive size + 512), trying
+ * following models otherwise and, if none fits, reusing one already chosen. For slots below 6 in vehicle mode 2 it loads the slot's own model in the
+ * same way. Each loaded slot is set up with car_model_slot_init; every other slot copies the first slot's model and handle.
  *
- * Native: the slot table is slots[] (SlotStatus: model, car_type, tune, variant), the three byte tables of the model are car_tex_index (the
- * model type, row 136), car_tune_idx and car_variant_idx, the size of a model's archive is res_size_table[88 + model]. The original's gotos are the
- * three exits of the search for room (a model that fits, a model reused from an earlier slot).
- *
- * ROM: 0x800BB140 (1372 bytes)
+ * ROM: 0x800BB140
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
@@ -32,16 +21,16 @@ extern void fe_car_slots_reset(void);   /* frontend/fe_car_slots_reset.c */
 
 void pp_car_slots_shuffle_load(s32 force);
 
-#define CAR_MODEL_TYPE_ROW 136      /* the car model type of a car is car_tex_index[136 + model] (profile_car_parts_default_set.c) */
+#define CAR_MODEL_TYPE_ROW 136      /* the car model type of a car is car_tex_index[136 + model] */
 
-/* the next value of the game's random generator (bits 16 to 30), as the original's inlined copy of rand */
+/* the next value of the game's random generator (bits 16 to 30) */
 static s32 next_rand(void)
 {
     seed.state = (s32)((u32)seed.state * 1103515245u + 12345u);
     return (seed.state >> 16) & 32767;
 }
 
-/* the bytes the model's archive needs, with the margin the original keeps free */
+/* the bytes the model's archive needs, with the margin that stays free */
 static u32 model_need(u32 model)
 {
     return (u32)NAT_AT(res_size_table, 88 + (s32)model).size + 512u;

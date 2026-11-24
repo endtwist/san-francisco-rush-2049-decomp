@@ -1,26 +1,16 @@
 /*
- * carsetup — sets up a car's physics record from its car type.
+ * carsetup -- sets up a car's physics record from its car type.
  *
- * Fills the vehicle record for the type at +8: car and tune pointers,
- * mass scale (car_mass_scale_calc), mass, spring and damping rates (from
- * the type tables and the mass part), drag, rolling resistance
- * (traction_type_factor_get, ROM 0x800D0A1C: table 0x8011121C by the
- * vehicle's traction type), torque curve, wheelbase, the four body
- * corners and collision radius from the type's size entry (0x8011F844,
- * 16 bytes). For each of the four tyres copies the tyre description
- * (ROM 0x800D09E8), computes the tyre constants (ROM 0x800D08E4) and clears
- * the compression and tyre velocity. Then sets the brake gains and
- * drive inertia, calls steer_constants (ROM 0x800D0894), sets gravity
- * to -mass along y and zeroes the dynamic state (gears, forces,
- * velocities, clutch, brake, engine torque).
+ * Fills the vehicle record for the car type: car and tune pointers (Car.tires, a CarSpec of car_spec_table, and Car.params, car_tunes[tune_type_B]), mass
+ * scale (car_mass_scale_calc), mass, spring and damping rates (from the type tables and the mass part), drag, rolling resistance (the traction-type
+ * factor of the vehicle's traction type), torque curve, wheelbase, the four body corners and collision radius from the type's size entry. For each of
+ * the four tyres copies the tyre description (tire_desc_copy), computes the tyre constants (tire_constants) and clears the compression and tyre
+ * velocity. Then sets the brake gains and drive inertia, calls steer_constants, sets gravity to -mass along y and zeroes the dynamic state (gears,
+ * forces, velocities, clutch, brake, engine torque).
  *
- * Native: the car is a Car; its parameter record Car.tires (a CarSpec of car_spec_table, chosen by the car type) and tuning record
- * Car.params (car_tunes[tune_type_B]) are typed pointers, the torque curve torque_curve; the tire records are the members tire0_* .. tire3_*
- * (car_tire.h); the four body corners and the other vector members are the car's named members (the port's labels differ: the model's
- * names are by offset). The six helper routines (mass scale, tire slip factor, antispin gain, tire description copy, tire constants and
- * steer constants) are ports reached through the registry with the addresses the address map gives the car and its tire records.
+ * The tire records are the members tire0_* .. tire3_* (car_tire.h).
  *
- * ROM: 0x800D0BA0 (1124 bytes)
+ * ROM: 0x800D0BA0
  */
 #include "native/car_tire.h"
 f32 car_mass_scale_calc(const Car *car);
@@ -33,13 +23,12 @@ void steer_constants(Car *m);
 static f32 traction_type_factor_get(const Car *m);
 void carsetup(Car *m);
 
-/* traction_type_factor_get (ROM 0x800D0A1C): the table by the vehicle's traction type */
+/* the traction-type factor: the table entry of the vehicle's traction type */
 static f32 traction_type_factor_get(const Car *m)
 {
     return traction_rolling_resistance[NAT_IDX(m->traction_type, 5)];
 }
 
-/* carsetup @ 0x800D0BA0 */
 void carsetup(Car *m)
 {
     CarTireRef tire[4] = { car_tire_ref(m, 0), car_tire_ref(m, 1), car_tire_ref(m, 2), car_tire_ref(m, 3) };

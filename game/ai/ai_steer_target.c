@@ -1,33 +1,24 @@
 /*
- * ai_steer_target — turns the AI's path target into a steering target and
- * target speed, with traffic avoidance.
+ * ai_steer_target -- turns the AI's path target into a steering target and target speed, with traffic avoidance.
  *
- * The target point is moved into the car's frame. Three early exits
- * (idt_638_ clear or speed below a constant; speed below half the point's
- * speed flag; target behind the car) replace the target with the local
- * vector and reset the previous target. Otherwise the target is scaled to
- * speed * dt and every other car within a distance limit and ahead of this
- * one reduces a factor k (full speed far away, a smaller one close in),
- * which slows the target speed and nudges the target sideways (x). The
- * point's type byte then picks how the new target blends with the
- * previous one and the stored base. avoid_ok records whether the car may
- * keep avoiding (cleared when a mode-2 car is alongside).
- * ROM quirks kept: the respawn test reads the respawn word of the last other car the
- * loop looked at, not of this car; the car count is a signed byte and the
- * distance test is !(limit < d2), so NaN passes.
+ * n is the car's slot: the car is cars[n] and its navigation record game_car[n] (nav_target_speed, the target point nav_target_x, y, z); the previous
+ * target and the stored base are ai_prev[n] and ai_base[n].
  *
- * ROM: 0x800E398C (2396 bytes)
- * Native: n is the car's slot; the car is cars[n] and its navigation record game_car[n] (nav_target_speed, the target point nav_target_328 ..), the previous target and the stored base
- * ai_prev[n] / ai_base[n], the point the route position names ai_route_point, the ROM floats ai_path_consts; the avoidance factor is a local float the slow-factor callee
- * lowers. ai_steer_target (the registry entry the ROM callers use) takes the slot as a register value.
+ * The target point is moved into the car's frame. Three early exits (the car's idt_638_ flag clear or its speed below a constant; speed below half the
+ * point's speed flag; target behind the car) replace the target with the local vector and reset the previous target. Otherwise the target is scaled to
+ * speed * dt and every other car within a distance limit and ahead of this one reduces a factor k (full speed far away, a smaller one close in), which
+ * slows the target speed and nudges the target sideways (x). The point's type byte then picks how the new target blends with the previous one and the
+ * stored base. avoid_ok records whether the car may keep avoiding (cleared when a mode-2 car is alongside).
+ * Behaviour kept as is: the respawn test reads the respawn word of the last other car the loop looked at, not of this car; the car count is
+ * a signed byte and the distance test is !(limit < d2), so NaN passes.
  *
- * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8008B3C8=math/vec3_length.c, 0x800BEE2C=camera/ai_moving_body_slow_factor.c
+ * ROM: 0x800E398C
  */
 #include "ai/ai_route.h"
 #include "native/nat_bounds.h"
 
 
-void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
+void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 f32 pp_vec3_length(const f32 *v);
 void ai_moving_body_slow_factor(const Car *car, f32 *out);
 void pp_ai_steer_target(s32 n_in);

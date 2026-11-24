@@ -1,17 +1,11 @@
 /*
- * init_collision — clears a car's collision accumulators at race start.
+ * init_collision -- clears a car's collision accumulators at race start.
  *
- * Takes the car. Zeroes the five float vectors at car+292, +328, +340, +352 and
- * +364 and the four 12-byte vectors at car+196, and points each of the four
- * per-wheel grid-cell words at car+928 (0x3A0) back at the track grid base
- * (word at 0x80124EEC) so the next collision lookup starts from the root.
- * Called by initialize.
+ * Takes the car. Zeroes the five float vectors CENTERFORCE_*, peak_body_force_0/1_* and peak_center_force_0/1_* and the four vectors BODYFORCE_0..3_*,
+ * and points each of the four per-wheel grid-cell words (wheel_cell_0..3) back at the track grid base (g_grid_base) so the next collision lookup starts
+ * from the root. Called by initialize.
  *
- * Native: the car is a Car. The five vectors are CENTERFORCE_*, peak_body_force_0/1_* and peak_center_force_0/1_*, the four
- * 12-byte vectors BODYFORCE_0..3_*; the four cell words are unk_3A0..unk_3AC (spec `field`: they hold the grid-root address
- * word g_grid_base, copied as the word it is until the model types it as a pointer).
- *
- * ROM: 0x800D0810 (132 bytes)
+ * ROM: 0x800D0810
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
@@ -30,7 +24,6 @@ _Static_assert(offsetof(Car, BODYFORCE_3_y) == offsetof(Car, BODYFORCE_3_x) + 4 
 
 void init_collision(Car *p);
 
-/* init_collision @ 0x800D0810 */
 void init_collision(Car *p)
 {
     f32 *const vec[5] = { &p->CENTERFORCE_x, &p->peak_body_force_0_x, &p->peak_body_force_1_x, &p->peak_center_force_0_x,

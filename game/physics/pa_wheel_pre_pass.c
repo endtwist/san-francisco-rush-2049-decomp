@@ -1,24 +1,17 @@
 /*
- * phys_wheel_pre_pass — car-vs-track collision pre-pass of phase A.
+ * phys_wheel_pre_pass -- car-vs-track collision pre-pass of phase A.
  *
- * Takes the car. The four wheels' world positions (BODYRWR) pick distinct cells
- * of the collision grid; the face lists of those cells are decoded, and each face
- * that is not already the pending one, not a wall (0x2000), not type 15 and not
- * marked 0x4000 is tested with face_contact (against a contact record that starts empty) and marked.
- * A pending contact is then applied (phys_contact_apply). Finally the marks are cleared, and for each wall face
- * every wheel's movement since the previous tick (lastBODYRWR) is tested against it (trk_poly_test, trk_road_tube); a
- * wheel that crossed into the wall produces a contact that is applied. At the end the previous
- * positions (12 floats) are overwritten with the current ones.
- * 250, -5 and 1 are ROM immediates.
+ * Takes the car. The four wheels' world positions (BODYRWR) pick distinct cells of the collision grid; the face lists of those cells are decoded, and
+ * each face that is not already the pending one, not a wall (0x2000), not type 15 and not marked 0x4000 is tested with face_contact (against a contact
+ * record that starts empty) and marked. A pending contact is then applied (phys_contact_apply). Finally the marks are cleared, and for each wall face
+ * every wheel's movement since the previous tick (lastBODYRWR) is tested against it (trk_poly_test, trk_road_tube); a wheel that crossed into the
+ * wall produces a contact that is applied. At the end the previous positions (12 floats) are overwritten with the current ones.
+ * 250, -5 and 1 are immediates.
  *
- * ROM: 0x800C6404 (1468 bytes)
- * Native: takes the car; the contact record is a local ContactRecord, the faces are CollPoly records (g_polys), the car's world and previous
- * positions are runs of consecutive floats of it, the four grid cells it remembers (unk_3A0..) are words. phys_face_contact and phys_contact_apply
- * are the native functions, called directly; mat3_mul_vec3 too. The collision data callees are the typed queries of coll_native.c (the cell search, the
- * polygon list decode, the polygon test, the tube refinement); what they hand back (the cell's slot, the face list, the hit offset vector, the depth, the
- * vertex index, the face basis) are locals of the function.
+ * The contact record is a local ContactRecord, the faces are CollPoly records (g_polys), the car's world and previous positions are runs of
+ * consecutive floats of it, and the four grid cells it remembers are words of the car. The collision data queries are those of coll_native.c.
  *
- * dc-direct: 0x800C5644=physics/pa_face_contact.c, 0x800C36A0=physics/phys_contact_apply.c, 0x800A61B0=math/mat3_mul_vec3.c
+ * ROM: 0x800C6404
  */
 #include "physics/contact_native.h"
 
@@ -29,7 +22,7 @@ _Static_assert(offsetof(Car, wheel_cell_3) - offsetof(Car, wheel_cell_0) == 3 * 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void phys_wheel_pre_pass(Car *car);
 
-#define FRAME_LIST_ENTRIES 142      /* the face indices of the four cells the original had room for */
+#define FRAME_LIST_ENTRIES 142      /* the most face indices the four cells list together */
 
 #define WHEELS 4
 #define FACE_SOLID_WALL 0x2000
@@ -38,18 +31,17 @@ void phys_wheel_pre_pass(Car *car);
 #define START_DEPTH 250.0f
 #define WALL_DEPTH_LIMIT -5.0f
 
-/* phys_wheel_pre_pass @ 0x800C6404 */
 void phys_wheel_pre_pass(Car *car)
 {
     ContactRecord hit;
     u16 list[FRAME_LIST_ENTRIES];     /* the face indices of the cells met, in the order they were decoded */
     s16 slots[WHEELS];                /* the slot of each distinct cell */
     u32 cells[WHEELS];                /* the distinct cells under the wheels */
-    f32 offset[3];                    /* the frame's +360 vector */
-    f32 depth;                        /* +384 */
-    f32 move[3];                      /* +372: the wheel's movement in face space */
-    f32 basis[9];                     /* the face basis the polygon test and the tube refinement write (+4) */
-    s16 vertex;                       /* the edge of the face under test (+388) */
+    f32 offset[3];                    /* the wheel's offset from the face, then its movement since the last tick */
+    f32 depth;                        /* the depth of the wheel in the face */
+    f32 move[3];                      /* the wheel's movement in face space */
+    f32 basis[9];                     /* the face basis the polygon test and the tube refinement write */
+    s16 vertex;                       /* the edge of the face under test */
     f32 *const body_world = &car->BODYRWR_0_x;
     f32 *const body_last = &car->lastBODYRWR_0;
     u32 *const wheel_cell = &car->wheel_cell_0;

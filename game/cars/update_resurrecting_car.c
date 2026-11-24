@@ -1,20 +1,15 @@
 /*
- * update_resurrecting_car — per-frame respawn flight of a car.
+ * update_resurrecting_car -- per-frame respawn flight of a car.
  *
- * Runs while the car's respawn state (moving_state) is 0 or more. On the first frame (state 0) it takes the distance between the init
- * position and the respawn position, uses a lift of distance / 8 (at most 100) and builds a waypoint for the car's node in the table
- * resurrect_nodes: the interpolated position raised by the lift. Every frame the state is incremented and the time since resurrect_time
- * is compared with the flight duration (respawn_settle_time). In the first half the position eases from init_pos to the waypoint and
- * the orientation quaternion is interpolated from quat_start to quat_end and rebuilt into the car matrix; in the second half the
- * position runs from the waypoint to the respawn position. The position goes to the car's reckoned position (RWR). When the duration
- * has passed the state becomes -2 (picked up by check_if_finished_resurrecting) and the car is unhidden if its slot kind is 6 or it is
- * locally controlled. For slot kind 6 the angular velocity is damped towards zero during the first half.
+ * Runs while the car's respawn state (moving_state) is 0 or more. On the first frame (state 0) it takes the distance between the init position and the
+ * respawn position, uses a lift of distance / 8 (at most 100) and builds a waypoint for the car's node in the table resurrect_nodes: the interpolated
+ * position raised by the lift. Every frame the state is incremented and the time since resurrect_time is compared with the flight duration
+ * (respawn_settle_time). In the first half the position eases from init_pos to the waypoint and the orientation quaternion is interpolated from
+ * quat_start to quat_end and rebuilt into the car matrix; in the second half the position runs from the waypoint to the respawn position. The position
+ * goes to the car's reckoned position (RWR). When the duration has passed the state becomes -2 (picked up by check_if_finished_resurrecting) and the car
+ * is unhidden if its slot kind is 6 or it is locally controlled. For slot kind 6 the angular velocity is damped towards zero during the first half.
  *
- * Native: the car is a Car; the locals the original kept in its frame (the difference, the interpolated position, the quaternion and the
- * matrix between the two matrix calls) are local arrays, and interpolate, vec3_length, make_uvs_from_quat, mat3_copy and
- * car_orientation_renormalize are direct calls on them and on the car's members.
- *
- * ROM: 0x800D000C (884 bytes)
+ * ROM: 0x800D000C
  */
 #include "native/nat_idx.h"
 #include "native/types.h"

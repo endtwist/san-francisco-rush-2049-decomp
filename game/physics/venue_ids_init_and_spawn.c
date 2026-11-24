@@ -1,18 +1,14 @@
 /*
- * venue_ids_init_and_spawn — looks up the venue object ids by name and spawns the venue placements.
+ * venue_ids_init_and_spawn -- looks up the venue object ids by name and spawns the venue placements.
  *
- * Fills the id table texframes[157..385] (halfwords) with the resource record found for each name of four string tables (59 names of
- * the scene table, 8 of the props, 12 of the signs and 150 of the track table), with one more entry ("MINEG1") between the
- * third and the fourth when the cone-mines or car-mines cheat is on, then spawns the venue placements.
+ * Fills the id table texframes[157..385] (halfwords) with the resource record found for each name of four string tables (59 names of the scene
+ * table, 8 of the props, 12 of the signs and 150 of the track table), with one more entry ("MINEG1") between the third and the fourth when the
+ * cone-mines or car-mines cheat is on, then spawns the venue placements.
  *
- * Native: the id table is texframes[386] and the four name tables are runs of venue_ptr_table (the words are the N64 addresses of ROM strings,
- * the model has no string objects for the data section: name_string turns the word into the host pointer of the string, as the other
- * name tables of the program do); the "MINEG1" literal is the string. res_record_find_by_name and venue_placements_spawn are the typed
- * native functions.
+ * The four name tables are runs of venue_ptr_table (the words are addresses of strings of the data section: name_string turns the word into the host
+ * pointer of the string).
  *
- * ROM: 0x800B338C (180 bytes)
- *
- * dc-direct: 0x80092E2C=game/frontend/res_record_find_by_name.c, 0x800B2DF8=game/audio/venue_placements_spawn.c
+ * ROM: 0x800B338C
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
@@ -33,7 +29,6 @@ static const u8 *name_string(s32 first, s32 k)
     return (const u8 *)nat_map_host(venue_ptr_table[NAT_IDX(first + k, 248)]);
 }
 
-/* venue_ids_init_and_spawn @ 0x800B338C */
 void venue_ids_init_and_spawn(void)
 {
     s32 i;

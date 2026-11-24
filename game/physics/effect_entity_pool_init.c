@@ -1,17 +1,11 @@
 /*
- * effect_entity_pool_init — initialises a 100-entry pool and looks up six textures.
+ * effect_entity_pool_init -- initialises the 100-entry effect entity pool and looks up six textures.
  *
- * Sets up the pool at 0x8013F1E0 (memory at 0x8013C378, 100 entries of 88 bytes)
- * as a linked list, clears six words at 0x801392D8, and, when the byte at
- * 0x80156994 is set or the track index (0x8014978C) is at least 6, looks up six
- * texture names (the table at 0x80117480) in the resource banks and stores the
- * indices at 0x8013F380 (u16 each). Nothing in it tests a collision.
+ * Sets up entity_pool (an EntityPool over the 100 EffectEntity records effect_entities[], 88 bytes each) as a linked free list with an empty active
+ * list, clears the six carflags[].flags words and, when an expansion pak is present or the track index is at least 6, looks up the six texture
+ * names of fire_texture_names in the resource banks and stores the ids in crash_explosion_textures[].
  *
- * ROM: 0x800B9194 (240 bytes)
- * Native: the pool is entity_pool (EntityPool) over the 100 EffectEntity records effect_entities[]: the free list is the records chained through their
- * link member, the active list empty (the function pool_linked_list_init does this on a pool header, which the model holds only for the pools
- * of untyped nodes). The six cleared words are carflags[].flags and the six texture ids crash_explosion_textures[] (MBOX_FindTexture_Err, called directly,
- * returns the id); the six texture names are the static table fire_texture_names (the strings the ROM keeps behind the word table at 0x80117480).
+ * ROM: 0x800B9194
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

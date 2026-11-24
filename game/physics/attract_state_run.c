@@ -1,21 +1,13 @@
 /*
- * attract_state_run — the attract-mode state: runs the demo race and decides
- * what follows it.
+ * attract_state_run -- the attract-mode state: runs the demo race and decides what follows it.
  *
- * On the first call it creates the on-screen element 0x80114150, schedules
- * a tick of 30 and steps a counter (0x80114158, 0..5) that sets 0x80138660
- * to 1 when it wraps (at 5 if 0x80156994 is clear). Every call runs the
- * demo race. When the demo has finished (0x80157244 and 0x80114154), it
- * removes the element, ends the demo and sets the next state (0x801174B8)
- * to 4. A press of a button (0x8015694C bits 0-2, or the deadline) does
- * the same, except that counter 5 with a passed deadline selects state 2;
- * otherwise state 4, and with bit 0 pressed 0x801174BC is set to 16.
- * The name is the original's; nothing here is collision related.
+ * On the first call it creates the on-screen element (attract_blit, from attract_blit_desc), starts a deadline tick of 30 and steps a counter
+ * (attract_step, 0..5) that sets hints_enabled to 1 when it wraps (at 5 if there is no expansion pak). Every call runs the demo race. When the demo
+ * has finished (abort_flag and attract_race_running), it removes the element, ends the demo and sets the next state (gstate_next) to 4. A press of a
+ * button (any_edge bits 0-2, or the deadline) does the same, except that counter 5 with a passed deadline selects state 2; otherwise state 4, and
+ * with bit 0 pressed gstate_latch is set to 16.
  *
- * Native: the flags and counters are the roots of the model (attract_run_state.started is the byte at 0x8011414C), attract_blit a Blit pointer, the element's
- * descriptor the root attract_blit_desc (0x80114128). pp_NewMultiBlit, RemoveBlit, bv_deadline_set (the tick start) and pp_viDeadlinePassed are called directly.
- *
- * ROM: 0x800FD024 (532 bytes)
+ * ROM: 0x800FD024
  */
 #include "native/types.h"
 void RemoveBlit(Blit *blit);
@@ -27,7 +19,6 @@ s32 pp_viDeadlinePassed(void);   /* runtime/shims/gen/viDeadlinePassed.c */
 
 void attract_state_run(void);
 
-/* attract_state_run @ 0x800FD024 */
 void attract_state_run(void)
 {
     s32 selected;

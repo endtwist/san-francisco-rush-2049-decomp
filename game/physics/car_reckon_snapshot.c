@@ -1,17 +1,11 @@
 /*
- * car_reckon_snapshot — copies a car's state into its dead-reckoning copy.
+ * car_reckon_snapshot -- copies a car's state into its dead-reckoning copy.
  *
- * Copies the orientation (+748) to +1952, computes the scaled speed at
- * +1880 as the mean of the two rear wheels' radius * angular velocity
- * times a constant, copies the four suspension compressions (+1484) to
- * +1884 and the four air distances (+1516) to +1900, and the three base
- * vectors (+1844) to +1916.
+ * Copies the orientation (UV) to reckon_UV, computes the scaled speed (mph_758_) as the mean of the two rear wheels' radius * angular velocity times a
+ * constant, copies the four suspension compressions (suscomp) to wheelHeight_* and the four wheel gaps (wheel_gap) to airdist, and the
+ * base vectors base_RWA, base_RWV and base_RWR to reckon_RWV, reckon_RWA and reckonRWR.
  *
- * Native: the object is a Car; every field is a member (the reckoned suspension, air distances and vectors have the trace's names:
- * wheelHeight_vj_wheelHeight .. unk_768, airdist_76C, reckon_RWV_x .. reckonRWR). mat3_copy is the native callee (a direct call; under the
- * harness its registry call is replayed and its effect applied).
- *
- * ROM: 0x800D4DFC (248 bytes)
+ * ROM: 0x800D4DFC
  */
 #include "native/types.h"
 
@@ -20,12 +14,11 @@ _Static_assert(offsetof(Car, UV_22) - offsetof(Car, UV_00) == 8 * sizeof(f32), "
 _Static_assert(offsetof(Car, reckon_UV_22) - offsetof(Car, reckon_UV_00) == 8 * sizeof(f32), "Car.reckon_UV is one 3x3 matrix");
 
 void car_reckon_snapshot(Car *object);
-void (mat3_copy)(const f32 *src, f32 *dst);
+void mat3_copy(const f32 *src, f32 *dst);
 
-/* car_reckon_snapshot @ 0x800D4DFC */
 void car_reckon_snapshot(Car *object)
 {
-    (mat3_copy)(&object->UV_00, &object->reckon_UV_00);
+    mat3_copy(&object->UV_00, &object->reckon_UV_00);
     object->mph_758_ = (s16)pp_f2i_s32(((object->tire3_tradius * object->tire3_angvel + object->tire2_angvel * object->tire2_tradius) * 0.5f) * 2.7272727f);
     object->wheelHeight_vj_wheelHeight = object->suscomp_0;
     object->wheelHeight_1 = object->suscomp_1;

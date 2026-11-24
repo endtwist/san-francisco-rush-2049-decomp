@@ -1,34 +1,24 @@
 /*
- * car_skids_update — grows or ends the skid marks of one car's four tyres.
+ * car_skids_update -- grows or ends the skid marks of one car's four tyres.
  *
- * Does nothing with three or more human players. For each tyre, "on" means
- * the tyre's bit in the car's wheel flags (record +232), car+1732 == -1,
- * a terrain value other than 8 and a surface whose flag bits 48 are clear.
- * Not marking yet and on: start a new mark (take a node from the skid
- * pool 0x80155220, evicting the one farthest from the camera when it is
- * full, and initialise its quad at the wheel: edges 0.75 of the axle
- * width, lifted by a constant, alpha 192). Marking and on: extend it,
- * starting a new segment once the tyre has moved a unit past the last
- * one. Marking and off: close it with the midpoint. The mark colour comes
- * from 0x8011AD8C for terrain 0 and 0x80117438 otherwise.
+ * Does nothing with three or more human players. For each tyre, "on" means the tyre's bit in the car record's wheel flags (flags_E8), respawn == -1,
+ * a terrain value other than 8 and a surface whose flag bits 48 are clear. Not marking yet and on: start a new mark (take a node from the skid pool,
+ * evicting the one farthest from the camera when it is full, and initialise its quad at the wheel: edges 0.75 of the axle width, lifted by a
+ * constant, alpha 192). Marking and on: extend it, starting a new segment once the tyre has moved a unit past the last one. Marking and off: close it
+ * with the midpoint. The mark colour is a local rgba array: the shadow colour bytes (shadow_color_and_boxes, car_shadow_alpha) for terrain 0, the table
+ * skid_mark_rgba otherwise.
  *
- * ROM: 0x800AFD5C (1060 bytes)
+ * The car is cars[slot] (terrain halfwords sviscode[] / sviscode_3, wheel surfaces wheelPoly[], the airborne halfword respawn) and game_car[slot]; the
+ * four marks are skid_marks[4 * slot + i].
  *
- * Native: the car is cars[slot] (terrain halfwords sviscode[] / sviscode_3, wheel surfaces wheelPoly_5A0[], the airborne halfword respawn)
- * and game_car[slot] (wheel flags flags_E8, the twelve wheel-position floats); the four marks are skid_marks[4 * slot + i]. The original's
- * private copies of skid_quad_init, skid_mark_alloc and skid_segment_update are the converted functions (physics/skid_quad_init.c,
- * skid_segment_update.c), and segment_midpoint_store too, all called directly; only skid_tire_update, which the original keeps in
- * this file, is here. The mark colour is a local rgba array: the bytes of the shadow colour word at 0x8011AD8C (shadow_color_and_boxes.shadow_color_r / unk_2D / unk_2E_ and
- * car_shadow_alpha) for terrain 0, the four bytes of the table at 0x80117438 (skid_mark_rgba) otherwise.
- *
- * dc-direct: 0x800AFB38=physics/skid_segment_update.c, 0x800AF8C0=physics/skid_quad_init.c, 0x800AF844=physics/segment_midpoint_store.c, 0x8008B474=math/vector_copy_scale.c
+ * ROM: 0x800AFD5C
  */
 #include "native/nat_idx.h"
 #include "camera/camera_native.h"
 
 /* the four terrain halfwords are sviscode[0..2] and sviscode_3 */
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16), "Car terrain halfwords are not contiguous");
-/* the twelve wheel-position floats of a car (CarData, N64 +0x74) are consecutive members */
+/* the twelve wheel-position floats of a car record are consecutive members */
 #define WHEELPOS_AT(k, m) (offsetof(CarData, m) == offsetof(CarData, dr_tirepos_0_dr_tirepos) + 4 * (k))
 _Static_assert(WHEELPOS_AT(3, dr_tirepos_1_x) && WHEELPOS_AT(4, dr_tirepos_1_y) && WHEELPOS_AT(5, dr_tirepos_1_z) &&
                WHEELPOS_AT(6, dr_tirepos_2_x) && WHEELPOS_AT(7, dr_tirepos_2_y) && WHEELPOS_AT(8, dr_tirepos_2_z) &&
@@ -44,8 +34,8 @@ void car_skids_update(s32 slot);
 static void skid_tire_update(SkidMark *ns, s16 slot, u32 tire, const u8 rgba[4])
 {
     const f32 *wheel_pos = game_car[NAT_IDX(slot, 6)].dr_tirepos_0_dr_tirepos;
-    f32 a[3];       /* the frame's +0 vector */
-    f32 b[3];       /* +12 */
+    f32 a[3];       /* the wheel's offset from the mark start */
+    f32 b[3];       /* the mark direction scaled by the wheel's distance */
     f32 lensq;
     f32 len;
     f32 ds;
@@ -75,7 +65,6 @@ static void skid_tire_update(SkidMark *ns, s16 slot, u32 tire, const u8 rgba[4])
     }
 }
 
-/* car_skids_update @ 0x800AFD5C */
 void car_skids_update(s32 slot)
 {
     const Car *m;

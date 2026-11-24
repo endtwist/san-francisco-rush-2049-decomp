@@ -1,14 +1,11 @@
 /*
- * mainui_ncols_update — sets the number of visible main-menu columns.
+ * mainui_ncols_update -- sets the number of visible main-menu columns.
  *
- * Under the graphics lock it selects font 11, then sets ncols to
- * (menu height - 24) / 16, where the height comes from the table at
- * 0x80113E8C indexed by the s16 at 0x80151AD0. The value is lowered to
- * the number of enabled columns plus 2 (columns 0-11, column 8 disabled)
- * when that is smaller, or always when any debug_flags bit of the mask
- * 0x7C03FFFE is set.
+ * Under the graphics lock it selects font 11, then sets ncols to (menu height - 24) / 16, where the height comes from results_layout, indexed by the
+ * player count. The value is lowered to the number of enabled columns plus 2 (columns 0-11, column 8 disabled) when that is smaller, or always when
+ * any debug_flags bit of the full-screen mask is set.
  *
- * ROM: 0x800D9058 (328 bytes)
+ * ROM: 0x800D9058
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

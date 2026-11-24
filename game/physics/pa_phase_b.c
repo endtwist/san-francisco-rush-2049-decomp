@@ -1,26 +1,18 @@
 /*
- * phys_phase_b — pipeline phase B: tire forces and aerodynamic drag.
+ * phys_phase_b -- pipeline phase B: tire forces and aerodynamic drag.
  *
- * For each wheel it builds a contact frame (wheel_contact_frame_build, with the steer angle
- * for the front wheels and 0 for the rear) and then a tire force
- * (tire_force_calc) into the car's TIREFORCE vector of that wheel; the two front forces' z is scaled by
- * 1 - throttle when negative. "Poor traction" for the rear wheels is derived from the
- * road codes. If unk_648 (the surface the car pushes against) is set it calls surface_push_apply.
- * Wind (D_x, D_y) is applied only when all four road codes are 8 (airborne)
- * and the race record's in_tunnel flag is clear. The drag force D_z is
- * +-(drag_const + base + k*s*s) with s the forward speed (V_z) less a wind term,
- * negated for s > 0 (base and k depend on flag 0x10 of the car's flags), scaled by a per-car
- * gear table when the car's state_3F8 is set, and then added to by a road-code dependent
- * term with the slip torque_scale. All tables and constants come from the model;
- * 1, 10, 20, 30 and 80 are ROM immediates.
+ * For each wheel it builds a contact frame (wheel_contact_frame_build, with the steer angle for the front wheels and 0 for the rear) and then a tire
+ * force (tire_force_calc) into the car's TIREFORCE vector of that wheel; the two front forces' z is scaled by 1 - throttle when negative. "Poor
+ * traction" for the rear wheels is derived from the road codes. If the surface the car pushes against is set it calls surface_push_apply. Wind
+ * (D_x, D_y) is applied only when all four road codes are 8 (airborne) and the game record's in_tunnel flag is clear. The drag force D_z is
+ * +-(drag_const + base + k*s*s) with s the forward speed (V_z) less a wind term, negated for s > 0 (base and k depend on flag 0x10 of the car's
+ * flags), scaled by a per-car gear table when the car's state_3F8 is set, and then added to by a road-code dependent term with the slip torque_scale.
+ * All tables and constants come from the model; 1, 10, 20, 30 and 80 are immediates.
  *
- * ROM: 0x800E23A4 (1688 bytes)
- * Native: takes the car; the per-wheel records are runs of consecutive floats of it (TIREV, TIREFORCE, tire_uv, suscomp, torque, roadcode: checked
- * in pa_phase_a.c, tire_force_calc.c and below), the car type's parameters are the CarSpec at car->tires. tire_force_calc is the native function
- * (its registry call is replayed under the harness, with the original's operands: the tire record of wheel i is the address of its first member),
- * surface_push_apply and wheel_contact_frame_build (pa_contact_impulse.c) are called directly.
+ * The per-wheel records are runs of consecutive floats of the car (TIREV, TIREFORCE, tire_uv, suscomp, torque, roadcode: checked in pa_phase_a.c,
+ * tire_force_calc.c and below); the car type's parameters are the CarSpec at car->tires.
  *
- * dc-direct: 0x800E1F80=physics/surface_push_apply.c
+ * ROM: 0x800E23A4
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
@@ -36,7 +28,7 @@ _Static_assert(offsetof(Car, UV_22) - offsetof(Car, UV_00) == 8 * sizeof(f32), "
 
 void surface_push_apply(Car *m);
 void wheel_contact_frame_build(const f32 *origin, const f32 *u, const f32 *v, f32 angle, const f32 *basis, const f32 *src, f32 *out, f32 *point);
-void (tire_force_calc)(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_index, f32 torque, f32 *forcevec, f32 suscomp, f32 otsuscomp,
+void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_index, f32 torque, f32 *forcevec, f32 suscomp, f32 otsuscomp,
                        f32 springrate, f32 arspringrate, f32 cdamping, f32 rdamping, s32 poortract);
 void phys_phase_b(Car *car);
 
@@ -68,11 +60,10 @@ static void tire_force(Car *car, s32 i, s32 other, s32 poor)
     const f32 *tire_uv = &(&car->tire_uv_0)[9 * wheel];
     f32 *force = &(&car->TIREFORCE_0_x)[3 * wheel];
 
-    (tire_force_calc)(car, tirev, tire_uv, (s32)wheel, torque[wheel], force, suscomp[wheel], suscomp[mate], spec->springrate[wheel],
+    tire_force_calc(car, tirev, tire_uv, (s32)wheel, torque[wheel], force, suscomp[wheel], suscomp[mate], spec->springrate[wheel],
                                spec->arspringrate, spec->cdamping[wheel], spec->rdamping[wheel], poor);
 }
 
-/* phys_phase_b @ 0x800E23A4 */
 void phys_phase_b(Car *car)
 {
     s32 *code = &car->roadcode_0;

@@ -1,21 +1,15 @@
 /*
- * steer_constants — derives the steering constants of a car from its parameters.
+ * steer_constants -- derives the steering constants of a car from its parameters.
  *
- * Reads the car's parameter block (car+0) and writes two floats: car+0x3C4
- * (the steering gain used by the controls: steer angle = gain * wheel input)
- * = 540 / params[+0x50] * a constant at 0x80124134, and car+0x3C8 = params[+0x54]
- * * params[+0x50] / (mass car+0x5BC * params[+0x90] / wheelbase car+0x5C8).
+ * Reads the car's parameter block (Car.tires, a CarSpec) and writes two floats: steergain (the steering gain used by the controls: steer angle = gain *
+ * wheel input) = 540 / params.unk_50 * a constant, and unk_3C8 = params.unk_54 * params.unk_50 / (mass * params.tire_positions[2] / wheelbase).
  *
- * Native: the car is a Car, its parameter record Car.tires (CarSpec unk_50, unk_54, tire_positions[2]); the two results are steergain (+0x3C4) and
- * unk_3C8 (+0x3C8, a member the spec adds to Car).
- *
- * ROM: 0x800D0894 (80 bytes)
+ * ROM: 0x800D0894
  */
 #include "native/types.h"
 
 void steer_constants(Car *m);
 
-/* steer_constants @ 0x800D0894 */
 void steer_constants(Car *m)
 {
     const CarSpec *spec = m->tires;

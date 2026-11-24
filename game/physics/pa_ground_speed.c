@@ -1,12 +1,10 @@
 /*
- * phys_ground_speed — length of a float[3] vector.
+ * phys_ground_speed -- length of a float[3] vector.
  *
- * Computes sqrt(z*z + (x*x + y*y)) in the ROM's operand order. Used by phase G
- * (speed from the local velocity), phase C, the car-car collision code and the AI.
- * Same function as race_vec_mag in game/race/race.c, which is the address's
- * registered adapter.
+ * Computes sqrt(z*z + (x*x + y*y)) in the ROM's operand order. Used by phase G (speed from the local velocity), phase C, the car-car collision code
+ * and the AI. Same function as race_vec_mag in game/race/race.c.
  *
- * ROM: 0x8008B3C8 (44 bytes)
+ * ROM: 0x8008B3C8
  */
 #include "physics/physai.h"
 

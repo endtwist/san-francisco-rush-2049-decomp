@@ -1,23 +1,16 @@
 /*
- * respawn_node_select — picks the track node a player respawns at.
+ * respawn_node_select -- picks the track node a player respawns at.
  *
- * Register-calling-convention leaf: s0 = player record (0x808 bytes),
- * s2 and s3 = out pointers for the path index (-1 for the main path) and the
- * node index. It clobbers s1 and f20-f26 without saving them; its caller does
- * not rely on them.
+ * Takes the Car and two result words: the path index (-1 for the main path) and the node index.
  *
- * Game mode 6 draws a random start node (the LCG, seed) and walks all main-path nodes from
- * there, keeping the node whose distance to the nearest other car is greatest. Mode 5 uses the player's own
- * node (+0x7C4). Otherwise it takes the nearest main-path node (route_pts: map_net nodes of 3 x s16); for
- * modes other than 1 and 4, and a squared distance over 1600 (40 units), it also searches the side
- * paths (the 16-byte RoadBranch records of road_graph), refines the result through
- * race_branch_remap and the per-track section windows of the checkpoint rows (80 bytes, indexed by
- * +0x7E2 and +0x7E4).
+ * Game mode 6 draws a random start node (the LCG, seed) and walks all main-path nodes from there, keeping the node whose distance to the nearest other
+ * car is greatest. Mode 5 uses the player's own node. Otherwise it takes the nearest main-path node (route_pts->pts, map_net nodes); for modes other
+ * than 1 and 4, and a squared distance over 1600 (40 units), it also searches the side paths (the RoadBranch records of road_graph.branches), refines
+ * the result through race_branch_remap and the per-track section windows of the checkpoint rows (indexed by the car's last_cp and next_cp).
  *
- * ROM: 0x800D348C (1684 bytes)
- * Native: takes the Car (cars[]) and the two result words (members or cells of the caller's frame). The route points are route_pts->pts and the side
- * paths road_graph.branches->b[k].pts (RoadPoint: x, y, z). The section windows of a checkpoint row are the halfwords from second_point
- * (cp_window below: the row's words at +0x2C + 2 * k). race_branch_remap is converted: it is called directly on the two result words.
+ * The section windows of a checkpoint row are the halfwords from second_point onward (cp_window below).
+ *
+ * ROM: 0x800D348C
  */
 #include "native/nat_bounds.h"
 #include "native/nat_track_b6.h"
@@ -25,7 +18,7 @@
 extern void battle_player_reset(s32 player);   /* battle/battle_player_reset.c */
 
 void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node);
-s32 (race_branch_remap)(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typed);
+s32 race_branch_remap(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typed);
 
 #define BRANCHES 1916
 #define ROUTE_POINTS 816
@@ -33,8 +26,8 @@ s32 (race_branch_remap)(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop
 _Static_assert(offsetof(Checkpoint, index) == offsetof(Checkpoint, second_point_rest) + 4 * sizeof(s16) && offsetof(Checkpoint, second_point_rest) == offsetof(Checkpoint, second_point) + sizeof(s16),
                "the section window halfwords of a checkpoint row are not consecutive");
 
-/* the halfword at +0x2C + 2 * k of checkpoint row i: second_point (k = 0), raw_2E[k - 1] (k = 1 to 4), index (k = 5), then the cells of
- * checkpoint_cells_tail (+0x38 .., k = 6 to 14) */
+/* the section window halfword k of checkpoint row i: second_point (k = 0), second_point_rest[k - 1] (k = 1 to 4), index (k = 5), then the cells of
+ * checkpoint_cells_tail (k = 6 to 14) */
 static s16 cp_window(s32 i, s32 k)
 {
     const Checkpoint *c = &checkpoints[nat_idx(i, 10)];
@@ -111,7 +104,7 @@ static void select_nearest(const Car *car, s32 mode, f32 f26, s32 *path, s32 *no
     }
     k = *path;
     if (k >= 0 && branch_at(k)->type == 0) {
-        (race_branch_remap)(k, *node, path, node, 1);
+        race_branch_remap(k, *node, path, node, 1);
     }
     k = *path;
     if (k >= 0 && branch_at(k)->type == 2)

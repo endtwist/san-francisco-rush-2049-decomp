@@ -1,15 +1,16 @@
 /*
- * road (phase A of the car physics) — wheel and suspension pass.
+ * road (phase A of the car physics) -- wheel and suspension pass.
  *
- * Zeroes the twelve body force floats, runs the wheel pre-pass, then for each wheel calls wheel_force with the tire world position to get the
- * road point. Compression suscomp[i] = tire compression tpcomp[i] - road y; wheel_gap[i] (the height) = -compression, the last value kept for
- * the air velocity; compression is clamped to [-3, 3] and the tire compression stored as max(0, compression). A negative compression marks the
- * wheel airborne (visual code 8 and road code 8). The air velocity airvel[i] is the height change times 1/dt (idt), clamped to [-40, 40].
- * Ends with the car-car contact test (phase A tail).
+ * Zeroes the twelve body force floats, runs the wheel pre-pass, then for each wheel calls wheel_force with the tire world position to get the road
+ * point. Compression suscomp[i] = tire compression tpcomp[i] - road y; wheel_gap[i] (the height) = -compression, the last value kept for the air
+ * velocity; compression is clamped to [-3, 3] and the tire compression stored as max(0, compression). A negative compression marks the wheel airborne
+ * (visual code 8 and road code 8). The air velocity airvel[i] is the height change times 1/dt (idt), clamped to [-40, 40]. Ends with the car-car
+ * contact test (phase A tail).
  *
- * ROM: 0x800CF06C (548 bytes)
- * Native: takes the car; wheel_force, wheel_pre_pass and the phase A tail are called directly (the road point is a local float[3]). The four wheel bases (36 bytes each from car+0x310) are the `wheel_basis` floats of the car
- * (heap_types.spec); the per-wheel arrays of the car record are runs of scalar members (checked below).
+ * Takes the car; wheel_force, wheel_pre_pass and the phase A tail are called directly (the road point is a local float[3]). The four wheel bases are
+ * the `wheel_basis` floats of the car; the per-wheel arrays of the car record are runs of scalar members (checked below).
+ *
+ * ROM: 0x800CF06C
  */
 #include "native/types.h"
 #include "native/nat_idx.h"

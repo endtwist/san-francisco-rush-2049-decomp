@@ -1,22 +1,14 @@
 /*
- * car_model_slot_init — resets a car slot record and gives it a data
- * buffer.
+ * car_model_slot_init -- resets a car slot record and gives it a data buffer.
  *
- * Clears the 24-byte slot of car_model_slots[index] (flag, active byte
- * 0, marker byte 0xFF, value 0x8000) and fills its data pointer (+20).
- * With a non-zero data pointer, that is used. Otherwise, when the
- * free-memory query reports less than 512, the slot
- * shares the buffer of the first earlier slot with the same car kind
- * (byte +1 of that table) and copies that slot's three payload bytes;
- * when it reports 512 or more, allocates a new 512-byte block from the
- * heap.
+ * Clears the slot of car_model_slots[index] (flag, active byte 0, marker byte 0xFF, value 0x8000) and fills its data pointer. With a non-zero data
+ * pointer, that is used. Otherwise, when the free-memory query reports less than 512, the slot shares the buffer of the first earlier slot with the
+ * same car kind (slots[].model) and copies that slot's three payload bytes; when it reports 512 or more, allocates a new 512-byte block from the heap.
  *
- * Native: the slots are car_model_slots[] (CarModelSlot, spec: flag, active, marker, value, data a CarModelBuf pointer; the table
- * starts at index -3, the sessions call with -3 .. 28), the car kinds slots[] (SlotStatus:
- * model, car_type, tune_3_, variant_4_); the free-memory query and the allocation are ports reached through the registry, the allocation's
- * address becomes the slot's pointer.
+ * The slots are car_model_slots[] (CarModelSlot: flag, active, marker, value, data a CarModelBuf pointer); the table starts at index -3 and the
+ * sessions call with -3 .. 28. The car kinds are slots[] (SlotStatus: model, car_type, tune_3_, variant_4_).
  *
- * ROM: 0x800BB02C (276 bytes)
+ * ROM: 0x800BB02C
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
@@ -26,7 +18,6 @@ u32 pp_heap_alloc(Heap *heap, u32 size);   /* memory/heap_alloc.c: NULL selects 
 
 void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
 
-/* car_model_slot_init @ 0x800BB02C */
 void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data)
 {
     CarModelSlot *slot = &car_model_slots[NAT_IDX(index + 3, 32)];   /* the table starts at index -3 */

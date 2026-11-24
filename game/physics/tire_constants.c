@@ -1,22 +1,17 @@
 /*
- * tire_constants — fills in the derived constants of one tire descriptor.
+ * tire_constants -- fills in the derived constants of one tire descriptor.
  *
- * m is the car body and tdes the tire (Cstiff and Cfmax already set); otw is
- * a weight-distribution factor. Zforce (static load) = load * otw / wheelbase
- * * 0.5, then Afmax = 3 * Cfmax * Zforce / Cstiff, the cubic friction-curve
- * coefficients k1, k2, k3, l2, l3, and m1..m4 (m1 = 4.16 / Cfmax). patchy
- * is cleared. The coefficient names follow the arcade tire model.
+ * m is the car body and the tire an index 0..3 (car_tire.h: the tire records are the members tire0_* .. tire3_*; Cstiff and Cfmax already set); otw
+ * is a weight-distribution factor. Zforce (static load) = load * otw / wheelbase * 0.5, then Afmax = 3 * Cfmax * Zforce / Cstiff, the cubic
+ * friction-curve coefficients k1, k2, k3, l2, l3, and m1..m4 (m1 = 4.16 / Cfmax). patchy is cleared. The coefficient names follow the arcade tire
+ * model.
  *
- * Native: the car is a Car and the tire a tire index 0..3 (car_tire.h: the tire records are the members tire0_* .. tire3_*); the
- * descriptor address of the original is the car plus 0x430 + 92 * tire.
- *
- * ROM: 0x800D08E4 (260 bytes)
+ * ROM: 0x800D08E4
  */
 #include "native/car_tire.h"
 
 void tire_constants(Car *m, s32 tire, f32 otw);
 
-/* tire_constants @ 0x800D08E4 */
 void tire_constants(Car *m, s32 tire, f32 otw)
 {
     CarTireRef t = car_tire_ref(m, tire);

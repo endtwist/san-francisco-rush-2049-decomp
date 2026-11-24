@@ -1,13 +1,10 @@
 /*
- * car_mass_scale_calc — computes a car's mass scale factor.
+ * car_mass_scale_calc -- computes a car's mass scale factor.
  *
- * Takes a car and returns (base mass for the car type
- * + (mass-part value - part_reference) * scale_per_unit
- * + the MASS cheat byte * scale_per_unit) times the mass factor of the
- * tune table entry for the car's tune type. carsetup stores the result in
- * the car's mass scale.
+ * Takes a car and returns (base mass for the car type + (mass-part value - part_reference) * scale_per_unit + the MASS cheat byte * scale_per_unit)
+ * times the mass factor of the tune table entry for the car's tune type. carsetup stores the result in the car's mass scale.
  *
- * ROM: 0x800D0B14 (140 bytes)
+ * ROM: 0x800D0B14
  */
 #include "native/nat_idx.h"
 #include "native/types.h"

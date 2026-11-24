@@ -1,25 +1,19 @@
 /*
- * update_model — per-frame update of one car (index in s4).
+ * update_model -- per-frame update of one car.
  *
- * The game record (game_car[index]) points at a human player's control record through pl_input;
- * null means the car is AI driven.
- * A car whose record state (pl_excluded) is 1 and that has stopped or is flagged
- * inactive is retired: the state becomes 2, its list entries are removed
- * (AI cars are shifted out of the AI list) and the function
- * returns. Otherwise it runs crash_wreck_timer and
- * check_if_finished_resurrecting, resets sound and state through
- * car_sound_reset and race_car_reset, and scales the factor at +1816.
- * While the car is in a respawn flight (respawn >= 0) it calls
- * update_resurrecting_car; otherwise, when the car is active (selected), it runs sym
- * (preceded by ai_drive for AI cars) and for players derives a level from the
- * motion sums and stores it in the player's pak request byte. Both paths end with race_car_snapshot. It then updates car sounds
- * (except for non-zero net nodes in mode 2), sets the appearance bits, and
- * makes the car collidable again after a grace period (5 seconds, or k_car.collidable_grace_modes_5_6 in modes 5 and 6).
+ * The car is cars[index] (Car) and its game record game_car[index] (CarData); the record points at a human player's control record through pl_input,
+ * null means the car is AI driven. A car whose record state (pl_excluded) is 1 and that has stopped or is flagged inactive is retired: the state
+ * becomes 2, its list entries are removed (AI cars are shifted out of the AI list) and the function returns. Otherwise it runs crash_wreck_timer and
+ * check_if_finished_resurrecting, resets sound and state through car_sound_reset and race_car_reset, and scales the car's respawn factor. While the car
+ * is in a respawn flight (respawn >= 0) it calls update_resurrecting_car; otherwise, when the car is active (selected), it runs sym (preceded by
+ * ai_drive for AI cars) and for players derives a level from the motion sums and stores it in the player's pak request byte. Both paths end with
+ * race_car_snapshot. It then updates car sounds (except for non-zero net nodes in mode 2), sets the appearance bits, and makes the car collidable
+ * again after a grace period (5 seconds, or k_car.collidable_grace_modes_5_6 in modes 5 and 6).
  *
- * ROM: 0x800E56F8 (1436 bytes)
- * Native: the car is cars[index] (Car), its game record game_car[index] (CarData); the callees that are converted are called directly in
- * the end state and replayed as registry calls under the harness. In game mode 2 a net player's slot (ghost_binds[slot]) leads through its
- * entry and the entry's image to the ghost header, whose `loaded` byte decides whether the player's level is derived.
+ * In game mode 2 a net player's slot (ghost_binds[slot]) leads through its entry and the entry's image to the ghost header, whose `loaded` byte decides
+ * whether the player's level is derived.
+ *
+ * ROM: 0x800E56F8
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
@@ -27,17 +21,17 @@
 
 
 void pp_update_model(s32 index);
-void (crash_wreck_timer)(s32 index);
+void crash_wreck_timer(s32 index);
 void pp_check_if_finished_resurrecting(Car *car);
 void pp_car_sound_reset(s16 arg0);
-void (race_car_reset)(s32 action_w, s32 index_w);
-void (update_resurrecting_car)(Car *m);
-void (sym)(Car *car);
-void (ai_drive)(Car *car);
-void (race_car_snapshot)(s32 car_index, s32 unused);
+void race_car_reset(s32 action_w, s32 index_w);
+void update_resurrecting_car(Car *m);
+void sym(Car *car);
+void ai_drive(Car *car);
+void race_car_snapshot(s32 car_index, s32 unused);
 void pp_car_sound_update(Car *model);
 
-/* the bits of a float, as the registry passes it through an integer argument */
+/* the bits of a float */
 static s32 f32_bits(f32 f)
 {
     s32 w;
@@ -46,8 +40,8 @@ static s32 f32_bits(f32 f)
     return w;
 }
 
-/* game mode 2: the net player's slot (ghost_binds), when there is one, leads through its entry and the entry's image to the ghost header, whose `loaded` byte is the signed
- * byte at +5; the player's level is only derived when there is no slot or that byte is negative */
+/* game mode 2: the net player's slot (ghost_binds), when there is one, leads through its entry and the entry's image to the ghost header, whose `loaded`
+ * byte is signed; the player's level is only derived when there is no slot or that byte is negative */
 static int net_slot_free(s32 slot)
 {
     const PakEntrySlot *node = NAT_AT(ghost_binds, slot).slot;
@@ -119,11 +113,11 @@ void pp_update_model(s32 index)
         }
         return;
     }
-    (crash_wreck_timer)((s16)i);
+    crash_wreck_timer((s16)i);
     pp_check_if_finished_resurrecting(car);
     if (rec->clear == 2 && rec->pl_excluded <= 0) {
         pp_car_sound_reset((s16)i);
-        (race_car_reset)(2, (s16)i);
+        race_car_reset(2, (s16)i);
     } else if (car->enabled != 0 && rec->pl_excluded >= 2) {
         car->enabled = 0;
     }
@@ -134,20 +128,20 @@ void pp_update_model(s32 index)
         car->fastin_modeltime = car->fastin_modeltime * factor;
     }
     if (car->respawn >= 0) {
-        (update_resurrecting_car)(car);
+        update_resurrecting_car(car);
         if (pl != NULL && (gstate & 4194304))
             NAT_AT(paks, pl->port).request = 0;
-        (race_car_snapshot)(i, f32_bits(car->clock));
+        race_car_snapshot(i, f32_bits(car->clock));
     } else if (car->selected != 0) {
         if (pl != NULL) {
-            (sym)(car);
+            sym(car);
             if ((gstate & 4194304) && (game_mode != 2 || net_slot_free(car->slot)))
                 player_level_set(car, rec, pl);
         } else {
-            (ai_drive)(car);
-            (sym)(car);
+            ai_drive(car);
+            sym(car);
         }
-        (race_car_snapshot)(i, f32_bits(car->clock));
+        race_car_snapshot(i, f32_bits(car->clock));
     }
     if (game_mode != 2 || car->slot == 0)
         pp_car_sound_update(car);

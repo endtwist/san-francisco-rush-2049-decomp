@@ -1,23 +1,17 @@
 /*
- * ForceApart — pushes the two cars of a collision pair apart.
+ * ForceApart -- pushes the two cars of a collision pair apart.
  *
- * Takes the pair (a, b) and the contact direction; the car that is not the
- * `car` argument is the other one. The direction is normalised and scaled
- * by a constant (when its squared length is below a constant the push is
- * a fixed vector along x), rotated into each car's frame with the car's
- * basis (+0x7A0), and added to the force at +0x124 of `car` and subtracted
- * from that of the other car.
+ * Takes the pair (a, b) and the contact direction; the car that is not the `car` argument is the other one. The direction is normalised and scaled by
+ * a constant (when its squared length is below a constant the push is a fixed vector along x), rotated into each car's frame with the car's
+ * reckon_UV basis, and added to the centre force (CENTERFORCE) of `car` and subtracted from that of the other car.
  *
- * ROM: 0x800CE1EC (364 bytes)
- *
- * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c
+ * ROM: 0x800CE1EC
  */
 #include "native/types.h"
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void ForceApart(Car *car, Car *a, Car *b, const f32 *dir);
 
-/* ForceApart @ 0x800CE1EC */
 void ForceApart(Car *car, Car *a, Car *b, const f32 *dir)
 {
     Car *other = car == a ? b : a;

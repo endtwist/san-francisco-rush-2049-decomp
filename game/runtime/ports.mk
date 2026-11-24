@@ -322,7 +322,6 @@ PP_PROD_SRCS := \
   track/track_point_list_advance.c \
   track/path_point_next.c \
   track/road_node_walk_check.c \
-  physics/road_node_section_find.c \
   track/road_graph_nearest.c \
   physics/road_graph_link_build.c \
   track/gate_route_cross_find.c \
