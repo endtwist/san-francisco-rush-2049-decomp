@@ -9,8 +9,6 @@
  */
 #include "native/types.h"
 
-s8 profile_track_option_get(const ProfileRef *handle, u8 selector, s32 mode);
-
 s8 profile_track_option_get(const ProfileRef *handle, u8 selector, s32 mode)
 {
     const ProfileBlock *p = handle->slot->next->data;

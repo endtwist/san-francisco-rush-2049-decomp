@@ -11,8 +11,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-void pp_pak_file_active_set(PakNoteHandle *handle, s32 active);
-
 void pp_pak_file_active_set(PakNoteHandle *handle, s32 active)
 {
     PakNote *note;

@@ -14,8 +14,6 @@
 #include "native/nat_idx.h"
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
-void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
-
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy)
 {
     f32 d[3], p[3], inv, x, y;

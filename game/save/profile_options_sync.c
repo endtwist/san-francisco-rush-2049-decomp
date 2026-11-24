@@ -13,8 +13,6 @@ s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
 void pp_update_viewport(s32 x, s32 y);
 void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
 
-void pp_profile_options_sync(ProfileRef *handle);
-
 void pp_profile_options_sync(ProfileRef *handle)
 {
     s32 i;

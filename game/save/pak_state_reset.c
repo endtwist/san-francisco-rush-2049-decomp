@@ -8,8 +8,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-void pp_pak_state_reset(u8 port);
-
 void pp_pak_state_reset(u8 port)
 {
     PakState *controller = &NAT_AT(paks, port);

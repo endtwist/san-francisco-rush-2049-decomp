@@ -8,8 +8,6 @@
  */
 #include "native/profile_types.h"
 
-u8 pp_profile_colour_get(const ProfileOwner *owner);
-
 u8 pp_profile_colour_get(const ProfileOwner *owner)
 {
     const NlProfile *p = owner->object->resource->fields;

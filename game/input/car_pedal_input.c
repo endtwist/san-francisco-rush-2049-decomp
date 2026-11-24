@@ -10,8 +10,6 @@
  */
 #include "input/pad_homes.h"
 
-void car_pedal_input(Car *st, const PlayerRec *in);
-
 void car_pedal_input(Car *st, const PlayerRec *in)
 {
     f32 q;

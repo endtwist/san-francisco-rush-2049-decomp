@@ -11,8 +11,6 @@
 #include "native/rank_id.h"
 
 void records_tables_clear(void);
-void records_reset(void);
-
 void records_reset(void)
 {
     s32 i;

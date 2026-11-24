@@ -8,8 +8,6 @@
 #include "native/types.h"
 
 void pp_UpdateBlit(Blit *spr);
-s32 pp_callback_init(Blit *blit);
-
 s32 pp_callback_init(Blit *blit)
 {
     blit->image = frame_loop_state.blit_color;   /* the image record of the boot data the blit shows */

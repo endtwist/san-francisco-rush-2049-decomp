@@ -8,8 +8,6 @@
  */
 #include "native/types.h"
 
-u8 pp_profile_mode_get(ProfileRef *profile);
-
 u8 pp_profile_mode_get(ProfileRef *profile)
 {
     return profile->slot->next->data->mode;

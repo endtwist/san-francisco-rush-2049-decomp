@@ -16,8 +16,6 @@ void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
 
-void pp_profile_coins_commit(ProfileRef *handle, u8 mode);
-
 void pp_profile_coins_commit(ProfileRef *handle, u8 mode)
 {
     ProfileSlot *slot = handle->slot;

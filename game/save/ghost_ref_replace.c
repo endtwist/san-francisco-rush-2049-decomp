@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 
-void pp_ghost_ref_replace(s32 arg0, s32 arg1);
-
 /* Each list is walked two links at a time: a link record points to an entry that holds the id and the link to the next record. */
 void pp_ghost_ref_replace(s32 arg0, s32 arg1)
 {

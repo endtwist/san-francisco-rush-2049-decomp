@@ -9,8 +9,6 @@
  */
 #include "native/types.h"
 
-void pp_pak_insert_poll(void);
-
 void pp_pak_insert_poll(void)
 {
     s32 i;

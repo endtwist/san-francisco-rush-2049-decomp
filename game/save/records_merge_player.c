@@ -12,8 +12,6 @@
 #include "native/nat_idx.h"
 #include "native/loaders/nl_core.h"
 
-void pp_records_merge_player(const ProfileRef *handle);
-
 void pp_records_merge_player(const ProfileRef *handle)
 {
     const ProfileBlock *data;

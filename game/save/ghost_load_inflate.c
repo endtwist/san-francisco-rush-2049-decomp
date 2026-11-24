@@ -12,8 +12,6 @@
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 int32_t nat_inflate_ram(const uint8_t *src, size_t srclen, uint8_t *dst, size_t dstcap);   /* boot/boot_inflate.c */
 
-void pp_ghost_load_inflate(PakEntrySlot *h);
-
 void pp_ghost_load_inflate(PakEntrySlot *h)
 {
     PakEntry *entry = ghost_entry(h);

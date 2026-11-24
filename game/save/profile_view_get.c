@@ -8,8 +8,6 @@
  */
 #include "native/nat_profile_view.h"
 
-u8 pp_profile_view_get(const ProfileOwner *owner);
-
 u8 pp_profile_view_get(const ProfileOwner *owner)
 {
     const NlProfile *p = owner->object->resource->fields;

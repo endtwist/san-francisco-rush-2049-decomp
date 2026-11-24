@@ -10,8 +10,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-s32 pp_code_bits_write(u32 value, u32 nbits);
-
 s32 pp_code_bits_write(u32 value, u32 nbits)
 {
     u32 i;

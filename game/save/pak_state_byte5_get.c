@@ -8,8 +8,6 @@
  */
 #include "native/types.h"
 
-s8 pp_pak_state_byte5_get(s32 port);
-
 s8 pp_pak_state_byte5_get(s32 port)
 {
     if (((u32)port >> 2) != 0) {   /* the four ports are 0 to 3 */

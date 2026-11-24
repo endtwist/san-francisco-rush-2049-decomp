@@ -10,8 +10,6 @@
  */
 #include "native/types.h"
 
-s32 pp_code_bits_begin(u32 a, u32 b);
-
 s32 pp_code_bits_begin(u32 a, u32 b)
 {
     s32 i;

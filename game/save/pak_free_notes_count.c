@@ -8,8 +8,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-s32 pp_pak_free_notes_count(s32 i);
-
 s32 pp_pak_free_notes_count(s32 i)
 {
     PakState *port = &NAT_AT(paks, i);

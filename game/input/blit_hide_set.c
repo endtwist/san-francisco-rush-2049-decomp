@@ -11,8 +11,6 @@
 
 void pp_UpdateBlit(Blit *spr);
 
-s8 pp_blit_hide_set(Blit *blit, s32 value);
-
 s8 pp_blit_hide_set(Blit *blit, s32 value)
 {
     if (value != blit->hide) {

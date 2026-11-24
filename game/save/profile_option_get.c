@@ -12,8 +12,6 @@
 #include "native/nat_profile_blk.h"
 #include "save/profile_options.h"
 
-s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
-
 s32 pp_profile_option_get(ProfileRef *owner, u8 selector)
 {
     ProfileBlock *data = pb_data(owner->slot);

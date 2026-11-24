@@ -9,8 +9,6 @@
 #include "native/types.h"
 
 void pp_UpdateBlit(Blit *spr);
-s32 pp_struct_callback_init(Blit *blit);
-
 s32 pp_struct_callback_init(Blit *blit)
 {
     blit->image = blit_color_struct;   /* the image record of the boot data the blit shows */

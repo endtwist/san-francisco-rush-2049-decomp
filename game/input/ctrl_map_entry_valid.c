@@ -16,8 +16,6 @@ typedef struct ControlRows {
     s8 b[50];   /* the binding kind of each of the ten slots of each row: row r, entry k at b[10 * r + k] */
 } ControlRows;
 
-s32 ctrl_map_entry_valid(s8 car, const ControlRows *rows);
-
 s32 ctrl_map_entry_valid(s8 car, const ControlRows *rows)
 {
     s32 base = players[NAT_IDX(car, 4)].port * 10;

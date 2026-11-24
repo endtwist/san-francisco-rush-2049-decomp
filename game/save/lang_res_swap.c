@@ -14,8 +14,6 @@ void pp_res_slot_type_init(s32 arg0);
 void pp_res_load(s32 index);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 
-void pp_lang_res_swap(s32 arg0, s32 arg1);
-
 void pp_lang_res_swap(s32 arg0, s32 arg1)
 {
     s32 v;

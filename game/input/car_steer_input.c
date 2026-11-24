@@ -10,8 +10,6 @@
  */
 #include "input/pad_homes.h"
 
-void car_steer_input(Car *st, const PlayerRec *in);
-
 void car_steer_input(Car *st, const PlayerRec *in)
 {
     f32 x;

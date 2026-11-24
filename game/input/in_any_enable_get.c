@@ -8,8 +8,6 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 
-s8 in_any_enable_get(s32 port);
-
 s8 in_any_enable_get(s32 port)
 {
     s32 i;

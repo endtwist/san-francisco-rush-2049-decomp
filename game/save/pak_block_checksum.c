@@ -9,8 +9,6 @@
  */
 #include "native/nat_buf.h"
 
-u32 pp_pak_block_checksum(const u8 *data, u32 size);
-
 u32 pp_pak_block_checksum(const u8 *data, u32 size)
 {
     const u8 *cursor = data;

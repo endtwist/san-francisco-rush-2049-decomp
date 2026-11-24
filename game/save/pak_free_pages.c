@@ -8,8 +8,6 @@
  */
 #include "native/types.h"
 
-u32 pp_pak_free_pages(s32 port);
-
 u32 pp_pak_free_pages(s32 port)
 {
     if (((u32)port >> 2) != 0) {   /* the four ports are 0 to 3 */

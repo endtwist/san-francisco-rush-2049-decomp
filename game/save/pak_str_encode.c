@@ -9,8 +9,6 @@
  */
 #include "native/types.h"
 
-void pp_pak_str_encode(u8 *output, const u8 *input, u8 limit);
-
 void pp_pak_str_encode(u8 *output, const u8 *input, u8 limit)
 {
     s32 count = 0;

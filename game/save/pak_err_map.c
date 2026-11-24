@@ -7,8 +7,6 @@
  */
 #include "pp_rt.h"
 
-s32 pp_pak_err_map(s32 error);
-
 s32 pp_pak_err_map(s32 error)
 {
     switch (error) {

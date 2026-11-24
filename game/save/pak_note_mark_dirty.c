@@ -16,8 +16,6 @@
 void pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 void pak_note_mark_dirty_at(PakNoteHandle *h, u32 addr, u32 size);
-void pak_note_mark_dirty_member(PakNoteHandle *h, const ProfileBlock *block, const void *member, u32 size);
-
 /* Marks `size` bytes of the profile note image from the member of the data block `block` that `member` points at. */
 void pak_note_mark_dirty_member(PakNoteHandle *h, const ProfileBlock *block, const void *member, u32 size)
 {

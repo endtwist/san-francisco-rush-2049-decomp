@@ -8,8 +8,6 @@
  */
 #include "native/nat_buf.h"
 
-void pp_profile_controls_default(s8 *controls);
-
 void pp_profile_controls_default(s8 *controls)
 {
     static const s8 defaults[10] = { 1, 2, 19, 9, 15, 16, 14, 8, 13, 7 };

@@ -8,8 +8,6 @@
  */
 #include "native/types.h"
 
-s8 pp_option_default_get(s32 selector);
-
 s8 pp_option_default_get(s32 selector)
 {
     static const s8 defaults[41] = {

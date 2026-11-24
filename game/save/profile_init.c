@@ -20,8 +20,6 @@ void pp_profile_controls_default(s8 *controls);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
 void pp_profile_car_parts_default_set(ProfileRef *p, s32 idx);
 
-void pp_profile_init(ProfileRef *h);
-
 void pp_profile_init(ProfileRef *h)
 {
     ProfileSlot *slot = h->slot;

@@ -12,8 +12,6 @@ void pak_note_delete(PakNoteHandle *node);
 
 void pp_profile_init(ProfileRef *h);
 s32 pp_profile_load(ProfileRef *h);
-void pp_profile_load_or_init(ProfileRef *h);
-
 void pp_profile_load_or_init(ProfileRef *h)
 {
     ProfileSlot *slot = h->slot;

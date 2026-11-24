@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-void pp_pak_port_dirty_refresh(s32 index);
-
 void pp_pak_port_dirty_refresh(s32 index)
 {
     PakState *port = &NAT_AT(paks, index);

@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-s32 pp_code_bits_checksum(void);
-
 s32 pp_code_bits_checksum(void)
 {
     u32 bit;

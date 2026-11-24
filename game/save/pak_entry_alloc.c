@@ -8,8 +8,6 @@
  */
 #include "native/types.h"
 
-PakEntrySlot *pp_pak_entry_alloc(void);
-
 PakEntrySlot *pp_pak_entry_alloc(void)
 {
     s32 i;

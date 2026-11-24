@@ -8,8 +8,6 @@
  */
 #include "native/profile_types.h"
 
-u8 profile_track_get(const ProfileOwner *a0, s32 mode);
-
 u8 profile_track_get(const ProfileOwner *a0, s32 mode)
 {
     const NlProfile *p = a0->object->resource->fields;

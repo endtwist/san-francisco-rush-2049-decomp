@@ -7,8 +7,6 @@
  */
 #include "native/types.h"
 
-s32 pp_pak_is_disabled(s32 port);
-
 s32 pp_pak_is_disabled(s32 port)
 {
     if (((u32)port >> 2) != 0) {   /* the four ports are 0 to 3 */

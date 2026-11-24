@@ -15,8 +15,6 @@ s32 pp_code_bits_begin(u32 a, u32 b);
 
 void pp_code_string_encode(u8 *out);
 
-void pp_circuit_code_build(u8 *out, const ProfileOwner *owner);
-
 void pp_circuit_code_build(u8 *out, const ProfileOwner *owner)
 {
     const NlProfSession *session = &owner->object->resource->fields->session;

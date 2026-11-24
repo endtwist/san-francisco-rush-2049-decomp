@@ -19,8 +19,6 @@
 void pp_circuit_stats_add(void);
 void pp_pak_note_block_checksum_update(const ProfileRef *handle);
 
-void pp_circuit_code_pack(u8 *values, f32 time);
-
 void pp_circuit_code_pack(u8 *values, f32 time)
 {
     PlayerRec *player = &NAT_AT(players, current_player);

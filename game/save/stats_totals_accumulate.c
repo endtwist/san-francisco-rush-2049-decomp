@@ -15,8 +15,6 @@
 #include "native/nat_idx.h"
 #include "native/loaders/nl_core.h"
 
-void stats_totals_accumulate(const ProfileRef *handle);
-
 void stats_totals_accumulate(const ProfileRef *handle)
 {
     const ProfileBlock *data;

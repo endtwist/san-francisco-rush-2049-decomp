@@ -11,8 +11,6 @@
 #include "native/nat_bounds.h"
 s32 pak_note_flush(PakNoteHandle *h, s32 mode);
 
-s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);
-
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode)
 {
     PakState *pk = &NAT_AT(paks, h->note->port);

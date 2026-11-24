@@ -6,8 +6,6 @@
  * ROM: 0x800D52CC (8 bytes)
  */
 
-void pp_node_hook_noop(const void *node);
-
 void pp_node_hook_noop(const void *node)
 {
     (void)node;

@@ -15,8 +15,6 @@ void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
 
-void pp_profile_car_part_set(ProfileRef *obj, u8 index, u8 field, s8 value);
-
 void pp_profile_car_part_set(ProfileRef *obj, u8 index, u8 field, s8 value)
 {
     ProfileSlot *slot = obj->slot;

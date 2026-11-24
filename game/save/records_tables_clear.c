@@ -9,8 +9,6 @@
 #include <string.h>
 #include "native/types.h"
 
-void records_tables_clear(void);
-
 void records_tables_clear(void)
 {
     memset(rank_weights, 0, sizeof rank_weights);

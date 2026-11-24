@@ -9,8 +9,6 @@
  */
 #include "native/types.h"
 
-s32 pp_code_bits_read(u32 *dest, u32 count);
-
 s32 pp_code_bits_read(u32 *dest, u32 count)
 {
     u16 i;

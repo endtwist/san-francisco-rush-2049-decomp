@@ -5,8 +5,6 @@
  */
 #include "pp_rt.h"
 
-s32 pp_callback_return_true(s32 arg0);
-
 /* callback_return_true @ 0x80100D24 */
 s32 pp_callback_return_true(s32 arg0)
 {

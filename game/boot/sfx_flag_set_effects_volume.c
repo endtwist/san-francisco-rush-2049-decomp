@@ -12,8 +12,6 @@
 #include "native/types.h"
 
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
-void pp_sfx_flag_set_effects_volume(s32 flag);
-
 void pp_sfx_flag_set_effects_volume(s32 flag)
 {
     f32 blend;

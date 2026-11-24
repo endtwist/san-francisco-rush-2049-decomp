@@ -13,8 +13,6 @@ void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
 
-void pp_car_slot_nodes_init(s16 arg0);
-
 void pp_car_slot_nodes_init(s16 arg0)
 {
     CarPartSlot *slot = &NAT_AT(car_part_slots, arg0);
