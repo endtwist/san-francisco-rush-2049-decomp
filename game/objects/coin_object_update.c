@@ -16,7 +16,7 @@
  * ROM: none (C helper)  resource_set_object
  * ROM: none (C helper)  resource_set_color
  *
- * Native: the node is an EffectNode whose link is the coin's entity (a Target: flags, scene node, position; its pool node is the LevelObject element, nat_pool_node_remove) and whose data is the coin record
+ * Native: the node is an EffectNode whose link is the coin's entity (a Target: flags, scene node, position; its pool node is the LevelObject element, level_object_release) and whose data is the coin record
  * (TargetData: scene node of the coin model, matrix, position, spin, missing mask, number); the two helpers are the object and colour members of
  * the scene node (ModelRec.id, .v3C), the two colour words the rodata constants. The spin step is a local handed to rotateuv.
  */
@@ -47,12 +47,38 @@ static void resource_set_color(s16 index, u32 color)
     models[nat_idx(index, 600)].v3C = color;
 }
 
+/* the pool entry of a finished coin goes back to the level-object pool (a singly linked pool: pool_node_remove with doubly clear). The entry is
+ * the Target view here, the other entries of the chain may be another view of their bytes, so the links are read and written as words (nat_peek_u32 /
+ * nat_poke_u32 hand out the word of whichever view holds the bytes). */
+static void level_object_release(Target *entity)
+{
+    u32 node = nat_map_n64(entity);
+    u32 cur = nat_map_n64(level_obj_pool.active);
+    u32 prev = 0;
+
+    while (cur != 0) {
+        if (cur == node) {
+            u32 link = nat_peek_u32(node);
+
+            if (prev != 0)
+                nat_poke_u32(prev, link);
+            else
+                level_obj_pool.active = level_object_at(link);
+            break;
+        }
+        prev = cur;
+        cur = nat_peek_u32(cur);
+    }
+    nat_poke_u32(node, nat_map_n64(level_obj_pool.free));
+    level_obj_pool.free = level_object_at(node);
+}
+
 /* the scene nodes and pool entry of a finished coin go, and its effect node */
 static void coin_free(EffectNode *node, Target *entity, TargetData *coin)
 {
     scene_node_free((s16)coin->handle, 0, 0);
     scene_node_free((s16)entity->node, 0, 0);
-    nat_pool_node_remove((NatPool *)&level_obj_pool, level_object_of(entity));
+    level_object_release(entity);
     effect_node_free(node, 1);
 }
 
