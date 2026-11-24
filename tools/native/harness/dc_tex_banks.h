@@ -24,9 +24,27 @@ static inline void dc_texture_banks_prepare(void)
         s32 count = texture_tabs[slot].count;
         NlTexture *host;
 
-        if (texture_tabs[slot].first == NULL || count <= 0 || count > 8192 || nat_obj_n64(texture_tabs[slot].first) != 0)
+        if (texture_tabs[slot].first == NULL || count > 8192 || nat_obj_n64(texture_tabs[slot].first) != 0)
             continue;
         n64 = nat_map_n64(texture_tabs[slot].first);
+        if (count <= 0) {
+            /* a bank whose count word the recorded call did not touch (the call only takes the address of a record): the records the call can name are the
+             * 1024 an id can index, as far as the next bank starts */
+            unsigned other;
+
+            count = 1024;
+            for (other = 0; other < sizeof texture_tabs / sizeof texture_tabs[0]; other++) {
+                u32 on64;
+
+                if (other == slot || texture_tabs[other].first == NULL)
+                    continue;
+                on64 = nat_map_n64(texture_tabs[other].first);
+                if (on64 > n64 && (s32)((on64 - n64) / DC_TEXTURE_ENTRY_N64) < count)
+                    count = (s32)((on64 - n64) / DC_TEXTURE_ENTRY_N64);
+            }
+            if (count <= 0)
+                continue;
+        }
         host = (NlTexture *)calloc((size_t)count, sizeof *host);
         for (i = 0; i < (u32)count; i++) {
             u32 e = n64 + i * DC_TEXTURE_ENTRY_N64;
