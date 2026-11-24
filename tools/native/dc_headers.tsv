@@ -202,3 +202,6 @@ game/frontend/text_glyphs_emit.c	dc-include: "dc_tex_banks.h"
 game/frontend/text_glyphs_emit.c	dc-include: "native/nat_font.h"
 game/frontend/text_glyphs_emit.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/frontend/text_glyphs_emit.c	dc-pre: dc_text_pages_view();   (the glyph page textures: host directory entries)
+game/memory/event_alloc.c	dc-objects: event_free_list.head   (the free list node and the node behind it are heap objects the state import leaves as tokens: list_remove walks them through typed pointers)
+game/memory/tree_walk.c	dc-direct: 0x800951E0=audio/snd_voice_rank_apply.c   (the callback of the one caller: its own diffcheck covers it)
+game/memory/tree_insert.c	dc-objects: priority_tree.root   (the nodes of the tree are heap objects the state import leaves as tokens: the comparator reads the sound node behind each through typed pointers)
