@@ -151,7 +151,7 @@ u32 dc_case_extent(u32 n64, u32 limit)
     return hi > base ? hi - base : 0;
 }
 static u32 next_kid;
-static char why[1024]; static int nwhy, failed;
+static char why[16384]; static int nwhy, failed;
 static void fail(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 static void fail(const char *fmt, ...)
 {
@@ -240,14 +240,48 @@ static void parse_answer(const char *s)
 }
 static int is_answer(u32 a) { for (int i = 0; i < g_nans; i++) if (g_ans[i] == a) return 1; return 0; }
 static const DChild *g_answered;
+/* --answer-ptr ADDR,...: answered callees (as --answer) whose result is a native pointer: the recorded result is the N64 address of the record, and the pointer the
+ * caller gets is the host pointer the address map has for it (dc_native_host; dc-answer-ptr in tools/native/dc_headers.tsv) */
+static u32 g_ansp[64]; static int g_nansp, g_answered_ptr;
+static void parse_answer_ptr(const char *s)
+{
+    while (*s && g_nansp < 64) { char *e; g_ansp[g_nansp++] = (u32)strtoul(s, &e, 16); s = *e == ',' ? e + 1 : e; if (e == s && *s) break; }
+}
+static int is_answer_ptr(u32 a) { for (int i = 0; i < g_nansp; i++) if (g_ansp[i] == a) return 1; return 0; }
+__attribute__((weak)) void *dc_native_host(u32 n64) { return (void *)(uintptr_t)n64; }
+/* --answer-bytes ADDR,...: as --answer-ptr, for a callee that returns a pointer into resource data (a byte run the caller reads big-endian): the pointer is a byte view of
+ * the words of the case at the recorded address (dc_native_bytes) */
+static u32 g_ansb[64]; static int g_nansb;
+static void parse_answer_bytes(const char *s)
+{
+    while (*s && g_nansb < 64) { char *e; g_ansb[g_nansb++] = (u32)strtoul(s, &e, 16); s = *e == ',' ? e + 1 : e; if (e == s && *s) break; }
+}
+static int is_answer_bytes(u32 a) { for (int i = 0; i < g_nansb; i++) if (g_ansb[i] == a) return 1; return 0; }
+__attribute__((weak)) void *dc_native_bytes(u32 n64) { return (void *)(uintptr_t)n64; }
+static int g_answered_bytes;
 
 /* the trampoline of an answered callee: the recorded result into the saved result registers (integer pair, then the first float register) */
 void dc_stub_result(u64 *iregs, u64 *fregs)
 {
     const DChild *d = g_answered;
+    u64 argv[8];
     if (!d) return;
-    iregs[0] = d->ri; iregs[1] = d->ri2;
+    memcpy(argv, iregs, sizeof argv);
+    iregs[0] = g_answered_bytes ? (u64)(uintptr_t)dc_native_bytes((u32)d->ri) : g_answered_ptr ? (u64)(uintptr_t)dc_native_host((u32)d->ri) : d->ri; iregs[1] = d->ri2;
     fregs[0] = d->rd ? d->rd : (u64)d->rf;
+    /* a word the recorded callee wrote through a pointer argument into a local of the original's frame (an out parameter: sndConvertMs(&time)): the native argument
+     * is a pointer to the native local, so the word is stored there (the callee is not run; dc_callee_enter skips the frame words for the state) */
+    for (u32 i = 0; i < d->nchg; i++) {
+        u32 p = d->chg[2 * i];
+        if (p < GC_RDRAM_SIZE || (p & 3)) continue;
+        for (u32 k = 0; k < d->nargs && k < 8; k++) {
+            u32 ap = (u32)d->a[k].bits & 0x1FFFFFFFu;
+            if (d->a[k].k == 'i' && ap >= GC_RDRAM_SIZE && ap <= p && p - ap < 64 && argv[k] > 0x10000u) {
+                *(u32 *)(uintptr_t)(argv[k] + (p - ap)) = d->chg[2 * i + 1];
+                break;
+            }
+        }
+    }
 }
 
 static int g_callee_depth;
@@ -260,7 +294,7 @@ int dc_callee_enter(u32 addr)
     if (next_kid >= cur->nk) { fail("extra call 0x%08X (recorded %u calls)", addr, cur->nk); return 0; }
     const DChild *d = &cur->kid[next_kid++];
     if (d->addr != addr) { fail("call %u: made 0x%08X, recorded 0x%08X", next_kid - 1, addr, d->addr); return 0; }
-    if (is_answer(addr)) {
+    if (is_answer(addr) || is_answer_ptr(addr) || is_answer_bytes(addr)) {
         u32 *ph = malloc(d->nchg * 4 + 4), *va = malloc(d->nchg * 4 + 4);
         u32 np = 0;
         for (u32 i = 0; i < d->nchg; i++) {
@@ -268,9 +302,12 @@ int dc_callee_enter(u32 addr)
             if (p >= GC_RDRAM_SIZE) continue;       /* a word of the original's emulated frame: the native code has none */
             ph[np] = p; va[np] = d->chg[2 * i + 1]; np++;
         }
+        if (getenv("DC_ANS_TRACE")) { fprintf(stderr, "answer 0x%08X: %u words", addr, np); for (u32 q = 0; q < np && q < 12; q++) fprintf(stderr, " %05X=%08X", ph[q], va[q]); fprintf(stderr, "\n"); }   /* DC_ANS_TRACE=1: what an answered callee applies */
         if (np) dc_native_patch(ph, va, (int)np);
         free(ph); free(va);
         g_answered = d;
+        g_answered_ptr = is_answer_ptr(addr);
+        g_answered_bytes = is_answer_bytes(addr);
         return 1;
     }
     return 0;
@@ -714,6 +751,8 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--vary") && i + 1 < argc) parse_vary(argv[++i]);
         else if (!strcmp(argv[i], "--direct") && i + 1 < argc) parse_direct(argv[++i]);
         else if (!strcmp(argv[i], "--answer") && i + 1 < argc) parse_answer(argv[++i]);
+        else if (!strcmp(argv[i], "--answer-ptr") && i + 1 < argc) parse_answer_ptr(argv[++i]);
+        else if (!strcmp(argv[i], "--answer-bytes") && i + 1 < argc) parse_answer_bytes(argv[++i]);
         else if (!strcmp(argv[i], "--fn") && i + 1 < argc) want = (u32)strtoul(argv[++i], NULL, 16);
         else if (argv[i][0] == '-') { fprintf(stderr, "dc: unknown option %s\n", argv[i]); return 2; }
         else if (nfiles < 4096) files[nfiles++] = argv[i];
@@ -751,7 +790,7 @@ int main(int argc, char **argv)
             _exit(bad);
         }
         close(fds[1]);
-        char buf[1100]; ssize_t n = 0, m;
+        char buf[16400]; ssize_t n = 0, m;
         while ((m = read(fds[0], buf + n, sizeof buf - 1 - (size_t)n)) > 0 && n < (ssize_t)sizeof buf - 2) n += m;
         buf[n > 0 ? n : 0] = 0; close(fds[0]);
         int st; waitpid(pid, &st, 0);

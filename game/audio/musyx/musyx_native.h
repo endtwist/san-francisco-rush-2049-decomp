@@ -24,7 +24,8 @@
 static inline AudioState *mx_voice(s32 index)
 {
     AudioState *base = hw.voice_slots;
-    assert(base == audio_voices && index >= 0 && index < MX_COUNT(audio_voices));
+    assert(base == audio_voices);
+    assert(index >= 0 && index < MX_COUNT(audio_voices));
     return base + index;
 }
 

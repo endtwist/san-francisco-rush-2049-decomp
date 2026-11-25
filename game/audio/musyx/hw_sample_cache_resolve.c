@@ -26,13 +26,14 @@
 #include "native/nat_bounds.h"
 #include "musyx.h"
 
-
+u32 pp_dcache_create_dirty_range(u32 a0, u32 a1);
 
 /* One PI request: the data-cache hint counter advances, then the request {length, source, destination} goes to pi_requests[pi_request_count], count++. */
 static void dma_request(u32 length, u32 source, u32 destination)
 {
     PiRequest *request;
     dcache_hint_counter = dcache_hint_counter + 0xC;
+    handle = pp_dcache_create_dirty_range(handle, dcache_hint_counter);
     request = &pi_requests[pi_request_count];
     request->src = source;
     request->length = length;

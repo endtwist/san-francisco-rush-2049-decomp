@@ -39,7 +39,16 @@ static void dc_free_(void)
     for (int i = 0; i < dc_nwin_; i++) { free(dc_win_[i].buf); free(dc_win_[i].orig); }
     dc_nwin_ = dc_nreq_ = 0;
 }
-static void dc_begin(void) { dc_free_(); }
+/* work a dc-pre helper leaves for after the call (a host array it made over words of the image: the changed words go back, dc_end) */
+#define DC_POSTS 8
+static void (*dc_post_[DC_POSTS])(void);
+static int dc_npost_;
+static void dc_post_add(void (*fn)(void))
+{
+    if (dc_npost_ == DC_POSTS) pp_fault("dc_thunk: too many post steps", 0);
+    dc_post_[dc_npost_++] = fn;
+}
+static void dc_begin(void) { dc_free_(); dc_npost_ = 0; }
 
 /* the pointer a word of the image stands for: struct id `sid` (-1: none known) */
 static void *dc_ptr_in_(s32 sid, u32 w)
@@ -89,7 +98,9 @@ static void dc_want(u32 n64, u32 width, u32 count, u8 kind, s32 sid)
     if (n64 == 0xFFFFFFFFu) { q->mode = 1; return; }
     phys = dc_phys_(n64);
     end = phys >= GC_RDRAM_SIZE ? GC_RDRAM_SIZE + PP_SCRATCH_SIZE : GC_RDRAM_SIZE;
-    ext = (dc_case_extent(n64, 0x1000u) + width - 1) / width;
+    /* a byte pointer is a pointer into resource data (a sound group, a song, a pool of records walked by offsets): the call may have touched words far from
+     * the first one, so its copy reaches as far as the 256 KB window of mxr_ptr (musyx_native.h); any other pointer 4 KB */
+    ext = (dc_case_extent(n64, kind == 0 && width == 1 ? 0x40000u : 0x1000u) + width - 1) / width;
     if (ext > q->count) q->count = ext;
     if (phys + width > end) pp_fault("dc_thunk: pointer argument outside the image", n64);
     if (q->count > (end - phys) / width) q->count = (end - phys) / width;
@@ -102,11 +113,15 @@ static void dc_want(u32 n64, u32 width, u32 count, u8 kind, s32 sid)
 
 /* a pointer into a host copy that the function (or a callee) stored in the state maps back to the N64 address of its element (nat_map_n64 asks the hook for
  * a pointer it does not know), so the export writes the address the original stored */
+/* the bytes of a window that a pointer into it can name: a byte window stands for resource data, whose records the function addresses by offsets from the
+ * first byte (a pointer it stores may point beyond the words the call touched): 256 KB, as the window of mxr_ptr; any other window ends where its words end */
+static u32 dc_reach_(const DcWin *w) { u32 n = w->hi - w->lo; return !w->kind && w->width == 1 && n < 0x40000u ? 0x40000u : n; }
+
 static u32 dc_hook_(const void *p)
 {
     for (int k = 0; k < dc_nwin_; k++) {
         const DcWin *w = &dc_win_[k];
-        size_t es = w->kind ? sizeof(void *) : w->width, n = (w->hi - w->lo) / w->width;
+        size_t es = w->kind ? sizeof(void *) : w->width, n = dc_reach_(w) / w->width;
         const u8 *b = (const u8 *)p;
         if (b >= w->buf && b < w->buf + n * es)
             return 0x80000000u | (w->lo + (u32)((size_t)(b - w->buf) / es) * w->width);
@@ -117,7 +132,7 @@ static u32 dc_hook_(const void *p)
 static void dc_win_fill_(DcWin *w)
 {
     u32 n = (w->hi - w->lo) / w->width, es = w->kind ? (u32)sizeof(void *) : w->width, base = 0x80000000u | w->lo;
-    w->buf = (u8 *)calloc(n ? n : 1, es);
+    w->buf = (u8 *)calloc(dc_reach_(w) / w->width + 1, es);
     w->orig = (u8 *)calloc(n ? n : 1, es);
     for (u32 i = 0; i < n; i++) {
         u32 a = base + i * w->width;
@@ -224,6 +239,8 @@ static void *dc_get(int i)
 /* the host copies go back: an element the function changed is written to its words, an unchanged one is not touched */
 static void dc_end(void)
 {
+    for (int i = 0; i < dc_npost_; i++) dc_post_[i]();
+    dc_npost_ = 0;
     for (int k = 0; k < dc_nwin_; k++) {
         DcWin *m = &dc_win_[k];
         u32 es = m->kind ? (u32)sizeof(void *) : m->width, n = (m->hi - m->lo) / m->width;
@@ -247,7 +264,8 @@ static void dc_end(void)
             }
         }
     }
-    dc_free_();
+    /* the copies stay until the next call (dc_begin): a pointer into one that the function stored in the state maps back to its N64 address when the
+     * state is exported after the call (dc_hook_) */
 }
 
 static void *dc_arg_struct(s32 sid, u32 n64)

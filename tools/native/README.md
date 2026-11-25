@@ -138,6 +138,18 @@ What the generator cannot know is given by hand:
   heap objects behind pointers of the global state the function reads through typed pointers (`road_graph.branches`, `route_pts`): the import leaves tokens,
   and `harness/state_native.c` `dc_native_prepare` calls `nat_obj_at` for the ones named whose word the recorded call touched. Not done for every pointer: a function that
   makes its objects itself sees the spans of the objects made here overlap its own.
+- `dc_headers.tsv`: `dc-answer: ADDR, ...` names callees that are not run: the recorded words of the call are applied to the state and the recorded result is returned (a
+  perturbed case carries none of the words a callee reads, because its reference answered the callee from the recording; a platform queue or the heap is not reproduced
+  by the state). A callee that returns a native pointer is `dc-answer-ptr: ADDR, ...`: the recorded result is the address of a record and the caller gets the host
+  pointer the address map has for it (`dc_native_host`).
+- `harness/dc_audio.h` (`dc-include: "dc_audio.h"`, `dc-pre: dc_pi_requests_prepare();` / `dc_fx_tables_prepare();` / `dc_sample_dirs_prepare();`): tables of the sound
+  engine that are arrays of small records behind a typed pointer member, with no heap record type in the model (the bytes are residue, and a word stored through the
+  typed pointer would reach the image in the host's byte order). `dc_array_view` makes a host array decoded from the words of the case (members from `nat_members`),
+  registers it in the address map, points the member at it, and writes the members that changed back after the call (`dc_post_add`, `dc_thunk.h`: a step the entry
+  leaves for `dc_end`).
+- `dc_thunk.h`: the host copy of a pointer argument stays until the next call (a pointer into it that the function stored in the state maps back when the state is
+  exported); a byte pointer argument (resource data walked by offsets) gets a copy as far as the 256 KB window of `mxr_ptr` reaches and a pointer into it maps back up
+  to that window.
 - a function the generator cannot unpack (a record by value, `...`, three pointer levels) or whose parameter count differs from the registry signature, and that has no
   entry here, is `NOSRC` with that reason: `ctrl_map_entry_valid`, `trk_poly_segment_test`, `game_load_overlay` (parameter count), `event_post` (variadic),
   `snd_layer_state_init`, `player_conditional_check` (a record by value).

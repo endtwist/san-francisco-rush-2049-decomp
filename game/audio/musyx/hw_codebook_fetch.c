@@ -9,12 +9,15 @@
  * returned straight away and is filled when the list runs (hw_dma_list_start).
  *
  * The nodes are CodebookNode records linked by pointers (codebook_active, codebook_free), the request list is the PiRequest array pi_requests
- * with pi_request_count entries. There is no data cache write-back: native memory has no data cache.
+ * with pi_request_count entries. There is no data cache write-back: native memory has no data cache; the cursor words of the hint (dcache_hint_counter
+ * and handle) advance as they did, because hw_dma_list_reset starts them from the list.
  *
  * ROM: 0x80012234 (372 bytes)
  */
 #include "native/types.h"
 #include "musyx.h"
+
+u32 pp_dcache_create_dirty_range(u32 a0, u32 a1);
 
 
 u32 pp_hw_codebook_fetch(u32 id)
@@ -52,6 +55,7 @@ u32 pp_hw_codebook_fetch(u32 id)
     node->countdown = 2;
     node->id = id;
     dcache_hint_counter = dcache_hint_counter + 0xC;
+    handle = pp_dcache_create_dirty_range(handle, dcache_hint_counter);
     request = &pi_requests[pi_request_count];
     request->src = id;
     request->length = 0x100;

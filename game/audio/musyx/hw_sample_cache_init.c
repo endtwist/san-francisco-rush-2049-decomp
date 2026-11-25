@@ -24,8 +24,8 @@ void pp_hw_sample_cache_init(u16 count)
     SampleCacheLine *nodes;
     MX_CHECK_COUNT(count, audio_cache_nodes);
     sample_cache_buffers = mx_alloc((u32)(count * 1536), 0);
-    hw_sample_nodes_block = mx_alloc(count * 24u, 0);                 /* the heap block the original takes (its place in the heap stays); the nodes are a host array */
-    sample_cache_lines = (SampleCacheLine *)calloc((size_t)count, sizeof(SampleCacheLine));
+    hw_sample_nodes_block = mx_alloc(count * 24u, 0);                 /* the heap block the original takes (its place in the heap stays); the nodes are the array audio_cache_nodes */
+    sample_cache_lines = audio_cache_nodes;
     sample_cache_oldest = NULL;
     sample_cache_newest = NULL;
     sample_cache_free = sample_cache_lines;
