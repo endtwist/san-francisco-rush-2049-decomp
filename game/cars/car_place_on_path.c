@@ -19,8 +19,8 @@ void car_path_point_from_section(s16 index);
 void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPointV *route_pts, const RoadPointV *route_set, const RoadView *road);   /* camera/car_orient_on_path.c */
 void path_nearest_point_set(Car *state, s16 selector, s16 point, const RoadPointV *ref, const RoadPointV *search);   /* track/path_nearest_point_set.c */
 
-#define ROUTE_PTS_N 816
-#define ROUTE_SET_N 1024
+#define ROUTE_PTS_N 2048    /* capacity of the route block's point list (RoutePtsBlock: the main road and the branch runs, up to 1891 points in the route resources) */
+#define ROUTE_SET_N 2048    /* capacity of a route set's point list (road_data_load's route tables; the longest list of the route resources has 1400 points) */
 
 void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV *route_pts, const RoadPointV *route_set);
 

@@ -56,8 +56,8 @@ float nat_rom_sinf(float x);   /* libultra __sinf, __cosf (native/nat_host.c) */
 float nat_rom_cosf(float x);
 
 #define ROAD_LIST_N 256     /* the points of a road descriptor's list gathered for the orientation (the code reads the lists of other descriptors without their counts) */
-#define ROUTE_SET_N 1024    /* the 8-byte points of a route set gathered for the orientation */
-#define ROUTE_PTS_N 816     /* the 6-byte points of the route block (4,896 bytes) */
+#define ROUTE_SET_N 2048    /* capacity of a route set's point list (road_data_load's route tables; the longest list of the route resources has 1400 points) */
+#define ROUTE_PTS_N 2048    /* capacity of the route block's point list (RoutePtsBlock: the main road and the branch runs, up to 1891 points in the route resources) */
 
 _Static_assert(offsetof(Car, resurrect_uvs_22) == offsetof(Car, resurrect_uvs_00) + 8 * sizeof(f32) && offsetof(Car, resurrect_uvs_12) == offsetof(Car, resurrect_uvs_00) + 5 * sizeof(f32),
                "the orientation block is not nine consecutive floats");
@@ -411,7 +411,7 @@ void race_respawn_place(Car *car)
                 if (node >= 0) {
                     node_point(&nat_road_table()->b[nat_idx(node, 1916)], idx, &px, &py, &pz);
                 } else {
-                    const RoadPoint *rp = &nat_route_pts()->pts[nat_idx(idx, 816)];
+                    const RoadPoint *rp = &nat_route_pts()->pts[nat_idx(idx, ROUTE_PTS_N)];
 
                     px = rp->x;
                     py = rp->y;

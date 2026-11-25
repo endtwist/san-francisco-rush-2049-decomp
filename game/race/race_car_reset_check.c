@@ -14,7 +14,7 @@ s32 race_car_tracked(s32 slot);
 void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV *route_pts, const RoadPointV *route_set);
 f32 pp_atan2f(f32 y, f32 x);
 
-#define ROUTE_PTS_N 816
+#define ROUTE_PTS_N 2048    /* capacity of the route block's point list (RoutePtsBlock: the main road and the branch runs, up to 1891 points in the route resources) */
 
 void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts);
 void race_car_reset_check(void);

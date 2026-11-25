@@ -17,7 +17,7 @@
 #include "native/loaders/nl_objs.h"
 #include "native/types.h"
 
-#define ROUTE_PTS_N 816
+#define ROUTE_PTS_N 2048    /* capacity of the route block's point list (RoutePtsBlock: the main road and the branch runs, up to 1891 points in the route resources) */
 #define TEXT_TRACKMAP_FOUR 0xA4 /* offset in hud_text of the track map texture name for four players */
 
 /* a texel byte of the window: a bound on the buffer the size of the map names */

@@ -10,6 +10,8 @@
 #include "native/types.h"
 #include "native/nat_track_b6.h"
 
+#define ROUTE_SET_N 2048    /* capacity of a route set's point list (road_data_load's route tables; the longest list of the route resources has 1400 points) */
+
 /* one record of a fixed-camera table: a flag byte and the camera position; the table ends at the record whose y equals fixed_cam_table_end_y */
 typedef struct Position16V {
     s8 flag;
@@ -64,7 +66,7 @@ void init_camera_on_track(const CarData *object, const RoadPointV *points, s32 n
 void init_camera_on_track_for(const CarData *object)
 {
     s16 track = (s16)((u32)object->route >> 16);
-    RoadPointV *points = nt_get_points_stride(nt_points_addr(routes[nat_idx(track, 4)].points), 1024, 8);
+    RoadPointV *points = nt_get_points_stride(nt_points_addr(routes[nat_idx(track, 4)].points), ROUTE_SET_N, 8);
     u32 taddr = track_fixed_cam_table[nat_idx(track_index, 6)];
     Position16V *table = NULL;
     s32 ntable = 0;
@@ -78,7 +80,7 @@ void init_camera_on_track_for(const CarData *object)
                 table[i].position[k] = nt_get_f32(taddr + 16u * (u32)i + 4u + 4u * (u32)k);
         }
     }
-    init_camera_on_track(object, points, 1024, table, ntable);
+    init_camera_on_track(object, points, ROUTE_SET_N, table, ntable);
     free(table);
     free(points);
 }

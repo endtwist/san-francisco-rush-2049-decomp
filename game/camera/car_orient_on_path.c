@@ -13,8 +13,8 @@
 #include "native/nat_track_b6.h"
 
 #define ROAD_LIST_N 256     /* capacity of a road descriptor's point list (the code reads the lists of other descriptors without their counts) */
-#define ROUTE_SET_N 1024    /* capacity of a route set's point list */
-#define ROUTE_PTS_N 816     /* capacity of the route block's point list */
+#define ROUTE_SET_N 2048    /* capacity of a route set's point list (road_data_load's route tables; the longest list of the route resources has 1400 points) */
+#define ROUTE_PTS_N 2048    /* capacity of the route block's point list (RoutePtsBlock: the main road and the branch runs, up to 1891 points in the route resources) */
 
 f32 race_vec_normalize(f32 v[3]);
 const CollPoly *trk_surface_probe_poly(f32 pos[3], f32 out[3], f32 mat[9]);
