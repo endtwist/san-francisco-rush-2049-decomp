@@ -40,6 +40,10 @@ s32 fe_md_cheats_draw(Blit *blit);
 s32 fe_md_mode_draw(Blit *blit);
 s32 fe_md_players_draw(Blit *blit);
 s32 fe_pak_draw(Blit *blit);
+s32 fe_startup_text(Blit *blit);
+s32 fe_menu_draw(Blit *blit);
+s32 fe_after_title_text(Blit *blit);
+s32 fe_pak_check_text(Blit *blit);
 s32 fe_cd_colour(Blit *blit);
 s32 fe_cd_bars(Blit *blit);
 s32 fe_cd_cells(Blit *blit);
@@ -65,10 +69,6 @@ s32 pp_notice_box_create_once(s32 arg0);
 s32 pp_options_screen_draw(u32 state);
 s32 rdl_hud_race_clock(u32 obj);
 s32 fe_cir_draw(u32 blit);
-s32 fe_startup_text(u32 obj);
-s32 fe_menu_screen(u32 elem);
-s32 fe_after_title_text(u32 obj);
-s32 fe_pak_check_text(u32 obj);
 s32 hud_place_counter_draw(void);
 s32 battle_stunt_hud(void);
 s32 battle_ammo_hud(void);
@@ -167,22 +167,6 @@ s32 fe_cir_draw_cb(Blit * a0)
 {
     return (s32)fe_cir_draw(nat_map_n64(a0));
 }
-s32 fe_startup_text_cb(Blit * a0)
-{
-    return (s32)fe_startup_text(nat_map_n64(a0));
-}
-s32 fe_menu_screen_cb(Blit * a0)
-{
-    return (s32)fe_menu_screen(nat_map_n64(a0));
-}
-s32 fe_after_title_text_cb(Blit * a0)
-{
-    return (s32)fe_after_title_text(nat_map_n64(a0));
-}
-s32 fe_pak_check_text_cb(Blit * a0)
-{
-    return (s32)fe_pak_check_text(nat_map_n64(a0));
-}
 s32 hud_place_counter_draw_cb(Blit * a0)
 {
     return (s32)hud_place_counter_draw();
@@ -280,17 +264,17 @@ const NatCallback nat_callbacks[] = {
     { 0x803A44FCu, (NatAnyFn)fe_cd_names },
     { 0x803A5358u, (NatAnyFn)fe_md_cheats_draw },
     { 0x803A5948u, (NatAnyFn)fe_cir_draw_cb },
-    { 0x803A6A28u, (NatAnyFn)fe_startup_text_cb },
+    { 0x803A6A28u, (NatAnyFn)fe_startup_text },
     { 0x803A6B50u, (NatAnyFn)fe_md_mode_draw },
     { 0x803A7918u, (NatAnyFn)fe_pak_draw },
     { 0x803A9EECu, (NatAnyFn)fe_md_players_draw },
     { 0x803AD57Cu, (NatAnyFn)pp_fe_records_page_cb },
-    { 0x803AE1C0u, (NatAnyFn)fe_menu_screen_cb },
-    { 0x803AE51Cu, (NatAnyFn)fe_after_title_text_cb },
+    { 0x803AE1C0u, (NatAnyFn)fe_menu_draw },
+    { 0x803AE51Cu, (NatAnyFn)fe_after_title_text },
     { 0x803AE63Cu, (NatAnyFn)fe_td_venue_box_cb },
     { 0x803AE940u, (NatAnyFn)fe_td_arrow_cb },
     { 0x803AECE4u, (NatAnyFn)fe_td_text_cb },
-    { 0x803AF744u, (NatAnyFn)fe_pak_check_text_cb },
+    { 0x803AF744u, (NatAnyFn)fe_pak_check_text },
     { 0x807E0F00u, (NatAnyFn)online_draw },
     { 0, 0 }
 };
