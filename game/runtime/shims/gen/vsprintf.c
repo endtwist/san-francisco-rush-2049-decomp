@@ -185,14 +185,22 @@ PPRet pp_thunk___round_helper(const PPArg *a)
     u8 *window = nb_load(from, n, &orig);
     u8 sign = nb_get8(a[5].v.i);
     u8 sign_in = sign;
-    s32 exponent = a[1].v.i != 0 ? (s32)nb_get_u32(a[1].v.i) : 0;
+    s32 exponent = 0;
     u8 *start = nat_round_helper(a[0].v.d, a[1].v.i != 0 ? &exponent : NULL, window + 1, window + n - 1, (u8)a[4].v.i, &sign);
+
+    /* the original reads and stores the exponent word only when the carry leaves the first digit: the word is read, and written back, only then (a pointer
+     * the carry never reaches is passed on unread); the run is made again on the real word */
+    if (a[1].v.i != 0 && exponent != 0) {
+        memcpy(window, orig, n);
+        sign = sign_in;
+        exponent = (s32)nb_get_u32(a[1].v.i);
+        start = nat_round_helper(a[0].v.d, &exponent, window + 1, window + n - 1, (u8)a[4].v.i, &sign);
+        nb_put_u32(a[1].v.i, (u32)exponent);
+    }
     r.i = from + (u32)(start - window);
     nb_store(from, window, orig, n);
     if (sign != sign_in)
         nb_put8(a[5].v.i, sign);
-    if (a[1].v.i != 0)
-        nb_put_u32(a[1].v.i, (u32)exponent);
     nb_free(window);
     free(orig);
     return r;
