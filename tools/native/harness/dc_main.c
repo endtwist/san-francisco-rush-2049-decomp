@@ -301,8 +301,7 @@ void dc_callee_leave(void) { if (g_callee_depth > 0) g_callee_depth--; }
  * runs the native function. Stubs return an integer register; the callbacks that are answered return int. */
 #define DC_NSTUB 32
 typedef void (*DcAnyFn)(void);
-__attribute__((weak)) void nat_callbacks_override_set(DcAnyFn (*of)(u32), u32 (*addr_of)(DcAnyFn)) { (void)of; (void)addr_of; }       /* native_ser.c's replaces it */
-extern __attribute__((weak)) DcAnyFn nat_callback_of(u32);
+__attribute__((weak)) void nat_callbacks_override_set(DcAnyFn (*of)(u32, DcAnyFn), u32 (*addr_of)(DcAnyFn)) { (void)of; (void)addr_of; }       /* native_ser.c's replaces it */
 static u32 g_stub_addr[DC_NSTUB]; static DcAnyFn g_stub_real[DC_NSTUB]; static int g_nstub;
 static u64 dc_stub_run(int k, u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5)
 {
@@ -327,26 +326,24 @@ static DcAnyFn const g_stub_fn[DC_NSTUB] = {
     (DcAnyFn)dc_stub_24, (DcAnyFn)dc_stub_25, (DcAnyFn)dc_stub_26, (DcAnyFn)dc_stub_27, (DcAnyFn)dc_stub_28, (DcAnyFn)dc_stub_29, (DcAnyFn)dc_stub_30, (DcAnyFn)dc_stub_31,
 };
 static int dc_has_stub(u32 a) { for (int i = 0; i < g_nstub; i++) if (g_stub_addr[i] == a) return 1; return 0; }
-static DcAnyFn dc_callback_override(u32 addr)
+static DcAnyFn dc_callback_override(u32 addr, DcAnyFn real)
 {
-    for (int i = 0; i < g_nstub; i++) if (g_stub_addr[i] == addr && !g_perturb_run) return g_stub_fn[i];
-    return NULL;
+    if (g_perturb_run || !is_answer(addr)) return NULL;
+    for (int i = 0; i < g_nstub; i++) if (g_stub_addr[i] == addr) return g_stub_fn[i];
+    if (g_nstub >= DC_NSTUB) return NULL;
+    g_stub_addr[g_nstub] = addr; g_stub_real[g_nstub] = real;
+    return g_stub_fn[g_nstub++];
 }
 static u32 dc_callback_addr_override(DcAnyFn fn)
 {
     for (int i = 0; i < g_nstub; i++) if (g_stub_fn[i] == fn) return g_stub_addr[i];
     return 0;
 }
-/* the answered addresses that are callbacks of the state get their stubs (called once the options are parsed) */
+/* the answered addresses that members of the state hold as function pointers get their stubs when the state import makes them (called once the options are parsed) */
 static void install_callback_stubs(void)
 {
-    if (nat_callback_of == NULL || dc_native_identity) return;
-    for (int i = 0; i < g_nans && g_nstub < DC_NSTUB; i++) {
-        DcAnyFn real = nat_callback_of(g_ans[i]);
-        if (!real) continue;
-        g_stub_addr[g_nstub] = g_ans[i]; g_stub_real[g_nstub] = real; g_nstub++;
-    }
-    if (g_nstub) nat_callbacks_override_set(dc_callback_override, dc_callback_addr_override);
+    if (!g_nans || dc_native_identity) return;
+    nat_callbacks_override_set(dc_callback_override, dc_callback_addr_override);
 }
 
 /* the harness's pp_unported_call: every call the function under test makes lands here (pp_prefer_ports = 0) */

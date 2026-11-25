@@ -47,10 +47,10 @@ static inline int ptrlike(u8 kind) { return kind == NAT_PTR || kind == NAT_FN; }
 static inline size_t host_size_of(const NatMember *m) { return ptrlike(m->kind) ? sizeof(void *) : (m->kind == NAT_BYTES ? 1 : m->width); }
 
 /* ------------------------------------------------------------------------------------------------- function pointers (nat_callbacks.c) */
-/* the harness (tools/native/harness/dc_main.c) answers a callback from the recording: the function pointer a member gets for the ROM address, and the address of such a pointer */
-static NatAnyFn (*nat_callback_override)(u32 rom_addr);
+/* the harness (tools/native/harness/dc_main.c) answers a callback from the recording: the function pointer a member gets for the ROM address (given the native one), and the address of such a pointer */
+static NatAnyFn (*nat_callback_override)(u32 rom_addr, NatAnyFn real);
 static u32 (*nat_callback_addr_override)(NatAnyFn fn);
-void nat_callbacks_override_set(NatAnyFn (*of)(u32 rom_addr), u32 (*addr_of)(NatAnyFn fn))
+void nat_callbacks_override_set(NatAnyFn (*of)(u32 rom_addr, NatAnyFn real), u32 (*addr_of)(NatAnyFn fn))
 {
     nat_callback_override = of;
     nat_callback_addr_override = addr_of;
@@ -58,13 +58,15 @@ void nat_callbacks_override_set(NatAnyFn (*of)(u32 rom_addr), u32 (*addr_of)(Nat
 
 NatAnyFn nat_callback_of(u32 rom_addr)
 {
-    if (nat_callback_override) {
-        NatAnyFn o = nat_callback_override(rom_addr);
+    NatAnyFn real = NULL;
+
+    for (unsigned i = 0; i < nat_ncallbacks; i++)
+        if (nat_callbacks[i].addr == rom_addr) { real = nat_callbacks[i].fn; break; }
+    if (real && nat_callback_override) {
+        NatAnyFn o = nat_callback_override(rom_addr, real);
         if (o) return o;
     }
-    for (unsigned i = 0; i < nat_ncallbacks; i++)
-        if (nat_callbacks[i].addr == rom_addr) return nat_callbacks[i].fn;
-    return NULL;
+    return real;
 }
 
 u32 nat_callback_addr(NatAnyFn fn)
