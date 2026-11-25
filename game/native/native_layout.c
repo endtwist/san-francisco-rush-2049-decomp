@@ -958,7 +958,7 @@ u32 paint_colors_rgba5551[32];
 u16 crash_explosion_textures[8];
 PakEntry pak_entries[64];
 u8 car_model_slot_ready[8];
-CarModelSlot car_model_slots[32];
+CarModelSlot car_model_slots[55];
 s8 ghost_group_size;
 race_over_t race_over;
 cheat_mines_abort_t cheat_mines_abort;
@@ -61658,14 +61658,13 @@ const NatRoot nat_roots[] = {
     { "crash_explosion_textures", (void *)crash_explosion_textures, 0x8013F380u, 8, 2, 2, -1, 3, 2 },
     { "pak_entries", (void *)pak_entries, 0x8013F390u, 64, 44, sizeof(PakEntry), 576, 0, 0 },
     { "car_model_slot_ready", (void *)car_model_slot_ready, 0x8013FE90u, 8, 1, 1, -1, 1, 1 },
-    { "car_model_slots", (void *)car_model_slots, 0x8013FE98u, 32, 24, sizeof(CarModelSlot), 567, 0, 0 },
+    { "car_model_slots", (void *)car_model_slots, 0x8013FE98u, 55, 24, sizeof(CarModelSlot), 567, 0, 0 },
     RAW(82339,8013FE9A,14),
     RAW(82353,8013FEB2,14),
     { "ghost_group_size", (void *)&ghost_group_size, 0x8013FECAu, 1, 1, 1, -1, 0, 1 },
     { "race_over", (void *)&race_over, 0x8013FECBu, 1, 9, sizeof(race_over_t), 252, 0, 0 },
     { "cheat_mines_abort", (void *)&cheat_mines_abort, 0x8013FECCu, 1, 1285, sizeof(cheat_mines_abort_t), 147, 0, 0 },
     { "pad_cur", (void *)pad_cur, 0x8013FED0u, 2, 4, sizeof(PadWord), 594, 0, 0 },
-    RAW(82367,801402B8,24),
     { "pad_edge_now", (void *)pad_edge_now, 0x801403C0u, 4, 4, 4, -1, 5, 4 },
     { "scaled_view_mtx", (void *)&scaled_view_mtx, 0x801403D8u, 1, 64, sizeof(Mtx4F), 552, 0, 0 },
     { "cheat_invisible_car", (void *)&cheat_invisible_car, 0x80140418u, 1, 1, 1, -1, 0, 1 },
@@ -65151,7 +65150,7 @@ const NatRoot nat_roots[] = {
     RAW(2923420,807E0244,8),
     RAW(2923428,807E0274,4),
 };
-const unsigned nat_nroots = 4603;
+const unsigned nat_nroots = 4602;
 const NatHeapType nat_heap_types[] = {
     { 28, 668 },
     { 128, 734 },

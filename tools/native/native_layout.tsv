@@ -956,7 +956,7 @@ root	paint_colors_rgba5551		0x8013F300	0	4	32	4	be	u32				4
 root	crash_explosion_textures		0x8013F380	0	2	8	2	be	u16				1
 root	pak_entries		0x8013F390	0	44	64	44	be	struct	PakEntry			
 root	car_model_slot_ready		0x8013FE90	0	1	8	1	be	u8				2
-root	car_model_slots		0x8013FE98	0	24	32	24	be	struct	CarModelSlot			
+root	car_model_slots		0x8013FE98	0	24	55	24	be	struct	CarModelSlot			
 root	ghost_group_size		0x8013FECA	0	1	1	1	be	s8				3
 root	race_over		0x8013FECB	0	9	1	9	be	struct	race_over_t			
 root	cheat_mines_abort		0x8013FECC	0	1285	1	1285	be	struct	cheat_mines_abort_t			

@@ -10117,7 +10117,7 @@ extern u32 paint_colors_rgba5551[32];
 extern u16 crash_explosion_textures[8];
 extern PakEntry pak_entries[64];
 extern u8 car_model_slot_ready[8];
-extern CarModelSlot car_model_slots[32];
+extern CarModelSlot car_model_slots[55];
 extern s8 ghost_group_size;
 extern race_over_t race_over;
 extern cheat_mines_abort_t cheat_mines_abort;
