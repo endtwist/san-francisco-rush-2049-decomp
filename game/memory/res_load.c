@@ -23,8 +23,8 @@
 
 void pp_res_load(s32 index);
 void pp_res_slot_fixup(s32 slot, s32 first);
-s32 bsp_lzss(u32 rom, void *dst);                  /* game/boot/boot_spine.c (0x80002660) */
-s32 bsp_inflate(u32 rom, void *dst, u32 alloc);    /* game/boot/boot_spine.c (0x800026C0) */
+s32 bsp_lzss(u32 rom, void *dst);                  /* game/boot/boot_spine.c: the LZSS decoder of the boot code */
+s32 bsp_inflate(u32 rom, void *dst, u32 alloc);    /* game/boot/boot_spine.c: the DEFLATE decoder of the boot code */
 
 void pp_res_load(s32 index)
 {
