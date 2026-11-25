@@ -151,6 +151,9 @@ void gcb_boot_quickstart(int venue, int car);
 int  gcb_boot_start(const char *resources_dir);
 int  gcb_booted(void);
 long gcb_boot_tick(void);
+/* wait (at most ms) until the game has reached VI field `field` (its retrace of that field); 1 when it has. The fixed step (RUSH_SHOT,
+ * RUSH_FIXEDSTEP, RUSH_AUTOPILOT) grants a field only once the game has run the previous one, so frame N is field N */
+int gcb_boot_wait_field(long field, int ms);
 void gcb_boot_info(GcbBootInfo *out);
 /* Optional extra, NOT original behaviour (off by default; ):
  * "Show EXIT GAME" enables the MAIN MENU's hidden row 9 (enable-table byte

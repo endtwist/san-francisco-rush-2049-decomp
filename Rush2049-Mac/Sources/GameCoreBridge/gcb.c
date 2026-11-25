@@ -187,6 +187,7 @@ static int bh_retrace(void *u, u32 field)
     (void)u;
     pthread_mutex_lock(&g_bm);
     g_boot_field_now = field;
+    pthread_cond_broadcast(&g_bc);   /* gcb_boot_wait_field waits for the field */
     while (!g_boot_stop && (long)field >= g_boot_granted) pthread_cond_wait(&g_bc, &g_bm);
     int stop = g_boot_stop;
     pthread_mutex_unlock(&g_bm);
@@ -328,6 +329,19 @@ long gcb_boot_tick(void)
     pthread_cond_broadcast(&g_bc);
     pthread_mutex_unlock(&g_bm);
     return f;
+}
+int gcb_boot_wait_field(long field, int ms)
+{
+    struct timespec dl;
+    clock_gettime(CLOCK_REALTIME, &dl);
+    dl.tv_sec += ms / 1000; dl.tv_nsec += (long)(ms % 1000) * 1000000L;
+    if (dl.tv_nsec >= 1000000000L) { dl.tv_sec++; dl.tv_nsec -= 1000000000L; }
+    pthread_mutex_lock(&g_bm);
+    int rc = 0;
+    while (g_boot_alive && !g_boot_stop && (long)g_boot_field_now < field && rc == 0) rc = pthread_cond_timedwait(&g_bc, &g_bm, &dl);
+    int ok = (long)g_boot_field_now >= field;
+    pthread_mutex_unlock(&g_bm);
+    return ok;
 }
 void gcb_boot_info(GcbBootInfo *o)
 {

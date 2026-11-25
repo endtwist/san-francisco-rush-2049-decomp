@@ -129,6 +129,7 @@ class Game {
                 }
             }
             gcb_set_pad(0, pad.buttons, pad.sx, pad.sy)
+            if fixedStep { _ = gcb_boot_wait_field(Int(bi.granted), 2000) }   // reproducible runs: the game has run every granted field
             gcb_boot_tick()
             Rumble.shared.update(gcb_rumble(0) != 0)   // Rumble Pak motor -> controller haptics
             if quickStart && !lapsApplied && gcb_game_state() == 0x00200000 {
@@ -183,6 +184,7 @@ final class Screenshotter {
     var view: MTKView?
     var overlay: NSView?
     var pending: String? = nil
+    private var pendingField = 0
     private var frames = 0
     private var shots: [(Int, String)] = []
     private var quitAfter = false
@@ -205,6 +207,8 @@ final class Screenshotter {
         if let i = shots.firstIndex(where: { $0.0 == frames }) {
             pending = shots[i].1
             shots.remove(at: i)
+            var bi = GcbBootInfo(); gcb_boot_info(&bi)
+            pendingField = Int(bi.field)   // the VI field the game has reached: frames run ahead of it when the game thread lags
         }
     }
 
@@ -226,7 +230,7 @@ final class Screenshotter {
         guard let img = ctx.makeImage() else { return }
         let rep = NSBitmapImageRep(cgImage: img)
         try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
-        FileHandle.standardError.write(Data("[shot] \(path)\n".utf8))
+        FileHandle.standardError.write(Data("[shot] \(path) frame \(frames) game field \(pendingField)\n".utf8))
         if quitAfter && shots.isEmpty { DispatchQueue.main.async { NSApp.terminate(nil) } }
     }
 }
