@@ -20,6 +20,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "native/nat_host.h"
+#include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
 
 _Static_assert(sizeof(CarModelBuf) == 512, "CarModelBuf is the 256-colour palette");
@@ -64,18 +65,21 @@ static u16 grey_of(u16 color)
     return (u16)(((value << 8) & 63488) | ((value << 3) & 1984) | ((value >> 2) & 62) | 1);
 }
 
-/* Sets the ready flag of slot `index`: car_model_slot_ready holds eight of them; slots 8 and 9 are the flag members of the first record of
- * car_model_slots (the flags are one run of bytes). */
+/* Sets the ready flag of slot `index`. The flags are one run of bytes: car_model_slot_ready holds the first eight and the run goes on through the records
+ * of car_model_slots (24 bytes each, the flag members first, then bytes no member holds, then the palette handle), so an index of 8 or more is a byte of
+ * those records, written where the run puts it (a slot of the cars of a race, up to 28, reaches the second record's palette handle). A byte the model
+ * does not map has no member to write: it is written through the state's residue (nt_wr8). An index outside the records is a fault. */
+#define READY_RECORD_N64 24
+#define READY_RECORD_COUNT 32
 static void ready_flag_set(s32 index)
 {
-    if (index >= 0 && index < 8)
+    if (index >= 0 && index < 8) {
         car_model_slot_ready[index] = 1;
-    else if (index == 8)
-        car_model_slots[0].flag = 1;
-    else if (index == 9)
-        car_model_slots[0].flag1 = 1;
-    else if (index < 0)
-        pp_fault("car_paint_palette_build: slot index below the table", (u32)index);
+        return;
+    }
+    if (index < 0 || index >= 8 + READY_RECORD_N64 * READY_RECORD_COUNT)
+        pp_fault("car_paint_palette_build: slot index outside the flag run", (u32)index);
+    nt_wr8(nat_map_n64(car_model_slot_ready) + (u32)index, 1);
 }
 
 /* The palette the file holds (NlPalette.colors, big-endian halfwords) is read into a local array, the colours are changed there, and the
