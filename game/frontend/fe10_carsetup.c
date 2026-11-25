@@ -16,11 +16,11 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/profile_types.h"
+#include "native/nat_profile_view.h"
 
 /* callee ports: the native functions of their files, called directly */
 Xform *pp_xform_alloc(void);
-void pp_init_state_begin(const ProfileOwner *owner);
+void init_state_begin(void);   /* modes/init_state_begin.c: init_state_begin with the current player's profile */
 void viewport_fullscreen_set(void);
 s32 split_views_setup_2p_full_width(s32 count);
 void pp_car_slots_shuffle_load(s32 force);
@@ -66,9 +66,20 @@ void fe_car_rows_setup(s32 player);
 /* the unit matrix every transform of the screen starts from */
 static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
-static const ProfileOwner *profile_owner(const PlayerRec *rec)
+/* the car and the colour of the current mode block of the player's profile, read through the profile chain the handle leads to
+ * (default_car_t -> ProfileSlot -> ProfileData -> ProfileBlock, nat_profile_view_of) */
+static u8 profile_car(const PlayerRec *rec)
 {
-    return (const ProfileOwner *)rec->profile;
+    ProfileView view;
+
+    return pp_profile_car_get(nat_profile_view_of(&view, rec->profile));
+}
+
+static u8 profile_colour(const PlayerRec *rec)
+{
+    ProfileView view;
+
+    return pp_profile_colour_get(nat_profile_view_of(&view, rec->profile));
 }
 
 static ProfileRef *profile_ref(const PlayerRec *rec)
@@ -162,7 +173,7 @@ void fe_car_setup(void)
     }
     for (i = 0; i < XFORMS; i++)
         owner_table_set(i, pp_xform_alloc());
-    pp_init_state_begin(current_player < 4 ? (const ProfileOwner *)NAT_AT(players, current_player).profile : NULL);
+    init_state_begin();
     padkind[0] = 0;
     padkind_1 = 0;
     padkind_2 = 0;
@@ -277,7 +288,7 @@ void fe_car_setup(void)
                 }
             }
             /* the player's car: stepped down (0 -> 12) until it is unlocked */
-            car_choice[p] = (s8)pp_profile_car_get(profile_owner(rec));
+            car_choice[p] = (s8)profile_car(rec);
             if (pp_unl_car_unlocked(p, (s32)car_choice[p]) == 0) {
                 do {
                     s32 v = car_choice[p];
@@ -340,7 +351,7 @@ void fe_car_setup(void)
             if (game_mode == 6) {
                 rec->active = 6;
             } else {
-                u32 colour = pp_profile_colour_get(profile_owner(rec));
+                u32 colour = profile_colour(rec);
 
                 rec->active = (u8)colour;
                 if (pp_unl_trans_unlocked(p, (s32)(colour & 0xFFu)) == 0) {
