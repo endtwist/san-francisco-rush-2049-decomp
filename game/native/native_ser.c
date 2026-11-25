@@ -227,20 +227,6 @@ void nat_foreign_remove(const void *host)
         if (g_for[i].host == host) { g_for[i] = g_for[--g_nfor]; fdata_rebuild(); return; }
 }
 
-/* the bytes [n64, n64 + len) stop holding records: every entry that lies wholly inside the range leaves the map (the owner's host stays the owner's;
- * a later nat_foreign_remove of it is a no-op) */
-void nat_foreign_free_range(u32 n64, u32 len)
-{
-    u32 lo = PHYS(n64), hi = lo + len;
-    int changed = 0;
-    for (u32 i = 0; i < g_nfor; ) {
-        u32 a = PHYS(g_for[i].n64);
-        if (len && a >= lo && a + g_for[i].size <= hi) { g_for[i] = g_for[--g_nfor]; changed = 1; }
-        else i++;
-    }
-    if (changed) fdata_rebuild();
-}
-
 static int foreign_is_map(const NatForeign *f) { return f->map; }
 
 /* the smallest registered run that is not a pointer-only ("map") entry: the entries that hold bytes */

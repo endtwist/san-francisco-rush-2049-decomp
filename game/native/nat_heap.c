@@ -29,7 +29,6 @@ void nat_heap_payload_release(u32 addr, u32 size)
         free_hooks[i](addr, size);
     }
     nat_obj_free_range(addr, size);
-    nat_foreign_free_range(addr, size);
 }
 
 /* the N64 address a block header stands at: the heap hands out N64 addresses, so a block's place in the address space is part of its state */
