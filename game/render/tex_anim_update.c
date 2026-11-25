@@ -10,53 +10,40 @@
  * and the object's image address is set from the frame table, with tex_dl_set_image, or its commands pointer when flag 0x8000000 is set. Records
  * using the static frame table are skipped when that flag is zero and the track number is 0 to 5.
  *
- * The animation tables belong to the resource loaders (they own the arrays and register them with nat_foreign_add); the records here are native
- * structs, fields in host order. The u32 words are handles to other loader objects (a palette, a display list, a frame table, a texture): they are
- * resolved with nat_map_host when used and handed on as they are to the callees that take the address.
+ * The rows and sequences are the TexAnimRow and TexSequence records tex_anim_init made at the addresses of the track data's lists (20 bytes
+ * apart; a list ends at a row with no name or a sequence with no frames), the frames TexItem records (the texture they name and its output word:
+ * an image address or the image command's value), the textures NlTexture records of the loaded banks. The palette and the display list of a row
+ * are the addresses in its data word, resolved with nat_map_host (the palette) or handed on to tex_dl_scroll_at.
  *
  * ROM: 0x800BD2C8 (1884 bytes)
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat.h"
+#include "native/loaders/nl_objs.h"
 
 void tex_dl_scroll_at(u32 commands, s32 x, s32 y, s32 right, s32 bottom);   /* render/tex_dl_scroll.c */
 void tex_dl_set_image_at(u32 addr, u32 value);                                /* render/tex_dl_set_image.c */
 
-/* The records of the animation tables: native structs, fields in host order. */
-typedef struct PaletteAnimation {
-    u32 owner;         /* the texture object the palette belongs to; 0 ends the list */
-    s16 first;
-    s16 last;
-    s8 step;
-    u8 action;
-    s16 ticks;
-    f32 delay;
-    u32 data;          /* the palette (u16 entries), or the texture's display list for actions 9 and 10 */
-} PaletteAnimation;
+#define ROW_SIZE 20u     /* a palette animation row of tex_anim_table[track] (TexAnimRow) */
+#define SEQ_SIZE 20u     /* a flipbook sequence of tex_flipbook_table[track] (TexSequence) */
+#define ITEM_SIZE 12u    /* a frame of a sequence (TexItem) */
 
-typedef struct ObjectAnimation {
-    s16 count;         /* frames; 0 ends the list */
-    s16 object_index;  /* the frame whose object is changed */
-    s16 direction;
-    s16 index;
-    f32 delay;
-    f32 interval;
-    u32 frames;
-} ObjectAnimation;
+/* the records tex_anim_init made at the addresses of the track data's lists (nat_obj_at: the object there is returned) */
+static TexAnimRow *row_at(u32 first, s32 k)
+{
+    return (TexAnimRow *)nat_obj_at(NAT_SID_TexAnimRow, first + (u32)k * ROW_SIZE);
+}
 
-typedef struct AnimationFrame {
-    u32 _pad_0x0;
-    u32 object;
-    u32 commands;
-} AnimationFrame;
+static TexSequence *seq_at(u32 first, s32 k)
+{
+    return (TexSequence *)nat_obj_at(NAT_SID_TexSequence, first + (u32)k * SEQ_SIZE);
+}
 
-typedef struct ObjectView {
-    u32 raw_0[6];
-    u32 commands;
-    u32 flags;
-    u32 raw_20[2];
-} ObjectView;
+static TexItem *item_at(const TexSequence *seq, s32 i)
+{
+    return (TexItem *)nat_obj_at(NAT_SID_TexItem, nat_map_n64(seq->items) + (u32)i * ITEM_SIZE);
+}
 
 #define STATIC_FRAMES static_flipbook_frames   /* the static frame table the first six tracks use (the animation records hold its address) */
 
@@ -64,23 +51,27 @@ typedef struct ObjectView {
  * (frame index, and the object's commands or image). */
 void tex_anim_update(void)
 {
-    PaletteAnimation *pa;
-    ObjectAnimation *oa;
+    TexAnimRow *pa;
+    TexSequence *oa;
+    u32 first;
+    s32 k;
     u16 saved;
     s32 i;
     s32 offset;
 
     if ((gstate & 8) && !expansion_pak)
         return;
-    pa = (PaletteAnimation *)nat_map_host(NAT_AT(tex_anim_table, track_index).row);
-    if (pa != NULL && pa->owner != 0) {
+    first = NAT_AT(tex_anim_table, track_index).row;
+    k = 0;
+    pa = first != 0 ? row_at(first, k) : NULL;
+    if (pa != NULL && pa->name != NULL) {
         do {
-            pa->delay = pa->delay - tick_dt;
-            if (!(pa->delay > 0.0f)) {
+            pa->time = pa->time - tick_dt;
+            if (!(pa->time > 0.0f)) {
                 u16 *palette = (u16 *)nat_map_host(pa->data);
 
-                pa->delay = pa->delay + (f32)pa->ticks * 0.0333333f;
-                switch ((s32)pa->action) {
+                pa->time = pa->time + (f32)pa->ticks * 0.0333333f;
+                switch ((s32)(u8)pa->kind) {
                 case 0:
                     i = pa->last;
                     saved = palette[i];
@@ -116,22 +107,22 @@ void tex_anim_update(void)
                     palette[pa->first + 2] = 1985;
                     palette[pa->first + 1] = 10561;
                     palette[pa->first] = 10241;
-                    pa->action = 5;
-                    pa->delay = 10.0f;
+                    pa->kind = 5;
+                    pa->time = 10.0f;
                     break;
                 case 5:
                     palette[pa->first + 2] = 321;
                     palette[pa->first + 1] = 65473;
                     palette[pa->first] = 10241;
-                    pa->action = 4;
-                    pa->delay = 0.5f;
+                    pa->kind = 4;
+                    pa->time = 0.5f;
                     break;
                 case 4:
                     palette[pa->first + 2] = 321;
                     palette[pa->first + 1] = 10561;
                     palette[pa->first] = 63489;
-                    pa->action = 6;
-                    pa->delay = 10.5f;
+                    pa->kind = 6;
+                    pa->time = 10.5f;
                     break;
                 case 7:
                     if (pa->step < 10) {
@@ -177,38 +168,41 @@ void tex_anim_update(void)
                     break;
                 }
             }
-            pa++;
-        } while (pa->owner != 0);
+            pa = row_at(first, ++k);
+        } while (pa->name != NULL);
     }
-    oa = (ObjectAnimation *)nat_map_host(NAT_AT(tex_flipbook_table, track_index).sequence);
+    first = NAT_AT(tex_flipbook_table, track_index).sequence;
+    k = 0;
+    oa = first != 0 ? seq_at(first, k) : NULL;
     if (oa != NULL && oa->count != 0) {
         do {
-            if (!(!expansion_pak && track_index >= 0 && track_index < 6 && oa->frames == nat_map_n64(&STATIC_FRAMES[0]))) {
-                oa->delay = oa->delay - tick_dt;
-                if (oa->delay <= 0.0f) {
-                    AnimationFrame *frames;
-                    ObjectView *object;
+            if (!(!expansion_pak && track_index >= 0 && track_index < 6 && nat_map_n64(oa->items) == nat_map_n64(&STATIC_FRAMES[0]))) {
+                oa->time = oa->time - tick_dt;
+                if (oa->time <= 0.0f) {
+                    NlTexture *texture;
+                    const TexItem *frame;
 
-                    oa->delay = oa->interval;
+                    oa->time = oa->default_time;
                     if (oa->direction) {
-                        oa->index = (s16)(oa->index + 1);
-                        if (oa->index >= oa->count)
-                            oa->index = 0;
+                        oa->current = (s16)(oa->current + 1);
+                        if (oa->current >= oa->count)
+                            oa->current = 0;
                     } else {
-                        oa->index = (s16)(oa->index - 1);
-                        if (oa->index < 0)
-                            oa->index = (s16)(oa->count - 1);
+                        oa->current = (s16)(oa->current - 1);
+                        if (oa->current < 0)
+                            oa->current = (s16)(oa->count - 1);
                     }
-                    frames = (AnimationFrame *)nat_map_host(oa->frames);
-                    object = (ObjectView *)nat_map_host(frames[nat_index(oa->object_index, 1024, __LINE__)].object);
-                    /* the frame index is kept below the frame count by the wrap above; a stored index outside the table is a fault, not a read past it */
-                    if (object->flags & 134217728)
-                        object->commands = frames[nat_index(oa->index, oa->count, __LINE__)].commands;
+                    /* the texture of frame `maximum` (the one the sequence changes) takes the output of the current frame: its image pointer when
+                     * bit 27 of its flags is set, else the image command of its display list */
+                    texture = (NlTexture *)nat_map_host(item_at(oa, oa->maximum)->resource);
+                    frame = item_at(oa, oa->current);
+                    if (texture->flags & 134217728)
+                        texture->image = (u8 *)nat_map_host(frame->output);
                     else
-                        tex_dl_set_image_at(object->commands, frames[nat_index(oa->index, oa->count, __LINE__)].commands);
+                        tex_dl_set_image_at(nat_map_n64(texture->image), frame->output);
                 }
             }
-            oa++;
+            oa = seq_at(first, ++k);
         } while (oa->count != 0);
     }
 }

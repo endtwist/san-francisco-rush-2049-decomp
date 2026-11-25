@@ -7,7 +7,7 @@
  * the text margin setting is an extra pixel margin.
  *
  * ROM: 0x800BE7BC (484 bytes)
- * The text functions are the typed pp_text_* ones. The ellipsis is the string in debris_accel (a model member typed f32; its bytes are the string).
+ * The text functions are the typed pp_text_* ones. The ellipsis is the text root ellipsis_text ("...", after the three debris_accel floats).
  *
  */
 #include "frontend/text_native.h"
@@ -26,7 +26,7 @@ void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth)
     s32 len;
     s32 room;
     u8 *p;
-    const u8 *ellipsis = (const u8 *)&debris_accel[3];
+    const u8 *ellipsis = ellipsis_text;
 
     memset(buf, 0, sizeof buf);
     width = pp_text_width(src, -1);
