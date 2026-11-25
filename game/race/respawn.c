@@ -407,7 +407,7 @@ void race_respawn_place(Car *car)
                     node_point(node2, idx2, &x, &y, &z);
                     place_at(car, x, y, z);
                     if (!mode_is3(game_mode, 1, 6, 4)) {
-                        s32 lim = cp_second_point(&NAT_AT(checkpoints, car->next_cp), node2);
+                        s32 lim = cp_node_window(car->next_cp, node2);
 
                         if (lim >= 0 && !(idx2 < lim)) checkpoint(car);
                     }
