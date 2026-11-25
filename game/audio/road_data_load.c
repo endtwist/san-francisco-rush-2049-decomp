@@ -20,8 +20,8 @@
  * (so each pointer word is the address the original had, and the blob's bytes stay its own) and leave it when the blob's heap block is freed or
  * the next track is decoded. The blob still gets the words the original wrote into it (each branch record's point-run address, the links that
  * road_graph_link_build found); the typed tables are what the game reads. A position in the blob is a u32 only inside this file, where the format
- * stores it. road_graph_link_build takes typed arguments (the road branches with their point lists and the route points). track_bounds_compute
- * gathers its own vertices and ranges from the state and stores the bounds in the state's members.
+ * stores it. road_graph_link_build links the branch records of the table in place (a RoadView of them, with the main road's points).
+ * track_bounds_compute reads the tables itself and stores the bounds in the state's members.
  *
  * ROM: 0x800BAAA0 (696 bytes)
  * ROM: 0x800B93A8 (920 bytes)  gate_path_lengths_compute
@@ -41,15 +41,15 @@
 #include "native/nat_track_u6.h"
 #include "track_blob.h"
 void pp_gate_cross_indices_update(s16 mode);
-void road_graph_link_build(RoadView *road, const RoadPointV *route);   /* physics/road_graph_link_build.c */
-void track_bounds_compute(void);                                       /* track/track_bounds_compute.c: gathers the vertices and the ranges itself */
+void road_graph_link_build(RoadView *road, const RoadPoint *route);    /* physics/road_graph_link_build.c */
+void track_bounds_compute(void);                                       /* track/track_bounds_compute.c: reads the road tables itself */
 
 #define ROAD_SECTION_OFFSET 812   /* the road section follows the checkpoint section of the track blob */
 #define BRANCH_RECORD 16u          /* bytes of a branch record in the blob */
 #define POINT_RECORD 6u            /* bytes of a road point (three s16) */
 #define ROUTE_RECORD 8u            /* bytes of a route point (three s16, the speed byte, the type byte) */
 #define ROUTES 4
-#define ROUTE_POINTS_MAX 2048u     /* route points a list can hold (the longest list of the route resources has 1400) */
+#define ROUTE_POINTS_MAX ROUTE_LIST_POINTS   /* route points a list can hold (nat_track_b6.h) */
 #define BRANCHES_MAX ((u32)(sizeof road_tables.branches.b / sizeof road_tables.branches.b[0]))
 #define POINTS_MAX ((u32)(sizeof road_tables.points.pts / sizeof road_tables.points.pts[0]))
 
@@ -173,63 +173,17 @@ static void road_tables_decode(u32 branches_at, u32 points_at)
     road_graph.branches = count > 0 ? &road_tables.branches : NULL;
 }
 
-/* ---- typed views of the road tables, for road_graph_link_build */
-
-/* the road branches of road_graph with their point runs (RoadPointV copies of the RoadPoint runs), as the road view of road_graph_link_build;
- * road_view_free releases it */
-static void road_view_read(RoadView *view)
-{
-    s32 i, k;
-
-    view->count = road_graph.branch_count;
-    view->branch = (RoadBranchV *)calloc((size_t)(view->count > 0 ? view->count : 1), sizeof(RoadBranchV));
-    for (i = 0; i < view->count; i++) {
-        const RoadBranch *from = &road_graph.branches->b[nat_idx(i, BRANCHES_MAX)];
-        RoadBranchV *branch = &view->branch[i];
-        RoadPointV *points = (RoadPointV *)calloc((size_t)(from->num > 0 ? from->num : 1), sizeof *points);
-
-        branch->type = from->type;
-        branch->next = from->next;
-        branch->next_pos = from->next_pos;
-        branch->prev = from->prev;
-        branch->prev_pos = from->prev_pos;
-        branch->section = from->section;
-        branch->num_points = from->num;
-        for (k = 0; k < from->num; k++) {
-            points[k].x = from->pts[k].x;
-            points[k].y = from->pts[k].y;
-            points[k].z = from->pts[k].z;
-        }
-        branch->points = points;
-    }
-}
-
-static void road_view_free(RoadView *view)
-{
-    s32 i;
-
-    for (i = 0; i < view->count; i++)
-        free((void *)view->branch[i].points);
-    free(view->branch);
-}
-
-/* the links and the section that road_graph_link_build found, back into the branch records: the typed table, and the blob's records as the
- * original wrote them (at the address the branches pointer names) */
+/* the links and the section that road_graph_link_build found, into the blob's branch records as the original wrote them (at the address the
+ * branches pointer names) */
 static void road_links_store(const RoadView *view)
 {
     u32 at = view->count > 0 ? nat_map_n64(road_graph.branches) : 0;
     s32 i;
 
     for (i = 0; i < view->count; i++) {
-        const RoadBranchV *branch = &view->branch[i];
-        RoadBranch *to = &road_graph.branches->b[nat_idx(i, BRANCHES_MAX)];
+        const RoadBranch *branch = &view->branch[i];
         u32 record = at + BRANCH_RECORD * (u32)i;
 
-        to->next = branch->next;
-        to->next_pos = branch->next_pos;
-        to->prev = branch->prev;
-        to->prev_pos = branch->prev_pos;
-        to->section = branch->section;
         track_blob_put_u8(record + 1u, (u8)branch->next);
         track_blob_put_s16(record + 2u, (s16)branch->next_pos);
         track_blob_put_u8(record + 4u, (u8)branch->prev);
@@ -238,28 +192,16 @@ static void road_links_store(const RoadView *view)
     }
 }
 
-/* links the road graph of the state: the branches of road_graph with their point runs, the route points of route_pts (map_net of them) */
+/* links the road graph of the state in place: the branch records of road_graph, the main road's points (the first map_net of route_pts) */
 static void road_links_build(void)
 {
-    RoadPointV *route = (RoadPointV *)calloc((size_t)(map_net > 0 ? map_net : 1), sizeof *route);
-    RoadView road;
-    s32 i;
+    RoadView road = road_view();
 
-    for (i = 0; i < map_net; i++) {
-        const RoadPoint *point = &route_pts->pts[nat_idx(i, POINTS_MAX)];
-
-        route[i].x = point->x;
-        route[i].y = point->y;
-        route[i].z = point->z;
-    }
-    road_view_read(&road);
-    road_graph_link_build(&road, route);
+    road_graph_link_build(&road, route_pts->pts);
     road_links_store(&road);
-    road_view_free(&road);
-    free(route);
 }
 
-/* the track bounds of the loaded vertices: the callee gathers its vertices and ranges from the state and stores the bounds there */
+/* the track bounds of the loaded vertices: the callee reads the point table and the branch runs and stores the bounds in the state */
 static void track_bounds_update(void)
 {
     track_bounds_compute();

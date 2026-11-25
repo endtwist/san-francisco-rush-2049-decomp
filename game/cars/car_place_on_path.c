@@ -6,8 +6,8 @@
  * checkpoint table, slots in the order 0, 2, 1, 3) and builds a normalised heading matrix. Otherwise it uses the track point of the car's current
  * section. mode 2 restores the saved position and saved speed. Other modes do nothing. The callbackFlag argument is not used.
  *
- * The car is a Car record; the route block and the route set of the player's path are RoadPointV lists (native/nat_track_b6.h); car_orient_on_path and
- * path_nearest_point_set work on those lists and the car. The members used: position resurrect_pos_x (3 floats), matrix resurrect_uvs_00
+ * The car is a Car record; the points are read in place from road_data_load's tables (the point table and the route list of the player's path,
+ * native/nat_track_b6.h), as car_orient_on_path and path_nearest_point_set do. The members used: position resurrect_pos_x (3 floats), matrix resurrect_uvs_00
  * (9 floats), speed resurrect_velocity, saved speed clock, saved position reckonRWR, player slot, current section last_cp, next section next_cp.
  *
  * ROM: 0x800C4F68  car_place_on_path_model
@@ -16,19 +16,15 @@
 void mat3_copy(const f32 *src, f32 *dst);
 f32 pp_vec3_normalize(f32 *v);
 void car_path_point_from_section(s16 index);
-void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPointV *route_pts, const RoadPointV *route_set, const RoadView *road);   /* camera/car_orient_on_path.c */
-void path_nearest_point_set(Car *state, s16 selector, s16 point, const RoadPointV *ref, const RoadPointV *search);   /* track/path_nearest_point_set.c */
+void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3]);   /* camera/car_orient_on_path.c */
+void path_nearest_point_set(Car *state, s16 selector, s16 point);     /* track/path_nearest_point_set.c */
 
-#define ROUTE_PTS_N 2048    /* capacity of the route block's point list (RoutePtsBlock: the main road and the branch runs, up to 1891 points in the route resources) */
-#define ROUTE_SET_N 2048    /* capacity of a route set's point list (road_data_load's route tables; the longest list of the route resources has 1400 points) */
+void car_place_on_path(s16 mode, Car *state, s32 callbackFlag);
 
-void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV *route_pts, const RoadPointV *route_set);
-
-void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV *route_pts, const RoadPointV *route_set)
+void car_place_on_path(s16 mode, Car *state, s32 callbackFlag)
 {
     f32 *position = &state->resurrect_pos_x;
     f32 *matrix = &state->resurrect_uvs_00;
-    RoadView no_road = { 0, NULL };   /* car_orient_on_path reads the road descriptors only for a path of the arena (path >= 0) */
     static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the data table */
     s32 i;
     s32 index;
@@ -37,9 +33,9 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
     if (mode == 0) {
         if (gstate & 8) {
             const CarData *player;
-            const RoadPointV *p;
+            const NlRoutePt8 *p;
 
-            car_orient_on_path(1, (s32)debug_spawn_section, -1, (f32 (*)[3])matrix, route_pts, NULL, &no_road);
+            car_orient_on_path(1, (s32)debug_spawn_section, -1, (f32 (*)[3])matrix);
             for (i = cp_hdr.count - 1; i >= 0; i--) {
                 if (debug_spawn_section >= checkpoints[nat_idx(i, 10)].node) {
                     state->last_cp = (s16)i;
@@ -51,9 +47,9 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
                     break;
                 }
             }
-            path_nearest_point_set(state, (s16)-1, debug_spawn_section, route_pts, route_set);
+            path_nearest_point_set(state, (s16)-1, debug_spawn_section);
             player = &game_car[nat_idx(state->slot, 6)];
-            p = &route_set[nat_idx((s16)((u32)player->nav_point >> 16), ROUTE_SET_N)];
+            p = route_list_point((s16)((u32)player->route >> 16), (s16)((u32)player->nav_point >> 16));
             position[0] = (f32)p->x;
             position[1] = (f32)p->y;
             position[2] = (f32)p->z;
@@ -78,12 +74,12 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
             pp_vec3_normalize(matrix);
             car_path_point_from_section(state->slot);
         } else {
-            const RoadPointV *p = &route_pts[nat_idx(checkpoints[nat_idx(state->last_cp, 10)].node, ROUTE_PTS_N)];
+            const RoadPoint *p = road_point(checkpoints[nat_idx(state->last_cp, 10)].node);
 
             position[0] = (f32)p->x;
             position[1] = (f32)p->y;
             position[2] = (f32)p->z;
-            car_orient_on_path(1, (s32)checkpoints[nat_idx(state->last_cp, 10)].node, -1, (f32 (*)[3])matrix, route_pts, NULL, &no_road);
+            car_orient_on_path(1, (s32)checkpoints[nat_idx(state->last_cp, 10)].node, -1, (f32 (*)[3])matrix);
             car_path_point_from_section(state->slot);
         }
         state->resurrect_velocity = 0.0f;
@@ -93,21 +89,4 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
         position[2] = state->reckonRWR[2];
         state->resurrect_velocity = state->clock;
     }
-}
-
-_Static_assert(sizeof(RoadPoint) == sizeof(RoadPointV), "RoadPoint and RoadPointV are the same three halfwords");
-
-/* car_place_on_path with the route tables the model holds: the route block (route_pts->pts, read in place) and, in mode 0 of an attract race, the route set
- * of the car's path (the loader owns that array as a run of 8-byte records behind routes[k].points: gathered into a typed point list and released after the call). */
-void car_place_on_path_model(s16 mode, Car *state, s32 callbackFlag);
-
-void car_place_on_path_model(s16 mode, Car *state, s32 callbackFlag)
-{
-    const RoadPointV *rpts = (const RoadPointV *)route_pts->pts;
-    RoadPointV *set = NULL;
-
-    if (mode == 0 && (gstate & 8))
-        set = nt_get_points_stride(nt_points_addr(routes[nat_idx((s16)((u32)game_car[nat_idx(state->slot, 6)].route >> 16), 4)].points), ROUTE_SET_N, 8);
-    car_place_on_path(mode, state, callbackFlag, rpts, set);
-    free(set);
 }

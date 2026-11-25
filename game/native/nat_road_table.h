@@ -10,8 +10,7 @@
  * is the import of the word: a token, or, where the blob lies in an untyped run of the model, a pointer into the run's raw bytes (big-endian words
  * a RoadPoint must not be read from); the object is made for it.
  *
- * The point lists behind RoadBranch.pts are separate heap blocks, so a function that walks one gathers it from the state by its address
- * (nat_thunk_b6.h: nt_get_points); only the two blocks above are objects.
+ * The point runs behind RoadBranch.pts lie in the point table route_pts names (road_data_load's RoutePtsBlock).
  */
 #ifndef NAT_ROAD_TABLE_H
 #define NAT_ROAD_TABLE_H

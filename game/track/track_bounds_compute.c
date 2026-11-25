@@ -4,72 +4,59 @@
  * Sets the minimum (s16 x, y, z) to 32767 and the maximum to -32767, then folds in every vertex of the
  * track's vertex array that is eligible: its index is below the vertex selection's primary count (map_net),
  * or it lies in one of the road descriptors' point ranges whose kind is 1. A descriptor's range is `count`
- * vertices from its `points`, which names a place in the vertex array: the typed parameter holds it as the
- * first vertex index and the count.
+ * vertices from its `points`, which names a place in the vertex array.
  *
- * The vertex array, the ranges and the two bounds are typed parameters of the step (vertex_bounds_find);
- * track_bounds_compute() (the ROM function takes no argument) gathers the vertices and the ranges from the
- * loaded track and stores the bounds in the model's members: the minimum in map_min (x), track_bounds.min_y
- * and map_min_z (z), the maximum in map_max (x), track_bounds.max_y and map_z_bounds.map_max_z (z).
+ * The vertex array is track_vertex_table (road_data_load's point table, three s16 per point) and the descriptors are the branch records of
+ * road_graph (road_view), whose runs are places in that array: vertex i is in a run when its first halfword lies within the run's `num` points.
+ * The bounds go into the model's members: the minimum in map_min (x), track_bounds.min_y and map_min_z (z), the maximum in map_max (x),
+ * track_bounds.max_y and map_z_bounds.map_max_z (z).
  *
  * ROM: 0x800B9740 (408 bytes)
  */
-#include <stdlib.h>
 #include "native/types.h"
 #include "native/nat_track_b6.h"
-#include "native/nat_track_u6.h"
 
-static void vertex_bounds_find(const RoadPointV *vertices, s32 vertex_count, const VertexRangeV *ranges, s32 range_count, s16 bounds_min[3], s16 bounds_max[3]);
 void track_bounds_compute(void);
 
-static void vertex_bounds_find(const RoadPointV *vertices, s32 vertex_count, const VertexRangeV *ranges, s32 range_count, s16 bounds_min[3], s16 bounds_max[3])
+/* vertex i lies in the run of a descriptor of kind 1 */
+static int in_kind1_run(const RoadView *road, s32 i)
 {
-    s32 i, j, axis;
+    s32 j;
 
-    for (axis = 0; axis < 3; axis++) {
-        bounds_min[nat_idx(axis, 3)] = 32767;
-        bounds_max[nat_idx(axis, 3)] = -32767;
+    for (j = 0; j < road->count; j++) {
+        const RoadBranch *b = road_branch(road, j);
+        s32 first = (s32)(&b->pts[0].x - track_vertex_table);   /* the run's first halfword in the vertex array */
+
+        if (3 * i >= first && 3 * i < first + 3 * b->num && b->type == 1)
+            return 1;
     }
-    for (i = 0; i < vertex_count; i++) {
-        s32 eligible = i < map_net;
-        s16 v[3];
-
-        for (j = 0; !eligible && j < range_count; j++) {
-            const VertexRangeV *rg = &ranges[nat_idx(j, (u32)range_count)];
-
-            if (i >= rg->first && i < rg->first + rg->count && rg->kind == 1)
-                eligible = 1;
-        }
-        if (!eligible)
-            continue;
-        v[0] = vertices[i].x;
-        v[1] = vertices[i].y;
-        v[2] = vertices[i].z;
-        for (axis = 0; axis < 3; axis++) {
-            s16 *lo = &bounds_min[nat_idx(axis, 3)], *hi = &bounds_max[nat_idx(axis, 3)];
-
-            *lo = *lo < v[axis] ? *lo : v[axis];
-            *hi = v[axis] < *hi ? *hi : v[axis];
-        }
-    }
+    return 0;
 }
 
 void track_bounds_compute(void)
 {
-    s32 vertex_count = (s32)track_state_block.vertex_count;
-    u32 vbase = nat_map_n64(track_vertex_table);
-    RoadPointV *vertices = nt_get_points(vbase, vertex_count);
-    s32 range_count = (s32)road_graph.branch_count;
-    VertexRangeV *ranges = nt_vertex_ranges_gather(nat_map_n64(road_graph.branches), range_count, vbase);
+    RoadView road = road_view();
     s16 bounds_min[3], bounds_max[3];
+    s32 i, axis;
 
-    vertex_bounds_find(vertices, vertex_count, ranges, range_count, bounds_min, bounds_max);
+    for (axis = 0; axis < 3; axis++) {
+        bounds_min[axis] = 32767;
+        bounds_max[axis] = -32767;
+    }
+    for (i = 0; i < (s32)track_state_block.vertex_count; i++) {
+        if (!(i < map_net || in_kind1_run(&road, i)))
+            continue;
+        for (axis = 0; axis < 3; axis++) {
+            s16 v = track_vertex_table[nat_idx(3 * i + axis, 3u * ROAD_TABLE_POINTS)];
+
+            bounds_min[axis] = bounds_min[axis] < v ? bounds_min[axis] : v;
+            bounds_max[axis] = v < bounds_max[axis] ? bounds_max[axis] : v;
+        }
+    }
     map_min = bounds_min[0];
     track_bounds.min_y = bounds_min[1];
     map_min_z = bounds_min[2];
     map_max = bounds_max[0];
     track_bounds.max_y = bounds_max[1];
     map_z_bounds.map_max_z = bounds_max[2];
-    free(vertices);
-    free(ranges);
 }

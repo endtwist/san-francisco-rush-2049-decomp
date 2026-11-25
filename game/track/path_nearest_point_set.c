@@ -14,7 +14,7 @@ s16 path_point_next(s16 point, s16 path);
 void car_route_marker_init(const Car *car, s16 point);
 
 
-void path_nearest_point_set(Car *state, s16 selector, s16 point, const RoadPointV *ref, const RoadPointV *search);
+void path_nearest_point_set(Car *state, s16 selector, s16 point);
 
 /* the path (route set) of the car's slot: the halfword at the start of its route word */
 static s16 car_path(const Car *state)
@@ -33,24 +33,34 @@ static void scan_range(const Car *state, s16 path, s32 *start, s32 *stop)
     *start = cp_first_point(&checkpoints[nat_idx(state->last_cp, 10)], path);
 }
 
-/* ref: the point list the reference point is taken from (the list of road descriptor `selector`, or route_pts when selector is
- * negative); search: the points of the car's path (routes[path]), at least up to the end of the scanned range */
-void path_nearest_point_set(Car *state, s16 selector, s16 point, const RoadPointV *ref, const RoadPointV *search)
+/* the reference point: point `point` of the run of road descriptor `selector`, or of the point table when selector is negative */
+static const RoadPoint *reference_point(s16 selector, s16 point)
+{
+    RoadView road;
+
+    if (selector < 0)
+        return road_point(point);
+    road = road_view();
+    return branch_point(road_branch(&road, selector), point);
+}
+
+void path_nearest_point_set(Car *state, s16 selector, s16 point)
 {
     s16 path = car_path(state);
     f32 best = nearest_dist_init;
-    f32 x = (f32)ref[point].x;
-    f32 y = (f32)ref[point].y;
-    f32 z = (f32)ref[point].z;
+    const RoadPoint *ref = reference_point(selector, point);
+    f32 x = (f32)ref->x;
+    f32 y = (f32)ref->y;
+    f32 z = (f32)ref->z;
     s32 start, stop, i;
 
-    (void)selector;
     scan_range(state, path, &start, &stop);
     point = 0;
     for (i = start; i < stop; i++) {
-        f32 dx = (f32)search[i].x - x;
-        f32 dy = (f32)search[i].y - y;
-        f32 dz = (f32)search[i].z - z;
+        const NlRoutePt8 *p = route_list_point(path, i);
+        f32 dx = (f32)p->x - x;
+        f32 dy = (f32)p->y - y;
+        f32 dz = (f32)p->z - z;
         f32 distance = (dx * dx + dy * dy) + dz * dz;
 
         if (distance < best) {

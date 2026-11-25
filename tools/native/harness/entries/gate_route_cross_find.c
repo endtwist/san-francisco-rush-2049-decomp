@@ -7,19 +7,18 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b6.h"
+#include "dc_road.h"
 
-s16 gate_route_cross_find(const Checkpoint *gate, const RoadPointV *points, s32 count);
+s16 gate_route_cross_find(const Checkpoint *gate, const NlRoutePt8 *points, s32 count);
 
 static PPRet dc_thunk_gate_route_cross_find(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     {
         s16 gate = (s16)a[0].v.i, path = (s16)a[1].v.i;
-        s32 count = route_count(path);
-        RoadPointV *pts = nt_get_points_stride(nt_points_addr(routes[nat_idx(path, 4)].points), count, 8);
 
-        r.i = (u32)(s32)gate_route_cross_find(&checkpoints[nat_idx(gate, 10)], pts, count);
-        free(pts);
+        dc_road_tables_load();
+        r.i = (u32)(s32)gate_route_cross_find(&checkpoints[nat_idx(gate, 10)], routes[nat_idx(path, 4)].points, route_count(path));
     }
     return r;
 }

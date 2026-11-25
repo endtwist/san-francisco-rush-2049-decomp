@@ -15,6 +15,7 @@
  * saved to track_level_saves and replaced by track_venue_dl[venue] (tex, flags and distance cleared, the new display list and vertex block). The outline of a track is a ribbon of one quad per path
  * segment (build_ribbon): the corner arithmetic keeps the float operations and their order of the original. The names of the overlay's tuning values (track_setup_values) are proposals.
  *  */
+#include <stdlib.h>
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
 #include "native/nat_track_b6.h"
@@ -22,7 +23,7 @@
 #include "modes/modes.h"
 
 extern s32 pp_unl_any_track(s32 idx);                                         /* unlocks/unl_any_track.c */
-extern s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index);   /* track/gate_road_cross_find.c */
+extern s16 gate_road_cross_find(const RoadPoint *points, s32 count, s16 gate_index);   /* track/gate_road_cross_find.c */
 extern s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_spine.c */
 extern u32 pp_res_slot_data_get(s32 index);                                   /* memory/res_slot_data_get.c */
 extern void res_slot_release(s32 i);                                        /* race/res_slot_release.c */
@@ -435,7 +436,7 @@ static GfxCmd *build_ribbon(VtxRec **vertices, GfxCmd *cmd, f32 center_x, f32 ce
         if (seg < rows - 1) {
             next_i = (s32)(net * (u32)(seg + 1)) / rows;
         } else {
-            next_i = gate_road_cross_find((const RoadPointV *)route_pts->pts, (s32)map_net, (s16)cp_hdr.loop_checkpoint);
+            next_i = gate_road_cross_find(route_pts->pts, (s32)map_net, (s16)cp_hdr.loop_checkpoint);
             rows = fe_ovl.track_select_vertex_rows;
         }
         if (seg < rows - 2)

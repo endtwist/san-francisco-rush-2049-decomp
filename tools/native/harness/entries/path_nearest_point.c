@@ -7,23 +7,21 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b6.h"
+#include "dc_road.h"
 
-s16 path_nearest_point(const RoadPointV *pos, const RoadPointV *points, s32 count);
+s16 path_nearest_point(const RoadPoint *pos, s16 set);
 
 static PPRet dc_thunk_path_nearest_point(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     {
-        s16 set = (s16)a[1].v.i;
-        s32 count = route_count(set);
-        RoadPointV pos;
-        RoadPointV *pts = nt_get_points_stride(nt_points_addr(routes[nat_idx(set, 6)].points), count, 8);
+        RoadPoint pos;
 
+        dc_road_tables_load();
         pos.x = nt_get_s16(a[0].v.i);
         pos.y = nt_get_s16(a[0].v.i + 2);
         pos.z = nt_get_s16(a[0].v.i + 4);
-        r.i = (u32)(s32)path_nearest_point(&pos, pts, count);
-        free(pts);
+        r.i = (u32)(s32)path_nearest_point(&pos, (s16)a[1].v.i);
     }
     return r;
 }

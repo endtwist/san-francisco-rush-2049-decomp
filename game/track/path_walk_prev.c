@@ -19,7 +19,7 @@ s32 path_walk_prev(const RoadView *road, s32 node, s32 pos, s32 *out_node, s32 *
 s32 path_walk_prev(const RoadView *road, s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 *dist, s32 stop_at_typed, s32 depth)
 {
     for (;; depth++) {
-        const RoadBranchV *b;
+        const RoadBranch *b;
 
         if (!road_node_walk_check(road, node, depth))
             return 0;
@@ -31,7 +31,7 @@ s32 path_walk_prev(const RoadView *road, s32 node, s32 pos, s32 *out_node, s32 *
             return 1;
         }
         b = road_branch(road, node);
-        *dist += b->num_points - pos;
+        *dist += b->num - pos;
         pos = b->prev_pos;
         node = b->prev;
     }

@@ -4,6 +4,7 @@
  * The game calls the callback with the blit only and reads the texels through the blit's texture record (an NlTexture of the loaders: `image`, the texel
  * buffer). The case's blit names a record of the image, whose texel pointer is an N64 address: the entry opens a window onto those bytes and puts a texture
  * view with that window as `image` where the blit's `info` is, for the call. The view is taken out again after the call unless the callback replaced `info`.
+ * The road tables the callback reads (the point table) are made as road_data_load makes them (dc_road.h).
  */
 #include "rom_calls.h"
 #include "hud/blit_native.h"
@@ -11,6 +12,7 @@
 #include "native/loaders/nl_objs.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "dc_road.h"
 
 s32 pp_AnimateTrackMap(Blit *blt);
 
@@ -25,6 +27,7 @@ static PPRet dc_thunk_pp_AnimateTrackMap(const PPArg *a)
     NlTexture view;
     BlitTexture *saved = blt->info;
 
+    dc_road_tables_load();
     memset(&view, 0, sizeof view);
     view.image = tex;
     blt->info = (BlitTexture *)&view;

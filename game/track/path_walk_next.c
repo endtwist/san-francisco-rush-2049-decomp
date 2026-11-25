@@ -17,7 +17,7 @@ s32 path_walk_next(const RoadView *road, s32 node, s32 pos, s32 *out_node, s32 *
 s32 path_walk_next(const RoadView *road, s32 node, s32 pos, s32 *out_node, s32 *dist, s32 depth)
 {
     for (;; depth++) {
-        const RoadBranchV *b;
+        const RoadBranch *b;
 
         if (!road_node_walk_check(road, node, depth))
             return 0;

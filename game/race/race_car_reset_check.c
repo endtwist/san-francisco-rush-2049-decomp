@@ -11,12 +11,9 @@
 #include "native/nat_bits.h"
 void car_respawn_start(s16 slot, s32 arg1);
 s32 race_car_tracked(s32 slot);
-void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV *route_pts, const RoadPointV *route_set);
+void car_place_on_path(s16 mode, Car *state, s32 callbackFlag);
 f32 pp_atan2f(f32 y, f32 x);
 
-#define ROUTE_PTS_N 2048    /* capacity of the route block's point list (RoutePtsBlock: the main road and the branch runs, up to 1891 points in the route resources) */
-
-void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts);
 void race_car_reset_check(void);
 void (race_road_next)(s32 branch, s32 idx, s32 *out_branch, s32 *out_idx);
 void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
@@ -36,7 +33,7 @@ static u32 slot_buttons(s32 slot)
     return nat_f32_bits(cars[0].W_x) & nat_f32_bits(cars[0].TIREFORCE_1_x);
 }
 
-void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
+void race_car_reset_check(void)
 {
     Car *vehicle;
     CarData *model;
@@ -90,7 +87,7 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
                 }
             }
             if (force) {
-                car_place_on_path(2, vehicle, 1, NULL, NULL);   /* mode 2 reads only the car record */
+                car_place_on_path(2, vehicle, 1);
                 model->clear = 2;
                 model->pl_excluded = -1;
                 vehicle->stuck_time = 0.0f;
@@ -126,13 +123,14 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
             (race_road_next)(segment, point, &segment, &point);
         }
         if (segment >= 0) {
-            const RoadPointV *p = &road_branch(road, segment)->points[nat_idx(point, road_branch(road, segment)->num_points)];
+            RoadView road = road_view();
+            const RoadPoint *p = branch_point(road_branch(&road, segment), point);
 
             heading[0] = (f32)(s32)p->x - model->pos[0];
             heading[1] = (f32)(s32)p->y - model->pos[1];
             heading[2] = (f32)(s32)p->z - model->pos[2];
         } else {
-            const RoadPointV *p = &route_pts[nat_idx(point, ROUTE_PTS_N)];
+            const RoadPoint *p = road_point(point);
 
             heading[0] = (f32)(s32)p->x - model->pos[0];
             heading[1] = (f32)(s32)p->y - model->pos[1];
@@ -141,16 +139,4 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
         (mat3_mul_vec3)(heading, rotated, model->matrix);
         model->angle = pp_atan2f(rotated[0], rotated[2]);
     }
-}
-
-/* the per-frame entry: the road descriptors and the route points as typed views */
-void race_car_reset_check(void)
-{
-    RoadView rv;
-    RoadPointV *rpts = nt_get_points_stride(route_pts, ROUTE_PTS_N, 6u);   /* the points are 6 bytes apart */
-
-    nt_road_gather(&rv, 1, road_graph.branch_count);
-    pp_race_car_reset_check(&rv, rpts);
-    nt_road_free(&rv);
-    free(rpts);
 }

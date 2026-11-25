@@ -5,9 +5,9 @@
   "lit": 19
  },
  "prod": {
-  "bridge": 1036,
+  "bridge": 1029,
   "lit": 373,
-  "macrocall": 91,
+  "macrocall": 90,
   "image": 78,
   "addr": 168,
   "dispatch": 11,
@@ -29,7 +29,7 @@
   "lit": 724,
   "addr": 191,
   "name": 1880,
-  "bridge": 306,
+  "bridge": 304,
   "dispatch": 18,
   "macrocall": 8
  },

@@ -9,50 +9,37 @@
  * the loop section). lap1_length becomes the sum of those lengths for the sections before the finish section (cp_hdr.finish_checkpoint, all of
  * them when it is section 0); lap_length the sum from the loop section on.
  *
- * gate_node_cross_find here works on the gathered road view; the version over the road graph is in gate_node_cross_find.c.
+ * The road tables are read in place: the main road's points (route_pts), the route lists (routes[k].points) and the branch records (a RoadView of
+ * road_graph's table). gate_node_cross_find also has a version of its own in gate_node_cross_find.c.
  *
  * ROM: 0x800BA7C4 (732 bytes)
  * ROM: 0x800BA46C (432 bytes)  gate_node_cross_find
  */
 #include "native/types.h"
 #include "native/nat_track_b6.h"
-#include "native/nat_road_table.h"
 #include "native/nat_track_u6.h"
 
-s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index);
-s16 gate_route_cross_find(const Checkpoint *gate, const RoadPointV *points, s32 count);
+s16 gate_road_cross_find(const RoadPoint *points, s32 count, s16 gate_index);
+s16 gate_route_cross_find(const Checkpoint *gate, const NlRoutePt8 *points, s32 count);
 f32 race_road_length(s32 from, s32 to);
 
-/* The crossing of gate `gate` on the main road (-1 if none): the points of the road are the map_net six-byte points route_pts names in the
- * loaded track (a track has as many as its header says, more than the 816 of the block type the model carries for it). */
+/* The crossing of gate `gate` on the main road (-1 if none): the main road is the first map_net points of the point table. */
 static s16 road_cross(s16 gate)
 {
-    s32 count = (s32)map_net;
-    RoadPointV *pts;
-    s16 found;
-
-    pts = nt_get_points_stride(route_pts, count, 6);
-    found = gate_road_cross_find(pts, count, gate);
-    free(pts);
-    return found;
+    return gate_road_cross_find(route_pts->pts, (s32)map_net, gate);
 }
 
-/* The crossing of gate `gate` on the route `path` (the points are 8-byte records of the route). */
+/* The crossing of gate `gate` on the route `path` (its route_count(path) points). */
 static s16 route_cross(s16 gate, s16 path)
 {
-    s32 count = route_count(path);
-    RoadPointV *pts = nt_get_points_stride(nt_points_addr(routes[nat_idx(path, 4)].points), count, 8);
-    s16 found = gate_route_cross_find(&checkpoints[nat_idx(gate, 10)], pts, count);
-
-    free(pts);
-    return found;
+    return gate_route_cross_find(&checkpoints[nat_idx(gate, 10)], routes[nat_idx(path, 4)].points, route_count(path));
 }
 
 /* The point of the route `route` of the road where it crosses gate `who`; -1 if it does not (a route of type 2 only crosses gate 0 at 0). */
 static s32 gate_node_cross_find(const RoadView *road, s16 who, s16 route)
 {
     const Checkpoint *gate = &checkpoints[nat_idx(who, 10)];
-    const RoadBranchV *r;
+    const RoadBranch *r;
     f32 dir[2];
     s16 first = 1;
     s16 prev = 0;
@@ -65,12 +52,12 @@ static s32 gate_node_cross_find(const RoadView *road, s16 who, s16 route)
         return who == 0 ? 0 : -1;
     dir[0] = gate->normal[0];
     dir[1] = gate->normal[2];
-    for (i = 0; i < (s32)r->num_points; i++) {
+    for (i = 0; i < (s32)r->num; i++) {
         f32 d[2];
         s16 side;
 
-        d[0] = (f32)(s32)r->points[i].x - gate->pos[0];
-        d[1] = (f32)(s32)r->points[i].z - gate->pos[2];
+        d[0] = (f32)(s32)r->pts[i].x - gate->pos[0];
+        d[1] = (f32)(s32)r->pts[i].z - gate->pos[2];
         if (d[0] * d[0] + d[1] * d[1] <= (f32)gate->radius2) {
             side = d[0] * dir[0] + d[1] * dir[1] < 0.0f ? -1 : 1;
             if (first) {
@@ -86,11 +73,9 @@ static s32 gate_node_cross_find(const RoadView *road, s16 who, s16 route)
 
 void pp_gate_cross_indices_update(s16 mode)
 {
-    RoadView roadv;
+    RoadView roadv = road_view();
     const RoadView *road = &roadv;
     s32 i, j, k, next, lap1_end;
-
-    nt_road_gather(&roadv, 1, road_graph.branch_count);
 
     for (i = 0; i < cp_hdr.count; i++) {
         if (mode < 0) {
@@ -121,5 +106,4 @@ void pp_gate_cross_indices_update(s16 mode)
         if (k >= cp_hdr.loop_checkpoint)
             lap_length = lap_length + checkpoints[k].seglen;
     }
-    nt_road_free(&roadv);
 }

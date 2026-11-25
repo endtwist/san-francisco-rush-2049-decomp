@@ -6,7 +6,7 @@
  * (adding the path's total when the point is past it). A negative path
  * measures along the lap, to the section's node (adding map_net when the
  * point is past it). Otherwise it measures to the section's second point for
- * that path when it is set, or adds the road descriptor's length and recurses
+ * that path when it is set (the row's section window of the descriptor: cp_node_window), or adds the road descriptor's length and recurses
  * into the descriptor's parent. The road descriptors are a typed parameter.
  *
  * ROM: 0x800D2A74 (412 bytes)
@@ -31,10 +31,10 @@ s32 path_dist_to_section(const RoadView *road, s32 mode, s32 path, s32 point, s3
             return map_net - point + cp->node - (sec >= cp_hdr.loop_checkpoint ? (s32)loop->node : 0);
         return cp->node - point;
     }
-    if (cp_second_point(cp, path) >= 0 && cp_second_point(cp, path) >= point)
-        return cp_second_point(cp, path) - point;
+    if (cp_node_window(sec, path) >= 0 && cp_node_window(sec, path) >= point)
+        return cp_node_window(sec, path) - point;
     {
-        const RoadBranchV *b = road_branch(road, path);
-        return b->num_points + path_dist_to_section(road, mode, b->prev, b->prev_pos, sec) - point;
+        const RoadBranch *b = road_branch(road, path);
+        return b->num + path_dist_to_section(road, mode, b->prev, b->prev_pos, sec) - point;
     }
 }

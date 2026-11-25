@@ -18,7 +18,7 @@ s16 path_point_next(s16 point, s16 path);
 
 /* The camera of a view follows a point that runs along the car's route. Per view slot the state is the route point
  * the follow point is past (path_follow_point), the route (path_follow_route), the race clock it started at (path_follow_start_clock) and the distance it has
- * covered since the last point (path_follow_covered). The route's points are the loader-owned list behind routes[track].points (8 bytes each). */
+ * covered since the last point (path_follow_covered). The route's points are the route list routes[track].points, read in place. */
 void cam_path_follow(s16 update, const CarData *object, const f32 *position, const f32 *matrix)
 {
     s8 slot = object->view_slot;
@@ -39,20 +39,20 @@ void cam_path_follow(s16 update, const CarData *object, const f32 *position, con
         f32 length;
         f32 step[3];
         f32 target[3];
-        s32 count;
-        RoadPointV *pts;
+        const NlRoutePt8 *from;
+        const NlRoutePt8 *to;
 
         if (NAT_AT(path_follow_start_clock, slot) > race_clock)
             NAT_AT(path_follow_start_clock, slot) = 0.0f;
         track = NAT_AT(path_follow_route, slot);
-        count = route_count(track);
-        pts = nt_get_points_stride(nt_points_addr(routes[nat_idx(track, 6)].points), count, 8);
         amount = (race_clock - NAT_AT(path_follow_start_clock, slot)) * (100.0f + (f32)((s16)((u32)object->mph_branch >> 16) >> 2) * 1.4666667f) - NAT_AT(path_follow_covered, slot);
         for (previous = NAT_AT(path_follow_point, slot); ; ) {
             next = (s16)path_point_next(previous, track);
-            step[0] = (f32)(pts[nat_idx(next, (u32)count)].x - pts[nat_idx(previous, (u32)count)].x);
-            step[1] = (f32)(pts[nat_idx(next, (u32)count)].y - pts[nat_idx(previous, (u32)count)].y);
-            step[2] = (f32)(pts[nat_idx(next, (u32)count)].z - pts[nat_idx(previous, (u32)count)].z);
+            from = route_list_point(track, previous);
+            to = route_list_point(track, next);
+            step[0] = (f32)(to->x - from->x);
+            step[1] = (f32)(to->y - from->y);
+            step[2] = (f32)(to->z - from->z);
             length = sqrtf((step[0] * step[0] + step[1] * step[1]) + step[2] * step[2]);
             if (length <= amount) {
                 NAT_AT(path_follow_covered, slot) = NAT_AT(path_follow_covered, slot) + length;
@@ -60,13 +60,12 @@ void cam_path_follow(s16 update, const CarData *object, const f32 *position, con
                 NAT_AT(path_follow_point, slot) = (s16)next;
                 amount = amount - length;
             } else {
-                target[0] = (amount / length) * step[0] + (f32)(s32)pts[nat_idx(previous, (u32)count)].x;
-                target[1] = (amount / length) * step[1] + (f32)(s32)pts[nat_idx(previous, (u32)count)].y;
-                target[2] = (amount / length) * step[2] + (f32)(s32)pts[nat_idx(previous, (u32)count)].z;
+                target[0] = (amount / length) * step[0] + (f32)(s32)from->x;
+                target[1] = (amount / length) * step[1] + (f32)(s32)from->y;
+                target[2] = (amount / length) * step[2] + (f32)(s32)from->z;
                 break;
             }
         }
-        free(pts);
         target[1] = target[1] + 10.0f;
         target[0] = target[0] - position[0];
         target[1] = target[1] - position[1];
