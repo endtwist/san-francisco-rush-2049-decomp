@@ -173,7 +173,7 @@ static void *g_arena_free[ARENA_CLASSES];
 static struct { void *host; u32 cls; } g_quar[QUAR_N];
 static u32 g_nquar, g_quar_head;
 static int g_live;                  /* nat_attach: the native state is the game's memory, the image only the residue */
-typedef struct { u32 n64, size; void *host; u32 host_size, elem_n64, elem_host; const char *what; } NatForeign;
+typedef struct { u32 n64, size; void *host; u32 host_size, elem_n64, elem_host; const char *what; u8 map, local; } NatForeign;   /* map / local: what is "map" / "local" */
 static NatForeign *g_for;
 static u32 g_nfor, g_forcap;
 
@@ -201,7 +201,9 @@ static int claimed(u32 phys, u32 len)
 void nat_foreign_add(u32 n64, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what)
 {
     if (g_nfor == g_forcap) { g_forcap = g_forcap ? g_forcap * 2 : 64; g_for = realloc(g_for, g_forcap * sizeof(NatForeign)); }
-    NatForeign f = { n64, size, host, host_size, elem_n64, elem_host, what };
+    NatForeign f = { n64, size, host, host_size, elem_n64, elem_host, what, 0, 0 };
+    f.map = what != NULL && !strcmp(what, "map");
+    f.local = what != NULL && !strcmp(what, "local");
     g_for[g_nfor++] = f;
 }
 void nat_foreign_remove(const void *host)
@@ -210,7 +212,7 @@ void nat_foreign_remove(const void *host)
         if (g_for[i].host == host) { g_for[i] = g_for[--g_nfor]; return; }
 }
 
-static int foreign_is_map(const NatForeign *f) { return f->what && !strcmp(f->what, "map"); }
+static int foreign_is_map(const NatForeign *f) { return f->map; }
 
 /* the smallest registered run that is not a pointer-only ("map") entry: the entries that hold bytes */
 static const NatForeign *foreign_find_data(u32 phys)
@@ -219,8 +221,7 @@ static const NatForeign *foreign_find_data(u32 phys)
     for (u32 i = 0; i < g_nfor; i++) {
         const NatForeign *f = &g_for[i];
         u32 lo = PHYS(f->n64);
-        if (foreign_is_map(f)) continue;
-        if (phys >= lo && (phys - lo < f->size || (!f->size && phys == lo)) && (!best || f->size < best->size)) best = f;
+        if (phys >= lo && (phys - lo < f->size || (!f->size && phys == lo)) && !foreign_is_map(f) && (!best || f->size < best->size)) best = f;
     }
     return best;
 }
@@ -1469,7 +1470,7 @@ static const NatForeign *fr_run(u32 pa)
     f = foreign_find_data(pa);       /* a pointer-only ("map") entry holds no byte */
     return (f && !f->elem_n64 && f->host_size && pa - PHYS(f->n64) < f->host_size) ? f : NULL;
 }
-static int fr_host_word(const NatForeign *f, u32 pa) { return f->what && !strcmp(f->what, "local") && !(pa & 3) && !(PHYS(f->n64) & 3) && pa - PHYS(f->n64) + 4 <= f->host_size; }
+static int fr_host_word(const NatForeign *f, u32 pa) { return f->local && !(pa & 3) && !(PHYS(f->n64) & 3) && pa - PHYS(f->n64) + 4 <= f->host_size; }
 
 static u8 raw_r8(u32 a)
 {
@@ -1488,7 +1489,7 @@ static void raw_w8(u32 a, u8 v)
     patch_byte(pa, v);
 }
 /* a halfword of a "local" run is the host halfword (a struct member of the converted function), as its words are */
-static int fr_host_half(const NatForeign *f, u32 pa) { return f->what && !strcmp(f->what, "local") && !(pa & 1) && !(PHYS(f->n64) & 1) && pa - PHYS(f->n64) + 2 <= f->host_size; }
+static int fr_host_half(const NatForeign *f, u32 pa) { return f->local && !(pa & 1) && !(PHYS(f->n64) & 1) && pa - PHYS(f->n64) + 2 <= f->host_size; }
 static u16 raw_r16(u32 a)
 {
     u32 pa = chk_addr(a);
@@ -1525,7 +1526,7 @@ static u32 raw_r32(u32 a)
     if (g_nfor) {
         const NatForeign *f = fr_run(pa);
         if (f && fr_host_word(f, pa)) { u32 v; memcpy(&v, (const u8 *)f->host + (pa - PHYS(f->n64)), 4); return v; }
-        if (f && f->what && !strcmp(f->what, "local") && !(pa & 1)) return (u32)raw_r16(a) << 16 | raw_r16(a + 2);   /* a struct smaller than a word, or its tail */
+        if (f && f->local && !(pa & 1)) return (u32)raw_r16(a) << 16 | raw_r16(a + 2);   /* a struct smaller than a word, or its tail */
         if (f) return raw_r32_bytes(a);
     }
     if (!(pa & 3)) {
@@ -1555,7 +1556,7 @@ static void raw_w32(u32 a, u32 v)
     if (g_nfor) {
         const NatForeign *f = fr_run(pa);
         if (f && fr_host_word(f, pa)) { memcpy((u8 *)f->host + (pa - PHYS(f->n64)), &v, 4); return; }
-        if (f && f->what && !strcmp(f->what, "local") && !(pa & 1)) { raw_w16(a, (u16)(v >> 16)); raw_w16(a + 2, (u16)v); return; }
+        if (f && f->local && !(pa & 1)) { raw_w16(a, (u16)(v >> 16)); raw_w16(a + 2, (u16)v); return; }
         if (f) { raw_w32_bytes(a, v); return; }
     }
     if (!(pa & 3)) {

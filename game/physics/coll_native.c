@@ -29,12 +29,46 @@ void fPathInterp(const RoadSegV *segs, s32 count, s32 flag, u16 idx, const f32 p
 #define INDEX_STREAM_PAD 16      /* bytes of the vertex index stream read past the polygon's own */
 #define DECODED_MAX (15 + 32)    /* the decoded vertex indices of one polygon (15) and the run the decode may write after them */
 
+/* The road's collision grid and segment table are read-only while a road is loaded: each is gathered into its typed view once per road and kept
+ * (road_tables_init starts a new road: coll_road_loaded). A query reads the kept view; a different table address gathers it again. */
+static u32 road_serial = 1;
+static struct { u32 serial; u32 base; QNode *nodes; } grid_view;
+static struct { u32 serial; u32 table; s32 count; RoadSegV *segs; } segment_view;
+
+void coll_road_loaded(void)
+{
+    road_serial++;
+}
+
+const QNode *coll_grid_view(u32 base)
+{
+    if (grid_view.nodes == NULL || grid_view.serial != road_serial || grid_view.base != base) {
+        free(grid_view.nodes);
+        grid_view.nodes = nt_get_grid(base, QGRID_MAX);     /* trk_grid_descend follows child indices over the whole table */
+        grid_view.serial = road_serial;
+        grid_view.base = base;
+    }
+    return grid_view.nodes;
+}
+
+const RoadSegV *coll_segments_view(u32 table, s32 count)
+{
+    if (segment_view.segs == NULL || segment_view.serial != road_serial || segment_view.table != table || segment_view.count != count) {
+        free(segment_view.segs);
+        segment_view.segs = nt_get_segs(table, count);
+        segment_view.serial = road_serial;
+        segment_view.table = table;
+        segment_view.count = count;
+    }
+    return segment_view.segs;
+}
+
 /* the grid node at (x, y) starting from `cell` (0: the root), and the slot of the node's quadrant; 0 when nothing holds the point. The cell is the node's address. */
 u32 coll_cell_find(u32 cell, s16 x, s16 y, s16 *slot)
 {
     u32 base = g_grid_base != 0 ? g_grid_base : cell;   /* the root word is read when the call starts at the root or follows a sibling link */
     s32 count = nt_grid_count();
-    QNode *grid = nt_get_grid(base, QGRID_MAX);        /* trk_grid_descend follows child indices over the whole table */
+    const QNode *grid = coll_grid_view(base);
     s16 quadrant = *slot;
     const QNode *start = cell != 0 ? &grid[nat_idx((s32)((cell - base) / 20u), (u32)count)] : NULL;
     const QNode *found = coll_quad_find(grid, count, start, x, y, &quadrant);
@@ -42,7 +76,6 @@ u32 coll_cell_find(u32 cell, s16 x, s16 y, s16 *slot)
 
     if (found)
         *slot = quadrant;
-    free(grid);
     return result;
 }
 
@@ -112,30 +145,28 @@ s16 coll_poly_test(const CollPoly *face, const f32 wp[3], const f32 *last, f32 p
 }
 
 /* the road segments of the loaded road (the header word of the road names their count) */
-static RoadSegV *gather_segments(s32 *count)
+static const RoadSegV *road_segments(s32 *count)
 {
     u32 header = chase_cam_target ? nat_map_n64(chase_cam_target) : 0;
 
     *count = (s32)nt_get_u16(header);
-    return nt_get_segs(g_segs.table_addr, *count);
+    return coll_segments_view(g_segs.table_addr, *count);
 }
 
 /* the point and basis of a tube road segment (the face's wall) at `position`: `point` and `basis` are the callee's outputs */
 void coll_road_tube(u16 vertex, const f32 position[3], f32 point[3], f32 basis[9], f32 limit)
 {
     s32 count;
-    RoadSegV *segs = gather_segments(&count);
+    const RoadSegV *segs = road_segments(&count);
 
     trk_road_tube(segs, count, vertex, position, point, basis, limit);
-    free(segs);
 }
 
 /* the point and basis of a smooth road segment (the face's path) at `position` */
 void coll_path_interp(u16 vertex, const f32 position[3], f32 point[3], f32 basis[9])
 {
     s32 count;
-    RoadSegV *segs = gather_segments(&count);
+    const RoadSegV *segs = road_segments(&count);
 
     fPathInterp(segs, count, 0, vertex, position, point, basis);
-    free(segs);
 }

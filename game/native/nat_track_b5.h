@@ -88,6 +88,12 @@ static inline RoadSegV *nt_get_segs(u32 base, s32 n)
     return g;
 }
 
+/* the kept typed views of the loaded road's grid (QGRID_MAX nodes from `base`) and segment table (physics/coll_native.c): gathered once per
+ * road, owned by coll_native.c (not freed by the caller); coll_road_loaded (road_tables_init) drops them */
+void coll_road_loaded(void);
+const QNode *coll_grid_view(u32 base);
+const RoadSegV *coll_segments_view(u32 table, s32 count);
+
 /* a vertex of the collision vertex table (8 bytes): three s16 with the fractional bits of the three coordinates packed in the w word
  * (x bits 10..14, y bits 5..9, z bits 0..4) */
 typedef struct VertV {
