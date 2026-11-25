@@ -882,8 +882,10 @@ def ref_tree(a):
 # The commits that built the PP_CALLREC recorder (game/runtime: pp_registry.c, pp_rt.h, Makefile) and its thread-main park hook. The merge base with
 # main has no recorder, so an exported reference tree gets these two changes applied (the files are the same in the merge base as before the first
 # commit, and the changes apply without conflicts). --ref-tree DIR names a tree that has a recorder already.
-RECORDER_COMMITS = ['e8b04ec7', 'f99c704a']
-RECORDER_PATHS = {'e8b04ec7': ['game/runtime'], 'f99c704a': ['game/runtime/pp_registry.c']}
+# e1d1db87: the gc_* accessors of game/core/core.c report the words they touch to the recorder (a hand port that reads RDRAM through gc_r* has no other
+# record of its entry words: its recorded calls carried none, and a native replay of them read an empty state).
+RECORDER_COMMITS = ['e8b04ec7', 'f99c704a', 'e1d1db87']
+RECORDER_PATHS = {'e8b04ec7': ['game/runtime'], 'f99c704a': ['game/runtime/pp_registry.c'], 'e1d1db87': ['game/core/core.c']}
 
 
 def add_recorder(d):
