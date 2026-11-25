@@ -336,7 +336,7 @@ static const AnimKey *att_keys(AnimObj *e, AnimCtl *st, AnimScene *d)
 /* ROM: 0x800C00E0: the rotation step */
 void att_rot(AnimObj *e)
 {
-    AnimCtl *st = e->ctl;
+    AnimCtl *st = anim_ctl_of(e->ctl);
     AnimScene *d = st->scene;
     s32 k = st->idx;
     const AnimKey *kr = anim_scene_key(d, k);
@@ -367,7 +367,7 @@ void att_rot(AnimObj *e)
 /* ROM: 0x800C04CC: the position step */
 void att_pos(AnimObj *e)
 {
-    AnimCtl *st = e->ctl;
+    AnimCtl *st = anim_ctl_of(e->ctl);
     AnimScene *d = st->scene;
     s32 k = st->idx;
     s32 cnt = d->count;
@@ -453,7 +453,7 @@ void anim_object_update(EffectNode *task, s32 flag)
     if (walk_disable != 0)
         return;
     e = task_object(task);
-    st = e->ctl;
+    st = anim_ctl_of(e->ctl);
     d = st->scene;
     if (((u32)d->flags & SCENE_LINKED) && att_ctrl(e, st, d))
         return;

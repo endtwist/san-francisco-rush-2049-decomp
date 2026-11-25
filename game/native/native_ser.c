@@ -18,6 +18,7 @@
 #include "native/nat.h"
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 NatStats nat_stats;
 u32 (*nat_foreign_n64)(const void *p);
@@ -487,8 +488,8 @@ static inline void exp_scalar(u8 width, const u8 *s, u8 *d)
 
 static void *obj_create(s32 sid, u32 n64, int *fresh);
 static void *dorm_view(s32 sid, u32 n64);
-/* is `phys` the start of an element of a root array whose record type is `sid` (a pool's memory: the pointer names that element, no object is made over it) */
-static int root_elem_is(s32 sid, u32 phys)
+/* the element of a root array whose record type is `sid` that starts at `phys`, or NULL (a pool's memory: the pointer names that element, no object is made over it) */
+static void *root_elem_at(s32 sid, u32 phys)
 {
     unsigned lo = 0, hi = nat_nroots;
     while (lo < hi) {
@@ -498,10 +499,27 @@ static int root_elem_is(s32 sid, u32 phys)
     for (unsigned i = lo; i-- > 0;) {
         const NatRoot *r = &nat_roots[i];
         u32 base = PHYS(r->n64_base);
-        if (r->sid == sid && phys >= base && r->n64_stride && (phys - base) % r->n64_stride == 0 && (phys - base) / r->n64_stride < g_eff_count[i]) return 1;
+        if (r->sid == sid && phys >= base && r->n64_stride && (phys - base) % r->n64_stride == 0 && (phys - base) / r->n64_stride < g_eff_count[i])
+            return (char *)r->ptr + (size_t)((phys - base) / r->n64_stride) * r->native_stride;
         if (base + 0x100000u < phys) break;       /* no array of the model is longer: stop looking back */
     }
-    return 0;
+    return NULL;
+}
+/* The level object pool (level_objects) holds one record type in the original; the venue code names its records as Target and the
+ * path-animation code as AnimObj. The three native structs have one layout (types.h), so a Target or AnimObj at the address of a pool
+ * element is that element of the root, not an object of its own. The record type whose root array holds a record of type `sid`. */
+static s32 pool_record_sid(s32 sid)
+{
+    static s32 level = -2, target = -2, anim = -2;
+    if (level == -2) {
+        level = target = anim = -1;
+        for (u32 i = 0; i < nat_nstructs; i++) {
+            if (!strcmp(nat_structs[i].name, "LevelObject")) level = (s32)i;
+            else if (!strcmp(nat_structs[i].name, "Target")) target = (s32)i;
+            else if (!strcmp(nat_structs[i].name, "AnimObj")) anim = (s32)i;
+        }
+    }
+    return sid >= 0 && (sid == target || sid == anim) ? level : sid;
 }
 /* the pointer an object's typed pointer member gets: the target object is made when the value looks like its address */
 static void *import_ptr_typed(u32 v, s32 target)
@@ -512,7 +530,7 @@ static void *import_ptr_typed(u32 v, s32 target)
         const NatObj *o = obj_find(phys);
         if (o && PHYS(o->n64) == phys && o->sid == target) return o->host;
         if (o && PHYS(o->n64) == phys && o->sid != target && g_snap) return dorm_view(target, v);   /* another record type stands at the address: this one is a dormant view of it */
-        if (!o && root_elem_is(target, phys)) return import_ptr(v);        /* the element of a global array of this record type (a list header the node names): the global itself, not a copy of it */
+        if (!o && root_elem_at(pool_record_sid(target), phys)) return import_ptr(v);        /* the element of a global array of this record type (a list header the node names): the global itself, not a copy of it */
         if (!o && phys + size <= RDRAM_MAX && !obj_find(phys + size - 1)) {
             int fresh;
             void *h = obj_create(target, v, &fresh);
@@ -755,8 +773,12 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
     if (!g_arena) g_arena = calloc(NAT_ARENA_SIZE, 1);
     const NatStruct *st = &nat_structs[sid];
     u32 phys = PHYS(n64);
-    const NatObj *old = obj_find(phys);
     *fresh = 0;
+    if (pool_record_sid(sid) != sid) {          /* a Target or AnimObj at a pool element: the root's record */
+        void *e = root_elem_at(pool_record_sid(sid), phys);
+        if (e) return e;
+    }
+    const NatObj *old = obj_find(phys);
     if (old && PHYS(old->n64) == phys && old->sid == sid) return old->host;
     u8 *pre_live = NULL;
     if (old && g_snap && PHYS(old->n64) == phys) {

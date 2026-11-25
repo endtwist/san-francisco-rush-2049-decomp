@@ -26928,7 +26928,8 @@ member	Target	texture	0x58	92	2	1	2	be	s16			heap_types.spec	20
 member	Target	state	0x5A	94	2	1	2	be	s16			heap_types.spec	20
 member	Target	slot	0x5C	96	1	1	1	be	s8			heap_types.spec	20
 member	Target	voice	0x60	100	4	1	4	be	s32			heap_types.spec	20
-member	Target	index	0x65	104	1	1	1	be	s8			heap_types.spec	20
+member	Target	object_state	0x64	104	1	1	1	be	s8			level object pool	20
+member	Target	index	0x65	105	1	1	1	be	s8			heap_types.spec	20
 member	Target	phase	0x68	108	4	1	4	be	f32			heap_types.spec	20
 member	Target	data	0x6C	112	4	1	4	be	ptr	TargetData		heap_types.spec	20
 member	CamHold	time	0x0	0	4	1	4	be	f32			heap_types.spec	20
@@ -26941,18 +26942,22 @@ member	LevelObjPool	free	0x14	32	4	1	4	be	ptr	LevelObject		heap_types.spec	20
 member	BadWordTable	word	0x0	0	4	22	4	be	ptr			heap_types.spec	20
 member	LevelObject	next	0x0	0	4	1	4	be	ptr	LevelObject		heap_types.spec	20
 member	LevelObject	flags	0x4	8	1	1	1	be	u8			heap_types.spec	20
-member	LevelObject	node	0xC	12	4	1	4	be	s32			heap_types.spec	20
-member	LevelObject	model	0x10	16	2	1	2	be	s16			heap_types.spec	20
-member	LevelObject	uv	0x14	20	4	9	4	be	f32			heap_types.spec	20
-member	LevelObject	pos	0x38	56	4	3	4	be	f32			heap_types.spec	20
-member	LevelObject	blast	0x44	68	4	3	4	be	f32			heap_types.spec	20
-member	LevelObject	kind	0x50	80	2	1	2	be	s16			heap_types.spec	20
-member	LevelObject	victim	0x5C	82	1	1	1	be	s8			heap_types.spec	20
-member	LevelObject	handle	0x60	84	4	1	4	be	s32			heap_types.spec	20
-member	LevelObject	state	0x64	88	1	1	1	be	s8			heap_types.spec	20
-member	LevelObject	owner	0x65	89	1	1	1	be	s8			heap_types.spec	20
-member	LevelObject	age	0x68	92	4	1	4	be	f32			heap_types.spec	20
-member	LevelObject	ctrl	0x6C	96	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
+member	LevelObject	key	0x8	12	4	1	4	be	s32			level object pool	20
+member	LevelObject	node	0xC	16	4	1	4	be	s32			heap_types.spec	20
+member	LevelObject	model	0x10	20	2	1	2	be	s16			heap_types.spec	20
+member	LevelObject	uv	0x14	24	4	9	4	be	f32			heap_types.spec	20
+member	LevelObject	pos	0x38	60	4	3	4	be	f32			heap_types.spec	20
+member	LevelObject	blast	0x44	72	4	3	4	be	f32			heap_types.spec	20
+member	LevelObject	kind	0x50	84	2	1	2	be	s16			heap_types.spec	20
+member	LevelObject	radius	0x54	88	4	1	4	be	f32			level object pool	20
+member	LevelObject	texture	0x58	92	2	1	2	be	s16			level object pool	20
+member	LevelObject	target_state	0x5A	94	2	1	2	be	s16			level object pool	20
+member	LevelObject	victim	0x5C	96	1	1	1	be	s8			heap_types.spec	20
+member	LevelObject	handle	0x60	100	4	1	4	be	s32			heap_types.spec	20
+member	LevelObject	state	0x64	104	1	1	1	be	s8			heap_types.spec	20
+member	LevelObject	owner	0x65	105	1	1	1	be	s8			heap_types.spec	20
+member	LevelObject	age	0x68	108	4	1	4	be	f32			heap_types.spec	20
+member	LevelObject	ctrl	0x6C	112	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
 member	StandingsText	text	0x0	0	1	10	1	be	u8			heap_types.spec	20
 member	AnimKey	pos	0x0	0	4	3	4	be	f32			heap_types.spec	20
 member	AnimKey	dir	0xC	12	4	3	4	be	f32			heap_types.spec	20
@@ -26979,16 +26984,16 @@ member	AnimScene	keys	0x1C	32	4	1	4	be	ptr	AnimKey		heap_types.spec	20
 member	AnimScene	cur	0x20	40	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
 member	AnimObj	link	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	AnimObj	flags	0x4	8	1	1	1	be	u8			heap_types.spec	20
-member	AnimObj	slot	0xE	10	2	1	2	be	s16			heap_types.spec	20
-member	AnimObj	tbl	0x10	12	2	1	2	be	s16			heap_types.spec	20
-member	AnimObj	m	0x14	16	4	9	4	be	f32			heap_types.spec	20
-member	AnimObj	pos	0x38	52	4	3	4	be	f32			heap_types.spec	20
-member	AnimObj	frame	0x50	64	2	1	2	be	s16			heap_types.spec	20
-member	AnimObj	frame_first	0x58	66	2	1	2	be	s16			heap_types.spec	20
-member	AnimObj	s5a	0x5A	68	2	1	2	be	s16			heap_types.spec	20
-member	AnimObj	state	0x64	70	1	1	1	be	s8			heap_types.spec	20
-member	AnimObj	index	0x65	71	1	1	1	be	s8			heap_types.spec	20
-member	AnimObj	ctl	0x6C	72	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
+member	AnimObj	slot	0xE	16	2	1	2	be	s16			heap_types.spec	20
+member	AnimObj	tbl	0x10	20	2	1	2	be	s16			heap_types.spec	20
+member	AnimObj	m	0x14	24	4	9	4	be	f32			heap_types.spec	20
+member	AnimObj	pos	0x38	60	4	3	4	be	f32			heap_types.spec	20
+member	AnimObj	frame	0x50	84	2	1	2	be	s16			heap_types.spec	20
+member	AnimObj	frame_first	0x58	92	2	1	2	be	s16			heap_types.spec	20
+member	AnimObj	s5a	0x5A	94	2	1	2	be	s16			heap_types.spec	20
+member	AnimObj	state	0x64	104	1	1	1	be	s8			heap_types.spec	20
+member	AnimObj	index	0x65	105	1	1	1	be	s8			heap_types.spec	20
+member	AnimObj	ctl	0x6C	112	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
 member	ObjNode	link	0x0	0	4	1	4	be	ptr	ObjNode		heap_types.spec	20
 member	ObjNode	obj	0x4	8	4	1	4	be	ptr	Target		heap_types.spec	20
 member	ObjPool	doubly	0x0	0	1	1	1	be	u8			heap_types.spec	20

@@ -9,6 +9,7 @@
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
+#include "native/nat_level_obj.h"
 #include "camera_native.h"
 
 s32 camera_scene_trigger_update(AnimObj *cam, s16 player, s32 arg2, s32 arg3)
@@ -23,7 +24,7 @@ s32 camera_scene_trigger_update(AnimObj *cam, s16 player, s32 arg2, s32 arg3)
     (void)arg3;
     if (car->enabled != 0 || car->respawn >= 0)
         return 0;
-    sc = cam->ctl->scene;
+    sc = anim_ctl_of(cam->ctl)->scene;
     id = (s32)((u32)(s32)sc->id << 11);
     f0 = coll_poly_at(car->wheelPoly[0])->cnt;
     f1 = coll_poly_at(car->wheelPoly[1])->cnt;

@@ -13,6 +13,7 @@
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
+#include "native/nat_level_obj.h"
 #include "camera_native.h"
 
 void pp_quat_to_mat3(f32 *mat, const f32 *q, s32 normal);
@@ -33,7 +34,7 @@ void anim_object_start(AnimObj *cam)
 
     cam->state = 2;
     tbl = &object_models[nat_idx(cam->tbl, 131)];
-    ctl = cam->ctl;
+    ctl = anim_ctl_of(cam->ctl);
     sc = ctl->scene;
     if (!(cam->flags & 1)) {
         ctl->mode = 0;

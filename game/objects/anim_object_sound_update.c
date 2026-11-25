@@ -43,7 +43,7 @@ void pp_anim_object_sound_update(LevelObject *o)
             return;
         mode = (s32)NAT_AT(object_models, o->model).loop_track;
         if (mode == 1) {
-            const AnimCtl *c = o->ctrl;
+            const AnimCtl *c = anim_ctl_of(o->ctrl);
             s32 den = pp_cv_s32(c->f14);
             s32 num = pp_cv_s32(c->f10);
             s32 aden, anum;

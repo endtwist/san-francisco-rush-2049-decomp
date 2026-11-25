@@ -7566,7 +7566,8 @@ struct TargetData {
     u16 coin;
 };
 
-/* Target: 120 bytes native, 112 bytes N64 */
+/* Target: 120 bytes native, 112 bytes N64. One record of the level object pool (level_objects) as the venue code sees it: the same native
+ * layout as LevelObject and AnimObj (each N64 offset at the same native offset), so the three are views of one record, not copies. */
 struct Target {
     Target *link;
     u8 flags;
@@ -7582,6 +7583,7 @@ struct Target {
     s16 state;
     s8 slot;
     s32 voice;
+    s8 object_state;
     s8 index;
     f32 phase;
     TargetData *data;
@@ -7607,16 +7609,21 @@ struct BadWordTable {
     u8 *word[22];
 };
 
-/* LevelObject: 104 bytes native, 112 bytes N64 */
+/* LevelObject: 120 bytes native, 112 bytes N64. The record of the level object pool (level_objects); Target and AnimObj have the same native
+ * layout and name the same bytes for the venue and the path-animation code. */
 struct LevelObject {
     LevelObject *next;
     u8 flags;
+    s32 key;
     s32 node;
     s16 model;
     f32 uv[9];
     f32 pos[3];
     f32 blast[3];
     s16 kind;
+    f32 radius;
+    s16 texture;
+    s16 target_state;
     s8 victim;
     s32 handle;
     s8 state;
@@ -7665,19 +7672,29 @@ struct AnimScene {
     AnimCtl *cur;
 };
 
-/* AnimObj: 80 bytes native, 112 bytes N64 */
+/* AnimObj: 120 bytes native, 112 bytes N64. A record of the level object pool as the path-animation code sees it: the same native layout
+ * as LevelObject and Target. */
 struct AnimObj {
     void *link;
     u8 flags;
-    s16 slot;
+    s32 key;
+    union {
+        s32 node;
+        s16 slot;      /* the low half of node (N64 +0xE): the host is little-endian */
+    };
     s16 tbl;
     f32 m[9];
     f32 pos[3];
+    f32 blast[3];
     s16 frame;
+    f32 radius;
     s16 frame_first;
     s16 s5a;
+    s8 victim;
+    s32 handle;
     s8 state;
     s8 index;
+    f32 age;
     AnimCtl *ctl;
 };
 

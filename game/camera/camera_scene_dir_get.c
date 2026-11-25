@@ -8,6 +8,7 @@
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
+#include "native/nat_level_obj.h"
 #include "camera_native.h"
 
 void camera_scene_dir_get(s32 id, f32 *out)
@@ -19,7 +20,7 @@ void camera_scene_dir_get(s32 id, f32 *out)
     out[2] = 0.0f;
     for (i = 0; i < camera_list.count; i++) {
         const AnimObj *cam = camera_list_ptrs[nat_idx(i, 30)].camera;
-        const AnimCtl *ctl = cam->ctl;
+        const AnimCtl *ctl = anim_ctl_of(cam->ctl);
         const AnimScene *sc = ctl->scene;
 
         if (id == sc->id) {

@@ -18,6 +18,7 @@
  *
  */
 #include "native/types.h"
+#include "native/nat_level_obj.h"
 #include "native/nat.h"
 void (mat3_copy)(const f32 *src, f32 *dst);
 void mat3_transpose(f32 (*a)[3]);
@@ -37,7 +38,7 @@ static const AnimKey *anim_key(const AnimScene *scene, s16 idx)
 
 void pp_anim_path_reset(s32 idx, AnimObj *cam)
 {
-    AnimCtl *ctl = cam->ctl;
+    AnimCtl *ctl = anim_ctl_of(cam->ctl);
     AnimScene *scene = ctl->scene;
     const AnimKey *key;
     s32 i;
