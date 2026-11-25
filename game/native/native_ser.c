@@ -1073,7 +1073,7 @@ void nat_patch_words(const u32 *phys, const u32 *val, int n)
         {   /* a pointer member that the word covers whole: the pointer is made once from the new word (byte by byte it would be made from the half-patched words in between) */
             Home h;
             if (find_home(phys[i], &h) && h.start == phys[i] && ptrlike(h.kind) && !foreign_find_data(phys[i])) {
-                void *q = h.m && h.m->fn ? import_word(h.m, val[i], 0) : nat_map_host(val[i]);
+                void *q = import_word(h.m, val[i], 0);
                 if (g_snap && phys[i] + 4 <= RDRAM_MAX) pb32(g_snap + phys[i], val[i]);
                 memcpy(h.host, &q, sizeof q);
                 continue;

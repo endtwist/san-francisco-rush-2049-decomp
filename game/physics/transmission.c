@@ -12,7 +12,7 @@
 void transmission(Car *m);
 
 /* The table of ratios is eight rows of six, indexed transmission_type * 6 + gear with gear -1 (reverse) to 4, so the reverse ratio of row 0 is the float
- * in front of the model's gear_ratios (which starts with gear 0 of row 0): the ROM word 0x80110EBC, -3.1, that nothing writes. */
+ * in front of the model's gear_ratios (which starts with gear 0 of row 0): the ROM data word before the table (-3.1) that nothing writes. */
 static f32 gear_ratio(s32 index)
 {
     static const u32 reverse_row0_bits = 0xC0466666u;
