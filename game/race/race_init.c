@@ -10,11 +10,13 @@
  * ROM: 0x800EC2F8 (1564 bytes)
  * Native: the part a car takes from the tables of the model is part_table (row 0 the default of the car, rows 1 to 4 what a local player chose, the
  * fifth table is car_tex_index); the bounds of a body are bounds[]; the input struct of a car is players[i]; the AI schedule words are ai_sched_row and
- * track_state_block.sched_row. race_record_init and car_slots_clear are direct calls.
+ * track_state_block.sched_row; the record a slot clears is game_car[i] and the 21 scene-node slots of the car (car_slot_table), which the original holds
+ * inside the record. race_record_init and car_slots_clear are direct calls.
  *
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
+#include "render/car_native.h"   /* car_slot_table: the 21 scene-node slots of a car record */
 
 void pp_race_record_init(Car *car, CarData *rec);
 void car_slots_clear(s32 car);
@@ -32,6 +34,17 @@ void car_slots_clear(s32 car);
 #define INPUT_FLAGS_B 0x10
 #define BATTLE_ARENA_ROWS 7     /* the AI schedule rows of the battle arena follow the others */
 #define GSTATE_ATTRACT 8
+
+/* the pad kind of local player `player`: the four bytes of the original's table are padkind and padkind_1 .. padkind_3 in the model */
+static s8 pad_kind(s32 player)
+{
+    switch (nat_index(player, 4, __LINE__)) {
+    case 0: return padkind[0];
+    case 1: return (s8)padkind_1;
+    case 2: return (s8)padkind_2;
+    default: return (s8)padkind_3;
+    }
+}
 
 /* a car body's byte of part table t on row `row` (row 0: the default of the body; rows 1 to 4: the part a local player chose) */
 static s8 part_table(s32 t, s32 row, u32 body)
@@ -85,6 +98,7 @@ static void init_slot(s32 i)
     memset(car, 0, sizeof *car);
     car->fastin_modeltime = keep;
     memset(rec, 0, sizeof *rec);
+    memset(car_slot_table(i), 0, CAR_SLOT_COUNT * sizeof(CarSlot));   /* the slots are bytes 272 .. 775 of the original's record */
 
     car->s7CA = (s16)(slot->kind == KIND_DRONE);
     car->tires = car_spec_table[0].spec;
@@ -119,7 +133,7 @@ static void init_slot(s32 i)
     rec->place = (s8)slot->start_place;
     car->kind = (s8)(slot->kind < KIND_LOCAL ? OWNER_AI : OWNER_INPUT);
     if (car->kind == OWNER_INPUT) {
-        s32 pad = NAT_AT(padkind, i);
+        s32 pad = pad_kind(i);
 
         rec->pl_input = &NAT_AT(players, i);
         if (pad == PAD_KIND_A) {

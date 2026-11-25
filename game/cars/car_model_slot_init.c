@@ -6,7 +6,7 @@
  * same car kind (slots[].model) and copies that slot's three payload bytes; when it reports 512 or more, allocates a new 512-byte block from the heap.
  *
  * The slots are car_model_slots[] (CarModelSlot: flag, active, marker, value, data a CarModelBuf pointer); the table starts at index -3 and the
- * sessions call with -3 .. 28. The car kinds are slots[] (SlotStatus: model, car_type, tune_3_, variant_4_).
+ * index is the car id: -3 .. 51 (the battle car-select screen gives car 41 a slot). The car kinds are slots[] (SlotStatus: model, car_type, tune_3_, variant_4_).
  *
  * ROM: 0x800BB02C
  */
