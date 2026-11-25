@@ -20,7 +20,7 @@ void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
 
 void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data)
 {
-    CarModelSlot *slot = &car_model_slots[NAT_IDX(index + 3, 32)];   /* the table starts at index -3 */
+    CarModelSlot *slot = &car_model_slots[NAT_IDX(index + 3, 55)];   /* the table starts at index -3 */
     s32 i;
 
     slot->flag = 0;
@@ -32,7 +32,7 @@ void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data)
     } else if (pp_heap_free_bytes(0) < 512) {
         for (i = 0; i < index; i++) {
             if (kind == slots[i].model) {
-                slot->data = car_model_slots[NAT_IDX(i + 3, 32)].data;
+                slot->data = car_model_slots[NAT_IDX(i + 3, 55)].data;
                 slots[index].car_type = slots[i].car_type;
                 slots[index].tune_3_ = slots[i].tune_3_;
                 slots[index].variant_4_ = slots[i].variant_4_;

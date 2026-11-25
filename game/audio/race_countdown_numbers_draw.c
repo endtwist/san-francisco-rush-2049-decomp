@@ -73,13 +73,13 @@ void pp_race_countdown_numbers_draw(s32 show)
             if (*poly == NULL) {
                 s32 record;
 
-                pp_MBOX_FindTexture_Err((const char *)&countdown_texture_names.names[0], (s16 *)&countdown_texture, 0, (s8)(lang.language - 1), 1);
+                pp_MBOX_FindTexture_Err((const char *)&countdown_texture_names[0], (s16 *)&countdown_texture, 0, (s8)(lang.language - 1), 1);
                 record = prim_alloc(4, (const Vec3 *)frame.quad, countdown_texture, &attract_run_state.countdown_color, (u16)((1 << player) | 33472), 1);
                 *poly = record < 0 ? NULL : &POLY_RECORD(record);
                 countdown_shown_number = 4;
             } else if (countdown_value < countdown_shown_number) {
                 if (player + 1 == nplayers) {
-                    nat_sprintf(frame.name, (const char *)&countdown_texture_names.names[8], (s32)countdown_value);
+                    nat_sprintf(frame.name, (const char *)&countdown_texture_names[8], (s32)countdown_value);
                     pp_MBOX_FindTexture_Err(frame.name, (s16 *)&countdown_texture, 0, (s8)(lang.language - 1), 1);
                     countdown_shown_number = (u16)countdown_value;
                     if (countdown_value == 3)

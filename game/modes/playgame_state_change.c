@@ -324,7 +324,7 @@ void pp_playgame_state_change(void)
         }
     }
     if (state & 2080636926) {
-        view_fog_set(1000, 999, state_fog_red, state_fog_green, state_fog_blue, 255, 0);
-        view_fog_set(1000, 999, state_fog_red, state_fog_green, state_fog_blue, 255, 1);
+        view_fog_set(1000, 999, battle_state.fog[19].r, battle_state.fog[19].g, battle_state.fog[19].b, 255, 0);
+        view_fog_set(1000, 999, battle_state.fog[19].r, battle_state.fog[19].g, battle_state.fog[19].b, 255, 1);
     }
 }

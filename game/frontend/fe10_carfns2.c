@@ -512,8 +512,8 @@ static void entry_model(s32 car, s32 slot, s32 player, f32 *pos, f32 *mat, u32 a
         s32 o = CARS_PER_PLAYER * player + r;
 
         red = (u8)NAT_AT(car_tex_index, 149 + o);
-        green = NAT_AT(car_paint_green, o);
-        blue = NAT_AT(car_paint_blue, o);
+        green = (u8)NAT_AT(car_tune_idx, 13 + o);
+        blue = NAT_AT(car_variant_idx, 13 + o);
     }
     fe_car_model((s16)car, (s16)slot, red, green, (u8)blue, NAT_AT(car_select_part_texture, player), pos, mat, (u8)alpha);
 }

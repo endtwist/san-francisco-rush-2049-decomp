@@ -5,7 +5,8 @@
  * temporary buffer. If `first` is 0 colours 1..31 are replaced by grey ramps from the red channel brightened by 25%; likewise colours 33..63
  * when `second` is 0. Colours 32, 64 and 96 are set to the entries `first`, `second` and `third` of paint_colors_rgba5551, and the 31, 31 and 30
  * colours after them to ramps from that colour toward black (rgba5551_lerp, steps of 8 out of 255). The result is copied over the palette data
- * of the slot's record in car_model_slots and the record is stored in the palette member of the slot's two scene nodes. The heap block of the
+ * of the slot's record in car_model_slots and the record (a palette record: its colors are the slot's data) is stored in the palette member of the
+ * slot's two scene nodes. The heap block of the
  * buffer is freed under the heap lock.
  *
  * The palette is edited in a local array; the heap block the original allocates for it is still taken and freed, because the allocator's state
@@ -70,7 +71,7 @@ static u16 grey_of(u16 color)
  * those records, written where the run puts it (a slot of the cars of a race, up to 28, reaches the second record's palette handle). A byte the model
  * does not map has no member to write: it is written through the state's residue (nt_wr8). An index outside the records is a fault. */
 #define READY_RECORD_N64 24
-#define READY_RECORD_COUNT 32
+#define READY_RECORD_COUNT (s32)(sizeof car_model_slots / sizeof car_model_slots[0])
 static void ready_flag_set(s32 index)
 {
     if (index >= 0 && index < 8) {
@@ -129,6 +130,6 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
     slot = &NAT_AT(car_model_slots, index + 3);          /* the table is indexed from slot -3 */
     memcpy(colors_of(slot->data), colors, 512);
     pp_heap_free_locked(nat_map_host(buffer));
-    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).model_nodes[0]).pal = (NlPalette *)slot;
-    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).companion_node_a).pal = (NlPalette *)slot;
+    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).model_nodes[0]).pal = &slot->palette;
+    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).companion_node_a).pal = &slot->palette;
 }

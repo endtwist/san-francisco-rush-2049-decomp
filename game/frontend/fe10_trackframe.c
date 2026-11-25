@@ -175,7 +175,8 @@ void fe_track_snd_release(void)
 }
 
 /* ROM: 0x8038A634: the light colour follows the venue colour while the unlock value is below 0x13: copied (snap) or eased by a tenth (signed division); its alpha is the lighting
- * level (scaled 192 / 3); with the second venue sound the light is attached to it. */
+ * level (scaled 192 / 3); with the second venue sound the light is attached to it: the light's palette record (whose colours are the light's colour bytes) becomes the
+ * sound blit's image, the palette its texture is drawn with. */
 void fe_track_light(s32 snap)
 {
     TrackLight *light = &track_light;
@@ -206,14 +207,14 @@ void fe_track_light(s32 snap)
     light->alpha = (u8)(fog_level * LIGHT_ALPHA_SCALE / 3);
     if (fe_ovl.track_select_venue_sound_2 != NULL) {
         sound = fe_ovl.track_select_venue_sound_2;
-        track_light_ref = light;
+        light->palette.colors = light->color;
         light->clear[0] = 0;
         light->clear[1] = 0;
         light->clear[2] = 0;
         light->clear[3] = 0;
         sound->state = 0x7E00;
         sound->alpha = light->alpha;
-        sound->image = &light->image;
+        sound->image = &light->palette;
         update_blit(sound);
     }
 }

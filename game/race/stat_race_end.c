@@ -20,6 +20,6 @@ void heap_free(void *payload, s32 tag);   /* memory/heap_free.c */
 void stat_race_end(s32 index)
 {
     nat_heap_lock_take();
-    heap_free(car_model_slots[nat_idx(index + 3, 32)].data, 0);
+    heap_free(car_model_slots[nat_idx(index + 3, 55)].data, 0);
     nat_heap_lock_give();
 }
