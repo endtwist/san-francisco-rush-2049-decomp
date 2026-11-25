@@ -3087,7 +3087,8 @@ struct sched_tab_t {
 /* grid_ofs_t: 12 bytes native, 12 bytes N64 */
 struct grid_ofs_t {
     f32 x;
-    u8 _pad_0x4[0x8];
+    f32 y;
+    f32 z;
 };
 
 /* team_light_color_t: 3 bytes native, 3 bytes N64 */

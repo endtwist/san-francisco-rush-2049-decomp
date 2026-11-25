@@ -2554,7 +2554,8 @@ member	car_shadow_stretch_t	rear_length_scale	0xC	12	4	1	4	be	f32				1
 member	remap_t	hw_button_mask	0x0	0	4	1	4	be	u32			N3.tsv	3
 member	sched_tab_t	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
 member	grid_ofs_t	x	0x0	0	4	1	4	be	f32				2
-member	grid_ofs_t	_pad_0x4	0x4	4	1	8	1	be	bytes			prune	0
+member	grid_ofs_t	y	0x4	4	4	1	4	be	f32			respawn: the original copies f32[3] per row (cp3 0x801210E8 + row * 12)	1
+member	grid_ofs_t	z	0x8	8	4	1	4	be	f32			respawn: the original copies f32[3] per row (cp3 0x801210E8 + row * 12)	1
 member	team_light_color_t	r	0x0	0	1	1	1	be	u8				1
 member	team_light_color_t	g	0x1	1	1	1	1	be	u8				1
 member	team_light_color_t	b	0x2	2	1	1	1	be	u8				1

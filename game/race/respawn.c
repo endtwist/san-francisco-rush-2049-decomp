@@ -150,19 +150,14 @@ static void zero_grid(Car *car)
     car->grid_pos_z = 0.0f;
 }
 
-/* the grid offset of row `row` of the table at grid_ofs (three floats a row) */
-static const f32 *grid_row(s32 row)
-{
-    return &NAT_AT(grid_ofs, row).x;
-}
-
+/* the grid offset of row `row` of the table grid_ofs */
 static void set_grid(Car *car, s32 row)
 {
-    const f32 *g = grid_row(row);
+    const grid_ofs_t *g = &NAT_AT(grid_ofs, row);
 
-    car->grid_pos_x = g[0];
-    car->grid_pos_y = g[1];
-    car->grid_pos_z = g[2];
+    car->grid_pos_x = g->x;
+    car->grid_pos_y = g->y;
+    car->grid_pos_z = g->z;
 }
 
 /* the placement position: x, y + 3.0, z */
