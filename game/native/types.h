@@ -8913,15 +8913,17 @@ struct StuntIconRing {
     StuntIcon icon[10];
 };
 
-/* HealthColor: 6 bytes native, 8 bytes N64 */
+/* HealthColor: 8 bytes native, 8 bytes N64. A player's health bar colours: the bright and the dark colour, each red, green, blue, alpha (the alphas are
+ * the overlay's data, 0xFF and 0); the two 4-byte colours the bar's texture is drawn with (primitive and environment colour, ui_palette_set mode 4). */
 struct HealthColor {
-    u8 bright[3];
-    u8 dark[3];
+    u8 bright[4];
+    u8 dark[4];
 };
 
-/* HealthBar: 8 bytes native, 24 bytes N64 */
+/* HealthBar: 32 bytes native, 24 bytes N64. A palette record (NlPalette): the health bar blit draws with it as its image (battle_healthbar), its colors
+ * the player's HealthColor (the record's other bytes are the overlay's zeroes). */
 struct HealthBar {
-    HealthColor *color;
+    NlPalette palette;
 };
 
 /* PosRow16: 16 bytes native, 16 bytes N64 */

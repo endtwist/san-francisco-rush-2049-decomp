@@ -1105,7 +1105,7 @@ field	GhostRefHeadB	indirect	1
 field	GhostRefHeadB	last	5
 field	GhostSlotTable	recs	3
 field	HandleSlot	payload	1
-field	HealthBar	color	1
+field	HealthBar	palette.colors	1
 field	HealthColor	bright	5
 field	HealthColor	dark	5
 field	Heap	end	5

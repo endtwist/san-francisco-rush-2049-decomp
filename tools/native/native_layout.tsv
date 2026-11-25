@@ -30283,9 +30283,13 @@ member	StuntIconRing	icon[9].pos	0x2C0	704	2	2	2	be	s16			heap_types.spec	20
 member	StuntIconRing	icon[9].goal	0x2C4	708	2	2	2	be	s16			heap_types.spec	20
 member	StuntIconRing	icon[9].origin	0x2C8	712	2	2	2	be	s16			heap_types.spec	20
 member	StuntIconRing	icon[9].time	0x2CC	716	4	1	4	be	f32			heap_types.spec	20
-member	HealthColor	bright	0x0	0	1	3	1	be	u8			heap_types.spec	20
-member	HealthColor	dark	0x4	3	1	3	1	be	u8			heap_types.spec	20
-member	HealthBar	color	0x14	0	4	1	4	be	ptr	HealthColor		heap_types.spec	20
+member	HealthColor	bright	0x0	0	1	4	1	be	u8			heap_types.spec	20
+member	HealthColor	dark	0x4	4	1	4	1	be	u8			heap_types.spec	20
+member	HealthBar	palette.name	0x0	0	1	16	1	be	u8			heap_types.spec	20
+member	HealthBar	palette.first	0x10	16	1	1	1	be	u8			heap_types.spec	20
+member	HealthBar	palette.last	0x11	17	1	1	1	be	u8			heap_types.spec	20
+member	HealthBar	palette.spare	0x12	18	2	1	2	be	u16			heap_types.spec	20
+member	HealthBar	palette.colors	0x14	24	4	1	4	be	ptr	HealthColor		heap_types.spec	20
 member	PosRow16	x	0x0	0	2	4	4	be	s16			heap_types.spec	20
 member	PosRow16	y	0x2	8	2	4	4	be	s16			heap_types.spec	20
 member	BoxWords	first	0x0	0	1	4	1	be	u8			heap_types.spec	20

@@ -31093,11 +31093,15 @@ _Static_assert(offsetof(StuntIconRing, icon[9].pos) == 704, "StuntIconRing.icon[
 _Static_assert(offsetof(StuntIconRing, icon[9].goal) == 708, "StuntIconRing.icon[9].goal");
 _Static_assert(offsetof(StuntIconRing, icon[9].origin) == 712, "StuntIconRing.icon[9].origin");
 _Static_assert(offsetof(StuntIconRing, icon[9].time) == 716, "StuntIconRing.icon[9].time");
-_Static_assert(sizeof(HealthColor) == 6, "HealthColor size");
+_Static_assert(sizeof(HealthColor) == 8, "HealthColor size");
 _Static_assert(offsetof(HealthColor, bright) == 0, "HealthColor.bright");
-_Static_assert(offsetof(HealthColor, dark) == 3, "HealthColor.dark");
-_Static_assert(sizeof(HealthBar) == 8, "HealthBar size");
-_Static_assert(offsetof(HealthBar, color) == 0, "HealthBar.color");
+_Static_assert(offsetof(HealthColor, dark) == 4, "HealthColor.dark");
+_Static_assert(sizeof(HealthBar) == 32, "HealthBar size");
+_Static_assert(offsetof(HealthBar, palette.name) == 0, "HealthBar.palette.name");
+_Static_assert(offsetof(HealthBar, palette.first) == 16, "HealthBar.palette.first");
+_Static_assert(offsetof(HealthBar, palette.last) == 17, "HealthBar.palette.last");
+_Static_assert(offsetof(HealthBar, palette.spare) == 18, "HealthBar.palette.spare");
+_Static_assert(offsetof(HealthBar, palette.colors) == 24, "HealthBar.palette.colors");
 _Static_assert(sizeof(PosRow16) == 16, "PosRow16 size");
 _Static_assert(offsetof(PosRow16, x) == 0, "PosRow16.x");
 _Static_assert(offsetof(PosRow16, y) == 8, "PosRow16.y");
@@ -59627,9 +59631,13 @@ const NatMember nat_members[] = {
     { 708, offsetof(StuntIconRing, icon[9].goal), 2, 2, 2, 2, -1, "icon[9].goal", 0 },
     { 712, offsetof(StuntIconRing, icon[9].origin), 2, 2, 2, 2, -1, "icon[9].origin", 0 },
     { 716, offsetof(StuntIconRing, icon[9].time), 1, 4, 8, 4, -1, "icon[9].time", 0 },
-    { 0, offsetof(HealthColor, bright), 3, 1, 1, 1, -1, "bright", 0 },
-    { 4, offsetof(HealthColor, dark), 3, 1, 1, 1, -1, "dark", 0 },
-    { 20, offsetof(HealthBar, color), 1, 4, 10, 4, 789, "color", 0 },
+    { 0, offsetof(HealthColor, bright), 4, 1, 1, 1, -1, "bright", 0 },
+    { 4, offsetof(HealthColor, dark), 4, 1, 1, 1, -1, "dark", 0 },
+    { 0, offsetof(HealthBar, palette.name), 16, 1, 1, 1, -1, "palette.name", 0 },
+    { 16, offsetof(HealthBar, palette.first), 1, 1, 1, 1, -1, "palette.first", 0 },
+    { 17, offsetof(HealthBar, palette.last), 1, 1, 1, 1, -1, "palette.last", 0 },
+    { 18, offsetof(HealthBar, palette.spare), 1, 2, 3, 2, -1, "palette.spare", 0 },
+    { 20, offsetof(HealthBar, palette.colors), 1, 4, 10, 4, 789, "palette.colors", 0 },
     { 0, offsetof(PosRow16, x), 4, 4, 2, 2, -1, "x", 0 },
     { 2, offsetof(PosRow16, y), 4, 4, 2, 2, -1, "y", 0 },
     { 0, offsetof(BoxWords, first), 4, 1, 1, 1, -1, "first", 0 },
@@ -59734,7 +59742,7 @@ const NatMember nat_members[] = {
     { 80, offsetof(scene_misc_state_t, bbox_slot_high_water), 1, 4, 4, 4, -1, "bbox_slot_high_water", 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 };
-const unsigned nat_nmembers = 28495;
+const unsigned nat_nmembers = 28499;
 const NatStruct nat_structs[] = {
     { "rdram_base_t", 128, sizeof(rdram_base_t), 0, 1, 0, 4 },
     { "video_t", 8, sizeof(video_t), 1, 2, 0, 8 },
@@ -60525,43 +60533,43 @@ const NatStruct nat_structs[] = {
     { "HudIcon", 52, sizeof(HudIcon), 28263, 6, 0, 52 },
     { "StuntIcon", 72, sizeof(StuntIcon), 28269, 11, 0, 72 },
     { "StuntIconRing", 720, sizeof(StuntIconRing), 28280, 110, 0, 720 },
-    { "HealthColor", 8, sizeof(HealthColor), 28390, 2, 0, 7 },
-    { "HealthBar", 24, sizeof(HealthBar), 28392, 1, 0, 24 },
-    { "PosRow16", 16, sizeof(PosRow16), 28393, 2, 0, 16 },
-    { "BoxWords", 8, sizeof(BoxWords), 28395, 2, 0, 8 },
-    { "NameEntrySource", 4, sizeof(NameEntrySource), 28397, 1, 0, 4 },
-    { "SndNodeList", 16, sizeof(SndNodeList), 28398, 5, 0, 16 },
-    { "SndCmdQueue", 512, sizeof(SndCmdQueue), 28403, 1, 0, 512 },
-    { "RumbleBoxSlot", 4, sizeof(RumbleBoxSlot), 28404, 1, 0, 4 },
-    { "CoinIconName", 4, sizeof(CoinIconName), 28405, 1, 0, 4 },
-    { "XformOwnerRow", 48, sizeof(XformOwnerRow), 28406, 1, 0, 48 },
-    { "PakPortSlot", 4, sizeof(PakPortSlot), 28407, 1, 0, 4 },
-    { "EventList", 16, sizeof(EventList), 28408, 5, 0, 16 },
-    { "PiList", 16, sizeof(PiList), 28413, 4, 0, 12 },
-    { "AudioConfiguration", 284, sizeof(AudioConfiguration), 28417, 4, 0, 281 },
-    { "MusicState", 108, sizeof(MusicState), 28421, 2, 0, 108 },
-    { "VoiceHandleState", 8, sizeof(VoiceHandleState), 28423, 2, 0, 8 },
-    { "SndPriorityTree", 12, sizeof(SndPriorityTree), 28425, 3, 0, 12 },
-    { "VoicePriorityLink", 4, sizeof(VoicePriorityLink), 28428, 3, 0, 4 },
-    { "audio_options_hi_t", 236, sizeof(audio_options_hi_t), 28431, 10, 0, 236 },
-    { "attract_run_state_t", 89, sizeof(attract_run_state_t), 28441, 6, 0, 89 },
-    { "default_view_up_z_t", 4, sizeof(default_view_up_z_t), 28447, 1, 0, 4 },
-    { "frame_loop_state_t", 20, sizeof(frame_loop_state_t), 28448, 2, 0, 20 },
-    { "drone_route_cursor_t", 28, sizeof(drone_route_cursor_t), 28450, 3, 0, 28 },
-    { "shadow_color_and_boxes_t", 47, sizeof(shadow_color_and_boxes_t), 28453, 4, 0, 47 },
-    { "audio_options_strings_t", 63, sizeof(audio_options_strings_t), 28457, 4, 0, 63 },
-    { "countdown_texture_names_t", 111, sizeof(countdown_texture_names_t), 28461, 2, 0, 111 },
-    { "coin_record_names_t", 44, sizeof(coin_record_names_t), 28463, 2, 0, 44 },
-    { "road_header_extra_t", 10, sizeof(road_header_extra_t), 28465, 2, 0, 10 },
-    { "object_tree_chunk_word_t", 88, sizeof(object_tree_chunk_word_t), 28467, 3, 0, 88 },
-    { "catchup_setting_t", 60, sizeof(catchup_setting_t), 28470, 2, 0, 60 },
-    { "checkpoint_header_bytes_t", 2, sizeof(checkpoint_header_bytes_t), 28472, 2, 0, 2 },
-    { "audio_and_road_data_t", 8, sizeof(audio_and_road_data_t), 28474, 2, 0, 8 },
-    { "fov_and_search_clock_t", 12, sizeof(fov_and_search_clock_t), 28476, 2, 0, 12 },
-    { "ai_settings_t", 45, sizeof(ai_settings_t), 28478, 2, 0, 45 },
-    { "frame_callbacks_1_9_t", 156, sizeof(frame_callbacks_1_9_t), 28480, 2, 0, 156 },
-    { "gfx_stunt_map_misc_t", 85, sizeof(gfx_stunt_map_misc_t), 28482, 8, 0, 85 },
-    { "scene_misc_state_t", 84, sizeof(scene_misc_state_t), 28490, 5, 0, 84 },
+    { "HealthColor", 8, sizeof(HealthColor), 28390, 2, 0, 8 },
+    { "HealthBar", 24, sizeof(HealthBar), 28392, 5, 0, 24 },
+    { "PosRow16", 16, sizeof(PosRow16), 28397, 2, 0, 16 },
+    { "BoxWords", 8, sizeof(BoxWords), 28399, 2, 0, 8 },
+    { "NameEntrySource", 4, sizeof(NameEntrySource), 28401, 1, 0, 4 },
+    { "SndNodeList", 16, sizeof(SndNodeList), 28402, 5, 0, 16 },
+    { "SndCmdQueue", 512, sizeof(SndCmdQueue), 28407, 1, 0, 512 },
+    { "RumbleBoxSlot", 4, sizeof(RumbleBoxSlot), 28408, 1, 0, 4 },
+    { "CoinIconName", 4, sizeof(CoinIconName), 28409, 1, 0, 4 },
+    { "XformOwnerRow", 48, sizeof(XformOwnerRow), 28410, 1, 0, 48 },
+    { "PakPortSlot", 4, sizeof(PakPortSlot), 28411, 1, 0, 4 },
+    { "EventList", 16, sizeof(EventList), 28412, 5, 0, 16 },
+    { "PiList", 16, sizeof(PiList), 28417, 4, 0, 12 },
+    { "AudioConfiguration", 284, sizeof(AudioConfiguration), 28421, 4, 0, 281 },
+    { "MusicState", 108, sizeof(MusicState), 28425, 2, 0, 108 },
+    { "VoiceHandleState", 8, sizeof(VoiceHandleState), 28427, 2, 0, 8 },
+    { "SndPriorityTree", 12, sizeof(SndPriorityTree), 28429, 3, 0, 12 },
+    { "VoicePriorityLink", 4, sizeof(VoicePriorityLink), 28432, 3, 0, 4 },
+    { "audio_options_hi_t", 236, sizeof(audio_options_hi_t), 28435, 10, 0, 236 },
+    { "attract_run_state_t", 89, sizeof(attract_run_state_t), 28445, 6, 0, 89 },
+    { "default_view_up_z_t", 4, sizeof(default_view_up_z_t), 28451, 1, 0, 4 },
+    { "frame_loop_state_t", 20, sizeof(frame_loop_state_t), 28452, 2, 0, 20 },
+    { "drone_route_cursor_t", 28, sizeof(drone_route_cursor_t), 28454, 3, 0, 28 },
+    { "shadow_color_and_boxes_t", 47, sizeof(shadow_color_and_boxes_t), 28457, 4, 0, 47 },
+    { "audio_options_strings_t", 63, sizeof(audio_options_strings_t), 28461, 4, 0, 63 },
+    { "countdown_texture_names_t", 111, sizeof(countdown_texture_names_t), 28465, 2, 0, 111 },
+    { "coin_record_names_t", 44, sizeof(coin_record_names_t), 28467, 2, 0, 44 },
+    { "road_header_extra_t", 10, sizeof(road_header_extra_t), 28469, 2, 0, 10 },
+    { "object_tree_chunk_word_t", 88, sizeof(object_tree_chunk_word_t), 28471, 3, 0, 88 },
+    { "catchup_setting_t", 60, sizeof(catchup_setting_t), 28474, 2, 0, 60 },
+    { "checkpoint_header_bytes_t", 2, sizeof(checkpoint_header_bytes_t), 28476, 2, 0, 2 },
+    { "audio_and_road_data_t", 8, sizeof(audio_and_road_data_t), 28478, 2, 0, 8 },
+    { "fov_and_search_clock_t", 12, sizeof(fov_and_search_clock_t), 28480, 2, 0, 12 },
+    { "ai_settings_t", 45, sizeof(ai_settings_t), 28482, 2, 0, 45 },
+    { "frame_callbacks_1_9_t", 156, sizeof(frame_callbacks_1_9_t), 28484, 2, 0, 156 },
+    { "gfx_stunt_map_misc_t", 85, sizeof(gfx_stunt_map_misc_t), 28486, 8, 0, 85 },
+    { "scene_misc_state_t", 84, sizeof(scene_misc_state_t), 28494, 5, 0, 84 },
 };
 const unsigned nat_nstructs = 826;
 #define PTR_ROOT(name, b) { #name, (void *)&name, 0x##b##u, 1, 4, sizeof(void *), -1, 10, 4 }   /* a pointer word that is a root of its own: name, address */
@@ -64079,22 +64087,7 @@ const NatRoot nat_roots[] = {
     { "stunt_box_words", (void *)stunt_box_words, 0x80394250u, 4, 8, sizeof(BoxWords), 792, 0, 0 },
     RAW(1631029,80394270,16),
     { "health_color", (void *)health_color, 0x80394280u, 8, 8, sizeof(HealthColor), 789, 0, 0 },
-    RAW(1631045,80394283,1),
-    RAW(1631046,80394287,1),
-    RAW(1631047,8039428B,1),
-    RAW(1631048,8039428F,1),
-    RAW(1631049,80394293,1),
-    RAW(1631050,80394297,1),
-    RAW(1631051,8039429B,1),
-    RAW(1631052,8039429F,1),
-    RAW(1631053,803942A3,1),
-    RAW(1631054,803942A7,1),
-    RAW(1631055,803942AB,1),
-    RAW(1631056,803942AF,1),
-    RAW(1631057,803942B3,1),
-    RAW(1631058,803942B7,1),
-    RAW(1631059,803942BB,1),
-    RAW(1631060,803942BF,153),
+    RAW(1631061,803942C0,152),
     { "battle_ovl_shield_max_scale", (void *)battle_ovl_shield_max_scale, 0x80394358u, 13, 4, sizeof(battle_ovl_shield_max_scale_t), 395, 0, 0 },
     RAW(1631213,8039438C,8),
     { "battle_ovl_trail_colour", (void *)battle_ovl_trail_colour, 0x80394394u, 4, 4, sizeof(battle_ovl_trail_colour_t), 396, 0, 0 },
@@ -64113,10 +64106,6 @@ const NatRoot nat_roots[] = {
     RAW(1632816,80394F8A,6),
     { "shield_bubble", (void *)shield_bubble, 0x80394F90u, 4, 52, sizeof(ShieldBubble), 780, 0, 0 },
     { "health_bar", (void *)health_bar, 0x80395060u, 4, 24, sizeof(HealthBar), 790, 0, 0 },
-    RAW(1632822,80395060,20),
-    RAW(1632842,80395078,20),
-    RAW(1632862,80395090,20),
-    RAW(1632882,803950A8,20),
     { "stunt_icon_ring", (void *)stunt_icon_ring, 0x803950C0u, 3, 720, sizeof(StuntIconRing), 788, 0, 0 },
     RAW(1632902,80395930,720),
     { "battle_weapon_icon", (void *)battle_weapon_icon, 0x80395C00u, 4, 52, sizeof(HudIcon), 786, 0, 0 },
@@ -65167,7 +65156,7 @@ const NatRoot nat_roots[] = {
     RAW(2923420,807E0244,8),
     RAW(2923428,807E0274,4),
 };
-const unsigned nat_nroots = 4598;
+const unsigned nat_nroots = 4579;
 const NatHeapType nat_heap_types[] = {
     { 28, 668 },
     { 128, 734 },

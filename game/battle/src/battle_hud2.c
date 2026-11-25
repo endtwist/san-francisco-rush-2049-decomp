@@ -105,8 +105,8 @@ s32 battle_healthbar(Blit *obj)
         {
             HealthBar *bar = &NAT_AT(health_bar, p);
 
-            bar->color = col;
-            obj->image = bar;    /* the blit's image pointer: the bar record (the blit is drawn from it) */
+            bar->palette.colors = col->bright;
+            obj->image = &bar->palette;    /* the blit's image: the bar's palette record, whose colours are the player's colour pair */
         }
     }
     pp_UpdateBlit(obj);
