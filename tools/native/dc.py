@@ -673,14 +673,16 @@ class Build:
             objs.append((objs_override or {}).get(s) or self.obj(s))
         for s in a.extra:
             objs.append(self.obj(os.path.abspath(s)))
+        have = set(os.path.realpath(x) for x in list(srcs) + list(a.extra)) | set(statics)
         for t in self.targets:                      # callees declared `dc-direct:` in the header of a target
             for f in DIRECT_FILES.get(t.addr, []):
                 fp = os.path.join(self.tree, f)
-                if os.path.exists(fp) and os.path.realpath(fp) not in set(os.path.realpath(x) for x in srcs):
+                if os.path.exists(fp) and os.path.realpath(fp) not in have:
+                    have.add(os.path.realpath(fp))
                     objs.append(self.obj(fp))
-        have = set(os.path.realpath(x) for x in list(srcs) + list(a.extra)) | set(statics)
         for t in self.targets:
-            if t.adapter and t.adapter not in srcs:
+            if t.adapter and t.adapter not in srcs and os.path.realpath(t.adapter) not in have:    # several targets of one link can share an adapter file
+                have.add(os.path.realpath(t.adapter))
                 objs.append(self.obj(t.adapter))
                 # the hand-port sources the adapter lane needs (<key>_adapters.mk: HAND_SRCS += $(GC)/<dir>/<file>.c) and race.c
                 mk = t.adapter[:-2] + '.mk'
