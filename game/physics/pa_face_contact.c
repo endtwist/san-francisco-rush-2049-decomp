@@ -3,7 +3,7 @@
  *
  * Takes the car, a collision face (CollPoly) and the contact record "hit" (ContactRecord, contact_native.h) that the wall pre-pass shares between
  * faces. Vertex 0 of the face is the origin of face space. The four body corners (BODYRWR) are taken into face space; a second set, pushed along the
- * car's wheel-height vector (by -3 for face types 5 and 6, else -4.5 or -0.5 depending on how upright the face is against it), completes an 8-corner
+ * car's up vector (its orientation row 1; by -3 for face types 5 and 6, else -4.5 or -0.5 depending on how upright the face is against it), completes an 8-corner
  * box. Each of the 8 box edges (fc_edges) that crosses the face plane is clipped against the face outline, and the deepest one whose moving corner
  * heads into the face wins.
  * Faces of type 4, 7 and 3 are triggers instead of surfaces (armed only when the car's game record has pl_excluded and clear zero and the car's
@@ -23,7 +23,7 @@
 
 _Static_assert(offsetof(Car, BODYRWR_3_z) - offsetof(Car, BODYRWR_0_x) == 11 * sizeof(f32), "Car.BODYRWR is not 12 consecutive floats");
 _Static_assert(offsetof(Car, lastBODYRWR_11) - offsetof(Car, lastBODYRWR_0) == 11 * sizeof(f32), "Car.lastBODYRWR is not 12 consecutive floats");
-_Static_assert(offsetof(Car, wheelHeight_3) - offsetof(Car, wheelHeight_1) == 2 * sizeof(f32), "the three wheel heights from wheelHeight_1 are not consecutive");
+_Static_assert(offsetof(Car, UV_12) - offsetof(Car, UV_10) == 2 * sizeof(f32), "the second row of the car orientation (UV_10, UV_11, UV_12) is not three consecutive floats");
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void mat3_copy(const f32 *src, f32 *dst);
@@ -103,11 +103,11 @@ void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
     if (type == 5 || type == 6) {
         scale = -3.0f;
     } else {
-        f32 dot = car->wheelHeight_3 * mtx[5] + (mtx[3] * car->wheelHeight_1 + mtx[4] * car->wheelHeight_2);
+        f32 dot = car->UV_12 * mtx[5] + (mtx[3] * car->UV_10 + mtx[4] * car->UV_11);
 
         scale = dot < fc_up_dot_min ? -4.5f : -0.5f;
     }
-    mat3_mul_vec3(&car->wheelHeight_1, d, mtx);
+    mat3_mul_vec3(&car->UV_10, d, mtx);   /* the car's up vector: its orientation row 1 (ROM +0x2F8) */
     {
         f32 sx = d[0] * scale;
         f32 sy = d[1] * scale;
