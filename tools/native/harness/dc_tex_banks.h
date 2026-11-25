@@ -37,7 +37,7 @@ int dc_case_kid_result(u32 addr, u32 n, u32 *ret);
 
 /* the host array of `count` directory entries at n64, decoded from the words of the case (once for an address), registered in the address map as an array of
  * 0x24-byte records */
-static inline NlTexture *dc_texture_array_make(u32 n64, s32 count)
+static inline NlTexture *dc_texture_array_make(u32 n64, s32 count, const char *what)
 {
     static u32 made_n64[64];
     static NlTexture *made_host[64];
@@ -64,7 +64,7 @@ static inline NlTexture *dc_texture_array_make(u32 n64, s32 count)
         host[i].flags = nt_rd32(e + 0x1C);
         host[i].spare = nt_rd32(e + 0x20);
     }
-    nat_foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture bank");
+    nat_foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, what);
     if (nmade < 64) {
         made_n64[nmade] = n64;
         made_host[nmade++] = host;
@@ -75,8 +75,10 @@ static inline NlTexture *dc_texture_array_make(u32 n64, s32 count)
 /* The banks: the array a bank names now (the state import left a token) and the one the call makes it name (a loader the replay answers from its recorded words
  * changes the word: the pointer then lands in the array made here). A bank whose count word the call did not read still holds the page textures a font refresh
  * lists (at most 4) or the textures a polygon record names by index (`unread` entries); a count word that is zero is a bank a pointer into it (first + i) still has
- * the record stride of the directory of (`zero` entries). Entries the call did not read are zero. */
-static inline void dc_texture_banks_prepare_n(s32 unread, s32 zero)
+ * the record stride of the directory of (`zero` entries; none when `zero` is 0: such a bank is left alone). Entries the call did not read are zero. `what` is
+ * the label of the host array in the address map ("map": the bank only maps pointers, the entries' bytes stay the image's words, which a function that reads them
+ * from the image sees). */
+static inline void dc_texture_banks_prepare_n(s32 unread, s32 zero, const char *what)
 {
     unsigned slot;
 
@@ -86,28 +88,37 @@ static inline void dc_texture_banks_prepare_n(s32 unread, s32 zero)
 
         if (count < 0 || count > 8192)
             continue;
+        if (count == 0 && zero == 0)
+            continue;
         if (count == 0)
             count = zero;
-        else if (count < 4)
+        else if (count < 4 && count < unread)
             count = unread;
         if (texture_tabs[slot].first != NULL && nat_obj_n64(texture_tabs[slot].first) == 0)
-            texture_tabs[slot].first = dc_texture_array_make(nat_map_n64(texture_tabs[slot].first), count);
+            texture_tabs[slot].first = dc_texture_array_make(nat_map_n64(texture_tabs[slot].first), count, what);
         if (dc_case_exit_word(nat_map_n64(&texture_tabs[slot].first), &exit_first) && exit_first != 0 && exit_first != 0xFFFFFFFFu)
-            (void)dc_texture_array_make(exit_first, count);
+            (void)dc_texture_array_make(exit_first, count, what);
     }
 }
 
 /* the banks of a call that only looks textures up */
 static inline void dc_texture_banks_prepare(void)
 {
-    dc_texture_banks_prepare_n(4, 256);
+    dc_texture_banks_prepare_n(4, 256, "dc texture bank");
 }
 
 /* the banks of a call that sets textures on polygon records by index (poly_record_set): the entries are indexed past the first few, so a bank of unread count
  * gets 64 entries (a host array registered over 64 * 0x24 bytes of the image: only for calls that touch no other data there) */
 static inline void dc_texture_banks_prepare_polys(void)
 {
-    dc_texture_banks_prepare_n(64, 64);
+    dc_texture_banks_prepare_n(64, 64, "dc texture bank");
+}
+
+/* the same, for a function that reads the words of the directory entries (a texture's image address and flags) from the image: the bank only maps
+ * pointers ("map": the entries' bytes stay the image's words, which the function's peeks see); a bank of zero count is left alone */
+static inline void dc_texture_banks_map(void)
+{
+    dc_texture_banks_prepare_n(0, 0, "map");
 }
 
 /* The directory entry a blit's info points at, as a host NlTexture decoded from the words of the case: the entries of the banks are made by

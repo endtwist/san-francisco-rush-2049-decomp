@@ -355,6 +355,8 @@ int dc_callee_enter(u32 addr)
 }
 void dc_callee_leave(void) { if (g_callee_depth > 0) g_callee_depth--; }
 
+static int g_inl_depth;      /* > 0 while the reference of --perturb runs an inline callee: the registry calls it makes run for real */
+
 /* the harness's pp_unported_call: every call the function under test makes lands here (pp_prefer_ports = 0) */
 PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args)
 {
@@ -363,7 +365,10 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
     if (g_perturb_run && is_inl(addr)) {      /* the reference runs the callee for real, as the native code does: its result follows the variant's inputs */
         const PPArg *aa = args;
         const PPPortInfo *pi = dc_find(addr);
-        if (pi && next_kid < cur->nk && cur->kid[next_kid].addr == addr) { next_kid++; return pp_run_port(pi, aa); }
+        if (pi && g_inl_depth > 0) {          /* made by an inline callee the reference is running (vsprintf's memcpy and strlen): run for real, not part of the log */
+            PPRet ir; g_inl_depth++; ir = pp_run_port(pi, aa); g_inl_depth--; return ir;
+        }
+        if (pi && next_kid < cur->nk && cur->kid[next_kid].addr == addr) { PPRet ir; next_kid++; g_inl_depth++; ir = pp_run_port(pi, aa); g_inl_depth--; return ir; }
         /* a seed that lists no call of an inline callee (a targeted case of a function that calls memcpy any number of times): the reference runs it for real too */
         if (pi && getenv("DC_PERTURB_EXACT")) return pp_run_port(pi, aa);
     }

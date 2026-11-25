@@ -44,8 +44,12 @@ OSViMode *bv_mode_in_force(void)
     if (nat_vi.current != NULL) return nat_vi.current;
     word = gViewportOffsetXExtra[3].word1;
     if (word == 0) return NULL;
-    if (word != VI_CUSTOM_WORD && word != VI_CUSTOM_WORD + VI_MODE_STRIDE) gc_fatal("viewport: mode in force 0x%08X is no VI mode buffer", word);
-    nat_vi.current = &nat_vi.custom[(word - VI_CUSTOM_WORD) / VI_MODE_STRIDE];
+    if (word == VI_CUSTOM_WORD)
+        nat_vi.current = &nat_vi.custom[0];
+    else if (word == VI_CUSTOM_WORD + VI_MODE_STRIDE)
+        nat_vi.current = &nat_vi.custom[1];
+    else
+        nat_vi.current = &nat_vi.foreign;    /* a mode that is neither buffer (a state this game did not make): the build then takes the first buffer */
     return nat_vi.current;
 }
 
@@ -104,7 +108,7 @@ void update_viewport(s32 x, s32 y)
     const gViewportBoundsTable_t *limit;
     const gViewportOffsetXExtra_t *offset;
 
-    if (nat_vi.current == NULL) return;
+    if (bv_mode_in_force() == NULL) return;
     limit = &NAT_AT(gViewportBoundsTable, gViewportX);
     offset = &NAT_AT(gViewportOffsetXExtra, gViewportX);
     left = gViewportLeftEdge + x;
