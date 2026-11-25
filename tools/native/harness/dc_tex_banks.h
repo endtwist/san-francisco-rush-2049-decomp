@@ -10,6 +10,7 @@
 #ifndef DC_TEX_BANKS_H
 #define DC_TEX_BANKS_H
 #include <stdlib.h>
+#include <stdio.h>
 #include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
 
@@ -198,7 +199,7 @@ static inline void dc_text_pages_view(void)
     for (i = 0; i < sizeof text.page_tex / sizeof text.page_tex[0]; i++) {
         if (text.page_tex[i] == NULL || text.page_tex[i] == NAT_PTR_NONE)
             continue;
-        if (nat_is_token(text.page_tex[i]) || dc_in_raw(text.page_tex[i]))
+            if (nat_is_token(text.page_tex[i]) || dc_in_raw(text.page_tex[i]))
             text.page_tex[i] = dc_texture_entry(nat_map_n64(text.page_tex[i]));
         else
             text.page_tex[i] = dc_texture_entry_decode(nat_map_n64(text.page_tex[i]));
