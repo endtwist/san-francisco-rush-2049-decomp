@@ -8,8 +8,7 @@
  * In the game the pointers name the typed tables road_data_load decoded (game/audio/road_data_load.c): these calls leave a pointer that is no
  * token as it is.
  *
- * The point lists behind RoadBranch.pts are separate heap blocks, so a function that walks one gathers it from the state by its address
- * (nat_thunk_b6.h: nt_get_points); only the two blocks above are objects.
+ * The point runs behind RoadBranch.pts lie in the point table route_pts names (road_data_load's RoutePtsBlock).
  */
 #ifndef NAT_ROAD_TABLE_H
 #define NAT_ROAD_TABLE_H

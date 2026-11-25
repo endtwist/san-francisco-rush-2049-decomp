@@ -12,7 +12,7 @@
  * ROM: 0x800D2FA8 (1160 bytes)  race_branch_map
  * ROM: 0x800D3430 (92 bytes)  race_branch_remap
  * Native: the result goes to two words the caller owns (out_node, out_pos: a state member or a cell of the caller's frame). The
- * three road walkers (path_walk_next, path_walk_prev, path_pos_retreat) are converted and take the road descriptors as a gathered view
+ * three road walkers (path_walk_next, path_walk_prev, path_pos_retreat) are converted and take the branch records as a view (road_view)
  * and plain locals; they are called directly (the lengths, positions and node the original kept in its 0x20-byte frame are locals).
  */
 #include "native/nat_track_b6.h"
@@ -29,12 +29,6 @@ void (path_pos_retreat)(const RoadView *road, s32 segment, s32 distance, s32 amo
 static const RoadBranch *branch_at(s32 n)
 {
     return &road_graph.branches->b[nat_idx(n, BRANCHES)];
-}
-
-static void road_view_free(RoadView *view)
-{
-    if (view->branch)
-        nt_road_free(view);
 }
 
 static s32 main_len(void) { return map_net; }
@@ -99,25 +93,16 @@ s32 race_branch_map(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typ
         s32 al;
         s32 bl;
         s32 tot;
-        RoadView view;
-
-        memset(&view, 0, sizeof view);
-        nt_road_gather(&view, 0, 256);      /* the walkers take the road descriptors as a view */
+        RoadView view = road_view();      /* the walkers take the branch records as a view */
         ok = (path_walk_next)(&view, node, pos, &a_pos, &a_len, 0);
-        if (!ok) {
-            road_view_free(&view);
+        if (!ok)
             return 0;
-        }
         ok = (path_walk_prev)(&view, node, pos, &m_node, &m_pos, &a_tot, stop_typed, 0);
-        if (!ok) {
-            road_view_free(&view);
+        if (!ok)
             return 0;
-        }
         ok = (path_walk_next)(&view, m_node, m_pos, &b_pos, &b_len, 0);
-        if (!ok) {
-            road_view_free(&view);
+        if (!ok)
             return 0;
-        }
         pa = a_pos;
         pb = b_pos;
         if (pb < pa) {
@@ -140,7 +125,6 @@ s32 race_branch_map(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typ
         tot = a_tot + al;
         a_tot = tot;
         (path_pos_retreat)(&view, m_node, m_pos, bl - pp_div_s32(al * bl, tot), out_node, out_pos);
-        road_view_free(&view);
         return 1;
     }
 }

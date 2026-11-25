@@ -12,9 +12,9 @@
 #include "native/types.h"
 #include "native/nat_track_b6.h"
 
-s16 gate_route_cross_find(const Checkpoint *gate, const RoadPointV *points, s32 count);
+s16 gate_route_cross_find(const Checkpoint *gate, const NlRoutePt8 *points, s32 count);
 
-s16 gate_route_cross_find(const Checkpoint *gate, const RoadPointV *points, s32 count)
+s16 gate_route_cross_find(const Checkpoint *gate, const NlRoutePt8 *points, s32 count)
 {
     f32 dir[2];
     f32 best = 1.0e20f;

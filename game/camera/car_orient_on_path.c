@@ -4,17 +4,14 @@
  * Given a mode, an index, a path and a matrix, it reads the route's points (the route block, the route sets, the road descriptors, and the checkpoint
  * header cp_hdr), calls trk_surface_probe for the road under the car, and builds the heading with matrix_heading, sinf, cosf, asin_acos_kernel and
  * mat3_rot02, normalising with vec3_normalize_safe. path < 0 reads the route block, mode 0 the route set `path`, any other mode the road descriptor
- * `path`. The point lists are typed views (RoadPointV, RoadView; native/nat_track_b6.h) and the matrix a native f32[9].
+ * `path`. The points are read in place from road_data_load's tables (the point table, the route lists, the branch runs; native/nat_track_b6.h)
+ * and the matrix is a native f32[9].
  *
  * ROM: 0x800C46D0 (1484 bytes)
  */
 #include "native/types.h"
 #include "native/nat_host.h"
 #include "native/nat_track_b6.h"
-
-#define ROAD_LIST_N 256     /* capacity of a road descriptor's point list (the code reads the lists of other descriptors without their counts) */
-#define ROUTE_SET_N 2048    /* capacity of a route set's point list (road_data_load's route tables; the longest list of the route resources has 1400 points) */
-#define ROUTE_PTS_N 2048    /* capacity of the route block's point list (RoutePtsBlock: the main road and the branch runs, up to 1891 points in the route resources) */
 
 f32 race_vec_normalize(f32 v[3]);
 const CollPoly *trk_surface_probe_poly(f32 pos[3], f32 out[3], f32 mat[9]);
@@ -24,7 +21,7 @@ f32 asin_acos_kernel(f32 x, s32 flag);
 
 /* The orientation of a car on a point of a path; path < 0 reads the route block, mode 0 the route set
  * `path`, any other mode the road descriptor `path` */
-void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPointV *route_pts, const RoadPointV *route_set, const RoadView *road)
+void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3])
 {
     f32 v0[3];
     f32 dir[3];
@@ -36,56 +33,51 @@ void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPoin
     f32 len;
 
     if (path < 0) {
-        const RoadPointV *p0 = &route_pts[nat_idx(idx, ROUTE_PTS_N)];
-        const RoadPointV *p1;
+        const RoadPoint *p0 = road_point(idx);
+        const RoadPoint *p1;
 
         v0[0] = (f32)p0->x;
         v0[1] = (f32)p0->y;
         v0[2] = (f32)p0->z;
-        if (idx + 1 == map_net) {
-            const RoadPointV *t = &route_pts[nat_idx(checkpoints[nat_idx(cp_hdr.loop_checkpoint, 10)].node, ROUTE_PTS_N)];
-
-            dir[0] = (f32)(t->x - p0->x);
-            dir[1] = (f32)(t->y - p0->y);
-            dir[2] = (f32)(t->z - p0->z);
-        } else {
-            p1 = &route_pts[nat_idx(idx + 1, ROUTE_PTS_N)];
-            dir[0] = (f32)(p1->x - p0->x);
-            dir[1] = (f32)(p1->y - p0->y);
-            dir[2] = (f32)(p1->z - p0->z);
-        }
+        if (idx + 1 == map_net)
+            p1 = road_point(checkpoints[nat_idx(cp_hdr.loop_checkpoint, 10)].node);
+        else
+            p1 = road_point(idx + 1);
+        dir[0] = (f32)(p1->x - p0->x);
+        dir[1] = (f32)(p1->y - p0->y);
+        dir[2] = (f32)(p1->z - p0->z);
     } else if (mode == 0) {
-        const RoadPointV *p0 = &route_set[nat_idx(idx, ROUTE_SET_N)];
-        const RoadPointV *p1;
+        const NlRoutePt8 *p0 = route_list_point(path, idx);
+        const NlRoutePt8 *p1;
 
         v0[0] = (f32)p0->x;
         v0[1] = (f32)p0->y;
         v0[2] = (f32)p0->z;
-        if (idx + 1 == route_count(path)) {
-            p1 = &route_set[nat_idx(cp_first_point(&checkpoints[nat_idx(cp_hdr.loop_checkpoint, 10)], path), ROUTE_SET_N)];
-        } else {
-            p1 = &route_set[nat_idx(idx + 1, ROUTE_SET_N)];
-        }
+        if (idx + 1 == route_count(path))
+            p1 = route_list_point(path, cp_first_point(&checkpoints[nat_idx(cp_hdr.loop_checkpoint, 10)], path));
+        else
+            p1 = route_list_point(path, idx + 1);
         dir[0] = (f32)(p1->x - p0->x);
         dir[1] = (f32)(p1->y - p0->y);
         dir[2] = (f32)(p1->z - p0->z);
     } else {
-        const RoadBranchV *br = road_branch(road, path);
-        const RoadPointV *p0 = &br->points[nat_idx(idx, ROAD_LIST_N)];
-        const RoadPointV *p1;
+        RoadView road = road_view();
+        const RoadBranch *br = road_branch(&road, path);
+        const RoadPoint *p0 = branch_point(br, idx);
+        const RoadPoint *p1;
 
         v0[0] = (f32)p0->x;
         v0[1] = (f32)p0->y;
         v0[2] = (f32)p0->z;
-        if (idx + 1 == br->num_points) {
+        if (idx + 1 == br->num) {
             s32 a1 = br->prev;
 
             if (a1 >= 0)
-                p1 = &road_branch(road, a1)->points[nat_idx(br->prev_pos, ROAD_LIST_N)];
+                p1 = branch_point(road_branch(&road, a1), br->prev_pos);
             else
-                p1 = &route_pts[nat_idx(br->prev_pos, ROUTE_PTS_N)];
+                p1 = road_point(br->prev_pos);
         } else {
-            p1 = p0 + 1;
+            p1 = branch_point(br, idx + 1);
         }
         dir[0] = (f32)p1->x - v0[0];
         dir[1] = (f32)p1->y - v0[1];

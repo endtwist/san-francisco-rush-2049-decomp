@@ -15,7 +15,7 @@
  */
 #include "native/nat_track_b6.h"
 
-void road_graph_link_build(RoadView *road, const RoadPointV *route);
+void road_graph_link_build(RoadView *road, const RoadPoint *route);
 
 /* road_walk_check_local: rejects dead ends and visited nodes; keeps the walk record */
 static s32 road_walk_check_local(const RoadView *road, s32 node, s32 depth)
@@ -38,7 +38,7 @@ static s32 road_walk_check_local(const RoadView *road, s32 node, s32 depth)
 }
 
 /* road_graph_nearest: the point nearest to pos among the route points and the points of the other nodes */
-static void road_graph_nearest(const RoadView *road, const RoadPointV *route, s32 skip, s32 atStart, s32 *outNode, const RoadPointV *pos,
+static void road_graph_nearest(const RoadView *road, const RoadPoint *route, s32 skip, s32 atStart, s32 *outNode, const RoadPoint *pos,
                                s32 *outIdx)
 {
     f32 best;
@@ -62,18 +62,18 @@ static void road_graph_nearest(const RoadView *road, const RoadPointV *route, s3
         }
     }
     for (j = 0; j < road->count; j++) {
-        const RoadBranchV *b = road_branch(road, j);
+        const RoadBranch *b = road_branch(road, j);
 
         if (j == skip)
             continue;
         if (atStart && j < skip && b->next == skip && b->next_pos == 0)
             continue;
-        if (!atStart && j < skip && b->prev == skip && b->prev_pos + 1 == road_branch(road, skip)->num_points)
+        if (!atStart && j < skip && b->prev == skip && b->prev_pos + 1 == road_branch(road, skip)->num)
             continue;
-        for (i = 0; i < b->num_points; i++) {
-            dx = (f32)(b->points[i].x - pos->x);
-            dy = (f32)(b->points[i].y - pos->y);
-            dz = (f32)(b->points[i].z - pos->z);
+        for (i = 0; i < b->num; i++) {
+            dx = (f32)(b->pts[i].x - pos->x);
+            dy = (f32)(b->pts[i].y - pos->y);
+            dz = (f32)(b->pts[i].z - pos->z);
             d = (dx * dx + dy * dy) + dz * dz;
             if (d < best) {
                 *outIdx = i;
@@ -127,7 +127,7 @@ static s32 road_node_section_find(const RoadView *road, s32 node, s32 pos, s32 *
     return road_node_section_find(road, road_branch(road, node)->next, road_branch(road, node)->next_pos, out, depth + 1);
 }
 
-void road_graph_link_build(RoadView *road, const RoadPointV *route)
+void road_graph_link_build(RoadView *road, const RoadPoint *route)
 {
     s32 i;
     s32 node = 0;     /* the nearest node found for a point */
@@ -135,7 +135,7 @@ void road_graph_link_build(RoadView *road, const RoadPointV *route)
     s32 sect = 0;     /* the section found for a node */
 
     for (i = 0; i < road->count; i++) {
-        RoadBranchV *b = &road->branch[i];
+        RoadBranch *b = &road->branch[i];
 
         if (b->type == 2) {
             b->next = -1;
@@ -143,16 +143,16 @@ void road_graph_link_build(RoadView *road, const RoadPointV *route)
             b->prev = -1;
             b->prev_pos = 1;
         } else {
-            road_graph_nearest(road, route, i, 1, &node, &b->points[0], &idx);
+            road_graph_nearest(road, route, i, 1, &node, &b->pts[0], &idx);
             b->next = (s8)node;
             b->next_pos = (u16)idx;
-            road_graph_nearest(road, route, i, 0, &node, &b->points[b->num_points - 1], &idx);
+            road_graph_nearest(road, route, i, 0, &node, &b->pts[b->num - 1], &idx);
             b->prev = (s8)node;
             b->prev_pos = (u16)idx;
         }
     }
     for (i = 0; i < road->count; i++) {
-        RoadBranchV *b = &road->branch[i];
+        RoadBranch *b = &road->branch[i];
 
         if (b->type == 2)
             b->section = -1;

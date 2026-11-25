@@ -19,7 +19,7 @@ s32 road_node_walk_check(const RoadView *road, s32 node, s32 depth)
     s32 i;
 
     if (node >= 0 && road_branch(road, node)->type != 0) {
-        const RoadBranchV *b = road_branch(road, node);
+        const RoadBranch *b = road_branch(road, node);
 
         if ((b->next >= 0 && road_branch(road, b->next)->type == 0) || (b->prev >= 0 && road_branch(road, b->prev)->type == 0))
             return 0;

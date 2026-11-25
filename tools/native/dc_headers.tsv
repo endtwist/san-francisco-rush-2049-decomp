@@ -195,8 +195,6 @@ game/race/stat_race_update.c	dc-pre: dc_texture_banks_prepare();   (the texture 
 game/race/stat_race_update.c	dc-pre: dc_blit_pool_infos_view();   (the directory entry of a blit: a host NlTexture)
 game/race/stat_race_update.c	dc-pre: dc_blit_pool_names_view();   (the names of the blits are ROM strings: read as bytes)
 game/physics/car_reckon_snapshot.c	dc-direct: 0x8008D6B0=math/mat3_copy.c   (mat3_copy runs for real in both builds, so a perturbed orientation follows into the reckoned copy)
-game/race/branch.c	dc-objects: road_graph.branches, route_pts   (the road table and the route points are read through typed pointers the import leaves as tokens)
-game/cars/car_place_on_path.c	dc-objects: road_graph.branches, route_pts   (the road table and the route points are read through typed pointers the import leaves as tokens)
 game/audio/road_data_load_and_ai_reset.c	dc-answer: 0x800BAAA0   (road_data_load reads the track resource files; its recorded words are applied and it is not run)
 game/cars/car_slots_shuffle_load.c	dc-answer: 0x80097798, 0x800BAF98, 0x800BB02C, 0x8039156C   (res_request loads the model archives into the heap, heap_free_bytes reads the heap, car_model_slot_init sizes its slot from it and fe_car_slots_reset rewrites the slot and sound records: the reference of a perturbed variant answers all four from the recording, so the replay answers them too: their recorded words and results are applied, they are not run; each has its own diffcheck)
 game/frontend/text_glyphs_emit.c	dc-include: "dc_tex_banks.h"
@@ -896,3 +894,15 @@ game/memory/event_alloc.c	dc-inline: 0x8009211C   (list_remove: a callee the nat
 game/memory/event_post.c	dc-inline: 0x800D18D8, 0x80091FBC   (event_alloc and list_insert_before: callees the native code runs for real; the reference runs them for real on a variant, so the variant carries the list words and node links they read)
 game/race/player_conditional_check.c	dc-inline: 0x800D54BC   (snd_layer_state_init: the native code resets the layer through the shared snd_layer_reset, no call is made; the reference runs the callee for real on a variant)
 game/camera/trk_surface_probe.c	dc-inline: 0x800ACA9C   (coll_quad_find, called here as the typed coll_cell_find: a callee the native code runs for real; the reference runs it for real on a variant, so a variant without the grid words the callee reads is no case (the original loops on it too), and one with them is run alike on both sides)
+game/race/respawn.c	dc-include: "dc_road.h"
+game/race/respawn.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
+game/race/race_car_reset_check.c	dc-include: "dc_road.h"
+game/race/race_car_reset_check.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
+game/race/branch.c	dc-include: "dc_road.h"
+game/race/branch.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
+game/camera/cam_path_follow.c	dc-include: "dc_road.h"
+game/camera/cam_path_follow.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
+game/audio/gate_cross_indices_update.c	dc-include: "dc_road.h"
+game/audio/gate_cross_indices_update.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
+game/track/track_bounds_compute.c	dc-include: "dc_road.h"
+game/track/track_bounds_compute.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)

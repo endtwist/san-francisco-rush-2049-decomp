@@ -34,7 +34,7 @@ s32 path_dist_to_section(const RoadView *road, s32 mode, s32 path, s32 point, s3
     if (cp_second_point(cp, path) >= 0 && cp_second_point(cp, path) >= point)
         return cp_second_point(cp, path) - point;
     {
-        const RoadBranchV *b = road_branch(road, path);
-        return b->num_points + path_dist_to_section(road, mode, b->prev, b->prev_pos, sec) - point;
+        const RoadBranch *b = road_branch(road, path);
+        return b->num + path_dist_to_section(road, mode, b->prev, b->prev_pos, sec) - point;
     }
 }

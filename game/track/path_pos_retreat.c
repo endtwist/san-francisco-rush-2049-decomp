@@ -21,7 +21,7 @@ void path_pos_retreat(const RoadView *road, s32 segment, s32 distance, s32 amoun
     const Checkpoint *loop = &checkpoints[nat_idx(cp_hdr.loop_checkpoint, 10)];
 
     while (segment >= 0 && distance < amount) {
-        const RoadBranchV *b = road_branch(road, segment);
+        const RoadBranch *b = road_branch(road, segment);
 
         amount -= distance;
         segment = b->next;

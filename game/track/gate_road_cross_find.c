@@ -16,9 +16,9 @@
 #include "native/types.h"
 #include "native/nat_track_b6.h"
 
-s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index);
+s16 gate_road_cross_find(const RoadPoint *points, s32 count, s16 gate_index);
 
-s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index)
+s16 gate_road_cross_find(const RoadPoint *points, s32 count, s16 gate_index)
 {
     const Checkpoint *gate = &checkpoints[nat_idx(gate_index, 10)];
     f32 prevDist = 0.0f;

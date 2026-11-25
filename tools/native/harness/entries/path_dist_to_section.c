@@ -7,6 +7,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b6.h"
+#include "dc_road.h"
 
 s32 path_dist_to_section(const RoadView *road, s32 mode, s32 path, s32 point, s32 sec);
 
@@ -15,9 +16,10 @@ static PPRet dc_thunk_path_dist_to_section(const PPArg *a)
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     {
         RoadView road;
-        nt_road_gather(&road, 0, 256);
+
+        dc_road_tables_load();
+        road = road_view();
         r.i = (u32)path_dist_to_section(&road, (s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i);
-        nt_road_free(&road);
     }
     return r;
 }

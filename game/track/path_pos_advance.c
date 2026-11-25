@@ -31,13 +31,13 @@ void path_pos_advance(const RoadView *road, s32 mode, s32 segment, s32 distance,
                 *out_distance = cp_first_point(loop, segment) + *out_distance - route_count(segment);
         }
     } else {
-        const RoadBranchV *b = road_branch(road, segment);
+        const RoadBranch *b = road_branch(road, segment);
 
-        if (distance + increment < b->num_points) {
+        if (distance + increment < b->num) {
             *out_segment = segment;
             *out_distance = distance + increment;
         } else {
-            path_pos_advance(road, mode, b->prev, b->prev_pos, increment - b->num_points + distance, out_segment, out_distance);
+            path_pos_advance(road, mode, b->prev, b->prev_pos, increment - b->num + distance, out_segment, out_distance);
         }
     }
 }

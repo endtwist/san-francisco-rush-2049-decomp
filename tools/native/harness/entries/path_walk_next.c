@@ -7,6 +7,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b6.h"
+#include "dc_road.h"
 
 s32 path_walk_next(const RoadView *road, s32 node, s32 pos, s32 *out_node, s32 *dist, s32 depth);
 
@@ -16,9 +17,10 @@ static PPRet dc_thunk_path_walk_next(const PPArg *a)
     {
         RoadView road;
         s32 out_node = (s32)nt_word(a[2].v.i), dist = (s32)nt_word(a[3].v.i);
-        nt_road_gather(&road, 0, 256);
+
+        dc_road_tables_load();
+        road = road_view();
         r.i = (u32)path_walk_next(&road, (s32)a[0].v.i, (s32)a[1].v.i, &out_node, &dist, (s32)a[4].v.i);
-        nt_road_free(&road);
         nt_set_word(a[2].v.i, (u32)out_node);
         nt_set_word(a[3].v.i, (u32)dist);
     }
