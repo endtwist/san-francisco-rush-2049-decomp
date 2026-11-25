@@ -37,7 +37,12 @@ void *nat_heap_alloc_at(void *at, u32 size);  /* heap_alloc_at: the payload that
 void nat_heap_free(void *payload, s32 tag);   /* heap_free */
 u32 nat_heap_block_size(const void *payload); /* heap_block_size */
 /* heap_init: the header at heap_n64 with its end address at +16 already set by the caller (as the game does) */
-/* called with the payload range of a block that heap_free releases (objects made from the bytes of a block, such as the font metrics, are dropped); NULL: none */
+/* called with the payload range of a block that heap_free (or a payload move / resize: nat_heap_payload_release) releases (objects made from the bytes of a block, such as the font metrics, are dropped); NULL: none */
 void nat_heap_free_hook_add(void (*fn)(u32 addr, u32 size));   /* every hook added stays (added once per function) */
+/* The payload bytes [addr, addr + size) of a block leave it (heap_free, the source and target of a payload move, the part a resize gives up): the free hooks
+ * run, every native object registered in the range is released (nat_obj_free_range) and every foreign entry inside it leaves the map (nat_foreign_free_range).
+ * The original only reuses the bytes; the records made over them end here. */
+void nat_heap_payload_release(u32 addr, u32 size);
+void nat_heap_block_release(const Block *b);   /* nat_heap_payload_release of the whole payload of block b */
 Heap *nat_heap_init(u32 heap_n64, u32 end_n64, u16 count, u16 a);
 #endif

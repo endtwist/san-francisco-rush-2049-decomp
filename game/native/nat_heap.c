@@ -2,6 +2,7 @@
  * nat_heap.c -- the native heap (nat_heap.h): game/memory/heap_*.c on struct Heap and struct Block.
  */
 #include "native/nat_heap.h"
+#include <stdlib.h>
 
 #define FREE_HOOKS_MAX 8
 static void (*free_hooks[FREE_HOOKS_MAX])(u32 addr, u32 size);
@@ -22,8 +23,19 @@ void nat_heap_free_hook_add(void (*fn)(u32 addr, u32 size))
     free_hooks[nfree_hooks++] = fn;
 }
 
+void nat_heap_payload_release(u32 addr, u32 size)
+{
+    for (unsigned i = 0; i < nfree_hooks; i++) {
+        free_hooks[i](addr, size);
+    }
+    nat_obj_free_range(addr, size);
+    nat_foreign_free_range(addr, size);
+}
+
 /* the N64 address a block header stands at: the heap hands out N64 addresses, so a block's place in the address space is part of its state */
 static u32 block_n64(const Block *b) { return nat_obj_n64(b); }
+
+void nat_heap_block_release(const Block *b) { nat_heap_payload_release(block_n64(b) + 32, b->size); }
 
 /* the N64 address of a payload pointer or of a handle slot pointer (the heap lookups work on the address space) */
 static u32 payload_n64(const void *p) { return nat_map_n64(p); }
@@ -179,12 +191,14 @@ void nat_heap_payload_move(void *dst, const void *src, u32 size)
     u32 to = payload_n64(dst);
     u32 from = payload_n64(src);
     u32 words = size >> 2;
+    u32 *w = malloc((size_t)(words ? words : 1) * 4);
 
-    if (to <= from) {
-        for (u32 i = 0; i < words; i++) nat_poke_u32(to + 4 * i, nat_peek_u32(from + 4 * i));
-    } else {
-        for (u32 i = words; i-- > 0;) nat_poke_u32(to + 4 * i, nat_peek_u32(from + 4 * i));
-    }
+    if (w == NULL) pp_fault("nat_heap_payload_move: out of host memory", size);
+    for (u32 i = 0; i < words; i++) w[i] = nat_peek_u32(from + 4 * i);
+    nat_heap_payload_release(from, size);           /* the records of both ranges end: the source bytes move away, the target bytes (a free block, */
+    nat_heap_payload_release(to, size);             /* with the moved block's header when they are adjacent) are overwritten */
+    for (u32 i = 0; i < words; i++) nat_poke_u32(to + 4 * i, w[i]);
+    free(w);
 }
 
 /* heap_free @ 0x80095FD8: free and merge with free neighbours (the poison fill of the payload is not state) */
@@ -193,9 +207,7 @@ void nat_heap_free(void *payload, s32 tag)
     Heap *heap = nat_heap_find(payload);
     Block *block = nat_heap_block_find(heap, payload, tag);
     if (!block) pp_fault("nat_heap_free: no such block", payload_n64(payload));
-    for (unsigned i = 0; i < nfree_hooks; i++) {
-        free_hooks[i](block_n64(block) + 32, block->size);
-    }
+    nat_heap_block_release(block);
     if (block->owner) nat_poke_u32(payload_n64(block->owner), 0);
     Block *next = block->next;
     if (next && !next->used) {

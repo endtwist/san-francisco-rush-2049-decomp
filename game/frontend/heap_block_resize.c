@@ -45,6 +45,7 @@ void pp_heap_block_resize(void *payload, u32 desired)
         if (next == NULL || next->used != 0) {
             /* no free neighbour: the surplus (at least 64 bytes) becomes a free block of its own */
             if (size - desired >= 64) {
+                nat_heap_payload_release(nat_obj_n64(block) + 32 + desired, size - desired);   /* the bytes the block gives up hold no records any more */
                 moved = block_carve(block, desired);
                 block_make_free(moved, block->next, block, block->size - desired - 32);
                 if (moved->next != NULL)
@@ -60,6 +61,7 @@ void pp_heap_block_resize(void *payload, u32 desired)
                 u32 nsize = next->size;
                 Block *after = next->next;
                 nat_obj_free(next);
+                nat_heap_payload_release(nat_obj_n64(block) + 32 + desired, size - desired);
                 moved = block_carve(block, desired);
                 block_make_free(moved, after, block, block->size - desired + nsize);
                 if (moved->next != NULL)

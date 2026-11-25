@@ -227,6 +227,20 @@ void nat_foreign_remove(const void *host)
         if (g_for[i].host == host) { g_for[i] = g_for[--g_nfor]; fdata_rebuild(); return; }
 }
 
+/* the bytes [n64, n64 + len) stop holding records: every entry that lies wholly inside the range leaves the map (the owner's host stays the owner's;
+ * a later nat_foreign_remove of it is a no-op) */
+void nat_foreign_free_range(u32 n64, u32 len)
+{
+    u32 lo = PHYS(n64), hi = lo + len;
+    int changed = 0;
+    for (u32 i = 0; i < g_nfor; ) {
+        u32 a = PHYS(g_for[i].n64);
+        if (len && a >= lo && a + g_for[i].size <= hi) { g_for[i] = g_for[--g_nfor]; changed = 1; }
+        else i++;
+    }
+    if (changed) fdata_rebuild();
+}
+
 static int foreign_is_map(const NatForeign *f) { return f->map; }
 
 /* the smallest registered run that is not a pointer-only ("map") entry: the entries that hold bytes */
@@ -978,6 +992,37 @@ void nat_obj_free(const void *host)
     g_nobj--;
     ((u32 *)((u8 *)ah - ARENA_PFX))[0] = 0;
     if (g_live) arena_give(ah, nat_structs[sid].native_size);   /* the harness keeps the memory readable as it was */
+}
+
+/* the bytes [n64, n64 + len) stop holding records (the heap block that held them is released, its payload moves away or the block gives the bytes up):
+ * every object that starts in the range and every dormant view of an address in it goes, as nat_obj_free. The bytes stay the memory's; a record the
+ * game makes there later is a new object. */
+void nat_obj_free_range(u32 n64, u32 len)
+{
+    u32 lo = PHYS(n64), hi = lo + len;
+    if (!len) return;
+    for (;;) {
+        u32 a = 0, b = g_nobj;
+        while (a < b) {
+            u32 mid = (a + b) / 2;
+            if (PHYS(g_obj[mid].n64) < lo) a = mid + 1; else b = mid;
+        }
+        if (a >= g_nobj || PHYS(g_obj[a].n64) >= hi) break;
+        u32 before = g_nobj;
+        nat_obj_free(g_obj[a].host);
+        if (g_nobj == before) pp_fault("nat_obj_free_range: an object of the range is not an arena object", g_obj[a].n64);
+    }
+    for (u32 i = 0; i < g_ndorm; ) {
+        u32 pa = PHYS(g_dorm[i].n64);
+        if (pa >= lo && pa < hi) {
+            void *dh = g_dorm[i].host;
+            s32 dsid = g_dorm[i].sid;
+            g_dorm[i] = g_dorm[--g_ndorm];
+            host_index_del(dh);
+            ((u32 *)((u8 *)dh - ARENA_PFX))[0] = 0;
+            if (g_live) arena_give(dh, nat_structs[dsid].native_size);
+        } else i++;
+    }
 }
 
 static u8 *g_scr;

@@ -92,6 +92,7 @@ void nat_each_mapped(NatRangeFn fn, void *ud);
 void *nat_obj_at(s32 sid, u32 n64);
 void *nat_obj_new(s32 sid, u32 n64);
 void nat_obj_free(const void *obj);
+void nat_obj_free_range(u32 n64, u32 len);   /* every object that starts in [n64, n64 + len) and every dormant view there goes (the bytes stop holding records) */
 u32 nat_obj_n64(const void *obj);
 /* The effect of image words that changed behind the native state's back (a callee the harness ran): word i at physical address
  * phys[i] (multiple of 4) now holds val[i] (as the game reads a u32). Updates members, objects and the image copy. */
@@ -108,6 +109,7 @@ u64 nat_member_bytes(void);                   /* sum of the member sizes of the 
  * native size differs from the N64 one (0: a plain byte run). The bytes of the range leave the global blocks. */
 void nat_foreign_add(u32 n64, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what);
 void nat_foreign_remove(const void *host);
+void nat_foreign_free_range(u32 n64, u32 len);   /* every entry wholly inside [n64, n64 + len) leaves the map (the bytes stop holding records) */
 
 /* Cells of the emulated stack. The shadow stack (physical 0x800000 ..) is not game state: frame slots become locals. A thunk
  * that gets a pointer into a caller's frame (an N64 address in the caller-frame range) makes a cell for the word; nat_ptr gives the native
