@@ -57,7 +57,13 @@ static void *dc_ptr_in_(s32 sid, u32 w)
     if (w == 0xFFFFFFFFu) return NAT_PTR_NONE;
     if (dc_phys_(w) >= GC_RDRAM_SIZE) return nat_cell(w);                       /* a frame word: its cell */
     if (sid >= 0 && nat_structs[sid].heap_size) return nat_obj_at(sid, w);
-    return nat_map_host(w);
+    {
+        void *p = nat_map_host(w);
+
+        /* a record of a type that only global blocks hold, at an address no block covers, bytes of a raw run included (a seed puts the profile handle in the heap): made as an object */
+        if (sid >= 0 && (nat_is_token(p) || ((const u8 *)p >= nat_raw_store && (const u8 *)p < nat_raw_store + sizeof nat_raw_store))) return nat_obj_at(sid, w);
+        return p;
+    }
 }
 
 static u32 dc_ret_ptr(const void *p)
@@ -210,6 +216,31 @@ static void dc_commit(void)
     }
     for (int k = 0; k < dc_nwin_; k++) dc_win_fill_(&dc_win_[k]);
     nat_foreign_hook_add(dc_hook_);
+    /* a pointer variable of the state that holds a token or a member for an address inside a host copy is the same object the argument is (the game keeps one object: a cached
+     * image the function compares its argument with): the variable points into the copy */
+    for (unsigned r = 0; r < nat_nroots; r++) {
+        const NatRoot *rt = &nat_roots[r];
+
+        if (rt->sid >= 0 || rt->kind != NAT_PTR)
+            continue;
+        for (u32 e = 0; e < rt->count; e++) {
+            void **slot = (void **)((u8 *)rt->ptr + (size_t)e * rt->native_stride);
+            u32 a;
+
+            if (*slot == NULL || *slot == NAT_PTR_NONE)
+                continue;
+            a = dc_phys_(nat_map_n64(*slot));
+            for (int k = 0; k < dc_nwin_; k++) {
+                const DcWin *w = &dc_win_[k];
+                size_t es = w->kind ? sizeof(void *) : w->width;
+
+                if (a >= w->lo && a < w->hi && (a - w->lo) % w->width == 0) {
+                    *slot = w->buf + (size_t)((a - w->lo) / w->width) * es;
+                    break;
+                }
+            }
+        }
+    }
     if (getenv("DC_THUNK_TRACE")) {
         for (int i = 0; i < dc_nreq_; i++)
             fprintf(stderr, "dc_thunk: arg %d: 0x%08X width %u count %u kind %u mode %d\n", i, dc_req_[i].n64, dc_req_[i].width, dc_req_[i].count, dc_req_[i].kind, dc_req_[i].mode);

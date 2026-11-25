@@ -90,7 +90,6 @@ game/objects/anim_path_reset.c	dc-direct: 0x8008D6B0=math/mat3_copy.c
 game/objects/car_anim_slot_update.c	dc-direct: 0x8008D6B0=math/mat3_copy.c
 game/objects/profile_mode_set.c	dc-inline: 0x800A2504, 0x800A1DD4   (pak_note_mark_dirty and its callee pak_dirty_mark are native functions called directly)
 game/objects/track_prop_sound_init.c	dc-direct: 0x800B0F68=audio/res_palette_find.c
-game/objects/video_options_screen_setup.c	dc-direct: 0x800B8374=objects/view_frame_quads_create.c
 game/physics/skid_quad_init.c	dc-direct: 0x8008B474=math/vector_copy_scale.c, 0x8008B424=math/vec3_inv_len.c, 0x8008C074=render/poly_record_set.c
 game/race/circuit_code_apply.c	dc-direct: 0x800DC628=game/save/code_bits_begin.c, 0x800DC57C=game/save/code_bits_read.c, 0x800FDF88=game/race/race_record_begin.c, 0x800F34D8=game/modes/circuit_session_rebuild.c
 game/race/controller_missing_ticker.c	dc-direct: 0x800B4360=render/rdl_text_sprintf.c, 0x800A4770=game/libc/strcat.c, 0x800B71D4=game/frontend/text_draw.c, 0x800B3FA4=game/frontend/text_width.c
@@ -410,3 +409,156 @@ game/audio/gate_cross_indices_update.c	dc-direct: 0x800BA2B8=track/gate_route_cr
 game/audio/res_palette_find.c	dc-include: "dc_tex_banks.h"
 game/audio/res_palette_find.c	dc-pre: dc_palette_banks_prepare();   (the palette banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/audio/snd_voice_rank_apply.c	dc-direct: 0x80091B00=audio/snd_cmd_alloc.c   (the command allocation the native code calls as it is: the reference of a perturbed variant runs it for real too, so a perturbed pool word meets the same allocation on both sides)
+game/save/profile_mode_get.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/save/profile_car_set.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/save/profile_view_set.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/save/profile_init.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/save/profile_option_get.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/save/profile_track_set.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/save/profile_car_part_set.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/save/profile_init.c	dc-const: 80000300=00000001   (osTvType: option_default_get reads it for option 9)
+game/save/option_default_get.c	dc-const: 80000300=00000001   (osTvType)
+game/save/pak_note_link.c	dc-const: 80144D60=01010000, 80144D70=01010000, 80144D80=01010000, 80144D90=01010000   (the port lists are indirect and doubly linked: the flags pak_system_init sets, which list_insert_before reads in the callee)
+game/audio/validate_and_call.c	dc-answer: 0x800950AC   (strncmp of two strings the recorded call did not read through the state: the recorded result is used, the callee is not run)
+game/frontend/res_record_find_by_name.c	dc-include: "dc_models.h"
+game/frontend/res_record_find_by_name.c	dc-pre: dc_model_tabs_prepare();   (the model records of the loaded slots are loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/save/pak_poll.c	dc-const: 8011194C=01000000   (siq_created: the serial interface lock exists in every session; a callee reads the flag, so a case may lack its word)
+game/save/pak_port_flush.c	dc-answer: 0x800A1F18   (pak_note_flush writes the pak and has its own diffcheck: its recorded words and result are used, it is not run)
+game/audio/audio_options_anim.c	dc-include: "dc_tex_banks.h"
+game/audio/audio_options_anim.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/frontend/GetHighScoreName.c	dc-answer: 0x800015BC   (viDeadlinePassed reads the VI time words the variants of a case do not carry: the recorded result is used on both sides, the callee has its own diffcheck)
+game/audio/blit_controllers_present_update.c	dc-direct: 0x80094EC8=hud/UpdateBlit.c   (UpdateBlit runs for real in both builds, so a variant that changes the flag reaches the same blit words)
+game/frontend/gfx_frame_begin.c	dc-answer: 0x80007D20   (osViSetSpecialFeatures writes through the VI mode pointer the state import does not build: the recorded words are applied on both sides, the callee has its own diffcheck)
+game/modes/init_state_begin.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/frontend/lang_init.c	dc-answer: 0x80097798   (bsp_resource_request loads the language resource through the loader thread: its recorded words are applied on both sides and it is not run, it has its own diffcheck)
+game/frontend/text_line_height.c	dc-include: "dc_text.h"
+game/frontend/text_line_height.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/text_draw.c	dc-include: "dc_text.h"
+game/frontend/text_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/text_draw_string.c	dc-include: "dc_text.h"
+game/frontend/text_draw_string.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/modes/text_char_spacing_set.c	dc-include: "dc_text.h"
+game/modes/text_char_spacing_set.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/hud/pause_confirm_draw.c	dc-include: "dc_text.h"
+game/hud/pause_confirm_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/postrace_screen_draw.c	dc-include: "dc_text.h"
+game/frontend/postrace_screen_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/audio_options_slide_draw.c	dc-include: "dc_text.h"
+game/frontend/audio_options_slide_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/audio_options_draw.c	dc-include: "dc_text.h"
+game/frontend/audio_options_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/results_menu_draw.c	dc-include: "dc_text.h"
+game/frontend/results_menu_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/options_row_draw.c	dc-include: "dc_text.h"
+game/frontend/options_row_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/options_hud_list_draw.c	dc-include: "dc_text.h"
+game/frontend/options_hud_list_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/pause_menu_draw.c	dc-include: "dc_text.h"
+game/frontend/pause_menu_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/title_text_draw.c	dc-include: "dc_text.h"
+game/frontend/title_text_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/results_standings_text.c	dc-include: "dc_text.h"
+game/frontend/results_standings_text.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/results_standings_stunt_draw.c	dc-include: "dc_text.h"
+game/frontend/results_standings_stunt_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/ai/audio_options_layout_measure.c	dc-include: "dc_text.h"
+game/ai/audio_options_layout_measure.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/options_screen_draw.c	dc-include: "dc_text.h"
+game/frontend/options_screen_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/ui_frame_draw.c	dc-include: "dc_text.h"
+game/frontend/ui_frame_draw.c	dc-include: "dc_g3.h"
+game/frontend/ui_frame_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/ui_frame_draw.c	dc-pre: dc_input_buffer_tex_view();   (the directory entries the sprite slots name: host entries decoded from the words of the case, dc_tex_banks.h)
+game/frontend/ui_frame_draw.c	dc-pre: dc_vtx_buffers();   (the frame's vertex buffers: the cursor the function sets maps back to the address, dc_g3.h)
+game/frontend/ui_frame_draw.c	dc-pre: dc_frame_blocks();   (the frame display-list blocks the 3D scene words are appended to: dc_g3.h)
+game/frontend/attract_demo_race.c	dc-answer: 0x800FB2C8   (race_prepare_step loads the venue through the resource loader and the heap, whose effect the state of the case cannot reproduce: its recorded words and result are used, it is not run; it has its own diffcheck)
+game/audio/audio_options_anim.c	dc-inline: 0x80007C68   (memcpy: the native code copies directly, so the reference of a perturbed variant runs it for real too)
+game/save/lang_res_swap.c	dc-answer: 0x80097164   (res_load reads the language resource into the heap through the loader: its recorded words and result are used, it is not run; it has its own diffcheck)
+game/frontend/lang_update.c	dc-answer: 0x800A501C   (lang_res_swap reloads the language resource through the loader: its recorded words and result are used, it is not run; it has its own diffcheck)
+game/frontend/options_menu_anim.c	dc-include: "dc_tex_banks.h"
+game/frontend/options_menu_anim.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/frontend/options_menu_input.c	dc-include: "dc_tex_banks.h"
+game/frontend/options_menu_input.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/frontend/options_menu_setup.c	dc-include: "dc_tex_banks.h"
+game/frontend/options_menu_setup.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/input/fe_screen_dispatch.c	dc-include: "dc_tex_banks.h"
+game/input/fe_screen_dispatch.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/frontend/options_menu_anim.c	dc-inline: 0x80007C68   (memcpy: the native code copies directly, so the reference of a perturbed variant runs it for real too)
+game/save/profile_options_sync.c	dc-answer: 0x80001F2C   (update_viewport rebuilds the VI mode through the host's video state, which a case does not carry: its recorded words are used on both sides, it has its own diffcheck)
+game/save/profile_options_sync.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/save/blast_effect_spawn.c	dc-direct: 0x8008D6B0=math/mat3_copy.c, 0x8008E26C=render/scene_node_create.c, 0x80090284=objects/effect_node_alloc.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/save/car_slot_nodes_init.c	dc-direct: 0x8008B0D8=render/scene_node_show.c, 0x800AF5E0=save/scene_node_create_owned.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/input/process_inputs.c	dc-direct: 0x800C95DC=input/controller_poll.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/audio/ui_box_release.c	dc-direct: 0x800B358C=hud/RemoveBlit.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/ui_dl_begin.c	dc-direct: 0x80086A50=frontend/ui_draw_mode_set.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/ui_draw_flags_clear.c	dc-direct: 0x80086A50=frontend/ui_draw_mode_set.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/ui_prim_depth_set.c	dc-direct: 0x800878E0=frontend/ui_draw_flags_set.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/ui_fill_rect.c	dc-direct: 0x80086A50=frontend/ui_draw_mode_set.c, 0x8008705C=frontend/ui_draw_flags_clear.c, 0x800878E0=frontend/ui_draw_flags_set.c, 0x8008A148=frontend/ui_palette_set.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/results_order_build.c	dc-direct: 0x800D2128=hud/time_to_digits.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/pause_panel_clear.c	dc-direct: 0x800B358C=hud/RemoveBlit.c, 0x800B45BC=audio/ui_boxes_release_all.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/audio/results_menu_close.c	dc-direct: 0x800B358C=hud/RemoveBlit.c, 0x800B45BC=audio/ui_boxes_release_all.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/audio/audio_options_anim.c	dc-direct: 0x8008B0D8=render/scene_node_show.c, 0x8008B32C=math/mat3_scale.c, 0x8008D870=render/scene_node_tex_set.c, 0x800B24EC=hud/MBOX_FindTexture_Err.c, 0x800B5898=math/mat3_tilt_x.c, 0x800B5940=math/mat3_turn_z.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/gfx_frame_begin.c	dc-include: "dc_g3.h"
+game/frontend/gfx_frame_begin.c	dc-pre: dc_frame_blocks();   (the frame display-list blocks are native objects: registered at the addresses taskrec[i].commands holds, the appended commands written back into the image: dc_g3.h)
+game/frontend/res_record_find_by_name.c	dc-inline: 0x80092C58, 0x80092DCC   (bsearch and strncpy: the native code searches and copies the name itself, so the reference of a perturbed variant runs them for real too)
+game/frontend/options_menu_setup.c	dc-inline: 0x80007C68   (memcpy: the native code copies directly, so the reference of a perturbed variant runs it for real too)
+game/render/video_options_draw.c	dc-inline: 0x80007C68   (memcpy: the native code copies directly, so the reference of a perturbed variant runs it for real too)
+game/objects/video_options_screen_setup.c	dc-inline: 0x80007C68   (memcpy: the native code copies directly, so the reference of a perturbed variant runs it for real too)
+game/frontend/postrace_screen_draw.c	dc-inline: 0x80004990   (sprintf: the native code formats the rank text itself, so the reference of a perturbed variant runs it for real too)
+game/frontend/options_row_draw.c	dc-direct: 0x800B71D4=frontend/text_draw.c, 0x800B74A0=frontend/text_color_set.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/options_hud_list_draw.c	dc-direct: 0x800A6244=boot/title_pos_calc.c, 0x800B3FA4=frontend/text_width.c, 0x800B4200=frontend/text_font_set.c, 0x800B65B4=frontend/text_depth_set.c, 0x800B71D4=frontend/text_draw.c, 0x800B74A0=frontend/text_color_set.c, 0x800B82C8=objects/view_records_reset_all.c, 0x800BEA3C=frontend/text_shadow_set.c, 0x800ED66C=render/screen_fade_set.c, 0x8010A7A4=frontend/options_row_draw.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/pause_menu_draw.c	dc-direct: 0x800B3F50=frontend/text_line_height.c, 0x800B3FA4=frontend/text_width.c, 0x800B4200=frontend/text_font_set.c, 0x800B65B4=frontend/text_depth_set.c, 0x800B71D4=frontend/text_draw.c, 0x800B74A0=frontend/text_color_set.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/hud/pause_confirm_draw.c	dc-direct: 0x800B3F50=frontend/text_line_height.c, 0x800B3FA4=frontend/text_width.c, 0x800B4200=frontend/text_font_set.c, 0x800B65B4=frontend/text_depth_set.c, 0x800B71D4=frontend/text_draw.c, 0x800B74A0=frontend/text_color_set.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/postrace_screen_draw.c	dc-direct: 0x800B3FA4=frontend/text_width.c, 0x800B4200=frontend/text_font_set.c, 0x800B65B4=frontend/text_depth_set.c, 0x800B71D4=frontend/text_draw.c, 0x800B74A0=frontend/text_color_set.c, 0x800BE744=frontend/text_char_count.c, 0x800BE7BC=race/text_ellipsize_to_width.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/results_menu_draw.c	dc-direct: 0x800B3F50=frontend/text_line_height.c, 0x800B4200=frontend/text_font_set.c, 0x800B65B4=frontend/text_depth_set.c, 0x800B71D4=frontend/text_draw.c, 0x800B74A0=frontend/text_color_set.c, 0x800F84B0=frontend/results_menu_row_enabled.c, 0x80101D84=frontend/results_standings_stunt_draw.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/results_standings_text.c	dc-direct: 0x800B39BC=frontend/ui_box_move.c, 0x800B3F50=frontend/text_line_height.c, 0x800B3FA4=frontend/text_width.c, 0x800B4200=frontend/text_font_set.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/results_standings_stunt_draw.c	dc-direct: 0x800B4200=frontend/text_font_set.c, 0x800B4360=render/rdl_text_sprintf.c, 0x800B65B4=frontend/text_depth_set.c, 0x800B71D4=frontend/text_draw.c, 0x800B74A0=frontend/text_color_set.c, 0x800BE7BC=race/text_ellipsize_to_width.c, 0x80100D5C=frontend/results_cell_box_draw.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/title_text_draw.c	dc-direct: 0x800B4200=frontend/text_font_set.c, 0x800B65B4=frontend/text_depth_set.c, 0x800B74A0=frontend/text_color_set.c, 0x800BE078=camera/text_draw_wrapped.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/audio_options_slide_draw.c	dc-direct: 0x800A6244=boot/title_pos_calc.c, 0x800B3FA4=frontend/text_width.c, 0x800B4200=frontend/text_font_set.c, 0x800B4360=render/rdl_text_sprintf.c, 0x800B65B4=frontend/text_depth_set.c, 0x800B71D4=frontend/text_draw.c, 0x800B74A0=frontend/text_color_set.c, 0x800BE6A4=frontend/text_strcpy.c, 0x800ED66C=render/screen_fade_set.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/ai/audio_options_layout_measure.c	dc-direct: 0x800B3F50=frontend/text_line_height.c, 0x800B4200=frontend/text_font_set.c, 0x800BE6A4=frontend/text_strcpy.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/text_draw.c	dc-direct: 0x800B3FA4=frontend/text_width.c, 0x800B6BEC=frontend/text_draw_string.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/text_draw_string.c	dc-direct: 0x800B66B0=frontend/text_byte_len.c, 0x800B6788=frontend/text_glyphs_emit.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/render/video_options_draw.c	dc-direct: 0x8008AE8C=render/scene_node_hide.c, 0x8008B0D8=render/scene_node_show.c, 0x8008B32C=math/mat3_scale.c, 0x8008D870=render/scene_node_tex_set.c, 0x800B24EC=hud/MBOX_FindTexture_Err.c, 0x800B5898=math/mat3_tilt_x.c, 0x800B5940=math/mat3_turn_z.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/objects/video_options_screen_setup.c	dc-direct: 0x8008B32C=math/mat3_scale.c, 0x8008D870=render/scene_node_tex_set.c, 0x800B24EC=hud/MBOX_FindTexture_Err.c, 0x800B5898=math/mat3_tilt_x.c, 0x800B6138=objects/controller_and_player_input_clear.c, 0x800B8650=objects/video_options_names_layout.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/options_menu_setup.c	dc-direct: 0x8008B32C=math/mat3_scale.c, 0x8008D870=render/scene_node_tex_set.c, 0x800B24EC=hud/MBOX_FindTexture_Err.c, 0x800B3F50=frontend/text_line_height.c, 0x800B4200=frontend/text_font_set.c, 0x800B5898=math/mat3_tilt_x.c, 0x800B6138=objects/controller_and_player_input_clear.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/options_menu_anim.c	dc-direct: 0x8008AE8C=render/scene_node_hide.c, 0x8008B0D8=render/scene_node_show.c, 0x8008B32C=math/mat3_scale.c, 0x8008D870=render/scene_node_tex_set.c, 0x800B24EC=hud/MBOX_FindTexture_Err.c, 0x800B5898=math/mat3_tilt_x.c, 0x800B5940=math/mat3_turn_z.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/render/video_options_screen.c	dc-direct: 0x800B59F0=render/video_options_draw.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/options_menu_input.c	dc-direct: 0x800DA2C0=frontend/options_menu_anim.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/results_menu_boxes_set.c	dc-direct: 0x80097694=memory/res_slot_find.c, 0x800B3B4C=frontend/ui_box_create.c, 0x800B3D18=audio/text_font_tables_refresh.c, 0x800B3F50=frontend/text_line_height.c, 0x800B3FA4=frontend/text_width.c, 0x800B45BC=audio/ui_boxes_release_all.c, 0x800F84B0=frontend/results_menu_row_enabled.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/pause_panel_setup.c	dc-direct: 0x800B37E8=hud/NewMultiBlit.c, 0x800B3B4C=frontend/ui_box_create.c, 0x800B3F50=frontend/text_line_height.c, 0x800B3FA4=frontend/text_width.c, 0x800B4200=frontend/text_font_set.c, 0x800B4E68=frontend/pause_panel_clear.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/results_screen_mode_set.c	dc-direct: 0x800B358C=hud/RemoveBlit.c, 0x800B37E8=hud/NewMultiBlit.c, 0x800B3B4C=frontend/ui_box_create.c, 0x800B3F50=frontend/text_line_height.c, 0x800B3FA4=frontend/text_width.c, 0x800B4200=frontend/text_font_set.c, 0x800DC720=audio/ui_box_release.c, 0x800F0914=frontend/results_standings_text.c, 0x800F1114=frontend/results_boxes_free.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/ui_frame_draw.c	dc-direct: 0x8008705C=frontend/ui_draw_flags_clear.c, 0x80087110=render/draw_tex_rect.c, 0x800878E0=frontend/ui_draw_flags_set.c, 0x80087A08=objects/tex_image_load_emit.c, 0x8008A148=frontend/ui_palette_set.c, 0x8008A38C=frontend/ui_fade_apply.c, 0x8008A3E4=frontend/ui_clip_rect_set.c, 0x8008A46C=frontend/ui_fill_rect.c, 0x8008A644=frontend/ui_prim_depth_set.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/results_screen_step.c	dc-direct: 0x800F207C=frontend/GetHighScoreName.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/lang_init.c	dc-direct: 0x800A4E58=frontend/lang_text_parse.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/lang_text_parse.c	dc-direct: 0x80096298=memory/res_slot_data_get.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/lang_update.c	dc-direct: 0x800A4E58=frontend/lang_text_parse.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/input/fe_screen_dispatch.c	dc-direct: 0x800C813C=save/pak_note_scan.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/frontend/gfx_frame_begin.c	dc-direct: 0x800A4934=frontend/ui_dl_begin.c, 0x800A6BE4=physics/split_views_setup_2p_narrow.c, 0x800EDCE8=track/text_style_reset.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/render/video_options_draw.c	dc-include: "dc_tex_banks.h"
+game/render/video_options_draw.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/render/video_options_screen.c	dc-answer: 0x800B8820   (video_options_screen_setup builds the screen's polygon records and nodes: its recorded words are applied on both sides, it has its own diffcheck)
+game/render/video_options_screen.c	dc-include: "dc_tex_banks.h"
+game/render/video_options_screen.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/objects/video_options_screen_setup.c	dc-include: "dc_tex_banks.h"
+game/objects/video_options_screen_setup.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/frontend/options_menu_setup.c	dc-answer: 0x800B8374   (view_frame_quads_create builds polygon records through prim_alloc: its recorded words are applied on both sides, it has its own diffcheck)
+game/objects/video_options_screen_setup.c	dc-answer: 0x800B8374   (view_frame_quads_create builds polygon records through prim_alloc: its recorded words are applied on both sides, it has its own diffcheck)
+game/frontend/options_menu_input.c	dc-answer: 0x800DABDC   (options_menu_setup builds the menu's polygon records and nodes: its recorded words are applied on both sides, it has its own diffcheck)
+game/audio/audio_options_input.c	dc-answer: 0x800D71D0   (audio_options_setup builds the screen's polygon records and nodes: its recorded words are applied on both sides, it has its own diffcheck)
+game/input/fe_screen_dispatch.c	dc-answer: 0x803990D0   (the screen handler the state selects runs on its own diffcheck: its recorded words are applied on both sides)
+game/ai/audio_options_layout_measure.c	dc-answer: 0x800B3FA4   (text_width has its own diffcheck: its recorded result and words are used on both sides, so the row compares the widths the recording measured)
+game/frontend/ui_frame_draw.c	dc-answer: 0x8009F058, 0x800EEDB0, 0x800EF288, 0x800EF8F4, 0x800FF298, 0x80100B8C, 0x80105B74, 0x80105EA8, 0x80106874, 0x80106B3C, 0x80107AF4, 0x80107EDC, 0x801084D4, 0x80108AB0, 0x8010AEAC, 0x8010B5D0, 0x8010B7FC   (the scene walk and the HUD and screen draw callbacks each have their own diffcheck: their recorded words are applied on both sides, so this row compares the 2D list calls the frame makes around them)
+game/modes/unl_recompute.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/frontend/results_standings_text.c	dc-inline: 0x80004990   (sprintf: the native code formats the standings text itself (text_sprintf), so the reference of a perturbed variant runs it for real too)
+game/input/fe_screen_dispatch.c	dc-answer: 0x800FC9F8   (screen_point_lists_scroll scrolls the polygon records' vertex words, which another group's diffcheck covers: its recorded words are applied on both sides)
+game/frontend/lang_init.c	dc-answer: 0x800A510C, 0x8009638C   (lang_update reloads the language resource through the loader and res_slot_activate activates a slot: their recorded words are applied on both sides, each has its own diffcheck)
+game/frontend/options_menu_setup.c	dc-answer: 0x8008E26C, 0x80092E2C, 0x800B37E8, 0x800B82C8   (scene_node_create, res_record_find_by_name, NewMultiBlit and view_records_reset_all allocate nodes, records and blits from pools whose state a case holds only in part: their recorded words and results are used on both sides, each has its own diffcheck)
+game/objects/video_options_screen_setup.c	dc-answer: 0x8008E26C, 0x80092E2C, 0x800B37E8, 0x800B82C8   (scene_node_create, res_record_find_by_name, NewMultiBlit and view_records_reset_all allocate nodes, records and blits from pools whose state a case holds only in part: their recorded words and results are used on both sides, each has its own diffcheck)
+game/frontend/pause_panel_setup.c	dc-include: "dc_text.h"
+game/frontend/pause_panel_setup.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/results_screen_mode_set.c	dc-include: "dc_text.h"
+game/frontend/results_screen_mode_set.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/results_menu_boxes_set.c	dc-include: "dc_text.h"
+game/frontend/results_menu_boxes_set.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/audio/results_menu_close.c	dc-include: "dc_text.h"
+game/audio/results_menu_close.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)

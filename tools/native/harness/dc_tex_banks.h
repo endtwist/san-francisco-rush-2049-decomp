@@ -10,10 +10,47 @@
 #ifndef DC_TEX_BANKS_H
 #define DC_TEX_BANKS_H
 #include <stdlib.h>
+#include <stdio.h>
 #include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
 
 #define DC_TEXTURE_ENTRY_N64 0x24u
+
+/* The pixel data a texture entry names: a pointer the display list commands map back to its N64 address. An address the model holds as bytes of a raw run
+ * maps to a host pointer that nat_map_n64 does not know, so the data is a byte view of the address (nat_bytes_view); any other address is the member or object. */
+static inline int dc_in_raw(const void *q)
+{
+    return (const u8 *)q >= nat_raw_store && (const u8 *)q < nat_raw_store + sizeof nat_raw_store;
+}
+
+static inline u8 *dc_image_ptr(u32 n64)
+{
+    u8 *p = (u8 *)nat_map_host(n64);
+
+    if (nat_is_token(p) || dc_in_raw(p))
+        return (u8 *)nat_bytes_view(n64, 16);
+    return p;
+}
+
+int dc_case_exit_word(u32 n64, u32 *val);
+
+/* a bank array a loader makes during the call (the bank member's word changes from a token or zero to its address): the pointers the call computes into it must map
+ * back to the 0x24-byte directory entries, so a host array is registered at the address the case leaves in the member (once per address) */
+static inline void dc_texture_exit_bank(u32 n64, s32 count)
+{
+    static u32 made_n64[16];
+    static unsigned nmade;
+    unsigned i;
+    NlTexture *host;
+
+    for (i = 0; i < nmade; i++)
+        if (made_n64[i] == n64)
+            return;
+    host = (NlTexture *)calloc((size_t)count, sizeof *host);
+    nat_foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture bank (loaded)");
+    if (nmade < 16)
+        made_n64[nmade++] = n64;
+}
 
 static inline void dc_texture_banks_prepare(void)
 {
@@ -26,8 +63,10 @@ static inline void dc_texture_banks_prepare(void)
 
         if (texture_tabs[slot].first == NULL || count < 0 || count > 8192 || nat_obj_n64(texture_tabs[slot].first) != 0)
             continue;
-        if (count == 0)     /* a bank whose count word the call did not touch: a pointer into it (first + i) still has the record stride of the directory */
+        if (count == 0)     /* a bank whose count word the call did not touch: a pointer into it (first + i) still has the record stride of the directory, and it holds the page textures a font refresh names */
             count = 256;
+        else if (count < 4)
+            count = 4;      /* a bank whose count word the call did not read still holds the page textures a font refresh names (at most 4); entries the call did not read are zero */
         n64 = nat_map_n64(texture_tabs[slot].first);
         host = (NlTexture *)calloc((size_t)count, sizeof *host);
         for (i = 0; i < (u32)count; i++) {
@@ -41,12 +80,18 @@ static inline void dc_texture_banks_prepare(void)
             host[i].siz = nt_rd8(e + 0x14);
             host[i].fmt = nt_rd8(e + 0x15);
             host[i].palette = (s16)nt_rd16(e + 0x16);
-            host[i].image = w != 0 ? (u8 *)nat_map_host(w) : NULL;
+            host[i].image = w != 0 ? dc_image_ptr(w) : NULL;
             host[i].flags = nt_rd32(e + 0x1C);
             host[i].spare = nt_rd32(e + 0x20);
         }
         nat_foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture bank");
         texture_tabs[slot].first = host;
+    }
+    for (slot = 0; slot < sizeof texture_tabs / sizeof texture_tabs[0]; slot++) {
+        u32 exit_first;
+
+        if (dc_case_exit_word(nat_map_n64(&texture_tabs[slot].first), &exit_first) && exit_first != 0 && exit_first != 0xFFFFFFFFu)
+            dc_texture_exit_bank(exit_first, 4);
     }
 }
 
@@ -57,7 +102,7 @@ static inline NlTexture *dc_texture_entry(u32 n64)
     NlTexture *host = (NlTexture *)nat_map_host(n64);
     u32 k, w;
 
-    if (!nat_is_token(host))
+    if (!nat_is_token(host) && !dc_in_raw(host))
         return host;
     host = (NlTexture *)calloc(1, sizeof *host);
     for (k = 0; k < 16; k++)
@@ -68,12 +113,15 @@ static inline NlTexture *dc_texture_entry(u32 n64)
     host->fmt = nt_rd8(n64 + 0x15);
     host->palette = (s16)nt_rd16(n64 + 0x16);
     w = nt_rd32(n64 + 0x18);
-    host->image = w != 0 ? (u8 *)nat_map_host(w) : NULL;
+    host->image = w != 0 ? dc_image_ptr(w) : NULL;
     host->flags = nt_rd32(n64 + 0x1C);
     host->spare = nt_rd32(n64 + 0x20);
     nat_foreign_add(n64, DC_TEXTURE_ENTRY_N64, host, (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture entry");
     return host;
 }
+
+/* the texture of every sprite slot of the 2D slot table (input_buffer[].tex, a union with the draw callback of a callback slot, ui_sprites[].flags & 0x80) is the
+ * directory entry the slot names: the host entry decoded from the words of the case */
 
 /* the info of every blit of the pool that names a directory entry becomes the host entry */
 static inline void dc_blit_pool_infos_view(void)
@@ -81,9 +129,10 @@ static inline void dc_blit_pool_infos_view(void)
     unsigned i;
 
     for (i = 0; i < sizeof blits / sizeof blits[0]; i++)
-        if (blits[i].info != NULL && blits[i].info != NAT_PTR_NONE && nat_is_token(blits[i].info))
+        if (blits[i].info != NULL && blits[i].info != NAT_PTR_NONE && (nat_is_token(blits[i].info) || dc_in_raw(blits[i].info)))
             blits[i].info = (BlitTexture *)dc_texture_entry(nat_map_n64(blits[i].info));
 }
+
 
 /* A blit's name is the address of a string of the ROM data; the model keeps that data as words of the host's order where it has members over it, so the
  * bytes a C string read sees there are in the wrong order. The name becomes a byte view of the same N64 address (nat_bytes_view: the bytes as the game reads
@@ -109,14 +158,74 @@ static inline void dc_blit_pool_names_view(void)
             blits[i].name = (u8 *)nat_bytes_view(nat_map_n64(blits[i].name), 48);
 }
 
-/* the glyph page textures of the text state are directory entries of the font's bank too */
+/* A directory entry the model keeps as the words of a member (no token: the address lies inside a native block), made a host NlTexture decoded from the
+ * words of the case, once for an address. */
+static inline NlTexture *dc_texture_entry_decode(u32 n64)
+{
+    static u32 made_n64[16];
+    static NlTexture *made_host[16];
+    static unsigned nmade;
+    unsigned i;
+    NlTexture *host;
+    u32 k, w;
+
+    for (i = 0; i < nmade; i++)
+        if (made_n64[i] == n64)
+            return made_host[i];
+    host = (NlTexture *)calloc(1, sizeof *host);
+    for (k = 0; k < 16; k++)
+        host->name[k] = (char)nt_rd8(n64 + k);
+    host->width = nt_rd16(n64 + 0x10);
+    host->height = nt_rd16(n64 + 0x12);
+    host->siz = nt_rd8(n64 + 0x14);
+    host->fmt = nt_rd8(n64 + 0x15);
+    host->palette = (s16)nt_rd16(n64 + 0x16);
+    w = nt_rd32(n64 + 0x18);
+    host->image = w != 0 ? dc_image_ptr(w) : NULL;
+    host->flags = nt_rd32(n64 + 0x1C);
+    host->spare = nt_rd32(n64 + 0x20);
+    nat_foreign_add(n64, DC_TEXTURE_ENTRY_N64, host, (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture entry");
+    if (nmade < 16) {
+        made_n64[nmade] = n64;
+        made_host[nmade++] = host;
+    }
+    return host;
+}
+
+/* the glyph page textures of the text state are directory entries of the font's bank too (a token or raw run pointer, or a pointer into a block of the model that holds the
+ * entry's words) */
 static inline void dc_text_pages_view(void)
 {
     unsigned i;
 
-    for (i = 0; i < sizeof text.page_tex / sizeof text.page_tex[0]; i++)
-        if (text.page_tex[i] != NULL && text.page_tex[i] != NAT_PTR_NONE && nat_is_token(text.page_tex[i]))
+    for (i = 0; i < sizeof text.page_tex / sizeof text.page_tex[0]; i++) {
+        if (text.page_tex[i] == NULL || text.page_tex[i] == NAT_PTR_NONE)
+            continue;
+            if (nat_is_token(text.page_tex[i]) || dc_in_raw(text.page_tex[i]))
             text.page_tex[i] = dc_texture_entry(nat_map_n64(text.page_tex[i]));
+        else
+            text.page_tex[i] = dc_texture_entry_decode(nat_map_n64(text.page_tex[i]));
+    }
+}
+
+/* the texture of every sprite slot of the 2D slot table (input_buffer[].tex, a union with the draw callback of a callback slot, ui_sprites[].flags & 0x80) is the
+ * directory entry the slot names: a token or a pointer into a block of the model that holds the entry's words (the same as the glyph page textures) */
+static inline void dc_input_buffer_tex_view(void)
+{
+    unsigned i;
+
+    for (i = 0; i < sizeof input_buffer / sizeof input_buffer[0]; i++) {
+        NlTexture *t = input_buffer[i].tex;
+
+        if (i < sizeof ui_sprites / sizeof ui_sprites[0] && (ui_sprites[i].flags & 0x80u))
+            continue;
+        if (t == NULL || t == NAT_PTR_NONE)
+            continue;
+        if (nat_is_token(t) || dc_in_raw(t))
+            input_buffer[i].tex = dc_texture_entry(nat_map_n64(t));
+        else
+            input_buffer[i].tex = dc_texture_entry_decode(nat_map_n64(t));
+    }
 }
 
 /* model_tabs[bank].ptr names the loader's array of NlModel records (OBHD, 0x58 bytes each) of a slot, a token after the state import. A lookup by name

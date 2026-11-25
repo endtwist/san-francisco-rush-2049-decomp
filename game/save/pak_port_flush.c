@@ -24,6 +24,7 @@ s32 pp_pak_port_flush(s32 index, s32 mode)
     if (!siq_created) {
         siq_created = 1;
         nat_si_queue_create();
+        nat_si_lock_give();
     }
     nat_si_lock_take();
     port->busy = 1;

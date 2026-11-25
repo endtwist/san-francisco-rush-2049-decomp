@@ -35,8 +35,13 @@ void pp_ui_palette_set(const u8 *img, s32 mode, s32 pal, s32 bank)
         gfx2d_emit(0xF0000000u, 0x0703C000u);               /* gDPLoadTLUT: 16 colours of the bank */
         gfx2d_emit(0xE7000000u, 0x00000000u);
     } else if (mode == 4 || mode == 3) {
-        gfx2d_emit(0xFA000000u, colour_word(img));          /* gDPSetPrimColor */
-        gfx2d_emit(0xFB000000u, colour_word(img + 4));      /* gDPSetEnvColor */
+        if (img == (const u8 *)&text.color) {               /* the text colour is a number of the model (red in the top byte), not four bytes; the word after it is padding the model does not name (zero) */
+            gfx2d_emit(0xFA000000u, text.color);            /* gDPSetPrimColor */
+            gfx2d_emit(0xFB000000u, 0u);                    /* gDPSetEnvColor */
+        } else {
+            gfx2d_emit(0xFA000000u, colour_word(img));      /* gDPSetPrimColor */
+            gfx2d_emit(0xFB000000u, colour_word(img + 4));  /* gDPSetEnvColor */
+        }
     }
     ui_palette_img = (void *)img;
 }

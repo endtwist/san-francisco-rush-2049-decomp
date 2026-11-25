@@ -146,7 +146,7 @@ u32 dc_case_extent(u32 n64, u32 limit)
     if (!cur) return 0;
     for (u32 i = 0; i < cur->nw; i++) {
         u32 p = cur->w[3 * i];
-        if (p >= base && p - base < limit && p + 4 > hi) hi = p + 4;
+        if (p + 4 > base && p < base + limit && p + 4 > hi) hi = p + 4;      /* a word that starts before an unaligned pointer holds its first bytes */
     }
     return hi > base ? hi - base : 0;
 }
@@ -171,6 +171,29 @@ static u32 peek_word(const u8 *r, const u8 *s, u32 phys)
 {
     const u8 *b = phys < GC_RDRAM_SIZE ? r + phys : s + (phys - GC_RDRAM_SIZE);
     return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3];
+}
+
+/* The exit value of a word the recorded call touched (1 when the call touched it, *val = its value after the call; 0 otherwise): for entries that infer a
+ * value the original never read from the words it wrote (harness/dc_font.h). */
+int dc_case_exit_word(u32 n64, u32 *val)
+{
+    u32 phys = n64 & 0x1FFFFFFFu;
+
+    if (!cur) return 0;
+    for (u32 i = 0; i < cur->nw; i++)
+        if (cur->w[3 * i] == phys) { *val = cur->w[3 * i + 2]; return 1; }
+    return 0;
+}
+
+/* A word of the memory the original held but did not read, which the native model needs (a count that sizes an object the model makes from the words: the
+ * recorded call touched only what the original read). The word becomes part of the entry image and of the native state, so it is no stray write; dc-pre
+ * statements call it (harness/dc_font.h). */
+void dc_assume_word(u32 n64, u32 v)
+{
+    u32 phys = n64 & 0x1FFFFFFFu;
+
+    poke_word(g_prer, g_pres, phys, v);
+    dc_native_patch(&phys, &v, 1);
 }
 
 /* the state module's step between the import and the call (dc_iface.h); a module that has none leaves the state as imported */
@@ -269,6 +292,10 @@ void dc_stub_result(u64 *iregs, u64 *fregs)
     if (!d) return;
     memcpy(argv, iregs, sizeof argv);
     iregs[0] = g_answered_bytes ? (u64)(uintptr_t)dc_native_bytes((u32)d->ri) : (g_answered_ptr && d->ri) ? (u64)(uintptr_t)dc_native_host((u32)d->ri) : d->ri; iregs[1] = d->ri2;
+    /* a recorded result that is an RDRAM address (the blit NewMultiBlit made, a node a loader returned) is the pointer the native code holds: the object of the
+     * model at that address (a token where the address is no member boundary, which the export gives back as the same word) */
+    if (!g_answered_bytes && !g_answered_ptr && !dc_native_identity && d->ri >= 0x80000000u && d->ri < 0x80800000u)
+        iregs[0] = (u64)(uintptr_t)dc_native_result_ptr(d->ri);
     fregs[0] = d->rd ? d->rd : (u64)d->rf;
     /* a word the recorded callee wrote through a pointer argument into a local of the original's frame (an out parameter: sndConvertMs(&time)): the native argument
      * is a pointer to the native local, so the word is stored there (the callee is not run; dc_callee_enter skips the frame words for the state) */

@@ -19,6 +19,7 @@ s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode)
     if (siq_created == 0) {
         siq_created = 1;
         nat_si_queue_create();
+        nat_si_lock_give();
     }
     nat_si_lock_take();
     pk->busy = 1;

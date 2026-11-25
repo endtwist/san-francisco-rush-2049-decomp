@@ -15,6 +15,7 @@ static void pp_pak_lock_init(void)
 {
     siq_created = 1;
     nat_si_queue_create();
+    nat_si_lock_give();
 }
 
 void pp_pak_lock(void)
