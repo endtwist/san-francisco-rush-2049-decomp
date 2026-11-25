@@ -14,24 +14,116 @@
 #include <stdlib.h>
 #include <string.h>
 #include "dc_iface.h"
+#include "dc_font_block.h"
 #include "native/nat.h"
 #include "native/nat_thunk.h"
+#include "native/nat_queues.h"
+#include "native/nat_bounds.h"
 
 const int dc_native_identity = 0;
 
+/* ---- the sound command queue ------------------------------------------------------------------------------------------------------------
+ * The queue the game posts its sound commands to (OSMesgQueue at 0x801427A8, 128 slots) is a host queue of the native code (NAT_Q_SND_CMD): the
+ * words of the image hold what the original left in it, the host queue what the native code posted. The state module carries one into the other:
+ * a call that touched the queue's words (message count 128) imports the waiting messages (valid count, index of the oldest, the slots in between,
+ * each the command at its address) and exports them back over the same words. */
+#define SNDQ_BASE 0x801427A8u
+#define SNDQ_VALID (SNDQ_BASE + 8)
+#define SNDQ_FIRST (SNDQ_BASE + 12)
+#define SNDQ_COUNT (SNDQ_BASE + 16)
+#define SNDQ_SLOTS (SNDQ_BASE + 20)
+
+static u32 img_word(const u8 *rdram, u32 n64)
+{
+    const u8 *b = rdram + (n64 & 0x1FFFFFFFu);
+    return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3];
+}
+
+static void img_put(u8 *rdram, u32 n64, u32 v)
+{
+    u8 *b = rdram + (n64 & 0x1FFFFFFFu);
+    b[0] = (u8)(v >> 24); b[1] = (u8)(v >> 16); b[2] = (u8)(v >> 8); b[3] = (u8)v;
+}
+
+/* the queue's words from `rd`: the image of the case (import) or the native state (after a callee's recorded words were applied to it) */
+typedef u32 (*SndqRead)(const void *ctx, u32 n64);
+static u32 rd_image(const void *ctx, u32 n64) { return img_word((const u8 *)ctx, n64); }
+static u32 rd_state(const void *ctx, u32 n64) { (void)ctx; return nat_peek_u32(n64); }
+
+static void snd_queue_load(SndqRead rd, const void *ctx)
+{
+    OSMesgQueue *q = nat_queue(NAT_Q_SND_CMD);
+    u32 valid = rd(ctx, SNDQ_VALID), first = rd(ctx, SNDQ_FIRST), slots = rd(ctx, SNDQ_SLOTS);
+
+    nat_queue_create(NAT_Q_SND_CMD);
+    if (rd(ctx, SNDQ_COUNT) != 128 || valid > 128 || first >= 128 || (slots & 0x1FFFFFFFu) + 128 * 4 > 0x800000u) return;
+    for (u32 k = 0; k < valid; k++) {
+        u32 i = (first + k) & 127;
+        q->msg[i] = (OSMesg)nat_map_host(rd(ctx, slots + 4 * i));
+    }
+    q->validCount = (int32_t)valid;
+    q->first = (int32_t)first;
+}
+
+static void snd_queue_import(const u8 *rdram) { snd_queue_load(rd_image, rdram); }
+
+static void snd_queue_export(u8 *rdram)
+{
+    OSMesgQueue *q = nat_queue(NAT_Q_SND_CMD);
+    u32 slots = img_word(rdram, SNDQ_SLOTS);
+
+    if (img_word(rdram, SNDQ_COUNT) != 128 || q->msgCount != 128 || q->validCount < 0 || q->validCount > 128 || q->first < 0 || q->first >= 128 ||
+        (slots & 0x1FFFFFFFu) + 128 * 4 > 0x800000u) return;
+    for (int32_t k = 0; k < q->validCount; k++) {
+        u32 i = (u32)(q->first + k) & 127;
+        img_put(rdram, slots + 4 * i, q->msg[i] ? nat_map_n64(q->msg[i]) : 0);
+    }
+    img_put(rdram, SNDQ_VALID, (u32)q->validCount);
+    img_put(rdram, SNDQ_FIRST, (u32)q->first);
+}
+
+/* The words a callee's recorded effect was applied to (dc_native_patch). A byte of such a word that no member of the model holds lives only in the state's
+ * snapshot of the image; the export lays the state's view of these words over the image, so that an answered callee's effect on an unmapped byte
+ * reaches the exit image as it does in the original (where the callee stores the whole word). */
+#define PATCHED_MAX 8192
+static u32 patched[PATCHED_MAX];
+static unsigned npatched;
+
 void dc_native_import(const u8 *rdram, const u8 *scratch)
 {
+    npatched = 0;
     nat_import(rdram);
     nat_scratch_import(scratch);
+    snd_queue_import(rdram);
 }
 
 void dc_native_export(u8 *rdram, u8 *scratch)
 {
     nat_export(rdram);
     nat_scratch_export(scratch);
+    snd_queue_export(rdram);
+    for (unsigned i = 0; i < npatched; i++) {
+        u32 slots = img_word(rdram, SNDQ_SLOTS) & 0x1FFFFFFFu;
+
+        /* the sound command queue is the host queue's: its export above holds what the native code posted after the callee's words were applied */
+        if ((patched[i] >= (SNDQ_BASE & 0x1FFFFFFFu) && patched[i] < (SNDQ_BASE & 0x1FFFFFFFu) + 24) || (patched[i] >= slots && patched[i] < slots + 128 * 4)) continue;
+        img_put(rdram, patched[i], nat_peek_u32(0x80000000u | patched[i]));
+    }
 }
 
-void dc_native_patch(const u32 *phys, const u32 *val, int n) { nat_patch_words(phys, val, n); }
+void dc_native_patch(const u32 *phys, const u32 *val, int n)
+{
+    int queue = 0;
+    u32 slots;
+
+    for (int i = 0; i < n; i++)
+        if ((phys[i] & 0x1FFFFFFFu) < 0x800000u && npatched < PATCHED_MAX) patched[npatched++] = phys[i] & 0x1FFFFFFFu;
+    nat_patch_words(phys, val, n);
+    slots = nat_peek_u32(SNDQ_SLOTS) & 0x1FFFFFFFu;
+    for (int i = 0; i < n; i++)         /* a callee that posted to the sound command queue: the host queue follows the words */
+        if ((phys[i] >= (SNDQ_BASE & 0x1FFFFFFFu) && phys[i] < (SNDQ_BASE & 0x1FFFFFFFu) + 24) || (phys[i] >= slots && phys[i] < slots + 128 * 4)) queue = 1;
+    if (queue) snd_queue_load(rd_state, NULL);
+}
 void *dc_native_host(u32 n64) { return nat_map_host(n64); }   /* the host pointer of a record address (an answered callee that returns a pointer, dc-answer-ptr) */
 void *dc_native_bytes(u32 n64) { return (void *)nat_bytes_view(n64, 0x100u); }   /* the byte view of the 256 bytes at a record address (dc-answer-bytes: a curve; the view claims its bytes, so it stays short of the state's members) */
 void dc_native_poke_local(u32 n64, u32 val) { u32 *p = (u32 *)nat_foreign_host(n64); if (p) *p = val; }
@@ -71,14 +163,17 @@ static void make_object(void **slot, s32 sid)
     *slot = nat_obj_at(sid, nat_map_n64(p));
 }
 
+/* the font block of the current font is completed in the case's entry image (dc_font_block.h) */
+void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 n) { (void)scratch; dc_font_block_complete(rdram, w, n); }
+
 void dc_native_prepare(const u32 *w, u32 n, const char *objects)
 {
     u32 *t;
-    if (!objects || !*objects) return;
     t = (u32 *)malloc((n ? n : 1) * sizeof *t);
     for (u32 i = 0; i < n; i++) t[i] = w[3 * i] & ~3u;
     qsort(t, n, sizeof *t, cmp_u32);
     g_touch = t; g_ntouch = n;
+    if (!objects || !*objects) { g_touch = NULL; g_ntouch = 0; free(t); return; }
     if (&dc_ptr_roots[0] && &dc_nptr_roots)
         for (unsigned i = 0; i < dc_nptr_roots; i++)
             if (wanted(objects, dc_ptr_roots[i].name, NULL) && is_touched(dc_ptr_roots[i].n64)) make_object(dc_ptr_roots[i].slot, dc_ptr_roots[i].sid);

@@ -478,7 +478,7 @@ static void *import_ptr_typed(u32 v, s32 target)
         const NatObj *o = obj_find(phys);
         if (o && PHYS(o->n64) == phys && o->sid == target) return o->host;
         if (o && PHYS(o->n64) == phys && o->sid != target && g_live && g_snap) return dorm_view(target, v);   /* another record type stands at the address: this one is a dormant view of it */
-        if (g_live && !o && root_elem_is(target, phys)) return import_ptr(v);
+        if (!o && root_elem_is(target, phys)) return import_ptr(v);        /* the element of a global array of this record type (a list header the node names): the global itself, not a copy of it */
         if (!o && phys + size <= RDRAM_MAX && !obj_find(phys + size - 1)) {
             int fresh;
             void *h = obj_create(target, v, &fresh);

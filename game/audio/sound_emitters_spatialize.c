@@ -47,13 +47,13 @@ void pp_sound_emitters_spatialize(void)
         {
             f32 f20 = zero, f22 = zero, f24 = zero, gain, pan1, pan2;
             f32 f28 = emitter->f36;
-            f32 gains[8], side[8], front[8];
+            /* the original keeps the three arrays 5 floats apart in its frame (gains at +0, front at +5, side at +10), so a listener count over 5 runs one
+             * array into the next: one run of floats holds them */
+            f32 slots[28];
             f32 d[3];
             s32 i, n, k = 0;
             ListenerNode *l;
-            memset(gains, 0, sizeof gains);
-            memset(side, 0, sizeof side);
-            memset(front, 0, sizeof front);
+            memset(slots, 0, sizeof slots);
             for (l = snd_listener_list.head; l != NULL; l = l->next, k++) {
                 f32 dist, m0x, m0y, m0z, m1x, m1y, m1z, cx, cy, cz, dx, dy, dz, P, R, f14, f2, f0;
                 d[0] = emitter->x - l->a_x;
@@ -68,25 +68,25 @@ void pp_sound_emitters_spatialize(void)
                 dx = d[0]; dy = d[1]; dz = d[2];
                 P = dz * cz + (cx * dx + cy * dy);
                 R = dz * m0z + (m0x * dx + m0y * dy);
-                NAT_AT(side, k) = P;
-                NAT_AT(front, k) = R;
+                NAT_AT(slots, 10 + k) = P;
+                NAT_AT(slots, 5 + k) = R;
                 f14 = emitter->volume;
                 if (zero < f14) {
                     f32 f4 = dist / f14;
                     f32 f12 = emitter->gain_near;
-                    NAT_AT(gains, k) = f12 - (f12 - emitter->gain_far) * f4;
-                    f2 = gains[k];
+                    NAT_AT(slots, k) = f12 - (f12 - emitter->gain_far) * f4;
+                    f2 = slots[k];
                     if (f2 < zero) {
-                        gains[k] = zero;
-                        f2 = gains[k];
+                        slots[k] = zero;
+                        f2 = slots[k];
                     }
                 } else {
-                    NAT_AT(gains, k) = emitter->gain_near;
-                    f2 = gains[k];
+                    NAT_AT(slots, k) = emitter->gain_near;
+                    f2 = slots[k];
                 }
-                f0 = side[k];
+                f0 = slots[10 + k];
                 f20 = f20 + f2;
-                side[k] = f0 - f0 * f2;
+                slots[10 + k] = f0 - f0 * f2;
             }
             if (f20 < zero)
                 gain = zero;
@@ -97,9 +97,9 @@ void pp_sound_emitters_spatialize(void)
                 f32 f0;
                 if (f20 == zero)
                     continue;
-                f0 = NAT_AT(gains, i) / f20;
-                f22 = f22 + side[i] * f0;
-                f24 = f24 + front[i] * f0;
+                f0 = NAT_AT(slots, i) / f20;
+                f22 = f22 + slots[10 + i] * f0;
+                f24 = f24 + slots[5 + i] * f0;
             }
             if (f22 < -one)
                 pan1 = -one;

@@ -262,6 +262,16 @@ class Index(AddressIndex):
         if t.origin == 'h' and not t.adapter and not t.info and t.src and fn_def(t.src, name):
             raise NoSource('0x%08X (%s): %s defines the C function, but its registry entry was removed with the conversion and the harness starts a function through entry_symbol(); see tools/native/README.md, "The harness without the registry thunks"' % (addr, name, os.path.relpath(t.src, ROOT)))
         if t.origin == 'h' and not t.adapter and not t.info:
+            # a port of a built-in table: the table's file lists it as `H("name", 0xADDR, "sig", 'r', handler)`, which defines `static const PPPortInfo hi_<handler>`
+            # (reached by symbol from the glue unit that includes the file, like any static entry)
+            for tb in ('hand_adapters.c', 'boot_adapters.c'):
+                tp = os.path.join(self.tree, 'runtime', tb)
+                if os.path.exists(tp):
+                    hm = re.search(r'^H\("[^"]*",\s*0x%08X[uU]?\s*,\s*"[^"]*"\s*,\s*\'.\'\s*,\s*(\w+)\)' % addr, open(tp, errors='replace').read(), re.M)
+                    if hm:
+                        t.info, t.static_inc = 'hi_' + hm.group(1), tp
+                        break
+        if t.origin == 'h' and not t.adapter and not t.info:
             raise NoSource('0x%08X (%s): a hand port with no *_adapters.c file (registered by a built-in table: boot_adapters.c, hand_adapters.c); the harness has no registry entry for it' % (addr, name))
         if t.src and t.origin != 'h':
             txt = open(t.src, errors='replace').read()
@@ -1082,6 +1092,8 @@ def hdr_flags(srcs, addr=None):
 def run_exe(exe, addr, files, a, extra=()):
     extra = list(extra) + hflags(addr)
     cmd = [exe, '--fn', '0x%08X' % addr, '-t', str(a.t)] + (['-v'] if a.v else []) + (['-x'] if a.x else []) + (['--skip', a.skip] if a.skip else []) + list(extra) + files
+    if os.environ.get('DC_SHOWCMD'):          # the harness command of this run, to start the same program by hand (a debugger, DC_NOFORK)
+        print('CMD ' + ' '.join(cmd[:12]) + ' ... ' + ' '.join(files[:1]), flush=True)
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=max(600, a.t * 200))
     except subprocess.TimeoutExpired:
@@ -1376,6 +1388,23 @@ def part_of(name, adir=None):
     return None
 
 
+def expand_skip(spec):
+    """--skip takes case hashes and/or skip files (tools/native/skips_allowed/*.tsv: function, address, hash, case_dir, field, legal_range,
+    case_value, evidence; one row per case): a file contributes the hash column of its rows."""
+    out = []
+    for item in filter(None, (spec or '').split(',')):
+        if os.path.isfile(item):
+            for line in open(item):
+                if line.startswith('#') or not line.strip():
+                    continue
+                cols = line.rstrip('\n').split('\t')
+                if len(cols) >= 3 and re.fullmatch(r'[0-9a-f]{16}', cols[2]):
+                    out.append(cols[2])
+        else:
+            out.append(item)
+    return ','.join(out)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('targets', nargs='+')
@@ -1392,7 +1421,8 @@ def main():
     ap.add_argument('--perturb', type=int, default=0); ap.add_argument('--ref-tree'); ap.add_argument('--ref-rev')
     ap.add_argument('--recorded-only', action='store_true'); ap.add_argument('--skip', default=''); ap.add_argument('--archive-dir')
     a = ap.parse_args()
-    a.extra += os.environ.get('DC_EXTRA', '').split()       # files every build of this run links (the shim objects the registry table names)
+    a.skip = expand_skip(a.skip)
+    a.extra += os.environ.get('DC_EXTRA', '').split()     # files every build of this run links (the shim objects the registry table names)
     a.cases = os.path.abspath(a.cases)
     tree = tree_path(a.tree)
     idx = Index(tree)

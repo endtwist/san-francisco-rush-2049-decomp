@@ -175,6 +175,7 @@ static u32 peek_word(const u8 *r, const u8 *s, u32 phys)
 
 /* the state module's step between the import and the call (dc_iface.h); a module that has none leaves the state as imported */
 __attribute__((weak)) void dc_native_prepare(const u32 *w, u32 nw, const char *objects) { (void)w; (void)nw; (void)objects; }
+__attribute__((weak)) void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 nw) { (void)rdram; (void)scratch; (void)w; (void)nw; }
 static const char *g_objects = "";      /* --objects NAME,ROOT.MEMBER,...: pointers whose objects the state module makes (dc_iface.h) */
 __attribute__((weak)) void dc_native_poke_local(u32 n64, u32 val) { (void)n64; (void)val; }
 __attribute__((weak)) void dc_native_patch(const u32 *phys, const u32 *val, int n)
@@ -267,7 +268,7 @@ void dc_stub_result(u64 *iregs, u64 *fregs)
     u64 argv[8];
     if (!d) return;
     memcpy(argv, iregs, sizeof argv);
-    iregs[0] = g_answered_bytes ? (u64)(uintptr_t)dc_native_bytes((u32)d->ri) : g_answered_ptr ? (u64)(uintptr_t)dc_native_host((u32)d->ri) : d->ri; iregs[1] = d->ri2;
+    iregs[0] = g_answered_bytes ? (u64)(uintptr_t)dc_native_bytes((u32)d->ri) : (g_answered_ptr && d->ri) ? (u64)(uintptr_t)dc_native_host((u32)d->ri) : d->ri; iregs[1] = d->ri2;
     fregs[0] = d->rd ? d->rd : (u64)d->rf;
     /* a word the recorded callee wrote through a pointer argument into a local of the original's frame (an out parameter: sndConvertMs(&time)): the native argument
      * is a pointer to the native local, so the word is stored there (the callee is not run; dc_callee_enter skips the frame words for the state) */
@@ -417,6 +418,7 @@ static int run_case_f(const DCase *c)
     memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
     for (u32 i = 0; i < c->nw; i++) poke_word(gc_rdram, pp_scratch, c->w[3 * i], c->w[3 * i + 1]);
+    dc_native_complete(gc_rdram, pp_scratch, c->w, c->nw);
     memcpy(g_prer, gc_rdram, GC_RDRAM_SIZE); memcpy(g_pres, pp_scratch, PP_SCRATCH_SIZE);
     dc_native_import(gc_rdram, pp_scratch);
     if (!dc_native_identity) {
@@ -732,6 +734,15 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
     return made ? 0 : 3;
 }
 
+/* A busy-wait of the function under test (pp_spin) ends by what its callees answer (a recorded result of the polled call); the harness has no
+ * other thread to hand the time to, so the hook only guards against a wait that no answer ends. */
+static void dc_spin_hook(void)
+{
+    static unsigned spins;
+
+    if (++spins > 1000000u) pp_fault("busy-wait that no answered call ends", 0);
+}
+
 int main(int argc, char **argv)
 {
     int verbose = 0, xfirst = 0, secs = 20, maxcases = 0, nperturb = 0; u32 want = 0; const char *pert_out = NULL, *skip = NULL; int nfiles = 0; const char *files[4096];
@@ -763,6 +774,7 @@ int main(int argc, char **argv)
     if (!g_info) { fprintf(stderr, "dc: no registry entry for 0x%08X in this build\n", want); return 2; }
     for (int i = 0; i < nfiles; i++) if (load_file(files[i], want) < 0) return 2;
     gc_rdram_init(); pp_rt_init();
+    pp_spin_hook = dc_spin_hook;
     g_prer = malloc(GC_RDRAM_SIZE); g_pres = malloc(PP_SCRATCH_SIZE);
     pp_prefer_ports = 0;          /* every call the function makes goes to dc_unported_call */
     int pass = 0, fl = 0, dup = 0, ran = 0, nskip = 0;
