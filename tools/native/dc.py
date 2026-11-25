@@ -389,6 +389,10 @@ class Build:
             for d in (os.path.join(self.tree, 'runtime'), os.path.join(self.tree, 'core'), self.tree, HARN):
                 for f in glob.glob(os.path.join(d, '*.h')):
                     m = max(m, os.path.getmtime(f))
+            # every header of the tree's subsystems (native/types.h, native/loaders/*.h, render/*.h, ...) and of the harness entries: a cached object
+            # is older than a header it may include
+            for f in glob.glob(os.path.join(self.tree, '**', '*.h'), recursive=True) + glob.glob(os.path.join(HARN, '**', '*.h'), recursive=True):
+                m = max(m, os.path.getmtime(f))
             for d in self.a.I:
                 for f in glob.glob(os.path.join(d, '*.h')):
                     m = max(m, os.path.getmtime(f))

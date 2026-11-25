@@ -31,6 +31,9 @@ SRCS   := $(addprefix $(ROOT)/,$(LIB_SRCS))
 OBJS   := $(patsubst $(ROOT)/%.c,$(BUILD)/obj/%.o,$(SRCS))
 LIB    := $(BUILD)/libgamecore.a
 
+# header dependencies: every compile writes <object>.d (-MMD), included at the end (after the first target), so a header change rebuilds the objects that include it
+DEPFLAGS := -MMD -MP
+
 .PHONY: all lib test symbols clean list
 all lib: $(LIB)
 
@@ -42,7 +45,7 @@ $(LIB): $(OBJS)
 
 $(BUILD)/obj/%.o: $(ROOT)/%.c
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(DEPFLAGS) $(CFLAGS) -c $< -o $@
 
 list:
 	@for f in $(SRCS); do echo "$$f"; done
@@ -57,3 +60,6 @@ symbols: $(OBJS)
 
 clean:
 	rm -rf $(BUILD)
+
+# the header dependencies of the objects built so far (DEPFLAGS)
+-include $(shell find $(BUILD)/obj -name '*.d' 2>/dev/null)

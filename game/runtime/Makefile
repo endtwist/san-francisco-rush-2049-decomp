@@ -56,6 +56,10 @@ HOST_CFLAGS += -DPP_CALLREC=1
 HAND_CFLAGS += -DPP_CALLREC=1
 endif
 
+# header dependencies: every compile writes <object>.d (-MMD: the headers the source includes, game/native/types.h and the other native
+# headers among them), included at the end (after the first target), so a header change rebuilds the objects that include it
+DEPFLAGS := -MMD -MP
+
 # ---- the wave-1 validation set (tests/oracle/sources.mk: PP_GEN_SRCS PP_OVR_SRCS, tree-relative) ----------
 include $(TESTS)/sources.mk
 PORT_SRCS := $(PP_GEN_SRCS) $(PP_OVR_SRCS) tests/oracle/registry.c runtime/pp_registry.c
@@ -156,46 +160,46 @@ endif
 ALL_PORT_SRCS := $(sort $(PP_PROD_SRCS) $(PP_GEN_SRCS) $(PP_OVR_SRCS) tests/oracle/registry.c)
 $(patsubst %.c,$(BUILD)/obj/%.o,$(ALL_PORT_SRCS)): $(BUILD)/obj/%.o: $(GC)/%.c $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)
-	@$(CC) $(PP_CFLAGS) -c $< -o $@
+	@$(CC) $(DEPFLAGS) $(PP_CFLAGS) -c $< -o $@
 $(PROD_REG_OBJ): $(ROOT)/registry_prod.c $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)
-	@$(CC) $(PP_CFLAGS) -c $< -o $@
+	@$(CC) $(DEPFLAGS) $(PP_CFLAGS) -c $< -o $@
 
 $(BUILD)/obj/shims/%.o: $(ROOT)/shims/%.c $(ROOT)/pp_rt.h $(ROOT)/shims/pp_shims.h
 	@mkdir -p $(dir $@)
-	@$(CC) $(PP_CFLAGS) -c $< -o $@
+	@$(CC) $(DEPFLAGS) $(PP_CFLAGS) -c $< -o $@
 
 $(BUILD)/obj/rt/pp_fallback_stub_inner.o: $(ROOT)/pp_fallback_stub.c $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)
-	@$(CC) $(PP_CFLAGS) -Dpp_unported_call=pp_stub_unported_call -c $< -o $@
+	@$(CC) $(DEPFLAGS) $(PP_CFLAGS) -Dpp_unported_call=pp_stub_unported_call -c $< -o $@
 
 $(BUILD)/obj/rt/pp_fallback_rom_shimoracle.o: $(ROOT)/test/pp_fallback_rom.c $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)
-	@$(CC) $(PP_CFLAGS) -Dpp_unported_call=pp_rom_unported_call -c $< -o $@
+	@$(CC) $(DEPFLAGS) $(PP_CFLAGS) -Dpp_unported_call=pp_rom_unported_call -c $< -o $@
 
 $(BUILD)/obj/hand/hand_adapters.o: $(ROOT)/hand_adapters.c $(ROOT)/pp_rt.h $(HAND_DISC)
 	@mkdir -p $(dir $@)
-	$(CC) $(HAND_CFLAGS) $(HAND_DEFS) -c $< -o $@
+	$(CC) $(DEPFLAGS) $(HAND_CFLAGS) $(HAND_DEFS) -c $< -o $@
 $(foreach a,$(HAND_ADAPTERS),$(eval $(BUILD)/obj/hand/$(notdir $(a:.c=.o)): $(a) $(ROOT)/pp_rt.h $(HAND_DISC)))
 $(patsubst %.c,$(BUILD)/obj/hand/%.o,$(notdir $(HAND_ADAPTERS))):
 	@mkdir -p $(dir $@)
-	$(CC) $(HAND_CFLAGS) $(HAND_DEFS) -c $(filter %_adapters.c,$^) -o $@
+	$(CC) $(DEPFLAGS) $(HAND_CFLAGS) $(HAND_DEFS) -c $(filter %_adapters.c,$^) -o $@
 
 $(BUILD)/obj/gen_hand/hand_discovered.o: $(HAND_DISC) $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)
-	@$(CC) $(HAND_CFLAGS) -c $< -o $@
+	@$(CC) $(DEPFLAGS) $(HAND_CFLAGS) -c $< -o $@
 
 $(BUILD)/obj/rt/%.o: $(ROOT)/%.c $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)
-	@$(CC) $(PP_CFLAGS) -c $< -o $@
+	@$(CC) $(DEPFLAGS) $(PP_CFLAGS) -c $< -o $@
 # the validation-only pieces (the R4300 interpreter, the ROM fallback, the differential oracle) are under runtime/test
 $(BUILD)/obj/rt/%.o: $(ROOT)/test/%.c $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)
-	@$(CC) $(PP_CFLAGS) -I$(ROOT)/test -c $< -o $@
+	@$(CC) $(DEPFLAGS) $(PP_CFLAGS) -I$(ROOT)/test -c $< -o $@
 
 $(BUILD)/host/%.o: $(GC)/%.c
 	@mkdir -p $(dir $@)
-	$(CC) $(HOST_CFLAGS) -c $< -o $@
+	$(CC) $(DEPFLAGS) $(HOST_CFLAGS) -c $< -o $@
 
 oracle: $(BUILD)/oracle
 # + the host shims (pp_shim_lookup: hand adapters that dispatch through them)
@@ -258,3 +262,6 @@ list:
 
 clean:
 	rm -rf $(BUILD)
+
+# the header dependencies of the objects built so far (DEPFLAGS)
+-include $(shell find $(BUILD) -name '*.d' 2>/dev/null)
