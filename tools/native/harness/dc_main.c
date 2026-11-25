@@ -668,6 +668,7 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
                 signal(SIGALRM, on_alarm); alarm((unsigned)secs);
                 int fd = open("/dev/null", 1); dup2(fd, 3);
                 int bad = run_case(&v);
+                if (bad && getenv("DC_PERTURB_WHY")) fprintf(stderr, "variant %d bad=%d: %s\n", n, bad, why);   /* why a variant was dropped (debugging a function with no valid variants) */
                 /* A write through a null-derived address (the exception vector page, 0x80000000..0x800003FF: g_cache_exception_vector) that the
                  * recorded case did not make is an out-of-domain variant, not a behaviour: the native code cannot write through a null
                  * pointer. The variant is dropped when the reference changed a word of the page the seed case did not touch. */
