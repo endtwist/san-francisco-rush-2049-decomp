@@ -24,6 +24,9 @@ void dc_native_import(const u8 *rdram, const u8 *scratch);
  * the module maps, leave every other byte as it is. The harness compares the result with the original function's
  * result word by word and reports a word the native code changed that the original did not touch. */
 void dc_native_export(u8 *rdram, u8 *scratch);
+/* Optional: called once on the image of the final export of a case (after the call, not for the round trip of the entry image or the exports in the middle of
+ * the call): platform state of the native game that the original kept in words of the image (the font lock's count) is put there. */
+void dc_native_export_final(u8 *rdram, u8 *scratch);
 
 /* Optional, strong definition in a module that can do it cheaply: set the words at addr[i] (N64 physical address,
  * multiple of 4) to val[i] (as the game reads a u32) in the native state. The harness uses it to replay the effect

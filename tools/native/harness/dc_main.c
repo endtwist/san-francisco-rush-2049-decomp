@@ -210,6 +210,7 @@ void dc_assume_word(u32 n64, u32 v)
 __attribute__((weak)) void dc_native_prepare(const u32 *w, u32 nw, const char *objects) { (void)w; (void)nw; (void)objects; }
 static const char *g_objects = "";      /* --objects NAME,ROOT.MEMBER,...: pointers whose objects the state module makes (dc_iface.h) */
 __attribute__((weak)) void dc_native_poke_local(u32 n64, u32 val) { (void)n64; (void)val; }
+__attribute__((weak)) void dc_native_export_final(u8 *rdram, u8 *scratch) { (void)rdram; (void)scratch; }
 __attribute__((weak)) void *dc_native_ptr(u32 n64) { return (void *)(uintptr_t)n64; }
 __attribute__((weak)) void dc_native_patch(const u32 *phys, const u32 *val, int n)
 {
@@ -502,6 +503,7 @@ static int run_case_f(const DCase *c)
     g_park_jb = NULL;
     pp_fault_jmp = NULL;
     dc_native_export(gc_rdram, pp_scratch);
+    if (!dc_native_identity) dc_native_export_final(gc_rdram, pp_scratch);
 
     skip_direct(0);
     if (g_perturb_run) {          /* the reference's own result is what gets recorded; only the callee log must have held */

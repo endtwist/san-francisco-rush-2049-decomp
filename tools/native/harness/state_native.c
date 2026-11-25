@@ -15,6 +15,7 @@
 #include <string.h>
 #include "dc_iface.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 
 const int dc_native_identity = 0;
 
@@ -31,6 +32,24 @@ void dc_native_export(u8 *rdram, u8 *scratch)
     nat_export(rdram);
     nat_each_unhomed(put_unhomed, rdram);       /* the bytes of an answered callee's effect that the model has no member for (padding) */
     nat_scratch_export(scratch);
+}
+
+/* The font lock (the text display lock) is a platform queue of the native game (nat_host.c), not a member of the model: the original's queue words are the
+ * image's. When the case touches the count word of the original's queue (it is the one the font lock's take and give recorded), the export writes the count
+ * of the platform queue there, so a function that leaves the lock taken (or takes it twice) differs from the recorded exit count. */
+int dc_case_exit_word(u32 n64, u32 *val);
+#define DC_FONT_LOCK_COUNT 0x801461D8u
+
+void dc_native_export_final(u8 *rdram, u8 *scratch)
+{
+    u32 v;
+
+    (void)scratch;
+    if (dc_case_exit_word(DC_FONT_LOCK_COUNT, &v)) {
+        u32 c = (u32)nat_text_lock()->validCount, a = DC_FONT_LOCK_COUNT & 0x1FFFFFFFu;
+
+        rdram[a] = (u8)(c >> 24); rdram[a + 1] = (u8)(c >> 16); rdram[a + 2] = (u8)(c >> 8); rdram[a + 3] = (u8)c;
+    }
 }
 
 void dc_native_patch(const u32 *phys, const u32 *val, int n) { nat_patch_words(phys, val, n); }
