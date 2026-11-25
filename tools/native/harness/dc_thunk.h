@@ -254,6 +254,7 @@ static void *dc_arg_struct(s32 sid, u32 n64)
 {
     if (n64 == 0) return NULL;
     if (n64 == 0xFFFFFFFFu) return NAT_PTR_NONE;
+    if (dc_phys_(n64) >= GC_RDRAM_SIZE + PP_SCRATCH_SIZE) return nat_map_host(n64);   /* a word that names no byte of the image or of the frame (a variant's wild pointer): an opaque token, as the reference gets the bare word */
     if (dc_phys_(n64) >= GC_RDRAM_SIZE) pp_fault("dc_thunk: a record in the caller's frame", n64);
     return dc_ptr_in_(sid, n64);
 }
