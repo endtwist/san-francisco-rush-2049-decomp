@@ -16,6 +16,7 @@
  */
 #include "native/nat_host.h"
 #include "native/nat_bits.h"
+#include "native/nat_gfx3d.h"
 u32 pp_heap_alloc(Heap *heap, u32 size);
 u32 pp_heap_alloc_top(Heap *heap, u32 size);
 void pp_scene_reset(void);
@@ -38,6 +39,22 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
 #define FRAME_BUFFER_BYTES 140832
 #define FRAME_LIST_A 0x800586D0u   /* origin: command list of task 0, also the frame block at start (a fixed area of the boot segment's .bss) */
 #define FRAME_LIST_B 0x8006A090u   /* origin: command list of task 1 */
+
+/* The two frame blocks and the two vertex buffers are native objects (nat_gfx3d.h: frame_dl, vtx_buffer). The words the RSP reads name them at
+ * their places in the original memory map: a block at its task record's command list (taskrec[i].commands), a vertex buffer in the vertex area.
+ * Placing them there makes every address word the frame writes (the task's data pointer, the matrix cursor, the G_VTX / G_MOVEMEM / G_MTX words
+ * of the head and the vertices) one fixed address of the object, the one the renderer reads the frame at. */
+static void frame_blocks_place(void)
+{
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        nat_foreign_remove(&frame_dl[i]);
+        nat_foreign_add(taskrec[i].commands, (u32)sizeof frame_dl[i], &frame_dl[i], (u32)sizeof frame_dl[i], 0, 0, "frame block");
+        nat_foreign_remove(vtx_buffer[i]);
+        nat_foreign_add(GFX3D_VTX_BASE + GFX3D_VTX_BYTES * (u32)i, GFX3D_VTX_BYTES, vtx_buffer[i], (u32)sizeof vtx_buffer[i], 0, 0, "vertex buffer");
+    }
+}
 #define FRAME_MTX_OFFSET 1728u
 #define FRAME_DL_OFFSET 40128u     /* the frame's display list starts this far into the block */
 #define TASK_KIND_VIEW 2
@@ -93,6 +110,7 @@ void pp_game_late_init(void)
     taskrec[1].next_framebuffer = frame_buffer_1;
     taskrec[0].commands = FRAME_LIST_A;
     taskrec[1].commands = FRAME_LIST_B;
+    frame_blocks_place();
     taskrec[0].reply_kind = TASK_KIND_VIEW;                  /* the kind of the message a finished frame task posts */
     taskrec[1].reply_kind = TASK_KIND_VIEW;
     taskrec[0].next_framebuffer = scene_misc_state.frame_buffer_0;

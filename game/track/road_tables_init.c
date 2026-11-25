@@ -42,4 +42,5 @@ void road_tables_init(const u8 *road)
     vidx = items + (u32)(count[4] * 32);
     g_vidx = nat_map_n64(vidx);
     g_polylists = nat_map_n64(vidx + (u32)(s32)count[5]);
+    coll_road_loaded();     /* a new road: the kept views of the old one's grid and segments go */
 }

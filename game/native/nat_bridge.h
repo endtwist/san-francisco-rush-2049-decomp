@@ -29,6 +29,10 @@ typedef struct NatBridgeCar {
 
 /* the address word of the OSTask inside a scheduler task record (the frame the renderer reads through the model's address view) */
 uint32_t nat_bridge_sched_task_address(const void *sched_task);
+/* The frame's output buffers as the RSP reads them: the bytes [phys, phys + n) (physical addresses, n a multiple of 4, phys word aligned) that
+ * fall in a frame block (frame_dl, at taskrec[i].commands) or a vertex buffer (vtx_buffer) are written to dst as the big-endian words of the
+ * typed records; the other bytes of dst are left as they are. */
+void nat_bridge_frame_bytes(uint32_t phys, uint8_t *dst, uint32_t n);
 int nat_bridge_num_cars(void);                          /* cars in the race, 0..8 */
 int nat_bridge_player_car(void);                        /* car index of the first local player */
 void nat_bridge_car(int i, NatBridgeCar *o);

@@ -18,7 +18,7 @@
 #include "native/nat_track_b5.h"
 #include "native/nat_platform.h"
 
-OSThread *boot_game_thread(void);   /* boot/boot_spine.c: the game thread */
+OSThread *boot_sim_thread(void);    /* boot/boot_spine.c: the sim thread */
 void wheel_surface_flags_update(s16 index);
 void game_reckon_all(f32 time);
 void mat3_copy(const f32 *src, f32 *dst);
@@ -39,7 +39,7 @@ void update_game_data(void)
     u16 snd_flags = 0;
     f32 bound;
 
-    osStopThread(boot_game_thread());
+    osStopThread(boot_sim_thread());
     game_reckon_all(race_clock);
     for (i = 0; i < 6; i++) {
         Car *m = &cars[nat_idx(i, 6)];                 /* the six cars (the table has more elements: they are not cars) */
@@ -226,5 +226,5 @@ void update_game_data(void)
             gc->collide_time = 0.0f;
         gc->data_valid = m->data_valid;
     }
-    osStartThread(boot_game_thread());
+    osStartThread(boot_sim_thread());
 }

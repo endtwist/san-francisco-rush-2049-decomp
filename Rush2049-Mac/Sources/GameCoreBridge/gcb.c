@@ -520,6 +520,7 @@ static void fill_live(void *user, uint32_t phys, uint8_t *dst)
 {
     (void)user;
     nat_mem_read(0x80000000u | phys, dst, RDL_MEM_PAGE);   /* the native state is the game's memory */
+    nat_bridge_frame_bytes(phys, dst, RDL_MEM_PAGE);       /* the frame's output buffers (frame blocks, vertex buffers) from their typed members */
 }
 
 /* Record one frame into `mem` (a store that takes the pages it reads), freeze the store and keep what the build needs besides the pages.
@@ -540,7 +541,16 @@ static HleSnap *hle_record(RdlMemory *mem, uint32_t task)
     p.clip_x_scale = s->clip_x;   /* widescreen: wider G_CULLDL / clip */
     RdlFrame fr;
     memset(&fr, 0, sizeof fr);
-    rdl_run_frame(&p, &fr);
+    int rc = rdl_run_frame(&p, &fr);
+    {   /* debug: RUSH_HLE_DEBUG=1 logs each recorded gfx task */
+        static int dbg = -1; static long nrec;
+        if (dbg < 0) dbg = getenv("RUSH_HLE_DEBUG") != NULL;
+        nrec++;
+        if (dbg && (nrec < 4 || nrec % 25 == 0))
+            fprintf(stderr, "[hle] state %x rec %ld task %08x dl %08x ds %u rc %d cmds %u draws %u verts %u tris %u unk %u err %u '%s' fb %ux%u\n",
+                    nat_bridge_game_state(), nrec, task, dl, ds, rc, fr.stats.cmds, fr.ndraws, fr.nverts, fr.stats.tris_in, fr.stats.unknown_ops,
+                    fr.stats.errors, fr.stats.first_error, fr.fb_w, fr.fb_h);
+    }
     rdl_frame_free(&fr);
     rdl_mem_freeze(mem);
     return s;

@@ -8,6 +8,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bridge.h"
+#include "native/nat_gfx3d.h"
 
 #define BRIDGE_MAX_CARS 8
 
@@ -323,4 +324,81 @@ void nat_bridge_unlock_recompute(void)
 uint32_t nat_bridge_sched_task_address(const void *sched_task)
 {
     return nat_map_n64(&((const OSScTask *)sched_task)->task_type);
+}
+
+/* ---- the frame's output buffers as the RSP reads them ----
+ * The frame blocks (frame_dl: the head with the viewports, the light-direction vertices, the matrices and look-at lights, then the command area) and
+ * the vertex buffers (vtx_buffer) are native records the game writes typed, placed at the addresses the display list's words name (game_late_init).
+ * The word at byte `off` of each, big-endian, from its members. */
+static u32 vertex_word(const s16 ob[3], u16 flag, const s16 tc[2], const u8 color[4], u32 off)
+{
+    switch ((off & 15) / 4) {
+    case 0: return (u32)(u16)ob[0] << 16 | (u16)ob[1];
+    case 1: return (u32)(u16)ob[2] << 16 | flag;
+    case 2: return (u32)(u16)tc[0] << 16 | (u16)tc[1];
+    default: return (u32)color[0] << 24 | (u32)color[1] << 16 | (u32)color[2] << 8 | color[3];
+    }
+}
+
+static u32 frame_block_word(const FrameDl *f, u32 off)
+{
+    const FrameHead *h = (const FrameHead *)f->head;
+    const u8 *p = f->head + off;
+    u32 w;
+
+    if (off >= GFX3D_CMD_OFFSET) {
+        const GfxCmd *c = &f->cmds[(off - GFX3D_CMD_OFFSET) / 8];
+
+        return (off & 4) ? c->w1 : c->w0;
+    }
+    if (off < 64) {                                   /* the viewports: halfwords */
+        const FrameVp *v = &h->vp[off / 16];
+        const s16 *q = (off & 8) ? v->translate : v->scale;
+        u32 k = (off & 7) / 2;
+
+        return (u32)(u16)q[k] << 16 | (u16)q[k + 1];
+    }
+    if (off < 128) {                                  /* the light-direction vertices */
+        const FrameVtx *v = &h->vtx[(off - 64) / 16];
+
+        return vertex_word(v->ob, v->flag, v->tc, v->color, off);
+    }
+    if (off >= 640 && off < 1664)                     /* the look-at lights: bytes */
+        return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3];
+    memcpy(&w, p, 4);                                 /* the matrices (projection, look-at, identity, the scene walk's): words */
+    return w;
+}
+
+void nat_bridge_frame_bytes(uint32_t phys, uint8_t *dst, uint32_t n)
+{
+    s32 i;
+    u32 a;
+
+    for (i = 0; i < 2; i++) {
+        u32 fb = taskrec[i].commands & 0x1FFFFFFFu;
+        u32 fe = taskrec[i].commands != 0 ? fb + (u32)sizeof frame_dl[i] : fb;
+        u32 vb = (GFX3D_VTX_BASE & 0x1FFFFFFFu) + GFX3D_VTX_BYTES * (u32)i;
+        u32 ve = vb + GFX3D_VTX_BYTES;
+
+        if ((phys + n <= fb || phys >= fe) && (phys + n <= vb || phys >= ve))
+            continue;
+        for (a = phys; a < phys + n; a += 4) {
+            uint8_t *d = dst + (a - phys);
+            u32 w;
+
+            if (a >= fb && a < fe) {
+                w = frame_block_word(&frame_dl[i], a - fb);
+            } else if (a >= vb && a < ve) {
+                const VtxRec *v = &vtx_buffer[i][(a - vb) / 16];
+
+                w = vertex_word(v->ob, v->flag, v->tc, v->color, a - vb);
+            } else {
+                continue;
+            }
+            d[0] = (uint8_t)(w >> 24);
+            d[1] = (uint8_t)(w >> 16);
+            d[2] = (uint8_t)(w >> 8);
+            d[3] = (uint8_t)w;
+        }
+    }
 }

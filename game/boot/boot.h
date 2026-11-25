@@ -66,7 +66,7 @@ s32  bsp_pad_read(void);                        /* ROM: 0x800E73D8: read the con
 void bsp_vi_tick_start(void);                   /* ROM: 0x80001350 viTickStart: restart the frame time measure */
 s32  bsp_inflate(u32 rom, void *dst, u32 alloc);   /* ROM: 0x800026C0: DEFLATE stream at cartridge address rom into dst, under the decompressor lock; bytes written (0: lock busy) */
 s32  bsp_lzss(u32 rom, void *dst);                 /* ROM: 0x80002660: the game's LZSS stream at cartridge address rom into dst, under the lock */
-struct OSThread *boot_game_thread(void);             /* the game thread (ROM: 0x80034840): the sim code stops it around a state update */
+struct OSThread *boot_sim_thread(void);              /* the sim thread (ROM: 0x80034840, id 5): the game thread stops it around a read of the car state */
 OSMesgQueue *boot_frame_queue(void);           /* the main thread's queue: the scheduler's retrace messages and the frame events (60 slots; ROM: 0x8002ECF8) */
 OSMesgQueue *boot_event_queue(void);           /* the second event queue of frame_event_dispatch (8 slots; ROM: 0x8002ECC0) */
 OSMesgQueue *boot_dma_queue(void);             /* resource DMA completion (8 slots; ROM: 0x80035410) */
