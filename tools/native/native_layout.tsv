@@ -5150,10 +5150,10 @@ member	CarModelBuf	v	0x140	320	2	8	2	be	u16			heap_types.spec	20
 member	CarModelBuf	palette_hi	0x150	336	2	88	2	be	u16			heap_types.spec	20
 member	CarModelSlot	flag	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	CarModelSlot	flag1	0x1	1	1	1	1	be	u8			heap_types.spec	20
-member	CarModelSlot	active	0x10	2	1	1	1	be	u8			heap_types.spec	20
-member	CarModelSlot	marker	0x11	3	1	1	1	be	u8			heap_types.spec	20
-member	CarModelSlot	value	0x12	4	2	1	2	be	u16			heap_types.spec	20
-member	CarModelSlot	data	0x14	8	4	1	4	be	ptr	CarModelBuf		heap_types.spec	20
+member	CarModelSlot	active	0x10	16	1	1	1	be	u8			heap_types.spec	20
+member	CarModelSlot	marker	0x11	17	1	1	1	be	u8			heap_types.spec	20
+member	CarModelSlot	value	0x12	18	2	1	2	be	u16			heap_types.spec	20
+member	CarModelSlot	data	0x14	24	4	1	4	be	ptr	CarModelBuf		heap_types.spec	20
 member	Texture36	first	0x10	0	1	1	1	be	u8			heap_types.spec	20
 member	Texture36	last	0x11	1	1	1	1	be	u8			heap_types.spec	20
 member	Texture36	table	0x14	4	4	1	4	be	u32			heap_types.spec	20

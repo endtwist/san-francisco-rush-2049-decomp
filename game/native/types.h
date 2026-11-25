@@ -6988,10 +6988,13 @@ struct CarModelBuf {
     u16 palette_hi[88];
 };
 
-/* CarModelSlot: 16 bytes native, 24 bytes N64 */
+/* CarModelSlot: 32 bytes native, 24 bytes N64. A slot is a palette record (NlPalette, the PLHD record): car_paint_palette_build stores the
+ * slot as the palette of the car's scene nodes and tex_tlut_load reads it as one (first = active, last = marker, colors = data), so the native
+ * record has the NlPalette layout: name_rest stands for the record's name bytes 2..15, which no member of the model holds */
 struct CarModelSlot {
     u8 flag;
     u8 flag1;
+    u8 name_rest[14];
     u8 active;
     u8 marker;
     u16 value;
