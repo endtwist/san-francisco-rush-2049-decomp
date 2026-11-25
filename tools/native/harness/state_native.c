@@ -23,6 +23,10 @@
 
 const int dc_native_identity = 0;
 
+/* The effect of an answered callee (dc_native_patch) on bytes the native model holds in no member (padding the native code never reads or writes) has no
+ * place in the native state: the words are kept and written over the image before the export, which then overwrites only the bytes some member holds. */
+static u32 *g_pw, *g_pv; static unsigned g_np, g_cap;
+
 /* ---- the sound command queue ------------------------------------------------------------------------------------------------------------
  * The queue the game posts its sound commands to (OSMesgQueue at 0x801427A8, 128 slots) is a host queue of the native code (NAT_Q_SND_CMD): the
  * words of the image hold what the original left in it, the host queue what the native code posted. The state module carries one into the other:
@@ -118,6 +122,7 @@ static void dc_img_wr32(u8 *rdram, u32 n64, u32 v)
 void dc_native_import(const u8 *rdram, const u8 *scratch)
 {
     npatched = 0;
+    g_np = 0;
     nat_import(rdram);
     nat_scratch_import(scratch);
     snd_queue_import(rdram);
@@ -127,6 +132,12 @@ static void put_unhomed(u32 phys, u8 val, void *ud) { ((u8 *)ud)[phys] = val; }
 
 void dc_native_export(u8 *rdram, u8 *scratch)
 {
+    for (unsigned i = 0; i < g_np; i++) {
+        u32 p = g_pw[i] & 0x1FFFFFFFu;
+        if (p + 4 <= 0x800000u) {                     /* RDRAM (the frame words above it are no state) */
+            rdram[p] = (u8)(g_pv[i] >> 24); rdram[p + 1] = (u8)(g_pv[i] >> 16); rdram[p + 2] = (u8)(g_pv[i] >> 8); rdram[p + 3] = (u8)g_pv[i];
+        }
+    }
     nat_export(rdram);
     nat_each_unhomed(put_unhomed, rdram);       /* the bytes of an answered callee's effect that the model has no member for (padding) */
     nat_scratch_export(scratch);
@@ -155,6 +166,14 @@ void dc_native_patch(const u32 *phys, const u32 *val, int n)
 {
     int queue = 0;
     u32 slots;
+
+    for (int i = 0; i < n; i++) {
+        if (g_np == g_cap) {
+            g_cap = g_cap ? g_cap * 2 : 1024;
+            g_pw = (u32 *)realloc(g_pw, g_cap * sizeof *g_pw); g_pv = (u32 *)realloc(g_pv, g_cap * sizeof *g_pv);
+        }
+        g_pw[g_np] = phys[i]; g_pv[g_np] = val[i]; g_np++;
+    }
 
     for (int i = 0; i < n; i++)
         if ((phys[i] & 0x1FFFFFFFu) < 0x800000u && npatched < PATCHED_MAX) patched[npatched++] = phys[i] & 0x1FFFFFFFu;

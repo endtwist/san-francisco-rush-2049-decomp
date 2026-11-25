@@ -63,16 +63,21 @@ Target *placement_object(u32 i)
     return placement_objects[i];
 }
 
-/* The harness image holds the key words after the original's pass (an address or 0): the table made from them. */
-void placement_objects_import(void)
+/* The harness image holds the key words after the original's pass (an address or 0): the table made from the first `count` of them (the image does not
+ * carry the key count, the original read the key words by index without a bound). */
+void placement_objects_import(s32 count)
 {
     s32 i;
 
     free(placement_objects);
-    placement_object_count = placement_key_count;
+    placement_object_count = count;
     placement_objects = (Target **)calloc((size_t)(placement_object_count > 0 ? placement_object_count : 1), sizeof(Target *));
-    for (i = 0; i < placement_object_count; i++)
-        placement_objects[i] = venue_object_at(nat_peek_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u));
+    for (i = 0; i < placement_object_count; i++) {
+        u32 key = nat_peek_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u);
+
+        /* a key the original did not overwrite is no address: no object was made for it */
+        placement_objects[i] = (key & ~(GC_RDRAM_SIZE - 1u)) == GC_KSEG0(0) ? venue_object_at(key) : NULL;   /* an address word */
+    }
 }
 
 /* the key word i of the level's key array (loader data) */

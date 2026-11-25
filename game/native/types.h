@@ -7252,9 +7252,9 @@ struct ViewRecord {
     u32 w[6];
 };
 
-/* RoutePtsBlock: 4896 bytes native, 4896 bytes N64 */
+/* RoutePtsBlock: 12288 bytes native, 12288 bytes N64 */
 struct RoutePtsBlock {
-    RoadPoint pts[816];
+    RoadPoint pts[2048];
 };
 
 /* Mat3x3: 36 bytes native, 36 bytes N64 */

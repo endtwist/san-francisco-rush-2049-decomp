@@ -63,6 +63,8 @@ static PPRet dc_thunk_trk_poly_test(const PPArg *a)
         nat_foreign_remove(&poly);
         nat_foreign_remove(pt);
         nat_foreign_remove(mat);
+        nat_st_f32v(pt_n64, pt, 3);
+        nat_st_f32v(mat_n64, mat, 9);
         nt_put_s16(idx_n64, out_idx);
         nat_st_f32(bound_n64, bound);
         free(verts);

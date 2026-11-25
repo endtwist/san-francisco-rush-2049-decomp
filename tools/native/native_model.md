@@ -3,7 +3,7 @@
 - global blocks (roots): 1886  (1184 scalars or arrays of scalars, 702 structs or arrays of structs) and 2889 untyped byte runs
 - struct types: 826  (50 of them heap record types), members: 4173
 - pointer members: 457, with a typed target: 276
-- function-pointer members: 4 (types: BlitFn, CarSlotFn), pointer members that may hold a function: 2, callbacks in the table of nat_callbacks.c: 78
+- function-pointer members: 4 (types: BlitFn, CarSlotFn), pointer members that may hold a function: 2, callbacks in the table of nat_callbacks.c: 79
 - union alternatives: 32, views kept out of the structs: 755, bytes members covering view-only bytes: 139
 - prune pass (tools/native/prune_used.tsv: the names code uses): members 193253 -> 4173, placeholder-named members 188920 -> 0, struct types 3227 -> 826, globals 12857 -> 4775 (10971 collapsed into 2889 raw runs of 2923432 bytes)
   - member pass: 188902 placeholder members no code uses collapsed into 177332 pads `_pad_0x<offset>` (1152 holes of 19285 bytes between them joined); 139 of the pads remain after the globals pass; 161 union alternatives dropped, 6 promoted to the member, 12 union carriers renamed to a pad name, 0 nested members collapsed

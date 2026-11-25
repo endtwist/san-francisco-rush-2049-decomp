@@ -721,14 +721,16 @@ class Build:
             objs.append((objs_override or {}).get(s) or self.obj(s))
         for s in a.extra:
             objs.append(self.obj(os.path.abspath(s)))
+        have = set(os.path.realpath(x) for x in list(srcs) + list(a.extra)) | set(statics)
         for t in self.targets:                      # callees declared `dc-direct:` in the header of a target
             for f in DIRECT_FILES.get(t.addr, []):
                 fp = os.path.join(self.tree, f)
-                if os.path.exists(fp) and os.path.realpath(fp) not in set(os.path.realpath(x) for x in srcs):
+                if os.path.exists(fp) and os.path.realpath(fp) not in have:
+                    have.add(os.path.realpath(fp))
                     objs.append(self.obj(fp))
-        have = set(os.path.realpath(x) for x in list(srcs) + list(a.extra)) | set(statics)
         for t in self.targets:
-            if t.adapter and t.adapter not in srcs:
+            if t.adapter and t.adapter not in srcs and os.path.realpath(t.adapter) not in have:    # several targets of one link can share an adapter file
+                have.add(os.path.realpath(t.adapter))
                 objs.append(self.obj(t.adapter))
                 # the hand-port sources the adapter lane needs (<key>_adapters.mk: HAND_SRCS += $(GC)/<dir>/<file>.c) and race.c
                 mk = t.adapter[:-2] + '.mk'
@@ -930,8 +932,10 @@ def ref_tree(a):
 # The commits that built the PP_CALLREC recorder (game/runtime: pp_registry.c, pp_rt.h, Makefile) and its thread-main park hook. The merge base with
 # main has no recorder, so an exported reference tree gets these two changes applied (the files are the same in the merge base as before the first
 # commit, and the changes apply without conflicts). --ref-tree DIR names a tree that has a recorder already.
-RECORDER_COMMITS = ['e8b04ec7', 'f99c704a']
-RECORDER_PATHS = {'e8b04ec7': ['game/runtime'], 'f99c704a': ['game/runtime/pp_registry.c']}
+# e1d1db87: the gc_* accessors of game/core/core.c report the words they touch to the recorder (a hand port that reads RDRAM through gc_r* has no other
+# record of its entry words: its recorded calls carried none, and a native replay of them read an empty state).
+RECORDER_COMMITS = ['e8b04ec7', 'f99c704a', 'e1d1db87']
+RECORDER_PATHS = {'e8b04ec7': ['game/runtime'], 'f99c704a': ['game/runtime/pp_registry.c'], 'e1d1db87': ['game/core/core.c']}
 
 
 def add_recorder(d):

@@ -43,7 +43,7 @@ static inline s32 venue_scene_key(const AnimScene *scene)
 
 /* The object made for placement key `i` of the level (audio/venue_placements_spawn.c), NULL when none was. */
 Target *placement_object(u32 i);
-void placement_objects_import(void);
+void placement_objects_import(s32 count);
 
 /* The pickup slot `index` of the pool of category 5 (16 slots). */
 #define VENUE_SLOT_N64_SIZE 136u

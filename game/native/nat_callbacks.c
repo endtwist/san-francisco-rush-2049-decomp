@@ -49,6 +49,7 @@ u32 fe_td_venue_box(Blit *e);
 u32 fe_td_arrow(Blit *e);
 u32 fe_td_text(Blit *e);
 s32 pp_fe_records_page(const Blit *task);
+s32 pp_results_laptimes_draw(const Blit *task);
 s32 pp_hud_time_remaining_clock(s32 arg0);
 s32 pp_AnimateShifter(s32 arg0);
 s32 pp_AnimateSpeed(s32 arg0);
@@ -101,6 +102,10 @@ s32 fe_td_text_cb(Blit * a0)
 s32 pp_fe_records_page_cb(Blit * a0)
 {
     return (s32)pp_fe_records_page(a0);
+}
+s32 pp_results_laptimes_draw_cb(Blit * a0)
+{
+    return (s32)pp_results_laptimes_draw(a0);
 }
 s32 pp_hud_time_remaining_clock_cb(Blit * a0)
 {
@@ -233,6 +238,7 @@ const NatCallback nat_callbacks[] = {
     { 0x80100B8Cu, (NatAnyFn)pp_title_text_draw_cb },
     { 0x80100D24u, (NatAnyFn)pp_callback_return_true_cb },
     { 0x80100D30u, (NatAnyFn)pp_callback_init },
+    { 0x80102F30u, (NatAnyFn)pp_results_laptimes_draw_cb },
     { 0x80105480u, (NatAnyFn)pp_postrace_screen_draw_cb },
     { 0x80105B74u, (NatAnyFn)pp_results_order_build_cb },
     { 0x80105DA8u, (NatAnyFn)pp_hud_crossbones_anim },
@@ -288,4 +294,4 @@ const NatCallback nat_callbacks[] = {
     { 0x807E0F00u, (NatAnyFn)online_draw },
     { 0, 0 }
 };
-const unsigned nat_ncallbacks = 78;
+const unsigned nat_ncallbacks = 79;

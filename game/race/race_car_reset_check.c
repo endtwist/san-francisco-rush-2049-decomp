@@ -8,6 +8,7 @@
  * ROM: 0x800CF69C (1548 bytes)
  */
 #include "native/nat_track_b6.h"
+#include "native/nat_bits.h"
 void car_respawn_start(s16 slot, s32 arg1);
 s32 race_car_tracked(s32 slot);
 void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV *route_pts, const RoadPointV *route_set);
@@ -20,11 +21,25 @@ void race_car_reset_check(void);
 void (race_road_next)(s32 branch, s32 idx, s32 *out_branch, s32 *out_idx);
 void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
 
+/* The held-button words the stuck timer tests: reverse AND cur of the player record of the car's slot. The original indexes the player records with the slot
+ * of any car, and the slots 4 and 5 (the AI cars of a six-car race) lie past its 4 records: players[4] starts 8 bytes before cars[0] and players[5] inside it,
+ * so the words read are cars[0].tires (an N64 address), M_z, W_x and TIREFORCE_1_x of the first car. */
+static u32 slot_buttons(s32 slot)
+{
+    if (slot < 4) {
+        const PlayerRec *input = &players[slot];
+
+        return input->reverse & input->cur;
+    }
+    if (slot == 4)
+        return nat_map_n64(cars[0].tires) & nat_f32_bits(cars[0].M_z);
+    return nat_f32_bits(cars[0].W_x) & nat_f32_bits(cars[0].TIREFORCE_1_x);
+}
+
 void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
 {
     Car *vehicle;
     CarData *model;
-    const PlayerRec *input;
     s16 reset_index;
     s16 car_index;
     s16 player_index;
@@ -65,9 +80,8 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
                 if (vehicle->stuck_time == 0.0f)
                     vehicle->stuck_time = vehicle->clock;
                 else {
-                    input = &players[nat_idx(owner, 4)];
                     factor = 1;
-                    if (input->reverse & input->cur)
+                    if (slot_buttons(nat_idx(owner, 6)))
                         factor = 2;
                     if (factor == 4)
                         vehicle->stuck_time = vehicle->clock;
@@ -133,7 +147,7 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
 void race_car_reset_check(void)
 {
     RoadView rv;
-    RoadPointV *rpts = nt_get_points(nat_map_n64(route_pts), ROUTE_PTS_N);
+    RoadPointV *rpts = nt_get_points_stride(route_pts, ROUTE_PTS_N, 6u);   /* the points are 6 bytes apart */
 
     nt_road_gather(&rv, 1, road_graph.branch_count);
     pp_race_car_reset_check(&rv, rpts);

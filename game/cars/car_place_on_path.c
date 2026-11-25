@@ -10,7 +10,7 @@
  * path_nearest_point_set work on those lists and the car. The members used: position resurrect_pos_x (3 floats), matrix resurrect_uvs_00
  * (9 floats), speed resurrect_velocity, saved speed clock, saved position reckonRWR, player slot, current section last_cp, next section next_cp.
  *
- * ROM: 0x800C4F68
+ * ROM: 0x800C4F68  car_place_on_path_model
  */
 #include "native/nat_track_b6.h"
 void mat3_copy(const f32 *src, f32 *dst);
