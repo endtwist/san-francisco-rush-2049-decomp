@@ -23,9 +23,6 @@
 int boot_res_pi_read_n64(u32 rom, void *dst, u32 len);   /* game/boot/boot_res.c: the cartridge read of the loaders into the game's memory block */
 s32 pp_dma_list_next(void);
 
-/* the completion queue of the running list (dma_list_start stores it; the DMA thread jams a message when the list is done) */
-OSMesgQueue *dma_list_done;
-
 /* the PI request record the completion message names (the original's OSIoMesg) */
 static OSIoMesg pi_request;
 

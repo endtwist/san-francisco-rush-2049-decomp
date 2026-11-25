@@ -15,7 +15,6 @@
 void pp_dma_thread_main(void *arg);
 void pp_dma_message_handle(void);
 s32 pp_dma_list_next(void);
-extern OSMesgQueue *dma_list_done;   /* dma_list_next.c */
 
 /* the work for one completed transfer: the next request of the list, or the end of the list */
 void pp_dma_message_handle(void)

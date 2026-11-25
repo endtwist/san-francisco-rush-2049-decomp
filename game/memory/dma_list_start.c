@@ -12,7 +12,6 @@
 
 s32 pp_dma_list_next(void);
 s32 pp_dma_list_start(const PiRequest *requests, s32 count, OSMesgQueue *done);
-extern OSMesgQueue *dma_list_done;   /* dma_list_next.c */
 
 s32 pp_dma_list_start(const PiRequest *requests, s32 count, OSMesgQueue *done)
 {

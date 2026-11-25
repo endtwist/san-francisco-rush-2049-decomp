@@ -1286,6 +1286,7 @@ s16 ai_sched_row;
 SlotStatus slots[14];
 u32 route_data_pos[4];
 PiList pi_list;
+OSMesgQueue *dma_list_done;
 u32 track_blob;
 s16 ai_sched_col;
 f32 ai_steer[6];
@@ -55471,7 +55472,7 @@ const NatRoot nat_roots[] = {
     { "slots", (void *)slots, 0x80153E88u, 14, 8, sizeof(SlotStatus), 364, 0, 0 },
     { "route_data_pos", (void *)route_data_pos, 0x80153EF8u, 4, 4, 4, -1, 5, 4 },
     { "pi_list", (void *)&pi_list, 0x80153F10u, 1, 16, sizeof(PiList), 801, 0, 0 },
-    RAW(85065,80153F1C,4),
+    { "dma_list_done", (void *)&dma_list_done, 0x80153F1Cu, 1, 4, sizeof(void *), -1, 10, 4 },
     { "track_blob", (void *)&track_blob, 0x80153F20u, 1, 4, 4, -1, 5, 4 },
     { "ai_sched_col", (void *)&ai_sched_col, 0x80153F24u, 1, 2, 2, -1, 2, 2 },
     { "ai_steer", (void *)ai_steer, 0x80153F28u, 6, 4, 4, -1, 8, 4 },

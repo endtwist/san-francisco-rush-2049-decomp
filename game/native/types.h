@@ -10445,6 +10445,7 @@ extern s16 ai_sched_row;
 extern SlotStatus slots[14];
 extern u32 route_data_pos[4];
 extern PiList pi_list;
+extern OSMesgQueue *dma_list_done;
 extern u32 track_blob;
 extern s16 ai_sched_col;
 extern f32 ai_steer[6];
