@@ -150,6 +150,16 @@ u32 dc_case_extent(u32 n64, u32 limit)
     }
     return hi > base ? hi - base : 0;
 }
+/* 1 when the recorded call touched the word at n64, with the value it left there (the state module puts platform state into the words the original kept
+ * it in: dc_native_export_final) */
+int dc_case_exit_word(u32 n64, u32 *val)
+{
+    u32 p = n64 & 0x1FFFFFFCu;
+    if (!cur) return 0;
+    for (u32 i = 0; i < cur->nw; i++)
+        if (cur->w[3 * i] == p) { *val = cur->w[3 * i + 2]; return 1; }
+    return 0;
+}
 static u32 next_kid;
 static char why[1024]; static int nwhy, failed;
 static void fail(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
@@ -177,6 +187,7 @@ static u32 peek_word(const u8 *r, const u8 *s, u32 phys)
 __attribute__((weak)) void dc_native_prepare(const u32 *w, u32 nw, const char *objects) { (void)w; (void)nw; (void)objects; }
 static const char *g_objects = "";      /* --objects NAME,ROOT.MEMBER,...: pointers whose objects the state module makes (dc_iface.h) */
 __attribute__((weak)) void dc_native_poke_local(u32 n64, u32 val) { (void)n64; (void)val; }
+__attribute__((weak)) void dc_native_export_final(u8 *rdram, u8 *scratch) { (void)rdram; (void)scratch; }
 __attribute__((weak)) void dc_native_patch(const u32 *phys, const u32 *val, int n)
 {
     if (dc_native_identity) { for (int i = 0; i < n; i++) pp_st_u32(0x80000000u | phys[i], val[i]); return; }   /* through pp_p: a PP_CALLREC build sees the callee's effect */
@@ -438,6 +449,7 @@ static int run_case_f(const DCase *c)
     g_park_jb = NULL;
     pp_fault_jmp = NULL;
     dc_native_export(gc_rdram, pp_scratch);
+    if (!dc_native_identity) dc_native_export_final(gc_rdram, pp_scratch);
 
     skip_direct(0);
     if (g_perturb_run) {          /* the reference's own result is what gets recorded; only the callee log must have held */

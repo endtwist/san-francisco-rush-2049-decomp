@@ -237,6 +237,8 @@ game/memory/res_slot_fixup.c	dc-pre: dc_heap_block_seed(dc_res_slot_payload(a[0]
 game/memory/res_slot_fixup.c	dc-objects: attach   (the relocation reads and writes the resource block through the memory view)
 game/memory/heap_free.c	dc-objects: attach   (the poison fill of a freed payload goes to bytes no member holds: the live memory view keeps them in the image)
 game/memory/dma_list_next.c	dc-include: "dc_heap_seed.h"
+game/memory/dma_list_next.c	dc-include: "dc_queue_view.h"
+game/memory/dma_list_next.c	dc-pre: dc_dma_queue_view();   (the DMA queue is a host queue the DMA thread creates: made fresh; its queued count goes into the image word the recording touched)
 game/memory/dma_list_next.c	dc-pre: dc_resources_open();   (the native cartridge read serves the bank from the resources folder)
 game/memory/dma_list_next.c	dc-pre: dc_pi_requests_view();   (the request array of the list is words of a heap block: a host copy of the typed records)
 game/memory/dma_list_next.c	dc-objects: attach   (the request data is written into heap blocks no member holds)

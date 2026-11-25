@@ -78,7 +78,7 @@ static void dc_pi_requests_view(void)
 {
     u32 count = pi_list.count;
 
-    if (pi_list.requests == NULL || count == 0 || count > 4096u)
+    if (pi_list.requests == NULL || count == 0)      /* the count is a u16: at most 65535 requests (a variant sets any count) */
         return;
     pi_list.requests = (PiRequest *)nb_load_words(nat_map_n64(pi_list.requests), 3u * count, NULL);
 }

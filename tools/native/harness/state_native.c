@@ -15,6 +15,7 @@
 #include <string.h>
 #include "dc_iface.h"
 #include "native/nat.h"
+#include "native/nat_queues.h"
 
 const int dc_native_identity = 0;
 
@@ -28,6 +29,32 @@ void dc_native_export(u8 *rdram, u8 *scratch)
 {
     nat_export(rdram);
     nat_scratch_export(scratch);
+}
+
+/* The DMA list thread's completion queue is a platform queue of the native game (nat_queues.c), not a member of the model: the original's queue words are
+ * the image's. dc_dma_queue_view makes the host queue as the DMA thread creates it; the final export puts the queued count into the word the recording
+ * touched, so a function that posts to the queue (or leaves a message in it) compares like any other word. */
+#define DC_DMA_QUEUE 0x80153E68u
+static int g_dma_queue_viewed;
+
+void dc_dma_queue_view(void)
+{
+    nat_queue_create(NAT_Q_DMA);
+    g_dma_queue_viewed = 1;
+}
+
+int dc_case_exit_word(u32 n64, u32 *val);
+
+void dc_native_export_final(u8 *rdram, u8 *scratch)
+{
+    u32 old;
+
+    (void)scratch;
+    if (g_dma_queue_viewed && dc_case_exit_word(DC_DMA_QUEUE + 8, &old)) {
+        u32 c = (u32)nat_queue(NAT_Q_DMA)->validCount, a = (DC_DMA_QUEUE + 8) & 0x1FFFFFFFu;
+
+        rdram[a] = (u8)(c >> 24); rdram[a + 1] = (u8)(c >> 16); rdram[a + 2] = (u8)(c >> 8); rdram[a + 3] = (u8)c;
+    }
 }
 
 void dc_native_patch(const u32 *phys, const u32 *val, int n) { nat_patch_words(phys, val, n); }
