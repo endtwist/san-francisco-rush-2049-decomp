@@ -12,7 +12,8 @@
  *
  * The rows and sequences are the TexAnimRow and TexSequence records tex_anim_init made at the addresses of the track data's lists (20 bytes
  * apart; a list ends at a row with no name or a sequence with no frames), the frames TexItem records (the texture they name and its output word:
- * an image address or the image command's value), the textures NlTexture records of the loaded banks. The palette and the display list of a row
+ * an image address or the image command's value). The textures are bank entries outside the model: their data word (+0x18) and flags word
+ * (+0x1C) are read and written by address (nat_peek_u32 / nat_poke_u32), as tex_anim_init reads them. The palette and the display list of a row
  * are the addresses in its data word (the palette's entries are read and written in place; the list goes to tex_dl_scroll_at).
  *
  * ROM: 0x800BD2C8 (1884 bytes)
@@ -20,7 +21,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat.h"
-#include "native/loaders/nl_objs.h"
 
 void tex_dl_scroll_at(u32 commands, s32 x, s32 y, s32 right, s32 bottom);   /* render/tex_dl_scroll.c */
 void tex_dl_set_image_at(u32 addr, u32 value);                                /* render/tex_dl_set_image.c */
@@ -171,7 +171,7 @@ void tex_anim_update(void)
             if (!(!expansion_pak && track_index >= 0 && track_index < 6 && items == nat_map_n64(&STATIC_FRAMES[0]))) {
                 oa->time = oa->time - tick_dt;
                 if (oa->time <= 0.0f) {
-                    NlTexture *texture;
+                    u32 texture;
                     const TexItem *frame;
 
                     oa->time = oa->default_time;
@@ -186,12 +186,12 @@ void tex_anim_update(void)
                     }
                     /* the texture of frame `maximum` (the one the sequence changes) takes the output of the current frame: its image pointer when
                      * bit 27 of its flags is set, else the image command of its display list */
-                    texture = (NlTexture *)nat_map_host(((const TexItem *)list_record(NAT_SID_TexItem, items, oa->maximum, ITEM_SIZE))->resource);
+                    texture = ((const TexItem *)list_record(NAT_SID_TexItem, items, oa->maximum, ITEM_SIZE))->resource;
                     frame = (const TexItem *)list_record(NAT_SID_TexItem, items, oa->current, ITEM_SIZE);
-                    if (texture->flags & 134217728)
-                        texture->image = (u8 *)nat_map_host(frame->output);
+                    if (nat_peek_u32(texture + 28) & 134217728)
+                        nat_poke_u32(texture + 24, frame->output);
                     else
-                        tex_dl_set_image_at(nat_map_n64(texture->image), frame->output);
+                        tex_dl_set_image_at(nat_peek_u32(texture + 24), frame->output);
                 }
             }
             oa = (TexSequence *)list_record(NAT_SID_TexSequence, first, ++k, SEQ_SIZE);
