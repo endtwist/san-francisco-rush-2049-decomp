@@ -11,6 +11,9 @@
  *            [--dump-first STATE_HEX FILE] [--timeout SECONDS]
  *            [--dump-at FIELD FILE] [--poke-at FIELD ADDR_HEX BYTES_HEX]...   (development: plans/online.md mockups)
  *            [--ram-hash FILE] [--ram-dump-at FIELD PREFIX]   (G-ram, : per-field RDRAM + scratch hashes)
+ *            [--frame-dump-at FIELD FILE]   (needs -DGC_NATIVE: at FIELD, the 8 MB image the app's renderer reads, page by page as gcb.c
+ *                         fill_live: the native state through nat_mem_read plus the frame's output buffers (nat_bridge_frame_bytes);
+ *                         tools/render/rdl_dump reads it)
  *            [--native-image]   (G-ram adapter, needs -DGC_NATIVE: the RDRAM hash / dump of every field is taken from the image the
  *                         native serializer composes (game/native/native_ser.c nat_compose), and the run says at the end whether
  *                         that image equalled the direct one on every field: "NATIVE-IMAGE name fields=.. mismatches=..")
@@ -94,6 +97,21 @@ static u64 ram_hash(const u8 *p, u32 n)
 static int g_native_img; static u8 *g_native_buf;
 static u32 g_nat_fields, g_nat_mismatch, g_nat_first_field, g_nat_first_addr; static u64 g_nat_bytes_bad;
 static u64 g_nat_ptr_fields, g_nat_ptr_tokens, g_nat_ptr_members, g_nat_ptr_null;
+#include "native/nat_bridge.h"
+static const char *g_framedump_file; static u32 g_framedump_field = 0xFFFFFFFFu;
+static void frame_dump(void)
+{
+    enum { PAGE = 4096 };
+    u8 *img = calloc(1, GC_RDRAM_SIZE);
+    FILE *d;
+    for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += PAGE) {
+        nat_mem_read(0x80000000u | pa, img + pa, PAGE);
+        nat_bridge_frame_bytes(pa, img + pa, PAGE);
+    }
+    if (!(d = fopen(g_framedump_file, "wb")) || fwrite(img, 1, GC_RDRAM_SIZE, d) != GC_RDRAM_SIZE) { fprintf(stderr, "run: cannot write %s\n", g_framedump_file); _exit(2); }
+    fclose(d);
+    free(img);
+}
 static const u8 *native_image(u32 field)
 {
     if (!g_native_buf) g_native_buf = malloc(GC_RDRAM_SIZE);
@@ -122,11 +140,14 @@ static void ram_gate(u32 field)
 {
     const u8 *img = gc_rdram;
 #ifdef GC_NATIVE
-    if (g_native_img) img = native_image(field);
+    if (g_native_img && (g_ramhash || (g_ramdump_prefix && field == g_ramdump_field))) img = native_image(field);   /* composed only for a field that is hashed or dumped */
 #endif
     if (g_ramhash)
         fprintf(g_ramhash, "%u %016llx %016llx\n", field, (unsigned long long)ram_hash(img, GC_RDRAM_SIZE),
                 (unsigned long long)ram_hash(pp_scratch, PP_SCRATCH_SIZE));
+#ifdef GC_NATIVE
+    if (g_framedump_file && field == g_framedump_field) frame_dump();
+#endif
     if (g_ramdump_prefix && field == g_ramdump_field) {
         char fn[1024]; FILE *d;
         snprintf(fn, sizeof fn, "%s.rdram", g_ramdump_prefix);
@@ -139,8 +160,10 @@ static void ram_gate(u32 field)
 }
 #ifdef GC_NATIVE
 #define g_native_img_on() (g_native_img)
+#define g_framedump_on() (g_framedump_file != NULL)
 #else
 #define g_native_img_on() 0
+#define g_framedump_on() 0
 #endif
 static unsigned g_timeout;
 static int g_timeout_set, g_rep_fd = -1;
@@ -321,7 +344,7 @@ static void poll_stubs(u32 field)
 static int on_retrace(void *user, u32 field)
 {
     (void)user;
-    if (g_ramhash || g_ramdump_prefix || g_native_img_on()) ram_gate(field);
+    if (g_ramhash || g_ramdump_prefix || g_native_img_on() || g_framedump_on()) ram_gate(field);
     poll_stubs(field);
     u32 st = pp_ld_u32(0x801174B4u), pv = pp_ld_u32(0x801174B8u);
     /* the session clock starts with the first gfx task, as in the emulator frontends (m64cov / m64sbs: the
@@ -465,7 +488,14 @@ static void on_pad(void *user, int ch, u16 *b, s8 *x, s8 *y, int *present)
     }
 }
 
-static void on_sp(void *user, const struct OSScTask *task, u32 type) { (void)user; (void)task; if (type == 1) g_gfx_seen++; }
+static void on_sp(void *user, const struct OSScTask *task, u32 type)
+{
+    static int tr = -1;
+    (void)user; (void)task;
+    if (type == 1) g_gfx_seen++;
+    if (tr < 0) tr = getenv("RUN_SP_TRACE") != NULL;
+    if (tr && type == 1) printf("SPTMP field=%u gfx=%u frames=%u\n", boot_os_field(), g_gfx_seen, pp_ld_u32(0x80142AFCu));
+}
 static unsigned long g_motor_on[4];
 static void on_motor(int port, int on)
 {
@@ -541,6 +571,9 @@ int main(int argc, char **argv)
         }
 #ifdef GC_NATIVE
         else if (!strcmp(argv[i], "--native-image")) g_native_img = 1;
+#endif
+#ifdef GC_NATIVE
+        else if (!strcmp(argv[i], "--frame-dump-at") && i + 2 < argc) { g_framedump_field = (u32)strtoul(argv[++i], 0, 0); g_framedump_file = argv[++i]; }
 #endif
         else if (!strcmp(argv[i], "--ram-dump-at") && i + 2 < argc) { g_ramdump_field = (u32)strtoul(argv[++i], 0, 0); g_ramdump_prefix = argv[++i]; }
         else if (!strcmp(argv[i], "--pak-dump") && i + 2 < argc) { int port = atoi(argv[++i]) - 1; const char *fn = argv[++i]; if (port >= 0 && port < 4) g_pak_dump[port] = fn; }
