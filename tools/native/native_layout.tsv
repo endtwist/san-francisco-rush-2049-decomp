@@ -640,7 +640,9 @@ root	res_name_strings		0x801211F8	0	1	2897	1	be	u8				1
 root	team_light_color		0x80121D54	0	3	4	3	be	struct	team_light_color_t			
 root	battle_pickup		0x80121D60	0	32	1	32	be	struct	battle_pickup_t			
 root	coin_record_names		0x80121DB0	0	44	1	44	be	struct	coin_record_names_t			
-root	debris_accel		0x80121DDC	0	4	104	4	be	f32				2
+root	debris_accel		0x80121DDC	0	4	3	4	be	f32				2
+root	ellipsis_text		0x80121DE8	0	1	4	1	be	u8				1000000
+root	flipbook_item_text		0x80121DEC	0	1	400	1	be	u8				1000000
 root	flipbook_frame_text		0x80121F7C	0	1	692	1	be	u8				1000000
 root	venue_name_text		0x8012252C	0	1	124	1	be	u8				1000000
 root	video_title_format		0x80122614	0	1	16	1	be	u8				1000000
@@ -29099,15 +29101,20 @@ member	VenueNode	state	0x6C	56	4	1	4	be	ptr			heap_types.spec	20
 member	PausePos	x	0x0	0	4	1	4	be	s32			heap_types.spec	20
 member	PausePos	y	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	TexAnimRow	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
-member	TexAnimRow	kind	0x9	8	1	1	1	be	s8			heap_types.spec	20
-member	TexAnimRow	time	0xC	12	4	1	4	be	f32			heap_types.spec	20
-member	TexAnimRow	data	0x10	16	4	1	4	be	u32			heap_types.spec	20
+member	TexAnimRow	first	0x4	8	2	1	2	be	s16			heap_types.spec	20
+member	TexAnimRow	last	0x6	10	2	1	2	be	s16			heap_types.spec	20
+member	TexAnimRow	step	0x8	12	1	1	1	be	s8			heap_types.spec	20
+member	TexAnimRow	kind	0x9	13	1	1	1	be	s8			heap_types.spec	20
+member	TexAnimRow	ticks	0xA	14	2	1	2	be	s16			heap_types.spec	20
+member	TexAnimRow	time	0xC	16	4	1	4	be	f32			heap_types.spec	20
+member	TexAnimRow	data	0x10	20	4	1	4	be	u32			heap_types.spec	20
 member	TexItem	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	TexItem	resource	0x4	8	4	1	4	be	u32			heap_types.spec	20
 member	TexItem	output	0x8	12	4	1	4	be	u32			heap_types.spec	20
 member	TexSequence	count	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	TexSequence	maximum	0x2	2	2	1	2	be	s16			heap_types.spec	20
-member	TexSequence	current	0x6	4	2	1	2	be	s16			heap_types.spec	20
+member	TexSequence	direction	0x4	4	2	1	2	be	s16			heap_types.spec	20
+member	TexSequence	current	0x6	6	2	1	2	be	s16			heap_types.spec	20
 member	TexSequence	time	0x8	8	4	1	4	be	f32			heap_types.spec	20
 member	TexSequence	default_time	0xC	12	4	1	4	be	f32			heap_types.spec	20
 member	TexSequence	items	0x10	16	4	1	4	be	ptr	TexItem		heap_types.spec	20

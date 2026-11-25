@@ -7992,7 +7992,11 @@ struct PausePos {
 /* TexAnimRow: 24 bytes native, 20 bytes N64 */
 struct TexAnimRow {
     u8 *name;
+    s16 first;
+    s16 last;
+    s8 step;
     s8 kind;
+    s16 ticks;
     f32 time;
     u32 data;
 };
@@ -8008,6 +8012,7 @@ struct TexItem {
 struct TexSequence {
     s16 count;
     s16 maximum;
+    s16 direction;
     s16 current;
     f32 time;
     f32 default_time;
@@ -9801,7 +9806,9 @@ extern u8 res_name_strings[2897];
 extern team_light_color_t team_light_color[4];
 extern battle_pickup_t battle_pickup;
 extern coin_record_names_t coin_record_names;
-extern f32 debris_accel[104];
+extern f32 debris_accel[3];
+extern u8 ellipsis_text[4];
+extern u8 flipbook_item_text[400];
 extern u8 flipbook_frame_text[692];
 extern u8 venue_name_text[124];
 extern u8 video_title_format[16];

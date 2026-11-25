@@ -642,7 +642,9 @@ u8 res_name_strings[2897];
 team_light_color_t team_light_color[4];
 battle_pickup_t battle_pickup;
 coin_record_names_t coin_record_names;
-f32 debris_accel[104];
+f32 debris_accel[3];
+u8 ellipsis_text[4];
+u8 flipbook_item_text[400];
 u8 flipbook_frame_text[692];
 u8 venue_name_text[124];
 u8 video_title_format[16];
@@ -29799,9 +29801,13 @@ _Static_assert(offsetof(PausePos, x) == 0, "PausePos.x");
 _Static_assert(offsetof(PausePos, y) == 4, "PausePos.y");
 _Static_assert(sizeof(TexAnimRow) == 24, "TexAnimRow size");
 _Static_assert(offsetof(TexAnimRow, name) == 0, "TexAnimRow.name");
-_Static_assert(offsetof(TexAnimRow, kind) == 8, "TexAnimRow.kind");
-_Static_assert(offsetof(TexAnimRow, time) == 12, "TexAnimRow.time");
-_Static_assert(offsetof(TexAnimRow, data) == 16, "TexAnimRow.data");
+_Static_assert(offsetof(TexAnimRow, first) == 8, "TexAnimRow.first");
+_Static_assert(offsetof(TexAnimRow, last) == 10, "TexAnimRow.last");
+_Static_assert(offsetof(TexAnimRow, step) == 12, "TexAnimRow.step");
+_Static_assert(offsetof(TexAnimRow, kind) == 13, "TexAnimRow.kind");
+_Static_assert(offsetof(TexAnimRow, ticks) == 14, "TexAnimRow.ticks");
+_Static_assert(offsetof(TexAnimRow, time) == 16, "TexAnimRow.time");
+_Static_assert(offsetof(TexAnimRow, data) == 20, "TexAnimRow.data");
 _Static_assert(sizeof(TexItem) == 16, "TexItem size");
 _Static_assert(offsetof(TexItem, name) == 0, "TexItem.name");
 _Static_assert(offsetof(TexItem, resource) == 8, "TexItem.resource");
@@ -29809,7 +29815,8 @@ _Static_assert(offsetof(TexItem, output) == 12, "TexItem.output");
 _Static_assert(sizeof(TexSequence) == 24, "TexSequence size");
 _Static_assert(offsetof(TexSequence, count) == 0, "TexSequence.count");
 _Static_assert(offsetof(TexSequence, maximum) == 2, "TexSequence.maximum");
-_Static_assert(offsetof(TexSequence, current) == 4, "TexSequence.current");
+_Static_assert(offsetof(TexSequence, direction) == 4, "TexSequence.direction");
+_Static_assert(offsetof(TexSequence, current) == 6, "TexSequence.current");
 _Static_assert(offsetof(TexSequence, time) == 8, "TexSequence.time");
 _Static_assert(offsetof(TexSequence, default_time) == 12, "TexSequence.default_time");
 _Static_assert(offsetof(TexSequence, items) == 16, "TexSequence.items");
@@ -59711,9 +59718,24 @@ const NatMember nat_members[] = {
     { 8, offsetof(scene_misc_state_t, radar_on), 1, 1, 0, 1, -1, "radar_on", 0 },
     { 12, offsetof(scene_misc_state_t, frame_buffer_0), 1, 4, 5, 4, -1, "frame_buffer_0", 0 },
     { 80, offsetof(scene_misc_state_t, bbox_slot_high_water), 1, 4, 4, 4, -1, "bbox_slot_high_water", 0 },
+    { 0, offsetof(TexAnimRow, name), 1, 4, 10, 4, -1, "name", 0 },
+    { 4, offsetof(TexAnimRow, first), 1, 2, 2, 2, -1, "first", 0 },
+    { 6, offsetof(TexAnimRow, last), 1, 2, 2, 2, -1, "last", 0 },
+    { 8, offsetof(TexAnimRow, step), 1, 1, 0, 1, -1, "step", 0 },
+    { 9, offsetof(TexAnimRow, kind), 1, 1, 0, 1, -1, "kind", 0 },
+    { 10, offsetof(TexAnimRow, ticks), 1, 2, 2, 2, -1, "ticks", 0 },
+    { 12, offsetof(TexAnimRow, time), 1, 4, 8, 4, -1, "time", 0 },
+    { 16, offsetof(TexAnimRow, data), 1, 4, 5, 4, -1, "data", 0 },
+    { 0, offsetof(TexSequence, count), 1, 2, 2, 2, -1, "count", 0 },
+    { 2, offsetof(TexSequence, maximum), 1, 2, 2, 2, -1, "maximum", 0 },
+    { 4, offsetof(TexSequence, direction), 1, 2, 2, 2, -1, "direction", 0 },
+    { 6, offsetof(TexSequence, current), 1, 2, 2, 2, -1, "current", 0 },
+    { 8, offsetof(TexSequence, time), 1, 4, 8, 4, -1, "time", 0 },
+    { 12, offsetof(TexSequence, default_time), 1, 4, 8, 4, -1, "default_time", 0 },
+    { 16, offsetof(TexSequence, items), 1, 4, 10, 4, 681, "items", 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 };
-const unsigned nat_nmembers = 28472;
+const unsigned nat_nmembers = 28487;
 const NatStruct nat_structs[] = {
     { "rdram_base_t", 128, sizeof(rdram_base_t), 0, 1, 0, 4 },
     { "video_t", 8, sizeof(video_t), 1, 2, 0, 8 },
@@ -60395,9 +60417,9 @@ const NatStruct nat_structs[] = {
     { "HandleSlot", 4, sizeof(HandleSlot), 27194, 1, 0, 4 },
     { "VenueNode", 112, sizeof(VenueNode), 27195, 7, 0, 112 },
     { "PausePos", 24, sizeof(PausePos), 27202, 2, 0, 8 },
-    { "TexAnimRow", 20, sizeof(TexAnimRow), 27204, 4, 0, 20 },
+    { "TexAnimRow", 20, sizeof(TexAnimRow), 28472, 8, 0, 20 },
     { "TexItem", 12, sizeof(TexItem), 27208, 3, 0, 12 },
-    { "TexSequence", 20, sizeof(TexSequence), 27211, 6, 0, 20 },
+    { "TexSequence", 20, sizeof(TexSequence), 28480, 7, 0, 20 },
     { "BattleLock", 268, sizeof(BattleLock), 27217, 23, 0, 268 },
     { "BattleHud", 328, sizeof(BattleHud), 27240, 32, 0, 328 },
     { "MountVec", 12, sizeof(MountVec), 27272, 1, 0, 12 },
@@ -61318,7 +61340,9 @@ const NatRoot nat_roots[] = {
     { "team_light_color", (void *)team_light_color, 0x80121D54u, 4, 3, sizeof(team_light_color_t), 199, 0, 0 },
     { "battle_pickup", (void *)&battle_pickup, 0x80121D60u, 1, 32, sizeof(battle_pickup_t), 200, 0, 0 },
     { "coin_record_names", (void *)&coin_record_names, 0x80121DB0u, 1, 44, sizeof(coin_record_names_t), 815, 0, 0 },
-    { "debris_accel", (void *)debris_accel, 0x80121DDCu, 104, 4, 4, -1, 8, 4 },
+    { "debris_accel", (void *)debris_accel, 0x80121DDCu, 3, 4, 4, -1, 8, 4 },
+    TEXT_ROOT(ellipsis_text, 80121DE8, 4),
+    TEXT_ROOT(flipbook_item_text, 80121DEC, 400),
     TEXT_ROOT(flipbook_frame_text, 80121F7C, 692),
     RAW(79396,80122230,22),
     RAW(79418,80122300,18),
@@ -65151,7 +65175,7 @@ const NatRoot nat_roots[] = {
     RAW(2923420,807E0244,8),
     RAW(2923428,807E0274,4),
 };
-const unsigned nat_nroots = 4603;
+const unsigned nat_nroots = 4605;
 const NatHeapType nat_heap_types[] = {
     { 28, 668 },
     { 128, 734 },
