@@ -124,7 +124,7 @@ static OSScClient frame_client, sim_client;
 /* the decompressor lock exists once the first take (or the first init) made it */
 static bool decomp_lock_ready;
 
-OSThread *boot_game_thread(void) { return &game_thread; }
+OSThread *boot_sim_thread(void) { return &sim_thread; }
 OSMesgQueue *boot_frame_queue(void) { return nat_queue(NAT_Q_FRAME_REQUEST); }
 OSMesgQueue *boot_event_queue(void) { return nat_queue(NAT_Q_FRAME_REPLY); }
 OSMesgQueue *boot_dma_queue(void) { return &dma_queue; }

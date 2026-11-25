@@ -3,7 +3,7 @@
  *
  * Takes a player, a mode (13 means hidden car) and an apply flag. When apply is set, mode is not 13 and the car model has flag 16 set,
  * the car's flags and the model's flags are masked with ~16, or with ~96 (or unchanged) when the player's slot kind is 6 and the pad kind of the
- * player is 2 (or 1), with the game thread stopped meanwhile. It then sets texture ids on the scene nodes of the player's part-slot record: the
+ * player is 2 (or 1), with the sim thread stopped meanwhile. It then sets texture ids on the scene nodes of the player's part-slot record: the
  * root gets the id from car_model_texture_get, the body the player's texture entry, the four wheels the detail model, and the first wheel a texture
  * from texdef_ref. The root is shown; the body is hidden unless the model's render state is 1. With apply set, the five extras are hidden,
  * and so are the wheels when mode is 13 or the render state is below 2; mode 13 also hides the body and sets flag 16 on the car and model.
@@ -17,13 +17,13 @@
 #include <string.h>
 #include "native/nat_platform.h"
 
-OSThread *boot_game_thread(void);   /* boot/boot_spine.c: the game thread */
+OSThread *boot_sim_thread(void);    /* boot/boot_spine.c: the sim thread */
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
 u16 car_model_texture_get(s16 car, u8 part);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 
-#define GAME_THREAD boot_game_thread()   /* the OSThread of the game loop, which reads these flag words */
+#define SIM_THREAD boot_sim_thread()   /* the sim thread, which reads and writes these flag words */
 #define CAR_DETAIL_MODEL_ID texframes[156].res_id   /* the wheel detail model: the last entry of texframes */
 
 static s8 pad_kind(s32 player)
@@ -52,7 +52,7 @@ void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
 
     if (apply && mode != 13) {
         if (model->flags & 16) {
-            osStopThread(GAME_THREAD);
+            osStopThread(SIM_THREAD);
             if (NAT_AT(slots, player).kind != 6 || pad_kind(player) == 0)
                 mask = ~16;
             else if (pad_kind(player) == 2)
@@ -61,7 +61,7 @@ void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
                 mask = -1;
             car->flags &= (u32)mask;
             model->flags &= (u32)mask;
-            osStartThread(GAME_THREAD);
+            osStartThread(SIM_THREAD);
         }
     }
     color = (u16)car_model_texture_get(player, mode);
@@ -85,10 +85,10 @@ void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
                 scene_node_hide(slot->details[i], 1, 15);
             if (mode == 13) {
                 scene_node_hide(slot->companion_node_a, 1, 15);
-                osStopThread(GAME_THREAD);
+                osStopThread(SIM_THREAD);
                 car->flags |= 16;
                 model->flags |= 16;
-                osStartThread(GAME_THREAD);
+                osStartThread(SIM_THREAD);
             }
         }
     }
