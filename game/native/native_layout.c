@@ -643,7 +643,7 @@ f32 debris_accel[277];
 u8 venue_name_text[124];
 u8 video_title_format[16];
 u8 button_names[24];
-paint_colors_t paint_colors[256];
+paint_colors_t paint_colors[32];
 u8 tire_blur_texdef_by_body[256];
 u32 car_texture_name_words[37];
 s8 res_type_has_object_tables[184];
@@ -61318,7 +61318,7 @@ const NatRoot nat_roots[] = {
     { "video_title_format", (void *)video_title_format, 0x80122614u, 16, 1, 1, -1, 1, 1 },
     RAW(79728,8012265C,76),
     { "button_names", (void *)button_names, 0x801226A8u, 24, 1, 1, -1, 1, 1 },
-    { "paint_colors", (void *)paint_colors, 0x801226C0u, 256, 4, sizeof(paint_colors_t), 201, 0, 0 },
+    { "paint_colors", (void *)paint_colors, 0x801226C0u, 32, 4, sizeof(paint_colors_t), 201, 0, 0 },
     RAW(79804,80122743,1),
     RAW(79805,80122747,1),
     RAW(79806,8012274F,1),

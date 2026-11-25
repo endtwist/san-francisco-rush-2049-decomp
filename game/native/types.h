@@ -9802,7 +9802,7 @@ extern f32 debris_accel[277];
 extern u8 venue_name_text[124];
 extern u8 video_title_format[16];
 extern u8 button_names[24];
-extern paint_colors_t paint_colors[256];
+extern paint_colors_t paint_colors[32];
 extern u8 tire_blur_texdef_by_body[256];
 extern u32 car_texture_name_words[37];
 extern s8 res_type_has_object_tables[184];
