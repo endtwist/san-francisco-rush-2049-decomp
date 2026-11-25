@@ -1622,7 +1622,7 @@ root	track_list_y_high		0x803B7728	0	4	1	4	be	f32				1000000
 root	track_list_y_low		0x803B772C	0	4	1	4	be	f32				1000000
 root	track_row_depth		0x803B7730	0	4	1	4	be	f32				1000000
 root	track_list_depth		0x803B7734	0	4	1	4	be	f32				1000000
-root	track_venue_name		0x803B7738	0	4	19	4	be	ptr				1000000
+root	track_venue_name		0x803B7738	0	4	20	4	be	ptr				1000000
 root	track_venue_blit_owner		0x803B7788	0	4	19	4	be	u32				1000000
 root	track_row_defaults		0x803B77D4	0	84	7	84	be	struct	TrackRowDefaults			
 root	track_venue_camera_y		0x803B7A20	0	4	19	4	be	f32				1000000

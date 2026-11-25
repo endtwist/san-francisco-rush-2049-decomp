@@ -1624,7 +1624,7 @@ f32 track_list_y_high;
 f32 track_list_y_low;
 f32 track_row_depth;
 f32 track_list_depth;
-u8 *track_venue_name[19];
+u8 *track_venue_name[20];
 u32 track_venue_blit_owner[19];
 TrackRowDefaults track_row_defaults[7];
 f32 track_venue_camera_y[19];
@@ -64815,8 +64815,7 @@ const NatRoot nat_roots[] = {
     { "track_list_y_low", (void *)&track_list_y_low, 0x803B772Cu, 1, 4, 4, -1, 8, 4 },
     { "track_row_depth", (void *)&track_row_depth, 0x803B7730u, 1, 4, 4, -1, 8, 4 },
     { "track_list_depth", (void *)&track_list_depth, 0x803B7734u, 1, 4, 4, -1, 8, 4 },
-    { "track_venue_name", (void *)track_venue_name, 0x803B7738u, 19, 4, sizeof(void *), -1, 10, 4 },
-    RAW(1723794,803B7784,4),
+    { "track_venue_name", (void *)track_venue_name, 0x803B7738u, 20, 4, sizeof(void *), -1, 10, 4 },
     { "track_venue_blit_owner", (void *)track_venue_blit_owner, 0x803B7788u, 19, 4, 4, -1, 5, 4 },
     { "track_row_defaults", (void *)track_row_defaults, 0x803B77D4u, 7, 84, sizeof(TrackRowDefaults), 750, 0, 0 },
     { "track_venue_camera_y", (void *)track_venue_camera_y, 0x803B7A20u, 19, 4, 4, -1, 8, 4 },
@@ -65318,7 +65317,7 @@ const NatRoot nat_roots[] = {
     RAW(2923420,807E0244,8),
     RAW(2923428,807E0274,4),
 };
-const unsigned nat_nroots = 4775;
+const unsigned nat_nroots = 4774;
 const NatHeapType nat_heap_types[] = {
     { 28, 668 },
     { 128, 734 },

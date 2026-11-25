@@ -10783,7 +10783,7 @@ extern f32 track_list_y_high;
 extern f32 track_list_y_low;
 extern f32 track_row_depth;
 extern f32 track_list_depth;
-extern u8 *track_venue_name[19];
+extern u8 *track_venue_name[20];
 extern u32 track_venue_blit_owner[19];
 extern TrackRowDefaults track_row_defaults[7];
 extern f32 track_venue_camera_y[19];
