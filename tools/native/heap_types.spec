@@ -957,7 +957,8 @@ struct CarModelBuf 512
 #   the eight u16 light texture indices at +320 (car_light_tex_select)
   v 320 u16[8]
   palette_hi 336 u16[88]
-#   The slot table: 24-byte slots, the sessions use indices -3 .. 28 (the car slots 0..5, the front end's, and -1..-3 for the ghost / empty
+#   The slot table: 24-byte slots indexed by car id from -3 (0x8013FE98) to 51 (4 players x 13 cars; it ends at pad_edge_now 0x801403C0): the
+#   battle car-select screen gives car 41 its slot (fe_car_snd_alloc); the race sessions use indices -3 .. 28 (the car slots 0..5, the front end's, and -1..-3 for the ghost / empty
 #   slots) from 0x8013FE98 (index -3); the state map had only slots 0..11 from 0x8013FEE0, so the writes at -3..-1 and 28 fell in other
 #   blocks. Field names of the state map (arr_8013FEE0[i].flag .active .marker .value .data).
 struct CarModelSlot 24
@@ -967,7 +968,7 @@ struct CarModelSlot 24
   marker  17 u8
   value   18 u16
   data    20 ptr CarModelBuf
-root car_model_slots 0x8013FE98 CarModelSlot 32
+root car_model_slots 0x8013FE98 CarModelSlot 55
 #   tex_tlut_load (render/tex_tlut_load.c): a 36-byte texture record; first / last palette entry (bytes) and the palette table's address
 #   word (a display-list address word: the table lies in a loaded resource and goes into G_SETTIMG as it is)
 struct Texture36 36
