@@ -568,7 +568,7 @@ static GfxCmd *build_ribbon(VtxRec **vertices, GfxCmd *cmd, f32 center_x, f32 ce
         cmd++;
         cmd->w0 = 0x06060E00u;
         cmd->w1 = 0x0008000Eu;
-        cmd += 2;
+        cmd++;
         rows = fe_ovl.track_select_vertex_rows;
         seg++;
         first_vertex += 4;
