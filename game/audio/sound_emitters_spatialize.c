@@ -50,7 +50,7 @@ void pp_sound_emitters_spatialize(void)
             /* the original keeps the three arrays 5 floats apart in its frame (gains at +0, front at +5, side at +10), so a listener count over 5 runs one
              * array into the next: one run of floats holds them */
             f32 slots[28];
-                        f32 d[3];
+            f32 d[3];
             s32 i, n, k = 0;
             ListenerNode *l;
             memset(slots, 0, sizeof slots);

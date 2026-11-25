@@ -165,6 +165,12 @@ Heap records are made in the thunk with `nat_obj_at(NAT_SID_<type>, addr)`, a wo
 harness itself is proven (below). `DC_NOFORK=1` (or `=<case hash>`) runs the (selected) case in the harness process instead of a
 forked child, for a debugger.
 
+`dc_native_complete(rdram, scratch, w, n)` (both state modules, `harness/dc_iface.h`) completes the entry image of a case before it is kept as the entry:
+it adds words of the game's memory that the native code reads and the original did not (the reference run of a perturbed variant gets the same words).
+`harness/dc_font_block.h` fills the font block of the current font from its resource file (`$RUSH_RESOURCES/data/res/NNN_*.bin`, ids 38..53, the file
+every word the case holds of the block equals): the native font objects decode the whole block, the original reads the glyph records it draws. A word the case
+holds is never changed.
+
 Rules for the file under test, so the harness can isolate it:
 
 - it keeps `pp_info_<name>` and its thunk (`pp_thunk_<name>`), which convert the PPArgs to the native types;
