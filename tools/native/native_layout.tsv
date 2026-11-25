@@ -266,9 +266,8 @@ root	snd_lock_created		0x80110274	0	1	1	1	be	s8				2
 root	snd_stats		0x80110278	0	12	1	12	be	struct	snd_stats_t			
 root	voice_handle_state		0x80110288	0	8	1	8	be	struct	VoiceHandleState			
 root	audio_options_res_names		0x80110290	0	4	9	4	be	struct	audio_options_res_names_t			
-root	audio_options_row_data		0x801102B4	0	64	8	64	be	struct	AudioOptionsRowData			
+root	audio_options_row_data		0x801102B4	0	64	12	64	be	struct	AudioOptionsRowData			
 root	audio_options_rows		0x801102B4	0	64	12	64	be	struct	audio_options_rows_t			
-root	audio_options_hi		0x801104B8	0	236	1	236	be	struct	audio_options_hi_t			
 root	audio_options		0x801104BA	0	422	1	422	be	struct	audio_options_t			
 root	audio_options_blits		0x801105C0	0	36	3	36	be	struct	BlitDescriptor			
 root	audio_options_row_color		0x80110660	0	4	1	4	be	u32				1
@@ -314,10 +313,8 @@ root	body_curves		0x801114F4	0	36	3	36	be	struct	BodyCurve
 root	body_force_curve		0x80111560	0	4	3	4	be	struct	body_force_curve_t			
 root	car_type_body_class		0x8011156C	0	1	16	1	be	struct	car_type_body_class_t			
 root	car_tex_index		0x8011157C	0	1	201	1	be	s8				1000000
-root	car_tune_idx		0x80111648	0	1	13	1	be	s8				4
-root	car_paint_green		0x80111655	0	1	52	1	be	u8				1000000
-root	car_variant_idx		0x8011168C	0	1	13	1	be	s8				4
-root	car_paint_blue		0x80111699	0	1	52	1	be	s8				1000000
+root	car_tune_idx		0x80111648	0	1	65	1	be	s8				4
+root	car_variant_idx		0x8011168C	0	1	65	1	be	s8				4
 root	car_tunes		0x801116D0	0	44	3	44	be	struct	CarTuning			
 root	tune_table		0x801116D4	0	44	3	44	be	struct	tune_table_t			
 root	track_time_limit		0x80111754	0	4	6	4	be	f32				4
@@ -362,7 +359,7 @@ root	wing_drag_scale		0x8011416C	0	4	3	4	be	f32				2
 root	gravity_gear_scale		0x80114178	0	4	3	4	be	f32				1000000
 root	phys_angdrag_airborne		0x80114184	0	4	1	4	be	f32				1000000
 root	phys_angdrag_enabled		0x80114188	0	4	1	4	be	f32				1000000
-root	c_identity		0x8011418C	0	224	1	224	be	struct	c_identity_t			
+root	c_identity		0x8011418C	0	48	1	48	be	struct	Xform			
 root	const_f32_0		0x80114190	0	224	1	224	be	struct	const_f32_0_t			
 root	const_f32_1		0x80114194	0	224	1	224	be	struct	const_f32_1_t			
 root	default_view_up_x		0x80114198	0	224	1	224	be	struct	default_view_up_x_t			
@@ -380,10 +377,7 @@ root	point_scroll_dims		0x80114638	0	4	1	4	be	struct	ScreenDimsRef
 root	scroll_done		0x8011463C	0	4	4	4	be	s32				1000000
 root	frame_quad_param		0x8011464C	0	4	1	4	be	u32				1000000
 root	no_hud		0x80114650	0	1	1	1	be	s8				21
-root	battle_state		0x80114654	0	61	1	61	be	struct	battle_state_t			
-root	state_fog_red		0x80114691	0	1	1	1	be	u8				2
-root	state_fog_green		0x80114692	0	1	1	1	be	u8				2
-root	state_fog_blue		0x80114693	0	1	1	1	be	u8				2
+root	battle_state		0x80114654	0	85	1	85	be	struct	battle_state_t			
 root	player_text_colors		0x801146AC	0	4	4	4	be	u32				16
 root	text_defaults		0x801146BC	0	144	1	144	be	struct	TextDefaults			
 root	menu_loop_blit		0x801146C4	0	36	1	36	be	struct	BlitDescriptor			
@@ -590,13 +584,16 @@ root	audio_options_strings		0x8011F6E4	0	63	1	63	be	struct	audio_options_strings
 root	torque_curve		0x8011F724	0	240	1	240	be	struct	TorqueCurve			
 root	tire_descs		0x8011F814	0	24	2	24	be	struct	TireDesc			
 root	bounds		0x8011F844	0	16	13	16	be	struct	bounds_t			
-root	car_shadow_stretch		0x8011F914	0	16	20	16	be	struct	car_shadow_stretch_t			
+root	car_shadow_stretch		0x8011F914	0	16	14	16	be	struct	car_shadow_stretch_t			
+root	car_model_name_text		0x8011F9F4	0	1	104	1	be	u8				1000000
 root	car_name_text		0x8011FA5C	0	1	120	1	be	u8				1000000
-root	remap		0x8011FAD4	0	4	315	4	be	struct	remap_t			
+root	remap		0x8011FAD4	0	4	19	4	be	struct	remap_t			
+root	board_texture_name_text		0x8011FB20	0	1	1824	1	be	u8				1000000
 root	clock_beep_sound_on		0x8011FFC0	0	1	1	1	be	s8				1
 root	fmt_results_pad		0x80120240	0	1	20	1	be	u8				1000000
-root	countdown_texture_names		0x80120288	0	111	1	111	be	struct	countdown_texture_names_t			
+root	countdown_texture_names		0x80120288	0	1	20	1	be	u8				1000000
 root	title_text		0x8012029C	0	1	12	1	be	u8				1000000
+root	background_texture_name_text		0x801202A8	0	1	79	1	be	u8				1000000
 root	force_scale_by_difficulty		0x801202F8	0	4	19	4	be	f32				1
 root	stunt_drone_name		0x80120344	0	1	8	1	be	u8				1000000
 root	fmt_stunt_score		0x8012034C	0	1	4	1	be	u8				1000000
@@ -611,7 +608,8 @@ root	ai_schedule		0x80120E74	0	2	36	2	be	s16				1000000
 root	effect_flag_second		0x80120EBC	0	4	4	4	be	u32				4
 root	wheel_surface1_flag		0x80120ECC	0	4	4	4	be	u32				2
 root	effect_flag_first		0x80120EDC	0	4	4	4	be	u32				5
-root	surface_curves		0x80120EEC	0	28	6	28	be	struct	SurfaceCurve			
+root	surface_curves		0x80120EEC	0	28	4	28	be	struct	SurfaceCurve			
+root	language_name_text		0x80120F5C	0	1	60	1	be	u8				1000000
 root	options_row_text		0x80120F98	0	1	108	1	be	u8				1000000
 root	fmt_options_box		0x80121004	0	1	20	1	be	u8				1000000
 root	fmt_options_title		0x80121018	0	1	20	1	be	u8				1000000
@@ -1438,7 +1436,7 @@ root	fx_descriptors_2		0x801A2014	0	12	17	12	be	struct	FxDescriptor
 root	sample_records		0x801A5380	0	28	196	28	be	struct	SampleRecord			
 root	audio_voices		0x801A8540	0	104	32	104	be	struct	AudioState			
 root	audio_buffer_nodes		0x801ADB00	0	1920	96	20	be	struct	CodebookNode			
-root	audio_cache_nodes		0x802142E0	0	6144	257	24	be	struct	SampleCacheLine			
+root	audio_cache_nodes		0x802142E0	0	6144	256	24	be	struct	SampleCacheLine			
 root	voice_slots_view		0x80215B00	0	24	17	24	be	struct	VoiceSlotView			
 root	overlay_magic_0		0x8038A3E0	0	4	9688	4	be	struct	overlay_magic_0_t			
 root	view_mask		0x80393B74	0	4	4	4	be	u32				1000000
@@ -1809,8 +1807,7 @@ root	car_row_count		0x803BA050	0	4	4	4	be	s32				1000000
 root	car_rows		0x803BA060	0	76	4	76	be	struct	CarRows			
 root	car_select_stats		0x803BA190	0	16	4	16	be	struct	CarSelectFactors			
 root	car_part_sound		0x803BA1D0	0	4	4	4	be	s32				1000000
-root	track_light		0x803BA1E0	0	16	1	16	be	struct	TrackLight			
-root	track_light_ref		0x803BA1FC	0	4	1	4	be	ptr				1000000
+root	track_light		0x803BA1E0	0	32	1	32	be	struct	TrackLight			
 root	car_select_ease_step		0x803BA200	0	4	8	4	be	f32				1000000
 root	track_spin_angle		0x803BA220	0	2	1	2	be	u16				1000000
 root	track_spin_fraction		0x803BA222	0	2	1	2	be	s16				1000000
@@ -2171,33 +2168,22 @@ member	audio_options_records_t	angle	0x108	4	4	1	4	be	f32			N3a.tsv	1
 member	audio_options_records_t	x	0x130	8	4	1	4	be	f32			N3a.tsv	1
 member	audio_options_records_t	y	0x134	12	4	1	4	be	f32			N3a.tsv	1
 member	audio_options_records_t	z	0x138	16	4	1	4	be	f32			N3a.tsv	1
-member	audio_options_t	rows_8_node	0x0	0	2	1	2	be	s16			N1.tsv	1
-member	audio_options_t	selector_angle	0x2	4	4	1	4	be	f32			N3a.tsv	6
-member	audio_options_t	selector_mat	0x6	8	4	9	4	be	f32			heap_types.spec	20
-member	audio_options_t	selector_x	0x2A	44	4	1	4	be	f32			N3a.tsv	1
-member	audio_options_t	selector_y	0x2E	48	4	1	4	be	f32			N3a.tsv	4
-member	audio_options_t	selector_z	0x32	52	4	1	4	be	f32			N3a.tsv	1
-member	audio_options_t	rows_9_node	0x40	56	2	1	2	be	s16			N1.tsv	1
-member	audio_options_t	rows_9_pos_pos	0x6A	60	4	3	4	be	f32			N1.tsv	3
-member	audio_options_t	rows_10_pos_pos	0xAA	72	4	3	4	be	f32			N1.tsv	3
-member	audio_options_t	rows_11_node	0xC0	84	2	1	2	be	s16			N1.tsv	1
-member	audio_options_t	rows_11_pos_pos	0xEA	88	4	3	4	be	f32			N1.tsv	3
-member	audio_options_t	rows_built	0xFA	100	4	1	4	be	s32			N3a.tsv	4
-member	audio_options_t	snap	0xFE	104	4	1	4	be	s32			N1.tsv	6
-member	audio_options_t	speed_scale	0x102	108	4	1	4	be	f32			N3a.tsv	5
-member	audio_options_t	open	0x172	112	1	1	1	be	s8			N1.tsv	6
-member	audio_options_t	blit	0x176	120	4	1	4	be	ptr	Blit		heap_types.spec	20
-member	audio_options_t	boxes_created	0x17A	128	1	1	1	be	s8			N3a.tsv	3
-member	audio_options_t	selected_row	0x17E	132	4	1	4	be	s32			N3a.tsv	12
-member	audio_options_t	leave_state	0x182	136	4	1	4	be	s32			N1.tsv	3
-member	audio_options_t	song	0x186	140	4	1	4	be	s32			N3a.tsv	17
-member	audio_options_t	current_song	0x18A	144	4	1	4	be	s32			N3a.tsv	1
-member	audio_options_t	title_box	0x18E	152	4	1	4	be	ptr	UiBox		N3a.tsv	4
-member	audio_options_t	controller_flag	0x192	160	1	1	1	be	s8			N3a.tsv	5
-member	audio_options_t	layout_x	0x196	164	4	1	4	be	s32			N1.tsv	4
-member	audio_options_t	layout_width	0x19A	168	4	1	4	be	s32			N1.tsv	3
-member	audio_options_t	layout_height	0x19E	172	4	1	4	be	s32			N1.tsv	2
-member	audio_options_t	layout_value_x	0x1A2	176	4	1	4	be	s32			N1.tsv	2
+member	audio_options_t	rows_built	0xFA	0	4	1	4	be	s32			N3a.tsv	4
+member	audio_options_t	snap	0xFE	4	4	1	4	be	s32			N1.tsv	6
+member	audio_options_t	speed_scale	0x102	8	4	1	4	be	f32			N3a.tsv	5
+member	audio_options_t	open	0x172	12	1	1	1	be	s8			N1.tsv	6
+member	audio_options_t	blit	0x176	16	4	1	4	be	ptr	Blit		heap_types.spec	20
+member	audio_options_t	boxes_created	0x17A	24	1	1	1	be	s8			N3a.tsv	3
+member	audio_options_t	selected_row	0x17E	28	4	1	4	be	s32			N3a.tsv	12
+member	audio_options_t	leave_state	0x182	32	4	1	4	be	s32			N1.tsv	3
+member	audio_options_t	song	0x186	36	4	1	4	be	s32			N3a.tsv	17
+member	audio_options_t	current_song	0x18A	40	4	1	4	be	s32			N3a.tsv	1
+member	audio_options_t	title_box	0x18E	48	4	1	4	be	ptr	UiBox		N3a.tsv	4
+member	audio_options_t	controller_flag	0x192	56	1	1	1	be	s8			N3a.tsv	5
+member	audio_options_t	layout_x	0x196	60	4	1	4	be	s32			N1.tsv	4
+member	audio_options_t	layout_width	0x19A	64	4	1	4	be	s32			N1.tsv	3
+member	audio_options_t	layout_height	0x19E	68	4	1	4	be	s32			N1.tsv	2
+member	audio_options_t	layout_value_x	0x1A2	72	4	1	4	be	s32			N1.tsv	2
 member	finish_cam_t	circle_clock	0x0	0	4	1	4	be	f32			N2.tsv	5
 member	finished_t	controller	0x0	0	1	1	1	be	s8			decomp struct field C97Input.controller (port generator comment)	8
 member	cam_y_damp_misc_t	acc_elasticity2	0x0	0	4	1	4	be	f32				1
@@ -2310,6 +2296,30 @@ member	battle_state_t	fog[17].b	0x39	54	1	1	1	be	u8			heap_types.spec	20
 member	battle_state_t	fog[18].r	0x3A	55	1	1	1	be	u8			heap_types.spec	20
 member	battle_state_t	fog[18].g	0x3B	56	1	1	1	be	u8			heap_types.spec	20
 member	battle_state_t	fog[18].b	0x3C	57	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[19].r	0x3D	58	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[19].g	0x3E	59	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[19].b	0x3F	60	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[20].r	0x40	61	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[20].g	0x41	62	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[20].b	0x42	63	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[21].r	0x43	64	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[21].g	0x44	65	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[21].b	0x45	66	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[22].r	0x46	67	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[22].g	0x47	68	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[22].b	0x48	69	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[23].r	0x49	70	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[23].g	0x4A	71	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[23].b	0x4B	72	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[24].r	0x4C	73	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[24].g	0x4D	74	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[24].b	0x4E	75	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[25].r	0x4F	76	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[25].g	0x50	77	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[25].b	0x51	78	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[26].r	0x52	79	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[26].g	0x53	80	1	1	1	be	u8			heap_types.spec	20
+member	battle_state_t	fog[26].b	0x54	81	1	1	1	be	u8			heap_types.spec	20
 member	TextDefaults	menu_shadow_a	0x0	0	4	1	4	be	u32			N3.tsv	17
 member	TextDefaults	menu_shadow_b	0x4	4	4	1	4	be	u32			N3.tsv	17
 member	TextDefaults	fade_amount	0x8C	8	4	1	4	be	f32			N3.tsv	7
@@ -29925,7 +29935,11 @@ member	CheatCode	words	0x0	0	4	41	4	be	u32			heap_types.spec	20
 member	TrackLight	color	0x0	0	1	3	1	be	u8			heap_types.spec	20
 member	TrackLight	alpha	0x3	3	1	1	1	be	u8			heap_types.spec	20
 member	TrackLight	clear	0x4	4	1	4	1	be	u8			heap_types.spec	20
-member	TrackLight	image	0x8	8	4	1	4	be	u32			heap_types.spec	20
+member	TrackLight	palette.name	0x8	8	1	16	1	be	u8			heap_types.spec	20
+member	TrackLight	palette.first	0x18	24	1	1	1	be	u8			heap_types.spec	20
+member	TrackLight	palette.last	0x19	25	1	1	1	be	u8			heap_types.spec	20
+member	TrackLight	palette.spare	0x1A	26	2	1	2	be	u16			heap_types.spec	20
+member	TrackLight	palette.colors	0x1C	32	4	1	4	be	ptr			heap_types.spec	20
 member	TrackVenueDl	tex	0x0	0	2	1	2	be	u16			heap_types.spec	20
 member	TrackVenueDl	flags	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	TrackVenueDl	dist	0x4	4	4	1	4	be	f32			heap_types.spec	20

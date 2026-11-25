@@ -29,8 +29,8 @@ void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
-/* The records the function animates are audio_options_row_data[0..7] (rows i and their right-hand twins i + 4) and the selector, which the model
- * holds as audio_options.selector_*: angle, position (x, y, z in a row) and its matrix. A row's previous height is read before the
+/* The records the function animates are audio_options_row_data[0..7] (rows i and their right-hand twins i + 4) and the selector,
+ * record 8: angle, matrix and position. A row's previous height is read before the
  * row is placed; the selector's the same. */
 void pp_audio_options_anim(void)
 {
@@ -88,33 +88,33 @@ void pp_audio_options_anim(void)
         scene_node_show(twin->handle, 0, 15);
         y = y - 4.0e1f;
     }
-    prev_y = audio_options.selector_y;
-    audio_options.selector_angle = audio_options.selector_angle + 6.2831855f * tick_dt;
-    if (6.2831855f < audio_options.selector_angle)
-        audio_options.selector_angle = audio_options.selector_angle - 6.2831855f;
-    memcpy(audio_options.selector_mat, identity, sizeof identity);
-    audio_options.selector_x = -1.6e2f;
-    audio_options.selector_z = 225.0f;
-    audio_options.selector_y = (sel_y * 225.0f) / 3.0e2f;
+    prev_y = audio_options_row_data[8].anchor_pos[1];
+    audio_options_row_data[8].ang = audio_options_row_data[8].ang + 6.2831855f * tick_dt;
+    if (6.2831855f < audio_options_row_data[8].ang)
+        audio_options_row_data[8].ang = audio_options_row_data[8].ang - 6.2831855f;
+    memcpy(audio_options_row_data[8].mat, identity, sizeof identity);
+    audio_options_row_data[8].anchor_pos[0] = -1.6e2f;
+    audio_options_row_data[8].anchor_pos[2] = 225.0f;
+    audio_options_row_data[8].anchor_pos[1] = (sel_y * 225.0f) / 3.0e2f;
     if (audio_options.snap == 0) {
         f32 selector_speed = audio_options_selector_speed;
 
-        target_y = audio_options.selector_y;
+        target_y = audio_options_row_data[8].anchor_pos[1];
         if (selector_speed < (fabsf(target_y - prev_y) * 6.0e1f) / 1.0e1f) {
             selector_speed = (fabsf(target_y - prev_y) * 6.0e1f) / 1.0e1f;
             selector_speed = selector_speed < 5.4e2f * audio_options.speed_scale ? selector_speed : 5.4e2f * audio_options.speed_scale;
             selector_speed = 1.8e2f * audio_options.speed_scale < selector_speed ? selector_speed : 1.8e2f * audio_options.speed_scale;
         }
         if (prev_y + selector_speed * tick_dt < target_y)
-            audio_options.selector_y = prev_y + selector_speed * tick_dt;
+            audio_options_row_data[8].anchor_pos[1] = prev_y + selector_speed * tick_dt;
         else if (target_y < prev_y - selector_speed * tick_dt)
-            audio_options.selector_y = prev_y - selector_speed * tick_dt;
+            audio_options_row_data[8].anchor_pos[1] = prev_y - selector_speed * tick_dt;
         else
             selector_speed = 1.8e2f * audio_options.speed_scale;
         audio_options_selector_speed = selector_speed;
     }
-    mat3_turn_z(audio_options.selector_angle, (f32 (*)[3])(audio_options.selector_mat));
-    mat3_tilt_x(1.5707964f, (f32 (*)[3])(audio_options.selector_mat));
-    mat3_scale((const f32 (*)[3])(audio_options.selector_mat), (f32 (*)[3])(audio_options.selector_mat), 0.4f);
+    mat3_turn_z(audio_options_row_data[8].ang, (f32 (*)[3])(audio_options_row_data[8].mat));
+    mat3_tilt_x(1.5707964f, (f32 (*)[3])(audio_options_row_data[8].mat));
+    mat3_scale((const f32 (*)[3])(audio_options_row_data[8].mat), (f32 (*)[3])(audio_options_row_data[8].mat), 0.4f);
     audio_options.snap = 0;
 }

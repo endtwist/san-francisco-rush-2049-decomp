@@ -492,7 +492,7 @@ void fe_cir_setup(void)
                 v = pp_sign_extend_call(v, (Xform *)cir_trophy_xform, -1, 0);
                 cir_trophy = v;
                 v = pp_res_record_find_by_name(NAT_AT(cir_trophy_text_names, k), 0, lang_bank(), 1);
-                v = pp_sign_extend_call(v, (Xform *)&c_identity[0], cir_trophy, 0x002C6084u);
+                v = pp_sign_extend_call(v, &c_identity[0], cir_trophy, 0x002C6084u);
                 cir_trophy_text = v;
                 set_texture((s16)cir_trophy_text, texture(TEXT_TROPHY_NAME));
                 node = cir_trophy_text;

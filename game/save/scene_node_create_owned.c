@@ -15,9 +15,6 @@ Xform *pp_xform_alloc(void);   /* render/xform_alloc.c */
 
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
 
-/* the fixed owner: the identity matrix and a zero position */
-Xform scene_identity_xform = { { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f, 0.0f };
-
 /* Entry `index` of the table of owners: 4 rows of 12 transform pointers (xform_owner, filled by fe_car_setup). */
 static Xform *owner_table(s32 index)
 {
@@ -30,7 +27,7 @@ s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s
     if (dynamic != 0) {
         owner = pp_xform_alloc();
     } else if (col == -1) {
-        owner = &scene_identity_xform;
+        owner = &c_identity[0];          /* the fixed owner: the shared identity transform */
         flags = flags | 128;
     } else {
         owner = owner_table((row / 13) * 12 + col);

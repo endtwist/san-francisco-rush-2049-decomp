@@ -6,7 +6,7 @@
  *
  * ROM: 0x800FEE04 (1172 bytes)
  * Native: the rows are audio_options_row_data[] (the angle and the anchor vector; the value anchors are the rows four on), the title anchor is
- * audio_options.rows_11_pos_pos, the strings are the language tables (nat_be32 of the entries), the value buffer is a local array and the screen position of
+ * audio_options_row_data[11].anchor_pos, the strings are the language tables (nat_be32 of the entries), the value buffer is a local array and the screen position of
  * title_pos_calc is a local s16 pair. The limits are slide_dim_hi ... slide_select_angle.
  *
  */
@@ -64,7 +64,7 @@ void pp_audio_options_slide_draw(void)
     justify = 0;
     w2_lock_setup(0xD);
     pp_text_color_set(1);
-    w2_pos(audio_options.rows_11_pos_pos, out);
+    w2_pos(audio_options_row_data[11].anchor_pos, out);
     x = out[0];
     y = out[1];
     w = (u32)pp_text_width(nat_str_entry(lang_text.strs, 0xD0), -1);

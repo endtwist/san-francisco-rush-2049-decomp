@@ -12,6 +12,7 @@
 #define NATIVE_TYPES_H
 #include "pp_rt.h"
 #include <stddef.h>
+#include "native/loaders/nl_objs.h"   /* NlPalette: palette records of the state (TrackLight, CarModelSlot) */
 
 typedef struct rdram_base_t rdram_base_t;
 typedef struct video_t video_t;
@@ -2285,17 +2286,6 @@ struct audio_options_records_t {
 
 /* audio_options_t: 184 bytes native, 422 bytes N64 */
 struct audio_options_t {
-    s16 rows_8_node;
-    f32 selector_angle;
-    f32 selector_mat[9];
-    f32 selector_x;
-    f32 selector_y;
-    f32 selector_z;
-    s16 rows_9_node;
-    f32 rows_9_pos_pos[3];
-    f32 rows_10_pos_pos[3];
-    s16 rows_11_node;
-    f32 rows_11_pos_pos[3];
     s32 rows_built;
     s32 snap;
     f32 speed_scale;
@@ -2542,7 +2532,7 @@ struct FogColor {
 /* battle_state_t: 58 bytes native, 61 bytes N64 */
 struct battle_state_t {
     s8 match_point_sfx_played;
-    FogColor fog[19];
+    FogColor fog[27];   /* the venue light colours 0..18, then the colours of the venue light cheat 19..26 (old_trans_flag 0x13 + 0..7) */
 };
 
 /* TextDefaults: 12 bytes native, 144 bytes N64 */
@@ -6988,17 +6978,22 @@ struct CarModelBuf {
     u16 palette_hi[88];
 };
 
-/* CarModelSlot: 32 bytes native, 24 bytes N64. A slot is a palette record (NlPalette, the PLHD record): car_paint_palette_build stores the
- * slot as the palette of the car's scene nodes and tex_tlut_load reads it as one (first = active, last = marker, colors = data), so the native
- * record has the NlPalette layout: name_rest stands for the record's name bytes 2..15, which no member of the model holds */
+/* CarModelSlot: 32 bytes native, 24 bytes N64. A slot is a palette record (NlPalette): the car's two scene nodes draw with it as their palette
+ * (car_paint_palette_build), first / last / spare / colors being active, marker, value and data; the slot keeps its flags in the first bytes of the
+ * record's name (the other name bytes are no state). */
 struct CarModelSlot {
-    u8 flag;
-    u8 flag1;
-    u8 name_rest[14];
-    u8 active;
-    u8 marker;
-    u16 value;
-    CarModelBuf *data;
+    union {
+        NlPalette palette;
+        struct {
+            u8 flag;
+            u8 flag1;
+            u8 name_rest[14];
+            u8 active;
+            u8 marker;
+            u16 value;
+            CarModelBuf *data;
+        };
+    };
 };
 
 /* Texture36: 8 bytes native, 36 bytes N64 */
@@ -8587,12 +8582,13 @@ struct CheatCode {
     u32 words[41];
 };
 
-/* TrackLight: 12 bytes native, 16 bytes N64 */
+/* TrackLight: 40 bytes native, 32 bytes N64. The light colour (color, alpha, then four zero bytes) is the colour table of the palette record
+ * that follows it: the venue sound blit of SELECT TRACK draws with that record as its palette (blit image), whose colors point back at color. */
 struct TrackLight {
     u8 color[3];
     u8 alpha;
     u8 clear[4];
-    u32 image;
+    NlPalette palette;
 };
 
 /* TrackVenueDl: 24 bytes native, 16 bytes N64 */
@@ -9436,9 +9432,8 @@ extern s8 snd_lock_created;
 extern snd_stats_t snd_stats;
 extern VoiceHandleState voice_handle_state;
 extern audio_options_res_names_t audio_options_res_names[9];
-extern AudioOptionsRowData audio_options_row_data[8];
+extern AudioOptionsRowData audio_options_row_data[12];
 extern audio_options_rows_t audio_options_rows[12];
-extern audio_options_hi_t audio_options_hi;
 extern audio_options_t audio_options;
 extern BlitDescriptor audio_options_blits[3];
 extern u32 audio_options_row_color;
@@ -9484,10 +9479,8 @@ extern BodyCurve body_curves[3];
 extern body_force_curve_t body_force_curve[3];
 extern car_type_body_class_t car_type_body_class[16];
 extern s8 car_tex_index[201];
-extern s8 car_tune_idx[13];
-extern u8 car_paint_green[52];
-extern s8 car_variant_idx[13];
-extern s8 car_paint_blue[52];
+extern s8 car_tune_idx[65];      /* option 6 (the second paint colour): 13 defaults, then 13 a player */
+extern s8 car_variant_idx[65];   /* option 7 (the third paint colour): 13 defaults, then 13 a player */
 extern CarTuning car_tunes[3];
 extern tune_table_t tune_table[3];
 extern f32 track_time_limit[6];
@@ -9532,7 +9525,7 @@ extern f32 wing_drag_scale[3];
 extern f32 gravity_gear_scale[3];
 extern f32 phys_angdrag_airborne;
 extern f32 phys_angdrag_enabled;
-extern c_identity_t c_identity[1];
+extern Xform c_identity[1];   /* the identity transform (3x3 identity, position 0) the original shares: an owner of scene nodes */
 extern const_f32_0_t const_f32_0[1];
 extern const_f32_1_t const_f32_1[1];
 extern default_view_up_x_t default_view_up_x[1];
@@ -9551,9 +9544,6 @@ extern s32 scroll_done[4];
 extern u32 frame_quad_param;
 extern s8 no_hud;
 extern battle_state_t battle_state;
-extern u8 state_fog_red;
-extern u8 state_fog_green;
-extern u8 state_fog_blue;
 extern u32 player_text_colors[4];
 extern TextDefaults text_defaults;
 extern BlitDescriptor menu_loop_blit;
@@ -9760,13 +9750,16 @@ extern audio_options_strings_t audio_options_strings;
 extern TorqueCurve torque_curve;
 extern TireDesc tire_descs[2];
 extern bounds_t bounds[13];
-extern car_shadow_stretch_t car_shadow_stretch[20];
+extern car_shadow_stretch_t car_shadow_stretch[14];
+extern u8 car_model_name_text[104];
 extern u8 car_name_text[120];
-extern remap_t remap[315];
+extern remap_t remap[19];
+extern u8 board_texture_name_text[1824];
 extern s8 clock_beep_sound_on;
 extern u8 fmt_results_pad[20];
-extern countdown_texture_names_t countdown_texture_names;
+extern u8 countdown_texture_names[20];
 extern u8 title_text[12];
+extern u8 background_texture_name_text[79];
 extern f32 force_scale_by_difficulty[19];
 extern u8 stunt_drone_name[8];
 extern u8 fmt_stunt_score[4];
@@ -9781,7 +9774,8 @@ extern s16 ai_schedule[36];
 extern u32 effect_flag_second[4];
 extern u32 wheel_surface1_flag[4];
 extern u32 effect_flag_first[4];
-extern SurfaceCurve surface_curves[6];
+extern SurfaceCurve surface_curves[4];
+extern u8 language_name_text[60];
 extern u8 options_row_text[108];
 extern u8 fmt_options_box[20];
 extern u8 fmt_options_title[20];
@@ -10608,7 +10602,7 @@ extern FxDescriptor fx_descriptors_2[17];
 extern SampleRecord sample_records[196];
 extern AudioState audio_voices[32];
 extern CodebookNode audio_buffer_nodes[96];
-extern SampleCacheLine audio_cache_nodes[257];
+extern SampleCacheLine audio_cache_nodes[256];
 extern VoiceSlotView voice_slots_view[17];
 extern overlay_magic_0_t overlay_magic_0[9688];
 extern u32 view_mask[4];
@@ -10980,7 +10974,6 @@ extern CarRows car_rows[4];
 extern CarSelectFactors car_select_stats[4];
 extern s32 car_part_sound[4];
 extern TrackLight track_light;
-extern TrackLight *track_light_ref;
 extern f32 car_select_ease_step[8];
 extern u16 track_spin_angle;
 extern s16 track_spin_fraction;

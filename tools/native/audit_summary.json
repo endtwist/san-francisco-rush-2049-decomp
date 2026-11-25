@@ -5,7 +5,7 @@
   "lit": 19
  },
  "prod": {
-  "bridge": 1040,
+  "bridge": 1036,
   "lit": 373,
   "macrocall": 91,
   "image": 78,
@@ -34,7 +34,7 @@
   "macrocall": 8
  },
  "generated": {
-  "lit": 1963,
+  "lit": 1955,
   "bridge": 16
  },
  "runtime-other": {

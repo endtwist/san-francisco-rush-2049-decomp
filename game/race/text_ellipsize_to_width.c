@@ -7,7 +7,7 @@
  * the text margin setting is an extra pixel margin.
  *
  * ROM: 0x800BE7BC (484 bytes)
- * The text functions are the typed pp_text_* ones. The ellipsis is the string ellipsis_text ("...").
+ * The text functions are the typed pp_text_* ones. The ellipsis is the text root ellipsis_text ("...", after the three debris_accel floats).
  *
  */
 #include "frontend/text_native.h"

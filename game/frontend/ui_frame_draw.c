@@ -61,11 +61,7 @@ static void sprite_palette_set(const input_buffer_t *e, const NlTexture *tex)
 {
     const NlPalette *pal;
 
-    if (e->pal == (const void *)&track_light.image) {
-        /* the track-select light (fe_track_light): its blit's image is the word track_light.image, which the slot reads as a palette record; the
-         * record's colour-table word (+0x14) is track_light_ref, the light whose colour and clear bytes are the primitive and environment colours */
-        pp_ui_palette_set((const u8 *)track_light_ref, (s32)tex->fmt, (s32)tex->siz, 0);
-    } else if (e->pal != NULL) {
+    if (e->pal != NULL) {
         pal = (const NlPalette *)e->pal;
         pp_ui_palette_set(pal->colors, (s32)tex->fmt, (s32)tex->siz, 0);
     } else if (tex->palette >= 0) {

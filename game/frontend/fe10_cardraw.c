@@ -241,10 +241,10 @@ s32 fe_cd_colour(Blit *e)
         c = choice_at(&car_tex_index[136 + 13], p, car);
     } else if ((k << 6) == 0x200) {
         slot = 1;
-        c = choice_at(car_paint_green, p, car);
+        c = choice_at(&car_tune_idx[13], p, car);
     } else if ((k << 6) == 0x240) {
         slot = 2;
-        c = choice_at(car_paint_blue, p, car);
+        c = choice_at(&car_variant_idx[13], p, car);
     }
     swatch = &NAT_AT(NAT_AT(car_select_swatches, p).slot, slot);
     swatch->r = NAT_AT(paint_colors, c).r;
