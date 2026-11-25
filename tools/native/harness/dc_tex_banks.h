@@ -31,6 +31,26 @@ static inline u8 *dc_image_ptr(u32 n64)
     return p;
 }
 
+int dc_case_exit_word(u32 n64, u32 *val);
+
+/* a bank array a loader makes during the call (the bank member's word changes from a token or zero to its address): the pointers the call computes into it must map
+ * back to the 0x24-byte directory entries, so a host array is registered at the address the case leaves in the member (once per address) */
+static inline void dc_texture_exit_bank(u32 n64, s32 count)
+{
+    static u32 made_n64[16];
+    static unsigned nmade;
+    unsigned i;
+    NlTexture *host;
+
+    for (i = 0; i < nmade; i++)
+        if (made_n64[i] == n64)
+            return;
+    host = (NlTexture *)calloc((size_t)count, sizeof *host);
+    nat_foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture bank (loaded)");
+    if (nmade < 16)
+        made_n64[nmade++] = n64;
+}
+
 static inline void dc_texture_banks_prepare(void)
 {
     unsigned slot, k;
@@ -63,6 +83,12 @@ static inline void dc_texture_banks_prepare(void)
         }
         nat_foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture bank");
         texture_tabs[slot].first = host;
+    }
+    for (slot = 0; slot < sizeof texture_tabs / sizeof texture_tabs[0]; slot++) {
+        u32 exit_first;
+
+        if (dc_case_exit_word(nat_map_n64(&texture_tabs[slot].first), &exit_first) && exit_first != 0 && exit_first != 0xFFFFFFFFu)
+            dc_texture_exit_bank(exit_first, 4);
     }
 }
 

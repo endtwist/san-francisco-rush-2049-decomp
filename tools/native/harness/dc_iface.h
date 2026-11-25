@@ -42,6 +42,10 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects);
 /* a pointer variable of the global state whose target is a record of the model (generated per tree by dc.py from native_layout.c) */
 typedef struct { const char *name; void **slot; u32 n64; s32 sid; } DcPtrRoot;
 
+/* Optional, strong definition in a module whose pointers are host pointers: the pointer the native code holds for the RDRAM address a recorded result of an answered
+ * callee names (the object of the model at that address; a token where the address is no member boundary). Default (identity state): the word itself. */
+void *dc_native_result_ptr(u32 n64);
+
 /* 1 in state_identity.c (the native state is gc_rdram / pp_scratch themselves), 0 in a real module. */
 extern const int dc_native_identity;
 

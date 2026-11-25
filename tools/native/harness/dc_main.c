@@ -270,6 +270,10 @@ void dc_stub_result(u64 *iregs, u64 *fregs)
     const DChild *d = g_answered;
     if (!d) return;
     iregs[0] = d->ri; iregs[1] = d->ri2;
+    /* a recorded result that is an RDRAM address (the blit NewMultiBlit made, a node a loader returned) is the pointer the native code holds: the object of the
+     * model at that address (a token where the address is no member boundary, which the export gives back as the same word) */
+    if (!dc_native_identity && d->ri >= 0x80000000u && d->ri < 0x80800000u)
+        iregs[0] = (u64)(uintptr_t)dc_native_result_ptr(d->ri);
     fregs[0] = d->rd ? d->rd : (u64)d->rf;
 }
 

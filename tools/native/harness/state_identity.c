@@ -8,5 +8,6 @@
 #include "dc_iface.h"
 
 const int dc_native_identity = 1;
+void *dc_native_result_ptr(u32 n64) { return (void *)(uintptr_t)n64; }
 void dc_native_import(const u8 *rdram, const u8 *scratch) { (void)rdram; (void)scratch; }
 void dc_native_export(u8 *rdram, u8 *scratch) { (void)rdram; (void)scratch; }
