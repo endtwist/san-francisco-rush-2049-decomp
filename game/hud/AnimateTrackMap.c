@@ -13,10 +13,9 @@
  */
 #include "hud/blit_native.h"
 #include "native/nat_track_b6.h"
-#include "native/nat_buf.h"
 #include "native/nat_road_table.h"
+#include "native/loaders/nl_objs.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 #define ROUTE_PTS_N 816
 #define TEXT_TRACKMAP_FOUR 0xA4 /* offset in hud_text of the track map texture name for four players */
@@ -27,8 +26,12 @@ static u8 *texel(u8 *tex, s32 size, s32 index)
     return &tex[nat_idx(index, (u32)(size * size / 2 > 0 ? size * size / 2 : 1))];
 }
 
-static s32 track_map_draw(Blit *blt, u8 *texels, const RoadPointV *route_pts)
+s32 pp_AnimateTrackMap(Blit *blt)
 {
+    static const RoadPointV no_points[ROUTE_PTS_N];     /* the route block is not loaded: every point reads as zero */
+    const RoutePtsBlock *block = nat_route_pts();
+    const RoadPointV *route_pts = block != NULL ? (const RoadPointV *)block->pts : no_points;
+    u8 *texels;
     s32 dx;
     s32 dz;
     s32 w;
@@ -59,6 +62,7 @@ static s32 track_map_draw(Blit *blt, u8 *texels, const RoadPointV *route_pts)
     if (nplayers == 4)
         pp_RenameBlit(blt, &hud_text[TEXT_TRACKMAP_FOUR], 0);
     size = blt->width;
+    texels = ((const NlTexture *)blt->info)->image;      /* the texture the blit names now (the rename above may have changed it) */
     drone_route_cursor.track_map_texture_size = size;
     if (blt->anim_id & 16) {
         blt->anim_id = blt->anim_id & 15;
@@ -111,21 +115,4 @@ static s32 track_map_draw(Blit *blt, u8 *texels, const RoadPointV *route_pts)
         }
     }
     return 1;
-}
-
-/* The blit callback (a BlitFn: the blit only). The texture is the info record's image, a 4-bit buffer of size * size / 2 bytes (the window of its bytes); the
- * route points are the track's point list when its block is loaded, else every point reads as zero. */
-s32 pp_AnimateTrackMap(Blit *blt)
-{
-    static const RoadPointV no_points[ROUTE_PTS_N];
-    s32 size = blt->width;
-    u32 data = blt->info ? nat_peek_u32(nat_map_n64(blt->info) + 24) : 0;
-    NatWin win;
-    u8 *tex = nat_win_open(&win, data, (u32)(size > 0 && size <= 128 ? size * size / 2 : 1));
-    const RoutePtsBlock *block = nat_route_pts();
-    const RoadPointV *rpts = block != NULL ? (const RoadPointV *)block->pts : no_points;
-    s32 result = track_map_draw(blt, tex, rpts);
-
-    nat_win_close(&win);
-    return result;
 }

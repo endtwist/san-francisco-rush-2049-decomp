@@ -6,12 +6,11 @@
  * 4 points in a list or a player count outside 1..4 is a fault.
  *
  * A list is a polygon record of the pool (the screen background quads are made by prim_alloc), its points the texture coordinates (s, t) of the
- * record's vertices: the record is named by the address of the list, the points are read and written in the vertex arrays the renderer draws from.
+ * record's vertices: the points are read and written in the vertex arrays the renderer draws from.
  *
  * ROM: 0x800FC9F8 (1016 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/loaders/nl_objs.h"
 #include "render/poly_native.h"
@@ -28,7 +27,7 @@ void pp_screen_point_lists_scroll(void)
 {
     s32 slot;
     s32 i;
-    PointList *list;
+    PolyRecord *list;
     s32 record;
     s32 count;
     const NlTexture *dims;
@@ -39,9 +38,9 @@ void pp_screen_point_lists_scroll(void)
     for (slot = 0; slot < 4; slot++) {
         list = point_lists[slot].list;
         if (list != NULL) {
-            record = poly_record_of(nat_map_n64(list));
+            record = (s32)(list - poly_records);
             dims = (const NlTexture *)point_scroll_dims.dims;   /* the texture directory entry view_frame_quads_create found (width and height at +0x10) */
-            count = POLY_RECORD(record).count;
+            count = list->count;
             ScrollPoint *row = &NAT_AT(scroll_points, (nplayers - 1) * 4 + slot);
 
             w = dims->width << 5;

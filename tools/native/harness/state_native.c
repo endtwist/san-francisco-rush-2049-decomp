@@ -24,9 +24,12 @@ void dc_native_import(const u8 *rdram, const u8 *scratch)
     nat_scratch_import(scratch);
 }
 
+static void put_unhomed(u32 phys, u8 val, void *ud) { ((u8 *)ud)[phys] = val; }
+
 void dc_native_export(u8 *rdram, u8 *scratch)
 {
     nat_export(rdram);
+    nat_each_unhomed(put_unhomed, rdram);       /* the bytes of an answered callee's effect that the model has no member for (padding) */
     nat_scratch_export(scratch);
 }
 

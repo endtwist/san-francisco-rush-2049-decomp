@@ -547,7 +547,7 @@ void nat_reset(void)
 }
 
 static void import_roots(const u8 *rdram);
-/* bytes of a callee's effect that the model has no member for (unhomed_byte_set, below): the export carries them */
+/* bytes of a callee's effect that the model has no member for (unhomed_byte_set, below): nat_each_unhomed hands them to the harness, whose export puts them in the image */
 typedef struct { u32 pa; u8 val; } UnhomedByte;
 static UnhomedByte *g_unhomed;
 static u32 g_nunhomed, g_unhomedcap;
@@ -612,7 +612,6 @@ void nat_export(u8 *rdram)
         }
     }
     for (u32 i = 0; i < g_nobj; i++) exp_struct(g_obj[i].sid, rdram + PHYS(g_obj[i].n64), g_obj[i].host, PHYS(g_obj[i].n64), 1);
-    for (u32 i = 0; i < g_nunhomed; i++) rdram[g_unhomed[i].pa] = g_unhomed[i].val;
 }
 
 /* ------------------------------------------------------------------------------------------------- objects */
@@ -971,8 +970,8 @@ static int find_home(u32 pa, Home *h)
     return 0;
 }
 
-/* A byte of a callee's effect that no member of the model covers (padding the model has no name for): the image the export writes carries it, as the
- * original's memory did (the harness compares the words of the image; nothing in the model reads such a byte). */
+/* A byte of a callee's effect that no member of the model covers (padding the model has no name for): the harness's image carries it, as the original's
+ * memory did (the harness compares the words of the image; nothing in the model reads such a byte). */
 static void unhomed_byte_set(u32 pa, u8 val)
 {
     for (u32 i = 0; i < g_nunhomed; i++)
@@ -983,6 +982,11 @@ static void unhomed_byte_set(u32 pa, u8 val)
     }
     g_unhomed[g_nunhomed].pa = pa;
     g_unhomed[g_nunhomed++].val = val;
+}
+
+void nat_each_unhomed(void (*fn)(u32 phys, u8 val, void *ud), void *ud)
+{
+    for (u32 i = 0; i < g_nunhomed; i++) fn(g_unhomed[i].pa, g_unhomed[i].val, ud);
 }
 
 static void patch_byte(u32 pa, u8 val)

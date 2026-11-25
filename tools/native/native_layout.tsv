@@ -20572,7 +20572,7 @@ member	PointList	vz	0x10	40	4	4	20	be	f32			heap_types.spec	20
 member	PointList	x	0x14	56	2	4	20	be	s16			heap_types.spec	20
 member	PointList	y	0x16	64	2	4	20	be	s16			heap_types.spec	20
 member	PointList	color	0x18	72	4	4	20	be	u32			heap_types.spec	20
-member	PointListSlot	list	0x0	0	4	1	4	be	ptr	PointList		heap_types.spec	20
+member	PointListSlot	list	0x0	0	4	1	4	be	ptr	PolyRecord		heap_types.spec	20
 member	ScreenDims	width	0x10	0	2	1	2	be	u16			heap_types.spec	20
 member	ScreenDims	height	0x12	2	2	1	2	be	u16			heap_types.spec	20
 member	ScreenDimsRef	dims	0x0	0	4	1	4	be	ptr	ScreenDims		heap_types.spec	20

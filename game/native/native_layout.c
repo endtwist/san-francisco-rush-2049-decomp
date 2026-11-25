@@ -46221,7 +46221,7 @@ const NatMember nat_members[] = {
     { 20, offsetof(PointList, x), 4, 20, 2, 2, -1, "x", 0 },
     { 22, offsetof(PointList, y), 4, 20, 2, 2, -1, "y", 0 },
     { 24, offsetof(PointList, color), 4, 20, 5, 4, -1, "color", 0 },
-    { 0, offsetof(PointListSlot, list), 1, 4, 10, 4, 589, "list", 0 },
+    { 0, offsetof(PointListSlot, list), 1, 4, 10, 4, 544, "list", 0 },
     { 16, offsetof(ScreenDims, width), 1, 2, 3, 2, -1, "width", 0 },
     { 18, offsetof(ScreenDims, height), 1, 2, 3, 2, -1, "height", 0 },
     { 0, offsetof(ScreenDimsRef, dims), 1, 4, 10, 4, 591, "dims", 0 },

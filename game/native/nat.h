@@ -96,6 +96,8 @@ u32 nat_obj_n64(const void *obj);
 /* The effect of image words that changed behind the native state's back (a callee the harness ran): word i at physical address
  * phys[i] (multiple of 4) now holds val[i] (as the game reads a u32). Updates members, objects and the image copy. */
 void nat_patch_words(const u32 *phys, const u32 *val, int n);
+/* The bytes such a patch carried that no member of the model covers (padding the model has no name for), as of the last nat_import: fn(phys, value, ud) for each. */
+void nat_each_unhomed(void (*fn)(u32 phys, u8 val, void *ud), void *ud);
 /* A word of the state as the game would read it (the native member that holds the byte, else the image copy) / write it. */
 u32 nat_peek_u32(u32 n64);
 void nat_poke_u32(u32 n64, u32 v);

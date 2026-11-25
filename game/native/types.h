@@ -7183,7 +7183,7 @@ struct PointList {
 
 /* PointListSlot: 8 bytes native, 4 bytes N64 */
 struct PointListSlot {
-    PointList *list;
+    PolyRecord *list;
 };
 
 /* ScreenDims: 4 bytes native, 20 bytes N64 */
