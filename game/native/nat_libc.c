@@ -31,13 +31,12 @@ void *nat_memset(void *dst, s32 c, u32 n)
     return dst;
 }
 
-/* ROM: 0x80002730 memchr: the first of the `count` bytes at src that equals c (compared as an unsigned word), or NULL. */
-const void *nat_memchr(const void *src, u32 c, s32 count)
+/* ROM: 0x80002730 memchr: the first of the `count` bytes at src that equals c (compared as an unsigned word), or NULL. The count is
+ * unsigned: a negative word is a count of 2^32 minus its magnitude, and the search ends at the first match like any other. */
+const void *nat_memchr(const void *src, u32 c, u32 count)
 {
     const u8 *p = (const u8 *)src;
 
-    if (count < 0)
-        pp_fault("memchr: negative count", (u32)count);
     while (count--) {
         if (*p == c)
             return p;

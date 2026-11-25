@@ -1144,7 +1144,7 @@ def run_exe(exe, addr, files, a, extra=()):
     if os.environ.get('DC_SHOW_CMD'):      # DC_SHOW_CMD=1: the harness command line (a debugger: DC_NOFORK=<case hash> lldb -- <the command>)
         sys.stderr.write('dc cmd: %s\n' % ' '.join(cmd))
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=max(600, a.t * 200))
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=int(os.environ.get('DC_RUN_TIMEOUT', max(600, a.t * 200))))
     except subprocess.TimeoutExpired:
         return 124, 'harness timed out'
     return r.returncode, r.stdout + r.stderr
@@ -1438,19 +1438,26 @@ def part_of(name, adir=None):
 
 
 def expand_skip(spec):
-    """--skip takes case hashes and/or skip files (tools/native/skips_allowed/*.tsv: function, address, hash, case_dir, field, legal_range,
-    case_value, evidence; one row per case): a file contributes the hash column of its rows."""
+    """--skip: hashes, or skip files (tools/native/skips_allowed/*.tsv, a path or a glob): one row per case with the columns function, address, hash,
+    case_dir, field, legal_range, case_value, evidence; a row without all eight columns filled in is refused."""
     out = []
-    for item in filter(None, (spec or '').split(',')):
-        if os.path.isfile(item):
-            for line in open(item):
+    for item in [x.strip() for x in spec.split(',') if x.strip()]:
+        if not (os.sep in item or '*' in item or item.endswith('.tsv')):
+            out.append(item)
+            continue
+        files = sorted(glob.glob(item))
+        if not files:
+            die('--skip %s: no such skip file' % item)
+        for f in files:
+            for n, line in enumerate(open(f), 1):
                 if line.startswith('#') or not line.strip():
                     continue
                 cols = line.rstrip('\n').split('\t')
-                if len(cols) >= 3 and re.fullmatch(r'[0-9a-f]{16}', cols[2]):
-                    out.append(cols[2])
-        else:
-            out.append(item)
+                if n == 1 and cols[0] == 'function':
+                    continue
+                if len(cols) != 8 or not all(c.strip() for c in cols):
+                    die('%s:%d: a skip row needs function, address, hash, case_dir, field, legal_range, case_value, evidence' % (f, n))
+                out.append(cols[2])
     return ','.join(out)
 
 

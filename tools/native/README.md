@@ -223,6 +223,12 @@ A converted file steers the variants with directive lines (`dc-keep`, `dc-const`
   group, one variant with those entry words set, run on the reference like any other. For a boundary a pair of words has to hit exactly
   (a float difference equal to its limit), which +-1 and random changes never reach.
 
+- `dc-objects: attach` -- the case runs on the live memory view (`nat_attach`, harness/state_native.c), as the game does after the switch: bytes no member or object
+  holds (the payload of a resource block, a DMA destination, a freed block) are the residue, which the export leaves in the image. A store to such bytes goes
+  nowhere without it. `harness/dc_heap_seed.h` (`dc-include`, `dc-pre`) adds what a native function reads and the original never did: `dc_resources_open()` opens
+  the resources folder the loaders read, `dc_heap_block_seed(payload, size)` gives the heap of the model a block of that size where the recording has none
+  (through `dc_seed_word` of dc_main.c: into the native state and the stray-check baseline, only words the recording does not hold; nothing is left out of a comparison), `dc_pi_requests_view()` gives the running DMA
+  list a host copy of its request array.
 - `dc-park:` -- a thread main that never returns (it loops on `osRecvMesg`). A case is the thread's work for a message sequence: the declared call log is the messages
   it handles (each one an `osRecvMesg` whose recorded change writes the message word into the thread's local) and what it does with them; the case ends at the first
   blocking `osRecvMesg` (flag 1) the log has no answer for: the harness leaves the function there (`longjmp`, the thread would wait for good), counts it as a return with

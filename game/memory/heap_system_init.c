@@ -11,7 +11,7 @@
  * ROM: 0x800E7D0C (196 bytes)
  */
 #include "native/types.h"
-#include "native/nat_lock_ids.h"
+#include "native/nat_host.h"
 #include "native/nat.h"
 
 void heap_init(Heap *heap, u16 count, u16 a);
@@ -36,7 +36,7 @@ void pp_heap_system_init(u16 count, u16 a)
 {
     if (heap_lock_created == 0) {
         heap_lock_created = 1;
-        nat_lock_create(NAT_LOCK_HEAP);
+        nat_heap_lock_create();
     }
     heap_init(heap_region_init(), count, a);
 }

@@ -1284,6 +1284,7 @@ root	ai_sched_row		0x80153E84	0	2	1	2	be	s16				9
 root	slots		0x80153E88	0	8	14	8	be	struct	SlotStatus			
 root	route_data_pos		0x80153EF8	0	4	4	4	be	u32				1
 root	pi_list		0x80153F10	0	16	1	16	be	struct	PiList			
+root	dma_list_done		0x80153F1C	0	4	1	4	be	ptr				1000000
 root	track_blob		0x80153F20	0	4	1	4	be	u32				4
 root	ai_sched_col		0x80153F24	0	2	1	2	be	s16				6
 root	ai_steer		0x80153F28	0	4	6	4	be	f32				3

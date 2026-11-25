@@ -5,8 +5,10 @@
  * next request and the request array (entries of size, source word and RAM address),
  * and dma_list_done, the list's completion queue. If requests remain, it advances the index and starts
  * a PI read (the loaders' cartridge read, then the completion message) for that
- * entry, completing into the DMA thread's queue, and returns 1. When the list
- * is exhausted it returns 0 without starting anything.
+ * entry, completing into the DMA thread's queue, and returns 1. The request record the completion message
+ * names is pi_io_message, which keeps the destination and source words of the request (its other words, the
+ * type, priority, queue and size, are the same for every request). When the list is exhausted it returns 0 without
+ * starting anything.
  *
  * The source word of a request is a SampleSource (nl_samplebank.h): a word inside the sample bank is a bank offset, which the cartridge read
  * serves at the bank's cartridge base plus that offset. Any other word (a sample whose directory word never received the bank's base: 0x100,
@@ -23,12 +25,6 @@
 int boot_res_pi_read_n64(u32 rom, void *dst, u32 len);   /* game/boot/boot_res.c: the cartridge read of the loaders into the game's memory block */
 s32 pp_dma_list_next(void);
 
-/* the completion queue of the running list (dma_list_start stores it; the DMA thread jams a message when the list is done) */
-OSMesgQueue *dma_list_done;
-
-/* the PI request record the completion message names (the original's OSIoMesg) */
-static OSIoMesg pi_request;
-
 s32 pp_dma_list_next(void)
 {
     const PiRequest *request;
@@ -39,11 +35,8 @@ s32 pp_dma_list_next(void)
         index = pi_list.next;
         pi_list.next = (u16)(index + 1);
         request = &pi_list.requests[index];
-        pi_request.hdr.type = 0xB;
-        pi_request.hdr.pri = 1;
-        pi_request.hdr.retQueue = nat_queue(NAT_Q_DMA);
-        pi_request.devAddr = request->src;
-        pi_request.size = request->length;
+        pi_io_message.dram_addr = request->dst;
+        pi_io_message.dev_addr = request->src;
         source = nl_sample_source_from_word(&nl_sample_bank, request->src);
         if (source.kind != SRC_BANK) {
             memset(nat_map_host(request->dst), 0, request->length);
@@ -53,7 +46,7 @@ s32 pp_dma_list_next(void)
             if (boot_res_pi_read_n64(cart, nat_map_host(request->dst), request->length) != 0)
                 gc_fatal("dma_list_next: cartridge range 0x%06X..0x%06X (%u bytes) is not served", cart, cart + request->length, request->length);
         }
-        osSendMesg(nat_queue(NAT_Q_DMA), &pi_request, OS_MESG_NOBLOCK);
+        osSendMesg(nat_queue(NAT_Q_DMA), &pi_io_message, OS_MESG_NOBLOCK);
         return 1;
     }
     return 0;

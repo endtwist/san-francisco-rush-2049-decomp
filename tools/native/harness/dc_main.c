@@ -521,6 +521,22 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
     return r;
 }
 
+/* dc_seed_word(n64, v): a word the native code reads that the recording does not hold (the size of a heap block it asks for: the original wrote the block
+ * without knowing it). A `dc-pre:` statement of the function calls it after the import: the word goes into the native state and into the image the stray
+ * check compares with. A word the recording holds is left as recorded (returns 0): the native code reads the value the original saw. Nothing is left out of
+ * any comparison. */
+int dc_seed_word(u32 n64, u32 v)
+{
+    u32 phys = n64 & 0x1FFFFFFFu;
+
+    for (u32 i = 0; i < cur->nw; i++)
+        if ((cur->w[3 * i] & ~3u) == (phys & ~3u))
+            return 0;
+    poke_word(g_prer, g_pres, phys, v);
+    dc_native_patch(&phys, &v, 1);
+    return 1;
+}
+
 static int run_case_f(const DCase *c);
 static int run_case(const DCase *c0)
 {

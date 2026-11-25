@@ -186,22 +186,40 @@ void dc_native_patch(const u32 *phys, const u32 *val, int n)
 void *dc_native_host(u32 n64) { return nat_map_host(n64); }   /* the host pointer of a record address (an answered callee that returns a pointer, dc-answer-ptr) */
 void *dc_native_bytes(u32 n64) { return (void *)nat_bytes_view(n64, 0x100u); }   /* the byte view of the 256 bytes at a record address (dc-answer-bytes: a curve; the view claims its bytes, so it stays short of the state's members) */
 void *dc_native_result_ptr(u32 n64) { return nat_map_host(n64); }
+/* The DMA list thread's completion queue is a platform queue of the native game (nat_queues.c), not a member of the model: the original's queue words are
+ * the image's. dc_dma_queue_view makes the host queue as the DMA thread creates it; the final export puts the queued count into the word the recording
+ * touched, so a function that posts to the queue (or leaves a message in it) compares like any other word. */
+#define DC_DMA_QUEUE 0x80153E68u
+static int g_dma_queue_viewed;
+
+void dc_dma_queue_view(void)
+{
+    nat_queue_create(NAT_Q_DMA);
+    g_dma_queue_viewed = 1;
+}
+
 /* The font lock (the text display lock) is a platform queue of the native game (nat_host.c), not a member of the model: the original's queue words are the
  * image's. When the case touches the count word of the original's queue (it is the one the font lock's take and give recorded), the export writes the count
  * of the platform queue there, so a function that leaves the lock taken (or takes it twice) differs from the recorded exit count. */
 int dc_case_exit_word(u32 n64, u32 *val);
 #define DC_FONT_LOCK_COUNT 0x801461D8u
 
+static void put_count(u8 *rdram, u32 n64, u32 c)
+{
+    u32 a = n64 & 0x1FFFFFFFu;
+
+    rdram[a] = (u8)(c >> 24); rdram[a + 1] = (u8)(c >> 16); rdram[a + 2] = (u8)(c >> 8); rdram[a + 3] = (u8)c;
+}
+
 void dc_native_export_final(u8 *rdram, u8 *scratch)
 {
     u32 v;
 
     (void)scratch;
-    if (dc_case_exit_word(DC_FONT_LOCK_COUNT, &v)) {
-        u32 c = (u32)nat_text_lock()->validCount, a = DC_FONT_LOCK_COUNT & 0x1FFFFFFFu;
-
-        rdram[a] = (u8)(c >> 24); rdram[a + 1] = (u8)(c >> 16); rdram[a + 2] = (u8)(c >> 8); rdram[a + 3] = (u8)c;
-    }
+    if (dc_case_exit_word(DC_FONT_LOCK_COUNT, &v))
+        put_count(rdram, DC_FONT_LOCK_COUNT, (u32)nat_text_lock()->validCount);
+    if (g_dma_queue_viewed && dc_case_exit_word(DC_DMA_QUEUE + 8, &v))
+        put_count(rdram, DC_DMA_QUEUE + 8, (u32)nat_queue(NAT_Q_DMA)->validCount);
 }
 
 void *dc_native_ptr(u32 n64) { return n64 != 0 ? nat_map_host(n64) : NULL; }
@@ -302,4 +320,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     }
     g_touch = NULL; g_ntouch = 0;
     free(t);
+    /* `attach` in the list: the case runs on the live memory view (nat_attach), as the game does after the switch: bytes no member or object holds (the payload
+     * of a resource block, a DMA destination) are the residue, which the export leaves in the image. Without it a store to such bytes goes nowhere. */
+    if (wanted(objects, "attach", NULL)) nat_attach(gc_rdram, pp_scratch);
 }

@@ -30,7 +30,7 @@
 /* ---- libc (nat_libc.c) */
 void *nat_memcpy(void *dst, const void *src, u32 n);
 void *nat_memset(void *dst, s32 c, u32 n);
-const void *nat_memchr(const void *src, u32 c, s32 count);      /* the first match in the `count` bytes, or NULL; a negative count is a fault */
+const void *nat_memchr(const void *src, u32 c, u32 count);      /* the first match in the `count` bytes (unsigned), or NULL */
 u32 nat_strlen(const char *s);
 void *nat_bcopy(const void *src, void *dst, s32 n);             /* n == 0 or src == dst: nothing; n < 0 is a fault */
 s32 nat_bcmp(const void *a, const void *b, s32 n);

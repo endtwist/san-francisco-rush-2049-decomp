@@ -1,0 +1,85 @@
+/*
+ * dc_heap_seed.h -- heap metadata that a native function reads and the original never did (`dc-include: "dc_heap_seed.h"` and a `dc-pre:` statement in
+ * tools/native/dc_headers.tsv).
+ *
+ * res_load and res_slot_fixup ask the heap how long the block of the resource is (the loaders fill and forget exactly that block); the original wrote and
+ * relocated the data without knowing it, so a recorded case holds no size word of that block (often no block at all). The size is the one fact
+ * the native code needs and the recording cannot give: dc_heap_block_seed makes the heap of the model know the block of `payload` with at least `size`
+ * bytes. The words it adds go through dc_seed_word (dc_main.c): into the native state and the image the stray check compares with; a word the recording holds
+ * is left as recorded, and nothing is left out of any comparison. A recorded heap that already has the block with a size >= `size` is not touched.
+ */
+#ifndef DC_HEAP_SEED_H
+#define DC_HEAP_SEED_H
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_heap.h"
+#include "native/nat_view.h"
+#include "native/nat_nb.h"
+#include "core.h"
+#include <stdlib.h>
+
+int dc_seed_word(u32 n64, u32 v);       /* dc_main.c */
+
+/* the resources folder the loaders read ($RUSH_RESOURCES), opened once: the native fill reads the extracted files where the original read the cartridge */
+static void dc_resources_open(void)
+{
+    if (!gc_res_is_open())
+        gc_res_open(getenv("RUSH_RESOURCES") != NULL ? getenv("RUSH_RESOURCES") : ".");
+}
+
+/* the data word of resource slot `slot` (0: no such slot or no data): the destination of res_load, the block res_slot_fixup works on */
+static u32 dc_res_slot_payload(u32 slot)
+{
+    if (slot >= 64u)
+        return 0;
+    return res_slots[slot].sub != 0 ? nat_word_get(res_slots[slot].p0C) : res_slots[slot].p0C;
+}
+
+static void dc_heap_block_seed(u32 payload, u32 size)
+{
+    if (payload == 0 || payload == 0xFFFFFFFFu)
+        return;
+    Heap *heap = nat_heap_default();
+    Block *block = heap != NULL ? nat_heap_block_find(heap, nat_map_host(payload), 0) : NULL;
+
+    if (block != NULL) {
+        if (block->size < size)
+            dc_seed_word(nat_obj_n64(block) + 12u, size);        /* Block.size */
+        return;
+    }
+    if (heap != NULL)
+        return;                                                   /* a recorded heap without a block for the payload: nothing to add */
+    {
+        u32 header = 0x807F0000u, first = payload - 32u;
+
+        dc_seed_word(first + 0, NAT_HEAP_MAGIC);                  /* the block of the payload: magic, next, prev, size, owner, used / tag / lock */
+        dc_seed_word(first + 4, 0);
+        dc_seed_word(first + 8, 0);
+        dc_seed_word(first + 12, size);
+        dc_seed_word(first + 16, 0);
+        dc_seed_word(first + 20, 0x01000000u);
+        dc_seed_word(header + 0, NAT_HEAP_MAGIC);                 /* the heap: magic, next, first, last, end, handle table */
+        dc_seed_word(header + 4, 0);
+        dc_seed_word(header + 8, first);
+        dc_seed_word(header + 12, first);
+        dc_seed_word(header + 16, payload + size);
+        dc_seed_word(header + 20, 0);
+        dc_seed_word(header + 24, 0);
+        dc_seed_word(header + 28, 0);
+        dc_seed_word(header + 32, 0);
+        dc_seed_word(NAT_DEFAULT_HEAP_PTR, header);               /* heap.default_heap */
+    }
+}
+
+/* The request array of the running DMA list (pi_list.requests) is a table of typed records the callers of dma_list_start own; in a recorded case it is
+ * words of a heap block that the import leaves as raw bytes. The pre-statement gives the list a host copy of the `count` requests, read through the address
+ * accessors and registered in the address map (nat_nb.h) so the pointer maps back to the block's address. */
+static void dc_pi_requests_view(void)
+{
+    u32 count = pi_list.count;
+
+    if (pi_list.requests == NULL || count == 0)      /* the count is a u16: at most 65535 requests (a variant sets any count) */
+        return;
+    pi_list.requests = (PiRequest *)nb_load_words(nat_map_n64(pi_list.requests), 3u * count, NULL);
+}
+#endif

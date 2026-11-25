@@ -1286,6 +1286,7 @@ s16 ai_sched_row;
 SlotStatus slots[14];
 u32 route_data_pos[4];
 PiList pi_list;
+OSMesgQueue *dma_list_done;
 u32 track_blob;
 s16 ai_sched_col;
 f32 ai_steer[6];
@@ -60535,6 +60536,7 @@ const NatStruct nat_structs[] = {
     { "scene_misc_state_t", 84, sizeof(scene_misc_state_t), 28467, 5, 0, 84 },
 };
 const unsigned nat_nstructs = 826;
+#define PTR_ROOT(name, b) { #name, (void *)&name, 0x##b##u, 1, 4, sizeof(void *), -1, 10, 4 }   /* a pointer word that is a root of its own: name, address */
 #define RAW(o, b, c) { 0, nat_raw_store + (o), 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* an untyped run: offset in the store, address, bytes */
 const NatRoot nat_roots[] = {
     { "rdram_base", (void *)rdram_base, 0x80000000u, 4, 128, sizeof(rdram_base_t), 0, 0, 0 },
@@ -62863,7 +62865,7 @@ const NatRoot nat_roots[] = {
     { "slots", (void *)slots, 0x80153E88u, 14, 8, sizeof(SlotStatus), 364, 0, 0 },
     { "route_data_pos", (void *)route_data_pos, 0x80153EF8u, 4, 4, 4, -1, 5, 4 },
     { "pi_list", (void *)&pi_list, 0x80153F10u, 1, 16, sizeof(PiList), 801, 0, 0 },
-    RAW(85065,80153F1C,4),
+    PTR_ROOT(dma_list_done, 80153F1C),
     { "track_blob", (void *)&track_blob, 0x80153F20u, 1, 4, 4, -1, 5, 4 },
     { "ai_sched_col", (void *)&ai_sched_col, 0x80153F24u, 1, 2, 2, -1, 2, 2 },
     { "ai_steer", (void *)ai_steer, 0x80153F28u, 6, 4, 4, -1, 8, 4 },

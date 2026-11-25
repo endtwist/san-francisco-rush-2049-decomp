@@ -31,7 +31,7 @@ PPRet pp_thunk_osGetThreadId(const PPArg *a)
     t->id = (s32)nb_get_u32(ta + 20u);          /* OSThread.id at +0x14 */
     nb_register(t, ta, (u32)sizeof *t);
     nat_foreign_add(ta, 0, t, (u32)sizeof *t, 0, 0, "OSThread");
-    r.i = (u32)pp_osGetThreadId(a[0].v.i ? t : NULL);
+    r.i = (u32)pp_osGetThreadId(a[0].v.i || nb_stack(ta) ? t : NULL);       /* NULL names the running thread through the address map; a record in a caller's frame has no host object there, so it is handed over */
     nat_foreign_remove(t);
     nb_free(t);
     return r;

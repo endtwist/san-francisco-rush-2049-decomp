@@ -7,3 +7,5 @@ callee	kind	name	units_with_site	disposition	native_interface	why	implemented_in
 str_w	host	str_w	2	keep	none	not classified: runtime helper that takes an address; no native counterpart recorded	-
 0x80097798	rom	res_request	1	convert	bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)	the resource request of the boot code (game/boot/boot_spine.c), named by its C symbol for the harness	game/boot/boot_spine.c:bsp_resource_request
 0x80001578	rom	viGetTimeToDeadline	1	platform	f32 pp_shim_viGetTimeToDeadline(void)	shim of game/runtime/shims/shims.c (the time left to the vi deadline in seconds)	game/runtime/shims/shims.c:pp_shim_viGetTimeToDeadline
+0x80002660	rom	lzss_decompress	1	platform	bsp_lzss(u32 rom, void *dst)	the LZSS decoder of the boot code (game/boot/boot_spine.c), named by its C symbol for the harness	game/boot/boot_spine.c:bsp_lzss
+0x800026C0	rom	inflate_decompress	1	platform	bsp_inflate(u32 rom, void *dst, u32 alloc)	the DEFLATE decoder of the boot code (game/boot/boot_spine.c), named by its C symbol for the harness	game/boot/boot_spine.c:bsp_inflate
