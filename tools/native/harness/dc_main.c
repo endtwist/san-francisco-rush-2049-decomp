@@ -263,6 +263,25 @@ void dc_stub_result(u64 *iregs, u64 *fregs)
 {
     const DChild *d = g_answered;
     if (!d) return;
+    /* the words the recorded call wrote into the original's emulated frame (a local of the caller that the callee was given a pointer to, as vec3_normalize writes the vector in place):
+     * the native code has no such frame, its local is where the pointer argument points, so the words go there (the pointer is the argument whose recorded value names the frame word) */
+    if (!dc_native_identity && d->nchg) {
+        for (u32 i = 0; i < d->nchg; i++) {
+            u32 p = d->chg[2 * i];
+            if (p < GC_RDRAM_SIZE) continue;
+            int ireg = 0;
+            for (u32 k = 0; k < d->nargs && k < PP_MAXARGS; k++) {
+                if (d->a[k].k != 'i') continue;      /* the integer arguments take x0, x1, ... in order */
+                u32 base = (u32)d->a[k].bits & 0x1fffffffu;
+                if (ireg < 8 && arg_is_stack(&d->a[k]) && p >= base && p - base < 512 && (p & 3) == 0 && iregs[ireg] > 0x10000) {
+                    u32 w = d->chg[2 * i + 1];
+                    memcpy((u8 *)(uintptr_t)iregs[ireg] + (p - base), &w, 4);
+                    break;
+                }
+                ireg++;
+            }
+        }
+    }
     iregs[0] = d->ri; iregs[1] = d->ri2;
     if (*answer_type(d->addr) && !dc_native_identity) iregs[0] = dc_native_answer_ptr(answer_type(d->addr), d->ri);      /* a pointer result: the native object of the recorded address */
     fregs[0] = d->rd ? d->rd : (u64)d->rf;
