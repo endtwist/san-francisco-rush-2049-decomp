@@ -101,8 +101,13 @@ void dc_native_export(u8 *rdram, u8 *scratch)
     nat_export(rdram);
     nat_scratch_export(scratch);
     snd_queue_export(rdram);
-    for (unsigned i = 0; i < npatched; i++)
+    for (unsigned i = 0; i < npatched; i++) {
+        u32 slots = img_word(rdram, SNDQ_SLOTS) & 0x1FFFFFFFu;
+
+        /* the sound command queue is the host queue's: its export above holds what the native code posted after the callee's words were applied */
+        if ((patched[i] >= (SNDQ_BASE & 0x1FFFFFFFu) && patched[i] < (SNDQ_BASE & 0x1FFFFFFFu) + 24) || (patched[i] >= slots && patched[i] < slots + 128 * 4)) continue;
         img_put(rdram, patched[i], nat_peek_u32(0x80000000u | patched[i]));
+    }
 }
 
 void dc_native_patch(const u32 *phys, const u32 *val, int n)
