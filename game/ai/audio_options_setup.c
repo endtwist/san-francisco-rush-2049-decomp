@@ -8,9 +8,8 @@
  * the music volume option / 10 and registers the sync entry for the selected value (value 12 registers entry 6 with debug flags, otherwise starts the
  * selected music). Finally marks the screen open.
  *
- * Records 0 to 7 are audio_options_row_data[] and record 8 is the selector (audio_options); records 9 to 11 are the audio_options_hi matrices and the
- * audio_options positions. The scene node handle of records 8, 9 and 11 is kept as two halves (the high half in audio_options_hi, the low half in
- * audio_options) and that of record 10 as one word: row_node and row_node_set put the word together. The blit descriptors are audio_options_blits.
+ * The twelve records are audio_options_row_data[] (64 bytes each: scene node handle, angle, matrix and position, the Xform the node draws with);
+ * record 8 is the selector. The blit descriptors are audio_options_blits.
  * A scene node that scene_node_create could not make (-1) takes no node tag.
  *
  * ROM: 0x800D71D0
@@ -60,67 +59,21 @@ static const NlTexture *texture_find(const char *name)
     return (const NlTexture *)pp_MBOX_FindTexture_Err(name, &id, 0, (s8)(lang.language - 1), 1);
 }
 
-/* the matrices of records 9 to 11 are nine floats each: the first member and the eight after it (the *_rest members) follow each other */
-_Static_assert(offsetof(audio_options_hi_t, rows_9_mat_rest) == offsetof(audio_options_hi_t, rows_9_mat) + sizeof(f32), "rows_9_mat is not followed by its rest");
-_Static_assert(offsetof(audio_options_hi_t, rows_10_mat_rest) == offsetof(audio_options_hi_t, rows_10_mat) + sizeof(f32), "rows_10_mat is not followed by its rest");
-_Static_assert(offsetof(audio_options_hi_t, rows_11_mat_rest) == offsetof(audio_options_hi_t, rows_11_mat) + sizeof(f32), "rows_11_mat is not followed by its rest");
-
-/* the first float of the 3x3 matrix of record k */
+/* the 3x3 matrix of record k */
 static f32 *row_mat(int k)
 {
-    switch (k) {
-    case 8:
-        return audio_options.selector_mat;
-    case 9:
-        return &audio_options_hi.rows_9_mat;
-    case 10:
-        return &audio_options_hi.rows_10_mat;
-    case 11:
-        return &audio_options_hi.rows_11_mat;
-    default:
-        return NAT_AT(audio_options_row_data, k).mat;
-    }
+    return NAT_AT(audio_options_row_data, k).mat;
 }
 
 /* the scene node handle of record k */
 static s32 row_node(int k)
 {
-    switch (k) {
-    case 8:
-        return (s32)(((u32)audio_options_hi.rows_8_node_hi << 16) | (u16)audio_options.rows_8_node);
-    case 9:
-        return (s32)(((u32)audio_options_hi.rows_9_node_hi << 16) | (u16)audio_options.rows_9_node);
-    case 10:
-        return audio_options_hi.rows_10_node;
-    case 11:
-        return (s32)(((u32)audio_options_hi.rows_11_node_hi << 16) | (u16)audio_options.rows_11_node);
-    default:
-        return NAT_AT(audio_options_row_data, k).handle;
-    }
+    return NAT_AT(audio_options_row_data, k).handle;
 }
 
 static void row_node_set(int k, s32 id)
 {
-    switch (k) {
-    case 8:
-        audio_options_hi.rows_8_node_hi = (u16)((u32)id >> 16);
-        audio_options.rows_8_node = (s16)id;
-        break;
-    case 9:
-        audio_options_hi.rows_9_node_hi = (u16)((u32)id >> 16);
-        audio_options.rows_9_node = (s16)id;
-        break;
-    case 10:
-        audio_options_hi.rows_10_node = id;
-        break;
-    case 11:
-        audio_options_hi.rows_11_node_hi = (u16)((u32)id >> 16);
-        audio_options.rows_11_node = (s16)id;
-        break;
-    default:
-        NAT_AT(audio_options_row_data, k).handle = id;
-        break;
-    }
+    NAT_AT(audio_options_row_data, k).handle = id;
 }
 
 void pp_audio_options_setup(void)
@@ -152,26 +105,26 @@ void pp_audio_options_setup(void)
                     NAT_AT(models, id).v3C = keep;
             }
         }
-        pp_scene_node_tex_set((s32)audio_options.rows_8_node, texture_find(TEX_NAME_SELECTOR), -1);
-        pp_scene_node_tex_set((s32)audio_options.rows_9_node, texture_find(TEX_NAME_ROW_9), -1);
+        pp_scene_node_tex_set((s16)audio_options_row_data[8].handle, texture_find(TEX_NAME_SELECTOR), -1);
+        pp_scene_node_tex_set((s16)audio_options_row_data[9].handle, texture_find(TEX_NAME_ROW_9), -1);
         memcpy(row_mat(9), identity, sizeof identity);
         ang = audio_options_row_tilt;
         mat3_tilt_x(ang, (f32 (*)[3])(row_mat(9)));
-        audio_options.rows_9_pos_pos[1] = audio_options_row_y;
-        audio_options.rows_9_pos_pos[2] = 1.0e2f;
-        audio_options.rows_9_pos_pos[0] = audio_options_row_9_x;
+        audio_options_row_data[9].anchor_pos[1] = audio_options_row_y;
+        audio_options_row_data[9].anchor_pos[2] = 1.0e2f;
+        audio_options_row_data[9].anchor_pos[0] = audio_options_row_9_x;
         mat3_scale((const f32 (*)[3])(row_mat(9)), (f32 (*)[3])(row_mat(9)), 0.5f);
         memcpy(row_mat(10), identity, sizeof identity);
         mat3_tilt_x(ang, (f32 (*)[3])(row_mat(10)));
-        audio_options.rows_10_pos_pos[1] = audio_options_row_y;
-        audio_options.rows_10_pos_pos[2] = 1.0e2f;
-        audio_options.rows_10_pos_pos[0] = audio_options_row_10_x;
-        pp_scene_node_tex_set((s32)audio_options.rows_11_node, texture_find(TEX_NAME_ROW_11), -1);
+        audio_options_row_data[10].anchor_pos[1] = audio_options_row_y;
+        audio_options_row_data[10].anchor_pos[2] = 1.0e2f;
+        audio_options_row_data[10].anchor_pos[0] = audio_options_row_10_x;
+        pp_scene_node_tex_set((s16)audio_options_row_data[11].handle, texture_find(TEX_NAME_ROW_11), -1);
         memcpy(row_mat(11), identity, sizeof identity);
         mat3_tilt_x(ang, (f32 (*)[3])(row_mat(11)));
-        audio_options.rows_11_pos_pos[1] = 115.0f;
-        audio_options.rows_11_pos_pos[0] = 0.0f;
-        audio_options.rows_11_pos_pos[2] = 2.0e2f;
+        audio_options_row_data[11].anchor_pos[1] = 115.0f;
+        audio_options_row_data[11].anchor_pos[0] = 0.0f;
+        audio_options_row_data[11].anchor_pos[2] = 2.0e2f;
         audio_options.rows_built = 1;
         audio_options.snap = 1;
         pp_view_records_reset_all();

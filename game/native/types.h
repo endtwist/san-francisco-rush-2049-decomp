@@ -2286,17 +2286,6 @@ struct audio_options_records_t {
 
 /* audio_options_t: 184 bytes native, 422 bytes N64 */
 struct audio_options_t {
-    s16 rows_8_node;
-    f32 selector_angle;
-    f32 selector_mat[9];
-    f32 selector_x;
-    f32 selector_y;
-    f32 selector_z;
-    s16 rows_9_node;
-    f32 rows_9_pos_pos[3];
-    f32 rows_10_pos_pos[3];
-    s16 rows_11_node;
-    f32 rows_11_pos_pos[3];
     s32 rows_built;
     s32 snap;
     f32 speed_scale;
@@ -9442,9 +9431,8 @@ extern s8 snd_lock_created;
 extern snd_stats_t snd_stats;
 extern VoiceHandleState voice_handle_state;
 extern audio_options_res_names_t audio_options_res_names[9];
-extern AudioOptionsRowData audio_options_row_data[8];
+extern AudioOptionsRowData audio_options_row_data[12];
 extern audio_options_rows_t audio_options_rows[12];
-extern audio_options_hi_t audio_options_hi;
 extern audio_options_t audio_options;
 extern BlitDescriptor audio_options_blits[3];
 extern u32 audio_options_row_color;

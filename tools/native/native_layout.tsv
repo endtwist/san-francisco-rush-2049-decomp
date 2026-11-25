@@ -266,9 +266,8 @@ root	snd_lock_created		0x80110274	0	1	1	1	be	s8				2
 root	snd_stats		0x80110278	0	12	1	12	be	struct	snd_stats_t			
 root	voice_handle_state		0x80110288	0	8	1	8	be	struct	VoiceHandleState			
 root	audio_options_res_names		0x80110290	0	4	9	4	be	struct	audio_options_res_names_t			
-root	audio_options_row_data		0x801102B4	0	64	8	64	be	struct	AudioOptionsRowData			
+root	audio_options_row_data		0x801102B4	0	64	12	64	be	struct	AudioOptionsRowData			
 root	audio_options_rows		0x801102B4	0	64	12	64	be	struct	audio_options_rows_t			
-root	audio_options_hi		0x801104B8	0	236	1	236	be	struct	audio_options_hi_t			
 root	audio_options		0x801104BA	0	422	1	422	be	struct	audio_options_t			
 root	audio_options_blits		0x801105C0	0	36	3	36	be	struct	BlitDescriptor			
 root	audio_options_row_color		0x80110660	0	4	1	4	be	u32				1
@@ -2168,33 +2167,22 @@ member	audio_options_records_t	angle	0x108	4	4	1	4	be	f32			N3a.tsv	1
 member	audio_options_records_t	x	0x130	8	4	1	4	be	f32			N3a.tsv	1
 member	audio_options_records_t	y	0x134	12	4	1	4	be	f32			N3a.tsv	1
 member	audio_options_records_t	z	0x138	16	4	1	4	be	f32			N3a.tsv	1
-member	audio_options_t	rows_8_node	0x0	0	2	1	2	be	s16			N1.tsv	1
-member	audio_options_t	selector_angle	0x2	4	4	1	4	be	f32			N3a.tsv	6
-member	audio_options_t	selector_mat	0x6	8	4	9	4	be	f32			heap_types.spec	20
-member	audio_options_t	selector_x	0x2A	44	4	1	4	be	f32			N3a.tsv	1
-member	audio_options_t	selector_y	0x2E	48	4	1	4	be	f32			N3a.tsv	4
-member	audio_options_t	selector_z	0x32	52	4	1	4	be	f32			N3a.tsv	1
-member	audio_options_t	rows_9_node	0x40	56	2	1	2	be	s16			N1.tsv	1
-member	audio_options_t	rows_9_pos_pos	0x6A	60	4	3	4	be	f32			N1.tsv	3
-member	audio_options_t	rows_10_pos_pos	0xAA	72	4	3	4	be	f32			N1.tsv	3
-member	audio_options_t	rows_11_node	0xC0	84	2	1	2	be	s16			N1.tsv	1
-member	audio_options_t	rows_11_pos_pos	0xEA	88	4	3	4	be	f32			N1.tsv	3
-member	audio_options_t	rows_built	0xFA	100	4	1	4	be	s32			N3a.tsv	4
-member	audio_options_t	snap	0xFE	104	4	1	4	be	s32			N1.tsv	6
-member	audio_options_t	speed_scale	0x102	108	4	1	4	be	f32			N3a.tsv	5
-member	audio_options_t	open	0x172	112	1	1	1	be	s8			N1.tsv	6
-member	audio_options_t	blit	0x176	120	4	1	4	be	ptr	Blit		heap_types.spec	20
-member	audio_options_t	boxes_created	0x17A	128	1	1	1	be	s8			N3a.tsv	3
-member	audio_options_t	selected_row	0x17E	132	4	1	4	be	s32			N3a.tsv	12
-member	audio_options_t	leave_state	0x182	136	4	1	4	be	s32			N1.tsv	3
-member	audio_options_t	song	0x186	140	4	1	4	be	s32			N3a.tsv	17
-member	audio_options_t	current_song	0x18A	144	4	1	4	be	s32			N3a.tsv	1
-member	audio_options_t	title_box	0x18E	152	4	1	4	be	ptr	UiBox		N3a.tsv	4
-member	audio_options_t	controller_flag	0x192	160	1	1	1	be	s8			N3a.tsv	5
-member	audio_options_t	layout_x	0x196	164	4	1	4	be	s32			N1.tsv	4
-member	audio_options_t	layout_width	0x19A	168	4	1	4	be	s32			N1.tsv	3
-member	audio_options_t	layout_height	0x19E	172	4	1	4	be	s32			N1.tsv	2
-member	audio_options_t	layout_value_x	0x1A2	176	4	1	4	be	s32			N1.tsv	2
+member	audio_options_t	rows_built	0xFA	0	4	1	4	be	s32			N3a.tsv	4
+member	audio_options_t	snap	0xFE	4	4	1	4	be	s32			N1.tsv	6
+member	audio_options_t	speed_scale	0x102	8	4	1	4	be	f32			N3a.tsv	5
+member	audio_options_t	open	0x172	12	1	1	1	be	s8			N1.tsv	6
+member	audio_options_t	blit	0x176	16	4	1	4	be	ptr	Blit		heap_types.spec	20
+member	audio_options_t	boxes_created	0x17A	24	1	1	1	be	s8			N3a.tsv	3
+member	audio_options_t	selected_row	0x17E	28	4	1	4	be	s32			N3a.tsv	12
+member	audio_options_t	leave_state	0x182	32	4	1	4	be	s32			N1.tsv	3
+member	audio_options_t	song	0x186	36	4	1	4	be	s32			N3a.tsv	17
+member	audio_options_t	current_song	0x18A	40	4	1	4	be	s32			N3a.tsv	1
+member	audio_options_t	title_box	0x18E	48	4	1	4	be	ptr	UiBox		N3a.tsv	4
+member	audio_options_t	controller_flag	0x192	56	1	1	1	be	s8			N3a.tsv	5
+member	audio_options_t	layout_x	0x196	60	4	1	4	be	s32			N1.tsv	4
+member	audio_options_t	layout_width	0x19A	64	4	1	4	be	s32			N1.tsv	3
+member	audio_options_t	layout_height	0x19E	68	4	1	4	be	s32			N1.tsv	2
+member	audio_options_t	layout_value_x	0x1A2	72	4	1	4	be	s32			N1.tsv	2
 member	finish_cam_t	circle_clock	0x0	0	4	1	4	be	f32			N2.tsv	5
 member	finished_t	controller	0x0	0	1	1	1	be	s8			decomp struct field C97Input.controller (port generator comment)	8
 member	cam_y_damp_misc_t	acc_elasticity2	0x0	0	4	1	4	be	f32				1

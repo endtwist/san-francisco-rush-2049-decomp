@@ -4,8 +4,8 @@
  * Sends sound command 1 and, when the page is open, frees the scene node of each of its twelve records, clears the sound handles and, outside the front-end states, the
  * box; clears the open flag and removes the page's blit (RemoveBlit) and ambient sounds.
  *
- * Native: the command is a SndCmdSlot taken from the sound command pool; the page's records are audio_options_row_data[0..7] and, where the model keeps audio_options
- * and audio_options_hi, rows 8 to 11 (row_handle below); the page's blit is the typed pointer audio_options.blit. The command lock and the sound thread's queue are
+ * Native: the command is a SndCmdSlot taken from the sound command pool; the page's records are audio_options_row_data[0..11]; the page's blit is the typed
+ * pointer audio_options.blit. The command lock and the sound thread's queue are
  * platform calls.
  *
  * ROM: 0x800D6698 (296 bytes)
@@ -23,47 +23,15 @@ void pp_view_frame_quads_free(void);
 #define PAGE_ROWS 12
 #define HANDLE_NONE (-1)
 
-/* The scene-node handle of row k of the page. Rows 0 to 7 are audio_options_row_data[k].handle. Rows 8 to 11 straddle the start of the model's audio_options,
- * so the model holds their handle in two places: the high half in audio_options_hi and the low half in audio_options (row 10's whole handle is
- * audio_options_hi.rows_10_node). */
+/* the scene-node handle of row k of the page */
 static s32 row_handle(s32 k)
 {
-    switch (k) {
-    case 8:
-        return (s32)(((u32)audio_options_hi.rows_8_node_hi << 16) | (u16)audio_options.rows_8_node);
-    case 9:
-        return (s32)(((u32)audio_options_hi.rows_9_node_hi << 16) | (u16)audio_options.rows_9_node);
-    case 10:
-        return audio_options_hi.rows_10_node;
-    case 11:
-        return (s32)(((u32)audio_options_hi.rows_11_node_hi << 16) | (u16)audio_options.rows_11_node);
-    default:
-        return NAT_AT(audio_options_row_data, k).handle;
-    }
+    return NAT_AT(audio_options_row_data, k).handle;
 }
 
 static void row_handle_clear(s32 k)
 {
-    switch (k) {
-    case 8:
-        audio_options_hi.rows_8_node_hi = 0xFFFF;
-        audio_options.rows_8_node = -1;
-        break;
-    case 9:
-        audio_options_hi.rows_9_node_hi = 0xFFFF;
-        audio_options.rows_9_node = -1;
-        break;
-    case 10:
-        audio_options_hi.rows_10_node = HANDLE_NONE;
-        break;
-    case 11:
-        audio_options_hi.rows_11_node_hi = 0xFFFF;
-        audio_options.rows_11_node = -1;
-        break;
-    default:
-        NAT_AT(audio_options_row_data, k).handle = HANDLE_NONE;
-        break;
-    }
+    NAT_AT(audio_options_row_data, k).handle = HANDLE_NONE;
 }
 
 void pp_audio_options_exit(void)
