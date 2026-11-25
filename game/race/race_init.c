@@ -10,11 +10,13 @@
  * ROM: 0x800EC2F8 (1564 bytes)
  * Native: the part a car takes from the tables of the model is part_table (row 0 the default of the car, rows 1 to 4 what a local player chose, the
  * fifth table is car_tex_index); the bounds of a body are bounds[]; the input struct of a car is players[i]; the AI schedule words are ai_sched_row and
- * track_state_block.sched_row. race_record_init and car_slots_clear are direct calls.
+ * track_state_block.sched_row; the record a slot clears is game_car[i] and the 21 scene-node slots of the car (car_slot_table), which the original holds
+ * inside the record. race_record_init and car_slots_clear are direct calls.
  *
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
+#include "render/car_native.h"   /* car_slot_table: the 21 scene-node slots of a car record */
 
 void pp_race_record_init(Car *car, CarData *rec);
 void car_slots_clear(s32 car);
@@ -96,6 +98,7 @@ static void init_slot(s32 i)
     memset(car, 0, sizeof *car);
     car->fastin_modeltime = keep;
     memset(rec, 0, sizeof *rec);
+    memset(car_slot_table(i), 0, CAR_SLOT_COUNT * sizeof(CarSlot));   /* the slots are bytes 272 .. 775 of the original's record */
 
     car->s7CA = (s16)(slot->kind == KIND_DRONE);
     car->tires = car_spec_table[0].spec;
