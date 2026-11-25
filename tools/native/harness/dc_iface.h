@@ -33,6 +33,8 @@ void dc_native_export_final(u8 *rdram, u8 *scratch);
  * of a callee that the native function called through the registry. The default exports, patches the image and
  * imports again. */
 void dc_native_patch(const u32 *phys, const u32 *val, int n);
+/* the native pointer a recorded result word of an answered callee stands for: a pointer to a record of type `type` (a struct name of the model) */
+u64 dc_native_answer_ptr(const char *type, u32 w);
 /* a word a callee wrote into a local of the converted function (the function passed the local's pseudo address; nat_local_addr): the word at the
  * pseudo address n64 becomes val (the bits of the original's word) */
 void dc_native_poke_local(u32 n64, u32 val);

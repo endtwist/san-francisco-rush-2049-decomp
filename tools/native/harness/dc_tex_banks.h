@@ -75,7 +75,7 @@ static inline NlTexture *dc_texture_array_make(u32 n64, s32 count, const char *w
 /* The banks: the array a bank names now (the state import left a token) and the one the call makes it name (a loader the replay answers from its recorded words
  * changes the word: the pointer then lands in the array made here). A bank whose count word the call did not read still holds the page textures a font refresh
  * lists (at most 4) or the textures a polygon record names by index (`unread` entries); a count word that is zero is a bank a pointer into it (first + i) still has
- * the record stride of the directory of (`zero` entries; none when `zero` is 0: such a bank is left alone). Entries the call did not read are zero. `what` is
+ * the record stride of the directory of (`zero` entries; a bank of zero count is left alone when `zero` is 0, and is as long as the 1024 records an id can index, as far as the next bank, when `zero` is negative). Entries the call did not read are zero. `what` is
  * the label of the host array in the address map ("map": the bank only maps pointers, the entries' bytes stay the image's words, which a function that reads them
  * from the image sees). */
 static inline void dc_texture_banks_prepare_n(s32 unread, s32 zero, const char *what)
@@ -90,10 +90,32 @@ static inline void dc_texture_banks_prepare_n(s32 unread, s32 zero, const char *
             continue;
         if (count == 0 && zero == 0)
             continue;
-        if (count == 0)
+        if (count == 0 && zero < 0) {
+            /* a bank whose count word the recorded call did not touch (the call only takes the address of a record, or reaches a record by a pointer into the bank): the
+             * records the call can name are the 1024 an id can index, as far as the next bank starts */
+            unsigned other;
+            u32 n64;
+
+            if (texture_tabs[slot].first == NULL)
+                continue;
+            n64 = nat_map_n64(texture_tabs[slot].first);
+            count = 1024;
+            for (other = 0; other < sizeof texture_tabs / sizeof texture_tabs[0]; other++) {
+                u32 on64;
+
+                if (other == slot || texture_tabs[other].first == NULL)
+                    continue;
+                on64 = nat_map_n64(texture_tabs[other].first);
+                if (on64 > n64 && (s32)((on64 - n64) / DC_TEXTURE_ENTRY_N64) < count)
+                    count = (s32)((on64 - n64) / DC_TEXTURE_ENTRY_N64);
+            }
+            if (count <= 0)
+                continue;
+        } else if (count == 0) {
             count = zero;
-        else if (count < 4 && count < unread)
+        } else if (count < 4 && count < unread) {
             count = unread;
+        }
         if (texture_tabs[slot].first != NULL && nat_obj_n64(texture_tabs[slot].first) == 0)
             texture_tabs[slot].first = dc_texture_array_make(nat_map_n64(texture_tabs[slot].first), count, what);
         if (dc_case_exit_word(nat_map_n64(&texture_tabs[slot].first), &exit_first) && exit_first != 0 && exit_first != 0xFFFFFFFFu)
@@ -104,7 +126,7 @@ static inline void dc_texture_banks_prepare_n(s32 unread, s32 zero, const char *
 /* the banks of a call that only looks textures up */
 static inline void dc_texture_banks_prepare(void)
 {
-    dc_texture_banks_prepare_n(4, 256, "dc texture bank");
+    dc_texture_banks_prepare_n(4, -1, "dc texture bank");
 }
 
 /* the banks of a call that sets textures on polygon records by index (poly_record_set): the entries are indexed past the first few, so a bank of unread count

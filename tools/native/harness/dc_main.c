@@ -210,6 +210,7 @@ void dc_assume_word(u32 n64, u32 v)
 __attribute__((weak)) void dc_native_prepare(const u32 *w, u32 nw, const char *objects) { (void)w; (void)nw; (void)objects; }
 __attribute__((weak)) void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 nw) { (void)rdram; (void)scratch; (void)w; (void)nw; }
 static const char *g_objects = "";      /* --objects NAME,ROOT.MEMBER,...: pointers whose objects the state module makes (dc_iface.h) */
+__attribute__((weak)) u64 dc_native_answer_ptr(const char *type, u32 w) { (void)type; return w; }
 __attribute__((weak)) void dc_native_poke_local(u32 n64, u32 val) { (void)n64; (void)val; }
 __attribute__((weak)) void dc_native_export_final(u8 *rdram, u8 *scratch) { (void)rdram; (void)scratch; }
 __attribute__((weak)) void *dc_native_ptr(u32 n64) { return (void *)(uintptr_t)n64; }
@@ -256,7 +257,8 @@ static void parse_direct(const char *s)
         s = e;
     }
 }
-static int is_direct(u32 a) { for (int i = 0; i < g_ndirect; i++) if (g_direct[i] == a) return 1; return 0; }
+static int dc_has_stub(u32 a);
+static int is_direct(u32 a) { if (dc_has_stub(a)) return 0; for (int i = 0; i < g_ndirect; i++) if (g_direct[i] == a) return 1; return 0; }
 static void skip_direct(u32 want)       /* leave the recorded direct callees that come before the next call (want: 0 = to the end) */
 {
     while (next_kid < cur->nk && is_direct(cur->kid[next_kid].addr) && cur->kid[next_kid].addr != want) next_kid++;
@@ -269,12 +271,18 @@ static void skip_direct(u32 want)       /* leave the recorded direct callees tha
 /* --answer ADDR,...: callees the function under test makes through a trampoline that are not run: a loader, a heap or a file read whose effect the state of the
  * case cannot reproduce. Their recorded call is checked like any other (address and order), the words the recorded call changed are applied to the native state and
  * the recorded result is returned (dc-answer in tools/native/dc_headers.tsv). Not applied to the reference run of --perturb. */
-static u32 g_ans[64]; static int g_nans;
+static u32 g_ans[64]; static char g_ans_type[64][48]; static int g_nans;      /* g_ans_type: the record type a pointer result names ("" for a number) */
 static void parse_answer(const char *s)
 {
-    while (*s && g_nans < 64) { char *e; g_ans[g_nans++] = (u32)strtoul(s, &e, 16); s = *e == ',' ? e + 1 : e; if (e == s && *s) break; }
+    while (*s && g_nans < 64) {
+        char *e; g_ans[g_nans] = (u32)strtoul(s, &e, 16); g_ans_type[g_nans][0] = 0;
+        if (*e == '=') { size_t n = strcspn(e + 1, ","); if (n >= sizeof g_ans_type[0]) n = sizeof g_ans_type[0] - 1; memcpy(g_ans_type[g_nans], e + 1, n); g_ans_type[g_nans][n] = 0; e += 1 + strcspn(e + 1, ","); }
+        g_nans++;
+        s = *e == ',' ? e + 1 : e; if (e == s && *s) break;
+    }
 }
 static int is_answer(u32 a) { for (int i = 0; i < g_nans; i++) if (g_ans[i] == a) return 1; return 0; }
+static const char *answer_type(u32 a) { for (int i = 0; i < g_nans; i++) if (g_ans[i] == a) return g_ans_type[i]; return ""; }
 static const DChild *g_answered;
 /* --answer-ptr ADDR,...: answered callees (as --answer) whose result is a native pointer: the recorded result is the N64 address of the record, and the pointer the
  * caller gets is the host pointer the address map has for it (dc_native_host; dc-answer-ptr in tools/native/dc_headers.tsv) */
@@ -295,33 +303,47 @@ static void parse_answer_bytes(const char *s)
 static int is_answer_bytes(u32 a) { for (int i = 0; i < g_nansb; i++) if (g_ansb[i] == a) return 1; return 0; }
 __attribute__((weak)) void *dc_native_bytes(u32 n64) { return (void *)(uintptr_t)n64; }
 static int g_answered_bytes;
+/* A callee's recorded words applied to the native state (the callee was not run: answered, or replayed). The members take them (dc_native_patch); the bytes no member holds (padding, a
+ * halfword the model has no member for) live only in the image the state is exported over, so the words go there too. */
+static void apply_patch(const u32 *ph, const u32 *va, int n)
+{
+    dc_native_patch(ph, va, n);
+    if (!dc_native_identity)
+        for (int i = 0; i < n; i++) poke_word(gc_rdram, pp_scratch, ph[i], va[i]);
+}
+
 
 /* the trampoline of an answered callee: the recorded result into the saved result registers (integer pair, then the first float register) */
 void dc_stub_result(u64 *iregs, u64 *fregs)
 {
     const DChild *d = g_answered;
-    u64 argv[8];
     if (!d) return;
-    memcpy(argv, iregs, sizeof argv);
-    iregs[0] = g_answered_bytes ? (u64)(uintptr_t)dc_native_bytes((u32)d->ri) : (g_answered_ptr && d->ri) ? (u64)(uintptr_t)dc_native_host((u32)d->ri) : d->ri; iregs[1] = d->ri2;
-    /* a recorded result that is an RDRAM address (the blit NewMultiBlit made, a node a loader returned) is the pointer the native code holds: the object of the
-     * model at that address (a token where the address is no member boundary, which the export gives back as the same word) */
-    if (!g_answered_bytes && !g_answered_ptr && !dc_native_identity && d->ri >= 0x80000000u && d->ri < 0x80800000u)
-        iregs[0] = (u64)(uintptr_t)dc_native_result_ptr(d->ri);
-    fregs[0] = d->rd ? d->rd : (u64)d->rf;
-    /* a word the recorded callee wrote through a pointer argument into a local of the original's frame (an out parameter: sndConvertMs(&time)): the native argument
-     * is a pointer to the native local, so the word is stored there (the callee is not run; dc_callee_enter skips the frame words for the state) */
-    for (u32 i = 0; i < d->nchg; i++) {
-        u32 p = d->chg[2 * i];
-        if (p < GC_RDRAM_SIZE || (p & 3)) continue;
-        for (u32 k = 0; k < d->nargs && k < 8; k++) {
-            u32 ap = (u32)d->a[k].bits & 0x1FFFFFFFu;
-            if (d->a[k].k == 'i' && ap >= GC_RDRAM_SIZE && ap <= p && p - ap < 64 && argv[k] > 0x10000u) {
-                *(u32 *)(uintptr_t)(argv[k] + (p - ap)) = d->chg[2 * i + 1];
-                break;
+    /* the words the recorded call wrote into the original's emulated frame (a local of the caller that the callee was given a pointer to, as vec3_normalize writes the vector in place):
+     * the native code has no such frame, its local is where the pointer argument points, so the words go there (the pointer is the argument whose recorded value names the frame word) */
+    if (!dc_native_identity && d->nchg) {
+        for (u32 i = 0; i < d->nchg; i++) {
+            u32 p = d->chg[2 * i];
+            if (p < GC_RDRAM_SIZE) continue;
+            int ireg = 0;
+            for (u32 k = 0; k < d->nargs && k < PP_MAXARGS; k++) {
+                if (d->a[k].k != 'i') continue;      /* the integer arguments take x0, x1, ... in order */
+                u32 base = (u32)d->a[k].bits & 0x1fffffffu;
+                if (ireg < 8 && arg_is_stack(&d->a[k]) && p >= base && p - base < 512 && (p & 3) == 0 && iregs[ireg] > 0x10000) {
+                    u32 w = d->chg[2 * i + 1];
+                    memcpy((u8 *)(uintptr_t)iregs[ireg] + (p - base), &w, 4);
+                    break;
+                }
+                ireg++;
             }
         }
     }
+    iregs[0] = g_answered_bytes ? (u64)(uintptr_t)dc_native_bytes((u32)d->ri) : (g_answered_ptr && d->ri) ? (u64)(uintptr_t)dc_native_host((u32)d->ri) : d->ri; iregs[1] = d->ri2;
+    /* a recorded result that is an RDRAM address (the blit NewMultiBlit made, a node a loader returned) is the pointer the native code holds: the object of the
+     * model at that address (a token where the address is no member boundary, which the export gives back as the same word) */
+    if (!g_answered_bytes && !g_answered_ptr && !*answer_type(d->addr) && !dc_native_identity && d->ri >= 0x80000000u && d->ri < 0x80800000u)
+        iregs[0] = (u64)(uintptr_t)dc_native_result_ptr(d->ri);
+    if (*answer_type(d->addr) && !dc_native_identity) iregs[0] = dc_native_answer_ptr(answer_type(d->addr), d->ri);      /* a pointer result: the native object of the recorded address */
+    fregs[0] = d->rd ? d->rd : (u64)d->rf;
 }
 
 static int g_callee_depth;
@@ -344,7 +366,7 @@ int dc_callee_enter(u32 addr)
             ph[np] = p; va[np] = d->chg[2 * i + 1]; np++;
         }
         if (getenv("DC_ANS_TRACE")) { fprintf(stderr, "answer 0x%08X: %u words", addr, np); for (u32 q = 0; q < np && q < 12; q++) fprintf(stderr, " %05X=%08X", ph[q], va[q]); fprintf(stderr, "\n"); }   /* DC_ANS_TRACE=1: what an answered callee applies */
-        if (np) dc_native_patch(ph, va, (int)np);
+        if (np) apply_patch(ph, va, (int)np);
         free(ph); free(va);
         g_answered = d;
         g_answered_ptr = is_answer_ptr(addr);
@@ -356,6 +378,57 @@ int dc_callee_enter(u32 addr)
 void dc_callee_leave(void) { if (g_callee_depth > 0) g_callee_depth--; }
 
 static int g_inl_depth;      /* > 0 while the reference of --perturb runs an inline callee: the registry calls it makes run for real */
+
+/* Answered callbacks (dc-answer of an address that a member of the state holds as a function pointer, not a call the compiled file makes by name: Blit.anim_func and the like).
+ * The state import gives such a member a stub instead of the native function (nat_callback_override, native_ser.c): a call of the stub is checked against the next recorded call
+ * like a trampoline's, the recorded words are applied and the recorded result is returned. Called from inside a real callee (depth > 0), or when no recorded call is left, the stub
+ * runs the native function. Stubs return an integer register; the callbacks that are answered return int. */
+#define DC_NSTUB 32
+typedef void (*DcAnyFn)(void);
+__attribute__((weak)) void nat_callbacks_override_set(DcAnyFn (*of)(u32, DcAnyFn), u32 (*addr_of)(DcAnyFn)) { (void)of; (void)addr_of; }       /* native_ser.c's replaces it */
+static u32 g_stub_addr[DC_NSTUB]; static DcAnyFn g_stub_real[DC_NSTUB]; static int g_nstub;
+static u64 dc_stub_run(int k, u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5)
+{
+    int answered = dc_callee_enter(g_stub_addr[k]);
+    if (answered) {
+        u64 ir[2] = {0, 0}, fr[2] = {0, 0};
+        dc_stub_result(ir, fr);
+        dc_callee_leave();
+        return ir[0];
+    }
+    return ((u64 (*)(u64, u64, u64, u64, u64, u64))g_stub_real[k])(a0, a1, a2, a3, a4, a5);
+}
+#define DC_STUB(k) static u64 dc_stub_##k(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5) { return dc_stub_run(k, a0, a1, a2, a3, a4, a5); }
+DC_STUB(0) DC_STUB(1) DC_STUB(2) DC_STUB(3) DC_STUB(4) DC_STUB(5) DC_STUB(6) DC_STUB(7)
+DC_STUB(8) DC_STUB(9) DC_STUB(10) DC_STUB(11) DC_STUB(12) DC_STUB(13) DC_STUB(14) DC_STUB(15)
+DC_STUB(16) DC_STUB(17) DC_STUB(18) DC_STUB(19) DC_STUB(20) DC_STUB(21) DC_STUB(22) DC_STUB(23)
+DC_STUB(24) DC_STUB(25) DC_STUB(26) DC_STUB(27) DC_STUB(28) DC_STUB(29) DC_STUB(30) DC_STUB(31)
+static DcAnyFn const g_stub_fn[DC_NSTUB] = {
+    (DcAnyFn)dc_stub_0, (DcAnyFn)dc_stub_1, (DcAnyFn)dc_stub_2, (DcAnyFn)dc_stub_3, (DcAnyFn)dc_stub_4, (DcAnyFn)dc_stub_5, (DcAnyFn)dc_stub_6, (DcAnyFn)dc_stub_7,
+    (DcAnyFn)dc_stub_8, (DcAnyFn)dc_stub_9, (DcAnyFn)dc_stub_10, (DcAnyFn)dc_stub_11, (DcAnyFn)dc_stub_12, (DcAnyFn)dc_stub_13, (DcAnyFn)dc_stub_14, (DcAnyFn)dc_stub_15,
+    (DcAnyFn)dc_stub_16, (DcAnyFn)dc_stub_17, (DcAnyFn)dc_stub_18, (DcAnyFn)dc_stub_19, (DcAnyFn)dc_stub_20, (DcAnyFn)dc_stub_21, (DcAnyFn)dc_stub_22, (DcAnyFn)dc_stub_23,
+    (DcAnyFn)dc_stub_24, (DcAnyFn)dc_stub_25, (DcAnyFn)dc_stub_26, (DcAnyFn)dc_stub_27, (DcAnyFn)dc_stub_28, (DcAnyFn)dc_stub_29, (DcAnyFn)dc_stub_30, (DcAnyFn)dc_stub_31,
+};
+static int dc_has_stub(u32 a) { for (int i = 0; i < g_nstub; i++) if (g_stub_addr[i] == a) return 1; return 0; }
+static DcAnyFn dc_callback_override(u32 addr, DcAnyFn real)
+{
+    if (g_perturb_run || !is_answer(addr)) return NULL;
+    for (int i = 0; i < g_nstub; i++) if (g_stub_addr[i] == addr) return g_stub_fn[i];
+    if (g_nstub >= DC_NSTUB) return NULL;
+    g_stub_addr[g_nstub] = addr; g_stub_real[g_nstub] = real;
+    return g_stub_fn[g_nstub++];
+}
+static u32 dc_callback_addr_override(DcAnyFn fn)
+{
+    for (int i = 0; i < g_nstub; i++) if (g_stub_fn[i] == fn) return g_stub_addr[i];
+    return 0;
+}
+/* the answered addresses that members of the state hold as function pointers get their stubs when the state import makes them (called once the options are parsed) */
+static void install_callback_stubs(void)
+{
+    if (!g_nans || dc_native_identity) return;
+    nat_callbacks_override_set(dc_callback_override, dc_callback_addr_override);
+}
 
 /* the harness's pp_unported_call: every call the function under test makes lands here (pp_prefer_ports = 0) */
 PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args)
@@ -441,7 +514,7 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
             }
             ph[np] = p; va[np] = v; np++;
         }
-        if (np) dc_native_patch(ph, va, (int)np);
+        if (np) apply_patch(ph, va, (int)np);
         free(ph); free(va);
     }
     r.i = d->ri; r.i2 = d->ri2; memcpy(&r.f, &d->rf, 4); memcpy(&r.d, &d->rd, 8);
@@ -862,8 +935,9 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
             pid_t pid = fork();
             if (pid == 0) {
                 signal(SIGALRM, on_alarm); alarm((unsigned)secs);
-                int fd = open("/dev/null", 1); dup2(fd, 3);
+                int fd = open(getenv("DC_PERTURB_DEBUG") ? "/dev/stderr" : "/dev/null", 1); dup2(fd, 3);       /* DC_PERTURB_DEBUG=1: why a variant was dropped */
                 int bad = run_case(&v);
+                if (bad && getenv("DC_PERTURB_DEBUG")) fprintf(stderr, "DROP variant %d of case %d: %s\n", n, i, why);
                 /* A write through a null-derived address (the exception vector page, 0x80000000..0x800003FF: g_cache_exception_vector) that the
                  * recorded case did not make is an out-of-domain variant, not a behaviour: the native code cannot write through a null
                  * pointer. The variant is dropped when the reference changed a word of the page the seed case did not touch. */
@@ -930,6 +1004,7 @@ int main(int argc, char **argv)
         else if (nfiles < 4096) files[nfiles++] = argv[i];
     }
     if (getenv("DC_PARK")) g_park = 1;
+    install_callback_stubs();
     if (!want) { fprintf(stderr, "usage: dc_bin [-v] [-x] [-t SECONDS_PER_CASE] [-n MAXCASES] --fn 0xADDR FILE.dcc ...   (-t is the time limit of one case, not a thread count)\n"); return 2; }
     g_info = dc_find(want);
     if (!g_info) { fprintf(stderr, "dc: no registry entry for 0x%08X in this build\n", want); return 2; }

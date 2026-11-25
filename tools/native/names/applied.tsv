@@ -1254,3 +1254,11 @@ field	unk_80156CE0_t.unk_8	radar_on
 field	unk_80156CE0_t.unk_C	frame_buffer_0
 field	video_options_t.adjust_on_1B8	countdown_box_on
 field	video_options_t.adjust_on_1BB	confirm_box_on_flags
+field	Car.TIRERWR_0_y_248	TIRERWR_0_y
+field	Car.TIRERWR_1_x_250	TIRERWR_1_x
+field	Car.TIRERWR_1_z_258	TIRERWR_1_z
+field	Car.TIRERWR_2_y_260	TIRERWR_2_y
+field	Car.TIRERWR_3_x_268	TIRERWR_3_x
+field	Car.BODYRWR_0_y_278	BODYRWR_0_y
+field	Car.BODYRWR_1_x_280	BODYRWR_1_x
+field	Car.BODYRWR_1_z_288	BODYRWR_1_z

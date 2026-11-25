@@ -47,16 +47,35 @@ static inline int ptrlike(u8 kind) { return kind == NAT_PTR || kind == NAT_FN; }
 static inline size_t host_size_of(const NatMember *m) { return ptrlike(m->kind) ? sizeof(void *) : (m->kind == NAT_BYTES ? 1 : m->width); }
 
 /* ------------------------------------------------------------------------------------------------- function pointers (nat_callbacks.c) */
+/* the harness (tools/native/harness/dc_main.c) answers a callback from the recording: the function pointer a member gets for the ROM address (given the native one), and the address of such a pointer */
+static NatAnyFn (*nat_callback_override)(u32 rom_addr, NatAnyFn real);
+static u32 (*nat_callback_addr_override)(NatAnyFn fn);
+void nat_callbacks_override_set(NatAnyFn (*of)(u32 rom_addr, NatAnyFn real), u32 (*addr_of)(NatAnyFn fn))
+{
+    nat_callback_override = of;
+    nat_callback_addr_override = addr_of;
+}
+
 NatAnyFn nat_callback_of(u32 rom_addr)
 {
+    NatAnyFn real = NULL;
+
     for (unsigned i = 0; i < nat_ncallbacks; i++)
-        if (nat_callbacks[i].addr == rom_addr) return nat_callbacks[i].fn;
-    return NULL;
+        if (nat_callbacks[i].addr == rom_addr) { real = nat_callbacks[i].fn; break; }
+    if (real && nat_callback_override) {
+        NatAnyFn o = nat_callback_override(rom_addr, real);
+        if (o) return o;
+    }
+    return real;
 }
 
 u32 nat_callback_addr(NatAnyFn fn)
 {
     if (!fn) return 0;
+    if (nat_callback_addr_override) {
+        u32 a = nat_callback_addr_override(fn);
+        if (a) return a;
+    }
     for (unsigned i = 0; i < nat_ncallbacks; i++)
         if (nat_callbacks[i].fn == fn) return nat_callbacks[i].addr;
     return 0;
@@ -711,6 +730,7 @@ static void *dorm_take(s32 sid, u32 n64)
     return NULL;
 }
 
+static u8 peek_byte(u32 pa);
 static void mem_read_bytes(u32 phys, u8 *dst, u32 len);          /* live mode: the bytes the game would read (members, runs, residue) */
 static void own_mark(u32 phys, u32 len);
 
@@ -759,6 +779,10 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
         u8 *live = NULL;
         if (pre_live) live = pre_live;
         else if (g_live && g_snap) { live = malloc(full ? full : 1); mem_read_bytes(phys, live, full); }       /* the members read the whole span, the claim may be shorter */
+        else if (g_snap) {                             /* the harness (not live): the bytes as the members hold them now, not as the import read them (a member the function wrote before it made the object) */
+            live = malloc(full ? full : 1);
+            for (u32 i = 0; i < full; i++) live[i] = peek_byte(phys + i);
+        }
         u8 *host = (u8 *)dorm_take(sid, n64);          /* a view made earlier is read again in place: the pointers that name it stay good */
         int again = host != NULL;
         if (!again) {
@@ -1070,6 +1094,15 @@ void nat_patch_words(const u32 *phys, const u32 *val, int n)
             for (u32 k = 0; k < g_ncell; k++) if (g_cell[k].phys == pa) g_cell[k].v = val[i];
             if (foreign_find_data(pa)) for (int b = 0; b < 4; b++) patch_byte(pa + (u32)b, (u8)(val[i] >> (24 - 8 * b)));   /* a local of a converted function at the frame's address */
             continue;
+        }
+        {   /* a pointer member that the word covers whole: the pointer is made once from the new word (byte by byte it would be made from the half-patched words in between) */
+            Home h;
+            if (find_home(phys[i], &h) && h.start == phys[i] && ptrlike(h.kind) && !foreign_find_data(phys[i])) {
+                void *q = import_word(h.m, val[i], 0);
+                if (g_snap && phys[i] + 4 <= RDRAM_MAX) pb32(g_snap + phys[i], val[i]);
+                memcpy(h.host, &q, sizeof q);
+                continue;
+            }
         }
         for (int b = 0; b < 4; b++) patch_byte(phys[i] + (u32)b, (u8)(val[i] >> (24 - 8 * b)));
     }

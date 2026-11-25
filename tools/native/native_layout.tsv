@@ -3147,23 +3147,23 @@ member	Car	lastRWR_x	0x238	576	4	1	4	be	f32			rec rr+ours_game/physics/positions
 member	Car	lastRWR_y	0x23C	580	4	1	4	be	f32			rec rr+ours_game/physics/positions.c	13
 member	Car	lastRWR_z	0x240	584	4	1	4	be	f32			rec rr+ours_game/physics/positions.c	13
 member	Car	TIRERWR_0_x	0x244	588	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	_pad_0x248	0x248	592	1	4	1	be	bytes			prune	0
+member	Car	TIRERWR_0_y	0x248	592	4	1	4	be	f32			prune_keep	1
 member	Car	TIRERWR_0_z	0x24C	596	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	_pad_0x250	0x250	600	1	4	1	be	bytes			prune	0
+member	Car	TIRERWR_1_x	0x250	600	4	1	4	be	f32			prune_keep	1
 member	Car	TIRERWR_1_y	0x254	604	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	_pad_0x258	0x258	608	1	4	1	be	bytes			prune	0
+member	Car	TIRERWR_1_z	0x258	608	4	1	4	be	f32			prune_keep	1
 member	Car	TIRERWR_2_x	0x25C	612	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	_pad_0x260	0x260	616	1	4	1	be	bytes			prune	0
+member	Car	TIRERWR_2_y	0x260	616	4	1	4	be	f32			prune_keep	1
 member	Car	TIRERWR_2_z	0x264	620	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	_pad_0x268	0x268	624	1	4	1	be	bytes			prune	0
+member	Car	TIRERWR_3_x	0x268	624	4	1	4	be	f32			prune_keep	1
 member	Car	TIRERWR_3_y	0x26C	628	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	Car	TIRERWR_3_z	0x270	632	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	Car	BODYRWR_0_x	0x274	636	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	_pad_0x278	0x278	640	1	4	1	be	bytes			prune	0
+member	Car	BODYRWR_0_y	0x278	640	4	1	4	be	f32			prune_keep	1
 member	Car	BODYRWR_0_z	0x27C	644	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	_pad_0x280	0x280	648	1	4	1	be	bytes			prune	0
+member	Car	BODYRWR_1_x	0x280	648	4	1	4	be	f32			prune_keep	1
 member	Car	BODYRWR_1_y	0x284	652	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	_pad_0x288	0x288	656	1	4	1	be	bytes			prune	0
+member	Car	BODYRWR_1_z	0x288	656	4	1	4	be	f32			prune_keep	1
 member	Car	BODYRWR_2_x	0x28C	660	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	Car	BODYRWR_2_y	0x290	664	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	Car	BODYRWR_2_z	0x294	668	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
