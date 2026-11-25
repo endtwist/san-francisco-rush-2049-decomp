@@ -147,7 +147,7 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
 void race_car_reset_check(void)
 {
     RoadView rv;
-    RoadPointV *rpts = nt_get_points(nat_map_n64(route_pts), ROUTE_PTS_N);
+    RoadPointV *rpts = nt_get_points_stride(route_pts, ROUTE_PTS_N, 6u);   /* the points are 6 bytes apart */
 
     nt_road_gather(&rv, 1, road_graph.branch_count);
     pp_race_car_reset_check(&rv, rpts);
