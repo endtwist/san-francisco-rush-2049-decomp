@@ -847,7 +847,6 @@ static int record_touches_low(const char *rf, const DCase *seed)
     return low;
 }
 
-static int cmp_u32(const void *a, const void *b) { u32 x = *(const u32 *)a, y = *(const u32 *)b; return x < y ? -1 : x > y; }
 
 /* Appends the record(s) the reference wrote for a variant to `of`, with the words of the variant that the record lacks added (entry = exit).
  * The reference answers every callee from the recording, so the words a callee read are never touched in its run; the native code runs most callees for real and
