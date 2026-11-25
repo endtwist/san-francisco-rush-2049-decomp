@@ -13,7 +13,7 @@
  * The rows and sequences are the TexAnimRow and TexSequence records tex_anim_init made at the addresses of the track data's lists (20 bytes
  * apart; a list ends at a row with no name or a sequence with no frames), the frames TexItem records (the texture they name and its output word:
  * an image address or the image command's value), the textures NlTexture records of the loaded banks. The palette and the display list of a row
- * are the addresses in its data word, resolved with nat_map_host (the palette) or handed on to tex_dl_scroll_at.
+ * are the addresses in its data word (the palette's entries are read and written in place; the list goes to tex_dl_scroll_at).
  *
  * ROM: 0x800BD2C8 (1884 bytes)
  */
@@ -29,20 +29,10 @@ void tex_dl_set_image_at(u32 addr, u32 value);                                /*
 #define SEQ_SIZE 20u     /* a flipbook sequence of tex_flipbook_table[track] (TexSequence) */
 #define ITEM_SIZE 12u    /* a frame of a sequence (TexItem) */
 
-/* the records tex_anim_init made at the addresses of the track data's lists (nat_obj_at: the object there is returned) */
-static TexAnimRow *row_at(u32 first, s32 k)
+/* record k of a list of `size`-byte records of type `sid` from address `first`: the record tex_anim_init made there (the object at the address) */
+static void *list_record(s32 sid, u32 first, s32 k, u32 size)
 {
-    return (TexAnimRow *)nat_obj_at(NAT_SID_TexAnimRow, first + (u32)k * ROW_SIZE);
-}
-
-static TexSequence *seq_at(u32 first, s32 k)
-{
-    return (TexSequence *)nat_obj_at(NAT_SID_TexSequence, first + (u32)k * SEQ_SIZE);
-}
-
-static TexItem *item_at(const TexSequence *seq, s32 i)
-{
-    return (TexItem *)nat_obj_at(NAT_SID_TexItem, nat_map_n64(seq->items) + (u32)i * ITEM_SIZE);
+    return nat_obj_at(sid, first + (u32)k * size);
 }
 
 #define STATIC_FRAMES static_flipbook_frames   /* the static frame table the first six tracks use (the animation records hold its address) */
@@ -63,7 +53,7 @@ void tex_anim_update(void)
         return;
     first = NAT_AT(tex_anim_table, track_index).row;
     k = 0;
-    pa = first != 0 ? row_at(first, k) : NULL;
+    pa = first != 0 ? (TexAnimRow *)list_record(NAT_SID_TexAnimRow, first, k, ROW_SIZE) : NULL;
     if (pa != NULL && pa->name != NULL) {
         do {
             pa->time = pa->time - tick_dt;
@@ -168,15 +158,17 @@ void tex_anim_update(void)
                     break;
                 }
             }
-            pa = row_at(first, ++k);
+            pa = (TexAnimRow *)list_record(NAT_SID_TexAnimRow, first, ++k, ROW_SIZE);
         } while (pa->name != NULL);
     }
     first = NAT_AT(tex_flipbook_table, track_index).sequence;
     k = 0;
-    oa = first != 0 ? seq_at(first, k) : NULL;
+    oa = first != 0 ? (TexSequence *)list_record(NAT_SID_TexSequence, first, k, SEQ_SIZE) : NULL;
     if (oa != NULL && oa->count != 0) {
         do {
-            if (!(!expansion_pak && track_index >= 0 && track_index < 6 && nat_map_n64(oa->items) == nat_map_n64(&STATIC_FRAMES[0]))) {
+            u32 items = nat_map_n64(oa->items);   /* the frame list's address: TexItem records 12 bytes apart */
+
+            if (!(!expansion_pak && track_index >= 0 && track_index < 6 && items == nat_map_n64(&STATIC_FRAMES[0]))) {
                 oa->time = oa->time - tick_dt;
                 if (oa->time <= 0.0f) {
                     NlTexture *texture;
@@ -194,15 +186,15 @@ void tex_anim_update(void)
                     }
                     /* the texture of frame `maximum` (the one the sequence changes) takes the output of the current frame: its image pointer when
                      * bit 27 of its flags is set, else the image command of its display list */
-                    texture = (NlTexture *)nat_map_host(item_at(oa, oa->maximum)->resource);
-                    frame = item_at(oa, oa->current);
+                    texture = (NlTexture *)nat_map_host(((const TexItem *)list_record(NAT_SID_TexItem, items, oa->maximum, ITEM_SIZE))->resource);
+                    frame = (const TexItem *)list_record(NAT_SID_TexItem, items, oa->current, ITEM_SIZE);
                     if (texture->flags & 134217728)
                         texture->image = (u8 *)nat_map_host(frame->output);
                     else
                         tex_dl_set_image_at(nat_map_n64(texture->image), frame->output);
                 }
             }
-            oa = seq_at(first, ++k);
+            oa = (TexSequence *)list_record(NAT_SID_TexSequence, first, ++k, SEQ_SIZE);
         } while (oa->count != 0);
     }
 }
