@@ -221,7 +221,8 @@ static void parse_direct(const char *s)
         s = e;
     }
 }
-static int is_direct(u32 a) { for (int i = 0; i < g_ndirect; i++) if (g_direct[i] == a) return 1; return 0; }
+static int dc_has_stub(u32 a);
+static int is_direct(u32 a) { if (dc_has_stub(a)) return 0; for (int i = 0; i < g_ndirect; i++) if (g_direct[i] == a) return 1; return 0; }
 static void skip_direct(u32 want)       /* leave the recorded direct callees that come before the next call (want: 0 = to the end) */
 {
     while (next_kid < cur->nk && is_direct(cur->kid[next_kid].addr) && cur->kid[next_kid].addr != want) next_kid++;
@@ -293,6 +294,60 @@ int dc_callee_enter(u32 addr)
     return 0;
 }
 void dc_callee_leave(void) { if (g_callee_depth > 0) g_callee_depth--; }
+
+/* Answered callbacks (dc-answer of an address that a member of the state holds as a function pointer, not a call the compiled file makes by name: Blit.anim_func and the like).
+ * The state import gives such a member a stub instead of the native function (nat_callback_override, native_ser.c): a call of the stub is checked against the next recorded call
+ * like a trampoline's, the recorded words are applied and the recorded result is returned. Called from inside a real callee (depth > 0), or when no recorded call is left, the stub
+ * runs the native function. Stubs return an integer register; the callbacks that are answered return int. */
+#define DC_NSTUB 32
+typedef void (*DcAnyFn)(void);
+__attribute__((weak)) void nat_callbacks_override_set(DcAnyFn (*of)(u32), u32 (*addr_of)(DcAnyFn)) { (void)of; (void)addr_of; }       /* native_ser.c's replaces it */
+extern __attribute__((weak)) DcAnyFn nat_callback_of(u32);
+static u32 g_stub_addr[DC_NSTUB]; static DcAnyFn g_stub_real[DC_NSTUB]; static int g_nstub;
+static u64 dc_stub_run(int k, u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5)
+{
+    int answered = dc_callee_enter(g_stub_addr[k]);
+    if (answered) {
+        u64 ir[2] = {0, 0}, fr[2] = {0, 0};
+        dc_stub_result(ir, fr);
+        dc_callee_leave();
+        return ir[0];
+    }
+    return ((u64 (*)(u64, u64, u64, u64, u64, u64))g_stub_real[k])(a0, a1, a2, a3, a4, a5);
+}
+#define DC_STUB(k) static u64 dc_stub_##k(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5) { return dc_stub_run(k, a0, a1, a2, a3, a4, a5); }
+DC_STUB(0) DC_STUB(1) DC_STUB(2) DC_STUB(3) DC_STUB(4) DC_STUB(5) DC_STUB(6) DC_STUB(7)
+DC_STUB(8) DC_STUB(9) DC_STUB(10) DC_STUB(11) DC_STUB(12) DC_STUB(13) DC_STUB(14) DC_STUB(15)
+DC_STUB(16) DC_STUB(17) DC_STUB(18) DC_STUB(19) DC_STUB(20) DC_STUB(21) DC_STUB(22) DC_STUB(23)
+DC_STUB(24) DC_STUB(25) DC_STUB(26) DC_STUB(27) DC_STUB(28) DC_STUB(29) DC_STUB(30) DC_STUB(31)
+static DcAnyFn const g_stub_fn[DC_NSTUB] = {
+    (DcAnyFn)dc_stub_0, (DcAnyFn)dc_stub_1, (DcAnyFn)dc_stub_2, (DcAnyFn)dc_stub_3, (DcAnyFn)dc_stub_4, (DcAnyFn)dc_stub_5, (DcAnyFn)dc_stub_6, (DcAnyFn)dc_stub_7,
+    (DcAnyFn)dc_stub_8, (DcAnyFn)dc_stub_9, (DcAnyFn)dc_stub_10, (DcAnyFn)dc_stub_11, (DcAnyFn)dc_stub_12, (DcAnyFn)dc_stub_13, (DcAnyFn)dc_stub_14, (DcAnyFn)dc_stub_15,
+    (DcAnyFn)dc_stub_16, (DcAnyFn)dc_stub_17, (DcAnyFn)dc_stub_18, (DcAnyFn)dc_stub_19, (DcAnyFn)dc_stub_20, (DcAnyFn)dc_stub_21, (DcAnyFn)dc_stub_22, (DcAnyFn)dc_stub_23,
+    (DcAnyFn)dc_stub_24, (DcAnyFn)dc_stub_25, (DcAnyFn)dc_stub_26, (DcAnyFn)dc_stub_27, (DcAnyFn)dc_stub_28, (DcAnyFn)dc_stub_29, (DcAnyFn)dc_stub_30, (DcAnyFn)dc_stub_31,
+};
+static int dc_has_stub(u32 a) { for (int i = 0; i < g_nstub; i++) if (g_stub_addr[i] == a) return 1; return 0; }
+static DcAnyFn dc_callback_override(u32 addr)
+{
+    for (int i = 0; i < g_nstub; i++) if (g_stub_addr[i] == addr && !g_perturb_run) return g_stub_fn[i];
+    return NULL;
+}
+static u32 dc_callback_addr_override(DcAnyFn fn)
+{
+    for (int i = 0; i < g_nstub; i++) if (g_stub_fn[i] == fn) return g_stub_addr[i];
+    return 0;
+}
+/* the answered addresses that are callbacks of the state get their stubs (called once the options are parsed) */
+static void install_callback_stubs(void)
+{
+    if (nat_callback_of == NULL || dc_native_identity) return;
+    for (int i = 0; i < g_nans && g_nstub < DC_NSTUB; i++) {
+        DcAnyFn real = nat_callback_of(g_ans[i]);
+        if (!real) continue;
+        g_stub_addr[g_nstub] = g_ans[i]; g_stub_real[g_nstub] = real; g_nstub++;
+    }
+    if (g_nstub) nat_callbacks_override_set(dc_callback_override, dc_callback_addr_override);
+}
 
 /* the harness's pp_unported_call: every call the function under test makes lands here (pp_prefer_ports = 0) */
 PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args)
@@ -771,6 +826,7 @@ int main(int argc, char **argv)
         else if (nfiles < 4096) files[nfiles++] = argv[i];
     }
     if (getenv("DC_PARK")) g_park = 1;
+    install_callback_stubs();
     if (!want) { fprintf(stderr, "usage: dc_bin [-v] [-x] [-t SECONDS_PER_CASE] [-n MAXCASES] --fn 0xADDR FILE.dcc ...   (-t is the time limit of one case, not a thread count)\n"); return 2; }
     g_info = dc_find(want);
     if (!g_info) { fprintf(stderr, "dc: no registry entry for 0x%08X in this build\n", want); return 2; }
