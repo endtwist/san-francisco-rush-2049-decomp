@@ -321,7 +321,7 @@ u8 car_paint_green[52];
 s8 car_variant_idx[13];
 s8 car_paint_blue[52];
 CarTuning car_tunes[3];
-tune_table_t tune_table[2];
+tune_table_t tune_table[3];
 f32 track_time_limit[6];
 s32 place_points[6];
 circuit_mode_t circuit_mode[4];
@@ -27454,13 +27454,13 @@ _Static_assert(sizeof(audio_options_hi_t) == 120, "audio_options_hi_t size");
 _Static_assert(offsetof(audio_options_hi_t, rows_8_node_hi) == 0, "audio_options_hi_t.rows_8_node_hi");
 _Static_assert(offsetof(audio_options_hi_t, rows_9_node_hi) == 2, "audio_options_hi_t.rows_9_node_hi");
 _Static_assert(offsetof(audio_options_hi_t, rows_9_mat) == 4, "audio_options_hi_t.rows_9_mat");
-_Static_assert(offsetof(audio_options_hi_t, _pad_0x4C) == 8, "audio_options_hi_t._pad_0x4C");
+_Static_assert(offsetof(audio_options_hi_t, rows_9_mat_rest) == 8, "audio_options_hi_t.rows_9_mat_rest");
 _Static_assert(offsetof(audio_options_hi_t, rows_10_node) == 40, "audio_options_hi_t.rows_10_node");
 _Static_assert(offsetof(audio_options_hi_t, rows_10_mat) == 44, "audio_options_hi_t.rows_10_mat");
-_Static_assert(offsetof(audio_options_hi_t, _pad_0x8C) == 48, "audio_options_hi_t._pad_0x8C");
+_Static_assert(offsetof(audio_options_hi_t, rows_10_mat_rest) == 48, "audio_options_hi_t.rows_10_mat_rest");
 _Static_assert(offsetof(audio_options_hi_t, rows_11_node_hi) == 80, "audio_options_hi_t.rows_11_node_hi");
 _Static_assert(offsetof(audio_options_hi_t, rows_11_mat) == 84, "audio_options_hi_t.rows_11_mat");
-_Static_assert(offsetof(audio_options_hi_t, _pad_0xCC) == 88, "audio_options_hi_t._pad_0xCC");
+_Static_assert(offsetof(audio_options_hi_t, rows_11_mat_rest) == 88, "audio_options_hi_t.rows_11_mat_rest");
 _Static_assert(sizeof(attract_run_state_t) == 36, "attract_run_state_t size");
 _Static_assert(offsetof(attract_run_state_t, countdown_color) == 0, "attract_run_state_t.countdown_color");
 _Static_assert(offsetof(attract_run_state_t, _pad_0x5) == 4, "attract_run_state_t._pad_0x5");
@@ -52250,13 +52250,13 @@ const NatMember nat_members[] = {
     { 0, offsetof(audio_options_hi_t, rows_8_node_hi), 1, 2, 3, 2, -1, "rows_8_node_hi", 0 },
     { 64, offsetof(audio_options_hi_t, rows_9_node_hi), 1, 2, 3, 2, -1, "rows_9_node_hi", 0 },
     { 72, offsetof(audio_options_hi_t, rows_9_mat), 1, 4, 8, 4, -1, "rows_9_mat", 0 },
-    { 76, offsetof(audio_options_hi_t, _pad_0x4C), 32, 1, 11, 1, -1, "_pad_0x4C", 0 },
+    { 76, offsetof(audio_options_hi_t, rows_9_mat_rest), 8, 4, 8, 4, -1, "rows_9_mat_rest", 0 },
     { 128, offsetof(audio_options_hi_t, rows_10_node), 1, 4, 4, 4, -1, "rows_10_node", 0 },
     { 136, offsetof(audio_options_hi_t, rows_10_mat), 1, 4, 8, 4, -1, "rows_10_mat", 0 },
-    { 140, offsetof(audio_options_hi_t, _pad_0x8C), 32, 1, 11, 1, -1, "_pad_0x8C", 0 },
+    { 140, offsetof(audio_options_hi_t, rows_10_mat_rest), 8, 4, 8, 4, -1, "rows_10_mat_rest", 0 },
     { 192, offsetof(audio_options_hi_t, rows_11_node_hi), 1, 2, 3, 2, -1, "rows_11_node_hi", 0 },
     { 200, offsetof(audio_options_hi_t, rows_11_mat), 1, 4, 8, 4, -1, "rows_11_mat", 0 },
-    { 204, offsetof(audio_options_hi_t, _pad_0xCC), 32, 1, 11, 1, -1, "_pad_0xCC", 0 },
+    { 204, offsetof(audio_options_hi_t, rows_11_mat_rest), 8, 4, 8, 4, -1, "rows_11_mat_rest", 0 },
     { 0, offsetof(attract_run_state_t, countdown_color), 1, 4, 5, 4, -1, "countdown_color", 0 },
     { 5, offsetof(attract_run_state_t, _pad_0x5), 7, 1, 11, 1, -1, "_pad_0x5", 0 },
     { 17, offsetof(attract_run_state_t, _pad_0x11), 7, 1, 11, 1, -1, "_pad_0x11", 0 },
@@ -53556,7 +53556,7 @@ const NatRoot nat_roots[] = {
     { "car_variant_idx", (void *)car_variant_idx, 0x8011168Cu, 13, 1, 1, -1, 0, 1 },
     { "car_paint_blue", (void *)car_paint_blue, 0x80111699u, 52, 1, 1, -1, 0, 1 },
     { "car_tunes", (void *)car_tunes, 0x801116D0u, 3, 44, sizeof(CarTuning), 555, 0, 0 },
-    { "tune_table", (void *)tune_table, 0x801116D4u, 2, 44, sizeof(tune_table_t), 109, 0, 0 },
+    { "tune_table", (void *)tune_table, 0x801116D4u, 3, 44, sizeof(tune_table_t), 109, 0, 0 },
     { "track_time_limit", (void *)track_time_limit, 0x80111754u, 6, 4, 4, -1, 8, 4 },
     { "place_points", (void *)place_points, 0x8011176Cu, 6, 4, 4, -1, 4, 4 },
     { "circuit_mode", (void *)circuit_mode, 0x80111784u, 4, 4, sizeof(circuit_mode_t), 110, 0, 0 },

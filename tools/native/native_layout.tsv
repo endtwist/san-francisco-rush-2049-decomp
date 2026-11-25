@@ -319,7 +319,7 @@ root	car_paint_green		0x80111655	0	1	52	1	be	u8				1000000
 root	car_variant_idx		0x8011168C	0	1	13	1	be	s8				4
 root	car_paint_blue		0x80111699	0	1	52	1	be	s8				1000000
 root	car_tunes		0x801116D0	0	44	3	44	be	struct	CarTuning			
-root	tune_table		0x801116D4	0	44	2	44	be	struct	tune_table_t			
+root	tune_table		0x801116D4	0	44	3	44	be	struct	tune_table_t			
 root	track_time_limit		0x80111754	0	4	6	4	be	f32				4
 root	place_points		0x8011176C	0	4	6	4	be	s32				2
 root	circuit_mode		0x80111784	0	4	4	4	be	struct	circuit_mode_t			
@@ -26601,13 +26601,13 @@ member	VoicePriorityLink	active	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	audio_options_hi_t	rows_8_node_hi	0x0	0	2	1	2	be	u16			access trace	1
 member	audio_options_hi_t	rows_9_node_hi	0x40	2	2	1	2	be	u16			access trace	1
 member	audio_options_hi_t	rows_9_mat	0x48	4	4	1	4	be	f32			access trace	662
-member	audio_options_hi_t	_pad_0x4C	0x4C	8	1	32	1	be	bytes			prune	0
+member	audio_options_hi_t	rows_9_mat_rest	0x4C	8	4	8	4	be	f32			access trace	0
 member	audio_options_hi_t	rows_10_node	0x80	40	4	1	4	be	s32			access trace	2
 member	audio_options_hi_t	rows_10_mat	0x88	44	4	1	4	be	f32			access trace	660
-member	audio_options_hi_t	_pad_0x8C	0x8C	48	1	32	1	be	bytes			prune	0
+member	audio_options_hi_t	rows_10_mat_rest	0x8C	48	4	8	4	be	f32			access trace	0
 member	audio_options_hi_t	rows_11_node_hi	0xC0	80	2	1	2	be	u16			access trace	1
 member	audio_options_hi_t	rows_11_mat	0xC8	84	4	1	4	be	f32			access trace	660
-member	audio_options_hi_t	_pad_0xCC	0xCC	88	1	32	1	be	bytes			prune	0
+member	audio_options_hi_t	rows_11_mat_rest	0xCC	88	4	8	4	be	f32			access trace	0
 member	attract_run_state_t	countdown_color	0x0	0	4	1	4	be	u32			access trace	6300
 member	attract_run_state_t	_pad_0x5	0x5	4	1	7	1	be	bytes			prune	0
 member	attract_run_state_t	_pad_0x11	0x11	11	1	7	1	be	bytes			prune	0

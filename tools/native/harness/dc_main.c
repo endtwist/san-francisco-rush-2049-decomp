@@ -758,6 +758,79 @@ static int record_touches_low(const char *rf, const DCase *seed)
     return low;
 }
 
+static int cmp_u32(const void *a, const void *b) { u32 x = *(const u32 *)a, y = *(const u32 *)b; return x < y ? -1 : x > y; }
+
+/* Appends the record(s) the reference wrote for a variant to `of`, with the words of the variant that the record lacks added (entry = exit).
+ * The reference answers every callee from the recording, so the words a callee read are never touched in its run; the native code runs most callees for real and
+ * needs them. The variant holds them (they are the seed case's entry words, with the variant's change): a word the reference did not touch keeps its entry value.
+ * Returns the number of records written. */
+static int append_merged(FILE *of, const char *rf, const DCase *v)
+{
+    FILE *f = fopen(rf, "rb");
+    if (!f) return 0;
+    fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
+    u8 *b = malloc((size_t)n + 8);
+    if (!b || fread(b, 1, (size_t)n, f) != (size_t)n) { fclose(f); free(b); return 0; }
+    fclose(f);
+    long p = 0; int recs = 0;
+    while (p + 28 <= n) {
+        u32 hdr[5], sl, nw, nk;
+        memcpy(hdr, b + p, 20);
+        if (hdr[0] != 0x31434344u) break;
+        long q = p + 20 + 4;                                  /* after the header and the return kind */
+        memcpy(&sl, b + q, 4); q += 4 + (long)((sl + 3) & ~3u);
+        q += (long)hdr[4] * 12 + 20;                           /* arguments (u32 kind, u64 bits), return (3 x u32, u64) */
+        if (q + 4 > n) break;
+        memcpy(&nw, b + q, 4);
+        long wpos = q + 4, wend = wpos + (long)nw * 12;
+        if (wend + 4 > n) break;
+        long r = wend;
+        memcpy(&nk, b + r, 4); r += 4;
+        for (u32 k2 = 0; k2 < nk && r + 8 <= n; k2++) {
+            u32 na, nc, ni;
+            memcpy(&na, b + r + 4, 4); r += 8 + (long)na * 12 + 20;
+            if (r + 4 > n) { r = n + 1; break; }
+            memcpy(&nc, b + r, 4); r += 4 + (long)nc * 8;
+            if (r + 4 > n) { r = n + 1; break; }
+            memcpy(&ni, b + r, 4); r += 4 + (long)ni * 8;
+        }
+        if (r > n) break;
+        u32 *have = malloc(((size_t)nw + 1) * 4);
+        for (u32 i = 0; i < nw; i++) memcpy(&have[i], b + wpos + (long)i * 12, 4);
+        qsort(have, nw, 4, cmp_u32);
+        u32 extra = 0;
+        for (u32 j = 0; j < v->nw; j++) if (!bsearch(&v->w[3 * j], have, nw, 4, cmp_u32)) extra++;
+        u32 total = nw + extra;
+        fwrite(b + p, 1, (size_t)(q - p), of);
+        fwrite(&total, 4, 1, of);
+        fwrite(b + wpos, 1, (size_t)nw * 12, of);
+        for (u32 j = 0; j < v->nw; j++) {
+            if (bsearch(&v->w[3 * j], have, nw, 4, cmp_u32)) continue;
+            u32 w3[3] = { v->w[3 * j], v->w[3 * j + 1], v->w[3 * j + 1] };
+            fwrite(w3, 4, 3, of);
+        }
+        fwrite(b + wend, 1, (size_t)(r - wend), of);
+        free(have);
+        p = r; recs++;
+    }
+    free(b);
+    return recs;
+}
+
+/* DC_PERTURB_LOG=FILE: one line per kept variant: its index in the case file, the seed case (file:index) and what the variant changed (arguments and entry words) */
+static void log_variant(int made, const DCase *c, const DCase *v, int n)
+{
+    const char *lf = getenv("DC_PERTURB_LOG");
+    if (!lf) return;
+    FILE *f = fopen(lf, "a");
+    if (!f) return;
+    fprintf(f, "%d\t%s:%d\tn=%d\t", made, c->file, c->idx, n);
+    for (u32 i = 0; i < c->nargs; i++) if (c->a[i].bits != v->a[i].bits) fprintf(f, "arg%u 0x%llX 0x%llX;", i, (unsigned long long)c->a[i].bits, (unsigned long long)v->a[i].bits);
+    for (u32 j = 0; j < c->nw; j++) if (c->w[3 * j + 1] != v->w[3 * j + 1]) fprintf(f, "w%08X 0x%X 0x%X;", c->w[3 * j] | 0x80000000u, c->w[3 * j + 1], v->w[3 * j + 1]);
+    fprintf(f, "\n");
+    fclose(f);
+}
+
 static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 want)
 {
     if (!outdir) { fprintf(stderr, "dc: --perturb needs --perturb-out DIR\n"); return 2; }
@@ -805,8 +878,12 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
             int st; waitpid(pid, &st, 0);
             char rf[1200]; snprintf(rf, sizeof rf, "%s/%08X.dcc", tmp, want);
             if (WIFEXITED(st) && WEXITSTATUS(st) == 0 && !record_touches_low(rf, c)) {
-                FILE *f = fopen(rf, "rb");
-                if (f) { char b[65536]; size_t m; while ((m = fread(b, 1, sizeof b, f)) > 0) fwrite(b, 1, m, of); fclose(f); made++; }
+                int wrote = append_merged(of, rf, &v);
+                if (!wrote) {      /* a record this parser does not follow: copied as the recorder wrote it */
+                    FILE *f = fopen(rf, "rb");
+                    if (f) { char b[65536]; size_t m; while ((m = fread(b, 1, sizeof b, f)) > 0) fwrite(b, 1, m, of); fclose(f); wrote = 1; }
+                }
+                for (int q = 0; q < wrote; q++) { log_variant(made, c, &v, n); made++; }
             }
             unlink(rf);
             free(v.w);
@@ -881,7 +958,8 @@ int main(int argc, char **argv)
             close(fds[0]); dup2(fds[1], 3); signal(SIGALRM, on_alarm); alarm((unsigned)secs);
             int bad = run_case(c);
             alarm(0);
-            if (bad) (void)!write(3, why, strlen(why));
+            if (bad && getenv("DC_NOFORK")) fprintf(stderr, "NOFORK FAIL %s\n", why);       /* no parent reads the pipe in this mode */
+            else if (bad) (void)!write(3, why, strlen(why));
             if (getenv("DC_PROFILE")) exit(bad);      /* coverage runs (diffcheck --mutate) need the profile written */
             _exit(bad);
         }

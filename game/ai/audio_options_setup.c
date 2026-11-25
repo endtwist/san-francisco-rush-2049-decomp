@@ -60,6 +60,11 @@ static const NlTexture *texture_find(const char *name)
     return (const NlTexture *)pp_MBOX_FindTexture_Err(name, &id, 0, (s8)(lang.language - 1), 1);
 }
 
+/* the matrices of records 9 to 11 are nine floats each: the first member and the eight after it (the *_rest members) follow each other */
+_Static_assert(offsetof(audio_options_hi_t, rows_9_mat_rest) == offsetof(audio_options_hi_t, rows_9_mat) + sizeof(f32), "rows_9_mat is not followed by its rest");
+_Static_assert(offsetof(audio_options_hi_t, rows_10_mat_rest) == offsetof(audio_options_hi_t, rows_10_mat) + sizeof(f32), "rows_10_mat is not followed by its rest");
+_Static_assert(offsetof(audio_options_hi_t, rows_11_mat_rest) == offsetof(audio_options_hi_t, rows_11_mat) + sizeof(f32), "rows_11_mat is not followed by its rest");
+
 /* the first float of the 3x3 matrix of record k */
 static f32 *row_mat(int k)
 {

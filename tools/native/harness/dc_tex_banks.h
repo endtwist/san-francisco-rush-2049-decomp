@@ -229,6 +229,16 @@ static inline NlTexture *dc_texture_entry_decode(u32 n64)
     return host;
 }
 
+/* the texture names of a table of blit descriptors are addresses of ROM strings too: byte views of the same addresses (see dc_blit_name_view) */
+static inline void dc_blit_descs_view(BlitDescriptor *desc, unsigned count)
+{
+    unsigned i;
+
+    for (i = 0; i < count; i++)
+        if (desc[i].texname != NULL && desc[i].texname != NAT_PTR_NONE && nat_is_token(desc[i].texname))
+            desc[i].texname = (u8 *)nat_bytes_view(nat_map_n64(desc[i].texname), 48);
+}
+
 /* the glyph page textures of the text state are directory entries of the font's bank too (a token or raw run pointer, or a pointer into a block of the model that holds the
  * entry's words) */
 static inline void dc_text_pages_view(void)

@@ -9026,13 +9026,13 @@ struct audio_options_hi_t {
     u16 rows_8_node_hi;
     u16 rows_9_node_hi;
     f32 rows_9_mat;
-    u8 _pad_0x4C[0x20];
+    f32 rows_9_mat_rest[8];
     s32 rows_10_node;
     f32 rows_10_mat;
-    u8 _pad_0x8C[0x20];
+    f32 rows_10_mat_rest[8];
     u16 rows_11_node_hi;
     f32 rows_11_mat;
-    u8 _pad_0xCC[0x20];
+    f32 rows_11_mat_rest[8];
 };
 
 /* attract_run_state_t: 36 bytes native, 89 bytes N64 */
@@ -9480,7 +9480,7 @@ extern u8 car_paint_green[52];
 extern s8 car_variant_idx[13];
 extern s8 car_paint_blue[52];
 extern CarTuning car_tunes[3];
-extern tune_table_t tune_table[2];
+extern tune_table_t tune_table[3];
 extern f32 track_time_limit[6];
 extern s32 place_points[6];
 extern circuit_mode_t circuit_mode[4];
