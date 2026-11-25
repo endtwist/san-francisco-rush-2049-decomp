@@ -1650,7 +1650,8 @@ BlitDescriptor title_blit;
 Blit *title_music;
 u8 car_select_text[645];
 u8 cir_text[407];
-u8 version_format[32];
+u8 version_format[12];
+u8 mode_name_strings[96];
 u8 mode_select_text[16];
 ModeNames mode_names_text;
 u8 players_text[72];
@@ -60537,6 +60538,7 @@ const NatStruct nat_structs[] = {
 };
 const unsigned nat_nstructs = 826;
 #define PTR_ROOT(name, b) { #name, (void *)&name, 0x##b##u, 1, 4, sizeof(void *), -1, 10, 4 }   /* a pointer word that is a root of its own: name, address */
+#define TEXT_ROOT(name, b, c) { #name, (void *)name, 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* a byte (text) array that is a root of its own: name, address, bytes */
 #define RAW(o, b, c) { 0, nat_raw_store + (o), 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* an untyped run: offset in the store, address, bytes */
 const NatRoot nat_roots[] = {
     { "rdram_base", (void *)rdram_base, 0x80000000u, 4, 128, sizeof(rdram_base_t), 0, 0, 0 },
@@ -64843,8 +64845,8 @@ const NatRoot nat_roots[] = {
     { "title_music", (void *)&title_music, 0x803B83C8u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "car_select_text", (void *)car_select_text, 0x803B83CCu, 645, 1, 1, -1, 1, 1 },
     { "cir_text", (void *)cir_text, 0x803B8651u, 407, 1, 1, -1, 1, 1 },
-    { "version_format", (void *)version_format, 0x803B87E8u, 32, 1, 1, -1, 1, 1 },
-    RAW(1723812,803B8808,76),
+    { "version_format", (void *)version_format, 0x803B87E8u, 12, 1, 1, -1, 1, 1 },
+    TEXT_ROOT(mode_name_strings, 803B87F4, 96),
     { "mode_select_text", (void *)mode_select_text, 0x803B8854u, 16, 1, 1, -1, 1, 1 },
     { "mode_names_text", (void *)&mode_names_text, 0x803B8864u, 1, 56, sizeof(ModeNames), 705, 0, 0 },
     RAW(1723888,803B889C,256),
