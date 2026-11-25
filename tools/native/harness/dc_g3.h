@@ -53,4 +53,14 @@ static inline void dc_frame_blocks(void)
     }
     dc_export_hook = dc_fb_export_;
 }
+
+/* the two vertex buffers of nat_gfx3d.h, registered in the address map at their N64 addresses: ui_frame_draw points vtx_cursor at one, and the export maps the
+ * cursor back. The words in them are the poly list's output of the (answered) scene walk: the recorded words are applied to the image, not the model's. */
+static inline void dc_vtx_buffers(void)
+{
+    unsigned f;
+
+    for (f = 0; f < 2; f++)
+        nat_foreign_add(GFX3D_VTX_BASE + GFX3D_VTX_BYTES * f, GFX3D_VTX_BYTES, vtx_buffer[f], (u32)sizeof vtx_buffer[f], 0, 0, "dc vertex buffer");
+}
 #endif

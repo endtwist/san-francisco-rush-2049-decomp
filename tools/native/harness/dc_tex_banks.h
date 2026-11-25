@@ -117,6 +117,9 @@ static inline NlTexture *dc_texture_entry(u32 n64)
     return host;
 }
 
+/* the texture of every sprite slot of the 2D slot table (input_buffer[].tex, a union with the draw callback of a callback slot, ui_sprites[].flags & 0x80) is the
+ * directory entry the slot names: the host entry decoded from the words of the case */
+
 /* the info of every blit of the pool that names a directory entry becomes the host entry */
 static inline void dc_blit_pool_infos_view(void)
 {
@@ -199,6 +202,26 @@ static inline void dc_text_pages_view(void)
             text.page_tex[i] = dc_texture_entry(nat_map_n64(text.page_tex[i]));
         else
             text.page_tex[i] = dc_texture_entry_decode(nat_map_n64(text.page_tex[i]));
+    }
+}
+
+/* the texture of every sprite slot of the 2D slot table (input_buffer[].tex, a union with the draw callback of a callback slot, ui_sprites[].flags & 0x80) is the
+ * directory entry the slot names: a token or a pointer into a block of the model that holds the entry's words (the same as the glyph page textures) */
+static inline void dc_input_buffer_tex_view(void)
+{
+    unsigned i;
+
+    for (i = 0; i < sizeof input_buffer / sizeof input_buffer[0]; i++) {
+        NlTexture *t = input_buffer[i].tex;
+
+        if (i < sizeof ui_sprites / sizeof ui_sprites[0] && (ui_sprites[i].flags & 0x80u))
+            continue;
+        if (t == NULL || t == NAT_PTR_NONE)
+            continue;
+        if (nat_is_token(t) || dc_in_raw(t))
+            input_buffer[i].tex = dc_texture_entry(nat_map_n64(t));
+        else
+            input_buffer[i].tex = dc_texture_entry_decode(nat_map_n64(t));
     }
 }
 #endif

@@ -258,7 +258,11 @@ game/ai/audio_options_layout_measure.c	dc-pre: dc_text_prepare();   (the font ta
 game/frontend/options_screen_draw.c	dc-include: "dc_text.h"
 game/frontend/options_screen_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
 game/frontend/ui_frame_draw.c	dc-include: "dc_text.h"
+game/frontend/ui_frame_draw.c	dc-include: "dc_g3.h"
 game/frontend/ui_frame_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/ui_frame_draw.c	dc-pre: dc_input_buffer_tex_view();   (the directory entries the sprite slots name: host entries decoded from the words of the case, dc_tex_banks.h)
+game/frontend/ui_frame_draw.c	dc-pre: dc_vtx_buffers();   (the frame's vertex buffers: the cursor the function sets maps back to the address, dc_g3.h)
+game/frontend/ui_frame_draw.c	dc-pre: dc_frame_blocks();   (the frame display-list blocks the 3D scene words are appended to: dc_g3.h)
 game/frontend/attract_demo_race.c	dc-answer: 0x800FB2C8   (race_prepare_step loads the venue through the resource loader and the heap, whose effect the state of the case cannot reproduce: its recorded words and result are used, it is not run; it has its own diffcheck)
 game/audio/audio_options_anim.c	dc-inline: 0x80007C68   (memcpy: the native code copies directly, so the reference of a perturbed variant runs it for real too)
 game/save/lang_res_swap.c	dc-answer: 0x80097164   (res_load reads the language resource into the heap through the loader: its recorded words and result are used, it is not run; it has its own diffcheck)
