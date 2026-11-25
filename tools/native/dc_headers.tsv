@@ -1,7 +1,7 @@
 # the diffcheck header directives (dc-direct, dc-inline, dc-keep, dc-vary, dc-const, dc-park, dc-pre, dc-include, dc-objects) of the converted files: file<TAB>directive.
 # tools/native/dc.py reads them from here (and from the header of the file, for trees that still carry them).
 game/audio/audio_thread_main.c	dc-park: yes   (a thread main that never returns: a case ends at the first blocking osRecvMesg the recorded call log has no answer for)
-game/audio/car_scene_slots_init.c	dc-direct: 0x800B0A88=render/car_trail_slot_init.c, 0x800B08FC=render/car_anim_slot_init.c
+game/audio/car_scene_slots_init.c	dc-answer: 0x800AF690, 0x800AC8D4, 0x800B0A88, 0x800B08FC   (car_slot_nodes_init, car_part_slots_init, car_trail_slot_init and car_anim_slot_init build the car's scene nodes and slots through the node pool: the reference of a perturbed variant answers them from the recording, so the native side answers them the same way; their recorded words are applied and each has its own diffcheck)
 game/audio/car_sfx_play_at.c	dc-direct: 0x800A61B0=math/mat3_mul_vec3.c
 game/audio/musyx/hwTransAddr.c	dc-direct: 0x8010FD60=memory/rom_addr_to_pi.c   (the service hook: musyx_hooks.h)
 game/audio/musyx/hw_ai_init.c	dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
