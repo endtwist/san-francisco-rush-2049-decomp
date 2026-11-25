@@ -123,6 +123,12 @@ static void road_links_build(void)
     free(route);
 }
 
+/* the track bounds of the loaded vertices: the callee gathers its vertices and ranges from the state and stores the bounds there */
+static void track_bounds_update(void)
+{
+    track_bounds_compute();
+}
+
 /* the point after `point` on route 0: the next one, or at the end of the route the first point of the loop section */
 static s16 point_next(s16 point)
 {
@@ -222,7 +228,7 @@ void pp_road_data_load(void)
         gate_path_lengths_compute();
         pp_gate_cross_indices_update(-1);
         road_links_build();
-        track_bounds_compute();
+        track_bounds_update();
         gate_path_lengths_compute();
         return;
     }
@@ -265,6 +271,6 @@ void pp_road_data_load(void)
     }
     pp_gate_cross_indices_update(-1);
     road_links_build();
-    track_bounds_compute();
+    track_bounds_update();
     gate_path_lengths_compute();
 }

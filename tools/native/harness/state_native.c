@@ -14,8 +14,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include "dc_iface.h"
+#include "dc_font_block.h"
 #include "native/nat.h"
 #include "native/nat_queues.h"
+#include "native/nat_bounds.h"
 
 const int dc_native_identity = 0;
 
@@ -154,14 +156,17 @@ static void make_object(void **slot, s32 sid)
     *slot = nat_obj_at(sid, nat_map_n64(p));
 }
 
+/* the font block of the current font is completed in the case's entry image (dc_font_block.h) */
+void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 n) { (void)scratch; dc_font_block_complete(rdram, w, n); }
+
 void dc_native_prepare(const u32 *w, u32 n, const char *objects)
 {
     u32 *t;
-    if (!objects || !*objects) return;
     t = (u32 *)malloc((n ? n : 1) * sizeof *t);
     for (u32 i = 0; i < n; i++) t[i] = w[3 * i] & ~3u;
     qsort(t, n, sizeof *t, cmp_u32);
     g_touch = t; g_ntouch = n;
+    if (!objects || !*objects) { g_touch = NULL; g_ntouch = 0; free(t); return; }
     if (&dc_ptr_roots[0] && &dc_nptr_roots)
         for (unsigned i = 0; i < dc_nptr_roots; i++)
             if (wanted(objects, dc_ptr_roots[i].name, NULL) && is_touched(dc_ptr_roots[i].n64)) make_object(dc_ptr_roots[i].slot, dc_ptr_roots[i].sid);

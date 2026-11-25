@@ -175,6 +175,7 @@ static u32 peek_word(const u8 *r, const u8 *s, u32 phys)
 
 /* the state module's step between the import and the call (dc_iface.h); a module that has none leaves the state as imported */
 __attribute__((weak)) void dc_native_prepare(const u32 *w, u32 nw, const char *objects) { (void)w; (void)nw; (void)objects; }
+__attribute__((weak)) void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 nw) { (void)rdram; (void)scratch; (void)w; (void)nw; }
 static const char *g_objects = "";      /* --objects NAME,ROOT.MEMBER,...: pointers whose objects the state module makes (dc_iface.h) */
 __attribute__((weak)) void dc_native_poke_local(u32 n64, u32 val) { (void)n64; (void)val; }
 __attribute__((weak)) void dc_native_patch(const u32 *phys, const u32 *val, int n)
@@ -387,6 +388,7 @@ static int run_case_f(const DCase *c)
     memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
     for (u32 i = 0; i < c->nw; i++) poke_word(gc_rdram, pp_scratch, c->w[3 * i], c->w[3 * i + 1]);
+    dc_native_complete(gc_rdram, pp_scratch, c->w, c->nw);
     memcpy(g_prer, gc_rdram, GC_RDRAM_SIZE); memcpy(g_pres, pp_scratch, PP_SCRATCH_SIZE);
     dc_native_import(gc_rdram, pp_scratch);
     if (!dc_native_identity) {

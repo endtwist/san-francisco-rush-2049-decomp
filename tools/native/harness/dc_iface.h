@@ -36,6 +36,11 @@ void dc_native_poke_local(u32 n64, u32 val);
 /* the native pointer an N64 address stands for (the recorded result of an answered callee that returns a pointer); the identity module has none */
 void *dc_native_host(u32 n64);
 
+/* Optional, strong definition in a module that completes the case's image before it is kept as the entry: `rdram` / `scratch` hold the recorded words at their
+ * entry values (zero elsewhere), `w` the triples as below. The module adds the words of the game's memory the native code reads and the original did not
+ * (the resource file of a font block, whose header the original never read); a word the case holds is not changed. */
+void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 n);
+
 /* Optional, strong definition in a module that has a step to take between the import and the call. `w` holds the recorded case's touched words as
  * triples (physical address, entry value, exit value), `n` triples; `objects` is the `--objects` list of the function (dc-objects in
  * tools/native/dc_headers.tsv: names of pointer variables and ROOT.MEMBER pointer members). state_native.c makes the heap objects those pointer
