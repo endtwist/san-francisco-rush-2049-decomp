@@ -477,7 +477,7 @@ static void *import_ptr_typed(u32 v, s32 target)
         u32 phys = PHYS(v);
         const NatObj *o = obj_find(phys);
         if (o && PHYS(o->n64) == phys && o->sid == target) return o->host;
-        if (o && PHYS(o->n64) == phys && o->sid != target && g_live && g_snap) return dorm_view(target, v);   /* another record type stands at the address: this one is a dormant view of it */
+        if (o && PHYS(o->n64) == phys && o->sid != target && g_snap) return dorm_view(target, v);   /* another record type stands at the address: this one is a dormant view of it */
         if (g_live && !o && root_elem_is(target, phys)) return import_ptr(v);
         if (!o && phys + size <= RDRAM_MAX && !obj_find(phys + size - 1)) {
             int fresh;
@@ -718,7 +718,7 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
     *fresh = 0;
     if (old && PHYS(old->n64) == phys && old->sid == sid) return old->host;
     u8 *pre_live = NULL;
-    if (old && g_live && g_snap && PHYS(old->n64) == phys) {
+    if (old && g_snap && PHYS(old->n64) == phys) {
         /* another view of the same bytes stands there: the new view's bytes are read through it, its members go to the image and it turns dormant */
         u32 at = (u32)(old - g_obj);
         u32 want = st->heap_size ? st->span : st->n64_size;
@@ -1294,7 +1294,7 @@ static void own_mark(u32 phys, u32 len)
 static inline int own_word(u32 pa) { u32 w = pa >> 2; return (g_own[w >> 3] >> (w & 7)) & 1; }
 static int own_range(u32 pa, u32 len)
 {
-    if (!len) return 0;
+    if (!len || !g_own) return 0;       /* the harness import keeps no ownership bits: the image holds the bytes (the members of a view go there before another view reads them) */
     u32 w1 = (pa + len - 1) >> 2;
     for (u32 w = pa >> 2; w <= w1; w++) if ((g_own[w >> 3] >> (w & 7)) & 1) return 1;
     return 0;
