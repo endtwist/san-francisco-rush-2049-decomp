@@ -1665,7 +1665,8 @@ root	records_row_tex_lo		0x803B8C40	0	1	8	1	be	u8				1000000
 root	records_confirm_tex_hi		0x803B8C48	0	1	16	1	be	u8				1000000
 root	records_confirm_tex_lo		0x803B8C58	0	1	8	1	be	u8				1000000
 root	records_totals_row_tex_hi		0x803B8C60	0	1	16	1	be	u8				1000000
-root	records_totals_row_tex_lo		0x803B8C70	0	1	16	1	be	u8				1000000
+root	records_totals_row_tex_lo		0x803B8C70	0	1	8	1	be	u8				1000000
+root	menu_row_strings		0x803B8C78	0	1	96	1	be	u8				1000000
 root	menu_names		0x803B8CD8	0	104	1	104	be	struct	MenuNames			
 root	after_title_text		0x803B8D64	0	1	48	1	be	u8				1000000
 root	track_arrow_pos		0x803B9224	0	4	8	4	be	struct	ArrowPos			

@@ -1667,7 +1667,8 @@ u8 records_row_tex_lo[8];
 u8 records_confirm_tex_hi[16];
 u8 records_confirm_tex_lo[8];
 u8 records_totals_row_tex_hi[16];
-u8 records_totals_row_tex_lo[16];
+u8 records_totals_row_tex_lo[8];
+u8 menu_row_strings[96];
 MenuNames menu_names;
 u8 after_title_text[48];
 ArrowPos track_arrow_pos[8];
@@ -64865,8 +64866,8 @@ const NatRoot nat_roots[] = {
     { "records_confirm_tex_hi", (void *)records_confirm_tex_hi, 0x803B8C48u, 16, 1, 1, -1, 1, 1 },
     { "records_confirm_tex_lo", (void *)records_confirm_tex_lo, 0x803B8C58u, 8, 1, 1, -1, 1, 1 },
     { "records_totals_row_tex_hi", (void *)records_totals_row_tex_hi, 0x803B8C60u, 16, 1, 1, -1, 1, 1 },
-    { "records_totals_row_tex_lo", (void *)records_totals_row_tex_lo, 0x803B8C70u, 16, 1, 1, -1, 1, 1 },
-    RAW(1724680,803B8C80,88),
+    { "records_totals_row_tex_lo", (void *)records_totals_row_tex_lo, 0x803B8C70u, 8, 1, 1, -1, 1, 1 },
+    TEXT_ROOT(menu_row_strings, 803B8C78, 96),
     { "menu_names", (void *)&menu_names, 0x803B8CD8u, 1, 104, sizeof(MenuNames), 702, 0, 0 },
     RAW(1724768,803B8D40,36),
     { "after_title_text", (void *)after_title_text, 0x803B8D64u, 48, 1, 1, -1, 1, 1 },
