@@ -266,7 +266,7 @@ game/audio/gate_cross_indices_update.c	dc-answer: 0x800BA00C   (race_road_length
 game/audio/road_data_load.c	dc-answer: 0x800BA7C4   (gate_cross_indices_update ends in race_road_length, which reads the road points through the 816-point block type of the model and faults on the tracks of 907 to 976 points; its recorded words are applied, it has its own diffcheck)
 game/audio/venue_placements_spawn.c	dc-include: "dc_tex_banks.h"
 game/audio/venue_placements_spawn.c	dc-pre: dc_model_banks_prepare();   (the model banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
-game/audio/venue_placements_spawn.c	dc-answer: 0x800C1604, 0x800AB7D8   (anim_object_start and venue_object_node_activate: the node activation runs the object's hit handler, which makes an AnimObj view of the record the venue code holds as a Target; the harness state has one view of a record at a time. Their recorded words are applied, each has its own diffcheck)
+game/audio/venue_placements_spawn.c	dc-answer: 0x800C1604   (anim_object_start makes an AnimObj view of the record the venue code holds as a Target: the harness state has one view of a record at a time; its recorded words are applied, it has its own diffcheck)
 game/audio/ui_boxes_release_all.c	dc-with: audio/ui_box_release.c   (the original released a box in place: its RemoveBlit calls are the recorded ones of the compiled-in copy)
 game/audio/ui_boxes_release_all.c	dc-answer: 0x800B358C   (RemoveBlit works on the blit pool: its recorded words are applied, it has its own diffcheck)
 game/audio/voice_is_active.c	dc-answer: 0x800201D0   (sndFXCheck asks the MusyX voice state: its recorded result is returned, it has its own diffcheck)
