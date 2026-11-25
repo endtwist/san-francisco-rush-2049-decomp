@@ -39,12 +39,12 @@ static void quarantine_put(NlRes *res)
     quarantine_head = (quarantine_head + 1) % QUARANTINE;
 }
 
-static void reg(TypedSlot *t, u32 n64, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host)
+static void reg(TypedSlot *t, u32 n64, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what)
 {
     if (host == NULL || size == 0 || n64 == 0 || t->nhost == TYPED_HOSTS) {
         return;
     }
-    nat_foreign_add(n64, size, host, host_size, elem_n64, elem_host, "map");
+    nat_foreign_add(n64, size, host, host_size, elem_n64, elem_host, what);
     t->host[t->nhost++] = host;
 }
 
@@ -147,12 +147,15 @@ const NlObjs *nat_res_typed_attach(int slot, int res_id, int method, u32 base, u
     t->res = res;
     t->base = base;
     t->size = (u32)n;
-    reg(t, nl_res_n64(res, o->models), (u32)o->nmodels * MODEL_N64, o->models, (u32)o->nmodels * (u32)sizeof(NlModel), MODEL_N64, (u32)sizeof(NlModel));
-    reg(t, nl_res_n64(res, o->textures), (u32)o->ntextures * TEX_N64, o->textures, (u32)o->ntextures * (u32)sizeof(NlTexture), TEX_N64, (u32)sizeof(NlTexture));
-    reg(t, nl_res_n64(res, o->palettes), (u32)o->npalettes * PAL_N64, o->palettes, (u32)o->npalettes * (u32)sizeof(NlPalette), PAL_N64, (u32)sizeof(NlPalette));
-    reg(t, nl_res_n64(res, o->imag), o->imag_size, o->imag, o->imag_size, 0, 0);
-    reg(t, nl_res_n64(res, o->txld), o->txld_size, o->txld, o->txld_size, 0, 0);
-    reg(t, nl_res_n64(res, o->objs), o->objs_size, o->objs, o->objs_size, 0, 0);
+    reg(t, nl_res_n64(res, o->models), (u32)o->nmodels * MODEL_N64, o->models, (u32)o->nmodels * (u32)sizeof(NlModel), MODEL_N64, (u32)sizeof(NlModel), "map");
+    reg(t, nl_res_n64(res, o->textures), (u32)o->ntextures * TEX_N64, o->textures, (u32)o->ntextures * (u32)sizeof(NlTexture), TEX_N64, (u32)sizeof(NlTexture), "map");
+    reg(t, nl_res_n64(res, o->palettes), (u32)o->npalettes * PAL_N64, o->palettes, (u32)o->npalettes * (u32)sizeof(NlPalette), PAL_N64, (u32)sizeof(NlPalette), "map");
+    /* the texels and colours: the bytes the game draws into (AnimateTrackMap rasterises the track into its texture) and the display lists load. NlTexture.image and
+     * NlPalette.colors point into this chunk, so the chunk is the one home of these bytes: an address of the image chunk reads and writes the chunk (a
+     * byte-holding entry, not "map"), the copy of the block holds them no longer */
+    reg(t, nl_res_n64(res, o->imag), o->imag_size, o->imag, o->imag_size, 0, 0, "image chunk");
+    reg(t, nl_res_n64(res, o->txld), o->txld_size, o->txld, o->txld_size, 0, 0, "map");
+    reg(t, nl_res_n64(res, o->objs), o->objs_size, o->objs, o->objs_size, 0, 0, "map");
     if (!hook_added) {
         nat_heap_free_hook_add(nat_res_typed_forget);
         hook_added = 1;

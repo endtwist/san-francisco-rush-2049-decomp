@@ -241,6 +241,17 @@ static const NatForeign *foreign_find_data(u32 phys)
     return best;
 }
 
+/* does a byte-holding entry overlap [phys, phys + len) */
+static int fdata_overlaps(u32 phys, u32 len)
+{
+    for (u32 k = 0; k < g_nfdata; k++) {
+        const NatForeign *f = &g_for[g_fdata[k]];
+        u32 lo = PHYS(f->n64);
+        if (phys < lo + (f->size ? f->size : 1) && lo < phys + len) return 1;
+    }
+    return 0;
+}
+
 static const NatForeign *foreign_find_n64(u32 phys)
 {
     const NatForeign *best = NULL;
@@ -1700,7 +1711,8 @@ void nat_mem_read(u32 a, void *dst, u32 n)
     u32 i = 0;
     u8 *d = dst;
     for (; i < n && ((a + i) & 3); i++) d[i] = nat_mem_r8(a + i);
-    int runs = g_live && g_own && pa + n <= RDRAM_MAX;     /* words of an untyped run: as the word path reads them (raw_run_at), without a lookup per byte */
+    int runs = g_live && g_own && pa + n <= RDRAM_MAX && !fdata_overlaps(pa, n);     /* words of an untyped run: as the word path reads them (raw_run_at), without a lookup per byte;
+                                                                                       * not where a byte-holding foreign entry lies (raw_r8: its bytes are the entry's) */
     const u8 *run = NULL;
     u32 run_lo = 0, run_hi = 0;
     for (; i + 4 <= n; i += 4) {

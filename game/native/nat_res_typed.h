@@ -5,8 +5,10 @@
  * code reads. The typed members that name the tables (model_tabs[slot].ptr, texture_tabs[slot].first, palette_tabs[slot].pal) must point at the records
  * of the native loader instead (NlModel, NlTexture, NlPalette of game/native/loaders), not at big-endian bytes. nat_res_typed_attach decodes the resource
  * file again, loads it with nl_res_load at the block's address (the relocation flags and mirror state the original loader used), and registers the
- * loader's three record arrays and its image, texture-load and object chunks in the address map as pointer-only entries ("map": an address resolves to the
- * loader's object and back; no byte of the block comes from them, the block's words stay the game's memory). The objects live until the block is freed
+ * loader's three record arrays and its texture-load and object chunks in the address map as pointer-only entries ("map": an address resolves to the
+ * loader's object and back; no byte of the block comes from them, the block's words stay the game's memory). The image chunk (texels and colours, which
+ * NlTexture.image and NlPalette.colors point into and the game draws into) is a byte-holding entry: the chunk is the one home of those bytes, an address in
+ * it reads and writes the chunk. The objects live until the block is freed
  * (heap_free hook), the slot is loaded again, or the table is moved (res_slot_fixup with first = 0 makes them again at the new address).
  */
 #ifndef NAT_RES_TYPED_H
