@@ -218,6 +218,7 @@ game/physics/venue_object_spawn_node.c	dc-objects: level_obj_pool.active   (the 
 game/objects/video_options_names_layout.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/objects/video_options_names_layout.c	dc-include: "native/nat_font.h"
 game/objects/video_options_names_layout.c	dc-answer: 0x800B4200   (text_font_set allocates the font through the game heap, which the state import does not hold: its recorded words are applied and it is not run)
+game/objects/video_options_names_layout.c	dc-answer: 0x800B3F50, 0x800B3FA4   (text_line_height and text_width read the font block through the font slot and the glyph tables; the reference answers them from the recording, so the native side answers them too, and a case that holds none of the font words runs the same on both sides. They have their own diffcheck)
 game/objects/object_box_car_collide.c	dc-pre: nat_obj_at(NAT_SID_Target, a[0].v.i);   (the level object is a heap record: the object is made at its address before the pointer argument is converted)
 game/objects/object_rotate_by_velocity_update.c	dc-pre: dc_obj_member(&((EffectNode *)dc_arg_struct(NAT_SID_EffectNode, a[0].v.i))->link, NAT_SID_Target);   (the target of the effect node is a heap record the state import leaves as a token)
 game/objects/view_frame_quads_create.c	dc-include: "dc_tex_banks.h"

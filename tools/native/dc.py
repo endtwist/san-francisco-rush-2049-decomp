@@ -567,12 +567,45 @@ class Build:
             self.wrap_obj = self.tramp_obj(wrap) if wrap else None
         return sorted(set(addrs) - set(wrap.values()))
 
+    _narrow_cache = {}
+
+    def narrow_returns(self, wrap):
+        """symbol -> 's8'|'u8'|'s16'|'u16' for the wrapped callees the tree declares with a narrow integer result (all its declarations agree). The compiler
+        takes such a result to be extended by the callee, so an answered callee (dc-answer) extends the recorded register the way a real one does."""
+        key = (self.tree, tuple(sorted(wrap)))
+        if key in Build._narrow_cache:
+            return Build._narrow_cache[key]
+        out, bad = {}, set()
+        if wrap:
+            pat = re.compile(r'(?m)^[ \t]*(?:extern[ \t]+|static[ \t]+|inline[ \t]+)*([A-Za-z_]\w*)[ \t]+\**(%s)[ \t]*\(' % '|'.join(re.escape(s) for s in sorted(wrap)))
+            for root, dirs, files in os.walk(self.tree):
+                dirs[:] = [d for d in dirs if d != 'tests']
+                for f in files:
+                    if not f.endswith(('.c', '.h')):
+                        continue
+                    try:
+                        text = open(os.path.join(root, f), errors='replace').read()
+                    except OSError:
+                        continue
+                    for m in pat.finditer(text):
+                        if m.group(1) in ('return', 'else', 'goto', 'case', 'define', 'if', 'while'):
+                            continue
+                        if m.group(1) in ('s8', 'u8', 's16', 'u16') and out.get(m.group(2), m.group(1)) == m.group(1):
+                            out[m.group(2)] = m.group(1)
+                        else:
+                            bad.add(m.group(2))
+            for sy in bad:
+                out.pop(sy, None)
+        Build._narrow_cache[key] = out
+        return out
+
     def tramp_obj(self, wrap):
         """the trampolines: for every wrapped callee, dc_wrap_<callee> saves the argument registers, calls dc_callee_enter(rom address), calls the
         real callee with the same arguments (16 words of the caller's stack arguments are passed on), calls dc_callee_leave() and returns the
         callee's result (integer and float result registers). arm64 and x86-64, Mach-O and ELF."""
         arch = platform.machine().lower()
         u = '_' if sys.platform == 'darwin' else ''
+        narrow = self.narrow_returns(wrap)
         L = ['\t".text\\n"']
 
         def emit(*lines):
@@ -586,7 +619,9 @@ class Build:
                      'stp x0, x1, [sp, #128]', 'stp x2, x3, [sp, #144]', 'stp x4, x5, [sp, #160]', 'stp x6, x7, [sp, #176]', 'str x8, [sp, #192]',
                      'stp d0, d1, [sp, #208]', 'stp d2, d3, [sp, #224]', 'stp d4, d5, [sp, #240]', 'stp d6, d7, [sp, #256]',
                      'movz w0, #0x%x' % (ad & 0xFFFF), 'movk w0, #0x%x, lsl #16' % (ad >> 16), 'bl %sdc_callee_enter' % u,
-                     'cbz w0, 1f', 'add x0, sp, #128', 'add x1, sp, #208', 'bl %sdc_stub_result' % u, 'b 2f', '1:',      # an answered callee (dc-answer): not run
+                     'cbz w0, 1f', 'add x0, sp, #128', 'add x1, sp, #208', 'bl %sdc_stub_result' % u,
+                     *(['ldr x9, [sp, #128]', '%s w9, w9' % {'s8': 'sxtb', 'u8': 'uxtb', 's16': 'sxth', 'u16': 'uxth'}[narrow[sy]], 'str x9, [sp, #128]'] if sy in narrow else []),
+                     'b 2f', '1:',      # an answered callee (dc-answer): not run; its recorded result register has the original's upper bits, a narrow result is extended as a callee does
                      'ldp x0, x1, [sp, #128]', 'ldp x2, x3, [sp, #144]', 'ldp x4, x5, [sp, #160]', 'ldp x6, x7, [sp, #176]', 'ldr x8, [sp, #192]',
                      'ldp d0, d1, [sp, #208]', 'ldp d2, d3, [sp, #224]', 'ldp d4, d5, [sp, #240]', 'ldp d6, d7, [sp, #256]')
                 for k in range(8):
@@ -603,7 +638,10 @@ class Build:
                 emit(*['movq %s, %d(%%rsp)' % (r, 128 + 8 * k) for k, r in enumerate(regs)])
                 emit(*['movups %%xmm%d, %d(%%rsp)' % (k, 192 + 16 * k) for k in range(8)])
                 emit('movl $%d, %%edi' % ad, 'call %sdc_callee_enter%s' % (u, plt))
-                emit('testl %eax, %eax', 'jz 1f', 'leaq 128(%rsp), %rdi', 'leaq 192(%rsp), %rsi', 'call %sdc_stub_result%s' % (u, plt), 'jmp 2f', '1:')     # an answered callee (dc-answer): not run
+                emit('testl %eax, %eax', 'jz 1f', 'leaq 128(%rsp), %rdi', 'leaq 192(%rsp), %rsi', 'call %sdc_stub_result%s' % (u, plt))     # an answered callee (dc-answer): not run
+                if sy in narrow:        # its recorded result register has the original's upper bits: a narrow result is extended as a callee does
+                    emit({'s8': 'movsbl 128(%rsp), %eax', 'u8': 'movzbl 128(%rsp), %eax', 's16': 'movswl 128(%rsp), %eax', 'u16': 'movzwl 128(%rsp), %eax'}[narrow[sy]], 'movq %rax, 128(%rsp)')
+                emit('jmp 2f', '1:')
                 emit(*['movq %d(%%rsp), %s' % (128 + 8 * k, r) for k, r in enumerate(regs[:6])])
                 emit(*['movups %d(%%rsp), %%xmm%d' % (192 + 16 * k, k) for k in range(8)])
                 for k in range(16):
