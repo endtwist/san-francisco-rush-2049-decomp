@@ -76,7 +76,7 @@ void placement_objects_import(s32 count)
         u32 key = nat_peek_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u);
 
         /* a key the original did not overwrite is no address: no object was made for it */
-        placement_objects[i] = (key & 0xFF800000u) == 0x80000000u ? venue_object_at(key) : NULL;
+        placement_objects[i] = (key & ~(GC_RDRAM_SIZE - 1u)) == GC_KSEG0(0) ? venue_object_at(key) : NULL;   /* an address word */
     }
 }
 
