@@ -94,6 +94,14 @@ static void snd_queue_export(u8 *rdram)
 static u32 patched[PATCHED_MAX];
 static unsigned npatched;
 
+/* the words (physical addresses) an answered callee's recorded effect was applied to, for an export step that tells them from the words the native code wrote
+ * (dc_g3.h dc_fb_export_) */
+unsigned dc_native_patched_words(const u32 **words)
+{
+    *words = patched;
+    return npatched;
+}
+
 /* a function's step after the native state is written back into the image (dc-pre statements set it: dc_g3.h dc_frame_blocks) */
 void (*dc_export_hook)(u8 *rdram);
 

@@ -27,6 +27,9 @@ static inline u8 *dc_image_ptr(u32 n64)
 {
     u8 *p = (u8 *)nat_map_host(n64);
 
+    /* a word that is no RDRAM address (an entry of a bank past the records the case holds: 0x01000000, 0x58000000) names no pixel data; its token keeps the word */
+    if (n64 < 0x80000000u || n64 - 0x80000000u >= GC_RDRAM_SIZE)
+        return p;
     if (nat_is_token(p) || dc_in_raw(p))
         return (u8 *)nat_bytes_view(n64, 16);
     return p;
@@ -334,6 +337,29 @@ static inline void dc_model_banks_prepare(void)
  * records; a record's colour data is the byte view of the address its word holds (the halfwords the game reads big-endian). */
 #define DC_PALETTE_ENTRY_N64 0x18u
 
+/* the byte view of a palette record's colour data, one per address: records that name the same colours (and the image ui_palette_set loaded last) hold the
+ * same pointer, as they do in the game, where the palette cache compares pointers */
+static inline u8 *dc_colors_view(u32 n64)
+{
+    static u32 made_n64[256];
+    static u8 *made_view[256];
+    static unsigned nmade;
+    unsigned i;
+    u8 *v;
+
+    if (n64 == 0)
+        return NULL;
+    for (i = 0; i < nmade; i++)
+        if (made_n64[i] == n64)
+            return made_view[i];
+    v = (u8 *)nat_bytes_view(n64, 512);
+    if (nmade < 256) {
+        made_n64[nmade] = n64;
+        made_view[nmade++] = v;
+    }
+    return v;
+}
+
 static inline void dc_palette_banks_prepare(void)
 {
     unsigned bank, k;
@@ -356,10 +382,62 @@ static inline void dc_palette_banks_prepare(void)
             host[i].first = nt_rd8(e + 0x10);
             host[i].last = nt_rd8(e + 0x11);
             host[i].spare = nt_rd16(e + 0x12);
-            host[i].colors = w != 0 ? (u8 *)nat_bytes_view(w, 512) : NULL;
+            host[i].colors = dc_colors_view(w);
         }
         nat_foreign_add(n64, (u32)count * DC_PALETTE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_PALETTE_ENTRY_N64, (u32)sizeof *host, "dc palette bank");
         palette_tabs[bank].pal = host;
     }
+}
+
+/* the palette records the textured sprite slots of the 2D slot table take from the banks (ui_frame_draw): a slot without a palette record of its own takes
+ * record tex->palette of the bank of its model (model >> 10), or the bank's first record for a format other than 0 and 3. The recorded call reads the bank's
+ * pointer word but not its count (the first path), so a bank dc_palette_banks_prepare left alone (count word 0) is decoded here as far as the slots index it. */
+static inline void dc_input_buffer_palettes_view(void)
+{
+    s32 need[sizeof palette_tabs / sizeof palette_tabs[0]];
+    unsigned i, bank, k;
+
+    for (bank = 0; bank < sizeof need / sizeof need[0]; bank++)
+        need[bank] = -1;
+    for (i = 0; i < sizeof input_buffer / sizeof input_buffer[0]; i++) {
+        const NlTexture *t = input_buffer[i].tex;
+        s32 idx;
+
+        if (i < sizeof ui_sprites / sizeof ui_sprites[0] && (ui_sprites[i].flags & 0x80u))
+            continue;
+        if (t == NULL || t == NAT_PTR_NONE || nat_is_token(t) || input_buffer[i].pal != NULL)
+            continue;
+        bank = (unsigned)(input_buffer[i].model >> 10);
+        idx = t->palette >= 0 ? t->palette : (t->fmt != 0 && t->fmt != 3 ? 0 : -1);
+        if (bank < sizeof need / sizeof need[0] && idx > need[bank])
+            need[bank] = idx;
+    }
+    for (bank = 0; bank < sizeof need / sizeof need[0]; bank++) {
+        NlPalette *host;
+        u32 n64, n;
+
+        if (need[bank] < 0 || palette_tabs[bank].pal == NULL || !(nat_is_token(palette_tabs[bank].pal) || dc_in_raw(palette_tabs[bank].pal)))
+            continue;
+        n64 = nat_map_n64(palette_tabs[bank].pal);
+        n = (u32)need[bank] + 1;
+        host = (NlPalette *)calloc(n, sizeof *host);
+        for (i = 0; i < n; i++) {
+            u32 e = n64 + i * DC_PALETTE_ENTRY_N64;
+            u32 w = nt_rd32(e + 0x14);
+
+            for (k = 0; k < 16; k++)
+                host[i].name[k] = (char)nt_rd8(e + k);
+            host[i].first = nt_rd8(e + 0x10);
+            host[i].last = nt_rd8(e + 0x11);
+            host[i].spare = nt_rd16(e + 0x12);
+            host[i].colors = dc_colors_view(w);
+        }
+        nat_foreign_add(n64, n * DC_PALETTE_ENTRY_N64, host, n * (u32)sizeof *host, DC_PALETTE_ENTRY_N64, (u32)sizeof *host, "dc palette bank");
+        palette_tabs[bank].pal = host;
+    }
+    /* the image whose palette was loaded last (ui_palette_set skips a load of the same image): an address of colour data no member holds is the byte view the
+     * records' colours are, so that the same address is the same pointer */
+    if (ui_palette_img != NULL && (nat_is_token(ui_palette_img) || dc_in_raw(ui_palette_img)))
+        ui_palette_img = dc_colors_view(nat_map_n64(ui_palette_img));
 }
 #endif
