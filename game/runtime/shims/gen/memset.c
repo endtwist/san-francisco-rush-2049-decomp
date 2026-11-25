@@ -19,6 +19,7 @@ PPRet pp_thunk_memset(const PPArg *a)
     u32 n = a[2].v.i;
     u8 *orig, *dest = nb_load(a[0].v.i, n, &orig);
     nat_memset(dest, (s32)a[1].v.i, n);
+    nb_unregister(dest);
     nb_store(a[0].v.i, dest, orig, n);
     nb_free(dest); free(orig);
     r.i = a[0].v.i;

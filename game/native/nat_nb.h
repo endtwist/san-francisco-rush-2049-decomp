@@ -39,6 +39,14 @@ static inline void *nb_register(void *b, u32 n64, u32 size)
     return b;
 }
 
+/* takes the buffer out of the address map without freeing it: a store of the buffer's bytes into the state (nb_store) must not map an address word that names the
+ * buffer to a pointer into it, which would dangle once the buffer is freed (a word stored into a pointer member of the model) */
+static inline void nb_unregister(void *b)
+{
+    for (int i = 0; i < nb_nbufs; i++)
+        if (nb_bufs[i].p == b) { nb_bufs[i] = nb_bufs[--nb_nbufs]; break; }
+}
+
 static inline void nb_free(void *b)
 {
     for (int i = 0; i < nb_nbufs; i++)

@@ -22,12 +22,15 @@ PPRet pp_thunk_memcpy(const PPArg *a)
     if (dst - src < n || src - dst < n) {        /* the ranges overlap: one buffer, so the byte-by-byte copy sees its own writes */
         u8 *span = nb_load(lo, hi - lo, &orig);
         nat_memcpy(span + (dst - lo), span + (src - lo), n);
+        nb_unregister(span);
         nb_store(lo, span, orig, hi - lo);
         nb_free(span); free(orig);
     } else {
         dbuf = nb_load(dst, n, &orig);
         sbuf = nb_load(src, n, NULL);
         nat_memcpy(dbuf, sbuf, n);
+        nb_unregister(dbuf);
+        nb_unregister(sbuf);
         nb_store(dst, dbuf, orig, n);
         nb_free(dbuf); nb_free(sbuf); free(orig);
     }
