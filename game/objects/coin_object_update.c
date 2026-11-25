@@ -129,5 +129,5 @@ void pp_coin_object_update(EffectNode *node, s16 update)
     rate[0] = coin->spin[0] * tick_dt;
     rate[1] = coin->spin[1] * tick_dt;
     rate[2] = coin->spin[2] * tick_dt;
-    (pp_rotateuv)(rate, coin->matrix);
+    pp_rotateuv(rate, coin->matrix);
 }

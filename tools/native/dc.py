@@ -152,7 +152,7 @@ class Index(AddressIndex):
         files = self.rom_index().get(addr, [])
         if any(f.endswith('_adapters.c') for f in files):
             return None
-        files = [f for f in files if os.path.exists(f)]
+        files = [f for f in files if os.path.exists(f) and '/runtime/shims/' not in f.replace(os.sep, '/')]   # the registry thunks of runtime/shims list the addresses of typed routines that live in their own files
         m = self.manifest.get(addr)
         names = []
         for n in ([m['name']] if m else []) + [x.strip() for x in self.addrs.get(addr, '').split(' / ')] + sorted(self.rom_aliases().get(addr, [])):
@@ -567,7 +567,13 @@ class Build:
         wrap = {sy: ad for sy, ad in callee_symbols(idx, addrs).items() if sy in und}
         if wrap:
             self.wrap, self.wrap_srcs = wrap, set(srcs)
-            self.wrap_flags = ['-D%s(...)=dc_wrap_%s(__VA_ARGS__)' % (sy, sy) for sy in sorted(wrap)]
+            # `dc-wrapptr: ADDR,..` (dc_headers.tsv): callees the file also names without a call (the entries of a table of function pointers): the
+            # symbol itself is renamed, so the table holds the trampoline and the call through the pointer is logged and compared like a direct call
+            ptr = set()
+            for s_ in srcs:
+                for m_ in re.finditer(r'dc-wrapptr:\s*([0-9A-Fa-fx,\s]+)', header_directives(s_)):
+                    ptr |= set(int(x_, 16) for x_ in m_.group(1).replace(' ', '').split(',') if x_)
+            self.wrap_flags = [('-D%s=dc_wrap_%s' if ad_ in ptr else '-D%s(...)=dc_wrap_%s(__VA_ARGS__)') % (sy, sy) for sy, ad_ in sorted(wrap.items())]
             seen = set()
             for s_ in srcs:
                 seen |= obj_undefined(self.obj(s_))
@@ -1320,7 +1326,7 @@ def mutate(a, tree, idx, t):
     if not files:
         print('FAIL  %s: no recorded calls to mutate against; nothing to mutate' % t.name)
         return None
-    own = own_srcs(tree, t.addr)      # the file of a converted port's registry entry, when the ROM-header search names another file too
+    own = [] if t.sym else own_srcs(tree, t.addr)      # the file of a converted port's registry entry, when the ROM-header search names another file too (a native function found by its own definition, t.sym, is mutated in its own file: the registry thunks of runtime/ name the same address)
     srcs = [os.path.abspath(s) if os.path.isabs(s) else os.path.join(tree, s) for s in a.src] or ([own[0]] if own else [t.src])
     if not a.src:
         srcs += [w for w in with_sources(tree, srcs[0]) if w not in srcs]

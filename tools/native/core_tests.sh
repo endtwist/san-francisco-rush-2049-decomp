@@ -79,13 +79,13 @@ cc_q -I"$REFD/src" -I"$REFD/refinc" $CF $NAT "$G/native/nat_heap.c" "$G/native/n
    "$B/os_shim_ref.o" "$G/core/core.c" "$G/core/pi_map.c" "$G/libultra/osAiSetFrequency.c" "$ROOT/tools/native/trig_ref.c" \
    "$REFD"/pool_header_init.c "$REFD"/pool_linked_list_init.c "$REFD"/obj_pool_alloc.c "$REFD"/pool_node_remove.c \
    "$REFD"/heap_init.c "$REFD"/heap_alloc.c "$REFD"/heap_alloc_top.c "$REFD"/heap_alloc_at.c "$REFD"/heap_free.c "$REFD"/heap_block_size.c "$REFD"/heap_find.c \
-   "$REFD"/heap_block_find.c "$REFD"/heap_poison.c "$HERE/platform_test.c" "$HERE/platform_ref.c" -lz -lm -lpthread -o "$B/platform_test"
+   "$REFD"/heap_block_find.c "$REFD"/heap_poison.c "$HERE/callbacks_stub.c" "$HERE/platform_test.c" "$HERE/platform_ref.c" -lz -lm -lpthread -o "$B/platform_test"
 if run "$B/platform_test" 1 > "$B/platform_test.log" 2>&1; then rc=0; else rc=1; fi
 grep -v "^nat_platform: \|^gamecore os_shim: " "$B/platform_test.log" || true
 [ $rc = 0 ] || exit 1
 ROM=${ROM_IMAGE:-"$ROOT/San Francisco Rush 2049 (USA).z64"}
 echo "== codec_check (nat_inflate_decompress / nat_lzss_decompress on the game's compressed resources; the run needs the ROM image)"
-cc_q $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_audio_task.c" "$G/native/nat_host.c" "$G/native/nat_libc.c" "$G/native/nat_libm.c" "$G/native/nat_gu.c" "$G/native/nat_vsprintf.c" "$G/core/core.c" "$G/core/pi_map.c" "$HERE/codec_check.c" -lz -lm -lpthread -o "$B/codec_check"
+cc_q $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_audio_task.c" "$G/native/nat_host.c" "$G/native/nat_libc.c" "$G/native/nat_libm.c" "$G/native/nat_gu.c" "$G/native/nat_vsprintf.c" "$G/core/core.c" "$G/core/pi_map.c" "$HERE/callbacks_stub.c" "$HERE/codec_check.c" -lz -lm -lpthread -o "$B/codec_check"
 if [ -f "$ROM" ] && [ -d "$RES/data/res" ]; then
   run "$B/codec_check" "$ROM" "$RES"
 else

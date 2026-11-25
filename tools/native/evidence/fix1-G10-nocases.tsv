@@ -1,0 +1,149 @@
+# fix round 1, group G10: the 145 NOCASES functions of the test phase (dc-2, dc-3-r4, dc-4/5, dc-6), run with the targeted seed scripts of tools/native/targeted:
+# seed_cases.py (reference tree = merge base + recorder) writes the cases, diffcheck checks the native code against them (real callees, library built from this tree).
+# status: PASS = every case passes; FAIL = cases fail (detail: the diffcheck line); NOSPEC / NOGEN / GENFAIL / SEEDFAIL / NOVARIANTS = no usable seed cases could be made by the existing scripts.
+function	address	status	detail
+RenameBlit	0x800EF5B0	FAIL	seed spec u6_RenameBlit.py; seed_cases: 0x800EF5B0: 45 of 45 seeds recorded by the refer; FAIL RenameBlit 0x800EF5B0 39 of 39 cases
+audio_options_title_box_set	0x800D67C0	FAIL	seed spec r4_u1_audio_options_title_box_set.py; seed_cases: 0x800D67C0: 64 of 64 seeds recorded by the refer; FAIL audio_options_title_box_set 0x800D67C0 48 of 48 cases
+battle_apply_damage	0x8038D3A4	PASS	seed spec r4_u6_battle_apply_damage.py; seed_cases: 0x8038D3A4: 3212 of 3476 seeds recorded by the r; PASS battle_apply_damage 0x8038D3A4 454 cases, 2758 duplicate recordings skipped
+build_tree	0x800A9390	NOGEN	no generator script of tools/native/targeted names the function
+callback_init	0x80100D30	GENFAIL	generator candidates r2u6_misc_cases wrote no seed for the function
+cam_path_follow	0x800E8F10	NOGEN	no generator script of tools/native/targeted names the function
+car_push_apply	0x800FD8DC	NOGEN	no generator script of tools/native/targeted names the function
+car_respawn_start	0x800C54F0	FAIL	seed spec r5_car_respawn_start.py; seed_cases: 0x800C54F0: 111 of 111 seeds recorded by the ref; FAIL car_respawn_start 0x800C54F0 13 of 111 cases
+car_trail_slot_init	0x800B0A88	FAIL	seed spec r2_B2_car_trail_slot_init.py; seed_cases: 0x800B0A88: 144 of 144 seeds recorded by the ref; FAIL car_trail_slot_init 0x800B0A88 36 of 60 cases
+car_wheel_fx_spawn	0x8008E408	NOGEN	no generator script of tools/native/targeted names the function
+code_string_decode	0x800DC248	PASS	seed spec r2_b7_code_string_decode.py; seed_cases: 0x800DC248: 108 of 112 seeds recorded by the ref; PASS code_string_decode 0x800DC248 108 cases, 0 duplicate recordings skipped
+compress_block	0x800A8284	NOGEN	no generator script of tools/native/targeted names the function
+dataGetKeymap	0x80016EE0	FAIL	generator b1_cases + diffcheck --perturb 24 (reference tree); FAIL dataGetKeymap 0x80016EE0 235 of 444 cases
+dataRemoveFX	0x8001661C	PASS	seed spec r5_dataRemoveFX.py; seed_cases: 0x8001661C: 79 of 106 seeds recorded by the refe; PASS dataRemoveFX 0x8001661C 79 cases, 0 duplicate recordings skipped
+dataRemoveLayer	0x80015C0C	PASS	seed spec r5_dataRemoveLayer.py; seed_cases: 0x80015C0C: 106 of 106 seeds recorded by the ref; PASS dataRemoveLayer 0x80015C0C 82 cases, 24 duplicate recordings skipped
+deflate_mem	0x800AAE68	FAIL	seed spec r4_B4_deflate_mem.py; seed_cases: 0x800AAE68: 192 of 196 seeds recorded by the ref; FAIL deflate_mem 0x800AAE68 192 of 192 cases
+deflate_slow	0x800AA708	NOGEN	no generator script of tools/native/targeted names the function
+display_list_traverse	0x800963E8	FAIL	seed spec r3_B8_display_list_traverse.py; seed_cases: 0x800963E8: 400 of 400 seeds recorded by the ref; FAIL display_list_traverse 0x800963E8 67 of 400 cases
+flush_pending	0x800A80D0	NOGEN	no generator script of tools/native/targeted names the function
+game_results_exit	0x800FFDE8	FAIL	seed spec r5_u5_game_results_exit.py; 334 of 334 cases crash (signal 11): the seeds were written for the replayed-callee harness; the real callees read state the seeds do not carry
+gate_path_lengths_compute	0x800B93A8	FAIL	seed spec r4_B5_gate_path_lengths_compute.py; seed_cases: 0x800B93A8: 600 of 600 seeds recorded by the ref; FAIL gate_path_lengths_compute 0x800B93A8 600 of 600 cases
+gfx_fill_screen	0x800F7448	NOGEN	no generator script of tools/native/targeted names the function
+ghost_entries_drop	0x80094C28	NOGEN	no generator script of tools/native/targeted names the function
+ghost_entry_images_release	0x800CBE8C	FAIL	seed spec r2_B8_ghost_entry_images_release.py; seed_cases: 0x800CBE8C: 10 of 10 seeds recorded by the refer; FAIL ghost_entry_images_release 0x800CBE8C 7 of 10 cases
+ghost_record_match	0x800F0F44	FAIL	seed spec r4_B6_ghost_record_match.py; seed_cases: 0x800F0F44: 468 of 475 seeds recorded by the ref; FAIL ghost_record_match 0x800F0F44 196 of 336 cases
+ghost_ref_replace	0x800949D4	PASS	seed spec r5_ghost_ref_replace.py; seed_cases: 0x800949D4: 167 of 197 seeds recorded by the ref; PASS ghost_ref_replace 0x800949D4 99 cases, 68 duplicate recordings skipped
+ghost_save_update	0x800F1930	FAIL	seed spec r5_u3_ghost_save_update.py; seed_cases: 0x800F1930: 580 of 580 seeds recorded by the ref; FAIL ghost_save_update 0x800F1930 430 of 437 cases
+ghost_slot_bind_back_select	0x800CC804	FAIL	seed spec r5_u2_ghost_slot_bind_back_select.py; seed_cases: 0x800CC804: 18 of 18 seeds recorded by the refer; FAIL ghost_slot_bind_back_select 0x800CC804 18 of 18 cases
+guMtxIdent	0x8000941C	PASS	seed spec r5_guMtxIdent.py; seed_cases: 0x8000941C: 31 of 31 seeds recorded by the refer; PASS guMtxIdent 0x8000941C 31 cases, 0 duplicate recordings skipped
+heap_block_alloc	0x80097384	FAIL	generator u5_cases + diffcheck --perturb 24 (reference tree); FAIL heap_block_alloc 0x80097384 5624 of 5624 cases
+hwFrq2Pitch	0x80014D30	PASS	seed spec r5_hwFrq2Pitch.py; seed_cases: 0x80014D30: 135 of 165 seeds recorded by the ref; PASS hwFrq2Pitch 0x80014D30 135 cases, 0 duplicate recordings skipped
+hwGlobalActivity	0x800146AC	PASS	seed spec r5_hwGlobalActivity.py; seed_cases: 0x800146AC: 2 of 2 seeds recorded by the referen; PASS hwGlobalActivity 0x800146AC 1 cases, 1 duplicate recordings skipped
+hw_ai_set_frequency	0x80010D3C	GENFAIL	generator candidates r2_u3_audio wrote no seed for the function
+hw_ai_thread	0x80010A40	NOVARIANTS	generator b1_cases wrote seeds, the reference recorded no variant of them (perturb produced no case)
+hw_delay_exit	0x800110C4	PASS	seed spec r5_hw_delay_exit.py; seed_cases: 0x800110C4: 12 of 13 seeds recorded by the refer; PASS hw_delay_exit 0x800110C4 12 cases, 0 duplicate recordings skipped
+hw_delay_release	0x80011074	PASS	seed spec r5_hw_delay_release.py; seed_cases: 0x80011074: 4 of 4 seeds recorded by the referen; PASS hw_delay_release 0x80011074 1 cases, 3 duplicate recordings skipped
+hw_dma_exit	0x80011848	NOGEN	no generator script of tools/native/targeted names the function
+hw_frame_callback_remove	0x80014140	PASS	seed spec r5_hw_frame_callback_remove.py; seed_cases: 0x80014140: 144 of 144 seeds recorded by the ref; PASS hw_frame_callback_remove 0x80014140 144 cases, 0 duplicate recordings skipped
+hw_sample_cache_free	0x8001261C	NOGEN	no generator script of tools/native/targeted names the function
+in_any_enable_get	0x800DDF28	GENFAIL	generator candidates b8_cases wrote no seed for the function
+in_stick_dpad_get	0x800DDEA4	GENFAIL	generator candidates b8_cases wrote no seed for the function
+inpFXCopyCtrl	0x80020DA8	FAIL	generator u5_cases + diffcheck --perturb 24 (reference tree); FAIL inpFXCopyCtrl 0x80020DA8 387 of 1819 cases
+inpGetExCtrl	0x800215A8	PASS	seed spec r5_inpGetExCtrl.py; seed_cases: 0x800215A8: 360 of 360 seeds recorded by the ref; PASS inpGetExCtrl 0x800215A8 195 cases, 165 duplicate recordings skipped
+input_and_ctrl_configs_reset	0x800EE820	PASS	seed spec r5_input_and_ctrl_configs_reset.py; seed_cases: 0x800EE820: 68 of 68 seeds recorded by the refer; PASS input_and_ctrl_configs_reset 0x800EE820 68 cases, 0 duplicate recordings skipped
+input_init	0x800E7038	PASS	seed spec r2_b9_input_init.py; seed_cases: 0x800E7038: 12 of 12 seeds recorded by the refer; PASS input_init 0x800E7038 12 cases, 0 duplicate recordings skipped
+macSetExternalKeyoff	0x80021700	PASS	seed spec r5_macSetExternalKeyoff.py; seed_cases: 0x80021700: 210 of 210 seeds recorded by the ref; PASS macSetExternalKeyoff 0x80021700 157 cases, 53 duplicate recordings skipped
+mainui_ncols_update	0x800D9058	PASS	seed spec r5_mainui_ncols_update.py; seed_cases: 0x800D9058: 260 of 260 seeds recorded by the ref; PASS mainui_ncols_update 0x800D9058 260 cases, 0 duplicate recordings skipped
+memset	0x80002790	PASS	seed spec r5_memset.py; seed_cases: 0x80002790: 464 of 464 seeds recorded by the ref; PASS memset 0x80002790 464 cases, 0 duplicate recordings skipped
+menu_input_sound_play	0x800B5FC4	GENFAIL	generator candidates u2_cases wrote no seed for the function
+menu_input_sound_play_two_way	0x800FEC60	FAIL	generator u2_cases + diffcheck --perturb 24 (reference tree); FAIL menu_input_sound_play_two_way 0x800FEC60 64 of 64 cases
+modf	0x800028A0	PASS	seed spec r5_modf.py; seed_cases: 0x800028A0: 1719 of 1719 seeds recorded by the r; PASS modf 0x800028A0 1719 cases, 0 duplicate recordings skipped
+modff	0x80002A64	PASS	seed spec r5_modff.py; seed_cases: 0x80002A64: 169 of 173 seeds recorded by the ref; PASS modff 0x80002A64 169 cases, 0 duplicate recordings skipped
+music_start_selected	0x800D6160	GENFAIL	generator candidates r2u6_sound_cases wrote no seed for the function
+options_defaults_init	0x800DE45C	FAIL	seed spec r3_int_options_defaults_init.py; seed_cases: 0x800DE45C: 121 of 121 seeds recorded by the ref; FAIL options_defaults_init 0x800DE45C 121 of 121 cases
+options_menu_leave	0x800DA0BC	PASS	seed spec r5_options_menu_leave.py; seed_cases: 0x800DA0BC: 152 of 152 seeds recorded by the ref; PASS options_menu_leave 0x800DA0BC 152 cases, 0 duplicate recordings skipped
+options_title_box_place	0x800DA174	FAIL	seed spec r4_u1_options_title_box_place.py; seed_cases: 0x800DA174: 64 of 64 seeds recorded by the refer; FAIL options_title_box_place 0x800DA174 48 of 48 cases
+osGetThreadId	0x8000BE50	FAIL	seed spec r5_osGetThreadId.py; seed_cases: 0x8000BE50: 195 of 195 seeds recorded by the ref; FAIL osGetThreadId 0x8000BE50 12 of 185 cases
+osSetEventMesg	0x80006E10	FAIL	seed spec r5_osSetEventMesg.py; seed_cases: 0x80006E10: 269 of 269 seeds recorded by the ref; FAIL osSetEventMesg 0x80006E10 5 of 269 cases
+pak_error_box	0x800DE20C	FAIL	seed spec r3_u1_pak_error_box.py; seed_cases: 0x800DE20C: 12 of 12 seeds recorded by the refer; FAIL pak_error_box 0x800DE20C 12 of 12 cases
+pak_ghost_entry_add	0x800C7EC8	FAIL	seed spec r5_u3_pak_ghost_entry_add.py; seed_cases: 0x800C7EC8: 19 of 19 seeds recorded by the refer; FAIL pak_ghost_entry_add 0x800C7EC8 17 of 19 cases
+pak_ghost_save	0x800CC040	FAIL	seed spec r5_u3_pak_ghost_save.py; seed_cases: 0x800CC040: 18 of 18 seeds recorded by the refer; FAIL pak_ghost_save 0x800CC040 18 of 18 cases
+pak_note_load	0x800A2990	FAIL	seed spec r3_u1_pak_note_load.py; seed_cases: 0x800A2990: 20 of 20 seeds recorded by the refer; FAIL pak_note_load 0x800A2990 18 of 20 cases
+path_dist_to_section	0x800D2A74	PASS	seed spec r5_path_dist_to_section.py; seed_cases: 0x800D2A74: 420 of 420 seeds recorded by the ref; PASS path_dist_to_section 0x800D2A74 420 cases, 0 duplicate recordings skipped
+profile_circuit_commit	0x800CD6E0	FAIL	seed spec r3_u4_profile_circuit_commit.py; seed_cases: 0x800CD6E0: 28 of 28 seeds recorded by the refer; FAIL profile_circuit_commit 0x800CD6E0 28 of 28 cases
+profile_ctrl_config_set	0x800CCE5C	FAIL	seed spec r3_u1_profile_ctrl_config_set.py; seed_cases: 0x800CCE5C: 6 of 6 seeds recorded by the referen; FAIL profile_ctrl_config_set 0x800CCE5C 6 of 6 cases
+profile_obstacle_stats_accumulate	0x800F4B8C	FAIL	seed spec r3_u4_profile_obstacle_stats_accumulate.py; seed_cases: 0x800F4B8C: 48 of 54 seeds recorded by the refer; FAIL profile_obstacle_stats_accumulate 0x800F4B8C 45 of 48 cases
+prompt_box_mark_done	0x800DCCE0	FAIL	seed spec r3_int_prompt_box_mark_done.py; seed_cases: 0x800DCCE0: 528 of 528 seeds recorded by the ref; FAIL prompt_box_mark_done 0x800DCCE0 297 of 374 cases
+prompt_box_mode_clear	0x800DD45C	PASS	seed spec r3_int_prompt_box_mode_clear.py; seed_cases: 0x800DD45C: 128 of 128 seeds recorded by the ref; PASS prompt_box_mode_clear 0x800DD45C 28 cases, 100 duplicate recordings skipped
+prompt_box_open	0x800DDFAC	PASS	seed spec r5_prompt_box_open.py; seed_cases: 0x800DDFAC: 271 of 310 seeds recorded by the ref; PASS prompt_box_open 0x800DDFAC 271 cases, 0 duplicate recordings skipped
+prompt_box_text_draw	0x800DD0C0	FAIL	seed spec r4_u4_prompt_box_text.py; seed_cases: 0x800DD0C0: 480 of 480 seeds recorded by the ref; FAIL prompt_box_text_draw 0x800DD0C0 384 of 384 cases
+prompt_box_title_draw	0x800DC88C	FAIL	seed spec r3_u4_prompt_box_title.py; seed_cases: 0x800DC88C: 64 of 64 seeds recorded by the refer; FAIL prompt_box_title_draw 0x800DC88C 64 of 64 cases
+prompt_box_title_three_options_draw	0x800DC99C	FAIL	seed spec r3_u4_prompt_box_three.py; seed_cases: 0x800DC99C: 192 of 192 seeds recorded by the ref; FAIL prompt_box_title_three_options_draw 0x800DC99C 192 of 192 cases
+prompt_box_title_two_options_draw	0x800DCDF4	FAIL	seed spec r4_u4_prompt_box_two.py; seed_cases: 0x800DCDF4: 144 of 144 seeds recorded by the ref; FAIL prompt_box_title_two_options_draw 0x800DCDF4 144 of 144 cases
+prompt_box_update	0x800DD4AC	FAIL	seed spec r4_prompt_box_update.py; seed_cases: 0x800DD4AC: 3182 of 3182 seeds recorded by the r; FAIL prompt_box_update 0x800DD4AC 3182 of 3182 cases
+race_distance_stats_commit	0x800F54C0	FAIL	seed spec r3_u4_race_distance_stats_commit.py; seed_cases: 0x800F54C0: 144 of 162 seeds recorded by the ref; FAIL race_distance_stats_commit 0x800F54C0 96 of 144 cases
+record_top_flag_set	0x8008C874	FAIL	seed spec u6_record_set_flag_8000.py; seed_cases: 0x8008C874: 23 of 23 seeds recorded by the refer; FAIL record_top_flag_set 0x8008C874 20 of 23 cases
+records_remove_owner	0x80094A54	NOGEN	no generator script of tools/native/targeted names the function
+results_player_panel_anim	0x80100564	FAIL	seed spec r5_u5_results_player_panel_anim.py; 307 of 307 cases crash (signal 11): same cause
+road_box_scene_find	0x800AB53C	GENFAIL	generator candidates r2u6_track_cases wrote no seed for the function
+rumble_thread_main	0x8008A77C	FAIL	seed spec r5_u6_rumble_thread_main.py; the cases fail (65 more failing cases after the first)
+s3d_clamp_14bit	0x8001CCC0	PASS	seed spec r5_s3d_clamp_14bit.py; seed_cases: 0x8001CCC0: 97 of 108 seeds recorded by the refe; PASS s3d_clamp_14bit 0x8001CCC0 97 cases, 0 duplicate recordings skipped
+s3d_clamp_7bit	0x8001CC9C	PASS	seed spec r5_s3d_clamp_7bit.py; seed_cases: 0x8001CC9C: 256 of 256 seeds recorded by the ref; PASS s3d_clamp_7bit 0x8001CC9C 256 cases, 0 duplicate recordings skipped
+s3d_emitter_calc	0x8001C860	NOGEN	no generator script of tools/native/targeted names the function
+s3d_emitter_shutdown	0x8001D084	NOGEN	no generator script of tools/native/targeted names the function
+s3d_emitters_remove_all	0x8001D578	NOGEN	no generator script of tools/native/targeted names the function
+s3d_fx_params_set	0x8001CCDC	NOGEN	no generator script of tools/native/targeted names the function
+s3d_start_lists_clear	0x8001D928	PASS	seed spec r5_s3d_start_lists_clear.py; seed_cases: 0x8001D928: 160 of 160 seeds recorded by the ref; PASS s3d_start_lists_clear 0x8001D928 160 cases, 0 duplicate recordings skipped
+salNormalizeVector	0x80024C9C	FAIL	generator u5_cases + diffcheck --perturb 24 (reference tree); FAIL salNormalizeVector 0x80024C9C 48 of 1338 cases
+scan_tree	0x800A9710	NOGEN	no generator script of tools/native/targeted names the function
+scene_node_color2_set	0x80092BC8	FAIL	seed spec u6_scene_node_color2_set.py; seed_cases: 0x80092BC8: 26 of 26 seeds recorded by the refer; FAIL scene_node_color2_set 0x80092BC8 5 of 26 cases
+scene_node_model_draw	0x8009C8F0	NOGEN	no generator script of tools/native/targeted names the function
+send_tree	0x800A8778	NOGEN	no generator script of tools/native/targeted names the function
+seqGetPrivateId	0x80017644	PASS	seed spec r5_seqGetPrivateId.py; seed_cases: 0x80017644: 80 of 80 seeds recorded by the refer; PASS seqGetPrivateId 0x80017644 76 cases, 4 duplicate recordings skipped
+seqVolume	0x80019194	GENFAIL	generator candidates b2_uncalled_cases wrote no seed for the function
+seq_channel_ctrl130_set	0x800177EC	GENFAIL	generator candidates b2_uncalled_cases wrote no seed for the function
+seq_channel_volume_set	0x80017824	GENFAIL	generator candidates b2_uncalled_cases,r2_u3_audio wrote no seed for the function
+seq_note_pool_init	0x800171C0	GENFAIL	generator candidates b2_uncalled_cases wrote no seed for the function
+seq_tempo_track_handle	0x80018A30	GENFAIL	generator candidates r2_u3_audio wrote no seed for the function
+sfx_flag_set_effects_volume	0x800FB234	PASS	seed spec r5_sfx_flag_set_effects_volume.py; seed_cases: 0x800FB234: 72 of 72 seeds recorded by the refer; PASS sfx_flag_set_effects_volume 0x800FB234 72 cases, 0 duplicate recordings skipped
+sndInit	0x80010840	GENFAIL	generator candidates b2_uncalled_cases wrote no seed for the function
+sndQuit	0x800109C0	PASS	seed spec r5_sndQuit.py; seed_cases: 0x800109C0: 4 of 4 seeds recorded by the referen; PASS sndQuit 0x800109C0 1 cases, 3 duplicate recordings skipped
+sndRemoveEmitter	0x8001D4CC	NOGEN	no generator script of tools/native/targeted names the function
+sndSeqContinue	0x8001906C	GENFAIL	generator candidates b2_uncalled_cases wrote no seed for the function
+snd_group_remove_fx	0x80015348	PASS	generator b1_cases + diffcheck --perturb 24 (reference tree); PASS snd_group_remove_fx 0x80015348 28 cases, 11 duplicate recordings skipped
+snd_master_volume_queue	0x800C9210	NOCASES	seed spec produced a case file the harness reads as no usable call
+snd_pool_find_keymap	0x80014EBC	GENFAIL	generator candidates b2_uncalled_cases wrote no seed for the function
+snd_reinit	0x800108E0	GENFAIL	generator candidates r2_u3_audio wrote no seed for the function
+snd_start_cmd	0x800D5C90	NOGEN	no generator script of tools/native/targeted names the function
+sound_cmd_thread	0x800992AC	FAIL	seed spec r5_u6_sound_cmd_thread.py; seed_cases: 0x800992AC: 531 of 547 seeds recorded by the ref; FAIL sound_cmd_thread 0x800992AC 414 of 414 cases
+speed_mode0_wrapper	0x800C92DC	PASS	seed spec r5_speed_mode0_wrapper.py; seed_cases: 0x800C92DC: 120 of 120 seeds recorded by the ref; PASS speed_mode0_wrapper 0x800C92DC 120 cases, 0 duplicate recordings skipped
+sync_maxpath_to_checkpoint	0x800A133C	FAIL	seed spec r2_B5_sync_maxpath.py; seed_cases: 0x800A133C: 11 of 11 seeds recorded by the refer; FAIL sync_maxpath_to_checkpoint 0x800A133C 6 of 11 cases
+synthKillAllVoices	0x8001FAE4	GENFAIL	generator candidates b2_uncalled_cases wrote no seed for the function
+synth_input_select	0x80023754	FAIL	generator u5_cases + diffcheck --perturb 24 (reference tree); FAIL synth_input_select 0x80023754 2232 of 2380 cases
+synth_legato_retrigger	0x80019C8C	FAIL	generator b1_cases + diffcheck --perturb 24 (reference tree); FAIL synth_legato_retrigger 0x80019C8C 300 of 629 cases
+synth_mcmd_add_priority	0x80022514	FAIL	generator u5_cases + diffcheck --perturb 24 (reference tree); FAIL synth_mcmd_add_priority 0x80022514 212 of 212 cases
+synth_mcmd_goto	0x80021E74	FAIL	generator u5_cases + diffcheck --perturb 24 (reference tree); FAIL synth_mcmd_goto 0x80021E74 240 of 240 cases
+synth_mcmd_last_note	0x8002279C	FAIL	generator b1_cases + diffcheck --perturb 24 (reference tree); FAIL synth_mcmd_last_note 0x8002279C 1242 of 1242 cases
+synth_mcmd_modwheel_select	0x8002389C	FAIL	generator b1_cases + diffcheck --perturb 24 (reference tree); FAIL synth_mcmd_modwheel_select 0x8002389C 28 of 28 cases
+synth_mcmd_pan_select	0x80023844	FAIL	generator b1_cases + diffcheck --perturb 24 (reference tree); FAIL synth_mcmd_pan_select 0x80023844 28 of 28 cases
+synth_mcmd_pitch_wheel_range	0x800225DC	FAIL	generator u5_cases + diffcheck --perturb 24 (reference tree); FAIL synth_mcmd_pitch_wheel_range 0x800225DC 86 of 91 cases
+synth_mcmd_pitchwheel_select	0x80023870	FAIL	generator b1_cases + diffcheck --perturb 24 (reference tree); FAIL synth_mcmd_pitchwheel_select 0x80023870 28 of 28 cases
+synth_mcmd_play_macro	0x80022160	FAIL	generator u5_cases + diffcheck --perturb 24 (reference tree); FAIL synth_mcmd_play_macro 0x80022160 561 of 561 cases
+synth_mcmd_scale_volume	0x800232A4	FAIL	generator u5_cases + diffcheck --perturb 24 (reference tree); FAIL synth_mcmd_scale_volume 0x800232A4 342 of 342 cases
+synth_mcmd_send_keyoff	0x80022324	FAIL	generator u5_cases + diffcheck --perturb 24 (reference tree); FAIL synth_mcmd_send_keyoff 0x80022324 243 of 559 cases
+synth_mcmd_set_flag_bit18	0x80023710	NOGEN	no generator script of tools/native/targeted names the function
+synth_mcmd_setup_lfo	0x80022C58	GENFAIL	generator candidates r2_u3_audio wrote no seed for the function
+synth_mcmd_split_mod	0x80021D5C	FAIL	generator u5_cases + diffcheck --perturb 24 (reference tree); FAIL synth_mcmd_split_mod 0x80021D5C 162 of 252 cases
+synth_mcmd_split_rnd	0x80021DF8	FAIL	generator u5_cases + diffcheck --perturb 24 (reference tree); FAIL synth_mcmd_split_rnd 0x80021DF8 186 of 229 cases
+synth_mcmd_split_vel	0x80021CDC	FAIL	generator u5_cases + diffcheck --perturb 24 (reference tree); FAIL synth_mcmd_split_vel 0x80021CDC 333 of 337 cases
+synth_mcmd_var_calc	0x80023BDC	FAIL	generator u5_cases + diffcheck --perturb 24 (reference tree); FAIL synth_mcmd_var_calc 0x80023BDC 416 of 460 cases
+synth_var_get	0x80023AD4	GENFAIL	generator candidates u5_cases wrote no seed for the function
+target_overlap_low	0x8010C588	GENFAIL	generator candidates r2u6_track_cases wrote no seed for the function
+target_pickup_collect	0x8010DF90	GENFAIL	generator candidates r2u6_target_cases wrote no seed for the function
+target_visual_start	0x8010E72C	GENFAIL	generator candidates r2u6_target_cases wrote no seed for the function
+tex_tlut_load	0x80099B30	FAIL	seed spec r5_tex_tlut_load.py; seed_cases: 0x80099B30: 330 of 330 seeds recorded by the ref; FAIL tex_tlut_load 0x80099B30 277 of 327 cases
+text_scale_get	0x800BEA30	PASS	seed spec r5_text_scale_get.py; seed_cases: 0x800BEA30: 17 of 17 seeds recorded by the refer; PASS text_scale_get 0x800BEA30 17 cases, 0 duplicate recordings skipped
+track_prop_sound_init	0x8010D85C	FAIL	seed spec r2_B6_track_prop_sound_init.py; seed_cases: 0x8010D85C: 84 of 128 seeds recorded by the refe; FAIL track_prop_sound_init 0x8010D85C 2 of 3 cases
+update_rear_camera	0x800E92C8	FAIL	seed spec r2_b4_update_rear_camera.py; seed_cases: 0x800E92C8: 62 of 63 seeds recorded by the refer; FAIL update_rear_camera 0x800E92C8 61 of 62 cases
+vid_list_find	0x8001EAA0	NOGEN	no generator script of tools/native/targeted names the function
+vid_next_id	0x8001EAEC	PASS	seed spec r5_vid_next_id.py; seed_cases: 0x8001EAEC: 18 of 18 seeds recorded by the refer; PASS vid_next_id 0x8001EAEC 18 cases, 0 duplicate recordings skipped
+voiceInitPrioSort	0x8001EE34	PASS	seed spec r5_voiceInitPrioSort.py; seed_cases: 0x8001EE34: 35 of 35 seeds recorded by the refer; PASS voiceInitPrioSort 0x8001EE34 35 cases, 0 duplicate recordings skipped
+voice_buffers_free	0x800C885C	NOGEN	no generator script of tools/native/targeted names the function
+voice_free_list_init	0x8001F7EC	NOGEN	no generator script of tools/native/targeted names the function
+voice_manager_shutdown	0x800C8918	PASS	seed spec r5_voice_manager_shutdown.py; seed_cases: 0x800C8918: 4 of 4 seeds recorded by the referen; PASS voice_manager_shutdown 0x800C8918 1 cases, 3 duplicate recordings skipped
+vsprintf	0x80002CD0	FAIL	seed spec r5_vsprintf.py; seed_cases: 0x80002CD0: 3343 of 6140 seeds recorded by the r; FAIL vsprintf 0x80002CD0 139 of 3343 cases

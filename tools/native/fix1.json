@@ -3845,68 +3845,78 @@
      "what": "frame_callbacks_run",
      "file": "game/input/frame_callbacks_run.c",
      "kind": "harness_error",
-     "detail": "HARNESS ERROR compile: pp_text_pulse_update undeclared; returns f32 where FrameCallbackFn required"
+     "detail": "HARNESS ERROR compile: pp_text_pulse_update undeclared; returns f32 where FrameCallbackFn required",
+     "status": "fixed-r3: PASS 29 cases, 0 skipped"
     },
     {
      "what": "car_visuals_hide",
      "file": "game/battle/battle_hud3.c",
      "kind": "harness_error",
-     "detail": "HARNESS ERROR link: duplicate _battle_player_hud (battle_hud3.c.o vs libgamecore_ported.a battle.o)"
+     "detail": "HARNESS ERROR link: duplicate _battle_player_hud (battle_hud3.c.o vs libgamecore_ported.a battle.o)",
+     "status": "fixed-r3: PASS 4 cases, 0 skipped"
     },
     {
      "what": "ui_box_move",
      "file": "game/ui/ui_box_move.c",
      "kind": "harness_error",
      "detail": "HARNESS ERROR link: undefined pp_info_ui_box_move (file by name; no source defines the symbol)",
-     "status": "fixed"
+     "status": "fixed-r3: PASS 23 cases, 0 skipped"
     },
     {
      "what": "player_conditional_check",
      "file": "game/race/player_conditional_check.c",
      "kind": "nosrc",
-     "detail": "NOSRC: parameter 0 (SndLayerRef) is a record passed by value"
+     "detail": "NOSRC: parameter 0 (SndLayerRef) is a record passed by value",
+     "status": "fixed-r3: PASS 18 cases, 0 skipped"
     },
     {
      "what": "track_coin_collected",
      "file": "game/track/track_coin_collected.c",
      "kind": "harness_error",
-     "detail": "HARNESS ERROR link: undefined _pp_info_track_coin_collected"
+     "detail": "HARNESS ERROR link: undefined _pp_info_track_coin_collected",
+     "status": "fixed-r3: PASS 113 cases, 45 skipped (class C rows in skips_allowed/fix1-G10.tsv)"
     },
     {
      "what": "trk_surface_probe",
      "file": "game/camera/trk_surface_probe.c",
      "kind": "harness_error",
-     "detail": "HARNESS ERROR link: undefined _pp_info_trk_surface_probe"
+     "detail": "HARNESS ERROR link: undefined _pp_info_trk_surface_probe",
+     "status": "fixed-r3: PASS 33 cases (0 valid perturbed variants), 0 skipped"
     },
     {
      "what": "PhysicsObjectList_Update",
      "file": "game/physics/PhysicsObjectList_Update.c",
      "kind": "harness_error",
-     "detail": "HARNESS ERROR compile: undeclared pp_track_prop_car_match_update, pp_coin_object_update, pp_object_rotate_by_velocity_update (lines 45/47/49)"
+     "detail": "HARNESS ERROR compile: undeclared pp_track_prop_car_match_update, pp_coin_object_update, pp_object_rotate_by_velocity_update (lines 45/47/49)",
+     "status": "fixed-r3: PASS 98 cases, 0 skipped"
     },
     {
      "what": "trk_poly_segment_test",
      "file": "game/input/trk_poly_segment_test.c",
      "kind": "nosrc",
-     "detail": "NOSRC: native takes 11 params, registry signature has 9"
+     "detail": "NOSRC: native takes 11 params, registry signature has 9",
+     "status": "fixed-r3: PASS 861 cases, 0 skipped"
     },
     {
      "what": "memcmp",
      "file": "game/libc/memcmp.c",
      "kind": "harness_error",
-     "detail": "HARNESS ERROR link: undefined pp_info_memcmp"
+     "detail": "HARNESS ERROR link: undefined pp_info_memcmp",
+     "status": "fixed-r3: PASS 91 cases, 0 skipped"
     },
     {
      "what": "coin_object_update",
      "file": "game/objects/coin_object_update.c",
      "kind": "harness_error",
-     "detail": "HARNESS ERROR compile: undeclared pp_rotateuv (line 132)"
+     "detail": "HARNESS ERROR compile: undeclared pp_rotateuv (line 132)",
+     "status": "fixed-r3: PASS 598 cases, 0 skipped"
     },
     {
      "what": "snd_layer_state_init",
      "file": "game/audio/snd_layer_state_init.c",
      "kind": "nosrc",
-     "detail": "NOSRC: parameter 0 (SndLayerRef) is a record passed by value (task text truncated after this entry)"
+     "detail": "NOSRC: parameter 0 (SndLayerRef) is a record passed by value (task text truncated after this entry)",
+     "status": "fixed-r3: PASS 107 cases, 0 skipped"
     },
     {
      "what": "36 NOCASES (dc-2): no recorded calls, not diffchecked",
@@ -3966,7 +3976,8 @@
      "what": "event_post",
      "file": "game/memory/event_post.c",
      "kind": "harness_error",
-     "detail": "NOSRC: variadic parameter, harness cannot generate the entry"
+     "detail": "NOSRC: variadic parameter, harness cannot generate the entry",
+     "status": "fixed-r3: PASS 4 cases (0 valid perturbed variants), 0 skipped"
     },
     {
      "what": "dataInit",
@@ -4068,19 +4079,22 @@
      "what": "game_load_overlay",
      "file": "game/memory/game_load_overlay.c",
      "kind": "harness_error",
-     "detail": "NOSRC: native takes 6 parameters, registry signature of the original has 8"
+     "detail": "NOSRC: native takes 6 parameters, registry signature of the original has 8",
+     "status": "partial-r3: hand entry (harness/entries/pp_game_load_overlay.c); NOCASES: no recorded call, no seed (the original is dead)"
     },
     {
      "what": "memmove",
      "file": "game/libc/memmove.c",
      "kind": "harness_error",
-     "detail": "harness error: build failed (0x800A47C0)"
+     "detail": "harness error: build failed (0x800A47C0)",
+     "status": "fixed-r3: PASS 9 cases, 0 skipped"
     },
     {
      "what": "voice_position_set",
      "file": "game/audio/voice_position_set.c",
      "kind": "mutation",
-     "detail": "mutation: no definition of pp_voice_position_set in audio_ports_wav*; not archived"
+     "detail": "mutation: no definition of pp_voice_position_set in audio_ports_wav*; not archived",
+     "status": "r3: diffcheck PASS 567 cases, 0 skipped (the mutation archive row is not done)"
     },
     {
      "what": "mutation_below_80_dc8",
@@ -4098,7 +4112,8 @@
      "what": "ctrl_map_entry_valid",
      "file": "game/input/ctrl_map_entry_valid.c",
      "kind": "harness_error",
-     "detail": "NOSRC: harness cannot generate an entry"
+     "detail": "NOSRC: harness cannot generate an entry",
+     "status": "fixed-r3: PASS 211 cases, 168 skipped (class C rows in skips_allowed/fix1-G10.tsv)"
     },
     {
      "what": "mutation_below_80_dc10",
@@ -4158,7 +4173,8 @@
      "what": "core_tests",
      "file": "tools/native/core_tests.sh",
      "kind": "gate",
-     "detail": "FAIL: platform_test link lacks _nat_callbacks/_nat_ncallbacks; with a stub, platform_test.c:226 hand-off order and :199 sender state fail (nat_platform.c osRecvMesg wake/hand-off of a blocked sender)"
+     "detail": "FAIL: platform_test link lacks _nat_callbacks/_nat_ncallbacks; with a stub, platform_test.c:226 hand-off order and :199 sender state fail (nat_platform.c osRecvMesg wake/hand-off of a blocked sender)",
+     "status": "fixed-r2, re-measured r3: exit 0"
     },
     {
      "what": "gram",
@@ -4176,7 +4192,8 @@
      "what": "regcheck",
      "file": "tools/port/regcheck.py",
      "kind": "gate",
-     "detail": "7 STALE allow-list INLSIG lines (trk_poly_segment_test, circuit_code_build, AnimateTrackMap, race_car_reset_check, explosion_flipbook_update, pool_linked_list_init, pool_header_init)"
+     "detail": "7 STALE allow-list INLSIG lines (trk_poly_segment_test, circuit_code_build, AnimateTrackMap, race_car_reset_check, explosion_flipbook_update, pool_linked_list_init, pool_header_init)",
+     "status": "fixed-r2, re-measured r3: 0 errors"
     },
     {
      "what": "playthru_gate",
@@ -4206,7 +4223,8 @@
      "what": "mac_build",
      "file": "Rush2049-Mac/Sources/GameCoreBridge/gcb.c",
      "kind": "gate",
-     "detail": "swift link: undefined _rdl_scenery_cull_hook (declared gcb.c:16, assigned :49; no definition under game/)"
+     "detail": "swift link: undefined _rdl_scenery_cull_hook (declared gcb.c:16, assigned :49; no definition under game/)",
+     "status": "fixed-r2"
     },
     {
      "what": "reachmap",

@@ -254,3 +254,9 @@ ai_drive	' < ' -> ' <= ' line 239	the clamp `cl = pi < ang ? pi : ang`: at ang =
 ai_drive	' < ' -> ' <= ' line 123	the clamp `if (t < 0) t = 0`: at t == +-0 the speed (f1 - f0) * t + f0 has f0 >= +0, so -0 + f0 and +0 + f0 are equal (f0 == +0 gives +0 in both)
 ai_drive	' < ' -> ' <= ' line 125	the clamp `else if (1 < t) t = 1`: at t == 1 it stores 1 over 1
 ai_drive	' < ' -> ' <= ' line 174	the clamp `else if (1 < w) w = 1`: at w == 1 it stores 1 over 1
+synth_mcmd_add_age_count	' < ' -> ' <= ' line 20	the clamp `if (value < 0) age28 = 0`: at value == 0 the next branch stores (u32)0 << 15, which is 0 as well
+effect_node_alloc	' > ' -> ' >= ' line 22	`if (count > peak) peak = count`: at count == peak it stores the value peak already holds
+unl_tire_unlocked	' >= ' -> ' > ' line 14	the guard rejects a row of 4 or more and a column of 5 or more, which the original does not test (it reads the byte at table + row * 5 + column); the callers (fe10_car.c, fe10_carsetup.c) pass the player 0..3 and a tire 0..4, so the bound is never reached
+unl_tire_unlocked	' >= ' -> ' > ' line 14	the guard rejects a row of 4 or more and a column of 5 or more, which the original does not test (it reads the byte at table + row * 5 + column); the callers (fe10_car.c, fe10_carsetup.c) pass the player 0..3 and a tire 0..4, so the bound is never reached
+unl_trans_unlocked	' >= ' -> ' > ' line 14	the guard rejects a row of 4 or more and a column of 8 or more, which the original does not test (it reads the byte at table + row * 8 + column); the callers (fe10_car.c, fe10_carsetup.c) pass the player 0..3 and a transmission 0..7, so the bound is never reached
+unl_trans_unlocked	' >= ' -> ' > ' line 14	the guard rejects a row of 4 or more and a column of 8 or more, which the original does not test (it reads the byte at table + row * 8 + column); the callers (fe10_car.c, fe10_carsetup.c) pass the player 0..3 and a transmission 0..7, so the bound is never reached

@@ -1,0 +1,37 @@
+PERT  frame_callbacks_run                0x800C9528  14 valid variants of 128 tried, from 16 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  frame_callbacks_run                0x800C9528  29 cases, 255 duplicate recordings skipped
+PERT  car_visuals_hide                   0x800B1F30  0 valid variants of 32 tried, from 4 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  car_visuals_hide                   0x800B1F30  4 cases, 16 duplicate recordings skipped
+PERT  ui_box_move                        0x800B39BC  0 valid variants of 184 tried, from 23 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  ui_box_move                        0x800B39BC  23 cases, 104 duplicate recordings skipped
+PERT  player_conditional_check           0x800D54E0  17 valid variants of 24 tried, from 3 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  player_conditional_check           0x800D54E0  18 cases, 2 duplicate recordings skipped
+PERT  track_coin_collected               0x800F7A98  180 valid variants of 180 tried, from 15 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  track_coin_collected               0x800F7A98  113 cases, 86 duplicate recordings skipped
+PERT  trk_surface_probe                  0x800C4200  0 valid variants of 264 tried, from 33 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  trk_surface_probe                  0x800C4200  33 cases, 26 duplicate recordings skipped
+PERT  PhysicsObjectList_Update           0x800B0868  58 valid variants of 316 tried, from 40 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  PhysicsObjectList_Update           0x800B0868  98 cases, 230 duplicate recordings skipped
+PERT  trk_poly_segment_test              0x800AD734  738 valid variants of 738 tried, from 123 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  trk_poly_segment_test              0x800AD734  861 cases, 73 duplicate recordings skipped
+PERT  memcmp                             0x800A1910  88 valid variants of 88 tried, from 11 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  memcmp                             0x800A1910  91 cases, 28 duplicate recordings skipped
+PERT  coin_object_update                 0x8010E0FC  518 valid variants of 720 tried, from 90 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  coin_object_update                 0x8010E0FC  598 cases, 77 duplicate recordings skipped
+PERT  snd_layer_state_init               0x800D54BC  96 valid variants of 96 tried, from 12 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  snd_layer_state_init               0x800D54BC  107 cases, 154 duplicate recordings skipped
+PERT  event_alloc                        0x800D18D8  10 valid variants of 11 tried, from 1 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  event_alloc                        0x800D18D8  11 cases, 3 duplicate recordings skipped
+PERT  event_post                         0x800D197C  0 valid variants of 24 tried, from 4 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  event_post                         0x800D197C  4 cases, 0 duplicate recordings skipped
+PERT  game_load_overlay                  0x800A11E4  skipped: no recorded calls to vary
+NOCASES game_load_overlay                0x800A11E4  no recorded calls in /tmp/native-fix-1-G10/cases (tools/native/record_calls.py)
+PERT  record_top_flag_set                0x8008C874  184 valid variants of 184 tried, from 23 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  record_top_flag_set                0x8008C874  137 cases, 70 duplicate recordings skipped
+PERT  memmove                            0x800A47C0  8 valid variants of 8 tried, from 1 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  memmove                            0x800A47C0  9 cases, 2 duplicate recordings skipped
+PERT  voice_position_set                 0x800BF2B8  680 valid variants of 712 tried, from 114 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  voice_position_set                 0x800BF2B8  567 cases, 256 duplicate recordings skipped
+PERT  ctrl_map_entry_valid               0x800D8078  583 valid variants of 583 tried, from 73 recorded cases (reference: /tmp/native-fix-1-G10/build/ref-c6757b7a8c/game)
+PASS  ctrl_map_entry_valid               0x800D8078  211 cases, 393 duplicate recordings skipped
+FINAL_DONE

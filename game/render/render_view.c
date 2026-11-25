@@ -25,6 +25,11 @@
 #include "poly_native.h"
 
 s32 trk_scenery_cull(s32 vp, const f32 *pos, s32 force_all);
+
+/* the host app's scenery cull (rdl_host_scenery_cull_rom): set, it widens the cull for views wider than 4:3; the headless runner leaves it NULL and
+ * the cull is the original's (force_all 0) */
+int (*rdl_scenery_cull_hook)(int vp, const float eye[3], int rom_force_all);
+
 s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s32 count, s32 more_in, s32 flags6, const NlPalette *pal);
 void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, const DlRect *clip, const NlPalette *palettes);
 void mat3_copy(const f32 *src, f32 *dst);
@@ -283,7 +288,10 @@ void render_view(s32 view, const View *eye)
     s32 depth;
     s32 i;
 
-    trk_scenery_cull(view, eye->eye, 0);
+    if (rdl_scenery_cull_hook != NULL)
+        rdl_scenery_cull_hook(view, eye->eye, 0);
+    else
+        trk_scenery_cull(view, eye->eye, 0);
     if (cam->first == NULL)
         pp_fault("render_view: the view has no viewport record", (u32)view);
     memcpy(&head->vp[view], cam->first, sizeof head->vp[view]);
