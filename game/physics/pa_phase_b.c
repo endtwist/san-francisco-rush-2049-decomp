@@ -12,7 +12,7 @@
  * The per-wheel records are runs of consecutive floats of the car (TIREV, TIREFORCE, tire_uv, suscomp, torque, roadcode: checked in pa_phase_a.c,
  * tire_force_calc.c and below); the car type's parameters are the CarSpec at car->tires.
  *
- * ROM: 0x800E23A4
+ * ROM: 0x800E23A4  phys_phase_b
  */
 #include "native/types.h"
 #include "native/nat_idx.h"

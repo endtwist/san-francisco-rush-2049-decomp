@@ -8,7 +8,7 @@
  * phys_angdrag_airborne). At speed under 3 the car is stopped when the pedal (brake) exceeds 0.5 or the up y (UV_11) is negative, and the spin is
  * zeroed when upside down (up y < -0.75) and slow.
  *
- * ROM: 0x800E114C
+ * ROM: 0x800E114C  phys_phase_g
  */
 #include "native/types.h"
 #include "native/nat_idx.h"

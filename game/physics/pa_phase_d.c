@@ -6,7 +6,7 @@
  * 100, speed*120 below. When driving forward (V_z >= 0) it subtracts lateral velocity * 100 when the sideways velocity and yaw rate agree in sign
  * (s7CA set), or, with s7CA clear and the pedal below 0.5, the same scaled by the tuning's drift gain.
  *
- * ROM: 0x800E1AA0
+ * ROM: 0x800E1AA0  phys_phase_d
  */
 #include "native/types.h"
 

@@ -6,7 +6,7 @@
  * heights exceed 5 and game_mode is not 6, wing_deployed is set from flagB; if set and the car's player record has an input record, a pitch and roll term
  * (its sy and sx times wing_torque_gain and speed, with the sign flipped by mirror_b) is added. Otherwise wing_deployed is cleared. The centre moment is added last.
  *
- * ROM: 0x800E15A0
+ * ROM: 0x800E15A0  phys_phase_e
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
