@@ -174,20 +174,21 @@ void fe_track_snd_release(void)
     tf_gfx_wait();
 }
 
-/* ROM: 0x8038A634: the light colour follows the venue colour while the unlock value is below 0x13: copied (snap) or eased by a tenth (signed division); its alpha is the lighting
+/* ROM: 0x8038A634: the light colour follows the venue colour of the track slot old_trans_flag (below 0x13 it is set to the selected venue first; 0x13 and up are the light
+ * cheat's colours): copied (snap) or eased by a tenth (signed division); its alpha is the lighting
  * level (scaled 192 / 3); with the second venue sound the light is attached to it: the light's palette record (whose colours are the light's colour bytes) becomes the
  * sound blit's image, the palette its texture is drawn with. */
 void fe_track_light(s32 snap)
 {
     TrackLight *light = &track_light;
-    s32 trans = old_unlock_trans[0].trans[4];
+    s32 trans = old_trans_flag;
     const FogColor *venue;
     s32 r, g, b;
     Blit *sound;
 
     if (trans < 0x13) {
         old_trans_flag = track_index;
-        trans = old_unlock_trans[0].trans[4];
+        trans = old_trans_flag;
     }
     venue = &NAT_AT(battle_state.fog, trans);
     r = venue->r;
