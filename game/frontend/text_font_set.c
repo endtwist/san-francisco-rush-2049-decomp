@@ -34,14 +34,3 @@ s32 pp_text_font_set(s32 selection)
         pp_text_spacing_set(1);
     return old;
 }
-
-/* the font changes under the text display lock (the HUD callbacks that draw text switch fonts this way) */
-s32 pp_text_font_set_locked(s32 selection)
-{
-    s32 old;
-
-    pp_text_lock_acquire();
-    old = pp_text_font_set(selection);
-    pp_text_lock_release();
-    return old;
-}

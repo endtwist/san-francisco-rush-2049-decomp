@@ -200,6 +200,8 @@ game/audio/road_data_load_and_ai_reset.c	dc-answer: 0x800BAAA0   (road_data_load
 game/cars/car_slots_shuffle_load.c	dc-answer: 0x80097798, 0x800BAF98, 0x800BB02C   (res_request loads the model archives into the heap, heap_free_bytes reads the heap and car_model_slot_init sizes its slot from it: their recorded words and results are used, they are not run)
 game/frontend/text_glyphs_emit.c	dc-include: "dc_tex_banks.h"
 game/frontend/text_glyphs_emit.c	dc-include: "native/nat_font.h"
+game/frontend/text_glyphs_emit.c	dc-include: "dc_font.h"
+game/frontend/text_glyphs_emit.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
 game/frontend/text_glyphs_emit.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/frontend/text_glyphs_emit.c	dc-pre: dc_text_pages_view();   (the glyph page textures: host directory entries)
 game/audio/musyx/hw_lock_init.c	dc-answer: 0x80006A00, 0x800075E0   (the engine lock is a host queue: the recorded words of the queue record are applied, osCreateMesgQueue and osSendMesg are not run)
@@ -562,3 +564,131 @@ game/frontend/results_menu_boxes_set.c	dc-include: "dc_text.h"
 game/frontend/results_menu_boxes_set.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
 game/audio/results_menu_close.c	dc-include: "dc_text.h"
 game/audio/results_menu_close.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/hud/MBOX_FindTexture_Err.c	dc-inline: 0x80092D80   (the original called res_slot_loaded_get directly: its call is not in the recorded log)
+game/hud/MBOX_FindTexture_Err.c	dc-include: "dc_tex_banks.h"
+game/hud/MBOX_FindTexture_Err.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/frontend/text_width.c	dc-include: "dc_font.h"
+game/frontend/text_width.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/frontend/text_width.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/text_width.c	dc-answer: 0x800B3D18   (text_font_tables_refresh reads the font slot words, which a perturbed variant does not hold: its recorded words are applied and it is not run)
+game/frontend/font_char_width.c	dc-include: "dc_font.h"
+game/frontend/font_char_width.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/frontend/font_char_width.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/objects/text_glyph_height.c	dc-include: "dc_font.h"
+game/objects/text_glyph_height.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/objects/text_glyph_height.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/audio/text_center_x.c	dc-include: "dc_font.h"
+game/audio/text_center_x.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/audio/text_center_x.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/race/text_ellipsize_to_width.c	dc-include: "dc_font.h"
+game/race/text_ellipsize_to_width.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/race/text_ellipsize_to_width.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/camera/text_draw_wrapped.c	dc-include: "dc_font.h"
+game/camera/text_draw_wrapped.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/camera/text_draw_wrapped.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/audio/text_center_x.c	dc-answer: 0x800B3FA4   (text_width reads the font tables, whose words a perturbed variant does not hold; it has its own diffcheck: its recorded result is used, it is not run)
+game/frontend/text_glyphs_emit.c	dc-answer: 0x800B3D18   (text_font_tables_refresh reads the font slot words, which a perturbed variant does not hold: its recorded words are applied and it is not run)
+game/frontend/font_size_set.c	dc-with: frontend/text_font_set.c   (the original ran text_font_set inline: its recorded calls are the ones the compiled-in copy makes)
+game/frontend/font_size_set.c	dc-answer: 0x80097798, 0x8009638C   (the resource request and activation load the font into the heap; their recorded words and results are used, they are not run)
+game/frontend/text_font_set.c	dc-answer: 0x80097798, 0x8009638C   (the resource request and activation load the font into the heap; their recorded words and results are used, they are not run)
+game/hud/UpdateBlit.c	dc-answer: 0x80094E00, 0x80094DB0, 0x80094D68, 0x80094D20   (the draw slot setters blit_slot_crop_set / data_set / flip_flag_set / callback_flag_set write words of the slot whose entry values a perturbed variant does not hold: their recorded words are applied and they are not run; each has its own diffcheck)
+game/battle/battle_round_text_draw.c	dc-include: "dc_text.h"
+game/battle/battle_round_text_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/hud/hud_laptime_popup_anim.c	dc-include: "dc_text.h"
+game/hud/hud_laptime_popup_anim.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/track/text_style_reset.c	dc-include: "dc_text.h"
+game/track/text_style_reset.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/objects/hud_time_remaining_clock.c	dc-include: "dc_text.h"
+game/objects/hud_time_remaining_clock.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/hud/hud_speed_bg_anim.c	dc-include: "dc_text.h"
+game/hud/hud_speed_bg_anim.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/hud/AnimateSpeed.c	dc-include: "dc_text.h"
+game/hud/AnimateSpeed.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/race/hud_place_counter_draw.c	dc-include: "dc_text.h"
+game/race/hud_place_counter_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/hud/hud_finish_panel_anim.c	dc-include: "dc_text.h"
+game/hud/hud_finish_panel_anim.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/hud/hud_coin_icons_draw.c	dc-include: "dc_text.h"
+game/hud/hud_coin_icons_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/hud/hud_lap_counter_anim.c	dc-include: "dc_text.h"
+game/hud/hud_lap_counter_anim.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/track/text_cmd_queue_replay.c	dc-include: "dc_text.h"
+game/track/text_cmd_queue_replay.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/physics/race_hud_and_hint_update.c	dc-include: "dc_text.h"
+game/physics/race_hud_and_hint_update.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/hud/hud_elapsed_bg_anim.c	dc-include: "dc_text.h"
+game/hud/hud_elapsed_bg_anim.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/hud/AnimateShifter.c	dc-include: "dc_text.h"
+game/hud/AnimateShifter.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/hud/hud_player_name_anim.c	dc-include: "dc_text.h"
+game/hud/hud_player_name_anim.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/hud/AnimateWrongWay.c	dc-include: "dc_text.h"
+game/hud/AnimateWrongWay.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/text_font_set.c	dc-include: "dc_text.h"
+game/frontend/text_font_set.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/font_size_set.c	dc-include: "dc_text.h"
+game/frontend/font_size_set.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/hud/AnimateRadar.c	dc-answer: 0x80094EC8   (UpdateBlit writes the draw slot words, whose entry values a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/hud/AnimateTach.c	dc-answer: 0x80094EC8   (UpdateBlit writes the draw slot words, whose entry values a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/hud/hud_crossbones_anim.c	dc-answer: 0x80094EC8   (UpdateBlit writes the draw slot words, whose entry values a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/hud/hud_elapsed_bg_anim.c	dc-answer: 0x80094EC8   (UpdateBlit writes the draw slot words, whose entry values a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/hud/AnimateTrackMap.c	dc-answer: 0x80094EC8   (UpdateBlit writes the draw slot words, whose entry values a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/hud/AnimateTraffic.c	dc-answer: 0x80094EC8   (UpdateBlit writes the draw slot words, whose entry values a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/hud/AnimateDot.c	dc-answer: 0x80094EC8   (UpdateBlit writes the draw slot words, whose entry values a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/hud/hud_odometer_anim.c	dc-answer: 0x80094EC8   (UpdateBlit writes the draw slot words, whose entry values a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/hud/hud_speed_bg_anim.c	dc-answer: 0x80094EC8   (UpdateBlit writes the draw slot words, whose entry values a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/hud/hud_player_name_anim.c	dc-answer: 0x80094EC8   (UpdateBlit writes the draw slot words, whose entry values a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/boot/blit_hide_callback.c	dc-answer: 0x80094EC8   (UpdateBlit writes the draw slot words, whose entry values a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/boot/blit_hide_callback.c	dc-with: input/blit_hide_set.c   (the original ran blit_hide_set inline: its UpdateBlit call is one of the recorded calls of the callback)
+game/battle/battle_round_text_draw.c	dc-answer: 0x800B4200   (text_font_set may load the font through the resource loader and the heap, whose words a perturbed variant does not hold: its recorded words and result are used, it is not run; it has its own diffcheck)
+game/track/text_style_reset.c	dc-answer: 0x800B4200   (text_font_set may load the font through the resource loader and the heap, whose words a perturbed variant does not hold: its recorded words and result are used, it is not run; it has its own diffcheck)
+game/objects/hud_time_remaining_clock.c	dc-answer: 0x800B4200   (text_font_set may load the font through the resource loader and the heap, whose words a perturbed variant does not hold: its recorded words and result are used, it is not run; it has its own diffcheck)
+game/race/hud_place_counter_draw.c	dc-answer: 0x800B4200   (text_font_set may load the font through the resource loader and the heap, whose words a perturbed variant does not hold: its recorded words and result are used, it is not run; it has its own diffcheck)
+game/hud/hud_coin_icons_draw.c	dc-answer: 0x800B4200   (text_font_set may load the font through the resource loader and the heap, whose words a perturbed variant does not hold: its recorded words and result are used, it is not run; it has its own diffcheck)
+game/hud/hud_finish_panel_anim.c	dc-answer: 0x800B4200   (text_font_set may load the font through the resource loader and the heap, whose words a perturbed variant does not hold: its recorded words and result are used, it is not run; it has its own diffcheck)
+game/track/text_cmd_queue_replay.c	dc-answer: 0x800B4200   (text_font_set may load the font through the resource loader and the heap, whose words a perturbed variant does not hold: its recorded words and result are used, it is not run; it has its own diffcheck)
+game/track/text_style_reset.c	dc-answer: 0x800B6748   (text_style_defaults stores the default colour, fade amount, cursor and spacing words, several of which a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/track/text_cmd_queue_replay.c	dc-answer: 0x800B6748   (text_style_defaults stores the default colour, fade amount, cursor and spacing words, several of which a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/hud/AnimateWrongWay.c	dc-answer: 0x800ED66C   (screen_fade_set stores the fade amount word, which a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/hud/hud_lap_counter_anim.c	dc-answer: 0x800B4200   (text_font_set may load the font through the resource loader and the heap, whose words a perturbed variant does not hold: its recorded words and result are used, it is not run; it has its own diffcheck)
+game/track/text_cmd_queue_replay.c	dc-answer: 0x800B3D18   (text_font_tables_refresh reads the font slot words, which a perturbed variant does not hold: its recorded words are applied and it is not run)
+game/objects/hud_time_remaining_clock.c	dc-answer: 0x800BDDFC   (font_char_width reads the font tables, whose words a perturbed variant does not hold; it has its own diffcheck: its recorded result is used, it is not run)
+game/race/hud_place_counter_draw.c	dc-answer: 0x800CF604   (race_car_tracked reads the car records, which belong to its own diffcheck and are not part of the words of this call: its recorded result is used, it is not run)
+game/hud/hud_coin_icons_draw.c	dc-answer: 0x80092E2C, 0x8008E26C   (res_record_find_by_name and scene_node_create build the icon node out of the resource tables and the scene node pool, which belong to their own diffchecks and are not part of the words of this call: their recorded words and results are used, they are not run)
+game/hud/hud_coin_icons_draw.c	dc-answer: 0x800B78F0   (player_coin_count reads the player profile chain, which a perturbed variant does not hold; it has its own diffcheck: its recorded result is used, it is not run)
+game/battle/battle_scorch_place.c	dc-include: "dc_tex_banks.h"
+game/battle/battle_scorch_place.c	dc-pre: dc_texture_banks_prepare_polys();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/frontend/screen_point_lists_scroll.c	dc-include: "dc_tex_banks.h"
+game/frontend/screen_point_lists_scroll.c	dc-pre: if (point_scroll_dims.dims != NULL && point_scroll_dims.dims != NAT_PTR_NONE) point_scroll_dims.dims = (ScreenDims *)dc_texture_entry_decode(nat_map_n64(point_scroll_dims.dims));   (the size record is the texture directory entry the frame quads found: a host entry decoded from the case words, dc_tex_banks.h)
+game/audio/race_countdown_numbers_draw.c	dc-include: "dc_tex_banks.h"
+game/audio/race_countdown_numbers_draw.c	dc-pre: dc_texture_banks_prepare_polys();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/hud/AnimateTraffic.c	dc-answer: 0x800CF604   (race_car_tracked reads the car records, which belong to its own diffcheck and are not part of the words of this call: its recorded result is used, it is not run)
+game/hud/AnimateTraffic.c	dc-answer: 0x800FE5B0   (stat_race_update reads the race statistics and car records, which belong to its own diffcheck and are not words of this call in a perturbed variant: its recorded words and result are used, it is not run)
+game/physics/race_hud_and_hint_update.c	dc-objects: blit_pool.blit   (the blits of the pool are heap objects the group of blits takes: made from the words of the case)
+game/hud/AnimateDot.c	dc-answer: 0x800FE5B0   (stat_race_update reads the race statistics and car records, which belong to its own diffcheck and are not words of this call in a targeted case or a perturbed variant: its recorded words and result are used, it is not run)
+game/hud/hud_icons_task.c	dc-answer: 0x800B7A40   (hud_coin_icons_draw reads the profile chain, the font and the scene node pool, which are not words of this call: its recorded words and result are used, it is not run; it has its own diffcheck)
+game/physics/race_hud_and_hint_update.c	dc-answer-ptr: 0x800B37E8   (NewMultiBlit makes the HUD blit groups and runs their callbacks, which read the car records, the track map and the fonts that are not words of this call: its recorded words are applied and the blit it returned is the object at the recorded address; it has its own diffcheck)
+game/physics/race_hud_and_hint_update.c	dc-answer: 0x803925D0   (battle_hud_setup makes the battle HUD blits in the heap, whose words and callbacks are not part of this call: its recorded words are applied; it has its own diffcheck)
+game/hud/hud_coin_icons_draw.c	dc-answer: 0x800B71D4   (text_draw reads the font tables and glyph page textures, which a perturbed variant that changed the font does not hold (the reference answered text_font_set and text_draw from the recording); its recorded words are applied and it is not run; it has its own diffcheck)
+game/hud/hud_coin_icons_draw.c	dc-answer: 0x8008B32C,0x80090E9C,0x800A6094   (mat3_scale, mat3_rotate_y and view_screen_point_unproject read the camera record and the icon matrix, whose words a perturbed variant that changed them does not hold in the form the reference answered from the recording: their recorded words are applied and they are not run; each has its own diffcheck)
+game/hud/hud_coin_icons_draw.c	dc-answer: 0x800B74A0   (text_color_set reads the colour table words, which a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/hud/AnimateSpeed.c	dc-answer: 0x800B4200   (text_font_set may load the font through the resource loader and the heap, whose words a perturbed variant does not hold: its recorded words and result are used, it is not run; it has its own diffcheck)
+game/hud/AnimateSpeed.c	dc-answer: 0x800BDDFC,0x800B71D4,0x800B74A0,0x800B3D18   (font_char_width, text_draw, text_color_set and text_font_tables_refresh read the font tables, glyph page textures and colour table, whose words a perturbed variant that changed the font does not hold (the reference answered them from the recording): their recorded words and results are used and they are not run; each has its own diffcheck)
+game/battle/battle_round_text_draw.c	dc-answer: 0x800B3FA4, 0x800B71D4, 0x800B74A0   (the text callees read the font tables, glyph page textures, colour table and the font loader, whose words a perturbed variant that changed the font does not hold (the reference answered them from the recording): their recorded words and results are used and they are not run; each has its own diffcheck)
+game/hud/hud_lap_counter_anim.c	dc-answer: 0x800B74A0, 0x800BE9E8   (the text callees read the font tables, glyph page textures, colour table and the font loader, whose words a perturbed variant that changed the font does not hold (the reference answered them from the recording): their recorded words and results are used and they are not run; each has its own diffcheck)
+game/race/hud_place_counter_draw.c	dc-answer: 0x800B71D4, 0x800B74A0, 0x800BDDFC   (the text callees read the font tables, glyph page textures, colour table and the font loader, whose words a perturbed variant that changed the font does not hold (the reference answered them from the recording): their recorded words and results are used and they are not run; each has its own diffcheck)
+game/hud/hud_speed_bg_anim.c	dc-answer: 0x800B4200, 0x800BDDFC   (the text callees read the font tables, glyph page textures, colour table and the font loader, whose words a perturbed variant that changed the font does not hold (the reference answered them from the recording): their recorded words and results are used and they are not run; each has its own diffcheck)
+game/objects/hud_time_remaining_clock.c	dc-answer: 0x800B71D4, 0x800B74A0   (the text callees read the font tables, glyph page textures, colour table and the font loader, whose words a perturbed variant that changed the font does not hold (the reference answered them from the recording): their recorded words and results are used and they are not run; each has its own diffcheck)
+game/hud/hud_player_name_anim.c	dc-answer: 0x800B3FA4, 0x800B4200, 0x800B71D4, 0x800B74A0   (the text callees read the font tables, glyph page textures, colour table and the font loader, whose words a perturbed variant that changed the font does not hold (the reference answered them from the recording): their recorded words and results are used and they are not run; each has its own diffcheck)
+game/hud/hud_laptime_popup_anim.c	dc-answer: 0x800B4200, 0x800B71D4, 0x800B74A0, 0x800BDDFC   (the text callees read the font tables, glyph page textures, colour table and the font loader, whose words a perturbed variant that changed the font does not hold (the reference answered them from the recording): their recorded words and results are used and they are not run; each has its own diffcheck)
+game/hud/hud_rumble_insert_prompt.c	dc-answer: 0x800B3F50, 0x800B3FA4, 0x800B4200   (the text callees read the font tables, glyph page textures, colour table and the font loader, whose words a perturbed variant that changed the font does not hold (the reference answered them from the recording): their recorded words and results are used and they are not run; each has its own diffcheck)
+game/hud/AnimateShifter.c	dc-answer: 0x800B3FA4, 0x800B4200, 0x800B71D4, 0x800B74A0   (the text callees read the font tables, glyph page textures, colour table and the font loader, whose words a perturbed variant that changed the font does not hold (the reference answered them from the recording): their recorded words and results are used and they are not run; each has its own diffcheck)
+game/hud/hud_laptime_popup_anim.c	dc-answer: 0x800B41C0   (text_spacing_set stores the spacing into the text state words a perturbed variant does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/hud/hud_rumble_insert_prompt.c	dc-answer-ptr: 0x800B3B4C   (ui_box_create makes the pak box in the heap, whose words are not part of this call: its recorded words are applied and the box it returned is the object at the recorded address; it has its own diffcheck)
+game/hud/hud_rumble_insert_prompt.c	dc-answer: 0x800DC794, 0x800DC720   (ui_box_text_pair_set and ui_box_release work on the box record the heap made; their recorded words are applied and they are not run; each has its own diffcheck)
+game/objects/hud_time_remaining_clock.c	dc-answer: 0x80001578   (viGetTimeToDeadline reads the vi deadline, tick and scale words, which a perturbed variant does not hold (the reference answered it from the recording): its recorded result is used and it is not run; it is a shim with its own tests)
+game/audio/race_countdown_numbers_draw.c	dc-answer: 0x8008C074,0x80001578   (poly_record_set reads the texture bank of the slot the texture parameter names and viGetTimeToDeadline the vi words, which a perturbed variant does not hold (the reference answered them from the recording): their recorded words and results are used and they are not run; each has its own diffcheck or tests)
+game/track/text_cmd_queue_replay.c	dc-answer: 0x800B6788   (text_glyphs_emit reads the font tables and the glyph page textures, which a perturbed variant that changed the font does not hold: its recorded words are applied and it is not run; it has its own diffcheck)
+game/frontend/text_font_set.c	dc-answer: 0x80097694,0x800B3D18   (res_slot_find reads the resource slot table and text_font_tables_refresh the font slot words, which a perturbed variant does not hold in the form the reference answered from the recording: their recorded words and results are used and they are not run; each has its own diffcheck)
+game/hud/InitBlit.c	dc-answer-ptr: 0x800B24EC   (MBOX_FindTexture_Err stores a halfword through its out pointer; the recorded change of the answered call is the whole word, which also holds the halfword next to it at the value of the case it was recorded in, so the reference's answered call overwrites that neighbour in a variant: the same recorded words are applied here and it is not run; it has its own diffcheck)
+game/hud/InitBlit.c	dc-pre: dc_answered_texture_entries(0x800B24EC);   (the texture directory entry the answered lookup returned is made from the words of the case)

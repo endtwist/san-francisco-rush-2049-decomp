@@ -123,9 +123,12 @@ void dc_native_import(const u8 *rdram, const u8 *scratch)
     snd_queue_import(rdram);
 }
 
+static void put_unhomed(u32 phys, u8 val, void *ud) { ((u8 *)ud)[phys] = val; }
+
 void dc_native_export(u8 *rdram, u8 *scratch)
 {
     nat_export(rdram);
+    nat_each_unhomed(put_unhomed, rdram);       /* the bytes of an answered callee's effect that the model has no member for (padding) */
     nat_scratch_export(scratch);
     snd_queue_export(rdram);
     for (unsigned i = 0; i < npatched; i++) {
@@ -164,6 +167,25 @@ void dc_native_patch(const u32 *phys, const u32 *val, int n)
 void *dc_native_host(u32 n64) { return nat_map_host(n64); }   /* the host pointer of a record address (an answered callee that returns a pointer, dc-answer-ptr) */
 void *dc_native_bytes(u32 n64) { return (void *)nat_bytes_view(n64, 0x100u); }   /* the byte view of the 256 bytes at a record address (dc-answer-bytes: a curve; the view claims its bytes, so it stays short of the state's members) */
 void *dc_native_result_ptr(u32 n64) { return nat_map_host(n64); }
+/* The font lock (the text display lock) is a platform queue of the native game (nat_host.c), not a member of the model: the original's queue words are the
+ * image's. When the case touches the count word of the original's queue (it is the one the font lock's take and give recorded), the export writes the count
+ * of the platform queue there, so a function that leaves the lock taken (or takes it twice) differs from the recorded exit count. */
+int dc_case_exit_word(u32 n64, u32 *val);
+#define DC_FONT_LOCK_COUNT 0x801461D8u
+
+void dc_native_export_final(u8 *rdram, u8 *scratch)
+{
+    u32 v;
+
+    (void)scratch;
+    if (dc_case_exit_word(DC_FONT_LOCK_COUNT, &v)) {
+        u32 c = (u32)nat_text_lock()->validCount, a = DC_FONT_LOCK_COUNT & 0x1FFFFFFFu;
+
+        rdram[a] = (u8)(c >> 24); rdram[a + 1] = (u8)(c >> 16); rdram[a + 2] = (u8)(c >> 8); rdram[a + 3] = (u8)c;
+    }
+}
+
+void *dc_native_ptr(u32 n64) { return n64 != 0 ? nat_map_host(n64) : NULL; }
 void dc_native_poke_local(u32 n64, u32 val) { u32 *p = (u32 *)nat_foreign_host(n64); if (p) *p = val; }
 
 /* ---- the heap objects of the touched state ------------------------------------------------------------------------------------------------

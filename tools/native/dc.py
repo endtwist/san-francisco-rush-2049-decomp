@@ -167,8 +167,8 @@ class Index(AddressIndex):
                 text = open(f, errors='replace').read()
             except OSError:
                 continue
-            if info_def(f, addr, text):
-                return None
+            if info_def(f, addr, text) and not any(os.path.exists(os.path.join(HARN, 'entries', sy + '.c')) for n in names for sy in (n, 'pp_' + n, 'nat_' + n)):
+                return None         # a registry row starts the function, unless the harness has a hand entry for it (entries/README)
             for n in names:
                 for sym in (n, 'pp_' + n, 'nat_' + n):
                     d = dc_thunk.find_definition(text, sym)
@@ -1094,6 +1094,8 @@ def run_exe(exe, addr, files, a, extra=()):
     cmd = [exe, '--fn', '0x%08X' % addr, '-t', str(a.t)] + (['-v'] if a.v else []) + (['-x'] if a.x else []) + (['--skip', a.skip] if a.skip else []) + list(extra) + files
     if os.environ.get('DC_SHOWCMD'):          # the harness command of this run, to start the same program by hand (a debugger, DC_NOFORK)
         print('CMD ' + ' '.join(cmd[:12]) + ' ... ' + ' '.join(files[:1]), flush=True)
+    if os.environ.get('DC_SHOW_CMD'):      # DC_SHOW_CMD=1: the harness command line (a debugger: DC_NOFORK=<case hash> lldb -- <the command>)
+        sys.stderr.write('dc cmd: %s\n' % ' '.join(cmd))
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=max(600, a.t * 200))
     except subprocess.TimeoutExpired:

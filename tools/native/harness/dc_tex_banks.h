@@ -33,66 +33,81 @@ static inline u8 *dc_image_ptr(u32 n64)
 }
 
 int dc_case_exit_word(u32 n64, u32 *val);
+int dc_case_kid_result(u32 addr, u32 n, u32 *ret);
 
-/* a bank array a loader makes during the call (the bank member's word changes from a token or zero to its address): the pointers the call computes into it must map
- * back to the 0x24-byte directory entries, so a host array is registered at the address the case leaves in the member (once per address) */
-static inline void dc_texture_exit_bank(u32 n64, s32 count)
+/* the host array of `count` directory entries at n64, decoded from the words of the case (once for an address), registered in the address map as an array of
+ * 0x24-byte records */
+static inline NlTexture *dc_texture_array_make(u32 n64, s32 count)
 {
-    static u32 made_n64[16];
+    static u32 made_n64[64];
+    static NlTexture *made_host[64];
     static unsigned nmade;
-    unsigned i;
+    unsigned i, k;
     NlTexture *host;
 
     for (i = 0; i < nmade; i++)
         if (made_n64[i] == n64)
-            return;
+            return made_host[i];
     host = (NlTexture *)calloc((size_t)count, sizeof *host);
-    nat_foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture bank (loaded)");
-    if (nmade < 16)
-        made_n64[nmade++] = n64;
+    for (i = 0; i < (unsigned)count; i++) {
+        u32 e = n64 + i * DC_TEXTURE_ENTRY_N64;
+        u32 w = nt_rd32(e + 0x18);
+
+        for (k = 0; k < 16; k++)
+            host[i].name[k] = (char)nt_rd8(e + k);
+        host[i].width = nt_rd16(e + 0x10);
+        host[i].height = nt_rd16(e + 0x12);
+        host[i].siz = nt_rd8(e + 0x14);
+        host[i].fmt = nt_rd8(e + 0x15);
+        host[i].palette = (s16)nt_rd16(e + 0x16);
+        host[i].image = w != 0 ? dc_image_ptr(w) : NULL;
+        host[i].flags = nt_rd32(e + 0x1C);
+        host[i].spare = nt_rd32(e + 0x20);
+    }
+    nat_foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture bank");
+    if (nmade < 64) {
+        made_n64[nmade] = n64;
+        made_host[nmade++] = host;
+    }
+    return host;
 }
 
-static inline void dc_texture_banks_prepare(void)
+/* The banks: the array a bank names now (the state import left a token) and the one the call makes it name (a loader the replay answers from its recorded words
+ * changes the word: the pointer then lands in the array made here). A bank whose count word the call did not read still holds the page textures a font refresh
+ * lists (at most 4) or the textures a polygon record names by index (`unread` entries); a count word that is zero is a bank a pointer into it (first + i) still has
+ * the record stride of the directory of (`zero` entries). Entries the call did not read are zero. */
+static inline void dc_texture_banks_prepare_n(s32 unread, s32 zero)
 {
-    unsigned slot, k;
+    unsigned slot;
 
     for (slot = 0; slot < sizeof texture_tabs / sizeof texture_tabs[0]; slot++) {
-        u32 n64, i;
         s32 count = texture_tabs[slot].count;
-        NlTexture *host;
-
-        if (texture_tabs[slot].first == NULL || count < 0 || count > 8192 || nat_obj_n64(texture_tabs[slot].first) != 0)
-            continue;
-        if (count == 0)     /* a bank whose count word the call did not touch: a pointer into it (first + i) still has the record stride of the directory, and it holds the page textures a font refresh names */
-            count = 256;
-        else if (count < 4)
-            count = 4;      /* a bank whose count word the call did not read still holds the page textures a font refresh names (at most 4); entries the call did not read are zero */
-        n64 = nat_map_n64(texture_tabs[slot].first);
-        host = (NlTexture *)calloc((size_t)count, sizeof *host);
-        for (i = 0; i < (u32)count; i++) {
-            u32 e = n64 + i * DC_TEXTURE_ENTRY_N64;
-            u32 w = nt_rd32(e + 0x18);
-
-            for (k = 0; k < 16; k++)
-                host[i].name[k] = (char)nt_rd8(e + k);
-            host[i].width = nt_rd16(e + 0x10);
-            host[i].height = nt_rd16(e + 0x12);
-            host[i].siz = nt_rd8(e + 0x14);
-            host[i].fmt = nt_rd8(e + 0x15);
-            host[i].palette = (s16)nt_rd16(e + 0x16);
-            host[i].image = w != 0 ? dc_image_ptr(w) : NULL;
-            host[i].flags = nt_rd32(e + 0x1C);
-            host[i].spare = nt_rd32(e + 0x20);
-        }
-        nat_foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture bank");
-        texture_tabs[slot].first = host;
-    }
-    for (slot = 0; slot < sizeof texture_tabs / sizeof texture_tabs[0]; slot++) {
         u32 exit_first;
 
+        if (count < 0 || count > 8192)
+            continue;
+        if (count == 0)
+            count = zero;
+        else if (count < 4)
+            count = unread;
+        if (texture_tabs[slot].first != NULL && nat_obj_n64(texture_tabs[slot].first) == 0)
+            texture_tabs[slot].first = dc_texture_array_make(nat_map_n64(texture_tabs[slot].first), count);
         if (dc_case_exit_word(nat_map_n64(&texture_tabs[slot].first), &exit_first) && exit_first != 0 && exit_first != 0xFFFFFFFFu)
-            dc_texture_exit_bank(exit_first, 4);
+            (void)dc_texture_array_make(exit_first, count);
     }
+}
+
+/* the banks of a call that only looks textures up */
+static inline void dc_texture_banks_prepare(void)
+{
+    dc_texture_banks_prepare_n(4, 256);
+}
+
+/* the banks of a call that sets textures on polygon records by index (poly_record_set): the entries are indexed past the first few, so a bank of unread count
+ * gets 64 entries (a host array registered over 64 * 0x24 bytes of the image: only for calls that touch no other data there) */
+static inline void dc_texture_banks_prepare_polys(void)
+{
+    dc_texture_banks_prepare_n(64, 64);
 }
 
 /* The directory entry a blit's info points at, as a host NlTexture decoded from the words of the case: the entries of the banks are made by
@@ -122,6 +137,17 @@ static inline NlTexture *dc_texture_entry(u32 n64)
 
 /* the texture of every sprite slot of the 2D slot table (input_buffer[].tex, a union with the draw callback of a callback slot, ui_sprites[].flags & 0x80) is the
  * directory entry the slot names: the host entry decoded from the words of the case */
+
+/* the directory entries the answered calls of a texture lookup (callee) returned: made as host entries from the words of the case, so the pointer the answer
+ * carries (dc-answer-ptr) is the object at the recorded address */
+static inline void dc_answered_texture_entries(u32 callee)
+{
+    u32 ret, n;
+
+    for (n = 0; dc_case_kid_result(callee, n, &ret); n++)
+        if (ret != 0)
+            (void)dc_texture_entry(ret);
+}
 
 /* the info of every blit of the pool that names a directory entry becomes the host entry */
 static inline void dc_blit_pool_infos_view(void)

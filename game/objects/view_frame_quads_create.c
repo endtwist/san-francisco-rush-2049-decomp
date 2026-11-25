@@ -8,14 +8,15 @@
  * creating a multi-blit from one of two lists (HUD flag 128 chooses).
  *
  * ROM: 0x800B8374 (732 bytes)
- * Native: the rectangle rows are scroll_points[(players - 1) * 4 + view] (spec), the primitive lists point_lists[view].list (PointList, made at the
- * address of the poly record prim_alloc made), the texture record point_scroll_dims.dims and the flag table frame_quad_flags ((players - 1) * 4 + view) / scroll_done.
+ * Native: the rectangle rows are scroll_points[(players - 1) * 4 + view] (spec), the primitive lists point_lists[view].list (the poly record prim_alloc made; its points are the
+ * texture coordinates s, t of the record's vertices), the texture record point_scroll_dims.dims and the flag table frame_quad_flags ((players - 1) * 4 + view) / scroll_done.
  * MBOX_FindTexture_Err and prim_alloc are called directly: the four corners are a local Vec3 array, the texture id the first one writes and the colour word
  * (frame_quad_param, from frame_quad_param) are locals. The multi-blit lists are frame_quad_blits (the default list, and the one HUD flag 128 chooses); the handle frame_quad_blit is a Blit pointer.
  */
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/ptr_placeholders.h"
+#include "render/poly_native.h"
 #include "hud/blit_native.h"
 
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
@@ -42,7 +43,7 @@ void pp_view_frame_quads_create(void)
     s16 texture_id = 0;
     u32 color;
     s32 record;
-    PointList *list;
+    PolyRecord *list;
     const ScrollPoint *row;
 
     frame_quad_scale = 1025;
@@ -60,13 +61,13 @@ void pp_view_frame_quads_create(void)
         corner[2][0] = left;  corner[2][1] = top;  corner[2][2] = scale;
         corner[3][0] = right;  corner[3][1] = top;  corner[3][2] = scale;
         record = prim_alloc(4, (const Vec3 *)corner, (u16)texture_id, &color, NAT_AT(frame_quad_flags, (nplayers - 1) * 4 + i) | 4624, 1);
-        list = (PointList *)nat_obj_at(NAT_SID_PointList, record < 0 ? 0u : nat_map_n64(&NAT_AT(poly_records, record)));
+        list = &POLY_RECORD(record);
         point_lists[i].list = list;
         list->flags = (u16)(list->flags & 32767);
         if (NAT_AT(scroll_done, nplayers - 1) == 1) {
             for (k = 0; k < list->count; k++) {
-                NAT_AT(list->x, k) = pp_f2i_s16(NAT_AT(row->xs, k));
-                NAT_AT(list->y, k) = pp_f2i_s16(NAT_AT(row->ys, k));
+                poly_vertex(record, k)->s = pp_f2i_s16(NAT_AT(row->xs, k));
+                poly_vertex(record, k)->t = pp_f2i_s16(NAT_AT(row->ys, k));
             }
         }
     }

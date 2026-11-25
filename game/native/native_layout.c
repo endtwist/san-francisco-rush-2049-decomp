@@ -27473,10 +27473,10 @@ _Static_assert(offsetof(default_view_up_z_t, value) == 0, "default_view_up_z_t.v
 _Static_assert(sizeof(frame_loop_state_t) == 5, "frame_loop_state_t size");
 _Static_assert(offsetof(frame_loop_state_t, frames_reset_done) == 0, "frame_loop_state_t.frames_reset_done");
 _Static_assert(offsetof(frame_loop_state_t, blit_color) == 1, "frame_loop_state_t.blit_color");
-_Static_assert(sizeof(drone_route_cursor_t) == 20, "drone_route_cursor_t size");
-_Static_assert(offsetof(drone_route_cursor_t, _pad_0x0) == 0, "drone_route_cursor_t._pad_0x0");
-_Static_assert(offsetof(drone_route_cursor_t, _pad_0xC) == 4, "drone_route_cursor_t._pad_0xC");
-_Static_assert(offsetof(drone_route_cursor_t, next_drone_route) == 16, "drone_route_cursor_t.next_drone_route");
+_Static_assert(sizeof(drone_route_cursor_t) == 12, "drone_route_cursor_t size");
+_Static_assert(offsetof(drone_route_cursor_t, beep_countdown) == 0, "drone_route_cursor_t.beep_countdown");
+_Static_assert(offsetof(drone_route_cursor_t, track_map_texture_size) == 4, "drone_route_cursor_t.track_map_texture_size");
+_Static_assert(offsetof(drone_route_cursor_t, next_drone_route) == 8, "drone_route_cursor_t.next_drone_route");
 _Static_assert(sizeof(shadow_color_and_boxes_t) == 24, "shadow_color_and_boxes_t size");
 _Static_assert(offsetof(shadow_color_and_boxes_t, adjust_box_a) == 0, "shadow_color_and_boxes_t.adjust_box_a");
 _Static_assert(offsetof(shadow_color_and_boxes_t, adjust_box_b) == 8, "shadow_color_and_boxes_t.adjust_box_b");
@@ -46221,7 +46221,7 @@ const NatMember nat_members[] = {
     { 20, offsetof(PointList, x), 4, 20, 2, 2, -1, "x", 0 },
     { 22, offsetof(PointList, y), 4, 20, 2, 2, -1, "y", 0 },
     { 24, offsetof(PointList, color), 4, 20, 5, 4, -1, "color", 0 },
-    { 0, offsetof(PointListSlot, list), 1, 4, 10, 4, 589, "list", 0 },
+    { 0, offsetof(PointListSlot, list), 1, 4, 10, 4, 544, "list", 0 },
     { 16, offsetof(ScreenDims, width), 1, 2, 3, 2, -1, "width", 0 },
     { 18, offsetof(ScreenDims, height), 1, 2, 3, 2, -1, "height", 0 },
     { 0, offsetof(ScreenDimsRef, dims), 1, 4, 10, 4, 591, "dims", 0 },
@@ -52266,8 +52266,8 @@ const NatMember nat_members[] = {
     { 0, offsetof(default_view_up_z_t, value), 1, 4, 8, 4, -1, "value", 0 },
     { 0, offsetof(frame_loop_state_t, frames_reset_done), 1, 1, 0, 1, -1, "frames_reset_done", 0 },
     { 16, offsetof(frame_loop_state_t, blit_color), 4, 1, 1, 1, -1, "blit_color", 0 },
-    { 0, offsetof(drone_route_cursor_t, _pad_0x0), 4, 1, 11, 1, -1, "_pad_0x0", 0 },
-    { 12, offsetof(drone_route_cursor_t, _pad_0xC), 12, 1, 11, 1, -1, "_pad_0xC", 0 },
+    { 0, offsetof(drone_route_cursor_t, beep_countdown), 1, 4, 4, 4, -1, "beep_countdown", 0 },
+    { 12, offsetof(drone_route_cursor_t, track_map_texture_size), 1, 4, 4, 4, -1, "track_map_texture_size", 0 },
     { 24, offsetof(drone_route_cursor_t, next_drone_route), 1, 4, 4, 4, -1, "next_drone_route", 0 },
     { 0, offsetof(shadow_color_and_boxes_t, adjust_box_a), 1, 4, 10, 4, 155, "adjust_box_a", 0 },
     { 4, offsetof(shadow_color_and_boxes_t, adjust_box_b), 1, 4, 10, 4, 155, "adjust_box_b", 0 },

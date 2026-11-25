@@ -9,7 +9,7 @@
  *
  * ROM: 0x800EEDB0 (1240 bytes)
  * Native: the anchors are clock_anchor[players - 1] and, in mode 4 with two or more players, map_origin[players - 1] (spec); the beep counter is
- * hud_word_table[4].first_word.
+ * drone_route_cursor.beep_countdown.
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
@@ -58,17 +58,17 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
         s0 = 0;
     clock_seconds_left = s0;
     if (s0 < 31) {
-        s32 beeps = hud_word_table[4].first_word;
+        s32 beeps = drone_route_cursor.beep_countdown;
 
         if (!(beeps < s0)) {
-            hud_word_table[4].first_word = beeps < 6 ? beeps - 1 : 5;
+            drone_route_cursor.beep_countdown = beeps < 6 ? beeps - 1 : 5;
             if (clock_beep_sound_on != 0)
                 pp_snd_play(2, 0, 2, 0);
         }
         if (clock_seconds_left < 6 && (sched.retrace_count & 8))
             return 1;
     } else {
-        hud_word_table[4].first_word = 30;
+        drone_route_cursor.beep_countdown = 30;
     }
     x = NAT_AT(clock_anchor, nplayers - 1).x;
     y = clock_anchor[nplayers - 1].y;

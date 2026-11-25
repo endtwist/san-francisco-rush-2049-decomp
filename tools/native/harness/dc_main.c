@@ -146,7 +146,7 @@ u32 dc_case_extent(u32 n64, u32 limit)
     if (!cur) return 0;
     for (u32 i = 0; i < cur->nw; i++) {
         u32 p = cur->w[3 * i];
-        if (p + 4 > base && p < base + limit && p + 4 > hi) hi = p + 4;      /* a word that starts before an unaligned pointer holds its first bytes */
+        if (p + 4 > base && (p >= base ? p - base < limit : 1) && p + 4 > hi) hi = p + 4;      /* the word that holds the first bytes of an unaligned pointer counts too */
     }
     return hi > base ? hi - base : 0;
 }
@@ -185,6 +185,16 @@ int dc_case_exit_word(u32 n64, u32 *val)
     return 0;
 }
 
+/* The result of the n-th recorded call of the callee at `addr` (1 when the case recorded such a call): for dc-pre statements that make the object an answered
+ * callee returns a pointer to. */
+int dc_case_kid_result(u32 addr, u32 n, u32 *ret)
+{
+    if (!cur) return 0;
+    for (u32 k = 0; k < cur->nk; k++)
+        if (cur->kid[k].addr == addr && n-- == 0) { *ret = cur->kid[k].ri; return 1; }
+    return 0;
+}
+
 /* A word of the memory the original held but did not read, which the native model needs (a count that sizes an object the model makes from the words: the
  * recorded call touched only what the original read). The word becomes part of the entry image and of the native state, so it is no stray write; dc-pre
  * statements call it (harness/dc_font.h). */
@@ -201,6 +211,8 @@ __attribute__((weak)) void dc_native_prepare(const u32 *w, u32 nw, const char *o
 __attribute__((weak)) void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 nw) { (void)rdram; (void)scratch; (void)w; (void)nw; }
 static const char *g_objects = "";      /* --objects NAME,ROOT.MEMBER,...: pointers whose objects the state module makes (dc_iface.h) */
 __attribute__((weak)) void dc_native_poke_local(u32 n64, u32 val) { (void)n64; (void)val; }
+__attribute__((weak)) void dc_native_export_final(u8 *rdram, u8 *scratch) { (void)rdram; (void)scratch; }
+__attribute__((weak)) void *dc_native_ptr(u32 n64) { return (void *)(uintptr_t)n64; }
 __attribute__((weak)) void dc_native_patch(const u32 *phys, const u32 *val, int n)
 {
     if (dc_native_identity) { for (int i = 0; i < n; i++) pp_st_u32(0x80000000u | phys[i], val[i]); return; }   /* through pp_p: a PP_CALLREC build sees the callee's effect */
@@ -316,6 +328,7 @@ static int g_callee_depth;
 int dc_callee_enter(u32 addr)
 {
     if (g_perturb_run || !cur) return 0;
+    if (getenv("DC_TRACE")) fprintf(stderr, "dc: callee 0x%08X (depth %d, next recorded call %u of %u)\n", addr, g_callee_depth, next_kid, cur->nk);      /* DC_TRACE=1: every trampoline call, for a debugger-less look at a failing case */
     if (g_callee_depth++) return 0;
     skip_direct(addr);
     if (g_park && g_park_jb && next_kid >= cur->nk && addr == 0x80007270u) longjmp(*g_park_jb, 1);
@@ -403,6 +416,9 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
         }
         free(tr); free(ts);
     }
+    if (g_perturb_run)      /* the reference answers the callee from the recording: the words the callee read are read here, so the variant's record holds them too */
+        for (u32 i = 0; i < d->nin; i++)
+            if (d->in[2 * i] < GC_RDRAM_SIZE) (void)pp_ld_u32(0x80000000u | d->in[2 * i]);
     if (d->nchg) {
         u32 *ph = malloc(d->nchg * 4), *va = malloc(d->nchg * 4);
         u32 np = 0;
@@ -439,8 +455,43 @@ static int run_case(const DCase *c0)
     return r;
 }
 
+static int cmp_u32(const void *a, const void *b) { u32 x = *(const u32 *)a, y = *(const u32 *)b; return x < y ? -1 : x > y; }
+
+/* The words the callees of the call read (the `in` lists of the recorded calls) that the case does not hold: a perturbed variant's record lists the words the
+ * reference itself read or wrote, and the reference answered its callees from the recording, so what they read is not among them. The native code runs
+ * those callees for real (or reads the words itself where the original handed a string or table to a callee), so the entry image gets the recorded
+ * values; a word the case holds is left alone (the variant's own value). They join the touched words with entry = exit: nothing wrote them. */
+static DCase *case_with_callee_reads(const DCase *c)
+{
+    DCase *m = malloc(sizeof *m);
+    u32 *ph = malloc(((size_t)c->nw + 1) * 4), extra = 0, cap = c->nw;
+
+    *m = *c;
+    for (u32 i = 0; i < c->nw; i++) ph[i] = c->w[3 * i];
+    qsort(ph, c->nw, 4, cmp_u32);
+    m->w = malloc(((size_t)cap + 1) * 12);
+    memcpy(m->w, c->w, (size_t)c->nw * 12);
+    for (u32 k = 0; k < c->nk; k++) {
+        const DChild *d = &c->kid[k];
+
+        for (u32 i = 0; i < d->nin; i++) {
+            u32 p = d->in[2 * i], v = d->in[2 * i + 1];
+
+            if (p >= GC_RDRAM_SIZE || bsearch(&p, ph, c->nw, 4, cmp_u32)) continue;
+            for (u32 j = 0; j < extra; j++) if (m->w[3 * (c->nw + j)] == p) goto have;
+            if (c->nw + extra == cap) { cap = cap * 2 + 16; m->w = realloc(m->w, ((size_t)cap + 1) * 12); }
+            m->w[3 * (c->nw + extra)] = p; m->w[3 * (c->nw + extra) + 1] = v; m->w[3 * (c->nw + extra) + 2] = v; extra++;
+          have:;
+        }
+    }
+    m->nw = c->nw + extra;
+    free(ph);
+    return m;
+}
+
 static int run_case_f(const DCase *c)
 {
+    if (!g_perturb_run && !getenv("DC_NO_CALLEE_READS")) c = case_with_callee_reads(c);
     cur = c; next_kid = 0; g_callee_depth = 0; nwhy = 0; why[0] = 0; failed = 0;
     memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
@@ -488,6 +539,7 @@ static int run_case_f(const DCase *c)
     g_park_jb = NULL;
     pp_fault_jmp = NULL;
     dc_native_export(gc_rdram, pp_scratch);
+    if (!dc_native_identity) dc_native_export_final(gc_rdram, pp_scratch);
 
     skip_direct(0);
     if (g_perturb_run) {          /* the reference's own result is what gets recorded; only the callee log must have held */

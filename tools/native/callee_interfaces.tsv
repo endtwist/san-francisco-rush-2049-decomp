@@ -6,3 +6,4 @@ callee	kind	name	units_with_site	disposition	native_interface	why	implemented_in
 0x800BE9A0	rom	text_draw_fitted	2	convert	native signature when the function is converted	ROM function with no registry entry (hand port or host function)	-
 str_w	host	str_w	2	keep	none	not classified: runtime helper that takes an address; no native counterpart recorded	-
 0x80097798	rom	res_request	1	convert	bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)	the resource request of the boot code (game/boot/boot_spine.c), named by its C symbol for the harness	game/boot/boot_spine.c:bsp_resource_request
+0x80001578	rom	viGetTimeToDeadline	1	platform	f32 pp_shim_viGetTimeToDeadline(void)	shim of game/runtime/shims/shims.c (the time left to the vi deadline in seconds)	game/runtime/shims/shims.c:pp_shim_viGetTimeToDeadline

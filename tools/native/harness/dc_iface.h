@@ -24,6 +24,9 @@ void dc_native_import(const u8 *rdram, const u8 *scratch);
  * the module maps, leave every other byte as it is. The harness compares the result with the original function's
  * result word by word and reports a word the native code changed that the original did not touch. */
 void dc_native_export(u8 *rdram, u8 *scratch);
+/* Optional: called once on the image of the final export of a case (after the call, not for the round trip of the entry image or the exports in the middle of
+ * the call): platform state of the native game that the original kept in words of the image (the font lock's count) is put there. */
+void dc_native_export_final(u8 *rdram, u8 *scratch);
 
 /* Optional, strong definition in a module that can do it cheaply: set the words at addr[i] (N64 physical address,
  * multiple of 4) to val[i] (as the game reads a u32) in the native state. The harness uses it to replay the effect
@@ -40,6 +43,7 @@ void *dc_native_host(u32 n64);
  * entry values (zero elsewhere), `w` the triples as below. The module adds the words of the game's memory the native code reads and the original did not
  * (the resource file of a font block, whose header the original never read); a word the case holds is not changed. */
 void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 n);
+void *dc_native_ptr(u32 n64);       /* the native pointer of the object at an N64 address (the result of an answered callee that returns a pointer) */
 
 /* Optional, strong definition in a module that has a step to take between the import and the call. `w` holds the recorded case's touched words as
  * triples (physical address, entry value, exit value), `n` triples; `objects` is the `--objects` list of the function (dc-objects in

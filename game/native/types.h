@@ -7183,7 +7183,7 @@ struct PointList {
 
 /* PointListSlot: 8 bytes native, 4 bytes N64 */
 struct PointListSlot {
-    PointList *list;
+    PolyRecord *list;
 };
 
 /* ScreenDims: 4 bytes native, 20 bytes N64 */
@@ -9056,10 +9056,10 @@ struct frame_loop_state_t {
     u8 blit_color[4];
 };
 
-/* drone_route_cursor_t: 20 bytes native, 28 bytes N64 */
+/* drone_route_cursor_t: 12 bytes native, 28 bytes N64 */
 struct drone_route_cursor_t {
-    u8 _pad_0x0[0x4];
-    u8 _pad_0xC[0xC];
+    s32 beep_countdown;
+    s32 track_map_texture_size;
     s32 next_drone_route;
 };
 

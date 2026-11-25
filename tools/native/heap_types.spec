@@ -1126,7 +1126,7 @@ struct PointList 88
   y         22 s16[4:20]
   color     24 u32[4:20]
 struct PointListSlot 4
-  list 0 ptr PointList
+  list 0 ptr PolyRecord
 root point_lists 0x80114628 PointListSlot 4 fixed
 struct ScreenDims 20
   width  16 u16

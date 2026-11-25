@@ -1,20 +1,18 @@
 /*
  * pp_AnimateTrackMap -- hand entry of the harness (tools/native/harness/entries/README).
  *
- * The entry the registry thunk was, rebuilt for the harness: the marshalling of the native parameters by hand.
+ * The game calls the callback with the blit only and reads the texels through the blit's texture record (an NlTexture of the loaders: `image`, the texel
+ * buffer). The case's blit names a record of the image, whose texel pointer is an N64 address: the entry opens a window onto those bytes and puts a texture
+ * view with that window as `image` where the blit's `info` is, for the call. The view is taken out again after the call unless the callback replaced `info`.
  */
 #include "rom_calls.h"
 #include "hud/blit_native.h"
-#include "native/nat_idx.h"
 #include "native/nat_buf.h"
-#include "native/nat_track_b6.h"
-#include "native/nat_road_table.h"
+#include "native/loaders/nl_objs.h"
 #include "native/types.h"
 #include "native/nat.h"
 
-#define ROUTE_PTS_N 816     /* capacity of the route block's point list (the source file's own) */
-
-s32 pp_AnimateTrackMap(Blit *blt, u8 *texels, const RoadPointV *route_pts);
+s32 pp_AnimateTrackMap(Blit *blt);
 
 static PPRet dc_thunk_pp_AnimateTrackMap(const PPArg *a)
 {
@@ -24,11 +22,15 @@ static PPRet dc_thunk_pp_AnimateTrackMap(const PPArg *a)
     u32 data = blt->info ? nat_peek_u32(nat_map_n64(blt->info) + 24) : 0;
     NatWin win;
     u8 *tex = nat_win_open(&win, data, (u32)(size > 0 && size <= 128 ? size * size / 2 : 1));
-    static const RoadPointV no_points[ROUTE_PTS_N];     /* the route block is not loaded: every point reads as zero */
-    const RoutePtsBlock *block = nat_route_pts();
-    const RoadPointV *rpts = block != NULL ? (const RoadPointV *)block->pts : no_points;
+    NlTexture view;
+    BlitTexture *saved = blt->info;
 
-    r.i = (u32)pp_AnimateTrackMap(blt, tex, rpts);
+    memset(&view, 0, sizeof view);
+    view.image = tex;
+    blt->info = (BlitTexture *)&view;
+    r.i = (u32)pp_AnimateTrackMap(blt);
+    if (blt->info == (BlitTexture *)&view)
+        blt->info = saved;
     nat_win_close(&win);
     return r;
 }

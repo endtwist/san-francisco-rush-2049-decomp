@@ -8,7 +8,7 @@
  * (alpha 128, mirrored in a mirrored race) and its flag animation steps through five frames every 100 ticks.
  *
  * The blit is a Blit record (anim_id the frame, user_word the frame timer), the checkpoint a Checkpoint of checkpoints[], the map origin
- * map_origin[players - 1] and the texture size hud_word_table[5].second as in AnimateDot. The two lap count formats are entries of the pool hud_text.
+ * map_origin[players - 1] and the texture size drone_route_cursor.track_map_texture_size as in AnimateDot. The two lap count formats are entries of the pool hud_text.
  * The text branch is carried over from the original but cannot run: the first test hides the blit and returns whenever laps_left >= 2, which is the
  * only way the second test can hide it without game mode 1 or gstate bit 8.
  *
@@ -25,7 +25,7 @@ void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args);
 
 #define MAP_MAX_Z (map_z_bounds.map_max_z) /* the z of the world bounds, next to x (map_max / map_min) */
 #define MAP_MIN_Z (map_min_z)
-#define MAP_TEXTURE_SIZE (hud_word_table[5].second)
+#define MAP_TEXTURE_SIZE (drone_route_cursor.track_map_texture_size)
 #define LAP_FMT_SHADOW 0xAC /* offset in hud_text of the format of the shadow pass of the lap count */
 #define LAP_FACE_FORMAT 0xB0   /* offset in hud_text of the format of the face pass */
 
