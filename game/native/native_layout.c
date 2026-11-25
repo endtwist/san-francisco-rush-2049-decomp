@@ -580,7 +580,8 @@ asin_acos_coef_t asin_acos_coef[4];
 s16 snd_dir_pan_y[16];
 s16 snd_dir_pan_z[16];
 f32 wheel_sound_weights[4];
-SongRow song_table[41];
+SongRow song_table[16];
+u8 song_name_text[100];
 u8 sound_looped_flags[228];
 u8 fmt_audio_box[20];
 u8 fmt_audio_title[20];
@@ -591,7 +592,8 @@ audio_options_strings_t audio_options_strings;
 TorqueCurve torque_curve;
 TireDesc tire_descs[2];
 bounds_t bounds[13];
-car_shadow_stretch_t car_shadow_stretch[28];
+car_shadow_stretch_t car_shadow_stretch[20];
+u8 car_name_text[120];
 remap_t remap[315];
 s8 clock_beep_sound_on;
 u8 fmt_results_pad[20];
@@ -611,7 +613,8 @@ s16 ai_schedule[36];
 u32 effect_flag_second[4];
 u32 wheel_surface1_flag[4];
 u32 effect_flag_first[4];
-SurfaceCurve surface_curves[10];
+SurfaceCurve surface_curves[6];
+u8 options_row_text[108];
 u8 fmt_options_box[20];
 u8 fmt_options_title[20];
 u8 options_tex_cursor[8];
@@ -639,7 +642,8 @@ u8 res_name_strings[2897];
 team_light_color_t team_light_color[4];
 battle_pickup_t battle_pickup;
 coin_record_names_t coin_record_names;
-f32 debris_accel[277];
+f32 debris_accel[104];
+u8 flipbook_frame_text[692];
 u8 venue_name_text[124];
 u8 video_title_format[16];
 u8 button_names[24];
@@ -61239,7 +61243,8 @@ const NatRoot nat_roots[] = {
     { "snd_dir_pan_y", (void *)snd_dir_pan_y, 0x8011F020u, 16, 2, 2, -1, 2, 2 },
     { "snd_dir_pan_z", (void *)snd_dir_pan_z, 0x8011F040u, 16, 2, 2, -1, 2, 2 },
     { "wheel_sound_weights", (void *)wheel_sound_weights, 0x8011F060u, 4, 4, 4, -1, 8, 4 },
-    { "song_table", (void *)song_table, 0x8011F070u, 41, 4, sizeof(SongRow), 604, 0, 0 },
+    { "song_table", (void *)song_table, 0x8011F070u, 16, 4, sizeof(SongRow), 604, 0, 0 },
+    TEXT_ROOT(song_name_text, 8011F0B0, 100),
     { "sound_looped_flags", (void *)sound_looped_flags, 0x8011F5CCu, 228, 1, 1, -1, 1, 1 },
     { "fmt_audio_box", (void *)fmt_audio_box, 0x8011F6B0u, 20, 1, 1, -1, 1, 1 },
     { "fmt_audio_title", (void *)fmt_audio_title, 0x8011F6C4u, 20, 1, 1, -1, 1, 1 },
@@ -61252,7 +61257,9 @@ const NatRoot nat_roots[] = {
     { "torque_curve", (void *)&torque_curve, 0x8011F724u, 1, 240, sizeof(TorqueCurve), 558, 0, 0 },
     { "tire_descs", (void *)tire_descs, 0x8011F814u, 2, 24, sizeof(TireDesc), 554, 0, 0 },
     { "bounds", (void *)bounds, 0x8011F844u, 13, 16, sizeof(bounds_t), 194, 0, 0 },
-    { "car_shadow_stretch", (void *)car_shadow_stretch, 0x8011F914u, 28, 16, sizeof(car_shadow_stretch_t), 195, 0, 0 },
+    { "car_shadow_stretch", (void *)car_shadow_stretch, 0x8011F914u, 20, 16, sizeof(car_shadow_stretch_t), 195, 0, 0 },
+    RAW(1724684,8011FA54,8),
+    TEXT_ROOT(car_name_text, 8011FA5C, 120),
     { "remap", (void *)remap, 0x8011FAD4u, 315, 4, sizeof(remap_t), 196, 0, 0 },
     { "clock_beep_sound_on", (void *)&clock_beep_sound_on, 0x8011FFC0u, 1, 1, 1, -1, 0, 1 },
     { "fmt_results_pad", (void *)fmt_results_pad, 0x80120240u, 20, 1, 1, -1, 1, 1 },
@@ -61277,7 +61284,9 @@ const NatRoot nat_roots[] = {
     { "effect_flag_second", (void *)effect_flag_second, 0x80120EBCu, 4, 4, 4, -1, 5, 4 },
     { "wheel_surface1_flag", (void *)wheel_surface1_flag, 0x80120ECCu, 4, 4, 4, -1, 5, 4 },
     { "effect_flag_first", (void *)effect_flag_first, 0x80120EDCu, 4, 4, 4, -1, 5, 4 },
-    { "surface_curves", (void *)surface_curves, 0x80120EECu, 10, 28, sizeof(SurfaceCurve), 569, 0, 0 },
+    { "surface_curves", (void *)surface_curves, 0x80120EECu, 6, 28, sizeof(SurfaceCurve), 569, 0, 0 },
+    RAW(1724680,80120F94,4),
+    TEXT_ROOT(options_row_text, 80120F98, 108),
     { "fmt_options_box", (void *)fmt_options_box, 0x80121004u, 20, 1, 1, -1, 1, 1 },
     { "fmt_options_title", (void *)fmt_options_title, 0x80121018u, 20, 1, 1, -1, 1, 1 },
     { "options_tex_cursor", (void *)options_tex_cursor, 0x8012102Cu, 8, 1, 1, -1, 1, 1 },
@@ -61309,7 +61318,8 @@ const NatRoot nat_roots[] = {
     { "team_light_color", (void *)team_light_color, 0x80121D54u, 4, 3, sizeof(team_light_color_t), 199, 0, 0 },
     { "battle_pickup", (void *)&battle_pickup, 0x80121D60u, 1, 32, sizeof(battle_pickup_t), 200, 0, 0 },
     { "coin_record_names", (void *)&coin_record_names, 0x80121DB0u, 1, 44, sizeof(coin_record_names_t), 815, 0, 0 },
-    { "debris_accel", (void *)debris_accel, 0x80121DDCu, 277, 4, 4, -1, 8, 4 },
+    { "debris_accel", (void *)debris_accel, 0x80121DDCu, 104, 4, 4, -1, 8, 4 },
+    TEXT_ROOT(flipbook_frame_text, 80121F7C, 692),
     RAW(79396,80122230,22),
     RAW(79418,80122300,18),
     RAW(79436,80122358,10),
@@ -65141,7 +65151,7 @@ const NatRoot nat_roots[] = {
     RAW(2923420,807E0244,8),
     RAW(2923428,807E0274,4),
 };
-const unsigned nat_nroots = 4597;
+const unsigned nat_nroots = 4603;
 const NatHeapType nat_heap_types[] = {
     { 28, 668 },
     { 128, 734 },

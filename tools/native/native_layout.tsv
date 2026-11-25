@@ -578,7 +578,8 @@ root	asin_acos_coef		0x8011F010	0	4	4	4	be	struct	asin_acos_coef_t
 root	snd_dir_pan_y		0x8011F020	0	2	16	2	be	s16				7
 root	snd_dir_pan_z		0x8011F040	0	2	16	2	be	s16				7
 root	wheel_sound_weights		0x8011F060	0	4	4	4	be	f32				2
-root	song_table		0x8011F070	0	4	41	4	be	struct	SongRow			
+root	song_table		0x8011F070	0	4	16	4	be	struct	SongRow			
+root	song_name_text		0x8011F0B0	0	1	100	1	be	u8				1000000
 root	sound_looped_flags		0x8011F5CC	0	1	228	1	be	u8				3
 root	fmt_audio_box		0x8011F6B0	0	1	20	1	be	u8				1000000
 root	fmt_audio_title		0x8011F6C4	0	1	20	1	be	u8				1000000
@@ -589,7 +590,8 @@ root	audio_options_strings		0x8011F6E4	0	63	1	63	be	struct	audio_options_strings
 root	torque_curve		0x8011F724	0	240	1	240	be	struct	TorqueCurve			
 root	tire_descs		0x8011F814	0	24	2	24	be	struct	TireDesc			
 root	bounds		0x8011F844	0	16	13	16	be	struct	bounds_t			
-root	car_shadow_stretch		0x8011F914	0	16	28	16	be	struct	car_shadow_stretch_t			
+root	car_shadow_stretch		0x8011F914	0	16	20	16	be	struct	car_shadow_stretch_t			
+root	car_name_text		0x8011FA5C	0	1	120	1	be	u8				1000000
 root	remap		0x8011FAD4	0	4	315	4	be	struct	remap_t			
 root	clock_beep_sound_on		0x8011FFC0	0	1	1	1	be	s8				1
 root	fmt_results_pad		0x80120240	0	1	20	1	be	u8				1000000
@@ -609,7 +611,8 @@ root	ai_schedule		0x80120E74	0	2	36	2	be	s16				1000000
 root	effect_flag_second		0x80120EBC	0	4	4	4	be	u32				4
 root	wheel_surface1_flag		0x80120ECC	0	4	4	4	be	u32				2
 root	effect_flag_first		0x80120EDC	0	4	4	4	be	u32				5
-root	surface_curves		0x80120EEC	0	28	10	28	be	struct	SurfaceCurve			
+root	surface_curves		0x80120EEC	0	28	6	28	be	struct	SurfaceCurve			
+root	options_row_text		0x80120F98	0	1	108	1	be	u8				1000000
 root	fmt_options_box		0x80121004	0	1	20	1	be	u8				1000000
 root	fmt_options_title		0x80121018	0	1	20	1	be	u8				1000000
 root	options_tex_cursor		0x8012102C	0	1	8	1	be	u8				1000000
@@ -637,7 +640,8 @@ root	res_name_strings		0x801211F8	0	1	2897	1	be	u8				1
 root	team_light_color		0x80121D54	0	3	4	3	be	struct	team_light_color_t			
 root	battle_pickup		0x80121D60	0	32	1	32	be	struct	battle_pickup_t			
 root	coin_record_names		0x80121DB0	0	44	1	44	be	struct	coin_record_names_t			
-root	debris_accel		0x80121DDC	0	4	277	4	be	f32				2
+root	debris_accel		0x80121DDC	0	4	104	4	be	f32				2
+root	flipbook_frame_text		0x80121F7C	0	1	692	1	be	u8				1000000
 root	venue_name_text		0x8012252C	0	1	124	1	be	u8				1000000
 root	video_title_format		0x80122614	0	1	16	1	be	u8				1000000
 root	button_names		0x801226A8	0	1	24	1	be	u8				1000000

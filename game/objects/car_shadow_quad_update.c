@@ -80,7 +80,7 @@ void car_shadow_quad_update(CarSlot *v, s16 op)
         body = 13;
     else
         body = m->car_type;
-    scale = &car_shadow_stretch[nat_idx(body, 28)];
+    scale = &car_shadow_stretch[nat_idx(body, 20)];
     fscale = scale->front_width_scale;
     bscale = scale->rear_width_scale;
     for (i = 0; i < 3; i++) {
