@@ -10625,8 +10625,6 @@ extern s32 scene_ortho_state;
 extern s8 split_layout;
 extern u8 lang_data[12896];
 extern AudioState audio_voices[32];
-extern CodebookNode audio_buffer_nodes[96];
-extern SampleCacheLine audio_cache_nodes[256];
 extern overlay_magic_0_t overlay_magic_0[9688];
 extern u32 view_mask[4];
 extern BlitDescriptor stunt_hud_blits[17];

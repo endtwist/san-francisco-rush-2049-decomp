@@ -1432,8 +1432,6 @@ s32 scene_ortho_state;
 s8 split_layout;
 u8 lang_data[12896];
 AudioState audio_voices[32];
-CodebookNode audio_buffer_nodes[96];
-SampleCacheLine audio_cache_nodes[256];
 overlay_magic_0_t overlay_magic_0[9688];
 u32 view_mask[4];
 BlitDescriptor stunt_hud_blits[17];
@@ -63299,11 +63297,9 @@ const NatRoot nat_roots[] = {
     RAW(117807,801ACF00,23),
     RAW(117830,801AD1C0,296),
     RAW(118126,801ADAE0,32),
-    { "audio_buffer_nodes", (void *)audio_buffer_nodes, 0x801ADB00u, 96, 20, sizeof(CodebookNode), 499, 0, 0 },
     RAW(118158,801AE280,23),
     RAW(118181,801B42A0,23),
     RAW(118204,802142C0,32),
-    { "audio_cache_nodes", (void *)audio_cache_nodes, 0x802142E0u, 256, 24, sizeof(SampleCacheLine), 501, 0, 0 },
     RAW(118236,80215AF8,8),
     RAW(118244,80215B02,2),
     RAW(118246,80215B05,3),
@@ -65053,7 +65049,7 @@ const NatRoot nat_roots[] = {
     RAW(2923420,807E0244,8),
     RAW(2923428,807E0274,4),
 };
-const unsigned nat_nroots = 4464;
+const unsigned nat_nroots = 4462;
 const NatHeapType nat_heap_types[] = {
     { 28, 668 },
     { 128, 734 },

@@ -7,10 +7,14 @@
  * sample_cache_newest) and links all nodes into the free list
  * (sample_cache_free), each pointing at its line.
  *
+ * The nodes are heap records: node i is the SampleCacheLine made at the node block's address + i * 24 (nat_obj_new), wherever the block lands (the
+ * voice count moves it; heap_free of the block drops them).
+ *
  * ROM: 0x800123A8 (628 bytes)
  */
 #include "musyx_hooks.h"
 #include "native/types.h"
+#include "native/nat.h"
 #include "musyx_native.h"
 #include "musyx.h"
 
@@ -21,21 +25,23 @@ u32 hw_sample_nodes_block;                   /* the heap block of the node array
 void pp_hw_sample_cache_init(u16 count)
 {
     s32 i;
-    SampleCacheLine *nodes;
-    MX_CHECK_COUNT(count, audio_cache_nodes);
+    SampleCacheLine *node;
+    SampleCacheLine *last;
     sample_cache_buffers = mx_alloc((u32)(count * 1536), 0);
-    hw_sample_nodes_block = mx_alloc(count * 24u, 0);                 /* the heap block the original takes (its place in the heap stays); the nodes are the array audio_cache_nodes */
-    sample_cache_lines = audio_cache_nodes;
+    hw_sample_nodes_block = mx_alloc(count * 24u, 0);
+    sample_cache_lines = (SampleCacheLine *)nat_obj_new(NAT_SID_SampleCacheLine, hw_sample_nodes_block);   /* node 0, written even for no nodes */
     sample_cache_oldest = NULL;
     sample_cache_newest = NULL;
     sample_cache_free = sample_cache_lines;
-    nodes = (SampleCacheLine *)sample_cache_lines;
-    nodes[0].prev_node = NULL;
-    nodes[0].buffer = sample_cache_buffers;
+    sample_cache_lines->prev_node = NULL;
+    sample_cache_lines->buffer = sample_cache_buffers;
+    last = sample_cache_lines;
     for (i = 1; i < count; i++) {
-        nodes[i - 1].next_node = &nodes[i];
-        nodes[i].prev_node = &nodes[i - 1];
-        nodes[i].buffer = sample_cache_buffers + (u32)(i * 1536);
+        node = (SampleCacheLine *)nat_obj_new(NAT_SID_SampleCacheLine, hw_sample_nodes_block + (u32)i * 24u);
+        last->next_node = node;
+        node->prev_node = last;
+        node->buffer = sample_cache_buffers + (u32)(i * 1536);
+        last = node;
     }
-    nodes[i - 1].next_node = NULL;
+    last->next_node = NULL;
 }
