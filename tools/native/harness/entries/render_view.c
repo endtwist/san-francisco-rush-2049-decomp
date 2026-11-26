@@ -7,6 +7,8 @@
  */
 #include "dc_render_glue.h"
 
+void render_view(s32 view, const View *eye);
+
 static PPRet dc_thunk_render_view(const PPArg *a)
 {
     PPRet r;
