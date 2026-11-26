@@ -542,8 +542,8 @@ static inline void nat_scene_open(NatScene *s)
             n->pal = (NlPalette *)nat_scene_obj(s, (void **)&n->pal, 24, (u32)sizeof(NlPalette), nat_fill_palette);
     }
     /* the texture the renderer loaded last (gfx_state.last_texture): the call sets it to a record of a texture list made above, so at close it is put back
-     * like the list pointers, as the record's address (the original keeps the address) */
-    nat_scene_fix(s, (void **)&gfx_state.last_texture, gfx_state.last_texture != NULL ? nat_map_n64(gfx_state.last_texture) : 0);
+     * like the list pointers, as the record's address (the original keeps the address; close takes the address of what the word names then) */
+    nat_scene_fix(s, (void **)&gfx_state.last_texture, 0);
 }
 
 /* Puts the frame block's changes into the image, the pointer words back to the address tokens, and frees the host objects. */
