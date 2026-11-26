@@ -597,9 +597,21 @@ f32 force_scale_by_difficulty[19];
 u8 stunt_drone_name[8];
 u8 fmt_stunt_score[4];
 u8 fmt_stunt_best[4];
+u8 fmt_lap_table_finish[16];
+u8 fmt_lap_table_best[16];
+u8 fmt_lap_table_lap[16];
+u8 fmt_kills_count[4];
+u8 fmt_kills_score[4];
 u8 results_title_text[12];
 u8 fmt_time_race[16];
 u8 fmt_time_best[16];
+u8 fmt_unlock_circuits[8];
+u8 fmt_unlock_trans[8];
+u8 fmt_unlock_engines[8];
+u8 fmt_unlock_tires[8];
+u8 fmt_unlock_frames[8];
+u8 fmt_ghost_saved_time[16];
+u8 fmt_ghost_entry_time[16];
 u8 fmt_place[4];
 u8 bad_word_text[164];
 u8 hud_text[204];
@@ -61302,13 +61314,26 @@ const NatRoot nat_roots[] = {
     { "stunt_drone_name", (void *)stunt_drone_name, 0x80120344u, 8, 1, 1, -1, 1, 1 },
     { "fmt_stunt_score", (void *)fmt_stunt_score, 0x8012034Cu, 4, 1, 1, -1, 1, 1 },
     { "fmt_stunt_best", (void *)fmt_stunt_best, 0x80120350u, 4, 1, 1, -1, 1, 1 },
-    RAW(78063,8012035C,189),
+    RAW(78063,8012035C,4),
+    { "fmt_lap_table_finish", (void *)fmt_lap_table_finish, 0x80120360u, 16, 1, 1, -1, 1, 1 },
+    { "fmt_lap_table_best", (void *)fmt_lap_table_best, 0x80120370u, 16, 1, 1, -1, 1, 1 },
+    { "fmt_lap_table_lap", (void *)fmt_lap_table_lap, 0x80120380u, 16, 1, 1, -1, 1, 1 },
+    { "fmt_kills_count", (void *)fmt_kills_count, 0x8012039Cu, 4, 1, 1, -1, 1, 1 },
+    { "fmt_kills_score", (void *)fmt_kills_score, 0x801203A0u, 4, 1, 1, -1, 1, 1 },
+    RAW(78135,801203A4,117),
     RAW(78252,80120484,80),
     RAW(78332,80120520,21),
     RAW(78353,801205D4,10),
     { "results_title_text", (void *)results_title_text, 0x80120600u, 12, 1, 1, -1, 1, 1 },
     { "fmt_time_race", (void *)fmt_time_race, 0x8012060Cu, 16, 1, 1, -1, 1, 1 },
     { "fmt_time_best", (void *)fmt_time_best, 0x8012061Cu, 16, 1, 1, -1, 1, 1 },
+    { "fmt_unlock_circuits", (void *)fmt_unlock_circuits, 0x8012062Cu, 8, 1, 1, -1, 1, 1 },
+    { "fmt_unlock_trans", (void *)fmt_unlock_trans, 0x80120634u, 8, 1, 1, -1, 1, 1 },
+    { "fmt_unlock_engines", (void *)fmt_unlock_engines, 0x8012063Cu, 8, 1, 1, -1, 1, 1 },
+    { "fmt_unlock_tires", (void *)fmt_unlock_tires, 0x80120644u, 8, 1, 1, -1, 1, 1 },
+    { "fmt_unlock_frames", (void *)fmt_unlock_frames, 0x8012064Cu, 8, 1, 1, -1, 1, 1 },
+    { "fmt_ghost_saved_time", (void *)fmt_ghost_saved_time, 0x80120654u, 16, 1, 1, -1, 1, 1 },
+    { "fmt_ghost_entry_time", (void *)fmt_ghost_entry_time, 0x80120664u, 16, 1, 1, -1, 1, 1 },
     { "fmt_place", (void *)fmt_place, 0x80120674u, 4, 1, 1, -1, 1, 1 },
     { "bad_word_text", (void *)bad_word_text, 0x80120678u, 164, 1, 1, -1, 1, 1 },
     RAW(78363,801209C4,970),
@@ -65053,7 +65078,7 @@ const NatRoot nat_roots[] = {
     RAW(2923420,807E0244,8),
     RAW(2923428,807E0274,4),
 };
-const unsigned nat_nroots = 4464;
+const unsigned nat_nroots = 4477;
 const NatHeapType nat_heap_types[] = {
     { 28, 668 },
     { 128, 734 },
