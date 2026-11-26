@@ -23,6 +23,7 @@
  * COUNT of field k is the origin plus k * 781250 (nat_clock_set_origin): the PIF boot and the IPL3 have run before the game starts.
  */
 #include "native/nat_platform.h"
+#include "native/nat_kernel_view.h"
 
 #include <pthread.h>
 #include <stdio.h>
@@ -348,8 +349,16 @@ void osSetThreadPri(OSThread *t, int32_t pri)
 }
 
 /* ======================================================================== message queues */
+/* the queues made so far, in the order of their first creation (nat_kernel_queues; the scheduling never reads it) */
+#define MAX_QUEUES 128
+static OSMesgQueue *g_queues[MAX_QUEUES];
+static int g_nqueues;
+
 void osCreateMesgQueue(OSMesgQueue *mq, OSMesg *msg, int32_t count)
 {
+    int known = 0;
+    for (int i = 0; i < g_nqueues; i++) known |= g_queues[i] == mq;
+    if (!known && g_nqueues < MAX_QUEUES) g_queues[g_nqueues++] = mq;
     mq->mtqueue = NULL;
     mq->fullqueue = NULL;
     mq->validCount = 0;
@@ -743,4 +752,55 @@ const char *nat_thread_name(const OSThread *t)
     if (!t) return "boot";
     snprintf(s, 32, "T%d(pri %d)", t->id, t->priority);
     return s;
+}
+
+/* ======================================================================== read-only views (nat_kernel_view.h) */
+int nat_kernel_threads(OSThread **out, int max)
+{
+    int n = 0;
+    pthread_mutex_lock(&g_mu);
+    for (int32_t slot = 0; slot < g_slots; slot++)
+        for (int i = 0; i < g_nall; i++)
+            if (g_all[i]->slot == slot && n < max) out[n++] = g_all[i];
+    pthread_mutex_unlock(&g_mu);
+    return n;
+}
+
+void nat_kernel_event(OSEvent e, OSMesgQueue **mq, OSMesg *msg)
+{
+    *mq = e < OS_NUM_EVENTS ? s_events[e].mq : NULL;
+    *msg = e < OS_NUM_EVENTS ? s_events[e].msg : NULL;
+}
+
+int nat_kernel_queues(OSMesgQueue **out, int max)
+{
+    int n = g_nqueues < max ? g_nqueues : max;
+    for (int i = 0; i < n; i++) out[i] = g_queues[i];
+    return n;
+}
+
+OSThread *nat_kernel_running(void)
+{
+    return g_cur;
+}
+
+/* the host stack of every thread that has run (and the host program's own): [base - size, base) */
+static int on_thread_stack(pthread_t th, const void *p)
+{
+    const char *top = (const char *)pthread_get_stackaddr_np(th);
+    size_t size = pthread_get_stacksize_np(th);
+    return (const char *)p < top && (const char *)p >= top - size;
+}
+
+int nat_kernel_on_stack(const void *p)
+{
+    int hit = 0;
+    pthread_mutex_lock(&g_mu);
+    for (int i = 0; i < g_nall && !hit; i++) {
+        HostT *h = (HostT *)g_all[i]->host;
+        if (g_all[i] == &g_main) continue;
+        if (h && h->launched && on_thread_stack(h->th, p)) hit = 1;
+    }
+    pthread_mutex_unlock(&g_mu);
+    return hit || on_thread_stack(pthread_self(), p);
 }

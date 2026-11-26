@@ -34,6 +34,7 @@
  */
 #include "native/types.h"
 #include "native/nat_hw.h"
+#include "native/nat_kernel_view.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -174,6 +175,34 @@ void osCreateViManager(OSPri pri)
     vi_init();
     osStartThread(&s_vi_thread);
     if (old_priority != -1) osSetThreadPri(NULL, old_priority);
+}
+
+/* the video manager for a serializer (nat_kernel_view.h) */
+void nat_hw_vi_view(NatViView *v)
+{
+    v->started = s_vi_manager_started;
+    v->context[0] = &s_vi_context[0];
+    v->context[1] = &s_vi_context[1];
+    v->curr = s_vi_curr;
+    v->next = s_vi_next;
+    v->retrace_countdown = s_vi_retrace_countdown;
+    v->thread = &s_vi_thread;
+    v->queue = &s_vi_queue;
+    v->retrace_message = &s_vi_event_message;
+    v->counter_message = &s_counter_event_message;
+}
+
+void nat_hw_vi_context(const void *context, uint16_t *state, uint16_t *retrace_count, uint32_t *framep, const struct OSViMode **modep, uint32_t *control,
+                       OSMesgQueue **msgq, OSMesg *msg)
+{
+    const ViContext *c = (const ViContext *)context;
+    *state = c->state;
+    *retrace_count = c->retrace_count;
+    *framep = c->framep;
+    *modep = c->modep;
+    *control = c->control;
+    *msgq = c->msgq;
+    *msg = c->msg;
 }
 
 /* osViSetMode: the pending context gets the mode and its control word */

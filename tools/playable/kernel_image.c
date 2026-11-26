@@ -1,0 +1,293 @@
+/* tools/playable/kernel_image.c — the platform objects of the native build in the G-ram image, in the original's layouts.
+ *
+ * Included by run.c (GC_NATIVE). The native kernel (game/native/nat_platform.c, nat_hw.c) keeps its threads, message queues, event table
+ * and video manager in host objects; the original keeps them in RDRAM, where the reference build (game/boot/boot_os.c and the libultra
+ * ports at c6757b7a) maintains them as follows, and kernel_image_write puts the native state there the same way:
+ *   OSThread (0x1B0 bytes): +0 next, +8 queue: 0 (the reference keeps waiters host-side), +4 priority, +0xC tlnext (the active list: every
+ *     thread, the last created first, ending at __osThreadTail 0x8002C3D0), +0x10 state (1 stopped, 2 runnable, 4 running, 8 waiting),
+ *     +0x12 flags 0, +0x14 id, +0x18 fp 0. The saved register context (+0x20..+0x1AF) has no native equivalent: gram_native_exclusions.tsv.
+ *     __osActiveQueue 0x8002C3DC = the last created thread, __osRunningThread 0x8002C3E0 = the thread that holds the processor.
+ *   OSMesgQueue (0x18 bytes): mtqueue, fullqueue = __osThreadTail (waiters are host-side in the reference too), validCount, first,
+ *     msgCount, msg (the buffer's address), and the msgCount message words of the buffer.
+ *   __osEventStateTab 0x80036710: per event the queue and the message osSetEventMesg gave it.
+ *   __osViDevMgr 0x8002C330 (active 1, thread, cmd and event queue, the rest 0), the event messages 0x800366D0 (13) / 0x800366E8 (14),
+ *     the two __OSViContext records 0x8002C400 / 0x8002C430 (0x30 bytes: state, retraceCount, framep, modep, control, msgq, msg, the x and
+ *     y scale records 0), __osViCurr / __osViNext 0x8002C460 / 0x8002C464, viMgrMain's retrace countdown 0x80036700 (u16).
+ *   the custom VI modes of bv_mode_build 0x8002EC00 / 0x8002EC50 (OSViMode), bsp_lock_init's flag 0x8002B030 (u8),
+ *   osViClock 0x8002C368, __osAiNeedsAlign 0x8002C3C0 (u8), __osContPifRam 0x80037AA0 (64 bytes), the timer list sentinel
+ *     __osBaseTimer 0x80037C30 (next, prev, interval u64, value u64, mq, msg).
+ *   A pointer to a local of a thread (a message that names a record on the sender's stack) has no N64 address natively: it is written as
+ *   0x80800000, and gram_mask.h's stackptr ranges compare such a word as equal to the reference's shadow-stack address.
+ * The reference address of each native object is the table below (the object the original creates at that address, in the same order).
+ * kernel_image_hook gives nat_map_n64 the same addresses while the image is composed (pointer members of the native state that name these
+ * objects, OSSched.interrupt_queue for one), and only then: the game's own address map is untouched. */
+#include "native/nat_kernel_view.h"
+#include "native/nat_queues.h"
+#include "../../game/audio/musyx/musyx_os.h"
+#include "boot_libultra.h"
+#include "boot_vi.h"
+
+extern OSMesgQueue hw_dma_queue;
+
+#define K_THREAD_TAIL 0x8002C3D0u          /* __osThreadTail: an empty thread list */
+#define K_ACTIVEQUEUE 0x8002C3DCu
+#define K_RUNNING 0x8002C3E0u
+#define K_EVENT_TAB 0x80036710u
+#define K_VI_MGR 0x8002C330u
+#define K_VI_CONTEXT 0x8002C400u
+#define K_VI_CURR 0x8002C460u
+#define K_VI_RETRACE_MSG 0x800366D0u
+#define K_VI_COUNTER_MSG 0x800366E8u
+#define K_VI_COUNTDOWN 0x80036700u
+#define K_VI_CLOCK 0x8002C368u
+#define K_AI_NEEDS_ALIGN 0x8002C3C0u
+#define K_VI_THREAD 0x800354F0u
+#define K_VI_QUEUE 0x800366A0u
+#define K_PIF_RAM 0x80037AA0u              /* __osContPifRam (64 bytes) */
+#define K_BASE_TIMER 0x80037C30u           /* __osBaseTimer: the sentinel of the timer list (OSTimer, 0x20 bytes) */
+#define K_SI_MESSAGE 0x80150F58u           /* the s16 the SI event's message points at */
+#define K_VI_CUSTOM_MODE 0x8002EC00u       /* the two custom VI modes of bv_mode_build (boot_vi.c VI_CUSTOM_WORD, 0x50 bytes each) */
+#define K_DECOMP_LOCK_MADE 0x8002B030u     /* bsp_lock_init's flag (u8) */
+#define K_RDP_SIZE 0x80084A50u             /* the RDP output size of the graphics tasks */
+#define K_STACK_MARK 0x80800000u           /* a pointer to a host stack local: the reference's is a shadow-stack address (gram_mask.h stackptr) */
+
+typedef struct { const void *obj; u32 n64; u32 buf; } KObj;
+enum { K_MAX = 64 };
+static KObj k_threads[K_MAX], k_queues[K_MAX];
+static int k_nthreads, k_nqueues, k_composing;
+static u32 k_unknown_queues, k_unknown_threads, k_unplaced;
+
+static void k_thread(const void *t, u32 n64) { k_threads[k_nthreads++] = (KObj){ t, n64, 0 }; }
+static void k_queue(const void *q, u32 n64, u32 buf) { k_queues[k_nqueues++] = (KObj){ q, n64, buf }; }
+
+/* the native objects and the addresses the reference gives them (the order of creation in a boot: dma, pi, frame request / reply, the
+ * scheduler's interrupt and command queues, the video manager's, ...; tools/refactor/gram_native_exclusions.tsv explains the PI manager) */
+static void k_table(void)
+{
+    NatViView v;
+    k_nthreads = k_nqueues = 0;         /* made again for every image: a scheduler or a lock exists only once it is made */
+    nat_hw_vi_view(&v);
+    k_thread(boot_spine_thread_object(BOOT_KT_IDLE), 0x80034BA0u);
+    k_thread(boot_spine_thread_object(BOOT_KT_MAIN), 0x80034D50u);
+    k_thread(v.thread, K_VI_THREAD);
+    k_thread(sched.thread, 0x8002E998u);
+    k_thread(boot_spine_thread_object(BOOT_KT_LOADER), 0x80034690u);
+    k_thread(boot_spine_thread_object(BOOT_KT_SIM), 0x80034840u);
+    k_thread(nat_thread(NAT_T_DMA), 0x80035260u);
+    k_thread(nat_thread(NAT_T_AUDIO), 0x800350B0u);
+    k_thread(nat_thread(NAT_T_AI), 0x80038040u);
+    k_thread(nat_thread(NAT_T_SND_CMD), 0x80034F00u);
+    k_thread(boot_spine_thread_object(BOOT_KT_GAME), 0x800344E0u);
+    k_thread(nat_thread(NAT_T_PAK), 0x800349F0u);
+
+    k_queue(boot_dma_queue(), 0x80035410u, 0x8002F140u);
+    k_queue(boot_pi_queue(), 0x80035428u, 0x8002F160u);
+    k_queue(nat_queue(NAT_Q_FRAME_REQUEST), 0x8002ECF8u, 0x8002ED10u);
+    k_queue(nat_queue(NAT_Q_FRAME_REPLY), 0x8002ECC0u, 0x8002ECD8u);
+    k_queue(sched.interrupt_queue, 0x8002E928u, 0x8002E940u);
+    k_queue(sched.command_queue, 0x8002E960u, 0x8002E978u);
+    k_queue(v.queue, K_VI_QUEUE, 0x800366B8u);
+    k_queue(nat_queue(NAT_Q_LOADER_LOCK), 0x80035440u, 0x8002F180u);
+    k_queue(boot_sim_queue(), 0x8017A498u, 0x8017A4B8u);
+    k_queue(nat_queue(NAT_Q_SI_EVENT), 0x80035458u, 0x80150F18u);
+    k_queue(nat_host_lock_object(NAT_HL_SI), 0x801497D0u, 0x801527E4u);
+    k_queue(nat_host_lock_object(NAT_HL_HEAP), 0x80152770u, 0x801527A0u);
+    k_queue(nat_host_lock_object(NAT_HL_SND), 0x80142728u, 0x80142768u);
+    k_queue(nat_queue(NAT_Q_AUDIO_REPLY), 0x80152750u, 0x8015276Cu);
+    k_queue(nat_queue(NAT_Q_DMA), 0x80153E68u, 0x80153EF0u);
+    k_queue(nat_queue(NAT_Q_AUDIO_CLIENT), 0x80152788u, 0x801527A8u);
+    k_queue(boot_spine_decomp_lock_object(), 0x8002F190u, 0x8002F1A8u);
+    k_queue(&hw_lock_queue, 0x80038368u, 0x80038380u);
+    k_queue(nat_queue(NAT_Q_AI_EVENT), 0x800381F8u, 0x80038210u);
+    k_queue(&hw_dma_queue, 0x800382B0u, 0x800382C8u);
+    k_queue(nat_queue(NAT_Q_SND_CMD), 0x801427A8u, 0x80142B70u);
+    k_queue(nat_host_lock_object(NAT_HL_INPUT), 0x801497A8u, 0x80152730u);
+    k_queue(pfs_rom_queue_object(0), 0x80037C98u, 0x80037C90u);
+    k_queue(pfs_rom_queue_object(1), 0x80037B08u, 0x80037B20u);
+    k_queue(nat_host_lock_object(NAT_HL_TEXT), 0x801461D0u, 0x801461FCu);
+    k_queue(nat_queue(NAT_Q_LOADER_REQUEST), 0x80156BB0u, 0x80156BD4u);
+    k_queue(nat_queue(NAT_Q_RUMBLE), 0x80154378u, 0x8015439Cu);
+}
+
+static u32 k_find(const KObj *t, int n, const void *p)
+{
+    for (int i = 0; i < n; i++) if (t[i].obj && t[i].obj == p) return t[i].n64;
+    return 0;
+}
+
+/* nat_map_n64's hook while the image is composed: the reference address of a thread, a queue (or its buffer), a video manager message */
+static u32 kernel_image_hook(const void *p)
+{
+    NatViView v;
+    u32 a;
+    if (!k_composing || !p) return 0xFFFFFFFFu;
+    if ((a = k_find(k_threads, k_nthreads, p)) || (a = k_find(k_queues, k_nqueues, p))) return a;
+    for (int i = 0; i < k_nqueues; i++) {
+        const OSMesgQueue *q = k_queues[i].obj;
+        if (q && q->msg && (const OSMesg *)p >= q->msg && (const OSMesg *)p < q->msg + q->msgCount)
+            return k_queues[i].buf + 4u * (u32)((const OSMesg *)p - q->msg);
+    }
+    nat_hw_vi_view(&v);
+    if (p == v.retrace_message) return K_VI_RETRACE_MSG;
+    if (p == v.counter_message) return K_VI_COUNTER_MSG;
+    if (p == (const void *)bl_timer_sentinel()) return K_BASE_TIMER;
+    if (p == (const void *)&nat_vi.custom[0]) return K_VI_CUSTOM_MODE;
+    if (p == (const void *)&nat_vi.custom[1]) return K_VI_CUSTOM_MODE + 0x50u;
+    if (p == frame_task_rdp_size_object()) return K_RDP_SIZE;
+    if (p == pad_si_event_message()) return K_SI_MESSAGE;
+    if (nat_kernel_on_stack(p)) return K_STACK_MARK;
+    return 0xFFFFFFFFu;
+}
+
+static void kw32(u8 *img, u32 a, u32 v) { u8 *d = img + (a & 0x7FFFFFu); d[0] = (u8)(v >> 24); d[1] = (u8)(v >> 16); d[2] = (u8)(v >> 8); d[3] = (u8)v; }
+static void kw16(u8 *img, u32 a, u16 v) { u8 *d = img + (a & 0x7FFFFFu); d[0] = (u8)(v >> 8); d[1] = (u8)v; }
+static void kw8(u8 *img, u32 a, u8 v) { img[a & 0x7FFFFFu] = v; }
+
+/* the N64 word of a pointer: 0 for NULL, the reference address of a platform object, else the native state's address of it */
+static u32 kptr(const void *p)
+{
+    u32 a;
+    if (!p) return 0;
+    if ((a = kernel_image_hook(p)) != 0xFFFFFFFFu) return a;
+    a = nat_map_n64(p);
+    if (!a) k_unplaced++;
+    return a;
+}
+/* a message: a value below 2^32 is a number the sender cast (a kind, a token), anything else a pointer */
+static u32 kmsg(OSMesg m) { return (uintptr_t)m <= 0xFFFFFFFFu ? (u32)(uintptr_t)m : kptr(m); }
+
+static void kernel_image_write(u8 *img)
+{
+    OSThread *th[K_MAX];
+    OSMesgQueue *qs[128];
+    const OSThread *boot = boot_os_power_on_thread();
+    int nt, nq;
+    u32 prev = K_THREAD_TAIL, unknown_threads = 0, unknown_queues = 0;
+    NatViView v;
+
+    /* threads: the active list in creation order (each new thread is put in front) */
+    nt = nat_kernel_threads(th, K_MAX);
+    for (int i = 0; i < nt; i++) {
+        const OSThread *t = th[i];
+        u32 a = k_find(k_threads, k_nthreads, t);
+        if (t == boot) continue;
+        if (!a) { unknown_threads++; continue; }
+        kw32(img, a + 0x00, 0);
+        kw32(img, a + 0x04, (u32)t->priority);
+        kw32(img, a + 0x08, 0);
+        kw32(img, a + 0x0C, prev);
+        kw16(img, a + 0x10, t->state);
+        kw16(img, a + 0x12, 0);
+        kw32(img, a + 0x14, (u32)t->id);
+        kw32(img, a + 0x18, 0);
+        prev = a;
+    }
+    if (prev != K_THREAD_TAIL) kw32(img, K_ACTIVEQUEUE, prev);
+    {
+        u32 run = k_find(k_threads, k_nthreads, nat_kernel_running());
+        if (run) kw32(img, K_RUNNING, run);
+    }
+    /* message queues that have been made */
+    nq = nat_kernel_queues(qs, 128);
+    for (int i = 0; i < nq; i++) {
+        const OSMesgQueue *q = qs[i];
+        u32 a = 0, buf = 0;
+        for (int k = 0; k < k_nqueues; k++) if (k_queues[k].obj && k_queues[k].obj == q) { a = k_queues[k].n64; buf = k_queues[k].buf; }
+        if (!a) { unknown_queues++; continue; }
+        kw32(img, a + 0x00, K_THREAD_TAIL);
+        kw32(img, a + 0x04, K_THREAD_TAIL);
+        kw32(img, a + 0x08, (u32)q->validCount);
+        kw32(img, a + 0x0C, (u32)q->first);
+        kw32(img, a + 0x10, (u32)q->msgCount);
+        kw32(img, a + 0x14, buf);
+        for (int32_t m = 0; m < q->msgCount; m++) kw32(img, buf + 4u * (u32)m, kmsg(q->msg[m]));
+    }
+    /* the event table */
+    for (OSEvent e = 0; e < OS_NUM_EVENTS; e++) {
+        OSMesgQueue *mq;
+        OSMesg msg;
+        nat_kernel_event(e, &mq, &msg);
+        if (!mq) continue;
+        kw32(img, K_EVENT_TAB + 8u * e, kptr(mq));
+        kw32(img, K_EVENT_TAB + 8u * e + 4, kmsg(msg));
+    }
+    /* the video manager */
+    nat_hw_vi_view(&v);
+    if (v.started) {
+        kw32(img, K_VI_MGR + 0x00, 1);
+        kw32(img, K_VI_MGR + 0x04, K_VI_THREAD);
+        kw32(img, K_VI_MGR + 0x08, K_VI_QUEUE);
+        kw32(img, K_VI_MGR + 0x0C, K_VI_QUEUE);
+        kw32(img, K_VI_MGR + 0x10, 0);
+        kw32(img, K_VI_MGR + 0x14, 0);
+        kw32(img, K_VI_MGR + 0x18, 0);
+        kw16(img, K_VI_RETRACE_MSG, *(const u16 *)v.retrace_message);
+        kw8(img, K_VI_RETRACE_MSG + 2, 0);
+        kw32(img, K_VI_RETRACE_MSG + 4, 0);
+        kw16(img, K_VI_COUNTER_MSG, *(const u16 *)v.counter_message);
+        kw8(img, K_VI_COUNTER_MSG + 2, 0);
+        kw32(img, K_VI_COUNTER_MSG + 4, 0);
+        for (int k = 0; k < 2; k++) {
+            u16 state, retrace_count;
+            u32 framep, control, a = K_VI_CONTEXT + 0x30u * (u32)k;
+            const OSViMode *modep;
+            OSMesgQueue *msgq;
+            OSMesg msg;
+            nat_hw_vi_context(v.context[k], &state, &retrace_count, &framep, &modep, &control, &msgq, &msg);
+            kw16(img, a + 0x00, state);
+            kw16(img, a + 0x02, retrace_count);
+            kw32(img, a + 0x04, framep);
+            kw32(img, a + 0x08, kptr(modep));
+            kw32(img, a + 0x0C, control);
+            kw32(img, a + 0x10, kptr(msgq));
+            kw32(img, a + 0x14, kmsg(msg));
+            for (u32 o = 0x18; o < 0x30; o += 4) kw32(img, a + o, 0);
+        }
+        kw32(img, K_VI_CURR, K_VI_CONTEXT + (v.curr == v.context[1] ? 0x30u : 0));
+        kw32(img, K_VI_CURR + 4, K_VI_CONTEXT + (v.next == v.context[1] ? 0x30u : 0));
+        kw16(img, K_VI_COUNTDOWN, v.retrace_countdown);
+    }
+    kw32(img, K_VI_CLOCK, (u32)nat_vi_clock);
+    kw8(img, K_DECOMP_LOCK_MADE, (u8)boot_spine_decomp_lock_made());
+    for (int k = 0; k < 2; k++) {               /* the custom VI modes: OSViMode, 20 words */
+        const OSViMode *m = &nat_vi.custom[k];
+        const u32 w[20] = { m->type, m->ctrl, m->width, m->burst, m->v_sync, m->h_sync, m->leap, m->h_start, m->x_scale, m->v_current,
+                            m->field[0].origin, m->field[0].y_scale, m->field[0].v_start, m->field[0].v_burst, m->field[0].v_intr,
+                            m->field[1].origin, m->field[1].y_scale, m->field[1].v_start, m->field[1].v_burst, m->field[1].v_intr };
+        for (int i = 0; i < 20; i++) kw32(img, K_VI_CUSTOM_MODE + 0x50u * (u32)k + 4u * (u32)i, w[i]);
+    }
+    memcpy(img + (K_PIF_RAM & 0x7FFFFFu), bl_pif_block(), 64);
+    {
+        const OSTimer *t = bl_timer_sentinel();
+        kw32(img, K_BASE_TIMER + 0x00, kptr(t->next));
+        kw32(img, K_BASE_TIMER + 0x04, kptr(t->prev));
+        kw32(img, K_BASE_TIMER + 0x08, (u32)(t->interval >> 32));
+        kw32(img, K_BASE_TIMER + 0x0C, (u32)t->interval);
+        kw32(img, K_BASE_TIMER + 0x10, (u32)(t->value >> 32));
+        kw32(img, K_BASE_TIMER + 0x14, (u32)t->value);
+        kw32(img, K_BASE_TIMER + 0x18, kptr(t->mq));
+        kw32(img, K_BASE_TIMER + 0x1C, t->msg);
+    }
+    kw8(img, K_AI_NEEDS_ALIGN, (u8)nat_ai_needs_align());
+    if (unknown_threads > k_unknown_threads) k_unknown_threads = unknown_threads;   /* the most of one image */
+    if (unknown_queues > k_unknown_queues) k_unknown_queues = unknown_queues;
+}
+
+/* compose the image of a field: the native state as the game reads it (nat_mem_read: members, objects, foreign runs, the residue), the
+ * frame's display lists and vertices (nat_bridge_frame_bytes), then the platform objects. Peek mode: composing makes no pointer alias. */
+static void kernel_image_compose(u8 *img)
+{
+    static int hooked;
+    if (!hooked) { nat_foreign_hook_add(kernel_image_hook); hooked = 1; }
+    k_table();
+    k_composing = 1;
+    nat_map_peek(1);
+    for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) {
+        nat_mem_read(0x80000000u | pa, img + pa, 4096);
+        nat_bridge_frame_bytes(pa, img + pa, 4096);
+    }
+    kernel_image_write(img);
+    k_unplaced += nat_map_peek_misses();
+    nat_map_peek(0);
+    k_composing = 0;
+}
