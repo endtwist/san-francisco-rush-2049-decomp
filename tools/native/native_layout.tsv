@@ -568,6 +568,7 @@ root	snd_dir_pan_z		0x8011F040	0	2	16	2	be	s16				7
 root	wheel_sound_weights		0x8011F060	0	4	4	4	be	f32				2
 root	song_table		0x8011F070	0	4	16	4	be	struct	SongRow			
 root	song_name_text		0x8011F0B0	0	1	100	1	be	u8				1000000
+root	sound_name_text		0x8011F114	0	1	1208	1	be	u8				1
 root	sound_looped_flags		0x8011F5CC	0	1	228	1	be	u8				3
 root	fmt_audio_box		0x8011F6B0	0	1	20	1	be	u8				1000000
 root	fmt_audio_title		0x8011F6C4	0	1	20	1	be	u8				1000000

@@ -570,6 +570,7 @@ s16 snd_dir_pan_z[16];
 f32 wheel_sound_weights[4];
 SongRow song_table[16];
 u8 song_name_text[100];
+u8 sound_name_text[1208];
 u8 sound_looped_flags[228];
 u8 fmt_audio_box[20];
 u8 fmt_audio_title[20];
@@ -61268,6 +61269,7 @@ const NatRoot nat_roots[] = {
     { "wheel_sound_weights", (void *)wheel_sound_weights, 0x8011F060u, 4, 4, 4, -1, 8, 4 },
     { "song_table", (void *)song_table, 0x8011F070u, 16, 4, sizeof(SongRow), 604, 0, 0 },
     TEXT_ROOT(song_name_text, 8011F0B0, 100),
+    TEXT_ROOT(sound_name_text, 8011F114, 1208),
     { "sound_looped_flags", (void *)sound_looped_flags, 0x8011F5CCu, 228, 1, 1, -1, 1, 1 },
     { "fmt_audio_box", (void *)fmt_audio_box, 0x8011F6B0u, 20, 1, 1, -1, 1, 1 },
     { "fmt_audio_title", (void *)fmt_audio_title, 0x8011F6C4u, 20, 1, 1, -1, 1, 1 },
@@ -65042,7 +65044,7 @@ const NatRoot nat_roots[] = {
     RAW(2923420,807E0244,8),
     RAW(2923428,807E0274,4),
 };
-const unsigned nat_nroots = 4459;
+const unsigned nat_nroots = 4460;
 const NatHeapType nat_heap_types[] = {
     { 28, 668 },
     { 128, 734 },

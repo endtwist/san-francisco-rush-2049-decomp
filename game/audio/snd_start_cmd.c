@@ -3,13 +3,14 @@
  *
  * Same as snd_play except for the start parameters: x is clamped to 0..1 (volume), y and z to -1..1 (y is the pan); the sound thread copies x,
  * y and z to the node's parameters. Under the sound command lock it allocates a node and a command block with opcode 2, fills them (see
- * snd_play: sound_index and owner_slot keys, base_priority, value, state, looped from sound_looped_flags), sends the block to the sound
+ * snd_play: sound_index and owner_slot keys, base_priority, value, state, looped from sound_looped_flags, snd_looped.h), sends the block to the sound
  * thread's queue and returns the node's handle.
  *
  * ROM: 0x800D5C90 (468 bytes)
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "audio/snd_looped.h"
 #include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
@@ -36,7 +37,7 @@ u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32
     node->state_s32 = 1;
     node->paused_u8 = 0;
     node->msg_count = 1;
-    node->looped = (s8)NAT_AT(sound_looped_flags, index);
+    node->looped = snd_looped_flag(index);
     object->f8 = nat_clampf(x, 0.0f, 1.0f);
     object->f12 = nat_clampf(y, -1.0f, 1.0f);
     object->f16 = nat_clampf(z, -1.0f, 1.0f);

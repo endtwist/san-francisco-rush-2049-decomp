@@ -9763,6 +9763,7 @@ extern s16 snd_dir_pan_z[16];
 extern f32 wheel_sound_weights[4];
 extern SongRow song_table[16];
 extern u8 song_name_text[100];
+extern u8 sound_name_text[1208];
 extern u8 sound_looped_flags[228];
 extern u8 fmt_audio_box[20];
 extern u8 fmt_audio_title[20];
