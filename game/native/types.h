@@ -10625,7 +10625,7 @@ extern s8 frameidx;
 extern s32 g_f730_addr;
 extern hud_odometer_t hud_odometer;
 extern s32 video_tex_filter;
-extern Xform xform_pool[131];
+extern Xform xform_pool[150];
 extern s32 airborne;
 extern u16 effect_texture_ids[10];
 extern hud_options_t hud_options;

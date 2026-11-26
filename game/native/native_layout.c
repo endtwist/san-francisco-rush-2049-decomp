@@ -1407,7 +1407,7 @@ s8 frameidx;
 s32 g_f730_addr;
 hud_odometer_t hud_odometer;
 s32 video_tex_filter;
-Xform xform_pool[131];
+Xform xform_pool[150];
 s32 airborne;
 u16 effect_texture_ids[10];
 hud_options_t hud_options;
@@ -63018,7 +63018,7 @@ const NatRoot nat_roots[] = {
     { "g_f730_addr", (void *)&g_f730_addr, 0x8015F730u, 1, 4, 4, -1, 4, 4 },
     { "hud_odometer", (void *)&hud_odometer, 0x8015F734u, 1, 1, sizeof(hud_odometer_t), 263, 0, 0 },
     { "video_tex_filter", (void *)&video_tex_filter, 0x8015F738u, 1, 4, 4, -1, 4, 4 },
-    { "xform_pool", (void *)xform_pool, 0x8015F740u, 131, 48, sizeof(Xform), 598, 0, 0 },
+    { "xform_pool", (void *)xform_pool, 0x8015F740u, 150, 48, sizeof(Xform), 598, 0, 0 },
     { "airborne", (void *)&airborne, 0x80161360u, 1, 4, 4, -1, 4, 4 },
     { "effect_texture_ids", (void *)effect_texture_ids, 0x80161368u, 10, 2, 2, -1, 3, 2 },
     { "hud_options", (void *)&hud_options, 0x8016137Cu, 1, 1, sizeof(hud_options_t), 382, 0, 0 },
