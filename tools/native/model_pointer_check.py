@@ -145,6 +145,7 @@ EXPECTED = {
     ('mid', 'dma_list_done'): 'a message queue: the native queues are platform handles (nat_queues.h NAT_Q_DMA), not model state',
     ('str_span', 'code_symbols.chars'): 'a 32-character table the code indexes (code_string_encode: chars[acc & 31]), never read as a string',
     ('typed', 'camera_list_ptrs.camera'): 'a view: the level pool records are LevelObject, Target and AnimObj to different callers (nat_level_obj.h; native_ser.c dormant views)',
+    ('typed', 'level_objects.ctrl'): 'a view: a venue object of the level pool is a Target, whose data word (+0x70, LevelObject.ctrl of the same record) names its category record; category 0 records are venue_static_spin (AngleVec), not an AnimCtl (nat_level_obj.h)',
 }
 
 
