@@ -231,6 +231,8 @@ class Index(AddressIndex):
             s = m['src']
             s = s[5:] if s.startswith('game/') else s
             t.src = os.path.join(self.tree, s)
+            if not os.path.exists(t.src):     # a manifest row whose file was deleted: reported as NOSRC for the address, the rest of the run goes on
+                raise NoSource('0x%08X (%s): runtime/manifest.tsv names %s, which does not exist in %s' % (addr, t.name, m['src'], self.tree))
         elif files:
             ad = [f for f in files if f.endswith('_adapters.c')]
             plain = [f for f in files if not f.endswith('_adapters.c')]
