@@ -966,3 +966,6 @@ game/battle/src/battle_hud2.c	dc-include: "dc_text.h"
 game/battle/src/battle_hud2.c	dc-pre: dc_text_prepare();   (the battle HUD callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
 game/battle/src/battle_hud.c	dc-include: "dc_text.h"
 game/battle/src/battle_hud.c	dc-pre: dc_text_prepare();   (the battle HUD callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
+game/frontend/fe10_ptend.c	dc-include: "dc_text.h"
+game/frontend/fe10_ptend.c	dc-pre: dc_text_prepare_after_font_answers();   (pause_msg_box_update measures text with text_width, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h; made again after the answered text_font_set)
+game/frontend/fe10_ptend.c	dc-answer: 0x800B4200   (text_font_set of the text lock loads font 13 through the resource loader and the heap and lists its page textures from the loader's texture records, which the case words do not hold: its recorded words and result are used and it is not run, and the text state is made again after it; it has its own diffcheck)

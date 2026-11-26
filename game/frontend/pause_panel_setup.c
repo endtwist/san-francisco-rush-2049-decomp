@@ -18,7 +18,7 @@ UiBox * ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s3
 s32 pp_blit_controllers_present_update(Blit *spr);   /* audio/blit_controllers_present_update.c */
 
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
-void msg_box_draw(void);    /* frontend/fe10_ptend.c: the pause message box */
+void pause_msg_box_update(void);    /* frontend/fe10_ptend.c: the pause message box */
 
 static s32 str_width(const u8 *str)
 {
@@ -53,7 +53,7 @@ void pp_pause_panel_setup(s32 kind)
         u32 off;
 
         if (pause_panel.blit_kind_1 == NULL) pause_panel.blit_kind_1 = sound(0);
-        msg_box_draw();
+        pause_msg_box_update();
         nat_font_set_locked(0xD);
         cx = pause_panel.anchor_x;
         h = pp_text_line_height();
@@ -75,7 +75,7 @@ void pp_pause_panel_setup(s32 kind)
         s32 cx, h, y, w, lh, half, wa, wb, n;
 
         pause_menu_flip = 0;
-        msg_box_draw();
+        pause_msg_box_update();
         nat_font_set_locked(0xA);
         cx = pause_pos[1].x;
         h = pp_text_line_height();
@@ -109,7 +109,7 @@ void pp_pause_panel_setup(s32 kind)
         s32 cx, h, y, w, lh, half;
 
         pause_menu_flip = 0;
-        msg_box_draw();
+        pause_msg_box_update();
         nat_font_set_locked(0xD);
         cx = pause_panel.anchor_x;
         h = pp_text_line_height();
