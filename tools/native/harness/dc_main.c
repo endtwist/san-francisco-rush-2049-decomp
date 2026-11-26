@@ -342,11 +342,13 @@ void dc_stub_result(u64 *iregs, u64 *fregs)
      * model at that address (a token where the address is no member boundary, which the export gives back as the same word) */
     if (!g_answered_bytes && !g_answered_ptr && !*answer_type(d->addr) && !dc_native_identity && d->ri >= 0x80000000u && d->ri < 0x80800000u)
         iregs[0] = (u64)(uintptr_t)dc_native_result_ptr(d->ri);
-    if (*answer_type(d->addr) && !dc_native_identity) iregs[0] = dc_native_answer_ptr(answer_type(d->addr), d->ri);      /* a pointer result: the native object of the recorded address */
+    /* ADDR=u32: the result is a number the native callee returns as recorded (an N64 address the native code keeps as a u32: resource_alloc_init's payload address) */
+    if (*answer_type(d->addr) && strcmp(answer_type(d->addr), "u32") && !dc_native_identity) iregs[0] = dc_native_answer_ptr(answer_type(d->addr), d->ri);      /* a pointer result: the native object of the recorded address */
     fregs[0] = d->rd ? d->rd : (u64)d->rf;
 }
 
 static int g_callee_depth;
+static const DChild *g_real_kid;        /* the recorded call of the real callee now running at depth 1 (DC_RET_TRACE) */
 int dc_callee_enter(u32 addr)
 {
     if (g_perturb_run || !cur) return 0;
@@ -357,6 +359,17 @@ int dc_callee_enter(u32 addr)
     if (next_kid >= cur->nk) { fail("extra call 0x%08X (recorded %u calls)", addr, cur->nk); return 0; }
     const DChild *d = &cur->kid[next_kid++];
     if (d->addr != addr) { fail("call %u: made 0x%08X, recorded 0x%08X", next_kid - 1, addr, d->addr); return 0; }
+    /* a thread main whose recording ends inside a blocking osRecvMesg (the session ended with the thread waiting: the last recorded call, flag OS_MESG_BLOCK):
+     * the case ends there. The words the recorded call changed (the original's thread queues, as it blocked) are applied, as for an answered call. */
+    if (g_park && g_park_jb && addr == 0x80007270u && next_kid == cur->nk && d->nargs >= 3 && (u32)d->a[2].bits != 0) {
+        u32 *ph = malloc(d->nchg * 4 + 4), *va = malloc(d->nchg * 4 + 4);
+        u32 np = 0;
+        for (u32 i = 0; i < d->nchg; i++)
+            if (d->chg[2 * i] < GC_RDRAM_SIZE) { ph[np] = d->chg[2 * i]; va[np] = d->chg[2 * i + 1]; np++; }
+        if (np) apply_patch(ph, va, (int)np);
+        free(ph); free(va);
+        longjmp(*g_park_jb, 1);
+    }
     if (is_answer(addr) || is_answer_ptr(addr) || is_answer_bytes(addr)) {
         u32 *ph = malloc(d->nchg * 4 + 4), *va = malloc(d->nchg * 4 + 4);
         u32 np = 0;
@@ -371,11 +384,24 @@ int dc_callee_enter(u32 addr)
         g_answered = d;
         g_answered_ptr = is_answer_ptr(addr);
         g_answered_bytes = is_answer_bytes(addr);
+        g_real_kid = NULL;
         return 1;
     }
+    g_real_kid = d;
     return 0;
 }
 void dc_callee_leave(void) { if (g_callee_depth > 0) g_callee_depth--; }
+/* the trampoline of a callee that ran, before dc_callee_leave: its integer result. DC_RET_TRACE=1 prints what a real callee the function under test made returned
+ * next to what the recording says it returned (a case whose callee log states a result the real callee does not give) */
+void dc_callee_result(u64 ret)
+{
+    if (g_callee_depth != 1 || !g_real_kid || !getenv("DC_RET_TRACE")) return;
+    const DChild *d = g_real_kid;
+    g_real_kid = NULL;
+    fprintf(stderr, "dc: real callee 0x%08X args", d->addr);
+    for (u32 k = 0; k < d->nargs && k < PP_MAXARGS; k++) fprintf(stderr, " %08X", (u32)d->a[k].bits);
+    fprintf(stderr, " returned %08X, recorded %08X; recorded changed words %u\n", (u32)ret, (u32)d->ri, d->nchg);
+}
 
 static int g_inl_depth;      /* > 0 while the reference of --perturb runs an inline callee: the registry calls it makes run for real */
 

@@ -649,7 +649,7 @@ class Build:
                 for k in range(8):
                     emit('ldp x16, x17, [x29, #%d]' % (16 + 16 * k), 'stp x16, x17, [sp, #%d]' % (16 * k))
                 emit('bl %s%s' % (u, sy),
-                     'stp x0, x1, [sp, #128]', 'stp d0, d1, [sp, #208]', 'stp d2, d3, [sp, #224]', '2:',
+                     'stp x0, x1, [sp, #128]', 'stp d0, d1, [sp, #208]', 'stp d2, d3, [sp, #224]', 'bl %sdc_callee_result' % u, '2:',
                      'bl %sdc_callee_leave' % u,
                      'ldp x0, x1, [sp, #128]', 'ldp d0, d1, [sp, #208]', 'ldp d2, d3, [sp, #224]',
                      'mov sp, x29', 'ldp x29, x30, [sp], #16', 'ret')
@@ -669,7 +669,8 @@ class Build:
                 for k in range(16):
                     emit('movq %d(%%rbp), %%r11' % (16 + 8 * k), 'movq %%r11, %d(%%rsp)' % (8 * k))
                 emit('movq 176(%rsp), %rax', 'call %s%s%s' % (u, sy, plt),
-                     'movq %rax, 128(%rsp)', 'movq %rdx, 136(%rsp)', 'movups %xmm0, 192(%rsp)', 'movups %xmm1, 208(%rsp)', '2:',
+                     'movq %rax, 128(%rsp)', 'movq %rdx, 136(%rsp)', 'movups %xmm0, 192(%rsp)', 'movups %xmm1, 208(%rsp)',
+                     'movq %rax, %rdi', 'call %sdc_callee_result%s' % (u, plt), '2:',
                      'call %sdc_callee_leave%s' % (u, plt),
                      'movq 128(%rsp), %rax', 'movq 136(%rsp), %rdx', 'movups 192(%rsp), %xmm0', 'movups 208(%rsp), %xmm1',
                      'leave', 'ret')
@@ -1256,6 +1257,7 @@ def hdr_flags(srcs, addr=None):
             inl += [name_addr(x.strip(), '') for x in m.group(1).split(',') if x.strip() and name_addr(x.strip(), '')]
         for m in re.finditer(r'dc-answer:\s*((?:0x)?[0-9A-Fa-f]{8}(?:=[A-Za-z0-9_]+)?(?:\s*,\s*(?:0x)?[0-9A-Fa-f]{8}(?:=[A-Za-z0-9_]+)?)*)', head):
             # ADDR or ADDR=Type: the callee returns a pointer to the record type Type (the recorded result word is turned into the native object)
+            # ADDR=u32: the callee returns a number (an N64 address the native code keeps as a u32): the recorded result is returned as it is
             for x in m.group(1).split(','):
                 x = x.strip()
                 ad, _, ty = x.partition('=')
