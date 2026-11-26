@@ -43,7 +43,7 @@ int main(void)
     /* 2. native dispatch */
     for (int i = 0; i < 9; i++) gc_wf32(0x80300000u + 4 * i, (f32)(i + 1) * 0.5f);
     long before = pp_port_calls;
-    mat3_copy(0x80300000u, 0x80300100u);
+    rom_mat3_copy(0x80300000u, 0x80300100u);
     CHECK(pp_port_calls == before + 1, "math_utility not dispatched to the C port");
     for (int i = 0; i < 9; i++)
         CHECK(gc_rf32(0x80300100u + 4 * i) == (f32)(i + 1) * 0.5f, "math_utility copy word %d", i);

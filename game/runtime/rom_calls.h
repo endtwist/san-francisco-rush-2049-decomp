@@ -34,11 +34,11 @@
 #define rom_sinf(a0) pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(a0)) /* 0x80008730 f32(f32) */
 #define rom_sqrtf(a0) pp_call_f(0x8000E3C0u, "f", "sqrtf", 1, pp_af(a0)) /* 0x8000E3C0 f32(f32) */
 #define vec3_length(a0) pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(a0)) /* 0x8008B3C8 f32(u32) */
-#define mat3_copy(a0, a1) pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(a0), pp_ai(a1)) /* 0x8008D6B0 void(u32, u32) */
-#define track_bounds_compute() ((s32)pp_call_i(0x800B9740u, "", "track_bounds_compute", 0)) /* 0x800B9740 s32() */
-#define road_graph_link_build() ((s32)pp_call_i(0x800B9D68u, "", "road_graph_link_build", 0)) /* 0x800B9D68 s32() */
+#define rom_mat3_copy(a0, a1) pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(a0), pp_ai(a1)) /* 0x8008D6B0 void(u32, u32) */
+#define rom_track_bounds_compute() ((s32)pp_call_i(0x800B9740u, "", "track_bounds_compute", 0)) /* 0x800B9740 s32() */
+#define rom_road_graph_link_build() ((s32)pp_call_i(0x800B9D68u, "", "road_graph_link_build", 0)) /* 0x800B9D68 s32() */
 
-/* wrappers named rom_<name> because the plain name clashes (87):
+/* wrappers named rom_<name> because the plain name clashes (90):
  *   rom_ai_drive                       clash: function
  *   rom_ai_path_nearest                clash: function
  *   rom_ai_path_search                 clash: function
@@ -59,6 +59,7 @@
  *   rom_fe_mainui_frame                clash: function
  *   rom_fe_mainui_setup                clash: function
  *   rom_ghost_save_draw                clash: function
+ *   rom_mat3_copy                      clash: function
  *   rom_memchr                         clash: function
  *   rom_memcmp                         clash: function
  *   rom_memcpy                         clash: function/macro
@@ -111,6 +112,7 @@
  *   rom_rand                           clash: function
  *   rom_rf_car_surface_layers          clash: function
  *   rom_rf_layer_update                clash: function
+ *   rom_road_graph_link_build          clash: function
  *   rom_sfx_play                       clash: field
  *   rom_sinf                           clash: function
  *   rom_sprintf                        clash: function/macro
@@ -123,6 +125,7 @@
  *   rom_strncpy                        clash: function/macro
  *   rom_strstr                         clash: function
  *   rom_tanf                           clash: function
+ *   rom_track_bounds_compute           clash: function
  *   rom_trk_scenery_cull               clash: function
  *   rom_unlocks_msg_draw               clash: function
  *   rom_vsprintf                       clash: function/macro
