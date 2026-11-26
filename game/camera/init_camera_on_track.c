@@ -3,19 +3,13 @@
  *
  * Advances along the path from the car, picks a fixed camera point (a record of the track's fixed-camera table within 200 units, or a random
  * height above the path point) and calls the fixed-camera setup (fix_camera_in_space). The route points of the car's track are its route list,
- * read in place (native/nat_track_b6.h); the fixed-camera table is a typed view (Position16V records).
+ * read as the original reads them (route_list_point, native/nat_track_b6.h: the index walks route 0's count, so it can run past the car's route); the
+ * fixed-camera table is the track's run of FixedCamRecord records (fixed_cam_records).
  *
  * ROM: 0x800EB690 (636 bytes)
  */
-#include <stdlib.h>
 #include "native/types.h"
 #include "native/nat_track_b6.h"
-
-/* one record of a fixed-camera table: a flag byte and the camera position; the table ends at the record whose y equals fixed_cam_table_end_y */
-typedef struct Position16V {
-    s8 flag;
-    f32 position[3];
-} Position16V;
 
 void fix_camera_in_space(s16 mode, const CarData *object, const f32 *carpos, const f32 *matrix);
 s32 pp_pos_pull_toward_target_if_blocked(f32 *pos, const f32 *target);
@@ -23,7 +17,7 @@ s16 path_point_next(s16 point, s16 path);
 
 /* A fixed camera point ahead of the car along its path (a table record of the track within 200 units, else a
  * random height above the path point) */
-void init_camera_on_track(const CarData *object, const Position16V *table, s32 ntable)
+void init_camera_on_track(const CarData *object, const FixedCamRecord *table, s32 ntable)
 {
     const NlRoutePt8 *ahead;
     s16 advances = (s16)((object->mph >> 6) + 4);
@@ -44,7 +38,7 @@ void init_camera_on_track(const CarData *object, const Position16V *table, s32 n
     point[2] = (f32)ahead->z;
     if (table != NULL) {
         while (table[nat_idx(e, (u32)ntable)].position[1] != fixed_cam_table_end_y) {
-            const Position16V *entry = &table[e];
+            const FixedCamRecord *entry = &table[e];
 
             dx = entry->position[0] - point[0];
             dz = entry->position[2] - point[2];
@@ -63,22 +57,14 @@ void init_camera_on_track(const CarData *object, const Position16V *table, s32 n
     fix_camera_in_space(0, object, pos, mat);
 }
 
-/* the camera for a car: the track's camera table gathered as a typed view (the callers of the game call this) */
+/* the camera for a car: the track's fixed-camera table (track_fixed_cam_table: a run of fixed_cam_records ending at the end marker, or none), bounded
+ * by the records from its first one to the end of fixed_cam_records (the callers of the game call this) */
 void init_camera_on_track_for(const CarData *object)
 {
-    u32 taddr = track_fixed_cam_table[nat_idx(track_index, 6)];
-    Position16V *table = NULL;
+    const FixedCamRecord *table = track_fixed_cam_table[nat_idx(track_index, 6)];
     s32 ntable = 0;
 
-    if (taddr != 0) {
-        ntable = 64;
-        table = (Position16V *)calloc((size_t)ntable, sizeof *table);
-        for (s32 i = 0; i < ntable; i++) {
-            table[i].flag = (s8)nt_get_u8(taddr + 16u * (u32)i);
-            for (s32 k = 0; k < 3; k++)
-                table[i].position[k] = nt_get_f32(taddr + 16u * (u32)i + 4u + 4u * (u32)k);
-        }
-    }
+    if (table != NULL)
+        ntable = (s32)(&fixed_cam_records[sizeof fixed_cam_records / sizeof fixed_cam_records[0]] - table);
     init_camera_on_track(object, table, ntable);
-    free(table);
 }

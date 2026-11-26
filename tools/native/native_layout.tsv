@@ -282,8 +282,9 @@ root	driveroff_z		0x80110698	0	4	1	4	be	f32				1
 root	acc_elasticity		0x8011069C	0	4	1	4	be	f32				1
 root	cam_y_damp_misc		0x801106A0	0	20	1	20	be	struct	cam_y_damp_misc_t			
 root	cam_hold		0x801106B4	0	4	3	4	be	struct	CamHold			
-root	cheat_frame_scale_table		0x801106C0	0	4	124	4	be	f32				7
-root	track_fixed_cam_table		0x801108B0	0	4	6	4	be	u32				1
+root	cheat_frame_scale_table		0x801106C0	0	4	4	4	be	f32				7
+root	fixed_cam_records		0x801106D0	0	16	30	16	be	struct	FixedCamRecord
+root	track_fixed_cam_table		0x801108B0	0	4	6	4	be	ptr	FixedCamRecord			1
 root	steady_cam_leg_length		0x801108C8	0	4	5	4	be	f32				10
 root	car_specs		0x801108D0	0	180	6	180	be	struct	CarSpec			
 root	car_spec_table		0x80110D08	0	4	13	4	be	struct	CarSpecPtr			
@@ -3478,6 +3479,7 @@ member	Car	tune	0x7CD	2013	1	1	1	be	s8			decomp struct field .tune (port generat
 member	Car	variant	0x7CE	2014	1	1	1	be	s8			decomp struct field .variant (port generator comment)	4
 member	Car	style	0x7CF	2015	1	1	1	be	s8			decomp struct field .style (port generator comment)	4
 member	Car	rpm	0x7D0	2016	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	rpm_align	0x7D2	2018	2	1	2	be	s16			race_init clears the record (access trace: no reader)	1
 member	Car	flags	0x7D4	2020	4	1	4	be	u32			ours race/race.h:93 (CAR_FLAGS)	68
 member	Car	stuck_time	0x7D8	2024	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	Car	laparmed	0x7DC	2028	1	1	1	be	s8			ours race/race.h:94 (CAR_LAPARMED)	3
@@ -30389,3 +30391,5 @@ member	scene_misc_state_t	z_rate_reversed	0x4	4	4	1	4	be	s32			access trace	1386
 member	scene_misc_state_t	radar_on	0x8	8	1	1	1	be	s8			access trace	161876
 member	scene_misc_state_t	frame_buffer_0	0xC	12	4	1	4	be	u32			access trace	110
 member	scene_misc_state_t	bbox_slot_high_water	0x50	16	4	1	4	be	s32			access trace	2998
+member	FixedCamRecord	flag	0x0	0	1	1	1	be	s8			init_camera_on_track	1
+member	FixedCamRecord	position	0x4	4	4	3	4	be	f32			init_camera_on_track	1

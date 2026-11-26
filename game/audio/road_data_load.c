@@ -50,6 +50,9 @@ void track_bounds_compute(void);                                       /* track/
 #define ROUTE_RECORD 8u            /* bytes of a route point (three s16, the speed byte, the type byte) */
 #define ROUTES 4
 #define ROUTE_POINTS_MAX ROUTE_LIST_POINTS   /* route points a list can hold (nat_track_b6.h) */
+#define ROUTE_STREAM_RECORDS (ROUTES * (1 + ROUTE_POINTS_MAX))   /* the four lists, each a header record and its points */
+#define ROUTE_AFTER_RECORDS 16   /* the records past the last list a read reaches: a route index stays below route 0's count, and the route resources' route 3 is at
+                                  * most 15 points shorter than their route 0 (TRACK5: 857 and 872) */
 #define BRANCHES_MAX ((u32)(sizeof road_tables.branches.b / sizeof road_tables.branches.b[0]))
 #define POINTS_MAX ((u32)(sizeof road_tables.points.pts / sizeof road_tables.points.pts[0]))
 
@@ -57,10 +60,29 @@ void track_bounds_compute(void);                                       /* track/
 static struct {
     RoadBranchTable branches;                    /* road_graph.branch_count records */
     RoutePtsBlock points;                        /* vertex_count points: the main road (map_net), then the run of each branch in order */
-    NlRoutePt8 route[ROUTES][ROUTE_POINTS_MAX];  /* the four route lists (route_count(k) points each) */
+    NlRoutePt8 stream[ROUTE_STREAM_RECORDS];     /* the four route lists as the blob holds them, one after the other: list k is its header record at
+                                                  * stream[first[k]] (route_header_record) followed by its route_count(k) points */
+    u32 first[ROUTES];                           /* the stream index of each list's header record */
+    u32 records;                                 /* the records of the stream (the four headers and their points) */
+    NlRoutePt8 after[ROUTE_AFTER_RECORDS];       /* the records past the last list as the last read of each found them (route_list_point) */
     u32 base;                                    /* the blob position of the branch records (0: the tables are not in the address map) */
     u32 end;                                     /* the blob position after the last route list */
 } road_tables;
+
+/* The header of a route list (8 bytes: the point count in the high half of the first word; the rest of the header is zero in every route resource) seen as a
+ * route point record, as the original reads it when an index runs past the end of the list before it: x is the count, y the rest of the first word, z the
+ * high half of the second word, speed and type its low bytes. */
+static NlRoutePt8 route_header_record(u32 word0, u32 word1)
+{
+    NlRoutePt8 r;
+
+    r.x = (s16)(word0 >> 16);
+    r.y = (s16)word0;
+    r.z = (s16)(word1 >> 16);
+    r.speed = (u8)(word1 >> 8);
+    r.type = (u8)word1;
+    return r;
+}
 
 /* a branch record of the blob keeps the position of its point run */
 static void section_points_set(u32 section, u32 points)
@@ -78,7 +100,7 @@ static void road_tables_unmap(void)
     nat_foreign_remove(road_tables.branches.b);
     nat_foreign_remove(road_tables.points.pts);
     for (k = 0; k < ROUTES; k++)
-        nat_foreign_remove(road_tables.route[k]);
+        nat_foreign_remove(&road_tables.stream[road_tables.first[k] + 1]);
     road_tables.base = 0;
 }
 
@@ -137,8 +159,10 @@ static void road_tables_decode(u32 branches_at, u32 points_at)
         run += (u32)branch->num * POINT_RECORD;
         first += branch->num;
     }
+    road_tables.records = 0;
     for (k = 0; k < ROUTES; k++) {
         u32 points;
+        u32 head = road_tables.records;   /* the stream index of the list's header record */
 
         routes[k].numPoints = track_blob_u32(run);   /* the record's other word is replaced by the points pointer below */
         points = routes[k].numPoints >> 16;
@@ -146,9 +170,12 @@ static void road_tables_decode(u32 branches_at, u32 points_at)
             pp_fault("road_data_load: a route list longer than the table holds", (u32)k);
         route_point_counts[k] = (s16)points;
         route_data_pos[k] = run + 8;
+        road_tables.first[k] = head;
+        road_tables.stream[head] = route_header_record(routes[k].numPoints, track_blob_u32(run + 4u));
+        road_tables.records = head + 1u + points;
         for (i = 0; i < points; i++) {
             u32 at = run + 8u + ROUTE_RECORD * i;
-            NlRoutePt8 *point = &road_tables.route[k][i];
+            NlRoutePt8 *point = &road_tables.stream[head + 1u + i];
 
             point->x = track_blob_s16(at);
             point->y = track_blob_s16(at + 2u);
@@ -156,9 +183,9 @@ static void road_tables_decode(u32 branches_at, u32 points_at)
             point->speed = track_blob_u8(at + 6u);
             point->type = track_blob_u8(at + 7u);
         }
-        nat_foreign_add(run + 8u, points * ROUTE_RECORD, road_tables.route[k], points * (u32)sizeof(NlRoutePt8), ROUTE_RECORD,
+        nat_foreign_add(run + 8u, points * ROUTE_RECORD, &road_tables.stream[head + 1u], points * (u32)sizeof(NlRoutePt8), ROUTE_RECORD,
                         (u32)sizeof(NlRoutePt8), "map");
-        routes[k].points = road_tables.route[k];
+        routes[k].points = &road_tables.stream[head + 1u];
         run = run + 8u + points * ROUTE_RECORD;
     }
     nat_foreign_add(points_at, vertices * POINT_RECORD, road_tables.points.pts, vertices * (u32)sizeof(RoadPoint), POINT_RECORD,
@@ -171,6 +198,34 @@ static void road_tables_decode(u32 branches_at, u32 points_at)
     track_vertex_table = &road_tables.points.pts[0].x;
     route_pts = &road_tables.points;
     road_graph.branches = count > 0 ? &road_tables.branches : NULL;
+}
+
+/* Point i of route list `set` as the original reads it (the list's points from routes[set].points on, 8 bytes each, with no bound). An index below the
+ * list's count is one of its points; an index past it runs on into the lists after it as the blob lays them out: the next list's header record, then its
+ * points (road_tables.stream holds the four lists so, one after the other). Past the last list the blob ends and the bytes are the game heap's: the
+ * unused tail of the blob's heap block, then the header of the next block and the start of its payload (nat_heap_bytes), read as the memory holds them at
+ * the time of the read. An index reaches past its list where a function advances it on another route's count (init_camera_on_track walks route 0's
+ * points but reads the car's route); it stays below route 0's count, so it reaches at most ROUTE_AFTER_RECORDS records past the last list. */
+const NlRoutePt8 *route_list_point(s32 set, s32 i)
+{
+    const NlRoutePt8 *p = &routes[nat_idx(set, ROUTES)].points[nat_idx(i, ROUTE_POINTS_MAX)];
+    const NlRoutePt8 *end = &road_tables.stream[road_tables.records];
+    u32 j;
+    u8 bytes[ROUTE_RECORD];
+    NlRoutePt8 *r;
+
+    /* like the original this reads no count: the point is the record i places after the list's first, in the stream the lists were decoded to */
+    if (!(p >= end && routes[set].points >= road_tables.stream && routes[set].points < end))
+        return p;
+    j = nat_idx((s32)(p - end), ROUTE_AFTER_RECORDS);
+    nat_heap_bytes(road_tables.end + ROUTE_RECORD * j, bytes, ROUTE_RECORD);
+    r = &road_tables.after[j];
+    r->x = (s16)((bytes[0] << 8) | bytes[1]);
+    r->y = (s16)((bytes[2] << 8) | bytes[3]);
+    r->z = (s16)((bytes[4] << 8) | bytes[5]);
+    r->speed = bytes[6];
+    r->type = bytes[7];
+    return r;
 }
 
 /* the links and the section that road_graph_link_build found, into the blob's branch records as the original wrote them (at the address the

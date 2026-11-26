@@ -148,7 +148,7 @@ static const void *token_for(u32 n64)
 int nat_is_token(const void *p) { return (const u32 *)p >= g_tok && (const u32 *)p < g_tok + NAT_MAX_TOKENS; }
 
 /* ------------------------------------------------------------------------------------------------- objects, claims, foreign */
-typedef struct { u32 n64; u32 size; s32 sid; void *host; } NatObj;
+typedef struct { u32 n64; u32 size; s32 sid; void *host; u32 bytes; } NatObj;   /* bytes: the bytes the record holds (nat_obj_new_bytes), 0 = its whole span */
 #define NAT_ARENA_SIZE (256u << 20)
 #define ARENA_PFX 16u                /* in front of every object: u32 magic, u32 N64 address (nat_obj_n64) */
 #define ARENA_MAGIC 0x4F424A31u
@@ -552,22 +552,35 @@ static void *import_ptr_typed(u32 v, s32 target)
     return import_ptr(v);
 }
 
+/* the elements of member m that lie in the first `bytes` bytes of the record (a record of a variable count holds only those; 0: all) */
+static u32 elems_in(const NatMember *m, u32 bytes)
+{
+    if (bytes == 0 || m->kind == NAT_BYTES) return m->count;
+    if (m->n64_off + m->width > bytes) return 0;
+    u32 n = (bytes - m->n64_off - m->width) / m->es + 1;
+    return n < m->count ? n : m->count;
+}
+
+static u32 obj_bytes(const u8 *host);
+
 static void imp_struct(s32 sid, const u8 *img_elem, u8 *host_elem, u32 elem_phys, int is_obj)
 {
     const NatStruct *st = &nat_structs[sid];
     const NatMember *m = &nat_members[st->first];
+    u32 bytes = is_obj ? obj_bytes(host_elem) : 0;
     for (u32 i = 0; i < st->nmem; i++, m++) {
         if (!is_obj && ANY_CLAIM && claimed(elem_phys + m->n64_off, member_span(m))) continue;
         u8 *d = host_elem + m->native_off;
         if (m->kind == NAT_BYTES) { memcpy(d, img_elem + m->n64_off, m->count); continue; }
         const u8 *s = img_elem + m->n64_off;
+        u32 cnt = elems_in(m, bytes);
         if (ptrlike(m->kind)) {
-            for (u32 k = 0; k < m->count; k++, s += m->es) {
+            for (u32 k = 0; k < cnt; k++, s += m->es) {
                 void *p = import_word(m, be32(s), is_obj);
                 memcpy(d + (size_t)k * sizeof(void *), &p, sizeof p);
             }
         } else {
-            for (u32 k = 0; k < m->count; k++, s += m->es) imp_scalar(m->width, s, d + (size_t)k * m->width);
+            for (u32 k = 0; k < cnt; k++, s += m->es) imp_scalar(m->width, s, d + (size_t)k * m->width);
         }
     }
 }
@@ -576,19 +589,21 @@ static void exp_struct(s32 sid, u8 *img_elem, const u8 *host_elem, u32 elem_phys
 {
     const NatStruct *st = &nat_structs[sid];
     const NatMember *m = &nat_members[st->first];
+    u32 bytes = is_obj ? obj_bytes(host_elem) : 0;
     for (u32 i = 0; i < st->nmem; i++, m++) {
         if (!is_obj && ANY_CLAIM && claimed(elem_phys + m->n64_off, member_span(m))) continue;
         const u8 *s = host_elem + m->native_off;
         u8 *d = img_elem + m->n64_off;
         if (m->kind == NAT_BYTES) { memcpy(d, s, m->count); continue; }
+        u32 cnt = elems_in(m, bytes);
         if (ptrlike(m->kind)) {
-            for (u32 k = 0; k < m->count; k++, d += m->es) {
+            for (u32 k = 0; k < cnt; k++, d += m->es) {
                 void *p;
                 memcpy(&p, s + (size_t)k * sizeof(void *), sizeof p);
                 pb32(d, export_word(m, p));
             }
         } else {
-            for (u32 k = 0; k < m->count; k++, d += m->es) exp_scalar(m->width, s + (size_t)k * m->width, d);
+            for (u32 k = 0; k < cnt; k++, d += m->es) exp_scalar(m->width, s + (size_t)k * m->width, d);
         }
     }
 }
@@ -849,7 +864,7 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
             memmove(&g_obj[lo + 1], &g_obj[lo], (size_t)(pos - lo) * sizeof(NatObj));
             pos = lo;
         }
-        g_obj[pos].n64 = n64; g_obj[pos].size = size; g_obj[pos].sid = sid; g_obj[pos].host = host;
+        g_obj[pos].n64 = n64; g_obj[pos].size = size; g_obj[pos].sid = sid; g_obj[pos].host = host; g_obj[pos].bytes = 0;
         g_nobj++;
         if (!again) host_index_add(host, n64);
         own_mark(phys, size);
@@ -946,6 +961,27 @@ void *nat_obj_new(s32 sid, u32 n64)
     g_snap = NULL;                                 /* no image to read: the object starts zeroed */
     void *h = nat_obj_at(sid, n64);
     g_snap = saved;
+    return h;
+}
+
+/* the bytes a live object holds (0: the whole span of its type) */
+static u32 obj_bytes(const u8 *host)
+{
+    u32 n64 = nat_obj_n64(host);
+    const NatObj *o = n64 ? obj_find(PHYS(n64)) : NULL;
+    return o && o->host == host ? o->bytes : 0;
+}
+
+/* a new record of a variable count (an array the game allocates count * stride bytes for): zeroed, and only its first `bytes` bytes are the record's: the
+ * elements of an array member past them are neither imported nor exported (the bytes after them are the next heap block's) */
+void *nat_obj_new_bytes(s32 sid, u32 n64, u32 bytes)
+{
+    void *h = nat_obj_new(sid, n64);
+    NatObj *o = (NatObj *)obj_find(PHYS(n64));
+
+    if (o == NULL || o->host != h) pp_fault("nat_obj_new_bytes: no object made", n64);
+    o->bytes = bytes ? bytes : 1;
+    if (o->size > bytes) o->size = bytes;
     return h;
 }
 
@@ -1369,7 +1405,8 @@ void nat_each_mapped(NatRangeFn fn, void *ud)
         const NatMember *m = &nat_members[s->first];
         for (u32 j = 0; j < s->nmem; j++, m++) {
             if (m->kind == NAT_BYTES) { ADD(PHYS(g_obj[i].n64) + m->n64_off, m->count); continue; }
-            for (u32 k = 0; k < m->count; k++) ADD(PHYS(g_obj[i].n64) + m->n64_off + k * m->es, m->width);
+            u32 cnt = elems_in(m, g_obj[i].bytes);
+            for (u32 k = 0; k < cnt; k++) ADD(PHYS(g_obj[i].n64) + m->n64_off + k * m->es, m->width);
         }
     }
 #undef ADD

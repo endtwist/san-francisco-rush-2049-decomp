@@ -840,6 +840,7 @@ typedef struct ai_settings_t ai_settings_t;
 typedef struct frame_callbacks_1_9_t frame_callbacks_1_9_t;
 typedef struct gfx_stunt_map_misc_t gfx_stunt_map_misc_t;
 typedef struct scene_misc_state_t scene_misc_state_t;
+typedef struct FixedCamRecord FixedCamRecord;
 
 /* function-pointer types of members (heap_types.spec fntype): the N64 word of such a member is the ROM address of the function, which only the serializer reads (nat_callbacks.c) */
 typedef s32 (*BlitFn)(Blit *blit);
@@ -1683,6 +1684,7 @@ enum {
     NAT_SID_frame_callbacks_1_9_t = 823,
     NAT_SID_gfx_stunt_map_misc_t = 824,
     NAT_SID_scene_misc_state_t = 825,
+    NAT_SID_FixedCamRecord = 826,
 };
 
 /* rdram_base_t: 4 bytes native, 128 bytes N64 */
@@ -4498,6 +4500,7 @@ struct Car {
     s8 variant;
     s8 style;
     s16 rpm;
+    s16 rpm_align;   /* the halfword after rpm (MODELDAT: rpm is followed by a word): race_init clears it with the record, nothing reads or writes it after */
     u32 flags;
     f32 stuck_time;
     s8 laparmed;
@@ -8901,7 +8904,7 @@ struct BombSlots {
     s32 count;
 };
 
-/* PickSlots: 256 bytes native, 128 bytes N64, heap allocation of 128 bytes */
+/* PickSlots: 256 bytes native, 128 bytes N64, heap allocation of 128 bytes; battle_pickup_setup allocates pick_tab.count * 8 bytes and makes it with nat_obj_new_bytes, so the record holds count slots */
 struct PickSlots {
     PickSlot slot[16];
 };
@@ -9183,6 +9186,13 @@ struct scene_misc_state_t {
     s8 radar_on;
     u32 frame_buffer_0;
     s32 bbox_slot_high_water;
+};
+
+/* FixedCamRecord: 16 bytes native, 16 bytes N64. One record of a track's fixed-camera table (fixed_cam_records): the camera kind (nonzero: fix_camera_in_space
+ * mode 1) and the camera position; a table ends at the record whose y is fixed_cam_table_end_y. */
+struct FixedCamRecord {
+    s8 flag;
+    f32 position[3];
 };
 
 extern rdram_base_t rdram_base[4];
@@ -9467,8 +9477,9 @@ extern f32 driveroff_z;
 extern f32 acc_elasticity;
 extern cam_y_damp_misc_t cam_y_damp_misc;
 extern CamHold cam_hold[3];
-extern f32 cheat_frame_scale_table[124];
-extern u32 track_fixed_cam_table[6];
+extern f32 cheat_frame_scale_table[4];
+extern FixedCamRecord fixed_cam_records[30];
+extern FixedCamRecord *track_fixed_cam_table[6];
 extern f32 steady_cam_leg_length[5];
 extern CarSpec car_specs[6];
 extern CarSpecPtr car_spec_table[13];
