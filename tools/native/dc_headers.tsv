@@ -461,7 +461,7 @@ game/frontend/options_hud_list_draw.c	dc-pre: dc_text_prepare();   (the font tab
 game/frontend/pause_menu_draw.c	dc-include: "dc_text.h"
 game/frontend/pause_menu_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
 game/frontend/title_text_draw.c	dc-include: "dc_text.h"
-game/frontend/title_text_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/title_text_draw.c	dc-pre: dc_text_prepare_after_font_answers();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
 game/frontend/results_standings_text.c	dc-include: "dc_text.h"
 game/frontend/results_standings_text.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
 game/frontend/results_standings_stunt_draw.c	dc-include: "dc_text.h"
@@ -923,3 +923,46 @@ game/ai/ai_path_search.c	dc-include: "dc_road.h"
 game/ai/ai_path_search.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
 game/ai/ai_steer_target.c	dc-include: "dc_road.h"
 game/ai/ai_steer_target.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
+game/frontend/fe10_cardraw.c	dc-include: "dc_text.h"
+game/frontend/fe10_cardraw.c	dc-pre: dc_text_prepare();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
+game/frontend/fe10_menudraw.c	dc-include: "dc_text.h"
+game/frontend/fe10_menudraw.c	dc-pre: dc_text_prepare();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
+game/frontend/fe10_ptcird.c	dc-include: "dc_text.h"
+game/frontend/fe10_ptcird.c	dc-pre: dc_text_prepare();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
+game/frontend/fe10_ptpak.c	dc-include: "dc_text.h"
+game/frontend/fe10_ptpak.c	dc-pre: dc_text_prepare_after_font_answers();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h; made again after an answered font_size_set or text_font_set)
+game/frontend/fe10_ptpg.c	dc-include: "dc_text.h"
+game/frontend/fe10_ptpg.c	dc-pre: dc_text_prepare();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
+game/frontend/fe10_trackdraw.c	dc-include: "dc_text.h"
+game/frontend/fe10_trackdraw.c	dc-pre: dc_text_prepare_after_font_answers();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h; made again after an answered font_size_set or text_font_set)
+game/frontend/fe10_ptres.c	dc-include: "dc_text.h"
+game/frontend/fe10_ptres.c	dc-pre: dc_text_prepare();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
+game/frontend/fe10_ptrum.c	dc-include: "dc_text.h"
+game/frontend/fe10_ptrum.c	dc-pre: dc_text_prepare();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
+game/frontend/fe10_video.c	dc-include: "dc_text.h"
+game/frontend/fe10_video.c	dc-pre: dc_text_prepare();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
+game/boot/boot_frontend.c	dc-include: "dc_text.h"
+game/boot/boot_frontend.c	dc-pre: dc_text_prepare_after_font_answers();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h; made again after an answered font_size_set or text_font_set)
+game/boot/boot_menu.c	dc-include: "dc_text.h"
+game/boot/boot_menu.c	dc-pre: dc_text_prepare_after_font_answers();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h; made again after an answered font_size_set or text_font_set)
+game/frontend/fe10_cardraw.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_menudraw.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_ptcird.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_ptpak.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_ptpg.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_trackdraw.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_ptres.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_ptrum.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_video.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/boot/boot_frontend.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/boot/boot_menu.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/font_size_set.c	dc-answer: 0x80097694,0x800B3D18   (the compiled-in text_font_set answers res_slot_find and text_font_tables_refresh as its own row does (text_font_set.c): a font the answered loader brings in is the bytes of the recorded block, not the loader's texture records, so the page textures text_font_tables_refresh lists are only those of the recording; each has its own diffcheck)
+game/frontend/fe10_ptpak.c	dc-answer: 0x800B42F0, 0x800B4200   (font_size_set and text_font_set may load the font through the resource loader and the heap (the first frame of a screen): the answered loader leaves the bytes of the recorded block, not the loader's texture records, so their recorded words and results are used and they are not run; each has its own diffcheck)
+game/frontend/fe10_trackdraw.c	dc-answer: 0x800B42F0, 0x800B4200   (font_size_set and text_font_set may load the font through the resource loader and the heap (the first frame of a screen): the answered loader leaves the bytes of the recorded block, not the loader's texture records, so their recorded words and results are used and they are not run; each has its own diffcheck)
+game/boot/boot_frontend.c	dc-answer: 0x800B42F0, 0x800B4200   (font_size_set and text_font_set may load the font through the resource loader and the heap (the first frame of a screen): the answered loader leaves the bytes of the recorded block, not the loader's texture records, so their recorded words and results are used and they are not run; each has its own diffcheck)
+game/boot/boot_menu.c	dc-answer: 0x800B42F0, 0x800B4200   (font_size_set and text_font_set may load the font through the resource loader and the heap (the first frame of a screen): the answered loader leaves the bytes of the recorded block, not the loader's texture records, so their recorded words and results are used and they are not run; each has its own diffcheck)
+game/frontend/title_text_draw.c	dc-answer: 0x800B4200   (text_font_set loads the title font through the resource loader and the heap on the first frame of a screen (attract, pak_boot2, pak_rumble): the answered loader leaves the bytes of the recorded block, so its recorded words and result are used and it is not run, and the text state is made again after it; it has its own diffcheck)
+game/battle/src/battle_hud2.c	dc-include: "dc_text.h"
+game/battle/src/battle_hud2.c	dc-pre: dc_text_prepare();   (the battle HUD callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
+game/battle/src/battle_hud.c	dc-include: "dc_text.h"
+game/battle/src/battle_hud.c	dc-pre: dc_text_prepare();   (the battle HUD callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)

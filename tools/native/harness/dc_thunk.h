@@ -64,6 +64,18 @@ static void *dc_root_elem_(s32 sid, u32 w)
     return NULL;
 }
 
+/* the global block (root of the model) that covers physical address phys, or -1 */
+static int dc_root_index_(u32 phys)
+{
+    for (unsigned i = 0; i < nat_nroots; i++) {
+        const NatRoot *r = &nat_roots[i];
+        u32 base = dc_phys_(r->n64_base);
+        if (phys >= base && phys - base < r->count * r->n64_stride)
+            return (int)i;
+    }
+    return -1;
+}
+
 /* the pointer a word of the image stands for: struct id `sid` (-1: none known) */
 static void *dc_ptr_in_(s32 sid, u32 w)
 {
@@ -233,7 +245,9 @@ static void dc_commit(void)
     for (int k = 0; k < dc_nwin_; k++) dc_win_fill_(&dc_win_[k]);
     nat_foreign_hook_add(dc_hook_);
     /* a pointer variable of the state that holds a token or a member for an address inside a host copy is the same object the argument is (the game keeps one object: a cached
-     * image the function compares its argument with): the variable points into the copy */
+     * image the function compares its argument with): the variable points into the copy. A byte copy reaches as far as the words the call touched (up to 256 KB),
+     * so it can cover other global blocks too (the display list the call appends to, after a colour argument in the globals): a variable that points into a
+     * global block other than the one the argument starts in points at that block's own object, not at the argument, and keeps it */
     for (unsigned r = 0; r < nat_nroots; r++) {
         const NatRoot *rt = &nat_roots[r];
 
@@ -251,6 +265,9 @@ static void dc_commit(void)
                 size_t es = w->kind ? sizeof(void *) : w->width;
 
                 if (a >= w->lo && a < w->hi && (a - w->lo) % w->width == 0) {
+                    int ra = dc_root_index_(a);
+                    if (ra >= 0 && ra != dc_root_index_(w->lo))
+                        break;
                     *slot = w->buf + (size_t)((a - w->lo) / w->width) * es;
                     break;
                 }

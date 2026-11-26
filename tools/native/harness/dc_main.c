@@ -347,6 +347,11 @@ void dc_stub_result(u64 *iregs, u64 *fregs)
     fregs[0] = d->rd ? d->rd : (u64)d->rf;
 }
 
+/* set by a dc-pre statement (dc_text.h: dc_text_prepare_after_font_answers): run once an answered callee's recorded words are applied. The state an answered loader
+ * leaves (a font and its texture bank) is the recorded words of the image, which the thunk's own preparation turned into the objects the native code reads before
+ * the call; the hook does that again for the words the answer brought in */
+void (*dc_answer_hook)(u32 addr);
+
 static int g_callee_depth;
 static const DChild *g_real_kid;        /* the recorded call of the real callee now running at depth 1 (DC_RET_TRACE) */
 int dc_callee_enter(u32 addr)
@@ -381,6 +386,7 @@ int dc_callee_enter(u32 addr)
         if (getenv("DC_ANS_TRACE")) { fprintf(stderr, "answer 0x%08X: %u words", addr, np); for (u32 q = 0; q < np && q < 12; q++) fprintf(stderr, " %05X=%08X", ph[q], va[q]); fprintf(stderr, "\n"); }   /* DC_ANS_TRACE=1: what an answered callee applies */
         if (np) apply_patch(ph, va, (int)np);
         free(ph); free(va);
+        if (dc_answer_hook && !dc_native_identity) dc_answer_hook(addr);
         g_answered = d;
         g_answered_ptr = is_answer_ptr(addr);
         g_answered_bytes = is_answer_bytes(addr);
