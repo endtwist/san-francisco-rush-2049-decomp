@@ -323,6 +323,7 @@ class Build:
         self.dir = os.path.join(self.root, self.tag)
         os.makedirs(self.dir, exist_ok=True)
         self.wrap, self.wrap_srcs, self.wrap_flags, self.wrap_obj = {}, set(), [], None   # real callees, traced by symbol (enable_wrap)
+        self.same_tu = {}       # source -> {symbol: ROM address}: recorded callees defined in the compiled source itself (enable_wrap, same_tu_source)
 
     _lock = threading.Lock()
     _plocks = {}
@@ -367,17 +368,21 @@ class Build:
     def _obj(self, src, extra=(), tag=''):
         base = re.sub(r'[^A-Za-z0-9_.]', '_', os.path.relpath(src, '/')) + tag
         fl = self.flags + ['-I', os.path.dirname(src)] + list(extra)
+        cc_src = src
         if self.wrap_flags and src in self.wrap_srcs:       # the callees of the function under test are renamed to their trampolines
             fl += self.wrap_flags
             base += '.w' + hashlib.sha1(' '.join(self.wrap_flags).encode()).hexdigest()[:8]
+        if self.same_tu.get(src) and src in self.wrap_srcs:     # callees defined in this source: compiled from a copy whose calls of them go through their trampolines
+            cc_src = self.same_tu_source(src, self.same_tu[src])
+            base += '.s' + os.path.basename(cc_src)[len('dc_same_'):-2]
         o = os.path.join(self.dir, base + '.o')
-        key = hashlib.sha1(' '.join(fl).encode()).hexdigest()
+        key = hashlib.sha1(' '.join(fl + [cc_src]).encode()).hexdigest()
         kf = o + '.key'
         ok = os.path.exists(o) and os.path.getmtime(o) >= os.path.getmtime(src) and os.path.exists(kf) and open(kf).read() == key
         if ok:                    # headers: rebuild when any header of the tree is newer
             ok = os.path.getmtime(o) >= self.hdr_mtime()
         if not ok:
-            r = sh([CC] + fl + ['-c', src, '-o', o])
+            r = sh([CC] + fl + ['-c', cc_src, '-o', o])
             if r.returncode:
                 die('compile failed: %s\n%s' % (src, r.stderr[-3000:]), 1)
             open(kf, 'w').write(key)
@@ -548,6 +553,85 @@ class Build:
                     a.rebuild_lib = False
         return lib
 
+    def same_tu_source(self, src, syms):
+        """the copy of `src` the harness compiles when recorded callees of the function under test are defined in `src` itself (a direct call within the
+        file, which the original made through the registry, so the recording holds it as one call). A command-line rename cannot reach such a call (it
+        would rename the definition as well), so the copy renames, for each such callee `sy`: the name at file scope (the definition, the declarations,
+        preprocessor lines) to `dc_real_sy`, the name inside a body (the calls) to its trampoline dc_wrap_sy, cast to the callee's own type. At the end of
+        the copy, the global `dc_realg_sy` branches to dc_real_sy for the trampoline, and a callee that is not static keeps its own name the same way (a
+        callback table or another file names it). Comments, strings and character constants are left as they are; nothing else changes."""
+        arch = platform.machine().lower()
+        u = '_' if sys.platform == 'darwin' else ''
+        text = open(src, errors='replace').read()
+        names = sorted(syms)
+        out, i, n, depth, bol = [], 0, len(text), 0, True
+        word = re.compile(r'[A-Za-z_]\w*')
+        while i < n:
+            c = text[i]
+            if text.startswith('/*', i):
+                j = text.find('*/', i + 2)
+                j = n if j < 0 else j + 2
+                out.append(text[i:j]); i = j
+                continue
+            if text.startswith('//', i):
+                j = text.find('\n', i)
+                j = n if j < 0 else j
+                out.append(text[i:j]); i = j
+                continue
+            if c in '"\'':
+                j = i + 1
+                while j < n and text[j] != c:
+                    j += 2 if text[j] == '\\' else 1
+                out.append(text[i:j + 1]); i = j + 1; bol = False
+                continue
+            if c == '#' and bol:        # a preprocessor line (with its continuations): file scope
+                k = i
+                while True:
+                    k = text.find('\n', k)
+                    if k < 0:
+                        k = n
+                        break
+                    if text[k - 1] == '\\':
+                        k += 1
+                        continue
+                    break
+                seg = text[i:k]
+                for sy in names:
+                    seg = re.sub(r'\b%s\b' % re.escape(sy), 'dc_real_' + sy, seg)
+                out.append(seg); i = k
+                continue
+            if c == '{':
+                depth += 1
+            elif c == '}':
+                depth -= 1
+            if c.isalpha() or c == '_':
+                w = word.match(text, i).group(0)
+                if w in syms:
+                    out.append('dc_real_' + w if depth == 0 else '((__typeof__(&dc_real_%s))dc_wrap_%s)' % (w, w))
+                else:
+                    out.append(w)
+                i += len(w); bol = False
+                continue
+            out.append(c)
+            bol = c == '\n' or (bol and c in ' \t')
+            i += 1
+        body = ''.join(out)
+        static = set(sy for sy in names if re.search(r'(?m)^[ \t]*static\b[^;{}()]*\bdc_real_%s[ \t]*\(' % re.escape(sy), body))
+        head = ''.join('extern void dc_wrap_%s(void);   /* the trampoline of a callee defined in this file (tools/native/dc.py same_tu_source) */\n' % sy for sy in names)
+        jump = 'b' if arch in ('arm64', 'aarch64') else 'jmp'
+        tail = ['', '/* tools/native/dc.py same_tu_source: the trampolines call the definitions of this file */']
+        for sy in names:
+            tail.append('__attribute__((used)) static void *const dc_keep_%s = (void *)&dc_real_%s;' % (sy, sy))
+            asm = ['.text', '.globl %sdc_realg_%s' % (u, sy), '.p2align 2', '%sdc_realg_%s:' % (u, sy), '%s %sdc_real_%s' % (jump, u, sy)]
+            if sy not in static:
+                asm += ['.globl %s%s' % (u, sy), '.p2align 2', '%s%s:' % (u, sy), '%s %sdc_real_%s' % (jump, u, sy)]
+            tail.append('__asm__(%s);' % ' '.join('"%s\\n"' % l for l in asm))
+        text = head + '#line 1 "%s"\n' % src + body + '\n'.join(tail) + '\n'
+        p = os.path.join(self.dir, 'dc_same_%s.c' % hashlib.sha1((src + text).encode()).hexdigest()[:10])
+        if not os.path.exists(p):
+            open(p, 'w').write(text)
+        return p
+
     def enable_wrap(self, srcs, files, idx):
         """the callee mechanism of the harness (see the header of harness/dc_main.c): the direct callees of the function under test run for real,
         from the linked production library, and are logged by their ROM address. Every callee symbol that the recorded call log names (ROM address
@@ -556,6 +640,7 @@ class Build:
         the real callee. Returns the recorded callee addresses nothing was wrapped for (inlined, a macro, or not a direct call): the harness leaves
         those recorded calls out of the comparison."""
         self.wrap, self.wrap_srcs, self.wrap_flags, self.wrap_obj = {}, set(), [], None
+        self.same_tu = {}
         addrs = recorded_callees(files)
         # callees the file declares `dc-inline:` are called directly and their recorded calls are left out of the log (harness/dc_main.c --inline): not wrapped
         inl = set()
@@ -570,7 +655,24 @@ class Build:
         und = set()
         for s_ in srcs:
             und |= obj_undefined(self.obj(s_))
-        wrap = {sy: ad for sy, ad in callee_symbols(idx, addrs).items() if sy in und}
+        syms = callee_symbols(idx, addrs)
+        wrap = {sy: ad for sy, ad in syms.items() if sy in und}
+        # a recorded callee that the compiled source defines itself (a call within the file): wrapped through a copy of the source (same_tu_source)
+        own = set(t_.addr for t_ in self.targets)
+        for s_ in srcs:
+            dfn = obj_defined_text(self.obj(s_))
+            try:        # a static callee the compiler inlined has no symbol: its definition in the source counts
+                stext = open(s_, errors='replace').read()
+            except OSError:
+                stext = ''
+            dfn |= set(m_.group(1) for m_ in re.finditer(r'(?m)^[A-Za-z_][\w \t\*]*[ \t\*](\w+)\([^;{}]*\)\s*\{', stext))
+            got = {}
+            for sy, ad in sorted(syms.items()):
+                if sy in dfn and ad not in own and ad not in wrap.values() and ad not in got.values():
+                    got[sy] = ad
+            if got:
+                self.same_tu[s_] = got
+                wrap.update(got)
         if wrap:
             self.wrap, self.wrap_srcs = wrap, set(srcs)
             # `dc-wrapptr: ADDR,..` (dc_headers.tsv): callees the file also names without a call (the entries of a table of function pointers): the
@@ -586,7 +688,8 @@ class Build:
             for sy in list(wrap):        # a header that defines the name as a macro after the command line leaves the call unwrapped
                 if 'dc_wrap_' + sy not in seen:
                     del wrap[sy]
-            self.wrap_obj = self.tramp_obj(wrap) if wrap else None
+            same = set(sy for g_ in self.same_tu.values() for sy in g_)
+            self.wrap_obj = self.tramp_obj(wrap, same) if wrap else None
         return sorted(set(addrs) - set(wrap.values()))
 
     _narrow_cache = {}
@@ -621,7 +724,7 @@ class Build:
         Build._narrow_cache[key] = out
         return out
 
-    def tramp_obj(self, wrap):
+    def tramp_obj(self, wrap, same=()):
         """the trampolines: for every wrapped callee, dc_wrap_<callee> saves the argument registers, calls dc_callee_enter(rom address), calls the
         real callee with the same arguments (16 words of the caller's stack arguments are passed on), calls dc_callee_leave() and returns the
         callee's result (integer and float result registers). arm64 and x86-64, Mach-O and ELF."""
@@ -648,7 +751,7 @@ class Build:
                      'ldp d0, d1, [sp, #208]', 'ldp d2, d3, [sp, #224]', 'ldp d4, d5, [sp, #240]', 'ldp d6, d7, [sp, #256]')
                 for k in range(8):
                     emit('ldp x16, x17, [x29, #%d]' % (16 + 16 * k), 'stp x16, x17, [sp, #%d]' % (16 * k))
-                emit('bl %s%s' % (u, sy),
+                emit('bl %s%s' % (u, ('dc_realg_' + sy) if sy in same else sy),
                      'stp x0, x1, [sp, #128]', 'stp d0, d1, [sp, #208]', 'stp d2, d3, [sp, #224]', 'bl %sdc_callee_result' % u, '2:',
                      'bl %sdc_callee_leave' % u,
                      'ldp x0, x1, [sp, #128]', 'ldp d0, d1, [sp, #208]', 'ldp d2, d3, [sp, #224]',
@@ -668,7 +771,7 @@ class Build:
                 emit(*['movups %d(%%rsp), %%xmm%d' % (192 + 16 * k, k) for k in range(8)])
                 for k in range(16):
                     emit('movq %d(%%rbp), %%r11' % (16 + 8 * k), 'movq %%r11, %d(%%rsp)' % (8 * k))
-                emit('movq 176(%rsp), %rax', 'call %s%s%s' % (u, sy, plt),
+                emit('movq 176(%rsp), %rax', 'call %s%s%s' % (u, ('dc_realg_' + sy) if sy in same else sy, plt),
                      'movq %rax, 128(%rsp)', 'movq %rdx, 136(%rsp)', 'movups %xmm0, 192(%rsp)', 'movups %xmm1, 208(%rsp)',
                      'movq %rax, %rdi', 'call %sdc_callee_result%s' % (u, plt), '2:',
                      'call %sdc_callee_leave%s' % (u, plt),
@@ -869,6 +972,17 @@ def obj_undefined(path):
     for l in r.stdout.splitlines():
         w = l.split()
         if w:
+            out.add(w[-1][1:] if sys.platform == 'darwin' and w[-1].startswith('_') else w[-1])
+    return out
+
+
+def obj_defined_text(path):
+    """the functions an object file defines (nm: text symbols, global and local)"""
+    r = sh(['nm', path])
+    out = set()
+    for l in r.stdout.splitlines():
+        w = l.split()
+        if len(w) >= 3 and w[-2] in ('T', 't'):
             out.add(w[-1][1:] if sys.platform == 'darwin' and w[-1].startswith('_') else w[-1])
     return out
 
