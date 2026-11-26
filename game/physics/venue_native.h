@@ -78,46 +78,21 @@ static inline s32 venue_record_sid(s32 category)
     }
 }
 
-/* The original (N64) address of a category record: its pool's base plus its index times the stride, the address the record was made at. A
- * record of a typed category is a native object registered at that address; an untyped one is a view of the pool bytes. */
-static inline u32 venue_record_n64(const void *record)
-{
-    u32 n64 = nat_obj_n64(record);
-
-    return n64 != 0 ? n64 : nat_map_n64(record);
-}
-
-/* The original address `n` category records after `p` in the pool or table of `category` (venue_stride[category] bytes apart). A pool cursor
- * moves by addresses (venue_pool_next): after the last record it names the bytes past the pool, which hold no record. */
-static inline u32 venue_record_n64_after(const void *p, s32 category, s32 n)
-{
-    return venue_record_n64(p) + (u32)(venue_stride[nat_idx(category, VENUE_CATEGORIES)] * n);
-}
-
 /* The record of struct `sid` at original address `n64` (the same native object for every call) / the view of the bytes at `n64` (no record). */
 static inline void *venue_object(s32 sid, u32 n64) { return nat_obj_at(sid, n64); }
 static inline void *venue_view(u32 n64) { return nat_map_host(n64); }
 
-/* `n` category records after `p`, as the typed record of the category, or for an untyped category the view of its bytes. */
-static inline void *venue_record_after(const void *p, s32 category, s32 n)
-{
-    const u32 n64 = venue_record_n64_after(p, category, n);
-    const s32 sid = venue_record_sid(category);
-
-    return sid >= 0 ? venue_object(sid, n64) : venue_view(n64);
-}
-
-/* The pool cursor `n` category records after `p`: the bytes there as an address, no record (after the last record they are the next heap block's). */
-static inline void *venue_cursor_after(const void *p, s32 category, s32 n)
-{
-    return venue_view(venue_record_n64_after(p, category, n));
-}
-
-/* Part `part` of the motion record of a category 2 object (`record`, the object's data word): 0 the angular velocity, 1 the velocity. */
-static inline AngleVec *venue_motion(const void *record, s32 part)
-{
-    return (AngleVec *)venue_object(NAT_SID_AngleVec, venue_record_n64(record) + 12u * (u32)nat_idx(part, 2));
-}
+/* physics/venue_records.c: the records of each category table as an array of typed records, a record's index its position there.
+ *   venue_record(category, pooled, index)  record `index` of the category's pool (pooled 1: venue_pool_base) or static table (0: venue_static_state)
+ *   venue_record_n64(record)               the record's original address: its table's base plus its index times venue_stride
+ *   venue_pool_cursor_index(category)      the index of the pool cursor (venue_pool_next) in its pool
+ *   venue_pool_cursor_advance(category)    moves the pool cursor one record on (an address: after the last record it names the bytes past the pool)
+ *   venue_motion(record, part)             part 0 (the angular velocity) or 1 (the velocity) of a category 2 motion record */
+void *venue_record(s32 category, s32 pooled, s32 index);
+u32 venue_record_n64(const void *record);
+s32 venue_pool_cursor_index(s32 category);
+void venue_pool_cursor_advance(s32 category);
+AngleVec *venue_motion(const void *record, s32 part);
 
 /* The pickup slot `index` of the pool of category 5 (16 slots, 136 bytes apart: the original's constant): a VenueSlot record. */
 #define VENUE_SLOT_N64_SIZE 136u

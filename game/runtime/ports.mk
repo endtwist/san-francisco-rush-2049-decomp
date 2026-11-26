@@ -225,6 +225,7 @@ PP_PROD_SRCS := \
   physics/scene_node_create_for_views.c \
   physics/movcoll_body_set.c \
   physics/venue_object_node_activate.c \
+  physics/venue_records.c \
   render/model_record_f10_get.c \
   render/scene_node_world_pos.c \
   physics/venue_object_spawn_node.c \
