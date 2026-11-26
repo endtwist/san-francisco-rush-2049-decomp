@@ -521,6 +521,9 @@ static u32 export_word(const NatMember *m, const void *p)
         u32 a = nat_callback_addr(f);
         if (a) return a;
     }
+    /* a number the code keeps in a pointer member whose bytes the original uses as a word (pad_process: pad 3's held buttons in
+     * car_model_slots[2].data, input/pad_process.c pad_buttons_set): no host object lies below 4 GB, so the value is the word itself */
+    if (p && p != NAT_PTR_NONE && (uintptr_t)p <= 0xFFFFFFFFu) return (u32)(uintptr_t)p;
     return nat_map_n64(p);
 }
 static inline void imp_scalar(u8 width, const u8 *s, u8 *d)
