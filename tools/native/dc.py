@@ -415,8 +415,11 @@ class Build:
                 if '#include "dc_thunk.h"' not in L:
                     L.append('#include "dc_thunk.h"')
                 L.append(self.checked_thunk(t)); reg.append('&%s' % ent)
-            elif t.static_inc:      # a static entry: the file is part of this unit (exe() does not compile it again)
-                L.append('#include "%s"' % t.static_inc); reg.append('&%s' % ent)
+            elif t.static_inc:      # a static entry: the file is part of this unit (exe() does not compile it again); a built-in table that holds the
+                # entries of several targets (hand_adapters.c) is included once
+                if '#include "%s"' % t.static_inc not in L:
+                    L.append('#include "%s"' % t.static_inc)
+                reg.append('&%s' % ent)
             elif ent:
                 L.append('extern const PPPortInfo %s;' % ent); reg.append('&%s' % ent)
             elif t.key and t.key not in keys:
@@ -723,9 +726,11 @@ class Build:
                              sum((['-I', os.path.dirname(t.src)] for t in self.targets if t.thunk and not t.info), [])))
         inc = set(statics)           # sources an adapter file #includes into its own unit are compiled as part of it
         for t in self.targets:
-            if t.adapter:
-                for m in re.finditer(r'#include\s+"([^"]+\.c)"', open(t.adapter, errors='replace').read()):
-                    for d in (self.tree, os.path.dirname(t.adapter)):
+            for unit in (t.adapter, t.static_inc):     # a static entry's file can #include sources too (hand_adapters.c: race/sim_step.c)
+                if not unit:
+                    continue
+                for m in re.finditer(r'#include\s+"([^"]+\.c)"', open(unit, errors='replace').read()):
+                    for d in (self.tree, os.path.dirname(unit)):
                         f = os.path.realpath(os.path.join(d, m.group(1)))
                         if os.path.exists(f):
                             inc.add(f)
