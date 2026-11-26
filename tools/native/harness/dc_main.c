@@ -614,6 +614,34 @@ static PPRet ref_real_call(u32 addr, const char *sig, const char *label, int n, 
     return r;
 }
 
+/* --- perturbation engine (the reference run of --perturb) ---------------------------------------------------------------------------------------
+ * (c) g_ref_direct_depth: > 0 while the reference runs a `dc-direct` callee for real; the registry calls that callee makes are its own (the recording
+ *     lists the callee as one call, as the native side logs it at depth 0 only), so they run for real and are not checked against the log.
+ * (a) g_seed_pre: the value each word an answered callee changed had just before that call in the seed case itself (the reference runs the seed first,
+ *     in capture mode). An answered callee's recorded word is applied only on the bytes the callee changed in the seed (recorded value != seed pre-call
+ *     value); the other bytes keep the variant's value. The recorder logs whole words, so applying the recorded word whole reverted the variant's change of
+ *     a neighbouring byte that the callee never wrote (text_font_set's font byte and the byte after it, blit_hide_set's hide byte and the alpha / flip
+ *     bytes of the same Blit word).
+ * (b) a variant that changed at entry a word an answered callee wrote in the seed is dropped: the callee may have read the word before writing it
+ *     (ui.draw_mode, ui_textlut_state), or written a byte to the value it already held (blit_hide_set: the alpha byte of the hide word), which the
+ *     recording cannot show; the reference cannot know what the real callee writes for the variant's value. */
+static int g_ref_direct_depth;
+typedef struct { u32 kid, phys, pre; } SeedPre;
+static SeedPre *g_seed_pre; static u32 g_nseed_pre, g_capseed_pre;
+static int g_seed_capture;                  /* 1: the reference runs the seed case to capture g_seed_pre (written to fd 4) */
+static const DCase *g_seed;                 /* the seed of the variant being run (its entry words) */
+static int seed_pre_find(u32 kid, u32 phys, u32 *pre)
+{
+    for (u32 i = 0; i < g_nseed_pre; i++) if (g_seed_pre[i].kid == kid && g_seed_pre[i].phys == phys) { *pre = g_seed_pre[i].pre; return 1; }
+    return 0;
+}
+static int seed_entry_word(u32 phys, u32 *v)
+{
+    if (!g_seed) return 0;
+    for (u32 j = 0; j < g_seed->nw; j++) if (g_seed->w[3 * j] == phys) { *v = g_seed->w[3 * j + 1]; return 1; }
+    return 0;
+}
+
 /* the harness's pp_unported_call: every call the function under test makes lands here (pp_prefer_ports = 0) */
 PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args)
 {
@@ -634,9 +662,13 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
         /* a seed that lists no call of an inline callee (a targeted case of a function that calls memcpy any number of times): the reference runs it for real too */
         if (pi && getenv("DC_PERTURB_EXACT")) return pp_run_port(pi, aa);
     }
+    if (g_perturb_run && g_ref_direct_depth > 0) {     /* (c) made by a direct callee the reference is running: its own call, not in the log */
+        const PPPortInfo *p = dc_find(addr);
+        if (p) { PPRet dr; pp_call_nargs = n; g_ref_direct_depth++; dr = pp_run_port(p, args); g_ref_direct_depth--; return dr; }
+    }
     if (g_perturb_run && is_direct(addr)) {     /* the reference runs a direct callee for real: a variant's callee results follow its inputs */
         const PPPortInfo *p = dc_find(addr);
-        if (p) { pp_call_nargs = n; return pp_run_port(p, args); }
+        if (p) { PPRet dr; pp_call_nargs = n; g_ref_direct_depth++; dr = pp_run_port(p, args); g_ref_direct_depth--; return dr; }
     }
     if (!g_perturb_run && is_direct(addr)) {    /* a registry call into a callee the file declares `dc-direct`: made by a direct callee, whose own calls are not in the log;
                                                  * the callee is linked (the declaration names its file), so it runs for real, as the reference does */
@@ -700,6 +732,22 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
                     if (arg_is_stack(&d->a[j]) && args[j].k == 'i' && args[j].v.i != (u32)d->a[j].bits && base <= p && (best < 0 || base > bbase) && p - base < 0x400u) { best = j; bbase = base; }
                 }
                 if (best >= 0) { dc_native_poke_local(args[best].v.i + (p - bbase), v); continue; }
+            }
+            if (g_perturb_run && p < GC_RDRAM_SIZE) {
+                u32 kid = (u32)(d - cur->kid), cur_v = peek_word(gc_rdram, pp_scratch, p), pre;
+                if (g_seed_capture) {       /* (a) the seed run: the word's value just before the call */
+                    SeedPre sp = { kid, p, cur_v };
+                    (void)!write(4, &sp, sizeof sp);
+                } else if (seed_pre_find(kid, p, &pre)) {
+                    u32 mask = 0, se;
+                    for (int b = 0; b < 4; b++) if (((v ^ pre) >> (8 * b)) & 0xFFu) mask |= 0xFFu << (8 * b);
+                    if (seed_entry_word(p, &se)) {       /* (b) a word the variant changed at entry that the answered callee wrote in the seed */
+                        u32 vent = se;
+                        for (u32 j = 0; j < cur->nw; j++) if (cur->w[3 * j] == p) { vent = cur->w[3 * j + 1]; break; }
+                        if (vent != se) fail("perturbed word 0x%08X: the answered call %u 0x%08X wrote it in the seed", 0x80000000u | p, kid, d->addr);
+                    }
+                    v = (cur_v & ~mask) | (v & mask);
+                }
             }
             ph[np] = p; va[np] = v; np++;
         }
@@ -775,7 +823,7 @@ static DCase *case_with_callee_reads(const DCase *c)
 static int run_case_f(const DCase *c)
 {
     if (!g_perturb_run && !getenv("DC_NO_CALLEE_READS")) c = case_with_callee_reads(c);
-    cur = c; next_kid = 0; g_callee_depth = 0; g_real_depth = 0; g_real_top = 0; nwhy = 0; why[0] = 0; failed = 0;
+    cur = c; next_kid = 0; g_callee_depth = 0; g_real_depth = 0; g_real_top = 0; g_ref_direct_depth = 0; nwhy = 0; why[0] = 0; failed = 0;
     memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
     for (u32 i = 0; i < c->nw; i++) poke_word(gc_rdram, pp_scratch, c->w[3 * i], c->w[3 * i + 1]);
@@ -1172,6 +1220,31 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
         if (maxcases && ran >= maxcases) break;
         ran++;
         int ngroups = getenv("DC_PERTURB_EXACT") ? 0 : g_nvgroups;      /* DC_PERTURB_EXACT: the case itself only (no `dc-vary:` groups either) */
+        g_nseed_pre = 0; g_seed = c;
+        if (!getenv("DC_PERTURB_WHOLE_WORDS")) {   /* (a) the seed on the reference, capturing what each answered callee's words held before the call */
+            int pfd[2];
+            if (pipe(pfd) == 0) {
+                pid_t cp = fork();
+                if (cp == 0) {
+                    close(pfd[0]); dup2(pfd[1], 4);
+                    int fd = open("/dev/null", 1); dup2(fd, 3);
+                    signal(SIGALRM, on_alarm); alarm((unsigned)secs);
+                    DCase sv = *c; sv.w = malloc((size_t)c->nw * 12 + 4); memcpy(sv.w, c->w, (size_t)c->nw * 12);
+                    g_seed_capture = 1;
+                    (void)run_case(&sv);
+                    _exit(0);
+                }
+                close(pfd[1]);
+                SeedPre sp;
+                while (read(pfd[0], &sp, sizeof sp) == (ssize_t)sizeof sp) {
+                    if (g_nseed_pre == g_capseed_pre) { g_capseed_pre = g_capseed_pre ? 2 * g_capseed_pre : 256; g_seed_pre = realloc(g_seed_pre, g_capseed_pre * sizeof *g_seed_pre); }
+                    g_seed_pre[g_nseed_pre++] = sp;
+                }
+                close(pfd[0]);
+                int cst; waitpid(cp, &cst, 0);
+                char srf[1200]; snprintf(srf, sizeof srf, "%s/%08X.dcc", tmp, want); unlink(srf);     /* the record the seed run wrote is not a variant */
+            }
+        }
         for (int n = getenv("DC_PERTURB_SELF") ? -1 : 0; n < k + ngroups; n++) {
             if (ftell(of) > (32L << 20)) break;         /* a function with big touched sets: the first 32 MB of variants */
             DCase v;
