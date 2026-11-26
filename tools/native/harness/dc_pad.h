@@ -29,5 +29,6 @@ static inline void dc_pad_from_case(void)
     memset(&cfg, 0, sizeof cfg);
     cfg.hooks.pad = dc_pad_hook;
     boot_os_config_set(&cfg);
+    boot_os_si_read_hook = NULL;                /* the PIF model answers the reads (dc_native_prepare made a PIF read keep the block, for a case whose switch event holds the answer) */
 }
 #endif
