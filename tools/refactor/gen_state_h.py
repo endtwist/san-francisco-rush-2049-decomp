@@ -582,7 +582,7 @@ def main():
     # the real names of the step 2 readability table (tools/refactor/names_s2.tsv) over the address-derived ones
     sys.path.insert(0, HERE)
     import apply_names_s2
-    hs = apply_names_s2.rename_text(hs)
+    hs = apply_names_s2.rename_text(hs, state_h=True)
     ts = apply_names_s2.rename_text(ts)
     if check:
         ok = open(OUT_H).read() == hs and open(OUT_T).read() == ts

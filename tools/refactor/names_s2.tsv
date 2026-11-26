@@ -388,3 +388,169 @@ arr_80156D38	res_slots	state-object	table: native root res_slots at 0x80156D38 (
 arr_80157248	bbox_vertices	state-object	table: native root bbox_vertices at 0x80157248 (target BboxVertex, 1024 x 16 bytes); the object name of arr_80157248_t
 arr_8017A510	view_projections	state-object	table: native root view_projections at 0x8017A510 (target ViewDesc, 4 x 72 bytes); the object name of arr_8017A510_t
 arr_8017A510_count	view_projections_count	state-macro	table: native root view_projections at 0x8017A510 (target ViewDesc, 4 x 72 bytes); the element count macro of arr_8017A510_t
+VoiceState.command00	macro_start	member	code: macStart stores the macro's command array here (macStart.c: state->command00 = program) and STOP restores it from the saved copy
+VoiceState.current04	macro_cursor	member	code: the position in the command array (macStart.c: program + offset * 8; the split commands set it to address + step * 8)
+VoiceState.saved08	saved_macro_start	member	code: GOTO saves the current macro here and STOP returns to it (synth_mcmd_goto.c, synth_mcmd_stop.c)
+VoiceState.saved0C	saved_macro_cursor	member	code: GOTO saves the current position here and STOP returns to it (synth_mcmd_goto.c, synth_mcmd_stop.c)
+VoiceState.entry18	id_node	member	code: the id node of the sorted used list the voice owns (vidMakeNew.c links it, musyx_voice.h moves it along the chain)
+VoiceState.trap1C	trap_macro	member	code: the macro of the trap target (synth_mcmd_trap_event.c stores start, untrap clears it, macHandle jumps to it)
+VoiceState.trap20	trap_cursor	member	code: the step of the trap target (synth_mcmd_trap_event.c: start + step * 8; macHandle takes the pending jump)
+VoiceState.age28	age	member	code: the voice's age counter (synth_mcmd_set_age_count / add_age_count / age_cnt_vel; synth_voices_update counts it down)
+VoiceState.ageSpeed2C	age_speed	member	code: how fast the age counter runs down (synth_mcmd_age_cnt_speed.c; synth_voices_update: age -= age_speed * frame ticks)
+VoiceState.channel2E	priority_level	member	code: the priority level the voice is listed under (voiceSetPriority.c compares and stores it)
+VoiceState.volume30	volume	member	code: the voice volume, 16.16 (synth_mcmd_split_vel tests its top bits as the velocity; scale_volume sets it from original_volume)
+VoiceState.originalVolume34	original_volume	member	code: the volume the macro started with (macHandle.c: start volume << 16), the base synth_mcmd_scale_volume scales
+VoiceState.panning38	panning	member	code: the voice panning, 16.16 (synth_mcmd_panning / piano_pan set it; synth_voices_update ramps it to pan_target)
+VoiceState.panDelta3C	pan_delta	member	code: the per-tick panning step (synth_mcmd_panning.c: offset << 16 / time; synth_voices_update ramp)
+VoiceState.words40	sweep_value	member	code: the two pitch-sweep accumulators (synth_voices_update: sweep_value[k] += sweep_step[k]; pitch_sweep clears them)
+VoiceState.sweepNumber48	sweep_reload	member	code: the step count of each pitch sweep that the countdown reloads from (synth_mcmd_pitch_sweep.c, synth_voices_update)
+VoiceState.external4C	external	member	code: set by macStart for a voice started from outside a sequence; voiceAllocate compares it with the music flag
+VoiceState.volume52	start_volume	member	code: the volume argument of macStart (macStart.c: state->volume52 = volume); macHandle builds original_volume from it
+VoiceState.panning53	start_panning	member	code: the panning argument of macStart (macStart.c)
+VoiceState.channel54	start_channel	member	code: the channel macStart starts the voice on (macStart.c: the index or the channel argument)
+VoiceState.channel55	midi_set	member	code: the MIDI controller set of the voice (macStart.c: 255 or `set`; synth_fx_set_span / set_doppler pass it to inpSetMidiCtrl)
+VoiceState.section56	start_section	member	code: the section argument of macStart (macStart.c)
+VoiceState.sample_data58	sample_data	member	code: the data word of the voice's SampleInfo (synth_mcmd_start_sample.c: state->sample_data58 = sample_info.data)
+VoiceState.pitch5C	sample_pitch	member	code: the sample's root key (top byte) and frequency (low 24 bits) (synth_mcmd_start_sample stores it; synth_key_to_pitch, set_pitch read it)
+VoiceState.loop68	loop_count	member	code: the remaining count of the LOOP command (synth_mcmd_loop.c)
+VoiceState.sweepAddition7C	sweep_step	member	code: the per-step addition of each pitch sweep (synth_mcmd_pitch_sweep.c: delta << 16)
+VoiceState.stored90	portamento_time	member	code: the glide time the PORTAMENTO command stores (synth_mcmd_portamento.c; synthInitPortamento copies it to glide)
+VoiceState.state98	portamento_mode	member	code: the portamento mode (synth_mcmd_portamento.c; synthInitPortamento tests mode 1)
+VoiceState.depth99	reverb_scale	member	code: the reverb send scale (synth_mcmd_set_reverb.c; synth_voices_update multiplies by it)
+VoiceState.flag9A	reverb_offset	member	code: the reverb send offset (synth_mcmd_set_reverb.c; synth_voices_update adds it << 16)
+VoiceState.deadline9C	wait_deadline	member	code: the time a WAIT ends (synth_mcmd_wait.c: wait_clock or wait_base + time; macHandle tests it)
+VoiceState.sweepCountB0	sweep_countdown	member	code: the countdown of each pitch sweep, reloaded from sweep_reload (synth_voices_update.c)
+VoiceState.lfo170	lfo_0_value	member	code: the output of LFO 0 (synth_voices_update writes it; inpGetExCtrl reads it; lfo_0_phase / lfo_0_period are its neighbours)
+VoiceState.lfo17C	lfo_1_value	member	code: the output of LFO 1 (as lfo_0_value)
+SequenceContext.second114	enabled_hi	member	code: the second track-enable mask (seqStartPlay: enabled and it from options->enabled[0] / [1]; seq_track_events_handle reads both)
+SequenceContext.fraction118	tick_fraction	member	code: the fraction part of the tick rate (seq_tick_rate_update.c; the time advances add it)
+SequenceContext.whole11C	tick_whole	member	code: the whole part of the tick rate (seq_tick_rate_update.c)
+SequenceContext.half120	tick_half	member	code: half the whole part of the tick rate (seq_tick_rate_update.c; the event handlers add it as rounding)
+SequenceContext.rate124	bpm	member	code: the tempo the tempo track sets (seq_tempo_track_handle.c: pp_synthSetBpm(rate124))
+SequenceContext.channels528	track_volume_group	member	code: the volume group of each track (seqVolume compares it with the sequence's group; seq_track_events_handle starts notes in it)
+SequenceContext.timingStartF68	tempo_track	member	code: the start of the tempo track ({time, value} pairs); zero when the song has none (seq_tempo_track_handle / restart test it)
+SequenceContext.currentF6C	tempo_track_cursor	member	code: the next pair of the tempo track (seq_tempo_track_handle.c advances it by 8)
+SequenceContext.lowF70	master_time_fraction	member	code: the fraction of the master time (seq_master_time_advance.c)
+SequenceContext.highF74	master_time	member	code: the master time the tempo track is compared with (seq_master_time_advance.c, seq_tempo_track_handle.c)
+SequenceContext.activeFC0	playing	member	code: set by sndSeqContinue, cleared by the stop of seqKillAllInstances when the instance is running
+SequenceContext.inactiveFC1	stopped	member	code: set when the instance is stopped (seqKillAllInstances); seq_find skips stopped contexts (sndSeqContinue.c)
+SequenceContext.channelFC4	volume_group	member	code: the sequence's volume group (seqStartPlay.c: slot + 23; seqVolume passes it to synthVolume)
+AudioState.position14	previous_position	member	code: the playback position of the previous latch (hw_voice_positions_latch.c; hwGetPos returns it)
+AudioState.fields18	last_gain	member	code: the gains of the last frame, the start of the next ramp (hw_voice_build_sfd.c: cmd->start[k] = last_gain[k] << 16)
+AudioState.value40	gain_right	member	code: the right output of hw_volume_calc (hwSetVolume.c: pp_hw_volume_calc(&left, &right, ...))
+AudioState.value42	gain_left	member	code: the left output of hw_volume_calc (hwSetVolume.c)
+AudioState.value44	gain_span	member	code: the span output of hw_volume_calc (hwSetVolume.c)
+AudioState.value46	gain_aux	member	code: the aux output of hw_volume_calc (hwSetVolume.c)
+SndCmdSlot.arg08	arg_word	member	derived: the second argument word of a sound command (music_start reads its top byte; snd_master_volume_queue stores a float; sync_entry_register its top byte)
+SndCmdSlot.byte0C	arg_first	member	code: the `first` argument snd_master_volume_queue stores and sound_cmd_thread passes to snd_master_volume_set
+SndCmdSlot.byte0D	arg_second	member	code: the `second` argument snd_master_volume_queue stores and sound_cmd_thread passes to snd_master_volume_set
+EventNode.flag14	stop	member	code: the emitter's stop flag (sound_emitter_schedule.c releases the emitter when it is set; sound_cmd_thread sets it)
+EventNode.flag24	next_index	member	code: the index of the next sound of the emitter (sound_emitter_schedule.c)
+PlayerRec.btn731	btn_wings	member	code: the button mask car_controls tests held to set Car.flagB, which pa_phase_e turns into wing_deployed
+PlayerRec.btn732	btn_reset	member	code: the button mask car_controls tests pressed to set Car.flagA, on which sim_step resets the car (RESET_SPEED_LIMIT); in battle it drops the weapon
+Car.flagA	reset_pressed	member	code: set by car_controls from btn_reset pressed this frame; sim_step resets the car on it (decomp field Model.flagA)
+Car.flagB	wings_held	member	code: set by car_controls from btn_wings held; pa_phase_e sets wing_deployed from it (decomp field Model.flagB)
+SequenceRequest.pad06	_pad_0x6	member	table: no code reads or writes it; the model's padding form _pad_0x<offset> (types.h header)
+SequenceRequest.pad0E	_pad_0xE	member	table: no code reads or writes it; padding
+SequenceRequest.pad19	_pad_0x19	member	table: no code reads or writes it; padding
+SequenceRequest.pad27	_pad_0x27	member	table: no code reads or writes it; padding
+HeapRecord45696.optional08	option_word	member	derived: the word view of the union of the song header's optional field (value_jump, code, value_bytes); no code reads the word
+seq_contexts_t.second114	enabled_hi	state-field	code: SequenceContext.second114 (see the member row)
+seq_contexts_t.activeFC0	playing	state-field	code: SequenceContext.activeFC0
+seq_contexts_t.inactiveFC1	stopped	state-field	code: SequenceContext.inactiveFC1
+seq_contexts_t.channelFC4	volume_group	state-field	code: SequenceContext.channelFC4
+seq_contexts_t.valueFE0	request_channel	state-field	table: SequenceContext.request.channel at 0xFE0 (native_layout.tsv)
+seq_contexts_t.firstFE4	request_first	state-field	table: SequenceContext.request.first at 0xFE4
+seq_contexts_t.secondFE8	request_second	state-field	table: SequenceContext.request.second at 0xFE8
+seq_contexts_t.valueFEC	request_value	state-field	table: SequenceContext.request.value at 0xFEC
+seq_contexts_t.pendingFF0	request_result	state-field	table: SequenceContext.request_result at 0xFF0
+synth_voice_table_t.command00	macro_start	state-field	code: VoiceState.command00
+synth_voice_table_t.current04	macro_cursor	state-field	code: VoiceState.current04
+synth_voice_table_t.saved08	saved_macro_start	state-field	code: VoiceState.saved08
+synth_voice_table_t.entry18	id_node	state-field	code: VoiceState.entry18
+synth_voice_table_t.age28	age	state-field	code: VoiceState.age28
+synth_voice_table_t.ageSpeed2C	age_speed	state-field	code: VoiceState.ageSpeed2C
+synth_voice_table_t.channel2E	priority_level	state-field	code: VoiceState.channel2E
+synth_voice_table_t.volume30	volume	state-field	code: VoiceState.volume30
+synth_voice_table_t.panning38	panning	state-field	code: VoiceState.panning38
+synth_voice_table_t.words40	sweep_value	state-field	code: VoiceState.words40
+synth_voice_table_t.status49	sweep_reload_1	state-field	table: 0x49 is element 1 of VoiceState.sweepNumber48 (sweep_reload)
+synth_voice_table_t.external4C	external	state-field	code: VoiceState.external4C
+synth_voice_table_t.volume52	start_volume	state-field	code: VoiceState.volume52
+synth_voice_table_t.panning53	start_panning	state-field	code: VoiceState.panning53
+synth_voice_table_t.channel54	start_channel	state-field	code: VoiceState.channel54
+synth_voice_table_t.channel55	midi_set	state-field	code: VoiceState.channel55
+synth_voice_table_t.section56	start_section	state-field	code: VoiceState.section56
+synth_voice_table_t.loop68	loop_count	state-field	code: VoiceState.loop68
+synth_voice_table_t.state98	portamento_mode	state-field	code: VoiceState.state98
+synth_voice_table_t.depth99	reverb_scale	state-field	code: VoiceState.depth99
+synth_voice_table_t.flag9A	reverb_offset	state-field	code: VoiceState.flag9A
+synth_voice_table_t.deadline9C	wait_deadline	state-field	code: VoiceState.deadline9C
+players_t.btn731	btn_wings	state-field	code: PlayerRec.btn731
+players_t.btn732	btn_reset	state-field	code: PlayerRec.btn732
+heap_800992AC_384.flag14	stop	record-field	code: EventNode.flag14
+heap_800992AC_384.flag24	next_index	record-field	code: EventNode.flag24
+rec9+24.half18	state	record-field	table: decimal offset 18 of the Blit record is the native member Blit.state (0x12)
+HeapRecord12000	HeapPoisonBlock	model-type	derived: the 12000-byte heap block heap_poison(arg0) fills (rec_fields.tsv struct heap_block)
+HeapRecord1248	RoutePoints	model-type	table: its records.h counterpart rec_RoutePoints (names_s2.tsv)
+HeapRecord12544	SndGroupBlock	model-type	table: records.h counterpart rec_SndGroupBlock
+HeapRecord12864	LangStringTable	model-type	table: records.h counterpart rec_LangStringTable
+HeapRecord157728	SurfacePushTable	model-type	derived: the table Car.push points into; surface_push_apply(p) reads it
+HeapRecord160512	MovingCollisionItems	model-type	table: records.h counterpart rec_MovingCollisionItems
+HeapRecord17952	FontGlyphs	model-type	table: records.h counterpart rec_FontGlyphs
+HeapRecord19072	TrackGeomCells	model-type	table: records.h counterpart rec_TrackGeomCells
+HeapRecord192	TextBank	model-type	table: records.h counterpart rec_TextBank
+HeapRecord219296	TexAnimResource	model-type	table: records.h counterpart rec_TexAnimResource
+HeapRecord285280	TextureNameTable	model-type	table: records.h counterpart rec_TextureNameTable
+HeapRecord30656	NavRecords	model-type	table: records.h counterpart rec_NavRecords
+HeapRecord40128	GateNodes	model-type	table: records.h counterpart rec_GateNodes
+HeapRecord45696	SeqData	model-type	table: records.h counterpart rec_SeqData
+HeapRecord5472	SampleRecords	model-type	table: records.h counterpart rec_SampleRecords
+HeapRecord6880	SndFxResource	model-type	table: records.h counterpart rec_SndFxResource
+HeapRecord93312	TextureRecords	model-type	table: records.h counterpart rec_TextureRecords
+HeapRecord1216	CoinObjects	model-type	table: records.h counterpart rec_CoinObjects
+HeapRecord1536	AnimCamControls	model-type	table: records.h counterpart rec_AnimCamControls
+HeapRecord832	VenuePlacements	model-type	table: records.h counterpart rec_VenuePlacements
+HeapRecord200576	PlaygameState	model-type	table: rec_fields.tsv struct playgame_state; the block playgame_state_change (0x800CA3B4) allocates
+HeapRecord384	TextFontTables	model-type	table: records.h counterpart rec_TextFontTables
+HeapRecord390080	TrackVenueCopy	model-type	table: rec_fields.tsv struct track_venue_copy; fe_track_venue_models and fe_track_leave copy the venue into it
+HeapRecord2336	PakNoteBlock	model-type	table: records.h counterpart rec_PakNoteBlock
+HeapRecord160	ProfileSlotBlock	model-type	table: rec_fields.tsv struct profile_slot; the block profile_slots_init (0x800CDEEC) allocates
+HeapRecord1600	ProfileGhostBlock	model-type	table: rec_fields.tsv struct profile_ghost; fe_car_ghosts and fe_car_ghost_next walk it
+HeapRecord3328	HwVoiceSlots	model-type	table: records.h counterpart rec_HwVoiceSlots
+HeapRecord7744	HwVoiceBlock	model-type	table: records.h counterpart rec_HwVoiceBlock
+HeapRecord6496	VenueRibbon	model-type	table: rec_fields.tsv struct venue_ribbon; fe_track_venue_draw draws it
+queue_record_0_t	event_queue_record_t	model-type	code: the OSMesgQueue at 0x8002ECC0 that bsp_main creates and the frame loop receives on; state_map decomp name gEventMesgQueue
+queue_record_0	event_queue_record	model-root	code: see event_queue_record_t
+queue_record_1_t	retrace_queue_record_t	model-type	code: the OSMesgQueue at 0x8002ECF8; state_map decomp name gRetraceMesgQueue (retrace / VBlank queue)
+queue_record_1	retrace_queue_record	model-root	code: see retrace_queue_record_t
+queue_record_2_t	dma_queue_record_t	model-type	code: the OSMesgQueue at 0x80035410 that bsp_main creates and res_load waits on; state_map decomp name gDmaMesgQueue
+queue_record_2	dma_queue_record	model-root	code: see dma_queue_record_t
+queue_record_3_t	inflate_queue_record_t	model-type	code: the OSMesgQueue at 0x80035428 that inflate_io_wait / bi_inflate_refill wait on; state_map decomp name gInflateMsgQueue
+queue_record_3	inflate_queue_record	model-root	code: see inflate_queue_record_t
+queue_record_4_t	vi_mgr_event_queue_record_t	model-type	code: the OSMesgQueue osCreateViManager creates at 0x800366A0 (state.h vi_mgr_event_queue)
+queue_record_4	vi_mgr_event_queue_record	model-root	code: see vi_mgr_event_queue_record_t
+queue_record_5_t	pi_cmd_queue_record_t	model-type	code: the PI command queue at 0x80037A80 (state.h pi_cmd_queue)
+queue_record_5	pi_cmd_queue_record	model-root	code: see pi_cmd_queue_record_t
+queue_record_6_t	pi_access_queue_record_t	model-type	code: the PI access queue at 0x80037AB0 (state.h pi_access_queue)
+queue_record_6	pi_access_queue_record	model-root	code: see pi_access_queue_record_t
+thread_record_0_t	game_thread_record_t	model-type	code: the OSThread at 0x800344E0, id 7, entry 0x800024FC, created by bsp_main (main's boot_spine.c: osCreateThread(0x800344E0u, 7, ...)); boot_spine.c's game_thread
+thread_record_0	game_thread_record	model-root	code: see game_thread_record_t
+thread_record_1_t	loader_thread_record_t	model-type	code: the OSThread at 0x80034690, id 8 (main's boot_spine.c); boot_spine.c's loader_thread; state_map decomp name gAudioThread
+thread_record_1	loader_thread_record	model-root	code: see loader_thread_record_t
+thread_record_3_t	pak_thread_record_t	model-type	code: the OSThread at 0x800349F0 that pak_system_init creates (the Controller Pak / rumble thread, tools/native/targeted/r5_u6_pak_system_init.py)
+thread_record_3	pak_thread_record	model-root	code: see pak_thread_record_t
+thread_record_4_t	idle_thread_record_t	model-type	code: the OSThread at 0x80034BA0, id 1 (main's boot_spine.c); state_map decomp name gIdleThread
+thread_record_4	idle_thread_record	model-root	code: see idle_thread_record_t
+thread_record_5_t	main_thread_record_t	model-type	code: the OSThread at 0x80034D50, id 6 (main's boot_spine.c); boot_spine.c's main_thread; osCreateViManager raises its priority
+thread_record_5	main_thread_record	model-root	code: see main_thread_record_t
+thread_record_9_t	vi_mgr_thread_record_t	model-type	code: the OSThread osCreateViManager creates at 0x800354F0 (state.h vi_mgr_thread)
+thread_record_9	vi_mgr_thread_record	model-root	code: see vi_mgr_thread_record_t
+word40	anim	identifier	code: the second box argument of ui_box_create, whose definition (frontend/ui_box_create.c) names it anim (the box's animation callback); the prototypes call it word40
+word44	anim_id	identifier	code: the third box argument of ui_box_create, stored as part[i]->anim_id (frontend/ui_box_create.c)
+width56	digit_width	identifier	strings: pp_font_char_width(56) + 1, the width of the character 56 = '8', the digit cell the clock text is measured with (hud_elapsed_bg_anim.c, hud_laptime_box_anim.c)
+width58	colon_width	identifier	strings: pp_font_char_width(58) + 1, the width of the character 58 = ':' (the clock's separators)
+scale02	scale_by_fifth	identifier	code: chooses the 0.2 scale of battle_weapons.c (s = scale02 ? 0.2f : 0.4f)
+scale04	scale_by_two_fifths	identifier	code: chooses the 0.4 scale of battle_weapons.c
+game_thread_record_t	sim_thread_record_t	model-type	code: the OSThread at 0x80034840 is created with id 5 and entry bsp_sim_thread 0x800E7808 (main's boot_spine.c: osCreateThread(0x80034840u, 5, 0x800E7808u, ...); boot_spine.c SIM_THREAD_ID 5): the sim thread, not the game thread (that is 0x800344E0, id 7, entry bsp_game)
+game_thread_record	sim_thread_record	model-root	code: see sim_thread_record_t

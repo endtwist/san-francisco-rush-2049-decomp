@@ -39,7 +39,10 @@ MAP = os.path.join(HERE, 'names_s2.tsv')
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'native'))
 import readability_gate as R  # noqa: E402
 
-GLOBAL_KINDS = {'record-type', 'state-type', 'state-macro', 'state-object', 'test-macro'}
+GLOBAL_KINDS = {'record-type', 'state-type', 'state-macro', 'state-object', 'test-macro', 'model-type', 'model-root', 'member', 'identifier'}
+# kinds whose new name must not be visible at all in a unit that sees the old one (types, macros, globals); a member or a parameter
+# name only must not be a macro there (a struct member, a local or a parameter of the same name is in another name space)
+STRICT_KINDS = {'record-type', 'state-type', 'state-macro', 'state-object', 'test-macro', 'model-type', 'model-root'}
 STATE_TABLES = ['tools/refactor/data/field_table.tsv', 'tools/refactor/data/state_macros.tsv', 'tools/refactor/gen_state_h.py',
                 'tools/native/dc_headers.tsv']
 RECORD_TABLE = 'tools/refactor/data/record_table.tsv'
@@ -47,6 +50,11 @@ RECORDS_H = 'game/runtime/records.h'
 TYPES_H = 'game/native/types.h'
 LAYOUT_C = 'game/native/native_layout.c'
 MODEL_TABLES = ['tools/native/native_layout.tsv', 'tools/native/native_raw.tsv', 'tools/native/prune_used.tsv']
+# the tables the model is generated from and that record its names (gen_native.py reads heap_types.spec and names/rename.tsv; extra.tsv
+# is where the size-named heap types came from; applied.tsv lists the names the model has): model-type / model-root / member rows
+NAME_TABLES = ['tools/native/heap_types.spec', 'tools/native/names/extra.tsv', 'tools/native/names/rename.tsv', 'tools/native/names/applied.tsv']
+NAME_COLS = {'tools/native/names/extra.tsv': 1, 'tools/native/names/rename.tsv': 2, 'tools/native/names/applied.tsv': 2}
+MODEL_KINDS = {'model-type', 'model-root', 'member'}
 HEAP_SPEC = 'tools/native/heap_types.spec'
 CFLAGS = ['-O2', '-std=c11', '-ffp-contract=off', '-w']
 
@@ -130,6 +138,7 @@ class Domains:
     def __init__(self, texts):
         self.texts = texts
         self.cache = {}
+        self.macro_cache = {}
         self.units = {}
         self.cfiles = [f for f in texts if f.endswith('.c')]
 
@@ -149,9 +158,17 @@ class Domains:
             if u.endswith('.h'):
                 args += ['-x', 'c']
             r = subprocess.run(args + [src], capture_output=True, text=True, errors='surrogateescape')
-            t = r.stdout if r.returncode == 0 else self.texts.get(u, '')
-            self.cache[u] = set(re.findall(r'[A-Za-z_]\w*', t)) | set(re.findall(r'[A-Za-z_]\w*', self.texts.get(u, '')))
+            t = r.stdout if r.returncode == 0 else self.texts.get(u, '')    # preprocessed: comments are gone, #defines kept (-dD)
+            self.cache[u] = set(re.findall(r'[A-Za-z_]\w*', t))
+            self.macro_cache[u] = set(re.findall(r'^\s*#\s*define\s+([A-Za-z_]\w*)', t, re.M))
         return self.cache[u]
+
+    def macros(self, f):
+        s = set()
+        for u in self.units_of(f):
+            self.pre(u)
+            s |= self.macro_cache[u]
+        return s
 
     def idents(self, f):
         s = set()
@@ -199,7 +216,7 @@ def main():
     for old, new, kind, ev in rows:
         if R.NAME_RX.fullmatch(new) or not re.fullmatch(r'[A-Za-z_]\w*', new):
             errs.append('new name %r (for %s) is a placeholder or no identifier' % (new, old))
-        sc = old.split('.')[0] if kind in ('record-field', 'model-field') else 'global'
+        sc = old.split('.')[0] if kind in ('record-field', 'model-field', 'member', 'state-field') else 'global'
         scope_new[(sc, new)].append(old)
     for (sc, new), olds in scope_new.items():
         if len(olds) > 1:
@@ -207,18 +224,16 @@ def main():
 
     files = c_files()
     texts = {f: read(f) for f in files}
-    glob = {}
-    for old, new, kind, ev in rows:
-        if kind in GLOBAL_KINDS:
-            glob[old] = new
-            if kind == 'record-type':
-                glob[old + '_s'] = new + '_s'
+    glob, strict = global_names(rows)
+    model_toks = set(global_names([r for r in rows if r[2] in MODEL_KINDS])[0])
+    rec_struct = record_struct_names(rows)
     # collision domain of a name: the translation units that can see it (every .c that has it, or includes a header that has it,
     # preprocessed with its #defines kept; a header no .c includes on its own), so a state.h view type may share its name with the
     # native type of the same object (they never meet in one unit) but not with anything a unit including state.h sees
     holders = collections.defaultdict(set)
     grx0 = word_rx(list(glob) + [n for n in glob.values()]) if glob else None
-    for f, t in texts.items():
+    tables = [f for f in [RECORD_TABLE] + STATE_TABLES + MODEL_TABLES + NAME_TABLES if os.path.exists(os.path.join(ROOT, f))]
+    for f, t in list(texts.items()) + [(f, read(f)) for f in tables]:
         if grx0 is not None:
             for m in set(grx0.findall(t)):
                 holders[m].add(f)
@@ -226,10 +241,13 @@ def main():
     for old, new in glob.items():
         if not holders.get(old):
             continue                                   # already applied (or nothing uses it)
-        for f in sorted(holders[old]):
-            ids = dom.idents(f)
+        if new in glob:
+            continue                                   # the name it takes is itself renamed away (a swap): the pass is simultaneous
+        for f in sorted(x for x in holders[old] if x in texts):
+            ids = dom.idents(f) if old in strict else dom.macros(f)
             if new in ids:
-                errs.append('collision: %s -> %s, but %s is already visible in a unit that sees %s (%s)' % (old, new, new, f, dom.why(f)))
+                errs.append('collision: %s -> %s, but %s is already %s in a unit that sees %s (%s)'
+                            % (old, new, new, 'visible' if old in strict else 'a macro', f, dom.why(f)))
                 break
     rtxt = texts.get(RECORDS_H, '')
     spans = records_blocks(rtxt)
@@ -238,14 +256,34 @@ def main():
     for old, new, kind, ev in rows:
         ty, _, mem = old.partition('.')
         if kind == 'record-field':
-            if ty not in spans:
+            sp = record_block(rtxt, ty, rec_struct)
+            if not sp:
                 errs.append('record-field %s: no records.h block for %s' % (old, ty)); continue
-            blk = rtxt[spans[ty][0]:spans[ty][1]]
+            blk = rtxt[sp[0]:sp[1]]
             if re.search(r'\b%s\b' % re.escape(mem), blk) and re.search(r'\b%s\b' % re.escape(new), blk):
                 errs.append('collision: %s -> %s, but the block already has %s' % (old, new, new))
         elif kind == 'model-field':
             if ty in members.get(mem, ()) and ty in members.get(new, ()):
                 errs.append('collision: %s -> %s, but %s already has %s' % (old, new, ty, new))
+    # a member renamed as a token: every struct of types.h that has the member must have a row, all with the same new name, and
+    # none may have the new name already
+    by_tok = collections.defaultdict(dict)
+    for old, new, kind, ev in rows:
+        if kind == 'member':
+            ty, _, mem = old.partition('.')
+            by_tok[mem][ty] = new
+    for mem, d in by_tok.items():
+        if len(set(d.values())) > 1:
+            errs.append('member %s: different new names %s' % (mem, d))
+        held = members.get(mem, set())
+        if held and held - set(d):
+            errs.append('member %s: also a member of %s, which has no row' % (mem, sorted(held - set(d))))
+        new = next(iter(d.values()))
+        clash = set(d) & members.get(new, set())
+        if clash and held:
+            errs.append('collision: member %s -> %s, but %s already has %s' % (mem, new, sorted(clash), new))
+    sf_errs = state_field_check(texts.get(STATE_H, ''), rows)
+    errs += sf_errs
     if errs:
         for e in errs:
             print('ERROR', e)
@@ -271,6 +309,17 @@ def main():
             P.pending_skipped[f] |= set(grx.findall(t)); continue
         nt, n = grx.subn(lambda m: glob[m.group(1)], t)
         P.put(f, nt, n)
+    # state.h: the state-field rows inside their typedef, and the offset comments of the members
+    if STATE_H in texts:
+        st = P.text(STATE_H)
+        st, k1 = apply_state_fields(st, rows)
+        st, k2 = state_comments(st)
+        if STATE_H in skip:
+            if k1 + k2:
+                P.pending_skipped[STATE_H].add('%d state fields / comments' % (k1 + k2))
+        elif k1 + k2:
+            P.new[STATE_H] = st
+            P.changed[STATE_H] += k1 + k2
     # records.h: fields inside their block, then the global names
     if RECORDS_H in texts:
         t = rtxt
@@ -279,20 +328,25 @@ def main():
             if kind != 'record-field':
                 continue
             ty, _, mem = old.partition('.')
-            s, e = records_blocks(t)[ty]
+            sp = record_block(t, ty, rec_struct)
+            if not sp:
+                continue
+            s, e = sp
             blk, n = re.subn(r'(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])' % re.escape(mem), new, t[s:e])
             t = t[:s] + blk + t[e:]
             nfields += n
         n = 0
         if grx is not None:
             t, n = grx.subn(lambda m: glob[m.group(1)], t)
+        t, k = drop_key_comments(t)
+        n += k
         if RECORDS_H in skip:
             if nfields or n:
                 P.pending_skipped[RECORDS_H].add('%d names' % (nfields + n))
         else:
             P.put(RECORDS_H, t, nfields + n)
     # tables
-    tabs = [RECORD_TABLE] + STATE_TABLES
+    tabs = tables
     fieldmap = {(o.split('.')[0], o.split('.')[1]): n for o, n, k, e in rows if k == 'record-field'}
     for f in tabs:
         if not os.path.exists(os.path.join(ROOT, f)):
@@ -307,7 +361,26 @@ def main():
                     c[2] = fieldmap[(c[0], c[2])]; n += 1
                 out.append('\t'.join(c))
             t = '\n'.join(out)
-        if grx is not None:
+        if f in MODEL_TABLES + NAME_TABLES:
+            # the model's tables carry only the model's names: model-type / model-root / member rows; in the naming tables only the
+            # column of the name the model has now (the old-name column is the key gen_native.py matches the state map with)
+            col = NAME_COLS.get(f)
+            mg = {o: v for o, v in glob.items() if o in model_toks}
+            mrx = word_rx(mg) if mg else None
+            if mrx is not None:
+                if col is None:
+                    t, k = mrx.subn(lambda m: mg[m.group(1)], t)
+                    n += k
+                else:
+                    out = []
+                    for l in t.split('\n'):
+                        c = l.split('\t')
+                        if not l.startswith('#') and len(c) > col:
+                            c[col], k = mrx.subn(lambda m: mg[m.group(1)], c[col])
+                            n += k
+                        out.append('\t'.join(c))
+                    t = '\n'.join(out)
+        elif grx is not None:
             t, k = grx.subn(lambda m: glob[m.group(1)], t)
             n += k
         if f in skip:
@@ -401,25 +474,195 @@ def main():
     return 0
 
 
-def rename_text(txt, records_h=False):
+def rename_text(txt, records_h=False, state_h=False):
     """the generators' hook (gen_records_h.py, gen_state_h.py): the text they would write, with the names of names_s2.tsv; for records.h
-    also the record-field rows inside their blocks"""
+    also the record-field rows inside their blocks and the placeholder key comments dropped; for state.h the state-field rows and the
+    offset comments rewritten"""
     rows = load_map()
-    glob = {}
-    for old, new, kind, ev in rows:
-        if kind in GLOBAL_KINDS:
-            glob[old] = new
-            if kind == 'record-type':
-                glob[old + '_s'] = new + '_s'
+    glob, strict = global_names(rows)
     if records_h:
+        rec_struct = record_struct_names(rows)
         for old, new, kind, ev in rows:
             if kind == 'record-field':
                 ty, _, mem = old.partition('.')
-                sp = records_blocks(txt).get(ty)
+                sp = record_block(txt, ty, rec_struct)
                 if sp:
                     blk = re.sub(r'(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])' % re.escape(mem), new, txt[sp[0]:sp[1]])
                     txt = txt[:sp[0]] + blk + txt[sp[1]:]
-    return word_rx(glob).sub(lambda m: glob[m.group(1)], txt) if glob else txt
+    txt = word_rx(glob).sub(lambda m: glob[m.group(1)], txt) if glob else txt
+    if records_h:
+        txt = drop_key_comments(txt)[0]
+    if state_h:
+        txt = apply_state_fields(txt, rows)[0]
+        txt = state_comments(txt)[0]
+    return txt
+
+
+STATE_H = 'game/runtime/state.h'
+
+
+def global_names(rows):
+    """{old token: new} of the kinds renamed as whole tokens, and the set of tokens checked strictly (see STRICT_KINDS)"""
+    glob, strict = {}, set()
+    for old, new, kind, ev in rows:
+        if kind not in GLOBAL_KINDS:
+            continue
+        tok = old.split('.', 1)[1] if kind == 'member' else old
+        glob[tok] = new
+        extra = []
+        if kind == 'record-type':
+            extra = [(tok + '_s', new + '_s')]
+        if kind == 'model-type':
+            extra = [('NAT_SID_' + tok, 'NAT_SID_' + new)]
+        for o, n in extra:
+            glob[o] = n
+        if kind in STRICT_KINDS:
+            strict |= {tok} | {o for o, _ in extra}
+    return glob, strict
+
+
+def sname(key):
+    return re.sub(r'[^A-Za-z0-9_]', lambda m: 'x' if m.group() == '*' else '_', key)
+
+
+def record_struct_names(rows):
+    """{record type key: [struct name before, struct name after]} for the record-field rows"""
+    ren = {o: n for o, n, k, e in rows if k == 'record-type'}
+    out = {}
+    for o, n, k, e in rows:
+        if k == 'record-field':
+            key = o.split('.', 1)[0]
+            old = 'rec_' + sname(key)
+            out[key] = [old, ren.get(old, old)]
+    return out
+
+
+def record_block(txt, key, rec_struct):
+    """the span of the records.h block of record type key: from its `/* key */` comment, or (once that is dropped) from its typedef
+    line, to the next blank line"""
+    sp = records_blocks(txt).get(key)
+    if sp:
+        return sp
+    for name in rec_struct.get(key, ['rec_' + sname(key)]):
+        m = re.search(r'^typedef struct __attribute__\(\(packed\)\) %s_s \{\n' % re.escape(name), txt, re.M)
+        if m:
+            e = txt.find('\n\n', m.end())
+            return (m.start(), e if e >= 0 else len(txt))
+    return None
+
+
+def drop_key_comments(txt):
+    """drop the `/* <record type key> */` line above a records.h struct when the key is a placeholder (unk_80042638, heap_..._1088,
+    rec2+284): the struct carries the real name, names_s2.tsv the key"""
+    n = [0]
+
+    def f(m):
+        if R.line_names(m.group(1)):
+            n[0] += 1
+            return ''
+        return m.group(0)
+    txt = re.sub(r'^/\* (\S+) \*/\n(?=typedef struct __attribute__\(\(packed\)\) rec_)', f, txt, flags=re.M)
+    return txt, n[0]
+
+
+def state_block(txt, ty):
+    """the span of the state.h typedef `ty` with its asserts and macros (to the next blank line)"""
+    i = txt.find('\n} %s;\n' % ty)
+    if i < 0:
+        return None
+    s = txt.rfind('typedef struct {', 0, i)
+    e = txt.find('\n\n', i)
+    return (s, e if e >= 0 else len(txt))
+
+
+def state_field_check(txt, rows):
+    errs = []
+    for old, new, kind, ev in rows:
+        if kind != 'state-field':
+            continue
+        ty, _, mem = old.partition('.')
+        sp = state_block(txt, ty)
+        if not sp:
+            errs.append('state-field %s: no state.h typedef %s' % (old, ty)); continue
+        blk = txt[sp[0]:sp[1]]
+        if re.search(r'\b%s\b' % re.escape(mem), blk) and re.search(r'\b%s\b' % re.escape(new), blk):
+            errs.append('collision: %s -> %s, but %s already has %s' % (old, new, ty, new))
+    return errs
+
+
+def apply_state_fields(txt, rows):
+    n = 0
+    for old, new, kind, ev in rows:
+        if kind != 'state-field':
+            continue
+        ty, _, mem = old.partition('.')
+        sp = state_block(txt, ty)
+        if sp:
+            blk, k = re.subn(r'(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])' % re.escape(mem), new, txt[sp[0]:sp[1]])
+            txt = txt[:sp[0]] + blk + txt[sp[1]:]
+            n += k
+    return txt, n
+
+
+_STATE_DESC = {}
+
+
+def state_descriptions():
+    """{address: description} from the quoted notes of tools/refactor/state_map.tsv (evidence column), where the note says what the
+    field is and carries no address or offset"""
+    if not _STATE_DESC:
+        for l in open(os.path.join(HERE, 'state_map.tsv'), errors='replace'):
+            if l.startswith('#') or l.startswith('addr\t'):
+                continue
+            c = l.rstrip('\n').split('\t')
+            if len(c) < 10:
+                continue
+            a = c[0].split('+')
+            try:
+                addr = int(a[0], 16) + (int(a[1], 16) if len(a) > 1 else 0)
+            except ValueError:
+                continue
+            m = re.search(r'"([^"]+)"', c[9])
+            if not m:
+                continue
+            d = m.group(1).strip()
+            if re.search(r'0x|\+0|\b8[0-9A-Fa-f]{7}\b', d) or R.line_names(d) or len(d.split()) < 2 or '*/' in d:
+                continue
+            _STATE_DESC.setdefault(addr, d)
+    return _STATE_DESC
+
+
+def state_comments(txt):
+    """the `/* +0x.. */` comment of each state.h struct member: the state map's note on the field where it has one, otherwise dropped
+    (the offset is what the _Static_assert below the struct already states)"""
+    desc = state_descriptions()
+    n = 0
+    out = []
+    lines = txt.split('\n')
+    # the base address of each typedef: the _base or view macro after it
+    base_at = {}
+    cur = []
+    for i, l in enumerate(lines):
+        if l.startswith('typedef struct {'):
+            cur.append(i)
+        m = re.match(r'#define (\w+?)(_base)? (?:\(\*\(\w+ \*\))?(0x[0-9A-F]{8})u\)?$', l)
+        if m and cur:
+            for j in cur:
+                base_at[j] = int(m.group(3), 16)
+            cur = []
+        elif l == '' and cur:
+            cur = []
+    base = None
+    for i, l in enumerate(lines):
+        if i in base_at:
+            base = base_at[i]
+        m = re.match(r'^(\s+.*?;)  /\* \+0x([0-9A-F]+) \*/$', l)
+        if m:
+            n += 1
+            d = desc.get(base + int(m.group(2), 16)) if base is not None else None
+            l = '%s  /* %s */' % (m.group(1), d) if d else m.group(1)
+        out.append(l)
+    return '\n'.join(out), n
 
 
 def includers(changed):
