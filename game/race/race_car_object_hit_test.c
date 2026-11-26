@@ -65,7 +65,7 @@ void pp_pool_node_remove(Pool *pool, PoolNode *node);
 s32 pp_car_proximity_test(const s16 *player_index, const f32 *point, const f32 *radius_in, f32 *radial_error);
 s32 pp_OverlapTarget(const s16 *slotp, const f32 *pos, const f32 *radiusp, f32 *dist);
 s32 pp_target_overlap_low(const s16 *slotp, const f32 *pos, const f32 *radiusp, f32 *dist);
-s32 pp_target_overlap_none(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 pp_target_overlap_none(s32 first, s32 second, s32 third, s32 flag);
 s32 pp_object_box_car_collide(const Target *object, const s16 *index, const void *arg2, const void *arg3);
 s32 camera_scene_trigger_update(AnimObj *cam, s16 player, s32 arg2, s32 arg3);
 
