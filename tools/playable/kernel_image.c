@@ -273,19 +273,26 @@ static void kernel_image_write(u8 *img)
     if (unknown_queues > k_unknown_queues) k_unknown_queues = unknown_queues;
 }
 
-/* compose the image of a field: the native state as the game reads it (nat_mem_read: members, objects, foreign runs, the residue), the
- * frame's display lists and vertices (nat_bridge_frame_bytes), then the platform objects. Peek mode: composing makes no pointer alias. */
+/* compose the image of a field: the native state as the game reads it (the residue, the members and objects, the byte-holding foreign runs:
+ * what nat_mem_read answers for every byte), the frame's display lists and vertices (nat_bridge_frame_bytes), then the platform objects.
+ * Peek mode: composing makes no pointer alias. */
+static int k_exact = -1;                    /* $KERNEL_IMAGE_EXACT=1: compose through nat_mem_read (the check of the export path) */
 static void kernel_image_compose(u8 *img)
 {
     static int hooked;
+    if (k_exact < 0) k_exact = getenv("KERNEL_IMAGE_EXACT") && *getenv("KERNEL_IMAGE_EXACT") == '1';
     if (!hooked) { nat_foreign_hook_add(kernel_image_hook); hooked = 1; }
     k_table();
     k_composing = 1;
     nat_map_peek(1);
-    for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) {
-        nat_mem_read(0x80000000u | pa, img + pa, 4096);
-        nat_bridge_frame_bytes(pa, img + pa, 4096);
+    if (k_exact) {                          /* the game's own read of every byte (slow): what the fast path below must equal */
+        for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) nat_mem_read(0x80000000u | pa, img + pa, 4096);
+    } else {                                /* the residue, every member and object over it, then the byte-holding foreign runs */
+        memcpy(img, gc_rdram, GC_RDRAM_SIZE);
+        nat_export(img);
+        nat_export_foreign(img);
     }
+    for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) nat_bridge_frame_bytes(pa, img + pa, 4096);
     kernel_image_write(img);
     k_unplaced += nat_map_peek_misses();
     nat_map_peek(0);
