@@ -8,10 +8,12 @@ Sources of a name: the level table (tools/coverage/data/levels.tsv), the registr
 tools/native/callee_interfaces.tsv (the function name and the symbol after the colon of `implemented_in`), and the identifiers after
 `ROM: 0xADDR` in the header of a source file of the tree. Each name gives three symbols: itself, nat_<name>, pp_<name>.
 """
-import os, re
+import os, re, threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
+
+_ROM_LOCK = threading.Lock()     # the harness resolves targets in threads (-j)
 
 
 class AddressIndex:
@@ -43,35 +45,42 @@ class AddressIndex:
     def rom_index(self):
         """ROM address -> source files whose header names it"""
         if self._rom is None:
-            self._rom = {}
-            for dp, dn, fn in os.walk(self.tree):
-                dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures')]
-                for f in fn:
-                    if not f.endswith('.c'):
-                        continue
-                    p = os.path.join(dp, f)
-                    try:
-                        head = open(p, errors='replace').read(6000)
-                    except OSError:
-                        continue
-                    for m in re.finditer(r'ROM:\s*0x([0-9A-Fa-f]{8})([^\n]*)', head):
-                        self._rom.setdefault(int(m.group(1), 16), []).append(p)
-                        for ident in re.findall(r'\b([A-Za-z_]\w{3,})\b', m.group(2)):
-                            if ident not in ('bytes', 'none', 'size', 'alias', 'ROM'):
-                                self._alias.setdefault(int(m.group(1), 16), set()).add(ident)
-                    # an adapter lane file (hand_<key>_register) holds the addresses it registers in its PPPortInfo rows, not
-                    # always in a `ROM:` header line (crash10_adapters.c: `ROM: none`)
-                    if f.endswith('_adapters.c') and f not in ('hand_adapters.c', 'boot_adapters.c'):
-                        try:
-                            body = open(p, errors='replace').read()
-                        except OSError:
-                            body = ''
-                        if re.search(r'hand_\w+_register', body):
-                            for m in re.finditer(r'\{\s*"[^"]*"\s*,\s*0x([0-9A-Fa-f]{8})u?\s*,|\bH[IC]?\(\w+,\s*"[^"]*",\s*0x([0-9A-Fa-f]{8})u?', body):
-                                a = int(m.group(1) or m.group(2), 16)
-                                if p not in self._rom.setdefault(a, []):
-                                    self._rom[a].append(p)
+            with _ROM_LOCK:     # published only when complete: a thread that saw a half-built index found no file for an address (NOSRC)
+                if self._rom is None:
+                    self._build_rom_index()
         return self._rom
+
+    def _build_rom_index(self):
+        rom, alias = {}, dict(self._alias)
+        for dp, dn, fn in os.walk(self.tree):
+            dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures')]
+            for f in fn:
+                if not f.endswith('.c'):
+                    continue
+                p = os.path.join(dp, f)
+                try:
+                    head = open(p, errors='replace').read(6000)
+                except OSError:
+                    continue
+                for m in re.finditer(r'ROM:\s*0x([0-9A-Fa-f]{8})([^\n]*)', head):
+                    rom.setdefault(int(m.group(1), 16), []).append(p)
+                    for ident in re.findall(r'\b([A-Za-z_]\w{3,})\b', m.group(2)):
+                        if ident not in ('bytes', 'none', 'size', 'alias', 'ROM'):
+                            alias.setdefault(int(m.group(1), 16), set()).add(ident)
+                # an adapter lane file (hand_<key>_register) holds the addresses it registers in its PPPortInfo rows, not
+                # always in a `ROM:` header line (crash10_adapters.c: `ROM: none`)
+                if f.endswith('_adapters.c') and f not in ('hand_adapters.c', 'boot_adapters.c'):
+                    try:
+                        body = open(p, errors='replace').read()
+                    except OSError:
+                        body = ''
+                    if re.search(r'hand_\w+_register', body):
+                        for m in re.finditer(r'\{\s*"[^"]*"\s*,\s*0x([0-9A-Fa-f]{8})u?\s*,|\bH[IC]?\(\w+,\s*"[^"]*",\s*0x([0-9A-Fa-f]{8})u?', body):
+                            a = int(m.group(1) or m.group(2), 16)
+                            if p not in rom.setdefault(a, []):
+                                rom[a].append(p)
+        self._alias = alias
+        self._rom = rom
 
 
 _CI = None
