@@ -27,8 +27,8 @@
  *
  * Native: ordinary C over the native state. The screen's state is fe_pak_overlay / fe_pak_page / fe_pak_list (heap_types.spec), the notes are PakNoteHandle -> PakNote (name, ext_name + 1 the extension
  * string), the controller state paks[port], the language strings entries of the language tables, the text buffers local arrays, and every native callee is called directly. The text formats are C literals, the blit
- * descriptor of the screen a local BlitDescriptor whose callback is fe_pak_draw. What stays in terms of N64 addresses: the libultra pak calls of pak_note_open
- * (the pfs object is embedded in paks[port]: its address and the file-state slots are given to the calls that take addresses), the heap image of a note
+ * descriptor of the screen a local BlitDescriptor whose callback is fe_pak_draw. The libultra pak calls of pak_note_open are typed calls on a local OSPfs copied
+ * from and back to paks[port] (save/pak_pfs.h). What stays in terms of N64 addresses: the heap image of a note
  * (the handle slot and payload words of the native heap), the file name and extension of the file-state slots (bytes with no native member, read and written in windows), and the ghost save header word
  * (ghost_save_header, the header the results screen reads).
  */
@@ -853,8 +853,9 @@ s32 fe_pak_box_cb(void)
  * status == 6 (retry cleared) -> unlock, NULL. Allocated: osPfsFreeBlocks (pfs, free_bytes), osPfsFileState (pfs, file, the slot's file state) until it succeeds with a non-zero size (error -> the callback as above with
  * pak_is_disabled, `enabled` clear -> slot size = 0, return NULL unlocked; retry -> again; else unlock, size = 0, NULL). Opened: the node from the free list, its note: callbacks 0, port / file,
  * length and pages, the slot's bitmap bytes, the heap image (cleared, bitmap set to 0xFF), the slot flags cleared, the name / extension back to ASCII, linked on the controller list
- * (pak_note_link), unlock, return the node. The pfs object is embedded in paks[port] and the file-state slots follow it: the libultra calls take
- * their N64 addresses. */
+ * (pak_note_link), unlock, return the node. The libultra calls run on a local OSPfs loaded from and stored back to paks[port] (save/pak_pfs.h); the
+ * note image is a heap handle (PakNote.enabled holds the handle slot's N64 address, the slot the payload's): the native heap has no handle model yet
+ * (native/nat_heap.h: heap_handle_alloc and the handle tables are not mirrored), so the slot is read as a word. */
 static void pak_unlock(void)
 {
     nat_lock_give(NAT_LOCK_PAK);
