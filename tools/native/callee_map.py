@@ -115,12 +115,14 @@ def callee_symbols(idx, addrs):
 
 def source_definitions(tree):
     """{symbol: [source files of the tree that define it]}: a function (a non-static definition at the start of a line), a registry entry
-    (`PPPortInfo sym = ...`) or a global variable. dc.py links the file that defines each undefined symbol of the code under test; the static
+    (`PPPortInfo sym = ...`) or a global variable (a function-pointer variable among them). dc.py links the file that defines each undefined symbol of the code under test; the static
     check counts these files as the answer for a callee the production library does not hold (the platform code of game/native, the boot code)."""
     m = {}
     fdef = re.compile(r'(?m)^(?!static)[A-Za-z_][\w \t\*]*[ \t\*](\w+)\([^;{}]*\)\s*(?:/\*[^{};]*?\*/\s*)*\{')   # a comment may sit between `)` and `{`
     idef = re.compile(r'(?m)^(?:const\s+)?PPPortInfo\s+(\w+)\s*=')
     gdef = re.compile(r'(?m)^(?!static|extern|typedef|return|else|#)(?:const\s+|volatile\s+)*[A-Za-z_][\w \t\*]*?[ \t\*](\w+)(?:\[[^\]]*\])*\s*(?:=|;)')
+    # a function-pointer variable (`void (*race_load_spin_hook)(void);`, `s32 (*hooks[4])(s32) = {...};`): gdef stops at its parentheses
+    pdef = re.compile(r'(?m)^(?!static|extern|typedef|return|else|#)(?:const\s+|volatile\s+)*[A-Za-z_][\w \t\*]*?\(\s*\*\s*(?:const\s+)?(\w+)(?:\[[^\]]*\])*\s*\)\s*\([^;{}()]*\)\s*(?:=|;)')
     for dp, dn, fn in os.walk(tree):
         dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures', 'proof')]
         for f in fn:
@@ -130,7 +132,7 @@ def source_definitions(tree):
                     body = open(p, errors='replace').read()
                 except OSError:
                     continue
-                for rx in (fdef, idef, gdef):
+                for rx in (fdef, idef, gdef, pdef):
                     for mm in rx.finditer(body):
                         if p not in m.setdefault(mm.group(1), []):
                             m[mm.group(1)].append(p)
