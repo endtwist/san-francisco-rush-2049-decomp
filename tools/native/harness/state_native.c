@@ -138,7 +138,20 @@ static void dc_img_wr32(u8 *rdram, u32 n64, u32 v)
  * which a message wakes without running it), and dc_native_export writes back what the native code changed: a queue's validCount, first and slots, a thread's
  * state, the lock's flag. */
 typedef struct { u32 n64, buf; int id; s32 valid, first; OSMesg slot[8]; int snap; } DcKQueue;
-static DcKQueue dc_kq[] = { { 0x80035440u, 0x8002F180u, NAT_Q_LOADER_LOCK }, { 0x80156BB0u, 0x80156BD4u, NAT_Q_LOADER_REQUEST } };
+static DcKQueue dc_kq[] = { { 0x80035440u, 0x8002F180u, NAT_Q_LOADER_LOCK }, { 0x80156BB0u, 0x80156BD4u, NAT_Q_LOADER_REQUEST },
+                            { 0x80035458u, 0x80150F18u, NAT_Q_SI_EVENT } };   /* the controller queue pad_init makes (8 slots) */
+/* The SI side of osContInit and the pad reads: the event table __osEventStateTab (0x80036710, a queue and a message per event) and __osContPifRam
+ * (0x80037AA0, 64 bytes) are platform state natively (nat_platform.c osSetEventMesg, boot_libultra.c s_pif); dc_native_prepare takes a snapshot of both
+ * and dc_native_export writes the entries and words the native code changed, in the original's layout (tools/playable/kernel_image.c): an event's queue
+ * as the original's address of that queue, its message as the word the original stores (the SI event's message is the s16 at 0x80150F58). */
+#define DC_EVENT_TAB 0x80036710u
+#define DC_PIF_RAM 0x80037AA0u
+#define DC_SI_MESSAGE 0x80150F58u
+const void *pad_si_event_message(void) __attribute__((weak));          /* input/pad_init.c, when the code under test links it */
+const uint8_t *bl_pif_block(void) __attribute__((weak));               /* boot/boot_libultra.c */
+static OSMesgQueue *dc_ev_mq[OS_NUM_EVENTS];
+static OSMesg dc_ev_msg[OS_NUM_EVENTS];
+static uint8_t dc_pif[64];
 #define DC_NKQ (sizeof dc_kq / sizeof dc_kq[0])
 #define DC_LOADER_THREAD 0x80034690u           /* the loader thread (id 8): waits on the loader request queue */
 #define DC_DECOMP_FLAG 0x8002B030u              /* bsp_lock_init's flag (u8) */
@@ -155,7 +168,11 @@ static int entry_word(const u32 *w, u32 n, u32 n64, u32 *v)
     return 0;
 }
 static OSMesg msg_of_word(u32 v) { return v >= 0x80000000u && v < 0x80800000u ? (OSMesg)nat_map_host(v) : (OSMesg)(uintptr_t)v; }
-static u32 word_of_msg(OSMesg m) { return (uintptr_t)m <= 0xFFFFFFFFu ? (u32)(uintptr_t)m : nat_map_n64(m); }
+static u32 word_of_msg(OSMesg m)
+{
+    if (m && pad_si_event_message && m == (OSMesg)pad_si_event_message()) return DC_SI_MESSAGE;
+    return (uintptr_t)m <= 0xFFFFFFFFu ? (u32)(uintptr_t)m : nat_map_n64(m);
+}
 
 static void prepare_kernel(const u32 *w, u32 n)
 {
@@ -189,6 +206,8 @@ static void prepare_kernel(const u32 *w, u32 n)
         dc_kthread_state = t->state;
         dc_kthread_snap = 1;
     }
+    for (OSEvent e = 0; e < OS_NUM_EVENTS; e++) nat_kernel_event(e, &dc_ev_mq[e], &dc_ev_msg[e]);
+    if (bl_pif_block) memcpy(dc_pif, bl_pif_block(), sizeof dc_pif);
     dc_decomp_snap = 0;
     if (entry_word(w, n, DC_DECOMP_FLAG, &v) || entry_word(w, n, DC_DECOMP_QUEUE + 8, &v)) {
         u32 flag = 0, valid = 0, token = 0;
@@ -219,6 +238,23 @@ static void export_kernel(u8 *rdram)
             u8 *b = rdram + ((DC_LOADER_THREAD + 0x10) & 0x1FFFFFFFu);
             b[0] = (u8)(t->state >> 8); b[1] = (u8)t->state;
         }
+    }
+    for (OSEvent e = 0; e < OS_NUM_EVENTS; e++) {
+        OSMesgQueue *mq;
+        OSMesg msg;
+        nat_kernel_event(e, &mq, &msg);
+        if (mq == dc_ev_mq[e] && msg == dc_ev_msg[e]) continue;
+        u32 qa = 0;
+        for (unsigned i = 0; i < DC_NKQ && mq; i++) if (nat_queue((NatQueueId)dc_kq[i].id) == mq) qa = dc_kq[i].n64;
+        for (unsigned i = 0; i < DC_NLOCKS && mq && !qa; i++) if (dc_locks[i].get() == mq) qa = dc_locks[i].n64;
+        if (mq && !qa) qa = nat_map_n64(mq);
+        img_put(rdram, DC_EVENT_TAB + 8u * (u32)e, qa);
+        img_put(rdram, DC_EVENT_TAB + 8u * (u32)e + 4u, word_of_msg(msg));
+    }
+    if (bl_pif_block) {
+        const uint8_t *pif = bl_pif_block();
+        for (u32 o = 0; o < 64; o += 4)
+            if (memcmp(pif + o, dc_pif + o, 4)) img_put(rdram, DC_PIF_RAM + o, (u32)pif[o] << 24 | (u32)pif[o + 1] << 16 | (u32)pif[o + 2] << 8 | pif[o + 3]);
     }
     if (dc_decomp_snap) {
         OSMesgQueue *q = boot_spine_decomp_lock_object();
