@@ -21,6 +21,8 @@
 #include "native/nat_ghost.h"
 #include "native/nat_reschunks.h"
 #include "physics/venue_native.h"
+#include "native/nat_heap.h"
+#include "native/nat_table.h"
 
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c */
 void pp_res_chunks_init(ResTab *table, void *header_block);
@@ -35,7 +37,6 @@ void pp_effect_entity_pool_init(void);
 void pp_gate_table_load(void);
 void pp_poly_pool_reset(void);
 void pp_road_data_load_and_ai_reset(void);
-u32 pp_heap_alloc(Heap *heap, u32 size);
 s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
 void car_effect_pools_init(void);
 void effect_node_pool_init(void);
@@ -99,7 +100,7 @@ static WorldHdrEntry *world_entry(WorldHdrEntry *first, s32 i)
 {
     if (i == 0)
         return first;
-    return (WorldHdrEntry *)nat_obj_at(NAT_SID_WorldHdrEntry, nat_map_n64(first) + WORLD_ENTRY_BYTES * (u32)i);
+    return NAT_TABLE_RECORD(WorldHdrEntry, first, i, WORLD_ENTRY_BYTES);
 }
 
 /* bsearch over the `n` entries from `first` for the venue name: the library routine's halving, the order is strcmp of the names */
@@ -390,7 +391,7 @@ void race_load_ghosts(void)
                 s32 samples = pp_f2i_s32(seconds * ticks_per_sec);
 
                 header->tail = (u32)samples;
-                header->offset = nat_map_host(pp_heap_alloc(NULL, (u32)(samples * 3)));
+                header->offset = heap_alloc_payload(NULL, (u32)(samples * 3));
             }
             header->head = 0;
             player_index++;

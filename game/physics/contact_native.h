@@ -17,6 +17,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_args.h"
+#include "native/nat_table.h"
 
 typedef struct ContactRecord {
     const CollPoly *poly;     /* the pending face, NULL when there is none */
@@ -30,15 +31,14 @@ typedef struct ContactRecord {
 void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit);
 void phys_contact_apply(Car *car, const ContactRecord *col);
 
-/* face `index` of the road's collision polygon table and vertex `index` of its vertex table: the tables are loader data the model has no array for,
- * so each record is reached through its address, as the movcoll functions do */
+/* face `index` of the road's collision polygon table and vertex `index` of its vertex table (24- and 8-byte records: nat_table.h) */
 static inline CollPoly *coll_face(u32 index)
 {
-    return (CollPoly *)nat_obj_at(NAT_SID_CollPoly, nat_map_n64(g_polys) + index * 24u);
+    return NAT_TABLE_RECORD(CollPoly, g_polys, index, 24u);
 }
 static inline CollVert *coll_vert(u32 index)
 {
-    return (CollVert *)nat_obj_at(NAT_SID_CollVert, nat_map_n64(g_verts) + index * 8u);
+    return NAT_TABLE_RECORD(CollVert, g_verts, index, 8u);
 }
 
 /* a byte / big-endian halfword of the road's collision data at an address (untyped loader bytes) */

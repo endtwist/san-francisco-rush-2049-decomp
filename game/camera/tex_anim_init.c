@@ -17,6 +17,7 @@
 #include "native/types.h"
 #include "render/thunk_words.h"
 #include "native/loaders/nl_objs.h"
+#include "native/nat_table.h"
 
 void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
@@ -42,7 +43,7 @@ static inline TexSequence *tex_sequence(u32 first, s32 k)
 /* item i of a sequence */
 static inline TexItem *tex_sequence_item(const TexSequence *seq, s32 i)
 {
-    return (TexItem *)nat_obj_at(NAT_SID_TexItem, nat_map_n64(seq->items) + (u32)i * TEX_ITEM_N64);
+    return NAT_TABLE_RECORD(TexItem, seq->items, i, TEX_ITEM_N64);
 }
 
 /* the name of a row or an item: the string bytes of the track data its pointer names */

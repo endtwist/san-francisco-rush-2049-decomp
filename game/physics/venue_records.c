@@ -4,8 +4,8 @@
  * The original keeps the records of a category in a pool (venue_pool_base[c], heap memory of venue_pool_count[c] records) or in a static table
  * (venue_static_state[c]), venue_stride[c] bytes apart: record i sits at the table's base plus i times the stride. Here each table is an array of
  * the typed records of the category (venue_native.h: venue_record_sid), made once per table as the venue code asks for them, so a record's index
- * is its position in the array and its original address is the base plus the index times the stride: arithmetic of the placement, no address
- * lookup. The arrays follow the tables: a table whose base moved (the next venue's pools) starts again.
+ * is its position in the array and its place is the table's plus the index times the stride (nat_table.h): arithmetic of the placement. The
+ * original address of a record is asked for by the one reader of its low byte (race_car_tracked: venue_record_n64). The arrays follow the tables: a table whose base moved (the next venue's pools) starts again.
  *
  * ROM: none (C helper)
  */
@@ -44,6 +44,11 @@ static VenueTable *venue_table(s32 pooled, s32 category)
     return t;
 }
 
+static u32 table_stride(s32 category)
+{
+    return (u32)venue_stride[nat_idx(category, VENUE_CATEGORIES)];
+}
+
 static u32 table_n64(s32 pooled, s32 category, s32 index)
 {
     return venue_record_n64_of(table_base(pooled, category)) + (u32)(venue_stride[nat_idx(category, VENUE_CATEGORIES)] * index);
@@ -56,7 +61,8 @@ void *venue_record(s32 category, s32 pooled, s32 index)
     const s32 sid = venue_record_sid(category);
 
     if (t->record[i] == NULL)
-        t->record[i] = sid >= 0 ? venue_object(sid, table_n64(pooled, category, i)) : venue_view(table_n64(pooled, category, i));
+        t->record[i] = sid >= 0 ? nat_table_record(sid, table_base(pooled, category), i, table_stride(category))
+                             : nat_table_place(table_base(pooled, category), i, table_stride(category));
     return t->record[i];
 }
 
@@ -91,16 +97,16 @@ u32 venue_record_n64(const void *record)
 
 s32 venue_pool_cursor_index(s32 category)
 {
-    const u32 stride = venue_stride[nat_idx(category, VENUE_CATEGORIES)];
+    const u32 stride = table_stride(category);
 
-    return stride ? (s32)((venue_record_n64_of(venue_pool_next.p[category]) - venue_record_n64_of(venue_pool_base.p[category])) / stride) : 0;
+    return stride ? nat_table_index(venue_pool_base.p[category], venue_pool_next.p[category], stride) : 0;
 }
 
 void venue_pool_cursor_advance(s32 category)
 {
     const s32 c = nat_idx(category, VENUE_CATEGORIES);
 
-    venue_pool_next.p[c] = venue_view(venue_record_n64_of(venue_pool_next.p[c]) + venue_stride[c]);
+    venue_pool_next.p[c] = nat_table_place(venue_pool_next.p[c], 1, table_stride(c));
 }
 
 AngleVec *venue_motion(const void *record, s32 part)
@@ -113,8 +119,8 @@ AngleVec *venue_motion(const void *record, s32 part)
         if (nat_idx(part, 2) == 0)
             return (AngleVec *)t->record[index];      /* the category 2 record is its first AngleVec */
         if (t->velocity[index] == NULL)
-            t->velocity[index] = (AngleVec *)venue_object(NAT_SID_AngleVec, table_n64(pooled, category, index) + 12u);
+            t->velocity[index] = NAT_TABLE_RECORD(AngleVec, t->record[index], 1, 12u);
         return t->velocity[index];
     }
-    return (AngleVec *)venue_object(NAT_SID_AngleVec, venue_record_n64_of(record) + 12u * (u32)nat_idx(part, 2));
+    return NAT_TABLE_RECORD(AngleVec, record, nat_idx(part, 2), 12u);
 }

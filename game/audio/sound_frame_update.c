@@ -21,6 +21,7 @@
 #include "native/nat_host.h"
 #include "native/nat_locks.h"
 #include "native/nat_bounds.h"
+#include "native/nat_table.h"
 s32 pp_voice_is_active(s32 id);
 void pp_snd_node_free(SndNode *effect);
 void pp_snd_node_requeue_state3(SndNode *n);   /* audio/snd_node_requeue_state3.c */
@@ -39,7 +40,7 @@ static void sound_tree_insert(SndNode *effect)
     SndPriorityNode *entry;
 
     effect->priority = pp_snd_priority_calc(effect);
-    entry = (SndPriorityNode *)nat_obj_at(NAT_SID_SndPriorityNode, nat_map_n64(snd_priority_tree.nodes) + (u32)priority_tree.count * 12u);
+    entry = NAT_TABLE_RECORD(SndPriorityNode, snd_priority_tree.nodes, priority_tree.count, 12u);
     entry->sound = effect;
     pp_tree_insert(&priority_tree, &priority_tree.root, entry);
 }

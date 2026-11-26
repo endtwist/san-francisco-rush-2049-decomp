@@ -129,7 +129,7 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
             team = 0;
         if ((hhigh && team == 0) || (!hhigh && team == 1))
             return 1;
-        node = venue_object_at(nat_map_n64(nat_pool_alloc((NatPool *)&level_obj_pool)));
+        node = venue_object_of(nat_pool_alloc((NatPool *)&level_obj_pool));
         if (node == NULL)
             return 1;
         mflags = md->flags;

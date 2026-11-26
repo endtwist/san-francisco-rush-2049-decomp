@@ -14,7 +14,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 u32 pp_heap_free_bytes(u32 heap);
-u32 pp_heap_alloc(Heap *heap, u32 size);   /* memory/heap_alloc.c: NULL selects the default heap */
+#include "native/nat_heap.h"
 
 void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
 
@@ -42,6 +42,6 @@ void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data)
     } else {
         /* the buffer comes from the default game heap (the allocator returns its payload address): it is a CarModelBuf record, the palette
          * car_paint_palette_build writes and the light values car_scene_slots_init writes, as u16 members */
-        slot->data = (CarModelBuf *)nat_obj_at(NAT_SID_CarModelBuf, pp_heap_alloc(NULL, 512));
+        slot->data = (CarModelBuf *)heap_alloc_record(NULL, NAT_SID_CarModelBuf, 512);
     }
 }

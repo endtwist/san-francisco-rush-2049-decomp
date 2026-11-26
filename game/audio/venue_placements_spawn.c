@@ -30,7 +30,7 @@ void pp_movcoll_restore_tag(s32 arg0);
 
 s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, const f32 *pos, s8 index, s32 place, s32 other);
 void pp_venue_object_node_activate(Target *node);
-u32 pp_heap_alloc(Heap *heap, u32 size);   /* memory/heap_alloc.c */
+#include "native/nat_heap.h"
 void battle_pickup_setup(s32 keep_array);   /* battle/src/battle_main.c */
 
 #define GSTATE_ATTRACT 8u               /* the attract-mode bit of gstate */
@@ -76,7 +76,7 @@ void placement_objects_import(s32 count)
         u32 key = nat_peek_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u);
 
         /* a key the original did not overwrite is no address: no object was made for it */
-        placement_objects[i] = (key & ~(GC_RDRAM_SIZE - 1u)) == GC_KSEG0(0) ? venue_object_at(key) : NULL;   /* an address word */
+        placement_objects[i] = (key & ~(GC_RDRAM_SIZE - 1u)) == GC_KSEG0(0) ? (Target *)nat_obj_at(NAT_SID_Target, key) : NULL;   /* an address word */
     }
 }
 
@@ -141,10 +141,10 @@ static void pools_allocate(void)
 
     for (i = 0; i < VENUE_CATEGORIES; i++) {
         if (venue_pool_count[i])
-            venue_pool_base.p[i] = nat_map_host((u32)pp_heap_alloc(NULL, (u32)(venue_stride[i] * venue_pool_count[i])));
+            venue_pool_base.p[i] = heap_alloc_payload(NULL, (u32)(venue_stride[i] * venue_pool_count[i]));
     }
     if (movcoll_body_slots)
-        movcoll_bodies = (MovcollBody *)nat_obj_at(NAT_SID_MovcollBody, (u32)pp_heap_alloc(NULL, (u32)(movcoll_body_slots * BODY_N64_SIZE)));
+        movcoll_bodies = (MovcollBody *)heap_alloc_record(NULL, NAT_SID_MovcollBody, (u32)(movcoll_body_slots * BODY_N64_SIZE));
     free(placement_objects);
     placement_object_count = placement_key_count;
     placement_objects = (Target **)calloc((size_t)(placement_object_count > 0 ? placement_object_count : 1), sizeof(Target *));

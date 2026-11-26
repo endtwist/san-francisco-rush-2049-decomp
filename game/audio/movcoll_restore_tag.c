@@ -9,25 +9,23 @@
  */
 #include "native/types.h"
 #include "native/nat_str.h"
+#include "native/nat_table.h"
 
-/* The items, polygons and vertices are heap records behind pointers (road data outside the native model); they are reached through their addresses. */
+/* The items, polygons and vertices are tables of records behind pointers (road data the loaders hand out), reached by index (nat_table.h). */
 void pp_movcoll_restore_tag(s32 arg0)
 {
     s32 i;
     s32 k;
-    u32 items = nat_map_n64(movcoll_items);
-    u32 polys = nat_map_n64(g_polys);
-    u32 verts = nat_map_n64(g_verts);
     const MovcollItem *item;
     CollPoly *poly;
     CollVert *vertex;
     for (i = 0; i < movcoll_item_count.count; i++) {
-        item = (const MovcollItem *)nat_obj_at(NAT_SID_MovcollItem, items + (u32)i * 32u);
+        item = NAT_TABLE_RECORD(MovcollItem, movcoll_items, i, 32u);
         if (arg0 == item->id) {
-            poly = (CollPoly *)nat_obj_at(NAT_SID_CollPoly, polys + item->poly * 24u);
+            poly = NAT_TABLE_RECORD(CollPoly, g_polys, item->poly, 24u);
             for (k = 0; k < 9; k++)
                 poly->body[k] = (s16)nat_be16(item->poly_data, 2u * (u32)k);
-            vertex = (CollVert *)nat_obj_at(NAT_SID_CollVert, verts + item->vertex * 8u);
+            vertex = NAT_TABLE_RECORD(CollVert, g_verts, item->vertex, 8u);
             for (k = 0; k < 3; k++)
                 vertex->pos[k] = (s16)nat_be16(item->vertex_data, 2u * (u32)k);
             vertex->frac = nat_be16(item->vertex_data, 6);
