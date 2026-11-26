@@ -1388,7 +1388,7 @@ root	frameidx		0x8015F72D	0	1	1	1	be	s8				8
 root	g_f730_addr		0x8015F730	0	4	1	4	be	s32				14
 root	hud_odometer		0x8015F734	0	1	1	1	be	struct	hud_odometer_t			
 root	video_tex_filter		0x8015F738	0	4	1	4	be	s32				1000000
-root	xform_pool		0x8015F740	0	48	131	48	be	struct	Xform			
+root	xform_pool		0x8015F740	0	48	150	48	be	struct	Xform			
 root	airborne		0x80161360	0	4	1	4	be	s32				10
 root	effect_texture_ids		0x80161368	0	2	10	2	be	u16				6
 root	hud_options		0x8016137C	0	1	1	1	be	struct	hud_options_t			

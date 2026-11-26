@@ -1201,7 +1201,7 @@ struct Xform 48
   pos_x 36 f32
   pos_y 40 f32
   pos_z 44 f32
-root xform_pool 0x8015F740 Xform 131
+root xform_pool 0x8015F740 Xform 150
 global xform_count 0x80156BAC s32
 global xform_peak 0x80156BD0 s32
 # scene_reset stores the address 0x8011EA18 in the layer table (arr_80140640[6].handle, and race_load stores it at unk_801403DC.unk_2DC):
