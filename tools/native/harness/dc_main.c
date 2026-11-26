@@ -975,6 +975,16 @@ static void add_consts(DCase *c)
         c->nw++;
     }
 }
+/* An o32 argument past the fourth is passed in the caller's frame (entry sp + 16 + 4 * (i - 4)): the caller stored it there before the call, so the
+ * slot's entry word is the argument. A variant that changes such an argument changes the slot's entry word with it (the reference's entry stores the
+ * argument into the slot during the call; a slot left at the seed's value would be a word the call "changed" that no caller leaves different). */
+static void stack_arg_sync(DCase *v, u32 i)
+{
+    if (i < 4 || v->a[i].k == 'd') return;
+    u32 slot = (v->entry_sp + 16u + 4u * (i - 4u)) & 0x1FFFFFFFu;
+    for (u32 j = 0; j < v->nw; j++) if (v->w[3 * j] == slot) { v->w[3 * j + 1] = (u32)v->a[i].bits; return; }
+}
+
 static int perturb(const DCase *c, DCase *v, u64 seed, int n)
 {
     *v = *c; v->w = malloc((size_t)c->nw * 12 + 4); memcpy(v->w, c->w, (size_t)c->nw * 12);
@@ -992,6 +1002,7 @@ static int perturb(const DCase *c, DCase *v, u64 seed, int n)
         u32 i = cand[(u32)n / 6];
         if (v->a[i].k != 'i') return 0;
         v->a[i].bits = (u32)((s32)(u32)v->a[i].bits + delta[n % 6]);
+        stack_arg_sync(v, i);
         return 1;
     }
     /* then random variants of one to three changes (an argument or an entry word each) */
@@ -1001,7 +1012,7 @@ static int perturb(const DCase *c, DCase *v, u64 seed, int n)
         if (byarg) {
             u32 i = cand[lcg(&s) % nargcand];
             u32 nv = vary((u32)v->a[i].bits, &s);
-            if (nv != (u32)v->a[i].bits) { v->a[i].bits = nv; changed = 1; }
+            if (nv != (u32)v->a[i].bits) { v->a[i].bits = nv; stack_arg_sync(v, i); changed = 1; }
             continue;
         }
         for (u32 tries = 0; c->nw && tries < 16; tries++) {
@@ -1081,12 +1092,15 @@ static int append_merged(FILE *of, const char *rf, const DCase *v)
         for (u32 i = 0; i < nw; i++) memcpy(&have[i], b + wpos + (long)i * 12, 4);
         qsort(have, nw, 4, cmp_u32);
         u32 extra = 0;
-        for (u32 j = 0; j < v->nw; j++) if (!bsearch(&v->w[3 * j], have, nw, 4, cmp_u32)) extra++;
+        /* DC_PERTURB_NOMERGE=1 (seeds that are a whole reference image, tools/native/targeted/s2x2b_lib.py, run with every callee real): the record
+         * already holds every word the call read, its callees' included; the image's other words are not part of the case */
+        int nomerge = getenv("DC_PERTURB_NOMERGE") != NULL;
+        for (u32 j = 0; j < v->nw && !nomerge; j++) if (!bsearch(&v->w[3 * j], have, nw, 4, cmp_u32)) extra++;
         u32 total = nw + extra;
         fwrite(b + p, 1, (size_t)(q - p), of);
         fwrite(&total, 4, 1, of);
         fwrite(b + wpos, 1, (size_t)nw * 12, of);
-        for (u32 j = 0; j < v->nw; j++) {
+        for (u32 j = 0; j < v->nw && !nomerge; j++) {
             if (bsearch(&v->w[3 * j], have, nw, 4, cmp_u32)) continue;
             u32 w3[3] = { v->w[3 * j], v->w[3 * j + 1], v->w[3 * j + 1] };
             fwrite(w3, 4, 3, of);
