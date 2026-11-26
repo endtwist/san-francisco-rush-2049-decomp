@@ -1047,27 +1047,77 @@ def perturb(a, t, tree):
                     itg.append(ridx.target(int(h, 16)))
                 except NoSource as e:
                     print('PERT  %-34s 0x%08X  inline callee 0x%s has no reference port: %s' % (t.name, t.addr, h, e))
-    b = Build(ra, rt, [rtgt] + itg + dts)
-    srcs = [rtgt.src]
-    for x in itg + dts:
-        for y in (x.src if isinstance(x.src, (list, tuple)) else [x.src]):
-            if y and y not in srcs:
-                srcs.append(y)
-    try:
-        exe = b.exe(srcs)
-    except SystemExit:            # the reference of this function does not build: no variants for it, the run goes on
-        print('PERT  %-34s 0x%08X  skipped: the reference build failed (see above)' % (t.name, t.addr))
-        return
+    # DC_REF_REAL_CALLEES=1 (tools/native/targeted/seed_cases.py): the reference runs every callee for real (harness/dc_main.c ref_real_call). The port of
+    # every callee the cases log is linked; a run that reports a call with no port linked (`REFREAL-MISSING`: a callee the log does not name, or one a
+    # real callee makes) gets that port too, and runs again. A callee with no reference port at all is answered from the seed's log (DC_REF_LOG_ANSWER).
+    real = bool(os.environ.get('DC_REF_REAL_CALLEES'))
+    calls, logans, env = [], [], dict(os.environ)
+    if real:
+        for x in recorded_callees(files):
+            add_real_callee(ridx, x, rtgt, calls, logans, itg + dts)
+    cov = os.environ.get('DC_COV_OUT')
     out = os.path.join(a.cases, 'perturbed')
-    cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(min(a.t, 5)), '--perturb', str(a.perturb), '--perturb-out', out] + HDR.get(t.addr, []) + files
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    if os.environ.get('DC_PERTURB_DEBUG'):
-        print((r.stdout + r.stderr)[-3000:])
+    for _round in range(16):
+        b = Build(ra, rt, [rtgt] + itg + dts + calls)
+        srcs = [rtgt.src]
+        for x in itg + dts + calls:
+            for y in (x.src if isinstance(x.src, (list, tuple)) else [x.src]):
+                if y and y not in srcs:
+                    srcs.append(y)
+        shims = os.path.join(rt, 'runtime/shims/shims.c')
+        if real and os.path.exists(shims) and shims not in srcs:      # the host shims of the OS / libultra / libc functions that have no port (dc_main.c ref_real_call)
+            srcs.append(shims)
+        try:
+            if cov and rtgt.src and not rtgt.static_inc:     # DC_COV_OUT: the source under test with clang coverage counters (dc_main.c cov_record)
+                ov = {rtgt.src: b.obj(rtgt.src, ['-fprofile-instr-generate', '-fcoverage-mapping'], '.cov')}
+                exe = b.exe(srcs, ['-fprofile-instr-generate'], '.cov', ov)
+            else:
+                exe = b.exe(srcs)
+        except SystemExit:            # the reference of this function does not build: no variants for it, the run goes on
+            print('PERT  %-34s 0x%08X  skipped: the reference build failed (see above)' % (t.name, t.addr))
+            return
+        if logans:
+            env['DC_REF_LOG_ANSWER'] = ','.join('%08X' % x for x in logans)
+        if cov:
+            env['LLVM_PROFILE_FILE'] = os.path.join(b.dir, 'ref_cov_%d.profraw' % os.getpid())
+            if os.path.exists(cov):
+                os.unlink(cov)
+        cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(min(a.t, 5)), '--perturb', str(a.perturb), '--perturb-out', out] + HDR.get(t.addr, []) + files
+        r = subprocess.run(cmd, capture_output=True, text=True, env=env)
+        if os.environ.get('DC_PERTURB_DEBUG'):
+            print((r.stdout + r.stderr)[-3000:])
+        missing = sorted(set(int(x, 16) for x in re.findall(r'REFREAL-MISSING 0x([0-9A-F]{8})', r.stdout)))
+        shim_ran = sorted(set(re.findall(r'REFREAL-SHIM 0x([0-9A-F]{8}) (\S+)', r.stdout)))
+        n0 = len(calls) + len(logans)
+        for x in missing:
+            add_real_callee(ridx, x, rtgt, calls, logans, itg + dts)
+        if not real or not missing or len(calls) + len(logans) == n0:
+            break
+    if real:
+        print('REFREAL %-32s 0x%08X  callees run for real: %s; host shims run: %s; answered from the seed log (no port, no shim): %s' % (
+            t.name, t.addr, ' '.join('%08X' % x.addr for x in calls) or '-', ' '.join('%s %s' % x for x in shim_ran) or '-',
+            ' '.join('%08X' % x for x in logans if '%08X' % x not in set(y[0] for y in shim_ran)) or '-'), flush=True)
     m = re.search(r'PERTURB \S+ \S+ variants=(\d+) valid=(\d+) from (\d+) cases', r.stdout)
     if not m:
         print('PERT  %-34s 0x%08X  no variants (%s)' % (t.name, t.addr, (r.stdout + r.stderr).strip()[-300:]))
         return
     print('PERT  %-34s 0x%08X  %s valid variants of %s tried, from %s recorded cases (reference: %s)' % (t.name, t.addr, m.group(2), m.group(1), m.group(3), rt), flush=True)
+
+
+def add_real_callee(ridx, addr, rtgt, calls, logans, have):
+    """the reference port of callee `addr` joins the reference build (calls), or the address joins the callees the seed's log answers (logans) when the
+    reference tree has no port of it"""
+    if addr == rtgt.addr or addr in logans or any(x.addr == addr for x in calls + have):
+        return
+    try:
+        x = ridx.target(addr)
+    except NoSource:
+        logans.append(addr)
+        return
+    if entry_symbol(x) or x.key:
+        calls.append(x)
+    else:
+        logans.append(addr)
 
 
 HDR = {}
@@ -1568,6 +1618,8 @@ def main():
         else:
             for t in targets:
                 perturb_safe(t)
+        if os.environ.get('DC_PERTURB_ONLY'):      # the variants only (tools/native/targeted/seed_cases.py): no check of the code against them
+            sys.exit(0)
     if a.mutate:
         rc, allres = 0, {}
         for t in targets:
