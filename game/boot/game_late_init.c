@@ -32,7 +32,7 @@ void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 void pp_heap_system_init(u16 count, u16 a);
 u32 bsp_vi_mode_index(void);   /* boot_spine.c */
 void bsp_vi_tick_start(void);  /* boot_spine.c */
-void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7);   /* boot_gfx.c: the graphics start-up (ROM voice_manager_start) */
+void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7);   /* boot_gfx.c: the voice manager start-up */
 
 #define HEAP_COUNT 50
 #define HEAP_ALIGN 10
@@ -121,7 +121,7 @@ void pp_game_late_init(void)
     pp_scene_reset();
     hud_obj_pool_init();
     pp_view_records_reset_all();
-    bg_gfx_init(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
+    voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
     if (!expansion_pak)
         {
             if (snd_buffers.listener != NULL)
