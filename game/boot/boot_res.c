@@ -21,20 +21,19 @@
 
 int boot_res_overlay;
 u32 boot_res_overlay_rom;
+void (*boot_res_code_loaded_hook)(void);   /* HOST (boot.h): NULL in the game */
 
 /* the overlay ROM offsets of the boot data: the front-end overlay (gViewportOffsetXExtra[5].word0) and the battle-HUD overlay (gViewportOffsetXExtra[5].word1) */
 #define OVERLAY_A_ROM   (gViewportOffsetXExtra[5].word0)
 #define OVERLAY_B_ROM   (gViewportOffsetXExtra[5].word1)
 
-/* the access log's "who": current N64 thread + running port (static buffer:
- * one game thread runs at a time) */
+/* the access log's "who": the current N64 thread (static buffer: one game thread runs at a time) */
 const char *(*boot_res_thread_name)(void);   /* set by boot_run (boot_os.c) */
 static const char *who(void)
 {
     static char buf[160];
-    const PPPortInfo *p = pp_cur_port;
     const char *t = boot_res_thread_name ? boot_res_thread_name() : NULL;
-    snprintf(buf, sizeof buf, "%s:%s", t ? t : "-", p && p->name ? p->name : "-");
+    snprintf(buf, sizeof buf, "%s", t ? t : "-");
     return buf;
 }
 static void ctx(void) { gc_cart_ctx(who()); }
@@ -67,10 +66,10 @@ static int put_res(const GcResEntry *e, u32 off, void *at, u32 n)
     return got == (long)n ? 0 : -1;
 }
 
-/* the boot sections at their N64 address `at`, before and after the switch (the image is the mirror until nat_boot_import) */
+/* the boot sections at their N64 address `at`, before and after the switch (the image is the mirror until nat_boot_import; gc_write writes
+ * whichever is the memory) */
 static int put_res_boot(const GcResEntry *e, u32 off, u32 at, u32 n)
 {
-    if (!gc_mem_ops) return (long)gc_res_read(e, off, pp_p(at, n), n) == (long)n ? 0 : -1;
     u8 *tmp = malloc(n ? n : 1);
     long got = gc_res_read(e, off, tmp, n);
     if (got == (long)n) gc_write(at, tmp, n);
@@ -157,6 +156,8 @@ long boot_res_load_code(u32 rom, u32 dst)
         boot_res_overlay = rom == OVERLAY_A_ROM ? 1 : rom == OVERLAY_B_ROM ? 2 : 0;
     }
     boot_stats.inflates++;
+    if (boot_res_code_loaded_hook != NULL)
+        boot_res_code_loaded_hook();
     return im->size;
 }
 

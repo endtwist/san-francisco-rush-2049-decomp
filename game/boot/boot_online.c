@@ -69,7 +69,6 @@ void boot_online_set(int on) { boot_online_on = on != 0; }
 
 /* ---- host objects ---------------------------------------------------------- */
 /* The draw callback of the text layer is a host function the blit walker calls by this identity (a host address no ROM function has). */
-#define DRAW_CALLBACK 0x807E0F00u
 #define NREC       40
 
 /* One pill record (the layout of the OPTIONS screen's records): the model id, the scene node handle (-1: none), the flip angle,
@@ -938,14 +937,11 @@ static void online_frame_post(int menu)
         pp_set_next_game_state(0x10000000u);
     }
 }
-static PPRet t_draw(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.i = (u32)online_draw((Blit *)nat_ptr(a[0].v.i)); return r; }
-static const PPPortInfo on_draw = { "online_draw", DRAW_CALLBACK, "i", 'i', 32, t_draw, 'h' };
 
 void boot_online_install(void)
 {
     if (!boot_online_on) return;
     fe_online_frame_pre = online_frame_pre;
     fe_online_frame_post = online_frame_post;
-    pp_hand_add(&on_draw);
     fprintf(stderr, "[boot] online screens on (NEW, not original behaviour): MAIN MENU row 5 ONLINE, state 0x10000000\n");
 }

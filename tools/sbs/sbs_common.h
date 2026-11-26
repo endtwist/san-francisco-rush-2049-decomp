@@ -4,7 +4,7 @@
  *
  * Alignment point ("sbs frame" n): the n-th entry of game_loop 0x800FD464 since power-on
  * (n = 0 is the first). Emulator: the game thread's `jal 0x800FD464` (0x80002514, nop delay
- * slot) seen by the core's jump hook. Runner: pp_port_reach_hook on port 0x800FD464.
+ * slot) seen by the core's jump hook. Runner: boot_game_loop_hook (game_loop 0x800FD464).
  *
  * Input log ("sbs input", text): lines "N PAD BUTTONS X Y" — from sbs frame N on, pad PAD
  * (0..3) returns BUTTONS (N64 controller bits: A 8000 B 4000 Z 2000 START 1000 DU 0800 DD 0400

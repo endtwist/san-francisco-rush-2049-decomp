@@ -10,16 +10,11 @@
 #include "render/rdl_live.h"   /* rdl_live_track_objmap */
 #include "audio/audio_thread.h"   /* gc_audio_task_hook, gc_audio_sp_task_start */
 #include "audio/audio_out.h"
-/* game/render/render_adapters.c: host decision for the scenery-mask
+/* game/render/render_view.c: host decision for the scenery-mask
  * call site 0x8009EBC0 (NULL = the ROM call; set to librender's
  * rdl_host_scenery_cull_rom so a wide view may force scenery on). */
 extern int (*rdl_scenery_cull_hook)(int vp, const float eye[3], int rom_force_all);
 int rdl_host_scenery_cull_rom(int vp, const float eye[3], int rom_force_all);
-/* game/render/rdl_hud.c: hand ports of the two vararg text functions
- * (0x800B4360 sprintf, 0x800BE9E8 text printf; ROM-vs-C validated by
- * tools/render/rdl_frame_oracle). Not in the auto-discovered lane table: the
- * ported gate cannot pass varargs. Installed here. */
-const PPPortInfo *const *rdl_hud_vararg_ports(void);
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,11 +23,9 @@ const PPPortInfo *const *rdl_hud_vararg_ports(void);
 #include <setjmp.h>
 
 /* ---- start-up ------------------------------------------------------------
- * The game runs from its native code; the registry tables still carry the callees that are reached by address (the hand adapter lanes and
- * the production ports, installed by pp_hand_install). This file adds the HUD text routines that take a variable argument list. */
+ * The game runs from its native code and calls its functions directly: the library has no call registry. */
 extern void (*race_car_update_guard)(s32 slot, void (*update)(s32 slot));   /* game/race/sim_step.c */
 static void car_update_guard(s32 slot, void (*update)(s32 slot));
-static int g_table_n, g_hand_lanes;
 
 int gcb_init(void)
 {
@@ -40,22 +33,10 @@ int gcb_init(void)
     if (done) return 0;
     done = 1;
     pp_rt_init();
-    /* 1. the hand adapters (game/race built-ins + every discovered lane <key>_adapters.c) */
-    pp_hand_install();
-    g_hand_lanes = pp_hand_count();
-    pp_hand_add_list(rdl_hud_vararg_ports());   /* HUD numbers: "%d" etc. (generated ports drop varargs) */
-    g_table_n = pp_hand_count();
     race_car_update_guard = car_update_guard;   /* the fault guard and the "AI off" switch around each car update */
     rdl_scenery_cull_hook = rdl_host_scenery_cull_rom;   /* 4:3 host view = the ROM call exactly */
-    pp_use_hand = 1;
-    pp_prefer_ports = 1;
     return 0;
 }
-int gcb_hand_lane_entries(void) { return g_hand_lanes; }
-
-int gcb_registry_size(void) { return pp_registry_count + g_table_n; }
-long gcb_port_calls(void) { return pp_port_calls; }
-long gcb_unported_calls(void) { return pp_unported_calls; }
 
 static long g_audio_tasks;
 
@@ -231,19 +212,18 @@ static void *boot_thread(void *arg)
  * 0x803B65E4 (front-end image data, `01 01 01 01 01 00 00 00 00 00`, reloaded
  * from the cartridge every time the front-end image is loaded; no instruction
  * writes it). With the option on, byte +9 is 1 in every load of that image, as
- * if the image's data had it: the first port reached after a load that left the
- * front-end image resident (boot_res_overlay == 1, a new inflate) writes it,
+ * if the image's data had it: every load that leaves the front-end image resident
+ * (boot_res_overlay == 1; the boot layer's boot_res_code_loaded_hook) writes it,
  * before anything can read the table. Everything else is the game's own code:
  * the menu shows the row (0x803ADDA8), and A on it runs the row-9 case of the
  * main-menu handler 0x80390418: 0x800C87F4, 0x800C878C (sound-thread commands),
- * then the empty 0x800EE7AC (jr ra). The native handler: when the game calls
- * 0x800EE7AC from that case (state 0x10, selected row 0x803B6A68 == 9) the
+ * then the empty 0x800EE7AC (jr ra). The native handler: after the game called
+ * 0x800EE7AC from that case (boot_exit_game_hook; state 0x10, selected row 0x803B6A68 == 9) the
  * request flag is set; the app quits to the desktop (Game.updateBoot). The empty
  * function itself still runs. Boot path only (the app's default run, where GameCore
  * sets RUSH_BOOT=1 before gcb_init; not the RUSH_VENUE quick start). */
 extern void (*race_load_spin_hook)(void);   /* game/race/race_load.c */
 static volatile int g_exit_game_opt, g_exit_game_req;
-static u32 g_exit_game_seen = 0xFFFFFFFFu;
 /* ---- optional extra (NEW, NOT original behaviour, off by default; references/unlocks-and-cheats.md) ----
  * "Unlock all": every track, stunt arena, OBSTACLE, battle arena, car, circuit and car part
  * available, through the game's own ALL CARS / ALL TRACKS / ALL PARTS cheat switches and its own
@@ -257,15 +237,13 @@ void gcb_unlock_all_counts(long *applied, long *recomputes)
     if (applied) *applied = gcb_ua_applied;
     if (recomputes) *recomputes = gcb_ua_recomputes;
 }
-static void boot_reach(const PPPortInfo *p)
+static void exit_game_image_loaded(void)
 {
-    gcb_ua_reach(p);
-    if (!g_exit_game_opt) return;
-    if (boot_res_overlay == 1 && boot_stats.inflates != g_exit_game_seen) {
-        g_exit_game_seen = boot_stats.inflates;
-        nat_bridge_menu_row_enable(9);
-    }
-    if (p && p->addr == 0x800EE7ACu && nat_bridge_game_state() == 0x10u && nat_bridge_menu_selected() == 9) g_exit_game_req = 1;
+    if (boot_res_overlay == 1) nat_bridge_menu_row_enable(9);
+}
+static void exit_game_called(void)
+{
+    if (nat_bridge_game_state() == 0x10u && nat_bridge_menu_selected() == 9) g_exit_game_req = 1;
 }
 void gcb_set_exit_game_option(int on) { g_exit_game_opt = on != 0; }
 int  gcb_exit_game_requested(void) { return g_exit_game_req; }
@@ -276,7 +254,9 @@ int gcb_boot_start(const char *resources)
 {
     gcb_init();
     if (g_boot) return 0;
-    pp_port_reach_hook = (g_exit_game_opt || gcb_ua_on) ? boot_reach : NULL;
+    boot_game_loop_hook = gcb_ua_on ? gcb_ua_frame : NULL;
+    boot_res_code_loaded_hook = g_exit_game_opt ? exit_game_image_loaded : NULL;
+    boot_exit_game_hook = g_exit_game_opt ? exit_game_called : NULL;
     /* the threaded boot can wait where the game spins on the in-flight gfx task count
      * (game/race/race_load.c 0x800A5BB8, frontend fe10_*): hand hardware time on,
      * as every boot host does (tools/playable/run) */
@@ -354,9 +334,7 @@ void gcb_boot_info(GcbBootInfo *o)
     o->frames = nat_bridge_game_frames();   /* game_loop passes */
     o->state = nat_bridge_game_state();
     o->gfx_tasks = g_boot_gfx; o->audio_tasks = g_boot_audio;
-    u32 a[64]; long n[64]; const char *l[64];
-    o->stubs = pp_stub_stats(a, n, l, 64);
-    for (int i = 0; i < o->stubs && i < 8; i++) o->stub_addr[i] = a[i];
+    /* stubs / stub_addr stay 0: the library has no unported callee (no call registry, no stub fallback) */
 }
 
 /* ---- quick start: the menu presses of a venue ----------------------------
@@ -483,17 +461,18 @@ void gcb_boot_quickstart(int venue, int car)
     g_sa_np = -1;
     g_qs_on = 1;
 }
-/* shipped-port audit: the app's dispatch table in its default configuration (gcb_init, then boot_install as boot_run does) written by
- * boot_list_ports; tools/gate/standalone_app.sh --list-ports FILE. Returns the rows or -1. */
+/* shipped-port audit (tools/gate/standalone_app.sh --list-ports FILE): the app dispatches nothing by ROM address (the library has no call
+ * registry), so the table has its header and no rows. Returns the rows (0) or -1. */
 int gcb_list_ports(const char *path)
 {
     gcb_init();
     boot_install();
     FILE *f = fopen(path, "w");
     if (!f) return -1;
-    int n = boot_list_ports(f);
+    fprintf(f, "# the ROM addresses production dispatches to C code: none (the game library has no call registry; game code calls its functions directly)\n");
+    fprintf(f, "addr\timage\tname\torigin\ttier\tsource\tshadows\n");
     fclose(f);
-    return n;
+    return 0;
 }
 
 /* the initial bytes of the code image's data sections, from the resources folder: the sections

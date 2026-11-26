@@ -190,7 +190,6 @@ static int pak_kind_of(const char *s)
 }
 static const char *pak_kind_name(int k) { return k == BOOT_PAK_MEM ? "mem" : k == BOOT_PAK_RUMBLE ? "rumble" : "none"; }
 
-static int is_other(u32 a) { for (int i = 0; i < g_nother; i++) if (g_other[i] == a) return 1; return 0; }
 static void load_other(const char *p)
 {
     FILE *f = fopen(p, "r"); char l[256];
@@ -334,19 +333,6 @@ static void out(const char *fmt, ...)
     fflush(stdout);
 }
 
-static void poll_stubs(u32 field)
-{
-    u32 addr[4096]; long cnt[4096]; const char *lab[4096];
-    int n = pp_stub_stats(addr, cnt, lab, 4096);
-    for (int i = g_nstubs_seen; i < n && i < 4096; i++) {
-        if (g_first_stub_field == 0xFFFFFFFFu) g_first_stub_field = field;
-        int other = is_other(addr[i]);
-        if (!other && g_first_own_field == 0xFFFFFFFFu) { g_first_own_field = field; g_first_own_addr = addr[i]; g_frames_at_own = pp_ld_u32(0x80142AFCu); }
-        out("STUB %s field=%u frames=%u addr=0x%08X label=%s state=0x%08X%s\n", g_name, field, pp_ld_u32(0x80142AFCu), addr[i],
-            lab[i] ? lab[i] : "?", pp_ld_u32(0x801174B4u), other ? " (other lane)" : "");
-    }
-    if (n > g_nstubs_seen) g_nstubs_seen = n;
-}
 
 static int on_retrace(void *user, u32 field)
 {
@@ -357,7 +343,6 @@ static int on_retrace(void *user, u32 field)
         fprintf(stderr, "WATCH %u", field); for (int k = 0; k < wn; k++) fprintf(stderr, " %08X", pp_ld_u32(wa[k])); fprintf(stderr, "\n");
     }
     if (g_ramhash || g_ramdump_prefix || g_native_img_on() || g_framedump_on()) ram_gate(field);
-    poll_stubs(field);
     u32 st = pp_ld_u32(0x801174B4u), pv = pp_ld_u32(0x801174B8u);
     /* the session clock starts with the first gfx task, as in the emulator frontends (m64cov / m64sbs: the
      * script steps in mupen's frame callback, which first fires when the first gfx task completed). Before
@@ -408,7 +393,6 @@ static int on_retrace(void *user, u32 field)
 static void on_abort(int sig)
 {
     (void)sig;
-    poll_stubs(boot_os_field());
     out("PLAYABLE %s first_own_stub_field=%d first_own_stub=0x%08X frames_before=%u\n", g_name,
         g_first_own_field == 0xFFFFFFFFu ? -1 : (int)g_first_own_field, g_first_own_addr,
         g_first_own_field == 0xFFFFFFFFu ? pp_ld_u32(0x80142AFCu) : g_frames_at_own);
@@ -466,20 +450,6 @@ static void on_timeout(int sig)
     RUN_EXIT(4);
 }
 
-/* PLAYABLE_REACH=1: every port reached, in order of first reach, with its call count (printed at exit) */
-static struct { const PPPortInfo *p; unsigned long n; } g_reach[4096]; static int g_nreach;
-static void reach_dump(void)
-{
-    for (int i = 0; i < g_nreach; i++) fprintf(stderr, "REACH %3d %-34s 0x%08X x%lu\n", i, g_reach[i].p->name, g_reach[i].p->addr, g_reach[i].n);
-}
-static void dev_reach(const PPPortInfo *p)
-{
-    static int armed;
-    int i;
-    if (!armed) { armed = 1; atexit(reach_dump); }
-    for (i = 0; i < g_nreach; i++) if (g_reach[i].p == p) { g_reach[i].n++; return; }
-    if (g_nreach < 4096) { g_reach[g_nreach].p = p; g_reach[g_nreach].n = 1; g_nreach++; }
-}
 
 static void on_pad(void *user, int ch, u16 *b, s8 *x, s8 *y, int *present)
 {
@@ -514,6 +484,9 @@ static void on_sp(void *user, const struct OSScTask *task, u32 type)
 #include "native/types.h"
 #include "native/nat_platform.h"
 #include "native/nat_view.h"
+#if __has_include("runtime/pp_mem.h")
+#include "runtime/pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
+#endif
 static void tap_put32(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
 static void tap_put16(u8 *p, u16 v) { p[0] = (u8)(v >> 8); p[1] = (u8)v; }
 static void tap_read(u32 phys, u8 *dst, u32 n) { nat_bytes_in(dst, 0x80000000u | phys, n); }
@@ -575,12 +548,12 @@ static void load_script(const char *p)
     fclose(f);
 }
 
-/* --unlock-all: the reach hook chain (sbs_reach first when the --sbs-* flags installed it) */
-static void (*g_ua_prev_reach)(const PPPortInfo *p);
-static void ua_reach(const PPPortInfo *p)
+/* --unlock-all: the game-loop hook chain (sbs_frame first when the --sbs-* flags installed it) */
+static void (*g_ua_prev_frame)(void);
+static void ua_frame(void)
 {
-    if (g_ua_prev_reach) g_ua_prev_reach(p);
-    gcb_ua_reach(p);
+    if (g_ua_prev_frame) g_ua_prev_frame();
+    gcb_ua_frame();
 }
 
 int main(int argc, char **argv)
@@ -659,21 +632,20 @@ int main(int argc, char **argv)
         extern void (*race_load_spin_hook)(void);
         race_load_spin_hook = boot_os_spin;
     }
-    if (getenv("PLAYABLE_REACH")) pp_port_reach_hook = dev_reach;   /* development: per-port call counts and first-reach order, printed at the end */
     sbs_start();
-    if (gcb_ua_on) {   /* after sbs_start (which may install its own reach hook): chain it */
-        g_ua_prev_reach = pp_port_reach_hook;
-        pp_port_reach_hook = ua_reach;
+    if (gcb_ua_on) {   /* after sbs_start (which may install its own game-loop hook): chain it */
+        g_ua_prev_frame = boot_game_loop_hook;
+        boot_game_loop_hook = ua_frame;
     }
     int rc = boot_run(&cfg);
     if (rc != 0) { fprintf(stderr, "run: boot failed (%d)\n", rc); return 1; }
-    poll_stubs(boot_os_field());
-    if (list_ports) {   /* shipped-port audit: the dispatch table after the run (boot_install + anything registered later) */
+    if (list_ports) {   /* shipped-port audit: production dispatches nothing by ROM address (the library has no call registry): header only */
         FILE *lf = fopen(list_ports, "w");
         if (!lf) { fprintf(stderr, "run: cannot write %s\n", list_ports); return 1; }
-        int nr = boot_list_ports(lf);
+        fprintf(lf, "# the ROM addresses production dispatches to C code: none (the game library has no call registry; game code calls its functions directly)\n");
+        fprintf(lf, "addr\timage\tname\torigin\ttier\tsource\tshadows\n");
         fclose(lf);
-        out("LISTPORTS %s rows=%d file=%s\n", g_name, nr, list_ports);
+        out("LISTPORTS %s rows=%d file=%s\n", g_name, 0, list_ports);
     }
     if (g_first_own_field == 0xFFFFFFFFu) g_frames_at_own = pp_ld_u32(0x80142AFCu);
     out("PLAYABLE %s first_own_stub_field=%d first_own_stub=0x%08X frames_before=%u\n", g_name,
@@ -685,7 +657,6 @@ int main(int argc, char **argv)
         boot_stats.pi_dmas, boot_stats.res_loads, boot_stats.inflates, boot_os_thread_count(),
         boot_os_stack_high_water(), boot_os_stack_slice(), pp_ld_u32(0x801174B4u), pp_ld_s32(0x8014A110u), pp_ld_s16(0x8014A108u));
     if (cfg.verbose || g_trace) boot_os_dump(stdout);
-    if (getenv("PLAYABLE_REACH")) reach_dump();
     if (g_pak_on)
         for (int p = 0; p < 4; p++) {
             unsigned long r = 0, w = 0; boot_pak_counts(p, &r, &w);

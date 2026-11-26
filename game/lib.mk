@@ -25,7 +25,6 @@ LIB_SRCS := \
   boot/boot_mode.c \
   boot/boot_online.c \
   boot/boot_os.c \
-  boot/boot_overlay.c \
   boot/boot_pak.c \
   boot/boot_pfs.c \
   boot/boot_pfs_rom.c \

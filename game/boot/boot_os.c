@@ -42,8 +42,7 @@ const OSThread *boot_os_power_on_thread(void) { return &g_boot_thread; }   /* na
 static OSThread *g_threads[MAXT + 1];  /* by slot, for the high-water mark */
 
 typedef struct ThreadRuntime {
-    u32 sp, frame_top, frame_rom_sp, entry_sp;
-    const PPPortInfo *port;
+    u32 sp, frame_top, frame_rom_sp;
 } ThreadRuntime;
 static ThreadRuntime g_runtime[MAXT + 1];
 
@@ -58,7 +57,6 @@ static void thread_save(OSThread *t)
     if (t->slot < 0 || t->slot > MAXT) return;
     r = &g_runtime[t->slot];
     r->sp = pp_sp; r->frame_top = pp_frame_top; r->frame_rom_sp = pp_frame_rom_sp;
-    r->port = pp_cur_port; r->entry_sp = pp_cur_entry_sp;
 }
 
 static void thread_load(OSThread *t)
@@ -67,7 +65,6 @@ static void thread_load(OSThread *t)
     if (t->slot < 0 || t->slot > MAXT) return;
     r = &g_runtime[t->slot];
     pp_sp = r->sp; pp_frame_top = r->frame_top; pp_frame_rom_sp = r->frame_rom_sp;
-    pp_cur_port = r->port; pp_cur_entry_sp = r->entry_sp;
 }
 
 /* the first run of a thread: an empty shadow stack in its slice */
@@ -77,7 +74,7 @@ static void thread_start(OSThread *t)
     if (t != &g_boot_thread && PP_STACK_TOP - (u32)t->slot * STACK_SLICE < 0x80802000u) gc_fatal("boot: shadow stack slices exhausted");
     g_threads[t->slot] = t;
     pp_sp = stack_top_of(t);
-    pp_frame_top = 0; pp_frame_rom_sp = 0; pp_cur_port = NULL; pp_cur_entry_sp = 0;
+    pp_frame_top = 0; pp_frame_rom_sp = 0;
 }
 
 /* deepest shadow-stack use of any thread so far (bytes): the scratch starts zeroed, so the lowest non-zero byte of a slice is its

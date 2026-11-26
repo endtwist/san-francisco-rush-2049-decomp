@@ -32,7 +32,7 @@
  *                        timers) lines up. If the host is already LATER than the emulator at an
  *                        entry (it cannot go back), a "LATE k ..." line goes to frames.txt; if the call sequences differ,
  *                        "SYNCLOST k ..." and no further syncing.
- * sbs frame n = the n-th entry of game_loop 0x800FD464 (pp_port_reach_hook). */
+ * sbs frame n = the n-th entry of game_loop 0x800FD464 (boot_game_loop_hook). */
 #ifndef SBS_RUNNER_H
 #define SBS_RUNNER_H
 #include "../sbs/sbs_common.h"
@@ -42,6 +42,9 @@
 #include <dlfcn.h>
 #include <execinfo.h>
 #include <unistd.h>
+#if __has_include("runtime/pp_mem.h")
+#include "runtime/pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
+#endif
 
 static int sbs_on, sbs_in_on, sbs_in_vi;
 static const char *sbs_dir, *sbs_dump_list;
@@ -391,11 +394,11 @@ static void sbs_fault(int sig, siginfo_t *si, void *ctx)
             if (w + 4 <= sbs_w_lo || w >= sbs_w_hi) continue;
             if (emu)
                 fprintf(sbs_watch_f, "W frame=%u field=%u port=%08X %s pc=%lx off=%lx addr=%08X old=%08X\nA addr=%08X now=%08X\n", sbs_n ? sbs_n - 1 : 0, boot_os_field(),
-                        pp_cur_port ? pp_cur_port->addr : 0, pp_cur_port ? pp_cur_port->name : "-", (unsigned long)pc,
+                        0u, "-", (unsigned long)pc,
                         (unsigned long)(pc - base), w | 0x80000000u, olds[i], w | 0x80000000u, now);
             else
                 fprintf(sbs_watch_f, "W frame=%u field=%u port=%08X %s pc=%lx off=%lx addr=%08X old=%08X unemulated\n", sbs_n ? sbs_n - 1 : 0, boot_os_field(),
-                        pp_cur_port ? pp_cur_port->addr : 0, pp_cur_port ? pp_cur_port->name : "-", (unsigned long)pc,
+                        0u, "-", (unsigned long)pc,
                         (unsigned long)(pc - base), w | 0x80000000u, olds[i]);
         }
         sbs_w_last_addr = emu ? 0xFFFFFFFFu : w0;
@@ -411,17 +414,14 @@ static void sbs_rearm(void)
     if (sbs_w_active) sbs_protect(1);
 }
 
-static void sbs_reach(const PPPortInfo *p)
+/* game/boot/boot_spine.c defines it; weak here for a base tree of tools/refactor/gram.py (its run.c includes this file) that has none */
+__attribute__((weak)) void (*boot_game_loop_hook)(void) = 0;
+/* at every entry to game_loop 0x800FD464 (boot_game_loop_hook, game/boot/boot.h): the game calls its functions directly, so game_loop is the
+ * one sync point the runner sees */
+static void sbs_frame(void)
 {
     sbs_rearm();
-    {   /* SBS_RCALLS=A,B,..: log every port entry of those ROM addresses ("CALL addr field n thread") into
-         * frames.txt, the runner's side of the emulator's SBS_CALLS (diagnostics) */
-        static uint32_t rc[16]; static int nrc = -1;
-        if (nrc < 0) { nrc = 0; const char *e = getenv("SBS_RCALLS"); while (e && *e && nrc < 16) { rc[nrc++] = (uint32_t)strtoul(e, (char **)&e, 16); if (*e == ',') e++; else break; } }
-        for (int i = 0; i < nrc; i++) if (rc[i] == p->addr && sbs_frames_f) { fprintf(sbs_frames_f, "CALL %08X %u %u %08X\n", p->addr, boot_os_field(), sbs_n, pp_ld_u32(0x8002C3E0u)); break; }
-    }
-    sbs_sync_point(p->addr);
-    if (p->addr != 0x800FD464u) return;
+    sbs_sync_point(0x800FD464u);
     uint32_t n = sbs_n;
     uint32_t st = pp_ld_u32(0x801174B4u);
     if (sbs_frames_f) {
@@ -534,7 +534,7 @@ static void sbs_start(void)
         sa.sa_sigaction = sbs_fault; sa.sa_flags = SA_SIGINFO;
         sigaction(SIGBUS, &sa, NULL); sigaction(SIGSEGV, &sa, NULL);
     }
-    pp_port_reach_hook = sbs_reach;
+    boot_game_loop_hook = sbs_frame;
     if (sbs_sync) {
         const char *g = getenv("SBS_AI_EMU");
         if (!g || g[0] != '0') {
