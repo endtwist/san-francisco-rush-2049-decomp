@@ -51,9 +51,9 @@ void pp_res_load(s32 index)
             else
                 (void)bsp_inflate((u32)res_rom_addr[type], block, 1);
         }
+        if (nat_res_is_bytes((int)type))
+            (void)nat_res_bytes_attach((int)index, (int)type, method, destination, nat_heap_block_size(block));   /* the MusyX data: the decoded file is the block's bytes */
     }
-    if (nat_res_is_bytes((int)type))
-        (void)nat_res_bytes_attach((int)index, (int)type, method, destination, nat_heap_block_size(nat_map_host(destination)));   /* the MusyX data: the decoded file is the block's bytes */
     if (type >= 38 && type < 54)
         nat_font_forget(destination, nat_heap_block_size(nat_map_host(destination)));     /* a font block holds new bytes: its metrics objects are made again */
     slot->f0 = 1;
