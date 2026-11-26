@@ -3,7 +3,14 @@ shows (no session earns an unlock). The state is the circuit session's own post-
 (pt_circuit, results screen: fonts, language tables, name tables, boxes), with the player's new_flag set and the unlock flags of the items the
 seed earns set in unlock_* while the snapshot old_unlock_* keeps the image's flags (an item is new when its flag is set now and was clear
 before, as unlocks_msg_update records them). The results box of the player is closed (handle 0), as before the message box opens.
-Entry only; the reference records the result (seed_cases.py)."""
+Entry only; the reference records the result (seed_cases.py).
+
+Regenerate (the cases derive from the ROM and stay out of git). REF is the reference export that `tools/native/diffcheck --perturb`
+makes (<DC_BUILD>/ref-<rev>/game); DC_CASES the recorded sessions (default /tmp/native-merge3/cases); DC_SESSION_IMAGES the session
+reference images (default /private/tmp/native-run-model/dumps, model_pointer_check.py --make-images). DC_SESSION_IMAGES must hold pt_circuit/f_014622_02000000.rdram.gz; the default 5 s limit drops the large seeds.
+    DC_CASES=... DC_BUILD=... GC_BUILD_DIR=... RUSH_RESOURCES=Rush2049-Mac/Resources python3 tools/native/targeted/seed_cases.py -t 30 \
+        --cases OUT --ref-tree REF --dc-tree game --tree game --fn unlocks_msg_draw --spec tools/native/targeted/s2x2a_unlocks_msg_draw.py --build BUILD
+writes OUT/targeted/80103D28.dcc; diffcheck reads it once OUT/targeted is linked into DC_CASES."""
 import gzip
 import struct
 import s2x2a_lib as L

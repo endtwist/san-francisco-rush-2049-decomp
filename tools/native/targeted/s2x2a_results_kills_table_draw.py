@@ -4,7 +4,14 @@ results_standings_battle_draw call of the pt_battle2p session (players, names, f
 data segment from the battle session's reference image, and a kill matrix the two players can have scored (score_grid[scorer][victim]: kills
 of the other player add 1, a self-kill adds -1 on the diagonal; each player's kill count CarData.pl_kills is the row total, as battle_hit_event
 and the scoreboard keep them).
-Entry only; the reference records the result (seed_cases.py)."""
+Entry only; the reference records the result (seed_cases.py).
+
+Regenerate (the cases derive from the ROM and stay out of git). REF is the reference export that `tools/native/diffcheck --perturb`
+makes (<DC_BUILD>/ref-<rev>/game); DC_CASES the recorded sessions (default /tmp/native-merge3/cases); DC_SESSION_IMAGES the session
+reference images (default /private/tmp/native-run-model/dumps, model_pointer_check.py --make-images). DC_CASES must hold the pt_battle2p recordings (results_standings_battle_draw 0x80101904); DC_SESSION_IMAGES the battle images.
+    DC_CASES=... DC_BUILD=... GC_BUILD_DIR=... RUSH_RESOURCES=Rush2049-Mac/Resources python3 tools/native/targeted/seed_cases.py \
+        --cases OUT --ref-tree REF --dc-tree game --tree game --fn results_kills_table_draw --spec tools/native/targeted/s2x2a_results_kills_table_draw.py --build BUILD
+writes OUT/targeted/80102980.dcc; diffcheck reads it once OUT/targeted is linked into DC_CASES."""
 import s2x2a_lib as L
 
 TEMPLATE = {'addr': 0x80102980, 'sym': b'game/frontend/fe10_ptu.c', 'ret': 'v', 'sp': 0x8081A000}
