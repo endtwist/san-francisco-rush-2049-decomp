@@ -19,4 +19,19 @@ static inline void dc_text_prepare(void)
     dc_texture_banks_prepare();
     dc_text_pages_view();
 }
+
+/* a screen callback that changes the font (font_size_set, text_font_set) and draws with it: those two are answered (the answered loader brings the font in as the
+ * recorded words of its block), so the font tables, the bank and the glyph page textures are made again from those words after each of them (dc_answer_hook,
+ * dc_main.c), as dc_text_prepare made them for the font of the entry */
+extern void (*dc_answer_hook)(u32 addr);
+static void dc_text_font_answered_(u32 addr)
+{
+    if (addr == 0x800B4200u || addr == 0x800B42F0u)     /* text_font_set, font_size_set */
+        dc_text_prepare();
+}
+static inline void dc_text_prepare_after_font_answers(void)
+{
+    dc_text_prepare();
+    dc_answer_hook = dc_text_font_answered_;
+}
 #endif
