@@ -535,7 +535,7 @@ static void fe_md_panel(s32 p)
             style(*cursor == 1 ? 0x16 : 1);
             y = (s16)anchor_y;
             put(name_x, y, text);
-            text = (const u8 *)nat_map_host(NAT_AT(ui_word_table, (s32)*pad));
+            text = NAT_AT(ui_word_table, (s32)*pad);
             put(value_x, y, text);
         } else if (row == 2) {
             s32 b = *status;
@@ -923,7 +923,7 @@ static void fe_md_car_panel(s32 p)
                 style(NAT_AT(car_row, p) == 1 ? 0x16 : 1);
                 yy = (s16)anchor_y;
                 put(name_x, yy, menu_str(0x2A, row));
-                line_text = (const u8 *)nat_map_host(NAT_AT(ui_word_table, (s32)*pad));
+                line_text = NAT_AT(ui_word_table, (s32)*pad);
                 put(value_left_x, yy, line_text);
             } else if (row == 2) {
                 s32 b = *status;

@@ -9747,7 +9747,7 @@ extern audio_t audio;
 extern u32 cb_frame;
 extern u8 ui_fill_rgb[3];
 extern ui_fill_alpha_t ui_fill_alpha;
-extern u32 ui_word_table[4];
+extern u8 *ui_word_table[4];
 extern pak_t pak;
 extern rumble_t rumble;
 extern u16 rumble_patterns[10];

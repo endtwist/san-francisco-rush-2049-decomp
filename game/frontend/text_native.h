@@ -49,6 +49,6 @@ void pp_ui_draw_flags_set(u32 mask);
 void pp_ui_draw_flags_clear(u32 mask);
 void pp_ui_draw_mode_set(s32 mode);
 void pp_ui_palette_set(const u8 *img, s32 mode, s32 pal, s32 bank);
-void pp_ui_palette_fade_set(void);   /* the palette call of the fade colour (its prim colour is ui_fill_rgb + ui_fill_alpha.fill_alpha, its env colour ui_word_table[0]) */
+void pp_ui_palette_fade_set(void);   /* the palette call of the fade colour (its prim colour is ui_fill_rgb + ui_fill_alpha.fill_alpha, its env colour the bytes after it, the first word of ui_word_table: ui_palette_set.c) */
 
 #endif
