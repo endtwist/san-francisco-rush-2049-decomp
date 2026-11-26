@@ -14,8 +14,7 @@
  * Native: the stream record is the ghost block of the bind (ghost_binds[player].slot -> entry -> image -> header, GhostHeader: loaded is the mode,
  * tick_len the tick length, offset the stream buffer, head the position, tail the length), the car is cars[player] (its control words steer, gas,
  * mainin_brake, mainin_gear and the two button bytes) and game_car[player]. dt_out is the float the caller owns. A bind with no entry, image or block is
- * a record of zero bytes: mode 0, nothing to do. The stream buffer is the samples block of the ghost (a heap payload without a native object): its
- * bytes are read and written through the state word that holds them.
+ * a record of zero bytes: mode 0, nothing to do. The stream buffer is the samples block of the ghost: three planes of tail bytes at rec->offset.
  */
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
@@ -46,21 +45,15 @@ static GhostHeader *stream_record(const PakEntrySlot *bind)
     return ghost_header(entry);
 }
 
-/* byte i of the stream buffer (big-endian state word, byte 0 the high byte) */
+/* byte i of the stream buffer */
 static u8 stream_get(const GhostHeader *rec, u32 i)
 {
-    u32 a = nat_map_n64(rec->offset) + i;
-
-    return (u8)(nat_peek_u32(a & ~3u) >> (24 - 8 * (a & 3u)));
+    return ((const u8 *)rec->offset)[i];
 }
 
 static void stream_put(const GhostHeader *rec, u32 i, u8 v)
 {
-    u32 a = nat_map_n64(rec->offset) + i;
-    u32 shift = 24 - 8 * (a & 3u);
-    u32 w = nat_peek_u32(a & ~3u);
-
-    nat_poke_u32(a & ~3u, (w & ~(0xFFu << shift)) | ((u32)v << shift));
+    ((u8 *)rec->offset)[i] = v;
 }
 
 s32 race_replay_step(s32 player, f32 *dt_out)
