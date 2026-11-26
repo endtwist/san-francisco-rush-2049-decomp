@@ -649,6 +649,15 @@ int gcb_hle_build_ex(void *snap, uint32_t task, uint8_t **out, size_t *len, void
     if (blend) *blend = NULL;
     *out = NULL; *len = 0;
     if (!s) return 0;
+    /* The store holds only the pages of the frame of the task it was recorded with. The caller's task comes from an earlier probe: when the
+     * boot thread recorded the next frame in between, `task` is the other gfx task, whose display list is not in this store (it reads as
+     * zeros: an empty, black frame). The frame is built from the store's own task. */
+    if (task != s->task) {
+        static long nswap;   /* debug: RUSH_HLE_DEBUG=1 counts the builds whose probe named the other task */
+        if (getenv("RUSH_HLE_DEBUG") && (++nswap < 4 || nswap % 25 == 0))
+            fprintf(stderr, "[hle] build %ld: probe named task %08x, the snapshot holds task %08x's frame\n", nswap, task, s->task);
+    }
+    task = s->task;
     uint32_t dl, ds;
     rdl_task_dl(s->mem, task, &dl, &ds, NULL, NULL);
     RdlParams p; memset(&p, 0, sizeof p);

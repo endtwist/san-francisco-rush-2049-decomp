@@ -494,6 +494,7 @@ fc_edges_t fc_edges[68];
 u8 venue_stride[8];
 ObjectModel object_models[122];
 MovcollRec movcoll_recs[11];
+AngleVec venue_static_spin[6];
 StaticPtrs venue_static_state;
 u32 coin_color_special;
 u32 coin_color_normal;
@@ -1646,8 +1647,8 @@ s8 title_choice;
 u8 title_pak_count;
 BlitDescriptor title_blit;
 Blit *title_music;
-u8 car_select_text[645];
-u8 cir_text[407];
+u8 car_select_text[668];
+u8 cir_text[384];
 u8 version_format[12];
 u8 mode_name_strings[96];
 u8 mode_select_text[16];
@@ -61185,7 +61186,7 @@ const NatRoot nat_roots[] = {
     RAW(76709,80117518,24),
     { "object_models", (void *)object_models, 0x80117530u, 122, 48, sizeof(ObjectModel), 168, 0, 0 },
     { "movcoll_recs", (void *)movcoll_recs, 0x80118C10u, 11, 32, sizeof(MovcollRec), 639, 0, 0 },
-    RAW(76733,80118D70,48),
+    { "venue_static_spin", (void *)venue_static_spin, 0x80118D70u, 6, 12, sizeof(AngleVec), 622, 0, 0 },
     { "venue_static_state", (void *)&venue_static_state, 0x80118DDCu, 1, 44, sizeof(StaticPtrs), 695, 0, 0 },
     RAW(76781,80118E08,12),
     { "coin_color_special", (void *)&coin_color_special, 0x80118E14u, 1, 4, 4, -1, 5, 4 },
@@ -64580,8 +64581,8 @@ const NatRoot nat_roots[] = {
     RAW(1723809,803B83A1,3),
     { "title_blit", (void *)&title_blit, 0x803B83A4u, 1, 36, sizeof(BlitDescriptor), 721, 0, 0 },
     { "title_music", (void *)&title_music, 0x803B83C8u, 1, 4, sizeof(void *), -1, 10, 4 },
-    { "car_select_text", (void *)car_select_text, 0x803B83CCu, 645, 1, 1, -1, 1, 1 },
-    { "cir_text", (void *)cir_text, 0x803B8651u, 407, 1, 1, -1, 1, 1 },
+    { "car_select_text", (void *)car_select_text, 0x803B83CCu, 668, 1, 1, -1, 1, 1 },
+    { "cir_text", (void *)cir_text, 0x803B8668u, 384, 1, 1, -1, 1, 1 },
     { "version_format", (void *)version_format, 0x803B87E8u, 12, 1, 1, -1, 1, 1 },
     TEXT_ROOT(mode_name_strings, 803B87F4, 96),
     { "mode_select_text", (void *)mode_select_text, 0x803B8854u, 16, 1, 1, -1, 1, 1 },

@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include "native/nat_bounds.h"
 #include "native/nat_heap.h"
+#include "native/nat_bridge.h"
 #include "native/nat_profile_blk.h"
 #include "native/nat_track_b6.h"
 #include "native/loaders/nl_objs.h"
@@ -320,7 +321,8 @@ void fe_track_screen_objects(void)
 
 /* The venue blocks that are live: a host buffer for each block the game heap handed out (the display list and vertex data are output, not state: the
  * buffer is registered at the block's N64 address). A buffer lives as long as its block: when the heap frees the block (fe_track_cleanup frees them with
- * heap_free_locked) the entry leaves the address map and the buffer is released. Six venues and the heading have two blocks each. */
+ * heap_free_locked) the entry leaves the address map and the buffer is released. Six venues and the heading have two blocks each. The display list
+ * (GfxCmd) and the vertices (VtxRec) are typed: the renderer reads them as the RSP would, big-endian, through nat_bridge_out_add. */
 #define VENUE_BLOCKS 14
 static struct {
     u32 n64;
@@ -335,14 +337,16 @@ static void venue_blocks_forget(u32 addr, u32 size)
     for (i = 0; i < VENUE_BLOCKS; i++) {
         if (venue_blocks[i].host != NULL && venue_blocks[i].n64 >= addr && venue_blocks[i].n64 - addr < size) {
             nat_foreign_remove(venue_blocks[i].host);
+            nat_bridge_out_remove(venue_blocks[i].host);
             free(venue_blocks[i].host);
             venue_blocks[i].host = NULL;
         }
     }
 }
 
-/* a host buffer for the block the game heap handed out at n64, registered at that address until the block is freed */
-static u8 *block_new(u32 n64, u32 size)
+/* a host buffer for the block the game heap handed out at n64, registered at that address until the block is freed; from byte rec_off on it holds
+ * records of `kind` (NAT_BRIDGE_OUT_CMDS or NAT_BRIDGE_OUT_VTX) */
+static u8 *block_new(u32 n64, u32 size, u32 rec_off, s32 kind)
 {
     static int hook_added;
     u8 *host = (u8 *)calloc(1, size);
@@ -359,18 +363,20 @@ static u8 *block_new(u32 n64, u32 size)
     venue_blocks[i].n64 = n64;
     venue_blocks[i].host = host;
     nat_foreign_add(n64, size, host, size, 0, 0, "track venue block");
+    nat_bridge_out_add(n64, host, size, rec_off, kind);
     return host;
 }
 
 /* a block of `size` bytes (and 7 to align) from the game heap: the block's host buffer, and the buffer at the next 8-byte boundary of its N64 address */
-static u8 *heap_block(u32 size, u8 **aligned)
+static u8 *heap_block(u32 size, u8 **aligned, s32 kind)
 {
-    u32 n64;
+    u32 n64, rec_off;
     u8 *host;
 
     n64 = pp_heap_alloc(NULL, size + 7);
-    host = block_new(n64, size + 7);
-    *aligned = host + (((n64 + 7u) & ~7u) - n64);
+    rec_off = ((n64 + 7u) & ~7u) - n64;
+    host = block_new(n64, size + 7, rec_off, kind);
+    *aligned = host + rec_off;
     return host;
 }
 
@@ -680,13 +686,13 @@ void fe_track_venue_models(void)
                     level = model_level(record);
                     level_save(&NAT_AT(track_level_saves, track_index), level);
                     size = ((u32)fe_ovl.track_select_vertex_rows << 6) + 0x40;
-                    raw = heap_block(size, &aligned);
+                    raw = heap_block(size, &aligned, NAT_BRIDGE_OUT_VTX);
                     v = track_index;
                     NAT_AT(track_vertex_src, v) = raw;
                     NAT_AT(track_venue_dl, v).verts = (VtxRec *)aligned;
                     vertices = (VtxRec *)aligned;
                     size = (u32)fe_ovl.track_select_vertex_rows * 40u + 0x38;
-                    raw = heap_block(size, &aligned);
+                    raw = heap_block(size, &aligned, NAT_BRIDGE_OUT_CMDS);
                     v = track_index;
                     NAT_AT(track_dl_src, v) = raw;
                     dl = (GfxCmd *)aligned;
@@ -731,10 +737,10 @@ void fe_track_venue_models(void)
             u8 *raw, *aligned;
             u32 rows = (u32)fe_ovl.track_select_vertex_rows;
 
-            raw = heap_block((rows << 6) + 0x40, &aligned);
+            raw = heap_block((rows << 6) + 0x40, &aligned, NAT_BRIDGE_OUT_VTX);
             track_vertex_block = (VtxRec *)raw;
             NAT_AT(track_venue_dl, STATE_HEADING).verts = (VtxRec *)aligned;
-            raw = heap_block(rows * 5u * 8u + 0x38, &aligned);
+            raw = heap_block(rows * 5u * 8u + 0x38, &aligned, NAT_BRIDGE_OUT_CMDS);
             track_dl_block = raw;
             NAT_AT(track_venue_dl, STATE_HEADING).dl = (GfxCmd *)aligned;
         }
