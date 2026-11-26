@@ -1,0 +1,145 @@
+# tools/native/dead_functions.tsv -- ROM functions that never run: no call, no pointer and no runtime entry (references/hidden-and-cut-content.md classes a and e).
+# Not ported; they leave the conversion counts. Evidence per row: a scan of every code image (static, game, ovl1, ovl2: jal / j targets, lui-pair
+# constants, aligned data words equal to the address; images of tools/coverage/deadcode/images.py), entered_calls 0 in tools/coverage/data/levels.tsv
+# over the 22 sessions, no row in tools/native/callgraph_dynamic.tsv. Class e: the only references are calls from other rows of this table (a closed set).
+addr	name	image	bytes	class	code	evidence
+0x8008A6FC	pak_lock_init	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic; nothing in game/ calls it: the name appears in save/pak_lock.c pp_pak_lock_init (the inline init of pak_lock 0x8008A704)
+0x8008A774	pak_lock_release	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic; nothing in game/ calls it: the name appears in the header of save/rumble_thread_main.c only
+0x8008AE10	func_8008AE10	game	28	a	7 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8008AE2C	func_8008AE2C	game	28	a	7 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8008AE48	func_8008AE48	game	28	a	7 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8008AE64	func_8008AE64	game	40	a	10 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8008B3F4	inv_sqrt_clamped	game	48	a	12 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic; nothing in game/ calls it: the name appears in camera/gfx_lookat_build.c pp_inv_sqrt_clamped (a static helper of gfx_lookat_build 0x8009C5E0, which does not call this address)
+0x8008D084	func_8008D084	game	20	a	5 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8008D098	func_8008D098	game	24	a	6 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8008D0B0	func_8008D0B0	game	16	a	4 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8008FFB8	func_8008FFB8	game	24	a	6 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80091AF0	func_80091AF0	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80091AF8	func_80091AF8	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80091BFC	func_80091BFC	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80092BF4	func_80092BF4	game	100	a	25 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8009309C	func_8009309C	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800953B4	func_800953B4	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800953BC	func_800953BC	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800953C4	func_800953C4	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800954A0	func_800954A0	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8009715C	func_8009715C	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800972BC	func_800972BC	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8009768C	func_8009768C	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80097AC4	func_80097AC4	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80097ACC	func_80097ACC	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80097AD4	func_80097AD4	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80097ADC	func_80097ADC	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80097AE4	func_80097AE4	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80097AEC	func_80097AEC	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80097AF4	func_80097AF4	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80097C98	func_80097C98	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800986D4	func_800986D4	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800986DC	clock_elapsed_scaled	game	52	a	13 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic; nothing in game/ calls it: the name appears in audio/snd_priority_calc.c (a static helper; snd_priority_calc does not call this address)
+0x80098860	func_80098860	game	12	a	3 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8009886C	func_8009886C	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80098ADC	func_80098ADC	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8009EBB8	func_8009EBB8	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A0F64	func_800A0F64	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A13C4	func_800A13C4	game	36	a	9 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A2D44	func_800A2D44	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A3598	func_800A3598	game	36	a	9 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A35EC	func_800A35EC	game	12	a	3 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A371C	func_800A371C	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A44D0	func_800A44D0	game	12	a	3 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A44DC	func_800A44DC	game	12	a	3 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A46CC	func_800A46CC	game	112	a	28 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A48BC	func_800A48BC	game	12	a	3 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A4B40	func_800A4B40	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A4CA8	func_800A4CA8	game	16	a	4 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A4E50	func_800A4E50	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A5014	func_800A5014	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A54FC	func_800A54FC	game	28	a	7 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A5518	func_800A5518	game	36	a	9 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A553C	func_800A553C	game	36	a	9 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A5BB0	func_800A5BB0	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A73FC	func_800A73FC	game	44	a	11 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A7830	func_800A7830	game	44	a	11 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A785C	func_800A785C	game	40	a	10 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A7884	func_800A7884	game	44	a	11 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A78B0	func_800A78B0	game	12	a	3 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A79DC	func_800A79DC	game	24	a	6 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A8D8C	func_800A8D8C	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A8D94	func_800A8D94	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800A99C0	func_800A99C0	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800AA44C	func_800AA44C	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800AAB34	func_800AAB34	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800AF064	func_800AF064	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800AFB28	func_800AFB28	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800AFB30	skid_mark_alloc	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic; nothing in game/ calls it: the name appears in physics/skid_segment_update.c (a static helper of the same name; the ROM function here is an empty stub)
+0x800B08DC	func_800B08DC	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B08E4	func_800B08E4	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B08EC	func_800B08EC	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B08F4	func_800B08F4	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B3D0C	func_800B3D0C	game	12	a	3 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8002506C	func_8002506C	static	64	e	16 instructions	referenced only by dead rows: func_800252AC lui-pair at 0x80025468; 0 entered calls; not in callgraph_dynamic
+0x800250AC	func_800250AC	static	68	e	17 instructions	referenced only by dead rows: func_80025C68 jal at 0x80025cd4; 0 entered calls; not in callgraph_dynamic
+0x800250F0	func_800250F0	static	48	e	12 instructions	referenced only by dead rows: func_800252AC jal at 0x80025438, func_800254D4 jal at 0x80025554, func_80025670 jal at 0x800256ac, func_800259A8 jal at 0x800259e4; 0 entered calls; not in callgraph_dynamic
+0x80025120	func_80025120	static	48	e	12 instructions	referenced only by dead rows: func_800252AC jal at 0x800254a4, func_800254D4 jal at 0x8002557c, func_80025670 jal at 0x80025728, func_800259A8 jal at 0x80025a88; 0 entered calls; not in callgraph_dynamic
+0x80025150	func_80025150	static	44	e	11 instructions	referenced only by dead rows: func_8002574C jal at 0x80025790; 0 entered calls; not in callgraph_dynamic
+0x800251A8	func_800251A8	static	188	e	47 instructions	referenced only by dead rows: func_800252AC jal at 0x800254ac; 0 entered calls; not in callgraph_dynamic
+0x80025264	func_80025264	static	72	e	18 instructions	referenced only by dead rows: func_80025594 jal at 0x800255b8, func_800255F0 jal at 0x80025610, func_80025670 jal at 0x80025698, func_800259A8 jal at 0x800259d0; 0 entered calls; not in callgraph_dynamic
+0x800254D4	func_800254D4	static	192	e	48 instructions	referenced only by dead rows: func_80025594 jal at 0x800255cc, func_80025DC0 jal at 0x80025dd8; 0 entered calls; not in callgraph_dynamic
+0x80025594	func_80025594	static	92	a	23 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80025670	func_80025670	static	220	a	55 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8002574C	func_8002574C	static	604	e	151 instructions	referenced only by dead rows: func_80025C68 lui-pair at 0x80025d40; 0 entered calls; not in callgraph_dynamic
+0x800259A8	func_800259A8	static	268	a	67 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80025C68	func_80025C68	static	284	a	71 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80025D84	func_80025D84	static	60	e	15 instructions	referenced only by dead rows: func_80025DC0 jal at 0x80025df0; 0 entered calls; not in callgraph_dynamic
+0x80025DC0	func_80025DC0	static	240	a	60 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80025EB0	func_80025EB0	static	196	e	49 instructions	referenced only by dead rows: func_800252AC jal at 0x80025484, func_80025C68 jal at 0x80025cb4; 0 entered calls; not in callgraph_dynamic
+0x800262BC	func_800262BC	static	108	e	27 instructions	referenced only by dead rows: func_80024FD4 jal at 0x80025034; 0 entered calls; not in callgraph_dynamic
+0x80026328	func_80026328	static	32	e	8 instructions	referenced only by dead rows: func_8002574C jal at 0x80025870; 0 entered calls; not in callgraph_dynamic
+0x80026348	func_80026348	static	24	e	6 instructions	referenced only by dead rows: func_800254D4 jal at 0x80025560, func_8002574C jal at 0x800258bc; 0 entered calls; not in callgraph_dynamic
+0x80094A44	func_80094A44	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80094A4C	func_80094A4C	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80095154	sound_volume_helper	game	68	a	17 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80095198	clock_deadline_passed	game	72	a	18 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800957F8	func_800957F8	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8009591C	func_8009591C	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80095CE8	func_80095CE8	game	12	a	3 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80095CF4	heap_lock_take	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80095CFC	heap_lock_release	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80095EB8	func_80095EB8	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800960CC	heap_free_with_lock	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic; nothing in game/ calls it: the name appears in audio/voices_shutdown.c (a static helper of the same name; the ROM function here is an empty stub)
+0x80097468	heap_resolve_arg	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B0618	func_800B0618	game	84	a	21 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B0F60	scene_node_sound_set	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B1F28	func_800B1F28	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B23E0	func_800B23E0	game	268	a	67 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B2818	func_800B2818	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B2820	func_800B2820	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B3584	func_800B3584	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B45B4	func_800B45B4	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B4720	profile_option_primary_set	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x8008A6D0	sync_release_video	game	44	a	11 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B4728	profile_option_secondary_set	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B4730	profile_option_fallback_set	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B4AE8	profile_option_primary_get	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B4AF0	profile_option_secondary_get	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B4AF8	profile_option_fallback_get	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800B59E8	func_800B59E8	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800E7C2C	func_800E7C2C	game	216	a	54 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800E7D04	heap_region_init	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic; nothing in game/ calls it: the name appears in memory/heap_system_init.c (a static helper of the same name; the ROM function here is an empty stub)
+0x800F68A4	func_800F68A4	game	132	a	33 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800F73FC	audio_update_b	game	76	a	19 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800F7E70	audio_update_c	game	64	a	16 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800F874C	func_800F874C	game	8	a	empty: returns at once	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80024FD4	func_80024FD4	static	152	e	38 instructions	referenced only by dead rows: func_8002574C lui-pair at 0x8002585c; 0 entered calls; not in callgraph_dynamic
+0x8002517C	func_8002517C	static	44	e	11 instructions	referenced only by dead rows: func_8002574C jal at 0x8002596c; 0 entered calls; not in callgraph_dynamic
+0x800252AC	func_800252AC	static	552	a	138 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800255F0	func_800255F0	static	128	a	32 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80025AB4	func_80025AB4	static	436	a	109 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x80025F74	func_80025F74	static	840	e	210 instructions	referenced only by dead rows: func_8002574C jal at 0x800257d8; 0 entered calls; not in callgraph_dynamic
+0x80026360	func_80026360	static	504	e	126 instructions	referenced only by dead rows: func_80026558 jal at 0x80026608; 0 entered calls; not in callgraph_dynamic
+0x80026558	func_80026558	static	232	e	58 instructions	referenced only by dead rows: func_80026640 jal at 0x800268b4, func_800268D0 jal at 0x80027798; 0 entered calls; not in callgraph_dynamic
+0x80026640	func_80026640	static	656	a	164 instructions	no jal/j target, no lui-pair constant, no data word equals its address; 0 entered calls; not in callgraph_dynamic
+0x800268D0	func_800268D0	static	3840	e	960 instructions	referenced only by dead rows: func_80025F74 jal at 0x80026144; 0 entered calls; not in callgraph_dynamic
+0x800277D0	func_800277D0	static	236	e	59 instructions	referenced only by dead rows: func_80026558 jal at 0x800265b8; 0 entered calls; not in callgraph_dynamic
+0x800278C4	func_800278C4	static	180	e	45 instructions	referenced only by dead rows: func_80026558 jal at 0x800265cc; 0 entered calls; not in callgraph_dynamic
+0x80027B44	func_80027B44	static	652	e	163 instructions	referenced only by dead rows: func_80026360 jal at 0x8002652c; 0 entered calls; not in callgraph_dynamic
