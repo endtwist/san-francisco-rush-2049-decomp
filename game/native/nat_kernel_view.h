@@ -34,6 +34,10 @@ void nat_hw_vi_context(const void *context, uint16_t *state, uint16_t *retrace_c
                        OSMesgQueue **msgq, OSMesg *msg);
 extern uint64_t nat_os_clock_rate;
 
+/* nat_platform.c, for the differential harness, which keeps thread records of a recorded state that no host thread runs: records-only mode (a message wakes a
+ * parked record, nothing is dispatched, no call blocks) and a record parked on a queue */
+void nat_kernel_records_only(int on);
+void nat_kernel_park_record(OSThread *t, OSMesgQueue *mq);
 /* nat_platform.c: p points into the host stack of a thread (a local of the code it runs): the original has such an object on its N64 stack */
 int nat_kernel_on_stack(const void *p);
 
@@ -49,6 +53,7 @@ enum { BOOT_KT_IDLE, BOOT_KT_MAIN, BOOT_KT_LOADER, BOOT_KT_SIM, BOOT_KT_GAME, BO
 OSThread *boot_spine_thread_object(int which);
 OSMesgQueue *boot_spine_decomp_lock_object(void);
 int boot_spine_decomp_lock_made(void);                  /* the original's flag at 0x8002B030 (u8) */
+void boot_spine_decomp_lock_restore(int made, int32_t valid, OSMesg token);   /* the harness: the lock as a recorded image has it */
 /* track/frame_task_submit.c: the RDP output size record a graphics task points at (the original's 0x80084A50) */
 const void *frame_task_rdp_size_object(void);
 /* boot/boot_os.c: the power-on context (no OSThread of the original) */
