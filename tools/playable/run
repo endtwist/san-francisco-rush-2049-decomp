@@ -17,6 +17,7 @@ gc_tree_claim "$GCB"
 OUT="$GCB/playable"; mkdir -p "$OUT"
 make -s -C "$GC_PROD" lib GC_BUILD_DIR="$GCB" >/dev/null
 CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -Wall -Wno-unused-function $GC_RT_IFLAGS -I$GC/core -I$GC/boot -I$GC"
+[ -n "$PP_CALLREC" ] && CF="$CF -DPP_CALLREC=1"   # the recorder build: core.c (compiled here) reports the gc_* accesses too
 # the native state (game/native) is part of the production library since the switch: the runner links it from libgamecore_ported.a.
 # GC_NATIVE turns on the G-ram adapter of run.c (--native-image)
 # the kernel and the devices (game/native/nat_platform.c, nat_hw.c) are linked here, not in the library: a program that links the host core's
