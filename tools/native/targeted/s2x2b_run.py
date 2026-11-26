@@ -27,4 +27,4 @@ for k in range(n):
         cmd.append('--merge')
     r = subprocess.run(cmd, capture_output=True, text=True, env=env)
     last = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith('seed_cases:') or l.startswith('  REFREAL')]
-    print('%2d/%d %s rc=%d %s' % (k + 1, n, m.IMAGES[k].split('dumps/')[-1], r.returncode, ' | '.join(x.strip()[:220] for x in last)), flush=True)
+    print('%2d/%d %s rc=%d %s' % (k + 1, n, str(m.IMAGES[k]).split('dumps/')[-1], r.returncode, ' | '.join(x.strip()[:220] for x in last)), flush=True)
