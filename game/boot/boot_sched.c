@@ -95,7 +95,8 @@ static OSMesg kind_message(u32 kind) { return (OSMesg)(uintptr_t)kind; }
 /* the thread the scheduler runs: its entry takes the scheduler record */
 static void scheduler_entry(void *sc) { bs_main((OSSched *)sc); }
 
-/* ROM: 0x800005D4 osScAddClient: links the client at the head of the scheduler's client list and gives it the queue its retrace messages go to
+/* ROM: 0x800005D4 osScAddClient
+ * Links the client at the head of the scheduler's client list and gives it the queue its retrace messages go to
  * (the ROM masks interrupts around the three stores; a thread switch cannot happen inside them) */
 void osScAddClient(OSSched *sc, OSScClient *client, OSMesgQueue *queue)
 {
@@ -104,7 +105,8 @@ void osScAddClient(OSSched *sc, OSScClient *client, OSMesgQueue *queue)
     sc->client_list = client;
 }
 
-/* ROM: 0x80000450 osCreateScheduler (sc, stack, priority, viModeIndex u8, numFields u8): the stack is the host thread's own */
+/* ROM: 0x80000450 osCreateScheduler
+ * (sc, stack, priority, viModeIndex u8, numFields u8): the stack is the host thread's own */
 void bs_create_scheduler(OSSched *sc, void *stack, s32 pri, u32 mode, u32 fields)
 {
     taskcount = 0;
