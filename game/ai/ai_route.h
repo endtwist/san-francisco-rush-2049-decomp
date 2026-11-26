@@ -28,17 +28,11 @@ static inline NlRoutePt8 ai_route_point(s32 path, s32 index)
     return *route_list_point(path, index);
 }
 
-/* the point count path `path` has reached at checkpoint row `c`: second_point_rest[1..3] for paths 0 to 2, then the row's index member, which follows them */
-_Static_assert(offsetof(Checkpoint, index) == offsetof(Checkpoint, second_point_rest) + 4 * sizeof(s16), "Checkpoint.index follows raw_2E");
+/* the point index path `path` has reached at checkpoint row `c`: the row's first point of that path (first_point, first_point_alt[0..2]); the original
+ * reads it at the row record + 48 + 2 * path, its rows counted from cp_hdr, 12 bytes before checkpoints[] */
 static inline s16 ai_checkpoint_reach(const Checkpoint *c, s32 path)
 {
-    switch (path) {
-    case 0: return c->second_point_rest[1];
-    case 1: return c->second_point_rest[2];
-    case 2: return c->second_point_rest[3];
-    case 3: return c->index;
-    }
-    __builtin_trap();
+    return cp_first_point(c, path);
 }
 
 /* the entries of ai_path_consts (the float constants of the AI) */
