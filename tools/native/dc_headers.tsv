@@ -109,6 +109,7 @@ game/race/respawn.c	dc-direct: 0x800C4200=game/camera/trk_surface_probe.c
 game/race/rf_quad.c	dc-direct: 0x8008C074=render/poly_record_set.c, 0x8008C768=math/atan2f.c, 0x8008B3C8=math/vec3_length.c, 0x8008C544=math/vec3_mul_mat3_signed.c
 game/race/rf_sound.c	dc-direct: 0x80091C04=audio/snd_free.c, 0x80091CA4=audio/snd_params_set.c, 0x80091E5C=audio/snd_volume_set.c, 0x80092360=audio/snd_play.c
 game/race/sim_step.c	dc-direct: 0x800E5D64=race/replay.c, 0x800CED3C=physics/pa_phase_a_tail.c, 0x800E681C=input/car_controls.c, 0x800E5C9C=physics/car_auto_clutch.c, 0x800C3578=modes/stunt_abort.c, 0x800C54F0=cars/car_respawn_start.c,
+game/race/sim_step.c	dc-wrapptr: 0x800E56F8   (update_model is also passed by name to the host guard race_car_update_guard: the harness renames the symbol itself, so the declaration and the pointer stay one name and the call is logged and compared like a direct call)
 game/race/stat_race_end.c	dc-direct: 0x80095FD8=game/memory/heap_free.c, 0x80095EC0=game/memory/heap_poison.c
 game/race/stat_race_update.c	dc-direct: 0x800EF5B0=game/hud/RenameBlit.c
 game/race/stunt_frame.c	dc-direct: 0x800C1B60=modes/stunt_award.c, 0x800C2944=modes/stunt_detect_roll.c, 0x800C26C4=modes/stunt_detect_spin.c, 0x800C2430=modes/stunt_detect_flip.c,
