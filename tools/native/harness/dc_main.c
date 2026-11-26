@@ -976,12 +976,15 @@ static int append_merged(FILE *of, const char *rf, const DCase *v)
         for (u32 i = 0; i < nw; i++) memcpy(&have[i], b + wpos + (long)i * 12, 4);
         qsort(have, nw, 4, cmp_u32);
         u32 extra = 0;
-        for (u32 j = 0; j < v->nw; j++) if (!bsearch(&v->w[3 * j], have, nw, 4, cmp_u32)) extra++;
+        /* DC_PERTURB_NOMERGE=1 (seeds that are a whole reference image, tools/native/targeted/s2x2b_lib.py, run with every callee real): the record
+         * already holds every word the call read, its callees' included; the image's other words are not part of the case */
+        int nomerge = getenv("DC_PERTURB_NOMERGE") != NULL;
+        for (u32 j = 0; j < v->nw && !nomerge; j++) if (!bsearch(&v->w[3 * j], have, nw, 4, cmp_u32)) extra++;
         u32 total = nw + extra;
         fwrite(b + p, 1, (size_t)(q - p), of);
         fwrite(&total, 4, 1, of);
         fwrite(b + wpos, 1, (size_t)nw * 12, of);
-        for (u32 j = 0; j < v->nw; j++) {
+        for (u32 j = 0; j < v->nw && !nomerge; j++) {
             if (bsearch(&v->w[3 * j], have, nw, 4, cmp_u32)) continue;
             u32 w3[3] = { v->w[3 * j], v->w[3 * j + 1], v->w[3 * j + 1] };
             fwrite(w3, 4, 3, of);
