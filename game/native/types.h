@@ -841,6 +841,7 @@ typedef struct frame_callbacks_1_9_t frame_callbacks_1_9_t;
 typedef struct gfx_stunt_map_misc_t gfx_stunt_map_misc_t;
 typedef struct scene_misc_state_t scene_misc_state_t;
 typedef struct FixedCamRecord FixedCamRecord;
+typedef struct HandleSlotArray HandleSlotArray;
 
 /* function-pointer types of members (heap_types.spec fntype): the N64 word of such a member is the ROM address of the function, which only the serializer reads (nat_callbacks.c) */
 typedef s32 (*BlitFn)(Blit *blit);
@@ -1685,6 +1686,7 @@ enum {
     NAT_SID_gfx_stunt_map_misc_t = 824,
     NAT_SID_scene_misc_state_t = 825,
     NAT_SID_FixedCamRecord = 826,
+    NAT_SID_HandleSlotArray = 827,
 };
 
 /* rdram_base_t: 4 bytes native, 128 bytes N64 */
@@ -6281,7 +6283,7 @@ struct Heap {
     u32 end;
     u16 max_handles;
     s32 tbl_count;
-    void *tbl_slots;
+    HandleSlotArray *tbl_slots;
     HeapHandleTable *tbl_next;
 };
 
@@ -7147,7 +7149,7 @@ struct PakNote {
     u8 ext_name[8];
     u32 length;
     u32 pages;
-    s32 enabled;
+    HandleSlot *image_handle;   /* the heap handle of the note's image in RAM (heap_handle_alloc: the file bytes, then the dirty bitmap); NULL: none loaded */
 };
 
 /* PakNoteHandle: 8 bytes native, 4 bytes N64 */
@@ -7982,7 +7984,7 @@ struct VenueSlot {
 /* HeapHandleTable: 24 bytes native, 12 bytes N64 */
 struct HeapHandleTable {
     s32 count;
-    HandleSlot *slots;
+    HandleSlotArray *slots;
     HeapHandleTable *next;
 };
 
@@ -9193,6 +9195,14 @@ struct scene_misc_state_t {
 struct FixedCamRecord {
     s8 flag;
     f32 position[3];
+};
+
+/* HandleSlotArray: 2048 bytes native, 1024 bytes N64. The slot array of a heap handle table (heap_init, heap_handle_alloc): a heap block of tag 1 holding
+ * `count` handle slots, at most 256 (the first table: Heap.tbl_count, 50 in the game; a later one: Heap.max_handles, 10). A slot holds the payload of the block it
+ * names (0: free); a handle is a pointer to its slot. A table is made over the bytes allocated for it (nat_obj_new_bytes), so a record holds its count
+ * slots. The member row is a pointer array (one word per slot); the native element is the slot record HandleSlot, whose one member is that pointer. */
+struct HandleSlotArray {
+    HandleSlot slot[256];
 };
 
 extern rdram_base_t rdram_base[4];

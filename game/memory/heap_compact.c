@@ -67,13 +67,14 @@ void pp_heap_compact(Heap *hint)
             }
             if (cursor != NULL) {
                 cursor->owner = block->owner;
-                nat_poke_u32(nat_map_n64(cursor->owner), nat_obj_n64(cursor) + 32);
                 cursor->used = 1;
                 cursor->tag = block->tag;
                 cursor->lock = block->lock;
                 size = block->size;
                 block->owner = NULL;
                 nat_heap_payload_move(nat_heap_block_payload(cursor), nat_heap_block_payload(block), block->size);
+                ((HandleSlot *)cursor->owner)->payload = nat_heap_block_payload(cursor);   /* the handle slot names the moved payload (the original wrote the
+                                                                                                slot first: the moved bytes hold no record, so the slot is set after) */
                 if (adjacent || cursor->size - size >= 64) {
                     tail = (Block *)nat_obj_new(NAT_SID_Block, nat_obj_n64(cursor) + size + 32);
                     tail->next = adjacent ? after : cursor->next;

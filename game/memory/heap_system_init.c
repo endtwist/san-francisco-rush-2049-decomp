@@ -25,9 +25,9 @@ static Heap *heap_region_init(void)
     Heap *h;
 
     heap.default_heap = header;
-    h = (Heap *)nat_obj_at(NAT_SID_Heap, header);
+    h = (Heap *)nat_obj_new(NAT_SID_Heap, header);       /* heap_init writes every other member */
     h->end = osMemSize | 0x80000000u;
-    if (h->end >= 0x80400001u)
+    if ((h->end & 0x7FFFFFFFu) > 0x400000u)               /* more than 4 MB of RAM */
         expansion_pak = 1;
     return h;
 }

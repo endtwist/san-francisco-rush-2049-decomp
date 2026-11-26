@@ -4557,7 +4557,7 @@ member	Heap	last	0xC	24	4	1	4	be	ptr	Block		heap_types.spec	20
 member	Heap	end	0x10	32	4	1	4	be	u32			heap_types.spec	20
 member	Heap	max_handles	0x14	36	2	1	2	be	u16			heap_types.spec	20
 member	Heap	tbl_count	0x18	40	4	1	4	be	s32			heap_types.spec	20
-member	Heap	tbl_slots	0x1C	48	4	1	4	be	ptr			heap_types.spec	20
+member	Heap	tbl_slots	0x1C	48	4	1	4	be	ptr	HandleSlotArray		heap_types.spec	20
 member	Heap	tbl_next	0x20	56	4	1	4	be	ptr	HeapHandleTable		heap_types.spec	20
 member	Block	magic	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	Block	next	0x4	8	4	1	4	be	ptr	Block		heap_types.spec	20
@@ -20566,7 +20566,7 @@ member	PakNote	image	0x2C	44	4	1	4	be	u32			heap_types.spec	20
 member	PakNote	ext_name	0x34	48	1	8	1	be	u8			heap_types.spec	20
 member	PakNote	length	0x40	56	4	1	4	be	u32			heap_types.spec	20
 member	PakNote	pages	0x44	60	4	1	4	be	u32			heap_types.spec	20
-member	PakNote	enabled	0x48	64	4	1	4	be	s32			heap_types.spec	20
+member	PakNote	image_handle	0x48	64	4	1	4	be	ptr	HandleSlot		heap_types.spec	20
 member	PakNoteHandle	note	0x0	0	4	1	4	be	ptr	PakNote		heap_types.spec	20
 member	ResSlot	f0	0x0	0	1	1	1	be	s8			heap_types.spec	20
 member	ResSlot	loaded	0x1	1	1	1	1	be	s8			heap_types.spec	20
@@ -29099,7 +29099,7 @@ member	QuadCorner	z	0x8	8	4	1	4	be	f32			heap_types.spec	20
 member	VenueSlot	object	0x0	0	4	3	4	be	s32			heap_types.spec	20
 member	VenueSlot	active	0x86	12	2	1	2	be	s16			heap_types.spec	20
 member	HeapHandleTable	count	0x0	0	4	1	4	be	s32			heap_types.spec	20
-member	HeapHandleTable	slots	0x4	8	4	1	4	be	ptr	HandleSlot		heap_types.spec	20
+member	HeapHandleTable	slots	0x4	8	4	1	4	be	ptr	HandleSlotArray		heap_types.spec	20
 member	HeapHandleTable	next	0x8	16	4	1	4	be	ptr	HeapHandleTable		heap_types.spec	20
 member	HandleSlot	payload	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	VenueNode	flags	0x4	0	1	1	1	be	u8			heap_types.spec	20
@@ -30394,3 +30394,4 @@ member	scene_misc_state_t	frame_buffer_0	0xC	12	4	1	4	be	u32			access trace	110
 member	scene_misc_state_t	bbox_slot_high_water	0x50	16	4	1	4	be	s32			access trace	2998
 member	FixedCamRecord	flag	0x0	0	1	1	1	be	s8			init_camera_on_track	1
 member	FixedCamRecord	position	0x4	4	4	3	4	be	f32			init_camera_on_track	1
+member	HandleSlotArray	slot	0x0	0	4	256	4	be	ptr			heap_handle_alloc	20

@@ -21,7 +21,7 @@ void heap_free(void *payload, s32 tag);
 
 Heap *pp_heap_find(const void *payload);   /* heap_find.c */
 Block *heap_block_find(Heap *heap, const void *payload, s32 tag);   /* heap_block_find.c */
-void heap_poison_range(void *bytes, u32 size);   /* heap_poison.c */
+void heap_poison_range(u32 at, u32 size);   /* heap_poison.c */
 
 void heap_free(void *payload, s32 tag)
 {
@@ -30,9 +30,9 @@ void heap_free(void *payload, s32 tag)
     Block *next;
     Block *prev;
     nat_heap_block_release(block);   /* the records made over the payload end with the block */
-    heap_poison_range(nat_heap_block_payload(block), block->size);
+    heap_poison_range(nat_obj_n64(block) + 32, block->size);
     if (block->owner != NULL)
-        nat_poke_u32(nat_map_n64(block->owner), 0);     /* the handle slot that held the payload address */
+        ((HandleSlot *)block->owner)->payload = NULL;   /* the handle slot that held the payload */
     next = block->next;
     if (next != NULL && !next->used) {
         block->next = next->next;
@@ -44,7 +44,7 @@ void heap_free(void *payload, s32 tag)
         {
             u32 header = nat_obj_n64(next);
             nat_obj_free(next);           /* the header is no object any more: the poison below is bytes of the image */
-            heap_poison_range(nat_map_host(header), 32);
+            heap_poison_range(header, 32);
         }
     }
     prev = block->prev;
@@ -62,7 +62,7 @@ void heap_free(void *payload, s32 tag)
         {
             u32 header = nat_obj_n64(block);
             nat_obj_free(block);
-            heap_poison_range(nat_map_host(header), 32);
+            heap_poison_range(header, 32);
         }
     }
 }

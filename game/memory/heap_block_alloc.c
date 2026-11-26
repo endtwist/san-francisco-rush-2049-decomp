@@ -15,6 +15,7 @@
 #include "native/nat_heap.h"
 
 void *heap_block_alloc(Heap *heap, u32 size, void *owner, s32 tag);
+Block *heap_block_take(Heap *heap, u32 size, void *owner, s32 tag);
 Block *heap_block_new(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);
 
 Block *heap_block_new(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag)
@@ -31,7 +32,8 @@ Block *heap_block_new(u32 n64, Block *next, Block *prev, u32 size, int used, voi
     return n;
 }
 
-void *heap_block_alloc(Heap *heap, u32 size, void *owner, s32 tag)
+/* the first-fit step: the block now in use (heap_block_alloc answers its payload) */
+Block *heap_block_take(Heap *heap, u32 size, void *owner, s32 tag)
 {
     Block *b;
     size = (size + 31) & ~31u;
@@ -52,5 +54,10 @@ void *heap_block_alloc(Heap *heap, u32 size, void *owner, s32 tag)
     b->used = 1;
     b->owner = owner;
     b->tag = (s8)tag;
-    return nat_heap_block_payload(b);
+    return b;
+}
+
+void *heap_block_alloc(Heap *heap, u32 size, void *owner, s32 tag)
+{
+    return nat_heap_block_payload(heap_block_take(heap, size, owner, tag));
 }
