@@ -55,6 +55,11 @@ def sessions(sets):
             if f.endswith('.txt'):
                 p = os.path.join(PLAY, 'scripts/playthru', f)
                 out.append(('playthru', 'pt_' + f[:-4], ['--script', p, '--name', f[:-4], '--fields', str(fields_of(p, 40000))]))
+    if 'mem4' in sets:      # sessions on a console without the Expansion Pak ("# mem 4"): the base revision's runner has no 4 MB option, so no gate set holds them
+        for f in sorted(os.listdir(os.path.join(PLAY, 'scripts/mem4'))):
+            if f.endswith('.txt'):
+                p = os.path.join(PLAY, 'scripts/mem4', f)
+                out.append(('mem4', f[:-4], ['--script', p, '--name', f[:-4], '--fields', str(fields_of(p, 1800))]))
     if 'pak' in sets:
         for n, fl in PAK_FIELDS.items():
             p = os.path.join(PLAY, 'scripts/pak', n + '.txt')
