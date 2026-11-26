@@ -55,7 +55,7 @@ static inline void gfx_emit(GfxCmd **cursor, u32 w0, u32 w1)
     *cursor = g + 1;
 }
 
-/* The address word of the display lists and the RSP task records (the microcode's 32-bit RDRAM address): gfx_address_of gives the word that names an
+/* The address word of the display lists and the RSP task records (the microcode's 32-bit address of the console memory): gfx_address_of gives the word that names an
  * object or a place in a command buffer (NULL: 0), gfx_object_at the object or bytes a word of a command names (0: NULL). Every command that carries
  * an address, and every reader of one, goes through these two. */
 static inline u32 gfx_address_of(const void *p)
