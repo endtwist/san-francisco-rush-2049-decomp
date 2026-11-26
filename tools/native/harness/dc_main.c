@@ -348,6 +348,7 @@ static u32 g_sw_next;           /* the recorded call after the last one a switch
 static const u32 *g_orig; static const DChild *g_rec_kid; static u32 g_rec_nk, g_inl_next;
 static u32 orig_of(u32 k) { return g_orig ? g_orig[k] : k; }
 static int g_ev_child = -1;
+static u32 g_si_child = 0xFFFFFFFFu, g_si_ord;      /* the direct child of the last PIF read and the reads inside it (dc_si_answer) */
 static u32 g_ev_ord;
 /* the reference of a perturbed variant with real callees (DC_REF_REAL_CALLEES, dc-ref-real:): its callee depth is g_real_depth, not g_callee_depth, and its
  * calls do not walk the recorded log; g_ref_child is the recording's index of the direct callee now running for real (ref_real_call), so a switch point
@@ -359,6 +360,7 @@ static void ev_reset(const DCase *c)
     free(g_ev_done);
     g_ev_done = calloc(c->nev + 1, 1);
     g_ev_child = -1; g_ev_ord = 0; g_sw_next = 0; g_inl_next = 0;
+    g_si_child = 0xFFFFFFFFu; g_si_ord = 0;
     g_ref_child = 0xFFFFFFFFu; g_ref_next = 0;
 }
 /* a pseudo word of a switch event (the recorder's waiters_hw.patch): (DC_WAIT_WORD | a thread record's physical address) = the queue the thread waits on in
@@ -396,6 +398,34 @@ static int is_switch_addr(u32 a)
     return a == 0x80007270u || a == 0x80007440u || a == 0x800075E0u || a == 0x80007080u || a == 0x80008380u || a == 0x8000BD90u || a == 0x8000FBA0u
         || a == 0x80010110u || a == 0xFFFFFFF0u;
 }
+/* SI answer events (the recorder's zz_si_answers.patch): the block the PIF answered a read of PIF RAM with, the ordinal-th read inside direct child c (an ordinal
+ * sequence of their own, apart from the switch points), as 16 words (DC_SI_WORD | byte offset). The PIF runs the joybus commands against the controllers and the
+ * Controller Pak's memory, which no word of the image holds: the native PIF read of the same child takes the recorded block (state_native.c). 0: no such event
+ * (a recording without them, or a read the recording does not have). */
+#define DC_SI_READ 0xFFFFFFE0u
+#define DC_SI_WORD 0x1E000000u
+int dc_si_answer(u8 *block)
+{
+    if (!cur || !cur->nev || !g_in_call) return 0;
+    /* inside a direct child the harness runs through a trampoline: that child's next read. A read the function makes without one (a callee of its own file, run
+     * directly: dc-direct) is the next read of the recording, in the order the thread made them */
+    int any = g_callee_depth < 1 || !next_kid;
+    u32 c = any ? 0 : orig_of(next_kid - 1);
+    if (!any && c != g_si_child) { g_si_child = c; g_si_ord = 0; }
+    if (!any) g_si_ord++;
+    for (u32 e = 0; e < cur->nev; e++) {
+        const DEvent *v = &cur->ev[e];
+        if (g_ev_done[e] || v->sw != DC_SI_READ || (!any && (v->child != c || v->ordinal != g_si_ord))) continue;
+        for (u32 i = 0; i < v->n; i++) {
+            u32 o = v->w[2 * i] & 0xFFFFFFu, w = v->w[2 * i + 1];
+            if ((v->w[2 * i] & 0xFF000000u) != DC_SI_WORD || o > 60) continue;
+            block[o] = (u8)(w >> 24); block[o + 1] = (u8)(w >> 16); block[o + 2] = (u8)(w >> 8); block[o + 3] = (u8)w;
+        }
+        g_ev_done[e] = 1;
+        return 1;
+    }
+    return 0;
+}
 /* the running code passed switch point `sw` (0xFFFFFFF0: a busy-wait) */
 void dc_switch_point(u32 sw)
 {
@@ -413,14 +443,22 @@ void dc_switch_point(u32 sw)
     } else {                                                          /* a call of the function under test itself: the recorded call of that switch function */
         c = g_sw_next > next_kid ? g_sw_next : next_kid;     /* each recorded call matches one switch call */
         while (c < cur->nk && cur->kid[c].addr != sw) c++;
-        if (c >= cur->nk) c = orig_of(next_kid ? next_kid - 1 : 0);
+        if (c >= cur->nk) {
+            /* no such call of the function itself: a callee it runs without a trampoline (dc-direct, a function of its own file) waits here. Its calls are not in
+             * the log, so the point belongs to the first direct callee from the next recorded call on that still has switch events */
+            c = 0xFFFFFFFFu;
+            for (u32 k = next_kid; k < cur->nk && is_direct(cur->kid[k].addr) && c == 0xFFFFFFFFu; k++)
+                for (u32 e = 0; e < cur->nev; e++)
+                    if (!g_ev_done[e] && cur->ev[e].child == orig_of(k) && cur->ev[e].sw != DC_SI_READ) { c = orig_of(k); break; }
+            if (c == 0xFFFFFFFFu) c = orig_of(next_kid ? next_kid - 1 : 0);
+        }
         else { g_sw_next = c + 1; c = orig_of(c); }
     }
     if (getenv("DC_SW_TRACE")) fprintf(stderr, "dc: switch point 0x%08X depth %d -> call %u\n", sw, g_callee_depth, c);
     if ((int)c != g_ev_child) { g_ev_child = (int)c; g_ev_ord = 0; }
     g_ev_ord++;
     for (u32 e = 0; e < cur->nev; e++) {
-        if (g_ev_done[e] || cur->ev[e].child != c || cur->ev[e].ordinal != g_ev_ord) continue;
+        if (g_ev_done[e] || cur->ev[e].child != c || cur->ev[e].ordinal != g_ev_ord || cur->ev[e].sw == DC_SI_READ) continue;
         if (cur->ev[e].sw != sw) { fail("switch event %u (call %u, switch point %u): made 0x%08X, recorded 0x%08X", e, c, g_ev_ord, sw, cur->ev[e].sw); g_ev_done[e] = 1; return; }
         ev_apply(cur, e);
     }
@@ -523,9 +561,15 @@ int dc_callee_enter(u32 addr)
     return 0;
 }
 void dc_callee_leave(void) { if (g_callee_depth > 0) g_callee_depth--; }
-const u32 *dc_real_callee_words(u32 *n)
+const u32 *dc_real_callee_words(u32 *n, u32 lo, u32 hi)
 {
-    if (g_callee_depth < 1 || !g_real_kid) { *n = 0; return NULL; }
+    *n = 0;
+    if (g_callee_depth < 1 || !g_real_kid || !cur || !next_kid) return NULL;
+    u32 k = orig_of(next_kid - 1);
+    for (u32 e = 0; e < cur->nev; e++) {         /* another thread's writes of the range at a switch point of the call: those are the range's words, not the call's */
+        if (cur->ev[e].child != k) continue;
+        for (u32 i = 0; i < cur->ev[e].n; i++) if (cur->ev[e].w[2 * i] >= lo && cur->ev[e].w[2 * i] < hi) return NULL;
+    }
     *n = g_real_kid->nchg;
     return g_real_kid->chg;
 }

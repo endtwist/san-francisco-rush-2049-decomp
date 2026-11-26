@@ -307,6 +307,7 @@ static const DcKQueueAt dc_kqueues[] = {
 #define DC_NKQUEUES (sizeof dc_kqueues / sizeof dc_kqueues[0])
 static int dc_made_q0, dc_made_t0, dc_made_ready;
 static void pif_export(u8 *rdram);
+static void pfs_export(u8 *rdram);
 static OSViMode dc_vi_custom0[2];          /* the custom VI modes of bv_mode_build (nat_vi.custom; the original's 0x8002EC00 / 0x8002EC50) */
 #define K_VI_CUSTOM_MODE 0x8002EC00u
 static OSMesgQueue *dc_ev_mq0[OS_NUM_EVENTS]; static OSMesg dc_ev_msg0[OS_NUM_EVENTS];
@@ -453,8 +454,22 @@ static void export_made(u8 *rdram)
     }
 }
 
+/* The SI event queue is a host queue natively (nat_queue(NAT_Q_SI_EVENT)); the original's is the record at 0x80035458, and the Controller Pak's file system
+ * record (OSPfs, paks[port] from byte 12: 0x8014403C for port 0) holds its address as the queue the pak library waits on (osPfsInitPak stores it). The host queue
+ * is entered in the address map at that address (a pointer-only entry, one 24-byte record), so the import makes the word the host queue and the export makes
+ * the host queue the word, as the game holds the pointer itself: the pak functions (track_process_main_port, ghost_note_create_port: osPfsFindFile,
+ * pfs_ram_read) wait on the queue that pointer names. */
+static void dc_queue_addresses(void)
+{
+    static int done;
+    if (done) return;
+    done = 1;
+    nat_foreign_add(0x80035458u, 24, nat_queue(NAT_Q_SI_EVENT), (u32)sizeof(OSMesgQueue), 24, (u32)sizeof(OSMesgQueue), "map");
+}
+
 void dc_native_import(const u8 *rdram, const u8 *scratch)
 {
+    dc_queue_addresses();
     npatched = 0;
     g_np = 0;
     dc_made_ready = 0;
@@ -501,7 +516,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
     }
     export_kernel(rdram);
     export_made(rdram);
-    if (dc_made_ready) pif_export(rdram);
+    if (dc_made_ready) { pif_export(rdram); pfs_export(rdram); }
     if (dc_export_hook) dc_export_hook(rdram);
 }
 
@@ -521,15 +536,18 @@ static void pif_patch(u32 phys, u32 v)
     u8 *b = (u8 *)bl_pif_block() + (phys - a);
     b[0] = (u8)(v >> 24); b[1] = (u8)(v >> 16); b[2] = (u8)(v >> 8); b[3] = (u8)v;
 }
-/* a read of PIF RAM: the PIF's answer is what the recording says the block held after it. Mostly that is a switch event's words (the SI DMA completed while
+/* a read of PIF RAM: the PIF's answer is what the recording says the block held after it. A recording with SI answer events (zz_si_answers.patch) has the
+ * block of every read; without them, mostly that is a switch event's words (the SI DMA completed while
  * the thread waited), applied at the wait; when the recorder kept the answer as words of the running callee itself (osContStartReadData after a query, the
  * first read of a session: the command packed, the SI DMA written and read inside the call, 0x80037AA4.. = 00000000 recorded), those words are the answer
- * here. The block is the native one (bl_pif_block), so the words go into it as pif_patch puts event words. The PIF clears its status byte (byte 63, which
+ * here (only then: a call whose switch events bring PIF words, a Controller Pak access of many transactions, gets each answer at its wait). The block is the native one (bl_pif_block), so the words go into it as pif_patch puts event words. The PIF clears its status byte (byte 63, which
  * the pack sets to 1) at every run, as boot_os.c pif_run does: a word the recording does not hold as changed (0x80037ADC 0 -> 1 -> 0 inside the call). */
 static int dc_si_read_keep(u8 *block)
 {
     u32 n;
-    const u32 *w = dc_real_callee_words(&n);
+    const u32 *w;
+    if (dc_si_answer(block)) return 1;          /* the recorded block of this read (an SI answer event: the Controller Pak's pages, the controllers) */
+    w = dc_real_callee_words(&n, DC_PIF_RAM & 0x1FFFFFFFu, (DC_PIF_RAM & 0x1FFFFFFFu) + 64);
     for (u32 i = 0; i < n; i++) pif_patch(w[2 * i], w[2 * i + 1]);
     block[63] = 0;
     return 1;
@@ -546,6 +564,82 @@ static void pif_export(u8 *rdram)
     const u8 *b = bl_pif_block();
     for (u32 o = 0; o < 64; o += 4)
         if (memcmp(b + o, dc_pif0 + o, 4)) kput(rdram, DC_PIF_RAM + o, (u32)b[o] << 24 | (u32)b[o + 1] << 16 | (u32)b[o + 2] << 8 | b[o + 3]);
+}
+/* The Controller Pak library's state (boot_pfs.c) is static native state of the library, the original's lies in the image: __osPfsPifRam (0x80037F60, the 64-byte
+ * PIF block of the pak commands), __osMotorPifBuf (0x80037B30, one 64-byte block per channel), __osPfsLastChannel (0x8003C4C0, s32), the inode cache
+ * __osPfsInodeCache (0x80037CB0, 128 big-endian halfwords) with its channel (0x8003C4D0, s32) and bank (0x8003C4D4, u8). As the controller block (pif_*): the
+ * case's entry words are the state at the call, a word an answered callee or another thread wrote goes into it, and the export writes the words the native
+ * code changed. */
+struct PfsInode;
+uint8_t *boot_pfs_pif_block(void);
+uint8_t *boot_pfs_motor_block(int32_t channel);
+int32_t *boot_pfs_last_channel(void);
+struct PfsInode *boot_pfs_icache_inode(void);
+int32_t *boot_pfs_icache_channel(void);
+uint8_t *boot_pfs_icache_bank(void);
+enum { PFS_BYTES, PFS_HALVES, PFS_WORD, PFS_TOPBYTE };
+typedef struct { u32 n64, size; int kind; } DcPfsRange;
+static const DcPfsRange dc_pfs_ranges[] = {
+    { 0x80037F60u, 64, PFS_BYTES }, { 0x80037B30u, 64, PFS_BYTES }, { 0x80037B70u, 64, PFS_BYTES }, { 0x80037BB0u, 64, PFS_BYTES }, { 0x80037BF0u, 64, PFS_BYTES },
+    { 0x8003C4C0u, 4, PFS_WORD }, { 0x80037CB0u, 256, PFS_HALVES }, { 0x8003C4D0u, 4, PFS_WORD }, { 0x8003C4D4u, 4, PFS_TOPBYTE },
+};
+#define DC_NPFS (sizeof dc_pfs_ranges / sizeof dc_pfs_ranges[0])
+static void *pfs_host(unsigned i)
+{
+    switch (i) {
+    case 0: return boot_pfs_pif_block();
+    case 1: case 2: case 3: case 4: return boot_pfs_motor_block((int32_t)i - 1);
+    case 5: return boot_pfs_last_channel();
+    case 6: return boot_pfs_icache_inode();
+    case 7: return boot_pfs_icache_channel();
+    default: return boot_pfs_icache_bank();
+    }
+}
+/* word `off` of range i as the original holds it */
+static u32 pfs_get(unsigned i, u32 off)
+{
+    const DcPfsRange *r = &dc_pfs_ranges[i];
+    const u8 *h = (const u8 *)pfs_host(i);
+    switch (r->kind) {
+    case PFS_BYTES: return (u32)h[off] << 24 | (u32)h[off + 1] << 16 | (u32)h[off + 2] << 8 | h[off + 3];
+    case PFS_HALVES: { const u16 *p = (const u16 *)h + off / 2; return (u32)p[0] << 16 | p[1]; }
+    case PFS_WORD: return (u32)*(const int32_t *)h;
+    default: return (u32)*h << 24;
+    }
+}
+static void pfs_put(unsigned i, u32 off, u32 v)
+{
+    const DcPfsRange *r = &dc_pfs_ranges[i];
+    u8 *h = (u8 *)pfs_host(i);
+    switch (r->kind) {
+    case PFS_BYTES: h[off] = (u8)(v >> 24); h[off + 1] = (u8)(v >> 16); h[off + 2] = (u8)(v >> 8); h[off + 3] = (u8)v; break;
+    case PFS_HALVES: { u16 *p = (u16 *)h + off / 2; p[0] = (u16)(v >> 16); p[1] = (u16)v; break; }
+    case PFS_WORD: *(int32_t *)h = (int32_t)v; break;
+    default: *h = (u8)(v >> 24); break;
+    }
+}
+static u32 dc_pfs0[DC_NPFS][64];
+static void pfs_patch(u32 phys, u32 v)
+{
+    for (unsigned i = 0; i < DC_NPFS; i++) {
+        u32 a = dc_pfs_ranges[i].n64 & 0x1FFFFFFFu;
+        if (phys >= a && phys < a + dc_pfs_ranges[i].size && !(phys & 3)) pfs_put(i, phys - a, v);
+    }
+}
+static void pfs_prepare(const u32 *w, u32 n)
+{
+    u32 v;
+    for (unsigned i = 0; i < DC_NPFS; i++)
+        for (u32 o = 0; o < dc_pfs_ranges[i].size; o += 4) {
+            if (entry_word(w, n, dc_pfs_ranges[i].n64 + o, &v)) pfs_put(i, o, v);
+            dc_pfs0[i][o / 4] = pfs_get(i, o);
+        }
+}
+static void pfs_export(u8 *rdram)
+{
+    for (unsigned i = 0; i < DC_NPFS; i++)
+        for (u32 o = 0; o < dc_pfs_ranges[i].size; o += 4)
+            if (pfs_get(i, o) != dc_pfs0[i][o / 4]) kput(rdram, dc_pfs_ranges[i].n64 + o, pfs_get(i, o));
 }
 static void kqueue_patch(u32 phys, u32 v)
 {
@@ -568,7 +662,7 @@ void dc_native_patch(const u32 *phys, const u32 *val, int n)
     int queue = 0;
     u32 slots;
 
-    for (int i = 0; i < n; i++) { kqueue_patch(phys[i] & 0x1FFFFFFFu, val[i]); pif_patch(phys[i] & 0x1FFFFFFFu, val[i]); }
+    for (int i = 0; i < n; i++) { kqueue_patch(phys[i] & 0x1FFFFFFFu, val[i]); pif_patch(phys[i] & 0x1FFFFFFFu, val[i]); pfs_patch(phys[i] & 0x1FFFFFFFu, val[i]); }
 
     for (int i = 0; i < n; i++) {
         if (g_np == g_cap) {
@@ -704,6 +798,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     prepare_kernel(w, n);
     prepare_made();
     pif_prepare(w, n);
+    pfs_prepare(w, n);
     t = (u32 *)malloc((n ? n : 1) * sizeof *t);
     for (u32 i = 0; i < n; i++) t[i] = w[3 * i] & ~3u;
     qsort(t, n, sizeof *t, cmp_u32);

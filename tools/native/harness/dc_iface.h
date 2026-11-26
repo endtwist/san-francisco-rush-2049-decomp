@@ -38,9 +38,13 @@ u64 dc_native_answer_ptr(const char *type, u32 w);
 /* a word a callee wrote into a local of the converted function (the function passed the local's pseudo address; nat_local_addr): the word at the
  * pseudo address n64 becomes val (the bits of the original's word) */
 void dc_native_poke_local(u32 n64, u32 val);
-/* the words the recorded call of the real callee now running as a direct child changed (physical address, value pairs; NULL and *n = 0 when no direct child
- * runs): dc_main.c. The harness's PIF read takes the PIF's answer from them when the recording kept the answer as the callee's own words (state_native.c) */
-const u32 *dc_real_callee_words(u32 *n);
+/* the words the recorded call of the real callee now running as a direct child changed (physical address, value pairs), when no switch event of that call
+ * writes a word of [lo, hi) (NULL and *n = 0 otherwise, or when no direct child runs): dc_main.c. The harness's PIF read takes the PIF's answer from them when the
+ * recording kept the answer as the callee's own words (state_native.c) */
+const u32 *dc_real_callee_words(u32 *n, u32 lo, u32 hi);
+/* the recorded answer of the PIF to the next read of PIF RAM inside the running direct child (an SI answer event): copied into block (64 bytes), 1; 0 when the
+ * recording has none (dc_main.c) */
+int dc_si_answer(u8 *block);
 /* the native pointer an N64 address stands for (the recorded result of an answered callee that returns a pointer); the identity module has none */
 void *dc_native_host(u32 n64);
 
