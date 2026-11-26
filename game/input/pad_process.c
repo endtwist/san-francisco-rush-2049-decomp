@@ -19,26 +19,10 @@ void pp_input_init(void);
 void pp_pad_process(void);
 f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);   /* input/pad_stick_scale.c */
 
-/* stores the held word of a pad (the reader is pad_buttons_cur in pad_homes.h): pad 2's word is the bytes of car_model_slots[2]
- * (active, marker, value), pad 3's the slot's data word */
+/* stores the held word of a pad (the reader is pad_buttons_cur in pad_homes.h) */
 static void pad_buttons_set(s32 pad, u32 value)
 {
-    switch (NAT_IDX(pad, 4)) {
-    case 0:
-        pad_cur[0].buttons = value;
-        break;
-    case 1:
-        pad_cur[1].buttons = value;
-        break;
-    case 2:
-        car_model_slots[2].active = (u8)(value >> 24);
-        car_model_slots[2].marker = (u8)(value >> 16);
-        car_model_slots[2].value = (u16)value;
-        break;
-    default:
-        car_model_slots[2].data = (CarModelBuf *)(uintptr_t)value;   /* pad 3's word, kept in the pointer member that overlaps it */
-        break;
-    }
+    pad_cur[NAT_IDX(pad, 4)].buttons = value;
 }
 
 void pp_pad_process(void)

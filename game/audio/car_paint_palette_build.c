@@ -71,7 +71,7 @@ static u16 grey_of(u16 color)
  * those records, written where the run puts it (a slot of the cars of a race, up to 28, reaches the second record's palette handle). A byte the model
  * does not map has no member to write: it is written through the state's residue (nt_wr8). An index outside the records is a fault. */
 #define READY_RECORD_N64 24
-#define READY_RECORD_COUNT (s32)(sizeof car_model_slots / sizeof car_model_slots[0])
+#define READY_RECORD_COUNT (s32)(sizeof car_model_lead_slots / sizeof car_model_lead_slots[0] + 1 + sizeof car_model_slots / sizeof car_model_slots[0])   /* the two lead records, the record before car 0 (language, pad words), the 52 car slots */
 static void ready_flag_set(s32 index)
 {
     if (index >= 0 && index < 8) {
@@ -127,7 +127,7 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
     colors[96] = (u16)third_color;
     for (ratio = 0, cursor = 97; ratio < 240; ratio = ratio + 8)
         colors[cursor++] = (u16)pp_rgba5551_lerp(ratio, third_color, 1);
-    slot = &NAT_AT(car_model_slots, index + 3);          /* the table is indexed from slot -3 */
+    slot = &NAT_AT(car_model_slots, index);
     memcpy(colors_of(slot->data), colors, 512);
     pp_heap_free_locked(nat_map_host(buffer));
     NAT_AT(models, (s16)NAT_AT(car_part_slots, index).model_nodes[0]).pal = &slot->palette;

@@ -1,9 +1,9 @@
 #ifndef NAT_LANGUAGE_H
 #define NAT_LANGUAGE_H
-/* The language setting (an s16, 0..5) lies in the table the car model slots use: it is the first two bytes of the
- * slot with index -1 (car_model_slots[2], flag and the byte after it), and the sessions initialise slots -3 .. 28. */
+/* The language setting (an s16, 0..5): language_id, the halfword just before ghost_group_size (the record the car model slot table's
+ * index -1 would be; car ids start at 0, so no car slot uses it). */
 #include "native/types.h"
 
-static inline s16 nat_language_get(void) { return (s16)((u16)car_model_slots[2].flag << 8 | car_model_slots[2].flag1); }
-static inline void nat_language_set(s16 v) { car_model_slots[2].flag = (u8)((u16)v >> 8); car_model_slots[2].flag1 = (u8)v; }
+static inline s16 nat_language_get(void) { return language_id; }
+static inline void nat_language_set(s16 v) { language_id = v; }
 #endif
