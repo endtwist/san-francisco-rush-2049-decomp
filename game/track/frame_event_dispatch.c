@@ -8,7 +8,7 @@
  * gGameStateFlag) are clear; if so it runs gfx_frame_begin, marks the frame current, posts to the
  * frame reply queue and counts in frame_begin_retraces. Type 2750 clears the render flag
  * (gGameStateFlag), runs frame_task_submit, toggles frameidx and increments frame_events_pending. Type
- * 2 toggles bit 0 of hud_word_table[6].second and decrements frame_events_pending.
+ * 2 toggles bit 0 of frame_swap_parity and decrements frame_events_pending.
  *
  * The message is the scheduler's record or a NatFrameMsg, of which only the s16 type is read.
  *
@@ -59,7 +59,7 @@ void frame_event_dispatch(void)
         frame_events_pending = frame_events_pending + 1;
         break;
     case 2:
-        hud_word_table[6].second = hud_word_table[6].second ^ 1;
+        frame_swap_parity = frame_swap_parity ^ 1;
         frame_events_pending = frame_events_pending - 1;
         break;
     }

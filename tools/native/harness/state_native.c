@@ -20,6 +20,7 @@
 #include "native/nat_host.h"
 #include "native/nat_queues.h"
 #include "native/nat_bounds.h"
+#include "native/nat_kernel_view.h"
 
 const int dc_native_identity = 0;
 
@@ -127,6 +128,102 @@ static void dc_img_wr32(u8 *rdram, u32 n64, u32 v)
     u8 *p = rdram + (n64 & 0x1FFFFFFFu);
     p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v;
 }
+/* ---- kernel objects of the original that are host objects natively ---------------------------------------------------------------------------
+ * The resource loader's lock and request queues (nat_queues.c), the loader thread and the decompressor lock (boot_spine.c) are platform objects of the native
+ * game; the original keeps them as OSMesgQueue / OSThread records in the image (tools/playable/kernel_image.c has the layouts). When a recorded call touches
+ * the words of one, dc_native_prepare sets the host object to the entry words (a thread waiting in the image waits on its queue: a record in records-only mode,
+ * which a message wakes without running it), and dc_native_export writes back what the native code changed: a queue's validCount, first and slots, a thread's
+ * state, the lock's flag. */
+typedef struct { u32 n64, buf; int id; s32 valid, first; OSMesg slot[8]; int snap; } DcKQueue;
+static DcKQueue dc_kq[] = { { 0x80035440u, 0x8002F180u, NAT_Q_LOADER_LOCK }, { 0x80156BB0u, 0x80156BD4u, NAT_Q_LOADER_REQUEST } };
+#define DC_NKQ (sizeof dc_kq / sizeof dc_kq[0])
+#define DC_LOADER_THREAD 0x80034690u           /* the loader thread (id 8): waits on the loader request queue */
+#define DC_DECOMP_FLAG 0x8002B030u              /* bsp_lock_init's flag (u8) */
+#define DC_DECOMP_QUEUE 0x8002F190u             /* the decompressor lock, its one slot at 0x8002F1A8 */
+#define DC_DECOMP_SLOT 0x8002F1A8u
+static int dc_kthread_snap, dc_decomp_snap, dc_decomp_made;
+static uint16_t dc_kthread_state;
+static s32 dc_decomp_valid;
+
+static int entry_word(const u32 *w, u32 n, u32 n64, u32 *v)
+{
+    for (u32 k = 0; k < n; k++)
+        if ((w[3 * k] & 0x1FFFFFFCu) == (n64 & 0x1FFFFFFCu)) { *v = w[3 * k + 1]; return 1; }
+    return 0;
+}
+static OSMesg msg_of_word(u32 v) { return v >= 0x80000000u && v < 0x80800000u ? (OSMesg)nat_map_host(v) : (OSMesg)(uintptr_t)v; }
+static u32 word_of_msg(OSMesg m) { return (uintptr_t)m <= 0xFFFFFFFFu ? (u32)(uintptr_t)m : nat_map_n64(m); }
+
+static void prepare_kernel(const u32 *w, u32 n)
+{
+    u32 v;
+    for (unsigned i = 0; i < DC_NKQ; i++) {
+        DcKQueue *k = &dc_kq[i];
+        OSMesgQueue *q = nat_queue((NatQueueId)k->id);
+        int touched = 0;
+        for (u32 o = 0; o < 0x18; o += 4) touched |= entry_word(w, n, k->n64 + o, &v);
+        k->snap = 0;
+        if (!touched) continue;
+        nat_queue_create((NatQueueId)k->id);
+        if (entry_word(w, n, k->n64 + 8, &v)) q->validCount = (s32)v;
+        if (entry_word(w, n, k->n64 + 0xC, &v)) q->first = (s32)v;
+        for (s32 m = 0; m < q->msgCount && m < 8; m++) {
+            if (entry_word(w, n, k->buf + 4u * (u32)m, &v)) q->msg[m] = msg_of_word(v);
+            k->slot[m] = q->msg[m];
+        }
+        k->valid = q->validCount;
+        k->first = q->first;
+        k->snap = 1;
+    }
+    dc_kthread_snap = 0;
+    if (entry_word(w, n, DC_LOADER_THREAD + 0x10, &v)) {
+        OSThread *t = boot_spine_thread_object(BOOT_KT_LOADER);
+        t->state = (uint16_t)(v >> 16);
+        if (t->state == OS_STATE_WAITING) {
+            nat_kernel_records_only(1);
+            nat_kernel_park_record(t, nat_queue(NAT_Q_LOADER_REQUEST));
+        }
+        dc_kthread_state = t->state;
+        dc_kthread_snap = 1;
+    }
+    dc_decomp_snap = 0;
+    if (entry_word(w, n, DC_DECOMP_FLAG, &v) || entry_word(w, n, DC_DECOMP_QUEUE + 8, &v)) {
+        u32 flag = 0, valid = 0, token = 0;
+        entry_word(w, n, DC_DECOMP_FLAG, &flag);
+        entry_word(w, n, DC_DECOMP_QUEUE + 8, &valid);
+        entry_word(w, n, DC_DECOMP_SLOT, &token);
+        dc_decomp_made = (int)(flag >> 24);
+        dc_decomp_valid = (s32)valid;
+        boot_spine_decomp_lock_restore(dc_decomp_made, dc_decomp_valid, msg_of_word(token));
+        dc_decomp_snap = 1;
+    }
+}
+
+static void export_kernel(u8 *rdram)
+{
+    for (unsigned i = 0; i < DC_NKQ; i++) {
+        DcKQueue *k = &dc_kq[i];
+        OSMesgQueue *q = nat_queue((NatQueueId)k->id);
+        if (!k->snap) continue;
+        if (q->validCount != k->valid) img_put(rdram, k->n64 + 8, (u32)q->validCount);
+        if (q->first != k->first) img_put(rdram, k->n64 + 0xC, (u32)q->first);
+        for (s32 m = 0; m < q->msgCount && m < 8; m++)
+            if (q->msg[m] != k->slot[m]) img_put(rdram, k->buf + 4u * (u32)m, word_of_msg(q->msg[m]));
+    }
+    if (dc_kthread_snap) {
+        OSThread *t = boot_spine_thread_object(BOOT_KT_LOADER);
+        if (t->state != dc_kthread_state) {
+            u8 *b = rdram + ((DC_LOADER_THREAD + 0x10) & 0x1FFFFFFFu);
+            b[0] = (u8)(t->state >> 8); b[1] = (u8)t->state;
+        }
+    }
+    if (dc_decomp_snap) {
+        OSMesgQueue *q = boot_spine_decomp_lock_object();
+        if (boot_spine_decomp_lock_made() != dc_decomp_made) rdram[DC_DECOMP_FLAG & 0x1FFFFFFFu] = (u8)boot_spine_decomp_lock_made();
+        if (boot_spine_decomp_lock_made() && q->validCount != dc_decomp_valid) img_put(rdram, DC_DECOMP_QUEUE + 8, (u32)q->validCount);
+    }
+}
+
 void dc_native_import(const u8 *rdram, const u8 *scratch)
 {
     npatched = 0;
@@ -147,6 +244,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
         }
     }
     nat_export(rdram);
+    nat_export_foreign(rdram);                  /* the byte-holding foreign runs (a block of the native heap the venue code registered: its display list, vertices) */
     nat_each_unhomed(put_unhomed, rdram);       /* the bytes of an answered callee's effect that the model has no member for (padding) */
     nat_scratch_export(scratch);
     snd_queue_export(rdram);
@@ -167,6 +265,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
         if (q->validCount != l->valid) dc_img_wr32(rdram, l->n64 + 8, (u32)q->validCount);
         if (q->first != l->first) dc_img_wr32(rdram, l->n64 + 0xC, (u32)q->first);
     }
+    export_kernel(rdram);
     if (dc_export_hook) dc_export_hook(rdram);
 }
 
@@ -303,6 +402,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
 {
     u32 *t;
     prepare_locks(w, n);
+    prepare_kernel(w, n);
     t = (u32 *)malloc((n ? n : 1) * sizeof *t);
     for (u32 i = 0; i < n; i++) t[i] = w[3 * i] & ~3u;
     qsort(t, n, sizeof *t, cmp_u32);

@@ -77,6 +77,7 @@ u32 nat_callback_addr(NatAnyFn fn);              /* the ROM code address of a li
 void nat_reset(void);                         /* drop the heap objects and tokens of the last import; zero nothing else */
 void nat_import(const u8 *rdram);             /* image -> native (calls nat_reset first) */
 void nat_export(u8 *rdram);                   /* native -> image: only mapped bytes are written */
+void nat_export_foreign(u8 *img);             /* the plain byte-holding foreign runs of the 8 MB, over an exported image */
 /* The image the game would have if its mapped bytes came from the native state only: copy `src`, poison every mapped byte of
  * the copy (xor 0xFF), export. Used by the G-ram adapter and the acceptance test. */
 void nat_compose(const u8 *src, u8 *dst);
@@ -159,6 +160,11 @@ extern u32 (*nat_foreign_n64)(const void *p);
 /* A permanent hook of the same kind, added once and consulted after nat_foreign_n64 (every hook of every translation unit stays: a single pointer that each
  * installer overwrote lost the earlier ones). Adding a hook that is in the table already does nothing. */
 void nat_foreign_hook_add(u32 (*fn)(const void *p));
+/* Peek mode (the G-ram image of tools/playable/run.c): while on, the address of a pointer the map cannot place is 0 (a pointer alias already
+ * made still answers its address) instead of a new alias or a fault, so composing an image changes nothing the game sees. nat_map_peek_misses
+ * returns the number of pointers it could not place since the last call. */
+void nat_map_peek(int on);
+u32 nat_map_peek_misses(void);
 
 /* ---- statistics of the last import (the acceptance tool prints them) */
 typedef struct NatStats {

@@ -22,6 +22,7 @@
 #include "boot.h"
 #include "native/nat.h"
 #include "native/nat_hw.h"
+#include "native/nat_kernel_view.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -37,6 +38,7 @@ BootStats boot_stats;
 #define STACK_REGION_BASE 0x80800000u  /* the shadow stacks' region (pp_scratch[0]) */
 
 static OSThread g_boot_thread;         /* the power-on context: priority -1, the code the IPL3 jumps to */
+const OSThread *boot_os_power_on_thread(void) { return &g_boot_thread; }   /* native/nat_kernel_view.h */
 static OSThread *g_threads[MAXT + 1];  /* by slot, for the high-water mark */
 
 typedef struct ThreadRuntime {

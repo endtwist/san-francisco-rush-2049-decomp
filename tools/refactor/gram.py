@@ -35,6 +35,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 PLAY = os.path.join(ROOT, 'tools/playable')
 PAK_FIELDS = {'boot2': 2500, 'rumble': 6000, 'hotplug': 8000, 'ghost': 60000, 'create': 4000}   # tools/gate/pak.sh
 RDRAM, SCRATCH = 0x800000, 0x40000
+EXCLUSIONS = os.path.join(HERE, 'gram_native_exclusions.tsv')   # --native-head: state the native build does not have (see the file)
 
 
 def fields_of(path, default):
@@ -85,12 +86,39 @@ def base_tools(rev, root):
         r = subprocess.run(['git', '-C', ROOT, 'show', '%s:tools/playable/%s' % (rev, f)], capture_output=True)
         if r.returncode:
             sys.exit('gram: git show %s:tools/playable/%s: %s' % (rev, f, r.stderr.decode().strip()))
-        open(dst, 'wb').write(r.stdout)
+        open(dst, 'wb').write(mask_base_runner(r.stdout) if f == 'run.c' else r.stdout)
     os.chmod(os.path.join(tl, 'playable', 'run'), 0o755)
     # run.c includes ../sbs/sbs_runner.h and the app bridge header gcb_unlock_all.h, which name headers of their own tree (native/nat_platform.h and
     # native/nat_bridge.h exist at HEAD only): the base's copy of tools/sbs and of Rush2049-Mac/Sources/GameCoreBridge
     export_from_rev(rev, root, 'tools/sbs')
     export_from_rev(rev, root, 'Rush2049-Mac/Sources/GameCoreBridge')
+
+
+def mask_base_runner(src):
+    """the base revision's run.c with the exclusion list of --native-head (tools/refactor/gram_mask.h, $GRAM_MASK) in its hashes and dumps,
+    as the head's run.c has it: the header after the runner's first include, the RDRAM and scratch images of ram_gate through it. A run.c
+    that already includes the header is left as it is; one whose ram_gate does not read as expected stops the gate."""
+    s = src.decode()
+    if 'gram_mask.h' in s:
+        return src
+    i = s.find('static void ram_gate(')
+    j = s.find('\n}\n', i)
+    if i < 0 or j < 0 or s.count('#include "boot.h"\n') != 1:
+        sys.exit('gram: the base run.c has no ram_gate (the exclusion list cannot be applied to its hashes)')
+    head, gate_fn, tail = s[:i], s[i:j], s[j:]
+    head = head.replace('#include "boot.h"\n', '#include "boot.h"\n#include "%s"\n' % os.path.join(HERE, 'gram_mask.h'))
+    s = gate_fn
+    edits = [('ram_hash(gc_rdram, GC_RDRAM_SIZE)', 'ram_hash(gram_mask_rdram(gc_rdram, GC_RDRAM_SIZE), GC_RDRAM_SIZE)'),
+             ('ram_hash(pp_scratch, PP_SCRATCH_SIZE));', 'ram_hash(gram_mask_scratch(pp_scratch, PP_SCRATCH_SIZE), PP_SCRATCH_SIZE));\n'
+              '    if (g_ramhash && gram_mask_has_known())\n'
+              '        fprintf(g_ramhash, "K %u %016llx\\n", field, (unsigned long long)ram_hash(gram_mask_rdram_known(gc_rdram, GC_RDRAM_SIZE), GC_RDRAM_SIZE));'),
+             ('fwrite(gc_rdram, 1, GC_RDRAM_SIZE, d)', 'fwrite(gram_mask_rdram(gc_rdram, GC_RDRAM_SIZE), 1, GC_RDRAM_SIZE, d)'),
+             ('fwrite(pp_scratch, 1, PP_SCRATCH_SIZE, d)', 'fwrite(gram_mask_scratch(pp_scratch, PP_SCRATCH_SIZE), 1, PP_SCRATCH_SIZE, d)')]
+    for old, new in edits:
+        if s.count(old) != 1:
+            sys.exit('gram: the base run.c\'s ram_gate has %d copies of %r (the exclusion list cannot be applied to its hashes)' % (s.count(old), old))
+        s = s.replace(old, new)
+    return (head + s + tail).encode()
 
 
 def export_from_rev(rev, root, rel):
@@ -146,8 +174,8 @@ def resources(work):
     return res
 
 
-def run_session(binp, res, args, out, extra=(), timeout=1800):
-    env = dict(os.environ, PP_STUB_QUIET='1')
+def run_session(binp, res, args, out, extra=(), timeout=1800, env_extra=None):
+    env = dict(os.environ, PP_STUB_QUIET='1', **(env_extra or {}))
     for k in ('BOOT_PFS_TRACE', 'PLAYTHRU_TRACE'):
         env.pop(k, None)
     cmd = [binp, '--resources', res, '--other', os.path.join(PLAY, 'other_lanes.txt')] + list(args) + \
@@ -167,9 +195,13 @@ def run_ending(rc, end):
     return '%s (%s)' % (how, end or 'no SUMMARY / DIED / TIMEOUT line')
 
 
-def read_hashes(p):
+def read_hashes(p, known=False):
+    """the per-field lines of a hash file: "field rdram scratch", or with known the "K field rdram" lines (the RDRAM hash with the --known
+    divergences left out as well) as [field, rdram]"""
     try:
-        return [l.split() for l in open(p) if l.strip()]
+        if known:
+            return [l.split()[1:] for l in open(p) if l.startswith('K ')]
+        return [l.split() for l in open(p) if l.strip() and not l.startswith('K ')]
     except OSError:
         return []
 
@@ -293,6 +325,9 @@ def main():
     ap.add_argument('--timeout', type=int, default=int(os.environ.get('PLAYTHRU_TIMEOUT', '1800')))
     ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--native-head', action='store_true', help='head runs take their image from the native serializer')
+    ap.add_argument('--mask', default=EXCLUSIONS, help='--native-head: the exclusion list (zeroed on both sides before hashing; "" for none)')
+    ap.add_argument('--known', help='--native-head: a list of reported divergences (same format, e.g. tools/refactor/gram_native_known.tsv) '
+                    'also left out, to find the divergences after them; not a verdict of equality')
     a = ap.parse_args()
     if a.selftest:
         sys.exit(selftest(a))
@@ -329,6 +364,21 @@ def gate2(a, work, t0, base, head):
         if not os.path.isdir(os.path.join(t, 'ported')) and not os.path.isfile(os.path.join(t, 'runtime', 'pp_rt.h')):
             sys.exit('gram: no game tree at %s' % t)
     res = resources(work)
+    if a.native_head and a.mask:
+        rows = lambda f: [l for l in open(f) if l.strip() and not l.startswith('#')]
+        mask = os.path.abspath(a.mask)
+        os.environ['GRAM_MASK'] = mask      # both runners read it (gram_mask.h): the listed ranges are equal by construction
+        print('G-ram: exclusion list %s (%d ranges)' % (a.mask, len(rows(a.mask))))
+        if a.known:
+            # the reported divergences: a second hash per field leaves them out as well, to find the first divergence after them
+            os.environ['GRAM_MASK_KNOWN'] = os.path.abspath(a.known)
+            print('G-ram: --known %s: %d reported divergences; the "after them" verdicts leave them out (no verdict of equality)' % (
+                a.known, len(rows(a.known))))
+        else:
+            os.environ.pop('GRAM_MASK_KNOWN', None)
+    else:
+        os.environ.pop('GRAM_MASK', None)
+        os.environ.pop('GRAM_MASK_KNOWN', None)
     nm = lambda t: os.path.basename(t) if os.path.dirname(t) == os.path.realpath(ROOT) else 'scratch-%s-%s' % (os.path.basename(os.path.dirname(t)), os.path.basename(t))   # two scratch trees named `game` (base and head roots) get their own build dirs
     with cf.ThreadPoolExecutor(2) as ex:   # the two runners build side by side (separate build dirs)
         fut = {t: ex.submit(build_runner, t, os.path.join(work, 'build-' + nm(t)), os.path.join(work, 'build-%s.log' % nm(t)))
@@ -365,6 +415,8 @@ def gate2(a, work, t0, base, head):
                 return (name, 'FAIL', len(ha), 'the serializer image differs from the direct image: %s' % m[-1].strip(), [], time.time() - ts)
         mm = first_mismatch(ha, hb)
         rep = []
+        if a.native_head and a.known:
+            rep = after_known(kind, name, args, pa, pb)
         if mm is None and ea == eb and ra == rb:
             return (name, 'PASS', len(ha), '%s, %d fields identical%s' % (ea or 'end?', len(ha), nat), rep, time.time() - ts)
         if mm is None:
@@ -382,10 +434,32 @@ def gate2(a, work, t0, base, head):
         k = fa.index('--fields')
         fa[k + 1] = str(field + 1)
         run_session(bins[base], res, fa, da, ['--ram-dump-at', str(field), da], a.timeout)
-        run_session(bins[head], res, fa, db, ['--ram-dump-at', str(field), db], a.timeout)
-        rep = explain(names_cache(), kind, field, da, db)
-        return (name, 'FAIL', i, 'first mismatch at field %d (%s); dumps %s.{rdram,scratch}, %s.*' % (
-            field, '+'.join(what), da, os.path.basename(db)), rep, time.time() - ts)
+        run_session(bins[head], res, fa, db, ['--ram-dump-at', str(field), db] + (['--native-image'] if a.native_head else []), a.timeout)
+        rep = explain(names_cache(), kind, field, da, db) + rep
+        return (name, 'FAIL', i, 'first mismatch at field %d (%s) of %d, %d fields identical before it; dumps %s.{rdram,scratch}, %s.*' % (
+            field, '+'.join(what), len(ha), i, da, os.path.basename(db)), rep, time.time() - ts)
+
+    def after_known(kind, name, args, pa, pb):
+        """the first mismatch of the K lines (the reported divergences left out as well) and its dumps, with those ranges masked too"""
+        ka, kb = read_hashes(pa + '.h', True), read_hashes(pb + '.h', True)
+        mm = first_mismatch(ka, kb)
+        if mm is None:
+            return ['  after the --known divergences: %d fields identical' % len(ka)]
+        i, la, lb = mm
+        if la is None or lb is None:
+            return ['  after the --known divergences: the %s run stopped at field %s' % ('base' if la is None else 'head', i)]
+        field = int(la[0])
+        da, db = os.path.join(out, name + '.base.k%d' % field), os.path.join(out, name + '.head.k%d' % field)
+        fa = list(args)
+        k = fa.index('--fields')
+        fa[k + 1] = str(field + 1)
+        both = os.path.join(out, name + '.mask_with_known.tsv')
+        open(both, 'w').write(open(os.environ['GRAM_MASK']).read() + open(os.environ['GRAM_MASK_KNOWN']).read())
+        dump_env = {'GRAM_MASK': both}          # the dumps of this field with the reported divergences zeroed as well
+        run_session(bins[base], res, fa, da, ['--ram-dump-at', str(field), da], a.timeout, dump_env)
+        run_session(bins[head], res, fa, db, ['--ram-dump-at', str(field), db, '--native-image'], a.timeout, dump_env)
+        return ['  after the --known divergences: first mismatch at field %d, %d fields identical before it; dumps %s.*, %s.*' % (
+            field, i, da, os.path.basename(db))] + ['  ' + l for l in explain(names_cache(), kind, field, da, db)]
 
     rows = []
     order = sorted(sess, key=lambda s: -int(s[2][s[2].index('--fields') + 1]))   # longest first
@@ -396,8 +470,9 @@ def gate2(a, work, t0, base, head):
             for l in r[4]:
                 print(l)
     nf = sum(1 for r in rows if r[1] != 'PASS')
-    print('%s G-ram%s: %d of %d sessions identical every field (%d fields compared) in %.0fs wall' % (
-        'PASS' if nf == 0 else 'FAIL', ' determinism' if a.determinism else '', len(rows) - nf, len(rows),
+    print('%s G-ram%s%s: %d of %d sessions identical every field (%d fields compared) in %.0fs wall' % (
+        'PASS' if nf == 0 else 'FAIL', ' determinism' if a.determinism else '',
+        ' (the --known divergences left out: not a verdict of equality)' if a.native_head and a.known else '', len(rows) - nf, len(rows),
         sum(r[2] for r in rows if r[1] == 'PASS'), time.time() - t0))
     return 0 if nf == 0 else 1
 

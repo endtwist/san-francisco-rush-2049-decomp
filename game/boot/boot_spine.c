@@ -33,6 +33,7 @@
 #include "boot.h"
 #include "boot_platform.h"
 #include "native/nat_queues.h"
+#include "native/nat_kernel_view.h"
 #include <stdbool.h>
 #include "native/nat.h"
 #include "native/nat_idx.h"
@@ -125,6 +126,22 @@ static OSScClient frame_client, sim_client;
 static bool decomp_lock_ready;
 
 OSThread *boot_sim_thread(void) { return &sim_thread; }
+/* the spine's platform objects for a serializer (native/nat_kernel_view.h) */
+OSThread *boot_spine_thread_object(int which)
+{
+    OSThread *const t[BOOT_KT_COUNT] = { &idle_thread, &main_thread, &loader_thread, &sim_thread, &game_thread };
+    return which >= 0 && which < BOOT_KT_COUNT ? t[which] : NULL;
+}
+OSMesgQueue *boot_spine_decomp_lock_object(void) { return &decomp_lock; }
+int boot_spine_decomp_lock_made(void) { return decomp_lock_ready; }
+void boot_spine_decomp_lock_restore(int made, int32_t valid, OSMesg token)
+{
+    decomp_lock_ready = made != 0;
+    if (!made) return;
+    osCreateMesgQueue(&decomp_lock, decomp_lock_slots, 1);
+    decomp_lock_slots[0] = token;
+    decomp_lock.validCount = valid;
+}
 OSMesgQueue *boot_frame_queue(void) { return nat_queue(NAT_Q_FRAME_REQUEST); }
 OSMesgQueue *boot_event_queue(void) { return nat_queue(NAT_Q_FRAME_REPLY); }
 OSMesgQueue *boot_dma_queue(void) { return &dma_queue; }

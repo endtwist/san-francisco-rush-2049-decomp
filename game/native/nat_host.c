@@ -8,6 +8,7 @@
  *   decompress  boot/boot_spine.c (lzss_decode ROM), boot/boot_inflate.c (the gzip inflate)
  */
 #include "native/nat_host.h"
+#include "native/nat_kernel_view.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -289,6 +290,13 @@ OSMesgQueue *nat_si_queue(void)
         osSendMesg(&s_si_queue, NULL, OS_MESG_NOBLOCK);
     }
     return &s_si_queue;
+}
+
+/* the locks for a serializer (nat_kernel_view.h): the objects, made or not */
+OSMesgQueue *nat_host_lock_object(int which)
+{
+    OSMesgQueue *const q[NAT_HL_COUNT] = { &s_heap_lock, &s_text_lock, &s_snd_lock, &s_input_lock, &s_si_queue };
+    return which >= 0 && which < NAT_HL_COUNT ? q[which] : NULL;
 }
 
 /* osCreateMesgQueue of the lock: an empty queue of one slot; the caller then gives the one token (nat_si_lock_give), as the original's two calls did */

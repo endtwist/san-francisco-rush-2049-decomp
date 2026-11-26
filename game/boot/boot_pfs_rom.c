@@ -15,6 +15,7 @@
  * ROM: none (C helper)
  */
 #include "boot.h"
+#include "native/nat_kernel_view.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,6 +40,8 @@ int32_t pfs_trace(const char *name, int32_t result)
 /* the SI access queue (libultra's __osSiAccessQueue: one token) and the eeprom timer queue */
 static OSMesgQueue s_si_access_queue, s_eeprom_queue;
 static OSMesg s_si_access_slot[1], s_eeprom_slot[1];
+/* the two queues for a serializer (native/nat_kernel_view.h) */
+OSMesgQueue *pfs_rom_queue_object(int eeprom) { return eeprom ? &s_eeprom_queue : &s_si_access_queue; }
 
 void kport_si_queue_create(void)
 {

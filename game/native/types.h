@@ -9626,6 +9626,7 @@ extern LapColor laptime_color[4];
 extern hud_word_table_t hud_word_table[4];
 extern drone_route_cursor_t drone_route_cursor;
 extern CoinIconName coin_icon_names[2];
+extern u32 frame_swap_parity;   /* frame_event_dispatch: bit 0 toggles at every frame-done message (type 2) */
 extern f32 spd_mul[4];
 extern f32 spd_floor[4];
 extern model_tabs_t model_tabs[64];

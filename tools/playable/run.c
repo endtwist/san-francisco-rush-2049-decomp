@@ -54,6 +54,7 @@
 #include <math.h>
 #include "../sbs/sbs_runner.h"   /* --sbs-* side-by-side hooks; inert without the flags */
 #include "../../Rush2049-Mac/Sources/GameCoreBridge/gcb_unlock_all.h"   /* --unlock-all */
+#include "../refactor/gram_mask.h"   /* G-ram: $GRAM_MASK, the exclusion list of gram.py --native-head */
 
 typedef struct { u32 field; u16 buttons; s8 x, y; u32 hold; int pad; } Step;
 /* the runner leaves through _exit (parked N64 threads); the recording build (game/runtime/pp_rt.h PP_TRACE) writes its table first */
@@ -112,14 +113,15 @@ static void frame_dump(void)
     fclose(d);
     free(img);
 }
+#include "kernel_image.c"
 static const u8 *native_image(u32 field)
 {
     if (!g_native_buf) g_native_buf = malloc(GC_RDRAM_SIZE);
     if (gc_mem_ops) {   /* since the switch the native state is the game's memory and gc_rdram only its residue (nat_import would reset the live state):
-                         * the image is the residue with every member and object written over it, the one the renderer, the mixer and gcb.c's
-                         * hashes read (gcb.c mirror_copy). There is no direct image to equal: the gate is the base's hash of the whole image. */
-        memcpy(g_native_buf, gc_rdram, GC_RDRAM_SIZE);
-        nat_export(g_native_buf);
+                         * the image is the memory as the game reads it (members, objects, foreign runs, the residue), the frame's display lists and
+                         * the platform objects in the original's layouts (kernel_image.c). There is no direct image to equal: the gate is the base's
+                         * hash of the whole image. */
+        kernel_image_compose(g_native_buf);
         g_nat_fields++;
         return g_native_buf;
     }
@@ -142,9 +144,14 @@ static void ram_gate(u32 field)
 #ifdef GC_NATIVE
     if (g_native_img && (g_ramhash || (g_ramdump_prefix && field == g_ramdump_field))) img = native_image(field);   /* composed only for a field that is hashed or dumped */
 #endif
+    const u8 *raw = img;
+    if (g_ramhash || (g_ramdump_prefix && field == g_ramdump_field)) img = gram_mask_rdram(raw, GC_RDRAM_SIZE);
+    const u8 *scr = gram_mask_scratch(pp_scratch, PP_SCRATCH_SIZE);
     if (g_ramhash)
         fprintf(g_ramhash, "%u %016llx %016llx\n", field, (unsigned long long)ram_hash(img, GC_RDRAM_SIZE),
-                (unsigned long long)ram_hash(pp_scratch, PP_SCRATCH_SIZE));
+                (unsigned long long)ram_hash(scr, PP_SCRATCH_SIZE));
+    if (g_ramhash && gram_mask_has_known())
+        fprintf(g_ramhash, "K %u %016llx\n", field, (unsigned long long)ram_hash(gram_mask_rdram_known(raw, GC_RDRAM_SIZE), GC_RDRAM_SIZE));
 #ifdef GC_NATIVE
     if (g_framedump_file && field == g_framedump_field) frame_dump();
 #endif
@@ -154,7 +161,7 @@ static void ram_gate(u32 field)
         if (!(d = fopen(fn, "wb")) || fwrite(img, 1, GC_RDRAM_SIZE, d) != GC_RDRAM_SIZE) { fprintf(stderr, "run: cannot write %s\n", fn); _exit(2); }
         fclose(d);
         snprintf(fn, sizeof fn, "%s.scratch", g_ramdump_prefix);
-        if (!(d = fopen(fn, "wb")) || fwrite(pp_scratch, 1, PP_SCRATCH_SIZE, d) != PP_SCRATCH_SIZE) { fprintf(stderr, "run: cannot write %s\n", fn); _exit(2); }
+        if (!(d = fopen(fn, "wb")) || fwrite(scr, 1, PP_SCRATCH_SIZE, d) != PP_SCRATCH_SIZE) { fprintf(stderr, "run: cannot write %s\n", fn); _exit(2); }
         fclose(d);
     }
 }
@@ -693,6 +700,7 @@ int main(int argc, char **argv)
     if (g_native_img) out("NATIVE-IMAGE %s fields=%u mismatches=%u bad_bytes=%llu first_field=%u first_addr=0x%08X ptr_fields=%llu members=%llu tokens=%llu null=%llu\n", g_name, g_nat_fields, g_nat_mismatch,
                           (unsigned long long)g_nat_bytes_bad, g_nat_first_field, g_nat_first_addr, (unsigned long long)g_nat_ptr_fields, (unsigned long long)g_nat_ptr_members,
                           (unsigned long long)g_nat_ptr_tokens, (unsigned long long)g_nat_ptr_null);
+    if (g_native_img) out("NATIVE-KERNEL %s unknown_threads=%u unknown_queues=%u unplaced_pointers=%u\n", g_name, k_unknown_threads, k_unknown_queues, k_unplaced);
 #endif
     if (g_ramhash) fclose(g_ramhash);
     if (g_rep) fclose(g_rep);

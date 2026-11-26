@@ -201,8 +201,47 @@ static int obj_claims(u32 phys, u32 len)
     }
     return lo < g_nobj && PHYS(g_obj[lo].n64) < phys + len;
 }
+/* nat_export: one bit per byte that an object or a byte-holding foreign run holds, made once per export (claimed() is asked for every member of every
+ * root element) */
+static u8 *g_claim_bits;
+static int g_claim_bits_on;
+static u32 g_claim_empty_runs;      /* byte-holding runs of size 0 (claimed() tests them one by one) */
+static void claim_bits_mark(u32 lo, u32 len)
+{
+    u32 hi = lo + len;
+    if (lo >= RDRAM_MAX) return;
+    if (hi > RDRAM_MAX) hi = RDRAM_MAX;
+    for (; lo < hi && (lo & 7); lo++) g_claim_bits[lo >> 3] |= (u8)(1u << (lo & 7));
+    if (hi - lo >= 8) { memset(g_claim_bits + (lo >> 3), 0xFF, (hi - lo) >> 3); lo += (hi - lo) & ~7u; }
+    for (; lo < hi; lo++) g_claim_bits[lo >> 3] |= (u8)(1u << (lo & 7));
+}
+static void claim_bits_build(void)
+{
+    if (!g_claim_bits) g_claim_bits = malloc(RDRAM_MAX >> 3);
+    memset(g_claim_bits, 0, RDRAM_MAX >> 3);
+    for (u32 i = 0; i < g_nobj; i++) claim_bits_mark(PHYS(g_obj[i].n64), g_obj[i].size);
+    g_claim_empty_runs = 0;
+    for (u32 k = 0; k < g_nfdata; k++) {
+        const NatForeign *f = &g_for[g_fdata[k]];
+        if (f->size) claim_bits_mark(PHYS(f->n64), f->size); else g_claim_empty_runs++;
+    }
+    g_claim_bits_on = 1;
+}
 static int claimed(u32 phys, u32 len)
 {
+    if (g_claim_bits_on) {
+        u32 hi = phys + len;
+        if (hi > RDRAM_MAX) hi = RDRAM_MAX;
+        for (u32 a = phys; a < hi; a++) {
+            if (!(a & 7) && a + 8 <= hi) { if (g_claim_bits[a >> 3]) return 1; a += 7; continue; }
+            if (g_claim_bits[a >> 3] & (1u << (a & 7))) return 1;
+        }
+        for (u32 k = 0; g_claim_empty_runs && k < g_nfdata; k++) {     /* a run of no bytes claims a range that strictly contains its address */
+            const NatForeign *f = &g_for[g_fdata[k]];
+            if (!f->size && phys < PHYS(f->n64) && phys + len > PHYS(f->n64)) return 1;
+        }
+        return 0;
+    }
     if (obj_claims(phys, len)) return 1;
     for (u32 k = 0; k < g_nfdata; k++) {
         const NatForeign *f = &g_for[g_fdata[k]];
@@ -371,6 +410,11 @@ static u32 n64_off_in_struct(const NatStruct *s, size_t rem)
 static int cell_n64(const void *p, u32 *n64);       /* a pointer to a cell of a word of the caller's frame (nat_cell) */
 
 static u32 nat_alias_n64(const void *p);
+static int g_peek;
+static u32 g_peek_misses;
+static u32 nat_alias_peek(const void *p);
+void nat_map_peek(int on) { g_peek = on; }
+u32 nat_map_peek_misses(void) { u32 n = g_peek_misses; g_peek_misses = 0; return n; }
 u32 nat_map_n64(const void *p)
 {
     init_tables();
@@ -444,6 +488,7 @@ u32 nat_map_n64(const void *p)
         u32 a = g_hook[i](p);
         if (a != 0xFFFFFFFFu) return a;
     }
+    if (g_peek) return nat_alias_peek(p);
     if (g_live) return nat_alias_n64(p);
     pp_fault("nat_map_n64: pointer is no native object", (u32)(uintptr_t)p);
     return 0;
@@ -585,13 +630,14 @@ static void imp_struct(s32 sid, const u8 *img_elem, u8 *host_elem, u32 elem_phys
     }
 }
 
+static int g_exp_root_unclaimed;     /* nat_export: no object or byte-holding run overlaps the root being written (no member test needed) */
 static void exp_struct(s32 sid, u8 *img_elem, const u8 *host_elem, u32 elem_phys, int is_obj)
 {
     const NatStruct *st = &nat_structs[sid];
     const NatMember *m = &nat_members[st->first];
     u32 bytes = is_obj ? obj_bytes(host_elem) : 0;
     for (u32 i = 0; i < st->nmem; i++, m++) {
-        if (!is_obj && ANY_CLAIM && claimed(elem_phys + m->n64_off, member_span(m))) continue;
+        if (!is_obj && !g_exp_root_unclaimed && ANY_CLAIM && claimed(elem_phys + m->n64_off, member_span(m))) continue;
         const u8 *s = host_elem + m->native_off;
         u8 *d = img_elem + m->n64_off;
         if (m->kind == NAT_BYTES) { memcpy(d, s, m->count); continue; }
@@ -668,14 +714,16 @@ static void import_roots(const u8 *rdram)
 void nat_export(u8 *rdram)
 {
     init_tables();
+    if (ANY_CLAIM) claim_bits_build();
     for (unsigned ri = 0; ri < nat_nroots; ri++) {
         const NatRoot *r = &nat_roots[ri];
         u32 n = g_eff_count[ri];
         u32 base = PHYS(r->n64_base);
         if (r->sid < 0) {
+            int some_claimed = n && ANY_CLAIM && claimed(base, (n - 1) * r->n64_stride + r->width);   /* else no element is: one test for the root */
             for (u32 e = 0; e < n; e++) {
                 u32 p = base + e * r->n64_stride;
-                if (ANY_CLAIM && claimed(p, r->width)) continue;
+                if (some_claimed && claimed(p, r->width)) continue;
                 u8 *d = rdram + p;
                 const u8 *s = (const u8 *)r->ptr + (size_t)e * r->native_stride;
                 if (r->kind == NAT_PTR) {
@@ -685,11 +733,26 @@ void nat_export(u8 *rdram)
                 } else exp_scalar(r->width, s, d);
             }
         } else {
+            g_exp_root_unclaimed = n && !(ANY_CLAIM && claimed(base, PHYS(g_root_end(ri)) - base));
             for (u32 e = 0; e < n; e++)
                 exp_struct(r->sid, rdram + base + e * r->n64_stride, (const u8 *)r->ptr + (size_t)e * r->native_stride, base + e * r->n64_stride, 0);
+            g_exp_root_unclaimed = 0;
         }
     }
     for (u32 i = 0; i < g_nobj; i++) exp_struct(g_obj[i].sid, rdram + PHYS(g_obj[i].n64), g_obj[i].host, PHYS(g_obj[i].n64), 1);
+    g_claim_bits_on = 0;
+}
+
+/* the bytes of the plain byte-holding foreign runs below RDRAM_MAX (as raw_r8 reads them: a run is its host bytes), over an image nat_export wrote */
+void nat_export_foreign(u8 *img)
+{
+    for (u32 k = 0; k < g_nfdata; k++) {
+        const NatForeign *f = &g_for[g_fdata[k]];
+        u32 lo = PHYS(f->n64), n = f->size < f->host_size ? f->size : f->host_size;
+        if (f->elem_n64 || !f->host_size || lo >= RDRAM_MAX) continue;
+        if (lo + n > RDRAM_MAX) n = RDRAM_MAX - lo;
+        memcpy(img + lo, f->host, n);
+    }
 }
 
 /* ------------------------------------------------------------------------------------------------- objects */
@@ -1293,6 +1356,14 @@ u32 *nat_cell(u32 n64)
 #define ALIAS_BYTES 0x100u
 static struct { const u8 *host; u32 n64; } g_alias[ALIAS_N];
 static u32 g_alias_next;
+/* peek mode (nat_map_peek): an alias already made answers its address, any other pointer 0 */
+static u32 nat_alias_peek(const void *p)
+{
+    for (u32 i = 0; i < ALIAS_N; i++)
+        if (g_alias[i].host && (const u8 *)p >= g_alias[i].host && (const u8 *)p < g_alias[i].host + ALIAS_BYTES) return g_alias[i].n64 + (u32)((const u8 *)p - g_alias[i].host);
+    g_peek_misses++;
+    return 0;
+}
 static u32 nat_alias_n64(const void *p)
 {
     for (u32 i = 0; i < ALIAS_N; i++)
@@ -1775,7 +1846,8 @@ static const u8 *raw_run_at(u32 pa, u32 *end)
 void nat_mem_read(u32 a, void *dst, u32 n)
 {
     u32 pa = chk_addr(a);
-    if (n && !g_nfor && pa + n <= RDRAM_MAX && !own_range(pa, n)) { memcpy(dst, g_snap + pa, n); return; }
+    /* a range that no member, object or byte-holding foreign run owns is the residue itself (raw_r8 reads exactly these bytes there) */
+    if (n && pa + n <= RDRAM_MAX && !own_range(pa, n) && (!g_nfor || (g_live && !fdata_overlaps(pa, n)))) { memcpy(dst, g_snap + pa, n); return; }
     u32 i = 0;
     u8 *d = dst;
     for (; i < n && ((a + i) & 3); i++) d[i] = nat_mem_r8(a + i);
