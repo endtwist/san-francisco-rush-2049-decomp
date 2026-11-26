@@ -261,11 +261,10 @@ class Index(AddressIndex):
                                 t.adapter, t.key = ap, re.sub(r'_adapters\.c$', '', f)
                 if not t.adapter:
                     t.info = mm[0]
-        if t.origin == 'h' and not t.adapter and not t.info and t.src and fn_def(t.src, name):
-            raise NoSource('0x%08X (%s): %s defines the C function, but its registry entry was removed with the conversion and the harness starts a function through entry_symbol(); see tools/native/README.md, "The harness without the registry thunks"' % (addr, name, os.path.relpath(t.src, ROOT)))
         if t.origin == 'h' and not t.adapter and not t.info:
             # a port of a built-in table: the table's file lists it as `H("name", 0xADDR, "sig", 'r', handler)`, which defines `static const PPPortInfo hi_<handler>`
-            # (reached by symbol from the glue unit that includes the file, like any static entry)
+            # (reached by symbol from the glue unit that includes the file, like any static entry). Looked up before the check below: in the reference tree a
+            # built-in port's C function is defined in its own file too (race_passed_checkpoint in race/race.c), and the table entry is what starts it
             for tb in ('hand_adapters.c', 'boot_adapters.c'):
                 tp = os.path.join(self.tree, 'runtime', tb)
                 if os.path.exists(tp):
@@ -273,6 +272,8 @@ class Index(AddressIndex):
                     if hm:
                         t.info, t.static_inc = 'hi_' + hm.group(1), tp
                         break
+        if t.origin == 'h' and not t.adapter and not t.info and t.src and fn_def(t.src, name):
+            raise NoSource('0x%08X (%s): %s defines the C function, but its registry entry was removed with the conversion and the harness starts a function through entry_symbol(); see tools/native/README.md, "The harness without the registry thunks"' % (addr, name, os.path.relpath(t.src, ROOT)))
         if t.origin == 'h' and not t.adapter and not t.info:
             raise NoSource('0x%08X (%s): a hand port with no *_adapters.c file (registered by a built-in table: boot_adapters.c, hand_adapters.c); the harness has no registry entry for it' % (addr, name))
         if t.src and t.origin != 'h':

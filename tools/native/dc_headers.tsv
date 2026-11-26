@@ -966,3 +966,5 @@ game/battle/src/battle_hud2.c	dc-include: "dc_text.h"
 game/battle/src/battle_hud2.c	dc-pre: dc_text_prepare();   (the battle HUD callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
 game/battle/src/battle_hud.c	dc-include: "dc_text.h"
 game/battle/src/battle_hud.c	dc-pre: dc_text_prepare();   (the battle HUD callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
+game/race/sim_step.c	dc-include: "dc_road.h"
+game/race/sim_step.c	dc-pre: dc_road_tables_load();   (the AI cars the step updates walk the road and route tables road_data_load decodes (ai_path_nearest, ai_path_search, race_road_length): they are made from the image words before the call, as the loader makes them: dc_road.h)
