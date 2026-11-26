@@ -233,7 +233,7 @@ const u8 * pp_snd_pool_find_layer(u16 id, const u8 *resource);
 const u8 * pp_snd_pool_find_macro(u16 id, const u8 *resource);
 void pp_snd_pre_nmi(void);
 s32 pp_snd_reinit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
-void pp_snd_set_hooks(const u8 *callbacks);
+void pp_snd_set_hooks(const u32 *callbacks);
 void pp_snd_set_mono(u8 value);
 
 /* ---- streaming samples (stream*) ---- */

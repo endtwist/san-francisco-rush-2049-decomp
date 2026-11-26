@@ -10,7 +10,8 @@
  * by rows 12..15 of song_table, sets the volumes and initialises the voices.
  *
  * The threads and the queue are platform objects (NAT_T_DMA, NAT_T_AUDIO, NAT_Q_AUDIO_REPLY); the resource request is bsp_resource_request of
- * the boot spine. The resource data words are the SampleSource words the sound API takes, handed over through mxr_ptr.
+ * the boot spine. The three resources are byte resources (nat_res_typed.h): the slot's block is the decoded file, which the sound API walks by
+ * offsets; the callback table is the data segment's snd_service_hooks.
  *
  * ROM: 0x800A5D34 (352 bytes)
  */
@@ -19,7 +20,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_queues.h"
-#include "musyx/musyx_native.h"
 s32 pp_sndInit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
 s32 pp_snd_reinit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
 void pp_sndVolume(u8 channel, u16 duration, u8 mode);
@@ -31,15 +31,15 @@ void pp_sndSilence(void);
 u8 pp_sndIsIdle(void);
 s32 pp_sndPopGroup(void);
 void pp_sndQuit(void);
-void pp_snd_set_hooks(const u8 *callbacks);
+void pp_snd_set_hooks(const u32 *callbacks);
 s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *records, const u8 *resources);
 void race_load_slots_reset(void);   /* race/race_load_slots_reset.c */
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c: the resource request, the slot index */
+void *res_slot_data(s32 index);                                                      /* memory/res_slot_data_get.c: the slot's block */
 
 void pp_dma_thread_main(void *arg);     /* memory/dma_thread_main.c */
 void pp_audio_thread_main(void *arg);   /* audio_thread_main.c */
 
-#define SOUND_HOOKS 0x8011EAACu              /* the sound system's callback table: a word block of the data segment that mxr_ptr maps to bytes */
 #define SAMPLE_BANK_ROM_OFFSET 0x39B40u
 #define GROUP_ROWS 4
 #define FIRST_GROUP_ROW 12                   /* the song table rows 12..15 name the sample groups */
@@ -53,7 +53,7 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
     flags = music_disabled ? 0x80000u : 0x10000u;
     v = (u32)(s32)audio.initialized;
     if (v == 0) {
-        u32 *destination[3];
+        const u8 **destination[3];
         destination[0] = &audio_groups_data;
         destination[1] = &audio_and_road_data.audio_resources;
         destination[2] = &audio_records_data;
@@ -67,10 +67,10 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
             s32 slot = bsp_resource_request(6 + k, 0, 0, 0, NULL);
             pp_res_slot_activate(slot);
             pp_res_debug_hook(slot, 0, 0);
-            *destination[k] = NAT_AT(res_slots, slot).p0C;
+            *destination[k] = (const u8 *)res_slot_data(slot);
         }
         sample_bank_rom_offset = SAMPLE_BANK_ROM_OFFSET;
-        pp_snd_set_hooks(mxr_ptr(SOUND_HOOKS));
+        pp_snd_set_hooks(snd_service_hooks);
         v = (u32)(s32)audio.initialized;
     }
     if (v != 0) {
@@ -86,7 +86,7 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
         audio.initialized = 1;
     }
     for (k = 0; k < GROUP_ROWS; k++)
-        (void)pp_sndPushGroup(mxr_ptr(audio_groups_data), song_table[FIRST_GROUP_ROW + k].group_id, sample_bank_rom_offset, mxr_ptr(audio_records_data), mxr_ptr(audio_and_road_data.audio_resources));
+        (void)pp_sndPushGroup(audio_groups_data, song_table[FIRST_GROUP_ROW + k].group_id, sample_bank_rom_offset, audio_records_data, audio_and_road_data.audio_resources);
     pp_sndVolume(0x7F, 0, 0xFF);
     pp_sndMasterVolume(0x7F, 0, 1, 1);
     pp_voices_init(a1);

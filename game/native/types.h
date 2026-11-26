@@ -9145,7 +9145,7 @@ struct checkpoint_header_bytes_t {
 
 /* audio_and_road_data_t: 16 bytes native, 8 bytes N64 */
 struct audio_and_road_data_t {
-    u32 audio_resources;
+    const u8 *audio_resources;
     RoadHeader *road_header;
 };
 
@@ -9745,6 +9745,7 @@ extern Vp16 viewports[7];
 extern music_t music;
 extern audio_t audio;
 extern u32 cb_frame;
+extern u32 snd_service_hooks[8];
 extern u8 ui_fill_rgb[3];
 extern ui_fill_alpha_t ui_fill_alpha;
 extern u32 ui_word_table[4];
@@ -10404,7 +10405,7 @@ extern ObjPool obj_pool;
 extern PlaceRow places[3];
 extern s16 nplayers;
 extern s8 mirror_a;
-extern u32 music_song_data;
+extern const u8 *music_song_data;
 extern s32 frame_begin_retraces;
 extern TextureBank texture_tabs[64];
 extern cp_hdr_t cp_hdr;
@@ -10424,7 +10425,7 @@ extern StuntScore stunt_scores[4];
 extern prev_pos_t prev_pos[6];
 extern zlib_dist_code_t zlib_dist_code[512];
 extern u32 g_polylists;
-extern u32 audio_groups_data;
+extern const u8 *audio_groups_data;
 extern zlib_length_code_t zlib_length_code[256];
 extern u32 g_vidx;
 extern team_kills_t team_kills[4];
@@ -10440,7 +10441,7 @@ extern s32 base_dist[30];
 extern video_selector_t video_selector;
 extern movcoll_item_count_t movcoll_item_count;
 extern f32 wheel_contact_avg[4];
-extern u32 audio_records_data;
+extern const u8 *audio_records_data;
 extern GhostBind ghost_binds[4];
 extern vec_t vec[4];
 extern audio_and_road_data_t audio_and_road_data;

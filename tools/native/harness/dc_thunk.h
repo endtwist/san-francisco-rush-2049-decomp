@@ -133,7 +133,7 @@ static void dc_want(u32 n64, u32 width, u32 count, u8 kind, s32 sid)
     phys = dc_phys_(n64);
     end = phys >= GC_RDRAM_SIZE ? GC_RDRAM_SIZE + PP_SCRATCH_SIZE : GC_RDRAM_SIZE;
     /* a byte pointer is a pointer into resource data (a sound group, a song, a pool of records walked by offsets): the call may have touched words far from
-     * the first one, so its copy reaches as far as the 256 KB window of mxr_ptr (musyx_native.h); any other pointer 4 KB */
+     * the first one, so its copy reaches as far as the 256 KB window of dc_res_window (dc_audio.h); any other pointer 4 KB */
     ext = (dc_case_extent(n64, kind == 0 && width == 1 ? 0x40000u : 0x1000u) + width - 1) / width;
     if (ext > q->count) q->count = ext;
     if (phys + width > end) pp_fault("dc_thunk: pointer argument outside the image", n64);
@@ -148,7 +148,7 @@ static void dc_want(u32 n64, u32 width, u32 count, u8 kind, s32 sid)
 /* a pointer into a host copy that the function (or a callee) stored in the state maps back to the N64 address of its element (nat_map_n64 asks the hook for
  * a pointer it does not know), so the export writes the address the original stored */
 /* the bytes of a window that a pointer into it can name: a byte window stands for resource data, whose records the function addresses by offsets from the
- * first byte (a pointer it stores may point beyond the words the call touched): 256 KB, as the window of mxr_ptr; any other window ends where its words end */
+ * first byte (a pointer it stores may point beyond the words the call touched): 256 KB, as the window of dc_res_window (dc_audio.h); any other window ends where its words end */
 static u32 dc_reach_(const DcWin *w) { u32 n = w->hi - w->lo; return !w->kind && w->width == 1 && n < 0x40000u ? 0x40000u : n; }
 
 static u32 dc_hook_(const void *p)

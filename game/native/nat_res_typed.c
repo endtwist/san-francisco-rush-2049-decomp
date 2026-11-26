@@ -14,6 +14,7 @@
 
 typedef struct TypedSlot {
     NlRes *res;
+    u8 *bytes;                      /* a byte resource (nat_res_bytes_attach): the decoded file, the home of the block's bytes */
     u32 base;                       /* the block's address the objects were made at */
     u32 size;                       /* bytes of the file */
     void *host[TYPED_HOSTS];        /* the registrations to undo */
@@ -37,6 +38,20 @@ static void quarantine_put(NlRes *res)
     nl_res_free(quarantine[quarantine_head]);
     quarantine[quarantine_head] = res;
     quarantine_head = (quarantine_head + 1) % QUARANTINE;
+}
+
+/* the same for the buffers of dropped byte resources: a sequence the sound code still plays holds pointers into the song it started */
+static u8 *bytes_quarantine[QUARANTINE];
+static int bytes_quarantine_head;
+
+static void bytes_quarantine_put(u8 *bytes)
+{
+    if (bytes == NULL) {
+        return;
+    }
+    free(bytes_quarantine[bytes_quarantine_head]);
+    bytes_quarantine[bytes_quarantine_head] = bytes;
+    bytes_quarantine_head = (bytes_quarantine_head + 1) % QUARANTINE;
 }
 
 static void reg(TypedSlot *t, u32 n64, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what)
@@ -80,7 +95,11 @@ void nat_res_typed_drop(int slot)
             palette_tabs[slot].pal = (NlPalette *)nat_map_host(palettes);
         }
     }
+    if (t->bytes != NULL) {
+        nat_foreign_remove(t->bytes);
+    }
     quarantine_put(t->res);
+    bytes_quarantine_put(t->bytes);
     memset(t, 0, sizeof *t);
 }
 
@@ -91,7 +110,7 @@ void nat_res_typed_forget(u32 addr, u32 size)
     for (i = 0; i < TYPED_SLOTS; i++) {
         TypedSlot *t = &typed[i];
 
-        if (t->res != NULL && t->base < addr + size && addr < t->base + t->size) {
+        if ((t->res != NULL || t->bytes != NULL) && t->base < addr + size && addr < t->base + t->size) {
             nat_res_typed_drop(i);
         }
     }
@@ -161,4 +180,51 @@ const NlObjs *nat_res_typed_attach(int slot, int res_id, int method, u32 base, u
         hook_added = 1;
     }
     return o;
+}
+
+int nat_res_is_bytes(int res_id)
+{
+    return (res_id >= NAT_RES_SOUND_GROUPS && res_id <= NAT_RES_SAMPLE_RECORDS) || (res_id >= NAT_RES_SONG_FIRST && res_id < NAT_RES_SONG_FIRST + NAT_RES_SONGS);
+}
+
+const u8 *nat_res_bytes_attach(int slot, int res_id, int method, u32 base, u32 cap)
+{
+    TypedSlot *t;
+    u8 *bytes;
+    int n;
+
+    if (slot < 0 || slot >= TYPED_SLOTS) {
+        return NULL;
+    }
+    nat_res_typed_drop(slot);
+    nat_res_typed_forget(base, cap);
+    if (!nat_is_attached() || !nat_res_is_bytes(res_id) || cap == 0) {
+        return NULL;
+    }
+    bytes = (u8 *)malloc(cap);
+    if (bytes == NULL) {
+        return NULL;
+    }
+    n = nat_res_decode(res_id, method, bytes, cap);
+    if (n <= 0) {
+        free(bytes);
+        return NULL;
+    }
+    t = &typed[slot];
+    t->bytes = bytes;
+    t->base = base;
+    t->size = (u32)n;
+    /* the file's bytes in their on-disk (big-endian) order: an address of the block reads and writes them here (a byte-holding entry), and a pointer into
+     * the buffer maps back to its address */
+    nat_foreign_add(base, (u32)n, bytes, (u32)n, 0, 0, "byte resource");
+    if (!hook_added) {
+        nat_heap_free_hook_add(nat_res_typed_forget);
+        hook_added = 1;
+    }
+    return bytes;
+}
+
+const u8 *nat_res_bytes(int slot)
+{
+    return slot >= 0 && slot < TYPED_SLOTS ? typed[slot].bytes : NULL;
 }

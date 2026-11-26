@@ -552,6 +552,7 @@ Vp16 viewports[7];
 music_t music;
 audio_t audio;
 u32 cb_frame;
+u32 snd_service_hooks[8];
 u8 ui_fill_rgb[3];
 ui_fill_alpha_t ui_fill_alpha;
 u32 ui_word_table[4];
@@ -1211,7 +1212,7 @@ ObjPool obj_pool;
 PlaceRow places[3];
 s16 nplayers;
 s8 mirror_a;
-u32 music_song_data;
+const u8 *music_song_data;
 s32 frame_begin_retraces;
 TextureBank texture_tabs[64];
 cp_hdr_t cp_hdr;
@@ -1231,7 +1232,7 @@ StuntScore stunt_scores[4];
 prev_pos_t prev_pos[6];
 zlib_dist_code_t zlib_dist_code[512];
 u32 g_polylists;
-u32 audio_groups_data;
+const u8 *audio_groups_data;
 zlib_length_code_t zlib_length_code[256];
 u32 g_vidx;
 team_kills_t team_kills[4];
@@ -1247,7 +1248,7 @@ s32 base_dist[30];
 video_selector_t video_selector;
 movcoll_item_count_t movcoll_item_count;
 f32 wheel_contact_avg[4];
-u32 audio_records_data;
+const u8 *audio_records_data;
 GhostBind ghost_binds[4];
 vec_t vec[4];
 audio_and_road_data_t audio_and_road_data;
@@ -59727,7 +59728,7 @@ const NatMember nat_members[] = {
     { 28, offsetof(catchup_setting_t, _pad_0x1C), 32, 1, 11, 1, -1, "_pad_0x1C", 0 },
     { 0, offsetof(checkpoint_header_bytes_t, first_byte), 1, 1, 1, 1, -1, "first_byte", 0 },
     { 1, offsetof(checkpoint_header_bytes_t, second_byte), 1, 1, 1, 1, -1, "second_byte", 0 },
-    { 0, offsetof(audio_and_road_data_t, audio_resources), 1, 4, 5, 4, -1, "audio_resources", 0 },
+    { 0, offsetof(audio_and_road_data_t, audio_resources), 1, 4, 10, 4, -1, "audio_resources", 0 },
     { 4, offsetof(audio_and_road_data_t, road_header), 1, 4, 10, 4, 610, "road_header", 0 },
     { 0, offsetof(fov_and_search_clock_t, fov_bits), 1, 4, 5, 4, -1, "fov_bits", 0 },
     { 8, offsetof(fov_and_search_clock_t, last_search_time), 1, 4, 8, 4, -1, "last_search_time", 0 },
@@ -61255,6 +61256,7 @@ const NatRoot nat_roots[] = {
     { "music", (void *)&music, 0x8011EAA0u, 1, 1516, sizeof(music_t), 184, 0, 0 },
     { "audio", (void *)&audio, 0x8011EAA4u, 1, 1, sizeof(audio_t), 185, 0, 0 },
     { "cb_frame", (void *)&cb_frame, 0x8011EAA8u, 1, 4, 4, -1, 5, 4 },
+    { "snd_service_hooks", (void *)snd_service_hooks, 0x8011EAACu, 8, 4, 4, -1, 5, 4 },
     { "ui_fill_rgb", (void *)ui_fill_rgb, 0x8011EACCu, 3, 1, 1, -1, 1, 1 },
     { "ui_fill_alpha", (void *)&ui_fill_alpha, 0x8011EACFu, 1, 1, sizeof(ui_fill_alpha_t), 186, 0, 0 },
     { "ui_word_table", (void *)ui_word_table, 0x8011EAD0u, 4, 4, 4, -1, 5, 4 },
@@ -62284,7 +62286,7 @@ const NatRoot nat_roots[] = {
     { "places", (void *)places, 0x80151AC0u, 3, 5, sizeof(PlaceRow), 550, 0, 0 },
     { "nplayers", (void *)&nplayers, 0x80151AD0u, 1, 2, 2, -1, 2, 2 },
     { "mirror_a", (void *)&mirror_a, 0x80151AD8u, 1, 1, 1, -1, 0, 1 },
-    { "music_song_data", (void *)&music_song_data, 0x80151ADCu, 1, 4, 4, -1, 5, 4 },
+    { "music_song_data", (void *)&music_song_data, 0x80151ADCu, 1, 4, sizeof(void *), -1, 10, 4 },
     { "frame_begin_retraces", (void *)&frame_begin_retraces, 0x80151AE0u, 1, 4, 4, -1, 4, 4 },
     { "texture_tabs", (void *)texture_tabs, 0x80151AE8u, 64, 8, sizeof(TextureBank), 344, 0, 0 },
     { "cp_hdr", (void *)&cp_hdr, 0x80151CE8u, 1, 10, sizeof(cp_hdr_t), 345, 0, 0 },
@@ -62308,7 +62310,7 @@ const NatRoot nat_roots[] = {
     { "prev_pos", (void *)prev_pos, 0x80152218u, 6, 12, sizeof(prev_pos_t), 349, 0, 0 },
     { "zlib_dist_code", (void *)zlib_dist_code, 0x80152260u, 512, 1, sizeof(zlib_dist_code_t), 350, 0, 0 },
     { "g_polylists", (void *)&g_polylists, 0x80152460u, 1, 4, 4, -1, 5, 4 },
-    { "audio_groups_data", (void *)&audio_groups_data, 0x80152464u, 1, 4, 4, -1, 5, 4 },
+    { "audio_groups_data", (void *)&audio_groups_data, 0x80152464u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "zlib_length_code", (void *)zlib_length_code, 0x80152468u, 256, 1, sizeof(zlib_length_code_t), 351, 0, 0 },
     { "g_vidx", (void *)&g_vidx, 0x80152568u, 1, 4, 4, -1, 5, 4 },
     { "team_kills", (void *)team_kills, 0x8015256Cu, 4, 1, sizeof(team_kills_t), 352, 0, 0 },
@@ -62324,7 +62326,7 @@ const NatRoot nat_roots[] = {
     { "video_selector", (void *)&video_selector, 0x80152678u, 1, 4, sizeof(video_selector_t), 174, 0, 0 },
     { "movcoll_item_count", (void *)&movcoll_item_count, 0x8015267Cu, 1, 8, sizeof(movcoll_item_count_t), 354, 0, 0 },
     { "wheel_contact_avg", (void *)wheel_contact_avg, 0x80152680u, 4, 4, 4, -1, 8, 4 },
-    { "audio_records_data", (void *)&audio_records_data, 0x80152690u, 1, 4, 4, -1, 5, 4 },
+    { "audio_records_data", (void *)&audio_records_data, 0x80152690u, 1, 4, sizeof(void *), -1, 10, 4 },
     RAW(84211,80152694,4),
     { "ghost_binds", (void *)ghost_binds, 0x80152698u, 4, 4, sizeof(GhostBind), 693, 0, 0 },
     { "vec", (void *)vec, 0x801526A8u, 4, 12, sizeof(vec_t), 356, 0, 0 },
@@ -65052,7 +65054,7 @@ const NatRoot nat_roots[] = {
     RAW(2923420,807E0244,8),
     RAW(2923428,807E0274,4),
 };
-const unsigned nat_nroots = 4464;
+const unsigned nat_nroots = 4465;
 const NatHeapType nat_heap_types[] = {
     { 28, 668 },
     { 128, 734 },

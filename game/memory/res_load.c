@@ -8,7 +8,8 @@
  *
  * The cartridge is not a native object: the data of resource `type` comes from the resource store (the extracted files). A raw
  * resource is copied (nat_res_fill, nat_res.h); an LZSS or DEFLATE one goes through the decompressor entry points of the boot code
- * (bsp_lzss, bsp_inflate: the lock, the decoder's working variables as the ROM leaves them, the heap work area of the DEFLATE decoder).
+ * (bsp_lzss, bsp_inflate: the lock, the decoder's working variables as the ROM leaves them, the heap work area of the DEFLATE decoder). The MusyX data
+ * (nat_res_is_bytes) then gets its native form: the decoded file as a byte buffer that is the home of the block's bytes (nat_res_bytes_attach).
  *
  * ROM: 0x80097164 (344 bytes)
  */
@@ -51,6 +52,8 @@ void pp_res_load(s32 index)
                 (void)bsp_inflate((u32)res_rom_addr[type], block, 1);
         }
     }
+    if (nat_res_is_bytes((int)type))
+        (void)nat_res_bytes_attach((int)index, (int)type, method, destination, nat_heap_block_size(nat_map_host(destination)));   /* the MusyX data: the decoded file is the block's bytes */
     if (type >= 38 && type < 54)
         nat_font_forget(destination, nat_heap_block_size(nat_map_host(destination)));     /* a font block holds new bytes: its metrics objects are made again */
     slot->f0 = 1;
