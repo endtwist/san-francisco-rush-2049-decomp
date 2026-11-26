@@ -29,6 +29,7 @@
  * ROM: 0x800FD464  bsp_game_loop
  * ROM: 0x800AC75C  loader_thread_entry
  * ROM: 0x800E7808  sim_thread_entry
+ * ROM: 0x80097798  bsp_resource_request
  */
 #include "boot.h"
 #include "boot_platform.h"

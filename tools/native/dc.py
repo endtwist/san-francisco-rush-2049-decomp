@@ -217,6 +217,13 @@ class Index(AddressIndex):
                 # pp_info_<name> for this address)
                 own = [f for f in files if not f.endswith('_adapters.c') and os.path.exists(f) and (fn_def(f, name) or info_def(f, addr))]
                 if not own:
+                    # the boot table of the reference tree (game/boot/boot_adapters.c) defines its entries with `E(name, 0xADDR, "sig", 'r', thunk)`:
+                    # `static const PPPortInfo hb_<name>`, reached by symbol from the glue unit that includes the table, like any static entry
+                    tab = os.path.join(self.tree, re.sub(r'^game/', '', hand_src.split()[0]))
+                    em = re.search(r'^E\(\s*(\w+)\s*,\s*0x%08X[uU]?\s*,' % addr, open(tab, errors='replace').read(), re.M) if os.path.exists(tab) else None
+                    if em:
+                        t.origin, t.src, t.info, t.static_inc = 'h', tab, 'hb_' + em.group(1), tab
+                        return t
                     raise NoSource('0x%08X (%s): the recording ran the hand port registered by %s, a built-in table, and no source file of %s defines the C function %s or a registry entry (PPPortInfo, static or not) for the address' % (addr, name, hand_src, self.tree, name))
                 files = own
             else:
