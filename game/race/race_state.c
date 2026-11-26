@@ -15,7 +15,7 @@
  * Native: the state words are gstate and gstate_next (gstate_latch the word set at the set-up begin), the cars cars[] (Car) and game_car[] (CarData),
  * the local players players[] (their first byte, raw_0, is the car slot), the stunt and battle rules stunt_rules / battle_rules (battle_kill_rules
  * the kill limit), the team tables team_table / team_kills, the replay test the ghost chain of ghost_binds[]. The converted callees are called
- * directly, including ghost_race_setup_port, race_countdown, race_go_reset, race_time_limit, bv_deadline_set (the frame deadline) and
+ * directly, including ghost_race_setup, race_countdown, race_go_reset, race_time_limit, bv_deadline_set (the frame deadline) and
  * init_state_begin (through the profile owner view).
  *
  */
@@ -53,7 +53,7 @@ s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
 void bv_deadline_set(f32 secs);          /* boot/boot_vi.c: the frame deadline (viScheduleTick) */
 s32 pp_viDeadlinePassed(void);
-void ghost_race_setup_port(void);        /* frontend/fe10_ptpak.c */
+void ghost_race_setup(void);        /* frontend/fe10_ptpak.c */
 void pp_init_state_begin(const ProfileOwner *owner);
 void race_countdown(void);
 void race_go_reset(void);
@@ -68,7 +68,7 @@ static void over(void) { race_over.flag = 1; over2 = 1; }
 static void sfx(s32 id, s32 b) { pp_sfx_play(id, 0, b, 0); }
 static void end_race(void)
 {
-    ghost_race_setup_port();
+    ghost_race_setup();
     race_hud_release();
 }
 static void music_fade(void)     /* the ROM wrapper (s1 1, s2 0, f20 0.0, f22 3.0) */

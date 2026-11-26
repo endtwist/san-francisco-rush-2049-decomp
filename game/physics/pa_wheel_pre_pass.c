@@ -11,7 +11,7 @@
  * The contact record is a local ContactRecord, the faces are CollPoly records (g_polys), the car's world and previous positions are runs of
  * consecutive floats of it, and the four grid cells it remembers are words of the car. The collision data queries are those of coll_native.c.
  *
- * ROM: 0x800C6404
+ * ROM: 0x800C6404  phys_wheel_pre_pass
  */
 #include "physics/contact_native.h"
 
