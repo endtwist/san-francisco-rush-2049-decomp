@@ -364,7 +364,12 @@ void *nat_map_host(u32 n64)
         }
         if (g_nfor) {
             const NatForeign *f = foreign_find_n64(phys);
-            if (f && foreign_is_map(f) && !f->elem_n64) f = foreign_find_data(phys);   /* a byte chunk behind a pointer-only entry stays the residue (a host pointer reads its bytes there) */
+            if (f && foreign_is_map(f) && !f->elem_n64) {
+                /* a byte chunk behind a pointer-only entry stays the residue (a host pointer reads its bytes there), also where a root lies under it: the
+                 * front-end overlay's statics stay registered over the addresses the race heap reuses (a car's TXLD chunk at 0x80385AD0 on TRACK 3) */
+                f = foreign_find_data(phys);
+                if (!f && g_live) return g_snap + phys;
+            }
             if (f) {
                 u32 d = phys - PHYS(f->n64);
                 if (!f->elem_n64) return (u8 *)f->host + d;
