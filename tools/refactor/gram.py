@@ -33,7 +33,7 @@ import argparse, bisect, concurrent.futures as cf, os, re, shutil, subprocess, s
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 PLAY = os.path.join(ROOT, 'tools/playable')
-PAK_FIELDS = {'boot2': 2500, 'rumble': 6000, 'hotplug': 8000, 'ghost': 60000, 'create': 4000}   # tools/gate/pak.sh
+PAK_FIELDS = {'boot2': 2500, 'rumble': 6000, 'hotplug': 8000, 'ghost': 60000, 'create': 4000, 'erase': 6000, 'pakerr': 5000}   # tools/gate/pak.sh
 RDRAM, SCRATCH = 0x800000, 0x40000
 
 

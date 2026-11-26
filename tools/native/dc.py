@@ -1124,6 +1124,13 @@ def perturb(a, t, tree):
     calls, logans, env = [], [], dict(os.environ)
     if real:
         env['DC_REF_REAL_CALLEES'] = '1'
+        # the OS functions the reference game runs as no-ops (the t_nop rows of its boot/boot_os.c table): a real callee's call of one does nothing (dc_main.c DC_REF_NOP)
+        try:
+            nops = re.findall(r'^E\(\w+,\s*0x([0-9A-Fa-f]{8})u?,[^\n]*t_nop\)', open(os.path.join(rt, 'boot/boot_os.c'), errors='replace').read(), re.M)
+        except OSError:
+            nops = []
+        if nops:
+            env['DC_REF_NOP'] = ','.join(nops)
     if real:
         for x in recorded_callees(files):
             add_real_callee(ridx, x, rtgt, calls, logans, itg + dts)

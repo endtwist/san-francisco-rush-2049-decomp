@@ -546,6 +546,35 @@ static int g_ref_real, g_real_depth;
 static u32 g_real_top;          /* the callee of the function under test that is running for real (0: none), for the message of a fault inside it */
 static u32 g_logans[64]; static int g_nlogans;
 static int is_logans(u32 a) { for (int i = 0; i < g_nlogans; i++) if (g_logans[i] == a) return 1; return 0; }
+/* DC_REF_NOP=ADDR,..: the OS functions the reference game runs as no-ops (the t_nop rows of its boot/boot_os.c table: the cache operations, osSpTaskYield);
+ * a real callee's call of one does what the reference game does: nothing */
+static u32 g_refnop[16]; static int g_nrefnop;
+static int is_refnop(u32 a) { for (int i = 0; i < g_nrefnop; i++) if (g_refnop[i] == a) return 1; return 0; }
+/* osCreateThread 0x80006F30 (t, id, entry, arg, sp, pri) of a real callee: the stores the reference game makes into the thread record and the active queue
+ * (boot/boot_os.c k_create_thread of the reference). The host thread the reference game also makes has no counterpart here: the harness runs one thread,
+ * and what the created thread does later reaches a recording as switch events. */
+static void ref_create_thread(const PPArg *a)
+{
+    u32 t = a[0].v.i, entry = a[2].v.i, arg = a[3].v.i, sp = a[4].v.i;
+    s32 id = (s32)a[1].v.i, pri = (s32)a[5].v.i;
+    pp_st_s32(t + 0x14, id);
+    pp_st_s32(t + 0x04, pri);
+    pp_st_u32(t + 0x00, 0);
+    pp_st_u32(t + 0x08, 0);
+    pp_st_u32(t + 0x11C, entry);
+    pp_st_s32(t + 0x38, (s32)arg >> 31); pp_st_u32(t + 0x3C, arg);
+    pp_st_s32(t + 0xF0, ((s32)sp >> 31) - (sp < 16u));
+    pp_st_u32(t + 0xF4, sp - 16);
+    pp_st_s32(t + 0x100, -1); pp_st_u32(t + 0x104, 0x8000D298u);
+    pp_st_u32(t + 0x118, 0xFF03u);
+    pp_st_u32(t + 0x128, (0x003FFF01u & 0x003F0000u) >> 16);
+    pp_st_u32(t + 0x12C, 0x01000800u);
+    pp_st_u32(t + 0x18, 0);
+    pp_st_u16(t + 0x10, 1);
+    pp_st_u16(t + 0x12, 0);
+    pp_st_u32(t + 0x0C, pp_ld_u32(0x8002C3DCu));         /* __osActiveQueue */
+    pp_st_u32(0x8002C3DCu, t);
+}
 /* the host shim table of the reference (runtime/shims/shims.c: the OS, libultra and libc functions the reference has no port of; production reaches them through
  * pp_unported_call). Linked into the reference build of DC_REF_REAL_CALLEES; the layout is PPShim of runtime/shims/pp_shims.h. */
 typedef struct { u32 addr; const char *name, *identity; char klass; const PPPortInfo *info; PPRet (*vfn)(int, const char *, const PPArg *); } DcShim;
@@ -561,6 +590,8 @@ static PPRet ref_real_call(u32 addr, const char *sig, const char *label, int n, 
         if (!g_real_depth) g_real_top = 0;
         return r;
     }
+    /* a thread main of the reference parks at a receive on an empty queue that no recorded message ends (dc-park): the case ends there, as for its own call */
+    if (addr == 0x80007270u && g_park && g_park_jb && n >= 3 && args[2].v.i != 0 && pp_ld_s32(args[0].v.i + 8) == 0 && !(cur && cur->nev)) longjmp(*g_park_jb, 1);
     const DcShim *sh = pp_shim_lookup ? pp_shim_lookup(addr) : NULL;
     if (sh && (sh->vfn || sh->info)) {
         static u32 said[64]; static int nsaid; int k;
@@ -574,6 +605,8 @@ static PPRet ref_real_call(u32 addr, const char *sig, const char *label, int n, 
         if (!g_real_depth) g_real_top = 0;
         return r;
     }
+    if (is_refnop(addr)) return r;
+    if (addr == 0x80006F30u && g_real_depth > 0) { ref_create_thread(args); return r; }
     if (g_real_depth == 0 && is_logans(addr)) {      /* no reference port: the seed's log answers it */
         while (next_kid < cur->nk && cur->kid[next_kid].addr != addr) next_kid++;
         if (next_kid >= cur->nk) { fail("call 0x%08X %s (no reference port): the seed's log has no call of it left", addr, label ? label : "?"); return r; }
@@ -1134,6 +1167,11 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
     setenv("PP_CALLREC_MAX", "1000000", 1);
     g_perturb_run = 1;
     g_ref_real = getenv("DC_REF_REAL_CALLEES") != NULL;
+    for (const char *s = getenv("DC_REF_NOP"); s && *s && g_nrefnop < 16; ) {
+        char *e; g_refnop[g_nrefnop++] = (u32)strtoul(s, &e, 16);
+        if (e == s) break;
+        s = *e == ',' ? e + 1 : e;
+    }
     for (const char *s = getenv("DC_REF_LOG_ANSWER"); s && *s && g_nlogans < 64; ) {
         char *e; g_logans[g_nlogans++] = (u32)strtoul(s, &e, 16);
         if (*e != ',') break;
