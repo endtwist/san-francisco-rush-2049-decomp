@@ -11,7 +11,8 @@
  * the ProfileBlock (ProfileData.data), the note image of the profile. The coins words are big-endian halfwords
  * of the block's byte regions (the PROFILE_* constants give the first track and stunt block, their size and the
  * coins offset in a block). A slot that has no object or no block (the original read through address 0) is a
- * fault; a reference record without a data link returns 1 on the track branch.
+ * fault; a reference record without a data link returns 1 on the track branch. As in the original, the player record is looked up only after the
+ * gstate test and only for a track or stunt selector (attract mode returns 1 for any car slot: a viewed demo car can be slot 4 or 5).
  *
  * ROM: 0x800F7A98 (392 bytes)  track_coin_collected_of_player
  */
@@ -36,8 +37,8 @@ static u32 coins_at(const ProfileSlot *slot, u32 off)
 
 u32 track_coin_collected_of_player(s32 index, s32 bit)
 {
-    const PlayerRec *player = &players[nat_idx(index, 4)];
     u32 mask = 1u << (bit & 31);
+    const PlayerRec *player;
     s32 selector;
 
     if (gstate & 8)
@@ -46,6 +47,7 @@ u32 track_coin_collected_of_player(s32 index, s32 bit)
     if (selector >= 0 && selector < 6) {
         const ProfileSlot *slot;
 
+        player = &players[nat_idx(index, 4)];
         if (player->profile == NULL) {
             slot = default_car[nat_idx(player->port, 4)].object;
         } else {
@@ -56,8 +58,10 @@ u32 track_coin_collected_of_player(s32 index, s32 bit)
         return coins_at(slot, PROFILE_TRACK_BASE + (u32)selector * PROFILE_TRACK_SIZE + PROFILE_TRACK_COINS) & mask;
     }
     if (selector >= 14 && selector < 18) {
-        const ProfileSlot *slot = player->profile == NULL ? default_car[nat_idx(player->port, 4)].object : player->profile->object;
+        const ProfileSlot *slot;
 
+        player = &players[nat_idx(index, 4)];
+        slot = player->profile == NULL ? default_car[nat_idx(player->port, 4)].object : player->profile->object;
         return coins_at(slot, PROFILE_STUNT_BASE + (u32)(selector - 14) * PROFILE_STUNT_SIZE + PROFILE_STUNT_COINS) & mask;
     }
     return 1;
