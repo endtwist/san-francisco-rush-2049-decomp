@@ -1532,7 +1532,9 @@ def check_one(a, tree, t):
     if not files:
         return dict(fn=t.name, addr=t.addr, status='NOCASES', msg='no recorded calls in %s (tools/native/record_calls.py)' % a.cases)
     try:
-        UNWRAPPED[t.addr] = b.enable_wrap(srcs, case_files(a.cases, t.addr, False), get_index(tree))
+        # the callees of the perturbed cases too: a variant the reference ran with its callees real can reach a callee no recorded case reaches
+        # (fe_cd_colour past its hidden test: title_pos_calc, UpdateBlit), and an unwrapped callee is neither logged nor compared
+        UNWRAPPED[t.addr] = b.enable_wrap(srcs, files, get_index(tree))
         exe = b.exe(srcs)
     except SystemExit as e:
         return dict(fn=t.name, addr=t.addr, status='ERROR', out='build failed (see above)', rc=2)
