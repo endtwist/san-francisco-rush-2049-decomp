@@ -38,6 +38,8 @@ void frame_task_submit(void);
 
 /* the RDP output size the RSP microcode leaves for the scheduler (osDpSetNextBuffer ignores it: the RDP of the platform is never busy) */
 static OSScSize rdp_output_size;
+/* the record for a serializer (native/nat_kernel_view.h): the original keeps it at 0x80084A50 */
+const void *frame_task_rdp_size_object(void) { return &rdp_output_size; }
 
 void frame_task_submit(void)
 {
