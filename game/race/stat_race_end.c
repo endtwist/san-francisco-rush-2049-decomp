@@ -1,7 +1,7 @@
 /*
  * stat_race_end — end-of-race release of a car's model buffer.
  *
- * Frees the heap block that the car model slot `index` points at (the slot's data buffer, car_model_slots[index], the table starting at index -3),
+ * Frees the heap block that the car model slot `index` points at (the slot's data buffer, car_model_slots[index]),
  * with the ROM's poison fill and its merge with the neighbouring free blocks, under the heap lock. The find and free steps are the ROM's heap
  * routines (the same body as heap_free.c, which the native code calls directly), on the native Heap and Block records.
  *
@@ -20,6 +20,6 @@ void heap_free(void *payload, s32 tag);   /* memory/heap_free.c */
 void stat_race_end(s32 index)
 {
     nat_heap_lock_take();
-    heap_free(car_model_slots[nat_idx(index + 3, 55)].data, 0);
+    heap_free(car_model_slots[nat_idx(index, 52)].data, 0);
     nat_heap_lock_give();
 }

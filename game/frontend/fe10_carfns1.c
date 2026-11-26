@@ -669,17 +669,17 @@ void fe_car_models_reset(void)
     /* the model slots the screen shares with the car model table: the 52 bytes of the table that starts with the eight of car_model_slot_ready (the slots 0 and 1) */
     for (i = 0; i < 8; i++)
         car_model_slot_ready[i] = 0;
-    car_model_slots[0].flag = 0;
-    car_model_slots[0].flag1 = 0;
-    car_model_slots[0].active = 0;
-    car_model_slots[0].marker = 0;
-    car_model_slots[0].value = 0;
-    car_model_slots[0].data = NULL;
-    car_model_slots[1].flag = 0;
-    car_model_slots[1].flag1 = 0;
-    car_model_slots[1].active = 0;
-    car_model_slots[1].marker = 0;
-    car_model_slots[1].value = 0;
+    car_model_lead_slots[0].flag = 0;
+    car_model_lead_slots[0].flag1 = 0;
+    car_model_lead_slots[0].active = 0;
+    car_model_lead_slots[0].marker = 0;
+    car_model_lead_slots[0].value = 0;
+    car_model_lead_slots[0].data = NULL;
+    car_model_lead_slots[1].flag = 0;
+    car_model_lead_slots[1].flag1 = 0;
+    car_model_lead_slots[1].active = 0;
+    car_model_lead_slots[1].marker = 0;
+    car_model_lead_slots[1].value = 0;
 }
 
 /* ROM: 0x8039D6A4 */

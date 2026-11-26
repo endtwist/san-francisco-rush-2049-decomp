@@ -286,6 +286,50 @@ Two other battle-only pieces run in the race frame:
 - `rf_car_quad` (0x8008C884) draws each car's ground marker quad, coloured by player, with
   corners from the view's band table in battle.
 
+### Known bug: the battle HUD's stray texture write
+
+`battle_player_hud` can draw with marker handles it has already released. It then writes a
+texture address over the list head of the profile / pak-note list, and the console freezes on
+the next PLAYERS screen.
+
+- **Trigger.** It needs the resurrect-in-place cheat (`cheat_resurrect_in_place`, 0x801407B0).
+  Without the cheat, every battle respawn runs `battle_player_reset` (from
+  `respawn_node_select` / `car_respawn_start`), which sets the marker state to 9, so nothing
+  can match the old state. With the cheat, `race_respawn_place` drops the car where it is
+  without that reset. The sequence:
+  1. A player holds weapon 0 (ring) or 1 (lock-on).
+  2. The player is killed. The dead path frees the markers (handles -1) and sets weapon 8, but
+     leaves the marker state as it was.
+  3. In the last dead frame the wreck takes a pickup of the same kind. The pickup handler does
+     not check the dead flag.
+  4. The first live frame sees weapon == marker state and does not rebuild the markers.
+  5. The next fire draws the ring through node -1: `scene_node_tex_set(-1, ...)`.
+- **What the original does.**
+  - Node -1 is the record before `models[0]`. Its four texture words are
+    `ghost_refs_a.count`, `.first`, `.last` (0x8012E6DC..0x8012E6E7) and
+    `steady_cam_leg_time[0]`. All four take the ring texture's address (0x802511B0 in the
+    run below), again on every fire.
+  - At battle end nothing reads the list: the game state goes 0x400000 -> 0x800000 -> 0x10,
+    and the walk in `playgame_state_change` that frees pak note images runs only for state
+    bit 8.
+  - On PLAYERS (state 0x20) the profile list walk follows `ghost_refs_a.first`, i.e. the
+    texture. Its first word, the texel bytes 8AABB9AB, is used as the next node's address.
+    - The emulated-memory port (c6757b7a) stops with "bad address 0x8AABB9AB" at field 14329.
+    - On mupen64plus the game stops delivering frames after the A press on PLAYERS (frozen).
+      The control run, where the pickup came one frame late, enters PLAYERS normally.
+- **What native does.** `scene_node_tex_set` faults at node -1 with a message naming this
+  bug: the owner's decision. The other node -1 uses of the same stale handles (show mode 0,
+  hide mode 1) set the hidden bits where the original does (steady_cam_pos[3].z; see
+  `scene_node_flags_put`).
+- **Reproduction.**
+  - Headless runner: `tools/playable/scripts/playthru/u1_battle2p.txt`. Its header gives the
+    five `--poke-at` settings (cheat, weapon 0 with ammo, the kill, the pickup in the last
+    dead frame). The write happens at field 2628, the reference's PLAYERS fault at 14329.
+  - Emulator: `tools/coverage/sessions/_u1_battle2p_emu.txt`, the m64cov session made from
+    `tools/coverage/sessions/battle2p.txt` with the same pokes as `pokeb` / `pokeh` steps after
+    the battle's first `wait 90`. The kill is followed by 66 frames before the pickup pokes,
+    then the battle runs out and A is pressed on PLAYERS (`press 0 0080`).
+
 ## Battle set-up
 
 `battle_init` (0x803908D0) sets up the projectile, decal, effect and casing pools and looks up

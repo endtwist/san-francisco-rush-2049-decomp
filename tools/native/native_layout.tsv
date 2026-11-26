@@ -952,11 +952,13 @@ root	paint_colors_rgba5551		0x8013F300	0	4	32	4	be	u32				4
 root	crash_explosion_textures		0x8013F380	0	2	8	2	be	u16				1
 root	pak_entries		0x8013F390	0	44	64	44	be	struct	PakEntry			
 root	car_model_slot_ready		0x8013FE90	0	1	8	1	be	u8				2
-root	car_model_slots		0x8013FE98	0	24	55	24	be	struct	CarModelSlot			
+root	car_model_lead_slots		0x8013FE98	0	24	2	24	be	struct	CarModelSlot			
+root	language_id		0x8013FEC8	0	2	1	2	be	s16				1
 root	ghost_group_size		0x8013FECA	0	1	1	1	be	s8				3
 root	race_over		0x8013FECB	0	9	1	9	be	struct	race_over_t			
 root	cheat_mines_abort		0x8013FECC	0	1285	1	1285	be	struct	cheat_mines_abort_t			
-root	pad_cur		0x8013FED0	0	4	2	4	be	struct	PadWord			
+root	pad_cur		0x8013FED0	0	4	4	4	be	struct	PadWord			
+root	car_model_slots		0x8013FEE0	0	24	52	24	be	struct	CarModelSlot			
 root	pad_edge_now		0x801403C0	0	4	4	4	be	u32				6
 root	scaled_view_mtx		0x801403D8	0	64	1	64	be	struct	Mtx4F			
 root	cheat_invisible_car		0x80140418	0	1	1	1	be	s8				988232

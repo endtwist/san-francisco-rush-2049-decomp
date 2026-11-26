@@ -968,7 +968,13 @@ struct CarModelSlot 24
   marker  17 u8
   value   18 u16
   data    20 ptr CarModelBuf
-root car_model_slots 0x8013FE98 CarModelSlot 55
+# (lane A2-P2) the table of car ids 0..51 starts at 0x8013FEE0. The three records before it (0x8013FE98..0x8013FEDF, "slots -3..-1") are no car
+#   model slots: car ids are >= 0 (fe10_carfns2.c car = p * 13 + model, car_slots_shuffle_load.c i < 13). Slots -3 and -2 keep the record type
+#   (fe_car_models_reset clears them, profile_slots_init keeps the record array in slot -2's data word); slot -1 is the language id (+0, s16),
+#   ghost_group_size, race_over, cheat_mines_abort (+2..+7) and the button words of pads 0..3 (+8..+0x17, pad_cur).
+root car_model_lead_slots 0x8013FE98 CarModelSlot 2
+global language_id 0x8013FEC8 s16
+root car_model_slots 0x8013FEE0 CarModelSlot 52
 #   tex_tlut_load (render/tex_tlut_load.c): a 36-byte texture record; first / last palette entry (bytes) and the palette table's address
 #   word (a display-list address word: the table lies in a loaded resource and goes into G_SETTIMG as it is)
 struct Texture36 36
@@ -1152,9 +1158,8 @@ extend text
   page_tex 160 s32[4]
 # ---- integration of lane r1-B8 (game/input/pad_homes.h): the per-pad controller tables, whole. The state map cuts each four-element table where a
 # larger block overlaps it (element 0 and elements 1..3 were members of different globals).
-#   current buttons of the four pads (a word each). Pads 2 and 3 share their words with slot -1 of the car model slot table (car_model_slot_init
-#   writes the slot's active / marker / value / data at 0x8013FED8..0x8013FEDF: the one-home rule gives the bytes to car_model_slots, as the
-#   struct root with more members), so pad_cur holds pads 0 and 1 and pad_homes.h reads pads 2 and 3 from the slot.
+#   current buttons of the four pads (a word each), written only by pad_process (access trace: 0x800E7134 is the only writer of
+#   0x8013FED0..0x8013FEDF in the 22 sessions; car_model_slot_init never writes slot -1, car ids are >= 0).
 struct PadWord 4
   buttons 0 u32
 root pad_cur 0x8013FED0 PadWord 4 fixed

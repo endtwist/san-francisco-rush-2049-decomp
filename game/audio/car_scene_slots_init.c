@@ -46,7 +46,7 @@ void pp_car_scene_slots_init(s16 slot)
     if (game_mode == 6) {
         battle_hud_attach(slot);
     }
-    dst = NAT_AT(car_model_slots, 3 + slot).data;
+    dst = NAT_AT(car_model_slots, slot).data;
     if (track_index == 3 || track_index == 5) {
         for (i = 0; i < 8; i++) {
             dst->v[i] = car_light_tex_mid[i];
