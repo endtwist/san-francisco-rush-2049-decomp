@@ -310,7 +310,7 @@ static void spectrum(const float* lr, int n, double* ps)
     }
 }
 
-static int render48(int mode, float* out, int cap)
+static int render_48khz(int mode, float* out, int cap)
 {
     GcMixer m;
     long off = 0;
@@ -335,8 +335,8 @@ static void check_interp48(void)
     double hs = 0, hc = 0, ts = 0, tc = 0, d = 0, xs = 0, xc = 0, x = 0, cosv, hdb;
     CHECK(GC_MIX_INTERP_SINC == 1, "GC_MIX_INTERP_SINC = %d, AudioOutput.swift passes 1", GC_MIX_INTERP_SINC);
     if (!load_fixture("mixer_race_tasks.bin.gz")) { free(a); free(b); return; }
-    ns = render48(GC_MIX_INTERP_SINC, a, cap);
-    nc = render48(GC_MIX_INTERP_CUBIC, b, cap);
+    ns = render_48khz(GC_MIX_INTERP_SINC, a, cap);
+    nc = render_48khz(GC_MIX_INTERP_CUBIC, b, cap);
     spectrum(a + 2 * warm, ns - warm, ps);
     spectrum(b + 2 * warm, nc - warm, pc);
     for (i = 1; i < NFFT / 2; i++) {
@@ -435,7 +435,7 @@ int main(int argc, char** argv)
         double eo = 0, er = 0;
         float* buf = malloc(sizeof(float) * 2 * 256);
         float* all = malloc(sizeof(float) * 2 * 200000);
-        int nall = 0, start48 = 0;
+        int nall = 0, start_48khz = 0;
         long nref = 0;
         memset(g_ram, 0, GC_RDRAM_SIZE);
         gc_audio_init(48000.0, GC_MIX_INTERP_SINC);
@@ -446,7 +446,7 @@ int main(int argc, char** argv)
             if (off < 0) break;
             submit_task_from_ram(g_ram, t.data_ptr, t.nsfd);
             total_sfd += (int)t.nsfd;
-            if (ti == 2) start48 = gc_audio_buffered() + nall;   /* frames before task 2 */
+            if (ti == 2) start_48khz = gc_audio_buffered() + nall;   /* frames before task 2 */
             if (ti >= 2)
                 for (s = 0; s < t.nout; s++)
                     for (n = 0; n < 384; n++) {
@@ -469,7 +469,7 @@ int main(int argc, char** argv)
         {
             double expect = total_sfd * 192.0 * 48000.0 / 22047.0;
             int i;
-            (void)start48;
+            (void)start_48khz;
             printf("bridge 48 kHz: %d frames pulled for %d SFDs (expected %.1f), dropped %u, early underruns %d\n",
                    pulled, total_sfd, expect, gc_audio_dropped(), early_under);
             CHECK(fabs(pulled - expect) <= 1.0, "frame count %d vs %.1f", pulled, expect);

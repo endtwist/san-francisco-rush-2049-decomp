@@ -554,3 +554,5 @@ scale02	scale_by_fifth	identifier	code: chooses the 0.2 scale of battle_weapons.
 scale04	scale_by_two_fifths	identifier	code: chooses the 0.4 scale of battle_weapons.c
 game_thread_record_t	sim_thread_record_t	model-type	code: the OSThread at 0x80034840 is created with id 5 and entry bsp_sim_thread 0x800E7808 (main's boot_spine.c: osCreateThread(0x80034840u, 5, 0x800E7808u, ...); boot_spine.c SIM_THREAD_ID 5): the sim thread, not the game thread (that is 0x800344E0, id 7, entry bsp_game)
 game_thread_record	sim_thread_record	model-root	code: see sim_thread_record_t
+render48	render_48khz	identifier	code: renders the race fixture at the 48 kHz output rate (test_mixer.c check 6, "48 kHz interpolation")
+start48	start_48khz	identifier	code: the 48 kHz output frame where task 2 starts (test_mixer.c check 3, "48 kHz through audio_out")

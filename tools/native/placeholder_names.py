@@ -50,6 +50,10 @@ GLUED_REAL = {
     'rush2049': 'the name of the game (the resource manifest header "# rush2049-resources")',
     'inpSetMidiCtrl14': 'the MusyX input-layer function that stores a 14-bit controller value',
     'fe10': 'the name of the front-end lane whose files are game/frontend/fe10_*.c',
+    'crash10': 'the name of the crash lane (dumps/crash10, the crash10 hand ports)',
+    'load10': 'the name of the race-load lane (dumps/load10)',
+    'harvest10': 'the name of the case-harvest lane (the -S feed of the oracles)',
+    'res000': 'resource 000, the English string table (000_strings_english.bin)',
 }
 SIZED_RX = re.compile(r'^(?:HeapRecord\d+|[a-z]+_record_\d+)(?:_t)?$')
 
