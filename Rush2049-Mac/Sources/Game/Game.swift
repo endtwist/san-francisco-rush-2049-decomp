@@ -92,9 +92,16 @@ class Game {
             FileHandle.standardError.write(Data("[boot] option Unlock all on (NEW, not original behaviour): every track, arena, car and car part available (the game's ALL CARS / ALL TRACKS / ALL PARTS); nothing of it is saved\n".utf8))
         }
         // controller accessories: RUSH_PAK (default "1:mem": a Controller Pak in controller 1,
-        // its 32 KB image in ~/Library/Application Support/Rush2049), before power-on
-        let pakDir = PadInput.dataFolder()
-        _ = pakDir.withCString { gcb_pak_setup($0) }
+        // its 32 KB image in ~/Library/Application Support/Rush2049), before power-on.
+        // The quick start's menu presses (gcb_boot_quickstart) assume a fresh profile: SELECT TRACK opens on the mode's first venue. A profile
+        // on the saved pak opens it on the profile's track, so the presses land on another venue; the quick start therefore runs with no
+        // accessory unless RUSH_PAK names one (as main's quick start, which never set up a pak).
+        if quickStart && env["RUSH_PAK"] == nil {
+            FileHandle.standardError.write(Data("[pak] quick start: no accessories (set RUSH_PAK for a pak)\n".utf8))
+        } else {
+            let pakDir = PadInput.dataFolder()
+            _ = pakDir.withCString { gcb_pak_setup($0) }
+        }
         let rc = gcb_boot_start(ResourceFolder.url.path)
         FileHandle.standardError.write(Data("[boot] gcb_boot_start(\(ResourceFolder.url.path)) = \(rc); script steps \(bootScript.count)\n".utf8))
     }
