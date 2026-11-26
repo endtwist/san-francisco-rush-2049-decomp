@@ -174,16 +174,47 @@ static inline void dc_pi_requests_prepare(void)
 
 
 /* The resource byte streams the sequence contexts point at (the two banks, the song, the track lists and event streams): the import maps a pointer to a word of
- * the image to the member or pad the word falls in, here a native word of the host's byte order that a byte read of the stream would see swapped; they become the
- * byte windows of mxr_ptr (musyx_native.h: 256 KB of the image as bytes, a pointer into one maps back to its address). */
+ * the image to the member or pad the word falls in, here a native word of the host's byte order that a byte read of the stream would see swapped; each becomes a
+ * byte window of the case's image: 256 KB from the address as bytes (the resource's records are walked by offsets from its first byte), registered so a pointer
+ * into it maps back to its address. Under `dc-objects: attach` (the live memory view) the window is the residue itself, so the stores of the call (the FX
+ * parameter bytes, the sample directory's reference counts and data addresses) land in the image the case compares. */
 #include "musyx_native.h"
+static struct { u32 lo, size; u8 *buf; } dc_res_win[32];
+static int dc_res_nwin;
+
+static u32 dc_res_win_n64_(const void *p)
+{
+    for (int i = 0; i < dc_res_nwin; i++)
+        if ((const u8 *)p >= dc_res_win[i].buf && (const u8 *)p < dc_res_win[i].buf + dc_res_win[i].size) return dc_res_win[i].lo + (u32)((const u8 *)p - dc_res_win[i].buf);
+    return 0xFFFFFFFFu;
+}
+
+static const u8 *dc_res_window(u32 n64)
+{
+    u32 size = 0x40000, lo = n64 & ~3u;
+    u8 *buf;
+    if (n64 == 0) return NULL;
+    if (nat_is_attached() && (buf = nat_residue(n64, 0x100)) != NULL) return buf;      /* the live memory view: the residue bytes themselves */
+    for (int i = 0; i < dc_res_nwin; i++)
+        if (n64 >= dc_res_win[i].lo && n64 - dc_res_win[i].lo < dc_res_win[i].size) return dc_res_win[i].buf + (n64 - dc_res_win[i].lo);
+    if ((lo & 0x1FFFFFFFu) + size > 0x800000u) size = 0x800000u - (lo & 0x1FFFFFFFu);
+    buf = (u8 *)malloc(size);
+    for (u32 o = 0; o < size; o += 4) {
+        u32 v = nat_peek_u32(lo + o);
+        buf[o] = (u8)(v >> 24); buf[o + 1] = (u8)(v >> 16); buf[o + 2] = (u8)(v >> 8); buf[o + 3] = (u8)v;
+    }
+    if (dc_res_nwin < 32) { dc_res_win[dc_res_nwin].lo = lo; dc_res_win[dc_res_nwin].size = size; dc_res_win[dc_res_nwin].buf = buf; dc_res_nwin++; }
+    nat_foreign_hook_add(dc_res_win_n64_);
+    return buf + (n64 - lo);
+}
+
 static void dc_res_ptr_(void **slot)
 {
     void *p = *slot;
 
     if (p == NULL || p == NAT_PTR_NONE)
         return;
-    *slot = (void *)mxr_ptr(nat_map_n64(p));
+    *slot = (void *)dc_res_window(nat_map_n64(p));
 }
 static inline void dc_seq_resources_prepare(void)
 {
@@ -208,7 +239,7 @@ static inline void dc_seq_resources_prepare(void)
 }
 
 /* the effect descriptor tables of every group of the table and the record lists of every sample directory: resource bytes of the group data, which the
- * code reads and writes big-endian (musyx_native.h fx_desc_*, sdir_*). With `dc-objects: attach` the pointers become the residue itself (mxr_ptr), so the
+ * code reads and writes big-endian (musyx_native.h fx_desc_*, sdir_*). With `dc-objects: attach` the pointers become the residue itself (dc_res_window), so the
  * stores (the parameter byte, the reference counts, the data addresses) land in the image the case compares. */
 static inline void dc_fx_tables_prepare(void)
 {
