@@ -1017,7 +1017,7 @@
 800BB69C	344	view_scene_nodes_create	camera	game
 800BB7F4	64	camera_list_clear	camera	game
 800BB834	380	level_object_pools_init	camera	game
-800BB9B0	2104	func_800BB9B0	unknown	game
+800BB9B0	2104	race_load_venue	unknown	game
 800BC1E8	52	player_flag_clear_process	battle	game
 800BC21C	160	tire_slip_alpha_calc	unknown	game
 800BC2BC	2300	tire_friction_circle	camera	game
@@ -1571,13 +1571,13 @@
 80100D24	12	callback_return_true	unknown	game
 80100D30	44	callback_init	game_loop	game
 80100D5C	252	results_cell_box_draw	unknown	game
-80100E58	2732	func_80100E58	unknown	game
+80100E58	2732	results_standings_race_draw	unknown	game
 80101904	1152	results_standings_battle_draw	unknown	game
 80101D84	1176	results_standings_stunt_draw	modes	game
 8010221C	556	results_menu_draw	unknown	game
 80102448	1336	results_stunts_table_draw	unknown	game
 80102980	1456	results_kills_table_draw	unknown	game
-80102F30	3576	func_80102F30	unknown	game
+80102F30	3576	results_laptimes_draw	unknown	game
 80103D28	3376	unlocks_msg_draw	unknown	game
 80104A58	188	highscore_entry_anim	objects	game
 80104B14	2412	ghost_save_draw	unknown	game
@@ -1634,8 +1634,8 @@
 8010E72C	252	target_visual_start	ai	game
 8010E828	140	object_rotate_countdown_update	ai	game
 8010E8B4	340	notice_box_create_once	ai	game
-8010EA08	2064	func_8010EA08	unknown	game
-8010F218	2460	func_8010F218	unknown	game
+8010EA08	2064	fe_video_adjust	unknown	game
+8010F218	2460	fe_video_draw	unknown	game
 8010FBB4	44	sync_acquire_menu	frontend	game
 8010FBE0	128	audio_task_submit	unknown	game
 8010FC60	16	audio_frame_callback_set	unknown	game
