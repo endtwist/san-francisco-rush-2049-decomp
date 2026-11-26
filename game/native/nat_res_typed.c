@@ -121,7 +121,7 @@ const NlObjs *nat_res_typed_attach(int slot, int res_id, int method, u32 base, u
     }
     nat_res_typed_drop(slot);
     nat_res_typed_forget(base, cap);
-    if (!nat_is_attached() || nl_format_of_id(res_id) != NL_FMT_OBJS || cap == 0) {
+    if (!(nat_is_attached() || nat_res_offline_sink != NULL) || nl_format_of_id(res_id) != NL_FMT_OBJS || cap == 0) {
         return NULL;
     }
     file = (unsigned char *)malloc(cap);
