@@ -12,7 +12,7 @@
 
 /* salApplyMatrix: out = M * in + t for a 3x3 matrix m[row][column] followed by the translation t[3] (12 floats); each output component is
  * written before the next is computed, so out may be in (the original reads `in` again after writing out) */
-void pp_salApplyMatrix(const f32 *mat, const f32 *in, f32 *out)
+void salApplyMatrix(const f32 *mat, const f32 *in, f32 *out)
 {
     s32 row;
     for (row = 0; row < 3; row++)

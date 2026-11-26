@@ -16,7 +16,7 @@
 
 
 /* The period (milliseconds or ticks) is converted in place by sndConvertMs / sndConvertTicks. */
-u8 pp_synth_mcmd_vibrato(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_vibrato(VoiceState *state, MacroCommand *command)
 {
     s8 keyRange;
     s8 centRange;
@@ -27,9 +27,9 @@ u8 pp_synth_mcmd_vibrato(VoiceState *state, MacroCommand *command)
         state->flags &= (u32)~0x8000;
     period = (u16)(command->word1 >> 16);
     if ((u8)(command->word1 >> 8) & 1)
-        pp_sndConvertMs(&period);
+        sndConvertMs(&period);
     else
-        pp_sndConvertTicks(&period, state);
+        sndConvertTicks(&period, state);
     if (period) {
         state->flags |= 0x4000;
         state->vibrato_period = period;

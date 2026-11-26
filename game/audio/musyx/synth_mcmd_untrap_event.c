@@ -8,7 +8,7 @@
 #include "musyx.h"
 
 
-u8 pp_synth_mcmd_untrap_event(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_untrap_event(VoiceState *state, MacroCommand *command)
 {
     (void)command;
     state->trap_cursor = NULL;

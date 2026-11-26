@@ -365,7 +365,7 @@ static void gate_path_lengths_compute(void)
     }
 }
 
-void pp_road_data_load(void)
+void road_data_load(void)
 {
     u32 blob;
     u32 sections;

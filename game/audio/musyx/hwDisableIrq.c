@@ -13,7 +13,7 @@
 #include "musyx.h"
 
 
-void pp_hwDisableIrq(void)
+void hwDisableIrq(void)
 {
     if (hw_engine_lock.engine_lock_depth == 0) {
         osRecvMesg(&hw_lock_queue, NULL, OS_MESG_BLOCK);

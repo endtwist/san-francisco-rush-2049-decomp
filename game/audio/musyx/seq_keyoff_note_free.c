@@ -13,7 +13,7 @@
 
 
 /* seq_keyoff_note_free: a note of the key-off list goes back to the free list */
-void pp_seq_keyoff_note_free(SequenceNode *node)
+void seq_keyoff_note_free(SequenceNode *node)
 {
     if (node->next != NULL)
         node->next->previous = node->previous;

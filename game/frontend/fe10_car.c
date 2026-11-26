@@ -26,7 +26,7 @@ void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   
 void pp_profile_car_part_set(ProfileRef *obj, u8 index, u8 field, s8 value);
 void pp_profile_car_set(ProfileRef *handle, u8 value);
 void pp_profile_colour_set(ProfileRef *handle, u8 value);
-void pp_car_part_texture_set(s16 part, s16 car, s16 tex);
+void car_part_texture_set(s16 part, s16 car, s16 tex);
 u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 void snd_free(s32 h);
 void pp_menu_input_sound_play(s32 arg0);
@@ -447,7 +447,7 @@ static void option_texture(s32 p, s32 d)
         *b = 0;
         value = *b;
     }
-    pp_car_part_texture_set((s16)car, (s16)p, (s16)value);
+    car_part_texture_set((s16)car, (s16)p, (s16)value);
 }
 
 /* a ghost list cursor (kind 16..18: ghost_binds[1..3]) stepped by d */

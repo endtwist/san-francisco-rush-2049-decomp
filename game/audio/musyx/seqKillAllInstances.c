@@ -23,8 +23,8 @@ static void seqStop_local(u32 identifier)
             MX_CHECK(identifier, seq_contexts);
             if (seq_contexts[identifier].playing && !seq_contexts[identifier].stopped) {
                 seq_contexts[identifier].playing = 0;
-                pp_seq_notes_kill(&seq_contexts[identifier]);
-                pp_seq_notes_release(&seq_contexts[identifier]);
+                seq_notes_kill(&seq_contexts[identifier]);
+                seq_notes_release(&seq_contexts[identifier]);
             }
             seq_contexts[identifier].stopped = 1;
         } else {
@@ -37,7 +37,7 @@ static void seqStop_local(u32 identifier)
     }
 }
 
-void pp_seqKillAllInstances(void)
+void seqKillAllInstances(void)
 {
     s32 i;
     for (i = 0; i < MX_COUNT(seq_contexts); i++) {

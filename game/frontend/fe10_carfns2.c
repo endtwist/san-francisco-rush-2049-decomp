@@ -38,7 +38,7 @@ void car_parts_color_set(s16 idx, const u32 *color);
 s8 player_state_get(s32 index);
 void car_model_ids_lookup(s16 slot, s16 car, s8 model);
 void pp_car_model_build(s16 index, s16 palette, s32 mode);
-void pp_car_part_texture_set(s16 part, s16 car, s16 tex);
+void car_part_texture_set(s16 part, s16 car, s16 tex);
 void car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third);
 void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
@@ -247,7 +247,7 @@ void fe_car_model(s16 car, s16 slot_arg, u8 red, u8 green, u8 blue, s16 part_tex
         scene_node_show(parts->model_nodes[0], 1, mask);
         scene_node_hide(parts->companion_node_a, 1, mask);
         fe_car_wheels(car, slot);
-        pp_car_part_texture_set((s16)model, (s16)slot, part_texture);
+        car_part_texture_set((s16)model, (s16)slot, part_texture);
     }
     if (cm->hide_pending != 0) {
         scene_node_show(parts->model_nodes[0], 0, mask);

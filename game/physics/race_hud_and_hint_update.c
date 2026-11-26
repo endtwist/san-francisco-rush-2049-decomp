@@ -22,7 +22,7 @@ Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits)
 void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: viScheduleTick */
 void battle_hud_setup(void);   /* battle/src/battle_hud.c: the battle HUD setup */
 s32 pp_text_font_set(s32 selection);
-void pp_ui_boxes_release_all(s32 all);
+void ui_boxes_release_all(s32 all);
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
 
 f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c */
@@ -162,7 +162,7 @@ void pp_race_hud_and_hint_update(void)
             x = 0x118 - (s32)hint_width;
             y = 0x91 - (s32)hint_line_count * 10;
         }
-        pp_ui_boxes_release_all(0);
+        ui_boxes_release_all(0);
         (void)pp_ui_box_create(x, y, (s32)((u32)x + hint_width + 0x14), (s32)(hint_line_count * 10u + (u32)y + 0x20), 0xC0, 0, 0, 0);
     }
 }

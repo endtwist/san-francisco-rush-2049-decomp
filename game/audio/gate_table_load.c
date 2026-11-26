@@ -66,7 +66,7 @@ static void checkpoint_cells_clear(s32 i)
         checkpoint_cells_tail[i].cell[j] = 0;
 }
 
-void pp_gate_table_load(void)
+void gate_table_load(void)
 {
     s16 i;
     cp_hdr.count = track_blob_s16(track_blob + 8);

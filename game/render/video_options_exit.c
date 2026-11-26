@@ -12,9 +12,9 @@
 
 void pp_visual_objects_update(s32 action);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
-void pp_ui_boxes_release_all(s32 all);
+void ui_boxes_release_all(s32 all);
 void RemoveBlit(Blit *blit);
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 
 void pp_video_options_exit(void)
 {
@@ -30,13 +30,13 @@ void pp_video_options_exit(void)
         }
     }
     video_options.rows_built = 0;
-    pp_ui_boxes_release_all(0);
+    ui_boxes_release_all(0);
     video_options.title_box = 0;
     if (video_options.multiblit != NULL) {
         RemoveBlit(video_options.multiblit);
         video_options.multiblit = NULL;
     }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
     notice_box_created = 0;
     video_options.open = 0;
 }

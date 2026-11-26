@@ -23,7 +23,7 @@
 
 
 /* the thresholds are compiled-in floats */
-void pp_s3d_emitters_start(void)
+void s3d_emitters_start(void)
 {
     s32 i;
     S3dWaitingNode *entry;
@@ -50,7 +50,7 @@ void pp_s3d_emitters_start(void)
                         state->counter = 0;
                     }
                 }
-                state->handle = (u32)pp_synthFXStart(state->sound_id, 127, 64);
+                state->handle = (u32)synthFXStart(state->sound_id, 127, 64);
                 if (state->handle == 0xFFFFFFFFu) {
                     if (!(state->flags & 2)) {
                         state->flags |= 0x40000;
@@ -59,7 +59,7 @@ void pp_s3d_emitters_start(void)
                 } else {
                     state->fade = 0.0f;
                     state->flags |= 0x100000;
-                    pp_s3d_fx_params_set(state, entry->distance, entry->first, entry->second, entry->third, entry->fourth);
+                    s3d_fx_params_set(state, entry->distance, entry->first, entry->second, entry->third, entry->fourth);
                     state->flags &= ~0x20000u;
                     if (group->active != NULL)
                         group->active = group->active->next;

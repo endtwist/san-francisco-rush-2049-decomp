@@ -78,9 +78,9 @@ void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void pp_view_records_reset_all(void);
 void pp_view_frame_quads_create(void);
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 void pp_visual_objects_update(s32 action);
-void pp_ui_box_release(UiBox *box);
+void ui_box_release(UiBox *box);
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDesc *mblit, s16 nblits);   /* BlitDesc is the layout of the callee's MultiBlit */
 void RemoveBlit(Blit *blit);
@@ -631,7 +631,7 @@ void fe_players_leave(void)
         NAT_AT(panel_built, p) = 0;
         box = NAT_AT(players_boxes, i).box;
         if (box != NULL) {
-            pp_ui_box_release(box);
+            ui_box_release(box);
             NAT_AT(players_boxes, i).box = NULL;
         }
     }
@@ -640,7 +640,7 @@ void fe_players_leave(void)
         RemoveBlit(players_sound);
         players_sound = NULL;
     }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
     fov_and_search_clock.fov = 90.0f;
     nplayers = 1;
     viewport_fullscreen_set();

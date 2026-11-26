@@ -8,7 +8,7 @@
 #include "native/types.h"
 
 /* strncmp over at most 15 characters; -1 when either string is missing. */
-s32 pp_validate_and_call(const char *a, const char *b)
+s32 validate_and_call(const char *a, const char *b)
 {
     if (a == NULL || b == NULL)
         return -1;

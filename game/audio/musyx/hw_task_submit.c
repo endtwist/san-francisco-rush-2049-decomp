@@ -22,7 +22,7 @@ AudioBlock *hw_command_block(u32 k);   /* hw_subframe_build.c: block k of the cu
 #define HW_TASK_MAX_BLOCKS 16
 static AudioBlock task_blocks[HW_TASK_MAX_BLOCKS];
 
-void pp_hw_task_submit(const AudioBlock *commands, u16 count)
+void hw_task_submit(const AudioBlock *commands, u16 count)
 {
     (void)commands;   /* always hw.sfd_current, block 0 of the buffer (hw_task_submit_frame.c) */
     if (count != 0) {

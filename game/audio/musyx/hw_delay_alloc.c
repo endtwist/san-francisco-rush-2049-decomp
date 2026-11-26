@@ -14,7 +14,7 @@
 #include "musyx.h"
 
 
-void pp_hw_delay_alloc(u32 rate, u16 duration)
+void hw_delay_alloc(u32 rate, u16 duration)
 {
     u32 count;
     if (duration != 0) {

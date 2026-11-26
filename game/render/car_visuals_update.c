@@ -20,7 +20,7 @@ void scene_node_show(s32 node, s32 mode, u32 views);
 void car_vis_flag_clear(s16 car, s16 which);
 s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
 u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
-void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
+void snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 void snd_volume_set(s32 h, f32 opacity);
 void snd_free(s32 h);
 void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec);
@@ -51,7 +51,7 @@ static void sound_start(Car *model)
 
     model->sound = handle;
     nat_lock_take(NAT_LOCK_SOUND);
-    pp_snd_params_set(handle, -2.0f, -2.0f, -2.0f, 0.75f);
+    snd_params_set(handle, -2.0f, -2.0f, -2.0f, 0.75f);
     nat_lock_give(NAT_LOCK_SOUND);
     snd_volume_set(model->sound, 0.5f);
 }

@@ -32,9 +32,9 @@ void pp_model_node_tree_create(ModelNode *node, s16 parent);
 void car_model_tables_init(s32 for_game);
 void pp_car_slots_shuffle_load(s32 force);
 void pp_effect_entity_pool_init(void);
-void pp_gate_table_load(void);
+void gate_table_load(void);
 void pp_poly_pool_reset(void);
-void pp_road_data_load_and_ai_reset(void);
+void road_data_load_and_ai_reset(void);
 u32 pp_heap_alloc(Heap *heap, u32 size);
 s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
 void car_effect_pools_init(void);
@@ -271,8 +271,8 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     car_model_tables_init((gstate & 0x100u) == 0);
     finished[0].controller = 0;
     finished[1].controller = 0;
-    pp_gate_table_load();
-    pp_road_data_load_and_ai_reset();
+    gate_table_load();
+    road_data_load_and_ai_reset();
     if (track_index >= 0 && track_index < 6)
         track_point_list_advance();
     pp_poly_pool_reset();

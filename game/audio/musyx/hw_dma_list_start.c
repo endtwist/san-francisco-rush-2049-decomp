@@ -13,7 +13,7 @@
 #include "musyx.h"
 
 
-void pp_hw_dma_list_start(void)
+void hw_dma_list_start(void)
 {
     if (pi_request_count != 0) {
         hw.dma_busy = 1;

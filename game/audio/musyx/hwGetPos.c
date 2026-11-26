@@ -9,7 +9,7 @@
 #include "musyx.h"
 
 
-u32 pp_hwGetPos(s32 index)
+u32 hwGetPos(s32 index)
 {
     return MX_VOICE(index)->previous_position;
 }

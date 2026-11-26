@@ -63,7 +63,7 @@ void RemoveBlit(Blit *blit);                                                    
 void bv_deadline_set(f32 secs);                                                       /* boot/boot_vi.c: the frame deadline */
 void scene_node_release_one(s16 index);
 void controller_and_player_input_clear(void);
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 void pp_speed_mode0_wrapper(f32 blend, f32 amount);
 void pp_sync_entry_register(s32 arg0, s32 arg1);
 void pp_text_depth_set(f32 value);
@@ -474,7 +474,7 @@ static void menu_sounds_off(void)
         RemoveBlit(menu_obj);
         menu_obj = NULL;
     }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
     for (r = 0; r != MENU_RECORDS; r++) {
         s32 h = menu_rows[r].handle;
 

@@ -38,7 +38,7 @@ void voice_req_release(VoiceReq *node)
 
 /* Posts a voice request: a request of kind 2 for a voice that is not held cancels the queued requests for the same voice (they go back to
  * the free list), clears the voice and goes to the free list itself; every other request is queued as active. */
-void pp_voice_request_post(VoiceReq *req)
+void voice_request_post(VoiceReq *req)
 {
     if (req->kind == 2) {
         VoiceSlot *voice = req->key_s32;

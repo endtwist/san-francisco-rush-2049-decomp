@@ -1,7 +1,7 @@
 /*
  * text_glyph_height — returns byte 2 of the current font header.
  *
- * Runs pp_text_font_tables_refresh(0), which re-reads the font metrics address from
+ * Runs text_font_tables_refresh(0), which re-reads the font metrics address from
  * the font resource slot into text.bank and, when it changed, rebuilds the
  * cached pointers: the entry table (12-byte entries after the 16-byte header),
  * the 256-entry id-to-index map and a few font parameters. Then returns byte 2 of the header. The original file carries
@@ -14,7 +14,7 @@
  * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0).
  */
 #include "native/nat_font.h"
-void pp_text_font_tables_refresh(s32 force);
+void text_font_tables_refresh(s32 force);
 
 u8 pp_text_glyph_height(void);
 

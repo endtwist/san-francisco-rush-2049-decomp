@@ -13,7 +13,7 @@
 #include "musyx.h"
 
 
-s32 pp_macSetExternalKeyoff(u32 id)
+s32 macSetExternalKeyoff(u32 id)
 {
     VoiceState *voice;
     if (id != 0xFFFFFFFFu) {

@@ -42,7 +42,7 @@
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void RemoveBlit(Blit *blit);
 void pp_view_frame_quads_create(void);
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 void pp_set_next_game_state(s32 arg0);
 u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 void menu_input_sound_leftright(s32 arg0);
@@ -109,7 +109,7 @@ static void cheats_leave(s32 next)
         RemoveBlit(sound);
         cs_handle = NULL;
     }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
     cs_init = 0;
     pp_set_next_game_state(next);
 }

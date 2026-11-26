@@ -20,9 +20,9 @@
 #include "musyx.h"
 
 
-u8 pp_synth_mcmd_start_sample(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_start_sample(VoiceState *state, MacroCommand *command)
 {
-    if (pp_dataGetSample((u16)(command->word0 >> 8), &sample_info) == 0) {
+    if (dataGetSample((u16)(command->word0 >> 8), &sample_info) == 0) {
         switch ((s32)(u8)(command->word0 >> 24)) {
         case 0:
             sample_info.offset = command->word1;
@@ -38,7 +38,7 @@ u8 pp_synth_mcmd_start_sample(VoiceState *state, MacroCommand *command)
         }
         if (sample_info.offset >= sample_info.length)
             sample_info.offset = sample_info.length - 1;
-        pp_hwInitSamplePlayback(state->identifier & 0xFF, &sample_info, (u8)((state->flags & 0x200) == 0));
+        hwInitSamplePlayback(state->identifier & 0xFF, &sample_info, (u8)((state->flags & 0x200) == 0));
         state->sample_pitch = sample_info.frequency;
         state->sample_data = sample_info.data;
         state->flags |= 32;

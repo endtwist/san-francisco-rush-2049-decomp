@@ -16,13 +16,13 @@
 #include "native/types.h"
 #include "native/nat_idx.h"
 #include "native/nat_seq.h"
-s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *records, const u8 *resources);
+s32 sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *records, const u8 *resources);
 void *res_slot_data(s32 index);                    /* memory/res_slot_data_get.c: the slot's block (ROM: res_slot_data_get) */
 void pp_res_slot_activate(s32 index);
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_res: the resource request */
-s32 pp_sndSeqPlayEx(u16 group, u16 item, const u8 *stream, const SequenceOptions *options);
+s32 sndSeqPlayEx(u16 group, u16 item, const u8 *stream, const SequenceOptions *options);
 
-void pp_music_start(s32 arg0, s32 arg1)
+void music_start(s32 arg0, s32 arg1)
 {
     (void)arg1;
     if (music_disabled == 0) {
@@ -32,8 +32,8 @@ void pp_music_start(s32 arg0, s32 arg1)
             pp_res_slot_activate(music_state.resource_slot);
             music_song_data = (const u8 *)res_slot_data(music_state.resource_slot);
             group = song_table[NAT_IDX(arg0, 16)].group_id;
-            (void)pp_sndPushGroup(audio_groups_data, group, sample_bank_rom_offset, audio_records_data, audio_and_road_data.audio_resources);
-            music.song_handle = pp_sndSeqPlayEx(group, (u16)arg0, music_song_data, NULL);
+            (void)sndPushGroup(audio_groups_data, group, sample_bank_rom_offset, audio_records_data, audio_and_road_data.audio_resources);
+            music.song_handle = sndSeqPlayEx(group, (u16)arg0, music_song_data, NULL);
             music_state.current_song = arg0;
         }
     }

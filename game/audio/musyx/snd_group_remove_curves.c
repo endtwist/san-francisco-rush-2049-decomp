@@ -1,6 +1,6 @@
 /*
  * snd_group_remove_curves — MusyX: drops a reference on each curve id in the
- * 0xFFFF-terminated list `ids` with pp_dataRemoveCurve().
+ * 0xFFFF-terminated list `ids` with dataRemoveCurve().
  *
  * ROM: 0x80015120 (88 bytes)
  */
@@ -9,12 +9,12 @@
 #include "musyx.h"
 
 
-void pp_snd_group_remove_curves(const u8 *ids)
+void snd_group_remove_curves(const u8 *ids)
 {
     u16 id;
     id = mxr_be16(ids);
     while (id != 0xFFFF) {
-        pp_dataRemoveCurve(id);
+        dataRemoveCurve(id);
         ids += 2;
         id = mxr_be16(ids);
     }

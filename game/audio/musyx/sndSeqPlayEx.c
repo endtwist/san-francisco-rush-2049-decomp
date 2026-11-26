@@ -13,7 +13,7 @@
 
 
 
-s32 pp_sndSeqPlayEx(u16 group, u16 item, const u8 *stream, const SequenceOptions *options)
+s32 sndSeqPlayEx(u16 group, u16 item, const u8 *stream, const SequenceOptions *options)
 {
-    return pp_seqPlaySong(group, item, stream, options, 0);
+    return seqPlaySong(group, item, stream, options, 0);
 }

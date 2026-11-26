@@ -10,11 +10,11 @@
 #include "native/nat_locks.h"
 #include "native/nat_host.h"
 
-void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);   /* audio/snd_params_set.c */
+void snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);   /* audio/snd_params_set.c */
 
 void snd_volume_set(s32 h, f32 opacity)
 {
     nat_snd_lock_take();
-    pp_snd_params_set(h, opacity < 0.0f ? 0.0f : (opacity > 1.0f ? 1.0f : opacity), -2.0f, -2.0f, -2.0f);
+    snd_params_set(h, opacity < 0.0f ? 0.0f : (opacity > 1.0f ? 1.0f : opacity), -2.0f, -2.0f, -2.0f);
     nat_snd_lock_give();
 }

@@ -12,10 +12,10 @@
 #include "musyx.h"
 
 
-const u8 *pp_dataGetKeymap(u16 key)
+const u8 *dataGetKeymap(u16 key)
 {
     keymap_search_key = key;
-    data_lookup.keymap_result = (KeymapEntry *)pp_sndBSearch(&keymap_search_key, &keymap_table[0], data_registry.keymap_count, sizeof keymap_table[0], snd_entry_id_compare);
+    data_lookup.keymap_result = (KeymapEntry *)sndBSearch(&keymap_search_key, &keymap_table[0], data_registry.keymap_count, sizeof keymap_table[0], snd_entry_id_compare);
     if (data_lookup.keymap_result != NULL)
         return data_lookup.keymap_result->payload;
     return NULL;

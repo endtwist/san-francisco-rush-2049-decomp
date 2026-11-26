@@ -32,7 +32,7 @@ static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 /* The records the function animates are audio_options_row_data[0..7] (rows i and their right-hand twins i + 4) and the selector,
  * record 8: angle, matrix and position. A row's previous height is read before the
  * row is placed; the selector's the same. */
-void pp_audio_options_anim(void)
+void audio_options_anim(void)
 {
     AudioOptionsRowData *const option_rows = audio_options_row_data;   /* rows 0..3, their twins 4..7 */
     const char *const texture_open = "BUTTON_SELECT";   /* the row's texture past the half turn */

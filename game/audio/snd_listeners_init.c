@@ -17,10 +17,10 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "snd_listener.h"
-ListenerNode *pp_snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3], const f32 d[3]);
+ListenerNode *snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3], const f32 d[3]);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
-void pp_snd_listeners_init(void)
+void snd_listeners_init(void)
 {
     s32 i;
     if (!(gstate & 8)) {
@@ -29,7 +29,7 @@ void pp_snd_listeners_init(void)
                 const f32 view_position[3] = { c_identity[0].pos_x, c_identity[0].pos_y, c_identity[0].pos_z };
                 const f32 view_target[3] = { c_identity[0].m[6], c_identity[0].m[7], c_identity[0].m[8] };
                 const f32 view_up[3] = { c_identity[0].m[3], c_identity[0].m[4], c_identity[0].m[5] };
-                ListenerNode *listener = pp_snd_listener_add(view_position, view_position, view_target, view_up);
+                ListenerNode *listener = snd_listener_add(view_position, view_position, view_target, view_up);
 
                 players[i].listener = listener != NULL ? listener : snd_listener_none();
             } else {

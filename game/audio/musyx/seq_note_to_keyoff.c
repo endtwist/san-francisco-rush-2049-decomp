@@ -9,7 +9,7 @@
 
 
 /* seq_note_to_keyoff: moves a note from the active list to the head of the key-off list of the current context */
-void pp_seq_note_to_keyoff(SequenceNode *node)
+void seq_note_to_keyoff(SequenceNode *node)
 {
     SequenceNode *head;
     if (node->next != NULL)

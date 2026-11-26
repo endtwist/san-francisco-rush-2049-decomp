@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_split_rnd — SoundMacro command 0x13 (SPLITRND): if a random
- * byte from pp_sndRand() is at least the given value, continues at a step of
+ * byte from sndRand() is at least the given value, continues at a step of
  * another macro.
  *
  * ROM: 0x80021DF8 (124 bytes)
@@ -8,11 +8,11 @@
 #include "native/types.h"
 #include "musyx.h"
 
-u8 pp_synth_mcmd_split_rnd(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_split_rnd(VoiceState *state, MacroCommand *command)
 {
     u8 *address;
-    if ((u8)(u16)pp_sndRand() >= (u8)(command->word0 >> 8)) {
-        if ((address = pp_dataGetMacro((u16)(command->word0 >> 16))) != NULL) {
+    if ((u8)(u16)sndRand() >= (u8)(command->word0 >> 8)) {
+        if ((address = dataGetMacro((u16)(command->word0 >> 16))) != NULL) {
             (state->macro_start = address);
             (state->macro_cursor = address + (command->word1 & 0xFFFF) * 8u);
         }

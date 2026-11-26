@@ -30,7 +30,7 @@ s32 snd_fx_compare(const void *key, const void *element)
     return (s32)*(const u16 *)key - (s32)fx_desc_key((const u8 *)element);
 }
 
-void *pp_sndBSearch(const void *key, const void *base, s32 count, s32 size, SndCompare compare)
+void *sndBSearch(const void *key, const void *base, s32 count, s32 size, SndCompare compare)
 {
     s32 low;
     s32 high;

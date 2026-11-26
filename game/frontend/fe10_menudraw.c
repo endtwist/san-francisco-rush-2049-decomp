@@ -35,13 +35,13 @@ void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   
 u8 pp_text_glyph_height(void);
 s16 pp_text_line_height(void);
 s32 pp_text_width(const u8 *str, s16 maxlen);
-s16 pp_text_right_align_x(const u8 *str, s16 x);
-s16 pp_text_center_x(const u8 *str, s16 x);
+s16 text_right_align_x(const u8 *str, s16 x);
+s16 text_center_x(const u8 *str, s16 x);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 void pp_text_color_set(s32 mode);
 void pp_text_depth_set(f32 value);
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
-void pp_text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src);
+void text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src);
 void pp_text_char_spacing_set(s16 a);
 void pp_text_mode_set(u32 first, u32 second);
 void pp_text_shadow_set(u32 first, u32 second);
@@ -110,7 +110,7 @@ static void put(s32 x, s32 y, const u8 *str)
 
 static s32 align_center(const u8 *str, s32 x)
 {
-    return (s16)pp_text_center_x(str, (s16)x);
+    return (s16)text_center_x(str, (s16)x);
 }
 
 /* the text shadow pair of the menu text */
@@ -194,7 +194,7 @@ s32 fe_md_cheats_draw(Blit *element)
         name = nat_str_entry(lang_text.ptrs5, id * 4u);
         select_font(it == selected ? 0xB : 0xC);
         style(it == selected ? 0x16 : 1);
-        x = (s16)pp_text_right_align_x(name, 0x96);
+        x = (s16)text_right_align_x(name, 0x96);
         up = it == selected ? 1 : 0;
         put(x, y - up, name);
         revealed = NAT_AT(cheat_revealed, it);
@@ -573,7 +573,7 @@ static void fe_md_panel(s32 p)
                     if (fe_players_car_taken(node, p) != 0)
                         style(0);
                 }
-                pp_text_draw_fitted((s16)name_x, (s16)anchor_y, (s16)wd, str);
+                text_draw_fitted((s16)name_x, (s16)anchor_y, (s16)wd, str);
                 pp_text_char_spacing_set(-1);
             }
         } else {
@@ -653,7 +653,7 @@ static void fe_md_wait(s32 p)
     screen_dim_curve_set(d);
     style(1);
     x16 = (s16)x;
-    pp_text_draw_fitted((s16)x16, (s16)y, 0x45, text);
+    text_draw_fitted((s16)x16, (s16)y, 0x45, text);
     y = y + 2 * pp_text_line_height();
     y0 = (s16)(y - 4);
     pp_text_mode_set(0, 3);
@@ -713,7 +713,7 @@ static void fe_md_name(s32 p)
     screen_dim_curve_set(d);
     style(0x16);
     wd = num_humans == 1 ? 0x96 : 0x45;
-    pp_text_draw_fitted((s16)x, (s16)y, (s16)wd, &NAT_AT(players_name_text, NAME_TEXT_SIZE * p));
+    text_draw_fitted((s16)x, (s16)y, (s16)wd, &NAT_AT(players_name_text, NAME_TEXT_SIZE * p));
     pp_text_mode_set(0, 1);
     select_font(0xB);
     screen_dim_curve_set(0.0f);
@@ -845,7 +845,7 @@ static void fe_md_car_panel(s32 p)
             anchor_y = anchor_y + (s32)((u32)lh * (u32)(lines + 1));
             line_text = answer_yes;
             style(chosen == 1 ? 0x16 : 1);
-            lx = (s16)pp_text_right_align_x(line_text, (s16)(anchor_x - 5));
+            lx = (s16)text_right_align_x(line_text, (s16)(anchor_x - 5));
             yy = (s16)anchor_y;
             put(lx, yy, line_text);
             line_text = answer_no;
@@ -969,7 +969,7 @@ static void fe_md_car_panel(s32 p)
                         if (enabled == 0)
                             style(4);
                     }
-                    pp_text_draw_fitted((s16)name_x, (s16)anchor_y, (s16)wd, line_text);
+                    text_draw_fitted((s16)name_x, (s16)anchor_y, (s16)wd, line_text);
                     pp_text_char_spacing_set(-1);
                 }
             }

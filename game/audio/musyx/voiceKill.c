@@ -12,10 +12,10 @@
 #include "musyx.h"
 
 
-void pp_voiceKill(VoiceState *state)
+void voiceKill(VoiceState *state)
 {
     mx_vid_remove_voice_references(state);
     state->flags &= ~3u;
     state->age = 0;
-    pp_voiceFree(state);
+    voiceFree(state);
 }

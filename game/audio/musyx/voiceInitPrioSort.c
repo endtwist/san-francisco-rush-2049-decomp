@@ -12,7 +12,7 @@
 #include "musyx.h"
 
 
-void pp_voiceInitPrioSort(void)
+void voiceInitPrioSort(void)
 {
     u32 i;
     assert(snd_voice_config.voice_count <= MX_COUNT(voice_priority_links));

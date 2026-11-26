@@ -17,7 +17,7 @@
 #include "musyx.h"
 
 
-u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
+u32 synth_legato_retrigger(u8 key, u8 channel, u8 set)
 {
     u32 i;
     u32 result;
@@ -28,7 +28,7 @@ u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
     MX_CHECK_COUNT(snd_voice_config.voice_count, synth_voice_table);
     for (i = 0; i < snd_voice_config.voice_count; i++) {
         state = &synth_voice_table[i];
-        if (state->identifier != 0xFFFFFFFFu && state->channel == channel && state->set == set && (state->flags & 16) && (!(state->flags & 8) || (state->flags & 0x40000000)) && (u8)pp_hwIsActive(i)) {
+        if (state->identifier != 0xFFFFFFFFu && state->channel == channel && state->set == set && (state->flags & 16) && (!(state->flags & 8) || (state->flags & 0x40000000)) && (u8)hwIsActive(i)) {
             last = state;
             state->pitch = ((u32)state->key << 16) + (u32)pp_div_s32(state->cents * 65536, 100);
             state->original_key = (u8)state->key;
@@ -37,11 +37,11 @@ u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
             state->cents = 0;
             state->glide = 0;
             state->flags = state->flags | 0x80800;
-            pp_vidRemoveVoiceReferences(state);
+            vidRemoveVoiceReferences(state);
             if (result == 0xFFFFFFFFu) {
                 state->next_identifier = 0xFFFFFFFFu;
                 state->parent_identifier = 0xFFFFFFFFu;
-                result = pp_vidMakeNew(state);
+                result = vidMakeNew(state);
                 previous = state->identifier;
             } else {
                 MX_CHECK(previous & 0xFF, synth_voice_table);
@@ -52,8 +52,8 @@ u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
         }
     }
     if (result != 0xFFFFFFFFu) {
-        pp_voiceSetLastStarted(last);
-        pp_inpSetMidiLastNote(last->channel, last->set, (u8)last->key);
+        voiceSetLastStarted(last);
+        inpSetMidiLastNote(last->channel, last->set, (u8)last->key);
     }
     return result;
 }

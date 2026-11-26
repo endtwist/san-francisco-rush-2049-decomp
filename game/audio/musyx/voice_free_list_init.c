@@ -10,7 +10,7 @@
 #include "musyx.h"
 
 
-void pp_voice_free_list_init(void)
+void voice_free_list_init(void)
 {
     u32 i;
     assert(snd_voice_config.voice_count >= 1 && snd_voice_config.voice_count <= MX_COUNT(voice_free_links));

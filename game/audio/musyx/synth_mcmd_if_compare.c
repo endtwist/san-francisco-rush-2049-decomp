@@ -9,13 +9,13 @@
 #include "native/types.h"
 #include "musyx.h"
 
-u8 pp_synth_mcmd_if_compare(VoiceState *voice, MacroCommand *command, u8 comparison)
+u8 synth_mcmd_if_compare(VoiceState *voice, MacroCommand *command, u8 comparison)
 {
     s16 left;
     s16 right;
     u8 condition;
-    left = (s16)pp_synth_var_get(voice, (u8)(command->word0 >> 8), (u8)(command->word0 >> 16));
-    right = (s16)pp_synth_var_get(voice, (u8)(command->word0 >> 24), (u8)command->word1);
+    left = (s16)synth_var_get(voice, (u8)(command->word0 >> 8), (u8)(command->word0 >> 16));
+    right = (s16)synth_var_get(voice, (u8)(command->word0 >> 24), (u8)command->word1);
     switch ((s32)comparison) {
         case 0:
             condition = (u8)(left == right);

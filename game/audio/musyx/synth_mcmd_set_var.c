@@ -7,8 +7,8 @@
 #include "native/types.h"
 #include "musyx.h"
 
-u8 pp_synth_mcmd_set_var(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_set_var(VoiceState *state, MacroCommand *command)
 {
-    pp_synth_var_set(state, (u8)(command->word0 >> 8), (u8)(command->word0 >> 16), (s16)command->word1);
+    synth_var_set(state, (u8)(command->word0 >> 8), (u8)(command->word0 >> 16), (s16)command->word1);
     return 0;
 }

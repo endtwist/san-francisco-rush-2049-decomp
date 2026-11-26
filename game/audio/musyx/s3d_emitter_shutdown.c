@@ -2,7 +2,7 @@
  * s3d_emitter_shutdown — MusyX 3D sound: removes an emitter.
  *
  * Unlinks it from the emitter list (s3d.emitter_list), keeps only the low 16
- * flag bits and, if it has a voice, keys it off with pp_synthSendKeyOff().
+ * flag bits and, if it has a voice, keys it off with synthSendKeyOff().
  *
  * ROM: 0x8001D084 (108 bytes)
  */
@@ -11,7 +11,7 @@
 
 
 /* s3d_emitter_shutdown: unlinks `state` from the emitter list, drops the transient flag bits and keys its voice off */
-void pp_s3d_emitter_shutdown(Emitter *state)
+void s3d_emitter_shutdown(Emitter *state)
 {
     if (state->next != NULL)
         state->next->previous = state->previous;
@@ -21,5 +21,5 @@ void pp_s3d_emitter_shutdown(Emitter *state)
         s3d.emitter_list = state->next;
     state->flags &= 0xFFFFu;
     if (state->handle != 0xFFFFFFFFu)
-        pp_synthSendKeyOff(state->handle);
+        synthSendKeyOff(state->handle);
 }

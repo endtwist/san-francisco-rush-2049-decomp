@@ -22,7 +22,7 @@ void pp_results_stats_commit_by_mode(void);
 void pp_results_screen_mode_set(s32 mode);
 void pp_circuit_code_build(u8 *name, const ProfileOwner *owner);   /* save/circuit_code_build.c: name is the code string buffer, owner the profile chain of the current player */
 
-SndCmdSlot *pp_snd_cmd_alloc(void);
+SndCmdSlot *snd_cmd_alloc(void);
 void pp_sync_entry_register(s32 arg0, s32 arg1);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 void pp_circuit_code_pack(u8 *values, f32 time);
@@ -53,7 +53,7 @@ void pp_results_flow_update(void)
 
     ghost.compressed = 0;
     nat_snd_lock_take();
-    slot = pp_snd_cmd_alloc();
+    slot = snd_cmd_alloc();
     slot->kind = 1;
     nat_snd_lock_release();
     nat_snd_cmd_send(slot);

@@ -19,7 +19,7 @@ u32 hw_codebook_nodes_block;                 /* the heap block of the node array
 
 
 /* the ADPCM codebook cache: `count` nodes chained in index order (free list), each owning 256 bytes of one buffer */
-void pp_hw_codebook_cache_init(s32 count)
+void hw_codebook_cache_init(s32 count)
 {
     s32 i;
     CodebookNode *nodes;

@@ -41,9 +41,9 @@ enum { EXIT_NONE, EXIT_TEARDOWN, EXIT_CONTROL_BYTE };
 void pp_RaceStateMachine_Update(void);
 
 /* the converted callees, called directly */
-SndCmdSlot *pp_snd_cmd_alloc(void);
+SndCmdSlot *snd_cmd_alloc(void);
 void snd_listeners_free(void);
-void pp_snd_listeners_init(void);
+void snd_listeners_init(void);
 void pp_players_frame_update(void);
 void pp_race_go_start(void);
 void audio_options_input(void);
@@ -56,7 +56,7 @@ static void post_sound_command(u8 kind)
     SndCmdSlot *msg;
 
     nat_lock_take(NAT_LOCK_SOUND);
-    msg = pp_snd_cmd_alloc();
+    msg = snd_cmd_alloc();
     msg->kind = kind;
     nat_lock_give(NAT_LOCK_SOUND);
     nat_snd_cmd_send(msg);
@@ -177,7 +177,7 @@ void pp_RaceStateMachine_Update(void)
         if (start_race) {
             pp_pause_panel_setup(0);
             gScTimeEnabled = 0;
-            pp_snd_listeners_init();
+            snd_listeners_init();
             post_sound_command(9);
             music_start_selected(1);
             if (!(gstate & 0x200000u))

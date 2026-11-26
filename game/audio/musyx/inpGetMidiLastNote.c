@@ -18,7 +18,7 @@ static u8 *mx_midi_last_note(u8 channel, u8 set)
     return &midi_last_note[index];
 }
 
-u8 pp_inpGetMidiLastNote(u8 channel, u8 set)
+u8 inpGetMidiLastNote(u8 channel, u8 set)
 {
     return *mx_midi_last_note(channel, set);
 }

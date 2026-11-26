@@ -75,7 +75,7 @@ static void stat_add(StuntStat *stats, const StuntScore *live, const PlayerRec *
     }
 }
 
-void pp_stunt_stats_add(void)
+void stunt_stats_add(void)
 {
     s32 player;
     s32 selector = track_index - 14;

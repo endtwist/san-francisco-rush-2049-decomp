@@ -16,16 +16,16 @@
  */
 #include "native/types.h"
 #include "native/nat_voice.h"
-void pp_snd_set_mono(u8 value);
-s32 pp_snd_voice_start(VoiceSlot *voice, f32 volume, f32 pan);
+void snd_set_mono(u8 value);
+s32 snd_voice_start(VoiceSlot *voice, f32 volume, f32 pan);
 
-s32 pp_sndFXKeyOff(u32 identifier);
-s32 pp_snd_fx_volume(u32 identifier, u8 value);
-u32 pp_sndFXCheck(u32 value);
-s32 pp_snd_fx_panning(u32 identifier, u8 value);
-s32 pp_snd_fx_surround_pan(u32 identifier, u8 value);
-s32 pp_snd_fx_doppler(u32 identifier, u16 value);
-void pp_voice_request_stop(s32 handle);
+s32 sndFXKeyOff(u32 identifier);
+s32 snd_fx_volume(u32 identifier, u8 value);
+u32 sndFXCheck(u32 value);
+s32 snd_fx_panning(u32 identifier, u8 value);
+s32 snd_fx_surround_pan(u32 identifier, u8 value);
+s32 snd_fx_doppler(u32 identifier, u16 value);
+void voice_request_stop(s32 handle);
 
 /* The kinds of request: start the voice, stop it, set its parameters, set the mono flag. */
 enum { REQ_START = 0, REQ_STOP = 2, REQ_PARAMS = 3, REQ_MONO = 4 };
@@ -56,11 +56,11 @@ static s32 voice_stop_run(VoiceSlot *voice)
     if (voice->fx_handle == (u32)-1) {
         voice->in_use = 0;
         voice->handle = 0;
-    } else if (voice->key_off_sent == 0 && pp_sndFXKeyOff(voice->fx_handle) != 0) {
+    } else if (voice->key_off_sent == 0 && sndFXKeyOff(voice->fx_handle) != 0) {
         done = 0;
     } else {
         voice->key_off_sent = 1;
-        if (pp_sndFXCheck(voice->fx_handle) != -1) {
+        if (sndFXCheck(voice->fx_handle) != -1) {
             done = 0;
         } else {
             voice->in_use = 0;
@@ -80,24 +80,24 @@ static s32 voice_params_run(VoiceReq *req, VoiceSlot *voice)
 
     f = req->value;
     if (f != -2.0f && voice->fx_handle != (u32)-1) {
-        if (pp_snd_fx_volume(voice->fx_handle, pp_f2i_u8(f * 127.0f)) != 0)
+        if (snd_fx_volume(voice->fx_handle, pp_f2i_u8(f * 127.0f)) != 0)
             return 0;
     }
     f = req->stream;
     if (f != -2.0f && voice->fx_handle != (u32)-1) {
-        if (pp_snd_fx_panning(voice->fx_handle, pp_f2i_u8(((f + 1.0f) * 0.5f) * 127.0f)) != 0)
+        if (snd_fx_panning(voice->fx_handle, pp_f2i_u8(((f + 1.0f) * 0.5f) * 127.0f)) != 0)
             return 0;
     }
     f = req->priority;
     if (f != -2.0f && voice->fx_handle != (u32)-1) {
-        if (pp_snd_fx_surround_pan(voice->fx_handle, pp_f2i_u8(((f + 1.0f) * 0.5f) * 127.0f)) != 0)
+        if (snd_fx_surround_pan(voice->fx_handle, pp_f2i_u8(((f + 1.0f) * 0.5f) * 127.0f)) != 0)
             return 0;
     }
     f = req->route;
     if (f != -2.0f && voice->fx_handle != (u32)-1) {
         f32 ratio = f * 8192.0f - 1.0f;
 
-        if (pp_snd_fx_doppler(voice->fx_handle, pp_f2i_u16(ratio < 0.0f ? 0.0f : ratio)) != 0)
+        if (snd_fx_doppler(voice->fx_handle, pp_f2i_u16(ratio < 0.0f ? 0.0f : ratio)) != 0)
             return 0;
     }
     return 1;
@@ -116,7 +116,7 @@ static void request_run(VoiceReq *req)
         return;
     switch (req->kind) {
     case REQ_START:
-        if (snd_voices_total > 0 && pp_snd_voice_start(voice, req->value, req->stream) != 0) {
+        if (snd_voices_total > 0 && snd_voice_start(voice, req->value, req->stream) != 0) {
             snd_voices_total = snd_voices_total - 1;
             request_release(req);
         } else {
@@ -136,7 +136,7 @@ static void request_run(VoiceReq *req)
             request_defer(req);
         break;
     case REQ_MONO:
-        pp_snd_set_mono(pp_f2i_s32(req->value) & 255);
+        snd_set_mono(pp_f2i_s32(req->value) & 255);
         request_release(req);
         break;
     default:
@@ -173,7 +173,7 @@ void pp_voices_update(void)
                 marked++;
                 if (marked == count / 4)
                     break;
-                pp_voice_request_stop(voice->handle);
+                voice_request_stop(voice->handle);
             }
         }
         if (i == count)
@@ -182,7 +182,7 @@ void pp_voices_update(void)
 
     /* voices the synth has finished: forget the requests that name them and free the slot */
     for (i = 0; (voice = voice_slot((u32)i)) != NULL; i++) {
-        if (voice->in_use != 0 && voice->hold != 0 && pp_sndFXCheck(voice->fx_handle) == -1) {
+        if (voice->in_use != 0 && voice->hold != 0 && sndFXCheck(voice->fx_handle) == -1) {
             for (req = voice_req_active_list.tail; req != NULL; req = previous) {
                 previous = req->prev_link;
                 if (req->key_s32 == voice)

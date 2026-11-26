@@ -58,7 +58,7 @@ static void listener_list_push_front(ListenerNode *node)
     snd_listener_list.count = snd_listener_list.count + 1;
 }
 
-ListenerNode *pp_snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3], const f32 d[3])
+ListenerNode *snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3], const f32 d[3])
 {
     ListenerNode *node;
     if (snd_buffers.listener == 0)

@@ -29,7 +29,7 @@
 #include "native/nat_str.h"
 #include "native/nat_lock_ids.h"
 
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 void pp_view_records_reset_all(void);
 void pp_view_frame_quads_create(void);
 void pp_screen_point_lists_scroll(void);
@@ -361,7 +361,7 @@ static void build_rows(void)
 static void screen_free(void)
 {
     if (g_elem != NULL) { RemoveBlit(g_elem); g_elem = NULL; }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
     obj_free_all();
     g_built = -1;
 }

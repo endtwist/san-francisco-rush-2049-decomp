@@ -12,10 +12,10 @@
 #include "musyx.h"
 
 
-void pp_synth_var_set(VoiceState *voice, u8 isController, u8 index, s16 value)
+void synth_var_set(VoiceState *voice, u8 isController, u8 index, s16 value)
 {
     if (isController) {
-        pp_inpSetExCtrl(voice, index, value);
+        inpSetExCtrl(voice, index, value);
     } else {
         index = (u8)(index & 31);
         if (index < 16)

@@ -10,7 +10,7 @@
  */
 #include "native/nat_bounds.h"
 #include "native/nat_list.h"
-void pp_records_remove_owner(const void *owner);
+void records_remove_owner(const void *owner);
 
 void pp_ghost_entries_drop(u32 identifier);
 
@@ -44,7 +44,7 @@ void pp_ghost_entries_drop(u32 identifier)
                 if (nat_map_n64(NAT_AT(players, i).profile) == nat_map_n64(node))
                     NAT_AT(players, i).profile = NULL;
             }
-            pp_records_remove_owner(node);
+            records_remove_owner(node);
             pp_list_remove((NatList *)&ghost_refs_a, node);
             return;
         }

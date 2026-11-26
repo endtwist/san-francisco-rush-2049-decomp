@@ -25,7 +25,7 @@
 #define VOICE_SLOTS 256u            /* the handle's low byte selects the slot */
 
 /* Sets the doppler (route) field of the kind-3 request of the voice that `handle` names, queueing a new request when it has none. */
-void pp_voice_request_doppler_set(s32 handle, f32 value)
+void voice_request_doppler_set(s32 handle, f32 value)
 {
     VoiceSlot *voice;
     VoiceReq *req;
@@ -35,7 +35,7 @@ void pp_voice_request_doppler_set(s32 handle, f32 value)
     voice = voice_slot_any((u32)handle & (VOICE_SLOTS - 1u));
     if (voice == NULL || handle != voice->handle)
         return;
-    req = pp_voice_req_find(voice);
+    req = voice_req_find(voice);
     if (req != NULL) {
         req->route = value;
         return;
@@ -51,5 +51,5 @@ void pp_voice_request_doppler_set(s32 handle, f32 value)
     req->stream = -2.0f;
     req->priority = -2.0f;
     req->route = value;
-    pp_voice_request_post(req);
+    voice_request_post(req);
 }

@@ -11,13 +11,13 @@
 
 
 /* synth_mcmd_setup_lfo: sets the period (in ms, converted to 24.8 by sndConvertMs) of LFO `index` (0 or 1) of the voice; a running LFO restarts at phase 0 */
-u8 pp_synth_mcmd_setup_lfo(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_setup_lfo(VoiceState *state, MacroCommand *command)
 {
     u8 index;
     u32 period;
     index = (u8)(command->word0 >> 8);
     period = (u16)(command->word0 >> 16);
-    pp_sndConvertMs(&period);
+    sndConvertMs(&period);
     if (index == 0) {
         if (state->lfo_0_period != 0)
             state->lfo_0_phase = 0;

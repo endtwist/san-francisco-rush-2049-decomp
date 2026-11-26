@@ -23,7 +23,7 @@ static s32 seq_find(u32 identifier)
 }
 
 
-void pp_seqSpeed(u32 identifier, u16 value)
+void seqSpeed(u32 identifier, u16 value)
 {
     s32 index = seq_find(identifier);
     if (index >= 0) {

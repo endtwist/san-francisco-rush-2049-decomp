@@ -12,7 +12,7 @@
 #include "musyx.h"
 
 
-void pp_hw_voice_reset(u16 index, u16 flags)
+void hw_voice_reset(u16 index, u16 flags)
 {
     AudioState *audio = MX_VOICE(index);
     audio->active = 0;

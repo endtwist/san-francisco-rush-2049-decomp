@@ -16,7 +16,7 @@
 
 /* Queues a stop request for the voice `handle` names (-1 and a stale handle are ignored): the entry is flagged (its third flag byte set,
  * its handle cleared) and a kind-2 request for it is posted. */
-void pp_voice_request_stop(s32 handle)
+void voice_request_stop(s32 handle)
 {
     VoiceSlot *entry;
     VoiceReq *node;
@@ -35,5 +35,5 @@ void pp_voice_request_stop(s32 handle)
     node->key_s32 = entry;
     entry->stopping = 1;
     entry->handle = 0;
-    pp_voice_request_post(node);
+    voice_request_post(node);
 }

@@ -1,5 +1,5 @@
 /*
- * pp_sndBSearch -- hand entry of the harness (tools/native/harness/entries/README).
+ * sndBSearch -- hand entry of the harness (tools/native/harness/entries/README).
  *
  * The native function takes the native element size and a comparator function; the original took the table's N64 element size and the ROM code address of the
  * comparator, called it through the registry (every call is in the recorded log) and returned the address of the element. The entry gives the search a host
@@ -28,7 +28,7 @@ static s32 dc_bs_compare(const void *key, const void *element)
     return (s32)r.i;
 }
 
-static PPRet dc_thunk_pp_sndBSearch(const PPArg *a)
+static PPRet dc_thunk_sndBSearch(const PPArg *a)
 {
     PPRet r;
     s32 count = (s32)a[2].v.i;
@@ -45,9 +45,9 @@ static PPRet dc_thunk_pp_sndBSearch(const PPArg *a)
     dc_bs_rom_ = a[4].v.i;
     host = (u8 *)calloc((size_t)count + 1, 8);
     dc_bs_host_ = host;
-    found = (const u8 *)pp_sndBSearch(&want, host, count, 8, dc_bs_compare);
+    found = (const u8 *)sndBSearch(&want, host, count, 8, dc_bs_compare);
     r.i = found ? dc_bs_base_ + (u32)(found - host) / 8u * dc_bs_size_ : 0;
     free(host);
     return r;
 }
-const PPPortInfo dc_info_pp_sndBSearch = { "sndBSearch", 0x8001E864u, "iiiii", 'i', 32, dc_thunk_pp_sndBSearch, 'g' };
+const PPPortInfo dc_info_sndBSearch = { "sndBSearch", 0x8001E864u, "iiiii", 'i', 32, dc_thunk_sndBSearch, 'g' };

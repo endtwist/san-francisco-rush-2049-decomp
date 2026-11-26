@@ -76,11 +76,11 @@ s32 pp_AnimateSpeed(s32 arg0)
         }
 
         x = NAT_AT(speedo_pos, (nplayers - 1) * 4 + i).x;
-        /* inlined object_bytes_sum_global(): the font metrics after two pp_text_font_tables_refresh(0) calls */
-        pp_text_font_tables_refresh(0);
+        /* inlined object_bytes_sum_global(): the font metrics after two text_font_tables_refresh(0) calls */
+        text_font_tables_refresh(0);
         bank = nat_font_current();
         t1 = bank->hdr.b2;
-        pp_text_font_tables_refresh(0);
+        text_font_tables_refresh(0);
         bank = nat_font_current();
         d = (s16)(bank->hdr.b3 + t1);
         ylab = y + d - 4;

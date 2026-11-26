@@ -11,7 +11,7 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 void pp_menu_input_sound_play(s32 arg0);
-void pp_ui_box_release(UiBox *box);
+void ui_box_release(UiBox *box);
 void pp_results_screen_mode_set(s32 mode);
 
 void pp_unlocks_msg_update(void);
@@ -30,7 +30,7 @@ void pp_unlocks_msg_update(void)
                 NAT_AT(new_flag, i).flag = 0;
             }
         } else if (NAT_AT(results_boxes, i).handle != NULL) {
-            pp_ui_box_release(NAT_AT(results_boxes, i).handle);
+            ui_box_release(NAT_AT(results_boxes, i).handle);
             NAT_AT(results_boxes, i).handle = NULL;
         }
     }

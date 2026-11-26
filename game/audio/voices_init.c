@@ -15,7 +15,7 @@ void heap_block_use_count_adjust(void *payload, s32 decrement);
 
 /* The voice table and the request pool are heap blocks the game heap hands out (heap_alloc returns the payload address); the table's
  * pointer is snd_voices.table, the pool's is voice_req.pool. The blocks are cleared slot by slot and node by node (nat_voice.h). */
-void pp_voices_init(s32 count)
+void voices_init(s32 count)
 {
     s32 i;
     s32 n;

@@ -14,11 +14,11 @@
 #include "native/nat_bounds.h"
 #include "native/nat_locks.h"
 
-SndCmdSlot *pp_snd_cmd_alloc(void);
+SndCmdSlot *snd_cmd_alloc(void);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
-void pp_ui_boxes_release_all(s32 all);
+void ui_boxes_release_all(s32 all);
 void RemoveBlit(Blit *blit);
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 
 #define PAGE_ROWS 12
 #define HANDLE_NONE (-1)
@@ -40,7 +40,7 @@ void pp_audio_options_exit(void)
     s32 k;
 
     nat_snd_lock_take();
-    cmd = pp_snd_cmd_alloc();
+    cmd = snd_cmd_alloc();
     cmd->kind = 1;
     nat_snd_lock_release();
     nat_snd_cmd_send(cmd);
@@ -55,14 +55,14 @@ void pp_audio_options_exit(void)
         }
         audio_options.rows_built = 0;
         if (!(gstate & 0x7C03FFFEu)) {
-            pp_ui_boxes_release_all(0);
+            ui_boxes_release_all(0);
             audio_options.title_box = 0;
         }
         if (audio_options.blit != NULL) {
             RemoveBlit(audio_options.blit);
             audio_options.blit = NULL;
         }
-        pp_view_frame_quads_free();
+        view_frame_quads_free();
         audio_options.boxes_created = 0;
         audio_options.open = 0;
     }

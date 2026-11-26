@@ -14,14 +14,14 @@
 
 
 /* s3d_emitters_remove_all: removes every emitter of the list (each one's successor is read before it is unlinked) */
-void pp_s3d_emitters_remove_all(void)
+void s3d_emitters_remove_all(void)
 {
     Emitter *state;
     Emitter *next;
     state = nat_emitter(s3d.emitter_list);
     while (state != NULL) {
         next = state->next;
-        pp_sndRemoveEmitter(state);
+        sndRemoveEmitter(state);
         state = next;
     }
 }

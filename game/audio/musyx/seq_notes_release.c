@@ -25,7 +25,7 @@ static void release_list(SequenceNode **list)
 }
 
 /* seq_notes_release: returns the active and the key-off notes of a sequence context to the free list */
-void pp_seq_notes_release(SequenceContext *state)
+void seq_notes_release(SequenceContext *state)
 {
     release_list(&state->note_head);
     release_list(&state->note_tail);

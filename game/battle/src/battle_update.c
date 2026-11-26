@@ -182,7 +182,7 @@ void battle_weapons_update(void)
                     if (am > 0)
                         pl->pl_ammo = (s8)(am - 1);
                     pl->pl_fire_flash = 6;
-                    pp_sfx_play(weapon_sound[3], rec->owner, 1, 1);
+                    sfx_play(weapon_sound[3], rec->owner, 1, 1);
                     pl->pl_refire_time = 1.0f;
                     rec->vel[0] = rec->mat[3] * 15.0f + pl->vel[0];
                     rec->vel[1] = rec->mat[4] * 15.0f + pl->vel[1];
@@ -566,7 +566,7 @@ void battle_frame(void)
         rec->prev[0] = pl->pos[0]; rec->prev[1] = pl->pos[1]; rec->prev[2] = pl->pos[2];
         mat3_copy(pl->matrix, rec->mat);
         if (rec->kind != 3)
-            pp_sfx_play(NAT_AT(weapon_sound, pl->pl_weapon), pl->pl_car, 1, 1);
+            sfx_play(NAT_AT(weapon_sound, pl->pl_weapon), pl->pl_car, 1, 1);
         switch ((u32)rec->kind) {
         case 0:
             pl->pl_refire_time = 0.1666667f;

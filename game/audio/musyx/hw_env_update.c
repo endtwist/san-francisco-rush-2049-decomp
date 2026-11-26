@@ -18,7 +18,7 @@
 #include "musyx.h"
 
 
-void pp_hw_env_update(AudioState *audio, u16 samples, u8 *active)
+void hw_env_update(AudioState *audio, u16 samples, u8 *active)
 {
     u32 increment;
     f32 ratio;

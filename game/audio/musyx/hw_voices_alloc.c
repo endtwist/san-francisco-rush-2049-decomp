@@ -22,7 +22,7 @@ void pp_shim_bzero(u32 p, s32 n);   /* runtime/shims/shims.c */
 
 u32 hw_voice_heap_block;   /* the heap block of the voice records (hw_voices_free frees it) */
 
-void pp_hw_voices_alloc(u16 count, u32 frequency)
+void hw_voices_alloc(u16 count, u32 frequency)
 {
     u16 i;
     hw.voice_count = count;

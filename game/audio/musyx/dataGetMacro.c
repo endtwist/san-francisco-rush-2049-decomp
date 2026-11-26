@@ -14,7 +14,7 @@
 #include "musyx.h"
 
 
-u8 *pp_dataGetMacro(u16 key)
+u8 *dataGetMacro(u16 key)
 {
     s32 group;
     s32 first;
@@ -28,7 +28,7 @@ u8 *pp_dataGetMacro(u16 key)
         macro_search_key.key = key;
         macro_search_first = first;
         MX_CHECK(first, macro_table);
-        data_lookup.macro_result = (MacroEntry *)pp_sndBSearch(&macro_search_key.key, &macro_table[first], count, sizeof macro_table[0], snd_entry_id_compare);
+        data_lookup.macro_result = (MacroEntry *)sndBSearch(&macro_search_key.key, &macro_table[first], count, sizeof macro_table[0], snd_entry_id_compare);
         if (data_lookup.macro_result != NULL) {
             return data_lookup.macro_result->payload;
         }

@@ -14,7 +14,7 @@ void audio_shutdown(void);
 void pp_snd_cmd_post_stop_all(void);
 void pp_snd_cmd_post_music_stop(void);
 void pp_heap_free_locked(void *payload);
-void pp_voice_buffers_free(void);   /* audio/voice_buffers_free.c */
+void voice_buffers_free(void);   /* audio/voice_buffers_free.c */
 
 #define COMMAND_POOL_SLOTS 128
 
@@ -34,7 +34,7 @@ void voice_manager_shutdown(void)
 {
     if (!snd_manager.running)
         return;
-    pp_voice_buffers_free();
+    voice_buffers_free();
     pp_snd_cmd_post_music_stop();
     pp_snd_cmd_post_stop_all();
     while (!command_pool_idle())

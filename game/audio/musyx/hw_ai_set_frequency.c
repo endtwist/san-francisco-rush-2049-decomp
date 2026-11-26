@@ -12,7 +12,7 @@ s32 pp_osAiSetFrequency(u32 frequency);
 
 
 /* asks the AI for the rate in *frequency; the rate it actually runs at replaces the request in *frequency */
-void pp_hw_ai_set_frequency(u32 *frequency)
+void hw_ai_set_frequency(u32 *frequency)
 {
     hw.ai_sample_rate = (u32)pp_osAiSetFrequency(*frequency);
     *frequency = hw.ai_sample_rate;

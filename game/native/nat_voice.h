@@ -67,10 +67,10 @@ static inline void voice_req_lists_prepare(void)
 }
 
 /* the request list operations (game/audio/voice_request_post.c, voice_req_find.c) */
-void pp_voice_request_post(VoiceReq *req);          /* files a request: retires the voice on a kind-2 request, queues the rest as active */
+void voice_request_post(VoiceReq *req);          /* files a request: retires the voice on a kind-2 request, queues the rest as active */
 void voice_req_free_detach(VoiceReq *node);         /* takes a node off the free list (the callers took it from the back) */
 void voice_req_free_insert(VoiceReq *node);         /* puts a node on the front of the free list */
 void voice_req_release(VoiceReq *node);             /* a request that is done: off the active list, onto the front of the free list */
-VoiceReq *pp_voice_req_find(const VoiceSlot *key);   /* the newest active kind-3 request of the voice, or NULL */
+VoiceReq *voice_req_find(const VoiceSlot *key);   /* the newest active kind-3 request of the voice, or NULL */
 
 #endif

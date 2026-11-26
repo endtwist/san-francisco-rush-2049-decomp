@@ -36,10 +36,10 @@ static void voice_free_list_init_local(void)
     voice_pool.free_tail = (u8)(count - 1);
 }
 
-void pp_voiceInit(void)
+void voiceInit(void)
 {
     voice_free_list_init_local();
-    pp_voiceInitPrioSort();
+    voiceInitPrioSort();
     voice_pool.external_in_use = 0;
     voice_pool.sequenced_in_use = 0;
 }

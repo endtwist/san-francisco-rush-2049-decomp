@@ -13,7 +13,7 @@
  */
 #include "native/types.h"
 
-void pp_skid_marks_fade(void);
+void skid_marks_fade(void);
 void car_explosion_particles_update(EffectNode *node, s16 mode);
 void pp_object_rotate_by_velocity_update(EffectNode *node, s16 mode);
 void pp_track_prop_sound_init(EffectNode *node, s16 mode);
@@ -77,5 +77,5 @@ void PhysicsObjectList_Update(void)
         if (next != NULL)
             next = node->next;
     }
-    pp_skid_marks_fade();
+    skid_marks_fade();
 }

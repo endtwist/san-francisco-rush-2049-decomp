@@ -13,7 +13,7 @@
 #include "musyx.h"
 
 
-void pp_snd_set_hooks(const u32 *callbacks)
+void snd_set_hooks(const u32 *callbacks)
 {
     snd_hook_0 = callbacks[0];
     snd_hook_1 = callbacks[1];

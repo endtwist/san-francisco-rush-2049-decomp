@@ -49,7 +49,7 @@ void race_slot_configs_assign(void);
 s32 pp_race_prepare_step(s32 arg0, s32 arg1);
 void pp_finish_state_alt(void);
 void pp_results_screen_step(void);
-s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
+s32 sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
 void bv_deadline_set(f32 secs);          /* boot/boot_vi.c: the frame deadline (viScheduleTick) */
 s32 pp_viDeadlinePassed(void);
@@ -65,7 +65,7 @@ static s32 deadline_passed(void) { return pp_viDeadlinePassed(); }
  * to the pak note scan, which branches on a1 */
 static void ping(void) { pp_pak_note_scan(0, 1); }
 static void over(void) { race_over.flag = 1; over2 = 1; }
-static void sfx(s32 id, s32 b) { pp_sfx_play(id, 0, b, 0); }
+static void sfx(s32 id, s32 b) { sfx_play(id, 0, b, 0); }
 static void end_race(void)
 {
     ghost_race_setup();

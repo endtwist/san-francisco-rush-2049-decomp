@@ -11,7 +11,7 @@
 #include "musyx.h"
 
 
-void pp_hw_env_release(AudioState *audio)
+void hw_env_release(AudioState *audio)
 {
     audio->env_state = 3;
     audio->step = 0;

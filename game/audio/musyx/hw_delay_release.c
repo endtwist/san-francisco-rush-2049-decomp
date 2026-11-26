@@ -11,10 +11,10 @@
 #include "musyx.h"
 
 
-void pp_hw_delay_release(void)
+void hw_delay_release(void)
 {
     if (hw.delay_loop != 0) {
-        pp_hw_task_wait();
+        hw_task_wait();
         mx_free(hw.delay_loop);
         hw.delay_loop = 0;
     }

@@ -42,7 +42,7 @@ typedef struct ControlRows { s8 b[50]; } ControlRows;     /* the five binding ro
 s32 ctrl_map_entry_valid(s8 car, const ControlRows *rows);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_controls_map_apply(s32 mode);
-void pp_ui_boxes_release_all(s32 arg0);
+void ui_boxes_release_all(s32 arg0);
 void pp_pause_panel_setup(s32 kind);
 void pp_view_records_reset_all(void);
 
@@ -443,7 +443,7 @@ void fe_mainui_frame(void)
         return;
     fe_mainui_close();
     if ((gstate & RACE_MASK) == 0) {
-        pp_ui_boxes_release_all(0);
+        ui_boxes_release_all(0);
         pp_pause_panel_setup(1);
     }
 }

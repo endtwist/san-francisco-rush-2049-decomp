@@ -8,7 +8,7 @@
 #include "musyx.h"
 
 
-u32 pp_sndConvert2Ms(u32 time)
+u32 sndConvert2Ms(u32 time)
 {
     return pp_div_u32(time, 256u);
 }

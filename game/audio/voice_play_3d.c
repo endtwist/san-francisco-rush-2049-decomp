@@ -20,8 +20,8 @@
 #include "native/nat_sndnode.h"
 #include <string.h>
 
-VoiceEntity *pp_voice_entity_alloc(void);   /* audio/voice_entity_alloc.c */
-SndCmdSlot *pp_snd_cmd_alloc(void);         /* audio/snd_cmd_alloc.c */
+VoiceEntity *voice_entity_alloc(void);   /* audio/voice_entity_alloc.c */
+SndCmdSlot *snd_cmd_alloc(void);         /* audio/snd_cmd_alloc.c */
 
 s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode)
 {
@@ -35,7 +35,7 @@ s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 
     if (snd_buffers.voice_manager == 0)
         return -1;
     nat_snd_lock_take();
-    cam = pp_voice_entity_alloc();
+    cam = voice_entity_alloc();
     if (cam == NULL) {
         nat_snd_lock_give();
         return -1;
@@ -47,10 +47,10 @@ s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 
     cam->gain_near = x < 0.0f ? 0.0f : (1.0f < x ? 1.0f : x);
     cam->gain_far = y < 0.0f ? 0.0f : (1.0f < y ? 1.0f : y);
     cam->f36 = 1.0f;
-    object = pp_snd_cmd_alloc();
+    object = snd_cmd_alloc();
     object->kind = 2;
     object->value = value;
-    node = pp_snd_node_alloc();
+    node = snd_node_alloc();
     object->node = node;
     node->mode = 1;
     node->sound_index = index;

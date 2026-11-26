@@ -13,12 +13,12 @@
 #include "musyx.h"
 
 
-s32 pp_dataRemoveKeymap(u16 id)
+s32 dataRemoveKeymap(u16 id)
 {
     s32 i;
     s32 j;
     MX_CHECK_COUNT(data_registry.keymap_count, keymap_table);
-    pp_hwDisableIrq();
+    hwDisableIrq();
     for (i = 0; i < data_registry.keymap_count && id != keymap_table[i].id; i++) {}
     if (i != data_registry.keymap_count) {
         keymap_table[i].references = (u16)(keymap_table[i].references - 1);
@@ -27,10 +27,10 @@ s32 pp_dataRemoveKeymap(u16 id)
                 keymap_table[j - 1] = keymap_table[j];
             }
             data_registry.keymap_count = data_registry.keymap_count - 1;
-            pp_hwEnableIrq();
+            hwEnableIrq();
             return 1;
         }
     }
-    pp_hwEnableIrq();
+    hwEnableIrq();
     return 0;
 }

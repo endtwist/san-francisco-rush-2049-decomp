@@ -7,7 +7,7 @@
  * ROM: 0x800C9194 (124 bytes)
  */
 #include "native/nat_locks.h"
-SndCmdSlot * pp_snd_cmd_alloc(void);
+SndCmdSlot * snd_cmd_alloc(void);
 
 void pp_sync_entry_register(s32 arg0, s32 arg1);
 
@@ -16,7 +16,7 @@ void pp_sync_entry_register(s32 arg0, s32 arg1)
     SndCmdSlot *cmd;
 
     nat_lock_take(NAT_LOCK_SOUND);
-    cmd = pp_snd_cmd_alloc();
+    cmd = snd_cmd_alloc();
     cmd->kind = 0;
     cmd->value = (u32)arg0;
     cmd->arg_word = (cmd->arg_word & 0x00FFFFFFu) | ((u32)(u8)arg1 << 24);    /* a byte store: the high byte of the big-endian word */

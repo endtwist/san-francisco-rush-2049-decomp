@@ -8,7 +8,7 @@
 #include "musyx.h"
 
 
-u16 pp_inpGetReverb(VoiceState *voice)
+u16 inpGetReverb(VoiceState *voice)
 {
-    return (u16)pp_synth_input_eval(voice, &voice->input[8]);
+    return (u16)synth_input_eval(voice, &voice->input[8]);
 }

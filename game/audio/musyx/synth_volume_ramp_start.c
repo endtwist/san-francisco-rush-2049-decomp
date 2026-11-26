@@ -16,17 +16,17 @@
 
 /* Starts a ramp of the voice volume from `start` to the command's target (scaled by the voice volume, through the volume curve) over the
  * command's time (ms or ticks, converted in place by the callee) */
-u8 pp_synth_volume_ramp_start(VoiceState *state, MacroCommand *command, u32 start)
+u8 synth_volume_ramp_start(VoiceState *state, MacroCommand *command, u32 start)
 {
     u32 target;
     s32 milliseconds;
     u16 curve;
     state->volume_ramp_time = (u16)(command->word1 >> 16);
     if ((u8)(command->word1 >> 8) & 1)
-        pp_sndConvertMs(&state->volume_ramp_time);
+        sndConvertMs(&state->volume_ramp_time);
     else
-        pp_sndConvertTicks(&state->volume_ramp_time, state);
-    milliseconds = pp_sndConvert2Ms(state->volume_ramp_time);
+        sndConvertTicks(&state->volume_ramp_time, state);
+    milliseconds = sndConvert2Ms(state->volume_ramp_time);
     if (milliseconds == 0)
         milliseconds = 1;
     target = ((u8)(command->word0 >> 8) * state->volume) >> 7;
@@ -34,7 +34,7 @@ u8 pp_synth_volume_ramp_start(VoiceState *state, MacroCommand *command, u32 star
     if (target > 8323072)
         target = 8323072;
     curve = (u16)(((u8)(command->word0 >> 24) << 8) | (u8)command->word1);
-    target = pp_synth_volume_curve(target, curve);
+    target = synth_volume_curve(target, curve);
     state->volume_target = target;
     state->volume_delta = pp_div_s32((s32)(target - start), milliseconds);
     state->volume = start;

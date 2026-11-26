@@ -19,12 +19,12 @@
 const void *nat_bsearch(const void *key, const void *base, u32 n, u32 size, NatTableCompare compare);
 s32 compare_names_15(const void *key, const void *element);
 
-extern s32 pp_validate_and_call(const char *a, const char *b);   /* audio/validate_and_call.c */
+extern s32 validate_and_call(const char *a, const char *b);   /* audio/validate_and_call.c */
 
 /* Compares at most 15 characters of two names; -1 when either text is missing. */
 s32 compare_names_15(const void *key, const void *element)
 {
-    return pp_validate_and_call((const char *)key, (const char *)element);
+    return validate_and_call((const char *)key, (const char *)element);
 }
 
 const void *nat_bsearch(const void *key, const void *base, u32 n, u32 size, NatTableCompare compare)

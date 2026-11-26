@@ -12,8 +12,8 @@
 #include "native/nat_locks.h"
 #include "native/nat_idx.h"
 s32 split_views_setup_2p_narrow(s32 players);
-SndCmdSlot * pp_snd_cmd_alloc(void);
-void pp_race_countdown_numbers_draw(s32 show);
+SndCmdSlot * snd_cmd_alloc(void);
+void race_countdown_numbers_draw(s32 show);
 void race_hud_release(void);
 void RemoveBlit(Blit *blit);
 void pp_players_frame_update(void);
@@ -37,7 +37,7 @@ static void post_sound_command(u8 kind)
     SndCmdSlot *msg;
 
     nat_lock_take(NAT_LOCK_SOUND);
-    msg = pp_snd_cmd_alloc();
+    msg = snd_cmd_alloc();
     msg->kind = kind;
     nat_lock_give(NAT_LOCK_SOUND);
     nat_snd_cmd_send(msg);
@@ -47,7 +47,7 @@ void race_teardown(void)
 {
     s16 i;
 
-    pp_race_countdown_numbers_draw(0);
+    race_countdown_numbers_draw(0);
     race_hud_release();
     if (players_hud_blit != NULL) {
         RemoveBlit(players_hud_blit);

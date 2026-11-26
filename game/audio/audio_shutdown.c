@@ -10,14 +10,14 @@
 
 void voices_shutdown(void);
 void music_stop(void);
-void pp_sndSilence(void);
-u8 pp_sndIsIdle(void);
+void sndSilence(void);
+u8 sndIsIdle(void);
 
 void audio_shutdown(void)
 {
     voices_shutdown();
     music_stop();
-    pp_sndSilence();
-    while (pp_sndIsIdle() == 0)
+    sndSilence();
+    while (sndIsIdle() == 0)
         pp_spin();   /* let the audio thread run until it has idled every voice */
 }

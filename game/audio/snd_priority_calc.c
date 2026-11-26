@@ -18,7 +18,7 @@ static f32 clock_elapsed_scaled(f32 start, f32 divisor)
     return (now - start) / divisor;
 }
 
-s32 pp_snd_priority_calc(SndNode *record)
+s32 snd_priority_calc(SndNode *record)
 {
     s32 result;
     result = record->base_priority;

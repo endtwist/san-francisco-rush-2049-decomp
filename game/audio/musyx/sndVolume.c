@@ -9,11 +9,11 @@
 #include "musyx.h"
 
 
-void pp_sndVolume(u8 channel, u16 duration, u8 mode)
+void sndVolume(u8 channel, u16 duration, u8 mode)
 {
     if (snd_engine.initialized) {
-        pp_hwDisableIrq();
-        pp_synthVolume(channel, duration, mode, 0, 0);
-        pp_hwEnableIrq();
+        hwDisableIrq();
+        synthVolume(channel, duration, mode, 0, 0);
+        hwEnableIrq();
     }
 }

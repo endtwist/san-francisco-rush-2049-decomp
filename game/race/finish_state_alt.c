@@ -20,14 +20,14 @@ void RemoveBlit(Blit *blit);
 s32 split_views_setup_2p_narrow(s32 players);
 void pp_results_menu_boxes_set(s32 mode);
 void blink_resurrecting_cars(void);
-SndCmdSlot * pp_snd_cmd_alloc(void);
+SndCmdSlot * snd_cmd_alloc(void);
 void track_data_release(s32 arg0);
 void effect_node_free(EffectNode *node, s32 unlink);
 void pp_poly_pool_reset(void);
 s32 split_views_setup_2p_narrow(s32 players);
 void RemoveBlit(Blit *blit);
 void gfx_fill_screen(u16 color);
-void pp_results_menu_close(void);
+void results_menu_close(void);
 void pp_results_menu_input(void);
 void pp_menu_input_sound_play(s32 arg0);
 s32 pp_results_menu_row_enabled(s32 row);
@@ -61,7 +61,7 @@ void pp_finish_state_alt(void)
         SndCmdSlot *msg;
 
         nat_lock_take(NAT_LOCK_SOUND);
-        msg = pp_snd_cmd_alloc();
+        msg = snd_cmd_alloc();
         msg->kind = 1;
         nat_lock_give(NAT_LOCK_SOUND);
         nat_snd_cmd_send(msg);
@@ -77,7 +77,7 @@ void pp_finish_state_alt(void)
         }
         gfx_fill_screen(1);
         gstate_latch = 1;
-        pp_results_menu_close();
+        results_menu_close();
         gstate_next = 4;
     } else if (results_menu.mode == 1) {
         pp_results_menu_input();

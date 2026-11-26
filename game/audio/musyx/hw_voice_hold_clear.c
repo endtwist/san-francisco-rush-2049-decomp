@@ -9,7 +9,7 @@
 #include "musyx.h"
 
 
-void pp_hw_voice_hold_clear(s32 index)
+void hw_voice_hold_clear(s32 index)
 {
     MX_VOICE(index)->held = 0;
 }

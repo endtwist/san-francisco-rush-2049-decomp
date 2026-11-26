@@ -10,10 +10,10 @@
 
 
 /* synth_mcmd_stop: ends the voice, or (with a nonzero second argument byte and a saved position) returns to the saved position */
-u8 pp_synth_mcmd_stop(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_stop(VoiceState *state, MacroCommand *command)
 {
     if (((command->word0 >> 8) & 0xFF) == 0 || state->saved_macro_start == NULL)
-        return pp_synth_mcmd_end(state, command);
+        return synth_mcmd_end(state, command);
     state->macro_start = state->saved_macro_start;
     state->macro_cursor = state->saved_macro_cursor;
     return 0;

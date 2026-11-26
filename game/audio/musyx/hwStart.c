@@ -7,7 +7,7 @@
 #include "musyx.h"
 
 
-void pp_hwStart(u32 index)
+void hwStart(u32 index)
 {
-    pp_hw_voice_activate((u16)index);
+    hw_voice_activate((u16)index);
 }

@@ -27,7 +27,7 @@ void pp_ghost_record_match(s32 idx);
 static void box_clear(UiBox **handle)
 {
     if (*handle != NULL) {
-        pp_ui_box_release(*handle);
+        ui_box_release(*handle);
         *handle = NULL;
     }
 }

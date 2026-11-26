@@ -18,7 +18,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_sndnode.h"
 #include <string.h>
-SndCmdSlot * pp_snd_cmd_alloc(void);
+SndCmdSlot * snd_cmd_alloc(void);
 
 u32 snd_play(u32 index, u32 other, u32 value, u8 mode)
 {
@@ -26,7 +26,7 @@ u32 snd_play(u32 index, u32 other, u32 value, u8 mode)
     SndNode *node;
     u32 result;
     nat_lock_take(NAT_LOCK_SOUND);
-    object = pp_snd_cmd_alloc();
+    object = snd_cmd_alloc();
     object->kind = 2;
     object->value = value;
     node = snd_node_alloc();

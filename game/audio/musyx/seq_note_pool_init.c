@@ -8,7 +8,7 @@
 #include "musyx.h"
 
 
-void pp_seq_note_pool_init(void)
+void seq_note_pool_init(void)
 {
     SequenceNode *previous = NULL;
     s32 i;

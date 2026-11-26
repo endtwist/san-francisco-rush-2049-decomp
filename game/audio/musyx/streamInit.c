@@ -7,7 +7,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 
-void pp_streamInit(void)
+void streamInit(void)
 {
     s32 i;
     assert(snd_voice_config.voice_count <= MX_COUNT(stream_slots));

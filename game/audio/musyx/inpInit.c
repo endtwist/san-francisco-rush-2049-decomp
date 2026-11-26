@@ -12,7 +12,7 @@
 #include "musyx.h"
 
 
-void pp_inpInit(VoiceState *voice)
+void inpInit(VoiceState *voice)
 {
     voice->input[0].source[0].controller = 7;
     voice->input[0].source[0].combine = 0;

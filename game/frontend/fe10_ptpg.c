@@ -261,7 +261,7 @@ void pp_fe_records_counts(void)
         }
         name = label(0x3A, row);
         xr = (s16)(x + 4);
-        lx = pp_text_right_align_x(name, (s16)(x - 4));
+        lx = text_right_align_x(name, (s16)(x - 4));
         ys = (s16)y;
         draw(lx, ys, name);
         args[0].k = 'i';
@@ -310,7 +310,7 @@ void pp_fe_records_stats(void)
         }
         name = label(0x3C, row);
         xr = (s16)(x + 4);
-        lx = pp_text_right_align_x(name, (s16)(x - 4));
+        lx = text_right_align_x(name, (s16)(x - 4));
         ys = (s16)y;
         draw(lx, ys, name);
         args[1].k = 0;
@@ -381,7 +381,7 @@ void pp_fe_records_totals(void)
         name = label(table, row);
         if (row == 11 && options.metric != 0)
             name = label(table, 14);
-        lx = pp_text_right_align_x(name, (s16)(x - 4));
+        lx = text_right_align_x(name, (s16)(x - 4));
         ys = (s16)y;
         draw(lx, ys, name);
         args[0].k = 'i';
@@ -469,7 +469,7 @@ static void list_box(s32 x, s32 *py, u32 fmt, u32 alt, s32 extra, int second)
         *py += (s32)height;
         answer = label(0x30, 0);
         colour(dlg_b == 1 ? 0x16 : 1);
-        lx = pp_text_right_align_x(answer, (s16)(x - 5));
+        lx = text_right_align_x(answer, (s16)(x - 5));
         ys = (s16)*py;
         draw(lx, ys, answer);
         answer = label(0x30, 1);
@@ -559,7 +559,7 @@ void pp_fe_records_list(void)
     font(0xD);
     colour(1);
     title = lang_string(0xBC);
-    draw(pp_text_center_x(title, (s16)x), y, title);
+    draw(text_center_x(title, (s16)x), y, title);
     y += (s32)((u32)line_h() * 2u);
     font(0xA);
     if (dlg_a == 1) {
@@ -644,7 +644,7 @@ void pp_fe_records_list(void)
             if (selector < 5)
                 title = lang_string(text_offset[selector]);
             colour(0);
-            draw(pp_text_center_x(title, (s16)name_x), ys, title);
+            draw(text_center_x(title, (s16)name_x), ys, title);
         } else if ((s32)row >= 3 && (s32)row < 0xB) {
             s32 ys = (s16)y;
             u32 width;
@@ -653,7 +653,7 @@ void pp_fe_records_list(void)
             width = (u32)pp_text_width(title, -1);
             if (!(width < 0x8D))
                 pp_text_char_spacing_set(0);
-            pp_text_draw_fitted((s16)name_x, (s16)ys, 0x62, title);
+            text_draw_fitted((s16)name_x, (s16)ys, 0x62, title);
             pp_text_char_spacing_set(-1);
         }
         pp_text_line_height();
@@ -697,7 +697,7 @@ static void page6(void)
         args[1].k = 0;
         args[1].v.i = 0;
         pp_text_sprintf(text, FMT_LABEL, args);
-        lx = pp_text_right_align_x(text, (s16)xl);
+        lx = text_right_align_x(text, (s16)xl);
         ys = (s16)y;
         draw(lx, ys, text);
         args[0].k = 'i';
@@ -745,7 +745,7 @@ s32 pp_fe_records_page(const Blit *task)
         name = note_slot()->name;
     else
         name = lang_string(0x2C0);
-    pp_text_draw_fitted((s16)x, (s16)y, 0x8C, name);
+    text_draw_fitted((s16)x, (s16)y, 0x8C, name);
     mode(0, 1);
     pp_text_line_height();
     font(0xB);
@@ -871,7 +871,7 @@ void pp_fe_records_p7(void)
         }
         name = label(0x3E, row);
         xr = (s16)(x + 4);
-        lx = pp_text_right_align_x(name, (s16)(x - 4));
+        lx = text_right_align_x(name, (s16)(x - 4));
         ys = (s16)y;
         draw(lx, ys, name);
         args[0].k = 'i';
@@ -934,7 +934,7 @@ void pp_fe_records_p8(void)
         }
         name = label(0x40, row);
         xr = (s16)(x + 4);
-        lx = pp_text_right_align_x(name, (s16)(x - 4));
+        lx = text_right_align_x(name, (s16)(x - 4));
         ys = (s16)y;
         draw(lx, ys, name);
         if (row < 7) {
@@ -979,7 +979,7 @@ static s32 wide_line(const u8 *s, s32 x, s32 w, s32 *y)
         w = (s16)w;
     else
         w = (s16)text_wide(s);
-    draw(pp_text_center_x(s, (s16)x), *y, s);
+    draw(text_center_x(s, (s16)x), *y, s);
     *y = (s16)(*y + line_h());
     return w;
 }
@@ -1069,7 +1069,7 @@ void pp_fe_records_p9(void)
         xr = (s16)(x + 4);
         if (k == 0 && options.metric != 0)
             name = label(0x38, 7);
-        lx = pp_text_right_align_x(name, (s16)(x - 4));
+        lx = text_right_align_x(name, (s16)(x - 4));
         draw(lx, y, name);
         args[0].k = 'i';
         args[1].k = 'i';
@@ -1175,7 +1175,7 @@ void pp_fe_records_p10(void)
 /* ---- ROM: 0x803AAF0C: page 12, the unlocked extras of the note in four lists (engines, frames, transmissions, tires; only with a note) */
 static void centred_line(const u8 *s, s32 x, s32 *y)
 {
-    draw(pp_text_center_x(s, (s16)x), *y, s);
+    draw(text_center_x(s, (s16)x), *y, s);
     *y = (s16)(*y + line_h());
 }
 
@@ -1212,7 +1212,7 @@ void pp_fe_records_p12(void)
     {
         const u8 *heading = label(0x44, 0);
 
-        draw(pp_text_center_x(heading, 0x50), 0x5A, heading);
+        draw(text_center_x(heading, 0x50), 0x5A, heading);
         y = (s16)(line_h() + 0x5A);
     }
     font(0xC);
@@ -1229,7 +1229,7 @@ void pp_fe_records_p12(void)
     {
         const u8 *heading = label(0x44, 2);
 
-        draw(pp_text_center_x(heading, 0xF0), 0x5A, heading);
+        draw(text_center_x(heading, 0xF0), 0x5A, heading);
         y = (s16)(line_h() + 0x5A);
     }
     font(0xC);

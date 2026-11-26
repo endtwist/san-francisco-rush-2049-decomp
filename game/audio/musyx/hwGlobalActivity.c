@@ -8,7 +8,7 @@
 #include "musyx.h"
 
 
-s32 pp_hwGlobalActivity(void)
+s32 hwGlobalActivity(void)
 {
     return 0;
 }

@@ -12,7 +12,7 @@
 #include "musyx.h"
 
 
-u8 pp_hw_flags_to_mode(u32 flags)
+u8 hw_flags_to_mode(u32 flags)
 {
     u8 result;
     if (flags & 0x10000) {

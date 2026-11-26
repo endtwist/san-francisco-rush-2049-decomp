@@ -4,8 +4,8 @@
  * Stores the mixer rate (synth.mixer_rate), sets 120 bpm for the default set and
  * the mono flag to 0, and resets the 32 voice states (synth_voice_table) and the 32 fader groups (synth_channels; group
  * 31 gets type 1, groups 23 to 30 type 0, the others type 4, and groups 21
- * and 22 start at full volume). Then runs pp_vidInit(), pp_voiceInit() and
- * pp_voiceInitLastStarted() and clears the 16 halfwords of the last-started table.
+ * and 22 start at full volume). Then runs vidInit(), voiceInit() and
+ * voiceInitLastStarted() and clears the 16 halfwords of the last-started table.
  *
  * ROM: 0x8001C1D8 (440 bytes)
  */
@@ -14,12 +14,12 @@
 #include "musyx.h"
 
 
-void pp_synthInit(u32 configuration)
+void synthInit(u32 configuration)
 {
     s32 i;
     synth.mixer_rate = (s32)configuration;
     synth_init_word = 10240;
-    pp_synthSetBpm(120, 255);
+    synthSetBpm(120, 255);
     synth.mono = 0;
     for (i = 0; i < 32; i++) {
         VoiceState *voice = &NAT_AT(synth_voice_table, i);
@@ -61,10 +61,10 @@ void pp_synthInit(u32 configuration)
     }
     synth_channels[21].volume = 8323072;
     synth_channels[22].volume = 8323072;
-    pp_vidInit();
-    pp_voiceInit();
+    vidInit();
+    voiceInit();
     for (i = 0; i < 16; i++) {
         NAT_AT(synth_global_variables, i) = 0;
     }
-    pp_voiceInitLastStarted();
+    voiceInitLastStarted();
 }

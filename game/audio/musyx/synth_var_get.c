@@ -12,11 +12,11 @@
 #include "musyx.h"
 
 
-s16 pp_synth_var_get(VoiceState *voice, u8 isController, u8 index)
+s16 synth_var_get(VoiceState *voice, u8 isController, u8 index)
 {
     s32 value;
     if (isController)
-        return (s16)(u16)pp_inpGetExCtrl(voice, index);
+        return (s16)(u16)inpGetExCtrl(voice, index);
     index = (u8)(index & 31);
     value = index < 16 ? (s32)voice->variables[index] : (s32)synth_global_variables[index - 16];
     return (s16)value;

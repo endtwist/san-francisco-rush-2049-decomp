@@ -35,11 +35,11 @@ static void seqContinue_local(u32 identifier)
 }
 
 
-void pp_sndSeqContinue(u32 identifier)
+void sndSeqContinue(u32 identifier)
 {
     if (snd_engine.initialized) {
-        pp_hwDisableIrq();
+        hwDisableIrq();
         seqContinue_local(identifier);
-        pp_hwEnableIrq();
+        hwEnableIrq();
     }
 }

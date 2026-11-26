@@ -9,7 +9,7 @@
 #include "musyx.h"
 
 
-void pp_seq_channel_volume_set(u8 channel, u8 value)
+void seq_channel_volume_set(u8 channel, u8 value)
 {
-    pp_inpSetMidiCtrl(7, value, seq.current_index_byte, channel);
+    inpSetMidiCtrl(7, value, seq.current_index_byte, channel);
 }

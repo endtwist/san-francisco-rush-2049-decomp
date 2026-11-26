@@ -10,7 +10,7 @@
 #include "native/nat_snd.h"
 
 /* The live node of a handle, or NULL for -1 and for a handle whose slot has been reused. */
-SndNode *pp_snd_handle_lookup(s32 h)
+SndNode *snd_handle_lookup(s32 h)
 {
     SndNode *node;
     if (h == -1)

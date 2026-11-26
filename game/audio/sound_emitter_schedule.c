@@ -15,11 +15,11 @@
  */
 #include "native/types.h"
 u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
-s32 pp_voice_is_active(s32 id);
+s32 voice_is_active(s32 id);
 void snd_free(s32 h);
-void pp_snd_node_free(SndNode *effect);
+void snd_node_free(SndNode *effect);
 void pp_event_free(EventNode *ev);
-SndNode *pp_snd_handle_lookup(s32 h);
+SndNode *snd_handle_lookup(s32 h);
 
 /* the sound id `k` of an emitter: the four ids, and the words behind them (data, func) that the original read for an index of 4 or 5 */
 static s32 emitter_id(const EventNode *ev, u32 k)
@@ -52,7 +52,7 @@ static int emitter_expired(const EventNode *ev)
     return deadline < clock;
 }
 
-void pp_sound_emitter_schedule(void)
+void sound_emitter_schedule(void)
 {
     EventNode *ev;
     EventNode *next;
@@ -68,11 +68,11 @@ void pp_sound_emitter_schedule(void)
             pp_event_free(ev);
             continue;
         }
-        node = pp_snd_handle_lookup(ev->link);
+        node = snd_handle_lookup(ev->link);
         if (node != NULL) {
-            if (!(node->state_s32 == 2 && node->msg_count == 0 && pp_voice_is_active(node->voice_link) == 0))
+            if (!(node->state_s32 == 2 && node->msg_count == 0 && voice_is_active(node->voice_link) == 0))
                 continue;
-            pp_snd_node_free(node);
+            snd_node_free(node);
         }
         index = ev->next_index;
         if (emitter_id(ev, index) == -1) {
@@ -87,7 +87,7 @@ void pp_sound_emitter_schedule(void)
             ev->next_index = (u8)(index + 1);
             played = snd_play(emitter_id(ev, index), ev->data, ev->func, ev->type);
             ev->link = played;
-            node = pp_snd_handle_lookup(played);
+            node = snd_handle_lookup(played);
             node->camera = (VoiceEntity *)ev;     /* the owner word of the node: here the emitter record */
         }
     }

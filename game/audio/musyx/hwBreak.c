@@ -11,7 +11,7 @@
 #include "musyx.h"
 
 
-void pp_hwBreak(s32 index)
+void hwBreak(s32 index)
 {
     AudioState *voice = MX_VOICE(index);
     if (voice->active) {

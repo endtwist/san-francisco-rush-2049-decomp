@@ -23,14 +23,14 @@
 #include <string.h>
 void pp_audio_options_exit(void);
 void pp_audio_options_title_box_set(void);
-void pp_audio_options_anim(void);
+void audio_options_anim(void);
 void menu_input_sound_leftright(s32 arg0);
 void menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_audio_options_setup(void);
 void music_start_selected(s32 mode);
 void pp_sync_entry_register(s32 arg0, s32 arg1);
-SndCmdSlot * pp_snd_cmd_alloc(void);
+SndCmdSlot * snd_cmd_alloc(void);
 void snd_cmd_music_fade_post(s32 arg0);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 void pp_pause_panel_setup(s32 kind);
@@ -43,7 +43,7 @@ static void sound_cmd_post_kind1(void)
 {
     SndCmdSlot *cmd;
     nat_lock_take(NAT_LOCK_SOUND);
-    cmd = pp_snd_cmd_alloc();
+    cmd = snd_cmd_alloc();
     cmd->kind = 1;
     nat_lock_give(NAT_LOCK_SOUND);
     nat_snd_cmd_send(cmd);
@@ -142,7 +142,7 @@ void audio_options_input(void)
             break;
         }
     }
-    pp_audio_options_anim();
+    audio_options_anim();
     if (gstate & AUDIO_TITLE_MASK) {
         if ((NAT_AT(pads, menu_player).connected == 0) != audio_options.controller_flag) {
             audio_options.controller_flag = (s8)(pads[menu_player].connected == 0);

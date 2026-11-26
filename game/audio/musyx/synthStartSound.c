@@ -20,7 +20,7 @@
 /* synthStartSound. The keymap is resource data (big-endian entries: id, transpose, pan, priority), read through the
  * pointer dataGetKeymap returned. The pan of the entry is taken at `key`, not at `index`, as in the original (they differ
  * when bit 7 of the key is set). */
-u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset)
+u32 synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset)
 {
     u16 id;
     const u8 *keymap;
@@ -35,12 +35,12 @@ u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8
     packed = (packed & 4294902015u) | ((u32)priority << 8);
     switch (id & 0xC000) {
     case 0:
-        result = pp_synth_legato_try(key, channel, set);
+        result = synth_legato_try(key, channel, set);
         if (result != 0xFFFFFFFFu)
             return result;
-        return pp_macStart(packed, (u16)(packed >> 16), key, volume, panning, channel, set, offset, section, 1, group);
+        return macStart(packed, (u16)(packed >> 16), key, volume, panning, channel, set, offset, section, 1, group);
     case 16384:
-        keymap = pp_dataGetKeymap(id);
+        keymap = dataGetKeymap(id);
         if (keymap != NULL) {
             index = (u8)(key & 0x7F);
             if (mxr_be16(keymap + index * 8u + 0) != 0xFFFF) {
@@ -62,17 +62,17 @@ u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8
                 priority = priority > 255 ? 255 : (priority < 0 ? 0 : priority);
                 packed = (packed & 0xFF) | ((u32)priority << 8) | ((u32)mxr_be16(keymap + index * 8u + 0) << 16);
                 if ((mxr_be16(keymap + index * 8u + 0) & 0xC000) == 0) {
-                    result = pp_synth_legato_try((u8)note, channel, set);
+                    result = synth_legato_try((u8)note, channel, set);
                     if (result != 0xFFFFFFFFu)
                         return result;
-                    return pp_macStart(packed, id, (u8)(note | (key & 0x80)), volume, panning, channel, set, offset, section, 1, group);
+                    return macStart(packed, id, (u8)(note | (key & 0x80)), volume, panning, channel, set, offset, section, 1, group);
                 }
-                return pp_synth_layer_start(packed, id, (u8)(note | (key & 0x80)), volume, panning, channel, set, offset, section, group);
+                return synth_layer_start(packed, id, (u8)(note | (key & 0x80)), volume, panning, channel, set, offset, section, group);
             }
         }
         break;
     case 32768:
-        return pp_synth_layer_start(packed, (u16)(packed >> 16), key, volume, panning, channel, set, offset, section, group);
+        return synth_layer_start(packed, (u16)(packed >> 16), key, volume, panning, channel, set, offset, section, group);
     }
     return 0xFFFFFFFFu;
 }

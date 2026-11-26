@@ -11,7 +11,7 @@
 #include "musyx.h"
 
 
-s16 pp_sndSin(u16 phase)
+s16 sndSin(u16 phase)
 {
     phase = (u16)(phase & 4095);
     if (phase < 1024) {

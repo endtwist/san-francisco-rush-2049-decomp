@@ -7,9 +7,9 @@
 #include "native/types.h"
 #include "musyx_native.h"
 
-void pp_voiceResetLastStarted(VoiceState *voice);
+void voiceResetLastStarted(VoiceState *voice);
 
-void pp_voiceResetLastStarted(VoiceState *voice)
+void voiceResetLastStarted(VoiceState *voice)
 {
     u8 index;
     if (voice->identifier != 0xFFFFFFFFu && voice->channel != 255) {

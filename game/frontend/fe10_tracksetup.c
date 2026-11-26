@@ -29,8 +29,8 @@ extern s16 gate_road_cross_find(const RoadPoint *points, s32 count, s16 gate_ind
 extern s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_spine.c */
 extern u32 pp_res_slot_data_get(s32 index);                                   /* memory/res_slot_data_get.c */
 extern void res_slot_release(s32 i);                                        /* race/res_slot_release.c */
-extern void pp_gate_table_load(void);                                         /* audio/gate_table_load.c */
-extern void pp_road_data_load(void);                                          /* audio/road_data_load.c */
+extern void gate_table_load(void);                                         /* audio/gate_table_load.c */
+extern void road_data_load(void);                                          /* audio/road_data_load.c */
 extern s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);   /* frontend/res_record_find_by_name.c */
 extern s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);  /* math/sign_extend_call.c */
 extern void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
@@ -659,8 +659,8 @@ void fe_track_venue_models(void)
                         handle = bsp_resource_request((u32)v + TRACK_RESOURCE_BASE, 0, 0, 0, NULL);
                         track_venue_resource = handle;
                         track_blob = pp_res_slot_data_get(handle);
-                        pp_gate_table_load();
-                        pp_road_data_load();
+                        gate_table_load();
+                        road_data_load();
                         v = track_index;
                     } else {
                         track_venue_resource = -1;

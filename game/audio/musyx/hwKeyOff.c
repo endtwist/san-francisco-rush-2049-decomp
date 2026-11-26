@@ -13,7 +13,7 @@
 #include "musyx.h"
 
 
-void pp_hwKeyOff(s32 index)
+void hwKeyOff(s32 index)
 {
     AudioState *voice = MX_VOICE(index);
     if (voice->active != 0) {
@@ -21,7 +21,7 @@ void pp_hwKeyOff(s32 index)
         if (voice->held != 0) {
             voice->held = 0;
         } else {
-            pp_hw_env_release(voice);
+            hw_env_release(voice);
         }
     }
 }

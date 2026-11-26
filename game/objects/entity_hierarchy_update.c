@@ -16,7 +16,7 @@
 
 #define NAT_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 
-static void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
+static void snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 void pp_entity_hierarchy_update(s32 h, f32 value);
 
 /* The live node of a handle, or NULL (the same lookup as snd_handle_lookup.c). */
@@ -45,7 +45,7 @@ static SndCmdSlot *snd_cmd_take(void)
     return NULL;
 }
 
-static void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
+static void snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
 {
     SndCmdSlot *m = NULL;
     SndNode *node = snd_node_find(h);
@@ -69,6 +69,6 @@ static void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
 void pp_entity_hierarchy_update(s32 h, f32 value)
 {
     nat_lock_take(NAT_LOCK_SOUND);
-    pp_snd_params_set(h, -2.0f, -2.0f, -2.0f, value);
+    snd_params_set(h, -2.0f, -2.0f, -2.0f, value);
     nat_lock_give(NAT_LOCK_SOUND);
 }

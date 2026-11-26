@@ -11,7 +11,7 @@
  * ROM: 0x800D58CC (312 bytes)
  */
 #include "native/types.h"
-void pp_ui_boxes_release_all(s32 arg0);
+void ui_boxes_release_all(s32 arg0);
 void RemoveBlit(Blit *blit);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 void battle_hud_teardown(void);   /* battle overlay (battle/src/battle_core.c) */
@@ -29,7 +29,7 @@ void race_hud_release(void)
     s32 i;
 
     if (race_hud.blit_main != NULL) {
-        pp_ui_boxes_release_all(1);
+        ui_boxes_release_all(1);
         RemoveBlit(race_hud.blit_main);
         race_hud.blit_main = NULL;
         for (i = 0; i < nplayers; i++) {

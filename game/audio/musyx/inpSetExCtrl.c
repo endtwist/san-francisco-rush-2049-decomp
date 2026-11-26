@@ -12,16 +12,16 @@
 #include "musyx.h"
 
 
-void pp_inpSetExCtrl(const VoiceState *voice, u8 controller, s16 value)
+void inpSetExCtrl(const VoiceState *voice, u8 controller, s16 value)
 {
     value = (s16)(value < 0 ? 0 : (value > 16383 ? 16383 : (s32)value));
-    switch ((s32)(u8)pp_inpTranslateExCtrl(controller)) {
+    switch ((s32)(u8)inpTranslateExCtrl(controller)) {
     case 160:
     case 161:
         break;
     default:
         if (voice->channel != 255) {
-            pp_inpSetMidiCtrl14(controller, voice->channel, voice->set, (u16)value);
+            inpSetMidiCtrl14(controller, voice->channel, voice->set, (u16)value);
         }
         break;
     }

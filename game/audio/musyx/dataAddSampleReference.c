@@ -14,7 +14,7 @@
 #include "musyx_native.h"
 #include "musyx.h"
 
-s32 pp_dataAddSampleReference(u16 id, u8 *records)
+s32 dataAddSampleReference(u16 id, u8 *records)
 {
     u32 index;
     MX_CHECK_COUNT(data_sample_registry.sample_dir_count, sample_dir_table);

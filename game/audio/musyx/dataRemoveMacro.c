@@ -14,7 +14,7 @@
 #include "musyx.h"
 
 
-s32 pp_dataRemoveMacro(u16 id)
+s32 dataRemoveMacro(u16 id)
 {
     ResourceRange *range;
     MacroEntry *entry;
@@ -22,7 +22,7 @@ s32 pp_dataRemoveMacro(u16 id)
     s32 i;
     s32 j;
     MX_CHECK_COUNT(data_registry.macro_count, macro_table);
-    pp_hwDisableIrq();
+    hwDisableIrq();
     MX_CHECK(id >> 6, macro_ranges);
     range = &macro_ranges[id >> 6];
     if (range->count != 0) {
@@ -45,6 +45,6 @@ s32 pp_dataRemoveMacro(u16 id)
             }
         }
     }
-    pp_hwEnableIrq();
+    hwEnableIrq();
     return 0;
 }

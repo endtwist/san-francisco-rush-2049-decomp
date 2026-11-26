@@ -36,23 +36,23 @@
 #include "native/nat_locks.h"
 #include "native/nat_sndcmd.h"
 #include "native/nat_sndnode.h"
-void pp_voice_request_stop(s32 handle);
-s32 pp_voice_request_start(s32 resource, f32 value, f32 stream);
-void pp_voice_request_doppler_set(s32 handle, f32 value);
-void pp_voice_request_surround_pan_set(s32 handle, f32 value);
-void pp_voice_request_volume_set(s32 handle, f32 value);
-void pp_voices_stop_all(void);
+void voice_request_stop(s32 handle);
+s32 voice_request_start(s32 resource, f32 value, f32 stream);
+void voice_request_doppler_set(s32 handle, f32 value);
+void voice_request_surround_pan_set(s32 handle, f32 value);
+void voice_request_volume_set(s32 handle, f32 value);
+void voices_stop_all(void);
 void music_stop(void);
 void pp_snd_cmd_music_fade_handle(s32 value);
 void sound_frame_update(void);
-void pp_voice_request_pan_set(s32 handle, f32 pan);
-void pp_snd_master_volume_set(f32 value, u16 channel, s32 first, s32 second);
-void pp_music_start(s32 arg0, s32 arg1);
+void voice_request_pan_set(s32 handle, f32 pan);
+void snd_master_volume_set(f32 value, u16 channel, s32 first, s32 second);
+void music_start(s32 arg0, s32 arg1);
 
 #define UNCHANGED  (-2.0f)
 
-void pp_snd_node_free(SndNode *effect);
-void pp_snd_node_requeue_state3(SndNode *n);   /* audio/snd_node_requeue_state3.c */
+void snd_node_free(SndNode *effect);
+void snd_node_requeue_state3(SndNode *n);   /* audio/snd_node_requeue_state3.c */
 
 static void dispatch(const SndCmdSlot *cmd);
 void musyx_sound_cmd_handle(OSMesg msg);
@@ -94,7 +94,7 @@ void musyx_sound_cmd_handle(OSMesg msg)
 /* ---- the command handlers (dispatch and the opcode bodies) ---- */
 static void effect_setup(SndNode *node)
 {
-    pp_snd_node_free(node);
+    snd_node_free(node);
 }
 
 /* the two match loops of opcode 2: a node of the list starting at `node` other than `obj`, with the state test `want1` (0: any nonzero state,
@@ -149,7 +149,7 @@ static void op_start_sound(const SndCmdSlot *cmd)
                     return;
                 }
                 if (state == 2)
-                    pp_voice_request_stop(match->voice_handle);
+                    voice_request_stop(match->voice_handle);
             }
             effect_setup(match);
         }
@@ -173,7 +173,7 @@ static void op_voice_start(const SndCmdSlot *cmd)
         effect_setup(node);
         return;
     }
-    node->voice_handle = pp_voice_request_start(node->sound_index, node->pos_x, node->pos_y);
+    node->voice_handle = voice_request_start(node->sound_index, node->pos_x, node->pos_y);
     if (node->voice_handle == 0xFFFFFFFFu)
         return;
     pp_list_remove((NatList *)node->owner_list, node);
@@ -181,10 +181,10 @@ static void op_voice_start(const SndCmdSlot *cmd)
     node->owner_list = &snd_playing_list;
     f0 = node->pos_z;
     if (!(0.0f == f0))
-        pp_voice_request_surround_pan_set(node->voice_handle, f0);
+        voice_request_surround_pan_set(node->voice_handle, f0);
     f0 = node->pos_w;
     if (!(1.0f == f0))
-        pp_voice_request_doppler_set(node->voice_handle, f0);
+        voice_request_doppler_set(node->voice_handle, f0);
     node->state_u32 = 2;
     node->start = clock;
 }
@@ -205,26 +205,26 @@ static void op_update_sound(const SndCmdSlot *cmd)
     f0 = nat_bits_f32(cmd->value);
     if (!(UNCHANGED == f0)) {
         if (state == 2)
-            pp_voice_request_volume_set(node->voice_handle, f0);
+            voice_request_volume_set(node->voice_handle, f0);
         node->pos_x = f0;
     }
     f0 = cmd->f8;
     if (!(UNCHANGED == f0)) {
         if (node->state_u32 == 2)
-            pp_voice_request_pan_set(node->voice_handle, f0);
+            voice_request_pan_set(node->voice_handle, f0);
         node->pos_y = f0;
     }
     f0 = cmd->f12;
     if (!(UNCHANGED == f0)) {
         if (node->state_u32 == 2)
-            pp_voice_request_surround_pan_set(node->voice_handle, f0);
+            voice_request_surround_pan_set(node->voice_handle, f0);
         node->pos_z = f0;
     }
     f0 = cmd->f16;
     if (UNCHANGED == f0)
         return;
     if (node->state_u32 == 2 && node->paused_s8 == 0)
-        pp_voice_request_doppler_set(node->voice_handle, f0);
+        voice_request_doppler_set(node->voice_handle, f0);
     node->pos_w = f0;
 }
 
@@ -238,9 +238,9 @@ static void op_stop_sound(const SndCmdSlot *cmd)
         effect_setup(node);
         return;
     }
-    pp_voice_request_stop(node->voice_handle);
+    voice_request_stop(node->voice_handle);
     if (node->looped != 0)
-        pp_snd_node_requeue_state3(node);
+        snd_node_requeue_state3(node);
     else
         effect_setup(node);
 }
@@ -258,7 +258,7 @@ static void op_free_sound(const SndCmdSlot *cmd)
         return;
     }
     if (state == 2)
-        pp_voice_request_stop(node->voice_handle);
+        voice_request_stop(node->voice_handle);
     effect_setup(node);
 }
 
@@ -279,7 +279,7 @@ static void op_stop_all(void)
 
     for (event = event_list.head; event != NULL; event = event->link_next)
         event->stop = 1;
-    pp_voices_stop_all();
+    voices_stop_all();
     free_list(snd_playing_list.head);
     free_list(snd_wait_list.head);
 }
@@ -295,7 +295,7 @@ static void op_pause_all(void)
 
         next = node->next_node;
         if (state == 2)
-            pp_voice_request_doppler_set(node->voice_handle, 0.0f);
+            voice_request_doppler_set(node->voice_handle, 0.0f);
         node->paused_u8 = 1;
     }
     for (node = snd_wait_list.head; node != NULL; node = next) {
@@ -316,7 +316,7 @@ static void op_resume_all(void)
         next = node->next_node;
         if (paused != 0 && node->state_u32 == 2) {
             node->paused_u8 = 0;
-            pp_voice_request_doppler_set(node->voice_handle, node->pos_w);
+            voice_request_doppler_set(node->voice_handle, node->pos_w);
         }
     }
     for (node = snd_wait_list.head; node != NULL; node = next) {
@@ -333,7 +333,7 @@ static void dispatch(const SndCmdSlot *cmd)
         if (cur_song == cmd->value || (s32)cur_song >= 0)
             break;
         cur_song = cmd->value;
-        pp_music_start(cmd->value, (s32)(s8)(cmd->arg_word >> 24));
+        music_start(cmd->value, (s32)(s8)(cmd->arg_word >> 24));
         break;
     case 1:
         if ((s32)cur_song < 0)
@@ -368,7 +368,7 @@ static void dispatch(const SndCmdSlot *cmd)
     case 10: {
         f32 ms = cmd->f8 * 1000.0f;
 
-        pp_snd_master_volume_set(nat_bits_f32(cmd->value), pp_f2i_u32(ms), (s32)cmd->arg_first, (s32)cmd->arg_second);
+        snd_master_volume_set(nat_bits_f32(cmd->value), pp_f2i_u32(ms), (s32)cmd->arg_first, (s32)cmd->arg_second);
         break;
     }
     case 11:

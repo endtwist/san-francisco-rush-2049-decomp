@@ -15,26 +15,26 @@
 
 
 /* synth_mcmd_portamento: mode, glide time (ms or ticks, converted in place by the callee), then switches portamento off (0) or on (1) */
-u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_portamento(VoiceState *state, MacroCommand *command)
 {
     u32 time;
     state->portamento_mode = (u8)(command->word0 >> 16);
     time = (u16)(command->word1 >> 16);
     if ((u8)(command->word1 >> 8) & 1)
-        pp_sndConvertMs(&time);
+        sndConvertMs(&time);
     else
-        pp_sndConvertTicks(&time, state);
+        sndConvertTicks(&time, state);
     state->portamento_time = time;
     switch ((s32)(u8)(command->word0 >> 8)) {
     case 0:
         state->flags &= (u32)~0x800;
         state->flags |= 0x1000;
         if (state->channel != 255)
-            pp_synth_porta_flag_set(state->channel, state->set, 0);
+            synth_porta_flag_set(state->channel, state->set, 0);
         break;
     case 1:
         if (!(state->flags & 0x800))
-            pp_synthInitPortamento(state);
+            synthInitPortamento(state);
         state->flags |= 0x1800;
         break;
     }

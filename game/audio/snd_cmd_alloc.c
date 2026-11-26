@@ -13,7 +13,7 @@
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 
 /* First free block of the command pool, marked busy; NULL when all 128 are busy. */
-SndCmdSlot *pp_snd_cmd_alloc(void)
+SndCmdSlot *snd_cmd_alloc(void)
 {
     s32 i;
     for (i = 0; i < MX_COUNT(snd_cmd_pool); i++) {

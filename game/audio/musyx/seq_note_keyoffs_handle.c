@@ -14,7 +14,7 @@
 #include "musyx.h"
 
 
-s32 pp_seq_note_keyoffs_handle(void)
+s32 seq_note_keyoffs_handle(void)
 {
     SequenceContext *context = seq.current_context;
     SequenceNode *node;
@@ -27,8 +27,8 @@ s32 pp_seq_note_keyoffs_handle(void)
         next = node->next;
         sum = (s32)((u32)node->whole + (u32)context->tick_half);
         if (sum >= node->deadline) {
-            pp_synthSendKeyOff(node->identifier);
-            pp_seq_note_to_keyoff(node);
+            synthSendKeyOff(node->identifier);
+            seq_note_to_keyoff(node);
         } else {
             sum = (s32)(node->fraction + context->tick_fraction);
             node->fraction = (u32)sum & 0xFFFF;

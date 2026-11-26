@@ -9,10 +9,10 @@
  */
 #include "native/types.h"
 #include "native/nat_voice.h"
-u32 pp_sndFXCheck(u32 value);
+u32 sndFXCheck(u32 value);
 
 /* True while the voice with this id is playing: it holds a slot of the voice table and, once started, its effect is live. */
-s32 pp_voice_is_active(s32 id)
+s32 voice_is_active(s32 id)
 {
     VoiceSlot *voice;
 
@@ -20,7 +20,7 @@ s32 pp_voice_is_active(s32 id)
         voice = voice_slot_any((u8)id);
         if (voice != NULL && id == voice->handle) {
             if (voice->hold != 0)
-                return pp_sndFXCheck(voice->fx_handle) != (u32)-1;
+                return sndFXCheck(voice->fx_handle) != (u32)-1;
             return 1;
         }
     }

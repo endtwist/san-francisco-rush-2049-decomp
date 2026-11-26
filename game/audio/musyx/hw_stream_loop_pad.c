@@ -16,7 +16,7 @@
 #include "musyx.h"
 
 
-void pp_hw_stream_loop_pad(u32 buffer, u32 samples)
+void hw_stream_loop_pad(u32 buffer, u32 samples)
 {
     u32 destination = buffer + samples * 2u;
     u32 i;

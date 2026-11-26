@@ -15,14 +15,14 @@
 #include "musyx_search.h"
 #include "musyx.h"
 
-s32 pp_dataGetSample(u16 identifier, SampleInfo *sample)
+s32 dataGetSample(u16 identifier, SampleInfo *sample)
 {
     s32 i;
     u8 *record;
     MX_CHECK_COUNT(data_sample_registry.sample_dir_count, sample_dir_table);
     sample_search_key.key = identifier;
     for (i = 0; i < data_sample_registry.sample_dir_count; i++) {
-        record = (u8 *)pp_sndBSearch(&sample_search_key.key, sample_dir_table[i].records, (s32)sample_dir_table[i].count, SDIR_RECORD_SIZE, snd_sdir_compare);
+        record = (u8 *)sndBSearch(&sample_search_key.key, sample_dir_table[i].records, (s32)sample_dir_table[i].count, SDIR_RECORD_SIZE, snd_sdir_compare);
         if (record != NULL) {
             sample->frequency = sdir_frequency(record);
             sample->data = sdir_data(record);

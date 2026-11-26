@@ -31,87 +31,87 @@
 static u32 handler(VoiceState *v, u32 op)
 {
     switch (op) {
-    case 0x00: return pp_synth_mcmd_end(v, &cmd);
-    case 0x01: return pp_synth_mcmd_stop(v, (MacroCommand *)&cmd);
-    case 0x02: return pp_synth_mcmd_split_key(v, (MacroCommand *)&cmd);
-    case 0x03: return pp_synth_mcmd_split_vel(v, (MacroCommand *)&cmd);
-    case 0x04: return pp_synth_mcmd_wait(v, &cmd);
-    case 0x05: return pp_synth_mcmd_loop(v, (MacroCommand *)&cmd);
-    case 0x06: return pp_synth_mcmd_goto(v, (MacroCommand *)&cmd);
-    case 0x07: return pp_synth_mcmd_wait_ms(v, &cmd);
-    case 0x08: return pp_synth_mcmd_play_macro(v, (MacroCommand *)&cmd);
-    case 0x09: return pp_synth_mcmd_send_keyoff(v, (MacroCommand *)&cmd);
-    case 0x0A: return pp_synth_mcmd_split_mod(v, (MacroCommand *)&cmd);
-    case 0x0B: return pp_synth_mcmd_piano_pan(v, (MacroCommand *)&cmd);
-    case 0x0C: return pp_synth_mcmd_set_adsr(v, &cmd);
-    case 0x0D: return pp_synth_mcmd_scale_volume(v, (MacroCommand *)&cmd);
-    case 0x0E: return pp_synth_mcmd_panning(v, (MacroCommand *)&cmd);
-    case 0x0F: return pp_synth_mcmd_envelope(v, (MacroCommand *)&cmd);
-    case 0x10: return pp_synth_mcmd_start_sample(v, &cmd);
-    case 0x11: return pp_synth_mcmd_stop_sample(v, &cmd);
-    case 0x12: return pp_synth_mcmd_key_off(v, &cmd);
-    case 0x13: return pp_synth_mcmd_split_rnd(v, (MacroCommand *)&cmd);
-    case 0x14: return pp_synth_mcmd_fade_in(v, (MacroCommand *)&cmd);
-    case 0x17: return pp_synth_mcmd_random_note(v, &cmd);
-    case 0x18: return pp_synth_mcmd_add_note(v, &cmd);
-    case 0x19: return pp_synth_mcmd_set_note(v, &cmd);
-    case 0x1A: return pp_synth_mcmd_last_note(v, (MacroCommand *)&cmd);
-    case 0x1B: return pp_synth_mcmd_portamento(v, (MacroCommand *)&cmd);
-    case 0x1C: return pp_synth_mcmd_vibrato(v, &cmd);
-    case 0x1D: return pp_synth_mcmd_pitch_sweep(v, (MacroCommand *)&cmd, 0);
-    case 0x1E: return pp_synth_mcmd_pitch_sweep(v, (MacroCommand *)&cmd, 1);
-    case 0x1F: return pp_synth_mcmd_set_pitch(v, (MacroCommand *)&cmd);
-    case 0x28: return pp_synth_mcmd_trap_event(v, (MacroCommand *)&cmd);
-    case 0x29: return pp_synth_mcmd_untrap_event(v, &cmd);
-    case 0x30: return pp_synth_mcmd_add_age_count(v, &cmd);
-    case 0x31: return pp_synth_mcmd_set_age_count(v, &cmd);
-    case 0x32: return pp_synth_mcmd_send_flag(v, (MacroCommand *)&cmd);
-    case 0x33: return pp_synth_mcmd_pitch_wheel_range(v, (MacroCommand *)&cmd);
-    case 0x34: return pp_synth_mcmd_set_reverb(v, (MacroCommand *)&cmd);
-    case 0x35: return pp_synth_mcmd_set_flag_bit18(v, &cmd);
-    case 0x36: return pp_synth_mcmd_set_priority(v, (MacroCommand *)&cmd);
-    case 0x37: return pp_synth_mcmd_add_priority(v, (MacroCommand *)&cmd);
-    case 0x38: return pp_synth_mcmd_age_cnt_speed(v, &cmd);
-    case 0x39: return pp_synth_mcmd_age_cnt_vel(v, (MacroCommand *)&cmd);
-    case 0x40: return pp_synth_mcmd_vol_select(v, (MacroCommand *)&cmd);
-    case 0x41: return pp_synth_mcmd_pan_select(v, (MacroCommand *)&cmd);
-    case 0x42: return pp_synth_mcmd_pitchwheel_select(v, (MacroCommand *)&cmd);
-    case 0x43: return pp_synth_mcmd_modwheel_select(v, (MacroCommand *)&cmd);
-    case 0x44: return pp_synth_mcmd_pedal_select(v, (MacroCommand *)&cmd);
-    case 0x45: return pp_synth_mcmd_porta_select(v, (MacroCommand *)&cmd);
-    case 0x46: return pp_synth_mcmd_reverb_select(v, (MacroCommand *)&cmd);
-    case 0x47: return pp_synth_mcmd_span_select(v, (MacroCommand *)&cmd);
-    case 0x48: return pp_synth_mcmd_doppler_select(v, (MacroCommand *)&cmd);
-    case 0x50: return pp_synth_mcmd_setup_lfo(v, (MacroCommand *)&cmd);
-    case 0x60: return pp_synth_mcmd_var_calc(v, (MacroCommand *)&cmd, 0);
-    case 0x61: return pp_synth_mcmd_var_calc(v, (MacroCommand *)&cmd, 1);
-    case 0x62: return pp_synth_mcmd_var_calc(v, (MacroCommand *)&cmd, 2);
-    case 0x63: return pp_synth_mcmd_var_calc(v, (MacroCommand *)&cmd, 3);
-    case 0x64: return pp_synth_mcmd_var_calc(v, (MacroCommand *)&cmd, 4);
-    case 0x65: return pp_synth_mcmd_set_var(v, (MacroCommand *)&cmd);
-    case 0x70: return pp_synth_mcmd_if_compare(v, (MacroCommand *)&cmd, 0);
-    case 0x71: return pp_synth_mcmd_if_compare(v, (MacroCommand *)&cmd, 1);
+    case 0x00: return synth_mcmd_end(v, &cmd);
+    case 0x01: return synth_mcmd_stop(v, (MacroCommand *)&cmd);
+    case 0x02: return synth_mcmd_split_key(v, (MacroCommand *)&cmd);
+    case 0x03: return synth_mcmd_split_vel(v, (MacroCommand *)&cmd);
+    case 0x04: return synth_mcmd_wait(v, &cmd);
+    case 0x05: return synth_mcmd_loop(v, (MacroCommand *)&cmd);
+    case 0x06: return synth_mcmd_goto(v, (MacroCommand *)&cmd);
+    case 0x07: return synth_mcmd_wait_ms(v, &cmd);
+    case 0x08: return synth_mcmd_play_macro(v, (MacroCommand *)&cmd);
+    case 0x09: return synth_mcmd_send_keyoff(v, (MacroCommand *)&cmd);
+    case 0x0A: return synth_mcmd_split_mod(v, (MacroCommand *)&cmd);
+    case 0x0B: return synth_mcmd_piano_pan(v, (MacroCommand *)&cmd);
+    case 0x0C: return synth_mcmd_set_adsr(v, &cmd);
+    case 0x0D: return synth_mcmd_scale_volume(v, (MacroCommand *)&cmd);
+    case 0x0E: return synth_mcmd_panning(v, (MacroCommand *)&cmd);
+    case 0x0F: return synth_mcmd_envelope(v, (MacroCommand *)&cmd);
+    case 0x10: return synth_mcmd_start_sample(v, &cmd);
+    case 0x11: return synth_mcmd_stop_sample(v, &cmd);
+    case 0x12: return synth_mcmd_key_off(v, &cmd);
+    case 0x13: return synth_mcmd_split_rnd(v, (MacroCommand *)&cmd);
+    case 0x14: return synth_mcmd_fade_in(v, (MacroCommand *)&cmd);
+    case 0x17: return synth_mcmd_random_note(v, &cmd);
+    case 0x18: return synth_mcmd_add_note(v, &cmd);
+    case 0x19: return synth_mcmd_set_note(v, &cmd);
+    case 0x1A: return synth_mcmd_last_note(v, (MacroCommand *)&cmd);
+    case 0x1B: return synth_mcmd_portamento(v, (MacroCommand *)&cmd);
+    case 0x1C: return synth_mcmd_vibrato(v, &cmd);
+    case 0x1D: return synth_mcmd_pitch_sweep(v, (MacroCommand *)&cmd, 0);
+    case 0x1E: return synth_mcmd_pitch_sweep(v, (MacroCommand *)&cmd, 1);
+    case 0x1F: return synth_mcmd_set_pitch(v, (MacroCommand *)&cmd);
+    case 0x28: return synth_mcmd_trap_event(v, (MacroCommand *)&cmd);
+    case 0x29: return synth_mcmd_untrap_event(v, &cmd);
+    case 0x30: return synth_mcmd_add_age_count(v, &cmd);
+    case 0x31: return synth_mcmd_set_age_count(v, &cmd);
+    case 0x32: return synth_mcmd_send_flag(v, (MacroCommand *)&cmd);
+    case 0x33: return synth_mcmd_pitch_wheel_range(v, (MacroCommand *)&cmd);
+    case 0x34: return synth_mcmd_set_reverb(v, (MacroCommand *)&cmd);
+    case 0x35: return synth_mcmd_set_flag_bit18(v, &cmd);
+    case 0x36: return synth_mcmd_set_priority(v, (MacroCommand *)&cmd);
+    case 0x37: return synth_mcmd_add_priority(v, (MacroCommand *)&cmd);
+    case 0x38: return synth_mcmd_age_cnt_speed(v, &cmd);
+    case 0x39: return synth_mcmd_age_cnt_vel(v, (MacroCommand *)&cmd);
+    case 0x40: return synth_mcmd_vol_select(v, (MacroCommand *)&cmd);
+    case 0x41: return synth_mcmd_pan_select(v, (MacroCommand *)&cmd);
+    case 0x42: return synth_mcmd_pitchwheel_select(v, (MacroCommand *)&cmd);
+    case 0x43: return synth_mcmd_modwheel_select(v, (MacroCommand *)&cmd);
+    case 0x44: return synth_mcmd_pedal_select(v, (MacroCommand *)&cmd);
+    case 0x45: return synth_mcmd_porta_select(v, (MacroCommand *)&cmd);
+    case 0x46: return synth_mcmd_reverb_select(v, (MacroCommand *)&cmd);
+    case 0x47: return synth_mcmd_span_select(v, (MacroCommand *)&cmd);
+    case 0x48: return synth_mcmd_doppler_select(v, (MacroCommand *)&cmd);
+    case 0x50: return synth_mcmd_setup_lfo(v, (MacroCommand *)&cmd);
+    case 0x60: return synth_mcmd_var_calc(v, (MacroCommand *)&cmd, 0);
+    case 0x61: return synth_mcmd_var_calc(v, (MacroCommand *)&cmd, 1);
+    case 0x62: return synth_mcmd_var_calc(v, (MacroCommand *)&cmd, 2);
+    case 0x63: return synth_mcmd_var_calc(v, (MacroCommand *)&cmd, 3);
+    case 0x64: return synth_mcmd_var_calc(v, (MacroCommand *)&cmd, 4);
+    case 0x65: return synth_mcmd_set_var(v, (MacroCommand *)&cmd);
+    case 0x70: return synth_mcmd_if_compare(v, (MacroCommand *)&cmd, 0);
+    case 0x71: return synth_mcmd_if_compare(v, (MacroCommand *)&cmd, 1);
     default:   return 0;                       /* .L80024854: no-op, continue */
     }
 }
 
 
-void pp_macHandle(VoiceState *v)
+void macHandle(VoiceState *v)
 {
     u32 f = v->flags, t;
 
     if (f & 3) {
         if (f & 1) {
             v->flags = f & ~1u;
-            pp_hwBreak(v->identifier & 0xFF);
+            hwBreak(v->identifier & 0xFF);
             f = v->flags;
         }
         if (f & 0x40) {
             v->flags = 0;
-            pp_voiceFree(v);
+            voiceFree(v);
             return;
         }
-        pp_inpInit(v);
+        inpInit(v);
         {
             u32 b52 = v->start_volume, b53 = v->start_panning, b54 = v->start_channel;
             u32 b55 = v->midi_set, b56 = v->start_section, r, v1;
@@ -121,13 +121,13 @@ void pp_macHandle(VoiceState *v)
             v->channel = (u8)b54;
             v->set = (u8)b55;
             v->volume_curve = (u8)b56;
-            r = pp_inpGetMidiLastNote(b54, b55);
+            r = inpGetMidiLastNote(b54, b55);
             /* ROM: v1 = (+0x4E << 8) | +0x4F, used only as a byte: the low byte +0x4F */
             v1 = v->base_key & 0xFF;
             v->original_key = (u8)(r == 0xFF ? v1 : r);
-            pp_inpSetMidiLastNote(v->channel, v->set, v1);
+            inpSetMidiLastNote(v->channel, v->set, v1);
         }
-        pp_voiceSetLastStarted(v);
+        voiceSetLastStarted(v);
         t = v->flags;
         v->loop_count = 0;
         v->lfo_0_value = 0;
@@ -204,7 +204,7 @@ void pp_macHandle(VoiceState *v)
         v->wait_base = now;
     }
     if (f & 0x100000u) {
-        if (pp_hwIsActive(v->identifier & 0xFF) == 0) {
+        if (hwIsActive(v->identifier & 0xFF) == 0) {
             u32 fl = v->flags, now = v->wait_clock;
             v->flags = fl & 0xFFEFFFFFu;
             v->wait_deadline = 0;

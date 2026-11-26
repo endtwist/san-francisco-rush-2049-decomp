@@ -10,11 +10,11 @@
 
 
 
-void pp_hw_voice_quick_release(s32 index, u8 release)
+void hw_voice_quick_release(s32 index, u8 release)
 {
     AudioState *voice = MX_VOICE(index);
     voice->release_count = 20;
     if (release) {
-        pp_hw_env_release(voice);
+        hw_env_release(voice);
     }
 }

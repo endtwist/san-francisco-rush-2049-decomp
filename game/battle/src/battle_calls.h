@@ -45,7 +45,7 @@ void scene_node_show(s32 node, s32 mode, u32 views);                            
 void scene_node_id_set(s16 index, u16 value);                                        /* render/scene_node_id_set.c */
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);      /* frontend/res_record_find_by_name.c */
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);    /* hud/MBOX_FindTexture_Err.c */
-s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);                              /* audio/sfx_play.c */
+s32 sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);                              /* audio/sfx_play.c */
 u32 pp_heap_alloc(Heap *heap, u32 size);                                             /* memory/heap_alloc.c */
 void effect_node_free(EffectNode *node, s32 unlink);
 void RemoveBlit(Blit *blit);                                                         /* hud/RemoveBlit.c */                                 /* objects/effect_node_free.c */
@@ -59,7 +59,7 @@ void pp_text_draw(s16 x, s16 y, const u8 *object);                              
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);   /* camera/text_draw_wrapped.c */
 s32 pp_text_width(const u8 *str, s16 maxlen);                                        /* frontend/text_width.c */
 s16 pp_text_line_height(void);                                                       /* frontend/text_line_height.c */
-s16 pp_text_center_x(const u8 *str, s16 x);                                          /* audio/text_center_x.c: the x a string starts at to be centred on x */
+s16 text_center_x(const u8 *str, s16 x);                                          /* audio/text_center_x.c: the x a string starts at to be centred on x */
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);                     /* render/rdl_text_sprintf.c */
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);   /* frontend/ui_box_create.c */
 void pp_ui_box_text_pair_set(UiBox *box, const u8 *first, const u8 *second);   /* modes/ui_box_text_pair_set.c */

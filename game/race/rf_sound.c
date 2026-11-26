@@ -17,7 +17,7 @@
 
 u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 void snd_free(s32 h);
-void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
+void snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 void snd_volume_set(s32 h, f32 opacity);
 
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16), "the wheel surface codes are not four consecutive halfwords");
@@ -61,7 +61,7 @@ void rf_layer_update(layers_t *l, s32 k, f32 level, f32 style)
         l->style[k] = style;
         handle = l->handle[k];
         nat_lock_take(NAT_LOCK_SOUND);
-        pp_snd_params_set(handle, -2.0f, -2.0f, -2.0f, style);
+        snd_params_set(handle, -2.0f, -2.0f, -2.0f, style);
         nat_lock_give(NAT_LOCK_SOUND);
     }
 }

@@ -13,12 +13,12 @@
 #include "musyx.h"
 
 
-s32 pp_dataRemoveCurve(u16 id)
+s32 dataRemoveCurve(u16 id)
 {
     s32 i;
     s32 j;
     MX_CHECK_COUNT(data_sample_registry.curve_count, curve_table);
-    pp_hwDisableIrq();
+    hwDisableIrq();
     for (i = 0; i < data_sample_registry.curve_count && id != curve_table[i].id; i++) {}
     if (i != data_sample_registry.curve_count) {
         curve_table[i].references = (u16)(curve_table[i].references - 1);
@@ -27,10 +27,10 @@ s32 pp_dataRemoveCurve(u16 id)
                 curve_table[j - 1] = curve_table[j];
             }
             data_sample_registry.curve_count = data_sample_registry.curve_count - 1;
-            pp_hwEnableIrq();
+            hwEnableIrq();
             return 1;
         }
     }
-    pp_hwEnableIrq();
+    hwEnableIrq();
     return 0;
 }

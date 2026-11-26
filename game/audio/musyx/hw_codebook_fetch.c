@@ -20,7 +20,7 @@
 u32 pp_dcache_create_dirty_range(u32 a0, u32 a1);
 
 
-u32 pp_hw_codebook_fetch(u32 id)
+u32 hw_codebook_fetch(u32 id)
 {
     CodebookNode *head = codebook_active;
     CodebookNode *node;

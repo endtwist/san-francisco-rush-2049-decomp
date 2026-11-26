@@ -9,7 +9,7 @@
 #include "musyx.h"
 
 
-void pp_hwSetPitch(s32 index, u16 rate)
+void hwSetPitch(s32 index, u16 rate)
 {
     AudioState *voice = MX_VOICE(index);
     if (rate <= 8192) {

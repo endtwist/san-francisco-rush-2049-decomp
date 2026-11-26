@@ -23,10 +23,10 @@
 #include "musyx.h"
 
 
-void pp_hwInitSamplePlayback(u32 index, const SampleInfo *sample, u8 reset)
+void hwInitSamplePlayback(u32 index, const SampleInfo *sample, u8 reset)
 {
     AudioState *voice;
-    pp_hw_voice_reset((u16)index, 0);
+    hw_voice_reset((u16)index, 0);
     voice = MX_VOICE(index);
     if (reset) {
         voice->initial_count = 0;

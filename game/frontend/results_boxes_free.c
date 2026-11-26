@@ -15,28 +15,28 @@ void pp_results_boxes_free(void)
     s32 i;
 
     if (results_sound_box.sound_handles != NULL) {
-        pp_ui_box_release(results_sound_box.sound_handles);
+        ui_box_release(results_sound_box.sound_handles);
         results_sound_box.sound_handles = NULL;
     }
     /* one box per human player; the table has room for 4 */
     for (i = 0; i < num_humans; i++) {
         UiBox **box = &results_boxes[nat_idx(i, 4)].handle;
         if (*box != NULL) {
-            pp_ui_box_release(*box);
+            ui_box_release(*box);
             *box = NULL;
         }
     }
     for (i = 0; i < 2; i++) {
         UiBox **box = &results_title_boxes[nat_idx(i, 2)].handle;
         if (*box != NULL) {
-            pp_ui_box_release(*box);
+            ui_box_release(*box);
             *box = NULL;
         }
     }
     for (i = 0; i < 3; i++) {
         UiBox **box = &results_menu_boxes[nat_idx(i, 3)].handle;
         if (*box != NULL) {
-            pp_ui_box_release(*box);
+            ui_box_release(*box);
             *box = NULL;
         }
     }

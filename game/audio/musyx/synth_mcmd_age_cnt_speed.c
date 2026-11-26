@@ -10,7 +10,7 @@
 
 
 /* The age counter is 24.8 fixed point; the speed is its whole part divided by the command's time. */
-u8 pp_synth_mcmd_age_cnt_speed(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_age_cnt_speed(VoiceState *state, MacroCommand *command)
 {
     u32 divisor = command->word1;
     if (divisor != 0)

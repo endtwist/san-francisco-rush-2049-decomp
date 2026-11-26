@@ -13,7 +13,7 @@ void pp_results_stats_commit_by_mode(void);
 void pp_race_stats_commit(void);
 void pp_race_distance_stats_commit(void);
 void pp_race_stats_commit_mode2(void);
-void pp_stunt_stats_add(void);
+void stunt_stats_add(void);
 void pp_profile_obstacle_stats_accumulate(void);
 void pp_profile_battle_stats_accumulate(void);
 
@@ -31,7 +31,7 @@ void pp_results_stats_commit_by_mode(void)
         pp_race_stats_commit_mode2();
         break;
     case 4:
-        pp_stunt_stats_add();
+        stunt_stats_add();
         break;
     case 5:
         pp_profile_obstacle_stats_accumulate();

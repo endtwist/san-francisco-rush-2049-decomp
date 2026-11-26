@@ -35,7 +35,7 @@ void menu_input_sound_leftright(s32 arg0);
 void menu_input_sound_updown(s32 arg0);
 void pp_update_viewport(s32 x, s32 y);
 void video_options_draw(void);
-void pp_video_options_title_box_set(void);
+void video_options_title_box_set(void);
 
 /* menu_exit: closes the screen, then stores `code` in gstate_next when gstate & 0x7C03FFFE is non-zero, or else opens the pause panel. No ROM
  * function of its own. */
@@ -141,7 +141,7 @@ void pp_video_options_screen(void)
 
         if ((!pad->connected) != video_options.controller_flag) {
             video_options.controller_flag = (s8)!pad->connected;
-            pp_video_options_title_box_set();
+            video_options_title_box_set();
         }
     }
     if (abort_flag)

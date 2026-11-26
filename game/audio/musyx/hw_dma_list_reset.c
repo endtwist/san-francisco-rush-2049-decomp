@@ -13,7 +13,7 @@
 #include "musyx.h"
 
 
-void pp_hw_dma_list_reset(void)
+void hw_dma_list_reset(void)
 {
     u32 value;
     value = nat_map_n64(pi_requests);

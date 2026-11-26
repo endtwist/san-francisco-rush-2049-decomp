@@ -13,7 +13,7 @@
 
 
 /* data: the four 16-bit values of the envelope description (initial count, decay count, sustain in 1/4096, release count) */
-void pp_hwSetADSR(s32 index, const u16 *data)
+void hwSetADSR(s32 index, const u16 *data)
 {
     AudioState *voice = MX_VOICE(index);
     voice->initial_count = data[0];

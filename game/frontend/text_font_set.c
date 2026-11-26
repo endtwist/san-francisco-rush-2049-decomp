@@ -28,7 +28,7 @@ s32 pp_text_font_set(s32 selection)
             text.tex_slot = bsp_resource_request((u32)(text.font + 22), 0, 0, 0, 0);   /* arena 0: the default heap */
             pp_res_slot_activate(text.tex_slot);
         }
-        pp_text_font_tables_refresh(old != selection);
+        text_font_tables_refresh(old != selection);
     }
     if (selection == 0)
         pp_text_spacing_set(1);

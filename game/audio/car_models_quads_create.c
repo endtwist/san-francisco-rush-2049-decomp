@@ -41,7 +41,7 @@ static s32 primitive_make(u16 parameter, u32 colour_word, u16 flags)
     return prim_alloc(4, (const Vec3 *)corner, parameter, &colour_word, flags, 1);
 }
 
-void pp_car_models_quads_create(void)
+void car_models_quads_create(void)
 {
     s16 i;
     s32 j;

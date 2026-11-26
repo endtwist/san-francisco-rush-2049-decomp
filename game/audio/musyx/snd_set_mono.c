@@ -8,7 +8,7 @@
 #include "native/types.h"
 #include "musyx.h"
 
-void pp_snd_set_mono(u8 value)
+void snd_set_mono(u8 value)
 {
     synth.mono = value;
 }

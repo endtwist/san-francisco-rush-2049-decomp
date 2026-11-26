@@ -13,7 +13,7 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
-void pp_venue_placements_spawn(void);   /* audio/venue_placements_spawn.c */
+void venue_placements_spawn(void);   /* audio/venue_placements_spawn.c */
 
 void venue_ids_init_and_spawn(void);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
@@ -47,5 +47,5 @@ void venue_ids_init_and_spawn(void)
     }
     for (; i < 386; i++)
         texframes[i].res_id = (u16)pp_res_record_find_by_name(name_string(NAMES_TRACK, i - 236), 0, (s8)(lang.language - 1), 0);
-    pp_venue_placements_spawn();
+    venue_placements_spawn();
 }

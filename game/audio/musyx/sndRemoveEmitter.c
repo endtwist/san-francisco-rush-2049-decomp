@@ -11,12 +11,12 @@
 
 
 /* sndRemoveEmitter: shuts the emitter down under the engine's interrupt lock; 0 when the engine is not running */
-s32 pp_sndRemoveEmitter(Emitter *state)
+s32 sndRemoveEmitter(Emitter *state)
 {
     if (snd_engine.initialized) {
-        pp_hwDisableIrq();
-        pp_s3d_emitter_shutdown(state);
-        pp_hwEnableIrq();
+        hwDisableIrq();
+        s3d_emitter_shutdown(state);
+        hwEnableIrq();
         return 1;
     }
     return 0;

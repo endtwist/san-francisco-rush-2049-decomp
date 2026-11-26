@@ -8,7 +8,7 @@
 #include "native/types.h"
 #include "musyx.h"
 
-u8 pp_synth_mcmd_piano_pan(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_piano_pan(VoiceState *state, MacroCommand *command)
 {
     u32 parameter;
     s32 value;

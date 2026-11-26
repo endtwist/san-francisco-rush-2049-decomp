@@ -14,7 +14,7 @@
 #include "musyx.h"
 
 
-void pp_hw_frame_callback_remove(void)
+void hw_frame_callback_remove(void)
 {
     hw.frame_callback_drain = (s16)hw.ai_buffer_count;
     while (hw.frame_callback_drain > 0) {

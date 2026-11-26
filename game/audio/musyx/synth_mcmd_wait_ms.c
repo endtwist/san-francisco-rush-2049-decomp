@@ -9,8 +9,8 @@
 
 
 /* Byte 6 of the command (bits 8 to 15 of its second word) is the "milliseconds" option of WAIT. */
-u8 pp_synth_mcmd_wait_ms(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_wait_ms(VoiceState *state, MacroCommand *command)
 {
     command->word1 = (command->word1 & 0xFFFF00FFu) | 0x00000100u;
-    return (u8)pp_synth_mcmd_wait(state, command);
+    return (u8)synth_mcmd_wait(state, command);
 }

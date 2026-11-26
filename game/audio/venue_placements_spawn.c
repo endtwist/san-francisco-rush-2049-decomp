@@ -163,7 +163,7 @@ static void pools_allocate(void)
     }
 }
 
-void pp_venue_placements_spawn(void)
+void venue_placements_spawn(void)
 {
     Target *node;
     s32 i;

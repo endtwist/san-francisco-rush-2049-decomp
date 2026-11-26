@@ -16,9 +16,9 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_sndcmd.h"
-SndCmdSlot * pp_snd_cmd_alloc(void);
+SndCmdSlot * snd_cmd_alloc(void);
 
-static s32 pp_clock_deadline_passed(f32 x, f32 delta)
+static s32 clock_deadline_passed(f32 x, f32 delta)
 {
     f32 sum = x + delta;
     if (clock < x)
@@ -27,17 +27,17 @@ static s32 pp_clock_deadline_passed(f32 x, f32 delta)
 }
 
 /* Queues the stop (state 2, far or silent looped sound) or the start (state 0, audible) of the sound of voice slot v. */
-void pp_snd_voice_rank_apply(SndPriorityNode *v, s32 dist)
+void snd_voice_rank_apply(SndPriorityNode *v, s32 dist)
 {
     SndNode *s = v->sound;
     SndCmdSlot *c;
     if (s->state_s32 == 1)
         return;
     if ((f32)dist >= (f32)snd_manager_request.voice_limit * 0.75f ||
-        (s->looped && s->state_s32 == 2 && s->pos_x <= 0.0f && pp_clock_deadline_passed(s->start, 0.2f))) {
+        (s->looped && s->state_s32 == 2 && s->pos_x <= 0.0f && clock_deadline_passed(s->start, 0.2f))) {
         if (s->state_s32 != 2)
             return;
-        c = pp_snd_cmd_alloc();
+        c = snd_cmd_alloc();
         NAT_AT(snd_stop_queue.slots, snd_cmds.stop_count++) = c;
         c->kind = 5;
         snd_cmd_set_node(c, s);
@@ -47,7 +47,7 @@ void pp_snd_voice_rank_apply(SndPriorityNode *v, s32 dist)
     if (s->state_s32 == 2)
         return;
     if (s->pos_x > 0.1f || (!s->looped && s->mode == 1)) {
-        c = pp_snd_cmd_alloc();
+        c = snd_cmd_alloc();
         NAT_AT(snd_start_queue.slots, snd_cmds.start_count++) = c;
         c->kind = 3;
         snd_cmd_set_node(c, s);

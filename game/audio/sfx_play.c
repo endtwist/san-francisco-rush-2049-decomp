@@ -9,7 +9,7 @@
 #include "native/types.h"
 u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 
-s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3)
+s32 sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3)
 {
     if (sfx_enable.enabled == 0)
         return -1;

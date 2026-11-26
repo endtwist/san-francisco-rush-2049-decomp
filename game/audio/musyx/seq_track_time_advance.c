@@ -9,7 +9,7 @@
 #include "musyx.h"
 
 
-void pp_seq_track_time_advance(void)
+void seq_track_time_advance(void)
 {
     SequenceContext *ctx = seq.current_context;
     s32 i;

@@ -13,7 +13,7 @@
 #include "musyx_native.h"
 #include "musyx.h"
 
-s32 pp_dataInsertSDir(u8 *records, u32 base)
+s32 dataInsertSDir(u8 *records, u32 base)
 {
     s32 index;
     u16 count;
@@ -30,7 +30,7 @@ s32 pp_dataInsertSDir(u8 *records, u32 base)
                 entry += SDIR_RECORD_SIZE;
             }
             entry = records;
-            pp_hwDisableIrq();
+            hwDisableIrq();
             sample_dir_table[data_sample_registry.sample_dir_count].records = records;
             sample_dir_table[data_sample_registry.sample_dir_count].base = base;
             sample_dir_table[data_sample_registry.sample_dir_count].count = count;
@@ -39,7 +39,7 @@ s32 pp_dataInsertSDir(u8 *records, u32 base)
                 entry += SDIR_RECORD_SIZE;
             }
             data_sample_registry.sample_dir_count = data_sample_registry.sample_dir_count + 1;
-            pp_hwEnableIrq();
+            hwEnableIrq();
             return 1;
         }
         return 0;

@@ -11,7 +11,7 @@
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
 #include "frontend/text_native.h"
-void pp_ui_boxes_release_all(s32 arg0);
+void ui_boxes_release_all(s32 arg0);
 s32 pp_results_menu_row_enabled(s32 row);
 
 void pp_results_menu_boxes_set(s32 mode)
@@ -27,7 +27,7 @@ void pp_results_menu_boxes_set(s32 mode)
         return;
     }
     if (results_menu.mode == 1) {
-        pp_ui_boxes_release_all(0);
+        ui_boxes_release_all(0);
     }
     results_menu.mode = mode;
     if (results_menu.mode == 1) {

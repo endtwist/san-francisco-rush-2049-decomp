@@ -19,8 +19,8 @@
 #include "audio_thread.h"
 #include "native/nat.h"
 #include "native/nat_queues.h"
-void pp_snd_pre_nmi(void);
-void pp_snd_audio_frame(void);
+void snd_pre_nmi(void);
+void snd_audio_frame(void);
 void pp_dma_message_handle(void);   /* memory/dma_thread_main.c */
 void musyx_sound_cmd_handle(OSMesg msg);   /* sound_cmd_thread.c: the thread's loop body */
 
@@ -110,7 +110,7 @@ s32 gc_audio_thread_step(void)
                 gc_audio_sp_task_start(cur);
                 complete_task(cur);
             }
-            pp_snd_audio_frame();   /* the only frame callback the game installs (snd_audio_frame) */
+            snd_audio_frame();   /* the only frame callback the game installs (snd_audio_frame) */
         }
         clock = clock + tick_len;
         if (clock > 14400.0f)
@@ -118,7 +118,7 @@ s32 gc_audio_thread_step(void)
         break;
     }
     case NAT_SCHED_MSG_PRENMI:
-        pp_snd_pre_nmi();
+        snd_pre_nmi();
         break;
     }
     return type;

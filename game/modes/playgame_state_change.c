@@ -32,7 +32,7 @@ void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6,
 void pp_res_models_mirror_apply(s32 index);
 void race_load_slots_reset(void);
 void pp_scene_cleanup_slots(void);
-void pp_voice_buffers_free(void);
+void voice_buffers_free(void);
 void pp_frontend_res_ensure_active(void);
 void records_reset(void);
 void pp_state_change_preprocess(void);
@@ -133,7 +133,7 @@ s32 pp_text_font_set(s32 selection);
 static void voice_manager_restart_full(void)
 {
     voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
-    pp_voice_buffers_free();
+    voice_buffers_free();
 }
 
 /* the human players to state 1 and mode 1, the rest of the four to state 0 */

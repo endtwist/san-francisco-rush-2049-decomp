@@ -9,7 +9,7 @@
 #include "musyx.h"
 
 
-void pp_voiceSetLastStarted(VoiceState *voice)
+void voiceSetLastStarted(VoiceState *voice)
 {
     u32 index;
     if (voice->identifier != 0xFFFFFFFFu && voice->channel != 255) {

@@ -22,7 +22,7 @@
 #include "native/nat_bounds.h"
 #include "audio/snd_layer.h"
 #include <string.h>
-void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
+void snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 void snd_volume_set(s32 h, f32 opacity);
 void pp_player_conditional_check(SndLayerRef layer, s32 arg1);
 s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
@@ -33,10 +33,10 @@ s32 voice_is_playing(s32 h);
 #define GSTATE_RACE_RUNNING 0x400000u
 
 /* Sets the volume of a sound handle under the sound command lock. */
-static void pp_eng_volume(s32 handle, f32 value)
+static void eng_volume(s32 handle, f32 value)
 {
     nat_lock_take(NAT_LOCK_SOUND);
-    pp_snd_params_set(handle, -2.0f, -2.0f, -2.0f, value);
+    snd_params_set(handle, -2.0f, -2.0f, -2.0f, value);
     nat_lock_give(NAT_LOCK_SOUND);
 }
 
@@ -84,7 +84,7 @@ void car_engine_sound_update(Car *vehicle)
             pitch = pitch * (0.8f - 0.05f * (f32)(game_mode == 2 ? 1 : (s32)num_humans));
             if (vol != set->style[i]) {
                 set->style[i] = vol;
-                pp_eng_volume(set->handle[i], vol);
+                eng_volume(set->handle[i], vol);
             }
             if (pitch != set->level[i]) {
                 set->level[i] = pitch;

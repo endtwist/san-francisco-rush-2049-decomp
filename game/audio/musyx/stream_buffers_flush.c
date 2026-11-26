@@ -13,14 +13,14 @@
 #include "musyx.h"
 
 
-void pp_stream_buffers_flush(void)
+void stream_buffers_flush(void)
 {
     s32 i;
     assert(snd_voice_config.voice_count <= MX_COUNT(stream_slots));
     for (i = 0; i < snd_voice_config.voice_count; i++) {
         MX_CHECK(i, stream_slots);
         if (stream_slots[i].mode == 1) {
-            pp_hw_stream_loop_pad(stream_slots[i].buffer, stream_slots[i].samples);
+            hw_stream_loop_pad(stream_slots[i].buffer, stream_slots[i].samples);
         }
     }
 }

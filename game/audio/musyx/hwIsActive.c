@@ -9,7 +9,7 @@
 #include "musyx.h"
 
 
-u8 pp_hwIsActive(s32 index)
+u8 hwIsActive(s32 index)
 {
     return (u8)(MX_VOICE(index)->active != 0);
 }

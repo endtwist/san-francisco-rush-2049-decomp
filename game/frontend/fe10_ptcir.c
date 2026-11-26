@@ -54,9 +54,9 @@ s32 pp_font_size_set(s32 sel);
 void pp_profile_mode_set(ProfileRef *arg0, s32 arg1);
 void pp_view_records_reset_all(void);
 void pp_view_frame_quads_create(void);
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
-void pp_ui_box_release(UiBox *box);
+void ui_box_release(UiBox *box);
 void RemoveBlit(Blit *blit);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 s32 pp_unl_any_circuit(s32 field);
@@ -159,7 +159,7 @@ void fe_cir_leave(void)
         cir_blit = NULL;
     }
     if (cir_box != NULL) {
-        pp_ui_box_release(cir_box);
+        ui_box_release(cir_box);
         cir_box = NULL;
     }
     if (cir_trophy != -1) {
@@ -170,7 +170,7 @@ void fe_cir_leave(void)
         scene_node_release_one((s16)cir_trophy_text);
         cir_trophy_text = -1;
     }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
     cir_ready = 0;
 }
 

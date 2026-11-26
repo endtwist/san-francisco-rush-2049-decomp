@@ -30,7 +30,7 @@ void pp_records_merge_player(const ProfileRef *handle);
 s32 pp_profile_load(ProfileRef *h);
 s32 pp_profile_progress_erase(ProfileRef *arg0);
 void stats_totals_accumulate(const ProfileRef *handle);
-void pp_ui_box_release(UiBox *box);   /* audio/ui_box_release.c */
+void ui_box_release(UiBox *box);   /* audio/ui_box_release.c */
 
 /* the callees: the native functions of their files */
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -53,7 +53,7 @@ void menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_set_next_game_state(s32 arg0);
 void pp_view_frame_quads_create(void);
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 void pp_view_records_reset_all(void);
 void pp_pak_file_active_set(PakNoteHandle *handle, s32 active);
 s8 pp_pak_enabled_get(s32 port);
@@ -460,14 +460,14 @@ void fe_rec_leave(void)
     }
     records_setup_done = 0;
     if (records_box != NULL) {
-        pp_ui_box_release(records_box);
+        ui_box_release(records_box);
         records_box = NULL;
     }
     if (records_blit != NULL) {
         RemoveBlit(records_blit);
         records_blit = NULL;
     }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
     records_entered = 0;
 }
 

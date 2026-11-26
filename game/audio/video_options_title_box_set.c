@@ -26,7 +26,7 @@ s32 pp_text_width(const u8 *str, s16 maxlen);                           /* front
 s16 pp_text_line_height(void);                                          /* frontend/text_line_height.c */
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);        /* render/rdl_text_sprintf.c */
 
-void pp_video_options_title_box_set(void)
+void video_options_title_box_set(void)
 {
     u8 buf[0x4C];
     s32 half_w, w;

@@ -12,9 +12,9 @@
  */
 #include "native/types.h"
 #include "native/nat_queues.h"
-void pp_snd_pre_nmi(void);
+void snd_pre_nmi(void);
 
-void pp_snd_audio_frame(void);
+void snd_audio_frame(void);
 
 void audio_thread_main(void *arg)
 {
@@ -32,14 +32,14 @@ void audio_thread_main(void *arg)
             if (cb_frame != 0) {
                 while (cur_aud != NULL && cur_aud == sched.rsp_task)
                     pp_spin();   /* wait while the scheduler's current task is the retrace task */
-                pp_snd_audio_frame();
+                snd_audio_frame();
             }
             clock = clock + tick_len;
             if (clock > 1.44e4f)
                 clock = clock - 1.44e4f;
             break;
         case NAT_SCHED_MSG_PRENMI:
-            pp_snd_pre_nmi();
+            snd_pre_nmi();
             break;
         }
     }

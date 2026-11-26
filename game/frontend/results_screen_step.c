@@ -62,7 +62,7 @@ void pp_results_screen_step(void)
                 pp_GetHighScoreName(i);
                 flag = 0;
             } else if (results_boxes[nat_idx(i, 4)].handle != NULL) {
-                pp_ui_box_release(results_boxes[i].handle);
+                ui_box_release(results_boxes[i].handle);
                 results_boxes[i].handle = NULL;
             }
         }

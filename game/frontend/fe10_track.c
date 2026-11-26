@@ -19,7 +19,7 @@
 void scene_node_release_one(s16 index);
 void RemoveBlit(Blit *blit);
 void pp_scene_reset(void);
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 void pp_view_record_reset(s16 arg0);
 void pp_view_records_update(void);
 void pp_heap_free_locked(void *payload);
@@ -90,7 +90,7 @@ void fe_track_leave(void)
         RemoveBlit(fe_ovl.track_select_blit);
         fe_ovl.track_select_blit = NULL;
     }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
     fe_track_snd_stop();
     if (fe_ovl.track_select_name_object != NO_NODE) {
         scene_node_release_one((s16)fe_ovl.track_select_name_object);

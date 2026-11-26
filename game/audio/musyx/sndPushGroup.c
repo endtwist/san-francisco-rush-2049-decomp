@@ -24,7 +24,7 @@ static const u8 *group_part(const u8 *group, s32 k)
     return group + mxr_be32(group + 8 + k * 4) + 8;
 }
 
-s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *records, const u8 *resources)
+s32 sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *records, const u8 *resources)
 {
     const u8 *group;
     if (snd_engine.initialized && snd_group_stack.count < 128) {
@@ -32,13 +32,13 @@ s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *rec
         while (mxr_be32(group) != 0xFFFFFFFFu) {
             if (mxr_be16(group + 4) == identifier) {
                 NAT_AT(snd_group_slots, snd_group_stack.count).group = (void *)group;
-                pp_snd_group_insert_macros(group_part(group, 0), resources);
-                pp_snd_group_insert_sdir(group_part(group, 1), address, records);
-                pp_snd_group_insert_curves(group_part(group, 2), resources);
-                pp_snd_group_insert_keymaps(group_part(group, 3), resources);
-                pp_snd_group_insert_layers(group_part(group, 4), resources);
+                snd_group_insert_macros(group_part(group, 0), resources);
+                snd_group_insert_sdir(group_part(group, 1), address, records);
+                snd_group_insert_curves(group_part(group, 2), resources);
+                snd_group_insert_keymaps(group_part(group, 3), resources);
+                snd_group_insert_layers(group_part(group, 4), resources);
                 if (mxr_be16(group + 6) == 1) {
-                    pp_snd_group_insert_fx(identifier, group_part(group, 5));
+                    snd_group_insert_fx(identifier, group_part(group, 5));
                 }
                 snd_group_stack.count = (s16)(snd_group_stack.count + 1);
                 return 1;

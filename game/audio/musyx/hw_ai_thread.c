@@ -29,7 +29,7 @@ static void *ai_ring_buffer(s32 i)
 /* The ring of AI buffers: hw.ai_buffer_count (16 or 24, halved at 22050 Hz or lower) buffers of 768 bytes in one allocation, ai_buffers[i].ptr
  * their addresses. The clear and the cache write-back of the ring stay calls (as the invalidate does in hw_codebook_cache_init): the platform
  * layer makes them no-ops. The message of the AI queue is the address of a byte, the event: 1 queue the next buffer, 255 end the thread. */
-void pp_hw_ai_thread(void *argument)
+void hw_ai_thread(void *argument)
 {
     s32 i;
     OSMesg message = NULL;

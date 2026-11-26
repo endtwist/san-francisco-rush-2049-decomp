@@ -14,14 +14,14 @@
 #include "musyx.h"
 
 /* The descriptor (FX_DESC_SIZE resource bytes, musyx_native.h) of effect `key`, or NULL. */
-u8 *pp_dataGetFX(u16 key)
+u8 *dataGetFX(u16 key)
 {
     s32 i;
     u8 *entry;
     MX_CHECK_COUNT(data_fx_registry.fx_count, fx_group_table);
     fx_search_key.key = key;
     for (i = 0; i < data_fx_registry.fx_count; i++) {
-        entry = (u8 *)pp_sndBSearch(&fx_search_key.key, fx_group_table[i].descriptors, (s32)fx_group_table[i].count, FX_DESC_SIZE, snd_fx_compare);
+        entry = (u8 *)sndBSearch(&fx_search_key.key, fx_group_table[i].descriptors, (s32)fx_group_table[i].count, FX_DESC_SIZE, snd_fx_compare);
         if (entry != NULL) {
             return entry;
         }

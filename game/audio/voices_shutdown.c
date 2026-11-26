@@ -8,7 +8,7 @@
  */
 #include "native/types.h"
 #include "native/nat_host.h"
-void pp_voices_stop_all(void);
+void voices_stop_all(void);
 void heap_free(void *payload, s32 tag);
 
 /* frees a heap block (its payload) with the heap lock held */
@@ -21,7 +21,7 @@ static void heap_free_with_lock(void *payload)
 
 void voices_shutdown(void)
 {
-    pp_voices_stop_all();
+    voices_stop_all();
     /* the stop-pending flag is the top byte of the word voice_handle_state.stop_pending */
     while ((s8)((u32)voice_handle_state.stop_pending >> 24) != 0)
         pp_spin();

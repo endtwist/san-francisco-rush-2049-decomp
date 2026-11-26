@@ -13,15 +13,15 @@
 #include "musyx.h"
 
 
-s32 pp_snd_init_engine(u32 frequency)
+s32 snd_init_engine(u32 frequency)
 {
-    pp_dataInitStack();
-    pp_dataInit();
-    pp_seqInit();
+    dataInitStack();
+    dataInit();
+    seqInit();
     voice_alloc_lock.alloc_locked = 0;
-    pp_synthInit(frequency);
-    pp_streamInit();
-    pp_s3dInit();
+    synthInit(frequency);
+    streamInit();
+    s3dInit();
     snd_engine.initialized = 1;
     return 0;
 }

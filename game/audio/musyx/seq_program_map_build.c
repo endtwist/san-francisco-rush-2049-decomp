@@ -14,7 +14,7 @@
 
 /* Builds the program map of a bank: every program starts unmapped (255); the key of each 8-byte map record (up to the record whose key is
  * 255) gets the index of its record. The map has 128 entries. */
-void pp_seq_program_map_build(u8 *map, const u8 *record)
+void seq_program_map_build(u8 *map, const u8 *record)
 {
     u8 index;
     for (index = 0; index < 128; index++)

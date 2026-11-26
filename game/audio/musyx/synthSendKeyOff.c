@@ -12,12 +12,12 @@
 #include "musyx.h"
 
 
-s32 pp_synthSendKeyOff(u32 key)
+s32 synthSendKeyOff(u32 key)
 {
     VoiceState *voice;
     s32 result = -1;
     if (snd_engine.initialized) {
-        key = (u32)pp_vidGetInternalId(key);
+        key = (u32)vidGetInternalId(key);
         while (key != 0xFFFFFFFFu) {
             voice = &NAT_AT(synth_voice_table, key & 0xFF);
             if (voice->identifier == key) {

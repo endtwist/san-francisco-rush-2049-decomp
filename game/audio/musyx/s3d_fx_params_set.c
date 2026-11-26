@@ -13,16 +13,16 @@
 
 
 /* s3d_fx_params_set: pushes volume, pan, surround pan and doppler of emitter `em` to its voice (each clamped by the s3d_clamp_* callees) */
-void pp_s3d_fx_params_set(Emitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler)
+void s3d_fx_params_set(Emitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler)
 {
     u32 identifier = em->handle;
     (void)yPan;
     if (em->flags & 0x100000u) {
-        pp_synth_fx_set_volume(identifier, (u8)pp_s3d_clamp_7bit((u8)pp_f2i_u32((em->fade * vol) * 127.0f)));
+        synth_fx_set_volume(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32((em->fade * vol) * 127.0f)));
     } else {
-        pp_synth_fx_set_volume(identifier, (u8)pp_s3d_clamp_7bit((u8)pp_f2i_u32(vol * 127.0f)));
+        synth_fx_set_volume(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32(vol * 127.0f)));
     }
-    pp_synth_fx_set_pan(identifier, (u8)pp_s3d_clamp_7bit((u8)pp_f2i_u32((1.0f + xPan) * 64.0f)));
-    pp_synth_fx_set_span(identifier, (u8)pp_s3d_clamp_7bit((u8)pp_f2i_u32((1.0f - zPan) * 64.0f)));
-    pp_synth_fx_set_doppler(identifier, (u16)pp_s3d_clamp_14bit(pp_f2i_u32(doppler * 8192.0f)));
+    synth_fx_set_pan(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32((1.0f + xPan) * 64.0f)));
+    synth_fx_set_span(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32((1.0f - zPan) * 64.0f)));
+    synth_fx_set_doppler(identifier, (u16)s3d_clamp_14bit(pp_f2i_u32(doppler * 8192.0f)));
 }

@@ -32,7 +32,7 @@ void pp_text_color_set(s32 mode);
 void pp_text_depth_set(f32 value);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
-void pp_ui_box_release(UiBox *box);
+void ui_box_release(UiBox *box);
 
 _Static_assert(offsetof(View, eye) == offsetof(View, orientation) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
 
@@ -130,7 +130,7 @@ static void adjust_box(int k)
 
     if (*adjust_box_on(k) != 1) {
         if (*adjust_box_word(k) != NULL) {
-            pp_ui_box_release(*adjust_box_word(k));
+            ui_box_release(*adjust_box_word(k));
             *adjust_box_word(k) = NULL;
         }
         return;

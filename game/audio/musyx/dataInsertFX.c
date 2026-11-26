@@ -13,13 +13,13 @@
 #include "musyx.h"
 
 
-s32 pp_dataInsertFX(u16 id, u8 *descriptors, u16 count)
+s32 dataInsertFX(u16 id, u8 *descriptors, u16 count)
 {
     s32 i;
     MX_CHECK_COUNT(data_fx_registry.fx_count, fx_group_table);
     for (i = 0; i < data_fx_registry.fx_count && fx_group_table[i].id != id; i++) {}
     if (i == data_fx_registry.fx_count && data_fx_registry.fx_count < 128) {
-        pp_hwDisableIrq();
+        hwDisableIrq();
         fx_group_table[data_fx_registry.fx_count].id = id;
         fx_group_table[data_fx_registry.fx_count].count = count;
         fx_group_table[data_fx_registry.fx_count].descriptors = descriptors;
@@ -27,7 +27,7 @@ s32 pp_dataInsertFX(u16 id, u8 *descriptors, u16 count)
             *fx_desc_parameter(descriptors + i * FX_DESC_SIZE) = 31;
         }
         data_fx_registry.fx_count = data_fx_registry.fx_count + 1;
-        pp_hwEnableIrq();
+        hwEnableIrq();
         return 1;
     }
     return 0;

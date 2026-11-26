@@ -10,7 +10,7 @@
 
 
 /* salNormalizeVector: scales a 3-vector to length 1 and returns the old length (a zero vector divides by zero: NaN / inf, as the original) */
-f32 pp_salNormalizeVector(f32 *vec)
+f32 salNormalizeVector(f32 *vec)
 {
     f32 length;
     length = sqrtf((vec[0] * vec[0] + vec[1] * vec[1]) + vec[2] * vec[2]);

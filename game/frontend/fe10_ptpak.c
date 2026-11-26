@@ -49,8 +49,8 @@ typedef struct ListHead { u8 indirect; u8 doubly; u32 count; void *head; void *t
 
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
-s16 pp_text_center_x(const u8 *str, s16 x);
-s16 pp_text_right_align_x(const u8 *str, s16 x);
+s16 text_center_x(const u8 *str, s16 x);
+s16 text_right_align_x(const u8 *str, s16 x);
 s16 pp_text_line_height(void);
 s32 pp_font_size_set(s32 sel);
 void pp_text_color_set(s32 mode);
@@ -64,7 +64,7 @@ void pp_menu_input_sound_play(s32 arg0);
 void menu_input_sound_leftright(s32 arg0);
 void pp_set_next_game_state(s32 arg0);
 void pp_view_frame_quads_create(void);
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 void pp_player_state_set(s32 player, s32 value);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void RemoveBlit(Blit *blit);
@@ -304,7 +304,7 @@ void fe_pak_ctrl_input(void)
         RemoveBlit(fe_pak_overlay.blit);
         fe_pak_overlay.blit = NULL;
     }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
 }
 
 /* ROM: 0x803990D0 */
@@ -388,7 +388,7 @@ void fe_pak_screen(void)
 /* the string s centred on x range w, drawn at row y */
 static void cprint(const u8 *s, s16 w, s32 y)
 {
-    pp_text_draw(pp_text_center_x(s, w), (s16)y, s);
+    pp_text_draw(text_center_x(s, w), (s16)y, s);
 }
 
 /* ROM: 0x803A7180 */
@@ -412,7 +412,7 @@ void fe_pak_draw_notes(void)
         y_note = 0x37;
     }
     pp_text_draw(0x23, 0x41, lang_str(0x150));
-    pp_text_draw(pp_text_center_x(lang_str(0x15C), 0xFF), 0x41, lang_str(0x15C));
+    pp_text_draw(text_center_x(lang_str(0x15C), 0xFF), 0x41, lang_str(0x15C));
     y_row = 0x50;
     pp_font_size_set(0xE);
     row = 0;
@@ -428,7 +428,7 @@ void fe_pak_draw_notes(void)
             pp_text_color_set(index == fe_pak_page.note_cursor ? 0x16 : 1);
             format_int(text, "%d", index + 1);
             y = (s16)y_row;
-            pp_text_draw(pp_text_center_x(text, 0x17), (s16)y, text);
+            pp_text_draw(text_center_x(text, 0x17), (s16)y, text);
             if (h != NULL) {
                 PakNote *note = h->note;
 
@@ -443,7 +443,7 @@ void fe_pak_draw_notes(void)
             }
             pp_text_draw(0x23, (s16)y, text);
             format_int(ext, "%d", h != NULL ? (s32)h->note->pages : 0);
-            pp_text_draw(pp_text_center_x(ext, 0xFF), (s16)y, ext);
+            pp_text_draw(text_center_x(ext, 0xFF), (s16)y, ext);
             if (index == fe_pak_page.note_cursor && h != NULL) {
                 pp_text_color_set(1);
                 cprint(text, 0xA0, y_note);
@@ -459,7 +459,7 @@ void fe_pak_draw_notes(void)
         const u8 *hint = lang_str(0x14C);
 
         if (nat_be32(lang_text.strs, 0x14C) != 0)
-            pp_text_draw(pp_text_center_x(hint, 0xA0), (s16)y_note, hint);
+            pp_text_draw(text_center_x(hint, 0xA0), (s16)y_note, hint);
     }
     format_int(text, "%d", fe_pak_page.free_pages);
     pp_text_strcat(text, fe_pak_page.free_pages == 1 ? lang_str(0x154) : lang_str(0x158));
@@ -530,7 +530,7 @@ void fe_pak_draw_ctrls(void)
             args[2].k = 0;
             pp_text_sprintf(title, (const u8 *)"%s %d", args);
         }
-        pp_text_draw(pp_text_center_x(title, 0xA0), (s16)(y - selected), title);
+        pp_text_draw(text_center_x(title, 0xA0), (s16)(y - selected), title);
         if (pads[port].connected == 0) {
             off = 0x294;
         } else if (pp_pak_enabled_get(port) == 0) {
@@ -551,7 +551,7 @@ void fe_pak_draw_ctrls(void)
                 off = 0x284;
         }
         format_str(status, "(%s)", lang_str(off));
-        pp_text_draw(pp_text_center_x(status, 0xA0), (s16)(y - selected + 0xC), status);
+        pp_text_draw(text_center_x(status, 0xA0), (s16)(y - selected + 0xC), status);
         y += 0x24;
     }
 }
@@ -576,7 +576,7 @@ s32 fe_pak_draw(Blit *blit)
     pp_text_depth_set(0.0f);
     pp_font_size_set(0xD);
     pp_text_color_set(0xC);
-    pp_text_draw(pp_text_center_x(lang_str(0x274), 0xA0), 0xA, lang_str(0x274));
+    pp_text_draw(text_center_x(lang_str(0x274), 0xA0), 0xA, lang_str(0x274));
     if (fe_pak_overlay.draw_on != 0) {
         u8 buf[512];
 
@@ -831,7 +831,7 @@ void fe_pak_draw_delete(void)
     pp_font_size_set(fe_pak_page.confirm != 0 ? 0xB : 0xA);
     pp_text_color_set(fe_pak_page.confirm != 0 ? 1 : 0x16);
     d = fe_pak_page.confirm != 0 ? 0 : 1;
-    pp_text_draw(pp_text_right_align_x(yes, 0x91), (s16)(0x82 - d), yes);
+    pp_text_draw(text_right_align_x(yes, 0x91), (s16)(0x82 - d), yes);
     pp_font_size_set(fe_pak_page.confirm != 0 ? 0xA : 0xB);
     pp_text_color_set(fe_pak_page.confirm != 0 ? 0x16 : 1);
     d = fe_pak_page.confirm != 0 ? 1 : 0;

@@ -4,7 +4,7 @@
  *
  * Decrements the non-zero countdown of every node on the active list (head
  * codebook_active). A node whose countdown is 0 may be recycled by
- * pp_hw_codebook_fetch().
+ * hw_codebook_fetch().
  *
  * ROM: 0x80012200 (52 bytes)
  */
@@ -12,7 +12,7 @@
 #include "musyx.h"
 
 
-void pp_hw_codebook_cache_age(void)
+void hw_codebook_cache_age(void)
 {
     CodebookNode *node;
     for (node = codebook_active; node != NULL; node = node->next) {

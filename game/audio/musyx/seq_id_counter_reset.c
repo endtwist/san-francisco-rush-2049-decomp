@@ -8,7 +8,7 @@
 #include "musyx.h"
 
 
-void pp_seq_id_counter_reset(void)
+void seq_id_counter_reset(void)
 {
     seq.public_id_counter = 0;
 }

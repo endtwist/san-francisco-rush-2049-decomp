@@ -21,16 +21,16 @@
 #include "native/nat_host.h"
 #include "native/nat_locks.h"
 #include "native/nat_bounds.h"
-s32 pp_voice_is_active(s32 id);
-void pp_snd_node_free(SndNode *effect);
-void pp_snd_node_requeue_state3(SndNode *n);   /* audio/snd_node_requeue_state3.c */
-s32 pp_snd_priority_calc(SndNode *record);
+s32 voice_is_active(s32 id);
+void snd_node_free(SndNode *effect);
+void snd_node_requeue_state3(SndNode *n);   /* audio/snd_node_requeue_state3.c */
+s32 snd_priority_calc(SndNode *record);
 void sound_emitters_spatialize(void);
-void pp_sound_emitter_schedule(void);
+void sound_emitter_schedule(void);
 void pp_voices_update(void);
 typedef void (*TreeWalkFn)(SndPriorityNode *node, s32 index);
 void pp_tree_walk(s32 arg0, SndPriorityNode *n, s32 *count, TreeWalkFn fn);
-void pp_snd_voice_rank_apply(SndPriorityNode *v, s32 dist);
+void snd_voice_rank_apply(SndPriorityNode *v, s32 dist);
 void pp_tree_insert(SndPriorityTree *t, SndPriorityNode **pp, SndPriorityNode *n);   /* memory/tree_insert.c */
 
 /* Gives the sound its priority and files it in the priority tree: the next free entry of the tree's array takes the sound. */
@@ -38,7 +38,7 @@ static void sound_tree_insert(SndNode *effect)
 {
     SndPriorityNode *entry;
 
-    effect->priority = pp_snd_priority_calc(effect);
+    effect->priority = snd_priority_calc(effect);
     entry = (SndPriorityNode *)nat_obj_at(NAT_SID_SndPriorityNode, nat_map_n64(snd_priority_tree.nodes) + (u32)priority_tree.count * 12u);
     entry->sound = effect;
     pp_tree_insert(&priority_tree, &priority_tree.root, entry);
@@ -55,7 +55,7 @@ void sound_frame_update(void)
 
     if (snd_manager.running) {
         sound_emitters_spatialize();
-        pp_sound_emitter_schedule();
+        sound_emitter_schedule();
         nat_snd_lock_take();
         priority_tree.root = NULL;
         priority_tree.count = 0;
@@ -63,11 +63,11 @@ void sound_frame_update(void)
         snd_cmds.start_count = 0;
         for (effect = snd_playing_list.head; effect != NULL; effect = next) {
             next = effect->next_node;
-            if (!pp_voice_is_active(effect->voice_link)) {
+            if (!voice_is_active(effect->voice_link)) {
                 if (effect->looped)
-                    pp_snd_node_requeue_state3(effect);
+                    snd_node_requeue_state3(effect);
                 else
-                    pp_snd_node_free(effect);
+                    snd_node_free(effect);
             } else {
                 sound_tree_insert(effect);
             }
@@ -80,7 +80,7 @@ void sound_frame_update(void)
             if (!effect->looped) {
                 effect->start = effect->start - 1.0f;
                 if (effect->start < -1.0e1f) {
-                    pp_snd_node_free(effect);
+                    snd_node_free(effect);
                     continue;
                 }
             }
@@ -91,7 +91,7 @@ void sound_frame_update(void)
             sound_tree_insert(effect);
         }
         rank = 0;
-        pp_tree_walk(0, priority_tree.root, &rank, pp_snd_voice_rank_apply);
+        pp_tree_walk(0, priority_tree.root, &rank, snd_voice_rank_apply);
         nat_snd_lock_give();
         for (i = 0; i < snd_cmds.stop_count; i++)
             nat_snd_cmd_send(NAT_AT(snd_stop_queue.slots, i));

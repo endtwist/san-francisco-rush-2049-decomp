@@ -11,7 +11,7 @@
 #include "musyx.h"
 
 
-void pp_synthSetBpm(u32 value, u8 index)
+void synthSetBpm(u32 value, u8 index)
 {
     if (index == 255) {
         index = 8;

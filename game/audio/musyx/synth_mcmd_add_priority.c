@@ -8,7 +8,7 @@
 #include "native/types.h"
 #include "musyx.h"
 
-u8 pp_synth_mcmd_add_priority(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_add_priority(VoiceState *state, MacroCommand *command)
 {
     s32 delta;
     s32 value;
@@ -19,6 +19,6 @@ u8 pp_synth_mcmd_add_priority(VoiceState *state, MacroCommand *command)
     } else {
         value = (s16)(value > 255 ? 255 : value);
     }
-    pp_voiceSetPriority(state, (u8)value);
+    voiceSetPriority(state, (u8)value);
     return 0;
 }

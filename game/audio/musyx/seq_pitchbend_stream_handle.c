@@ -2,7 +2,7 @@
  * seq_pitchbend_stream_handle — MusyX sequencer: plays the pitch wheel
  * streams of the current sequence.
  *
- * Same stream format as pp_seq_modwheel_stream_handle(): each due event adds a
+ * Same stream format as seq_modwheel_stream_handle(): each due event adds a
  * signed change to the track's 14-bit wheel value, which is written to
  * controllers 128 (high 7 bits) and 129 (low 7 bits) of the track's channel.
  *
@@ -12,7 +12,7 @@
 #include "musyx_native.h"
 #include "musyx.h"
 
-void pp_seq_pitchbend_stream_handle(void)
+void seq_pitchbend_stream_handle(void)
 {
     SequenceContext *context = seq.current_context;
     s32 i;
@@ -60,8 +60,8 @@ void pp_seq_pitchbend_stream_handle(void)
                 context->track_pitch_stream[i] = (u8 *)context->track_pitch_stream[i] + 1;
             }
             context->track_pitch_value[i] = (u16)(context->track_pitch_value[i] + change);
-            pp_inpSetMidiCtrl(128, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_pitch_value[i] >> 7));
-            pp_inpSetMidiCtrl(129, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_pitch_value[i] & 0x7F));
+            inpSetMidiCtrl(128, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_pitch_value[i] >> 7));
+            inpSetMidiCtrl(129, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_pitch_value[i] & 0x7F));
         }
     }
 }

@@ -2,7 +2,7 @@
  * snd_cmd_music_fade_handle — handles the music-fade command on the sound thread.
  *
  * Takes the tail node of the free request list (voice_req_free_list), clears its busy byte, unlinks it (voice_req_free_detach), sets its kind to 4,
- * clears its key and sets its value to `value` as a float, then hands it to pp_voice_request_post (a direct call). Sent by sound-thread command 11.
+ * clears its key and sets its value to `value` as a float, then hands it to voice_request_post (a direct call). Sent by sound-thread command 11.
  * The node is a VoiceReq request record (voice_req_free_back makes it from the list's tail word). An empty list is a fault (the original wrote
  * through address 0).
  *
@@ -11,7 +11,7 @@
 #include "native/types.h"
 #include "native/nat_voice.h"
 
-void pp_voice_request_post(VoiceReq *req);
+void voice_request_post(VoiceReq *req);
 
 void pp_snd_cmd_music_fade_handle(s32 value)
 {
@@ -25,5 +25,5 @@ void pp_snd_cmd_music_fade_handle(s32 value)
     node->kind = 4;
     node->key_s32 = NULL;
     node->value = (f32)value;
-    pp_voice_request_post(node);
+    voice_request_post(node);
 }

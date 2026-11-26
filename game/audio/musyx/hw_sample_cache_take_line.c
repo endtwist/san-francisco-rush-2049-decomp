@@ -33,7 +33,7 @@ static void line_append_recent(SampleCacheLine *node)
 
 /* Takes a line: the first node of the free list, or, with the free list empty, the least recently used line (the tail). Either way the node
  * ends up at the recent end of the list. `tag` is not used. */
-SampleCacheLine *pp_hw_sample_cache_take_line(u32 tag)
+SampleCacheLine *hw_sample_cache_take_line(u32 tag)
 {
     (void)tag;
     SampleCacheLine *node;

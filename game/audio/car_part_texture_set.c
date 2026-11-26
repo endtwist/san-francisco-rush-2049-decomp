@@ -24,7 +24,7 @@ static const char *const sheen_texture_names[11] = {
 
 /* Hides (tex == -1) or retextures one part of a car model for the car's player mask. A car outside 0..3 left the mask unset in
  * the original (a stale local); here it is 0. */
-void pp_car_part_texture_set(s16 part, s16 car, s16 tex)
+void car_part_texture_set(s16 part, s16 car, s16 tex)
 {
     CarPartSlot *slot;
     NlTexture *texture;

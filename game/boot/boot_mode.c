@@ -39,7 +39,7 @@ s32 fe_mode_enabled(s32 item);
 
 void pp_visual_objects_update(s32 action);
 void pp_view_frame_quads_create(void);
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 void pp_view_records_reset_all(void);
 void controller_and_player_input_clear(void);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
@@ -292,7 +292,7 @@ static void mode_exit(void)
         RemoveBlit(snd);
         mode_screenobj = NULL;
     }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
     mode_setup = 0;
 }
 

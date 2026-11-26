@@ -17,11 +17,11 @@
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include <string.h>
-s32 pp_voice_is_active(s32 id);
+s32 voice_is_active(s32 id);
 
-SndNode *pp_snd_handle_lookup(s32 h);
-void pp_snd_node_free(SndNode *effect);
-void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
+SndNode *snd_handle_lookup(s32 h);
+void snd_node_free(SndNode *effect);
+void snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 f32 race_vec_normalize(f32 v[3]);
 /* The emitter list is voice_entity_active_list (VoiceEntity: position, range `volume`, near and far gain, the sound handle `tag`), the listener
  * list snd_listener_list (ListenerNode: position a_*, the two basis vectors c_* and d_*); per listener the gain, the side pan and the front pan
@@ -34,9 +34,9 @@ void sound_emitters_spatialize(void)
     emitter = voice_entity_active_list.head;
     while (emitter != NULL) {
         VoiceEntity *next = emitter->next;
-        SndNode *node = pp_snd_handle_lookup(emitter->tag);
-        if (node->state_s32 == 2 && node->msg_count == 0 && node->looped == 0 && pp_voice_is_active(node->voice_link) == 0) {
-            pp_snd_node_free(node);
+        SndNode *node = snd_handle_lookup(emitter->tag);
+        if (node->state_s32 == 2 && node->msg_count == 0 && node->looped == 0 && voice_is_active(node->voice_link) == 0) {
+            snd_node_free(node);
             emitter = next;
             continue;
         }
@@ -109,7 +109,7 @@ void sound_emitters_spatialize(void)
                 pan2 = -one;
             else
                 pan2 = one < f24 ? one : f24;
-            pp_snd_params_set(emitter->tag, gain, pan1, pan2, f28);
+            snd_params_set(emitter->tag, gain, pan1, pan2, f28);
         }
         emitter = next;
     }
