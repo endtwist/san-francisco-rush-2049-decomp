@@ -45,13 +45,6 @@ static inline s32 venue_scene_key(const AnimScene *scene)
 Target *placement_object(u32 i);
 void placement_objects_import(s32 count);
 
-/* The pickup slot `index` of the pool of category 5 (16 slots). */
-#define VENUE_SLOT_N64_SIZE 136u
-static inline VenueSlot *venue_pickup_slot(s32 index)
-{
-    return (VenueSlot *)nat_obj_at(NAT_SID_VenueSlot, nat_map_n64(venue_pool_base.p[5]) + (u32)index * VENUE_SLOT_N64_SIZE);
-}
-
 /* The first object of the level's object list (the head of the used list of the level pool). */
 static inline Target *venue_first_object(void)
 {
@@ -68,8 +61,8 @@ static inline Target *venue_next_object(const Target *node)
 /* The category state records. The pools (venue_pool_base / venue_pool_next, heap memory the venue load allocates) and the static tables
  * (venue_static_state) hold the records of a category venue_stride[category] bytes apart, as the original lays them out: record i of a pool sits at
  * the pool's base plus i times the stride. The model's record type of a category:
- *   2  the motion record of a hit cone / debris: two AngleVec, the angular velocity and the velocity 12 bytes on (the record is reached as its first
- *      AngleVec; debris_object_update and mines_object_hit take the second at venue_record_n64 + 12)
+ *   2  the motion record of a hit cone / debris: two AngleVec, the angular velocity and the velocity 12 bytes on (venue_motion; the record is
+ *      reached as its first AngleVec)
  *   4  VenueSceneRef (placement scene objects)
  *   5  VenueSlot (battle pickup slots: venue_pickup_slot)
  *   6  TargetData (coins: coin_object_update, target_pickup_collect)
@@ -86,7 +79,7 @@ static inline s32 venue_record_sid(s32 category)
 }
 
 /* The original (N64) address of a category record: its pool's base plus its index times the stride, the address the record was made at. A
- * record of a typed category is a native object registered at that address (nat_obj_n64); an untyped one is a view of the pool bytes. */
+ * record of a typed category is a native object registered at that address; an untyped one is a view of the pool bytes. */
 static inline u32 venue_record_n64(const void *record)
 {
     u32 n64 = nat_obj_n64(record);
@@ -101,14 +94,36 @@ static inline u32 venue_record_n64_after(const void *p, s32 category, s32 n)
     return venue_record_n64(p) + (u32)(venue_stride[nat_idx(category, VENUE_CATEGORIES)] * n);
 }
 
-/* `n` category records after `p`, as the typed record of the category: the native object at that address (nat_obj_at; the same object for
- * every call), or for an untyped category the view of its bytes. */
+/* The record of struct `sid` at original address `n64` (the same native object for every call) / the view of the bytes at `n64` (no record). */
+static inline void *venue_object(s32 sid, u32 n64) { return nat_obj_at(sid, n64); }
+static inline void *venue_view(u32 n64) { return nat_map_host(n64); }
+
+/* `n` category records after `p`, as the typed record of the category, or for an untyped category the view of its bytes. */
 static inline void *venue_record_after(const void *p, s32 category, s32 n)
 {
     const u32 n64 = venue_record_n64_after(p, category, n);
     const s32 sid = venue_record_sid(category);
 
-    return sid >= 0 ? nat_obj_at(sid, n64) : nat_map_host(n64);
+    return sid >= 0 ? venue_object(sid, n64) : venue_view(n64);
+}
+
+/* The pool cursor `n` category records after `p`: the bytes there as an address, no record (after the last record they are the next heap block's). */
+static inline void *venue_cursor_after(const void *p, s32 category, s32 n)
+{
+    return venue_view(venue_record_n64_after(p, category, n));
+}
+
+/* Part `part` of the motion record of a category 2 object (`record`, the object's data word): 0 the angular velocity, 1 the velocity. */
+static inline AngleVec *venue_motion(const void *record, s32 part)
+{
+    return (AngleVec *)venue_object(NAT_SID_AngleVec, venue_record_n64(record) + 12u * (u32)nat_idx(part, 2));
+}
+
+/* The pickup slot `index` of the pool of category 5 (16 slots, 136 bytes apart: the original's constant): a VenueSlot record. */
+#define VENUE_SLOT_N64_SIZE 136u
+static inline VenueSlot *venue_pickup_slot(s32 index)
+{
+    return (VenueSlot *)venue_object(NAT_SID_VenueSlot, venue_record_n64(venue_pool_base.p[5]) + (u32)index * VENUE_SLOT_N64_SIZE);
 }
 
 #endif

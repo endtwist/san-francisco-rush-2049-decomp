@@ -50,7 +50,7 @@ static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 cat
                 if (ref->scene->flags & 16)
                     node->flags = (u8)(node->flags & ~8);
             }
-            venue_pool_next.p[c] = nat_map_host(venue_record_n64_after(venue_pool_next.p[c], category, 1));   /* the cursor: an address, no record */
+            venue_pool_next.p[c] = venue_cursor_after(venue_pool_next.p[c], category, 1);
         } else if (category != CATEGORY_NONE) {
             node->data = (TargetData *)venue_record_after(venue_static_state.p[c], category, md->element);
         }

@@ -17,6 +17,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_host.h"
 #include "native/nat_level_obj.h"
+#include "physics/venue_native.h"
 void pp_rotateuv(const f32 *angles, f32 *mat);
 void effect_node_free(EffectNode *node, s32 unlink);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
@@ -38,7 +39,6 @@ void pp_debris_object_update(EffectNode *obj, s16 mode)
     AngleVec *w;
     AngleVec *v;
     f32 angles[3];
-    u32 phys;
 
     if (mode == 0) {
         effect_node_free(obj, 1);
@@ -47,9 +47,8 @@ void pp_debris_object_update(EffectNode *obj, s16 mode)
     if (walk_disable != 0)
         return;
     m = (Target *)obj->link;
-    phys = nat_map_n64(m->data);
-    w = (AngleVec *)nat_obj_at(NAT_SID_AngleVec, phys);
-    v = (AngleVec *)nat_obj_at(NAT_SID_AngleVec, phys + 12);
+    w = venue_motion(m->data, 0);
+    v = venue_motion(m->data, 1);
     v->v[0] = v->v[0] + debris_accel[0] * 0.15f;
     m->soundPos[0] = m->soundPos[0] + (v->v[0] + debris_accel[0] * 0.15f);
     v->v[1] = v->v[1] + debris_accel[1] * 0.15f;
