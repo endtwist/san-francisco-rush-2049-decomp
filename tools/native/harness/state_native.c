@@ -22,6 +22,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_kernel_view.h"
 #include "../../../game/audio/musyx/musyx_os.h"
+#include "../../../game/boot/boot_vi.h"
 
 const int dc_native_identity = 0;
 
@@ -283,6 +284,8 @@ static const DcKQueueAt dc_kqueues[] = {
 };
 #define DC_NKQUEUES (sizeof dc_kqueues / sizeof dc_kqueues[0])
 static int dc_made_q0, dc_made_t0, dc_made_ready;
+static OSViMode dc_vi_custom0[2];          /* the custom VI modes of bv_mode_build (nat_vi.custom; the original's 0x8002EC00 / 0x8002EC50) */
+#define K_VI_CUSTOM_MODE 0x8002EC00u
 static OSMesgQueue *dc_ev_mq0[OS_NUM_EVENTS]; static OSMesg dc_ev_msg0[OS_NUM_EVENTS];
 
 static int was_patched(u32 n64)
@@ -318,6 +321,7 @@ static void prepare_made(void)
     dc_made_t0 = nat_kernel_threads(th, 64);
     dc_made_q0 = nat_kernel_queues(qs, 128);
     for (OSEvent e = 0; e < OS_NUM_EVENTS; e++) nat_kernel_event(e, &dc_ev_mq0[e], &dc_ev_msg0[e]);
+    memcpy(dc_vi_custom0, nat_vi.custom, sizeof dc_vi_custom0);
     dc_made_ready = 1;
 }
 
@@ -365,6 +369,14 @@ static void export_made(u8 *rdram)
         active = a;
     }
     kput(rdram, K_ACTIVEQUEUE, active);
+    for (int k = 0; k < 2; k++) {               /* a custom VI mode the call built: OSViMode, 20 words */
+        const OSViMode *m = &nat_vi.custom[k];
+        if (!memcmp(m, &dc_vi_custom0[k], sizeof *m)) continue;
+        const u32 w[20] = { m->type, m->ctrl, m->width, m->burst, m->v_sync, m->h_sync, m->leap, m->h_start, m->x_scale, m->v_current,
+                            m->field[0].origin, m->field[0].y_scale, m->field[0].v_start, m->field[0].v_burst, m->field[0].v_intr,
+                            m->field[1].origin, m->field[1].y_scale, m->field[1].v_start, m->field[1].v_burst, m->field[1].v_intr };
+        for (int i = 0; i < 20; i++) kput(rdram, K_VI_CUSTOM_MODE + 0x50u * (u32)k + 4u * (u32)i, w[i]);
+    }
     for (OSEvent e = 0; e < OS_NUM_EVENTS; e++) {
         OSMesgQueue *mq;
         OSMesg msg;
