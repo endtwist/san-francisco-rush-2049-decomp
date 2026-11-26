@@ -110,8 +110,13 @@ static OSThread *pick(void)         /* highest priority, then the one that becam
     return best;
 }
 
+/* records-only mode (nat_kernel_records_only; the differential harness): the threads are records of a recorded state that no host thread runs. A message still
+ * wakes a parked record (its state becomes runnable), but nothing is dispatched and no caller blocks: a blocking call that cannot complete answers -1 */
+static int g_records_only;
+
 static int other_runnable(OSThread *me)
 {
+    if (g_records_only) return 0;
     for (int i = 0; i < g_nall; i++)
         if (g_all[i] != me && g_all[i]->state == OS_STATE_RUNNABLE) return 1;
     return 0;
@@ -203,6 +208,7 @@ static void preempt_check(void)
 {
     OSThread *me = g_cur;
     OSThread *h = NULL;
+    if (g_records_only) return;
     if (!me) return;
     for (int i = 0; i < g_nall; i++) {
         OSThread *t = g_all[i];
@@ -803,4 +809,25 @@ int nat_kernel_on_stack(const void *p)
     }
     pthread_mutex_unlock(&g_mu);
     return hit || on_thread_stack(pthread_self(), p);
+}
+
+void nat_kernel_records_only(int on)
+{
+    pthread_mutex_lock(&g_mu);
+    ensure_init();
+    g_records_only = on;
+    pthread_mutex_unlock(&g_mu);
+}
+
+/* a thread record waits on mq (records-only mode): what a thread parked in osRecvMesg on mq looks like */
+void nat_kernel_park_record(OSThread *t, OSMesgQueue *mq)
+{
+    pthread_mutex_lock(&g_mu);
+    ensure_init();
+    reg(t);
+    if (t->queue) { q_remove(&t->queue->mtqueue, t); q_remove(&t->queue->fullqueue, t); }
+    t->state = OS_STATE_WAITING;
+    t->queue = mq;
+    q_push(&mq->mtqueue, t);
+    pthread_mutex_unlock(&g_mu);
 }
