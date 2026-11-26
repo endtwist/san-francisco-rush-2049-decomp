@@ -9,7 +9,8 @@
  * The cartridge is not a native object: the data of resource `type` comes from the resource store (the extracted files). A raw
  * resource is copied (nat_res_fill, nat_res.h); an LZSS or DEFLATE one goes through the decompressor entry points of the boot code
  * (bsp_lzss, bsp_inflate: the lock, the decoder's working variables as the ROM leaves them, the heap work area of the DEFLATE decoder). The MusyX data
- * (nat_res_is_bytes) then gets its native form: the decoded file as a byte buffer that is the home of the block's bytes (nat_res_bytes_attach).
+ * (nat_res_is_bytes) then gets its native form: the decoded file as a byte buffer that is the home of the block's bytes (nat_res_bytes_attach); the sample
+ * records (resource 8) are SampleRecord records, the root sample_records over the block, which the decoded bytes fill field by field.
  *
  * ROM: 0x80097164 (344 bytes)
  */
@@ -44,7 +45,7 @@ void pp_res_load(s32 index)
         if (method == 0) {
             (void)nat_res_fill((int)type, method, (unsigned char *)block, nat_heap_block_size(block));
         } else {
-            if (type >= 6 && type <= 8 && nat_is_attached())
+            if (type >= 6 && type <= 7 && nat_is_attached())
                 nat_exclude_roots(destination, (u32)nat_res_decoded_size((int)type, method));   /* the MusyX banks: byte data of the sound code; the recorded session's members over their words leave the model */
             if (method == 1)
                 (void)bsp_lzss((u32)res_rom_addr[type], block);

@@ -140,7 +140,7 @@ const NlObjs *nat_res_typed_attach(int slot, int res_id, int method, u32 base, u
     }
     nat_res_typed_drop(slot);
     nat_res_typed_forget(base, cap);
-    if (!nat_is_attached() || nl_format_of_id(res_id) != NL_FMT_OBJS || cap == 0) {
+    if (!(nat_is_attached() || nat_res_offline_sink != NULL) || nl_format_of_id(res_id) != NL_FMT_OBJS || cap == 0) {
         return NULL;
     }
     file = (unsigned char *)malloc(cap);
@@ -184,7 +184,7 @@ const NlObjs *nat_res_typed_attach(int slot, int res_id, int method, u32 base, u
 
 int nat_res_is_bytes(int res_id)
 {
-    return (res_id >= NAT_RES_SOUND_GROUPS && res_id <= NAT_RES_SAMPLE_RECORDS) || (res_id >= NAT_RES_SONG_FIRST && res_id < NAT_RES_SONG_FIRST + NAT_RES_SONGS);
+    return (res_id >= NAT_RES_SOUND_GROUPS && res_id <= NAT_RES_SOUND_POOL) || (res_id >= NAT_RES_SONG_FIRST && res_id < NAT_RES_SONG_FIRST + NAT_RES_SONGS);
 }
 
 const u8 *nat_res_bytes_attach(int slot, int res_id, int method, u32 base, u32 cap)
@@ -198,7 +198,7 @@ const u8 *nat_res_bytes_attach(int slot, int res_id, int method, u32 base, u32 c
     }
     nat_res_typed_drop(slot);
     nat_res_typed_forget(base, cap);
-    if (!nat_is_attached() || !nat_res_is_bytes(res_id) || cap == 0) {
+    if (!(nat_is_attached() || nat_res_offline_sink != NULL) || !nat_res_is_bytes(res_id) || cap == 0) {
         return NULL;
     }
     bytes = (u8 *)malloc(cap);

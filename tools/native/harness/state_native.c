@@ -21,6 +21,7 @@
 #include "native/nat_queues.h"
 #include "native/nat_bounds.h"
 #include "native/nat_kernel_view.h"
+#include "../../../game/audio/musyx/musyx_os.h"
 
 const int dc_native_identity = 0;
 
@@ -131,7 +132,9 @@ static OSMesgQueue *dc_audio_reply_queue(void)
         nat_queue_create(NAT_Q_AUDIO_REPLY);
     return q;
 }
-static DcLock dc_locks[] = { { 0x801497D0u, nat_si_queue }, { 0x801497A8u, nat_input_lock }, { 0x80152750u, dc_audio_reply_queue }, { 0x80142728u, nat_snd_lock } };
+/* the heap lock too: made at its first take natively (nat_host.c), at boot in the original; made here, its creation is no switch point of the call */
+static DcLock dc_locks[] = { { 0x801497D0u, nat_si_queue }, { 0x801497A8u, nat_input_lock }, { 0x80152750u, dc_audio_reply_queue }, { 0x80142728u, nat_snd_lock },
+                             { 0x80152770u, nat_heap_lock } };
 #define DC_NLOCKS (sizeof dc_locks / sizeof dc_locks[0])
 static void dc_img_wr32(u8 *rdram, u32 n64, u32 v)
 {
@@ -167,6 +170,10 @@ static u32 word_of_msg(OSMesg m) { return (uintptr_t)m <= 0xFFFFFFFFu ? (u32)(ui
 static void prepare_kernel(const u32 *w, u32 n)
 {
     u32 v;
+    /* the threads a case makes (audio_init's DMA and audio threads, hwInit's AI thread, bg_gfx_init's sound command thread) are records that no host thread
+     * runs: what the original's other threads wrote while the call waited is the case's switch events, applied at the same switch points; a thread the
+     * native kernel ran as well would write it twice (a scheduler client linked by the native audio thread, beside the recorded link) */
+    nat_kernel_records_only(1);
     for (unsigned i = 0; i < DC_NKQ; i++) {
         DcKQueue *k = &dc_kq[i];
         OSMesgQueue *q = nat_queue((NatQueueId)k->id);
@@ -234,10 +241,137 @@ static void export_kernel(u8 *rdram)
     }
 }
 
+/* ---- kernel objects the call makes ---------------------------------------------------------------------------------------------------------
+ * A function that starts a subsystem (audio_init, sndInit's hwInit, bg_gfx_init, game_late_init) makes message queues and threads and sets event messages;
+ * natively these are host objects of the platform (nat_platform.c), in the original OSMesgQueue / OSThread records and the event table in the image. The
+ * export writes the records of the objects made during the call in the original's layouts, as the reference stores them (game/core/os_shim.c
+ * osCreateMesgQueue: the two thread lists at __osThreadTail, validCount, first, msgCount, msg; boot/boot_os.c k_create_thread of the reference: id,
+ * priority, the active list, the context's pc, sp, ra, sr, rcp and fpcsr; the state; osSetEventMesg: the queue and message of the event), at the addresses
+ * the original gives them (the table of tools/playable/kernel_image.c). A word another thread of the recording wrote later (a switch event: the started
+ * thread parked, state 8) is left as the event put it. */
+#define K_THREAD_TAIL 0x8002C3D0u
+#define K_ACTIVEQUEUE 0x8002C3DCu
+#define K_EVENT_TAB 0x80036710u
+typedef struct { NatThreadId id; u32 n64, entry, sp; } DcKThread;    /* sp: the stack top the original passes (0: hw_ai_thread_stack + 1024) */
+static const DcKThread dc_kthreads[] = {
+    { NAT_T_DMA, 0x80035260u, 0x8008AC74u, 0x80033EA0u },          /* audio_init: dma_thread_main */
+    { NAT_T_AUDIO, 0x800350B0u, 0x8008AA40u, 0x8002F660u },        /* audio_init: audio_thread_main */
+    { NAT_T_AI, 0x80038040u, 0x80010A40u, 0 },                     /* hw_ai_init: hw_ai_thread, on the 1 KB block it allocates */
+};
+#define DC_NKTHREADS (sizeof dc_kthreads / sizeof dc_kthreads[0])
+typedef struct { OSMesgQueue *(*get)(void); u32 n64, buf; } DcKQueueAt;
+static OSMesgQueue *kq_audio_reply(void) { return nat_queue(NAT_Q_AUDIO_REPLY); }
+static OSMesgQueue *kq_dma(void) { return nat_queue(NAT_Q_DMA); }
+static OSMesgQueue *kq_audio_client(void) { return nat_queue(NAT_Q_AUDIO_CLIENT); }
+static OSMesgQueue *kq_ai_event(void) { return nat_queue(NAT_Q_AI_EVENT); }
+static OSMesgQueue *kq_snd_cmd(void) { return nat_queue(NAT_Q_SND_CMD); }
+static OSMesgQueue *kq_hw_lock(void) { return &hw_lock_queue; }
+static OSMesgQueue *kq_hw_dma(void) { return &hw_dma_queue; }
+static OSMesgQueue *kq_decomp(void) { return boot_spine_decomp_lock_object(); }
+static const DcKQueueAt dc_kqueues[] = {
+    { kq_audio_reply, 0x80152750u, 0x8015276Cu }, { kq_dma, 0x80153E68u, 0x80153EF0u }, { kq_audio_client, 0x80152788u, 0x801527A8u },
+    { kq_ai_event, 0x800381F8u, 0x80038210u }, { kq_snd_cmd, 0x801427A8u, 0x80142B70u }, { kq_hw_lock, 0x80038368u, 0x80038380u },
+    { kq_hw_dma, 0x800382B0u, 0x800382C8u }, { kq_decomp, 0x8002F190u, 0x8002F1A8u },
+};
+#define DC_NKQUEUES (sizeof dc_kqueues / sizeof dc_kqueues[0])
+static int dc_made_q0, dc_made_t0, dc_made_ready;
+static OSMesgQueue *dc_ev_mq0[OS_NUM_EVENTS]; static OSMesg dc_ev_msg0[OS_NUM_EVENTS];
+
+static int was_patched(u32 n64)
+{
+    u32 a = n64 & 0x1FFFFFFCu;
+    for (unsigned i = 0; i < npatched; i++) if (patched[i] == a) return 1;
+    return 0;
+}
+static void kput(u8 *rdram, u32 n64, u32 v) { if (!was_patched(n64)) img_put(rdram, n64, v); }
+static void kput16(u8 *rdram, u32 n64, u16 v)
+{
+    if (was_patched(n64)) return;
+    u8 *b = rdram + (n64 & 0x1FFFFFFFu);
+    b[0] = (u8)(v >> 8); b[1] = (u8)v;
+}
+static u32 kq_addr(const OSMesgQueue *q, u32 *buf)
+{
+    for (unsigned i = 0; i < DC_NKQUEUES; i++) if (dc_kqueues[i].get() == q) { if (buf) *buf = dc_kqueues[i].buf; return dc_kqueues[i].n64; }
+    return 0;
+}
+static u32 kmsg_word(OSMesg m)
+{
+    u32 a;
+    if ((uintptr_t)m <= 0xFFFFFFFFu) return (u32)(uintptr_t)m;
+    if ((a = kq_addr((const OSMesgQueue *)m, NULL)) != 0) return a;
+    return nat_map_n64(m);
+}
+
+static void prepare_made(void)
+{
+    OSThread *th[64];
+    OSMesgQueue *qs[128];
+    dc_made_t0 = nat_kernel_threads(th, 64);
+    dc_made_q0 = nat_kernel_queues(qs, 128);
+    for (OSEvent e = 0; e < OS_NUM_EVENTS; e++) nat_kernel_event(e, &dc_ev_mq0[e], &dc_ev_msg0[e]);
+    dc_made_ready = 1;
+}
+
+static void export_made(u8 *rdram)
+{
+    OSThread *th[64];
+    OSMesgQueue *qs[128];
+    int nt = nat_kernel_threads(th, 64), nq = nat_kernel_queues(qs, 128);
+    u32 active = img_word(rdram, K_ACTIVEQUEUE);
+
+    if (!dc_made_ready) return;          /* the round trip of the import (before the call is prepared) */
+    for (int i = dc_made_q0; i < nq; i++) {
+        const OSMesgQueue *q = qs[i];
+        u32 buf, a = kq_addr(q, &buf);
+        if (!a) continue;
+        kput(rdram, a + 0x00, K_THREAD_TAIL);
+        kput(rdram, a + 0x04, K_THREAD_TAIL);
+        kput(rdram, a + 0x08, (u32)q->validCount);
+        kput(rdram, a + 0x0C, (u32)q->first);
+        kput(rdram, a + 0x10, (u32)q->msgCount);
+        kput(rdram, a + 0x14, buf);
+        for (int32_t m = 0; m < q->msgCount; m++) if (q->msg[m]) kput(rdram, buf + 4u * (u32)m, kmsg_word(q->msg[m]));     /* a slot a send wrote */
+    }
+    for (int i = dc_made_t0; i < nt; i++) {
+        const OSThread *t = th[i];
+        const DcKThread *k = NULL;
+        for (unsigned j = 0; j < DC_NKTHREADS; j++) if (nat_thread(dc_kthreads[j].id) == t) k = &dc_kthreads[j];
+        if (!k) continue;
+        u32 a = k->n64, sp = k->sp ? k->sp : hw_ai_thread_stack + 1024u;
+        kput(rdram, a + 0x00, 0);
+        kput(rdram, a + 0x04, (u32)t->priority);
+        kput(rdram, a + 0x08, 0);
+        kput(rdram, a + 0x0C, active);
+        kput16(rdram, a + 0x10, t->state);
+        kput16(rdram, a + 0x12, 0);
+        kput(rdram, a + 0x14, (u32)t->id);
+        kput(rdram, a + 0x18, 0);
+        kput(rdram, a + 0x38, 0); kput(rdram, a + 0x3C, 0);                 /* a0: the argument, NULL for these threads */
+        kput(rdram, a + 0xF0, ((s32)sp >> 31) - (sp < 16u)); kput(rdram, a + 0xF4, sp - 16u);
+        kput(rdram, a + 0x100, 0xFFFFFFFFu); kput(rdram, a + 0x104, 0x8000D298u);   /* ra: __osCleanupThread */
+        kput(rdram, a + 0x118, 0xFF03u);
+        kput(rdram, a + 0x11C, k->entry);
+        kput(rdram, a + 0x128, 0x3Fu);
+        kput(rdram, a + 0x12C, 0x01000800u);
+        active = a;
+    }
+    kput(rdram, K_ACTIVEQUEUE, active);
+    for (OSEvent e = 0; e < OS_NUM_EVENTS; e++) {
+        OSMesgQueue *mq;
+        OSMesg msg;
+        nat_kernel_event(e, &mq, &msg);
+        if (mq == dc_ev_mq0[e] && msg == dc_ev_msg0[e]) continue;
+        kput(rdram, K_EVENT_TAB + 8u * e, mq ? kq_addr(mq, NULL) : 0);
+        kput(rdram, K_EVENT_TAB + 8u * e + 4, kmsg_word(msg));
+    }
+}
+
 void dc_native_import(const u8 *rdram, const u8 *scratch)
 {
     npatched = 0;
     g_np = 0;
+    dc_made_ready = 0;
     nat_import(rdram);
     nat_scratch_import(scratch);
     snd_queue_import(rdram);
@@ -276,6 +410,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
         if (q->first != l->first) dc_img_wr32(rdram, l->n64 + 0xC, (u32)q->first);
     }
     export_kernel(rdram);
+    export_made(rdram);
     if (dc_export_hook) dc_export_hook(rdram);
 }
 
@@ -394,8 +529,12 @@ static void prepare_locks(const u32 *w, u32 n)
 {
     for (unsigned i = 0; i < DC_NLOCKS; i++) {
         DcLock *l = &dc_locks[i];
-        OSMesgQueue *q = l->get();
+        OSMesgQueue *q;
+        u32 count;
 
+        l->snap = 0;
+        if (entry_word(w, n, l->n64 + 0x10, &count) && count == 0) continue;     /* the case's image has no such queue yet (audio_init makes the audio reply queue) */
+        q = l->get();
         for (u32 k = 0; k < n; k++) {
             u32 a = w[3 * k] & 0x1FFFFFFCu, v = w[3 * k + 1];
 
@@ -413,6 +552,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     u32 *t;
     prepare_locks(w, n);
     prepare_kernel(w, n);
+    prepare_made();
     t = (u32 *)malloc((n ? n : 1) * sizeof *t);
     for (u32 i = 0; i < n; i++) t[i] = w[3 * i] & ~3u;
     qsort(t, n, sizeof *t, cmp_u32);

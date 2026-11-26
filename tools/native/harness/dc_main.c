@@ -410,6 +410,8 @@ void dc_switch_point(u32 sw)
     }
 }
 __attribute__((weak)) void (*nat_switch_hook)(uint32_t sw);       /* the native kernel's switch points (game/native/nat_platform.c) */
+__attribute__((weak)) int gc_res_open(const char *dir);           /* game/core/core.c: the resources folder */
+__attribute__((weak)) int gc_res_is_open(void);
 
 /* the trampoline of an answered callee: the recorded result into the saved result registers (integer pair, then the first float register) */
 void dc_stub_result(u64 *iregs, u64 *fregs)
@@ -897,7 +899,7 @@ static int run_case_f(const DCase *c)
         u32 p = c->w[3 * i], want = c->w[3 * i + 2], got = peek_word(gc_rdram, pp_scratch, p);
         if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp) continue;   /* the call's own frame and its callees' frames: recorded as input only */
         if (p >= GC_RDRAM_SIZE && 0x80000000u + p >= c->entry_sp && 0x80000000u + p < c->entry_sp + 16u) continue;   /* the o32 home slots of a0..a3: the callee's own spill area (the original may save its register arguments there; native code has no registers) */
-        if (got != want && shown++ < 6) fail("word 0x%08X = %08X, recorded %08X (entry %08X)", 0x80000000u | p, got, want, c->w[3 * i + 1]);
+        if (got != want && shown++ < (getenv("DC_SHOW") ? atoi(getenv("DC_SHOW")) : 6)) fail("word 0x%08X = %08X, recorded %08X (entry %08X)", 0x80000000u | p, got, want, c->w[3 * i + 1]);   /* DC_SHOW=N: the first N differing words */
     }
     /* words outside the recorded set must be as they were */
     u8 *mark = calloc((GC_RDRAM_SIZE + PP_SCRATCH_SIZE) >> 5, 1);
@@ -907,7 +909,7 @@ static int run_case_f(const DCase *c)
         if (mark[p >> 5] & (1u << ((p >> 2) & 7))) continue;
         if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp + 16u) continue;      /* the function's own emulated frame and the o32 home slots of a0..a3 */
         u32 was = peek_word(g_prer, g_pres, p), now = peek_word(gc_rdram, pp_scratch, p);
-        if (was != now && stray++ < 4) fail("stray write 0x%08X: %08X -> %08X (the original never touched it)", 0x80000000u | p, was, now);
+        if (was != now && stray++ < (getenv("DC_SHOW") ? atoi(getenv("DC_SHOW")) : 4)) fail("stray write 0x%08X: %08X -> %08X (the original never touched it)", 0x80000000u | p, was, now);
     }
     free(mark);
     return failed;
@@ -1311,6 +1313,9 @@ int main(int argc, char **argv)
     if (!g_info) { fprintf(stderr, "dc: no registry entry for 0x%08X in this build\n", want); return 2; }
     for (int i = 0; i < nfiles; i++) if (load_file(files[i], want) < 0) return 2;
     gc_rdram_init(); pp_rt_init();
+    /* the resources folder ($RUSH_RESOURCES) that the loaders of a callee running for real read (the language strings race_load_slots_reset loads, a
+     * resource request): the game opens it at its first cartridge read (core/pi_map.c), the harness makes none */
+    if (gc_res_open && gc_res_is_open && !gc_res_is_open() && getenv("RUSH_RESOURCES")) gc_res_open(getenv("RUSH_RESOURCES"));
     pp_spin_hook = dc_spin_hook;
     nat_switch_hook = dc_switch_point;
     g_prer = malloc(GC_RDRAM_SIZE); g_pres = malloc(PP_SCRATCH_SIZE);

@@ -11,16 +11,40 @@
 #define DC_TEXT_H
 #include "dc_font.h"
 #include "dc_tex_banks.h"
+#include "native/nat_res.h"
 #include <stdlib.h>
 
 int gc_res_open(const char *dir);      /* game/core/core.c */
 int gc_res_is_open(void);
 
-/* the resources folder the font loader reads ($RUSH_RESOURCES), opened once: a screen callback's first frame loads its font (text_font_set) */
+/* the cartridge bytes a loader puts into a block, at the block's address in the image the native state is exported over (native/nat_res.h nat_res_offline_sink):
+ * the words of the block that no member holds are the image's, as on the attached state they are the residue's */
+static void dc_res_offline_sink(const void *dst, const void *src, u32 n)
+{
+    u32 n64 = nat_map_n64(dst);
+    const u8 *b = (const u8 *)src;
+    u32 a = n64 & ~3u;
+
+    for (; a < n64 + n; a += 4) {       /* through the state's word writes (nat_patch_words): what the native code reads back (a member or object that stands on the block, the snapshot) */
+        u32 w = nat_peek_u32(a), ph = a & 0x1FFFFFFFu;
+        int k;
+
+        for (k = 0; k < 4; k++)
+            if (a + (u32)k >= n64 && a + (u32)k < n64 + n)
+                w = (w & ~(0xFFu << (24 - 8 * k))) | ((u32)b[a + (u32)k - n64] << (24 - 8 * k));
+        nat_patch_words(&ph, &w, 1);
+    }
+    if (n64 >= 0x80000000u && n64 < 0x80000000u + GC_RDRAM_SIZE && n <= 0x80000000u + GC_RDRAM_SIZE - n64)
+        memcpy(pp_p(n64, n), src, n);   /* and the image the state is exported over: the bytes no member holds keep these */
+}
+
+/* the resources folder the font loader reads ($RUSH_RESOURCES), opened once: a screen callback's first frame loads its font (text_font_set), which runs the
+ * resource loader for real: its typed records (nat_res_typed_attach) are made from the resources folder, its bytes go to the image (dc_res_offline_sink) */
 static inline void dc_text_resources_open(void)
 {
     if (!gc_res_is_open())
         gc_res_open(getenv("RUSH_RESOURCES") != NULL ? getenv("RUSH_RESOURCES") : ".");
+    nat_res_offline_sink = dc_res_offline_sink;
 }
 
 static inline void dc_text_prepare(void)

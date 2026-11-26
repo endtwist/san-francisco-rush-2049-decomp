@@ -22,14 +22,14 @@
 /* The loader's OBJS container of slot `slot` made from resource `res_id` (decoded by `method`) at block address `base` (`cap` bytes); NULL when the run holds no
  * file store (a test state) or the resource is no OBJS container, or the file does not load. */
 const NlObjs *nat_res_typed_attach(int slot, int res_id, int method, u32 base, u32 cap, u32 flags, int mirror, int first);
-/* Byte resources: the MusyX data (the sound groups, the resource pool and the sample records that audio_init loads as resources 6, 7 and 8, and song n,
- * resource n + 10, that music_start loads). The sound code walks them by offsets from the first byte (big-endian fields), so the native form of such a
+/* Byte resources: the MusyX data (the sound groups and the resource pool that audio_init loads as resources 6 and 7, and song n, resource n + 10, that
+ * music_start loads). The sound code walks them by offsets from the first byte (big-endian fields), so the native form of such a
  * resource is the decoded file itself: nat_res_bytes_attach decodes it into a buffer of its own and makes that buffer the home of the block's bytes at
  * `base` (an address of the block reads the buffer, a pointer into it maps back to the address). NULL when the run holds no file store (a test state), the
  * resource is no byte resource, or the file does not decode. The buffer goes with the slot's other objects (nat_res_typed_drop / _forget / _reset). */
 #define NAT_RES_SOUND_GROUPS 6
 #define NAT_RES_SOUND_POOL 7
-#define NAT_RES_SAMPLE_RECORDS 8
+#define NAT_RES_SAMPLE_RECORDS 8         /* not a byte resource: SampleRecord records (the root sample_records), which the sound code reads and writes by field */
 #define NAT_RES_SONG_FIRST 10
 #define NAT_RES_SONGS 12
 int nat_res_is_bytes(int res_id);

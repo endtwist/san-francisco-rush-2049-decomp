@@ -14,6 +14,7 @@
  */
 #include "musyx_hooks.h"
 #include "native/types.h"
+#include "native/nat.h"
 #include "musyx_native.h"
 #include "musyx.h"
 
@@ -36,6 +37,9 @@ void pp_hw_dma_init(u16 count, u32 frequency, u8 mode)
     dma_work_size = size;
     hw_dma_block = mx_alloc((u32)(hw.dma_slot_count * 2) * 12u, 0);      /* the heap block the original takes (its place in the heap stays); the requests are the host array */
     pi_requests = (PiRequest *)calloc((size_t)hw.dma_slot_count * 2, sizeof *pi_requests);
+    /* the requests stand where the original keeps them, in its heap block: a pointer to a request names the block's record (the root pi_requests, 0x8003802C,
+     * holds the block's address; hw_dma_list_reset takes the cache hint from it) */
+    nat_foreign_add(hw_dma_block, (u32)(hw.dma_slot_count * 2) * 12u, pi_requests, (u32)(hw.dma_slot_count * 2) * (u32)sizeof *pi_requests, 12u, (u32)sizeof *pi_requests, "map");
     osCreateMesgQueue(&hw_dma_queue, hw_dma_done, 1);
     hw.dma_busy = 0;
     pp_hw_codebook_cache_init((s32)hw.dma_slot_count);
