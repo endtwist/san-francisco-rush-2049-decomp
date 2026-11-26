@@ -436,11 +436,63 @@ static void install_callback_stubs(void)
     nat_callbacks_override_set(dc_callback_override, dc_callback_addr_override);
 }
 
+/* DC_REF_REAL_CALLEES=1 (the reference run of tools/native/targeted/seed_cases.py): every callee runs for real, from the reference ports linked into the
+ * build (dc.py links the port of every callee, and of every callee those make, until none is missing), so the record the reference writes holds the
+ * callee results and writes the real callees give for the case's inputs; the callee log of the seed is not consulted. A call that has no port linked is
+ * printed as `REFREAL-MISSING 0xADDR` (dc.py adds the port and runs again) and fails the case. DC_REF_LOG_ANSWER=ADDR,..: callees that have no reference
+ * port at all; their call is answered from the next entry of the seed's log with that address, as before, and dc.py reports them. */
+static int g_ref_real, g_real_depth;
+static u32 g_real_top;          /* the callee of the function under test that is running for real (0: none), for the message of a fault inside it */
+static u32 g_logans[64]; static int g_nlogans;
+static int is_logans(u32 a) { for (int i = 0; i < g_nlogans; i++) if (g_logans[i] == a) return 1; return 0; }
+/* the host shim table of the reference (runtime/shims/shims.c: the OS, libultra and libc functions the reference has no port of; production reaches them through
+ * pp_unported_call). Linked into the reference build of DC_REF_REAL_CALLEES; the layout is PPShim of runtime/shims/pp_shims.h. */
+typedef struct { u32 addr; const char *name, *identity; char klass; const PPPortInfo *info; PPRet (*vfn)(int, const char *, const PPArg *); } DcShim;
+extern const DcShim *pp_shim_lookup(u32 addr) __attribute__((weak));
+static PPRet ref_real_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args, int *handled)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    const PPPortInfo *p = dc_find(addr);
+    *handled = 1;
+    if (p) {
+        if (!g_real_depth) g_real_top = addr;
+        g_real_depth++; pp_call_nargs = n; r = pp_run_port(p, args); g_real_depth--;
+        if (!g_real_depth) g_real_top = 0;
+        return r;
+    }
+    const DcShim *sh = pp_shim_lookup ? pp_shim_lookup(addr) : NULL;
+    if (sh && (sh->vfn || sh->info)) {
+        static u32 said[64]; static int nsaid; int k;
+        for (k = 0; k < nsaid && said[k] != addr; k++) {}
+        if (k == nsaid && nsaid < 64) { said[nsaid++] = addr; printf("REFREAL-SHIM 0x%08X %s %c\n", addr, sh->name, sh->klass); fflush(stdout); }
+        if (!g_real_depth) g_real_top = addr;
+        g_real_depth++; pp_call_nargs = n;
+        r = sh->vfn ? sh->vfn(n, sig, args) : pp_run_port(sh->info, args);
+        g_real_depth--;
+        if (!g_real_depth) g_real_top = 0;
+        return r;
+    }
+    if (g_real_depth == 0 && is_logans(addr)) {      /* no reference port: the seed's log answers it */
+        while (next_kid < cur->nk && cur->kid[next_kid].addr != addr) next_kid++;
+        if (next_kid >= cur->nk) { fail("call 0x%08X %s (no reference port): the seed's log has no call of it left", addr, label ? label : "?"); return r; }
+        *handled = 0;
+        return r;
+    }
+    printf("REFREAL-MISSING 0x%08X %s\n", addr, label ? label : "?"); fflush(stdout);
+    fail("%s registry call 0x%08X %s: the reference build has no port for it", g_real_depth ? "a real callee's" : "the", addr, label ? label : "?");
+    return r;
+}
+
 /* the harness's pp_unported_call: every call the function under test makes lands here (pp_prefer_ports = 0) */
 PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args)
 {
     PPRet r; memset(&r, 0, sizeof r);
     (void)sig;
+    if (g_perturb_run && g_ref_real) {
+        int handled;
+        r = ref_real_call(addr, sig, label, n, args, &handled);
+        if (handled) return r;
+    }
     if (g_perturb_run && is_inl(addr)) {      /* the reference runs the callee for real, as the native code does: its result follows the variant's inputs */
         const PPArg *aa = args;
         const PPPortInfo *pi = dc_find(addr);
@@ -592,7 +644,7 @@ static DCase *case_with_callee_reads(const DCase *c)
 static int run_case_f(const DCase *c)
 {
     if (!g_perturb_run && !getenv("DC_NO_CALLEE_READS")) c = case_with_callee_reads(c);
-    cur = c; next_kid = 0; g_callee_depth = 0; nwhy = 0; why[0] = 0; failed = 0;
+    cur = c; next_kid = 0; g_callee_depth = 0; g_real_depth = 0; g_real_top = 0; nwhy = 0; why[0] = 0; failed = 0;
     memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
     for (u32 i = 0; i < c->nw; i++) poke_word(gc_rdram, pp_scratch, c->w[3 * i], c->w[3 * i + 1]);
@@ -629,7 +681,12 @@ static int run_case_f(const DCase *c)
     jmp_buf jb;
     pp_fault_jmp = &jb;
     PPRet r; memset(&r, 0, sizeof r);
-    if (setjmp(jb)) { pp_fault_jmp = NULL; pp_port_reset(); fail("fault: %s", pp_fault_msg); return 1; }
+    if (setjmp(jb)) {
+        pp_fault_jmp = NULL; pp_port_reset();
+        if (g_real_top) fail("fault: %s, inside the callee 0x%08X (running for real)", pp_fault_msg, g_real_top);
+        else fail("fault: %s", pp_fault_msg);
+        return 1;
+    }
     pp_call_nargs = (int)c->nargs;
     volatile int parked = 0;
     jmp_buf pk;
@@ -642,8 +699,8 @@ static int run_case_f(const DCase *c)
     if (!dc_native_identity) dc_native_export_final(gc_rdram, pp_scratch);
 
     skip_direct(0);
-    if (g_perturb_run) {          /* the reference's own result is what gets recorded; only the callee log must have held */
-        if (next_kid != c->nk) fail("made %u of %u recorded calls", next_kid, c->nk);
+    if (g_perturb_run) {          /* the reference's own result is what gets recorded; only the callee log must have held (not with real callees: the reference's calls are the log) */
+        if (next_kid != c->nk && !g_ref_real) fail("made %u of %u recorded calls", next_kid, c->nk);
         return failed;
     }
     /* return value */
@@ -925,6 +982,36 @@ static void log_variant(int made, const DCase *c, const DCase *v, int n)
     fclose(f);
 }
 
+/* DC_COV_OUT=FILE (tools/native/targeted/seed_cases.py --regen, a build whose source under test has clang coverage counters): after each reference run,
+ * one line `<case file>:<index> <failed> <path> <why>` is appended to FILE, where <path> is the set of the counters that ran (region by region, every
+ * instrumented function in its order in the build, those whose name hash is in DC_COV_EXCLUDE left out: callees in the same file). Two runs of one case
+ * took the same path through the code under test when their <path> strings are equal. */
+typedef struct { u64 name_ref, func_hash; intptr_t counters, bitmap, fn, values; u32 ncounters; u16 nvsites[2]; u32 nbitmap; } DcProfData;
+extern const char *__llvm_profile_begin_data(void) __attribute__((weak));
+extern const char *__llvm_profile_end_data(void) __attribute__((weak));
+static void cov_record(const DCase *c, int bad)
+{
+    const char *out = getenv("DC_COV_OUT");
+    if (!out) return;
+    FILE *f = fopen(out, "a");
+    if (!f) return;
+    fprintf(f, "%s:%d\t%d\t", c->file, c->idx, bad);
+    if (!__llvm_profile_begin_data) fprintf(f, "nocov");
+    else {
+        const char *ex = getenv("DC_COV_EXCLUDE");
+        for (const DcProfData *d = (const DcProfData *)__llvm_profile_begin_data(); (const char *)d < __llvm_profile_end_data(); d++) {
+            char hx[20]; snprintf(hx, sizeof hx, "%016llx", (unsigned long long)d->name_ref);
+            if (ex && strstr(ex, hx)) continue;
+            const u64 *cn = (const u64 *)((const char *)d + d->counters);
+            fprintf(f, "%s:", hx);
+            for (u32 i = 0; i < d->ncounters; i++) fputc(cn[i] ? '1' : '0', f);
+            fputc(';', f);
+        }
+    }
+    fprintf(f, "\t%s\n", bad ? why : "");
+    fclose(f);
+}
+
 static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 want)
 {
     if (!outdir) { fprintf(stderr, "dc: --perturb needs --perturb-out DIR\n"); return 2; }
@@ -937,6 +1024,12 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
     char fnh[16]; snprintf(fnh, sizeof fnh, "%08X", want); setenv("PP_CALLREC_FN", fnh, 1);
     setenv("PP_CALLREC_MAX", "1000000", 1);
     g_perturb_run = 1;
+    g_ref_real = getenv("DC_REF_REAL_CALLEES") != NULL;
+    for (const char *s = getenv("DC_REF_LOG_ANSWER"); s && *s && g_nlogans < 64; ) {
+        char *e; g_logans[g_nlogans++] = (u32)strtoul(s, &e, 16);
+        if (*e != ',') break;
+        s = e + 1;
+    }
     int made = 0, tried = 0, ran = 0;
     for (int i = 0; i < g_ncases; i++) {
         DCase *c = &g_cases[i];
@@ -945,7 +1038,8 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
         if (isdup) continue;
         if (maxcases && ran >= maxcases) break;
         ran++;
-        for (int n = getenv("DC_PERTURB_SELF") ? -1 : 0; n < k + g_nvgroups; n++) {
+        int ngroups = getenv("DC_PERTURB_EXACT") ? 0 : g_nvgroups;      /* DC_PERTURB_EXACT: the case itself only (no `dc-vary:` groups either) */
+        for (int n = getenv("DC_PERTURB_SELF") ? -1 : 0; n < k + ngroups; n++) {
             if (ftell(of) > (32L << 20)) break;         /* a function with big touched sets: the first 32 MB of variants */
             DCase v;
             if (n < 0) {          /* DC_PERTURB_SELF=1: the case itself is run on the reference first (seeds of targeted/synth.py: their exit words are unknown) */
@@ -958,6 +1052,7 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
                 signal(SIGALRM, on_alarm); alarm((unsigned)secs);
                 int fd = open(getenv("DC_PERTURB_DEBUG") ? "/dev/stderr" : "/dev/null", 1); dup2(fd, 3);       /* DC_PERTURB_DEBUG=1: why a variant was dropped */
                 int bad = run_case(&v);
+                cov_record(c, bad);
                 if (bad && getenv("DC_PERTURB_DEBUG")) fprintf(stderr, "DROP variant %d of case %d: %s\n", n, i, why);
                 if (bad && getenv("DC_PERTURB_WHY")) fprintf(stderr, "variant %d bad=%d: %s\n", n, bad, why);   /* why a variant was dropped (debugging a function with no valid variants) */
                 /* A write through a null-derived address (the exception vector page, 0x80000000..0x800003FF: g_cache_exception_vector) that the
