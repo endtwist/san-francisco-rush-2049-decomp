@@ -5,10 +5,10 @@
   "lit": 19
  },
  "prod": {
-  "bridge": 1017,
-  "lit": 372,
+  "bridge": 1009,
+  "lit": 371,
   "macrocall": 90,
-  "image": 78,
+  "image": 71,
   "addr": 168,
   "dispatch": 11
  },
@@ -24,16 +24,20 @@
   "macrocall": 6
  },
  "header": {
-  "image": 47,
-  "lit": 724,
+  "image": 44,
+  "lit": 720,
   "addr": 191,
-  "bridge": 300,
+  "bridge": 260,
   "dispatch": 18,
   "macrocall": 8
  },
  "generated": {
   "lit": 1948,
-  "bridge": 16
+  "bridge": 1
+ },
+ "allowlisted": {
+  "image": 9,
+  "bridge": 1
  },
  "runtime-other": {
   "lit": 13,

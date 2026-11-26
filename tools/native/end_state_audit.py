@@ -14,10 +14,13 @@ Categories (each hit = one line):
   name     placeholder identifiers (unk_, arr_, hex-suffixed, address-named, an offset glued on, size-named model types)
   goto     goto statements
   image    reads of a whole emulated memory image
+A hit inside a function that tools/native/bridge_allowlist.tsv lists (the serializer and export path that only the tests, the G-ram adapter and the
+diffcheck harness call; each row gives its evidence) is counted in the class `allowlisted`, not in its file's class.
 """
 import os, re, sys, collections, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from placeholder_names import extra_placeholder   # the glued-offset and size-named forms (command00, HeapRecord12864)
+import bridge_allowlist                            # the functions off the production path that may keep address knowledge (bridge_allowlist.tsv)
 IDENT = re.compile(r'\b[A-Za-z_]\w*\b')
 
 ROOT = None
@@ -103,13 +106,17 @@ def main():
     tot = collections.Counter(); byk = collections.defaultdict(collections.Counter)
     bydir = collections.defaultdict(collections.Counter); files = collections.defaultdict(set)
     generated = GENERATED
+    allow = bridge_allowlist.load(ROOT)
     for dp, dn, fn in os.walk(G):
         for f in fn:
             if not f.endswith(('.c', '.h')): continue
             p = os.path.join(dp, f); rel = os.path.relpath(p, ROOT)
-            k = 'generated' if rel in generated else klass(rel)
-            for line in open(p, errors='replace'):
+            k0 = 'generated' if rel in generated else klass(rel)
+            al = allow.get(rel)
+            scopes = bridge_allowlist.scope_of(p) if al else None
+            for li, line in enumerate(open(p, errors='replace')):
                 code = line
+                k = 'allowlisted' if al and ('*' in al or (li < len(scopes) and scopes[li] in al)) else k0
                 for cat, rx in PAT.items():
                     if cat == 'lit' and COMMENT_ORIGIN.search(line): continue
                     n = len(rx.findall(code))
@@ -120,7 +127,7 @@ def main():
                         d = rel.split('/')[1]; bydir[(k, d)][cat] += n; files[(k, cat)].add(rel)
     cats = list(PAT)
     print('class'.ljust(14) + ''.join(c.rjust(10) for c in cats))
-    for k in ['prod', 'header', 'generated', 'runtime-other', 'other', 'test']:
+    for k in ['prod', 'header', 'generated', 'runtime-other', 'other', 'test', 'allowlisted']:
         print(k.ljust(14) + ''.join(str(byk[k][c]).rjust(10) for c in cats) + '   files: ' + ' '.join(f'{c}={len(files[(k, c)])}' for c in cats if files[(k, c)]))
     print('\nprod + header + runtime-other + other, by directory:')
     rows = collections.Counter()
