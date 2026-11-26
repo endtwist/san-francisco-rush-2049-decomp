@@ -984,11 +984,10 @@ static void log_variant(int made, const DCase *c, const DCase *v, int n)
 
 /* DC_COV_OUT=FILE (tools/native/targeted/seed_cases.py --regen, a build whose source under test has clang coverage counters): after each reference run,
  * one line `<case file>:<index> <failed> <path> <why>` is appended to FILE, where <path> is the set of the counters that ran (region by region, every
- * instrumented function in its order in the build, those whose name hash is in DC_COV_EXCLUDE left out: callees in the same file). Two runs of one case
- * took the same path through the code under test when their <path> strings are equal. */
-typedef struct { u64 name_ref, func_hash; intptr_t counters, bitmap, fn, values; u32 ncounters; u16 nvsites[2]; u32 nbitmap; } DcProfData;
-extern const char *__llvm_profile_begin_data(void) __attribute__((weak));
-extern const char *__llvm_profile_end_data(void) __attribute__((weak));
+ * instrumented function in its order in the build: harness/dc_cov.c). seed_cases.py leaves out the functions of callees defined in the same file; two
+ * runs of one case took the same path through the code under test when the rest is equal. */
+/* harness/dc_cov.c, linked into a coverage build, replaces this default (a build without counters has no path signature) */
+__attribute__((weak)) void dc_cov_write(FILE *f) { fputs("nocov", f); }
 static void cov_record(const DCase *c, int bad)
 {
     const char *out = getenv("DC_COV_OUT");
@@ -996,18 +995,7 @@ static void cov_record(const DCase *c, int bad)
     FILE *f = fopen(out, "a");
     if (!f) return;
     fprintf(f, "%s:%d\t%d\t", c->file, c->idx, bad);
-    if (!__llvm_profile_begin_data) fprintf(f, "nocov");
-    else {
-        const char *ex = getenv("DC_COV_EXCLUDE");
-        for (const DcProfData *d = (const DcProfData *)__llvm_profile_begin_data(); (const char *)d < __llvm_profile_end_data(); d++) {
-            char hx[20]; snprintf(hx, sizeof hx, "%016llx", (unsigned long long)d->name_ref);
-            if (ex && strstr(ex, hx)) continue;
-            const u64 *cn = (const u64 *)((const char *)d + d->counters);
-            fprintf(f, "%s:", hx);
-            for (u32 i = 0; i < d->ncounters; i++) fputc(cn[i] ? '1' : '0', f);
-            fputc(';', f);
-        }
-    }
+    dc_cov_write(f);
     fprintf(f, "\t%s\n", bad ? why : "");
     fclose(f);
 }
