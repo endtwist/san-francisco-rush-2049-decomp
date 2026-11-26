@@ -32,6 +32,7 @@
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_table.h"
 
 u32 pp_dcache_create_dirty_range(u32 a0, u32 a1);
 
@@ -41,7 +42,7 @@ u32 pp_dcache_create_dirty_range(u32 a0, u32 a1);
 /* block `k` of the current command buffer (the same helper as hw_subframe_build: the blocks are 2576 bytes apart) */
 static AudioBlock *audio_block(u32 k)
 {
-    return (AudioBlock *)nat_obj_at(NAT_SID_AudioBlock, MX_ADDR(hw.sfd_current) + k * 2576u);
+    return NAT_TABLE_RECORD(AudioBlock, hw.sfd_current, k, 2576u);
 }
 
 /* the halves of the word the PCM format reads as two lengths (big-endian: the first length is the high half) */

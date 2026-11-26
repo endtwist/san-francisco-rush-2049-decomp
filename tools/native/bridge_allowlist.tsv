@@ -1,0 +1,32 @@
+# tools/native/bridge_allowlist.tsv -- address-knowing lines kept in game/ that are not on the production path (the game library the Mac app and the
+# runner link, as called during play). The audit is to count their hits separately (end_state_audit.py does not read this file yet).
+# One row per kept line: the file, a substring that names the line (it matches exactly one line of the file), and why the line is off the
+# production path.
+# file	line	reason
+game/frontend/pak_error_box.c	PPRet pp_thunk_pak_error_box(const PPArg *a)	registry thunk of pak_error_box: referenced only by pp_info_pak_error_box, which nothing in the library or the app refers to (the game calls pak_error_box directly); the diffcheck harness finds it by name
+game/frontend/pak_error_box.c	PPRet r; memset(&r, 0, sizeof r);	body of the pak_error_box registry thunk (above)
+game/frontend/pak_error_box.c	const PPPortInfo pp_info_pak_error_box =	registry entry of the thunk (above): no table of the library lists it
+game/render/rdl_text_sprintf.c	PPRet pp_thunk_text_sprintf(const PPArg *a)	registry thunk of text_sprintf (vararg PPArg form): reached only through a registry call to 0x800B4360, and no production code makes one (the game calls pp_text_sprintf directly; PLAYABLE_REACH of the modes run lists no call)
+game/render/rdl_text_sprintf.c	PPRet r; memset(&r, 0, sizeof r);	body of the text_sprintf registry thunk (above)
+game/render/rdl_text_sprintf.c	const PPPortInfo pp_info_text_sprintf =	registry entry of the thunk (above)
+game/render/rdl_text_printf.c	PPRet pp_thunk_text_printf(const PPArg *a)	registry thunk of text_printf (vararg PPArg form): reached only through a registry call to 0x800BE9E8, and no production code makes one (the game calls the native text routines of rdl_text.h directly; PLAYABLE_REACH of the modes run lists no call)
+game/render/rdl_text_printf.c	PPRet r; memset(&r, 0, sizeof r);	body of the text_printf registry thunk (above)
+game/render/rdl_text_printf.c	const PPPortInfo pp_info_text_printf =	registry entry of the thunk (above)
+game/render/rdl_text.h	static inline void rdl_args_from_pp(const PPArg *a, int first, const u8 *fmt, RdlArg *out)	the argument decoder of the two vararg registry thunks (rdl_text_sprintf.c, rdl_text_printf.c), its only callers
+game/render/rdl_text.h	const PPArg *x = &a[first + i];	body of rdl_args_from_pp (above)
+game/render/rdl_text.h	out[i].v.p = x->v.i == 0 ? NULL : NT_IS_STACK(x->v.i)	body of rdl_args_from_pp (above)
+game/render/render_adapters.c	static PPRet hr_race_clock(const PPArg *a)	registry adapter of hud_race_clock (0x8010761C): reached only through a registry call to that address, and no production code makes one (the race clock is a blit callback: nat_callbacks.c rdl_hud_race_clock_cb calls rdl_hud_race_clock directly)
+game/render/render_adapters.c	PPRet r; memset(&r, 0, sizeof r);	body of the hud_race_clock adapter (above)
+game/render/render_adapters.c	extern const PPPortInfo pp_info_text_sprintf, pp_info_text_printf;	the registry table of the render lane: the entries above
+game/render/render_adapters.c	static const PPPortInfo *const pp_hand_render_registry[] =	the registry table of the render lane: the entries above
+game/render/render_adapters.c	static const PPPortInfo *const k_vararg_ports[] =	the vararg entries above, added to the registry by the app bridge (gcb.c): a registry call to them is the only way in, and play makes none
+game/render/render_view.c	PPRet pp_thunk_render_view(const PPArg *a)	registry thunk of render_view: listed only in the oracle-loop test registry (game/tests/oracle_loop/registry.c); the game calls render_view directly
+game/render/render_view.c	PPRet r; memset(&r, 0, sizeof r);	body of the render_view thunk (above)
+game/render/render_view.c	const View *eye = (const View *)nat_map_host(a[1].v.i);	body of the render_view thunk (above): the eye argument word of a registry call
+game/render/render_view.c	const PPPortInfo pp_info_render_view =	registry entry of the render_view thunk (above)
+game/audio/audio_adapters.c	#define RET0 PPRet r; memset(&r, 0, sizeof r)	registry adapters of osAiSetNextBuffer / osYieldThread (0x8000BE70, 0x80010110): reached only through registry calls to those addresses, and play makes none (the audio thread calls the kernel's osAiSetNextBuffer, nat_platform.c, directly)
+game/audio/audio_adapters.c	static PPRet h_ai_next(const PPArg *a)	registry adapter of osAiSetNextBuffer (above)
+game/audio/audio_adapters.c	static PPRet h_yield(const PPArg *a)	registry adapter of osYieldThread (above)
+game/audio/venue_placements_spawn.c	u32 key = nat_peek_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u);	placement_objects_import: called only by the diffcheck harness (dc-pre rows of tools/native/dc_headers.tsv) to make the placement object table from the key words a recorded image holds
+game/audio/venue_placements_spawn.c	(Target *)nat_obj_at(NAT_SID_Target, key)	placement_objects_import (above): the object at an address word of the image
+game/audio/venue_placements_spawn.c	nat_poke_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u	under NAT_HARNESS() only (!pp_prefer_ports; the library sets pp_prefer_ports = 1, pp_registry.c): the key word a recorded image holds after the original's pass

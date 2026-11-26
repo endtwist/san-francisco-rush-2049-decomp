@@ -19,13 +19,14 @@
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_table.h"
 
 
 /* block `k` of the current command buffer (also hw_task_submit, which hands the frame's blocks on) (the blocks are 2576 bytes apart; hw.sfd_current is block 0). The buffer is a heap block outside
  * the model's roots, so a block is made as a record the first time it is reached. */
 AudioBlock *hw_command_block(u32 k)
 {
-    return (AudioBlock *)nat_obj_at(NAT_SID_AudioBlock, MX_ADDR(hw.sfd_current) + k * 2576u);
+    return NAT_TABLE_RECORD(AudioBlock, hw.sfd_current, k, 2576u);
 }
 
 /* the number of blocks built so far in the buffer: the halfword the word hw.sfd_used_ptr points at (hw.sfd_used0 or sfd_used1) */
