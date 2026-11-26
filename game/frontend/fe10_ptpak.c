@@ -39,6 +39,7 @@
 #include "native/nat_profile_blk.h"
 #include "render/rdl_text.h"
 #include "native/nat_lock_ids.h"
+#include "native/nat_heap.h"
 #include "save/pak_pfs.h"
 #include "save/pak_note_cb.h"
 #include "native/nat_hw.h"
@@ -91,7 +92,7 @@ void pp_profile_init(ProfileRef *h);
 void pp_list_insert_before(ListHead *list, void *object, void *before);
 void pp_list_remove(ListHead *list, void *object);
 void pp_heap_free_locked(void *payload);
-u32 pp_heap_handle_alloc(Heap *heap, u32 size);
+HandleSlot *heap_handle_alloc(Heap *heap, u32 size);
 void pp_ghost_entry_images_release(PakEntrySlot *h);
 EffectNode *effect_node_alloc(void);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
@@ -705,8 +706,8 @@ ProfileRef *profile_note_create(s32 port, const u8 *name)
     ref = &NAT_AT(ghost_profile_refs, note->port * 16 + note->file);
     rec = &NAT_AT(ghost_profile_slots, note->port * 16 + note->file);
     ref->slot = rec;
-    image = (u32)note->enabled;
-    rec->next = (ProfileData *)nat_obj_at(NAT_SID_ProfileData, image);
+    nat_heap_handle_record(note->image_handle, NAT_SID_ProfileBlock);   /* the image read as the profile block */
+    rec->next = (ProfileData *)note->image_handle;
     /* the new profile's defaults (profile_init reads the slot through the reference) */
     pp_profile_init(ref);
     rec->note = handle;
@@ -861,8 +862,7 @@ s32 fe_pak_box_cb(void)
  * pak_is_disabled, `enabled` clear -> slot size = 0, return NULL unlocked; retry -> again; else unlock, size = 0, NULL). Opened: the node from the free list, its note: callbacks 0, port / file,
  * length and pages, the slot's bitmap bytes, the heap image (cleared, bitmap set to 0xFF), the slot flags cleared, the name / extension back to ASCII, linked on the controller list
  * (pak_note_link), unlock, return the node. The libultra calls run on a local OSPfs loaded from and stored back to paks[port] (save/pak_pfs.h); the
- * note image is a heap handle (PakNote.enabled holds the handle slot's N64 address, the slot the payload's): the native heap has no handle model yet
- * (native/nat_heap.h: heap_handle_alloc and the handle tables are not mirrored), so the slot is read as a word. */
+ * note image is a heap handle (PakNote.image_handle, a slot of the heap's handle tables: native/nat_heap.h), its payload the fresh block's bytes. */
 static void pak_unlock(void)
 {
     nat_lock_give(NAT_LOCK_PAK);
@@ -981,13 +981,9 @@ PakNoteHandle *pak_note_open(s32 port, const u8 *name, const u8 *ext, u32 size, 
     note->pages = (sz + 0xFFu) >> 8;
     note->length = sz;
     NAT_AT(r->file_bitmap, file) = (u16)((((sz + 0x1Fu) >> 5) + 7u) >> 3);
-    {
-        u32 image = pp_heap_handle_alloc(NULL, (u32)NAT_AT(r->file_bitmap, file) + note->length);
-
-        note->enabled = (s32)image;
-        memset(nat_map_host(nat_peek_u32(image)), 0, note->length);
-        memset((u8 *)nat_map_host(nat_peek_u32((u32)note->enabled)) + note->length, 0xFF, NAT_AT(r->file_bitmap, file));
-    }
+    note->image_handle = heap_handle_alloc(NULL, (u32)NAT_AT(r->file_bitmap, file) + note->length);
+    memset(note->image_handle->payload, 0, note->length);                                               /* the new block's bytes */
+    memset((u8 *)note->image_handle->payload + note->length, 0xFF, NAT_AT(r->file_bitmap, file));    /* every block dirty */
     NAT_AT(r->file_active, file) = 0;
     NAT_AT(r->file_on, file) = 0;
     NAT_AT(r->file_busy, file) = 0;

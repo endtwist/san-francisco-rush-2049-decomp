@@ -230,9 +230,9 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     const PakNote *note = h->note;
                     int dirty = 0;
 
-                    if (note->enabled != 0) {
+                    if (note->image_handle != NULL) {
                         /* the dirty bitmap of the file entry follows the payload of the note image */
-                        u32 bitmap = nat_peek_u32((u32)note->enabled) + note->length;
+                        u32 bitmap = nat_map_n64(note->image_handle->payload) + note->length;
                         u32 count = NAT_AT(NAT_AT(paks, note->port).file_bitmap, note->file);
                         u32 k;
 
@@ -352,7 +352,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     if (note->ext_name[1] != 0) {
                         note->ext_name[2] = 0;
                     }
-                    note->enabled = 0;
+                    note->image_handle = NULL;
                     pp_pak_note_link(0, h);
                 }
             }

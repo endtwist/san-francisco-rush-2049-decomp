@@ -57,19 +57,3 @@ void pp_ghost_entries_drop(u32 identifier)
         }
     }
 }
-
-PPRet pp_thunk_ghost_entries_drop(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    /* the harness state keeps the list heads as plain words of the image: make the first node of each list an object, its chain follows */
-    u32 first_a = nat_peek_u32(0x8012E6E0u);
-    u32 first_b = nat_peek_u32(0x80152028u);
-
-    if (first_a)
-        ghost_refs_a.first = (GhostRefA *)nat_obj_at(NAT_SID_GhostRefA, first_a);
-    if (first_b)
-        ghost_refs_b.first = (GhostRefB *)nat_obj_at(NAT_SID_GhostRefB, first_b);
-    pp_ghost_entries_drop(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ghost_entries_drop = { "ghost_entries_drop", 0x80094C28u, "i", 'v', 32, pp_thunk_ghost_entries_drop, 'g' };

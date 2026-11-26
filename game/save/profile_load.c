@@ -12,6 +12,7 @@
  */
 #include "native/types.h"
 #include "native/nat_stage.h"
+#include "native/nat_heap.h"
 void pp_profile_ctrl_config_set(ProfileRef *arg0, const u8 *controls);
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 
@@ -22,18 +23,17 @@ s32 pp_profile_load(ProfileRef *h)
 {
     ProfileSlot *obj = h->slot;
     PakNote *note;
-    u32 data;
 
     if (obj->next != NULL) {
         return 1;
     }
     note = obj->note->note;
     pp_pak_note_load(obj->note, 0, (u32)(s32)note->length);
-    data = (u32)note->enabled;
-    if (data == 0) {
+    if (note->image_handle == NULL) {
         return 0;
     }
-    obj->next = (ProfileData *)nat_obj_at(NAT_SID_ProfileData, data);
+    nat_heap_handle_record(note->image_handle, NAT_SID_ProfileBlock);   /* the image read as the profile block */
+    obj->next = (ProfileData *)note->image_handle;
     if (pak_note_check_repair(h, 0) && !pak_note_check_repair(h, 1)) {
         return 0;
     }

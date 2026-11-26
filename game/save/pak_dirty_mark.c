@@ -1,7 +1,7 @@
 /*
  * pak_dirty_mark — sets or clears the dirty bits of an address range of a note image.
  *
- * `h` is the handle of a pak note. The image is the heap payload that the note's `enabled` handle holds; the note's `length` is the
+ * `h` is the handle of a pak note. The image is the heap payload that the note's image handle holds; the note's `length` is the
  * file size and the dirty bitmap follows the file bytes, one bit per 32-byte block. The blocks from (addr - image) >> 5 to
  * (addr + len - image - 1) >> 5 get the bit set (set != 0) or cleared; an empty range changes nothing.
  *
@@ -28,7 +28,7 @@ static void image_set(u32 a, u8 v)
 void pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set)
 {
     const PakNote *n = h->note;
-    u32 buf = nat_peek_u32((u32)n->enabled);
+    u32 buf = nat_map_n64(n->image_handle->payload);
     u32 bitmap = buf + n->length;
     u32 last = (addr + len - buf - 1u) >> 5;
     u32 k = (addr - buf) >> 5;
@@ -46,11 +46,3 @@ void pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set)
         }
     }
 }
-
-PPRet pp_thunk_pak_dirty_mark(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pak_dirty_mark((PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, a[0].v.i), a[1].v.i, a[2].v.i, (s32)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_dirty_mark = { "pak_dirty_mark", 0x800A1DD4u, "iiii", 'v', 32, pp_thunk_pak_dirty_mark, 'h' };

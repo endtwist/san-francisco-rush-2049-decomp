@@ -16,7 +16,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
 void heap_free(void *payload, s32 tag);
-u32 pp_heap_handle_alloc(Heap *heap, u32 size);
+HandleSlot *heap_handle_alloc(Heap *heap, u32 size);
 
 void pp_ghost_record_insert(const u8 *entry, const u8 *payload);
 
@@ -62,7 +62,7 @@ void pp_ghost_record_insert(const u8 *entry, const u8 *payload)
     s32 first;
     GhostRecord *record;
     GhostHeader *block;
-    u32 handle_addr;
+    HandleSlot *handle;
 
     if (expansion_pak == 0) {
         first = 0;
@@ -92,9 +92,9 @@ void pp_ghost_record_insert(const u8 *entry, const u8 *payload)
     memcpy(record->name, entry + 22, sizeof record->name);
     memcpy(record->ident, entry + 40, sizeof record->ident);
     record->score = score;
-    handle_addr = (u32)pp_heap_handle_alloc(NULL, (s32)(bytes + 88u));
-    record->handle = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, handle_addr);
-    block = header_of(record->handle);
+    handle = heap_handle_alloc(NULL, bytes + 88u);
+    record->handle = (GhostHandle *)handle;
+    block = (GhostHeader *)nat_heap_handle_record(handle, NAT_SID_GhostHeader);   /* the new block's header (every member is written below) */
     ghost_header_decode(block, entry);
     {
         NatWin window;

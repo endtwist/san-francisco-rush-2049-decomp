@@ -20,7 +20,7 @@ void pp_visual_objects_update(s32 action)
 
     for (i = 0; i < 4; i++) {
         for (node = NAT_AT(pak_note_lists, i).head; node != NULL; node = node->note->next) {
-            if (node->note->enabled != 0) {
+            if (node->note->image_handle != NULL) {
                 pak_note_flush_locked(node, action);
             }
         }

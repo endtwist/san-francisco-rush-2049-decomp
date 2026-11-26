@@ -37,7 +37,7 @@ static const PakNote *handle_note(const PakNoteHandle *handle)
 s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select)
 {
     PakEntry *o = ghost_entry(h);
-    u32 data;
+    HandleSlot *image;
     GhostHeader *block;
 
     if (ghost_image(o) != NULL) {
@@ -50,11 +50,11 @@ s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select)
         pp_ghost_entry_images_release(h);
     }
     pp_pak_note_load(o->note, 0, (s32)handle_note(o->note)->length);
-    data = (u32)handle_note(o->note)->enabled;
-    if (data == 0) {
+    image = handle_note(o->note)->image_handle;
+    if (image == NULL) {
         return 0;
     }
-    o->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, data);
+    o->image = (GhostHandle *)image;
     ghost_header(o)->offset = NULL;
     if (pp_pak_block_verify(h, 0, 1) && !pp_pak_block_verify(h, 1, 1)) {
         return 0;

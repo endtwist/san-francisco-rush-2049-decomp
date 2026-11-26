@@ -69,7 +69,7 @@ void pp_heap_free_locked(void *payload);
 u32 pp_heap_block_size(const void *payload);
 u32 pp_heap_alloc(Heap *heap, u32 size);
 u32 pp_heap_alloc_top(Heap *heap, u32 size);
-u32 pp_heap_handle_alloc(Heap *heap, u32 size);
+HandleSlot *heap_handle_alloc(Heap *heap, u32 size);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 void pp_res_load(s32 index);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
@@ -583,7 +583,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)
         entry->type = (u8)id;
         entry->sub = (s8)(u8)kind;
         size = (res_size_table[nat_idx(id, RES_TYPE_COUNT)].size + RES_SIZE_ALIGN) & ~RES_SIZE_ALIGN;
-        entry->p0C = (kind & 0xFF) != 0 ? pp_heap_handle_alloc(arena, size) : pp_heap_alloc(arena, size);
+        entry->p0C = (kind & 0xFF) != 0 ? nat_map_n64(heap_handle_alloc(arena, size)) : pp_heap_alloc(arena, size);   /* the slot's address (a handle) or the payload's */
         entry->block_size = pp_heap_block_size(nat_map_host(entry->p0C));
         pp_res_slot_type_init(i);
         slot = i;

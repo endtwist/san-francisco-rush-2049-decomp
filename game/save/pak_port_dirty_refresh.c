@@ -21,7 +21,7 @@ void pp_pak_port_dirty_refresh(s32 index)
         while (p != NULL) {
             data = p->note;
             next = data->next;
-            if (data->enabled != 0) {
+            if (data->image_handle != NULL) {
                 if (NAT_AT(port->file_on, data->file) != 0) {
                     break;
                 }

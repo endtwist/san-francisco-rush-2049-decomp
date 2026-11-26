@@ -30,11 +30,3 @@ s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode)
     nat_si_lock_give();
     return pk->result;
 }
-
-PPRet pp_thunk_pak_note_flush_locked(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pak_note_flush_locked((PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, a[0].v.i), (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_note_flush_locked = { "pak_note_flush_locked", 0x800A2378u, "ii", 'i', 32, pp_thunk_pak_note_flush_locked, 'h' };
