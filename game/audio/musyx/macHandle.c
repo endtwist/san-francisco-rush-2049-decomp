@@ -5,13 +5,13 @@
  * pending start or stop request (flag bits 1 and 2 of flags) is
  * handled first: a stop frees the voice, a start loads the voice's default
  * controllers (inpInit), volume, pan, key and last-note state and clears the
- * working fields. A pending trap jump (trap20) is taken if the voice
+ * working fields. A pending trap jump (trap_cursor) is taken if the voice
  * has been keyed off. If the voice is not waiting, up to 32 commands are
  * fetched per call from the program counter (one MacroCommand each), dispatched on
  * the low 7 bits of the first word to the synth_mcmd_* handlers, and the
  * slice ends early when a handler returns non-zero. A waiting voice only
  * advances its clock (by the ticks per frame);
- * the wait ends when the deadline (deadline9C) is reached, on key-off for a
+ * the wait ends when the deadline (wait_deadline) is reached, on key-off for a
  * wait-for-key-off, or when the hardware voice goes inactive for a
  * wait-for-sample-end; a deadline of 0xFFFFFFFF waits forever.
  *
@@ -113,11 +113,11 @@ void pp_macHandle(VoiceState *v)
         }
         pp_inpInit(v);
         {
-            u32 b52 = v->volume52, b53 = v->panning53, b54 = v->channel54;
-            u32 b55 = v->channel55, b56 = v->section56, r, v1;
-            v->panning38 = b53 << 16;
-            v->volume30 = b52 << 16;
-            v->originalVolume34 = b52 << 16;
+            u32 b52 = v->start_volume, b53 = v->start_panning, b54 = v->start_channel;
+            u32 b55 = v->midi_set, b56 = v->start_section, r, v1;
+            v->panning = b53 << 16;
+            v->volume = b52 << 16;
+            v->original_volume = b52 << 16;
             v->channel = (u8)b54;
             v->set = (u8)b55;
             v->volume_curve = (u8)b56;
@@ -129,27 +129,27 @@ void pp_macHandle(VoiceState *v)
         }
         pp_voiceSetLastStarted(v);
         t = v->flags;
-        v->loop68 = 0;
-        v->lfo170 = 0;
-        v->lfo17C = 0;
+        v->loop_count = 0;
+        v->lfo_0_value = 0;
+        v->lfo_1_value = 0;
         v->pitch_bend = 0x2000;
         v->glide = 0;
-        v->stored90 = 0x64;
+        v->portamento_time = 0x64;
         v->bend_range_down = 2;
         v->bend_range_up = 2;
         v->lfo_0_period = 0;
         v->lfo_1_period = 0;
-        v->trap1C = NULL;
-        v->trap20 = NULL;
-        v->pitch5C = 0x4000AC44u;
+        v->trap_macro = NULL;
+        v->trap_cursor = NULL;
+        v->sample_pitch = 0x4000AC44u;
         v->flags = t & 8;
-        v->state98 = 0;
-        v->depth99 = 0x80;
-        v->flag9A = 0;
-        v->sweepNumber48[0] = 0;
-        v->sweepNumber48[1] = 0;
-        v->words40[0] = 0;
-        v->words40[1] = 0;
+        v->portamento_mode = 0;
+        v->reverb_scale = 0x80;
+        v->reverb_offset = 0;
+        v->sweep_reload[0] = 0;
+        v->sweep_reload[1] = 0;
+        v->sweep_value[0] = 0;
+        v->sweep_value[1] = 0;
         v->output_level = 0;
         v->output_level_lo = 0;
         v->groupBE = v->groupBF;
@@ -159,19 +159,19 @@ void pp_macHandle(VoiceState *v)
     }
 
     /* .L800240AC: pending jump */
-    if (v->trap20 != NULL) {
+    if (v->trap_cursor != NULL) {
         f = v->flags;
         if (!(f & 0x40000000u) && (f & 8)) {
-            u8 *ret = v->trap1C;
-            v->current04 = v->trap20;
-            v->deadline9C = 0;
-            v->trap1C = NULL;
-            v->trap20 = NULL;
-            v->command00 = ret;
+            u8 *ret = v->trap_macro;
+            v->macro_cursor = v->trap_cursor;
+            v->wait_deadline = 0;
+            v->trap_macro = NULL;
+            v->trap_cursor = NULL;
+            v->macro_start = ret;
         }
     }
 
-    if (v->deadline9C == 0) {
+    if (v->wait_deadline == 0) {
         /* run macro commands */
         count = 0;
         for (;;) {
@@ -180,10 +180,10 @@ void pp_macHandle(VoiceState *v)
             count = (u8)n;
             if ((n & 0xFF) >= 0x21)
                 break;
-            stream = v->current04;
+            stream = v->macro_cursor;
             cmd.word0 = stream != NULL ? mxr_be32(stream) : 0;
             cmd.word1 = stream != NULL ? mxr_be32(stream + 4) : 0;
-            v->current04 += 8;
+            v->macro_cursor += 8;
             op = cmd.word0 & 0x7F;
             if (op < 0x72 && handler(v, op) != 0)
                 break;
@@ -200,22 +200,22 @@ void pp_macHandle(VoiceState *v)
         u32 now = v->wait_clock;
         v->flags = f & ~4u;
         f = v->flags;
-        v->deadline9C = 0;
+        v->wait_deadline = 0;
         v->wait_base = now;
     }
     if (f & 0x100000u) {
         if (pp_hwIsActive(v->identifier & 0xFF) == 0) {
             u32 fl = v->flags, now = v->wait_clock;
             v->flags = fl & 0xFFEFFFFFu;
-            v->deadline9C = 0;
+            v->wait_deadline = 0;
             v->wait_base = now;
         }
     }
-    t = v->deadline9C;
+    t = v->wait_deadline;
     if (t == 0xFFFFFFFFu)
         return;
     if (v->wait_clock < t)
         return;
     v->wait_base = t;
-    v->deadline9C = 0;
+    v->wait_deadline = 0;
 }

@@ -2,7 +2,7 @@
  * voiceSetPriority — MusyX synth: puts a voice on a priority level's list.
  *
  * Takes it off its old level if it is on a different one, adds it at the
- * head of the list for the new level (channel2E records the level) and
+ * head of the list for the new level (priority_level records the level) and
  * inserts the level into the sorted list of used levels if it was not there.
  *
  * ROM: 0x8001EF8C (432 bytes)
@@ -24,7 +24,7 @@ void pp_voiceSetPriority(VoiceState *state, u8 channel)
     MX_CHECK(index, voice_priority_links);
     link = &voice_priority_links[index];
     if (link->active == 1) {
-        if (channel == state->channel2E)
+        if (channel == state->priority_level)
             return;
         pp_voiceRemovePriority(state);
     }
@@ -61,5 +61,5 @@ void pp_voiceSetPriority(VoiceState *state, u8 channel)
         }
     }
     voice_channel_head[channel].voice_index = index;
-    state->channel2E = channel;
+    state->priority_level = channel;
 }

@@ -473,7 +473,7 @@ void fe_menu_draw_3d(void)
                     u32 col;
                     s16 dx;
 
-                    digit_text(buf, menu_names.fmt_3d, j);
+                    digit_text(buf, menu_names.fmt_projected, j);
                     if (menu_sel != 0) col = j < (s32)fe_ovl.main_menu_max_players ? 0 : 3;
                     else if (!(j < (s32)fe_ovl.main_menu_max_players)) col = 3;
                     else col = j + 1 == num_humans ? 0x16 : 0;

@@ -40,8 +40,8 @@ u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 nargs, ...)
     ev->delay = delay;
     ev->func = func;
     ev->data = data;
-    ev->flag14 = 0;
-    ev->flag24 = 0;
+    ev->stop = 0;
+    ev->next_index = 0;
     va_start(ap, nargs);
     for (i = 0; i < nargs; i++)
         *arg[nat_index(i, 4, __LINE__)] = (s32)va_arg(ap, u32);

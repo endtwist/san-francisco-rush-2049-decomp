@@ -16,8 +16,8 @@ void pp_seqInit(void)
 {
     u32 index;
     for (index = 0; index < (u32)MX_COUNT(seq_contexts); index++) {
-        seq_contexts[index].activeFC0 = 0;
-        seq_contexts[index].inactiveFC1 = 1;
+        seq_contexts[index].playing = 0;
+        seq_contexts[index].stopped = 1;
     }
     pp_seq_note_pool_init();
     pp_seq_id_counter_reset();

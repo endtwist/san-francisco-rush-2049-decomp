@@ -31,9 +31,9 @@ void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second)
         cmd->value = f32_bits(0.0f);
     else
         cmd->value = f32_bits(blend > 1.0f ? 1.0f : blend);
-    cmd->arg08 = f32_bits(amount < 0.0f ? 0.0f : amount);
-    cmd->byte0C = (s8)first;
-    cmd->byte0D = (s8)second;
+    cmd->arg_word = f32_bits(amount < 0.0f ? 0.0f : amount);
+    cmd->arg_first = (s8)first;
+    cmd->arg_second = (s8)second;
     nat_lock_give(NAT_LOCK_SOUND);
     nat_snd_cmd_send(cmd);
 }

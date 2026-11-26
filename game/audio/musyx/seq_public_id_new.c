@@ -21,7 +21,7 @@ u32 pp_seq_public_id_new(u32 slot)
         identifier = seq.public_id_counter++;
         seq.public_id_counter &= 0x7FFFFFFFu;
         for (i = 0; i < 8; i++) {
-            if (seq_contexts[i].inactiveFC1 == 0 && seq_contexts[i].identifier == identifier) {
+            if (seq_contexts[i].stopped == 0 && seq_contexts[i].identifier == identifier) {
                 identifier = 0xFFFFFFFFu;
                 break;
             }

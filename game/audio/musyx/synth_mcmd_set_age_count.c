@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_set_age_count — SoundMacro command 0x31 (SET_AGECOUNT): sets
- * the voice's age counter (age28) to the command's u16 value shifted
+ * the voice's age counter (age) to the command's u16 value shifted
  * left by 15.
  *
  * ROM: 0x8002243C (32 bytes)
@@ -11,6 +11,6 @@
 
 u8 pp_synth_mcmd_set_age_count(VoiceState *state, MacroCommand *command)
 {
-    state->age28 = (u32)((u16)(command->word0 >> 16) << 15);
+    state->age = (u32)((u16)(command->word0 >> 16) << 15);
     return 0;
 }

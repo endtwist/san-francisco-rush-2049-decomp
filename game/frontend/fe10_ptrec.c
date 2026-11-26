@@ -43,7 +43,7 @@ void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void RemoveBlit(Blit *blit);
 void records_tables_clear(void);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
-UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);

@@ -29,7 +29,7 @@ s32 pp_voiceKillSound(u32 key)
             next = synth_voice_table[index].next_identifier;
             if (key == synth_voice_table[index].identifier) {
                 result = 0;
-                if (synth_voice_table[index].command00 != NULL)
+                if (synth_voice_table[index].macro_start != NULL)
                     pp_voiceKill(&synth_voice_table[index]);
                 pp_hwKeyOff((s32)index);
             }

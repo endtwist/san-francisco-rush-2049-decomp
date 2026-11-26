@@ -2,7 +2,7 @@
  * seqMute — MusyX sequencer: sets a sequence's 64-bit track mask.
  *
  * Stores `first` and `second` in the instance's mask words (enabled
- * and second114). For a crossfade request that is still waiting for its sync
+ * and enabled_hi). For a crossfade request that is still waiting for its sync
  * marker (id with bit 31) they go into the stored request instead and its
  * mute flag is set.
  *
@@ -16,7 +16,7 @@ static s32 seq_find(u32 identifier)
 {
     s32 i;
     for (i = 0; i < 8; ++i) {
-        if (seq_contexts[i].inactiveFC1 == 0 && seq_contexts[i].identifier == (identifier & 0x7FFFFFFFu)) {
+        if (seq_contexts[i].stopped == 0 && seq_contexts[i].identifier == (identifier & 0x7FFFFFFFu)) {
             return i;
         }
     }
@@ -30,7 +30,7 @@ void pp_seqMute(u32 identifier, u32 first, u32 second)
     if (index >= 0) {
         if ((identifier & (1u << 31)) == 0) {
             seq_contexts[index].enabled = first;
-            seq_contexts[index].second114 = second;
+            seq_contexts[index].enabled_hi = second;
         } else {
             seq_contexts[index].request.first = first;
             seq_contexts[index].request.second = second;

@@ -54,10 +54,10 @@ static s16 gain16(const AudioState *voice, s32 k)
     s16 raw;
 
     switch (k) {
-    case 0: raw = (s16)voice->value40; break;
-    case 1: raw = (s16)voice->value42; break;
-    case 2: raw = (s16)voice->value44; break;
-    default: raw = (s16)voice->value46; break;
+    case 0: raw = (s16)voice->gain_right; break;
+    case 1: raw = (s16)voice->gain_left; break;
+    case 2: raw = (s16)voice->gain_span; break;
+    default: raw = (s16)voice->gain_aux; break;
     }
     return (s16)pp_f2i_s32((f32)(s32)raw * voice->value);
 }
@@ -224,18 +224,18 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
         for (k = 0; k < 4; k++) {
             s32 g = gain16(voice, (s32)k);
 
-            voice->fields18[k] = (u16)g;
+            voice->last_gain[k] = (u16)g;
             cmd->start[k] = (u32)g << 16;
         }
         for (k = 0; k < 4; k++)
             cmd->step[k] = 0;
     } else {
         for (k = 0; k < 4; k++)
-            cmd->start[k] = (u32)(s32)(s16)voice->fields18[k] << 16;
+            cmd->start[k] = (u32)(s32)(s16)voice->last_gain[k] << 16;
         for (k = 0; k < 4; k++) {
             s32 g = gain16(voice, (s32)k);
 
-            voice->fields18[k] = (u16)g;
+            voice->last_gain[k] = (u16)g;
             cmd->step[k] = (u32)pp_div_s32((s32)(((u32)g << 16) - cmd->start[k]), 192);
         }
     }

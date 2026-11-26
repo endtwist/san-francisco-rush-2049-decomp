@@ -20,7 +20,7 @@ void pp_seqContinue(u32 identifier)
     if (index != 0xFFFFFFFFu) {
         MX_CHECK(index & 0x7FFFFFFFu, seq_contexts);
         if ((index & (1u << 31)) == 0) {
-            seq_contexts[index].activeFC0 = 1;
+            seq_contexts[index].playing = 1;
         } else {
             seq_contexts[index & 0x7FFFFFFFu].request.flags = (u8)(seq_contexts[index & 0x7FFFFFFFu].request.flags & ~8);
         }

@@ -16,10 +16,10 @@ void pp_seq_master_time_advance(void)
 {
     SequenceContext *ctx = seq.current_context;
     u32 value;
-    if (ctx->timingStartF68) {
-        value = ctx->fraction118 + ctx->lowF70;
-        ctx->lowF70 = value & 0xFFFF;
+    if (ctx->tempo_track) {
+        value = ctx->tick_fraction + ctx->master_time_fraction;
+        ctx->master_time_fraction = value & 0xFFFF;
         value = value >> 16;
-        ctx->highF74 = ctx->highF74 + value + (u32)ctx->whole11C;
+        ctx->master_time = ctx->master_time + value + (u32)ctx->tick_whole;
     }
 }

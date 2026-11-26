@@ -23,8 +23,8 @@ void pp_voiceFree(VoiceState *state)
     index = state->identifier & 0xFF;
     MX_CHECK(index, voice_free_links);
     link = &voice_free_links[index];
-    state->command00 = NULL;
-    state->channel2E = 0;
+    state->macro_start = NULL;
+    state->priority_level = 0;
     if (link->active == 0) {
         link->active = 1;
         if (voice_pool.free_head != 255) {
@@ -38,7 +38,7 @@ void pp_voiceFree(VoiceState *state)
             link->previous = 255;
         }
         voice_pool.free_tail = (u8)index;
-        if (state->external4C)
+        if (state->external)
             voice_pool.external_in_use = (u8)(voice_pool.external_in_use - 1);
         else
             voice_pool.sequenced_in_use = (u8)(voice_pool.sequenced_in_use - 1);

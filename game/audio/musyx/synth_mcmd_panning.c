@@ -19,13 +19,13 @@ u8 pp_synth_mcmd_panning(VoiceState *voice, MacroCommand *command)
     time = (command->word0 >> 16) & 0xFFFF;
     (voice->pan_ramp_time = time);
     pp_sndConvertMs(&voice->pan_ramp_time);
-    (voice->panning38 = ((command->word0 >> 8) & 0xFF) << 16);
+    (voice->panning = ((command->word0 >> 8) & 0xFF) << 16);
     offset = (s8)command->word1;
-    (voice->pan_target = ((u32)offset << 16) + voice->panning38);
+    (voice->pan_target = ((u32)offset << 16) + voice->panning);
     if (voice->pan_ramp_time != 0) {
-        (voice->panDelta3C = pp_div_u32((u32)offset << 16, time));
+        (voice->pan_delta = pp_div_u32((u32)offset << 16, time));
     } else {
-        (voice->panDelta3C = (u32)offset << 16);
+        (voice->pan_delta = (u32)offset << 16);
     }
     return 0;
 }

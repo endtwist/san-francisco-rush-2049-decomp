@@ -23,7 +23,7 @@ void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: viScheduleTick */
 void battle_hud_setup(void);   /* battle/src/battle_hud.c: the battle HUD setup */
 s32 pp_text_font_set(s32 selection);
 void pp_ui_boxes_release_all(s32 all);
-UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
 
 f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c */
 s32 pp_text_width(const u8 *str, s16 maxlen);   /* frontend/text_width.c */

@@ -35,7 +35,7 @@ u8 pp_seq_pattern_list_handle(void)
         if (context->list_cursor[i] == NULL)
             continue;
         active = 1;
-        while (!ended && context->list_time[i] + context->half120 >= mxr_be32((const u8 *)context->list_cursor[i])) {
+        while (!ended && context->list_time[i] + context->tick_half >= mxr_be32((const u8 *)context->list_cursor[i])) {
             const u8 *event = (const u8 *)context->list_cursor[i];
             const u8 *sequence = (const u8 *)context->sequence_data;
             switch ((s32)mxr_be16(event + 8)) {
@@ -88,9 +88,9 @@ u8 pp_seq_pattern_list_handle(void)
             }
         }
         if (!ended) {
-            u32 sum = context->list_fraction[i] + context->fraction118;
+            u32 sum = context->list_fraction[i] + context->tick_fraction;
             context->list_fraction[i] = sum & 0xFFFF;
-            context->list_time[i] += (sum >> 16) + (u32)context->whole11C;
+            context->list_time[i] += (sum >> 16) + (u32)context->tick_whole;
         }
     }
     return active;

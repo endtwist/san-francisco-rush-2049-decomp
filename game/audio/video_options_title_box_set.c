@@ -12,7 +12,7 @@
 #include "native/nat_host.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
-UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
 void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
 
 #define TITLE_CENTER_X 160   /* the banner box: centred here, TITLE_TOP from the top, padded around the text */

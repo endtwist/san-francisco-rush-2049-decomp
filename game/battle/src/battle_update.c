@@ -172,7 +172,7 @@ void battle_weapons_update(void)
                 scene_node_color_set((s16)rec->fx_a->handle, &col);
                 scene_node_color_set((s16)rec->fx_b->handle, &col);
                 input = pl->pl_input;
-                if (input != NULL && (input->btn731 & input->edge) != 0) {
+                if (input != NULL && (input->btn_wings & input->edge) != 0) {
                     s32 am;
 
                     col = (col & 0xFFFFFF00u) | 0xFFu;
@@ -499,7 +499,7 @@ void battle_frame(void)
         input = pl->pl_input;
         if (input == NULL)
             pp_fault("battle_frame: a player without an input record", 0);
-        drop = (input->btn732 & input->edge) != 0;
+        drop = (input->btn_reset & input->edge) != 0;
         if (!drop && pl->pl_ammo == 0) {
             if (pl->pl_weapon == 5)
                 car_stats_restore(car);
@@ -533,7 +533,7 @@ void battle_frame(void)
                 continue;
             if (w == 5)
                 continue;
-            a0 = in2->btn731;
+            a0 = in2->btn_wings;
             if ((a0 & in2->edge) == 0) {
                 if (w != 1)
                     continue;

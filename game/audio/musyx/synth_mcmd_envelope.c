@@ -11,5 +11,5 @@
 
 u8 pp_synth_mcmd_envelope(VoiceState *state, MacroCommand *command)
 {
-    return (u8)pp_synth_volume_ramp_start(state, command, state->volume30);
+    return (u8)pp_synth_volume_ramp_start(state, command, state->volume);
 }

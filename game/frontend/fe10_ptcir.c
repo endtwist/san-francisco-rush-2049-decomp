@@ -55,7 +55,7 @@ void pp_profile_mode_set(ProfileRef *arg0, s32 arg1);
 void pp_view_records_reset_all(void);
 void pp_view_frame_quads_create(void);
 void pp_view_frame_quads_free(void);
-UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
 void pp_ui_box_release(UiBox *box);
 void RemoveBlit(Blit *blit);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);

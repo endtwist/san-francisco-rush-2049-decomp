@@ -226,8 +226,8 @@ static inline void dc_seq_resources_prepare(void)
         dc_res_ptr_(&x->bank_a);
         dc_res_ptr_(&x->bank_b);
         dc_res_ptr_(&x->sequence_data);
-        dc_res_ptr_(&x->timingStartF68);
-        dc_res_ptr_(&x->currentF6C);
+        dc_res_ptr_(&x->tempo_track);
+        dc_res_ptr_(&x->tempo_track_cursor);
         for (i = 0; i < 64; i++) {
             dc_res_ptr_(&x->list_start[i]);
             dc_res_ptr_(&x->list_cursor[i]);

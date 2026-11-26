@@ -415,13 +415,13 @@ addr	stride	inner	ctype	template	sites	path
 0x80043F44	4088	0	(address passed)	-	1	seq_contexts[i].unk_8C
 0x80043FC4	4088	0	u32	seq_contexts, $0, data	1	seq_contexts[i].data
 0x80043FC8	4088	0	u32	seq_contexts, $0, enabled	5	seq_contexts[i].enabled
-0x80043FCC	4088	0	u32	seq_contexts, $0, second114	5	seq_contexts[i].second114
+0x80043FCC	4088	0	u32	seq_contexts, $0, enabled_hi	5	seq_contexts[i].enabled_hi
 0x80043FDC	4088	0	u32	seq_contexts, $0, tempo	1	seq_contexts[i].tempo
 0x80043FE0	4088	16	u32	!inner-array	2	seq_contexts[i].streams[j]
 0x80043FE4	4088	16	u32	!literal-index	2	seq_contexts[i].streams[1][j]
 0x80043FE8	4088	16	u32	!literal-index	1	seq_contexts[i].streams[2][j]
 0x80043FEC	4088	16	u32	!literal-index	1	seq_contexts[i].streams[3][j]
-0x800443E0	4088	1	u8	!inner-array	6	seq_contexts[i].channels528[j]
+0x800443E0	4088	1	u8	!inner-array	6	seq_contexts[i].track_volume_group[j]
 0x8004442C	4088	40	u32	!literal-index	1	seq_contexts[i].tracks[3][j]
 0x80044430	4088	40	u32	!literal-index	1	seq_contexts[i].tracks[4][j]
 0x80044434	4088	40	u32	!literal-index	1	seq_contexts[i].tracks[5][j]
@@ -432,10 +432,10 @@ addr	stride	inner	ctype	template	sites	path
 0x80044E30	4088	0	u32	seq_contexts, $0, active	17	seq_contexts[i].active
 0x80044E34	4088	0	u32	seq_contexts, $0, pending	17	seq_contexts[i].pending
 0x80044E38	4088	4	u32	!inner-array	2	seq_contexts[i].programs[j]
-0x80044E78	4088	0	u8	seq_contexts, $0, activeFC0	19	seq_contexts[i].activeFC0
-0x80044E79	4088	0	u8	seq_contexts, $0, inactiveFC1	29	seq_contexts[i].inactiveFC1
+0x80044E78	4088	0	u8	seq_contexts, $0, playing	19	seq_contexts[i].playing
+0x80044E79	4088	0	u8	seq_contexts, $0, stopped	29	seq_contexts[i].stopped
 0x80044E7A	4088	0	u16	seq_contexts, $0, speed	5	seq_contexts[i].speed
-0x80044E7C	4088	0	u8	seq_contexts, $0, channelFC4	8	seq_contexts[i].channelFC4
+0x80044E7C	4088	0	u8	seq_contexts, $0, volume_group	8	seq_contexts[i].volume_group
 0x80044E7D	4088	0	u8	seq_contexts, $0, state	1	seq_contexts[i].state
 0x80044E7E	4088	0	u16	seq_contexts, $0, counter	1	seq_contexts[i].counter
 0x80044E98	4088	0	u8	seq_contexts, $0, valueFE0	6	seq_contexts[i].valueFE0
@@ -454,38 +454,38 @@ addr	stride	inner	ctype	template	sites	path
 0x8004BE90	0	0	u32	ticks_04BE90	12	ticks_04BE90
 0x8004BE94	0	0	u8	voice_pool.alloc_locked	4	voice_pool
 0x8004BE98	2	0	s16	synth_global_variables, $0, word	2	synth_global_variables[i].word
-0x8004BEB8	416	0	u32	synth_voice_table, $0, command00	32	synth_voice_table[i].command00
-0x8004BEBC	416	0	u32	synth_voice_table, $0, current04	1	synth_voice_table[i].current04
-0x8004BEC0	416	0	u32	synth_voice_table, $0, saved08	1	synth_voice_table[i].saved08
+0x8004BEB8	416	0	u32	synth_voice_table, $0, macro_start	32	synth_voice_table[i].macro_start
+0x8004BEBC	416	0	u32	synth_voice_table, $0, macro_cursor	1	synth_voice_table[i].macro_cursor
+0x8004BEC0	416	0	u32	synth_voice_table, $0, saved_macro_start	1	synth_voice_table[i].saved_macro_start
 0x8004BEC8	416	0	u32	synth_voice_table, $0, next_identifier	38	synth_voice_table[i].next_identifier
 0x8004BECC	416	0	u32	synth_voice_table, $0, parent_identifier	25	synth_voice_table[i].parent_identifier
-0x8004BED0	416	0	u32	synth_voice_table, $0, entry18	44	synth_voice_table[i].entry18
+0x8004BED0	416	0	u32	synth_voice_table, $0, id_node	44	synth_voice_table[i].id_node
 0x8004BEDC	416	0	u32	!member-name	55	synth_voice_table[i].flags
-0x8004BEE0	416	0	u32	synth_voice_table, $0, age28	12	synth_voice_table[i].age28
-0x8004BEE4	416	0	u16	synth_voice_table, $0, ageSpeed2C	2	synth_voice_table[i].ageSpeed2C
-0x8004BEE6	416	0	u8	synth_voice_table, $0, channel2E	2	synth_voice_table[i].channel2E
+0x8004BEE0	416	0	u32	synth_voice_table, $0, age	12	synth_voice_table[i].age
+0x8004BEE4	416	0	u16	synth_voice_table, $0, age_speed	2	synth_voice_table[i].age_speed
+0x8004BEE6	416	0	u8	synth_voice_table, $0, priority_level	2	synth_voice_table[i].priority_level
 0x8004BEE7	416	0	u8	synth_voices, $0, volume_curve	1	synth_voices[i]
-0x8004BEE8	416	0	u32	synth_voice_table, $0, volume30	3	synth_voice_table[i].volume30
-0x8004BEF0	416	0	u32	synth_voice_table, $0, panning38	3	synth_voice_table[i].panning38
+0x8004BEE8	416	0	u32	synth_voice_table, $0, volume	3	synth_voice_table[i].volume
+0x8004BEF0	416	0	u32	synth_voice_table, $0, panning	3	synth_voice_table[i].panning
 0x8004BEF8	416	0	u32	synth_voices, $0, pitch_accum	2	synth_voices[i]
 0x8004BEF8	416	4	u32	!index-shape	3	synth_voices[i]
-0x8004BEFC	416	0	u32	synth_voice_table, $0, words40[1]	2	synth_voice_table[i].words40[1]
+0x8004BEFC	416	0	u32	synth_voice_table, $0, sweep_value[1]	2	synth_voice_table[i].sweep_value[1]
 0x8004BF00	416	0	u8	synth_voices, $0, pitch_step_reload	1	synth_voices[i]
 0x8004BF00	416	1	u8	!index-shape	2	synth_voices[i]
 0x8004BF01	416	0	u8	synth_voice_table, $0, status49	1	synth_voice_table[i].status49
 0x8004BF02	416	0	u8	synth_voice_table, $0, channel	10	synth_voice_table[i].channel
 0x8004BF03	416	0	u8	synth_voice_table, $0, set	10	synth_voice_table[i].set
-0x8004BF04	416	0	u8	synth_voice_table, $0, external4C	8	synth_voice_table[i].external4C
+0x8004BF04	416	0	u8	synth_voice_table, $0, external	8	synth_voice_table[i].external
 0x8004BF06	416	0	u16	synth_voice_table, $0, base_key	3	synth_voice_table[i].base_key
 0x8004BF08	416	0	u16	synth_voice_table, $0, key	7	synth_voice_table[i].key
-0x8004BF0A	416	0	u8	synth_voice_table, $0, volume52	1	synth_voice_table[i].volume52
-0x8004BF0B	416	0	u8	synth_voice_table, $0, panning53	1	synth_voice_table[i].panning53
-0x8004BF0C	416	0	u8	synth_voice_table, $0, channel54	2	synth_voice_table[i].channel54
-0x8004BF0D	416	0	u8	synth_voice_table, $0, channel55	9	synth_voice_table[i].channel55
-0x8004BF0E	416	0	u8	synth_voice_table, $0, section56	1	synth_voice_table[i].section56
+0x8004BF0A	416	0	u8	synth_voice_table, $0, start_volume	1	synth_voice_table[i].start_volume
+0x8004BF0B	416	0	u8	synth_voice_table, $0, start_panning	1	synth_voice_table[i].start_panning
+0x8004BF0C	416	0	u8	synth_voice_table, $0, start_channel	2	synth_voice_table[i].start_channel
+0x8004BF0D	416	0	u8	synth_voice_table, $0, midi_set	9	synth_voice_table[i].midi_set
+0x8004BF0E	416	0	u8	synth_voice_table, $0, start_section	1	synth_voice_table[i].start_section
 0x8004BF18	416	0	u32	synth_voice_table, $0, identifier	20	synth_voice_table[i].identifier
 0x8004BF1C	416	0	u16	synth_voice_table, $0, macro64	1	synth_voice_table[i].macro64
-0x8004BF20	416	0	u16	synth_voice_table, $0, loop68	1	synth_voice_table[i].loop68
+0x8004BF20	416	0	u16	synth_voice_table, $0, loop_count	1	synth_voice_table[i].loop_count
 0x8004BF22	416	0	u8	synth_voices, $0, bend_range_down	1	synth_voices[i]
 0x8004BF23	416	0	u8	synth_voices, $0, bend_range_up	1	synth_voices[i]
 0x8004BF24	416	0	u32	synth_voices, $0, vibrato_phase	3	synth_voices[i]
@@ -497,10 +497,10 @@ addr	stride	inner	ctype	template	sites	path
 0x8004BF40	416	0	u32	synth_voices, $0, volume_target	1	synth_voices[i]
 0x8004BF44	416	0	u32	synth_voice_table, $0, glide	2	synth_voice_table[i].glide
 0x8004BF4C	416	0	u32	synth_voice_table, $0, pitch	1	synth_voice_table[i].pitch
-0x8004BF50	416	0	u8	synth_voice_table, $0, state98	1	synth_voice_table[i].state98
-0x8004BF51	416	0	u8	synth_voice_table, $0, depth99	2	synth_voice_table[i].depth99
-0x8004BF52	416	0	u8	synth_voice_table, $0, flag9A	2	synth_voice_table[i].flag9A
-0x8004BF54	416	0	u32	synth_voice_table, $0, deadline9C	1	synth_voice_table[i].deadline9C
+0x8004BF50	416	0	u8	synth_voice_table, $0, portamento_mode	1	synth_voice_table[i].portamento_mode
+0x8004BF51	416	0	u8	synth_voice_table, $0, reverb_scale	2	synth_voice_table[i].reverb_scale
+0x8004BF52	416	0	u8	synth_voice_table, $0, reverb_offset	2	synth_voice_table[i].reverb_offset
+0x8004BF54	416	0	u32	synth_voice_table, $0, wait_deadline	1	synth_voice_table[i].wait_deadline
 0x8004BF60	416	0	u32	synth_voices, $0, pan_ramp_time	3	synth_voices[i]
 0x8004BF64	416	0	u32	synth_voices, $0, pan_target	1	synth_voices[i]
 0x8004BF68	416	1	u8	!index-shape	3	synth_voices[i]
@@ -2635,10 +2635,10 @@ addr	stride	inner	ctype	template	sites	path
 0x8014A13C	76	0	u32	players, $0, gearup	2	players[i].gearup
 0x8014A140	76	0	u32	players, $0, geardn	2	players[i].geardn
 0x8014A144	76	0	u32	players, $0, reverse	5	players[i].reverse
-0x8014A148	76	0	u32	players, $0, btn732	2	players[i].btn732
+0x8014A148	76	0	u32	players, $0, btn_reset	2	players[i].btn_reset
 0x8014A14C	76	0	u32	players, $0, pressed	2	players[i].pressed
 0x8014A150	76	0	s32	-	1	players[i].unk_38
-0x8014A154	76	0	u32	players, $0, btn731	2	players[i].btn731
+0x8014A154	76	0	u32	players, $0, btn_wings	2	players[i].btn_wings
 0x8014A158	76	0	u16	players, $0, count	8	players[i].count
 0x8014A15A	76	0	u8	players, $0, active	9	players[i].active
 0x8014A15C	76	0	s32	!dup-name	10	players[i].handle
@@ -2774,8 +2774,8 @@ addr	stride	inner	ctype	template	sites	path
 0x8014A978	2056	0	f32	cars, $0, brake	29	cars[i].brake
 0x8014A97C	2056	0	f32	cars, $0, gas	29	cars[i].gas
 0x8014A980	2056	0	s8	cars, $0, gear	34	cars[i].gear
-0x8014A981	2056	0	s8	cars, $0, flagB	13	cars[i].flagB
-0x8014A982	2056	0	s8	cars, $0, flagA	14	cars[i].flagA
+0x8014A981	2056	0	s8	cars, $0, wings_held	13	cars[i].wings_held
+0x8014A982	2056	0	s8	cars, $0, reset_pressed	14	cars[i].reset_pressed
 0x8014A984	2056	0	f32	-	2	cars[i].unk_734
 0x8014A988	2056	0	f32	-	2	cars[i].unk_738
 0x8014A98C	2056	0	f32	-	2	cars[i].unk_73C

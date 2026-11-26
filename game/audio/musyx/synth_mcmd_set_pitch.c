@@ -3,7 +3,7 @@
  * from a target frequency.
  *
  * Compares the command's frequency with the sample's root frequency
- * (pitch5C) and finds the note (root key plus or minus whole octaves and
+ * (sample_pitch) and finds the note (root key plus or minus whole octaves and
  * semitones) and detune in cents that give that ratio, using the semitone
  * ratio table. Sets flag 0x100.
  *
@@ -23,9 +23,9 @@ u8 pp_synth_mcmd_set_pitch(VoiceState *state, MacroCommand *command)
     u32 ofrq;
     u32 no;
     frq = (u16)(command->word0 >> 8);
-    ofrq = state->pitch5C & 0xFFFFFF;
+    ofrq = state->sample_pitch & 0xFFFFFF;
     if (ofrq == frq) {
-        state->key = (u8)(state->pitch5C >> 24);
+        state->key = (u8)(state->sample_pitch >> 24);
         state->cents = 0;
     } else {
         /* the ratio of the two frequencies is split into octaves (`no`) and a semitone step (`i`) of synth_pitch_ratio, searched downwards from entry 11 */
@@ -45,10 +45,10 @@ u8 pp_synth_mcmd_set_pitch(VoiceState *state, MacroCommand *command)
             u32 low = synth_pitch_ratio[NAT_IDX(i, 13)];
             u32 step = pp_div_u32((f - low) * 100, (u32)(synth_pitch_ratio[NAT_IDX(i + 1, 13)] - low));
             if (up) {
-                state->key = (u16)((u8)(state->pitch5C >> 24) + no * 12 + i);
+                state->key = (u16)((u8)(state->sample_pitch >> 24) + no * 12 + i);
                 state->cents = (s8)step;
             } else {
-                state->key = (u16)((u8)(state->pitch5C >> 24) - no * 12 - i);
+                state->key = (u16)((u8)(state->sample_pitch >> 24) - no * 12 - i);
                 state->cents = (s8)-(s8)step;
             }
         }

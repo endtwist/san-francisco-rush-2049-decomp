@@ -4,7 +4,7 @@
  * If the voice's glide flag (0x800) is set and the glide has time left,
  * moves the glide's current pitch (pitch) toward `target` by a share
  * proportional to the tick step over the remaining time (glide to
- * stored90) and returns it; once it reaches the target the target itself is
+ * portamento_time) and returns it; once it reaches the target the target itself is
  * returned. Without the flag the target is returned unchanged.
  *
  * ROM: 0x80019AD4 (272 bytes)
@@ -20,7 +20,7 @@ u32 pp_synth_portamento_apply(VoiceState *state, u32 target)
     u32 start;
     u32 end;
     if (state->flags & 0x800) {
-        end = state->stored90;
+        end = state->portamento_time;
         start = state->glide;
         duration = (s32)((end - start) >> 8);
         if (duration > 0) {

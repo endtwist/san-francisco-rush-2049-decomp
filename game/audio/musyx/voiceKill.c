@@ -16,6 +16,6 @@ void pp_voiceKill(VoiceState *state)
 {
     mx_vid_remove_voice_references(state);
     state->flags &= ~3u;
-    state->age28 = 0;
+    state->age = 0;
     pp_voiceFree(state);
 }

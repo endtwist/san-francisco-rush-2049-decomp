@@ -15,7 +15,7 @@
 
 /* With no free group the result is the position after the last one (the original's group pointer has run off the table: a value, never
  * dereferenced here); the caller passes it back to the box functions, which take a group by address. */
-UiBox *ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32 word44, s32 own)
+UiBox *ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32 anim_id, s32 own)
 {
     UiBox *group;
     s32 i;
@@ -54,7 +54,7 @@ UiBox *ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32
         part[i]->alpha = (u8)style;
         part[i]->image = group->text_a;
         part[i]->anim_func = anim;
-        part[i]->anim_id = (u32)word44;
+        part[i]->anim_id = (u32)anim_id;
         part[i]->user_word = 0;
     }
     part[0]->user_word = (s32)nat_map_n64(group);     /* the handle of the box the first blit belongs to */
@@ -66,10 +66,10 @@ UiBox *ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32
     return group;
 }
 
-/* Creates a box without an animation callback: word40 is 0 for every caller but pause_panel_setup, which calls ui_box_create with its callback. */
-UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own)
+/* Creates a box without an animation callback: anim is 0 for every caller but pause_panel_setup, which calls ui_box_create with its callback. */
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own)
 {
-    if (word40 != 0)
-        pp_fault("pp_ui_box_create: a box callback is passed to ui_box_create", (u32)word40);
-    return ui_box_create(x1, y1, x2, y2, style, NULL, word44, own);
+    if (anim != 0)
+        pp_fault("pp_ui_box_create: a box callback is passed to ui_box_create", (u32)anim);
+    return ui_box_create(x1, y1, x2, y2, style, NULL, anim_id, own);
 }

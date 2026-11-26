@@ -9,7 +9,7 @@
 void pp_voiceResetLastStarted(VoiceState *voice);
 
 /* Detaches a voice from its public id chain. The chain links voices by id (low byte: the voice index); the
- * first voice of a chain owns the id node (entry18) of the sorted used list. A voice in the middle just unlinks; the head of a
+ * first voice of a chain owns the id node (id_node) of the sorted used list. A voice in the middle just unlinks; the head of a
  * chain with a successor hands the node to the successor; the only voice of a chain returns the node to the free list. */
 static inline void mx_vid_remove_voice_references(VoiceState *state)
 {
@@ -25,11 +25,11 @@ static inline void mx_vid_remove_voice_references(VoiceState *state)
             }
         } else if (state->next_identifier != 0xFFFFFFFFu) {
             MX_CHECK(state->next_identifier & 0xFF, synth_voice_table);
-            state->entry18->value = (s32)state->next_identifier;
+            state->id_node->value = (s32)state->next_identifier;
             synth_voice_table[state->next_identifier & 0xFF].parent_identifier = 0xFFFFFFFFu;
-            synth_voice_table[state->next_identifier & 0xFF].entry18 = state->entry18;
+            synth_voice_table[state->next_identifier & 0xFF].id_node = state->id_node;
         } else {
-            node = state->entry18;
+            node = state->id_node;
             if (node->previous != NULL)
                 node->previous->next = node->next;
             else

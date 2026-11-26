@@ -13,7 +13,7 @@ u8 pp_synth_mcmd_add_priority(VoiceState *state, MacroCommand *command)
     s32 delta;
     s32 value;
     delta = (s16)(command->word0 >> 16);
-    value = (s16)(state->channel2E + delta);
+    value = (s16)(state->priority_level + delta);
     if (value < 0) {
         value = 0;
     } else {

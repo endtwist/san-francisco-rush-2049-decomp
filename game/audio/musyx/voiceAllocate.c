@@ -51,11 +51,11 @@ s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
                     if (voice->activeBD || voice->allocationBA != id)
                         continue;
                     cnt++;
-                    if (full && voice->external4C != music)
+                    if (full && voice->external != music)
                         continue;
                     if (voice->flags & 2u)
                         continue;
-                    if (best == -1 || voice->age28 < VOICE(best)->age28)
+                    if (best == -1 || voice->age < VOICE(best)->age)
                         best = (s32)v;
                 }
                 lv = NAT_AT(voice_level_links, lv).next;
@@ -97,11 +97,11 @@ s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
                         VoiceState *voice = VOICE(v);
                         if (voice->activeBD)
                             continue;
-                        if (full && voice->external4C != music)
+                        if (full && voice->external != music)
                             continue;
                         if (voice->flags & 2u)
                             continue;
-                        if (best == -1 || voice->age28 < VOICE(best)->age28)
+                        if (best == -1 || voice->age < VOICE(best)->age)
                             best = (s32)v;
                     }
                     lv = NAT_AT(voice_level_links, lv).next;
@@ -112,7 +112,7 @@ s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
             if (best == -1)
                 return -1;
         }
-        if (prio < VOICE(best)->channel2E)
+        if (prio < VOICE(best)->priority_level)
             return -1;
     }
     if (best == -1)
@@ -132,7 +132,7 @@ s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
             if ((u32)best == voice_pool.free_tail)
                 voice_pool.free_tail = link->previous;
             link->active = 0;
-        } else if (VOICE(best)->external4C) {
+        } else if (VOICE(best)->external) {
             voice_pool.external_in_use = (u8)(voice_pool.external_in_use - 1);
         } else {
             voice_pool.sequenced_in_use = (u8)(voice_pool.sequenced_in_use - 1);

@@ -2,8 +2,8 @@
  * car_controls — per-frame car control update from the players' bindings.
  *
  * For each of the num_humans players with a car, unless the walker is disabled (walk_disable) or game state bit 8 is set, it runs
- * car_pedal_input, car_steer_input and manual_gear_update, then sets the car's flagB (the player's button 731 held; off in game mode
- * 2, when the race is over) and flagA (button 732 pressed this frame; off in game mode 6, when the race is over). manual_gear_update
+ * car_pedal_input, car_steer_input and manual_gear_update, then sets the car's wings_held (the player's button 731 held; off in game mode
+ * 2, when the race is over) and reset_pressed (button 732 pressed this frame; off in game mode 6, when the race is over). manual_gear_update
  * is the gear step: the reverse button forces gear -1, the gear down/up buttons step within 1..4, and leaving reverse or gear 0 picks
  * a gear from the car's speed (thresholds 51, 81, 111 of speed / 4).
  *
@@ -35,16 +35,16 @@ void car_controls(void)
         car_pedal_input(st, in);
         car_steer_input(st, in);
         manual_gear_update(st, in);
-        if (game_mode != 2 && race_over.flag == 0 && (pad_buttons_cur(in->port) & in->btn731)) {
-            st->flagB = 1;
+        if (game_mode != 2 && race_over.flag == 0 && (pad_buttons_cur(in->port) & in->btn_wings)) {
+            st->wings_held = 1;
         } else {
-            st->flagB = 0;
+            st->wings_held = 0;
         }
-        if (game_mode != 6 && race_over.flag == 0 && (pad_edge_now[NAT_IDX(in->port, 4)] & in->btn732)) {
-            st->flagA = 1;
+        if (game_mode != 6 && race_over.flag == 0 && (pad_edge_now[NAT_IDX(in->port, 4)] & in->btn_reset)) {
+            st->reset_pressed = 1;
             continue;
         } else {
-            st->flagA = 0;
+            st->reset_pressed = 0;
         }
     }
 }

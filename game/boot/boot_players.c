@@ -81,7 +81,7 @@ void pp_view_frame_quads_create(void);
 void pp_view_frame_quads_free(void);
 void pp_visual_objects_update(s32 action);
 void pp_ui_box_release(UiBox *box);
-UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDesc *mblit, s16 nblits);   /* BlitDesc is the layout of the callee's MultiBlit */
 void RemoveBlit(Blit *blit);
 s32 pp_font_size_set(s32 sel);

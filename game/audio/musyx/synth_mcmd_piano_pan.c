@@ -29,6 +29,6 @@ u8 pp_synth_mcmd_piano_pan(VoiceState *state, MacroCommand *command)
             limited = 8323072;
         value = limited;
     }
-    (state->panning38 = value);
+    (state->panning = value);
     return 0;
 }

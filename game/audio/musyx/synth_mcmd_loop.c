@@ -18,28 +18,28 @@ u8 pp_synth_mcmd_loop(VoiceState *state, MacroCommand *command)
     u32 word0 = command->word0;
     u32 word1 = command->word1;
     int again;                     /* the loop jumps back */
-    if (state->loop68 == 0) {
+    if (state->loop_count == 0) {
         if ((u8)(word0 >> 16) & 1)
-            state->loop68 = (u16)pp_rem_s32((u16)pp_sndRand(), (u16)(word1 >> 16));
+            state->loop_count = (u16)pp_rem_s32((u16)pp_sndRand(), (u16)(word1 >> 16));
         else
-            state->loop68 = (u16)(word1 >> 16);
-        again = state->loop68 == 0xFFFF;
+            state->loop_count = (u16)(word1 >> 16);
+        again = state->loop_count == 0xFFFF;
         if (!again)
-            state->loop68 = (u16)(state->loop68 + 1);
+            state->loop_count = (u16)(state->loop_count + 1);
     } else {
-        again = state->loop68 == 0xFFFF;
+        again = state->loop_count == 0xFFFF;
     }
     if (!again) {
-        state->loop68 = (u16)(state->loop68 - 1);
-        again = state->loop68 != 0;
+        state->loop_count = (u16)(state->loop_count - 1);
+        again = state->loop_count != 0;
     }
     if (again) {
         if (((u8)(word0 >> 8) & 1) != 0 && !(state->flags & 0x40000000u) && (state->flags & 8))
-            state->loop68 = 0;
+            state->loop_count = 0;
         else if (((u8)(word0 >> 24) & 1) && !(state->flags & 32) && !(u8)pp_hwIsActive(state->identifier & 0xFF))
-            state->loop68 = 0;
+            state->loop_count = 0;
         else
-            state->current04 = state->command00 + (u32)(s32)(u16)word1 * 8u;
+            state->macro_cursor = state->macro_start + (u32)(s32)(u16)word1 * 8u;
     }
     return 0;
 }

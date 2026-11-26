@@ -19,13 +19,13 @@ void pp_seqPause(u32 identifier)
     if (identifier != 0xFFFFFFFFu) {
         index = identifier & 0x7FFFFFFFu;
         if ((identifier & (1u << 31)) == 0) {
-            if (seq_contexts[index].activeFC0 && !seq_contexts[index].inactiveFC1) {
-                seq_contexts[index].activeFC0 = 0;
+            if (seq_contexts[index].playing && !seq_contexts[index].stopped) {
+                seq_contexts[index].playing = 0;
                 pp_seq_notes_kill(&seq_contexts[index]);
                 pp_seq_notes_release(&seq_contexts[index]);
             }
         } else {
-            if (seq_contexts[index].activeFC0 && !seq_contexts[index].inactiveFC1)
+            if (seq_contexts[index].playing && !seq_contexts[index].stopped)
                 seq_contexts[index].request.flags = (u8)(seq_contexts[index].request.flags | 8);
         }
     }

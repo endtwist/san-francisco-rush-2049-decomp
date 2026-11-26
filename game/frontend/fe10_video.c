@@ -31,7 +31,7 @@ s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);
 void pp_text_depth_set(f32 value);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
-UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
 void pp_ui_box_release(UiBox *box);
 
 _Static_assert(offsetof(View, eye) == offsetof(View, orientation) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");

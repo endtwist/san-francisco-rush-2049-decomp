@@ -26,8 +26,8 @@ s32 pp_synth_fx_set_doppler(u32 identifier, u16 value)
         result = 0;
         slot = (u8)(identifier & 0xFF);
         if (voice->flags & 2) {
-            pp_inpSetMidiCtrl(132, slot, voice->channel55, (u8)(value >> 7));
-            pp_inpSetMidiCtrl(133, slot, voice->channel55, (u8)(value & 0x7F));
+            pp_inpSetMidiCtrl(132, slot, voice->midi_set, (u8)(value >> 7));
+            pp_inpSetMidiCtrl(133, slot, voice->midi_set, (u8)(value & 0x7F));
         } else {
             pp_inpSetMidiCtrl(132, slot, voice->set, (u8)(value >> 7));
             pp_inpSetMidiCtrl(133, slot, voice->set, (u8)(value & 0x7F));

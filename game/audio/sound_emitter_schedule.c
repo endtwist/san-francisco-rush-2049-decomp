@@ -2,10 +2,10 @@
  * sound_emitter_schedule — steps every sound emitter (a short chain of sounds).
  *
  * Walks the emitter list starting at event_list.head. An emitter holds up to four sound ids (arg0..arg3, -1 = unused), played one after the
- * other; flag24 is the index of the next one, link is the handle of the current sound, and data, func and type are passed to snd_play as
+ * other; next_index is the index of the next one, link is the handle of the current sound, and data, func and type are passed to snd_play as
  * owner, value and mode.
  *
- * An emitter is released (its sound freed with snd_free, then event_free called on the emitter) when its stop flag (flag14) is set or, before its
+ * An emitter is released (its sound freed with snd_free, then event_free called on the emitter) when its stop flag (stop) is set or, before its
  * first sound has started, when its time window (start, delay, on the 14400.0 sound clock `clock`) has passed. Otherwise, when its current
  * sound is gone or has ended (state 2, no pending commands, voice no longer active, in which case snd_node_free frees the sound node), the next
  * id that is not -1 is started with snd_play and the emitter is stored as the owner of the new node. If no ids are left the emitter is released
@@ -42,7 +42,7 @@ static int emitter_expired(const EventNode *ev)
 {
     f32 deadline;
 
-    if (ev->flag14 != 0)
+    if (ev->stop != 0)
         return 1;
     if (ev->link != -1)
         return 0;
@@ -74,17 +74,17 @@ void pp_sound_emitter_schedule(void)
                 continue;
             pp_snd_node_free(node);
         }
-        index = ev->flag24;
+        index = ev->next_index;
         if (emitter_id(ev, index) == -1) {
             do {
                 index = (u8)(index + 1);
-                ev->flag24 = index;
+                ev->next_index = index;
             } while (index < 4 && emitter_id(ev, index) == -1);
         }
         if (index >= 4) {
             pp_event_free(ev);
         } else {
-            ev->flag24 = (u8)(index + 1);
+            ev->next_index = (u8)(index + 1);
             played = pp_snd_play(emitter_id(ev, index), ev->data, ev->func, ev->type);
             ev->link = played;
             node = pp_snd_handle_lookup(played);

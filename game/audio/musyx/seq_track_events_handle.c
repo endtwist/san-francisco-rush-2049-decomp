@@ -48,7 +48,7 @@ u8 pp_seq_track_events_handle(void)
         while (NAT_AT(CTX->track_events, i) != NULL) {
             const u8 *events = (const u8 *)CTX->track_events[i];
             due = CTX->track_event_time[i] + mxr_be16(events);
-            if ((u32)CTX->track_whole[i] + CTX->half120 < due)
+            if ((u32)CTX->track_whole[i] + CTX->tick_half < due)
                 break;
             CTX->track_event_time[i] = due;
             channel = CTX->track_channel[i];
@@ -76,7 +76,7 @@ u8 pp_seq_track_events_handle(void)
                     advance = 6;
                     number = CTX->track_number[i];
                     enabled[0] = CTX->enabled;
-                    enabled[1] = CTX->second114;
+                    enabled[1] = CTX->enabled_hi;
                     if (NAT_AT(enabled, pp_div_s32(number, 32)) & (1u << (number & 31 & 31))) {
                         program = NAT_AT(CTX->programs, channel);
                         if (program != 0xFFFFFFFFu) {
@@ -86,7 +86,7 @@ u8 pp_seq_track_events_handle(void)
                             velocity = velocity > 127 ? 127 : (velocity < 0 ? 0 : velocity);
                             note = pp_seq_note_alloc();
                             if (note != NULL) {
-                                identifier = pp_synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)seq.current_index, 0, (u16)number, NAT_AT(CTX->channels528, number), (s16)(seq.current_fade_out_active ? -1 : 0));
+                                identifier = pp_synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)seq.current_index, 0, (u16)number, NAT_AT(CTX->track_volume_group, number), (s16)(seq.current_fade_out_active ? -1 : 0));
                                 if (identifier != 0xFFFFFFFFu) {
                                     note->identifier = identifier;
                                     note->deadline = (s32)(mxr_be16(events + 4) + due);

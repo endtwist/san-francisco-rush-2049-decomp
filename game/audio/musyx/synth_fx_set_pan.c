@@ -22,7 +22,7 @@ s32 pp_synth_fx_set_pan(u32 identifier, u8 value)
         }
         result = 0;
         if (voice->flags & 2) {
-            pp_inpSetMidiCtrl(10, (u8)(identifier & 0xFF), voice->channel55, value);
+            pp_inpSetMidiCtrl(10, (u8)(identifier & 0xFF), voice->midi_set, value);
         } else {
             pp_inpSetMidiCtrl(10, (u8)(identifier & 0xFF), voice->set, value);
         }

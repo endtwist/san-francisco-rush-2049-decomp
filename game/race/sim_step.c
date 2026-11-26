@@ -135,7 +135,7 @@ void race_sim_step(void)
             }
             car_auto_clutch(car);
 
-            if (car->flagA != 0) {
+            if (car->reset_pressed != 0) {
                 mode = game_mode;
                 if ((mode != GAME_MODE_BATTLE || car->enabled != 0)
                     && (gstate & GSTATE_RACING)

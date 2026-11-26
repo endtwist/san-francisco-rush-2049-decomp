@@ -21,16 +21,16 @@ static void seqStop_local(u32 identifier)
     if (identifier != 0xFFFFFFFFu) {
         if ((identifier & (1u << 31)) == 0) {
             MX_CHECK(identifier, seq_contexts);
-            if (seq_contexts[identifier].activeFC0 && !seq_contexts[identifier].inactiveFC1) {
-                seq_contexts[identifier].activeFC0 = 0;
+            if (seq_contexts[identifier].playing && !seq_contexts[identifier].stopped) {
+                seq_contexts[identifier].playing = 0;
                 pp_seq_notes_kill(&seq_contexts[identifier]);
                 pp_seq_notes_release(&seq_contexts[identifier]);
             }
-            seq_contexts[identifier].inactiveFC1 = 1;
+            seq_contexts[identifier].stopped = 1;
         } else {
             identifier = identifier & 0x7FFFFFFFu;
             MX_CHECK(identifier, seq_contexts);
-            if (seq_contexts[identifier].activeFC0 && !seq_contexts[identifier].inactiveFC1) {
+            if (seq_contexts[identifier].playing && !seq_contexts[identifier].stopped) {
                 seq_contexts[identifier].request_result = 0;
             }
         }

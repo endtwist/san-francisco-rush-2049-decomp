@@ -15,7 +15,7 @@ static s32 seq_find(u32 identifier)
 {
     s32 i;
     for (i = 0; i < 8; ++i) {
-        if (seq_contexts[i].inactiveFC1 == 0 && seq_contexts[i].identifier == (identifier & 0x7FFFFFFFu)) {
+        if (seq_contexts[i].stopped == 0 && seq_contexts[i].identifier == (identifier & 0x7FFFFFFFu)) {
             return i;
         }
     }

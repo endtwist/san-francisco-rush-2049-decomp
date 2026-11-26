@@ -25,15 +25,15 @@ s32 pp_seq_note_keyoffs_handle(void)
     node = context->note_head;
     while (node != NULL) {
         next = node->next;
-        sum = (s32)((u32)node->whole + (u32)context->half120);
+        sum = (s32)((u32)node->whole + (u32)context->tick_half);
         if (sum >= node->deadline) {
             pp_synthSendKeyOff(node->identifier);
             pp_seq_note_to_keyoff(node);
         } else {
-            sum = (s32)(node->fraction + context->fraction118);
+            sum = (s32)(node->fraction + context->tick_fraction);
             node->fraction = (u32)sum & 0xFFFF;
             sum = sum >> 16;
-            node->whole = (s32)((u32)node->whole + (u32)sum + (u32)context->whole11C);
+            node->whole = (s32)((u32)node->whole + (u32)sum + (u32)context->tick_whole);
         }
         node = next;
     }

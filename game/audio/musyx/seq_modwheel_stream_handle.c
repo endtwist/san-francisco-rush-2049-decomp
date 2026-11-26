@@ -33,7 +33,7 @@ void pp_seq_modwheel_stream_handle(void)
                 context->track_mod_stream[i] = NULL;
                 break;
             }
-            now = (u32)context->track_whole[i] + context->half120;
+            now = (u32)context->track_whole[i] + context->tick_half;
             if (first & 0x80) {
                 increment = (s16)(((first & 0x7F) << 8) | second);
                 width = 2;

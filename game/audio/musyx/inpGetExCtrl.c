@@ -17,10 +17,10 @@ u16 pp_inpGetExCtrl(const VoiceState *voice, u8 controller)
     u16 value;
     switch ((s32)(u8)pp_inpTranslateExCtrl(controller)) {
     case 160:
-        value = (u16)(voice->lfo170 * 2 + 8192);
+        value = (u16)(voice->lfo_0_value * 2 + 8192);
         break;
     case 161:
-        value = (u16)(voice->lfo17C * 2 + 8192);
+        value = (u16)(voice->lfo_1_value * 2 + 8192);
         break;
     default:
         value = (u16)(voice->channel != 255 ? (s32)(u16)pp_inpGetMidiCtrl(controller, voice->channel, voice->set) : 0);

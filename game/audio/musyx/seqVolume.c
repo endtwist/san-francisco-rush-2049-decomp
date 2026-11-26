@@ -17,7 +17,7 @@ static s32 seq_find(u32 identifier)
 {
     s32 i;
     for (i = 0; i < 8; ++i) {
-        if (seq_contexts[i].inactiveFC1 == 0 && seq_contexts[i].identifier == (identifier & 0x7FFFFFFFu)) {
+        if (seq_contexts[i].stopped == 0 && seq_contexts[i].identifier == (identifier & 0x7FFFFFFFu)) {
             return i;
         }
     }
@@ -33,10 +33,10 @@ void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
     if (index >= 0) {
         SequenceContext *ctx = &seq_contexts[index];
         if (!(identifier & (1u << 31))) {
-            pp_synthVolume(channel, duration, ctx->channelFC4, flags, original);
+            pp_synthVolume(channel, duration, ctx->volume_group, flags, original);
             for (i = 0; i < 64; i++) {
-                if (ctx->channels528[i] != ctx->channelFC4) {
-                    pp_synthVolume(channel, duration, ctx->channels528[i], 0, 0);
+                if (ctx->track_volume_group[i] != ctx->volume_group) {
+                    pp_synthVolume(channel, duration, ctx->track_volume_group[i], 0, 0);
                 }
             }
         } else {

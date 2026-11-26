@@ -3,7 +3,7 @@
  *
  * Clears the torque (Car.M) and adds force x arm for each wheel: the four tire forces with the arm's y raised by the suspension compression, then the
  * four body forces with arm y = 0. The arms are the tire positions of the car's parameter block. When bit 0x10 of Car.flags is clear, all four wheel
- * heights exceed 5 and game_mode is not 6, wing_deployed is set from flagB; if set and the car's player record has an input record, a pitch and roll term
+ * heights exceed 5 and game_mode is not 6, wing_deployed is set from wings_held; if set and the car's player record has an input record, a pitch and roll term
  * (its sy and sx times wing_torque_gain and speed, with the sign flipped by mirror_b) is added. Otherwise wing_deployed is cleared. The centre moment is added last.
  *
  * ROM: 0x800E15A0  phys_phase_e
@@ -62,7 +62,7 @@ void phys_phase_e(Car *car)
         add_cross(car, body_force + 3 * i, r);
     }
     if (!(car->flags & 0x10) && gap[0] > 5.0f && gap[1] > 5.0f && gap[2] > 5.0f && gap[3] > 5.0f && game_mode != 6) {
-        car->wing_deployed = car->flagB ? 1 : 0;
+        car->wing_deployed = car->wings_held ? 1 : 0;
         if (car->wing_deployed) {
             const CarData *rec = &game_car[NAT_IDX(car->slot, 6)];
             const PlayerRec *input = rec->pl_input;

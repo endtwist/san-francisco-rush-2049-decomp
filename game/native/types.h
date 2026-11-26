@@ -34,14 +34,14 @@ typedef struct clear_fill_t clear_fill_t;
 typedef struct gViewportStruct_t gViewportStruct_t;
 typedef struct frame_begun_t frame_begun_t;
 typedef struct game_update_active_t game_update_active_t;
-typedef struct thread_record_9_t thread_record_9_t;
-typedef struct queue_record_4_t queue_record_4_t;
+typedef struct vi_mgr_thread_record_t vi_mgr_thread_record_t;
+typedef struct vi_mgr_event_queue_record_t vi_mgr_event_queue_record_t;
 typedef struct vi_retrace_msg_t vi_retrace_msg_t;
 typedef struct vi_counter_msg_t vi_counter_msg_t;
 typedef struct osEventStateTab_t osEventStateTab_t;
-typedef struct queue_record_5_t queue_record_5_t;
+typedef struct pi_cmd_queue_record_t pi_cmd_queue_record_t;
 typedef struct pifram_t pifram_t;
-typedef struct queue_record_6_t queue_record_6_t;
+typedef struct pi_access_queue_record_t pi_access_queue_record_t;
 typedef struct motorbuf_t motorbuf_t;
 typedef struct pfsbuf_t pfsbuf_t;
 typedef struct copy_table_t copy_table_t;
@@ -450,20 +450,20 @@ typedef struct VoiceSlotView VoiceSlotView;
 typedef struct overlay_magic_0_t overlay_magic_0_t;
 typedef struct overlay_magic_1_t overlay_magic_1_t;
 typedef struct os_vi_context_curr_t os_vi_context_curr_t;
-typedef struct queue_record_0_t queue_record_0_t;
-typedef struct queue_record_1_t queue_record_1_t;
+typedef struct event_queue_record_t event_queue_record_t;
+typedef struct retrace_queue_record_t retrace_queue_record_t;
 typedef struct decompress_lock_queue_t decompress_lock_queue_t;
-typedef struct thread_record_0_t thread_record_0_t;
-typedef struct thread_record_1_t thread_record_1_t;
-typedef struct game_thread_record_t game_thread_record_t;
-typedef struct thread_record_3_t thread_record_3_t;
-typedef struct thread_record_4_t thread_record_4_t;
-typedef struct thread_record_5_t thread_record_5_t;
+typedef struct game_loop_thread_record_t game_loop_thread_record_t;
+typedef struct loader_thread_record_t loader_thread_record_t;
+typedef struct sim_thread_record_t sim_thread_record_t;
+typedef struct pak_thread_record_t pak_thread_record_t;
+typedef struct idle_thread_record_t idle_thread_record_t;
+typedef struct main_thread_record_t main_thread_record_t;
 typedef struct sound_cmd_thread_record_t sound_cmd_thread_record_t;
 typedef struct audio_thread_record_t audio_thread_record_t;
 typedef struct dma_thread_record_t dma_thread_record_t;
-typedef struct queue_record_2_t queue_record_2_t;
-typedef struct queue_record_3_t queue_record_3_t;
+typedef struct dma_queue_record_t dma_queue_record_t;
+typedef struct inflate_queue_record_t inflate_queue_record_t;
 typedef struct loader_idle_queue_t loader_idle_queue_t;
 typedef struct circuit_placed_t circuit_placed_t;
 typedef struct race_hud_t race_hud_t;
@@ -474,51 +474,51 @@ typedef struct macro_search_key_t macro_search_key_t;
 typedef struct curve_search_key_t curve_search_key_t;
 typedef struct default_view_target_t default_view_target_t;
 typedef struct pi_io_message_t pi_io_message_t;
-typedef struct HeapRecord12000 HeapRecord12000;
+typedef struct HeapPoisonBlock HeapPoisonBlock;
 typedef struct FontRecord FontRecord;
 typedef struct VenueSceneBlock VenueSceneBlock;
-typedef struct HeapRecord1248 HeapRecord1248;
-typedef struct HeapRecord12544 HeapRecord12544;
-typedef struct HeapRecord12864 HeapRecord12864;
-typedef struct HeapRecord157728 HeapRecord157728;
-typedef struct HeapRecord160512 HeapRecord160512;
+typedef struct RoutePoints RoutePoints;
+typedef struct SndGroupBlock SndGroupBlock;
+typedef struct LangStringTable LangStringTable;
+typedef struct SurfacePushTable SurfacePushTable;
+typedef struct MovingCollisionItems MovingCollisionItems;
 typedef struct BlitTexture BlitTexture;
 typedef struct PlacementKeyBlock PlacementKeyBlock;
-typedef struct HeapRecord17952 HeapRecord17952;
-typedef struct HeapRecord19072 HeapRecord19072;
-typedef struct HeapRecord192 HeapRecord192;
-typedef struct HeapRecord219296 HeapRecord219296;
-typedef struct HeapRecord285280 HeapRecord285280;
-typedef struct HeapRecord30656 HeapRecord30656;
+typedef struct FontGlyphs FontGlyphs;
+typedef struct TrackGeomCells TrackGeomCells;
+typedef struct TextBank TextBank;
+typedef struct TexAnimResource TexAnimResource;
+typedef struct TextureNameTable TextureNameTable;
+typedef struct NavRecords NavRecords;
 typedef struct RoadResource RoadResource;
-typedef struct HeapRecord40128 HeapRecord40128;
-typedef struct HeapRecord45696 HeapRecord45696;
-typedef struct HeapRecord5472 HeapRecord5472;
-typedef struct HeapRecord6880 HeapRecord6880;
-typedef struct HeapRecord93312 HeapRecord93312;
+typedef struct GateNodes GateNodes;
+typedef struct SeqData SeqData;
+typedef struct SampleRecords SampleRecords;
+typedef struct SndFxResource SndFxResource;
+typedef struct TextureRecords TextureRecords;
 typedef struct EventNode EventNode;
 typedef struct SndNode SndNode;
 typedef struct SndPriorityNode SndPriorityNode;
 typedef struct VoiceReq VoiceReq;
 typedef struct VoiceSlot VoiceSlot;
-typedef struct HeapRecord1216 HeapRecord1216;
-typedef struct HeapRecord1536 HeapRecord1536;
-typedef struct HeapRecord832 HeapRecord832;
+typedef struct CoinObjects CoinObjects;
+typedef struct AnimCamControls AnimCamControls;
+typedef struct VenuePlacements VenuePlacements;
 typedef struct VoiceEntity VoiceEntity;
 typedef struct ListenerNode ListenerNode;
-typedef struct HeapRecord200576 HeapRecord200576;
-typedef struct HeapRecord384 HeapRecord384;
-typedef struct HeapRecord390080 HeapRecord390080;
+typedef struct PlaygameState PlaygameState;
+typedef struct TextFontTables TextFontTables;
+typedef struct TrackVenueCopy TrackVenueCopy;
 typedef struct HeapBlockHeader HeapBlockHeader;
-typedef struct HeapRecord2336 HeapRecord2336;
-typedef struct HeapRecord160 HeapRecord160;
-typedef struct HeapRecord1600 HeapRecord1600;
+typedef struct PakNoteBlock PakNoteBlock;
+typedef struct ProfileSlotBlock ProfileSlotBlock;
+typedef struct ProfileGhostBlock ProfileGhostBlock;
 typedef struct CodebookNode CodebookNode;
-typedef struct HeapRecord3328 HeapRecord3328;
+typedef struct HwVoiceSlots HwVoiceSlots;
 typedef struct SampleCacheLine SampleCacheLine;
-typedef struct HeapRecord7744 HeapRecord7744;
+typedef struct HwVoiceBlock HwVoiceBlock;
 typedef struct GfxCommandRecord GfxCommandRecord;
-typedef struct HeapRecord6496 HeapRecord6496;
+typedef struct VenueRibbon VenueRibbon;
 typedef struct Heap Heap;
 typedef struct Block Block;
 typedef struct EffectNode EffectNode;
@@ -878,14 +878,14 @@ enum {
     NAT_SID_gViewportStruct_t = 17,
     NAT_SID_frame_begun_t = 18,
     NAT_SID_game_update_active_t = 19,
-    NAT_SID_thread_record_9_t = 20,
-    NAT_SID_queue_record_4_t = 21,
+    NAT_SID_vi_mgr_thread_record_t = 20,
+    NAT_SID_vi_mgr_event_queue_record_t = 21,
     NAT_SID_vi_retrace_msg_t = 22,
     NAT_SID_vi_counter_msg_t = 23,
     NAT_SID_osEventStateTab_t = 24,
-    NAT_SID_queue_record_5_t = 25,
+    NAT_SID_pi_cmd_queue_record_t = 25,
     NAT_SID_pifram_t = 26,
-    NAT_SID_queue_record_6_t = 27,
+    NAT_SID_pi_access_queue_record_t = 27,
     NAT_SID_motorbuf_t = 28,
     NAT_SID_pfsbuf_t = 29,
     NAT_SID_copy_table_t = 30,
@@ -1294,20 +1294,20 @@ enum {
     NAT_SID_overlay_magic_0_t = 433,
     NAT_SID_overlay_magic_1_t = 434,
     NAT_SID_os_vi_context_curr_t = 435,
-    NAT_SID_queue_record_0_t = 436,
-    NAT_SID_queue_record_1_t = 437,
+    NAT_SID_event_queue_record_t = 436,
+    NAT_SID_retrace_queue_record_t = 437,
     NAT_SID_decompress_lock_queue_t = 438,
-    NAT_SID_thread_record_0_t = 439,
-    NAT_SID_thread_record_1_t = 440,
-    NAT_SID_game_thread_record_t = 441,
-    NAT_SID_thread_record_3_t = 442,
-    NAT_SID_thread_record_4_t = 443,
-    NAT_SID_thread_record_5_t = 444,
+    NAT_SID_game_loop_thread_record_t = 439,
+    NAT_SID_loader_thread_record_t = 440,
+    NAT_SID_sim_thread_record_t = 441,
+    NAT_SID_pak_thread_record_t = 442,
+    NAT_SID_idle_thread_record_t = 443,
+    NAT_SID_main_thread_record_t = 444,
     NAT_SID_sound_cmd_thread_record_t = 445,
     NAT_SID_audio_thread_record_t = 446,
     NAT_SID_dma_thread_record_t = 447,
-    NAT_SID_queue_record_2_t = 448,
-    NAT_SID_queue_record_3_t = 449,
+    NAT_SID_dma_queue_record_t = 448,
+    NAT_SID_inflate_queue_record_t = 449,
     NAT_SID_loader_idle_queue_t = 450,
     NAT_SID_circuit_placed_t = 451,
     NAT_SID_race_hud_t = 452,
@@ -1318,51 +1318,51 @@ enum {
     NAT_SID_curve_search_key_t = 457,
     NAT_SID_default_view_target_t = 458,
     NAT_SID_pi_io_message_t = 459,
-    NAT_SID_HeapRecord12000 = 460,
+    NAT_SID_HeapPoisonBlock = 460,
     NAT_SID_FontRecord = 461,
     NAT_SID_VenueSceneBlock = 462,
-    NAT_SID_HeapRecord1248 = 463,
-    NAT_SID_HeapRecord12544 = 464,
-    NAT_SID_HeapRecord12864 = 465,
-    NAT_SID_HeapRecord157728 = 466,
-    NAT_SID_HeapRecord160512 = 467,
+    NAT_SID_RoutePoints = 463,
+    NAT_SID_SndGroupBlock = 464,
+    NAT_SID_LangStringTable = 465,
+    NAT_SID_SurfacePushTable = 466,
+    NAT_SID_MovingCollisionItems = 467,
     NAT_SID_BlitTexture = 468,
     NAT_SID_PlacementKeyBlock = 469,
-    NAT_SID_HeapRecord17952 = 470,
-    NAT_SID_HeapRecord19072 = 471,
-    NAT_SID_HeapRecord192 = 472,
-    NAT_SID_HeapRecord219296 = 473,
-    NAT_SID_HeapRecord285280 = 474,
-    NAT_SID_HeapRecord30656 = 475,
+    NAT_SID_FontGlyphs = 470,
+    NAT_SID_TrackGeomCells = 471,
+    NAT_SID_TextBank = 472,
+    NAT_SID_TexAnimResource = 473,
+    NAT_SID_TextureNameTable = 474,
+    NAT_SID_NavRecords = 475,
     NAT_SID_RoadResource = 476,
-    NAT_SID_HeapRecord40128 = 477,
-    NAT_SID_HeapRecord45696 = 478,
-    NAT_SID_HeapRecord5472 = 479,
-    NAT_SID_HeapRecord6880 = 480,
-    NAT_SID_HeapRecord93312 = 481,
+    NAT_SID_GateNodes = 477,
+    NAT_SID_SeqData = 478,
+    NAT_SID_SampleRecords = 479,
+    NAT_SID_SndFxResource = 480,
+    NAT_SID_TextureRecords = 481,
     NAT_SID_EventNode = 482,
     NAT_SID_SndNode = 483,
     NAT_SID_SndPriorityNode = 484,
     NAT_SID_VoiceReq = 485,
     NAT_SID_VoiceSlot = 486,
-    NAT_SID_HeapRecord1216 = 487,
-    NAT_SID_HeapRecord1536 = 488,
-    NAT_SID_HeapRecord832 = 489,
+    NAT_SID_CoinObjects = 487,
+    NAT_SID_AnimCamControls = 488,
+    NAT_SID_VenuePlacements = 489,
     NAT_SID_VoiceEntity = 490,
     NAT_SID_ListenerNode = 491,
-    NAT_SID_HeapRecord200576 = 492,
-    NAT_SID_HeapRecord384 = 493,
-    NAT_SID_HeapRecord390080 = 494,
+    NAT_SID_PlaygameState = 492,
+    NAT_SID_TextFontTables = 493,
+    NAT_SID_TrackVenueCopy = 494,
     NAT_SID_HeapBlockHeader = 495,
-    NAT_SID_HeapRecord2336 = 496,
-    NAT_SID_HeapRecord160 = 497,
-    NAT_SID_HeapRecord1600 = 498,
+    NAT_SID_PakNoteBlock = 496,
+    NAT_SID_ProfileSlotBlock = 497,
+    NAT_SID_ProfileGhostBlock = 498,
     NAT_SID_CodebookNode = 499,
-    NAT_SID_HeapRecord3328 = 500,
+    NAT_SID_HwVoiceSlots = 500,
     NAT_SID_SampleCacheLine = 501,
-    NAT_SID_HeapRecord7744 = 502,
+    NAT_SID_HwVoiceBlock = 502,
     NAT_SID_GfxCommandRecord = 503,
-    NAT_SID_HeapRecord6496 = 504,
+    NAT_SID_VenueRibbon = 504,
     NAT_SID_Heap = 505,
     NAT_SID_Block = 506,
     NAT_SID_EffectNode = 507,
@@ -1853,16 +1853,16 @@ struct game_update_active_t {
     u8 flag;
 };
 
-/* thread_record_9_t: 16 bytes native, 16 bytes N64 */
-struct thread_record_9_t {
+/* vi_mgr_thread_record_t: 16 bytes native, 16 bytes N64 */
+struct vi_mgr_thread_record_t {
     s32 priority;
     u32 queue;
     u32 tlnext;
     u16 flags;
 };
 
-/* queue_record_4_t: 20 bytes native, 20 bytes N64 */
-struct queue_record_4_t {
+/* vi_mgr_event_queue_record_t: 20 bytes native, 20 bytes N64 */
+struct vi_mgr_event_queue_record_t {
     u32 fullqueue;
     s32 valid_count;
     s32 first;
@@ -1888,8 +1888,8 @@ struct osEventStateTab_t {
     u32 message;
 };
 
-/* queue_record_5_t: 20 bytes native, 20 bytes N64 */
-struct queue_record_5_t {
+/* pi_cmd_queue_record_t: 20 bytes native, 20 bytes N64 */
+struct pi_cmd_queue_record_t {
     u32 fullqueue;
     s32 valid_count;
     s32 first;
@@ -1903,8 +1903,8 @@ struct pifram_t {
     union { u32 mq_fullq; struct { s8 stick_y; u8 status; u8 typel; }; };
 };
 
-/* queue_record_6_t: 16 bytes native, 20 bytes N64 */
-struct queue_record_6_t {
+/* pi_access_queue_record_t: 16 bytes native, 20 bytes N64 */
+struct pi_access_queue_record_t {
     u32 mtqueue;
     union { u16 _pad_0x4; struct { u8 rx_word_hi; u8 rx_word; }; };
     union { s8 stick_x; u8 status_byte; };
@@ -4020,10 +4020,10 @@ struct PlayerRec {
     u32 gearup;
     u32 geardn;
     u32 reverse;
-    u32 btn732;
+    u32 btn_reset;
     u32 pressed;
     s32 horn;
-    u32 btn731;
+    u32 btn_wings;
     u16 count;
     u8 active;
     ListenerNode *listener;
@@ -4458,8 +4458,8 @@ struct Car {
     f32 mainin_brake;
     f32 gas;
     s8 mainin_gear;
-    s8 flagB;
-    s8 flagA;
+    s8 wings_held;
+    s8 reset_pressed;
     f32 base_RWA_x;
     f32 base_RWA_y;
     f32 base_RWA_z;
@@ -5503,16 +5503,16 @@ struct os_vi_context_curr_t {
     u32 msg;
 };
 
-/* queue_record_0_t: 16 bytes native, 20 bytes N64 */
-struct queue_record_0_t {
+/* event_queue_record_t: 16 bytes native, 20 bytes N64 */
+struct event_queue_record_t {
     u32 fullqueue;
     s32 valid_count;
     s32 first;
     u32 msg;
 };
 
-/* queue_record_1_t: 16 bytes native, 20 bytes N64 */
-struct queue_record_1_t {
+/* retrace_queue_record_t: 16 bytes native, 20 bytes N64 */
+struct retrace_queue_record_t {
     u32 fullqueue;
     s32 valid_count;
     s32 first;
@@ -5527,8 +5527,8 @@ struct decompress_lock_queue_t {
     u32 msg;
 };
 
-/* thread_record_0_t: 24 bytes native, 24 bytes N64 */
-struct thread_record_0_t {
+/* game_loop_thread_record_t: 24 bytes native, 24 bytes N64 */
+struct game_loop_thread_record_t {
     s32 priority;
     u32 queue;
     u32 tlnext;
@@ -5538,8 +5538,8 @@ struct thread_record_0_t {
     u32 fp;
 };
 
-/* thread_record_1_t: 24 bytes native, 24 bytes N64 */
-struct thread_record_1_t {
+/* loader_thread_record_t: 24 bytes native, 24 bytes N64 */
+struct loader_thread_record_t {
     s32 priority;
     u32 queue;
     u32 tlnext;
@@ -5549,8 +5549,8 @@ struct thread_record_1_t {
     u32 fp;
 };
 
-/* game_thread_record_t: 24 bytes native, 24 bytes N64 */
-struct game_thread_record_t {
+/* sim_thread_record_t: 24 bytes native, 24 bytes N64 */
+struct sim_thread_record_t {
     s32 priority;
     u32 queue;
     u32 tlnext;
@@ -5560,8 +5560,8 @@ struct game_thread_record_t {
     u32 fp;
 };
 
-/* thread_record_3_t: 24 bytes native, 24 bytes N64 */
-struct thread_record_3_t {
+/* pak_thread_record_t: 24 bytes native, 24 bytes N64 */
+struct pak_thread_record_t {
     s32 priority;
     u32 queue;
     u32 tlnext;
@@ -5571,8 +5571,8 @@ struct thread_record_3_t {
     u32 fp;
 };
 
-/* thread_record_4_t: 24 bytes native, 24 bytes N64 */
-struct thread_record_4_t {
+/* idle_thread_record_t: 24 bytes native, 24 bytes N64 */
+struct idle_thread_record_t {
     s32 priority;
     u32 queue;
     u32 tlnext;
@@ -5582,8 +5582,8 @@ struct thread_record_4_t {
     u32 fp;
 };
 
-/* thread_record_5_t: 24 bytes native, 24 bytes N64 */
-struct thread_record_5_t {
+/* main_thread_record_t: 24 bytes native, 24 bytes N64 */
+struct main_thread_record_t {
     s32 priority;
     u32 queue;
     u32 tlnext;
@@ -5626,14 +5626,14 @@ struct dma_thread_record_t {
     u32 fp;
 };
 
-/* queue_record_2_t: 8 bytes native, 20 bytes N64 */
-struct queue_record_2_t {
+/* dma_queue_record_t: 8 bytes native, 20 bytes N64 */
+struct dma_queue_record_t {
     u32 fullqueue;
     u32 msg;
 };
 
-/* queue_record_3_t: 8 bytes native, 20 bytes N64 */
-struct queue_record_3_t {
+/* inflate_queue_record_t: 8 bytes native, 20 bytes N64 */
+struct inflate_queue_record_t {
     u32 fullqueue;
     u32 msg;
 };
@@ -5702,8 +5702,8 @@ struct pi_io_message_t {
     u8 _pad_0x14[0x4];
 };
 
-/* HeapRecord12000: 4 bytes native, 12000 bytes N64, heap allocation of 12000 bytes */
-struct HeapRecord12000 {
+/* HeapPoisonBlock: 4 bytes native, 12000 bytes N64, heap allocation of 12000 bytes */
+struct HeapPoisonBlock {
     u8 _pad_0x0[0x4];
 };
 
@@ -5733,23 +5733,23 @@ struct VenueSceneBlock {
     u32 key_flags;
 };
 
-/* HeapRecord1248: 12 bytes native, 1248 bytes N64, heap allocation of 1248 bytes */
-struct HeapRecord1248 {
+/* RoutePoints: 12 bytes native, 1248 bytes N64, heap allocation of 1248 bytes */
+struct RoutePoints {
     s16 pos_x;
     s16 pos_y;
     s16 pos_z;
     u8 _pad_0x6[0x6];
 };
 
-/* HeapRecord12544: 8 bytes native, 12544 bytes N64, heap allocation of 12544 bytes */
-struct HeapRecord12544 {
+/* SndGroupBlock: 8 bytes native, 12544 bytes N64, heap allocation of 12544 bytes */
+struct SndGroupBlock {
     union { u32 next_offset; struct { u16 decay; u16 attack; }; };
     u16 id;
     u16 release;
 };
 
-/* HeapRecord12864: 548 bytes native, 12864 bytes N64, heap allocation of 12864 bytes */
-struct HeapRecord12864 {
+/* LangStringTable: 548 bytes native, 12864 bytes N64, heap allocation of 12864 bytes */
+struct LangStringTable {
     union { u32 _pad_0x0; struct { u8 _pad__pad_0x0_0_0[3]; u8 lead_byte; }; };
     u8 _pad_0x28[0x2];
     u16 _pad_0x2A;
@@ -5781,13 +5781,13 @@ struct HeapRecord12864 {
     u32 _pad_0x3B0;
 };
 
-/* HeapRecord157728: 2 bytes native, 157728 bytes N64, heap allocation of 157728 bytes */
-struct HeapRecord157728 {
+/* SurfacePushTable: 2 bytes native, 157728 bytes N64, heap allocation of 157728 bytes */
+struct SurfacePushTable {
     u16 flags;
 };
 
-/* HeapRecord160512: 10 bytes native, 160512 bytes N64, heap allocation of 160512 bytes */
-struct HeapRecord160512 {
+/* MovingCollisionItems: 10 bytes native, 160512 bytes N64, heap allocation of 160512 bytes */
+struct MovingCollisionItems {
     u16 tag;
     u16 matrix;
     u8 _pad_0x6[0x2];
@@ -5821,8 +5821,8 @@ struct PlacementKeyBlock {
     s32 key;
 };
 
-/* HeapRecord17952: 6 bytes native, 17952 bytes N64, heap allocation of 17952 bytes */
-struct HeapRecord17952 {
+/* FontGlyphs: 6 bytes native, 17952 bytes N64, heap allocation of 17952 bytes */
+struct FontGlyphs {
     u8 mode;
     u8 _pad_0x5[0x1];
     u8 f6;
@@ -5831,8 +5831,8 @@ struct HeapRecord17952 {
     s8 f9;
 };
 
-/* HeapRecord19072: 14 bytes native, 19072 bytes N64, heap allocation of 19072 bytes */
-struct HeapRecord19072 {
+/* TrackGeomCells: 14 bytes native, 19072 bytes N64, heap allocation of 19072 bytes */
+struct TrackGeomCells {
     union { s16 vtx_x; u16 poly_type; };
     union { s16 vtx_y; u16 poly_cnt; struct { u8 cell_mask; }; };
     s16 vtx_z;
@@ -5842,21 +5842,21 @@ struct HeapRecord19072 {
     u16 poly_off;
 };
 
-/* HeapRecord192: 4 bytes native, 192 bytes N64, heap allocation of 192 bytes */
-struct HeapRecord192 {
+/* TextBank: 4 bytes native, 192 bytes N64, heap allocation of 192 bytes */
+struct TextBank {
     u8 mode;
     u8 _pad_0x2[0x2];
     s8 spacing_prev;
 };
 
-/* HeapRecord219296: 8 bytes native, 219296 bytes N64, heap allocation of 219296 bytes */
-struct HeapRecord219296 {
+/* TexAnimResource: 8 bytes native, 219296 bytes N64, heap allocation of 219296 bytes */
+struct TexAnimResource {
     u32 data;
     u32 flags;
 };
 
-/* HeapRecord285280: 24 bytes native, 285280 bytes N64, heap allocation of 285280 bytes */
-struct HeapRecord285280 {
+/* TextureNameTable: 24 bytes native, 285280 bytes N64, heap allocation of 285280 bytes */
+struct TextureNameTable {
     u32 w0;
     u32 w1;
     union { u16 width; struct { u8 last; u8 first; }; };
@@ -5866,10 +5866,10 @@ struct HeapRecord285280 {
     u32 flags;
 };
 
-/* HeapRecord30656: 24 bytes native, 30656 bytes N64, heap allocation of 30656 bytes */
-struct HeapRecord30656 {
+/* NavRecords: 24 bytes native, 30656 bytes N64, heap allocation of 30656 bytes */
+struct NavRecords {
     union { u32 magic; struct { union { s16 pos_y; u16 branch_a; }; s16 pos_x; }; struct { u8 _pad_magic_1_0[3]; u8 kind; }; };
-    union { HeapRecord30656 *pos_z; struct { u8 _pad_pos_z_0_0[1]; s8 branch_target; }; };
+    union { NavRecords *pos_z; struct { u8 _pad_pos_z_0_0[1]; s8 branch_target; }; };
     u16 branch_b;
     u16 count;
     u32 points;
@@ -5896,32 +5896,32 @@ struct RoadResource {
     f32 h_r;
 };
 
-/* HeapRecord40128: 8 bytes native, 40128 bytes N64, heap allocation of 40128 bytes */
-struct HeapRecord40128 {
+/* GateNodes: 8 bytes native, 40128 bytes N64, heap allocation of 40128 bytes */
+struct GateNodes {
     u8 type;
     u16 num;
     u32 pts;
 };
 
-/* HeapRecord45696: 20 bytes native, 45696 bytes N64, heap allocation of 45696 bytes */
-struct HeapRecord45696 {
+/* SeqData: 20 bytes native, 45696 bytes N64, heap allocation of 45696 bytes */
+struct SeqData {
     u32 track_offsets;
     union { u32 patterns; struct { u8 _pad_patterns_0_0[2]; u8 controller; u8 program; }; };
-    union { u32 optional08; struct { u16 value_jump; u16 code; }; struct { u8 _pad_optional08_1_0[1]; s8 value_bytes; }; };
+    union { u32 option_word; struct { u16 value_jump; u16 code; }; struct { u8 _pad_optional08_1_0[1]; s8 value_bytes; }; };
     u32 master_offset;
     u32 tempo;
 };
 
-/* HeapRecord5472: 16 bytes native, 5472 bytes N64, heap allocation of 5472 bytes */
-struct HeapRecord5472 {
+/* SampleRecords: 16 bytes native, 5472 bytes N64, heap allocation of 5472 bytes */
+struct SampleRecords {
     union { u32 frequency; struct { u16 references; u16 identifier; }; };
     u32 offset;
     u32 data;
     u32 looplength;
 };
 
-/* HeapRecord6880: 24 bytes native, 6880 bytes N64, heap allocation of 6880 bytes */
-struct HeapRecord6880 {
+/* SndFxResource: 24 bytes native, 6880 bytes N64, heap allocation of 6880 bytes */
+struct SndFxResource {
     union { u32 next_offset; struct { u16 high; u16 id; }; };
     union { u16 identifier; struct { u8 middle; u8 low; }; };
     union { u16 group_type; struct { u8 default_second; u8 default_first; }; };
@@ -5932,8 +5932,8 @@ struct HeapRecord6880 {
     u32 programs_offset;
 };
 
-/* HeapRecord93312: 16 bytes native, 93312 bytes N64, heap allocation of 93312 bytes */
-struct HeapRecord93312 {
+/* TextureRecords: 16 bytes native, 93312 bytes N64, heap allocation of 93312 bytes */
+struct TextureRecords {
     union { u16 width; struct { u8 last; u8 first; }; };
     u16 height;
     union { s32 table; struct { s16 palette; u8 fmt; u8 siz; }; };
@@ -5948,10 +5948,10 @@ struct EventNode {
     u32 handle;
     u8 busy;
     u8 active;
-    u8 flag14;
+    u8 stop;
     f32 start;
     f32 delay;
-    u8 flag24;
+    u8 next_index;
     s32 arg0;
     s32 arg1;
     s32 arg2;
@@ -6019,15 +6019,15 @@ struct VoiceSlot {
     u32 fx_handle;
 };
 
-/* HeapRecord1216: 8 bytes native, 1216 bytes N64, heap allocation of 1216 bytes */
-struct HeapRecord1216 {
+/* CoinObjects: 8 bytes native, 1216 bytes N64, heap allocation of 1216 bytes */
+struct CoinObjects {
     union { s32 model; struct { s16 handle; }; };
     u16 missing;
     s16 number;
 };
 
-/* HeapRecord1536: 40 bytes native, 1536 bytes N64, heap allocation of 1536 bytes */
-struct HeapRecord1536 {
+/* AnimCamControls: 40 bytes native, 1536 bytes N64, heap allocation of 1536 bytes */
+struct AnimCamControls {
     VenueSceneBlock *scene;
     f32 t;
     s16 idx;
@@ -6038,8 +6038,8 @@ struct HeapRecord1536 {
     f32 pos_z;
 };
 
-/* HeapRecord832: 8 bytes native, 832 bytes N64, heap allocation of 832 bytes */
-struct HeapRecord832 {
+/* VenuePlacements: 8 bytes native, 832 bytes N64, heap allocation of 832 bytes */
+struct VenuePlacements {
     MovcollRec *record;
 };
 
@@ -6079,8 +6079,8 @@ struct ListenerNode {
     f32 d_z;
 };
 
-/* HeapRecord200576: 1280 bytes native, 200576 bytes N64, heap allocation of 200576 bytes */
-struct HeapRecord200576 {
+/* PlaygameState: 1280 bytes native, 200576 bytes N64, heap allocation of 200576 bytes */
+struct PlaygameState {
     void *pos_x;
     union { f32 pos_y; s32 node_handle; };
     union { f32 pos_z; struct { u8 _pad_pos_z_0_0[1]; union { s8 color_b_s8; u8 color_b_u8; }; union { s8 color_g_s8; u8 color_g_u8; }; union { s8 color_r_s8; u8 color_r_u8; }; }; };
@@ -6161,8 +6161,8 @@ struct HeapRecord200576 {
     u8 _pad_0xBB0[0x4C];
 };
 
-/* HeapRecord384: 6 bytes native, 384 bytes N64, heap allocation of 384 bytes */
-struct HeapRecord384 {
+/* TextFontTables: 6 bytes native, 384 bytes N64, heap allocation of 384 bytes */
+struct TextFontTables {
     u8 mode;
     u8 f4;
     u8 f8;
@@ -6171,8 +6171,8 @@ struct HeapRecord384 {
     u8 f12;
 };
 
-/* HeapRecord390080: 40 bytes native, 390080 bytes N64, heap allocation of 390080 bytes */
-struct HeapRecord390080 {
+/* TrackVenueCopy: 40 bytes native, 390080 bytes N64, heap allocation of 390080 bytes */
+struct TrackVenueCopy {
     u8 _pad_0x0[0x28];
 };
 
@@ -6188,20 +6188,20 @@ struct HeapBlockHeader {
     u8 lock;
 };
 
-/* HeapRecord2336: 12 bytes native, 2336 bytes N64, heap allocation of 2336 bytes */
-struct HeapRecord2336 {
+/* PakNoteBlock: 12 bytes native, 2336 bytes N64, heap allocation of 2336 bytes */
+struct PakNoteBlock {
     union { u32 checksum; struct { u8 _pad_checksum_0_0[3]; u8 dirty_bits; }; };
     u32 stamp;
     u32 packed_key;
 };
 
-/* HeapRecord160: 4 bytes native, 160 bytes N64, heap allocation of 160 bytes */
-struct HeapRecord160 {
+/* ProfileSlotBlock: 4 bytes native, 160 bytes N64, heap allocation of 160 bytes */
+struct ProfileSlotBlock {
     u8 _pad_0x0[0x4];
 };
 
-/* HeapRecord1600: 4 bytes native, 1600 bytes N64, heap allocation of 1600 bytes */
-struct HeapRecord1600 {
+/* ProfileGhostBlock: 4 bytes native, 1600 bytes N64, heap allocation of 1600 bytes */
+struct ProfileGhostBlock {
     u8 _pad_0x28[0x4];
 };
 
@@ -6214,8 +6214,8 @@ struct CodebookNode {
     u16 countdown;
 };
 
-/* HeapRecord3328: 72 bytes native, 3328 bytes N64, heap allocation of 3328 bytes */
-struct HeapRecord3328 {
+/* HwVoiceSlots: 72 bytes native, 3328 bytes N64, heap allocation of 3328 bytes */
+struct HwVoiceSlots {
     union { u16 _pad_0x0; struct { u8 held; u8 active; }; };
     u16 flags;
     u16 rate;
@@ -6249,8 +6249,8 @@ struct SampleCacheLine {
     u32 buffer;
 };
 
-/* HeapRecord7744: 80 bytes native, 7744 bytes N64, heap allocation of 7744 bytes */
-struct HeapRecord7744 {
+/* HwVoiceBlock: 80 bytes native, 7744 bytes N64, heap allocation of 7744 bytes */
+struct HwVoiceBlock {
     union { u32 _pad_0x0; struct { u8 _pad__pad_0x0_0_0[2]; u16 counter; }; };
     u8 _pad_0x4[0x4C];
 };
@@ -6267,8 +6267,8 @@ struct GfxCommandRecord {
     u32 gfx_w7;
 };
 
-/* HeapRecord6496: 4 bytes native, 6496 bytes N64, heap allocation of 6496 bytes */
-struct HeapRecord6496 {
+/* VenueRibbon: 4 bytes native, 6496 bytes N64, heap allocation of 6496 bytes */
+struct VenueRibbon {
     u8 _pad_0xC[0x4];
 };
 
@@ -6314,8 +6314,8 @@ struct SndCmdSlot {
     u8 kind;
     s8 used;
     u32 value;
-    union { f32 f8; u32 arg08; };
-    union { f32 f12; struct { u8 _pad_f12_0_0[2]; s8 byte0D; s8 byte0C; }; };
+    union { f32 f8; u32 arg_word; };
+    union { f32 f12; struct { u8 _pad_f12_0_0[2]; s8 arg_second; s8 arg_first; }; };
     f32 f16;
     SndNode *node;
 };
@@ -6414,8 +6414,8 @@ struct AudioState {
     u16 rate;
     f64 position;
     u32 current;
-    u32 position14;
-    u16 fields18[4];
+    u32 previous_position;
+    u16 last_gain[4];
     u16 initial_count;
     u16 decay_count;
     f32 sustain;
@@ -6425,10 +6425,10 @@ struct AudioState {
     u32 loop_start;
     u32 loop_length;
     u32 stop_loop;
-    u16 value40;
-    u16 value42;
-    u16 value44;
-    u16 value46;
+    u16 gain_right;
+    u16 gain_left;
+    u16 gain_span;
+    u16 gain_aux;
     u16 count;
     f32 value;
     u32 step;
@@ -6476,20 +6476,20 @@ struct SequenceNode {
 struct SequenceRequest {
     u32 identifier;
     u16 duration;
-    u16 pad06;
+    u16 _pad_0x6;
     u32 next_identifier;
     u16 next_duration;
-    u16 pad0E;
+    u16 _pad_0xE;
     void *stream;
     u16 group;
     u16 program;
     u8 channel;
-    u8 pad19[3];
+    u8 _pad_0x19[3];
     u32 first;
     u32 second;
     u16 value;
     u8 flags;
-    u8 pad27;
+    u8 _pad_0x27;
 };
 
 /* SequenceContext: 5416 bytes native, 4088 bytes N64 */
@@ -6501,16 +6501,16 @@ struct SequenceContext {
     u8 map_b[128];
     void *sequence_data;
     u32 enabled;
-    u32 second114;
-    u32 fraction118;
-    s32 whole11C;
-    u32 half120;
-    u32 rate124;
+    u32 enabled_hi;
+    u32 tick_fraction;
+    s32 tick_whole;
+    u32 tick_half;
+    u32 bpm;
     void *list_start[64];
     void *list_cursor[64];
     u32 list_fraction[64];
     u32 list_time[64];
-    u8 channels528[64];
+    u8 track_volume_group[64];
     u32 track_fraction[64];
     s32 track_whole[64];
     u32 track_event_time[64];
@@ -6525,17 +6525,17 @@ struct SequenceContext {
     s8 track_velocity_offset[64];
     s8 track_transpose[64];
     u8 track_number[64];
-    void *timingStartF68;
-    void *currentF6C;
-    u32 lowF70;
-    u32 highF74;
+    void *tempo_track;
+    void *tempo_track_cursor;
+    u32 master_time_fraction;
+    u32 master_time;
     SequenceNode *note_head;
     SequenceNode *note_tail;
     u32 programs[16];
-    u8 activeFC0;
-    u8 inactiveFC1;
+    u8 playing;
+    u8 stopped;
     u16 speed;
-    u8 channelFC4;
+    u8 volume_group;
     u8 state;
     u16 loop_count;
     SequenceRequest request;
@@ -6558,41 +6558,41 @@ struct ControlInput {
 
 /* VoiceState: 448 bytes native, 416 bytes N64 */
 struct VoiceState {
-    u8 *command00;
-    u8 *current04;
-    u8 *saved08;
-    u8 *saved0C;
+    u8 *macro_start;
+    u8 *macro_cursor;
+    u8 *saved_macro_start;
+    u8 *saved_macro_cursor;
     u32 next_identifier;
     u32 parent_identifier;
-    VidNode *entry18;
-    u8 *trap1C;
-    u8 *trap20;
+    VidNode *id_node;
+    u8 *trap_macro;
+    u8 *trap_cursor;
     u32 flags;
-    u32 age28;
-    u16 ageSpeed2C;
-    u8 channel2E;
+    u32 age;
+    u16 age_speed;
+    u8 priority_level;
     u8 volume_curve;
-    u32 volume30;
-    u32 originalVolume34;
-    u32 panning38;
-    u32 panDelta3C;
-    u32 words40[2];
-    u8 sweepNumber48[2];
+    u32 volume;
+    u32 original_volume;
+    u32 panning;
+    u32 pan_delta;
+    u32 sweep_value[2];
+    u8 sweep_reload[2];
     u8 channel;
     u8 set;
-    u8 external4C;
+    u8 external;
     u16 base_key;
     u16 key;
-    u8 volume52;
-    u8 panning53;
-    u8 channel54;
-    u8 channel55;
-    u8 section56;
-    u32 sample_data58;
-    u32 pitch5C;
+    u8 start_volume;
+    u8 start_panning;
+    u8 start_channel;
+    u8 midi_set;
+    u8 start_section;
+    u32 sample_data;
+    u32 sample_pitch;
     u32 identifier;
     u16 macro64;
-    u16 loop68;
+    u16 loop_count;
     u8 bend_range_down;
     u8 bend_range_up;
     u32 vibrato_phase;
@@ -6600,21 +6600,21 @@ struct VoiceState {
     u32 vibrato_value;
     u8 vibrato_depth_keys;
     u8 vibrato_depth_cents;
-    u32 sweepAddition7C[2];
+    u32 sweep_step[2];
     s32 volume_delta;
     u32 volume_target;
     u32 glide;
-    u32 stored90;
+    u32 portamento_time;
     u32 pitch;
-    u8 state98;
-    u8 depth99;
-    u8 flag9A;
-    u32 deadline9C;
+    u8 portamento_mode;
+    u8 reverb_scale;
+    u8 reverb_offset;
+    u32 wait_deadline;
     u32 wait_base;
     u32 wait_clock;
     u32 pan_ramp_time;
     u32 pan_target;
-    u8 sweepCountB0[2];
+    u8 sweep_countdown[2];
     u32 volume_ramp_time;
     u16 pitch_bend;
     u16 allocationBA;
@@ -6628,10 +6628,10 @@ struct VoiceState {
     ControlInput input[9];
     u32 lfo_0_phase;
     u32 lfo_0_period;
-    s16 lfo170;
+    s16 lfo_0_value;
     u32 lfo_1_phase;
     u32 lfo_1_period;
-    s16 lfo17C;
+    s16 lfo_1_value;
     s16 variables[16];
 };
 
@@ -8185,7 +8185,7 @@ struct MenuFade {
 /* MenuNames: 104 bytes native, 104 bytes N64 */
 struct MenuNames {
     u8 fmt_flat[4];
-    u8 fmt_3d[4];
+    u8 fmt_projected[4];
     u8 scenery_0[16];
     u8 scenery_1[4];
     u8 scenery_2[4];
@@ -9296,20 +9296,20 @@ extern s16 gViewportScale;
 extern s16 gViewportScaleYAlt;
 extern s16 gViewportScaleX;
 extern s16 gViewportScaleY;
-extern queue_record_0_t queue_record_0;
-extern queue_record_1_t queue_record_1;
+extern event_queue_record_t event_queue_record;
+extern retrace_queue_record_t retrace_queue_record;
 extern decompress_lock_queue_t decompress_lock_queue;
-extern thread_record_0_t thread_record_0;
-extern thread_record_1_t thread_record_1;
-extern game_thread_record_t game_thread_record;
-extern thread_record_3_t thread_record_3;
-extern thread_record_4_t thread_record_4;
-extern thread_record_5_t thread_record_5;
+extern game_loop_thread_record_t game_loop_thread_record;
+extern loader_thread_record_t loader_thread_record;
+extern sim_thread_record_t sim_thread_record;
+extern pak_thread_record_t pak_thread_record;
+extern idle_thread_record_t idle_thread_record;
+extern main_thread_record_t main_thread_record;
 extern sound_cmd_thread_record_t sound_cmd_thread_record;
 extern audio_thread_record_t audio_thread_record;
 extern dma_thread_record_t dma_thread_record;
-extern queue_record_2_t queue_record_2;
-extern queue_record_3_t queue_record_3;
+extern dma_queue_record_t dma_queue_record;
+extern inflate_queue_record_t inflate_queue_record;
 extern loader_idle_queue_t loader_idle_queue;
 extern frame_begun_t frame_begun;
 extern game_update_active_t game_update_active;
@@ -9327,12 +9327,12 @@ extern u32 psize;
 extern u32 src;
 extern u32 toggle;
 extern u32 gViMgrThreadArg;
-extern thread_record_9_t thread_record_9;
+extern vi_mgr_thread_record_t vi_mgr_thread_record;
 extern u16 gCurrentFramebuffer;
 extern s32 gFramebufferIndex;
 extern u32 gFrameWidth;
 extern u32 gViMgrMesgQueue;
-extern queue_record_4_t queue_record_4;
+extern vi_mgr_event_queue_record_t vi_mgr_event_queue_record;
 extern u16 gViMgrEventDP;
 extern vi_retrace_msg_t vi_retrace_msg;
 extern u16 gViMgrEventSP;
@@ -9345,9 +9345,9 @@ extern u32 gViModePtr1;
 extern u32 gViModePtr6;
 extern u32 gSpTaskState;
 extern u32 __osPiDmaQueue;
-extern queue_record_5_t queue_record_5;
+extern pi_cmd_queue_record_t pi_cmd_queue_record;
 extern pifram_t pifram[2];
-extern queue_record_6_t queue_record_6;
+extern pi_access_queue_record_t pi_access_queue_record;
 extern u8 lastcmd;
 extern u8 maxcont;
 extern motorbuf_t motorbuf[1];

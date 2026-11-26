@@ -1,6 +1,6 @@
 /*
  * hwGetPos — MusyX hardware layer: returns the latched play position
- * (AudioState.position14) of voice `index`.
+ * (AudioState.previous_position) of voice `index`.
  *
  * ROM: 0x80014C18 (40 bytes)
  */
@@ -11,5 +11,5 @@
 
 u32 pp_hwGetPos(s32 index)
 {
-    return MX_VOICE(index)->position14;
+    return MX_VOICE(index)->previous_position;
 }

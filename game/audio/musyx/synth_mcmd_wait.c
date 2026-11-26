@@ -6,7 +6,7 @@
  * the wait early: on key-off (returns at once if the voice is already keyed
  * off, otherwise sets flag 4) or when the sample has ended (returns at once
  * if the hardware voice is idle, otherwise sets flag 0x100000). Sets the
- * voice's deadline (deadline9C) from its clock (wait_clock) or its tick
+ * voice's deadline (wait_deadline) from its clock (wait_clock) or its tick
  * base (wait_base); a deadline that has already passed is not waited for.
  * Returns 1 if the voice must now wait, which ends its time slice.
  *
@@ -48,18 +48,18 @@ u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command)
             else
                 pp_sndConvertTicks(&time, state);
             if (milliseconds) {
-                state->deadline9C = state->wait_clock + time;
+                state->wait_deadline = state->wait_clock + time;
             } else {
-                state->deadline9C = state->wait_base + time;
-                if (state->deadline9C <= state->wait_clock) {
-                    state->wait_base = state->deadline9C;
-                    state->deadline9C = 0;
+                state->wait_deadline = state->wait_base + time;
+                if (state->wait_deadline <= state->wait_clock) {
+                    state->wait_base = state->wait_deadline;
+                    state->wait_deadline = 0;
                 }
             }
         } else {
-            state->deadline9C = 0xFFFFFFFFu;
+            state->wait_deadline = 0xFFFFFFFFu;
         }
-        result = (u8)(state->deadline9C != 0);
+        result = (u8)(state->wait_deadline != 0);
     }
     return result;
 }

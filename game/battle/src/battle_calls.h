@@ -61,7 +61,7 @@ s32 pp_text_width(const u8 *str, s16 maxlen);                                   
 s16 pp_text_line_height(void);                                                       /* frontend/text_line_height.c */
 s16 pp_text_center_x(const u8 *str, s16 x);                                          /* audio/text_center_x.c: the x a string starts at to be centred on x */
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);                     /* render/rdl_text_sprintf.c */
-UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);   /* frontend/ui_box_create.c */
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);   /* frontend/ui_box_create.c */
 void pp_ui_box_text_pair_set(UiBox *box, const u8 *first, const u8 *second);   /* modes/ui_box_text_pair_set.c */
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
 void pp_UpdateBlit(Blit *spr);                                                       /* hud/UpdateBlit.c */

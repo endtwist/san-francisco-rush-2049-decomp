@@ -278,7 +278,7 @@ static void op_stop_all(void)
     EventNode *event;
 
     for (event = event_list.head; event != NULL; event = event->link_next)
-        event->flag14 = 1;
+        event->stop = 1;
     pp_voices_stop_all();
     free_list(snd_playing_list.head);
     free_list(snd_wait_list.head);
@@ -333,7 +333,7 @@ static void dispatch(const SndCmdSlot *cmd)
         if (cur_song == cmd->value || (s32)cur_song >= 0)
             break;
         cur_song = cmd->value;
-        pp_music_start(cmd->value, (s32)(s8)(cmd->arg08 >> 24));
+        pp_music_start(cmd->value, (s32)(s8)(cmd->arg_word >> 24));
         break;
     case 1:
         if ((s32)cur_song < 0)
@@ -368,7 +368,7 @@ static void dispatch(const SndCmdSlot *cmd)
     case 10: {
         f32 ms = cmd->f8 * 1000.0f;
 
-        pp_snd_master_volume_set(nat_bits_f32(cmd->value), pp_f2i_u32(ms), (s32)cmd->byte0C, (s32)cmd->byte0D);
+        pp_snd_master_volume_set(nat_bits_f32(cmd->value), pp_f2i_u32(ms), (s32)cmd->arg_first, (s32)cmd->arg_second);
         break;
     }
     case 11:

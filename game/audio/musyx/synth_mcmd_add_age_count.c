@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_add_age_count — SoundMacro command 0x30 (ADD_AGECOUNT): adds a
- * signed 16-bit value to the voice's age counter (age28, kept shifted
+ * signed 16-bit value to the voice's age counter (age, kept shifted
  * left by 15), clamping it to 0..65535.
  *
  * ROM: 0x800223D0 (108 bytes)
@@ -16,13 +16,13 @@ u8 pp_synth_mcmd_add_age_count(VoiceState *state, MacroCommand *command)
     s32 value;
     parameter = command->word0;
     delta = (s16)(parameter >> 16);
-    value = (s32)((state->age28 >> 15) + (u32)delta);
+    value = (s32)((state->age >> 15) + (u32)delta);
     if (value < 0) {
-        state->age28 = 0;
+        state->age = 0;
     } else if (value > 0xFFFF) {
-        state->age28 = 2147450880;
+        state->age = 2147450880;
     } else {
-        state->age28 = (u32)value << 15;
+        state->age = (u32)value << 15;
     }
     return 0;
 }

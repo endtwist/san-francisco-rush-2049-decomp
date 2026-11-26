@@ -17,15 +17,15 @@
 u8 pp_synth_mcmd_pitch_sweep(VoiceState *state, MacroCommand *command, s32 index)
 {
     s32 delta;
-    state->words40[NAT_IDX(index, 2)] = 0;
-    state->sweepNumber48[index] = (u8)(command->word0 >> 8);
-    state->sweepCountB0[index] = state->sweepNumber48[index];
+    state->sweep_value[NAT_IDX(index, 2)] = 0;
+    state->sweep_reload[index] = (u8)(command->word0 >> 8);
+    state->sweep_countdown[index] = state->sweep_reload[index];
     delta = (s16)(command->word0 >> 16);
     if (delta >= 0)
         delta = (s32)pp_hwFrq2Pitch(delta);
     else
         delta = (s32)(0u - pp_hwFrq2Pitch(-delta));
-    state->sweepAddition7C[index] = (u32)delta << 16;
+    state->sweep_step[index] = (u32)delta << 16;
     command->word0 = 0;
     return (u8)pp_synth_mcmd_wait(state, command);
 }

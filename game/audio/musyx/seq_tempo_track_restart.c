@@ -19,14 +19,14 @@
 static void seq_tempo_track_handle(void)
 {
     SequenceContext *ctx = seq.current_context;
-    if (ctx->timingStartF68) {
-        while (mxr_be32((const u8 *)ctx->currentF6C) != 0xFFFFFFFFu) {
-            if (ctx->highF74 + ctx->half120 < mxr_be32((const u8 *)ctx->currentF6C)) {
+    if (ctx->tempo_track) {
+        while (mxr_be32((const u8 *)ctx->tempo_track_cursor) != 0xFFFFFFFFu) {
+            if (ctx->master_time + ctx->tick_half < mxr_be32((const u8 *)ctx->tempo_track_cursor)) {
                 break;
             }
-            ctx->rate124 = mxr_be32((const u8 *)ctx->currentF6C + 4);
-            pp_synthSetBpm(ctx->rate124, seq.current_index_byte);
-            ctx->currentF6C = (u8 *)ctx->currentF6C + 8;
+            ctx->bpm = mxr_be32((const u8 *)ctx->tempo_track_cursor + 4);
+            pp_synthSetBpm(ctx->bpm, seq.current_index_byte);
+            ctx->tempo_track_cursor = (u8 *)ctx->tempo_track_cursor + 8;
         }
     }
 }
@@ -34,10 +34,10 @@ static void seq_tempo_track_handle(void)
 void pp_seq_tempo_track_restart(u32 value)
 {
     SequenceContext *ctx = seq.current_context;
-    if (ctx->timingStartF68) {
-        ctx->currentF6C = ctx->timingStartF68;
-        ctx->highF74 = value;
-        ctx->lowF70 = 0;
+    if (ctx->tempo_track) {
+        ctx->tempo_track_cursor = ctx->tempo_track;
+        ctx->master_time = value;
+        ctx->master_time_fraction = 0;
         seq_tempo_track_handle();
         pp_seq_tick_rate_update();
     }

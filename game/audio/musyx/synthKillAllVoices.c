@@ -18,10 +18,10 @@ void pp_synthKillAllVoices(u8 preserve_external)
     s32 i;
     for (i = 0; i < snd_voice_config.voice_count; i++) {
         VoiceState *voice = &NAT_AT(synth_voice_table, i);
-        if (voice->command00 != NULL) {
-            if (!preserve_external || (preserve_external && !voice->external4C)) {
+        if (voice->macro_start != NULL) {
+            if (!preserve_external || (preserve_external && !voice->external)) {
                 pp_voiceKill(voice);
-                voice->command00 = NULL;
+                voice->macro_start = NULL;
                 voice->flags = voice->flags & ~3u;
             } else {
                 continue;

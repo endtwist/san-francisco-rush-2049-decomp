@@ -26,7 +26,7 @@ s32 split_views_setup_2p_full_width(s32 count);
 void pp_car_slots_shuffle_load(s32 force);
 void pp_car_model_tables_init(s32 for_game);
 void pp_view_frame_quads_create(void);
-UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
 void mat3_copy(const f32 *src, f32 *dst);
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_spine.c */
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);

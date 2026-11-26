@@ -2,7 +2,7 @@
  * synth_mcmd_portamento — SoundMacro command 0x1B (PORTAMENTO): switches
  * note gliding on or off.
  *
- * Stores the mode (state98) and the glide time (stored90, in
+ * Stores the mode (portamento_mode) and the glide time (portamento_time, in
  * milliseconds or sequencer ticks depending on a command flag). Sub-command
  * 0 turns it off and clears the channel's portamento flag; sub-command 1
  * turns it on, first initialising the glide with synthInitPortamento if it
@@ -18,13 +18,13 @@
 u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command)
 {
     u32 time;
-    state->state98 = (u8)(command->word0 >> 16);
+    state->portamento_mode = (u8)(command->word0 >> 16);
     time = (u16)(command->word1 >> 16);
     if ((u8)(command->word1 >> 8) & 1)
         pp_sndConvertMs(&time);
     else
         pp_sndConvertTicks(&time, state);
-    state->stored90 = time;
+    state->portamento_time = time;
     switch ((s32)(u8)(command->word0 >> 8)) {
     case 0:
         state->flags &= (u32)~0x800;

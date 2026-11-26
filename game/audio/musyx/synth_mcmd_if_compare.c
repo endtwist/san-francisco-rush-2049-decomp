@@ -28,7 +28,7 @@ u8 pp_synth_mcmd_if_compare(VoiceState *voice, MacroCommand *command, u8 compari
         condition = (u8)!condition;
     }
     if (condition) {
-        (voice->current04 = voice->command00 + ((command->word1 >> 16) & 0xFFFF) * 8u);
+        (voice->macro_cursor = voice->macro_start + ((command->word1 >> 16) & 0xFFFF) * 8u);
     }
     return 0;
 }

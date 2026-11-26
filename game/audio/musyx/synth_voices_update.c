@@ -59,7 +59,7 @@ static void voice_update(VoiceState *v, s32 index)
     u32 s0, a3, a1;
     s32 s1, vol;
     u32 k;
-    if (v->command00 != NULL) {
+    if (v->macro_start != NULL) {
         pp_macHandle(v);
     } else if (pp_hwIsActive(index) == 0) {
         return;
@@ -69,11 +69,11 @@ static void voice_update(VoiceState *v, s32 index)
     /* the two LFOs */
     if (v->lfo_0_period != 0) {
         u32 r = lfo_step(&v->lfo_0_phase, v->lfo_0_period);
-        v->lfo170 = (s16)(u16)r;
+        v->lfo_0_value = (s16)(u16)r;
     }
     if (v->lfo_1_period != 0) {
         u32 r = lfo_step(&v->lfo_1_phase, v->lfo_1_period);
-        v->lfo17C = (s16)(u16)r;
+        v->lfo_1_value = (s16)(u16)r;
     }
     /* the vibrato LFO */
     if (v->flags & 0x4000u) {
@@ -88,15 +88,15 @@ static void voice_update(VoiceState *v, s32 index)
     /* the two pitch sweeps: counter, step and accumulated offset */
     for (k = 0; k != 2; k++) {
         u8 c;
-        if (v->sweepNumber48[k] == 0)
+        if (v->sweep_reload[k] == 0)
             continue;
-        c = (u8)(v->sweepCountB0[k] - 1);
-        v->sweepCountB0[k] = c;
+        c = (u8)(v->sweep_countdown[k] - 1);
+        v->sweep_countdown[k] = c;
         if (c == 0) {
-            v->sweepCountB0[k] = v->sweepNumber48[k];
-            v->words40[k] = 0;
+            v->sweep_countdown[k] = v->sweep_reload[k];
+            v->sweep_value[k] = 0;
         } else {
-            v->words40[k] = v->words40[k] + v->sweepAddition7C[k];
+            v->sweep_value[k] = v->sweep_value[k] + v->sweep_step[k];
         }
     }
     /* the sustain pedal sets 0x40000000 */
@@ -135,18 +135,18 @@ static void voice_update(VoiceState *v, s32 index)
         pp_hw_voice_hold_clear(index);
     }
     /* the age counter */
-    if (v->age28 != 0) {
-        v->age28 = v->age28 - v->ageSpeed2C * synth_frame_ticks;
-        if ((s32)v->age28 < 0)
-            v->age28 = 0;
+    if (v->age != 0) {
+        v->age = v->age - v->age_speed * synth_frame_ticks;
+        if ((s32)v->age < 0)
+            v->age = 0;
     }
     /* the pan ramp */
     if (v->flags & 0x10000u) {
-        ramp(&v->panning38, v->pan_target, v->panDelta3C, v->pan_ramp_time);
+        ramp(&v->panning, v->pan_target, v->pan_delta, v->pan_ramp_time);
         v->pan_ramp_time = v->pan_ramp_time - synth_frame_ticks;
         if (v->pan_ramp_time == 0) {
             v->flags &= 0xFFFEFFFFu;
-            v->panning38 = v->pan_target;
+            v->panning = v->pan_target;
         }
     }
     /* the pitch: the key and detune, the pitch wheel, the vibrato */
@@ -188,7 +188,7 @@ static void voice_update(VoiceState *v, s32 index)
     {
         u32 p = pp_synth_portamento_apply(v, s1);
         p = pp_synth_key_to_pitch(v, p);
-        p = p + v->words40[0] + v->words40[1];
+        p = p + v->sweep_value[0] + v->sweep_value[1];
         if (v->channel != 0xFF)
             p = (pp_inpGetDoppler(v) * (p >> 16)) >> 13;
         else
@@ -198,21 +198,21 @@ static void voice_update(VoiceState *v, s32 index)
     a3 = 0;
     /* the volume ramp */
     if (v->flags & 0x20000u) {
-        ramp(&v->volume30, v->volume_target, (u32)v->volume_delta, v->volume_ramp_time);
+        ramp(&v->volume, v->volume_target, (u32)v->volume_delta, v->volume_ramp_time);
         v->volume_ramp_time = v->volume_ramp_time - synth_frame_ticks;
         if ((s32)v->volume_ramp_time <= 0) {
             v->flags &= 0xFFFDFFFFu;
-            v->volume30 = v->volume_target;
+            v->volume = v->volume_target;
         }
     }
     /* the volume chain: voice, fader group, master fader of music or effects, curve, channel volume */
     {
         ChannelState *g = &NAT_AT(synth_channels, v->groupBE);
-        ChannelState *m = &NAT_AT(synth_channels, v->external4C ? 0x16 : 0x15);
+        ChannelState *m = &NAT_AT(synth_channels, v->external ? 0x16 : 0x15);
         u32 v1, a0;
-        vol = (s32)((u32)((s32)g->pauseVolume >> 16) * (u32)((s32)v->volume30 >> 7));
+        vol = (s32)((u32)((s32)g->pauseVolume >> 16) * (u32)((s32)v->volume >> 7));
         vol = (s32)((u32)((s32)g->volume >> 16) * (u32)(vol >> 7));
-        s1 = (s32)v->panning38;
+        s1 = (s32)v->panning;
         vol = (s32)((u32)((s32)m->volume >> 16) * (u32)(vol >> 7));
         v1 = v->volume_curve;
         if (v1 != 0xFF)
@@ -245,9 +245,9 @@ static void voice_update(VoiceState *v, s32 index)
             s32 x = pp_inpGetReverb(v);
             s32 y = (s32)((u32)(x >> 7) * (u32)vol) >> 7;
             y = CLAMP7F(y);
-            y = (s32)((u32)(y >> 7) * v->depth99);
+            y = (s32)((u32)(y >> 7) * v->reverb_scale);
             y = CLAMP7F(y);
-            y = (s32)(((u32)v->flag9A << 16) + (u32)y);
+            y = (s32)(((u32)v->reverb_offset << 16) + (u32)y);
             v1 = (u32)CLAMP7F(y);
         }
         {

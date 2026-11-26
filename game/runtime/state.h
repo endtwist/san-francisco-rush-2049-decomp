@@ -3555,8 +3555,8 @@ typedef struct {
     f32 brake;
     f32 gas;
     s8 gear;  /* s8: -1 reverse, 1..4 */
-    s8 flagB;
-    s8 flagA;
+    s8 wings_held;
+    s8 reset_pressed;
     u8 _pad733[0x25];
     s16 mph;
     u8 _pad75A[0x12];
@@ -3647,8 +3647,8 @@ _Static_assert(offsetof(cars_t, steer) == 0x720, "cars_t.steer");
 _Static_assert(offsetof(cars_t, brake) == 0x728, "cars_t.brake");
 _Static_assert(offsetof(cars_t, gas) == 0x72C, "cars_t.gas");
 _Static_assert(offsetof(cars_t, gear) == 0x730, "cars_t.gear");
-_Static_assert(offsetof(cars_t, flagB) == 0x731, "cars_t.flagB");
-_Static_assert(offsetof(cars_t, flagA) == 0x732, "cars_t.flagA");
+_Static_assert(offsetof(cars_t, wings_held) == 0x731, "cars_t.wings_held");
+_Static_assert(offsetof(cars_t, reset_pressed) == 0x732, "cars_t.reset_pressed");
 _Static_assert(offsetof(cars_t, mph) == 0x758, "cars_t.mph");
 _Static_assert(offsetof(cars_t, airdist) == 0x76C, "cars_t.airdist");
 _Static_assert(offsetof(cars_t, reckonRWV) == 0x77C, "cars_t.reckonRWV");

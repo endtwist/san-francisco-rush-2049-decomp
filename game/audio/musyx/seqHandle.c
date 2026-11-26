@@ -25,10 +25,10 @@ void pp_seqHandle(void)
     u8 third;
     if (synth.frame_samples) {
         for (i = 0; i < MX_COUNT(seq_contexts); i++) {
-            if (seq_contexts[i].activeFC0) {
+            if (seq_contexts[i].playing) {
                 seq.current_context = &seq_contexts[i];
                 seq.current_index = (u32)i;
-                seq.current_fade_out_active = (u8)pp_synthIsFadeOutActive(seq_contexts[i].channelFC4);
+                seq.current_fade_out_active = (u8)pp_synthIsFadeOutActive(seq_contexts[i].volume_group);
                 pp_seq_tempo_track_handle();
                 pp_seq_tick_rate_update();
                 pp_seq_master_time_advance();
@@ -40,8 +40,8 @@ void pp_seqHandle(void)
                 third = (u8)pp_seq_note_keyoffs_handle();
                 pp_seq_keyoff_notes_reap();
                 if (!first && !second && !third) {
-                    seq_contexts[i].activeFC0 = 0;
-                    seq_contexts[i].inactiveFC1 = 1;
+                    seq_contexts[i].playing = 0;
+                    seq_contexts[i].stopped = 1;
                 }
             }
         }

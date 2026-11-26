@@ -29,7 +29,7 @@ u8 pp_synth_volume_ramp_start(VoiceState *state, MacroCommand *command, u32 star
     milliseconds = pp_sndConvert2Ms(state->volume_ramp_time);
     if (milliseconds == 0)
         milliseconds = 1;
-    target = ((u8)(command->word0 >> 8) * state->volume30) >> 7;
+    target = ((u8)(command->word0 >> 8) * state->volume) >> 7;
     target = target + (u32)((u8)(command->word0 >> 16) << 16);
     if (target > 8323072)
         target = 8323072;
@@ -37,7 +37,7 @@ u8 pp_synth_volume_ramp_start(VoiceState *state, MacroCommand *command, u32 star
     target = pp_synth_volume_curve(target, curve);
     state->volume_target = target;
     state->volume_delta = pp_div_s32((s32)(target - start), milliseconds);
-    state->volume30 = start;
+    state->volume = start;
     state->flags |= 0x20000;
     return 0;
 }

@@ -36,7 +36,7 @@ void pp_hwInitSamplePlayback(u32 index, const SampleInfo *sample, u8 reset)
     }
     voice->sample_data = sample->data;
     voice->position = (f64)sample->offset;
-    voice->current = voice->position14 = sample->offset;
+    voice->current = voice->previous_position = sample->offset;
     voice->length = sample->length;
     voice->loop_start = sample->loopstart;
     voice->loop_length = sample->looplength;

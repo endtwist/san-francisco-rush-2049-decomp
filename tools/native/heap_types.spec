@@ -83,9 +83,9 @@ struct SndCmdSlot 24
   f16  16 f32
   node 20 ptr heap_800992AC_5440
   arg04 4 u32
-  arg08 8 u32
-  byte0C 12 s8
-  byte0D 13 s8
+  arg_word 8 u32
+  arg_first 12 s8
+  arg_second 13 s8
 global arr_80142DD8 0x80142DD8 SndCmdSlot 128
 global unk_80156998 0x80156998 u32 4
 global unk_80146119 0x80146119 u8
@@ -187,7 +187,7 @@ array midi_last_note 0x80050C60 u8 160
 array hw_gain_curve 0x8002CA40 f32 129
 #   audio voices: the voice block of hw_voices_alloc (32 voices of 104 bytes, 3328 bytes, allocated at 0x801A8540 in every session).
 #   Members are those of the heap record heap_8010FC80_3328 (same names) plus the bytes hwBreak, hwSetVolume, hw_voice_reset and
-#   hw_voices_alloc touch (decomp record AudioState: fields18, value40 .. value46, bit_index, changed).
+#   hw_voices_alloc touch (decomp record AudioState: last_gain, gain_right .. gain_aux, bit_index, changed).
 struct AudioState 104
   active         0  u8
   held           1  u8
@@ -195,8 +195,8 @@ struct AudioState 104
   rate           4  u16
   position       8  f64
   current       16  u32
-  position14    20  u32
-  fields18      24  u16[4]
+  previous_position    20  u32
+  last_gain      24  u16[4]
   initial_count 32  u16
   decay_count   34  u16
   sustain       36  f32
@@ -206,10 +206,10 @@ struct AudioState 104
   loop_start    52  u32
   loop_length   56  u32
   stop_loop     60  u32
-  value40       64  u16
-  value42       66  u16
-  value44       68  u16
-  value46       70  u16
+  gain_right       64  u16
+  gain_left       66  u16
+  gain_span       68  u16
+  gain_aux       70  u16
   count         72  u16
   value         76  f32
   step          80  u32
@@ -270,18 +270,18 @@ struct SequenceContext 4088
   map_b                    140   u8[128]
   sequence_data            268   ptr
   enabled                  272   u32
-  second114                276   u32
-  fraction118  280      u32
-  whole11C     284      s32
-  half120      288      u32
-  rate124      292      u32
+  enabled_hi                276   u32
+  tick_fraction  280      u32
+  tick_whole     284      s32
+  tick_half      288      u32
+  bpm      292      u32
 #   (r2-U3) the 64 pattern-list streams of the context (16 bytes each from +296: seq_pattern_list_handle, seqStartPlay): the start and the cursor
 #   point at 12-byte events of the song data (resource memory), fraction / time are the stream's position
   list_start               296   ptr[64:16]
   list_cursor              300   ptr[64:16]
   list_fraction            304   u32[64:16]
   list_time                308   u32[64:16]
-  channels528              1320  u8[64]
+  track_volume_group              1320  u8[64]
   track_fraction           1384  u32[64:40]
   track_whole              1388  s32[64:40]
 #   (r2-U3) the 64 playback records of the context (40 bytes each from +1384): fraction / whole = the track's time, event_time = the time of the
@@ -299,17 +299,17 @@ struct SequenceContext 4088
   track_velocity_offset    1421  s8[64:40]
   track_transpose          1422  s8[64:40]
   track_number             1423  u8[64:40]
-  timingStartF68 3944   ptr
-  currentF6C   3948     ptr
-  lowF70       3952     u32
-  highF74      3956     u32
+  tempo_track 3944   ptr
+  tempo_track_cursor   3948     ptr
+  master_time_fraction       3952     u32
+  master_time      3956     u32
   note_head    3960     ptr SequenceNode
   note_tail    3964     ptr SequenceNode
   programs                 3968  u32[16]
-  activeFC0    4032     u8
-  inactiveFC1  4033     u8
+  playing    4032     u8
+  stopped  4033     u8
   speed        4034     u16
-  channelFC4   4036     u8
+  volume_group   4036     u8
   state                    4037  u8
   loop_count               4038  u16
 #   (r2-U3) the stored crossfade request (a 40-byte SequenceRequest; seqCrossFade copies a request here, valueFE0 / firstFE4 / secondFE8 / valueFEC /
@@ -339,10 +339,10 @@ ptrfield seq_t 8 SequenceContext
 #   of batch B1 use (inpInit sets the first 9 of the control inputs: ControlInput = 4 sources of {controller, combine, scale} and a count at
 #   +16, 18 bytes each from +196; only source 0 is written), named as in the state map where there is one
 struct VoiceState 416
-  command00                0     u32
-  current04                4     u32
-  saved08                  8     u32
-  saved0C                  12    u32
+  macro_start                0     u32
+  macro_cursor                4     u32
+  saved_macro_start                  8     u32
+  saved_macro_cursor                  12    u32
   # r1-U5: sources 1..3 of the nine control inputs (synth_input_select appends up to four sources; B1 named source 0)
   input0_controller_1 200 u8
   input0_combine_1 201 u8
@@ -425,36 +425,36 @@ struct VoiceState 416
   input8_controller_3 352 u8
   input8_combine_3 353 u8
   input8_scale_3 354 u16
-  originalVolume34         52    u32
-  panDelta3C               60    u32
+  original_volume         52    u32
+  pan_delta               60    u32
   next_identifier          16    u32
   parent_identifier        20    u32
-  entry18                  24    ptr VidNode
-  trap1C                   28    u32
-  trap20                   32    u32
+  id_node                  24    ptr VidNode
+  trap_macro                   28    u32
+  trap_cursor                   32    u32
   flags          36  u32
-  age28                    40    u32
-  ageSpeed2C               44    u16
-  channel2E                46    u8
+  age                    40    u32
+  age_speed               44    u16
+  priority_level                46    u8
   volume_curve             47    u8
-  volume30                 48    u32
-  panning38                56    u32
-  words40                  64    u32[2]
-  pitch5C                  92    u32
-  sweepNumber48            72    u8[2]
+  volume                 48    u32
+  panning                56    u32
+  sweep_value                  64    u32[2]
+  sample_pitch                  92    u32
+  sweep_reload            72    u8[2]
   channel        74  u8
   set            75  u8
-  external4C               76    u8
+  external               76    u8
   base_key                 78    u16
   key                      80    u16
-  volume52                 82    u8
-  panning53                83    u8
-  channel54                84    u8
-  channel55                85    u8
-  section56                86    u8
+  start_volume                 82    u8
+  start_panning                83    u8
+  start_channel                84    u8
+  midi_set                85    u8
+  start_section                86    u8
   identifier     96  u32
   macro64                  100   u16
-  loop68                   104   u16
+  loop_count                   104   u16
   bend_range_down          106   u8
   bend_range_up            107   u8
   vibrato_phase            108   u32
@@ -462,21 +462,21 @@ struct VoiceState 416
   vibrato_value            116   u32
   vibrato_depth_keys       120   u8
   vibrato_depth_cents      121   u8
-  sweepAddition7C          124   u32[2]
+  sweep_step          124   u32[2]
   volume_delta             132   s32
   volume_target            136   u32
   glide                    140   u32
-  stored90                 144   u32
+  portamento_time                 144   u32
   pitch                    148   u32
-  state98                  152   u8
-  depth99                  153   u8
-  flag9A                   154   u8
-  deadline9C               156   u32
+  portamento_mode                  152   u8
+  reverb_scale                  153   u8
+  reverb_offset                   154   u8
+  wait_deadline               156   u32
   wait_base                160   u32
   wait_clock               164   u32
   pan_ramp_time            168   u32
   pan_target               172   u32
-  sweepCountB0             176   u8[2]
+  sweep_countdown             176   u8[2]
   volume_ramp_time         180   u32
   pitch_bend               184   u16
   allocationBA             186   u16
@@ -525,10 +525,10 @@ struct VoiceState 416
   input8_count 356 u8
   lfo_vj_phase             360   u32
   lfo_vj_period_16C        364   u32
-  lfo170        368  s16
+  lfo_0_value        368  s16
   lfo_1_phase              372   u32
   lfo_1_period             376   u32
-  lfo17C        380  s16
+  lfo_1_value        380  s16
   variables     384  s16[16]
 root synth_voice_table 0x8004BEB8 VoiceState 32
 
@@ -1343,7 +1343,7 @@ ptrfield unk_801526D8_t 4 RoadHeader
 # ---- lane r1-U5-pointers-audio-core
 #   a SoundMacro command: two big-endian words (the loader's words, as host u32 here). The per-opcode views (which bytes mean what) are
 #   bit lanes of the two words, written out in each synth_mcmd_* function; the stream is an array of these 8-byte commands
-#   (VoiceState.current04 walks it).
+#   (VoiceState.macro_cursor walks it).
 struct MacroCommand 8
   word0 0 u32
   word1 4 u32

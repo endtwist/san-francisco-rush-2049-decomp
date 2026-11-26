@@ -83,8 +83,8 @@ s32 race_replay_step(s32 player, f32 *dt_out)
             return -1;
         pos = rec->head;
         if (rec->tail == pos) {                         /* end of stream: neutral controls */
-            car->flagA = 0;
-            car->flagB = 0;
+            car->reset_pressed = 0;
+            car->wings_held = 0;
             car->steer = 0.0f;
             car->gas = 0.0f;
             car->mainin_brake = 0.0f;
@@ -92,8 +92,8 @@ s32 race_replay_step(s32 player, f32 *dt_out)
             u32 n;
 
             car->mainin_gear = (s8)((stream_get(rec, pos) & 7) - 1);
-            car->flagA = (s8)((stream_get(rec, rec->head) & 8) >> 3);
-            car->flagB = (s8)((stream_get(rec, rec->head) & 0x10) >> 4);
+            car->reset_pressed = (s8)((stream_get(rec, rec->head) & 8) >> 3);
+            car->wings_held = (s8)((stream_get(rec, rec->head) & 0x10) >> 4);
             n = rec->tail;
             car->steer = (f32)(s8)stream_get(rec, rec->head + n) / 127.0f;
             n = rec->tail;
@@ -119,7 +119,7 @@ s32 race_replay_step(s32 player, f32 *dt_out)
         pos = rec->head;
         if (!(pos < rec->tail))
             return 0;
-        stream_put(rec, pos, (u8)(((u32)car->flagB << 4) | (u32)(car->mainin_gear + 1) | ((u32)car->flagA << 3)));
+        stream_put(rec, pos, (u8)(((u32)car->wings_held << 4) | (u32)(car->mainin_gear + 1) | ((u32)car->reset_pressed << 3)));
         st = car->steer * 127.0f;
         r = st < 0.0f ? car->steer * 127.0f - 0.5f : car->steer * 127.0f + 0.5f;
         n = rec->tail;

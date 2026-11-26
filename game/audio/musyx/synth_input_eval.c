@@ -31,11 +31,11 @@ u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input)
             /* bipolar controllers: centred on 8192 */
             switch ((s32)controller) {
             case 160:
-                tmp = voice->lfo170;
+                tmp = voice->lfo_0_value;
                 tmp = tmp + tmp;
                 break;
             case 161:
-                tmp = voice->lfo17C;
+                tmp = voice->lfo_1_value;
                 tmp = tmp + tmp;
                 break;
             default:

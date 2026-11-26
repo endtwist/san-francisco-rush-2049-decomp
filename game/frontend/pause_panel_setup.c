@@ -14,7 +14,7 @@
 #include "native/nat_locks.h"
 #include "frontend/text_native.h"
 void pp_pause_panel_clear(void);
-UiBox * ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32 word44, s32 own);
+UiBox * ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32 anim_id, s32 own);
 s32 pp_blit_controllers_present_update(Blit *spr);   /* audio/blit_controllers_present_update.c */
 
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);

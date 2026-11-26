@@ -665,7 +665,7 @@ heap_80097798_45696	rec_SeqData	program	4	1:u	u8	conflict
 heap_80097798_45696	rec_SeqData	patterns	4	4:u	u32	conflict
 heap_80097798_45696	rec_SeqData	controller	5	1:u	u8	conflict
 heap_80097798_45696	rec_SeqData	code	8	2:u	u16	conflict
-heap_80097798_45696	rec_SeqData	optional08	8	4:u	u32	conflict
+heap_80097798_45696	rec_SeqData	option_word	8	4:u	u32	conflict
 heap_80097798_45696	rec_SeqData	value_bytes	10	1:s	s8	conflict
 heap_80097798_45696	rec_SeqData	value_jump	10	2:u	u16	conflict
 heap_80097798_45696	rec_SeqData	unk_B	11	1:s	s8	unk

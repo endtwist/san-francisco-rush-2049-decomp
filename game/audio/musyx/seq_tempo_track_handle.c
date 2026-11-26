@@ -16,13 +16,13 @@
 void pp_seq_tempo_track_handle(void)
 {
     SequenceContext *context = seq.current_context;
-    if (context->timingStartF68) {
-        while (mxr_be32((const u8 *)context->currentF6C) != 0xFFFFFFFFu) {
-            if (context->highF74 + context->half120 < mxr_be32((const u8 *)context->currentF6C))
+    if (context->tempo_track) {
+        while (mxr_be32((const u8 *)context->tempo_track_cursor) != 0xFFFFFFFFu) {
+            if (context->master_time + context->tick_half < mxr_be32((const u8 *)context->tempo_track_cursor))
                 break;
-            context->rate124 = mxr_be32((const u8 *)context->currentF6C + 4);
-            pp_synthSetBpm(context->rate124, (u8)seq.current_index);
-            context->currentF6C = (u8 *)context->currentF6C + 8;
+            context->bpm = mxr_be32((const u8 *)context->tempo_track_cursor + 4);
+            pp_synthSetBpm(context->bpm, (u8)seq.current_index);
+            context->tempo_track_cursor = (u8 *)context->tempo_track_cursor + 8;
         }
     }
 }

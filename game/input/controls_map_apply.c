@@ -4,7 +4,7 @@
  * For each of the num_humans players it picks a ten-byte configuration row: the default row (default_controls) when `mode` is
  * nonzero, else the row of the player's port in ctrl_config. If the port's changed flag (controls_changed[port]) is set it is
  * cleared and the row is saved with profile_ctrl_config_set to the player's profile (and to the port's default_car entry when there
- * is no profile or `mode` is set). Finally each of the ten bindings of the player record (gas .. btn731) is looked up from its
+ * is no profile or `mode` is set). Finally each of the ten bindings of the player record (gas .. btn_wings) is looked up from its
  * configuration byte in the button table ctrl_button_table.
  *
  * ROM: 0x800D7E88 (496 bytes)
@@ -17,7 +17,7 @@ void pp_profile_ctrl_config_set(ProfileRef *arg0, const u8 *controls);   /* save
 
 void pp_controls_map_apply(s32 mode);
 
-_Static_assert(offsetof(PlayerRec, btn731) - offsetof(PlayerRec, gas) == 9 * sizeof(u32), "the ten bindings of a player record are consecutive words");
+_Static_assert(offsetof(PlayerRec, btn_wings) - offsetof(PlayerRec, gas) == 9 * sizeof(u32), "the ten bindings of a player record are consecutive words");
 
 /* the player's port, the selector of its configuration row */
 static u32 player_port(const PlayerRec *player)

@@ -38,7 +38,7 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
     s32 pass;
     u8 index;
     for (slot = 0; slot < 8; slot++) {
-        if (seq_contexts[slot].inactiveFC1)
+        if (seq_contexts[slot].stopped)
             break;
     }
     if (slot == 8)
@@ -50,18 +50,18 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
     context->sequence_data = (void *)data;
     pp_seq_program_map_build(context->map_a, bank_a);
     pp_seq_program_map_build(context->map_b, context->bank_b);
-    context->channelFC4 = (u8)(slot + 23);
+    context->volume_group = (u8)(slot + 23);
     for (i = 0; i < 64; i++)
-        context->channels528[i] = context->channelFC4;
+        context->track_volume_group[i] = context->volume_group;
     if (!options) {
-        context->enabled = context->second114 = 0xFFFFFFFFu;
+        context->enabled = context->enabled_hi = 0xFFFFFFFFu;
         context->speed = 256;
     } else {
         if (options->flags & 1) {
             context->enabled = options->enabled[0];
-            context->second114 = options->enabled[1];
+            context->enabled_hi = options->enabled[1];
         } else {
-            context->enabled = context->second114 = 0xFFFFFFFFu;
+            context->enabled = context->enabled_hi = 0xFFFFFFFFu;
         }
         if (options->flags & 2)
             context->speed = options->speed;
@@ -69,23 +69,23 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
             context->speed = 256;
         if (options->flags & 8) {
             for (i = 0; i < options->map_count; i++) {
-                NAT_AT(context->channels528, options->map[i * 2 + 0]) = options->map[i * 2 + 1];
+                NAT_AT(context->track_volume_group, options->map[i * 2 + 0]) = options->map[i * 2 + 1];
                 pp_synthSetMusicVolumeType(options->map[i * 2 + 1], 0);
             }
         }
         if (options->flags & 4) {
-            pp_synthVolume(options->volume, options->fade_time, context->channelFC4, 0, 0);
+            pp_synthVolume(options->volume, options->fade_time, context->volume_group, 0, 0);
             for (i = 0; i < options->fade_count; i++)
                 pp_synthVolume(options->volume, options->fade_time, options->fade_groups[i], 0, 0);
         }
     }
-    context->rate124 = mxr_be32(data + 16);
+    context->bpm = mxr_be32(data + 16);
     pp_synthSetBpm(mxr_be32(data + 16), (u8)slot);
     if (mxr_be32(data + 12)) {
-        context->timingStartF68 = context->currentF6C = (void *)(data + mxr_be32(data + 12));
-        context->lowF70 = context->highF74 = 0;
+        context->tempo_track = context->tempo_track_cursor = (void *)(data + mxr_be32(data + 12));
+        context->master_time_fraction = context->master_time = 0;
     } else {
-        context->timingStartF68 = NULL;
+        context->tempo_track = NULL;
     }
     context->state = 0;
     offsets = data + mxr_be32(data + 0);
@@ -128,11 +128,11 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
     context->loop_count = 0;
     if (options) {
         if (!(options->flags & 16))
-            context->activeFC0 = 1;
+            context->playing = 1;
     } else {
-        context->activeFC0 = 1;
+        context->playing = 1;
     }
     offset = pp_seq_public_id_new(slot);
-    context->inactiveFC1 = 0;
+    context->stopped = 0;
     return offset;
 }
