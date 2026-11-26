@@ -33,7 +33,7 @@ s32 pp_blit_hide_callback(Blit *blit);
 s32 pp_battle_round_text_draw(Blit *blit);
 s32 pp_pause_menu_draw(Blit *blit);
 s32 pp_pause_confirm_draw(Blit *blit);
-s32 pp_pause_rumble_draw(Blit *blit);
+s32 pause_rumble_status_draw(Blit *blit);
 s32 fe_video_draw(Blit *blit);
 s32 battle_healthbar(Blit *blit);
 s32 fe_md_cheats_draw(Blit *blit);
@@ -249,7 +249,7 @@ const NatCallback nat_callbacks[] = {
     { 0x8010B5D0u, (NatAnyFn)pp_battle_round_text_draw },
     { 0x8010B7FCu, (NatAnyFn)pp_pause_menu_draw },
     { 0x8010B9C8u, (NatAnyFn)pp_pause_confirm_draw },
-    { 0x8010BC84u, (NatAnyFn)pp_pause_rumble_draw },
+    { 0x8010BC84u, (NatAnyFn)pause_rumble_status_draw },
     { 0x8010E8B4u, (NatAnyFn)pp_notice_box_create_once_cb },
     { 0x8010F218u, (NatAnyFn)fe_video_draw },
     { 0x8038AA8Cu, (NatAnyFn)battle_player_hud_cb },
