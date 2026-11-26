@@ -8,13 +8,13 @@
  */
 #include "dc_text.h"
 
-s32 rdl_hud_race_clock(u32 obj);
+s32 rdl_hud_race_clock(Blit *blit);
 
 static PPRet dc_thunk_rdl_hud_race_clock(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
     dc_text_prepare();
-    r.i = (u32)rdl_hud_race_clock(a[0].v.i);
+    r.i = (u32)rdl_hud_race_clock((Blit *)nat_map_host(a[0].v.i));
     return r;
 }
 const PPPortInfo dc_info_rdl_hud_race_clock = { "hud_race_clock", 0x8010761Cu, "i", 'i', 32, dc_thunk_rdl_hud_race_clock, 'h' };

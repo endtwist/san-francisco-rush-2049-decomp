@@ -11,7 +11,7 @@
 #include "native/nat_idx.h"
 s32 pp_time_to_digits(f32 value, u8 *out, u8 format);
 
-s32 pp_results_order_build(s32 arg0)
+s32 pp_results_order_build(Blit *blit)
 {
     s32 k;
     s16 i;
@@ -20,7 +20,7 @@ s32 pp_results_order_build(s32 arg0)
     s16 num;
     s16 by_place[6];    /* the car slot of each place: the original kept these in its frame */
 
-    (void)arg0;
+    (void)blit;
     for (k = 0; k < 4; k++) {
         const CarData *gc = &game_car[nat_idx(k, 6)];
         /* the digits of car k (time_digits[k]) */

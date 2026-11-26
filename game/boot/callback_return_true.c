@@ -3,10 +3,10 @@
  *
  * ROM: 0x80100D24 (12 bytes)
  */
-#include "pp_rt.h"
+#include "native/types.h"
 
-s32 pp_callback_return_true(s32 arg0)
+s32 pp_callback_return_true(Blit *blit)
 {
-    (void)arg0;
+    (void)blit;
     return 1;
 }

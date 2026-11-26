@@ -12,9 +12,9 @@
 #include "frontend/text_native.h"
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
-s32 pp_title_text_draw(s32 arg0)
+s32 pp_title_text_draw(Blit *blit)
 {
-    (void)arg0;
+    (void)blit;
     pp_text_depth_set(0.0f);
     justify = 1;
     justify_v = 1;

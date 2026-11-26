@@ -954,7 +954,7 @@ void fe_cir_models(void)
 }
 
 /* ROM: 0x803A5948 (blit Info callback) */
-s32 fe_cir_draw(u32 blit);
+s32 fe_cir_draw(Blit *blit);
 
 /* ---- dispatch entries ------------------------------------------------------------------------ */
 /* ROM: 0x8039B214 : the code-entry dialog of the circuit screen

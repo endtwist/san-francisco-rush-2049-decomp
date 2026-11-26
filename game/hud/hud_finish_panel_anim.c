@@ -76,7 +76,7 @@ static void time_parts(f32 t, u32 *min, u32 *sec, u32 *ms)
     *ms = w2_f2u(t * 1000.0f) % 1000u;
 }
 
-s32 pp_hud_finish_panel_anim(s32 arg0)
+s32 pp_hud_finish_panel_anim(Blit *blit)
 {
     u8 line[0x8C];      /* the text of a panel */
     u8 pos_text[0x20];  /* the position and ordinal */
@@ -86,7 +86,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
     s32 finished = 0;
     s32 team = 0;
 
-    (void)arg0;
+    (void)blit;
     memset(line, 0, sizeof line);
     memset(pos_text, 0, sizeof pos_text);
     memset(time_text, 0, sizeof time_text);

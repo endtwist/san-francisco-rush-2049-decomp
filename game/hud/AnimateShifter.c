@@ -12,14 +12,14 @@
 #include "native/nat_str.h"
 #include "frontend/text_native.h"
 
-s32 pp_AnimateShifter(s32 arg0)
+s32 pp_AnimateShifter(Blit *blit)
 {
     u8 letter[8];
     s32 n;
     s32 np;
     s32 i;
 
-    (void)arg0;
+    (void)blit;
     memset(letter, 0, sizeof letter);
     pp_text_depth_set(0.0f);
     n = nplayers;

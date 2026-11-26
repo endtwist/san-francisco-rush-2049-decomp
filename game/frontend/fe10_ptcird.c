@@ -121,7 +121,7 @@ static const u8 *circuit_name(const s8 *progress)
     return str_tab(0x58, (u32)(s32)progress[8]);
 }
 
-s32 fe_cir_draw(u32 blit)
+s32 fe_cir_draw(Blit *blit)
 {
     const s8 *progress = (const s8 *)circuit_progress;
     u8 buf[MSG_BUF];

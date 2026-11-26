@@ -13,11 +13,11 @@
 #include "frontend/text_native.h"
 void pp_video_options_title_box_set(void);
 
-s32 pp_notice_box_create_once(s32 arg0)
+s32 pp_notice_box_create_once(Blit *blit)
 {
     s16 line_y;
 
-    (void)arg0;
+    (void)blit;
     if (notice_box_created == 0) {
         if (!(gstate & 2080636926)) {
             nat_font_set_locked(13);

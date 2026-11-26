@@ -22,7 +22,7 @@ void pp_text_shadow_set(u32 first, u32 second);
 void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char *value);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
-s32 pp_options_screen_draw(u32 state)
+s32 pp_options_screen_draw(Blit *blit)
 {
     u8 buf[128];
     s32 index;
@@ -30,7 +30,7 @@ s32 pp_options_screen_draw(u32 state)
     s16 visible;
     const u8 *label;
 
-    (void)state;
+    (void)blit;
     if (options_menu.list_mode == 1) {
         pp_options_hud_list_draw();
         return 1;

@@ -39,12 +39,12 @@ void pp_text_color_set(s32 mode);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 s32 pp_font_char_width(u16 id);
 s8 pp_text_spacing_set(s8 value);
-s32 rdl_hud_race_clock(u32 obj);
+s32 rdl_hud_race_clock(Blit *blit);
 
 /* IDO's signed /2 (bgez / addiu 1 / sra 1) = C truncating division */
 static inline s32 half_s(s32 v) { return v / 2; }
 
-s32 rdl_hud_race_clock(u32 obj)
+s32 rdl_hud_race_clock(Blit *blit)
 {
     u8 digits[CLOCK_CHARS + 1];      /* the time as characters; the ninth is written and never drawn */
     u8 glyph[2];                     /* one character as a string */
@@ -57,7 +57,7 @@ s32 rdl_hud_race_clock(u32 obj)
     s8 spacing;
     u32 k;
 
-    (void)obj;
+    (void)blit;
     if (gstate & GSTATE_DEMO) return 1;
     if (!(gstate & GSTATE_CLOCK_VISIBLE)) return 1;
     if (clock_on == 0) return 1;

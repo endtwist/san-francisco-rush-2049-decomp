@@ -34,13 +34,13 @@ static void team_color(s32 row)
     COLOR(v == -1 ? 1u : NAT_AT(player_text_colors, v));
 }
 
-s32 pp_postrace_screen_draw(s32 arg0)
+s32 pp_postrace_screen_draw(Blit *blit)
 {
     u8 glyph[2];
     u8 rank[104];
     u8 name[256];
 
-    (void)arg0;
+    (void)blit;
     pp_text_depth_set(0.0f);
     switch ((u32)results_screen_mode) {
     case 1:

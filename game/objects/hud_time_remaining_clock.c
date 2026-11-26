@@ -26,9 +26,9 @@ s32 pp_font_char_width(u16 id);
  * constant data no code writes. */
 #define CLOCK_BEEP_TEST_BYTE (98 * 12 + 8)
 
-s32 pp_hud_time_remaining_clock(s32 arg0);
+s32 pp_hud_time_remaining_clock(Blit *blit);
 
-s32 pp_hud_time_remaining_clock(s32 arg0)
+s32 pp_hud_time_remaining_clock(Blit *blit)
 {
     u8 digit[5];
     u8 str[2];
@@ -44,7 +44,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     s32 wcol;
     s32 k;
 
-    (void)arg0;
+    (void)blit;
     if ((s32)(gstate << 9) >= 0)
         return 1;
     if (hud_clock.clock_enabled == 0)
