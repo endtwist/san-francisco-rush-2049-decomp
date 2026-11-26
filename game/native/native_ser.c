@@ -900,9 +900,11 @@ static u32 claim_bytes(s32 sid, u32 phys)
     const NatStruct *st = &nat_structs[sid];
     u32 size = st->heap_size ? st->span : st->n64_size;
     if (sid == handle_slots_sid() && phys >= 32) {
-        u8 h[32];
-        for (u32 i = 0; i < 32; i++) h[i] = peek_byte(phys - 32 + i);
-        if (be32(h) == 0xFEDCBA98u && be32(h + 12) < size) size = be32(h + 12);     /* the Block header: magic, next, prev, size */
+        u8 h[16];
+        for (u32 i = 0; i < 16; i++) h[i] = peek_byte(phys - 32 + i);              /* the Block header (magic, next, prev, size) as the state holds it */
+        if (be32(h) != 0xFEDCBA98u && g_snap && phys + 16 <= RDRAM_MAX)
+            memcpy(h, g_snap + phys - 32, 16);                                      /* an import: the header's object is made but not read yet, the image has it */
+        if (be32(h) == 0xFEDCBA98u && be32(h + 12) < size) size = be32(h + 12);
     }
     return size;
 }
