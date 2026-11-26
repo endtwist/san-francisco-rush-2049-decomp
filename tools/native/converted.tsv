@@ -1198,3 +1198,30 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	NOTRUN	no
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	NOTRUN	not run on this tree
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	NOTRUN	not run on this tree
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOTRUN	not run on this tree
+mainui_column_enabled	ai/mainui_column_enabled.c	0x800D8154	S2-X2b	types.h	PASS	31 cases
+battle_mine_trigger	battle/src/battle_main.c	0x8010C7F4	S2-X2b	types.h	NOCASES	no call in the recorded sessions
+battle_pickup_handler	battle/src/battle_main.c	0x8010D3C0	S2-X2b	types.h	PASS	4 cases
+battle_bomb	battle/src/battle_main2.c	0x8010C974	S2-X2b	types.h	NOCASES	no call in the recorded sessions
+battle_kill_credit	battle/src/battle_rules.c	0x800C55E4	S2-X2b	types.h	PASS	38 cases
+crash_detect	crash/crash_detect.c	0x800E0B20	S2-X2b	types.h	PASS	1093 cases
+anim_object_update	frontend/fe10_attract.c	0x800C0AC0	S2-X2b	types.h	FAIL	1 of 285 cases failed
+att_pos	frontend/fe10_attract.c	0x800C04CC	S2-X2b	types.h	PASS	567 cases
+fe_mainui_board	frontend/fe10_mainui.c	0x800D816C	S2-X2b	types.h	NOCASES	no call in the recorded sessions
+fe_mainui_setup	frontend/fe10_mainui.c	0x800D8C58	S2-X2b	types.h	NOCASES	no call in the recorded sessions
+ghost_race_setup	frontend/fe10_ptpak.c	0x800D510C	S2-X2b	types.h	PASS	44 cases
+mines_object_hit	frontend/fe10_ptpak.c	0x8010DCFC	S2-X2b	types.h	FAIL	208 of 208 cases failed
+phys_face_contact	physics/pa_face_contact.c	0x800C5644	S2-X2b	types.h	FAIL	10 of 1043 cases failed
+phys_phase_g	physics/pa_phase_g.c	0x800E114C	S2-X2b	types.h	PASS	1073 cases
+phys_wheel_force	physics/pa_wheel_force.c	0x800C6AA0	S2-X2b	types.h	FAIL	20 of 399 cases failed
+phys_wheel_pre_pass	physics/pa_wheel_pre_pass.c	0x800C6404	S2-X2b	types.h	FAIL	20 of 1030 cases failed
+race_drone_catchup	race/drone_catchup.c	0x800F93A0	S2-X2b	types.h	FAIL	4 of 634 cases failed
+race_distance_update	race/race.c	0x800ECC18	S2-X2b	types.h	FAIL	28 of 477 cases failed
+race_finish_place	race/race.c	0x800D1CE0	S2-X2b	types.h	PASS	151 cases
+race_lap_time_record	race/race.c	0x800D2054	S2-X2b	types.h	PASS	430 cases
+race_passed_checkpoint	race/race.c	0x800D24C8	S2-X2b	types.h	PASS	8 cases
+race_rank_update	race/race.c	0x800D1AB0	S2-X2b	types.h	PASS	291 cases
+race_split_time	race/race.c	0x800D2458	S2-X2b	types.h	PASS	184 cases
+race_frame_players	race/race_frame.c	0x800EC0DC	S2-X2b	types.h	FAIL	1 of 57 cases failed
+race_frame_update	race/race_frame.c	0x800FA9B4	S2-X2b	types.h	FAIL	62 of 62 cases failed
+race_sim_step	race/sim_step.c	0x800E6AF8	S2-X2b	types.h	FAIL	44 of 299 cases failed
+road_node_section_find	track/road_node_section_find.c	0x800B9A0C	S2-X2b	types.h	PASS	258 cases

@@ -225,6 +225,7 @@ PP_PROD_SRCS := \
   physics/scene_node_create_for_views.c \
   physics/movcoll_body_set.c \
   physics/venue_object_node_activate.c \
+  physics/venue_records.c \
   render/model_record_f10_get.c \
   render/scene_node_world_pos.c \
   physics/venue_object_spawn_node.c \
@@ -323,6 +324,7 @@ PP_PROD_SRCS := \
   track/path_point_next.c \
   track/road_node_walk_check.c \
   track/road_graph_nearest.c \
+  track/road_node_section_find.c \
   physics/road_graph_link_build.c \
   track/gate_route_cross_find.c \
   track/gate_road_cross_find.c \

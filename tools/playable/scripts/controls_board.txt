@@ -1,0 +1,30 @@
+# fields 2600
+# controls_board: 1P SINGLE RACE TRACK 1, default car; in the race the pause menu (START), CONTROLS (third item, two D-downs), A: the
+# race state of the controls board (fe_mainui_frame from RaceStateMachine_Update state 4: fe_mainui_setup, then fe_mainui_board every
+# frame). On the board: the cursor down and up over the columns (D-pad edges), A on a column, C-left, B out, START to resume.
+@include playthru/_to_mode1p.inc
+@include playthru/_track_car_go.inc
+phase race
+wait 240
+phase pause
+press 0 0010 4 40
+press 0 0004 4 20
+press 0 0004 4 20
+phase controls
+press 0 0080 4 60
+press 0 0004 4 20
+press 0 0004 4 20
+press 0 0004 4 20
+press 0 0008 4 20
+press 0 0080 4 30
+press 0 0004 4 20
+press 0 0080 4 30
+press 0 0200 4 30
+press 0 0001 4 20
+press 0 0002 4 20
+press 0 0040 4 40
+press 0 0040 4 40
+phase resume
+press 0 0010 4 40
+wait 120
+quit

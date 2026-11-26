@@ -1,0 +1,120 @@
+/*
+ * venue_records -- the category state records of the venue as typed records in their placement.
+ *
+ * The original keeps the records of a category in a pool (venue_pool_base[c], heap memory of venue_pool_count[c] records) or in a static table
+ * (venue_static_state[c]), venue_stride[c] bytes apart: record i sits at the table's base plus i times the stride. Here each table is an array of
+ * the typed records of the category (venue_native.h: venue_record_sid), made once per table as the venue code asks for them, so a record's index
+ * is its position in the array and its original address is the base plus the index times the stride: arithmetic of the placement, no address
+ * lookup. The arrays follow the tables: a table whose base moved (the next venue's pools) starts again.
+ *
+ * ROM: none (C helper)
+ */
+#include "physics/venue_native.h"
+
+#define VENUE_TABLE_RECORDS 128     /* the most records of a category table (venue_pool_count is an s8: at most 127; the static tables are shorter) */
+
+typedef struct VenueTable {
+    const void *base;                         /* the table's base pointer when the array was made (venue_pool_base / venue_static_state) */
+    void *record[VENUE_TABLE_RECORDS];        /* the typed records, by index (NULL: not made yet) */
+    AngleVec *velocity[VENUE_TABLE_RECORDS];  /* category 2: the second AngleVec of the motion record */
+} VenueTable;
+
+static VenueTable venue_tables[2][VENUE_CATEGORIES];   /* [0] the static tables, [1] the pools */
+
+/* the original address a pointer of the venue state names (a table base or cursor: the original's pointer words) */
+static u32 venue_record_n64_of(const void *p)
+{
+    return nat_map_n64(p);
+}
+
+static const void *table_base(s32 pooled, s32 category)
+{
+    return pooled ? venue_pool_base.p[category] : venue_static_state.p[category];
+}
+
+static VenueTable *venue_table(s32 pooled, s32 category)
+{
+    VenueTable *t = &venue_tables[pooled != 0][nat_idx(category, VENUE_CATEGORIES)];
+    const void *base = table_base(pooled, category);
+
+    if (t->base != base) {
+        memset(t, 0, sizeof *t);
+        t->base = base;
+    }
+    return t;
+}
+
+static u32 table_n64(s32 pooled, s32 category, s32 index)
+{
+    return venue_record_n64_of(table_base(pooled, category)) + (u32)(venue_stride[nat_idx(category, VENUE_CATEGORIES)] * index);
+}
+
+void *venue_record(s32 category, s32 pooled, s32 index)
+{
+    VenueTable *t = venue_table(pooled, category);
+    const s32 i = nat_idx(index, VENUE_TABLE_RECORDS);
+    const s32 sid = venue_record_sid(category);
+
+    if (t->record[i] == NULL)
+        t->record[i] = sid >= 0 ? venue_object(sid, table_n64(pooled, category, i)) : venue_view(table_n64(pooled, category, i));
+    return t->record[i];
+}
+
+/* the table and index of a record the venue code made, or 0 */
+static int venue_record_place(const void *record, s32 *pooled, s32 *category, s32 *index)
+{
+    for (s32 p = 0; p < 2; p++) {
+        for (s32 c = 0; c < VENUE_CATEGORIES; c++) {
+            const VenueTable *t = &venue_tables[p][c];
+
+            if (t->base == NULL || t->base != table_base(p, c))
+                continue;
+            for (s32 i = 0; i < VENUE_TABLE_RECORDS; i++) {
+                if (t->record[i] == record) {
+                    *pooled = p, *category = c, *index = i;
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+u32 venue_record_n64(const void *record)
+{
+    s32 pooled, category, index;
+
+    if (record != NULL && venue_record_place(record, &pooled, &category, &index))
+        return table_n64(pooled, category, index);
+    return venue_record_n64_of(record);   /* a record the venue code did not make here (a state taken over from an image) */
+}
+
+s32 venue_pool_cursor_index(s32 category)
+{
+    const u32 stride = venue_stride[nat_idx(category, VENUE_CATEGORIES)];
+
+    return stride ? (s32)((venue_record_n64_of(venue_pool_next.p[category]) - venue_record_n64_of(venue_pool_base.p[category])) / stride) : 0;
+}
+
+void venue_pool_cursor_advance(s32 category)
+{
+    const s32 c = nat_idx(category, VENUE_CATEGORIES);
+
+    venue_pool_next.p[c] = venue_view(venue_record_n64_of(venue_pool_next.p[c]) + venue_stride[c]);
+}
+
+AngleVec *venue_motion(const void *record, s32 part)
+{
+    s32 pooled, category, index;
+
+    if (record != NULL && venue_record_place(record, &pooled, &category, &index)) {
+        VenueTable *t = &venue_tables[pooled][category];
+
+        if (nat_idx(part, 2) == 0)
+            return (AngleVec *)t->record[index];      /* the category 2 record is its first AngleVec */
+        if (t->velocity[index] == NULL)
+            t->velocity[index] = (AngleVec *)venue_object(NAT_SID_AngleVec, table_n64(pooled, category, index) + 12u);
+        return t->velocity[index];
+    }
+    return (AngleVec *)venue_object(NAT_SID_AngleVec, venue_record_n64_of(record) + 12u * (u32)nat_idx(part, 2));
+}

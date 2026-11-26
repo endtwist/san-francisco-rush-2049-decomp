@@ -1,0 +1,4 @@
+# tools/native/duplicate_functions.tsv -- ROM addresses that the function inventory lists as functions of their own but whose code is part of, or a copy of,
+# another function: they are ported as the canonical function and not again (step 2 of the native conversion).
+addr	name	canonical	canonical_addr	native	evidence	lane
+0x80104A58	highscore_entry_anim	highscore_name_entry_draw	0x80104704	frontend/fe10_ptend.c	not a function: no jal/j and no data word names 0x80104A58; it is entered only by the branch at 0x80104A48 of the high-score name entry (tools/coverage/deadcode/classify.tsv class f: branch from 0x801046FC, source never entered; references/hidden-and-cut-content.md: the name entry starts at 0x801046FC and highscore_entry_anim is its tail, entered by a branch rather than a call). Its instructions are the letter grid and the three keys at the end of hs_entry_draw, ported inside highscore_name_entry_draw (frontend/fe10_ptend.c header)	S2-X2b

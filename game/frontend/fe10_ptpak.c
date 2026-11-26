@@ -595,7 +595,7 @@ s32 fe_pak_draw(Blit *blit)
 }
 
 /* ROM: 0x800D510C */
-void ghost_race_setup_port(void)
+void ghost_race_setup(void)
 {
     s32 k;
 

@@ -313,11 +313,10 @@ class Index(AddressIndex):
                                 t.adapter, t.key = ap, re.sub(r'_adapters\.c$', '', f)
                 if not t.adapter:
                     t.info = mm[0]
-        if t.origin == 'h' and not t.adapter and not t.info and t.src and fn_def(t.src, name):
-            raise NoSource('0x%08X (%s): %s defines the C function, but its registry entry was removed with the conversion and the harness starts a function through entry_symbol(); see tools/native/README.md, "The harness without the registry thunks"' % (addr, name, os.path.relpath(t.src, ROOT)))
         if t.origin == 'h' and not t.adapter and not t.info:
             # a port of a built-in table: the table's file lists it as `H("name", 0xADDR, "sig", 'r', handler)`, which defines `static const PPPortInfo hi_<handler>`
-            # (reached by symbol from the glue unit that includes the file, like any static entry)
+            # (reached by symbol from the glue unit that includes the file, like any static entry). Looked up before the check below: in the reference tree a
+            # built-in port's C function is defined in its own file too (race_passed_checkpoint in race/race.c), and the table entry is what starts it
             for tb in ('hand_adapters.c', 'boot_adapters.c'):
                 tp = os.path.join(self.tree, 'runtime', tb)
                 if os.path.exists(tp):
@@ -325,6 +324,8 @@ class Index(AddressIndex):
                     if hm:
                         t.info, t.static_inc = 'hi_' + hm.group(1), tp
                         break
+        if t.origin == 'h' and not t.adapter and not t.info and t.src and fn_def(t.src, name):
+            raise NoSource('0x%08X (%s): %s defines the C function, but its registry entry was removed with the conversion and the harness starts a function through entry_symbol(); see tools/native/README.md, "The harness without the registry thunks"' % (addr, name, os.path.relpath(t.src, ROOT)))
         if t.origin == 'h' and not t.adapter and not t.info:
             em_ = e_table_entry(self.tree, addr, [t.src] if t.src else [])
             if em_:         # a port of a boot table macro (boot_libultra.c `E(osContInit, ...)`)
@@ -463,9 +464,12 @@ class Build:
         return Build._hm
 
     def glue(self, targets):
-        """dc_targets.c: the registry entries of the targets (dc_find) and the empty registry pp_registry.c needs"""
-        L = ['#include "pp_rt.h"', 'const PPPortInfo *const pp_registry[] = { 0 };', 'const int pp_registry_count = 0;']
-        reg, keys = [], []
+        """dc_targets.c: the registry entries of the targets (dc_find) and the registry pp_registry.c needs. pp_registry holds the linked entries
+        (sorted by address, as pp_lookup's binary search wants): the harness dispatches by dc_find, but code of the reference asks pp_lookup for a
+        callee's signature (the battle code's bx_ext_invoke marshals its calls of the main image by it: with an empty registry every call was taken
+        as "iiii", so float arguments and the fifth to eighth arguments were lost)"""
+        L = ['#include "pp_rt.h"']
+        reg, keys, addrs = [], [], {}
         for t in targets:
             ent = entry_symbol(t)
             if t.thunk and not t.info:        # the entry generated from the native function's definition (dc_thunk.py): in this unit, with the includes of the source
@@ -474,13 +478,14 @@ class Build:
                         L.append(inc)
                 if '#include "dc_thunk.h"' not in L:
                     L.append('#include "dc_thunk.h"')
-                L.append(self.checked_thunk(t)); reg.append('&%s' % ent)
-            elif t.static_inc:      # a static entry: the file is part of this unit (exe() does not compile it again), once for all its entries
+                L.append(self.checked_thunk(t)); reg.append('&%s' % ent); addrs.setdefault(t.addr, '&%s' % ent)
+            elif t.static_inc:      # a static entry: the file is part of this unit (exe() does not compile it again), once for all its entries; a built-in
+                # table that holds the entries of several targets (hand_adapters.c) is included once
                 if '#include "%s"' % static_unit(t.static_inc) not in L:
                     L.append('#include "%s"' % static_unit(t.static_inc))
-                reg.append('&%s' % ent)
+                reg.append('&%s' % ent); addrs.setdefault(t.addr, '&%s' % ent)
             elif ent:
-                L.append('extern const PPPortInfo %s;' % ent); reg.append('&%s' % ent)
+                L.append('extern const PPPortInfo %s;' % ent); reg.append('&%s' % ent); addrs.setdefault(t.addr, '&%s' % ent)
             elif t.key and t.key not in keys:
                 keys.append(t.key)
         # the callees a target declares `dc-direct:` are linked with it; their registry entries are known too, so a registry call that a direct callee
@@ -493,11 +498,15 @@ class Build:
                     body = open(fp, errors='replace').read()
                 except OSError:
                     continue
-                for sym in re.findall(r'(?m)^const PPPortInfo (pp_info_\w+)\s*=', body):
+                for sym, ad in re.findall(r'(?m)^const PPPortInfo (pp_info_\w+)\s*=\s*\{\s*"[^"]*"\s*,\s*(0x[0-9A-Fa-f]+)', body):
                     if sym not in seen:
                         seen.add(sym)
                         L.append('extern const PPPortInfo %s;' % sym)
                         reg.append('&%s' % sym)
+                        addrs.setdefault(int(ad.rstrip('uU'), 16), '&%s' % sym)
+        srt = [addrs[x] for x in sorted(addrs)]
+        L.append('const PPPortInfo *const pp_registry[] = { %s };' % (', '.join(srt) if srt else '0'))
+        L.append('const int pp_registry_count = %d;' % len(srt))
         for k in keys:
             L.append('const PPPortInfo *const *hand_%s_register(void);' % k)
         L.append('const PPPortInfo *dc_find(u32 addr) {')
@@ -891,9 +900,11 @@ class Build:
                              sum((['-I', os.path.dirname(t.src)] for t in self.targets if t.thunk and not t.info), [])))
         inc = set(statics)           # sources an adapter file #includes into its own unit are compiled as part of it
         for t in self.targets:
-            for ad in ([t.adapter] if t.adapter else []) + ([static_unit(t.static_inc)] if t.static_inc and static_unit(t.static_inc).endswith('_adapters.c') else []):
-                for m in re.finditer(r'#include\s+"([^"]+\.c)"', open(ad, errors='replace').read()):
-                    for d in (self.tree, os.path.dirname(ad)):
+            for unit in (t.adapter, static_unit(t.static_inc) if t.static_inc else None):     # a static entry's file can #include sources too (hand_adapters.c: race/sim_step.c)
+                if not unit:
+                    continue
+                for m in re.finditer(r'#include\s+"([^"]+\.c)"', open(unit, errors='replace').read()):
+                    for d in (self.tree, os.path.dirname(unit)):
                         f = os.path.realpath(os.path.join(d, m.group(1)))
                         if os.path.exists(f):
                             inc.add(f)

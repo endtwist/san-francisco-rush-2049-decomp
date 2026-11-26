@@ -8,7 +8,7 @@
  * up a moving collision body (a MovcollBody of movcoll_bodies) from the node's transform.
  *
  * The node is a Target (venue_native.h), the category 4 state record a VenueSceneRef, the category 5 slots VenueSlot records. The records of the
- * other categories are only addressed (venue_record_after), never read. The callbacks run through object_hit_handler by the code address word of the
+ * other categories are only addressed (venue_record), never read. The callbacks run through object_hit_handler by the code address word of the
  * descriptor (race/object_hit.h). A descriptor index or a category outside its table is a fault; a category 5 search that finds no free slot among
  * the 16 takes the record after the last.
  *
@@ -38,21 +38,21 @@ static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
  * and for an object with a moving body the next body of the table, set to the object's shape record, still and upright. */
 static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 category)
 {
-    const u32 c = nat_idx(category, VENUE_CATEGORIES);
+    (void)nat_idx(category, VENUE_CATEGORIES);   /* a category outside the table is a fault */
 
     if (!(gstate & GSTATE_BATTLE)) {
         if (md->flags & 8) {
-            node->data = (TargetData *)venue_record_after(venue_pool_next.p[c], category, 0);
+            node->data = (TargetData *)venue_record(category, 1, venue_pool_cursor_index(category));
             if (!(node->flags & 16) && category == CATEGORY_SCENE) {
-                VenueSceneRef *ref = (VenueSceneRef *)nat_obj_at(NAT_SID_VenueSceneRef, nat_map_n64(node->data));
+                VenueSceneRef *ref = (VenueSceneRef *)node->data;   /* the category 4 record */
 
                 ref->scene = venue_scene(node->index);
                 if (ref->scene->flags & 16)
                     node->flags = (u8)(node->flags & ~8);
             }
-            venue_pool_next.p[c] = venue_cursor_after(venue_pool_next.p[c], category, 1);
+            venue_pool_cursor_advance(category);
         } else if (category != CATEGORY_NONE) {
-            node->data = (TargetData *)venue_record_after(venue_static_state.p[c], category, md->element);
+            node->data = (TargetData *)venue_record(category, 0, md->element);
         }
         if (md->kind == KIND_BODY) {
             MovcollBody *body;
@@ -80,7 +80,7 @@ static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 cat
         if (index == SLOT_COUNT)
             slot = venue_pickup_slot(SLOT_COUNT);
         slot->active = 1;
-        node->data = (TargetData *)venue_record_after(venue_pool_next.p[c], category, index);
+        node->data = (TargetData *)venue_record(category, 1, venue_pool_cursor_index(category) + index);
     }
 }
 

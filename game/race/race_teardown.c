@@ -28,7 +28,7 @@ void pp_car_sound_reset(s16 arg0);
 void RemoveBlit(Blit *blit);
 
 void race_teardown(void);
-void ghost_race_setup_port(void);   /* frontend/fe10_ptpak.c: ghost_race_setup */
+void ghost_race_setup(void);   /* frontend/fe10_ptpak.c: ghost_race_setup */
 void fe_after_title_screen(void);   /* boot/boot_frontend.c: the screen after the title (front-end state 4) */
 
 /* the sound command of the end of a race: kind 7 (as post_sound_command of results_menu_input) */
@@ -64,7 +64,7 @@ void race_teardown(void)
     if (no_hud) {
         gstate_next = 262144;
     } else {
-        ghost_race_setup_port();
+        ghost_race_setup();
         track_data_release((s32)track_index);
         nplayers = 1;
         split_views_setup_2p_narrow(1);

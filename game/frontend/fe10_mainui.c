@@ -35,7 +35,7 @@ UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDesc *mblit, s16 nblits);
 void RemoveBlit(Blit *blit);
 void pp_mainui_ncols_update(void);
-s32 pp_mainui_column_enabled(s32 arg0);
+s32 mainui_column_enabled(s32 column);
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_profile_controls_default(s8 *controls);
 typedef struct ControlRows { s8 b[50]; } ControlRows;     /* the five binding rows of ten kinds (ctrl_map_entry_valid) */
@@ -119,7 +119,7 @@ static ProfileSlot *player_slot(const PlayerRec *rec)
 /* whether the cursor of player p may stand on column c: a shown column, and column 10 only with a rumble pak in the port */
 static int col_ok(s32 p, s32 c)
 {
-    if (pp_mainui_column_enabled(c) == 0)
+    if (mainui_column_enabled(c) == 0)
         return 0;
     if (NAT_AT(paks, NAT_AT(players, p).port).rumble_pak != 0)
         return 1;
@@ -291,7 +291,7 @@ void fe_mainui_frame(void)
         /* scroll: the column where ncols shown columns end, counted from the right */
         col = 11;
         for (;;) {
-            if (pp_mainui_column_enabled(col) != 0) {
+            if (mainui_column_enabled(col) != 0) {
                 enabled++;
                 if (enabled == ncols) {
                     last = col;
@@ -307,7 +307,7 @@ void fe_mainui_frame(void)
         col = 0;
         if (cursor_col > 0) {
             do {
-                if (pp_mainui_column_enabled(col) != 0)
+                if (mainui_column_enabled(col) != 0)
                     enabled++;
                 cursor_col = *cursor(i);
                 col++;
