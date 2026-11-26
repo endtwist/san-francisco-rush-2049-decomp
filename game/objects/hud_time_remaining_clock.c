@@ -22,6 +22,10 @@ void pp_text_depth_set(f32 value);
 s32 pp_text_font_set(s32 selection);
 s32 pp_font_char_width(u16 id);
 
+/* The beep plays when the byte the original tests is nonzero: byte 8 ('_') of name 98 of the board texture names (12 bytes each, "CONTROLS_LG"),
+ * constant data no code writes. */
+#define CLOCK_BEEP_TEST_BYTE (98 * 12 + 8)
+
 s32 pp_hud_time_remaining_clock(s32 arg0);
 
 s32 pp_hud_time_remaining_clock(s32 arg0)
@@ -62,7 +66,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
 
         if (!(beeps < s0)) {
             drone_route_cursor.beep_countdown = beeps < 6 ? beeps - 1 : 5;
-            if (clock_beep_sound_on != 0)
+            if ((s8)board_texture_name_text[CLOCK_BEEP_TEST_BYTE] != 0)
                 pp_snd_play(2, 0, 2, 0);
         }
         if (clock_seconds_left < 6 && (sched.retrace_count & 8))
