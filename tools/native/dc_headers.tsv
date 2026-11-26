@@ -981,3 +981,7 @@ game/memory/menu_input_sound_play.c	dc-ref-real:   (the perturbed variants are m
 game/race/snd_master_volume_queue.c	dc-inline: 0x800075E0   (osSendMesg: the lock release and the post of the command are native queue operations, not registry calls; as snd_play, snd_free)
 game/audio/audio_init.c	dc-include: "dc_text.h"
 game/audio/audio_init.c	dc-pre: dc_text_resources_open();   (the resource requests of the three audio resources run for real: the resources folder is the cartridge, the decoded MusyX files are byte resources (nat_res_bytes_attach) and the other bytes reach the image through the state, dc_text.h dc_res_offline_sink)
+game/boot/boot_gfx.c	dc-include: "dc_text.h"
+game/boot/boot_gfx.c	dc-pre: dc_text_resources_open();   (audio_init runs for real inside it: the resource requests of the audio resources read the resources folder, their bytes reach the state through dc_res_offline_sink, dc_text.h)
+game/boot/game_late_init.c	dc-include: "dc_text.h"
+game/boot/game_late_init.c	dc-pre: dc_text_resources_open();   (audio_init runs for real inside it: the resource requests of the audio resources read the resources folder, their bytes reach the state through dc_res_offline_sink, dc_text.h)

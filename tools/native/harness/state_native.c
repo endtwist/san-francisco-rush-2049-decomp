@@ -257,6 +257,7 @@ static const DcKThread dc_kthreads[] = {
     { NAT_T_DMA, 0x80035260u, 0x8008AC74u, 0x80033EA0u },          /* audio_init: dma_thread_main */
     { NAT_T_AUDIO, 0x800350B0u, 0x8008AA40u, 0x8002F660u },        /* audio_init: audio_thread_main */
     { NAT_T_AI, 0x80038040u, 0x80010A40u, 0 },                     /* hw_ai_init: hw_ai_thread, on the 1 KB block it allocates */
+    { NAT_T_SND_CMD, 0x80034F00u, 0x800992ACu, 0x800339F0u },      /* bg_gfx_init: sound_cmd_thread */
 };
 #define DC_NKTHREADS (sizeof dc_kthreads / sizeof dc_kthreads[0])
 typedef struct { OSMesgQueue *(*get)(void); u32 n64, buf; } DcKQueueAt;
@@ -268,10 +269,17 @@ static OSMesgQueue *kq_snd_cmd(void) { return nat_queue(NAT_Q_SND_CMD); }
 static OSMesgQueue *kq_hw_lock(void) { return &hw_lock_queue; }
 static OSMesgQueue *kq_hw_dma(void) { return &hw_dma_queue; }
 static OSMesgQueue *kq_decomp(void) { return boot_spine_decomp_lock_object(); }
+static OSMesgQueue *kq_heap_lock(void) { return nat_host_lock_object(NAT_HL_HEAP); }
+static OSMesgQueue *kq_snd_lock(void) { return nat_host_lock_object(NAT_HL_SND); }
+static OSMesgQueue *kq_input_lock(void) { return nat_host_lock_object(NAT_HL_INPUT); }
+static OSMesgQueue *kq_si_lock(void) { return nat_host_lock_object(NAT_HL_SI); }
+static OSMesgQueue *kq_text_lock(void) { return nat_host_lock_object(NAT_HL_TEXT); }
 static const DcKQueueAt dc_kqueues[] = {
     { kq_audio_reply, 0x80152750u, 0x8015276Cu }, { kq_dma, 0x80153E68u, 0x80153EF0u }, { kq_audio_client, 0x80152788u, 0x801527A8u },
     { kq_ai_event, 0x800381F8u, 0x80038210u }, { kq_snd_cmd, 0x801427A8u, 0x80142B70u }, { kq_hw_lock, 0x80038368u, 0x80038380u },
     { kq_hw_dma, 0x800382B0u, 0x800382C8u }, { kq_decomp, 0x8002F190u, 0x8002F1A8u },
+    { kq_heap_lock, 0x80152770u, 0x801527A0u }, { kq_snd_lock, 0x80142728u, 0x80142768u }, { kq_input_lock, 0x801497A8u, 0x80152730u },
+    { kq_si_lock, 0x801497D0u, 0x801527E4u }, { kq_text_lock, 0x801461D0u, 0x801461FCu },
 };
 #define DC_NKQUEUES (sizeof dc_kqueues / sizeof dc_kqueues[0])
 static int dc_made_q0, dc_made_t0, dc_made_ready;
