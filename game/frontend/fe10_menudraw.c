@@ -17,7 +17,7 @@
  * its panel a record of players_layout, the per-player state the players_* arrays (box, sub-state, cursor row, pad, profile cursor, name being typed, dialog flags). The rows a player picks from are the
  * tree of profile slots whose root is players_profile[p] (ProfileSlot.link the larger side, .left the smaller; the node's note names the pad the profile was saved on) and, beyond it, the profile list
  * (the head record ghost_refs_a, shared with the ghost list). Text goes through the typed text callees: a string is a `const u8 *` (language table entry, pool entry or profile name), the
- * format strings are entries of mode_select_text, players_text and cir_text[0x17], the sprintf arguments RdlArg. fe_md_name takes the player as its argument (the original reads the word at
+ * format strings are entries of mode_select_text, players_text and cir_text[0], the sprintf arguments RdlArg. fe_md_name takes the player as its argument (the original reads the word at
  * its caller's stack pointer); fe_md_players_draw's other callees are called directly.
  *
  */
@@ -184,7 +184,7 @@ s32 fe_md_cheats_draw(Blit *element)
             const RdlArg args[] = { ARG_INT(cheat_frame_scale), ARG_END };
 
             memset(text, 0, sizeof text);
-            pp_text_sprintf(text, &cir_text[0x17], args);
+            pp_text_sprintf(text, &cir_text[0], args);
             val = text;
         } else {
             s32 v = cheat_value(it);

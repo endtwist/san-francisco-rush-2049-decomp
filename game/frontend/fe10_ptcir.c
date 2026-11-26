@@ -73,18 +73,18 @@ void fe_cir_models(void);
 void fe_cir_code_input(void);
 
 /* the offsets of the strings of the text pool cir_text */
-#define TEXT_CODE_PLACEHOLDER 0xE7    /* the starting text of the code buffer */
-#define TEXT_TROPHY_NAME      0xFF
-#define TEXT_FMT_RACE         0x143   /* the race number */
-#define TEXT_FMT_RACES_LEFT   0x147
-#define TEXT_SEPARATOR        0x14B
-#define TEXT_FMT_POINTS       0x14F
-#define TEXT_TEX_HEADING      0x157
-#define TEXT_TEX_TROPHY_A     0x167
-#define TEXT_TEX_TROPHY_B     0x16F
-#define TEXT_TEX_TROPHY_C     0x173
-#define TEXT_TEX_ROW_ON       0x177
-#define TEXT_TEX_ROW_OFF      0x187
+#define TEXT_CODE_PLACEHOLDER 0xD0    /* the starting text of the code buffer */
+#define TEXT_TROPHY_NAME      0xE8
+#define TEXT_FMT_RACE         0x12C   /* the race number */
+#define TEXT_FMT_RACES_LEFT   0x130
+#define TEXT_SEPARATOR        0x134
+#define TEXT_FMT_POINTS       0x138
+#define TEXT_TEX_HEADING      0x140
+#define TEXT_TEX_TROPHY_A     0x150
+#define TEXT_TEX_TROPHY_B     0x158
+#define TEXT_TEX_TROPHY_C     0x15C
+#define TEXT_TEX_ROW_ON       0x160
+#define TEXT_TEX_ROW_OFF      0x170
 
 /* the strings of the language table the layout reads (byte offsets into lang_text.strs) */
 #define LANG_RACES_WORD     0x118   /* "race" */

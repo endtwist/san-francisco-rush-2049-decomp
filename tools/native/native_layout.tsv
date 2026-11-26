@@ -1644,8 +1644,8 @@ root	title_choice		0x803B839C	0	1	1	1	be	s8				1000000
 root	title_pak_count		0x803B83A0	0	1	1	1	be	u8				1000000
 root	title_blit		0x803B83A4	0	36	1	36	be	struct	BlitDescriptor			
 root	title_music		0x803B83C8	0	4	1	4	be	ptr				1000000
-root	car_select_text		0x803B83CC	0	1	645	1	be	u8				1000000
-root	cir_text		0x803B8651	0	1	407	1	be	u8				1000000
+root	car_select_text		0x803B83CC	0	1	668	1	be	u8				1000000
+root	cir_text		0x803B8668	0	1	384	1	be	u8				1000000
 root	version_format		0x803B87E8	0	1	12	1	be	u8				1000000
 root	mode_name_strings		0x803B87F4	0	1	96	1	be	u8				1000000
 root	mode_select_text		0x803B8854	0	1	16	1	be	u8				1000000

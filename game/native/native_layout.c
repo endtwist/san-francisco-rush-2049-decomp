@@ -1646,8 +1646,8 @@ s8 title_choice;
 u8 title_pak_count;
 BlitDescriptor title_blit;
 Blit *title_music;
-u8 car_select_text[645];
-u8 cir_text[407];
+u8 car_select_text[668];
+u8 cir_text[384];
 u8 version_format[12];
 u8 mode_name_strings[96];
 u8 mode_select_text[16];
@@ -64580,8 +64580,8 @@ const NatRoot nat_roots[] = {
     RAW(1723809,803B83A1,3),
     { "title_blit", (void *)&title_blit, 0x803B83A4u, 1, 36, sizeof(BlitDescriptor), 721, 0, 0 },
     { "title_music", (void *)&title_music, 0x803B83C8u, 1, 4, sizeof(void *), -1, 10, 4 },
-    { "car_select_text", (void *)car_select_text, 0x803B83CCu, 645, 1, 1, -1, 1, 1 },
-    { "cir_text", (void *)cir_text, 0x803B8651u, 407, 1, 1, -1, 1, 1 },
+    { "car_select_text", (void *)car_select_text, 0x803B83CCu, 668, 1, 1, -1, 1, 1 },
+    { "cir_text", (void *)cir_text, 0x803B8668u, 384, 1, 1, -1, 1, 1 },
     { "version_format", (void *)version_format, 0x803B87E8u, 12, 1, 1, -1, 1, 1 },
     TEXT_ROOT(mode_name_strings, 803B87F4, 96),
     { "mode_select_text", (void *)mode_select_text, 0x803B8854u, 16, 1, 1, -1, 1, 1 },
