@@ -1119,6 +1119,7 @@ def hdr_flags(srcs, addr=None):
             inl += [name_addr(x.strip(), '') for x in m.group(1).split(',') if x.strip() and name_addr(x.strip(), '')]
         for m in re.finditer(r'dc-answer:\s*((?:0x)?[0-9A-Fa-f]{8}(?:=[A-Za-z0-9_]+)?(?:\s*,\s*(?:0x)?[0-9A-Fa-f]{8}(?:=[A-Za-z0-9_]+)?)*)', head):
             # ADDR or ADDR=Type: the callee returns a pointer to the record type Type (the recorded result word is turned into the native object)
+            # ADDR=u32: the callee returns a number (an N64 address the native code keeps as a u32): the recorded result is returned as it is
             for x in m.group(1).split(','):
                 x = x.strip()
                 ad, _, ty = x.partition('=')

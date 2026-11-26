@@ -342,7 +342,8 @@ void dc_stub_result(u64 *iregs, u64 *fregs)
      * model at that address (a token where the address is no member boundary, which the export gives back as the same word) */
     if (!g_answered_bytes && !g_answered_ptr && !*answer_type(d->addr) && !dc_native_identity && d->ri >= 0x80000000u && d->ri < 0x80800000u)
         iregs[0] = (u64)(uintptr_t)dc_native_result_ptr(d->ri);
-    if (*answer_type(d->addr) && !dc_native_identity) iregs[0] = dc_native_answer_ptr(answer_type(d->addr), d->ri);      /* a pointer result: the native object of the recorded address */
+    /* ADDR=u32: the result is a number the native callee returns as recorded (an N64 address the native code keeps as a u32: resource_alloc_init's payload address) */
+    if (*answer_type(d->addr) && strcmp(answer_type(d->addr), "u32") && !dc_native_identity) iregs[0] = dc_native_answer_ptr(answer_type(d->addr), d->ri);      /* a pointer result: the native object of the recorded address */
     fregs[0] = d->rd ? d->rd : (u64)d->rf;
 }
 
