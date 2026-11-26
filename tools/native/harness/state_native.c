@@ -106,7 +106,7 @@ unsigned dc_native_patched_words(const u32 **words)
 void (*dc_export_hook)(u8 *rdram);
 
 /* ---- the host locks ------------------------------------------------------------------------------------------------------------------------
- * The input lock and the serial interface lock (Controller Pak, controllers, rumble) are host queues (nat_host.c), not members of the native state; the original kept
+ * The input lock, the serial interface lock (Controller Pak, controllers, rumble), the sound command lock and the font mutex (0x801461D0, nat_text_lock) are host queues (nat_host.c), not members of the native state; the original kept
  * them as OSMesgQueue records in the image (validCount at +8, first at +0xC, msgCount at +0x10). Both sides must start from and end in the same lock state, so the
  * queue words of a case are mirrored: dc_native_prepare sets the host queue to the entry words the recorded call touched, and dc_native_export writes validCount and
  * first back to the image when the function changed them. */
@@ -120,7 +120,7 @@ static OSMesgQueue *dc_audio_reply_queue(void)
         nat_queue_create(NAT_Q_AUDIO_REPLY);
     return q;
 }
-static DcLock dc_locks[] = { { 0x801497D0u, nat_si_queue }, { 0x801497A8u, nat_input_lock }, { 0x80152750u, dc_audio_reply_queue }, { 0x80142728u, nat_snd_lock } };
+static DcLock dc_locks[] = { { 0x801497D0u, nat_si_queue }, { 0x801497A8u, nat_input_lock }, { 0x80152750u, dc_audio_reply_queue }, { 0x80142728u, nat_snd_lock }, { 0x801461D0u, nat_text_lock } };
 #define DC_NLOCKS (sizeof dc_locks / sizeof dc_locks[0])
 static void dc_img_wr32(u8 *rdram, u32 n64, u32 v)
 {
