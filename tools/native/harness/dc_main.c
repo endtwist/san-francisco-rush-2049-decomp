@@ -360,7 +360,7 @@ static void ev_reset(const DCase *c)
  * a receive (0: it does not wait). The reference keeps its waiters host-side, so the image does not say it; the native kernel parks its thread record on that
  * queue (state_native.c dc_native_wait), and a message the function sends wakes it as in the original. */
 #define DC_WAIT_WORD 0x1F000000u
-__attribute__((weak)) void dc_native_wait(u32 thread_n64, u32 queue_n64, u32 state_word);
+__attribute__((weak)) void dc_native_wait(u32 thread_n64, u32 queue_n64, u32 state_word) { (void)thread_n64; (void)queue_n64; (void)state_word; }   /* state_native.c's replaces it */
 static void ev_apply(const DCase *c, u32 e)
 {
     const DEvent *v = &c->ev[e];
@@ -369,7 +369,7 @@ static void ev_apply(const DCase *c, u32 e)
     for (u32 i = 0; i < v->n; i++) if (v->w[2 * i] < GC_RDRAM_SIZE) { ph[np] = v->w[2 * i]; va[np] = v->w[2 * i + 1]; np++; }
     if (np) apply_patch(ph, va, (int)np);
     for (u32 i = 0; i < v->n; i++)
-        if ((v->w[2 * i] & 0xFF000000u) == DC_WAIT_WORD && dc_native_wait && !dc_native_identity) {
+        if ((v->w[2 * i] & 0xFF000000u) == DC_WAIT_WORD && !dc_native_identity) {
             u32 t = v->w[2 * i] & 0x00FFFFFFu, st = 0;
             for (u32 j = 0; j < v->n; j++) if (v->w[2 * j] == t + 0x10u) st = v->w[2 * j + 1];
             dc_native_wait(0x80000000u | t, v->w[2 * i + 1], st);
