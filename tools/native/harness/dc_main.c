@@ -344,11 +344,17 @@ static const u32 *g_orig; static const DChild *g_rec_kid; static u32 g_rec_nk, g
 static u32 orig_of(u32 k) { return g_orig ? g_orig[k] : k; }
 static int g_ev_child = -1;
 static u32 g_ev_ord;
+/* the reference of a perturbed variant with real callees (DC_REF_REAL_CALLEES, dc-ref-real:): its callee depth is g_real_depth, not g_callee_depth, and its
+ * calls do not walk the recorded log; g_ref_child is the recording's index of the direct callee now running for real (ref_real_call), so a switch point
+ * inside it takes that callee's events, as the native run does at depth 1 */
+static int g_ref_real, g_real_depth;
+static u32 g_ref_child = 0xFFFFFFFFu, g_ref_next;
 static void ev_reset(const DCase *c)
 {
     free(g_ev_done);
     g_ev_done = calloc(c->nev + 1, 1);
     g_ev_child = -1; g_ev_ord = 0; g_sw_next = 0; g_inl_next = 0;
+    g_ref_child = 0xFFFFFFFFu; g_ref_next = 0;
 }
 static void ev_apply(const DCase *c, u32 e)
 {
@@ -380,6 +386,10 @@ void dc_switch_point(u32 sw)
     if (!cur || !cur->nev || !g_in_call) return;
     u32 c;
     if (g_callee_depth >= 1) c = orig_of(next_kid ? next_kid - 1 : 0);        /* inside the running direct child */
+    else if (g_perturb_run && g_ref_real && g_real_depth >= 1) {             /* the reference: inside the direct child running for real */
+        if (g_ref_child == 0xFFFFFFFFu) return;
+        c = g_ref_child;
+    }
     else if (g_orig && is_inl(sw)) {                                  /* a switch call the case leaves out (--inline): the recording's next call of it */
         c = g_inl_next;
         while (c < g_rec_nk && (g_rec_kid[c].addr != sw || !is_inl(g_rec_kid[c].addr))) c++;
@@ -556,7 +566,6 @@ static void install_callback_stubs(void)
  * callee results and writes the real callees give for the case's inputs; the callee log of the seed is not consulted. A call that has no port linked is
  * printed as `REFREAL-MISSING 0xADDR` (dc.py adds the port and runs again) and fails the case. DC_REF_LOG_ANSWER=ADDR,..: callees that have no reference
  * port at all; their call is answered from the next entry of the seed's log with that address, as before, and dc.py reports them. */
-static int g_ref_real, g_real_depth;
 static u32 g_real_top;          /* the callee of the function under test that is running for real (0: none), for the message of a fault inside it */
 static u32 g_logans[64]; static int g_nlogans;
 static int is_logans(u32 a) { for (int i = 0; i < g_nlogans; i++) if (g_logans[i] == a) return 1; return 0; }
@@ -598,6 +607,11 @@ static PPRet ref_real_call(u32 addr, const char *sig, const char *label, int n, 
     PPRet r; memset(&r, 0, sizeof r);
     const PPPortInfo *p = dc_find(addr);
     *handled = 1;
+    if (g_real_depth == 0 && cur) {       /* a call of the function under test itself: the recorded call it is (the first of its address not yet passed) */
+        u32 k = g_ref_next;
+        while (k < cur->nk && cur->kid[k].addr != addr) k++;
+        if (k < cur->nk) { g_ref_child = k; g_ref_next = k + 1; } else g_ref_child = 0xFFFFFFFFu;
+    }
     if (p) {
         if (!g_real_depth) g_real_top = addr;
         g_real_depth++; pp_call_nargs = n; r = pp_run_port(p, args); g_real_depth--;
@@ -858,6 +872,8 @@ static int run_case_f(const DCase *c)
     skip_direct(0);
     if (g_perturb_run) {          /* the reference's own result is what gets recorded; only the callee log must have held (not with real callees: the reference's calls are the log) */
         if (next_kid != c->nk && !g_ref_real) fail("made %u of %u recorded calls", next_kid, c->nk);
+        /* a variant whose run passes by a switch event of its seed is no case: the native replay applies every event or fails */
+        for (u32 e = 0; e < c->nev; e++) if (!g_ev_done[e]) { fail("switch event %u (call %u, switch point %u, 0x%08X) not reached", e, c->ev[e].child, c->ev[e].ordinal, c->ev[e].sw); break; }
         return failed;
     }
     /* return value */
