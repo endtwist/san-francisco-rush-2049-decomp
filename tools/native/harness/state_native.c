@@ -112,7 +112,7 @@ void (*dc_export_hook)(u8 *rdram);
  * queue words of a case are mirrored: dc_native_prepare sets the host queue to the entry words the recorded call touched, and dc_native_export writes validCount and
  * first back to the image when the function changed them. A lock whose slot buffer is named (buf) mirrors its message slots the same way: the font mutex
  * (the text display lock, nat_text_lock) is the original's queue 0x801461D0 with its one slot at 0x801461FC (game_late_init: osCreateMesgQueue(0x801461D0,
- * 0x801461FC, 1)); a give writes the slot (message 0). */
+ * 0x801461FC, 1)); a give writes the slot (message 0). The other locks' slot buffers are the original's as tools/playable/kernel_image.c places them. */
 typedef struct { u32 n64; OSMesgQueue *(*get)(void); u32 buf; s32 valid, first; OSMesg slot[8]; int snap; } DcLock;
 /* the audio task reply queue, which the menu code takes as a lock (sync_acquire_menu): a host queue that the game creates at start-up */
 static OSMesgQueue *dc_audio_reply_queue(void)
@@ -123,7 +123,8 @@ static OSMesgQueue *dc_audio_reply_queue(void)
         nat_queue_create(NAT_Q_AUDIO_REPLY);
     return q;
 }
-static DcLock dc_locks[] = { { 0x801497D0u, nat_si_queue }, { 0x801497A8u, nat_input_lock }, { 0x80152750u, dc_audio_reply_queue }, { 0x80142728u, nat_snd_lock },
+static DcLock dc_locks[] = { { 0x801497D0u, nat_si_queue, 0x801527E4u }, { 0x801497A8u, nat_input_lock, 0x80152730u }, { 0x80152750u, dc_audio_reply_queue, 0x8015276Cu },
+                             { 0x80142728u, nat_snd_lock, 0x80142768u },
                              { 0x801461D0u, nat_text_lock, 0x801461FCu } };
 #define DC_NLOCKS (sizeof dc_locks / sizeof dc_locks[0])
 static void dc_img_wr32(u8 *rdram, u32 n64, u32 v)
