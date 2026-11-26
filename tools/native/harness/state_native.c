@@ -113,7 +113,7 @@ void (*dc_export_hook)(u8 *rdram);
  * first back to the image when the function changed them. A lock whose slot buffer is named (buf) mirrors its message slots the same way: the font mutex
  * (the text display lock, nat_text_lock) is the original's queue 0x801461D0 with its one slot at 0x801461FC (game_late_init: osCreateMesgQueue(0x801461D0,
  * 0x801461FC, 1)); a give writes the slot (message 0). The other locks' slot buffers are the original's as tools/playable/kernel_image.c places them. */
-typedef struct { u32 n64; OSMesgQueue *(*get)(void); u32 buf; s32 valid, first; OSMesg slot[8]; int snap; } DcLock;
+typedef struct { u32 n64; OSMesgQueue *(*get)(void); u32 buf; s32 valid, first; OSMesg slot[8]; int snap, unmade; } DcLock;
 /* the audio task reply queue, which the menu code takes as a lock (sync_acquire_menu): a host queue that the game creates at start-up */
 static OSMesgQueue *dc_audio_reply_queue(void)
 {
@@ -304,6 +304,12 @@ void dc_native_export(u8 *rdram, u8 *scratch)
         q = l->get();
         if (q->validCount != l->valid) dc_img_wr32(rdram, l->n64 + 8, (u32)q->validCount);
         if (q->first != l->first) dc_img_wr32(rdram, l->n64 + 0xC, (u32)q->first);
+        if (l->unmade && l->buf && q->msgCount > 0) {     /* made by the call (input_init: osCreateMesgQueue(0x801497A8, 0x80152730, 1)): the header as the original writes it */
+            dc_img_wr32(rdram, l->n64 + 0x0, 0x8002C3D0u);  /* mtqueue, fullqueue: __osThreadTail, an empty thread list */
+            dc_img_wr32(rdram, l->n64 + 0x4, 0x8002C3D0u);
+            dc_img_wr32(rdram, l->n64 + 0x10, (u32)q->msgCount);
+            dc_img_wr32(rdram, l->n64 + 0x14, l->buf);
+        }
         for (s32 m = 0; l->buf && m < q->msgCount && m < 8; m++)
             if (q->msg[m] != l->slot[m]) dc_img_wr32(rdram, l->buf + 4u * (u32)m, word_of_msg(q->msg[m]));
     }
@@ -423,11 +429,13 @@ static void prepare_locks(const u32 *w, u32 n)
         DcLock *l = &dc_locks[i];
         OSMesgQueue *q = l->get();
 
+        l->unmade = 0;
         for (u32 k = 0; k < n; k++) {
             u32 a = w[3 * k] & 0x1FFFFFFCu, v = w[3 * k + 1];
 
             if (a == ((l->n64 + 8) & 0x1FFFFFFFu)) q->validCount = (s32)v;
             else if (a == ((l->n64 + 0xC) & 0x1FFFFFFFu)) q->first = (s32)v;
+            else if (a == ((l->n64 + 0x10) & 0x1FFFFFFFu)) l->unmade = v == 0;     /* the queue is not made yet in the recorded state (msgCount 0) */
             else if (l->buf && a >= (l->buf & 0x1FFFFFFFu) && a < (l->buf & 0x1FFFFFFFu) + 4u * (u32)q->msgCount && a < (l->buf & 0x1FFFFFFFu) + 32u)
                 q->msg[(a - (l->buf & 0x1FFFFFFFu)) / 4u] = msg_of_word(v);
         }
