@@ -358,6 +358,17 @@ int dc_callee_enter(u32 addr)
     if (next_kid >= cur->nk) { fail("extra call 0x%08X (recorded %u calls)", addr, cur->nk); return 0; }
     const DChild *d = &cur->kid[next_kid++];
     if (d->addr != addr) { fail("call %u: made 0x%08X, recorded 0x%08X", next_kid - 1, addr, d->addr); return 0; }
+    /* a thread main whose recording ends inside a blocking osRecvMesg (the session ended with the thread waiting: the last recorded call, flag OS_MESG_BLOCK):
+     * the case ends there. The words the recorded call changed (the original's thread queues, as it blocked) are applied, as for an answered call. */
+    if (g_park && g_park_jb && addr == 0x80007270u && next_kid == cur->nk && d->nargs >= 3 && (u32)d->a[2].bits != 0) {
+        u32 *ph = malloc(d->nchg * 4 + 4), *va = malloc(d->nchg * 4 + 4);
+        u32 np = 0;
+        for (u32 i = 0; i < d->nchg; i++)
+            if (d->chg[2 * i] < GC_RDRAM_SIZE) { ph[np] = d->chg[2 * i]; va[np] = d->chg[2 * i + 1]; np++; }
+        if (np) apply_patch(ph, va, (int)np);
+        free(ph); free(va);
+        longjmp(*g_park_jb, 1);
+    }
     if (is_answer(addr) || is_answer_ptr(addr) || is_answer_bytes(addr)) {
         u32 *ph = malloc(d->nchg * 4 + 4), *va = malloc(d->nchg * 4 + 4);
         u32 np = 0;
