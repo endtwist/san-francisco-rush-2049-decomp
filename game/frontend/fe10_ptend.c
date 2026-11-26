@@ -210,7 +210,7 @@ void hs_entry_draw(s32 p)
 #define STUNT_NUM_LEN 0x20
 #define STUNT_ROWS 0xD
 
-void stunt_results_draw(void)
+void results_stunts_table_draw(void)
 {
     u8 col[4];
     u8 name_buf[0x20];
@@ -328,7 +328,7 @@ void stunt_results_draw(void)
 #define BATTLE_NUM_LEN 0x20
 #define BATTLE_COLS 3
 
-void battle_results_draw(void)
+void results_standings_battle_draw(void)
 {
     u8 col[4];
     u8 name_buf[0x20];
