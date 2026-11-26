@@ -6,7 +6,8 @@
  * Native: the player is players[current_player] (the current-player byte); its handle_48 is the default_car entry whose ProfileSlot leads (link,
  * data) to the ProfileBlock, and the record is ProfileBlock.rec: the started flag, the elimination flag (options.elimination_rule), the byte of
  * circuit_difficulty[arg0], the track, the stamp (the low 20 bits of the clock word, the bits of the float timer_sec) and a float 0. A player with no
- * loaded profile data, a player byte beyond the four records or a track index beyond circuit_difficulty is a fault.
+ * loaded profile data, a player byte beyond the four records or a mode beyond 7 is a fault; a mode of 4..7 (a typed circuit code) reads the word the original
+ * read behind circuit_difficulty (modes/circuit_tables.h).
  *
  *
  * ROM: 0x800FDF88 (248 bytes)
@@ -14,6 +15,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_bits.h"
 #include "native/nat_profile_blk.h"
+#include "modes/circuit_tables.h"
 
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 void pp_race_record_begin(s32 arg0);
@@ -34,5 +36,5 @@ void pp_race_record_begin(s32 arg0)
     pb_putf(rec + 16, 0.0f);
     if (options.elimination_rule != 0)
         rec[5] = 1;
-    rec[7] = (u8)NAT_AT(circuit_difficulty, arg0);
+    rec[7] = (u8)circuit_mode_difficulty((u32)arg0);
 }

@@ -9,7 +9,7 @@
  * of circuit_score_rows, calls circuit_session_rebuild and returns 1.
  *
  * Native: the fields are a local array of words that pp_code_bits_read fills, the ranking is a local array of indices. The limit table is
- * circuit_mode[].track_count (an index of four or more is a fault: the original read the words behind the table), the weight table place_points[],
+ * circuit_mode[].track_count, for an index of 4..7 the word the original read behind the table (modes/circuit_tables.h), the weight table place_points[],
  * the player's session record in the profile block (nat_profile_blk.h), the per-port values code_race_count[] and
  * circuit_score_rows[port].score[] (the 12-byte rows of circuit_score_rows, heap_types.spec). A field that code_bits_read could not read keeps 0 (the
  * original used whatever its frame held). race_record_begin, circuit_session_rebuild (through the profile owner view) and the bit-stream routines are
@@ -21,6 +21,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
 #include "native/nat_profile_view.h"
+#include "modes/circuit_tables.h"
 s32 pp_code_string_decode(const u8 *str);
 s32 pp_code_bits_begin(u32 a, u32 b);                         /* save/code_bits_begin.c */
 s32 pp_code_bits_read(u32 *dest, u32 count);                  /* save/code_bits_read.c */
@@ -57,7 +58,7 @@ s32 pp_circuit_code_apply(const u8 *code)
     for (i = 0; i < 6; i++) {
         pp_code_bits_read(&f[F_VALUES + (u32)i], 9);
     }
-    if (f[F_MULT] == 0 || f[F_MULT] >= (u32)NAT_AT(circuit_mode, f[F_INDEX]).track_count * 4) {
+    if (f[F_MULT] == 0 || f[F_MULT] >= (u32)circuit_mode_track_count(f[F_INDEX]) * 4) {
         return 0;
     }
     for (i = 0; i < 6; i++) {

@@ -10,10 +10,13 @@
  * and the bounded random helper.
  *
  * ROM: 0x800F34D8 (3568 bytes)
- * The exchanges the original did with three exclusive-ors are swaps (the two elements are never the same one).
+ * The exchanges the original did with three exclusive-ors are swaps (the two elements are never the same one). The record's mode is 0..7 (the
+ * 3-bit field of a circuit code); for 4..7 the mode tables give the words the original read behind them (modes/circuit_tables.h), and a nine-track
+ * mode 7 clears the byte after track_use_count.
  */
 #include "native/nat_bounds.h"
 #include "native/nat_profile_view.h"
+#include "modes/circuit_tables.h"
 
 void pp_circuit_session_rebuild(const ProfileOwner *owner);
 
@@ -94,7 +97,7 @@ void pp_circuit_session_rebuild(const ProfileOwner *owner)
     s32 mode = info->b8;
 
     circuit.seed = info->w12;
-    n = NAT_AT(circuit_mode, mode).track_count;
+    n = circuit_mode_track_count((u32)mode);
     if (expansion_pak == 0 && n >= 5)
         n = 5;
     if (mode == 3)
@@ -103,7 +106,7 @@ void pp_circuit_session_rebuild(const ProfileOwner *owner)
         circuit_race_count = (s8)(n * 2);
     circuit.race_index = (s8)(info->b9 < circuit_race_count - 1 ? (s32)info->b9 : circuit_race_count - 1);
     for (i = 0; i < n; i++)
-        NAT_AT(track_use_count, i) = 0;
+        circuit_track_use_clear((u32)i);
     cnt = 6 - num_humans;
     for (i = 0; i < cnt; i++) {
         s32 duplicate;
@@ -152,9 +155,9 @@ void pp_circuit_session_rebuild(const ProfileOwner *owner)
             NAT_AT(circuit_schedule, i).track = (u8)pp_rem_s32(i, n);
             NAT_AT(circuit_schedule, i).direction = (u8)(i >= n);
         }
-        r = irand(NAT_AT(circuit_fog_roll_max, mode).lo);
+        r = irand(circuit_fog_roll_bound((u32)mode));
         NAT_AT(circuit_schedule, i).fog_level = (u8)(r < 4 ? 0 : (r < 7 ? 1 : (r < 9 ? 2 : 3)));
-        NAT_AT(circuit_schedule, i).wind_level = (u8)irand(NAT_AT(circuit_wind_roll_max, mode).lo);
+        NAT_AT(circuit_schedule, i).wind_level = (u8)irand(circuit_wind_roll_bound((u32)mode));
     }
     m = 6 - (num_humans == 1 ? 0 : 2);
     for (i = 0; i < m; i++) {
