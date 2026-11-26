@@ -257,3 +257,9 @@ Heap *nat_heap_init(u32 heap_n64, u32 end_n64, u16 count, u16 a)
     }
     return h;
 }
+
+void nat_heap_bytes(u32 at, u8 *dst, u32 n)
+{
+    for (u32 i = 0; i < n; i++)
+        dst[i] = (u8)(nat_peek_u32((at + i) & ~3u) >> (24 - 8 * ((at + i) & 3u)));
+}

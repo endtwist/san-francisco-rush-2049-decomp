@@ -81,11 +81,8 @@ static inline s32 route_count(s32 set)
     return (u16)(routes[nat_idx(set, 6)].numPoints >> 16);
 }
 
-/* point `i` of route list `set` */
-static inline const NlRoutePt8 *route_list_point(s32 set, s32 i)
-{
-    return &routes[nat_idx(set, 4)].points[nat_idx(i, ROUTE_LIST_POINTS)];
-}
+/* point `i` of route list `set` as the original reads it, also past the list's count (game/audio/road_data_load.c) */
+const NlRoutePt8 *route_list_point(s32 set, s32 i);
 
 /* The section window halfword of checkpoint row `i` for road branch `node` (N64 +0x2C + 2 * node of the row: second_point, second_point_rest[0..3],
  * index, then the nine cells of checkpoint_cells_tail; gate_table_load fills the fifteen). */

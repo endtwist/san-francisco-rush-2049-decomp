@@ -1,8 +1,7 @@
 /*
  * ai_route.h -- the route data the AI functions read: the points of a route and the table of the AI's float constants.
  *
- * A route's points are a loader-owned run behind routes[k].points (8 bytes each: x, y, z, speed, type); the model's pointer reaches the first record only,
- * so a point is read through its address. The checkpoint rows hold the first point of each path and the point count each path has reached by that row
+ * A route's points are road_data_load's typed route lists (route_list_point, native/nat_track_b6.h: x, y, z, speed, type). The checkpoint rows hold the first point of each path and the point count each path has reached by that row
  * (ai_checkpoint_reach).
  *
  * ROM: none (C helper)
@@ -23,20 +22,10 @@ static inline void point_set(CarData *g, s16 v) { g->nav_point = (s32)(((u32)(u1
 static inline s16 path_of(const CarData *g) { return (s16)((u32)g->route >> 16); }
 static inline s16 preferred_path_of(const CarData *g) { return (s16)((u32)g->route & 0xFFFFu); }
 
-/* the point `index` of route `path` */
+/* the point `index` of route `path` (route_list_point: also past the route's count, as the original reads it) */
 static inline NlRoutePt8 ai_route_point(s32 path, s32 index)
 {
-    u32 k = nat_idx(path, 4);
-    u32 base = routes[k].points ? nat_map_n64(routes[k].points) : 0;
-    u32 at = base + 8u * (u32)index;
-    NlRoutePt8 pt;
-
-    pt.x = nt_get_s16(at);
-    pt.y = nt_get_s16(at + 2);
-    pt.z = nt_get_s16(at + 4);
-    pt.speed = nt_get_u8(at + 6);
-    pt.type = nt_get_u8(at + 7);
-    return pt;
+    return *route_list_point(path, index);
 }
 
 /* the point count path `path` has reached at checkpoint row `c`: second_point_rest[1..3] for paths 0 to 2, then the row's index member, which follows them */
