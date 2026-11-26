@@ -5,17 +5,16 @@
   "lit": 19
  },
  "prod": {
-  "bridge": 1017,
-  "lit": 372,
+  "bridge": 701,
+  "lit": 187,
   "macrocall": 90,
-  "image": 78,
-  "addr": 168,
-  "dispatch": 11
+  "image": 57,
+  "addr": 89
  },
  "test": {
   "lit": 907,
   "image": 227,
-  "addr": 1159,
+  "addr": 1173,
   "cpu": 1410,
   "goto": 13,
   "name": 21,
@@ -24,20 +23,23 @@
   "macrocall": 6
  },
  "header": {
-  "image": 47,
-  "lit": 724,
-  "addr": 191,
-  "bridge": 300,
-  "dispatch": 18,
-  "macrocall": 8
+  "image": 34,
+  "lit": 57,
+  "addr": 31,
+  "bridge": 278,
+  "dispatch": 7
  },
  "generated": {
   "lit": 1948,
   "bridge": 16
  },
- "runtime-other": {
-  "lit": 13,
-  "macrocall": 2,
-  "bridge": 44
- }
+ "harness": {
+  "addr": 248,
+  "bridge": 376,
+  "lit": 866,
+  "dispatch": 20,
+  "image": 33,
+  "macrocall": 10
+ },
+ "runtime-other": {}
 }

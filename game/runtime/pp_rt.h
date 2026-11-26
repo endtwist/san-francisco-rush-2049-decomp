@@ -5,7 +5,7 @@
  * frames of the threads (PP_FRAME, pp_sp, pp_scratch: 256 KB just above RDRAM, physical 0x00800000..0x0083FFFF), the fault exit
  * (pp_fault), the MIPS conversion / division semantics (pp_f2i_*, pp_div_*) and the busy-wait hand-off (pp_spin): pp_rt.c, linked into
  * the production library. Two layers on top are test and tool infrastructure:
- *   pp_mem.h       the typed big-endian loads and stores by N64 address (pp_ld_* / pp_st_*, pp_copy, pp_zero, pp_p): game code does not
+ *   the accessors  typed big-endian loads and stores by N64 address, in their own header (runtime/pp_mem.h): game code does not
  *                  include it;
  *   the registry   pp_call_<ret>(addr, sig, label, n, PPArg...) by ROM address into pp_registry.c (hand port adapter, override or
  *                  generated port, else pp_unported_call: the ROM in the validation interpreter, or a loud stub), in libgamecore_registry.a:
@@ -30,7 +30,7 @@ extern u8 *pp_scratch;              /* PP_SCRATCH_SIZE bytes at phys 8 MB */
 extern u32 pp_sp;                   /* shadow stack pointer (N64 address) */
 void pp_rt_init(void);              /* idempotent; sets pp_scratch, pp_sp (pp_rt.c) */
 void pp_fault(const char *what, u32 addr);   /* longjmps if armed, else fatal */
-u8  *pp_p_slow(u32 a, u32 n);       /* the mirror or shadow-stack bytes of N64 address a (pp_rt.c; pp_mem.h's pp_p is its fast path) */
+u8  *pp_p_slow(u32 a, u32 n);       /* the mirror or shadow-stack bytes of N64 address a (pp_rt.c; the accessors' fast path falls back to it) */
 void pp_shim_bzero(u32 p, s32 n);   /* bzero (ROM 0x80008590) of an address range: the overlay loaders' bss, the mixer's work area (pp_rt.c) */
 
 /* MIPS semantics the host C would otherwise leave undefined.

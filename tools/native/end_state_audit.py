@@ -4,6 +4,8 @@
 Scans every .c/.h under ROOT/game. Each file is classed:
   prod  - compiled into the game (listed in game/lib.mk, or game/runtime production objects, or included by them)
   test  - under a test/ or tests/ directory, or named test_*/oracle*/ *_diff / *check
+  harness - listed in tools/native/bridge_allowlist.tsv (test infrastructure that keeps address knowledge: the call registry, the shim
+          table) and proven off the production path: neither a production source nor included by one (else it keeps its class, named below)
   other - everything else (tools, unlisted sources)
 Categories (each hit = one line):
   addr     emulated-memory access by N64 address
@@ -64,34 +66,77 @@ def lib_sources():
             if f.endswith('.mk') and os.path.relpath(os.path.join(dp, f), G) in INCLUDED_MK:      # the source lists runtime/Makefile includes (HAND_SRCS)
                 for tok in re.findall(r'\$\(GC\)/([\w/.-]+\.c)', open(os.path.join(dp, f)).read()):
                     s.add('game/' + tok)
-            if f.endswith('_adapters.c') and os.sep + 'test' not in dp:
-                s.add(os.path.relpath(os.path.join(dp, f), ROOT))
     for tok in re.findall(r'\$\(GC\)/([\w/.-]+\.c)', mf.split('NATIVE_LIB_DEPS :=')[1].split('\n')[0]):
         s.add('game/' + tok)
-    for rel in ('pp_registry.c', 'registry_prod.c', 'hand_adapters.c', 'hand_discovered.c', 'pp_fallback_stub.c', 'shims/pp_shim_fallback.c', 'shims/shims.c'):
-        s.add('game/runtime/' + rel)
-    for f in os.listdir(os.path.join(G, 'runtime', 'shims', 'gen')):
-        if f.endswith('.c'): s.add('game/runtime/shims/gen/' + f)
+    # the hand-port sources runtime/Makefile lists itself (HAND_SRCS := / +=)
+    for m in re.finditer(r'^HAND_SRCS\s*[:+]?=((?:[^\n\\]|\\\n)*)', mf, re.M):
+        for tok in re.findall(r'\$\(GC\)/([\w/.-]+\.c)', m.group(1)):
+            s.add('game/' + tok)
+    # the runtime state of the production library (PROD_OBJS: obj/rt/<name>.o of runtime/<name>.c); the call registry, the hand-adapter tables
+    # and the shims are libgamecore_registry.a (REG_OBJS), test infrastructure
+    prod_objs = re.search(r'^PROD_OBJS\s*:=(.*)$', mf, re.M)
+    for name in re.findall(r'\$\(BUILD\)/obj/rt/(\w+)\.o', prod_objs.group(1) if prod_objs else ''):
+        s.add('game/runtime/%s.c' % name)
     for rel in ('core/core.c', 'core/pi_map.c', 'native/nat_platform.c', 'native/nat_hw.c', 'physics/pa_flag_reset.c', 'physics/pa_input_smooth.c', 'physics/pa_pre_sub.c'):
         s.add('game/' + rel)
     return s
 
+INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
+def prod_includes(prod):
+    """every file of game/ a production source includes, transitively (a quoted #include resolved against the including file's directory and the
+    include roots of the builds: game/, game/runtime, game/core, game/boot)"""
+    roots = [G, os.path.join(G, 'runtime'), os.path.join(G, 'core'), os.path.join(G, 'boot')]
+    seen, todo = set(), [os.path.join(ROOT, p) for p in prod]
+    while todo:
+        p = todo.pop()
+        try:
+            text = open(p, errors='replace').read()
+        except OSError:
+            continue
+        for inc in INCLUDE.findall(text):
+            for d in [os.path.dirname(p)] + roots:
+                q = os.path.normpath(os.path.join(d, inc))
+                if os.path.exists(q):
+                    rel = os.path.relpath(q, ROOT)
+                    if rel not in seen:
+                        seen.add(rel)
+                        todo.append(q)
+                    break
+    return seen
+
+def allowlist():
+    """tools/native/bridge_allowlist.tsv: path -> reason (files that keep address knowledge off the production path)"""
+    out = {}
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bridge_allowlist.tsv')
+    if os.path.exists(p):
+        for line in open(p):
+            if line.startswith('#') or not line.strip():
+                continue
+            f = line.rstrip('\n').split('\t')
+            out[f[0]] = f[1] if len(f) > 1 else ''
+    return out
+
 PROD = set()
+PROD_INC = set()
+ALLOW = {}
 GENERATED = {'game/native/nat_callbacks.c', 'game/native/nat_callbacks.h', 'game/native/types.h', 'game/native/native_layout.c'}
 def init(root):
     """set ROOT / G, build the macrocall pattern from rom_calls.h and the production source set; every function below needs it"""
-    global ROOT, G, PROD
+    global ROOT, G, PROD, PROD_INC, ALLOW
     ROOT = root
     G = os.path.join(ROOT, 'game')
     names = rom_call_macros(G)
     PAT['macrocall'] = re.compile(r'(?<![\w.>])(' + '|'.join(sorted(map(re.escape, names), key=len, reverse=True)) + r')\(') if names else re.compile(r'(?!x)x')
     PROD = lib_sources()
+    PROD_INC = prod_includes(PROD)
+    ALLOW = allowlist()
     return names
 def klass(rel):
     b = os.path.basename(rel)
     if re.search(r'/(test|tests|rftest)/', rel) or rel.startswith('game/tests/'):
         return 'test'
     if rel in PROD: return 'prod'     # a compiled source is production whatever its name (road_node_walk_check.c, race_car_reset_check.c ...)
+    if rel in ALLOW and rel not in PROD_INC: return 'harness'
     if re.match(r'(test_|oracle|.*_diff\.c|.*_check\.c|.*oracle.*)', b):
         return 'test'
     if rel.endswith('.h'): return 'header'
@@ -120,8 +165,14 @@ def main():
                         d = rel.split('/')[1]; bydir[(k, d)][cat] += n; files[(k, cat)].add(rel)
     cats = list(PAT)
     print('class'.ljust(14) + ''.join(c.rjust(10) for c in cats))
-    for k in ['prod', 'header', 'generated', 'runtime-other', 'other', 'test']:
+    for k in ['prod', 'header', 'generated', 'runtime-other', 'other', 'harness', 'test']:
         print(k.ljust(14) + ''.join(str(byk[k][c]).rjust(10) for c in cats) + '   files: ' + ' '.join(f'{c}={len(files[(k, c)])}' for c in cats if files[(k, c)]))
+    onpath = sorted(r for r in ALLOW if r in PROD or r in PROD_INC)
+    missing = sorted(r for r in ALLOW if not os.path.exists(os.path.join(ROOT, r)))
+    if onpath:
+        print('bridge_allowlist.tsv rows on the production path (kept in their class): ' + ' '.join(onpath))
+    if missing:
+        print('bridge_allowlist.tsv rows with no file: ' + ' '.join(missing))
     print('\nprod + header + runtime-other + other, by directory:')
     rows = collections.Counter()
     for (k, d), c in bydir.items():
