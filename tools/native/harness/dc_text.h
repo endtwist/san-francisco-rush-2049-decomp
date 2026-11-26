@@ -11,6 +11,17 @@
 #define DC_TEXT_H
 #include "dc_font.h"
 #include "dc_tex_banks.h"
+#include <stdlib.h>
+
+int gc_res_open(const char *dir);      /* game/core/core.c */
+int gc_res_is_open(void);
+
+/* the resources folder the font loader reads ($RUSH_RESOURCES), opened once: a screen callback's first frame loads its font (text_font_set) */
+static inline void dc_text_resources_open(void)
+{
+    if (!gc_res_is_open())
+        gc_res_open(getenv("RUSH_RESOURCES") != NULL ? getenv("RUSH_RESOURCES") : ".");
+}
 
 static inline void dc_text_prepare(void)
 {

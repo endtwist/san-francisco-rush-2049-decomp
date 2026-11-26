@@ -931,32 +931,17 @@ game/boot/boot_frontend.c	dc-include: "dc_text.h"
 game/boot/boot_frontend.c	dc-pre: dc_text_prepare_after_font_answers();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h; made again after an answered font_size_set or text_font_set)
 game/boot/boot_menu.c	dc-include: "dc_text.h"
 game/boot/boot_menu.c	dc-pre: dc_text_prepare_after_font_answers();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h; made again after an answered font_size_set or text_font_set)
-game/render/rdl_hud.c	dc-include: "dc_text.h"
-game/render/rdl_hud.c	dc-pre: dc_text_prepare();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
-game/frontend/fe10_cardraw.c	dc-include: "dc_heap_seed.h"
-game/frontend/fe10_cardraw.c	dc-pre: dc_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder)
-game/frontend/fe10_menudraw.c	dc-include: "dc_heap_seed.h"
-game/frontend/fe10_menudraw.c	dc-pre: dc_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder)
-game/frontend/fe10_ptcird.c	dc-include: "dc_heap_seed.h"
-game/frontend/fe10_ptcird.c	dc-pre: dc_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder)
-game/frontend/fe10_ptpak.c	dc-include: "dc_heap_seed.h"
-game/frontend/fe10_ptpak.c	dc-pre: dc_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder)
-game/frontend/fe10_ptpg.c	dc-include: "dc_heap_seed.h"
-game/frontend/fe10_ptpg.c	dc-pre: dc_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder)
-game/frontend/fe10_trackdraw.c	dc-include: "dc_heap_seed.h"
-game/frontend/fe10_trackdraw.c	dc-pre: dc_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder)
-game/frontend/fe10_ptres.c	dc-include: "dc_heap_seed.h"
-game/frontend/fe10_ptres.c	dc-pre: dc_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder)
-game/frontend/fe10_ptrum.c	dc-include: "dc_heap_seed.h"
-game/frontend/fe10_ptrum.c	dc-pre: dc_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder)
-game/frontend/fe10_video.c	dc-include: "dc_heap_seed.h"
-game/frontend/fe10_video.c	dc-pre: dc_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder)
-game/boot/boot_frontend.c	dc-include: "dc_heap_seed.h"
-game/boot/boot_frontend.c	dc-pre: dc_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder)
-game/boot/boot_menu.c	dc-include: "dc_heap_seed.h"
-game/boot/boot_menu.c	dc-pre: dc_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder)
-game/render/rdl_hud.c	dc-include: "dc_heap_seed.h"
-game/render/rdl_hud.c	dc-pre: dc_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder)
+game/frontend/fe10_cardraw.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_menudraw.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_ptcird.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_ptpak.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_ptpg.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_trackdraw.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_ptres.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_ptrum.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/frontend/fe10_video.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/boot/boot_frontend.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/boot/boot_menu.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time a screen asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
 game/frontend/font_size_set.c	dc-answer: 0x80097694,0x800B3D18   (the compiled-in text_font_set answers res_slot_find and text_font_tables_refresh as its own row does (text_font_set.c): a font the answered loader brings in is the bytes of the recorded block, not the loader's texture records, so the page textures text_font_tables_refresh lists are only those of the recording; each has its own diffcheck)
 game/frontend/fe10_ptpak.c	dc-answer: 0x800B42F0, 0x800B4200   (font_size_set and text_font_set may load the font through the resource loader and the heap (the first frame of a screen): the answered loader leaves the bytes of the recorded block, not the loader's texture records, so their recorded words and results are used and they are not run; each has its own diffcheck)
 game/frontend/fe10_trackdraw.c	dc-answer: 0x800B42F0, 0x800B4200   (font_size_set and text_font_set may load the font through the resource loader and the heap (the first frame of a screen): the answered loader leaves the bytes of the recorded block, not the loader's texture records, so their recorded words and results are used and they are not run; each has its own diffcheck)
