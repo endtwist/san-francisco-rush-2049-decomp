@@ -1,6 +1,7 @@
 /*
  * player_coin_count — counts a player's coins for the current track and mode. Returns the coin count of player index, read from the player's profile
- * record for the current track (track_index) and mode. lane is the bit mask the count uses (0xFF00 or 0xFF).
+ * record for the current track (track_index) and mode. lane is the bit mask the count uses (0xFF00 or 0xFF). As in the original, the player
+ * record is looked up only for a track (0..5) or stunt (14..17) selector.
  *
  * ROM: 0x800B78F0 (336 bytes)
  */
@@ -22,11 +23,12 @@ u8 player_coin_count(s32 index, s32 lane, const ProfileOwner *owner)
     s32 mode = track_index;
     u32 bits;
     s32 count;
-    PlayerRec *player = &players[NAT_IDX(index, 4)];
+    PlayerRec *player;
 
     if (mode >= 0 && mode < 6) {
         const ProfileResource *resource;
 
+        player = &players[NAT_IDX(index, 4)];
         if (player->profile == NULL)
             player->profile = &default_car[NAT_IDX(player_selector(player), 4)];
         resource = owner->object->resource;
@@ -34,6 +36,7 @@ u8 player_coin_count(s32 index, s32 lane, const ProfileOwner *owner)
             return 16;
         bits = resource->fields->track[mode].coins;
     } else if (mode >= 14 && mode < 18) {
+        player = &players[NAT_IDX(index, 4)];
         if (player->profile == NULL)
             player->profile = &default_car[NAT_IDX(player_selector(player), 4)];
         bits = owner->object->resource->fields->stunt[mode - 14].coins;
