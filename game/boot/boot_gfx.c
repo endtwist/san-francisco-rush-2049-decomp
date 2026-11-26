@@ -1,7 +1,7 @@
 /*
- * boot_gfx — start-up of the display-list machinery and audio command list.
+ * boot_gfx — the voice manager start-up: the sound command lock, the audio start-up, the sound command thread and the source and event pools.
  *
- * bg_gfx_init (ROM; called voice_manager_start in the registry) sets up the
+ * voice_manager_start (the registry name; the decomp calls it hud_setup) sets up the
  * sound command lock (nat_snd_lock_create), the audio start-up (audio_init), the sound command thread (id 10,
  * entry sound_cmd_thread, priority 10) and the task and command pools. Its arguments are as every
  * caller passes them (game_late_init and the state change code): (32, 16, 16, 5, 64, 1.0, 200.0, 0)
@@ -12,7 +12,7 @@
  * pools are heap blocks made with the game's allocator and addressed as the model's records (SndNode for a source slot,
  * EventNode for an event slot: nat_obj_at); the thread is a platform handle started from its entry function (nat_queues.h).
  *
- * ROM: 0x800C8B8C  bg_gfx_init
+ * ROM: 0x800C8B8C  voice_manager_start
  */
 #include "native/nat_queues.h"
 #include "native/nat_event.h"
@@ -88,7 +88,7 @@ static void event_list_init(void)
     event_list.count = 0;
 }
 
-void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
+void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
 {
     u32 n1 = a1 & 0xFF, n2 = a2 & 0xFF;
     s32 was_running = 0;

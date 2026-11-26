@@ -6,7 +6,7 @@
  * sets and this file holds.
  * race_load_venue sets up the venue once everything is resident. race_load_ghosts
  * adds the ghost cars for the race. race_load_slot_release frees one resource
- * slot's data. race_load_cmp_name and race_load_cmp_name4 return strcmp's result:
+ * slot's data. race_load_cmp_name returns strcmp's result:
  * a void port reads as 0 (equal) to the dispatch search, so these keep the int.
  *
  * Native: the loader record, the resource slots, the ghost tables and the car option tables are members of the model; the chunk table of the
@@ -16,7 +16,6 @@
  * ROM: 0x800BB9B0 (2104 bytes)  race_load_venue
  * ROM: 0x800F6AB8 (2180 bytes)  race_load_ghosts
  * ROM: 0x8009508C (32 bytes)  race_load_cmp_name
- * ROM: 0x8008AD48 (36 bytes)  race_load_cmp_name4
  */
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
@@ -459,9 +458,9 @@ void race_load_ghosts(void)
 }
 
 /* ---- the two bsearch comparators of the load path ---------------------------
- * race_load_cmp_name and race_load_cmp_name4 are the comparators bsearch calls for the texture directory (MBOX_FindTexture_Err: key name vs 36-byte
- * directory entry). The ROM bodies are `jal strcmp` (strcmp) with the arguments unchanged / both + 4, and return its v0 (nothing touches v0 after the
- * jal). The generated ports are typed void ('v'), so through the dispatch bsearch always saw 0 = "equal" and returned the middle entry: on the race
+ * race_load_cmp_name is the comparator bsearch calls for the texture directory (MBOX_FindTexture_Err: key name vs 36-byte directory entry). The
+ * ROM body is `jal strcmp` with the arguments unchanged and returns its v0 (nothing touches v0 after the jal). The original's second comparator
+ * (strcmp of both names + 4) is world_entry_find's strcmp of the venue name and WorldHdrEntry.name (tools/native/dead_functions.tsv). The generated ports are typed void ('v'), so through the dispatch bsearch always saw 0 = "equal" and returned the middle entry: on the race
  * load the MAP_LG lookup found a font glyph sheet and the minimap blit AnimateTrackMap cleared 4.6 KB of that font resource, then faulted. These
  * return the strcmp result. The venue world header search of race_load_venue is a typed search (world_entry_find) and no longer goes through bsearch.
  * */
@@ -481,8 +480,4 @@ static s32 names_compare(u32 a, u32 b)
 s32 race_load_cmp_name(u32 a, u32 b)
 {
     return names_compare(a, b);
-}
-s32 race_load_cmp_name4(u32 a, u32 b)
-{
-    return names_compare(a + 4, b + 4);
 }

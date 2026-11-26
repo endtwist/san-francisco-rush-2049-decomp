@@ -5,7 +5,7 @@
  * threads start by function pointer, queues are objects, the units call each other by name with typed arguments. The ROM entries of
  * their functions (the entry, the scheduler routines, vi_mode_tick, inflate_decompress, viScheduleTick / viAddTicks, voice_manager_start,
  * res_request) have no caller by address any more: the function each stood for is the one named in its own file (bsp_entry, bs_*,
- * bv_deadline_set / bv_deadline_add, bg_gfx_init, bsp_inflate, bsp_resource_request), called directly. What stays registered are the
+ * bv_deadline_set / bv_deadline_add, voice_manager_start, bsp_inflate, bsp_resource_request), called directly. What stays registered are the
  * entries whose functions code of the other units still reaches by address and the diffcheck rows record: viewport_setup and
  * title_pos_calc (their own files) and the front end's two players-screen helpers (boot_players.c).
  *

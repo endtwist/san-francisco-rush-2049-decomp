@@ -20,7 +20,7 @@
 #include "native/nat_ghost.h"
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
 void pp_ghost_record_insert(const u8 *entry, const u8 *payload);   /* save/ghost_record_insert.c */
-PakNoteHandle *track_process_main_port(s32 port, const u8 *name, const u8 *ext, u32 size, u32 company, u32 game);   /* frontend/fe10_ptpak.c (pak_note_open) */
+PakNoteHandle *pak_note_open(s32 port, const u8 *name, const u8 *ext, u32 size, u32 company, u32 game);   /* frontend/fe10_ptpak.c */
 void heap_free(void *payload, s32 tag);
 void pak_note_delete(PakNoteHandle *node);
 u32 pp_heap_block_size(const void *payload);
@@ -123,7 +123,7 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     memset(note_name, 0, sizeof note_name);
     nat_sprintf(note_name, (const char *)ghost_note_format, (const char *)&profile->object->note->note->name[0], ghost->player + 1,
                 ghost->mode != 0 ? (const char *)ghost_note_suffix_mode_set : (const char *)ghost_note_suffix_mode_clear);
-    note_handle = track_process_main_port(port, (const u8 *)note_name, ghost_note_ext, (u32)size, 0x3544u, 0x4E525545u);
+    note_handle = pak_note_open(port, (const u8 *)note_name, ghost_note_ext, (u32)size, 0x3544u, 0x4E525545u);
     if (note_handle == NULL)
         return 0;
     entry->note = note_handle;

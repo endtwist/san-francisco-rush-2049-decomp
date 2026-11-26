@@ -29,8 +29,8 @@
  *
  * Native: ordinary C over the native state. The screen's state is fe_pak_overlay / fe_pak_page / fe_pak_list (heap_types.spec), the notes are PakNoteHandle -> PakNote (name, ext_name + 1 the extension
  * string), the controller state paks[port], the language strings entries of the language tables, the text buffers local arrays, and every native callee is called directly. The text formats are C literals, the blit
- * descriptor of the screen a local BlitDescriptor whose callback is fe_pak_draw. What stays in terms of N64 addresses: the libultra pak calls of pak_note_open
- * (the pfs object is embedded in paks[port]: its address and the file-state slots are given to the calls that take addresses), the heap image of a note
+ * descriptor of the screen a local BlitDescriptor whose callback is fe_pak_draw. The libultra pak calls of pak_note_open are typed calls on a local OSPfs copied
+ * from and back to paks[port] (save/pak_pfs.h). What stays in terms of N64 addresses: the heap image of a note
  * (the handle slot and payload words of the native heap), the file name and extension of the file-state slots (bytes with no native member, read and written in windows), and the ghost save header word
  * (ghost_save_header, the header the results screen reads).
  */
@@ -103,7 +103,7 @@ s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 void fe_pak_draw_delete(void);
 s32 fe_pak_draw(Blit *blit);
 s32 fe_pak_box_cb(void);
-PakNoteHandle *track_process_main_port(s32 port, const u8 *name, const u8 *ext, u32 size, u32 company, u32 game);
+PakNoteHandle *pak_note_open(s32 port, const u8 *name, const u8 *ext, u32 size, u32 company, u32 game);
 
 #define PAGE_CONTROLLERS 0
 #define PAGE_NOTES 1
@@ -631,14 +631,14 @@ void ghost_race_setup(void)
     disable_flag = 0;
 }
 
-/* ROM: 0x800CD104 ghost note create
+/* ROM: 0x800CD104 profile_note_create: the profile note of a controller
  * (port, name) -> the profile slot reference of the new note, or NULL. Builds the note name (the 9-byte prefix "RUSH2049"; up to 6 name characters, A-Z 0-9 . : ! @ * - = '
  * and space kept, any other byte -> '*'); from the second try on, the try number is printed with "%0*d" (width 5) and its digits written over the name tail (leading '0's only over
  * empty name bytes). A note of that name and the extension "P" already in the controller's list -> next try. Then pak_note_open (port, name, "P", 0x810, 0x3544, 'NRUE') opens / creates
  * the note (NULL -> return NULL); the controller / note slot ghost_profile_refs[16 port + file] gets its record ghost_profile_slots[...], which is filled (note, the
  * callbacks into the note object, the file header in the image: frame counter, flags, name copy, checksum), written (pak_note_mark_dirty, pak_note_flush_locked, pak_port_flush) and inserted
  * into the name-sorted list ghost_refs_a before the first entry whose name compares greater. */
-ProfileRef *ghost_note_create_port(s32 port, const u8 *name)
+ProfileRef *profile_note_create(s32 port, const u8 *name)
 {
     u8 nm[17];
     u8 num[8];
@@ -698,7 +698,7 @@ ProfileRef *ghost_note_create_port(s32 port, const u8 *name)
         if (h == NULL)
             break;
     }
-    handle = track_process_main_port(port, nm, (const u8 *)"P", 0x810, 0x3544, 0x4E525545u);
+    handle = pak_note_open(port, nm, (const u8 *)"P", 0x810, 0x3544, 0x4E525545u);
     if (handle == NULL)
         return NULL;
     note = handle->note;
@@ -860,8 +860,9 @@ s32 fe_pak_box_cb(void)
  * status == 6 (retry cleared) -> unlock, NULL. Allocated: osPfsFreeBlocks (pfs, free_bytes), osPfsFileState (pfs, file, the slot's file state) until it succeeds with a non-zero size (error -> the callback as above with
  * pak_is_disabled, `enabled` clear -> slot size = 0, return NULL unlocked; retry -> again; else unlock, size = 0, NULL). Opened: the node from the free list, its note: callbacks 0, port / file,
  * length and pages, the slot's bitmap bytes, the heap image (cleared, bitmap set to 0xFF), the slot flags cleared, the name / extension back to ASCII, linked on the controller list
- * (pak_note_link), unlock, return the node. The pfs object is embedded in paks[port] and the file-state slots follow it: the libultra calls take
- * their N64 addresses. */
+ * (pak_note_link), unlock, return the node. The libultra calls run on a local OSPfs loaded from and stored back to paks[port] (save/pak_pfs.h); the
+ * note image is a heap handle (PakNote.enabled holds the handle slot's N64 address, the slot the payload's): the native heap has no handle model yet
+ * (native/nat_heap.h: heap_handle_alloc and the handle tables are not mirrored), so the slot is read as a word. */
 static void pak_unlock(void)
 {
     nat_lock_give(NAT_LOCK_PAK);
@@ -888,7 +889,7 @@ static void pak_report(s32 port, PakState *r, u32 pages, int disabled_poll, s8 *
     pak.error_port = (s8)0xFF;
 }
 
-PakNoteHandle *track_process_main_port(s32 port, const u8 *name, const u8 *ext, u32 size, u32 company, u32 game)
+PakNoteHandle *pak_note_open(s32 port, const u8 *name, const u8 *ext, u32 size, u32 company, u32 game)
 {
     PakState *r = &NAT_AT(paks, port);
     u8 nm[24], ex[8];

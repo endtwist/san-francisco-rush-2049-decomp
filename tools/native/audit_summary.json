@@ -38,7 +38,7 @@
   "bridge": 16
  },
  "runtime-other": {
-  "lit": 15,
+  "lit": 13,
   "macrocall": 2,
   "bridge": 44
  }

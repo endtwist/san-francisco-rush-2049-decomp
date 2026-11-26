@@ -3,7 +3,7 @@
  *
  * rf_car_surface_layers(car) sets the three surface-sound layers of a car from its four wheels. Each wheel adds a weight, from the car's speed and
  * the wheel's surface, to layer A (surface 0), B (surface 1) or C (surfaces 2 and 3). The largest sum wins; starting a layer stops the other two.
- * rf_layer_update(state, level, style) sets one layer's level and style, sending each only on change.
+ * rf_layer_update(layers, k, level, style) sets layer k's level and style, sending each only on change; rf_car_surface_layers calls it.
  *
  * ROM: 0x800DFBA0 (1192 bytes)  rf_car_surface_layers
  * ROM: 0x800DFB08 (152 bytes)  rf_layer_update
@@ -46,9 +46,11 @@ static void layer_stop(layers_t *l, s32 k)
     snd_layer_reset(snd_layer_impact(l, k));
 }
 
-/* layer k of a slot's sound state takes the level and the style, each sent only when it changes */
-static void layer_update(layers_t *l, s32 k, f32 level, f32 style)
+/* layer k of a slot's sound state takes the level and the style, each sent only when it changes (the original's argument is the address of
+   the layer record: layer k of the slot's three) */
+void rf_layer_update(layers_t *l, s32 k, f32 level, f32 style)
 {
+    k = (s32)nat_idx(k, 3);
     if (level != l->level[k]) {
         l->level[k] = level;
         pp_snd_volume_set(l->handle[k], level);
@@ -112,7 +114,7 @@ void rf_car_surface_layers(Car *car)
         }
         st = 0.5f < B ? B : 0.5f;
         lv = B * layer0_level_scale;
-        layer_update(l, 0, lv, st - 0.25f);
+        rf_layer_update(l, 0, lv, st - 0.25f);
         return;
     }
     if (A < C && B < C) {
@@ -123,16 +125,10 @@ void rf_car_surface_layers(Car *car)
                 pp_snd_play(0x15, (u32)(s32)car->slot, 2, 1);
             l->handle[1] = (s32)pp_snd_play(0x14, (u32)(s32)car->slot, 1, 2);
         }
-        layer_update(l, 1, C, 1.0f);
+        rf_layer_update(l, 1, C, 1.0f);
         return;
     }
     if (l->handle[2] != -1) return;
     layer_stop(l, 0);
     layer_stop(l, 1);
-}
-
-/* the typed entry of rf_layer_update: layer k of the sound state takes the level and the style */
-void rf_layer_update(layers_t *layers, s32 k, f32 level, f32 style)
-{
-    layer_update(layers, (s32)nat_idx(k, 3), level, style);
 }

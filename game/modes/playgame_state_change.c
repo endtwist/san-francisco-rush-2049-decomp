@@ -13,7 +13,7 @@
  * player slots in state 4, and load the image-B overlay for the race states.
  * The file keeps private copies of the helpers it calls: game_load_overlay, overlay_b_load and display_enable (the overlay
  * region is claimed and released as one heap block); the resource request is bsp_resource_request of the boot spine and the voice
- * manager start is bg_gfx_init of boot_gfx.c (direct calls).
+ * manager start is voice_manager_start of boot_gfx.c (direct calls).
  *
  * ROM: 0x800CA3B4 (2544 bytes)
  * Native: the state words are gstate, gstate_next, gstate_latch, num_humans, nplayers, the load-slot and screen flag bytes and the model's names
@@ -28,7 +28,7 @@ void pp_pak_note_image_release(PakImageObj *obj);
 s32 bsp_inflate(u32 rom, void *dst, u32 alloc);   /* boot/boot_spine.c */
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c: the resource request, the slot index */
 void pp_shim_bzero(u32 p, s32 n);   /* runtime/shims/shims.c: bzero */
-void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7);   /* boot/boot_gfx.c: the voice manager (sound lists, command thread, source pools) */
+void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7);   /* boot/boot_gfx.c: the voice manager (sound lists, command thread, source pools) */
 void pp_res_models_mirror_apply(s32 index);
 void race_load_slots_reset(void);
 void pp_scene_cleanup_slots(void);
@@ -132,7 +132,7 @@ s32 pp_text_font_set(s32 selection);
 /* the voice manager of a menu state: restarted in full unless the Expansion Pak flag is set */
 static void voice_manager_restart_full(void)
 {
-    bg_gfx_init(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
+    voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
     pp_voice_buffers_free();
 }
 
@@ -237,7 +237,7 @@ void pp_playgame_state_change(void)
             player_cleanup_slots();
             race_load_slots_reset();
             if (expansion_pak == 0)
-                bg_gfx_init(8, 8, 0, 0, 0, 1.0f, 2.0e2f, 0);
+                voice_manager_start(8, 8, 0, 0, 0, 1.0f, 2.0e2f, 0);
             pp_display_enable(0);
             if (expansion_pak != 0)
                 pp_overlay_b_load();
@@ -278,7 +278,7 @@ void pp_playgame_state_change(void)
                     s8 expansion = expansion_pak;
 
                     if (expansion == 0 && game_mode != 6 && game_mode != 4 && game_mode != 5)
-                        bg_gfx_init(8, 8, 0, 0, 0, 1.0f, 2.0e2f, 0);
+                        voice_manager_start(8, 8, 0, 0, 0, 1.0f, 2.0e2f, 0);
                     if (expansion == 0 && game_mode == 6)
                         pp_snd_listener_voice_pools_init(5, 64, 1.0f, 2.0e2f, 0);
                     pp_visual_objects_update(1);

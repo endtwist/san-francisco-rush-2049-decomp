@@ -94,7 +94,7 @@ elif [ -f "$DUMPS/load10/emu/v00_grid.bin.gz" ]; then
   perl -e 'alarm shift; exec @ARGV' 1800 "$GCB/oracle_load" "$GCB/cases_load.txt" -i "$G/tests/oracle/test/ipa_maps.txt" -c "$GCB/branches_unexecuted_load.txt" | grep -v '^INVALID'; rc5=${PIPESTATUS[0]}
   if [ "${RACE_MUTATION:-0}" = 1 ]; then
     for spec in slots_reset:race_load_slots_reset,spin_gfx_count venue:race_load_venue,vt_req ghosts:race_load_ghosts \
-                cmp_name:race_load_cmp_name cmp_name4:race_load_cmp_name4 slot_release:race_load_slot_release; do
+                cmp_name:race_load_cmp_name slot_release:race_load_slot_release; do
       GC_BUILD_DIR="$GCB" python3 "$D/test/mutate_load.py" "$GCB/cases_load.txt" --target "${spec%%:*}" --funcs "${spec#*:}" --max 400 || rc4=1
     done
     GC_BUILD_DIR="$GCB" python3 "$D/test/mutate_load.py" "$GCB/cases_load.txt" --src "$D/load_frame.c" --target visibility --funcs race_frame_human_visibility || rc4=1
