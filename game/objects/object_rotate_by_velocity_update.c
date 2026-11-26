@@ -25,7 +25,7 @@ void pp_object_rotate_by_velocity_update(EffectNode *node, s16 mode)
     }
     if (walk_disable == 0) {
         model = (Target *)node->link;
-        vel = (const AngleVec *)nat_obj_at(NAT_SID_AngleVec, nat_map_n64(model->data));   /* the first three words of the data record are the angular velocity */
+        vel = (const AngleVec *)model->data;   /* the first three words of the data record are the angular velocity */
         angles[0] = vel->v[0] * tick_dt;
         angles[1] = vel->v[1] * tick_dt;
         angles[2] = vel->v[2] * tick_dt;

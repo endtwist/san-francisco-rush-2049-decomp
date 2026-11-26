@@ -10,7 +10,6 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat.h"
 void pp_rotateuv(const f32 *angles, f32 *mat);
 void effect_node_free(EffectNode *node, s32 unlink);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -34,7 +33,7 @@ void pp_track_prop_car_match_update(EffectNode *node, s16 on)
         return;
     t = (Target *)node->link;
     if (t->flags & 2) {
-        const AngleVec *vel = (const AngleVec *)nat_obj_at(NAT_SID_AngleVec, nat_map_n64(t->data));   /* the first three words of the data record are the velocity */
+        const AngleVec *vel = (const AngleVec *)t->data;   /* the first three words of the data record are the velocity */
         f32 angles[3];
 
         angles[0] = vel->v[0] * tick_dt;
