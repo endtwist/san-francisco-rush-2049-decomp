@@ -52,7 +52,7 @@ void pp_results_screen_step(void);
 s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
 void bv_deadline_set(f32 secs);          /* boot/boot_vi.c: the frame deadline (viScheduleTick) */
-s32 pp_viDeadlinePassed(void);
+s32 viDeadlinePassed(void);   /* boot/boot_vi.c */
 void ghost_race_setup(void);        /* frontend/fe10_ptpak.c */
 void pp_init_state_begin(const ProfileOwner *owner);
 void race_countdown(void);
@@ -60,7 +60,7 @@ void race_go_reset(void);
 f32 race_time_limit(void);
 
 static void deadline(f32 s) { bv_deadline_set(s); }
-static s32 deadline_passed(void) { return pp_viDeadlinePassed(); }
+static s32 deadline_passed(void) { return viDeadlinePassed(); }
 /* the ROM sets a0 = 0, a1 = 1 before the call; the wrapper passes both through
  * to the pak note scan, which branches on a1 */
 static void ping(void) { pp_pak_note_scan(0, 1); }

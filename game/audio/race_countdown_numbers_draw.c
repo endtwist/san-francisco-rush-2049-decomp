@@ -21,7 +21,7 @@
 #include "native/nat_host.h"
 #include "native/ptr_placeholders.h"
 #include "render/poly_native.h"
-f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: (deadline - tick) * seconds per tick */
+f32 viGetTimeToDeadline(void);   /* boot/boot_vi.c: (deadline - tick) * seconds per tick */
 void vec3_mul_mat3_signed(const f32 *vec, f32 *out, const f32 *mat);   /* math/vec3_mul_mat3_signed.c */
 s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/prim_alloc.c */
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/poly_record_set.c */
@@ -53,7 +53,7 @@ void pp_race_countdown_numbers_draw(s32 show)
 
         if (show) {
             const View *view = &NAT_AT(views, player);
-            f32 t = pp_shim_viGetTimeToDeadline() - 0.001f;
+            f32 t = viGetTimeToDeadline() - 0.001f;
             f32 size = (t - (f32)pp_f2i_s32(t)) * 12.0f;
 
             if (size < 5.0f)

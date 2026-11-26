@@ -15,7 +15,7 @@ void pp_ui_box_release(UiBox *box);
 void pp_results_screen_mode_set(s32 mode);
 
 void pp_unlocks_msg_update(void);
-s32 pp_viDeadlinePassed(void);   /* runtime/shims/gen/viDeadlinePassed.c */
+s32 viDeadlinePassed(void);   /* boot/boot_vi.c */
 
 void pp_unlocks_msg_update(void)
 {
@@ -25,7 +25,7 @@ void pp_unlocks_msg_update(void)
     for (i = 0; i < num_humans; i++) {
         if (NAT_AT(new_flag, i).flag == 1) {
             u32 edge = NAT_AT(players, i).edge;
-            if ((edge & 3) || pp_viDeadlinePassed()) {
+            if ((edge & 3) || viDeadlinePassed()) {
                 pp_menu_input_sound_play(NAT_AT(players, i).edge);
                 NAT_AT(new_flag, i).flag = 0;
             }

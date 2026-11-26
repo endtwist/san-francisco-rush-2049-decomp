@@ -25,7 +25,7 @@ s32 pp_text_font_set(s32 selection);
 void pp_ui_boxes_release_all(s32 all);
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
 
-f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c */
+f32 viGetTimeToDeadline(void);   /* boot/boot_vi.c: (deadline - tick) * seconds per tick */
 s32 pp_text_width(const u8 *str, s16 maxlen);   /* frontend/text_width.c */
 
 void pp_race_hud_and_hint_update(void);
@@ -111,7 +111,7 @@ void pp_race_hud_and_hint_update(void)
 
         hint_index = -1;
         bv_deadline_set(90.0f);
-        t = pp_shim_viGetTimeToDeadline();
+        t = viGetTimeToDeadline();
         hint_period = t / 13.0f;
         hint_next_time = timer_sec;
     }

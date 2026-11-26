@@ -9,7 +9,7 @@
  */
 #include "save/profile_options.h"
 s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
-void pp_update_viewport(s32 x, s32 y);
+void update_viewport(s32 x, s32 y);   /* boot/boot_vi.c */
 void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
 
 void pp_profile_options_sync(ProfileRef *handle)
@@ -21,7 +21,7 @@ void pp_profile_options_sync(ProfileRef *handle)
         for (i = 0; i < 21; i++) {
             *option_cell(i) = (s8)pp_profile_option_get(handle, (u8)(i & 255));
         }
-        pp_update_viewport(options.screen_x_offset, options.screen_y_offset);
+        update_viewport(options.screen_x_offset, options.screen_y_offset);
         return;
     }
     for (i = 0; i < 21; i++) {
