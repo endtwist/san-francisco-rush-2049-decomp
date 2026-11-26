@@ -983,3 +983,4 @@ game/audio/snd_play.c	dc-inline: 0x800075E0   (osSendMesg: the lock release and 
 game/audio/snd_start_cmd.c	dc-inline: 0x800075E0   (osSendMesg: the lock release and the post of the command are native queue operations, not registry calls; as snd_free)
 game/audio/snd_cmd_music_fade_post.c	dc-inline: 0x800075E0   (osSendMesg: the lock release and the post of the command are native queue operations, not registry calls; as snd_free)
 game/audio/snd_volume_set.c	dc-inline: 0x800075E0   (osSendMesg: the lock release and the post of the command are native queue operations, not registry calls; as snd_free)
+game/audio/sound_emitter_schedule.c	dc-objects: event_list.head, event_list.tail, event_free_list.head, event_free_list.tail   (the emitter records of the event lists are heap records the state import leaves as pointers into raw bytes: the records the list ends name are made as EventNode records)
