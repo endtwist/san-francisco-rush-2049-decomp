@@ -978,3 +978,5 @@ game/audio/gate_node_cross_find.c	dc-include: "dc_road.h"
 game/audio/gate_node_cross_find.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
 game/race/rf_quad.c	dc-include: "dc_tex_banks.h"
 game/race/rf_quad.c	dc-pre: dc_texture_banks_prepare();   (poly_record_set, run for real, reads the texture of the record from the texture banks, which name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/race/race_load_slots_reset.c	dc-include: "dc_heap_seed.h"
+game/race/race_load_slots_reset.c	dc-pre: dc_resources_open();   (lang_init, run for real, inflates the language string table from the resources folder)
