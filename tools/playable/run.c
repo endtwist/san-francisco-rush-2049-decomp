@@ -22,6 +22,7 @@
  *                         same code (Rush2049-Mac/Sources/GameCoreBridge/gcb_unlock_all.h); at the end a line
  *                         "UNLOCKALL name applied=.. recomputes=.."
  *            [--pak P:KIND[:FILE]]... [--pak-env] [--pak-dump P FILE]...   (controller accessories, references/controller-pak-and-saves.md)
+ *            [--mem MB]   (the RAM the IPL3 reports, osMemSize: 8 = with the Expansion Pak, the default; 4 = without. A script line "# mem 4" sets 4)
  * Accessories: without --pak / --pak-env every controller has none (status 0x02), as before.
  *   --pak P:KIND[:FILE]  put an accessory into controller P (1..4) at power-on: none | mem (Controller
  *                        Pak; FILE = its 32 KB image, created blank when missing; no FILE: in memory) | rumble
@@ -578,6 +579,15 @@ static void on_motor(int port, int on)
     out("RUMBLE field=%u port=%d on=%d state=0x%08X\n", boot_os_field(), port + 1, on, pp_ld_u32(0x801174B4u));
 }
 
+/* a script's "# mem 4" line: the console has no Expansion Pak (osMemSize 4 MB: the game's heap ends at 0x80400000 and expansion_pak is 0) */
+static void script_mem(const char *p)
+{
+    FILE *f = fopen(p, "r"); char l[512];
+    if (!f) return;
+    while (fgets(l, sizeof l, f))
+        if (!strncmp(l, "# mem 4", 7)) boot_res_mem_size = 0x00400000u;
+    fclose(f);
+}
 static void load_script(const char *p)
 {
     FILE *f = fopen(p, "r");
@@ -613,7 +623,8 @@ int main(int argc, char **argv)
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--resources") && i + 1 < argc) cfg.resources = argv[++i];
         else if (!strcmp(argv[i], "--fields") && i + 1 < argc) g_fields = (u32)strtoul(argv[++i], 0, 0);
-        else if (!strcmp(argv[i], "--script") && i + 1 < argc) load_script(argv[++i]);
+        else if (!strcmp(argv[i], "--script") && i + 1 < argc) { script_mem(argv[i + 1]); load_script(argv[++i]); }
+        else if (!strcmp(argv[i], "--mem") && i + 1 < argc) boot_res_mem_size = (u32)strtoul(argv[++i], 0, 0) << 20;   /* 4: no Expansion Pak */
         else if (!strcmp(argv[i], "--name") && i + 1 < argc) g_name = argv[++i];
         else if (!strcmp(argv[i], "--report") && i + 1 < argc) report = argv[++i];
         else if (!strcmp(argv[i], "--list-ports") && i + 1 < argc) list_ports = argv[++i];   /*  */

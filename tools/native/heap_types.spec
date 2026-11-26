@@ -219,7 +219,8 @@ struct AudioState 104
   format        93  u8
   bit_index     96  u8
   changed       97  u8
-root audio_voices 0x801A8540 AudioState 32
+#   the voice records: AudioVoiceBlock (AudioState voice[32], types.h), made by hw_voices_alloc at the block it allocates for hw.voice_count voices
+#   (nat_obj_new_bytes), wherever the heap puts it: no root (0x801A8540 with 32 voices, 0x801A7F20 with 8)
 #   node pools of hw_codebook_cache_init (count nodes of 20 bytes: 96 at 0x801ADB00 with 32 voices) and hw_sample_cache_init (count nodes of 24 bytes:
 #   256 at 0x802142E0): the records of the nodes (heap_8010FC80_1920, heap_8010FC80_6144), made one per node at the block wherever it lands (the voice
 #   count moves the blocks), no roots; the previous link of a codebook node is a pointer

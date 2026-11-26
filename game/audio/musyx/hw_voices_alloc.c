@@ -14,6 +14,7 @@
  */
 #include "musyx_hooks.h"
 #include "native/types.h"
+#include "native/nat.h"
 #include "musyx_native.h"
 #include "musyx.h"
 
@@ -26,9 +27,9 @@ void pp_hw_voices_alloc(u16 count, u32 frequency)
 {
     u16 i;
     hw.voice_count = count;
-    MX_CHECK_COUNT(hw.voice_count, audio_voices);
-    hw_voice_heap_block = mx_alloc(hw.voice_count * 104u, 0);   /* the heap block the original takes (its place in the heap stays); the records are the array audio_voices */
-    hw.voice_block = audio_voices;
+    MX_CHECK_COUNT(hw.voice_count, ((AudioVoiceBlock *)0)->voice);
+    hw_voice_heap_block = mx_alloc(hw.voice_count * 104u, 0);
+    hw.voice_block = ((AudioVoiceBlock *)nat_obj_reuse_bytes(NAT_SID_AudioVoiceBlock, hw_voice_heap_block, hw.voice_count * 104u))->voice;   /* voice[0 .. count) at the block, the fields not set below as the block's bytes */
     hw.voice_slots = hw.voice_block;
     hw.sfd_buffer_index = 0;
     for (i = 0; i < hw.voice_count; i++) {

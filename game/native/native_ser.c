@@ -1048,6 +1048,23 @@ void *nat_obj_new_bytes(s32 sid, u32 n64, u32 bytes)
     return h;
 }
 
+/* nat_obj_new_bytes for a block the heap allocator hands out with its old bytes: the original's heap_alloc does not clear, so a field the caller does not set
+ * keeps what the bytes held (the voice records hw_voices_alloc makes again after a reinit: only active, changed and bit_index are set). A record type with
+ * pointer members would take them from stale bytes: scalar records only */
+void *nat_obj_reuse_bytes(s32 sid, u32 n64, u32 bytes)
+{
+    const NatStruct *st = &nat_structs[sid];
+    for (u32 k = 0; k < st->nmem; k++)
+        if (nat_members[st->first + k].kind == NAT_PTR || nat_members[st->first + k].kind == NAT_FN) pp_fault("nat_obj_reuse_bytes: a record with pointer members", n64);
+    void *h = nat_obj_at(sid, n64);
+    NatObj *o = (NatObj *)obj_find(PHYS(n64));
+
+    if (o == NULL || o->host != h) pp_fault("nat_obj_reuse_bytes: no object made", n64);
+    o->bytes = bytes ? bytes : 1;
+    if (o->size > bytes) o->size = bytes;
+    return h;
+}
+
 /* the block of a record goes: the object at its address and every dormant view of that address */
 void nat_obj_free(const void *host)
 {

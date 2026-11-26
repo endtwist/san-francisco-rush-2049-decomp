@@ -8,7 +8,7 @@
  * MX_ADDR gives the address value of a native object for the state words that still hold pointers as u32 (the model keeps them as
  * u32 words): a pointer is turned into such a word where it is stored, nowhere else.
  *
- * MX_VOICE(i) is voice i of the voice block hw.voice_slots points at (hw_voices_alloc: the block of the model's audio_voices).
+ * MX_VOICE(i) is voice i of the voice block hw.voice_slots points at (hw_voices_alloc: voice[0] of the AudioVoiceBlock it makes at the block it allocates).
  */
 #ifndef MUSYX_NATIVE_H
 #define MUSYX_NATIVE_H
@@ -24,8 +24,8 @@
 static inline AudioState *mx_voice(s32 index)
 {
     AudioState *base = hw.voice_slots;
-    assert(base == audio_voices);
-    assert(index >= 0 && index < MX_COUNT(audio_voices));
+    assert(base != NULL);
+    assert(index >= 0 && index < (s32)(sizeof(((AudioVoiceBlock *)0)->voice) / sizeof(AudioState)));
     return base + index;
 }
 
