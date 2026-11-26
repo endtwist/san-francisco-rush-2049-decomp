@@ -1092,7 +1092,9 @@ def perturb(a, t, tree):
         try:
             if cov and rtgt.src and not rtgt.static_inc:     # DC_COV_OUT: the source under test with clang coverage counters (dc_main.c cov_record)
                 ov = {rtgt.src: b.obj(rtgt.src, ['-fprofile-instr-generate', '-fcoverage-mapping'], '.cov')}
-                exe = b.exe(srcs, ['-fprofile-instr-generate'], '.cov', ov)
+                cov_obj = os.path.join(HARN, 'dc_cov.c')
+                ov[cov_obj] = b.obj(cov_obj)
+                exe = b.exe(srcs + [cov_obj], ['-fprofile-instr-generate'], '.cov', ov)
             else:
                 exe = b.exe(srcs)
         except SystemExit:            # the reference of this function does not build: no variants for it, the run goes on
