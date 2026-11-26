@@ -1,13 +1,11 @@
 {
  "other": {
   "bridge": 4,
-  "macrocall": 8,
   "lit": 19
  },
  "prod": {
   "bridge": 701,
   "lit": 187,
-  "macrocall": 90,
   "image": 57,
   "addr": 89
  },
@@ -39,7 +37,7 @@
   "lit": 866,
   "dispatch": 20,
   "image": 33,
-  "macrocall": 10
+  "macrocall": 8
  },
  "runtime-other": {}
 }

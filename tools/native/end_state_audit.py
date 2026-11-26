@@ -104,6 +104,40 @@ def prod_includes(prod):
                     break
     return seen
 
+_DIRECT = {}
+def direct_includes(p):
+    """the files of game/ that `p` (an absolute path) includes directly, resolved as prod_includes does"""
+    if p not in _DIRECT:
+        roots = [G, os.path.join(G, 'runtime'), os.path.join(G, 'core'), os.path.join(G, 'boot')]
+        out = []
+        try:
+            text = open(p, errors='replace').read()
+        except OSError:
+            text = ''
+        for inc in INCLUDE.findall(text):
+            for d in [os.path.dirname(p)] + roots:
+                q = os.path.normpath(os.path.join(d, inc))
+                if os.path.exists(q):
+                    out.append(q)
+                    break
+        _DIRECT[p] = out
+    return _DIRECT[p]
+
+_SEES = {}
+def sees_rom_calls(p, stack=()):
+    """True when `p` is runtime/rom_calls.h or includes it (transitively): only there does a name of its macros expand to a registry call;
+    elsewhere the same name is the native function's own call"""
+    if p in _SEES:
+        return _SEES[p]
+    if os.path.basename(p) == 'rom_calls.h':
+        _SEES[p] = True
+        return True
+    if p in stack:
+        return False
+    r = any(sees_rom_calls(q, stack + (p,)) for q in direct_includes(p))
+    _SEES[p] = r
+    return r
+
 def allowlist():
     """tools/native/bridge_allowlist.tsv: path -> reason (files that keep address knowledge off the production path)"""
     out = {}
@@ -153,10 +187,12 @@ def main():
             if not f.endswith(('.c', '.h')): continue
             p = os.path.join(dp, f); rel = os.path.relpath(p, ROOT)
             k = 'generated' if rel in generated else klass(rel)
+            macros_here = sees_rom_calls(p)
             for line in open(p, errors='replace'):
                 code = line
                 for cat, rx in PAT.items():
                     if cat == 'lit' and COMMENT_ORIGIN.search(line): continue
+                    if cat == 'macrocall' and not macros_here: continue   # the name is the native function's call: no macro of rom_calls.h is in scope
                     n = len(rx.findall(code))
                     if cat == 'name':
                         n += sum(1 for m in IDENT.finditer(code) if extra_placeholder(m.group(0)))
