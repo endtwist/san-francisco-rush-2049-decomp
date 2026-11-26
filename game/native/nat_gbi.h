@@ -3,7 +3,8 @@
  *
  * A command is a GfxCmd (two words, nat_gfx.h); the high byte of w0 is the opcode. The opcodes below are the ones the 3D draw
  * code emits; gfx_emit appends one command at a cursor and advances it. An address inside a command is an N64 address word the
- * renderer resolves: gfx_emit_ptr takes the object the command names and writes its address word (the one place that mapping is made).
+ * renderer resolves: gfx_emit_ptr takes the object the command names and writes its address word (gfx_address_of / gfx_object_at: the one
+ * place that mapping is made).
  * The command buffer is output to the RSP, not game state.
  */
 #ifndef NAT_GBI_H
@@ -54,23 +55,35 @@ static inline void gfx_emit(GfxCmd **cursor, u32 w0, u32 w1)
     *cursor = g + 1;
 }
 
+/* The address word of the display lists and the RSP task records (the microcode's 32-bit RDRAM address): gfx_address_of gives the word that names an
+ * object or a place in a command buffer (NULL: 0), gfx_object_at the object or bytes a word of a command names (0: NULL). Every command that carries
+ * an address, and every reader of one, goes through these two. */
+static inline u32 gfx_address_of(const void *p)
+{
+    return nat_map_n64(p);
+}
+static inline void *gfx_object_at(u32 word)
+{
+    return nat_map_host(word);
+}
+
 /* append one command whose second word is the address of an object (NULL: 0) */
 static inline void gfx_emit_ptr(GfxCmd **cursor, u32 w0, const void *target)
 {
-    gfx_emit(cursor, w0, target != NULL ? nat_map_n64(target) : 0);
+    gfx_emit(cursor, w0, gfx_address_of(target));
 }
 
 /* append one command whose second word is the address of a byte `offset` into an object (the lights of a viewport record: the record is
  * the base, the light blocks follow it in the data segment) */
 static inline void gfx_emit_ptr_at(GfxCmd **cursor, u32 w0, const void *base, u32 offset)
 {
-    gfx_emit(cursor, w0, nat_map_n64(base) + offset);
+    gfx_emit(cursor, w0, gfx_address_of(base) + offset);
 }
 
 /* set the address word of an already emitted command (the branch of a pushed sub-list, known once the list is complete) to the object `target` */
 static inline void gfx_patch_ptr(GfxCmd *command, const void *target)
 {
-    command->w1 = target != NULL ? nat_map_n64(target) : 0;
+    command->w1 = gfx_address_of(target);
 }
 
 /* gDPPipeSync */

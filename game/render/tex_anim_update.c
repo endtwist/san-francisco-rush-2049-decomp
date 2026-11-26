@@ -24,6 +24,7 @@
 #include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
 #include "native/nat_table.h"
+#include "native/nat_gbi.h"
 
 void tex_dl_scroll_at(u32 commands, s32 x, s32 y, s32 right, s32 bottom);   /* render/tex_dl_scroll.c */
 void tex_dl_set_image_at(u32 addr, u32 value);                                /* render/tex_dl_set_image.c */
@@ -212,9 +213,9 @@ void tex_anim_update(void)
                     texture = (NlTexture *)nat_map_host(tex_sequence_item(oa, oa->maximum)->resource);
                     frame = tex_sequence_item(oa, oa->current)->output;
                     if (texture->flags & FLIPBOOK_IMAGE)
-                        texture->image = (u8 *)nat_map_host(frame);
+                        texture->image = (u8 *)gfx_object_at(frame);
                     else
-                        tex_dl_set_image_at(nat_map_n64(texture->image), frame);
+                        tex_dl_set_image_at(gfx_address_of(texture->image), frame);
                 }
             }
             k++;

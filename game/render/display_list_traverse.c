@@ -13,6 +13,7 @@
 #include "native/types.h"
 #include "dl_bytes.h"
 #include "native/nat.h"
+#include "native/nat_gbi.h"
 
 /* a command handler: gets the command's address, returns its length in words */
 typedef s32 (*DlCommandFn)(u8 *command);
@@ -37,9 +38,9 @@ void display_list_traverse(u8 *dl, u32 match, u32 replace, s32 flags, DlCommandF
             dl += 8;
             if (!(word & 0x00FF0000u)) {
                 if (!(flags & 4))
-                    display_list_traverse((u8 *)nat_map_host(addr), match, replace, flags, cb);
+                    display_list_traverse((u8 *)gfx_object_at(addr), match, replace, flags, cb);
             } else {
-                dl = (u8 *)nat_map_host(addr);
+                dl = (u8 *)gfx_object_at(addr);
             }
         } else if ((word & 0xFF000000u) == 0xE1000000u) {
             u32 addr = dl_normalize_addr(dl_be32(dl + 4));
@@ -48,9 +49,9 @@ void display_list_traverse(u8 *dl, u32 match, u32 replace, s32 flags, DlCommandF
             if ((dl_be32(dl) & 0xFF000000u) == 0x04000000u) {
                 dl += 8;
                 if (flags & 2)
-                    dl = (u8 *)nat_map_host(addr);
+                    dl = (u8 *)gfx_object_at(addr);
                 else if (flags & 1)
-                    display_list_traverse((u8 *)nat_map_host(addr), match, replace, flags, cb);
+                    display_list_traverse((u8 *)gfx_object_at(addr), match, replace, flags, cb);
             } else {
                 dl += 8;
             }

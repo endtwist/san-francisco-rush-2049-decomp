@@ -144,7 +144,7 @@ s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s3
 
                     for (axis = 0; axis < 3; axis++)
                         track_render.node_obj_pos[axis] = xform_pos(node->obj, axis);
-                    if (!node_matrix(node, view, count, (u32 *)nat_map_host(gfx_frame.mtx_cursor)))
+                    if (!node_matrix(node, view, count, (u32 *)gfx_object_at(gfx_frame.mtx_cursor)))
                         break;
                     gfx_emit(&gfx, G_MTX << 24 | 0x380000u | ((u32)(more ^ 1) & 0xFF), gfx_frame.mtx_cursor);
                     gfx_frame.mtx_cursor += 64;

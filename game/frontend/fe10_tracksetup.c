@@ -23,6 +23,7 @@
 #include "native/nat_track_b6.h"
 #include "native/loaders/nl_objs.h"
 #include "modes/modes.h"
+#include "native/nat_gbi.h"
 
 extern s32 pp_unl_any_track(s32 idx);                                         /* unlocks/unl_any_track.c */
 extern s16 gate_road_cross_find(const RoadPoint *points, s32 count, s16 gate_index);   /* track/gate_road_cross_find.c */
@@ -585,7 +586,7 @@ static GfxCmd *build_ribbon(VtxRec **vertices, GfxCmd *cmd, f32 center_x, f32 ce
             vtx++;
         }
         {
-            u32 block = nat_map_n64(NAT_AT(track_vertex_src, track_index));
+            u32 block = gfx_address_of(NAT_AT(track_vertex_src, track_index));
 
             if (last) {
                 cmd->w0 = 0x01004008u;
