@@ -1,0 +1,266 @@
+--- a/game/runtime/pp_registry.c	2026-11-26 11:52:33
++++ b/game/runtime/pp_registry.c	2026-11-26 11:58:02
+@@ -121,6 +121,8 @@
+ static void pp_cr_leave(int pushed, const PPRet *r);
+ static int pp_cr_enter_stub(u32 addr, int nargs, const PPArg *args);
+ static void pp_cr_reset(void);
++static int pp_cr_os_enter(u32 addr);
++static void pp_cr_os_leave(int on);
+ #endif
+ PPRet pp_run_port(const PPPortInfo *p, const PPArg *args)
+ {
+@@ -139,9 +141,11 @@
+     pp_call_nargs = -1;
+ #ifdef PP_CALLREC
+     int cr_pushed = pp_cr_enter(p, args, pp_cur_nargs);
++    int cr_os = pp_cr_os_enter(p->addr);
+ #endif
+     PPRet r = p->fn(args);
+ #ifdef PP_CALLREC
++    pp_cr_os_leave(cr_os);
+     pp_cr_leave(cr_pushed, &r);
+ #endif
+     pp_sp = ssp;     /* a port leaves pp_sp as it found it (no-op for balanced frames); releases the
+@@ -194,7 +198,9 @@
+ #ifdef PP_CALLREC
+     {
+         int cr_pushed = pp_cr_enter_stub(addr, n, a);
++        int cr_os = pp_cr_os_enter(addr);
+         PPRet r = pp_unported_call(addr, sig, label, n, a);
++        pp_cr_os_leave(cr_os);
+         pp_cr_leave(cr_pushed, &r);
+         return r;
+     }
+@@ -226,10 +232,17 @@
+     return (u64)r.i << 32 | r.i2; }
+ 
+ void (*pp_spin_hook)(void);
++#define PP_CR_SPIN 0xFFFFFFF0u      /* the recorder's name of a busy-wait (pp_spin): a switch point like the OS calls */
+ void pp_spin(void)
+ {
++#ifdef PP_CALLREC
++    int cr_os = pp_cr_os_enter(PP_CR_SPIN);
++#endif
+     if (pp_spin_hook) pp_spin_hook();
+     else pp_fault("busy-wait with no other thread to end it (pp_spin_hook unset)", 0);
++#ifdef PP_CALLREC
++    pp_cr_os_leave(cr_os);
++#endif
+ }
+ 
+ 
+@@ -392,15 +405,24 @@
+  *   PP_CALLREC_FN=a,b  only these ROM addresses (hex), default every function
+  *   PP_CALLREC_WORDS=N a call that touches more than N words is dropped (default 65536)
+  * Touches are collected in pp_p (pp_rt.h), so every accessor, pp_copy, pp_zero and direct pp_p user is seen; accesses that
+- * bypass pp_p (gc_r32 and the other core accessors, host DMA) are not. A call is dropped (counted as tainted) when a
+- * different host thread touches memory while it runs, so a call that blocks in the game's thread scheduler is not
+- * recorded. Words of the call's own shadow-stack frame (below its entry sp) are recorded too, so that the unconverted
++ * bypass pp_p (gc_r32 and the other core accessors, host DMA) are not.
++ * Other threads (switch events): the threads run one at a time (boot_os.c, a baton), and the baton leaves a thread only inside a
++ * switch point: osRecvMesg, osSendMesg, osJamMesg, osStartThread, osSetThreadPri, osYieldThread, osStopThread, osDestroyThread or a
++ * busy-wait (pp_spin). Each thread keeps its own stack of open frames. The switch points a target's thread passes while the target
++ * is open are numbered per direct child (j = 1, 2, ... within the extent of direct child c, the child itself included when it is
++ * the OS call). While the thread waits in one, the words the other threads touch are noted with their value at the first touch;
++ * when the thread gets the baton back, every noted word whose value changed is a word of the switch event (c, j): the other
++ * threads' writes, which the replay applies at the same switch point (tools/native/harness/dc_main.c). A word another thread
++ * touches while the target's thread is not in a switch point (which the baton does not allow) still drops the call (tainted).
++ * A record with switch events has the magic 'DCC2' and the event section after the children:
++ *   nev | nev x { child, ordinal, switch address (0xFFFFFFF0: pp_spin), nwords | nwords x { phys_addr value } } Words of the call's own shadow-stack frame (below its entry sp) are recorded too, so that the unconverted
+  * port can be replayed exactly (it may read a local before writing it); the harness does not compare them: a native
+  * function has no emulated frame.
+  * Record layout (host little-endian, u32 unless noted):
+  *   'DCC1' addr seq entry_sp nargs ret_kind(char) | origin(g/o/h: which implementation ran) << 8 | srclen + srclen bytes padded to 4 (the file that
+  *   registered a hand port, else empty) | nargs x { kind(u32) bits(u64) } | ret.i ret.i2 ret.f(bits) ret.d(u64)
+- *   | nwords | nwords x { phys_addr entry exit } | nchild | nchild x { addr nargs args.. ret(i i2 f d) nchanged nchanged x { phys_addr exit } nin nin x { phys_addr value } } */
++ *   | nwords | nwords x { phys_addr entry exit } | nchild | nchild x { addr nargs args.. ret(i i2 f d) nchanged nchanged x { phys_addr exit } nin nin x { phys_addr value } }
++ *   [DCC2: | the switch events] */
+ #include <pthread.h>
+ #ifndef PP_CALLREC_NOSRC     /* set by the diffcheck reference build, which links no hand adapters */
+ int pp_hand_source(const PPPortInfo *info, const char **src, const void **pc) __attribute__((weak));   /* hand_adapters.c, when linked */
+@@ -416,17 +438,39 @@
+     PPArg args[PP_MAXARGS]; pthread_t th;
+     u8 *bm; CRTouch *t; u32 nt, cap;
+     CRChild *kid; u32 nk, kcap;
++    u32 child_os;                   /* switch points passed inside the open direct child (a target frame) */
++    u8 *fbm; CRTouch *ft; u32 nft, fcap;   /* the words other threads touched while this frame's thread waited, with their value at the first touch */
++    u32 *ev; u32 nev, evlen, evcap; /* the switch events: nev records of { child, ordinal, address, n, n x { phys, value } } in evlen words */
++    u32 sw_addr;                    /* the switch point the frame's thread waits in */
+ } CRFrame;
+ int pp_cr_active;
+-static CRFrame cr_f[CR_MAXF]; static int cr_nf, cr_depth;
++typedef struct { pthread_t th; CRFrame f[CR_MAXF]; int nf, depth, os_depth; } CRThread;
++#define CR_MAXT 32
++static CRThread cr_thr[CR_MAXT]; static int cr_nthr;
++static pthread_mutex_t cr_thr_mu = PTHREAD_MUTEX_INITIALIZER;
++static __thread CRThread *cr_me_;
++static int cr_nopen;                /* frames open over all threads (pp_cr_active) */
++static CRThread *cr_me(void)
++{
++    if (!cr_me_) {
++        pthread_mutex_lock(&cr_thr_mu);
++        if (cr_nthr == CR_MAXT) { fprintf(stderr, "PP_CALLREC: more than %d threads\n", CR_MAXT); abort(); }
++        cr_me_ = &cr_thr[cr_nthr]; cr_me_->th = pthread_self(); cr_nthr++;
++        pthread_mutex_unlock(&cr_thr_mu);
++    }
++    return cr_me_;
++}
++#define cr_f (cr_me()->f)
++#define cr_nf (cr_me()->nf)
++#define cr_depth (cr_me()->depth)
+ static int cr_init, cr_on; static const char *cr_dir; static u32 cr_max = 16, cr_maxw = 65536;
+ static u32 *cr_only; static int cr_nonly;
+ typedef struct { u32 addr, n, rec; } CRCount;
+ static CRCount *cr_cnt; static u32 cr_ccap = 1u << 13, cr_cused;
+-static long cr_tainted, cr_dropped, cr_written;
++static long cr_tainted, cr_dropped, cr_written, cr_evrecs;
+ static void cr_summary(void)
+ {
+-    if (cr_on) fprintf(stderr, "PP_CALLREC: %ld records written, %ld tainted (other thread), %ld dropped (too many words)\n", cr_written, cr_tainted, cr_dropped);
++    if (cr_on) fprintf(stderr, "PP_CALLREC: %ld records written (%ld with switch events), %ld tainted (other thread), %ld dropped (too many words)\n", cr_written, cr_evrecs, cr_tainted, cr_dropped);
+ }
+ static void cr_setup(void)
+ {
+@@ -470,11 +514,28 @@
+     u32 p = a & 0x1FFFFFFFu;
+     if (p + n > PP_MEM_SIZE || p + n < p) return;
+     u32 w0 = p >> 2, w1 = (p + n - 1) >> 2;
+-    pthread_t me = pthread_self();
++    CRThread *me = cr_me();
++    for (int t = 0; t < cr_nthr; t++) {       /* the frames of the threads that wait in a switch point: the other threads' touches */
++        CRThread *o = &cr_thr[t];
++        if (o == me) continue;
++        for (int k = 0; k < o->nf; k++) {
++            CRFrame *f = &o->f[k];
++            if (f->tainted) continue;
++            if (!o->os_depth) { f->tainted = 1; continue; }
++            if (!f->target) continue;
++            if (!f->fbm) f->fbm = calloc(CR_NW / 8 + 1, 1);
++            for (u32 w = w0; w <= w1; w++) {
++                if (f->fbm[w >> 3] & (1u << (w & 7))) continue;
++                f->fbm[w >> 3] |= (u8)(1u << (w & 7));
++                if (f->nft == f->fcap) { f->fcap = f->fcap ? f->fcap * 2 : 1024; f->ft = realloc(f->ft, (size_t)f->fcap * sizeof *f->ft); }
++                f->ft[f->nft].w = w; f->ft[f->nft++].ent = cr_word(w);
++                if (f->nft > cr_maxw) { f->tainted = 2; break; }
++            }
++        }
++    }
+     for (int k = 0; k < cr_nf; k++) {
+         CRFrame *f = &cr_f[k];
+         if (f->tainted) continue;
+-        if (!pthread_equal(f->th, me)) { f->tainted = 1; continue; }
+         if (w1 - w0 >= cr_maxw) { f->tainted = 2; continue; }
+         for (u32 w = w0; w <= w1; w++) {
+             if (f->bm[w >> 3] & (1u << (w & 7))) continue;
+@@ -501,17 +562,63 @@
+     if (!f->bm) f->bm = calloc(CR_NW / 8 + 1, 1);
+     f->addr = addr; f->p = p; f->nargs = nargs; f->target = sel; f->child = parent_target; f->tainted = 0; f->depth = cr_depth;
+     f->retk = p ? p->ret : 'i'; f->entry_sp = pp_sp; f->th = pthread_self(); f->nt = 0; f->nk = 0;
++    f->child_os = 0; f->nft = 0; f->nev = 0; f->evlen = 0;
++    if (parent_target) cr_f[cr_nf - 1].child_os = 0;
+     memcpy(f->args, args, sizeof(PPArg) * (size_t)(nargs < PP_MAXARGS ? nargs : PP_MAXARGS));
+-    cr_nf++; pp_cr_active = 1;
++    cr_nf++; cr_nopen++; pp_cr_active = 1;
+     cr_depth++;
+     return 1;
+ }
++/* a switch point: osRecvMesg 80007270, osJamMesg 80007440, osSendMesg 800075E0, osStartThread 80007080, osSetThreadPri 80008380, osStopThread 8000BD90,
++ * osDestroyThread 8000FBA0, osYieldThread 80010110, a busy-wait (PP_CR_SPIN) */
++static int cr_is_switch(u32 a)
++{
++    return a == 0x80007270u || a == 0x80007440u || a == 0x800075E0u || a == 0x80007080u || a == 0x80008380u || a == 0x8000BD90u || a == 0x8000FBA0u
++        || a == 0x80010110u || a == PP_CR_SPIN;
++}
++static int pp_cr_os_enter(u32 addr)
++{
++    if (!cr_on || !cr_is_switch(addr)) return 0;
++    CRThread *me = cr_me();
++    if (me->os_depth++ == 0)
++        for (int k = 0; k < me->nf; k++) {
++            CRFrame *f = &me->f[k];
++            if (f->target) { f->child_os++; f->sw_addr = addr; }
++        }
++    return 1;
++}
++static void cr_ev_put(CRFrame *f, u32 v)
++{
++    if (f->evlen == f->evcap) { f->evcap = f->evcap ? f->evcap * 2 : 256; f->ev = realloc(f->ev, (size_t)f->evcap * 4); }
++    f->ev[f->evlen++] = v;
++}
++/* the thread has the baton again: the noted words the other threads changed are the switch event of each open target */
++static void pp_cr_os_leave(int on)
++{
++    if (!on) return;
++    CRThread *me = cr_me();
++    if (--me->os_depth) return;
++    for (int k = 0; k < me->nf; k++) {
++        CRFrame *f = &me->f[k];
++        if (!f->target || !f->nft) continue;
++        u32 at = f->evlen, n = 0;
++        cr_ev_put(f, f->nk); cr_ev_put(f, f->child_os); cr_ev_put(f, f->sw_addr); cr_ev_put(f, 0);
++        for (u32 j = 0; j < f->nft; j++) {
++            u32 w = f->ft[j].w, now = cr_word(w);
++            f->fbm[w >> 3] = 0;
++            if (now == f->ft[j].ent) continue;
++            cr_ev_put(f, w << 2); cr_ev_put(f, now); n++;
++        }
++        f->nft = 0;
++        if (n) { f->ev[at + 3] = n; f->nev++; } else f->evlen = at;
++    }
++}
+ static int pp_cr_enter(const PPPortInfo *p, const PPArg *args, int nargs) { return cr_enter(p->addr, p, args, nargs); }
+ static int pp_cr_enter_stub(u32 addr, int nargs, const PPArg *args) { return cr_enter(addr, NULL, args, nargs); }
+ static void pp_cr_reset(void)
+ {
+     for (int i = 0; i < cr_nf; i++) { CRFrame *f = &cr_f[i]; for (u32 j = 0; j < f->nt; j++) f->bm[f->t[j].w >> 3] = 0; f->nt = 0; }
+-    cr_nf = 0; cr_depth = 0; pp_cr_active = 0;
++    cr_nopen -= cr_nf; cr_nf = 0; cr_depth = 0; if (cr_nopen <= 0) { cr_nopen = 0; pp_cr_active = 0; }
+ }
+ static int cr_keep(const CRFrame *f, u32 w)
+ {   /* the port's own shadow-stack frame (below the entry sp) is an implementation detail of the port */
+@@ -543,8 +650,17 @@
+     cr_depth--;
+     if (!pushed) return;
+     CRFrame *f = &cr_f[--cr_nf];
+-    if (!cr_nf) pp_cr_active = 0;
+-    if (f->tainted) { if (f->target) { if (f->tainted == 1) cr_tainted++; else cr_dropped++; } }
++    if (!--cr_nopen) pp_cr_active = 0;
++    if (f->fbm) for (u32 j = 0; j < f->nft; j++) f->fbm[f->ft[j].w >> 3] = 0;
++    f->nft = 0;
++    if (f->tainted) {
++        if (f->target) {
++            if (f->tainted == 1) cr_tainted++; else cr_dropped++;
++            char dp[1024]; snprintf(dp, sizeof dp, "%s/drops.tsv", cr_dir);
++            FILE *d = fopen(dp, "a");
++            if (d) { fprintf(d, "%08X\t%s\n", f->addr, f->tainted == 1 ? "other-thread" : "too-many-words"); fclose(d); }
++        }
++    }
+     else if (f->child) {
+         /* a direct child of a target frame: log it there */
+         CRFrame *par = &cr_f[cr_nf - 1];
+@@ -564,7 +680,7 @@
+         snprintf(path, sizeof path, "%s/%08X.dcc", cr_dir, f->addr);
+         FILE *o = fopen(path, "ab");
+         if (o) {
+-            u32 hdr[5] = { 0x31434344u, f->addr, seq++, f->entry_sp, (u32)f->nargs }, rk = (u32)(unsigned char)f->retk | (u32)(unsigned char)(f->p ? f->p->origin : 's') << 8, nw = 0;
++            u32 hdr[5] = { f->nev ? 0x32434344u : 0x31434344u, f->addr, seq++, f->entry_sp, (u32)f->nargs }, rk = (u32)(unsigned char)f->retk | (u32)(unsigned char)(f->p ? f->p->origin : 's') << 8, nw = 0;
+             nw = f->nt;
+             const char *hs = NULL; const void *hpc = NULL;
+             if (f->p && pp_hand_source) pp_hand_source(f->p, &hs, &hpc);       /* the file whose adapter table registered a hand port */
+@@ -583,6 +699,7 @@
+                 fwrite(&c->nchanged, 4, 1, o); fwrite(c->chg, 8, c->nchanged, o);
+                 fwrite(&c->nin, 4, 1, o); fwrite(c->in, 8, c->nin, o);
+             }
++            if (f->nev) { fwrite(&f->nev, 4, 1, o); fwrite(f->ev, 4, f->evlen, o); cr_evrecs++; }
+             fclose(o); cr_written++;
+         }
+     }
+@@ -598,7 +715,7 @@
+ void pp_cr_park_finish(void)
+ {
+     while (cr_nf > 1) {
+-        CRFrame *f = &cr_f[--cr_nf];
++        CRFrame *f = &cr_f[--cr_nf]; cr_nopen--;
+         for (u32 j = 0; j < f->nt; j++) f->bm[f->t[j].w >> 3] = 0;
+         f->nt = 0; f->nk = 0;
+     }

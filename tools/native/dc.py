@@ -107,6 +107,27 @@ def fn_def(path, name, text=None):
     return bool(re.search(r'(?m)^(?!static)[A-Za-z_][\w \t\*]*[ \t\*](?:nat_|pp_)?%s\([^;{}]*\)\s*\{' % re.escape(name), text))
 
 
+def e_table_entry(tree, addr, files=()):
+    """a port of a boot table macro: a file of the boot lane lists it as `E(name, 0xADDR, "sig", 'r', handler)` under
+    `#define E(nm, ...) static const PPPortInfo <prefix>##nm = ...` (boot/boot_libultra.c bl_, boot/boot_os.c bi_): (symbol, file) or None.
+    The entry is static: the glue unit includes the file and reaches it by symbol."""
+    cand = list(files) + sorted(glob.glob(os.path.join(tree, 'boot', '*.c')))
+    seen = set()
+    for f in cand:
+        if f in seen or not os.path.exists(f) or f.endswith('_adapters.c'):
+            continue
+        seen.add(f)
+        try:
+            text = open(f, errors='replace').read()
+        except OSError:
+            continue
+        dm = re.search(r'(?m)^#define E\(nm,[^)]*\)\s*static const PPPortInfo (\w*)##nm', text)
+        em = re.search(r'(?m)^E\(\s*(\w+)\s*,\s*0x%08X[uU]?\s*,' % addr, text)
+        if dm and em:
+            return dm.group(1) + em.group(1), f
+    return None
+
+
 def entry_symbol(t):
     """the C symbol the harness starts the function under test from: the registry entry of a target that still has one (`pp_info_<name>`, whose thunk
     takes PPArg arguments: a hand port of an adapter lane, an unconverted port of the reference tree), else the entry generated from the function's own
@@ -217,6 +238,13 @@ class Index(AddressIndex):
                 # pp_info_<name> for this address)
                 own = [f for f in files if not f.endswith('_adapters.c') and os.path.exists(f) and (fn_def(f, name) or info_def(f, addr))]
                 if not own:
+                    # the boot table of the reference tree (game/boot/boot_adapters.c) defines its entries with `E(name, 0xADDR, "sig", 'r', thunk)`:
+                    # `static const PPPortInfo hb_<name>`, reached by symbol from the glue unit that includes the table, like any static entry
+                    tab = os.path.join(self.tree, re.sub(r'^game/', '', hand_src.split()[0]))
+                    em = re.search(r'^E\(\s*(\w+)\s*,\s*0x%08X[uU]?\s*,' % addr, open(tab, errors='replace').read(), re.M) if os.path.exists(tab) else None
+                    if em:
+                        t.origin, t.src, t.info, t.static_inc = 'h', tab, 'hb_' + em.group(1), tab
+                        return t
                     raise NoSource('0x%08X (%s): the recording ran the hand port registered by %s, a built-in table, and no source file of %s defines the C function %s or a registry entry (PPPortInfo, static or not) for the address' % (addr, name, hand_src, self.tree, name))
                 files = own
             else:
@@ -242,6 +270,10 @@ class Index(AddressIndex):
                 t.adapter = ad[0]
                 t.key = re.sub(r'_adapters\.c$', '', os.path.basename(ad[0]))
         if not t.src and not t.adapter:
+            em_ = e_table_entry(self.tree, addr)
+            if em_:         # a port of a boot table macro with no ROM header line of its own (boot_os.c: __osSiRawStartDma)
+                t.origin, t.src, t.info, t.static_inc = 'h', em_[1], em_[0], em_[1]
+                return t
             raise NoSource('no source implements 0x%08X (%s) in %s' % (addr, name, self.tree))
         if t.origin == 'h' and not t.adapter and t.src and os.path.exists(t.src):
             # a converted hand port keeps its registry entry (pp_info_<name>, thunk) in its own file: the adapter table of its
@@ -273,6 +305,10 @@ class Index(AddressIndex):
                     if hm:
                         t.info, t.static_inc = 'hi_' + hm.group(1), tp
                         break
+        if t.origin == 'h' and not t.adapter and not t.info:
+            em_ = e_table_entry(self.tree, addr, [t.src] if t.src else [])
+            if em_:         # a port of a boot table macro (boot_libultra.c `E(osContInit, ...)`)
+                t.info, t.static_inc = em_
         if t.origin == 'h' and not t.adapter and not t.info:
             raise NoSource('0x%08X (%s): a hand port with no *_adapters.c file (registered by a built-in table: boot_adapters.c, hand_adapters.c); the harness has no registry entry for it' % (addr, name))
         if t.src and t.origin != 'h':
@@ -414,8 +450,10 @@ class Build:
                 if '#include "dc_thunk.h"' not in L:
                     L.append('#include "dc_thunk.h"')
                 L.append(self.checked_thunk(t)); reg.append('&%s' % ent)
-            elif t.static_inc:      # a static entry: the file is part of this unit (exe() does not compile it again)
-                L.append('#include "%s"' % t.static_inc); reg.append('&%s' % ent)
+            elif t.static_inc:      # a static entry: the file is part of this unit (exe() does not compile it again), once for all its entries
+                if '#include "%s"' % t.static_inc not in L:
+                    L.append('#include "%s"' % t.static_inc)
+                reg.append('&%s' % ent)
             elif ent:
                 L.append('extern const PPPortInfo %s;' % ent); reg.append('&%s' % ent)
             elif t.key and t.key not in keys:
@@ -895,7 +933,7 @@ def recorded_callees(files):
                         if len(h) < 20:
                             break
                         magic, addr, seq, sp, nargs = struct.unpack('<5I', h)
-                        if magic != 0x31434344:
+                        if magic not in (0x31434344, 0x32434344):     # DCC1, DCC2 (with switch events)
                             break
                         u32(); sl, = u32()
                         f.seek((sl + 3) & ~3, 1)
@@ -912,6 +950,11 @@ def recorded_callees(files):
                             f.seek(8 * nin, 1)
                             if ca not in got:
                                 got.append(ca)
+                        if magic == 0x32434344:
+                            nev, = u32()
+                            for _ in range(nev):
+                                _c, _o, _s, n = u32(4)
+                                f.seek(8 * n, 1)
                 except EOFError:
                     pass
             _REC_CACHE[key] = got
@@ -980,7 +1023,8 @@ def _ref_tree_locked(a):
     os.makedirs(base, exist_ok=True)
     lf = open(os.path.join(base, '.ref-%s.lock' % full[:10]), 'w')
     fcntl.flock(lf, fcntl.LOCK_EX)
-    if not os.path.exists(os.path.join(d, 'game/runtime/pp_rt.h')) or not os.path.exists(stamp) \
+    want = 'recorder commits: %s\n%s' % (' '.join(RECORDER_COMMITS), recorder_patches_id())
+    if not os.path.exists(os.path.join(d, 'game/runtime/pp_rt.h')) or not os.path.exists(stamp) or open(stamp).read() != want \
             or not os.path.isfile(os.path.join(d, 'tools/playable/run.c')):
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d, exist_ok=True)
@@ -988,6 +1032,7 @@ def _ref_tree_locked(a):
         if r.returncode:
             die('git archive %s failed: %s' % (rev, r.stderr))
         add_recorder(d)
+        add_recorder_patches(d)
         # the stand-in root of the reference: HEAD's tools/ with the reference revision's own tools/playable/run and run.c (the runner build is
         # a script of tools/playable: the list of game files it links; HEAD's names boot_pfs_rom.c, nat_platform.c, nat_hw.c that the reference
         # tree lacks), as tools/refactor/gram.py does for its base revision
@@ -997,7 +1042,7 @@ def _ref_tree_locked(a):
         os.symlink(os.path.join(ROOT, 'tools'), os.path.join(d, 'tools'))
         import gram
         gram.base_tools(full, d)
-        open(stamp, 'w').write('recorder commits: %s\n' % ' '.join(RECORDER_COMMITS))
+        open(stamp, 'w').write(want)
     runner_callrec(os.path.join(d, 'tools/playable/run'))
     lf.close()
     return os.path.join(d, 'game')
@@ -1034,6 +1079,28 @@ RECORDER_COMMITS = ['e8b04ec7', 'f99c704a', 'e1d1db87']
 RECORDER_PATHS = {'e8b04ec7': ['game/runtime'], 'f99c704a': ['game/runtime/pp_registry.c'], 'e1d1db87': ['game/core/core.c']}
 
 
+# Changes of the recorder made after it was in the reference revision: patches of the exported reference tree (tools/native/recorder/*.patch, applied in name
+# order). switch_events.patch: per-thread frame stacks, and the other threads' writes at the switch points as switch events of the record ('DCC2') instead of
+# dropping the call (pp_registry.c's comment).
+RECORDER_PATCH_DIR = os.path.join(HERE, 'recorder')
+
+
+def recorder_patches():
+    return sorted(glob.glob(os.path.join(RECORDER_PATCH_DIR, '*.patch')))
+
+
+def recorder_patches_id():
+    import hashlib
+    return 'recorder patches: %s\n' % ' '.join('%s:%s' % (os.path.basename(f), hashlib.sha256(open(f, 'rb').read()).hexdigest()[:12]) for f in recorder_patches())
+
+
+def add_recorder_patches(d):
+    for f in recorder_patches():
+        r = subprocess.run(['patch', '-p1', '--no-backup-if-mismatch', '-s', '-i', f], text=True, cwd=d, capture_output=True)
+        if r.returncode:
+            die('applying recorder patch %s to the reference tree failed:\n%s' % (f, (r.stdout + r.stderr)[-1500:]))
+
+
 def add_recorder(d):
     """make the exported reference tree at `d` a recording tree; a tree whose pp_registry.c already mentions PP_CALLREC is left as it is"""
     reg = os.path.join(d, 'game/runtime/pp_registry.c')
@@ -1059,6 +1126,8 @@ def perturb(a, t, tree):
     ra.extra = os.environ.get('DC_REF_EXTRA', '').split()      # files the reference build needs besides its own sources (shim objects of a tree without --lib)
     ra.cflags = (a.cflags + ' -DPP_CALLREC=1 -DPP_CALLREC_NOSRC=1').strip()
     files = case_files(a.cases, t.addr, perturbed=False)
+    if t.addr in dead_functions():
+        return
     if not files:                 # nothing recorded: nothing to vary (the check that follows reports NOCASES for it)
         print('PERT  %-34s 0x%08X  skipped: no recorded calls to vary' % (t.name, t.addr))
         return
@@ -1087,8 +1156,19 @@ def perturb(a, t, tree):
     # DC_REF_REAL_CALLEES=1 (tools/native/targeted/seed_cases.py): the reference runs every callee for real (harness/dc_main.c ref_real_call). The port of
     # every callee the cases log is linked; a run that reports a call with no port linked (`REFREAL-MISSING`: a callee the log does not name, or one a
     # real callee makes) gets that port too, and runs again. A callee with no reference port at all is answered from the seed's log (DC_REF_LOG_ANSWER).
-    real = bool(os.environ.get('DC_REF_REAL_CALLEES'))
+    # `dc-ref-real:` in the header of a target does the same for its perturbed variants: a callee the native code runs for real (a sound command the menu
+    # sounds post through snd_play) reads the words a variant changes, which an answered callee would not read.
+    real = bool(os.environ.get('DC_REF_REAL_CALLEES')) or t.addr in REF_REAL
     calls, logans, env = [], [], dict(os.environ)
+    if real:
+        env['DC_REF_REAL_CALLEES'] = '1'
+        # the OS functions the reference game runs as no-ops (the t_nop rows of its boot/boot_os.c table): a real callee's call of one does nothing (dc_main.c DC_REF_NOP)
+        try:
+            nops = re.findall(r'^E\(\w+,\s*0x([0-9A-Fa-f]{8})u?,[^\n]*t_nop\)', open(os.path.join(rt, 'boot/boot_os.c'), errors='replace').read(), re.M)
+        except OSError:
+            nops = []
+        if nops:
+            env['DC_REF_NOP'] = ','.join(nops)
     if real:
         for x in recorded_callees(files):
             add_real_callee(ridx, x, rtgt, calls, logans, itg + dts)
@@ -1160,6 +1240,7 @@ def add_real_callee(ridx, addr, rtgt, calls, logans, have):
 
 
 HDR = {}
+REF_REAL = set()    # `dc-ref-real:` (dc_headers.tsv): the perturbed variants of the target are made with the callees running for real in the reference too
 UNWRAPPED = {}      # target ROM address -> recorded callee addresses the harness could not wrap (left out of the call comparison)
 _OWN = {}
 
@@ -1339,7 +1420,27 @@ def with_sources(tree, src):
     return out
 
 
+_DEAD = None
+
+
+def dead_functions():
+    """tools/native/dead_functions.tsv: ROM address -> the evidence that the game never calls the function"""
+    global _DEAD
+    if _DEAD is None:
+        _DEAD = {}
+        try:
+            for l in open(os.path.join(HERE, 'dead_functions.tsv'), errors='replace'):
+                p = l.rstrip('\n').split('\t')
+                if len(p) >= 3 and not l.startswith('#'):
+                    _DEAD[int(p[1], 16)] = p[2]
+        except OSError:
+            pass
+    return _DEAD
+
+
 def check_one(a, tree, t):
+    if t.addr in dead_functions():
+        return dict(fn=t.name, addr=t.addr, status='DEAD', msg='unreachable in the game (tools/native/dead_functions.tsv): no case is replayed')
     try:
         t = retarget(a, tree, t)
     except NoSource as e:
@@ -1385,6 +1486,8 @@ def show(results, a):
         elif st == 'NOSRC':
             bad += 1
             print('NOSRC %-33s 0x%08X  %s' % (r['fn'], r['addr'], r.get('msg', '')))
+        elif st == 'DEAD':
+            print('DEAD  %-34s 0x%08X  %s' % (r['fn'], r['addr'], r['msg']))
         elif st == 'NOCASES':
             bad += 1
             print('NOCASES %-32s 0x%08X  %s' % (r['fn'], r['addr'], r.get('msg', 'the recordings hold no usable call')))
@@ -1645,6 +1748,8 @@ def main():
         die('--src applies to one function')
     for t in targets:
         HDR[t.addr] = hdr_flags(([t.src] if t.src else []) + own_srcs(tree, t.addr) + [os.path.abspath(x) for x in a.src], t.addr)
+        if t.src and 'dc-ref-real:' in header_directives(t.src):
+            REF_REAL.add(t.addr)
     if a.perturb:
         def perturb_safe(t):
             try:

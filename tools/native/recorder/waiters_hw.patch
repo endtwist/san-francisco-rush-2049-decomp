@@ -1,0 +1,171 @@
+--- a/game/boot/boot_os.c	2026-11-26 13:16:59
++++ b/game/boot/boot_os.c	2026-11-26 13:37:15
+@@ -165,10 +165,13 @@
+     pp_cur_port = t->port; pp_cur_entry_sp = t->entry_sp;
+ }
+ 
++int pp_cr_hw(int enter) __attribute__((weak));
+ static void mirror_state(BootThread *t, int st)
+ {
++    int cr_hw = pp_cr_hw ? pp_cr_hw(1) : 0;
+     t->state = st;
+     if (st != T_DEAD && t->addr) pp_st_u16(t->addr + 0x10, (u16)st);
++    if (cr_hw) pp_cr_hw(0);
+ }
+ 
+ static BootThread *highest_runnable(void)
+@@ -194,7 +197,7 @@
+     save_rt(me);
+     g_cur = next;
+     mirror_state(next, T_RUNNING);
+-    if (next->addr) ST(g___osRunningThread, next->addr);
++    if (next->addr) { int cr_hw = pp_cr_hw ? pp_cr_hw(1) : 0; ST(g___osRunningThread, next->addr); if (cr_hw) pp_cr_hw(0); }
+     if (g_cfg && g_cfg->verbose)
+         fprintf(stderr, "[boot] field %u: %s -> %s\n", g_field, tname(me), tname(next));
+     if (!next->host_started) {
+@@ -280,7 +283,32 @@
+     reschedule();
+ }
+ 
++int pp_cr_switch_enter(u32 addr) __attribute__((weak));     /* the call recorder (pp_registry.c) */
++void pp_cr_switch_leave(int on) __attribute__((weak));
++static s32 k_recv_(u32 mq, u32 msgp, s32 flag);
++static s32 k_send_(u32 mq, u32 msg, s32 flag, int jam);
++static void k_start_thread_(u32 t);
+ static s32 k_recv(u32 mq, u32 msgp, s32 flag)
++{
++    int cr = pp_cr_switch_enter ? pp_cr_switch_enter(0x80007270u) : 0;
++    s32 rc = k_recv_(mq, msgp, flag);
++    if (cr) pp_cr_switch_leave(cr);
++    return rc;
++}
++static s32 k_send(u32 mq, u32 msg, s32 flag, int jam)
++{
++    int cr = pp_cr_switch_enter ? pp_cr_switch_enter(jam ? 0x80007440u : 0x800075E0u) : 0;
++    s32 rc = k_send_(mq, msg, flag, jam);
++    if (cr) pp_cr_switch_leave(cr);
++    return rc;
++}
++static void k_start_thread(u32 t)
++{
++    int cr = pp_cr_switch_enter ? pp_cr_switch_enter(0x80007080u) : 0;
++    k_start_thread_(t);
++    if (cr) pp_cr_switch_leave(cr);
++}
++static s32 k_recv_(u32 mq, u32 msgp, s32 flag)
+ {
+     while (pp_ld_s32(mq + MQ_VALID) == 0) {
+         if (flag == 0) return -1;
+@@ -291,7 +319,7 @@
+     return 0;
+ }
+ 
+-static s32 k_send(u32 mq, u32 msg, s32 flag, int jam)
++static s32 k_send_(u32 mq, u32 msg, s32 flag, int jam)
+ {
+     while (!(pp_ld_s32(mq + MQ_VALID) < pp_ld_s32(mq + MQ_COUNT))) {
+         if (flag == 0) return -1;
+@@ -320,8 +348,22 @@
+ 
+ /* deliver the next hardware event; called with the baton held by the idle
+  * thread or a spinning thread. Afterwards a woken higher-priority thread runs. */
++int pp_cr_hw(int enter) __attribute__((weak));    /* the call recorder (pp_registry.c): hardware time's and the scheduler's writes are no thread's */
++/* the call recorder: the queue the thread whose OSThread state word is at physical address phys waits on (receive), -1 when no thread record is there */
++int boot_os_thread_wait(u32 phys, u32 *queue)
++{
++    for (int i = 0; i < g_nt; i++) {
++        const BootThread *t = &g_t[i];
++        if (!t->addr || ((t->addr & 0x1FFFFFFFu) + 0x10u) != phys) continue;
++        *queue = t->state == T_WAITING && !t->wait_send ? t->wait_q : 0;
++        return t->state == T_WAITING && !t->wait_send;
++    }
++    return -1;
++}
++
+ static void hw_step(void)
+ {
++    int cr_hw = pp_cr_hw ? pp_cr_hw(1) : 0;
+     if (g_sp_pending) {
+         g_sp_pending = 0;
+         if (g_sp_type == 1) g_dp_pending = 1;
+@@ -351,6 +393,7 @@
+             vi_retrace();
+         }
+     }
++    if (cr_hw) pp_cr_hw(0);
+     if (g_stop) {
+         /* park the machine: wake boot_run; this thread keeps the baton forever */
+         pthread_cond_broadcast(&g_done_cv);
+@@ -487,7 +530,7 @@
+         fprintf(stderr, "[boot] osCreateThread %s entry 0x%08X arg 0x%08X\n", tname(b), entry, arg);
+ }
+ 
+-static void k_start_thread(u32 t)
++static void k_start_thread_(u32 t)
+ {
+     BootThread *b = find_thread(t);
+     if (!b) gc_fatal("boot: osStartThread on unknown thread 0x%08X", t);
+@@ -514,7 +557,12 @@
+     }
+ }
+ 
+-static void k_set_pri(u32 t, s32 pri) { k_set_pri_x(t, pri, 1); }
++static void k_set_pri(u32 t, s32 pri)
++{
++    int cr = pp_cr_switch_enter ? pp_cr_switch_enter(0x80008380u) : 0;
++    k_set_pri_x(t, pri, 1);
++    if (cr) pp_cr_switch_leave(cr);
++}
+ /* tools/sbs: the scheduling priority of thread t (0: the running one) changes host-side only (the OSThread
+  * priority word in RDRAM keeps the game's value, also while another thread runs) */
+ void boot_os_set_host_pri(u32 t, s32 pri) { k_set_pri_x(t, pri, 0); }
+--- a/game/runtime/pp_registry.c	2026-11-26 13:16:59
++++ b/game/runtime/pp_registry.c	2026-11-26 13:30:44
+@@ -448,10 +448,27 @@
+ #define CR_MAXT 32
+ static CRThread cr_thr[CR_MAXT]; static int cr_nthr;
+ static pthread_mutex_t cr_thr_mu = PTHREAD_MUTEX_INITIALIZER;
+-static __thread CRThread *cr_me_;
+ static int cr_nopen;                /* frames open over all threads (pp_cr_active) */
++/* hardware time (boot_os.c hw_step: an RSP / RDP / SI completion, the AI buffer end, the timer, the VI retrace) and the scheduler's bookkeeping (the state
++ * words of the threads the baton passes between, __osRunningThread) run on whichever thread holds the baton, inside a switch point: their writes (the event
++ * messages posted to their queues, the VI manager's counters, a thread record going from waiting to running) are no work of that thread's open calls. While
++ * they run, the touches belong to a thread of their own (cr_hw_thr), so a call that waits in the switch point gets them as words of that switch event.
++ * pp_cr_hw(1) returns whether it took effect (only inside a switch point of the calling thread, or nested); pass a 1 back with pp_cr_hw(0). */
++static CRThread cr_hw_thr;
++static __thread int cr_in_hw;
++static __thread CRThread *cr_me_;
++int pp_cr_hw(int enter)
++{
++    if (!enter) { cr_in_hw--; return 0; }
++    if (cr_in_hw || (cr_me_ && cr_me_->os_depth > 0)) { cr_in_hw++; return 1; }
++    return 0;
++}
++/* boot_os.c: the queue the thread whose state word is at physical address `phys` waits on (1), not waiting (0), no thread record there (-1) */
++int boot_os_thread_wait(u32 phys, u32 *queue) __attribute__((weak));
++#define CR_WAIT_WORD 0x1F000000u       /* a pseudo word of a switch event: (CR_WAIT_WORD | the thread record's physical address) = the queue it waits on, 0 none */
+ static CRThread *cr_me(void)
+ {
++    if (cr_in_hw) return &cr_hw_thr;
+     if (!cr_me_) {
+         pthread_mutex_lock(&cr_thr_mu);
+         if (cr_nthr == CR_MAXT) { fprintf(stderr, "PP_CALLREC: more than %d threads\n", CR_MAXT); abort(); }
+@@ -608,11 +625,18 @@
+             f->fbm[w >> 3] = 0;
+             if (now == f->ft[j].ent) continue;
+             cr_ev_put(f, w << 2); cr_ev_put(f, now); n++;
++            u32 q;
++            int wt = boot_os_thread_wait ? boot_os_thread_wait(w << 2, &q) : -1;
++            if (wt >= 0) { cr_ev_put(f, CR_WAIT_WORD | ((w << 2) - 0x10u)); cr_ev_put(f, wt ? q : 0); n++; }   /* a thread record's state changed: what it waits on (host-side) */
+         }
+         f->nft = 0;
+         if (n) { f->ev[at + 3] = n; f->nev++; } else f->evlen = at;
+     }
+ }
++/* the kernel's own send, receive and start (boot_os.c k_send / k_recv / k_start_thread) are switch points also where a shim calls them directly, not through
++ * the registry (osPiStartDma's completion message, osCreateViManager's start of the VI thread): the baton can leave the thread there */
++int pp_cr_switch_enter(u32 addr) { return pp_cr_os_enter(addr); }
++void pp_cr_switch_leave(int on) { pp_cr_os_leave(on); }
+ static int pp_cr_enter(const PPPortInfo *p, const PPArg *args, int nargs) { return cr_enter(p->addr, p, args, nargs); }
+ static int pp_cr_enter_stub(u32 addr, int nargs, const PPArg *args) { return cr_enter(addr, NULL, args, nargs); }
+ static void pp_cr_reset(void)

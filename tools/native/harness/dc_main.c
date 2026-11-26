@@ -50,9 +50,13 @@ extern char pp_fault_msg[200];
 
 typedef struct { u32 k; u64 bits; } DArg;
 typedef struct { u32 addr, nargs; DArg a[PP_MAXARGS]; u32 ri, ri2, rf; u64 rd; u32 nchg; u32 *chg; u32 nin; u32 *in; } DChild;
+/* a switch event of the recording (a 'DCC2' record: game/runtime/pp_registry.c of the recorder): the words other threads wrote while the call's thread waited
+ * in switch point `ordinal` (1, 2, ...) of direct child `child` (osRecvMesg / osSendMesg / ... or a busy-wait, address `sw`) */
+typedef struct { u32 child, ordinal, sw, n; u32 *w; int applied; } DEvent;
 typedef struct {
     u32 addr, seq, entry_sp, nargs, retk; DArg a[PP_MAXARGS]; u32 ri, ri2, rf; u64 rd;
     u32 nw; u32 *w; u32 nk; DChild *kid; const char *file; int idx; u64 hash;
+    u32 nev; DEvent *ev;
 } DCase;
 
 static DCase *g_cases; static int g_ncases, g_capcases;
@@ -85,7 +89,7 @@ static int load_file(const char *path, u32 want)
     for (;;) {
         u32 hdr[5];
         if (fread(hdr, 4, 5, f) != 5) break;
-        if (hdr[0] != 0x31434344u) { fprintf(stderr, "dc: %s: bad record magic\n", path); fclose(f); return -1; }
+        if (hdr[0] != 0x31434344u && hdr[0] != 0x32434344u) { fprintf(stderr, "dc: %s: bad record magic\n", path); fclose(f); return -1; }
         DCase c; memset(&c, 0, sizeof c);
         c.addr = hdr[1]; c.seq = hdr[2]; c.entry_sp = hdr[3]; c.nargs = hdr[4]; c.file = path; c.idx = idx++;
         u32 sl = 0;
@@ -104,12 +108,23 @@ static int load_file(const char *path, u32 want)
             d->in = malloc((size_t)d->nin * 8 + 4);
             if (fread(d->in, 8, d->nin, f) != d->nin) goto trunc;
         }
+        if (hdr[0] == 0x32434344u) {
+            if (!rd32(f, &c.nev)) goto trunc;
+            c.ev = calloc(c.nev ? c.nev : 1, sizeof *c.ev);
+            for (u32 e = 0; e < c.nev; e++) {
+                DEvent *v = &c.ev[e];
+                if (!rd32(f, &v->child) || !rd32(f, &v->ordinal) || !rd32(f, &v->sw) || !rd32(f, &v->n)) goto trunc;
+                v->w = malloc((size_t)v->n * 8 + 4);
+                if (fread(v->w, 8, v->n, f) != v->n) goto trunc;
+            }
+        }
         if (c.addr != want) continue;      /* (a file holds one function; a mixed file is read anyway) */
         add_consts(&c);
         u64 h = 1469598103934665603ull;
         for (u32 i = 0; i < c.nargs; i++) { h = mix(h, c.a[i].k); h = mix(h, c.a[i].bits); }
         for (u32 i = 0; i < c.nw; i++) { h = mix(h, c.w[3 * i]); h = mix(h, c.w[3 * i + 1]); }
         for (u32 k = 0; k < c.nk; k++) { h = mix(h, c.kid[k].addr); h = mix(h, c.kid[k].ri); for (u32 i = 0; i < c.kid[k].nargs; i++) h = mix(h, c.kid[k].a[i].bits); }
+        for (u32 e = 0; e < c.nev; e++) { h = mix(h, c.ev[e].child); h = mix(h, c.ev[e].ordinal); for (u32 i = 0; i < 2 * c.ev[e].n; i++) h = mix(h, c.ev[e].w[i]); }
         c.hash = h;
         if (g_ncases == g_capcases) { g_capcases = g_capcases ? g_capcases * 2 : 64; g_cases = realloc(g_cases, (size_t)g_capcases * sizeof *g_cases); }
         g_cases[g_ncases++] = c;
@@ -313,6 +328,102 @@ static void apply_patch(const u32 *ph, const u32 *va, int n)
 }
 
 
+/* ---- switch events (a 'DCC2' record) ----------------------------------------------------------------------------------------------------------------
+ * The recording kept the words other threads wrote while the call's thread waited in a switch point (game/runtime/pp_registry.c of the recorder): event
+ * (c, j) belongs to the j-th switch point (osRecvMesg, osSendMesg, osJamMesg, osStartThread, osSetThreadPri, osStopThread, osDestroyThread, osYieldThread,
+ * a busy-wait) inside direct child c. The replay applies them at the same point on both sides: with the child's recorded words when the child is
+ * answered (it does not run), else when the running code passes that switch point (dc_switch_point: the harness's own OS calls and pp_spin; the native
+ * kernel's through nat_switch_hook). An event the run never reaches, or reaches in another switch function, fails the case. */
+static int g_callee_depth;
+static unsigned char *g_ev_done;
+static int g_in_call;           /* the function under test is running (the import, the preparation and the export make platform calls too) */
+static u32 g_sw_next;           /* the recorded call after the last one a switch call of the function itself matched */
+/* the events name the calls of the recording; with --inline the case the run compares has the inline calls left out: g_orig[k] is the recording's index of
+ * call k, g_rec_kid the recording's calls (those left out included) (a switch call of the native code matches the next one of its function) */
+static const u32 *g_orig; static const DChild *g_rec_kid; static u32 g_rec_nk, g_inl_next;
+static u32 orig_of(u32 k) { return g_orig ? g_orig[k] : k; }
+static int g_ev_child = -1;
+static u32 g_ev_ord;
+/* the reference of a perturbed variant with real callees (DC_REF_REAL_CALLEES, dc-ref-real:): its callee depth is g_real_depth, not g_callee_depth, and its
+ * calls do not walk the recorded log; g_ref_child is the recording's index of the direct callee now running for real (ref_real_call), so a switch point
+ * inside it takes that callee's events, as the native run does at depth 1 */
+static int g_ref_real, g_real_depth;
+static u32 g_ref_child = 0xFFFFFFFFu, g_ref_next;
+static void ev_reset(const DCase *c)
+{
+    free(g_ev_done);
+    g_ev_done = calloc(c->nev + 1, 1);
+    g_ev_child = -1; g_ev_ord = 0; g_sw_next = 0; g_inl_next = 0;
+    g_ref_child = 0xFFFFFFFFu; g_ref_next = 0;
+}
+/* a pseudo word of a switch event (the recorder's waiters_hw.patch): (DC_WAIT_WORD | a thread record's physical address) = the queue the thread waits on in
+ * a receive (0: it does not wait). The reference keeps its waiters host-side, so the image does not say it; the native kernel parks its thread record on that
+ * queue (state_native.c dc_native_wait), and a message the function sends wakes it as in the original. */
+#define DC_WAIT_WORD 0x1F000000u
+__attribute__((weak)) void dc_native_wait(u32 thread_n64, u32 queue_n64, u32 state_word) { (void)thread_n64; (void)queue_n64; (void)state_word; }   /* state_native.c's replaces it */
+static void ev_apply(const DCase *c, u32 e)
+{
+    const DEvent *v = &c->ev[e];
+    u32 *ph = malloc(v->n * 4 + 4), *va = malloc(v->n * 4 + 4);
+    u32 np = 0;
+    for (u32 i = 0; i < v->n; i++) if (v->w[2 * i] < GC_RDRAM_SIZE) { ph[np] = v->w[2 * i]; va[np] = v->w[2 * i + 1]; np++; }
+    if (np) apply_patch(ph, va, (int)np);
+    for (u32 i = 0; i < v->n; i++)
+        if ((v->w[2 * i] & 0xFF000000u) == DC_WAIT_WORD && !dc_native_identity) {
+            u32 t = v->w[2 * i] & 0x00FFFFFFu, st = 0;
+            for (u32 j = 0; j < v->n; j++) if (v->w[2 * j] == t + 0x10u) st = v->w[2 * j + 1];
+            dc_native_wait(0x80000000u | t, v->w[2 * i + 1], st);
+        }
+    /* another thread wrote these words: the stray-write check (words outside the recorded set must be as they were) takes them as they are after the event */
+    for (u32 i = 0; i < np; i++) poke_word(g_prer, g_pres, ph[i], va[i]);
+    free(ph); free(va);
+    g_ev_done[e] = 1;
+}
+/* every event of direct child k, when the child is answered */
+static void ev_child_answered(u32 k)
+{
+    if (!cur) return;
+    k = orig_of(k);
+    for (u32 e = 0; e < cur->nev; e++) if (cur->ev[e].child == k && !g_ev_done[e]) ev_apply(cur, e);
+}
+static int is_switch_addr(u32 a)
+{
+    return a == 0x80007270u || a == 0x80007440u || a == 0x800075E0u || a == 0x80007080u || a == 0x80008380u || a == 0x8000BD90u || a == 0x8000FBA0u
+        || a == 0x80010110u || a == 0xFFFFFFF0u;
+}
+/* the running code passed switch point `sw` (0xFFFFFFF0: a busy-wait) */
+void dc_switch_point(u32 sw)
+{
+    if (!cur || !cur->nev || !g_in_call) return;
+    u32 c;
+    if (g_callee_depth >= 1) c = orig_of(next_kid ? next_kid - 1 : 0);        /* inside the running direct child */
+    else if (g_perturb_run && g_ref_real && g_real_depth >= 1) {             /* the reference: inside the direct child running for real */
+        if (g_ref_child == 0xFFFFFFFFu) return;
+        c = g_ref_child;
+    }
+    else if (g_orig && is_inl(sw)) {                                  /* a switch call the case leaves out (--inline): the recording's next call of it */
+        c = g_inl_next;
+        while (c < g_rec_nk && (g_rec_kid[c].addr != sw || !is_inl(g_rec_kid[c].addr))) c++;
+        if (c >= g_rec_nk) c = orig_of(next_kid ? next_kid - 1 : 0); else g_inl_next = c + 1;
+    } else {                                                          /* a call of the function under test itself: the recorded call of that switch function */
+        c = g_sw_next > next_kid ? g_sw_next : next_kid;     /* each recorded call matches one switch call */
+        while (c < cur->nk && cur->kid[c].addr != sw) c++;
+        if (c >= cur->nk) c = orig_of(next_kid ? next_kid - 1 : 0);
+        else { g_sw_next = c + 1; c = orig_of(c); }
+    }
+    if (getenv("DC_SW_TRACE")) fprintf(stderr, "dc: switch point 0x%08X depth %d -> call %u\n", sw, g_callee_depth, c);
+    if ((int)c != g_ev_child) { g_ev_child = (int)c; g_ev_ord = 0; }
+    g_ev_ord++;
+    for (u32 e = 0; e < cur->nev; e++) {
+        if (g_ev_done[e] || cur->ev[e].child != c || cur->ev[e].ordinal != g_ev_ord) continue;
+        if (cur->ev[e].sw != sw) { fail("switch event %u (call %u, switch point %u): made 0x%08X, recorded 0x%08X", e, c, g_ev_ord, sw, cur->ev[e].sw); g_ev_done[e] = 1; return; }
+        ev_apply(cur, e);
+    }
+}
+__attribute__((weak)) void (*nat_switch_hook)(uint32_t sw);       /* the native kernel's switch points (game/native/nat_platform.c) */
+__attribute__((weak)) int gc_res_open(const char *dir);           /* game/core/core.c: the resources folder */
+__attribute__((weak)) int gc_res_is_open(void);
+
 /* the trampoline of an answered callee: the recorded result into the saved result registers (integer pair, then the first float register) */
 void dc_stub_result(u64 *iregs, u64 *fregs)
 {
@@ -376,6 +487,9 @@ int dc_callee_enter(u32 addr)
         longjmp(*g_park_jb, 1);
     }
     if (is_answer(addr) || is_answer_ptr(addr) || is_answer_bytes(addr)) {
+        /* the other threads wrote the words of the child's switch events while it ran; its recorded words are what it left at its exit, later writes
+         * of the same words included: the events go first */
+        ev_child_answered(next_kid - 1);
         u32 *ph = malloc(d->nchg * 4 + 4), *va = malloc(d->nchg * 4 + 4);
         u32 np = 0;
         for (u32 i = 0; i < d->nchg; i++) {
@@ -467,25 +581,110 @@ static void install_callback_stubs(void)
  * callee results and writes the real callees give for the case's inputs; the callee log of the seed is not consulted. A call that has no port linked is
  * printed as `REFREAL-MISSING 0xADDR` (dc.py adds the port and runs again) and fails the case. DC_REF_LOG_ANSWER=ADDR,..: callees that have no reference
  * port at all; their call is answered from the next entry of the seed's log with that address, as before, and dc.py reports them. */
-static int g_ref_real, g_real_depth;
 static u32 g_real_top;          /* the callee of the function under test that is running for real (0: none), for the message of a fault inside it */
 static u32 g_logans[64]; static int g_nlogans;
 static int is_logans(u32 a) { for (int i = 0; i < g_nlogans; i++) if (g_logans[i] == a) return 1; return 0; }
+/* DC_REF_NOP=ADDR,..: the OS functions the reference game runs as no-ops (the t_nop rows of its boot/boot_os.c table: the cache operations, osSpTaskYield);
+ * a real callee's call of one does what the reference game does: nothing */
+static u32 g_refnop[16]; static int g_nrefnop;
+static int is_refnop(u32 a) { for (int i = 0; i < g_nrefnop; i++) if (g_refnop[i] == a) return 1; return 0; }
+/* osCreateThread 0x80006F30 (t, id, entry, arg, sp, pri) of a real callee: the stores the reference game makes into the thread record and the active queue
+ * (boot/boot_os.c k_create_thread of the reference). The host thread the reference game also makes has no counterpart here: the harness runs one thread,
+ * and what the created thread does later reaches a recording as switch events. */
+static void ref_create_thread(const PPArg *a)
+{
+    u32 t = a[0].v.i, entry = a[2].v.i, arg = a[3].v.i, sp = a[4].v.i;
+    s32 id = (s32)a[1].v.i, pri = (s32)a[5].v.i;
+    pp_st_s32(t + 0x14, id);
+    pp_st_s32(t + 0x04, pri);
+    pp_st_u32(t + 0x00, 0);
+    pp_st_u32(t + 0x08, 0);
+    pp_st_u32(t + 0x11C, entry);
+    pp_st_s32(t + 0x38, (s32)arg >> 31); pp_st_u32(t + 0x3C, arg);
+    pp_st_s32(t + 0xF0, ((s32)sp >> 31) - (sp < 16u));
+    pp_st_u32(t + 0xF4, sp - 16);
+    pp_st_s32(t + 0x100, -1); pp_st_u32(t + 0x104, 0x8000D298u);
+    pp_st_u32(t + 0x118, 0xFF03u);
+    pp_st_u32(t + 0x128, (0x003FFF01u & 0x003F0000u) >> 16);
+    pp_st_u32(t + 0x12C, 0x01000800u);
+    pp_st_u32(t + 0x18, 0);
+    pp_st_u16(t + 0x10, 1);
+    pp_st_u16(t + 0x12, 0);
+    pp_st_u32(t + 0x0C, pp_ld_u32(0x8002C3DCu));         /* __osActiveQueue */
+    pp_st_u32(0x8002C3DCu, t);
+}
 /* the host shim table of the reference (runtime/shims/shims.c: the OS, libultra and libc functions the reference has no port of; production reaches them through
  * pp_unported_call). Linked into the reference build of DC_REF_REAL_CALLEES; the layout is PPShim of runtime/shims/pp_shims.h. */
 typedef struct { u32 addr; const char *name, *identity; char klass; const PPPortInfo *info; PPRet (*vfn)(int, const char *, const PPArg *); } DcShim;
 extern const DcShim *pp_shim_lookup(u32 addr) __attribute__((weak));
+/* DC_PAD_MASK=0xM (the seed generator, tools/native/targeted/seed_cases.py): the controllers the reference's PIF reports are the bits of M (channel i present
+ * when bit i is set) instead of the four its PIF model always has. __osSiRawStartDma 0x8000E4B0 is answered here: OS_WRITE (1) takes the 64-byte command
+ * block from the buffer, OS_READ (0) runs it and writes the answers back. Joybus as boot/boot_os.c pif_run: 0x00 skip channel, 0xFF padding, 0xFE end,
+ * else tx and rx counts, tx command bytes, rx answer bytes; status (0x00 / 0xFF) -> {0x05, 0x00, 0x02} (a standard controller, no accessory, as the
+ * session images hold), read (0x01) -> four zero bytes, no device or any other command: rx byte |= 0x80; byte 63 cleared. */
+static u8 g_ref_pif[64];
+static int ref_pif_answer(u32 addr, int n, const PPArg *args, PPRet *r)
+{
+    const char *m = getenv("DC_PAD_MASK");
+    if (!m || addr != 0x8000E4B0u || n < 2) return 0;
+    u32 mask = (u32)strtoul(m, NULL, 0), buf = args[1].v.i;
+    if (args[0].v.i == 1) {
+        for (int i = 0; i < 64; i++) g_ref_pif[i] = pp_ld_u8(buf + (u32)i);
+    } else {
+        int ch = 0;
+        for (int i = 0; i < 63 && ch < 6;) {
+            u8 b = g_ref_pif[i];
+            if (b == 0xFE) break;
+            if (b == 0xFF) { i++; continue; }
+            if (b == 0x00) { ch++; i++; continue; }
+            int tx = b & 0x3F, rx = g_ref_pif[i + 1] & 0x3F;
+            if (i + 2 + tx + rx > 63) break;
+            u8 *cmd = &g_ref_pif[i + 2], *res = &g_ref_pif[i + 2 + tx];
+            int present = ch < 4 && ((mask >> ch) & 1u);
+            if (!present) g_ref_pif[i + 1] |= 0x80;
+            else if ((cmd[0] == 0x00 || cmd[0] == 0xFF) && rx >= 3) { res[0] = 0x05; res[1] = 0x00; res[2] = 0x02; }
+            else if (cmd[0] == 0x01 && rx >= 4) { res[0] = res[1] = res[2] = res[3] = 0; }
+            else g_ref_pif[i + 1] |= 0x80;
+            i += 2 + tx + rx;
+            ch++;
+        }
+        g_ref_pif[63] = 0;
+        for (int i = 0; i < 64; i++) pp_st_u8(buf + (u32)i, g_ref_pif[i]);
+    }
+    {   /* the SI interrupt that follows the transfer: the message osSetEventMesg(OS_EVENT_SI, ...) registered (osEventStateTab[5], 0x80036738) goes to its
+         * queue, as the reference's interrupt handler sends it (OSMesgQueue: validCount +8, first +12, msgCount +16, msg +20) */
+        u32 q = pp_ld_u32(0x80036738u), msg = pp_ld_u32(0x8003673Cu);
+        if (q) {
+            s32 valid = (s32)pp_ld_u32(q + 8), first = (s32)pp_ld_u32(q + 12), count = (s32)pp_ld_u32(q + 16);
+            if (count > 0 && valid < count) {
+                pp_st_u32(pp_ld_u32(q + 20) + 4u * (u32)((first + valid) % count), msg);
+                pp_st_u32(q + 8, (u32)(valid + 1));
+            }
+        }
+    }
+    memset(r, 0, sizeof *r);
+    return 1;
+}
+
 static PPRet ref_real_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args, int *handled)
 {
     PPRet r; memset(&r, 0, sizeof r);
     const PPPortInfo *p = dc_find(addr);
     *handled = 1;
+    if (g_real_depth == 0 && cur) {       /* a call of the function under test itself: the recorded call it is (the first of its address not yet passed) */
+        u32 k = g_ref_next;
+        while (k < cur->nk && cur->kid[k].addr != addr) k++;
+        if (k < cur->nk) { g_ref_child = k; g_ref_next = k + 1; } else g_ref_child = 0xFFFFFFFFu;
+    }
+    if (g_real_depth > 0 && ref_pif_answer(addr, n, args, &r)) return r;      /* DC_PAD_MASK: the PIF of the seed's pad set */
     if (p) {
         if (!g_real_depth) g_real_top = addr;
         g_real_depth++; pp_call_nargs = n; r = pp_run_port(p, args); g_real_depth--;
         if (!g_real_depth) g_real_top = 0;
         return r;
     }
+    /* a thread main of the reference parks at a receive on an empty queue that no recorded message ends (dc-park): the case ends there, as for its own call */
+    if (addr == 0x80007270u && g_park && g_park_jb && n >= 3 && args[2].v.i != 0 && pp_ld_s32(args[0].v.i + 8) == 0 && !(cur && cur->nev)) longjmp(*g_park_jb, 1);
     const DcShim *sh = pp_shim_lookup ? pp_shim_lookup(addr) : NULL;
     if (sh && (sh->vfn || sh->info)) {
         static u32 said[64]; static int nsaid; int k;
@@ -495,9 +694,12 @@ static PPRet ref_real_call(u32 addr, const char *sig, const char *label, int n, 
         g_real_depth++; pp_call_nargs = n;
         r = sh->vfn ? sh->vfn(n, sig, args) : pp_run_port(sh->info, args);
         g_real_depth--;
+        if (is_switch_addr(addr)) dc_switch_point(addr);
         if (!g_real_depth) g_real_top = 0;
         return r;
     }
+    if (is_refnop(addr)) return r;
+    if (addr == 0x80006F30u && g_real_depth > 0) { ref_create_thread(args); return r; }
     if (g_real_depth == 0 && is_logans(addr)) {      /* no reference port: the seed's log answers it */
         while (next_kid < cur->nk && cur->kid[next_kid].addr != addr) next_kid++;
         if (next_kid >= cur->nk) { fail("call 0x%08X %s (no reference port): the seed's log has no call of it left", addr, label ? label : "?"); return r; }
@@ -581,6 +783,7 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
     if (g_perturb_run)      /* the reference answers the callee from the recording: the words the callee read are read here, so the variant's record holds them too */
         for (u32 i = 0; i < d->nin; i++)
             if (d->in[2 * i] < GC_RDRAM_SIZE) (void)pp_ld_u32(0x80000000u | d->in[2 * i]);
+    ev_child_answered(next_kid - 1);      /* the child's switch events, then its recorded words (its exit values) */
     if (d->nchg) {
         u32 *ph = malloc(d->nchg * 4), *va = malloc(d->nchg * 4);
         u32 np = 0;
@@ -626,10 +829,13 @@ static int run_case(const DCase *c0)
 {
     if (!g_ninl || g_perturb_run) return run_case_f(c0);
     DCase cl = *c0; DChild *kk = malloc((c0->nk + 1) * sizeof *kk); cl.nk = 0;
-    for (u32 i = 0; i < c0->nk; i++) if (!is_inl(c0->kid[i].addr)) kk[cl.nk++] = c0->kid[i];
+    u32 *orig = malloc((c0->nk + 1) * sizeof *orig);
+    for (u32 i = 0; i < c0->nk; i++) if (!is_inl(c0->kid[i].addr)) { orig[cl.nk] = i; kk[cl.nk++] = c0->kid[i]; }
     cl.kid = kk;
+    g_orig = orig; g_rec_kid = c0->kid; g_rec_nk = c0->nk;
     int r = run_case_f(&cl);
-    free(kk);
+    g_orig = NULL; g_rec_kid = NULL; g_rec_nk = 0;
+    free(kk); free(orig);
     return r;
 }
 
@@ -671,6 +877,7 @@ static int run_case_f(const DCase *c)
 {
     if (!g_perturb_run && !getenv("DC_NO_CALLEE_READS")) c = case_with_callee_reads(c);
     cur = c; next_kid = 0; g_callee_depth = 0; g_real_depth = 0; g_real_top = 0; nwhy = 0; why[0] = 0; failed = 0;
+    ev_reset(c);
     memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
     for (u32 i = 0; i < c->nw; i++) poke_word(gc_rdram, pp_scratch, c->w[3 * i], c->w[3 * i + 1]);
@@ -708,6 +915,7 @@ static int run_case_f(const DCase *c)
     pp_fault_jmp = &jb;
     PPRet r; memset(&r, 0, sizeof r);
     if (setjmp(jb)) {
+        g_in_call = 0;
         pp_fault_jmp = NULL; pp_port_reset();
         if (g_real_top) fail("fault: %s, inside the callee 0x%08X (running for real)", pp_fault_msg, g_real_top);
         else fail("fault: %s", pp_fault_msg);
@@ -717,8 +925,10 @@ static int run_case_f(const DCase *c)
     volatile int parked = 0;
     jmp_buf pk;
     if (g_park) { g_park_jb = &pk; if (setjmp(pk)) parked = 1; }
+    g_in_call = !parked;
     if (!parked) r = pp_run_port(g_info, a);
     else { pp_cr_park_finish(); pp_port_reset(); pp_sp = c->entry_sp; memset(&r, 0, sizeof r); }
+    g_in_call = 0;
     g_park_jb = NULL;
     pp_fault_jmp = NULL;
     dc_native_export(gc_rdram, pp_scratch);
@@ -727,6 +937,8 @@ static int run_case_f(const DCase *c)
     skip_direct(0);
     if (g_perturb_run) {          /* the reference's own result is what gets recorded; only the callee log must have held (not with real callees: the reference's calls are the log) */
         if (next_kid != c->nk && !g_ref_real) fail("made %u of %u recorded calls", next_kid, c->nk);
+        /* a variant whose run passes by a switch event of its seed is no case: the native replay applies every event or fails */
+        for (u32 e = 0; e < c->nev; e++) if (!g_ev_done[e]) { fail("switch event %u (call %u, switch point %u, 0x%08X) not reached", e, c->ev[e].child, c->ev[e].ordinal, c->ev[e].sw); break; }
         return failed;
     }
     /* return value */
@@ -743,13 +955,14 @@ static int run_case_f(const DCase *c)
         if (t != c->rd) fail("return double bits 0x%016llX, recorded 0x%016llX", (unsigned long long)t, (unsigned long long)c->rd);
     }
     if (next_kid != c->nk) fail("made %u of %u recorded calls", next_kid, c->nk);
+    for (u32 e = 0; e < c->nev; e++) if (!g_ev_done[e]) { fail("switch event %u (call %u, switch point %u, 0x%08X) not reached", e, c->ev[e].child, c->ev[e].ordinal, c->ev[e].sw); break; }
     /* touched words at their exit values */
     int shown = 0;
     for (u32 i = 0; i < c->nw; i++) {
         u32 p = c->w[3 * i], want = c->w[3 * i + 2], got = peek_word(gc_rdram, pp_scratch, p);
         if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp) continue;   /* the call's own frame and its callees' frames: recorded as input only */
         if (p >= GC_RDRAM_SIZE && 0x80000000u + p >= c->entry_sp && 0x80000000u + p < c->entry_sp + 16u) continue;   /* the o32 home slots of a0..a3: the callee's own spill area (the original may save its register arguments there; native code has no registers) */
-        if (got != want && shown++ < 6) fail("word 0x%08X = %08X, recorded %08X (entry %08X)", 0x80000000u | p, got, want, c->w[3 * i + 1]);
+        if (got != want && shown++ < (getenv("DC_SHOW") ? atoi(getenv("DC_SHOW")) : 6)) fail("word 0x%08X = %08X, recorded %08X (entry %08X)", 0x80000000u | p, got, want, c->w[3 * i + 1]);   /* DC_SHOW=N: the first N differing words */
     }
     /* words outside the recorded set must be as they were */
     u8 *mark = calloc((GC_RDRAM_SIZE + PP_SCRATCH_SIZE) >> 5, 1);
@@ -759,7 +972,7 @@ static int run_case_f(const DCase *c)
         if (mark[p >> 5] & (1u << ((p >> 2) & 7))) continue;
         if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp + 16u) continue;      /* the function's own emulated frame and the o32 home slots of a0..a3 */
         u32 was = peek_word(g_prer, g_pres, p), now = peek_word(gc_rdram, pp_scratch, p);
-        if (was != now && stray++ < 4) fail("stray write 0x%08X: %08X -> %08X (the original never touched it)", 0x80000000u | p, was, now);
+        if (was != now && stray++ < (getenv("DC_SHOW") ? atoi(getenv("DC_SHOW")) : 4)) fail("stray write 0x%08X: %08X -> %08X (the original never touched it)", 0x80000000u | p, was, now);
     }
     free(mark);
     return failed;
@@ -920,7 +1133,7 @@ static int record_touches_low(const char *rf, const DCase *seed)
     FILE *f = fopen(rf, "rb");
     if (!f) return 0;
     u32 hdr[5], retk, sl, nw, i2, fb; u64 d; int low = 0;
-    if (fread(hdr, 4, 5, f) == 5 && hdr[0] == 0x31434344u && rd32(f, &retk) && rd32(f, &sl) && sl <= 256 && !fseek(f, (long)((sl + 3) & ~3u), SEEK_CUR)) {
+    if (fread(hdr, 4, 5, f) == 5 && (hdr[0] == 0x31434344u || hdr[0] == 0x32434344u) && rd32(f, &retk) && rd32(f, &sl) && sl <= 256 && !fseek(f, (long)((sl + 3) & ~3u), SEEK_CUR)) {
         DArg a[PP_MAXARGS];
         if (read_args(f, a, hdr[4]) && read_ret(f, &i2, &i2, &fb, &d) && rd32(f, &nw)) {
             for (u32 i = 0; i < nw; i++) {
@@ -953,7 +1166,7 @@ static int append_merged(FILE *of, const char *rf, const DCase *v)
     while (p + 28 <= n) {
         u32 hdr[5], sl, nw, nk;
         memcpy(hdr, b + p, 20);
-        if (hdr[0] != 0x31434344u) break;
+        if (hdr[0] != 0x31434344u && hdr[0] != 0x32434344u) break;
         long q = p + 20 + 4;                                  /* after the header and the return kind */
         memcpy(&sl, b + q, 4); q += 4 + (long)((sl + 3) & ~3u);
         q += (long)hdr[4] * 12 + 20;                           /* arguments (u32 kind, u64 bits), return (3 x u32, u64) */
@@ -971,22 +1184,38 @@ static int append_merged(FILE *of, const char *rf, const DCase *v)
             if (r + 4 > n) { r = n + 1; break; }
             memcpy(&ni, b + r, 4); r += 4 + (long)ni * 8;
         }
+        if (hdr[0] == 0x32434344u && r + 4 <= n) {          /* the switch events: copied with the record */
+            u32 nev, ne;
+            memcpy(&nev, b + r, 4); r += 4;
+            for (u32 e = 0; e < nev && r + 16 <= n; e++) { memcpy(&ne, b + r + 12, 4); r += 16 + (long)ne * 8; }
+        }
         if (r > n) break;
         u32 *have = malloc(((size_t)nw + 1) * 4);
         for (u32 i = 0; i < nw; i++) memcpy(&have[i], b + wpos + (long)i * 12, 4);
         qsort(have, nw, 4, cmp_u32);
         u32 extra = 0;
-        for (u32 j = 0; j < v->nw; j++) if (!bsearch(&v->w[3 * j], have, nw, 4, cmp_u32)) extra++;
+        /* DC_SEED_TOUCHED=1 (a seed that states a whole session image, tools/native/targeted/image_state.py, run with real callees): the record keeps
+         * the words the reference touched only, as a recorded call does */
+        int touched_only = getenv("DC_SEED_TOUCHED") != NULL;
+        for (u32 j = 0; j < v->nw && !touched_only; j++) if (!bsearch(&v->w[3 * j], have, nw, 4, cmp_u32)) extra++;
         u32 total = nw + extra;
-        fwrite(b + p, 1, (size_t)(q - p), of);
+        /* the variant carries the seed case's switch events: the reference applied them at the same switch points (dc_switch_point), and its own
+         * recorder saw no other thread (the harness has none) */
+        int add_ev = hdr[0] == 0x31434344u && v->nev;
+        if (add_ev) { u32 m = 0x32434344u; fwrite(&m, 4, 1, of); fwrite(b + p + 4, 1, (size_t)(q - p - 4), of); }
+        else fwrite(b + p, 1, (size_t)(q - p), of);
         fwrite(&total, 4, 1, of);
         fwrite(b + wpos, 1, (size_t)nw * 12, of);
-        for (u32 j = 0; j < v->nw; j++) {
+        for (u32 j = 0; j < v->nw && !touched_only; j++) {
             if (bsearch(&v->w[3 * j], have, nw, 4, cmp_u32)) continue;
             u32 w3[3] = { v->w[3 * j], v->w[3 * j + 1], v->w[3 * j + 1] };
             fwrite(w3, 4, 3, of);
         }
         fwrite(b + wend, 1, (size_t)(r - wend), of);
+        if (add_ev) {
+            fwrite(&v->nev, 4, 1, of);
+            for (u32 e = 0; e < v->nev; e++) { const DEvent *x = &v->ev[e]; fwrite(&x->child, 4, 1, of); fwrite(&x->ordinal, 4, 1, of); fwrite(&x->sw, 4, 1, of); fwrite(&x->n, 4, 1, of); fwrite(x->w, 8, x->n, of); }
+        }
         free(have);
         p = r; recs++;
     }
@@ -1039,6 +1268,11 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
     setenv("PP_CALLREC_MAX", "1000000", 1);
     g_perturb_run = 1;
     g_ref_real = getenv("DC_REF_REAL_CALLEES") != NULL;
+    for (const char *s = getenv("DC_REF_NOP"); s && *s && g_nrefnop < 16; ) {
+        char *e; g_refnop[g_nrefnop++] = (u32)strtoul(s, &e, 16);
+        if (e == s) break;
+        s = *e == ',' ? e + 1 : e;
+    }
     for (const char *s = getenv("DC_REF_LOG_ANSWER"); s && *s && g_nlogans < 64; ) {
         char *e; g_logans[g_nlogans++] = (u32)strtoul(s, &e, 16);
         if (*e != ',') break;
@@ -1107,6 +1341,7 @@ static void dc_spin_hook(void)
     static unsigned spins;
 
     if (++spins > 1000000u) pp_fault("busy-wait that no answered call ends", 0);
+    dc_switch_point(0xFFFFFFF0u);
 }
 
 int main(int argc, char **argv)
@@ -1141,7 +1376,11 @@ int main(int argc, char **argv)
     if (!g_info) { fprintf(stderr, "dc: no registry entry for 0x%08X in this build\n", want); return 2; }
     for (int i = 0; i < nfiles; i++) if (load_file(files[i], want) < 0) return 2;
     gc_rdram_init(); pp_rt_init();
+    /* the resources folder ($RUSH_RESOURCES) that the loaders of a callee running for real read (the language strings race_load_slots_reset loads, a
+     * resource request): the game opens it at its first cartridge read (core/pi_map.c), the harness makes none */
+    if (gc_res_open && gc_res_is_open && !gc_res_is_open() && getenv("RUSH_RESOURCES")) gc_res_open(getenv("RUSH_RESOURCES"));
     pp_spin_hook = dc_spin_hook;
+    nat_switch_hook = dc_switch_point;
     g_prer = malloc(GC_RDRAM_SIZE); g_pres = malloc(PP_SCRATCH_SIZE);
     pp_prefer_ports = 0;          /* every call the function makes goes to dc_unported_call */
     int pass = 0, fl = 0, dup = 0, ran = 0, nskip = 0;

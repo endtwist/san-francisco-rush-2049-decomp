@@ -31,4 +31,8 @@ int nat_res_fill(int res_id, int method, unsigned char *dst, size_t cap);
 int nat_res_decoded_size(int res_id, int method);        /* the bytes the LZSS or DEFLATE decoder writes for resource `res_id` (the size of its extracted file); 0 when the resources folder has none */
 u32 nat_res_log_addr(const void *p);                     /* the N64 address of a block, for the cartridge access log only */
 void nat_res_write(void *dst, const void *src, u32 n);   /* cartridge bytes into the game's block that dst names */
+/* A native state that is not attached to the game's memory (the per-function harness, tools/native/harness/dc_text.h) can still load resources: it sets
+ * this sink, which takes the cartridge bytes for the block `dst` names (the image the state is exported over), and the loader's typed records are made
+ * from the resources folder as on the attached state (nat_res_typed_attach). The game never sets it. */
+extern void (*nat_res_offline_sink)(const void *dst, const void *src, u32 n);
 #endif

@@ -1276,7 +1276,9 @@ void nat_patch_words(const u32 *phys, const u32 *val, int n)
         {   /* a pointer member that the word covers whole: the pointer is made once from the new word (byte by byte it would be made from the half-patched words in between) */
             Home h;
             if (find_home(phys[i], &h) && h.start == phys[i] && ptrlike(h.kind) && !foreign_find_data(phys[i])) {
-                void *q = import_word(h.m, val[i], 0);
+                /* as a word the live state writes: a typed member's new target is its object (a heap block another thread split: the new
+                 * block's header is an object, not a token the next walk of the list would read through) */
+                void *q = (h.m && h.m->fn) ? import_word(h.m, val[i], 0) : (h.m && h.m->target >= 0) ? import_ptr_typed(val[i], h.m->target) : import_word(h.m, val[i], 0);
                 if (g_snap && phys[i] + 4 <= RDRAM_MAX) pb32(g_snap + phys[i], val[i]);
                 memcpy(h.host, &q, sizeof q);
                 continue;

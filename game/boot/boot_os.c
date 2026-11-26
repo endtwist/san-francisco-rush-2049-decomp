@@ -168,12 +168,16 @@ void boot_os_pif_exec(u8 *ram64)
     memcpy(ram64, g_pif, 64);
 }
 
+/* the per-function harness: a read of PIF RAM leaves the block as it is (the recording's switch event at the SI wait holds what the PIF wrote into
+ * it); NULL in the game */
+int (*boot_os_si_read_hook)(u8 *block);
+
 s32 __osSiRawStartDma(s32 direction, void *buffer)
 {
     u8 *block = (u8 *)buffer;
     if (direction == OS_WRITE) {
         memcpy(g_pif, block, 64);
-    } else {
+    } else if (!boot_os_si_read_hook || !boot_os_si_read_hook(block)) {
         pif_run();
         memcpy(block, g_pif, 64);
         boot_stats.si_reads++;
@@ -239,6 +243,11 @@ static void power_on_entry(void *arg)
     bsp_entry();
     /* a thread function that returns: libultra's __osCleanupThread -> osDestroyThread(NULL) */
     fprintf(stderr, "[boot] %s: entry returned (thread destroyed)\n", nat_thread_name(&g_boot_thread));
+}
+
+void boot_os_config_set(const BootConfig *cfg)
+{
+    g_cfg = cfg;
 }
 
 int boot_run(const BootConfig *cfg)

@@ -44,12 +44,9 @@ static inline u32 mx_seq_private_id(u32 identifier)
 #endif
 
 /* MusyX resource data (sound groups, sample banks, song data, id lists) is a byte run loaded from the cartridge, big-endian on disk: the code
- * reads it through a `const u8 *` with the helpers below. mxr_ptr gives the callers that still hold an address word (audio_init,
- * music_start) a pointer to the bytes at that address: the resident bytes when the native state is attached, otherwise a private copy of 256 KB
- * from the address. */
+ * reads it through a `const u8 *` (a byte resource of the slot, nat_res_typed.h) with the helpers below. */
 #ifndef MUSYX_NATIVE_RES_H
 #define MUSYX_NATIVE_RES_H
-#include <stdlib.h>
 #include "native/nat.h"
 
 static inline u16 mxr_be16(const u8 *p) { return (u16)(p[0] << 8 | p[1]); }
@@ -83,34 +80,4 @@ static inline u32 sdir_frequency(const u8 *r) { return mxr_be32(r + 12); }
 static inline u32 sdir_length_format(const u8 *r) { return mxr_be32(r + 16); }
 static inline u32 sdir_loopstart(const u8 *r) { return mxr_be32(r + 20); }
 static inline u32 sdir_looplength(const u8 *r) { return mxr_be32(r + 24); }
-
-/* the windows made so far in this process (one call of a function under test): [lo, lo + size) */
-static struct { u32 lo, size; u8 *buf; } mxr_win[32];
-static int mxr_nwin;
-
-static inline u32 mxr_foreign_n64(const void *p)
-{
-    for (int i = 0; i < mxr_nwin; i++)
-        if ((const u8 *)p >= mxr_win[i].buf && (const u8 *)p < mxr_win[i].buf + mxr_win[i].size) return mxr_win[i].lo + (u32)((const u8 *)p - mxr_win[i].buf);
-    return 0xFFFFFFFFu;
-}
-
-static inline const u8 *mxr_ptr(u32 n64)
-{
-    u32 size = 0x40000, lo = n64 & ~3u;
-    u8 *buf;
-    if (n64 == 0) return NULL;
-    if (nat_is_attached() && (buf = nat_residue(n64, 0x100)) != NULL) return buf;      /* the switch: resource bytes are the residue itself (the words a member or object holds in the next 256 bytes are made current; a 256 KB sync per pointer made every song step slow) */
-    for (int i = 0; i < mxr_nwin; i++)
-        if (n64 >= mxr_win[i].lo && n64 - mxr_win[i].lo < mxr_win[i].size) return mxr_win[i].buf + (n64 - mxr_win[i].lo);
-    if ((lo & 0x1FFFFFFFu) + size > 0x800000u) size = 0x800000u - (lo & 0x1FFFFFFFu);
-    buf = (u8 *)malloc(size);
-    for (u32 o = 0; o < size; o += 4) {
-        u32 v = nat_peek_u32(lo + o);
-        buf[o] = (u8)(v >> 24); buf[o + 1] = (u8)(v >> 16); buf[o + 2] = (u8)(v >> 8); buf[o + 3] = (u8)v;
-    }
-    if (mxr_nwin < 32) { mxr_win[mxr_nwin].lo = lo; mxr_win[mxr_nwin].size = size; mxr_win[mxr_nwin].buf = buf; mxr_nwin++; }
-    nat_foreign_hook_add(mxr_foreign_n64);
-    return buf + (n64 - lo);
-}
 #endif

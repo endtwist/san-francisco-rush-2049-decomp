@@ -1,0 +1,45 @@
+# fields 6000
+# pak session (lane W): ERASE on the RECORDS screen with a pak note selected (fe10_ptrec.c: fe_rec_records_input -> profile_progress_erase). A fresh
+# Controller Pak in controller 1; the player note is created as in create.txt (PLAYER 1 -> CONTROLLER PAK -> CREATE PLAYER, name entry), then B back to
+# the MAIN MENU, D-pad down and A to RECORDS, D-pad down to the note rows, D-pad right marks the note for erasing, A opens the confirm dialog, D-pad
+# right answers YES, A erases.
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include ../../../coverage/sessions/_to_mainmenu.inc
+press 0 0080
+waitstate 20 2000
+wait 60
+phase pak_manager
+press 0 0004 4 30
+press 0 0080 4 120
+phase create_player
+press 0 0004 4 30
+press 0 0080 4 150
+press 0 0080 4 150
+press 0 0080 4 30
+press 0 0001 4 20
+press 0 0080 4 30
+press 0 0001 4 20
+press 0 0080 4 30
+press 0 0010 4 150
+press 0 0080 4 150
+press 0 0080 4 150
+wait 300
+phase back_to_main_menu
+press 0 0040 4 60
+press 0 0040 4 60
+press 0 0040 4 60
+waitstate 10 2000
+wait 60
+phase records
+press 0 0004 4 30
+press 0 0080 4 120
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+phase erase
+press 0 0001 4 30
+press 0 0080 4 60
+press 0 0001 4 30
+press 0 0080 4 300
+wait 300
+quit

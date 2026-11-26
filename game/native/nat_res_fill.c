@@ -43,10 +43,12 @@ static int fill_from_folder(int res_id, int method, unsigned char *dst, size_t c
     }
 }
 
+void (*nat_res_offline_sink)(const void *dst, const void *src, u32 n);     /* native/nat_res.h */
+
 /* the decoded file of resource `res_id` into dst[0..cap) from the store (a host test) or the resources folder (the running game); bytes written, or -1 */
 int nat_res_decode(int res_id, int method, unsigned char *dst, size_t cap)
 {
-    if (res_id >= 0 && res_id < NAT_RES_STORE_MAX && store[res_id].bytes == NULL && dst != NULL && nat_is_attached())
+    if (res_id >= 0 && res_id < NAT_RES_STORE_MAX && store[res_id].bytes == NULL && dst != NULL && (nat_is_attached() || nat_res_offline_sink != NULL))
         return fill_from_folder(res_id, method, dst, cap);
     if (res_id < 0 || res_id >= NAT_RES_STORE_MAX || store[res_id].bytes == NULL || dst == NULL)
         return -1;
@@ -91,6 +93,16 @@ int nat_res_fill(int res_id, int method, unsigned char *dst, size_t cap)
         free(tmp);
         return n;
     }
+    if (nat_res_offline_sink != NULL && dst != NULL) {      /* the block `dst` names (an object or an address token) takes the decoded bytes through the state */
+        unsigned char *tmp = (unsigned char *)malloc(cap ? cap : 1);
+        int n;
+
+        if (tmp == NULL) return -1;
+        n = nat_res_decode(res_id, method, tmp, cap);
+        if (n > 0) nat_res_offline_sink(dst, tmp, (u32)n);
+        free(tmp);
+        return n;
+    }
     return nat_res_decode(res_id, method, dst, cap);
 }
 
@@ -98,7 +110,9 @@ int nat_res_fill(int res_id, int method, unsigned char *dst, size_t cap)
  * memory view's once the native state is attached (a member or object that stands on part of the block takes its words), else the pointer is the mirror's. */
 void nat_res_write(void *dst, const void *src, u32 n)
 {
-    if (!nat_is_attached())
+    if (!nat_is_attached() && nat_res_offline_sink != NULL)
+        nat_res_offline_sink(dst, src, n);      /* the block `dst` names (an object or an address token) takes the bytes through the state */
+    else if (!nat_is_attached())
         memcpy(dst, src, n);
     else
         nat_mem_write(nat_map_n64(dst), src, n);

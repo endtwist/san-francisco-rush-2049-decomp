@@ -29,6 +29,9 @@
  * ROM: 0x800FD464  bsp_game_loop
  * ROM: 0x800AC75C  loader_thread_entry
  * ROM: 0x800E7808  sim_thread_entry
+ * ROM: 0x80097798  bsp_resource_request
+ * ROM: 0x800E73D8  bsp_pad_read
+ * ROM: 0x80001350  bsp_vi_tick_start
  */
 #include "boot.h"
 #include "boot_platform.h"
@@ -72,7 +75,8 @@ void pp_res_load(s32 index);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void RemoveBlit(Blit *blit);
 void bs_create_scheduler(OSSched *sc, void *stack, s32 pri, u32 mode, u32 fields);
-/* ROM: 0x80097798 resource request: a slot of the resource table loaded (reload: load again), async: through the loader thread; kind != 0: a handle
+/* ROM: 0x80097798 bsp_resource_request
+ * The resource request: a slot of the resource table loaded (reload: load again), async: through the loader thread; kind != 0: a handle
  * allocation; arena: the heap the buffer comes from (NULL: the default heap). The slot index. */
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);
 

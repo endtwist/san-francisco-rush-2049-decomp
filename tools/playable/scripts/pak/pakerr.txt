@@ -1,0 +1,35 @@
+# fields 5000
+# pak session (lane W): a Controller Pak error box (frontend/pak_error_box.c, the error callback of pak_poll). The player note is created as in create.txt;
+# the pak is pulled out of controller 1 right after the name is confirmed, while the note is written, so the write fails and the game shows its pak
+# message box; A, then B and START are pressed to answer it, the pak goes back in, and the session runs on.
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include ../../../coverage/sessions/_to_mainmenu.inc
+press 0 0080
+waitstate 20 2000
+wait 60
+phase pak_manager
+press 0 0004 4 30
+press 0 0080 4 120
+phase create_player
+press 0 0004 4 30
+press 0 0080 4 150
+press 0 0080 4 150
+press 0 0080 4 30
+press 0 0001 4 20
+press 0 0080 4 30
+press 0 0001 4 20
+press 0 0080 4 30
+press 0 0010 4 2
+phase pull_pak
+pak 0 none
+wait 120
+phase answer_box
+press 0 0080 4 120
+press 0 0040 4 120
+press 0 0010 4 120
+pak 0 mem
+wait 120
+press 0 0080 4 120
+press 0 0040 4 120
+wait 300
+quit
