@@ -100,7 +100,7 @@ s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 void fe_pak_draw_delete(void);
 s32 fe_pak_draw(Blit *blit);
 s32 fe_pak_box_cb(void);
-PakNoteHandle *track_process_main_port(s32 port, const u8 *name, const u8 *ext, u32 size, u32 company, u32 game);
+PakNoteHandle *pak_note_open(s32 port, const u8 *name, const u8 *ext, u32 size, u32 company, u32 game);
 
 #define PAGE_CONTROLLERS 0
 #define PAGE_NOTES 1
@@ -628,14 +628,14 @@ void ghost_race_setup_port(void)
     disable_flag = 0;
 }
 
-/* ROM: 0x800CD104 ghost note create
+/* ROM: 0x800CD104 profile_note_create: the profile note of a controller
  * (port, name) -> the profile slot reference of the new note, or NULL. Builds the note name (the 9-byte prefix "RUSH2049"; up to 6 name characters, A-Z 0-9 . : ! @ * - = '
  * and space kept, any other byte -> '*'); from the second try on, the try number is printed with "%0*d" (width 5) and its digits written over the name tail (leading '0's only over
  * empty name bytes). A note of that name and the extension "P" already in the controller's list -> next try. Then pak_note_open (port, name, "P", 0x810, 0x3544, 'NRUE') opens / creates
  * the note (NULL -> return NULL); the controller / note slot ghost_profile_refs[16 port + file] gets its record ghost_profile_slots[...], which is filled (note, the
  * callbacks into the note object, the file header in the image: frame counter, flags, name copy, checksum), written (pak_note_mark_dirty, pak_note_flush_locked, pak_port_flush) and inserted
  * into the name-sorted list ghost_refs_a before the first entry whose name compares greater. */
-ProfileRef *ghost_note_create_port(s32 port, const u8 *name)
+ProfileRef *profile_note_create(s32 port, const u8 *name)
 {
     u8 nm[17];
     u8 num[8];
@@ -695,7 +695,7 @@ ProfileRef *ghost_note_create_port(s32 port, const u8 *name)
         if (h == NULL)
             break;
     }
-    handle = track_process_main_port(port, nm, (const u8 *)"P", 0x810, 0x3544, 0x4E525545u);
+    handle = pak_note_open(port, nm, (const u8 *)"P", 0x810, 0x3544, 0x4E525545u);
     if (handle == NULL)
         return NULL;
     note = handle->note;
@@ -881,7 +881,7 @@ static void pak_report(s32 port, PakState *r, u32 pages, int disabled_poll, s8 *
     pak.error_port = (s8)0xFF;
 }
 
-PakNoteHandle *track_process_main_port(s32 port, const u8 *name, const u8 *ext, u32 size, u32 company, u32 game)
+PakNoteHandle *pak_note_open(s32 port, const u8 *name, const u8 *ext, u32 size, u32 company, u32 game)
 {
     PakState *r = &NAT_AT(paks, port);
     u8 nm[24], ex[8];

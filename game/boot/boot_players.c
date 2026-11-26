@@ -93,7 +93,7 @@ void controller_and_player_input_clear(void);
 void pp_set_next_game_state(s32 state);
 u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 u8 pp_FilterBadChars(u8 *name);
-ProfileRef *ghost_note_create_port(s32 port, const u8 *name);   /* frontend/fe10_ptpak.c, profile_note_create: the profile node (or NULL) */
+ProfileRef *profile_note_create(s32 port, const u8 *name);   /* frontend/fe10_ptpak.c: the profile node (or NULL) */
 void fe_players_draw(u32 player);                 /* frontend/fe10_plydraw.c */
 void fe_mainui_frame(void);                       /* frontend/fe10_mainui.c */
 void unl_recompute(void);                         /* modes/unl_recompute.c: builds the owner views from players[].profile */
@@ -965,7 +965,7 @@ void fe_players_name_entry(s32 p)
             }
             pp_FilterBadChars(name);
             if (name[0] != 0) {
-                ProfileRef *obj = ghost_note_create_port((s32)NAT_AT(player_pad, p), name);
+                ProfileRef *obj = profile_note_create((s32)NAT_AT(player_pad, p), name);
 
                 if (obj != NULL) {
                     s32 q;
