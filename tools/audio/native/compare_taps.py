@@ -42,7 +42,9 @@ def main():
             why = 'SFD count %d vs %d' % (tn['data_size'], tr['data_size'])
         else:
             for s, (a, b) in enumerate(zip(sfds(tn), sfds(tr))):
-                la, lb = live(a), live(b)
+                la, lb = bytearray(live(a)), bytearray(live(b))
+                for x in (la, lb):          # the loop marker (+0xC): the reference's is an address, the native one a flag
+                    x[0xC:0x10] = (b'\0\0\0\1' if any(x[0xC:0x10]) else bytes(4))
                 if la != lb:
                     o = first_diff(la, lb)
                     why = 'SFD %d byte 0x%X: %s vs %s' % (s, o, la[o:o + 4].hex(), lb[o:o + 4].hex())

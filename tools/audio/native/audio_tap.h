@@ -18,6 +18,7 @@
 
 #define AUDIO_TAP_SFD 0xA10u
 #define AUDIO_TAP_MAGIC 0x4B53544Du
+#define AUDIO_TAP_NATIVE_SFD 0x007E0000u   /* where the task file of the native build puts its SFD blocks (they have no N64 address) */
 
 typedef void (*AudioTapRead)(uint32_t phys, uint8_t *dst, uint32_t n);
 
@@ -59,8 +60,8 @@ static void audio_tap_task(uint32_t field, uint32_t data_ptr, uint32_t nsfd, con
             const uint8_t *vp = sfd + s * AUDIO_TAP_SFD + 0x10 + v * 0x50;
             for (k = 0; k < 2; k++)
                 for (j = 0; j < 2; j++)
-                    if (audio_tap_be16(vp + 0x24 + 12 * k + 8 + 2 * j) != 0) nch++;
-            if (audio_tap_be32(vp + 0x40) != 0) nch++;
+                    if (audio_tap_be16(vp + 0x24 + 12 * k + 8 + 2 * j) != 0 && (audio_tap_be32(vp + 0x24 + 12 * k + 4 * j) & 0x1FFFFFFFu) + audio_tap_be16(vp + 0x24 + 12 * k + 8 + 2 * j) <= 0x800000u) nch++;
+            if (audio_tap_be32(vp + 0x40) != 0 && (audio_tap_be32(vp + 0x40) & 0x1FFFFFFFu) + 0x100 <= 0x800000u) nch++;
         }
     {
         uint32_t h[6] = { AUDIO_TAP_MAGIC, audio_tap_count++, field, data_ptr, nsfd, nch };
@@ -75,11 +76,11 @@ static void audio_tap_task(uint32_t field, uint32_t data_ptr, uint32_t nsfd, con
                 for (j = 0; j < 2; j++) {
                     uint32_t a = audio_tap_be32(vp + 0x24 + 12 * k + 4 * j) & 0x1FFFFFFFu;
                     uint32_t n = audio_tap_be16(vp + 0x24 + 12 * k + 8 + 2 * j);
-                    if (n == 0) continue;
+                    if (n == 0 || a + n > 0x800000u) continue;   /* a piece outside RDRAM names no sample bytes (the SFD compare sees the field) */
                     read(a, buf, n);
                     audio_tap_chunk(a, buf, n);
                 }
-            if (audio_tap_be32(vp + 0x40) != 0) {
+            if (audio_tap_be32(vp + 0x40) != 0 && (audio_tap_be32(vp + 0x40) & 0x1FFFFFFFu) + 0x100 <= 0x800000u) {
                 uint32_t a = audio_tap_be32(vp + 0x40) & 0x1FFFFFFFu;
                 read(a, buf, 0x100);
                 audio_tap_chunk(a, buf, 0x100);

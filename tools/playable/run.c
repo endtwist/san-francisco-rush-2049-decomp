@@ -523,7 +523,7 @@ static void tap_sink(const AudioTask *task, void *ud)
         tap_put16(o + 2, blk->sample);
         tap_put32(o + 4, blk->changed);
         tap_put32(o + 8, blk->work);
-        tap_put32(o + 0xC, blk->loop ? (nat_map_n64(blk->loop) ? nat_map_n64(blk->loop) : 1u) : 0u);
+        tap_put32(o + 0xC, blk->loop ? 1u : 0u);   /* the loop marker: only whether it is set (compare_taps.py compares it so) */
         for (v = 0; v < 32; v++) {
             const AudioCmd *c = &blk->cmd[v];
             u8 *vp = o + 0x10 + v * 0x50;
@@ -542,7 +542,7 @@ static void tap_sink(const AudioTask *task, void *ud)
             tap_put16(vp + 0x4C, c->step_len); tap_put16(vp + 0x4E, c->loop_skip);
         }
     }
-    audio_tap_task(boot_os_field(), nat_map_n64(task->commands), n, sfd, tap_read);
+    audio_tap_task(boot_os_field(), AUDIO_TAP_NATIVE_SFD, n, sfd, tap_read);   /* the blocks are host records (no address): a fixed place in the task file */
 }
 static unsigned long g_motor_on[4];
 static void on_motor(int port, int on)
