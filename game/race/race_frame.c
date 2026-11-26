@@ -3,14 +3,14 @@
  *
  * race_frame_update runs the mode's own frame (stunt in mode 4, race_route_progress in mode 5, the battle overlay in mode 6, otherwise the drone
  * catch-up), then the checkpoint check (not in modes 4 and 6), the camera update, the re-placement of cars that were just respawned, and the car
- * reset check. race_frame_players runs the player update (race_player_update) for each local player. In mode 2 it also calls scene_node_pose_set for
+ * reset check. race_frame_players runs the player update (CheckCameraView) for each local player. In mode 2 it also calls scene_node_pose_set for
  * each extra local player.
  *
  * ROM: 0x800EC0DC (180 bytes)  race_frame_players
  * ROM: 0x800FA9B4 (924 bytes)  race_frame_update
  * Native: the cars are cars[] (Car) and game_car[] (CarData), the viewports views[], the local players players[], the slot kinds slots[]. The slot
  * the original kept in its frame (the s16 whose address goes to blast_effect_spawn as the car index) is a local. The replay test follows the ghost
- * chain of the car's bind (ghost_binds[].slot -> entry -> image -> header) to the stream record's mode byte (GhostHeader.loaded). race_player_update,
+ * chain of the car's bind (ghost_binds[].slot -> entry -> image -> header) to the stream record's mode byte (GhostHeader.loaded). CheckCameraView,
  * update_game_data, scene_node_pose_set, blast_effect_spawn, car_sounds_stop, snd_play, voice_play_3d, stunt_abort, view_vec_clear,
  * car_effects_update, race_car_object_hit_test, car_effect_entities_update, tex_anim_update and race_hud_and_hint_update are called directly.
  *
@@ -24,7 +24,7 @@ void race_stunt_frame(void);
 
 void race_frame_players(void);
 void race_frame_update(void);
-void race_player_update(void);
+void CheckCameraView(void);
 void race_route_progress(void);                 /* race/race_modes.c */
 void race_check_checkpoints(void);              /* race/race.c */
 void race_frame_human_visibility(void);         /* race/load_frame.c */
@@ -58,7 +58,7 @@ void race_frame_players(void)
             scene_node_pose_set(rec->pose_node, rec->pos, &rec->dr_uvs_tilt_00);
         }
     }
-    race_player_update();
+    CheckCameraView();
 }
 
 /* a replay is playing on the car's slot: its bind holds a stream record whose mode byte is not negative */

@@ -1,5 +1,5 @@
 /*
- * race_player_update — per-viewport camera and player update.
+ * CheckCameraView — per-viewport camera and player update.
  *
  * Runs every rendered frame, from race_frame_players. In replay playback it moves
  * the viewed-car cursor (the player byte of viewport 0) to the next active car. For each viewport
@@ -10,7 +10,11 @@
  * record position, 0.25 higher. The scan for the viewed car has no exit when no
  * car qualifies; that is the ROM's behaviour and it is kept.
  *
- * ROM: 0x800EB90C (2000 bytes)
+ * The name is the arcade source's (rushtherock game/scamera.c CheckCameraView, called once per frame from mdrive.c): the demo-mode view
+ * swap and the pad view switching are the same work, done here for each viewport, with the wheel-contact average and the model
+ * placement that the N64 build adds after it.
+ *
+ * ROM: 0x800EB90C (2000 bytes)  CheckCameraView
  * Native: the viewports are views[] (the car of a viewport is View.player), the car records game_car[] (CarData: render_state is the camera view
  * mode, view_slot the viewport of the car) and cars[] (Car), the pad words p1_cur_words / edge words, the per-viewport tables cam_hold (the fourth viewport's word is cheat_frame_scale_table[0]), vec,
  * wheel_contact_count and wheel_contact_avg, the car models models[].obj (Xform). The camera functions init_view3, profile_view_set, blink_resurrecting_cars,
@@ -20,7 +24,7 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-void race_player_update(void);
+void CheckCameraView(void);
 void init_view3(CarData *gc);
 void pp_profile_view_set(ProfileRef *handle, u8 value);
 void blink_resurrecting_cars(void);
@@ -163,7 +167,7 @@ static void wheel_contacts(const Car *car, s32 s)
         NAT_AT(wheel_contact_avg, s) = 0.0f;
 }
 
-void race_player_update(void)
+void CheckCameraView(void)
 {
     s32 v;
     s32 i;
