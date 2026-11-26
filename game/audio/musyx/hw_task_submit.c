@@ -3,7 +3,7 @@
  * mixer.
  *
  * If `count` is not 0, hands the `count` command blocks at
- * `commands` to the submit hook (snd_hook_0, which the sound hook table always sets to audio_task_submit: the AudioTask goes to the host mixer
+ * `commands` (the records of the buffer, gathered into one run) to the submit hook (snd_hook_0, which the sound hook table always sets to audio_task_submit: the AudioTask goes to the host mixer
  * and its reply to the audio reply queue; the RSP microcode task, its boot / code / data sections and the cache write-back of the original have
  * no native counterpart) and sets the task-pending flag hw.task_pending, which hw_task_wait answers by receiving that reply.
  *
@@ -11,17 +11,26 @@
  */
 #include "native/types.h"
 #include "native/nat_platform.h"
+#include "musyx_native.h"
 #include "musyx.h"
 
 void pp_audio_task_submit(const AudioTask *task);
 
+/* The blocks of a command buffer are records of their own (2576 bytes apart in the buffer: hw_subframe_build makes block k at the address of
+ * block 0 plus k * 2576), not a host array, while the AudioTask names a run of `blocks` AudioBlocks: the frame's blocks are handed on as one. */
+#define HW_TASK_MAX_BLOCKS 16
+static AudioBlock task_blocks[HW_TASK_MAX_BLOCKS];
 
 void pp_hw_task_submit(const AudioBlock *commands, u16 count)
 {
     if (count != 0) {
         AudioTask task;
+        u32 k;
 
-        task.commands = commands;
+        MX_CHECK(count - 1, task_blocks);
+        for (k = 0; k < count; k++)
+            task_blocks[k] = *(const AudioBlock *)nat_obj_at(NAT_SID_AudioBlock, MX_ADDR(commands) + k * 2576u);
+        task.commands = task_blocks;
         task.blocks = count;
         pp_audio_task_submit(&task);
         hw.task_pending = 1;
