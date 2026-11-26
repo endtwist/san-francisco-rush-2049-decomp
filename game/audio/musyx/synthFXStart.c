@@ -9,21 +9,20 @@
  * ROM: 0x8001B1D0 (204 bytes)
  */
 #include "native/types.h"
+#include "musyx_native.h"
 #include "musyx.h"
 
-
-/* synthFXStart. The effect is a FxDescriptor of the sound data (macro id high half in macro_id_high, the low and middle bytes in the top
- * two bytes of macro_id_low_defaults, default volume and pan in its low two bytes, flags and group after it), the one dataGetFX returns. */
+/* synthFXStart. The effect is a descriptor of the sound data (musyx_native.h: fx_desc_*), the one dataGetFX returns. */
 u32 pp_synthFXStart(u16 identifier, u8 first, u8 second)
 {
     u32 result = 0xFFFFFFFFu;
-    const FxDescriptor *preset = pp_dataGetFX(identifier);
+    u8 *preset = pp_dataGetFX(identifier);
     if (preset != NULL) {
         if (first == 255)
-            first = (u8)(preset->macro_id_low_defaults >> 8);
+            first = fx_desc_default_volume(preset);
         if (second == 255)
-            second = (u8)preset->macro_id_low_defaults;
-        result = pp_synthStartSound(((u32)preset->macro_id_high << 16) | (((preset->macro_id_low_defaults >> 16) & 255u) << 8) | (preset->macro_id_low_defaults >> 24), (u8)(preset->flags | 0x80), first, second, 255, 255, 0, 255, preset->parameter, 0);
+            second = fx_desc_default_pan(preset);
+        result = pp_synthStartSound(fx_desc_macro_id(preset), (u8)(fx_desc_flags(preset) | 0x80), first, second, 255, 255, 0, 255, *fx_desc_parameter(preset), 0);
     }
     return result;
 }

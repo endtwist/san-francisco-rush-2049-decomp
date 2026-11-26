@@ -16,5 +16,5 @@ void pp_snd_group_insert_fx(u16 id, const u8 *data)
     u16 count;
     count = mxr_be16(data);
     data += 4;
-    pp_dataInsertFX(id, (FxDescriptor *)data, count);
+    pp_dataInsertFX(id, (u8 *)data, count);   /* the table stays in the group data, which dataInsertFX writes (the parameter byte of each descriptor) */
 }

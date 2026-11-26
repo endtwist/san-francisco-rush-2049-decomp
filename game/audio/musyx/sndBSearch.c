@@ -11,6 +11,7 @@
  * ROM: 0x8001E864 (204 bytes)
  */
 #include "native/types.h"
+#include "musyx_native.h"
 #include "musyx_search.h"
 
 /* the id of an entry of the curve, keymap, macro and layer tables (each starts with a payload word and the id halfword after it) against the key */
@@ -21,12 +22,12 @@ s32 snd_entry_id_compare(const void *key, const void *element)
 
 s32 snd_sdir_compare(const void *key, const void *element)
 {
-    return (s32)*(const u16 *)key - (s32)((const SampleRecord *)element)->identifier;
+    return (s32)*(const u16 *)key - (s32)sdir_id((const u8 *)element);
 }
 
 s32 snd_fx_compare(const void *key, const void *element)
 {
-    return (s32)*(const u16 *)key - (s32)((const FxDescriptor *)element)->key;
+    return (s32)*(const u16 *)key - (s32)fx_desc_key((const u8 *)element);
 }
 
 void *pp_sndBSearch(const void *key, const void *base, s32 count, s32 size, SndCompare compare)

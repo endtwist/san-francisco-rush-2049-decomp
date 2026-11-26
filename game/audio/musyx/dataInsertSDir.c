@@ -3,7 +3,7 @@
  *
  * Adds {records, base, count} to the directory table (sample_dir_table,
  * sample_dir_count entries, at most 8), where count is the number of
- * SampleRecords before the 0xFFFF terminator, and clears every record's
+ * records (musyx_native.h: sdir_*) before the 0xFFFF terminator, and clears every record's
  * reference count. Returns 1 if the directory was added or was already
  * registered, 0 if the table is full.
  *
@@ -13,22 +13,21 @@
 #include "musyx_native.h"
 #include "musyx.h"
 
-
-s32 pp_dataInsertSDir(SampleRecord *records, u32 base)
+s32 pp_dataInsertSDir(u8 *records, u32 base)
 {
     s32 index;
     u16 count;
     u16 i;
-    SampleRecord *entry;
+    u8 *entry;
     MX_CHECK_COUNT(data_sample_registry.sample_dir_count, sample_dir_table);
     for (index = 0; index < data_sample_registry.sample_dir_count && sample_dir_table[index].records != records; ++index) {}
     if (index == data_sample_registry.sample_dir_count) {
         if (data_sample_registry.sample_dir_count < 8) {
             count = 0;
             entry = records;
-            while (entry->identifier != 0xFFFF) {
+            while (sdir_id(entry) != 0xFFFF) {
                 ++count;
-                entry++;
+                entry += SDIR_RECORD_SIZE;
             }
             entry = records;
             pp_hwDisableIrq();
@@ -36,8 +35,8 @@ s32 pp_dataInsertSDir(SampleRecord *records, u32 base)
             sample_dir_table[data_sample_registry.sample_dir_count].base = base;
             sample_dir_table[data_sample_registry.sample_dir_count].count = count;
             for (i = 0; i < count; ++i) {
-                entry->references = 0;
-                entry++;
+                sdir_references_set(entry, 0);
+                entry += SDIR_RECORD_SIZE;
             }
             data_sample_registry.sample_dir_count = data_sample_registry.sample_dir_count + 1;
             pp_hwEnableIrq();
