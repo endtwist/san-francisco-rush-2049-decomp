@@ -487,6 +487,9 @@ int dc_callee_enter(u32 addr)
         longjmp(*g_park_jb, 1);
     }
     if (is_answer(addr) || is_answer_ptr(addr) || is_answer_bytes(addr)) {
+        /* the other threads wrote the words of the child's switch events while it ran; its recorded words are what it left at its exit, later writes
+         * of the same words included: the events go first */
+        ev_child_answered(next_kid - 1);
         u32 *ph = malloc(d->nchg * 4 + 4), *va = malloc(d->nchg * 4 + 4);
         u32 np = 0;
         for (u32 i = 0; i < d->nchg; i++) {
@@ -497,7 +500,6 @@ int dc_callee_enter(u32 addr)
         if (getenv("DC_ANS_TRACE")) { fprintf(stderr, "answer 0x%08X: %u words", addr, np); for (u32 q = 0; q < np && q < 12; q++) fprintf(stderr, " %05X=%08X", ph[q], va[q]); fprintf(stderr, "\n"); }   /* DC_ANS_TRACE=1: what an answered callee applies */
         if (np) apply_patch(ph, va, (int)np);
         free(ph); free(va);
-        ev_child_answered(next_kid - 1);
         if (dc_answer_hook && !dc_native_identity) dc_answer_hook(addr);
         g_answered = d;
         g_answered_ptr = is_answer_ptr(addr);
@@ -781,6 +783,7 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
     if (g_perturb_run)      /* the reference answers the callee from the recording: the words the callee read are read here, so the variant's record holds them too */
         for (u32 i = 0; i < d->nin; i++)
             if (d->in[2 * i] < GC_RDRAM_SIZE) (void)pp_ld_u32(0x80000000u | d->in[2 * i]);
+    ev_child_answered(next_kid - 1);      /* the child's switch events, then its recorded words (its exit values) */
     if (d->nchg) {
         u32 *ph = malloc(d->nchg * 4), *va = malloc(d->nchg * 4);
         u32 np = 0;
@@ -801,7 +804,6 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
         if (np) apply_patch(ph, va, (int)np);
         free(ph); free(va);
     }
-    ev_child_answered(next_kid - 1);
     r.i = d->ri; r.i2 = d->ri2; memcpy(&r.f, &d->rf, 4); memcpy(&r.d, &d->rd, 8);
     return r;
 }

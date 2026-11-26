@@ -989,3 +989,4 @@ game/boot/game_late_init.c	dc-inline: 0x80006A00, 0x800075E0   (osCreateMesgQueu
 game/boot/boot_spine.c	dc-inline: 0x80007270, 0x800075E0   (osRecvMesg / osSendMesg: the Controller Pak lock and the SI event queue are native queue operations of bsp_pad_read, not registry calls; their switch points are matched to the recorded calls)
 game/input/pad_init.c	dc-include: "dc_pad.h"
 game/input/pad_init.c	dc-pre: dc_pad_from_case();   (the controllers osContInit finds are the bitpattern the case left: the native PIF reports those, dc_pad.h)
+game/audio/musyx/sndInit.c	dc-ref-real:   (the perturbed variants are made with the callees running for real in the reference too, as the native code runs them: hwInit writes the rate it computes from the frequency argument)
