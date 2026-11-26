@@ -446,6 +446,10 @@ static int32_t send_common(OSMesgQueue *mq, OSMesg msg, int32_t flag, int jam)
 int32_t osSendMesg(OSMesgQueue *mq, OSMesg msg, int32_t flag) { return send_common(mq, msg, flag, 0); }
 int32_t osJamMesg(OSMesgQueue *mq, OSMesg msg, int32_t flag) { return send_common(mq, msg, flag, 1); }
 
+/* A thread that blocks with no other thread to run (a host with one thread: the differential harness) waits for the completion of the transfer it started:
+ * the RSP, RDP or SI interrupt that the idle thread's hardware step (nat_hw_step) delivers first. 1 when one was delivered. g_mu held. */
+static int device_completion_locked(void);
+
 int32_t osRecvMesg(OSMesgQueue *mq, OSMesg *msg, int32_t flag)
 {
     int32_t rc = 0;
@@ -466,6 +470,8 @@ int32_t osRecvMesg(OSMesgQueue *mq, OSMesg *msg, int32_t flag)
             }
             continue;
         }
+        if (flag == OS_MESG_BLOCK && device_completion_locked())
+            continue;
         if (flag == OS_MESG_BLOCK) warn_block("recv");
         rc = -1;
         break;
@@ -623,6 +629,24 @@ static uint32_t s_ai_events;
 
 void nat_hw_sp_started(uint32_t task_type) { s_sp_type = task_type; s_sp_pending = 1; }
 void nat_hw_si_started(void) { s_si_pending = 1; }
+
+static int device_completion_locked(void)
+{
+    if (s_sp_pending) {
+        s_sp_pending = 0;
+        if (s_sp_type == 1) s_dp_pending = 1;
+        post_event_locked(OS_EVENT_SP);
+    } else if (s_dp_pending) {
+        s_dp_pending = 0;
+        post_event_locked(OS_EVENT_DP);
+    } else if (s_si_pending) {
+        s_si_pending = 0;
+        post_event_locked(OS_EVENT_SI);
+    } else {
+        return 0;
+    }
+    return 1;
+}
 void nat_hw_set_compare(uint32_t value) { s_compare = value; s_compare_armed = 1; }
 uint32_t nat_hw_ai_events(void) { return s_ai_events; }
 
