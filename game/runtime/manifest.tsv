@@ -65,13 +65,8 @@ addr	name	sig	ret	origin	part	source
 0x80014AF0	hwBreak	i	v	g	wave2/musyx	game/audio/musyx/hwBreak.c
 0x80014B3C	hwKeyOff	i	v	g	wave2/musyx	game/audio/musyx/hwKeyOff.c
 0x80014C18	hwGetPos	i	i	g	wave2/musyx	game/audio/musyx/hwGetPos.c
-0x80014C40	hwFlushStream	ii	v	g	wave2/musyx	game/audio/musyx/hwFlushStream.c
 0x80014C60	hw_stream_loop_pad	ii	v	g	wave2/musyx	game/audio/musyx/hw_stream_loop_pad.c
 0x80014CAC	hwTransAddr	i	i	g	wave2/musyx	game/audio/musyx/hwTransAddr.c
-0x80014CF4	hw_data_init_noop		v	o	wave2/musyx	game/audio/musyx/hw_data_init_noop.c
-0x80014CFC	hwSaveSample	ii	v	o	wave2/musyx	game/audio/musyx/hwSaveSample.c
-0x80014D08	hwRemoveSample	ii	v	o	wave2/musyx	game/audio/musyx/hwRemoveSample.c
-0x80014D14	hw_voices_update_done_noop		v	o	wave2/musyx	game/audio/musyx/hw_voices_update_done_noop.c
 0x80014D1C	hw_ai_halt		v	g	wave2/musyx	game/audio/musyx/hw_ai_halt.c
 0x80014D30	hwFrq2Pitch	i	i	g	wave2/musyx	game/audio/musyx/hwFrq2Pitch.c
 0x80014E10	dataInitStack		v	g	wave2/musyx	game/audio/musyx/dataInitStack.c
@@ -110,16 +105,11 @@ addr	name	sig	ret	origin	part	source
 0x8001661C	dataRemoveFX	i	i	g	wave2/musyx	game/audio/musyx/dataRemoveFX.c
 0x8001671C	dataInsertMacro	ii	i	g	wave2/musyx	game/audio/musyx/dataInsertMacro.c
 0x80016998	dataRemoveMacro	i	i	g	wave2/musyx	game/audio/musyx/dataRemoveMacro.c
-0x80016BF8	snd_macro_id_compare	ii	i	g	wave2/musyx	game/audio/musyx/snd_macro_id_compare.c
 0x80016C20	dataGetMacro	i	i	g	wave2/musyx	game/audio/musyx/dataGetMacro.c
-0x80016CE0	data_sdir_compare	ii	i	g	wave2/musyx	game/audio/musyx/data_sdir_compare.c
 0x80016CF0	dataGetSample	ii	i	g	wave2/musyx	game/audio/musyx/dataGetSample.c
-0x80016E40	data_entry_compare	ii	i	g	wave2/musyx	game/audio/musyx/data_entry_compare.c
 0x80016E68	dataGetCurve	i	i	g	wave2/musyx	game/audio/musyx/dataGetCurve.c
 0x80016EE0	dataGetKeymap	i	i	g	wave2/musyx	game/audio/musyx/dataGetKeymap.c
-0x80016F58	data_layer_compare	ii	i	g	wave2/musyx	game/audio/musyx/data_layer_compare.c
 0x80016F80	dataGetLayer	ii	i	g	wave2/musyx	game/audio/musyx/dataGetLayer.c
-0x80017018	data_fx_compare	ii	i	g	wave2/musyx	game/audio/musyx/data_fx_compare.c
 0x80017040	dataGetFX	i	i	g	wave2/musyx	game/audio/musyx/dataGetFX.c
 0x80017108	dataInit		v	g	wave2/musyx	game/audio/musyx/dataInit.c
 0x800171C0	seq_note_pool_init		v	g	wave2/musyx	game/audio/musyx/seq_note_pool_init.c
@@ -201,7 +191,6 @@ addr	name	sig	ret	origin	part	source
 0x8001DC08	s3d_emitters_start		v	g	wave2/musyx	game/audio/musyx/s3d_emitters_start.c
 0x8001DDE0	s3dHandle		v	g	wave2/musyx	game/audio/musyx/s3dHandle.c
 0x8001E0C0	s3dInit		v	g	wave2/musyx	game/audio/musyx/s3dInit.c
-0x8001E0D4	s3dExit		v	o	wave2/musyx	game/audio/musyx/s3dExit.c
 0x8001E0E0	hw_volume_calc	iiiiiiii	v	g	wave2/musyx	game/audio/musyx/hw_volume_calc.c
 0x8001E440	sndPitchUpOne	i	i	g	wave2/musyx	game/audio/musyx/sndPitchUpOne.c
 0x8001E50C	sndGetPitch	ii	i	g	wave2/musyx	game/audio/musyx/sndGetPitch.c
