@@ -72,26 +72,26 @@ void battle_place_object(WeaponRec *rec, s32 mode)
         mat3_copy(rec->mat, obj->xf.m);
     fl = rec->flags;
     if (fl & 0x70) {
-        s32 scale02 = 0;
-        s32 scale04 = 0;
+        s32 scale_by_fifth = 0;
+        s32 scale_by_two_fifths = 0;
 
         if ((fl & 0x80) && (fl & 0x10)) {
             s32 k = rec->kind;
 
             if (k == 1 || k == 8)
-                scale02 = 1;
+                scale_by_fifth = 1;
             else if (k == 0)
-                scale02 = 1;
+                scale_by_fifth = 1;
         } else {
             if (rec->kind == 0) {
                 if (fl & 0x80)
-                    scale02 = 1;
+                    scale_by_fifth = 1;
                 else
-                    scale04 = 1;
+                    scale_by_two_fifths = 1;
             }
         }
-        if (scale02 || scale04) {
-            f32 s = scale02 ? 0.2f : 0.4f;
+        if (scale_by_fifth || scale_by_two_fifths) {
+            f32 s = scale_by_fifth ? 0.2f : 0.4f;
 
             obj->xf.m[6] = obj->xf.m[6] * s;
             obj->xf.m[7] = obj->xf.m[7] * s;

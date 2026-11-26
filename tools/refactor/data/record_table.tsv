@@ -704,10 +704,10 @@ heap_80097798_93312	rec_TextureRecords	flags	28	4:u	u32	name
 heap_800992AC_384	rec_EventNode	handle	8	4:u	u32	ok
 heap_800992AC_384	rec_EventNode	busy	12	1:u	u8	ok
 heap_800992AC_384	rec_EventNode	active	13	1:u	u8	ok
-heap_800992AC_384	rec_EventNode	flag14	14	1:u	u8	ok
+heap_800992AC_384	rec_EventNode	stop	14	1:u	u8	ok
 heap_800992AC_384	rec_EventNode	start	16	4:f	f32	ok
 heap_800992AC_384	rec_EventNode	delay	20	4:f	f32	ok
-heap_800992AC_384	rec_EventNode	flag24	24	1:u	u8	ok
+heap_800992AC_384	rec_EventNode	next_index	24	1:u	u8	ok
 heap_800992AC_384	rec_EventNode	data	44	4:s	s32	ok
 heap_800992AC_384	rec_EventNode	func	48	4:s	s32	ok
 heap_800992AC_384	rec_EventNode	type	52	1:u	u8	ok
@@ -1319,7 +1319,7 @@ rec8+44	rec_Blit_ui_box_width	width	0	2:s	s16	ok
 rec8+46	rec_Blit_ui_box_height	height	0	2:s	s16	ok
 rec9+24	rec_Blit_bar	x	14	2:s	s16	ok
 rec9+24	rec_Blit_bar	y	16	2:s	s16	ok
-rec9+24	rec_Blit_bar	half18	18	2:u	u16	ok
+rec9+24	rec_Blit_bar	state	18	2:u	u16	ok
 rec9+24	rec_Blit_bar	status	24	1:u	u8	ok
 rec9+24	rec_Blit_bar	disabled	26	1:s	s8	ok
 rec9+24	rec_Blit_bar	active	40	4:s	s32	ok

@@ -23,8 +23,8 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
 {
     s32 player = (s32)blit->anim_id;
     s32 hide;
-    s32 width56;
-    s32 width58;
+    s32 digit_width;
+    s32 colon_width;
     s8 old_spacing;
     f32 timer;
     s32 alpha;
@@ -58,9 +58,9 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
         return 1;
     }
     pp_text_font_set_locked(nplayers == 1 ? 1 : 2);
-    width56 = pp_font_char_width(56) + 1;
+    digit_width = pp_font_char_width(56) + 1;
     old_spacing = (s8)pp_text_spacing_set(0);
-    width58 = pp_font_char_width(58) + 1;
+    colon_width = pp_font_char_width(58) + 1;
     pp_text_spacing_set(old_spacing);
     timer = laptime_timer[player];
     color = &NAT_AT(laptime_color, player);
@@ -76,7 +76,7 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
         color->alpha = 192;
     }
     anchor = &NAT_AT(laptime_pos, (nplayers - 1) * 4 + player);
-    text_width = (s16)(width56 * 7 + width58 * 2);
+    text_width = (s16)(digit_width * 7 + colon_width * 2);
     blit->x = (s16)(anchor->x - text_width / 2);
     blit->width = text_width;
     blit->y = (s16)anchor->y;

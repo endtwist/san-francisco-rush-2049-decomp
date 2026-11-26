@@ -815,7 +815,6 @@ _Static_assert(offsetof(rec_ghost_circuit_session, mode) == 0x8, "rec_ghost_circ
 _Static_assert(offsetof(rec_ghost_circuit_session, lim) == 0x9, "rec_ghost_circuit_session.lim");
 _Static_assert(offsetof(rec_ghost_circuit_session, seed) == 0xC, "rec_ghost_circuit_session.seed");
 
-/* heap_80097798_1088 */
 typedef struct __attribute__((packed)) rec_FontRecord_s {
     u8 _pad0[0x1];
     u8 mode;
@@ -836,7 +835,6 @@ _Static_assert(offsetof(rec_FontRecord, monospace) == 0x9, "rec_FontRecord.monos
 _Static_assert(offsetof(rec_FontRecord, kerning) == 0xA, "rec_FontRecord.kerning");
 _Static_assert(offsetof(rec_FontRecord, table_count) == 0xC, "rec_FontRecord.table_count");
 
-/* heap_80097798_1194272 */
 typedef struct __attribute__((packed)) rec_VenueSceneBlock_s {
     u8 _pad0[0x14];
     s16 count;
@@ -857,7 +855,6 @@ _Static_assert(offsetof(rec_VenueSceneBlock, duration) == 0x38, "rec_VenueSceneB
 _Static_assert(offsetof(rec_VenueSceneBlock, start_value) == 0x3C, "rec_VenueSceneBlock.start_value");
 _Static_assert(offsetof(rec_VenueSceneBlock, key_flags) == 0x40, "rec_VenueSceneBlock.key_flags");
 
-/* heap_80097798_1248 */
 typedef struct __attribute__((packed)) rec_RoutePoints_s {
     s16 pos_x;
     s16 pos_y;
@@ -867,7 +864,6 @@ _Static_assert(offsetof(rec_RoutePoints, pos_x) == 0x0, "rec_RoutePoints.pos_x")
 _Static_assert(offsetof(rec_RoutePoints, pos_y) == 0x2, "rec_RoutePoints.pos_y");
 _Static_assert(offsetof(rec_RoutePoints, pos_z) == 0x4, "rec_RoutePoints.pos_z");
 
-/* heap_80097798_12544 */
 typedef struct __attribute__((packed)) rec_SndGroupBlock_s {
     u8 _pad0[0x4];
     u16 id;
@@ -876,7 +872,6 @@ typedef struct __attribute__((packed)) rec_SndGroupBlock_s {
 _Static_assert(offsetof(rec_SndGroupBlock, id) == 0x4, "rec_SndGroupBlock.id");
 _Static_assert(offsetof(rec_SndGroupBlock, release) == 0x6, "rec_SndGroupBlock.release");
 
-/* heap_80097798_12864 */
 typedef struct __attribute__((packed)) rec_LangStringTable_s {
     u8 _pad0[0x28];
     u16 str_idx_28;
@@ -967,7 +962,6 @@ _Static_assert(offsetof(rec_LangStringTable, str_copyright_notice) == 0x3A8, "re
 _Static_assert(offsetof(rec_LangStringTable, str_copyright_short) == 0x3AC, "rec_LangStringTable.str_copyright_short");
 _Static_assert(offsetof(rec_LangStringTable, str_continue_without_saving) == 0x3B0, "rec_LangStringTable.str_continue_without_saving");
 
-/* heap_80097798_160512 */
 typedef struct __attribute__((packed)) rec_MovingCollisionItems_s {
     u16 tag;
     u16 matrix;
@@ -981,7 +975,6 @@ _Static_assert(offsetof(rec_MovingCollisionItems, matrix) == 0x2, "rec_MovingCol
 _Static_assert(offsetof(rec_MovingCollisionItems, point) == 0x16, "rec_MovingCollisionItems.point");
 _Static_assert(offsetof(rec_MovingCollisionItems, frac) == 0x1E, "rec_MovingCollisionItems.frac");
 
-/* heap_80097798_16416 */
 typedef struct __attribute__((packed)) rec_BlitTexture_s {
     u8 _pad0[0x10];
     u16 width;
@@ -993,7 +986,6 @@ _Static_assert(offsetof(rec_BlitTexture, width) == 0x10, "rec_BlitTexture.width"
 _Static_assert(offsetof(rec_BlitTexture, height) == 0x12, "rec_BlitTexture.height");
 _Static_assert(offsetof(rec_BlitTexture, image) == 0x18, "rec_BlitTexture.image");
 
-/* heap_80097798_17056 */
 typedef struct __attribute__((packed)) rec_PlacementKeyBlock_s {
     u8 _pad0[0x4];
     f32 minx;
@@ -1024,7 +1016,6 @@ _Static_assert(offsetof(rec_PlacementKeyBlock, sibling) == 0x44, "rec_PlacementK
 _Static_assert(offsetof(rec_PlacementKeyBlock, child) == 0x46, "rec_PlacementKeyBlock.child");
 _Static_assert(offsetof(rec_PlacementKeyBlock, key) == 0x4C, "rec_PlacementKeyBlock.key");
 
-/* heap_80097798_17952 */
 typedef struct __attribute__((packed)) rec_FontGlyphs_s {
     u8 _pad0[0x1];
     u8 mode;
@@ -1040,7 +1031,6 @@ _Static_assert(offsetof(rec_FontGlyphs, f7) == 0x7, "rec_FontGlyphs.f7");
 _Static_assert(offsetof(rec_FontGlyphs, f8) == 0x8, "rec_FontGlyphs.f8");
 _Static_assert(offsetof(rec_FontGlyphs, f9) == 0x9, "rec_FontGlyphs.f9");
 
-/* heap_80097798_19072 */
 typedef struct __attribute__((packed)) rec_TrackGeomCells_s {
     u8 _pad0[0x4];
     s16 vtx_z;
@@ -1055,7 +1045,6 @@ _Static_assert(offsetof(rec_TrackGeomCells, quad_y0) == 0x8, "rec_TrackGeomCells
 _Static_assert(offsetof(rec_TrackGeomCells, quad_y1) == 0xA, "rec_TrackGeomCells.quad_y1");
 _Static_assert(offsetof(rec_TrackGeomCells, poly_off) == 0x16, "rec_TrackGeomCells.poly_off");
 
-/* heap_80097798_192 */
 typedef struct __attribute__((packed)) rec_TextBank_s {
     u8 _pad0[0x1];
     u8 mode;
@@ -1065,14 +1054,12 @@ typedef struct __attribute__((packed)) rec_TextBank_s {
 _Static_assert(offsetof(rec_TextBank, mode) == 0x1, "rec_TextBank.mode");
 _Static_assert(offsetof(rec_TextBank, spacing_prev) == 0x9, "rec_TextBank.spacing_prev");
 
-/* heap_80097798_219296 */
 typedef struct __attribute__((packed)) rec_TexAnimResource_s {
     u8 _pad0[0x18];
     u32 data;
 } rec_TexAnimResource;
 _Static_assert(offsetof(rec_TexAnimResource, data) == 0x18, "rec_TexAnimResource.data");
 
-/* heap_80097798_285280 */
 typedef struct __attribute__((packed)) rec_TextureNameTable_s {
     u32 w0;
     u32 w1;
@@ -1086,7 +1073,6 @@ _Static_assert(offsetof(rec_TextureNameTable, w1) == 0x4, "rec_TextureNameTable.
 _Static_assert(offsetof(rec_TextureNameTable, height) == 0x12, "rec_TextureNameTable.height");
 _Static_assert(offsetof(rec_TextureNameTable, image) == 0x18, "rec_TextureNameTable.image");
 
-/* heap_80097798_30656 */
 typedef struct __attribute__((packed)) rec_NavRecords_s {
     u8 _pad0[0x6];
     u16 branch_b;
@@ -1098,7 +1084,6 @@ _Static_assert(offsetof(rec_NavRecords, branch_b) == 0x6, "rec_NavRecords.branch
 _Static_assert(offsetof(rec_NavRecords, count) == 0xA, "rec_NavRecords.count");
 _Static_assert(offsetof(rec_NavRecords, points) == 0xC, "rec_NavRecords.points");
 
-/* heap_80097798_351456 */
 typedef struct __attribute__((packed)) rec_RoadResource_s {
     u8 _pad0[0x4];
     s16 vtx_z;
@@ -1134,7 +1119,6 @@ _Static_assert(offsetof(rec_RoadResource, w_r1) == 0x70, "rec_RoadResource.w_r1"
 _Static_assert(offsetof(rec_RoadResource, h_l) == 0x74, "rec_RoadResource.h_l");
 _Static_assert(offsetof(rec_RoadResource, h_r) == 0x78, "rec_RoadResource.h_r");
 
-/* heap_80097798_40128 */
 typedef struct __attribute__((packed)) rec_GateNodes_s {
     u8 type;
     u8 _pad1[0x9];
@@ -1145,7 +1129,6 @@ _Static_assert(offsetof(rec_GateNodes, type) == 0x0, "rec_GateNodes.type");
 _Static_assert(offsetof(rec_GateNodes, num) == 0xA, "rec_GateNodes.num");
 _Static_assert(offsetof(rec_GateNodes, pts) == 0xC, "rec_GateNodes.pts");
 
-/* heap_80097798_45696 */
 typedef struct __attribute__((packed)) rec_SeqData_s {
     u32 track_offsets;
     u8 _pad4[0x8];
@@ -1156,7 +1139,6 @@ _Static_assert(offsetof(rec_SeqData, track_offsets) == 0x0, "rec_SeqData.track_o
 _Static_assert(offsetof(rec_SeqData, master_offset) == 0xC, "rec_SeqData.master_offset");
 _Static_assert(offsetof(rec_SeqData, tempo) == 0x10, "rec_SeqData.tempo");
 
-/* heap_80097798_5472 */
 typedef struct __attribute__((packed)) rec_SampleRecords_s {
     u8 _pad0[0x4];
     u32 offset;
@@ -1167,7 +1149,6 @@ _Static_assert(offsetof(rec_SampleRecords, offset) == 0x4, "rec_SampleRecords.of
 _Static_assert(offsetof(rec_SampleRecords, data) == 0x8, "rec_SampleRecords.data");
 _Static_assert(offsetof(rec_SampleRecords, looplength) == 0xC, "rec_SampleRecords.looplength");
 
-/* heap_80097798_6880 */
 typedef struct __attribute__((packed)) rec_SndFxResource_s {
     u8 _pad0[0x9];
     u8 parameter;
@@ -1181,7 +1162,6 @@ _Static_assert(offsetof(rec_SndFxResource, bank_a_offset) == 0x1C, "rec_SndFxRes
 _Static_assert(offsetof(rec_SndFxResource, bank_b_offset) == 0x20, "rec_SndFxResource.bank_b_offset");
 _Static_assert(offsetof(rec_SndFxResource, programs_offset) == 0x24, "rec_SndFxResource.programs_offset");
 
-/* heap_80097798_93312 */
 typedef struct __attribute__((packed)) rec_TextureRecords_s {
     u8 _pad0[0x12];
     u16 height;
@@ -1191,17 +1171,16 @@ typedef struct __attribute__((packed)) rec_TextureRecords_s {
 _Static_assert(offsetof(rec_TextureRecords, height) == 0x12, "rec_TextureRecords.height");
 _Static_assert(offsetof(rec_TextureRecords, image) == 0x18, "rec_TextureRecords.image");
 
-/* heap_800992AC_384 */
 typedef struct __attribute__((packed)) rec_EventNode_s {
     u8 _pad0[0x8];
     u32 handle;
     u8 busy;
     u8 active;
-    u8 flag14;
+    u8 stop;
     u8 _padF[0x1];
     f32 start;
     f32 delay;
-    u8 flag24;
+    u8 next_index;
     u8 _pad19[0x13];
     s32 data;
     s32 func;
@@ -1212,16 +1191,15 @@ typedef struct __attribute__((packed)) rec_EventNode_s {
 _Static_assert(offsetof(rec_EventNode, handle) == 0x8, "rec_EventNode.handle");
 _Static_assert(offsetof(rec_EventNode, busy) == 0xC, "rec_EventNode.busy");
 _Static_assert(offsetof(rec_EventNode, active) == 0xD, "rec_EventNode.active");
-_Static_assert(offsetof(rec_EventNode, flag14) == 0xE, "rec_EventNode.flag14");
+_Static_assert(offsetof(rec_EventNode, stop) == 0xE, "rec_EventNode.stop");
 _Static_assert(offsetof(rec_EventNode, start) == 0x10, "rec_EventNode.start");
 _Static_assert(offsetof(rec_EventNode, delay) == 0x14, "rec_EventNode.delay");
-_Static_assert(offsetof(rec_EventNode, flag24) == 0x18, "rec_EventNode.flag24");
+_Static_assert(offsetof(rec_EventNode, next_index) == 0x18, "rec_EventNode.next_index");
 _Static_assert(offsetof(rec_EventNode, data) == 0x2C, "rec_EventNode.data");
 _Static_assert(offsetof(rec_EventNode, func) == 0x30, "rec_EventNode.func");
 _Static_assert(offsetof(rec_EventNode, type) == 0x34, "rec_EventNode.type");
 _Static_assert(offsetof(rec_EventNode, link) == 0x38, "rec_EventNode.link");
 
-/* heap_800992AC_5440 */
 typedef struct __attribute__((packed)) rec_SndNode_s {
     u32 next_node;
     u32 prev_node;
@@ -1255,7 +1233,6 @@ _Static_assert(offsetof(rec_SndNode, pos_z) == 0x2C, "rec_SndNode.pos_z");
 _Static_assert(offsetof(rec_SndNode, pos_w) == 0x30, "rec_SndNode.pos_w");
 _Static_assert(offsetof(rec_SndNode, camera) == 0x40, "rec_SndNode.camera");
 
-/* heap_800992AC_960 */
 typedef struct __attribute__((packed)) rec_SndPriorityNode_s {
     u32 child;
     u32 next;
@@ -1265,7 +1242,6 @@ _Static_assert(offsetof(rec_SndPriorityNode, child) == 0x0, "rec_SndPriorityNode
 _Static_assert(offsetof(rec_SndPriorityNode, next) == 0x4, "rec_SndPriorityNode.next");
 _Static_assert(offsetof(rec_SndPriorityNode, sound) == 0x8, "rec_SndPriorityNode.sound");
 
-/* heap_800A4CB8_1536 */
 typedef struct __attribute__((packed)) rec_VoiceReq_s {
     u32 next_link;
     u32 prev_link;
@@ -1280,7 +1256,6 @@ _Static_assert(offsetof(rec_VoiceReq, kind) == 0x8, "rec_VoiceReq.kind");
 _Static_assert(offsetof(rec_VoiceReq, busy) == 0x9, "rec_VoiceReq.busy");
 _Static_assert(offsetof(rec_VoiceReq, priority) == 0x18, "rec_VoiceReq.priority");
 
-/* heap_800A4CB8_384 */
 typedef struct __attribute__((packed)) rec_VoiceSlot_s {
     u8 _pad0[0x8];
     s32 handle;
@@ -1291,7 +1266,6 @@ _Static_assert(offsetof(rec_VoiceSlot, handle) == 0x8, "rec_VoiceSlot.handle");
 _Static_assert(offsetof(rec_VoiceSlot, resource) == 0xC, "rec_VoiceSlot.resource");
 _Static_assert(offsetof(rec_VoiceSlot, fx_handle) == 0x10, "rec_VoiceSlot.fx_handle");
 
-/* heap_800B2DF8_1216 */
 typedef struct __attribute__((packed)) rec_CoinObjects_s {
     u8 _pad0[0x48];
     u16 missing;
@@ -1300,7 +1274,6 @@ typedef struct __attribute__((packed)) rec_CoinObjects_s {
 _Static_assert(offsetof(rec_CoinObjects, missing) == 0x48, "rec_CoinObjects.missing");
 _Static_assert(offsetof(rec_CoinObjects, number) == 0x4A, "rec_CoinObjects.number");
 
-/* heap_800B2DF8_1536 */
 typedef struct __attribute__((packed)) rec_AnimCamControls_s {
     u32 scene;
     f32 t;
@@ -1320,13 +1293,11 @@ _Static_assert(offsetof(rec_AnimCamControls, pos_x) == 0x18, "rec_AnimCamControl
 _Static_assert(offsetof(rec_AnimCamControls, pos_y) == 0x1C, "rec_AnimCamControls.pos_y");
 _Static_assert(offsetof(rec_AnimCamControls, pos_z) == 0x20, "rec_AnimCamControls.pos_z");
 
-/* heap_800B2DF8_832 */
 typedef struct __attribute__((packed)) rec_VenuePlacements_s {
     u32 record;
 } rec_VenuePlacements;
 _Static_assert(offsetof(rec_VenuePlacements, record) == 0x0, "rec_VenuePlacements.record");
 
-/* heap_800C84FC_2816 */
 typedef struct __attribute__((packed)) rec_VoiceEntity_s {
     u32 next;
     u32 prev;
@@ -1355,7 +1326,6 @@ _Static_assert(offsetof(rec_VoiceEntity, y_20) == 0x20, "rec_VoiceEntity.y_20");
 _Static_assert(offsetof(rec_VoiceEntity, f36) == 0x24, "rec_VoiceEntity.f36");
 _Static_assert(offsetof(rec_VoiceEntity, tag) == 0x28, "rec_VoiceEntity.tag");
 
-/* heap_800C84FC_320 */
 typedef struct __attribute__((packed)) rec_ListenerNode_s {
     u32 next;
     u8 _pad4[0x4];
@@ -1390,7 +1360,6 @@ _Static_assert(offsetof(rec_ListenerNode, d_x) == 0x30, "rec_ListenerNode.d_x");
 _Static_assert(offsetof(rec_ListenerNode, d_y) == 0x34, "rec_ListenerNode.d_y");
 _Static_assert(offsetof(rec_ListenerNode, d_z) == 0x38, "rec_ListenerNode.d_z");
 
-/* heap_800CA3B4_384 */
 typedef struct __attribute__((packed)) rec_TextFontTables_s {
     u8 _pad0[0x1];
     u8 mode;
@@ -1410,7 +1379,6 @@ _Static_assert(offsetof(rec_TextFontTables, f10) == 0xA, "rec_TextFontTables.f10
 _Static_assert(offsetof(rec_TextFontTables, f11) == 0xB, "rec_TextFontTables.f11");
 _Static_assert(offsetof(rec_TextFontTables, f12) == 0xC, "rec_TextFontTables.f12");
 
-/* heap_800CA3B4_89056 */
 typedef struct __attribute__((packed)) rec_HeapBlockHeader_s {
     u32 magic;
     u32 next;
@@ -1430,7 +1398,6 @@ _Static_assert(offsetof(rec_HeapBlockHeader, used) == 0x14, "rec_HeapBlockHeader
 _Static_assert(offsetof(rec_HeapBlockHeader, tag) == 0x15, "rec_HeapBlockHeader.tag");
 _Static_assert(offsetof(rec_HeapBlockHeader, lock) == 0x16, "rec_HeapBlockHeader.lock");
 
-/* heap_800CD104_2336 */
 typedef struct __attribute__((packed)) rec_PakNoteBlock_s {
     u8 _pad0[0x4];
     u32 stamp;
@@ -1439,7 +1406,6 @@ typedef struct __attribute__((packed)) rec_PakNoteBlock_s {
 _Static_assert(offsetof(rec_PakNoteBlock, stamp) == 0x4, "rec_PakNoteBlock.stamp");
 _Static_assert(offsetof(rec_PakNoteBlock, packed_key) == 0x8, "rec_PakNoteBlock.packed_key");
 
-/* heap_8010FC80_1920 */
 typedef struct __attribute__((packed)) rec_CodebookNode_s {
     u32 next;
     u8 _pad4[0x8];
@@ -1450,7 +1416,6 @@ _Static_assert(offsetof(rec_CodebookNode, next) == 0x0, "rec_CodebookNode.next")
 _Static_assert(offsetof(rec_CodebookNode, id) == 0xC, "rec_CodebookNode.id");
 _Static_assert(offsetof(rec_CodebookNode, countdown) == 0x10, "rec_CodebookNode.countdown");
 
-/* heap_8010FC80_3328 */
 typedef struct __attribute__((packed)) rec_HwVoiceSlots_s {
     u8 active;
     u8 held;
@@ -1498,7 +1463,6 @@ _Static_assert(offsetof(rec_HwVoiceSlots, saved_value) == 0x58, "rec_HwVoiceSlot
 _Static_assert(offsetof(rec_HwVoiceSlots, env_state) == 0x5C, "rec_HwVoiceSlots.env_state");
 _Static_assert(offsetof(rec_HwVoiceSlots, format) == 0x5D, "rec_HwVoiceSlots.format");
 
-/* heap_8010FC80_6144 */
 typedef struct __attribute__((packed)) rec_SampleCacheLine_s {
     u32 next_node;
     u32 prev_node;
@@ -1512,13 +1476,11 @@ _Static_assert(offsetof(rec_SampleCacheLine, sample_start) == 0x8, "rec_SampleCa
 _Static_assert(offsetof(rec_SampleCacheLine, tag) == 0xC, "rec_SampleCacheLine.tag");
 _Static_assert(offsetof(rec_SampleCacheLine, sample_end) == 0x10, "rec_SampleCacheLine.sample_end");
 
-/* heap_8010FC80_7744 */
 typedef struct __attribute__((packed)) rec_HwVoiceBlock_s {
     u16 counter;
 } rec_HwVoiceBlock;
 _Static_assert(offsetof(rec_HwVoiceBlock, counter) == 0x0, "rec_HwVoiceBlock.counter");
 
-/* heap_8038CD14_4064 */
 typedef struct __attribute__((packed)) rec_GfxCommandRecord_s {
     u32 gfx_w0;
     u32 gfx_w1;
@@ -1710,7 +1672,6 @@ typedef struct __attribute__((packed)) rec_EntityPool_s {
 _Static_assert(offsetof(rec_EntityPool, active) == 0x10, "rec_EntityPool.active");
 _Static_assert(offsetof(rec_EntityPool, free) == 0x14, "rec_EntityPool.free");
 
-/* rec10+24 */
 typedef struct __attribute__((packed)) rec_Blit_radar_s {
     u8 _pad0[0xE];
     s16 x;
@@ -1739,19 +1700,16 @@ _Static_assert(offsetof(rec_Blit_radar, left) == 0x20, "rec_Blit_radar.left");
 _Static_assert(offsetof(rec_Blit_radar, right) == 0x22, "rec_Blit_radar.right");
 _Static_assert(offsetof(rec_Blit_radar, anim_func) == 0x28, "rec_Blit_radar.anim_func");
 
-/* rec10+38 */
 typedef struct __attribute__((packed)) rec_Blit_radar_x_s {
     s16 x;
 } rec_Blit_radar_x;
 _Static_assert(offsetof(rec_Blit_radar_x, x) == 0x0, "rec_Blit_radar_x.x");
 
-/* rec10+40 */
 typedef struct __attribute__((packed)) rec_Blit_radar_y_s {
     s16 y;
 } rec_Blit_radar_y;
 _Static_assert(offsetof(rec_Blit_radar_y, y) == 0x0, "rec_Blit_radar_y.y");
 
-/* rec13 */
 typedef struct __attribute__((packed)) rec_Blit_track_map_s {
     u8 _pad0[0x8];
     u32 info;
@@ -1787,33 +1745,28 @@ _Static_assert(offsetof(rec_Blit_track_map, right) == 0x22, "rec_Blit_track_map.
 _Static_assert(offsetof(rec_Blit_track_map, anim_id) == 0x2C, "rec_Blit_track_map.anim_id");
 _Static_assert(offsetof(rec_Blit_track_map, render_slot) == 0x34, "rec_Blit_track_map.render_slot");
 
-/* rec13+14 */
 typedef struct __attribute__((packed)) rec_Blit_track_map_x_s {
     s16 x;
 } rec_Blit_track_map_x;
 _Static_assert(offsetof(rec_Blit_track_map_x, x) == 0x0, "rec_Blit_track_map_x.x");
 
-/* rec13+16 */
 typedef struct __attribute__((packed)) rec_Blit_track_map_y_s {
     s16 y;
 } rec_Blit_track_map_y;
 _Static_assert(offsetof(rec_Blit_track_map_y, y) == 0x0, "rec_Blit_track_map_y.y");
 
-/* rec14+40 */
 typedef struct __attribute__((packed)) rec_Blit_battle_round_text_s {
     u8 _pad0[0x1A];
     s8 hide;
 } rec_Blit_battle_round_text;
 _Static_assert(offsetof(rec_Blit_battle_round_text, hide) == 0x1A, "rec_Blit_battle_round_text.hide");
 
-/* rec15+4 */
 typedef struct __attribute__((packed)) rec_Blit_pause_rumble_s {
     u8 _pad0[0x1A];
     s8 hide;
 } rec_Blit_pause_rumble;
 _Static_assert(offsetof(rec_Blit_pause_rumble, hide) == 0x1A, "rec_Blit_pause_rumble.hide");
 
-/* rec2+284 */
 typedef struct __attribute__((packed)) rec_VoiceState_s {
     u32 program_start;
     u32 program_counter;
@@ -1909,25 +1862,21 @@ _Static_assert(offsetof(rec_VoiceState, in_use) == 0xBD, "rec_VoiceState.in_use"
 _Static_assert(offsetof(rec_VoiceState, group_index) == 0xBE, "rec_VoiceState.group_index");
 _Static_assert(offsetof(rec_VoiceState, group) == 0xBF, "rec_VoiceState.group");
 
-/* rec2+48 */
 typedef struct __attribute__((packed)) rec_VoiceState_volume_ramp_time_s {
     u32 time;
 } rec_VoiceState_volume_ramp_time;
 _Static_assert(offsetof(rec_VoiceState_volume_ramp_time, time) == 0x0, "rec_VoiceState_volume_ramp_time.time");
 
-/* rec3+12 */
 typedef struct __attribute__((packed)) rec_ghost_slots_effect_scale_s {
     f32 scale;
 } rec_ghost_slots_effect_scale;
 _Static_assert(offsetof(rec_ghost_slots_effect_scale, scale) == 0x0, "rec_ghost_slots_effect_scale.scale");
 
-/* rec3+63 */
 typedef struct __attribute__((packed)) rec_ghost_slots_effect_alpha_s {
     u8 alpha;
 } rec_ghost_slots_effect_alpha;
 _Static_assert(offsetof(rec_ghost_slots_effect_alpha, alpha) == 0x0, "rec_ghost_slots_effect_alpha.alpha");
 
-/* rec6+36 */
 typedef struct __attribute__((packed)) rec_EffectEntity_s {
     u32 prev;
     u8 _pad4[0x28];
@@ -1936,7 +1885,6 @@ typedef struct __attribute__((packed)) rec_EffectEntity_s {
 _Static_assert(offsetof(rec_EffectEntity, prev) == 0x0, "rec_EffectEntity.prev");
 _Static_assert(offsetof(rec_EffectEntity, img) == 0x2C, "rec_EffectEntity.img");
 
-/* rec7+104 */
 typedef struct __attribute__((packed)) rec_Blit_hide_callback_s {
     u8 _pad0[0x4];
     u32 image;
@@ -1946,14 +1894,12 @@ typedef struct __attribute__((packed)) rec_Blit_hide_callback_s {
 _Static_assert(offsetof(rec_Blit_hide_callback, image) == 0x4, "rec_Blit_hide_callback.image");
 _Static_assert(offsetof(rec_Blit_hide_callback, anim_func) == 0x28, "rec_Blit_hide_callback.anim_func");
 
-/* rec7+40 */
 typedef struct __attribute__((packed)) rec_Blit_controllers_present_s {
     u8 _pad0[0x1A];
     s8 hide;
 } rec_Blit_controllers_present;
 _Static_assert(offsetof(rec_Blit_controllers_present, hide) == 0x1A, "rec_Blit_controllers_present.hide");
 
-/* rec8+24 */
 typedef struct __attribute__((packed)) rec_Blit_track_select_s {
     u8 _pad0[0xE];
     s16 x;
@@ -1983,36 +1929,31 @@ _Static_assert(offsetof(rec_Blit_track_select, right) == 0x22, "rec_Blit_track_s
 _Static_assert(offsetof(rec_Blit_track_select, anim_id) == 0x2C, "rec_Blit_track_select.anim_id");
 _Static_assert(offsetof(rec_Blit_track_select, render_slot) == 0x34, "rec_Blit_track_select.render_slot");
 
-/* rec8+38 */
 typedef struct __attribute__((packed)) rec_Blit_ui_box_x_s {
     s16 x;
 } rec_Blit_ui_box_x;
 _Static_assert(offsetof(rec_Blit_ui_box_x, x) == 0x0, "rec_Blit_ui_box_x.x");
 
-/* rec8+40 */
 typedef struct __attribute__((packed)) rec_Blit_ui_box_y_s {
     s16 y;
 } rec_Blit_ui_box_y;
 _Static_assert(offsetof(rec_Blit_ui_box_y, y) == 0x0, "rec_Blit_ui_box_y.y");
 
-/* rec8+44 */
 typedef struct __attribute__((packed)) rec_Blit_ui_box_width_s {
     s16 width;
 } rec_Blit_ui_box_width;
 _Static_assert(offsetof(rec_Blit_ui_box_width, width) == 0x0, "rec_Blit_ui_box_width.width");
 
-/* rec8+46 */
 typedef struct __attribute__((packed)) rec_Blit_ui_box_height_s {
     s16 height;
 } rec_Blit_ui_box_height;
 _Static_assert(offsetof(rec_Blit_ui_box_height, height) == 0x0, "rec_Blit_ui_box_height.height");
 
-/* rec9+24 */
 typedef struct __attribute__((packed)) rec_Blit_bar_s {
     u8 _pad0[0xE];
     s16 x;
     s16 y;
-    u16 half18;
+    u16 state;
     u8 _pad14[0x4];
     u8 status;
     u8 _pad19[0x1];
@@ -2023,7 +1964,7 @@ typedef struct __attribute__((packed)) rec_Blit_bar_s {
 } rec_Blit_bar;
 _Static_assert(offsetof(rec_Blit_bar, x) == 0xE, "rec_Blit_bar.x");
 _Static_assert(offsetof(rec_Blit_bar, y) == 0x10, "rec_Blit_bar.y");
-_Static_assert(offsetof(rec_Blit_bar, half18) == 0x12, "rec_Blit_bar.half18");
+_Static_assert(offsetof(rec_Blit_bar, state) == 0x12, "rec_Blit_bar.state");
 _Static_assert(offsetof(rec_Blit_bar, status) == 0x18, "rec_Blit_bar.status");
 _Static_assert(offsetof(rec_Blit_bar, disabled) == 0x1A, "rec_Blit_bar.disabled");
 _Static_assert(offsetof(rec_Blit_bar, active) == 0x28, "rec_Blit_bar.active");
@@ -2422,39 +2363,33 @@ typedef struct __attribute__((packed)) rec_ui_dl_index_s {
 } rec_ui_dl_index;
 _Static_assert(offsetof(rec_ui_dl_index, depth) == 0x0, "rec_ui_dl_index.depth");
 
-/* unk_80042638 */
 typedef struct __attribute__((packed)) rec_macro_search_key_s {
     u8 _pad0[0x4];
     u16 key;
 } rec_macro_search_key;
 _Static_assert(offsetof(rec_macro_search_key, key) == 0x4, "rec_macro_search_key.key");
 
-/* unk_80042648 */
 typedef struct __attribute__((packed)) rec_sample_search_key_s {
     u16 key;
 } rec_sample_search_key;
 _Static_assert(offsetof(rec_sample_search_key, key) == 0x0, "rec_sample_search_key.key");
 
-/* unk_80042670 */
 typedef struct __attribute__((packed)) rec_curve_search_key_s {
     u8 _pad0[0x4];
     u16 key;
 } rec_curve_search_key;
 _Static_assert(offsetof(rec_curve_search_key, key) == 0x4, "rec_curve_search_key.key");
 
-/* unk_800426A0 */
 typedef struct __attribute__((packed)) rec_fx_search_key_s {
     u16 key;
 } rec_fx_search_key;
 _Static_assert(offsetof(rec_fx_search_key, key) == 0x0, "rec_fx_search_key.key");
 
-/* unk_80042A40 */
 typedef struct __attribute__((packed)) rec_SequenceNode_s {
     u32 next;
 } rec_SequenceNode;
 _Static_assert(offsetof(rec_SequenceNode, next) == 0x0, "rec_SequenceNode.next");
 
-/* unk_80050440+4 */
 typedef struct __attribute__((packed)) rec_ChannelLink_s {
     u8 previous;
     u8 next;
@@ -2464,7 +2399,6 @@ _Static_assert(offsetof(rec_ChannelLink, previous) == 0x0, "rec_ChannelLink.prev
 _Static_assert(offsetof(rec_ChannelLink, next) == 0x1, "rec_ChannelLink.next");
 _Static_assert(offsetof(rec_ChannelLink, active) == 0x2, "rec_ChannelLink.active");
 
-/* unk_80056208 */
 typedef struct __attribute__((packed)) rec_SampleInfo_s {
     u32 frequency;
     u32 data;
@@ -2482,7 +2416,6 @@ _Static_assert(offsetof(rec_SampleInfo, loopstart) == 0x10, "rec_SampleInfo.loop
 _Static_assert(offsetof(rec_SampleInfo, looplength) == 0x14, "rec_SampleInfo.looplength");
 _Static_assert(offsetof(rec_SampleInfo, format) == 0x18, "rec_SampleInfo.format");
 
-/* unk_80073D50 */
 typedef struct __attribute__((packed)) rec_display_list_cmd_s {
     u32 word0;
     u32 word1;
@@ -2490,7 +2423,6 @@ typedef struct __attribute__((packed)) rec_display_list_cmd_s {
 _Static_assert(offsetof(rec_display_list_cmd, word0) == 0x0, "rec_display_list_cmd.word0");
 _Static_assert(offsetof(rec_display_list_cmd, word1) == 0x4, "rec_display_list_cmd.word1");
 
-/* unk_8010FDA0 */
 typedef struct __attribute__((packed)) rec_CarSndDef_object1_s {
     u8 _pad0[0x4];
     u16 r0;
@@ -2512,13 +2444,11 @@ _Static_assert(offsetof(rec_CarSndDef_object1, p0) == 0x10, "rec_CarSndDef_objec
 _Static_assert(offsetof(rec_CarSndDef_object1, p1) == 0x14, "rec_CarSndDef_object1.p1");
 _Static_assert(offsetof(rec_CarSndDef_object1, p2) == 0x18, "rec_CarSndDef_object1.p2");
 
-/* unk_801106A0+4 */
 typedef struct __attribute__((packed)) rec_cam_y_damp_misc_last_clock0_s {
     f32 last_clock;
 } rec_cam_y_damp_misc_last_clock0;
 _Static_assert(offsetof(rec_cam_y_damp_misc_last_clock0, last_clock) == 0x0, "rec_cam_y_damp_misc_last_clock0.last_clock");
 
-/* unk_801141A4 */
 typedef struct __attribute__((packed)) rec_default_view_target_s {
     f32 x;
     f32 y;
@@ -2528,7 +2458,6 @@ _Static_assert(offsetof(rec_default_view_target, x) == 0x0, "rec_default_view_ta
 _Static_assert(offsetof(rec_default_view_target, y) == 0x4, "rec_default_view_target.y");
 _Static_assert(offsetof(rec_default_view_target, z) == 0x8, "rec_default_view_target.z");
 
-/* unk_801141B0 */
 typedef struct __attribute__((packed)) rec_default_view_pos_s {
     f32 x;
     f32 y;
@@ -2538,19 +2467,16 @@ _Static_assert(offsetof(rec_default_view_pos, x) == 0x0, "rec_default_view_pos.x
 _Static_assert(offsetof(rec_default_view_pos, y) == 0x4, "rec_default_view_pos.y");
 _Static_assert(offsetof(rec_default_view_pos, z) == 0x8, "rec_default_view_pos.z");
 
-/* unk_80114744+4 */
 typedef struct __attribute__((packed)) rec_text_depth_amount_s {
     f32 amount;
 } rec_text_depth_amount;
 _Static_assert(offsetof(rec_text_depth_amount, amount) == 0x0, "rec_text_depth_amount.amount");
 
-/* unk_801211B0+* */
 typedef struct __attribute__((packed)) rec_fmt_player_slot_x_s {
     u8 byte;
 } rec_fmt_player_slot_x;
 _Static_assert(offsetof(rec_fmt_player_slot_x, byte) == 0x0, "rec_fmt_player_slot_x.byte");
 
-/* unk_80129AEC */
 typedef struct __attribute__((packed)) rec_ui_dl_cmd_s {
     u32 w0;
     u32 w1;
@@ -2558,13 +2484,11 @@ typedef struct __attribute__((packed)) rec_ui_dl_cmd_s {
 _Static_assert(offsetof(rec_ui_dl_cmd, w0) == 0x0, "rec_ui_dl_cmd.w0");
 _Static_assert(offsetof(rec_ui_dl_cmd, w1) == 0x4, "rec_ui_dl_cmd.w1");
 
-/* unk_801428FA+* */
 typedef struct __attribute__((packed)) rec_texframes_x_s {
     u16 texture;
 } rec_texframes_x;
 _Static_assert(offsetof(rec_texframes_x, texture) == 0x0, "rec_texframes_x.texture");
 
-/* unk_80143F58 */
 typedef struct __attribute__((packed)) rec_SndPriorityTree_s {
     u32 cmp;
     s32 count;
@@ -2572,13 +2496,11 @@ typedef struct __attribute__((packed)) rec_SndPriorityTree_s {
 _Static_assert(offsetof(rec_SndPriorityTree, cmp) == 0x0, "rec_SndPriorityTree.cmp");
 _Static_assert(offsetof(rec_SndPriorityTree, count) == 0x4, "rec_SndPriorityTree.count");
 
-/* unk_8014A95F+29 */
 typedef struct __attribute__((packed)) rec_Car_gas_s {
     s16 progress;
 } rec_Car_gas;
 _Static_assert(offsetof(rec_Car_gas, progress) == 0x0, "rec_Car_gas.progress");
 
-/* unk_80151410 */
 typedef struct __attribute__((packed)) rec_StuntStat_s {
     u8 _pad0[0x4];
     u32 stat_0;
@@ -2594,7 +2516,6 @@ _Static_assert(offsetof(rec_StuntStat, stat_2) == 0xC, "rec_StuntStat.stat_2");
 _Static_assert(offsetof(rec_StuntStat, stat_3) == 0x10, "rec_StuntStat.stat_3");
 _Static_assert(offsetof(rec_StuntStat, stat_4) == 0x14, "rec_StuntStat.stat_4");
 
-/* unk_80161438 */
 typedef struct __attribute__((packed)) rec_pi_io_message_s {
     u16 type;
     u8 pri;
@@ -2611,7 +2532,6 @@ _Static_assert(offsetof(rec_pi_io_message, dram_addr) == 0x8, "rec_pi_io_message
 _Static_assert(offsetof(rec_pi_io_message, dev_addr) == 0xC, "rec_pi_io_message.dev_addr");
 _Static_assert(offsetof(rec_pi_io_message, size) == 0x10, "rec_pi_io_message.size");
 
-/* unk_8038A3E0 */
 typedef struct __attribute__((packed)) rec_overlay_magic_0_s {
     u32 magic;
     u32 next;
@@ -2629,7 +2549,6 @@ _Static_assert(offsetof(rec_overlay_magic_0, owner) == 0x10, "rec_overlay_magic_
 _Static_assert(offsetof(rec_overlay_magic_0, used) == 0x14, "rec_overlay_magic_0.used");
 _Static_assert(offsetof(rec_overlay_magic_0, tag) == 0x15, "rec_overlay_magic_0.tag");
 
-/* unk_807B8480 */
 typedef struct __attribute__((packed)) rec_overlay_magic_1_s {
     u32 magic;
     u32 next;
