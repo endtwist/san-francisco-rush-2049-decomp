@@ -38,6 +38,15 @@ extern uint64_t nat_os_clock_rate;
  * parked record, nothing is dispatched, no call blocks) and a record parked on a queue */
 void nat_kernel_records_only(int on);
 void nat_kernel_park_record(OSThread *t, OSMesgQueue *mq);
+/* nat_platform.c, for the differential harness: the switch points of the kernel, the places where the baton can leave the calling thread.
+ * nat_switch_hook(point) runs once per call of the function `point` names (before a receive that would wait on an empty queue, else when the call
+ * is done); the game leaves it unset. */
+typedef enum NatSwitchPoint {
+    NAT_SW_START_THREAD, NAT_SW_STOP_THREAD, NAT_SW_DESTROY_THREAD, NAT_SW_YIELD_THREAD, NAT_SW_SET_THREAD_PRI,
+    NAT_SW_SEND_MESG, NAT_SW_JAM_MESG, NAT_SW_RECV_MESG, NAT_SW_COUNT
+} NatSwitchPoint;
+extern void (*nat_switch_hook)(NatSwitchPoint point);
+extern OSMesgQueue *nat_switch_queue;      /* during the hook of a receive that would wait: the queue it waits on */
 /* nat_platform.c: p points into the host stack of a thread (a local of the code it runs): the original has such an object on its N64 stack */
 int nat_kernel_on_stack(const void *p);
 

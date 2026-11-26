@@ -5,31 +5,29 @@
   "lit": 19
  },
  "prod": {
-  "bridge": 1030,
-  "lit": 375,
+  "bridge": 1017,
+  "lit": 372,
   "macrocall": 90,
   "image": 78,
   "addr": 168,
-  "dispatch": 11,
-  "name": 2
+  "dispatch": 11
  },
  "test": {
-  "lit": 10669,
-  "image": 262,
-  "addr": 10119,
-  "cpu": 72221,
-  "goto": 4626,
-  "name": 8489,
+  "lit": 907,
+  "image": 227,
+  "addr": 1159,
+  "cpu": 1410,
+  "goto": 13,
+  "name": 21,
   "bridge": 588,
-  "dispatch": 2697,
+  "dispatch": 20,
   "macrocall": 6
  },
  "header": {
-  "image": 48,
+  "image": 47,
   "lit": 724,
   "addr": 191,
-  "name": 1880,
-  "bridge": 303,
+  "bridge": 300,
   "dispatch": 18,
   "macrocall": 8
  },

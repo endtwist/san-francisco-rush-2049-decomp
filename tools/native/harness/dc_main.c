@@ -425,7 +425,14 @@ void dc_switch_point(u32 sw)
         ev_apply(cur, e);
     }
 }
-__attribute__((weak)) void (*nat_switch_hook)(uint32_t sw);       /* the native kernel's switch points (game/native/nat_platform.c) */
+/* the native kernel's switch points (game/native/nat_platform.c, nat_kernel_view.h NatSwitchPoint: start, stop, destroy, yield, set priority, send, jam,
+ * receive) and the ROM address of the OS function of each, the switch function a recorded event names */
+__attribute__((weak)) void (*nat_switch_hook)(int point);
+static const u32 dc_switch_rom[] = { 0x80007080u, 0x8000BD90u, 0x8000FBA0u, 0x80010110u, 0x80008380u, 0x800075E0u, 0x80007440u, 0x80007270u };
+static void dc_native_switch(int point)
+{
+    if (point >= 0 && point < (int)(sizeof dc_switch_rom / sizeof dc_switch_rom[0])) dc_switch_point(dc_switch_rom[point]);
+}
 __attribute__((weak)) int gc_res_open(const char *dir);           /* game/core/core.c: the resources folder */
 __attribute__((weak)) int gc_res_is_open(void);
 
@@ -1534,7 +1541,7 @@ int main(int argc, char **argv)
      * resource request): the game opens it at its first cartridge read (core/pi_map.c), the harness makes none */
     if (gc_res_open && gc_res_is_open && !gc_res_is_open() && getenv("RUSH_RESOURCES")) gc_res_open(getenv("RUSH_RESOURCES"));
     pp_spin_hook = dc_spin_hook;
-    nat_switch_hook = dc_switch_point;
+    nat_switch_hook = dc_native_switch;
     g_prer = malloc(GC_RDRAM_SIZE); g_pres = malloc(PP_SCRATCH_SIZE);
     pp_prefer_ports = 0;          /* every call the function makes goes to dc_unported_call */
     int pass = 0, fl = 0, dup = 0, ran = 0, nskip = 0;
