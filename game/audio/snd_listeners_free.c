@@ -26,7 +26,7 @@ static void listener_release(ListenerNode *handle)
     ListenerNode *node;
     if (snd_listener_is_none(handle))
         return;
-    node = snd_listener_node(handle);
+    node = handle;
     nat_lock_take(NAT_LOCK_SOUND);
     pp_node_hook_noop(node);
     if (node->ready != 0) {

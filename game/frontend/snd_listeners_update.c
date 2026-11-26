@@ -21,7 +21,7 @@ void pp_snd_listeners_update(void)
     for (i = 0; i < num_humans; i++) {
         assert(i < (s32)(sizeof players / sizeof players[0]) && i < (s32)(sizeof views / sizeof views[0]));
         if (!snd_listener_is_none(players[i].listener)) {
-            ListenerNode *node = snd_listener_node(players[i].listener);
+            ListenerNode *node = players[i].listener;
             u8 model = players[i].car_slot;
             assert(model < sizeof cars / sizeof cars[0]);
             pp_snd_listener_vectors_set((f32 (*)[3])&node->a_x, cars[model].RWR, &c_identity[0].pos_x, &views[i].orientation[6],
