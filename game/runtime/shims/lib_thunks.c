@@ -27,7 +27,6 @@ void vec3_mul_mat3_signed(const f32 *vec, f32 *out, const f32 *mat);
 
 /* ---- bsearch: the comparison function arrives as a ROM code address, the key and the elements as N64 addresses (texts of loader data) */
 extern s32 race_load_cmp_name(u32 a, u32 b);                      /* race/race_load.c (0x8009508C) */
-extern s32 race_load_cmp_name4(u32 a, u32 b);                     /* race/race_load.c (0x8008AD48) */
 
 typedef s32 (*AddressCompare)(u32 key, u32 element);
 
@@ -41,7 +40,6 @@ static AddressCompare address_comparator(u32 rom)
 {
     if (rom == 0x80095120u) return compare_names_15_at;
     if (rom == 0x8009508Cu) return race_load_cmp_name;
-    if (rom == 0x8008AD48u) return race_load_cmp_name4;
     pp_fault("bsearch: comparison function outside the known set", rom);
     return NULL;
 }
