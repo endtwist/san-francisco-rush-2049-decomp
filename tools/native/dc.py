@@ -733,6 +733,14 @@ class Build:
         for s in a.extra:
             objs.append(self.obj(os.path.abspath(s)))
         have = set(os.path.realpath(x) for x in list(srcs) + list(a.extra)) | set(statics)
+        # a source that a unity file of the tree compiles as part of its own unit (battle/battle.c #includes battle/src/*.c): the production library
+        # holds the whole unit as one member, which defines the function under test again. The other files of the unit are linked as their own objects,
+        # so every symbol of the unit is defined before the library and its member is never pulled in.
+        for s in list(srcs):
+            for f in unity_siblings(self.tree, s):
+                if f not in have:
+                    have.add(f)
+                    objs.append(self.obj(f))
         for t in self.targets:                      # callees declared `dc-direct:` in the header of a target
             for f in DIRECT_FILES.get(t.addr, []):
                 fp = os.path.join(self.tree, f)
@@ -805,6 +813,44 @@ class Build:
                 hint = '\nundefined symbols: %s%s' % (', '.join(und), ('\nno source of the tree defines: %s (a function of the production library? --lib PATH)' % ', '.join(unresolved)) if unresolved else '')
             die('link failed:\n%s%s%s' % (msg[-2500:], hint, ('\nlink command: ' + ' '.join(cmd)) if os.environ.get('DC_VERBOSE') else ''), 1)
         return name
+
+
+_UNITY = {}
+
+
+def unity_siblings(tree, src):
+    """the other .c files of the unity file that #includes `src` into its own translation unit (battle/battle.c: `#include "src/battle_hud2.c"`), as
+    real paths; [] when no unity file includes it. Adapter files (their includes are handled with the adapter) and test directories are not unity
+    files. A unity file that defines anything of its own besides its includes is a harness error: its member could not be left out of the link."""
+    if tree not in _UNITY:
+        m = {}
+        for dp, dn, fn in os.walk(tree):
+            dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures', 'proof')]
+            for f in fn:
+                if not f.endswith('.c') or f.endswith('_adapters.c'):
+                    continue
+                p = os.path.join(dp, f)
+                try:
+                    body = open(p, errors='replace').read()
+                except OSError:
+                    continue
+                inc = [os.path.realpath(os.path.join(dp, x)) for x in re.findall(r'(?m)^#include\s+"([^"]+\.c)"', body)]
+                inc = [x for x in inc if os.path.exists(x)]
+                if not inc:
+                    continue
+                rest = re.sub(r'/\*.*?\*/', '', body, flags=re.S)
+                rest = re.sub(r'//[^\n]*', '', rest)
+                rest = '\n'.join(l for l in rest.splitlines() if l.strip() and not l.lstrip().startswith('#'))
+                for x in inc:
+                    m[x] = (p, inc, rest.strip())
+        _UNITY[tree] = m
+    u = _UNITY[tree].get(os.path.realpath(src))
+    if not u:
+        return []
+    if u[2]:
+        die('%s is compiled as part of the unity file %s, which has code of its own besides its #include lines: the harness links the files of a '
+            'unity as separate objects and cannot leave that code out' % (src, u[0]), 1)
+    return [x for x in u[1] if x != os.path.realpath(src)]
 
 
 # ---- callees: ROM address -> C symbol, recorded callee log --------------------------------------------------------
