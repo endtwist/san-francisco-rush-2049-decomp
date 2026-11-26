@@ -1,23 +1,17 @@
 /*
- * mainui_column_enabled -- says whether a main-menu column is shown.
+ * mainui_column_enabled -- says whether a column of the controls board (frontend/fe10_mainui.c) is shown.
  *
- * Returns 0 for column 8 and 1 for every other column.
+ * Column 8 is never shown; every other column is.
  *
- * ROM: 0x800D8154
+ * ROM: 0x800D8154 (24 bytes)  mainui_column_enabled
  */
-#include "pp_rt.h"
+#include "native/types.h"
 
-s32 pp_mainui_column_enabled(s32 arg0);
+#define HIDDEN_COLUMN 8
 
-s32 pp_mainui_column_enabled(s32 arg0)
+s32 mainui_column_enabled(s32 column);
+
+s32 mainui_column_enabled(s32 column)
 {
-    {
-        s32 var_v1;
-        var_v1 = 1;
-        if (arg0 == 8)
-            {
-                var_v1 = 0;
-            }
-        return var_v1;
-    }
+    return column != HIDDEN_COLUMN;
 }
