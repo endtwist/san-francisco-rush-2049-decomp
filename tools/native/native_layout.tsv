@@ -568,6 +568,7 @@ root	snd_dir_pan_z		0x8011F040	0	2	16	2	be	s16				7
 root	wheel_sound_weights		0x8011F060	0	4	4	4	be	f32				2
 root	song_table		0x8011F070	0	4	16	4	be	struct	SongRow			
 root	song_name_text		0x8011F0B0	0	1	100	1	be	u8				1000000
+root	sound_name_text		0x8011F114	0	1	1208	1	be	u8				1
 root	sound_looped_flags		0x8011F5CC	0	1	228	1	be	u8				3
 root	fmt_audio_box		0x8011F6B0	0	1	20	1	be	u8				1000000
 root	fmt_audio_title		0x8011F6C4	0	1	20	1	be	u8				1000000
@@ -1423,14 +1424,9 @@ root	cheat_suicide_mode		0x8017A634	0	1	1	1	be	s8				9
 root	scene_ortho_state		0x8017A638	0	4	1	4	be	s32				1000000
 root	split_layout		0x8017A63C	0	1	1	1	be	s8				10
 root	lang_data		0x8019D500	0	1	12896	1	be	u8				1000000
-root	fx_descriptors_0		0x801A1B38	0	12	74	12	be	struct	FxDescriptor			
-root	fx_descriptors_1		0x801A1F18	0	12	13	12	be	struct	FxDescriptor			
-root	fx_descriptors_2		0x801A2014	0	12	17	12	be	struct	FxDescriptor			
-root	sample_records		0x801A5380	0	28	196	28	be	struct	SampleRecord			
 root	audio_voices		0x801A8540	0	104	32	104	be	struct	AudioState			
 root	audio_buffer_nodes		0x801ADB00	0	1920	96	20	be	struct	CodebookNode			
 root	audio_cache_nodes		0x802142E0	0	6144	256	24	be	struct	SampleCacheLine			
-root	voice_slots_view		0x80215B00	0	24	17	24	be	struct	VoiceSlotView			
 root	overlay_magic_0		0x8038A3E0	0	4	9688	4	be	struct	overlay_magic_0_t			
 root	view_mask		0x80393B74	0	4	4	4	be	u32				1000000
 root	stunt_hud_blits		0x80393B84	0	36	17	36	be	struct	BlitDescriptor			
@@ -2013,7 +2009,7 @@ member	data_registry_t	keymap_count	0x0	0	4	1	4	be	s32			N4b.tsv	16
 member	data_registry_t	layer_count	0x808	4	4	1	4	be	s32			N4b.tsv	16
 member	data_registry_t	macro_count	0x1410	8	4	1	4	be	s32			N4b.tsv	9
 member	data_fx_registry_t	fx_count	0x0	0	4	1	4	be	s32			N4b.tsv	15
-member	sample_dir_table_t	records	0x0	0	4	1	4	be	ptr	SampleRecord		decomp struct field RegisteredSamples.records (port generator comment)	7
+member	sample_dir_table_t	records	0x0	0	4	1	4	be	ptr			decomp struct field RegisteredSamples.records (port generator comment)	7
 member	sample_dir_table_t	base	0x4	8	4	1	4	be	u32			decomp struct field RegisteredSamples.base (port generator comment)	2
 member	sample_dir_table_t	count	0x8	12	2	1	2	be	u16			decomp struct field RegisteredSamples.count (port generator comment)	2
 member	KeymapEntry	payload	0x0	0	4	1	4	be	ptr			heap_types.spec	20
@@ -2028,7 +2024,7 @@ member	MacroEntry	id	0x4	8	2	1	2	be	u16			decomp struct field ResourceEntry.id (
 member	MacroEntry	references	0x6	10	2	1	2	be	u16			decomp struct field ResourceEntry.references (port generator comment)	3
 member	fx_group_table_t	id	0x0	0	2	1	2	be	u16			decomp struct field .id (port generator comment)	3
 member	fx_group_table_t	count	0x2	2	2	1	2	be	u16			decomp struct field .count (port generator comment)	2
-member	fx_group_table_t	descriptors	0x4	8	4	1	4	be	ptr	FxDescriptor		decomp struct field .descriptors (port generator comment)	2
+member	fx_group_table_t	descriptors	0x4	8	4	1	4	be	ptr			decomp struct field .descriptors (port generator comment)	2
 member	data_lookup_t	macro_result	0x0	0	4	1	4	be	ptr	MacroEntry		N4b.tsv	3
 member	data_lookup_t	curve_result	0x38	8	4	1	4	be	ptr	CurveEntry		N4b.tsv	3
 member	data_lookup_t	keymap_result	0x48	16	4	1	4	be	ptr	KeymapEntry		N4b.tsv	3

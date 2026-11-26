@@ -12,7 +12,7 @@
 #include "musyx.h"
 
 
-s32 pp_dataRemoveSDir(SampleRecord *records)
+s32 pp_dataRemoveSDir(u8 *records)
 {
     s32 index;
     s32 following;

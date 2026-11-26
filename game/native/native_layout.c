@@ -570,6 +570,7 @@ s16 snd_dir_pan_z[16];
 f32 wheel_sound_weights[4];
 SongRow song_table[16];
 u8 song_name_text[100];
+u8 sound_name_text[1208];
 u8 sound_looped_flags[228];
 u8 fmt_audio_box[20];
 u8 fmt_audio_title[20];
@@ -1425,14 +1426,9 @@ s8 cheat_suicide_mode;
 s32 scene_ortho_state;
 s8 split_layout;
 u8 lang_data[12896];
-FxDescriptor fx_descriptors_0[74];
-FxDescriptor fx_descriptors_1[13];
-FxDescriptor fx_descriptors_2[17];
-SampleRecord sample_records[196];
 AudioState audio_voices[32];
 CodebookNode audio_buffer_nodes[96];
 SampleCacheLine audio_cache_nodes[256];
-VoiceSlotView voice_slots_view[17];
 overlay_magic_0_t overlay_magic_0[9688];
 u32 view_mask[4];
 BlitDescriptor stunt_hud_blits[17];
@@ -31370,7 +31366,7 @@ const NatMember nat_members[] = {
     { 2056, offsetof(data_registry_t, layer_count), 1, 4, 4, 4, -1, "layer_count", 0 },
     { 5136, offsetof(data_registry_t, macro_count), 1, 4, 4, 4, -1, "macro_count", 0 },
     { 0, offsetof(data_fx_registry_t, fx_count), 1, 4, 4, 4, -1, "fx_count", 0 },
-    { 0, offsetof(sample_dir_table_t, records), 1, 4, 10, 4, 522, "records", 0 },
+    { 0, offsetof(sample_dir_table_t, records), 1, 4, 10, 4, -1, "records", 0 },
     { 4, offsetof(sample_dir_table_t, base), 1, 4, 5, 4, -1, "base", 0 },
     { 8, offsetof(sample_dir_table_t, count), 1, 2, 3, 2, -1, "count", 0 },
     { 0, offsetof(KeymapEntry, payload), 1, 4, 10, 4, -1, "payload", 0 },
@@ -31385,7 +31381,7 @@ const NatMember nat_members[] = {
     { 6, offsetof(MacroEntry, references), 1, 2, 3, 2, -1, "references", 0 },
     { 0, offsetof(fx_group_table_t, id), 1, 2, 3, 2, -1, "id", 0 },
     { 2, offsetof(fx_group_table_t, count), 1, 2, 3, 2, -1, "count", 0 },
-    { 4, offsetof(fx_group_table_t, descriptors), 1, 4, 10, 4, 523, "descriptors", 0 },
+    { 4, offsetof(fx_group_table_t, descriptors), 1, 4, 10, 4, -1, "descriptors", 0 },
     { 0, offsetof(data_lookup_t, macro_result), 1, 4, 10, 4, 39, "macro_result", 0 },
     { 56, offsetof(data_lookup_t, curve_result), 1, 4, 10, 4, 518, "curve_result", 0 },
     { 72, offsetof(data_lookup_t, keymap_result), 1, 4, 10, 4, 37, "keymap_result", 0 },
@@ -61273,6 +61269,7 @@ const NatRoot nat_roots[] = {
     { "wheel_sound_weights", (void *)wheel_sound_weights, 0x8011F060u, 4, 4, 4, -1, 8, 4 },
     { "song_table", (void *)song_table, 0x8011F070u, 16, 4, sizeof(SongRow), 604, 0, 0 },
     TEXT_ROOT(song_name_text, 8011F0B0, 100),
+    TEXT_ROOT(sound_name_text, 8011F114, 1208),
     { "sound_looped_flags", (void *)sound_looped_flags, 0x8011F5CCu, 228, 1, 1, -1, 1, 1 },
     { "fmt_audio_box", (void *)fmt_audio_box, 0x8011F6B0u, 20, 1, 1, -1, 1, 1 },
     { "fmt_audio_title", (void *)fmt_audio_title, 0x8011F6C4u, 20, 1, 1, -1, 1, 1 },
@@ -62987,19 +62984,16 @@ const NatRoot nat_roots[] = {
     RAW(102256,801A1A98,2),
     RAW(102258,801A1A9C,150),
     RAW(102408,801A1B34,2),
-    { "fx_descriptors_0", (void *)fx_descriptors_0, 0x801A1B38u, 74, 12, sizeof(FxDescriptor), 523, 0, 0 },
     RAW(102410,801A1EB0,62),
     RAW(102472,801A1EF0,2),
     RAW(102474,801A1EF4,2),
     RAW(102476,801A1EF8,30),
-    { "fx_descriptors_1", (void *)fx_descriptors_1, 0x801A1F18u, 13, 12, sizeof(FxDescriptor), 523, 0, 0 },
     RAW(102506,801A1FB4,54),
     RAW(102560,801A1FEC,2),
     RAW(102562,801A1FF0,2),
     RAW(102564,801A1FF4,2),
     RAW(102566,801A1FF8,22),
     RAW(102588,801A2010,2),
-    { "fx_descriptors_2", (void *)fx_descriptors_2, 0x801A2014u, 17, 12, sizeof(FxDescriptor), 523, 0, 0 },
     RAW(102590,801A20E0,2),
     RAW(102592,801A20E4,2),
     RAW(102594,801A20E8,46),
@@ -63160,7 +63154,6 @@ const NatRoot nat_roots[] = {
     RAW(110043,801A532C,6),
     RAW(110049,801A533C,6),
     RAW(110055,801A5344,51),
-    { "sample_records", (void *)sample_records, 0x801A5380u, 196, 28, sizeof(SampleRecord), 522, 0, 0 },
     RAW(110106,801A68F0,7),
     RAW(110113,801A6D00,23),
     RAW(110136,801A8520,23),
@@ -63303,7 +63296,6 @@ const NatRoot nat_roots[] = {
     RAW(118204,802142C0,32),
     { "audio_cache_nodes", (void *)audio_cache_nodes, 0x802142E0u, 256, 24, sizeof(SampleCacheLine), 501, 0, 0 },
     RAW(118236,80215AF8,8),
-    { "voice_slots_view", (void *)voice_slots_view, 0x80215B00u, 17, 24, sizeof(VoiceSlotView), 432, 0, 0 },
     RAW(118244,80215B02,2),
     RAW(118246,80215B05,3),
     RAW(118249,80215B0C,2),
@@ -65052,7 +65044,7 @@ const NatRoot nat_roots[] = {
     RAW(2923420,807E0244,8),
     RAW(2923428,807E0274,4),
 };
-const unsigned nat_nroots = 4464;
+const unsigned nat_nroots = 4460;
 const NatHeapType nat_heap_types[] = {
     { 28, 668 },
     { 128, 734 },

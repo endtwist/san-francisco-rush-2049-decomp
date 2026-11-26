@@ -1,52 +1,81 @@
 #!/bin/sh
-# tools/audio/native/prove.sh [FRAMES] — headless proof: menu music rendered by the
-# DECOMPILED MusyX engine + the high-level mixer, from a real RDRAM state, against the emulator.
+# tools/audio/native/prove.sh [SESSION...] -- headless audio proof of the native engine: every audio task of a session played by the native
+# build (this tree) against the same session played by the reference build (REF, default c6757b7a: the original port).
 #
-#   1. build tools/audio/native (production library + the musyx batch ports it lacks);
-#   2. run it from dumps/musyx/rec/menuwav/rdram_f02400.bin.gz (main menu, song 6; recorded by
-#      tools/audio/rec/run.sh menuwav with M64DUMPS) for FRAMES VI frames (default 4500 = 75 s);
-#   3. SFD gate: every voice block the engine built == the emulator's block for the same
-#      subframe (tasks_4860.bin.gz = the emulator's recorded tasks 4860.., pre-RSP chunks;
-#      compare_sfd.py: bytes the mixer reads; unwritten stale fields masked);
-#   4. audio gate: native48.wav (the app path: audio_out ring, 48 kHz sinc) against the
-#      emulator's recorded RSP output for the same tasks, references/audio-musyx.md tolerances
-#      (tools/audio/rec/metrics.py + check.py); N64-rate SNR of native22.wav (cubic) reported.
-# Exit 0 only if both gates pass. Needs python3.13 + numpy for the audio metrics.
+#   1. builds the playable runner of this tree and of the reference tree (git archive REF into the build folder; its runner gets the audio
+#      tap of this tree: tools/audio/native/audio_tap.h, hooked on its audio task start; the reference's game code is not touched);
+#   2. plays each session (tools/refactor/gram.py sessions: the modes, playthru and pak scripts; default menu_audio race attract title_menu)
+#      on both with RUN_AUDIO_TAP: the task files hold every audio task's SFD blocks and the sample bytes its voices name;
+#   3. SFD gate: compare_taps.py pairs the tasks by number and compares every SFD block on the bytes the mixer reads (compare_sfd.live) and
+#      the sample bytes; both runs must make the same tasks;
+#   4. mixer output: tapmix renders both task files with the game's mixer (22047 Hz, cubic); snr.py reports SNR / correlation of the native
+#      WAV against the reference WAV (python3.13 + numpy; skipped without them).
+# Exit 0 only if every session's tasks are identical. Build folder: $GC_BUILD_DIR/audio-prove (default /tmp/audio-prove); PROVE_NATIVE_BUILD and
+# PROVE_OUT name the native build folder and the output folder (another tree, e.g. a base, with the same reference build).
 set -eu
 H=$(cd "$(dirname "$0")" && pwd)
 R=$(cd "$H/../../.." && pwd)
-GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
-B=$GCB/audio-native/prove
+REF=${REF:-c6757b7a}
+B=${GC_BUILD_DIR:-/tmp}/audio-prove
 PY=${PY:-/opt/homebrew/bin/python3.13}
-F=${1:-4500}
-A=$R/dumps/musyx/rec/menuwav
-ROM=${RUSH_ROM:-"$R/San Francisco Rush 2049 (USA).z64"}
-[ -f "$A/rdram_f02400.bin.gz" ] && [ -f "$A/tasks_4860.bin.gz" ] || { echo "SKIP: $A missing"; exit 0; }
-[ -f "$ROM" ] || { echo "SKIP: ROM image missing ($ROM): the engine streams samples from it"; exit 0; }
-mkdir -p "$B"
-sh "$H/build.sh"
-gunzip -c "$A/rdram_f02400.bin.gz" > "$B/dump.bin"
-[ -f "$B/tasks.bin" ] || gunzip -c "$A/tasks_4860.bin.gz" > "$B/tasks.bin"
-"$GCB/audio-native/native" "$B/dump.bin" "$F" "$B" "$ROM" 2> "$B/native.log" || { tail "$B/native.log"; exit 1; }
-grep '^native' "$B/native.log"
-grep -c '^  STUB' "$B/native.log" | awk '{print "stubs hit: " $1}'
-echo "== SFD gate: decompiled engine vs emulator, every subframe =="
-set +e
-python3 "$H/compare_sfd.py" "$B" "$B/tasks.bin" | tee "$B/sfd.txt"
-SFD=$?
-set -e
-AL=$(grep '^ALIGN' "$B/sfd.txt" || true)
-[ -n "$AL" ] || { echo "FAIL: no alignment"; exit 1; }
-FIRST=$(echo "$AL" | awk '{print $2}'); CNT=$(echo "$AL" | awk '{print $3}')
-cc -std=c11 -O2 -o "$B/mixval" "$R/tools/audio/rec/mixval.c" "$R/game/audio/mixer.c" "$R/game/audio/musyx_adpcm.c" -lm
-MIX_WAV_REF="$B/ref22.wav" "$B/mixval" "$B/tasks.bin" 0 1 "$FIRST" "$CNT" | sed 's/^/mixer on the recorded SFDs: /'
-echo "== N64 rate: native22.wav vs the emulator's RSP output =="
-$PY "$H/snr.py" "$B/native22.wav" "$B/ref22.wav"
-echo "== 48 kHz: native48.wav (audio_out ring) vs the emulator's RSP output, references/audio-musyx.md =="
-echo "native_menu_song06 $($PY "$R/tools/audio/rec/metrics.py" "$B/native48.wav" "$B/ref22.wav" --json 2>/dev/null)" > "$B/metrics.txt"
-set +e
-$PY "$R/tools/audio/rec/check.py" "$B/metrics.txt"
-CHK=$?
-set -e
-if [ $SFD = 0 ] && [ $CHK = 0 ]; then echo "native audio proof: PASS"; exit 0; fi
-echo "native audio proof: FAIL (sfd $SFD, audio $CHK)"; exit 1
+RES=${RUSH_RESOURCES:-/Users/joshuagross/Source/rush-2149-rebuild/Rush2049-Mac/Resources}
+SESSIONS=${*:-menu_audio race attract title_menu}
+NB=${PROVE_NATIVE_BUILD:-$B/native}   # the native build folder (one per tree)
+OUT=${PROVE_OUT:-$B/out}
+mkdir -p "$B/ref" "$OUT"
+
+# 1. the runners
+NBIN=$(GC_BUILD_DIR="$NB" "$R/tools/playable/run" --build-only)
+if [ ! -x "$B/ref/build/playable/run_bin" ] || [ "$(cat "$B/ref/rev" 2>/dev/null)" != "$REF" ]; then
+  rm -rf "$B/ref/tree"; mkdir -p "$B/ref/tree"
+  git -C "$R" archive "$REF" game tools Rush2049-Mac/Sources | tar -x -C "$B/ref/tree"
+  python3 - "$B/ref/tree/tools/playable/run.c" "$H/audio_tap.h" <<'EOF'
+import sys
+p, tap = sys.argv[1], sys.argv[2]
+s = open(p).read()
+old = 'static void on_sp(void *user, u32 task, u32 type) { (void)user; (void)task; if (type == 1) g_gfx_seen++; }'
+assert old in s, 'reference run.c: on_sp not found'
+new = '''#include "%s"
+/* the audio tap (tools/audio/native/prove.sh): the reference's audio task, its SFD blocks and sample bytes read from the memory image */
+static void tap_read(u32 phys, u8 *dst, u32 n) { memcpy(dst, gc_rdram + (phys & 0x7FFFFF), n); }
+static void on_sp(void *user, u32 task, u32 type)
+{
+    (void)user;
+    if (type == 1) g_gfx_seen++;
+    if (type == 2 && audio_tap_open()) {
+        u32 data = pp_ld_u32(task + 0x30), n = pp_ld_u32(task + 0x34);
+        if (n > 8) n = 8;
+        audio_tap_task(boot_os_field(), data, n, gc_rdram + (data & 0x7FFFFF), tap_read);
+    }
+}''' % tap
+open(p, 'w').write(s.replace(old, new))
+EOF
+  echo "$REF" > "$B/ref/rev"
+fi
+RBIN=$(GC_BUILD_DIR="$B/ref/build" "$B/ref/tree/tools/playable/run" --build-only)
+cc -std=gnu11 -O2 -w -I "$R/game/runtime" -I "$R/game/core" -I "$R/game" -o "$B/tapmix" "$H/tapmix.c" "$R/game/audio/mixer.c" "$R/game/audio/musyx_adpcm.c" -lm
+
+# 2..4 per session
+FAIL=0
+for name in $SESSIONS; do
+  ARGS=$(python3 -c "
+import sys; sys.path.insert(0, '$R/tools/refactor'); import gram, shlex
+for k, n, a in gram.sessions(['modes', 'playthru', 'pak']):
+    if n == '$name': print(' '.join(shlex.quote(x) for x in a)); break
+")
+  [ -n "$ARGS" ] || { echo "$name: no such session"; FAIL=1; continue; }
+  RARGS=$(echo "$ARGS" | sed "s#$R#$B/ref/tree#g")
+  eval "set -- $ARGS"
+  RUN_AUDIO_TAP="$OUT/$name.native.bin" PP_STUB_QUIET=1 "$NBIN" --resources "$RES" --other "$R/tools/playable/other_lanes.txt" "$@" --timeout 3000 > "$OUT/$name.native.log" 2>&1 || true
+  eval "set -- $RARGS"
+  RUN_AUDIO_TAP="$OUT/$name.ref.bin" PP_STUB_QUIET=1 "$RBIN" --resources "$RES" --other "$B/ref/tree/tools/playable/other_lanes.txt" "$@" --timeout 3000 > "$OUT/$name.ref.log" 2>&1 || true
+  grep -h '^\(SUMMARY\|DIED\|TIMEOUT\)' "$OUT/$name.native.log" "$OUT/$name.ref.log" | sed 's/^/  /' || true
+  python3 "$H/compare_taps.py" "$OUT/$name.native.bin" "$OUT/$name.ref.bin" "$name" || FAIL=1
+  "$B/tapmix" "$OUT/$name.native.bin" "$OUT/$name.native.wav" | sed 's/^/  /'
+  "$B/tapmix" "$OUT/$name.ref.bin" "$OUT/$name.ref.wav" | sed 's/^/  /'
+  if [ -x "$PY" ] && "$PY" -c 'import numpy' 2>/dev/null; then
+    "$PY" "$H/snr.py" "$OUT/$name.native.wav" "$OUT/$name.ref.wav" | sed 's/^/  mixer output, native vs reference: /'
+  fi
+done
+if [ $FAIL = 0 ]; then echo "native audio proof: PASS"; exit 0; fi
+echo "native audio proof: FAIL"; exit 1

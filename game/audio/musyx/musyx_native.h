@@ -55,6 +55,35 @@ static inline u32 mx_seq_private_id(u32 identifier)
 static inline u16 mxr_be16(const u8 *p) { return (u16)(p[0] << 8 | p[1]); }
 static inline u32 mxr_be32(const u8 *p) { return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3]; }
 
+/* An effect descriptor of a sound group's FX table: 12 resource bytes, sorted by key. key u16 at 0, the high half of the macro id u16 at 2, the
+ * low and middle bytes of the macro id at 4 and 5, the default volume and pan at 6 and 7, flags at 8, the parameter at 9 (dataInsertFX sets it). */
+#define FX_DESC_SIZE 12
+static inline u16 fx_desc_key(const u8 *d) { return mxr_be16(d); }
+static inline u32 fx_desc_macro_id(const u8 *d) { return (u32)mxr_be16(d + 2) << 16 | (u32)d[5] << 8 | d[4]; }
+static inline u8 fx_desc_default_volume(const u8 *d) { return d[6]; }
+static inline u8 fx_desc_default_pan(const u8 *d) { return d[7]; }
+static inline u8 fx_desc_flags(const u8 *d) { return d[8]; }
+static inline u8 *fx_desc_parameter(u8 *d) { return d + 9; }
+
+static inline void mxr_put16(u8 *p, u16 v) { p[0] = (u8)(v >> 8); p[1] = (u8)v; }
+static inline void mxr_put32(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
+
+/* A record of a sample directory: 28 resource bytes, sorted by id, the list ended by id 0xFFFF. id u16 at 0, reference count u16 at 2, the
+ * sample's offset in its bank u32 at 4, its data address u32 at 8 (set on the first reference), then the sample descriptor at 12: the rate
+ * u32, the length (low 24 bits) with the format (top byte) u32 at 16, the loop start u32 at 20 and the loop length u32 at 24. */
+#define SDIR_RECORD_SIZE 28
+#define SDIR_DESCRIPTOR 12
+static inline u16 sdir_id(const u8 *r) { return mxr_be16(r); }
+static inline u16 sdir_references(const u8 *r) { return mxr_be16(r + 2); }
+static inline void sdir_references_set(u8 *r, u16 v) { mxr_put16(r + 2, v); }
+static inline u32 sdir_offset(const u8 *r) { return mxr_be32(r + 4); }
+static inline u32 sdir_data(const u8 *r) { return mxr_be32(r + 8); }
+static inline void sdir_data_set(u8 *r, u32 v) { mxr_put32(r + 8, v); }
+static inline u32 sdir_frequency(const u8 *r) { return mxr_be32(r + 12); }
+static inline u32 sdir_length_format(const u8 *r) { return mxr_be32(r + 16); }
+static inline u32 sdir_loopstart(const u8 *r) { return mxr_be32(r + 20); }
+static inline u32 sdir_looplength(const u8 *r) { return mxr_be32(r + 24); }
+
 /* the windows made so far in this process (one call of a function under test): [lo, lo + size) */
 static struct { u32 lo, size; u8 *buf; } mxr_win[32];
 static int mxr_nwin;

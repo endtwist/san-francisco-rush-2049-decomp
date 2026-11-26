@@ -229,15 +229,25 @@ game/audio/musyx/sndPopGroup.c	dc-answer: 0x800150C8, 0x80015120, 0x80015178, 0x
 game/audio/musyx/seqStartPlay.c	dc-answer: 0x800175B4, 0x80017720, 0x8001785C, 0x80019A60, 0x80020610, 0x80020820   (the recorded words and result of the callees are applied, they are not run (a perturbed case carries none of their words, and the callees have their own diffcheck): seq_public_id_new, seq_program_change, seq_program_map_build, synthSetBpm, inpSetMidiCtrl, inpResetMidiCtrl)
 game/audio/musyx/seq_track_events_handle.c	dc-answer: 0x80017720, 0x8001A270, 0x80020610   (the recorded words and result of the callees are applied, they are not run (a perturbed case carries none of their words, and the callees have their own diffcheck): seq_program_change, synthStartSound, inpSetMidiCtrl)
 game/audio/musyx/dataGetFX.c	dc-include: "dc_audio.h"
-game/audio/musyx/dataGetFX.c	dc-pre: dc_fx_tables_prepare();   (the effect descriptors of a group are an array of records behind a typed pointer, no heap record of the model: a host array decoded from the words of the case, dc_audio.h)
+game/audio/musyx/dataGetFX.c	dc-pre: dc_fx_tables_prepare();   (the effect descriptor table of a group is resource bytes of the group data: the pointer becomes the residue, dc_audio.h)
+game/audio/musyx/dataGetFX.c	dc-objects: attach   (the descriptor bytes are no member: the live memory view keeps them in the image)
 game/audio/musyx/dataInsertFX.c	dc-include: "dc_audio.h"
 game/audio/musyx/dataInsertFX.c	dc-pre: dc_fx_tables_prepare();   (as dataGetFX: the descriptors of the groups already in the table)
+game/audio/musyx/dataInsertFX.c	dc-objects: attach   (the parameter byte of every descriptor of the new group is stored into the group data, bytes no member holds: the live memory view keeps them in the image)
 game/audio/musyx/dataGetSample.c	dc-include: "dc_audio.h"
-game/audio/musyx/dataGetSample.c	dc-pre: dc_sample_dirs_prepare();   (the sample directory records are an array behind a typed pointer, no heap record of the model: a host array decoded from the words of the case, dc_audio.h)
+game/audio/musyx/dataGetSample.c	dc-pre: dc_sample_dirs_prepare();   (the record list of a sample directory is resource bytes of the group data: the pointer becomes the residue, dc_audio.h)
+game/audio/musyx/dataGetSample.c	dc-objects: attach   (the directory bytes are no member: the live memory view keeps them in the image)
 game/audio/musyx/dataInsertSDir.c	dc-include: "dc_audio.h"
 game/audio/musyx/dataInsertSDir.c	dc-pre: dc_sample_dirs_prepare();   (as dataGetSample)
-game/audio/musyx/dataGetFX.c	dc-answer-ptr: 0x8001E864   (a perturbed case carries no words of the table: the recorded search result, the address of the record, becomes the host pointer of the descriptor array element, dc_main.c)
-game/audio/musyx/dataGetSample.c	dc-answer-ptr: 0x8001E864   (as dataGetFX: the recorded search result becomes the host pointer of the directory record)
+game/audio/musyx/dataInsertSDir.c	dc-objects: attach   (the reference counts of the new directory are stored into the group data, bytes no member holds: the live memory view keeps them in the image)
+game/audio/musyx/dataAddSampleReference.c	dc-include: "dc_audio.h"
+game/audio/musyx/dataAddSampleReference.c	dc-pre: dc_sample_dirs_prepare();   (as dataGetSample)
+game/audio/musyx/dataAddSampleReference.c	dc-objects: attach   (the reference count and the data address are stored into the directory bytes: the live memory view keeps them in the image)
+game/audio/musyx/dataRemoveSampleReference.c	dc-include: "dc_audio.h"
+game/audio/musyx/dataRemoveSampleReference.c	dc-pre: dc_sample_dirs_prepare();   (as dataGetSample)
+game/audio/musyx/dataRemoveSampleReference.c	dc-objects: attach   (the reference counts are stored into the directory bytes: the live memory view keeps them in the image)
+game/audio/musyx/dataGetFX.c	dc-answer-bytes: 0x8001E864   (a perturbed case carries no words of the table: the recorded search result, the address of the descriptor, becomes a byte view of it, dc_main.c)
+game/audio/musyx/dataGetSample.c	dc-answer-bytes: 0x8001E864   (as dataGetFX: the recorded search result becomes a byte view of the directory record)
 game/audio/musyx/dataGetMacro.c	dc-answer-ptr: 0x8001E864   (a perturbed case carries no words of the table: the recorded search result becomes the host pointer of the macro table entry)
 game/audio/musyx/synth_key_to_pitch.c	dc-answer: 0x8001E440, 0x8001E50C   (the recorded words and result of the callees are applied, they are not run (a perturbed case carries none of their words, and the callees have their own diffcheck): sndPitchUpOne, sndGetPitch)
 game/audio/musyx/synth_mcmd_wait.c	dc-answer: 0x8001467C, 0x8001E930   (the recorded words and result of the callees are applied, they are not run (a perturbed case carries none of their words, and the callees have their own diffcheck): hwIsActive, sndConvertMs)
@@ -297,7 +307,8 @@ game/audio/musyx/synth_mcmd_set_adsr.c	dc-answer-bytes: 0x80016E68   (as synth_v
 game/audio/musyx/seqPlaySong.c	dc-include: "dc_audio.h"
 game/audio/musyx/seqPlaySong.c	dc-pre: dc_group_slots_prepare();   (the group records the slots point at are byte runs of the resource: byte windows over the words of the case, dc_audio.h)
 game/audio/musyx/synthFXStart.c	dc-include: "dc_audio.h"
-game/audio/musyx/synthFXStart.c	dc-pre: dc_fx_tables_prepare();   (dataGetFX searches the effect descriptors of the groups: host arrays over the words of the case, dc_audio.h)
+game/audio/musyx/synthFXStart.c	dc-pre: dc_fx_tables_prepare();   (dataGetFX searches the effect descriptor tables of the groups: resource bytes, dc_audio.h)
+game/audio/musyx/synthFXStart.c	dc-objects: attach   (the descriptor bytes are no member: the live memory view keeps them in the image)
 game/audio/musyx/seqHandle.c	dc-with: audio/musyx/seq_keyoff_notes_reap.c, audio/musyx/seq_keyoff_note_free.c   (the original has the reap of the key-off notes inline: its calls of sndFXCheck are calls of seqHandle)
 game/audio/musyx/snd_pool_find_macro.c	dc-answer-bytes: 0x80014E1C   (a perturbed case carries none of the pool words snd_pool_find walks: the recorded result, the address of the entry, becomes a byte view of it)
 game/audio/musyx/snd_audio_frame.c	dc-answer: 0x80013C84, 0x80013D70, 0x8001DDE0, 0x80011CD8, 0x80011894, 0x80012200, 0x80013964, 0x80011D24, 0x8001C508, 0x800118C0, 0x800119E0, 0x8001C3CC   (the recorded words and result of the callees are applied, they are not run (a perturbed case carries none of their words, and the callees have their own diffcheck): hw_voice_positions_latch, hw_subframe_process, s3dHandle, hw_dma_wait, hw_dma_list_reset, hw_codebook_cache_age, hw_frame_begin, hw_dma_list_start, stream_buffers_flush, hw_task_wait, hw_task_submit_frame, streamHandle)
@@ -966,3 +977,10 @@ game/battle/src/battle_hud2.c	dc-include: "dc_text.h"
 game/battle/src/battle_hud2.c	dc-pre: dc_text_prepare();   (the battle HUD callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
 game/battle/src/battle_hud.c	dc-include: "dc_text.h"
 game/battle/src/battle_hud.c	dc-pre: dc_text_prepare();   (the battle HUD callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
+game/audio/snd_play.c	dc-objects: snd_free_list.head, snd_free_list.tail, snd_wait_list.head, snd_wait_list.tail   (the sound nodes of the lists are records of the node table, a heap block the state import leaves as a raw run: the nodes the list heads name are made as SndNode records, as snd_node_slot makes them in the game)
+game/audio/snd_start_cmd.c	dc-objects: snd_free_list.head, snd_free_list.tail, snd_wait_list.head, snd_wait_list.tail   (the sound nodes of the lists are records of the node table, a heap block the state import leaves as a raw run: the nodes the list heads name are made as SndNode records, as snd_node_slot makes them in the game)
+game/audio/snd_play.c	dc-inline: 0x800075E0   (osSendMesg: the lock release and the post of the command are native queue operations, not registry calls; as snd_free)
+game/audio/snd_start_cmd.c	dc-inline: 0x800075E0   (osSendMesg: the lock release and the post of the command are native queue operations, not registry calls; as snd_free)
+game/audio/snd_cmd_music_fade_post.c	dc-inline: 0x800075E0   (osSendMesg: the lock release and the post of the command are native queue operations, not registry calls; as snd_free)
+game/audio/snd_volume_set.c	dc-inline: 0x800075E0   (osSendMesg: the lock release and the post of the command are native queue operations, not registry calls; as snd_free)
+game/audio/sound_emitter_schedule.c	dc-objects: event_list.head, event_list.tail, event_free_list.head, event_free_list.tail   (the emitter records of the event lists are heap records the state import leaves as pointers into raw bytes: the records the list ends name are made as EventNode records)

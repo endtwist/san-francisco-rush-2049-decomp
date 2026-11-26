@@ -3,7 +3,7 @@
  *
  * Returns -1 if the voice-manager buffer is not set up or no voice entity is free. Otherwise, under the sound command lock: takes an entity
  * (voice_entity_alloc) and stores the position (3 floats at pos), the volume and two pan values clamped to 0..1; takes a command from the pool
- * (kind 2, carrying value) and a sound node (snd_node_alloc; index, other, mode, looped from sound_looped_flags); links node and entity; the
+ * (kind 2, carrying value) and a sound node (snd_node_alloc; index, other, mode, looped from sound_looped_flags, snd_looped.h); links node and entity; the
  * node's tag is the handle returned and also stored in the entity. After unlocking, posts the command to the sound thread queue, then locks
  * again and inserts the entity into the active list if it was not already active. The a1 and a3 arguments are not used.
  *
@@ -11,6 +11,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "audio/snd_looped.h"
 #include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
@@ -58,7 +59,7 @@ s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u
     node->state_s32 = 1;
     node->paused_u8 = 0;
     node->msg_count = 1;
-    node->looped = (s8)NAT_AT(sound_looped_flags, index);
+    node->looped = snd_looped_flag(index);
     object->f8 = 0.0f;
     object->f12 = 0.0f;
     object->f16 = -2.0f;

@@ -12,11 +12,9 @@
 #include "musyx_native.h"
 #include "musyx.h"
 
-
-
 s32 pp_dataRemoveSampleReference(u16 id)
 {
-    SampleRecord *resource;
+    u8 *resource;
     s32 used;
     s32 found;
     u32 i;
@@ -24,12 +22,12 @@ s32 pp_dataRemoveSampleReference(u16 id)
     found = 0;
     for (i = 0; i < (u32)data_sample_registry.sample_dir_count; i++) {
         used = 0;
-        for (resource = sample_dir_table[i].records; resource->identifier != 0xFFFF; resource++) {
-            if (resource->identifier == id) {
+        for (resource = sample_dir_table[i].records; sdir_id(resource) != 0xFFFF; resource += SDIR_RECORD_SIZE) {
+            if (sdir_id(resource) == id) {
                 found = 1;
-                resource->references = (u16)(resource->references - 1);
+                sdir_references_set(resource, (u16)(sdir_references(resource) - 1));
             }
-            if (resource->references != 0) {
+            if (sdir_references(resource) != 0) {
                 used = 1;
             }
         }

@@ -9,9 +9,9 @@
 #include "native/nat_seq.h"
 
 /* ---- sound data registries (data*) ---- */
-s32 pp_dataAddSampleReference(u16 id, SampleRecord *records);
+s32 pp_dataAddSampleReference(u16 id, u8 *records);
 const u8 * pp_dataGetCurve(u16 key);
-FxDescriptor * pp_dataGetFX(u16 key);
+u8 * pp_dataGetFX(u16 key);
 const u8 * pp_dataGetKeymap(u16 key);
 const u8 * pp_dataGetLayer(u16 key, u16 *auxiliary);
 u8 * pp_dataGetMacro(u16 key);
@@ -19,17 +19,17 @@ s32 pp_dataGetSample(u16 identifier, SampleInfo *sample);
 void pp_dataInit(void);
 void pp_dataInitStack(void);
 s32 pp_dataInsertCurve(u16 id, const u8 *payload);
-s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count);
+s32 pp_dataInsertFX(u16 id, u8 *descriptors, u16 count);
 s32 pp_dataInsertKeymap(u16 id, const u8 *payload);
 s32 pp_dataInsertLayer(u16 id, const u8 *payload, u16 parameter);
 s32 pp_dataInsertMacro(u16 id, const u8 *payload);
-s32 pp_dataInsertSDir(SampleRecord *records, u32 base);
+s32 pp_dataInsertSDir(u8 *records, u32 base);
 s32 pp_dataRemoveCurve(u16 id);
 s32 pp_dataRemoveFX(u16 id);
 s32 pp_dataRemoveKeymap(u16 id);
 s32 pp_dataRemoveLayer(u16 id);
 s32 pp_dataRemoveMacro(u16 id);
-s32 pp_dataRemoveSDir(SampleRecord *records);
+s32 pp_dataRemoveSDir(u8 *records);
 s32 pp_dataRemoveSampleReference(u16 id);
 
 /* ---- hardware layer (hw*) ---- */

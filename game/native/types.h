@@ -1960,7 +1960,7 @@ struct data_fx_registry_t {
 
 /* sample_dir_table_t: 16 bytes native, 12 bytes N64 */
 struct sample_dir_table_t {
-    SampleRecord *records;
+    u8 *records;
     u32 base;
     u16 count;
 };
@@ -1991,7 +1991,7 @@ struct MacroEntry {
 struct fx_group_table_t {
     u16 id;
     u16 count;
-    FxDescriptor *descriptors;
+    u8 *descriptors;
 };
 
 /* data_lookup_t: 24 bytes native, 76 bytes N64 */
@@ -9763,6 +9763,7 @@ extern s16 snd_dir_pan_z[16];
 extern f32 wheel_sound_weights[4];
 extern SongRow song_table[16];
 extern u8 song_name_text[100];
+extern u8 sound_name_text[1208];
 extern u8 sound_looped_flags[228];
 extern u8 fmt_audio_box[20];
 extern u8 fmt_audio_title[20];
@@ -10618,14 +10619,9 @@ extern s8 cheat_suicide_mode;
 extern s32 scene_ortho_state;
 extern s8 split_layout;
 extern u8 lang_data[12896];
-extern FxDescriptor fx_descriptors_0[74];
-extern FxDescriptor fx_descriptors_1[13];
-extern FxDescriptor fx_descriptors_2[17];
-extern SampleRecord sample_records[196];
 extern AudioState audio_voices[32];
 extern CodebookNode audio_buffer_nodes[96];
 extern SampleCacheLine audio_cache_nodes[256];
-extern VoiceSlotView voice_slots_view[17];
 extern overlay_magic_0_t overlay_magic_0[9688];
 extern u32 view_mask[4];
 extern BlitDescriptor stunt_hud_blits[17];

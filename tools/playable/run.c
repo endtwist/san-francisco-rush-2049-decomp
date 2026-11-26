@@ -344,6 +344,11 @@ static void poll_stubs(u32 field)
 static int on_retrace(void *user, u32 field)
 {
     (void)user;
+    if (getenv("RUN_WATCH")) {
+        static u32 wa[32]; static int wn = -1;
+        if (wn < 0) { char *e = getenv("RUN_WATCH"); wn = 0; while (*e && wn < 32) { wa[wn++] = (u32)strtoul(e, &e, 16); if (*e == ',') e++; } }
+        fprintf(stderr, "WATCH %u", field); for (int k = 0; k < wn; k++) fprintf(stderr, " %08X", pp_ld_u32(wa[k])); fprintf(stderr, "\n");
+    }
     if (g_ramhash || g_ramdump_prefix || g_native_img_on() || g_framedump_on()) ram_gate(field);
     poll_stubs(field);
     u32 st = pp_ld_u32(0x801174B4u), pv = pp_ld_u32(0x801174B8u);
@@ -496,6 +501,49 @@ static void on_sp(void *user, const struct OSScTask *task, u32 type)
     if (tr < 0) tr = getenv("RUN_SP_TRACE") != NULL;
     if (tr && type == 1) printf("SPTMP field=%u gfx=%u frames=%u\n", boot_os_field(), g_gfx_seen, pp_ld_u32(0x80142AFCu));
 }
+/* RUN_AUDIO_TAP=FILE: every audio task the game hands to the platform layer, as a task file (tools/audio/native/audio_tap.h): the SFD blocks
+ * encoded from the task's AudioBlocks, big-endian as the RSP reads them, and the sample bytes the voices name, read through the address view */
+#include "../audio/native/audio_tap.h"
+#include "native/types.h"
+#include "native/nat_platform.h"
+#include "native/nat_view.h"
+static void tap_put32(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
+static void tap_put16(u8 *p, u16 v) { p[0] = (u8)(v >> 8); p[1] = (u8)v; }
+static void tap_read(u32 phys, u8 *dst, u32 n) { nat_bytes_in(dst, 0x80000000u | phys, n); }
+static void tap_sink(const AudioTask *task, void *ud)
+{
+    static u8 sfd[8 * AUDIO_TAP_SFD];
+    u32 n = task->blocks < 8 ? task->blocks : 8, b, v, k;
+    (void)ud;
+    memset(sfd, 0, sizeof sfd);
+    for (b = 0; b < n; b++) {
+        const AudioBlock *blk = &task->commands[b];
+        u8 *o = sfd + b * AUDIO_TAP_SFD;
+        tap_put16(o, blk->count);
+        tap_put16(o + 2, blk->sample);
+        tap_put32(o + 4, blk->changed);
+        tap_put32(o + 8, blk->work);
+        tap_put32(o + 0xC, blk->loop ? 1u : 0u);   /* the loop marker: only whether it is set (compare_taps.py compares it so) */
+        for (v = 0; v < 32; v++) {
+            const AudioCmd *c = &blk->cmd[v];
+            u8 *vp = o + 0x10 + v * 0x50;
+            for (k = 0; k < 4; k++) { tap_put32(vp + 4 * k, c->start[k]); tap_put32(vp + 0x10 + 4 * k, c->step[k]); }
+            tap_put16(vp + 0x20, c->phase);
+            tap_put16(vp + 0x22, c->rate);
+            for (k = 0; k < 2; k++) {
+                u8 *pc = vp + 0x24 + 12 * k;
+                tap_put32(pc, c->pieces[k].ram[0]); tap_put32(pc + 4, c->pieces[k].ram[1]);
+                tap_put16(pc + 8, c->pieces[k].len[0]); tap_put16(pc + 10, c->pieces[k].len[1]);
+            }
+            vp[0x3C] = c->blocks_a; vp[0x3D] = c->blocks_b; vp[0x3E] = c->skip_a; vp[0x3F] = c->skip_b;
+            tap_put32(vp + 0x40, c->codebook);
+            tap_put32(vp + 0x44, c->output);
+            tap_put16(vp + 0x48, c->end_a); tap_put16(vp + 0x4A, c->end_b);
+            tap_put16(vp + 0x4C, c->step_len); tap_put16(vp + 0x4E, c->loop_skip);
+        }
+    }
+    audio_tap_task(boot_os_field(), AUDIO_TAP_NATIVE_SFD, n, sfd, tap_read);   /* the blocks are host records (no address): a fixed place in the task file */
+}
 static unsigned long g_motor_on[4];
 static void on_motor(int port, int on)
 {
@@ -592,6 +640,7 @@ int main(int argc, char **argv)
     cfg.hooks.retrace = on_retrace;
     cfg.hooks.pad = on_pad;
     cfg.hooks.sp_task = on_sp;
+    if (audio_tap_open()) nat_audio_set_sink(tap_sink, NULL);
     signal(SIGABRT, on_abort);
     signal(SIGALRM, on_timeout);
     if (!g_timeout_set) { const char *e = getenv("PLAYABLE_TIMEOUT"); g_timeout = e ? (unsigned)strtoul(e, 0, 0) : 600u; }

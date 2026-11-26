@@ -145,7 +145,6 @@ EXPECTED = {
     ('mid', 'dma_list_done'): 'a message queue: the native queues are platform handles (nat_queues.h NAT_Q_DMA), not model state',
     ('str_span', 'code_symbols.chars'): 'a 32-character table the code indexes (code_string_encode: chars[acc & 31]), never read as a string',
     ('typed', 'camera_list_ptrs.camera'): 'a view: the level pool records are LevelObject, Target and AnimObj to different callers (nat_level_obj.h; native_ser.c dormant views)',
-    ('typed', 'snd_voices.table'): 'a view: the voice table is VoiceSlot to the sound core and VoiceSlotView to the voice queries (native_ser.c dormant views)',
 }
 
 
