@@ -1430,7 +1430,6 @@ root	sample_records		0x801A5380	0	28	196	28	be	struct	SampleRecord
 root	audio_voices		0x801A8540	0	104	32	104	be	struct	AudioState			
 root	audio_buffer_nodes		0x801ADB00	0	1920	96	20	be	struct	CodebookNode			
 root	audio_cache_nodes		0x802142E0	0	6144	256	24	be	struct	SampleCacheLine			
-root	voice_slots_view		0x80215B00	0	24	17	24	be	struct	VoiceSlotView			
 root	overlay_magic_0		0x8038A3E0	0	4	9688	4	be	struct	overlay_magic_0_t			
 root	view_mask		0x80393B74	0	4	4	4	be	u32				1000000
 root	stunt_hud_blits		0x80393B84	0	36	17	36	be	struct	BlitDescriptor			

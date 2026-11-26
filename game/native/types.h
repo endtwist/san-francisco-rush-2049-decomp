@@ -10625,7 +10625,6 @@ extern SampleRecord sample_records[196];
 extern AudioState audio_voices[32];
 extern CodebookNode audio_buffer_nodes[96];
 extern SampleCacheLine audio_cache_nodes[256];
-extern VoiceSlotView voice_slots_view[17];
 extern overlay_magic_0_t overlay_magic_0[9688];
 extern u32 view_mask[4];
 extern BlitDescriptor stunt_hud_blits[17];

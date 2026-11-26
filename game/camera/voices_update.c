@@ -17,7 +17,7 @@
 #include "native/types.h"
 #include "native/nat_voice.h"
 void pp_snd_set_mono(u8 value);
-s32 pp_snd_voice_start(VoiceSlotView *voice, f32 volume, f32 pan);
+s32 pp_snd_voice_start(VoiceSlot *voice, f32 volume, f32 pan);
 
 s32 pp_sndFXKeyOff(u32 identifier);
 s32 pp_snd_fx_volume(u32 identifier, u8 value);
@@ -116,7 +116,7 @@ static void request_run(VoiceReq *req)
         return;
     switch (req->kind) {
     case REQ_START:
-        if (snd_voices_total > 0 && pp_snd_voice_start((VoiceSlotView *)voice, req->value, req->stream) != 0) {
+        if (snd_voices_total > 0 && pp_snd_voice_start(voice, req->value, req->stream) != 0) {
             snd_voices_total = snd_voices_total - 1;
             request_release(req);
         } else {
