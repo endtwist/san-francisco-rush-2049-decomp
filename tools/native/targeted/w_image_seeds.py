@@ -4,7 +4,7 @@ W_FN=<name> selects the function. Each seed is the whole memory of a recorded se
 with the arguments that call site passes; the reference runs it with its callees running for real (seed_cases.py, DC_SEED_TOUCHED=1).
 
   options_defaults_init (0x800DE45C)  game_late_init at boot; it posts a music fade to the sound thread, so the recorded calls are tainted. Images: the
-                                      start-up screen (state 2) and the options screen (0x200) of the sessions.
+                                      start-up screen (state 2), the options screen (0x200), the end of a ghost race (0x2000000), the totals screen (0x2000).
   synthKillAllVoices (0x8001FAE4)     sndSilence (audio_init before the sound system restarts, voice_manager_shutdown): every voice is keyed off; the
                                       sound thread runs during the call. Images: races and the attract demo (voices playing), the title.
 """
