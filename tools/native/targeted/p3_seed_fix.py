@@ -98,7 +98,7 @@ def fix_voice(R, i):
     for o in (0x00, 0x04, 0x08, 0x0C, 0x1C, 0x20):
         if R.has(v + o):
             x = R.get(v + o, 4)
-            if x and not (0x80000000 <= x < 0x80800000):
+            if (x and not (0x80000000 <= x < 0x80800000)) or (o == 0x00 and x == 0):     # a running voice has its macro (macStart.c:61)
                 R.put(v + o, 0x80000000 | CMD, 4)
 
 
@@ -124,6 +124,16 @@ def fix(fn, r, state):
     R = Rec(r)
     if fn == 'hw_ai_set_frequency':
         R.put(0x8002C368 & 0x1FFFFFFF, state.setdefault('clock', image_word(0x8002C368 & 0x1FFFFFFF)), 4)
+    elif fn == 'synth_mcmd_set_flag_bit18':
+        # the state argument is a voice record (macHandle passes &synth_voice_table[i]); a seed that names another address gets voice 31,
+        # with the flags word (VoiceState +0x24) the seed gave at its address
+        p = r['args'][0][1] & 0x1FFFFFFF
+        if not (VT <= p < VT + 32 * VSTRIDE and (p - VT) % VSTRIDE == 0):
+            nv = VT + 31 * VSTRIDE
+            if R.has(p + 0x24):
+                R.put(nv + 0x24, R.get(p + 0x24, 4), 4)
+                del R.w[(p + 0x24) & ~3]
+            r['args'] = [(r['args'][0][0], 0x80000000 | nv)] + list(r['args'][1:])
     elif fn in MCMD:
         for i in range(32):
             fix_voice(R, i)
