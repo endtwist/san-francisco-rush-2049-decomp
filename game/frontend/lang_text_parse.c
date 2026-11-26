@@ -12,7 +12,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 
-void *res_slot_data(s32 index);                /* memory/res_slot_data_get.c */
+void *pp_res_slot_data_get(s32 index);         /* memory/res_slot_data_get.c */
 
 static u32 rd_be32(const u8 *p) { return ((u32)p[0] << 24) | ((u32)p[1] << 16) | ((u32)p[2] << 8) | p[3]; }
 static void wr_be32(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
@@ -27,7 +27,7 @@ static const u8 *skip_u16_table(const u8 *p, u16 count) { return p + (size_t)((c
 
 void pp_lang_text_parse(void)
 {
-    const u8 *data = (const u8 *)res_slot_data(lang_res_slot);
+    const u8 *data = (const u8 *)pp_res_slot_data_get(lang_res_slot);
     u32 base = nat_map_n64(data);
     const u8 *p = data;
     s32 i;
