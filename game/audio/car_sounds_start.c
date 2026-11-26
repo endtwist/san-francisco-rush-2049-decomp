@@ -36,7 +36,7 @@ void pp_car_sounds_start(Car *vehicle)
             if (vehicle->kind == 2)
                 set->handle[i] = (s32)pp_snd_start_cmd(object, player, 0, 0, 0.0f, 0.0f, 0.0f);
             else
-                set->handle[i] = (s32)pp_voice_play_3d((const f32 *)&default_view_pos, 0, 4.0e2f, 0.0f, 1.0f, 0.0f, object,
+                set->handle[i] = (s32)pp_voice_play_3d(&c_identity[0].pos_x, 0, 4.0e2f, 0.0f, 1.0f, 0.0f, object,
                                                     player, 0, 128);
         }
     }

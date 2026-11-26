@@ -83,9 +83,9 @@ static Mat3 mat_of(MenuRow *row) { return (Mat3)row->xf.m; }
 static void xform_identity(Xform *xf)
 {
     memcpy(xf->m, identity, sizeof identity);
-    xf->pos_x = default_view_pos.x;
-    xf->pos_y = default_view_pos.y;
-    xf->pos_z = default_view_pos.z;
+    xf->pos_x = c_identity[0].pos_x;
+    xf->pos_y = c_identity[0].pos_y;
+    xf->pos_z = c_identity[0].pos_z;
 }
 
 /* binds the texture named `name` (looked up in the loaded banks) to the scene object of `row` */

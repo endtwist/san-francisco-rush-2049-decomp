@@ -2,7 +2,7 @@
  * trk_edge_near (trk_edge_near) — is point p within tol of an edge, in the XZ plane.
  *
  * e is the edge vector from the origin (x at 0, z at 2), p the point. The projection of p on e is t = (e.z p.z + p.x e.x) / (e.z^2 + e.x^2). The
- * nearest point of the edge is the start (t < 0), the end (t > 1) or e scaled by t; the start is the pair (x, z) of default_view_pos. The offset from p to the nearest point goes to out (y = 0), and the result is 1 when its squared length is below tol (squared), else
+ * nearest point of the edge is the start (t < 0), the end (t > 1) or e scaled by t; the start is the pair (x, z) of the position of the identity transform c_identity (the zero vector the original reads there). The offset from p to the nearest point goes to out (y = 0), and the result is 1 when its squared length is below tol (squared), else
  * 0. out may be e or p: the stores keep the original order (y, x, z) and e.z / p.z are read again after the x store, as the original does.
  *
  * ROM: 0x800AD4C8 (264 bytes)
@@ -21,8 +21,8 @@ s32 trk_edge_near(const f32 *e, const f32 *p, f32 *out, f32 tol)
 
     if (t < 0.0f) {
         out[1] = 0.0f;
-        out[0] = default_view_pos.x - px;
-        out[2] = default_view_pos.z - p[2];
+        out[0] = c_identity[0].pos_x - px;
+        out[2] = c_identity[0].pos_z - p[2];
     } else if (1.0f < t) {
         out[1] = 0.0f;
         out[0] = ex - px;
