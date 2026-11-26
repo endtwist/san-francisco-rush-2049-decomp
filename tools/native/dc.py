@@ -1246,9 +1246,13 @@ def perturb(a, t, tree):
     # DC_REF_REAL_CALLEES=1 (tools/native/targeted/seed_cases.py): the reference runs every callee for real (harness/dc_main.c ref_real_call). The port of
     # every callee the cases log is linked; a run that reports a call with no port linked (`REFREAL-MISSING`: a callee the log does not name, or one a
     # real callee makes) gets that port too, and runs again. A callee with no reference port at all is answered from the seed's log (DC_REF_LOG_ANSWER).
-    real = bool(os.environ.get('DC_REF_REAL_CALLEES'))
+    # DC_PERTURB_REAL=1 (the perturbation engine, part (d)): the variants of --perturb run the same way: a callee the reference has a port for runs for real,
+    # so its result and writes follow the variant's inputs; only a callee with neither a port nor a host shim is answered from the seed's log (and then (a) / (b)
+    # of dc_main.c apply to it). Off by default until the failures it exposes are sorted (see the commit message).
+    real = bool(os.environ.get('DC_REF_REAL_CALLEES')) or bool(os.environ.get('DC_PERTURB_REAL'))
     calls, logans, env = [], [], dict(os.environ)
     if real:
+        env['DC_REF_REAL_CALLEES'] = '1'
         for x in recorded_callees(files):
             add_real_callee(ridx, x, rtgt, calls, logans, itg + dts)
     cov = os.environ.get('DC_COV_OUT')
