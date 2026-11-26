@@ -337,13 +337,18 @@ static void apply_patch(const u32 *ph, const u32 *va, int n)
 static int g_callee_depth;
 static unsigned char *g_ev_done;
 static int g_in_call;           /* the function under test is running (the import, the preparation and the export make platform calls too) */
+static u32 g_sw_next;           /* the recorded call after the last one a switch call of the function itself matched */
+/* the events name the calls of the recording; with --inline the case the run compares has the inline calls left out: g_orig[k] is the recording's index of
+ * call k, g_rec_kid the recording's calls (those left out included) (a switch call of the native code matches the next one of its function) */
+static const u32 *g_orig; static const DChild *g_rec_kid; static u32 g_rec_nk, g_inl_next;
+static u32 orig_of(u32 k) { return g_orig ? g_orig[k] : k; }
 static int g_ev_child = -1;
 static u32 g_ev_ord;
 static void ev_reset(const DCase *c)
 {
     free(g_ev_done);
     g_ev_done = calloc(c->nev + 1, 1);
-    g_ev_child = -1; g_ev_ord = 0;
+    g_ev_child = -1; g_ev_ord = 0; g_sw_next = 0; g_inl_next = 0;
 }
 static void ev_apply(const DCase *c, u32 e)
 {
@@ -361,6 +366,7 @@ static void ev_apply(const DCase *c, u32 e)
 static void ev_child_answered(u32 k)
 {
     if (!cur) return;
+    k = orig_of(k);
     for (u32 e = 0; e < cur->nev; e++) if (cur->ev[e].child == k && !g_ev_done[e]) ev_apply(cur, e);
 }
 static int is_switch_addr(u32 a)
@@ -373,11 +379,16 @@ void dc_switch_point(u32 sw)
 {
     if (!cur || !cur->nev || !g_in_call) return;
     u32 c;
-    if (g_callee_depth >= 1) c = next_kid ? next_kid - 1 : 0;        /* inside the running direct child */
-    else {                                                            /* a call of the function under test itself: the recorded call of that switch function */
-        c = next_kid;
+    if (g_callee_depth >= 1) c = orig_of(next_kid ? next_kid - 1 : 0);        /* inside the running direct child */
+    else if (g_orig && is_inl(sw)) {                                  /* a switch call the case leaves out (--inline): the recording's next call of it */
+        c = g_inl_next;
+        while (c < g_rec_nk && (g_rec_kid[c].addr != sw || !is_inl(g_rec_kid[c].addr))) c++;
+        if (c >= g_rec_nk) c = orig_of(next_kid ? next_kid - 1 : 0); else g_inl_next = c + 1;
+    } else {                                                          /* a call of the function under test itself: the recorded call of that switch function */
+        c = g_sw_next > next_kid ? g_sw_next : next_kid;     /* each recorded call matches one switch call */
         while (c < cur->nk && cur->kid[c].addr != sw) c++;
-        if (c >= cur->nk) c = next_kid ? next_kid - 1 : 0;
+        if (c >= cur->nk) c = orig_of(next_kid ? next_kid - 1 : 0);
+        else { g_sw_next = c + 1; c = orig_of(c); }
     }
     if (getenv("DC_SW_TRACE")) fprintf(stderr, "dc: switch point 0x%08X depth %d -> call %u\n", sw, g_callee_depth, c);
     if ((int)c != g_ev_child) { g_ev_child = (int)c; g_ev_ord = 0; }
@@ -739,10 +750,13 @@ static int run_case(const DCase *c0)
 {
     if (!g_ninl || g_perturb_run) return run_case_f(c0);
     DCase cl = *c0; DChild *kk = malloc((c0->nk + 1) * sizeof *kk); cl.nk = 0;
-    for (u32 i = 0; i < c0->nk; i++) if (!is_inl(c0->kid[i].addr)) kk[cl.nk++] = c0->kid[i];
+    u32 *orig = malloc((c0->nk + 1) * sizeof *orig);
+    for (u32 i = 0; i < c0->nk; i++) if (!is_inl(c0->kid[i].addr)) { orig[cl.nk] = i; kk[cl.nk++] = c0->kid[i]; }
     cl.kid = kk;
+    g_orig = orig; g_rec_kid = c0->kid; g_rec_nk = c0->nk;
     int r = run_case_f(&cl);
-    free(kk);
+    g_orig = NULL; g_rec_kid = NULL; g_rec_nk = 0;
+    free(kk); free(orig);
     return r;
 }
 
