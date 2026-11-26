@@ -211,7 +211,7 @@ static void op_update_sound(const SndCmdSlot *cmd)
     f0 = cmd->f8;
     if (!(UNCHANGED == f0)) {
         if (node->state_u32 == 2)
-            pp_voice_request_pan_set(node->voice_handle, nat_f32_bits(f0));
+            pp_voice_request_pan_set(node->voice_handle, f0);
         node->pos_y = f0;
     }
     f0 = cmd->f12;
