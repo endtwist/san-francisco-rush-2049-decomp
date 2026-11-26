@@ -362,13 +362,6 @@ f32 gravity_gear_scale[3];
 f32 phys_angdrag_airborne;
 f32 phys_angdrag_enabled;
 Xform c_identity[1];
-const_f32_0_t const_f32_0[1];
-const_f32_1_t const_f32_1[1];
-default_view_up_x_t default_view_up_x[1];
-default_view_up_y_t default_view_up_y[1];
-default_view_up_z_t default_view_up_z;
-default_view_target_t default_view_target;
-default_view_pos_t default_view_pos;
 math_t math;
 BlitDescriptor frame_quad_blits[4];
 ScrollPoint scroll_points[16];
@@ -591,7 +584,6 @@ u8 car_model_name_text[104];
 u8 car_name_text[120];
 remap_t remap[19];
 u8 board_texture_name_text[1824];
-s8 clock_beep_sound_on;
 u8 fmt_results_pad[20];
 u8 countdown_texture_names[20];
 u8 title_text[12];
@@ -61040,13 +61032,6 @@ const NatRoot nat_roots[] = {
     { "phys_angdrag_airborne", (void *)&phys_angdrag_airborne, 0x80114184u, 1, 4, 4, -1, 8, 4 },
     { "phys_angdrag_enabled", (void *)&phys_angdrag_enabled, 0x80114188u, 1, 4, 4, -1, 8, 4 },
     { "c_identity", (void *)c_identity, 0x8011418Cu, 1, 48, sizeof(Xform), 598, 0, 0 },
-    { "const_f32_0", (void *)const_f32_0, 0x80114190u, 1, 224, sizeof(const_f32_0_t), 117, 0, 0 },
-    { "const_f32_1", (void *)const_f32_1, 0x80114194u, 1, 224, sizeof(const_f32_1_t), 118, 0, 0 },
-    { "default_view_up_x", (void *)default_view_up_x, 0x80114198u, 1, 224, sizeof(default_view_up_x_t), 119, 0, 0 },
-    { "default_view_up_y", (void *)default_view_up_y, 0x8011419Cu, 1, 224, sizeof(default_view_up_y_t), 120, 0, 0 },
-    { "default_view_up_z", (void *)&default_view_up_z, 0x801141A0u, 1, 4, sizeof(default_view_up_z_t), 809, 0, 0 },
-    { "default_view_target", (void *)&default_view_target, 0x801141A4u, 1, 12, sizeof(default_view_target_t), 458, 0, 0 },
-    { "default_view_pos", (void *)&default_view_pos, 0x801141B0u, 1, 12, sizeof(default_view_pos_t), 121, 0, 0 },
     RAW(76631,801141BC,12),
     { "math", (void *)&math, 0x801141C8u, 1, 12, sizeof(math_t), 122, 0, 0 },
     { "frame_quad_blits", (void *)frame_quad_blits, 0x801141D4u, 4, 36, sizeof(BlitDescriptor), 721, 0, 0 },
@@ -61295,7 +61280,6 @@ const NatRoot nat_roots[] = {
     TEXT_ROOT(car_name_text, 8011FA5C, 120),
     { "remap", (void *)remap, 0x8011FAD4u, 19, 4, sizeof(remap_t), 196, 0, 0 },
     TEXT_ROOT(board_texture_name_text, 8011FB20, 1824),
-    { "clock_beep_sound_on", (void *)&clock_beep_sound_on, 0x8011FFC0u, 1, 1, 1, -1, 0, 1 },
     { "fmt_results_pad", (void *)fmt_results_pad, 0x80120240u, 20, 1, 1, -1, 1, 1 },
     TEXT_ROOT(countdown_texture_names, 80120288, 20),
     { "title_text", (void *)title_text, 0x8012029Cu, 12, 1, 1, -1, 1, 1 },
@@ -65064,7 +65048,7 @@ const NatRoot nat_roots[] = {
     RAW(2923420,807E0244,8),
     RAW(2923428,807E0274,4),
 };
-const unsigned nat_nroots = 4477;
+const unsigned nat_nroots = 4469;
 const NatHeapType nat_heap_types[] = {
     { 28, 668 },
     { 128, 734 },

@@ -98,7 +98,7 @@ void pp_car_engine_sound_update(Car *vehicle)
             } else if (0.75f < (f32)(s32)countdown_value) {
                 if (set->extra_handle == -1 || pp_voice_is_playing(set->extra_handle) == 0) {
                     if (pp_f2i_s32(pp_rand_float_max(5.0f)) == 0) {
-                        set->extra_handle = (s32)pp_voice_play_3d((const f32 *)&default_view_pos, 0, 4.0e2f, 0.0f, 1.0f, 0.0f,
+                        set->extra_handle = (s32)pp_voice_play_3d(&c_identity[0].pos_x, 0, 4.0e2f, 0.0f, 1.0f, 0.0f,
                                                                pp_f2i_s32(pp_rand_float_max(3.0f) + 98.0f), player, 0, 128);
                         pp_voice_position_set(set->extra_handle, vehicle->RWR, 0, 0.8f, -2.0f);
                     }
