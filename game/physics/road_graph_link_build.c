@@ -5,7 +5,8 @@
  * nearest point (among the plain road points and the points of the other nodes, skipping nodes that already link to it) to its first point gives its
  * "next" node and position and the nearest to its last point gives "prev"; type 2 nodes get next -1 and prev -1. A second pass then stores in each
  * node's section byte the route section found by following the links (road_node_section_find), or -1.
- * The file carries local copies of the walk check, the nearest-point search and road_node_section_find.
+ * The nearest-point search (road_graph_nearest) and the section search (road_node_section_find, with its walk check road_node_walk_check) are
+ * the functions of track/, called directly as the original calls them.
  *
  * The road descriptors and the route point list are the typed views of nat_track_b6.h (the model has no typed members for the loader-owned arrays);
  * the walk record is road_walk_nodes[24], the sections come from checkpoints[] (node) and cp_hdr.count. The two result words of the nearest search
@@ -16,116 +17,8 @@
 #include "native/nat_track_b6.h"
 
 void road_graph_link_build(RoadView *road, const RoadPoint *route);
-
-/* road_walk_check_local: rejects dead ends and visited nodes; keeps the walk record */
-static s32 road_walk_check_local(const RoadView *road, s32 node, s32 depth)
-{
-    s32 i;
-
-    if (node >= 0 && road_branch(road, node)->type != 0) {
-        s32 next = road_branch(road, node)->next;
-        s32 prev = road_branch(road, node)->prev;
-
-        if ((next >= 0 && road_branch(road, next)->type == 0) || (prev >= 0 && road_branch(road, prev)->type == 0))
-            return 0;
-    }
-    road_walk_nodes[NAT_IDX(depth, 24)] = node;
-    for (i = 0; i < depth; i++) {
-        if (node == road_walk_nodes[i])
-            return 0;
-    }
-    return 1;
-}
-
-/* road_graph_nearest: the point nearest to pos among the route points and the points of the other nodes */
-static void road_graph_nearest(const RoadView *road, const RoadPoint *route, s32 skip, s32 atStart, s32 *outNode, const RoadPoint *pos,
-                               s32 *outIdx)
-{
-    f32 best;
-    f32 dx;
-    f32 dy;
-    f32 dz;
-    f32 d;
-    s32 i;
-    s32 j;
-
-    best = road_search_max_dist;
-    *outNode = -1;
-    for (i = 0; i < map_net; i++) {
-        dx = (f32)(route[i].x - pos->x);
-        dy = (f32)(route[i].y - pos->y);
-        dz = (f32)(route[i].z - pos->z);
-        d = (dx * dx + dy * dy) + dz * dz;
-        if (d < best) {
-            best = d;
-            *outIdx = i;
-        }
-    }
-    for (j = 0; j < road->count; j++) {
-        const RoadBranch *b = road_branch(road, j);
-
-        if (j == skip)
-            continue;
-        if (atStart && j < skip && b->next == skip && b->next_pos == 0)
-            continue;
-        if (!atStart && j < skip && b->prev == skip && b->prev_pos + 1 == road_branch(road, skip)->num)
-            continue;
-        for (i = 0; i < b->num; i++) {
-            dx = (f32)(b->pts[i].x - pos->x);
-            dy = (f32)(b->pts[i].y - pos->y);
-            dz = (f32)(b->pts[i].z - pos->z);
-            d = (dx * dx + dy * dy) + dz * dz;
-            if (d < best) {
-                *outIdx = i;
-                *outNode = j;
-                best = d;
-            }
-        }
-    }
-}
-
-/* the halfword `node` of a checkpoint's per-path array (second_point[node]): five members of Checkpoint, then index, then the cells of
- * checkpoint_cells_tail; node is at most 9 */
-static s16 cp_second(s32 i, s32 node)
-{
-    const Checkpoint *c = &checkpoints[NAT_IDX(i, 10)];
-
-    if (node >= 0 && node <= 4)
-        return cp_second_point(c, node);
-    if (node == 5)
-        return c->index;
-    return checkpoint_cells_tail[i].cell[NAT_IDX(node - 6, 4)];
-}
-
-/* road_node_section_find: the section that holds a position along a node (follows the node's next link); 1 when one was stored */
-static s32 road_node_section_find(const RoadView *road, s32 node, s32 pos, s32 *out, s32 depth)
-{
-    s32 i;
-    s16 best;
-
-    if (!road_walk_check_local(road, node, depth))
-        return 0;
-    if (node < 0) {
-        for (i = 1; i < cp_hdr.count; i++) {
-            if (pos < checkpoints[NAT_IDX(i, 10)].node)
-                break;
-        }
-        *out = i - 1;
-        return 1;
-    }
-    best = -1;
-    for (i = 0; i < cp_hdr.count; i++) {
-        s16 start = cp_second(i, node);
-
-        if (start >= 0 && (best < 0 || best < start) && pos >= start) {
-            *out = i;
-            best = start;
-        }
-    }
-    if (best >= 0)
-        return 1;
-    return road_node_section_find(road, road_branch(road, node)->next, road_branch(road, node)->next_pos, out, depth + 1);
-}
+void road_graph_nearest(const RoadView *road, const RoadPoint *route, s32 skip, s32 at_start, s32 *out_node, const RoadPoint *pos, s32 *out_idx);
+s32 road_node_section_find(const RoadView *road, s32 node, s32 pos, s32 *out, s32 depth);
 
 void road_graph_link_build(RoadView *road, const RoadPoint *route)
 {
