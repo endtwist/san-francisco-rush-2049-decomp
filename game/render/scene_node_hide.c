@@ -6,7 +6,8 @@
  *   mode 1  sets the per-view bits `v << 8` on this node only;
  *   mode 2  sets `v << 8` on this node and hides its whole child chain (mode 3);
  *   mode 3  sets `v << 8` on this node, recurses into its children and goes on to its siblings until the chain ends.
- * Other mode values do nothing.
+ * Other mode values do nothing. Modes 0 and 1 on node -1 (no node) set the bits where the original does, in the word before models[0]
+ * (scene_node_flags_put, scene_native.h).
  *
  * ROM: 0x8008AE8C (372 bytes)
  */
@@ -19,10 +20,10 @@ void scene_node_hide(s32 node, s32 mode, u32 views)
 {
     switch (mode) {
     case 0:
-        SCENE_NODE(node).flags |= SCENE_NODE_HIDDEN;
+        scene_node_flags_put(node, scene_node_flags_get(node) | SCENE_NODE_HIDDEN);
         break;
     case 1:
-        SCENE_NODE(node).flags |= views << 8;
+        scene_node_flags_put(node, scene_node_flags_get(node) | views << 8);
         break;
     case 2: {
         s32 child;
