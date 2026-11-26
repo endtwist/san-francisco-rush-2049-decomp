@@ -10,7 +10,7 @@
  * sixth tick; a 30 Hz stream steps twice every fifth. A finished (locked) car is
  * not recorded.
  *
- * ROM: 0x800E5D64 (1296 bytes)
+ * ROM: 0x800E5D64 (1296 bytes)  race_replay_step
  * Native: the stream record is the ghost block of the bind (ghost_binds[player].slot -> entry -> image -> header, GhostHeader: loaded is the mode,
  * tick_len the tick length, offset the stream buffer, head the position, tail the length), the car is cars[player] (its control words steer, gas,
  * mainin_brake, mainin_gear and the two button bytes) and game_car[player]. dt_out is the float the caller owns. A bind with no entry, image or block is
