@@ -1,0 +1,9 @@
+# tools/native/skips_allowed/stageA-D.tsv: perturbed cases of Stage A lane D that are inputs the game cannot produce. One row per case.
+# columns: function, address, hash, case_dir, field, legal_range, case_value, evidence
+car_matrix_frame_scale	0x800E8CB8	8ddd777f30629677	perturbed	cheat_frame_scale (0x801613AB, the index into cheat_frame_scale_table[4])	0..3	0x17	writers: game/frontend/options_defaults_init.c:135 sets 0; game/frontend/fe10_cheats.c:241 steps it with step(&cheat_frame_scale, d, 4, 18), which wraps to 0 at 4 and to 3 below 0 (fe10_cheats.c:87-98); access trace (tools/refactor/data/access_trace.tsv.gz, 22 sessions): the only writer is options_defaults_init (0x800DE45C); the table it indexes is 4 words (0x801106C0..0x801106CF), followed by the fixed-camera records (fixed_cam_records at 0x801106D0) || native: nat_idx fault, index 0x17 of 4
+car_matrix_frame_scale	0x800E8CB8	a2deb9e472a9e472	perturbed	cheat_frame_scale	0..3	0x17	as the row above
+car_matrix_frame_scale	0x800E8CB8	24f34b86e23dd255	perturbed	cheat_frame_scale	0..3	0x17	as the first row
+car_matrix_frame_scale	0x800E8CB8	79cff0a386ff2279	perturbed	cheat_frame_scale	0..3	0x17	as the first row
+View3Cam	0x800EA3F4	962950194fc1f424	perturbed	cheat_frame_scale (read through car_matrix_frame_scale)	0..3	0x17	as the first row
+View3Cam	0x800EA3F4	3a441854c303b16b	perturbed	cheat_frame_scale (read through car_matrix_frame_scale)	0..3	0x17	as the first row
+View3Cam	0x800EA3F4	c0482620dfbdc078	perturbed	cheat_frame_scale (read through car_matrix_frame_scale)	0..3	0x17	as the first row
