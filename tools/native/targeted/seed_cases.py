@@ -143,6 +143,100 @@ def run_ref(seed_file, addr, a, real, tmp, tag):
     return got, cov, r.stdout + r.stderr, written
 
 
+OS_QUEUE_CALLS = (0x80007270, 0x80007440, 0x800075E0)      # osRecvMesg, osSendMesg / osJamMesg (decomp names swapped): their first argument is a queue
+SND_FREE_LIST = 0x80143FF8                                   # SndNodeList snd_free_list: flags word, count, head, tail
+_IMAGES = None
+
+
+def session_images(d):
+    """the reference images of the recorded sessions (tools/native/model_pointer_check.py --make-images): every 4th, as bytes"""
+    global _IMAGES
+    if _IMAGES is None:
+        import gzip
+        fs = sorted(glob.glob(os.path.join(d, '*', 'f_*.rdram.gz')))
+        _IMAGES = [gzip.open(f).read() for f in fs[::4]]
+        if not _IMAGES:
+            sys.exit('seed_cases: no session images under %s (--base-images)' % d)
+    return _IMAGES
+
+
+def be32(img, p):
+    return struct.unpack('>I', img[p:p + 4])[0]
+
+
+def game_queues(ref_tree, seen):
+    """the message queues of the game: every constant osCreateMesgQueue(queue, buffer, count) of the reference tree, and the queues the seeds' calls name"""
+    import re
+    qs = set(seen)
+    rx = re.compile(r'rom_osCreateMesgQueue\(0x([0-9A-Fa-f]{8})u?,')
+    for dp, dn, fn in os.walk(ref_tree):
+        dn[:] = [x for x in dn if x not in ('test', 'tests')]
+        for f in fn:
+            if f.endswith('.c'):
+                for m in rx.finditer(open(os.path.join(dp, f), errors='replace').read()):
+                    qs.add(int(m.group(1), 16) & 0x1FFFFFFF)
+    return sorted(qs)
+
+
+def game_state_overlay(a, seeds, got, out_real):
+    """The words of a seed that belong to the game's own structures, which the game sets up at boot and the seeds may not invent (a sound lock left taken,
+    a free list of nodes that are no allocated SndNode table): the message queues (header and message buffer) when the real run used the OS queue calls,
+    and snd_free_list with its node table when a seed reaches the list. Their values are those of the recorded sessions (the reference images of
+    --base-images): per queue word the value most images hold (a lock is free between its owner's calls), the free list and its whole node block (heap
+    header included) from one image whose list is the most common one. Returns {physical word address: value}."""
+    import collections
+    words = set(w[0] for r in seeds + got for w in r['w'])
+    seen = set(k['args'][0][1] & 0x1FFFFFFF for r in seeds + got for k in r['kids'] if k['addr'] in OS_QUEUE_CALLS and k['args'])
+    uses_q = bool(seen) or 'osRecvMesg' in out_real or 'osJamMesg' in out_real or 'osSendMesg' in out_real
+    uses_fl = any(SND_FREE_LIST & 0x1FFFFFFF <= w < (SND_FREE_LIST & 0x1FFFFFFF) + 16 for w in words)
+    if not (uses_q or uses_fl):
+        return {}
+    imgs = session_images(a.base_images)
+    ov = {}
+    if uses_q:
+        for q in game_queues(a.ref_tree, seen):
+            if q + 24 > len(imgs[0]):
+                continue
+            hdr = [collections.Counter(be32(im, q + 4 * k) for im in imgs).most_common(1)[0][0] for k in range(6)]
+            for k in range(6):
+                ov[q + 4 * k] = hdr[k]
+            buf, cnt = hdr[5] & 0x1FFFFFFF, hdr[4]
+            if 0 < cnt <= 0x100 and buf + 4 * cnt <= len(imgs[0]):
+                for k in range(cnt):
+                    ov[buf + 4 * k] = collections.Counter(be32(im, buf + 4 * k) for im in imgs).most_common(1)[0][0]
+    if uses_fl:
+        fl = SND_FREE_LIST & 0x1FFFFFFF
+        roots = collections.Counter(tuple(be32(im, fl + 4 * k) for k in range(4)) for im in imgs)
+        root = roots.most_common(1)[0][0]
+        im = next(im for im in imgs if tuple(be32(im, fl + 4 * k) for k in range(4)) == root)
+        for k in range(4):
+            ov[fl + 4 * k] = root[k]
+        nodes = [x & 0x1FFFFFFF for x in root[2:4] if x]
+        if nodes:
+            # the heap block that holds the SndNode table (68-byte nodes): its header (magic FEDCBA98, next, prev, size) lies a little before the
+            # first node; the block and every node up to the last one the list names
+            blk = next((b for b in range(min(nodes) - 4, min(nodes) - 0x44, -4) if be32(im, b) == 0xFEDCBA98), None)
+            if blk is None:
+                sys.exit('seed_cases: no heap block header before the snd_free_list nodes at 0x%08X in the session image' % (min(nodes) | 0x80000000))
+            end = max(blk + 16 + be32(im, blk + 12), max(nodes) + 68)
+            for p in range(blk, end, 4):
+                ov[p] = be32(im, p)
+    return ov
+
+
+def with_overlay(seeds, ov):
+    """the seeds with the game-state words of `ov` as their entry (and, untouched, exit) values; every other word as the seed states it"""
+    out = []
+    for r in seeds:
+        r = dict(r)
+        w = {x[0]: list(x) for x in r['w']}
+        for p, v in ov.items():
+            w[p] = [p, v, v]
+        r['w'] = [w[p] for p in sorted(w)]
+        out.append(r)
+    return out
+
+
 def regen(seed_file, a, dest_file, merge=False):
     seeds = D.read(seed_file)
     if not seeds:
@@ -155,6 +249,13 @@ def regen(seed_file, a, dest_file, merge=False):
     try:
         _, cov_a, out_a, _ = run_ref(seed_file, addr, a, False, tmp, 'log')
         got, cov_b, out_b, written = run_ref(seed_file, addr, a, True, tmp, 'real')
+        ov = game_state_overlay(a, seeds, got, out_b) if a.base_images else {}
+        if ov:                   # the seeds again, from the game's own lock / queue / free-list state (both runs: the path check compares like with like)
+            seed_file = os.path.join(tmp, 'based_%08X.dcc' % addr)
+            seeds = with_overlay(seeds, ov)
+            D.write(seed_file, seeds)
+            _, cov_a, out_a, _ = run_ref(seed_file, addr, a, False, tmp, 'log2')
+            got, cov_b, out_b, written = run_ref(seed_file, addr, a, True, tmp, 'real2')
         kids = set(k['addr'] for s in seeds for k in s['kids']) | set(k['addr'] for s in got for k in s['kids'])
         ex = name_refs(callee_names(idx, kids - {addr}))
         ca, cb = read_cov(cov_a, ex), read_cov(cov_b, ex)
@@ -187,7 +288,9 @@ def regen(seed_file, a, dest_file, merge=False):
             counts[v] += 1
             rows.append('%d\t%s\t%s' % (i, v, det))
         rep = dest_file + '.regen.tsv'
-        open(rep, 'w').write('# %s -> %s (reference %s)\n# %s\ncase\tverdict\tdetail\n%s\n' % (seed_file, dest_file, a.ref_tree, ' | '.join(refreal), '\n'.join(rows)))
+        based = ('# game state from the session images: %d words (message queues%s)\n' % (len(ov), ', snd_free_list and its node table' if any(
+            (SND_FREE_LIST & 0x1FFFFFFF) == p for p in ov) else '')) if ov else ''
+        open(rep, 'w').write('# %s -> %s (reference %s)\n# %s\n%scase\tverdict\tdetail\n%s\n' % (seed_file, dest_file, a.ref_tree, ' | '.join(refreal), based, '\n'.join(rows)))
         print('seed_cases: 0x%08X: %d seeds (%d distinct), %d recorded by the reference with real callees -> %s; same path %d, other path %d, '
               'dropped %d, seed-log run failed %d, no coverage %d (%s)' % (addr, len(seeds), len(rows), len(got), dest_file, counts['same'],
                                                                          counts['other_path'], counts['dropped'], counts['log_failed'], counts['nocov'], rep))
@@ -228,6 +331,8 @@ def main():
     ap.add_argument('--build', default=None, help='build directory of the reference runs (kept between runs: the reference objects are compiled once)')
     ap.add_argument('--tmp', default=None, help='directory for the scratch files of a run')
     ap.add_argument('-t', type=int, default=5, help='time limit of one seed run (seconds)')
+    ap.add_argument('--base-images', default=None, help='reference images of the recorded sessions (model_pointer_check.py --make-images): the game state '
+                    '(message queues, snd_free_list and its nodes) every seed starts from; without it the seeds keep the words they state')
     a = ap.parse_args()
     if a.regen:
         if not a.out:
