@@ -11084,6 +11084,6 @@ extern overlay_magic_1_t overlay_magic_1[3014];
 extern tlut_scratch_t tlut_scratch[1];
 
 /* The touched bytes no member covers (untyped runs, tools/native/native_raw.tsv): one store, the runs are slices of it. */
-extern u8 nat_raw_store[2923432];
+extern u8 nat_raw_store[2705388];
 
 #endif
