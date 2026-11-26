@@ -72,6 +72,11 @@ void anim_object_start(AnimObj *cam)
             }
         } else {
             if (sc->flags & 32) {
+                /* the 30 entries hold every camera of a venue: camera_list_clear (camera/level_object_pools_init.c) empties the list at each venue
+                 * load, an object starts once (flag 1 below; spawned with it clear, physics/venue_object_spawn_node.c:157-159, cleared by no code),
+                 * and the objects of flag-32 scenes are those of the spawn keys of such scenes (no model node matches a scene-category descriptor):
+                 * 6/8, 10/7, 10/11, 9/5, 12/10, 11/9 (low / high detail) for TRACK1-6, 24 for OBSTACLE1, none in the arenas and stunt venues
+                 * (tools/native/venue_counts.py over the venue resources 101-138). */
                 camera_list_ptrs[nat_idx(camera_list.count, 30)].camera = cam;
                 camera_list.count = camera_list.count + 1;
             }
