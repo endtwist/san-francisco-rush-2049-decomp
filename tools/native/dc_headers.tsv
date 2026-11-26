@@ -975,3 +975,4 @@ game/memory/menu_input_sound_play_two_way.c	dc-objects: snd_free_list.head, snd_
 game/memory/menu_input_sound_play_two_way.c	dc-ref-real:   (the perturbed variants are made with the callees running for real in the reference too, as the native code runs them: the words a variant changes are snd_play's, which an answered callee would not read)
 game/frontend/options_defaults_init.c	dc-ref-real:   (the perturbed variants are made with the callees running for real in the reference too, as the native code runs them)
 game/audio/musyx/synthKillAllVoices.c	dc-ref-real:   (the perturbed variants are made with the callees running for real in the reference too, as the native code runs them)
+game/boot/boot_spine.c	dc-answer: 0x80097164   (bsp_resource_request: res_load fills the slot from the resources folder through the decompressors and the heap, whose bytes are not case words: its recorded words and result are used and it is not run; it has its own diffcheck)
