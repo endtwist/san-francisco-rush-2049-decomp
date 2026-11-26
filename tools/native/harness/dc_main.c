@@ -137,6 +137,16 @@ static void stage_mark(u32 n64, u32 words)
 static int stage_is_marked(u32 p) { u32 k = (p - GC_RDRAM_SIZE) / 4; return p >= GC_RDRAM_SIZE && k < sizeof g_staged && g_staged[k]; }
 static int g_perturb_run;      /* 1: running a perturbed variant on the reference to record it: no comparison with the recording */
 static const DCase *cur;
+static const DCase *g_pert_base;     /* the recorded case the running variant was made from (perturb_main) */
+
+/* Is word `p` one the running variant changed (its entry value differs from the recorded case it was made from)? */
+static int pert_changed_word(u32 p)
+{
+    if (!g_perturb_run || !g_pert_base || !cur || cur == g_pert_base || cur->nw != g_pert_base->nw) return 0;
+    for (u32 j = 0; j < cur->nw; j++)
+        if (cur->w[3 * j] == p) return cur->w[3 * j + 1] != g_pert_base->w[3 * j + 1];
+    return 0;
+}
 
 /* The span in bytes from n64 that the recorded call touched within `limit` bytes of it (0: nothing): the generated entries (dc_thunk.h) size the host copy
  * of a pointer argument by it; a word the call never touched is zero in the image and holds nothing the function could read. */
@@ -586,6 +596,10 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
         u32 np = 0;
         for (u32 i = 0; i < d->nchg; i++) {
             u32 p = d->chg[2 * i], v = d->chg[2 * i + 1];
+            /* A variant that changed an entry word the replayed callee writes: the log holds the whole word the callee left on the recorded entry, so the
+             * variant's changed bytes would be overwritten with the recorded ones (a callee that stores one byte of the word leaves the others as they are).
+             * What the callee leaves there for the variant is unknown: the variant is dropped, as one whose callee calls differ. */
+            if (pert_changed_word(p)) fail("call %u 0x%08X: the replayed callee writes word 0x%08X, which the variant changed", next_kid - 1, addr, 0x80000000u | p);
             if (!dc_native_identity && p >= GC_RDRAM_SIZE && p < GC_RDRAM_SIZE + 0x40000u && (u32)n == d->nargs) {
                 /* a word the callee wrote into the original's frame: when the converted function passed a local (a pseudo address instead of the
                  * recorded stack address) the word belongs to that local, at the same offset from the recorded argument it was reached through */
@@ -1061,6 +1075,7 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
             } else if (n >= k) { if (!vary_group(c, &v, n - k)) continue; }
             else if (!perturb(c, &v, c->hash * 0x9E3779B97F4A7C15ull + (u64)n * 7919u + 1, n)) continue;
             tried++;
+            g_pert_base = c;
             pid_t pid = fork();
             if (pid == 0) {
                 signal(SIGALRM, on_alarm); alarm((unsigned)secs);
