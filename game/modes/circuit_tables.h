@@ -6,7 +6,7 @@
  * pass the checks (mode 5: limit 4, mode 6: limit 7, mode 7: limit 9). The original indexes its four-entry tables with the mode and so reads
  * the record that follows each table in the data segment, which holds, in this order, place_points[6], circuit_mode[4], circuit_fog_roll_max[4],
  * circuit_wind_roll_max[4], circuit_difficulty[4] and skill_rows[5]. These functions give the words the original reads for a mode of 0..7, from
- * the record that holds them. The tables are data-segment records no code writes (no writer in the access trace for 0x8011176C..0x801117F3);
+ * the record that holds them. The tables are data-segment records no code writes (the access trace has no writer from place_points to skill_rows);
  * the words of circuit_fog_roll_max / circuit_wind_roll_max are 0, 4, 7, 9 / 0, 1, 2, 2 and their high halves 0, so the word of an entry is
  * its low half (the member the native record keeps).
  *
