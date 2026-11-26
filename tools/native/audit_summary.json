@@ -4,7 +4,7 @@
   "lit": 19
  },
  "prod": {
-  "bridge": 701,
+  "bridge": 698,
   "lit": 187,
   "image": 57,
   "addr": 89
@@ -33,7 +33,7 @@
  },
  "harness": {
   "addr": 248,
-  "bridge": 376,
+  "bridge": 379,
   "lit": 866,
   "dispatch": 20,
   "image": 33,

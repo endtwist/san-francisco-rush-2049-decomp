@@ -160,7 +160,9 @@ $(REG_LIB): $(REG_OBJS)
 # the production library defines and references no registry symbol (the runner and the apps link it without libgamecore_registry.a)
 REG_SYMS := pp_call pp_call_v pp_call_i pp_call_f pp_call_d pp_call_l pp_lookup pp_lookup_generated pp_lookup_hand pp_lookup_name pp_run_port \
             pp_registry pp_registry_count pp_hand_table pp_hand_install pp_hand_add pp_hand_add_list pp_unported_call pp_ovl_dispatch \
-            pp_shim_table pp_shim_lookup pp_shim_invoke pp_stub_stats pp_prefer_ports pp_use_hand pp_cur_port pp_port_reach_hook
+            pp_shim_table pp_shim_lookup pp_shim_invoke pp_stub_stats pp_prefer_ports pp_use_hand pp_cur_port pp_port_reach_hook \
+            pp_stub_frame_stats pp_stub_frame_mark pp_port_reset pp_cur_nargs pp_call_nargs pp_cur_entry_sp pp_registry_start \
+            pp_registry_init_hook pp_hand_count pp_hand_source pp_hand_add_list_from pp_port_calls pp_unported_calls pp_ovl_resident
 PRODLINK_LIB ?= $(LIB)
 prodlink: $(PRODLINK_LIB)
 	@nm $(PRODLINK_LIB) 2>/dev/null | awk 'NF >= 2 && $$(NF-1) ~ /^[TDSBCUtdsbc]$$/ { n = $$NF; sub(/^_/, "", n); print $$(NF-1), n }' | \
