@@ -63,10 +63,10 @@ u32  bsp_vi_mode_index(void);
 s32  bsp_lzss(u32 rom, void *dst);
 /* batch 13: the audio lane's hand port of osAiSetNextBuffer 0x8000BE70, the production
  * code at that address, tested here on the boot states (compiled into this unit; the mutation run of
- * game/audio/audio_adapters.c builds with -DBOOT_ORACLE_NO_AUDIO and links the mutant instead) */
+ * game/boot/test/audio_adapters.c builds with -DBOOT_ORACLE_NO_AUDIO and links the mutant instead) */
 s32  audio_ai_set_next_buffer(u32 vaddr, u32 len);
 #ifndef BOOT_ORACLE_NO_AUDIO
-#include "../../audio/audio_adapters.c"
+#include "audio_adapters.c"
 #endif
 s32  bsp_inflate(u32 rom, u32 dst, u32 alloc);
 s32  bsp_game_loop(void);

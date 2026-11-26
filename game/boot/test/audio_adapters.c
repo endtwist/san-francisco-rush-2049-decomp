@@ -1,8 +1,8 @@
 /*
  * audio_adapters — host versions of osAiSetNextBuffer and osYieldThread.
  *
- * Two libultra calls the audio thread reaches, registered for dispatch by
- * hand_audio_register().
+ * Two libultra calls the audio thread of the ROM reaches: the boot oracle (oracle_boot.c) runs them
+ * against the ROM. The game itself calls the platform layer (game/native/nat_platform.c).
  *
  * audio_ai_set_next_buffer reproduces the visible effects of
  * osAiSetNextBuffer: byte (__osAiNeedsAlign) becomes 1 exactly when

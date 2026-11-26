@@ -51,7 +51,7 @@ FUNCS = {
 }
 # sources outside game/boot (batch 13): the production hand port at a boot-oracle address;
 # test/oracle_boot.c #includes it unless BOOT_ORACLE_NO_AUDIO is defined (set below while it is mutated)
-PATHS = {"audio_adapters.c": os.path.join(GC, "audio", "audio_adapters.c")}
+PATHS = {"audio_adapters.c": os.path.join(GC, "boot", "test", "audio_adapters.c")}
 
 
 def path(f):
