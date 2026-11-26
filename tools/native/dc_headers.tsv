@@ -977,3 +977,9 @@ game/battle/src/battle_hud2.c	dc-include: "dc_text.h"
 game/battle/src/battle_hud2.c	dc-pre: dc_text_prepare();   (the battle HUD callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
 game/battle/src/battle_hud.c	dc-include: "dc_text.h"
 game/battle/src/battle_hud.c	dc-pre: dc_text_prepare();   (the battle HUD callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
+game/audio/snd_play.c	dc-objects: snd_free_list.head, snd_free_list.tail, snd_wait_list.head, snd_wait_list.tail   (the sound nodes of the lists are records of the node table, a heap block the state import leaves as a raw run: the nodes the list heads name are made as SndNode records, as snd_node_slot makes them in the game)
+game/audio/snd_start_cmd.c	dc-objects: snd_free_list.head, snd_free_list.tail, snd_wait_list.head, snd_wait_list.tail   (the sound nodes of the lists are records of the node table, a heap block the state import leaves as a raw run: the nodes the list heads name are made as SndNode records, as snd_node_slot makes them in the game)
+game/audio/snd_play.c	dc-inline: 0x800075E0   (osSendMesg: the lock release and the post of the command are native queue operations, not registry calls; as snd_free)
+game/audio/snd_start_cmd.c	dc-inline: 0x800075E0   (osSendMesg: the lock release and the post of the command are native queue operations, not registry calls; as snd_free)
+game/audio/snd_cmd_music_fade_post.c	dc-inline: 0x800075E0   (osSendMesg: the lock release and the post of the command are native queue operations, not registry calls; as snd_free)
+game/audio/snd_volume_set.c	dc-inline: 0x800075E0   (osSendMesg: the lock release and the post of the command are native queue operations, not registry calls; as snd_free)
