@@ -953,11 +953,20 @@ def case_origin(files):
     return None, None
 
 
+_REF_LOCK = threading.Lock()
+
+
 def ref_tree(a):
     """the reference for --perturb: the unconverted ports. --ref-tree DIR, else `game` at --ref-rev (default: the merge base
-    of HEAD and main), exported once into the build directory"""
+    of HEAD and main), exported once into the build directory. The export runs under a lock (the threads of -j and other diffcheck processes
+    on the same build directory): a second caller waits for it and finds it complete."""
     if a.ref_tree:
         return tree_path(a.ref_tree)
+    with _REF_LOCK:
+        return _ref_tree_locked(a)
+
+
+def _ref_tree_locked(a):
     rev = a.ref_rev
     if not rev:
         r = sh(['git', '-C', ROOT, 'merge-base', 'HEAD', 'main'])
@@ -966,6 +975,10 @@ def ref_tree(a):
     base = os.path.abspath(a.build or os.environ.get('DC_BUILD') or os.path.join(TMP, 'native-diffcheck-build'))
     d = os.path.join(base, 'ref-' + full[:10])
     stamp = os.path.join(d, 'recorder.applied')
+    import fcntl
+    os.makedirs(base, exist_ok=True)
+    lf = open(os.path.join(base, '.ref-%s.lock' % full[:10]), 'w')
+    fcntl.flock(lf, fcntl.LOCK_EX)
     if not os.path.exists(os.path.join(d, 'game/runtime/pp_rt.h')) or not os.path.exists(stamp) \
             or not os.path.isfile(os.path.join(d, 'tools/playable/run.c')):
         shutil.rmtree(d, ignore_errors=True)
@@ -984,6 +997,7 @@ def ref_tree(a):
         import gram
         gram.base_tools(full, d)
         open(stamp, 'w').write('recorder commits: %s\n' % ' '.join(RECORDER_COMMITS))
+    lf.close()
     return os.path.join(d, 'game')
 
 
