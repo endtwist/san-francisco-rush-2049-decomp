@@ -534,8 +534,8 @@ queue_record_5_t	pi_cmd_queue_record_t	model-type	code: the PI command queue at 
 queue_record_5	pi_cmd_queue_record	model-root	code: see pi_cmd_queue_record_t
 queue_record_6_t	pi_access_queue_record_t	model-type	code: the PI access queue at 0x80037AB0 (state.h pi_access_queue)
 queue_record_6	pi_access_queue_record	model-root	code: see pi_access_queue_record_t
-thread_record_0_t	game_thread_record_t	model-type	code: the OSThread at 0x800344E0, id 7, entry 0x800024FC, created by bsp_main (main's boot_spine.c: osCreateThread(0x800344E0u, 7, ...)); boot_spine.c's game_thread
-thread_record_0	game_thread_record	model-root	code: see game_thread_record_t
+thread_record_0_t	game_loop_thread_record_t	model-type	code: the OSThread at 0x800344E0, id 7, entry 0x800024FC, created by bsp_main (main's boot_spine.c: osCreateThread(0x800344E0u, 7, ...)); boot_spine.c's game_thread (entry bsp_game: FPU mode, then game_loop forever); not game_thread_record, which an earlier table gave the sim thread
+thread_record_0	game_loop_thread_record	model-root	code: see game_loop_thread_record_t
 thread_record_1_t	loader_thread_record_t	model-type	code: the OSThread at 0x80034690, id 8 (main's boot_spine.c); boot_spine.c's loader_thread; state_map decomp name gAudioThread
 thread_record_1	loader_thread_record	model-root	code: see loader_thread_record_t
 thread_record_3_t	pak_thread_record_t	model-type	code: the OSThread at 0x800349F0 that pak_system_init creates (the Controller Pak / rumble thread, tools/native/targeted/r5_u6_pak_system_init.py)

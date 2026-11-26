@@ -227,6 +227,10 @@ def main():
     glob, strict = global_names(rows)
     model_toks = set(global_names([r for r in rows if r[2] in MODEL_KINDS])[0])
     rec_struct = record_struct_names(rows)
+    # a new name that is another row's old name would be renamed again by the next run (not idempotent)
+    for o, n in glob.items():
+        if n in glob:
+            errs.append('chain: %s -> %s, and %s is itself renamed (to %s)' % (o, n, n, glob[n]))
     # collision domain of a name: the translation units that can see it (every .c that has it, or includes a header that has it,
     # preprocessed with its #defines kept; a header no .c includes on its own), so a state.h view type may share its name with the
     # native type of the same object (they never meet in one unit) but not with anything a unit including state.h sees
@@ -241,8 +245,6 @@ def main():
     for old, new in glob.items():
         if not holders.get(old):
             continue                                   # already applied (or nothing uses it)
-        if new in glob:
-            continue                                   # the name it takes is itself renamed away (a swap): the pass is simultaneous
         for f in sorted(x for x in holders[old] if x in texts):
             ids = dom.idents(f) if old in strict else dom.macros(f)
             if new in ids:
