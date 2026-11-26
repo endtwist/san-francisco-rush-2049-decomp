@@ -306,6 +306,11 @@ static const DcKQueueAt dc_kqueues[] = {
 };
 #define DC_NKQUEUES (sizeof dc_kqueues / sizeof dc_kqueues[0])
 static int dc_made_q0, dc_made_t0, dc_made_ready;
+/* The sound command lock is made by bg_gfx_init while the game flag snd_lock_created is clear (the original's osCreateMesgQueue(0x80142728, 0x80142768, 1)
+ * and its one send); the native getter nat_snd_lock makes it as well at a first take when nothing has made it yet. A case whose state has no lock (msgCount 0:
+ * a variant whose seed never touched the lock words) has the getter make it during the call; the original wrote nothing there, so export_made writes the
+ * lock's record only when the call made it as the original does, by setting snd_lock_created. */
+static s8 dc_snd_lock_made0;
 static void pif_export(u8 *rdram);
 static OSViMode dc_vi_custom0[2];          /* the custom VI modes of bv_mode_build (nat_vi.custom; the original's 0x8002EC00 / 0x8002EC50) */
 #define K_VI_CUSTOM_MODE 0x8002EC00u
@@ -383,6 +388,7 @@ static void prepare_made(void)
     dc_made_q0 = nat_kernel_queues(qs, 128);
     for (OSEvent e = 0; e < OS_NUM_EVENTS; e++) nat_kernel_event(e, &dc_ev_mq0[e], &dc_ev_msg0[e]);
     memcpy(dc_vi_custom0, nat_vi.custom, sizeof dc_vi_custom0);
+    dc_snd_lock_made0 = snd_lock_created;
     dc_made_ready = 1;
 }
 
@@ -398,6 +404,7 @@ static void export_made(u8 *rdram)
         const OSMesgQueue *q = qs[i];
         u32 buf, a = kq_addr(q, &buf);
         if (!a) continue;
+        if (q == nat_host_lock_object(NAT_HL_SND) && !(dc_snd_lock_made0 == 0 && snd_lock_created != 0)) continue;     /* made by the getter, not by the call */
         kput(rdram, a + 0x00, K_THREAD_TAIL);
         kput(rdram, a + 0x04, K_THREAD_TAIL);
         kput(rdram, a + 0x08, (u32)q->validCount);
