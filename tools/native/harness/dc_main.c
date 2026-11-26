@@ -257,6 +257,7 @@ static void parse_direct(const char *s)
         s = e;
     }
 }
+static int case_calls(u32 a) { if (cur) for (u32 i = 0; i < cur->nk; i++) if (cur->kid[i].addr == a) return 1; return 0; }   /* the recorded call log of the case names the address */
 static int dc_has_stub(u32 a);
 static int is_direct(u32 a) { if (dc_has_stub(a)) return 0; for (int i = 0; i < g_ndirect; i++) if (g_direct[i] == a) return 1; return 0; }
 static void skip_direct(u32 want)       /* leave the recorded direct callees that come before the next call (want: 0 = to the end) */
@@ -411,11 +412,13 @@ void dc_callee_result(u64 ret)
 
 static int g_inl_depth;      /* > 0 while the reference of --perturb runs an inline callee: the registry calls it makes run for real */
 
-/* Answered callbacks (dc-answer of an address that a member of the state holds as a function pointer, not a call the compiled file makes by name: Blit.anim_func and the like).
- * The state import gives such a member a stub instead of the native function (nat_callback_override, native_ser.c): a call of the stub is checked against the next recorded call
- * like a trampoline's, the recorded words are applied and the recorded result is returned. Called from inside a real callee (depth > 0), or when no recorded call is left, the stub
- * runs the native function. Stubs return an integer register; the callbacks that are answered return int. */
-#define DC_NSTUB 32
+/* Callbacks: an address that a member of the state holds as a function pointer (Blit.anim_func, Sprite.draw and the like), not a call the compiled file makes by name. The original
+ * called them through the registry, so the recording holds the call. The state import gives such a member a stub instead of the native function (nat_callback_override,
+ * native_ser.c) when the callback is answered (dc-answer) or the recorded call log of the case names its address. A call of the stub is checked against the next recorded call like a
+ * trampoline's (address and order); an answered callback gets the recorded words and result, any other runs the native function, as a trampoline runs a real callee. Called from inside
+ * a real callee (depth > 0) the stub only runs the native function. Stubs pass six integer argument registers and return an integer register: the callbacks of the state take pointers
+ * and integers and return int or nothing. */
+#define DC_NSTUB 128
 typedef void (*DcAnyFn)(void);
 __attribute__((weak)) void nat_callbacks_override_set(DcAnyFn (*of)(u32, DcAnyFn), u32 (*addr_of)(DcAnyFn)) { (void)of; (void)addr_of; }       /* native_ser.c's replaces it */
 static u32 g_stub_addr[DC_NSTUB]; static DcAnyFn g_stub_real[DC_NSTUB]; static int g_nstub;
@@ -428,23 +431,50 @@ static u64 dc_stub_run(int k, u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5)
         dc_callee_leave();
         return ir[0];
     }
-    return ((u64 (*)(u64, u64, u64, u64, u64, u64))g_stub_real[k])(a0, a1, a2, a3, a4, a5);
+    u64 r = ((u64 (*)(u64, u64, u64, u64, u64, u64))g_stub_real[k])(a0, a1, a2, a3, a4, a5);
+    dc_callee_result(r);
+    dc_callee_leave();
+    return r;
 }
 #define DC_STUB(k) static u64 dc_stub_##k(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5) { return dc_stub_run(k, a0, a1, a2, a3, a4, a5); }
 DC_STUB(0) DC_STUB(1) DC_STUB(2) DC_STUB(3) DC_STUB(4) DC_STUB(5) DC_STUB(6) DC_STUB(7)
 DC_STUB(8) DC_STUB(9) DC_STUB(10) DC_STUB(11) DC_STUB(12) DC_STUB(13) DC_STUB(14) DC_STUB(15)
 DC_STUB(16) DC_STUB(17) DC_STUB(18) DC_STUB(19) DC_STUB(20) DC_STUB(21) DC_STUB(22) DC_STUB(23)
 DC_STUB(24) DC_STUB(25) DC_STUB(26) DC_STUB(27) DC_STUB(28) DC_STUB(29) DC_STUB(30) DC_STUB(31)
+DC_STUB(32) DC_STUB(33) DC_STUB(34) DC_STUB(35) DC_STUB(36) DC_STUB(37) DC_STUB(38) DC_STUB(39)
+DC_STUB(40) DC_STUB(41) DC_STUB(42) DC_STUB(43) DC_STUB(44) DC_STUB(45) DC_STUB(46) DC_STUB(47)
+DC_STUB(48) DC_STUB(49) DC_STUB(50) DC_STUB(51) DC_STUB(52) DC_STUB(53) DC_STUB(54) DC_STUB(55)
+DC_STUB(56) DC_STUB(57) DC_STUB(58) DC_STUB(59) DC_STUB(60) DC_STUB(61) DC_STUB(62) DC_STUB(63)
+DC_STUB(64) DC_STUB(65) DC_STUB(66) DC_STUB(67) DC_STUB(68) DC_STUB(69) DC_STUB(70) DC_STUB(71)
+DC_STUB(72) DC_STUB(73) DC_STUB(74) DC_STUB(75) DC_STUB(76) DC_STUB(77) DC_STUB(78) DC_STUB(79)
+DC_STUB(80) DC_STUB(81) DC_STUB(82) DC_STUB(83) DC_STUB(84) DC_STUB(85) DC_STUB(86) DC_STUB(87)
+DC_STUB(88) DC_STUB(89) DC_STUB(90) DC_STUB(91) DC_STUB(92) DC_STUB(93) DC_STUB(94) DC_STUB(95)
+DC_STUB(96) DC_STUB(97) DC_STUB(98) DC_STUB(99) DC_STUB(100) DC_STUB(101) DC_STUB(102) DC_STUB(103)
+DC_STUB(104) DC_STUB(105) DC_STUB(106) DC_STUB(107) DC_STUB(108) DC_STUB(109) DC_STUB(110) DC_STUB(111)
+DC_STUB(112) DC_STUB(113) DC_STUB(114) DC_STUB(115) DC_STUB(116) DC_STUB(117) DC_STUB(118) DC_STUB(119)
+DC_STUB(120) DC_STUB(121) DC_STUB(122) DC_STUB(123) DC_STUB(124) DC_STUB(125) DC_STUB(126) DC_STUB(127)
 static DcAnyFn const g_stub_fn[DC_NSTUB] = {
     (DcAnyFn)dc_stub_0, (DcAnyFn)dc_stub_1, (DcAnyFn)dc_stub_2, (DcAnyFn)dc_stub_3, (DcAnyFn)dc_stub_4, (DcAnyFn)dc_stub_5, (DcAnyFn)dc_stub_6, (DcAnyFn)dc_stub_7,
     (DcAnyFn)dc_stub_8, (DcAnyFn)dc_stub_9, (DcAnyFn)dc_stub_10, (DcAnyFn)dc_stub_11, (DcAnyFn)dc_stub_12, (DcAnyFn)dc_stub_13, (DcAnyFn)dc_stub_14, (DcAnyFn)dc_stub_15,
     (DcAnyFn)dc_stub_16, (DcAnyFn)dc_stub_17, (DcAnyFn)dc_stub_18, (DcAnyFn)dc_stub_19, (DcAnyFn)dc_stub_20, (DcAnyFn)dc_stub_21, (DcAnyFn)dc_stub_22, (DcAnyFn)dc_stub_23,
     (DcAnyFn)dc_stub_24, (DcAnyFn)dc_stub_25, (DcAnyFn)dc_stub_26, (DcAnyFn)dc_stub_27, (DcAnyFn)dc_stub_28, (DcAnyFn)dc_stub_29, (DcAnyFn)dc_stub_30, (DcAnyFn)dc_stub_31,
+    (DcAnyFn)dc_stub_32, (DcAnyFn)dc_stub_33, (DcAnyFn)dc_stub_34, (DcAnyFn)dc_stub_35, (DcAnyFn)dc_stub_36, (DcAnyFn)dc_stub_37, (DcAnyFn)dc_stub_38, (DcAnyFn)dc_stub_39,
+    (DcAnyFn)dc_stub_40, (DcAnyFn)dc_stub_41, (DcAnyFn)dc_stub_42, (DcAnyFn)dc_stub_43, (DcAnyFn)dc_stub_44, (DcAnyFn)dc_stub_45, (DcAnyFn)dc_stub_46, (DcAnyFn)dc_stub_47,
+    (DcAnyFn)dc_stub_48, (DcAnyFn)dc_stub_49, (DcAnyFn)dc_stub_50, (DcAnyFn)dc_stub_51, (DcAnyFn)dc_stub_52, (DcAnyFn)dc_stub_53, (DcAnyFn)dc_stub_54, (DcAnyFn)dc_stub_55,
+    (DcAnyFn)dc_stub_56, (DcAnyFn)dc_stub_57, (DcAnyFn)dc_stub_58, (DcAnyFn)dc_stub_59, (DcAnyFn)dc_stub_60, (DcAnyFn)dc_stub_61, (DcAnyFn)dc_stub_62, (DcAnyFn)dc_stub_63,
+    (DcAnyFn)dc_stub_64, (DcAnyFn)dc_stub_65, (DcAnyFn)dc_stub_66, (DcAnyFn)dc_stub_67, (DcAnyFn)dc_stub_68, (DcAnyFn)dc_stub_69, (DcAnyFn)dc_stub_70, (DcAnyFn)dc_stub_71,
+    (DcAnyFn)dc_stub_72, (DcAnyFn)dc_stub_73, (DcAnyFn)dc_stub_74, (DcAnyFn)dc_stub_75, (DcAnyFn)dc_stub_76, (DcAnyFn)dc_stub_77, (DcAnyFn)dc_stub_78, (DcAnyFn)dc_stub_79,
+    (DcAnyFn)dc_stub_80, (DcAnyFn)dc_stub_81, (DcAnyFn)dc_stub_82, (DcAnyFn)dc_stub_83, (DcAnyFn)dc_stub_84, (DcAnyFn)dc_stub_85, (DcAnyFn)dc_stub_86, (DcAnyFn)dc_stub_87,
+    (DcAnyFn)dc_stub_88, (DcAnyFn)dc_stub_89, (DcAnyFn)dc_stub_90, (DcAnyFn)dc_stub_91, (DcAnyFn)dc_stub_92, (DcAnyFn)dc_stub_93, (DcAnyFn)dc_stub_94, (DcAnyFn)dc_stub_95,
+    (DcAnyFn)dc_stub_96, (DcAnyFn)dc_stub_97, (DcAnyFn)dc_stub_98, (DcAnyFn)dc_stub_99, (DcAnyFn)dc_stub_100, (DcAnyFn)dc_stub_101, (DcAnyFn)dc_stub_102, (DcAnyFn)dc_stub_103,
+    (DcAnyFn)dc_stub_104, (DcAnyFn)dc_stub_105, (DcAnyFn)dc_stub_106, (DcAnyFn)dc_stub_107, (DcAnyFn)dc_stub_108, (DcAnyFn)dc_stub_109, (DcAnyFn)dc_stub_110, (DcAnyFn)dc_stub_111,
+    (DcAnyFn)dc_stub_112, (DcAnyFn)dc_stub_113, (DcAnyFn)dc_stub_114, (DcAnyFn)dc_stub_115, (DcAnyFn)dc_stub_116, (DcAnyFn)dc_stub_117, (DcAnyFn)dc_stub_118, (DcAnyFn)dc_stub_119,
+    (DcAnyFn)dc_stub_120, (DcAnyFn)dc_stub_121, (DcAnyFn)dc_stub_122, (DcAnyFn)dc_stub_123, (DcAnyFn)dc_stub_124, (DcAnyFn)dc_stub_125, (DcAnyFn)dc_stub_126, (DcAnyFn)dc_stub_127,
 };
 static int dc_has_stub(u32 a) { for (int i = 0; i < g_nstub; i++) if (g_stub_addr[i] == a) return 1; return 0; }
 static DcAnyFn dc_callback_override(u32 addr, DcAnyFn real)
 {
-    if (g_perturb_run || !is_answer(addr)) return NULL;
+    if (g_perturb_run || !(is_answer(addr) || case_calls(addr))) return NULL;
     for (int i = 0; i < g_nstub; i++) if (g_stub_addr[i] == addr) return g_stub_fn[i];
     if (g_nstub >= DC_NSTUB) return NULL;
     g_stub_addr[g_nstub] = addr; g_stub_real[g_nstub] = real;
@@ -458,7 +488,7 @@ static u32 dc_callback_addr_override(DcAnyFn fn)
 /* the answered addresses that members of the state hold as function pointers get their stubs when the state import makes them (called once the options are parsed) */
 static void install_callback_stubs(void)
 {
-    if (!g_nans || dc_native_identity) return;
+    if (dc_native_identity) return;
     nat_callbacks_override_set(dc_callback_override, dc_callback_addr_override);
 }
 
