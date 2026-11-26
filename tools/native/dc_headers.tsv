@@ -966,3 +966,4 @@ game/battle/src/battle_hud2.c	dc-include: "dc_text.h"
 game/battle/src/battle_hud2.c	dc-pre: dc_text_prepare();   (the battle HUD callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
 game/battle/src/battle_hud.c	dc-include: "dc_text.h"
 game/battle/src/battle_hud.c	dc-pre: dc_text_prepare();   (the battle HUD callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
+game/race/race_modes.c	dc-objects: route_pts   (the route points are read through a typed pointer the import leaves as a token: the list starts two bytes into the blob, after its count)
