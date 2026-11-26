@@ -21,9 +21,9 @@
 #include "musyx.h"
 
 
-/* block `k` of the current command buffer (the blocks are 2576 bytes apart; hw.sfd_current is block 0). The buffer is a heap block outside
+/* block `k` of the current command buffer (also hw_task_submit, which hands the frame's blocks on) (the blocks are 2576 bytes apart; hw.sfd_current is block 0). The buffer is a heap block outside
  * the model's roots, so a block is made as a record the first time it is reached. */
-static AudioBlock *audio_block(u32 k)
+AudioBlock *hw_command_block(u32 k)
 {
     return (AudioBlock *)nat_obj_at(NAT_SID_AudioBlock, MX_ADDR(hw.sfd_current) + k * 2576u);
 }
@@ -51,7 +51,7 @@ void pp_hw_subframe_build(u32 output, u16 samples)
             active++;
         }
     }
-    block = audio_block(USED);
+    block = hw_command_block(USED);
     if (block->count == 0) {
         block->cmd[0].pieces[0].len[0] = 0;
         block->cmd[0].output = output;
@@ -72,6 +72,6 @@ void pp_hw_subframe_build(u32 output, u16 samples)
         u32 cursor = MX_ADDR(hw.sfd_current) + USED * 2576u + 16;
         hw.cmd_cursor_aligned = cursor & ~15u;
         hw.cmd_cursor = cursor;
-        audio_block(USED)->count = 0;
+        hw_command_block(USED)->count = 0;
     }
 }

@@ -15,6 +15,7 @@
 #include "musyx.h"
 
 void pp_audio_task_submit(const AudioTask *task);
+AudioBlock *hw_command_block(u32 k);   /* hw_subframe_build.c: block k of the current command buffer (hw.sfd_current is block 0) */
 
 /* The blocks of a command buffer are records of their own (2576 bytes apart in the buffer: hw_subframe_build makes block k at the address of
  * block 0 plus k * 2576), not a host array, while the AudioTask names a run of `blocks` AudioBlocks: the frame's blocks are handed on as one. */
@@ -23,13 +24,14 @@ static AudioBlock task_blocks[HW_TASK_MAX_BLOCKS];
 
 void pp_hw_task_submit(const AudioBlock *commands, u16 count)
 {
+    (void)commands;   /* always hw.sfd_current, block 0 of the buffer (hw_task_submit_frame.c) */
     if (count != 0) {
         AudioTask task;
         u32 k;
 
         MX_CHECK(count - 1, task_blocks);
         for (k = 0; k < count; k++)
-            task_blocks[k] = *(const AudioBlock *)nat_obj_at(NAT_SID_AudioBlock, MX_ADDR(commands) + k * 2576u);
+            task_blocks[k] = *hw_command_block(k);
         task.commands = task_blocks;
         task.blocks = count;
         pp_audio_task_submit(&task);
