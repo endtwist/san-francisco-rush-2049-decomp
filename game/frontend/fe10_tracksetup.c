@@ -11,12 +11,13 @@
  * ROM: 0x8038C93C (936 bytes)  fe_track_screen_objects
  *
  * Native: the rows and venue records are fe_ovl_track_rows and fe_ovl_track_venues (record 19 of the venues is the heading), the carousel fe_ovl_track_carousel, the screen's words the track_* globals of the
- * spec; the scene-node, matrix, resource, road and profile callees are called directly on typed pointers. A venue model's display list and vertex block are host buffers (block_new) registered at the N64 address the game heap handed out; the model level (the loader's NlModel level 0) is
+ * spec; the scene-node, matrix, resource, road and profile callees are called directly on typed pointers. A venue model's display list and vertex block are host buffers (block_new) registered at the N64 address the game heap handed out, for as long as the heap block lives; the model level (the loader's NlModel level 0) is
  * saved to track_level_saves and replaced by track_venue_dl[venue] (tex, flags and distance cleared, the new display list and vertex block). The outline of a track is a ribbon of one quad per path
  * segment (build_ribbon): the corner arithmetic keeps the float operations and their order of the original. The names of the overlay's tuning values (track_setup_values) are proposals.
  *  */
 #include <stdlib.h>
 #include "native/nat_bounds.h"
+#include "native/nat_heap.h"
 #include "native/nat_profile_blk.h"
 #include "native/nat_track_b6.h"
 #include "native/loaders/nl_objs.h"
@@ -317,11 +318,46 @@ void fe_track_screen_objects(void)
     pp_view_records_reset_all();
 }
 
-/* a host buffer for a block the game heap handed out at n64 (the display list and vertex data are output, not state: the block is registered at its N64 address) */
+/* The venue blocks that are live: a host buffer for each block the game heap handed out (the display list and vertex data are output, not state: the
+ * buffer is registered at the block's N64 address). A buffer lives as long as its block: when the heap frees the block (fe_track_cleanup frees them with
+ * heap_free_locked) the entry leaves the address map and the buffer is released. Six venues and the heading have two blocks each. */
+#define VENUE_BLOCKS 14
+static struct {
+    u32 n64;
+    u8 *host;
+} venue_blocks[VENUE_BLOCKS];
+
+/* the heap frees the payload [addr, addr + size): the venue blocks in it end */
+static void venue_blocks_forget(u32 addr, u32 size)
+{
+    s32 i;
+
+    for (i = 0; i < VENUE_BLOCKS; i++) {
+        if (venue_blocks[i].host != NULL && venue_blocks[i].n64 >= addr && venue_blocks[i].n64 - addr < size) {
+            nat_foreign_remove(venue_blocks[i].host);
+            free(venue_blocks[i].host);
+            venue_blocks[i].host = NULL;
+        }
+    }
+}
+
+/* a host buffer for the block the game heap handed out at n64, registered at that address until the block is freed */
 static u8 *block_new(u32 n64, u32 size)
 {
+    static int hook_added;
     u8 *host = (u8 *)calloc(1, size);
+    s32 i;
 
+    if (!hook_added) {
+        nat_heap_free_hook_add(venue_blocks_forget);
+        hook_added = 1;
+    }
+    for (i = 0; i < VENUE_BLOCKS && venue_blocks[i].host != NULL; i++)
+        ;
+    if (i == VENUE_BLOCKS)
+        pp_fault("fe_track_venue_models: more live venue blocks than the venues have", n64);
+    venue_blocks[i].n64 = n64;
+    venue_blocks[i].host = host;
     nat_foreign_add(n64, size, host, size, 0, 0, "track venue block");
     return host;
 }
