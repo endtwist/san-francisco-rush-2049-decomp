@@ -336,6 +336,7 @@ static void apply_patch(const u32 *ph, const u32 *va, int n)
  * kernel's through nat_switch_hook). An event the run never reaches, or reaches in another switch function, fails the case. */
 static int g_callee_depth;
 static unsigned char *g_ev_done;
+static int g_in_call;           /* the function under test is running (the import, the preparation and the export make platform calls too) */
 static int g_ev_child = -1;
 static u32 g_ev_ord;
 static void ev_reset(const DCase *c)
@@ -351,6 +352,8 @@ static void ev_apply(const DCase *c, u32 e)
     u32 np = 0;
     for (u32 i = 0; i < v->n; i++) if (v->w[2 * i] < GC_RDRAM_SIZE) { ph[np] = v->w[2 * i]; va[np] = v->w[2 * i + 1]; np++; }
     if (np) apply_patch(ph, va, (int)np);
+    /* another thread wrote these words: the stray-write check (words outside the recorded set must be as they were) takes them as they are after the event */
+    for (u32 i = 0; i < np; i++) poke_word(g_prer, g_pres, ph[i], va[i]);
     free(ph); free(va);
     g_ev_done[e] = 1;
 }
@@ -368,7 +371,7 @@ static int is_switch_addr(u32 a)
 /* the running code passed switch point `sw` (0xFFFFFFF0: a busy-wait) */
 void dc_switch_point(u32 sw)
 {
-    if (!cur || !cur->nev) return;
+    if (!cur || !cur->nev || !g_in_call) return;
     u32 c;
     if (g_callee_depth >= 1) c = next_kid ? next_kid - 1 : 0;        /* inside the running direct child */
     else {                                                            /* a call of the function under test itself: the recorded call of that switch function */
@@ -819,6 +822,7 @@ static int run_case_f(const DCase *c)
     pp_fault_jmp = &jb;
     PPRet r; memset(&r, 0, sizeof r);
     if (setjmp(jb)) {
+        g_in_call = 0;
         pp_fault_jmp = NULL; pp_port_reset();
         if (g_real_top) fail("fault: %s, inside the callee 0x%08X (running for real)", pp_fault_msg, g_real_top);
         else fail("fault: %s", pp_fault_msg);
@@ -828,8 +832,10 @@ static int run_case_f(const DCase *c)
     volatile int parked = 0;
     jmp_buf pk;
     if (g_park) { g_park_jb = &pk; if (setjmp(pk)) parked = 1; }
+    g_in_call = !parked;
     if (!parked) r = pp_run_port(g_info, a);
     else { pp_cr_park_finish(); pp_port_reset(); pp_sp = c->entry_sp; memset(&r, 0, sizeof r); }
+    g_in_call = 0;
     g_park_jb = NULL;
     pp_fault_jmp = NULL;
     dc_native_export(gc_rdram, pp_scratch);

@@ -24,6 +24,8 @@
  * ROM: 0x800DE20C (584 bytes)  pak_error_box
  * ROM: 0x800CD104 (1088 bytes)  profile_note_create
  * ROM: 0x800A2D4C (1752 bytes)  pak_note_open
+ * ROM: 0x800CD104  ghost_note_create_port
+ * ROM: 0x800A2D4C  track_process_main_port
  *
  * Native: ordinary C over the native state. The screen's state is fe_pak_overlay / fe_pak_page / fe_pak_list (heap_types.spec), the notes are PakNoteHandle -> PakNote (name, ext_name + 1 the extension
  * string), the controller state paks[port], the language strings entries of the language tables, the text buffers local arrays, and every native callee is called directly. The text formats are C literals, the blit

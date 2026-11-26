@@ -56,6 +56,10 @@ typedef u32 (*SndqRead)(const void *ctx, u32 n64);
 static u32 rd_image(const void *ctx, u32 n64) { return img_word((const u8 *)ctx, n64); }
 static u32 rd_state(const void *ctx, u32 n64) { (void)ctx; return nat_peek_u32(n64); }
 
+/* the host queue's slots as the import made them: a slot the native code posted to keeps its message after the sound thread took it (a receive moves `first`
+ * on and leaves the slot as it is, in the original too), so the export writes every slot that changed, not only the waiting ones */
+static OSMesg snd_slot_snap[128];
+
 static void snd_queue_load(SndqRead rd, const void *ctx)
 {
     OSMesgQueue *q = nat_queue(NAT_Q_SND_CMD);
@@ -71,7 +75,11 @@ static void snd_queue_load(SndqRead rd, const void *ctx)
     q->first = (int32_t)first;
 }
 
-static void snd_queue_import(const u8 *rdram) { snd_queue_load(rd_image, rdram); }
+static void snd_queue_import(const u8 *rdram)
+{
+    snd_queue_load(rd_image, rdram);
+    memcpy(snd_slot_snap, nat_queue(NAT_Q_SND_CMD)->msg, sizeof snd_slot_snap);
+}
 
 static void snd_queue_export(u8 *rdram)
 {
@@ -84,6 +92,8 @@ static void snd_queue_export(u8 *rdram)
         u32 i = (u32)(q->first + k) & 127;
         img_put(rdram, slots + 4 * i, q->msg[i] ? nat_map_n64(q->msg[i]) : 0);
     }
+    for (u32 i = 0; i < 128; i++)
+        if (q->msg[i] != snd_slot_snap[i]) img_put(rdram, slots + 4 * i, q->msg[i] ? nat_map_n64(q->msg[i]) : 0);
     img_put(rdram, SNDQ_VALID, (u32)q->validCount);
     img_put(rdram, SNDQ_FIRST, (u32)q->first);
 }
