@@ -56,12 +56,15 @@ git -C "$ROOT" show "$BASE:game/runtime/rom_calls.h" > "$REFD/refinc/rom_calls.h
 # records.h do (LD(arr_801391F8, ...), STR(unk_8038A3E0, ...)); the converted tree's copies carry the names of tools/refactor/names_s2.tsv
 git -C "$ROOT" show "$BASE:game/runtime/state.h" > "$REFD/refinc/state.h"
 git -C "$ROOT" show "$BASE:game/runtime/records.h" > "$REFD/refinc/records.h"
+# the reference files read and write the state by N64 address (pp_ld_* / pp_st_*): the converted tree has those accessors in their own header,
+# which no game unit includes (game/runtime/pp_mem.h); the reference builds get it in front of every file
+REFMEM="-include $G/runtime/pp_mem.h"
 # the game files platform_ref.c includes as its reference are the merge base's too (they become native on this branch)
 for f in $(sed -n 's/^#include "\(.*\.c\)"/\1/p' "$HERE/platform_ref.c"); do
   mkdir -p "$REFD/src/$(dirname "$f")"
   git -C "$ROOT" show "$BASE:game/$f" > "$REFD/src/$f"
 done
-cc_q -I"$REFD/refinc" $CF $NAT $NOCORE "$G/native/nat_heap.c" "$HERE/heap_test.c" "$REFD"/heap_init.c "$REFD"/heap_alloc.c "$REFD"/heap_alloc_top.c "$REFD"/heap_alloc_at.c "$REFD"/heap_free.c \
+cc_q -I"$REFD/refinc" $REFMEM $CF $NAT $NOCORE "$G/native/nat_heap.c" "$HERE/heap_test.c" "$REFD"/heap_init.c "$REFD"/heap_alloc.c "$REFD"/heap_alloc_top.c "$REFD"/heap_alloc_at.c "$REFD"/heap_free.c \
    "$REFD"/heap_block_size.c "$REFD"/heap_find.c "$REFD"/heap_block_find.c "$REFD"/heap_poison.c -lm -o "$B/heap_test"
 run "$B/heap_test" 600 1 6
 RES=${RESOURCES_DIR:-$ROOT/Rush2049-Mac/Resources}
@@ -79,7 +82,7 @@ echo "== platform_test (platform layer and host callees against the game's own c
 cc_q $CF -DosCreateMesgQueue=ref_osCreateMesgQueue -DosSendMesg=ref_osSendMesg -DosJamMesg=ref_osJamMesg -DosRecvMesg=ref_osRecvMesg \
    -DosSetEventMesg=ref_osSetEventMesg -Dgc_post_event=ref_gc_post_event -DosViSetEvent=ref_osViSetEvent -Dgc_vi_retrace=ref_gc_vi_retrace \
    -Dgc_vi_count=ref_gc_vi_count -DosGetCount=ref_osGetCount -DosGetTime=ref_osGetTime -DosYieldThread=ref_osYieldThread -c "$G/core/os_shim.c" -o "$B/os_shim_ref.o"
-cc_q -I"$REFD/src" -I"$REFD/refinc" $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_cont.c" "$G/native/nat_audio_task.c" "$G/native/nat_libc.c" "$G/native/nat_libm.c" "$G/native/nat_gu.c" "$G/native/nat_vsprintf.c" "$G/native/nat_host.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c \
+cc_q -I"$REFD/src" -I"$REFD/refinc" $REFMEM $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_cont.c" "$G/native/nat_audio_task.c" "$G/native/nat_libc.c" "$G/native/nat_libm.c" "$G/native/nat_gu.c" "$G/native/nat_vsprintf.c" "$G/native/nat_host.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c \
    "$B/os_shim_ref.o" "$G/core/core.c" "$G/core/pi_map.c" "$G/libultra/osAiSetFrequency.c" "$ROOT/tools/native/trig_ref.c" \
    "$REFD"/pool_header_init.c "$REFD"/pool_linked_list_init.c "$REFD"/obj_pool_alloc.c "$REFD"/pool_node_remove.c \
    "$REFD"/heap_init.c "$REFD"/heap_alloc.c "$REFD"/heap_alloc_top.c "$REFD"/heap_alloc_at.c "$REFD"/heap_free.c "$REFD"/heap_block_size.c "$REFD"/heap_find.c \
