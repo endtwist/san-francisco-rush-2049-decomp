@@ -42,6 +42,7 @@
 #include "save/pak_pfs.h"
 #include "save/pak_note_cb.h"
 #include "native/nat_hw.h"
+#include "physics/venue_native.h"
 
 typedef s32 (*NatPromptPollFn)(void);
 typedef struct ListHead { u8 indirect; u8 doubly; u32 count; void *head; void *tail; } ListHead;
@@ -740,7 +741,8 @@ void mines_object_hit(Target *object)
     CarData *player = &NAT_AT(game_car, object->slot);
     ObjectModel *model = &NAT_AT(object_models, object->type);
     EffectNode *effect;
-    TargetData *data;
+    AngleVec *spin;
+    AngleVec *velocity;
     f32 m[3][3];
     f32 *dir;
     s32 kind;
@@ -768,18 +770,21 @@ void mines_object_hit(Target *object)
     effect->link = object;
     effect->callback = model->animation;
     effect->value = 5.0f;
-    data = object->data;
+    /* the object's motion record (its category's pool record): the angular velocity and the velocity, as debris_object_update, the effect
+     * callback, reads them */
+    spin = venue_motion(object->data, 0);
+    velocity = venue_motion(object->data, 1);
     object->flags = (u8)(object->flags & 0xF9);
-    dir = &data->matrix[2];
+    dir = velocity->v;
     dir[0] = player->vel[0] * 0.125f;
     dir[1] = player->vel[1] * 0.125f;
     dir[2] = player->vel[2] * 0.125f;
     LookInDir(dir, m);
     kind = object->base_texture;
     dir[1] = dir[1] + (kind == 0x153 || kind == 0xED ? 1.0f : 2.0f);
-    data->matrix[0] = 12.0f;
-    data->handle = 0;
-    data->matrix[1] = 15.0f;
+    spin->v[1] = 12.0f;
+    spin->v[0] = 0.0f;
+    spin->v[2] = 15.0f;
     mat3_copy(&m[0][0], object->uv);
     effect->next = freelist;
     freelist = effect;

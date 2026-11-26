@@ -6,10 +6,11 @@
  * s16. The sessions also call it with slots 6 and 7 (recorded calls in pak_rumble (7), pt_circuit and race (6)), past the six records. The
  * original indexes the tables with them all the same: game_car[s] and cars[s] lie past their tables, so it reads the bytes of the records
  * that follow them (tracked_past_tables):
- *   slot 6: clear = top byte of hud_coin_icon[0].xf.m[5] (0x801541C0); cars[6] is level_objects[14..18]: enabled = top byte of
+ *   slot 6: clear = top byte of hud_coin_icon[0].xf.m[5]; cars[6] is level_objects[14..18]: enabled = top byte of
  *           level_objects[14].uv[3], respawn = high half of level_objects[15].uv[8], done_b = low byte of level_objects[18].key,
- *           hide_car = low byte of the address word level_objects[17].ctrl;
- *   slot 7: clear = high byte of gShadowTextureId[3].skill[8] (0x80154578); cars[7] is level_objects[32..36]: enabled = top byte of
+ *           hide_car = low byte of the word level_objects[17].ctrl, a pointer: the low byte of the original address of the venue pool record it
+ *           names (venue_record_n64);
+ *   slot 7: clear = high byte of gShadowTextureId[3].skill[8]; cars[7] is level_objects[32..36]: enabled = top byte of
  *           level_objects[32].blast[1], respawn = level_objects[33].victim and the alignment byte after it (the halfword at +0x5C; nothing
  *           accesses the byte at +0x5D in the 22 sessions' access trace, so it keeps its power-on 0 and the halfword is victim * 256, never -1),
  *           done_b = low byte of level_objects[36].uv[7], hide_car = low byte of level_objects[36].uv[4].
@@ -20,6 +21,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
+#include "physics/venue_native.h"
 
 s32 race_car_tracked(s32 slot);
 
@@ -46,7 +48,7 @@ static s32 tracked_past_tables(s32 s)
             return 0;
         if ((s8)level_objects[18].key == 0)
             return 0;
-        return (s8)(ctrl != NULL ? nat_map_n64(ctrl) : 0u) == 0;
+        return (s8)(ctrl != NULL ? venue_record_n64(ctrl) : 0u) == 0;   /* the low byte of the pool record's original address */
     }
     if ((s8)((u16)gShadowTextureId[3].skill[8] >> 8) != 0)
         return 0;

@@ -208,7 +208,20 @@ static void road_tables_decode(u32 branches_at, u32 points_at)
  * points but reads the car's route); it stays below route 0's count, so it reaches at most ROUTE_AFTER_RECORDS records past the last list. */
 const NlRoutePt8 *route_list_point(s32 set, s32 i)
 {
-    const NlRoutePt8 *p = &routes[nat_idx(set, ROUTES)].points[nat_idx(i, ROUTE_POINTS_MAX)];
+    const NlRoutePt8 *p;
+
+    /* an index below the list's first point (a route that does not cross a gate has -1 as that gate's first point, and the point index takes it):
+     * the records before the list in the stream, as the original reads the bytes before its points: the list's header record, then the list before it */
+    if (i < 0) {
+        const NlRoutePt8 *first = routes[nat_idx(set, ROUTES)].points;
+        int in_stream = first >= road_tables.stream && first < &road_tables.stream[road_tables.records];
+
+        p = first + i;
+        if (in_stream ? p < road_tables.stream : i != -1)    /* a list held elsewhere carries its own header record before it, nothing more */
+            pp_fault("route_list_point: an index before the first route list", (u32)i);
+        return p;
+    }
+    p = &routes[nat_idx(set, ROUTES)].points[nat_idx(i, ROUTE_POINTS_MAX)];
     const NlRoutePt8 *end = &road_tables.stream[road_tables.records];
     u32 j;
     u8 bytes[ROUTE_RECORD];

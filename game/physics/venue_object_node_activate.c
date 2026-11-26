@@ -42,7 +42,7 @@ static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 cat
 
     if (!(gstate & GSTATE_BATTLE)) {
         if (md->flags & 8) {
-            node->data = (TargetData *)venue_pool_next.p[c];
+            node->data = (TargetData *)venue_record_after(venue_pool_next.p[c], category, 0);
             if (!(node->flags & 16) && category == CATEGORY_SCENE) {
                 VenueSceneRef *ref = (VenueSceneRef *)nat_obj_at(NAT_SID_VenueSceneRef, nat_map_n64(node->data));
 
@@ -50,7 +50,7 @@ static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 cat
                 if (ref->scene->flags & 16)
                     node->flags = (u8)(node->flags & ~8);
             }
-            venue_pool_next.p[c] = venue_record_after(venue_pool_next.p[c], category, 1);
+            venue_pool_next.p[c] = venue_cursor_after(venue_pool_next.p[c], category, 1);
         } else if (category != CATEGORY_NONE) {
             node->data = (TargetData *)venue_record_after(venue_static_state.p[c], category, md->element);
         }

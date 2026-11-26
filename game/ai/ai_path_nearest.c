@@ -5,7 +5,7 @@
  * index is the current point shifted by the difference between the paths' row start indices. Distances are squared (float of the s16 differences) and the
  * first strict minimum wins. After the last point the scan continues at the start index of the last row. Returns the best index. Called by ai_path_search.
  *
- * The rows are checkpoints[row] (ai_checkpoint_reach: the point count each path has reached by the row), the point counts route_count(path), the points
+ * The rows are checkpoints[row] (ai_checkpoint_reach: the first point of each path at the row), the point counts route_count(path), the points
  * ai_route_point(path, index) and the constants ai_path_consts.
  *
  * ROM: 0x800E4300

@@ -15,15 +15,16 @@
 #include "native/nat_road_table.h"
 #include <assert.h>
 
-/* The branch records and their points are heap records behind pointers, not arrays of the native state. */
+/* the branch records of the loader's road table (road_data_load) */
 static RoadBranch *road_branch_at(s32 index)
 {
     return &road_graph.branches->b[nat_idx(index, 1916)];
 }
 
-static RoadPoint *road_point_at(const RoadBranch *branch, s32 index)
+/* point `index` of a branch's point run (the run is a stretch of the loader's point table: road_data_load) */
+static const RoadPoint *road_point_at(const RoadBranch *branch, s32 index)
 {
-    return (RoadPoint *)nat_obj_at(NAT_SID_RoadPoint, nat_map_n64(branch->pts) + (u32)index * 6u);
+    return &branch->pts[index];
 }
 
 s32 pp_gate_node_cross_find(s16 who, s16 route)

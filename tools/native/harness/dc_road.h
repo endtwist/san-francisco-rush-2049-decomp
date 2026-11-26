@@ -27,7 +27,7 @@
 static struct {
     RoadBranchTable branches;
     RoutePtsBlock points;
-    NlRoutePt8 route[4][DC_ROUTE_POINTS];
+    NlRoutePt8 route[4][1 + DC_ROUTE_POINTS];   /* [0] the list's header record (the 8 bytes before its points), then the points */
     RoadBranchTable *branches_was;     /* the state's pointers before the load */
     RoutePtsBlock *points_was;
     s16 *vertices_was;
@@ -53,7 +53,7 @@ static inline void dc_road_tables_unload(int restore)
     nat_foreign_remove(dc_road.branches.b);
     nat_foreign_remove(dc_road.points.pts);
     for (k = 0; k < 4; k++)
-        nat_foreign_remove(dc_road.route[k]);
+        nat_foreign_remove(&dc_road.route[k][1]);
     dc_road.loaded = 0;
 }
 
@@ -141,8 +141,17 @@ static inline void dc_road_tables_load(void)
 
         if (at == 0)
             continue;
+        if (dc_road_in_rdram(at - 8u, 0, 8u)) {        /* the list's header record, as the loader keeps it before the points (route_list_point of index -1) */
+            NlRoutePt8 *h = &dc_road.route[k][0];
+
+            h->x = nt_get_s16(at - 8u);
+            h->y = nt_get_s16(at - 6u);
+            h->z = nt_get_s16(at - 4u);
+            h->speed = nt_get_u8(at - 2u);
+            h->type = nt_get_u8(at - 1u);
+        }
         for (i = 0; i < DC_ROUTE_POINTS && dc_road_in_rdram(at, i, 8u); i++) {
-            NlRoutePt8 *p = &dc_road.route[k][i];
+            NlRoutePt8 *p = &dc_road.route[k][1 + i];
 
             p->x = nt_get_s16(at + 8u * i);
             p->y = nt_get_s16(at + 8u * i + 2u);
@@ -150,8 +159,8 @@ static inline void dc_road_tables_load(void)
             p->speed = nt_get_u8(at + 8u * i + 6u);
             p->type = nt_get_u8(at + 8u * i + 7u);
         }
-        nat_foreign_add(at, (n ? n : 1u) * 8u, dc_road.route[k], (n ? n : 1u) * (u32)sizeof(NlRoutePt8), 8u, (u32)sizeof(NlRoutePt8), "map");
-        routes[k].points = dc_road.route[k];
+        nat_foreign_add(at, (n ? n : 1u) * 8u, &dc_road.route[k][1], (n ? n : 1u) * (u32)sizeof(NlRoutePt8), 8u, (u32)sizeof(NlRoutePt8), "map");
+        routes[k].points = &dc_road.route[k][1];
     }
     dc_road.loaded = 1;
 }
