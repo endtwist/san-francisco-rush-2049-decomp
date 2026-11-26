@@ -2,7 +2,7 @@
  * pad_init — starts the controller interface.
  *
  * Creates the controller message queue (NAT_Q_SI_EVENT), registers it for the SI event with the message 5 (a query finished), takes
- * the pak lock, calls osContInit (status in cont_status, bit pattern in bitpattern), releases the lock and clears the connected flag
+ * the pak lock, calls osContInit (type, status and errnum in cont_status, bit pattern in bitpattern), releases the lock and clears the connected flag
  * of the four pads. Never called in the 22 recorded sessions (it runs before them).
  *
  * ROM: 0x800E7710 (248 bytes)
@@ -38,7 +38,8 @@ void pad_init(void)
     osSetEventMesg(OS_EVENT_SI, nat_queue(NAT_Q_SI_EVENT), &si_message);
     pad_pak_lock();
     osContInit(nat_queue(NAT_Q_SI_EVENT), &bitpattern, status);
-    for (i = 0; i < MAXCONTROLLERS; i++) {   /* the two fields of each status record the game reads (pak_insert_poll) */
+    for (i = 0; i < MAXCONTROLLERS; i++) {   /* the status records as osContInit fills the original's cont_status: type, status, errnum */
+        cont_status[i].type = status[i].type;
         cont_status[i].status = status[i].status;
         cont_status[i].errnum = status[i].errnum;
     }
