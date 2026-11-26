@@ -41,7 +41,7 @@ static void text_draw_centred(s32 x, s32 y, const u8 *s)
     pp_text_draw((s16)((u32)x - (width >> 1)), (s16)y, s);
 }
 
-s32 pp_pause_rumble_draw(Blit *blit)
+s32 pause_rumble_status_draw(Blit *blit)
 {
     s32 hidden = PAUSE_KIND != PAUSE_KIND_RUMBLE;
     s32 all_have_pak = 1;
