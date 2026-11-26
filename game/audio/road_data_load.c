@@ -208,16 +208,17 @@ static void road_tables_decode(u32 branches_at, u32 points_at)
  * points but reads the car's route); it stays below route 0's count, so it reaches at most ROUTE_AFTER_RECORDS records past the last list. */
 const NlRoutePt8 *route_list_point(s32 set, s32 i)
 {
-    u32 k = nat_idx(set, ROUTES);
-    u32 count = (u32)route_count((s32)k);
+    const NlRoutePt8 *p = &routes[nat_idx(set, ROUTES)].points[nat_idx(i, ROUTE_POINTS_MAX)];
+    const NlRoutePt8 *end = &road_tables.stream[road_tables.records];
     u32 j;
     u8 bytes[ROUTE_RECORD];
     NlRoutePt8 *r;
 
-    if (k < ROUTES - 1 || (u32)i < count)
-        return &routes[k].points[nat_idx(i, ROUTE_POINTS_MAX)];
-    j = nat_idx((s32)((u32)i - count), ROUTE_AFTER_RECORDS);
-    nat_heap_bytes(route_data_pos[k] + ROUTE_RECORD * (u32)i, bytes, ROUTE_RECORD);
+    /* like the original this reads no count: the point is the record i places after the list's first, in the stream the lists were decoded to */
+    if (!(p >= end && routes[set].points >= road_tables.stream && routes[set].points < end))
+        return p;
+    j = nat_idx((s32)(p - end), ROUTE_AFTER_RECORDS);
+    nat_heap_bytes(road_tables.end + ROUTE_RECORD * j, bytes, ROUTE_RECORD);
     r = &road_tables.after[j];
     r->x = (s16)((bytes[0] << 8) | bytes[1]);
     r->y = (s16)((bytes[2] << 8) | bytes[3]);

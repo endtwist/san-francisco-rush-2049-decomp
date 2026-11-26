@@ -910,3 +910,11 @@ game/audio/gate_cross_indices_update.c	dc-include: "dc_road.h"
 game/audio/gate_cross_indices_update.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
 game/track/track_bounds_compute.c	dc-include: "dc_road.h"
 game/track/track_bounds_compute.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
+game/ai/ai_drive.c	dc-include: "dc_road.h"
+game/ai/ai_drive.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
+game/ai/ai_path_nearest.c	dc-include: "dc_road.h"
+game/ai/ai_path_nearest.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
+game/ai/ai_path_search.c	dc-include: "dc_road.h"
+game/ai/ai_path_search.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
+game/ai/ai_steer_target.c	dc-include: "dc_road.h"
+game/ai/ai_steer_target.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
