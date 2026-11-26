@@ -997,8 +997,31 @@ def _ref_tree_locked(a):
         import gram
         gram.base_tools(full, d)
         open(stamp, 'w').write('recorder commits: %s\n' % ' '.join(RECORDER_COMMITS))
+    runner_callrec(os.path.join(d, 'tools/playable/run'))
     lf.close()
     return os.path.join(d, 'game')
+
+
+# The runner script (tools/playable/run) compiles game/core/core.c itself, with its own flags (CF), not through game/runtime/Makefile: without
+# PP_CALLREC in CF the gc_* hook of e1d1db87 is compiled out, and a hand port that reads RDRAM through gc_r* (race_car_tracked, race_record_init,
+# race_car_snapshot) was recorded with no entry words. The runner of a recording build gets the flag when PP_CALLREC is set.
+RUNNER_CALLREC = '[ -n "$PP_CALLREC" ] && CF="$CF -DPP_CALLREC=1"   # the recorder build: core.c (compiled here) reports the gc_* accesses too\n'
+
+
+def runner_callrec(run):
+    """put the PP_CALLREC flag line after the CF= line of the runner script `run` (a file of the reference's stand-in root), once"""
+    if not os.path.isfile(run) or os.path.islink(run):
+        return
+    src = open(run).read()
+    if RUNNER_CALLREC in src:
+        return
+    lines = src.splitlines(True)
+    for i, l in enumerate(lines):
+        if l.startswith('CF="'):
+            lines.insert(i + 1, RUNNER_CALLREC)
+            open(run, 'w').write(''.join(lines))
+            return
+    die('runner_callrec: no CF= line in %s' % run)
 
 
 # The commits that built the PP_CALLREC recorder (game/runtime: pp_registry.c, pp_rt.h, Makefile) and its thread-main park hook. The merge base with

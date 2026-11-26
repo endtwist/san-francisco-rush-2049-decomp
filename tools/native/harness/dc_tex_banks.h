@@ -11,6 +11,7 @@
 #define DC_TEX_BANKS_H
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
 
@@ -301,7 +302,7 @@ static inline void dc_input_buffer_tex_view(void)
 }
 
 /* model_tabs[bank].ptr names the loader's array of NlModel records (OBHD, 0x58 bytes each) of a slot, a token after the state import. A lookup by name
- * (res_record_find_by_name) searches those arrays: for every bank with a count the record names and format words are decoded here from the words of the
+ * (res_record_find_by_name) searches those arrays, model_record_f10_get reads the bounding radius: for every bank with a count the record names, format words and radii are decoded here from the words of the
  * case (the words the recorded call did not touch are zero) into a host array registered in the address map as an array of 0x58-byte records. */
 #define DC_MODEL_ENTRY_N64 0x58u
 
@@ -324,6 +325,11 @@ static inline void dc_model_banks_prepare(void)
             for (k = 0; k < 12; k++)
                 host[i].name[k] = (char)nt_rd8(e + k);
             host[i].fmt = nt_rd32(e + 0x0C);
+            {   /* the bounding radius (model_record_f10_get reads it) */
+                u32 w = nt_rd32(e + 0x10);
+
+                memcpy(&host[i].radius, &w, 4);
+            }
             host[i].spare = nt_rd16(e + 0x14);
             host[i].nlevels = (s16)nt_rd16(e + 0x16);
         }
