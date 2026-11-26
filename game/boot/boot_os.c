@@ -239,6 +239,11 @@ static void power_on_entry(void *arg)
     fprintf(stderr, "[boot] %s: entry returned (thread destroyed)\n", nat_thread_name(&g_boot_thread));
 }
 
+void boot_os_config_set(const BootConfig *cfg)
+{
+    g_cfg = cfg;
+}
+
 int boot_run(const BootConfig *cfg)
 {
     static const NatKernelHooks kernel_hooks = { thread_start, thread_save, thread_load };

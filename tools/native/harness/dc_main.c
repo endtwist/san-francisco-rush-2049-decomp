@@ -514,11 +514,61 @@ static int is_logans(u32 a) { for (int i = 0; i < g_nlogans; i++) if (g_logans[i
  * pp_unported_call). Linked into the reference build of DC_REF_REAL_CALLEES; the layout is PPShim of runtime/shims/pp_shims.h. */
 typedef struct { u32 addr; const char *name, *identity; char klass; const PPPortInfo *info; PPRet (*vfn)(int, const char *, const PPArg *); } DcShim;
 extern const DcShim *pp_shim_lookup(u32 addr) __attribute__((weak));
+/* DC_PAD_MASK=0xM (the seed generator, tools/native/targeted/seed_cases.py): the controllers the reference's PIF reports are the bits of M (channel i present
+ * when bit i is set) instead of the four its PIF model always has. __osSiRawStartDma 0x8000E4B0 is answered here: OS_WRITE (1) takes the 64-byte command
+ * block from the buffer, OS_READ (0) runs it and writes the answers back. Joybus as boot/boot_os.c pif_run: 0x00 skip channel, 0xFF padding, 0xFE end,
+ * else tx and rx counts, tx command bytes, rx answer bytes; status (0x00 / 0xFF) -> {0x05, 0x00, 0x02} (a standard controller, no accessory, as the
+ * session images hold), read (0x01) -> four zero bytes, no device or any other command: rx byte |= 0x80; byte 63 cleared. */
+static u8 g_ref_pif[64];
+static int ref_pif_answer(u32 addr, int n, const PPArg *args, PPRet *r)
+{
+    const char *m = getenv("DC_PAD_MASK");
+    if (!m || addr != 0x8000E4B0u || n < 2) return 0;
+    u32 mask = (u32)strtoul(m, NULL, 0), buf = args[1].v.i;
+    if (args[0].v.i == 1) {
+        for (int i = 0; i < 64; i++) g_ref_pif[i] = pp_ld_u8(buf + (u32)i);
+    } else {
+        int ch = 0;
+        for (int i = 0; i < 63 && ch < 6;) {
+            u8 b = g_ref_pif[i];
+            if (b == 0xFE) break;
+            if (b == 0xFF) { i++; continue; }
+            if (b == 0x00) { ch++; i++; continue; }
+            int tx = b & 0x3F, rx = g_ref_pif[i + 1] & 0x3F;
+            if (i + 2 + tx + rx > 63) break;
+            u8 *cmd = &g_ref_pif[i + 2], *res = &g_ref_pif[i + 2 + tx];
+            int present = ch < 4 && ((mask >> ch) & 1u);
+            if (!present) g_ref_pif[i + 1] |= 0x80;
+            else if ((cmd[0] == 0x00 || cmd[0] == 0xFF) && rx >= 3) { res[0] = 0x05; res[1] = 0x00; res[2] = 0x02; }
+            else if (cmd[0] == 0x01 && rx >= 4) { res[0] = res[1] = res[2] = res[3] = 0; }
+            else g_ref_pif[i + 1] |= 0x80;
+            i += 2 + tx + rx;
+            ch++;
+        }
+        g_ref_pif[63] = 0;
+        for (int i = 0; i < 64; i++) pp_st_u8(buf + (u32)i, g_ref_pif[i]);
+    }
+    {   /* the SI interrupt that follows the transfer: the message osSetEventMesg(OS_EVENT_SI, ...) registered (osEventStateTab[5], 0x80036738) goes to its
+         * queue, as the reference's interrupt handler sends it (OSMesgQueue: validCount +8, first +12, msgCount +16, msg +20) */
+        u32 q = pp_ld_u32(0x80036738u), msg = pp_ld_u32(0x8003673Cu);
+        if (q) {
+            s32 valid = (s32)pp_ld_u32(q + 8), first = (s32)pp_ld_u32(q + 12), count = (s32)pp_ld_u32(q + 16);
+            if (count > 0 && valid < count) {
+                pp_st_u32(pp_ld_u32(q + 20) + 4u * (u32)((first + valid) % count), msg);
+                pp_st_u32(q + 8, (u32)(valid + 1));
+            }
+        }
+    }
+    memset(r, 0, sizeof *r);
+    return 1;
+}
+
 static PPRet ref_real_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args, int *handled)
 {
     PPRet r; memset(&r, 0, sizeof r);
     const PPPortInfo *p = dc_find(addr);
     *handled = 1;
+    if (g_real_depth > 0 && ref_pif_answer(addr, n, args, &r)) return r;      /* DC_PAD_MASK: the PIF of the seed's pad set */
     if (p) {
         if (!g_real_depth) g_real_top = addr;
         g_real_depth++; pp_call_nargs = n; r = pp_run_port(p, args); g_real_depth--;

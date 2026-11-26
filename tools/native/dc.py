@@ -107,6 +107,27 @@ def fn_def(path, name, text=None):
     return bool(re.search(r'(?m)^(?!static)[A-Za-z_][\w \t\*]*[ \t\*](?:nat_|pp_)?%s\([^;{}]*\)\s*\{' % re.escape(name), text))
 
 
+def e_table_entry(tree, addr, files=()):
+    """a port of a boot table macro: a file of the boot lane lists it as `E(name, 0xADDR, "sig", 'r', handler)` under
+    `#define E(nm, ...) static const PPPortInfo <prefix>##nm = ...` (boot/boot_libultra.c bl_, boot/boot_os.c bi_): (symbol, file) or None.
+    The entry is static: the glue unit includes the file and reaches it by symbol."""
+    cand = list(files) + sorted(glob.glob(os.path.join(tree, 'boot', '*.c')))
+    seen = set()
+    for f in cand:
+        if f in seen or not os.path.exists(f) or f.endswith('_adapters.c'):
+            continue
+        seen.add(f)
+        try:
+            text = open(f, errors='replace').read()
+        except OSError:
+            continue
+        dm = re.search(r'(?m)^#define E\(nm,[^)]*\)\s*static const PPPortInfo (\w*)##nm', text)
+        em = re.search(r'(?m)^E\(\s*(\w+)\s*,\s*0x%08X[uU]?\s*,' % addr, text)
+        if dm and em:
+            return dm.group(1) + em.group(1), f
+    return None
+
+
 def entry_symbol(t):
     """the C symbol the harness starts the function under test from: the registry entry of a target that still has one (`pp_info_<name>`, whose thunk
     takes PPArg arguments: a hand port of an adapter lane, an unconverted port of the reference tree), else the entry generated from the function's own
@@ -248,6 +269,10 @@ class Index(AddressIndex):
                 t.adapter = ad[0]
                 t.key = re.sub(r'_adapters\.c$', '', os.path.basename(ad[0]))
         if not t.src and not t.adapter:
+            em_ = e_table_entry(self.tree, addr)
+            if em_:         # a port of a boot table macro with no ROM header line of its own (boot_os.c: __osSiRawStartDma)
+                t.origin, t.src, t.info, t.static_inc = 'h', em_[1], em_[0], em_[1]
+                return t
             raise NoSource('no source implements 0x%08X (%s) in %s' % (addr, name, self.tree))
         if t.origin == 'h' and not t.adapter and t.src and os.path.exists(t.src):
             # a converted hand port keeps its registry entry (pp_info_<name>, thunk) in its own file: the adapter table of its
@@ -279,6 +304,10 @@ class Index(AddressIndex):
                     if hm:
                         t.info, t.static_inc = 'hi_' + hm.group(1), tp
                         break
+        if t.origin == 'h' and not t.adapter and not t.info:
+            em_ = e_table_entry(self.tree, addr, [t.src] if t.src else [])
+            if em_:         # a port of a boot table macro (boot_libultra.c `E(osContInit, ...)`)
+                t.info, t.static_inc = em_
         if t.origin == 'h' and not t.adapter and not t.info:
             raise NoSource('0x%08X (%s): a hand port with no *_adapters.c file (registered by a built-in table: boot_adapters.c, hand_adapters.c); the harness has no registry entry for it' % (addr, name))
         if t.src and t.origin != 'h':
@@ -425,8 +454,10 @@ class Build:
                 if '#include "dc_thunk.h"' not in L:
                     L.append('#include "dc_thunk.h"')
                 L.append(self.checked_thunk(t)); reg.append('&%s' % ent)
-            elif t.static_inc:      # a static entry: the file is part of this unit (exe() does not compile it again)
-                L.append('#include "%s"' % t.static_inc); reg.append('&%s' % ent)
+            elif t.static_inc:      # a static entry: the file is part of this unit (exe() does not compile it again), once for all its entries
+                if '#include "%s"' % t.static_inc not in L:
+                    L.append('#include "%s"' % t.static_inc)
+                reg.append('&%s' % ent)
             elif ent:
                 L.append('extern const PPPortInfo %s;' % ent); reg.append('&%s' % ent)
             elif t.key and t.key not in keys:

@@ -126,6 +126,7 @@ void boot_pak_format(u8 *img32k);              /* a blank formatted pak */
 void boot_pak_format_serial(u8 *img32k, u32 serial);   /* ... with this serial number */
 u8   boot_pak_crc(const u8 *data32);           /* the accessory data CRC */
 void boot_os_pif_exec(u8 *ram64);             /* boot_os.c: one joybus block through the PIF model (tests) */
+void boot_os_config_set(const BootConfig *cfg);   /* boot_os.c: the host hooks (the PIF's pad hook) without boot_run: the per-function harness */
 /* PIF side (boot_os.c) */
 void boot_pak_power_on(void);
 u8   boot_pak_status(int port);
