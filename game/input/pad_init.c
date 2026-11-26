@@ -23,10 +23,14 @@ static void pad_pak_unlock(void)
     nat_pak_lock_release();
 }
 
+static s16 si_message = 5;                        /* the message of the SI event: a query finished (the pad read compares the s16 it points at) */
+
+/* the SI event's message for a serializer (native/nat_kernel_view.h) */
+const void *pad_si_event_message(void) { return &si_message; }
+
 void pad_init(void)
 {
     static OSContStatus status[MAXCONTROLLERS];   /* filled by osContInit */
-    static s16 si_message = 5;                    /* the message of the SI event: a query finished (the pad read compares the s16 it points at) */
     s32 i;
     nat_queue_create(NAT_Q_SI_EVENT);
     unlock_frames[4].frame[0] = 0;   /* si_message = 5 (big-endian s16) */
