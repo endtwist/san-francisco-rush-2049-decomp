@@ -128,6 +128,20 @@ def e_table_entry(tree, addr, files=()):
     return None
 
 
+def static_unit(path):
+    """the file the glue unit includes for a static entry of `path`: `path` itself, or the adapter file of its directory that #includes it into its own unit
+    (render/render_adapters.c includes render/rdl_hud.c): including `path` alone would leave the adapter to be linked as well, with every symbol of `path`
+    defined twice"""
+    d = os.path.dirname(path)
+    for f in sorted(glob.glob(os.path.join(d, '*_adapters.c'))):
+        try:
+            if re.search(r'(?m)^#include\s+"%s"' % re.escape(os.path.basename(path)), open(f, errors='replace').read()):
+                return f
+        except OSError:
+            pass
+    return path
+
+
 def entry_symbol(t):
     """the C symbol the harness starts the function under test from: the registry entry of a target that still has one (`pp_info_<name>`, whose thunk
     takes PPArg arguments: a hand port of an adapter lane, an unconverted port of the reference tree), else the entry generated from the function's own
@@ -455,8 +469,8 @@ class Build:
                     L.append('#include "dc_thunk.h"')
                 L.append(self.checked_thunk(t)); reg.append('&%s' % ent)
             elif t.static_inc:      # a static entry: the file is part of this unit (exe() does not compile it again), once for all its entries
-                if '#include "%s"' % t.static_inc not in L:
-                    L.append('#include "%s"' % t.static_inc)
+                if '#include "%s"' % static_unit(t.static_inc) not in L:
+                    L.append('#include "%s"' % static_unit(t.static_inc))
                 reg.append('&%s' % ent)
             elif ent:
                 L.append('extern const PPPortInfo %s;' % ent); reg.append('&%s' % ent)
@@ -865,14 +879,14 @@ class Build:
         objs += [self.obj(os.path.abspath(s)) for s in self.states()]
         objs.append(self.obj(os.path.join(self.tree, 'runtime/pp_registry.c'), ['-Dpp_unported_call=dc_unported_call'], '.dc'))
         objs.append(self.obj(os.path.join(self.tree, 'core/core.c')))
-        statics = [os.path.realpath(t.static_inc) for t in self.targets if t.static_inc]
+        statics = [os.path.realpath(static_unit(t.static_inc)) for t in self.targets if t.static_inc]
         objs.append(self.obj(self.glue(self.targets), sum((['-I', os.path.dirname(x)] for x in statics), []) +
                              sum((['-I', os.path.dirname(t.src)] for t in self.targets if t.thunk and not t.info), [])))
         inc = set(statics)           # sources an adapter file #includes into its own unit are compiled as part of it
         for t in self.targets:
-            if t.adapter:
-                for m in re.finditer(r'#include\s+"([^"]+\.c)"', open(t.adapter, errors='replace').read()):
-                    for d in (self.tree, os.path.dirname(t.adapter)):
+            for ad in ([t.adapter] if t.adapter else []) + ([static_unit(t.static_inc)] if t.static_inc and static_unit(t.static_inc).endswith('_adapters.c') else []):
+                for m in re.finditer(r'#include\s+"([^"]+\.c)"', open(ad, errors='replace').read()):
+                    for d in (self.tree, os.path.dirname(ad)):
                         f = os.path.realpath(os.path.join(d, m.group(1)))
                         if os.path.exists(f):
                             inc.add(f)
@@ -882,7 +896,7 @@ class Build:
             objs.append((objs_override or {}).get(s) or self.obj(s))
         for s in a.extra:
             objs.append(self.obj(os.path.abspath(s)))
-        have = set(os.path.realpath(x) for x in list(srcs) + list(a.extra)) | set(statics)
+        have = set(os.path.realpath(x) for x in list(srcs) + list(a.extra)) | set(statics) | inc
         # a source that a unity file of the tree compiles as part of its own unit (battle/battle.c #includes battle/src/*.c): the production library
         # holds the whole unit as one member, which defines the function under test again. The other files of the unit are linked as their own objects,
         # so every symbol of the unit is defined before the library and its member is never pulled in.
@@ -1246,10 +1260,10 @@ def perturb(a, t, tree):
     # DC_REF_REAL_CALLEES=1 (tools/native/targeted/seed_cases.py): the reference runs every callee for real (harness/dc_main.c ref_real_call). The port of
     # every callee the cases log is linked; a run that reports a call with no port linked (`REFREAL-MISSING`: a callee the log does not name, or one a
     # real callee makes) gets that port too, and runs again. A callee with no reference port at all is answered from the seed's log (DC_REF_LOG_ANSWER).
-    # DC_PERTURB_REAL=1 (the perturbation engine, part (d)): the variants of --perturb run the same way: a callee the reference has a port for runs for real,
-    # so its result and writes follow the variant's inputs; only a callee with neither a port nor a host shim is answered from the seed's log (and then (a) / (b)
-    # of dc_main.c apply to it). Off by default until the failures it exposes are sorted (see the commit message).
-    real = bool(os.environ.get('DC_REF_REAL_CALLEES')) or bool(os.environ.get('DC_PERTURB_REAL'))
+    # The perturbation engine, part (d): the variants of --perturb run the same way: a callee the reference has a port or host shim for runs for real, so its
+    # result and writes follow the variant's inputs; only a callee with neither is answered from the seed's log (and then (a) / (b) of dc_main.c apply to it).
+    # DC_PERTURB_ANSWERED=1 keeps the earlier engine, where the reference answered every callee from the recording.
+    real = bool(os.environ.get('DC_REF_REAL_CALLEES')) or not os.environ.get('DC_PERTURB_ANSWERED')
     calls, logans, env = [], [], dict(os.environ)
     if real:
         env['DC_REF_REAL_CALLEES'] = '1'
