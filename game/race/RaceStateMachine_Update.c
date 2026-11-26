@@ -29,7 +29,7 @@ void pp_visual_objects_update(s32 action);
 
 void race_teardown(void);
 void fe_mainui_frame(void);   /* frontend/fe10_mainui.c: the players screen and race-state board update */
-void msg_box_draw(void);      /* frontend/fe10_ptend.c: the pause message box */
+void pause_msg_box_update(void);      /* frontend/fe10_ptend.c: the pause message box */
 
 #define MENU_STATE walk_disable
 #define CONTROLLER_PRESENT pause_pad_present
@@ -245,7 +245,7 @@ void pp_RaceStateMachine_Update(void)
         if ((u32)(pad->connected == 0) != (u32)(s32)CONTROLLER_PRESENT) {
             CONTROLLER_PRESENT = (u8)(pad->connected == 0);
             if (state != 5 && state != 4 && state != 2 && state != 3)
-                msg_box_draw();
+                pause_msg_box_update();
         }
     }
     if (abort_flag != 0) {

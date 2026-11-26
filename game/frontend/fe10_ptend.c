@@ -90,7 +90,7 @@ static void box_colour_tint(u8 *c, s32 team)
 /* ROM: 0x800B438C */
 #define MSG_BUF_LEN 0x50
 
-void msg_box_draw(void)
+void pause_msg_box_update(void)
 {
     u8 buf[MSG_BUF_LEN];
     const u8 *str;

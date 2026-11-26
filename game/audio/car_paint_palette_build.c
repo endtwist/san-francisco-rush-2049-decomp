@@ -29,6 +29,7 @@ _Static_assert(sizeof(CarModelBuf) == 512, "CarModelBuf is the 256-colour palett
 u32 pp_heap_alloc(Heap *heap, u32 size);                               /* memory/heap_alloc.c */
 void pp_heap_free_locked(void *payload);                                 /* memory/heap_free_locked.c */
 void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);   /* audio/res_palette_find.c */
+u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right);                  /* render/rgba5551_lerp.c */
 
 /* the name of a car palette: "C<n>PALETTE" */
 static const char palette_name_format[] = "C%dPALETTE";
@@ -37,24 +38,6 @@ static const char palette_name_format[] = "C%dPALETTE";
 static u16 *colors_of(CarModelBuf *b)
 {
     return (u16 *)b;
-}
-
-/* Blends two RGBA5551 colours by ratio / 255 per channel; the result has the alpha bit set. Ratio 0 returns left and 255 or more returns right. */
-static u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right)
-{
-    u32 inverse;
-    u32 red;
-    u32 green;
-    u32 blue;
-    if (ratio == 0)
-        return left;
-    if (ratio >= 255)
-        return right;
-    inverse = 255u - (u32)ratio;
-    red = (u32)(((s32)((left & 63488) * inverse + (right & 63488) * (u32)ratio) >> 8) & 63488);
-    green = (u32)(((s32)((left & 1984) * inverse + (right & 1984) * (u32)ratio) >> 8) & 1984);
-    blue = (u32)(((s32)((left & 62) * inverse + (right & 62) * (u32)ratio) >> 8) & 62);
-    return red | green | blue | 1;
 }
 
 /* the grey ramp of a colour: the red channel (as the game reads it, 7 bits) brightened by 25% and clamped, set in all three channels */
