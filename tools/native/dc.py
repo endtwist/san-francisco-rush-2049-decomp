@@ -1059,6 +1059,8 @@ def perturb(a, t, tree):
     ra.extra = os.environ.get('DC_REF_EXTRA', '').split()      # files the reference build needs besides its own sources (shim objects of a tree without --lib)
     ra.cflags = (a.cflags + ' -DPP_CALLREC=1 -DPP_CALLREC_NOSRC=1').strip()
     files = case_files(a.cases, t.addr, perturbed=False)
+    if t.addr in dead_functions():
+        return
     if not files:                 # nothing recorded: nothing to vary (the check that follows reports NOCASES for it)
         print('PERT  %-34s 0x%08X  skipped: no recorded calls to vary' % (t.name, t.addr))
         return
@@ -1344,7 +1346,27 @@ def with_sources(tree, src):
     return out
 
 
+_DEAD = None
+
+
+def dead_functions():
+    """tools/native/dead_functions.tsv: ROM address -> the evidence that the game never calls the function"""
+    global _DEAD
+    if _DEAD is None:
+        _DEAD = {}
+        try:
+            for l in open(os.path.join(HERE, 'dead_functions.tsv'), errors='replace'):
+                p = l.rstrip('\n').split('\t')
+                if len(p) >= 3 and not l.startswith('#'):
+                    _DEAD[int(p[1], 16)] = p[2]
+        except OSError:
+            pass
+    return _DEAD
+
+
 def check_one(a, tree, t):
+    if t.addr in dead_functions():
+        return dict(fn=t.name, addr=t.addr, status='DEAD', msg='unreachable in the game (tools/native/dead_functions.tsv): no case is replayed')
     try:
         t = retarget(a, tree, t)
     except NoSource as e:
@@ -1390,6 +1412,8 @@ def show(results, a):
         elif st == 'NOSRC':
             bad += 1
             print('NOSRC %-33s 0x%08X  %s' % (r['fn'], r['addr'], r.get('msg', '')))
+        elif st == 'DEAD':
+            print('DEAD  %-34s 0x%08X  %s' % (r['fn'], r['addr'], r['msg']))
         elif st == 'NOCASES':
             bad += 1
             print('NOCASES %-32s 0x%08X  %s' % (r['fn'], r['addr'], r.get('msg', 'the recordings hold no usable call')))
