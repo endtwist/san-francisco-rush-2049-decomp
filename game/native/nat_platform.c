@@ -269,6 +269,7 @@ void osCreateThread(OSThread *t, int32_t id, void (*entry)(void *), void *arg, v
  * empty queue, else when the call is done. The diffcheck harness replays there what other threads wrote at that point of a recording (its switch events);
  * the game leaves it unset. */
 void (*nat_switch_hook)(uint32_t sw);
+OSMesgQueue *nat_switch_queue;      /* during the hook of a receive that would wait: the queue it waits on */
 #define SWITCH_POINT(addr) do { if (nat_switch_hook) nat_switch_hook(addr); } while (0)
 
 void osStartThread(OSThread *t)
@@ -461,7 +462,7 @@ int32_t osRecvMesg(OSMesgQueue *mq, OSMesg *msg, int32_t flag)
 {
     int32_t rc = 0;
     int waits = flag == OS_MESG_BLOCK && mq->validCount == 0;
-    if (waits) SWITCH_POINT(0x80007270u);
+    if (waits) { nat_switch_queue = mq; SWITCH_POINT(0x80007270u); nat_switch_queue = NULL; }
     pthread_mutex_lock(&g_mu);
     ensure_init();
     for (;;) {

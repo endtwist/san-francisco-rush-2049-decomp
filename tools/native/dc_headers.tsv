@@ -986,3 +986,6 @@ game/boot/boot_gfx.c	dc-pre: dc_text_resources_open();   (audio_init runs for re
 game/boot/game_late_init.c	dc-include: "dc_text.h"
 game/boot/game_late_init.c	dc-pre: dc_text_resources_open();   (audio_init runs for real inside it: the resource requests of the audio resources read the resources folder, their bytes reach the state through dc_res_offline_sink, dc_text.h)
 game/boot/game_late_init.c	dc-inline: 0x80006A00, 0x800075E0   (osCreateMesgQueue and the post of the token: the font lock is a host queue the native code makes through nat_text_lock, a native queue operation, not a registry call)
+game/boot/boot_spine.c	dc-inline: 0x80007270, 0x800075E0   (osRecvMesg / osSendMesg: the Controller Pak lock and the SI event queue are native queue operations of bsp_pad_read, not registry calls; their switch points are matched to the recorded calls)
+game/input/pad_init.c	dc-include: "dc_pad.h"
+game/input/pad_init.c	dc-pre: dc_pad_from_case();   (the controllers osContInit finds are the bitpattern the case left: the native PIF reports those, dc_pad.h)

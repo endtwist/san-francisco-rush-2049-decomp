@@ -1,0 +1,97 @@
+--- a/game/boot/boot_os.c	2026-11-26 13:16:59
++++ b/game/boot/boot_os.c	2026-11-26 13:20:52
+@@ -165,10 +165,13 @@
+     pp_cur_port = t->port; pp_cur_entry_sp = t->entry_sp;
+ }
+ 
++int pp_cr_hw(int enter) __attribute__((weak));
+ static void mirror_state(BootThread *t, int st)
+ {
++    int cr_hw = pp_cr_hw ? pp_cr_hw(1) : 0;
+     t->state = st;
+     if (st != T_DEAD && t->addr) pp_st_u16(t->addr + 0x10, (u16)st);
++    if (cr_hw) pp_cr_hw(0);
+ }
+ 
+ static BootThread *highest_runnable(void)
+@@ -194,7 +197,7 @@
+     save_rt(me);
+     g_cur = next;
+     mirror_state(next, T_RUNNING);
+-    if (next->addr) ST(g___osRunningThread, next->addr);
++    if (next->addr) { int cr_hw = pp_cr_hw ? pp_cr_hw(1) : 0; ST(g___osRunningThread, next->addr); if (cr_hw) pp_cr_hw(0); }
+     if (g_cfg && g_cfg->verbose)
+         fprintf(stderr, "[boot] field %u: %s -> %s\n", g_field, tname(me), tname(next));
+     if (!next->host_started) {
+@@ -320,8 +323,22 @@
+ 
+ /* deliver the next hardware event; called with the baton held by the idle
+  * thread or a spinning thread. Afterwards a woken higher-priority thread runs. */
++int pp_cr_hw(int enter) __attribute__((weak));    /* the call recorder (pp_registry.c): hardware time's and the scheduler's writes are no thread's */
++/* the call recorder: the queue the thread whose OSThread state word is at physical address phys waits on (receive), -1 when no thread record is there */
++int boot_os_thread_wait(u32 phys, u32 *queue)
++{
++    for (int i = 0; i < g_nt; i++) {
++        const BootThread *t = &g_t[i];
++        if (!t->addr || ((t->addr & 0x1FFFFFFFu) + 0x10u) != phys) continue;
++        *queue = t->state == T_WAITING && !t->wait_send ? t->wait_q : 0;
++        return t->state == T_WAITING && !t->wait_send;
++    }
++    return -1;
++}
++
+ static void hw_step(void)
+ {
++    int cr_hw = pp_cr_hw ? pp_cr_hw(1) : 0;
+     if (g_sp_pending) {
+         g_sp_pending = 0;
+         if (g_sp_type == 1) g_dp_pending = 1;
+@@ -351,6 +368,7 @@
+             vi_retrace();
+         }
+     }
++    if (cr_hw) pp_cr_hw(0);
+     if (g_stop) {
+         /* park the machine: wake boot_run; this thread keeps the baton forever */
+         pthread_cond_broadcast(&g_done_cv);
+--- a/game/runtime/pp_registry.c	2026-11-26 13:16:59
++++ b/game/runtime/pp_registry.c	2026-11-26 13:20:52
+@@ -448,10 +448,27 @@
+ #define CR_MAXT 32
+ static CRThread cr_thr[CR_MAXT]; static int cr_nthr;
+ static pthread_mutex_t cr_thr_mu = PTHREAD_MUTEX_INITIALIZER;
+-static __thread CRThread *cr_me_;
+ static int cr_nopen;                /* frames open over all threads (pp_cr_active) */
++/* hardware time (boot_os.c hw_step: an RSP / RDP / SI completion, the AI buffer end, the timer, the VI retrace) and the scheduler's bookkeeping (the state
++ * words of the threads the baton passes between, __osRunningThread) run on whichever thread holds the baton, inside a switch point: their writes (the event
++ * messages posted to their queues, the VI manager's counters, a thread record going from waiting to running) are no work of that thread's open calls. While
++ * they run, the touches belong to a thread of their own (cr_hw_thr), so a call that waits in the switch point gets them as words of that switch event.
++ * pp_cr_hw(1) returns whether it took effect (only inside a switch point of the calling thread, or nested); pass a 1 back with pp_cr_hw(0). */
++static CRThread cr_hw_thr;
++static __thread int cr_in_hw;
++static __thread CRThread *cr_me_;
++int pp_cr_hw(int enter)
++{
++    if (!enter) { cr_in_hw--; return 0; }
++    if (cr_in_hw || (cr_me_ && cr_me_->os_depth > 0)) { cr_in_hw++; return 1; }
++    return 0;
++}
++/* boot_os.c: the queue the thread whose state word is at physical address `phys` waits on (1), not waiting (0), no thread record there (-1) */
++int boot_os_thread_wait(u32 phys, u32 *queue) __attribute__((weak));
++#define CR_WAIT_WORD 0x1F000000u       /* a pseudo word of a switch event: (CR_WAIT_WORD | the thread record's physical address) = the queue it waits on, 0 none */
+ static CRThread *cr_me(void)
+ {
++    if (cr_in_hw) return &cr_hw_thr;
+     if (!cr_me_) {
+         pthread_mutex_lock(&cr_thr_mu);
+         if (cr_nthr == CR_MAXT) { fprintf(stderr, "PP_CALLREC: more than %d threads\n", CR_MAXT); abort(); }
+@@ -608,6 +625,9 @@
+             f->fbm[w >> 3] = 0;
+             if (now == f->ft[j].ent) continue;
+             cr_ev_put(f, w << 2); cr_ev_put(f, now); n++;
++            u32 q;
++            int wt = boot_os_thread_wait ? boot_os_thread_wait(w << 2, &q) : -1;
++            if (wt >= 0) { cr_ev_put(f, CR_WAIT_WORD | ((w << 2) - 0x10u)); cr_ev_put(f, wt ? q : 0); n++; }   /* a thread record's state changed: what it waits on (host-side) */
+         }
+         f->nft = 0;
+         if (n) { f->ev[at + 3] = n; f->nev++; } else f->evlen = at;

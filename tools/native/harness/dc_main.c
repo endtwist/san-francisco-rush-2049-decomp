@@ -356,6 +356,11 @@ static void ev_reset(const DCase *c)
     g_ev_child = -1; g_ev_ord = 0; g_sw_next = 0; g_inl_next = 0;
     g_ref_child = 0xFFFFFFFFu; g_ref_next = 0;
 }
+/* a pseudo word of a switch event (the recorder's waiters_hw.patch): (DC_WAIT_WORD | a thread record's physical address) = the queue the thread waits on in
+ * a receive (0: it does not wait). The reference keeps its waiters host-side, so the image does not say it; the native kernel parks its thread record on that
+ * queue (state_native.c dc_native_wait), and a message the function sends wakes it as in the original. */
+#define DC_WAIT_WORD 0x1F000000u
+__attribute__((weak)) void dc_native_wait(u32 thread_n64, u32 queue_n64, u32 state_word);
 static void ev_apply(const DCase *c, u32 e)
 {
     const DEvent *v = &c->ev[e];
@@ -363,6 +368,12 @@ static void ev_apply(const DCase *c, u32 e)
     u32 np = 0;
     for (u32 i = 0; i < v->n; i++) if (v->w[2 * i] < GC_RDRAM_SIZE) { ph[np] = v->w[2 * i]; va[np] = v->w[2 * i + 1]; np++; }
     if (np) apply_patch(ph, va, (int)np);
+    for (u32 i = 0; i < v->n; i++)
+        if ((v->w[2 * i] & 0xFF000000u) == DC_WAIT_WORD && dc_native_wait && !dc_native_identity) {
+            u32 t = v->w[2 * i] & 0x00FFFFFFu, st = 0;
+            for (u32 j = 0; j < v->n; j++) if (v->w[2 * j] == t + 0x10u) st = v->w[2 * j + 1];
+            dc_native_wait(0x80000000u | t, v->w[2 * i + 1], st);
+        }
     /* another thread wrote these words: the stray-write check (words outside the recorded set must be as they were) takes them as they are after the event */
     for (u32 i = 0; i < np; i++) poke_word(g_prer, g_pres, ph[i], va[i]);
     free(ph); free(va);
@@ -604,6 +615,55 @@ static void ref_create_thread(const PPArg *a)
  * pp_unported_call). Linked into the reference build of DC_REF_REAL_CALLEES; the layout is PPShim of runtime/shims/pp_shims.h. */
 typedef struct { u32 addr; const char *name, *identity; char klass; const PPPortInfo *info; PPRet (*vfn)(int, const char *, const PPArg *); } DcShim;
 extern const DcShim *pp_shim_lookup(u32 addr) __attribute__((weak));
+/* DC_PAD_MASK=0xM (the seed generator, tools/native/targeted/seed_cases.py): the controllers the reference's PIF reports are the bits of M (channel i present
+ * when bit i is set) instead of the four its PIF model always has. __osSiRawStartDma 0x8000E4B0 is answered here: OS_WRITE (1) takes the 64-byte command
+ * block from the buffer, OS_READ (0) runs it and writes the answers back. Joybus as boot/boot_os.c pif_run: 0x00 skip channel, 0xFF padding, 0xFE end,
+ * else tx and rx counts, tx command bytes, rx answer bytes; status (0x00 / 0xFF) -> {0x05, 0x00, 0x02} (a standard controller, no accessory, as the
+ * session images hold), read (0x01) -> four zero bytes, no device or any other command: rx byte |= 0x80; byte 63 cleared. */
+static u8 g_ref_pif[64];
+static int ref_pif_answer(u32 addr, int n, const PPArg *args, PPRet *r)
+{
+    const char *m = getenv("DC_PAD_MASK");
+    if (!m || addr != 0x8000E4B0u || n < 2) return 0;
+    u32 mask = (u32)strtoul(m, NULL, 0), buf = args[1].v.i;
+    if (args[0].v.i == 1) {
+        for (int i = 0; i < 64; i++) g_ref_pif[i] = pp_ld_u8(buf + (u32)i);
+    } else {
+        int ch = 0;
+        for (int i = 0; i < 63 && ch < 6;) {
+            u8 b = g_ref_pif[i];
+            if (b == 0xFE) break;
+            if (b == 0xFF) { i++; continue; }
+            if (b == 0x00) { ch++; i++; continue; }
+            int tx = b & 0x3F, rx = g_ref_pif[i + 1] & 0x3F;
+            if (i + 2 + tx + rx > 63) break;
+            u8 *cmd = &g_ref_pif[i + 2], *res = &g_ref_pif[i + 2 + tx];
+            int present = ch < 4 && ((mask >> ch) & 1u);
+            if (!present) g_ref_pif[i + 1] |= 0x80;
+            else if ((cmd[0] == 0x00 || cmd[0] == 0xFF) && rx >= 3) { res[0] = 0x05; res[1] = 0x00; res[2] = 0x02; }
+            else if (cmd[0] == 0x01 && rx >= 4) { res[0] = res[1] = res[2] = res[3] = 0; }
+            else g_ref_pif[i + 1] |= 0x80;
+            i += 2 + tx + rx;
+            ch++;
+        }
+        g_ref_pif[63] = 0;
+        for (int i = 0; i < 64; i++) pp_st_u8(buf + (u32)i, g_ref_pif[i]);
+    }
+    {   /* the SI interrupt that follows the transfer: the message osSetEventMesg(OS_EVENT_SI, ...) registered (osEventStateTab[5], 0x80036738) goes to its
+         * queue, as the reference's interrupt handler sends it (OSMesgQueue: validCount +8, first +12, msgCount +16, msg +20) */
+        u32 q = pp_ld_u32(0x80036738u), msg = pp_ld_u32(0x8003673Cu);
+        if (q) {
+            s32 valid = (s32)pp_ld_u32(q + 8), first = (s32)pp_ld_u32(q + 12), count = (s32)pp_ld_u32(q + 16);
+            if (count > 0 && valid < count) {
+                pp_st_u32(pp_ld_u32(q + 20) + 4u * (u32)((first + valid) % count), msg);
+                pp_st_u32(q + 8, (u32)(valid + 1));
+            }
+        }
+    }
+    memset(r, 0, sizeof *r);
+    return 1;
+}
+
 static PPRet ref_real_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args, int *handled)
 {
     PPRet r; memset(&r, 0, sizeof r);
@@ -614,6 +674,7 @@ static PPRet ref_real_call(u32 addr, const char *sig, const char *label, int n, 
         while (k < cur->nk && cur->kid[k].addr != addr) k++;
         if (k < cur->nk) { g_ref_child = k; g_ref_next = k + 1; } else g_ref_child = 0xFFFFFFFFu;
     }
+    if (g_real_depth > 0 && ref_pif_answer(addr, n, args, &r)) return r;      /* DC_PAD_MASK: the PIF of the seed's pad set */
     if (p) {
         if (!g_real_depth) g_real_top = addr;
         g_real_depth++; pp_call_nargs = n; r = pp_run_port(p, args); g_real_depth--;
