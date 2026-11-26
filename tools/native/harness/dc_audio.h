@@ -1,7 +1,7 @@
 /*
  * dc_audio.h -- audio heap blocks for the harness (dc-include: "dc_audio.h", dc-pre: dc_pi_requests_prepare(); dc_fx_tables_prepare(); ...).
  *
- * The tables of the sound engine (the PI request list, the effect descriptors of a group, the sample directory records) are arrays of small records in the
+ * The PI request list of the sound engine is an array of small records in the
  * heap that the model has no object for: the record type is no heap record, so its bytes are residue. A function that reads or writes the elements through the
  * typed pointer member would see the pad bytes the words fall in, in the byte order of the image (a store of a word lands byte-swapped). dc_array_view
  * makes a host array of `count` records of struct id `sid`, decoded member by member from the words of the case (nat_members: width, offset, stride; a pointer
@@ -172,23 +172,6 @@ static inline void dc_pi_requests_prepare(void)
     dc_array_view((void **)&pi_requests, NAT_SID_PiRequest, (u32)pi_request_count + DC_PI_EXTRA);
 }
 
-/* the effect descriptors of every group of the table */
-static inline void dc_fx_tables_prepare(void)
-{
-    s32 i;
-
-    for (i = 0; i < data_fx_registry.fx_count && i < (s32)(sizeof fx_group_table / sizeof fx_group_table[0]); i++)
-        dc_array_view((void **)&fx_group_table[i].descriptors, NAT_SID_FxDescriptor, fx_group_table[i].count);
-}
-
-/* the sample directory records of every directory of the table */
-static inline void dc_sample_dirs_prepare(void)
-{
-    s32 i;
-
-    for (i = 0; i < data_sample_registry.sample_dir_count && i < (s32)(sizeof sample_dir_table / sizeof sample_dir_table[0]); i++)
-        dc_array_view((void **)&sample_dir_table[i].records, NAT_SID_SampleRecord, sample_dir_table[i].count);
-}
 
 /* The resource byte streams the sequence contexts point at (the two banks, the song, the track lists and event streams): the import maps a pointer to a word of
  * the image to the member or pad the word falls in, here a native word of the host's byte order that a byte read of the stream would see swapped; they become the
@@ -222,6 +205,24 @@ static inline void dc_seq_resources_prepare(void)
             dc_res_ptr_(&x->track_mod_stream[i]);
         }
     }
+}
+
+/* the effect descriptor tables of every group of the table and the record lists of every sample directory: resource bytes of the group data, which the
+ * code reads and writes big-endian (musyx_native.h fx_desc_*, sdir_*). With `dc-objects: attach` the pointers become the residue itself (mxr_ptr), so the
+ * stores (the parameter byte, the reference counts, the data addresses) land in the image the case compares. */
+static inline void dc_fx_tables_prepare(void)
+{
+    s32 i;
+
+    for (i = 0; i < data_fx_registry.fx_count && i < (s32)(sizeof fx_group_table / sizeof fx_group_table[0]); i++)
+        dc_res_ptr_((void **)&fx_group_table[i].descriptors);
+}
+static inline void dc_sample_dirs_prepare(void)
+{
+    s32 i;
+
+    for (i = 0; i < data_sample_registry.sample_dir_count && i < (s32)(sizeof sample_dir_table / sizeof sample_dir_table[0]); i++)
+        dc_res_ptr_((void **)&sample_dir_table[i].records);
 }
 
 /* the sound groups of the stack: each slot points at the resource record of its group, which the code reads byte by byte (big-endian) */

@@ -188,6 +188,28 @@ static void dc_win_fill_(DcWin *w)
     memcpy(w->orig, w->buf, (size_t)n * es);
 }
 
+/* a pointer variable of the state whose address lies in a host copy points into the copy (dc_commit) */
+static void dc_slot_to_window_(void **slot)
+{
+    u32 a;
+
+    if (*slot == NULL || *slot == NAT_PTR_NONE)
+        return;
+    a = dc_phys_(nat_map_n64(*slot));
+    for (int k = 0; k < dc_nwin_; k++) {
+        const DcWin *w = &dc_win_[k];
+        size_t es = w->kind ? sizeof(void *) : w->width;
+
+        if (a >= w->lo && a < w->hi && (a - w->lo) % w->width == 0) {
+            int ra = dc_root_index_(a);
+            if (ra >= 0 && ra != dc_root_index_(w->lo))
+                return;
+            *slot = w->buf + (size_t)((a - w->lo) / w->width) * es;
+            return;
+        }
+    }
+}
+
 static void dc_commit(void)
 {
     /* the words the call touched after a pointer argument may belong to another argument of another element type (a frame holds locals of every
@@ -251,28 +273,24 @@ static void dc_commit(void)
     for (unsigned r = 0; r < nat_nroots; r++) {
         const NatRoot *rt = &nat_roots[r];
 
-        if (rt->sid >= 0 || rt->kind != NAT_PTR)
-            continue;
-        for (u32 e = 0; e < rt->count; e++) {
-            void **slot = (void **)((u8 *)rt->ptr + (size_t)e * rt->native_stride);
-            u32 a;
+        if (rt->sid >= 0) {
+            /* the same for an untyped pointer member of a global record (a table entry that names resource bytes: sample_dir_table.records) */
+            const NatStruct *st = &nat_structs[rt->sid];
+            const NatMember *m = &nat_members[st->first];
 
-            if (*slot == NULL || *slot == NAT_PTR_NONE)
-                continue;
-            a = dc_phys_(nat_map_n64(*slot));
-            for (int k = 0; k < dc_nwin_; k++) {
-                const DcWin *w = &dc_win_[k];
-                size_t es = w->kind ? sizeof(void *) : w->width;
-
-                if (a >= w->lo && a < w->hi && (a - w->lo) % w->width == 0) {
-                    int ra = dc_root_index_(a);
-                    if (ra >= 0 && ra != dc_root_index_(w->lo))
-                        break;
-                    *slot = w->buf + (size_t)((a - w->lo) / w->width) * es;
-                    break;
-                }
+            for (u32 mi = 0; mi < st->nmem; mi++, m++) {
+                if (m->kind != NAT_PTR || m->target >= 0 || m->fn)
+                    continue;
+                for (u32 e = 0; e < rt->count; e++)
+                    for (u32 k = 0; k < m->count; k++)
+                        dc_slot_to_window_((void **)((u8 *)rt->ptr + (size_t)e * rt->native_stride + m->native_off + (size_t)k * sizeof(void *)));
             }
+            continue;
         }
+        if (rt->kind != NAT_PTR)
+            continue;
+        for (u32 e = 0; e < rt->count; e++)
+            dc_slot_to_window_((void **)((u8 *)rt->ptr + (size_t)e * rt->native_stride));
     }
     if (getenv("DC_THUNK_TRACE")) {
         for (int i = 0; i < dc_nreq_; i++)
