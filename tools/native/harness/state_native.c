@@ -189,6 +189,12 @@ static void prepare_kernel(const u32 *w, u32 n)
      * runs: what the original's other threads wrote while the call waited is the case's switch events, applied at the same switch points; a thread the
      * native kernel ran as well would write it twice (a scheduler client linked by the native audio thread, beside the recorded link) */
     nat_kernel_records_only(1);
+    {   /* the thread the call ran on: __osRunningThread (0x8002C3E0) names its record, whose id is at +0x14; the native kernel's osGetThreadId(NULL) answers it
+         * (pak_error_box submits frames only on the game thread, 7) */
+        u32 t, id = 0;
+        if (!(entry_word(w, n, 0x8002C3E0u, &t) && t >= 0x80000000u && t < 0x80800000u && entry_word(w, n, t + 0x14u, &id))) id = 0;
+        nat_kernel_running_id((int32_t)id);
+    }
     for (unsigned i = 0; i < DC_NKQ; i++) {
         DcKQueue *k = &dc_kq[i];
         OSMesgQueue *q = nat_queue((NatQueueId)k->id);

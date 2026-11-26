@@ -24,7 +24,7 @@ void view_fog_get(u16 *near_clip, u16 *far_clip, u8 *red, u8 *green, u8 *blue, u
 void view_fog_set(s16 near_clip, s16 far_clip, s8 red, s8 green, u8 blue, u8 alpha, s32 view);
 void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, s32 (*poll)(void));
-s32 pp_osGetThreadId(struct OSThread *thread);
+int32_t osGetThreadId(OSThread *t);      /* native/nat_platform.h: the platform's thread id (NULL: the calling thread) */
 
 #define VIEWS 4
 
@@ -64,7 +64,7 @@ void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll)
     }
     poll_target = poll;
     while (done == 0) {
-        if (pp_osGetThreadId(NULL) == 7) {
+        if (osGetThreadId(NULL) == 7) {     /* the game thread (boot_spine.c GAME_THREAD_ID) */
             pp_frame_submit_and_poll_inputs();
         }
         if (mode != 11 && mode != 12 && mode != 13 && mode != 10) {
