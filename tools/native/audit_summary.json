@@ -5,7 +5,7 @@
   "lit": 19
  },
  "prod": {
-  "bridge": 1029,
+  "bridge": 1028,
   "lit": 373,
   "macrocall": 90,
   "image": 78,
@@ -29,12 +29,12 @@
   "lit": 724,
   "addr": 191,
   "name": 1880,
-  "bridge": 304,
+  "bridge": 303,
   "dispatch": 18,
   "macrocall": 8
  },
  "generated": {
-  "lit": 1955,
+  "lit": 1948,
   "bridge": 16
  },
  "runtime-other": {
