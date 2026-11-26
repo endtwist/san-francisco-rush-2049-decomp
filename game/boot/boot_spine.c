@@ -412,7 +412,7 @@ static void loader_thread_entry(void *arg)
     }
 }
 
-/* ---- pad read (ROM 0x800E73D8; sim thread, once per retrace) --------------------------- */
+/* ---- pad read (ROM: 0x800E73D8; sim thread, once per retrace) --------------------------- */
 /* Under the pad lock (the Controller Pak lock, created on first use): every 30th call re-query the controllers (status goes
  * to the controller status words, then the pak insert poll); start a read on the SI queue; on success fetch the pads and fill
  * the per-controller records (connected, the button bits in the order of the remap table (19 entries), stick x and y, the four
