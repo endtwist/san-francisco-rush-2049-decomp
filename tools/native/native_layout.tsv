@@ -431,6 +431,7 @@ root	laptime_color		0x80116188	0	4	4	4	be	struct	LapColor
 root	hud_word_table		0x80116198	0	8	4	8	be	struct	hud_word_table_t			
 root	drone_route_cursor		0x801161B8	0	28	1	28	be	struct	drone_route_cursor_t			
 root	coin_icon_names		0x801161BC	0	4	2	4	be	struct	CoinIconName			
+root	frame_swap_parity		0x801161CC	0	4	1	4	be	u32			frame_event_dispatch 0x800EE5DC	1
 root	spd_mul		0x801161D4	0	4	4	4	be	f32				3
 root	spd_floor		0x801161E4	0	4	4	4	be	f32				3
 root	model_tabs		0x801161F4	0	8	64	8	be	struct	model_tabs_t			

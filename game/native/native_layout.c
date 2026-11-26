@@ -433,6 +433,7 @@ LapColor laptime_color[4];
 hud_word_table_t hud_word_table[4];
 drone_route_cursor_t drone_route_cursor;
 CoinIconName coin_icon_names[2];
+u32 frame_swap_parity;
 f32 spd_mul[4];
 f32 spd_floor[4];
 model_tabs_t model_tabs[64];
@@ -61121,6 +61122,7 @@ const NatRoot nat_roots[] = {
     { "hud_word_table", (void *)hud_word_table, 0x80116198u, 4, 8, sizeof(hud_word_table_t), 144, 0, 0 },
     { "drone_route_cursor", (void *)&drone_route_cursor, 0x801161B8u, 1, 28, sizeof(drone_route_cursor_t), 811, 0, 0 },
     { "coin_icon_names", (void *)coin_icon_names, 0x801161BCu, 2, 4, sizeof(CoinIconName), 797, 0, 0 },
+    { "frame_swap_parity", (void *)&frame_swap_parity, 0x801161CCu, 1, 4, 4, -1, 5, 4 },
     { "spd_mul", (void *)spd_mul, 0x801161D4u, 4, 4, 4, -1, 8, 4 },
     { "spd_floor", (void *)spd_floor, 0x801161E4u, 4, 4, 4, -1, 8, 4 },
     { "model_tabs", (void *)model_tabs, 0x801161F4u, 64, 8, sizeof(model_tabs_t), 145, 0, 0 },
@@ -65052,7 +65054,7 @@ const NatRoot nat_roots[] = {
     RAW(2923420,807E0244,8),
     RAW(2923428,807E0274,4),
 };
-const unsigned nat_nroots = 4464;
+const unsigned nat_nroots = 4465;
 const NatHeapType nat_heap_types[] = {
     { 28, 668 },
     { 128, 734 },
