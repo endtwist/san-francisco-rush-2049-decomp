@@ -150,14 +150,17 @@ class Index(AddressIndex):
         manifest's; the symbol: the name of the address (manifest, level table, the identifiers after `ROM: 0xADDR`) as it is, `pp_<name>` or `nat_<name>`.
         Raises NoSource when the function is found and the harness cannot marshal its parameters."""
         files = self.rom_index().get(addr, [])
-        if any(f.endswith('_adapters.c') for f in files):
-            return None
-        files = [f for f in files if os.path.exists(f) and '/runtime/shims/' not in f.replace(os.sep, '/')]   # the registry thunks of runtime/shims list the addresses of typed routines that live in their own files
         m = self.manifest.get(addr)
         names = []
         for n in ([m['name']] if m else []) + [x.strip() for x in self.addrs.get(addr, '').split(' / ')] + sorted(self.rom_aliases().get(addr, [])):
             if n and re.fullmatch(r'[A-Za-z_]\w*', n) and n not in names:
                 names.append(n)
+        hand_entry = any(os.path.exists(os.path.join(HARN, 'entries', sy + '.c')) for n in names for sy in (n, 'pp_' + n, 'nat_' + n))
+        if any(f.endswith('_adapters.c') for f in files) and not hand_entry:
+            return None         # an adapter lane's table starts the function, unless the harness has a hand entry for it (entries/README)
+        adapters = [f for f in files if f.endswith('_adapters.c')]
+        files = [f for f in files if not f.endswith('_adapters.c')]
+        files = [f for f in files if os.path.exists(f) and '/runtime/shims/' not in f.replace(os.sep, '/')]   # the registry thunks of runtime/shims list the addresses of typed routines that live in their own files
         if m:
             f = os.path.join(self.tree, re.sub(r'^game/', '', m['src']))
             if os.path.exists(f) and f not in files:
@@ -180,6 +183,9 @@ class Index(AddressIndex):
                     hand = os.path.join(HARN, 'entries', sym + '.c')
                     if os.path.exists(hand):          # a hand entry: the function's native parameters are not its registry arguments (harness/entries/README)
                         t.thunk = (open(hand).read(), 'dc_info_' + sym, None, None)
+                        for ad_ in adapters:        # an adapter file that #includes the source compiles it into its own unit (render_adapters.c: rdl_hud.c): that unit is the code under test
+                            if any(os.path.realpath(os.path.join(d_, x_)) == os.path.realpath(f) for x_ in re.findall(r'(?m)^#include\s+"([^"]+\.c)"', open(ad_, errors='replace').read()) for d_ in (self.tree, os.path.dirname(ad_))):
+                                t.src = ad_
                         return t
                     d2 = dc_thunk.find_definition(text, sym + '_at')      # a variant that takes the N64 address (the thunk's own helper: thunk_words.h) runs for the entry
                     if d2:
@@ -675,6 +681,14 @@ class Build:
                 wrap.update(got)
         if wrap:
             self.wrap, self.wrap_srcs = wrap, set(srcs)
+            # an adapter file that #includes a source under test compiles that source into its own unit (render_adapters.c and rdl_hud.c), and the harness
+            # links the adapter's object in place of the source's (exe): the adapter gets the trampoline renames too, so the code it starts is the wrapped one
+            real = set(os.path.realpath(x_) for x_ in srcs)
+            for t_ in self.targets:
+                if t_.adapter and os.path.exists(t_.adapter):
+                    for m_ in re.finditer(r'#include\s+"([^"]+\.c)"', open(t_.adapter, errors='replace').read()):
+                        if any(os.path.realpath(os.path.join(d_, m_.group(1))) in real for d_ in (self.tree, os.path.dirname(t_.adapter))):
+                            self.wrap_srcs.add(t_.adapter)
             # `dc-wrapptr: ADDR,..` (dc_headers.tsv): callees the file also names without a call (the entries of a table of function pointers): the
             # symbol itself is renamed, so the table holds the trampoline and the call through the pointer is logged and compared like a direct call
             ptr = set()
