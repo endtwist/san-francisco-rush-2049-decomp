@@ -675,10 +675,17 @@ static int run_case_f(const DCase *c)
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
     for (u32 i = 0; i < c->nw; i++) poke_word(gc_rdram, pp_scratch, c->w[3 * i], c->w[3 * i + 1]);
     /* The stack arguments (the fifth on): the ROM's caller stores them in its outgoing argument area at sp + 0x10 before the call, and a callee
-     * without a frame of its own may spill its argument registers there (ai_path_nearest writes a_cur to sp + 0x10). The reference port takes them
-     * from the argument list, so its recording enters with whatever the slot held; the case's entry image gets them where the caller put them. */
-    for (u32 i = 4; i < c->nargs && i < PP_MAXARGS; i++)
-        if (c->a[i].k == 'i') poke_word(gc_rdram, pp_scratch, (c->entry_sp + 0x10u + 4u * (i - 4u)) & 0x1FFFFFFFu, (u32)c->a[i].bits);
+     * without a frame of its own may spill its argument registers there again (ai_path_nearest writes a_cur to sp + 0x10). The reference port takes
+     * them from the argument list, so where its port spills, the recording shows the slot change from whatever it held to the argument: on the
+     * ROM the caller had stored that value, and the spill changes nothing. Such a slot (recorded exit = the argument, entry another value) enters
+     * holding the argument, as the ROM's caller left it. */
+    for (u32 i = 4; i < c->nargs && i < PP_MAXARGS; i++) {
+        u32 slot = (c->entry_sp + 0x10u + 4u * (i - 4u)) & 0x1FFFFFFFu;
+        if (c->a[i].k != 'i') continue;
+        for (u32 k = 0; k < c->nw; k++)
+            if (c->w[3 * k] == slot && c->w[3 * k + 2] == (u32)c->a[i].bits && c->w[3 * k + 1] != c->w[3 * k + 2])
+                poke_word(gc_rdram, pp_scratch, slot, (u32)c->a[i].bits);
+    }
     dc_native_complete(gc_rdram, pp_scratch, c->w, c->nw);
     memcpy(g_prer, gc_rdram, GC_RDRAM_SIZE); memcpy(g_pres, pp_scratch, PP_SCRATCH_SIZE);
     dc_native_import(gc_rdram, pp_scratch);
