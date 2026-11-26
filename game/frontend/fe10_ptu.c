@@ -308,7 +308,7 @@ static const PakEntry *port_entry(s32 port)
 /* the name of a save port */
 static const u8 *port_name(s32 port)
 {
-    return (const u8 *)nat_map_host(NAT_AT(ui_word_table, port));
+    return NAT_AT(ui_word_table, port);
 }
 
 void pp_ghost_save_draw(void)

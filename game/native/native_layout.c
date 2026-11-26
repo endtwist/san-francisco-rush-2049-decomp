@@ -557,7 +557,7 @@ u32 cb_frame;
 u32 snd_service_hooks[8];
 u8 ui_fill_rgb[3];
 ui_fill_alpha_t ui_fill_alpha;
-u32 ui_word_table[4];
+u8 *ui_word_table[4];
 pak_t pak;
 rumble_t rumble;
 u16 rumble_patterns[10];
@@ -61260,7 +61260,7 @@ const NatRoot nat_roots[] = {
     { "snd_service_hooks", (void *)snd_service_hooks, 0x8011EAACu, 8, 4, 4, -1, 5, 4 },
     { "ui_fill_rgb", (void *)ui_fill_rgb, 0x8011EACCu, 3, 1, 1, -1, 1, 1 },
     { "ui_fill_alpha", (void *)&ui_fill_alpha, 0x8011EACFu, 1, 1, sizeof(ui_fill_alpha_t), 186, 0, 0 },
-    { "ui_word_table", (void *)ui_word_table, 0x8011EAD0u, 4, 4, 4, -1, 5, 4 },
+    { "ui_word_table", (void *)ui_word_table, 0x8011EAD0u, 4, 4, sizeof(void *), -1, 10, 4 },
     { "pak", (void *)&pak, 0x8011EAE0u, 1, 524, sizeof(pak_t), 189, 0, 0 },
     { "rumble", (void *)&rumble, 0x8011EAE4u, 1, 1, sizeof(rumble_t), 192, 0, 0 },
     { "rumble_patterns", (void *)rumble_patterns, 0x8011ECECu, 10, 2, 2, -1, 3, 2 },

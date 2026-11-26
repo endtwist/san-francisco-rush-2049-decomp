@@ -8,7 +8,9 @@
  * a gear from the car's speed (thresholds 51, 81, 111 of speed / 4).
  *
  * ROM: 0x800E681C (716 bytes)  car_controls
- * ROM: 0x800E6AE8 (8 bytes)  car_manual_gear_update (called from car_controls)
+ *
+ * The gear step is part of car_controls' own code in the original; manual_gear_update is a helper of this file only. The empty function that
+ * follows car_controls in the ROM (car_manual_gear_update in the level table) is never called: tools/native/dead_functions.tsv.
  */
 #include "input/pad_homes.h"
 

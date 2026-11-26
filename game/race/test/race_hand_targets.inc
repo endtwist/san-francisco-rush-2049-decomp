@@ -24,8 +24,8 @@ void race_frame_update(void);
 static u32 run_frame_players(const u32 *a) { (void)a; race_frame_players(); return 0; }
 static u32 run_frame_update(const u32 *a) { (void)a; race_frame_update(); return 0; }
 
-void race_player_update(void);
-static u32 run_player_update(const u32 *a) { (void)a; race_player_update(); return 0; }
+void CheckCameraView(void);
+static u32 run_player_update(const u32 *a) { (void)a; CheckCameraView(); return 0; }
 
 void race_init(void);
 static u32 run_race_init(const u32 *a) { (void)a; race_init(); return 0; }

@@ -4,7 +4,7 @@ import glob
 import gzip
 import os
 
-CASES = os.environ.get('DC_CASES', '/tmp/native-S2-X2a/cases')
+CASES = os.environ.get('DC_CASES', '/tmp/native-merge3/cases')
 IMAGES = os.environ.get('DC_SESSION_IMAGES', '/private/tmp/native-run-model/dumps')
 
 

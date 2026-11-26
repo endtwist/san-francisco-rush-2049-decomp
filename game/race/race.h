@@ -75,7 +75,7 @@ void race_car_reset(s32 action, s32 index);
 /* race_respawn_place(Car *car): native, typed (respawn.c) */
 void race_frame_players(void);
 void race_frame_update(void);                   /* the per-frame race update */
-void race_player_update(void);                  /* per-viewport camera and contacts */
+void CheckCameraView(void);                  /* per-viewport camera and contacts */
 void race_init(void);                           /* race and car init */
 void race_stunt_frame(void);                    /* mode 4 */
 void race_drone_catchup(void);                  /* drone speed by place */

@@ -1256,7 +1256,7 @@ game,0x800BB140,0x800BB69C,1372,car_slots_shuffle_load,audio_interrupt_handler,a
 game,0x800BB69C,0x800BB7F4,344,view_scene_nodes_create,,camera,name:view_scene_nodes_create~/camera/,matched,SFRush2049-decomp/src/blob/camera_reset.c,,,,,,3,,4,1,,called,same,blob_800b7360
 game,0x800BB7F4,0x800BB834,64,camera_list_clear,func_800BB7F4,camera,neighbors (low confidence: nearest classified functions on both sides agree),matched,SFRush2049-decomp/src/blob/func_800BB7F4.c,,,,yes,,0,,0,1,,called,same,blob_800b7360
 game,0x800BB834,0x800BB9B0,380,level_object_pools_init,,camera,name:level_object_pools_init~/camera/,matched,SFRush2049-decomp/src/blob/camera_lerp_position.c,,,,,,6,,4,1,,called,same,blob_800b7360
-game,0x800BB9B0,0x800BC1E8,2104,func_800BB9B0,,unknown,none,unmatched,,,,,,,16,,21,2,,called,same,blob_800b7360
+game,0x800BB9B0,0x800BC1E8,2104,race_load_venue,func_800BB9B0,unknown,none,unmatched,,,,,,,16,,21,2,,called,same,blob_800b7360
 game,0x800BC1E8,0x800BC21C,52,player_flag_clear_process,,battle,name:player_flag_clear_process~/flag_/,matched,SFRush2049-decomp/src/blob/player_flag_clear_process.c,,,,,,17,,1,0,,no-ref-found,same,blob_800b7360
 game,0x800BC21C,0x800BC2BC,160,tire_slip_alpha_calc,func_800BC21C,camera,lane attribution (medium),matched,SFRush2049-decomp/src/blob/func_800BC21C.c,,,,yes,,0,,0,1,,called,same,blob_800b7360
 game,0x800BC2BC,0x800BCBB8,2300,tire_friction_circle,,camera,name:tire_friction_circle~/camera/,matched,SFRush2049-decomp/src/blob/camera_dolly.c,,,,,,1,,1,1,,called,same,blob_800b7360
@@ -1810,13 +1810,13 @@ game,0x80100B8C,0x80100D24,408,title_text_draw,func_80100B8C,frontend,lane attri
 game,0x80100D24,0x80100D30,12,callback_return_true,func_80100D24,unknown,none,matched,SFRush2049-decomp/src/blob/func_80100D24.c,,,,yes,,0,,0,0,data:game,address-taken,same,blob_80100d24
 game,0x80100D30,0x80100D5C,44,callback_init,,game_loop,weak: decomp src/game/game.c (catch-all draft file) defines callback_init,matched,SFRush2049-decomp/src/blob/callback_init.c,,,,,,2,,1,0,data:game,address-taken,same,blob_80100d24
 game,0x80100D5C,0x80100E58,252,results_cell_box_draw,func_80100D5C,unknown,none,unmatched,,,,,yes,,0,,0,6,,called,same,blob_80100d24
-game,0x80100E58,0x80101904,2732,func_80100E58,,unknown,none,unmatched,,,,,,,16,,9,1,,called,same,blob_80100d24
+game,0x80100E58,0x80101904,2732,results_standings_race_draw,func_80100E58,unknown,none,unmatched,,,,,,,16,,9,1,,called,same,blob_80100d24
 game,0x80101904,0x80101D84,1152,results_standings_battle_draw,func_80101904,unknown,none,unmatched,,,,,,,16,,9,1,,called,same,blob_80100d24
 game,0x80101D84,0x8010221C,1176,results_standings_stunt_draw,func_80101D84,modes,subsystem directory of the game/ port,unmatched,,note,,,,,16,,9,1,,called,same,blob_80100d24
 game,0x8010221C,0x80102440,548,results_menu_draw,func_8010221C,unknown,none,unmatched,,,,,,,17,,11,1,,called,same,blob_80100d24
 game,0x80102448,0x80102980,1336,results_stunts_table_draw,func_80102448,unknown,none,unmatched,,,,,,,16,,9,1,,called,same,blob_80100d24
 game,0x80102980,0x80102F30,1456,results_kills_table_draw,func_80102980,frontend,lane attribution (high),unmatched,,,,,,,16,,9,1,,called,same,blob_80100d24
-game,0x80102F30,0x80103D18,3560,func_80102F30,,unknown,none,unmatched,,,,,,,18,,12,0,data:game,address-taken,same,blob_80100d24
+game,0x80102F30,0x80103D18,3560,results_laptimes_draw,func_80102F30,unknown,none,unmatched,,,,,,,18,,12,0,data:game,address-taken,same,blob_80100d24
 game,0x80103D28,0x801046FC,2516,unlocks_msg_draw,func_80103D28,frontend,lane attribution (high),unmatched,,,,,,,16,,9,1,,called,same,blob_80100d24
 game,0x80104A58,0x80104B14,188,highscore_entry_anim,,objects,name:highscore_entry_anim~/anim/,unmatched,,,,,,,7,,3,0,,no-ref-found,absent,blob_80100d24
 game,0x80104B14,0x80105478,2404,ghost_save_draw,func_80104B14,frontend,lane attribution (high),unmatched,,,,,,,16,,9,1,,called,same,blob_80100d24
@@ -1873,8 +1873,8 @@ game,0x8010E694,0x8010E72C,152,object_rotate_by_velocity_update,func_8010E694,ai
 game,0x8010E72C,0x8010E828,252,target_visual_start,func_8010E72C,ai,decomp docs/ai_maxpath_mapping.md (address mention),matched,SFRush2049-decomp/src/blob/func_8010E72C.c,,,,,,7,,4,0,data:game,address-taken,same,blob_8010e0fc
 game,0x8010E828,0x8010E8AC,132,object_rotate_countdown_update,func_8010E828,ai,neighbors (low confidence: nearest classified functions on both sides agree),matched,SFRush2049-decomp/src/blob/func_8010E828.c,,,,,,3,,2,0,data:game,address-taken,same,blob_8010e0fc
 game,0x8010E8B4,0x8010EA08,340,notice_box_create_once,func_8010E8B4,ai,decomp docs/ai_maxpath_mapping.md (address mention),unmatched,,,,,,,17,,6,0,data:game,address-taken,same,blob_8010e0fc
-game,0x8010EA08,0x8010F210,2056,func_8010EA08,,unknown,none,unmatched,,,,,,,16,,15,1,,called,same,blob_8010e0fc
-game,0x8010F218,0x8010FBA4,2444,func_8010F218,,unknown,none,unmatched,,,,,,,17,,11,0,data:game,address-taken,same,blob_8010e0fc
+game,0x8010EA08,0x8010F210,2056,fe_video_adjust,func_8010EA08,unknown,none,unmatched,,,,,,,16,,15,1,,called,same,blob_8010e0fc
+game,0x8010F218,0x8010FBA4,2444,fe_video_draw,func_8010F218,unknown,none,unmatched,,,,,,,17,,11,0,data:game,address-taken,same,blob_8010e0fc
 game,0x8010FBB4,0x8010FBE0,44,sync_acquire_menu,,frontend,name:sync_acquire_menu~/menu/,matched,SFRush2049-decomp/src/blob/sync_acquire_menu.c,,,,,,5,,1,0,data:game,address-taken,same,blob_8010e0fc
 game,0x8010FBE0,0x8010FC60,128,audio_task_submit,func_8010FBE0,audio,lane attribution (medium),unmatched,,,,,,,5,,2,0,data:game,address-taken,same,blob_8010e0fc
 game,0x8010FC60,0x8010FC70,16,audio_frame_callback_set,func_8010FC60,unknown,none,matched,SFRush2049-decomp/src/blob/func_8010FC60.c,,,,yes,,0,,0,0,data:game,address-taken,same,blob_8010e0fc

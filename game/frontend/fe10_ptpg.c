@@ -634,7 +634,7 @@ void pp_fe_records_list(void)
             s32 ys = (s16)y;
 
             draw(name_x, ys, label(0x64, 1));
-            title = (const u8 *)nat_map_host(NAT_AT(ui_word_table, ctl));
+            title = NAT_AT(ui_word_table, ctl);
             draw(value_x, ys, title);
         } else if (row == 2) {
             static const u16 text_offset[5] = { 0x294, 0x2A4, 0x298, 0x2A0, 0x250 };
