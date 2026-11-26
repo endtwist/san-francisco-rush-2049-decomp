@@ -981,3 +981,10 @@ game/race/rf_quad.c	dc-pre: dc_texture_banks_prepare();   (poly_record_set, run 
 game/race/race_load_slots_reset.c	dc-include: "dc_heap_seed.h"
 game/race/race_load_slots_reset.c	dc-pre: dc_resources_open();   (lang_init, run for real, inflates the language string table from the resources folder)
 game/boot/boot_spine.c	dc-answer: 0x800EDDC0, 0x800FD238, 0x800A04C4   (gfx_frame_begin sets the VI special features through the VI context of the platform (nat_hw.c), which the state import does not build; fe_screen_dispatch and ui_frame_draw read the screen, font and blit state their own entries prepare (dc_text.h and their own answers), which the recorded call of bsp_game_loop does not carry: their recorded words are applied and they are not run; each has its own diffcheck)
+game/frontend/fe10_tracksetup.c	dc-include: "dc_models.h"
+game/frontend/fe10_tracksetup.c	dc-pre: dc_model_tabs_prepare();   (res_record_find_by_name, run for real, searches the model records of the loaded slots: loader arrays the state import leaves as tokens, decoded from the case words)
+game/frontend/fe10_tracksetup.c	dc-include: "dc_tex_banks.h"
+game/frontend/fe10_tracksetup.c	dc-pre: dc_texture_banks_prepare();   (the texture lookups of the node texts read the texture banks, loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/frontend/fe10_tracksetup.c	dc-include: "dc_heap_seed.h"
+game/frontend/fe10_tracksetup.c	dc-pre: dc_resources_open();   (the venue models are inflated from the resources folder)
+game/frontend/fe10_tracksetup.c	dc-objects: attach   (the track blobs the venue models load are written into heap blocks no member holds: the live memory view keeps those bytes)
