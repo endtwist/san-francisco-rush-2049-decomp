@@ -10,6 +10,8 @@
  *   nat_table_record(sid, first, index, stride)   record `index` of struct `sid` of the table whose first record `first` names (stride: the
  *                                                 distance of two records in the original's table)
  *   NAT_TABLE_RECORD(Type, first, index, stride)  the same, typed
+ *   NAT_TABLE_NEW(Type, first, index, stride)     record `index` of a table that starts there now (a new zeroed record: the payload of an allocation the
+ *                                                 table is laid out over)
  *   nat_table_place(first, index, stride)         the bytes of entry `index` of such a table whose entries have no record type in the model (a view)
  *   nat_table_index(first, p, stride)             the index of the entry `p` names in the table of `first` (p at or past first)
  *   NAT_RECORD_AT(Type, p)                        the record of struct Type that starts where `p` points: a pointer the model types as another
@@ -36,6 +38,7 @@ static inline s32 nat_table_index(const void *first, const void *p, u32 stride)
 }
 
 #define NAT_TABLE_RECORD(Type, first, index, stride) ((Type *)nat_table_record(NAT_SID_##Type, (first), (s32)(index), (stride)))
+#define NAT_TABLE_NEW(Type, first, index, stride) ((Type *)nat_obj_new(NAT_SID_##Type, nat_map_n64(first) + (u32)(s32)(index) * (stride)))
 #define NAT_RECORD_AT(Type, p) ((Type *)nat_table_record(NAT_SID_##Type, (p), 0, 0u))
 
 #endif

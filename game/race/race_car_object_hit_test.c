@@ -12,9 +12,9 @@
  * ROM: 0x800BEAA0 (908 bytes)
  * Native: the car is game_car[player], the pool is obj_pool (typed active list of ObjNode, each holding its level object as a Target record), the
  * object types are object_models[] (shape = kind, onHit = callback), the objects of a leaf are Target records. The tree nodes are a loader-owned
- * array that the model keeps as scattered words, so the leaf search reads them through a typed view of one node (tree_node, an explicit big-endian
- * gather); the objects of a leaf are the entries of placement_object (venue_placements_spawn.c), a table of Target pointers. The battle handlers take
- * the pool record as its LevelObject element (level_object_of). An object type or shape index outside its table is a fault (the original read
+ * table of ObjTreeNode records behind level.object_tree (tree_node: record by index, nat_table.h); the objects of a leaf are the entries of
+ * placement_object (venue_placements_spawn.c), a table of Target pointers. The battle handlers take the pool record as its LevelObject element
+ * (level_object_of). An object type or shape index outside its table is a fault (the original read
  * whatever lay beyond).
  *
  */
@@ -30,29 +30,18 @@
 #include "race/object_hit.h"
 #include "native/nat_level_obj.h"
 #include "physics/venue_native.h"
+#include "native/nat_table.h"
 
 void pp_race_car_object_hit_test(s16 player);
 
 #define TREE_NODE_SIZE 28u
 #define SHAPE_COUNT 6
 
-/* One node of the object tree (28 bytes in the loaded data: flags, the x and z bounds, count, first, child2 and child3), read
- * through the address the tree pointer holds. */
-static ObjTreeNode tree_node(u32 base, u32 idx)
+/* One node of the object tree (28 bytes in the loaded data: flags, the x and z bounds, count, first, child2 and child3): record `idx` of the
+ * tree's node table (nat_table.h), as a copy. */
+static ObjTreeNode tree_node(const ObjTreeNode *tree, u32 idx)
 {
-    u32 a = base + idx * TREE_NODE_SIZE;
-    ObjTreeNode n;
-
-    n.flags = nt_get_u8(a + 3);
-    n.minx = nt_get_f32(a + 4);
-    n.maxx = nt_get_f32(a + 8);
-    n.minz = nt_get_f32(a + 12);
-    n.maxz = nt_get_f32(a + 16);
-    n.count = nt_get_u16(a + 20);
-    n.first = nt_get_u16(a + 22);
-    n.child2 = nt_get_u16(a + 24);
-    n.child3 = nt_get_u16(a + 26);
-    return n;
+    return *NAT_TABLE_RECORD(ObjTreeNode, tree, idx, TREE_NODE_SIZE);
 }
 
 /* the pool header and nodes as pp_pool_node_remove (memory/pool_node_remove.c) takes them */
@@ -140,7 +129,7 @@ void pp_race_car_object_hit_test(s16 player)
     const CarData *car;
     ObjNode *node;
     ObjNode *next;
-    u32 tree_base;
+    const ObjTreeNode *tree_base;
     ObjTreeNode tree;
     f32 pos[3];
     u32 idx;
@@ -170,7 +159,7 @@ void pp_race_car_object_hit_test(s16 player)
     pos[0] = car->pos[0];
     pos[1] = car->pos[1];
     pos[2] = car->pos[2];
-    tree_base = nat_map_n64(level.object_tree);
+    tree_base = level.object_tree;
     idx = 0;
     for (;;) {
         tree = tree_node(tree_base, idx);

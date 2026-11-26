@@ -26,7 +26,7 @@
 
 _Static_assert(sizeof(CarModelBuf) == 512, "CarModelBuf is the 256-colour palette");
 
-u32 pp_heap_alloc(Heap *heap, u32 size);                               /* memory/heap_alloc.c */
+#include "native/nat_heap.h"
 void pp_heap_free_locked(void *payload);                                 /* memory/heap_free_locked.c */
 void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);   /* audio/res_palette_find.c */
 u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right);                  /* render/rgba5551_lerp.c */
@@ -70,7 +70,7 @@ static void ready_flag_set(s32 index)
  * result is copied into the slot's palette record. */
 void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third)
 {
-    u32 buffer;
+    void *buffer;
     u16 colors[256];
     CarModelSlot *slot;
     const NlPalette *entry;
@@ -83,7 +83,7 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
     u32 second_color;
     u32 third_color;
     ready_flag_set(index);
-    buffer = pp_heap_alloc(NULL, 512);
+    buffer = heap_alloc_payload(NULL, 512);
     memset(name, 0, sizeof name);
     nat_sprintf(name, palette_name_format, palette + 1);
     entry = (const NlPalette *)pp_res_palette_find(name, &id, 0, (s8)(lang.language - 1));
@@ -112,7 +112,7 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
         colors[cursor++] = (u16)pp_rgba5551_lerp(ratio, third_color, 1);
     slot = &NAT_AT(car_model_slots, index);
     memcpy(colors_of(slot->data), colors, 512);
-    pp_heap_free_locked(nat_map_host(buffer));
+    pp_heap_free_locked(buffer);
     NAT_AT(models, (s16)NAT_AT(car_part_slots, index).model_nodes[0]).pal = &slot->palette;
     NAT_AT(models, (s16)NAT_AT(car_part_slots, index).companion_node_a).pal = &slot->palette;
 }
