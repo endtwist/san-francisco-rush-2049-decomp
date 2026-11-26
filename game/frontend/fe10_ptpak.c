@@ -40,6 +40,7 @@
 #include "save/pak_pfs.h"
 #include "save/pak_note_cb.h"
 #include "native/nat_hw.h"
+#include "physics/venue_native.h"
 
 typedef s32 (*NatPromptPollFn)(void);
 typedef struct ListHead { u8 indirect; u8 doubly; u32 count; void *head; void *tail; } ListHead;
@@ -738,7 +739,6 @@ void mines_object_hit(Target *object)
     CarData *player = &NAT_AT(game_car, object->slot);
     ObjectModel *model = &NAT_AT(object_models, object->type);
     EffectNode *effect;
-    u32 record;
     AngleVec *spin;
     AngleVec *velocity;
     f32 m[3][3];
@@ -768,11 +768,10 @@ void mines_object_hit(Target *object)
     effect->link = object;
     effect->callback = model->animation;
     effect->value = 5.0f;
-    /* the object's motion record (its category's pool record): the angular velocity, then the velocity 12 bytes on, as debris_object_update,
-     * the effect callback, reads them */
-    record = nat_map_n64(object->data);
-    spin = (AngleVec *)nat_obj_at(NAT_SID_AngleVec, record);
-    velocity = (AngleVec *)nat_obj_at(NAT_SID_AngleVec, record + 12);
+    /* the object's motion record (its category's pool record): the angular velocity and the velocity, as debris_object_update, the effect
+     * callback, reads them */
+    spin = venue_motion(object->data, 0);
+    velocity = venue_motion(object->data, 1);
     object->flags = (u8)(object->flags & 0xF9);
     dir = velocity->v;
     dir[0] = player->vel[0] * 0.125f;
