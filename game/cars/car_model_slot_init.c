@@ -14,7 +14,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 u32 pp_heap_free_bytes(u32 heap);
-#include "native/nat_heap.h"
+#include "native/nat_heap_alloc.h"
 
 void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
 

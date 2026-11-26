@@ -30,7 +30,7 @@ void pp_movcoll_restore_tag(s32 arg0);
 
 s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, const f32 *pos, s8 index, s32 place, s32 other);
 void pp_venue_object_node_activate(Target *node);
-#include "native/nat_heap.h"
+#include "native/nat_heap_alloc.h"
 void battle_pickup_setup(s32 keep_array);   /* battle/src/battle_main.c */
 
 #define GSTATE_ATTRACT 8u               /* the attract-mode bit of gstate */

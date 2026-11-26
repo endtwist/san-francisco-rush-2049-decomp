@@ -10,7 +10,7 @@
  */
 #include "native/types.h"
 #include "native/nat_voice.h"
-#include "native/nat_heap.h"
+#include "native/nat_heap_alloc.h"
 void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
 
 /* The voice table and the request pool are heap blocks the game heap hands out (heap_alloc returns the payload address); the table's

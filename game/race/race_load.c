@@ -21,7 +21,7 @@
 #include "native/nat_ghost.h"
 #include "native/nat_reschunks.h"
 #include "physics/venue_native.h"
-#include "native/nat_heap.h"
+#include "native/nat_heap_alloc.h"
 #include "native/nat_table.h"
 
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c */

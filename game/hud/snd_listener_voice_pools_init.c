@@ -17,7 +17,7 @@
  */
 #include "native/types.h"
 #include "native/nat_list.h"
-#include "native/nat_heap.h"
+#include "native/nat_heap_alloc.h"
 #include "native/nat_table.h"
 void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
 

@@ -45,19 +45,6 @@ void nat_heap_free_hook_add(void (*fn)(u32 addr, u32 size));   /* every hook add
 void nat_heap_payload_release(u32 addr, u32 size);
 void nat_heap_block_release(const Block *b);   /* nat_heap_payload_release of the whole payload of block b */
 Heap *nat_heap_init(u32 heap_n64, u32 end_n64, u16 count, u16 a);
-
-/* The game's allocator (memory/heap_alloc.c: heap_alloc under the heap lock, h NULL: the default heap) with the payload as the game code uses it:
- *   heap_alloc_payload(h, size)        the native pointer of the payload's place (the bytes are the residue's, or a loader's object over them)
- *   heap_alloc_record(h, sid, size)    the payload as the record of struct `sid` that starts it (the record of a table's first entry: nat_table.h) */
-u32 pp_heap_alloc(Heap *heap, u32 size);
-static inline void *heap_alloc_payload(Heap *h, u32 size)
-{
-    return nat_map_host(pp_heap_alloc(h, size));
-}
-static inline void *heap_alloc_record(Heap *h, s32 sid, u32 size)
-{
-    return nat_obj_at(sid, pp_heap_alloc(h, size));
-}
 /* n bytes of the game heap from N64 address `at` on, as the game's memory holds them now (in image order): a block header from its Block object, payload
  * bytes from the object or the residue that holds them. For a read the original makes past the end of a payload into what follows it (the rest of the
  * block, the next block's header and payload): road_data_load.c, a route point past the last route list. */

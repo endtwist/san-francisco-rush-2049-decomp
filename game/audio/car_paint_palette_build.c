@@ -26,7 +26,7 @@
 
 _Static_assert(sizeof(CarModelBuf) == 512, "CarModelBuf is the 256-colour palette");
 
-#include "native/nat_heap.h"
+#include "native/nat_heap_alloc.h"
 void pp_heap_free_locked(void *payload);                                 /* memory/heap_free_locked.c */
 void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);   /* audio/res_palette_find.c */
 u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right);                  /* render/rgba5551_lerp.c */
