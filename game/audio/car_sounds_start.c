@@ -16,10 +16,10 @@
 #include "audio/snd_layer.h"
 
 void pp_impact_state_reset(s16 slot);
-u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
-s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
+u32 snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
+s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
 
-void pp_car_sounds_start(Car *vehicle)
+void car_sounds_start(Car *vehicle)
 {
     s16 player = vehicle->slot;
     CarSoundSet *set;
@@ -34,9 +34,9 @@ void pp_car_sounds_start(Car *vehicle)
         object = set->definition->object[i];
         if (object != -1) {
             if (vehicle->kind == 2)
-                set->handle[i] = (s32)pp_snd_start_cmd(object, player, 0, 0, 0.0f, 0.0f, 0.0f);
+                set->handle[i] = (s32)snd_start_cmd(object, player, 0, 0, 0.0f, 0.0f, 0.0f);
             else
-                set->handle[i] = (s32)pp_voice_play_3d(&c_identity[0].pos_x, 0, 4.0e2f, 0.0f, 1.0f, 0.0f, object,
+                set->handle[i] = (s32)voice_play_3d(&c_identity[0].pos_x, 0, 4.0e2f, 0.0f, 1.0f, 0.0f, object,
                                                     player, 0, 128);
         }
     }

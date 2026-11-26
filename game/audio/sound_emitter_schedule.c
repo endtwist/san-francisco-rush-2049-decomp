@@ -14,9 +14,9 @@
  * ROM: 0x800988D8 (380 bytes)
  */
 #include "native/types.h"
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 s32 pp_voice_is_active(s32 id);
-void pp_snd_free(s32 h);
+void snd_free(s32 h);
 void pp_snd_node_free(SndNode *effect);
 void pp_event_free(EventNode *ev);
 SndNode *pp_snd_handle_lookup(s32 h);
@@ -64,7 +64,7 @@ void pp_sound_emitter_schedule(void)
 
         next = ev->link_next;
         if (emitter_expired(ev)) {
-            pp_snd_free(ev->link);
+            snd_free(ev->link);
             pp_event_free(ev);
             continue;
         }
@@ -85,7 +85,7 @@ void pp_sound_emitter_schedule(void)
             pp_event_free(ev);
         } else {
             ev->next_index = (u8)(index + 1);
-            played = pp_snd_play(emitter_id(ev, index), ev->data, ev->func, ev->type);
+            played = snd_play(emitter_id(ev, index), ev->data, ev->func, ev->type);
             ev->link = played;
             node = pp_snd_handle_lookup(played);
             node->camera = (VoiceEntity *)ev;     /* the owner word of the node: here the emitter record */

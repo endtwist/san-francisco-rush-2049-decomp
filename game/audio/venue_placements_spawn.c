@@ -26,7 +26,7 @@ void movcoll_disable_tag(u32 id);
 #include <stdlib.h>
 #include "camera/camera_native.h"
 #include "physics/venue_native.h"
-void pp_movcoll_restore_tag(s32 arg0);
+void movcoll_restore_tag(s32 arg0);
 
 s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, const f32 *pos, s8 index, s32 place, s32 other);
 void pp_venue_object_node_activate(Target *node);
@@ -127,7 +127,7 @@ static void placements_spawn(void)
                     pp_venue_object_spawn_node(scene, NULL, -1, origin, (s8)i, enabled, other);
             }
             if (level_objects_no_hud && scene->id > 0)
-                pp_movcoll_restore_tag((s32)scene->id);
+                movcoll_restore_tag((s32)scene->id);
         } else if (flags & SCENE_ONLY_TAG) {
             movcoll_disable_tag(scene->id);
         }

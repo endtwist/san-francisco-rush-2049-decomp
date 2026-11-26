@@ -15,7 +15,7 @@
 #include "frontend/text_native.h"
 void pp_pause_panel_clear(void);
 UiBox * ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32 anim_id, s32 own);
-s32 pp_blit_controllers_present_update(Blit *spr);   /* audio/blit_controllers_present_update.c */
+s32 blit_controllers_present_update(Blit *spr);   /* audio/blit_controllers_present_update.c */
 
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void pause_msg_box_update(void);    /* frontend/fe10_ptend.c: the pause message box */
@@ -83,7 +83,7 @@ void pp_pause_panel_setup(s32 kind)
         w = str_width(lang_str(0x388));
         lh = pp_text_line_height();
         half = w / 2;
-        panel_box(cx - half - 8, y - 4, half + cx + 8, lh + y + 4, pp_blit_controllers_present_update);
+        panel_box(cx - half - 8, y - 4, half + cx + 8, lh + y + 4, blit_controllers_present_update);
         nat_font_set_locked(0xB);
         wa = str_width(lang_str(0x2AC));
         wb = str_width(lang_str(0x2A8));

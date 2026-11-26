@@ -24,7 +24,7 @@ void init_state_begin(void);   /* modes/init_state_begin.c: init_state_begin wit
 void viewport_fullscreen_set(void);
 s32 split_views_setup_2p_full_width(s32 count);
 void pp_car_slots_shuffle_load(s32 force);
-void pp_car_model_tables_init(s32 for_game);
+void car_model_tables_init(s32 for_game);
 void pp_view_frame_quads_create(void);
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
 void mat3_copy(const f32 *src, f32 *dst);
@@ -207,7 +207,7 @@ void fe_car_setup(void)
         car_select_row_layout[6] = 11.25f;
     }
     pp_car_slots_shuffle_load(1);
-    pp_car_model_tables_init(1);
+    car_model_tables_init(1);
     pp_view_frame_quads_create();
     for (i = 0; i < BOXES; i++)
         car_boxes[i].box = pp_ui_box_create(-20, 0, -10, 10, 0xC0, 0, 0, 0);

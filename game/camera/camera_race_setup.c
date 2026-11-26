@@ -9,7 +9,7 @@
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
-void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply);
+void car_model_appearance_set(s16 player, u8 mode, s32 apply);
 void pp_car_effects_update(s16 player);   /* objects/car_effects_update.c */
 
 void camera_race_setup(void)
@@ -22,7 +22,7 @@ void camera_race_setup(void)
 
         if (car->data_valid != 0) {
             if (car_appearance_applied[NAT_IDX(slot, 8)] == 0)
-                pp_car_model_appearance_set(slot, car->car_type, 1);
+                car_model_appearance_set(slot, car->car_type, 1);
             car_appearance_applied[NAT_IDX(slot, 8)] = 1;
             pp_car_effects_update(slot);
         }

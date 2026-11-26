@@ -1038,8 +1038,6 @@ PP_PROD_SRCS := \
   libultra/dcache_create_dirty_range.c \
   audio/sound_cmd_thread.c \
   audio/audio_init.c \
-  runtime/audio_ports_wave1.c \
-  runtime/audio_ports_prod.c \
   libultra/osAiSetFrequency.c \
   audio/video_options_title_box_set.c \
   audio/profile_track_option_set.c \

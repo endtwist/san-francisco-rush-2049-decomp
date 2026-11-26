@@ -24,14 +24,14 @@
 void pp_audio_options_exit(void);
 void pp_audio_options_title_box_set(void);
 void pp_audio_options_anim(void);
-void pp_menu_input_sound_leftright(s32 arg0);
-void pp_menu_input_sound_updown(s32 arg0);
+void menu_input_sound_leftright(s32 arg0);
+void menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_audio_options_setup(void);
-void pp_music_start_selected(s32 mode);
+void music_start_selected(s32 mode);
 void pp_sync_entry_register(s32 arg0, s32 arg1);
 SndCmdSlot * pp_snd_cmd_alloc(void);
-void pp_snd_cmd_music_fade_post(s32 arg0);
+void snd_cmd_music_fade_post(s32 arg0);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 void pp_pause_panel_setup(s32 kind);
 
@@ -58,11 +58,11 @@ static void song_start(void)
         if (gstate & AUDIO_DEBUG_MASK)
             pp_sync_entry_register(6, 1);
         else
-            pp_music_start_selected(0);
+            music_start_selected(0);
     }
 }
 
-void pp_audio_options_input(void)
+void audio_options_input(void)
 {
     u32 pad;
     s32 step;
@@ -86,7 +86,7 @@ void pp_audio_options_input(void)
         }
     } else if (pad & 3072) {
         step = (pad & 1024) ? -1 : 1;
-        pp_menu_input_sound_updown(pad);
+        menu_input_sound_updown(pad);
         row = audio_options.selected_row + step;
         audio_options.selected_row = row;
         if (row >= 4) {
@@ -102,7 +102,7 @@ void pp_audio_options_input(void)
         }
     } else if (pad & 12288) {
         step = (pad & 4096) ? -1 : 1;
-        pp_menu_input_sound_leftright(pad);
+        menu_input_sound_leftright(pad);
         switch (audio_options.selected_row) {
         case 0:
             options.sfx_volume = (s8)(options.sfx_volume + step);
@@ -138,7 +138,7 @@ void pp_audio_options_input(void)
             break;
         case 3:
             options.music_mode = (s8)(options.music_mode == 0);
-            pp_snd_cmd_music_fade_post((s32)options.music_mode);
+            snd_cmd_music_fade_post((s32)options.music_mode);
             break;
         }
     }

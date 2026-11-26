@@ -10,7 +10,7 @@
 #include "native/types.h"
 #include "native/nat_queues.h"
 
-void pp_audio_task_submit(const AudioTask *task)
+void audio_task_submit(const AudioTask *task)
 {
     nat_audio_task_submit(task);
     osSendMesg(nat_queue(NAT_Q_AUDIO_REPLY), NULL, OS_MESG_BLOCK);

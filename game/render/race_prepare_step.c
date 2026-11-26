@@ -33,7 +33,7 @@ void battle_init(void);   /* battle/src/battle_core.c */
 void race_car_reset(s32 action, s32 index);
 s32 race_load_venue(s32 idx, s32 async, s32 quiet);
 void pp_sfx_flag_set_effects_volume(s32 flag);
-void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply);
+void car_model_appearance_set(s16 player, u8 mode, s32 apply);
 void race_slot_configs_assign(void);
 void view_float_tables_reset(void);
 void pp_race_hud_and_hint_update(void);
@@ -129,7 +129,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
                 car->autotrans = 1;
                 car->flags = 0;
                 data->flags = 0;
-                pp_car_model_appearance_set((s16)slot, car->car_type, 1);
+                car_model_appearance_set((s16)slot, car->car_type, 1);
                 order_push(i);
             }
             for (; i < num_cars; i++) {
@@ -140,7 +140,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
                 data->place_locked = 0;
                 data->flags = 0;
                 car->flags = 0;
-                pp_car_model_appearance_set((s16)i, car->car_type, 1);
+                car_model_appearance_set((s16)i, car->car_type, 1);
                 order_push(i);
             }
             ai_sched_row = ai_count;

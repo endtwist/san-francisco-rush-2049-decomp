@@ -15,7 +15,7 @@
 #include "native/types.h"
 EffectNode *effect_node_alloc(void);
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
-s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
+s32 car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
 void pp_target_hit_turn_start(Target *t);
 
@@ -41,5 +41,5 @@ void pp_target_hit_turn_start(Target *t)
     t->flags = (u8)(t->flags & ~6);
     v->next = freelist;
     freelist = v;
-    pp_car_sfx_play_at((u32)object_models[nat_idx(t->type, 131)].trackA, (s32)t->slot, t->soundPos, 2);
+    car_sfx_play_at((u32)object_models[nat_idx(t->type, 131)].trackA, (s32)t->slot, t->soundPos, 2);
 }

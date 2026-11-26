@@ -57,8 +57,8 @@ s8 pp_pak_present_get(s32 port);
 void pp_player_mode_set(s32 player, s32 value);
 void pp_player_record_activate(u32 player, s32 force);
 void pp_menu_input_sound_play(s32 input);
-void pp_menu_input_sound_updown(s32 input);
-void pp_menu_input_sound_leftright(s32 input);
+void menu_input_sound_updown(s32 input);
+void menu_input_sound_leftright(s32 input);
 s32 pp_profile_load(ProfileRef *h);
 void pp_profile_options_sync(ProfileRef *handle);
 void pp_profile_load_or_init(ProfileRef *h);
@@ -585,11 +585,11 @@ void fe_players_choose(s32 p)
             fe_players_row_flags(p);
             NAT_AT(panel_snap, p) = 1;
         }
-        pp_menu_input_sound_leftright((s32)pl->edge);
+        menu_input_sound_leftright((s32)pl->edge);
         return;
     }
     if (ev & 0x400) {
-        pp_menu_input_sound_updown((s32)pl->edge);
+        menu_input_sound_updown((s32)pl->edge);
         NAT_AT(confirmed, p) = 0;
         for (;;) {
             if (NAT_AT(cursor_row, p) == 3 && avail[3] != 0 && walk_from(sel, 1, NAT_AT(player_pad, p)) != NULL) return;
@@ -598,7 +598,7 @@ void fe_players_choose(s32 p)
         }
     }
     if (ev & 0x800) {
-        pp_menu_input_sound_updown((s32)pl->edge);
+        menu_input_sound_updown((s32)pl->edge);
         NAT_AT(confirmed, p) = 0;
         for (;;) {
             if (NAT_AT(cursor_row, p) == 10 && avail[10] != 0 && walk_from(sel, 0, NAT_AT(player_pad, p)) != NULL) return;
@@ -923,19 +923,19 @@ void fe_players_name_entry(s32 p)
     if (NAT_AT(pad_status, c) < 0 || NAT_AT(pad_busy, c) != 0) fe_players_set_substate(p, 0);
     e = pl->repeat;
     if (e & 0x400) {
-        pp_menu_input_sound_updown((s32)e);
+        menu_input_sound_updown((s32)e);
         v = *cur;
         *cur = (s16)(v == KEY_END ? 0x34 : v == KEY_DEL ? 0x31 : v == KEY_SPACE ? 0x2E : v < 3 ? KEY_SPACE : v < 6 ? KEY_DEL : v < 9 ? KEY_END : v - 9);
     } else if (e & 0x800) {
-        pp_menu_input_sound_updown((s32)e);
+        menu_input_sound_updown((s32)e);
         v = *cur;
         *cur = (s16)(v == KEY_END ? 7 : v == KEY_DEL ? 4 : v == KEY_SPACE ? 1 : v < 0x2D ? v + 9 : v < 0x30 ? KEY_SPACE : v < 0x33 ? KEY_DEL : KEY_END);
     } else if (e & 0x1000) {
-        pp_menu_input_sound_leftright((s32)e);
+        menu_input_sound_leftright((s32)e);
         v = *cur;
         *cur = (s16)(v == KEY_END ? KEY_DEL : v == KEY_DEL ? KEY_SPACE : v == KEY_SPACE ? KEY_END : v % 9 == 0 ? v + 8 : v - 1);
     } else if (e & 0x2000) {
-        pp_menu_input_sound_leftright((s32)e);
+        menu_input_sound_leftright((s32)e);
         v = *cur;
         *cur = (s16)(v == KEY_END ? KEY_SPACE : v == KEY_DEL ? KEY_END : v == KEY_SPACE ? KEY_DEL : v % 9 == 8 ? v - 8 : v + 1);
     }
@@ -1171,7 +1171,7 @@ void fe_players_car_select(s32 p)
     if (e & 0x3000) {
         if (NAT_AT(dialog_open, p) == 1) return;
         if (NAT_AT(name_pending, p) == 1) {
-            pp_menu_input_sound_leftright((s32)pl->edge);
+            menu_input_sound_leftright((s32)pl->edge);
             NAT_AT(name_answer, p) = NAT_AT(name_answer, p) == 0;
             return;
         }
@@ -1184,12 +1184,12 @@ void fe_players_car_select(s32 p)
             if (*pad < 0) *pad = 3;
         }
         fe_players_row_flags(p);
-        pp_menu_input_sound_leftright((s32)pl->edge);
+        menu_input_sound_leftright((s32)pl->edge);
         return;
     }
     if (!(e & 0xC00)) return;
     if (NAT_AT(dialog_open, p) == 1 || NAT_AT(name_pending, p) == 1) return;
-    pp_menu_input_sound_updown((s32)pl->edge);
+    menu_input_sound_updown((s32)pl->edge);
     {
         const int up = (e & 0x400) != 0;
         const s32 edge = up ? 3 : 0xA;

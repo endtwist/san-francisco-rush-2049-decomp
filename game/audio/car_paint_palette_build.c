@@ -68,7 +68,7 @@ static void ready_flag_set(s32 index)
 
 /* The palette the file holds (NlPalette.colors, big-endian halfwords) is read into a local array, the colours are changed there, and the
  * result is copied into the slot's palette record. */
-void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third)
+void car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third)
 {
     u32 buffer;
     u16 colors[256];

@@ -71,7 +71,7 @@ static s32 gate_node_cross_find(const RoadView *road, s16 who, s16 route)
     return -1;
 }
 
-void pp_gate_cross_indices_update(s16 mode)
+void gate_cross_indices_update(s16 mode)
 {
     RoadView roadv = road_view();
     const RoadView *road = &roadv;

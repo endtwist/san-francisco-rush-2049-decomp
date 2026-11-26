@@ -13,7 +13,7 @@
 void scene_node_hide(s32 node, s32 mode, u32 views);
 u32 track_coin_collected_of_player(s32 index, s32 bit);   /* track/track_coin_collected.c */
 void pp_track_coin_mark_collected(s32 index, s32 bit);   /* math/track_coin_mark_collected.c */
-s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
+s32 car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
 void pp_target_pickup_collect(Target *t);
 
@@ -33,6 +33,6 @@ void pp_target_pickup_collect(Target *t)
         data->mask = (u16)(data->mask & ~bit);
         if (data->mask == 0)
             t->flags = (u8)(t->flags | 128);
-        pp_car_sfx_play_at((u32)object_models[nat_idx(t->type, 131)].trackA, (s32)t->slot, t->soundPos, 2);
+        car_sfx_play_at((u32)object_models[nat_idx(t->type, 131)].trackA, (s32)t->slot, t->soundPos, 2);
     }
 }

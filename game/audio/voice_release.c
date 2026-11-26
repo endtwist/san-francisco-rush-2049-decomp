@@ -9,10 +9,10 @@
 #include "native/types.h"
 #include "native/nat_host.h"
 
-void pp_snd_free(s32 h);                           /* audio/snd_free.c */
+void snd_free(s32 h);                           /* audio/snd_free.c */
 SndNode *pp_snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
 
-void pp_voice_release(s32 h)
+void voice_release(s32 h)
 {
     SndNode *node;
     nat_snd_lock_take();
@@ -22,5 +22,5 @@ void pp_voice_release(s32 h)
         return;
     }
     nat_snd_lock_give();
-    pp_snd_free(h);
+    snd_free(h);
 }

@@ -16,7 +16,7 @@ void pp_snd_pre_nmi(void);
 
 void pp_snd_audio_frame(void);
 
-void pp_audio_thread_main(void *arg)
+void audio_thread_main(void *arg)
 {
     static OSScClient client;   /* the thread's scheduler client record (lives as long as the thread) */
     OSMesg message = NULL;

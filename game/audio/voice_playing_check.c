@@ -11,7 +11,7 @@
 SndNode *pp_snd_handle_lookup(s32 h);
 s32 pp_voice_is_active(s32 id);
 
-s32 pp_voice_playing_check(s32 arg0)
+s32 voice_playing_check(s32 arg0)
 {
     s32 result;
     SndNode *node;

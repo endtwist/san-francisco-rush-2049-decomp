@@ -26,7 +26,7 @@ f32 race_vec_normalize(f32 v[3]);
 /* The emitter list is voice_entity_active_list (VoiceEntity: position, range `volume`, near and far gain, the sound handle `tag`), the listener
  * list snd_listener_list (ListenerNode: position a_*, the two basis vectors c_* and d_*); per listener the gain, the side pan and the front pan
  * are kept in three local arrays. */
-void pp_sound_emitters_spatialize(void)
+void sound_emitters_spatialize(void)
 {
     const f32 zero = 0.0f, one = 1.0f;
     VoiceEntity *emitter;

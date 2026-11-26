@@ -15,7 +15,7 @@
 #include "native/types.h"
 #include <assert.h>
 
-void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model);
+void car_model_ids_lookup(s16 slot, s16 car, s8 model);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);     /* frontend/res_record_find_by_name.c */
 void fe_car_models_reset(void);                                                      /* frontend/fe10_carfns1.c */
@@ -30,7 +30,7 @@ static const char *const effect_texture_names[10] = {
 };
 
 /* The texture lookups take the name as a string and answer the texture definition they found, and its id through an out parameter. */
-void pp_car_model_tables_init(s32 for_game)
+void car_model_tables_init(s32 for_game)
 {
     s32 i;
     s32 k;
@@ -53,7 +53,7 @@ void pp_car_model_tables_init(s32 for_game)
             texframes[i].res_id = 0;
     } else {
         for (i = 0; i < 13; i++) {
-            pp_car_model_ids_lookup((s16)i, (s16)slots[i].model, car_model_slot[i]);
+            car_model_ids_lookup((s16)i, (s16)slots[i].model, car_model_slot[i]);
             car_model_slot_ready[i] = 0;
         }
     }

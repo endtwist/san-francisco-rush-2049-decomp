@@ -18,13 +18,13 @@ void pp_menu_input_sound_play(s32 arg0);
 void pp_pak_note_scan(u32 a0, u32 a1);
 
 /* the converted callees, called directly */
-void pp_menu_input_sound_leftright(s32 arg0);
-void pp_menu_input_sound_updown(s32 arg0);
-void pp_music_start_selected(s32 mode);
+void menu_input_sound_leftright(s32 arg0);
+void menu_input_sound_updown(s32 arg0);
+void music_start_selected(s32 mode);
 void pp_pause_panel_setup(s32 kind);
 void pp_player_mode_set(s32 player, s32 value);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_visual_objects_update(s32 action);
 
 void race_teardown(void);
@@ -42,11 +42,11 @@ void pp_RaceStateMachine_Update(void);
 
 /* the converted callees, called directly */
 SndCmdSlot *pp_snd_cmd_alloc(void);
-void pp_snd_listeners_free(void);
+void snd_listeners_free(void);
 void pp_snd_listeners_init(void);
 void pp_players_frame_update(void);
 void pp_race_go_start(void);
-void pp_audio_options_input(void);
+void audio_options_input(void);
 void pp_video_options_screen(void);
 void pp_options_menu_input(void);
 
@@ -107,7 +107,7 @@ void pp_RaceStateMachine_Update(void)
         gScTimeEnabled = 1;
         post_sound_command(7);
         pp_snd_master_volume_queue(0.0f, pause_music_volume_amount, 1, 0);
-        pp_snd_listeners_free();
+        snd_listeners_free();
         pp_players_frame_update();
         for (obj = level_object_of(level_obj_pool.active); obj != NULL; obj = level_object_of(obj->next)) {
             obj->state = 2;
@@ -115,7 +115,7 @@ void pp_RaceStateMachine_Update(void)
         }
         pp_player_mode_set(-1, 1);
         pp_visual_objects_update(1);
-        pp_snd_play(0x2E, 0, 1, 0);
+        snd_play(0x2E, 0, 1, 0);
         break;
     }
     case 1: {
@@ -123,7 +123,7 @@ void pp_RaceStateMachine_Update(void)
         int start_race = 0;
 
         if (f & 2) {
-            pp_snd_play(0x25, 0, 1, 0);
+            snd_play(0x25, 0, 1, 0);
             switch (menurow) {
             case 0:
                 start_race = 1;
@@ -157,7 +157,7 @@ void pp_RaceStateMachine_Update(void)
         } else if (f & 0x400) {
             s32 r;
 
-            pp_menu_input_sound_updown(f);
+            menu_input_sound_updown(f);
             r = (s32)menurow - 1;
             menurow = (u32)r;
             if (r < 0)
@@ -165,7 +165,7 @@ void pp_RaceStateMachine_Update(void)
         } else if (f & 0x800) {
             s32 r;
 
-            pp_menu_input_sound_updown(f);
+            menu_input_sound_updown(f);
             r = (s32)menurow + 1;
             menurow = (u32)r;
             if (!(r < 8))
@@ -179,16 +179,16 @@ void pp_RaceStateMachine_Update(void)
             gScTimeEnabled = 0;
             pp_snd_listeners_init();
             post_sound_command(9);
-            pp_music_start_selected(1);
+            music_start_selected(1);
             if (!(gstate & 0x200000u))
-                pp_music_start_selected(0);
+                music_start_selected(0);
             pp_race_go_start();
             pp_player_mode_set(-1, 0);
             return;
         }
         break;
     }
-    case 2: pp_audio_options_input(); break;
+    case 2: audio_options_input(); break;
     case 3: pp_video_options_screen(); break;
     case 4: fe_mainui_frame(); break;
     case 5: pp_options_menu_input(); break;
@@ -207,7 +207,7 @@ void pp_RaceStateMachine_Update(void)
 
         if (f & 0x3000) {
             MENU_FLIP = (u8)(MENU_FLIP == 0);
-            pp_menu_input_sound_leftright(f);
+            menu_input_sound_leftright(f);
             f = menu_flags();
         }
         if (f & 2) {

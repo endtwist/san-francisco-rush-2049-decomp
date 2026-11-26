@@ -49,13 +49,13 @@ u32 pp_pak_free_pages(s32 port);
 s32 pp_pak_free_notes_count(s32 i);
 void pp_player_state_set(s32 player, s32 value);
 void pp_player_mode_set(s32 player, s32 value);
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_snd_cmd_post_music_stop(void);
 void pp_snd_cmd_post_stop_all(void);
 void pp_exit_game_hook(void);
 void pp_menu_input_sound_play(s32 arg0);
-void pp_menu_input_sound_updown(s32 arg0);
-void pp_menu_input_sound_leftright(s32 arg0);
+void menu_input_sound_updown(s32 arg0);
+void menu_input_sound_leftright(s32 arg0);
 void pp_set_next_game_state(s32 arg0);
 s32 pp_viDeadlinePassed(void);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
@@ -255,7 +255,7 @@ void fe_pak_check_screen(void)
     } else {
         b = any_edge;
         if (b & 0xC00) {
-            pp_menu_input_sound_updown((s32)b);
+            menu_input_sound_updown((s32)b);
             title_choice = (s8)(title_choice == 0);
             b = any_edge;
         }
@@ -376,7 +376,7 @@ void fe_after_title_screen(void)
             after_title_music = NULL;
         }
         after_title_started = 0;
-        (void)pp_snd_play(0x4F, 0, 1, 0);
+        (void)snd_play(0x4F, 0, 1, 0);
         players[0].port = 0;
         for (i = 1; i != 4; i++)
             players[i].port = 5;
@@ -559,13 +559,13 @@ void fe_menu_screen(void)
         pp_menu_input_sound_play((s32)b);
         menu_action = 2;
     } else if (b & 0x1000) {
-        pp_menu_input_sound_leftright((s32)b);
+        menu_input_sound_leftright((s32)b);
         if (menu_sel == 0) {
             num_humans = (s16)(num_humans - 1);
             if (num_humans <= 0) num_humans = (s16)fe_ovl.main_menu_max_players;
         }
     } else if (b & 0x2000) {
-        pp_menu_input_sound_leftright((s32)b);
+        menu_input_sound_leftright((s32)b);
         if (menu_sel == 0) {
             s32 n = (s32)fe_ovl.main_menu_max_players;
 
@@ -573,10 +573,10 @@ void fe_menu_screen(void)
             if (n < num_humans) num_humans = 1;
         }
     } else if (b & 0x400) {
-        pp_menu_input_sound_updown((s32)b);
+        menu_input_sound_updown((s32)b);
         menu_next_enabled(0);
     } else if (b & 0x800) {
-        pp_menu_input_sound_updown((s32)b);
+        menu_input_sound_updown((s32)b);
         menu_next_enabled(1);
     }
     fe_menu_update();

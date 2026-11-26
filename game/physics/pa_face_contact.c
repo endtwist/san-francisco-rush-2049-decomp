@@ -29,7 +29,7 @@ void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void mat3_copy(const f32 *src, f32 *dst);
 void pp_trk_poly_mat(const s16 *frame, f32 *out);
 void car_respawn_start(s16 slot, s32 arg1);
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 void battle_hit_event(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c: the battle hit event */
 
 #define MAX_FACE_VERTICES 15
@@ -261,7 +261,7 @@ void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
                 return;
             if (sfx_enable.enabled == 0)
                 return;
-            pp_snd_play(SOUND_RESPAWN, 0, 1, 2);
+            snd_play(SOUND_RESPAWN, 0, 1, 2);
             return;
         }
         t = t * dy;

@@ -36,10 +36,10 @@ void scene_node_reparent(s16 node, s16 parent);
 void scene_node_fields_1a_1c_set(s32 index, s32 halfword, NodeLights *light);
 void car_parts_color_set(s16 idx, const u32 *color);
 s8 player_state_get(s32 index);
-void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model);
+void car_model_ids_lookup(s16 slot, s16 car, s8 model);
 void pp_car_model_build(s16 index, s16 palette, s32 mode);
 void pp_car_part_texture_set(s16 part, s16 car, s16 tex);
-void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third);
+void car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third);
 void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 f32 pp_text_scale_get(void);
@@ -237,7 +237,7 @@ void fe_car_model(s16 car, s16 slot_arg, u8 red, u8 green, u8 blue, s16 part_tex
         return;
     if (cm->sound_ready == 0) {
         cm->sound_ready = 1;
-        pp_car_model_ids_lookup(car, (s16)(car % CARS_PER_PLAYER), (s8)NAT_AT(car_model_slot, car));
+        car_model_ids_lookup(car, (s16)(car % CARS_PER_PLAYER), (s8)NAT_AT(car_model_slot, car));
     }
     model = (s16)(car % CARS_PER_PLAYER);
     if (cm->shown == 0) {
@@ -254,7 +254,7 @@ void fe_car_model(s16 car, s16 slot_arg, u8 red, u8 green, u8 blue, s16 part_tex
         cm->hide_pending = 0;
     }
     if (!((s32)red == (s8)cm->paint_r && (s32)green == (s8)cm->paint_g && (s32)blue == (s8)cm->paint_b)) {
-        pp_car_paint_palette_build(car, (s16)model, red, green, blue);
+        car_paint_palette_build(car, (s16)model, red, green, blue);
         cm->paint_r = red;
         cm->paint_g = green;
         cm->paint_b = blue;

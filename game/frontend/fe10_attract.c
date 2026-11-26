@@ -53,7 +53,7 @@
 extern void pp_anim_object_sound_start_a(LevelObject *o);   /* objects/anim_object_sound_start_a.c */
 extern void pp_anim_object_sound_start_b(LevelObject *o);   /* objects/anim_object_sound_start_b.c */
 extern void pp_anim_object_sound_update(LevelObject *o);    /* objects/anim_object_sound_update.c */
-extern void pp_movcoll_restore_tag(s32 tag);                /* audio/movcoll_restore_tag.c */
+extern void movcoll_restore_tag(s32 tag);                /* audio/movcoll_restore_tag.c */
 extern void pp_anim_path_reset(s32 idx, AnimObj *cam);      /* objects/anim_path_reset.c */
 extern void effect_node_free(EffectNode *node, s32 unlink);   /* objects/effect_node_free.c */
 extern void scene_node_free(s16 index, s32 free_children, s32 free_siblings);   /* render/scene_node_free.c */
@@ -245,7 +245,7 @@ static int att_ctrl(AnimObj *e, AnimCtl *st, AnimScene *d)
 static void att_sound(const AnimScene *d)
 {
     if ((u32)d->flags & SCENE_COLLISION_BODY)
-        pp_movcoll_restore_tag((s32)d->id);
+        movcoll_restore_tag((s32)d->id);
 }
 
 /* the key steps of one frame; returns the current key */

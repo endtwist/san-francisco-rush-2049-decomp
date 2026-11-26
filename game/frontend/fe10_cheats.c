@@ -44,8 +44,8 @@ void RemoveBlit(Blit *blit);
 void pp_view_frame_quads_create(void);
 void pp_view_frame_quads_free(void);
 void pp_set_next_game_state(s32 arg0);
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
-void pp_menu_input_sound_leftright(s32 arg0);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
+void menu_input_sound_leftright(s32 arg0);
 s32 unl_cheat_code_step(void);
 
 /* the menu value of item k (items 14 to 16 are the cheat_all* words, the rest members of cheats) */
@@ -179,7 +179,7 @@ void fe_cheats_screen(void)
     }
     pad = any_edge;
     if (pad & (PAD_START | PAD_A)) {
-        pp_snd_play((pad & PAD_A) ? 0x2Eu : 0x26u, 0, 1, 0);
+        snd_play((pad & PAD_A) ? 0x2Eu : 0x26u, 0, 1, 0);
         pad = any_edge;
         cs_exit = 2;
     } else {
@@ -187,7 +187,7 @@ void fe_cheats_screen(void)
 
         if (rep & (PAD_UP | PAD_DOWN)) {
             if (rep & PAD_UP) {
-                pp_snd_play(0x28, 0, 1, 0);
+                snd_play(0x28, 0, 1, 0);
                 cur = cs_sel - 1;
                 cs_sel = cur;
                 if (cur < 0) {
@@ -195,7 +195,7 @@ void fe_cheats_screen(void)
                     cs_sel = cur;
                 }
             } else {
-                pp_snd_play(0x27, 0, 1, 0);
+                snd_play(0x27, 0, 1, 0);
                 cur = cs_sel + 1;
                 cs_sel = cur;
                 if (cur >= CHEAT_COUNT) {
@@ -213,7 +213,7 @@ void fe_cheats_screen(void)
     if ((pad & (PAD_LEFT | PAD_RIGHT)) && NAT_AT(cheat_revealed, cur) != 0) {
         s32 d = (pad & PAD_LEFT) ? -1 : 1;
 
-        pp_menu_input_sound_leftright((s32)pad);
+        menu_input_sound_leftright((s32)pad);
         cur = cs_sel;
         if ((u32)cur < CHEAT_COUNT) {
             switch (cur) {

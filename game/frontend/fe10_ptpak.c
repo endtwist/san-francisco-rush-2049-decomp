@@ -59,9 +59,9 @@ void pp_text_mode_set(u32 first, u32 second);
 u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 u8 *pp_text_strcat(u8 *destination, const u8 *source);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_menu_input_sound_play(s32 arg0);
-void pp_menu_input_sound_leftright(s32 arg0);
+void menu_input_sound_leftright(s32 arg0);
 void pp_set_next_game_state(s32 arg0);
 void pp_view_frame_quads_create(void);
 void pp_view_frame_quads_free(void);
@@ -98,7 +98,7 @@ void LookInDir(const f32 *dir, f32 (*m)[3]);
 void mat3_copy(const f32 *src, f32 *dst);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue);
-s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
+s32 car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
 void fe_pak_draw_delete(void);
 s32 fe_pak_draw(Blit *blit);
@@ -150,7 +150,7 @@ static void format_str(u8 *buf, const char *fmt, const u8 *s)
 /* the sound effect k */
 static void sfx(u32 k)
 {
-    pp_snd_play(k, 0, 1, 0);
+    snd_play(k, 0, 1, 0);
 }
 
 /* ROM: 0x80398B40 */
@@ -353,7 +353,7 @@ void fe_pak_screen(void)
         u32 e = any_edge;
 
         if (e & 0x3000) {
-            pp_menu_input_sound_leftright((s32)e);
+            menu_input_sound_leftright((s32)e);
             fe_pak_page.confirm = (s8)((u32)(s32)fe_pak_page.confirm < 1u);
             e = any_edge;
         }
@@ -788,7 +788,7 @@ void mines_object_hit(Target *object)
     mat3_copy(&m[0][0], object->uv);
     effect->next = freelist;
     freelist = effect;
-    pp_car_sfx_play_at(NAT_AT(object_models, object->type).trackA, object->slot, object->soundPos, 2);
+    car_sfx_play_at(NAT_AT(object_models, object->type).trackA, object->slot, object->soundPos, 2);
 }
 
 /* ROM: 0x80001E58 */

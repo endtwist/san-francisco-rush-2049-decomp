@@ -16,7 +16,7 @@
 #include "native/nat_lock_ids.h"
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: (deadline - tick) * seconds per tick */
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_text_color_set(s32 mode);
 void pp_text_depth_set(f32 value);
 s32 pp_text_font_set(s32 selection);
@@ -67,7 +67,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
         if (!(beeps < s0)) {
             drone_route_cursor.beep_countdown = beeps < 6 ? beeps - 1 : 5;
             if ((s8)board_texture_name_text[CLOCK_BEEP_TEST_BYTE] != 0)
-                pp_snd_play(2, 0, 2, 0);
+                snd_play(2, 0, 2, 0);
         }
         if (clock_seconds_left < 6 && (sched.retrace_count & 8))
             return 1;

@@ -19,7 +19,7 @@ static void heap_free_with_lock(void *payload)
     nat_heap_lock_give();
 }
 
-void pp_voices_shutdown(void)
+void voices_shutdown(void)
 {
     pp_voices_stop_all();
     /* the stop-pending flag is the top byte of the word voice_handle_state.stop_pending */

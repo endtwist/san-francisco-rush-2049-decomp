@@ -20,7 +20,7 @@
 #include <string.h>
 SndCmdSlot * pp_snd_cmd_alloc(void);
 
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode)
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode)
 {
     SndCmdSlot *object;
     SndNode *node;

@@ -29,7 +29,7 @@ s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out);
 void pp_level_object_pools_init(s32 arg0);
 void pp_view_scene_nodes_create(void);
 void pp_model_node_tree_create(ModelNode *node, s16 parent);
-void pp_car_model_tables_init(s32 for_game);
+void car_model_tables_init(s32 for_game);
 void pp_car_slots_shuffle_load(s32 force);
 void pp_effect_entity_pool_init(void);
 void pp_gate_table_load(void);
@@ -268,7 +268,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     venue_ids_init_and_spawn();
     if ((gstate & 0x100u) == 0 && quiet == 0)
         pp_car_slots_shuffle_load(0);
-    pp_car_model_tables_init((gstate & 0x100u) == 0);
+    car_model_tables_init((gstate & 0x100u) == 0);
     finished[0].controller = 0;
     finished[1].controller = 0;
     pp_gate_table_load();

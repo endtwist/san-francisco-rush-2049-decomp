@@ -20,7 +20,7 @@ void effect_node_free(EffectNode *node, s32 unlink);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
 /* The model record the node drives is a heap record behind the node's untyped link (TexAnimModel). */
-void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode)
+void effect_node_texture_anim_step(EffectNode *obj, s16 mode)
 {
     TexAnimModel *m;
     s16 f;

@@ -13,7 +13,7 @@
 #include "audio/snd_listener.h"
 s8 pp_option_default_get(s32 selector);
 void pp_controls_map_apply(s32 mode);
-void pp_snd_cmd_music_fade_post(s32 arg0);
+void snd_cmd_music_fade_post(s32 arg0);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
 /* The 41 option values are the members of `options` in table order (value 17 is the global language_chosen). */
@@ -80,7 +80,7 @@ void pp_options_defaults_init(void)
     options_store(d);
     pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, sfx_volume_fade, 0, 1);
     pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, music_volume_fade, 1, 0);
-    pp_snd_cmd_music_fade_post((s32)options.music_mode);
+    snd_cmd_music_fade_post((s32)options.music_mode);
     total_laps = options.track_value;
     extra_cars = options.extra_cars;
     gfx_stunt_map_misc.map_on = options.value;

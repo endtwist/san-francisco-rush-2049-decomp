@@ -14,7 +14,7 @@
 #include "native/nat_host.h"
 u32 pp_heap_alloc(Heap *heap, u32 size);
 void pp_profile_init(ProfileRef *h);
-void pp_heap_block_use_count_adjust(void *payload, s32 decrement);   /* audio/heap_block_use_count_adjust.c: the payload of the block */
+void heap_block_use_count_adjust(void *payload, s32 decrement);   /* audio/heap_block_use_count_adjust.c: the payload of the block */
 
 #define RECORD_SIZE 44u
 #define SLOT_TABLE_SIZE 40
@@ -57,13 +57,13 @@ void pp_profile_slots_init(void)
     for (i = 0; i < n; i++)
         rec[NAT_IDX(i, SLOT_TABLE_SIZE)] = (GhostRecord *)nat_obj_new(NAT_SID_GhostRecord, block + (u32)i * RECORD_SIZE);
     car_model_lead_slots[1].data = (CarModelBuf *)rec[0];   /* the record array: the model keeps it in the data word of the record before car 0's (slot -2) */
-    pp_heap_block_use_count_adjust(rec[0], 0);
+    heap_block_use_count_adjust(rec[0], 0);
     for (i = 0; i < n; i++)
         memset(rec[NAT_IDX(i, SLOT_TABLE_SIZE)], 0, sizeof *rec[0]);
     block = (u32)pp_heap_alloc(NULL, (s32)((u32)n * 4u));
     table = (GhostSlotTable *)nat_obj_new(NAT_SID_GhostSlotTable, block);
     ghost_slots.slot_table = table;
-    pp_heap_block_use_count_adjust(table, 0);
+    heap_block_use_count_adjust(table, 0);
     for (i = 0; i < n; i++)
         table->recs[NAT_IDX(i, SLOT_TABLE_SIZE)] = rec[i];
     options_sync.synced = 0;

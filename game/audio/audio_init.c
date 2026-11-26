@@ -38,13 +38,13 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena); 
 void *res_slot_data(s32 index);                                                      /* memory/res_slot_data_get.c: the slot's block */
 
 void pp_dma_thread_main(void *arg);     /* memory/dma_thread_main.c */
-void pp_audio_thread_main(void *arg);   /* audio_thread_main.c */
+void audio_thread_main(void *arg);   /* audio_thread_main.c */
 
 #define SAMPLE_BANK_ROM_OFFSET 0x39B40u
 #define GROUP_ROWS 4
 #define FIRST_GROUP_ROW 12                   /* the song table rows 12..15 name the sample groups */
 
-void pp_audio_init(u32 a0, u32 a1, u32 a2)
+void audio_init(u32 a0, u32 a1, u32 a2)
 {
     u32 flags;
     u32 k;
@@ -60,7 +60,7 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
         nat_queue_create(NAT_Q_AUDIO_REPLY);
         osCreateThread(nat_thread(NAT_T_DMA), 3, pp_dma_thread_main, NULL, NULL, 10);
         osStartThread(nat_thread(NAT_T_DMA));
-        osCreateThread(nat_thread(NAT_T_AUDIO), 9, pp_audio_thread_main, NULL, NULL, 9);
+        osCreateThread(nat_thread(NAT_T_AUDIO), 9, audio_thread_main, NULL, NULL, 9);
         osStartThread(nat_thread(NAT_T_AUDIO));
         race_load_slots_reset();
         for (k = 0; k < 3; k++) {

@@ -17,14 +17,14 @@ void pp_race_countdown_numbers_draw(s32 show);
 void race_hud_release(void);
 void RemoveBlit(Blit *blit);
 void pp_players_frame_update(void);
-void pp_snd_listeners_free(void);
+void snd_listeners_free(void);
 void effect_node_free(EffectNode *node, s32 unlink);
 void pp_poly_pool_reset(void);
 void track_data_release(s32 arg0);
 s32 split_views_setup_2p_narrow(s32 players);
 void pp_playgame_state_change(void);
 void controller_and_player_input_clear(void);
-void pp_car_sound_reset(s16 arg0);
+void car_sound_reset(s16 arg0);
 void RemoveBlit(Blit *blit);
 
 void race_teardown(void);
@@ -54,9 +54,9 @@ void race_teardown(void)
         players_hud_blit = NULL;
     }
     for (i = 0; i < num_cars; i++)
-        pp_car_sound_reset(cars[NAT_IDX(i, 9)].slot);
+        car_sound_reset(cars[NAT_IDX(i, 9)].slot);
     pp_players_frame_update();
-    pp_snd_listeners_free();
+    snd_listeners_free();
     while (freelist != NULL)
         effect_node_free(freelist, 1);
     pp_poly_pool_reset();

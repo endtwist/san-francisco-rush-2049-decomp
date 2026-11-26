@@ -27,7 +27,7 @@ _Static_assert(offsetof(Car, wheelPoly) + 4 * sizeof(u16) <= offsetof(Car, magic
 
 void mat3_copy(const f32 *src, f32 *dst);
 void car_respawn_start(s16 slot, s32 arg1);
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis, s32 wheel);
 void battle_hit_event(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c: the battle hit event */
 
@@ -183,7 +183,7 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
                 car->index = 1;
                 car_respawn_start((s16)player, 1);
                 if (sfx_enable.enabled != 0)
-                    pp_snd_play(SOUND_RESPAWN, 0, 1, 2);
+                    snd_play(SOUND_RESPAWN, 0, 1, 2);
             }
         }
     }

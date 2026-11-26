@@ -19,15 +19,15 @@
 #include "audio/snd_layer.h"
 #include <string.h>
 #include "input/input.h"
-void pp_snd_free(s32 h);
-void pp_voice_release(s32 h);
-void pp_snd_volume_set(s32 h, f32 opacity);
+void snd_free(s32 h);
+void voice_release(s32 h);
+void snd_volume_set(s32 h, f32 opacity);
 void pp_entity_hierarchy_update(s32 h, f32 value);
-s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
-void pp_voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b);
-void pp_car_engine_sound_update(Car *vehicle);
+s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
+void voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b);
+void car_engine_sound_update(Car *vehicle);
 void rf_car_surface_layers(Car *car);
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 
 static u16 contact_of(const Car *model, s32 i)
 {
@@ -48,7 +48,7 @@ static void layer_set(CarWheelLayer *state, f32 level, f32 style)
 {
     if (level != state->level) {
         state->level = level;
-        pp_snd_volume_set(state->handle, level);
+        snd_volume_set(state->handle, level);
     }
     if (style != state->style) {
         state->style = style;
@@ -59,13 +59,13 @@ static void layer_set(CarWheelLayer *state, f32 level, f32 style)
 static void layer_stop(CarWheelLayer *e, s32 mode)
 {
     if (mode == 2)
-        pp_snd_free(e->handle);
+        snd_free(e->handle);
     else
-        pp_voice_release(e->handle);
+        voice_release(e->handle);
     snd_layer_reset(snd_layer_wheel(e));
 }
 
-void pp_car_sound_update(Car *model)
+void car_sound_update(Car *model)
 {
     s32 original_slot = model->slot;
     s32 slot;
@@ -84,7 +84,7 @@ void pp_car_sound_update(Car *model)
     NAT_AT(car_sound_skip_next, original_slot) = 1;
     if (!NAT_AT(sfx_ready, original_slot))
         return;
-    pp_car_engine_sound_update(model);
+    car_engine_sound_update(model);
     slot = model->slot;
     if (model->kind == 2) {
         style = 0.5f;
@@ -101,9 +101,9 @@ void pp_car_sound_update(Car *model)
         entry = &NAT_AT(car_wheel_layers, slot);
         if (entry->handle == -1 && level > 0.0f) {
             if (model->kind == 2)
-                entry->handle = (s32)pp_snd_play(36, (s32)model->slot, 2, 2);
+                entry->handle = (s32)snd_play(36, (s32)model->slot, 2, 2);
             else
-                entry->handle = (s32)pp_voice_play_3d(model->RWR, 0, 4.0e2f, 0.0f, 1.0f, 0.0f, 36, slot, 0, 130);
+                entry->handle = (s32)voice_play_3d(model->RWR, 0, 4.0e2f, 0.0f, 1.0f, 0.0f, 36, slot, 0, 130);
         }
         if (entry->handle != -1) {
             if (level <= 0.0f) {
@@ -115,7 +115,7 @@ void pp_car_sound_update(Car *model)
                     entry->style = style;
                 else
                     style = -2.0f;
-                pp_voice_position_set(entry->handle, model->RWR, 0, level, style);
+                voice_position_set(entry->handle, model->RWR, 0, level, style);
             }
         }
     }
@@ -129,13 +129,13 @@ void pp_car_sound_update(Car *model)
         timer_sec - NAT_AT(horn_last_time, original_slot) > 0.1f) {
         NAT_AT(horn_last_time, original_slot) = timer_sec;
         NAT_AT(horn_handle, original_slot) =
-            (s32)pp_snd_play(NAT_AT(car_tex_index, 81 + original_slot * 13 + model->car_type) + 26, original_slot, 1, 4);
+            (s32)snd_play(NAT_AT(car_tex_index, 81 + original_slot * 13 + model->car_type) + 26, original_slot, 1, 4);
     }
     if (model->bog_state == 1) {
-        NAT_AT(bog_sound_handle, original_slot) = (s32)pp_snd_play(25, original_slot, 2, 1);
+        NAT_AT(bog_sound_handle, original_slot) = (s32)snd_play(25, original_slot, 2, 1);
         model->bog_state = 2;
     } else if (model->bog_state == 3) {
-        pp_snd_free(NAT_AT(bog_sound_handle, original_slot));
+        snd_free(NAT_AT(bog_sound_handle, original_slot));
         NAT_AT(bog_sound_handle, original_slot) = -1;
         model->bog_state = 0;
     }

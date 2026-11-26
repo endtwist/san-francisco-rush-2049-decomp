@@ -8,14 +8,14 @@
  */
 #include "native/types.h"
 
-void pp_car_sounds_stop(Car *car);
+void car_sounds_stop(Car *car);
 
-void pp_car_sound_reset(s16 arg0)
+void car_sound_reset(s16 arg0)
 {
     Car *car = &cars[arg0];
 
     car->selected = 0;
-    pp_car_sounds_stop(car);
+    car_sounds_stop(car);
     car->wheel_b = 0.0f;
     car->wheel_c = 0.0f;
     car->wheel_d = 0.0f;

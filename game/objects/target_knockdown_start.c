@@ -13,7 +13,7 @@
 #include "native/types.h"
 EffectNode *effect_node_alloc(void);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
-s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
+s32 car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
 void pp_target_knockdown_start(Target *t);
 
@@ -40,6 +40,6 @@ void pp_target_knockdown_start(Target *t)
         t->flags = (u8)(t->flags & ~6);
         node->next = freelist;
         freelist = node;
-        pp_car_sfx_play_at((u32)info->trackA, (s32)t->slot, t->soundPos, 2);
+        car_sfx_play_at((u32)info->trackA, (s32)t->slot, t->soundPos, 2);
     }
 }

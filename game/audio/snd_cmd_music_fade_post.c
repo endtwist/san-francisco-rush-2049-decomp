@@ -10,7 +10,7 @@
 #include "native/nat_locks.h"
 SndCmdSlot * pp_snd_cmd_alloc(void);
 
-void pp_snd_cmd_music_fade_post(s32 arg0)
+void snd_cmd_music_fade_post(s32 arg0)
 {
     SndCmdSlot *slot;
     nat_lock_take(NAT_LOCK_SOUND);

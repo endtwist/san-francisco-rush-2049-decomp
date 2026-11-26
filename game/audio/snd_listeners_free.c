@@ -38,7 +38,7 @@ static void listener_release(ListenerNode *handle)
     nat_lock_give(NAT_LOCK_SOUND);
 }
 
-void pp_snd_listeners_free(void)
+void snd_listeners_free(void)
 {
     s32 i;
     for (i = 0; i < num_humans; i++) {

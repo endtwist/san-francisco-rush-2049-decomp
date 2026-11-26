@@ -11,8 +11,8 @@
  */
 #include "audio/snd_layer.h"
 
-void pp_snd_free(s32 h);
-void pp_voice_release(s32 h);
+void snd_free(s32 h);
+void voice_release(s32 h);
 void pp_player_conditional_check(SndLayerRef layer, s32 arg1);
 
 void pp_player_conditional_check(SndLayerRef layer, s32 arg1)
@@ -20,9 +20,9 @@ void pp_player_conditional_check(SndLayerRef layer, s32 arg1)
     s32 handle = *layer.handle;
 
     if (arg1 != 0) {
-        pp_voice_release(handle);
+        voice_release(handle);
     } else {
-        pp_snd_free(handle);
+        snd_free(handle);
     }
     snd_layer_reset(layer);
 }

@@ -19,7 +19,7 @@
  */
 #include "battle.h"
 
-s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);   /* audio/car_sfx_play_at.c */
+s32 car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);   /* audio/car_sfx_play_at.c */
 
 /* Pickup object handler. Untouched (flag 4 clear): the pickup count goes up, flag 2 clears, the model is hidden, flag 0x20 is set. Touched: flags 2 and 4 clear; a player
  * whose flags_E8 has bit 0x10 only marks flag 2; else the feedback sound plays and by type: 350 / 351 / 352 / 355 / 356 / 357 / 358 / 360 give weapon 0 / 1 / 2 / 3 / 4 /
@@ -53,7 +53,7 @@ void battle_pickup_handler(LevelObject *obj)
         obj->flags = (u8)((v1 & 0xFFFFFFF9u) | 2u);
         return;
     }
-    pp_car_sfx_play_at(NAT_AT(object_models, obj->model).trackA, p, obj->pos, 2);
+    car_sfx_play_at(NAT_AT(object_models, obj->model).trackA, p, obj->pos, 2);
     switch (obj->kind - 350) {
     case 0:  kind = 0; ammo = battle_pickup.ammo[0]; break;
     case 1:  kind = 1; ammo = battle_pickup.ammo[1]; break;
@@ -127,7 +127,7 @@ void battle_mine_trigger(LevelObject *obj)
         battle_apply_damage(BATTLE_PLAYER(obj->owner), pl, 0x320);
     }
     obj->flags = (u8)(obj->flags & 0xFDu);
-    pp_car_sfx_play_at(NAT_AT(object_models, obj->model).trackA, obj->victim, obj->pos, 2);
+    car_sfx_play_at(NAT_AT(object_models, obj->model).trackA, obj->victim, obj->pos, 2);
 }
 
 /* Pickup respawn managers (image B). While the live pickup's object keeps flag 2 nothing happens; when it loses the flag (taken) the timer restarts at rand(rnd) + base

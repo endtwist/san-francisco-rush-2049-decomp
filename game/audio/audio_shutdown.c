@@ -8,15 +8,15 @@
 #include "native/types.h"
 #include "native/nat.h"
 
-void pp_voices_shutdown(void);
-void pp_music_stop(void);
+void voices_shutdown(void);
+void music_stop(void);
 void pp_sndSilence(void);
 u8 pp_sndIsIdle(void);
 
-void pp_audio_shutdown(void)
+void audio_shutdown(void)
 {
-    pp_voices_shutdown();
-    pp_music_stop();
+    voices_shutdown();
+    music_stop();
     pp_sndSilence();
     while (pp_sndIsIdle() == 0)
         pp_spin();   /* let the audio thread run until it has idled every voice */

@@ -59,7 +59,7 @@ s32 pp_unl_any_track(s32 idx);
 u8 pp_profile_mode_get(ProfileRef *profile);
 void pp_set_next_game_state(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
-void pp_menu_input_sound_updown(s32 arg0);
+void menu_input_sound_updown(s32 arg0);
 s8 pp_pak_present_get(s32 port);
 
 /* the ROM's 3x3 identity (the matrix every row starts from) */
@@ -340,7 +340,7 @@ void fe_mode_screen(void)
         pp_menu_input_sound_play((s32)ed);
         mode_confirm = 2;
     } else if (ed & 0x400) {
-        pp_menu_input_sound_updown((s32)ed);
+        menu_input_sound_updown((s32)ed);
         for (;;) {
             s32 a = (s32)mode_sel - 1;
 
@@ -349,7 +349,7 @@ void fe_mode_screen(void)
             if (fe_mode_enabled(a)) break;
         }
     } else if (ed & 0x800) {
-        pp_menu_input_sound_updown((s32)ed);
+        menu_input_sound_updown((s32)ed);
         select_next_enabled();
     }
     for (i = 0; i < num_humans; i++) {

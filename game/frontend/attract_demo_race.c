@@ -18,10 +18,10 @@ void effect_node_free(EffectNode *node, s32 unlink);
 void car_visuals_hide(s16 car);
 void track_data_release(s32 arg0);
 void pp_poly_pool_reset(void);
-void pp_snd_listeners_free(void);
+void snd_listeners_free(void);
 void pp_players_frame_update(void);
 void pp_attract_slots_setup(s8 owner);
-void pp_car_sound_reset(s16 arg0);
+void car_sound_reset(s16 arg0);
 s32 pp_race_prepare_step(s32 arg0, s32 arg1);
 
 void pp_attract_demo_race(s32 start)
@@ -50,9 +50,9 @@ void pp_attract_demo_race(s32 start)
     attract_started = 0;
     attract_race_running = 0;
     for (i = 0; i < num_cars; i++)
-        pp_car_sound_reset(NAT_AT(cars, i).slot);
+        car_sound_reset(NAT_AT(cars, i).slot);
     pp_players_frame_update();
-    pp_snd_listeners_free();
+    snd_listeners_free();
     race_hud_release();
     while (freelist)
         effect_node_free(freelist, 1);

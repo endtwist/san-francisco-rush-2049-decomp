@@ -42,9 +42,9 @@ void pp_voice_request_doppler_set(s32 handle, f32 value);
 void pp_voice_request_surround_pan_set(s32 handle, f32 value);
 void pp_voice_request_volume_set(s32 handle, f32 value);
 void pp_voices_stop_all(void);
-void pp_music_stop(void);
+void music_stop(void);
 void pp_snd_cmd_music_fade_handle(s32 value);
-void pp_sound_frame_update(void);
+void sound_frame_update(void);
 void pp_voice_request_pan_set(s32 handle, f32 pan);
 void pp_snd_master_volume_set(f32 value, u16 channel, s32 first, s32 second);
 void pp_music_start(s32 arg0, s32 arg1);
@@ -57,7 +57,7 @@ void pp_snd_node_requeue_state3(SndNode *n);   /* audio/snd_node_requeue_state3.
 static void dispatch(const SndCmdSlot *cmd);
 void musyx_sound_cmd_handle(OSMesg msg);
 /* Receives the messages of the sound command queue for ever: a scheduler retrace message runs the frame update, a command block its handler. */
-void pp_sound_cmd_thread(void *arg)
+void sound_cmd_thread(void *arg)
 {
     static OSScClient client;   /* the thread's scheduler client record */
     OSMesg message = NULL;
@@ -81,7 +81,7 @@ void musyx_sound_cmd_handle(OSMesg msg)
     if (msg == NULL)
         return;
     if (((const NatSchedMsg *)msg)->type == NAT_SCHED_MSG_RETRACE) {
-        pp_sound_frame_update();
+        sound_frame_update();
         return;
     }
     nat_lock_take(NAT_LOCK_SOUND);
@@ -338,7 +338,7 @@ static void dispatch(const SndCmdSlot *cmd)
     case 1:
         if ((s32)cur_song < 0)
             break;
-        pp_music_stop();
+        music_stop();
         cur_song = 0xFFFFFFFFu;
         break;
     case 2:

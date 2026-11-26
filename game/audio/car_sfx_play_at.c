@@ -15,11 +15,11 @@
 #include "native/nat_bounds.h"
 #include "native/nat_view.h"
 #include <string.h>
-u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
+u32 snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 /* `position` is a world position (three floats), `slot` the car (game_car[slot]) */
-s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode)
+s32 car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode)
 {
     CarData *car;
     f32 offset[3];
@@ -56,6 +56,6 @@ s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode)
             direction = direction | 2;
     }
     if (sound == 6)
-        return pp_snd_start_cmd(sound, slot, 1, mode, 1.0f, 0.0f, 0.0f);
-    return pp_snd_start_cmd(sound, slot, 1, mode, 1.0f, (f32)NAT_AT(snd_dir_pan_y, direction), (f32)NAT_AT(snd_dir_pan_z, direction));
+        return snd_start_cmd(sound, slot, 1, mode, 1.0f, 0.0f, 0.0f);
+    return snd_start_cmd(sound, slot, 1, mode, 1.0f, (f32)NAT_AT(snd_dir_pan_y, direction), (f32)NAT_AT(snd_dir_pan_z, direction));
 }

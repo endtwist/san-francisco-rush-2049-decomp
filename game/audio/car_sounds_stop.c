@@ -16,20 +16,20 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "audio/snd_layer.h"
-void pp_snd_free(s32 h);
-void pp_voice_release(s32 h);
+void snd_free(s32 h);
+void voice_release(s32 h);
 
 /* Stops one layer: a positioned voice is released, a sound mode 2 sound is freed; the layer state is reset. */
 static void layer_stop(s32 handle, SndLayerRef state, s32 positioned)
 {
     if (positioned != 0)
-        pp_voice_release(handle);
+        voice_release(handle);
     else
-        pp_snd_free(handle);
+        snd_free(handle);
     snd_layer_reset(state);
 }
 
-void pp_car_sounds_stop(Car *car)
+void car_sounds_stop(Car *car)
 {
     s32 slot = car->slot;
     s32 positioned;
@@ -54,13 +54,13 @@ void pp_car_sounds_stop(Car *car)
         impact = &NAT_AT(layers, slot);
         for (i = 0; i < 3; i++)
             layer_stop(impact->handle[i], snd_layer_impact(impact, i), 0);
-        pp_snd_free(NAT_AT(impact_snd_handle, slot));
+        snd_free(NAT_AT(impact_snd_handle, slot));
         NAT_AT(impact_snd_handle, slot) = -1;
         NAT_AT(impact_scrape_state, slot) = 0;
         NAT_AT(impact_scrape_timers, slot).scrape_time = 0.0f;
-        pp_snd_free(NAT_AT(horn_handle, slot));
+        snd_free(NAT_AT(horn_handle, slot));
         NAT_AT(horn_handle, slot) = -1;
-        pp_snd_free(NAT_AT(bog_sound_handle, slot));
+        snd_free(NAT_AT(bog_sound_handle, slot));
         NAT_AT(bog_sound_handle, slot) = -1;
     }
 }

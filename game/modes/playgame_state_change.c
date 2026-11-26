@@ -43,7 +43,7 @@ s32 pp_font_size_set(s32 sel);
 void pp_frame_submit_and_poll_inputs(void);
 void *heap_alloc_at(void *at, u32 size);
 u32 pp_heap_block_size(const void *payload);
-void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
+void heap_block_use_count_adjust(void *payload, s32 decrement);
 void heap_free(void *payload, s32 tag);
 void player_cleanup_slots(void);
 void pp_player_mode_set(s32 player, s32 value);
@@ -85,7 +85,7 @@ static void load_overlay(u32 clear_start, u32 clear_end, s8 *loaded, u32 rom)
     if (*loaded != 0)
         return;
     reserved = heap_alloc_at(region, (s32)OVERLAY_BYTES);
-    pp_heap_block_use_count_adjust(reserved, 0);
+    heap_block_use_count_adjust(reserved, 0);
     bsp_inflate(rom, region, 1);
     pp_shim_bzero(clear_start, (s32)(clear_end - clear_start));
     *loaded = 1;

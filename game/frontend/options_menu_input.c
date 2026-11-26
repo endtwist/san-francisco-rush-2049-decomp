@@ -16,13 +16,13 @@ void pp_lang_update(void);
 void pp_options_menu_leave(void);
 void pp_options_menu_anim(void);
 void pp_options_menu_setup(void);
-void pp_menu_input_sound_updown(s32 arg0);
+void menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_pause_panel_setup(s32 kind);
 
 #define MODE_ATTRACT_MASK 0x7C03FFFEu   /* the game states that run the options menu from the attract demo */
 
-void pp_menu_input_sound_leftright(s32 input);   /* audio/menu_input_sound_leftright.c */
+void menu_input_sound_leftright(s32 input);   /* audio/menu_input_sound_leftright.c */
 void pp_options_title_box_place(void);           /* options_title_box_place.c */
 
 /* the option byte that row `row` (2..13) flips on left or right */
@@ -66,7 +66,7 @@ void pp_options_menu_input(void)
         pp_menu_input_sound_play(held);
         options_exit_request = 2;
     } else if (pressed & 0x400) {
-        pp_menu_input_sound_updown(pressed);
+        menu_input_sound_updown(pressed);
         v = options_cursor;
         do {
             v = (s16)(v - 1);
@@ -76,7 +76,7 @@ void pp_options_menu_input(void)
         } while (options_menu_rows[nat_idx(v, 14)].enabled == 0);
         options_cursor = (s16)v;
     } else if (pressed & 0x800) {
-        pp_menu_input_sound_updown(pressed);
+        menu_input_sound_updown(pressed);
         v = options_cursor;
         do {
             v = (s16)(v + 1);
@@ -109,7 +109,7 @@ void pp_options_menu_input(void)
         s32 dir = (held & 0x1000) ? -1 : 1;
         u32 row;
 
-        pp_menu_input_sound_leftright((s32)held);
+        menu_input_sound_leftright((s32)held);
         row = (u16)options_cursor;
         if (row == 0) {
             s32 x;

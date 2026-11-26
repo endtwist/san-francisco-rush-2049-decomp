@@ -9,7 +9,7 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-void pp_snd_free(s32 h);
+void snd_free(s32 h);
 
 void pp_impact_state_reset(s16 slot);
 
@@ -24,7 +24,7 @@ void pp_impact_state_reset(s16 slot)
         point->force = 0.0f;
         point->timestamp = 0.0f;
     }
-    pp_snd_free(NAT_AT(impact_snd_handle, slot));
+    snd_free(NAT_AT(impact_snd_handle, slot));
     NAT_AT(impact_snd_handle, slot) = -1;
     NAT_AT(impact_scrape_state, slot) = 0;
     NAT_AT(impact_scrape_timers, slot).scrape_time = 0.0f;

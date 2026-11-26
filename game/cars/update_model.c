@@ -23,13 +23,13 @@
 void pp_update_model(s32 index);
 void crash_wreck_timer(s32 index);
 void pp_check_if_finished_resurrecting(Car *car);
-void pp_car_sound_reset(s16 arg0);
+void car_sound_reset(s16 arg0);
 void race_car_reset(s32 action_w, s32 index_w);
 void update_resurrecting_car(Car *m);
 void sym(Car *car);
 void ai_drive(Car *car);
 void race_car_snapshot(s32 car_index, s32 unused);
-void pp_car_sound_update(Car *model);
+void car_sound_update(Car *model);
 
 /* the bits of a float */
 static s32 f32_bits(f32 f)
@@ -116,7 +116,7 @@ void pp_update_model(s32 index)
     crash_wreck_timer((s16)i);
     pp_check_if_finished_resurrecting(car);
     if (rec->clear == 2 && rec->pl_excluded <= 0) {
-        pp_car_sound_reset((s16)i);
+        car_sound_reset((s16)i);
         race_car_reset(2, (s16)i);
     } else if (car->enabled != 0 && rec->pl_excluded >= 2) {
         car->enabled = 0;
@@ -144,7 +144,7 @@ void pp_update_model(s32 index)
         race_car_snapshot(i, f32_bits(car->clock));
     }
     if (game_mode != 2 || car->slot == 0)
-        pp_car_sound_update(car);
+        car_sound_update(car);
     if (car->enabled != 0) {
         car->flags = car->flags | 112;
     } else {

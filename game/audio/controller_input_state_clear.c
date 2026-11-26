@@ -10,7 +10,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_lock_ids.h"
 
-void pp_controller_input_state_clear(void)
+void controller_input_state_clear(void)
 {
     s32 i;
 

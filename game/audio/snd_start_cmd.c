@@ -19,7 +19,7 @@
 #include <string.h>
 SndCmdSlot * pp_snd_cmd_alloc(void);
 
-u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z)
+u32 snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z)
 {
     SndCmdSlot *object;
     SndNode *node;

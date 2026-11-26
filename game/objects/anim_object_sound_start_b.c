@@ -12,11 +12,11 @@
  */
 #include "native/nat_bounds.h"
 #include "native/nat_level_obj.h"
-s32 pp_voice_is_playing(s32 h);
+s32 voice_is_playing(s32 h);
 
 void pp_anim_object_sound_start_b(LevelObject *o);
-s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
-void pp_voice_release(s32 h);
+s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
+void voice_release(s32 h);
 
 /* camera_track_entry (a C helper of the ROM, no address): starts the positioned voice of track `id` at the object's position, or gives
  * -1 when sound is off or the track is -1. */
@@ -26,15 +26,15 @@ static s32 camera_track_entry(LevelObject *o, f32 volume, s32 id, s32 value)
         return -1;
     if (id == -1)
         return -1;
-    return pp_voice_play_3d(o->pos, 0, volume, 0.0f, 1.0f, 0.0f, (u32)id, 0, (u32)value, 128);
+    return voice_play_3d(o->pos, 0, volume, 0.0f, 1.0f, 0.0f, (u32)id, 0, (u32)value, 128);
 }
 
 void pp_anim_object_sound_start_b(LevelObject *o)
 {
     ObjectModel *m;
 
-    if (o->state != 2 && (o->state != 0 || pp_voice_is_playing(o->handle) == 0)) {
-        pp_voice_release(o->handle);
+    if (o->state != 2 && (o->state != 0 || voice_is_playing(o->handle) == 0)) {
+        voice_release(o->handle);
         m = &NAT_AT(object_models, o->model);
         if (m->trackB != -1)
             o->handle = camera_track_entry(o, m->voice_volume, m->trackB, m->voice_value);

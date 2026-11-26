@@ -14,7 +14,7 @@
 SndNode *pp_snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
 SndCmdSlot *pp_snd_cmd_alloc(void);                /* audio/snd_cmd_alloc.c */
 
-void pp_snd_free(s32 h)
+void snd_free(s32 h)
 {
     SndCmdSlot *m = NULL;
     SndNode *node;

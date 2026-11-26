@@ -40,7 +40,7 @@
 #include "native/nat_track_b6.h"
 #include "native/nat_track_u6.h"
 #include "track_blob.h"
-void pp_gate_cross_indices_update(s16 mode);
+void gate_cross_indices_update(s16 mode);
 void road_graph_link_build(RoadView *road, const RoadPoint *route);    /* physics/road_graph_link_build.c */
 void track_bounds_compute(void);                                       /* track/track_bounds_compute.c: reads the road tables itself */
 
@@ -373,7 +373,7 @@ void pp_road_data_load(void)
 
     if (no_hud != 0) {
         gate_path_lengths_compute();
-        pp_gate_cross_indices_update(-1);
+        gate_cross_indices_update(-1);
         road_links_build();
         track_bounds_update();
         gate_path_lengths_compute();
@@ -391,7 +391,7 @@ void pp_road_data_load(void)
     sections = blob + 16 + (u32)road_graph.branch_count * BRANCH_RECORD;
     track_state_block.vertex_count = track_blob_u16(sections);
     road_tables_decode(blob + 16, sections + 2);
-    pp_gate_cross_indices_update(-1);
+    gate_cross_indices_update(-1);
     road_links_build();
     track_bounds_update();
     gate_path_lengths_compute();

@@ -41,7 +41,7 @@ static void resource_set_object(s16 index, u16 object)
     NAT_AT(models, index).id = object;
 }
 
-void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
+void car_model_appearance_set(s16 player, u8 mode, s32 apply)
 {
     CarData *model = &NAT_AT(game_car, player);
     Car *car = &NAT_AT(cars, player);

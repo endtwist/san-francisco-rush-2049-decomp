@@ -18,7 +18,7 @@
 #include "native/types.h"
 #include "native/nat_list.h"
 u32 pp_heap_alloc(Heap *heap, u32 size);
-void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
+void heap_block_use_count_adjust(void *payload, s32 decrement);
 
 NAT_LIST_CHECK(snd_listener_free_list_t, head, tail);
 
@@ -44,7 +44,7 @@ void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s3
         block = (u32)pp_heap_alloc(NULL, (s32)((u32)snd_buffers.listener_count * LISTENER_SIZE));
         listener = (ListenerNode *)nat_obj_new(NAT_SID_ListenerNode, block);
         snd_buffers.listener = listener;
-        pp_heap_block_use_count_adjust(nat_map_host(block), 0);
+        heap_block_use_count_adjust(nat_map_host(block), 0);
         for (i = 0; i < snd_buffers.listener_count; i++) {
             ListenerNode *rec = i == 0 ? listener : (ListenerNode *)nat_obj_new(NAT_SID_ListenerNode, block + (u32)i * LISTENER_SIZE);
 
@@ -56,7 +56,7 @@ void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s3
         block = (u32)pp_heap_alloc(NULL, (s32)((u32)snd_buffers.voice_manager_count * VOICE_SIZE));
         voice = (VoiceEntity *)nat_obj_new(NAT_SID_VoiceEntity, block);
         snd_buffers.voice_manager = voice;
-        pp_heap_block_use_count_adjust(nat_map_host(block), 0);
+        heap_block_use_count_adjust(nat_map_host(block), 0);
         for (i = 0; i < snd_buffers.voice_manager_count; i++) {
             VoiceEntity *rec = i == 0 ? voice : (VoiceEntity *)nat_obj_new(NAT_SID_VoiceEntity, block + (u32)i * VOICE_SIZE);
 

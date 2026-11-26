@@ -25,7 +25,7 @@ s32 pp_voice_is_active(s32 id);
 void pp_snd_node_free(SndNode *effect);
 void pp_snd_node_requeue_state3(SndNode *n);   /* audio/snd_node_requeue_state3.c */
 s32 pp_snd_priority_calc(SndNode *record);
-void pp_sound_emitters_spatialize(void);
+void sound_emitters_spatialize(void);
 void pp_sound_emitter_schedule(void);
 void pp_voices_update(void);
 typedef void (*TreeWalkFn)(SndPriorityNode *node, s32 index);
@@ -46,7 +46,7 @@ static void sound_tree_insert(SndNode *effect)
 
 /* One frame of the sound manager: rebuilds the priority tree from the playing and waiting sounds, ranks it (snd_voice_rank_apply queues the
  * stop and start commands), sends the queued commands and updates the voices. */
-void pp_sound_frame_update(void)
+void sound_frame_update(void)
 {
     SndNode *effect;
     SndNode *next;
@@ -54,7 +54,7 @@ void pp_sound_frame_update(void)
     s32 rank;
 
     if (snd_manager.running) {
-        pp_sound_emitters_spatialize();
+        sound_emitters_spatialize();
         pp_sound_emitter_schedule();
         nat_snd_lock_take();
         priority_tree.root = NULL;

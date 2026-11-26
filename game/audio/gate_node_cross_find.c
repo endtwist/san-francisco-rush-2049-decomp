@@ -27,7 +27,7 @@ static const RoadPoint *road_point_at(const RoadBranch *branch, s32 index)
     return &branch->pts[index];
 }
 
-s32 pp_gate_node_cross_find(s16 who, s16 route)
+s32 gate_node_cross_find(s16 who, s16 route)
 {
     s16 i;
     s16 prev = 0;

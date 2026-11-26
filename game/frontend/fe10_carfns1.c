@@ -35,7 +35,7 @@ void RemoveBlit(Blit *blit);
 void pp_view_frame_quads_free(void);
 void viewport_fullscreen_set(void);
 void pp_scene_reset(void);
-void pp_snd_free(s32 h);
+void snd_free(s32 h);
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
 s32 pp_ghost_slot_bind_back_select(PakEntrySlot *h);
 void pp_ghost_entry_images_release(PakEntrySlot *h);
@@ -177,7 +177,7 @@ void fe_car_leave(void)
     viewport_fullscreen_set();
     pp_scene_reset();
     for (p = 0; p < num_humans; p++)
-        pp_snd_free(car_part_sound[p]);
+        snd_free(car_part_sound[p]);
     car_select_open = 0;
 }
 
