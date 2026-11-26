@@ -26,8 +26,8 @@
  *   --pak P:KIND[:FILE]  put an accessory into controller P (1..4) at power-on: none | mem (Controller
  *                        Pak; FILE = its 32 KB image, created blank when missing; no FILE: in memory) | rumble
  *   --pak-env            the session's "#env M64COV_PADS=c:kind,..." line (the emulator's pak setup) sets them
- *   either one turns on the session command "pak P none|mem|rumble" (hot-plug; P 0..3 as in the emulator
- *   sessions; "mem" puts the same pak back). Lines: "PAKSET field=.. port=.. kind=..", "RUMBLE field=..
+ *   either one turns on the session command "pak P none|mem|rumble|blank" (hot-plug; P 0..3 as in the emulator
+ *   sessions; "mem" puts the same pak back; "blank" an unformatted Controller Pak, every byte 0). Lines: "PAKSET field=.. port=.. kind=..", "RUMBLE field=..
  *   port=.. on=..", at the end "PAK port=.. kind=.. reads=.. writes=.."; --pak-dump writes the image.
  * script lines (later lines win from their field on; '#' comments):
  *   FIELD BUTTONS_HEX [STICK_X STICK_Y] [HOLD] [PAD]   pad PAD (0..3, default 0 = pad 1) from FIELD on
@@ -189,6 +189,21 @@ static int pak_kind_of(const char *s)
     return BOOT_PAK_NONE;
 }
 static const char *pak_kind_name(int k) { return k == BOOT_PAK_MEM ? "mem" : k == BOOT_PAK_RUMBLE ? "rumble" : "none"; }
+/* `pak P blank` of a session: a 32 KB image of zeros in a file of its own ($TMPDIR, made again each time), which the pak loads as it is (boot_pak.c
+ * load_or_create formats only a file of another size) */
+static const char *blank_pak_file(int port)
+{
+    static char path[4][512];
+    const char *t = getenv("TMPDIR");
+    static u8 zero[32768];
+    FILE *f;
+    snprintf(path[port], sizeof path[port], "%s/rush-blank-pak-%d-%d.mpk", t && *t ? t : "/tmp", (int)getpid(), port);
+    f = fopen(path[port], "wb");
+    if (!f) return NULL;
+    fwrite(zero, 1, sizeof zero, f);
+    fclose(f);
+    return path[port];
+}
 
 static int is_other(u32 a) { for (int i = 0; i < g_nother; i++) if (g_other[i] == a) return 1; return 0; }
 static void load_other(const char *p)
@@ -318,8 +333,13 @@ static void sess_step(u32 field)
         else if (!strcmp(cmd, "quit")) { g_squit = 1; return; }
         else if (!strcmp(cmd, "pak") && g_pak_on) {
             int port = atoi(a) & 3, k = pak_kind_of(b);
-            boot_pak_insert(port, k, k == BOOT_PAK_MEM ? g_pak_file[port] : NULL);
-            out("PAKSET field=%u port=%d kind=%s\n", field, port + 1, pak_kind_name(k));
+            if (!strcmp(b, "blank")) {      /* an unformatted Controller Pak (every byte 0: no ID, no file system), as a pak the player never formatted */
+                boot_pak_insert(port, BOOT_PAK_MEM, blank_pak_file(port));
+                out("PAKSET field=%u port=%d kind=blank\n", field, port + 1);
+            } else {
+                boot_pak_insert(port, k, k == BOOT_PAK_MEM ? g_pak_file[port] : NULL);
+                out("PAKSET field=%u port=%d kind=%s\n", field, port + 1, pak_kind_name(k));
+            }
         }
         else if (!strcmp(cmd, "shot") || !strcmp(cmd, "dump") || !strcmp(cmd, "pak") || !strcmp(cmd, "present")) {}
         else out("WAIT %s field=%u UNKNOWN line=%d: %s", g_name, field, g_spc, l);

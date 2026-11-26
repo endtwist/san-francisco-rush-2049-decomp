@@ -1195,6 +1195,7 @@ def _ref_tree_locked(a):
         os.symlink(os.path.join(ROOT, 'tools'), os.path.join(d, 'tools'))
         import gram
         gram.base_tools(full, d)
+        add_recorder_patches(d, runner=True)
         open(stamp, 'w').write(want)
     runner_callrec(os.path.join(d, 'tools/playable/run'))
     lf.close()
@@ -1247,8 +1248,16 @@ def recorder_patches_id():
     return 'recorder patches: %s\n' % ' '.join('%s:%s' % (os.path.basename(f), hashlib.sha256(open(f, 'rb').read()).hexdigest()[:12]) for f in recorder_patches())
 
 
-def add_recorder_patches(d):
+def recorder_patch_is_runner(f):
+    """a recorder patch of the reference's runner (tools/playable/run.c: a session command the recording needs, e.g. `pak P blank`): it applies to the
+    stand-in root's own copy of run.c, which exists once gram.base_tools has made it"""
+    return any(l.startswith('+++ b/tools/') for l in open(f, errors='replace'))
+
+
+def add_recorder_patches(d, runner=False):
     for f in recorder_patches():
+        if recorder_patch_is_runner(f) != runner:
+            continue
         r = subprocess.run(['patch', '-p1', '--no-backup-if-mismatch', '-s', '-i', f], text=True, cwd=d, capture_output=True)
         if r.returncode:
             die('applying recorder patch %s to the reference tree failed:\n%s' % (f, (r.stdout + r.stderr)[-1500:]))
