@@ -5,6 +5,7 @@
  * offset 0, so the generated entry would pass a token).
  */
 #include "native/nat_thunk.h"
+#include "car_address.h"
 
 void pp_car_visuals_update(CarSlot *v, s16 op);
 

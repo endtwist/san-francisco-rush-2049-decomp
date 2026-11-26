@@ -5,6 +5,7 @@
  */
 #include "native/nat.h"
 #include "render/car_native.h"
+#include "car_address.h"
 
 void pp_car_draw_cb(CarSlot *ent, s16 alive);
 

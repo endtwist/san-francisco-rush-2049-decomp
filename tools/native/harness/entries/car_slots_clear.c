@@ -4,6 +4,7 @@
  * The argument is the address of a car record; the native function takes the car's index.
  */
 #include "native/nat_thunk.h"
+#include "car_address.h"
 
 void car_slots_clear(s32 car);
 

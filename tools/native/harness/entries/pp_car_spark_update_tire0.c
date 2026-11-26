@@ -5,6 +5,7 @@
  */
 #include "native/nat.h"
 #include "render/car_native.h"
+#include "car_address.h"
 
 void pp_car_spark_update_tire0(CarSlot *slot, s16 enable);
 

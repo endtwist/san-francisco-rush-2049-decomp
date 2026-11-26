@@ -5,6 +5,7 @@
  */
 #include "native/nat.h"
 #include "render/car_native.h"
+#include "car_address.h"
 
 void car_shadow_quad_update(CarSlot *v, s16 op);
 
