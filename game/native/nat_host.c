@@ -228,6 +228,8 @@ int32_t nat_lzss_decompress(const uint8_t *src, size_t srclen, uint8_t *dst, siz
 
 /* the harness hook of nat_stage.h (tools/native/harness/dc_main.c sets it; the game leaves it 0) */
 void (*nat_stage_hook)(unsigned n64, unsigned words) = 0;
+/* nat_stage.h NAT_HARNESS(): 1 while diffcheck replays a recorded call log (tools/native/harness/dc_main.c sets it); the game leaves it 0 */
+int nat_harness_replay = 0;
 
 /* the sound command lock (the one-token queue every sound call takes around its work on the sound lists and command pool) */
 void (*nat_snd_lock_given_hook)(void) = 0;
