@@ -17,7 +17,7 @@
  *
  * Native: the screen's rows are records_rows (ScreenRow: the row kind, the scene node, the tilt angle, the node's matrix and position, the alpha), the row flags are
  * records_row_enabled / records_row_visible and records_totals_enabled / records_totals_visible, the note list is the pak list (ghost_refs_a is its head; a note is a
- * PakNoteHandle), and every constant the screen reads from the overlay's data is a named global of the model (records_*). The scene-node, matrix, sound and text callees are
+ * ProfileRef, its ProfileSlot holds the links, the note handle and the profile's data), and every constant the screen reads from the overlay's data is a named global of the model (records_*). The scene-node, matrix, sound and text callees are
  * called directly, as are the profile and pak callees (profile_load, profile_progress_erase, stats_totals_accumulate, records_merge_player, pak_note_image_release),
  * the box and multi-blit creation (ui_box_create, NewMultiBlit) and scene_node_create (through sign_extend_call). The colour words and the texture-id out words are locals.
  */
@@ -235,27 +235,23 @@ static void node_show(s32 node, int on)
         scene_node_hide(node, 1, 15);
 }
 
-/* a note node of the pak list; the list head is ghost_refs_a (first / last) */
-static PakNoteHandle *note_first(void) { return (PakNoteHandle *)ghost_refs_a.first; }
-static PakNoteHandle *note_last(void) { return (PakNoteHandle *)ghost_refs_a.last; }
-static PakNoteHandle *note_selected(void) { return (PakNoteHandle *)note; }
-static void note_select(PakNoteHandle *n) { note = n; }
+/* a node of the player list (the list head is ghost_refs_a: first / last): a ProfileRef, whose slot holds the links (link, left), the note handle and the
+ * profile's data (ghost_note_create_port puts them there) */
+static ProfileRef *note_first(void) { return (ProfileRef *)ghost_refs_a.first; }
+static ProfileRef *note_last(void) { return (ProfileRef *)ghost_refs_a.last; }
+static ProfileRef *note_selected(void) { return (ProfileRef *)note; }
+static void note_select(ProfileRef *n) { note = n; }
 
-/* the controller (pak port) a note node belongs to */
-static s32 note_port(const PakNoteHandle *n)
-{
-    const PakNoteHandle *file = (const PakNoteHandle *)nat_map_host(n->note->func);
-
-    return file->note->port;
-}
-/* the neighbour of a note in the list: previous (backwards) or next */
-static PakNoteHandle *note_link(const PakNoteHandle *n, int backwards) { return backwards ? n->note->prev : n->note->next; }
+/* the controller (pak port) a node's note is on */
+static s32 note_port(const ProfileRef *n) { return n->slot->note->note->port; }
+/* the neighbour of a node in the list: previous (backwards) or next */
+static ProfileRef *note_link(const ProfileRef *n, int backwards) { return backwards ? n->slot->left : n->slot->link; }
 
 /* the selected note steps along the list to the next node of the shown controller; returns the node (0: none) */
-static PakNoteHandle *walk(int backwards)
+static ProfileRef *walk(int backwards)
 {
-    PakNoteHandle *selected = note_selected();
-    PakNoteHandle *t;
+    ProfileRef *selected = note_selected();
+    ProfileRef *t;
 
     if (selected == NULL)
         return NULL;
@@ -270,9 +266,9 @@ static PakNoteHandle *walk(int backwards)
     }
 }
 /* none found: from the list end (last for backwards, first otherwise) */
-static PakNoteHandle *walk_wrap(int from_last, int backwards)
+static ProfileRef *walk_wrap(int from_last, int backwards)
 {
-    PakNoteHandle *t = from_last ? note_last() : note_first();
+    ProfileRef *t = from_last ? note_last() : note_first();
 
     note_select(t);
     if (t == NULL)
@@ -382,7 +378,7 @@ void fe_rec_pak_counts(void)
 
     for (port = 0; port != 4; port++) {
         u32 *count = &NAT_AT(pak_port_notes, port).port_note_count;
-        const PakNoteHandle *n;
+        const ProfileRef *n;
 
         if (NAT_AT(pads, port).connected == 0) {
             *count = (u32)-4;
@@ -401,7 +397,7 @@ void fe_rec_pak_counts(void)
             continue;
         }
         *count = 0;
-        for (n = note_first(); n != NULL; n = n->note->next) {
+        for (n = note_first(); n != NULL; n = n->slot->link) {
             if (port == note_port(n))
                 *count = *count + 1;
         }
@@ -697,10 +693,10 @@ void fe_rec_records_input(void)
             }
             if (dlg_a == 1) {
                 if (dlg_b == 1) {
-                    PakNoteHandle *selected = note_selected();
+                    ProfileRef *selected = note_selected();
 
                     if (selected != NULL) {
-                        if (pp_profile_progress_erase((ProfileRef *)(selected)) != 0)
+                        if (pp_profile_progress_erase(selected) != 0)
                             dlg_c = 1;
                     } else {
                         s32 i;
@@ -714,10 +710,10 @@ void fe_rec_records_input(void)
                 return;
             }
             {
-                PakNoteHandle *selected = note_selected();
+                ProfileRef *selected = note_selected();
 
                 if (selected != NULL)
-                    pp_text_strcpy(records_dialog_text, &selected->note->name[2]);
+                    pp_text_strcpy(records_dialog_text, selected->slot->name);
                 else
                     pp_text_strcpy(records_dialog_text, nat_str_entry(lang_text.strs, 0x2C4));
             }
@@ -730,12 +726,12 @@ void fe_rec_records_input(void)
             return;
         pp_menu_input_sound_play((s32)edge);
         {
-            PakNoteHandle *selected = note_selected();
+            ProfileRef *selected = note_selected();
 
             if (selected != NULL) {
-                if (pp_profile_load((ProfileRef *)(selected)) == 0)
+                if (pp_profile_load(selected) == 0)
                     return;
-                pp_pak_file_active_set((PakNoteHandle *)nat_map_host(note_selected()->note->func), 1);
+                pp_pak_file_active_set(note_selected()->slot->note, 1);
                 fe_rec_page(1);
                 return;
             }
@@ -743,21 +739,21 @@ void fe_rec_records_input(void)
         records_tables_clear();
         {
             s32 i;
-            PakNoteHandle *n;
+            ProfileRef *n;
 
             for (i = 0; i != 4; i++) {
                 stats_totals_accumulate((const ProfileRef *)(&default_car[i]));
                 pp_records_merge_player((const ProfileRef *)(&default_car[i]));
             }
-            for (n = note_first(); n != NULL; n = n->note->next) {
-                if (n->note->image != 0) {
-                    stats_totals_accumulate((const ProfileRef *)(n));
-                    pp_records_merge_player((const ProfileRef *)(n));
+            for (n = note_first(); n != NULL; n = n->slot->link) {
+                if (n->slot->next != NULL) {           /* the profile's data is loaded */
+                    stats_totals_accumulate(n);
+                    pp_records_merge_player(n);
                 } else {
-                    if (pp_profile_load((ProfileRef *)(n)) == 0)
+                    if (pp_profile_load(n) == 0)
                         return;
-                    stats_totals_accumulate((const ProfileRef *)(n));
-                    pp_records_merge_player((const ProfileRef *)(n));
+                    stats_totals_accumulate(n);
+                    pp_records_merge_player(n);
                     pp_pak_note_image_release((PakImageObj *)(n));
                 }
             }
@@ -814,7 +810,7 @@ void fe_rec_screen(void)
             s32 dir = step_dir(repeat);
 
             if (dir != 0) {
-                PakNoteHandle *selected;
+                ProfileRef *selected;
                 s32 value;
                 s32 lim;
 
@@ -920,7 +916,7 @@ void fe_rec_screen(void)
             pp_menu_input_sound_play((s32)edge);
             fe_rec_page(0);
             if (note_selected() != NULL) {
-                pp_pak_file_active_set((PakNoteHandle *)nat_map_host(note_selected()->note->func), 0);
+                pp_pak_file_active_set(note_selected()->slot->note, 0);
                 pp_pak_note_image_release((PakImageObj *)(note_selected()));
             }
         }
