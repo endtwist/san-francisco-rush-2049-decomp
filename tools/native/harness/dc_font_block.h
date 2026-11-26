@@ -10,6 +10,7 @@
  * the case holds of the block equals (at least one word); each word of the block the case does not hold is then taken from it. A word the case holds keeps
  * its recorded value, and a word the case does not hold is no change of the call.
  *
+ * Every other resource slot that holds a font (its type byte 38..53) gets its block from that font's file the same way.
  * Used by the identity module (the reference run of a perturbed variant) and by the native module alike, so both sides see the same block.
  */
 #ifndef DC_FONT_BLOCK_H
@@ -54,27 +55,23 @@ static inline int dc_font_file_fits(const u8 *file, u32 size, u32 addr, const u3
     return held > 0;
 }
 
-static inline void dc_font_block_complete(u8 *rdram, const u32 *w, u32 n)
+/* completes the block at addr from the font file `id` (38..53), or, for id -1, from the font file that every held word of the block equals (at least one);
+ * 1 when a file was used */
+static inline int dc_font_block_fill(u8 *rdram, const u32 *w, u32 n, u32 addr, int id)
 {
     const char *root = getenv("RUSH_RESOURCES");
-    u32 slot, handle, addr;
+    int lo = id < 0 ? 38 : id, hi = id < 0 ? 53 : id;
 
-    if (!root || !dc_word_held(w, n, DC_TEXT_FONT_SLOT)) return;
-    slot = dc_img_word(rdram, DC_TEXT_FONT_SLOT);
-    if (slot >= 64u) return;
-    if (!dc_word_held(w, n, DC_RES_SLOTS + slot * DC_RES_SLOT_SIZE + 12u)) return;
-    handle = dc_img_word(rdram, DC_RES_SLOTS + slot * DC_RES_SLOT_SIZE + 12u);
-    if (handle < 0x80000000u || handle >= 0x80800000u || !dc_word_held(w, n, handle)) return;
-    addr = dc_img_word(rdram, handle);
-    if (addr < 0x80000000u || addr >= 0x80800000u) return;
-    for (int id = 38; id <= 53; id++) {
+    if (!root) return 0;
+    for (int k = lo; k <= hi; k++) {
         char pattern[1024];
         glob_t g;
         FILE *f;
         u8 *file;
         u32 size;
+        int used = 0;
 
-        snprintf(pattern, sizeof pattern, "%s/data/res/%03d_*.bin", root, id);
+        snprintf(pattern, sizeof pattern, "%s/data/res/%03d_*.bin", root, k);
         if (glob(pattern, 0, NULL, &g) != 0) continue;
         f = g.gl_pathc == 1 ? fopen(g.gl_pathv[0], "rb") : NULL;
         globfree(&g);
@@ -83,21 +80,72 @@ static inline void dc_font_block_complete(u8 *rdram, const u32 *w, u32 n)
         size = (u32)ftell(f);
         fseek(f, 0, SEEK_SET);
         file = (u8 *)malloc(size + 4);
-        if (file && fread(file, 1, size, f) == size && dc_font_file_fits(file, size & ~3u, addr, w, n)) {
-            for (u32 off = 0; off + 4 <= size && addr + off + 4 <= 0x80800000u; off += 4) {
-                u32 a = addr + off;
-                u8 *b = rdram + (a & 0x1FFFFFFFu);
-
-                if (!dc_word_held(w, n, a)) {
-                    b[0] = file[off]; b[1] = file[off + 1]; b[2] = file[off + 2]; b[3] = file[off + 3];
+        if (file && fread(file, 1, size, f) == size) {
+            int fits = dc_font_file_fits(file, size & ~3u, addr, w, n);
+            /* a named file: every held word must equal it (none held is fine: the slot's type names the resource) */
+            if (id >= 0 && !fits) {
+                fits = 1;
+                for (u32 i = 0; i < n && fits; i++) {
+                    u32 a = 0x80000000u | w[3 * i];
+                    if (a >= addr && a + 4 <= addr + (size & ~3u)) {
+                        const u8 *b = file + (a - addr);
+                        if (w[3 * i + 1] != ((u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3])) fits = 0;
+                    }
                 }
             }
-            free(file);
-            fclose(f);
-            return;
+            if (fits) {
+                for (u32 off = 0; off + 4 <= size && addr + off + 4 <= 0x80800000u; off += 4) {
+                    u32 a = addr + off;
+                    u8 *b = rdram + (a & 0x1FFFFFFFu);
+
+                    if (!dc_word_held(w, n, a)) {
+                        b[0] = file[off]; b[1] = file[off + 1]; b[2] = file[off + 2]; b[3] = file[off + 3];
+                    }
+                }
+                used = 1;
+            }
         }
         free(file);
         fclose(f);
+        if (used) return 1;
+    }
+    return 0;
+}
+
+/* the block a resource slot names: its word at +0x0C is the address of the word that holds the block's address; 0 when the case does not hold the chain */
+static inline u32 dc_font_slot_block(const u8 *rdram, const u32 *w, u32 n, u32 slot)
+{
+    u32 handle, addr;
+
+    if (slot >= 64u || !dc_word_held(w, n, DC_RES_SLOTS + slot * DC_RES_SLOT_SIZE + 12u)) return 0;
+    handle = dc_img_word(rdram, DC_RES_SLOTS + slot * DC_RES_SLOT_SIZE + 12u);
+    if (handle < 0x80000000u || handle >= 0x80800000u || !dc_word_held(w, n, handle)) return 0;
+    addr = dc_img_word(rdram, handle);
+    if (addr < 0x80000000u || addr >= 0x80800000u) return 0;
+    return addr;
+}
+
+/* The current font's block (text.font_slot), from the file its held words equal; then the block of every other slot whose resource type (the byte at +6)
+ * is a font (38..53), from that font's file: a function that selects another font (font_size_set, a HUD clock) reads that block too, and a perturbed
+ * variant can take that path where its seed never did. */
+static inline void dc_font_block_complete(u8 *rdram, const u32 *w, u32 n)
+{
+    u32 cur = 64u;
+
+    if (dc_word_held(w, n, DC_TEXT_FONT_SLOT)) {
+        u32 addr;
+
+        cur = dc_img_word(rdram, DC_TEXT_FONT_SLOT);
+        if ((addr = dc_font_slot_block(rdram, w, n, cur)) != 0) dc_font_block_fill(rdram, w, n, addr, -1);
+    }
+    for (u32 slot = 0; slot < 64u; slot++) {
+        u32 tw = DC_RES_SLOTS + slot * DC_RES_SLOT_SIZE + 4u, addr;
+        int type;
+
+        if (slot == cur || !dc_word_held(w, n, tw)) continue;
+        type = (int)(dc_img_word(rdram, tw) >> 8 & 0xFFu);
+        if (type < 38 || type > 53) continue;
+        if ((addr = dc_font_slot_block(rdram, w, n, slot)) != 0) dc_font_block_fill(rdram, w, n, addr, type);
     }
 }
 
