@@ -110,8 +110,10 @@ void (*dc_export_hook)(u8 *rdram);
  * The input lock and the serial interface lock (Controller Pak, controllers, rumble) are host queues (nat_host.c), not members of the native state; the original kept
  * them as OSMesgQueue records in the image (validCount at +8, first at +0xC, msgCount at +0x10). Both sides must start from and end in the same lock state, so the
  * queue words of a case are mirrored: dc_native_prepare sets the host queue to the entry words the recorded call touched, and dc_native_export writes validCount and
- * first back to the image when the function changed them. */
-typedef struct { u32 n64; OSMesgQueue *(*get)(void); s32 valid, first; int snap; } DcLock;
+ * first back to the image when the function changed them. A lock whose slot buffer is named (buf) mirrors its message slots the same way: the font mutex
+ * (the text display lock, nat_text_lock) is the original's queue 0x801461D0 with its one slot at 0x801461FC (game_late_init: osCreateMesgQueue(0x801461D0,
+ * 0x801461FC, 1)); a give writes the slot (message 0). */
+typedef struct { u32 n64; OSMesgQueue *(*get)(void); u32 buf; s32 valid, first; OSMesg slot[8]; int snap; } DcLock;
 /* the audio task reply queue, which the menu code takes as a lock (sync_acquire_menu): a host queue that the game creates at start-up */
 static OSMesgQueue *dc_audio_reply_queue(void)
 {
@@ -121,7 +123,8 @@ static OSMesgQueue *dc_audio_reply_queue(void)
         nat_queue_create(NAT_Q_AUDIO_REPLY);
     return q;
 }
-static DcLock dc_locks[] = { { 0x801497D0u, nat_si_queue }, { 0x801497A8u, nat_input_lock }, { 0x80152750u, dc_audio_reply_queue }, { 0x80142728u, nat_snd_lock } };
+static DcLock dc_locks[] = { { 0x801497D0u, nat_si_queue }, { 0x801497A8u, nat_input_lock }, { 0x80152750u, dc_audio_reply_queue }, { 0x80142728u, nat_snd_lock },
+                             { 0x801461D0u, nat_text_lock, 0x801461FCu } };
 #define DC_NLOCKS (sizeof dc_locks / sizeof dc_locks[0])
 static void dc_img_wr32(u8 *rdram, u32 n64, u32 v)
 {
@@ -264,6 +267,8 @@ void dc_native_export(u8 *rdram, u8 *scratch)
         q = l->get();
         if (q->validCount != l->valid) dc_img_wr32(rdram, l->n64 + 8, (u32)q->validCount);
         if (q->first != l->first) dc_img_wr32(rdram, l->n64 + 0xC, (u32)q->first);
+        for (s32 m = 0; l->buf && m < q->msgCount && m < 8; m++)
+            if (q->msg[m] != l->slot[m]) dc_img_wr32(rdram, l->buf + 4u * (u32)m, word_of_msg(q->msg[m]));
     }
     export_kernel(rdram);
     if (dc_export_hook) dc_export_hook(rdram);
@@ -305,11 +310,8 @@ void dc_dma_queue_view(void)
     g_dma_queue_viewed = 1;
 }
 
-/* The font lock (the text display lock) is a platform queue of the native game (nat_host.c), not a member of the model: the original's queue words are the
- * image's. When the case touches the count word of the original's queue (it is the one the font lock's take and give recorded), the export writes the count
- * of the platform queue there, so a function that leaves the lock taken (or takes it twice) differs from the recorded exit count. */
+/* The font lock (the text display lock) is one of the host locks above (dc_locks): its count, read index and slot are mirrored from the case's entry words. */
 int dc_case_exit_word(u32 n64, u32 *val);
-#define DC_FONT_LOCK_COUNT 0x801461D8u
 
 static void put_count(u8 *rdram, u32 n64, u32 c)
 {
@@ -323,8 +325,6 @@ void dc_native_export_final(u8 *rdram, u8 *scratch)
     u32 v;
 
     (void)scratch;
-    if (dc_case_exit_word(DC_FONT_LOCK_COUNT, &v))
-        put_count(rdram, DC_FONT_LOCK_COUNT, (u32)nat_text_lock()->validCount);
     if (g_dma_queue_viewed && dc_case_exit_word(DC_DMA_QUEUE + 8, &v))
         put_count(rdram, DC_DMA_QUEUE + 8, (u32)nat_queue(NAT_Q_DMA)->validCount);
 }
@@ -391,9 +391,13 @@ static void prepare_locks(const u32 *w, u32 n)
 
             if (a == ((l->n64 + 8) & 0x1FFFFFFFu)) q->validCount = (s32)v;
             else if (a == ((l->n64 + 0xC) & 0x1FFFFFFFu)) q->first = (s32)v;
+            else if (l->buf && a >= (l->buf & 0x1FFFFFFFu) && a < (l->buf & 0x1FFFFFFFu) + 4u * (u32)q->msgCount && a < (l->buf & 0x1FFFFFFFu) + 32u)
+                q->msg[(a - (l->buf & 0x1FFFFFFFu)) / 4u] = msg_of_word(v);
         }
         l->valid = q->validCount;
         l->first = q->first;
+        for (s32 m = 0; l->buf && m < q->msgCount && m < 8; m++)
+            l->slot[m] = q->msg[m];
         l->snap = 1;
     }
 }
