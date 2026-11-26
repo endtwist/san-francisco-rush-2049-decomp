@@ -371,6 +371,11 @@ static u32 n64_off_in_struct(const NatStruct *s, size_t rem)
 static int cell_n64(const void *p, u32 *n64);       /* a pointer to a cell of a word of the caller's frame (nat_cell) */
 
 static u32 nat_alias_n64(const void *p);
+static int g_peek;
+static u32 g_peek_misses;
+static u32 nat_alias_peek(const void *p);
+void nat_map_peek(int on) { g_peek = on; }
+u32 nat_map_peek_misses(void) { u32 n = g_peek_misses; g_peek_misses = 0; return n; }
 u32 nat_map_n64(const void *p)
 {
     init_tables();
@@ -444,6 +449,7 @@ u32 nat_map_n64(const void *p)
         u32 a = g_hook[i](p);
         if (a != 0xFFFFFFFFu) return a;
     }
+    if (g_peek) return nat_alias_peek(p);
     if (g_live) return nat_alias_n64(p);
     pp_fault("nat_map_n64: pointer is no native object", (u32)(uintptr_t)p);
     return 0;
@@ -1293,6 +1299,14 @@ u32 *nat_cell(u32 n64)
 #define ALIAS_BYTES 0x100u
 static struct { const u8 *host; u32 n64; } g_alias[ALIAS_N];
 static u32 g_alias_next;
+/* peek mode (nat_map_peek): an alias already made answers its address, any other pointer 0 */
+static u32 nat_alias_peek(const void *p)
+{
+    for (u32 i = 0; i < ALIAS_N; i++)
+        if (g_alias[i].host && (const u8 *)p >= g_alias[i].host && (const u8 *)p < g_alias[i].host + ALIAS_BYTES) return g_alias[i].n64 + (u32)((const u8 *)p - g_alias[i].host);
+    g_peek_misses++;
+    return 0;
+}
 static u32 nat_alias_n64(const void *p)
 {
     for (u32 i = 0; i < ALIAS_N; i++)
@@ -1775,7 +1789,8 @@ static const u8 *raw_run_at(u32 pa, u32 *end)
 void nat_mem_read(u32 a, void *dst, u32 n)
 {
     u32 pa = chk_addr(a);
-    if (n && !g_nfor && pa + n <= RDRAM_MAX && !own_range(pa, n)) { memcpy(dst, g_snap + pa, n); return; }
+    /* a range that no member, object or byte-holding foreign run owns is the residue itself (raw_r8 reads exactly these bytes there) */
+    if (n && pa + n <= RDRAM_MAX && !own_range(pa, n) && (!g_nfor || (g_live && !fdata_overlaps(pa, n)))) { memcpy(dst, g_snap + pa, n); return; }
     u32 i = 0;
     u8 *d = dst;
     for (; i < n && ((a + i) & 3); i++) d[i] = nat_mem_r8(a + i);
