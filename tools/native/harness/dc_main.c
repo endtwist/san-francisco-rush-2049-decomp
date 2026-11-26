@@ -523,6 +523,12 @@ int dc_callee_enter(u32 addr)
     return 0;
 }
 void dc_callee_leave(void) { if (g_callee_depth > 0) g_callee_depth--; }
+const u32 *dc_real_callee_words(u32 *n)
+{
+    if (g_callee_depth < 1 || !g_real_kid) { *n = 0; return NULL; }
+    *n = g_real_kid->nchg;
+    return g_real_kid->chg;
+}
 /* the trampoline of a callee that ran, before dc_callee_leave: its integer result. DC_RET_TRACE=1 prints what a real callee the function under test made returned
  * next to what the recording says it returned (a case whose callee log states a result the real callee does not give) */
 void dc_callee_result(u64 ret)

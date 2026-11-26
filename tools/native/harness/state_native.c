@@ -521,7 +521,19 @@ static void pif_patch(u32 phys, u32 v)
     u8 *b = (u8 *)bl_pif_block() + (phys - a);
     b[0] = (u8)(v >> 24); b[1] = (u8)(v >> 16); b[2] = (u8)(v >> 8); b[3] = (u8)v;
 }
-static int dc_si_read_keep(u8 *block) { (void)block; return 1; }
+/* a read of PIF RAM: the PIF's answer is what the recording says the block held after it. Mostly that is a switch event's words (the SI DMA completed while
+ * the thread waited), applied at the wait; when the recorder kept the answer as words of the running callee itself (osContStartReadData after a query, the
+ * first read of a session: the command packed, the SI DMA written and read inside the call, 0x80037AA4.. = 00000000 recorded), those words are the answer
+ * here. The block is the native one (bl_pif_block), so the words go into it as pif_patch puts event words. The PIF clears its status byte (byte 63, which
+ * the pack sets to 1) at every run, as boot_os.c pif_run does: a word the recording does not hold as changed (0x80037ADC 0 -> 1 -> 0 inside the call). */
+static int dc_si_read_keep(u8 *block)
+{
+    u32 n;
+    const u32 *w = dc_real_callee_words(&n);
+    for (u32 i = 0; i < n; i++) pif_patch(w[2 * i], w[2 * i + 1]);
+    block[63] = 0;
+    return 1;
+}
 static void pif_prepare(const u32 *w, u32 n)
 {
     u32 v;
