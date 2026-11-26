@@ -1087,8 +1087,12 @@ def perturb(a, t, tree):
     # DC_REF_REAL_CALLEES=1 (tools/native/targeted/seed_cases.py): the reference runs every callee for real (harness/dc_main.c ref_real_call). The port of
     # every callee the cases log is linked; a run that reports a call with no port linked (`REFREAL-MISSING`: a callee the log does not name, or one a
     # real callee makes) gets that port too, and runs again. A callee with no reference port at all is answered from the seed's log (DC_REF_LOG_ANSWER).
-    real = bool(os.environ.get('DC_REF_REAL_CALLEES'))
+    # `dc-ref-real:` in the header of a target does the same for its perturbed variants: a callee the native code runs for real (a sound command the menu
+    # sounds post through snd_play) reads the words a variant changes, which an answered callee would not read.
+    real = bool(os.environ.get('DC_REF_REAL_CALLEES')) or t.addr in REF_REAL
     calls, logans, env = [], [], dict(os.environ)
+    if real:
+        env['DC_REF_REAL_CALLEES'] = '1'
     if real:
         for x in recorded_callees(files):
             add_real_callee(ridx, x, rtgt, calls, logans, itg + dts)
@@ -1160,6 +1164,7 @@ def add_real_callee(ridx, addr, rtgt, calls, logans, have):
 
 
 HDR = {}
+REF_REAL = set()    # `dc-ref-real:` (dc_headers.tsv): the perturbed variants of the target are made with the callees running for real in the reference too
 UNWRAPPED = {}      # target ROM address -> recorded callee addresses the harness could not wrap (left out of the call comparison)
 _OWN = {}
 
@@ -1645,6 +1650,8 @@ def main():
         die('--src applies to one function')
     for t in targets:
         HDR[t.addr] = hdr_flags(([t.src] if t.src else []) + own_srcs(tree, t.addr) + [os.path.abspath(x) for x in a.src], t.addr)
+        if t.src and 'dc-ref-real:' in header_directives(t.src):
+            REF_REAL.add(t.addr)
     if a.perturb:
         def perturb_safe(t):
             try:
