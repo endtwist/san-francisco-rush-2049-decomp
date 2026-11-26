@@ -691,7 +691,7 @@ static void prepare_locks(const u32 *w, u32 n)
  * on handles). */
 static HandleSlotArray *dc_slot_array(HandleSlotArray *slots)
 {
-    if (slots != NULL && nat_is_token(slots)) slots = (HandleSlotArray *)nat_obj_at(NAT_SID_HandleSlotArray, nat_map_n64(slots));
+    if (slots != NULL && nat_obj_n64(slots) == 0) slots = (HandleSlotArray *)nat_obj_at(NAT_SID_HandleSlotArray, nat_map_n64(slots));   /* a token, or the bytes of a global block over the array */
     return slots;
 }
 static int dc_in_slot_array(u32 v)
@@ -706,20 +706,36 @@ static int dc_in_slot_array(u32 v)
     }
     return 0;
 }
-static void dc_heap_handles_prepare(const u32 *w, u32 n)
+/* the handle tables of heap h as records, and the owners its block headers imported before them read again as slots (a hand entry that takes a heap
+ * calls it too: tools/native/harness/entries/heap_block_find.c) */
+void dc_heap_tables_make(Heap *h)
 {
-    u32 at, magic;
-    Heap *h = NULL;
-    if (entry_word(w, n, NAT_DEFAULT_HEAP_PTR, &at) && at >= 0x80000000u && at < 0x80800000u && entry_word(w, n, at, &magic) && magic == NAT_HEAP_MAGIC)
-        h = nat_heap_default();
-    if (h != NULL) {
-        h->tbl_slots = dc_slot_array(h->tbl_slots);
-        for (HeapHandleTable **t = &h->tbl_next; *t != NULL;) {
-            if (nat_is_token(*t)) *t = (HeapHandleTable *)nat_obj_at(NAT_SID_HeapHandleTable, nat_map_n64(*t));
-            (*t)->slots = dc_slot_array((*t)->slots);
-            t = &(*t)->next;
+    h->tbl_slots = dc_slot_array(h->tbl_slots);
+    for (HeapHandleTable **t = &h->tbl_next; *t != NULL;) {
+        if (nat_obj_n64(*t) == 0) *t = (HeapHandleTable *)nat_obj_at(NAT_SID_HeapHandleTable, nat_map_n64(*t));
+        (*t)->slots = dc_slot_array((*t)->slots);
+        t = &(*t)->next;
+    }
+    for (Block *b = h->first; b != NULL && !nat_is_token(b); b = b->next) {
+        if (b->owner == NULL || nat_obj_n64(b->owner) != 0) continue;
+        u32 v = nat_map_n64(b->owner);
+        for (HeapHandleTable *t = NULL;;) {
+            HandleSlotArray *slots = t ? t->slots : h->tbl_slots;
+            u32 count = (u32)(t ? t->count : h->tbl_count), base = slots ? nat_obj_n64(slots) : 0;
+            if (base && v >= base && v < base + 4u * count) { b->owner = nat_map_host(v); break; }
+            t = t ? t->next : h->tbl_next;
+            if (t == NULL || nat_is_token(t)) break;
         }
     }
+}
+static void dc_heap_handles_prepare(const u32 *w, u32 n)
+{
+    u32 at;
+    Heap *h = NULL;
+    if (entry_word(w, n, NAT_DEFAULT_HEAP_PTR, &at) && at >= 0x80000000u && at < 0x80800000u)   /* the case reads the default heap */
+        h = nat_heap_default();
+    if (h != NULL)
+        dc_heap_tables_make(h);
     /* a slot the case names without the heap header (the function reads the handle's word, not the tables): the slot is a record of its own */
     for (unsigned ri = 0; ri < nat_nroots; ri++) {
         const NatRoot *r = &nat_roots[ri];
@@ -731,7 +747,8 @@ static void dc_heap_handles_prepare(const u32 *w, u32 n)
             for (u32 e = 0; e < r->count; e++)
                 for (u32 k = 0; k < m->count; k++) {
                     void **slot = (void **)((u8 *)r->ptr + (size_t)e * r->native_stride + m->native_off + (size_t)k * sizeof(void *));
-                    if (*slot == NULL || !nat_is_token(*slot)) continue;
+                    int handle_type = m->target == NAT_SID_HandleSlot || m->target == NAT_SID_GhostHandle || m->target == NAT_SID_GhostDataHandle || m->target == NAT_SID_ProfileData;
+                    if (*slot == NULL || *slot == NAT_PTR_NONE || (!nat_is_token(*slot) && (!handle_type || nat_obj_n64(*slot)))) continue;   /* a handle the import put in a global block is made a slot too */
                     if (h != NULL && dc_in_slot_array(nat_map_n64(*slot))) *slot = nat_map_host(nat_map_n64(*slot));
                     else if (m->target == NAT_SID_HandleSlot || m->target == NAT_SID_GhostHandle || m->target == NAT_SID_GhostDataHandle || m->target == NAT_SID_ProfileData)
                         *slot = nat_obj_at(m->target, nat_map_n64(*slot));   /* the slot records of a handle (nat_ghost.h made them so before) */

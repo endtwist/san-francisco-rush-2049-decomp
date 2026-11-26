@@ -77,10 +77,9 @@ HandleSlot *nat_heap_handle_of(const Heap *h, const void *payload)
     HandleSlotArray *slots = h->tbl_slots;
     const HeapHandleTable *next = h->tbl_next;
 
-    while (slots != NULL) {
-        if (count > sizeof(HandleSlotArray) / sizeof(HandleSlot))
-            pp_fault("nat_heap_handle_of: a handle table of more slots than a HandleSlotArray holds", count);
-        if (p >= &slots->slot[0] && p < &slots->slot[0] + count)
+    while (slots != NULL && nat_obj_n64(slots) != 0) {  /* a table whose slots are a record (an imported heap whose tables were not made has none) */
+        u32 held = count < sizeof(HandleSlotArray) / sizeof(HandleSlot) ? count : (u32)(sizeof(HandleSlotArray) / sizeof(HandleSlot));   /* the slots the record holds */
+        if (p >= &slots->slot[0] && p < &slots->slot[0] + held)
             return &slots->slot[p - &slots->slot[0]];
         if (next == NULL)
             break;
