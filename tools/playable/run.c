@@ -344,6 +344,11 @@ static void poll_stubs(u32 field)
 static int on_retrace(void *user, u32 field)
 {
     (void)user;
+    if (getenv("RUN_WATCH")) {
+        static u32 wa[32]; static int wn = -1;
+        if (wn < 0) { char *e = getenv("RUN_WATCH"); wn = 0; while (*e && wn < 32) { wa[wn++] = (u32)strtoul(e, &e, 16); if (*e == ',') e++; } }
+        fprintf(stderr, "WATCH %u", field); for (int k = 0; k < wn; k++) fprintf(stderr, " %08X", pp_ld_u32(wa[k])); fprintf(stderr, "\n");
+    }
     if (g_ramhash || g_ramdump_prefix || g_native_img_on() || g_framedump_on()) ram_gate(field);
     poll_stubs(field);
     u32 st = pp_ld_u32(0x801174B4u), pv = pp_ld_u32(0x801174B8u);
