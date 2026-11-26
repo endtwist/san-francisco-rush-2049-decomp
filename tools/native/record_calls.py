@@ -86,6 +86,8 @@ def main():
         if a.fresh and os.path.isdir(d):
             shutil.rmtree(d)
         os.makedirs(d, exist_ok=True)
+        if os.path.exists(os.path.join(d, 'drops.tsv')):
+            os.unlink(os.path.join(d, 'drops.tsv'))
         e = dict(os.environ, PP_STUB_QUIET='1', PP_CALLREC_DIR=d, PP_CALLREC_MAX=str(a.max), PP_CALLREC_WORDS=str(a.words))
         if fns:
             e['PP_CALLREC_FN'] = fns
@@ -101,6 +103,11 @@ def main():
         for l in open(os.path.join(d, 'run.err')):
             if l.startswith('PP_CALLREC:'):
                 stats = l.strip()[11:]
+        dp = os.path.join(d, 'drops.tsv')       # the calls the recorder dropped (pp_registry.c: function, reason), one line each
+        if os.path.exists(dp):
+            import collections
+            cnt = collections.Counter(tuple(l.split()[:2]) for l in open(dp) if l.strip())
+            stats = (stats + ' ' if stats else '') + 'dropped %d calls: %s' % (sum(cnt.values()), ', '.join('%s %s x%d' % (a, r, n) for (a, r), n in cnt.most_common(12)))
         return name, p.returncode, end, stats, time.time() - t0, len([f for f in os.listdir(d) if f.endswith('.dcc')])
 
     bad = 0

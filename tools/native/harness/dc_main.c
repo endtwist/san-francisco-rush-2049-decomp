@@ -50,9 +50,13 @@ extern char pp_fault_msg[200];
 
 typedef struct { u32 k; u64 bits; } DArg;
 typedef struct { u32 addr, nargs; DArg a[PP_MAXARGS]; u32 ri, ri2, rf; u64 rd; u32 nchg; u32 *chg; u32 nin; u32 *in; } DChild;
+/* a switch event of the recording (a 'DCC2' record: game/runtime/pp_registry.c of the recorder): the words other threads wrote while the call's thread waited
+ * in switch point `ordinal` (1, 2, ...) of direct child `child` (osRecvMesg / osSendMesg / ... or a busy-wait, address `sw`) */
+typedef struct { u32 child, ordinal, sw, n; u32 *w; int applied; } DEvent;
 typedef struct {
     u32 addr, seq, entry_sp, nargs, retk; DArg a[PP_MAXARGS]; u32 ri, ri2, rf; u64 rd;
     u32 nw; u32 *w; u32 nk; DChild *kid; const char *file; int idx; u64 hash;
+    u32 nev; DEvent *ev;
 } DCase;
 
 static DCase *g_cases; static int g_ncases, g_capcases;
@@ -85,7 +89,7 @@ static int load_file(const char *path, u32 want)
     for (;;) {
         u32 hdr[5];
         if (fread(hdr, 4, 5, f) != 5) break;
-        if (hdr[0] != 0x31434344u) { fprintf(stderr, "dc: %s: bad record magic\n", path); fclose(f); return -1; }
+        if (hdr[0] != 0x31434344u && hdr[0] != 0x32434344u) { fprintf(stderr, "dc: %s: bad record magic\n", path); fclose(f); return -1; }
         DCase c; memset(&c, 0, sizeof c);
         c.addr = hdr[1]; c.seq = hdr[2]; c.entry_sp = hdr[3]; c.nargs = hdr[4]; c.file = path; c.idx = idx++;
         u32 sl = 0;
@@ -104,12 +108,23 @@ static int load_file(const char *path, u32 want)
             d->in = malloc((size_t)d->nin * 8 + 4);
             if (fread(d->in, 8, d->nin, f) != d->nin) goto trunc;
         }
+        if (hdr[0] == 0x32434344u) {
+            if (!rd32(f, &c.nev)) goto trunc;
+            c.ev = calloc(c.nev ? c.nev : 1, sizeof *c.ev);
+            for (u32 e = 0; e < c.nev; e++) {
+                DEvent *v = &c.ev[e];
+                if (!rd32(f, &v->child) || !rd32(f, &v->ordinal) || !rd32(f, &v->sw) || !rd32(f, &v->n)) goto trunc;
+                v->w = malloc((size_t)v->n * 8 + 4);
+                if (fread(v->w, 8, v->n, f) != v->n) goto trunc;
+            }
+        }
         if (c.addr != want) continue;      /* (a file holds one function; a mixed file is read anyway) */
         add_consts(&c);
         u64 h = 1469598103934665603ull;
         for (u32 i = 0; i < c.nargs; i++) { h = mix(h, c.a[i].k); h = mix(h, c.a[i].bits); }
         for (u32 i = 0; i < c.nw; i++) { h = mix(h, c.w[3 * i]); h = mix(h, c.w[3 * i + 1]); }
         for (u32 k = 0; k < c.nk; k++) { h = mix(h, c.kid[k].addr); h = mix(h, c.kid[k].ri); for (u32 i = 0; i < c.kid[k].nargs; i++) h = mix(h, c.kid[k].a[i].bits); }
+        for (u32 e = 0; e < c.nev; e++) { h = mix(h, c.ev[e].child); h = mix(h, c.ev[e].ordinal); for (u32 i = 0; i < 2 * c.ev[e].n; i++) h = mix(h, c.ev[e].w[i]); }
         c.hash = h;
         if (g_ncases == g_capcases) { g_capcases = g_capcases ? g_capcases * 2 : 64; g_cases = realloc(g_cases, (size_t)g_capcases * sizeof *g_cases); }
         g_cases[g_ncases++] = c;
@@ -313,6 +328,65 @@ static void apply_patch(const u32 *ph, const u32 *va, int n)
 }
 
 
+/* ---- switch events (a 'DCC2' record) ----------------------------------------------------------------------------------------------------------------
+ * The recording kept the words other threads wrote while the call's thread waited in a switch point (game/runtime/pp_registry.c of the recorder): event
+ * (c, j) belongs to the j-th switch point (osRecvMesg, osSendMesg, osJamMesg, osStartThread, osSetThreadPri, osStopThread, osDestroyThread, osYieldThread,
+ * a busy-wait) inside direct child c. The replay applies them at the same point on both sides: with the child's recorded words when the child is
+ * answered (it does not run), else when the running code passes that switch point (dc_switch_point: the harness's own OS calls and pp_spin; the native
+ * kernel's through nat_switch_hook). An event the run never reaches, or reaches in another switch function, fails the case. */
+static int g_callee_depth;
+static unsigned char *g_ev_done;
+static int g_ev_child = -1;
+static u32 g_ev_ord;
+static void ev_reset(const DCase *c)
+{
+    free(g_ev_done);
+    g_ev_done = calloc(c->nev + 1, 1);
+    g_ev_child = -1; g_ev_ord = 0;
+}
+static void ev_apply(const DCase *c, u32 e)
+{
+    const DEvent *v = &c->ev[e];
+    u32 *ph = malloc(v->n * 4 + 4), *va = malloc(v->n * 4 + 4);
+    u32 np = 0;
+    for (u32 i = 0; i < v->n; i++) if (v->w[2 * i] < GC_RDRAM_SIZE) { ph[np] = v->w[2 * i]; va[np] = v->w[2 * i + 1]; np++; }
+    if (np) apply_patch(ph, va, (int)np);
+    free(ph); free(va);
+    g_ev_done[e] = 1;
+}
+/* every event of direct child k, when the child is answered */
+static void ev_child_answered(u32 k)
+{
+    if (!cur) return;
+    for (u32 e = 0; e < cur->nev; e++) if (cur->ev[e].child == k && !g_ev_done[e]) ev_apply(cur, e);
+}
+static int is_switch_addr(u32 a)
+{
+    return a == 0x80007270u || a == 0x80007440u || a == 0x800075E0u || a == 0x80007080u || a == 0x80008380u || a == 0x8000BD90u || a == 0x8000FBA0u
+        || a == 0x80010110u || a == 0xFFFFFFF0u;
+}
+/* the running code passed switch point `sw` (0xFFFFFFF0: a busy-wait) */
+void dc_switch_point(u32 sw)
+{
+    if (!cur || !cur->nev) return;
+    u32 c;
+    if (g_callee_depth >= 1) c = next_kid ? next_kid - 1 : 0;        /* inside the running direct child */
+    else {                                                            /* a call of the function under test itself: the recorded call of that switch function */
+        c = next_kid;
+        while (c < cur->nk && cur->kid[c].addr != sw) c++;
+        if (c >= cur->nk) c = next_kid ? next_kid - 1 : 0;
+    }
+    if (getenv("DC_SW_TRACE")) fprintf(stderr, "dc: switch point 0x%08X depth %d -> call %u\n", sw, g_callee_depth, c);
+    if ((int)c != g_ev_child) { g_ev_child = (int)c; g_ev_ord = 0; }
+    g_ev_ord++;
+    for (u32 e = 0; e < cur->nev; e++) {
+        if (g_ev_done[e] || cur->ev[e].child != c || cur->ev[e].ordinal != g_ev_ord) continue;
+        if (cur->ev[e].sw != sw) { fail("switch event %u (call %u, switch point %u): made 0x%08X, recorded 0x%08X", e, c, g_ev_ord, sw, cur->ev[e].sw); g_ev_done[e] = 1; return; }
+        ev_apply(cur, e);
+    }
+}
+__attribute__((weak)) void (*nat_switch_hook)(uint32_t sw);       /* the native kernel's switch points (game/native/nat_platform.c) */
+
 /* the trampoline of an answered callee: the recorded result into the saved result registers (integer pair, then the first float register) */
 void dc_stub_result(u64 *iregs, u64 *fregs)
 {
@@ -386,6 +460,7 @@ int dc_callee_enter(u32 addr)
         if (getenv("DC_ANS_TRACE")) { fprintf(stderr, "answer 0x%08X: %u words", addr, np); for (u32 q = 0; q < np && q < 12; q++) fprintf(stderr, " %05X=%08X", ph[q], va[q]); fprintf(stderr, "\n"); }   /* DC_ANS_TRACE=1: what an answered callee applies */
         if (np) apply_patch(ph, va, (int)np);
         free(ph); free(va);
+        ev_child_answered(next_kid - 1);
         if (dc_answer_hook && !dc_native_identity) dc_answer_hook(addr);
         g_answered = d;
         g_answered_ptr = is_answer_ptr(addr);
@@ -495,6 +570,7 @@ static PPRet ref_real_call(u32 addr, const char *sig, const char *label, int n, 
         g_real_depth++; pp_call_nargs = n;
         r = sh->vfn ? sh->vfn(n, sig, args) : pp_run_port(sh->info, args);
         g_real_depth--;
+        if (is_switch_addr(addr)) dc_switch_point(addr);
         if (!g_real_depth) g_real_top = 0;
         return r;
     }
@@ -601,6 +677,7 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
         if (np) apply_patch(ph, va, (int)np);
         free(ph); free(va);
     }
+    ev_child_answered(next_kid - 1);
     r.i = d->ri; r.i2 = d->ri2; memcpy(&r.f, &d->rf, 4); memcpy(&r.d, &d->rd, 8);
     return r;
 }
@@ -671,6 +748,7 @@ static int run_case_f(const DCase *c)
 {
     if (!g_perturb_run && !getenv("DC_NO_CALLEE_READS")) c = case_with_callee_reads(c);
     cur = c; next_kid = 0; g_callee_depth = 0; g_real_depth = 0; g_real_top = 0; nwhy = 0; why[0] = 0; failed = 0;
+    ev_reset(c);
     memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
     for (u32 i = 0; i < c->nw; i++) poke_word(gc_rdram, pp_scratch, c->w[3 * i], c->w[3 * i + 1]);
@@ -743,6 +821,7 @@ static int run_case_f(const DCase *c)
         if (t != c->rd) fail("return double bits 0x%016llX, recorded 0x%016llX", (unsigned long long)t, (unsigned long long)c->rd);
     }
     if (next_kid != c->nk) fail("made %u of %u recorded calls", next_kid, c->nk);
+    for (u32 e = 0; e < c->nev; e++) if (!g_ev_done[e]) { fail("switch event %u (call %u, switch point %u, 0x%08X) not reached", e, c->ev[e].child, c->ev[e].ordinal, c->ev[e].sw); break; }
     /* touched words at their exit values */
     int shown = 0;
     for (u32 i = 0; i < c->nw; i++) {
@@ -920,7 +999,7 @@ static int record_touches_low(const char *rf, const DCase *seed)
     FILE *f = fopen(rf, "rb");
     if (!f) return 0;
     u32 hdr[5], retk, sl, nw, i2, fb; u64 d; int low = 0;
-    if (fread(hdr, 4, 5, f) == 5 && hdr[0] == 0x31434344u && rd32(f, &retk) && rd32(f, &sl) && sl <= 256 && !fseek(f, (long)((sl + 3) & ~3u), SEEK_CUR)) {
+    if (fread(hdr, 4, 5, f) == 5 && (hdr[0] == 0x31434344u || hdr[0] == 0x32434344u) && rd32(f, &retk) && rd32(f, &sl) && sl <= 256 && !fseek(f, (long)((sl + 3) & ~3u), SEEK_CUR)) {
         DArg a[PP_MAXARGS];
         if (read_args(f, a, hdr[4]) && read_ret(f, &i2, &i2, &fb, &d) && rd32(f, &nw)) {
             for (u32 i = 0; i < nw; i++) {
@@ -953,7 +1032,7 @@ static int append_merged(FILE *of, const char *rf, const DCase *v)
     while (p + 28 <= n) {
         u32 hdr[5], sl, nw, nk;
         memcpy(hdr, b + p, 20);
-        if (hdr[0] != 0x31434344u) break;
+        if (hdr[0] != 0x31434344u && hdr[0] != 0x32434344u) break;
         long q = p + 20 + 4;                                  /* after the header and the return kind */
         memcpy(&sl, b + q, 4); q += 4 + (long)((sl + 3) & ~3u);
         q += (long)hdr[4] * 12 + 20;                           /* arguments (u32 kind, u64 bits), return (3 x u32, u64) */
@@ -971,6 +1050,11 @@ static int append_merged(FILE *of, const char *rf, const DCase *v)
             if (r + 4 > n) { r = n + 1; break; }
             memcpy(&ni, b + r, 4); r += 4 + (long)ni * 8;
         }
+        if (hdr[0] == 0x32434344u && r + 4 <= n) {          /* the switch events: copied with the record */
+            u32 nev, ne;
+            memcpy(&nev, b + r, 4); r += 4;
+            for (u32 e = 0; e < nev && r + 16 <= n; e++) { memcpy(&ne, b + r + 12, 4); r += 16 + (long)ne * 8; }
+        }
         if (r > n) break;
         u32 *have = malloc(((size_t)nw + 1) * 4);
         for (u32 i = 0; i < nw; i++) memcpy(&have[i], b + wpos + (long)i * 12, 4);
@@ -981,7 +1065,11 @@ static int append_merged(FILE *of, const char *rf, const DCase *v)
         int touched_only = getenv("DC_SEED_TOUCHED") != NULL;
         for (u32 j = 0; j < v->nw && !touched_only; j++) if (!bsearch(&v->w[3 * j], have, nw, 4, cmp_u32)) extra++;
         u32 total = nw + extra;
-        fwrite(b + p, 1, (size_t)(q - p), of);
+        /* the variant carries the seed case's switch events: the reference applied them at the same switch points (dc_switch_point), and its own
+         * recorder saw no other thread (the harness has none) */
+        int add_ev = hdr[0] == 0x31434344u && v->nev;
+        if (add_ev) { u32 m = 0x32434344u; fwrite(&m, 4, 1, of); fwrite(b + p + 4, 1, (size_t)(q - p - 4), of); }
+        else fwrite(b + p, 1, (size_t)(q - p), of);
         fwrite(&total, 4, 1, of);
         fwrite(b + wpos, 1, (size_t)nw * 12, of);
         for (u32 j = 0; j < v->nw && !touched_only; j++) {
@@ -990,6 +1078,10 @@ static int append_merged(FILE *of, const char *rf, const DCase *v)
             fwrite(w3, 4, 3, of);
         }
         fwrite(b + wend, 1, (size_t)(r - wend), of);
+        if (add_ev) {
+            fwrite(&v->nev, 4, 1, of);
+            for (u32 e = 0; e < v->nev; e++) { const DEvent *x = &v->ev[e]; fwrite(&x->child, 4, 1, of); fwrite(&x->ordinal, 4, 1, of); fwrite(&x->sw, 4, 1, of); fwrite(&x->n, 4, 1, of); fwrite(x->w, 8, x->n, of); }
+        }
         free(have);
         p = r; recs++;
     }
@@ -1110,6 +1202,7 @@ static void dc_spin_hook(void)
     static unsigned spins;
 
     if (++spins > 1000000u) pp_fault("busy-wait that no answered call ends", 0);
+    dc_switch_point(0xFFFFFFF0u);
 }
 
 int main(int argc, char **argv)
@@ -1145,6 +1238,7 @@ int main(int argc, char **argv)
     for (int i = 0; i < nfiles; i++) if (load_file(files[i], want) < 0) return 2;
     gc_rdram_init(); pp_rt_init();
     pp_spin_hook = dc_spin_hook;
+    nat_switch_hook = dc_switch_point;
     g_prer = malloc(GC_RDRAM_SIZE); g_pres = malloc(PP_SCRATCH_SIZE);
     pp_prefer_ports = 0;          /* every call the function makes goes to dc_unported_call */
     int pass = 0, fl = 0, dup = 0, ran = 0, nskip = 0;

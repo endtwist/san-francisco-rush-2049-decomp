@@ -895,7 +895,7 @@ def recorded_callees(files):
                         if len(h) < 20:
                             break
                         magic, addr, seq, sp, nargs = struct.unpack('<5I', h)
-                        if magic != 0x31434344:
+                        if magic not in (0x31434344, 0x32434344):     # DCC1, DCC2 (with switch events)
                             break
                         u32(); sl, = u32()
                         f.seek((sl + 3) & ~3, 1)
@@ -912,6 +912,11 @@ def recorded_callees(files):
                             f.seek(8 * nin, 1)
                             if ca not in got:
                                 got.append(ca)
+                        if magic == 0x32434344:
+                            nev, = u32()
+                            for _ in range(nev):
+                                _c, _o, _s, n = u32(4)
+                                f.seek(8 * n, 1)
                 except EOFError:
                     pass
             _REC_CACHE[key] = got
@@ -980,7 +985,8 @@ def _ref_tree_locked(a):
     os.makedirs(base, exist_ok=True)
     lf = open(os.path.join(base, '.ref-%s.lock' % full[:10]), 'w')
     fcntl.flock(lf, fcntl.LOCK_EX)
-    if not os.path.exists(os.path.join(d, 'game/runtime/pp_rt.h')) or not os.path.exists(stamp) \
+    want = 'recorder commits: %s\n%s' % (' '.join(RECORDER_COMMITS), recorder_patches_id())
+    if not os.path.exists(os.path.join(d, 'game/runtime/pp_rt.h')) or not os.path.exists(stamp) or open(stamp).read() != want \
             or not os.path.isfile(os.path.join(d, 'tools/playable/run.c')):
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d, exist_ok=True)
@@ -988,6 +994,7 @@ def _ref_tree_locked(a):
         if r.returncode:
             die('git archive %s failed: %s' % (rev, r.stderr))
         add_recorder(d)
+        add_recorder_patches(d)
         # the stand-in root of the reference: HEAD's tools/ with the reference revision's own tools/playable/run and run.c (the runner build is
         # a script of tools/playable: the list of game files it links; HEAD's names boot_pfs_rom.c, nat_platform.c, nat_hw.c that the reference
         # tree lacks), as tools/refactor/gram.py does for its base revision
@@ -997,7 +1004,7 @@ def _ref_tree_locked(a):
         os.symlink(os.path.join(ROOT, 'tools'), os.path.join(d, 'tools'))
         import gram
         gram.base_tools(full, d)
-        open(stamp, 'w').write('recorder commits: %s\n' % ' '.join(RECORDER_COMMITS))
+        open(stamp, 'w').write(want)
     runner_callrec(os.path.join(d, 'tools/playable/run'))
     lf.close()
     return os.path.join(d, 'game')
@@ -1032,6 +1039,28 @@ def runner_callrec(run):
 # record of its entry words: its recorded calls carried none, and a native replay of them read an empty state).
 RECORDER_COMMITS = ['e8b04ec7', 'f99c704a', 'e1d1db87']
 RECORDER_PATHS = {'e8b04ec7': ['game/runtime'], 'f99c704a': ['game/runtime/pp_registry.c'], 'e1d1db87': ['game/core/core.c']}
+
+
+# Changes of the recorder made after it was in the reference revision: patches of the exported reference tree (tools/native/recorder/*.patch, applied in name
+# order). switch_events.patch: per-thread frame stacks, and the other threads' writes at the switch points as switch events of the record ('DCC2') instead of
+# dropping the call (pp_registry.c's comment).
+RECORDER_PATCH_DIR = os.path.join(HERE, 'recorder')
+
+
+def recorder_patches():
+    return sorted(glob.glob(os.path.join(RECORDER_PATCH_DIR, '*.patch')))
+
+
+def recorder_patches_id():
+    import hashlib
+    return 'recorder patches: %s\n' % ' '.join('%s:%s' % (os.path.basename(f), hashlib.sha256(open(f, 'rb').read()).hexdigest()[:12]) for f in recorder_patches())
+
+
+def add_recorder_patches(d):
+    for f in recorder_patches():
+        r = subprocess.run(['patch', '-p1', '--no-backup-if-mismatch', '-s', '-i', f], text=True, cwd=d, capture_output=True)
+        if r.returncode:
+            die('applying recorder patch %s to the reference tree failed:\n%s' % (f, (r.stdout + r.stderr)[-1500:]))
 
 
 def add_recorder(d):

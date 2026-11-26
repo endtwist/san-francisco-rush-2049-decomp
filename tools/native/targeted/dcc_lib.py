@@ -10,6 +10,7 @@ unconverted port: `diffcheck --cases DIR --tree REFTREE FUNCTION` (no --state) m
 import struct
 
 MAGIC = 0x31434344
+MAGIC_EV = 0x32434344  # 'DCC2': a record with switch events (the other threads' writes at the switch points: game/runtime/pp_registry.c of the recorder)
 KIND_I = 105          # 'i': a 32-bit integer argument or return
 
 
@@ -39,7 +40,8 @@ def read(path):
         return r
 
     while p < len(d):
-        if u32() != MAGIC:
+        magic = u32()
+        if magic not in (MAGIC, MAGIC_EV):
             break
         c = {'addr': u32(), 'seq': u32(), 'sp': u32()}
         n = u32()
@@ -67,6 +69,12 @@ def read(path):
             p += 8 * ni
             kids.append(k)
         c['kids'] = kids
+        c['ev'] = []
+        if magic == MAGIC_EV:       # { child, ordinal, switch address, [(phys, value), ...] }
+            for _ in range(u32()):
+                ch, od, sw, n = u32(), u32(), u32(), u32()
+                c['ev'].append((ch, od, sw, [tuple(struct.unpack_from('<II', d, p + 8 * i)) for i in range(n)]))
+                p += 8 * n
         out.append(c)
     return out
 
@@ -86,7 +94,7 @@ def write(path, cases):
             u64(v)
 
     for c in cases:
-        u32(MAGIC)
+        u32(MAGIC_EV if c.get('ev') else MAGIC)
         u32(c['addr'])
         u32(c['seq'])
         u32(c['sp'])
@@ -114,6 +122,12 @@ def write(path, cases):
             u32(len(k['in']))
             for a, v in k['in']:
                 u32(a); u32(v)
+        if c.get('ev'):
+            u32(len(c['ev']))
+            for ch, od, sw, ws in c['ev']:
+                u32(ch); u32(od); u32(sw); u32(len(ws))
+                for a, v in ws:
+                    u32(a); u32(v)
     open(path, 'wb').write(bytes(b))
 
 

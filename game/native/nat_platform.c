@@ -257,6 +257,13 @@ void osCreateThread(OSThread *t, int32_t id, void (*entry)(void *), void *arg, v
     pthread_mutex_unlock(&g_mu);
 }
 
+/* The switch points of the kernel (osRecvMesg, osSendMesg, osJamMesg, osStartThread, osSetThreadPri, osStopThread, osDestroyThread, osYieldThread): the
+ * places where the baton can leave the calling thread. nat_switch_hook(ROM address of the call) runs once per call: before a receive that would wait on an
+ * empty queue, else when the call is done. The diffcheck harness replays there what other threads wrote at that point of a recording (its switch events);
+ * the game leaves it unset. */
+void (*nat_switch_hook)(uint32_t sw);
+#define SWITCH_POINT(addr) do { if (nat_switch_hook) nat_switch_hook(addr); } while (0)
+
 void osStartThread(OSThread *t)
 {
     pthread_mutex_lock(&g_mu);
@@ -271,6 +278,7 @@ void osStartThread(OSThread *t)
         }
     }
     pthread_mutex_unlock(&g_mu);
+    SWITCH_POINT(0x80007080u);
 }
 
 void osStopThread(OSThread *t)
@@ -279,11 +287,12 @@ void osStopThread(OSThread *t)
     ensure_init();
     OSThread *me = g_cur;
     if (!t) t = me;
-    if (t->state == OS_STATE_STOPPED) { pthread_mutex_unlock(&g_mu); return; }
+    if (t->state == OS_STATE_STOPPED) { pthread_mutex_unlock(&g_mu); SWITCH_POINT(0x8000BD90u); return; }
     int was_running = t == me;
     t->state = OS_STATE_STOPPED;
     if (was_running) resched(me, 0);                /* returns when started again */
     pthread_mutex_unlock(&g_mu);
+    SWITCH_POINT(0x8000BD90u);
 }
 
 void osDestroyThread(OSThread *t)
@@ -305,6 +314,7 @@ void osDestroyThread(OSThread *t)
     }
     unreg(t);
     pthread_mutex_unlock(&g_mu);
+    SWITCH_POINT(0x8000FBA0u);
 }
 
 void osYieldThread(void)
@@ -315,6 +325,7 @@ void osYieldThread(void)
     me->seq = ++g_seq;                              /* behind its equals */
     resched(me, 0);
     pthread_mutex_unlock(&g_mu);
+    SWITCH_POINT(0x80010110u);
 }
 
 int32_t osGetThreadId(OSThread *t)
@@ -335,7 +346,7 @@ void osSetThreadPri(OSThread *t, int32_t pri)
     ensure_init();
     OSThread *me = g_cur;
     if (!t) t = me;
-    if (t->priority == pri) { pthread_mutex_unlock(&g_mu); return; }
+    if (t->priority == pri) { pthread_mutex_unlock(&g_mu); SWITCH_POINT(0x80008380u); return; }
     t->priority = pri;
     if (t->queue) {                                 /* a wait queue is ordered by priority: re-insert */
         OSMesgQueue *mq = t->queue;
@@ -428,12 +439,14 @@ static int32_t send_common(OSMesgQueue *mq, OSMesg msg, int32_t flag, int jam)
     return rc;
 }
 
-int32_t osSendMesg(OSMesgQueue *mq, OSMesg msg, int32_t flag) { return send_common(mq, msg, flag, 0); }
-int32_t osJamMesg(OSMesgQueue *mq, OSMesg msg, int32_t flag) { return send_common(mq, msg, flag, 1); }
+int32_t osSendMesg(OSMesgQueue *mq, OSMesg msg, int32_t flag) { int32_t rc = send_common(mq, msg, flag, 0); SWITCH_POINT(0x800075E0u); return rc; }
+int32_t osJamMesg(OSMesgQueue *mq, OSMesg msg, int32_t flag) { int32_t rc = send_common(mq, msg, flag, 1); SWITCH_POINT(0x80007440u); return rc; }
 
 int32_t osRecvMesg(OSMesgQueue *mq, OSMesg *msg, int32_t flag)
 {
     int32_t rc = 0;
+    int waits = flag == OS_MESG_BLOCK && mq->validCount == 0;
+    if (waits) SWITCH_POINT(0x80007270u);
     pthread_mutex_lock(&g_mu);
     ensure_init();
     for (;;) {
@@ -456,6 +469,7 @@ int32_t osRecvMesg(OSMesgQueue *mq, OSMesg *msg, int32_t flag)
         break;
     }
     pthread_mutex_unlock(&g_mu);
+    if (!waits) SWITCH_POINT(0x80007270u);
     return rc;
 }
 
