@@ -185,7 +185,8 @@ root midi_ctrl_channels 0x80050D00 MidiChannelControls 160
 array midi_last_note 0x80050C60 u8 160
 #   volume gain curve of hw_volume_calc: 129 floats (0x8002CA40 .. 0x8002CC44) read from the game's data
 array hw_gain_curve 0x8002CA40 f32 129
-#   audio voices: the voice block of hw_voices_alloc (32 voices of 104 bytes, 3328 bytes, allocated at 0x801A8540 in every session).
+#   audio voices: the voice block of hw_voices_alloc (32 voices of 104 bytes, 3328 bytes, at 0x801A8540 with the Expansion Pak): a heap block of 3328
+#   bytes is an AudioVoiceBlock (nat_heap_types), the record hw_voices_alloc makes there.
 #   Members are those of the heap record heap_8010FC80_3328 (same names) plus the bytes hwBreak, hwSetVolume, hw_voice_reset and
 #   hw_voices_alloc touch (decomp record AudioState: last_gain, gain_right .. gain_aux, bit_index, changed).
 struct AudioState 104

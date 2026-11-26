@@ -809,6 +809,12 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     for (u32 i = 0; i < n; i++) t[i] = w[3 * i] & ~3u;
     qsort(t, n, sizeof *t, cmp_u32);
     g_touch = t; g_ntouch = n;
+    /* the voice records: an AudioVoiceBlock that hw_voices_alloc makes at the heap block it allocates (no global holds them), so the import leaves a token
+     * behind hw.voice_slots / hw.voice_block (0x80038294 / 0x80038298); whenever the case touched those words the record is made, as a dc-objects entry would */
+    if (is_touched(0x80038294u) || is_touched(0x80038298u)) {
+        make_object((void **)&hw.voice_slots, NAT_SID_AudioVoiceBlock);
+        make_object((void **)&hw.voice_block, NAT_SID_AudioVoiceBlock);
+    }
     if (!objects || !*objects) { g_touch = NULL; g_ntouch = 0; free(t); return; }
     if (&dc_ptr_roots[0] && &dc_nptr_roots)
         for (unsigned i = 0; i < dc_nptr_roots; i++)
