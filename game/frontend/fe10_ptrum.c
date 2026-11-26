@@ -9,7 +9,7 @@
  * layout positions are pause_pos[4 * (humans - 1) + player] (x is read as the halfword the original reads, the low half of the word); the
  * lines are entries of the string table lang_text.strs (native/nat_str.h); the player's name is the profile slot's name; the lock is ghost_port_status[4].
  *
- * ROM: 0x8010BC84 (928 bytes)  pause_rumble_status_draw
+ * ROM: 0x8010BC84 (928 bytes)  pause_rumble_status_draw (C: pp_pause_rumble_draw)
  
  *
  */
@@ -41,7 +41,7 @@ static void text_draw_centred(s32 x, s32 y, const u8 *s)
     pp_text_draw((s16)((u32)x - (width >> 1)), (s16)y, s);
 }
 
-s32 pp_pause_rumble_draw(Blit *blit)
+s32 pause_rumble_status_draw(Blit *blit)
 {
     s32 hidden = PAUSE_KIND != PAUSE_KIND_RUMBLE;
     s32 all_have_pak = 1;

@@ -55,7 +55,7 @@ typedef struct { u32 addr, nargs; DArg a[PP_MAXARGS]; u32 ri, ri2, rf; u64 rd; u
 typedef struct { u32 child, ordinal, sw, n; u32 *w; int applied; } DEvent;
 typedef struct {
     u32 addr, seq, entry_sp, nargs, retk; DArg a[PP_MAXARGS]; u32 ri, ri2, rf; u64 rd;
-    u32 nw; u32 *w; u32 nk; DChild *kid; const char *file; int idx; u64 hash;
+    u32 nw; u32 *w; u32 nk; DChild *kid; const char *file; int idx; u64 hash, xhash;   /* xhash: hash with the exit words (duplicates) */
     u32 nev; DEvent *ev;
 } DCase;
 
@@ -126,6 +126,10 @@ static int load_file(const char *path, u32 want)
         for (u32 k = 0; k < c.nk; k++) { h = mix(h, c.kid[k].addr); h = mix(h, c.kid[k].ri); for (u32 i = 0; i < c.kid[k].nargs; i++) h = mix(h, c.kid[k].a[i].bits); }
         for (u32 e = 0; e < c.nev; e++) { h = mix(h, c.ev[e].child); h = mix(h, c.ev[e].ordinal); for (u32 i = 0; i < 2 * c.ev[e].n; i++) h = mix(h, c.ev[e].w[i]); }
         c.hash = h;
+        /* two recordings with the same inputs and a different result (hardware state outside the image: the controllers the PIF answered for) are two
+         * cases; the printed hash (skip lists name it) stays the inputs' */
+        for (u32 i = 0; i < c.nw; i++) h = mix(h, c.w[3 * i + 2]);
+        c.xhash = h;
         if (g_ncases == g_capcases) { g_capcases = g_capcases ? g_capcases * 2 : 64; g_cases = realloc(g_cases, (size_t)g_capcases * sizeof *g_cases); }
         g_cases[g_ncases++] = c;
         continue;
@@ -272,6 +276,7 @@ static void parse_direct(const char *s)
         s = e;
     }
 }
+static int case_calls(u32 a) { if (cur) for (u32 i = 0; i < cur->nk; i++) if (cur->kid[i].addr == a) return 1; return 0; }   /* the recorded call log of the case names the address */
 static int dc_has_stub(u32 a);
 static int is_direct(u32 a) { if (dc_has_stub(a)) return 0; for (int i = 0; i < g_ndirect; i++) if (g_direct[i] == a) return 1; return 0; }
 static void skip_direct(u32 want)       /* leave the recorded direct callees that come before the next call (want: 0 = to the end) */
@@ -525,11 +530,13 @@ void dc_callee_result(u64 ret)
 
 static int g_inl_depth;      /* > 0 while the reference of --perturb runs an inline callee: the registry calls it makes run for real */
 
-/* Answered callbacks (dc-answer of an address that a member of the state holds as a function pointer, not a call the compiled file makes by name: Blit.anim_func and the like).
- * The state import gives such a member a stub instead of the native function (nat_callback_override, native_ser.c): a call of the stub is checked against the next recorded call
- * like a trampoline's, the recorded words are applied and the recorded result is returned. Called from inside a real callee (depth > 0), or when no recorded call is left, the stub
- * runs the native function. Stubs return an integer register; the callbacks that are answered return int. */
-#define DC_NSTUB 32
+/* Callbacks: an address that a member of the state holds as a function pointer (Blit.anim_func, Sprite.draw and the like), not a call the compiled file makes by name. The original
+ * called them through the registry, so the recording holds the call. The state import gives such a member a stub instead of the native function (nat_callback_override,
+ * native_ser.c) when the callback is answered (dc-answer) or the recorded call log of the case names its address. A call of the stub is checked against the next recorded call like a
+ * trampoline's (address and order); an answered callback gets the recorded words and result, any other runs the native function, as a trampoline runs a real callee. Called from inside
+ * a real callee (depth > 0) the stub only runs the native function. Stubs pass six integer argument registers and return an integer register: the callbacks of the state take pointers
+ * and integers and return int or nothing. */
+#define DC_NSTUB 128
 typedef void (*DcAnyFn)(void);
 __attribute__((weak)) void nat_callbacks_override_set(DcAnyFn (*of)(u32, DcAnyFn), u32 (*addr_of)(DcAnyFn)) { (void)of; (void)addr_of; }       /* native_ser.c's replaces it */
 static u32 g_stub_addr[DC_NSTUB]; static DcAnyFn g_stub_real[DC_NSTUB]; static int g_nstub;
@@ -542,23 +549,59 @@ static u64 dc_stub_run(int k, u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5)
         dc_callee_leave();
         return ir[0];
     }
-    return ((u64 (*)(u64, u64, u64, u64, u64, u64))g_stub_real[k])(a0, a1, a2, a3, a4, a5);
+    u64 r = ((u64 (*)(u64, u64, u64, u64, u64, u64))g_stub_real[k])(a0, a1, a2, a3, a4, a5);
+    dc_callee_result(r);
+    dc_callee_leave();
+    return r;
 }
 #define DC_STUB(k) static u64 dc_stub_##k(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5) { return dc_stub_run(k, a0, a1, a2, a3, a4, a5); }
 DC_STUB(0) DC_STUB(1) DC_STUB(2) DC_STUB(3) DC_STUB(4) DC_STUB(5) DC_STUB(6) DC_STUB(7)
 DC_STUB(8) DC_STUB(9) DC_STUB(10) DC_STUB(11) DC_STUB(12) DC_STUB(13) DC_STUB(14) DC_STUB(15)
 DC_STUB(16) DC_STUB(17) DC_STUB(18) DC_STUB(19) DC_STUB(20) DC_STUB(21) DC_STUB(22) DC_STUB(23)
 DC_STUB(24) DC_STUB(25) DC_STUB(26) DC_STUB(27) DC_STUB(28) DC_STUB(29) DC_STUB(30) DC_STUB(31)
+DC_STUB(32) DC_STUB(33) DC_STUB(34) DC_STUB(35) DC_STUB(36) DC_STUB(37) DC_STUB(38) DC_STUB(39)
+DC_STUB(40) DC_STUB(41) DC_STUB(42) DC_STUB(43) DC_STUB(44) DC_STUB(45) DC_STUB(46) DC_STUB(47)
+DC_STUB(48) DC_STUB(49) DC_STUB(50) DC_STUB(51) DC_STUB(52) DC_STUB(53) DC_STUB(54) DC_STUB(55)
+DC_STUB(56) DC_STUB(57) DC_STUB(58) DC_STUB(59) DC_STUB(60) DC_STUB(61) DC_STUB(62) DC_STUB(63)
+DC_STUB(64) DC_STUB(65) DC_STUB(66) DC_STUB(67) DC_STUB(68) DC_STUB(69) DC_STUB(70) DC_STUB(71)
+DC_STUB(72) DC_STUB(73) DC_STUB(74) DC_STUB(75) DC_STUB(76) DC_STUB(77) DC_STUB(78) DC_STUB(79)
+DC_STUB(80) DC_STUB(81) DC_STUB(82) DC_STUB(83) DC_STUB(84) DC_STUB(85) DC_STUB(86) DC_STUB(87)
+DC_STUB(88) DC_STUB(89) DC_STUB(90) DC_STUB(91) DC_STUB(92) DC_STUB(93) DC_STUB(94) DC_STUB(95)
+DC_STUB(96) DC_STUB(97) DC_STUB(98) DC_STUB(99) DC_STUB(100) DC_STUB(101) DC_STUB(102) DC_STUB(103)
+DC_STUB(104) DC_STUB(105) DC_STUB(106) DC_STUB(107) DC_STUB(108) DC_STUB(109) DC_STUB(110) DC_STUB(111)
+DC_STUB(112) DC_STUB(113) DC_STUB(114) DC_STUB(115) DC_STUB(116) DC_STUB(117) DC_STUB(118) DC_STUB(119)
+DC_STUB(120) DC_STUB(121) DC_STUB(122) DC_STUB(123) DC_STUB(124) DC_STUB(125) DC_STUB(126) DC_STUB(127)
 static DcAnyFn const g_stub_fn[DC_NSTUB] = {
     (DcAnyFn)dc_stub_0, (DcAnyFn)dc_stub_1, (DcAnyFn)dc_stub_2, (DcAnyFn)dc_stub_3, (DcAnyFn)dc_stub_4, (DcAnyFn)dc_stub_5, (DcAnyFn)dc_stub_6, (DcAnyFn)dc_stub_7,
     (DcAnyFn)dc_stub_8, (DcAnyFn)dc_stub_9, (DcAnyFn)dc_stub_10, (DcAnyFn)dc_stub_11, (DcAnyFn)dc_stub_12, (DcAnyFn)dc_stub_13, (DcAnyFn)dc_stub_14, (DcAnyFn)dc_stub_15,
     (DcAnyFn)dc_stub_16, (DcAnyFn)dc_stub_17, (DcAnyFn)dc_stub_18, (DcAnyFn)dc_stub_19, (DcAnyFn)dc_stub_20, (DcAnyFn)dc_stub_21, (DcAnyFn)dc_stub_22, (DcAnyFn)dc_stub_23,
     (DcAnyFn)dc_stub_24, (DcAnyFn)dc_stub_25, (DcAnyFn)dc_stub_26, (DcAnyFn)dc_stub_27, (DcAnyFn)dc_stub_28, (DcAnyFn)dc_stub_29, (DcAnyFn)dc_stub_30, (DcAnyFn)dc_stub_31,
+    (DcAnyFn)dc_stub_32, (DcAnyFn)dc_stub_33, (DcAnyFn)dc_stub_34, (DcAnyFn)dc_stub_35, (DcAnyFn)dc_stub_36, (DcAnyFn)dc_stub_37, (DcAnyFn)dc_stub_38, (DcAnyFn)dc_stub_39,
+    (DcAnyFn)dc_stub_40, (DcAnyFn)dc_stub_41, (DcAnyFn)dc_stub_42, (DcAnyFn)dc_stub_43, (DcAnyFn)dc_stub_44, (DcAnyFn)dc_stub_45, (DcAnyFn)dc_stub_46, (DcAnyFn)dc_stub_47,
+    (DcAnyFn)dc_stub_48, (DcAnyFn)dc_stub_49, (DcAnyFn)dc_stub_50, (DcAnyFn)dc_stub_51, (DcAnyFn)dc_stub_52, (DcAnyFn)dc_stub_53, (DcAnyFn)dc_stub_54, (DcAnyFn)dc_stub_55,
+    (DcAnyFn)dc_stub_56, (DcAnyFn)dc_stub_57, (DcAnyFn)dc_stub_58, (DcAnyFn)dc_stub_59, (DcAnyFn)dc_stub_60, (DcAnyFn)dc_stub_61, (DcAnyFn)dc_stub_62, (DcAnyFn)dc_stub_63,
+    (DcAnyFn)dc_stub_64, (DcAnyFn)dc_stub_65, (DcAnyFn)dc_stub_66, (DcAnyFn)dc_stub_67, (DcAnyFn)dc_stub_68, (DcAnyFn)dc_stub_69, (DcAnyFn)dc_stub_70, (DcAnyFn)dc_stub_71,
+    (DcAnyFn)dc_stub_72, (DcAnyFn)dc_stub_73, (DcAnyFn)dc_stub_74, (DcAnyFn)dc_stub_75, (DcAnyFn)dc_stub_76, (DcAnyFn)dc_stub_77, (DcAnyFn)dc_stub_78, (DcAnyFn)dc_stub_79,
+    (DcAnyFn)dc_stub_80, (DcAnyFn)dc_stub_81, (DcAnyFn)dc_stub_82, (DcAnyFn)dc_stub_83, (DcAnyFn)dc_stub_84, (DcAnyFn)dc_stub_85, (DcAnyFn)dc_stub_86, (DcAnyFn)dc_stub_87,
+    (DcAnyFn)dc_stub_88, (DcAnyFn)dc_stub_89, (DcAnyFn)dc_stub_90, (DcAnyFn)dc_stub_91, (DcAnyFn)dc_stub_92, (DcAnyFn)dc_stub_93, (DcAnyFn)dc_stub_94, (DcAnyFn)dc_stub_95,
+    (DcAnyFn)dc_stub_96, (DcAnyFn)dc_stub_97, (DcAnyFn)dc_stub_98, (DcAnyFn)dc_stub_99, (DcAnyFn)dc_stub_100, (DcAnyFn)dc_stub_101, (DcAnyFn)dc_stub_102, (DcAnyFn)dc_stub_103,
+    (DcAnyFn)dc_stub_104, (DcAnyFn)dc_stub_105, (DcAnyFn)dc_stub_106, (DcAnyFn)dc_stub_107, (DcAnyFn)dc_stub_108, (DcAnyFn)dc_stub_109, (DcAnyFn)dc_stub_110, (DcAnyFn)dc_stub_111,
+    (DcAnyFn)dc_stub_112, (DcAnyFn)dc_stub_113, (DcAnyFn)dc_stub_114, (DcAnyFn)dc_stub_115, (DcAnyFn)dc_stub_116, (DcAnyFn)dc_stub_117, (DcAnyFn)dc_stub_118, (DcAnyFn)dc_stub_119,
+    (DcAnyFn)dc_stub_120, (DcAnyFn)dc_stub_121, (DcAnyFn)dc_stub_122, (DcAnyFn)dc_stub_123, (DcAnyFn)dc_stub_124, (DcAnyFn)dc_stub_125, (DcAnyFn)dc_stub_126, (DcAnyFn)dc_stub_127,
 };
 static int dc_has_stub(u32 a) { for (int i = 0; i < g_nstub; i++) if (g_stub_addr[i] == a) return 1; return 0; }
+/* --callback ADDR,...: callbacks reached through a function pointer of the state (dc-callback in tools/native/dc_headers.tsv) that run for real. Their stub checks
+ * the call against the next recorded call (address and order), as a trampoline does for a direct callee, then runs the native function; its writes are compared
+ * with the recorded words like those of any callee that runs */
+static u32 g_cbk[64]; static int g_ncbk;
+static void parse_callback(const char *s)
+{
+    while (*s && g_ncbk < 64) { char *e; g_cbk[g_ncbk++] = (u32)strtoul(s, &e, 16); s = *e == ',' ? e + 1 : e; if (e == s && *s) break; }
+}
+static int is_callback(u32 a) { for (int i = 0; i < g_ncbk; i++) if (g_cbk[i] == a) return 1; return 0; }
 static DcAnyFn dc_callback_override(u32 addr, DcAnyFn real)
 {
-    if (g_perturb_run || !is_answer(addr)) return NULL;
+    if (g_perturb_run || !(is_answer(addr) || is_callback(addr) || case_calls(addr))) return NULL;
     for (int i = 0; i < g_nstub; i++) if (g_stub_addr[i] == addr) return g_stub_fn[i];
     if (g_nstub >= DC_NSTUB) return NULL;
     g_stub_addr[g_nstub] = addr; g_stub_real[g_nstub] = real;
@@ -572,7 +615,7 @@ static u32 dc_callback_addr_override(DcAnyFn fn)
 /* the answered addresses that members of the state hold as function pointers get their stubs when the state import makes them (called once the options are parsed) */
 static void install_callback_stubs(void)
 {
-    if (!g_nans || dc_native_identity) return;
+    if (dc_native_identity) return;
     nat_callbacks_override_set(dc_callback_override, dc_callback_addr_override);
 }
 
@@ -623,9 +666,28 @@ extern const DcShim *pp_shim_lookup(u32 addr) __attribute__((weak));
  * else tx and rx counts, tx command bytes, rx answer bytes; status (0x00 / 0xFF) -> {0x05, 0x00, 0x02} (a standard controller, no accessory, as the
  * session images hold), read (0x01) -> four zero bytes, no device or any other command: rx byte |= 0x80; byte 63 cleared. */
 static u8 g_ref_pif[64];
+/* a message into an OSMesgQueue of the identity state (validCount +8, first +12, msgCount +16, msg +20), as the reference's interrupt handler sends it */
+static void ref_post_mesg(u32 q, u32 msg)
+{
+    if (!q) return;
+    s32 valid = (s32)pp_ld_u32(q + 8), first = (s32)pp_ld_u32(q + 12), count = (s32)pp_ld_u32(q + 16);
+    if (count > 0 && valid < count) {
+        pp_st_u32(pp_ld_u32(q + 20) + 4u * (u32)((first + valid) % count), msg);
+        pp_st_u32(q + 8, (u32)(valid + 1));
+    }
+}
+
 static int ref_pif_answer(u32 addr, int n, const PPArg *args, PPRet *r)
 {
     const char *m = getenv("DC_PAD_MASK");
+    /* osSetTimer 0x8000E3D0 (timer, countdown, interval, mq, msg; the 64-bit times as register pairs: 8 words) of osContInit's 500 ms power-on wait: the
+     * reference run has no timer interrupt and no other thread, so the timer fires at once: its message goes to its queue, as the interrupt handler would
+     * send it when the countdown ends (the timer list is not touched: the timer is gone once it fired) */
+    if (m && addr == 0x8000E3D0u && n >= 8) {
+        ref_post_mesg(args[6].v.i, args[7].v.i);
+        memset(r, 0, sizeof *r);
+        return 1;
+    }
     if (!m || addr != 0x8000E4B0u || n < 2) return 0;
     u32 mask = (u32)strtoul(m, NULL, 0), buf = args[1].v.i;
     if (args[0].v.i == 1) {
@@ -653,14 +715,7 @@ static int ref_pif_answer(u32 addr, int n, const PPArg *args, PPRet *r)
     }
     {   /* the SI interrupt that follows the transfer: the message osSetEventMesg(OS_EVENT_SI, ...) registered (osEventStateTab[5], 0x80036738) goes to its
          * queue, as the reference's interrupt handler sends it (OSMesgQueue: validCount +8, first +12, msgCount +16, msg +20) */
-        u32 q = pp_ld_u32(0x80036738u), msg = pp_ld_u32(0x8003673Cu);
-        if (q) {
-            s32 valid = (s32)pp_ld_u32(q + 8), first = (s32)pp_ld_u32(q + 12), count = (s32)pp_ld_u32(q + 16);
-            if (count > 0 && valid < count) {
-                pp_st_u32(pp_ld_u32(q + 20) + 4u * (u32)((first + valid) % count), msg);
-                pp_st_u32(q + 8, (u32)(valid + 1));
-            }
-        }
+        ref_post_mesg(pp_ld_u32(0x80036738u), pp_ld_u32(0x8003673Cu));
     }
     memset(r, 0, sizeof *r);
     return 1;
@@ -711,6 +766,34 @@ static PPRet ref_real_call(u32 addr, const char *sig, const char *label, int n, 
     return r;
 }
 
+/* --- perturbation engine (the reference run of --perturb) ---------------------------------------------------------------------------------------
+ * (c) g_ref_direct_depth: > 0 while the reference runs a `dc-direct` callee for real; the registry calls that callee makes are its own (the recording
+ *     lists the callee as one call, as the native side logs it at depth 0 only), so they run for real and are not checked against the log.
+ * (a) g_seed_pre: the value each word an answered callee changed had just before that call in the seed case itself (the reference runs the seed first,
+ *     in capture mode). An answered callee's recorded word is applied only on the bytes the callee changed in the seed (recorded value != seed pre-call
+ *     value); the other bytes keep the variant's value. The recorder logs whole words, so applying the recorded word whole reverted the variant's change of
+ *     a neighbouring byte that the callee never wrote (text_font_set's font byte and the byte after it, blit_hide_set's hide byte and the alpha / flip
+ *     bytes of the same Blit word).
+ * (b) a variant that changed at entry a word an answered callee wrote in the seed is dropped: the callee may have read the word before writing it
+ *     (ui.draw_mode, ui_textlut_state), or written a byte to the value it already held (blit_hide_set: the alpha byte of the hide word), which the
+ *     recording cannot show; the reference cannot know what the real callee writes for the variant's value. */
+static int g_ref_direct_depth;
+typedef struct { u32 kid, phys, pre; } SeedPre;
+static SeedPre *g_seed_pre; static u32 g_nseed_pre, g_capseed_pre;
+static int g_seed_capture;                  /* 1: the reference runs the seed case to capture g_seed_pre (written to fd 4) */
+static const DCase *g_seed;                 /* the seed of the variant being run (its entry words) */
+static int seed_pre_find(u32 kid, u32 phys, u32 *pre)
+{
+    for (u32 i = 0; i < g_nseed_pre; i++) if (g_seed_pre[i].kid == kid && g_seed_pre[i].phys == phys) { *pre = g_seed_pre[i].pre; return 1; }
+    return 0;
+}
+static int seed_entry_word(u32 phys, u32 *v)
+{
+    if (!g_seed) return 0;
+    for (u32 j = 0; j < g_seed->nw; j++) if (g_seed->w[3 * j] == phys) { *v = g_seed->w[3 * j + 1]; return 1; }
+    return 0;
+}
+
 /* the harness's pp_unported_call: every call the function under test makes lands here (pp_prefer_ports = 0) */
 PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args)
 {
@@ -731,9 +814,13 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
         /* a seed that lists no call of an inline callee (a targeted case of a function that calls memcpy any number of times): the reference runs it for real too */
         if (pi && getenv("DC_PERTURB_EXACT")) return pp_run_port(pi, aa);
     }
+    if (g_perturb_run && g_ref_direct_depth > 0) {     /* (c) made by a direct callee the reference is running: its own call, not in the log */
+        const PPPortInfo *p = dc_find(addr);
+        if (p) { PPRet dr; pp_call_nargs = n; g_ref_direct_depth++; dr = pp_run_port(p, args); g_ref_direct_depth--; return dr; }
+    }
     if (g_perturb_run && is_direct(addr)) {     /* the reference runs a direct callee for real: a variant's callee results follow its inputs */
         const PPPortInfo *p = dc_find(addr);
-        if (p) { pp_call_nargs = n; return pp_run_port(p, args); }
+        if (p) { PPRet dr; pp_call_nargs = n; g_ref_direct_depth++; dr = pp_run_port(p, args); g_ref_direct_depth--; return dr; }
     }
     if (!g_perturb_run && is_direct(addr)) {    /* a registry call into a callee the file declares `dc-direct`: made by a direct callee, whose own calls are not in the log;
                                                  * the callee is linked (the declaration names its file), so it runs for real, as the reference does */
@@ -798,6 +885,22 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
                     if (arg_is_stack(&d->a[j]) && args[j].k == 'i' && args[j].v.i != (u32)d->a[j].bits && base <= p && (best < 0 || base > bbase) && p - base < 0x400u) { best = j; bbase = base; }
                 }
                 if (best >= 0) { dc_native_poke_local(args[best].v.i + (p - bbase), v); continue; }
+            }
+            if (g_perturb_run && p < GC_RDRAM_SIZE) {
+                u32 kid = (u32)(d - cur->kid), cur_v = peek_word(gc_rdram, pp_scratch, p), pre;
+                if (g_seed_capture) {       /* (a) the seed run: the word's value just before the call */
+                    SeedPre sp = { kid, p, cur_v };
+                    (void)!write(4, &sp, sizeof sp);
+                } else if (seed_pre_find(kid, p, &pre)) {
+                    u32 mask = 0, se;
+                    for (int b = 0; b < 4; b++) if (((v ^ pre) >> (8 * b)) & 0xFFu) mask |= 0xFFu << (8 * b);
+                    if (seed_entry_word(p, &se)) {       /* (b) a word the variant changed at entry that the answered callee wrote in the seed */
+                        u32 vent = se;
+                        for (u32 j = 0; j < cur->nw; j++) if (cur->w[3 * j] == p) { vent = cur->w[3 * j + 1]; break; }
+                        if (vent != se) fail("perturbed word 0x%08X: the answered call %u 0x%08X wrote it in the seed", 0x80000000u | p, kid, d->addr);
+                    }
+                    v = (cur_v & ~mask) | (v & mask);
+                }
             }
             ph[np] = p; va[np] = v; np++;
         }
@@ -876,7 +979,7 @@ static DCase *case_with_callee_reads(const DCase *c)
 static int run_case_f(const DCase *c)
 {
     if (!g_perturb_run && !getenv("DC_NO_CALLEE_READS")) c = case_with_callee_reads(c);
-    cur = c; next_kid = 0; g_callee_depth = 0; g_real_depth = 0; g_real_top = 0; nwhy = 0; why[0] = 0; failed = 0;
+    cur = c; next_kid = 0; g_callee_depth = 0; g_real_depth = 0; g_real_top = 0; g_ref_direct_depth = 0; nwhy = 0; why[0] = 0; failed = 0;
     ev_reset(c);
     memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
@@ -1083,6 +1186,16 @@ static void add_consts(DCase *c)
         c->nw++;
     }
 }
+/* An o32 argument past the fourth is passed in the caller's frame (entry sp + 16 + 4 * (i - 4)): the caller stored it there before the call, so the
+ * slot's entry word is the argument. A variant that changes such an argument changes the slot's entry word with it (the reference's entry stores the
+ * argument into the slot during the call; a slot left at the seed's value would be a word the call "changed" that no caller leaves different). */
+static void stack_arg_sync(DCase *v, u32 i)
+{
+    if (i < 4 || v->a[i].k == 'd') return;
+    u32 slot = (v->entry_sp + 16u + 4u * (i - 4u)) & 0x1FFFFFFFu;
+    for (u32 j = 0; j < v->nw; j++) if (v->w[3 * j] == slot) { v->w[3 * j + 1] = (u32)v->a[i].bits; return; }
+}
+
 static int perturb(const DCase *c, DCase *v, u64 seed, int n)
 {
     *v = *c; v->w = malloc((size_t)c->nw * 12 + 4); memcpy(v->w, c->w, (size_t)c->nw * 12);
@@ -1100,6 +1213,7 @@ static int perturb(const DCase *c, DCase *v, u64 seed, int n)
         u32 i = cand[(u32)n / 6];
         if (v->a[i].k != 'i') return 0;
         v->a[i].bits = (u32)((s32)(u32)v->a[i].bits + delta[n % 6]);
+        stack_arg_sync(v, i);
         return 1;
     }
     /* then random variants of one to three changes (an argument or an entry word each) */
@@ -1109,7 +1223,7 @@ static int perturb(const DCase *c, DCase *v, u64 seed, int n)
         if (byarg) {
             u32 i = cand[lcg(&s) % nargcand];
             u32 nv = vary((u32)v->a[i].bits, &s);
-            if (nv != (u32)v->a[i].bits) { v->a[i].bits = nv; changed = 1; }
+            if (nv != (u32)v->a[i].bits) { v->a[i].bits = nv; stack_arg_sync(v, i); changed = 1; }
             continue;
         }
         for (u32 tries = 0; c->nw && tries < 16; tries++) {
@@ -1195,8 +1309,10 @@ static int append_merged(FILE *of, const char *rf, const DCase *v)
         qsort(have, nw, 4, cmp_u32);
         u32 extra = 0;
         /* DC_SEED_TOUCHED=1 (a seed that states a whole session image, tools/native/targeted/image_state.py, run with real callees): the record keeps
-         * the words the reference touched only, as a recorded call does */
-        int touched_only = getenv("DC_SEED_TOUCHED") != NULL;
+         * the words the reference touched only, as a recorded call does. DC_PERTURB_NOMERGE=1 (seeds that are a whole reference image,
+         * tools/native/targeted/s2x2b_lib.py, run with every callee real): the record already holds every word the call read, its callees' included;
+         * the image's other words are not part of the case. */
+        int touched_only = getenv("DC_SEED_TOUCHED") != NULL || getenv("DC_PERTURB_NOMERGE") != NULL;
         for (u32 j = 0; j < v->nw && !touched_only; j++) if (!bsearch(&v->w[3 * j], have, nw, 4, cmp_u32)) extra++;
         u32 total = nw + extra;
         /* the variant carries the seed case's switch events: the reference applied them at the same switch points (dc_switch_point), and its own
@@ -1282,11 +1398,36 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
     for (int i = 0; i < g_ncases; i++) {
         DCase *c = &g_cases[i];
         int isdup = 0;
-        for (int j = 0; j < i; j++) if (g_cases[j].hash == c->hash) { isdup = 1; break; }
+        for (int j = 0; j < i; j++) if (g_cases[j].xhash == c->xhash) { isdup = 1; break; }
         if (isdup) continue;
         if (maxcases && ran >= maxcases) break;
         ran++;
         int ngroups = getenv("DC_PERTURB_EXACT") ? 0 : g_nvgroups;      /* DC_PERTURB_EXACT: the case itself only (no `dc-vary:` groups either) */
+        g_nseed_pre = 0; g_seed = c;
+        if (!getenv("DC_PERTURB_WHOLE_WORDS")) {   /* (a) the seed on the reference, capturing what each answered callee's words held before the call */
+            int pfd[2];
+            if (pipe(pfd) == 0) {
+                pid_t cp = fork();
+                if (cp == 0) {
+                    close(pfd[0]); dup2(pfd[1], 4);
+                    int fd = open("/dev/null", 1); dup2(fd, 3);
+                    signal(SIGALRM, on_alarm); alarm((unsigned)secs);
+                    DCase sv = *c; sv.w = malloc((size_t)c->nw * 12 + 4); memcpy(sv.w, c->w, (size_t)c->nw * 12);
+                    g_seed_capture = 1;
+                    (void)run_case(&sv);
+                    _exit(0);
+                }
+                close(pfd[1]);
+                SeedPre sp;
+                while (read(pfd[0], &sp, sizeof sp) == (ssize_t)sizeof sp) {
+                    if (g_nseed_pre == g_capseed_pre) { g_capseed_pre = g_capseed_pre ? 2 * g_capseed_pre : 256; g_seed_pre = realloc(g_seed_pre, g_capseed_pre * sizeof *g_seed_pre); }
+                    g_seed_pre[g_nseed_pre++] = sp;
+                }
+                close(pfd[0]);
+                int cst; waitpid(cp, &cst, 0);
+                char srf[1200]; snprintf(srf, sizeof srf, "%s/%08X.dcc", tmp, want); unlink(srf);     /* the record the seed run wrote is not a variant */
+            }
+        }
         for (int n = getenv("DC_PERTURB_SELF") ? -1 : 0; n < k + ngroups; n++) {
             if (ftell(of) > (32L << 20)) break;         /* a function with big touched sets: the first 32 MB of variants */
             DCase v;
@@ -1364,6 +1505,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--direct") && i + 1 < argc) parse_direct(argv[++i]);
         else if (!strcmp(argv[i], "--answer") && i + 1 < argc) parse_answer(argv[++i]);
         else if (!strcmp(argv[i], "--answer-ptr") && i + 1 < argc) parse_answer_ptr(argv[++i]);
+        else if (!strcmp(argv[i], "--callback") && i + 1 < argc) parse_callback(argv[++i]);
         else if (!strcmp(argv[i], "--answer-bytes") && i + 1 < argc) parse_answer_bytes(argv[++i]);
         else if (!strcmp(argv[i], "--fn") && i + 1 < argc) want = (u32)strtoul(argv[++i], NULL, 16);
         else if (argv[i][0] == '-') { fprintf(stderr, "dc: unknown option %s\n", argv[i]); return 2; }
@@ -1388,7 +1530,7 @@ int main(int argc, char **argv)
     for (int i = 0; i < g_ncases; i++) {
         DCase *c = &g_cases[i];
         int isdup = 0;
-        for (int j = 0; j < i; j++) if (g_cases[j].hash == c->hash) { isdup = 1; break; }
+        for (int j = 0; j < i; j++) if (g_cases[j].xhash == c->xhash) { isdup = 1; break; }
         if (isdup) { dup++; continue; }
         if (skip) { char h[24]; snprintf(h, sizeof h, "%016llx", (unsigned long long)c->hash); if (strstr(skip, h)) { nskip++; continue; } }
         if (maxcases && ran >= maxcases) break;

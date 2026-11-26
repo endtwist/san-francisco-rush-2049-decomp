@@ -12,7 +12,7 @@
 #include "native/nat_locks.h"
 #include "frontend/text_native.h"
 void pp_results_standings_race_draw(void);
-void battle_results_draw(void);    /* frontend/fe10_ptend.c: the battle standings table */
+void results_standings_battle_draw(void);    /* frontend/fe10_ptend.c: the battle standings table */
 void pp_results_standings_stunt_draw(void);
 s32 pp_results_menu_row_enabled(s32 row);
 
@@ -57,7 +57,7 @@ void pp_results_menu_draw(void)
         pp_results_standings_stunt_draw();
         break;
     case 6:
-        battle_results_draw();
+        results_standings_battle_draw();
         break;
     default:
         break;
