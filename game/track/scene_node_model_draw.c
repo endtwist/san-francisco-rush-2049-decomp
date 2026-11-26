@@ -23,7 +23,6 @@
 #include "native/nat_bounds.h"
 #include "native/nat_gbi.h"
 #include "native/nat_gfx3d.h"
-#include "native/nat_render_glue.h"
 #include "native/loaders/nl_objs.h"
 #include "render/scene_native.h"
 #include "native/nat.h"

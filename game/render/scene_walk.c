@@ -19,7 +19,8 @@
  */
 #include "native/types.h"
 #include "native/nat_gbi.h"
-#include "native/nat_render_glue.h"
+#include "native/nat_gfx3d.h"
+#include "native/loaders/nl_objs.h"
 #include "scene_native.h"
 
 s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 flag, ModelRec *node, s32 view, const NlPalette *pal);

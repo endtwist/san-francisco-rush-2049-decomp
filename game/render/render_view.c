@@ -21,7 +21,8 @@
 #include "native/types.h"
 #include "native/nat_lib.h"
 #include "native/nat_gbi.h"
-#include "native/nat_render_glue.h"
+#include "native/nat_gfx3d.h"
+#include "native/loaders/nl_objs.h"
 #include "poly_native.h"
 
 s32 trk_scenery_cull(s32 vp, const f32 *pos, s32 force_all);
@@ -364,16 +365,3 @@ void render_view(s32 view, const View *eye)
     if (scene_extra.root_b >= 0)
         extra_root_draw(scene_extra.root_b, view, &scene_extra.root_a_filter, &scene_extra.root_b_filter, 0, 1);
 }
-
-PPRet pp_thunk_render_view(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatScene scene_state;
-    const View *eye = (const View *)nat_map_host(a[1].v.i);
-
-    nat_scene_open(&scene_state);
-    render_view((s32)a[0].v.i, eye);
-    nat_scene_close(&scene_state);
-    return r;
-}
-const PPPortInfo pp_info_render_view = { "render_view", 0x8009F058u, "ii", 'v', 32, pp_thunk_render_view, 'g' };

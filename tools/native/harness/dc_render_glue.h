@@ -1,12 +1,12 @@
 /*
- * nat_render_glue.h -- harness glue for the thunks of the render chain (render_display_list, scene_node_model_draw, scene_walk, render_view,
+ * dc_render_glue.h -- diffcheck harness glue for the entries of the render chain (render_display_list, scene_node_model_draw, scene_walk, render_view,
  * ui_frame_draw): the records native code reads through typed pointers are loader objects (NlTexture, NlPalette, NlModel) or plain records (DlRect)
  * at N64 addresses; a state imported from an image has them as words. A thunk makes the records the call will read from the image words, hands
  * the function pointers to them, and puts the pointers back to the address words before the state is exported. When the game itself holds real
  * pointers (after the switch) this header and the thunks are gone.
  */
-#ifndef NAT_RENDER_GLUE_H
-#define NAT_RENDER_GLUE_H
+#ifndef DC_RENDER_GLUE_H
+#define DC_RENDER_GLUE_H
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
