@@ -124,7 +124,8 @@ def run_ref(seed_file, addr, a, real, tmp, tag):
     os.makedirs(os.path.join(d, 'seed'))
     os.symlink(os.path.abspath(seed_file), os.path.join(d, 'seed', '%08X.dcc' % addr))
     cov = os.path.join(tmp, tag + '.cov')
-    env = dict(os.environ, DC_PERTURB_EXACT='1', DC_PERTURB_ONLY='1', DC_COV_OUT=cov)
+    kept = os.path.join(tmp, tag + '.kept')
+    env = dict(os.environ, DC_PERTURB_EXACT='1', DC_PERTURB_ONLY='1', DC_COV_OUT=cov, DC_PERTURB_LOG=kept)
     env.pop('DC_REF_REAL_CALLEES', None)
     if real:
         env['DC_REF_REAL_CALLEES'] = '1'
@@ -133,7 +134,13 @@ def run_ref(seed_file, addr, a, real, tmp, tag):
     r = subprocess.run(cmd, capture_output=True, text=True, env=env)
     out = os.path.join(d, 'perturbed', '%08X.dcc' % addr)
     got = D.read(out) if os.path.exists(out) and os.path.getsize(out) else []
-    return got, cov, r.stdout + r.stderr
+    written = set()          # the seeds whose record the reference wrote (DC_PERTURB_LOG: one line per record, `<n>\t<file>:<seed index>\t...`)
+    if os.path.exists(kept):
+        for l in open(kept, errors='replace'):
+            p = l.split('\t')
+            if len(p) > 1 and ':' in p[1]:
+                written.add(int(p[1].rsplit(':', 1)[1]))
+    return got, cov, r.stdout + r.stderr, written
 
 
 def regen(seed_file, a, dest_file, merge=False):
@@ -146,8 +153,8 @@ def regen(seed_file, a, dest_file, merge=False):
     idx = dc.Index(os.path.realpath(a.ref_tree))
     tmp = tempfile.mkdtemp(prefix='seedcases', dir=a.tmp)
     try:
-        _, cov_a, out_a = run_ref(seed_file, addr, a, False, tmp, 'log')
-        got, cov_b, out_b = run_ref(seed_file, addr, a, True, tmp, 'real')
+        _, cov_a, out_a, _ = run_ref(seed_file, addr, a, False, tmp, 'log')
+        got, cov_b, out_b, written = run_ref(seed_file, addr, a, True, tmp, 'real')
         kids = set(k['addr'] for s in seeds for k in s['kids']) | set(k['addr'] for s in got for k in s['kids'])
         ex = name_refs(callee_names(idx, kids - {addr}))
         ca, cb = read_cov(cov_a, ex), read_cov(cov_b, ex)
@@ -166,6 +173,9 @@ def regen(seed_file, a, dest_file, merge=False):
             fb, sb, wb = cb.get(i, (True, '', 'no run (time limit?)'))
             if fb:
                 v, det = 'dropped', wb
+            elif i not in written:
+                v, det = 'dropped', ('the reference ran it without a failure but kept no record of it: the record touches words of the null page '
+                                     '(0x80000000..0x800003FF) the seed does not hold (dc_main.c record_touches_low), or the recorder dropped the call')
             elif fa:
                 v, det = 'log_failed', 'the run with the seed log failed: ' + wa
             elif sa == 'nocov' or not sa:
