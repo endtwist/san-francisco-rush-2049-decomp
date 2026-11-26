@@ -77,6 +77,7 @@ u32 nat_callback_addr(NatAnyFn fn);              /* the ROM code address of a li
 void nat_reset(void);                         /* drop the heap objects and tokens of the last import; zero nothing else */
 void nat_import(const u8 *rdram);             /* image -> native (calls nat_reset first) */
 void nat_export(u8 *rdram);                   /* native -> image: only mapped bytes are written */
+void nat_export_foreign(u8 *img);             /* the plain byte-holding foreign runs of the 8 MB, over an exported image */
 /* The image the game would have if its mapped bytes came from the native state only: copy `src`, poison every mapped byte of
  * the copy (xor 0xFF), export. Used by the G-ram adapter and the acceptance test. */
 void nat_compose(const u8 *src, u8 *dst);
