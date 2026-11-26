@@ -3,7 +3,7 @@
  *
  * Returns the resource block of the slot (NULL for an empty slot). The slot index is checked against the 64 entries of the table.
  * A caller that keeps the block in an address word of the model (track_blob, music_song_data) turns the pointer into that word where it
- * stores it (nat_map_n64). The original first calls the empty res_debug_hook.
+ * stores it. The original first calls the empty res_debug_hook.
  *
  * ROM: 0x80096298 (60 bytes)
  */
