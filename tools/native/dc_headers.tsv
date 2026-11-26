@@ -974,3 +974,5 @@ game/race/race_modes.c	dc-pre: dc_road_tables_load();   (the road tables road_da
 game/race/race.c	dc-include: "dc_road.h"
 game/race/race.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
 game/ai/ai_path_search.c	dc-direct: 0x800E4300=ai/ai_path_nearest.c, 0x800B9338=track/path_point_next.c, 0x800BDD90=math/vec2_normalize.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
+game/audio/gate_node_cross_find.c	dc-include: "dc_road.h"
+game/audio/gate_node_cross_find.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
