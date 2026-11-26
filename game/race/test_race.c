@@ -79,9 +79,9 @@ static void build_outputs(int with_distance)
         add_out(r + REC_PLACE, 1, "rec.place", i);
         add_out(r + REC_LOCKED, 1, "rec.locked", i);
         add_out(r + REC_FINTIME, 4, "rec.finish_time", i);
-        add_shared(r + REC_F308, 2, "rec.f308", i);
-        add_shared(r + REC_F30C, 4, "rec.f30C", i);
-        add_shared(r + REC_F311, 1, "rec.f311", i);
+        add_shared(r + REC_PL_ACTIVE, 2, "rec.f308", i);
+        add_shared(r + REC_COLLIDE_TIME, 4, "rec.f30C", i);
+        add_shared(r + REC_COLLIDE_COUNT, 1, "rec.f311", i);
         add_out(RACE_PREV_POS + (u32)i * 12u, 12, "prev_pos", i);
         add_out(RACE_PREV_DOT + (u32)i * 4u, 4, "prev_dot", i);
         add_out(RACE_G_FINISH_CLOCK + (u32)i * 4u, 4, "finish_clock", i);
@@ -166,15 +166,15 @@ static int is_respawn_pair(const Layout* L, const u8* prev, const u8* cur)
     int i;
     for (i = 0; i < NCARS; i++) {
         u8 a, b, c[2], d[2];
-        snap_field(L, prev, race_rec(i) + REC_F358, 1, &a);
-        snap_field(L, cur, race_rec(i) + REC_F358, 1, &b);
+        snap_field(L, prev, race_rec(i) + REC_CLEAR, 1, &a);
+        snap_field(L, cur, race_rec(i) + REC_CLEAR, 1, &b);
         snap_field(L, prev, race_car(i) + CAR_RESPAWN, 2, c);
         snap_field(L, cur, race_car(i) + CAR_RESPAWN, 2, d);
         if (a || b || c[0] != 0xFF || c[1] != 0xFF || d[0] != 0xFF || d[1] != 0xFF) return 1;
         /* car+0x640 (crash flag, read by race_car_tracked) is also set
          * after this tick's race pass in the frame it changes */
-        snap_field(L, prev, race_car(i) + CAR_F640, 1, &a);
-        snap_field(L, cur, race_car(i) + CAR_F640, 1, &b);
+        snap_field(L, prev, race_car(i) + CAR_ENABLED, 1, &a);
+        snap_field(L, cur, race_car(i) + CAR_ENABLED, 1, &b);
         if (a != b) return 1;
     }
     return 0;

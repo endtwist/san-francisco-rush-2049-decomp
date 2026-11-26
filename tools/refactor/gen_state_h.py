@@ -506,8 +506,8 @@ def main():
     H.append('#define ST_4(o, i, f, v) _Generic(((o##_t *)0)->f, %s)(PP_AT(o, i, f), (v))' % STG)
     H.append('#define ST_5(o, i, f, j, v) _Generic(((o##_t *)0)->f[0], %s)(PP_AT2(o, i, f, j), (v))' % STG)
     H.append('/* LD(race.mode)  LD(cars, i, step_dt)  LD(table, i, row, j)    ST(race.mode, v)  ST(cars, i, step_dt, v)  ST(table, i, row, j, v) */')
-    H.append('#define LD(...) PP_SEL(__VA_ARGS__, LD_BAD, LD_4, LD_3, LD_BAD, LD_1)(__VA_ARGS__)')
-    H.append('#define ST(...) PP_SEL(__VA_ARGS__, ST_5, ST_4, ST_BAD, ST_2, ST_BAD)(__VA_ARGS__)\n')
+    H.append('#define LD(...) PP_SEL(__VA_ARGS__, LD_WRONG_ARGS, LD_4, LD_3, LD_WRONG_ARGS, LD_1)(__VA_ARGS__)')
+    H.append('#define ST(...) PP_SEL(__VA_ARGS__, ST_5, ST_4, ST_WRONG_ARGS, ST_2, ST_WRONG_ARGS)(__VA_ARGS__)\n')
     table_obj = {}
     for top, macro, kind, data in objs:
         if kind == 'leaf':
@@ -579,11 +579,16 @@ def main():
         T.append('0x%08X\t%d\t%d\t%s\t%s\t%d\t%s' % (w.const, w.stride, w.inner, w.ctype, tpl, w.sites, w.path))
     hs = '\n'.join(H)
     ts = '\n'.join(T) + '\n'
+    # the real names of the step 2 readability table (tools/refactor/names_s2.tsv) over the address-derived ones
+    sys.path.insert(0, HERE)
+    import apply_names_s2
+    hs = apply_names_s2.rename_text(hs, state_h=True)
+    ts = apply_names_s2.rename_text(ts)
     if check:
         ok = open(OUT_H).read() == hs and open(OUT_T).read() == ts
         print('state.h / field_table.tsv up to date' if ok else 'state.h / field_table.tsv are stale: run gen_state_h.py')
         sys.exit(0 if ok else 1)
-    open(keep_path, 'w').write(''.join('%s\t%s\n' % kv for kv in sorted(mac_of.items())))
+    open(keep_path, 'w').write(apply_names_s2.rename_text(''.join('%s\t%s\n' % kv for kv in sorted(mac_of.items()))))
     open(OUT_H, 'w').write(hs)
     open(OUT_T, 'w').write(ts)
     print('objects %d; inventory site weight by outcome: %s' % (len(objs), ', '.join('%s=%d' % kv for kv in sorted(stats.items(), key=lambda kv: -kv[1]))))

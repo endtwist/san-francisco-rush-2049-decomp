@@ -188,8 +188,8 @@ static void put_pass_case(int car_i, const PassCase* p)
      * the case sequence is unchanged) */
     {
         u32 r = race_rec(slot);
-        gc_w8(r + REC_F308, 0x5A); gc_w8(r + REC_F309, 0xA5);
-        gc_w8(r + REC_F311, 0x5A);  gc_wf32(r + REC_F30C, 1234.5f);
+        gc_w8(r + REC_PL_ACTIVE, 0x5A); gc_w8(r + REC_COLLIDABLE, 0xA5);
+        gc_w8(r + REC_COLLIDE_COUNT, 0x5A);  gc_wf32(r + REC_COLLIDE_TIME, 1234.5f);
         gc_w8(car + CAR_DONE_A, 0x5A); gc_w8(car + CAR_DONE_B, 0xA5);
         gc_w32(car + CAR_FLAGS, gc_r32(car + CAR_FLAGS) | 8u);
     }

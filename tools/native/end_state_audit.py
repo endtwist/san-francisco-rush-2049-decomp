@@ -11,11 +11,14 @@ Categories (each hit = one line):
   dispatch calls dispatched by ROM address
   bridge   transition glue between emulated and native
   lit      N64 address literals in code (not in a ROM:/origin comment)
-  name     placeholder identifiers (unk_, arr_, hex-suffixed, address-named)
+  name     placeholder identifiers (unk_, arr_, hex-suffixed, address-named, an offset glued on, size-named model types)
   goto     goto statements
   image    reads of a whole emulated memory image
 """
 import os, re, sys, collections, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from placeholder_names import extra_placeholder   # the glued-offset and size-named forms (command00, HeapRecord12864)
+IDENT = re.compile(r'\b[A-Za-z_]\w*\b')
 
 ROOT = None
 G = None
@@ -110,6 +113,8 @@ def main():
                 for cat, rx in PAT.items():
                     if cat == 'lit' and COMMENT_ORIGIN.search(line): continue
                     n = len(rx.findall(code))
+                    if cat == 'name':
+                        n += sum(1 for m in IDENT.finditer(code) if extra_placeholder(m.group(0)))
                     if n:
                         tot[cat] += n; byk[k][cat] += n
                         d = rel.split('/')[1]; bydir[(k, d)][cat] += n; files[(k, cat)].add(rel)

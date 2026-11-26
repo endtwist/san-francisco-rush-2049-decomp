@@ -197,29 +197,29 @@ addr	stride	inner	ctype	template	sites	path
 0x800354D4	0	0	u32	g_toggle	4	toggle
 0x800354D8	0	0	(address passed)	!type	1	pimb
 0x800354F0	0	0	u32	gViMgrThreadArg	3	gViMgrThreadArg
-0x800354F4	0	0	s32	os_thread_800354F0.priority	1	os_thread_800354F0
-0x800354F8	0	0	u32	os_thread_800354F0.queue	1	os_thread_800354F0
-0x800354FC	0	0	u32	os_thread_800354F0.tlnext	1	os_thread_800354F0
+0x800354F4	0	0	s32	vi_mgr_thread.priority	1	vi_mgr_thread
+0x800354F8	0	0	u32	vi_mgr_thread.queue	1	vi_mgr_thread
+0x800354FC	0	0	u32	vi_mgr_thread.tlnext	1	vi_mgr_thread
 0x80035500	0	0	u16	gCurrentFramebuffer	1	gCurrentFramebuffer
-0x80035502	0	0	u16	!member-name	1	os_thread_800354F0
+0x80035502	0	0	u16	!member-name	1	vi_mgr_thread
 0x80035504	0	0	s32	gFramebufferIndex	1	gFramebufferIndex
 0x80035508	0	0	u32	gFrameWidth	1	gFrameWidth
-0x80035528	0	0	s32	!name	1	os_thread_800354F0
-0x8003552C	0	0	u32	!name	1	os_thread_800354F0
-0x800355E0	0	0	s32	!name	1	os_thread_800354F0
-0x800355E4	0	0	u32	!name	1	os_thread_800354F0
-0x800355F0	0	0	s32	!name	1	os_thread_800354F0
-0x800355F4	0	0	u32	!name	1	os_thread_800354F0
-0x80035608	0	0	u32	!name	1	os_thread_800354F0
-0x8003560C	0	0	u32	!name	1	os_thread_800354F0
-0x80035618	0	0	u32	!name	1	os_thread_800354F0
-0x8003561C	0	0	u32	!name	1	os_thread_800354F0
+0x80035528	0	0	s32	!name	1	vi_mgr_thread
+0x8003552C	0	0	u32	!name	1	vi_mgr_thread
+0x800355E0	0	0	s32	!name	1	vi_mgr_thread
+0x800355E4	0	0	u32	!name	1	vi_mgr_thread
+0x800355F0	0	0	s32	!name	1	vi_mgr_thread
+0x800355F4	0	0	u32	!name	1	vi_mgr_thread
+0x80035608	0	0	u32	!name	1	vi_mgr_thread
+0x8003560C	0	0	u32	!name	1	vi_mgr_thread
+0x80035618	0	0	u32	!name	1	vi_mgr_thread
+0x8003561C	0	0	u32	!name	1	vi_mgr_thread
 0x800366A0	0	0	u32	gViMgrMesgQueue	3	gViMgrMesgQueue
-0x800366A4	0	0	u32	msg_queue_800366A0.fullqueue	1	msg_queue_800366A0
-0x800366A8	0	0	s32	msg_queue_800366A0.valid_count	1	msg_queue_800366A0
-0x800366AC	0	0	s32	msg_queue_800366A0.first	1	msg_queue_800366A0
-0x800366B0	0	0	s32	msg_queue_800366A0.msg_count	1	msg_queue_800366A0
-0x800366B4	0	0	u32	msg_queue_800366A0.msg	1	msg_queue_800366A0
+0x800366A4	0	0	u32	vi_mgr_event_queue.fullqueue	1	vi_mgr_event_queue
+0x800366A8	0	0	s32	vi_mgr_event_queue.valid_count	1	vi_mgr_event_queue
+0x800366AC	0	0	s32	vi_mgr_event_queue.first	1	vi_mgr_event_queue
+0x800366B0	0	0	s32	vi_mgr_event_queue.msg_count	1	vi_mgr_event_queue
+0x800366B4	0	0	u32	vi_mgr_event_queue.msg	1	vi_mgr_event_queue
 0x800366D0	0	0	u16	gViMgrEventDP	2	gViMgrEventDP
 0x800366D2	0	0	u8	!align	1	vi_retrace_msg
 0x800366D4	0	0	u32	!align	1	vi_retrace_msg
@@ -238,20 +238,20 @@ addr	stride	inner	ctype	template	sites	path
 0x800367CC	0	0	u32	-	1	unk_800367CC
 0x800367D0	0	0	u32	gSpTaskState	1	gSpTaskState
 0x80037A80	0	0	u32	__osPiDmaQueue	2	__osPiDmaQueue
-0x80037A84	0	0	u32	msg_queue_80037A80.fullqueue	1	msg_queue_80037A80
-0x80037A88	0	0	s32	msg_queue_80037A80.valid_count	1	msg_queue_80037A80
-0x80037A8C	0	0	s32	msg_queue_80037A80.first	1	msg_queue_80037A80
-0x80037A90	0	0	s32	msg_queue_80037A80.msg_count	1	msg_queue_80037A80
-0x80037A94	0	0	u32	msg_queue_80037A80.msg	1	msg_queue_80037A80
+0x80037A84	0	0	u32	pi_cmd_queue.fullqueue	1	pi_cmd_queue
+0x80037A88	0	0	s32	pi_cmd_queue.valid_count	1	pi_cmd_queue
+0x80037A8C	0	0	s32	pi_cmd_queue.first	1	pi_cmd_queue
+0x80037A90	0	0	s32	pi_cmd_queue.msg_count	1	pi_cmd_queue
+0x80037A94	0	0	u32	pi_cmd_queue.msg	1	pi_cmd_queue
 0x80037AA0	0	0	(address passed)	!type	6	pifram
 0x80037AA2	8	0	u8	pifram, $0, rxsize	2	pifram[i]
 0x80037AA4	8	0	u32	pifram, $0, mq_fullq	7	pifram[i].mq_fullq
 0x80037AA5	8	0	u8	!overlap	1	pifram[i]
 0x80037AA6	8	0	u8	!overlap	2	pifram[i]
 0x80037AA7	8	0	s8	!overlap	1	pifram[i]
-0x80037AB0	0	0	u32	msg_queue_80037AB0.mtqueue	1	msg_queue_80037AB0
-0x80037AB8	0	0	s32	msg_queue_80037AB0.valid_count	1	msg_queue_80037AB0
-0x80037AC0	0	0	s32	msg_queue_80037AB0.msg_count	1	msg_queue_80037AB0
+0x80037AB0	0	0	u32	pi_access_queue.mtqueue	1	pi_access_queue
+0x80037AB8	0	0	s32	pi_access_queue.valid_count	1	pi_access_queue
+0x80037AC0	0	0	s32	pi_access_queue.msg_count	1	pi_access_queue
 0x80037AE0	0	0	u8	lastcmd	13	lastcmd
 0x80037AE1	0	0	u8	maxcont	5	maxcont
 0x80037B08	0	0	(address passed)	!type	1	__osContQueryMsgQ
@@ -274,9 +274,9 @@ addr	stride	inner	ctype	template	sites	path
 0x80037F66	1	0	u8	!beyond-stride	1	pfsbuf[i]
 0x80037F9C	0	0	u32	-	4	unk_80037F9C
 0x80037FA0	0	0	u8	-	8	unk_80037FA0
-0x80037FA8	12	0	u32	arr_80037FA8, $0, destination	1	arr_80037FA8[i].destination
-0x80037FAC	12	0	u32	arr_80037FA8, $0, source	2	arr_80037FA8[i].source
-0x80037FB0	12	0	u32	arr_80037FA8, $0, size	6	arr_80037FA8[i].size
+0x80037FA8	12	0	u32	copy_table, $0, destination	1	copy_table[i].destination
+0x80037FAC	12	0	u32	copy_table, $0, source	2	copy_table[i].source
+0x80037FB0	12	0	u32	copy_table, $0, size	6	copy_table[i].size
 0x80038008	0	0	u32	g_hw.frame_callback_install_fn	1	hw
 0x8003800C	0	0	u32	g_hw.frame_callback_remove_fn	1	hw
 0x80038010	0	0	u32	g_hw.dma_request_fn	1	hw
@@ -347,7 +347,7 @@ addr	stride	inner	ctype	template	sites	path
 0x8003834C	0	0	u32	-	5	unk_8003834C
 0x80038350	0	0	u32	-	11	unk_80038350
 0x80038354	0	0	u32	g_tail	7	tail
-0x80038358	0	0	u32	head_038358	14	head_038358
+0x80038358	0	0	u32	sample_cache_newest	14	sample_cache_newest
 0x8003835C	0	0	u32	-	6	unk_8003835C
 0x80038360	0	0	u16	g_hw.last_built_index	8	hw
 0x80038362	0	0	s16	g_hw.frame_callback_drain	4	hw
@@ -357,37 +357,37 @@ addr	stride	inner	ctype	template	sites	path
 0x80038394	4	0	u32	-	1	arr_80038394[i].unk_0
 0x80038398	4	0	u32	-	2	arr_80038398[i].unk_0
 0x800385A0	0	0	s32	data_registry.sample_dir_count	17	data_registry
-0x800385A8	12	0	u32	arr_800385A8, $0, records	7	arr_800385A8[i].records
-0x800385AC	12	0	u32	arr_800385A8, $0, base	2	arr_800385A8[i].base
-0x800385B0	12	0	u16	arr_800385A8, $0, count	2	arr_800385A8[i].count
+0x800385A8	12	0	u32	sample_dir_table, $0, records	7	sample_dir_table[i].records
+0x800385AC	12	0	u32	sample_dir_table, $0, base	2	sample_dir_table[i].base
+0x800385B0	12	0	u16	sample_dir_table, $0, count	2	sample_dir_table[i].count
 0x80038608	0	0	s32	data_registry.curve_count	16	data_registry
-0x80038610	8	0	u32	arr_80038610, $0, payload	2	arr_80038610[i].payload
-0x80038614	8	0	u16	arr_80038610, $0, id	4	arr_80038610[i].id
-0x80038616	8	0	u16	arr_80038610, $0, references	5	arr_80038610[i].references
+0x80038610	8	0	u32	curve_table, $0, payload	2	curve_table[i].payload
+0x80038614	8	0	u16	curve_table, $0, id	4	curve_table[i].id
+0x80038616	8	0	u16	curve_table, $0, references	5	curve_table[i].references
 0x8003C4C0	0	0	s32	lastch	4	lastch
 0x8003C4D0	0	0	s32	icache_ch	2	icache_ch
 0x8003C4D4	0	0	u8	icache_bk	3	icache_bk
 0x8003C610	0	0	s32	data_registry.keymap_count	16	data_registry
-0x8003C618	8	0	u32	arr_8003C618, $0, payload	2	arr_8003C618[i].payload
-0x8003C61C	8	0	u16	arr_8003C618, $0, id	4	arr_8003C618[i].id
-0x8003C61E	8	0	u16	arr_8003C618, $0, references	5	arr_8003C618[i].references
+0x8003C618	8	0	u32	keymap_table, $0, payload	2	keymap_table[i].payload
+0x8003C61C	8	0	u16	keymap_table, $0, id	4	keymap_table[i].id
+0x8003C61E	8	0	u16	keymap_table, $0, references	5	keymap_table[i].references
 0x8003CE18	0	0	s32	data_registry.layer_count	16	data_registry
-0x8003CE20	12	0	u32	arr_8003CE20, $0, payload	2	arr_8003CE20[i].payload
-0x8003CE24	12	0	u16	arr_8003CE20, $0, id	4	arr_8003CE20[i].id
-0x8003CE26	12	0	u16	arr_8003CE20, $0, parameter	1	arr_8003CE20[i].parameter
-0x8003CE28	12	0	u16	arr_8003CE20, $0, references	5	arr_8003CE20[i].references
+0x8003CE20	12	0	u32	layer_table, $0, payload	2	layer_table[i].payload
+0x8003CE24	12	0	u16	layer_table, $0, id	4	layer_table[i].id
+0x8003CE26	12	0	u16	layer_table, $0, parameter	1	layer_table[i].parameter
+0x8003CE28	12	0	u16	layer_table, $0, references	5	layer_table[i].references
 0x8003DA20	0	0	s32	data_registry.macro_count	9	data_registry
-0x8003DA28	4	0	u16	arr_8003DA28, $0, count	12	arr_8003DA28[i].count
-0x8003DA2A	4	0	u16	arr_8003DA28, $0, first	11	arr_8003DA28[i].first
-0x8003E228	8	0	u32	arr_8003E228, $0, payload	2	arr_8003E228[i].payload
-0x8003E22C	8	0	u16	arr_8003E228, $0, id	2	arr_8003E228[i].id
-0x8003E22C	8	8	u16	!inner-array	2	arr_8003E228[i].id[j]
-0x8003E22E	8	0	u16	arr_8003E228, $0, references	3	arr_8003E228[i].references
-0x8003E22E	8	8	u16	!inner-array	3	arr_8003E228[i].references[j]
+0x8003DA28	4	0	u16	macro_ranges, $0, count	12	macro_ranges[i].count
+0x8003DA2A	4	0	u16	macro_ranges, $0, first	11	macro_ranges[i].first
+0x8003E228	8	0	u32	macro_table, $0, payload	2	macro_table[i].payload
+0x8003E22C	8	0	u16	macro_table, $0, id	2	macro_table[i].id
+0x8003E22C	8	8	u16	!inner-array	2	macro_table[i].id[j]
+0x8003E22E	8	0	u16	macro_table, $0, references	3	macro_table[i].references
+0x8003E22E	8	8	u16	!inner-array	3	macro_table[i].references[j]
 0x80042228	0	0	s32	data_registry.fx_count	15	data_registry
-0x80042230	8	0	u16	arr_80042230, $0, id	3	arr_80042230[i].id
-0x80042232	8	0	u16	arr_80042230, $0, count	2	arr_80042230[i].count
-0x80042234	8	0	u32	arr_80042230, $0, descriptors	2	arr_80042230[i].descriptors
+0x80042230	8	0	u16	fx_group_table, $0, id	3	fx_group_table[i].id
+0x80042232	8	0	u16	fx_group_table, $0, count	2	fx_group_table[i].count
+0x80042234	8	0	u32	fx_group_table, $0, descriptors	2	fx_group_table[i].descriptors
 0x80042630	0	0	s32	-	1	unk_80042630
 0x80042634	0	0	s32	-	1	unk_80042634
 0x80042638	0	0	(address passed)	-	1	unk_80042638
@@ -406,45 +406,45 @@ addr	stride	inner	ctype	template	sites	path
 0x80042694	0	0	u16	-	1	unk_80042694
 0x8004269C	0	0	u32	-	2	unk_8004269C
 0x800426A0	0	0	u16	-	2	unk_800426A0
-0x800426B4	24	0	u32	arr_800426B0, $0, previous	2	arr_800426B0[i].previous
+0x800426B4	24	0	u32	seq_nodes, $0, previous	2	seq_nodes[i].previous
 0x80043EB0	0	0	u32	st_seq.note_free_list	58	seq
-0x80043EB8	4088	0	u32	arr_80043EB8, $0, identifier	17	arr_80043EB8[i].identifier
-0x80043EBC	4088	0	u32	arr_80043EB8, $0, bank_a	2	arr_80043EB8[i].bank_a
-0x80043EC0	4088	0	(address passed)	-	1	arr_80043EB8[i].unk_8
-0x80043F40	4088	0	u32	arr_80043EB8, $0, bank_b	3	arr_80043EB8[i].bank_b
-0x80043F44	4088	0	(address passed)	-	1	arr_80043EB8[i].unk_8C
-0x80043FC4	4088	0	u32	arr_80043EB8, $0, data	1	arr_80043EB8[i].data
-0x80043FC8	4088	0	u32	arr_80043EB8, $0, enabled	5	arr_80043EB8[i].enabled
-0x80043FCC	4088	0	u32	arr_80043EB8, $0, second114	5	arr_80043EB8[i].second114
-0x80043FDC	4088	0	u32	arr_80043EB8, $0, tempo	1	arr_80043EB8[i].tempo
-0x80043FE0	4088	16	u32	!inner-array	2	arr_80043EB8[i].streams[j]
-0x80043FE4	4088	16	u32	!literal-index	2	arr_80043EB8[i].streams[1][j]
-0x80043FE8	4088	16	u32	!literal-index	1	arr_80043EB8[i].streams[2][j]
-0x80043FEC	4088	16	u32	!literal-index	1	arr_80043EB8[i].streams[3][j]
-0x800443E0	4088	1	u8	!inner-array	6	arr_80043EB8[i].channels528[j]
-0x8004442C	4088	40	u32	!literal-index	1	arr_80043EB8[i].tracks[3][j]
-0x80044430	4088	40	u32	!literal-index	1	arr_80043EB8[i].tracks[4][j]
-0x80044434	4088	40	u32	!literal-index	1	arr_80043EB8[i].tracks[5][j]
-0x80044E20	4088	0	u32	!shape-conflict	2	arr_80043EB8[i].master
-0x80044E24	4088	0	u32	arr_80043EB8, $0, master[1]	1	arr_80043EB8[i].master[1]
-0x80044E28	4088	0	u32	arr_80043EB8, $0, master[2]	1	arr_80043EB8[i].master[2]
-0x80044E2C	4088	0	u32	arr_80043EB8, $0, master[3]	1	arr_80043EB8[i].master[3]
-0x80044E30	4088	0	u32	arr_80043EB8, $0, active	17	arr_80043EB8[i].active
-0x80044E34	4088	0	u32	arr_80043EB8, $0, pending	17	arr_80043EB8[i].pending
-0x80044E38	4088	4	u32	!inner-array	2	arr_80043EB8[i].programs[j]
-0x80044E78	4088	0	u8	arr_80043EB8, $0, activeFC0	19	arr_80043EB8[i].activeFC0
-0x80044E79	4088	0	u8	arr_80043EB8, $0, inactiveFC1	29	arr_80043EB8[i].inactiveFC1
-0x80044E7A	4088	0	u16	arr_80043EB8, $0, speed	5	arr_80043EB8[i].speed
-0x80044E7C	4088	0	u8	arr_80043EB8, $0, channelFC4	8	arr_80043EB8[i].channelFC4
-0x80044E7D	4088	0	u8	arr_80043EB8, $0, state	1	arr_80043EB8[i].state
-0x80044E7E	4088	0	u16	arr_80043EB8, $0, counter	1	arr_80043EB8[i].counter
-0x80044E98	4088	0	u8	arr_80043EB8, $0, valueFE0	6	arr_80043EB8[i].valueFE0
-0x80044E9C	4088	0	u32	arr_80043EB8, $0, firstFE4	2	arr_80043EB8[i].firstFE4
-0x80044EA0	4088	0	u32	arr_80043EB8, $0, secondFE8	2	arr_80043EB8[i].secondFE8
-0x80044EA4	4088	0	u16	arr_80043EB8, $0, valueFEC	2	arr_80043EB8[i].valueFEC
-0x80044EA6	4088	0	u8	!member-name	24	arr_80043EB8[i]
-0x80044EA8	4088	0	u32	arr_80043EB8, $0, pendingFF0	6	arr_80043EB8[i].pendingFF0
-0x80044EAC	4088	0	u8	!dup-name	2	arr_80043EB8[i].pending
+0x80043EB8	4088	0	u32	seq_contexts, $0, identifier	17	seq_contexts[i].identifier
+0x80043EBC	4088	0	u32	seq_contexts, $0, bank_a	2	seq_contexts[i].bank_a
+0x80043EC0	4088	0	(address passed)	-	1	seq_contexts[i].unk_8
+0x80043F40	4088	0	u32	seq_contexts, $0, bank_b	3	seq_contexts[i].bank_b
+0x80043F44	4088	0	(address passed)	-	1	seq_contexts[i].unk_8C
+0x80043FC4	4088	0	u32	seq_contexts, $0, data	1	seq_contexts[i].data
+0x80043FC8	4088	0	u32	seq_contexts, $0, enabled	5	seq_contexts[i].enabled
+0x80043FCC	4088	0	u32	seq_contexts, $0, second114	5	seq_contexts[i].second114
+0x80043FDC	4088	0	u32	seq_contexts, $0, tempo	1	seq_contexts[i].tempo
+0x80043FE0	4088	16	u32	!inner-array	2	seq_contexts[i].streams[j]
+0x80043FE4	4088	16	u32	!literal-index	2	seq_contexts[i].streams[1][j]
+0x80043FE8	4088	16	u32	!literal-index	1	seq_contexts[i].streams[2][j]
+0x80043FEC	4088	16	u32	!literal-index	1	seq_contexts[i].streams[3][j]
+0x800443E0	4088	1	u8	!inner-array	6	seq_contexts[i].channels528[j]
+0x8004442C	4088	40	u32	!literal-index	1	seq_contexts[i].tracks[3][j]
+0x80044430	4088	40	u32	!literal-index	1	seq_contexts[i].tracks[4][j]
+0x80044434	4088	40	u32	!literal-index	1	seq_contexts[i].tracks[5][j]
+0x80044E20	4088	0	u32	!shape-conflict	2	seq_contexts[i].master
+0x80044E24	4088	0	u32	seq_contexts, $0, master[1]	1	seq_contexts[i].master[1]
+0x80044E28	4088	0	u32	seq_contexts, $0, master[2]	1	seq_contexts[i].master[2]
+0x80044E2C	4088	0	u32	seq_contexts, $0, master[3]	1	seq_contexts[i].master[3]
+0x80044E30	4088	0	u32	seq_contexts, $0, active	17	seq_contexts[i].active
+0x80044E34	4088	0	u32	seq_contexts, $0, pending	17	seq_contexts[i].pending
+0x80044E38	4088	4	u32	!inner-array	2	seq_contexts[i].programs[j]
+0x80044E78	4088	0	u8	seq_contexts, $0, activeFC0	19	seq_contexts[i].activeFC0
+0x80044E79	4088	0	u8	seq_contexts, $0, inactiveFC1	29	seq_contexts[i].inactiveFC1
+0x80044E7A	4088	0	u16	seq_contexts, $0, speed	5	seq_contexts[i].speed
+0x80044E7C	4088	0	u8	seq_contexts, $0, channelFC4	8	seq_contexts[i].channelFC4
+0x80044E7D	4088	0	u8	seq_contexts, $0, state	1	seq_contexts[i].state
+0x80044E7E	4088	0	u16	seq_contexts, $0, counter	1	seq_contexts[i].counter
+0x80044E98	4088	0	u8	seq_contexts, $0, valueFE0	6	seq_contexts[i].valueFE0
+0x80044E9C	4088	0	u32	seq_contexts, $0, firstFE4	2	seq_contexts[i].firstFE4
+0x80044EA0	4088	0	u32	seq_contexts, $0, secondFE8	2	seq_contexts[i].secondFE8
+0x80044EA4	4088	0	u16	seq_contexts, $0, valueFEC	2	seq_contexts[i].valueFEC
+0x80044EA6	4088	0	u8	!member-name	24	seq_contexts[i]
+0x80044EA8	4088	0	u32	seq_contexts, $0, pendingFF0	6	seq_contexts[i].pendingFF0
+0x80044EAC	4088	0	u8	!dup-name	2	seq_contexts[i].pending
 0x8004BE78	0	0	u32	st_seq.current_index	9	seq
 0x8004BE78	2	0	s16	-	2	arr_8004BE78[i].unk_0
 0x8004BE7B	0	0	u8	!overlap	3	seq
@@ -453,39 +453,39 @@ addr	stride	inner	ctype	template	sites	path
 0x8004BE84	0	0	u32	st_seq.public_id_counter	6	seq
 0x8004BE90	0	0	u32	ticks_04BE90	12	ticks_04BE90
 0x8004BE94	0	0	u8	voice_pool.alloc_locked	4	voice_pool
-0x8004BE98	2	0	s16	arr_8004BE98, $0, word	2	arr_8004BE98[i].word
-0x8004BEB8	416	0	u32	arr_8004BEB8, $0, command00	32	arr_8004BEB8[i].command00
-0x8004BEBC	416	0	u32	arr_8004BEB8, $0, current04	1	arr_8004BEB8[i].current04
-0x8004BEC0	416	0	u32	arr_8004BEB8, $0, saved08	1	arr_8004BEB8[i].saved08
-0x8004BEC8	416	0	u32	arr_8004BEB8, $0, next_identifier	38	arr_8004BEB8[i].next_identifier
-0x8004BECC	416	0	u32	arr_8004BEB8, $0, parent_identifier	25	arr_8004BEB8[i].parent_identifier
-0x8004BED0	416	0	u32	arr_8004BEB8, $0, entry18	44	arr_8004BEB8[i].entry18
-0x8004BEDC	416	0	u32	!member-name	55	arr_8004BEB8[i].flags
-0x8004BEE0	416	0	u32	arr_8004BEB8, $0, age28	12	arr_8004BEB8[i].age28
-0x8004BEE4	416	0	u16	arr_8004BEB8, $0, ageSpeed2C	2	arr_8004BEB8[i].ageSpeed2C
-0x8004BEE6	416	0	u8	arr_8004BEB8, $0, channel2E	2	arr_8004BEB8[i].channel2E
+0x8004BE98	2	0	s16	synth_global_variables, $0, word	2	synth_global_variables[i].word
+0x8004BEB8	416	0	u32	synth_voice_table, $0, command00	32	synth_voice_table[i].command00
+0x8004BEBC	416	0	u32	synth_voice_table, $0, current04	1	synth_voice_table[i].current04
+0x8004BEC0	416	0	u32	synth_voice_table, $0, saved08	1	synth_voice_table[i].saved08
+0x8004BEC8	416	0	u32	synth_voice_table, $0, next_identifier	38	synth_voice_table[i].next_identifier
+0x8004BECC	416	0	u32	synth_voice_table, $0, parent_identifier	25	synth_voice_table[i].parent_identifier
+0x8004BED0	416	0	u32	synth_voice_table, $0, entry18	44	synth_voice_table[i].entry18
+0x8004BEDC	416	0	u32	!member-name	55	synth_voice_table[i].flags
+0x8004BEE0	416	0	u32	synth_voice_table, $0, age28	12	synth_voice_table[i].age28
+0x8004BEE4	416	0	u16	synth_voice_table, $0, ageSpeed2C	2	synth_voice_table[i].ageSpeed2C
+0x8004BEE6	416	0	u8	synth_voice_table, $0, channel2E	2	synth_voice_table[i].channel2E
 0x8004BEE7	416	0	u8	synth_voices, $0, volume_curve	1	synth_voices[i]
-0x8004BEE8	416	0	u32	arr_8004BEB8, $0, volume30	3	arr_8004BEB8[i].volume30
-0x8004BEF0	416	0	u32	arr_8004BEB8, $0, panning38	3	arr_8004BEB8[i].panning38
+0x8004BEE8	416	0	u32	synth_voice_table, $0, volume30	3	synth_voice_table[i].volume30
+0x8004BEF0	416	0	u32	synth_voice_table, $0, panning38	3	synth_voice_table[i].panning38
 0x8004BEF8	416	0	u32	synth_voices, $0, pitch_accum	2	synth_voices[i]
 0x8004BEF8	416	4	u32	!index-shape	3	synth_voices[i]
-0x8004BEFC	416	0	u32	arr_8004BEB8, $0, words40[1]	2	arr_8004BEB8[i].words40[1]
+0x8004BEFC	416	0	u32	synth_voice_table, $0, words40[1]	2	synth_voice_table[i].words40[1]
 0x8004BF00	416	0	u8	synth_voices, $0, pitch_step_reload	1	synth_voices[i]
 0x8004BF00	416	1	u8	!index-shape	2	synth_voices[i]
-0x8004BF01	416	0	u8	arr_8004BEB8, $0, status49	1	arr_8004BEB8[i].status49
-0x8004BF02	416	0	u8	arr_8004BEB8, $0, channel	10	arr_8004BEB8[i].channel
-0x8004BF03	416	0	u8	arr_8004BEB8, $0, set	10	arr_8004BEB8[i].set
-0x8004BF04	416	0	u8	arr_8004BEB8, $0, external4C	8	arr_8004BEB8[i].external4C
-0x8004BF06	416	0	u16	arr_8004BEB8, $0, base_key	3	arr_8004BEB8[i].base_key
-0x8004BF08	416	0	u16	arr_8004BEB8, $0, key	7	arr_8004BEB8[i].key
-0x8004BF0A	416	0	u8	arr_8004BEB8, $0, volume52	1	arr_8004BEB8[i].volume52
-0x8004BF0B	416	0	u8	arr_8004BEB8, $0, panning53	1	arr_8004BEB8[i].panning53
-0x8004BF0C	416	0	u8	arr_8004BEB8, $0, channel54	2	arr_8004BEB8[i].channel54
-0x8004BF0D	416	0	u8	arr_8004BEB8, $0, channel55	9	arr_8004BEB8[i].channel55
-0x8004BF0E	416	0	u8	arr_8004BEB8, $0, section56	1	arr_8004BEB8[i].section56
-0x8004BF18	416	0	u32	arr_8004BEB8, $0, identifier	20	arr_8004BEB8[i].identifier
-0x8004BF1C	416	0	u16	arr_8004BEB8, $0, macro64	1	arr_8004BEB8[i].macro64
-0x8004BF20	416	0	u16	arr_8004BEB8, $0, loop68	1	arr_8004BEB8[i].loop68
+0x8004BF01	416	0	u8	synth_voice_table, $0, status49	1	synth_voice_table[i].status49
+0x8004BF02	416	0	u8	synth_voice_table, $0, channel	10	synth_voice_table[i].channel
+0x8004BF03	416	0	u8	synth_voice_table, $0, set	10	synth_voice_table[i].set
+0x8004BF04	416	0	u8	synth_voice_table, $0, external4C	8	synth_voice_table[i].external4C
+0x8004BF06	416	0	u16	synth_voice_table, $0, base_key	3	synth_voice_table[i].base_key
+0x8004BF08	416	0	u16	synth_voice_table, $0, key	7	synth_voice_table[i].key
+0x8004BF0A	416	0	u8	synth_voice_table, $0, volume52	1	synth_voice_table[i].volume52
+0x8004BF0B	416	0	u8	synth_voice_table, $0, panning53	1	synth_voice_table[i].panning53
+0x8004BF0C	416	0	u8	synth_voice_table, $0, channel54	2	synth_voice_table[i].channel54
+0x8004BF0D	416	0	u8	synth_voice_table, $0, channel55	9	synth_voice_table[i].channel55
+0x8004BF0E	416	0	u8	synth_voice_table, $0, section56	1	synth_voice_table[i].section56
+0x8004BF18	416	0	u32	synth_voice_table, $0, identifier	20	synth_voice_table[i].identifier
+0x8004BF1C	416	0	u16	synth_voice_table, $0, macro64	1	synth_voice_table[i].macro64
+0x8004BF20	416	0	u16	synth_voice_table, $0, loop68	1	synth_voice_table[i].loop68
 0x8004BF22	416	0	u8	synth_voices, $0, bend_range_down	1	synth_voices[i]
 0x8004BF23	416	0	u8	synth_voices, $0, bend_range_up	1	synth_voices[i]
 0x8004BF24	416	0	u32	synth_voices, $0, vibrato_phase	3	synth_voices[i]
@@ -495,48 +495,48 @@ addr	stride	inner	ctype	template	sites	path
 0x8004BF31	416	0	u8	synth_voices, $0, vibrato_depth_cents	1	synth_voices[i]
 0x8004BF34	416	4	u32	!index-shape	1	synth_voices[i]
 0x8004BF40	416	0	u32	synth_voices, $0, volume_target	1	synth_voices[i]
-0x8004BF44	416	0	u32	arr_8004BEB8, $0, glide	2	arr_8004BEB8[i].glide
-0x8004BF4C	416	0	u32	arr_8004BEB8, $0, pitch	1	arr_8004BEB8[i].pitch
-0x8004BF50	416	0	u8	arr_8004BEB8, $0, state98	1	arr_8004BEB8[i].state98
-0x8004BF51	416	0	u8	arr_8004BEB8, $0, depth99	2	arr_8004BEB8[i].depth99
-0x8004BF52	416	0	u8	arr_8004BEB8, $0, flag9A	2	arr_8004BEB8[i].flag9A
-0x8004BF54	416	0	u32	arr_8004BEB8, $0, deadline9C	1	arr_8004BEB8[i].deadline9C
+0x8004BF44	416	0	u32	synth_voice_table, $0, glide	2	synth_voice_table[i].glide
+0x8004BF4C	416	0	u32	synth_voice_table, $0, pitch	1	synth_voice_table[i].pitch
+0x8004BF50	416	0	u8	synth_voice_table, $0, state98	1	synth_voice_table[i].state98
+0x8004BF51	416	0	u8	synth_voice_table, $0, depth99	2	synth_voice_table[i].depth99
+0x8004BF52	416	0	u8	synth_voice_table, $0, flag9A	2	synth_voice_table[i].flag9A
+0x8004BF54	416	0	u32	synth_voice_table, $0, deadline9C	1	synth_voice_table[i].deadline9C
 0x8004BF60	416	0	u32	synth_voices, $0, pan_ramp_time	3	synth_voices[i]
 0x8004BF64	416	0	u32	synth_voices, $0, pan_target	1	synth_voices[i]
 0x8004BF68	416	1	u8	!index-shape	3	synth_voices[i]
 0x8004BF6C	416	0	u32	synth_voices, $0, volume_ramp_time	3	synth_voices[i]
 0x8004BF70	416	0	u16	synth_voices, $0, pitch_bend	2	synth_voices[i]
 0x8004BF71	416	0	u8	!overlap	1	synth_voices[i]
-0x8004BF72	416	0	u16	arr_8004BEB8, $0, allocationBA	3	arr_8004BEB8[i].allocationBA
-0x8004BF75	416	0	u8	arr_8004BEB8, $0, activeBD	6	arr_8004BEB8[i].activeBD
-0x8004BF76	416	0	u8	arr_8004BEB8, $0, groupBE	2	arr_8004BEB8[i].groupBE
-0x8004BF77	416	0	u8	arr_8004BEB8, $0, groupBF	1	arr_8004BEB8[i].groupBF
-0x8004BF78	416	0	s8	arr_8004BEB8, $0, cents	4	arr_8004BEB8[i].cents
-0x8004BF79	416	0	u8	arr_8004BEB8, $0, original_key	1	arr_8004BEB8[i].original_key
+0x8004BF72	416	0	u16	synth_voice_table, $0, allocationBA	3	synth_voice_table[i].allocationBA
+0x8004BF75	416	0	u8	synth_voice_table, $0, activeBD	6	synth_voice_table[i].activeBD
+0x8004BF76	416	0	u8	synth_voice_table, $0, groupBE	2	synth_voice_table[i].groupBE
+0x8004BF77	416	0	u8	synth_voice_table, $0, groupBF	1	synth_voice_table[i].groupBF
+0x8004BF78	416	0	s8	synth_voice_table, $0, cents	4	synth_voice_table[i].cents
+0x8004BF79	416	0	u8	synth_voice_table, $0, original_key	1	synth_voice_table[i].original_key
 0x8004BF7A	416	0	u16	!type	1	synth_voices[i]
 0x8004BF7B	416	0	u8	synth_voices, $0, output_level_lo	1	synth_voices[i]
 0x8004C020	416	1	u32	!inner-array	4	synth_voices[i].lfo[j]
 0x8004C024	416	0	u32	!index-shape	1	synth_voices[i].lfo[j]
 0x8004C024	416	1	u32	!inner-array	1	synth_voices[i].lfo[j]
-0x8004C028	416	0	u16	-	1	arr_8004BEB8[i].unk_170
-0x8004C028	416	1	u8	-	1	arr_8004BEB8[i].unk_170[j]
+0x8004C028	416	0	u16	-	1	synth_voice_table[i].unk_170
+0x8004C028	416	1	u8	-	1	synth_voice_table[i].unk_170[j]
 0x8004C029	416	1	u8	!inner-array	1	synth_voices[i].lfo[j]
 0x8004C030	416	0	u32	!literal-index	1	synth_voices[i].lfo[1]
 0x8004C034	416	0	u16	!literal-index	1	synth_voices[i].lfo[1]
 0x8004F2B8	1	0	u8	-	2	arr_8004F2B8[i].unk_0
 0x8004F2F8	0	0	u8	g_synth.mono	3	synth
-0x8004F300	40	0	u32	arr_8004F300, $0, volume	10	arr_8004F300[i].volume
-0x8004F304	40	0	u32	arr_8004F300, $0, target	11	arr_8004F300[i].target
-0x8004F308	40	0	s32	arr_8004F300, $0, delta	6	arr_8004F300[i].delta
-0x8004F30C	40	0	u32	arr_8004F300, $0, time	10	arr_8004F300[i].time
-0x8004F310	40	0	u32	arr_8004F300, $0, seqId	7	arr_8004F300[i].seqId
-0x8004F314	40	0	u8	arr_8004F300, $0, type	13	arr_8004F300[i].type
-0x8004F315	40	0	u8	arr_8004F300, $0, seqMode	2	arr_8004F300[i].seqMode
-0x8004F318	40	0	u32	arr_8004F300, $0, pauseVolume	9	arr_8004F300[i].pauseVolume
-0x8004F31C	40	0	u32	arr_8004F300, $0, pauseTarget	10	arr_8004F300[i].pauseTarget
-0x8004F320	40	0	u32	arr_8004F300, $0, pauseDelta	5	arr_8004F300[i].pauseDelta
-0x8004F324	40	0	u32	arr_8004F300, $0, pauseTime	8	arr_8004F300[i].pauseTime
-0x8004F6AC	40	0	u8	-	1	arr_8004F300[i].unk_3AC
+0x8004F300	40	0	u32	synth_channels, $0, volume	10	synth_channels[i].volume
+0x8004F304	40	0	u32	synth_channels, $0, target	11	synth_channels[i].target
+0x8004F308	40	0	s32	synth_channels, $0, delta	6	synth_channels[i].delta
+0x8004F30C	40	0	u32	synth_channels, $0, time	10	synth_channels[i].time
+0x8004F310	40	0	u32	synth_channels, $0, seqId	7	synth_channels[i].seqId
+0x8004F314	40	0	u8	synth_channels, $0, type	13	synth_channels[i].type
+0x8004F315	40	0	u8	synth_channels, $0, seqMode	2	synth_channels[i].seqMode
+0x8004F318	40	0	u32	synth_channels, $0, pauseVolume	9	synth_channels[i].pauseVolume
+0x8004F31C	40	0	u32	synth_channels, $0, pauseTarget	10	synth_channels[i].pauseTarget
+0x8004F320	40	0	u32	synth_channels, $0, pauseDelta	5	synth_channels[i].pauseDelta
+0x8004F324	40	0	u32	synth_channels, $0, pauseTime	8	synth_channels[i].pauseTime
+0x8004F6AC	40	0	u8	-	1	synth_channels[i].unk_3AC
 0x8004F648	0	0	u32	-	1	unk_8004F648
 0x8004F670	0	0	u32	-	1	unk_8004F670
 0x8004F7EC	0	0	u8	-	1	unk_8004F7EC
@@ -552,48 +552,48 @@ addr	stride	inner	ctype	template	sites	path
 0x8004FA1A	0	0	u8	voice_pool.external_limit	2	voice_pool
 0x8004FA20	4	0	u32	synth_tick_rate, $0, rate	2	synth_tick_rate[i]
 0x8004FA38	24	0	u8	-	1	arr_8004FA38[i].unk_0
-0x8004FA50	24	0	u8	arr_8004FA50, $0, mode	2	arr_8004FA50[i].mode
-0x8004FA54	24	0	u32	arr_8004FA50, $0, callback	2	arr_8004FA50[i].callback
-0x8004FA58	24	0	u32	arr_8004FA50, $0, buffer	7	arr_8004FA50[i].buffer
-0x8004FA5C	24	0	u32	arr_8004FA50, $0, samples	3	arr_8004FA50[i].samples
-0x8004FA60	24	0	u32	arr_8004FA50, $0, position	11	arr_8004FA50[i].position
-0x8004FA64	24	0	u32	arr_8004FA50, $0, context	2	arr_8004FA50[i].context
+0x8004FA50	24	0	u8	stream_slots, $0, mode	2	stream_slots[i].mode
+0x8004FA54	24	0	u32	stream_slots, $0, callback	2	stream_slots[i].callback
+0x8004FA58	24	0	u32	stream_slots, $0, buffer	7	stream_slots[i].buffer
+0x8004FA5C	24	0	u32	stream_slots, $0, samples	3	stream_slots[i].samples
+0x8004FA60	24	0	u32	stream_slots, $0, position	11	stream_slots[i].position
+0x8004FA64	24	0	u32	stream_slots, $0, context	2	stream_slots[i].context
 0x8004FD50	0	0	u32	s3d.emitter_list	7	s3d
 0x8004FD54	0	0	u32	-	2	unk_8004FD54
-0x8004FDA0	12	0	u32	arr_8004FDA0, $0, identifier	4	arr_8004FDA0[i].identifier
-0x8004FDA4	12	0	u32	arr_8004FDA0, $0, large	5	arr_8004FDA0[i].large
-0x8004FDA8	12	0	u32	arr_8004FDA0, $0, active	9	arr_8004FDA0[i].active
+0x8004FDA0	12	0	u32	s3d_groups, $0, identifier	4	s3d_groups[i].identifier
+0x8004FDA4	12	0	u32	s3d_groups, $0, large	5	s3d_groups[i].large
+0x8004FDA8	12	0	u32	s3d_groups, $0, active	9	s3d_groups[i].active
 0x8004FF20	0	0	u8	s3d.group_count	13	s3d
-0x8004FF28	28	0	u32	arr_8004FF28, $0, next	2	arr_8004FF28[i].next
-0x8004FF2C	28	0	f32	arr_8004FF28, $0, distance	1	arr_8004FF28[i].distance
-0x8004FF30	28	0	f32	arr_8004FF28, $0, first	1	arr_8004FF28[i].first
-0x8004FF34	28	0	f32	arr_8004FF28, $0, second	1	arr_8004FF28[i].second
-0x8004FF38	28	0	f32	arr_8004FF28, $0, third	1	arr_8004FF28[i].third
-0x8004FF3C	28	0	f32	arr_8004FF28, $0, fourth	1	arr_8004FF28[i].fourth
-0x8004FF40	28	0	u32	arr_8004FF28, $0, object	1	arr_8004FF28[i].object
+0x8004FF28	28	0	u32	s3d_waiting_nodes, $0, next	2	s3d_waiting_nodes[i].next
+0x8004FF2C	28	0	f32	s3d_waiting_nodes, $0, distance	1	s3d_waiting_nodes[i].distance
+0x8004FF30	28	0	f32	s3d_waiting_nodes, $0, first	1	s3d_waiting_nodes[i].first
+0x8004FF34	28	0	f32	s3d_waiting_nodes, $0, second	1	s3d_waiting_nodes[i].second
+0x8004FF38	28	0	f32	s3d_waiting_nodes, $0, third	1	s3d_waiting_nodes[i].third
+0x8004FF3C	28	0	f32	s3d_waiting_nodes, $0, fourth	1	s3d_waiting_nodes[i].fourth
+0x8004FF40	28	0	u32	s3d_waiting_nodes, $0, object	1	s3d_waiting_nodes[i].object
 0x800502A8	0	0	u8	s3d.start_queue_count	8	s3d
-0x800502B0	12	0	u32	arr_800502B0, $0, next	1	arr_800502B0[i].next
-0x800502B4	12	0	f32	arr_800502B0, $0, distance	1	arr_800502B0[i].distance
-0x800502B8	12	0	u32	arr_800502B0, $0, object	1	arr_800502B0[i].object
+0x800502B0	12	0	u32	s3d_running_nodes, $0, next	1	s3d_running_nodes[i].next
+0x800502B4	12	0	f32	s3d_running_nodes, $0, distance	1	s3d_running_nodes[i].distance
+0x800502B8	12	0	u32	s3d_running_nodes, $0, object	1	s3d_running_nodes[i].object
 0x80050430	0	0	u8	s3d.running_entry_count	9	s3d
 0x8005043D	4	0	u8	-	2	arr_8005043D[i].unk_0
 0x80050440	0	0	u8	-	2	unk_80050440
-0x80050440	4	0	u8	arr_80050440, $0, previous	8	arr_80050440[i].previous
-0x80050441	4	0	u8	arr_80050440, $0, next	9	arr_80050440[i].next
-0x80050442	4	0	u16	arr_80050440, $0, active	6	arr_80050440[i].active
+0x80050440	4	0	u8	voice_free_links, $0, previous	8	voice_free_links[i].previous
+0x80050441	4	0	u8	voice_free_links, $0, next	9	voice_free_links[i].next
+0x80050442	4	0	u16	voice_free_links, $0, active	6	voice_free_links[i].active
 0x800504C0	0	0	u8	voice_pool.free_head	6	voice_pool
 0x800504C1	0	0	u8	voice_pool.free_tail	7	voice_pool
 0x800504C2	0	0	u8	voice_pool.external_in_use	7	voice_pool
 0x800504C3	0	0	u8	voice_pool.sequenced_in_use	7	voice_pool
-0x800504C8	4	0	u8	arr_800504C8, $0, previous	7	arr_800504C8[i].previous
-0x800504C9	4	0	u8	arr_800504C8, $0, next	9	arr_800504C8[i].next
-0x800504CA	4	0	u16	arr_800504C8, $0, active	6	arr_800504C8[i].active
+0x800504C8	4	0	u8	voice_priority_links, $0, previous	7	voice_priority_links[i].previous
+0x800504C9	4	0	u8	voice_priority_links, $0, next	9	voice_priority_links[i].next
+0x800504CA	4	0	u16	voice_priority_links, $0, active	6	voice_priority_links[i].active
 0x80050548	1	0	u8	voice_channel_head, $0, voice_index	10	voice_channel_head[i]
-0x80050648	4	0	u16	arr_80050648, $0, next	13	arr_80050648[i].next
-0x8005064A	4	0	u16	arr_80050648, $0, previous	9	arr_80050648[i].previous
+0x80050648	4	0	u16	voice_level_links, $0, next	13	voice_level_links[i].next
+0x8005064A	4	0	u16	voice_level_links, $0, previous	9	voice_level_links[i].previous
 0x80050A48	0	0	u16	voice_group_list.head	12	voice_group_list
 0x80050A4C	0	0	u32	vid_list.next_id	5	vid_list
-0x80050A54	16	0	u32	arr_80050A50, $0, previous	1	arr_80050A50[i].previous
+0x80050A54	16	0	u32	vid_nodes, $0, previous	1	vid_nodes[i].previous
 0x80050C50	0	0	u32	vid_list.head	11	vid_list
 0x80050C54	0	0	u32	vid_list.free_nodes	25	vid_list
 0x80050C60	16	1	u8	-	2	arr_80050C60[i].unk_0[j]
@@ -615,22 +615,22 @@ addr	stride	inner	ctype	template	sites	path
 0x80056214	0	0	u32	-	2	unk_80056214
 0x80056228	0	0	u32	g_cmd	62	cmd
 0x8005622C	0	0	u32	-	1	unk_8005622C
-0x80056230	4648	0	(address passed)	-	5	arr_80056230[i].unk_0
-0x800573D0	4648	0	u16	arr_80056230, $0, read_count	1	arr_80056230[i].read_count
-0x8005740D	4648	0	s8	arr_80056230, $0, state	2	arr_80056230[i].state
-0x80057430	4648	0	u8	arr_80056230, $0, busy	14	arr_80056230[i].busy
-0x80057431	4648	0	u8	-	1	arr_80056230[i].unk_1201
-0x80057432	4648	0	u8	-	1	arr_80056230[i].unk_1202
-0x80057433	4648	0	u8	-	1	arr_80056230[i].unk_1203
-0x80057434	4648	0	u8	arr_80056230, $0, option	1	arr_80056230[i].option
-0x80057438	4648	0	u32	arr_80056230, $0, rate	2	arr_80056230[i].rate
-0x8005743C	4648	0	s32	arr_80056230, $0, handle	4	arr_80056230[i].handle
-0x80057440	4648	0	u32	arr_80056230, $0, buffer	5	arr_80056230[i].buffer
-0x80057444	4648	0	u32	arr_80056230, $0, buffer_count	1	arr_80056230[i].buffer_count
-0x80057448	4648	0	u8	arr_80056230, $0, request_state	7	arr_80056230[i].request_state
-0x80057449	4648	0	u8	arr_80056230, $0, mode	1	arr_80056230[i].mode
-0x8005744C	4648	0	u32	arr_80056230, $0, processed	1	arr_80056230[i].processed
-0x80057450	4648	0	f32	-	1	arr_80056230[i].unk_1220
+0x80056230	4648	0	(address passed)	-	5	audio_stream_slots[i].unk_0
+0x800573D0	4648	0	u16	audio_stream_slots, $0, read_count	1	audio_stream_slots[i].read_count
+0x8005740D	4648	0	s8	audio_stream_slots, $0, state	2	audio_stream_slots[i].state
+0x80057430	4648	0	u8	audio_stream_slots, $0, busy	14	audio_stream_slots[i].busy
+0x80057431	4648	0	u8	-	1	audio_stream_slots[i].unk_1201
+0x80057432	4648	0	u8	-	1	audio_stream_slots[i].unk_1202
+0x80057433	4648	0	u8	-	1	audio_stream_slots[i].unk_1203
+0x80057434	4648	0	u8	audio_stream_slots, $0, option	1	audio_stream_slots[i].option
+0x80057438	4648	0	u32	audio_stream_slots, $0, rate	2	audio_stream_slots[i].rate
+0x8005743C	4648	0	s32	audio_stream_slots, $0, handle	4	audio_stream_slots[i].handle
+0x80057440	4648	0	u32	audio_stream_slots, $0, buffer	5	audio_stream_slots[i].buffer
+0x80057444	4648	0	u32	audio_stream_slots, $0, buffer_count	1	audio_stream_slots[i].buffer_count
+0x80057448	4648	0	u8	audio_stream_slots, $0, request_state	7	audio_stream_slots[i].request_state
+0x80057449	4648	0	u8	audio_stream_slots, $0, mode	1	audio_stream_slots[i].mode
+0x8005744C	4648	0	u32	audio_stream_slots, $0, processed	1	audio_stream_slots[i].processed
+0x80057450	4648	0	f32	-	1	audio_stream_slots[i].unk_1220
 0x8005868C	0	0	u32	-	2	unk_8005868C
 0x80058698	4	0	u32	-	1	arr_80058698[i].unk_0
 0x800586A0	0	0	u32	-	5	unk_800586A0
@@ -667,15 +667,15 @@ addr	stride	inner	ctype	template	sites	path
 0x8011028C	0	0	s32	snd_voices.stop_pending	5	snd_voices
 0x80110290	4	0	u32	!nested-array	1	audio_options.res_names[i]
 0x801102B4	64	0	s32	!nested-array	2	audio_options.rows[i]
-0x801102B8	64	0	s32	arr_801102B4, $0, handle	4	arr_801102B4[i].handle
-0x801102BC	64	0	f32	arr_801102B4, $0, ang	15	arr_801102B4[i].ang
+0x801102B8	64	0	s32	audio_options_row_data, $0, handle	4	audio_options_row_data[i].handle
+0x801102BC	64	0	f32	audio_options_row_data, $0, ang	15	audio_options_row_data[i].ang
 0x801102C0	64	0	f32	!type	5	audio_options.rows[i]
-0x801102E4	64	0	f32	!shape-conflict	3	arr_801102B4[i].pos
-0x801102E8	64	0	f32	arr_801102B4, $0, pos[1]	6	arr_801102B4[i].pos[1]
-0x801102EC	64	0	f32	arr_801102B4, $0, pos[2]	2	arr_801102B4[i].pos[2]
+0x801102E4	64	0	f32	!shape-conflict	3	audio_options_row_data[i].pos
+0x801102E8	64	0	f32	audio_options_row_data, $0, pos[1]	6	audio_options_row_data[i].pos[1]
+0x801102EC	64	0	f32	audio_options_row_data, $0, pos[2]	2	audio_options_row_data[i].pos[2]
 0x801103B8	64	0	s32	!nested-array	2	audio_options.records[i]
 0x801103BC	64	0	f32	!nested-array	1	audio_options.records[i]
-0x801103C0	64	0	(address passed)	-	1	arr_801102B4[i].unk_10C
+0x801103C0	64	0	(address passed)	-	1	audio_options_row_data[i].unk_10C
 0x801103E4	64	0	f32	!nested-array	2	audio_options.records[i]
 0x801103E8	64	0	f32	!nested-array	1	audio_options.records[i]
 0x801103EC	64	0	f32	!nested-array	1	audio_options.records[i]
@@ -811,8 +811,8 @@ addr	stride	inner	ctype	template	sites	path
 0x8011176C	0	0	u32	-	1	unk_8011176C
 0x8011176C	4	0	s32	-	2	arr_8011176C[i].unk_0
 0x80111784	4	0	s32	circuit_mode, $0, track_count	3	circuit_mode[i]
-0x80111796	4	0	u16	arr_80111794, $0, lo	1	arr_80111794[i].lo
-0x801117A6	4	0	u16	arr_801117A4, $0, lo	1	arr_801117A4[i].lo
+0x80111796	4	0	u16	circuit_fog_roll_max, $0, lo	1	circuit_fog_roll_max[i].lo
+0x801117A6	4	0	u16	circuit_wind_roll_max, $0, lo	1	circuit_wind_roll_max[i].lo
 0x801117B4	4	0	s32	-	1	arr_801117B4[i].unk_0
 0x801117C4	48	4	s32	-	1	arr_801117C4[i].unk_0[j]
 0x801118E4	4	0	u32	ctrl_button_table, $0, binding	1	ctrl_button_table[i]
@@ -867,9 +867,9 @@ addr	stride	inner	ctype	template	sites	path
 0x80113E90	96	24	s32	-	3	arr_80113E8C[i].unk_4[j]
 0x80113E92	96	24	s16	-	3	arr_80113E8C[i].unk_6[j]
 0x80113E96	96	24	s16	-	2	arr_80113E8C[i].unk_A[j]
-0x80113ED4	0	0	u8	setup_113ED4	4	setup_113ED4
-0x80113ED8	0	0	u32	snd_113ED8	7	snd_113ED8
-0x80113EDC	0	0	u32	done_113EDC	5	done_113EDC
+0x80113ED4	0	0	u8	mainui_ready	4	mainui_ready
+0x80113ED8	0	0	u32	mainui_blit	7	mainui_blit
+0x80113EDC	0	0	u32	mainui_done	5	mainui_done
 0x80114060	1	0	s8	-	1	arr_80114060[i].unk_0
 0x8011407C	4	0	s32	-	1	arr_8011407C[i].unk_0
 0x801140E8	0	0	s32	-	1	unk_801140E8
@@ -945,8 +945,8 @@ addr	stride	inner	ctype	template	sites	path
 0x80114744	0	0	f32	-	3	unk_80114744
 0x80114748	8	0	f32	!index-shape	9	text
 0x8011474C	8	0	s8	-	6	arr_8011474C[i].unk_0
-0x80114750	8	0	f32	arr_80114750, $0, x	3	arr_80114750[i].x
-0x80114754	8	0	f32	arr_80114750, $0, y	1	arr_80114750[i].y
+0x80114750	8	0	f32	screen_dim_curve, $0, x	3	screen_dim_curve[i].x
+0x80114754	8	0	f32	screen_dim_curve, $0, y	1	screen_dim_curve[i].y
 0x801147C0	0	0	s8	-	4	unk_801147C0
 0x801147C4	0	0	s8	frame_callbacks.initialized	6	frame_callbacks
 0x801147C8	4	0	u32	-	2	gPlayerInputEnabled[i].unk_0
@@ -1047,20 +1047,20 @@ addr	stride	inner	ctype	template	sites	path
 0x801164CC	0	0	s16	g_cheats.fog_color_value	10	cheats
 0x801164D0	4	0	u32	-	2	arr_801164D0[i].unk_0
 0x801164E8	4	0	u32	-	2	arr_801164E8[i].unk_0
-0x80116510	64	0	s32	arr_8011650C, $0, handle	5	arr_8011650C[i].handle
-0x80116514	64	0	f32	arr_8011650C, $0, ang	18	arr_8011650C[i].ang
-0x80116518	64	0	(address passed)	-	2	arr_8011650C[i].unk_C
-0x8011653C	64	0	f32	!shape-conflict	3	arr_8011650C[i].pos
-0x80116540	64	0	f32	arr_8011650C, $0, pos[1]	14	arr_8011650C[i].pos[1]
-0x80116544	64	0	f32	arr_8011650C, $0, pos[2]	1	arr_8011650C[i].pos[2]
-0x80116548	64	0	u8	arr_8011650C, $0, alpha	8	arr_8011650C[i].alpha
-0x80116890	64	0	s32	-	5	arr_8011650C[i].unk_384
-0x80116894	64	0	f32	-	2	arr_8011650C[i].unk_388
-0x80116898	64	0	(address passed)	-	2	arr_8011650C[i].unk_38C
-0x801168BC	64	0	f32	-	1	arr_8011650C[i].unk_3B0
-0x801168C0	64	0	f32	-	1	arr_8011650C[i].unk_3B4
-0x801168C4	64	0	f32	-	1	arr_8011650C[i].unk_3B8
-0x801168C8	64	0	u8	-	1	arr_8011650C[i].unk_3BC
+0x80116510	64	0	s32	options_nodes, $0, handle	5	options_nodes[i].handle
+0x80116514	64	0	f32	options_nodes, $0, ang	18	options_nodes[i].ang
+0x80116518	64	0	(address passed)	-	2	options_nodes[i].unk_C
+0x8011653C	64	0	f32	!shape-conflict	3	options_nodes[i].pos
+0x80116540	64	0	f32	options_nodes, $0, pos[1]	14	options_nodes[i].pos[1]
+0x80116544	64	0	f32	options_nodes, $0, pos[2]	1	options_nodes[i].pos[2]
+0x80116548	64	0	u8	options_nodes, $0, alpha	8	options_nodes[i].alpha
+0x80116890	64	0	s32	-	5	options_nodes[i].unk_384
+0x80116894	64	0	f32	-	2	options_nodes[i].unk_388
+0x80116898	64	0	(address passed)	-	2	options_nodes[i].unk_38C
+0x801168BC	64	0	f32	-	1	options_nodes[i].unk_3B0
+0x801168C0	64	0	f32	-	1	options_nodes[i].unk_3B4
+0x801168C4	64	0	f32	-	1	options_nodes[i].unk_3B8
+0x801168C8	64	0	u8	-	1	options_nodes[i].unk_3BC
 0x80116C12	0	0	s16	-	1	unk_80116C12
 0x80116C14	0	0	f32	-	6	unk_80116C14
 0x80116C18	0	0	(address passed)	-	4	unk_80116C18
@@ -1097,21 +1097,21 @@ addr	stride	inner	ctype	template	sites	path
 0x80116DB4	0	0	s8	-	3	unk_80116DB4
 0x80116DB8	0	0	s8	-	2	unk_80116DB8
 0x80116DBC	0	0	(address passed)	-	1	unk_80116DBC
-0x80116DE4	32	0	s8	arr_80116DE4, $0, active	5	arr_80116DE4[i].active
-0x80116DE5	32	0	u8	arr_80116DE4, $0, own	2	arr_80116DE4[i].own
-0x80116DE6	32	0	u8	-	1	arr_80116DE4[i].unk_2
-0x80116DE7	32	0	u8	-	1	arr_80116DE4[i].unk_3
-0x80116DE8	32	0	u8	-	1	arr_80116DE4[i].unk_4
-0x80116DE9	32	0	u8	-	1	arr_80116DE4[i].unk_5
-0x80116DEA	32	0	u8	-	1	arr_80116DE4[i].unk_6
-0x80116DEB	32	0	u8	-	1	arr_80116DE4[i].unk_7
-0x80116DEC	32	0	u8	arr_80116DE4, $0, g	1	arr_80116DE4[i].g
-0x80116DED	32	0	u8	arr_80116DE4, $0, h	1	arr_80116DE4[i].h
-0x80116DF0	32	0	u32	!shape-conflict	2	arr_80116DE4[i].part
-0x80116DF0	32	4	u32	!inner-array	6	arr_80116DE4[i].part[j]
-0x80116DF4	32	0	u32	arr_80116DE4, $0, part[1]	1	arr_80116DE4[i].part[1]
-0x80116DFC	32	0	u32	arr_80116DE4, $0, part[3]	1	arr_80116DE4[i].part[3]
-0x80116E00	32	0	u32	arr_80116DE4, $0, part[4]	1	arr_80116DE4[i].part[4]
+0x80116DE4	32	0	s8	ui_boxes, $0, active	5	ui_boxes[i].active
+0x80116DE5	32	0	u8	ui_boxes, $0, own	2	ui_boxes[i].own
+0x80116DE6	32	0	u8	-	1	ui_boxes[i].unk_2
+0x80116DE7	32	0	u8	-	1	ui_boxes[i].unk_3
+0x80116DE8	32	0	u8	-	1	ui_boxes[i].unk_4
+0x80116DE9	32	0	u8	-	1	ui_boxes[i].unk_5
+0x80116DEA	32	0	u8	-	1	ui_boxes[i].unk_6
+0x80116DEB	32	0	u8	-	1	ui_boxes[i].unk_7
+0x80116DEC	32	0	u8	ui_boxes, $0, g	1	ui_boxes[i].g
+0x80116DED	32	0	u8	ui_boxes, $0, h	1	ui_boxes[i].h
+0x80116DF0	32	0	u32	!shape-conflict	2	ui_boxes[i].part
+0x80116DF0	32	4	u32	!inner-array	6	ui_boxes[i].part[j]
+0x80116DF4	32	0	u32	ui_boxes, $0, part[1]	1	ui_boxes[i].part[1]
+0x80116DFC	32	0	u32	ui_boxes, $0, part[3]	1	ui_boxes[i].part[3]
+0x80116E00	32	0	u32	ui_boxes, $0, part[4]	1	ui_boxes[i].part[4]
 0x80116FE4	0	0	u32	code_symbols.chars	5	code_symbols
 0x80116FE8	1	0	u8	code_symbols_inverse, $0, index	2	code_symbols_inverse[i]
 0x801170B0	96	0	s8	-	6	arr_801170B0[i].unk_0
@@ -1196,26 +1196,26 @@ addr	stride	inner	ctype	template	sites	path
 0x80118E2E	0	0	u8	-	1	unk_80118E2E
 0x80118E2F	0	0	u8	-	1	unk_80118E2F
 0x80118E30	0	0	f32	-	3	unk_80118E30
-0x80118E34	8	0	u8	!shape-conflict	1	arr_80118E34[i].color
-0x80118E35	8	0	u8	!overlap	1	arr_80118E34[i].g
-0x80118E36	8	0	u8	arr_80118E34, $0, color[2]	1	arr_80118E34[i].color[2]
-0x80118E37	8	0	u8	arr_80118E34, $0, color[3]	1	arr_80118E34[i].color[3]
+0x80118E34	8	0	u8	!shape-conflict	1	text_colors[i].color
+0x80118E35	8	0	u8	!overlap	1	text_colors[i].g
+0x80118E36	8	0	u8	text_colors, $0, color[2]	1	text_colors[i].color[2]
+0x80118E37	8	0	u8	text_colors, $0, color[3]	1	text_colors[i].color[3]
 0x80118EE4	0	0	s8	-	2	unk_80118EE4
 0x8011A31C	4	0	u32	tex_flipbook_table, $0, sequence	3	tex_flipbook_table[track]
 0x8011A840	4	0	u32	tex_anim_table, $0, row	3	tex_anim_table[track]
 0x8011A8D8	4	0	u32	-	5	arr_8011A8D8[i].unk_0
 0x8011A924	4	0	u32	-	1	arr_8011A924[i].unk_0
 0x8011A970	4	0	u32	-	1	arr_8011A970[i].unk_0
-0x8011A994	64	0	s32	-	2	arr_8011A994[i].unk_0
-0x8011A998	64	0	s32	arr_8011A994, $0, handle	5	arr_8011A994[i].handle
-0x8011A99C	64	0	f32	arr_8011A994, $0, ang	15	arr_8011A994[i].ang
-0x8011A9A0	64	0	(address passed)	-	5	arr_8011A994[i].unk_C
-0x8011A9C4	64	0	f32	!shape-conflict	3	arr_8011A994[i].pos
-0x8011A9C8	64	0	f32	arr_8011A994, $0, pos[1]	6	arr_8011A994[i].pos[1]
-0x8011A9CC	64	0	f32	arr_8011A994, $0, pos[2]	2	arr_8011A994[i].pos[2]
+0x8011A994	64	0	s32	-	2	video_nodes[i].unk_0
+0x8011A998	64	0	s32	video_nodes, $0, handle	5	video_nodes[i].handle
+0x8011A99C	64	0	f32	video_nodes, $0, ang	15	video_nodes[i].ang
+0x8011A9A0	64	0	(address passed)	-	5	video_nodes[i].unk_C
+0x8011A9C4	64	0	f32	!shape-conflict	3	video_nodes[i].pos
+0x8011A9C8	64	0	f32	video_nodes, $0, pos[1]	6	video_nodes[i].pos[1]
+0x8011A9CC	64	0	f32	video_nodes, $0, pos[2]	2	video_nodes[i].pos[2]
 0x8011AA98	64	0	s32	!nested-array	4	video_options.records[i]
 0x8011AA9C	64	0	f32	!nested-array	1	video_options.records[i]
-0x8011AAA0	64	0	(address passed)	-	1	arr_8011A994[i].unk_10C
+0x8011AAA0	64	0	(address passed)	-	1	video_nodes[i].unk_10C
 0x8011AAC4	64	0	f32	!nested-array	2	video_options.records[i]
 0x8011AAC8	64	0	f32	!nested-array	1	video_options.records[i]
 0x8011AACC	64	0	f32	!nested-array	1	video_options.records[i]
@@ -1271,8 +1271,8 @@ addr	stride	inner	ctype	template	sites	path
 0x8011AD90	12	0	f32	-	7	corner[i].unk_0
 0x8011AD94	12	0	f32	-	1	corner[i].unk_4
 0x8011ADB8	4	0	u32	-	1	arr_8011ADB8[i].unk_0
-0x8011ADC0	8	0	u32	arr_8011ADC0, $0, first	2	arr_8011ADC0[i].first
-0x8011ADC4	8	0	u32	arr_8011ADC0, $0, second	2	arr_8011ADC0[i].second
+0x8011ADC0	8	0	u32	track_car_body_colors, $0, first	2	track_car_body_colors[i].first
+0x8011ADC4	8	0	u32	track_car_body_colors, $0, second	2	track_car_body_colors[i].second
 0x8011AE58	0	0	u32	-	3	unk_8011AE58
 0x8011AF90	4	0	u32	-	2	arr_8011AF90[i].unk_0
 0x8011B190	4	0	u32	-	1	arr_8011B190[i].unk_0
@@ -1284,11 +1284,11 @@ addr	stride	inner	ctype	template	sites	path
 0x8011B4B4	12	0	f32	-	1	arr_8011B4B4[i].unk_0
 0x8011B4B8	12	0	f32	-	3	arr_8011B4B4[i].unk_4
 0x8011B554	0	0	u32	-	1	unk_8011B554
-0x8011B558	4	0	u8	arr_8011B558, $0, r	2	arr_8011B558[i].r
-0x8011B558	4	1	u8	-	1	arr_8011B558[i].unk_0[j]
-0x8011B559	4	0	u8	arr_8011B558, $0, g	2	arr_8011B558[i].g
-0x8011B55A	4	0	u8	-	2	arr_8011B558[i].unk_2
-0x8011B55B	4	0	u8	-	2	arr_8011B558[i].unk_3
+0x8011B558	4	0	u8	slot_quad_colors, $0, r	2	slot_quad_colors[i].r
+0x8011B558	4	1	u8	-	1	slot_quad_colors[i].unk_0[j]
+0x8011B559	4	0	u8	slot_quad_colors, $0, g	2	slot_quad_colors[i].g
+0x8011B55A	4	0	u8	-	2	slot_quad_colors[i].unk_2
+0x8011B55B	4	0	u8	-	2	slot_quad_colors[i].unk_3
 0x8011B568	0	0	u8	-	1	unk_8011B568
 0x8011B569	0	0	u8	-	1	unk_8011B569
 0x8011B56A	0	0	u8	-	1	unk_8011B56A
@@ -1332,10 +1332,10 @@ addr	stride	inner	ctype	template	sites	path
 0x8011E7A8	16	4	f32	-	1	arr_8011E7A8[i].unk_0[j]
 0x8011E7F0	8	2	s16	-	1	arr_8011E7F0[i].unk_0[j]
 0x8011E810	8	2	s16	-	1	arr_8011E810[i].unk_0[j]
-0x8011E838	8	0	u16	arr_8011E838, $0, good_length	1	arr_8011E838[i].good_length
-0x8011E83A	8	0	u16	arr_8011E838, $0, max_lazy	1	arr_8011E838[i].max_lazy
-0x8011E83C	8	0	u16	arr_8011E838, $0, nice_length	1	arr_8011E838[i].nice_length
-0x8011E83E	8	0	u16	arr_8011E838, $0, max_chain	1	arr_8011E838[i].max_chain
+0x8011E838	8	0	u16	configuration_table, $0, good_length	1	configuration_table[i].good_length
+0x8011E83A	8	0	u16	configuration_table, $0, max_lazy	1	configuration_table[i].max_lazy
+0x8011E83C	8	0	u16	configuration_table, $0, nice_length	1	configuration_table[i].nice_length
+0x8011E83E	8	0	u16	configuration_table, $0, max_chain	1	configuration_table[i].max_chain
 0x8011E888	4	0	s32	-	4	arr_8011E888[i].unk_0
 0x8011E8FC	4	0	s32	-	7	arr_8011E8FC[i].unk_0
 0x8011E9C0	1	0	u8	zlib_bl_order, $0, code_length_index	6	zlib_bl_order[i]
@@ -1372,7 +1372,7 @@ addr	stride	inner	ctype	template	sites	path
 0x8011F020	2	0	s16	-	7	arr_8011F020[i].unk_0
 0x8011F040	2	0	s16	-	7	arr_8011F040[i].unk_0
 0x8011F060	4	0	f32	-	2	arr_8011F060[i].unk_0
-0x8011F072	4	0	u16	arr_8011F070, $0, h2	2	arr_8011F070[i].h2
+0x8011F072	4	0	u16	song_table, $0, h2	2	song_table[i].h2
 0x8011F5CC	1	0	u8	-	3	arr_8011F5CC[i].unk_0
 0x8011F6B0	0	0	(address passed)	-	1	unk_8011F6B0
 0x8011F6C4	0	0	(address passed)	-	1	unk_8011F6C4
@@ -1449,9 +1449,9 @@ addr	stride	inner	ctype	template	sites	path
 0x80120EBC	4	0	u32	-	4	arr_80120EBC[i].unk_0
 0x80120ECC	4	0	u32	-	2	arr_80120ECC[i].unk_0
 0x80120EDC	4	0	u32	-	5	arr_80120EDC[i].unk_0
-0x80120EEC	28	0	s32	arr_80120EEC, $0, level	1	arr_80120EEC[i].level
-0x80120F00	28	0	f32	arr_80120EEC, $0, first	2	arr_80120EEC[i].first
-0x80120F04	28	0	f32	arr_80120EEC, $0, second	2	arr_80120EEC[i].second
+0x80120EEC	28	0	s32	surface_curves, $0, level	1	surface_curves[i].level
+0x80120F00	28	0	f32	surface_curves, $0, first	2	surface_curves[i].first
+0x80120F04	28	0	f32	surface_curves, $0, second	2	surface_curves[i].second
 0x80121004	0	0	(address passed)	-	1	unk_80121004
 0x80121018	0	0	(address passed)	-	1	unk_80121018
 0x8012102C	0	0	(address passed)	!type	2	s_cursor
@@ -1532,9 +1532,9 @@ addr	stride	inner	ctype	template	sites	path
 0x80122698	0	0	(address passed)	-	1	unk_80122698
 0x801226A8	0	0	(address passed)	-	1	unk_801226A8
 0x801226B8	0	0	(address passed)	-	1	unk_801226B8
-0x801226C0	4	0	u8	arr_801226C0, $0, r	2	arr_801226C0[i].r
-0x801226C1	4	0	u8	arr_801226C0, $0, g	2	arr_801226C0[i].g
-0x801226C2	4	0	u8	-	2	arr_801226C0[i].unk_2
+0x801226C0	4	0	u8	paint_colors, $0, r	2	paint_colors[i].r
+0x801226C1	4	0	u8	paint_colors, $0, g	2	paint_colors[i].g
+0x801226C2	4	0	u8	-	2	paint_colors[i].unk_2
 0x8012325C	0	0	(address passed)	-	1	unk_8012325C
 0x80123264	1	0	u8	-	1	arr_80123264[i].unk_0
 0x801233B8	0	0	(address passed)	-	1	unk_801233B8
@@ -1905,9 +1905,9 @@ addr	stride	inner	ctype	template	sites	path
 0x801249F0	0	0	(address passed)	!type	1	gBssStart
 0x801249F0	4	0	u16	gBssStart, $0, code	1	gBssStart[i].code
 0x801249F2	4	0	u16	gBssStart, $0, dl	4	gBssStart[i].dl
-0x801249F2	4	0	u16	arr_801249F2, $0, len	1	arr_801249F2[i].len
-0x80124E70	4	0	u16	arr_80124E70, $0, code	1	arr_80124E70[i].code
-0x80124E72	4	0	u16	arr_80124E70, $0, dl	1	arr_80124E70[i].dl
+0x801249F2	4	0	u16	static_ltree_dad, $0, len	1	static_ltree_dad[i].len
+0x80124E70	4	0	u16	static_dtree, $0, code	1	static_dtree[i].code
+0x80124E72	4	0	u16	static_dtree, $0, dl	1	static_dtree[i].dl
 0x80124EE8	0	0	f32	g_track_render.last_distance	19	track_render
 0x80124EEC	0	0	u32	g_grid_base	25	g_grid_base
 0x80124EF0	16	0	(address passed)	-	6	arr_80124EF0[i].unk_0
@@ -1943,9 +1943,9 @@ addr	stride	inner	ctype	template	sites	path
 0x8012E67A	1	0	s8	-	1	arr_8012E67A[i].unk_0
 0x8012E67B	1	0	s8	-	2	arr_8012E67B[i].unk_0
 0x8012E67C	1	0	s8	-	42	team_table[i].unk_0
-0x8012E690	12	0	s32	arr_8012E690, $0, x	22	arr_8012E690[i].x
-0x8012E694	12	0	f32	arr_8012E690, $0, y	14	arr_8012E690[i].y
-0x8012E698	12	0	u32	arr_8012E690, $0, z	28	arr_8012E690[i].z
+0x8012E690	12	0	s32	steady_cam_pos, $0, x	22	steady_cam_pos[i].x
+0x8012E694	12	0	f32	steady_cam_pos, $0, y	14	steady_cam_pos[i].y
+0x8012E698	12	0	u32	steady_cam_pos, $0, z	28	steady_cam_pos[i].z
 0x8012E6C8	2	0	s16	-	16	arr_8012E6C8[i].unk_0
 0x8012E6D8	1	0	u32	-	1	pak[i].unk_0
 0x8012E6D9	0	0	s8	-	1	unk_8012E6D9
@@ -1982,17 +1982,17 @@ addr	stride	inner	ctype	template	sites	path
 0x80138666	0	0	u8	-	1	unk_80138666
 0x80138667	0	0	u8	-	1	unk_80138667
 0x80138668	2	0	s16	-	1	arr_80138668[i].unk_0
-0x80138670	8	0	u32	arr_80138670, $0, pal	11	arr_80138670[i].pal
-0x80138674	8	0	s32	arr_80138670, $0, count	4	arr_80138670[i].count
+0x80138670	8	0	u32	palette_tabs, $0, pal	11	palette_tabs[i].pal
+0x80138674	8	0	s32	palette_tabs, $0, count	4	palette_tabs[i].count
 0x80138870	0	0	s32	results_menu.mode	7	results_menu
 0x80138878	2	0	s16	-	2	arr_80138878[i].unk_0
-0x80138880	24	0	u32	arr_80138880, $0, next	2	arr_80138880[i].next
-0x80138886	24	0	s16	-	2	arr_80138880[i].unk_6
+0x80138880	24	0	u32	effect_node_pool, $0, next	2	effect_node_pool[i].next
+0x80138886	24	0	s16	-	2	effect_node_pool[i].unk_6
 0x801391E0	0	0	s32	results_menu.selected	19	results_menu
 0x801391E4	0	0	s32	-	2	unk_801391E4
 0x801391E8	2	0	s16	-	3	arr_801391E8[i].unk_0
 0x801391F0	0	0	u32	freelist	41	freelist
-0x80139224	48	0	u32	arr_801391F8, $0, data	1	arr_801391F8[i].data
+0x80139224	48	0	u32	profile_slots, $0, data	1	profile_slots[i].data
 0x801392B8	4	0	f32	-	4	arr_801392B8[i].unk_0
 0x801392C8	0	0	u32	effect_nodes.free_list	6	effect_nodes
 0x801392D0	0	0	u32	venue_scene_records	32	venue_scene_records
@@ -2002,36 +2002,36 @@ addr	stride	inner	ctype	template	sites	path
 0x80139300	1	0	s8	-	3	arr_80139300[i].unk_0
 0x80139308	4	0	f32	-	4	arr_80139308[i].unk_0
 0x80139318	0	0	f32	-	1	unk_80139318
-0x80139320	64	0	s32	!overlap	24	arr_80139320[i].root
-0x80139320	64	1	s16	-	1	arr_80139320[i].unk_0[j]
-0x80139320	832	64	(address passed)	-	4	arr_80139320[i].unk_0[j]
-0x80139322	64	0	s16	!shape-conflict	3	arr_80139320[i].id
-0x80139322	832	64	s16	-	3	arr_80139320[i].unk_2[j]
-0x80139324	64	0	s32	arr_80139320, $0, id[1]	8	arr_80139320[i].id[1]
-0x80139328	64	0	s32	arr_80139320, $0, id[2]	8	arr_80139320[i].id[2]
-0x8013932C	64	0	s32	arr_80139320, $0, id[3]	8	arr_80139320[i].id[3]
-0x80139330	64	0	s32	arr_80139320, $0, body	5	arr_80139320[i].body
-0x80139332	64	0	s16	!overlap	2	arr_80139320[i].secondary[1]
-0x80139334	64	0	s32	arr_80139320, $0, w14	7	arr_80139320[i].w14
-0x80139334	832	64	s32	!inner-array	3	arr_80139320[i].model[j]
-0x80139336	64	0	s16	!shape-conflict	2	arr_80139320[i].body[1]
-0x80139338	64	0	u32	-	1	arr_80139320[i].unk_18
-0x8013933A	64	0	s16	-	3	arr_80139320[i].unk_1A
-0x8013933C	64	0	s32	!overlap	3	arr_80139320[i].wheels
-0x8013933C	64	4	s32	!inner-array	3	arr_80139320[i].wheels[j]
-0x8013933E	64	0	s16	!lit-array	3	arr_80139320[i].details[1]
-0x8013933E	64	4	s16	-	1	arr_80139320[i].unk_1E[j]
-0x80139340	64	0	s32	arr_80139320, $0, details[1]	1	arr_80139320[i].details[1]
-0x80139342	64	0	s16	-	1	arr_80139320[i].unk_22
-0x80139344	64	0	s32	arr_80139320, $0, details[2]	1	arr_80139320[i].details[2]
-0x80139346	64	0	s16	-	1	arr_80139320[i].unk_26
-0x80139348	64	0	s32	arr_80139320, $0, details[3]	1	arr_80139320[i].details[3]
-0x8013934A	64	0	s16	-	1	arr_80139320[i].unk_2A
-0x8013934C	64	0	s32	!shape-conflict	4	arr_80139320[i].id
-0x80139350	64	0	s32	arr_80139320, $0, details[5]	4	arr_80139320[i].details[5]
-0x80139354	64	0	s32	arr_80139320, $0, details[6]	4	arr_80139320[i].details[6]
-0x80139358	64	0	s32	arr_80139320, $0, details[7]	4	arr_80139320[i].details[7]
-0x8013935C	64	0	s32	arr_80139320, $0, details[8]	4	arr_80139320[i].details[8]
+0x80139320	64	0	s32	!overlap	24	car_part_slots[i].root
+0x80139320	64	1	s16	-	1	car_part_slots[i].unk_0[j]
+0x80139320	832	64	(address passed)	-	4	car_part_slots[i].unk_0[j]
+0x80139322	64	0	s16	!shape-conflict	3	car_part_slots[i].id
+0x80139322	832	64	s16	-	3	car_part_slots[i].unk_2[j]
+0x80139324	64	0	s32	car_part_slots, $0, id[1]	8	car_part_slots[i].id[1]
+0x80139328	64	0	s32	car_part_slots, $0, id[2]	8	car_part_slots[i].id[2]
+0x8013932C	64	0	s32	car_part_slots, $0, id[3]	8	car_part_slots[i].id[3]
+0x80139330	64	0	s32	car_part_slots, $0, body	5	car_part_slots[i].body
+0x80139332	64	0	s16	!overlap	2	car_part_slots[i].secondary[1]
+0x80139334	64	0	s32	car_part_slots, $0, w14	7	car_part_slots[i].w14
+0x80139334	832	64	s32	!inner-array	3	car_part_slots[i].model[j]
+0x80139336	64	0	s16	!shape-conflict	2	car_part_slots[i].body[1]
+0x80139338	64	0	u32	-	1	car_part_slots[i].unk_18
+0x8013933A	64	0	s16	-	3	car_part_slots[i].unk_1A
+0x8013933C	64	0	s32	!overlap	3	car_part_slots[i].wheels
+0x8013933C	64	4	s32	!inner-array	3	car_part_slots[i].wheels[j]
+0x8013933E	64	0	s16	!lit-array	3	car_part_slots[i].details[1]
+0x8013933E	64	4	s16	-	1	car_part_slots[i].unk_1E[j]
+0x80139340	64	0	s32	car_part_slots, $0, details[1]	1	car_part_slots[i].details[1]
+0x80139342	64	0	s16	-	1	car_part_slots[i].unk_22
+0x80139344	64	0	s32	car_part_slots, $0, details[2]	1	car_part_slots[i].details[2]
+0x80139346	64	0	s16	-	1	car_part_slots[i].unk_26
+0x80139348	64	0	s32	car_part_slots, $0, details[3]	1	car_part_slots[i].details[3]
+0x8013934A	64	0	s16	-	1	car_part_slots[i].unk_2A
+0x8013934C	64	0	s32	!shape-conflict	4	car_part_slots[i].id
+0x80139350	64	0	s32	car_part_slots, $0, details[5]	4	car_part_slots[i].details[5]
+0x80139354	64	0	s32	car_part_slots, $0, details[6]	4	car_part_slots[i].details[6]
+0x80139358	64	0	s32	car_part_slots, $0, details[7]	4	car_part_slots[i].details[7]
+0x8013935C	64	0	s32	car_part_slots, $0, details[8]	4	car_part_slots[i].details[8]
 0x8013A020	1	0	u8	-	3	arr_8013A020[i].unk_0
 0x8013C068	10	0	f32	-	6	arr_8013C068[i].unk_0
 0x8013C068	10	1	s8	-	15	arr_8013C068[i].unk_0[j]
@@ -2052,7 +2052,7 @@ addr	stride	inner	ctype	template	sites	path
 0x8013F1D8	0	0	s8	-	17	unk_8013F1D8
 0x8013F1D9	0	0	s8	mirror_c	14	mirror_c
 0x8013F1DC	0	0	s32	camera_list.count	4	camera_list
-0x8013F1E0	0	0	u8	pool_13F1E0	6	pool_13F1E0
+0x8013F1E0	0	0	u8	entity_pool	6	entity_pool
 0x8013F1E4	0	0	s32	-	1	unk_8013F1E4
 0x8013F1E8	0	0	s32	-	1	unk_8013F1E8
 0x8013F1EC	0	0	u32	-	1	unk_8013F1EC
@@ -2073,11 +2073,11 @@ addr	stride	inner	ctype	template	sites	path
 0x8013FECC	0	0	s8	g_cheats.cone_mines	13	cheats
 0x8013FECD	0	0	s8	g_cheats.car_mines	15	cheats
 0x8013FED0	4	0	u32	cur, $0, buttons	12	cur[i]
-0x8013FEE0	24	0	u8	arr_8013FEE0, $0, flag	1	arr_8013FEE0[i].flag
-0x8013FEF0	24	0	u8	arr_8013FEE0, $0, active	1	arr_8013FEE0[i].active
-0x8013FEF1	24	0	u8	arr_8013FEE0, $0, marker	1	arr_8013FEE0[i].marker
-0x8013FEF2	24	0	u16	arr_8013FEE0, $0, value	1	arr_8013FEE0[i].value
-0x8013FEF4	24	0	u32	arr_8013FEE0, $0, data	8	arr_8013FEE0[i].data
+0x8013FEE0	24	0	u8	car_model_slots_flag, $0, flag	1	car_model_slots_flag[i].flag
+0x8013FEF0	24	0	u8	car_model_slots_flag, $0, active	1	car_model_slots_flag[i].active
+0x8013FEF1	24	0	u8	car_model_slots_flag, $0, marker	1	car_model_slots_flag[i].marker
+0x8013FEF2	24	0	u16	car_model_slots_flag, $0, value	1	car_model_slots_flag[i].value
+0x8013FEF4	24	0	u32	car_model_slots_flag, $0, data	8	car_model_slots_flag[i].data
 0x80140C06	32	0	s8	-	1	arr_80140000[i].unk_C06
 0x801403C0	4	0	u32	-	6	edge[i].unk_0
 0x801403D0	0	0	s8	g_cheats.auto_abort	12	cheats
@@ -2093,9 +2093,9 @@ addr	stride	inner	ctype	template	sites	path
 0x8014061A	0	0	s8	scenery_off	12	scenery_off
 0x80140620	8	0	f32	fstick, $0, x	4	fstick[i]
 0x80140624	8	0	f32	-	6	fstick[i].unk_4
-0x80140640	20	0	s32	arr_80140640, $0, handle	24	arr_80140640[i].handle
-0x80140644	20	0	f32	arr_80140640, $0, level	2	arr_80140640[i].level
-0x80140648	20	0	f32	arr_80140640, $0, style	4	arr_80140640[i].style
+0x80140640	20	0	s32	car_wheel_layers, $0, handle	24	car_wheel_layers[i].handle
+0x80140644	20	0	f32	car_wheel_layers, $0, level	2	car_wheel_layers[i].level
+0x80140648	20	0	f32	car_wheel_layers, $0, style	4	car_wheel_layers[i].style
 0x801406C0	60	0	s8	!type	26	layers[i].handle
 0x801406D4	60	0	s32	layers, $0, handle[5]	14	layers[i].handle[5]
 0x801406E8	60	0	s16	-	17	layers[i].unk_28
@@ -2232,8 +2232,8 @@ addr	stride	inner	ctype	template	sites	path
 0x80142DB4	1	0	s8	-	2	arr_80142DB4[i].unk_0
 0x80142DC0	0	0	(address passed)	!type	1	old_frames
 0x80142DC0	6	0	(address passed)	-	4	old_frames[i].unk_0
-0x80142DD8	24	0	s16	arr_80142DD8, $0, id	8	arr_80142DD8[i].id
-0x80142DDB	24	0	s8	arr_80142DD8, $0, used	17	arr_80142DD8[i].used
+0x80142DD8	24	0	s16	snd_cmd_pool, $0, id	8	snd_cmd_pool[i].id
+0x80142DDB	24	0	s8	snd_cmd_pool, $0, used	17	snd_cmd_pool[i].used
 0x80142DDB	24	0	u8	-	1	arr_80142DDB[i].unk_0
 0x801439D8	8	0	s8	-	6	arr_801439D8[i].unk_0
 0x801439F8	1	0	s8	-	3	arr_801439F8[i].unk_0
@@ -2972,20 +2972,20 @@ addr	stride	inner	ctype	template	sites	path
 0x80150FE4	96	0	u16	-	2	arr_80150F88[i].unk_5C
 0x80151408	0	0	s32	-	1	unk_80151408
 0x80151410	0	0	(address passed)	-	1	unk_80151410
-0x80151414	64	0	u32	arr_80151410, $0, max0	2	arr_80151410[i].max0
-0x80151418	64	0	u32	arr_80151410, $0, max1	2	arr_80151410[i].max1
-0x8015141C	64	0	u32	-	2	arr_80151410[i].unk_C
-0x80151420	64	0	u16	-	2	arr_80151410[i].unk_10
-0x80151422	64	0	u16	-	2	arr_80151410[i].unk_12
-0x80151424	64	4	u32	-	2	arr_80151410[i].unk_14[j]
-0x8015144C	64	0	u16	-	2	arr_80151410[i].unk_3C
+0x80151414	64	0	u32	stunt_stats, $0, max0	2	stunt_stats[i].max0
+0x80151418	64	0	u32	stunt_stats, $0, max1	2	stunt_stats[i].max1
+0x8015141C	64	0	u32	-	2	stunt_stats[i].unk_C
+0x80151420	64	0	u16	-	2	stunt_stats[i].unk_10
+0x80151422	64	0	u16	-	2	stunt_stats[i].unk_12
+0x80151424	64	4	u32	-	2	stunt_stats[i].unk_14[j]
+0x8015144C	64	0	u16	-	2	stunt_stats[i].unk_3C
 0x80151510	4	0	f32	-	1	arr_80151510[i].unk_0
-0x80151528	20	0	s32	!shape-conflict	3	arr_80151528[i].w
-0x80151528	20	4	u32	-	1	arr_80151528[i].unk_0[j]
-0x8015152C	20	0	s32	arr_80151528, $0, w[1]	2	arr_80151528[i].w[1]
-0x80151530	20	0	s32	arr_80151528, $0, w[2]	2	arr_80151528[i].w[2]
-0x80151534	20	0	s32	arr_80151528, $0, w[3]	2	arr_80151528[i].w[3]
-0x80151538	20	0	u32	!lit-array	6	arr_80151528[i].w[4]
+0x80151528	20	0	s32	!shape-conflict	3	bomb_slots[i].w
+0x80151528	20	4	u32	-	1	bomb_slots[i].unk_0[j]
+0x8015152C	20	0	s32	bomb_slots, $0, w[1]	2	bomb_slots[i].w[1]
+0x80151530	20	0	s32	bomb_slots, $0, w[2]	2	bomb_slots[i].w[2]
+0x80151534	20	0	s32	bomb_slots, $0, w[3]	2	bomb_slots[i].w[3]
+0x80151538	20	0	u32	!lit-array	6	bomb_slots[i].w[4]
 0x8015157C	12	0	u16	-	2	arr_80151578[i].unk_4
 0x8015157E	12	0	u16	-	2	arr_80151578[i].unk_6
 0x80151580	12	0	u16	-	2	arr_80151578[i].unk_8
@@ -2993,22 +2993,22 @@ addr	stride	inner	ctype	template	sites	path
 0x801515D8	4	0	f32	-	1	arr_801515D8[i].unk_0
 0x801515F0	0	0	s32	-	5	unk_801515F0
 0x801515F8	0	0	(address passed)	-	1	unk_801515F8
-0x801515FC	24	0	f32	arr_801515F8, $0, minimum	3	arr_801515F8[i].minimum
-0x80151600	24	0	f32	-	3	arr_801515F8[i].unk_8
-0x80151604	24	0	u16	-	2	arr_801515F8[i].unk_C
-0x80151606	24	0	u16	-	2	arr_801515F8[i].unk_E
-0x80151608	24	0	u16	-	2	arr_801515F8[i].unk_10
-0x8015160A	24	0	u16	-	2	arr_801515F8[i].unk_12
-0x8015160C	24	0	u16	-	2	arr_801515F8[i].unk_14
+0x801515FC	24	0	f32	obstacle_stats, $0, minimum	3	obstacle_stats[i].minimum
+0x80151600	24	0	f32	-	3	obstacle_stats[i].unk_8
+0x80151604	24	0	u16	-	2	obstacle_stats[i].unk_C
+0x80151606	24	0	u16	-	2	obstacle_stats[i].unk_E
+0x80151608	24	0	u16	-	2	obstacle_stats[i].unk_10
+0x8015160A	24	0	u16	-	2	obstacle_stats[i].unk_12
+0x8015160C	24	0	u16	-	2	obstacle_stats[i].unk_14
 0x80151610	0	0	s32	g_coins.next_number_special	4	coins
-0x8015161C	28	0	u16	-	2	arr_80151618[i].unk_4
-0x8015161E	28	0	u16	-	2	arr_80151618[i].unk_6
-0x80151620	28	0	u16	-	2	arr_80151618[i].unk_8
-0x80151622	28	0	u16	-	2	arr_80151618[i].unk_A
-0x80151624	28	0	u16	-	2	arr_80151618[i].unk_C
-0x80151626	28	0	u16	-	2	arr_80151618[i].unk_E
-0x80151628	28	0	u16	arr_80151618, $0, maximum	2	arr_80151618[i].maximum
-0x80151630	28	0	u32	-	2	arr_80151618[i].unk_18
+0x8015161C	28	0	u16	-	2	circuit_stats[i].unk_4
+0x8015161E	28	0	u16	-	2	circuit_stats[i].unk_6
+0x80151620	28	0	u16	-	2	circuit_stats[i].unk_8
+0x80151622	28	0	u16	-	2	circuit_stats[i].unk_A
+0x80151624	28	0	u16	-	2	circuit_stats[i].unk_C
+0x80151626	28	0	u16	-	2	circuit_stats[i].unk_E
+0x80151628	28	0	u16	circuit_stats, $0, maximum	2	circuit_stats[i].maximum
+0x80151630	28	0	u32	-	2	circuit_stats[i].unk_18
 0x80151688	0	0	s32	-	6	unk_80151688
 0x8015168C	60	-1	u32	-	1	arr_8015168C[i].unk_0[j]
 0x8015168C	60	4	u32	-	1	arr_8015168C[i].unk_0[j]
@@ -3045,8 +3045,8 @@ addr	stride	inner	ctype	template	sites	path
 0x80151AD8	0	0	s8	mirror_a	10	mirror_a
 0x80151ADC	0	0	u32	-	2	unk_80151ADC
 0x80151AE0	0	0	s32	-	3	unk_80151AE0
-0x80151AE8	8	0	u32	arr_80151AE8, $0, first	27	arr_80151AE8[i].first
-0x80151AEC	8	0	s32	arr_80151AE8, $0, count	3	arr_80151AE8[i].count
+0x80151AE8	8	0	u32	texture_tabs, $0, first	27	texture_tabs[i].first
+0x80151AEC	8	0	s32	texture_tabs, $0, count	3	texture_tabs[i].count
 0x80151CE8	0	0	s16	!object-conflict	8	cp_hdr
 0x80151D18	82	0	s16	!object-conflict	9	cp_hdr[i].path[4]
 0x80151CEA	0	0	s16	cp_hdr.loop_checkpoint	47	cp_hdr
@@ -3077,7 +3077,7 @@ addr	stride	inner	ctype	template	sites	path
 0x80152020	0	0	s8	-	4	unk_80152020
 0x80152021	0	0	s8	-	1	unk_80152021
 0x80152024	0	0	s32	-	1	unk_80152024
-0x80152028	0	0	u32	head_152028	17	head_152028
+0x80152028	0	0	u32	ghost_refs_b_first	17	ghost_refs_b_first
 0x8015202C	0	0	u32	-	2	unk_8015202C
 0x80152030	0	0	s8	g_diff	17	diff
 0x80152031	0	0	s8	g_lead_flag	9	lead_flag
@@ -3441,54 +3441,54 @@ addr	stride	inner	ctype	template	sites	path
 0x80154644	0	0	f32	-	3	unk_80154644
 0x80154648	4	0	f32	-	11	arr_80154648[i].unk_0
 0x80154658	0	0	u32	g_circuit.seed	4	circuit
-0x80154660	400	0	s32	-	1	arr_80154660[i].unk_0
-0x80154660	400	84	s32	!inner-array	8	arr_80154660[i].handle[j]
-0x80154664	400	84	f32	!inner-array	3	arr_80154660[i].mat[j]
-0x80154668	400	84	f32	!literal-index	1	arr_80154660[i].mat[1][j]
-0x8015466C	400	84	f32	!literal-index	1	arr_80154660[i].mat[2][j]
-0x80154670	400	84	f32	!literal-index	1	arr_80154660[i].mat[3][j]
-0x80154674	400	84	f32	!literal-index	1	arr_80154660[i].mat[4][j]
-0x80154678	400	84	f32	!literal-index	1	arr_80154660[i].mat[5][j]
-0x8015467C	400	84	f32	!literal-index	1	arr_80154660[i].mat[6][j]
-0x80154680	400	84	f32	!literal-index	1	arr_80154660[i].mat[7][j]
-0x80154684	400	84	f32	!literal-index	1	arr_80154660[i].mat[8][j]
-0x80154688	400	84	f32	!inner-array	1	arr_80154660[i].pos[j]
-0x8015468C	400	84	f32	!literal-index	1	arr_80154660[i].pos[1][j]
-0x80154690	400	84	f32	!literal-index	1	arr_80154660[i].pos[2][j]
-0x80154694	400	84	f32	!inner-array	3	arr_80154660[i].scale[j]
-0x80154698	400	84	f32	!inner-array	3	arr_80154660[i].dscale[j]
-0x8015469C	400	84	f32	!inner-array	3	arr_80154660[i].yaw[j]
-0x801546A0	400	84	f32	!inner-array	1	arr_80154660[i].dyaw[j]
-0x801546A4	400	84	f32	!inner-array	3	arr_80154660[i].pitch[j]
-0x801546A8	400	84	f32	!inner-array	1	arr_80154660[i].dpitch[j]
-0x801546AC	400	84	u8	!inner-array	4	arr_80154660[i].alpha[j]
-0x801546AD	400	84	u8	-	2	arr_80154660[i].unk_4D[j]
-0x801546B0	400	84	f32	!inner-array	7	arr_80154660[i].height[j]
-0x801546B4	400	0	s32	-	1	arr_80154660[i].unk_54
-0x80154708	400	0	s32	-	1	arr_80154660[i].unk_A8
-0x8015475C	400	0	s32	-	1	arr_80154660[i].unk_FC
-0x801547B0	400	0	s32	arr_80154660, $0, glow	13	arr_80154660[i].glow
-0x801547B4	400	0	(address passed)	-	2	arr_80154660[i].unk_154
-0x801547D8	400	0	f32	!shape-conflict	2	arr_80154660[i].pos
-0x801547DC	400	0	f32	arr_80154660, $0, pos[1]	2	arr_80154660[i].pos[1]
-0x801547E0	400	0	f32	arr_80154660, $0, pos[2]	2	arr_80154660[i].pos[2]
-0x801547E4	400	0	u8	arr_80154660, $0, alpha	7	arr_80154660[i].alpha
-0x801547E5	400	0	u8	arr_80154660, $0, phase	7	arr_80154660[i].phase
-0x801547E8	400	0	f32	arr_80154660, $0, life	5	arr_80154660[i].life
-0x801547EC	400	0	f32	arr_80154660, $0, timer	5	arr_80154660[i].timer
+0x80154660	400	0	s32	-	1	car_particle_pools[i].unk_0
+0x80154660	400	84	s32	!inner-array	8	car_particle_pools[i].handle[j]
+0x80154664	400	84	f32	!inner-array	3	car_particle_pools[i].mat[j]
+0x80154668	400	84	f32	!literal-index	1	car_particle_pools[i].mat[1][j]
+0x8015466C	400	84	f32	!literal-index	1	car_particle_pools[i].mat[2][j]
+0x80154670	400	84	f32	!literal-index	1	car_particle_pools[i].mat[3][j]
+0x80154674	400	84	f32	!literal-index	1	car_particle_pools[i].mat[4][j]
+0x80154678	400	84	f32	!literal-index	1	car_particle_pools[i].mat[5][j]
+0x8015467C	400	84	f32	!literal-index	1	car_particle_pools[i].mat[6][j]
+0x80154680	400	84	f32	!literal-index	1	car_particle_pools[i].mat[7][j]
+0x80154684	400	84	f32	!literal-index	1	car_particle_pools[i].mat[8][j]
+0x80154688	400	84	f32	!inner-array	1	car_particle_pools[i].pos[j]
+0x8015468C	400	84	f32	!literal-index	1	car_particle_pools[i].pos[1][j]
+0x80154690	400	84	f32	!literal-index	1	car_particle_pools[i].pos[2][j]
+0x80154694	400	84	f32	!inner-array	3	car_particle_pools[i].scale[j]
+0x80154698	400	84	f32	!inner-array	3	car_particle_pools[i].dscale[j]
+0x8015469C	400	84	f32	!inner-array	3	car_particle_pools[i].yaw[j]
+0x801546A0	400	84	f32	!inner-array	1	car_particle_pools[i].dyaw[j]
+0x801546A4	400	84	f32	!inner-array	3	car_particle_pools[i].pitch[j]
+0x801546A8	400	84	f32	!inner-array	1	car_particle_pools[i].dpitch[j]
+0x801546AC	400	84	u8	!inner-array	4	car_particle_pools[i].alpha[j]
+0x801546AD	400	84	u8	-	2	car_particle_pools[i].unk_4D[j]
+0x801546B0	400	84	f32	!inner-array	7	car_particle_pools[i].height[j]
+0x801546B4	400	0	s32	-	1	car_particle_pools[i].unk_54
+0x80154708	400	0	s32	-	1	car_particle_pools[i].unk_A8
+0x8015475C	400	0	s32	-	1	car_particle_pools[i].unk_FC
+0x801547B0	400	0	s32	car_particle_pools, $0, glow	13	car_particle_pools[i].glow
+0x801547B4	400	0	(address passed)	-	2	car_particle_pools[i].unk_154
+0x801547D8	400	0	f32	!shape-conflict	2	car_particle_pools[i].pos
+0x801547DC	400	0	f32	car_particle_pools, $0, pos[1]	2	car_particle_pools[i].pos[1]
+0x801547E0	400	0	f32	car_particle_pools, $0, pos[2]	2	car_particle_pools[i].pos[2]
+0x801547E4	400	0	u8	car_particle_pools, $0, alpha	7	car_particle_pools[i].alpha
+0x801547E5	400	0	u8	car_particle_pools, $0, phase	7	car_particle_pools[i].phase
+0x801547E8	400	0	f32	car_particle_pools, $0, life	5	car_particle_pools[i].life
+0x801547EC	400	0	f32	car_particle_pools, $0, timer	5	car_particle_pools[i].timer
 0x80154FC0	4	0	f32	-	11	arr_80154FC0[i].unk_0
 0x80154FD0	1	0	u8	-	4	arr_80154FD0[i].unk_0
-0x80154FD8	60	0	s32	arr_80154FD8, $0, id	9	arr_80154FD8[i].id
-0x80154FDA	60	0	s16	!overlap	1	arr_80154FD8[i].index
-0x80154FDC	60	0	f32	-	4	arr_80154FD8[i].unk_4
-0x80154FEC	60	0	f32	-	2	arr_80154FD8[i].unk_14
-0x80154FFC	60	0	f32	-	2	arr_80154FD8[i].unk_24
-0x80155000	60	0	f32	!shape-conflict	2	arr_80154FD8[i].position
-0x80155004	60	0	f32	arr_80154FD8, $0, position[1]	2	arr_80154FD8[i].position[1]
-0x80155008	60	0	f32	arr_80154FD8, $0, position[2]	2	arr_80154FD8[i].position[2]
-0x8015500C	60	0	u8	arr_80154FD8, $0, alpha	5	arr_80154FD8[i].alpha
-0x8015500D	60	0	u8	arr_80154FD8, $0, phase	4	arr_80154FD8[i].phase
-0x80155010	60	0	f32	arr_80154FD8, $0, delay	5	arr_80154FD8[i].delay
+0x80154FD8	60	0	s32	car_effect_recs, $0, id	9	car_effect_recs[i].id
+0x80154FDA	60	0	s16	!overlap	1	car_effect_recs[i].index
+0x80154FDC	60	0	f32	-	4	car_effect_recs[i].unk_4
+0x80154FEC	60	0	f32	-	2	car_effect_recs[i].unk_14
+0x80154FFC	60	0	f32	-	2	car_effect_recs[i].unk_24
+0x80155000	60	0	f32	!shape-conflict	2	car_effect_recs[i].position
+0x80155004	60	0	f32	car_effect_recs, $0, position[1]	2	car_effect_recs[i].position[1]
+0x80155008	60	0	f32	car_effect_recs, $0, position[2]	2	car_effect_recs[i].position[2]
+0x8015500C	60	0	u8	car_effect_recs, $0, alpha	5	car_effect_recs[i].alpha
+0x8015500D	60	0	u8	car_effect_recs, $0, phase	4	car_effect_recs[i].phase
+0x80155010	60	0	f32	car_effect_recs, $0, delay	5	car_effect_recs[i].delay
 0x80155140	1	0	u8	-	2	arr_80155140[i].unk_0
 0x80155148	12	2	u16	-	2	arr_80155148[i].unk_0[j]
 0x80155178	12	0	f32	-	2	arr_80155178[i].unk_0
@@ -3579,24 +3579,24 @@ addr	stride	inner	ctype	template	sites	path
 0x80156CFB	16	0	u8	-	2	pads[i].unk_B
 0x80156CFC	16	0	u8	pads, $0, throttle	7	pads[i].throttle
 0x80156CFD	16	0	u8	pads, $0, brake	7	pads[i].brake
-0x80156D38	20	0	s8	-	4	arr_80156D38[i].unk_0
-0x80156D39	20	0	s8	arr_80156D38, $0, loaded	8	arr_80156D38[i].loaded
-0x80156D3A	20	0	u8	arr_80156D38, $0, active	6	arr_80156D38[i].active
-0x80156D3B	20	0	s8	!dup-name	6	arr_80156D38[i].loaded
-0x80156D3C	20	0	u8	arr_80156D38, $0, mode	5	arr_80156D38[i].mode
-0x80156D3D	20	0	s8	arr_80156D38, $0, sub	10	arr_80156D38[i].sub
-0x80156D3E	20	0	u8	arr_80156D38, $0, type	13	arr_80156D38[i].type
-0x80156D40	20	0	u32	-	2	arr_80156D38[i].unk_8
-0x80156D44	20	0	u32	arr_80156D38, $0, p0C	45	arr_80156D38[i].p0C
-0x80156D48	20	0	u32	arr_80156D38, $0, w10	2	arr_80156D38[i].w10
+0x80156D38	20	0	s8	-	4	res_slots[i].unk_0
+0x80156D39	20	0	s8	res_slots, $0, loaded	8	res_slots[i].loaded
+0x80156D3A	20	0	u8	res_slots, $0, active	6	res_slots[i].active
+0x80156D3B	20	0	s8	!dup-name	6	res_slots[i].loaded
+0x80156D3C	20	0	u8	res_slots, $0, mode	5	res_slots[i].mode
+0x80156D3D	20	0	s8	res_slots, $0, sub	10	res_slots[i].sub
+0x80156D3E	20	0	u8	res_slots, $0, type	13	res_slots[i].type
+0x80156D40	20	0	u32	-	2	res_slots[i].unk_8
+0x80156D44	20	0	u32	res_slots, $0, p0C	45	res_slots[i].p0C
+0x80156D48	20	0	u32	res_slots, $0, w10	2	res_slots[i].w10
 0x80157238	0	0	s32	g_mode_addr	57	g_mode_addr
 0x8015723C	0	0	s8	clock_on	7	clock_on
 0x80157240	0	0	u32	-	9	unk_80157240
 0x80157244	0	0	s8	g_abort_flag	23	abort_flag
-0x80157248	16	0	s16	arr_80157248, $0, v	2	arr_80157248[i].v
-0x8015724C	16	0	s16	!shape-conflict	2	arr_80157248[i].v[2]
-0x801572B8	16	0	s16	-	2	arr_80157248[i].unk_70
-0x801572BC	16	0	s16	-	2	arr_80157248[i].unk_74
+0x80157248	16	0	s16	bbox_vertices, $0, v	2	bbox_vertices[i].v
+0x8015724C	16	0	s16	!shape-conflict	2	bbox_vertices[i].v[2]
+0x801572B8	16	0	s16	-	2	bbox_vertices[i].unk_70
+0x801572BC	16	0	s16	-	2	bbox_vertices[i].unk_74
 0x8015978C	0	0	s8	-	4	unk_8015978C
 0x8015B248	0	0	s32	g_wl	12	wl
 0x8015B24C	0	0	s8	hud_options.clock_enabled	3	hud_options
@@ -3684,28 +3684,28 @@ addr	stride	inner	ctype	template	sites	path
 0x8017A500	0	0	u32	-	3	unk_8017A500
 0x8017A504	0	0	u32	-	4	unk_8017A504
 0x8017A508	0	0	u32	gfx_state.last_texture	7	gfx_state
-0x8017A510	72	0	u32	arr_8017A510, $0, first	35	arr_8017A510[i].first
-0x8017A514	72	0	u32	!member-name	54	arr_8017A510[i].bounds
-0x8017A518	72	0	s32	arr_8017A510, $0, ortho	39	arr_8017A510[i].ortho
-0x8017A51C	72	0	s8	!type	13	arr_8017A510[i].fovx
-0x8017A520	72	0	f32	arr_8017A510, $0, fovy	5	arr_8017A510[i].fovy
-0x8017A524	72	0	f32	arr_8017A510, $0, tanx	2	arr_8017A510[i].tanx
-0x8017A528	72	0	f32	arr_8017A510, $0, tany	2	arr_8017A510[i].tany
-0x8017A52C	72	0	f32	arr_8017A510, $0, invx	3	arr_8017A510[i].invx
-0x8017A530	72	0	u32	arr_8017A510, $0, invy	7	arr_8017A510[i].invy
-0x8017A534	72	0	f32	arr_8017A510, $0, w	8	arr_8017A510[i].w
-0x8017A538	72	0	f32	arr_8017A510, $0, h	8	arr_8017A510[i].h
-0x8017A53C	72	0	f32	arr_8017A510, $0, nearz	6	arr_8017A510[i].nearz
-0x8017A540	72	0	f32	arr_8017A510, $0, farz	6	arr_8017A510[i].farz
-0x8017A544	72	0	f32	arr_8017A510, $0, aspect	3	arr_8017A510[i].aspect
-0x8017A548	72	0	f32	arr_8017A510, $0, near	3	arr_8017A510[i].near
-0x8017A54C	72	0	f32	arr_8017A510, $0, fog	9	arr_8017A510[i].fog
-0x8017A550	72	0	u16	arr_8017A510, $0, near_clip	11	arr_8017A510[i].near_clip
-0x8017A552	72	0	u16	arr_8017A510, $0, far_clip	10	arr_8017A510[i].far_clip
-0x8017A554	72	0	u8	arr_8017A510, $0, red	5	arr_8017A510[i].red
-0x8017A555	72	0	u8	arr_8017A510, $0, green	5	arr_8017A510[i].green
-0x8017A556	72	0	u8	arr_8017A510, $0, blue	5	arr_8017A510[i].blue
-0x8017A557	72	0	u8	arr_8017A510, $0, alpha	4	arr_8017A510[i].alpha
+0x8017A510	72	0	u32	view_projections, $0, first	35	view_projections[i].first
+0x8017A514	72	0	u32	!member-name	54	view_projections[i].bounds
+0x8017A518	72	0	s32	view_projections, $0, ortho	39	view_projections[i].ortho
+0x8017A51C	72	0	s8	!type	13	view_projections[i].fovx
+0x8017A520	72	0	f32	view_projections, $0, fovy	5	view_projections[i].fovy
+0x8017A524	72	0	f32	view_projections, $0, tanx	2	view_projections[i].tanx
+0x8017A528	72	0	f32	view_projections, $0, tany	2	view_projections[i].tany
+0x8017A52C	72	0	f32	view_projections, $0, invx	3	view_projections[i].invx
+0x8017A530	72	0	u32	view_projections, $0, invy	7	view_projections[i].invy
+0x8017A534	72	0	f32	view_projections, $0, w	8	view_projections[i].w
+0x8017A538	72	0	f32	view_projections, $0, h	8	view_projections[i].h
+0x8017A53C	72	0	f32	view_projections, $0, nearz	6	view_projections[i].nearz
+0x8017A540	72	0	f32	view_projections, $0, farz	6	view_projections[i].farz
+0x8017A544	72	0	f32	view_projections, $0, aspect	3	view_projections[i].aspect
+0x8017A548	72	0	f32	view_projections, $0, near	3	view_projections[i].near
+0x8017A54C	72	0	f32	view_projections, $0, fog	9	view_projections[i].fog
+0x8017A550	72	0	u16	view_projections, $0, near_clip	11	view_projections[i].near_clip
+0x8017A552	72	0	u16	view_projections, $0, far_clip	10	view_projections[i].far_clip
+0x8017A554	72	0	u8	view_projections, $0, red	5	view_projections[i].red
+0x8017A555	72	0	u8	view_projections, $0, green	5	view_projections[i].green
+0x8017A556	72	0	u8	view_projections, $0, blue	5	view_projections[i].blue
+0x8017A557	72	0	u8	view_projections, $0, alpha	4	view_projections[i].alpha
 0x8038A6EC	0	0	(address passed)	-	1	unk_8038A6EC
 0x8038A704	0	0	(address passed)	-	1	unk_8038A704
 0x8038A718	0	0	(address passed)	-	1	unk_8038A718
@@ -4088,8 +4088,8 @@ addr	stride	inner	ctype	template	sites	path
 0x803B33B4	0	0	f32	-	1	unk_803B33B4
 0x803B33B8	0	0	f32	-	1	unk_803B33B8
 0x803B33C0	0	0	u32	models_e	4	models_e
-0x803B33C4	0	0	u32	snap_3B33C4	12	snap_3B33C4
-0x803B33C8	0	0	f32	scale_3B33C8	7	scale_3B33C8
+0x803B33C4	0	0	u32	cir_snap	12	cir_snap
+0x803B33C8	0	0	f32	cir_scale	7	cir_scale
 0x803B33CC	0	0	f32	g_pitch	3	pitch
 0x803B33D0	0	0	f32	g_xpos	3	xpos
 0x803B33D4	0	0	f32	-	2	unk_803B33D4
@@ -4098,7 +4098,7 @@ addr	stride	inner	ctype	template	sites	path
 0x803B33E0	0	0	f32	-	1	unk_803B33E0
 0x803B33E4	0	0	(address passed)	-	1	unk_803B33E4
 0x803B3408	0	0	u32	!overlap	3	fe_ovl.cir_screen
-0x803B340C	0	0	u8	setup_3B340C	3	setup_3B340C
+0x803B340C	0	0	u8	cir_ready	3	cir_ready
 0x803B3410	0	0	u32	g_leave	7	leave
 0x803B3414	0	0	s8	g_dlg	8	dlg
 0x803B3418	0	0	s8	dlg2	14	dlg2
@@ -4457,7 +4457,7 @@ addr	stride	inner	ctype	template	sites	path
 0x803B7704	0	0	f32	-	1	unk_803B7704
 0x803B7708	0	0	f32	-	1	unk_803B7708
 0x803B770C	0	0	f32	-	1	unk_803B770C
-0x803B7714	0	0	u32	shown_3B7714	5	shown_3B7714
+0x803B7714	0	0	u32	track_objects_ready	5	track_objects_ready
 0x803B7718	0	0	u32	fe_ovl.track_select.snap_rows	7	fe_ovl.track_select
 0x803B771C	0	0	f32	fe_ovl.track_select.row_scale	9	fe_ovl.track_select
 0x803B7720	0	0	f32	fe_ovl.track_select.row_pitch	5	fe_ovl.track_select
@@ -4896,8 +4896,8 @@ addr	stride	inner	ctype	template	sites	path
 0x803B9B63	12	4	u8	-	1	arr_803B9B60[i].unk_3[j]
 0x803B9B90	4	0	u32	-	4	arr_803B9B90[i].unk_0
 0x803B9BA0	4	0	u32	-	3	arr_803B9BA0[i].unk_0
-0x803B9BB0	0	0	u32	page_3B9BB0	3	page_3B9BB0
-0x803B9BB8	0	0	s8	conf_3B9BB8	10	conf_3B9BB8
+0x803B9BB0	0	0	u32	fe_pak_page	3	fe_pak_page
+0x803B9BB8	0	0	s8	fe_pak_delete_confirm	10	fe_pak_delete_confirm
 0x803B9BBA	0	0	s16	g_ctrl	20	ctrl
 0x803B9BBC	0	0	s16	freep	5	freep
 0x803B9BC4	0	0	s16	ncnt	6	ncnt
@@ -4925,7 +4925,7 @@ addr	stride	inner	ctype	template	sites	path
 0x803BA018	2	0	s16	!nested-array	2	fe_ovl.car_select[i]
 0x803BA01A	2	0	s16	!nested-array	4	fe_ovl.car_select[i]
 0x803BA020	2	0	s16	!nested-array	5	fe_ovl.car_select[i]
-0x803BA028	0	0	s8	conf_3BA028	1	conf_3BA028
+0x803BA028	0	0	s8	car_confirmed	1	car_confirmed
 0x803BA028	1	0	s8	!nested-array	14	fe_ovl.car_select[i]
 0x803BA02C	0	0	s8	!overlap	6	fe_ovl.car_select
 0x803BA030	0	0	u32	!overlap	8	fe_ovl.car_select
@@ -5038,13 +5038,13 @@ addr	stride	inner	ctype	template	sites	path
 0x803BA830	4	0	u32	!nested-array	12	fe_ovl.pak_screen[i]
 0x803BA840	0	0	(address passed)	-	3	unk_803BA840
 0x803BA84D	0	0	s8	dlg_a	10	dlg_a
-0x803BA84E	0	0	s16	shown_3BA84E	8	shown_3BA84E
+0x803BA84E	0	0	s16	track_list_venue	8	track_list_venue
 0x803BA850	0	0	s8	dlg_b	8	dlg_b
 0x803BA852	0	0	s16	vcnt	6	vcnt
 0x803BA854	0	0	u8	dlg_c	11	dlg_c
 0x803BA856	0	0	s16	vidx	11	vidx
 0x803BA858	0	0	s8	st_track	15	track
-0x803BA85A	0	0	s16	cursor_3BA85A	20	cursor_3BA85A
+0x803BA85A	0	0	s16	track_row_cursor	20	track_row_cursor
 0x803BA85C	0	0	f32	fe_ovl.track_select.list_speed	4	fe_ovl.track_select
 0x803BA860	0	0	s8	-	3	unk_803BA860
 0x803BA868	4	0	u32	!nested-array	3	fe_ovl.players[i]

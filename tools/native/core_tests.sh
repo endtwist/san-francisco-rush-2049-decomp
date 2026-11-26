@@ -52,6 +52,10 @@ git -C "$ROOT" show "$BASE:game/objects/obj_pool_alloc.c" > "$REFD/obj_pool_allo
 # rom_calls.h has dropped the macros of the callees that became direct calls, so every reference build gets the merge base's copy
 mkdir -p "$REFD/refinc"
 git -C "$ROOT" show "$BASE:game/runtime/rom_calls.h" > "$REFD/refinc/rom_calls.h"
+# the same for the address-view headers: the reference files name state objects and record types as the merge base's state.h and
+# records.h do (LD(arr_801391F8, ...), STR(unk_8038A3E0, ...)); the converted tree's copies carry the names of tools/refactor/names_s2.tsv
+git -C "$ROOT" show "$BASE:game/runtime/state.h" > "$REFD/refinc/state.h"
+git -C "$ROOT" show "$BASE:game/runtime/records.h" > "$REFD/refinc/records.h"
 # the game files platform_ref.c includes as its reference are the merge base's too (they become native on this branch)
 for f in $(sed -n 's/^#include "\(.*\.c\)"/\1/p' "$HERE/platform_ref.c"); do
   mkdir -p "$REFD/src/$(dirname "$f")"

@@ -180,6 +180,11 @@ def main():
     L.append('#endif')
     txt = '\n'.join(L) + '\n'
     ttxt = '\n'.join(T) + '\n'
+    # the real names of the step 2 readability table (tools/refactor/names_s2.tsv) over the key-derived ones
+    sys.path.insert(0, HERE)
+    import apply_names_s2
+    txt = apply_names_s2.rename_text(txt, records_h=True)
+    ttxt = apply_names_s2.rename_text(ttxt)
     stxt = '\n'.join(S) + '\n'
     if a.check:
         ok = open(OUT_H).read() == txt and open(OUT_T).read() == ttxt and open(OUT_S).read() == stxt

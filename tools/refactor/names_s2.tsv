@@ -1,0 +1,558 @@
+# tools/refactor/names_s2.tsv -- step 2 readability: real names for the placeholder names of game/runtime/records.h and state.h, the test
+# macros and MenuNames.fmt_3d. Applied by tools/refactor/apply_names_s2.py (idempotent; collision-checked).
+# kind: record-type (records.h struct rec_X and its tag rec_X_s) | record-field (Type.member inside that records.h struct)
+#   | state-type / state-macro (state.h typedef / #define) | state-object (the object name the LD/ST tables paste _t / _base to)
+#   | test-macro (a #define of a test) | model-field (Struct.member of the native model: types.h, native_layout.c/.tsv, heap_types.spec, prune_used.tsv)
+# evidence starts with its class: code (the original's code / access trace / state_map), rushtherock, strings (the language table text),
+#   table (an existing naming table: native model native_layout.tsv / applied.tsv, rec_fields.tsv, rec_batch_*.tsv), derived (no direct
+#   name: a role name from the code that uses it).
+old	new	kind	evidence
+rec_Car_1640	rec_Car_respawn_pos_z	record-type	table: native type Car (types.h); member Car.respawn_pos_z at n64 offset 0x668; key Car+1640; fields index; users object_box_car_collide(object)
+rec_Car_1976	rec_Car_reckon_UV_20	record-type	table: native type Car (types.h); member Car.reckon_UV_20 at n64 offset 0x7B8; key Car+1976; fields reckon_UV_20,unk_0,unk_60,unk_64; users 
+rec_CarData_368	rec_CarData_spark_tire2	record-type	derived: CarData+368, the same sub-record shape as +344 taken by car_spark_update_tire2(arg0) and car_spark_update
+rec_CarData_392	rec_CarData_spark_bottom	record-type	derived: CarData+392, the same sub-record shape taken by car_spark_bottom_update(arg0) and car_spark_update
+rec_CarData_788	rec_CarData_nav_along	record-type	table: native type CarData (types.h); member CarData.nav_along at n64 offset 0x314; key CarData+788; fields cross,dir_z; users ai_drive(nav), path_search(nav), ai_path_search(nav), path_nearest_point_set(region)
+rec_heap_80097798_1088	rec_FontRecord	record-type	table: native model: applied.tsv type heap_80097798_1088 -> FontRecord; key heap_80097798_1088; fields unk_0,mode,unk_4,fixed_width,space_width,char_gap; users text_font_tables_refresh(*[g_text.bank]), text_glyphs_emit(v0), text_line_height(*[g_text.bank]), text_width(*[g_text.bank])
+rec_heap_80097798_1194272	rec_VenueSceneBlock	record-type	table: native model: applied.tsv type heap_80097798_1194272 -> VenueSceneBlock; key heap_80097798_1194272; fields unk_0_u8,unk_0_f32,unk_0_s32,unk_0_u32,unk_4_f32,unk_4_u32; users validate_and_call(arg1), venue_object_spawn_node(*[venue_scene_records]), venue_placements_spawn(*[venue_scene_records]), venue_placements_spawn(_t1)
+rec_heap_80097798_16416	rec_BlitTexture	record-type	table: native model: applied.tsv type heap_80097798_16416 -> BlitTexture; key heap_80097798_16416; fields unk_0,width,height,siz,table,fmt; users ui_frame_draw(pal), ui_frame_draw(tex), AnimateTrackMap(row)
+rec_heap_80097798_17056	rec_PlacementKeyBlock	record-type	table: native model: applied.tsv type heap_80097798_17056 -> PlacementKeyBlock; key heap_80097798_17056; fields unk_0_u8,unk_0_u32,flags,minx,maxx,minz; users car_models_quads_create(i), car_models_quads_create(owner), car_paint_palette_build(index), car_anim_slot_init(slot)
+rec_heap_80097798_351456	rec_RoadResource	record-type	table: native model: applied.tsv type heap_80097798_351456 -> RoadResource; key heap_80097798_351456; fields unk_0,vtx_x,poly_type,vtx_y,poly_cnt,cell_mask; users trk_surface_probe(best), trk_surface_probe(node), trk_surface_probe(off), trk_surface_probe(p)
+rec_heap_800992AC_384	rec_EventNode	record-type	table: native model: applied.tsv type heap_800992AC_384 -> EventNode; key heap_800992AC_384; fields handle,busy,active,flag14,start,delay; users sound_emitter_schedule(temp_s5), sound_emitter_schedule(var_s3), event_alloc(node), cs_body(e)
+rec_heap_800992AC_5440	rec_SndNode	record-type	table: native model: applied.tsv type heap_800992AC_5440 -> SndNode; key heap_800992AC_5440; fields unk_0,next_node,prev_node,owner_list,tag,state_s32; users music_start(arg0), seqPlaySong(program_id), sndSeqPlayEx(item), snd_free(e)
+rec_heap_800992AC_960	rec_SndPriorityNode	record-type	table: native model: applied.tsv type heap_800992AC_960 -> SndPriorityNode; key heap_800992AC_960; fields child,next,sound; users snd_priority_cmp(arg0), snd_priority_cmp(arg1), snd_voice_rank_apply(v), sound_frame_update(node)
+rec_heap_800A4CB8_1536	rec_VoiceReq	record-type	table: native model: applied.tsv type heap_800A4CB8_1536 -> VoiceReq; key heap_800A4CB8_1536; fields next_link,prev_link,kind,busy,key_s32,key_u32; users voice_req_find(node), voice_req_find(p), voice_request_doppler_set(node), voice_request_post(cur)
+rec_heap_800A4CB8_384	rec_VoiceSlot	record-type	table: native model: applied.tsv type heap_800A4CB8_384 -> VoiceSlot; key heap_800A4CB8_384; fields handle,resource,fx_handle; users snd_voice_start(ipa_s0), voice_is_active(*[snd_voices.table]), voice_is_active(e), voice_request_doppler_set(*[snd_voices.table])
+rec_heap_800C84FC_2816	rec_VoiceEntity	record-type	table: native model: applied.tsv type heap_800C84FC_2816 -> VoiceEntity; key heap_800C84FC_2816; fields next,prev,active,queued,x_c,y_10; users snd_node_free(owner), sound_emitters_spatialize(next), sound_emitters_spatialize(s4), voice_entity_alloc(sp1C)
+rec_heap_800C84FC_320	rec_ListenerNode	record-type	table: native model: applied.tsv type heap_800C84FC_320 -> ListenerNode; key heap_800C84FC_320; fields next,type,ready,a_x,a_y,a_z; users snd_listener_add(packet), object_activate(arg0), sound_emitters_spatialize(s0), snd_listener_vectors_set(node)
+rec_heap_800CA3B4_89056	rec_HeapBlockHeader	record-type	table: native model: applied.tsv type heap_800CA3B4_89056 -> HeapBlockHeader; key heap_800CA3B4_89056; fields magic,next,prev,size,ref,unk_12; users fe_cd_labels(o), memmove(d), memmove(dst), heap_compact(previous)
+rec_heap_8010FC80_1920	rec_CodebookNode	record-type	table: native model: applied.tsv type heap_8010FC80_1920 -> CodebookNode; key heap_8010FC80_1920; fields next,previous,buffer,id,countdown; users hw_codebook_cache_age(node), hw_codebook_fetch(fr), hw_codebook_fetch(head), hw_codebook_fetch(n)
+rec_heap_8010FC80_6144	rec_SampleCacheLine	record-type	table: native model: applied.tsv type heap_8010FC80_6144 -> SampleCacheLine; key heap_8010FC80_6144; fields next_node,prev_node,sample_start,tag,sample_end,buffer; users hw_sample_cache_resolve(n), hw_sample_cache_resolve(nx), hw_sample_cache_resolve(p), hw_sample_cache_resolve(s0)
+rec_heap_8038CD14_4064	rec_GfxCommandRecord	record-type	table: native model: applied.tsv type heap_8038CD14_4064 -> GfxCommandRecord; key heap_8038CD14_4064; fields gfx_w0,gfx_w1,gfx_w2,gfx_w3,gfx_w4,gfx_w5; users fe_track_venue_models(dl), fe_track_venue_models(s3), ribbon(d), ribbon(e)
+rec_pool_13F1E0	rec_EntityPool	record-type	table: rec_batch: pool_13F1E0 = static record 0x8013F1E0 stride 0x0, inside native root entity_pool (EntityPool) at element offset 0x0; key pool_13F1E0; fields active,free; users pool_node_remove(pool)
+rec_unk_80042638	rec_macro_search_key	record-type	table: native root macro_search_key (0x8004263C, applied.tsv type unk_80042638_t -> macro_search_key_t); snd_macro_id_compare(left) reads key
+rec_unk_80042648	rec_sample_search_key	record-type	table: native root sample_search_key at 0x80042648; data_sdir_compare(left) reads key
+rec_unk_80042670	rec_curve_search_key	record-type	table: native root curve_search_key (0x80042674); data_entry_compare(left) reads key
+rec_unk_800426A0	rec_fx_search_key	record-type	table: native root fx_search_key at 0x800426A0; data_fx_compare(left) reads key
+rec_unk_80042A40	rec_SequenceNode	record-type	table: native root seq_nodes at 0x800426B0 holds 0x80042A40 (offset 0x0, target SequenceNode); key unk_80042A40; fields next; users seq_note_pool_init(previous)
+rec_unk_80056208	rec_SampleInfo	record-type	table: native root sample_info at 0x80056208 (target SampleInfo); key unk_80056208; fields frequency,data,offset,length,loopstart,looplength; users dataGetSample(sample), hwInitSamplePlayback(sample)
+rec_unk_8010FDA0	rec_CarSndDef_object1	record-type	table: native root car_snd_defs at 0x8010FD80 holds 0x8010FDA0 (offset 0x20, target CarSndDef); member CarSndDef.object[1] at 0x20; key unk_8010FDA0; fields r0,r1,b0,b1,b2,p0; users car_engine_sound_update(t)
+rec_unk_801106A0_4	rec_cam_y_damp_misc_last_clock0	record-type	table: native root cam_y_damp_misc at 0x801106A0, member last_clock[0] at +4
+rec_unk_801141A4	rec_default_view_target	record-type	table: applied.tsv type unk_801141A4_t -> default_view_target_t (native model)
+rec_unk_801141B0	rec_default_view_pos	record-type	table: applied.tsv type unk_801141B0_t -> default_view_pos_t (native model)
+rec_unk_801211B0_x	rec_fmt_player_slot_x	record-type	table: rec_batch: unk_801211B0 = static record 0x801211B0 stride 0x0, inside native root fmt_player_slot () at element offset 0x0; key unk_801211B0+*; fields byte; users memcpy(su2)
+rec_unk_801428FA_x	rec_texframes_x	record-type	table: native root texframes at 0x801428FA; the pointer walks its records (+*)
+rec_unk_80143F58	rec_SndPriorityTree	record-type	table: rec_batch: unk_80143F58 = static record 0x80143F58 stride 0x0, inside native root priority_tree (SndPriorityTree) at element offset 0x0; key unk_80143F58; fields cmp,count; users tree_insert(t)
+rec_unk_8014A95F_29	rec_Car_gas	record-type	table: native root cars at 0x8014A250 holds 0x8014A95F (offset 0x70F, target Car); member Car.gas at n64 offset 0x72C; key unk_8014A95F+29; fields progress; users progress_max(G_PROGRESS)
+rec_unk_80151410	rec_StuntStat	record-type	table: rec_batch: unk_80151410 = static record 0x80151410 stride 0x0, inside native root stunt_stats (StuntStat) at element offset 0x0; key unk_80151410; fields stat_0,stat_1,stat_2,stat_3,stat_4; users fe_records_stats(s3), page6(s3)
+rec_unk_80161438	rec_pi_io_message	record-type	table: native root pi_io_message at 0x80161438; t_pi_start_dma fills type, pri, mq, dram_addr, dev_addr, size
+rec_unk_8038A3E0	rec_overlay_magic_0	record-type	table: native root overlay_magic_0 at 0x8038A3E0; heap_alloc_at(b) reads magic, next, prev, size
+rec_unk_807B8480	rec_overlay_magic_1	record-type	table: native root overlay_magic_1 at 0x807B8480; heap_alloc_top reads magic, next, prev, size
+arr_80037FA8_t	copy_table_t	state-type	table: native root copy_table at 0x80037FA8 (target copy_table_t, 7 x 12 bytes); state_map: destination func_80010714@0x80010714 | array 0x80037FA8 stride 0xC
+arr_80037FA8_base	copy_table_base	state-macro	table: the base address macro of arr_80037FA8_t
+arr_800385A8_t	sample_dir_table_t	state-type	table: native root sample_dir_table at 0x800385A8 (target sample_dir_table_t, 8 x 12 bytes); state_map: records dataInsertSDir@0x8001605C;dataRemoveSDir@0x800161A0;dataAddSampleReference@0x800162AC;dataRemoveSampleReference@0x800163
+arr_800385A8_base	sample_dir_table_base	state-macro	table: the base address macro of arr_800385A8_t
+arr_80038610_t	curve_table_t	state-type	table: native root curve_table at 0x80038610 (target CurveEntry, 2048 x 8 bytes); state_map: payload dataInsertCurve@0x80015D68;dataGetCurve@0x80016E68 | array 0x80038610 stride 0x8 | absolute accesses to element(s) 0
+arr_80038610_base	curve_table_base	state-macro	table: the base address macro of arr_80038610_t
+arr_8003C618_t	keymap_table_t	state-type	table: native root keymap_table at 0x8003C618 (target KeymapEntry, 256 x 8 bytes); state_map: payload dataInsertKeymap@0x80015720;dataGetKeymap@0x80016EE0 | array 0x8003C618 stride 0x8 | absolute accesses to element(s) 0
+arr_8003C618_base	keymap_table_base	state-macro	table: the base address macro of arr_8003C618_t
+arr_8003CE20_t	layer_table_t	state-type	table: native root layer_table at 0x8003CE20 (target LayerEntry, 256 x 12 bytes); state_map: payload dataInsertLayer@0x80015A0C;dataGetLayer@0x80016F80 | array 0x8003CE20 stride 0xC | absolute accesses to element(s) 0
+arr_8003CE20_base	layer_table_base	state-macro	table: the base address macro of arr_8003CE20_t
+arr_8003DA28_t	macro_ranges_t	state-type	table: native root macro_ranges at 0x8003DA28 (target ResourceRange, 512 x 4 bytes); state_map: count dataInsertMacro@0x8001671C;dataRemoveMacro@0x80016998;dataGetMacro@0x80016C20;dataInit@0x80017108 | array 0x8003DA28 str
+arr_8003DA28_base	macro_ranges_base	state-macro	table: the base address macro of arr_8003DA28_t
+arr_8003E228_t	macro_table_t	state-type	table: native root macro_table at 0x8003E228 (target MacroEntry, 2048 x 8 bytes); state_map: payload dataInsertMacro@0x8001671C;dataGetMacro@0x80016C20 | array 0x8003E228 stride 0x8
+arr_8003E228_base	macro_table_base	state-macro	table: the base address macro of arr_8003E228_t
+arr_80042230_t	fx_group_table_t	state-type	table: native root fx_group_table at 0x80042230 (target fx_group_table_t, 128 x 8 bytes); state_map: id dataInsertFX@0x800164D0;dataRemoveFX@0x8001661C | array 0x80042230 stride 0x8
+arr_80042230_base	fx_group_table_base	state-macro	table: the base address macro of arr_80042230_t
+arr_800426B0_t	seq_nodes_t	state-type	table: native root seq_nodes at 0x800426B0 (target SequenceNode, 256 x 24 bytes)
+arr_800426B0_base	seq_nodes_base	state-macro	table: the base address macro of arr_800426B0_t
+arr_80043EB8_t	seq_contexts_t	state-type	table: native root seq_contexts at 0x80043EB8 (target SequenceContext, 8 x 4088 bytes); state_map: identifier seq_public_id_new@0x800175B4;seqGetPrivateId@0x80017644;seqStartPlay@0x800178B0;seqKillAllInstances@0x80018E6C | array 0
+arr_80043EB8_base	seq_contexts_base	state-macro	table: the base address macro of arr_80043EB8_t
+arr_8004BE98_t	synth_global_variables_t	state-type	table: native root synth_global_variables at 0x8004BE98 (target s16, 16 x 2 bytes); state_map: word synthInit@0x8001C1D8;synth_mcmd_send_flag@0x800225AC | array 0x8004BE98 stride 0x2
+arr_8004BE98_base	synth_global_variables_base	state-macro	table: the base address macro of arr_8004BE98_t
+arr_8004BEB8_t	synth_voice_table_t	state-type	table: native root synth_voice_table at 0x8004BEB8 (target VoiceState, 32 x 416 bytes); state_map: command00 synth_legato_retrigger@0x80019C8C;synth_layer_start@0x80019F48;synth_voices_update@0x8001A658;synthInit@0x8001C1D8;func_
+arr_8004BEB8_base	synth_voice_table_base	state-macro	table: the base address macro of arr_8004BEB8_t
+arr_8004F300_t	synth_channels_t	state-type	table: native root synth_channels at 0x8004F300 (target ChannelState, 32 x 40 bytes); state_map: volume synth_voices_update@0x8001A658;synthVolume@0x8001B9F8;synthInit@0x8001C1D8 | array 0x8004F300 stride 0x28
+arr_8004F300_base	synth_channels_base	state-macro	table: the base address macro of arr_8004F300_t
+arr_8004FA50_t	stream_slots_t	state-type	table: native root stream_slots at 0x8004FA50 (target stream_slots_t, 32 x 24 bytes); state_map: mode streamHandle@0x8001C3CC;stream_buffers_flush@0x8001C508 | array 0x8004FA50 stride 0x18
+arr_8004FA50_base	stream_slots_base	state-macro	table: the base address macro of arr_8004FA50_t
+arr_8004FDA0_t	s3d_groups_t	state-type	table: native root s3d_groups at 0x8004FDA0 (target S3dGroup, 32 x 12 bytes); state_map: identifier s3d_running_emitter_add@0x8001D944;s3d_starting_emitter_add@0x8001DA74 | array 0x8004FDA0 stride 0xC
+arr_8004FDA0_base	s3d_groups_base	state-macro	table: the base address macro of arr_8004FDA0_t
+arr_8004FF28_t	s3d_waiting_nodes_t	state-type	table: native root s3d_waiting_nodes at 0x8004FF28 (target S3dWaitingNode, 32 x 28 bytes); state_map: next s3d_starting_emitter_add@0x8001DA74 | array 0x8004FF28 stride 0x1C
+arr_8004FF28_base	s3d_waiting_nodes_base	state-macro	table: the base address macro of arr_8004FF28_t
+arr_800502B0_t	s3d_running_nodes_t	state-type	table: native root s3d_running_nodes at 0x800502B0 (target S3dRunningNode, 32 x 12 bytes); state_map: next s3d_running_emitter_add@0x8001D944 | array 0x800502B0 stride 0xC
+arr_800502B0_base	s3d_running_nodes_base	state-macro	table: the base address macro of arr_800502B0_t
+arr_80050440_t	voice_free_links_t	state-type	table: native root voice_free_links at 0x80050440 (target ChannelLink, 32 x 4 bytes); state_map: unk_80050440 voice_free_list_init@0x8001F7EC
+arr_80050440_base	voice_free_links_base	state-macro	table: the base address macro of arr_80050440_t
+arr_800504C8_t	voice_priority_links_t	state-type	table: native root voice_priority_links at 0x800504C8 (target VoicePriorityLink, 32 x 4 bytes); state_map: previous voiceRemovePriority@0x8001EE9C;voiceSetPriority@0x8001EF8C | array 0x800504C8 stride 0x4 | other decomp names ChannelLin
+arr_800504C8_base	voice_priority_links_base	state-macro	table: the base address macro of arr_800504C8_t
+arr_80050648_t	voice_level_links_t	state-type	table: native root voice_level_links at 0x80050648 (target VoiceLevelLink, 256 x 4 bytes); state_map: next voiceRemovePriority@0x8001EE9C;voiceSetPriority@0x8001EF8C;voiceAllocate@0x8001F13C | array 0x80050648 stride 0x4 | othe
+arr_80050648_base	voice_level_links_base	state-macro	table: the base address macro of arr_80050648_t
+arr_80050A50_t	vid_nodes_t	state-type	table: native root vid_nodes at 0x80050A50 (target VidNode, 32 x 16 bytes)
+arr_80050A50_base	vid_nodes_base	state-macro	table: the base address macro of arr_80050A50_t
+arr_80056230_t	audio_stream_slots_t	state-type	table: native root audio_stream_slots at 0x80056230 (target audio_stream_slots_t, 2 x 4648 bytes); state_map: unk_0 func_800254D4@0x800254D4;func_8002574C@0x8002574C | array 0x80056230 stride 0x1228
+arr_80056230_base	audio_stream_slots_base	state-macro	table: the base address macro of arr_80056230_t
+arr_801102B4_t	audio_options_row_data_t	state-type	table: native root audio_options_row_data at 0x801102B4 (target AudioOptionsRowData, 12 x 64 bytes); state_map: res_name_index lane: audio_options_setup: index into the name table 0x80110290 for res_record_find_by_name when the node is created | a
+arr_801102B4_base	audio_options_row_data_base	state-macro	table: the base address macro of arr_801102B4_t
+arr_80111794_t	circuit_fog_roll_max_t	state-type	table: native root circuit_fog_roll_max at 0x80111794 (target circuit_fog_roll_max_t, 4 x 4 bytes)
+arr_80111794_base	circuit_fog_roll_max_base	state-macro	table: the base address macro of arr_80111794_t
+arr_801117A4_t	circuit_wind_roll_max_t	state-type	table: native root circuit_wind_roll_max at 0x801117A4 (target circuit_wind_roll_max_t, 4 x 4 bytes)
+arr_801117A4_base	circuit_wind_roll_max_base	state-macro	table: the base address macro of arr_801117A4_t
+arr_80114750_t	screen_dim_curve_t	state-type	table: native root screen_dim_curve at 0x80114750 (target CurvePoint, 14 x 8 bytes); state_map: x screen_dim_curve_set@0x800F6928 | array 0x80114750 stride 0x8
+arr_80114750_base	screen_dim_curve_base	state-macro	table: the base address macro of arr_80114750_t
+arr_8011650C_t	options_nodes_t	state-type	table: native root options_nodes at 0x8011650C (target OptionsNode, 32 x 64 bytes)
+arr_8011650C_base	options_nodes_base	state-macro	table: the base address macro of arr_8011650C_t
+arr_80116DE4_t	ui_boxes_t	state-type	table: native root ui_boxes at 0x80116DE4 (target UiBox, 16 x 32 bytes); state_map: active ui_box_create@0x800B3B4C;ui_boxes_release_all@0x800B45BC | array 0x80116DE4 stride 0x20
+arr_80116DE4_base	ui_boxes_base	state-macro	table: the base address macro of arr_80116DE4_t
+arr_80118E34_t	text_colors_t	state-type	table: native root text_colors at 0x80118E34 (target text_colors_t, 22 x 8 bytes); state_map: color text_color_set@0x800B74A0 | array 0x80118E34 stride 0x8 | other decomp names Color4.r
+arr_80118E34_base	text_colors_base	state-macro	table: the base address macro of arr_80118E34_t
+arr_8011A994_t	video_nodes_t	state-type	table: native root video_nodes at 0x8011A994 (target VideoNode, 12 x 64 bytes); state_map: unk_0 video_options_screen_setup@0x800B8820 | array 0x8011A994 stride 0x40
+arr_8011A994_base	video_nodes_base	state-macro	table: the base address macro of arr_8011A994_t
+arr_8011ADC0_t	track_car_body_colors_t	state-type	table: native root track_car_body_colors at 0x8011ADC0 (target track_car_body_colors_t, 19 x 8 bytes); state_map: first car_draw_cb@0x80093B20;car_model_build@0x800B15B4 | array 0x8011ADC0 stride 0x8
+arr_8011ADC0_base	track_car_body_colors_base	state-macro	table: the base address macro of arr_8011ADC0_t
+arr_8011B558_t	slot_quad_colors_t	state-type	table: native root slot_quad_colors at 0x8011B558 (target SlotQuadColor, 4 x 4 bytes); state_map: r car_models_quads_create@0x800B1B48 | array 0x8011B558 stride 0x4
+arr_8011B558_base	slot_quad_colors_base	state-macro	table: the base address macro of arr_8011B558_t
+arr_8011E838_t	configuration_table_t	state-type	table: native root configuration_table at 0x8011E838 (target configuration_table_t, 10 x 8 bytes); state_map: good_length deflate_mem@0x800AAE68 | array 0x8011E838 stride 0x8
+arr_8011E838_base	configuration_table_base	state-macro	table: the base address macro of arr_8011E838_t
+arr_8011F070_t	song_table_t	state-type	table: native root song_table at 0x8011F070 (target SongRow, 16 x 4 bytes)
+arr_8011F070_base	song_table_base	state-macro	table: the base address macro of arr_8011F070_t
+arr_80120EEC_t	surface_curves_t	state-type	table: native root surface_curves at 0x80120EEC (target SurfaceCurve, 4 x 28 bytes); state_map: level wheel_surface_flags_update@0x800E7FA0 | array 0x80120EEC stride 0x1C
+arr_80120EEC_base	surface_curves_base	state-macro	table: the base address macro of arr_80120EEC_t
+arr_801226C0_t	paint_colors_t	state-type	table: native root paint_colors at 0x801226C0 (target paint_colors_t, 32 x 4 bytes); state_map: r fe_cd_colour@0x803A3A6C;car_model_tables_init@0x800B2928 | array 0x801226C0 stride 0x4
+arr_801226C0_base	paint_colors_base	state-macro	table: the base address macro of arr_801226C0_t
+arr_801249F2_t	static_ltree_dad_t	state-type	table: native root static_ltree at 0x801249F0 holds 0x801249F2 (element offset 0x2, member dad); state_map: dl tr_static_init@0x00000000 | array 0x801249F0 stride 0x4 (decomp symbol_addrs.us.txt)
+arr_801249F2_base	static_ltree_dad_base	state-macro	table: the base address macro of arr_801249F2_t
+arr_80124E70_t	static_dtree_t	state-type	table: native root static_dtree at 0x80124E70 (target ct_data_s, 30 x 4 bytes); state_map: code tr_static_init@0x00000000 | array 0x80124E70 stride 0x4
+arr_80124E70_base	static_dtree_base	state-macro	table: the base address macro of arr_80124E70_t
+arr_8012E690_t	steady_cam_pos_t	state-type	table: native root steady_cam_pos at 0x8012E690 (target steady_cam_pos_t, 4 x 12 bytes); state_map: x ui_dl_end@0x800A48C8;ghost_entries_drop@0x80094C28;car_search@frontend/fe10_menudraw.c;cursor_step@boot/boot_players.c;f
+arr_8012E690_base	steady_cam_pos_base	state-macro	table: the base address macro of arr_8012E690_t
+arr_80138670_t	palette_tabs_t	state-type	table: native root palette_tabs at 0x80138670 (target palette_tab_t, 64 x 8 bytes); state_map: pal ui_frame_draw@0x800A04C4;res_slot_release@0x80096130;res_slot_fixup@0x80096CA8;render_view@0x8009F058;scene_node_model_d
+arr_80138670_base	palette_tabs_base	state-macro	table: the base address macro of arr_80138670_t
+arr_80138880_t	effect_node_pool_t	state-type	table: native root effect_node_pool at 0x80138880 (target EffectNode, 100 x 24 bytes); state_map: next effect_node_pool_init@0x800B2BDC | array 0x80138880 stride 0x18
+arr_80138880_base	effect_node_pool_base	state-macro	table: the base address macro of arr_80138880_t
+arr_801391F8_t	profile_slots_t	state-type	table: native root profile_slots at 0x801391F8 (target ProfileSlot, 4 x 48 bytes)
+arr_801391F8_base	profile_slots_base	state-macro	table: the base address macro of arr_801391F8_t
+arr_80139320_t	car_part_slots_t	state-type	table: native root car_part_slots at 0x80139320 (target CarPartSlot, 52 x 64 bytes); state_map: root b_8038C910_hud_attach@battle/src/battle_core.c;car_exhaust_flames_update@0x800930A4;fe_car_model@0x80390DCC;fe_car_tint@
+arr_80139320_base	car_part_slots_base	state-macro	table: the base address macro of arr_80139320_t
+arr_8013FEE0_t	car_model_slots_flag_t	state-type	table: native root car_model_slots at 0x8013FE98 holds 0x8013FEE0 (element offset 0x0, member flag); state_map: flag car_model_slot_init@0x800BB02C | array 0x8013FEE0 stride 0x18
+arr_8013FEE0_base	car_model_slots_flag_base	state-macro	table: the base address macro of arr_8013FEE0_t
+arr_80140640_t	car_wheel_layers_t	state-type	table: native root car_wheel_layers at 0x80140640 (target CarWheelLayer, 6 x 20 bytes); state_map: handle ui_frame_draw@0x800A04C4;race_prepare_step@0x800FB2C8;func_800A54FC@0x800A54FC;scene_reset@0x800A5B3C;car_sounds_start@0
+arr_80140640_base	car_wheel_layers_base	state-macro	table: the base address macro of arr_80140640_t
+arr_80142DD8_t	snd_cmd_pool_t	state-type	table: native root snd_cmd_pool at 0x80142DD8 (target SndCmdSlot, 128 x 24 bytes); state_map: id snd_cmd_alloc@0x80091B00 | array 0x80142DD8 stride 0x18
+arr_80142DD8_base	snd_cmd_pool_base	state-macro	table: the base address macro of arr_80142DD8_t
+arr_80151410_t	stunt_stats_t	state-type	table: native root stunt_stats at 0x80151410 (target StuntStat, 4 x 64 bytes); state_map: unk_80151410 records_tables_clear@0x800C9404
+arr_80151410_base	stunt_stats_base	state-macro	table: the base address macro of arr_80151410_t
+arr_80151528_t	bomb_slots_t	state-type	table: native root bomb_slots at 0x80151528 (target BombSlots, 4 x 20 bytes); state_map: w b_8010C974_bomb@battle/src/battle_main2.c;level_object_pools_init@0x800BB834;records_tables_clear@0x800C9404 | array 0x8
+arr_80151528_base	bomb_slots_base	state-macro	table: the base address macro of arr_80151528_t
+arr_801515F8_t	obstacle_stats_t	state-type	table: native root obstacle_stats at 0x801515F8 (target ObstacleStat, 1 x 24 bytes); state_map: unk_801515F8 records_tables_clear@0x800C9404
+arr_801515F8_base	obstacle_stats_base	state-macro	table: the base address macro of arr_801515F8_t
+arr_80151618_t	circuit_stats_t	state-type	table: native root circuit_stats at 0x80151618 (target CircuitStat, 4 x 28 bytes)
+arr_80151618_base	circuit_stats_base	state-macro	table: the base address macro of arr_80151618_t
+arr_80151AE8_t	texture_tabs_t	state-type	table: native root texture_tabs at 0x80151AE8 (target TextureBank, 64 x 8 bytes); state_map: first b_8038E114_weapons_update@battle/src/battle_update.c;crash_effect_spawn@0x8008EA10;frame_addr3@battle/src/battle_hud3.c;
+arr_80151AE8_base	texture_tabs_base	state-macro	table: the base address macro of arr_80151AE8_t
+arr_80154660_t	car_particle_pools_t	state-type	table: native root car_particle_pools at 0x80154660 (target CarParticlePool, 6 x 400 bytes); state_map: unk_0 car_effect_pools_init@0x800AF51C | array 0x80154660 stride 0x190
+arr_80154660_base	car_particle_pools_base	state-macro	table: the base address macro of arr_80154660_t
+arr_80154FD8_t	car_effect_recs_t	state-type	table: native root car_effect_recs at 0x80154FD8 (target CarEffectRec, 6 x 60 bytes); state_map: id car_effect_pools_init@0x800AF51C;explosion_ring_update@0x80090B68;blast_effect_spawn@0x800AF06C | array 0x80154FD8 strid
+arr_80154FD8_base	car_effect_recs_base	state-macro	table: the base address macro of arr_80154FD8_t
+arr_80156D38_t	res_slots_t	state-type	table: native root res_slots at 0x80156D38 (target ResSlot, 64 x 20 bytes); state_map: unk_0 res_request@0x80097798;bsp_resource_request@boot/boot_spine.c;res_load@0x80097164;lang_res_swap@0x800A501C | array 0x801
+arr_80156D38_base	res_slots_base	state-macro	table: the base address macro of arr_80156D38_t
+arr_80157248_t	bbox_vertices_t	state-type	table: native root bbox_vertices at 0x80157248 (target BboxVertex, 1024 x 16 bytes); state_map: v scene_walk@0x8009DD88 | array 0x80157248 stride 0x10 | other decomp names .ob
+arr_80157248_base	bbox_vertices_base	state-macro	table: the base address macro of arr_80157248_t
+arr_8017A510_t	view_projections_t	state-type	table: native root view_projections at 0x8017A510 (target ViewDesc, 4 x 72 bytes); state_map: first view_setup@0x800A5908;split_views_setup_2p_full_width@0x800A6404;text_color_set@0x800B74A0;text_pulse_update@0x800947F0;
+arr_8017A510_base	view_projections_base	state-macro	table: the base address macro of arr_8017A510_t
+head_038358	sample_cache_newest	state-macro	table: native root sample_cache_newest at 0x80038358 (ptr) ; state_map: hw_sample_cache_init@0x800123A8;hw_sample_cache_take_line@0x80012660;hw_sample_cache_resolve@0x80012730
+setup_113ED4	mainui_ready	state-macro	table: native root mainui_ready at 0x80113ED4 (u8) ; state_map: fe_mainui_close@0x800D7DC4;fe_mainui_frame@0x800D91A0;fe_slots_release@0x800D7DC4
+snd_113ED8	mainui_blit	state-macro	table: native root mainui_blit at 0x80113ED8 (ptr) ; state_map: fe_mainui_close@0x800D7DC4;fe_mainui_frame@0x800D91A0;fe_slots_release@0x800D7DC4
+done_113EDC	mainui_done	state-macro	table: native root mainui_done at 0x80113EDC (u32) ; state_map: fe_mainui_frame@0x800D91A0
+pool_13F1E0	entity_pool	state-macro	table: native root entity_pool at 0x8013F1E0 (struct) ; state_map: crash_effect_spawn@0x8008EA10;car_wheel_fx_spawn@0x8008E408;car_effect_entities_update@0x800CADA4;effect_entity_pool_init@0x800B9194
+snap_3B33C4	cir_snap	state-macro	table: native root cir_snap at 0x803B33C4 (s32) ; state_map: fe_cir_build@0x8039B560;fe_cir_code_input@0x8039B214;fe_cir_models@0x8039A4D4;fe_cir_screen@0x8039C140
+scale_3B33C8	cir_scale	state-macro	table: native root cir_scale at 0x803B33C8 (f32) ; state_map: fe_cir_models@0x8039A4D4;list_x@0x800A6244
+setup_3B340C	cir_ready	state-macro	table: native root cir_ready at 0x803B340C (s8) ; state_map: fe_cir_leave@0x8039B00C;fe_cir_screen@0x8039C140;fe_cir_setup@0x8039BE48
+shown_3B7714	track_objects_ready	state-macro	table: native root track_objects_ready at 0x803B7714 (u32) ; state_map: fe_td_arrow@0x803AE940;fe_td_text@0x803AECE4;fe_track_leave@0x8038B940;fe_track_rows@0x8038BBB4;fe_track_screen_objects@0x8038C93C
+page_3B9BB0	fe_pak_page	state-macro	table: native root fe_pak_page at 0x803B9BB0 (struct) ; state_map: fe_pak_draw@0x803A7918;fe_pak_screen@0x803990D0;fe_pak_set_page@0x80398B40
+conf_3BA028	car_confirmed	state-macro	table: native root car_confirmed at 0x803BA028 (s8) ; state_map: fe_car_frame@0x8039EF08 | "s8 [p] player confirmed"
+shown_3BA84E	track_list_venue	state-macro	table: native root track_list_venue at 0x803BA84E (s16) ; state_map: fe_track_screen@0x8038E5DC;fe_track_setup@0x8038DFEC
+cursor_3BA85A	track_row_cursor	state-macro	table: native root track_row_cursor at 0x803BA85A (s16) ; state_map: fe_td_arrow@0x803AE940;fe_track_rows@0x8038BBB4;fe_track_screen@0x8038E5DC;fe_track_setup@0x8038DFEC
+rec_CarData_344	rec_CarData_spark_tire0	record-type	derived: CarData+344, a sub-record (state, model, player at +4/+6/+8) that car_spark_update and car_spark_update_tire0(arg0) take; the native CarData has no member there
+rec_CarData_536	rec_CarData_quad_task	record-type	derived: CarData+536 (target, handle, owner, callback) is the task car_models_quads_create builds and quad_draw(task) / rf_car_quad(task) run
+rec_CarData_656	rec_CarData_visual_slot	record-type	derived: CarData+656 (index, object, slot, time) is the record car_visuals_update(v) walks
+rec_CarData_704	rec_CarData_anim_slot	record-type	derived: CarData+704 (model, player, flags) is the record car_anim_slot_update(record) takes
+rec_data_registry_112	rec_data_registry_curve_entry	record-type	code: data_registry+112 (payload, id, references) is the curve entry dataInsertCurve(entry) writes and dataGetCurve / data_entry_compare read (the curve table rows of the native model, CurveEntry)
+rec_data_registry_118	rec_data_registry_curve_references	record-type	code: data_registry+118, the references field of a curve entry that dataRemoveCurve decrements
+rec_data_registry_21640	rec_data_registry_macro_range	record-type	code: data_registry+21640 (count, first) is the macro range dataRemoveMacro(range) edits (native model: macro_ranges, ResourceRange)
+rec_data_registry_21654	rec_data_registry_macro_range_first	record-type	code: data_registry+21654, the first field of a macro range that dataInsertMacro writes
+rec_ghost_42192	rec_ghost_effect_node	record-type	derived: ghost+42192 (next) is the node effect_node_free(previous) unlinks
+rec_ghost_44024	rec_ghost_coin_data	record-type	derived: ghost+44024 (base) is the coin data unl_recompute(data), player_coin_count(resource) and track_coin_collected(data) read
+rec_ghost_44200	rec_ghost_car_part	record-type	derived: ghost+44200 (model at +20) is the car part car_part_texture_set(p) takes
+rec_ghost_47408	rec_ghost_profile_car	record-type	derived: ghost+47408 (mode at +71) is the record profile_car_get(v) returns
+rec_ghost_47548	rec_ghost_race_stats	record-type	derived: ghost+47548 (checksum, sum, count, samples, updates, distance) is the stats record race_stats_commit_mode2(stats) and profile_stats_commit(record) write
+rec_ghost_47636	rec_ghost_race_stats_distance	record-type	derived: ghost+47636 (distance), the distance word race_stats_commit adds to
+rec_ghost_48956	rec_ghost_battle_stats	record-type	derived: ghost+48956 (count, wins, others, absolute) is the record profile_battle_stats_accumulate(stats) adds to
+rec_ghost_49188	rec_ghost_circuit_session	record-type	derived: ghost+49188 (checksum, mode, lim, seed) is the circuit session fe_cir_setup, circuit_session_rebuild(info) and pak_note_block_checksum_update(record) use
+rec_hud_7544	rec_hud_ghost_replay	record-type	derived: hud+7544 (track_index, tick_len, pos_buf, pos, len) is the replay record ghost_race_setup_port, race_load_ghosts and race_replay_step(s) use
+rec_hud_808	rec_hud_snd_handle	record-type	table: hud+808 holds the one field snd_handle_ (rec_fields.tsv) that car_impact_feedback reads
+rec_hud_options_116	rec_hud_options_quad_state	record-type	derived: hud_options+116 (flags, state) is what car_models_quads_create(created) and rf_car_quad(s) read
+rec_hud_options_20748	rec_hud_options_node_m1_6	record-type	table: hud_options+20748 holds the one field node_m1_6 (rec_fields.tsv) that car_exhaust_flames_update reads
+rec_hud_options_20752	rec_hud_options_node_m1_7	record-type	table: hud_options+20752, the one field node_m1_7 (rec_fields.tsv), car_exhaust_flames_update
+rec_hud_options_20756	rec_hud_options_node_m1_8	record-type	table: hud_options+20756, the one field node_m1_8 (rec_fields.tsv), car_exhaust_flames_update
+rec_hud_options_20772	rec_hud_options_node_m2_0	record-type	table: hud_options+20772, the one field node_m2_0 (rec_fields.tsv), car_exhaust_flames_update
+rec_hud_options_20776	rec_hud_options_node_m2_1	record-type	table: hud_options+20776, the one field node_m2_1 (rec_fields.tsv), car_exhaust_flames_update
+rec_hud_options_20780	rec_hud_options_node_m2_2	record-type	table: hud_options+20780, the one field node_m2_2 (rec_fields.tsv), car_exhaust_flames_update
+rec_hud_options_20784	rec_hud_options_node_m2_3	record-type	table: hud_options+20784, the one field node_m2_3 (rec_fields.tsv), car_exhaust_flames_update
+rec_hud_options_20788	rec_hud_options_node_m2_4	record-type	table: hud_options+20788, the one field node_m2_4 (rec_fields.tsv), car_exhaust_flames_update
+rec_hud_options_20792	rec_hud_options_node_m2_5	record-type	table: hud_options+20792, the one field node_m2_5 (rec_fields.tsv), car_exhaust_flames_update
+rec_hud_options_20844	rec_hud_options_node_m0_6	record-type	table: hud_options+20844, the one field node_m0_6 (rec_fields.tsv), car_exhaust_flames_update
+rec_hud_options_20848	rec_hud_options_node_m0_7	record-type	table: hud_options+20848, the one field node_m0_7 (rec_fields.tsv), car_exhaust_flames_update
+rec_hud_options_20852	rec_hud_options_node_m0_8	record-type	table: hud_options+20852, the one field node_m0_8 (rec_fields.tsv), car_exhaust_flames_update
+rec_music_1512	rec_music_song_row	record-type	table: music+1512 = 0x8011F088, row 6 of the native root song_table (SongRow, 4-byte rows at 0x8011F070); music_start(e) reads group_id at +2 of the row
+rec_seq_4046	rec_seq_loop_count	record-type	table: seq+4046 holds the one field loop_count (rec_fields.tsv) that seq_pattern_list_handle reads
+rec_snd_priority_tree_1132	rec_cam_hold	record-type	table: snd_priority_tree+1132 = 0x801106B4, the start of the native root cam_hold; attract_camera(delay) reads it
+rec_snd_priority_tree_1672	rec_car_specs	record-type	table: snd_priority_tree+1672 = 0x801108D0, the start of the native root car_specs; wheel_frame(P) and phys_pre_sub(params) read up_rate / down_rate
+rec_snd_priority_tree_5256	rec_car_tunes	record-type	table: snd_priority_tree+5256 = 0x801116D0, the start of the native root car_tunes; phys_pre_sub(tune) reads gain
+rec_synth_928	rec_synth_fade_state	record-type	derived: synth+928 (pending, kind) is the state synthIsFadeOutActive(state) tests and synth_voices_update(g) updates
+rec_track_10292	rec_track_blast_effect	record-type	derived: track+10292 (pos_y, pos_z, alpha) is the record blast_effect_spawn(v1) fills
+rec_track_10296	rec_track_ring_matrix_00	record-type	derived: track+10296, field matrix_00 (rec_fields.tsv) of the ring explosion_ring_update animates
+rec_track_10312	rec_track_ring_matrix_11	record-type	derived: track+10312, field matrix_11 (rec_fields.tsv), explosion_ring_update
+rec_track_10328	rec_track_ring_matrix_22	record-type	derived: track+10328, field matrix_22 (rec_fields.tsv), explosion_ring_update
+rec_track_10344	rec_track_ring_alpha	record-type	derived: track+10344, field alpha (rec_fields.tsv), explosion_ring_update
+rec_track_10345	rec_track_ring_phase	record-type	derived: track+10345, field phase (rec_fields.tsv), explosion_ring_update
+rec_track_10348	rec_track_ring_delay	record-type	derived: track+10348, field delay (rec_fields.tsv), explosion_ring_update
+rec_track_16856	rec_track_flags_a	record-type	table: track+16856 holds the one field flags_a (rec_fields.tsv, race_player_update G_FLAGS_A)
+rec_track_17812	rec_track_lang_res	record-type	derived: track+17812 (loaded, type) is the language resource record lang_res_swap(r) swaps
+rec_track_5988	rec_track_sched_row	record-type	table: track+5988 holds the one field sched_row (rec_fields.tsv, race_sim_step G_SCHED_ROW0)
+rec_track_6044	rec_track_ai_cursor	record-type	table: track+6044 holds the one field ai_cursor (rec_fields.tsv, race_sim_step G_AI_CURSOR)
+rec_track_6108	rec_track_text_style_amount	record-type	derived: track+6108, field amount (rec_fields.tsv) that text_style_defaults sets
+rec_track_6188	rec_track_text_style_x	record-type	derived: track+6188, field x (rec_fields.tsv) that text_style_defaults sets
+rec_track_6620	rec_track_text_style_y	record-type	derived: track+6620, field y (rec_fields.tsv) that text_style_defaults sets
+rec_track_6624	rec_track_text_style_bank	record-type	derived: track+6624, field bank (rec_fields.tsv) that text_style_defaults sets
+rec_track_6640	rec_track_text_style_mode	record-type	derived: track+6640, field mode (rec_fields.tsv) that text_style_defaults sets
+rec_track_6648	rec_track_text_style_variant	record-type	derived: track+6648, field variant (rec_fields.tsv) that text_style_defaults sets
+rec_track_7188	rec_track_wrong_way_time	record-type	table: track+7188 holds the one field wrong_way_time (rec_fields.tsv) that AnimateWrongWay reads
+rec_track_7206	rec_track_nslots	record-type	table: track+7206 holds the one field nslots (rec_fields.tsv, race_init G_NSLOTS)
+rec_track_8204	rec_track_explosion	record-type	derived: track+8204 (handle, alpha, flag) is the record car_explosion_spawn(extra) fills
+rec_track_8256	rec_track_particle_alpha	record-type	derived: track+8256, field alpha (rec_fields.tsv) of the particles car_explosion_particles_update animates
+rec_track_8257	rec_track_particle_phase	record-type	derived: track+8257, field phase (rec_fields.tsv), car_explosion_particles_update
+rec_track_8260	rec_track_particle_life	record-type	derived: track+8260, field life (rec_fields.tsv), car_explosion_particles_update
+rec_track_8264	rec_track_particle_timer	record-type	derived: track+8264, field timer (rec_fields.tsv), car_explosion_particles_update
+rec_track_render_38872	rec_ui_dl_index	record-type	table: track_render+38872 = 0x8012E6C0, the start of the native root ui_dl_index; ui_dl_begin reads its depth
+rec_unk_80050440_4	rec_ChannelLink	record-type	table: 0x80050444 is element 1 of the native root voice_free_links (ChannelLink, 4-byte links at 0x80050440); voiceAllocate and voiceFree(link) read previous / next / active
+rec_unk_80073D50	rec_display_list_cmd	record-type	derived: 0x80073D50 (word0, word1) is the display-list command gfx_frame_begin(command), frame_task_submit(command), render_display_list and tex_tlut_load write through
+rec_unk_80114744_4	rec_text_depth_amount	record-type	table: 0x80114748 = native root text_depth + 4, the amount text_style_defaults sets
+rec_unk_80129AEC	rec_ui_dl_cmd	record-type	derived: 0x80129AEC (w0, w1) is the UI display-list command ui_draw_flags_set / ui_draw_flags_clear / ui_draw_mode_set / ui_fill_rect write
+rec_msg_queue_80037AB0	rec_cont_pif_ram	record-type	code: 0x80037AB0.. is read and written by __osPackRequestData (0x80009658), __osPackReadData (0x800098E0) and __osSiRawStartDma (0x8000E4B0) in the access trace, the libultra controller PIF buffer (__osContPifRam); bl_cont_get_init / bl_cont_get_read read rx_word, stick_x, status_byte
+rec_rec2_284	rec_VoiceState	record-type	table: rec2 = static record 0x8004C0DC (rec_batch_07.tsv) = synth_voice_table[1]+0x84, so rec2+284 = 0x8004C1F8 is the start of synth_voice_table[2] (VoiceState); its fields program_start / program_counter / next_identifier are VoiceState command00 / current04 / next_identifier
+rec_rec2_48	rec_VoiceState_volume_ramp_time	record-type	table: rec2+48 = 0x8004C10C = synth_voice_table[1]+0xB4, the VoiceState member volume_ramp_time that sndConvertMs(time) writes
+rec_rec3_12	rec_ghost_slots_effect_scale	record-type	derived: rec3+12 = 0x80132B0C inside the native root ghost_slots (no member there); the scale car_effect_entities_update reads
+rec_rec3_63	rec_ghost_slots_effect_alpha	record-type	derived: rec3+63 = 0x80132B3F inside ghost_slots (no member there); the alpha car_effect_entities_update reads
+rec_rec6_36	rec_EffectEntity	record-type	table: rec6+36 = 0x8013D870, the start of effect_entities[61] (EffectEntity); car_search, pool_node_remove(cur) and ghost_note_create_port use it
+rec_rec7_104	rec_Blit_hide_callback	record-type	derived: rec7+104 = 0x80146650, the start of blits[17] (Blit); the one user is blit_hide_callback(blt)
+rec_rec7_40	rec_Blit_controllers_present	record-type	derived: rec7+40 = 0x80146610, the start of blits[16] (Blit) as blit_controllers_present_update(spr) and Hidden(blt) use it
+rec_rec8_24	rec_Blit_track_select	record-type	derived: rec8+24 = 0x80146610, blits[16] (Blit) as the track select screen uses it: fe_track_light, fe_track_venue_load, fe_td_arrow, AnimateTach
+rec_rec8_38	rec_Blit_ui_box_x	record-type	derived: rec8+38 = Blit.x of blits[16], written by ui_box_move
+rec_rec8_40	rec_Blit_ui_box_y	record-type	derived: rec8+40 = Blit.y of blits[16], written by ui_box_move
+rec_rec8_44	rec_Blit_ui_box_width	record-type	derived: rec8+44 = Blit.width of blits[16], written by ui_box_move
+rec_rec8_46	rec_Blit_ui_box_height	record-type	derived: rec8+46 = Blit.height of blits[16], written by ui_box_move
+rec_rec9_24	rec_Blit_bar	record-type	derived: rec9+24 = 0x80146810, the start of blits[24] (Blit) as bar_fill, fe_cd_bars, hud_elapsed_bg_anim and pause_confirm_draw use it
+rec_rec10_24	rec_Blit_radar	record-type	derived: rec10+24 = 0x80146BD0, the start of blits[39] (Blit) as AnimateRadar, AnimateTraffic, fe_cd_cells and fe_cd_colour use it
+rec_rec10_38	rec_Blit_radar_x	record-type	derived: rec10+38 = Blit.x of blits[39], AnimateTraffic
+rec_rec10_40	rec_Blit_radar_y	record-type	derived: rec10+40 = Blit.y of blits[39], AnimateTraffic
+rec_rec13	rec_Blit_track_map	record-type	derived: rec13 = 0x801475D0, the start of blits[79] (Blit) as AnimateTrackMap, AnimateDot, hud_player_name_anim and results_menu_row_blit_update use it
+rec_rec13_14	rec_Blit_track_map_x	record-type	derived: rec13+14 = Blit.x of blits[79], AnimateDot
+rec_rec13_16	rec_Blit_track_map_y	record-type	derived: rec13+16 = Blit.y of blits[79], AnimateDot
+rec_rec14_40	rec_Blit_battle_round_text	record-type	derived: rec14+40 = 0x80147BD0, the start of blits[103] (Blit) that battle_round_text_draw(rec) hides
+rec_rec15_4	rec_Blit_pause_rumble	record-type	derived: rec15+4 = 0x80147DD0, the start of blits[111] (Blit) that pause_rumble_draw(blit) hides
+rec_heap_80097798_1248	rec_RoutePoints	record-type	table: rec_fields.tsv struct route_points (H lanes); race_route_progress(p, pt) reads pos_x / pos_y / pos_z
+rec_heap_80097798_12544	rec_SndGroupBlock	record-type	table: rec_fields.tsv struct snd_block; the sound group data sndPushGroup(resources), snd_group_insert_curves(entry) and macHandle(pc) read (attack, decay, release)
+rec_heap_80097798_12864	rec_LangStringTable	record-type	table: rec_fields.tsv struct lang_table; the language string pointer table g_lang_strs (fe_startup_text, fe_pak_check_text, row_label, battle_round_text_draw menu_assets.strings)
+rec_heap_80097798_160512	rec_MovingCollisionItems	record-type	derived: rec_fields.tsv struct item; the moving-collision items movcoll_rotate(item, out) and movcoll_restore_tag read (tag, matrix, point)
+rec_heap_80097798_17952	rec_FontGlyphs	record-type	code: the glyph table g_text.glyphs that font_char_width, text_glyphs_emit and text_width read (rec_fields.tsv struct font_bank)
+rec_heap_80097798_19072	rec_TrackGeomCells	record-type	table: rec_fields.tsv struct track_geom_cell; trk_poly_mat / trk_poly_segment_test read vtx_x, poly_type, poly_cnt, cell_mask
+rec_heap_80097798_192	rec_TextBank	record-type	code: the text bank g_text.bank that text_spacing_set, text_font_tables_refresh and AnimateSpeed read (rec_fields.tsv struct bank)
+rec_heap_80097798_219296	rec_TexAnimResource	record-type	derived: the resource tex_anim_init(resource) and tex_anim_update(object) read (data, flags; rec_fields.tsv struct resource)
+rec_heap_80097798_285280	rec_TextureNameTable	record-type	derived: 36-byte texture records (rec_fields.tsv struct texture36: width, height, siz, palette, image) that name_table_find_or_add(name), race_load_cmp_name and res_slot_fixup look up by name
+rec_heap_80097798_30656	rec_NavRecords	record-type	table: rec_fields.tsv struct nav_record; ai_drive and ai_path_nearest read kind, pos_x, pos_y, branch_a
+rec_heap_80097798_40128	rec_GateNodes	record-type	table: rec_fields.tsv struct gate_node; gate_node_cross_find(r), road_graph_link_build (road_graph.branches) and road_data_load read type, num, pts
+rec_heap_80097798_45696	rec_SeqData	record-type	table: rec_fields.tsv struct seq_data; seqPlaySong(stream) / seqStartPlay(data) read track_offsets, program, patterns
+rec_heap_80097798_5472	rec_SampleRecords	record-type	table: rec_fields.tsv struct sample_record; dataAddSampleReference / dataGetSample read identifier, frequency, looplength
+rec_heap_80097798_6880	rec_SndFxResource	record-type	table: rec_fields.tsv struct snd_resource; dataInsertFX(descriptors) and data_fx_compare read the FX entries (id, next_offset, high, low)
+rec_heap_80097798_93312	rec_TextureRecords	record-type	derived: 36-byte texture records (rec_fields.tsv struct texture36: first, width, height, siz, palette, image) that model_part_set, poly_record_set(texture), render_display_list(tex) and tex_tlut_load(tex) read
+rec_heap_800B2DF8_1216	rec_CoinObjects	record-type	table: rec_fields.tsv struct coin; coin_object_update(coin) reads model, handle, missing, number
+rec_heap_800B2DF8_1536	rec_AnimCamControls	record-type	table: rec_fields.tsv struct anim_cam_ctl; anim_object_start(ctl), anim_path_reset(ctl), camera_scene_trigger_update(ctl)
+rec_heap_800B2DF8_832	rec_VenuePlacements	record-type	table: rec_fields.tsv struct venue_placement; allocated by venue_placements_spawn (0x800B2DF8)
+rec_heap_800CA3B4_384	rec_TextFontTables	record-type	derived: allocated by playgame_state_change (0x800CA3B4); text_font_tables_refresh reads it through g_text.bank and g_text.glyphs (mode, f4, f8)
+rec_heap_800CD104_2336	rec_PakNoteBlock	record-type	derived: rec_fields.tsv struct pak_block; pak_dirty_mark_port, ghost_note_create_port and pak_dirty_next read dirty_bits, checksum, stamp, packed_key
+rec_heap_8010FC80_3328	rec_HwVoiceSlots	record-type	code: the voice slots g_hw.voice_slots that hwBreak and hwInitSamplePlayback read (rec_fields.tsv struct audio_state)
+rec_heap_8010FC80_7744	rec_HwVoiceBlock	record-type	table: rec_fields.tsv struct hw_voice_block; hw_sample_cache_resolve(out), dma_pieces and hw_voice_build_sfd read it
+heap_80097798_12864.str_80	str_press_start	record-field	strings: entry 0x80 of the English language table is "PRESS START" (drawn by fe_startup_text)
+heap_80097798_12864.str_88	str_defaults	record-field	strings: entry 0x88 is "DEFAULTS"
+heap_80097798_12864.str_cc	str_controls	record-field	strings: entry 0xCC is "CONTROLS"
+heap_80097798_12864.str_d0	str_audio	record-field	strings: entry 0xD0 is "AUDIO"
+heap_80097798_12864.str_d8	str_cheats	record-field	strings: entry 0xD8 is "CHEATS"
+heap_80097798_12864.str_fc	str_game_over	record-field	strings: entry 0xFC is "GAME OVER"
+heap_80097798_12864.str_208	str_points	record-field	strings: entry 0x208 is "POINTS" (fe10_ptend.c table cell)
+heap_80097798_12864.str_258	str_enter_your_name	record-field	strings: entry 0x258 is "ENTER YOUR NAME" (fe10_ptend.c centred title)
+heap_80097798_12864.str_25c	str_waiting_for	record-field	strings: entry 0x25C is "WAITING FOR"
+heap_80097798_12864.str_260	str_no_controller_pak	record-field	strings: entry 0x260 is "NO CONTROLLER PAK DETECTED." (boot_frontend.c, chosen against 0x264 by title_pak_count)
+heap_80097798_12864.str_2ac	str_rumble_pak_detected	record-field	strings: entry 0x2AC is "RUMBLE PAK DETECTED"
+heap_80097798_12864.str_340	str_time	record-field	strings: entry 0x340 is "TIME"
+heap_80097798_12864.str_348	str_best_lap	record-field	strings: entry 0x348 is "BEST LAP"
+heap_80097798_12864.str_354	str_best_stunt	record-field	strings: entry 0x354 is "BEST STUNT" (fe10_ptend.c table cell)
+heap_80097798_12864.str_35c	str_dnf	record-field	strings: entry 0x35C is "DNF"
+heap_80097798_12864.str_360	str_are_you_sure	record-field	strings: entry 0x360 is "ARE YOU SURE?"
+heap_80097798_12864.str_384	str_no_ghost_available	record-field	strings: entry 0x384 is "NO GHOST AVAILABLE"
+heap_80097798_12864.str_388	str_insert_rumble_pak	record-field	strings: entry 0x388 is "INSERT RUMBLE PAK NOW"
+heap_80097798_12864.str_398	str_expansion_pak_enhanced	record-field	strings: entry 0x398 is "MEMORY EXPANSION PAK ENHANCED" (boot_frontend.c, drawn at the top of the startup screen)
+heap_80097798_12864.str_3a8	str_copyright_notice	record-field	strings: entry 0x3A8 is the long copyright notice "SAN FRANCISCO RUSH 2049 (c)1999 Midway Games West Inc. All R..." (boot_frontend.c, wrapped text)
+heap_80097798_12864.str_3ac	str_copyright_short	record-field	strings: entry 0x3AC is "(c)1999 MIDWAY GAMES WEST INC."
+heap_80097798_12864.str_3b0	str_continue_without_saving	record-field	strings: entry 0x3B0 is "CONTINUE WITHOUT SAVING"
+os_thread_800354F0_t	vi_mgr_thread_t	state-type	code: the OSThread that osCreateViManager (0x80006A30) creates at 0x800354F0 (it writes +0x0..+0xC in every session of the access trace; k_create_thread / t_create_vimgr in boot_os.c); libultra viThread
+os_thread_800354F0	vi_mgr_thread	state-macro	code: the view macro of the VI manager thread (see vi_mgr_thread_t)
+msg_queue_800366A0_t	vi_mgr_event_queue_t	state-type	code: the OSMesgQueue osCreateViManager (0x80006A30) creates at 0x800366A0 and viMgrMain (0x80006BB0) / the idle thread receive on; state_map decomp name gViMgrMesgQueue (libultra viEventQueue)
+msg_queue_800366A0	vi_mgr_event_queue	state-macro	code: the view macro of the VI manager event queue
+msg_queue_80037A80_t	pi_cmd_queue_t	state-type	code: the command OSMesgQueue t_create_pimgr passes to osCreatePiManager (0x80008210), created at 0x80037A80; state_map decomp name __osPiDmaQueue; native nat_hw.c s_pi_cmd_queue
+msg_queue_80037A80	pi_cmd_queue	state-macro	code: the view macro of the PI command queue
+msg_queue_80037AB0_t	pi_access_queue_t	state-type	code: the OSMesgQueue osCreatePiManager (0x80008210) creates at 0x80037AB0 and sends one message to (validCount read twice and written twice, the message slot at +0x18 = 0x80037AC8 written): the PI access queue holding its token; native nat_hw.c s_pi_access_queue
+msg_queue_80037AB0	pi_access_queue	state-macro	code: the view macro of the PI access queue
+head_152028	ghost_refs_b_first	state-macro	table: native root ghost_refs_b (GhostRefHeadB) at 0x80152020, member first at +8; read by ghost_entries_drop, fe_car_ghost_next, fe_car_ghosts
+conf_3B9BB8	fe_pak_delete_confirm	state-macro	derived: the s8 at 0x803B9BB8 (inside fe_menu_state, no member) that fe_pak_draw_delete, fe_pak_screen and fe_pak_set_page read and write: the pak screen's delete confirmation
+LD_BAD	LD_WRONG_ARGS	state-macro	derived: the PP_SEL slot LD(...) selects for a wrong argument count (an undefined name, so the call does not compile); BAD reads as a hex suffix to the gate
+ST_BAD	ST_WRONG_ARGS	state-macro	derived: the PP_SEL slot ST(...) selects for a wrong argument count
+GC_CHECK_F32	GC_CHECK_FLOAT	test-macro	derived: the float check of the core test (gc_check_f32_impl: got, want, tolerance); F32 reads as a hex suffix to the gate
+REC_F308	REC_PL_ACTIVE	test-macro	table: race record (CarData, game_car rows of 0x3B8) offset 0x308 is the native member CarData.pl_active (battle.h PL_ACTIVE)
+REC_F309	REC_COLLIDABLE	test-macro	table: CarData offset 0x309 is the native member CarData.collidable
+REC_F30C	REC_COLLIDE_TIME	test-macro	rushtherock: CarData offset 0x30C is the native member CarData.collide_time (rushtherock modeldat.h)
+REC_F311	REC_COLLIDE_COUNT	test-macro	rushtherock: CarData offset 0x311 is the native member CarData.collide_count (rushtherock modeldat.h)
+REC_F358	REC_CLEAR	test-macro	table: CarData offset 0x358 is the native member CarData.clear
+CAR_F640	CAR_ENABLED	test-macro	table: Car offset 0x640 is the native member Car.enabled
+CAR_F7DF	CAR_HIDE_CAR	test-macro	rushtherock: Car offset 0x7DF is the native member Car.hide_car (rushtherock modeldat.h)
+MenuNames.fmt_3d	fmt_projected	model-field	derived: the "%d" format fe_menu_draw_3d (boot_menu.c) prints the player-count digits with at the projected position of the marker row; fmt_flat is the flat menu's (3d is not an offset, the gate reads it as one)
+arr_80037FA8	copy_table	state-object	table: native root copy_table at 0x80037FA8 (target copy_table_t, 7 x 12 bytes); the object name of arr_80037FA8_t
+arr_800385A8	sample_dir_table	state-object	table: native root sample_dir_table at 0x800385A8 (target sample_dir_table_t, 8 x 12 bytes); the object name of arr_800385A8_t
+arr_80038610	curve_table	state-object	table: native root curve_table at 0x80038610 (target CurveEntry, 2048 x 8 bytes); the object name of arr_80038610_t
+arr_8003C618	keymap_table	state-object	table: native root keymap_table at 0x8003C618 (target KeymapEntry, 256 x 8 bytes); the object name of arr_8003C618_t
+arr_8003CE20	layer_table	state-object	table: native root layer_table at 0x8003CE20 (target LayerEntry, 256 x 12 bytes); the object name of arr_8003CE20_t
+arr_8003DA28	macro_ranges	state-object	table: native root macro_ranges at 0x8003DA28 (target ResourceRange, 512 x 4 bytes); the object name of arr_8003DA28_t
+arr_8003E228	macro_table	state-object	table: native root macro_table at 0x8003E228 (target MacroEntry, 2048 x 8 bytes); the object name of arr_8003E228_t
+arr_80042230	fx_group_table	state-object	table: native root fx_group_table at 0x80042230 (target fx_group_table_t, 128 x 8 bytes); the object name of arr_80042230_t
+arr_800426B0	seq_nodes	state-object	table: native root seq_nodes at 0x800426B0 (target SequenceNode, 256 x 24 bytes); the object name of arr_800426B0_t
+arr_80043EB8	seq_contexts	state-object	table: native root seq_contexts at 0x80043EB8 (target SequenceContext, 8 x 4088 bytes); the object name of arr_80043EB8_t
+arr_8004BE98	synth_global_variables	state-object	table: native root synth_global_variables at 0x8004BE98 (target s16, 16 x 2 bytes); the object name of arr_8004BE98_t
+arr_8004BEB8	synth_voice_table	state-object	table: native root synth_voice_table at 0x8004BEB8 (target VoiceState, 32 x 416 bytes); the object name of arr_8004BEB8_t
+arr_8004F300	synth_channels	state-object	table: native root synth_channels at 0x8004F300 (target ChannelState, 32 x 40 bytes); the object name of arr_8004F300_t
+arr_8004FA50	stream_slots	state-object	table: native root stream_slots at 0x8004FA50 (target stream_slots_t, 32 x 24 bytes); the object name of arr_8004FA50_t
+arr_8004FDA0	s3d_groups	state-object	table: native root s3d_groups at 0x8004FDA0 (target S3dGroup, 32 x 12 bytes); the object name of arr_8004FDA0_t
+arr_8004FF28	s3d_waiting_nodes	state-object	table: native root s3d_waiting_nodes at 0x8004FF28 (target S3dWaitingNode, 32 x 28 bytes); the object name of arr_8004FF28_t
+arr_800502B0	s3d_running_nodes	state-object	table: native root s3d_running_nodes at 0x800502B0 (target S3dRunningNode, 32 x 12 bytes); the object name of arr_800502B0_t
+arr_80050440	voice_free_links	state-object	table: native root voice_free_links at 0x80050440 (target ChannelLink, 32 x 4 bytes); the object name of arr_80050440_t
+arr_800504C8	voice_priority_links	state-object	table: native root voice_priority_links at 0x800504C8 (target VoicePriorityLink, 32 x 4 bytes); the object name of arr_800504C8_t
+arr_80050648	voice_level_links	state-object	table: native root voice_level_links at 0x80050648 (target VoiceLevelLink, 256 x 4 bytes); the object name of arr_80050648_t
+arr_80050A50	vid_nodes	state-object	table: native root vid_nodes at 0x80050A50 (target VidNode, 32 x 16 bytes); the object name of arr_80050A50_t
+arr_80056230	audio_stream_slots	state-object	table: native root audio_stream_slots at 0x80056230 (target audio_stream_slots_t, 2 x 4648 bytes); the object name of arr_80056230_t
+arr_801102B4	audio_options_row_data	state-object	table: native root audio_options_row_data at 0x801102B4 (target AudioOptionsRowData, 12 x 64 bytes); the object name of arr_801102B4_t
+arr_801102B4_count	audio_options_row_data_count	state-macro	table: native root audio_options_row_data at 0x801102B4 (target AudioOptionsRowData, 12 x 64 bytes); the element count macro of arr_801102B4_t
+arr_80111794	circuit_fog_roll_max	state-object	table: native root circuit_fog_roll_max at 0x80111794 (target circuit_fog_roll_max_t, 4 x 4 bytes); the object name of arr_80111794_t
+arr_801117A4	circuit_wind_roll_max	state-object	table: native root circuit_wind_roll_max at 0x801117A4 (target circuit_wind_roll_max_t, 4 x 4 bytes); the object name of arr_801117A4_t
+arr_80114750	screen_dim_curve	state-object	table: native root screen_dim_curve at 0x80114750 (target CurvePoint, 14 x 8 bytes); the object name of arr_80114750_t
+arr_8011650C	options_nodes	state-object	table: native root options_nodes at 0x8011650C (target OptionsNode, 32 x 64 bytes); the object name of arr_8011650C_t
+arr_80116DE4	ui_boxes	state-object	table: native root ui_boxes at 0x80116DE4 (target UiBox, 16 x 32 bytes); the object name of arr_80116DE4_t
+arr_80116DE4_count	ui_boxes_count	state-macro	table: native root ui_boxes at 0x80116DE4 (target UiBox, 16 x 32 bytes); the element count macro of arr_80116DE4_t
+arr_80118E34	text_colors	state-object	table: native root text_colors at 0x80118E34 (target text_colors_t, 22 x 8 bytes); the object name of arr_80118E34_t
+arr_8011A994	video_nodes	state-object	table: native root video_nodes at 0x8011A994 (target VideoNode, 12 x 64 bytes); the object name of arr_8011A994_t
+arr_8011A994_count	video_nodes_count	state-macro	table: native root video_nodes at 0x8011A994 (target VideoNode, 12 x 64 bytes); the element count macro of arr_8011A994_t
+arr_8011ADC0	track_car_body_colors	state-object	table: native root track_car_body_colors at 0x8011ADC0 (target track_car_body_colors_t, 19 x 8 bytes); the object name of arr_8011ADC0_t
+arr_8011B558	slot_quad_colors	state-object	table: native root slot_quad_colors at 0x8011B558 (target SlotQuadColor, 4 x 4 bytes); the object name of arr_8011B558_t
+arr_8011E838	configuration_table	state-object	table: native root configuration_table at 0x8011E838 (target configuration_table_t, 10 x 8 bytes); the object name of arr_8011E838_t
+arr_8011F070	song_table	state-object	table: native root song_table at 0x8011F070 (target SongRow, 16 x 4 bytes); the object name of arr_8011F070_t
+arr_80120EEC	surface_curves	state-object	table: native root surface_curves at 0x80120EEC (target SurfaceCurve, 4 x 28 bytes); the object name of arr_80120EEC_t
+arr_801226C0	paint_colors	state-object	table: native root paint_colors at 0x801226C0 (target paint_colors_t, 32 x 4 bytes); the object name of arr_801226C0_t
+arr_801249F2	static_ltree_dad	state-object	table: native root static_ltree at 0x801249F0 holds 0x801249F2 (element offset 0x2, member dad); the object name of arr_801249F2_t
+arr_80124E70	static_dtree	state-object	table: native root static_dtree at 0x80124E70 (target ct_data_s, 30 x 4 bytes); the object name of arr_80124E70_t
+arr_8012E690	steady_cam_pos	state-object	table: native root steady_cam_pos at 0x8012E690 (target steady_cam_pos_t, 4 x 12 bytes); the object name of arr_8012E690_t
+arr_80138670	palette_tabs	state-object	table: native root palette_tabs at 0x80138670 (target palette_tab_t, 64 x 8 bytes); the object name of arr_80138670_t
+arr_80138880	effect_node_pool	state-object	table: native root effect_node_pool at 0x80138880 (target EffectNode, 100 x 24 bytes); the object name of arr_80138880_t
+arr_801391F8	profile_slots	state-object	table: native root profile_slots at 0x801391F8 (target ProfileSlot, 4 x 48 bytes); the object name of arr_801391F8_t
+arr_80139320	car_part_slots	state-object	table: native root car_part_slots at 0x80139320 (target CarPartSlot, 52 x 64 bytes); the object name of arr_80139320_t
+arr_80139320_count	car_part_slots_count	state-macro	table: native root car_part_slots at 0x80139320 (target CarPartSlot, 52 x 64 bytes); the element count macro of arr_80139320_t
+arr_8013FEE0	car_model_slots_flag	state-object	table: native root car_model_slots at 0x8013FE98 holds 0x8013FEE0 (element offset 0x0, member flag); the object name of arr_8013FEE0_t
+arr_80140640	car_wheel_layers	state-object	table: native root car_wheel_layers at 0x80140640 (target CarWheelLayer, 6 x 20 bytes); the object name of arr_80140640_t
+arr_80142DD8	snd_cmd_pool	state-object	table: native root snd_cmd_pool at 0x80142DD8 (target SndCmdSlot, 128 x 24 bytes); the object name of arr_80142DD8_t
+arr_80151410	stunt_stats	state-object	table: native root stunt_stats at 0x80151410 (target StuntStat, 4 x 64 bytes); the object name of arr_80151410_t
+arr_80151528	bomb_slots	state-object	table: native root bomb_slots at 0x80151528 (target BombSlots, 4 x 20 bytes); the object name of arr_80151528_t
+arr_801515F8	obstacle_stats	state-object	table: native root obstacle_stats at 0x801515F8 (target ObstacleStat, 1 x 24 bytes); the object name of arr_801515F8_t
+arr_80151618	circuit_stats	state-object	table: native root circuit_stats at 0x80151618 (target CircuitStat, 4 x 28 bytes); the object name of arr_80151618_t
+arr_80151AE8	texture_tabs	state-object	table: native root texture_tabs at 0x80151AE8 (target TextureBank, 64 x 8 bytes); the object name of arr_80151AE8_t
+arr_80154660	car_particle_pools	state-object	table: native root car_particle_pools at 0x80154660 (target CarParticlePool, 6 x 400 bytes); the object name of arr_80154660_t
+arr_80154660_count	car_particle_pools_count	state-macro	table: native root car_particle_pools at 0x80154660 (target CarParticlePool, 6 x 400 bytes); the element count macro of arr_80154660_t
+arr_80154FD8	car_effect_recs	state-object	table: native root car_effect_recs at 0x80154FD8 (target CarEffectRec, 6 x 60 bytes); the object name of arr_80154FD8_t
+arr_80154FD8_count	car_effect_recs_count	state-macro	table: native root car_effect_recs at 0x80154FD8 (target CarEffectRec, 6 x 60 bytes); the element count macro of arr_80154FD8_t
+arr_80156D38	res_slots	state-object	table: native root res_slots at 0x80156D38 (target ResSlot, 64 x 20 bytes); the object name of arr_80156D38_t
+arr_80157248	bbox_vertices	state-object	table: native root bbox_vertices at 0x80157248 (target BboxVertex, 1024 x 16 bytes); the object name of arr_80157248_t
+arr_8017A510	view_projections	state-object	table: native root view_projections at 0x8017A510 (target ViewDesc, 4 x 72 bytes); the object name of arr_8017A510_t
+arr_8017A510_count	view_projections_count	state-macro	table: native root view_projections at 0x8017A510 (target ViewDesc, 4 x 72 bytes); the element count macro of arr_8017A510_t
+VoiceState.command00	macro_start	member	code: macStart stores the macro's command array here (macStart.c: state->command00 = program) and STOP restores it from the saved copy
+VoiceState.current04	macro_cursor	member	code: the position in the command array (macStart.c: program + offset * 8; the split commands set it to address + step * 8)
+VoiceState.saved08	saved_macro_start	member	code: GOTO saves the current macro here and STOP returns to it (synth_mcmd_goto.c, synth_mcmd_stop.c)
+VoiceState.saved0C	saved_macro_cursor	member	code: GOTO saves the current position here and STOP returns to it (synth_mcmd_goto.c, synth_mcmd_stop.c)
+VoiceState.entry18	id_node	member	code: the id node of the sorted used list the voice owns (vidMakeNew.c links it, musyx_voice.h moves it along the chain)
+VoiceState.trap1C	trap_macro	member	code: the macro of the trap target (synth_mcmd_trap_event.c stores start, untrap clears it, macHandle jumps to it)
+VoiceState.trap20	trap_cursor	member	code: the step of the trap target (synth_mcmd_trap_event.c: start + step * 8; macHandle takes the pending jump)
+VoiceState.age28	age	member	code: the voice's age counter (synth_mcmd_set_age_count / add_age_count / age_cnt_vel; synth_voices_update counts it down)
+VoiceState.ageSpeed2C	age_speed	member	code: how fast the age counter runs down (synth_mcmd_age_cnt_speed.c; synth_voices_update: age -= age_speed * frame ticks)
+VoiceState.channel2E	priority_level	member	code: the priority level the voice is listed under (voiceSetPriority.c compares and stores it)
+VoiceState.volume30	volume	member	code: the voice volume, 16.16 (synth_mcmd_split_vel tests its top bits as the velocity; scale_volume sets it from original_volume)
+VoiceState.originalVolume34	original_volume	member	code: the volume the macro started with (macHandle.c: start volume << 16), the base synth_mcmd_scale_volume scales
+VoiceState.panning38	panning	member	code: the voice panning, 16.16 (synth_mcmd_panning / piano_pan set it; synth_voices_update ramps it to pan_target)
+VoiceState.panDelta3C	pan_delta	member	code: the per-tick panning step (synth_mcmd_panning.c: offset << 16 / time; synth_voices_update ramp)
+VoiceState.words40	sweep_value	member	code: the two pitch-sweep accumulators (synth_voices_update: sweep_value[k] += sweep_step[k]; pitch_sweep clears them)
+VoiceState.sweepNumber48	sweep_reload	member	code: the step count of each pitch sweep that the countdown reloads from (synth_mcmd_pitch_sweep.c, synth_voices_update)
+VoiceState.external4C	external	member	code: set by macStart for a voice started from outside a sequence; voiceAllocate compares it with the music flag
+VoiceState.volume52	start_volume	member	code: the volume argument of macStart (macStart.c: state->volume52 = volume); macHandle builds original_volume from it
+VoiceState.panning53	start_panning	member	code: the panning argument of macStart (macStart.c)
+VoiceState.channel54	start_channel	member	code: the channel macStart starts the voice on (macStart.c: the index or the channel argument)
+VoiceState.channel55	midi_set	member	code: the MIDI controller set of the voice (macStart.c: 255 or `set`; synth_fx_set_span / set_doppler pass it to inpSetMidiCtrl)
+VoiceState.section56	start_section	member	code: the section argument of macStart (macStart.c)
+VoiceState.sample_data58	sample_data	member	code: the data word of the voice's SampleInfo (synth_mcmd_start_sample.c: state->sample_data58 = sample_info.data)
+VoiceState.pitch5C	sample_pitch	member	code: the sample's root key (top byte) and frequency (low 24 bits) (synth_mcmd_start_sample stores it; synth_key_to_pitch, set_pitch read it)
+VoiceState.loop68	loop_count	member	code: the remaining count of the LOOP command (synth_mcmd_loop.c)
+VoiceState.sweepAddition7C	sweep_step	member	code: the per-step addition of each pitch sweep (synth_mcmd_pitch_sweep.c: delta << 16)
+VoiceState.stored90	portamento_time	member	code: the glide time the PORTAMENTO command stores (synth_mcmd_portamento.c; synthInitPortamento copies it to glide)
+VoiceState.state98	portamento_mode	member	code: the portamento mode (synth_mcmd_portamento.c; synthInitPortamento tests mode 1)
+VoiceState.depth99	reverb_scale	member	code: the reverb send scale (synth_mcmd_set_reverb.c; synth_voices_update multiplies by it)
+VoiceState.flag9A	reverb_offset	member	code: the reverb send offset (synth_mcmd_set_reverb.c; synth_voices_update adds it << 16)
+VoiceState.deadline9C	wait_deadline	member	code: the time a WAIT ends (synth_mcmd_wait.c: wait_clock or wait_base + time; macHandle tests it)
+VoiceState.sweepCountB0	sweep_countdown	member	code: the countdown of each pitch sweep, reloaded from sweep_reload (synth_voices_update.c)
+VoiceState.lfo170	lfo_0_value	member	code: the output of LFO 0 (synth_voices_update writes it; inpGetExCtrl reads it; lfo_0_phase / lfo_0_period are its neighbours)
+VoiceState.lfo17C	lfo_1_value	member	code: the output of LFO 1 (as lfo_0_value)
+SequenceContext.second114	enabled_hi	member	code: the second track-enable mask (seqStartPlay: enabled and it from options->enabled[0] / [1]; seq_track_events_handle reads both)
+SequenceContext.fraction118	tick_fraction	member	code: the fraction part of the tick rate (seq_tick_rate_update.c; the time advances add it)
+SequenceContext.whole11C	tick_whole	member	code: the whole part of the tick rate (seq_tick_rate_update.c)
+SequenceContext.half120	tick_half	member	code: half the whole part of the tick rate (seq_tick_rate_update.c; the event handlers add it as rounding)
+SequenceContext.rate124	bpm	member	code: the tempo the tempo track sets (seq_tempo_track_handle.c: pp_synthSetBpm(rate124))
+SequenceContext.channels528	track_volume_group	member	code: the volume group of each track (seqVolume compares it with the sequence's group; seq_track_events_handle starts notes in it)
+SequenceContext.timingStartF68	tempo_track	member	code: the start of the tempo track ({time, value} pairs); zero when the song has none (seq_tempo_track_handle / restart test it)
+SequenceContext.currentF6C	tempo_track_cursor	member	code: the next pair of the tempo track (seq_tempo_track_handle.c advances it by 8)
+SequenceContext.lowF70	master_time_fraction	member	code: the fraction of the master time (seq_master_time_advance.c)
+SequenceContext.highF74	master_time	member	code: the master time the tempo track is compared with (seq_master_time_advance.c, seq_tempo_track_handle.c)
+SequenceContext.activeFC0	playing	member	code: set by sndSeqContinue, cleared by the stop of seqKillAllInstances when the instance is running
+SequenceContext.inactiveFC1	stopped	member	code: set when the instance is stopped (seqKillAllInstances); seq_find skips stopped contexts (sndSeqContinue.c)
+SequenceContext.channelFC4	volume_group	member	code: the sequence's volume group (seqStartPlay.c: slot + 23; seqVolume passes it to synthVolume)
+AudioState.position14	previous_position	member	code: the playback position of the previous latch (hw_voice_positions_latch.c; hwGetPos returns it)
+AudioState.fields18	last_gain	member	code: the gains of the last frame, the start of the next ramp (hw_voice_build_sfd.c: cmd->start[k] = last_gain[k] << 16)
+AudioState.value40	gain_right	member	code: the right output of hw_volume_calc (hwSetVolume.c: pp_hw_volume_calc(&left, &right, ...))
+AudioState.value42	gain_left	member	code: the left output of hw_volume_calc (hwSetVolume.c)
+AudioState.value44	gain_span	member	code: the span output of hw_volume_calc (hwSetVolume.c)
+AudioState.value46	gain_aux	member	code: the aux output of hw_volume_calc (hwSetVolume.c)
+SndCmdSlot.arg08	arg_word	member	derived: the second argument word of a sound command (music_start reads its top byte; snd_master_volume_queue stores a float; sync_entry_register its top byte)
+SndCmdSlot.byte0C	arg_first	member	code: the `first` argument snd_master_volume_queue stores and sound_cmd_thread passes to snd_master_volume_set
+SndCmdSlot.byte0D	arg_second	member	code: the `second` argument snd_master_volume_queue stores and sound_cmd_thread passes to snd_master_volume_set
+EventNode.flag14	stop	member	code: the emitter's stop flag (sound_emitter_schedule.c releases the emitter when it is set; sound_cmd_thread sets it)
+EventNode.flag24	next_index	member	code: the index of the next sound of the emitter (sound_emitter_schedule.c)
+PlayerRec.btn731	btn_wings	member	code: the button mask car_controls tests held to set Car.flagB, which pa_phase_e turns into wing_deployed
+PlayerRec.btn732	btn_reset	member	code: the button mask car_controls tests pressed to set Car.flagA, on which sim_step resets the car (RESET_SPEED_LIMIT); in battle it drops the weapon
+Car.flagA	reset_pressed	member	code: set by car_controls from btn_reset pressed this frame; sim_step resets the car on it (decomp field Model.flagA)
+Car.flagB	wings_held	member	code: set by car_controls from btn_wings held; pa_phase_e sets wing_deployed from it (decomp field Model.flagB)
+SequenceRequest.pad06	_pad_0x6	member	table: no code reads or writes it; the model's padding form _pad_0x<offset> (types.h header)
+SequenceRequest.pad0E	_pad_0xE	member	table: no code reads or writes it; padding
+SequenceRequest.pad19	_pad_0x19	member	table: no code reads or writes it; padding
+SequenceRequest.pad27	_pad_0x27	member	table: no code reads or writes it; padding
+HeapRecord45696.optional08	option_word	member	derived: the word view of the union of the song header's optional field (value_jump, code, value_bytes); no code reads the word
+seq_contexts_t.second114	enabled_hi	state-field	code: SequenceContext.second114 (see the member row)
+seq_contexts_t.activeFC0	playing	state-field	code: SequenceContext.activeFC0
+seq_contexts_t.inactiveFC1	stopped	state-field	code: SequenceContext.inactiveFC1
+seq_contexts_t.channelFC4	volume_group	state-field	code: SequenceContext.channelFC4
+seq_contexts_t.valueFE0	request_channel	state-field	table: SequenceContext.request.channel at 0xFE0 (native_layout.tsv)
+seq_contexts_t.firstFE4	request_first	state-field	table: SequenceContext.request.first at 0xFE4
+seq_contexts_t.secondFE8	request_second	state-field	table: SequenceContext.request.second at 0xFE8
+seq_contexts_t.valueFEC	request_value	state-field	table: SequenceContext.request.value at 0xFEC
+seq_contexts_t.pendingFF0	request_result	state-field	table: SequenceContext.request_result at 0xFF0
+synth_voice_table_t.command00	macro_start	state-field	code: VoiceState.command00
+synth_voice_table_t.current04	macro_cursor	state-field	code: VoiceState.current04
+synth_voice_table_t.saved08	saved_macro_start	state-field	code: VoiceState.saved08
+synth_voice_table_t.entry18	id_node	state-field	code: VoiceState.entry18
+synth_voice_table_t.age28	age	state-field	code: VoiceState.age28
+synth_voice_table_t.ageSpeed2C	age_speed	state-field	code: VoiceState.ageSpeed2C
+synth_voice_table_t.channel2E	priority_level	state-field	code: VoiceState.channel2E
+synth_voice_table_t.volume30	volume	state-field	code: VoiceState.volume30
+synth_voice_table_t.panning38	panning	state-field	code: VoiceState.panning38
+synth_voice_table_t.words40	sweep_value	state-field	code: VoiceState.words40
+synth_voice_table_t.status49	sweep_reload_1	state-field	table: 0x49 is element 1 of VoiceState.sweepNumber48 (sweep_reload)
+synth_voice_table_t.external4C	external	state-field	code: VoiceState.external4C
+synth_voice_table_t.volume52	start_volume	state-field	code: VoiceState.volume52
+synth_voice_table_t.panning53	start_panning	state-field	code: VoiceState.panning53
+synth_voice_table_t.channel54	start_channel	state-field	code: VoiceState.channel54
+synth_voice_table_t.channel55	midi_set	state-field	code: VoiceState.channel55
+synth_voice_table_t.section56	start_section	state-field	code: VoiceState.section56
+synth_voice_table_t.loop68	loop_count	state-field	code: VoiceState.loop68
+synth_voice_table_t.state98	portamento_mode	state-field	code: VoiceState.state98
+synth_voice_table_t.depth99	reverb_scale	state-field	code: VoiceState.depth99
+synth_voice_table_t.flag9A	reverb_offset	state-field	code: VoiceState.flag9A
+synth_voice_table_t.deadline9C	wait_deadline	state-field	code: VoiceState.deadline9C
+players_t.btn731	btn_wings	state-field	code: PlayerRec.btn731
+players_t.btn732	btn_reset	state-field	code: PlayerRec.btn732
+heap_800992AC_384.flag14	stop	record-field	code: EventNode.flag14
+heap_800992AC_384.flag24	next_index	record-field	code: EventNode.flag24
+rec9+24.half18	state	record-field	table: decimal offset 18 of the Blit record is the native member Blit.state (0x12)
+HeapRecord12000	HeapPoisonBlock	model-type	derived: the 12000-byte heap block heap_poison(arg0) fills (rec_fields.tsv struct heap_block)
+HeapRecord1248	RoutePoints	model-type	table: its records.h counterpart rec_RoutePoints (names_s2.tsv)
+HeapRecord12544	SndGroupBlock	model-type	table: records.h counterpart rec_SndGroupBlock
+HeapRecord12864	LangStringTable	model-type	table: records.h counterpart rec_LangStringTable
+HeapRecord157728	SurfacePushTable	model-type	derived: the table Car.push points into; surface_push_apply(p) reads it
+HeapRecord160512	MovingCollisionItems	model-type	table: records.h counterpart rec_MovingCollisionItems
+HeapRecord17952	FontGlyphs	model-type	table: records.h counterpart rec_FontGlyphs
+HeapRecord19072	TrackGeomCells	model-type	table: records.h counterpart rec_TrackGeomCells
+HeapRecord192	TextBank	model-type	table: records.h counterpart rec_TextBank
+HeapRecord219296	TexAnimResource	model-type	table: records.h counterpart rec_TexAnimResource
+HeapRecord285280	TextureNameTable	model-type	table: records.h counterpart rec_TextureNameTable
+HeapRecord30656	NavRecords	model-type	table: records.h counterpart rec_NavRecords
+HeapRecord40128	GateNodes	model-type	table: records.h counterpart rec_GateNodes
+HeapRecord45696	SeqData	model-type	table: records.h counterpart rec_SeqData
+HeapRecord5472	SampleRecords	model-type	table: records.h counterpart rec_SampleRecords
+HeapRecord6880	SndFxResource	model-type	table: records.h counterpart rec_SndFxResource
+HeapRecord93312	TextureRecords	model-type	table: records.h counterpart rec_TextureRecords
+HeapRecord1216	CoinObjects	model-type	table: records.h counterpart rec_CoinObjects
+HeapRecord1536	AnimCamControls	model-type	table: records.h counterpart rec_AnimCamControls
+HeapRecord832	VenuePlacements	model-type	table: records.h counterpart rec_VenuePlacements
+HeapRecord200576	PlaygameState	model-type	table: rec_fields.tsv struct playgame_state; the block playgame_state_change (0x800CA3B4) allocates
+HeapRecord384	TextFontTables	model-type	table: records.h counterpart rec_TextFontTables
+HeapRecord390080	TrackVenueCopy	model-type	table: rec_fields.tsv struct track_venue_copy; fe_track_venue_models and fe_track_leave copy the venue into it
+HeapRecord2336	PakNoteBlock	model-type	table: records.h counterpart rec_PakNoteBlock
+HeapRecord160	ProfileSlotBlock	model-type	table: rec_fields.tsv struct profile_slot; the block profile_slots_init (0x800CDEEC) allocates
+HeapRecord1600	ProfileGhostBlock	model-type	table: rec_fields.tsv struct profile_ghost; fe_car_ghosts and fe_car_ghost_next walk it
+HeapRecord3328	HwVoiceSlots	model-type	table: records.h counterpart rec_HwVoiceSlots
+HeapRecord7744	HwVoiceBlock	model-type	table: records.h counterpart rec_HwVoiceBlock
+HeapRecord6496	VenueRibbon	model-type	table: rec_fields.tsv struct venue_ribbon; fe_track_venue_draw draws it
+queue_record_0_t	event_queue_record_t	model-type	code: the OSMesgQueue at 0x8002ECC0 that bsp_main creates and the frame loop receives on; state_map decomp name gEventMesgQueue
+queue_record_0	event_queue_record	model-root	code: see event_queue_record_t
+queue_record_1_t	retrace_queue_record_t	model-type	code: the OSMesgQueue at 0x8002ECF8; state_map decomp name gRetraceMesgQueue (retrace / VBlank queue)
+queue_record_1	retrace_queue_record	model-root	code: see retrace_queue_record_t
+queue_record_2_t	dma_queue_record_t	model-type	code: the OSMesgQueue at 0x80035410 that bsp_main creates and res_load waits on; state_map decomp name gDmaMesgQueue
+queue_record_2	dma_queue_record	model-root	code: see dma_queue_record_t
+queue_record_3_t	inflate_queue_record_t	model-type	code: the OSMesgQueue at 0x80035428 that inflate_io_wait / bi_inflate_refill wait on; state_map decomp name gInflateMsgQueue
+queue_record_3	inflate_queue_record	model-root	code: see inflate_queue_record_t
+queue_record_4_t	vi_mgr_event_queue_record_t	model-type	code: the OSMesgQueue osCreateViManager creates at 0x800366A0 (state.h vi_mgr_event_queue)
+queue_record_4	vi_mgr_event_queue_record	model-root	code: see vi_mgr_event_queue_record_t
+queue_record_5_t	pi_cmd_queue_record_t	model-type	code: the PI command queue at 0x80037A80 (state.h pi_cmd_queue)
+queue_record_5	pi_cmd_queue_record	model-root	code: see pi_cmd_queue_record_t
+queue_record_6_t	pi_access_queue_record_t	model-type	code: the PI access queue at 0x80037AB0 (state.h pi_access_queue)
+queue_record_6	pi_access_queue_record	model-root	code: see pi_access_queue_record_t
+thread_record_0_t	game_loop_thread_record_t	model-type	code: the OSThread at 0x800344E0, id 7, entry 0x800024FC, created by bsp_main (main's boot_spine.c: osCreateThread(0x800344E0u, 7, ...)); boot_spine.c's game_thread (entry bsp_game: FPU mode, then game_loop forever); not game_thread_record, which an earlier table gave the sim thread
+thread_record_0	game_loop_thread_record	model-root	code: see game_loop_thread_record_t
+thread_record_1_t	loader_thread_record_t	model-type	code: the OSThread at 0x80034690, id 8 (main's boot_spine.c); boot_spine.c's loader_thread; state_map decomp name gAudioThread
+thread_record_1	loader_thread_record	model-root	code: see loader_thread_record_t
+thread_record_3_t	pak_thread_record_t	model-type	code: the OSThread at 0x800349F0 that pak_system_init creates (the Controller Pak / rumble thread, tools/native/targeted/r5_u6_pak_system_init.py)
+thread_record_3	pak_thread_record	model-root	code: see pak_thread_record_t
+thread_record_4_t	idle_thread_record_t	model-type	code: the OSThread at 0x80034BA0, id 1 (main's boot_spine.c); state_map decomp name gIdleThread
+thread_record_4	idle_thread_record	model-root	code: see idle_thread_record_t
+thread_record_5_t	main_thread_record_t	model-type	code: the OSThread at 0x80034D50, id 6 (main's boot_spine.c); boot_spine.c's main_thread; osCreateViManager raises its priority
+thread_record_5	main_thread_record	model-root	code: see main_thread_record_t
+thread_record_9_t	vi_mgr_thread_record_t	model-type	code: the OSThread osCreateViManager creates at 0x800354F0 (state.h vi_mgr_thread)
+thread_record_9	vi_mgr_thread_record	model-root	code: see vi_mgr_thread_record_t
+word40	anim	identifier	code: the second box argument of ui_box_create, whose definition (frontend/ui_box_create.c) names it anim (the box's animation callback); the prototypes call it word40
+word44	anim_id	identifier	code: the third box argument of ui_box_create, stored as part[i]->anim_id (frontend/ui_box_create.c)
+width56	digit_width	identifier	strings: pp_font_char_width(56) + 1, the width of the character 56 = '8', the digit cell the clock text is measured with (hud_elapsed_bg_anim.c, hud_laptime_box_anim.c)
+width58	colon_width	identifier	strings: pp_font_char_width(58) + 1, the width of the character 58 = ':' (the clock's separators)
+scale02	scale_by_fifth	identifier	code: chooses the 0.2 scale of battle_weapons.c (s = scale02 ? 0.2f : 0.4f)
+scale04	scale_by_two_fifths	identifier	code: chooses the 0.4 scale of battle_weapons.c
+game_thread_record_t	sim_thread_record_t	model-type	code: the OSThread at 0x80034840 is created with id 5 and entry bsp_sim_thread 0x800E7808 (main's boot_spine.c: osCreateThread(0x80034840u, 5, 0x800E7808u, ...); boot_spine.c SIM_THREAD_ID 5): the sim thread, not the game thread (that is 0x800344E0, id 7, entry bsp_game)
+game_thread_record	sim_thread_record	model-root	code: see sim_thread_record_t
+render48	render_48khz	identifier	code: renders the race fixture at the 48 kHz output rate (test_mixer.c check 6, "48 kHz interpolation")
+start48	start_48khz	identifier	code: the 48 kHz output frame where task 2 starts (test_mixer.c check 3, "48 kHz through audio_out")

@@ -17,8 +17,8 @@ s32 pp_font_char_width(u16 id);
 s32 pp_hud_elapsed_bg_anim(Blit *blit)
 {
     s32 disabled;
-    s32 width56;
-    s32 width58;
+    s32 digit_width;
+    s32 colon_width;
     s8 old_spacing;
     const SpeedoSlot *anchor;
 
@@ -40,12 +40,12 @@ s32 pp_hud_elapsed_bg_anim(Blit *blit)
         return 1;
     }
     pp_text_font_set_locked(nplayers == 1 ? 1 : 2);
-    width56 = pp_font_char_width(56) + 1;
+    digit_width = pp_font_char_width(56) + 1;
     old_spacing = (s8)pp_text_spacing_set(0);
-    width58 = pp_font_char_width(58) + 1;
+    colon_width = pp_font_char_width(58) + 1;
     pp_text_spacing_set(old_spacing);
     anchor = &NAT_AT(elapsed_bg_pos, nplayers - 1);
-    blit->x = (s16)(anchor->x - (width56 * 7 + width58 * 2) / 2);
+    blit->x = (s16)(anchor->x - (digit_width * 7 + colon_width * 2) / 2);
     blit->y = (s16)(anchor->y - 1);
     blit->state = 100;
     blit->alpha = hud_bg_alpha;

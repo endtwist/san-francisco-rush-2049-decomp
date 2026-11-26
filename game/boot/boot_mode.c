@@ -2,7 +2,7 @@
  * boot_mode — the SELECT MODE screen (front-end state 0x40).
  *
  * Overlay (image A) functions, hand-ported from the ROM in boot reach order. They supersede
- * the front-end lane's register-level versions (frontend/fe_mode_select.c, fe_t3_gen.c),
+ * the front-end lane's register-level versions (removed with the test-only mirror of the front end),
  * which the boot run does not use. fe_mode_enabled tests whether mode `item`
  * is enabled; fe_mode_setup builds the screen; fe_mode_animate
  * animates the rows each frame; fe_mode_screen runs the state.

@@ -2,9 +2,11 @@
 """readability_gate.py ROOT [--list N] -- the readability gate, measured over EVERY .c and .h file under ROOT/game
 (all directories, tests and the generated game/native files included, no sampling).
 
-  1 names    placeholder identifiers in code (comments and string literals removed):
+  1 names    placeholder identifiers in code and in comment text (string literals removed; a ` * ROM:` origin line is not read):
                unk_*, arr_<address>, heap_<address>_*, rec<digits>[_t], any name with an N64 address in it,
                names ending in an upper-case hex suffix of 3 to 8 digits (in_game_7C8, handle_48 is covered by 4),
+               an offset glued on without an underscore (command00, activeFC0: placeholder_names.glued_suffix),
+               model types and globals named by size or serial number (HeapRecord12864, queue_record_6: placeholder_names.SIZED_RX),
              and, from game/native/native_layout.c, every struct member whose name ends in its own N64 offset in hex (either case).
              `_pad_<offset>` members (bytes no code touches) are the one allowed form and are not counted.
   2 bridge   transition glue: pp_thunk_*, pp_info_*, PPArg, PPRet, nat_ptr*, pp_ld_* / pp_st_* (game state accessors by address)
@@ -18,6 +20,7 @@ import os, re, sys, collections
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import end_state_audit as A
+import placeholder_names as P
 
 NAME_RX = re.compile(r'\b(unk_\w+|arr_8[0-9A-Fa-f]{7}\w*|heap_8[0-9A-Fa-f]{7}\w*|rec\d+(?:_t)?|\w*(?<![0-9A-Za-z])8[0-9A-F]{7}\w*|[A-Za-z]\w*_[0-9A-F]{3,8})\b')
 NAME_ADDR_RX = re.compile(r'(?:^|_)8[0-9A-F]{7}(?:_|$)')
@@ -68,6 +71,27 @@ def layout_offset_names(path):
     return hits
 
 
+IDENT_RX = re.compile(r'\b[A-Za-z_]\w*\b')
+
+
+def line_names(ln):
+    """the placeholder names of one line of code or comment text: NAME_RX, and the glued / sized forms of placeholder_names.py"""
+    out, spans = [], set()
+    for m in NAME_RX.finditer(ln):
+        n = m.group(0)
+        if '_pad_' in n or re.fullmatch(r'0?x?[0-9]+[uUlL]*|0x8[0-9A-F]{7}|8[0-9A-F]{7}', n):
+            continue                                    # padding, or a number
+        out.append(n); spans.add(m.start())
+    for m in IDENT_RX.finditer(ln):
+        if m.start() not in spans and P.extra_placeholder(m.group(0)):
+            out.append(m.group(0))
+    return out
+
+
+def name_form(n):
+    return P.extra_placeholder(n) or 'classic'
+
+
 MEMBER_RX = re.compile(r'\b([A-Za-z_]\w*)(?:\[[^\]]*\])?\s*;')
 TYPE_TAG = {'f32', 'u32', 's32', 'u16', 's16', 'u8', 's8', 'f64'}
 
@@ -111,6 +135,7 @@ def main():
     byk = collections.defaultdict(collections.Counter)
     byf = collections.defaultdict(collections.Counter)
     tokens = {c: collections.Counter() for c in crit}
+    forms = collections.defaultdict(collections.Counter)
     nfiles = 0
     for dp, dn, fn in os.walk(G):
         for f in fn:
@@ -121,13 +146,8 @@ def main():
             k = 'generated' if rel in A.GENERATED else A.klass(rel)
             code, com = split_code_comments(open(p, errors='replace').read())
             for ln in code:
-                for m in NAME_RX.finditer(ln):
-                    n = m.group(0)
-                    if n.startswith('_pad_') or '_pad_' in n:
-                        continue
-                    if re.fullmatch(r'0?x?[0-9]+[uUlL]*|0x8[0-9A-F]{7}|8[0-9A-F]{7}', n):
-                        continue                    # a number, not a name
-                    byk[k]['names'] += 1; byf['names'][rel] += 1; tokens['names'][n] += 1
+                for n in line_names(ln):
+                    byk[k]['names'] += 1; byf['names'][rel] += 1; tokens['names'][n] += 1; forms[k][name_form(n)] += 1
                 for m in BRIDGE_RX.finditer(ln):
                     byk[k]['bridge'] += 1; byf['bridge'][rel] += 1; tokens['bridge'][m.group(0)] += 1
                 for m in GOTO_RX.finditer(ln):
@@ -135,6 +155,8 @@ def main():
             for ln in com:
                 if ROM_LINE_RX.match(ln) or ROM_LINE_RX.match('* ' + ln.strip()):
                     continue
+                for n in line_names(ln):
+                    byk[k]['names'] += 1; byf['names'][rel] += 1; tokens['names'][n] += 1; forms[k]['comment'] += 1
                 n = len(COMMENT_RX.findall(ln))
                 if n:
                     byk[k]['comments'] += n; byf['comments'][rel] += n
@@ -155,6 +177,10 @@ def main():
     print('total'.ljust(12) + ''.join(str(tot[c]).rjust(10) for c in crit))
     nt = {c: sum(byk[k][c] for k in byk if k != 'test') for c in crit}
     print('non-test'.ljust(12) + ''.join(str(nt[c]).rjust(10) for c in crit))
+    fl = ['classic', 'glued', 'sized', 'comment']
+    print('\nnames by form'.ljust(13) + ''.join(f.rjust(10) for f in fl))
+    for k in ['prod', 'header', 'runtime-other', 'other', 'generated', 'test']:
+        print(k.ljust(12) + ''.join(str(forms[k][f]).rjust(10) for f in fl))
     if nlist:
         for c in crit:
             print('\n-- %s: top files' % c)

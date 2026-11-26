@@ -31,3 +31,45 @@ def placeholder_class(name, off=None):
         if base and sfx and re.fullmatch(r'[0-9A-F]+', sfx) and int(sfx, 16) == off:
             return 'offset'
     return ''
+
+
+# Placeholder forms the class list above does not cover (readability_gate.py and end_state_audit.py count them; placeholder_class
+# keeps its meaning for gen_native.py):
+#   glued    <word><HEX OFFSET>: an offset glued on without an underscore (command00, activeFC0, volume30, second114): a lower-case or
+#            camelCase word ending in a lower-case letter, then 2 to 4 upper-case hex digits with at least one digit that are no width
+#            tag (8, 16, 32, 64, 128, 256)
+#   sized    a model type or global named after its size or a serial number (HeapRecord12864, queue_record_6, thread_record_9_t)
+GLUED_RX = re.compile(r'^([a-z][a-z]*(?:[A-Z][a-z]+)*[a-z])([0-9A-F]{2,4})$')
+WIDTH_TAGS = {'8', '16', '32', '64', '128', '256'}
+# real names of that shape: a register, a library function, a numbered series of the original data
+GLUED_REAL = {
+    'fcr31': 'the MIPS FPU control/status register 31 (the CPU interpreters of the tests)',
+    'log10': 'the C library function',
+    'car10': 'unlock_cars_t: the unlock flag of car 10 (car1, car7 .. car13 are the cars the unlock table holds)',
+    'car11': 'unlock_cars_t: car 11', 'car12': 'unlock_cars_t: car 12', 'car13': 'unlock_cars_t: car 13',
+    'rush2049': 'the name of the game (the resource manifest header "# rush2049-resources")',
+    'inpSetMidiCtrl14': 'the MusyX input-layer function that stores a 14-bit controller value',
+    'fe10': 'the name of the front-end lane whose files are game/frontend/fe10_*.c',
+    'crash10': 'the name of the crash lane (dumps/crash10, the crash10 hand ports)',
+    'load10': 'the name of the race-load lane (dumps/load10)',
+    'harvest10': 'the name of the case-harvest lane (the -S feed of the oracles)',
+    'res000': 'resource 000, the English string table (000_strings_english.bin)',
+}
+SIZED_RX = re.compile(r'^(?:HeapRecord\d+|[a-z]+_record_\d+)(?:_t)?$')
+
+
+def glued_suffix(name):
+    """True for a name with an offset glued on (see above)"""
+    if name in GLUED_REAL:
+        return False
+    m = GLUED_RX.match(name)
+    return bool(m) and bool(re.search(r'\d', m.group(2))) and m.group(2) not in WIDTH_TAGS
+
+
+def extra_placeholder(name):
+    """'glued' / 'sized' / '' for an identifier"""
+    if SIZED_RX.match(name):
+        return 'sized'
+    if glued_suffix(name):
+        return 'glued'
+    return ''

@@ -141,11 +141,11 @@ static PPRet t_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = na
 static PPRet t_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_cosf(a[0].v.f); return r; }
 /* libm sqrtf 0x8000E3C0: the ROM body is `jr ra; sqrt.s f0, f12` (16 bytes incl. 2 nops), one
  * IEEE single-precision square root. Callers: s3d_emitter_calc (wave2/musyx override pp_call) and
- * inline jal sites in the game image (core12). */
+ * inline jal sites in the game image. */
 static PPRet t_sqrtf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_sqrtf(a[0].v.f); return r; }
 
 /* ======================================================================
- * class 'a' — scheduler / VI time (asm lib_1050, not byte-matched C)
+ * class 'a' — scheduler / VI time (assembly of the ROM library, not byte-matched C)
  * ==================================================================== */
 
 /* viUpdateTime 0x800013F4 */
@@ -172,7 +172,7 @@ f32 pp_shim_viGetTimeToDeadline(void)
 }
 
 /* ======================================================================
- * class 'a' — message queues on the mirror (asm lib_7600/7c80/81e0)
+ * class 'a' — message queues on the mirror (assembly of the ROM library)
  * ==================================================================== */
 #define MQ_MTQ   0x00u
 #define MQ_FULLQ 0x04u
