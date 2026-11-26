@@ -361,13 +361,6 @@ root	gravity_gear_scale		0x80114178	0	4	3	4	be	f32				1000000
 root	phys_angdrag_airborne		0x80114184	0	4	1	4	be	f32				1000000
 root	phys_angdrag_enabled		0x80114188	0	4	1	4	be	f32				1000000
 root	c_identity		0x8011418C	0	48	1	48	be	struct	Xform			
-root	const_f32_0		0x80114190	0	224	1	224	be	struct	const_f32_0_t			
-root	const_f32_1		0x80114194	0	224	1	224	be	struct	const_f32_1_t			
-root	default_view_up_x		0x80114198	0	224	1	224	be	struct	default_view_up_x_t			
-root	default_view_up_y		0x8011419C	0	224	1	224	be	struct	default_view_up_y_t			
-root	default_view_up_z		0x801141A0	0	4	1	4	be	struct	default_view_up_z_t			
-root	default_view_target		0x801141A4	0	12	1	12	be	struct	default_view_target_t			
-root	default_view_pos		0x801141B0	0	12	1	12	be	struct	default_view_pos_t			
 root	math		0x801141C8	0	12	1	12	be	struct	math_t			
 root	frame_quad_blits		0x801141D4	0	36	4	36	be	struct	BlitDescriptor			
 root	scroll_points		0x80114264	0	56	16	56	be	struct	ScrollPoint			
@@ -590,7 +583,6 @@ root	car_model_name_text		0x8011F9F4	0	1	104	1	be	u8				1000000
 root	car_name_text		0x8011FA5C	0	1	120	1	be	u8				1000000
 root	remap		0x8011FAD4	0	4	19	4	be	struct	remap_t			
 root	board_texture_name_text		0x8011FB20	0	1	1824	1	be	u8				1000000
-root	clock_beep_sound_on		0x8011FFC0	0	1	1	1	be	s8				1
 root	fmt_results_pad		0x80120240	0	1	20	1	be	u8				1000000
 root	countdown_texture_names		0x80120288	0	1	20	1	be	u8				1000000
 root	title_text		0x8012029C	0	1	12	1	be	u8				1000000
