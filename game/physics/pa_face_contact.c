@@ -107,7 +107,7 @@ void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
 
         scale = dot < fc_up_dot_min ? -4.5f : -0.5f;
     }
-    mat3_mul_vec3(&car->UV_10, d, mtx);   /* the car's up vector: its orientation row 1 (ROM +0x2F8) */
+    mat3_mul_vec3(&car->UV_10, d, mtx);   /* the car's up vector: its orientation row 1 */
     {
         f32 sx = d[0] * scale;
         f32 sy = d[1] * scale;

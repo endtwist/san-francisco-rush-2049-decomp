@@ -24,12 +24,16 @@ PRE_GO, RACING, FINISHED, ATTRACT = 0x00200000, 0x00400000, 0x00800000, 0x000000
 _cache = {}
 
 
-def images(sessions=RACE_SESSIONS, states=PRE_GO | RACING | FINISHED | ATTRACT):
+def images(sessions=RACE_SESSIONS, states=PRE_GO | RACING | FINISHED | ATTRACT, first_per_state=False):
+    """first_per_state: of each session, only the first image of each game state (the long sessions also have an image every 3000 fields of one
+    state: a function that takes minutes per seed, with every callee real, runs on one of them)"""
     out = []
     for s in sessions:
+        seen = set()
         for f in sorted(glob.glob(os.path.join(DUMPS, s, 'f_*.rdram.gz'))):
             st = int(os.path.basename(f).split('_')[2].split('.')[0], 16)
-            if st & states:
+            if st & states and not (first_per_state and st in seen):
+                seen.add(st)
                 out.append(f)
     return out
 
