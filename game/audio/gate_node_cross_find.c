@@ -6,60 +6,39 @@
  * the points within the squared radius of the section it takes the side of each (sign of the dot product with the normal) and returns the
  * index of the first in-range point whose side differs from the first in-range point's, or -1 if none does.
  *
+ * The branch records are read in place in the road table road_data_load decodes (a RoadView of road_graph's table). The only caller is
+ * gate_cross_indices_update.
+ *
  * ROM: 0x800BA46C (432 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
-#include "native/nat_road_table.h"
-#include <assert.h>
-
-/* the branch records of the loader's road table (road_data_load) */
-static RoadBranch *road_branch_at(s32 index)
-{
-    return &road_graph.branches->b[nat_idx(index, 1916)];
-}
-
-/* point `index` of a branch's point run (the run is a stretch of the loader's point table: road_data_load) */
-static const RoadPoint *road_point_at(const RoadBranch *branch, s32 index)
-{
-    return &branch->pts[index];
-}
+#include "native/nat_track_b6.h"
 
 s32 gate_node_cross_find(s16 who, s16 route)
 {
-    s16 i;
-    s16 prev = 0;
-    s16 side;
-    s16 first;
+    RoadView road = road_view();
+    const Checkpoint *gate = &checkpoints[nat_idx(who, 10)];
     const RoadBranch *r;
-    const Checkpoint *section;
-    f32 delta[2];
-    f32 normal[2];
-    first = 1;
+    f32 dir[2];
+    s16 first = 1;
+    s16 prev = 0;
+    s16 i;
+
     if (route >= road_graph.branch_count)
         return -1;
-    assert(route >= 0);
-    r = road_branch_at(route);
-    if (r->type == 2) {
-        if (who == 0)
-            return 0;
-        return -1;
-    }
-    assert(who >= 0 && who < (s32)(sizeof checkpoints / sizeof checkpoints[0]));
-    section = &checkpoints[who];
-    normal[0] = section->normal[0];
-    normal[1] = section->normal[2];
-    for (i = 0; i < r->num; i++) {
-        const RoadPoint *point = road_point_at(r, i);
-        delta[0] = (f32)(s32)point->x - section->pos[0];
-        delta[1] = (f32)(s32)point->z - section->pos[2];
-        if (delta[0] * delta[0] + delta[1] * delta[1] <= (f32)section->radius2) {
-            if (delta[0] * normal[0] + delta[1] * normal[1] < 0.0f)
-                side = -1;
-            else
-                side = 1;
+    r = road_branch(&road, route);
+    if (r->type == 2)
+        return who == 0 ? 0 : -1;
+    dir[0] = gate->normal[0];
+    dir[1] = gate->normal[2];
+    for (i = 0; i < (s32)r->num; i++) {
+        f32 d[2];
+        s16 side;
+
+        d[0] = (f32)(s32)r->pts[i].x - gate->pos[0];
+        d[1] = (f32)(s32)r->pts[i].z - gate->pos[2];
+        if (d[0] * d[0] + d[1] * d[1] <= (f32)gate->radius2) {
+            side = d[0] * dir[0] + d[1] * dir[1] < 0.0f ? -1 : 1;
             if (first) {
                 prev = side;
                 first = 0;
