@@ -65,10 +65,50 @@ static inline Target *venue_next_object(const Target *node)
     return venue_object_at(nat_map_n64(node->link));
 }
 
-/* `n` category records after `p` in the pool or table of `category`: the records are venue_stride[category] bytes apart. */
+/* The category state records. The pools (venue_pool_base / venue_pool_next, heap memory the venue load allocates) and the static tables
+ * (venue_static_state) hold the records of a category venue_stride[category] bytes apart, as the original lays them out: record i of a pool sits at
+ * the pool's base plus i times the stride. The model's record type of a category:
+ *   2  the motion record of a hit cone / debris: two AngleVec, the angular velocity and the velocity 12 bytes on (the record is reached as its first
+ *      AngleVec; debris_object_update and mines_object_hit take the second at venue_record_n64 + 12)
+ *   4  VenueSceneRef (placement scene objects)
+ *   5  VenueSlot (battle pickup slots: venue_pickup_slot)
+ *   6  TargetData (coins: coin_object_update, target_pickup_collect)
+ * The other categories have no record type in the model (their records are only addressed, never read by native code): -1. */
+static inline s32 venue_record_sid(s32 category)
+{
+    switch (nat_idx(category, VENUE_CATEGORIES)) {
+    case 2: return NAT_SID_AngleVec;
+    case 4: return NAT_SID_VenueSceneRef;
+    case 5: return NAT_SID_VenueSlot;
+    case 6: return NAT_SID_TargetData;
+    default: return -1;
+    }
+}
+
+/* The original (N64) address of a category record: its pool's base plus its index times the stride, the address the record was made at. A
+ * record of a typed category is a native object registered at that address (nat_obj_n64); an untyped one is a view of the pool bytes. */
+static inline u32 venue_record_n64(const void *record)
+{
+    u32 n64 = nat_obj_n64(record);
+
+    return n64 != 0 ? n64 : nat_map_n64(record);
+}
+
+/* The original address `n` category records after `p` in the pool or table of `category` (venue_stride[category] bytes apart). A pool cursor
+ * moves by addresses (venue_pool_next): after the last record it names the bytes past the pool, which hold no record. */
+static inline u32 venue_record_n64_after(const void *p, s32 category, s32 n)
+{
+    return venue_record_n64(p) + (u32)(venue_stride[nat_idx(category, VENUE_CATEGORIES)] * n);
+}
+
+/* `n` category records after `p`, as the typed record of the category: the native object at that address (nat_obj_at; the same object for
+ * every call), or for an untyped category the view of its bytes. */
 static inline void *venue_record_after(const void *p, s32 category, s32 n)
 {
-    return nat_map_host(nat_map_n64(p) + (u32)(venue_stride[nat_idx(category, VENUE_CATEGORIES)] * n));
+    const u32 n64 = venue_record_n64_after(p, category, n);
+    const s32 sid = venue_record_sid(category);
+
+    return sid >= 0 ? nat_obj_at(sid, n64) : nat_map_host(n64);
 }
 
 #endif
