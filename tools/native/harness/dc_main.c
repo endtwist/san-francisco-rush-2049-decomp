@@ -472,9 +472,18 @@ static DcAnyFn const g_stub_fn[DC_NSTUB] = {
     (DcAnyFn)dc_stub_120, (DcAnyFn)dc_stub_121, (DcAnyFn)dc_stub_122, (DcAnyFn)dc_stub_123, (DcAnyFn)dc_stub_124, (DcAnyFn)dc_stub_125, (DcAnyFn)dc_stub_126, (DcAnyFn)dc_stub_127,
 };
 static int dc_has_stub(u32 a) { for (int i = 0; i < g_nstub; i++) if (g_stub_addr[i] == a) return 1; return 0; }
+/* --callback ADDR,...: callbacks reached through a function pointer of the state (dc-callback in tools/native/dc_headers.tsv) that run for real. Their stub checks
+ * the call against the next recorded call (address and order), as a trampoline does for a direct callee, then runs the native function; its writes are compared
+ * with the recorded words like those of any callee that runs */
+static u32 g_cbk[64]; static int g_ncbk;
+static void parse_callback(const char *s)
+{
+    while (*s && g_ncbk < 64) { char *e; g_cbk[g_ncbk++] = (u32)strtoul(s, &e, 16); s = *e == ',' ? e + 1 : e; if (e == s && *s) break; }
+}
+static int is_callback(u32 a) { for (int i = 0; i < g_ncbk; i++) if (g_cbk[i] == a) return 1; return 0; }
 static DcAnyFn dc_callback_override(u32 addr, DcAnyFn real)
 {
-    if (g_perturb_run || !(is_answer(addr) || case_calls(addr))) return NULL;
+    if (g_perturb_run || !(is_answer(addr) || is_callback(addr) || case_calls(addr))) return NULL;
     for (int i = 0; i < g_nstub; i++) if (g_stub_addr[i] == addr) return g_stub_fn[i];
     if (g_nstub >= DC_NSTUB) return NULL;
     g_stub_addr[g_nstub] = addr; g_stub_real[g_nstub] = real;
@@ -1159,6 +1168,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--direct") && i + 1 < argc) parse_direct(argv[++i]);
         else if (!strcmp(argv[i], "--answer") && i + 1 < argc) parse_answer(argv[++i]);
         else if (!strcmp(argv[i], "--answer-ptr") && i + 1 < argc) parse_answer_ptr(argv[++i]);
+        else if (!strcmp(argv[i], "--callback") && i + 1 < argc) parse_callback(argv[++i]);
         else if (!strcmp(argv[i], "--answer-bytes") && i + 1 < argc) parse_answer_bytes(argv[++i]);
         else if (!strcmp(argv[i], "--fn") && i + 1 < argc) want = (u32)strtoul(argv[++i], NULL, 16);
         else if (argv[i][0] == '-') { fprintf(stderr, "dc: unknown option %s\n", argv[i]); return 2; }

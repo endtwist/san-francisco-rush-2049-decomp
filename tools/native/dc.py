@@ -1352,7 +1352,7 @@ def hdr_flags(srcs, addr=None):
     the variants leave them alone and every case holds them), and `dc-vary: ADDR=VAL,ADDR=VAL;...` (forced variants: boundaries that
     a pair of words has to hit exactly), `dc-inline: ADDR,...` (callees called directly, a converted function in another file: their
     recorded calls are not expected; link the file with --extra) and `dc-direct: ADDR=file.c,...` (the same, with the file named) and `dc-park:` (a thread main that never returns: the case ends at the first blocking osRecvMesg the call log has no answer for): -> harness flags"""
-    keep, const, vary, direct, inl, objs, answer, answerp, answerb = [], [], [], [], [], [], [], [], []
+    keep, const, vary, direct, inl, objs, answer, answerp, answerb, cbk = [], [], [], [], [], [], [], [], [], []
     park = False
     for sp in srcs:
         try:
@@ -1377,6 +1377,9 @@ def hdr_flags(srcs, addr=None):
                 ad, _, ty = x.partition('=')
                 if ad and name_addr(ad.strip(), ''):
                     answer.append(name_addr(ad.strip(), '') + ('=' + ty if ty else ''))
+        # `dc-callback: ADDR,...`: callbacks the state holds as function pointers that run for real: each call is checked against the call log (harness --callback)
+        for m in re.finditer(r'dc-callback:\s*((?:0x)?[0-9A-Fa-f]{8}(?:\s*,\s*(?:0x)?[0-9A-Fa-f]{8})*)', head):
+            cbk += [name_addr(x.strip(), '') for x in m.group(1).split(',') if x.strip() and name_addr(x.strip(), '')]
         for m in re.finditer(r'dc-answer-ptr:\s*((?:0x)?[0-9A-Fa-f]{8}(?:\s*,\s*(?:0x)?[0-9A-Fa-f]{8})*)', head):
             answerp += [name_addr(x.strip(), '') for x in m.group(1).split(',') if x.strip() and name_addr(x.strip(), '')]
         for m in re.finditer(r'dc-answer-bytes:\s*((?:0x)?[0-9A-Fa-f]{8}(?:\s*,\s*(?:0x)?[0-9A-Fa-f]{8})*)', head):
@@ -1396,7 +1399,7 @@ def hdr_flags(srcs, addr=None):
                     if addr is not None:
                         if f_.strip() not in DIRECT_FILES.setdefault(addr, []):
                             DIRECT_FILES[addr].append(f_.strip())
-    return (['--inline', ','.join(inl)] if inl else []) + (['--answer', ','.join(answer)] if answer else []) + (['--answer-ptr', ','.join(answerp)] if answerp else []) + (['--answer-bytes', ','.join(answerb)] if answerb else []) + (['--direct', ','.join(direct)] if direct else []) + (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else []) + (['--park'] if park else []) + (['--objects', ','.join(objs)] if objs else [])
+    return (['--inline', ','.join(inl)] if inl else []) + (['--answer', ','.join(answer)] if answer else []) + (['--answer-ptr', ','.join(answerp)] if answerp else []) + (['--answer-bytes', ','.join(answerb)] if answerb else []) + (['--callback', ','.join(cbk)] if cbk else []) + (['--direct', ','.join(direct)] if direct else []) + (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else []) + (['--park'] if park else []) + (['--objects', ','.join(objs)] if objs else [])
 
 
 def run_exe(exe, addr, files, a, extra=()):
