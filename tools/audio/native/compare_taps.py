@@ -50,9 +50,9 @@ def main():
                     why = 'SFD %d byte 0x%X: %s vs %s' % (s, o, la[o:o + 4].hex(), lb[o:o + 4].hex())
                     break
         if why is None:
-            blocks = {tn['data_ptr'] + s * SFD for s in range(tn['data_size'])}
+            blocks = {t['data_ptr'] + s * SFD for t in (tn, tr) for s in range(t['data_size'])}   # each run's own SFD place
             for k in sorted(set(tn['pre']) | set(tr['pre'])):
-                if k in blocks:
+                if k in blocks or k == 0:   # address 0: a piece of a voice record that names no sample (the first RDRAM bytes are no sample data)
                     continue
                 if tn['pre'].get(k) != tr['pre'].get(k):
                     why = 'sample bytes at 0x%08X differ' % k
