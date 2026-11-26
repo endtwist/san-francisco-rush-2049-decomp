@@ -19,6 +19,7 @@
  * exit 0 = PASS. Prints one line. */
 #include "mipsi.h"
 #include "pp_rt.h"
+#include "pp_mem.h"
 #include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -17,7 +17,7 @@
 #include "musyx_native.h"
 #include "musyx.h"
 
-void pp_shim_bzero(u32 p, s32 n);   /* runtime/shims/shims.c */
+void pp_shim_bzero(u32 p, s32 n);   /* runtime/pp_rt.c: bzero by address */
 
 
 u32 hw_voice_heap_block;   /* the heap block of the voice records (hw_voices_free frees it) */

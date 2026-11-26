@@ -1,15 +1,13 @@
 /*
- * pp_registry — pp_call dispatch for the ported functions.
+ * pp_registry — pp_call dispatch by ROM address: test infrastructure, not part of the game library.
  *
- * Shared by the validation and production builds; they differ only in which pp_unported_call is
- * linked (pp_fallback_rom.c runs the ROM in mipsi, pp_fallback_stub.c is a loud stub). The
- * production table is registry_prod.c, and pp_rt_init() or the first pp_call installs the hand
- * adapters (pp_registry_init_hook -> pp_hand_install). Dispatch order for pp_call(addr, ...)
- * when pp_prefer_ports: the hand-port adapter (if installed and pp_use_hand); then the
- * override or generated port from the registry table (one of the two per address); then
- * pp_unported_call. Every thunk receives PP_MAXARGS PPArgs, zero-filled past the caller's
- * count, and the caller's count in pp_cur_nargs. Ports in the overlay range
- * (0x8038A400..0x803BB380) dispatch through pp_ovl_dispatch: they are the function at their
+ * The oracles, diffcheck and the registry checks link it (libgamecore_registry.a, runtime/Makefile); the production library does not: game code
+ * calls its functions directly. The validation and harness builds differ only in which pp_unported_call is linked (pp_fallback_rom.c runs the
+ * ROM in mipsi, pp_fallback_stub.c is a loud stub, diffcheck has its own). The first pp_call (or pp_registry_start(), which a test calls
+ * first) installs the hand adapters (registry_prod.c: pp_hand_install). Dispatch order for pp_call(addr, ...) when
+ * pp_prefer_ports: the hand-port adapter (if installed and pp_use_hand); then the override or generated port from the registry table (one of
+ * the two per address); then pp_unported_call. Every thunk receives PP_MAXARGS PPArgs, zero-filled past the caller's count, and the caller's
+ * count in pp_cur_nargs. Ports in the overlay range (0x8038A400..0x803BB380) dispatch through pp_ovl_dispatch: they are the function at their
  * address only while their code image is resident (game flags 0x8011ED00 / 0x8011ED04).
  *
  * ROM: none (C helper)
@@ -20,17 +18,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-u8 *pp_scratch;
-u32 pp_sp;
 int pp_prefer_ports = 1;
 int pp_use_hand = 1;
 const PPPortInfo *const *pp_hand_table;
 long pp_port_calls, pp_unported_calls;
-jmp_buf *pp_fault_jmp;              /* armed by test drivers */
-char pp_fault_msg[200];
 
 /* weak default: validation builds install hand adapters themselves (or not);
- * the production registry_prod.c overrides it with pp_hand_install() */
+ * registry_prod.c overrides it with pp_hand_install() */
 __attribute__((weak)) void pp_registry_init_hook(void) {}
 static int g_hook_done;
 static void run_init_hook(void)
@@ -39,38 +33,7 @@ static void run_init_hook(void)
     g_hook_done = 1;
     pp_registry_init_hook();
 }
-
-void pp_rt_init(void)
-{
-    run_init_hook();
-    gc_rdram_init();
-    if (!pp_scratch) {
-        pp_scratch = (u8 *)calloc(1, PP_SCRATCH_SIZE);
-        if (!pp_scratch) gc_fatal("pp_rt_init: cannot allocate shadow stack");
-    }
-    if (!pp_sp) pp_sp = PP_STACK_TOP;
-}
-
-void pp_fault(const char *what, u32 addr)
-{
-    snprintf(pp_fault_msg, sizeof pp_fault_msg, "%s (0x%08X)", what, addr);
-    if (pp_fault_jmp) longjmp(*pp_fault_jmp, 1);
-    gc_fatal("pp_fault: %s", pp_fault_msg);
-}
-
-u8 *pp_p_slow(u32 a, u32 n)
-{
-    u32 p = a & 0x1FFFFFFFu;
-    if (a < 0x80000000u || a >= 0xC0000000u) pp_fault("bad address", a);
-    if (!gc_rdram) pp_rt_init();
-    if (p + n <= GC_RDRAM_SIZE) return gc_rdram + p;
-    if (p >= GC_RDRAM_SIZE && p + n <= PP_MEM_SIZE) {
-        if (!pp_scratch) pp_rt_init();
-        return pp_scratch + (p - GC_RDRAM_SIZE);
-    }
-    pp_fault("bad address", a);
-    return 0;
-}
+void pp_registry_start(void) { pp_rt_init(); run_init_hook(); }
 
 /* ---- lookup -------------------------------------------------------------- */
 const PPPortInfo *pp_lookup_generated(u32 addr)
@@ -109,7 +72,6 @@ const PPPortInfo *pp_lookup_name(const char *name)
 /* ---- calls --------------------------------------------------------------- */
 const PPPortInfo *pp_cur_port;
 u32 pp_cur_entry_sp;
-u32 pp_frame_top, pp_frame_rom_sp;
 int pp_cur_nargs, pp_call_nargs = -1;
 void (*pp_port_reach_hook)(const PPPortInfo *p);
 #ifdef PP_TRACE
@@ -230,13 +192,6 @@ f32  pp_call_f(u32 addr, const char *sig, const char *label, int n, ...) { COLLE
 f64  pp_call_d(u32 addr, const char *sig, const char *label, int n, ...) { COLLECT(); return call_full(addr, sig, label, n, a).d; }
 u64  pp_call_l(u32 addr, const char *sig, const char *label, int n, ...) { COLLECT(); PPRet r = call_full(addr, sig, label, n, a);
     return (u64)r.i << 32 | r.i2; }
-
-void (*pp_spin_hook)(void);
-void pp_spin(void)
-{
-    if (pp_spin_hook) pp_spin_hook();
-    else pp_fault("busy-wait with no other thread to end it (pp_spin_hook unset)", 0);
-}
 
 
 #ifdef PP_TRACE

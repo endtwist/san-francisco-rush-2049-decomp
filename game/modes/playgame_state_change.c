@@ -27,7 +27,7 @@
 void pp_pak_note_image_release(PakImageObj *obj);
 s32 bsp_inflate(u32 rom, void *dst, u32 alloc);   /* boot/boot_spine.c */
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c: the resource request, the slot index */
-void pp_shim_bzero(u32 p, s32 n);   /* runtime/shims/shims.c: bzero */
+void pp_shim_bzero(u32 p, s32 n);   /* runtime/pp_rt.c: bzero by address */
 void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7);   /* boot/boot_gfx.c: the voice manager (sound lists, command thread, source pools) */
 void pp_res_models_mirror_apply(s32 index);
 void race_load_slots_reset(void);

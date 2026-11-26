@@ -15,7 +15,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 
 static inline void nat_stunt_award(s32 idx, s32 code)
 {

@@ -9,6 +9,7 @@
  * ROM: none (C helper)
  */
 #include "pp_rt.h"
+#include "pp_mem.h"
 #include "mipsi.h"
 #include <setjmp.h>
 #include <stdio.h>

@@ -16,7 +16,7 @@
  */
 #ifndef PP_SHIMS_H
 #define PP_SHIMS_H
-#include "pp_rt.h"
+#include "pp_mem.h"
 
 typedef PPRet (*pp_shim_vfn)(int n, const char *sig, const PPArg *args);
 typedef struct {

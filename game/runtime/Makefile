@@ -1,11 +1,14 @@
 # game/runtime/Makefile — the production port library and the wave-1 validation builds (,
 # : the subsystem layout; this was game/runtime/Makefile).
 #
-#   make            -> $(BUILD)/libgamecore_ported.a   THE PRODUCTION LIBRARY:
-#                      the merged registry (registry_prod.c, one entry per ROM address) and every port it
-#                      registers (ports.mk), the hand adapters (pp_hand_install() runs from pp_rt_init /
-#                      the first pp_call; hand_discovered.c) + the hand-port sources they need, host shims,
-#                      loud-stub fallback (no mipsi). Consumers also link core.c/os_shim.c + $(SHIM_DEPS).
+#   make            -> $(BUILD)/libgamecore_ported.a   THE PRODUCTION LIBRARY: the game's functions (ports.mk, the
+#                      hand-port sources HAND_SRCS, the native state NATIVE_LIB_DEPS) and the runtime state they need
+#                      (pp_rt.c). No call registry: game code calls its functions directly.
+#                      and $(BUILD)/libgamecore_registry.a   TEST INFRASTRUCTURE: the call registry by ROM address
+#                      (pp_registry.c, registry_prod.c), the hand-adapter tables (hand_adapters.c, hand_discovered.c,
+#                      HAND_ADAPTERS), the shim table (shims/) and the loud-stub fallback. The oracles, diffcheck and the
+#                      registry checks link it in front of the production library; the runner and the apps do not.
+#   make prodlink   -> checks that the production library neither defines nor references a registry symbol
 #   make regcheck   -> registry conflict check (tests/oracle/test/regcheck.c + tools/port/regcheck.py)
 #   make stubscan   -> $(BUILD)/stubscan: production stub inventory on real dumps
 #   make oracle     -> $(BUILD)/oracle    VALIDATION: the wave-1 ports (tests/oracle/sources.mk) +
@@ -90,9 +93,10 @@ SHIM_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/physics/pa_flag_reset.
 # HAND_KEYS); <subsystem>/<key>_adapters.mk (optional) adds the hand-port sources the adapters need:
 # HAND_SRCS += $(GC)/<dir>/<file>.c. A new lane: add it to HAND_ADAPTERS and to hand_discovered.c.
 HAND_ADAPTERS := $(GC)/audio/audio_adapters.c $(GC)/render/render_adapters.c
+# the race clock HUD of the render lane's table (rdl_hud_race_clock) is game code: a production source of its own
 HAND_KEYS     := $(patsubst %_adapters.c,%,$(notdir $(HAND_ADAPTERS)))
 HAND_DISC     := $(ROOT)/hand_discovered.c
-HAND_SRCS := $(GC)/race/race.c $(GC)/race/sim_step.c
+HAND_SRCS := $(GC)/race/race.c $(GC)/race/sim_step.c $(GC)/render/rdl_hud.c
 include $(GC)/crash/crash.mk $(GC)/frontend/fe10.mk $(GC)/frontend/playthru.mk \
         $(GC)/render/render_adapters.mk
 # the race sources the production library builds with the host flags (they had their adapter files' .mk lists; the race, battle, load and
@@ -133,18 +137,35 @@ GCLIB := $(GCB)/lib/libgamecore.a
 # the production link of the stand-alone programs (regcheck, prodcheck, stubscan, shimcheck): what tools/playable/run links with the library:
 # the boot spine (hand-written, libgamecore.a), the host core without the reference kernel (os_shim.c), and the platform kernel
 # (nat_platform.c, nat_hw.c: also in the library; the object named on the command line wins)
-BOOT_NAMES := boot_os boot_pak boot_pfs boot_pfs_rom boot_res boot_spine boot_inflate boot_sched boot_libultra boot_vi boot_gfx boot_overlay boot_frontend boot_menu boot_players boot_mode boot_adapters boot_online
+BOOT_NAMES := boot_os boot_pak boot_pfs boot_pfs_rom boot_res boot_spine boot_inflate boot_sched boot_libultra boot_vi boot_gfx boot_frontend boot_menu boot_players boot_mode boot_adapters boot_online
 PROD_LINK_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/boot/,$(addsuffix .c,$(BOOT_NAMES))) $(GC)/core/core.c $(GC)/core/pi_map.c $(GC)/native/nat_platform.c $(GC)/native/nat_hw.c)
 $(BUILD)/host/boot/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv -fno-strict-aliasing -I$(GC)/boot
+# rdl_hud.c was compiled as part of the render adapter unit (HAND_CFLAGS); it keeps those semantics as a source of its own
+$(BUILD)/host/render/rdl_hud.o: HOST_CFLAGS += -std=gnu11 -fwrapv -fno-strict-aliasing
 $(BUILD)/host/native/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv
 
-.PHONY: all lib oracle survey prodcheck regcheck stubscan shimcheck shimoracle clean list list-oracle-link
-all lib: $(LIB)
+.PHONY: all lib oracle survey prodcheck prodlink regcheck stubscan shimcheck shimoracle clean list list-oracle-link
+all lib: $(LIB) $(REG_LIB)
 
-# production = merged ports + merged registry + runtime + shims + shim table ->
-# loud stub + every hand adapter lane and the hand-port sources it needs
-PROD_HAND_OBJS := $(HAND_OBJS) $(BUILD)/obj/gen_hand/hand_discovered.o $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS))
-PROD_OBJS := $(PROD_PORT_OBJS) $(PROD_REG_OBJ) $(BUILD)/obj/rt/pp_registry.o $(SHIM_OBJS) $(SHIM_FALLBACK_OBJS) $(PROD_HAND_OBJS) $(NATIVE_LIB_DEPS)
+# production = the ports + the hand-port sources + the native state + the runtime state (pp_rt.c); no registry, no shim table, no stub
+PROD_HAND_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS))
+PROD_OBJS := $(PROD_PORT_OBJS) $(BUILD)/obj/rt/pp_rt.o $(PROD_HAND_OBJS) $(NATIVE_LIB_DEPS)
+# the registry (test infrastructure): dispatch by ROM address, its tables, the hand adapter lanes, the shims and the loud-stub fallback
+REG_LIB  := $(BUILD)/libgamecore_registry.a
+REG_OBJS := $(PROD_REG_OBJ) $(BUILD)/obj/rt/pp_registry.o $(SHIM_OBJS) $(SHIM_FALLBACK_OBJS) $(HAND_OBJS) $(BUILD)/obj/gen_hand/hand_discovered.o
+$(REG_LIB): $(REG_OBJS)
+	@mkdir -p $(dir $@)
+	@rm -f $@
+	@$(AR) rcs $@ $(REG_OBJS)
+# the production library defines and references no registry symbol (the runner and the apps link it without libgamecore_registry.a)
+REG_SYMS := pp_call pp_call_v pp_call_i pp_call_f pp_call_d pp_call_l pp_lookup pp_lookup_generated pp_lookup_hand pp_lookup_name pp_run_port \
+            pp_registry pp_registry_count pp_hand_table pp_hand_install pp_hand_add pp_hand_add_list pp_unported_call pp_ovl_dispatch \
+            pp_shim_table pp_shim_lookup pp_shim_invoke pp_stub_stats pp_prefer_ports pp_use_hand pp_cur_port pp_port_reach_hook
+PRODLINK_LIB ?= $(LIB)
+prodlink: $(PRODLINK_LIB)
+	@nm $(PRODLINK_LIB) 2>/dev/null | awk 'NF >= 2 && $$(NF-1) ~ /^[TDSBCUtdsbc]$$/ { n = $$NF; sub(/^_/, "", n); print $$(NF-1), n }' | \
+	  awk 'BEGIN { split("$(REG_SYMS)", r, " "); for (i in r) want[r[i]] = 1 } ($$2 in want) { print "registry symbol in the production library:", $$1, $$2; bad = 1 } END { exit bad }' \
+	  && echo "prodlink: $(PRODLINK_LIB) defines and references none of the $(words $(REG_SYMS)) registry symbols"
 $(LIB): $(PROD_OBJS)
 	@mkdir -p $(dir $@)
 	@rm -f $@
@@ -154,7 +175,7 @@ ifeq ($(OS),Windows_NT)
 else
 	@$(AR) rcs $@ $(PROD_OBJS)
 endif
-	@echo "built $@ (merged registry: $(words $(PROD_PORT_OBJS)) port objects, $(words $(PROD_HAND_OBJS)) hand adapter/source objects, $(words $(SHIM_OBJS)) shim objects -> loud-stub fallback)"
+	@echo "built $@ ($(words $(PROD_PORT_OBJS)) port objects, $(words $(PROD_HAND_OBJS)) hand-port source objects; no registry)"
 
 # every port source (production and wave-1 validation): obj/<tree path>.o
 ALL_PORT_SRCS := $(sort $(PP_PROD_SRCS) $(PP_GEN_SRCS) $(PP_OVR_SRCS) tests/oracle/registry.c)
@@ -221,8 +242,8 @@ $(BUILD)/survey: $(ROOT)/test/survey.c $(ROOT)/test/mipsi.c
 
 prodcheck: $(BUILD)/prodcheck
 	$(BUILD)/prodcheck
-$(BUILD)/prodcheck: $(TESTS)/test/test_prod.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/test_prod.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
+$(BUILD)/prodcheck: $(TESTS)/test/test_prod.c $(REG_LIB) $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/test_prod.c $(REG_LIB) $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 # the native files use gnu11 (statement expressions, anonymous unions)
 $(BUILD)/host/native/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv
@@ -235,20 +256,20 @@ regcheck: $(BUILD)/regcheck
 	@python3 $(GC)/../tools/port/regcheck.py --selftest || exit 1
 	@$(BUILD)/regcheck $(BUILD)/dispatch.tsv > $(BUILD)/regcheck.log 2>&1; rc=$$?; cat $(BUILD)/regcheck.log; \
 	  python3 $(GC)/../tools/port/regcheck.py $(BUILD)/dispatch.tsv $(ROOT)/ports.mk || rc=1; exit $$rc
-$(BUILD)/regcheck: $(TESTS)/test/regcheck.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/regcheck.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
+$(BUILD)/regcheck: $(TESTS)/test/regcheck.c $(REG_LIB) $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/regcheck.c $(REG_LIB) $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 # production stub inventory: tools/port/stubs.py runs it over
 # the real dumps
 stubscan: $(BUILD)/stubscan
-$(BUILD)/stubscan: $(TESTS)/test/stubscan.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/stubscan.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
+$(BUILD)/stubscan: $(TESTS)/test/stubscan.c $(REG_LIB) $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/stubscan.c $(REG_LIB) $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 # shims: production smoke test (no mipsi) and ROM-vs-shim oracle
 shimcheck: $(BUILD)/shimcheck
 	$(BUILD)/shimcheck
-$(BUILD)/shimcheck: $(ROOT)/shims/test_shims_prod.c $(ROOT)/shims/pp_shims.h $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(ROOT)/shims/test_shims_prod.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
+$(BUILD)/shimcheck: $(ROOT)/shims/test_shims_prod.c $(ROOT)/shims/pp_shims.h $(REG_LIB) $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(ROOT)/shims/test_shims_prod.c $(REG_LIB) $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 SHIM_ORACLE_OBJS := $(BUILD)/obj/shims/shim_oracle.o $(SHIM_OBJS) $(PORT_OBJS) \
 	$(BUILD)/obj/rt/mipsi.o $(BUILD)/obj/rt/pp_fallback_rom_shimoracle.o

@@ -30,6 +30,9 @@
 /* the game's deflate state model (native/types.h) has the tag of the system zlib's stream */
 #define z_stream_s sys_z_stream_s
 #include <zlib.h>
+#if __has_include("runtime/pp_mem.h")
+#include "runtime/pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
+#endif
 #undef z_stream_s
 
 float gc_rom_sinf(float x);

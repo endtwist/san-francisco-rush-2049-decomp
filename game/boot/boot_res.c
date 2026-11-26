@@ -85,7 +85,7 @@ static long load_sections(const char *image, u32 vram, u32 dst, const char *logk
     for (int k = 0; (s = gc_res_find_name(image, NULL, k)) != NULL; k++) {
         u32 at = s->vram - vram + dst;
         if (!strcmp(s->kind, "text") || !strcmp(s->kind, "ucode")) {
-            pp_zero(at, s->size);                       /* code is not shipped */
+            pp_shim_bzero(at, (s32)s->size);            /* code is not shipped */
         } else if (!strcmp(s->kind, "data") || !strcmp(s->kind, "ipl3")) {
             if (put_res_boot(s, 0, at, s->size) != 0)
                 gc_fatal("boot: resources file data/%s (%s data section at 0x%08X, 0x%X bytes) missing or short",

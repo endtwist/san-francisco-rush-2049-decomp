@@ -15,6 +15,7 @@ u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);                      
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...);  /* memory/event_post.c */
 s32 pp_time_to_digits(f32 value, u8 *out, u8 format);                            /* hud/time_to_digits.c */
 #include "boot/boot_vi.h"
+#include "runtime/pp_mem.h"
 
 /* ---- race hook forwarders ------------------------------------------------- */
 static void fwd_sfx_play(s32 id, s32 slot, s32 a2, s32 a3)

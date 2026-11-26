@@ -9,6 +9,7 @@
 #ifndef RECORDS_H
 #define RECORDS_H
 #include "pp_rt.h"
+#include "pp_mem.h"
 #include <stddef.h>
 
 #define PP_REC_OFS(T, f) ((s32)offsetof(rec_##T, f))

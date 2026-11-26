@@ -21,7 +21,7 @@ static PPRet dummy_fn(const PPArg *a) { PPRet r; (void)a; memset(&r, 0, sizeof r
 int main(int argc, char **argv)
 {
     int err = 0;
-    pp_rt_init();
+    pp_registry_start();
     if (argc > 1 && !strcmp(argv[1], "-selftest")) {
         /* the detector must see a second lane registering an address already in
          * the hand table */

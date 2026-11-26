@@ -23,6 +23,9 @@
  * count + {u32 addr, u32 len, bytes} of every sample-cache piece / codebook a voice references), calls.tsv (musyx calls).
  */
 #include "pp_rt.h"
+#if __has_include("pp_mem.h")
+#include "pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
+#endif
 #include "../../../game/audio/audio_thread.h"
 #include "../../../game/audio/audio_out.h"
 #include "../../../game/audio/mixer.h"
