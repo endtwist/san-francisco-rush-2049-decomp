@@ -403,9 +403,12 @@ class Build:
         return Build._hm
 
     def glue(self, targets):
-        """dc_targets.c: the registry entries of the targets (dc_find) and the empty registry pp_registry.c needs"""
-        L = ['#include "pp_rt.h"', 'const PPPortInfo *const pp_registry[] = { 0 };', 'const int pp_registry_count = 0;']
-        reg, keys = [], []
+        """dc_targets.c: the registry entries of the targets (dc_find) and the registry pp_registry.c needs. pp_registry holds the linked entries
+        (sorted by address, as pp_lookup's binary search wants): the harness dispatches by dc_find, but code of the reference asks pp_lookup for a
+        callee's signature (the battle code's bx_ext_invoke marshals its calls of the main image by it: with an empty registry every call was taken
+        as "iiii", so float arguments and the fifth to eighth arguments were lost)"""
+        L = ['#include "pp_rt.h"']
+        reg, keys, addrs = [], [], {}
         for t in targets:
             ent = entry_symbol(t)
             if t.thunk and not t.info:        # the entry generated from the native function's definition (dc_thunk.py): in this unit, with the includes of the source
@@ -414,14 +417,14 @@ class Build:
                         L.append(inc)
                 if '#include "dc_thunk.h"' not in L:
                     L.append('#include "dc_thunk.h"')
-                L.append(self.checked_thunk(t)); reg.append('&%s' % ent)
+                L.append(self.checked_thunk(t)); reg.append('&%s' % ent); addrs.setdefault(t.addr, '&%s' % ent)
             elif t.static_inc:      # a static entry: the file is part of this unit (exe() does not compile it again); a built-in table that holds the
                 # entries of several targets (hand_adapters.c) is included once
                 if '#include "%s"' % t.static_inc not in L:
                     L.append('#include "%s"' % t.static_inc)
-                reg.append('&%s' % ent)
+                reg.append('&%s' % ent); addrs.setdefault(t.addr, '&%s' % ent)
             elif ent:
-                L.append('extern const PPPortInfo %s;' % ent); reg.append('&%s' % ent)
+                L.append('extern const PPPortInfo %s;' % ent); reg.append('&%s' % ent); addrs.setdefault(t.addr, '&%s' % ent)
             elif t.key and t.key not in keys:
                 keys.append(t.key)
         # the callees a target declares `dc-direct:` are linked with it; their registry entries are known too, so a registry call that a direct callee
@@ -434,11 +437,15 @@ class Build:
                     body = open(fp, errors='replace').read()
                 except OSError:
                     continue
-                for sym in re.findall(r'(?m)^const PPPortInfo (pp_info_\w+)\s*=', body):
+                for sym, ad in re.findall(r'(?m)^const PPPortInfo (pp_info_\w+)\s*=\s*\{\s*"[^"]*"\s*,\s*(0x[0-9A-Fa-f]+)', body):
                     if sym not in seen:
                         seen.add(sym)
                         L.append('extern const PPPortInfo %s;' % sym)
                         reg.append('&%s' % sym)
+                        addrs.setdefault(int(ad.rstrip('uU'), 16), '&%s' % sym)
+        srt = [addrs[x] for x in sorted(addrs)]
+        L.append('const PPPortInfo *const pp_registry[] = { %s };' % (', '.join(srt) if srt else '0'))
+        L.append('const int pp_registry_count = %d;' % len(srt))
         for k in keys:
             L.append('const PPPortInfo *const *hand_%s_register(void);' % k)
         L.append('const PPPortInfo *dc_find(u32 addr) {')
