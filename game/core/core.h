@@ -331,7 +331,7 @@ int gc_check_f32_impl(f32 got, f32 want, f32 tol, const char* what,
 int gc_check_u32_impl(u32 got, u32 want, const char* what,
                       const char* file, int line);
 #define GC_CHECK(cond, what)          gc_check_impl(!!(cond), (what), __FILE__, __LINE__)
-#define GC_CHECK_F32(g, w, tol, what) gc_check_f32_impl((g), (w), (tol), (what), __FILE__, __LINE__)
+#define GC_CHECK_FLOAT(g, w, tol, what) gc_check_f32_impl((g), (w), (tol), (what), __FILE__, __LINE__)
 #define GC_CHECK_U32(g, w, what)      gc_check_u32_impl((g), (w), (what), __FILE__, __LINE__)
 /* Print "PASS n checks" / "FAIL k of n" and return the process exit code. */
 int gc_test_summary(const char* suite);

@@ -72,11 +72,11 @@
 #define REC_FINTIME  0x0F0  /* f32 race time at finish */
 #define REC_DIST     0x100  /* f32 race distance (ranking key) */
 #define REC_ODO      0x108  /* f32 odometer */
-#define REC_F308     0x308  /* s8 */
-#define REC_F309     0x309  /* s8 */
-#define REC_F30C     0x30C  /* f32 */
-#define REC_F311     0x311  /* u8 flags */
-#define REC_F358     0x358  /* s8 */
+#define REC_PL_ACTIVE     0x308  /* s8 */
+#define REC_COLLIDABLE     0x309  /* s8 */
+#define REC_COLLIDE_TIME     0x30C  /* f32 */
+#define REC_COLLIDE_COUNT     0x311  /* u8 flags */
+#define REC_CLEAR     0x358  /* s8 */
 #define REC_OUT      0x359  /* s8 >0: car out of the running order */
 
 static inline u32 race_car(int i)  { return RACE_CAR_BASE + (u32)i * RACE_CAR_STRIDE; }
@@ -88,8 +88,8 @@ static inline u32 race_rec(int s)  { return RACE_REC_BASE + (u32)s * RACE_REC_ST
 #define REC_NODE     0x0FC  /* s16 nearest node (on REC_BRANCH) */
 #define REC_MAINNODE 0x0FE  /* s16 last accepted main-road node */
 #define CAR_POS      0x22C  /* f32[3] */
-#define CAR_F640     0x640  /* s8 */
-#define CAR_F7DF     0x7DF  /* s8 */
+#define CAR_ENABLED     0x640  /* s8 */
+#define CAR_HIDE_CAR     0x7DF  /* s8 */
 
 
 #define RACE_G_RUNNING       0x801525F0u  /* u16 race running */

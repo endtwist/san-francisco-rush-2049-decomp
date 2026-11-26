@@ -35,7 +35,7 @@ static void test_accessors(void)
     GC_CHECK_U32(gc_r16(0x80001002), 0x3344, "big-endian halfword");
     gc_wf32(0x80001004, 3.41f);
     GC_CHECK_U32(gc_r32(0x80001004), 0x405A3D71, "f32 3.41 stored as BE bits");
-    GC_CHECK_F32(gc_rf32(0x80001004), 3.41f, 0, "f32 round trip");
+    GC_CHECK_FLOAT(gc_rf32(0x80001004), 3.41f, 0, "f32 round trip");
     gc_w16(0x80001008, 0xFFFE);
     GC_CHECK(gc_rs16(0x80001008) == -2, "s16 sign");
     gc_w64(0x80001010, 0x0102030405060708ull);
@@ -75,7 +75,7 @@ static void test_dumps(void)
         gc_rdram_clear();
         GC_CHECK(gc_rdram_load_dump(pass ? sw : be) == (long)GC_RDRAM_SIZE, "load dump");
         GC_CHECK_U32(gc_r32(0x8014A250), 0x801108D0, "dump word after load");
-        GC_CHECK_F32(gc_rf32(0x8014A67C), 11.253f, 0, "dump float after load");
+        GC_CHECK_FLOAT(gc_rf32(0x8014A67C), 11.253f, 0, "dump float after load");
     }
     u8 slice[6];
     GC_CHECK(gc_dump_read_slice(sw, 0x8014A251, slice, 6) == 0, "unaligned slice read");
@@ -88,7 +88,7 @@ static void test_dumps(void)
     GC_CHECK(gc_fixture_save(fx, s, 2) == 0, "fixture save");
     gc_rdram_clear();
     GC_CHECK(gc_fixture_load(fx) == 2, "fixture load");
-    GC_CHECK_F32(gc_rf32(0x8014A67C), 11.253f, 0, "fixture content");
+    GC_CHECK_FLOAT(gc_rf32(0x8014A67C), 11.253f, 0, "fixture content");
     remove(be); remove(sw); remove(fx);
 }
 
