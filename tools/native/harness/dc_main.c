@@ -348,6 +348,7 @@ void dc_stub_result(u64 *iregs, u64 *fregs)
 }
 
 static int g_callee_depth;
+static const DChild *g_real_kid;        /* the recorded call of the real callee now running at depth 1 (DC_RET_TRACE) */
 int dc_callee_enter(u32 addr)
 {
     if (g_perturb_run || !cur) return 0;
@@ -383,11 +384,24 @@ int dc_callee_enter(u32 addr)
         g_answered = d;
         g_answered_ptr = is_answer_ptr(addr);
         g_answered_bytes = is_answer_bytes(addr);
+        g_real_kid = NULL;
         return 1;
     }
+    g_real_kid = d;
     return 0;
 }
 void dc_callee_leave(void) { if (g_callee_depth > 0) g_callee_depth--; }
+/* the trampoline of a callee that ran, before dc_callee_leave: its integer result. DC_RET_TRACE=1 prints what a real callee the function under test made returned
+ * next to what the recording says it returned (a case whose callee log states a result the real callee does not give) */
+void dc_callee_result(u64 ret)
+{
+    if (g_callee_depth != 1 || !g_real_kid || !getenv("DC_RET_TRACE")) return;
+    const DChild *d = g_real_kid;
+    g_real_kid = NULL;
+    fprintf(stderr, "dc: real callee 0x%08X args", d->addr);
+    for (u32 k = 0; k < d->nargs && k < PP_MAXARGS; k++) fprintf(stderr, " %08X", (u32)d->a[k].bits);
+    fprintf(stderr, " returned %08X, recorded %08X; recorded changed words %u\n", (u32)ret, (u32)d->ri, d->nchg);
+}
 
 static int g_inl_depth;      /* > 0 while the reference of --perturb runs an inline callee: the registry calls it makes run for real */
 
