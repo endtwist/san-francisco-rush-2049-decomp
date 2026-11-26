@@ -499,11 +499,11 @@ s32 bsp_pad_read(void)
 
 /* ---- the sim thread (ROM: 0x800E7808; id 5, pri 7) ----------------------------------------- */
 /* A scheduler client (queue of 8 slots): per retrace message it drains the queue, reads the pads and, when `running` is set,
- * runs one race simulation step. The original's steps in order: the FPU control word (0x800049F0: the host FPU's, see the file header), the
+ * runs one race simulation step. The original's steps in order: the FPU control word (the host FPU's, see the file header), the
  * queue (osCreateMesgQueue, 8 slots), pad_init, running = 0, race_clock_preset (0), osScAddClient on the scheduler (the client record is on the
  * original thread's stack, here a static), then the loop: a blocking osRecvMesg, non-blocking ones until the queue is empty (-1), pad_read
  * (0 -> wait again), running == 0 -> wait again, race_sim_step. main_thread_entry creates (id 5, priority 7) and starts it, as the original's
- * main thread does (osCreateThread with this entry, the lui/addiu pair at 0x800023F8); it is the only caller of bsp_pad_read and of
+ * main thread does (osCreateThread with this entry); it is the only caller of bsp_pad_read and of
  * race_sim_step, so every pad read and every race step of the game runs on it. A thread entry is started by osCreateThread and never returns:
  * no recording has a call of it (the recorder logs calls of the registry), and the harness cannot run a function that does not return. */
 static void sim_thread_entry(void *arg)

@@ -460,7 +460,7 @@ void race_load_ghosts(void)
 /* ---- the two bsearch comparators of the load path ---------------------------
  * race_load_cmp_name is the comparator bsearch calls for the texture directory (MBOX_FindTexture_Err: key name vs 36-byte directory entry). The
  * ROM body is `jal strcmp` with the arguments unchanged and returns its v0 (nothing touches v0 after the jal). The original's second comparator
- * (0x8008AD48: strcmp of both names + 4) is world_entry_find's strcmp of the venue name and WorldHdrEntry.name (tools/native/dead_functions.tsv). The generated ports are typed void ('v'), so through the dispatch bsearch always saw 0 = "equal" and returned the middle entry: on the race
+ * (strcmp of both names + 4) is world_entry_find's strcmp of the venue name and WorldHdrEntry.name (tools/native/dead_functions.tsv). The generated ports are typed void ('v'), so through the dispatch bsearch always saw 0 = "equal" and returned the middle entry: on the race
  * load the MAP_LG lookup found a font glyph sheet and the minimap blit AnimateTrackMap cleared 4.6 KB of that font resource, then faulted. These
  * return the strcmp result. The venue world header search of race_load_venue is a typed search (world_entry_find) and no longer goes through bsearch.
  * */
