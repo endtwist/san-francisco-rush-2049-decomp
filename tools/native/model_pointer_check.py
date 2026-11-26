@@ -354,6 +354,10 @@ def main():
     if a.make_images:
         make_images(a)
         return 0
+    if not a.images:
+        ap.error('--images DIR is needed: the reference images to check (one sub-directory per session; --make-images DIR writes them)')
+    if not os.path.isdir(a.images):
+        ap.error('--images %s: no such directory' % a.images)
     model = Model(ROOT)
     findings = collections.defaultdict(list)
     sessions = sorted(os.listdir(a.images))
