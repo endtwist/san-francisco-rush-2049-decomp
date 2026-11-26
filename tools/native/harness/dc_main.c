@@ -52,7 +52,7 @@ typedef struct { u32 k; u64 bits; } DArg;
 typedef struct { u32 addr, nargs; DArg a[PP_MAXARGS]; u32 ri, ri2, rf; u64 rd; u32 nchg; u32 *chg; u32 nin; u32 *in; } DChild;
 typedef struct {
     u32 addr, seq, entry_sp, nargs, retk; DArg a[PP_MAXARGS]; u32 ri, ri2, rf; u64 rd;
-    u32 nw; u32 *w; u32 nk; DChild *kid; const char *file; int idx; u64 hash;
+    u32 nw; u32 *w; u32 nk; DChild *kid; const char *file; int idx; u64 hash, xhash;   /* xhash: hash with the exit words (duplicates) */
 } DCase;
 
 static DCase *g_cases; static int g_ncases, g_capcases;
@@ -111,6 +111,10 @@ static int load_file(const char *path, u32 want)
         for (u32 i = 0; i < c.nw; i++) { h = mix(h, c.w[3 * i]); h = mix(h, c.w[3 * i + 1]); }
         for (u32 k = 0; k < c.nk; k++) { h = mix(h, c.kid[k].addr); h = mix(h, c.kid[k].ri); for (u32 i = 0; i < c.kid[k].nargs; i++) h = mix(h, c.kid[k].a[i].bits); }
         c.hash = h;
+        /* two recordings with the same inputs and a different result (hardware state outside the image: the controllers the PIF answered for) are two
+         * cases; the printed hash (skip lists name it) stays the inputs' */
+        for (u32 i = 0; i < c.nw; i++) h = mix(h, c.w[3 * i + 2]);
+        c.xhash = h;
         if (g_ncases == g_capcases) { g_capcases = g_capcases ? g_capcases * 2 : 64; g_cases = realloc(g_cases, (size_t)g_capcases * sizeof *g_cases); }
         g_cases[g_ncases++] = c;
         continue;
@@ -520,9 +524,28 @@ extern const DcShim *pp_shim_lookup(u32 addr) __attribute__((weak));
  * else tx and rx counts, tx command bytes, rx answer bytes; status (0x00 / 0xFF) -> {0x05, 0x00, 0x02} (a standard controller, no accessory, as the
  * session images hold), read (0x01) -> four zero bytes, no device or any other command: rx byte |= 0x80; byte 63 cleared. */
 static u8 g_ref_pif[64];
+/* a message into an OSMesgQueue of the identity state (validCount +8, first +12, msgCount +16, msg +20), as the reference's interrupt handler sends it */
+static void ref_post_mesg(u32 q, u32 msg)
+{
+    if (!q) return;
+    s32 valid = (s32)pp_ld_u32(q + 8), first = (s32)pp_ld_u32(q + 12), count = (s32)pp_ld_u32(q + 16);
+    if (count > 0 && valid < count) {
+        pp_st_u32(pp_ld_u32(q + 20) + 4u * (u32)((first + valid) % count), msg);
+        pp_st_u32(q + 8, (u32)(valid + 1));
+    }
+}
+
 static int ref_pif_answer(u32 addr, int n, const PPArg *args, PPRet *r)
 {
     const char *m = getenv("DC_PAD_MASK");
+    /* osSetTimer 0x8000E3D0 (timer, countdown, interval, mq, msg; the 64-bit times as register pairs: 8 words) of osContInit's 500 ms power-on wait: the
+     * reference run has no timer interrupt and no other thread, so the timer fires at once: its message goes to its queue, as the interrupt handler would
+     * send it when the countdown ends (the timer list is not touched: the timer is gone once it fired) */
+    if (m && addr == 0x8000E3D0u && n >= 8) {
+        ref_post_mesg(args[6].v.i, args[7].v.i);
+        memset(r, 0, sizeof *r);
+        return 1;
+    }
     if (!m || addr != 0x8000E4B0u || n < 2) return 0;
     u32 mask = (u32)strtoul(m, NULL, 0), buf = args[1].v.i;
     if (args[0].v.i == 1) {
@@ -550,14 +573,7 @@ static int ref_pif_answer(u32 addr, int n, const PPArg *args, PPRet *r)
     }
     {   /* the SI interrupt that follows the transfer: the message osSetEventMesg(OS_EVENT_SI, ...) registered (osEventStateTab[5], 0x80036738) goes to its
          * queue, as the reference's interrupt handler sends it (OSMesgQueue: validCount +8, first +12, msgCount +16, msg +20) */
-        u32 q = pp_ld_u32(0x80036738u), msg = pp_ld_u32(0x8003673Cu);
-        if (q) {
-            s32 valid = (s32)pp_ld_u32(q + 8), first = (s32)pp_ld_u32(q + 12), count = (s32)pp_ld_u32(q + 16);
-            if (count > 0 && valid < count) {
-                pp_st_u32(pp_ld_u32(q + 20) + 4u * (u32)((first + valid) % count), msg);
-                pp_st_u32(q + 8, (u32)(valid + 1));
-            }
-        }
+        ref_post_mesg(pp_ld_u32(0x80036738u), pp_ld_u32(0x8003673Cu));
     }
     memset(r, 0, sizeof *r);
     return 1;
@@ -1137,7 +1153,7 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
     for (int i = 0; i < g_ncases; i++) {
         DCase *c = &g_cases[i];
         int isdup = 0;
-        for (int j = 0; j < i; j++) if (g_cases[j].hash == c->hash) { isdup = 1; break; }
+        for (int j = 0; j < i; j++) if (g_cases[j].xhash == c->xhash) { isdup = 1; break; }
         if (isdup) continue;
         if (maxcases && ran >= maxcases) break;
         ran++;
@@ -1239,7 +1255,7 @@ int main(int argc, char **argv)
     for (int i = 0; i < g_ncases; i++) {
         DCase *c = &g_cases[i];
         int isdup = 0;
-        for (int j = 0; j < i; j++) if (g_cases[j].hash == c->hash) { isdup = 1; break; }
+        for (int j = 0; j < i; j++) if (g_cases[j].xhash == c->xhash) { isdup = 1; break; }
         if (isdup) { dup++; continue; }
         if (skip) { char h[24]; snprintf(h, sizeof h, "%016llx", (unsigned long long)c->hash); if (strstr(skip, h)) { nskip++; continue; } }
         if (maxcases && ran >= maxcases) break;
