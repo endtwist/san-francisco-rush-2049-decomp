@@ -8904,7 +8904,7 @@ struct BombSlots {
     s32 count;
 };
 
-/* PickSlots: 256 bytes native, 128 bytes N64, heap allocation of 128 bytes */
+/* PickSlots: 256 bytes native, 128 bytes N64, heap allocation of 128 bytes; battle_pickup_setup allocates pick_tab.count * 8 bytes and makes it with nat_obj_new_bytes, so the record holds count slots */
 struct PickSlots {
     PickSlot slot[16];
 };
