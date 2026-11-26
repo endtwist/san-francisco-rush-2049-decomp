@@ -125,7 +125,9 @@ void gcb_audio_set_gain(float g) { gc_audio_set_gain(g); }
 int  gcb_audio_buffered(void) { return gc_audio_buffered(); }
 unsigned gcb_audio_underruns(void) { return gc_audio_underruns(); }
 unsigned gcb_audio_dropped(void) { return gc_audio_dropped(); }
-long gcb_audio_tasks(void) { return g_audio_tasks; }
+unsigned nat_audio_task_total(void);   /* native/nat_platform.h: the tasks the engine handed to the platform layer */
+/* the audio tasks the mixer got: the scheduler path (an RSP task, the reference build) and the native hand-off (nat_audio_task_submit) */
+long gcb_audio_tasks(void) { return g_audio_tasks + (long)nat_audio_task_total(); }
 static void count_task(u32 data, u32 nsfd) { (void)data; (void)nsfd; g_audio_tasks++; }
 static int g_res_mapped;           /* cartridge ranges served from <resources>/data */
 
