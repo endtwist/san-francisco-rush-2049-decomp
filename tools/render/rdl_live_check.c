@@ -119,7 +119,7 @@ int rdl_live_check(const uint8_t *dump, int task, int verbose, RdlLiveReport *re
     /* pre-frame state the frame's own steps changed (begin toggles the 2D
      * index, end toggles the frame index) */
     ST(frameidx, (s8)t);
-    ST(arr_8012E690, 4, x, u ^ 1);
+    ST(steady_cam_pos, 4, x, u ^ 1);
     ST(gfx2p, 0);
     /* poison what the frame writes, so an unwritten byte cannot match */
     memset(gc_rdram + (base & 0x7FFFFFu), 0xA5, DL_OFFSET + ds + 64);

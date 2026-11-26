@@ -27,8 +27,8 @@
 #define ST_4(o, i, f, v) _Generic(((o##_t *)0)->f, u8: pp_st_u8, s8: pp_st_s8, u16: pp_st_u16, s16: pp_st_s16, u32: pp_st_u32, s32: pp_st_s32, u64: pp_st_u64, s64: pp_st_s64, f32: pp_st_f32, f64: pp_st_f64)(PP_AT(o, i, f), (v))
 #define ST_5(o, i, f, j, v) _Generic(((o##_t *)0)->f[0], u8: pp_st_u8, s8: pp_st_s8, u16: pp_st_u16, s16: pp_st_s16, u32: pp_st_u32, s32: pp_st_s32, u64: pp_st_u64, s64: pp_st_s64, f32: pp_st_f32, f64: pp_st_f64)(PP_AT2(o, i, f, j), (v))
 /* LD(race.mode)  LD(cars, i, step_dt)  LD(table, i, row, j)    ST(race.mode, v)  ST(cars, i, step_dt, v)  ST(table, i, row, j, v) */
-#define LD(...) PP_SEL(__VA_ARGS__, LD_BAD, LD_4, LD_3, LD_BAD, LD_1)(__VA_ARGS__)
-#define ST(...) PP_SEL(__VA_ARGS__, ST_5, ST_4, ST_BAD, ST_2, ST_BAD)(__VA_ARGS__)
+#define LD(...) PP_SEL(__VA_ARGS__, LD_WRONG_ARGS, LD_4, LD_3, LD_WRONG_ARGS, LD_1)(__VA_ARGS__)
+#define ST(...) PP_SEL(__VA_ARGS__, ST_5, ST_4, ST_WRONG_ARGS, ST_2, ST_WRONG_ARGS)(__VA_ARGS__)
 
 #define g_osRomBase (*(u32 *)0x80000308u)
 #define g_osResetType (*(u32 *)0x8000030Cu)
@@ -306,12 +306,12 @@ typedef struct {
     s32 priority;  /* +0x0 */
     u32 queue;  /* +0x4 */
     u32 tlnext;  /* +0x8 */
-} os_thread_800354F0_t;
-_Static_assert(sizeof(os_thread_800354F0_t) == 0xC, "os_thread_800354F0_t size");
-_Static_assert(offsetof(os_thread_800354F0_t, priority) == 0x0, "os_thread_800354F0_t.priority");
-_Static_assert(offsetof(os_thread_800354F0_t, queue) == 0x4, "os_thread_800354F0_t.queue");
-_Static_assert(offsetof(os_thread_800354F0_t, tlnext) == 0x8, "os_thread_800354F0_t.tlnext");
-#define os_thread_800354F0 (*(os_thread_800354F0_t *)0x800354F4u)
+} vi_mgr_thread_t;
+_Static_assert(sizeof(vi_mgr_thread_t) == 0xC, "vi_mgr_thread_t size");
+_Static_assert(offsetof(vi_mgr_thread_t, priority) == 0x0, "vi_mgr_thread_t.priority");
+_Static_assert(offsetof(vi_mgr_thread_t, queue) == 0x4, "vi_mgr_thread_t.queue");
+_Static_assert(offsetof(vi_mgr_thread_t, tlnext) == 0x8, "vi_mgr_thread_t.tlnext");
+#define vi_mgr_thread (*(vi_mgr_thread_t *)0x800354F4u)
 
 #define gCurrentFramebuffer (*(u16 *)0x80035500u)
 #define gFramebufferIndex (*(s32 *)0x80035504u)
@@ -323,14 +323,14 @@ typedef struct {
     s32 first;  /* +0x8 */
     s32 msg_count;  /* +0xC */
     u32 msg;  /* +0x10 */
-} msg_queue_800366A0_t;
-_Static_assert(sizeof(msg_queue_800366A0_t) == 0x14, "msg_queue_800366A0_t size");
-_Static_assert(offsetof(msg_queue_800366A0_t, fullqueue) == 0x0, "msg_queue_800366A0_t.fullqueue");
-_Static_assert(offsetof(msg_queue_800366A0_t, valid_count) == 0x4, "msg_queue_800366A0_t.valid_count");
-_Static_assert(offsetof(msg_queue_800366A0_t, first) == 0x8, "msg_queue_800366A0_t.first");
-_Static_assert(offsetof(msg_queue_800366A0_t, msg_count) == 0xC, "msg_queue_800366A0_t.msg_count");
-_Static_assert(offsetof(msg_queue_800366A0_t, msg) == 0x10, "msg_queue_800366A0_t.msg");
-#define msg_queue_800366A0 (*(msg_queue_800366A0_t *)0x800366A4u)
+} vi_mgr_event_queue_t;
+_Static_assert(sizeof(vi_mgr_event_queue_t) == 0x14, "vi_mgr_event_queue_t size");
+_Static_assert(offsetof(vi_mgr_event_queue_t, fullqueue) == 0x0, "vi_mgr_event_queue_t.fullqueue");
+_Static_assert(offsetof(vi_mgr_event_queue_t, valid_count) == 0x4, "vi_mgr_event_queue_t.valid_count");
+_Static_assert(offsetof(vi_mgr_event_queue_t, first) == 0x8, "vi_mgr_event_queue_t.first");
+_Static_assert(offsetof(vi_mgr_event_queue_t, msg_count) == 0xC, "vi_mgr_event_queue_t.msg_count");
+_Static_assert(offsetof(vi_mgr_event_queue_t, msg) == 0x10, "vi_mgr_event_queue_t.msg");
+#define vi_mgr_event_queue (*(vi_mgr_event_queue_t *)0x800366A4u)
 
 #define gViMgrEventDP (*(u16 *)0x800366D0u)
 #define gViMgrEventSP (*(u16 *)0x800366E8u)
@@ -355,14 +355,14 @@ typedef struct {
     s32 first;  /* +0x8 */
     s32 msg_count;  /* +0xC */
     u32 msg;  /* +0x10 */
-} msg_queue_80037A80_t;
-_Static_assert(sizeof(msg_queue_80037A80_t) == 0x14, "msg_queue_80037A80_t size");
-_Static_assert(offsetof(msg_queue_80037A80_t, fullqueue) == 0x0, "msg_queue_80037A80_t.fullqueue");
-_Static_assert(offsetof(msg_queue_80037A80_t, valid_count) == 0x4, "msg_queue_80037A80_t.valid_count");
-_Static_assert(offsetof(msg_queue_80037A80_t, first) == 0x8, "msg_queue_80037A80_t.first");
-_Static_assert(offsetof(msg_queue_80037A80_t, msg_count) == 0xC, "msg_queue_80037A80_t.msg_count");
-_Static_assert(offsetof(msg_queue_80037A80_t, msg) == 0x10, "msg_queue_80037A80_t.msg");
-#define msg_queue_80037A80 (*(msg_queue_80037A80_t *)0x80037A84u)
+} pi_cmd_queue_t;
+_Static_assert(sizeof(pi_cmd_queue_t) == 0x14, "pi_cmd_queue_t size");
+_Static_assert(offsetof(pi_cmd_queue_t, fullqueue) == 0x0, "pi_cmd_queue_t.fullqueue");
+_Static_assert(offsetof(pi_cmd_queue_t, valid_count) == 0x4, "pi_cmd_queue_t.valid_count");
+_Static_assert(offsetof(pi_cmd_queue_t, first) == 0x8, "pi_cmd_queue_t.first");
+_Static_assert(offsetof(pi_cmd_queue_t, msg_count) == 0xC, "pi_cmd_queue_t.msg_count");
+_Static_assert(offsetof(pi_cmd_queue_t, msg) == 0x10, "pi_cmd_queue_t.msg");
+#define pi_cmd_queue (*(pi_cmd_queue_t *)0x80037A84u)
 
 typedef struct {
     u8 _pad00[0x2];
@@ -381,12 +381,12 @@ typedef struct {
     s32 valid_count;  /* +0x8 */
     u8 _pad0C[0x4];
     s32 msg_count;  /* +0x10 */
-} msg_queue_80037AB0_t;
-_Static_assert(sizeof(msg_queue_80037AB0_t) == 0x14, "msg_queue_80037AB0_t size");
-_Static_assert(offsetof(msg_queue_80037AB0_t, mtqueue) == 0x0, "msg_queue_80037AB0_t.mtqueue");
-_Static_assert(offsetof(msg_queue_80037AB0_t, valid_count) == 0x8, "msg_queue_80037AB0_t.valid_count");
-_Static_assert(offsetof(msg_queue_80037AB0_t, msg_count) == 0x10, "msg_queue_80037AB0_t.msg_count");
-#define msg_queue_80037AB0 (*(msg_queue_80037AB0_t *)0x80037AB0u)
+} pi_access_queue_t;
+_Static_assert(sizeof(pi_access_queue_t) == 0x14, "pi_access_queue_t size");
+_Static_assert(offsetof(pi_access_queue_t, mtqueue) == 0x0, "pi_access_queue_t.mtqueue");
+_Static_assert(offsetof(pi_access_queue_t, valid_count) == 0x8, "pi_access_queue_t.valid_count");
+_Static_assert(offsetof(pi_access_queue_t, msg_count) == 0x10, "pi_access_queue_t.msg_count");
+#define pi_access_queue (*(pi_access_queue_t *)0x80037AB0u)
 
 #define lastcmd (*(u8 *)0x80037AE0u)
 #define maxcont (*(u8 *)0x80037AE1u)
@@ -407,12 +407,12 @@ typedef struct {
     u32 destination;  /* +0x0 */
     u32 source;  /* +0x4 */
     u32 size;  /* +0x8 */
-} arr_80037FA8_t;
-_Static_assert(sizeof(arr_80037FA8_t) == 0xC, "arr_80037FA8_t size");
-_Static_assert(offsetof(arr_80037FA8_t, destination) == 0x0, "arr_80037FA8_t.destination");
-_Static_assert(offsetof(arr_80037FA8_t, source) == 0x4, "arr_80037FA8_t.source");
-_Static_assert(offsetof(arr_80037FA8_t, size) == 0x8, "arr_80037FA8_t.size");
-#define arr_80037FA8_base 0x80037FA8u
+} copy_table_t;
+_Static_assert(sizeof(copy_table_t) == 0xC, "copy_table_t size");
+_Static_assert(offsetof(copy_table_t, destination) == 0x0, "copy_table_t.destination");
+_Static_assert(offsetof(copy_table_t, source) == 0x4, "copy_table_t.source");
+_Static_assert(offsetof(copy_table_t, size) == 0x8, "copy_table_t.size");
+#define copy_table_base 0x80037FA8u
 
 #define nrec (*(u16 *)0x80038028u)
 #define g_recs (*(u32 *)0x8003802Cu)
@@ -428,7 +428,7 @@ _Static_assert(offsetof(ai_buffers_t, ptr) == 0x0, "ai_buffers_t.ptr");
 #define g_active (*(u32 *)0x80038344u)
 #define g_freel (*(u32 *)0x80038348u)
 #define g_tail (*(u32 *)0x80038354u)
-#define head_038358 (*(u32 *)0x80038358u)
+#define sample_cache_newest (*(u32 *)0x80038358u)
 typedef struct {
     s16 count;  /* +0x0 */
 } snd_group_stack_t;
@@ -463,23 +463,23 @@ typedef struct {
     u32 base;  /* +0x4 */
     u16 count;  /* +0x8 */
     u8 _pad0A[0x2];
-} arr_800385A8_t;
-_Static_assert(sizeof(arr_800385A8_t) == 0xC, "arr_800385A8_t size");
-_Static_assert(offsetof(arr_800385A8_t, records) == 0x0, "arr_800385A8_t.records");
-_Static_assert(offsetof(arr_800385A8_t, base) == 0x4, "arr_800385A8_t.base");
-_Static_assert(offsetof(arr_800385A8_t, count) == 0x8, "arr_800385A8_t.count");
-#define arr_800385A8_base 0x800385A8u
+} sample_dir_table_t;
+_Static_assert(sizeof(sample_dir_table_t) == 0xC, "sample_dir_table_t size");
+_Static_assert(offsetof(sample_dir_table_t, records) == 0x0, "sample_dir_table_t.records");
+_Static_assert(offsetof(sample_dir_table_t, base) == 0x4, "sample_dir_table_t.base");
+_Static_assert(offsetof(sample_dir_table_t, count) == 0x8, "sample_dir_table_t.count");
+#define sample_dir_table_base 0x800385A8u
 
 typedef struct {
     u32 payload;  /* +0x0 */
     u16 id;  /* +0x4 */
     u16 references;  /* +0x6 */
-} arr_80038610_t;
-_Static_assert(sizeof(arr_80038610_t) == 0x8, "arr_80038610_t size");
-_Static_assert(offsetof(arr_80038610_t, payload) == 0x0, "arr_80038610_t.payload");
-_Static_assert(offsetof(arr_80038610_t, id) == 0x4, "arr_80038610_t.id");
-_Static_assert(offsetof(arr_80038610_t, references) == 0x6, "arr_80038610_t.references");
-#define arr_80038610_base 0x80038610u
+} curve_table_t;
+_Static_assert(sizeof(curve_table_t) == 0x8, "curve_table_t size");
+_Static_assert(offsetof(curve_table_t, payload) == 0x0, "curve_table_t.payload");
+_Static_assert(offsetof(curve_table_t, id) == 0x4, "curve_table_t.id");
+_Static_assert(offsetof(curve_table_t, references) == 0x6, "curve_table_t.references");
+#define curve_table_base 0x80038610u
 
 #define lastch (*(s32 *)0x8003C4C0u)
 #define icache_ch (*(s32 *)0x8003C4D0u)
@@ -488,12 +488,12 @@ typedef struct {
     u32 payload;  /* +0x0 */
     u16 id;  /* +0x4 */
     u16 references;  /* +0x6 */
-} arr_8003C618_t;
-_Static_assert(sizeof(arr_8003C618_t) == 0x8, "arr_8003C618_t size");
-_Static_assert(offsetof(arr_8003C618_t, payload) == 0x0, "arr_8003C618_t.payload");
-_Static_assert(offsetof(arr_8003C618_t, id) == 0x4, "arr_8003C618_t.id");
-_Static_assert(offsetof(arr_8003C618_t, references) == 0x6, "arr_8003C618_t.references");
-#define arr_8003C618_base 0x8003C618u
+} keymap_table_t;
+_Static_assert(sizeof(keymap_table_t) == 0x8, "keymap_table_t size");
+_Static_assert(offsetof(keymap_table_t, payload) == 0x0, "keymap_table_t.payload");
+_Static_assert(offsetof(keymap_table_t, id) == 0x4, "keymap_table_t.id");
+_Static_assert(offsetof(keymap_table_t, references) == 0x6, "keymap_table_t.references");
+#define keymap_table_base 0x8003C618u
 
 typedef struct {
     u32 payload;  /* +0x0 */
@@ -501,44 +501,44 @@ typedef struct {
     u16 parameter;  /* +0x6 */
     u16 references;  /* +0x8 */
     u8 _pad0A[0x2];
-} arr_8003CE20_t;
-_Static_assert(sizeof(arr_8003CE20_t) == 0xC, "arr_8003CE20_t size");
-_Static_assert(offsetof(arr_8003CE20_t, payload) == 0x0, "arr_8003CE20_t.payload");
-_Static_assert(offsetof(arr_8003CE20_t, id) == 0x4, "arr_8003CE20_t.id");
-_Static_assert(offsetof(arr_8003CE20_t, parameter) == 0x6, "arr_8003CE20_t.parameter");
-_Static_assert(offsetof(arr_8003CE20_t, references) == 0x8, "arr_8003CE20_t.references");
-#define arr_8003CE20_base 0x8003CE20u
+} layer_table_t;
+_Static_assert(sizeof(layer_table_t) == 0xC, "layer_table_t size");
+_Static_assert(offsetof(layer_table_t, payload) == 0x0, "layer_table_t.payload");
+_Static_assert(offsetof(layer_table_t, id) == 0x4, "layer_table_t.id");
+_Static_assert(offsetof(layer_table_t, parameter) == 0x6, "layer_table_t.parameter");
+_Static_assert(offsetof(layer_table_t, references) == 0x8, "layer_table_t.references");
+#define layer_table_base 0x8003CE20u
 
 typedef struct {
     u16 count;  /* +0x0 */
     u16 first;  /* +0x2 */
-} arr_8003DA28_t;
-_Static_assert(sizeof(arr_8003DA28_t) == 0x4, "arr_8003DA28_t size");
-_Static_assert(offsetof(arr_8003DA28_t, count) == 0x0, "arr_8003DA28_t.count");
-_Static_assert(offsetof(arr_8003DA28_t, first) == 0x2, "arr_8003DA28_t.first");
-#define arr_8003DA28_base 0x8003DA28u
+} macro_ranges_t;
+_Static_assert(sizeof(macro_ranges_t) == 0x4, "macro_ranges_t size");
+_Static_assert(offsetof(macro_ranges_t, count) == 0x0, "macro_ranges_t.count");
+_Static_assert(offsetof(macro_ranges_t, first) == 0x2, "macro_ranges_t.first");
+#define macro_ranges_base 0x8003DA28u
 
 typedef struct {
     u32 payload;  /* +0x0 */
     u16 id;  /* +0x4 */
     u16 references;  /* +0x6 */
-} arr_8003E228_t;
-_Static_assert(sizeof(arr_8003E228_t) == 0x8, "arr_8003E228_t size");
-_Static_assert(offsetof(arr_8003E228_t, payload) == 0x0, "arr_8003E228_t.payload");
-_Static_assert(offsetof(arr_8003E228_t, id) == 0x4, "arr_8003E228_t.id");
-_Static_assert(offsetof(arr_8003E228_t, references) == 0x6, "arr_8003E228_t.references");
-#define arr_8003E228_base 0x8003E228u
+} macro_table_t;
+_Static_assert(sizeof(macro_table_t) == 0x8, "macro_table_t size");
+_Static_assert(offsetof(macro_table_t, payload) == 0x0, "macro_table_t.payload");
+_Static_assert(offsetof(macro_table_t, id) == 0x4, "macro_table_t.id");
+_Static_assert(offsetof(macro_table_t, references) == 0x6, "macro_table_t.references");
+#define macro_table_base 0x8003E228u
 
 typedef struct {
     u16 id;  /* +0x0 */
     u16 count;  /* +0x2 */
     u32 descriptors;  /* +0x4 */
-} arr_80042230_t;
-_Static_assert(sizeof(arr_80042230_t) == 0x8, "arr_80042230_t size");
-_Static_assert(offsetof(arr_80042230_t, id) == 0x0, "arr_80042230_t.id");
-_Static_assert(offsetof(arr_80042230_t, count) == 0x2, "arr_80042230_t.count");
-_Static_assert(offsetof(arr_80042230_t, descriptors) == 0x4, "arr_80042230_t.descriptors");
-#define arr_80042230_base 0x80042230u
+} fx_group_table_t;
+_Static_assert(sizeof(fx_group_table_t) == 0x8, "fx_group_table_t size");
+_Static_assert(offsetof(fx_group_table_t, id) == 0x0, "fx_group_table_t.id");
+_Static_assert(offsetof(fx_group_table_t, count) == 0x2, "fx_group_table_t.count");
+_Static_assert(offsetof(fx_group_table_t, descriptors) == 0x4, "fx_group_table_t.descriptors");
+#define fx_group_table_base 0x80042230u
 
 typedef struct {
     u32 macro_result;  /* +0x0 */
@@ -557,10 +557,10 @@ typedef struct {
     u8 _pad00[0x4];
     u32 previous;  /* +0x4 */
     u8 _pad08[0x10];
-} arr_800426B0_t;
-_Static_assert(sizeof(arr_800426B0_t) == 0x18, "arr_800426B0_t size");
-_Static_assert(offsetof(arr_800426B0_t, previous) == 0x4, "arr_800426B0_t.previous");
-#define arr_800426B0_base 0x800426B0u
+} seq_nodes_t;
+_Static_assert(sizeof(seq_nodes_t) == 0x18, "seq_nodes_t size");
+_Static_assert(offsetof(seq_nodes_t, previous) == 0x4, "seq_nodes_t.previous");
+#define seq_nodes_base 0x800426B0u
 
 typedef struct {
     u32 note_free_list;  /* +0x0 */
@@ -610,30 +610,30 @@ typedef struct {
     u8 _padFEE[0x2];
     u32 pendingFF0;  /* +0xFF0 */
     u8 _padFF4[0x4];
-} arr_80043EB8_t;
-_Static_assert(sizeof(arr_80043EB8_t) == 0xFF8, "arr_80043EB8_t size");
-_Static_assert(offsetof(arr_80043EB8_t, identifier) == 0x0, "arr_80043EB8_t.identifier");
-_Static_assert(offsetof(arr_80043EB8_t, bank_a) == 0x4, "arr_80043EB8_t.bank_a");
-_Static_assert(offsetof(arr_80043EB8_t, bank_b) == 0x88, "arr_80043EB8_t.bank_b");
-_Static_assert(offsetof(arr_80043EB8_t, data) == 0x10C, "arr_80043EB8_t.data");
-_Static_assert(offsetof(arr_80043EB8_t, enabled) == 0x110, "arr_80043EB8_t.enabled");
-_Static_assert(offsetof(arr_80043EB8_t, second114) == 0x114, "arr_80043EB8_t.second114");
-_Static_assert(offsetof(arr_80043EB8_t, tempo) == 0x124, "arr_80043EB8_t.tempo");
-_Static_assert(offsetof(arr_80043EB8_t, master) == 0xF68, "arr_80043EB8_t.master");
-_Static_assert(offsetof(arr_80043EB8_t, active) == 0xF78, "arr_80043EB8_t.active");
-_Static_assert(offsetof(arr_80043EB8_t, pending) == 0xF7C, "arr_80043EB8_t.pending");
-_Static_assert(offsetof(arr_80043EB8_t, activeFC0) == 0xFC0, "arr_80043EB8_t.activeFC0");
-_Static_assert(offsetof(arr_80043EB8_t, inactiveFC1) == 0xFC1, "arr_80043EB8_t.inactiveFC1");
-_Static_assert(offsetof(arr_80043EB8_t, speed) == 0xFC2, "arr_80043EB8_t.speed");
-_Static_assert(offsetof(arr_80043EB8_t, channelFC4) == 0xFC4, "arr_80043EB8_t.channelFC4");
-_Static_assert(offsetof(arr_80043EB8_t, state) == 0xFC5, "arr_80043EB8_t.state");
-_Static_assert(offsetof(arr_80043EB8_t, counter) == 0xFC6, "arr_80043EB8_t.counter");
-_Static_assert(offsetof(arr_80043EB8_t, valueFE0) == 0xFE0, "arr_80043EB8_t.valueFE0");
-_Static_assert(offsetof(arr_80043EB8_t, firstFE4) == 0xFE4, "arr_80043EB8_t.firstFE4");
-_Static_assert(offsetof(arr_80043EB8_t, secondFE8) == 0xFE8, "arr_80043EB8_t.secondFE8");
-_Static_assert(offsetof(arr_80043EB8_t, valueFEC) == 0xFEC, "arr_80043EB8_t.valueFEC");
-_Static_assert(offsetof(arr_80043EB8_t, pendingFF0) == 0xFF0, "arr_80043EB8_t.pendingFF0");
-#define arr_80043EB8_base 0x80043EB8u
+} seq_contexts_t;
+_Static_assert(sizeof(seq_contexts_t) == 0xFF8, "seq_contexts_t size");
+_Static_assert(offsetof(seq_contexts_t, identifier) == 0x0, "seq_contexts_t.identifier");
+_Static_assert(offsetof(seq_contexts_t, bank_a) == 0x4, "seq_contexts_t.bank_a");
+_Static_assert(offsetof(seq_contexts_t, bank_b) == 0x88, "seq_contexts_t.bank_b");
+_Static_assert(offsetof(seq_contexts_t, data) == 0x10C, "seq_contexts_t.data");
+_Static_assert(offsetof(seq_contexts_t, enabled) == 0x110, "seq_contexts_t.enabled");
+_Static_assert(offsetof(seq_contexts_t, second114) == 0x114, "seq_contexts_t.second114");
+_Static_assert(offsetof(seq_contexts_t, tempo) == 0x124, "seq_contexts_t.tempo");
+_Static_assert(offsetof(seq_contexts_t, master) == 0xF68, "seq_contexts_t.master");
+_Static_assert(offsetof(seq_contexts_t, active) == 0xF78, "seq_contexts_t.active");
+_Static_assert(offsetof(seq_contexts_t, pending) == 0xF7C, "seq_contexts_t.pending");
+_Static_assert(offsetof(seq_contexts_t, activeFC0) == 0xFC0, "seq_contexts_t.activeFC0");
+_Static_assert(offsetof(seq_contexts_t, inactiveFC1) == 0xFC1, "seq_contexts_t.inactiveFC1");
+_Static_assert(offsetof(seq_contexts_t, speed) == 0xFC2, "seq_contexts_t.speed");
+_Static_assert(offsetof(seq_contexts_t, channelFC4) == 0xFC4, "seq_contexts_t.channelFC4");
+_Static_assert(offsetof(seq_contexts_t, state) == 0xFC5, "seq_contexts_t.state");
+_Static_assert(offsetof(seq_contexts_t, counter) == 0xFC6, "seq_contexts_t.counter");
+_Static_assert(offsetof(seq_contexts_t, valueFE0) == 0xFE0, "seq_contexts_t.valueFE0");
+_Static_assert(offsetof(seq_contexts_t, firstFE4) == 0xFE4, "seq_contexts_t.firstFE4");
+_Static_assert(offsetof(seq_contexts_t, secondFE8) == 0xFE8, "seq_contexts_t.secondFE8");
+_Static_assert(offsetof(seq_contexts_t, valueFEC) == 0xFEC, "seq_contexts_t.valueFEC");
+_Static_assert(offsetof(seq_contexts_t, pendingFF0) == 0xFF0, "seq_contexts_t.pendingFF0");
+#define seq_contexts_base 0x80043EB8u
 
 #define synth_frame_ticks (*(u32 *)0x8004BE90u)
 typedef struct {
@@ -659,10 +659,10 @@ _Static_assert(offsetof(voice_pool_t, sequenced_in_use) == 0x462F, "voice_pool_t
 
 typedef struct {
     s16 word;  /* +0x0 */
-} arr_8004BE98_t;
-_Static_assert(sizeof(arr_8004BE98_t) == 0x2, "arr_8004BE98_t size");
-_Static_assert(offsetof(arr_8004BE98_t, word) == 0x0, "arr_8004BE98_t.word");
-#define arr_8004BE98_base 0x8004BE98u
+} synth_global_variables_t;
+_Static_assert(sizeof(synth_global_variables_t) == 0x2, "synth_global_variables_t size");
+_Static_assert(offsetof(synth_global_variables_t, word) == 0x0, "synth_global_variables_t.word");
+#define synth_global_variables_base 0x8004BE98u
 
 typedef struct {
     u32 command00;  /* +0x0 */
@@ -718,47 +718,47 @@ typedef struct {
     s8 cents;  /* +0xC0 */
     u8 original_key;  /* +0xC1 */
     u8 _padC2[0xDE];
-} arr_8004BEB8_t;
-_Static_assert(sizeof(arr_8004BEB8_t) == 0x1A0, "arr_8004BEB8_t size");
-_Static_assert(offsetof(arr_8004BEB8_t, command00) == 0x0, "arr_8004BEB8_t.command00");
-_Static_assert(offsetof(arr_8004BEB8_t, current04) == 0x4, "arr_8004BEB8_t.current04");
-_Static_assert(offsetof(arr_8004BEB8_t, saved08) == 0x8, "arr_8004BEB8_t.saved08");
-_Static_assert(offsetof(arr_8004BEB8_t, next_identifier) == 0x10, "arr_8004BEB8_t.next_identifier");
-_Static_assert(offsetof(arr_8004BEB8_t, parent_identifier) == 0x14, "arr_8004BEB8_t.parent_identifier");
-_Static_assert(offsetof(arr_8004BEB8_t, entry18) == 0x18, "arr_8004BEB8_t.entry18");
-_Static_assert(offsetof(arr_8004BEB8_t, age28) == 0x28, "arr_8004BEB8_t.age28");
-_Static_assert(offsetof(arr_8004BEB8_t, ageSpeed2C) == 0x2C, "arr_8004BEB8_t.ageSpeed2C");
-_Static_assert(offsetof(arr_8004BEB8_t, channel2E) == 0x2E, "arr_8004BEB8_t.channel2E");
-_Static_assert(offsetof(arr_8004BEB8_t, volume30) == 0x30, "arr_8004BEB8_t.volume30");
-_Static_assert(offsetof(arr_8004BEB8_t, panning38) == 0x38, "arr_8004BEB8_t.panning38");
-_Static_assert(offsetof(arr_8004BEB8_t, words40) == 0x40, "arr_8004BEB8_t.words40");
-_Static_assert(offsetof(arr_8004BEB8_t, status49) == 0x49, "arr_8004BEB8_t.status49");
-_Static_assert(offsetof(arr_8004BEB8_t, channel) == 0x4A, "arr_8004BEB8_t.channel");
-_Static_assert(offsetof(arr_8004BEB8_t, set) == 0x4B, "arr_8004BEB8_t.set");
-_Static_assert(offsetof(arr_8004BEB8_t, external4C) == 0x4C, "arr_8004BEB8_t.external4C");
-_Static_assert(offsetof(arr_8004BEB8_t, base_key) == 0x4E, "arr_8004BEB8_t.base_key");
-_Static_assert(offsetof(arr_8004BEB8_t, key) == 0x50, "arr_8004BEB8_t.key");
-_Static_assert(offsetof(arr_8004BEB8_t, volume52) == 0x52, "arr_8004BEB8_t.volume52");
-_Static_assert(offsetof(arr_8004BEB8_t, panning53) == 0x53, "arr_8004BEB8_t.panning53");
-_Static_assert(offsetof(arr_8004BEB8_t, channel54) == 0x54, "arr_8004BEB8_t.channel54");
-_Static_assert(offsetof(arr_8004BEB8_t, channel55) == 0x55, "arr_8004BEB8_t.channel55");
-_Static_assert(offsetof(arr_8004BEB8_t, section56) == 0x56, "arr_8004BEB8_t.section56");
-_Static_assert(offsetof(arr_8004BEB8_t, identifier) == 0x60, "arr_8004BEB8_t.identifier");
-_Static_assert(offsetof(arr_8004BEB8_t, macro64) == 0x64, "arr_8004BEB8_t.macro64");
-_Static_assert(offsetof(arr_8004BEB8_t, loop68) == 0x68, "arr_8004BEB8_t.loop68");
-_Static_assert(offsetof(arr_8004BEB8_t, glide) == 0x8C, "arr_8004BEB8_t.glide");
-_Static_assert(offsetof(arr_8004BEB8_t, pitch) == 0x94, "arr_8004BEB8_t.pitch");
-_Static_assert(offsetof(arr_8004BEB8_t, state98) == 0x98, "arr_8004BEB8_t.state98");
-_Static_assert(offsetof(arr_8004BEB8_t, depth99) == 0x99, "arr_8004BEB8_t.depth99");
-_Static_assert(offsetof(arr_8004BEB8_t, flag9A) == 0x9A, "arr_8004BEB8_t.flag9A");
-_Static_assert(offsetof(arr_8004BEB8_t, deadline9C) == 0x9C, "arr_8004BEB8_t.deadline9C");
-_Static_assert(offsetof(arr_8004BEB8_t, allocationBA) == 0xBA, "arr_8004BEB8_t.allocationBA");
-_Static_assert(offsetof(arr_8004BEB8_t, activeBD) == 0xBD, "arr_8004BEB8_t.activeBD");
-_Static_assert(offsetof(arr_8004BEB8_t, groupBE) == 0xBE, "arr_8004BEB8_t.groupBE");
-_Static_assert(offsetof(arr_8004BEB8_t, groupBF) == 0xBF, "arr_8004BEB8_t.groupBF");
-_Static_assert(offsetof(arr_8004BEB8_t, cents) == 0xC0, "arr_8004BEB8_t.cents");
-_Static_assert(offsetof(arr_8004BEB8_t, original_key) == 0xC1, "arr_8004BEB8_t.original_key");
-#define arr_8004BEB8_base 0x8004BEB8u
+} synth_voice_table_t;
+_Static_assert(sizeof(synth_voice_table_t) == 0x1A0, "synth_voice_table_t size");
+_Static_assert(offsetof(synth_voice_table_t, command00) == 0x0, "synth_voice_table_t.command00");
+_Static_assert(offsetof(synth_voice_table_t, current04) == 0x4, "synth_voice_table_t.current04");
+_Static_assert(offsetof(synth_voice_table_t, saved08) == 0x8, "synth_voice_table_t.saved08");
+_Static_assert(offsetof(synth_voice_table_t, next_identifier) == 0x10, "synth_voice_table_t.next_identifier");
+_Static_assert(offsetof(synth_voice_table_t, parent_identifier) == 0x14, "synth_voice_table_t.parent_identifier");
+_Static_assert(offsetof(synth_voice_table_t, entry18) == 0x18, "synth_voice_table_t.entry18");
+_Static_assert(offsetof(synth_voice_table_t, age28) == 0x28, "synth_voice_table_t.age28");
+_Static_assert(offsetof(synth_voice_table_t, ageSpeed2C) == 0x2C, "synth_voice_table_t.ageSpeed2C");
+_Static_assert(offsetof(synth_voice_table_t, channel2E) == 0x2E, "synth_voice_table_t.channel2E");
+_Static_assert(offsetof(synth_voice_table_t, volume30) == 0x30, "synth_voice_table_t.volume30");
+_Static_assert(offsetof(synth_voice_table_t, panning38) == 0x38, "synth_voice_table_t.panning38");
+_Static_assert(offsetof(synth_voice_table_t, words40) == 0x40, "synth_voice_table_t.words40");
+_Static_assert(offsetof(synth_voice_table_t, status49) == 0x49, "synth_voice_table_t.status49");
+_Static_assert(offsetof(synth_voice_table_t, channel) == 0x4A, "synth_voice_table_t.channel");
+_Static_assert(offsetof(synth_voice_table_t, set) == 0x4B, "synth_voice_table_t.set");
+_Static_assert(offsetof(synth_voice_table_t, external4C) == 0x4C, "synth_voice_table_t.external4C");
+_Static_assert(offsetof(synth_voice_table_t, base_key) == 0x4E, "synth_voice_table_t.base_key");
+_Static_assert(offsetof(synth_voice_table_t, key) == 0x50, "synth_voice_table_t.key");
+_Static_assert(offsetof(synth_voice_table_t, volume52) == 0x52, "synth_voice_table_t.volume52");
+_Static_assert(offsetof(synth_voice_table_t, panning53) == 0x53, "synth_voice_table_t.panning53");
+_Static_assert(offsetof(synth_voice_table_t, channel54) == 0x54, "synth_voice_table_t.channel54");
+_Static_assert(offsetof(synth_voice_table_t, channel55) == 0x55, "synth_voice_table_t.channel55");
+_Static_assert(offsetof(synth_voice_table_t, section56) == 0x56, "synth_voice_table_t.section56");
+_Static_assert(offsetof(synth_voice_table_t, identifier) == 0x60, "synth_voice_table_t.identifier");
+_Static_assert(offsetof(synth_voice_table_t, macro64) == 0x64, "synth_voice_table_t.macro64");
+_Static_assert(offsetof(synth_voice_table_t, loop68) == 0x68, "synth_voice_table_t.loop68");
+_Static_assert(offsetof(synth_voice_table_t, glide) == 0x8C, "synth_voice_table_t.glide");
+_Static_assert(offsetof(synth_voice_table_t, pitch) == 0x94, "synth_voice_table_t.pitch");
+_Static_assert(offsetof(synth_voice_table_t, state98) == 0x98, "synth_voice_table_t.state98");
+_Static_assert(offsetof(synth_voice_table_t, depth99) == 0x99, "synth_voice_table_t.depth99");
+_Static_assert(offsetof(synth_voice_table_t, flag9A) == 0x9A, "synth_voice_table_t.flag9A");
+_Static_assert(offsetof(synth_voice_table_t, deadline9C) == 0x9C, "synth_voice_table_t.deadline9C");
+_Static_assert(offsetof(synth_voice_table_t, allocationBA) == 0xBA, "synth_voice_table_t.allocationBA");
+_Static_assert(offsetof(synth_voice_table_t, activeBD) == 0xBD, "synth_voice_table_t.activeBD");
+_Static_assert(offsetof(synth_voice_table_t, groupBE) == 0xBE, "synth_voice_table_t.groupBE");
+_Static_assert(offsetof(synth_voice_table_t, groupBF) == 0xBF, "synth_voice_table_t.groupBF");
+_Static_assert(offsetof(synth_voice_table_t, cents) == 0xC0, "synth_voice_table_t.cents");
+_Static_assert(offsetof(synth_voice_table_t, original_key) == 0xC1, "synth_voice_table_t.original_key");
+#define synth_voice_table_base 0x8004BEB8u
 
 typedef struct {
     u8 _pad00[0x2F];
@@ -832,20 +832,20 @@ typedef struct {
     u32 pauseTarget;  /* +0x1C */
     u32 pauseDelta;  /* +0x20 */
     u32 pauseTime;  /* +0x24 */
-} arr_8004F300_t;
-_Static_assert(sizeof(arr_8004F300_t) == 0x28, "arr_8004F300_t size");
-_Static_assert(offsetof(arr_8004F300_t, volume) == 0x0, "arr_8004F300_t.volume");
-_Static_assert(offsetof(arr_8004F300_t, target) == 0x4, "arr_8004F300_t.target");
-_Static_assert(offsetof(arr_8004F300_t, delta) == 0x8, "arr_8004F300_t.delta");
-_Static_assert(offsetof(arr_8004F300_t, time) == 0xC, "arr_8004F300_t.time");
-_Static_assert(offsetof(arr_8004F300_t, seqId) == 0x10, "arr_8004F300_t.seqId");
-_Static_assert(offsetof(arr_8004F300_t, type) == 0x14, "arr_8004F300_t.type");
-_Static_assert(offsetof(arr_8004F300_t, seqMode) == 0x15, "arr_8004F300_t.seqMode");
-_Static_assert(offsetof(arr_8004F300_t, pauseVolume) == 0x18, "arr_8004F300_t.pauseVolume");
-_Static_assert(offsetof(arr_8004F300_t, pauseTarget) == 0x1C, "arr_8004F300_t.pauseTarget");
-_Static_assert(offsetof(arr_8004F300_t, pauseDelta) == 0x20, "arr_8004F300_t.pauseDelta");
-_Static_assert(offsetof(arr_8004F300_t, pauseTime) == 0x24, "arr_8004F300_t.pauseTime");
-#define arr_8004F300_base 0x8004F300u
+} synth_channels_t;
+_Static_assert(sizeof(synth_channels_t) == 0x28, "synth_channels_t size");
+_Static_assert(offsetof(synth_channels_t, volume) == 0x0, "synth_channels_t.volume");
+_Static_assert(offsetof(synth_channels_t, target) == 0x4, "synth_channels_t.target");
+_Static_assert(offsetof(synth_channels_t, delta) == 0x8, "synth_channels_t.delta");
+_Static_assert(offsetof(synth_channels_t, time) == 0xC, "synth_channels_t.time");
+_Static_assert(offsetof(synth_channels_t, seqId) == 0x10, "synth_channels_t.seqId");
+_Static_assert(offsetof(synth_channels_t, type) == 0x14, "synth_channels_t.type");
+_Static_assert(offsetof(synth_channels_t, seqMode) == 0x15, "synth_channels_t.seqMode");
+_Static_assert(offsetof(synth_channels_t, pauseVolume) == 0x18, "synth_channels_t.pauseVolume");
+_Static_assert(offsetof(synth_channels_t, pauseTarget) == 0x1C, "synth_channels_t.pauseTarget");
+_Static_assert(offsetof(synth_channels_t, pauseDelta) == 0x20, "synth_channels_t.pauseDelta");
+_Static_assert(offsetof(synth_channels_t, pauseTime) == 0x24, "synth_channels_t.pauseTime");
+#define synth_channels_base 0x8004F300u
 
 typedef struct {
     u32 rate;  /* +0x0 */
@@ -862,15 +862,15 @@ typedef struct {
     u32 samples;  /* +0xC */
     u32 position;  /* +0x10 */
     u32 context;  /* +0x14 */
-} arr_8004FA50_t;
-_Static_assert(sizeof(arr_8004FA50_t) == 0x18, "arr_8004FA50_t size");
-_Static_assert(offsetof(arr_8004FA50_t, mode) == 0x0, "arr_8004FA50_t.mode");
-_Static_assert(offsetof(arr_8004FA50_t, callback) == 0x4, "arr_8004FA50_t.callback");
-_Static_assert(offsetof(arr_8004FA50_t, buffer) == 0x8, "arr_8004FA50_t.buffer");
-_Static_assert(offsetof(arr_8004FA50_t, samples) == 0xC, "arr_8004FA50_t.samples");
-_Static_assert(offsetof(arr_8004FA50_t, position) == 0x10, "arr_8004FA50_t.position");
-_Static_assert(offsetof(arr_8004FA50_t, context) == 0x14, "arr_8004FA50_t.context");
-#define arr_8004FA50_base 0x8004FA50u
+} stream_slots_t;
+_Static_assert(sizeof(stream_slots_t) == 0x18, "stream_slots_t size");
+_Static_assert(offsetof(stream_slots_t, mode) == 0x0, "stream_slots_t.mode");
+_Static_assert(offsetof(stream_slots_t, callback) == 0x4, "stream_slots_t.callback");
+_Static_assert(offsetof(stream_slots_t, buffer) == 0x8, "stream_slots_t.buffer");
+_Static_assert(offsetof(stream_slots_t, samples) == 0xC, "stream_slots_t.samples");
+_Static_assert(offsetof(stream_slots_t, position) == 0x10, "stream_slots_t.position");
+_Static_assert(offsetof(stream_slots_t, context) == 0x14, "stream_slots_t.context");
+#define stream_slots_base 0x8004FA50u
 
 typedef struct {
     u32 emitter_list;  /* +0x0 */
@@ -893,12 +893,12 @@ typedef struct {
     u32 identifier;  /* +0x0 */
     u32 large;  /* +0x4 */
     u32 active;  /* +0x8 */
-} arr_8004FDA0_t;
-_Static_assert(sizeof(arr_8004FDA0_t) == 0xC, "arr_8004FDA0_t size");
-_Static_assert(offsetof(arr_8004FDA0_t, identifier) == 0x0, "arr_8004FDA0_t.identifier");
-_Static_assert(offsetof(arr_8004FDA0_t, large) == 0x4, "arr_8004FDA0_t.large");
-_Static_assert(offsetof(arr_8004FDA0_t, active) == 0x8, "arr_8004FDA0_t.active");
-#define arr_8004FDA0_base 0x8004FDA0u
+} s3d_groups_t;
+_Static_assert(sizeof(s3d_groups_t) == 0xC, "s3d_groups_t size");
+_Static_assert(offsetof(s3d_groups_t, identifier) == 0x0, "s3d_groups_t.identifier");
+_Static_assert(offsetof(s3d_groups_t, large) == 0x4, "s3d_groups_t.large");
+_Static_assert(offsetof(s3d_groups_t, active) == 0x8, "s3d_groups_t.active");
+#define s3d_groups_base 0x8004FDA0u
 
 typedef struct {
     u32 next;  /* +0x0 */
@@ -908,49 +908,49 @@ typedef struct {
     f32 third;  /* +0x10 */
     f32 fourth;  /* +0x14 */
     u32 object;  /* +0x18 */
-} arr_8004FF28_t;
-_Static_assert(sizeof(arr_8004FF28_t) == 0x1C, "arr_8004FF28_t size");
-_Static_assert(offsetof(arr_8004FF28_t, next) == 0x0, "arr_8004FF28_t.next");
-_Static_assert(offsetof(arr_8004FF28_t, distance) == 0x4, "arr_8004FF28_t.distance");
-_Static_assert(offsetof(arr_8004FF28_t, first) == 0x8, "arr_8004FF28_t.first");
-_Static_assert(offsetof(arr_8004FF28_t, second) == 0xC, "arr_8004FF28_t.second");
-_Static_assert(offsetof(arr_8004FF28_t, third) == 0x10, "arr_8004FF28_t.third");
-_Static_assert(offsetof(arr_8004FF28_t, fourth) == 0x14, "arr_8004FF28_t.fourth");
-_Static_assert(offsetof(arr_8004FF28_t, object) == 0x18, "arr_8004FF28_t.object");
-#define arr_8004FF28_base 0x8004FF28u
+} s3d_waiting_nodes_t;
+_Static_assert(sizeof(s3d_waiting_nodes_t) == 0x1C, "s3d_waiting_nodes_t size");
+_Static_assert(offsetof(s3d_waiting_nodes_t, next) == 0x0, "s3d_waiting_nodes_t.next");
+_Static_assert(offsetof(s3d_waiting_nodes_t, distance) == 0x4, "s3d_waiting_nodes_t.distance");
+_Static_assert(offsetof(s3d_waiting_nodes_t, first) == 0x8, "s3d_waiting_nodes_t.first");
+_Static_assert(offsetof(s3d_waiting_nodes_t, second) == 0xC, "s3d_waiting_nodes_t.second");
+_Static_assert(offsetof(s3d_waiting_nodes_t, third) == 0x10, "s3d_waiting_nodes_t.third");
+_Static_assert(offsetof(s3d_waiting_nodes_t, fourth) == 0x14, "s3d_waiting_nodes_t.fourth");
+_Static_assert(offsetof(s3d_waiting_nodes_t, object) == 0x18, "s3d_waiting_nodes_t.object");
+#define s3d_waiting_nodes_base 0x8004FF28u
 
 typedef struct {
     u32 next;  /* +0x0 */
     f32 distance;  /* +0x4 */
     u32 object;  /* +0x8 */
-} arr_800502B0_t;
-_Static_assert(sizeof(arr_800502B0_t) == 0xC, "arr_800502B0_t size");
-_Static_assert(offsetof(arr_800502B0_t, next) == 0x0, "arr_800502B0_t.next");
-_Static_assert(offsetof(arr_800502B0_t, distance) == 0x4, "arr_800502B0_t.distance");
-_Static_assert(offsetof(arr_800502B0_t, object) == 0x8, "arr_800502B0_t.object");
-#define arr_800502B0_base 0x800502B0u
+} s3d_running_nodes_t;
+_Static_assert(sizeof(s3d_running_nodes_t) == 0xC, "s3d_running_nodes_t size");
+_Static_assert(offsetof(s3d_running_nodes_t, next) == 0x0, "s3d_running_nodes_t.next");
+_Static_assert(offsetof(s3d_running_nodes_t, distance) == 0x4, "s3d_running_nodes_t.distance");
+_Static_assert(offsetof(s3d_running_nodes_t, object) == 0x8, "s3d_running_nodes_t.object");
+#define s3d_running_nodes_base 0x800502B0u
 
 typedef struct {
     u8 previous;  /* +0x0 */
     u8 next;  /* +0x1 */
     u16 active;  /* +0x2 */
-} arr_80050440_t;
-_Static_assert(sizeof(arr_80050440_t) == 0x4, "arr_80050440_t size");
-_Static_assert(offsetof(arr_80050440_t, previous) == 0x0, "arr_80050440_t.previous");
-_Static_assert(offsetof(arr_80050440_t, next) == 0x1, "arr_80050440_t.next");
-_Static_assert(offsetof(arr_80050440_t, active) == 0x2, "arr_80050440_t.active");
-#define arr_80050440_base 0x80050440u
+} voice_free_links_t;
+_Static_assert(sizeof(voice_free_links_t) == 0x4, "voice_free_links_t size");
+_Static_assert(offsetof(voice_free_links_t, previous) == 0x0, "voice_free_links_t.previous");
+_Static_assert(offsetof(voice_free_links_t, next) == 0x1, "voice_free_links_t.next");
+_Static_assert(offsetof(voice_free_links_t, active) == 0x2, "voice_free_links_t.active");
+#define voice_free_links_base 0x80050440u
 
 typedef struct {
     u8 previous;  /* +0x0 */
     u8 next;  /* +0x1 */
     u16 active;  /* +0x2 */
-} arr_800504C8_t;
-_Static_assert(sizeof(arr_800504C8_t) == 0x4, "arr_800504C8_t size");
-_Static_assert(offsetof(arr_800504C8_t, previous) == 0x0, "arr_800504C8_t.previous");
-_Static_assert(offsetof(arr_800504C8_t, next) == 0x1, "arr_800504C8_t.next");
-_Static_assert(offsetof(arr_800504C8_t, active) == 0x2, "arr_800504C8_t.active");
-#define arr_800504C8_base 0x800504C8u
+} voice_priority_links_t;
+_Static_assert(sizeof(voice_priority_links_t) == 0x4, "voice_priority_links_t size");
+_Static_assert(offsetof(voice_priority_links_t, previous) == 0x0, "voice_priority_links_t.previous");
+_Static_assert(offsetof(voice_priority_links_t, next) == 0x1, "voice_priority_links_t.next");
+_Static_assert(offsetof(voice_priority_links_t, active) == 0x2, "voice_priority_links_t.active");
+#define voice_priority_links_base 0x800504C8u
 
 typedef struct {
     u8 voice_index;  /* +0x0 */
@@ -962,11 +962,11 @@ _Static_assert(offsetof(voice_channel_head_t, voice_index) == 0x0, "voice_channe
 typedef struct {
     u16 next;  /* +0x0 */
     u16 previous;  /* +0x2 */
-} arr_80050648_t;
-_Static_assert(sizeof(arr_80050648_t) == 0x4, "arr_80050648_t size");
-_Static_assert(offsetof(arr_80050648_t, next) == 0x0, "arr_80050648_t.next");
-_Static_assert(offsetof(arr_80050648_t, previous) == 0x2, "arr_80050648_t.previous");
-#define arr_80050648_base 0x80050648u
+} voice_level_links_t;
+_Static_assert(sizeof(voice_level_links_t) == 0x4, "voice_level_links_t size");
+_Static_assert(offsetof(voice_level_links_t, next) == 0x0, "voice_level_links_t.next");
+_Static_assert(offsetof(voice_level_links_t, previous) == 0x2, "voice_level_links_t.previous");
+#define voice_level_links_base 0x80050648u
 
 typedef struct {
     u16 head;  /* +0x0 */
@@ -991,10 +991,10 @@ typedef struct {
     u8 _pad00[0x4];
     u32 previous;  /* +0x4 */
     u8 _pad08[0x8];
-} arr_80050A50_t;
-_Static_assert(sizeof(arr_80050A50_t) == 0x10, "arr_80050A50_t size");
-_Static_assert(offsetof(arr_80050A50_t, previous) == 0x4, "arr_80050A50_t.previous");
-#define arr_80050A50_base 0x80050A50u
+} vid_nodes_t;
+_Static_assert(sizeof(vid_nodes_t) == 0x10, "vid_nodes_t size");
+_Static_assert(offsetof(vid_nodes_t, previous) == 0x4, "vid_nodes_t.previous");
+#define vid_nodes_base 0x80050A50u
 
 typedef struct {
     u8 ctrl;  /* +0x0 */
@@ -1032,20 +1032,20 @@ typedef struct {
     u8 _pad121A[0x2];
     u32 processed;  /* +0x121C */
     u8 _pad1220[0x8];
-} arr_80056230_t;
-_Static_assert(sizeof(arr_80056230_t) == 0x1228, "arr_80056230_t size");
-_Static_assert(offsetof(arr_80056230_t, read_count) == 0x11A0, "arr_80056230_t.read_count");
-_Static_assert(offsetof(arr_80056230_t, state) == 0x11DD, "arr_80056230_t.state");
-_Static_assert(offsetof(arr_80056230_t, busy) == 0x1200, "arr_80056230_t.busy");
-_Static_assert(offsetof(arr_80056230_t, option) == 0x1204, "arr_80056230_t.option");
-_Static_assert(offsetof(arr_80056230_t, rate) == 0x1208, "arr_80056230_t.rate");
-_Static_assert(offsetof(arr_80056230_t, handle) == 0x120C, "arr_80056230_t.handle");
-_Static_assert(offsetof(arr_80056230_t, buffer) == 0x1210, "arr_80056230_t.buffer");
-_Static_assert(offsetof(arr_80056230_t, buffer_count) == 0x1214, "arr_80056230_t.buffer_count");
-_Static_assert(offsetof(arr_80056230_t, request_state) == 0x1218, "arr_80056230_t.request_state");
-_Static_assert(offsetof(arr_80056230_t, mode) == 0x1219, "arr_80056230_t.mode");
-_Static_assert(offsetof(arr_80056230_t, processed) == 0x121C, "arr_80056230_t.processed");
-#define arr_80056230_base 0x80056230u
+} audio_stream_slots_t;
+_Static_assert(sizeof(audio_stream_slots_t) == 0x1228, "audio_stream_slots_t size");
+_Static_assert(offsetof(audio_stream_slots_t, read_count) == 0x11A0, "audio_stream_slots_t.read_count");
+_Static_assert(offsetof(audio_stream_slots_t, state) == 0x11DD, "audio_stream_slots_t.state");
+_Static_assert(offsetof(audio_stream_slots_t, busy) == 0x1200, "audio_stream_slots_t.busy");
+_Static_assert(offsetof(audio_stream_slots_t, option) == 0x1204, "audio_stream_slots_t.option");
+_Static_assert(offsetof(audio_stream_slots_t, rate) == 0x1208, "audio_stream_slots_t.rate");
+_Static_assert(offsetof(audio_stream_slots_t, handle) == 0x120C, "audio_stream_slots_t.handle");
+_Static_assert(offsetof(audio_stream_slots_t, buffer) == 0x1210, "audio_stream_slots_t.buffer");
+_Static_assert(offsetof(audio_stream_slots_t, buffer_count) == 0x1214, "audio_stream_slots_t.buffer_count");
+_Static_assert(offsetof(audio_stream_slots_t, request_state) == 0x1218, "audio_stream_slots_t.request_state");
+_Static_assert(offsetof(audio_stream_slots_t, mode) == 0x1219, "audio_stream_slots_t.mode");
+_Static_assert(offsetof(audio_stream_slots_t, processed) == 0x121C, "audio_stream_slots_t.processed");
+#define audio_stream_slots_base 0x80056230u
 
 #define g_sfx_enable (*(s8 *)0x8010FFC0u)
 typedef struct {
@@ -1160,13 +1160,13 @@ typedef struct {
     u8 _pad0C[0x24];
     f32 pos[3];  /* +0x30 */
     u8 _pad3C[0x4];
-} arr_801102B4_t;
-_Static_assert(sizeof(arr_801102B4_t) == 0x40, "arr_801102B4_t size");
-_Static_assert(offsetof(arr_801102B4_t, handle) == 0x4, "arr_801102B4_t.handle");
-_Static_assert(offsetof(arr_801102B4_t, ang) == 0x8, "arr_801102B4_t.ang");
-_Static_assert(offsetof(arr_801102B4_t, pos) == 0x30, "arr_801102B4_t.pos");
-#define arr_801102B4_base 0x801102B4u
-#define arr_801102B4_count 9
+} audio_options_row_data_t;
+_Static_assert(sizeof(audio_options_row_data_t) == 0x40, "audio_options_row_data_t size");
+_Static_assert(offsetof(audio_options_row_data_t, handle) == 0x4, "audio_options_row_data_t.handle");
+_Static_assert(offsetof(audio_options_row_data_t, ang) == 0x8, "audio_options_row_data_t.ang");
+_Static_assert(offsetof(audio_options_row_data_t, pos) == 0x30, "audio_options_row_data_t.pos");
+#define audio_options_row_data_base 0x801102B4u
+#define audio_options_row_data_count 9
 
 typedef struct {
     struct {
@@ -1350,18 +1350,18 @@ _Static_assert(offsetof(circuit_mode_t, track_count) == 0x0, "circuit_mode_t.tra
 typedef struct {
     u8 _pad00[0x2];
     u16 lo;  /* +0x2 */
-} arr_80111794_t;
-_Static_assert(sizeof(arr_80111794_t) == 0x4, "arr_80111794_t size");
-_Static_assert(offsetof(arr_80111794_t, lo) == 0x2, "arr_80111794_t.lo");
-#define arr_80111794_base 0x80111794u
+} circuit_fog_roll_max_t;
+_Static_assert(sizeof(circuit_fog_roll_max_t) == 0x4, "circuit_fog_roll_max_t size");
+_Static_assert(offsetof(circuit_fog_roll_max_t, lo) == 0x2, "circuit_fog_roll_max_t.lo");
+#define circuit_fog_roll_max_base 0x80111794u
 
 typedef struct {
     u8 _pad00[0x2];
     u16 lo;  /* +0x2 */
-} arr_801117A4_t;
-_Static_assert(sizeof(arr_801117A4_t) == 0x4, "arr_801117A4_t size");
-_Static_assert(offsetof(arr_801117A4_t, lo) == 0x2, "arr_801117A4_t.lo");
-#define arr_801117A4_base 0x801117A4u
+} circuit_wind_roll_max_t;
+_Static_assert(sizeof(circuit_wind_roll_max_t) == 0x4, "circuit_wind_roll_max_t size");
+_Static_assert(offsetof(circuit_wind_roll_max_t, lo) == 0x2, "circuit_wind_roll_max_t.lo");
+#define circuit_wind_roll_max_base 0x801117A4u
 
 typedef struct {
     u32 binding;  /* +0x0 */
@@ -1392,9 +1392,9 @@ _Static_assert(offsetof(g_mainui_t, layout.z) == 0x4, "g_mainui_t.layout.z");
 _Static_assert(offsetof(g_mainui_t, layout.depth) == 0xC, "g_mainui_t.layout.depth");
 #define g_mainui (*(g_mainui_t *)0x80112AA4u)
 
-#define setup_113ED4 (*(u8 *)0x80113ED4u)
-#define snd_113ED8 (*(u32 *)0x80113ED8u)
-#define done_113EDC (*(u32 *)0x80113EDCu)
+#define mainui_ready (*(u8 *)0x80113ED4u)
+#define mainui_blit (*(u32 *)0x80113ED8u)
+#define mainui_done (*(u32 *)0x80113EDCu)
 #define attract_blit (*(u32 *)0x80114150u)
 #define attract_step (*(s16 *)0x80114158u)
 typedef struct {
@@ -1489,11 +1489,11 @@ _Static_assert(offsetof(results_menu_t, selected) == 0x24AB8, "results_menu_t.se
 typedef struct {
     f32 x;  /* +0x0 */
     f32 y;  /* +0x4 */
-} arr_80114750_t;
-_Static_assert(sizeof(arr_80114750_t) == 0x8, "arr_80114750_t size");
-_Static_assert(offsetof(arr_80114750_t, x) == 0x0, "arr_80114750_t.x");
-_Static_assert(offsetof(arr_80114750_t, y) == 0x4, "arr_80114750_t.y");
-#define arr_80114750_base 0x80114750u
+} screen_dim_curve_t;
+_Static_assert(sizeof(screen_dim_curve_t) == 0x8, "screen_dim_curve_t size");
+_Static_assert(offsetof(screen_dim_curve_t, x) == 0x0, "screen_dim_curve_t.x");
+_Static_assert(offsetof(screen_dim_curve_t, y) == 0x4, "screen_dim_curve_t.y");
+#define screen_dim_curve_base 0x80114750u
 
 typedef struct {
     s8 initialized;  /* +0x0 */
@@ -1625,13 +1625,13 @@ typedef struct {
     f32 pos[3];  /* +0x30 */
     u8 alpha;  /* +0x3C */
     u8 _pad3D[0x3];
-} arr_8011650C_t;
-_Static_assert(sizeof(arr_8011650C_t) == 0x40, "arr_8011650C_t size");
-_Static_assert(offsetof(arr_8011650C_t, handle) == 0x4, "arr_8011650C_t.handle");
-_Static_assert(offsetof(arr_8011650C_t, ang) == 0x8, "arr_8011650C_t.ang");
-_Static_assert(offsetof(arr_8011650C_t, pos) == 0x30, "arr_8011650C_t.pos");
-_Static_assert(offsetof(arr_8011650C_t, alpha) == 0x3C, "arr_8011650C_t.alpha");
-#define arr_8011650C_base 0x8011650Cu
+} options_nodes_t;
+_Static_assert(sizeof(options_nodes_t) == 0x40, "options_nodes_t size");
+_Static_assert(offsetof(options_nodes_t, handle) == 0x4, "options_nodes_t.handle");
+_Static_assert(offsetof(options_nodes_t, ang) == 0x8, "options_nodes_t.ang");
+_Static_assert(offsetof(options_nodes_t, pos) == 0x30, "options_nodes_t.pos");
+_Static_assert(offsetof(options_nodes_t, alpha) == 0x3C, "options_nodes_t.alpha");
+#define options_nodes_base 0x8011650Cu
 
 typedef struct {
     s32 list_mode;  /* +0x0 */
@@ -1674,15 +1674,15 @@ typedef struct {
     u8 h;  /* +0x9 */
     u8 _pad0A[0x2];
     u32 part[5];  /* +0xC */
-} arr_80116DE4_t;
-_Static_assert(sizeof(arr_80116DE4_t) == 0x20, "arr_80116DE4_t size");
-_Static_assert(offsetof(arr_80116DE4_t, active) == 0x0, "arr_80116DE4_t.active");
-_Static_assert(offsetof(arr_80116DE4_t, own) == 0x1, "arr_80116DE4_t.own");
-_Static_assert(offsetof(arr_80116DE4_t, g) == 0x8, "arr_80116DE4_t.g");
-_Static_assert(offsetof(arr_80116DE4_t, h) == 0x9, "arr_80116DE4_t.h");
-_Static_assert(offsetof(arr_80116DE4_t, part) == 0xC, "arr_80116DE4_t.part");
-#define arr_80116DE4_base 0x80116DE4u
-#define arr_80116DE4_count 4
+} ui_boxes_t;
+_Static_assert(sizeof(ui_boxes_t) == 0x20, "ui_boxes_t size");
+_Static_assert(offsetof(ui_boxes_t, active) == 0x0, "ui_boxes_t.active");
+_Static_assert(offsetof(ui_boxes_t, own) == 0x1, "ui_boxes_t.own");
+_Static_assert(offsetof(ui_boxes_t, g) == 0x8, "ui_boxes_t.g");
+_Static_assert(offsetof(ui_boxes_t, h) == 0x9, "ui_boxes_t.h");
+_Static_assert(offsetof(ui_boxes_t, part) == 0xC, "ui_boxes_t.part");
+#define ui_boxes_base 0x80116DE4u
+#define ui_boxes_count 4
 
 typedef struct {
     u32 chars;  /* +0x0 */
@@ -1877,10 +1877,10 @@ _Static_assert(offsetof(object_models_t, voice_volume) == 0x2C, "object_models_t
 typedef struct {
     u8 color[4];  /* +0x0 */
     u8 _pad04[0x4];
-} arr_80118E34_t;
-_Static_assert(sizeof(arr_80118E34_t) == 0x8, "arr_80118E34_t size");
-_Static_assert(offsetof(arr_80118E34_t, color) == 0x0, "arr_80118E34_t.color");
-#define arr_80118E34_base 0x80118E34u
+} text_colors_t;
+_Static_assert(sizeof(text_colors_t) == 0x8, "text_colors_t size");
+_Static_assert(offsetof(text_colors_t, color) == 0x0, "text_colors_t.color");
+#define text_colors_base 0x80118E34u
 
 typedef struct {
     u32 sequence;  /* +0x0 */
@@ -1903,13 +1903,13 @@ typedef struct {
     u8 _pad0C[0x24];
     f32 pos[3];  /* +0x30 */
     u8 _pad3C[0x4];
-} arr_8011A994_t;
-_Static_assert(sizeof(arr_8011A994_t) == 0x40, "arr_8011A994_t size");
-_Static_assert(offsetof(arr_8011A994_t, handle) == 0x4, "arr_8011A994_t.handle");
-_Static_assert(offsetof(arr_8011A994_t, ang) == 0x8, "arr_8011A994_t.ang");
-_Static_assert(offsetof(arr_8011A994_t, pos) == 0x30, "arr_8011A994_t.pos");
-#define arr_8011A994_base 0x8011A994u
-#define arr_8011A994_count 2
+} video_nodes_t;
+_Static_assert(sizeof(video_nodes_t) == 0x40, "video_nodes_t size");
+_Static_assert(offsetof(video_nodes_t, handle) == 0x4, "video_nodes_t.handle");
+_Static_assert(offsetof(video_nodes_t, ang) == 0x8, "video_nodes_t.ang");
+_Static_assert(offsetof(video_nodes_t, pos) == 0x30, "video_nodes_t.pos");
+#define video_nodes_base 0x8011A994u
+#define video_nodes_count 2
 
 typedef struct {
     struct {
@@ -1979,34 +1979,34 @@ _Static_assert(offsetof(video_options_t, selector_step) == 0x37ADC, "video_optio
 typedef struct {
     u32 first;  /* +0x0 */
     u32 second;  /* +0x4 */
-} arr_8011ADC0_t;
-_Static_assert(sizeof(arr_8011ADC0_t) == 0x8, "arr_8011ADC0_t size");
-_Static_assert(offsetof(arr_8011ADC0_t, first) == 0x0, "arr_8011ADC0_t.first");
-_Static_assert(offsetof(arr_8011ADC0_t, second) == 0x4, "arr_8011ADC0_t.second");
-#define arr_8011ADC0_base 0x8011ADC0u
+} track_car_body_colors_t;
+_Static_assert(sizeof(track_car_body_colors_t) == 0x8, "track_car_body_colors_t size");
+_Static_assert(offsetof(track_car_body_colors_t, first) == 0x0, "track_car_body_colors_t.first");
+_Static_assert(offsetof(track_car_body_colors_t, second) == 0x4, "track_car_body_colors_t.second");
+#define track_car_body_colors_base 0x8011ADC0u
 
 typedef struct {
     u8 r;  /* +0x0 */
     u8 g;  /* +0x1 */
     u8 _pad02[0x2];
-} arr_8011B558_t;
-_Static_assert(sizeof(arr_8011B558_t) == 0x4, "arr_8011B558_t size");
-_Static_assert(offsetof(arr_8011B558_t, r) == 0x0, "arr_8011B558_t.r");
-_Static_assert(offsetof(arr_8011B558_t, g) == 0x1, "arr_8011B558_t.g");
-#define arr_8011B558_base 0x8011B558u
+} slot_quad_colors_t;
+_Static_assert(sizeof(slot_quad_colors_t) == 0x4, "slot_quad_colors_t size");
+_Static_assert(offsetof(slot_quad_colors_t, r) == 0x0, "slot_quad_colors_t.r");
+_Static_assert(offsetof(slot_quad_colors_t, g) == 0x1, "slot_quad_colors_t.g");
+#define slot_quad_colors_base 0x8011B558u
 
 typedef struct {
     u16 good_length;  /* +0x0 */
     u16 max_lazy;  /* +0x2 */
     u16 nice_length;  /* +0x4 */
     u16 max_chain;  /* +0x6 */
-} arr_8011E838_t;
-_Static_assert(sizeof(arr_8011E838_t) == 0x8, "arr_8011E838_t size");
-_Static_assert(offsetof(arr_8011E838_t, good_length) == 0x0, "arr_8011E838_t.good_length");
-_Static_assert(offsetof(arr_8011E838_t, max_lazy) == 0x2, "arr_8011E838_t.max_lazy");
-_Static_assert(offsetof(arr_8011E838_t, nice_length) == 0x4, "arr_8011E838_t.nice_length");
-_Static_assert(offsetof(arr_8011E838_t, max_chain) == 0x6, "arr_8011E838_t.max_chain");
-#define arr_8011E838_base 0x8011E838u
+} configuration_table_t;
+_Static_assert(sizeof(configuration_table_t) == 0x8, "configuration_table_t size");
+_Static_assert(offsetof(configuration_table_t, good_length) == 0x0, "configuration_table_t.good_length");
+_Static_assert(offsetof(configuration_table_t, max_lazy) == 0x2, "configuration_table_t.max_lazy");
+_Static_assert(offsetof(configuration_table_t, nice_length) == 0x4, "configuration_table_t.nice_length");
+_Static_assert(offsetof(configuration_table_t, max_chain) == 0x6, "configuration_table_t.max_chain");
+#define configuration_table_base 0x8011E838u
 
 typedef struct {
     u8 code_length_index;  /* +0x0 */
@@ -2082,10 +2082,10 @@ _Static_assert(offsetof(asin_acos_coef_t, coef) == 0x0, "asin_acos_coef_t.coef")
 typedef struct {
     u8 _pad00[0x2];
     u16 h2;  /* +0x2 */
-} arr_8011F070_t;
-_Static_assert(sizeof(arr_8011F070_t) == 0x4, "arr_8011F070_t size");
-_Static_assert(offsetof(arr_8011F070_t, h2) == 0x2, "arr_8011F070_t.h2");
-#define arr_8011F070_base 0x8011F070u
+} song_table_t;
+_Static_assert(sizeof(song_table_t) == 0x4, "song_table_t size");
+_Static_assert(offsetof(song_table_t, h2) == 0x2, "song_table_t.h2");
+#define song_table_base 0x8011F070u
 
 typedef struct {
     f32 front;  /* +0x0 */
@@ -2112,12 +2112,12 @@ typedef struct {
     u8 _pad04[0x10];
     f32 first;  /* +0x14 */
     f32 second;  /* +0x18 */
-} arr_80120EEC_t;
-_Static_assert(sizeof(arr_80120EEC_t) == 0x1C, "arr_80120EEC_t size");
-_Static_assert(offsetof(arr_80120EEC_t, level) == 0x0, "arr_80120EEC_t.level");
-_Static_assert(offsetof(arr_80120EEC_t, first) == 0x14, "arr_80120EEC_t.first");
-_Static_assert(offsetof(arr_80120EEC_t, second) == 0x18, "arr_80120EEC_t.second");
-#define arr_80120EEC_base 0x80120EECu
+} surface_curves_t;
+_Static_assert(sizeof(surface_curves_t) == 0x1C, "surface_curves_t size");
+_Static_assert(offsetof(surface_curves_t, level) == 0x0, "surface_curves_t.level");
+_Static_assert(offsetof(surface_curves_t, first) == 0x14, "surface_curves_t.first");
+_Static_assert(offsetof(surface_curves_t, second) == 0x18, "surface_curves_t.second");
+#define surface_curves_base 0x80120EECu
 
 typedef struct {
     s32 ammo[8];  /* +0x0 */
@@ -2130,11 +2130,11 @@ typedef struct {
     u8 r;  /* +0x0 */
     u8 g;  /* +0x1 */
     u8 _pad02[0x2];
-} arr_801226C0_t;
-_Static_assert(sizeof(arr_801226C0_t) == 0x4, "arr_801226C0_t size");
-_Static_assert(offsetof(arr_801226C0_t, r) == 0x0, "arr_801226C0_t.r");
-_Static_assert(offsetof(arr_801226C0_t, g) == 0x1, "arr_801226C0_t.g");
-#define arr_801226C0_base 0x801226C0u
+} paint_colors_t;
+_Static_assert(sizeof(paint_colors_t) == 0x4, "paint_colors_t size");
+_Static_assert(offsetof(paint_colors_t, r) == 0x0, "paint_colors_t.r");
+_Static_assert(offsetof(paint_colors_t, g) == 0x1, "paint_colors_t.g");
+#define paint_colors_base 0x801226C0u
 
 typedef struct {
     f32 min_length_sq;  /* +0x0 */
@@ -2455,19 +2455,19 @@ _Static_assert(offsetof(gBssStart_t, dl) == 0x2, "gBssStart_t.dl");
 typedef struct {
     u16 len;  /* +0x0 */
     u8 _pad02[0x2];
-} arr_801249F2_t;
-_Static_assert(sizeof(arr_801249F2_t) == 0x4, "arr_801249F2_t size");
-_Static_assert(offsetof(arr_801249F2_t, len) == 0x0, "arr_801249F2_t.len");
-#define arr_801249F2_base 0x801249F2u
+} static_ltree_dad_t;
+_Static_assert(sizeof(static_ltree_dad_t) == 0x4, "static_ltree_dad_t size");
+_Static_assert(offsetof(static_ltree_dad_t, len) == 0x0, "static_ltree_dad_t.len");
+#define static_ltree_dad_base 0x801249F2u
 
 typedef struct {
     u16 code;  /* +0x0 */
     u16 dl;  /* +0x2 */
-} arr_80124E70_t;
-_Static_assert(sizeof(arr_80124E70_t) == 0x4, "arr_80124E70_t size");
-_Static_assert(offsetof(arr_80124E70_t, code) == 0x0, "arr_80124E70_t.code");
-_Static_assert(offsetof(arr_80124E70_t, dl) == 0x2, "arr_80124E70_t.dl");
-#define arr_80124E70_base 0x80124E70u
+} static_dtree_t;
+_Static_assert(sizeof(static_dtree_t) == 0x4, "static_dtree_t size");
+_Static_assert(offsetof(static_dtree_t, code) == 0x0, "static_dtree_t.code");
+_Static_assert(offsetof(static_dtree_t, dl) == 0x2, "static_dtree_t.dl");
+#define static_dtree_base 0x80124E70u
 
 typedef struct {
     f32 last_distance;  /* +0x0 */
@@ -2523,12 +2523,12 @@ typedef struct {
     s32 x;  /* +0x0 */
     f32 y;  /* +0x4 */
     u32 z;  /* +0x8 */
-} arr_8012E690_t;
-_Static_assert(sizeof(arr_8012E690_t) == 0xC, "arr_8012E690_t size");
-_Static_assert(offsetof(arr_8012E690_t, x) == 0x0, "arr_8012E690_t.x");
-_Static_assert(offsetof(arr_8012E690_t, y) == 0x4, "arr_8012E690_t.y");
-_Static_assert(offsetof(arr_8012E690_t, z) == 0x8, "arr_8012E690_t.z");
-#define arr_8012E690_base 0x8012E690u
+} steady_cam_pos_t;
+_Static_assert(sizeof(steady_cam_pos_t) == 0xC, "steady_cam_pos_t size");
+_Static_assert(offsetof(steady_cam_pos_t, x) == 0x0, "steady_cam_pos_t.x");
+_Static_assert(offsetof(steady_cam_pos_t, y) == 0x4, "steady_cam_pos_t.y");
+_Static_assert(offsetof(steady_cam_pos_t, z) == 0x8, "steady_cam_pos_t.z");
+#define steady_cam_pos_base 0x8012E690u
 
 typedef struct {
     u32 slot_table;  /* +0x0 */
@@ -2584,28 +2584,28 @@ _Static_assert(offsetof(models_t, texture1) == 0x40, "models_t.texture1");
 typedef struct {
     u32 pal;  /* +0x0 */
     s32 count;  /* +0x4 */
-} arr_80138670_t;
-_Static_assert(sizeof(arr_80138670_t) == 0x8, "arr_80138670_t size");
-_Static_assert(offsetof(arr_80138670_t, pal) == 0x0, "arr_80138670_t.pal");
-_Static_assert(offsetof(arr_80138670_t, count) == 0x4, "arr_80138670_t.count");
-#define arr_80138670_base 0x80138670u
+} palette_tabs_t;
+_Static_assert(sizeof(palette_tabs_t) == 0x8, "palette_tabs_t size");
+_Static_assert(offsetof(palette_tabs_t, pal) == 0x0, "palette_tabs_t.pal");
+_Static_assert(offsetof(palette_tabs_t, count) == 0x4, "palette_tabs_t.count");
+#define palette_tabs_base 0x80138670u
 
 typedef struct {
     u32 next;  /* +0x0 */
     u8 _pad04[0x14];
-} arr_80138880_t;
-_Static_assert(sizeof(arr_80138880_t) == 0x18, "arr_80138880_t size");
-_Static_assert(offsetof(arr_80138880_t, next) == 0x0, "arr_80138880_t.next");
-#define arr_80138880_base 0x80138880u
+} effect_node_pool_t;
+_Static_assert(sizeof(effect_node_pool_t) == 0x18, "effect_node_pool_t size");
+_Static_assert(offsetof(effect_node_pool_t, next) == 0x0, "effect_node_pool_t.next");
+#define effect_node_pool_base 0x80138880u
 
 #define freelist (*(u32 *)0x801391F0u)
 typedef struct {
     u8 _pad00[0x2C];
     u32 data;  /* +0x2C */
-} arr_801391F8_t;
-_Static_assert(sizeof(arr_801391F8_t) == 0x30, "arr_801391F8_t size");
-_Static_assert(offsetof(arr_801391F8_t, data) == 0x2C, "arr_801391F8_t.data");
-#define arr_801391F8_base 0x801391F8u
+} profile_slots_t;
+_Static_assert(sizeof(profile_slots_t) == 0x30, "profile_slots_t size");
+_Static_assert(offsetof(profile_slots_t, data) == 0x2C, "profile_slots_t.data");
+#define profile_slots_base 0x801391F8u
 
 typedef struct {
     u32 free_list;  /* +0x0 */
@@ -2621,14 +2621,14 @@ typedef struct {
     s32 w14;  /* +0x14 */
     u8 _pad18[0x4];
     s32 details[9];  /* +0x1C */
-} arr_80139320_t;
-_Static_assert(sizeof(arr_80139320_t) == 0x40, "arr_80139320_t size");
-_Static_assert(offsetof(arr_80139320_t, id) == 0x0, "arr_80139320_t.id");
-_Static_assert(offsetof(arr_80139320_t, body) == 0x10, "arr_80139320_t.body");
-_Static_assert(offsetof(arr_80139320_t, w14) == 0x14, "arr_80139320_t.w14");
-_Static_assert(offsetof(arr_80139320_t, details) == 0x1C, "arr_80139320_t.details");
-#define arr_80139320_base 0x80139320u
-#define arr_80139320_count 6
+} car_part_slots_t;
+_Static_assert(sizeof(car_part_slots_t) == 0x40, "car_part_slots_t size");
+_Static_assert(offsetof(car_part_slots_t, id) == 0x0, "car_part_slots_t.id");
+_Static_assert(offsetof(car_part_slots_t, body) == 0x10, "car_part_slots_t.body");
+_Static_assert(offsetof(car_part_slots_t, w14) == 0x14, "car_part_slots_t.w14");
+_Static_assert(offsetof(car_part_slots_t, details) == 0x1C, "car_part_slots_t.details");
+#define car_part_slots_base 0x80139320u
+#define car_part_slots_count 6
 
 typedef struct {
     u8 _pad00[0x2];
@@ -2654,7 +2654,7 @@ _Static_assert(offsetof(camera_list_t, count) == 0x0, "camera_list_t.count");
 #define camera_list (*(camera_list_t *)0x8013F1DCu)
 
 #define mirror_c (*(s8 *)0x8013F1D9u)
-#define pool_13F1E0 (*(u8 *)0x8013F1E0u)
+#define entity_pool (*(u8 *)0x8013F1E0u)
 #define g_no_brake (*(s8 *)0x8013F2FCu)
 typedef struct {
     s16 current;  /* +0x0 */
@@ -2678,14 +2678,14 @@ typedef struct {
     u8 marker;  /* +0x11 */
     u16 value;  /* +0x12 */
     u32 data;  /* +0x14 */
-} arr_8013FEE0_t;
-_Static_assert(sizeof(arr_8013FEE0_t) == 0x18, "arr_8013FEE0_t size");
-_Static_assert(offsetof(arr_8013FEE0_t, flag) == 0x0, "arr_8013FEE0_t.flag");
-_Static_assert(offsetof(arr_8013FEE0_t, active) == 0x10, "arr_8013FEE0_t.active");
-_Static_assert(offsetof(arr_8013FEE0_t, marker) == 0x11, "arr_8013FEE0_t.marker");
-_Static_assert(offsetof(arr_8013FEE0_t, value) == 0x12, "arr_8013FEE0_t.value");
-_Static_assert(offsetof(arr_8013FEE0_t, data) == 0x14, "arr_8013FEE0_t.data");
-#define arr_8013FEE0_base 0x8013FEE0u
+} car_model_slots_flag_t;
+_Static_assert(sizeof(car_model_slots_flag_t) == 0x18, "car_model_slots_flag_t size");
+_Static_assert(offsetof(car_model_slots_flag_t, flag) == 0x0, "car_model_slots_flag_t.flag");
+_Static_assert(offsetof(car_model_slots_flag_t, active) == 0x10, "car_model_slots_flag_t.active");
+_Static_assert(offsetof(car_model_slots_flag_t, marker) == 0x11, "car_model_slots_flag_t.marker");
+_Static_assert(offsetof(car_model_slots_flag_t, value) == 0x12, "car_model_slots_flag_t.value");
+_Static_assert(offsetof(car_model_slots_flag_t, data) == 0x14, "car_model_slots_flag_t.data");
+#define car_model_slots_flag_base 0x8013FEE0u
 
 #define scenery_off (*(s8 *)0x8014061Au)
 typedef struct {
@@ -2701,12 +2701,12 @@ typedef struct {
     f32 level;  /* +0x4 */
     f32 style;  /* +0x8 */
     u8 _pad0C[0x8];
-} arr_80140640_t;
-_Static_assert(sizeof(arr_80140640_t) == 0x14, "arr_80140640_t size");
-_Static_assert(offsetof(arr_80140640_t, handle) == 0x0, "arr_80140640_t.handle");
-_Static_assert(offsetof(arr_80140640_t, level) == 0x4, "arr_80140640_t.level");
-_Static_assert(offsetof(arr_80140640_t, style) == 0x8, "arr_80140640_t.style");
-#define arr_80140640_base 0x80140640u
+} car_wheel_layers_t;
+_Static_assert(sizeof(car_wheel_layers_t) == 0x14, "car_wheel_layers_t size");
+_Static_assert(offsetof(car_wheel_layers_t, handle) == 0x0, "car_wheel_layers_t.handle");
+_Static_assert(offsetof(car_wheel_layers_t, level) == 0x4, "car_wheel_layers_t.level");
+_Static_assert(offsetof(car_wheel_layers_t, style) == 0x8, "car_wheel_layers_t.style");
+#define car_wheel_layers_base 0x80140640u
 
 typedef struct {
     s32 handle[6];  /* +0x0 */
@@ -2895,11 +2895,11 @@ typedef struct {
     u8 _pad02[0x1];
     s8 used;  /* +0x3 */
     u8 _pad04[0x14];
-} arr_80142DD8_t;
-_Static_assert(sizeof(arr_80142DD8_t) == 0x18, "arr_80142DD8_t size");
-_Static_assert(offsetof(arr_80142DD8_t, id) == 0x0, "arr_80142DD8_t.id");
-_Static_assert(offsetof(arr_80142DD8_t, used) == 0x3, "arr_80142DD8_t.used");
-#define arr_80142DD8_base 0x80142DD8u
+} snd_cmd_pool_t;
+_Static_assert(sizeof(snd_cmd_pool_t) == 0x18, "snd_cmd_pool_t size");
+_Static_assert(offsetof(snd_cmd_pool_t, id) == 0x0, "snd_cmd_pool_t.id");
+_Static_assert(offsetof(snd_cmd_pool_t, used) == 0x3, "snd_cmd_pool_t.used");
+#define snd_cmd_pool_base 0x80142DD8u
 
 typedef struct {
     u32 buttons;  /* +0x0 */
@@ -3877,28 +3877,28 @@ typedef struct {
     u32 max0;  /* +0x4 */
     u32 max1;  /* +0x8 */
     u8 _pad0C[0x34];
-} arr_80151410_t;
-_Static_assert(sizeof(arr_80151410_t) == 0x40, "arr_80151410_t size");
-_Static_assert(offsetof(arr_80151410_t, max0) == 0x4, "arr_80151410_t.max0");
-_Static_assert(offsetof(arr_80151410_t, max1) == 0x8, "arr_80151410_t.max1");
-#define arr_80151410_base 0x80151410u
+} stunt_stats_t;
+_Static_assert(sizeof(stunt_stats_t) == 0x40, "stunt_stats_t size");
+_Static_assert(offsetof(stunt_stats_t, max0) == 0x4, "stunt_stats_t.max0");
+_Static_assert(offsetof(stunt_stats_t, max1) == 0x8, "stunt_stats_t.max1");
+#define stunt_stats_base 0x80151410u
 
 typedef struct {
     s32 w[4];  /* +0x0 */
     u8 _pad10[0x4];
-} arr_80151528_t;
-_Static_assert(sizeof(arr_80151528_t) == 0x14, "arr_80151528_t size");
-_Static_assert(offsetof(arr_80151528_t, w) == 0x0, "arr_80151528_t.w");
-#define arr_80151528_base 0x80151528u
+} bomb_slots_t;
+_Static_assert(sizeof(bomb_slots_t) == 0x14, "bomb_slots_t size");
+_Static_assert(offsetof(bomb_slots_t, w) == 0x0, "bomb_slots_t.w");
+#define bomb_slots_base 0x80151528u
 
 typedef struct {
     u8 _pad00[0x4];
     f32 minimum;  /* +0x4 */
     u8 _pad08[0x10];
-} arr_801515F8_t;
-_Static_assert(sizeof(arr_801515F8_t) == 0x18, "arr_801515F8_t size");
-_Static_assert(offsetof(arr_801515F8_t, minimum) == 0x4, "arr_801515F8_t.minimum");
-#define arr_801515F8_base 0x801515F8u
+} obstacle_stats_t;
+_Static_assert(sizeof(obstacle_stats_t) == 0x18, "obstacle_stats_t size");
+_Static_assert(offsetof(obstacle_stats_t, minimum) == 0x4, "obstacle_stats_t.minimum");
+#define obstacle_stats_base 0x801515F8u
 
 typedef struct {
     s32 next_number_special;  /* +0x0 */
@@ -3914,10 +3914,10 @@ typedef struct {
     u8 _pad00[0x10];
     u16 maximum;  /* +0x10 */
     u8 _pad12[0xA];
-} arr_80151618_t;
-_Static_assert(sizeof(arr_80151618_t) == 0x1C, "arr_80151618_t size");
-_Static_assert(offsetof(arr_80151618_t, maximum) == 0x10, "arr_80151618_t.maximum");
-#define arr_80151618_base 0x80151618u
+} circuit_stats_t;
+_Static_assert(sizeof(circuit_stats_t) == 0x1C, "circuit_stats_t size");
+_Static_assert(offsetof(circuit_stats_t, maximum) == 0x10, "circuit_stats_t.maximum");
+#define circuit_stats_base 0x80151618u
 
 typedef struct {
     u8 chars;  /* +0x0 */
@@ -3946,11 +3946,11 @@ _Static_assert(offsetof(places_t, player) == 0x0, "places_t.player");
 typedef struct {
     u32 first;  /* +0x0 */
     s32 count;  /* +0x4 */
-} arr_80151AE8_t;
-_Static_assert(sizeof(arr_80151AE8_t) == 0x8, "arr_80151AE8_t size");
-_Static_assert(offsetof(arr_80151AE8_t, first) == 0x0, "arr_80151AE8_t.first");
-_Static_assert(offsetof(arr_80151AE8_t, count) == 0x4, "arr_80151AE8_t.count");
-#define arr_80151AE8_base 0x80151AE8u
+} texture_tabs_t;
+_Static_assert(sizeof(texture_tabs_t) == 0x8, "texture_tabs_t size");
+_Static_assert(offsetof(texture_tabs_t, first) == 0x0, "texture_tabs_t.first");
+_Static_assert(offsetof(texture_tabs_t, count) == 0x4, "texture_tabs_t.count");
+#define texture_tabs_base 0x80151AE8u
 
 typedef struct {
     s16 loop_checkpoint;  /* +0x0 */
@@ -3994,7 +3994,7 @@ _Static_assert(offsetof(checkpoints_t, seglen) == 0x4C, "checkpoints_t.seglen");
 #define g_final_lap (*(s8 *)0x80152015u)
 #define g_lead_time (*(f32 *)0x80152018u)
 #define g_g_verts (*(u32 *)0x8015201Cu)
-#define head_152028 (*(u32 *)0x80152028u)
+#define ghost_refs_b_first (*(u32 *)0x80152028u)
 #define g_diff (*(s8 *)0x80152030u)
 #define g_lead_flag (*(s8 *)0x80152031u)
 #define g_segs (*(u32 *)0x80152034u)
@@ -4331,16 +4331,16 @@ typedef struct {
     u8 _pad186[0x2];
     f32 life;  /* +0x188 */
     f32 timer;  /* +0x18C */
-} arr_80154660_t;
-_Static_assert(sizeof(arr_80154660_t) == 0x190, "arr_80154660_t size");
-_Static_assert(offsetof(arr_80154660_t, glow) == 0x150, "arr_80154660_t.glow");
-_Static_assert(offsetof(arr_80154660_t, pos) == 0x178, "arr_80154660_t.pos");
-_Static_assert(offsetof(arr_80154660_t, alpha) == 0x184, "arr_80154660_t.alpha");
-_Static_assert(offsetof(arr_80154660_t, phase) == 0x185, "arr_80154660_t.phase");
-_Static_assert(offsetof(arr_80154660_t, life) == 0x188, "arr_80154660_t.life");
-_Static_assert(offsetof(arr_80154660_t, timer) == 0x18C, "arr_80154660_t.timer");
-#define arr_80154660_base 0x80154660u
-#define arr_80154660_count 2
+} car_particle_pools_t;
+_Static_assert(sizeof(car_particle_pools_t) == 0x190, "car_particle_pools_t size");
+_Static_assert(offsetof(car_particle_pools_t, glow) == 0x150, "car_particle_pools_t.glow");
+_Static_assert(offsetof(car_particle_pools_t, pos) == 0x178, "car_particle_pools_t.pos");
+_Static_assert(offsetof(car_particle_pools_t, alpha) == 0x184, "car_particle_pools_t.alpha");
+_Static_assert(offsetof(car_particle_pools_t, phase) == 0x185, "car_particle_pools_t.phase");
+_Static_assert(offsetof(car_particle_pools_t, life) == 0x188, "car_particle_pools_t.life");
+_Static_assert(offsetof(car_particle_pools_t, timer) == 0x18C, "car_particle_pools_t.timer");
+#define car_particle_pools_base 0x80154660u
+#define car_particle_pools_count 2
 
 typedef struct {
     s32 id;  /* +0x0 */
@@ -4350,15 +4350,15 @@ typedef struct {
     u8 phase;  /* +0x35 */
     u8 _pad36[0x2];
     f32 delay;  /* +0x38 */
-} arr_80154FD8_t;
-_Static_assert(sizeof(arr_80154FD8_t) == 0x3C, "arr_80154FD8_t size");
-_Static_assert(offsetof(arr_80154FD8_t, id) == 0x0, "arr_80154FD8_t.id");
-_Static_assert(offsetof(arr_80154FD8_t, position) == 0x28, "arr_80154FD8_t.position");
-_Static_assert(offsetof(arr_80154FD8_t, alpha) == 0x34, "arr_80154FD8_t.alpha");
-_Static_assert(offsetof(arr_80154FD8_t, phase) == 0x35, "arr_80154FD8_t.phase");
-_Static_assert(offsetof(arr_80154FD8_t, delay) == 0x38, "arr_80154FD8_t.delay");
-#define arr_80154FD8_base 0x80154FD8u
-#define arr_80154FD8_count 2
+} car_effect_recs_t;
+_Static_assert(sizeof(car_effect_recs_t) == 0x3C, "car_effect_recs_t size");
+_Static_assert(offsetof(car_effect_recs_t, id) == 0x0, "car_effect_recs_t.id");
+_Static_assert(offsetof(car_effect_recs_t, position) == 0x28, "car_effect_recs_t.position");
+_Static_assert(offsetof(car_effect_recs_t, alpha) == 0x34, "car_effect_recs_t.alpha");
+_Static_assert(offsetof(car_effect_recs_t, phase) == 0x35, "car_effect_recs_t.phase");
+_Static_assert(offsetof(car_effect_recs_t, delay) == 0x38, "car_effect_recs_t.delay");
+#define car_effect_recs_base 0x80154FD8u
+#define car_effect_recs_count 2
 
 typedef struct {
     f32 timer;  /* +0x0 */
@@ -4485,16 +4485,16 @@ typedef struct {
     u8 _pad07[0x5];
     u32 p0C;  /* +0xC */
     u32 w10;  /* +0x10 */
-} arr_80156D38_t;
-_Static_assert(sizeof(arr_80156D38_t) == 0x14, "arr_80156D38_t size");
-_Static_assert(offsetof(arr_80156D38_t, loaded) == 0x1, "arr_80156D38_t.loaded");
-_Static_assert(offsetof(arr_80156D38_t, active) == 0x2, "arr_80156D38_t.active");
-_Static_assert(offsetof(arr_80156D38_t, mode) == 0x4, "arr_80156D38_t.mode");
-_Static_assert(offsetof(arr_80156D38_t, sub) == 0x5, "arr_80156D38_t.sub");
-_Static_assert(offsetof(arr_80156D38_t, type) == 0x6, "arr_80156D38_t.type");
-_Static_assert(offsetof(arr_80156D38_t, p0C) == 0xC, "arr_80156D38_t.p0C");
-_Static_assert(offsetof(arr_80156D38_t, w10) == 0x10, "arr_80156D38_t.w10");
-#define arr_80156D38_base 0x80156D38u
+} res_slots_t;
+_Static_assert(sizeof(res_slots_t) == 0x14, "res_slots_t size");
+_Static_assert(offsetof(res_slots_t, loaded) == 0x1, "res_slots_t.loaded");
+_Static_assert(offsetof(res_slots_t, active) == 0x2, "res_slots_t.active");
+_Static_assert(offsetof(res_slots_t, mode) == 0x4, "res_slots_t.mode");
+_Static_assert(offsetof(res_slots_t, sub) == 0x5, "res_slots_t.sub");
+_Static_assert(offsetof(res_slots_t, type) == 0x6, "res_slots_t.type");
+_Static_assert(offsetof(res_slots_t, p0C) == 0xC, "res_slots_t.p0C");
+_Static_assert(offsetof(res_slots_t, w10) == 0x10, "res_slots_t.w10");
+#define res_slots_base 0x80156D38u
 
 #define g_mode_addr (*(s32 *)0x80157238u)
 #define clock_on (*(s8 *)0x8015723Cu)
@@ -4502,10 +4502,10 @@ _Static_assert(offsetof(arr_80156D38_t, w10) == 0x10, "arr_80156D38_t.w10");
 typedef struct {
     s16 v;  /* +0x0 */
     u8 _pad02[0xE];
-} arr_80157248_t;
-_Static_assert(sizeof(arr_80157248_t) == 0x10, "arr_80157248_t size");
-_Static_assert(offsetof(arr_80157248_t, v) == 0x0, "arr_80157248_t.v");
-#define arr_80157248_base 0x80157248u
+} bbox_vertices_t;
+_Static_assert(sizeof(bbox_vertices_t) == 0x10, "bbox_vertices_t size");
+_Static_assert(offsetof(bbox_vertices_t, v) == 0x0, "bbox_vertices_t.v");
+#define bbox_vertices_base 0x80157248u
 
 #define g_wl (*(s32 *)0x8015B248u)
 typedef struct {
@@ -4612,30 +4612,30 @@ typedef struct {
     u8 green;  /* +0x45 */
     u8 blue;  /* +0x46 */
     u8 alpha;  /* +0x47 */
-} arr_8017A510_t;
-_Static_assert(sizeof(arr_8017A510_t) == 0x48, "arr_8017A510_t size");
-_Static_assert(offsetof(arr_8017A510_t, first) == 0x0, "arr_8017A510_t.first");
-_Static_assert(offsetof(arr_8017A510_t, ortho) == 0x8, "arr_8017A510_t.ortho");
-_Static_assert(offsetof(arr_8017A510_t, fovy) == 0x10, "arr_8017A510_t.fovy");
-_Static_assert(offsetof(arr_8017A510_t, tanx) == 0x14, "arr_8017A510_t.tanx");
-_Static_assert(offsetof(arr_8017A510_t, tany) == 0x18, "arr_8017A510_t.tany");
-_Static_assert(offsetof(arr_8017A510_t, invx) == 0x1C, "arr_8017A510_t.invx");
-_Static_assert(offsetof(arr_8017A510_t, invy) == 0x20, "arr_8017A510_t.invy");
-_Static_assert(offsetof(arr_8017A510_t, w) == 0x24, "arr_8017A510_t.w");
-_Static_assert(offsetof(arr_8017A510_t, h) == 0x28, "arr_8017A510_t.h");
-_Static_assert(offsetof(arr_8017A510_t, nearz) == 0x2C, "arr_8017A510_t.nearz");
-_Static_assert(offsetof(arr_8017A510_t, farz) == 0x30, "arr_8017A510_t.farz");
-_Static_assert(offsetof(arr_8017A510_t, aspect) == 0x34, "arr_8017A510_t.aspect");
-_Static_assert(offsetof(arr_8017A510_t, near) == 0x38, "arr_8017A510_t.near");
-_Static_assert(offsetof(arr_8017A510_t, fog) == 0x3C, "arr_8017A510_t.fog");
-_Static_assert(offsetof(arr_8017A510_t, near_clip) == 0x40, "arr_8017A510_t.near_clip");
-_Static_assert(offsetof(arr_8017A510_t, far_clip) == 0x42, "arr_8017A510_t.far_clip");
-_Static_assert(offsetof(arr_8017A510_t, red) == 0x44, "arr_8017A510_t.red");
-_Static_assert(offsetof(arr_8017A510_t, green) == 0x45, "arr_8017A510_t.green");
-_Static_assert(offsetof(arr_8017A510_t, blue) == 0x46, "arr_8017A510_t.blue");
-_Static_assert(offsetof(arr_8017A510_t, alpha) == 0x47, "arr_8017A510_t.alpha");
-#define arr_8017A510_base 0x8017A510u
-#define arr_8017A510_count 4
+} view_projections_t;
+_Static_assert(sizeof(view_projections_t) == 0x48, "view_projections_t size");
+_Static_assert(offsetof(view_projections_t, first) == 0x0, "view_projections_t.first");
+_Static_assert(offsetof(view_projections_t, ortho) == 0x8, "view_projections_t.ortho");
+_Static_assert(offsetof(view_projections_t, fovy) == 0x10, "view_projections_t.fovy");
+_Static_assert(offsetof(view_projections_t, tanx) == 0x14, "view_projections_t.tanx");
+_Static_assert(offsetof(view_projections_t, tany) == 0x18, "view_projections_t.tany");
+_Static_assert(offsetof(view_projections_t, invx) == 0x1C, "view_projections_t.invx");
+_Static_assert(offsetof(view_projections_t, invy) == 0x20, "view_projections_t.invy");
+_Static_assert(offsetof(view_projections_t, w) == 0x24, "view_projections_t.w");
+_Static_assert(offsetof(view_projections_t, h) == 0x28, "view_projections_t.h");
+_Static_assert(offsetof(view_projections_t, nearz) == 0x2C, "view_projections_t.nearz");
+_Static_assert(offsetof(view_projections_t, farz) == 0x30, "view_projections_t.farz");
+_Static_assert(offsetof(view_projections_t, aspect) == 0x34, "view_projections_t.aspect");
+_Static_assert(offsetof(view_projections_t, near) == 0x38, "view_projections_t.near");
+_Static_assert(offsetof(view_projections_t, fog) == 0x3C, "view_projections_t.fog");
+_Static_assert(offsetof(view_projections_t, near_clip) == 0x40, "view_projections_t.near_clip");
+_Static_assert(offsetof(view_projections_t, far_clip) == 0x42, "view_projections_t.far_clip");
+_Static_assert(offsetof(view_projections_t, red) == 0x44, "view_projections_t.red");
+_Static_assert(offsetof(view_projections_t, green) == 0x45, "view_projections_t.green");
+_Static_assert(offsetof(view_projections_t, blue) == 0x46, "view_projections_t.blue");
+_Static_assert(offsetof(view_projections_t, alpha) == 0x47, "view_projections_t.alpha");
+#define view_projections_base 0x8017A510u
+#define view_projections_count 4
 
 typedef struct {
     f32 default_refire_time;  /* +0x0 */
@@ -4668,8 +4668,8 @@ _Static_assert(offsetof(battle_ovl_t, lock0_centre_res) == 0x4CA0, "battle_ovl_t
 #define cs_sel (*(s32 *)0x803B3094u)
 #define cs_exit (*(u32 *)0x803B3098u)
 #define models_e (*(u32 *)0x803B33C0u)
-#define snap_3B33C4 (*(u32 *)0x803B33C4u)
-#define scale_3B33C8 (*(f32 *)0x803B33C8u)
+#define cir_snap (*(u32 *)0x803B33C4u)
+#define cir_scale (*(f32 *)0x803B33C8u)
 #define g_pitch (*(f32 *)0x803B33CCu)
 #define g_xpos (*(f32 *)0x803B33D0u)
 typedef struct {
@@ -4723,7 +4723,7 @@ _Static_assert(offsetof(fe_ovl_t, track_select.shown_venue) == 0x3560, "fe_ovl_t
 _Static_assert(offsetof(fe_ovl_t, track_select.target_venue) == 0x3578, "fe_ovl_t.track_select.target_venue");
 #define fe_ovl (*(fe_ovl_t *)0x803B7718u)
 
-#define setup_3B340C (*(u8 *)0x803B340Cu)
+#define cir_ready (*(u8 *)0x803B340Cu)
 #define g_leave (*(u32 *)0x803B3410u)
 #define g_dlg (*(s8 *)0x803B3414u)
 #define dlg2 (*(s8 *)0x803B3418u)
@@ -4776,11 +4776,11 @@ _Static_assert(offsetof(menu_rec_t, z) == 0x38, "menu_rec_t.z");
 #define menu_rec_end (*(u32 *)0x803B6A48u)
 #define menu_sel (*(u32 *)0x803B6A68u)
 #define menu_action (*(u32 *)0x803B6A70u)
-#define shown_3B7714 (*(u32 *)0x803B7714u)
+#define track_objects_ready (*(u32 *)0x803B7714u)
 #define codecur (*(s16 *)0x803B9A80u)
 #define codeidx (*(s16 *)0x803B9A82u)
-#define page_3B9BB0 (*(u32 *)0x803B9BB0u)
-#define conf_3B9BB8 (*(s8 *)0x803B9BB8u)
+#define fe_pak_page (*(u32 *)0x803B9BB0u)
+#define fe_pak_delete_confirm (*(s8 *)0x803B9BB8u)
 #define g_ctrl (*(s16 *)0x803B9BBAu)
 #define freep (*(s16 *)0x803B9BBCu)
 #define ncnt (*(s16 *)0x803B9BC4u)
@@ -4790,7 +4790,7 @@ _Static_assert(offsetof(menu_rec_t, z) == 0x38, "menu_rec_t.z");
 #define lcur (*(s16 *)0x803B9E3Cu)
 #define caridx (*(s8 *)0x803B9FD0u)
 #define sbase (*(u32 *)0x803BA010u)
-#define conf_3BA028 (*(s8 *)0x803BA028u)
+#define car_confirmed (*(s8 *)0x803BA028u)
 #define records_setup_done (*(u32 *)0x803BA7D0u)
 #define records_snap (*(u32 *)0x803BA7D4u)
 #define vhdr (*(f32 *)0x803BA7D8u)
@@ -4803,12 +4803,12 @@ _Static_assert(offsetof(menu_rec_t, z) == 0x38, "menu_rec_t.z");
 #define records_confirm (*(u8 *)0x803BA80Cu)
 #define curt (*(u32 *)0x803BA810u)
 #define dlg_a (*(s8 *)0x803BA84Du)
-#define shown_3BA84E (*(s16 *)0x803BA84Eu)
+#define track_list_venue (*(s16 *)0x803BA84Eu)
 #define dlg_b (*(s8 *)0x803BA850u)
 #define vcnt (*(s16 *)0x803BA852u)
 #define dlg_c (*(u8 *)0x803BA854u)
 #define vidx (*(s16 *)0x803BA856u)
-#define cursor_3BA85A (*(s16 *)0x803BA85Au)
+#define track_row_cursor (*(s16 *)0x803BA85Au)
 #define g_top (*(s16 *)0x803BA878u)
 #define g_kind (*(u32 *)0x803BA880u)
 #define st_nrows (*(s16 *)0x803BA898u)
