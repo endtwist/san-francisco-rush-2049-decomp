@@ -9686,6 +9686,7 @@ extern fc_edges_t fc_edges[68];
 extern u8 venue_stride[8];
 extern ObjectModel object_models[122];
 extern MovcollRec movcoll_recs[11];
+extern AngleVec venue_static_spin[6];
 extern StaticPtrs venue_static_state;
 extern u32 coin_color_special;
 extern u32 coin_color_normal;

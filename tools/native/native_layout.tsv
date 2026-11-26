@@ -491,6 +491,7 @@ root	fc_edges		0x801174CC	0	1	68	1	be	struct	fc_edges_t
 root	venue_stride		0x80117510	0	1	8	1	be	u8				1000000
 root	object_models		0x80117530	0	48	122	48	be	struct	ObjectModel			
 root	movcoll_recs		0x80118C10	0	32	11	32	be	struct	MovcollRec			
+root	venue_static_spin		0x80118D70	0	12	6	12	be	struct	AngleVec			
 root	venue_static_state		0x80118DDC	0	44	1	44	be	struct	StaticPtrs			
 root	coin_color_special		0x80118E14	0	4	1	4	be	u32				1
 root	coin_color_normal		0x80118E18	0	4	1	4	be	u32				1

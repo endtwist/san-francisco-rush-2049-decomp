@@ -493,6 +493,7 @@ fc_edges_t fc_edges[68];
 u8 venue_stride[8];
 ObjectModel object_models[122];
 MovcollRec movcoll_recs[11];
+AngleVec venue_static_spin[6];
 StaticPtrs venue_static_state;
 u32 coin_color_special;
 u32 coin_color_normal;
@@ -61184,7 +61185,7 @@ const NatRoot nat_roots[] = {
     RAW(76709,80117518,24),
     { "object_models", (void *)object_models, 0x80117530u, 122, 48, sizeof(ObjectModel), 168, 0, 0 },
     { "movcoll_recs", (void *)movcoll_recs, 0x80118C10u, 11, 32, sizeof(MovcollRec), 639, 0, 0 },
-    RAW(76733,80118D70,48),
+    { "venue_static_spin", (void *)venue_static_spin, 0x80118D70u, 6, 12, sizeof(AngleVec), 622, 0, 0 },
     { "venue_static_state", (void *)&venue_static_state, 0x80118DDCu, 1, 44, sizeof(StaticPtrs), 695, 0, 0 },
     RAW(76781,80118E08,12),
     { "coin_color_special", (void *)&coin_color_special, 0x80118E14u, 1, 4, 4, -1, 5, 4 },
