@@ -674,6 +674,11 @@ static int run_case_f(const DCase *c)
     memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
     for (u32 i = 0; i < c->nw; i++) poke_word(gc_rdram, pp_scratch, c->w[3 * i], c->w[3 * i + 1]);
+    /* The stack arguments (the fifth on): the ROM's caller stores them in its outgoing argument area at sp + 0x10 before the call, and a callee
+     * without a frame of its own may spill its argument registers there (ai_path_nearest writes a_cur to sp + 0x10). The reference port takes them
+     * from the argument list, so its recording enters with whatever the slot held; the case's entry image gets them where the caller put them. */
+    for (u32 i = 4; i < c->nargs && i < PP_MAXARGS; i++)
+        if (c->a[i].k == 'i') poke_word(gc_rdram, pp_scratch, (c->entry_sp + 0x10u + 4u * (i - 4u)) & 0x1FFFFFFFu, (u32)c->a[i].bits);
     dc_native_complete(gc_rdram, pp_scratch, c->w, c->nw);
     memcpy(g_prer, gc_rdram, GC_RDRAM_SIZE); memcpy(g_pres, pp_scratch, PP_SCRATCH_SIZE);
     dc_native_import(gc_rdram, pp_scratch);
@@ -685,7 +690,7 @@ static int run_case_f(const DCase *c)
         for (u32 i = 0; i < c->nw; i++) {
             u32 p = c->w[3 * i];
             if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp) continue;
-            if (peek_word(tr, ts, p) != c->w[3 * i + 1]) { fail("SERIALIZER round trip changes 0x%08X (%08X -> %08X)", 0x80000000u | p, c->w[3 * i + 1], peek_word(tr, ts, p)); break; }
+            if (peek_word(tr, ts, p) != peek_word(g_prer, g_pres, p)) { fail("SERIALIZER round trip changes 0x%08X (%08X -> %08X)", 0x80000000u | p, peek_word(g_prer, g_pres, p), peek_word(tr, ts, p)); break; }
         }
         free(tr); free(ts);
         if (failed) return 1;
