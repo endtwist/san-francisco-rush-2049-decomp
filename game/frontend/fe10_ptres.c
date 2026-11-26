@@ -15,8 +15,7 @@
 #include "fe10_pt_text.h"
 
 /* the stunt-mode table of fe10_ptend.c (results_stunts_table_draw) */
-void stunt_results_draw(void);
-#define stunt_table_draw() stunt_results_draw()
+void results_stunts_table_draw(void);
 void pp_results_kills_table_draw(void);
 
 #define CELL_W 60
@@ -330,7 +329,7 @@ s32 pp_results_laptimes_draw(const Blit *task)
         justify = 0;
         break;
     case 4:
-        stunt_table_draw();
+        results_stunts_table_draw();
         break;
     case 6:
         pp_results_kills_table_draw();
