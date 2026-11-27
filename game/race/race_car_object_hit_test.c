@@ -20,6 +20,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_pool.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
@@ -41,11 +42,11 @@ static ObjTreeNode tree_node(const ObjTreeNode *tree, u32 idx)
     return *NAT_TABLE_RECORD(ObjTreeNode, tree, idx, TREE_NODE_SIZE);
 }
 
-/* the pool header and nodes as pp_pool_node_remove (memory/pool_node_remove.c) takes them */
-typedef struct PoolNode PoolNode;
-struct PoolNode { PoolNode *prev; PoolNode *next; };
-typedef struct Pool { u8 doubly; PoolNode *active; PoolNode *free; } Pool;
-void pp_pool_node_remove(Pool *pool, PoolNode *node);
+/* pp_pool_node_remove (memory/pool_node_remove.c) takes the pool as its PoolHdr (native/nat_pool.h): obj_pool has that member order (doubly, count,
+ * size, node memory, active, free), an ObjNode's first two members are the two links of a PoolNode */
+void pp_pool_node_remove(PoolHdr *pool, PoolNode *node);
+_Static_assert(offsetof(ObjPool, active) == offsetof(PoolHdr, active) && offsetof(ObjPool, free) == offsetof(PoolHdr, free) &&
+               offsetof(ObjPool, doubly) == offsetof(PoolHdr, doubly), "obj_pool is passed as a PoolHdr");
 
 /* the typed shape tests, the positions of the shape test table (ObjectModel.kind) */
 s32 pp_car_proximity_test(const s16 *player_index, const f32 *point, const f32 *radius_in, f32 *radial_error);
@@ -142,13 +143,7 @@ void pp_race_car_object_hit_test(s16 player)
             next = node->link;
             if (shape_test_pos(type->kind, obj, player)) {
                 hit_record(obj, type, player);
-                {
-                    Pool pool = { obj_pool.doubly, (PoolNode *)obj_pool.active, (PoolNode *)obj_pool.free };
-
-                    pp_pool_node_remove(&pool, (PoolNode *)node);
-                    obj_pool.active = (ObjNode *)pool.active;
-                    obj_pool.free = (ObjNode *)pool.free;
-                }
+                pp_pool_node_remove((PoolHdr *)&obj_pool, (PoolNode *)node);
             }
         }
     }
