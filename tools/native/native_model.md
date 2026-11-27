@@ -3,7 +3,7 @@
 - global blocks (roots): 1919  (1225 scalars or arrays of scalars, 694 structs or arrays of structs) and 609 untyped byte runs
 - struct types: 829  (51 of them heap record types), members: 4211
 - pointer members: 520, with a typed target: 283
-- function-pointer members: 13 (types: AudioFrameFn, BlitFn, CarSlotFn, EffectNodeFn, FrameFn, ObjectHitFn, PakErrorFn, PakNoteFn, PakNoteReplaceFn, PakPollFn, SndPriorityCmpFn), pointer members that may hold a function: 2, callbacks in the table of nat_callbacks.c: 105
+- function-pointer members: 13 (types: AudioFrameFn, BlitFn, CarSlotFn, EffectNodeFn, FrameFn, ObjectHitFn, PakErrorFn, PakNoteFn, PakNoteReplaceFn, PakPollFn, SndPriorityCmpFn), pointer members that may hold a function: 2, callbacks in the table of nat_callbacks.c: 106
 - union alternatives: 32, views kept out of the structs: 756, bytes members covering view-only bytes: 122
 - prune pass (tools/native/prune_used.tsv: the names code uses): members 193270 -> 4204, placeholder-named members 188892 -> 0, struct types 3173 -> 829, globals 12973 -> 2798 (11075 collapsed into 900 raw runs of 2718653 bytes)
   - member pass: 188874 placeholder members no code uses collapsed into 177510 pads `_pad_0x<offset>` (1150 holes of 19199 bytes between them joined); 126 of the pads remain after the globals pass; 161 union alternatives dropped, 6 promoted to the member, 12 union carriers renamed to a pad name, 0 nested members collapsed
