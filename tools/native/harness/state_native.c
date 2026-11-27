@@ -267,7 +267,7 @@ static void export_kernel(u8 *rdram)
 }
 
 /* ---- kernel objects the call makes ---------------------------------------------------------------------------------------------------------
- * A function that starts a subsystem (audio_init, sndInit's hwInit, bg_gfx_init, game_late_init) makes message queues and threads and sets event messages;
+ * A function that starts a subsystem (audio_init, sndInit's hwInit, bg_gfx_init, game_late_init, pak_system_init) makes message queues and threads and sets event messages;
  * natively these are host objects of the platform (nat_platform.c), in the original OSMesgQueue / OSThread records and the event table in the image. The
  * export writes the records of the objects made during the call in the original's layouts, as the reference stores them (game/core/os_shim.c
  * osCreateMesgQueue: the two thread lists at __osThreadTail, validCount, first, msgCount, msg; boot/boot_os.c k_create_thread of the reference: id,
@@ -283,6 +283,7 @@ static const DcKThread dc_kthreads[] = {
     { NAT_T_AUDIO, 0x800350B0u, 0x8008AA40u, 0x8002F660u },        /* audio_init: audio_thread_main */
     { NAT_T_AI, 0x80038040u, 0x80010A40u, 0 },                     /* hw_ai_init: hw_ai_thread, on the 1 KB block it allocates */
     { NAT_T_SND_CMD, 0x80034F00u, 0x800992ACu, 0x800339F0u },      /* bg_gfx_init: sound_cmd_thread */
+    { NAT_T_PAK, 0x800349F0u, 0x8008A77Cu, 0x800329F0u },          /* pak_system_init: rumble_thread_main (c6757b7a game/save/pak_system_init.c:60) */
 };
 #define DC_NKTHREADS (sizeof dc_kthreads / sizeof dc_kthreads[0])
 typedef struct { OSMesgQueue *(*get)(void); u32 n64, buf; } DcKQueueAt;
