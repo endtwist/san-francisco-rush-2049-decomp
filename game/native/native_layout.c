@@ -31225,9 +31225,8 @@ _Static_assert(offsetof(fov_and_search_clock_t, last_search_time) == 4, "fov_and
 _Static_assert(sizeof(ai_settings_t) == 5, "ai_settings_t size");
 _Static_assert(offsetof(ai_settings_t, _pad_0x0) == 0, "ai_settings_t._pad_0x0");
 _Static_assert(offsetof(ai_settings_t, difficulty) == 4, "ai_settings_t.difficulty");
-_Static_assert(sizeof(frame_callbacks_1_9_t) == 136, "frame_callbacks_1_9_t size");
+_Static_assert(sizeof(frame_callbacks_1_9_t) == 72, "frame_callbacks_1_9_t size");
 _Static_assert(offsetof(frame_callbacks_1_9_t, slots) == 0, "frame_callbacks_1_9_t.slots");
-_Static_assert(offsetof(frame_callbacks_1_9_t, _pad_0x5C) == 72, "frame_callbacks_1_9_t._pad_0x5C");
 _Static_assert(sizeof(gfx_stunt_map_misc_t) == 52, "gfx_stunt_map_misc_t size");
 _Static_assert(offsetof(gfx_stunt_map_misc_t, _pad_0x0) == 0, "gfx_stunt_map_misc_t._pad_0x0");
 _Static_assert(offsetof(gfx_stunt_map_misc_t, gfxp_at_submit) == 4, "gfx_stunt_map_misc_t.gfxp_at_submit");
@@ -64316,3 +64315,6 @@ void overlay_b_bss_clear(void)
     memset(&casing_pool, 0, sizeof casing_pool);
     memset(&fx_nodes, 0, sizeof fx_nodes);
 }
+
+/* TexItem.output of a display-list texture with no image command (nat.h TEX_OUTPUT_NO_IMAGE) */
+const u8 tex_output_no_image;

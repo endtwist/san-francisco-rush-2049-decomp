@@ -175,6 +175,12 @@ typedef struct NatStats {
 } NatStats;
 extern NatStats nat_stats;
 
+/* TexItem.output of a display-list texture whose list has no image command: the original stores the word 0xDF there (tex_dl_image_get);
+ * natively the output is this object's address, and the serializer writes 0xDF for it */
+extern const u8 tex_output_no_image;
+#define TEX_OUTPUT_NO_IMAGE ((const void *)&tex_output_no_image)
+#define TEX_OUTPUT_NO_IMAGE_WORD 0xDFu
+
 /* ---- overlay bss (native_layout.c, generated): zero every root and untyped run of the model in the bss of an overlay, as its loader's clear does */
 void overlay_a_bss_clear(void);   /* frontend overlay: [0x803B9A50, 0x803BAE20) */
 void overlay_b_bss_clear(void);   /* race overlay: [0x80394F70, 0x8039B440) */
