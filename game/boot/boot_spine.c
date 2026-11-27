@@ -67,8 +67,8 @@ void pp_race_clock_preset(s32 t);
 void ui_frame_draw(s32 arg0);
 void pp_heap_free_locked(void *payload);
 u32 pp_heap_block_size(const void *payload);
-u32 pp_heap_alloc(Heap *heap, u32 size);
-u32 pp_heap_alloc_top(Heap *heap, u32 size);
+void *pp_heap_alloc(Heap *heap, u32 size);
+void *pp_heap_alloc_top(Heap *heap, u32 size);
 HandleSlot *heap_handle_alloc(Heap *heap, u32 size);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 void pp_res_load(s32 index);
@@ -105,11 +105,9 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);
 /* the query is repeated every 30th pad read */
 #define PAD_REQUERY_PERIOD 30
 
-/* the game code image: cartridge offset of its compressed stream and the address it is decoded to (its data sections are the game's initial data) */
+/* the game code image: cartridge offset of its compressed stream (its data sections are the game's initial data; the image loader, boot_res.c,
+ * loads it at its link address) */
 #define GAME_CODE_ROM 0x00B0CB10u
-#define GAME_CODE_BASE 0x80086A50u   /* origin: the link address of the game code image (the image loader, boot_res.c, places it there) */
-/* the 4 KB input window of the inflate decoder (a second one follows at +0x1000) */
-#define INFLATE_WINDOW 0x80084A50u   /* origin: the decoder's input window in the boot segment's .bss */
 /* the decoder's work area, taken from the heap while a code image or resource is decoded */
 #define INFLATE_WORK_BYTES 0x2EE0
 
@@ -196,32 +194,29 @@ u32 bsp_vi_mode_index(void)
 /* ---- the host resource endpoints ---------------------------------------------- */
 /* ROM: 0x80006814 inflate_rom (rom, dst, alloc): DEFLATE stream at cartridge address `rom` -> dst; returns the byte
  * count. Decoder globals as the ROM leaves them: the output pointer (dst at entry, dst + n at exit), the source word (rom), the
- * input window and its end (the 4 KB window INFLATE_WINDOW) and the toggle (1); alloc != 0: the 0x2EE0-byte work area comes
+ * input window and its end (the 4 KB window inflate_window) and the toggle (1); alloc != 0: the 0x2EE0-byte work area comes
  * from the heap (heap_alloc_top of the default heap) and goes back (heap_free_locked), the same allocator calls in the same
  * order. Not reproduced (host decoder): the compressed bytes in the window and the decoder's tables in the work area (scratch
  * the game never reads back). */
 static s32 inflate_rom_to(u32 rom, void *dst, u32 alloc)
 {
-    u32 work = 0;
-    u32 at = nat_map_n64(dst);      /* the code image loader and the decoder's output word name the destination by its place in the game's memory */
+    void *work = NULL;
+    const GcResEntry *image = boot_res_code_image(rom);   /* a code image goes to its link address: dst is not used */
     long n;
 
-    outptr = nat_ptr(at);
+    outptr = image != NULL ? nat_code_image_place(image, 0) : dst;
     src = rom;
-    inptr = nat_ptr(INFLATE_WINDOW);
-    inend = INFLATE_WINDOW;
+    inptr = inflate_window;
+    inend = inflate_window;
     toggle = 1;
     if (alloc)
         work = pp_heap_alloc_top(NULL, INFLATE_WORK_BYTES);
-    n = boot_res_load_code(rom, at);
+    n = image != NULL ? boot_res_load_code(image) : boot_res_load_by_rom_n64(rom, dst, 0);
     if (n < 0)
-        n = boot_res_load_by_rom_n64(rom, dst, 0);
-    if (n < 0)
-        gc_fatal("boot: inflate_rom 0x%06X -> 0x%08X: no data/code_%06X.bin and no resource with that ROM offset in the resources folder",
-                 rom, at, rom);
-    outptr = nat_ptr(at + (u32)n);
+        gc_fatal("boot: inflate_rom 0x%06X: no data/code_%06X.bin and no resource with that ROM offset in the resources folder", rom, rom);
+    outptr = image != NULL ? nat_code_image_place(image, (u32)n) : (u8 *)dst + n;
     if (alloc)
-        pp_heap_free_locked(nat_map_host(work));
+        pp_heap_free_locked(work);
     return (s32)n;
 }
 
@@ -238,7 +233,7 @@ static s32 lzss_decode_to(u32 rom, void *dst)
     gLzssToggle = 1;
     n = boot_res_load_by_rom_n64(rom, dst, 0);
     if (n < 0)
-        gc_fatal("boot: LZSS 0x%06X -> 0x%08X: no resource with that ROM offset in the resources folder", rom, nat_map_n64(dst));
+        gc_fatal("boot: LZSS 0x%06X: no resource with that ROM offset in the resources folder", rom);
     consumed = boot_res_consumed(rom);
     if (consumed <= 0)
         gc_fatal("boot: LZSS 0x%06X: the resources folder has no compressed size for it (MANIFEST.txt from an older "
@@ -313,7 +308,7 @@ static void main_thread_entry(void *arg)
     nat_queue_create(NAT_Q_FRAME_REQUEST);
     nat_queue_create(NAT_Q_FRAME_REPLY);
     bs_create_scheduler(&sched, 0, 12, bsp_vi_mode_index(), 1);
-    inflate_rom_to(GAME_CODE_ROM, nat_map_host(GAME_CODE_BASE), 0);
+    inflate_rom_to(GAME_CODE_ROM, NULL, 0);
     osScAddClient(&sched, &frame_client, nat_queue(NAT_Q_FRAME_REQUEST));
     osCreateThread(&loader_thread, LOADER_THREAD_ID, loader_thread_entry, NULL, NULL, LOADER_THREAD_PRI);
     nat_queue_create(NAT_Q_LOADER_LOCK);
@@ -578,7 +573,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)
         ResSlot *entry = &res_slots[i];
         u32 size;
 
-        if (entry->p0C != 0)
+        if (entry->p0C != NULL)
             continue;
         entry->f0 = 0;
         entry->loaded = 0;
@@ -587,8 +582,8 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)
         entry->type = (u8)id;
         entry->sub = (s8)(u8)kind;
         size = (res_size_table[nat_idx(id, RES_TYPE_COUNT)].size + RES_SIZE_ALIGN) & ~RES_SIZE_ALIGN;
-        entry->p0C = (kind & 0xFF) != 0 ? nat_map_n64(heap_handle_alloc(arena, size)) : pp_heap_alloc(arena, size);   /* the slot's address (a handle) or the payload's */
-        entry->block_size = pp_heap_block_size(nat_map_host(entry->p0C));
+        entry->p0C = (kind & 0xFF) != 0 ? (void *)heap_handle_alloc(arena, size) : pp_heap_alloc(arena, size);   /* the slot (a handle) or the payload */
+        entry->block_size = pp_heap_block_size(entry->p0C);
         pp_res_slot_type_init(i);
         slot = i;
         break;

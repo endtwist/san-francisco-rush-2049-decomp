@@ -3,10 +3,10 @@
  *
  * Every cartridge access of the booted game resolves through the manifest
  * <resources>/data/MANIFEST.txt (gc_res_* in core) to a named file. Power-on (the IPL3 copy of
- * cartridge 0x1000..) loads the boot segment's data sections (code/boot/<name>.bin) at their
- * addresses. inflate_rom 0x80006814 of a code image loads that image's data sections
- * (code/<image>/<name>.bin) and zeroes its code ranges (code is not shipped); of a resource
- * (and the LZSS decoder 0x80004AFC) it loads the decoded res/NNN_<label>.bin. PI DMA
+ * the boot segment) loads the boot segment's data sections (code/boot/<name>.bin) into the
+ * typed state they initialise (nat_load_data_section). inflate_rom of a code image loads that
+ * image's data sections (code/<image>/<name>.bin) the same way and clears its code ranges (code
+ * is not shipped); of a resource (and the LZSS decoder) it loads the decoded res/NNN_<label>.bin. PI DMA
  * (osPiStartDma) and osPiReadIo read raw resources (for example the MusyX sample bank res/009)
  * and boot data sections. No ROM image is opened. A request the manifest does not serve is a
  * loud fatal naming the range.
@@ -50,12 +50,10 @@ int boot_res_open(const char *dir)
         fprintf(stderr, "boot: %s/data/MANIFEST.txt has no boot segment entry\n", dir);
         return -1;
     }
-    gc_guard_who = who;
     return 0;
 }
 
-/* Cartridge bytes [off, off+n) of the entry into the game's block `at` names (nat_res_write: the native state's view once it is attached; before, the
- * power-on image the state is imported from, which the boot sections are written into by N64 address, `put_res_boot`). */
+/* Cartridge bytes [off, off+n) of the entry into the game's block `at` (nat_res_write). */
 static int put_res(const GcResEntry *e, u32 off, void *at, u32 n)
 {
     u8 *tmp = malloc(n ? n : 1);
@@ -66,95 +64,67 @@ static int put_res(const GcResEntry *e, u32 off, void *at, u32 n)
     return got == (long)n ? 0 : -1;
 }
 
-/* the boot sections at their N64 address `at`, before and after the switch (the image is the mirror until nat_boot_import; gc_write writes
- * whichever is the memory) */
-static int put_res_boot(const GcResEntry *e, u32 off, u32 at, u32 n)
-{
-    u8 *tmp = malloc(n ? n : 1);
-    long got = gc_res_read(e, off, tmp, n);
-    if (got == (long)n) gc_write(at, tmp, n);
-    free(tmp);
-    return got == (long)n ? 0 : -1;
-}
+/* a code or data section's kind */
+static int is_code(const GcResEntry *s) { return !strcmp(s->kind, "text") || !strcmp(s->kind, "ucode"); }
+static int is_data(const GcResEntry *s) { return !strcmp(s->kind, "data") || !strcmp(s->kind, "ipl3"); }
 
-/* load every `kind` section of `image` (relocated by dst - vram) */
-static long load_sections(const char *image, u32 vram, u32 dst, const char *logkind)
+/* load every section of `image` into the state it initialises: a data section's bytes into the typed roots it holds (nat_load_data_section),
+ * a code range cleared (nat_clear_code_section: code is not shipped). Every image is loaded at its link address. */
+static long load_sections(const char *image, const char *logkind)
 {
     long total = 0;
     const GcResEntry *s;
     for (int k = 0; (s = gc_res_find_name(image, NULL, k)) != NULL; k++) {
-        u32 at = s->vram - vram + dst;
-        if (!strcmp(s->kind, "text") || !strcmp(s->kind, "ucode")) {
-            pp_shim_bzero(at, (s32)s->size);            /* code is not shipped */
-        } else if (!strcmp(s->kind, "data") || !strcmp(s->kind, "ipl3")) {
-            if (put_res_boot(s, 0, at, s->size) != 0)
-                gc_fatal("boot: resources file data/%s (%s data section at 0x%08X, 0x%X bytes) missing or short",
-                         s->file, image, s->vram, s->size);
+        if (is_code(s)) {
+            nat_clear_code_section(s);
+        } else if (is_data(s)) {
+            u8 *bytes = malloc(s->size ? s->size : 1);
+            if (gc_res_read(s, 0, bytes, s->size) != (long)s->size)
+                gc_fatal("boot: resources file data/%s (%s data section, 0x%X bytes) missing or short", s->file, image, s->size);
+            nat_load_data_section(s, bytes, s->size);
+            free(bytes);
             ctx();
-            gc_cart_log(logkind, s->rom, s->size, at, s->file);
+            gc_cart_log(logkind, s->rom, s->size, s->vram, s->file);
             total += s->size;
         }
     }
     return total;
 }
 
-static void guard_sections(const char *image, u32 vram, u32 dst)
-{
-    const GcResEntry *s;
-    for (int k = 0; (s = gc_res_find_name(image, NULL, k)) != NULL; k++)
-        if (!strcmp(s->kind, "text") || !strcmp(s->kind, "ucode")) gc_guard_add(s->vram - vram + dst, s->size);
-}
-
 u32 boot_res_mem_size = 0x00800000u;        /* boot.h */
 
-/* power-on: the IPL3 copies cartridge 0x1000..0x101000 to 0x80000400 and
- * leaves the boot information words at 0x80000300 (values as every captured
- * dump has them: osTvType 1 NTSC, osRomBase 0xB0000000, osMemSize 8 MB with
- * the Expansion Pak; osResetType 0 cold, osCicId / osVersion 0 as the
- * emulator leaves them). RDRAM is otherwise zero (emulator power-on).
- * Served: the boot segment's data sections. Not modelled:
- * the code bytes, and the rest of the 1 MB copy past the segment, which the
- * entry 0x80000400 zeroes (boot bss 0x8002E8E0..0x80086A50) or the game
- * image overwrites (0x80086A50..) before anything runs. */
+/* power-on: the IPL3 copies the boot segment and leaves the boot information words (values as every captured dump has them: osTvType 1 NTSC,
+ * osRomBase 0xB0000000, osMemSize 8 MB with the Expansion Pak; osResetType 0 cold, osCicId / osVersion 0 as the emulator leaves them); the
+ * console's memory is otherwise zero (emulator power-on), which the typed state is before anything is loaded. Served: the boot segment's data
+ * sections. Not modelled: the code bytes, and the rest of the 1 MB copy past the segment, which the entry zeroes (boot bss) or the game image
+ * overwrites before anything runs. */
 int boot_res_power_on(void)
 {
-    gc_rdram_clear();
     const GcResEntry *seg = gc_res_find(0x1000u, "segment");
-    load_sections(seg->image, seg->vram, seg->vram, "ipl3");
-    guard_sections(seg->image, seg->vram, seg->vram);
-    if (gc_guard_enabled())
-        fprintf(stderr, "boot: code guard on (RUSH_GUARD_CODE): %ld bytes of boot code protected\n", gc_guard_protected_bytes());
-    /* The switch: the game's state is the native state of game/native. The image built above (the boot segment's data sections) is imported into it
-     * once; from here on addresses go through the native state's address view and the mirror is only the residue (kernel objects, hardware words, heap
-     * bytes that are no record, display lists). */
     pp_rt_init();
-    nat_attach(gc_rdram, pp_scratch);
-    nat_boot_import();
+    load_sections(seg->image, "ipl3");
     /* the boot information words the IPL3 leaves: osTvType 1 (NTSC), osRomBase 0xB0000000, osMemSize 8 MB (4 MB for a console without the Expansion Pak:
      * boot_res_mem_size) */
     osTvType = 1;
     osRomBase = 0xB0000000u;
     osMemSize = boot_res_mem_size;
-    nat_attach_enable();
     return 0;
 }
 
-/* inflate_rom of a code image: its data sections at dst + (section - vram),
- * code ranges zeroed; returns the decoded image size (what the ROM's
- * inflate writes and returns), -1 if `rom` is not a code image */
-long boot_res_load_code(u32 rom, u32 dst)
+/* the code image whose compressed stream is at cartridge offset `rom`, NULL when `rom` is not a code image */
+const GcResEntry *boot_res_code_image(u32 rom)
 {
-    const GcResEntry *im = gc_res_find(rom, "image");
-    if (!im) return -1;
-    gc_guard_remove_overlapping(dst, im->size);
-    {
-        load_sections(im->image, im->vram, dst, "inflate");
-        guard_sections(im->image, im->vram, dst);
-        if (gc_guard_enabled())
-            fprintf(stderr, "boot: code guard: image %s at 0x%08X loaded, %ld bytes of code protected in total\n",
-                    im->image, dst, gc_guard_protected_bytes());
-    }
-    if (dst == 0x8038A400u) {
+    return gc_res_find(rom, "image");
+}
+
+/* inflate_rom of a code image: its data sections into the state they initialise, code ranges cleared; returns the decoded image size (what the
+ * ROM's inflate writes and returns). An overlay (ovl_a, the front-end; ovl_b, the battle HUD: the images linked at the overlay region) is the
+ * overlay in force from here on. */
+long boot_res_load_code(const GcResEntry *im)
+{
+    u32 rom = im->rom;
+    load_sections(im->image, "inflate");
+    if (!strncmp(im->image, "ovl", 3)) {
         boot_res_overlay_rom = rom;
         boot_res_overlay = rom == OVERLAY_A_ROM ? 1 : rom == OVERLAY_B_ROM ? 2 : 0;
     }
@@ -239,8 +209,7 @@ int boot_res_pi_read(u32 rom, void *dst, u32 len)
     return pi_read_logged(rom, dst, len, 0);
 }
 
-/* The same into the game's memory block that `dst` names: the bytes are read into a buffer and written through the game's memory view
- * (before the state is attached: into the mirror). */
+/* The same into the game's memory block `dst`: the bytes are read into a buffer and written into the block (nat_res_write). */
 int boot_res_pi_read_n64(u32 rom, void *dst, u32 len)
 {
     u8 *bounce = malloc(len ? len : 1);
