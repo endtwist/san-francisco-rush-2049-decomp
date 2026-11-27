@@ -8,23 +8,25 @@
  * ROM: 0x800EDDC0 (2076 bytes)
  *
  * Native: the frame's display-list block is a native object (nat_gfx3d.h: frame_dl, the head of 40128 bytes and the command area of 4000 commands), the cursor gfxp a pointer
- * into it, and a command is appended with gfx3d_emit. The command words that hold an address are the physical address words the RSP reads (the frame buffers, the two fixed
- * display lists). The matrix cursor gfx_frame.mtx_cursor is the address word of the matrix area.
+ * into it, and a command is appended with gfx3d_emit. The command words that hold an address are made at the GPU boundary (gfx_address_of, nat_gbi.h): the physical
+ * addresses of the frame buffers and the two fixed setup lists (rsp_init_dl, rdp_init_dl). The matrix cursor gfx_frame.mtx_cursor points at the matrix area of the block.
  */
 #include "native/nat_idx.h"
 #include "native/nat_gfx3d.h"
 #include "native/nat_hw.h"
+#include "native/nat_gbi.h"
 
 s32 split_views_setup_2p_narrow(s32 players);
 void text_style_reset(void);
 void pp_ui_dl_begin(void);
 
-/* osVirtualToPhysical of a KSEG0 / KSEG1 address (the only kind the display-list words carry here): the low 29 bits */
-static u32 physical_address(u32 virtual_address)
+/* osVirtualToPhysical of a buffer's address word: an object of the console memory has a KSEG0 word, whose physical address is its low 29 bits;
+ * NULL (address 0, a user address the TLB would map, which the host does not have) answers -1 */
+static u32 physical_address(const void *buffer)
 {
-    if (virtual_address >= 0x80000000u && virtual_address < 0xC0000000u)
-        return virtual_address & 0x1FFFFFFFu;
-    return 0xFFFFFFFFu;     /* a user or mapped address needs the TLB, which the host does not have: osVirtualToPhysical answers -1 */
+    if (buffer == NULL)
+        return 0xFFFFFFFFu;
+    return gfx_address_of(buffer) & 0x1FFFFFFFu;
 }
 
 void pp_gfx_frame_begin(void)
@@ -37,11 +39,11 @@ void pp_gfx_frame_begin(void)
     frame = NAT_IDX(frameidx, 2);
     block = &frame_dl[frame];
     gfx_frame.block = block->head;
-    gfx_frame.mtx_cursor = taskrec[frame].commands + GFX3D_MTX_OFFSET;
+    gfx_frame.mtx_cursor = (GuMtx *)&block->head[GFX3D_MTX_OFFSET];
     gfxp = block->cmds;
     gfx3d_emit(3674603520u, 0);
-    gfx3d_emit(3724541952u, 0x8002E528u);
-    gfx3d_emit(3724541952u, 0x8002E4A0u);
+    gfx3d_emit(3724541952u, gfx_address_of(rsp_init_dl));   /* gSPDisplayList: the RSP setup list */
+    gfx3d_emit(3724541952u, gfx_address_of(rdp_init_dl));   /* gSPDisplayList: the RDP setup list */
     gfx3d_emit(4261412864u, physical_address(gfx.dl_buffer));
     gfx3d_emit(3875536896u, 0);
     gfx3d_emit(3808430593u, 3145728);
@@ -116,6 +118,3 @@ void pp_gfx_frame_begin(void)
     pp_ui_dl_begin();
     text_style_reset();
 }
-
-/* the display-list blocks of the two frames */
-FrameDl frame_dl[2];
