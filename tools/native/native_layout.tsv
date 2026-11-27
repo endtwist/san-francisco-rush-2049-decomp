@@ -3889,12 +3889,12 @@ member	StuntTrick	output_buff_size	0x74	112	4	1	4	be	u32			rec H4	13
 member	StuntTrick	data_ptr	0x78	116	4	1	4	be	u32			rec H4	13
 member	taskrec_t	next	0x0	0	4	1	4	be	u32			decomp struct field TaskRecord128.next (port generator comment)	1
 member	taskrec_t	flags	0x8	4	4	1	4	be	u32			decomp struct field TaskRecord128.flags (port generator comment)	1
-member	taskrec_t	framebuffer	0xC	8	4	1	4	be	u32			decomp struct field TaskRecord128.framebuffer (port generator comment)	1
-member	taskrec_t	_pad_0x10	0x10	12	1	36	1	be	bytes			prune	0
-member	taskrec_t	data_size	0x34	48	4	5	4	be	u32			decomp struct field Task.data_size[4] (port generator comment)	1
-member	taskrec_t	_pad_0x48	0x48	68	1	8	1	be	bytes			prune	0
-member	taskrec_t	msgq	0x50	76	4	1	4	be	u32			decomp struct field TaskRecord128.msgq (port generator comment)	1
-member	taskrec_t	message	0x54	80	4	1	4	be	u32			decomp struct field TaskRecord128.message (port generator comment)	1
+member	taskrec_t	framebuffer	0xC	8	4	1	4	be	ptr			decomp struct field TaskRecord128.framebuffer (port generator comment)	1
+member	taskrec_t	_pad_0x10	0x10	16	1	36	1	be	bytes			prune	0
+member	taskrec_t	data_size	0x34	52	4	5	4	be	u32			decomp struct field Task.data_size[4] (port generator comment)	1
+member	taskrec_t	_pad_0x48	0x48	72	1	8	1	be	bytes			prune	0
+member	taskrec_t	msgq	0x50	80	4	1	4	be	u32			decomp struct field TaskRecord128.msgq (port generator comment)	1
+member	taskrec_t	message	0x54	84	4	1	4	be	u32			decomp struct field TaskRecord128.message (port generator comment)	1
 member	taskrec_t	commands	0x58	88	4	1	4	be	ptr			decomp struct field Frame128.commands (port generator comment)	2
 member	taskrec_t	next_framebuffer	0x7C	96	4	1	4	be	ptr			decomp struct field TaskRecord128.next_framebuffer (port generator comment)	3
 member	PadState	connected	0x0	0	1	1	1	be	s8			ours input/input.h:80 (IN_PAD_CONNECTED)	37
@@ -29616,28 +29616,28 @@ member	OSScSize	low	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	OSScTask	next	0x0	0	4	1	4	be	ptr	OSScTask		heap_types.spec	20
 member	OSScTask	state	0x4	8	4	1	4	be	u32			heap_types.spec	20
 member	OSScTask	flags	0x8	12	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	framebuffer	0xC	16	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	task_type	0x10	20	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	task_flags	0x14	24	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	ucode_boot	0x18	28	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	ucode_boot_size	0x1C	32	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	ucode	0x20	36	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	ucode_size	0x24	40	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	ucode_data	0x28	44	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	ucode_data_size	0x2C	48	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	dram_stack	0x30	52	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	dram_stack_size	0x34	56	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	rdp_buffer	0x38	60	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	rdp_size	0x3C	64	4	1	4	be	ptr	OSScSize		heap_types.spec	20
-member	OSScTask	data_ptr	0x40	72	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	data_size	0x44	76	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	yield_data_ptr	0x48	80	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	yield_data_size	0x4C	84	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	reply_queue	0x50	88	4	1	4	be	ptr			heap_types.spec	20
-member	OSScTask	reply_msg	0x54	96	4	1	4	be	ptr			heap_types.spec	20
-member	OSScTask	commands	0x58	104	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	reply_kind	0x5C	108	2	1	2	be	s16			heap_types.spec	20
-member	OSScTask	next_framebuffer	0x7C	112	4	1	4	be	ptr			heap_types.spec	20
+member	OSScTask	framebuffer	0xC	16	4	1	4	be	ptr			heap_types.spec	20
+member	OSScTask	task_type	0x10	24	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	task_flags	0x14	28	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode_boot	0x18	32	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode_boot_size	0x1C	36	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode	0x20	40	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode_size	0x24	44	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode_data	0x28	48	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode_data_size	0x2C	52	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	dram_stack	0x30	56	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	dram_stack_size	0x34	60	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	rdp_buffer	0x38	64	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	rdp_size	0x3C	72	4	1	4	be	ptr	OSScSize		heap_types.spec	20
+member	OSScTask	data_ptr	0x40	80	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	data_size	0x44	84	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	yield_data_ptr	0x48	88	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	yield_data_size	0x4C	92	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	reply_queue	0x50	96	4	1	4	be	ptr			heap_types.spec	20
+member	OSScTask	reply_msg	0x54	104	4	1	4	be	ptr			heap_types.spec	20
+member	OSScTask	commands	0x58	112	4	1	4	be	ptr			heap_types.spec	20
+member	OSScTask	reply_kind	0x5C	120	2	1	2	be	s16			heap_types.spec	20
+member	OSScTask	next_framebuffer	0x7C	128	4	1	4	be	ptr			heap_types.spec	20
 member	OSScClient	next	0x0	0	4	1	4	be	ptr	OSScClient		heap_types.spec	20
 member	OSScClient	queue	0x4	8	4	1	4	be	ptr			heap_types.spec	20
 member	OSSched	retrace_msg	0x0	0	2	1	2	be	u16			heap_types.spec	20
