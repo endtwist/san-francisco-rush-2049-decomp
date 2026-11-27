@@ -2566,7 +2566,6 @@ member	video_options_slot_active_t	active	0x0	0	1	1	1	be	s8			N2.tsv	7
 member	corner_t	_pad_0x0	0x0	0	1	8	1	be	bytes			prune	0
 member	track_car_body_colors_t	first	0x0	0	4	1	4	be	u32			decomp struct field .first (port generator comment)	2
 member	track_car_body_colors_t	second	0x4	4	4	1	4	be	u32			decomp struct field .second (port generator comment)	2
-member	car_default_color_t	rgba	0x0	0	4	1	4	be	u32			rec H5	3
 member	car_trail_offset_t	offset_x	0x0	0	4	1	4	be	f32				1
 member	car_trail_offset_t	offset_y	0x4	4	4	1	4	be	f32				3
 member	SlotQuadColor	r	0x0	0	1	1	1	be	u8			decomp struct field Color4.r (port generator comment)	2

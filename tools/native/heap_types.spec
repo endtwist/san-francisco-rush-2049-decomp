@@ -3915,7 +3915,7 @@ ptrglobal sbase PakEntrySlot
 extend unk_801106A0
   last_clock 4 f32[4]
 # ---- lane L11 (race_respawn_place): the time of the last placement of each car in a battle arena (0x80117360, the word after the random seed)
-array arena_last_placed 0x80117360 f32 6 fixed
+array arena_last_placed 0x80117360 f32 4 fixed
 
 # ---- lane L12 (frontend/fe10_trackframe.c): the SELECT TRACK screen of the front-end overlay. Names are proposals (from what the code does with the
 # words); the constants named below are f32 values of the overlay's data (tuning values of the screen), read-only.
@@ -5194,7 +5194,8 @@ rootattr default_view_up_z | drop
 rootattr default_view_target | drop
 rootattr default_view_pos | drop
 addroot frame_swap_parity 0x801161CC u32 1 | src=frame_event_dispatch 0x800EE5DC | w=1 ;;   /* frame_event_dispatch: bit 0 toggles at every frame-done message (type 2) */
-rootattr debug_spawn_entries | w= ;;   /* the 12 entries debug_spawn_list_addr names (8 bytes each, the 11th at +0xC of its slot) */
+rootattr venue_palettes | w= ;;   /* 0x8011AE58 .. 0x8011AF90: three palettes of 26 colour words (RGBA) that venue_ptr_table[0..18] name per track; word 0 is the default car colour */
+rootattr debug_spawn_entries | w= ;;   /* the 12 section lists debug_spawn_list_addr names (s16 entries, 8 bytes each, the first after arena_last_placed, the 11th at +0xC of its slot) */
 rootattr debug_spawn_list_addr | ptr=const:s16
 addroot venue_static_spin 0x80118D70 AngleVec 6 | w=
 rootattr venue_static_lists | w= ;;   /* the two lists venue_static_state names (0x80118DB8, 0x80118DC4) */
@@ -5203,9 +5204,8 @@ rootattr static_flipbook_frames | src=lane-model | w= | count=10 | struct=TexIte
 addroot tex_flipbook_items_hi 0x801190D4 TexItem 40 | src=lane-model | w= | late=2
 addroot tex_sequences 0x801192B4 TexSequence 210 | src=lane-model | w= | late=3
 rootattr tex_flipbook_table | src=lane-model | count=19
-addroot tex_anim_rows 0x8011A368 TexAnimRow 60 | src=lane-model | w= | late=4
+addroot tex_anim_rows 0x8011A368 TexAnimRow 62 | src=lane-model | w= | late=4 ;;   /* 0x8011A368 .. 0x8011A840: the rows of the 19 lists, up to the last list's null row at 0x8011A82C */
 rootattr tex_anim_table | src=lane-model | count=19
-rootattr venue_colour_table | w= | count=104 ;;   /* the RGBA colours venue_ptr_table names first */
 rootattr venue_ptr_table | ptr=const:
 rootattr cb_frame | fn=AudioFrameFn
 addroot snd_service_hooks 0x8011EAAC u32 8 | w=1
@@ -5295,7 +5295,6 @@ rawdrop 0x80120390 0x8012039C
 rawdrop 0x801A8540 0x801A9240
 rawdrop 0x801ADB00 0x801AE280
 rawdrop 0x802142E0 0x80215AF8
-rawadd 0x8011AF28 0x8011AF3C
 rawgap 0x8017A640 28
 #   presentation of types.h: the headers the model's types come from, the C types the members name, comments of the lanes
 hinclude "native/nat_index_union.h"
@@ -5306,7 +5305,7 @@ cdoc PickSlots ; battle_pickup_setup allocates pick_tab.count * 8 bytes and make
 memberattr RankIds id | ctype=NatIndexUnion | flag=NAT_MEMBER_INDEX ;;     /* an owner record (a profile handle, a ghost node) or a name-table row (rank_id.h) */
 memberattr NameEntrySource owner | ctype=NatIndexUnion | flag=NAT_MEMBER_INDEX ;;      /* the profile the name comes from, or the name-table row (rank_id.h) */
 memberattr SeqData option_word | padname=optional08
-rgroup byte_roots after pak_entries | roots=debug_spawn_entries,venue_static_lists,venue_colour_table,random_names_chars,hint_texts_chars,race_hud_blits_chars,tex_anim_row_names,tex_anim_row_names_2,tex_anim_row_names_3,track_name_strings_chars,stunt_hud_blits_chars,battle_hud_blits_chars,row_names_chars,records_row_names_chars,after_title_blits_chars ;;/* strings and byte tables of the data sections that pointer words of the sections name (byte roots, nat_data_section.c resolves a word into them) */
+rgroup byte_roots after pak_entries | roots=debug_spawn_entries,venue_static_lists,random_names_chars,hint_texts_chars,race_hud_blits_chars,tex_anim_row_names,tex_anim_row_names_2,tex_anim_row_names_3,track_name_strings_chars,stunt_hud_blits_chars,battle_hud_blits_chars,row_names_chars,records_row_names_chars,after_title_blits_chars ;;/* strings and byte tables of the data sections that pointer words of the sections name (byte roots, nat_data_section.c resolves a word into them) */
 text h after extern s16 language_id; ;;extern CarModelSlot car_model_slots[52];
 cinclude <string.h>
 #   native_layout.c: the overlays' bss clears (overlay loader) and the image-less display-list texture marker

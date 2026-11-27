@@ -180,7 +180,6 @@ type	unk_801146EC_t	frame_loop_state_t
 type	unk_80114744_t	text_depth_t
 type	unk_801161B8_t	drone_route_cursor_t
 type	unk_8011AD60_t	shadow_color_and_boxes_t
-type	unk_8011AE58_t	car_default_color_t
 type	unk_8011F6E4_t	audio_options_strings_t
 type	unk_80120288_t	countdown_texture_names_t
 type	unk_80121DB0_t	coin_record_names_t
@@ -385,7 +384,6 @@ sid	NAT_SID_unk_801146EC_t	NAT_SID_frame_loop_state_t
 sid	NAT_SID_unk_80114744_t	NAT_SID_text_depth_t
 sid	NAT_SID_unk_801161B8_t	NAT_SID_drone_route_cursor_t
 sid	NAT_SID_unk_8011AD60_t	NAT_SID_shadow_color_and_boxes_t
-sid	NAT_SID_unk_8011AE58_t	NAT_SID_car_default_color_t
 sid	NAT_SID_unk_8011F6E4_t	NAT_SID_audio_options_strings_t
 sid	NAT_SID_unk_80120288_t	NAT_SID_countdown_texture_names_t
 sid	NAT_SID_unk_80121DB0_t	NAT_SID_coin_record_names_t
@@ -706,7 +704,6 @@ root	unk_8011AD38	notice_box_created
 root	unk_8011AD48	video_options_reset_word
 root	unk_8011AD60	shadow_color_and_boxes
 root	unk_8011AD88	video_node_color
-root	unk_8011AE58	car_default_color
 root	unk_8011B554	blast_follow_color
 root	unk_8011B57C	car_light_vals_unlit_std
 root	unk_8011B58C	car_light_tex_mid
