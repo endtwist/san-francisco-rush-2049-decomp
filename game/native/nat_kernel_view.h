@@ -47,6 +47,8 @@ typedef enum NatSwitchPoint {
 } NatSwitchPoint;
 extern void (*nat_switch_hook)(NatSwitchPoint point);
 extern OSMesgQueue *nat_switch_queue;      /* during the hook of a receive that would wait: the queue it waits on */
+/* records-only mode: the id of the thread the recorded call ran on (osGetThreadId of the calling thread answers it: the harness's own thread stands for it) */
+void nat_kernel_running_id(int32_t id);
 /* nat_platform.c: p points into the host stack of a thread (a local of the code it runs): the original has such an object on its N64 stack */
 int nat_kernel_on_stack(const void *p);
 

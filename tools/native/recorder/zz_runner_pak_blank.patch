@@ -1,0 +1,40 @@
+--- a/tools/playable/run.c	2026-11-26 15:09:44
++++ b/tools/playable/run.c	2026-11-26 15:09:44
+@@ -119,6 +119,21 @@
+     return BOOT_PAK_NONE;
+ }
+ static const char *pak_kind_name(int k) { return k == BOOT_PAK_MEM ? "mem" : k == BOOT_PAK_RUMBLE ? "rumble" : "none"; }
++/* `pak P blank` of a session: a 32 KB image of zeros in a file of its own ($TMPDIR, made again each time), which the pak loads as it is (boot_pak.c
++ * load_or_create formats only a file of another size) */
++static const char *blank_pak_file(int port)
++{
++    static char path[4][512];
++    const char *t = getenv("TMPDIR");
++    static u8 zero[32768];
++    FILE *f;
++    snprintf(path[port], sizeof path[port], "%s/rush-blank-pak-%d-%d.mpk", t && *t ? t : "/tmp", (int)getpid(), port);
++    f = fopen(path[port], "wb");
++    if (!f) return NULL;
++    fwrite(zero, 1, sizeof zero, f);
++    fclose(f);
++    return path[port];
++}
+ 
+ static int is_other(u32 a) { for (int i = 0; i < g_nother; i++) if (g_other[i] == a) return 1; return 0; }
+ static void load_other(const char *p)
+@@ -248,8 +263,13 @@
+         else if (!strcmp(cmd, "quit")) { g_squit = 1; return; }
+         else if (!strcmp(cmd, "pak") && g_pak_on) {
+             int port = atoi(a) & 3, k = pak_kind_of(b);
+-            boot_pak_insert(port, k, k == BOOT_PAK_MEM ? g_pak_file[port] : NULL);
+-            out("PAKSET field=%u port=%d kind=%s\n", field, port + 1, pak_kind_name(k));
++            if (!strcmp(b, "blank")) {      /* an unformatted Controller Pak (every byte 0: no ID, no file system), as a pak the player never formatted */
++                boot_pak_insert(port, BOOT_PAK_MEM, blank_pak_file(port));
++                out("PAKSET field=%u port=%d kind=blank\n", field, port + 1);
++            } else {
++                boot_pak_insert(port, k, k == BOOT_PAK_MEM ? g_pak_file[port] : NULL);
++                out("PAKSET field=%u port=%d kind=%s\n", field, port + 1, pak_kind_name(k));
++            }
+         }
+         else if (!strcmp(cmd, "shot") || !strcmp(cmd, "dump") || !strcmp(cmd, "pak") || !strcmp(cmd, "present")) {}
+         else out("WAIT %s field=%u UNKNOWN line=%d: %s", g_name, field, g_spc, l);

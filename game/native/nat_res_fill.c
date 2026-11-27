@@ -99,6 +99,8 @@ int nat_res_fill(int res_id, int method, unsigned char *dst, size_t cap)
 
         if (tmp == NULL) return -1;
         n = nat_res_decode(res_id, method, tmp, cap);
+        if (n > 0 && res_id >= 6 && res_id <= 8)
+            nat_exclude_roots(nat_map_n64(dst), (u32)n);     /* the MusyX banks, as on the attached state */
         if (n > 0) nat_res_offline_sink(dst, tmp, (u32)n);
         free(tmp);
         return n;

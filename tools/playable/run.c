@@ -22,12 +22,13 @@
  *                         same code (Rush2049-Mac/Sources/GameCoreBridge/gcb_unlock_all.h); at the end a line
  *                         "UNLOCKALL name applied=.. recomputes=.."
  *            [--pak P:KIND[:FILE]]... [--pak-env] [--pak-dump P FILE]...   (controller accessories, references/controller-pak-and-saves.md)
+ *            [--mem MB]   (the RAM the IPL3 reports, osMemSize: 8 = with the Expansion Pak, the default; 4 = without. A script line "# mem 4" sets 4)
  * Accessories: without --pak / --pak-env every controller has none (status 0x02), as before.
  *   --pak P:KIND[:FILE]  put an accessory into controller P (1..4) at power-on: none | mem (Controller
  *                        Pak; FILE = its 32 KB image, created blank when missing; no FILE: in memory) | rumble
  *   --pak-env            the session's "#env M64COV_PADS=c:kind,..." line (the emulator's pak setup) sets them
- *   either one turns on the session command "pak P none|mem|rumble" (hot-plug; P 0..3 as in the emulator
- *   sessions; "mem" puts the same pak back). Lines: "PAKSET field=.. port=.. kind=..", "RUMBLE field=..
+ *   either one turns on the session command "pak P none|mem|rumble|blank" (hot-plug; P 0..3 as in the emulator
+ *   sessions; "mem" puts the same pak back; "blank" an unformatted Controller Pak, every byte 0). Lines: "PAKSET field=.. port=.. kind=..", "RUMBLE field=..
  *   port=.. on=..", at the end "PAK port=.. kind=.. reads=.. writes=.."; --pak-dump writes the image.
  * script lines (later lines win from their field on; '#' comments):
  *   FIELD BUTTONS_HEX [STICK_X STICK_Y] [HOLD] [PAD]   pad PAD (0..3, default 0 = pad 1) from FIELD on
@@ -189,6 +190,21 @@ static int pak_kind_of(const char *s)
     return BOOT_PAK_NONE;
 }
 static const char *pak_kind_name(int k) { return k == BOOT_PAK_MEM ? "mem" : k == BOOT_PAK_RUMBLE ? "rumble" : "none"; }
+/* `pak P blank` of a session: a 32 KB image of zeros in a file of its own ($TMPDIR, made again each time), which the pak loads as it is (boot_pak.c
+ * load_or_create formats only a file of another size) */
+static const char *blank_pak_file(int port)
+{
+    static char path[4][512];
+    const char *t = getenv("TMPDIR");
+    static u8 zero[32768];
+    FILE *f;
+    snprintf(path[port], sizeof path[port], "%s/rush-blank-pak-%d-%d.mpk", t && *t ? t : "/tmp", (int)getpid(), port);
+    f = fopen(path[port], "wb");
+    if (!f) return NULL;
+    fwrite(zero, 1, sizeof zero, f);
+    fclose(f);
+    return path[port];
+}
 
 static void load_other(const char *p)
 {
@@ -317,8 +333,13 @@ static void sess_step(u32 field)
         else if (!strcmp(cmd, "quit")) { g_squit = 1; return; }
         else if (!strcmp(cmd, "pak") && g_pak_on) {
             int port = atoi(a) & 3, k = pak_kind_of(b);
-            boot_pak_insert(port, k, k == BOOT_PAK_MEM ? g_pak_file[port] : NULL);
-            out("PAKSET field=%u port=%d kind=%s\n", field, port + 1, pak_kind_name(k));
+            if (!strcmp(b, "blank")) {      /* an unformatted Controller Pak (every byte 0: no ID, no file system), as a pak the player never formatted */
+                boot_pak_insert(port, BOOT_PAK_MEM, blank_pak_file(port));
+                out("PAKSET field=%u port=%d kind=blank\n", field, port + 1);
+            } else {
+                boot_pak_insert(port, k, k == BOOT_PAK_MEM ? g_pak_file[port] : NULL);
+                out("PAKSET field=%u port=%d kind=%s\n", field, port + 1, pak_kind_name(k));
+            }
         }
         else if (!strcmp(cmd, "shot") || !strcmp(cmd, "dump") || !strcmp(cmd, "pak") || !strcmp(cmd, "present")) {}
         else out("WAIT %s field=%u UNKNOWN line=%d: %s", g_name, field, g_spc, l);
@@ -531,6 +552,15 @@ static void on_motor(int port, int on)
     out("RUMBLE field=%u port=%d on=%d state=0x%08X\n", boot_os_field(), port + 1, on, pp_ld_u32(0x801174B4u));
 }
 
+/* a script's "# mem 4" line: the console has no Expansion Pak (osMemSize 4 MB: the game's heap ends at 0x80400000 and expansion_pak is 0) */
+static void script_mem(const char *p)
+{
+    FILE *f = fopen(p, "r"); char l[512];
+    if (!f) return;
+    while (fgets(l, sizeof l, f))
+        if (!strncmp(l, "# mem 4", 7)) boot_res_mem_size = 0x00400000u;
+    fclose(f);
+}
 static void load_script(const char *p)
 {
     FILE *f = fopen(p, "r");
@@ -566,7 +596,8 @@ int main(int argc, char **argv)
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--resources") && i + 1 < argc) cfg.resources = argv[++i];
         else if (!strcmp(argv[i], "--fields") && i + 1 < argc) g_fields = (u32)strtoul(argv[++i], 0, 0);
-        else if (!strcmp(argv[i], "--script") && i + 1 < argc) load_script(argv[++i]);
+        else if (!strcmp(argv[i], "--script") && i + 1 < argc) { script_mem(argv[i + 1]); load_script(argv[++i]); }
+        else if (!strcmp(argv[i], "--mem") && i + 1 < argc) boot_res_mem_size = (u32)strtoul(argv[++i], 0, 0) << 20;   /* 4: no Expansion Pak */
         else if (!strcmp(argv[i], "--name") && i + 1 < argc) g_name = argv[++i];
         else if (!strcmp(argv[i], "--report") && i + 1 < argc) report = argv[++i];
         else if (!strcmp(argv[i], "--list-ports") && i + 1 < argc) list_ports = argv[++i];   /*  */

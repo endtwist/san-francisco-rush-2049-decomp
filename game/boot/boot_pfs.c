@@ -71,6 +71,14 @@ static struct {                                         /* the one-bank inode ca
     uint8_t bank;
 } icache;
 
+/* for a serializer (the per-function harness, tools/native/harness/state_native.c): the library's state in the original's layouts */
+uint8_t *boot_pfs_pif_block(void) { return pif_pak; }
+uint8_t *boot_pfs_motor_block(int32_t channel) { return pif_motor[channel]; }
+int32_t *boot_pfs_last_channel(void) { return &last_channel; }
+PfsInode *boot_pfs_icache_inode(void) { return &icache.inode; }
+int32_t *boot_pfs_icache_channel(void) { return &icache.channel; }
+uint8_t *boot_pfs_icache_bank(void) { return &icache.bank; }
+
 /* ---- big-endian pak bytes ----------------------------------------------------------- */
 static uint16_t be16(const uint8_t *p) { return (uint16_t)(p[0] << 8 | p[1]); }
 static uint32_t be32(const uint8_t *p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }

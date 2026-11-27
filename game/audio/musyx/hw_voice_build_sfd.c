@@ -19,7 +19,7 @@
  * stores the resulting active state in the voice.
  *
  * ROM: 0x80012D18 (3148 bytes)
- * Native: the voice is an AudioState of audio_voices, the command an AudioCmd of the current AudioBlock (spec: start / step gains, phase, rate, the two
+ * Native: the voice is an AudioState of the AudioVoiceBlock (MX_VOICE), the command an AudioCmd of the current AudioBlock (spec: start / step gains, phase, rate, the two
  * AudioPieces, block counts, skips, codebook, end positions). The piece lengths, the phases and the active state are
  * locals. The two read pieces are (start, length) pairs A / B and, for a read that wraps, D / C; `marker` is -1 for a read inside the loop or the sample, -2
  * for the end of a one-shot, otherwise the offset where the loop restarts. A sample's base word is its start, a SampleSource word (read from the voice, added to

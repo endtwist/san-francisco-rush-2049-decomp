@@ -105,6 +105,8 @@ static void guard_sections(const char *image, u32 vram, u32 dst)
         if (!strcmp(s->kind, "text") || !strcmp(s->kind, "ucode")) gc_guard_add(s->vram - vram + dst, s->size);
 }
 
+u32 boot_res_mem_size = 0x00800000u;        /* boot.h */
+
 /* power-on: the IPL3 copies cartridge 0x1000..0x101000 to 0x80000400 and
  * leaves the boot information words at 0x80000300 (values as every captured
  * dump has them: osTvType 1 NTSC, osRomBase 0xB0000000, osMemSize 8 MB with
@@ -128,10 +130,11 @@ int boot_res_power_on(void)
     pp_rt_init();
     nat_attach(gc_rdram, pp_scratch);
     nat_boot_import();
-    /* the boot information words the IPL3 leaves: osTvType 1 (NTSC), osRomBase 0xB0000000, osMemSize 8 MB */
+    /* the boot information words the IPL3 leaves: osTvType 1 (NTSC), osRomBase 0xB0000000, osMemSize 8 MB (4 MB for a console without the Expansion Pak:
+     * boot_res_mem_size) */
     osTvType = 1;
     osRomBase = 0xB0000000u;
-    osMemSize = 0x00800000u;
+    osMemSize = boot_res_mem_size;
     nat_attach_enable();
     return 0;
 }

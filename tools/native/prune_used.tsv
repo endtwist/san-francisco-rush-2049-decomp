@@ -3248,8 +3248,6 @@ root		attract_started	3
 root		attract_step	7
 root		audio	3
 root		audio_and_road_data	5
-root		audio_buffer_nodes	1
-root		audio_cache_nodes	1
 root		audio_configuration	7
 root		audio_groups_data	3
 root		audio_options	105
@@ -3268,7 +3266,6 @@ root		audio_options_strings	2
 root		audio_records_data	3
 root		audio_text	1
 root		audio_text_probe	1
-root		audio_voices	3
 root		audiotime	1
 root		bad_words	1
 root		base_dist	3
