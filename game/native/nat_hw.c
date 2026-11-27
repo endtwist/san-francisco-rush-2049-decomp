@@ -206,12 +206,13 @@ void nat_hw_vi_context(const void *context, uint16_t *state, uint16_t *retrace_c
 }
 
 /* the differential harness (nat_kernel_view.h): context k as a recorded state holds it, and which context is current */
-void nat_hw_vi_context_restore(int k, uint16_t state, uint16_t retrace_count, uint32_t framep, uint32_t control)
+void nat_hw_vi_context_restore(int k, uint16_t state, uint16_t retrace_count, uint32_t framep, const OSViMode *modep, uint32_t control)
 {
     ViContext *c = &s_vi_context[k & 1];
     c->state = state;
     c->retrace_count = retrace_count;
     c->framep = framep;
+    c->modep = modep;
     c->control = control;
 }
 

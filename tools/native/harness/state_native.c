@@ -227,7 +227,12 @@ static OSMesg msg_of_word(u32 v)
  * (a shadow stack address), which natively is the one record nat_frame_request */
 static OSMesg kmsg_of_word(const OSMesgQueue *q, u32 v)
 {
-    if (q == nat_queue(NAT_Q_FRAME_REQUEST) && v >= 0x80800000u && v < 0x80840000u) return (OSMesg)nat_frame_request();
+    if (q == nat_queue(NAT_Q_FRAME_REQUEST) && v >= 0x80800000u && v < 0x80840000u) {
+        NatFrameMsg *m = nat_frame_request();
+
+        m->type = (s16)(*nat_cell(v & ~3u) >> 16);   /* the record's type as the case holds it (the s16 at the stack address: 2750 for a display request) */
+        return (OSMesg)m;
+    }
     return msg_of_word(v);
 }
 static u32 word_of_msg(OSMesg m)
@@ -890,8 +895,12 @@ static void vi_contexts_prepare(const u32 *w, u32 n)
         nat_hw_vi_context(v.context[k], &state, &retrace_count, &framep, &modep, &control, &msgq, &msg);
         if (entry_word(w, n, a, &x)) { state = (u16)(x >> 16); retrace_count = (u16)x; }
         if (entry_word(w, n, a + 4u, &x)) framep = x;
+        if (entry_word(w, n, a + 8u, &x)) {     /* the mode: a custom mode buffer of bv_mode_build, or an element of the libultra mode table (vi_mode_table) */
+            if (x == K_VI_CUSTOM_MODE || x == K_VI_CUSTOM_MODE + 0x50u) modep = &nat_vi.custom[(x - K_VI_CUSTOM_MODE) / 0x50u];
+            else if (x != 0 && !nat_is_token(nat_map_host(x))) modep = (const OSViMode *)nat_map_host(x);
+        }
         if (entry_word(w, n, a + 0xCu, &x)) control = x;
-        nat_hw_vi_context_restore(k, state, retrace_count, framep, control);
+        nat_hw_vi_context_restore(k, state, retrace_count, framep, modep, control);
     }
 }
 static void vi_clock_prepare(const u32 *w, u32 n)

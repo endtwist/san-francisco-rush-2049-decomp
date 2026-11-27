@@ -34,7 +34,7 @@ void nat_hw_vi_context(const void *context, uint16_t *state, uint16_t *retrace_c
                        OSMesgQueue **msgq, OSMesg *msg);
 /* nat_hw.c, for the differential harness: the fields of context k (0 or 1) as a recorded state holds them, and which context is current (the other one
  * is pending) */
-void nat_hw_vi_context_restore(int k, uint16_t state, uint16_t retrace_count, uint32_t framep, uint32_t control);
+void nat_hw_vi_context_restore(int k, uint16_t state, uint16_t retrace_count, uint32_t framep, const struct OSViMode *modep, uint32_t control);
 void nat_hw_vi_current_restore(int curr);
 extern uint64_t nat_os_clock_rate;
 
