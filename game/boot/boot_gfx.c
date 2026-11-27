@@ -9,37 +9,29 @@
  * on to snd_listener_voice_pools_init unchanged.
  *
  * Native: the voice limits, the command pool, the lock flag, the list headers and the counters are the model's members; the
- * pools are heap blocks made with the game's allocator and addressed as the model's records (SndNode for a source slot,
- * EventNode for an event slot: nat_obj_at); the thread is a platform handle started from its entry function (nat_queues.h).
+ * pools are heap blocks made with the game's allocator as arrays of the model's records (SndNode for a source slot,
+ * EventNode for an event slot: nat_heap_alloc_records); the thread is a platform handle started from its entry function (nat_queues.h).
  *
  * ROM: 0x800C8B8C  voice_manager_start
  */
 #include "native/nat_queues.h"
 #include "native/nat_event.h"
+#include "native/nat_heap.h"
 void heap_block_use_count_adjust(void *payload, s32 decrement);
-u32 pp_heap_alloc(Heap *heap, u32 size);
 void audio_init(u32 a0, u32 a1, u32 a2);
 void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
 s32 pp_highest_set_bit(s32 arg0);
 void voice_manager_shutdown(void);
 void sound_cmd_thread(void *arg);       /* audio/sound_cmd_thread.c */
+s32 snd_priority_cmp(SndPriorityNode *arg0, SndPriorityNode *arg1);   /* audio/snd_priority_cmp.c: the priority tree's comparison */
 void nat_snd_lock_create(void);   /* game/native/nat_host.c: the sound command lock (one token) */
 
 #define SOURCE_SIZE 0x44u          /* a sound source slot (SndNode) */
 #define EVENT_SIZE 0x3Cu           /* a sound event slot (EventNode) */
 #define EVENT_COUNT 6
-#define SOURCE_PRIORITY_COMPARE 0x8009539Cu   /* the code address of the priority tree's comparison, stored as a callback id */
 
 
-static SndNode *source_slot(u32 table, s32 index)
-{
-    return (SndNode *)nat_obj_at(NAT_SID_SndNode, table + (u32)index * SOURCE_SIZE);
-}
-
-static EventNode *event_slot(u32 pool, s32 index)
-{
-    return (EventNode *)nat_obj_at(NAT_SID_EventNode, pool + (u32)index * EVENT_SIZE);
-}
+#define PRIORITY_NODE_SIZE 12u     /* a priority tree node (SndPriorityNode) */
 
 /* the four list headers the sound system starts empty (a header is the game's list record: indirect, doubly linked, count, head, tail);
  * the model holds each header as the pieces its accessors reached */
@@ -117,17 +109,16 @@ void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6,
         s32 c = snd_sources.capacity, s = v1 + (s32)s4;
         snd_sources.capacity = s < c ? c : s;
     }
-    u32 pool = pp_heap_alloc(NULL, (u32)snd_sources.capacity * SOURCE_SIZE);
-    snd_sources.table = source_slot(pool, 0);
+    SndNode *pool = nat_heap_alloc_records(NULL, NAT_SID_SndNode, (u32)snd_sources.capacity, SOURCE_SIZE);
+    snd_sources.table = pool;
     heap_block_use_count_adjust(snd_sources.table, 0);
     s32 n = snd_sources.capacity;
     free_list_init();
     playing_list_init();
     wait_list_init();
-    u32 pool2 = pp_heap_alloc(NULL, (u32)n * 3 * 4);
-    snd_priority_tree.nodes = (SndPriorityNode *)nat_obj_at(NAT_SID_SndPriorityNode, pool2);
+    snd_priority_tree.nodes = nat_heap_alloc_records(NULL, NAT_SID_SndPriorityNode, (u32)n, PRIORITY_NODE_SIZE);
     heap_block_use_count_adjust(snd_priority_tree.nodes, 0);
-    priority_tree.cmp = SOURCE_PRIORITY_COMPARE;
+    priority_tree.cmp = snd_priority_cmp;
     priority_tree.root = NULL;
     priority_tree.count = 0;
     snd_cmds.stop_count = 0;
@@ -136,7 +127,7 @@ void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6,
     s32 vcount = snd_sources.capacity;
     if (vcount > 0) {
         do {
-            SndNode *source = source_slot(pool, i);
+            SndNode *source = &pool[i];
             source->tag = (u32)i;
             pp_list_insert_before((NatList *)&snd_free_list, source, snd_free_list.head);
             i++;
@@ -154,13 +145,13 @@ void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6,
         snd_handle.serial_shift = sh;
     }
     snd_handle.index_mask = lim - 1;
-    u32 pool3 = pp_heap_alloc(NULL, EVENT_COUNT * EVENT_SIZE);
-    events.pool = event_slot(pool3, 0);
+    EventNode *pool3 = nat_heap_alloc_records(NULL, NAT_SID_EventNode, EVENT_COUNT, EVENT_SIZE);
+    events.pool = pool3;
     heap_block_use_count_adjust(events.pool, 0);
     event_free_list_init();
     event_list_init();
     for (; i != EVENT_COUNT; i++) {
-        EventNode *slot = event_slot(pool3, i);
+        EventNode *slot = &pool3[i];
         slot->handle = (u32)i;
         slot->busy = 1;
         slot->active = 0;
