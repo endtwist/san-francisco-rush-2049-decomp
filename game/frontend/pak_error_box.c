@@ -91,11 +91,3 @@ void pak_error_box(u32 port, s32 mode, u32 unused_2, u32 unused_3, u32 retry_add
     nt_wr8(retry_addr, (u8)flag_a);
     nt_wr8(abort_addr, (u8)flag_b);
 }
-
-PPRet pp_thunk_pak_error_box(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pak_error_box(a[0].v.i, (s32)a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i, a[5].v.i, a[6].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_error_box = { "pak_error_box", 0x800DE20Cu, "iiiiiii", 'v', 32, pp_thunk_pak_error_box, 'h' };

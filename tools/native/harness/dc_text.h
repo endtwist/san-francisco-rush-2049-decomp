@@ -10,6 +10,7 @@
 #ifndef DC_TEXT_H
 #define DC_TEXT_H
 #include "dc_font.h"
+#include "rdl_args.h"
 #include "dc_tex_banks.h"
 #include "native/nat_res.h"
 #include <stdlib.h>

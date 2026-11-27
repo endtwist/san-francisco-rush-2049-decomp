@@ -5,7 +5,7 @@
  * Native: moves the VI viewport by an offset and rebuilds the VI mode; the definition under the ROM name is update_viewport of boot/boot_vi.c.
  * pp_update_viewport is the name the callers of other files still use; it is the same function.
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "boot/boot_vi.h"
 
