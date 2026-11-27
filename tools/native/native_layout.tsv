@@ -249,7 +249,7 @@ root	count		0x80056200	0	1	1	1	be	u8				3
 root	sample_info		0x80056208	0	25	1	25	be	struct	SampleInfo			
 root	cmd		0x80056228	0	8	1	8	be	struct	MacroCommand			
 root	audio_stream_slots		0x80056230	0	4648	2	4648	be	struct	audio_stream_slots_t			
-root	inflate_window		0x80084A50	0	1	4096	1	be	u8			lane-model	
+root	inflate_window		0x80084A50	0	4096	1	4096	be	struct	InflateWindow		lane-model	
 root	car_snd_defs		0x8010FD80	0	64	9	64	be	struct	CarSndDef			
 root	sfx_enable		0x8010FFC0	0	5	1	5	be	struct	sfx_enable_t			
 root	sfx_ready		0x8010FFC4	0	1	8	1	be	s8				1000000
@@ -475,7 +475,7 @@ root	pause_menu_flip		0x80117354	0	1	1	1	be	s8				1000000
 root	blit_color_shown		0x80117358	0	1	4	1	be	u8				1000000
 root	seed		0x8011735C	0	8	1	8	be	struct	seed_t			
 root	arena_last_placed		0x80117360	0	4	6	4	be	f32				1000000
-root	debug_spawn_list_addr		0x801173D8	0	4	12	4	be	u32				1
+root	debug_spawn_list_addr		0x801173D8	0	4	12	4	be	ptr				1
 root	debug_spawn_list_len		0x80117408	0	2	12	2	be	s16				1
 root	name_entry_charset		0x80117420	0	4	1	4	be	struct	name_entry_charset_t			
 root	profile_slots_inited		0x80117424	0	1	1	1	be	u8				1
@@ -1311,7 +1311,7 @@ root	slots		0x80153E88	0	8	14	8	be	struct	SlotStatus
 root	route_data_pos		0x80153EF8	0	4	4	4	be	u32				1
 root	pi_list		0x80153F10	0	16	1	16	be	struct	PiList			
 root	dma_list_done		0x80153F1C	0	4	1	4	be	ptr				1000000
-root	track_blob		0x80153F20	0	4	1	4	be	u32				4
+root	track_blob		0x80153F20	0	4	1	4	be	ptr				4
 root	ai_sched_col		0x80153F24	0	2	1	2	be	s16				6
 root	ai_steer		0x80153F28	0	4	6	4	be	f32				3
 root	ai_brake		0x80153F48	0	4	6	4	be	f32				17
@@ -1918,7 +1918,7 @@ member	gViewportBoundsTable_t	top_max	0xA	10	2	1	2	be	s16			N4b.tsv	1
 member	gViewportBoundsTable_t	bottom_min	0xC	12	2	1	2	be	s16			N4b.tsv	1
 member	gViewportBoundsTable_t	bottom_max	0xE	14	2	1	2	be	s16			N4b.tsv	1
 member	gViewportOffsetXExtra_t	word0	0x0	0	4	1	4	be	u32				12
-member	gViewportOffsetXExtra_t	word1	0x4	4	4	1	4	be	u32		word1_low:u16@0		46
+member	gViewportOffsetXExtra_t	word1	0x4	8	4	1	4	be	u32		word1_low:u16@0		46
 member	t_mask_t	mask	0x0	0	2	1	2	be	u16			N4b.tsv	7
 member	t_dbits_t	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
 member	vi_mgr_t	thread	0x0	0	4	1	4	be	u32			N4.tsv	1
@@ -3895,8 +3895,8 @@ member	taskrec_t	data_size	0x34	48	4	5	4	be	u32			decomp struct field Task.data_
 member	taskrec_t	_pad_0x48	0x48	68	1	8	1	be	bytes			prune	0
 member	taskrec_t	msgq	0x50	76	4	1	4	be	u32			decomp struct field TaskRecord128.msgq (port generator comment)	1
 member	taskrec_t	message	0x54	80	4	1	4	be	u32			decomp struct field TaskRecord128.message (port generator comment)	1
-member	taskrec_t	commands	0x58	84	4	1	4	be	u32			decomp struct field Frame128.commands (port generator comment)	2
-member	taskrec_t	next_framebuffer	0x7C	88	4	1	4	be	ptr			decomp struct field TaskRecord128.next_framebuffer (port generator comment)	3
+member	taskrec_t	commands	0x58	88	4	1	4	be	ptr			decomp struct field Frame128.commands (port generator comment)	2
+member	taskrec_t	next_framebuffer	0x7C	96	4	1	4	be	ptr			decomp struct field TaskRecord128.next_framebuffer (port generator comment)	3
 member	PadState	connected	0x0	0	1	1	1	be	s8			ours input/input.h:80 (IN_PAD_CONNECTED)	37
 member	PadState	buttons	0x4	4	4	1	4	be	u32			ours input/input.h:81 (IN_PAD_BUTTONS)	8
 member	PadState	sx	0x8	8	1	1	1	be	u8			ours input/input.h:82 (IN_PAD_SX)	4
@@ -3909,7 +3909,7 @@ member	BboxVertex	pos16	0x0	0	2	3	2	be	s16			decomp struct field .v[2] (port gen
 member	hud_clock_t	clock_enabled	0x0	0	1	1	1	be	s8			N2.tsv	3
 member	hud_options_t	show_lap_place_counters	0x0	0	1	1	1	be	s8			N2.tsv	4
 member	gfx_frame_t	block	0x0	0	4	1	4	be	ptr			N4b.tsv	32
-member	gfx_frame_t	mtx_cursor	0x10	8	4	1	4	be	u32			N4b.tsv	11
+member	gfx_frame_t	mtx_cursor	0x10	8	4	1	4	be	ptr			N4b.tsv	11
 member	scene_t	root	0x0	0	2	1	2	be	s16			N4b.tsv	13
 member	scene_scale_t	view_scale	0x0	0	4	1	4	be	f32			N4b.tsv	6
 member	rates_t	x_rate	0x0	0	4	1	4	be	f32			ours race/stunt_frame.c:56 (G_RATES)	10
@@ -29637,7 +29637,7 @@ member	OSScTask	reply_queue	0x50	88	4	1	4	be	ptr			heap_types.spec	20
 member	OSScTask	reply_msg	0x54	96	4	1	4	be	ptr			heap_types.spec	20
 member	OSScTask	commands	0x58	104	4	1	4	be	u32			heap_types.spec	20
 member	OSScTask	reply_kind	0x5C	108	2	1	2	be	s16			heap_types.spec	20
-member	OSScTask	next_framebuffer	0x7C	112	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	next_framebuffer	0x7C	112	4	1	4	be	ptr			heap_types.spec	20
 member	OSScClient	next	0x0	0	4	1	4	be	ptr	OSScClient		heap_types.spec	20
 member	OSScClient	queue	0x4	8	4	1	4	be	ptr			heap_types.spec	20
 member	OSSched	retrace_msg	0x0	0	2	1	2	be	u16			heap_types.spec	20
@@ -31389,3 +31389,6 @@ member	AudioVoiceBlock	voice[31].env_state	0xCF4	3068	1	1	1	be	u8			L2 voice blo
 member	AudioVoiceBlock	voice[31].format	0xCF5	3069	1	1	1	be	u8			L2 voice block	20
 member	AudioVoiceBlock	voice[31].bit_index	0xCF8	3070	1	1	1	be	u8			L2 voice block	20
 member	AudioVoiceBlock	voice[31].changed	0xCF9	3071	1	1	1	be	u8			L2 voice block	20
+member	InflateWindow	rdp_size.high	0x0	0	4	1	4	be	u32			lane-model	
+member	InflateWindow	rdp_size.low	0x4	4	4	1	4	be	u32			lane-model	
+member	InflateWindow	bytes	0x8	8	1	4088	1	be	bytes			lane-model	
