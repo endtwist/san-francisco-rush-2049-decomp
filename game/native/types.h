@@ -860,7 +860,6 @@ typedef struct GuMtx GuMtx;       /* a fixed-point matrix (native/gu_types.h) */
 /* loader types the model points at (game/native/loaders): declared here, defined by the loader headers */
 typedef struct NlFontGlyph NlFontGlyph;
 typedef struct NlFontMetrics NlFontMetrics;
-typedef struct NlPalette NlPalette;
 typedef struct NlProfile NlProfile;
 typedef struct NlRoutePt8 NlRoutePt8;
 typedef struct NlTexture NlTexture;

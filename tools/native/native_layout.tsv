@@ -2733,10 +2733,10 @@ member	ModelRec	child	0x16	26	2	1	2	be	s16			decomp struct field Node.child (por
 member	ModelRec	sibling	0x18	28	2	1	2	be	s16			decomp struct field Node.sibling (port generator comment)	21
 member	ModelRec	mode	0x1A	30	2	1	2	be	s16			heap_types.spec	20
 member	ModelRec	light	0x1C	32	4	1	4	be	ptr	NodeLights		heap_types.spec	20
-member	ModelRec	tex	0x20	40	4	4	4	be	ptr			heap_types.spec	20
+member	ModelRec	tex	0x20	40	4	4	4	be	ptr	NlTexture		heap_types.spec	20
 member	ModelRec	rect	0x30	72	4	1	4	be	ptr	DlRect		heap_types.spec	20
 member	ModelRec	clip	0x34	80	4	1	4	be	ptr	DlRect		heap_types.spec	20
-member	ModelRec	pal	0x38	88	4	1	4	be	ptr			heap_types.spec	20
+member	ModelRec	pal	0x38	88	4	1	4	be	ptr	NlPalette		heap_types.spec	20
 member	ModelRec	v3C	0x3C	96	4	1	4	be	u32		alpha:u8@0,blue:u8@1,green:u8@2,red:u8@3	decomp struct field ModelSlot.v3C (port generator comment)	36
 member	ModelRec	texture1	0x40	100	4	1	4	be	u32			decomp struct field .texture1 (port generator comment)	6
 member	palette_tab_t	pal	0x0	0	4	1	4	be	ptr	NlPalette		decomp struct field .pal (port generator comment)	9

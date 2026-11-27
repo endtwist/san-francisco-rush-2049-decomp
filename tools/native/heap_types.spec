@@ -2941,10 +2941,10 @@ extend models
   lights 4 u32
   mode 26 s16
   light 28 ptr NodeLights
-  tex 32 ptr[4] ext:NlTexture
+  tex 32 ptr[4] NlTexture
   rect 48 ptr DlRect
   clip 52 ptr DlRect
-  pal 56 ptr ext:NlPalette
+  pal 56 ptr NlPalette
 #   the texture table and the palette table of each model list: the address of the list's first record (36-byte texture records, 24-byte palette records).
 #   The texture table is typed (NlTexture, the loader's TXHD record, a late extern struct below): the import makes the records of the bank over the
 #   resource block's bytes, whose width, height, flags and image pointer the lookups (MBOX_FindTexture_Err, poly_record_set, tex_anim_*) read
