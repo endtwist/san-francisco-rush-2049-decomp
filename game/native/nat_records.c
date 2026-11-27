@@ -9,7 +9,6 @@
  *                     typed origins only: a record over a heap payload (nat_heap.c's record list), an arena byte (heap_payload_origin), a place of the
  *                     layout table (nat_root_origin / nat_root_place), a foreign run, the GPU boundary's named origins (gfx_origin_of / gfx_object_at)
  *   roots poison      heap_free's poison word into the statics of the model that lie over a freed payload (an overlay's)
- *   page source       gfx_page_read: the original's bytes of a range composed from the typed state (the HLE renderer's frame record)
  *
  * The test and export programs link the serializer (tools/native/harness/native_ser.c), which sets nat_ser_hooks: the registrations, the record codec and
  * the roots poison then go to it. In the game nat_ser_hooks is NULL.
@@ -17,13 +16,12 @@
 #include "native/nat.h"
 #include "native/nat_heap.h"
 #include "native/nat_gbi.h"
-#include "native/nat_bridge.h"
 #include "boot/boot_vi.h"
 #include <stdlib.h>
 #include <string.h>
 
 #define PHYS(a) ((a) & 0x1FFFFFFFu)
-#define KSEG0 0x80000000u
+#define KSEG0 GC_KSEG0(0)   /* the original's addresses of the console memory are KSEG0 addresses (core/core.h) */
 
 const NatSerHooks *nat_ser_hooks;
 
@@ -739,8 +737,7 @@ void nat_records_write(s32 sid, const void *host, u32 count, u32 n64_stride, u32
         record_out(sid, img + (size_t)k * n64_stride, (const u8 *)host + (size_t)k * nat_structs[sid].native_size, record_bytes(count, n64_stride));
 }
 
-/* one root element in the original's bytes (n64_stride bytes, or the scalar's width) */
-static void root_elem_out(const NatRoot *r, u32 e, u8 *tmp)
+void nat_root_elem_write(const NatRoot *r, u32 e, u8 *tmp)
 {
     const u8 *s = (const u8 *)r->ptr + (size_t)e * r->native_stride;
     if (r->sid >= 0) {
@@ -784,7 +781,7 @@ void nat_roots_poison(u32 n64, u32 len, u32 word)
             u32 eb = base + e * r->n64_stride, a, plo = ~0u, phi = 0;
             if (eb >= hi) break;
             if (eb + w <= lo) continue;
-            root_elem_out(r, e, tmp);
+            nat_root_elem_write(r, e, tmp);
             for (a = (eb > lo ? eb : lo) & ~3u; a < eb + w && a < hi; a += 4) {
                 if (heap_record_over(KSEG0 | a) || nat_foreign_data_overlaps(a, 4)) continue;   /* a record of the payload: it ends with the release */
                 for (u32 j = 0; j < 4; j++) {
@@ -806,62 +803,3 @@ void nat_roots_poison(u32 n64, u32 len, u32 word)
     free(tmp);
 }
 
-/* ------------------------------------------------------------------------------------------------- the page source */
-static void overlay_bytes(u8 *dst, u32 phys, u32 n, const u8 *src, u32 src_phys, u32 src_n)
-{
-    u32 lo = phys > src_phys ? phys : src_phys, hi = phys + n < src_phys + src_n ? phys + n : src_phys + src_n;
-    if (lo < hi) memcpy(dst + (lo - phys), src + (lo - src_phys), hi - lo);
-}
-
-void gfx_page_read(u32 phys, u8 *dst, u32 n)
-{
-    const Heap *h;
-    const NatHeapRecord *r;
-    u8 *tmp = NULL;
-    size_t tmp_size = 0;
-
-    phys = PHYS(phys);
-    memset(dst, 0, n);
-    nat_roots_init();
-    codec_init();
-    /* the heap arenas (the records over their payloads written into the bytes first) */
-    for (unsigned i = 0; (h = nat_heap_nth(i)) != NULL; i++) {
-        u32 hlo = PHYS(h->origin), hn = nat_heap_end_pos(h);
-        u32 lo = phys > hlo ? phys : hlo, hi = phys + n < hlo + hn ? phys + n : hlo + hn;
-        if (lo < hi) nat_heap_read(nat_heap_place((Heap *)h, lo - hlo), dst + (lo - phys), hi - lo);
-    }
-    /* the roots */
-    for (unsigned i = 0; i < nat_nroots; i++) {
-        const NatRoot *rt = &nat_roots[i];
-        u32 base = PHYS(rt->n64_base), end = PHYS(nat_roots_end(i));
-        u32 w = rt->sid >= 0 ? nat_structs[rt->sid].n64_size : rt->width;
-        if (end <= phys || base >= phys + n || !rt->n64_stride) continue;
-        if (tmp_size < w + 8) { tmp_size = w + 8; tmp = realloc(tmp, tmp_size); }
-        for (u32 e = base >= phys ? 0 : (phys - base) / rt->n64_stride; e < nat_roots_count_in_ram[i]; e++) {
-            u32 eb = base + e * rt->n64_stride;
-            if (eb >= phys + n) break;
-            if (eb + w <= phys) continue;
-            memset(tmp, 0, w);
-            root_elem_out(rt, e, tmp);
-            overlay_bytes(dst, phys, n, tmp, eb, w);
-        }
-    }
-    /* the records over payloads (they hold their bytes over a root of an overlay's statics) */
-    for (unsigned i = 0; (r = nat_heap_record_nth(i)) != NULL; i++) {
-        u32 rlo = PHYS(r->heap->origin + r->pos), rn = r->count > 1 ? r->count * r->stride : (r->bytes ? r->bytes : nat_structs[r->sid].n64_size);
-        if (rlo >= phys + n || rlo + rn <= phys) continue;
-        if (tmp_size < rn + 8) { tmp_size = rn + 8; tmp = realloc(tmp, tmp_size); }
-        memset(tmp, 0, rn);
-        nat_heap_read(nat_heap_place(r->heap, r->pos), tmp, rn);
-        overlay_bytes(dst, phys, n, tmp, rlo, rn);
-    }
-    /* the plain byte runs of the loaders and the thunks */
-    for (u32 k = 0; k < nat_foreign_ndata; k++) {
-        const NatForeign *f = &nat_foreign_runs[nat_foreign_data_idx[k]];
-        if (f->elem_n64 || !f->host_size) continue;
-        overlay_bytes(dst, phys, n, f->host, PHYS(f->n64), f->size < f->host_size ? f->size : f->host_size);
-    }
-    gfx_resource_bytes(phys, dst, n);
-    nat_bridge_frame_bytes(phys, dst, n);
-    free(tmp);
-}

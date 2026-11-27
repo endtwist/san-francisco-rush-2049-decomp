@@ -18,9 +18,6 @@
 #include <string.h>
 
 u8 *gc_rdram;
-u8 *pp_scratch;
-u32 pp_sp;
-u8 *pp_p_slow(u32 a, u32 n) { fprintf(stderr, "pp_p_slow 0x%08X +%u\n", a, n); abort(); }
 void pp_fault(const char *what, u32 addr) { fprintf(stderr, "FAULT %s 0x%08X\n", what, addr); abort(); }
 
 /* the heap starts above the word that names it (g_heap.default_heap, 0x801527C8): a loaded block over that word would serve the
@@ -42,6 +39,21 @@ static unsigned char *slurp(const char *path, size_t *n)
     if (fread(b, 1, *n, f) != *n) { free(b); b = NULL; }
     fclose(f);
     return b;
+}
+
+/* a heap at [origin, end) with one free block (game/memory/heap_init.c without a handle table): the first block at the first 32-byte boundary 67 bytes
+ * or more behind the header */
+static Heap *heap_make(u32 origin, u32 end)
+{
+    Heap *h = nat_heap_create(origin, end);
+    u32 first = nat_heap_pos_of(h, heap_payload_align(nat_heap_place(h, 0), 67, 31));
+    Block *b = nat_heap_block_new(h, first, NULL, NULL, nat_heap_end_pos(h) - first - 32, 0, NULL, 0);
+
+    h->magic = NAT_HEAP_MAGIC;
+    h->next = NULL;
+    h->first = h->last = b;
+    nat_heap_sync(h);
+    return h;
 }
 
 static int one_chain(Heap *h, u32 *free_size)
@@ -76,10 +88,9 @@ int main(int argc, char **argv)
     const char *root = argc > 1 ? argv[1] : "Rush2049-Mac/Resources";
     char dir[1024], path[1200];
     gc_rdram = calloc(1, GC_RDRAM_SIZE);
-    wr32(gc_rdram, HEAP + 16, HEAP_END);
-    wr32(gc_rdram, 0x801527C8u, HEAP);
-    nat_import(gc_rdram);
-    Heap *h = nat_heap_init(HEAP, HEAP_END, 0, 0);
+    nat_import(gc_rdram);                                  /* an empty image: the address map starts with the roots only */
+    Heap *h = heap_make(HEAP, HEAP_END);
+    heap.default_heap = h;                                 /* the heap chain the release looks the block up in */
     u32 initial = 0;
     one_chain(h, &initial);
 
@@ -107,7 +118,7 @@ int main(int argc, char **argv)
         if (!r) { printf("%s: load failed (%s)\n", names[i], err ? err : "?"); bad++; continue; }
         u32 base = nat_res_base(r);
         u32 want = (u32)((sizes[i] + 31) & ~(size_t)31);
-        if (nat_heap_block_size(nat_map_host(base)) != want) { printf("%s: block size %u, want %u\n", names[i], nat_heap_block_size(nat_map_host(base)), want); bad++; }
+        if (nat_heap_block_size(nat_heap_place(h, base - h->origin)) != want) { printf("%s: block size %u, want %u\n", names[i], nat_heap_block_size(nat_heap_place(h, base - h->origin)), want); bad++; }
         bad += check_entries(r, names[i]);
         entries += nl_res_map(nat_res_get(r))->n;
         nat_res_release(r);

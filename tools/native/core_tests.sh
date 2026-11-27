@@ -4,6 +4,7 @@
 #   ser_test    the serializer: random RDRAM images round-trip byte for byte, one native home per byte, pointer statistics
 #   nested_test nested struct arrays of the model (spec member STRUCT[N:ES]) on internal_state: element leaves, export, pointers to elements
 #   tree_test   a heap object graph made by nat_obj_at, walked by the converted tree_walk of tools/native/proof, exported again
+#   records_test  the game's typed record codec over heap arena bytes and the page source (game/native/nat_records.c, nat_page.c), no serializer
 #   heap_test   the native heap against the game's own heap functions (game/memory/heap_*.c): 5 operations, random sequences
 #   sample_test SampleSource / SampleBank (game/native/loaders/nl_samplebank.h): the word codec round-trips 80 million words; the real sample bank
 #               (resource 9) read through a BANK source equals the file (the bank part is skipped without the resources folder)
@@ -29,19 +30,26 @@ cc_q() {
 run() { if [ -n "$BUILD_ONLY" ]; then echo "   built (BUILD_ONLY): $1"; else "$@"; fi; }
 G=$ROOT/game
 CF="-std=gnu11 -O1 -g -fsanitize=address,undefined -fwrapv -I$G/runtime -I$G/core -I$G"
-NAT="$G/native/native_layout.c $G/native/native_ser.c"
-NOCORE="$HERE/mem_ops_stub.c $HERE/callbacks_stub.c"   # native_ser.c needs gc_mem_ops, which only core/core.c defines: the tests that do not link core.c take the stub
+# the layout tables, the typed record codec (production) and the serializer (test and export code since the production split); the GPU boundary's origins
+# of the tests that link no resource loader come from gfx_origins_stub.c
+NAT="$G/native/native_layout.c $G/native/nat_records.c $HERE/harness/native_ser.c $HERE/gfx_origins_stub.c"
+# the native heap (the record codec resolves heap places) for the tests that link none of the game's memory functions: heap_alloc_stub.c allocates natively
+HEAP="$G/native/nat_heap.c $HERE/heap_alloc_stub.c"
+NOCORE="$HERE/mem_ops_stub.c $HERE/callbacks_stub.c"   # the serializer needs gc_mem_ops, which only core/core.c defines: the tests that do not link core.c take the stub
 LIVE="$HERE/harness/nat_live_view.c $HERE/live_view_stub.c"   # the live memory view (cells, scratch import) is harness code since the production split
 M=$G/memory
 echo "== ser_test (random images)"
-cc_q $CF $NAT $NOCORE $LIVE -I$HERE/harness "$HERE/ser_test.c" -lm -o "$B/ser_test"
+cc_q $CF $NAT $HEAP $NOCORE $LIVE -I$HERE/harness "$HERE/ser_test.c" -lm -o "$B/ser_test"
 run "$B/ser_test" --random 4 1
 echo "== nested_test (nested struct arrays: the deflate state internal_state)"
-cc_q $CF $NAT $NOCORE "$HERE/nested_test.c" -lm -o "$B/nested_test"
+cc_q $CF $NAT $HEAP $NOCORE "$HERE/nested_test.c" -lm -o "$B/nested_test"
 run "$B/nested_test"
 echo "== tree_test"
-cc_q $CF $NAT $NOCORE "$HERE/proof/tree_walk.c" "$HERE/tree_test.c" -lm -o "$B/tree_test"
+cc_q $CF $NAT $HEAP $NOCORE "$HERE/proof/tree_walk.c" "$HERE/tree_test.c" -lm -o "$B/tree_test"
 run "$B/tree_test"
+echo "== records_test (the game's typed record codec and page source, no serializer linked)"
+cc_q $CF "$G/native/native_layout.c" "$G/native/nat_records.c" "$G/native/nat_page.c" $HEAP "$HERE/gfx_origins_stub.c" "$HERE/callbacks_stub.c" "$HERE/records_test.c" -lm -o "$B/records_test"
+run "$B/records_test"
 echo "== heap_test (the game's heap functions as reference: the unconverted files of the merge base with main)"
 REFD="$B/heapref"; rm -rf "$REFD"; mkdir -p "$REFD"
 BASE=$(git -C "$ROOT" merge-base HEAD main)
@@ -71,7 +79,7 @@ run "$B/heap_test" 600 1 6
 RES=${RESOURCES_DIR:-$ROOT/Rush2049-Mac/Resources}
 if [ -d "$RES/data/res" ]; then
   echo "== res_test (183 resources on the native heap)"
-  cc_q $CF $NAT $NOCORE "$G/native/nat_heap.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c "$HERE/res_test.c" -lz -lm -o "$B/res_test"
+  cc_q $CF $NAT $HEAP $NOCORE "$G/native/nat_res.c" "$G"/native/loaders/*.c "$HERE/res_test.c" -lz -lm -o "$B/res_test"
   run "$B/res_test" "$RES"
 else
   echo "== res_test skipped: no $RES/data/res"
@@ -93,12 +101,12 @@ grep -v "^nat_platform: \|^gamecore os_shim: " "$B/platform_test.log" || true
 [ $rc = 0 ] || exit 1
 ROM=${ROM_IMAGE:-"$ROOT/San Francisco Rush 2049 (USA).z64"}
 echo "== codec_check (nat_inflate_decompress / nat_lzss_decompress on the game's compressed resources; the run needs the ROM image)"
-cc_q $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_audio_task.c" "$G/native/nat_host.c" "$G/native/nat_libc.c" "$G/native/nat_libm.c" "$G/native/nat_gu.c" "$G/native/nat_vsprintf.c" "$G/core/core.c" "$G/core/pi_map.c" "$HERE/callbacks_stub.c" "$HERE/codec_check.c" -lz -lm -lpthread -o "$B/codec_check"
+cc_q $CF $NAT $HEAP "$G/native/nat_platform.c" "$G/native/nat_audio_task.c" "$G/native/nat_host.c" "$G/native/nat_libc.c" "$G/native/nat_libm.c" "$G/native/nat_gu.c" "$G/native/nat_vsprintf.c" "$G/core/core.c" "$G/core/pi_map.c" "$HERE/callbacks_stub.c" "$HERE/codec_check.c" -lz -lm -lpthread -o "$B/codec_check"
 if [ -f "$ROM" ] && [ -d "$RES/data/res" ]; then
   run "$B/codec_check" "$ROM" "$RES"
 else
   echo "   not run: no ROM image or resources folder (development inputs, never committed)"
 fi
 echo "== sample_test (SampleSource codec, SampleBank reads)"
-cc_q $CF $NAT $NOCORE "$G"/native/loaders/*.c "$HERE/sample_test.c" -lz -lm -o "$B/sample_test"
+cc_q $CF $NAT $HEAP $NOCORE "$G"/native/loaders/*.c "$HERE/sample_test.c" -lz -lm -o "$B/sample_test"
 run "$B/sample_test" "$RES"

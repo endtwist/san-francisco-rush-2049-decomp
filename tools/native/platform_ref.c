@@ -11,7 +11,7 @@
 #include <string.h>
 
 u8 *pp_scratch;
-u32 pp_sp;
+u8 *pp_sp;
 u8 *pp_p_slow(u32 a, u32 n) { fprintf(stderr, "pp_p_slow 0x%08X +%u\n", a, n); abort(); }
 void pp_fault(const char *what, u32 addr) { fprintf(stderr, "FAULT %s 0x%08X\n", what, addr); abort(); }
 
@@ -147,7 +147,7 @@ void refw_pool_init(u32 p, u32 mem, s32 count, s32 size) { ref_pool_init(p, mem,
 void refw_guOrthoF(u32 mf, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale) { ref_guOrthoF(mf, l, r, b, t, n, f, scale); }
 void refw_guPerspectiveF(u32 mf, u32 norm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale) { ref_guPerspectiveF(mf, norm, fovy, aspect, near, far, scale); }
 
-u32 pp_frame_rom_sp, pp_frame_top;
+u8 *pp_frame_rom_sp, *pp_frame_top;
 
 s32 refw_rand_r(u32 seed) { return ref_rand_r(seed); }
 u16 refw_irand(u32 seedaddr, u16 max) { (void)seedaddr; return ref_irand(max); }
