@@ -1,6 +1,6 @@
 """Seeds for inflate_io_wait (0x80004A10), which no session calls: the buffer selector 0 and 1 (fill buffer 0x80084A50 / 0x80085A50, the
 other one is returned), a queue wait that fails once or twice (-1) before it succeeds, selectors other than 0 and 1 (not 1: the
-first buffer), a source offset near the u32 wrap, and a selector word with high bits (the xor 1 keeps them). Entry only; the
+first buffer), and a selector word with high bits (the xor 1 keeps them). Entry only; the
 reference records the result (seed_cases.py); the callee log is declared (the wait's message slot is the stack word of the original's
 frame: seed sp 0x8081A5F8 makes it 0x8081A5F0) and checked against what the reference calls.
 The reference runs osRecvMesg for real, so the wait's queue (the inflate DMA completion queue boot_pi_queue, 8 slots, at 0x80035428) is stated as the game
@@ -26,9 +26,11 @@ def seed(D, toggle, src, fails=0, first=0):
 
 def seeds(D):
     out = []
+    # the source offsets are those of the game's LZSS streams (the resources of tools/standalone/extract.py's manifest: the native read is served from
+    # the resources folder, which ships no code and no unused ROM): 0x3A120, the window the recorded sessions read last (gLzssSrc 0x3B120 after it),
+    # 0x379C0 the start of res 006 (musyx bank a) and 0x38660 the start of res 007
     for toggle in (0, 1, 2, 0x80000001, 0xFFFFFFFF):
-        out.append(seed(D, toggle, 0x1000))
-    out.append(seed(D, 0, 0, first=7))           # the message in the last slot: the queue's first index wraps to 0
-    out.append(seed(D, 1, 0x00BE4C70, first=3))
-    out.append(seed(D, 0, 0xFFFFF800))
+        out.append(seed(D, toggle, 0x3A120))
+    out.append(seed(D, 0, 0x379C0, first=7))     # the message in the last slot: the queue's first index wraps to 0
+    out.append(seed(D, 1, 0x38660, first=3))
     return out
