@@ -15,8 +15,7 @@ void pp_ghost_ref_replace(PakNoteHandle *from, PakNoteHandle *to);    /* save/gh
 
 /* The pak error box (frontend/pak_error_box.c). `poll` is the routine prompt_box_update polls while the box is up, or NULL: the only one any caller
  * passes is pak_is_disabled, which the box calls with no argument (its port argument reads as 0): pak_error_poll_is_disabled. */
-typedef s32 (*PakErrorPollFn)(void);
 s32 pak_error_poll_is_disabled(void);
-void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, PakErrorPollFn poll);
+void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, PakPollFn poll);
 
 #endif

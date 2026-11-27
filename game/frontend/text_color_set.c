@@ -12,7 +12,7 @@
 #include "frontend/text_native.h"
 
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
-void pp_frame_callback_add(FrameCallback callback);   /* boot/frame_callback_add.c */
+void pp_frame_callback_add(FrameFn callback);   /* boot/frame_callback_add.c */
 
 /* byte `i` (0 = red) of a big-endian colour word */
 static u8 color_byte(u32 word, int i)

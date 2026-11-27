@@ -49,7 +49,7 @@ typedef struct CallbackFlags {
 } CallbackFlags;
 
 /* Calls the error callback (pak_error_hook.error_callback, pak_error_box) for a port. The caller clears pak.error_port again. */
-static void error_report(s32 port, s32 code, CallbackFlags *flags, PakErrorPollFn poll)
+static void error_report(s32 port, s32 code, CallbackFlags *flags, PakPollFn poll)
 {
     pak.error_port = (s8)port;
     pak_error_box_show(port, code, &flags->ignore, &flags->repair, poll);

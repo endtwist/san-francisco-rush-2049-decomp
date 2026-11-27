@@ -22,10 +22,6 @@ void pp_results_kills_table_draw(void);
 #define NAME_LEN 128
 #define NUM_LEN 40
 
-/* the strings of the program's data segment that the standings draw (the two time formats are separate copies of the same text) */
-static const u8 drone_name[] = "DRONE";                 /* the name of a computer player */
-static const u8 race_time_format[] = "%d:%02d.%03d";    /* a finishing time */
-static const u8 lap_time_format[] = "%d:%02d.%03d";     /* a best lap */
 
 /* the character slot of the local human: the player whose car decides whether the place column shows */
 static u8 local_player_car(void) { return current_player; }
@@ -111,7 +107,7 @@ void pp_results_standings_race_draw(void)
                     pp_text_color_set((s32)NAT_AT(player_text_colors, player));
                     text = player_name(NAT_AT(finish_order, r - 1).player);
                 } else {
-                    text = drone_name;
+                    text = fmt_results_drone;      /* the name of a computer player */
                     pp_text_color_set(4);
                 }
                 pp_text_ellipsize_to_width(name, text, 0x3C);
@@ -134,7 +130,7 @@ void pp_results_standings_race_draw(void)
                     text = number;
                     font_locked(3);
                     pp_text_color_set(1);
-                    text_time(number, race_time_format, NAT_AT(game_car, p).fintime);
+                    text_time(number, fmt_results_time, NAT_AT(game_car, p).fintime);
                 } else {
                     font_locked(0xB);
                     pp_text_color_set(1);
@@ -147,7 +143,7 @@ void pp_results_standings_race_draw(void)
                     text = number;
                     font_locked(3);
                     pp_text_color_set(1);
-                    text_time(number, lap_time_format, NAT_AT(best_lap, p));
+                    text_time(number, fmt_results_best_lap, NAT_AT(best_lap, p));
                 } else {
                     font_locked(0xB);
                     pp_text_color_set(1);

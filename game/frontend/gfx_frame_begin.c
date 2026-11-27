@@ -9,7 +9,7 @@
  *
  * Native: the frame's display-list block is a native object (nat_gfx3d.h: frame_dl, the head of 40128 bytes and the command area of 4000 commands), the cursor gfxp a pointer
  * into it, and a command is appended with gfx3d_emit. The command words that hold an address are made at the GPU boundary (gfx_address_of, nat_gbi.h): the physical
- * addresses of the frame buffers and the two fixed setup lists (rsp_init_dl, rdp_init_dl). The matrix cursor gfx_frame.mtx_cursor points at the matrix area of the block.
+ * addresses of the frame buffers and the two fixed setup lists (rsp_init_dl, rdp_init_dl). The matrix cursor gfx_frame.mtx_cursor is the address word of the matrix area.
  */
 #include "native/nat_idx.h"
 #include "native/nat_gfx3d.h"
@@ -39,7 +39,7 @@ void pp_gfx_frame_begin(void)
     frame = NAT_IDX(frameidx, 2);
     block = &frame_dl[frame];
     gfx_frame.block = block->head;
-    gfx_frame.mtx_cursor = (GuMtx *)&block->head[GFX3D_MTX_OFFSET];
+    gfx_frame.mtx_cursor = taskrec[frame].commands + GFX3D_MTX_OFFSET;
     gfxp = block->cmds;
     gfx3d_emit(3674603520u, 0);
     gfx3d_emit(3724541952u, gfx_address_of(rsp_init_dl));   /* gSPDisplayList: the RSP setup list */

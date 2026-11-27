@@ -36,7 +36,7 @@ s32 pak_error_poll_is_disabled(void)
 
 /* The message box on typed flags: *flag_a and *flag_b are the two bytes prompt_box_update fills in (the caller's retry and abort flags), `poll` the
  * routine it polls (NULL: none). */
-void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, PakErrorPollFn poll)
+void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, PakPollFn poll)
 {
     Blit *blit;
     s32 i = 0;
