@@ -1356,7 +1356,8 @@ def perturb(a, t, tree):
             env['LLVM_PROFILE_FILE'] = os.path.join(b.dir, 'ref_cov_%d.profraw' % os.getpid())
             if os.path.exists(cov):
                 os.unlink(cov)
-        cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(min(a.t, 5)), '--perturb', str(a.perturb), '--perturb-out', out] + HDR.get(t.addr, []) + files
+        romc = rom_constants(a.build or os.environ.get('DC_BUILD') or os.path.join(TMP, 'native-diffcheck-build'))
+        cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(min(a.t, 5)), '--perturb', str(a.perturb), '--perturb-out', out] + (['--fill', romc] if romc else []) + HDR.get(t.addr, []) + files
         r = subprocess.run(cmd, capture_output=True, text=True, env=env)
         if os.environ.get('DC_PERTURB_DEBUG'):
             print((r.stdout + r.stderr)[-3000:])
@@ -1376,6 +1377,75 @@ def perturb(a, t, tree):
         print('PERT  %-34s 0x%08X  no variants (%s)' % (t.name, t.addr, (r.stdout + r.stderr).strip()[-300:]))
         return
     print('PERT  %-34s 0x%08X  %s valid variants of %s tried, from %s recorded cases (reference: %s)' % (t.name, t.addr, m.group(2), m.group(1), m.group(3), rt), flush=True)
+
+
+_ROMC = {}
+
+
+def rom_constants(build):
+    """the ROM constants of the image, for the reference of --perturb (harness/dc_main.c --fill): every word of the shipped .data / .rodata segments
+    ($RUSH_RESOURCES/data/code/boot/boot_data_*.bin and gamecode/data_*.bin, each named by its load address) that the native model has no member for
+    (native_layout.tsv roots: the native code has the value compiled in) and that no function writes (tools/refactor/data/access_trace.tsv.gz, the
+    accesses of 22 recorded sessions). A seed holds only the words it read; a variant on another path reads ones it never read, which the replayed
+    image held as 0 while the native code uses the constant. Written once per build directory: `ADDR VALUE` lines in address order; None when the
+    segments or the trace are missing."""
+    if build in _ROMC:
+        return _ROMC[build]
+    import bisect, gzip
+    res = os.environ.get('RUSH_RESOURCES') or os.path.join(ROOT, 'Rush2049-Mac', 'Resources')
+    code = os.path.join(res, 'data', 'code')
+    trace = os.path.join(ROOT, 'tools', 'refactor', 'data', 'access_trace.tsv.gz')
+    segs = []
+    for f in sorted(glob.glob(os.path.join(code, 'boot', 'boot_data_*.bin')) + glob.glob(os.path.join(code, 'gamecode', 'data_*.bin'))):
+        m = re.search(r'_([0-9A-Fa-f]{8})\.bin$', f)
+        if m:
+            segs.append((int(m.group(1), 16), open(f, 'rb').read()))
+    if not segs or not os.path.exists(trace):
+        _ROMC[build] = None
+        return None
+    cov = []
+    for l in open(os.path.join(HERE, 'native_layout.tsv'), errors='replace'):
+        p = l.rstrip('\n').split('\t')
+        if len(p) > 9 and p[0] == 'root':
+            try:
+                lo, w = int(p[3], 16), int(p[5])
+                n = int(p[6]) if p[6].isdigit() else 1
+                es = int(p[7]) if p[7].isdigit() else w
+            except ValueError:
+                continue
+            cov.append((lo, lo + max(n * es, w)))
+    cov.sort()
+    starts, ends, top = [c[0] for c in cov], [], 0
+    for lo, hi in cov:                  # the furthest end of the roots up to each one: a word is modelled when a root at or before it reaches past it
+        top = max(top, hi)
+        ends.append(top)
+    def modelled(a):
+        i = bisect.bisect_right(starts, a + 3) - 1
+        return i >= 0 and ends[i] > a
+    written = set()
+    with gzip.open(trace, 'rt') as g:
+        next(g)
+        for l in g:
+            p = l.split('\t')
+            if len(p) > 4 and p[4] == 'W':
+                a, w = int(p[1], 16), int(p[2])
+                for x in range(a & ~3, a + w, 4):
+                    written.add(x)
+    out = []
+    for base, data in segs:
+        for o in range(0, len(data) & ~3, 4):
+            a = base + o
+            if a & 3 or modelled(a) or a in written:
+                continue
+            out.append('%08X %08X' % (a, int.from_bytes(data[o:o + 4], 'big')))
+    out.sort()
+    path = os.path.join(build, 'rom_constants.txt')
+    os.makedirs(build, exist_ok=True)
+    with open(path + '.tmp', 'w') as f:
+        f.write('\n'.join(out) + '\n')
+    os.replace(path + '.tmp', path)
+    _ROMC[build] = path
+    return path
 
 
 def add_real_callee(ridx, addr, rtgt, calls, logans, have):
