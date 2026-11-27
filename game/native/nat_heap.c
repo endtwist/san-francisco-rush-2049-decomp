@@ -281,3 +281,66 @@ void nat_heap_bytes(u32 at, u8 *dst, u32 n)
     for (u32 i = 0; i < n; i++)
         dst[i] = (u8)(nat_peek_u32((at + i) & ~3u) >> (24 - 8 * ((at + i) & 3u)));
 }
+
+/* ---- typed allocation (nat_heap.h) */
+void *pp_heap_alloc(Heap *heap, u32 size);       /* memory/heap_alloc.c */
+void *pp_heap_alloc_top(Heap *heap, u32 size);   /* memory/heap_alloc_top.c */
+
+void *nat_heap_alloc_bytes(Heap *h, u32 size) { return pp_heap_alloc(h, size); }
+void *nat_heap_alloc_top_bytes(Heap *h, u32 size) { return pp_heap_alloc_top(h, size); }
+
+/* The record arrays made over payloads: one contiguous host array per allocation, which the payload release ends. */
+#define RECORD_ARRAYS_MAX 256
+static struct { u32 n64, size; void *host; } record_arrays[RECORD_ARRAYS_MAX];
+static unsigned nrecord_arrays;
+
+static void record_arrays_release(u32 addr, u32 size)
+{
+    for (unsigned i = 0; i < nrecord_arrays;) {
+        if (record_arrays[i].n64 >= addr && record_arrays[i].n64 < addr + size) {
+            nat_foreign_remove(record_arrays[i].host);
+            free(record_arrays[i].host);
+            record_arrays[i] = record_arrays[--nrecord_arrays];
+        } else {
+            i++;
+        }
+    }
+}
+
+void *nat_heap_alloc_records(Heap *h, s32 sid, u32 count, u32 n64_stride)
+{
+    const NatStruct *st = &nat_structs[sid];
+    void *payload = pp_heap_alloc(h, count * n64_stride);
+    u32 at = payload_n64(payload);
+    void *records = calloc(count ? count : 1, st->native_size);
+
+    if (records == NULL) pp_fault("nat_heap_alloc_records: out of host memory", count);
+    if (nrecord_arrays == RECORD_ARRAYS_MAX) pp_fault("nat_heap_alloc_records: table full", count);
+    nat_heap_free_hook_add(record_arrays_release);
+    nat_foreign_add(at, count * n64_stride, records, count * st->native_size, n64_stride, st->native_size, st->name);
+    record_arrays[nrecord_arrays].n64 = at;
+    record_arrays[nrecord_arrays].size = count * n64_stride;
+    record_arrays[nrecord_arrays].host = records;
+    nrecord_arrays++;
+    return records;
+}
+
+void *heap_payload_align(void *payload, u32 add, u32 mask)
+{
+    u32 at = payload_n64(payload);
+    return (u8 *)payload + (((at + add) & ~mask) - at);
+}
+
+u32 heap_payload_origin(const void *p)
+{
+    if (nat_heap_find(p) == NULL) pp_fault("heap_payload_origin: not a heap payload", 0);
+    return payload_n64(p);
+}
+
+#define OVERLAY_REGION_ORIGIN 0x8038A400u   /* the overlay region block's payload in the original */
+void *overlay_region(void) { return nat_map_host(OVERLAY_REGION_ORIGIN); }
+
+void nat_foreign_add_payload(void *payload, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what)
+{
+    nat_foreign_add(payload_n64(payload), size, host, host_size, elem_n64, elem_host, what);
+}
