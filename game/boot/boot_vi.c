@@ -32,8 +32,10 @@ const OSViMode *bv_base_mode(void)
     return gViewportStruct.mode;
 }
 
-#define VI_CUSTOM_WORD 0x8002EC00u          /* the address word of the first of the two buffers: the model word of the mode in force (gViewportOffsetXExtra[3].word1) is this or this + 0x50 */
-#define VI_MODE_STRIDE 0x50u                /* the bytes of one OSViMode record in the model */
+/* The mode-in-force word (gViewportOffsetXExtra[3].word1, a word of the viewport table that the game saves and compares) holds a value, not a
+ * pointer: the original's word for build buffer i, which this port reproduces as VI_MODE_WORD_FIRST + i * VI_MODE_STRIDE (0 = no mode). */
+#define VI_MODE_WORD_FIRST 0x8002EC00u      /* origin: the value the original stores for the first build buffer (its place in memory) */
+#define VI_MODE_STRIDE 0x50u                /* the bytes of one OSViMode record: the second buffer's word follows by this much */
 
 /* the mode in force: the buffer the last build left in force. The model word names it, so a state that was loaded (the host pointer is still
  * NULL) has its mode in force as well; no word means the video is not set up. */
@@ -44,9 +46,9 @@ OSViMode *bv_mode_in_force(void)
     if (nat_vi.current != NULL) return nat_vi.current;
     word = gViewportOffsetXExtra[3].word1;
     if (word == 0) return NULL;
-    if (word == VI_CUSTOM_WORD)
+    if (word == VI_MODE_WORD_FIRST)
         nat_vi.current = &nat_vi.custom[0];
-    else if (word == VI_CUSTOM_WORD + VI_MODE_STRIDE)
+    else if (word == VI_MODE_WORD_FIRST + VI_MODE_STRIDE)
         nat_vi.current = &nat_vi.custom[1];
     else
         nat_vi.current = &nat_vi.foreign;    /* a mode that is neither buffer (a state this game did not make): the build then takes the first buffer */
@@ -96,7 +98,7 @@ void bv_mode_build(void)
     mode->field[1].y_scale = (mode->field[1].y_scale & 0xFFFF0000u) | vertical_scale;
     /* the pending change: two swaps until it is applied (vi_mode_tick), and the mode in force is no longer none */
     gViewportOffsetXExtra[3].word0 = (gViewportOffsetXExtra[3].word0 & 0xFFFFu) | (2u << 16);
-    gViewportOffsetXExtra[3].word1 = VI_CUSTOM_WORD + VI_MODE_STRIDE * (u32)(nat_vi.current - &nat_vi.custom[0]);
+    gViewportOffsetXExtra[3].word1 = VI_MODE_WORD_FIRST + VI_MODE_STRIDE * (u32)(nat_vi.current - &nat_vi.custom[0]);
 }
 
 /* ROM: 0x80001F2C update_viewport (x, y): moves the viewport by an offset and rebuilds the VI mode. An axis takes the new offset when its moved edges

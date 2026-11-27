@@ -4,7 +4,7 @@
  * When the `initialized` flag is 0 it sets it to 1 and zeroes the ten word slots.
  *
  * ROM: 0x800B73E4 (84 bytes)
- * Native: the slot table has no array root in the model (slot 0 and slots 1..9 live in two different blocks), so frame_callback_slot() picks the member by index.
+ * Native: the slot table has no array root in the model (slot 0 and slots 1..9 live in two different blocks), so frame_callback_slot() picks the member by index; a slot holds the callback function (FrameCallback, NULL = free).
  */
 #include "native/types.h"
 
@@ -12,11 +12,11 @@ void pp_frame_callbacks_init(void);
 
 /* Slot i of the ten-word callback table. The model has no array root for it, so the slot is picked by index:
  * slot 0 is track_state_block.frame_callback_0 and slots 1..9 are frame_callbacks_1_9.slots[0..8]. */
-static s32 *frame_callback_slot(int i)
+static FrameCallback *frame_callback_slot(int i)
 {
     if (i < 0 || i >= 10)
         pp_fault("frame callback slot out of range", (u32)i);
-    return i == 0 ? &track_state_block.frame_callback_0 : (s32 *)&frame_callbacks_1_9.slots[i - 1];
+    return i == 0 ? &track_state_block.frame_callback_0 : &frame_callbacks_1_9.slots[i - 1];
 }
 
 /* Zeroes the ten callback slots the first time (frame_callbacks.initialized is 0), then marks the table initialized. */
@@ -26,6 +26,6 @@ void pp_frame_callbacks_init(void)
         int i;
         frame_callbacks.initialized = 1;
         for (i = 0; i < 10; i++)
-            *frame_callback_slot(i) = 0;
+            *frame_callback_slot(i) = NULL;
     }
 }
