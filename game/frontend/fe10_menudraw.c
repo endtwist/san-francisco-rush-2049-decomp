@@ -778,8 +778,9 @@ static void fe_md_name(s32 p)
     pp_ui_box_move_record(NAT_AT(players_boxes, p).box, bx - 0x38, box_top, bx + 0x38, ry + 4);
 }
 
-/* ROM: 0x803A9088 the car / ghost panel (frame 0x110) */
-static void fe_md_car_panel(s32 p)
+/* ROM: 0x803A9088 the car / ghost panel (frame 0x110); not static: the differential harness starts it by its symbol (tools/native/dc.py direct_target) */
+void fe_md_car_panel(s32 p);
+void fe_md_car_panel(s32 p)
 {
     s32 n = num_humans;
     f32 layout_scale = players_layout.scale;
