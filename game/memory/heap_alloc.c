@@ -22,7 +22,9 @@ void *pp_heap_alloc(Heap *heap, u32 size)
     void *payload;
 
     nat_lock_take(NAT_LOCK_HEAP);
-    payload = heap_block_alloc(heap != NULL ? heap : nat_heap_default(), size, NULL, 0);
+    heap = heap != NULL ? heap : nat_heap_default();
+    payload = heap_block_alloc(heap, size, NULL, 0);
+    nat_heap_sync(heap);
     nat_lock_give(NAT_LOCK_HEAP);
     return payload;
 }

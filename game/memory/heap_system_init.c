@@ -12,7 +12,6 @@
  */
 #include "native/types.h"
 #include "native/nat_host.h"
-#include "native/nat.h"
 
 void heap_init(Heap *heap, u16 count, u16 a);
 void pp_heap_system_init(u16 count, u16 a);
@@ -26,11 +25,10 @@ void pp_heap_system_init(u16 count, u16 a);
 static Heap *heap_region_init(void)
 {
     u32 header = (HEAP_REGION_START + 31) & ~31u;
-    Heap *h;
+    u32 end = osMemSize | KSEG0_BASE;
+    Heap *h = nat_heap_create(header, end);              /* the arena [header, end); heap_init writes every other member */
 
-    h = (Heap *)nat_obj_new(NAT_SID_Heap, header);       /* heap_init writes every other member */
     heap.default_heap = h;
-    h->end = osMemSize | KSEG0_BASE;
     if ((h->end & ~KSEG0_BASE) > STANDARD_RAM_BYTES)      /* more than 4 MB of RAM */
         expansion_pak = 1;
     return h;

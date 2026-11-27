@@ -89,6 +89,7 @@ HandleSlot *heap_handle_alloc(Heap *heap, u32 size)
         t = table_next(h, t);
     }
     slot->payload = heap_block_alloc(h, size, slot, 0);
+    nat_heap_sync(h);
     nat_lock_give(NAT_LOCK_HEAP);
     return slot;
 }
