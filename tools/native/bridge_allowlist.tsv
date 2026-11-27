@@ -9,21 +9,6 @@
 # included by one; otherwise it stays in its class and the audit names it. Rows with a named scope (S2B-M) count the hits inside that function in
 # the class `allowlisted`. `make -C game/runtime prodlink` checks that the production library defines and references no registry symbol.
 file	scope	reason
-game/native/native_ser.c	nat_import	serializer image -> native: callers run.c G-ram adapter (--native-image), harness state_native.c, tests; the boot path is nat_boot_import
-game/native/native_ser.c	nat_export	serializer native -> image: callers kernel_image.c (G-ram compose), harness state_native.c, tests
-game/native/native_ser.c	nat_export_foreign	foreign runs over an exported image: callers kernel_image.c (G-ram compose), harness state_native.c
-game/native/native_ser.c	nat_compose	the G-ram image (poison + export): callers run.c G-ram adapter, ser_test, nested_test
-game/native/native_ser.c	poison_cb	helper of nat_compose only
-game/native/native_ser.c	nat_each_mapped	mapped-range walk: caller ser_test (one home per byte)
-game/native/native_ser.c	cmp_rng	helper of nat_each_mapped only
-game/native/native_ser.c	nat_member_bytes	statistics: caller ser_test
-game/native/native_ser.c	nat_patch_words	a callee's image words applied to the state: callers harness state_native.c, dc_text.h, frontend/test/state_native_cb.c
-game/native/native_ser.c	nat_each_unhomed	the harness's unhomed bytes: caller harness state_native.c
-game/native/native_ser.c	nat_scratch_import	stack cells from a recorded scratch image: callers harness state_native.c, tests
-game/native/native_ser.c	nat_scratch_export	stack cells to a scratch image: callers harness state_native.c, tests
-game/native/native_ser.c	nat_map_peek	peek mode of the map: caller kernel_image.c (G-ram compose)
-game/native/native_ser.c	nat_map_peek_misses	peek mode statistics: caller kernel_image.c (G-ram compose)
-game/native/native_ser.c	nat_alias_peek	peek-mode address of an unplaced pointer: reached only while nat_map_peek(1) (kernel_image.c)
 game/native/nat.h	nat_import	declaration (see native_ser.c nat_import)
 game/native/nat.h	nat_export	declaration (see native_ser.c nat_export)
 game/native/nat.h	nat_export_foreign	declaration

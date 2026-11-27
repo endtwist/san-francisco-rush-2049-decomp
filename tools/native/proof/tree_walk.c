@@ -4,15 +4,14 @@
  *
  * Recurses into the node's first child, calls fn(node, index), increments the counter pointed to by count, then
  * recurses into the second child. The first argument is passed down and not otherwise used.
- * Native types: the node is the SndPriorityNode record of game/native/types.h (typed child and next pointers); the counter is a
- * plain s32 the caller owns; the callback is a function pointer that takes the node.
+ * Native types: the node is the record type SndPriorityNode of game/native/types.h (typed child and next pointers); the
+ * counter is a plain s32 the caller owns; the callback is a native function pointer.
  *
  * ROM: 0x80098574 (128 bytes)
  */
 #include "native/types.h"
 
 typedef void (*TreeWalkFn)(SndPriorityNode *node, s32 index);
-
 void tree_walk(s32 arg0, SndPriorityNode *n, s32 *count, TreeWalkFn fn);
 
 void tree_walk(s32 arg0, SndPriorityNode *n, s32 *count, TreeWalkFn fn)

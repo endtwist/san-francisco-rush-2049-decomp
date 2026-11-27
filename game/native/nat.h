@@ -130,6 +130,8 @@ u32 nat_word_of(const NatMember *m, const void *p);           /* m: the member (
 void *nat_place_of(const NatMember *m, u32 word, s32 target); /* target: the pointee's struct id (-1: untyped) */
 /* heap_free's poison word into the words of the roots that lie over [n64, n64 + len) (the statics of an overlay over a freed payload) */
 void nat_roots_poison(u32 n64, u32 len, u32 word);
+/* element e of root r in the original's bytes (the record's n64_size bytes, or the scalar's width) */
+void nat_root_elem_write(const NatRoot *r, u32 e, u8 *out);
 
 /* ---- export hooks. The serializer of the test and export programs (tools/native/harness/native_ser.c) sets nat_ser_hooks: it keeps its own
  * object table of the records and arenas the game makes, and takes over the record codec and the roots poison (its address map resolves the
@@ -160,7 +162,7 @@ extern const u8 tex_output_no_image;
 #define TEX_OUTPUT_NO_IMAGE_WORD 0xDFu
 
 /* ---- overlay bss (native_layout.c, generated): zero every root and untyped run of the model in the bss of an overlay, as its loader's clear does */
-void overlay_a_bss_clear(void);   /* frontend overlay: the bss at origin [0x803B9A50, 0x803BAE20) */
-void overlay_b_bss_clear(void);   /* race overlay: the bss at origin [0x80394F70, 0x8039B440) */
+void overlay_a_bss_clear(void);   /* the frontend overlay's bss */
+void overlay_b_bss_clear(void);   /* the race overlay's bss */
 
 #endif
