@@ -41,7 +41,7 @@ void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h)
     gViewportRightEdge = (s16)(entry->h_start & VIEWPORT_EDGE_MASK);
     gViewportTopEdge = (s16)((entry->field[0].v_start >> 16) & VIEWPORT_EDGE_MASK);
     gViewportBottomEdge = (s16)(entry->field[0].v_start & VIEWPORT_EDGE_MASK);
-    if (vi_mode_in_force == NULL) {
+    if (gViewportOffsetXExtra[3].mode == NULL) {
         const gViewportOffsetXExtra_t *row = &gViewportOffsetXExtra[nat_idx((s32)gViewportX, VIEWPORT_TV_COUNT)];
 
         gViewportXOverflow = (s16)(row->word0 >> 16);

@@ -5,8 +5,12 @@
 #define BOOT_VI_H
 #include "native/types.h"
 
-/* the VI mode records are model roots (native/types.h): vi_custom_modes[2] (the buffers a viewport mode is built in), vi_foreign_mode (a mode in
- * force that is neither buffer, never built into) and vi_mode_in_force (the mode in force, NULL before the video is set up) */
+/* the platform's VI mode records; the mode in force is the pointer gViewportOffsetXExtra[3].mode (NULL before the video is set up) */
+typedef struct ViModeState {
+    OSViMode custom[2];     /* the buffers a viewport mode is built in */
+    OSViMode foreign;       /* stands for a mode in force that is neither buffer (a loaded state; never built into) */
+} ViModeState;
+extern ViModeState nat_vi;
 
 const OSViMode *bv_base_mode(void);   /* the table entry the game picked its mode from (NULL before viewport_setup) */
 void bv_mode_build(void);

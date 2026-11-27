@@ -8,11 +8,11 @@
  * second) and bv_deadline_add, and an empty function.
  *
  * Native: the VI modes are OSViMode records of the model (native/types.h, the libultra layout): the two buffers a viewport mode is
- * built in are the roots `vi_custom_modes[2]`, the mode in force the pointer `vi_mode_in_force` (NULL before the video is set up; a loaded
- * state whose mode is neither buffer names `vi_foreign_mode`). The base mode
+ * built in are `nat_vi.custom[2]` (boot/boot_vi.h), the mode in force the pointer gViewportOffsetXExtra[3].mode (NULL before the video is
+ * set up; a loaded state whose mode is neither buffer names `nat_vi.foreign`). The base mode
  * the game selected is the entry of the mode table (vi_mode_table) that the mode index of viewport_setup picks
  * (gViewportStruct.mode names it); the pending-change counter (the high halfword of gViewportOffsetXExtra[3].word0) and the mode in force
- * (vi_mode_in_force, non-NULL once a mode was built) are what viewport_setup and vi_mode_tick read. The screen edges, offsets,
+ * (gViewportOffsetXExtra[3].mode, non-NULL once a mode was built) are what viewport_setup and vi_mode_tick read. The screen edges, offsets,
  * scales and the two float factors are the native globals gViewportLeftEdge ... gViewportFloatB. The 80-byte copy of the base mode is a struct
  * copy and the cache write-back of the record is dropped (the native record has no cache). The interrupt-mask pair around the build is gone: no
  * interrupt or thread switch can occur between its two halves (the platform scheduler switches threads at blocking calls only).
@@ -25,6 +25,8 @@
 #include "native/nat_bounds.h"
 void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 
+ViModeState nat_vi;
+
 
 /* the OSViMode record of the table the game picked its mode from (gViewportStruct.mode, set by viewport_setup); NULL before viewport_setup ran */
 const OSViMode *bv_base_mode(void)
@@ -33,10 +35,10 @@ const OSViMode *bv_base_mode(void)
 }
 
 /* the mode in force: the buffer the last build left in force; NULL means the video is not set up. A mode that is neither buffer (a loaded state
- * this game did not make: vi_foreign_mode) makes the next build take the first buffer. */
+ * this game did not make: nat_vi.foreign) makes the next build take the first buffer. */
 OSViMode *bv_mode_in_force(void)
 {
-    return vi_mode_in_force;
+    return gViewportOffsetXExtra[3].mode;
 }
 
 /* 0x800015F0: the viewport's VI mode (a copy of the selected mode with the horizontal start / end, the x and y scales, the field origins and the
@@ -56,7 +58,7 @@ void bv_mode_build(void)
     bottom = gViewportBottomEdge + gViewportScaleY + gViewportYOverflow;
     x_ratio = (f32)(gViewportRightEdge - gViewportLeftEdge) / (f32)(right - left);
     y_ratio = (f32)(gViewportBottomEdge - gViewportTopEdge) / (f32)(bottom - top);
-    mode = bv_mode_in_force() == &vi_custom_modes[0] ? &vi_custom_modes[1] : &vi_custom_modes[0];
+    mode = bv_mode_in_force() == &nat_vi.custom[0] ? &nat_vi.custom[1] : &nat_vi.custom[0];
     *mode = *source;
     left = pp_f2i_s32((f32)left - (1.0f - (f32)mode->x_scale / (f32)source->x_scale) * 5.0f);
     mode->h_start = ((u32)left << 16) | (u32)right;
@@ -81,7 +83,7 @@ void bv_mode_build(void)
     mode->field[1].y_scale = (mode->field[1].y_scale & 0xFFFF0000u) | vertical_scale;
     /* the pending change: two swaps until it is applied (vi_mode_tick), and the mode in force is no longer none */
     gViewportOffsetXExtra[3].word0 = (gViewportOffsetXExtra[3].word0 & 0xFFFFu) | (2u << 16);
-    vi_mode_in_force = mode;
+    gViewportOffsetXExtra[3].mode = mode;
 }
 
 /* ROM: 0x80001F2C update_viewport (x, y): moves the viewport by an offset and rebuilds the VI mode. An axis takes the new offset when its moved edges

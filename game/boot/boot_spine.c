@@ -41,6 +41,7 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_lock_ids.h"
+#include "native/nat_data_section.h"
 
 void pp_res_models_mirror_apply(s32 index);
 void pp_pak_insert_poll(void);
@@ -206,8 +207,8 @@ static s32 inflate_rom_to(u32 rom, void *dst, u32 alloc)
 
     outptr = image != NULL ? nat_code_image_place(image, 0) : dst;
     src = rom;
-    inptr = inflate_window;
-    inend = inflate_window;
+    inptr = (u8 *)&inflate_window;
+    inend = (u8 *)&inflate_window;
     toggle = 1;
     if (alloc)
         work = pp_heap_alloc_top(NULL, INFLATE_WORK_BYTES);
