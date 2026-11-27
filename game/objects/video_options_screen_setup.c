@@ -1,7 +1,7 @@
 /*
  * video_options_screen_setup — builds the HUD name panel and its scene nodes.
  *
- * Sets options_sync and runs video_options_names_layout for the layout. If any bit of 0x7BFFFFFE is set in the HUD flags gstate it calls
+ * Sets options_sync and runs video_options_names_layout for the layout. If any bit of 0x7C03FFFE (the race and in-race menu states) is set in gstate it calls
  * view_frame_quads_create, creates scene nodes for the 12 records of video_nodes that have none, sets textures and tilted matrices on three of them,
  * calls view_records_reset_all and creates a multi-blit from the list at video_options_blits; otherwise it creates the multi-blit from the second
  * list. It then copies the screen offsets into video_options, runs controller_and_player_input_clear, advances video_options.selected_row to the next
@@ -27,7 +27,7 @@ void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at c_identity */
-#define VIDEO_HUD_MASK 0x7BFFFFFEu    /* the HUD flag bits that select the full panel */
+#define VIDEO_HUD_MASK 0x7C03FFFEu    /* the gstate bits that select the full panel (the mask of video_options_screen and the other options screens) */
 #define VIDEO_LIST_FULL 0   /* video_options_blits: the two blit lists of the multi-blit (the full panel, then the small one), back to back */
 #define VIDEO_LIST_SMALL 2
 /* the record names of the nine panel kinds */
