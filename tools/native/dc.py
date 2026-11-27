@@ -762,7 +762,21 @@ class Build:
             for s_ in srcs:
                 for m_ in re.finditer(r'dc-wrapptr:\s*([0-9A-Fa-fx,\s]+)', header_directives(s_)):
                     ptr |= set(int(x_, 16) for x_ in m_.group(1).replace(' ', '').split(',') if x_)
-            self.wrap_flags = [('-D%s=dc_wrap_%s' if ad_ in ptr else '-D%s(...)=dc_wrap_%s(__VA_ARGS__)') % (sy, sy) for sy, ad_ in sorted(wrap.items())]
+            # a callee declared with its name in parentheses (battle/src/battle_calls.h: `void (mat3_copy)(...)`, so no function-like macro of the name
+            # touches the declaration) keeps its declaration under the trampoline's name only with the object-like rename, as a dc-wrapptr callee
+            paren = set()
+            for s_ in srcs:
+                txt_, todo_, done_ = '', [s_], set()
+                while todo_:           # the source and the headers it includes by a path of its own directory, transitively
+                    f_ = os.path.realpath(todo_.pop())
+                    if f_ in done_ or not os.path.exists(f_):
+                        continue
+                    done_.add(f_)
+                    t_ = open(f_, errors='replace').read()
+                    txt_ += t_
+                    todo_ += [os.path.join(os.path.dirname(f_), h_) for h_ in re.findall(r'#\s*include\s+"([^"]+\.h)"', t_)]
+                paren |= set(sy for sy in wrap if re.search(r'\(\s*%s\s*\)\s*\(' % re.escape(sy), txt_))
+            self.wrap_flags = [('-D%s=dc_wrap_%s' if ad_ in ptr or sy in paren else '-D%s(...)=dc_wrap_%s(__VA_ARGS__)') % (sy, sy) for sy, ad_ in sorted(wrap.items())]
             seen = set()
             for s_ in srcs:
                 seen |= obj_undefined(self.obj(s_))
