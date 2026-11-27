@@ -7,6 +7,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b5.h"
+#include "../dc_road_gather.h"
 
 void fPathInterp(const RoadSegV *segs, s32 count, s32 flag, u16 idx, const f32 pos[3], f32 outPos[3], f32 outMat[9]);
 
@@ -16,8 +17,8 @@ static PPRet dc_thunk_fPathInterp(const PPArg *a)
     {
         u32 hdr = chase_cam_target ? nat_map_n64(chase_cam_target) : 0;
         s32 count = (s32)nt_get_u16(hdr);
-        u32 base = g_segs.table_addr;
-        RoadSegV *segs = nt_get_segs(base, count);
+        u32 base = g_segs.table_addr ? nat_map_n64(g_segs.table_addr) : 0;   /* the case's address of the segment table */
+        RoadSegV *segs = dc_get_segs(base, count);
         f32 pos[3], outPos[3], outMat[9];
 
         nat_ld_f32v(a[2].v.i, pos, 3);
