@@ -15,7 +15,6 @@
  */
 #include "native/nat_str.h"
 #include "native/nat_font.h"
-#include "native/nat_buf.h"
 #include "native/nat_lock_ids.h"
 
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
@@ -36,18 +35,11 @@ void pp_race_hud_and_hint_update(void);
 #define HUD_LIST_TWO_PLAYERS 97
 #define HUD_LIST_THREE_PLAYERS 98
 
-/* the width of a hint line (a string of the data segment) */
+/* the width of a hint line (a string of the data segment: the bytes the hint table's pointer names) */
 static u32 width(const void *s)
 {
-    NatWin w;
-    const u8 *str;
-    u32 result;
-
     nat_font_attach();
-    str = nat_win_open(&w, nat_map_n64(s), NAT_WIN);
-    result = (u32)pp_text_width(str, -1);
-    nat_win_close(&w);
-    return result;
+    return (u32)pp_text_width((const u8 *)s, -1);
 }
 /* the width of the hint title (a string of the language resource: native bytes) */
 static u32 title_width(const u8 *s)

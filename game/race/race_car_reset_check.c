@@ -20,7 +20,16 @@ void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
 
 /* The held-button words the stuck timer tests: reverse AND cur of the player record of the car's slot. The original indexes the player records with the slot
  * of any car, and the slots 4 and 5 (the AI cars of a six-car race) lie past its 4 records: players[4] starts 8 bytes before cars[0] and players[5] inside it,
- * so the words read are cars[0].tires (an N64 address), M_z, W_x and TIREFORCE_1_x of the first car. */
+ * so the words read are cars[0].tires (the original's address of the car's CarSpec: car_spec_origin), M_z, W_x and TIREFORCE_1_x of the first car. */
+#define CAR_SPECS_ORIGIN 0x801108D0u     /* origin: the original's address of car_specs, the table the CarSpec pointers name */
+#define CAR_SPEC_N64_SIZE 180u           /* the original's distance of two CarSpec records */
+
+/* the word the original's Car.tires holds: the address of its CarSpec record (0 for none) */
+static u32 car_spec_origin(const CarSpec *spec)
+{
+    return spec != NULL ? CAR_SPECS_ORIGIN + (u32)(spec - car_specs) * CAR_SPEC_N64_SIZE : 0u;
+}
+
 static u32 slot_buttons(s32 slot)
 {
     if (slot < 4) {
@@ -29,7 +38,7 @@ static u32 slot_buttons(s32 slot)
         return input->reverse & input->cur;
     }
     if (slot == 4)
-        return nat_map_n64(cars[0].tires) & nat_f32_bits(cars[0].M_z);
+        return car_spec_origin(cars[0].tires) & nat_f32_bits(cars[0].M_z);
     return nat_f32_bits(cars[0].W_x) & nat_f32_bits(cars[0].TIREFORCE_1_x);
 }
 

@@ -102,7 +102,7 @@ void pp_venue_object_node_activate(Target *node)
             animation->value = 0.0f;
             animation->next = freelist;
             freelist = animation;
-            if ((md->flags & 4) && md->callback != 0)
+            if ((md->flags & 4) && md->callback != NULL)
                 object_hit_handler(md->callback, node);
         }
     }

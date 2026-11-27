@@ -5,9 +5,10 @@
  * grid cell with coll_quad_find, decodes the polygon lists (trk_polylist_decode), tests the candidate polygons and
  * uses fPathInterp and trk_road_tube for road segments and tubes. Returns non-zero when the ray hits something.
  *
- * The start and end points and the result matrix are typed float pointers; the grid, the polygon table and the polygon
- * lists are typed parameters the entry gathers (a node or a polygon is a pointer into its table; an index outside its
- * table is a fault). The current point, the step, the hit point, the polygon test's outputs (nearest edge point,
+ * The start and end points and the result matrix are typed float pointers; the grid is the decoded node table, the
+ * polygons and the polygon lists are the big-endian bytes of the road block (a polygon is decoded where the list names it;
+ * an index outside its table is a fault). The result is the original's address of the polygon hit (0: none), which the
+ * original returns: the road block's origin (heap_payload_origin of the road header) plus the polygon's place in it. The current point, the step, the hit point, the polygon test's outputs (nearest edge point,
  * polygon index, frame matrix), the quadrants and the decoded polygon list are locals; every callee (coll_quad_find,
  * trk_polylist_decode, the polygon segment test, mat3_copy, trk_road_tube, fPathInterp, vec3_normalize) is a direct call
  * with typed arguments.
@@ -20,6 +21,11 @@
 #include "native/types.h"
 #include "native/nat_track_u5.h"
 #include "native/nat_table.h"
+#include "physics/contact_native.h"
+
+u32 heap_payload_origin(const void *payload);   /* the original's address of a heap payload */
+const QNode *coll_grid_nodes(const u8 *base, s32 count);   /* physics/coll_native.c: the kept decoded grid of the loaded road */
+const RoadSegV *coll_loaded_segments(s32 *count);           /* physics/coll_native.c: the kept decoded segments of the loaded road */
 
 
 
@@ -41,7 +47,7 @@ f32 pp_vec3_normalize(f32 *v);
 s16 pp_trk_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollPoly *poly, s16 *out_idx, s32 flag, f32 *vc_out, f32 *mat, f32 rad2,
                              const VertV *verts, const u8 *vidx);
 
-u32 world_raycast(const QNode *grid, s32 grid_count, const CollPoly *polys, s32 poly_count, u32 polys_base, const u8 *lists,
+u32 world_raycast(const QNode *grid, s32 grid_count, const u8 *polys, s32 poly_count, const u8 *lists,
                   const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32 snap, s32 skipType);
 
 #define RAY_IDX_MAX 48          /* vertex indices of one polygon (15 and a run of 32) */
@@ -52,7 +58,6 @@ u32 world_raycast(const QNode *grid, s32 grid_count, const CollPoly *polys, s32 
  * gathered as typed views */
 static s16 ray_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollPoly *poly, s16 *out_idx, f32 *vc_out, f32 *mat, f32 rad2)
 {
-    u32 vidx_base = g_vidx;
     u32 n = (u32)(poly->cnt & 15);
     u32 i, hi = 0;
     u8 *stream = (u8 *)calloc((size_t)(u16)poly->off + 128u, 1);
@@ -60,7 +65,7 @@ static s16 ray_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const C
     VertV *verts;
     s16 result;
 
-    nt_get(vidx_base + (u16)poly->off, stream + (u16)poly->off, 128);
+    memcpy(stream + (u16)poly->off, g_vidx + (u16)poly->off, 128);
     memset(tmp, 0, sizeof tmp);
     trk_vidx_decode(stream + (u16)poly->off, (s32)n, tmp);
     for (i = 0; i < n && i < RAY_IDX_MAX; i++)
@@ -81,19 +86,19 @@ static s16 ray_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const C
     return result;
 }
 
-/* the road segments of the loaded road (the header word of the road names their count) */
-static RoadSegV *ray_get_segs(s32 *count)
+/* the original's address of polygon `idx` of the table at `polys` (a place in the road block): the block's origin plus the polygon's offset */
+static u32 polygon_origin(const u8 *polys, u32 idx)
 {
-    u32 hdr = chase_cam_target ? nat_map_n64(chase_cam_target) : 0;
+    const u8 *road = (const u8 *)chase_cam_target;
 
-    *count = (s32)nt_get_u16(hdr);
-    return nt_get_segs(g_segs.table_addr, *count);
+    return heap_payload_origin(road) + (u32)(polys - road) + idx * 24u;
 }
 
-u32 world_raycast(const QNode *grid, s32 grid_count, const CollPoly *polys, s32 poly_count, u32 polys_base, const u8 *lists,
+u32 world_raycast(const QNode *grid, s32 grid_count, const u8 *polys, s32 poly_count, const u8 *lists,
                   const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32 snap, s32 skipType)
 {
     u32 best = 0;
+    CollPoly best_poly;
     const CollPoly *bestp = NULL;
     u16 bestIdx = 0;
     const QNode *node, *endNode;
@@ -141,9 +146,11 @@ u32 world_raycast(const QNode *grid, s32 grid_count, const CollPoly *polys, s32 
             trk_polylist_decode(lists + off + 1, n, ids, (u32)-1);
             for (i = 0; i < n; i++) {
                 u32 idx = ids[i];
-                const CollPoly *poly = &polys[nat_idx((s32)idx, (u32)poly_count)];
-                u32 poly_n = polys_base + idx * 24u;
+                CollPoly candidate;
+                const CollPoly *poly = &candidate;
+                u32 poly_n = polygon_origin(polys, idx);
 
+                coll_poly_decode(polys + 24 * nat_idx((s32)idx, (u32)poly_count), &candidate);
                 if ((poly->type & 15) == 15 || (poly->type & 15) == skipType)
                     continue;
                 if (ray_poly_segment_test(cur, end, hit, poly, &poly_idx, road_out, poly_mat, radius * radius) != 0) {
@@ -154,7 +161,8 @@ u32 world_raycast(const QNode *grid, s32 grid_count, const CollPoly *polys, s32 
                     end[2] = hit[2];
                     mat3_copy(poly_mat, mat);
                     best = poly_n;
-                    bestp = poly;
+                    best_poly = candidate;
+                    bestp = &best_poly;
                     bestIdx = (u16)poly_idx;
                 }
             }
@@ -163,16 +171,14 @@ u32 world_raycast(const QNode *grid, s32 grid_count, const CollPoly *polys, s32 
             if (snap != 0) {
                 if (bestp->type & 8192) {
                     s32 count;
-                    RoadSegV *segs = ray_get_segs(&count);
+                    const RoadSegV *segs = coll_loaded_segments(&count);
 
                     trk_road_tube(segs, count, bestIdx, end, road_out, mat, 2.5e2f);
-                    free(segs);
                 } else if (bestp->type & 4096) {
                     s32 count;
-                    RoadSegV *segs = ray_get_segs(&count);
+                    const RoadSegV *segs = coll_loaded_segments(&count);
 
                     fPathInterp(segs, count, (s32)best, bestIdx, end, road_out, mat);
-                    free(segs);
                     pp_vec3_normalize(mat + 0 * 3);
                     pp_vec3_normalize(mat + 1 * 3);
                     pp_vec3_normalize(mat + 2 * 3);
@@ -251,23 +257,12 @@ u32 world_raycast(const QNode *grid, s32 grid_count, const CollPoly *polys, s32 
     }
 }
 
-/* the ray on the loaded track with native vectors: the collision grid (the whole table: the descent follows child indices over it), the polygon
- * table and the lists are gathered as typed views */
+/* the ray on the loaded track with native vectors: the collision grid (the decoded table of the loaded road), the polygon table and the lists are
+ * the road block's bytes */
 u32 world_raycast_at(const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32 snap, s32 skipType)
 {
-    u32 gbase = g_grid_base;
-    s32 gcount = nt_grid_count();
-    QNode *grid = nt_get_grid(gbase, QGRID_MAX);
-    u32 pbase = g_polys ? nat_map_n64(g_polys) : 0;
-    s32 pcount = nt_poly_count();
-    CollPoly *polys = nt_get_polys(pbase, pcount);
-    u8 *lists = (u8 *)calloc(U5_LIST_BYTES, 1);
-    u32 hit;
+    s32 gcount = coll_grid_count();
+    const QNode *grid = coll_grid_nodes(g_grid_base, gcount);
 
-    nt_get_fast(g_polylists, lists, U5_LIST_BYTES);
-    hit = world_raycast(grid, gcount, polys, pcount, pbase, lists, start, end, mat, radius, snap, skipType);
-    free(grid);
-    free(polys);
-    free(lists);
-    return hit;
+    return world_raycast(grid, gcount, (const u8 *)g_polys, nt_poly_count(), g_polylists, start, end, mat, radius, snap, skipType);
 }

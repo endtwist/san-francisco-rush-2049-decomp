@@ -48,7 +48,7 @@ void track_point_list_advance(void)
 
         lists[k] = (s16 *)calloc((size_t)n, sizeof(s16));
         for (j = 0; j < n; j++)
-            lists[k][j] = nt_get_s16(debug_spawn_list_addr[k] + 2u * (u32)j);
+            lists[k][j] = debug_spawn_list_addr[k][j];
     }
     spawn_list_step((const s16 *const *)lists);
     for (k = 0; k < 12; k++)
