@@ -10,6 +10,7 @@
  */
 #ifndef DC_TEX_ANIM_H
 #define DC_TEX_ANIM_H
+#include "../tools/native/harness/nat_ser.h"
 #include "nat_thunk.h"
 #include "dc_tex_banks.h"
 

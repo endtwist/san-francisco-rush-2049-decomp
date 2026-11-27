@@ -4,6 +4,7 @@
  * The native function takes the player's profile chain as a third parameter that the original read from the state: the entry builds it from the player's
  * profile handle (nat_profile_owner_view reads the 0x810 profile bytes of the case) and passes it.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "../tools/native/harness/nat_thunk.h"
 
 u8 player_coin_count(s32 index, s32 lane, const ProfileOwner *owner);

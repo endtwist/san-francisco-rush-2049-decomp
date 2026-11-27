@@ -22,6 +22,7 @@
 #endif
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 /* reference side (the unconverted ports), mirror addresses */
 u32 ref_strlen(u32 str);

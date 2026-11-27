@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "nat_thunk.h"
 
 /* the span in bytes, from n64, that the recorded call touched within `limit` bytes (dc_main.c): the size of a host copy */

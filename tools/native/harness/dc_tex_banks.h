@@ -9,6 +9,7 @@
  */
 #ifndef DC_TEX_BANKS_H
 #define DC_TEX_BANKS_H
+#include "../tools/native/harness/nat_ser.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>

@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 void tree_walk(s32 arg0, SndPriorityNode *n, s32 *count, u32 fn);
 

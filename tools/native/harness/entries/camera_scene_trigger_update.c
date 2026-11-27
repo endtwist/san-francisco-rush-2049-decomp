@@ -7,6 +7,7 @@
 #include "../tools/native/harness/nat_thunk.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "camera_native.h"
 
 s32 camera_scene_trigger_update(AnimObj *cam, s16 player, s32 arg2, s32 arg3);

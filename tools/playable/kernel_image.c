@@ -22,6 +22,7 @@
  * The reference address of each native object is the table below (the object the original creates at that address, in the same order).
  * kernel_image_hook gives nat_map_n64 the same addresses while the image is composed (pointer members of the native state that name these
  * objects, OSSched.interrupt_queue for one), and only then: the game's own address map is untouched. */
+#include "../tools/native/harness/nat_ser.h"
 #include "native/nat_kernel_view.h"
 #include "native/nat_queues.h"
 #include "../../game/audio/musyx/musyx_os.h"

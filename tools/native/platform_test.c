@@ -21,6 +21,7 @@
  *
  *   platform_test [SEED]       exit 0 iff every check passes
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "native/nat_host.h"
 #include "native/nat_lib.h"
 #include "heap_image.h"

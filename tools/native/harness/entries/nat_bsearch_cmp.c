@@ -10,6 +10,7 @@
 #include <string.h>
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 extern s32 race_load_cmp_name(u32 a, u32 b);      /* race/race_load.c (0x8009508C) */
 

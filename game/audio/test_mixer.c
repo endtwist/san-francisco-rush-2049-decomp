@@ -40,6 +40,7 @@
  *
  * ROM: none (C helper)
  */
+#include "../tools/native/harness/nat_ser.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

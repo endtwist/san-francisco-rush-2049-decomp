@@ -6,6 +6,7 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "native/nat_track_b6.h"
 #include "dc_road.h"
 

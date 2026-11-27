@@ -23,6 +23,7 @@
  *         there: scene_node_create_for_views 0x800AB70C, references/race-rules.md).
  * Usage: oracle_boot CASEFILE [-f NAME,..] [-v] [-x] [-c covreport]
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "runtime/pp_rt.h"
 #include "runtime/test/mipsi.h"
 #include <setjmp.h>

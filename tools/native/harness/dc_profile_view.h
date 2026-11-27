@@ -6,6 +6,7 @@
  */
 #ifndef DC_PROFILE_VIEW_H
 #define DC_PROFILE_VIEW_H
+#include "../tools/native/harness/nat_ser.h"
 #include <stdlib.h>
 #include "nat_thunk.h"
 #include "native/profile_types.h"

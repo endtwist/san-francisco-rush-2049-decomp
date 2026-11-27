@@ -12,6 +12,7 @@
 #define NAT_THUNK_H
 #include <stdlib.h>
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 static inline const u8 *nat_bytes_view(u32 n64, u32 len)
 {

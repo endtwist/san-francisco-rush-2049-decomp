@@ -21,6 +21,7 @@
 #define NAT_TABLE_H
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"   /* nat_obj_at / nat_map_n64 until the heap views (lane multiview) replace them */
 #include "native/nat_heap.h"
 
 static inline void *nat_table_record(s32 sid, const void *first, s32 index, u32 stride)

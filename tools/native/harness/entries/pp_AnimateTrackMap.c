@@ -12,6 +12,7 @@
 #include "native/loaders/nl_objs.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "dc_road.h"
 
 s32 pp_AnimateTrackMap(Blit *blt);

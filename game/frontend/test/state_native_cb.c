@@ -14,6 +14,7 @@
  */
 #include "dc_iface.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 const int dc_native_identity = 0;
 

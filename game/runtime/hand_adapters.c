@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "race/race.h"
 u32 snd_play(u32 index, u32 other, u32 value, u8 mode);                       /* memory/snd_play.c */
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...);  /* memory/event_post.c */

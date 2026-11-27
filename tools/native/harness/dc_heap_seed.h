@@ -12,6 +12,7 @@
 #define DC_HEAP_SEED_H
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "native/nat_heap.h"
 #include "nat_view.h"
 #include "nat_nb.h"

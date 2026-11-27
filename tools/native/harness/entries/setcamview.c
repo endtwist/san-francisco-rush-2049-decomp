@@ -5,6 +5,7 @@
  */
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "native/nat_stage.h"
 #include "native/nat_bounds.h"
 #include "native/profile_types.h"

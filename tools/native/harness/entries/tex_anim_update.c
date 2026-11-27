@@ -8,6 +8,7 @@
  * names) is a directory entry of a texture bank: it becomes the host NlTexture decoded from the words of the case, the record the loader makes, whose
  * image pointer and flags the function reads and writes.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "../tools/native/harness/nat_thunk.h"
 #include "dc_thunk_array.h"
 #include "dc_tex_banks.h"

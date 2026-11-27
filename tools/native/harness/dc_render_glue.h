@@ -14,6 +14,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "dc_vtx_origin.h"
 #include "nat_view.h"
 #include "native/loaders/nl_objs.h"

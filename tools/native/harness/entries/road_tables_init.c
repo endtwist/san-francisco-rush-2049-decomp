@@ -6,6 +6,7 @@
 #include "../tools/native/harness/nat_thunk_b6.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "native/nat_track_b5.h"
 
 void road_tables_init(const u8 *road);

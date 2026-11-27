@@ -18,6 +18,7 @@
 #endif
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "nat_nb.h"
 
 typedef struct NatVa { const u8 *bytes; u32 size; u32 pos; } NatVa;

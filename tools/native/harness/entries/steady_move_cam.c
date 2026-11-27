@@ -4,6 +4,7 @@
  * The native function takes the position and orientation vectors as arrays and the car's profile chain as a fifth parameter that the original read from the
  * state: the entry copies the vectors in and out and builds the chain from the car's player input record.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "../tools/native/harness/nat_thunk.h"
 #include "native/nat_profile_view.h"
 

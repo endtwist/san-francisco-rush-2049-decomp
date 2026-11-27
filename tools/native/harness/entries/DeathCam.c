@@ -6,6 +6,7 @@
 #include "../tools/native/harness/nat_thunk.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs);
 

@@ -28,6 +28,7 @@
  * race start; the replay reports the number of in-race arming events seen in
  * the ground truth (0) instead of claiming that path.
  * ==========================================================================*/
+#include "../tools/native/harness/nat_ser.h"
 #include "race.h"
 #include "test/race_mirror.h"
 #include "test/race_mirror.h"
