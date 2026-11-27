@@ -38,6 +38,7 @@ HEAP="$G/native/nat_heap.c $HERE/heap_alloc_stub.c"
 NOCORE="$HERE/mem_ops_stub.c $HERE/callbacks_stub.c"   # the serializer needs gc_mem_ops, which only core/core.c defines: the tests that do not link core.c take the stub
 LIVE="$HERE/harness/nat_live_view.c $HERE/live_view_stub.c"   # the live memory view (cells, scratch import) is harness code since the production split
 M=$G/memory
+HEAPU="$G/native/nat_heap.c $M/heap_init.c $M/heap_block_alloc.c $M/heap_alloc.c $M/heap_alloc_top.c"   # the native heap the record codec places records in (the tests that bring no heap of their own)
 echo "== ser_test (random images)"
 cc_q $CF $NAT $HEAP $NOCORE $LIVE -I$HERE/harness "$HERE/ser_test.c" -lm -o "$B/ser_test"
 run "$B/ser_test" --random 4 1

@@ -70,7 +70,7 @@ static inline void dc_frame_blocks(void)
     unsigned f;
 
     for (f = 0; f < 2; f++) {
-        u32 base = taskrec[f].commands != 0 ? taskrec[f].commands : dc_fb_origin_[f];
+        u32 base = taskrec[f].commands != NULL ? nat_map_n64(taskrec[f].commands) : dc_fb_origin_[f];
 
         dc_fb_base_[f] = base;
         {
@@ -88,6 +88,9 @@ static inline void dc_frame_blocks(void)
     }
     /* the cursors into the blocks were imported before the blocks were registered (the state import runs before the dc-pre statements), so they hold the
      * address's place in the residue: they are taken again from their addresses, now inside the blocks */
+    for (f = 0; f < 2; f++)
+        if (taskrec[f].commands != NULL)
+            taskrec[f].commands = (FrameDl *)nat_map_host(nat_map_n64(taskrec[f].commands));   /* the task record names its block */
     if (gfxp != NULL)
         gfxp = (GfxCmd *)nat_map_host(nat_map_n64(gfxp));
     if (gfx_frame.block != NULL)

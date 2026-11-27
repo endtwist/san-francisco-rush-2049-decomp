@@ -474,7 +474,7 @@ class Build:
         (sorted by address, as pp_lookup's binary search wants): the harness dispatches by dc_find, but code of the reference asks pp_lookup for a
         callee's signature (the battle code's bx_ext_invoke marshals its calls of the main image by it: with an empty registry every call was taken
         as "iiii", so float arguments and the fifth to eighth arguments were lost)"""
-        L = ['#include "pp_rt.h"']
+        L = ['#include "pp_rt.h"', '#if __has_include("runtime/pp_registry.h")', '#include "runtime/pp_registry.h"', '#endif']   # PPPortInfo (it left pp_rt.h; the reference tree's has it)
         reg, keys, addrs = [], [], {}
         for t in targets:
             ent = entry_symbol(t)
@@ -907,7 +907,9 @@ class Build:
             objs.append(self.obj(ser))
         objs.append(self.obj(os.path.join(self.tree, 'runtime/pp_registry.c'), ['-Dpp_unported_call=dc_unported_call'], '.dc'))
         objs.append(self.obj(os.path.join(self.tree, 'core/core.c')))
-        objs.append(self.obj(os.path.join(self.tree, 'core/test/rdram_mirror.c')))
+        mirror = os.path.join(self.tree, 'core/test/rdram_mirror.c')    # the memory image: core.c's own in a tree from before the mirror split
+        if os.path.exists(mirror):
+            objs.append(self.obj(mirror))
         statics = [os.path.realpath(static_unit(t.static_inc)) for t in self.targets if t.static_inc]
         objs.append(self.obj(self.glue(self.targets), sum((['-I', os.path.dirname(x)] for x in statics), []) +
                              sum((['-I', os.path.dirname(t.src)] for t in self.targets if t.thunk and not t.info), [])))

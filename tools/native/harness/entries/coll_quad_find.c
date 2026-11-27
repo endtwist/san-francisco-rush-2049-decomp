@@ -8,7 +8,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b5.h"
-#include "../dc_road_gather.h"
+#include "../tools/native/harness/dc_road_gather.h"
 
 const QNode * coll_quad_find(const QNode *grid, s32 grid_count, const QNode *n, s16 x, s16 y, s16 *out);
 

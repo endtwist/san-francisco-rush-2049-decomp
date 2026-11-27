@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "native/nat.h"
+#include "native/nat_heap.h"       /* an argument that is an arena byte (dc_ptr_in_) */
 #include "../tools/native/harness/nat_ser.h"
 #include "runtime/pp_registry.h"   /* PPArg / PPRet / PPPortInfo: the entry records (they left pp_rt.h) */
 #include "runtime/pp_shadow.h"     /* the shadow stacks (PP_SCRATCH_SIZE, pp_sp) */
@@ -28,6 +29,8 @@
 
 /* the span in bytes, from n64, that the recorded call touched within `limit` bytes (dc_main.c): the size of a host copy */
 u32 dc_case_extent(u32 n64, u32 limit);
+void dc_native_heap_arg(u32 n64);   /* dc_iface.h: the header words a Heap argument's arena needs */
+void *dc_native_payload_arg(u32 n64);   /* dc_iface.h: the arena place of a block payload argument (NULL: none) */
 
 #define DC_REQS 16
 typedef struct { u32 n64, width, count, min; u8 kind; s32 sid; int mode; void *p; } DcReq;   /* mode: 0 NULL, 1 none (-1), 2 native pointer, 3 host copy */
@@ -93,7 +96,8 @@ static void *dc_ptr_in_(s32 sid, u32 w)
         void *p = nat_map_host(w);
 
         /* a record of a type that only global blocks hold, at an address no block covers, bytes of a raw run included (a seed puts the profile handle in the heap): made as an object */
-        if (sid >= 0 && (nat_is_token(p) || ((const u8 *)p >= nat_raw_store && (const u8 *)p < nat_raw_store + sizeof nat_raw_store))) return nat_obj_at(sid, w);
+        if (sid >= 0 && (nat_is_token(p) || ((const u8 *)p >= nat_raw_store && (const u8 *)p < nat_raw_store + sizeof nat_raw_store)
+                         || (nat_heap_is_place(p) && nat_heap_arena_place(p) == (u8 *)p))) return nat_obj_at(sid, w);   /* an arena byte too: the record there */
         return p;
     }
 }
@@ -361,6 +365,11 @@ static void *dc_arg_struct(s32 sid, u32 n64)
     if (dc_phys_(n64) >= GC_RDRAM_SIZE && sid < 0) return NULL;       /* a `void *` of unknown record type: the function cannot read it, whatever number the case gives (an unused argument) */
     if (dc_phys_(n64) >= GC_RDRAM_SIZE + PP_SCRATCH_SIZE) return nat_map_host(n64);   /* a word that names no byte of the image or of the frame (a variant's wild pointer): an opaque token, as the reference gets the bare word */
     if (dc_phys_(n64) >= GC_RDRAM_SIZE) pp_fault("dc_thunk: a record in the caller's frame", n64);
+    if (sid == NAT_SID_Heap) dc_native_heap_arg(n64);   /* a heap header: the words its arena needs (dc_iface.h) */
+    if (sid < 0) {                                       /* the payload of a heap block whose header the case holds: the arena place (dc_iface.h) */
+        void *pl = dc_native_payload_arg(n64);
+        if (pl != NULL) return pl;
+    }
     return dc_ptr_in_(sid, n64);
 }
 
