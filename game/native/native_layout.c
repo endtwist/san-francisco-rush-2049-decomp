@@ -30014,7 +30014,7 @@ _Static_assert(offsetof(MenuFade, fade_low) == 4, "MenuFade.fade_low");
 _Static_assert(offsetof(MenuFade, hidden_high) == 8, "MenuFade.hidden_high");
 _Static_assert(offsetof(MenuFade, hidden_low) == 12, "MenuFade.hidden_low");
 _Static_assert(offsetof(MenuFade, lit_below) == 16, "MenuFade.lit_below");
-_Static_assert(sizeof(MenuNames) == 104, "MenuNames size");
+_Static_assert(sizeof(MenuNames) == 108, "MenuNames size");
 _Static_assert(offsetof(MenuNames, fmt_flat) == 0, "MenuNames.fmt_flat");
 _Static_assert(offsetof(MenuNames, fmt_projected) == 4, "MenuNames.fmt_projected");
 _Static_assert(offsetof(MenuNames, scenery_0) == 8, "MenuNames.scenery_0");
@@ -58708,7 +58708,7 @@ const NatMember nat_members[] = {
     { 64, offsetof(MenuNames, count_lit), 16, 1, 1, 1, -1, "count_lit", 0 },
     { 80, offsetof(MenuNames, count_dim), 8, 1, 1, 1, -1, "count_dim", 0 },
     { 88, offsetof(MenuNames, title_lit), 8, 1, 1, 1, -1, "title_lit", 0 },
-    { 96, offsetof(MenuNames, title_dim), 8, 1, 1, 1, -1, "title_dim", 0 },
+    { 96, offsetof(MenuNames, title_dim), 12, 1, 1, 1, -1, "title_dim", 0 },
     { 0, offsetof(ModeRecord, string_id), 1, 4, 5, 4, -1, "string_id", 0 },
     { 4, offsetof(ModeRecord, handle), 1, 4, 4, 4, -1, "handle", 0 },
     { 8, offsetof(ModeRecord, highlight), 1, 4, 8, 4, -1, "highlight", 0 },
@@ -61539,7 +61539,7 @@ const NatStruct nat_structs[] = {
     { "MenuRow", 60, sizeof(MenuRow), 27369, 7, 0, 60 },
     { "MenuConsts", 60, sizeof(MenuConsts), 27376, 15, 0, 60 },
     { "MenuFade", 20, sizeof(MenuFade), 27391, 5, 0, 20 },
-    { "MenuNames", 104, sizeof(MenuNames), 27396, 12, 0, 104 },
+    { "MenuNames", 108, sizeof(MenuNames), 27396, 12, 0, 108 },
     { "ModeRecord", 64, sizeof(ModeRecord), 27408, 7, 0, 60 },
     { "ModeConsts", 44, sizeof(ModeConsts), 27415, 11, 0, 44 },
     { "ModeNames", 56, sizeof(ModeNames), 27426, 6, 0, 56 },
@@ -63984,7 +63984,7 @@ const NatRoot nat_roots[] = {
     { "records_totals_row_tex_hi", (void *)records_totals_row_tex_hi, 0x803B8C60u, 16, 1, 1, -1, 1, 1 },
     { "records_totals_row_tex_lo", (void *)records_totals_row_tex_lo, 0x803B8C70u, 8, 1, 1, -1, 1, 1 },
     TEXT_ROOT(menu_row_strings, 803B8C78, 96),
-    { "menu_names", (void *)&menu_names, 0x803B8CD8u, 1, 104, sizeof(MenuNames), 698, 0, 0 },
+    { "menu_names", (void *)&menu_names, 0x803B8CD8u, 1, 108, sizeof(MenuNames), 698, 0, 0 },
     { "after_title_blits_chars", (void *)after_title_blits_chars, 0x803B8D44u, 30, 1, 1, -1, 1, 1 },
     { "after_title_text", (void *)after_title_text, 0x803B8D64u, 48, 1, 1, -1, 1, 1 },
     RAW(1508258,803B8D94,1168),

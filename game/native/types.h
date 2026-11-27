@@ -8188,7 +8188,7 @@ struct MenuFade {
     f32 lit_below;
 };
 
-/* MenuNames: 104 bytes native, 104 bytes N64 */
+/* MenuNames: 108 bytes native, 108 bytes N64 */
 struct MenuNames {
     u8 fmt_flat[4];
     u8 fmt_projected[4];
@@ -8201,7 +8201,7 @@ struct MenuNames {
     u8 count_lit[16];
     u8 count_dim[8];
     u8 title_lit[8];
-    u8 title_dim[8];
+    u8 title_dim[12];
 };
 
 /* ModeRecord: 60 bytes native, 64 bytes N64 */

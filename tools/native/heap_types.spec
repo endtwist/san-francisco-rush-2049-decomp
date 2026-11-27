@@ -3103,7 +3103,8 @@ struct MenuFade 20
   lit_below   16 f32
 root menu_fade 0x803B99C0 MenuFade 1 fixed
 #   the texture / format names of the main menu (frontend overlay rodata from 0x803B8CD8, each name runs to the next)
-struct MenuNames 104
+#   (lane w6-oracle) title_dim is "CURSOR_B": its end byte and the pad after it are bytes 104..107 (the next block starts at 0x803B8D44)
+struct MenuNames 108
   fmt_flat     0  u8[4]
   fmt_projected 4  u8[4]
   scenery_0    8  u8[16]
@@ -3115,7 +3116,7 @@ struct MenuNames 104
   count_lit    64 u8[16]
   count_dim    80 u8[8]
   title_lit    88 u8[8]
-  title_dim    96 u8[8]
+  title_dim    96 u8[12]
 root menu_names 0x803B8CD8 MenuNames 1 fixed
 #   the SELECT MODE screen (boot/boot_mode.c, frontend overlay data): 13 records of 64 bytes from 0x803B42F4 (seven modes, the selection bar at 7, the
 #   scenery text rows 8 to 12); a record is the string id (rows 0 to 6: the index into mode_names), the scene object handle, the eased highlight level and a

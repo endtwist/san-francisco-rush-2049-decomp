@@ -5,18 +5,18 @@
 - pointer members: 524, with a typed target: 291
 - function-pointer members: 13 (types: AudioFrameFn, BlitFn, CarSlotFn, EffectNodeFn, FrameFn, ObjectHitFn, PakErrorFn, PakNoteFn, PakNoteReplaceFn, PakPollFn, SndPriorityCmpFn), pointer members that may hold a function: 2, callbacks in the table of nat_callbacks.c: 106
 - union alternatives: 32, views kept out of the structs: 756, bytes members covering view-only bytes: 125
-- prune pass (tools/native/prune_used.tsv: the names code uses): members 193294 -> 4228, placeholder-named members 188892 -> 0, struct types 3177 -> 833, globals 12973 -> 2798 (11075 collapsed into 900 raw runs of 2718653 bytes)
-  - member pass: 188874 placeholder members no code uses collapsed into 177510 pads `_pad_0x<offset>` (1150 holes of 19199 bytes between them joined); 126 of the pads remain after the globals pass; 161 union alternatives dropped, 6 promoted to the member, 12 union carriers renamed to a pad name, 0 nested members collapsed
+- prune pass (tools/native/prune_used.tsv: the names code uses): members 193293 -> 4228, placeholder-named members 188891 -> 0, struct types 3176 -> 833, globals 12972 -> 2798 (11074 collapsed into 900 raw runs of 2718653 bytes)
+  - member pass: 188873 placeholder members no code uses collapsed into 177509 pads `_pad_0x<offset>` (1150 holes of 19199 bytes between them joined); 126 of the pads remain after the globals pass; 161 union alternatives dropped, 6 promoted to the member, 12 union carriers renamed to a pad name, 0 nested members collapsed
 - names (tools/native/names/rename.tsv, applied before the prune pass; every old name and what it is now: names/applied.tsv): 528 globals, 204 struct types, 401 members renamed; 1 struct types merged into an identical type, 3 globals merged into the block over the same record
 
 ## Coverage of the access trace (tools/refactor/data/access_trace.tsv.gz: every address a port touched in the 22 sessions; measured before the prune pass)
 - bytes touched in the sessions: 3229474; in a scalar or pointer member (or a u8 array of view-only bytes): 3229474; in a `bytes` member: 0; with no native member: 0
-- of them, before the placeholder pass (blocks the state map and the record tables place): 2374988; the placeholder pass made 567 blocks (386313 access atoms)
+- of them, before the placeholder pass (blocks the state map and the record tables place): 2374992; the placeholder pass made 566 blocks (386311 access atoms)
 - bytes only a state-map row names (no session touched them): in a scalar member 1580, in a `bytes` member 4329 (static heap-block rows with no access shape), with no member 0
 - state-map leaves (static access analysis) whose bytes no root kept and no session touched: 231, given placeholder members
 - literal addresses of the static scan (every ld/st at a constant address in the production sources) whose bytes nothing else covered: 2, given placeholder members
 - arrays that grew to the highest element a session touched: 2681 (rdram_base 1->4, tasktemp 7->8, pifram 1->2, unk_80058DE0 54->57, unk_80058F7C 55->58, unk_8005911C 52->53 ...)
-- typed bytes in blocks that have a named member: 515024; in blocks whose every member is an unk_ name from the access trace: 64701 (members and plain blocks with a real name: 4392 of 4902)
+- typed bytes in blocks that have a named member: 515028; in blocks whose every member is an unk_ name from the access trace: 64701 (members and plain blocks with a real name: 4392 of 4902)
 - overlap resolution (one home per byte): plain root elements cut 12425, plain roots wholly owned elsewhere 12404, plain roots with overlapping elements: u8 array 11, struct elements cut 8213, struct members dropped 2496, struct members past the element end 337, struct roots wholly owned elsewhere 1066
 
 ## Left out of the model
