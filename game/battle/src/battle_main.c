@@ -266,7 +266,7 @@ void battle_pickup_setup(s32 keep_array)
 
     if (keep_array == 0) {
         u32 bytes = (u32)(pick_tab.count * 8);
-        pick_tab.slots = (PickSlots *)nat_heap_alloc_table(NULL, NAT_SID_PickSlots, bytes);   /* heap_alloc(count * 8): count slots, slot[count..] lie past it */   /* count slots: the record is the bytes allocated, slot[count..] lie past it */
+        pick_tab.slots = (PickSlots *)nat_heap_alloc_table(NULL, NAT_SID_PickSlots, bytes);   /* heap_alloc(count * 8): count slots, slot[count..] lie past it */
     }
     for (o = level_obj_pool.active; o != NULL; o = o->next) {
         if (o->flags & 0x20u) {

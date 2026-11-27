@@ -73,9 +73,6 @@ game/render/rdl_text_sprintf.c	pp_info_text_sprintf	registry entry of the thunk 
 game/render/rdl_text_printf.c	pp_thunk_text_printf	registry thunk of text_printf (vararg PPArg form): reached only through a registry call to 0x800BE9E8, and no production code makes one (the game calls the native text routines of rdl_text.h directly; PLAYABLE_REACH of the modes run lists no call)
 game/render/rdl_text_printf.c	pp_info_text_printf	registry entry of the thunk (above)
 game/render/rdl_text.h	rdl_args_from_pp	the argument decoder of the two vararg registry thunks (rdl_text_sprintf.c, rdl_text_printf.c), its only callers
-game/render/render_adapters.c	hr_race_clock	registry adapter of hud_race_clock (0x8010761C): reached only through a registry call to that address, and no production code makes one (the race clock is a blit callback: nat_callbacks.c rdl_hud_race_clock_cb calls rdl_hud_race_clock directly)
-game/render/render_adapters.c	pp_hand_render_registry	the registry table of the render lane: the entries above
-game/render/render_adapters.c	k_vararg_ports	the vararg entries above, added to the registry by the app bridge (gcb.c): a registry call to them is the only way in, and play makes none
 game/audio/venue_placements_spawn.c	placement_objects_import	placement_objects_import: called only by the diffcheck harness (dc-pre rows of tools/native/dc_headers.tsv) to make the placement object table from the key words a recorded image holds
 game/audio/venue_placements_spawn.c	pools_allocate	under NAT_HARNESS() only (!pp_prefer_ports; the library sets pp_prefer_ports = 1, pp_registry.c): the key word a recorded image holds after the original's pass
 game/runtime/pp_registry.h	*	declarations of the call registry by ROM address (PPArg, pp_call_*, PPPortInfo): included by the registry, the shims, the hand-adapter tables, the oracles and diffcheck only
