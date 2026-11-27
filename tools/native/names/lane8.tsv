@@ -1,0 +1,11 @@
+# tools/native/names/lane8.tsv -- the names of the fix1-G7 lane (Car tire and body world-position runs typed: the float runs the code indexes need every element
+# typed, a pad would hold host-order bytes). Same columns as lane*.tsv. These rows were first appended to rename.tsv by hand; here they are inputs of names_merge.py.
+old_name	new_name	kind	evidence	source
+Car.TIRERWR_0_y_248	TIRERWR_0_y	field	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes	code
+Car.TIRERWR_1_x_250	TIRERWR_1_x	field	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes	code
+Car.TIRERWR_1_z_258	TIRERWR_1_z	field	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes	code
+Car.TIRERWR_2_y_260	TIRERWR_2_y	field	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes	code
+Car.TIRERWR_3_x_268	TIRERWR_3_x	field	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes	code
+Car.BODYRWR_0_y_278	BODYRWR_0_y	field	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes	code
+Car.BODYRWR_1_x_280	BODYRWR_1_x	field	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes	code
+Car.BODYRWR_1_z_288	BODYRWR_1_z	field	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes	code

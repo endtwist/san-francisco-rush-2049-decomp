@@ -285,7 +285,7 @@ root	acc_elasticity		0x8011069C	0	4	1	4	be	f32				1
 root	cam_y_damp_misc		0x801106A0	0	20	1	20	be	struct	cam_y_damp_misc_t			
 root	cam_hold		0x801106B4	0	4	3	4	be	struct	CamHold			
 root	cheat_frame_scale_table		0x801106C0	0	4	4	4	be	f32				7
-root	fixed_cam_records		0x801106D0	0	16	30	16	be	struct	FixedCamRecord
+root	fixed_cam_records		0x801106D0	0	16	30	16	be	struct	FixedCamRecord			
 root	track_fixed_cam_table		0x801108B0	0	4	6	4	be	ptr	FixedCamRecord			1
 root	steady_cam_leg_length		0x801108C8	0	4	5	4	be	f32				10
 root	car_specs		0x801108D0	0	180	6	180	be	struct	CarSpec			
@@ -4641,11 +4641,11 @@ member	EffectNode	callback	0x14	32	4	1	4	be	fn			heap_types.spec	20
 member	SndCmdSlot	id	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	SndCmdSlot	kind	0x2	2	1	1	1	be	u8			heap_types.spec	20
 member	SndCmdSlot	used	0x3	3	1	1	1	be	s8			heap_types.spec	20
-member	SndCmdSlot	value	0x4	4	4	1	4	be	u32			heap_types.spec	20
-member	SndCmdSlot	f8	0x8	8	4	1	4	be	f32		arg_word:u32	heap_types.spec	20
-member	SndCmdSlot	f12	0xC	12	4	1	4	be	f32		arg_second:s8@2,arg_first:s8@3	heap_types.spec	20
-member	SndCmdSlot	f16	0x10	16	4	1	4	be	f32			heap_types.spec	20
-member	SndCmdSlot	node	0x14	24	4	1	4	be	ptr	SndNode		heap_types.spec	20
+member	SndCmdSlot	value	0x4	8	4	1	4	be	ptr	SndNode		heap_types.spec	20
+member	SndCmdSlot	f8	0x8	16	4	1	4	be	f32		arg_word:u32	heap_types.spec	20
+member	SndCmdSlot	f12	0xC	20	4	1	4	be	f32		arg_second:s8@2,arg_first:s8@3	heap_types.spec	20
+member	SndCmdSlot	f16	0x10	24	4	1	4	be	f32			heap_types.spec	20
+member	SndCmdSlot	node	0x14	32	4	1	4	be	ptr	SndNode		heap_types.spec	20
 member	Blit	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	Blit	image	0x4	8	4	1	4	be	ptr			heap_types.spec	20
 member	Blit	info	0x8	16	4	1	4	be	ptr	BlitTexture	draw:fn BlitFn	heap_types.spec	20
@@ -31405,3 +31405,11 @@ member	AudioVoiceBlock	voice[31].changed	0xCF9	3071	1	1	1	be	u8			L2 voice block
 member	InflateWindow	rdp_size.high	0x0	0	4	1	4	be	u32			lane-model	
 member	InflateWindow	rdp_size.low	0x4	4	4	1	4	be	u32			lane-model	
 member	InflateWindow	bytes	0x8	8	1	4088	1	be	bytes			lane-model	
+member	NlRoutePt8	x	0x0	0	2	1	2	be	s16			heap_types.spec	20
+member	NlRoutePt8	y	0x2	2	2	1	2	be	s16			heap_types.spec	20
+member	NlRoutePt8	z	0x4	4	2	1	2	be	s16			heap_types.spec	20
+member	NlRoutePt8	speed	0x6	6	1	1	1	be	u8			heap_types.spec	20
+member	NlRoutePt8	type	0x7	7	1	1	1	be	u8			heap_types.spec	20
+member	NlFontGlyph	image	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	NlFontGlyph	code	0x4	4	1	8	1	be	bytes			heap_types.spec	20
+member	NlFontMetrics	hdr	0x0	0	1	16	1	be	bytes			heap_types.spec	20

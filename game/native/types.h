@@ -2562,7 +2562,7 @@ struct FogColor {
     u8 b;
 };
 
-/* battle_state_t: 82 bytes native, 61 bytes N64 */
+/* battle_state_t: 82 bytes native, 85 bytes N64 */
 struct battle_state_t {
     s8 match_point_sfx_played;
     FogColor fog[27];   /* the venue light colours 0..18, then the colours of the venue light cheat 19..26 (old_trans_flag 0x13 + 0..7) */
