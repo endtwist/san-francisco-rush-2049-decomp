@@ -57,6 +57,7 @@ void pp_hw_ai_set_frequency(u32 *frequency);
 void pp_hw_ai_thread(void *argument);
 void pp_hw_codebook_cache_age(void);
 void pp_hw_codebook_cache_free(void);
+void *mx_free_records(void *records);   /* hw_codebook_cache_free.c: frees a record array's block; the pointer word keeps its address */
 void pp_hw_codebook_cache_init(s32 count);
 u32 pp_hw_codebook_fetch(u32 id);
 void pp_hw_delay_alloc(u32 rate, u16 duration);

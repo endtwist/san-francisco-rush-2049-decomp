@@ -58,6 +58,7 @@ static void frame_blocks_place(void)
 }
 #define FRAME_MTX_OFFSET 1728u
 #define FRAME_DL_OFFSET 40128u     /* the frame's display list starts this far into the block */
+_Static_assert(FRAME_DL_OFFSET == GFX3D_CMD_OFFSET && FRAME_MTX_OFFSET == GFX3D_MTX_OFFSET, "the frame block's command and matrix areas");
 #define TASK_KIND_VIEW 2
 #define DEFAULT_FOV 90.0f
 
@@ -115,9 +116,9 @@ void pp_game_late_init(void)
     taskrec[0].reply_kind = TASK_KIND_VIEW;                  /* the kind of the message a finished frame task posts */
     taskrec[1].reply_kind = TASK_KIND_VIEW;
     taskrec[0].next_framebuffer = scene_misc_state.frame_buffer_0;
-    gfx_frame.block = nat_map_host(FRAME_LIST_A);
+    gfx_frame.block = frame_dl[0].head;                       /* the frame block at FRAME_LIST_A (frame_blocks_place) */
     gfx_frame.mtx_cursor = FRAME_LIST_A + FRAME_MTX_OFFSET;
-    gfxp = nat_map_host(FRAME_LIST_A + FRAME_DL_OFFSET);
+    gfxp = frame_dl[0].cmds;                                  /* its display list, FRAME_DL_OFFSET into the block */
     frame_dl_start = gfxp;
     pp_scene_reset();
     hud_obj_pool_init();
