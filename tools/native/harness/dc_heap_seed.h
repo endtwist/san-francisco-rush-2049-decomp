@@ -53,6 +53,10 @@ static void dc_heap_block_seed(u32 payload, u32 size)
     if (heap != NULL) {
         void *place = nat_map_host(payload);
         Block *block = nat_heap_is_place(place) ? nat_heap_block_find(heap, place, 0) : NULL;
+        if (block != NULL && block->next != NULL && !nat_is_token(block->next) && block->next->pos > block->pos + 32u
+            && block->next->pos - block->pos - 32u < size)
+            size = block->next->pos - block->pos - 32u;              /* the case holds the next header: the blocks are contiguous, the payload ends there
+                                                                      * (a longer size reached over that header and ended its Block record) */
         if (block != NULL && block->size < size)
             dc_seed_word(heap->origin + block->pos + 12u, size);     /* Block.size */
         if (block != NULL || heap->first != NULL)
