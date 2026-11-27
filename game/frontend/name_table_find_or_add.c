@@ -25,7 +25,7 @@ s16 pp_name_table_find_or_add(const u8 *name)
     s16 oldest;
     s16 best = 0;
     s32 slot;
-    void *victim;
+    NatIndexUnion victim;
 
     for (i = 0; i < 20; i++) {
         NAT_AT(name_table_ages, i) = (u16)(NAT_AT(name_table_ages, i) + 1);
@@ -71,7 +71,7 @@ s16 pp_name_table_find_or_add(const u8 *name)
     victim = rank_id_name_row(best);
     for (j = 0; j < 12; j++) {
         for (k = 0; k < 15; k++) {
-            if (NAT_AT(rank_ids[NAT_IDX(j, 12)].id, k) == victim) {
+            if (rank_id_same(NAT_AT(rank_ids[NAT_IDX(j, 12)].id, k), victim)) {
                 NAT_AT(rank_ids[NAT_IDX(j, 12)].id, k) = rank_id_none();
             }
         }

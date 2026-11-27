@@ -20,14 +20,16 @@
 
 typedef struct TypedSlot {
     NlRes *res;
-    u8 *bytes;                      /* a byte resource (nat_res_bytes_attach): the decoded file, the home of the block's bytes */
-    const u8 *block;                /* the heap payload the objects were made from (its first byte) */
+    u8 *bytes;                      /* a byte resource (nat_res_bytes_attach): the block's bytes */
+    u8 *block;                /* the heap payload the objects were made from (its first byte) */
     u32 size;                       /* bytes of the file */
     void *host[TYPED_HOSTS];        /* the registrations to undo */
     int nhost;
 } TypedSlot;
 
 static TypedSlot typed[TYPED_SLOTS];
+void (*nat_res_typed_map_hook)(u32 origin, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what);
+void (*nat_res_typed_unmap_hook)(const void *host);
 static int hook_added;
 
 /* The loader objects of a dropped slot are not freed at once: scene node records, scene arrays and the callers' typed pointers made from them (the textures a node points at) may still
@@ -51,7 +53,8 @@ static void reg(TypedSlot *t, u32 n64, u32 size, void *host, u32 host_size, u32 
     if (host == NULL || size == 0 || n64 == 0 || t->nhost == TYPED_HOSTS) {
         return;
     }
-    nat_foreign_add(n64, size, host, host_size, elem_n64, elem_host, what);
+    if (nat_res_typed_map_hook != NULL)
+        nat_res_typed_map_hook(n64, size, host, host_size, elem_n64, elem_host, what);
     t->host[t->nhost++] = host;
 }
 
@@ -74,17 +77,22 @@ void nat_res_typed_drop(int slot)
         int own_textures = texture_tabs[slot].first == o->textures;
         int own_palettes = palette_tabs[slot].pal == o->palettes;
 
+        u8 *block = t->block;
+        u32 origin = block != NULL ? heap_payload_origin(block) : 0;
+
         for (i = 0; i < t->nhost; i++) {
-            nat_foreign_remove(t->host[i]);
+            if (nat_res_typed_unmap_hook != NULL)
+                nat_res_typed_unmap_hook(t->host[i]);
         }
+        /* the place in the block's bytes each table word names (its chunk's offset in the block) */
         if (own_models) {
-            model_tabs[slot].ptr = (NlModel *)nat_map_host(models);
+            model_tabs[slot].ptr = block != NULL ? (NlModel *)(block + (models - origin)) : NULL;
         }
         if (own_textures) {
-            texture_tabs[slot].first = (NlTexture *)nat_map_host(textures);
+            texture_tabs[slot].first = block != NULL ? (NlTexture *)(block + (textures - origin)) : NULL;
         }
         if (own_palettes) {
-            palette_tabs[slot].pal = (NlPalette *)nat_map_host(palettes);
+            palette_tabs[slot].pal = block != NULL ? (NlPalette *)(block + (palettes - origin)) : NULL;
         }
     }
     quarantine_put(t->res);

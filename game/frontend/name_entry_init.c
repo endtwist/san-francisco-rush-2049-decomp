@@ -34,7 +34,7 @@ void pp_name_entry_init(void)
         if (profile->object->note == NULL) {
             NAT_AT(name_entry_source, i).owner = rank_id_name_row(NAT_AT(port_name_index, player->port));
         } else {
-            NAT_AT(name_entry_source, i).owner = profile;
+            NAT_AT(name_entry_source, i).owner = rank_id_owner(profile);
         }
         for (j = 0; j < 3; j++) {
             for (k = 0; k < 5; k++) {

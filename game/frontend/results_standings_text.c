@@ -44,7 +44,7 @@ void pp_results_standings_text(void)
         t = t + (1.0f + (f32)m / 1000.0f);
     }
     for (i = 0; i < 5; i++) {
-        void *e = NAT_AT(rank_ids[NAT_IDX(row, 12)].id, kind * 5 + i);
+        NatIndexUnion e = NAT_AT(rank_ids[NAT_IDX(row, 12)].id, kind * 5 + i);
         s32 name_row;
         u32 secs, ms;
         const u8 *fmt;

@@ -1,7 +1,8 @@
 /*
  * nat_voice.h -- the voice slot table and the request node pool (game/audio/voice_request_*.c): 24-byte slots in a heap block reached
  * through snd_voices.table, request nodes in a pool block reached through the free list (voice_req_free_list, typed head and tail) and the active list
- * (voice_req_active_list). The table and the pool are record tables over their heap blocks (heap_alloc_record: element k is table[k]). The request units keep their own copies of the queueing and lookup code (as the originals do),
+ * (voice_req_active_list). The slots and the nodes are the record arrays of their heap blocks
+ * (nat_heap_alloc_records, heap_alloc_record). The request units keep their own copies of the queueing and lookup code (as the originals do),
  * so each file's V3 evidence covers it; this header holds only the object accessors.
  */
 #ifndef NAT_VOICE_H
@@ -13,24 +14,39 @@
 
 
 #define VOICE_SLOT_N64_SIZE 24u
+#define VOICE_SLOT_HANDLE_OFFSET 8u   /* VoiceSlot.handle */
 #define VOICE_REQ_N64_SIZE 32u
 
 NAT_LIST_CHECK(VoiceReqFreeList, head, tail);
 NAT_LIST_CHECK(voice_req_active_list_t, head, tail);
 
-/* The slot of the voice table at `index` (0..255), whether or not the system was started with that many voices: the original reads the
- * neighbouring heap block past the count. NULL when there is no table. */
+/* The handle word of slot `index` (0..255) of the voice table as the original reads it, whether or not the system was started with that many voices: the
+ * slot's handle, else the word at that place past the table (the bytes of the heap that follow it, nat_heap_read). -1 when there is no table. */
+static inline s32 voice_slot_handle_any(u32 index)
+{
+    u8 b[4];
+
+    if (snd_voices.table == NULL)
+        return -1;
+    if (index < (u32)snd_voice_slot_count.count)
+        return snd_voices.table[index].handle;
+    nat_heap_read(nat_heap_arena_place(snd_voices.table) + index * VOICE_SLOT_N64_SIZE + VOICE_SLOT_HANDLE_OFFSET, b, 4);
+    return (s32)((u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3]);
+}
+
+/* The slot of the voice table at `index`, NULL when there is no table. A slot past the voice count is no slot: the original goes on with the bytes there
+ * only when their handle word equals the handle it looks for, which the model does not follow (a fault). */
 static inline VoiceSlot *voice_slot_any(u32 index)
 {
     if (snd_voices.table == NULL)
         return NULL;
-    if (index < (u32)snd_voice_slot_count.count)
-        return &snd_voices.table[index];
-    return (VoiceSlot *)nat_obj_at(NAT_SID_VoiceSlot, heap_payload_origin(snd_voices.table) + index * VOICE_SLOT_N64_SIZE);   /* past the table: the next block's bytes */
+    if (index >= (u32)snd_voice_slot_count.count)
+        pp_fault("voice_slot_any: a handle names the bytes past the voice table", index);
+    return &snd_voices.table[index];
 }
 
 /* The slot of the voice table at `index`, or NULL when there is no table or the index is beyond the voices the system was started with
- * (the original reads the neighbouring heap block there; a handle only ever carries an index below the count, and its low byte is the index, so 255 is the last). */
+ * (a handle only ever carries an index below the count, and its low byte is the index, so 255 is the last). */
 static inline VoiceSlot *voice_slot(u32 index)
 {
     if (index > 255 || index >= (u32)snd_voice_slot_count.count)
@@ -38,7 +54,7 @@ static inline VoiceSlot *voice_slot(u32 index)
     return voice_slot_any(index);
 }
 
-/* Node `index` of the request pool (the block voice_req.pool points at: 32-byte nodes). */
+/* Node `index` of the request pool (the record array of the block voice_req.pool points at: 32-byte nodes). */
 static inline VoiceReq *voice_req_pool_node(u32 index)
 {
     return &voice_req.pool[index];

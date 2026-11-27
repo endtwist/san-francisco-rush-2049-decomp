@@ -17,8 +17,8 @@ s32 voice_is_active(s32 id)
     VoiceSlot *voice;
 
     if (id != -1) {
-        voice = voice_slot_any((u8)id);
-        if (voice != NULL && id == voice->handle) {
+        if (id == voice_slot_handle_any((u8)id)) {
+            voice = voice_slot_any((u8)id);
             if (voice->hold != 0)
                 return sndFXCheck(voice->fx_handle) != (u32)-1;
             return 1;

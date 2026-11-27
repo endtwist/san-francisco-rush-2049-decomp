@@ -44,4 +44,8 @@ const u8 *nat_res_bytes(int slot);                       /* the buffer of slot `
 void nat_res_typed_drop(int slot);                       /* the slot's objects go */
 void nat_res_typed_forget(const void *block, u32 size);  /* the block (size bytes) is freed or loaded again: the objects made inside it go */
 void nat_res_typed_reset(void);                          /* every slot's objects go (a new test state) */
+/* The test harness's view of the loader objects at their original places (the address map of an attached state): called with each record array and chunk
+ * of a slot as it is made (origin, the original's bytes, the host object) and with each host object as its slot is dropped; NULL in the game. */
+extern void (*nat_res_typed_map_hook)(u32 origin, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what);
+extern void (*nat_res_typed_unmap_hook)(const void *host);
 #endif

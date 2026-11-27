@@ -12,6 +12,7 @@
 #include "native/nat.h"
 #include "native/native_ser_internal.h"
 #include "native/nat_res.h"
+#include "native/nat_res_typed.h"
 #include "native/nat_data_section.h"
 #include "native/nat_gfx3d.h"
 #include "native/types.h"
@@ -249,6 +250,8 @@ void nat_attach(u8 *rdram, u8 *scratch)
     nat_ser_attached = 1;
     nat_ser_live = &g_live_ops;
     nat_res_offline_sink = live_res_sink;
+    nat_res_typed_map_hook = nat_foreign_add;
+    nat_res_typed_unmap_hook = nat_foreign_remove;
     nat_res_bank_hook = live_bank;
     nat_res_log_addr_of = nat_map_n64;
     nat_code_image_hook = live_code_image;

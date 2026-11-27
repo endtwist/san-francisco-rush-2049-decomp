@@ -12,6 +12,7 @@
 #define NATIVE_TYPES_H
 #include "pp_rt.h"
 #include <stddef.h>
+#include "native/nat_index_union.h"
 #include "native/loaders/nl_objs.h"   /* NlPalette: palette records of the state (TrackLight, CarModelSlot) */
 
 typedef struct rdram_base_t rdram_base_t;
@@ -6331,12 +6332,12 @@ struct EffectNode {
     EffectNodeFn callback;
 };
 
-/* SndCmdSlot: 32 bytes native, 24 bytes N64 */
+/* SndCmdSlot: 40 bytes native, 24 bytes N64 */
 struct SndCmdSlot {
     s16 id;
     u8 kind;
     s8 used;
-    u32 value;
+    union { u32 value; SndNode *sound; };   /* the payload word: a value, or the sound node of opcodes 3, 5, 6 (NAT_MEMBER_VALUE) */
     union { f32 f8; u32 arg_word; };
     union { f32 f12; struct { u8 _pad_f12_0_0[2]; s8 arg_second; s8 arg_first; }; };
     f32 f16;
@@ -6702,7 +6703,7 @@ struct ChannelLink {
 
 /* RankIds: 120 bytes native, 60 bytes N64 */
 struct RankIds {
-    void *id[15];
+    NatIndexUnion id[15];     /* an owner record (a profile handle, a ghost node) or a name-table row (rank_id.h) */
 };
 
 /* RankWeights: 96 bytes native, 96 bytes N64 */
@@ -8973,7 +8974,7 @@ struct BoxWords {
 
 /* NameEntrySource: 8 bytes native, 4 bytes N64 */
 struct NameEntrySource {
-    void *owner;
+    NatIndexUnion owner;      /* the profile the name comes from, or the name-table row (rank_id.h) */
 };
 
 /* SndNodeList: 24 bytes native, 16 bytes N64 */

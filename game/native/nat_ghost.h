@@ -30,6 +30,21 @@ static inline u32 gh_get32(const u8 *p) { return (u32)p[0] << 24 | (u32)p[1] << 
 static inline void gh_putf(u8 *p, f32 f) { u32 w; memcpy(&w, &f, 4); gh_put32(p, w); }
 static inline f32 gh_getf(const u8 *p) { u32 w = gh_get32(p); f32 f; memcpy(&f, &w, 4); return f; }
 
+/* The sample buffer a saved header's offset word names: the word is the original's address of a heap payload (0: none; the save code clears it before
+ * a header is written, so a saved header holds 0); a word that lies in no heap names no bytes the game has (a fault). */
+static inline void *ghost_saved_samples_place(u32 word)
+{
+    const Heap *h;
+    unsigned i;
+
+    if (word == 0)
+        return NULL;
+    for (i = 0; (h = nat_heap_nth(i)) != NULL; i++)
+        if (word >= h->origin && word - h->origin < nat_heap_end_pos(h))
+            return nat_heap_place((Heap *)h, word - h->origin);
+    pp_fault("ghost header: the sample offset names no heap place", word);
+    return NULL;
+}
 static inline void ghost_header_encode(const GhostHeader *g, u8 raw[GHOST_HEADER_BYTES])
 {
     memset(raw, 0, GHOST_HEADER_BYTES);
@@ -47,7 +62,7 @@ static inline void ghost_header_encode(const GhostHeader *g, u8 raw[GHOST_HEADER
     gh_put32(raw + 0x28, (u32)g->ident_a); gh_put32(raw + 0x2C, (u32)g->ident_b);
     gh_put32(raw + 0x30, g->best_time); gh_putf(raw + 0x34, g->tick_len); gh_putf(raw + 0x38, g->score);
     gh_put32(raw + 0x3C, g->bytes); gh_put32(raw + 0x40, (u32)g->samples_bytes); gh_put32(raw + 0x44, g->stream_sum); gh_put32(raw + 0x48, g->samples_sum);
-    gh_put32(raw + 0x4C, nat_map_n64(g->offset)); gh_put32(raw + 0x50, g->head); gh_put32(raw + 0x54, g->tail);
+    gh_put32(raw + 0x4C, g->offset != NULL ? heap_payload_origin(g->offset) : 0);   /* the sample buffer's address in the original (a heap payload) */ gh_put32(raw + 0x50, g->head); gh_put32(raw + 0x54, g->tail);
 }
 
 static inline void ghost_header_decode(GhostHeader *g, const u8 raw[GHOST_HEADER_BYTES])
@@ -66,7 +81,7 @@ static inline void ghost_header_decode(GhostHeader *g, const u8 raw[GHOST_HEADER
     g->ident_a = (s32)gh_get32(raw + 0x28); g->ident_b = (s32)gh_get32(raw + 0x2C);
     g->best_time = gh_get32(raw + 0x30); g->tick_len = gh_getf(raw + 0x34); g->score = gh_getf(raw + 0x38);
     g->bytes = gh_get32(raw + 0x3C); g->samples_bytes = (s32)gh_get32(raw + 0x40); g->stream_sum = gh_get32(raw + 0x44); g->samples_sum = gh_get32(raw + 0x48);
-    g->offset = nat_map_host(gh_get32(raw + 0x4C)); g->head = gh_get32(raw + 0x50); g->tail = gh_get32(raw + 0x54);
+    g->offset = ghost_saved_samples_place(gh_get32(raw + 0x4C)); g->head = gh_get32(raw + 0x50); g->tail = gh_get32(raw + 0x54);
 }
 
 /* the entry of a slot; the original read through the slot's word, so a slot without an entry is a fault */
