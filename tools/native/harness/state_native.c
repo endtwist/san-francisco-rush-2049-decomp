@@ -17,6 +17,7 @@
 #include "dc_font_block.h"
 #include "native/nat.h"
 #include "../tools/native/harness/nat_ser.h"
+#include "native_ser_internal.h"   /* nat_ser_snap, nat_ser_import_roots, nat_ser_import_ptr_typed: the heap import */
 #include "nat_thunk.h"
 #include "native/nat_host.h"
 #include "native/nat_heap.h"
@@ -509,6 +510,7 @@ static void export_made(u8 *rdram)
  * is entered in the address map at that address (a pointer-only entry, one 24-byte record), so the import makes the word the host queue and the export makes
  * the host queue the word, as the game holds the pointer itself: the pak functions (track_process_main_port, ghost_note_create_port: osPfsFindFile,
  * pfs_ram_read) wait on the queue that pointer names. */
+static void dc_heaps_import(const u8 *rdram);
 static void dc_queue_addresses(void)
 {
     static int done;
@@ -529,6 +531,7 @@ void dc_native_import(const u8 *rdram, const u8 *scratch)
     g_np = 0;
     dc_made_ready = 0;
     nat_import(rdram);
+    dc_heaps_import(rdram);
     nat_scratch_import(scratch);
     snd_queue_import(rdram);
 }
@@ -886,8 +889,168 @@ static void make_object(void **slot, s32 sid)
     *slot = nat_obj_at(sid, nat_map_n64(p));
 }
 
+/* ---- the heaps of the case (native/nat_heap.h). A heap the case names (heap.default_heap and the heaps chained to it; a Heap argument) is built from the
+ * case's image as the game holds it: a Heap record over the header whose arena is the image's bytes [header, end) (nat_arena_add), a Block record per
+ * header of the chain from the first block (nat_heap_block_new: registered over its header bytes), the handle tables the importer's records over their
+ * payloads (nat_heap.c adopts them at its first lookup), every other record over a payload the importer's (nat_heap_adopt_record, nat_records_end_range).
+ * The roots are imported again over the arenas, so a pointer word of a global block into a heap names the arena byte or the record there. A case holds
+ * the words the original read: a chain ends at a next word the call never read (0), a prev word it never read stays NULL. The arena needs the header's
+ * magic and end too, which a call that only walks the blocks (heap_alloc) never reads: the entry image gets them as the game had them (magic
+ * NAT_HEAP_MAGIC, end the RAM size: 8 MB with the Expansion Pak, 4 MB without), as words no comparison sees change. The export writes the arenas, then
+ * the records over them (native_ser.c nat_export). */
+#define DC_HEAP_MAGIC 0xFEDCBA98u            /* the magic word of a heap header and a block header (nat_heap.h NAT_HEAP_MAGIC) */
+#define DC_EXPANSION_PAK 0x80156994u         /* expansion_pak (s8): set by heap_system_init when RAM is above 4 MB */
+#define DC_HEAPS_MAX 8
+#define DC_HEAP_HEADER_BYTES 36u             /* a heap header: magic, next, first, last, end, handle limit, the first handle table (count, slots, next) */
+#define DC_BLOCK_HEADER_BYTES 32u
+static Heap *dc_heaps[DC_HEAPS_MAX];         /* the heaps built for the case */
+static unsigned dc_nheaps;
+
+static int dc_heap_word(u32 v) { return v >= 0x80000000u && v < 0x80800000u && !(v & 3u); }
+static u32 dc_heap_end_word(int pak) { return pak ? 0x80800000u : 0x80400000u; }
+static void dc_heap_complete(u8 *rdram, const u32 *w, u32 n)
+{
+    u32 at = img_word(rdram, DC_DEFAULT_HEAP_WORD), v;
+
+    if (!dc_heap_word(at)) return;
+    if (!entry_word(w, n, at, &v)) img_put(rdram, at, DC_HEAP_MAGIC);
+    if (!entry_word(w, n, at + 16u, &v)) {
+        int pak = 1;
+        if (entry_word(w, n, DC_EXPANSION_PAK & ~3u, &v)) pak = ((v >> (8u * (3u - (DC_EXPANSION_PAK & 3u)))) & 0xFFu) != 0;
+        img_put(rdram, at + 16u, dc_heap_end_word(pak));
+    }
+}
+
+static Heap *dc_heap_of_origin(u32 at)
+{
+    for (unsigned i = 0; i < dc_nheaps; i++)
+        if (dc_heaps[i]->origin == at) return dc_heaps[i];
+    return NULL;
+}
+static Block *dc_block_at(const Heap *h, u32 at)
+{
+    for (Block *b = h->first; b != NULL; b = b->next)
+        if (h->origin + b->pos == at) return b;
+    return NULL;
+}
+static void *dc_heap_ptr(u32 v, s32 sid) { return v == 0 ? NULL : sid >= 0 ? nat_ser_import_ptr_typed(v, sid) : nat_map_host(v); }
+
+/* A block's owner: the handle slot its word names. A slot of the heaps' handle tables is a member of their records; a slot that lies in no heap of the
+ * case (a seed puts the slots in a scratch area, tools/native/targeted/u2_cases.py) is a HandleSlot record over a one-slot arena of its own, so the
+ * header's owner word is its address as nat_heap.c writes it (heap_payload_origin of a heap place). */
+static void *dc_block_owner(u32 v)
+{
+    void *p = dc_heap_ptr(v, -1);
+    Heap *s;
+    HandleSlot *slot;
+
+    if (p == NULL || v < 0x80000000u || v >= 0x80800000u || (v & 3u)) return p;
+    for (unsigned i = 0; i < dc_nheaps; i++)
+        if (v >= dc_heaps[i]->origin && v < dc_heaps[i]->end) return p;   /* a slot of its tables (nat_heap.c adopts them at its first lookup) */
+    if (nat_heap_is_place(p)) return p;
+    slot = (HandleSlot *)nat_ser_import_ptr_typed(v, NAT_SID_HandleSlot);
+    if (slot == NULL || nat_is_token(slot)) return p;
+    s = calloc(1, sizeof *s);
+    if (s == NULL || (s->arena = calloc(1, 4)) == NULL) pp_fault("dc_block_owner: out of host memory", v);
+    s->origin = v;
+    s->end = v + 4u;
+    nat_arena_add(v, 4, s->arena, s);
+    nat_heap_adopt(s);
+    nat_heap_adopt_record(s, 0, NAT_SID_HandleSlot, 1, nat_structs[NAT_SID_HandleSlot].n64_size, slot);
+    return slot;
+}
+
+/* the heap whose header the image holds at `at` (NULL: no heap there: no magic, or an end that bounds no arena) */
+static Heap *dc_heap_build(const u8 *img, u32 at)
+{
+    Heap *h;
+    Block *prev = NULL;
+    u32 end, last;
+    unsigned guard = 0;
+
+    if (!dc_heap_word(at)) return NULL;
+    if ((h = dc_heap_of_origin(at)) != NULL) return h;
+    end = img_word(img, at + 16u);
+    if (img_word(img, at) != DC_HEAP_MAGIC || end < at + DC_HEAP_HEADER_BYTES || end > 0x80800000u || dc_nheaps == DC_HEAPS_MAX) return NULL;
+    h = calloc(1, sizeof *h);
+    if (h == NULL || (h->arena = malloc(end - at)) == NULL) pp_fault("dc_heap_build: out of host memory", at);
+    memcpy(h->arena, img + (at & 0x1FFFFFFFu), end - at);
+    h->origin = at;
+    h->end = end;
+    h->magic = DC_HEAP_MAGIC;
+    h->max_handles = (u16)(img_word(img, at + 20u) >> 16);
+    h->tbl_count = (s32)img_word(img, at + 24u);
+    dc_heaps[dc_nheaps++] = h;
+    nat_arena_add(at, end - at, h->arena, h);
+    nat_record_add(NAT_SID_Heap, at, h, 1, nat_structs[NAT_SID_Heap].n64_size);
+    for (u32 b = img_word(img, at + 8u); b != 0 && guard++ < 0x40000u; b = img_word(img, b + 4u)) {
+        const u8 *hd = img + (b & 0x1FFFFFFFu);
+        Block *n;
+        if (b < at + DC_HEAP_HEADER_BYTES || b + DC_BLOCK_HEADER_BYTES > end || (b & 3u) || dc_block_at(h, b) != NULL) break;   /* no header of this arena */
+        n = nat_heap_block_new(h, b - at, NULL, dc_block_at(h, img_word(img, b + 8u)), img_word(img, b + 12u), (s8)hd[20], NULL, (s8)hd[21]);
+        n->lock = hd[22];
+        n->magic = img_word(img, b);
+        if (prev != NULL) prev->next = n; else h->first = n;
+        prev = n;
+    }
+    last = img_word(img, at + 12u);
+    h->last = dc_block_at(h, last);
+    if (h->last == NULL && last >= at + DC_HEAP_HEADER_BYTES && last + DC_BLOCK_HEADER_BYTES <= end && !(last & 3u)) {   /* past the blocks the call walked */
+        const u8 *hd = img + (last & 0x1FFFFFFFu);
+        h->last = nat_heap_block_new(h, last - at, NULL, NULL, img_word(img, last + 12u), (s8)hd[20], NULL, (s8)hd[21]);
+        h->last->lock = hd[22];
+        h->last->magic = img_word(img, last);
+    }
+    h->next = dc_heap_build(img, img_word(img, at + 4u));     /* the heaps chained to it first: an owner may name a slot of theirs */
+    h->tbl_slots = (HandleSlotArray *)dc_heap_ptr(img_word(img, at + 28u), NAT_SID_HandleSlotArray);
+    h->tbl_next = (HeapHandleTable *)dc_heap_ptr(img_word(img, at + 32u), NAT_SID_HeapHandleTable);
+    for (Block *b = h->first; b != NULL; b = b->next) b->owner = dc_block_owner(img_word(img, h->origin + b->pos + 16u));   /* a handle slot of the tables */
+    if (h->last != NULL && h->last->owner == NULL) h->last->owner = dc_block_owner(img_word(img, h->origin + h->last->pos + 16u));
+    return h;
+}
+
+static void dc_heaps_import(const u8 *rdram)
+{
+    Heap *h, *was;
+
+    dc_nheaps = 0;
+    was = heap.default_heap;
+    heap.default_heap = NULL;                    /* not the bytes the root import found at the word: nat_heap.c walks the chain while the heaps are built */
+    h = dc_heap_build(rdram, img_word(rdram, DC_DEFAULT_HEAP_WORD));
+    if (h == NULL) { heap.default_heap = was; return; }
+    nat_ser_import_roots(rdram);                 /* the global blocks again, over the arenas */
+    heap.default_heap = h;
+}
+
+/* a Heap argument (dc_thunk.h dc_arg_struct): its header's magic and end as above when the case does not hold them, and the heap built from the image */
+void dc_native_heap_arg(u32 at)
+{
+    u32 v;
+
+    if (!dc_heap_word(at) || dc_heap_of_origin(at) != NULL) return;
+    if (!dc_case_exit_word(at, &v)) dc_assume_word(at, DC_HEAP_MAGIC);
+    if (!dc_case_exit_word(at + 16u, &v)) {
+        int pak = 1;
+        if (dc_case_exit_word(DC_EXPANSION_PAK & ~3u, &v)) pak = ((v >> (8u * (3u - (DC_EXPANSION_PAK & 3u)))) & 0xFFu) != 0;
+        dc_assume_word(at + 16u, dc_heap_end_word(pak));
+    }
+    if (nat_ser_snap != NULL) (void)dc_heap_build(nat_ser_snap, at);
+}
+
+/* a `void *` argument at the payload of a block of the case's heaps is that arena place (the game passes the place heap_alloc gave) */
+void *dc_native_payload_arg(u32 at)
+{
+    for (unsigned i = 0; i < dc_nheaps; i++) {
+        Heap *h = dc_heaps[i];
+        if (at < h->origin || at >= h->end) continue;
+        for (Block *b = h->first; b != NULL; b = b->next)
+            if (h->origin + b->pos + DC_BLOCK_HEADER_BYTES == at) return nat_heap_block_payload(b);
+    }
+    return NULL;
+}
+
 /* the font block of the current font is completed in the case's entry image (dc_font_block.h) */
-void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 n) { (void)scratch; dc_font_block_complete(rdram, w, n); }
+void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 n) { (void)scratch; dc_font_block_complete(rdram, w, n); dc_heap_complete(rdram, w, n); }
 
 static void prepare_locks(const u32 *w, u32 n)
 {

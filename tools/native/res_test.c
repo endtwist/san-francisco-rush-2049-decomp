@@ -4,7 +4,7 @@
  *   res_test [RESOURCES_DIR]        (default Rush2049-Mac/Resources; needs the resources folder, which is ROM-derived)
  *
  * A native heap of 6 MB is made in an empty image. Every resource file of data/res is loaded with nat_res_load (the heap gives the
- * base address), and for every entry of the loader's own address map the test checks that
+ * block, whose original address is the loader's base), and for every entry of the loader's own address map the test checks that
  *   - nat_map_host(n64) is the entry's host pointer and nat_map_n64(host) is the N64 address, for the first and the last element;
  *   - the block the heap handed out is the size of the file rounded to 32;
  * then the resource is released and the heap must be one free block of the original size again (coalescing).
@@ -110,9 +110,9 @@ int main(int argc, char **argv)
         const char *err = NULL;
         NatRes *r = nat_res_load(h, ids[i], files[i], sizes[i], 10, 0, &err);
         if (!r) { printf("%s: load failed (%s)\n", names[i], err ? err : "?"); bad++; continue; }
-        u32 base = nat_res_base(r);
+        void *block = nat_res_block(r);
         u32 want = (u32)((sizes[i] + 31) & ~(size_t)31);
-        if (nat_heap_block_size(nat_map_host(base)) != want) { printf("%s: block size %u, want %u\n", names[i], nat_heap_block_size(nat_map_host(base)), want); bad++; }
+        if (nat_heap_block_size(block) != want) { printf("%s: block size %u, want %u\n", names[i], nat_heap_block_size(block), want); bad++; }
         bad += check_entries(r, names[i]);
         entries += nl_res_map(nat_res_get(r))->n;
         nat_res_release(r);

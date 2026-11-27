@@ -232,6 +232,8 @@ void dc_assume_word(u32 n64, u32 v)
 
 /* the state module's step between the import and the call (dc_iface.h); a module that has none leaves the state as imported */
 __attribute__((weak)) void dc_native_prepare(const u32 *w, u32 nw, const char *objects) { (void)w; (void)nw; (void)objects; }
+__attribute__((weak)) void dc_native_heap_arg(u32 n64) { (void)n64; }
+__attribute__((weak)) void *dc_native_payload_arg(u32 n64) { (void)n64; return NULL; }
 __attribute__((weak)) void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 nw) { (void)rdram; (void)scratch; (void)w; (void)nw; }
 static const char *g_objects = "";      /* --objects NAME,ROOT.MEMBER,...: pointers whose objects the state module makes (dc_iface.h) */
 __attribute__((weak)) u64 dc_native_answer_ptr(const char *type, u32 w) { (void)type; return w; }
