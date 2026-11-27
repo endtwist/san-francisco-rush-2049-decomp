@@ -32,14 +32,14 @@ void voices_init(s32 count)
     voice_req_free_list.head = NULL;
     voice_req_free_list.tail = NULL;
     voice_req_free_list.count = 0;
-    snd_voices.table = (VoiceSlot *)heap_alloc_record(NULL, NAT_SID_VoiceSlot, (u32)snd_voice_slot_count.count * VOICE_SLOT_N64_SIZE);
+    snd_voices.table = (VoiceSlot *)nat_heap_alloc_records(NULL, NAT_SID_VoiceSlot, (u32)snd_voice_slot_count.count, VOICE_SLOT_N64_SIZE);
     heap_block_use_count_adjust(snd_voices.table, 0);
     if (count > 256)
         pp_fault("voices_init: more voices than a handle's index byte names", (u32)count);
     for (i = 0; i < count; i++)
         memset(voice_slot((u32)i), 0, sizeof *voice_slot((u32)i));
     n = count * 3;
-    voice_req.pool = (VoiceReq *)heap_alloc_record(NULL, NAT_SID_VoiceReq, (u32)n * VOICE_REQ_N64_SIZE);
+    voice_req.pool = (VoiceReq *)nat_heap_alloc_records(NULL, NAT_SID_VoiceReq, (u32)n, VOICE_REQ_N64_SIZE);
     heap_block_use_count_adjust(voice_req.pool, 0);
     for (i = 0; i < n; i++) {
         VoiceReq *node = voice_req_pool_node((u32)i);
