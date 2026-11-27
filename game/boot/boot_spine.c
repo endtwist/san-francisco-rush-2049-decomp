@@ -573,7 +573,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)
         ResSlot *entry = &res_slots[i];
         u32 size;
 
-        if (entry->p0C != NULL)
+        if (entry->data != NULL)
             continue;
         entry->f0 = 0;
         entry->loaded = 0;
@@ -582,8 +582,8 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)
         entry->type = (u8)id;
         entry->sub = (s8)(u8)kind;
         size = (res_size_table[nat_idx(id, RES_TYPE_COUNT)].size + RES_SIZE_ALIGN) & ~RES_SIZE_ALIGN;
-        entry->p0C = (kind & 0xFF) != 0 ? (void *)heap_handle_alloc(arena, size) : pp_heap_alloc(arena, size);   /* the slot (a handle) or the payload */
-        entry->block_size = pp_heap_block_size(entry->p0C);
+        entry->data = (kind & 0xFF) != 0 ? (void *)heap_handle_alloc(arena, size) : pp_heap_alloc(arena, size);   /* the slot (a handle) or the payload */
+        entry->block_size = pp_heap_block_size(entry->data);
         pp_res_slot_type_init(i);
         slot = i;
         break;

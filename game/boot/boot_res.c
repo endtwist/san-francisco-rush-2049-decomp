@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "native/nat_res.h"
+#include "native/nat_data_section.h"
 
 int boot_res_overlay;
 u32 boot_res_overlay_rom;

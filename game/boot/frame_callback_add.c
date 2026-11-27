@@ -7,15 +7,15 @@
  *
  * ROM: 0x800B7438 (96 bytes)  frame_callback_add
  * ROM: 0x800B73E4 (84 bytes)  the first-use clearing, standalone in frame_callbacks_init.c
- * Native: the slot table has no array root in the model (slot 0 and slots 1..9 live in two different blocks), so frame_callback_slot() picks the member by index; a slot holds the callback function (FrameCallback, NULL = free).
+ * Native: the slot table has no array root in the model (slot 0 and slots 1..9 live in two different blocks), so frame_callback_slot() picks the member by index; a slot holds the callback function (FrameFn, NULL = free).
  */
 #include "native/types.h"
 
-void pp_frame_callback_add(FrameCallback callback);
+void pp_frame_callback_add(FrameFn callback);
 
 /* Slot i of the ten-word callback table. The model has no array root for it, so the slot is picked by index:
  * slot 0 is track_state_block.frame_callback_0 and slots 1..9 are frame_callbacks_1_9.slots[0..8]. */
-static FrameCallback *frame_callback_slot(int i)
+static FrameFn *frame_callback_slot(int i)
 {
     if (i < 0 || i >= 10)
         pp_fault("frame callback slot out of range", (u32)i);
@@ -34,13 +34,13 @@ static void callbacks_clear_once(void)
 }
 
 /* Stores the callback in the first free of the ten slots; nothing happens when all are taken. */
-void pp_frame_callback_add(FrameCallback callback)
+void pp_frame_callback_add(FrameFn callback)
 {
     int i;
     if (frame_callbacks.initialized == 0)
         callbacks_clear_once();
     for (i = 0; i < 10; i++) {
-        FrameCallback *slot = frame_callback_slot(i);
+        FrameFn *slot = frame_callback_slot(i);
         if (*slot == NULL) {
             *slot = callback;
             break;
