@@ -26,6 +26,8 @@
  *   the shipped value; a byte the native state holds is exported from it, and a code range a load cleared is not filled.
  *   gViewportOffsetXExtra[3].word1, the mode in force: the page source writes the union's u32 (the low half of the host pointer .mode); the image
  *   writes the original's word, the address of the buffer (0x8002EC00 / 0x8002EC50), as the serializer's codec does (native_ser.c CODEC_VI_MODE).
+ *   outptr, inflate_rom's output pointer: natively a place of the byte run that stands for a code image's output (nat_code_image_place); the image
+ *   writes the original's word, the image's address + the offset.
  * The reference address of each native object is the table below (the object the original creates at that address, in the same order).
  * kernel_image_hook gives nat_map_n64 the same addresses while the image is composed (pointer members of the native state that name these
  * objects, OSSched.interrupt_queue for one), and only then: the game's own address map is untouched. */
@@ -171,6 +173,7 @@ static u32 kptr(const void *p)
 /* a message: a value below 2^32 is a number the sender cast (a kind, a token), anything else a pointer */
 static u32 kmsg(OSMesg m) { return (uintptr_t)m <= 0xFFFFFFFFu ? (u32)(uintptr_t)m : kptr(m); }
 
+static int k_code_word(const void *p, u32 *word);
 static void kernel_image_write(u8 *img)
 {
     OSThread *th[K_MAX];
@@ -266,6 +269,11 @@ static void kernel_image_write(u8 *img)
         kw32(img, K_VI_CURR + 4, K_VI_CONTEXT + (v.next == v.context[1] ? 0x30u : 0));
         kw16(img, K_VI_COUNTDOWN, v.retrace_countdown);
     }
+    {   /* inflate_rom's output pointer (outptr): a place of a code image's output; the page source has no origin for it (header) */
+        u32 w;
+        for (unsigned i = 0; i < nat_nroots; i++)
+            if (nat_roots[i].ptr == (void *)&outptr && k_code_word(outptr, &w)) kw32(img, nat_roots[i].n64_base, w);
+    }
     if (gViewportOffsetXExtra[3].mode == &nat_vi.custom[0]) kw32(img, K_GVO_MODE_WORD, K_VI_CUSTOM_MODE);          /* the mode in force (header) */
     else if (gViewportOffsetXExtra[3].mode == &nat_vi.custom[1]) kw32(img, K_GVO_MODE_WORD, K_VI_CUSTOM_MODE + 0x50u);
     kw32(img, K_VI_CLOCK, (u32)nat_vi_clock);
@@ -321,8 +329,21 @@ static void k_section_hook(u32 vram, const u8 *bytes, u32 n)
     if (k_nsect == K_SECTIONS || n > K_SECTION_MAX) { fprintf(stderr, "kernel_image: a data section past the table (0x%08X, 0x%X bytes)\n", lo, n); _exit(2); }
     k_sect[k_nsect].lo = lo; k_sect[k_nsect].n = n; k_nsect++;
 }
-/* run.c, before boot_run: the hook sees the power-on loads too */
-static void kernel_image_init(void) { nat_section_hook = k_section_hook; }
+/* the decoder's output places of the code images (nat_code_image_place): the original's word of a place is the image's address + its offset */
+static struct { const GcResEntry *image; const u8 *places; u32 size; } k_code[8];
+static int k_ncode;
+static void k_code_image(const GcResEntry *image, void *places, u32 size)
+{
+    if (k_ncode < 8) { k_code[k_ncode].image = image; k_code[k_ncode].places = places; k_code[k_ncode].size = size; k_ncode++; }
+}
+static int k_code_word(const void *p, u32 *word)
+{
+    for (int i = 0; i < k_ncode; i++)
+        if ((const u8 *)p >= k_code[i].places && (const u8 *)p < k_code[i].places + k_code[i].size) { *word = k_code[i].image->vram + (u32)((const u8 *)p - k_code[i].places); return 1; }
+    return 0;
+}
+/* run.c, before boot_run: the hooks see the power-on loads too */
+static void kernel_image_init(void) { nat_section_hook = k_section_hook; nat_code_image_hook = k_code_image; }
 
 static void k_mark(u32 lo, u32 n, u32 a, u32 len)   /* held[a, a + len) within the section [lo, lo + n) */
 {
