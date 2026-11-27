@@ -7,7 +7,7 @@
  * ROM: 0x80007C40  strlen (libc)
  * Native: a byte pointer; the thunk copies the string into a buffer (nat_nb.h).
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"

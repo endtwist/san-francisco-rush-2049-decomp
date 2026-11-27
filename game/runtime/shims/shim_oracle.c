@@ -151,7 +151,7 @@ static int run_cand(const PPShim *s, int n, const char *sig, const PPArg *args, 
                     const MipsCpu *r, int native, char *why, size_t whylen)
 {
     memcpy(mipsi_mem, g_snap, PP_MEM_SIZE);
-    pp_sp = sp;
+    pp_sp_set_n64(sp);
     g_native = native;
     jmp_buf jb;
     PPRet cr;
@@ -341,7 +341,7 @@ static void D(const char *name, const char *ctx, int n, const char *sig, const P
     const PPShim *s = pp_shim_lookup_name(name);
     if (!s || !in_filter(name)) return;
     g_cmp_lo = 0; g_cmp_hi = GC_RDRAM_SIZE;
-    differential(s, NULL, n, sig, a, PP_STACK_TOP, ctx, 0);
+    differential(s, NULL, n, sig, a, PP_STACK_TOP_N64, ctx, 0);
     g_ndirect++;
 }
 #define AI(x) pp_ai((u32)(x))
@@ -675,7 +675,7 @@ static void suite_os(void)
          * 0 immediately; everything else is the ROM code */
         mipsi_set_hook(0x800075E0u, ret0_hook, NULL);
         mipsi_set_hook(0x80007440u, ret0_hook, NULL);
-        differential(s, NULL, 7, "iiiiiii", a, PP_STACK_TOP, ctx, 0);
+        differential(s, NULL, 7, "iiiiiii", a, PP_STACK_TOP_N64, ctx, 0);
         mipsi_del_hook(0x800075E0u);
         mipsi_del_hook(0x80007440u);
         g_ndirect++;
