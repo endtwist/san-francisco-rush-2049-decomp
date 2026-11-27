@@ -1,0 +1,32 @@
+# fields 6000
+# coverage session (lane 2a): the PLAYERS screen's profile rows with a profile on the Controller Pak. The player note is created as in
+# tools/playable/scripts/pak/create.txt (_create_player.inc), then B twice back to PLAYERS (sub-state 0, cursor on the profile, row 3).
+# A on the profile row with the confirmed byte set loads the profile (D-right toggles it; sub-state 2) and B goes back; then D-down to
+# row 11 and on to row 12 and A: sub-state 4 (fe_players_car: the pad's profiles), A on the profile opens the YES / NO question (name
+# pending), D-right answers YES, A: profile_load_or_init on the profile (its note is deleted from the pak).
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include _create_player.inc
+phase back
+press 0 0040 4 60
+waitstate 40 600
+press 0 0040 4 60
+waitstate 20 600
+wait 30
+phase load_profile
+press 0 0001 4 40
+press 0 0080 4 120
+wait 300
+press 0 0040 4 60
+waitstate 20 600
+wait 60
+phase delete_row
+press 0 0004 4 40
+press 0 0004 4 40
+press 0 0080 4 60
+press 0 0004 4 40
+press 0 0008 4 40
+press 0 0080 4 40
+press 0 0001 4 40
+press 0 0080 4 120
+wait 120
+quit

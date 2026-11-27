@@ -17,7 +17,7 @@ static PPRet dc_thunk_pak_ghost_save(const PPArg *a)
     u32 first_b = nat_peek_u32(0x80152028u);
 
     if (first_b)
-        ghost_refs_b.first = (GhostRefB *)nat_obj_at(NAT_SID_PakEntrySlot, first_b);
+        ghost_refs_b.first = (PakEntrySlot *)nat_obj_at(NAT_SID_PakEntrySlot, first_b);
     r.i = (u32)pak_ghost_save((s32)a[0].v.i, (default_car_t *)nat_ptr(a[1].v.i), (PakEntrySlot *)nat_obj_at(NAT_SID_PakEntrySlot, a[2].v.i), (s32)a[3].v.i);
     return r;
 }

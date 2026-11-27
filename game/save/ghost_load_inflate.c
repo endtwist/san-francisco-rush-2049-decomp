@@ -11,7 +11,7 @@
 #include "native/nat_ghost.h"
 #include "save/pak_note_image.h"
 HandleSlot *heap_handle_alloc(Heap *heap, u32 size);
-int32_t nat_inflate_ram(const uint8_t *src, size_t srclen, uint8_t *dst, size_t dstcap);   /* boot/boot_inflate.c */
+u32 boot_inflate_ram(const u8 *src, u32 len, u8 *dst, u32 dst_cap);   /* boot/boot_inflate.c: the port of inflate_ram 0x8000697C */
 
 void pp_ghost_load_inflate(PakEntrySlot *h)
 {
@@ -25,7 +25,7 @@ void pp_ghost_load_inflate(PakEntrySlot *h)
         block->offset = entry->samples->samples;
         const u8 *stream = ghost_stream(block);   /* the deflated stream behind the header */
 
-        inflated = nat_inflate_ram(stream, block->bytes, (u8 *)block->offset, (size_t)block->samples_bytes);
+        inflated = (s32)boot_inflate_ram(stream, (u32)block->bytes, (u8 *)block->offset, (u32)block->samples_bytes);
         block->tail = (u32)(inflated / 3);
         /* the original also folded the inflated bytes with pak_block_checksum and dropped the value */
         block->loaded = 1;

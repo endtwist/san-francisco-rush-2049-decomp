@@ -25,7 +25,7 @@
 #include "native/nat_heap.h"
 #include "native/nat_font.h"
 #include "boot/boot_vi.h"
-void pp_pak_note_image_release(PakImageObj *obj);
+void pp_pak_note_image_release(ProfileRef *ref);
 s32 bsp_inflate(u32 rom, void *dst, u32 alloc);   /* boot/boot_spine.c */
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c: the resource request, the slot index */
 #define OVERLAY_REGION_BYTES 0x30F80u   /* the overlay region's length: both images load into it */
@@ -222,7 +222,7 @@ void pp_playgame_state_change(void)
             ProfileRef *node;
 
             for (node = ghost_refs_a.first; node != NULL; node = node->slot->link)
-                pp_pak_note_image_release((PakImageObj *)(node));
+                pp_pak_note_image_release(node);
             pp_scene_cleanup_slots();
             player_cleanup_slots();
             race_load_slots_reset();

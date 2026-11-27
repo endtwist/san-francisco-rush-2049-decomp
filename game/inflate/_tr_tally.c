@@ -19,10 +19,9 @@ s32 _tr_tally(internal_state *s, u32 dist, u32 lc);
 
 s32 _tr_tally(internal_state *s, u32 dist, u32 lc)
 {
-    u16 *d_buf = (u16 *)s->d_buf;
     u8 *l_buf = (u8 *)s->l_buf;
 
-    d_buf[s->last_lit] = (u16)dist;
+    zbe16_put(s->d_buf, s->last_lit, (u16)dist);
     l_buf[s->last_lit++] = (u8)lc;
     if (dist == 0) {
         s->dyn_ltree[lc].freq++;

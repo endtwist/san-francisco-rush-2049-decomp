@@ -41,7 +41,6 @@ void fill_window(internal_state *s)
     u8 *window = (u8 *)s->window;
     u32 n;
     u32 m;
-    u16 *p;
     u32 more;
     u32 wsize = s->w_size;
 
@@ -57,17 +56,17 @@ void fill_window(internal_state *s)
             s->strstart -= wsize;
             s->block_start -= (s32)wsize;
             n = s->hash_size;
-            p = (u16 *)s->head + n;
             do {
-                m = *--p;
-                *p = (u16)(m >= wsize ? m - wsize : (u32)0);
-            } while (--n);
+                n--;
+                m = zbe16_get(s->head, n);
+                zbe16_put(s->head, n, (u16)(m >= wsize ? m - wsize : (u32)0));
+            } while (n != 0);
             n = wsize;
-            p = (u16 *)s->prev + n;
             do {
-                m = *--p;
-                *p = (u16)(m >= wsize ? m - wsize : (u32)0);
-            } while (--n);
+                n--;
+                m = zbe16_get(s->prev, n);
+                zbe16_put(s->prev, n, (u16)(m >= wsize ? m - wsize : (u32)0));
+            } while (n != 0);
             more += wsize;
         }
         if (strm->avail_in == 0)

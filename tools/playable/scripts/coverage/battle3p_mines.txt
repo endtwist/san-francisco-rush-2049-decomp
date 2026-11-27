@@ -1,0 +1,123 @@
+# fields 60000
+# coverage session (lane 2a): 3P BATTLE (tools/playable/scripts/features/battle3p.txt) with the battle phase's waits scaled x2: the three cars
+# cover the arena more slowly in the runner than in the emulator; the pickups give mines and bombs (battle_mine_trigger, battle_bomb) and a
+# car meets the low target overlap test (target_overlap_low).
+@include ../playthru/_to_mainmenu_nopak.inc
+phase frontend
+press 0 0001 4 30
+press 0 0001 4 30
+press 0 0080 4 16
+waitstate 20 2000
+wait 30
+press 0 0080 4 30
+press 1 0080 4 30
+press 2 0080 4 30
+waitstate 40 2000
+wait 30
+press 0 0004 4 30
+press 0 0080 4 16
+waitstate 80 2000
+wait 60
+press 0 0001 4 40
+press 0 0080 4 16
+waitstate 100 2000
+wait 60
+press 0 0080 4 20
+press 1 0080 4 20
+press 2 0080 4 20
+phase load
+waitstate 400000 3000
+phase battle
+waitw 8014978C FF000000 07000000 5
+hold 0 000040
+hold 1 000040
+hold 2 000040
+wait 180
+hold 0 600080
+hold 1 A00080
+hold 2 600080
+wait 500
+hold 0 0000A0
+hold 1 0000A0
+hold 2 0000A0
+wait 400
+hold 0 A000A0
+hold 1 6000A0
+hold 2 A000A0
+wait 500
+hold 0 000040
+hold 1 000040
+hold 2 000040
+wait 120
+hold 0 7F00A0
+hold 1 8100A0
+hold 2 7F00A0
+wait 600
+hold 0 0000A0
+hold 1 0000A0
+hold 2 0000A0
+wait 600
+hold 0 C00080
+hold 1 400080
+hold 2 C00080
+wait 400
+hold 0 0000A0
+hold 1 0000A0
+hold 2 0000A0
+wait 800
+hold 0 400040
+hold 1 C00040
+hold 2 400040
+wait 180
+hold 0 0000A0
+hold 1 0000A0
+hold 2 0000A0
+wait 1000
+hold 0 B000A0
+hold 1 5000A0
+hold 2 B000A0
+wait 600
+hold 0 000040
+hold 1 000040
+hold 2 000040
+wait 180
+release
+phase pause
+@include ../playthru/_pause_walk.inc
+phase battle2
+hold 0 000040
+hold 1 000040
+hold 2 000040
+wait 90
+hold 0 600080
+hold 1 A00080
+hold 2 600080
+wait 250
+hold 0 0000A0
+hold 1 0000A0
+hold 2 0000A0
+wait 200
+hold 0 A000A0
+hold 1 6000A0
+hold 2 A000A0
+wait 250
+hold 0 000040
+hold 1 000040
+hold 2 000040
+wait 60
+hold 0 7F00A0
+hold 1 8100A0
+hold 2 7F00A0
+wait 300
+hold 0 0000A0
+hold 1 0000A0
+hold 2 0000A0
+wait 300
+hold 0 C00080
+hold 1 400080
+hold 2 C00080
+wait 200
+release
+phase pause_quit
+@include ../features/_race_quit.inc
+quit

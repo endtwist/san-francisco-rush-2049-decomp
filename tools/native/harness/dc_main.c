@@ -237,6 +237,14 @@ void dc_assume_word(u32 n64, u32 v)
     dc_native_patch(&phys, &v, 1);
 }
 
+/* A word the state module's import completes from the words the case holds (a heap block's size from the gap to the next header: the native heap
+ * bounds a payload by it, the original never read it): it becomes part of the entry image, so the export's copy is no stray write. The native
+ * state already holds it (the import made it). */
+void dc_assume_entry_word(u32 n64, u32 v)
+{
+    if (g_prer) poke_word(g_prer, g_pres, n64 & 0x1FFFFFFFu, v);
+}
+
 /* the state module's step between the import and the call (dc_iface.h); a module that has none leaves the state as imported */
 __attribute__((weak)) void dc_native_prepare(const u32 *w, u32 nw, const char *objects) { (void)w; (void)nw; (void)objects; }
 __attribute__((weak)) void dc_native_heap_arg(u32 n64) { (void)n64; }

@@ -17,7 +17,6 @@ void compress_block(internal_state *s, const ct_data_s *ltree, const ct_data_s *
 
 void compress_block(internal_state *s, const ct_data_s *ltree, const ct_data_s *dtree)
 {
-    const u16 *d_buf = (const u16 *)s->d_buf;
     const u8 *l_buf = (const u8 *)s->l_buf;
     u32 dist;
     s32 lc;
@@ -27,7 +26,7 @@ void compress_block(internal_state *s, const ct_data_s *ltree, const ct_data_s *
 
     if (s->last_lit != 0) {
         do {
-            dist = d_buf[lx];
+            dist = zbe16_get(s->d_buf, lx);
             lc = l_buf[lx++];
             if (dist == 0) {
                 send_code(s, lc, ltree);

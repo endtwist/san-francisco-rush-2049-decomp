@@ -9,7 +9,7 @@
  */
 #include "native/types.h"
 #include "native/nat_profile_blk.h"
-void pp_pak_note_image_release(PakImageObj *obj);   /* objects/pak_note_image_release.c */
+void pp_pak_note_image_release(ProfileRef *ref);   /* objects/pak_note_image_release.c */
 void records_remove_owner(const void *owner);
 s32 pp_pak_port_flush(s32 index, s32 mode);
 s32 pp_profile_load(ProfileRef *h);
@@ -38,7 +38,7 @@ s32 pp_profile_progress_erase(ProfileRef *arg0)
         pp_pak_note_mark_dirty(obj->note, bytes, region[i].len);
     }
     if ((s8)pak_note_flush_locked(obj->note, 0) == 0) {
-        pp_pak_note_image_release((PakImageObj *)arg0->slot);
+        pp_pak_note_image_release(arg0);
         return 0;
     }
     records_remove_owner(arg0);

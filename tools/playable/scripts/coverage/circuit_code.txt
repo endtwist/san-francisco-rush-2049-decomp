@@ -1,0 +1,98 @@
+# fields 30000
+# coverage session (lane 2a): the CIRCUIT screen's rows and its code entry. 1P CIRCUIT BEGINNER (no Controller Pak) race 1 on the
+# autopilot to the finish, name entry, results (mode 2 shows the circuit code: circuit_code_build), back to the CIRCUIT screen
+# (state 0x4000, as tools/playable/scripts/features/circuit_full.txt). Then D-down to row 1 (the race pick: fe_cir_draw draws
+# fe_cir_standings), D-right / D-left on it, D-down to row 2 (D-right: the circuit cursor, unl_any_circuit), D-down to row 3 (ENTER
+# CODE, offered without a profile note) and A: the code dialog (fe_cir_code_input); the cursor walks the key grid (up, down, left,
+# right, the delete key) and A types 20 keys: circuit_code_apply checks the code (code_string_decode, code_bits_read). B closes it.
+@include ../playthru/_to_mainmenu_nopak.inc
+phase frontend
+press 0 0080 4 16
+waitstate 20 2000
+wait 30
+press 0 0080 4 30
+waitstate 40 2000
+wait 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0080 4 16
+waitstate 4000 2000
+wait 60
+press 0 0080 4 16
+waitstate 80 2000
+wait 60
+press 0 0080 4 16
+waitstate 100 1500
+wait 60
+press 0 0080 4 20
+phase load
+waitstate 400000 3000
+phase race1
+auto 0 -1 10
+waitstate 2000000 24000
+auto 0 0
+phase finish1
+wait 120
+press 0 0080 4 30
+press 0 0010 4 60
+phase results1
+waitstate 800000 3000
+wait 60
+press 0 0004 4 30
+press 0 0080 4 16
+phase circuit1
+waitstate 4000 1200
+wait 120
+phase rows
+press 0 0004 4 40
+wait 60
+press 0 0001 4 40
+press 0 0002 4 40
+wait 60
+press 0 0004 4 40
+press 0 0001 4 40
+wait 30
+press 0 0004 4 40
+wait 30
+phase code
+press 0 0080 4 60
+press 0 0008 4 20
+press 0 0004 4 20
+press 0 0004 4 20
+press 0 0002 4 20
+press 0 0001 4 20
+press 0 0001 4 20
+press 0 0004 4 20
+press 0 0004 4 20
+press 0 0080 4 20
+press 0 0080 4 20
+press 0 0008 4 20
+press 0 0008 4 20
+press 0 0008 4 20
+press 0 0002 4 20
+press 0 0002 4 20
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+press 0 0080 4 16
+wait 120
+press 0 0040 4 60
+wait 120
+quit

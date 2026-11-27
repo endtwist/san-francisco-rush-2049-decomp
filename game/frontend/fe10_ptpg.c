@@ -1151,11 +1151,14 @@ void pp_fe_records_p10(void)
             lowest = (s16)y;
     }
     for (c = 1; c < 4; c++) {
-        RdlArg args[] = { RDL_S(label(0x58, (u32)c)), RDL_S(lang_string(0xA8)), RDL_END };
-
         if (NAT_AT(unlock_circuits, 0).circuit[c] == 0)
             continue;
-        pp_text_sprintf(text, FMT_TWO_STRINGS, args);
+        {
+            /* the circuit's strings are looked up only for an unlocked circuit, as the original does */
+            RdlArg args[] = { RDL_S(label(0x58, (u32)c)), RDL_S(lang_string(0xA8)), RDL_END };
+
+            pp_text_sprintf(text, FMT_TWO_STRINGS, args);
+        }
         w = wide_line(text, x, w, &y);
     }
     if (!a && !b) {
