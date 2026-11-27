@@ -459,6 +459,76 @@ void dc_designed_objects_from_image(const u8 *rdram)
         if (w >= 0x807F0000u && w < 0x807FC000u && slot != NULL && !nat_is_token(slot)) *slot = nat_obj_at(dc_designed_ptrs[i].sid, w);
     }
 }
+/* The timer list of an image (boot_libultra.c: host OSTimer records, the sentinel __osBaseTimer at 0x80037C30; the original's records are 32 bytes:
+ * next, prev, interval (u64), value (u64), mq, msg): the list the sentinel's next words walk, and any other record a call names (an argument), are records of
+ * this pool at their words; the export writes the fields the call changed, the sentinel's too (game/boot/test/oracle_boot.c) */
+static void kput(u8 *rdram, u32 n64, u32 v);
+static u32 dc_kptr(const void *p);
+#define DC_BASE_TIMER_N64 0x80037C30u
+#define DC_NTIMERS 16
+static OSTimer dc_timer[DC_NTIMERS], dc_timer0[DC_NTIMERS + 1]; static u32 dc_timer_at[DC_NTIMERS]; static int dc_ntimer, dc_timers_made;
+static OSTimer *timer_rec(const u8 *rdram, u32 n64);
+static OSTimer *timer_ptr(const u8 *rdram, u32 w)
+{
+    if (w == DC_BASE_TIMER_N64) return (OSTimer *)bl_timer_sentinel();
+    if (w >= 0x80000000u && w < 0x80800000u) return timer_rec(rdram, w);
+    return w ? (OSTimer *)nat_map_host(w) : NULL;
+}
+static void timer_fill(const u8 *rdram, OSTimer *t, u32 n64)
+{
+    t->interval = (u64)sched_word(rdram, n64 + 8u) << 32 | sched_word(rdram, n64 + 12u);
+    t->value = (u64)sched_word(rdram, n64 + 16u) << 32 | sched_word(rdram, n64 + 20u);
+    t->mq = kq_host(sched_word(rdram, n64 + 24u));
+    t->msg = sched_word(rdram, n64 + 28u);
+    t->next = timer_ptr(rdram, sched_word(rdram, n64));
+    t->prev = timer_ptr(rdram, sched_word(rdram, n64 + 4u));
+}
+static OSTimer *timer_rec(const u8 *rdram, u32 n64)
+{
+    for (int i = 0; i < dc_ntimer; i++) if (dc_timer_at[i] == n64) return &dc_timer[i];
+    if (dc_ntimer == DC_NTIMERS) return (OSTimer *)nat_map_host(n64);
+    int k = dc_ntimer++;
+    dc_timer_at[k] = n64;
+    memset(&dc_timer[k], 0, sizeof dc_timer[k]);
+    timer_fill(rdram, &dc_timer[k], n64);    /* its links resolve (and make the records they name) after it is in the pool */
+    return &dc_timer[k];
+}
+static u32 timer_word(const OSTimer *t)
+{
+    if (t == bl_timer_sentinel()) return DC_BASE_TIMER_N64;
+    for (int i = 0; i < dc_ntimer; i++) if (t == &dc_timer[i]) return dc_timer_at[i];
+    return dc_kptr(t);
+}
+/* the record of a timer word (a call's argument), made from the image */
+void *dc_timer_object(const u8 *rdram, u32 n64) { return timer_ptr(rdram, n64); }
+void dc_timers_from_image(const u8 *rdram)
+{
+    dc_ntimer = 0;
+    timer_fill(rdram, (OSTimer *)bl_timer_sentinel(), DC_BASE_TIMER_N64);
+    dc_timers_made = 1;
+}
+/* the snapshot the export compares with: after the image's records and the call's arguments are made */
+void dc_timers_snap(void)
+{
+    if (!dc_timers_made) return;
+    for (int i = 0; i < dc_ntimer; i++) dc_timer0[i] = dc_timer[i];
+    dc_timer0[DC_NTIMERS] = *bl_timer_sentinel();
+}
+static void timer_export_one(u8 *rdram, const OSTimer *t, const OSTimer *t0, u32 n64)
+{
+    if (t->next != t0->next) kput(rdram, n64, timer_word(t->next));
+    if (t->prev != t0->prev) kput(rdram, n64 + 4u, timer_word(t->prev));
+    if (t->interval != t0->interval) { kput(rdram, n64 + 8u, (u32)(t->interval >> 32)); kput(rdram, n64 + 12u, (u32)t->interval); }
+    if (t->value != t0->value) { kput(rdram, n64 + 16u, (u32)(t->value >> 32)); kput(rdram, n64 + 20u, (u32)t->value); }
+    if (t->mq != t0->mq) kput(rdram, n64 + 24u, dc_kptr(t->mq));
+    if (t->msg != t0->msg) kput(rdram, n64 + 28u, t->msg);
+}
+static void export_timers(u8 *rdram)
+{
+    if (!dc_timers_made) return;
+    timer_export_one(rdram, bl_timer_sentinel(), &dc_timer0[DC_NTIMERS], DC_BASE_TIMER_N64);
+    for (int i = 0; i < dc_ntimer; i++) timer_export_one(rdram, &dc_timer[i], &dc_timer0[i], dc_timer_at[i]);
+}
 /* one scheduler task of the image as the model's object (an argument of a scheduler function: the oracle's task arguments), its reply queue as below */
 void *dc_sched_task_object(const u8 *rdram, u32 n64)
 {
@@ -954,6 +1024,7 @@ void dc_native_import(const u8 *rdram, const u8 *scratch)
     }
     dc_queue_addresses();
     dc_vi_ctx_snapped = 0;
+    dc_timers_made = 0;
     dc_nframe_msg = 0;
     dc_locks_unshape();
     npatched = 0;
@@ -1032,6 +1103,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
             if (q->msg[m] != l->slot[m]) dc_img_wr32(rdram, l->at + 4u * (u32)m, word_of_msg(q->msg[m]));
     }
     export_kernel(rdram);
+    export_timers(rdram);
     export_made(rdram);
     if (dc_made_ready) { pif_export(rdram); pfs_export(rdram); }
     if (dc_made_ready) vi_clock_export(rdram);

@@ -158,6 +158,9 @@ int dc_si_answer(u8 *block) { (void)block; return 0; }
 void dc_sched_objects_from_image(const u8 *rdram);   /* state_native.c: the scheduler's clients and tasks of the image */
 void dc_vi_objects_from_image(const u8 *rdram);      /* state_native.c: designed VI mode records of the image as OSViMode objects */
 void dc_designed_objects_from_image(const u8 *rdram); /* state_native.c: designed records behind pointer globals as the model's objects */
+void dc_timers_from_image(const u8 *rdram);          /* state_native.c: the timer list of the image as the platform's records */
+void *dc_timer_object(const u8 *rdram, u32 n64);     /* the timer record of a word (a call's argument) */
+void dc_timers_snap(void);
 static u32 *g_prep_w; static u32 g_prep_n;
 static void native_prepare(void)
 {
@@ -297,8 +300,11 @@ static u32 run_get_init(const u32 *a)
     }
     return 0;
 }
-R(insert_timer,  return (u32)(bl_insert_timer(HOST(a[0])) >> 32))
-R(set_timer,     return (u32)bl_set_timer(HOST(a[0]), (u64)a[2] << 32 | a[3], (u64)a[4] << 32 | a[5], HOST(a[6]), a[7]))
+/* a timer argument is the timer record of its word (state_native.c dc_timer_object), made before the call (orc_prepare_args) so the export compares its
+ * fields with the image's */
+static void *g_timer_arg;
+R(insert_timer,  return (u32)(bl_insert_timer(g_timer_arg) >> 32))
+R(set_timer,     return (u32)bl_set_timer(g_timer_arg, (u64)a[2] << 32 | a[3], (u64)a[4] << 32 | a[5], HOST(a[6]), a[7]))
 R(lzss_wrap,     return (u32)bsp_lzss(a[0], HOST(a[1])))
 void    osContGetReadData(void *pad);
 s32     osContStartReadData(void *mq);
@@ -902,6 +908,11 @@ int orc_stub_enter(const OrcCall *c, u32 *v0)
     return 0;
 }
 
+static void orc_prepare_args(const Target *t)
+{
+    g_timer_arg = NULL;
+    if (!strcmp(t->name, "insert_timer") || !strcmp(t->name, "set_timer")) g_timer_arg = dc_timer_object(mipsi_mem, g_args[0]);
+}
 static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
 {
     char path[1024]; expand(dump, path, sizeof path);
@@ -1022,6 +1033,9 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
         dc_sched_objects_from_image(mipsi_mem);
         dc_vi_objects_from_image(mipsi_mem);
         dc_designed_objects_from_image(mipsi_mem);
+        dc_timers_from_image(mipsi_mem);
+        orc_prepare_args(t);
+        dc_timers_snap();
         g_orc_live = 1;
         c_v0 = t->run(g_args);
     } else cf = 1;
