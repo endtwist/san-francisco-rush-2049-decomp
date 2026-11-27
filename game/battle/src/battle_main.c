@@ -18,6 +18,7 @@
  * the pickup table is pick_tab with its slot records (PickSlots).
  */
 #include "battle.h"
+#include "native/nat_table.h"
 
 s32 car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);   /* audio/car_sfx_play_at.c */
 
@@ -265,9 +266,7 @@ void battle_pickup_setup(s32 keep_array)
 
     if (keep_array == 0) {
         u32 bytes = (u32)(pick_tab.count * 8);
-        u32 block = pp_heap_alloc(NULL, bytes);
-
-        pick_tab.slots = nat_obj_new_bytes(NAT_SID_PickSlots, block, bytes);   /* count slots: the record is the bytes allocated, slot[count..] lie past it */
+        pick_tab.slots = NAT_RECORD_NEW(PickSlots, pp_heap_alloc(NULL, bytes), bytes);   /* count slots: the record is the bytes allocated, slot[count..] lie past it */
     }
     for (o = level_obj_pool.active; o != NULL; o = o->next) {
         if (o->flags & 0x20u) {

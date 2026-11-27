@@ -46,7 +46,7 @@ extern void pp_view_record_reset(s16 arg0);                                   /*
 extern void controller_and_player_input_clear(void);                        /* objects/controller_and_player_input_clear.c */
 extern void pp_view_frame_quads_create(void);                                 /* objects/view_frame_quads_create.c */
 extern Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const void *table, s16 nblits);   /* hud/NewMultiBlit.c (table: BlitDescriptor records) */
-extern u32 pp_heap_alloc(Heap *heap, u32 size);                               /* memory/heap_alloc.c */
+extern void *pp_heap_alloc(Heap *heap, u32 size);                             /* memory/heap_alloc.c */
 extern s32 pp_profile_option_get(ProfileRef *owner, u8 selector);             /* save/profile_option_get.c */
 extern void pp_profile_track_set(ProfileRef *handle, s32 selector, u8 value); /* save/profile_track_set.c */
 extern void fe_track_light(s32 snap);                                         /* frontend/fe10_trackframe.c */
@@ -374,7 +374,7 @@ static u8 *heap_block(u32 size, u8 **aligned, s32 kind)
     u32 n64, rec_off;
     u8 *host;
 
-    n64 = pp_heap_alloc(NULL, size + 7);
+    n64 = heap_payload_origin(pp_heap_alloc(NULL, size + 7));   /* the block's address in the original: the alignment below is of that address */
     rec_off = ((n64 + 7u) & ~7u) - n64;
     host = block_new(n64, size + 7, rec_off, kind);
     *aligned = host + rec_off;

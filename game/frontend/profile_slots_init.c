@@ -13,7 +13,8 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_host.h"
-u32 pp_heap_alloc(Heap *heap, u32 size);
+#include "native/nat_table.h"
+void *pp_heap_alloc(Heap *heap, u32 size);
 void pp_profile_init(ProfileRef *h);
 void heap_block_use_count_adjust(void *payload, s32 decrement);   /* audio/heap_block_use_count_adjust.c: the payload of the block */
 
@@ -24,7 +25,7 @@ void pp_profile_slots_init(void)
 {
     s32 i;
     s32 n;
-    u32 block;
+    void *block;
     PakEntry *rec[SLOT_TABLE_SIZE];
     GhostSlotTable *table;
 
@@ -54,15 +55,15 @@ void pp_profile_slots_init(void)
         ghost_group_size = 3;
     }
     n = (expansion_pak ? 12 : 1) * 3;
-    block = (u32)pp_heap_alloc(NULL, (s32)((u32)n * RECORD_SIZE));
+    block = pp_heap_alloc(NULL, (s32)((u32)n * RECORD_SIZE));
     for (i = 0; i < n; i++)
-        rec[NAT_IDX(i, SLOT_TABLE_SIZE)] = (PakEntry *)nat_obj_new(NAT_SID_PakEntry, block + (u32)i * RECORD_SIZE);
+        rec[NAT_IDX(i, SLOT_TABLE_SIZE)] = NAT_TABLE_NEW(PakEntry, block, i, RECORD_SIZE);
     car_model_lead_slots[1].data = (CarModelBuf *)rec[0];   /* the record array: the model keeps it in the data word of the record before car 0's (slot -2) */
     heap_block_use_count_adjust(rec[0], 0);
     for (i = 0; i < n; i++)
         memset(rec[NAT_IDX(i, SLOT_TABLE_SIZE)], 0, sizeof *rec[0]);
-    block = (u32)pp_heap_alloc(NULL, (s32)((u32)n * 4u));
-    table = (GhostSlotTable *)nat_obj_new_bytes(NAT_SID_GhostSlotTable, block, (u32)n * 4u);   /* n record pointers: the table is the bytes allocated (3 without the expansion pak), recs[n..] lie past it */
+    block = pp_heap_alloc(NULL, (s32)((u32)n * 4u));
+    table = NAT_RECORD_NEW(GhostSlotTable, block, (u32)n * 4u);   /* n record pointers: the table is the bytes allocated (3 without the expansion pak), recs[n..] lie past it */
     ghost_slots.slot_table = table;
     heap_block_use_count_adjust(table, 0);
     for (i = 0; i < n; i++)

@@ -40,6 +40,7 @@ static inline s32 nat_table_index(const void *first, const void *p, u32 stride)
 #define NAT_TABLE_RECORD(Type, first, index, stride) ((Type *)nat_table_record(NAT_SID_##Type, (first), (s32)(index), (stride)))
 #define NAT_TABLE_NEW(Type, first, index, stride) ((Type *)nat_obj_new(NAT_SID_##Type, nat_map_n64(first) + (u32)(s32)(index) * (stride)))
 /* the record of struct Type over a payload whose first `bytes` bytes keep what the block holds (the original's heap allocator does not clear) */
+#define NAT_RECORD_NEW(Type, payload, bytes) ((Type *)nat_obj_new_bytes(NAT_SID_##Type, nat_map_n64(payload), (bytes)))   /* a new zeroed record that is the payload's `bytes` */
 #define NAT_RECORD_REUSE(Type, payload, bytes) ((Type *)nat_obj_reuse_bytes(NAT_SID_##Type, nat_map_n64(payload), (bytes)))
 #define NAT_RECORD_AT(Type, p) ((Type *)nat_table_record(NAT_SID_##Type, (p), 0, 0u))
 

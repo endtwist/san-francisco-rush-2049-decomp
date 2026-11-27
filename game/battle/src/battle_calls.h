@@ -46,7 +46,7 @@ void scene_node_id_set(s16 index, u16 value);                                   
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);      /* frontend/res_record_find_by_name.c */
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);    /* hud/MBOX_FindTexture_Err.c */
 s32 sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);                              /* audio/sfx_play.c */
-u32 pp_heap_alloc(Heap *heap, u32 size);                                             /* memory/heap_alloc.c */
+void *pp_heap_alloc(Heap *heap, u32 size);                                           /* memory/heap_alloc.c */
 void effect_node_free(EffectNode *node, s32 unlink);
 void RemoveBlit(Blit *blit);                                                         /* hud/RemoveBlit.c */                                 /* objects/effect_node_free.c */
 
