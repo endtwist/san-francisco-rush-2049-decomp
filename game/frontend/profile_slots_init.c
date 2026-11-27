@@ -11,7 +11,6 @@
  */
 #include "native/types.h"
 #include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"   /* nat_obj_new / nat_obj_new_bytes until the ghost tables are heap records (lane frontend) */
 #include "native/nat_idx.h"
 #include "native/nat_host.h"
 #include "native/nat_heap.h"
