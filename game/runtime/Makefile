@@ -131,11 +131,10 @@ NATIVE_LIB_DEPS += $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(N
 # the data sections of the code images into the native model (boot: nat_data_section.h)
 NATIVE_DEPS += $(BUILD)/host/native/nat_data_section.o
 NATIVE_LIB_DEPS += $(BUILD)/host/native/nat_data_section.o
-# the live memory view and the stack cells (tools/native/harness/nat_live_view.c): test and export code, in the production link only until the last
-# callers of the address view in game/ are converted
+# the live memory view and the stack cells (tools/native/harness/nat_live_view.c): test and export code. The harness programs link it with NATIVE_DEPS,
+# the registry library (test infrastructure) carries it for the others; the production library has none of it
 LIVE_VIEW_OBJ := $(BUILD)/host/harness/nat_live_view.o
 NATIVE_DEPS += $(LIVE_VIEW_OBJ)
-NATIVE_LIB_DEPS += $(LIVE_VIEW_OBJ)
 HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(CORE_SRCS))
 # the wave-1 oracle program: the ports are native functions, so it links the production libraries behind its own objects (the platform kernel of
 # libgamecore_ported.a replaces the reference kernel os_shim.c; the host core without it, with the PI map)
@@ -164,7 +163,7 @@ PROD_HAND_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS))
 PROD_OBJS := $(PROD_PORT_OBJS) $(BUILD)/obj/rt/pp_rt.o $(PROD_HAND_OBJS) $(NATIVE_LIB_DEPS)
 # the registry (test infrastructure): dispatch by ROM address, its tables, the hand adapter lanes, the shims and the loud-stub fallback
 REG_LIB  := $(BUILD)/libgamecore_registry.a
-REG_OBJS := $(PROD_REG_OBJ) $(BUILD)/obj/rt/pp_registry.o $(BUILD)/obj/rt/pp_shadow.o $(SHIM_OBJS) $(SHIM_FALLBACK_OBJS) $(HAND_OBJS) $(BUILD)/obj/gen_hand/hand_discovered.o
+REG_OBJS := $(LIVE_VIEW_OBJ) $(PROD_REG_OBJ) $(BUILD)/obj/rt/pp_registry.o $(BUILD)/obj/rt/pp_shadow.o $(SHIM_OBJS) $(SHIM_FALLBACK_OBJS) $(HAND_OBJS) $(BUILD)/obj/gen_hand/hand_discovered.o
 $(REG_LIB): $(REG_OBJS)
 	@mkdir -p $(dir $@)
 	@rm -f $@

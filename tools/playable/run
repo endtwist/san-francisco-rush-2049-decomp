@@ -23,6 +23,8 @@ CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -Wall -Wno-
 # the kernel and the devices (game/native/nat_platform.c, nat_hw.c) are linked here, not in the library: a program that links the host core's
 # os_shim.c (the oracle tests) has its own queues and threads
 NATIVE_SRCS="$GC/native/nat_platform.c $GC/native/nat_hw.c"
+# the live memory view (G-ram, --native-image: tools/native/harness/nat_live_view.c), which the production library does not hold
+[ -f "$ROOT/tools/native/harness/nat_live_view.c" ] && NATIVE_SRCS="$NATIVE_SRCS $ROOT/tools/native/harness/nat_live_view.c"
 if [ -f "$GC/native/native_ser.c" ]; then CF="$CF -DGC_NATIVE=1"; fi
 # a tree from before the switch (the diffcheck reference tree) has the car copy host (physics_host.c) and the ROM trig (physics/helpers.c: gc_rom_sinf / gc_rom_cosf), which the runner links
 if [ ! -f "$GC/native/native_ser.c" ]; then for f in physics_host helpers; do [ -f "$GC/physics/$f.c" ] && NATIVE_SRCS="$NATIVE_SRCS $GC/physics/$f.c"; done; fi
