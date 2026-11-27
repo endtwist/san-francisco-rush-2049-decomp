@@ -19,6 +19,7 @@
 #include "native/nat_thunk.h"
 #include "native/nat_host.h"
 #include "native/nat_queues.h"
+#include "native/nat_res_typed.h"
 #include "native/nat_bounds.h"
 #include "native/nat_kernel_view.h"
 #include "../../../game/audio/musyx/musyx_os.h"
@@ -749,6 +750,33 @@ static int is_touched(u32 n64)
     u32 k = n64 & 0x1FFFFFFCu;
     return g_ntouch && bsearch(&k, g_touch, g_ntouch, sizeof k, cmp_u32) != NULL;
 }
+/* `lang_block` in the dc-objects list: the language resource is a byte resource (nat_res_bytes_attach: res_load makes the decoded file the home of the
+ * heap block's bytes, wherever the heap put the block: 0x8019D500 with the Expansion Pak, 0x8019CEE0 without). A case holds the block's bytes as image
+ * words, so the slot that lang_res_slot names gets that home made from them (nat_res_bytes_adopt): from the block's address to the last word the case
+ * holds in the biggest language block (12896 bytes), as the game had it when the call began. Without it the words of a block that lies where the 8 MB
+ * layout has other global blocks (the 4 MB block: an untyped run at 0x8019D4E0, the start of lang_data) are split between those blocks and the residue. */
+#define LANG_BLOCK_MAX 12896u
+static void lang_block_view(void)
+{
+    s32 slot = lang_res_slot;
+    u32 base, phys, end = 0;
+    u8 *b;
+
+    if (slot < 0 || slot >= 64) return;
+    base = res_slots[slot].p0C;
+    phys = base & 0x1FFFFFFCu;
+    if (base < 0x80000000u || (base & 3) || !is_touched(base)) return;
+    for (u32 i = 0; i < g_ntouch; i++)
+        if (g_touch[i] >= phys && g_touch[i] < phys + LANG_BLOCK_MAX) end = g_touch[i] + 4 - phys;
+    b = (u8 *)malloc(end);
+    if (!b) return;
+    for (u32 o = 0; o < end; o += 4) {
+        u32 v = nat_peek_u32(base + o);
+        b[o] = (u8)(v >> 24); b[o + 1] = (u8)(v >> 16); b[o + 2] = (u8)(v >> 8); b[o + 3] = (u8)v;
+    }
+    (void)nat_res_bytes_adopt(slot, base, b, end);
+    free(b);
+}
 static int wanted(const char *list, const char *a, const char *b)
 {
     size_t la = strlen(a), lb = b ? strlen(b) : 0;
@@ -834,6 +862,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
                         make_object((void **)((u8 *)r->ptr + (size_t)e * r->native_stride + m->native_off + (size_t)k * sizeof(void *)), m->target);
         }
     }
+    if (wanted(objects, "lang_block", NULL)) lang_block_view();
     g_touch = NULL; g_ntouch = 0;
     free(t);
     /* `attach` in the list: the case runs on the live memory view (nat_attach), as the game does after the switch: bytes no member or object holds (the payload

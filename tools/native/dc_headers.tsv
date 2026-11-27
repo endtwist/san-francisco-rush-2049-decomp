@@ -300,9 +300,7 @@ game/audio/musyx/inpGetDoppler.c	dc-answer: 0x80021150   (the recorded words and
 game/audio/musyx/seq_note_keyoffs_handle.c	dc-answer: 0x800174D0, 0x8001B8C4   (the recorded words and result of the callees are applied, they are not run (a perturbed case carries none of their words, and the callees have their own diffcheck): seq_note_to_keyoff, synthSendKeyOff)
 game/audio/musyx/seq_program_change.c	dc-include: "dc_audio.h"
 game/audio/musyx/seq_program_change.c	dc-pre: dc_seq_resources_prepare();   (the banks and streams the context points at are byte runs of the song data: byte windows over the words of the case, dc_audio.h)
-
 game/audio/musyx/sndSeqStop.c	dc-with: audio/musyx/seqStop.c, audio/musyx/seq_notes_kill.c, audio/musyx/seq_notes_release.c   (the original has these three inline: their calls of voiceKillSound are the recorded calls of sndSeqStop)
-
 game/audio/musyx/synth_volume_curve.c	dc-answer-bytes: 0x80016E68   (a perturbed case carries no words of the curve table: the recorded lookup result, the address of the curve bytes, becomes a byte view of them)
 game/audio/musyx/synth_mcmd_set_adsr.c	dc-answer-bytes: 0x80016E68   (as synth_volume_curve: the curve lookup result is a byte view of the curve at the recorded address)
 game/audio/musyx/seqPlaySong.c	dc-include: "dc_audio.h"
@@ -448,7 +446,6 @@ game/frontend/GetHighScoreName.c	dc-answer: 0x800015BC   (viDeadlinePassed reads
 game/audio/blit_controllers_present_update.c	dc-direct: 0x80094EC8=hud/UpdateBlit.c   (UpdateBlit runs for real in both builds, so a variant that changes the flag reaches the same blit words)
 game/frontend/gfx_frame_begin.c	dc-answer: 0x80007D20   (osViSetSpecialFeatures writes through the VI mode pointer the state import does not build: the recorded words are applied on both sides, the callee has its own diffcheck)
 game/modes/init_state_begin.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
-game/frontend/lang_init.c	dc-answer: 0x80097798   (bsp_resource_request loads the language resource through the loader thread: its recorded words are applied on both sides and it is not run, it has its own diffcheck)
 game/frontend/text_line_height.c	dc-include: "dc_text.h"
 game/frontend/text_line_height.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
 game/frontend/text_draw.c	dc-include: "dc_text.h"
@@ -494,8 +491,6 @@ game/frontend/ui_frame_draw.c	dc-pre: dc_frame_blocks();   (the frame display-li
 game/frontend/ui_frame_draw.c	dc-pre: dc_text_resources_open();   (the screen callbacks run for real: one that loads its font the first time (text_font_set) has the native fill read the extracted files of the resources folder, dc_text.h)
 game/frontend/attract_demo_race.c	dc-answer: 0x800FB2C8   (race_prepare_step loads the venue through the resource loader and the heap, whose effect the state of the case cannot reproduce: its recorded words and result are used, it is not run; it has its own diffcheck)
 game/audio/audio_options_anim.c	dc-inline: 0x80007C68   (memcpy: the native code copies directly, so the reference of a perturbed variant runs it for real too)
-game/save/lang_res_swap.c	dc-answer: 0x80097164   (res_load reads the language resource into the heap through the loader: its recorded words and result are used, it is not run; it has its own diffcheck)
-game/frontend/lang_update.c	dc-answer: 0x800A501C   (lang_res_swap reloads the language resource through the loader: its recorded words and result are used, it is not run; it has its own diffcheck)
 game/frontend/options_menu_anim.c	dc-include: "dc_tex_banks.h"
 game/frontend/options_menu_anim.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/frontend/options_menu_input.c	dc-include: "dc_tex_banks.h"
@@ -1008,6 +1003,16 @@ game/memory/menu_input_sound_play.c	dc-ref-real:   (the perturbed variants are m
 game/race/snd_master_volume_queue.c	dc-inline: 0x800075E0   (osSendMesg: the lock release and the post of the command are native queue operations, not registry calls; as snd_play, snd_free)
 game/audio/audio_init.c	dc-include: "dc_text.h"
 game/audio/audio_init.c	dc-pre: dc_text_resources_open();   (the resource requests of the three audio resources run for real: the resources folder is the cartridge, the decoded MusyX files are byte resources (nat_res_bytes_attach) and the other bytes reach the image through the state, dc_text.h dc_res_offline_sink)
+game/frontend/lang_init.c	dc-include: "dc_text.h"
+game/frontend/lang_init.c	dc-pre: dc_text_resources_open();   (the language resource is loaded for real (res_load directly, async 0, not through the loader thread): the resources folder is the cartridge and the decoded file is a byte resource (nat_res_bytes_attach), the home of the heap block's bytes wherever the block lands (4 MB: 0x8019CEE0, 8 MB: 0x8019D500))
+game/frontend/lang_update.c	dc-include: "dc_text.h"
+game/frontend/lang_update.c	dc-pre: dc_text_resources_open();   (the language resource is loaded for real (res_load directly, async 0, not through the loader thread): the resources folder is the cartridge and the decoded file is a byte resource (nat_res_bytes_attach), the home of the heap block's bytes wherever the block lands (4 MB: 0x8019CEE0, 8 MB: 0x8019D500))
+game/frontend/lang_update.c	dc-include: "dc_heap_seed.h"
+game/frontend/lang_update.c	dc-pre: dc_heap_block_seed(dc_res_slot_payload((u32)lang_res_slot), 0x100000u);   (the native fill sizes the language file's buffer by the heap block of the slot (nat_heap_block_size); the original never asked, so the recording holds no size word of the block: the reload of the 4 MB case had a size of 0)
+game/save/lang_res_swap.c	dc-include: "dc_text.h"
+game/save/lang_res_swap.c	dc-pre: dc_text_resources_open();   (the language resource is loaded for real (res_load directly, async 0, not through the loader thread): the resources folder is the cartridge and the decoded file is a byte resource (nat_res_bytes_attach), the home of the heap block's bytes wherever the block lands (4 MB: 0x8019CEE0, 8 MB: 0x8019D500))
+game/save/lang_res_swap.c	dc-include: "dc_heap_seed.h"
+game/save/lang_res_swap.c	dc-pre: dc_heap_block_seed(dc_res_slot_payload((u32)lang_res_slot), 0x100000u);   (the native fill sizes the language file's buffer by the heap block of the slot (nat_heap_block_size); the original never asked, so the recording holds no size word of the block: the reload of the 4 MB case had a size of 0)
 game/boot/boot_gfx.c	dc-include: "dc_text.h"
 game/boot/boot_gfx.c	dc-pre: dc_text_resources_open();   (audio_init runs for real inside it: the resource requests of the audio resources read the resources folder, their bytes reach the state through dc_res_offline_sink, dc_text.h)
 game/boot/game_late_init.c	dc-include: "dc_text.h"
@@ -1112,3 +1117,5 @@ game/audio/musyx/hw_reinit.c	dc-objects: attach   (the live memory view, as the 
 game/audio/musyx/hw_reinit.c	dc-pre: nat_attach_enable();   (the address stores of the shims (bzero of the work area) go through the native state, as in the game after the switch)
 game/audio/musyx/hw_voices_alloc.c	dc-objects: attach   (the live memory view, as the game runs after the switch: hw_voices_alloc clears its work area with bzero, bytes that recorded raw runs hold)
 game/audio/musyx/hw_voices_alloc.c	dc-pre: nat_attach_enable();   (the address stores of the shims (bzero of the work area) go through the native state, as in the game after the switch)
+game/frontend/lang_text_parse.c	dc-objects: lang_block   (the language resource is a byte resource, the home of its heap block's bytes (nat_res_bytes_attach): the case's words of the block get that home (state_native.c lang_block_view), wherever the block lies (4 MB: 0x8019CEE0), and the relocation writes them)
+game/frontend/lang_update.c	dc-objects: lang_block   (lang_text_parse, a direct callee, reads and relocates the language block in place: the case's words of the block get the byte resource's home, state_native.c lang_block_view)
