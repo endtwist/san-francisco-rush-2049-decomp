@@ -68,7 +68,7 @@ void pp_text_shadow_set(u32 first, u32 second);
 s16 pp_text_line_height(void);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
-/* the ROM's identity transform (c_identity, 0x8011418C: the 3x3 identity and a zero position) every row starts from */
+/* the ROM's identity transform (c_identity, original's 0x8011418C: the 3x3 identity and a zero position) every row starts from */
 #define IDENTITY_M_BYTES (9 * sizeof(f32))
 
 typedef f32 (*Mat3)[3];

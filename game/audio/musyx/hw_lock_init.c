@@ -14,7 +14,7 @@ void nat_queue_zero(struct OSMesgQueue *mq);   /* native/nat_platform.c: a reset
 
 OSMesgQueue hw_lock_queue;
 static OSMesg hw_lock_token[1];
-/* the entry's .bss clear on a reset (boot/boot_spine.c bsp_entry): the queue (0x80038368) and its token slot (0x80038380) to zero */
+/* the entry's .bss clear on a reset (boot/boot_spine.c bsp_entry): the queue (original's 0x80038368) and its token slot (0x80038380) to zero */
 void hw_lock_bss_clear(void)
 {
     nat_queue_zero(&hw_lock_queue);

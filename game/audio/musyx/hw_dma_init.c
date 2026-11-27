@@ -23,7 +23,7 @@ void nat_queue_zero(struct OSMesgQueue *mq);   /* native/nat_platform.c: a reset
 
 OSMesgQueue hw_dma_queue;
 static OSMesg hw_dma_done[1];
-/* the entry's .bss clear on a reset (boot/boot_spine.c bsp_entry): the completion queue (0x800382B0) and its slot (0x800382C8) to zero */
+/* the entry's .bss clear on a reset (boot/boot_spine.c bsp_entry): the completion queue (original's 0x800382B0) and its slot (0x800382C8) to zero */
 void hw_dma_bss_clear(void)
 {
     nat_queue_zero(&hw_dma_queue);

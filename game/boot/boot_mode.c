@@ -62,7 +62,7 @@ void pp_menu_input_sound_play(s32 arg0);
 void menu_input_sound_updown(s32 arg0);
 s8 pp_pak_present_get(s32 port);
 
-/* the ROM's identity (the matrix of c_identity, 0x8011418C: every row starts from it; the ROM copies its 36 bytes) */
+/* the ROM's identity (the matrix of c_identity, original's 0x8011418C: every row starts from it; the ROM copies its 36 bytes) */
 #define IDENTITY_M_BYTES (9 * sizeof(f32))
 
 typedef f32 (*Mat3)[3];

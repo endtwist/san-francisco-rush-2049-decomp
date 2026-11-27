@@ -86,8 +86,8 @@ static OSMesg s_vi_slots[5];
 static const uint16_t s_vi_event_message = VI_RETRACE_MESSAGE;
 static const uint16_t s_counter_event_message = VI_COUNTER_MESSAGE;
 
-/* the entry's .bss clear on a reset (boot/boot_spine.c bsp_entry): the video manager's thread (0x800354F0), its queue and slots (0x800366A0 / 0x800366B8)
- * and the retrace countdown (0x80036700) to zero. Its active flag (__osViDevMgr, 0x8002C330) and the two contexts (0x8002C400) are .data, which the
+/* the entry's .bss clear on a reset (boot/boot_spine.c bsp_entry): the video manager's thread (original's 0x800354F0), its queue and slots (0x800366A0 / 0x800366B8)
+ * and the retrace countdown (original's 0x80036700) to zero. Its active flag (__osViDevMgr, 0x8002C330) and the two contexts (0x8002C400) are .data, which the
  * entry does not clear (the IPL3's copy of the boot segment sets them on a reset). */
 void nat_hw_vi_bss_clear(void)
 {

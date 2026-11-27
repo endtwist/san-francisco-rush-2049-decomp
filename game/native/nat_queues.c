@@ -41,9 +41,9 @@ NatFrameMsg *nat_frame_request(void)
 }
 
 /* the entry's .bss clear on a reset (boot/boot_spine.c bsp_entry): the queues and threads whose records the original keeps in the boot .bss
- * (0x8002E8E0 .. 0x80086A50) to zero, with the slots that lie there: the frame request / reply queues (0x8002ECF8 / 0x8002ECC0, their slots after
- * them), the loader lock (0x80035440, slot 0x8002F180), the SI event queue (0x80035458; its slots are in the game .bss) and the AI event queue
- * (0x800381F8, slots 0x80038210); every thread of the table (0x80035260, 0x800350B0, 0x80038040, 0x80034F00, 0x800349F0). The units that own them
+ * (original's 0x8002E8E0 .. 0x80086A50) to zero, with the slots that lie there: the frame request / reply queues (0x8002ECF8 / 0x8002ECC0, their slots after
+ * them), the loader lock (original's 0x80035440, slot 0x8002F180), the SI event queue (0x80035458; its slots are in the game .bss) and the AI event queue
+ * (original's 0x800381F8, slots 0x80038210); every thread of the table (0x80035260, 0x800350B0, 0x80038040, 0x80034F00, 0x800349F0). The units that own them
  * make them again. */
 void nat_queues_bss_clear(void)
 {

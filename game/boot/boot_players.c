@@ -123,7 +123,7 @@ void unl_recompute(void);                         /* modes/unl_recompute.c: buil
 #define KEY_SPACE (-3)
 #define NAME_MAX 12
 
-/* the ROM's identity (the matrix of c_identity, 0x8011418C: every row starts from it; the ROM copies its 36 bytes) */
+/* the ROM's identity (the matrix of c_identity, original's 0x8011418C: every row starts from it; the ROM copies its 36 bytes) */
 #define IDENTITY_M_BYTES (9 * sizeof(f32))
 
 typedef f32 (*Mat3)[3];
