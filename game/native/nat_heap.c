@@ -107,7 +107,10 @@ static unsigned host_hash(const void *host) { return (unsigned)(((uintptr_t)host
 static void rec_register(Rec *e)
 {
     if (!e->registered) {
-        nat_record_add(e->r.sid, e->r.heap->origin + e->r.pos, e->r.host, e->r.count, e->r.stride);
+        /* a single record over fewer bytes than its type (a table the caller allocated short: PickSlots of count * 8 bytes) holds only those bytes: the
+         * bytes past them are the next block's (its header) */
+        u32 held = e->r.count <= 1 && e->r.bytes != 0 && e->r.bytes < e->r.stride ? e->r.bytes : e->r.stride;
+        nat_record_add(e->r.sid, e->r.heap->origin + e->r.pos, e->r.host, e->r.count, held);
         e->registered = 1;
     }
 }
@@ -873,16 +876,18 @@ void *nat_heap_alloc_records(Heap *h, s32 sid, u32 count, u32 n64_stride)
     return record_add(at, pos, sid, count, n64_stride, count * n64_stride);
 }
 
-void *nat_heap_alloc_table(Heap *h, s32 sid, u32 size)
+void *nat_heap_table_at(void *payload, s32 sid, u32 size)
 {
     u32 stride = nat_structs[sid].n64_size;
-    void *payload = pp_heap_alloc(h, size);
     u32 pos;
     Heap *at = place_of(payload, &pos);
     u32 count = stride != 0 && size / stride != 0 ? size / stride : 1;
 
+    if (at == NULL) pp_fault("nat_heap_table_at: not a heap place", size);
     return record_add(at, pos, sid, count, stride, size);
 }
+
+void *nat_heap_alloc_table(Heap *h, s32 sid, u32 size) { return nat_heap_table_at(pp_heap_alloc(h, size), sid, size); }
 
 void *heap_payload_align(void *payload, u32 add, u32 mask)
 {

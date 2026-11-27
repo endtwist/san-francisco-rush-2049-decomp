@@ -658,6 +658,8 @@ static void dc_queue_addresses(void)
     nat_foreign_add(0x80035458u, 24, nat_queue(NAT_Q_SI_EVENT), (u32)sizeof(OSMesgQueue), 24, (u32)sizeof(OSMesgQueue), "map");
 }
 
+static void dc_level_ctrl_import(const u8 *img);   /* below: the control words of the level objects */
+
 void dc_native_import(const u8 *rdram, const u8 *scratch)
 {
     static int rdp_size_mapped;
@@ -671,6 +673,7 @@ void dc_native_import(const u8 *rdram, const u8 *scratch)
     dc_made_ready = 0;
     nat_import(rdram);
     dc_heaps_import(rdram);
+    dc_level_ctrl_import(rdram);
     nat_scratch_import(scratch);
     snd_queue_import(rdram);
 }
@@ -890,6 +893,8 @@ static void kqueue_patch(u32 phys, u32 v)
     }
 }
 
+static int dc_in_heap_arena(u32 phys);    /* below: the heaps of the case */
+static void dc_heap_words_patched(void);
 void dc_native_patch(const u32 *phys, const u32 *val, int n)
 {
     int queue = 0;
@@ -908,6 +913,8 @@ void dc_native_patch(const u32 *phys, const u32 *val, int n)
     for (int i = 0; i < n; i++)
         if ((phys[i] & 0x1FFFFFFFu) < 0x800000u && npatched < PATCHED_MAX) patched[npatched++] = phys[i] & 0x1FFFFFFFu;
     nat_patch_words(phys, val, n);
+    for (int i = 0; i < n; i++)
+        if (dc_in_heap_arena(phys[i])) { dc_heap_words_patched(); break; }   /* a header word: the Block records of the places it names */
     slots = nat_peek_u32(SNDQ_SLOTS) & 0x1FFFFFFFu;
     for (int i = 0; i < n; i++)         /* a callee that posted to the sound command queue: the host queue follows the words */
         if ((phys[i] >= (SNDQ_BASE & 0x1FFFFFFFu) && phys[i] < (SNDQ_BASE & 0x1FFFFFFFu) + 24) || (phys[i] >= slots && phys[i] < slots + 128 * 4)) queue = 1;
@@ -1129,6 +1136,11 @@ static Block *dc_block_get(Heap *h, const u8 *img, u32 b)
 
     if (b == 0 || b < h->origin + DC_HEAP_HEADER_BYTES || b + DC_BLOCK_HEADER_BYTES > h->end || (b & 3u)) return NULL;
     if ((n = dc_block_at(h, b)) != NULL) return n;
+    {   /* a Block record the heap code made at the header (a block an allocator split off while the call ran): that one, not a second record */
+        void *o = nat_map_host(b);
+        if (o != NULL && !nat_is_token(o) && !nat_heap_is_place(o) && nat_obj_n64(o) == b && ((Block *)o)->heap == h && h->origin + ((Block *)o)->pos == b)
+            return (Block *)o;
+    }
     hd = img + (b & 0x1FFFFFFFu);
     n = nat_heap_block_new(h, b - h->origin, NULL, NULL, img_word(img, b + 12u), (s8)hd[20], NULL, (s8)hd[21]);
     n->lock = hd[22];
@@ -1144,6 +1156,57 @@ static Block *dc_block_get(Heap *h, const u8 *img, u32 b)
     n->prev = dc_block_get(h, img, img_word(img, b + 8u));
     n->owner = dc_block_owner(img_word(img, b + 16u));
     return n;
+}
+
+/* The words an answered callee changed are patched into the state byte by byte (dc_native_patch): a next or prev word of a Block record, or the first or
+ * last word of a heap, takes the untyped place the word names. A callee that split a block (an answered heap_alloc) wrote a new header there: after the
+ * patch every such place of the case's heaps is the Block record of that header, made from the arena's bytes like the headers of the image. */
+static Block *dc_block_of_word(Heap *h, Block *p)
+{
+    u32 at;
+
+    if (p == NULL || nat_is_token(p) || !nat_heap_is_place(p) || nat_heap_arena_place(p) != (u8 *)p) return p;
+    at = heap_payload_origin(p);
+    for (Block *b = h->first; b != NULL && !nat_is_token(b) && !nat_heap_is_place(b); b = b->next)
+        if (h->origin + b->pos == at) return b;
+    for (Block *b = h->last; b != NULL && !nat_is_token(b) && !nat_heap_is_place(b); b = b->prev)
+        if (h->origin + b->pos == at) return b;
+    return dc_block_get(h, h->arena - (h->origin & 0x1FFFFFFFu), at);   /* the header the callee wrote, read from the arena */
+}
+/* nat_ser_block_hook (native_ser.c): a typed Block pointer of the import or of a patched word that names a header of a built heap is the heap's Block
+ * record of that header (the one the heap walks), made from the arena's bytes when the heap has none yet; the serializer makes no Block object of its own
+ * there (a second record of the header, with members read from the entry image, that the heap's chain did not name) */
+extern void *(*nat_ser_block_hook)(u32 n64);
+static void *dc_block_hook(u32 v)
+{
+    for (u32 i = 0; i < dc_nheaps; i++) {
+        Heap *h = dc_heaps[i];
+        if (v < h->origin + DC_HEAP_HEADER_BYTES || v + DC_BLOCK_HEADER_BYTES > h->end) continue;
+        return dc_block_of_word(h, (Block *)nat_heap_place(h, v - h->origin));
+    }
+    return NULL;
+}
+static int dc_in_heap_arena(u32 phys)
+{
+    for (u32 i = 0; i < dc_nheaps; i++)
+        if ((phys & 0x1FFFFFFFu) >= (dc_heaps[i]->origin & 0x1FFFFFFFu) && (phys & 0x1FFFFFFFu) < (dc_heaps[i]->end & 0x1FFFFFFFu)) return 1;
+    return 0;
+}
+static void dc_heap_words_patched(void)
+{
+    for (u32 i = 0; i < dc_nheaps; i++) {
+        Heap *h = dc_heaps[i];
+        h->first = dc_block_of_word(h, h->first);
+        h->last = dc_block_of_word(h, h->last);
+        for (Block *b = h->first; b != NULL && !nat_is_token(b); b = b->next) {
+            b->next = dc_block_of_word(h, b->next);
+            b->prev = dc_block_of_word(h, b->prev);
+        }
+        for (Block *b = h->last; b != NULL && !nat_is_token(b); b = b->prev) {
+            b->next = dc_block_of_word(h, b->next);
+            b->prev = dc_block_of_word(h, b->prev);
+        }
+    }
 }
 
 /* the heap whose header the image holds at `at` (NULL: no heap there: no magic, or an end that bounds no arena) */
@@ -1182,6 +1245,7 @@ static void dc_heaps_import(const u8 *rdram)
 
     dc_nheaps = 0;
     dc_nblocks = 0;
+    nat_ser_block_hook = dc_block_hook;
     was = heap.default_heap;
     heap.default_heap = NULL;                    /* not the bytes the root import found at the word: nat_heap.c walks the chain while the heaps are built */
     h = dc_heap_build(rdram, img_word(rdram, DC_DEFAULT_HEAP_WORD));
@@ -1189,6 +1253,51 @@ static void dc_heaps_import(const u8 *rdram)
     nat_ser_import_roots(rdram);                 /* the global blocks again, over the arenas */
     heap.default_heap = h;
 }
+
+/* +0x6C of a level object (LevelObject.ctrl, Target.data) is the record of the object's category that venue_object_node_activate stored there: a record
+ * of that category's pool (venue_record: an AngleVec motion record of category 2, an AnimCtl of category 4, a VenueSlot, a TargetData; 0x18 bytes apart in
+ * the category 2 pool). The layout types the member AnimCtl, so the import made an AnimCtl view at every word, and the views of neighbouring category 2
+ * records overlap (each one ended the one before: the objects held ended views). A word that lies in a pool of the image (venue_pool_base,
+ * venue_pool_count, venue_stride) is the record of that pool's type at that heap place, as venue_record makes it; one in the category 4 pool, outside
+ * the pools or outside the heaps keeps what the import made. */
+static Heap *dc_heap_holding(u32 v)
+{
+    Heap *in = NULL;
+    for (u32 i = 0; i < dc_nheaps; i++)    /* the innermost heap that holds the byte */
+        if (v >= dc_heaps[i]->origin + DC_HEAP_HEADER_BYTES && v < dc_heaps[i]->end && (in == NULL || dc_heaps[i]->end - dc_heaps[i]->origin < in->end - in->origin))
+            in = dc_heaps[i];
+    return in;
+}
+static void dc_level_ctrl_import(const u8 *img)
+{
+    static const s32 pool_sid[8] = { -1, -1, NAT_SID_AngleVec, -1, NAT_SID_AnimCtl, NAT_SID_VenueSlot, NAT_SID_TargetData, -1 };   /* venue_record_sid */
+    u32 objs, bases, nexts, counts, strides, base[8], end[8];
+
+    if (!nat_root_origin(&level_objects[0], &objs) || !nat_root_origin(&venue_pool_base, &bases) || !nat_root_origin(&venue_pool_next, &nexts) ||
+        !nat_root_origin(&venue_pool_count[0], &counts) || !nat_root_origin(&venue_stride[0], &strides))
+        return;
+    for (u32 c = 0; c < 8; c++) {
+        u32 nx = img_word(img, nexts + 4u * c);
+        Heap *h;
+
+        base[c] = img_word(img, bases + 4u * c);
+        end[c] = base[c] + (u32)(u8)img[(counts + c) & 0x1FFFFFFFu] * (u32)img[(strides + c) & 0x1FFFFFFFu];
+        /* the pool pointers are heap places (venue_record makes its records over them): not the AnimCtl view a control word made at the pool's first record */
+        if (base[c] != 0 && (h = dc_heap_holding(base[c])) != NULL) venue_pool_base.p[c] = nat_heap_place(h, base[c] - h->origin);
+        if (nx != 0 && (h = dc_heap_holding(nx)) != NULL) venue_pool_next.p[c] = nat_heap_place(h, nx - h->origin);
+    }
+    for (u32 i = 0; i < sizeof level_objects / sizeof level_objects[0]; i++) {
+        u32 v = img_word(img, objs + i * 112u + 0x6Cu);
+        Heap *h = v != 0 ? dc_heap_holding(v) : NULL;
+
+        for (u32 c = 0; h != NULL && c < 8; c++) {
+            if (c == 4 || v < base[c] || v >= end[c]) continue;
+            level_objects[i].ctrl = (AnimCtl *)(pool_sid[c] >= 0 ? nat_heap_view(pool_sid[c], nat_heap_place(h, v - h->origin), 0) : nat_heap_place(h, v - h->origin));
+            break;
+        }
+    }
+}
+
 
 /* the words of a heap a pre-statement seeded (dc_heap_seed.h: a case that holds no heap) become the heap, and the global blocks are imported again over it */
 void dc_native_heaps_seeded(void)
