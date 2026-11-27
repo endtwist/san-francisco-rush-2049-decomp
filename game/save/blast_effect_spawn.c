@@ -118,6 +118,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
             kind = 0.5f <= level ? 0x45 : 0x2F;
         if (sfx_enable.enabled == 0)
             return;
-        voice_play_3d((const f32 *)(&slot->pos_x), 0x801141B0u, 400.0f, 0.0f, 1.0f, 0.0f, kind, (s32)rec->handle, 0, 0x80);
+        voice_play_3d((const f32 *)(&slot->pos_x), 0,   /* the original passed a vector that voice_play_3d does not read */
+                       400.0f, 0.0f, 1.0f, 0.0f, kind, (s32)rec->handle, 0, 0x80);
     }
 }
