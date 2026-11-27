@@ -788,6 +788,7 @@ void nat_records_write(s32 sid, const void *host, u32 count, u32 n64_stride, u32
 void nat_root_elem_write(const NatRoot *r, u32 e, u8 *tmp)
 {
     const u8 *s = (const u8 *)r->ptr + (size_t)e * r->native_stride;
+    codec_init();          /* the union members' codecs (Blit.user_word, TexItem.output) for the roots too */
     if (r->sid >= 0) {
         record_out(r->sid, tmp, s, 0);
     } else if (r->kind == NAT_FN) {             /* a function pointer variable: its callback's ROM code address (cb_frame) */
