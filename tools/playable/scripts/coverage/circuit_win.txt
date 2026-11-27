@@ -1,0 +1,220 @@
+# fields 400000
+# coverage session (lane w4-nocases): the whole 1P CIRCUIT BEGINNER (8 races), the race block of tools/playable/scripts/features/circuit_full.txt
+# repeated (no Controller Pak), the autopilot at its default 10 path points ahead (at 14 the TRACK 2 race does not finish). From the fourth race
+# on (TRACK 4: about 8600 fields a lap in the runner) the finish waits 45000 fields instead of 24000. The last result completes the circuit (the
+# session length reaches circuit_race_count, the circuit's track count times 2): circuit_code_pack -> circuit_stats_add -> profile_circuit_commit.
+# watch 8014978C:track 80154628:circuit+0 801174B4:gstate
+@include ../playthru/_to_mainmenu_nopak.inc
+phase frontend
+press 0 0080 4 16
+waitstate 20 2000
+wait 30
+press 0 0080 4 30
+waitstate 40 2000
+wait 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0080 4 16
+waitstate 4000 2000
+wait 60
+press 0 0080 4 16
+waitstate 80 2000
+wait 60
+press 0 0080 4 16
+waitstate 100 1500
+wait 60
+press 0 0080 4 20
+phase load
+waitstate 400000 3000
+phase race1
+auto 0 -1 10
+waitstate 2000000 24000
+auto 0 0
+phase finish1
+wait 120
+press 0 0080 4 30
+press 0 0010 4 60
+phase results1
+waitstate 800000 3000
+wait 60
+press 0 0004 4 30
+press 0 0080 4 16
+phase circuit1
+waitstate 4000 1200
+wait 120
+press 0 0010 4 16
+waitstate 80 600
+wait 60
+press 0 0080 4 16
+waitstate 100 1500
+wait 60
+press 0 0080 4 20
+phase load
+waitstate 400000 3000
+phase race2
+auto 0 -1 10
+waitstate 2000000 24000
+auto 0 0
+phase finish2
+wait 120
+press 0 0080 4 30
+press 0 0010 4 60
+phase results2
+waitstate 800000 3000
+wait 60
+press 0 0004 4 30
+press 0 0080 4 16
+phase circuit2
+waitstate 4000 1200
+wait 120
+press 0 0010 4 16
+waitstate 80 600
+wait 60
+press 0 0080 4 16
+waitstate 100 1500
+wait 60
+press 0 0080 4 20
+phase load
+waitstate 400000 3000
+phase race3
+auto 0 -1 10
+waitstate 2000000 24000
+auto 0 0
+phase finish3
+wait 120
+press 0 0080 4 30
+press 0 0010 4 60
+phase results3
+waitstate 800000 3000
+wait 60
+press 0 0004 4 30
+press 0 0080 4 16
+phase circuit3
+waitstate 4000 1200
+wait 120
+press 0 0010 4 16
+waitstate 80 600
+wait 60
+press 0 0080 4 16
+waitstate 100 1500
+wait 60
+press 0 0080 4 20
+phase load
+waitstate 400000 3000
+phase race4
+auto 0 -1 10
+waitstate 2000000 45000
+auto 0 0
+phase finish4
+wait 120
+press 0 0080 4 30
+press 0 0010 4 60
+phase results4
+waitstate 800000 3000
+wait 60
+press 0 0004 4 30
+press 0 0080 4 16
+phase circuit4
+waitstate 4000 1200
+wait 120
+press 0 0010 4 16
+waitstate 80 600
+wait 60
+press 0 0080 4 16
+waitstate 100 1500
+wait 60
+press 0 0080 4 20
+phase load
+waitstate 400000 3000
+phase race5
+auto 0 -1 10
+waitstate 2000000 45000
+auto 0 0
+phase finish5
+wait 120
+press 0 0080 4 30
+press 0 0010 4 60
+phase results5
+waitstate 800000 3000
+wait 60
+press 0 0004 4 30
+press 0 0080 4 16
+phase circuit5
+waitstate 4000 1200
+wait 120
+press 0 0010 4 16
+waitstate 80 600
+wait 60
+press 0 0080 4 16
+waitstate 100 1500
+wait 60
+press 0 0080 4 20
+phase load
+waitstate 400000 3000
+phase race6
+auto 0 -1 10
+waitstate 2000000 45000
+auto 0 0
+phase finish6
+wait 120
+press 0 0080 4 30
+press 0 0010 4 60
+phase results6
+waitstate 800000 3000
+wait 60
+press 0 0004 4 30
+press 0 0080 4 16
+phase circuit6
+waitstate 4000 1200
+wait 120
+press 0 0010 4 16
+waitstate 80 600
+wait 60
+press 0 0080 4 16
+waitstate 100 1500
+wait 60
+press 0 0080 4 20
+phase load
+waitstate 400000 3000
+phase race7
+auto 0 -1 10
+waitstate 2000000 45000
+auto 0 0
+phase finish7
+wait 120
+press 0 0080 4 30
+press 0 0010 4 60
+phase results7
+waitstate 800000 3000
+wait 60
+press 0 0004 4 30
+press 0 0080 4 16
+phase circuit7
+waitstate 4000 1200
+wait 120
+press 0 0010 4 16
+waitstate 80 600
+wait 60
+press 0 0080 4 16
+waitstate 100 1500
+wait 60
+press 0 0080 4 20
+phase load
+waitstate 400000 3000
+phase race8
+auto 0 -1 10
+waitstate 2000000 45000
+auto 0 0
+phase finish8
+wait 120
+press 0 0080 4 30
+press 0 0010 4 60
+phase results8
+waitstate 800000 3000
+wait 60
+press 0 0004 4 30
+press 0 0080 4 16
+phase circuit_end
+wait 1200
+quit
