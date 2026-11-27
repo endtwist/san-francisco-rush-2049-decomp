@@ -10646,7 +10646,7 @@ extern FxPool fx_pool;
 extern u16 wall_decal_sprite;
 extern ShieldBubble shield_bubble[4];
 extern HealthBar health_bar[4];
-extern StuntIconRing stunt_icon_ring[3];
+extern StuntIconRing stunt_icon_ring[4];
 extern HudIcon battle_weapon_icon[4];
 extern HudIcon battle_status_icon[4];
 extern CoinIcon battle_team_coin[4];

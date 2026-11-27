@@ -1451,7 +1451,7 @@ root	fx_pool		0x80394F70	0	24	1	24	be	struct	FxPool
 root	wall_decal_sprite		0x80394F88	0	2	1	2	be	u16				1000000
 root	shield_bubble		0x80394F90	0	52	4	52	be	struct	ShieldBubble			
 root	health_bar		0x80395060	0	24	4	24	be	struct	HealthBar			
-root	stunt_icon_ring		0x803950C0	0	720	3	720	be	struct	StuntIconRing			
+root	stunt_icon_ring		0x803950C0	0	720	4	720	be	struct	StuntIconRing			
 root	battle_weapon_icon		0x80395C00	0	52	4	52	be	struct	HudIcon			
 root	battle_status_icon		0x80395CD0	0	52	4	52	be	struct	HudIcon			
 root	battle_team_coin		0x80395DA0	0	52	4	52	be	struct	CoinIcon			
