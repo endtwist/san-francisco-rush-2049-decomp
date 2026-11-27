@@ -582,8 +582,9 @@ for sel in (0, 1):
 case('fe_menu_update', 'menu_dl_main', pokes=upd() + [(0x803B6A48, 4, 0x01000000)], note='setup word high byte only')
 case('fe_menu_update', 'menu_dl_main', pokes=upd() + [(0x803B6A48, 4, 0x00000100)], note='setup word second byte only')
 # call-log cases: every leaf callee stubbed with its arguments logged (the
-# compare then covers the call sequence and arguments)
-UL = ['8008AE8C/3', '8008B0D8/3', '8008B32C/3', '800B5898/2fx', '800B24EC:7777/5', '8008D870/3', '80007C68/3', '800B5940/2fx', '800FD754/5']
+# compare then covers the call sequence and arguments). memcpy (0x80007C68) runs: its only calls fill the locals of the bar's and the marker's
+# previous position, which a stub would leave as whatever the ROM's frame cells hold
+UL = ['8008AE8C/3', '8008B0D8/3', '8008B32C/3', '800B5898/2fx', '800B24EC:7777/5', '8008D870/3', '800B5940/2fx', '800FD754/5']
 for note, kw in [('defaults', {}), ('sel 3 rows all, x0', dict(sel=3, rows=(1,) * 10, held=0x100, a1=1, hl=[0.2, 2.0, 1.6, 0.5, 3.0, 0, 0, 1, 2, 3])),
                  ('row 0 off, snap', dict(sel=1, snap=1, rows=(0, 1, 0, 1, 1, 1, 0, 0, 0, 0))),
                  ('equal highlights, dt 0', dict(sel=2, dt=0.0, hl=[1.5707963705062866] * 10))]:

@@ -703,7 +703,8 @@ static const struct { const char *target; u32 callee; int arg; u32 a0; s32 off; 
     { "fe_pl_entry", 0x800B24EC, 1, 0, -0xA },                /* MBOX_FindTexture_Err's id cell (natively in bind_text) */
     { "fe_pl_entry", 0x8008E06C, 1, 0, -0x4 },                /* the panel's colour word */
     { "fe_mode_setup", 0x800B24EC, 1, 0, -0x12 },             /* MBOX_FindTexture_Err's id cell */
-    { "fe_mode_anim", 0x800B24EC, 1, 0, -0x2A },              /* MBOX_FindTexture_Err's id cell (natively in bind_text) */
+    { "fe_mode_anim", 0x800B24EC, 1, 0, -0x2A },
+    { "fe_menu_update", 0x800B24EC, 1, 0, -0x22 },            /* MBOX_FindTexture_Err's id cell (natively in bind_text) */              /* MBOX_FindTexture_Err's id cell (natively in bind_text) */
     { "fe_mode_setup", 0x8008E06C, 1, 0, -0xC },              /* the mode screen's colour word */
     { "fe_menu_enter", 0x800B24EC, 1, 0, -0x12 },             /* MBOX_FindTexture_Err's id cell (natively in bind_text) */
     { "fe_menu_screen@fe_menu_draw_3d", 0x800B71A0u, 0, 0, -0xF4 },   /* fe_menu_draw_3d's buffer below fe_menu_draw's frame */
