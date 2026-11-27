@@ -5,7 +5,7 @@
  * results tables. They share the text lock helper (take the display lock, set the font, release it) and the results background box.
  *
  * ROM: 0x800B438C (552 bytes)  pause_msg_box_update
- * ROM: 0x80104704  highscore_name_entry_draw
+ * ROM: 0x80104704  highscore_name_entry_draw (hs_entry_draw)
  * ROM: 0x80102448 (1336 bytes)  results_stunts_table_draw
  * ROM: 0x80101904 (1152 bytes)  results_standings_battle_draw
  *

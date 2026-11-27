@@ -15,10 +15,11 @@
  * its own message slots (the accessors of boot.h hand them to the units that wait on them). No thread, queue or scheduler client
  * has an N64 address. Dropped because the platform has no counterpart and nothing reads the result: osInitialize and the 16-word
  * cartridge header read of boot_main (no native hardware to initialise), osCreatePiManager (the PI DMA is a loader call), the
- * FCSR write (ROM: 0x800049F0; the host FPU), the interrupt mask around viTickStart (the platform switches threads only inside
+ * interrupt mask around viTickStart (the platform switches threads only inside
  * its own calls), the clearing of the game .bss after the code image (the native state starts from the cleared power-on image)
  * and the dead stack slot game_loop stored for an overlay's uninitialised read. The entry's .bss clear is kept (nat_roots_clear_range):
- * it runs again on an NMI reset, over live state.
+ * it runs again on an NMI reset, over live state. The FCSR write of the main, game and simulation threads (ROM: 0x800049F0 __setfpcsr,
+ * 0x01000E00) is nat_fpu_set_fcsr(NAT_FCSR_GAME) at the same place: the flush-to-zero mode of the host thread (nat_platform.h).
  *
  * ROM: 0x80000400  bsp_entry
  * ROM: 0x800020F0  bsp_boot_main
@@ -343,6 +344,7 @@ static void main_thread_entry(void *arg)
 {
     OSMesg message;
 
+    nat_fpu_set_fcsr(NAT_FCSR_GAME);            /* ROM: 0x80002250 __setfpcsr(0x01000E00) */
     osCreateMesgQueue(&dma_queue, dma_slots, SMALL_QUEUE_SLOTS);
     osCreateMesgQueue(&pi_queue, pi_slots, SMALL_QUEUE_SLOTS);
     nat_queue_create(NAT_Q_FRAME_REQUEST);
@@ -374,6 +376,7 @@ static void main_thread_entry(void *arg)
 static void game_thread_entry(void *arg)
 {
     (void)arg;
+    nat_fpu_set_fcsr(NAT_FCSR_GAME);            /* ROM: 0x8000250C __setfpcsr(0x01000E00) */
     for (;;)
         bsp_game_loop();
 }
@@ -558,7 +561,7 @@ s32 bsp_pad_read(void)
 
 /* ---- the sim thread (ROM: 0x800E7808; id 5, pri 7) ----------------------------------------- */
 /* A scheduler client (queue of 8 slots): per retrace message it drains the queue, reads the pads and, when `running` is set,
- * runs one race simulation step. The original's steps in order: the FPU control word (the host FPU's, see the file header), the
+ * runs one race simulation step. The original's steps in order: the FPU control word (nat_fpu_set_fcsr, see the file header), the
  * queue (osCreateMesgQueue, 8 slots), pad_init, running = 0, race_clock_preset (0), osScAddClient on the scheduler (the client record is on the
  * original thread's stack, here a static), then the loop: a blocking osRecvMesg, non-blocking ones until the queue is empty (-1), pad_read
  * (0 -> wait again), running == 0 -> wait again, race_sim_step. main_thread_entry creates (id 5, priority 7) and starts it, as the original's
@@ -570,6 +573,7 @@ static void sim_thread_entry(void *arg)
     OSMesg message;
 
     (void)arg;
+    nat_fpu_set_fcsr(NAT_FCSR_GAME);            /* ROM: 0x800E7834 __setfpcsr(0x01000E00) */
     osCreateMesgQueue(&sim_queue, sim_slots, SMALL_QUEUE_SLOTS);
     pad_init();
     running = 0;

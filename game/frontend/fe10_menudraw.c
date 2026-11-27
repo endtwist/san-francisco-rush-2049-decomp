@@ -408,7 +408,8 @@ static s32 name_fit_width(s32 players)
 }
 
 /* ROM: 0x803A7B58 the player panel (frame 0xB0) */
-static void fe_md_panel(s32 p)
+void fe_md_panel(s32 p);
+void fe_md_panel(s32 p)
 {
     f32 layout_scale = players_layout.scale;
     ResultsRow *rows = NAT_AT(players_panels, p).rows;
@@ -631,7 +632,8 @@ static void fe_md_panel(s32 p)
 }
 
 /* ROM: 0x803A87D4 the wait panel (frame 0x58) */
-static void fe_md_wait(s32 p)
+void fe_md_wait(s32 p);
+void fe_md_wait(s32 p)
 {
     const PlayersLayout *layout;
     const f32 *view = NAT_AT(views, p).orientation;
@@ -692,7 +694,8 @@ static void fe_md_wait(s32 p)
 }
 
 /* ROM: 0x803A8B74 the name entry (frame 0x58) */
-static void fe_md_name(s32 p)
+void fe_md_name(s32 p);
+void fe_md_name(s32 p)
 {
     const f32 *view = NAT_AT(views, p).orientation;
     const ResultsRow *title_row = &NAT_AT(players_panels, p).rows[ROW_TITLE];

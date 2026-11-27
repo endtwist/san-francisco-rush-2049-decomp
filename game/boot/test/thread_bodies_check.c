@@ -10,7 +10,7 @@
  * message cell must be passed where the ROM passes the same one), and the words of the original's state the body itself writes (`running`).
  *
  * The calls boot_spine.c drops by design (its file header: "no counterpart and nothing reads the result") are listed and left out of the ROM
- * sequence: osCreatePiManager (0x80008210) and the FCSR write (0x800049F0). Arguments that cannot match by construction are left out and named:
+ * sequence: osCreatePiManager (0x80008210). The FCSR write (0x800049F0, nat_fpu_set_fcsr on the C side) is compared with its word. Arguments that cannot match by construction are left out and named:
  * osCreateThread's stack (a host thread has a host stack), the loader's osRecvMesg message cell (the ROM's fp + 0x44, never read again: a dead
  * store; the C passes NULL).
  * usage: thread_bodies_check DUMP */
@@ -26,6 +26,7 @@
 
 /* the C side: the bodies' callees become the stubs below (this unit only) */
 #define osSetThreadPri tb_set_pri
+#define nat_fpu_set_fcsr tb_set_fcsr
 #define osCreateThread tb_create_thread
 #define osStartThread tb_start_thread
 #define boot_os_idle tb_idle
@@ -115,6 +116,7 @@ void tb_create_thread(OSThread *t, int32_t id, void (*fn)(void *), void *arg, vo
     (void)sp;
     LOGC(0x80006F30u, (u64)(uintptr_t)t, (u32)id, entry, (u32)(uintptr_t)arg, 0, (u32)pri);
 }
+void tb_set_fcsr(uint32_t fcsr) { static const u8 kinds_[] = { 0 }; LOGC(0x800049F0u, fcsr); }
 void tb_start_thread(OSThread *t) { static const u8 kinds_[] = { 1 }; LOGC(0x80007080u, (u64)(uintptr_t)t); }
 void tb_idle(void) { longjmp(g_stop, 1); }
 void tb_create_queue(OSMesgQueue *q, OSMesg *b, int32_t n) { static const u8 kinds_[] = { 1, 1, 0 }; LOGC(0x80006A00u, (u64)(uintptr_t)q, (u64)(uintptr_t)b, (u32)n); }
@@ -171,8 +173,9 @@ static const RomCallee CALLEES[] = {
     { 0x800E73D8u, 0, { 0 } },                    /* pad_read */
     { 0x800E6AF8u, 0, { 0 } },                    /* race_sim_step */
     { 0x800FD464u, 0, { 0 } },                    /* game_loop */
+    { 0x800049F0u, 1, { 0 } },                    /* __setfpcsr: the FCSR word */
 };
-static const u32 DROPPED[] = { 0x80008210u, 0x800049F0u };   /* osCreatePiManager, the FCSR write (boot_spine.c header: dropped by design) */
+static const u32 DROPPED[] = { 0x80008210u };   /* osCreatePiManager (boot_spine.c header: dropped by design) */
 static int rom_hook(MipsCpu *c, u32 addr, void *user)
 {
     const RomCallee *rc = user;
