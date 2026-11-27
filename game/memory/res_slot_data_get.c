@@ -10,7 +10,7 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat.h"
+#include "native/nat_heap.h"
 
 void *res_slot_data(s32 index);
 u32 pp_res_slot_data_get(s32 index);
@@ -18,11 +18,12 @@ u32 pp_res_slot_data_get(s32 index);
 /* The data block of resource slot `index` (the table has 64 slots); NULL when the slot holds no data. */
 void *res_slot_data(s32 index)
 {
-    return nat_map_host(NAT_AT(res_slots, index).p0C);
+    return NAT_AT(res_slots, index).data;
 }
 
-/* The data address word of resource slot `index`, for the callers that keep one. */
+/* The data word of resource slot `index` as the original holds it (the address it gives the slot's block or handle), for the callers that add it to
+ * the words of the resource (lang_text_parse) or keep it. */
 u32 pp_res_slot_data_get(s32 index)
 {
-    return NAT_AT(res_slots, index).p0C;
+    return nat_heap_payload_addr(NAT_AT(res_slots, index).data);
 }

@@ -28,9 +28,11 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
+#include "native/nat_heap_alloc.h"
 #include "deflate_native.h"
 
-u32 pp_heap_alloc(Heap *heap, u32 size);
+void *pp_heap_alloc(Heap *heap, u32 size);
+u32 nat_heap_payload_addr(const void *payload);   /* native/nat_heap.c: the address the original gives a payload (the foreign run's key) */
 void pp_heap_free_locked(void *block);   /* memory/heap_free_locked.c: heap_free under the heap lock (the block's payload) */
 
 void _tr_init(internal_state *s);
@@ -66,23 +68,23 @@ static void zcfree(void *ptr)
     }
 }
 
-/* a heap block; the original wrote through address 0 when the heap was full */
-static u32 zheap_alloc(u32 size)
+/* a heap block's payload; the original wrote through address 0 when the heap was full */
+static void *zheap_alloc(u32 size)
 {
-    u32 n64;
+    void *payload;
 
     if (size > DM_HEAP_BYTES)
         pp_fault("deflate_mem: block beyond the heap", size);
-    n64 = (u32)pp_heap_alloc(NULL, (s32)size);
-    if (n64 == 0)
+    payload = pp_heap_alloc(NULL, (s32)size);
+    if (payload == NULL)
         pp_fault("deflate_mem: heap exhausted", size);
-    return n64;
+    return payload;
 }
 
 /* zcalloc for a raw buffer: the heap block of `size` bytes with a host array for its payload */
 static u8 *zbuf_new(u32 size, DmKind kind, u32 lit)
 {
-    u32 n64 = zheap_alloc(size);
+    u32 n64 = nat_heap_payload_addr(zheap_alloc(size));
     DmRun *run = NULL;
     int i;
 
@@ -117,7 +119,7 @@ u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out,
     strm.avail_in = avail_in;
     strm.next_out = next_out;
     strm.avail_out = avail_out;
-    s = (internal_state *)nat_obj_at(NAT_SID_internal_state, zheap_alloc(5800u));
+    s = (internal_state *)heap_alloc_record(NULL, NAT_SID_internal_state, 5800u);   /* the 5800-byte state block as its record */
     strm.total_in = 0;
     strm.total_out = 0;
     strm.state = s;

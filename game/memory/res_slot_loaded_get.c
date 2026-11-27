@@ -15,7 +15,7 @@ s8 pp_res_slot_loaded_get(s32 index);
 s8 pp_res_slot_loaded_get(s32 index)
 {
     const ResSlot *slot = &NAT_AT(res_slots, index);
-    if (slot->p0C == 0)
+    if (slot->data == NULL)
         return 0;
     if (slot->loaded == 0)
         return 0;

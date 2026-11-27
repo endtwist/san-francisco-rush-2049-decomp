@@ -13,24 +13,42 @@
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
+#include <string.h>
 #include "hud/blit_native.h"
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);   /* math/mat3_mul_vec3.c */
 s32 race_car_tracked(s32 slot);                                 /* race/race_car_tracked.c */
 
-#define CAR_N64_SIZE 2056u        /* the N64 record of a car */
-#define CAR_IN_GAME_OFFSET 0x7C8u
+/* the high halfword of a 32-bit value (the halfword the original reads at an aligned word) */
+static s16 high_half(u32 w) { return (s16)(w >> 16); }
+static u32 f32_bits(f32 v) { u32 w; memcpy(&w, &v, 4); return w; }
 
-/* Is the slot's car in the game? The marker table names slots past the end of cars[] (the radar draws one marker per descriptor): the original reads the halfword at the
- * same offset of the memory that follows the array, and that memory is read as it is. */
+/* Is the slot's car in the game? The marker table names slots 0..15 (the radar draws one marker per descriptor), past the end of cars[]: the original
+ * reads the halfword at the in-game offset (0x7C8) of the 2056-byte car record `slot` from cars[0], which for slots 6..15 lies in the state that follows
+ * the array. That state is read here as the typed member at the same place: slots 6..12 fall in level_objects[], 13 in rank_weights[], 14 in
+ * name_table_ages[], 15 in zlib_dist_code[] (each read is the halfword at the start of that member). */
+static s16 in_game_word(s16 slot)
+{
+    switch (slot) {
+    case 6: return level_objects[17].texture;
+    case 7: return level_objects[36].model;
+    case 8: return high_half(f32_bits(level_objects[54].pos[0]));
+    case 9: return high_half((u32)level_objects[72].handle);
+    case 10: return high_half(f32_bits(level_objects[91].uv[1]));
+    case 11: return high_half(f32_bits(level_objects[109].pos[2]));
+    case 12: return high_half(f32_bits(level_objects[127].age));
+    case 13: return high_half(rank_weights[7].distance);
+    case 14: return (s16)name_table_ages[8];
+    case 15: return (s16)(((u32)zlib_dist_code[48].code << 8) | zlib_dist_code[49].code);
+    default: return 0;                  /* (no other slot: the descriptor keeps 4 bits) */
+    }
+}
+
 static s32 slot_in_game(s16 slot)
 {
-    u32 a;
-
     if (slot >= 0 && slot < 6)
         return NAT_AT(cars, slot).in_game != 0;
-    a = nat_map_n64(&cars[0]) + (u32)(s32)slot * CAR_N64_SIZE + CAR_IN_GAME_OFFSET;
-    return (s16)(nat_peek_u32(a & ~3u) >> ((a & 2u) ? 0 : 16)) != 0;
+    return in_game_word(slot) != 0;
 }
 
 static s32 pp_Hidden(Blit *blt, s32 hide)

@@ -28,7 +28,7 @@ static u8 *level_list(const NlModel *m, int k)
 {
     if (m->level[k].dl != NULL)
         return m->level[k].dl;
-    return m->level[k].raw_dl != 0 ? (u8 *)nat_map_host(m->level[k].raw_dl) : NULL;
+    return (u8 *)m->level[k].raw_dl;
 }
 
 void pp_res_models_mirror_apply(s32 index)

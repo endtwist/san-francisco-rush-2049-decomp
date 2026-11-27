@@ -18,6 +18,6 @@ void pp_res_slot_activate(s32 index);
 void pp_res_slot_activate(s32 index)
 {
     ResSlot *slot = &NAT_AT(res_slots, index);
-    heap_block_use_count_adjust(nat_map_host(slot->p0C), 0);
+    heap_block_use_count_adjust(slot->data, 0);
     slot->active = 1;
 }
