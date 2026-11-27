@@ -55,7 +55,7 @@ void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, PakErrorPoll
         i = 0;
     }
     while (done == 0) {
-        if (osGetThreadId(NULL) == 7) {
+        if (osGetThreadId(NULL) == 7) {     /* the game thread (boot_spine.c GAME_THREAD_ID) */
             pp_frame_submit_and_poll_inputs();
         }
         if (mode != 11 && mode != 12 && mode != 13 && mode != 10) {

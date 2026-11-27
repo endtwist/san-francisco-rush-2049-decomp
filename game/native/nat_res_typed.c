@@ -184,7 +184,7 @@ const NlObjs *nat_res_typed_attach(int slot, int res_id, int method, u32 base, u
 
 int nat_res_is_bytes(int res_id)
 {
-    return (res_id >= NAT_RES_SOUND_GROUPS && res_id <= NAT_RES_SAMPLE_RECORDS) || (res_id >= NAT_RES_SONG_FIRST && res_id < NAT_RES_SONG_FIRST + NAT_RES_SONGS);
+    return (res_id >= NAT_RES_LANG_FIRST && res_id < NAT_RES_LANG_FIRST + NAT_RES_LANGS) || (res_id >= NAT_RES_SOUND_GROUPS && res_id <= NAT_RES_SAMPLE_RECORDS) || (res_id >= NAT_RES_SONG_FIRST && res_id < NAT_RES_SONG_FIRST + NAT_RES_SONGS);
 }
 
 const u8 *nat_res_bytes_attach(int slot, int res_id, int method, u32 base, u32 cap)
@@ -222,6 +222,33 @@ const u8 *nat_res_bytes_attach(int slot, int res_id, int method, u32 base, u32 c
         hook_added = 1;
     }
     return bytes;
+}
+
+const u8 *nat_res_bytes_adopt(int slot, u32 base, const u8 *bytes, u32 size)
+{
+    TypedSlot *t;
+    u8 *copy;
+
+    if (slot < 0 || slot >= TYPED_SLOTS || base == 0 || size == 0) {
+        return NULL;
+    }
+    nat_res_typed_drop(slot);
+    nat_res_typed_forget(base, size);
+    copy = (u8 *)malloc(size);
+    if (copy == NULL) {
+        return NULL;
+    }
+    memcpy(copy, bytes, size);
+    t = &typed[slot];
+    t->bytes = copy;
+    t->base = base;
+    t->size = size;
+    nat_foreign_add(base, size, copy, size, 0, 0, "byte resource");
+    if (!hook_added) {
+        nat_heap_free_hook_add(nat_res_typed_forget);
+        hook_added = 1;
+    }
+    return copy;
 }
 
 const u8 *nat_res_bytes(int slot)

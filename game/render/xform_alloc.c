@@ -3,7 +3,8 @@
  *
  * Takes the next transform record from xform_pool. The count xform_count is incremented first and used as the index, and the high-water mark
  * xform_peak follows it. The record's position is zeroed and the identity matrix c_identity is copied into it (through mat3_copy). Returns the
- * record. The index is bound-checked (the pool has 131 records, the highest index the sessions reach is 130).
+ * record. The index is bound-checked: the pool has 150 records (its bytes run up to the next variable, airborne); a 2P race reaches more
+ * than the 1P sessions' 130.
  *
  * ROM: 0x800A7D6C (132 bytes)
  */
@@ -19,7 +20,7 @@ Xform *pp_xform_alloc(void)
     xform_count = xform_count + 1;
     if (xform_peak < xform_count)               /* the high-water mark follows the count */
         xform_peak = xform_count;
-    e = xform_pool + NAT_IDX(xform_count, 131);
+    e = xform_pool + NAT_IDX(xform_count, 150);
     e->pos_x = 0.0f;
     e->pos_y = 0.0f;
     e->pos_z = 0.0f;
