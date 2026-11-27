@@ -5,36 +5,39 @@
  * (ResTab). If the header's entry word does not have the top bit set it is still a file offset:
  * the table's entry pointer is made absolute (header + offset) and written back into the header,
  * and every 12-byte entry's offset word is made absolute by adding the header address. A null
- * table is ignored. The header words {entries, count} and the entries' offset words are words of the
- * resource block, read and written through the memory view at once, so the address-based callees
- * (res_chunk_find) see the relocation as soon as it is made.
+ * table is ignored. The header words {entries, count} and the entries' offset words are big-endian
+ * words of the resource's bytes (memory/res_chunks.h); the table keeps the bytes and the address the
+ * original gives them, so the absolute words are the original's.
  *
  * ROM: 0x80096C28 (128 bytes)
  */
 #include "native/types.h"
-#include "native/nat_reschunks.h"
+#include "memory/res_chunks.h"
 
-void pp_res_chunks_init(ResTab *table, void *header_block);
-
-void pp_res_chunks_init(ResTab *table, void *header_block)
+/* header_block: the resource's bytes; header_addr: the address the original gives them */
+void pp_res_chunks_init(ResChunks *table, void *header_block, u32 header_addr)
 {
     s32 i;
-    u32 header;
+    u32 entries;
+
     if (table == NULL)
         return;
-    header = nat_map_n64(header_block);      /* the table's words are N64 addresses (the file format) */
-    table->header = header;
-    table->entries = nb_get_u32(header);
-    table->count = (s32)nb_get_u32(header + 4u);
-    if (!(table->entries & 2147483648u)) {
+    table->header = (u8 *)header_block;
+    table->header_addr = header_addr;
+    entries = res_be32(table->header);
+    table->count = (s32)res_be32(table->header + 4);
+    if (!(entries & 2147483648u)) {
         if (table->count > RES_ENTRIES_MAX)
-            pp_fault("res chunk table too long", header);
-        table->entries = table->entries + header;
-        nb_put_u32(header, table->entries);
+            pp_fault("res chunk table too long", header_addr);
+        entries = entries + header_addr;
+        res_be32_put(table->header, entries);
+        table->entries = res_chunks_at(table, entries);
         for (i = 0; i < table->count; i++) {
-            u32 offset_word = table->entries + 12u * (u32)i + 4u;
+            u8 *offset_word = table->entries + RES_ENTRY_SIZE * (u32)i + 4;
 
-            nb_put_u32(offset_word, nb_get_u32(offset_word) + header);
+            res_be32_put(offset_word, res_be32(offset_word) + header_addr);
         }
+    } else {
+        table->entries = res_chunks_at(table, entries);
     }
 }

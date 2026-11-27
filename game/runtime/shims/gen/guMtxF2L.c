@@ -7,7 +7,7 @@
  * ROM: 0x800091E0  guMtxF2L (libultra)
  * Native: the float matrix is a float[4][4] and the fixed-point Mtx 16 words, both through the thunk's buffers (nat_nb.h).
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"

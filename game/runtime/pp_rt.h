@@ -19,7 +19,7 @@
 #include <string.h>
 
 #define PP_SCRATCH_SIZE 0x00040000u                     /* the shadow stacks: 256 KB */
-extern u8 pp_scratch[PP_SCRATCH_SIZE];                  /* the shadow stacks' bytes */
+extern u8 *pp_scratch;                                  /* the shadow stacks' PP_SCRATCH_SIZE bytes (pp_rt.c; an oracle may place them in its interpreter's memory) */
 extern u8 *pp_sp;                                       /* shadow stack pointer, into pp_scratch */
 extern u8 *pp_frame_top, *pp_frame_rom_sp;              /* frame bookkeeping of the harness frames (pp_shadow.h) */
 #define PP_STACK_TOP (pp_scratch + 0x3FF00u)            /* default shadow sp */

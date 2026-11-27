@@ -6,7 +6,7 @@
  * ROM: 0x8000BE50  osGetThreadId (libultra)
  * Native: the thread is a platform object (struct OSThread, only its id is read here; the platform layer of game/native/nat_platform.h owns the full record); NULL means the running thread, which is the object __osRunningThread names (an address value in the model, resolved through the address map). The thunk presents the words of a thread record as that object.
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"

@@ -12,7 +12,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-u8 pp_scratch[PP_SCRATCH_SIZE];
+static u8 shadow_stacks[PP_SCRATCH_SIZE];
+u8 *pp_scratch = shadow_stacks;
 u8 *pp_sp;
 u8 *pp_frame_top, *pp_frame_rom_sp;
 jmp_buf *pp_fault_jmp;              /* armed by test drivers and the app's car-update guard */

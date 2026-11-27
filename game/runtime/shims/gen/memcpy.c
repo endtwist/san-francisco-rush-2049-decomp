@@ -7,7 +7,7 @@
  * ROM: 0x80007C68  memcpy (libc)
  * Native: two byte pointers; the thunk copies the bytes into buffers (nat_nb.h), one shared buffer when the ranges overlap, and writes the changed bytes back.
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"

@@ -8,7 +8,7 @@
  * ROM: 0x80006E10  osSetEventMesg (libultra)
  * Native: the queue is an OSMesgQueue pointer (platform object, only passed on and recorded); the event table is osEventStateTab[16] (index checked), whose queue word is still a u32 in the model.
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
