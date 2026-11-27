@@ -8,7 +8,7 @@
 #define NAT_GFX2D_H
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/nat_gbi.h"
 
 #define GFX2D_BUFFER_CMDS 2400                  /* 19200 bytes / 8 */
 #define GFX2D_BUFFERS 2
@@ -35,7 +35,7 @@ static inline void gfx2d_emit_ptr(u32 w0, const void *target)
 {
     GfxCmd *g = gfx2d_cursor();
     g->w0 = w0;
-    g->w1 = nat_map_n64(target);
+    g->w1 = gfx_address_of(target);
     gfx2p = g + 1;
 }
 

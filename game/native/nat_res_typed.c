@@ -5,6 +5,10 @@
 #include <string.h>
 #include "native/nat_res_typed.h"
 #include "native/nat_res.h"
+#include "native/nat_bounds.h"
+#include "native/nat_buf.h"
+#include "native/nat_pak_image.h"
+#include "native/nat_ghost.h"
 
 #define TYPED_SLOTS 64      /* the resource slot table */
 #define TYPED_HOSTS 8
@@ -254,4 +258,144 @@ const u8 *nat_res_bytes_adopt(int slot, u32 base, const u8 *bytes, u32 size)
 const u8 *nat_res_bytes(int slot)
 {
     return slot >= 0 && slot < TYPED_SLOTS ? typed[slot].bytes : NULL;
+}
+
+/* ---- bytes of a heap payload that native code reads and writes in place (the dirty bitmap of a note image, the deflated stream of a ghost block)
+ *
+ * In the running game such bytes are the memory's own bytes (the residue: no member or record holds them). In a test state (no live memory view) they are a
+ * byte run of their own at their position, made from the state's bytes the first time they are asked for; the export writes the run back
+ * (nat_export_foreign) and the heap's release of the payload ends it. */
+#define PAYLOAD_RUNS 32     /* runs alive at one time: the bitmaps of the 16 note images, the streams of the ghost blocks */
+
+typedef struct PayloadRun {
+    u32 at;                 /* the run's position in the heap (0: a free entry) */
+    u32 bytes;
+    u8 *data;
+} PayloadRun;
+
+static PayloadRun payload_runs[PAYLOAD_RUNS];
+static int payload_hook_added;
+
+/* the heap releases [addr, addr + size): the runs that start in it go with the payload */
+static void payload_runs_forget(u32 addr, u32 size)
+{
+    int i;
+
+    for (i = 0; i < PAYLOAD_RUNS; i++) {
+        PayloadRun *r = &payload_runs[i];
+
+        if (r->at != 0 && r->at >= addr && r->at - addr < size) {
+            nat_foreign_remove(r->data);
+            free(r->data);
+            memset(r, 0, sizeof *r);
+        }
+    }
+}
+
+static u8 *payload_bytes_in_place(u32 at, u32 bytes, const char *what)
+{
+    u8 *data;
+    int i;
+    int free_run = -1;
+
+    if (nat_is_attached() && (data = nat_residue(at, bytes)) != NULL) {
+        return data;
+    }
+    for (i = 0; i < PAYLOAD_RUNS; i++) {
+        if (payload_runs[i].at == at && payload_runs[i].bytes >= bytes && nat_foreign_host(at) == payload_runs[i].data) {
+            return payload_runs[i].data;
+        }
+    }
+    payload_runs_forget(at, 1);     /* a run of an earlier state, or a shorter one, at the same position */
+    for (i = 0; i < PAYLOAD_RUNS && free_run < 0; i++) {
+        if (payload_runs[i].at == 0) {
+            free_run = i;
+        }
+    }
+    if (free_run < 0) {
+        pp_fault("payload bytes in place: too many runs", at);
+    }
+    data = (u8 *)malloc(bytes ? bytes : 1);
+    if (bytes != 0) {
+        NatWin w;
+
+        memcpy(data, nat_win_open(&w, at, bytes), bytes);
+        nat_win_close(&w);
+    }
+    payload_runs[free_run].at = at;
+    payload_runs[free_run].bytes = bytes;
+    payload_runs[free_run].data = data;
+    nat_foreign_add(at, bytes, data, bytes, 0, 0, what);
+    if (!payload_hook_added) {
+        nat_heap_free_hook_add(payload_runs_forget);
+        payload_hook_added = 1;
+    }
+    return data;
+}
+
+/* ---- the image of a Controller Pak note (nat_pak_image.h)
+ *
+ * The bytes of the image are the heap's: a record made over the payload holds its members, the rest of the payload is the memory's bytes. A range of the
+ * image is read and written through that state at the payload's position (image_position: the one place the position is used). The dirty bitmap is
+ * payload bytes the save code writes in place. */
+static u32 image_position(const PakNote *note)
+{
+    if (note->image_handle == NULL || note->image_handle->payload == NULL) {
+        pp_fault("pak note image: the note has no image", note->file);
+    }
+    return nat_map_n64(note->image_handle->payload);
+}
+
+u8 *pak_note_dirty_bitmap(PakNote *note)
+{
+    return payload_bytes_in_place(image_position(note) + note->length, NAT_AT(NAT_AT(paks, note->port).file_bitmap, note->file), "pak note dirty bitmap");
+}
+
+void pak_note_image_get(PakNote *note, u32 off, u8 *dst, u32 len)
+{
+    NatWin w;
+
+    if (len != 0) {
+        memcpy(dst, nat_win_open(&w, image_position(note) + off, len), len);
+        nat_win_close(&w);
+    }
+}
+
+void pak_note_image_put(PakNote *note, u32 off, const u8 *src, u32 len)
+{
+    NatWin w;
+
+    if (len != 0) {
+        memcpy(nat_win_open(&w, image_position(note) + off, len), src, len);
+        nat_win_close(&w);
+    }
+}
+
+/* a member of the record over the payload (a ProfileBlock: its native offsets are the file's), else of a record of the note's bytes that the state knows
+ * at its position (the ghost block, a profile parsed from the image) */
+u32 pak_note_image_offset(PakNote *note, const void *member)
+{
+    const u8 *base = (const u8 *)note->image_handle->payload;
+    const u8 *m = (const u8 *)member;
+    u32 off;
+
+    if (base != NULL && m >= base && m < base + note->length) {
+        return (u32)(m - base);
+    }
+    off = nat_map_n64(member) - image_position(note);
+    if (off >= note->length) {
+        pp_fault("pak note image: member outside the note's file bytes", off);
+    }
+    return off;
+}
+
+/* ---- the ghost block (nat_ghost.h): the 88-byte header record, then the deflated stream to the end of the heap block */
+u8 *ghost_stream(GhostHeader *block)
+{
+    u32 size = nat_heap_block_size(block);
+
+    if (size < GHOST_HEADER_BYTES) {
+        pp_fault("ghost_stream: heap block shorter than a ghost header", size);
+    }
+    return payload_bytes_in_place(nat_map_n64(block) + GHOST_HEADER_BYTES, size - GHOST_HEADER_BYTES, "ghost stream");
 }
