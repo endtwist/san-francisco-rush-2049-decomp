@@ -125,7 +125,8 @@ for t in tgt.values():
 # the native locks (game/native/nat_locks.c): a take / give is the ROM's osRecvMesg / osSendMesg on the lock's queue; their stubs are written by hand
 # (oracle_boot.c orc_stub_nat_lock_*: the lock id is the queue) and not generated here
 # and text_printf, whose conversions are an argument list natively (render/rdl_text.h RdlArg), the ROM's words after the format
-CUSTOM = {'nat_lock_take': 0x80007270, 'nat_lock_give': 0x800075E0, 'nat_lock_create': 0x80006A00, 'pp_text_printf': 0x800BE9E8, 'pp_text_sprintf': 0x800B4360}
+CUSTOM = {'nat_lock_take': 0x80007270, 'nat_lock_give': 0x800075E0, 'nat_lock_create': 0x80006A00, 'pp_text_printf': 0x800BE9E8, 'pp_text_sprintf': 0x800B4360,
+          'nat_heap_alloc_records': 0x80097470}   # heap_alloc (heap, bytes) with the records made where it returns (native/nat_heap.c)
 EXTRA = {'inflate_rom_to': 0x80006814, 'lzss_decode_to': 0x80004AFC, 'bl_set_timer_intr': 0x8000C294, 'ai_virtual_to_physical': 0x8000D5C0}
 idx = AddressIndex(os.path.join(ROOT, 'game'))
 ROM_ALIAS = {}       # identifier after `ROM: 0xADDR` in a source header -> ADDR (frontend/pak_error_box.c: pak_error_box_show)

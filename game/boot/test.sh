@@ -47,7 +47,7 @@ BOOT_SRCS="$D/test/oracle_spine.c $D/boot_inflate.c $D/boot_sched.c $D/boot_libu
 # its C stub (orc_stubs_gen.c), which logs the call as the ROM's stub does, or runs the real callee when the case does not stub it
 ORC_INC="-I$G -I$G/core -I$G/runtime -I$D -I$ROOT/tools/native/harness"
 # library sources the targets reach whose own calls of a stubbed callee the ROM side stubs as well (mipsi hooks the address at any depth)
-ORC_DEEP="$G/objects/view_frame_quads_create.c"
+ORC_DEEP="$G/objects/view_frame_quads_create.c $G/native/nat_host.c"
 ORC_SRCS=$(python3 "$D/test/gen_oracle_stubs.py" "$OUT/orc" "$D/test/cases_boot.txt" "$D/test/oracle_boot.c" "$D/test/oracle_spine.c" -- $CF $ORC_INC -- \
    $BOOT_SRCS "$G/math/sign_extend_call.c" "$G/frontend/fe10_mainui.c" "$D/viewport_setup.c" "$G/native/nat_queues.c" $ORC_DEEP "$D/test/audio_adapters.c") || { echo "FAIL boot: gen_oracle_stubs.py"; exit 1; }
 cc $CF -DBOOT_ORACLE_NO_AUDIO $ORC_INC -o "$OUT/oracle_boot" \

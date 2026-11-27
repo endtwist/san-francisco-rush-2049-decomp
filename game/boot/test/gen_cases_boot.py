@@ -271,7 +271,9 @@ for tv, mode, bufset, w, h in itertools.product((0, 1), (0, 2), (0, 1), (320, 25
     case('viewport', 'c1', [tv, mode, w, h], pokes=pk, stubs=['800071D0:1', '80007CA0'], note='tv %d mode %d buf %d %dx%d' % (tv, mode, bufset, w, h))
 
 # ---- graphics start-up ------------------------------------------------------------
-GI = ['800C8918', '800A5D34/3', '80006F30/6', '80007080/1', '80097470:807F0400/2', '800962D4/2', '800C84FC/5', SEND]
+# heap_alloc's three blocks (the sources, the priority nodes, the third table) at three designed addresses apart (one block for all three would overlay
+# three record types: the native records of each are the model's at its own place)
+GI = ['800C8918', '800A5D34/3', '80006F30/6', '80007080/1', '80097470:807F0400|807F2800|807F3000/2', '800962D4/2', '800C84FC/5', SEND]
 for inited, same, lock in itertools.product((0, 1), (0, 1), (0, 1)):
     pk = [(0x8011023C, 1, inited), (0x80146200, 4, 16 if same else 3), (0x80149410, 4, 16 if same else 3), (0x80110274, 1, lock)]
     case('gfx_init', 'c1', [32, 16, 16, 5, 64, 'f:3F800000', 'f:43480000', 0], pokes=pk, stubs=GI,

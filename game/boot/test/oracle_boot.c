@@ -727,6 +727,7 @@ static const struct { u32 callee; int arg; u32 a0, word; } ORC_NULL_ARGS[] = {
     { 0x80006F30u, 4, 0x80034690u, 0x80030150u },   /* the loader thread's (the main thread) */
     { 0x80006F30u, 4, 0x80034840u, 0x800326D0u },   /* the simulation thread's (the main thread) */
     { 0x80006F30u, 4, 0x800344E0u, 0x80031D70u },   /* the game thread's (the main thread) */
+    { 0x80006F30u, 4, 0x80034F00u, 0x800339F0u },   /* the sound command thread's (voice_manager_start; state_native.c dc_kthreads) */
     { 0x80000450u, 1, 0x8002E8E8u, 0x800344E0u },   /* osCreateScheduler: the scheduler thread's stack top (the main thread; state_native.c DC_SCHED_STACK) */
     { 0x80006814u, 1, 0x00B0CB10u, 0x80086A50u },   /* inflate_rom: the game code image's link address (the main thread) */
 };
@@ -847,6 +848,18 @@ s32 orc_stub_pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArgO *args)   /* t
     for (u32 i = 0; args && args[i].k && 2 + i < 8; i++) c.w[2 + i] = args[i].k == 'p' ? orc_map(args[i].v.p) : (u32)args[i].v.i;
     if (orc_stub_enter(&c, &v0)) return (s32)v0;
     return pp_text_sprintf(dst, fmt, args);
+}
+/* nat_heap_alloc_records (native/nat_heap.c): the ROM's heap_alloc(heap, count * stride); a stubbed allocation's records are the model's records at the
+ * word the stub returns (a designed block, 0x807F0400) */
+void *nat_heap_alloc_records(void *h, s32 sid, u32 count, u32 n64_stride);
+void *nat_obj_records_at(s32 sid, u32 n64, u32 count, u32 stride);
+void *orc_stub_nat_heap_alloc_records(void *h, s32 sid, u32 count, u32 n64_stride)
+{
+    OrcCall c; u32 v0;
+    memset(&c, 0, sizeof c); c.addr = 0x80097470u;
+    c.w[0] = orc_map(h); c.w[1] = count * n64_stride;
+    if (orc_stub_enter(&c, &v0)) return v0 >= 0x80000000u && v0 < 0x80800000u ? nat_obj_records_at(sid, v0, count, n64_stride) : NULL;
+    return nat_heap_alloc_records(h, sid, count, n64_stride);
 }
 static void orc_log(const OrcCall *c, int k)
 {
