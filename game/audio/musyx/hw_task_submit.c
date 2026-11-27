@@ -18,15 +18,14 @@
 #include "musyx.h"
 
 void audio_task_submit(void);
-AudioBlock *hw_command_block(u32 k);   /* hw_subframe_build.c: block k of the current command buffer (hw.sfd_current is block 0) */
 
 #define AUDIO_UCODE_BOOT 0x80027DD0u         /* origin: the boot microcode (its first instruction) */
 #define AUDIO_UCODE_BOOT_END 0x80027EA0u     /* origin: the end of the boot microcode */
 #define AUDIO_UCODE 0x8002A050u              /* origin: the audio microcode text */
 #define AUDIO_UCODE_DATA 0x8002E210u         /* origin: the audio microcode data */
 
-/* The blocks of a command buffer are records of their own (2576 bytes apart in the buffer: hw_subframe_build makes block k at the address of
- * block 0 plus k * 2576), not a host array, while the AudioTask names a run of `blocks` AudioBlocks: the frame's blocks are handed on as one. The
+/* The blocks of a command buffer are the AudioBlock records of its heap block (2576 bytes apart in the original), which the AudioTask names as a run of
+ * `blocks` AudioBlocks: the frame's blocks are handed on as one. The
  * run is taken when the task is submitted: the next frame builds into the other buffer, and the task runs before the next submission (hw_task_wait). */
 #define HW_TASK_MAX_BLOCKS 16
 static AudioBlock task_blocks[HW_TASK_MAX_BLOCKS];
@@ -48,7 +47,7 @@ void hw_task_submit(const AudioBlock *commands, u16 count)
         hw.task_data_size = count;
         MX_CHECK(count - 1, task_blocks);
         for (k = 0; k < count; k++)
-            task_blocks[k] = *hw_command_block(k);
+            task_blocks[k] = commands[k];   /* the blocks of the command list the task names (the caller's hw.sfd_current: the records of the buffer) */
         audio_task_submit();
         hw.task_pending = 1;
     }
