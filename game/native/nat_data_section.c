@@ -130,7 +130,7 @@ static void load_record(s32 sid, u32 at, u8 *elem, u32 lo, u32 hi, const u8 *byt
     }
 }
 
-/* power-on: RDRAM holds zeros before the IPL3 copies the boot segment, so every root starts as zeros (NULL pointers) */
+/* power-on: the console memory holds zeros before the IPL3 copies the boot segment, so every root starts as zeros (NULL pointers) */
 void nat_roots_power_on(void)
 {
     for (unsigned i = 0; i < nat_nroots; i++) {

@@ -42,6 +42,9 @@ static void dc_res_offline_sink(const void *dst, const void *src, u32 n)
         memcpy(pp_p(n64, n), src, n);   /* and the image the state is exported over: the bytes no member holds keep these */
 }
 
+/* a MusyX bank (resources 6..8, byte data of the sound code) loads into a block: the recorded session's members over its words leave the model */
+static void dc_res_bank(const void *block, u32 n) { nat_exclude_roots(nat_map_n64(block), n); }
+
 /* the resources folder the font loader reads ($RUSH_RESOURCES), opened once: a screen callback's first frame loads its font (text_font_set), which runs the
  * resource loader for real: its typed records (nat_res_typed_attach) are made from the resources folder, its bytes go to the image (dc_res_offline_sink) */
 static inline void dc_text_resources_open(void)
@@ -49,6 +52,7 @@ static inline void dc_text_resources_open(void)
     if (!gc_res_is_open())
         gc_res_open(getenv("RUSH_RESOURCES") != NULL ? getenv("RUSH_RESOURCES") : ".");
     nat_res_offline_sink = dc_res_offline_sink;
+    nat_res_bank_hook = dc_res_bank;
 }
 
 static inline void dc_text_prepare(void)

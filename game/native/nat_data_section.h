@@ -13,7 +13,7 @@
 #include "core.h"
 
 void nat_load_data_section(const GcResEntry *section, const u8 *bytes, u32 n);
-void nat_roots_power_on(void);                            /* power-on: every root reads zeros (RDRAM before the IPL3 copy) */
+void nat_roots_power_on(void);                            /* power-on: every root reads zeros (the console memory before the IPL3 copy) */
 u32 nat_data_section_unplaced(void);                       /* pointer words of the last section that named no place of the model */
 void nat_clear_code_section(const GcResEntry *section);    /* a code section's range reads zeros in the model (its code is not shipped) */
 /* the decoder's output word of a code image at `offset` (0 .. image->size): a place the serializer writes as image->vram + offset */

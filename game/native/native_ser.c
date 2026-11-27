@@ -14,8 +14,12 @@
  * One native home per byte is a property of the model (gen_native.py resolve_ownership); nat_each_mapped lets a test check it.
  * Objects made by nat_obj_at and foreign objects (nat_foreign_add) take their bytes over from the global blocks: the members
  * of a block inside their range are skipped by import and export while they live (the claim lists).
+ *
+ * The other half, the live memory view and the stack cells of the test and export programs, is tools/native/harness/nat_live_view.c; this file
+ * reaches it only through nat_ser_live (native_ser_internal.h), which is NULL in the game.
  */
 #include "native/nat.h"
+#include "native/native_ser_internal.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -33,19 +37,6 @@ void nat_foreign_hook_add(u32 (*fn)(const void *p))
     g_hook[g_nhook++] = fn;
 }
 
-#define PHYS(a) ((a) & 0x1FFFFFFFu)
-#define RDRAM_MAX GC_RDRAM_SIZE
-
-static inline u16 be16(const u8 *p) { return (u16)(p[0] << 8 | p[1]); }
-static inline u32 be32(const u8 *p) { return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3]; }
-static inline u64 be64(const u8 *p) { return (u64)be32(p) << 32 | be32(p + 4); }
-static inline void pb16(u8 *p, u16 v) { p[0] = (u8)(v >> 8); p[1] = (u8)v; }
-static inline void pb32(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
-static inline void pb64(u8 *p, u64 v) { pb32(p, (u32)(v >> 32)); pb32(p + 4, (u32)v); }
-/* the N64 bytes of a member (all its elements) from its first byte to the end of its last */
-static inline u32 member_span(const NatMember *m) { return m->kind == NAT_BYTES ? m->count : (m->count - 1) * m->es + m->width; }
-static inline int ptrlike(u8 kind) { return kind == NAT_PTR || kind == NAT_FN; }
-static inline size_t host_size_of(const NatMember *m) { return ptrlike(m->kind) ? sizeof(void *) : (m->kind == NAT_BYTES ? 1 : m->width); }
 
 /* ------------------------------------------------------------------------------------------------- function pointers (nat_callbacks.c) */
 /* the harness (tools/native/harness/dc_main.c) answers a callback from the recording: the function pointer a member gets for the ROM address (given the native one), and the address of such a pointer */
@@ -84,42 +75,42 @@ u32 nat_callback_addr(NatAnyFn fn)
 
 /* ------------------------------------------------------------------------------------------------- tables */
 static int g_init;
-static u32 *g_eff_count;            /* per root: elements that lie inside RDRAM */
+u32 *nat_ser_eff_count;                   /* per root: elements that lie inside RDRAM */
 static u32 *g_by_host;              /* root indices sorted by host address */
-static u32 *g_hi_prefix;            /* roots are sorted by n64 base: prefix maximum of the end address */
-static u32 g_root_end(unsigned i)
+u32 *nat_ser_hi_prefix;                   /* roots are sorted by n64 base: prefix maximum of the end address */
+u32 nat_ser_root_end(unsigned i)
 {
     const NatRoot *r = &nat_roots[i];
     u32 w = r->sid >= 0 ? nat_structs[r->sid].n64_size : r->width;
-    return r->n64_base + (g_eff_count[i] ? (g_eff_count[i] - 1) * r->n64_stride + w : 0);
+    return r->n64_base + (nat_ser_eff_count[i] ? (nat_ser_eff_count[i] - 1) * r->n64_stride + w : 0);
 }
 static int cmp_host(const void *a, const void *b)
 {
     const char *pa = (const char *)nat_roots[*(const u32 *)a].ptr, *pb = (const char *)nat_roots[*(const u32 *)b].ptr;
     return pa < pb ? -1 : pa > pb;
 }
-static void init_tables(void)
+void nat_ser_init_tables(void)
 {
     if (g_init) return;
     g_init = 1;
-    g_eff_count = calloc(nat_nroots, sizeof(u32));
+    nat_ser_eff_count = calloc(nat_nroots, sizeof(u32));
     g_by_host = malloc(nat_nroots * sizeof(u32));
-    g_hi_prefix = malloc(nat_nroots * sizeof(u32));
+    nat_ser_hi_prefix = malloc(nat_nroots * sizeof(u32));
     for (unsigned i = 0; i < nat_nroots; i++) {
         const NatRoot *r = &nat_roots[i];
         u32 w = r->sid >= 0 ? nat_structs[r->sid].n64_size : r->width;
         u32 n = r->count;
         u32 base = PHYS(r->n64_base);
         while (n && base + (n - 1) * r->n64_stride + w > RDRAM_MAX) n--;
-        g_eff_count[i] = n;
+        nat_ser_eff_count[i] = n;
         g_by_host[i] = i;
     }
     qsort(g_by_host, nat_nroots, sizeof(u32), cmp_host);
     u32 mx = 0;
     for (unsigned i = 0; i < nat_nroots; i++) {
-        u32 e = g_root_end(i);
+        u32 e = nat_ser_root_end(i);
         if (e > mx) mx = e;
-        g_hi_prefix[i] = mx;
+        nat_ser_hi_prefix[i] = mx;
     }
 }
 
@@ -148,21 +139,21 @@ static const void *token_for(u32 n64)
 int nat_is_token(const void *p) { return (const u32 *)p >= g_tok && (const u32 *)p < g_tok + NAT_MAX_TOKENS; }
 
 /* ------------------------------------------------------------------------------------------------- objects, claims, foreign */
-typedef struct { u32 n64; u32 size; s32 sid; void *host; u32 bytes; } NatObj;   /* bytes: the bytes the record holds (nat_obj_new_bytes), 0 = its whole span */
 #define NAT_ARENA_SIZE (256u << 20)
 #define ARENA_PFX 16u                /* in front of every object: u32 magic, u32 N64 address (nat_obj_n64) */
 #define ARENA_MAGIC 0x4F424A31u
-static u8 *g_snap;                  /* harness: private copy of the image at the last nat_import, what lazily made objects are read from.
-                                     * live (nat_attach): the residue, the platform image itself */
+u8 *nat_ser_snap;                   /* harness: private copy of the image at the last nat_import, what lazily made objects are read from;
+                                     * attached (the live view of the test programs): the residue, the image itself */
 static u8 *g_arena;
 static u32 g_arena_used;
-static NatObj *g_obj;               /* sorted by N64 address */
-static u32 g_nobj, g_objcap;
+NatObj *nat_ser_obj;                      /* sorted by N64 address */
+u32 nat_ser_nobj;
+static u32 g_objcap;
 typedef struct { void *host; u32 n64; } HostEnt;
 static HostEnt *g_byhost;           /* the same objects and the dormant views, sorted by host address (nat_map_n64 of an interior pointer) */
 static u32 g_nhost, g_hostcap;
 /* The running game sees the memory of a pool as several record types (the level pool as LevelObject, Target and AnimObj, by different callers). One view is the object that holds the
- * bytes (g_obj); a view another caller made earlier is dormant: its host stays valid (a pointer another record holds keeps mapping to the address), its members are re-read from the
+ * bytes (nat_ser_obj); a view another caller made earlier is dormant: its host stays valid (a pointer another record holds keeps mapping to the address), its members are re-read from the
  * image when a caller asks for that view again, and written to the image when another view takes the bytes over. */
 typedef struct { s32 sid; u32 n64; void *host; u32 gen; } NatDorm;   /* gen: the import round that read the view last */
 static NatDorm *g_dorm;
@@ -173,20 +164,22 @@ static void *g_arena_free[ARENA_CLASSES];
 #define QUAR_N 2048u
 static struct { void *host; u32 cls; } g_quar[QUAR_N];
 static u32 g_nquar, g_quar_head;
-static int g_live;                  /* nat_attach: the native state is the game's memory, the image only the residue */
-typedef struct { u32 n64, size; void *host; u32 host_size, elem_n64, elem_host; const char *what; u8 map, local; } NatForeign;   /* map / local: what is "map" / "local" */
-static NatForeign *g_for;
-static u32 g_nfor, g_forcap;
-/* the entries that hold bytes (every entry but the pointer-only "map" ones), as indices into g_for in ascending order: the byte lookups
- * (claimed, foreign_find_data) run per byte of an address access, and most entries are maps */
-static u32 *g_fdata;
-static u32 g_nfdata, g_fdatacap;
+int nat_ser_attached;               /* the live view made the native state the game's memory, the image only the residue */
+const NatSerLive *nat_ser_live;     /* the live view (tools/native/harness/nat_live_view.c; NULL in the game) */
+NatForeign *nat_ser_for;
+u32 nat_ser_nfor;
+static u32 g_forcap;
+/* the entries that hold bytes (every entry but the pointer-only "map" ones), as indices into nat_ser_for in ascending order: the byte lookups
+ * (claimed, nat_ser_foreign_find_data) run per byte of an address access, and most entries are maps */
+u32 *nat_ser_fdata;
+u32 nat_ser_nfdata;
+static u32 g_fdatacap;
 static void fdata_rebuild(void)
 {
-    if (g_fdatacap < g_forcap) { g_fdatacap = g_forcap; g_fdata = realloc(g_fdata, g_fdatacap * sizeof *g_fdata); }
-    g_nfdata = 0;
-    for (u32 i = 0; i < g_nfor; i++)
-        if (!g_for[i].map) g_fdata[g_nfdata++] = i;
+    if (g_fdatacap < g_forcap) { g_fdatacap = g_forcap; nat_ser_fdata = realloc(nat_ser_fdata, g_fdatacap * sizeof *nat_ser_fdata); }
+    nat_ser_nfdata = 0;
+    for (u32 i = 0; i < nat_ser_nfor; i++)
+        if (!nat_ser_for[i].map) nat_ser_fdata[nat_ser_nfdata++] = i;
 }
 
 static const NatObj *obj_find(u32 phys);
@@ -194,12 +187,12 @@ static const NatObj *obj_find(u32 phys);
  * only candidate */
 static int obj_claims(u32 phys, u32 len)
 {
-    u32 lo = 0, hi = g_nobj;
+    u32 lo = 0, hi = nat_ser_nobj;
     while (lo < hi) {
         u32 mid = (lo + hi) / 2;
-        if (PHYS(g_obj[mid].n64) + g_obj[mid].size <= phys) lo = mid + 1; else hi = mid;
+        if (PHYS(nat_ser_obj[mid].n64) + nat_ser_obj[mid].size <= phys) lo = mid + 1; else hi = mid;
     }
-    return lo < g_nobj && PHYS(g_obj[lo].n64) < phys + len;
+    return lo < nat_ser_nobj && PHYS(nat_ser_obj[lo].n64) < phys + len;
 }
 /* nat_export: one bit per byte that an object or a byte-holding foreign run holds, made once per export (claimed() is asked for every member of every
  * root element) */
@@ -219,10 +212,10 @@ static void claim_bits_build(void)
 {
     if (!g_claim_bits) g_claim_bits = malloc(RDRAM_MAX >> 3);
     memset(g_claim_bits, 0, RDRAM_MAX >> 3);
-    for (u32 i = 0; i < g_nobj; i++) claim_bits_mark(PHYS(g_obj[i].n64), g_obj[i].size);
+    for (u32 i = 0; i < nat_ser_nobj; i++) claim_bits_mark(PHYS(nat_ser_obj[i].n64), nat_ser_obj[i].size);
     g_claim_empty_runs = 0;
-    for (u32 k = 0; k < g_nfdata; k++) {
-        const NatForeign *f = &g_for[g_fdata[k]];
+    for (u32 k = 0; k < nat_ser_nfdata; k++) {
+        const NatForeign *f = &nat_ser_for[nat_ser_fdata[k]];
         if (f->size) claim_bits_mark(PHYS(f->n64), f->size); else g_claim_empty_runs++;
     }
     g_claim_bits_on = 1;
@@ -236,44 +229,44 @@ static int claimed(u32 phys, u32 len)
             if (!(a & 7) && a + 8 <= hi) { if (g_claim_bits[a >> 3]) return 1; a += 7; continue; }
             if (g_claim_bits[a >> 3] & (1u << (a & 7))) return 1;
         }
-        for (u32 k = 0; g_claim_empty_runs && k < g_nfdata; k++) {     /* a run of no bytes claims a range that strictly contains its address */
-            const NatForeign *f = &g_for[g_fdata[k]];
+        for (u32 k = 0; g_claim_empty_runs && k < nat_ser_nfdata; k++) {     /* a run of no bytes claims a range that strictly contains its address */
+            const NatForeign *f = &nat_ser_for[nat_ser_fdata[k]];
             if (!f->size && phys < PHYS(f->n64) && phys + len > PHYS(f->n64)) return 1;
         }
         return 0;
     }
     if (obj_claims(phys, len)) return 1;
-    for (u32 k = 0; k < g_nfdata; k++) {
-        const NatForeign *f = &g_for[g_fdata[k]];
+    for (u32 k = 0; k < nat_ser_nfdata; k++) {
+        const NatForeign *f = &nat_ser_for[nat_ser_fdata[k]];
         if (phys < PHYS(f->n64) + f->size && phys + len > PHYS(f->n64)) return 1;
     }
     return 0;
 }
-#define ANY_CLAIM (g_nobj || g_nfor)
+#define ANY_CLAIM (nat_ser_nobj || nat_ser_nfor)
 
 void nat_foreign_add(u32 n64, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what)
 {
-    if (g_nfor == g_forcap) { g_forcap = g_forcap ? g_forcap * 2 : 64; g_for = realloc(g_for, g_forcap * sizeof(NatForeign)); }
+    if (nat_ser_nfor == g_forcap) { g_forcap = g_forcap ? g_forcap * 2 : 64; nat_ser_for = realloc(nat_ser_for, g_forcap * sizeof(NatForeign)); }
     NatForeign f = { n64, size, host, host_size, elem_n64, elem_host, what, 0, 0 };
     f.map = what != NULL && !strcmp(what, "map");
     f.local = what != NULL && !strcmp(what, "local");
-    g_for[g_nfor++] = f;
+    nat_ser_for[nat_ser_nfor++] = f;
     fdata_rebuild();
 }
 void nat_foreign_remove(const void *host)
 {
-    for (u32 i = 0; i < g_nfor; i++)
-        if (g_for[i].host == host) { g_for[i] = g_for[--g_nfor]; fdata_rebuild(); return; }
+    for (u32 i = 0; i < nat_ser_nfor; i++)
+        if (nat_ser_for[i].host == host) { nat_ser_for[i] = nat_ser_for[--nat_ser_nfor]; fdata_rebuild(); return; }
 }
 
 static int foreign_is_map(const NatForeign *f) { return f->map; }
 
 /* the smallest registered run that is not a pointer-only ("map") entry: the entries that hold bytes */
-static const NatForeign *foreign_find_data(u32 phys)
+const NatForeign *nat_ser_foreign_find_data(u32 phys)
 {
     const NatForeign *best = NULL;
-    for (u32 k = 0; k < g_nfdata; k++) {   /* the byte-holding entries (no map), in g_for order */
-        const NatForeign *f = &g_for[g_fdata[k]];
+    for (u32 k = 0; k < nat_ser_nfdata; k++) {   /* the byte-holding entries (no map), in nat_ser_for order */
+        const NatForeign *f = &nat_ser_for[nat_ser_fdata[k]];
         u32 lo = PHYS(f->n64);
         if (phys >= lo && (phys - lo < f->size || (!f->size && phys == lo)) && (!best || f->size < best->size)) best = f;
     }
@@ -281,21 +274,21 @@ static const NatForeign *foreign_find_data(u32 phys)
 }
 
 /* does a byte-holding entry overlap [phys, phys + len) */
-static int fdata_overlaps(u32 phys, u32 len)
+int nat_ser_fdata_overlaps(u32 phys, u32 len)
 {
-    for (u32 k = 0; k < g_nfdata; k++) {
-        const NatForeign *f = &g_for[g_fdata[k]];
+    for (u32 k = 0; k < nat_ser_nfdata; k++) {
+        const NatForeign *f = &nat_ser_for[nat_ser_fdata[k]];
         u32 lo = PHYS(f->n64);
         if (phys < lo + (f->size ? f->size : 1) && lo < phys + len) return 1;
     }
     return 0;
 }
 
-static const NatForeign *foreign_find_n64(u32 phys)
+const NatForeign *nat_ser_foreign_find_n64(u32 phys)
 {
     const NatForeign *best = NULL;
-    for (u32 i = 0; i < g_nfor; i++) {
-        const NatForeign *f = &g_for[i];
+    for (u32 i = 0; i < nat_ser_nfor; i++) {
+        const NatForeign *f = &nat_ser_for[i];
         u32 lo = PHYS(f->n64);
         if (phys >= lo && (phys - lo < f->size || (!f->size && phys == lo)) && (!best || f->size < best->size)) best = f;
     }
@@ -333,7 +326,7 @@ static const void *resolve_in_root(unsigned ri, u32 phys)
     u32 off = phys - base;
     u32 idx = off / r->n64_stride;
     u32 rem = off - idx * r->n64_stride;
-    if (idx >= g_eff_count[ri]) return NULL;
+    if (idx >= nat_ser_eff_count[ri]) return NULL;
     char *eh = (char *)r->ptr + (size_t)idx * r->native_stride;
     if (r->sid < 0) return rem == 0 ? eh : NULL;
     return resolve_in_struct(&nat_structs[r->sid], rem, eh);
@@ -341,18 +334,18 @@ static const void *resolve_in_root(unsigned ri, u32 phys)
 
 static const NatObj *obj_find(u32 phys)
 {
-    u32 lo = 0, hi = g_nobj;
+    u32 lo = 0, hi = nat_ser_nobj;
     while (lo < hi) {
         u32 mid = (lo + hi) / 2;
-        if (PHYS(g_obj[mid].n64) + g_obj[mid].size <= phys) lo = mid + 1; else hi = mid;
+        if (PHYS(nat_ser_obj[mid].n64) + nat_ser_obj[mid].size <= phys) lo = mid + 1; else hi = mid;
     }
-    if (lo < g_nobj && PHYS(g_obj[lo].n64) <= phys) return &g_obj[lo];
+    if (lo < nat_ser_nobj && PHYS(nat_ser_obj[lo].n64) <= phys) return &nat_ser_obj[lo];
     return NULL;
 }
 
 void *nat_map_host(u32 n64)
 {
-    init_tables();
+    nat_ser_init_tables();
     if (n64 == 0) return NULL;
     if (n64 == 0xFFFFFFFFu) return NAT_PTR_NONE;
     if (n64 >= 0x80000000u && n64 < 0x80000000u + RDRAM_MAX) {
@@ -362,13 +355,13 @@ void *nat_map_host(u32 n64)
             const void *p = resolve_in_struct(&nat_structs[o->sid], phys - PHYS(o->n64), o->host);
             if (p) return (void *)p;
         }
-        if (g_nfor) {
-            const NatForeign *f = foreign_find_n64(phys);
+        if (nat_ser_nfor) {
+            const NatForeign *f = nat_ser_foreign_find_n64(phys);
             if (f && foreign_is_map(f) && !f->elem_n64) {
                 /* a byte chunk behind a pointer-only entry stays the residue (a host pointer reads its bytes there), also where a root lies under it: the
                  * front-end overlay's statics stay registered over the addresses the race heap reuses (a car's TXLD chunk on TRACK 3) */
-                f = foreign_find_data(phys);
-                if (!f && g_live) return g_snap + phys;
+                f = nat_ser_foreign_find_data(phys);
+                if (!f && nat_ser_attached) return nat_ser_snap + phys;
             }
             if (f) {
                 u32 d = phys - PHYS(f->n64);
@@ -383,14 +376,14 @@ void *nat_map_host(u32 n64)
             if (PHYS(nat_roots[mid].n64_base) <= phys) lo = mid + 1; else hi = mid;
         }
         for (unsigned i = lo; i-- > 0;) {
-            if (PHYS(g_hi_prefix[i]) <= phys) break;
-            if (phys < PHYS(g_root_end(i))) {
+            if (PHYS(nat_ser_hi_prefix[i]) <= phys) break;
+            if (phys < PHYS(nat_ser_root_end(i))) {
                 const void *p = resolve_in_root(i, phys);
                 if (p && !(ANY_CLAIM && claimed(phys, 1))) return (void *)p;
             }
         }
     }
-    if (g_live && n64 >= 0x80000000u && n64 < 0x80000000u + RDRAM_MAX) return g_snap + PHYS(n64);   /* bytes no member holds: the residue */
+    if (nat_ser_attached && n64 >= 0x80000000u && n64 < 0x80000000u + RDRAM_MAX) return nat_ser_snap + PHYS(n64);   /* bytes no member holds: the residue */
     return (void *)token_for(n64);
 }
 
@@ -412,22 +405,18 @@ static u32 n64_off_in_struct(const NatStruct *s, size_t rem)
     return ~0u;
 }
 
-static int cell_n64(const void *p, u32 *n64);       /* a pointer to a cell of a word of the caller's frame (nat_cell) */
-
-static u32 nat_alias_n64(const void *p);
 static int g_peek;
-static u32 g_peek_misses;
-static u32 nat_alias_peek(const void *p);
+u32 nat_ser_peek_misses;
 void nat_map_peek(int on) { g_peek = on; }
-u32 nat_map_peek_misses(void) { u32 n = g_peek_misses; g_peek_misses = 0; return n; }
+u32 nat_map_peek_misses(void) { u32 n = nat_ser_peek_misses; nat_ser_peek_misses = 0; return n; }
 u32 nat_map_n64(const void *p)
 {
-    init_tables();
+    nat_ser_init_tables();
     if (!p) return 0;
     if (p == NAT_PTR_NONE) return 0xFFFFFFFFu;
     if (nat_is_token(p)) return *(const u32 *)p;
-    { u32 c; if (cell_n64(p, &c)) return c; }
-    if (g_live && (const u8 *)p >= g_snap && (const u8 *)p < g_snap + RDRAM_MAX) return 0x80000000u | (u32)((const u8 *)p - g_snap);
+    if (nat_ser_live) { u32 c; if (nat_ser_live->cell_n64(p, &c)) return c; }
+    if (nat_ser_attached && (const u8 *)p >= nat_ser_snap && (const u8 *)p < nat_ser_snap + RDRAM_MAX) return 0x80000000u | (u32)((const u8 *)p - nat_ser_snap);
     /* heap objects (the arena): the object whose host range holds p */
     if ((const u8 *)p >= g_arena && (const u8 *)p < g_arena + g_arena_used) {
         u32 lo = 0, hi = g_nhost;
@@ -449,10 +438,10 @@ u32 nat_map_n64(const void *p)
             }
         }
     }
-    {   /* the smallest registered host run that holds p: a pointer alias (256 bytes, nat_alias_n64) must not shadow the exact run of a local made after it */
+    {   /* the smallest registered host run that holds p: a pointer alias of the live view (256 bytes) must not shadow the exact run of a local made after it */
         const NatForeign *best = NULL;
-        for (u32 i = 0; i < g_nfor; i++) {
-            const NatForeign *f = &g_for[i];
+        for (u32 i = 0; i < nat_ser_nfor; i++) {
+            const NatForeign *f = &nat_ser_for[i];
             const u8 *lo = f->host;
             if ((const u8 *)p >= lo && ((size_t)((const u8 *)p - lo) < f->host_size || (!f->host_size && (const u8 *)p == lo))) {
                 size_t d = (size_t)((const u8 *)p - lo);
@@ -493,8 +482,12 @@ u32 nat_map_n64(const void *p)
         u32 a = g_hook[i](p);
         if (a != 0xFFFFFFFFu) return a;
     }
-    if (g_peek) return nat_alias_peek(p);
-    if (g_live) return nat_alias_n64(p);
+    if (g_peek) {
+        if (nat_ser_live) return nat_ser_live->alias_peek(p);
+        nat_ser_peek_misses++;
+        return 0;
+    }
+    if (nat_ser_attached) return nat_ser_live->alias_n64(p);
     pp_fault("nat_map_n64: pointer is no native object", (u32)(uintptr_t)p);
     return 0;
 }
@@ -507,20 +500,19 @@ static void *import_ptr(u32 v)
     if (!p) nat_stats.ptr_null++; else if (nat_is_token(p)) nat_stats.ptr_token++; else nat_stats.ptr_member++;
     return p;
 }
-static void *import_ptr_typed(u32 v, s32 target);
 static u32 claim_bytes(s32 sid, u32 phys);
 static void *handle_slot_view(s32 sid, u32 phys);
 /* the host pointer the N64 word of a pointer-like member stands for: a listed callback for a member that holds functions, else an object or a token */
-static void *import_word(const NatMember *m, u32 v, int typed)
+void *nat_ser_import_word(const NatMember *m, u32 v, int typed)
 {
     if (m && m->fn && v) {
         NatAnyFn f = nat_callback_of(v);
         if (f) { void *p; memcpy(&p, &f, sizeof p); return p; }
     }
-    return typed && m && m->kind == NAT_PTR ? import_ptr_typed(v, m->target) : import_ptr(v);
+    return typed && m && m->kind == NAT_PTR ? nat_ser_import_ptr_typed(v, m->target) : import_ptr(v);
 }
 /* the N64 word of the host pointer a pointer-like member holds */
-static u32 export_word(const NatMember *m, const void *p)
+u32 nat_ser_export_word(const NatMember *m, const void *p)
 {
     if (m && m->fn && p) {
         NatAnyFn f;
@@ -562,7 +554,7 @@ static void *root_elem_at(s32 sid, u32 phys)
     for (unsigned i = lo; i-- > 0;) {
         const NatRoot *r = &nat_roots[i];
         u32 base = PHYS(r->n64_base);
-        if (r->sid == sid && phys >= base && r->n64_stride && (phys - base) % r->n64_stride == 0 && (phys - base) / r->n64_stride < g_eff_count[i])
+        if (r->sid == sid && phys >= base && r->n64_stride && (phys - base) % r->n64_stride == 0 && (phys - base) / r->n64_stride < nat_ser_eff_count[i])
             return (char *)r->ptr + (size_t)((phys - base) / r->n64_stride) * r->native_stride;
         if (base + 0x100000u < phys) break;       /* no array of the model is longer: stop looking back */
     }
@@ -585,9 +577,9 @@ static s32 pool_record_sid(s32 sid)
     return sid >= 0 && (sid == target || sid == anim) ? level : sid;
 }
 /* the pointer an object's typed pointer member gets: the target object is made when the value looks like its address */
-static void *import_ptr_typed(u32 v, s32 target)
+void *nat_ser_import_ptr_typed(u32 v, s32 target)
 {
-    if (target >= 0 && v >= 0x80000000u && v < 0x80000000u + RDRAM_MAX && !(v & 3) && g_nobj < 200000) {
+    if (target >= 0 && v >= 0x80000000u && v < 0x80000000u + RDRAM_MAX && !(v & 3) && nat_ser_nobj < 200000) {
         u32 phys = PHYS(v);
         u32 size = claim_bytes(target, phys);
         {
@@ -596,7 +588,7 @@ static void *import_ptr_typed(u32 v, s32 target)
         }
         const NatObj *o = obj_find(phys);
         if (o && PHYS(o->n64) == phys && o->sid == target) return o->host;
-        if (o && PHYS(o->n64) == phys && o->sid != target && g_snap) return dorm_view(target, v);   /* another record type stands at the address: this one is a dormant view of it */
+        if (o && PHYS(o->n64) == phys && o->sid != target && nat_ser_snap) return dorm_view(target, v);   /* another record type stands at the address: this one is a dormant view of it */
         if (!o && root_elem_at(pool_record_sid(target), phys)) return import_ptr(v);        /* the element of a global array of this record type (a list header the node names): the global itself, not a copy of it */
         if (!o && phys + size <= RDRAM_MAX && !obj_find(phys + size - 1)) {
             int fresh;
@@ -632,7 +624,7 @@ static void imp_struct(s32 sid, const u8 *img_elem, u8 *host_elem, u32 elem_phys
         u32 cnt = elems_in(m, bytes);
         if (ptrlike(m->kind)) {
             for (u32 k = 0; k < cnt; k++, s += m->es) {
-                void *p = import_word(m, be32(s), is_obj);
+                void *p = nat_ser_import_word(m, be32(s), is_obj);
                 memcpy(d + (size_t)k * sizeof(void *), &p, sizeof p);
             }
         } else {
@@ -657,7 +649,7 @@ static void exp_struct(s32 sid, u8 *img_elem, const u8 *host_elem, u32 elem_phys
             for (u32 k = 0; k < cnt; k++, d += m->es) {
                 void *p;
                 memcpy(&p, s + (size_t)k * sizeof(void *), sizeof p);
-                pb32(d, export_word(m, p));
+                pb32(d, nat_ser_export_word(m, p));
             }
         } else {
             for (u32 k = 0; k < cnt; k++, d += m->es) exp_scalar(m->width, s + (size_t)k * m->width, d);
@@ -667,10 +659,10 @@ static void exp_struct(s32 sid, u8 *img_elem, const u8 *host_elem, u32 elem_phys
 
 void nat_reset(void)
 {
-    init_tables();
+    nat_ser_init_tables();
     if (g_arena_used) memset(g_arena, 0, g_arena_used);
     g_arena_used = 0;
-    g_nobj = 0;
+    nat_ser_nobj = 0;
     g_nhost = 0;
     g_ndorm = 0;
     memset(g_arena_free, 0, sizeof g_arena_free);
@@ -681,7 +673,6 @@ void nat_reset(void)
     }
 }
 
-static void import_roots(const u8 *rdram);
 /* bytes of a callee's effect that the model has no member for (unhomed_byte_set, below): nat_each_unhomed hands them to the harness, whose export puts them in the image */
 typedef struct { u32 pa; u8 val; } UnhomedByte;
 static UnhomedByte *g_unhomed;
@@ -691,17 +682,17 @@ void nat_import(const u8 *rdram)
 {
     nat_reset();
     memset(&nat_stats, 0, sizeof nat_stats);
-    if (!g_snap) g_snap = malloc(RDRAM_MAX);
-    memcpy(g_snap, rdram, RDRAM_MAX);
+    if (!nat_ser_snap) nat_ser_snap = malloc(RDRAM_MAX);
+    memcpy(nat_ser_snap, rdram, RDRAM_MAX);
     g_nunhomed = 0;
-    import_roots(rdram);
+    nat_ser_import_roots(rdram);
 }
 
-static void import_roots(const u8 *rdram)
+void nat_ser_import_roots(const u8 *rdram)
 {
     for (unsigned ri = 0; ri < nat_nroots; ri++) {
         const NatRoot *r = &nat_roots[ri];
-        u32 n = g_eff_count[ri];
+        u32 n = nat_ser_eff_count[ri];
         u32 base = PHYS(r->n64_base);
         if (r->sid < 0) {
             for (u32 e = 0; e < n; e++) {
@@ -724,11 +715,11 @@ static void import_roots(const u8 *rdram)
 
 void nat_export(u8 *rdram)
 {
-    init_tables();
+    nat_ser_init_tables();
     if (ANY_CLAIM) claim_bits_build();
     for (unsigned ri = 0; ri < nat_nroots; ri++) {
         const NatRoot *r = &nat_roots[ri];
-        u32 n = g_eff_count[ri];
+        u32 n = nat_ser_eff_count[ri];
         u32 base = PHYS(r->n64_base);
         if (r->sid < 0) {
             int some_claimed = n && ANY_CLAIM && claimed(base, (n - 1) * r->n64_stride + r->width);   /* else no element is: one test for the root */
@@ -744,21 +735,21 @@ void nat_export(u8 *rdram)
                 } else exp_scalar(r->width, s, d);
             }
         } else {
-            g_exp_root_unclaimed = n && !(ANY_CLAIM && claimed(base, PHYS(g_root_end(ri)) - base));
+            g_exp_root_unclaimed = n && !(ANY_CLAIM && claimed(base, PHYS(nat_ser_root_end(ri)) - base));
             for (u32 e = 0; e < n; e++)
                 exp_struct(r->sid, rdram + base + e * r->n64_stride, (const u8 *)r->ptr + (size_t)e * r->native_stride, base + e * r->n64_stride, 0);
             g_exp_root_unclaimed = 0;
         }
     }
-    for (u32 i = 0; i < g_nobj; i++) exp_struct(g_obj[i].sid, rdram + PHYS(g_obj[i].n64), g_obj[i].host, PHYS(g_obj[i].n64), 1);
+    for (u32 i = 0; i < nat_ser_nobj; i++) exp_struct(nat_ser_obj[i].sid, rdram + PHYS(nat_ser_obj[i].n64), nat_ser_obj[i].host, PHYS(nat_ser_obj[i].n64), 1);
     g_claim_bits_on = 0;
 }
 
 /* the bytes of the plain byte-holding foreign runs below RDRAM_MAX (as raw_r8 reads them: a run is its host bytes), over an image nat_export wrote */
 void nat_export_foreign(u8 *img)
 {
-    for (u32 k = 0; k < g_nfdata; k++) {
-        const NatForeign *f = &g_for[g_fdata[k]];
+    for (u32 k = 0; k < nat_ser_nfdata; k++) {
+        const NatForeign *f = &nat_ser_for[nat_ser_fdata[k]];
         u32 lo = PHYS(f->n64), n = f->size < f->host_size ? f->size : f->host_size;
         if (f->elem_n64 || !f->host_size || lo >= RDRAM_MAX) continue;
         if (lo + n > RDRAM_MAX) n = RDRAM_MAX - lo;
@@ -863,9 +854,12 @@ static void *dorm_take(s32 sid, u32 n64)
     return NULL;
 }
 
-static u8 peek_byte(u32 pa);
-static void mem_read_bytes(u32 phys, u8 *dst, u32 len);          /* live mode: the bytes the game would read (members, runs, residue) */
-static void own_mark(u32 phys, u32 len);
+/* the bytes the game would read at [phys, phys + len) (members, objects, runs; the image where none holds a word) */
+static void mem_read_bytes(u32 phys, u8 *dst, u32 len)
+{
+    if (!nat_ser_nfor && !(nat_ser_live && nat_ser_live->owns(phys, len))) { memcpy(dst, nat_ser_snap + phys, len); return; }
+    for (u32 i = 0; i < len; i++) dst[i] = nat_ser_peek_byte(phys + i);
+}
 
 /* ---- heap handle slots. A heap handle table's slots are one record, HandleSlotArray (nat_heap.h); a handle is a pointer to one of its slots. A record of one
  * pointer at the address of a slot (GhostHandle, ProfileData, ...: what a typed pointer to a handle names) is that slot, not an object of its own: the slot's
@@ -881,8 +875,6 @@ static s32 handle_slots_sid(void)
     }
     return sid;
 }
-static void *import_ptr_typed(u32 v, s32 target);
-static u8 peek_byte(u32 pa);
 static void *handle_slot_view(s32 sid, u32 phys)
 {
     s32 arr = handle_slots_sid();
@@ -894,7 +886,7 @@ static void *handle_slot_view(s32 sid, u32 phys)
     if (!o || o->sid != arr || ((phys - PHYS(o->n64)) & 3u)) return NULL;
     void **slot = (void **)((u8 *)o->host + (size_t)((phys - PHYS(o->n64)) / 4u) * sizeof(void *));
     if (m->target >= 0 && *slot && *slot != NAT_PTR_NONE && !nat_obj_n64(*slot)) {
-        void *q = import_ptr_typed(nat_map_n64(*slot), m->target);
+        void *q = nat_ser_import_ptr_typed(nat_map_n64(*slot), m->target);
         if (q && !nat_is_token(q)) *slot = q;
     }
     return slot;
@@ -906,9 +898,9 @@ static u32 claim_bytes(s32 sid, u32 phys)
     u32 size = st->heap_size ? st->span : st->n64_size;
     if (sid == handle_slots_sid() && phys >= 32) {
         u8 h[16];
-        for (u32 i = 0; i < 16; i++) h[i] = peek_byte(phys - 32 + i);              /* the Block header (magic, next, prev, size) as the state holds it */
-        if (be32(h) != 0xFEDCBA98u && g_snap && phys + 16 <= RDRAM_MAX)
-            memcpy(h, g_snap + phys - 32, 16);                                      /* an import: the header's object is made but not read yet, the image has it */
+        for (u32 i = 0; i < 16; i++) h[i] = nat_ser_peek_byte(phys - 32 + i);              /* the Block header (magic, next, prev, size) as the state holds it */
+        if (be32(h) != 0xFEDCBA98u && nat_ser_snap && phys + 16 <= RDRAM_MAX)
+            memcpy(h, nat_ser_snap + phys - 32, 16);                                      /* an import: the header's object is made but not read yet, the image has it */
         if (be32(h) == 0xFEDCBA98u && be32(h + 12) < size) size = be32(h + 12);
     }
     return size;
@@ -916,7 +908,7 @@ static u32 claim_bytes(s32 sid, u32 phys)
 
 static void *obj_create(s32 sid, u32 n64, int *fresh)
 {
-    init_tables();
+    nat_ser_init_tables();
     if (!g_arena) g_arena = calloc(NAT_ARENA_SIZE, 1);
     const NatStruct *st = &nat_structs[sid];
     u32 phys = PHYS(n64);
@@ -932,20 +924,20 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
     const NatObj *old = obj_find(phys);
     if (old && PHYS(old->n64) == phys && old->sid == sid) return old->host;
     u8 *pre_live = NULL;
-    if (old && g_snap && PHYS(old->n64) == phys) {
+    if (old && nat_ser_snap && PHYS(old->n64) == phys) {
         /* another view of the same bytes stands there: the new view's bytes are read through it, its members go to the image and it turns dormant */
-        u32 at = (u32)(old - g_obj);
+        u32 at = (u32)(old - nat_ser_obj);
         u32 want = st->heap_size ? st->span : st->n64_size;
         if (phys + want > RDRAM_MAX) pp_fault("nat_obj_at: object runs past RDRAM", n64);
         pre_live = malloc(want ? want : 1);
         mem_read_bytes(phys, pre_live, want);
-        exp_struct(old->sid, g_snap + phys, (const u8 *)old->host, phys, 1);
+        exp_struct(old->sid, nat_ser_snap + phys, (const u8 *)old->host, phys, 1);
         dorm_push(old->sid, old->n64, old->host);
-        memmove(&g_obj[at], &g_obj[at + 1], (size_t)(g_nobj - 1 - at) * sizeof(NatObj));
-        g_nobj--;
+        memmove(&nat_ser_obj[at], &nat_ser_obj[at + 1], (size_t)(nat_ser_nobj - 1 - at) * sizeof(NatObj));
+        nat_ser_nobj--;
         old = obj_find(phys);
     }
-    if (old && (g_live || g_snap) && PHYS(old->n64) < phys) {
+    if (old && (nat_ser_attached || nat_ser_snap) && PHYS(old->n64) < phys) {
         /* the new record starts inside the span of an older one (the span is what the members of its type map: a member read past the end of the real record names bytes of
          * the next): the older claim ends where the new one begins */
         ((NatObj *)old)->size = phys - PHYS(old->n64);
@@ -958,18 +950,18 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
     u32 size = claim_bytes(sid, phys);                        /* a record of a heap block claims the bytes its members map, not the block */
     u32 full = size;
     if (phys + size > RDRAM_MAX) pp_fault("nat_obj_at: object runs past RDRAM", n64);
-    if (g_live || g_snap) {   /* an object that starts inside the new span keeps its bytes: the new claim ends there (also for the harness import: objects never overlap) */
-        u32 lo = 0, hi = g_nobj;
-        while (lo < hi) { u32 mid = (lo + hi) / 2; if (PHYS(g_obj[mid].n64) <= phys) lo = mid + 1; else hi = mid; }
-        if (lo < g_nobj && PHYS(g_obj[lo].n64) < phys + size) size = PHYS(g_obj[lo].n64) - phys;
+    if (nat_ser_attached || nat_ser_snap) {   /* an object that starts inside the new span keeps its bytes: the new claim ends there (also for the harness import: objects never overlap) */
+        u32 lo = 0, hi = nat_ser_nobj;
+        while (lo < hi) { u32 mid = (lo + hi) / 2; if (PHYS(nat_ser_obj[mid].n64) <= phys) lo = mid + 1; else hi = mid; }
+        if (lo < nat_ser_nobj && PHYS(nat_ser_obj[lo].n64) < phys + size) size = PHYS(nat_ser_obj[lo].n64) - phys;
     }
     {   /* the live bytes are taken before the claim moves the homes of the members that lie inside the range */
         u8 *live = NULL;
         if (pre_live) live = pre_live;
-        else if (g_live && g_snap) { live = malloc(full ? full : 1); mem_read_bytes(phys, live, full); }       /* the members read the whole span, the claim may be shorter */
-        else if (g_snap) {                             /* the harness (not live): the bytes as the members hold them now, not as the import read them (a member the function wrote before it made the object) */
+        else if (nat_ser_attached && nat_ser_snap) { live = malloc(full ? full : 1); mem_read_bytes(phys, live, full); }       /* the members read the whole span, the claim may be shorter */
+        else if (nat_ser_snap) {                             /* the harness (not live): the bytes as the members hold them now, not as the import read them (a member the function wrote before it made the object) */
             live = malloc(full ? full : 1);
-            for (u32 i = 0; i < full; i++) live[i] = peek_byte(phys + i);
+            for (u32 i = 0; i < full; i++) live[i] = nat_ser_peek_byte(phys + i);
         }
         u8 *host = (u8 *)dorm_take(sid, n64);          /* a view made earlier is read again in place: the pointers that name it stay good */
         int again = host != NULL;
@@ -978,31 +970,31 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
             ((u32 *)(host - ARENA_PFX))[0] = ARENA_MAGIC;
             ((u32 *)(host - ARENA_PFX))[1] = n64;
         }
-        if (g_nobj == g_objcap) {
+        if (nat_ser_nobj == g_objcap) {
             g_objcap = g_objcap ? g_objcap * 2 : 256;
-            g_obj = realloc(g_obj, g_objcap * sizeof(NatObj));
+            nat_ser_obj = realloc(nat_ser_obj, g_objcap * sizeof(NatObj));
         }
-        u32 pos = g_nobj;                              /* the table stays sorted by N64 address */
-        if (pos && PHYS(g_obj[pos - 1].n64) > phys) {
+        u32 pos = nat_ser_nobj;                              /* the table stays sorted by N64 address */
+        if (pos && PHYS(nat_ser_obj[pos - 1].n64) > phys) {
             u32 lo = 0, hi = pos;
-            while (lo < hi) { u32 mid = (lo + hi) / 2; if (PHYS(g_obj[mid].n64) < phys) lo = mid + 1; else hi = mid; }
-            memmove(&g_obj[lo + 1], &g_obj[lo], (size_t)(pos - lo) * sizeof(NatObj));
+            while (lo < hi) { u32 mid = (lo + hi) / 2; if (PHYS(nat_ser_obj[mid].n64) < phys) lo = mid + 1; else hi = mid; }
+            memmove(&nat_ser_obj[lo + 1], &nat_ser_obj[lo], (size_t)(pos - lo) * sizeof(NatObj));
             pos = lo;
         }
-        g_obj[pos].n64 = n64; g_obj[pos].size = size; g_obj[pos].sid = sid; g_obj[pos].host = host; g_obj[pos].bytes = (sid == handle_slots_sid() && full < st->n64_size) ? full : 0;   /* a slot array holds the slots of its block */
-        g_nobj++;
+        nat_ser_obj[pos].n64 = n64; nat_ser_obj[pos].size = size; nat_ser_obj[pos].sid = sid; nat_ser_obj[pos].host = host; nat_ser_obj[pos].bytes = (sid == handle_slots_sid() && full < st->n64_size) ? full : 0;   /* a slot array holds the slots of its block */
+        nat_ser_nobj++;
         if (!again) host_index_add(host, n64);
-        own_mark(phys, size);
+        if (nat_ser_live) nat_ser_live->own_mark(phys, size);
         *fresh = 1;
         nat_stats.heap_objects++;
-        if (g_snap) {                                  /* fields are read after the whole graph is registered (no recursion down a list) */
+        if (nat_ser_snap) {                                  /* fields are read after the whole graph is registered (no recursion down a list) */
             if (g_npend == g_pendcap) { g_pendcap = g_pendcap ? g_pendcap * 2 : 256; g_pend = realloc(g_pend, g_pendcap * sizeof(Pend)); }
             g_pend[g_npend].sid = sid; g_pend[g_npend].phys = phys; g_pend[g_npend].host = host; g_pend[g_npend].bytes = live; g_npend++;
             if (!g_draining) {
                 g_draining = 1;
                 while (g_npend) {
                     Pend p = g_pend[--g_npend];
-                    imp_struct(p.sid, p.bytes ? p.bytes : g_snap + p.phys, p.host, p.phys, 1);
+                    imp_struct(p.sid, p.bytes ? p.bytes : nat_ser_snap + p.phys, p.host, p.phys, 1);
                     free(p.bytes);
                 }
                 g_draining = 0;
@@ -1034,7 +1026,7 @@ static void *dorm_view(s32 sid, u32 n64)
             break;
         }
     if (old && PHYS(old->n64) == phys)
-        exp_struct(old->sid, g_snap + phys, (const u8 *)old->host, phys, 1);
+        exp_struct(old->sid, nat_ser_snap + phys, (const u8 *)old->host, phys, 1);
     if (phys + size > RDRAM_MAX) pp_fault("nat_obj_at: object runs past RDRAM", n64);
     if (!host) {
         host = arena_take(st->native_size);
@@ -1052,7 +1044,7 @@ static void *dorm_view(s32 sid, u32 n64)
         g_draining = 1;
         while (g_npend) {
             Pend q = g_pend[--g_npend];
-            imp_struct(q.sid, q.bytes ? q.bytes : g_snap + q.phys, q.host, q.phys, 1);
+            imp_struct(q.sid, q.bytes ? q.bytes : nat_ser_snap + q.phys, q.host, q.phys, 1);
             free(q.bytes);
         }
         g_draining = 0;
@@ -1082,10 +1074,10 @@ u32 nat_obj_n64(const void *p)
 /* a new object whose bytes did not exist before (the native allocator): zeroed fields, range claimed */
 void *nat_obj_new(s32 sid, u32 n64)
 {
-    u8 *saved = g_snap;
-    g_snap = NULL;                                 /* no image to read: the object starts zeroed */
+    u8 *saved = nat_ser_snap;
+    nat_ser_snap = NULL;                                 /* no image to read: the object starts zeroed */
     void *h = nat_obj_at(sid, n64);
-    g_snap = saved;
+    nat_ser_snap = saved;
     return h;
 }
 
@@ -1140,22 +1132,22 @@ void nat_obj_free(const void *host)
             g_dorm[i] = g_dorm[--g_ndorm];
             host_index_del(dh);
             ((u32 *)((u8 *)dh - ARENA_PFX))[0] = 0;
-            if (g_live) arena_give(dh, nat_structs[dsid].native_size);
+            if (nat_ser_attached) arena_give(dh, nat_structs[dsid].native_size);
         } else i++;
     }
-    u32 lo = 0, hi = g_nobj;
+    u32 lo = 0, hi = nat_ser_nobj;
     while (lo < hi) {
         u32 mid = (lo + hi) / 2;
-        if (PHYS(g_obj[mid].n64) < phys) lo = mid + 1; else hi = mid;
+        if (PHYS(nat_ser_obj[mid].n64) < phys) lo = mid + 1; else hi = mid;
     }
-    if (lo >= g_nobj || PHYS(g_obj[lo].n64) != phys) return;
-    void *ah = g_obj[lo].host;
-    s32 sid = g_obj[lo].sid;
+    if (lo >= nat_ser_nobj || PHYS(nat_ser_obj[lo].n64) != phys) return;
+    void *ah = nat_ser_obj[lo].host;
+    s32 sid = nat_ser_obj[lo].sid;
     host_index_del(ah);
-    memmove(&g_obj[lo], &g_obj[lo + 1], (size_t)(g_nobj - 1 - lo) * sizeof(NatObj));
-    g_nobj--;
+    memmove(&nat_ser_obj[lo], &nat_ser_obj[lo + 1], (size_t)(nat_ser_nobj - 1 - lo) * sizeof(NatObj));
+    nat_ser_nobj--;
     ((u32 *)((u8 *)ah - ARENA_PFX))[0] = 0;
-    if (g_live) arena_give(ah, nat_structs[sid].native_size);   /* the harness keeps the memory readable as it was */
+    if (nat_ser_attached) arena_give(ah, nat_structs[sid].native_size);   /* the harness keeps the memory readable as it was */
 }
 
 /* the bytes [n64, n64 + len) stop holding records (the heap block that held them is released, its payload moves away or the block gives the bytes up):
@@ -1166,15 +1158,15 @@ void nat_obj_free_range(u32 n64, u32 len)
     u32 lo = PHYS(n64), hi = lo + len;
     if (!len) return;
     for (;;) {
-        u32 a = 0, b = g_nobj;
+        u32 a = 0, b = nat_ser_nobj;
         while (a < b) {
             u32 mid = (a + b) / 2;
-            if (PHYS(g_obj[mid].n64) < lo) a = mid + 1; else b = mid;
+            if (PHYS(nat_ser_obj[mid].n64) < lo) a = mid + 1; else b = mid;
         }
-        if (a >= g_nobj || PHYS(g_obj[a].n64) >= hi) break;
-        u32 before = g_nobj;
-        nat_obj_free(g_obj[a].host);
-        if (g_nobj == before) pp_fault("nat_obj_free_range: an object of the range is not an arena object", g_obj[a].n64);
+        if (a >= nat_ser_nobj || PHYS(nat_ser_obj[a].n64) >= hi) break;
+        u32 before = nat_ser_nobj;
+        nat_obj_free(nat_ser_obj[a].host);
+        if (nat_ser_nobj == before) pp_fault("nat_obj_free_range: an object of the range is not an arena object", nat_ser_obj[a].n64);
     }
     for (u32 i = 0; i < g_ndorm; ) {
         u32 pa = PHYS(g_dorm[i].n64);
@@ -1184,20 +1176,14 @@ void nat_obj_free_range(u32 n64, u32 len)
             g_dorm[i] = g_dorm[--g_ndorm];
             host_index_del(dh);
             ((u32 *)((u8 *)dh - ARENA_PFX))[0] = 0;
-            if (g_live) arena_give(dh, nat_structs[dsid].native_size);
+            if (nat_ser_attached) arena_give(dh, nat_structs[dsid].native_size);
         } else i++;
     }
 }
 
-static u8 *g_scr;
-static u8 *g_scr0;   /* the scratch image as imported: nat_scratch_export writes the stack words a callee patched since */
-static struct { u32 phys; u32 v; u32 shadow; } g_cell[1024];     /* live mode: v is a write-back copy of the word, shadow what the memory held when it was last synchronised */
-static u32 g_ncell;
 /* ------------------------------------------------------------------------------------------------- patching */
-/* the member element that holds byte `pa`: its native storage, N64 start address, kind and width */
-typedef struct { u8 *host; const NatMember *m; u32 start; u8 kind, width; u32 count; } Home;
 
-static int home_in_struct(const NatStruct *s, u8 *eh, u32 elem_phys, u32 pa, Home *h)
+static int home_in_struct(const NatStruct *s, u8 *eh, u32 elem_phys, u32 pa, NatHome *h)
 {
     const NatMember *m = &nat_members[s->first];
     for (u32 i = 0; i < s->nmem; i++, m++) {
@@ -1223,7 +1209,7 @@ static int home_in_struct(const NatStruct *s, u8 *eh, u32 elem_phys, u32 pa, Hom
     return 0;
 }
 
-static int find_home(u32 pa, Home *h)
+int nat_ser_find_home(u32 pa, NatHome *h)
 {
     const NatObj *o = obj_find(pa);
     if (o && home_in_struct(&nat_structs[o->sid], o->host, PHYS(o->n64), pa, h)) return 1;
@@ -1233,13 +1219,13 @@ static int find_home(u32 pa, Home *h)
         if (PHYS(nat_roots[mid].n64_base) <= pa) lo = mid + 1; else hi = mid;
     }
     for (unsigned i = lo; i-- > 0;) {
-        if (PHYS(g_hi_prefix[i]) <= pa) break;
+        if (PHYS(nat_ser_hi_prefix[i]) <= pa) break;
         const NatRoot *r = &nat_roots[i];
         u32 base = PHYS(r->n64_base);
         if (pa < base) continue;
         u32 w = r->sid >= 0 ? nat_structs[r->sid].n64_size : r->width;
         u32 idx = (pa - base) / r->n64_stride, rem = (pa - base) - idx * r->n64_stride;
-        if (idx >= g_eff_count[i] || rem >= w) continue;
+        if (idx >= nat_ser_eff_count[i] || rem >= w) continue;
         if (ANY_CLAIM && claimed(pa, 1)) return 0;
         u8 *eh = (u8 *)r->ptr + (size_t)idx * r->native_stride;
         if (r->sid < 0) {
@@ -1270,27 +1256,27 @@ void nat_each_unhomed(void (*fn)(u32 phys, u8 val, void *ud), void *ud)
     for (u32 i = 0; i < g_nunhomed; i++) fn(g_unhomed[i].pa, g_unhomed[i].val, ud);
 }
 
-static void patch_byte(u32 pa, u8 val)
+void nat_ser_patch_byte(u32 pa, u8 val)
 {
-    Home h;
-    if (g_snap && pa < RDRAM_MAX) g_snap[pa] = val;
+    NatHome h;
+    if (nat_ser_snap && pa < RDRAM_MAX) nat_ser_snap[pa] = val;
     {   /* a foreign byte run (a window or a frame local of a converted function) holds the byte: the callee's effect lands in it */
-        const NatForeign *f = foreign_find_data(pa);
+        const NatForeign *f = nat_ser_foreign_find_data(pa);
         if (f && !f->elem_n64 && f->host_size && pa - PHYS(f->n64) < f->host_size) {
             ((u8 *)f->host)[pa - PHYS(f->n64)] = val;
             return;
         }
     }
-    if (!find_home(pa, &h)) { unhomed_byte_set(pa, val); return; }
+    if (!nat_ser_find_home(pa, &h)) { unhomed_byte_set(pa, val); return; }
     u32 j = pa - h.start;
     if (h.kind == NAT_BYTES) { h.host[j] = val; return; }
     u8 tmp[8];
     if (ptrlike(h.kind)) {
         void *p;
         memcpy(&p, h.host, sizeof p);
-        pb32(tmp, export_word(h.m, p));
+        pb32(tmp, nat_ser_export_word(h.m, p));
         tmp[j] = val;
-        void *q = h.m && h.m->fn ? import_word(h.m, be32(tmp), 0) : nat_map_host(be32(tmp));
+        void *q = h.m && h.m->fn ? nat_ser_import_word(h.m, be32(tmp), 0) : nat_map_host(be32(tmp));
         memcpy(h.host, &q, sizeof q);
         return;
     }
@@ -1299,17 +1285,16 @@ static void patch_byte(u32 pa, u8 val)
     imp_scalar(h.width, tmp, h.host);
 }
 
-static u8 stack_byte(u32 pa);
-static u8 peek_byte(u32 pa)
+u8 nat_ser_peek_byte(u32 pa)
 {
-    Home h;
-    if (pa >= RDRAM_MAX) return stack_byte(pa);
-    if (!find_home(pa, &h)) {
-        if (g_nfor) {                              /* a byte run of a resource or a thunk view holds the byte */
-            const NatForeign *f = foreign_find_data(pa);
+    NatHome h;
+    if (pa >= RDRAM_MAX) return nat_ser_live ? nat_ser_live->stack_byte(pa) : 0;
+    if (!nat_ser_find_home(pa, &h)) {
+        if (nat_ser_nfor) {                              /* a byte run of a resource or a thunk view holds the byte */
+            const NatForeign *f = nat_ser_foreign_find_data(pa);
             if (f && !f->elem_n64 && f->host_size && pa - PHYS(f->n64) < f->host_size) return ((u8 *)f->host)[pa - PHYS(f->n64)];
         }
-        return (g_snap && pa < RDRAM_MAX) ? g_snap[pa] : 0;
+        return (nat_ser_snap && pa < RDRAM_MAX) ? nat_ser_snap[pa] : 0;
     }
     u32 j = pa - h.start;
     if (h.kind == NAT_BYTES) return h.host[j];
@@ -1317,212 +1302,51 @@ static u8 peek_byte(u32 pa)
     if (ptrlike(h.kind)) {
         void *p;
         memcpy(&p, h.host, sizeof p);
-        pb32(tmp, export_word(h.m, p));
+        pb32(tmp, nat_ser_export_word(h.m, p));
     } else exp_scalar(h.width, h.host, tmp);
     return tmp[j];
 }
 
-u32 nat_mem_r32(u32 a);
-void nat_mem_w32(u32 a, u32 v);
 u32 nat_peek_u32(u32 n64)
 {
-    init_tables();
-    if (g_live) return nat_mem_r32(n64);
+    nat_ser_init_tables();
+    if (nat_ser_attached) return nat_ser_live->r32(n64);
     u32 pa = PHYS(n64);
     u8 b[4];
-    for (int i = 0; i < 4; i++) b[i] = peek_byte(pa + (u32)i);
+    for (int i = 0; i < 4; i++) b[i] = nat_ser_peek_byte(pa + (u32)i);
     return be32(b);
 }
 
 void nat_poke_u32(u32 n64, u32 v)
 {
     u32 pa = PHYS(n64);
-    if (g_live) { nat_mem_w32(n64, v); return; }
+    if (nat_ser_attached) { nat_ser_live->w32(n64, v); return; }
     nat_patch_words(&pa, &v, 1);
 }
 
 void nat_patch_words(const u32 *phys, const u32 *val, int n)
 {
-    init_tables();
+    nat_ser_init_tables();
     for (int i = 0; i < n; i++) {
         if (PHYS(phys[i]) >= RDRAM_MAX) {                  /* a word of the emulated stack: its cell and the copy of the scratch image */
             u32 pa = PHYS(phys[i]);
-            if (g_scr && pa + 4 <= RDRAM_MAX + 0x40000u) pb32(g_scr + (pa - RDRAM_MAX), val[i]);
-            for (u32 k = 0; k < g_ncell; k++) if (g_cell[k].phys == pa) g_cell[k].v = val[i];
-            if (foreign_find_data(pa)) for (int b = 0; b < 4; b++) patch_byte(pa + (u32)b, (u8)(val[i] >> (24 - 8 * b)));   /* a local of a converted function at the frame's address */
+            if (nat_ser_live) nat_ser_live->stack_word_set(pa, val[i]);
+            if (nat_ser_foreign_find_data(pa)) for (int b = 0; b < 4; b++) nat_ser_patch_byte(pa + (u32)b, (u8)(val[i] >> (24 - 8 * b)));   /* a local of a converted function at the frame's address */
             continue;
         }
         {   /* a pointer member that the word covers whole: the pointer is made once from the new word (byte by byte it would be made from the half-patched words in between) */
-            Home h;
-            if (find_home(phys[i], &h) && h.start == phys[i] && ptrlike(h.kind) && !foreign_find_data(phys[i])) {
+            NatHome h;
+            if (nat_ser_find_home(phys[i], &h) && h.start == phys[i] && ptrlike(h.kind) && !nat_ser_foreign_find_data(phys[i])) {
                 /* as a word the live state writes: a typed member's new target is its object (a heap block another thread split: the new
                  * block's header is an object, not a token the next walk of the list would read through) */
-                void *q = (h.m && h.m->fn) ? import_word(h.m, val[i], 0) : (h.m && h.m->target >= 0) ? import_ptr_typed(val[i], h.m->target) : import_word(h.m, val[i], 0);
-                if (g_snap && phys[i] + 4 <= RDRAM_MAX) pb32(g_snap + phys[i], val[i]);
+                void *q = (h.m && h.m->fn) ? nat_ser_import_word(h.m, val[i], 0) : (h.m && h.m->target >= 0) ? nat_ser_import_ptr_typed(val[i], h.m->target) : nat_ser_import_word(h.m, val[i], 0);
+                if (nat_ser_snap && phys[i] + 4 <= RDRAM_MAX) pb32(nat_ser_snap + phys[i], val[i]);
                 memcpy(h.host, &q, sizeof q);
                 continue;
             }
         }
-        for (int b = 0; b < 4; b++) patch_byte(phys[i] + (u32)b, (u8)(val[i] >> (24 - 8 * b)));
+        for (int b = 0; b < 4; b++) nat_ser_patch_byte(phys[i] + (u32)b, (u8)(val[i] >> (24 - 8 * b)));
     }
-}
-
-/* ------------------------------------------------------------------------------------------------- stack cells */
-/* The emulated stack (the shadow stack above RDRAM, physical 0x800000 ..) is no game state in the native design: frame slots become
- * locals. A function that the harness calls with a pointer into a caller's frame gets a cell for the word instead; cells are read
- * from the scratch image at first use and written back by nat_scratch_export. */
-#define SCRATCH_BASE RDRAM_MAX
-#define SCRATCH_SIZE 0x40000u
-#define NAT_MAX_CELLS 1024
-
-void nat_scratch_import(const u8 *scratch)
-{
-    if (!g_scr) g_scr = malloc(SCRATCH_SIZE);
-    if (!g_scr0) g_scr0 = malloc(SCRATCH_SIZE);
-    memcpy(g_scr, scratch, SCRATCH_SIZE);
-    memcpy(g_scr0, scratch, SCRATCH_SIZE);
-    g_ncell = 0;
-}
-
-static int cell_n64(const void *p, u32 *n64)
-{
-    for (u32 i = 0; i < g_ncell; i++)
-        if ((const void *)&g_cell[i].v == p) { *n64 = 0x80000000u | g_cell[i].phys; return 1; }
-    return 0;
-}
-
-static u32 raw_r32(u32 a);
-static void raw_w32(u32 a, u32 v);
-/* live mode: a cell is a write-back copy of one word of the emulated stack or of a local that a pseudo address names. A store through the pointer is noticed
- * (v differs from shadow) and goes to the memory when the word is next touched through nat_cell or an address accessor; a load refreshes it first. */
-static void cell_sync(u32 i)
-{
-    if (g_cell[i].v != g_cell[i].shadow) { raw_w32(0x80000000u | g_cell[i].phys, g_cell[i].v); g_cell[i].shadow = g_cell[i].v; }
-}
-static void cells_sync_word(u32 pa)
-{
-    u32 w = pa & ~3u;
-    for (u32 k = 0; k < g_ncell; k++) if (g_cell[k].phys == w) cell_sync(k);
-}
-static void cells_refresh_word(u32 pa)
-{
-    u32 w = pa & ~3u;
-    for (u32 k = 0; k < g_ncell; k++) if (g_cell[k].phys == w) g_cell[k].v = g_cell[k].shadow = raw_r32(0x80000000u | w);
-}
-
-u32 *nat_cell(u32 n64)
-{
-    u32 pa = PHYS(n64);
-    if (pa < SCRATCH_BASE || pa + 4 > SCRATCH_BASE + SCRATCH_SIZE + (g_live ? 0x10000u : 0u) || (pa & 3)) pp_fault("nat_cell: not a word of the stack", n64);
-    for (u32 i = 0; i < g_ncell; i++)
-        if (g_cell[i].phys == pa) {
-            if (g_live) { cell_sync(i); g_cell[i].v = g_cell[i].shadow = raw_r32(0x80000000u | pa); }
-            return &g_cell[i].v;
-        }
-    if (g_ncell == NAT_MAX_CELLS) {
-        if (!g_live) pp_fault("nat_cell: table full", n64);
-        for (u32 i = 0; i < g_ncell; i++) cell_sync(i);      /* the oldest cells go: a pointer to one is not held across calls */
-        memmove(&g_cell[0], &g_cell[NAT_MAX_CELLS / 2], (NAT_MAX_CELLS / 2) * sizeof g_cell[0]);
-        g_ncell = NAT_MAX_CELLS / 2;
-    }
-    g_cell[g_ncell].phys = pa;
-    g_cell[g_ncell].v = g_cell[g_ncell].shadow = g_live ? raw_r32(0x80000000u | pa) : g_scr ? be32(g_scr + (pa - SCRATCH_BASE)) : 0;
-    return &g_cell[g_ncell++].v;
-}
-
-/* Live mode: a host pointer that is no object of the native state (a local of a converted function, a buffer) handed to a callee that takes an N64 address gets a
- * pseudo address; the 256 bytes behind it are registered as a "local" run, so the callee's accessors reach the host memory (words and halfwords as host values).
- * The 16 most recent aliases are kept. */
-#define ALIAS_N 16
-#define ALIAS_BYTES 0x100u
-static struct { const u8 *host; u32 n64; } g_alias[ALIAS_N];
-static u32 g_alias_next;
-/* peek mode (nat_map_peek): an alias already made answers its address, any other pointer 0 */
-static u32 nat_alias_peek(const void *p)
-{
-    for (u32 i = 0; i < ALIAS_N; i++)
-        if (g_alias[i].host && (const u8 *)p >= g_alias[i].host && (const u8 *)p < g_alias[i].host + ALIAS_BYTES) return g_alias[i].n64 + (u32)((const u8 *)p - g_alias[i].host);
-    g_peek_misses++;
-    return 0;
-}
-static u32 nat_alias_n64(const void *p)
-{
-    for (u32 i = 0; i < ALIAS_N; i++)
-        if (g_alias[i].host && (const u8 *)p >= g_alias[i].host && (const u8 *)p < g_alias[i].host + ALIAS_BYTES) return g_alias[i].n64 + (u32)((const u8 *)p - g_alias[i].host);
-    for (int tries = 0; tries <= ALIAS_N; tries++) {
-        u32 n64 = 0;
-        int ok = 0;
-        for (u32 k = 0; k < 16; k++) {
-            u32 a = 0x80840000u + 0x100u * k;
-            if (foreign_find_n64(PHYS(a)) == NULL) { n64 = a; ok = 1; break; }
-        }
-        if (ok) {
-            u32 i = g_alias_next++ % ALIAS_N;
-            if (g_alias[i].host) nat_foreign_remove(g_alias[i].host);
-            g_alias[i].host = p; g_alias[i].n64 = n64;
-            nat_foreign_add(n64, ALIAS_BYTES, (void *)p, ALIAS_BYTES, 0, 0, "local");
-            return n64;
-        }
-        {   /* every slot is taken: the oldest alias goes */
-            u32 i = g_alias_next % ALIAS_N;
-            if (g_alias[i].host) { nat_foreign_remove(g_alias[i].host); g_alias[i].host = NULL; }
-            g_alias_next++;
-        }
-    }
-    pp_fault("nat_map_n64: no pseudo address left", (u32)(uintptr_t)p);
-    return 0;
-}
-
-u32 nat_local_slot(u32 size)
-{
-    static u32 next;
-    for (int pass = 0; pass <= ALIAS_N; pass++) {
-        for (u32 k = 0; k < 16; k++) {
-            u32 n = (next + k) & 15u, a = (g_live ? 0x80840000u : 0x8083F000u) + 0x100u * n;     /* live: above the scratch, where no thread stack is */
-            if (foreign_find_n64(PHYS(a)) == NULL && (size <= 0x100u || n == 0)) { next = n + 1; return a; }
-        }
-        {   /* every slot is taken: the oldest pointer alias (nat_alias_n64, same range) goes; a live local never does */
-            u32 i = g_alias_next % ALIAS_N;
-            if (g_alias[i].host) { nat_foreign_remove(g_alias[i].host); g_alias[i].host = NULL; }
-            g_alias_next++;
-        }
-    }
-    for (u32 i = 0; i < g_nfor; i++) {      /* what holds the slots */
-        const NatForeign *f = &g_for[i];
-        if (PHYS(f->n64) >= PHYS(0x80840000u) && PHYS(f->n64) < PHYS(0x80841000u))
-            fprintf(stderr, "pseudo slot 0x%08X size 0x%X %s host %p\n", f->n64, f->size, f->what ? f->what : "?", f->host);
-    }
-    pp_fault("nat_local_addr: no free pseudo address", size);
-    return 0;
-}
-
-/* the host address of a registered foreign object (nat_foreign_add) at an N64 address of any range, including a pseudo stack address (nat_local_addr); NULL when none */
-void *nat_foreign_host(u32 n64)
-{
-    const NatForeign *f;
-    init_tables();
-    if (!g_nfor) return NULL;
-    f = foreign_find_n64(PHYS(n64));
-    if (!f) return NULL;
-    u32 d = PHYS(n64) - PHYS(f->n64);
-    if (!f->elem_n64) return (u8 *)f->host + d;
-    return d % f->elem_n64 == 0 ? (u8 *)f->host + (size_t)(d / f->elem_n64) * f->elem_host : NULL;
-}
-
-void *nat_ptr(u32 n64)
-{
-    u32 pa = PHYS(n64);
-    if (pa >= SCRATCH_BASE) return nat_cell(n64);
-    return nat_map_host(n64);
-}
-
-void nat_scratch_export(u8 *scratch)
-{
-    if (g_scr && g_scr0) {          /* stack words a callee changed (nat_patch_words) without a cell: the caller's frame sees them */
-        for (u32 o = 0; o < SCRATCH_SIZE; o += 4)
-            if (memcmp(g_scr + o, g_scr0 + o, 4)) memcpy(scratch + o, g_scr + o, 4);
-    }
-    for (u32 i = 0; i < g_ncell; i++) pb32(scratch + (g_cell[i].phys - SCRATCH_BASE), g_cell[i].v);
 }
 
 /* ------------------------------------------------------------------------------------------------- mapped ranges */
@@ -1531,8 +1355,8 @@ static Rng *g_rc; static u32 g_rcn; static int g_rc_valid;
 static int cmp_rng(const void *a, const void *b) { const Rng *x = a, *y = b; return x->lo < y->lo ? -1 : x->lo > y->lo; }
 void nat_each_mapped(NatRangeFn fn, void *ud)
 {
-    init_tables();
-    int cacheable = !g_nobj && !g_nfor;
+    nat_ser_init_tables();
+    int cacheable = !nat_ser_nobj && !nat_ser_nfor;
     if (cacheable && g_rc_valid) { for (u32 i = 0; i < g_rcn; i++) fn(g_rc[i].lo, g_rc[i].hi - g_rc[i].lo, ud); return; }
     u32 cap = 1u << 20, n = 0;
     Rng *v = malloc(cap * sizeof(Rng));
@@ -1540,7 +1364,7 @@ void nat_each_mapped(NatRangeFn fn, void *ud)
     for (unsigned ri = 0; ri < nat_nroots; ri++) {
         const NatRoot *r = &nat_roots[ri];
         u32 base = PHYS(r->n64_base);
-        for (u32 e = 0; e < g_eff_count[ri]; e++) {
+        for (u32 e = 0; e < nat_ser_eff_count[ri]; e++) {
             u32 eb = base + e * r->n64_stride;
             if (r->sid < 0) { if (!(ANY_CLAIM && claimed(eb, r->width))) ADD(eb, r->width); continue; }
             const NatStruct *s = &nat_structs[r->sid];
@@ -1552,13 +1376,13 @@ void nat_each_mapped(NatRangeFn fn, void *ud)
             }
         }
     }
-    for (u32 i = 0; i < g_nobj; i++) {
-        const NatStruct *s = &nat_structs[g_obj[i].sid];
+    for (u32 i = 0; i < nat_ser_nobj; i++) {
+        const NatStruct *s = &nat_structs[nat_ser_obj[i].sid];
         const NatMember *m = &nat_members[s->first];
         for (u32 j = 0; j < s->nmem; j++, m++) {
-            if (m->kind == NAT_BYTES) { ADD(PHYS(g_obj[i].n64) + m->n64_off, m->count); continue; }
-            u32 cnt = elems_in(m, g_obj[i].bytes);
-            for (u32 k = 0; k < cnt; k++) ADD(PHYS(g_obj[i].n64) + m->n64_off + k * m->es, m->width);
+            if (m->kind == NAT_BYTES) { ADD(PHYS(nat_ser_obj[i].n64) + m->n64_off, m->count); continue; }
+            u32 cnt = elems_in(m, nat_ser_obj[i].bytes);
+            for (u32 k = 0; k < cnt; k++) ADD(PHYS(nat_ser_obj[i].n64) + m->n64_off + k * m->es, m->width);
         }
     }
 #undef ADD
@@ -1578,11 +1402,11 @@ void nat_each_mapped(NatRangeFn fn, void *ud)
 /* Total of the member sizes with overlaps counted twice, for the one-home-per-byte check. */
 u64 nat_member_bytes(void)
 {
-    init_tables();
+    nat_ser_init_tables();
     u64 t = 0;
     for (unsigned ri = 0; ri < nat_nroots; ri++) {
         const NatRoot *r = &nat_roots[ri];
-        for (u32 e = 0; e < g_eff_count[ri]; e++) {
+        for (u32 e = 0; e < nat_ser_eff_count[ri]; e++) {
             if (r->sid < 0) { t += r->width; continue; }
             const NatStruct *s = &nat_structs[r->sid];
             const NatMember *m = &nat_members[s->first];
@@ -1603,376 +1427,3 @@ void nat_compose(const u8 *src, u8 *dst)
     nat_each_mapped(poison_cb, dst);
     nat_export(dst);
 }
-
-/* ------------------------------------------------------------------------------------------------- live memory view (the switch)
- * nat_attach makes the native state the game's memory. The image (gc_rdram) stays as the residue: the bytes no member or object of the model
- * holds (kernel objects, hardware words, heap payload bytes that are no record, display lists). An address is read from the member / object /
- * run that holds it, else from the residue; a store goes the same way. Code that still thinks in addresses (the hand ports of game/boot,
- * game/frontend, ...) goes through nat_mem_*; converted code uses the members directly. */
-static u8 *g_own;                   /* one bit per word: the word may belong to a member or an object (a superset; never cleared) */
-#define OWN_BYTES (RDRAM_MAX >> 5)
-static void own_mark(u32 phys, u32 len)
-{
-    if (!g_own || !len) return;
-    u32 w1 = (phys + len - 1) >> 2;
-    for (u32 w = phys >> 2; w <= w1; w++) g_own[w >> 3] |= (u8)(1u << (w & 7));
-}
-static inline int own_word(u32 pa) { u32 w = pa >> 2; return (g_own[w >> 3] >> (w & 7)) & 1; }
-static int own_range(u32 pa, u32 len)
-{
-    if (!len || !g_own) return 0;       /* the harness import keeps no ownership bits: the image holds the bytes (the members of a view go there before another view reads them) */
-    u32 w1 = (pa + len - 1) >> 2;
-    for (u32 w = pa >> 2; w <= w1; w++) if ((g_own[w >> 3] >> (w & 7)) & 1) return 1;
-    return 0;
-}
-
-static const GcMemOps g_mem_ops = { nat_mem_r8, nat_mem_r16, nat_mem_r32, nat_mem_w8, nat_mem_w16, nat_mem_w32,
-                                    nat_mem_read, nat_mem_write, nat_mem_zero, nat_mem_copy };
-void nat_attach(u8 *rdram, u8 *scratch)
-{
-    init_tables();
-    g_live = 1;
-    g_snap = rdram;
-    g_scr = scratch;
-    g_scr0 = NULL;
-    g_ncell = 0;
-    if (!g_own) g_own = calloc(OWN_BYTES + 1, 1);
-    for (unsigned i = 0; i < nat_nroots; i++) {
-        u32 lo = PHYS(nat_roots[i].n64_base), hi = PHYS(g_root_end(i));
-        if (hi > lo) own_mark(lo, hi - lo);
-    }
-}
-void nat_exclude_roots(u32 n64, u32 len)
-{
-    u32 lo = PHYS(n64), hi = lo + len;
-    int changed = 0;
-
-    init_tables();
-    for (unsigned i = 0; i < nat_nroots; i++) {
-        if (g_eff_count[i] && PHYS(nat_roots[i].n64_base) >= lo && PHYS(g_root_end(i)) <= hi) {
-            g_eff_count[i] = 0;
-            changed = 1;
-        }
-    }
-    if (!changed) return;
-    {
-        u32 mx = 0;
-        for (unsigned i = 0; i < nat_nroots; i++) {
-            u32 e = g_root_end(i);
-            if (e > mx) mx = e;
-            g_hi_prefix[i] = mx;
-        }
-    }
-    if (g_own) {
-        u32 w0 = lo >> 2, w1 = (hi - 1) >> 2;
-        for (u32 w = w0; w <= w1; w++) g_own[w >> 3] &= (u8)~(1u << (w & 7));
-        for (unsigned i = 0; i < nat_nroots; i++) {         /* the roots that reach into the range from outside, and the objects of it, still own their words */
-            u32 rlo = PHYS(nat_roots[i].n64_base), rhi = PHYS(g_root_end(i));
-            if (g_eff_count[i] && rhi > lo && rlo < hi) own_mark(rlo > lo ? rlo : lo, (rhi < hi ? rhi : hi) - (rlo > lo ? rlo : lo));
-        }
-        for (u32 k = 0; k < g_nobj; k++) {
-            u32 olo = PHYS(g_obj[k].n64), ohi = olo + g_obj[k].size;
-            if (ohi > lo && olo < hi) own_mark(olo > lo ? olo : lo, (ohi < hi ? ohi : hi) - (olo > lo ? olo : lo));
-        }
-    }
-}
-int nat_is_attached(void) { return g_live; }
-void nat_attach_enable(void) { gc_mem_ops = &g_mem_ops; }
-
-/* The bytes [n64, n64 + len) as a host pointer into the residue (big-endian bytes, as the game reads them one by one): the zero-copy form of a byte view
- * of resource data. The words of the range that a member or object holds (the access trace made parts of resource blocks into untyped runs) are
- * written into the residue first, so the view is current when it is made; it is a read view (a store through it does not reach a member). */
-u8 *nat_residue(u32 n64, u32 len)
-{
-    u32 pa = PHYS(n64);
-    if (!g_live || n64 < 0x80000000u || pa >= RDRAM_MAX) return NULL;
-    if (len > RDRAM_MAX - pa) len = RDRAM_MAX - pa;
-    {
-        u32 w1 = (pa + (len ? len : 1) - 1) >> 2;
-        for (u32 w = pa >> 2; w <= w1; w++)
-            if ((g_own[w >> 3] >> (w & 7)) & 1) pb32(g_snap + (w << 2), nat_mem_r32(0x80000000u | (w << 2)));
-    }
-    return g_snap + pa;
-}
-
-/* the initial import: the roots take the values of the residue (the boot segment's data sections, as power-on put them) */
-void nat_boot_import(void)
-{
-    init_tables();
-    nat_reset();
-    memset(&nat_stats, 0, sizeof nat_stats);
-    import_roots(g_snap);
-}
-
-static void mem_read_bytes(u32 phys, u8 *dst, u32 len)
-{
-    if (!g_nfor && !own_range(phys, len)) { memcpy(dst, g_snap + phys, len); return; }
-    for (u32 i = 0; i < len; i++) dst[i] = peek_byte(phys + i);
-}
-
-static u8 stack_byte(u32 pa)
-{
-    if (!g_live || !g_scr || pa >= RDRAM_MAX + SCRATCH_SIZE) return 0;
-    return g_scr[pa - RDRAM_MAX];
-}
-static void stack_put_byte(u32 pa, u8 v)
-{
-    if (!g_scr || pa >= RDRAM_MAX + SCRATCH_SIZE) pp_fault("bad address", 0x80000000u | pa);
-    g_scr[pa - RDRAM_MAX] = v;
-}
-static inline u32 chk_addr(u32 a)
-{
-    u32 pa = PHYS(a);
-    if (pa >= RDRAM_MAX + SCRATCH_SIZE + 0x10000u) pp_fault("bad address", a);     /* the 64 KB above the scratch hold the pseudo addresses of locals */
-    return pa;
-}
-
-/* a registered foreign byte run that holds pa: a local of a converted function that a registry callee reaches by a pseudo address (nat_local_addr, nat_win_map).
- * A "local" is a host struct: an aligned word access reads / writes the host word (the game's value), as the harness's local writes do; every other run holds the
- * bytes in N64 order. */
-static const NatForeign *fr_run(u32 pa)
-{
-    const NatForeign *f;
-    if (!g_nfor) return NULL;
-    f = foreign_find_data(pa);       /* a pointer-only ("map") entry holds no byte */
-    return (f && !f->elem_n64 && f->host_size && pa - PHYS(f->n64) < f->host_size) ? f : NULL;
-}
-static int fr_host_word(const NatForeign *f, u32 pa) { return f->local && !(pa & 3) && !(PHYS(f->n64) & 3) && pa - PHYS(f->n64) + 4 <= f->host_size; }
-
-static u8 raw_r8(u32 a)
-{
-    u32 pa = chk_addr(a);
-    { const NatForeign *f = fr_run(pa); if (f) return ((const u8 *)f->host)[pa - PHYS(f->n64)]; }
-    if (pa >= RDRAM_MAX) return stack_byte(pa);
-    if (!own_word(pa)) return g_snap[pa];
-    return peek_byte(pa);
-}
-static void raw_w8(u32 a, u8 v)
-{
-    u32 pa = chk_addr(a);
-    { const NatForeign *f = fr_run(pa); if (f) { ((u8 *)f->host)[pa - PHYS(f->n64)] = v; if (pa >= RDRAM_MAX && pa < RDRAM_MAX + SCRATCH_SIZE) stack_put_byte(pa, v); return; } }     /* (a pseudo address above the scratch has only the run) */
-    if (pa >= RDRAM_MAX) { stack_put_byte(pa, v); return; }
-    if (!own_word(pa)) { g_snap[pa] = v; return; }
-    patch_byte(pa, v);
-}
-/* a halfword of a "local" run is the host halfword (a struct member of the converted function), as its words are */
-static int fr_host_half(const NatForeign *f, u32 pa) { return f->local && !(pa & 1) && !(PHYS(f->n64) & 1) && pa - PHYS(f->n64) + 2 <= f->host_size; }
-static u16 raw_r16(u32 a)
-{
-    u32 pa = chk_addr(a);
-    if (g_nfor) { const NatForeign *f = fr_run(pa); if (f && fr_host_half(f, pa)) { u16 v; memcpy(&v, (const u8 *)f->host + (pa - PHYS(f->n64)), 2); return v; } }
-    return (u16)(raw_r8(a) << 8 | raw_r8(a + 1));
-}
-static void raw_w16(u32 a, u16 v)
-{
-    u32 pa = chk_addr(a);
-    if (g_nfor) { const NatForeign *f = fr_run(pa); if (f && fr_host_half(f, pa)) { memcpy((u8 *)f->host + (pa - PHYS(f->n64)), &v, 2); return; } }
-    raw_w8(a, (u8)(v >> 8)); raw_w8(a + 1, (u8)v);
-}
-u16 nat_mem_r16(u32 a)
-{
-    if (g_ncell) cells_sync_word(PHYS(a));
-    return raw_r16(a);
-}
-void nat_mem_w16(u32 a, u16 v)
-{
-    if (g_ncell) cells_sync_word(PHYS(a));
-    raw_w16(a, v);
-    if (g_ncell) cells_refresh_word(PHYS(a));
-}
-
-/* a word read byte by byte, big-endian */
-static u32 raw_r32_bytes(u32 a)
-{
-    return (u32)raw_r8(a) << 24 | (u32)raw_r8(a + 1) << 16 | (u32)raw_r8(a + 2) << 8 | raw_r8(a + 3);
-}
-
-static u32 raw_r32(u32 a)
-{
-    u32 pa = chk_addr(a);
-    if (g_nfor) {
-        const NatForeign *f = fr_run(pa);
-        if (f && fr_host_word(f, pa)) { u32 v; memcpy(&v, (const u8 *)f->host + (pa - PHYS(f->n64)), 4); return v; }
-        if (f && f->local && !(pa & 1)) return (u32)raw_r16(a) << 16 | raw_r16(a + 2);   /* a struct smaller than a word, or its tail */
-        if (f) return raw_r32_bytes(a);
-    }
-    if (!(pa & 3)) {
-        if (pa >= RDRAM_MAX) {
-            if (pa + 4 > RDRAM_MAX + SCRATCH_SIZE) pp_fault("bad address", a);
-            return be32(g_scr + (pa - RDRAM_MAX));
-        }
-        if (!own_word(pa)) return be32(g_snap + pa);
-        Home h;
-        if (find_home(pa, &h) && h.start == pa && h.kind != NAT_BYTES && h.width == 4 && h.count == 1) {
-            if (ptrlike(h.kind)) { void *p; memcpy(&p, h.host, sizeof p); return export_word(h.m, p); }
-            u32 v; memcpy(&v, h.host, 4); return v;
-        }
-    }
-    return raw_r32_bytes(a);
-}
-
-/* a word written byte by byte, big-endian */
-static void raw_w32_bytes(u32 a, u32 v)
-{
-    raw_w8(a, (u8)(v >> 24)); raw_w8(a + 1, (u8)(v >> 16)); raw_w8(a + 2, (u8)(v >> 8)); raw_w8(a + 3, (u8)v);
-}
-
-static void raw_w32(u32 a, u32 v)
-{
-    u32 pa = chk_addr(a);
-    if (g_nfor) {
-        const NatForeign *f = fr_run(pa);
-        if (f && fr_host_word(f, pa)) { memcpy((u8 *)f->host + (pa - PHYS(f->n64)), &v, 4); return; }
-        if (f && f->local && !(pa & 1)) { raw_w16(a, (u16)(v >> 16)); raw_w16(a + 2, (u16)v); return; }
-        if (f) { raw_w32_bytes(a, v); return; }
-    }
-    if (!(pa & 3)) {
-        if (pa >= RDRAM_MAX) {
-            if (pa + 4 > RDRAM_MAX + SCRATCH_SIZE) pp_fault("bad address", a);
-            pb32(g_scr + (pa - RDRAM_MAX), v);
-            return;
-        }
-        if (!own_word(pa)) { pb32(g_snap + pa, v); return; }
-        Home h;
-        if (find_home(pa, &h) && h.start == pa && h.kind != NAT_BYTES && h.width == 4 && h.count == 1) {
-            pb32(g_snap + pa, v);
-            if (ptrlike(h.kind)) {
-                void *q = (h.m && h.m->fn) ? import_word(h.m, v, 0) : (h.m && h.m->target >= 0) ? import_ptr_typed(v, h.m->target) : nat_map_host(v);
-                memcpy(h.host, &q, sizeof q);
-            } else memcpy(h.host, &v, 4);
-            return;
-        }
-    }
-    raw_w32_bytes(a, v);
-}
-
-/* the address accessors: a stack word or local that a cell holds is synchronised first (cells are write-back copies, nat_cell) */
-u8 nat_mem_r8(u32 a)
-{
-    if (g_ncell) cells_sync_word(PHYS(a));
-    return raw_r8(a);
-}
-void nat_mem_w8(u32 a, u8 v)
-{
-    if (g_ncell) cells_sync_word(PHYS(a));
-    raw_w8(a, v);
-    if (g_ncell) cells_refresh_word(PHYS(a));
-}
-u32 nat_mem_r32(u32 a)
-{
-    if (g_ncell) { cells_sync_word(PHYS(a)); if (a & 3) cells_sync_word(PHYS(a) + 4); }
-    return raw_r32(a);
-}
-void nat_mem_w32(u32 a, u32 v)
-{
-    if (g_ncell) { cells_sync_word(PHYS(a)); if (a & 3) cells_sync_word(PHYS(a) + 4); }
-    raw_w32(a, v);
-    if (g_ncell) { cells_refresh_word(PHYS(a)); if (a & 3) cells_refresh_word(PHYS(a) + 4); }
-}
-
-/* The bytes from pa on that an untyped run of the model (a RAW root: u8 elements, stride 1) holds: raw_r8 / raw_r32 read every one of them from
- * the run's storage (an owned word) or from the image (a word the run does not own), as for any byte of a root, and nothing else is their home:
- * no object, no byte-holding foreign run, no other root reaches into them. Returns the run's storage at pa and sets *end (exclusive); NULL when
- * the home of pa is not such a run (the caller takes the byte path). */
-static const u8 *raw_run_at(u32 pa, u32 *end)
-{
-    unsigned lo = 0, hi = nat_nroots, i, top;
-    while (lo < hi) {
-        unsigned mid = (lo + hi) / 2;
-        if (PHYS(nat_roots[mid].n64_base) <= pa) lo = mid + 1; else hi = mid;
-    }
-    top = lo;
-    for (i = lo; i-- > 0;) {                               /* the walk of find_home: the last root (in base order) that holds pa */
-        if (PHYS(g_hi_prefix[i]) <= pa) return NULL;
-        const NatRoot *r = &nat_roots[i];
-        u32 base = PHYS(r->n64_base);
-        u32 w = r->sid >= 0 ? nat_structs[r->sid].n64_size : r->width;
-        u32 idx = (pa - base) / r->n64_stride, rem = (pa - base) - idx * r->n64_stride;
-        if (idx < g_eff_count[i] && rem < w) break;
-    }
-    if (i == (unsigned)-1) return NULL;
-    const NatRoot *r = &nat_roots[i];
-    if (r->sid >= 0 || r->kind != NAT_U8 || r->width != 1 || r->n64_stride != 1 || r->native_stride != 1) return NULL;
-    u32 base = PHYS(r->n64_base), e = base + g_eff_count[i];
-    if (top < nat_nroots && PHYS(nat_roots[top].n64_base) < e) e = PHYS(nat_roots[top].n64_base);   /* a later root starts: its bytes are its own */
-    for (unsigned j = i + 1; j < top; j++) {               /* a later root with an element after pa (its gap holds pa) */
-        const NatRoot *q = &nat_roots[j];
-        u32 qb = PHYS(q->n64_base), qw = q->sid >= 0 ? nat_structs[q->sid].n64_size : q->width;
-        u32 k = (pa - qb) / q->n64_stride + 1;
-        if (k < g_eff_count[j] && qb + k * q->n64_stride < e) e = qb + k * q->n64_stride;
-        (void)qw;
-    }
-    {   /* an object */
-        u32 olo = 0, ohi = g_nobj;
-        while (olo < ohi) {
-            u32 mid = (olo + ohi) / 2;
-            if (PHYS(g_obj[mid].n64) + g_obj[mid].size <= pa) olo = mid + 1; else ohi = mid;
-        }
-        if (olo < g_nobj) {
-            u32 os = PHYS(g_obj[olo].n64);
-            if (os <= pa) return NULL;
-            if (os < e) e = os;
-        }
-    }
-    for (u32 k = 0; k < g_nfdata; k++) {                  /* a byte-holding foreign run */
-        const NatForeign *f = &g_for[g_fdata[k]];
-        u32 fs = PHYS(f->n64);
-        if (fs <= pa && (pa - fs < f->size || fs == pa)) return NULL;
-        if (fs > pa && fs < e) e = fs;
-    }
-    *end = e;
-    return (const u8 *)r->ptr + (pa - base);
-}
-
-void nat_mem_read(u32 a, void *dst, u32 n)
-{
-    u32 pa = chk_addr(a);
-    /* a range that no member, object or byte-holding foreign run owns is the residue itself (raw_r8 reads exactly these bytes there) */
-    if (n && pa + n <= RDRAM_MAX && !own_range(pa, n) && (!g_nfor || (g_live && !fdata_overlaps(pa, n)))) { memcpy(dst, g_snap + pa, n); return; }
-    u32 i = 0;
-    u8 *d = dst;
-    for (; i < n && ((a + i) & 3); i++) d[i] = nat_mem_r8(a + i);
-    int runs = g_live && g_own && pa + n <= RDRAM_MAX && !fdata_overlaps(pa, n);     /* words of an untyped run: as the word path reads them (raw_run_at), without a lookup per byte;
-                                                                                       * not where a byte-holding foreign entry lies (raw_r8: its bytes are the entry's) */
-    const u8 *run = NULL;
-    u32 run_lo = 0, run_hi = 0;
-    for (; i + 4 <= n; i += 4) {
-        u32 q = pa + i;
-        if (runs && !(run && q >= run_lo && q + 4 <= run_hi)) { run = raw_run_at(q, &run_hi); run_lo = q; }
-        if (runs && run && q + 4 <= run_hi) { memcpy(d + i, own_word(q) ? run + (q - run_lo) : g_snap + q, 4); continue; }
-        pb32(d + i, nat_mem_r32(a + i));       /* a word at a time: a pointer member gives the game's address */
-    }
-    for (; i < n; i++) d[i] = nat_mem_r8(a + i);
-}
-void nat_mem_write(u32 a, const void *src, u32 n)
-{
-    u32 pa = chk_addr(a);
-    if (n && !g_nfor && pa + n <= RDRAM_MAX && !own_range(pa, n)) { if ((const u8 *)src != g_snap + pa) memcpy(g_snap + pa, src, n); return; }
-    u32 i = 0;
-    const u8 *s = src;
-    for (; i < n && ((a + i) & 3); i++) nat_mem_w8(a + i, s[i]);
-    for (; i + 4 <= n; i += 4) nat_mem_w32(a + i, be32(s + i));
-    for (; i < n; i++) nat_mem_w8(a + i, s[i]);
-}
-void nat_mem_zero(u32 a, u32 n)
-{
-    u32 pa = chk_addr(a);
-    if (n && !g_nfor && pa + n <= RDRAM_MAX && !own_range(pa, n)) { memset(g_snap + pa, 0, n); return; }
-    u32 i = 0;
-    for (; i < n && ((a + i) & 3); i++) nat_mem_w8(a + i, 0);
-    for (; i + 4 <= n; i += 4) nat_mem_w32(a + i, 0);
-    for (; i < n; i++) nat_mem_w8(a + i, 0);
-}
-void nat_mem_copy(u32 d, u32 s, u32 n)
-{
-    if (!n) return;
-    u8 *tmp = malloc(n);
-    nat_mem_read(s, tmp, n);
-    nat_mem_write(d, tmp, n);
-    free(tmp);
-}
-
-/* kept for the registry (pp_run_port): in live mode a cell is synchronised whenever its word is touched, so a call has nothing to flush */
-u64 nat_cells_mark(void) { return 0; }
-void nat_cells_flush(u64 mark) { (void)mark; }
-
