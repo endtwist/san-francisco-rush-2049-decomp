@@ -893,6 +893,9 @@ class Build:
         a = self.a
         objs = [self.obj(os.path.join(HARN, 'dc_main.c'))]
         objs += [self.obj(os.path.abspath(s)) for s in self.states()]
+        live = os.path.join(HARN, 'nat_live_view.c')     # the live memory view and the stack cells: the production library does not hold them
+        if self.native_state() and os.path.exists(live):
+            objs.append(self.obj(live))
         objs.append(self.obj(os.path.join(self.tree, 'runtime/pp_registry.c'), ['-Dpp_unported_call=dc_unported_call'], '.dc'))
         objs.append(self.obj(os.path.join(self.tree, 'core/core.c')))
         statics = [os.path.realpath(static_unit(t.static_inc)) for t in self.targets if t.static_inc]
