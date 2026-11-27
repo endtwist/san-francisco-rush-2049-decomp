@@ -464,7 +464,16 @@ void dc_switch_point(u32 sw)
             for (u32 k = next_kid; k < cur->nk && is_direct(cur->kid[k].addr) && c == 0xFFFFFFFFu; k++)
                 for (u32 e = 0; e < cur->nev; e++)
                     if (!g_ev_done[e] && cur->ev[e].child == orig_of(k) && cur->ev[e].sw != DC_SI_READ) { c = orig_of(k); break; }
-            if (c == 0xFFFFFFFFu) c = orig_of(next_kid ? next_kid - 1 : 0);
+            if (c == 0xFFFFFFFFu) {
+                /* after the last recorded call the recorder names the switch points by the call count (osCreateViManager's osStartThread and osSetThreadPri:
+                 * the host shims, no recorded calls): the events of that child, once every recorded call is made */
+                u32 past = g_orig ? g_rec_nk : cur->nk;
+                int after = 0;
+                if (next_kid >= cur->nk)
+                    for (u32 e = 0; e < cur->nev && !after; e++)
+                        if (!g_ev_done[e] && cur->ev[e].child == past && cur->ev[e].sw != DC_SI_READ) after = 1;
+                c = after ? past : orig_of(next_kid ? next_kid - 1 : 0);
+            }
         }
         else {
             /* a switch function the code under test also calls through a trampoline (osSendMesg of nat_snd_cmd_send, inlined into its file) reached here

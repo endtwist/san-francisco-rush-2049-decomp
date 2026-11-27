@@ -28,6 +28,7 @@
 #include "../../../game/audio/musyx/musyx_os.h"
 #include "../../../game/boot/boot_vi.h"
 #include "../../../game/boot/boot.h"
+#include "../../../game/boot/boot_libultra.h"   /* OSTimer: the timer list the video manager starts */
 #include "runtime/pp_shadow.h"
 #define DC_DEFAULT_HEAP_WORD 0x801527C8u   /* heap.default_heap: the word a case reads when it reads the default heap */
 #include "../../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
@@ -204,6 +205,12 @@ static OSMesg kmsg_of_word(const OSMesgQueue *q, u32 v)
 static u32 word_of_msg(OSMesg m)
 {
     if (m == (OSMesg)pad_si_event_message()) return DC_SI_MESSAGE;
+    {   /* the video manager's two event messages (osCreateViManager: the retrace and the counter message, the original's 0x800366D0 / 0x800366E8, tools/playable/kernel_image.c) */
+        NatViView v;
+        nat_hw_vi_view(&v);
+        if (m != NULL && (const void *)m == v.retrace_message) return 0x800366D0u;
+        if (m != NULL && (const void *)m == v.counter_message) return 0x800366E8u;
+    }
     return (uintptr_t)m <= 0xFFFFFFFFu ? (u32)(uintptr_t)m : nat_map_n64(m);
 }
 
@@ -334,6 +341,7 @@ static OSMesgQueue *kq_frame_reply(void) { return nat_queue(NAT_Q_FRAME_REPLY); 
 static OSMesgQueue *kq_rumble(void) { return nat_queue(NAT_Q_RUMBLE); }
 static OSMesgQueue *kq_si_access(void) { return pfs_rom_queue_object(0); }     /* osContInit: __osSiCreateAccessQueue's one-token queue */
 static OSMesgQueue *kq_eeprom(void) { return pfs_rom_queue_object(1); }        /* osContInit: the eeprom timer queue */
+static OSMesgQueue *kq_vi(void) { NatViView v; nat_hw_vi_view(&v); return (OSMesgQueue *)v.queue; }   /* osCreateViManager: the video manager's queue */
 static const DcKQueueAt dc_kqueues[] = {
     { kq_audio_reply, 0x80152750u, 0x8015276Cu }, { kq_dma, 0x80153E68u, 0x80153EF0u }, { kq_audio_client, 0x80152788u, 0x801527A8u },
     { kq_ai_event, 0x800381F8u, 0x80038210u }, { kq_snd_cmd, 0x801427A8u, 0x80142B70u }, { kq_hw_lock, 0x80038368u, 0x80038380u },
@@ -343,7 +351,7 @@ static const DcKQueueAt dc_kqueues[] = {
     { kq_si_event, 0x80035458u, 0x80150F18u }, { kq_loader_lock, 0x80035440u, 0x8002F180u }, { kq_loader_request, 0x80156BB0u, 0x80156BD4u },
     { kq_frame_request, 0x8002ECF8u, 0x8002ED10u }, { kq_frame_reply, 0x8002ECC0u, 0x8002ECD8u }, { kq_rumble, 0x80154378u, 0x8015439Cu },
     { dc_sched_interrupt_queue, 0x8002E928u, 0x8002E940u }, { dc_sched_command_queue, 0x8002E960u, 0x8002E978u },
-    { kq_si_access, 0x80037C98u, 0x80037C90u }, { kq_eeprom, 0x80037B08u, 0x80037B20u },     /* tools/playable/kernel_image.c */
+    { kq_si_access, 0x80037C98u, 0x80037C90u }, { kq_eeprom, 0x80037B08u, 0x80037B20u }, { kq_vi, 0x800366A0u, 0x800366B8u },     /* tools/playable/kernel_image.c */
 };
 #define DC_NKQUEUES (sizeof dc_kqueues / sizeof dc_kqueues[0])
 static int dc_made_q0, dc_made_t0, dc_made_ready;
@@ -353,6 +361,7 @@ static int dc_made_q0, dc_made_t0, dc_made_ready;
  * lock's record only when the call made it as the original does, by setting snd_lock_created. */
 static s8 dc_snd_lock_made0;
 static void pif_export(u8 *rdram);
+static void vi_manager_export(u8 *rdram);
 static void vi_clock_export(u8 *rdram);
 static void pfs_export(u8 *rdram);
 static OSViMode dc_vi_custom0[2];          /* the custom VI modes of bv_mode_build (nat_vi.custom; the original's 0x8002EC00 / 0x8002EC50) */
@@ -415,6 +424,21 @@ static const DcKThreadAt dc_kthread_at[] = {
     { 0x80035260u, kt_dma }, { 0x800350B0u, kt_audio }, { 0x80038040u, kt_ai }, { 0x80034F00u, kt_snd_cmd }, { 0x800349F0u, kt_pak },
 };
 #define DC_NKTHREAD_AT (sizeof dc_kthread_at / sizeof dc_kthread_at[0])
+/* the priority of the thread the call runs on (osGetThreadPri(NULL): osCreateViManager raises the caller to the manager's priority first): its record's word,
+ * and where the case does not hold __osRunningThread (0x8002C3E0), the priority word of the one thread record of the table the call read without its state
+ * (the boot thread that starts the manager) */
+static void prepare_running_priority(const u32 *w, u32 n)
+{
+    u32 t = 0, pri, v;
+    unsigned found = 0;
+    if (nat_kernel_running() == NULL) return;
+    if (!(entry_word(w, n, 0x8002C3E0u, &t) && t >= 0x80000000u && t < 0x80800000u && entry_word(w, n, t + 4u, &pri))) {
+        for (unsigned i = 0; i < DC_NKTHREAD_AT; i++)
+            if (entry_word(w, n, dc_kthread_at[i].n64 + 4u, &v) && !entry_word(w, n, dc_kthread_at[i].n64 + 0x10u, &v)) { found++; t = dc_kthread_at[i].n64; }
+        if (found != 1 || !entry_word(w, n, t + 4u, &pri)) return;
+    }
+    nat_kernel_running()->priority = (OSPri)pri;
+}
 static struct { OSThread *t; u32 n64; u16 state; } dc_waited[16];
 static int dc_nwaited;
 
@@ -432,6 +456,100 @@ void dc_native_wait(u32 thread_n64, u32 queue_n64, u32 state_word)
     if (dc_nwaited < 16) { dc_waited[dc_nwaited].t = t; dc_waited[dc_nwaited].n64 = thread_n64; dc_waited[dc_nwaited].state = t->state; dc_nwaited++; }
 }
 
+/* The video manager osCreateViManager starts (nat_hw.c: the manager record, its thread, queue, two event messages and two contexts, and the timer list the
+ * timer services make) is the platform's natively; the original's records are in the image at the addresses tools/playable/kernel_image.c composes them at.
+ * A call that starts the manager writes them as kernel_image.c does (the thread record in export_made's layout; the queue is a queue of export_made). */
+#define K_VI_MGR 0x8002C330u
+#define K_VI_CONTEXT 0x8002C400u
+#define K_VI_CURR 0x8002C460u
+#define K_VI_COUNTDOWN 0x80036700u
+#define K_VI_THREAD 0x800354F0u
+#define K_VI_THREAD_ENTRY 0x80006BB0u       /* viMgrMain */
+#define K_VI_THREAD_SP 0x80036690u
+#define K_TIMER_LIST 0x8002C3F0u
+#define K_BASE_TIMER 0x80037C30u
+static int dc_vi_started0;
+static const void *dc_timer_next0, *dc_timer_prev0;
+static void vi_manager_prepare(void)
+{
+    NatViView v;
+    const OSTimer *t = bl_timer_sentinel();
+    nat_hw_vi_view(&v);
+    dc_vi_started0 = v.started;
+    dc_timer_next0 = t->next;
+    dc_timer_prev0 = t->prev;
+}
+static void kput(u8 *rdram, u32 n64, u32 v);
+static void kput16(u8 *rdram, u32 n64, u16 v);
+static u32 vi_ptr(const void *p, const NatViView *v)
+{
+    if (p == NULL) return 0;
+    if (p == (const void *)bl_timer_sentinel()) return K_BASE_TIMER;
+    if (p == (const void *)v->queue) return 0x800366A0u;
+    if (p == v->context[0]) return K_VI_CONTEXT;
+    if (p == v->context[1]) return K_VI_CONTEXT + 0x30u;
+    return nat_map_n64(p);
+}
+static void vi_manager_export(u8 *rdram)
+{
+    NatViView v;
+    const OSTimer *t = bl_timer_sentinel();
+    nat_hw_vi_view(&v);
+    if (t->next != dc_timer_next0 || t->prev != dc_timer_prev0 || (v.started && !dc_vi_started0)) {     /* the timer services the manager starts (__osTimerServicesInit): the sentinel's links */
+        kput(rdram, K_TIMER_LIST, K_BASE_TIMER);
+        kput(rdram, K_BASE_TIMER + 0x00, vi_ptr(t->next, &v));
+        kput(rdram, K_BASE_TIMER + 0x04, vi_ptr(t->prev, &v));
+    }
+    if (!v.started || dc_vi_started0) return;
+    kput(rdram, K_VI_MGR + 0x00, 1);
+    kput(rdram, K_VI_MGR + 0x04, K_VI_THREAD);
+    kput(rdram, K_VI_MGR + 0x08, 0x800366A0u);
+    kput(rdram, K_VI_MGR + 0x0C, 0x800366A0u);
+    for (u32 o = 0x10; o < 0x1C; o += 4) kput(rdram, K_VI_MGR + o, 0);
+    kput(rdram, 0x800366D0u, (u32)*(const u16 *)v.retrace_message << 16);
+    kput(rdram, 0x800366D4u, 0);
+    kput(rdram, 0x800366E8u, (u32)*(const u16 *)v.counter_message << 16);
+    kput(rdram, 0x800366ECu, 0);
+    for (int k = 0; k < 2; k++) {
+        u16 state, retrace_count;
+        u32 framep, control, a = K_VI_CONTEXT + 0x30u * (u32)k;
+        const OSViMode *modep;
+        OSMesgQueue *msgq;
+        OSMesg msg;
+        nat_hw_vi_context(v.context[k], &state, &retrace_count, &framep, &modep, &control, &msgq, &msg);
+        kput(rdram, a + 0x00, (u32)state << 16 | retrace_count);
+        kput(rdram, a + 0x04, framep);
+        kput(rdram, a + 0x08, modep ? nat_map_n64(modep) : 0);
+        kput(rdram, a + 0x0C, control);
+        kput(rdram, a + 0x10, vi_ptr(msgq, &v));
+        kput(rdram, a + 0x14, kmsg_word(msg));
+        for (u32 o = 0x18; o < 0x30; o += 4) kput(rdram, a + o, 0);
+    }
+    kput(rdram, K_VI_CURR, K_VI_CONTEXT + (v.curr == v.context[1] ? 0x30u : 0));
+    kput(rdram, K_VI_CURR + 4, K_VI_CONTEXT + (v.next == v.context[1] ? 0x30u : 0));
+    kput16(rdram, K_VI_COUNTDOWN, v.retrace_countdown);
+    {   /* the manager's thread record, as export_made writes the threads a call makes; it heads the active list */
+        const OSThread *th = v.thread;
+        u32 a = K_VI_THREAD, active = img_word(rdram, K_ACTIVEQUEUE);
+        kput(rdram, a + 0x00, 0);
+        kput(rdram, a + 0x04, (u32)th->priority);
+        kput(rdram, a + 0x08, 0);
+        if (active != a) kput(rdram, a + 0x0C, active);
+        kput16(rdram, a + 0x10, th->state);
+        kput16(rdram, a + 0x12, 0);
+        kput(rdram, a + 0x14, (u32)th->id);
+        kput(rdram, a + 0x18, 0);
+        kput(rdram, a + 0x38, 0xFFFFFFFFu); kput(rdram, a + 0x3C, K_VI_MGR);     /* a0: the manager record */
+        kput(rdram, a + 0xF0, 0xFFFFFFFFu); kput(rdram, a + 0xF4, K_VI_THREAD_SP);
+        kput(rdram, a + 0x100, 0xFFFFFFFFu); kput(rdram, a + 0x104, 0x8000D298u);   /* ra: __osCleanupThread */
+        kput(rdram, a + 0x118, 0xFF03u);
+        kput(rdram, a + 0x11C, K_VI_THREAD_ENTRY);
+        kput(rdram, a + 0x128, 0x3Fu);
+        kput(rdram, a + 0x12C, 0x01000800u);
+        kput(rdram, K_ACTIVEQUEUE, a);
+    }
+}
+
 static void prepare_made(void)
 {
     dc_nwaited = 0;
@@ -442,6 +560,7 @@ static void prepare_made(void)
     for (OSEvent e = 0; e < OS_NUM_EVENTS; e++) nat_kernel_event(e, &dc_ev_mq0[e], &dc_ev_msg0[e]);
     memcpy(dc_vi_custom0, nat_vi.custom, sizeof dc_vi_custom0);
     dc_snd_lock_made0 = snd_lock_created;
+    vi_manager_prepare();
     dc_made_ready = 1;
 }
 
@@ -603,6 +722,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
     export_kernel(rdram);
     export_made(rdram);
     if (dc_made_ready) { pif_export(rdram); pfs_export(rdram); }
+    if (dc_made_ready) vi_manager_export(rdram);
     if (dc_made_ready) vi_clock_export(rdram);
     if (dc_export_hook) dc_export_hook(rdram);
 }
@@ -1263,6 +1383,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     if (!kq_hooked) { nat_foreign_hook_add(dc_kqueue_n64); kq_hooked = 1; }
     prepare_locks(w, n);
     prepare_kernel(w, n);
+    prepare_running_priority(w, n);
     prepare_made();
     frame_request_place(objects);
     pif_prepare(w, n);

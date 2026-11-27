@@ -363,6 +363,7 @@ void osSetThreadPri(OSThread *t, int32_t pri)
     }
     preempt_check();
     pthread_mutex_unlock(&g_mu);
+    SWITCH_POINT(NAT_SW_SET_THREAD_PRI);            /* a switch point whether or not the priority changes, as the original's */
 }
 
 /* ======================================================================== message queues */
