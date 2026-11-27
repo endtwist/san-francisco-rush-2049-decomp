@@ -25,7 +25,13 @@
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 
-u32 pp_shim_osVirtualToPhysical(u32 a);
+/* osVirtualToPhysical (ROM 0x8000D5C0) for the KSEG0 / KSEG1 buffers the audio thread hands over: the low 29 bits; any other
+ * address goes to __osTLBLookup (TLB hardware), which the host has not: -1 */
+static u32 ai_virtual_to_physical(u32 a)
+{
+    if (a >= 0x80000000u && a < 0xC0000000u) return a & 0x1FFFFFFFu;
+    return 0xFFFFFFFFu;
+}
 
 u32 gc_ai_dram_addr, gc_ai_len;   /* host AI registers (AI_DRAM_ADDR / AI_LEN) */
 
@@ -35,7 +41,7 @@ s32 audio_ai_set_next_buffer(u32 vaddr, u32 len)
     if (LD(g___osAiNeedsAlign) != 0)
         a1 = vaddr - 0x2000;
     ST(g___osAiNeedsAlign, ((vaddr + len) & 0x1FFF) == 0 ? 1 : 0);
-    gc_ai_dram_addr = pp_shim_osVirtualToPhysical(a1);
+    gc_ai_dram_addr = ai_virtual_to_physical(a1);
     gc_ai_len = len;
     return 0;
 }

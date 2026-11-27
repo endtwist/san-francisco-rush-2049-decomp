@@ -226,6 +226,16 @@ int dc_case_kid_result(u32 addr, u32 n, u32 *ret)
     return 0;
 }
 
+/* The number of words the n-th recorded call of the callee at `addr` changed and read (1 when the case recorded such a call): for dc-pre statements that infer
+ * an entry word from what a callee answered from a seed log did (harness/dc_pad.h). */
+int dc_case_kid_touched(u32 addr, u32 n, u32 *nchg, u32 *nin)
+{
+    if (!cur) return 0;
+    for (u32 k = 0; k < cur->nk; k++)
+        if (cur->kid[k].addr == addr && n-- == 0) { *nchg = cur->kid[k].nchg; *nin = cur->kid[k].nin; return 1; }
+    return 0;
+}
+
 /* A word of the memory the original held but did not read, which the native model needs (a count that sizes an object the model makes from the words: the
  * recorded call touched only what the original read). The word becomes part of the entry image and of the native state, so it is no stray write; dc-pre
  * statements call it (harness/dc_font.h). */
@@ -372,6 +382,7 @@ static u32 orig_of(u32 k) { return g_orig ? g_orig[k] : k; }
 static int g_ev_child = -1;
 static u32 g_si_child = 0xFFFFFFFFu, g_si_ord;      /* the direct child of the last PIF read and the reads inside it (dc_si_answer) */
 static u32 g_ev_ord;
+static u32 g_si_rec;                                /* the PIF reads made outside a trampoline so far (dc_si_recorded_read) */
 /* the reference of a perturbed variant with real callees (DC_REF_REAL_CALLEES, dc-ref-real:): its callee depth is g_real_depth, not g_callee_depth, and its
  * calls do not walk the recorded log; g_ref_child is the recording's index of the direct callee now running for real (ref_real_call), so a switch point
  * inside it takes that callee's events, as the native run does at depth 1 */
@@ -382,7 +393,7 @@ static void ev_reset(const DCase *c)
     free(g_ev_done);
     g_ev_done = calloc(c->nev + 1, 1);
     g_ev_child = -1; g_ev_ord = 0; g_sw_next = 0; g_inl_next = 0;
-    g_si_child = 0xFFFFFFFFu; g_si_ord = 0;
+    g_si_child = 0xFFFFFFFFu; g_si_ord = 0; g_si_rec = 0;
     g_ref_child = 0xFFFFFFFFu; g_ref_next = 0;
 }
 /* a pseudo word of a switch event (the recorder's waiters_hw.patch): (DC_WAIT_WORD | a thread record's physical address) = the queue the thread waits on in
@@ -620,6 +631,24 @@ const u32 *dc_real_callee_words(u32 *n, u32 lo, u32 hi)
     }
     *n = g_real_kid->nchg;
     return g_real_kid->chg;
+}
+/* a PIF read (__osSiRawStartDma 0x8000E4B0 with OS_READ) that the native code makes outside a trampoline (the kernel port of boot_pfs_rom.c calls it
+ * directly) in a recording without SI answer events: the n-th such read is the n-th OS_READ call 0x8000E4B0 of the recorded call log, and the words it changed
+ * in [lo, hi) are the PIF's answer (the SI DMA copied the PIF RAM into the buffer inside that call). NULL: none (the read is not in the log) */
+const u32 *dc_si_recorded_read(u32 *n, u32 lo, u32 hi)
+{
+    u32 seen = 0;
+    *n = 0;
+    if (!cur || !g_in_call || g_callee_depth >= 1) return NULL;
+    for (u32 k = 0; k < cur->nk; k++) {
+        const DChild *d = &cur->kid[k];
+        if (d->addr != 0x8000E4B0u || d->nargs < 1 || (u32)d->a[0].bits != 0) continue;
+        if (seen++ != g_si_rec) continue;
+        g_si_rec++;
+        for (u32 i = 0; i < d->nchg; i++) if (d->chg[2 * i] >= lo && d->chg[2 * i] < hi) { *n = d->nchg; return d->chg; }
+        return NULL;
+    }
+    return NULL;
 }
 /* the trampoline of a callee that ran, before dc_callee_leave: its integer result. DC_RET_TRACE=1 prints what a real callee the function under test made returned
  * next to what the recording says it returned (a case whose callee log states a result the real callee does not give) */

@@ -10,6 +10,7 @@
  * usage: lzss_check ROM.z64 RESOURCES_DIR DUMP */
 #include "../tools/native/harness/nat_ser.h"
 #include "runtime/pp_rt.h"
+#include "runtime/pp_registry.h"
 #include "runtime/test/mipsi.h"
 #include "boot.h"
 #include <stdio.h>
@@ -79,13 +80,13 @@ int main(int argc, char **argv)
         memcpy(mipsi_mem, snap, PP_MEM_SIZE);
         g_pending = 0;
         MipsCpu c; mipsi_init(&c);
-        c.r[29] = (u64)(s64)(s32)(PP_STACK_TOP - 0x800);
+        c.r[29] = (u64)(s64)(s32)(PP_STACK_TOP_N64 - 0x800);
         c.r[4] = rom; c.r[5] = (u64)(s64)(s32)DST;
         if (mipsi_call(&c, 0x80004AFCu, 2000000000ull)) { printf("FAIL id %u: REF fault %s\n", id, c.fault_msg); bad++; continue; }
         u32 rv = (u32)c.r[2], a0 = rd32(0x800354A0u), t0 = rd32(0x80035480u);
         memcpy(ref, mipsi_mem, PP_MEM_SIZE);
         memcpy(mipsi_mem, snap, PP_MEM_SIZE);
-        pp_sp = PP_STACK_TOP - 0x800;
+        pp_sp_set_n64(PP_STACK_TOP_N64 - 0x800);
         u32 cv = (u32)bsp_lzss(rom, nat_map_host(DST));
         u32 b0 = gLzssSrc, b1 = (u32)gLzssToggle;
         int out_ok = rv == cv && !memcmp(ref + (DST & 0x1FFFFFFFu), nat_map_host(DST), rv);

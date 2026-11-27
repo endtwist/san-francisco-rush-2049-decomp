@@ -41,8 +41,11 @@ int (*boot_os_si_read_hook)(u8 *block);
 const DcPtrRoot dc_ptr_roots[1];
 const unsigned dc_nptr_roots = 0;
 void dc_assume_word(u32 n64, u32 v) { (void)n64; (void)v; }
+void dc_assume_entry_word(u32 n64, u32 v) { (void)n64; (void)v; }
+int dc_seed_word(u32 n64, u32 v) { (void)n64; (void)v; return 0; }
 int dc_case_exit_word(u32 n64, u32 *val) { (void)n64; (void)val; return 0; }
 const u32 *dc_real_callee_words(u32 *n, u32 lo, u32 hi) { (void)lo; (void)hi; *n = 0; return NULL; }
+const u32 *dc_si_recorded_read(u32 *n, u32 lo, u32 hi) { (void)lo; (void)hi; *n = 0; return NULL; }
 int dc_si_answer(u8 *block) { (void)block; return 0; }
 void boot_os_spin(void) { pp_fault("inflate_check: not reached", 0); }
 void boot_os_idle(void) { pp_fault("inflate_check: not reached", 0); for (;;) { } }

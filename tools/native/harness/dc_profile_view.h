@@ -18,10 +18,10 @@ typedef struct DcProfileView {
     NlProfile fields;
 } DcProfileView;
 
-static inline DcProfileView *dc_profile_view(u32 handle)
+/* the chain of the slot record at N64 address `slot` (0: no chain) */
+static inline DcProfileView *dc_profile_view_at(u32 slot)
 {
     DcProfileView *v = (DcProfileView *)calloc(1, sizeof *v);
-    u32 slot = nat_peek_u32(handle);
     u32 link = slot ? nat_peek_u32(slot + 44) : 0;
     u32 block = link ? nat_peek_u32(link) : 0;
     u8 bytes[NL_PROFILE_SIZE];
@@ -39,5 +39,11 @@ static inline DcProfileView *dc_profile_view(u32 handle)
     v->object.resource = link ? &v->resource : NULL;
     v->owner.object = slot ? &v->object : NULL;
     return v;
+}
+
+/* the chain of the profile handle: the N64 address of the word that points at the slot record */
+static inline DcProfileView *dc_profile_view(u32 handle)
+{
+    return dc_profile_view_at(nat_peek_u32(handle));
 }
 #endif

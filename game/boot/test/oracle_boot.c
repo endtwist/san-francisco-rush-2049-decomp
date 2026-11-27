@@ -14,9 +14,13 @@
  * Usage: oracle_boot CASEFILE [-f NAME,..] [-v] [-x] [-c covreport]
  */
 #include "../tools/native/harness/nat_ser.h"
+#include "../tools/native/harness/dc_iface.h"
 #include "runtime/pp_rt.h"
+#include "runtime/pp_registry.h"
 #include "runtime/test/mipsi.h"
 #include <setjmp.h>
+#include <signal.h>
+#include <unistd.h>
 #include "../../core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 /* zlib's reader, declared here: the boot headers define the game's own z_stream_s, which <zlib.h> would redefine */
 typedef void *gzFile;
@@ -24,6 +28,8 @@ gzFile gzopen(const char *path, const char *mode);
 int gzread(gzFile f, void *buf, unsigned len);
 int gzclose(gzFile f);
 #include <stdio.h>
+/* the time limit of one C run: a thread body whose C has no stop (the ROM side halts at stop=ADDR:N in mipsi) is a C fault after it */
+#define CAND_SECONDS 5
 #include <stdlib.h>
 #include <string.h>
 
@@ -49,18 +55,18 @@ typedef struct {
 } Target;
 
 /* the boot hand ports under test (game/boot) */
-void bs_on_retrace(u32 sc);
-void bs_handle_rsp(u32 sc);
-void bs_handle_rdp(u32 sc);
-void bs_main_cmd(u32 sc);
-u32  bs_task_ready(u32 sc, u32 t);
-s32  bs_task_complete(u32 sc, u32 t);
-void bs_append_list(u32 sc, u32 t);
-void bs_exec(u32 sc, u32 sp, u32 dp);
-void bs_yield(u32 sc);
-s32  bs_schedule(u32 sc, u32 spp, u32 dpp, s32 av);
+void bs_on_retrace(void *sc);
+void bs_handle_rsp(void *sc);
+void bs_handle_rdp(void *sc);
+void bs_main_cmd(void *sc);
+void *bs_task_ready(void *sc, void *t);
+s32  bs_task_complete(void *sc, void *t);
+void bs_append_list(void *sc, void *t);
+void bs_exec(void *sc, void *rsp, void *rdp);
+void bs_yield(void *sc);
+s32  bs_schedule(void *sc, void *rsp, void *rdp, s32 available);
 void bs_vi_mode_tick(void);
-void bs_create_scheduler(u32 sc, u32 stack, s32 pri, u32 mode, u32 fields);
+void bs_create_scheduler(void *sc, void *stack, s32 pri, u32 mode, u32 fields);
 u32  bsp_vi_mode_index(void);
 s32  bsp_lzss(u32 rom, void *dst);
 /* batch 13: the audio lane's hand port of osAiSetNextBuffer 0x8000BE70, the production
@@ -70,17 +76,17 @@ s32  audio_ai_set_next_buffer(u32 vaddr, u32 len);
 #ifndef BOOT_ORACLE_NO_AUDIO
 #include "audio_adapters.c"
 #endif
-s32  bsp_inflate(u32 rom, u32 dst, u32 alloc);
+s32  bsp_inflate(u32 rom, void *dst, u32 alloc);
 s32  bsp_game_loop(void);
 s32  bsp_pad_read(void);
-s32  bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);
+s32  bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);
 void bsp_vi_tick_start(void);
 void bv_mode_build(void);
 void bv_time_enable(void);
 void bv_time_disable(void);
 void bv_deadline_set(f32 secs);
 void bv_deadline_add(f32 secs);
-void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7);
+void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7);
 void bl_pack_request(u32 cmd);
 void bl_pack_read(void);
 void bl_timer_interrupt(void);
@@ -88,34 +94,34 @@ void bl_si_create_access(void);
 void bl_si_get_access(void);
 void bl_si_rel_access(void);
 void fe_startup_screen(void);
-s32  fe_startup_text(u32 obj);
+s32  fe_startup_text(void *blit);
 void fe_pak_check_screen(void);
-s32  fe_pak_check_text(u32 obj);
-void fe_after_title(void);
-s32  fe_after_title_text(u32 obj);
+s32  fe_pak_check_text(void *blit);
+void fe_after_title_screen(void);
+s32  fe_after_title_text(void *blit);
 s32  fe_menu_row_enabled(s32 row);
 s32  fe_menu_sequence(void);
-void fe_main_menu(void);
+void fe_menu_screen(void);
 void fe_menu_enter(void);
 void fe_menu_update(void);
 void fe_menu_draw_3d(void);
-s32  fe_menu_screen(u32 elem);
+s32  fe_menu_draw(void *element);
 s32  pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);   /* game/math/sign_extend_call.c */
 void fe_players_screen(void);
 void fe_players_setup(void);
-void fe_players_pads(void);
-void fe_players_rows(s32 p);
-void fe_players_enter(s32 p, s32 k);
-void fe_players_entry(s32 p);
+void fe_players_pad_status(void);
+void fe_players_row_flags(s32 p);
+void fe_players_set_substate(s32 p, s32 k);
+void fe_players_entry_init(s32 p);
 void fe_players_choose(s32 p);
-s32  fe_players_car_taken(u32 obj, s32 p);
-s32  fe_players_other3(s32 p);
-s32  fe_players_other4(s32 p);
+s32  fe_players_car_taken(const void *obj, s32 p);
+s32  fe_players_other_in_car(s32 p);
+s32  fe_players_other_in_name(s32 p);
 void fe_players_leave(void);
-void fe_players_name(s32 p);
-void fe_players_car(s32 p);
-void fe_slots_release(void);
-void fe_slot_release(s32 q);
+void fe_players_name_entry(s32 p);
+void fe_players_car_select(s32 p);
+void fe_mainui_close(void);
+void fe_mainui_clear(s32 q);
 void fe_mode_screen(void);
 void fe_mode_setup(void);
 void fe_mode_animate(void);
@@ -130,58 +136,51 @@ void bs_main(void *sc);
 u32 orc_spine(int which, u32 arg);
 enum { ORC_LOCK_TAKE, ORC_LOCK_GIVE, ORC_LOCK_INIT, ORC_BOOT_MAIN, ORC_IDLE, ORC_MAIN, ORC_GAME, ORC_LOADER, ORC_SIM };
 
-/* the boot layer registers no ports any more: every target runs through its own driver (the statics of boot_spine.c through test/oracle_spine.c) */
-static const PPPortInfo *find_port(u32 addr)
-{
-    (void)addr;
-    return NULL;
-}
-
-/* one call of a registered port: the words of the o32 arguments by the port's signature (i: a word, f: a float, l: two words) */
-static u32 port_run(const PPPortInfo *p, const u32 *a)
-{
-    PPArg args[12];
-    int n = 0, w = 0;
-    const char *g;
-
-    for (g = p->sig; *g && n < 12; g++, n++) {
-        if (*g == 'f') args[n] = pp_af(*(const f32 *)&a[w++]);
-        else if (*g == 'l') { args[n] = pp_al((u64)a[w] << 32 | a[w + 1]); w += 2; }
-        else args[n] = pp_ai(a[w++]);
-    }
-    return p->fn(args).i;
-}
+/* the C side runs on the native state of the image (harness/state_native.c): dc_native_import before the call, dc_native_export after it,
+ * so the 8 MB compared are what the native code left in the model's bytes. The replay engine's hooks the state module calls: no recorded
+ * case here (as inflate_check.c) */
+int (*boot_os_si_read_hook)(u8 *block);
+const DcPtrRoot dc_ptr_roots[1];
+const unsigned dc_nptr_roots = 0;
+void dc_assume_word(u32 n64, u32 v) { (void)n64; (void)v; }
+void dc_assume_entry_word(u32 n64, u32 v) { (void)n64; (void)v; }
+int dc_seed_word(u32 n64, u32 v) { (void)n64; (void)v; return 0; }
+int dc_case_exit_word(u32 n64, u32 *val) { (void)n64; (void)val; return 0; }
+const u32 *dc_real_callee_words(u32 *n, u32 lo, u32 hi) { (void)lo; (void)hi; *n = 0; return NULL; }
+const u32 *dc_si_recorded_read(u32 *n, u32 lo, u32 hi) { (void)lo; (void)hi; *n = 0; return NULL; }
+int dc_si_answer(u8 *block) { (void)block; return 0; }
 
 void *nat_map_host(u32 n64);
 #define HOST(w) ((w) ? nat_map_host(w) : NULL)
+#define N64(p) ((p) ? nat_map_n64(p) : 0u)   /* a native pointer result as the N64 address the ROM returns */
 
 static f32 F(u32 w) { f32 f; memcpy(&f, &w, 4); return f; }
 #define R(nm, call) static u32 run_##nm(const u32 *a) { (void)a; call; }
-R(on_retrace,    bs_on_retrace(a[0]); return 0)
-R(handle_rsp,    bs_handle_rsp(a[0]); return 0)
-R(handle_rdp,    bs_handle_rdp(a[0]); return 0)
-R(main_cmd,      bs_main_cmd(a[0]); return 0)
-R(task_ready,    return bs_task_ready(a[0], a[1]))
-R(task_complete, return (u32)bs_task_complete(a[0], a[1]))
-R(append_list,   bs_append_list(a[0], a[1]); return 0)
-R(exec,          bs_exec(a[0], a[1], a[2]); return 0)
-R(yield,         bs_yield(a[0]); return 0)
-R(schedule,      return (u32)bs_schedule(a[0], a[1], a[2], (s32)a[3]))
+R(on_retrace,    bs_on_retrace(HOST(a[0])); return 0)
+R(handle_rsp,    bs_handle_rsp(HOST(a[0])); return 0)
+R(handle_rdp,    bs_handle_rdp(HOST(a[0])); return 0)
+R(main_cmd,      bs_main_cmd(HOST(a[0])); return 0)
+R(task_ready,    return N64(bs_task_ready(HOST(a[0]), HOST(a[1]))))
+R(task_complete, return (u32)bs_task_complete(HOST(a[0]), HOST(a[1])))
+R(append_list,   bs_append_list(HOST(a[0]), HOST(a[1])); return 0)
+R(exec,          bs_exec(HOST(a[0]), HOST(a[1]), HOST(a[2])); return 0)
+R(yield,         bs_yield(HOST(a[0])); return 0)
+R(schedule,      return (u32)bs_schedule(HOST(a[0]), HOST(a[1]), HOST(a[2]), (s32)a[3]))
 R(vi_mode_tick,  bs_vi_mode_tick(); return 0)
-R(create_sched,  bs_create_scheduler(a[0], a[1], (s32)a[2], a[3], a[4]); return 0)
+R(create_sched,  bs_create_scheduler(HOST(a[0]), HOST(a[1]), (s32)a[2], a[3], a[4]); return 0)
 R(vi_mode_index, return bsp_vi_mode_index())
 R(game_loop,     return (u32)bsp_game_loop())
 R(pad_read,      return (u32)bsp_pad_read())
-R(res_request,   return (u32)bsp_resource_request(a[0], a[1], a[2], a[3], a[4]))
+R(res_request,   return (u32)bsp_resource_request(a[0], a[1], a[2], a[3], HOST(a[4])))
 R(tick_start,    bsp_vi_tick_start(); return 0)
-R(inflate_wrap,  return (u32)bsp_inflate(a[0], a[1], a[2]))
+R(inflate_wrap,  return (u32)bsp_inflate(a[0], HOST(a[1]), a[2]))
 R(ai_next,       return (u32)audio_ai_set_next_buffer(a[0], a[1]))
 R(mode_build,    bv_mode_build(); return 0)
 R(time_enable,   bv_time_enable(); return 0)
 R(time_disable,  bv_time_disable(); return 0)
 R(deadline_set,  bv_deadline_set(F(a[0])); return 0)
 R(deadline_add,  bv_deadline_add(F(a[0])); return 0)
-R(gfx_init,      bg_gfx_init(a[0], a[1], a[2], a[3], a[4], F(a[5]), F(a[6]), a[7]); return 0)
+R(gfx_init,      voice_manager_start(a[0], a[1], a[2], a[3], a[4], F(a[5]), F(a[6]), a[7]); return 0)
 R(pack_request,  bl_pack_request(a[0] & 0xFF); return 0)
 R(pack_read,     bl_pack_read(); return 0)
 R(timer_int,     bl_timer_interrupt(); return 0)
@@ -189,34 +188,34 @@ R(si_create,     bl_si_create_access(); return 0)
 R(si_get,        bl_si_get_access(); return 0)
 R(si_rel,        bl_si_rel_access(); return 0)
 R(fe_startup,    fe_startup_screen(); return 0)
-R(fe_start_text, return (u32)fe_startup_text(a[0]))
+R(fe_start_text, return (u32)fe_startup_text(HOST(a[0])))
 R(fe_title,      fe_pak_check_screen(); return 0)
-R(fe_pak_check_text, return (u32)fe_pak_check_text(a[0]))
-R(fe_after,      fe_after_title(); return 0)
-R(fe_after_text, return (u32)fe_after_title_text(a[0]))
+R(fe_pak_check_text, return (u32)fe_pak_check_text(HOST(a[0])))
+R(fe_after,      fe_after_title_screen(); return 0)
+R(fe_after_text, return (u32)fe_after_title_text(HOST(a[0])))
 R(fe_row,        return (u32)fe_menu_row_enabled((s32)a[0]))
 R(fe_seq,        return (u32)fe_menu_sequence())
-R(fe_menu,       fe_main_menu(); return 0)
+R(fe_menu,       fe_menu_screen(); return 0)
 R(fe_menu_enter, fe_menu_enter(); return 0)
 R(fe_menu_update, fe_menu_update(); return 0)
 R(fe_menu_draw3d, fe_menu_draw_3d(); return 0)
-R(fe_menu_screen, return (u32)fe_menu_screen(a[0]))
+R(fe_menu_screen, return (u32)fe_menu_draw(HOST(a[0])))
 R(obj_create16,  return (u32)pp_sign_extend_call(a[0], a[1], (s32)a[2], a[3]))
 R(fe_players,    fe_players_screen(); return 0)
 R(fe_pl_setup,   fe_players_setup(); return 0)
-R(fe_pl_pads,    fe_players_pads(); return 0)
-R(fe_pl_rows,    fe_players_rows((s32)a[1]); return 0)
-R(fe_pl_enter,   fe_players_enter((s32)a[0], (s32)a[1]); return 0)
-R(fe_pl_entry,   fe_players_entry((s32)a[0]); return 0)
+R(fe_pl_pads,    fe_players_pad_status(); return 0)
+R(fe_pl_rows,    fe_players_row_flags((s32)a[1]); return 0)
+R(fe_pl_enter,   fe_players_set_substate((s32)a[0], (s32)a[1]); return 0)
+R(fe_pl_entry,   fe_players_entry_init((s32)a[0]); return 0)
 R(fe_pl_choose,  fe_players_choose((s32)a[0]); return 0)
-R(fe_pl_taken,   return (u32)fe_players_car_taken(a[0], (s32)a[2]))
-R(fe_pl_oth3,    return (u32)fe_players_other3((s32)a[1]))
-R(fe_pl_oth4,    return (u32)fe_players_other4((s32)a[1]))
-R(fe_pl_name,    fe_players_name((s32)a[0]); return 0)
-R(fe_pl_car,     fe_players_car((s32)a[0]); return 0)
+R(fe_pl_taken,   return (u32)fe_players_car_taken(HOST(a[0]), (s32)a[2]))
+R(fe_pl_oth3,    return (u32)fe_players_other_in_name((s32)a[1]))
+R(fe_pl_oth4,    return (u32)fe_players_other_in_car((s32)a[1]))
+R(fe_pl_name,    fe_players_name_entry((s32)a[0]); return 0)
+R(fe_pl_car,     fe_players_car_select((s32)a[0]); return 0)
 R(fe_pl_leave,   fe_players_leave(); return 0)
-R(slots_rel,     fe_slots_release(); return 0)
-R(slot_rel,      fe_slot_release((s32)a[0]); return 0)
+R(slots_rel,     fe_mainui_close(); return 0)
+R(slot_rel,      fe_mainui_clear((s32)a[0]); return 0)
 R(fe_mode,       fe_mode_screen(); return 0)
 R(fe_mode_setup, fe_mode_setup(); return 0)
 R(fe_mode_anim,  fe_mode_animate(); return 0)
@@ -243,13 +242,14 @@ R(get_init,      bl_cont_get_init(HOST(a[0]), HOST(a[1])); return 0)
 R(insert_timer,  return (u32)(bl_insert_timer(HOST(a[0])) >> 32))
 R(set_timer,     return (u32)bl_set_timer(HOST(a[0]), (u64)a[2] << 32 | a[3], (u64)a[4] << 32 | a[5], HOST(a[6]), a[7]))
 R(lzss_wrap,     return (u32)bsp_lzss(a[0], HOST(a[1])))
-static u32 run_port_cur;
-#define R_PORT(nm) static u32 run_##nm(const u32 *a) { const PPPortInfo *p = find_port(run_port_cur); if (!p) pp_fault("oracle: target not registered", run_port_cur); return port_run(p, a); }
-R_PORT(inf_ram)
-R_PORT(get_read)
-R_PORT(start_read)
-R_PORT(start_query)
-R_PORT(get_query)
+void    osContGetReadData(void *pad);
+s32     osContStartReadData(void *mq);
+s32     osContStartQuery(void *mq);
+void    osContGetQuery(void *status);
+R(get_read,      osContGetReadData(HOST(a[0])); return 0)
+R(start_read,    return (u32)osContStartReadData(HOST(a[0])))
+R(start_query,   return (u32)osContStartQuery(HOST(a[0])))
+R(get_query,     osContGetQuery(HOST(a[0])); return 0)
 
 static Target T[] = {
     { "on_retrace",    0x80000880u, 0xD0u,  run_on_retrace,    NULL, 0 },
@@ -273,8 +273,6 @@ static Target T[] = {
     { "res_request",   0x80097798u, 0x208u, run_res_request,   "80097164=fp", 1 },
     { "tick_start",    0x80001350u, 0x70u,  run_tick_start,    NULL, 0 },
     { "lzss_wrap",     0x80002660u, 0x60u,  run_lzss_wrap,     NULL, 1 },   /* batch 13 */
-    /* final pass lane A: the DEFLATE decoder */
-    { "inf_ram",       0x8000697Cu, 0x84u,  run_inf_ram,       NULL, 1 },
     { "inflate_wrap",  0x800026C0u, 0x60u,  run_inflate_wrap,  NULL, 1 },
     { "ai_next",       0x8000BE70u, 0x90u,  run_ai_next,       NULL, 1 },   /* batch 13 */
     { "mode_build",    0x800015F0u, 0x554u, run_mode_build,    NULL, 0 },
@@ -598,7 +596,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
         if (sscanf(g_pre, "%x:%x:%d", &ent, &at, &n) < 2) { printf("FAIL bad pre= line %d\n", lineno); t->fail++; return; }
         ent |= 0x80000000u; at |= 0x80000000u;
         MipsCpu c0; mipsi_init(&c0);
-        u32 sp0 = PP_STACK_TOP - 0x800;
+        u32 sp0 = PP_STACK_TOP_N64 - 0x800;
         c0.r[29] = (u64)(s64)(s32)sp0;
         for (int i = 0; i < g_nargs && i < 4; i++) c0.r[4 + i] = (u64)(s64)(s32)g_args[i];
         for (int i = 4; i < g_nargs; i++) put32((sp0 & 0x1FFFFFFFu) + 16 + 4 * (u32)(i - 4), g_args[i]);
@@ -618,7 +616,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
 
     /* REF */
     MipsCpu c; mipsi_init(&c);
-    u32 sp = g_presp ? g_presp : PP_STACK_TOP - 0x800;
+    u32 sp = g_presp ? g_presp : PP_STACK_TOP_N64 - 0x800;
     c.r[29] = (u64)(s64)(s32)sp;
     for (int i = 0; i < g_nargs; i++) {
         if (i == 0 && g_isf[0]) c.f[12] = g_args[0];
@@ -653,15 +651,16 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
 
     /* CAND */
     memcpy(mipsi_mem, g_snap, PP_MEM_SIZE);
-    pp_sp = g_presp ? g_presp : PP_STACK_TOP - 0x800;
+    pp_sp_set_n64(g_presp ? g_presp : PP_STACK_TOP_N64 - 0x800);
     jmp_buf jb; pp_fault_jmp = &jb;
     int cf = 0;
     volatile u32 c_v0 = 0;
     g_stop_cnt = 0; g_stop_hit = 0; memset(g_stub_seqi, 0, sizeof g_stub_seqi);
-    run_port_cur = t->addr;
-    const PPPortInfo *volatile port = find_port(t->addr);
-    if (setjmp(jb) == 0) c_v0 = port ? port_run(port, g_args) : t->run(g_args); else cf = 1;
+    dc_native_import(mipsi_mem, pp_scratch);
+    if (setjmp(jb) == 0) { alarm(CAND_SECONDS); c_v0 = t->run(g_args); } else cf = 1;
+    alarm(0);
     pp_fault_jmp = NULL;
+    if (!cf) dc_native_export(mipsi_mem, pp_scratch);
     int cand_stopped = g_stop_hit;
     if (cf && cand_stopped) cf = 0;                         /* the C run halted at the stop */
     long nd = 0; u32 first = 0;
@@ -739,8 +738,27 @@ static void coverage(Target *t, FILE *rep)
            nb ? 100.0 * seen / (2 * nb) : 100.0, exec, n);
 }
 
+/* a host fault of the C side (native code that reads through a pointer the state module did not make an object of) is a C fault of
+ * the case, as a pp_fault is: the run goes on with the next case */
+static void host_fault(int sig, siginfo_t *si, void *uc)
+{
+    (void)uc;
+    if (!pp_fault_jmp) { signal(sig, SIG_DFL); return; }
+    if (sig == SIGALRM) snprintf(pp_fault_msg, sizeof pp_fault_msg, "time limit (%d s)", CAND_SECONDS);
+    else snprintf(pp_fault_msg, sizeof pp_fault_msg, "host signal %d at %p", sig, si->si_addr);
+    longjmp(*pp_fault_jmp, 1);
+}
+
 int main(int argc, char **argv)
 {
+    struct sigaction sa;
+    memset(&sa, 0, sizeof sa);
+    sa.sa_sigaction = host_fault;
+    sa.sa_flags = SA_SIGINFO | SA_NODEFER;
+    sigaction(SIGSEGV, &sa, NULL);
+    sigaction(SIGBUS, &sa, NULL);
+    sigaction(SIGALRM, &sa, NULL);
+    setvbuf(stdout, NULL, _IOLBF, 0);
     const char *cases = NULL, *only = NULL, *covrep = NULL;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "-v")) g_verbose = 1;

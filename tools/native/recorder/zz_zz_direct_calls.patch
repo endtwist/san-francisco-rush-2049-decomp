@@ -13113,9 +13113,9 @@ diff -ruN a/game/save/profile_option_set.c b/game/save/profile_option_set.c
 +    static const PPCrDirectInfo cr_info = { "profile_track_option_set", 0x800B4738u, "iii", 'v', 0, 0, 'o' };
 +    PPArg cr_a[3];
 +    PPRet cr_r;
-+    cr_a[0].k = 'i'; cr_a[0].v.i = (u32)handle;
-+    cr_a[1].k = 'i'; cr_a[1].v.i = (u32)selector;
-+    cr_a[2].k = 'i'; cr_a[2].v.i = (u32)(s32)value;
++    cr_a[0].k = 'i'; cr_a[0].v.i = (u32)selector;
++    cr_a[1].k = 'i'; cr_a[1].v.i = (u32)value;
++    cr_a[2].k = 'i'; cr_a[2].v.i = (u32)handle;
 +    int cr_h = pp_cr_direct_enter(&cr_info, cr_a, 3);
 +    pp_profile_track_option_set__cr(handle, selector, value);
 +    memset(&cr_r, 0, sizeof cr_r);
