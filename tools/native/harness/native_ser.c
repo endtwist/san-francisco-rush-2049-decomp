@@ -416,6 +416,8 @@ u32 nat_map_n64(const void *p)
 #define VI_CUSTOM_WORD 0x8002EC00u  /* the original's address of nat_vi.custom[0] */
 #define VI_MODE_STRIDE 0x50u        /* the bytes of one OSViMode in the original */
 #define VI_MODE_ELEM 3u             /* the element of gViewportOffsetXExtra whose word1 is the mode in force */
+#define VI_TABLE_WORD 0x8002B1B0u   /* the original's address of vi_mode_table (native_layout.c), VI_TABLE_COUNT records */
+#define VI_TABLE_COUNT (sizeof vi_mode_table / sizeof vi_mode_table[0])
 enum { CODEC_NONE, CODEC_BLIT_BOX, CODEC_VI_MODE };
 static const NatMember *g_m_tex_output, *g_m_blit_user_word, *g_m_vi_word1;
 static u32 g_vi_word1_phys;         /* the place of gViewportOffsetXExtra[3].word1 */
@@ -474,6 +476,8 @@ static void codec_import(int codec, u32 v, u8 *host, int typed)
     void *p = NULL;
     if (codec == CODEC_VI_MODE) {
         if (v == VI_CUSTOM_WORD || v == VI_CUSTOM_WORD + VI_MODE_STRIDE) p = &nat_vi.custom[(v - VI_CUSTOM_WORD) / VI_MODE_STRIDE];
+        else if (v >= VI_TABLE_WORD && v < VI_TABLE_WORD + VI_MODE_STRIDE * VI_TABLE_COUNT && (v - VI_TABLE_WORD) % VI_MODE_STRIDE == 0)
+            p = &vi_mode_table[(v - VI_TABLE_WORD) / VI_MODE_STRIDE];   /* an entry of the libultra mode table in force (the mode before a build): that record */
         else if (v != 0) { p = &nat_vi.foreign; g_vi_foreign_word = v; }
         memcpy(host, &p, sizeof p);
         return;

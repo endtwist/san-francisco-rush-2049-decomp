@@ -156,6 +156,7 @@ int dc_si_answer(u8 *block) { (void)block; return 0; }
 /* the platform objects of the image (the kernel's queues, threads and locks, the PIF block, the VI clock, the pak file systems: state_native.c
  * dc_native_prepare) made from every nonzero word of the case's image, as the replay makes them from the words a recorded call touched */
 void dc_sched_objects_from_image(const u8 *rdram);   /* state_native.c: the scheduler's clients and tasks of the image */
+void dc_vi_objects_from_image(const u8 *rdram);      /* state_native.c: designed VI mode records of the image as OSViMode objects */
 static u32 *g_prep_w; static u32 g_prep_n;
 static void native_prepare(void)
 {
@@ -663,13 +664,19 @@ static int orc_stack_arg(u32 callee, int arg, u32 w0, u32 *n64)
         }
     return 0;
 }
+typedef struct { const void *fn; unsigned addr; } OrcFnWord;
+extern const OrcFnWord *const orc_fn_tables[];   /* orc_stubs_gen.c: the functions of the sources with a ROM address */
+u32 dc_platform_n64(const void *p);              /* state_native.c: a platform object's original address (a queue, a thread record), else 0 */
 u32 orc_arg_n64(const void *p, u32 callee, int arg, u32 w0)
 {
     uintptr_t q = (uintptr_t)p;
     u32 n;
     /* the C's own cell, or NULL where the native call discards the message the ROM receives into its cell (a lock's take) */
     if ((!p || (q >= (uintptr_t)__builtin_frame_address(0) && q < g_cstack_hi)) && orc_stack_arg(callee, arg, w0, &n)) return n;
-    if (!p) return 0;
+    if (q <= 0xFFFFFFFFu) return (u32)q;            /* a scalar in a pointer argument (an OSMesg that is a number), as the state module's message words */
+    for (const OrcFnWord *const *t = orc_fn_tables; *t; t++)
+        for (const OrcFnWord *f = *t; f->fn; f++) if (f->fn == p) return f->addr;
+    if ((n = dc_platform_n64(p)) != 0) return n;
     nat_map_peek(1);
     n = nat_map_n64(p);
     nat_map_peek(0);
@@ -826,7 +833,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     /* CAND: in a forked child (a fault or the time limit inside the native kernel leaves its locks and threads as they were; the next case starts
      * from the parent's state). The child prints the case's lines and exits 0 when it passed */
     fflush(stdout);
-    pid_t pid = fork();
+    pid_t pid = getenv("ORC_NOFORK") ? 0 : fork();   /* ORC_NOFORK=1 (a debugger on one case): the C run in this process, which ends after it */
     if (pid > 0) {
         int st = 0;
         waitpid(pid, &st, 0);
@@ -846,12 +853,17 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     int cf = 0;
     volatile u32 c_v0 = 0;
     g_stop_cnt = 0; g_stop_hit = 0; memset(g_stub_seqi, 0, sizeof g_stub_seqi);
-    dc_native_import(mipsi_mem, pp_scratch);
-    native_prepare();
-    dc_sched_objects_from_image(mipsi_mem);
     memcpy(g_clog, g_snap + CALLLOG - 4, CLOG_BYTES); g_npost = 0;      /* the call log of the C run starts as the snapshot's (a pre= run logs too) */
     g_cur_target = t->name; g_entry_sp = g_presp ? g_presp : PP_STACK_TOP_N64 - 0x800; g_cstack_hi = (uintptr_t)__builtin_frame_address(0);
-    if (setjmp(jb) == 0) { alarm(CAND_SECONDS); c_v0 = t->run(g_args); } else cf = 1;
+    if (setjmp(jb) == 0) {
+        alarm(CAND_SECONDS);
+        /* the native state of the image (a fault while it is made is a C fault of the case too) */
+        dc_native_import(mipsi_mem, pp_scratch);
+        native_prepare();
+        dc_sched_objects_from_image(mipsi_mem);
+        dc_vi_objects_from_image(mipsi_mem);
+        c_v0 = t->run(g_args);
+    } else cf = 1;
     alarm(0);
     int cand_stopped = g_stop_hit;
     if (cf && cand_stopped) cf = 0;                         /* the C run halted at the stop */

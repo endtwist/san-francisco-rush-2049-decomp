@@ -276,6 +276,12 @@ def absinc(text, d):
     return re.sub(r'(?m)^(\s*#\s*include\s+)"([^"]+)"', f, text)
 
 
+# function words: a function the C passes as a pointer argument (a thread's entry) is logged as the ROM function's address. The functions of the sources
+# that have one: the names above, the oracle's targets, and the C wrapper the scheduler thread starts (boot_sched.c scheduler_entry runs __scMain)
+FN_WORDS = dict((fn, a) for fn, (a, _) in fn_of.items())
+FN_WORDS.update(EXTRA)
+FN_WORDS.update({'scheduler_entry': 0x8000063C})
+fn_tables = []
 stubs = {}          # stub key -> dict(name, addr, ret, params, var, static, src)
 copies = []
 for src in srcs:
@@ -304,6 +310,17 @@ for src in srcs:
     tail = ''.join('\n__attribute__((used)) void *const orc_real_%s = (void *)&%s;   /* the stub calls the static callee through it */' % (k_, n_)
                    for n_, k_ in sorted(wrapped.items()) if stubs[k_]['static'])
     base_ = os.path.basename(src)
+    defs = []
+    for nm, ad in sorted(list(FN_WORDS.items()) + list(names.items())):
+        if nm in fns and any(re.search(r'(?m)^[A-Za-z_][\w \t\*]*[ \t\*]%s\s*\([^;{}]*\)\s*(?:/\*[^{};]*?\*/\s*)*\{' % re.escape(nm), t) for _, t in files) \
+                and nm not in [d[0] for d in defs]:
+            defs.append((nm, ad))
+    if defs:
+        tn = 'orc_fns_' + re.sub(r'\W', '_', os.path.splitext(base_)[0])
+        tail += '\n/* the functions of this file with a ROM address (a function pointer argument is logged as it) */\nconst struct { const void *fn; unsigned addr; } %s[] = {\n%s    { 0, 0 } };' % (
+            tn, ''.join('    { (const void *)&%s, 0x%08Xu },\n' % d for d in defs) +
+            ''.join('    { (const void *)orc_stub_%s, 0x%08Xu },\n' % (wrapped[d[0]], d[1]) for d in defs if d[0] in wrapped))   # the name in a body is its stub
+        fn_tables.append(tn)
     dst = os.path.join(out, 'orc_' + base_)
     if inc:
         idst = os.path.join(out, 'orc_inc_' + os.path.basename(inc))
@@ -402,6 +419,9 @@ for key, s in sorted(stubs.items()):
     L.append('    %s((%s)%s)(%s);' % ('' if rk == 'v' else 'return ', fty, real, args))
     L.append('}')
     L.append('')
+L.append('typedef struct { const void *fn; unsigned addr; } OrcFnWord;')
+L += ['extern const OrcFnWord %s[];' % t for t in fn_tables]
+L.append('const OrcFnWord *const orc_fn_tables[] = { %s };' % ', '.join(fn_tables + ['0']))
 open(os.path.join(out, 'orc_stubs_gen.c'), 'w').write('\n'.join(L) + '\n')
 # the addresses no symbol of the sources was wrapped for (the C has no direct call of them, or the call is in code not compiled here)
 got = set(s['addr'] for s in stubs.values())

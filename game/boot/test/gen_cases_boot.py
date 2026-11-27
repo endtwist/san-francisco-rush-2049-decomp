@@ -134,8 +134,9 @@ case('vi_mode_tick', 'c1', pokes=[(0x8002B010, 2, 1), (0x8002B014, 4, 0x8002B1B0
 case('vi_mode_tick', 'c1', pokes=[(0x8002B010, 2, 1), (0x8002B014, 4, 0x8002B1B0 + 0x50 * 2), (0x8002EBFC, 4, 0x8002B1B0)], note='other mode')
 
 for mode, fields in [(0, 1), (14, 2), (0x10E, 1)]:
-    case('create_sched', 'c1', [0x807F0400, 0x807F0300, 0xC, mode, fields],
-         pokes=[(0x807F0400 + o, 4, 0xA5A5A5A5) for o in range(0x260, 0x284, 4)] + [(0x8002EB70, 2, 7)],
+    # the game's scheduler record (the only one the game makes: its queues and thread are the platform's objects of that record)
+    case('create_sched', 'c1', [SC, 0x807F0300, 0xC, mode, fields],
+         pokes=[(SC + o, 4, 0xA5A5A5A5) for o in range(0x260, 0x284, 4)] + [(0x8002EB70, 2, 7)],
          stubs=['80006A30/1', '80006D40/1', '80006DA0/1', '80006E10/3', '80006ED0/3', '80006F30/6', '80007080/1'], note='mode %X fields %d' % (mode, fields))
 for tv in (0, 1, 2):
     case('vi_mode_index', 'c1', pokes=[(0x80000300, 4, tv)], note='osTvType %d' % tv)
