@@ -54,10 +54,12 @@ def model(ports, enabled, siq, nmsgs, access, init, table):
 
     for _ in range(nmsgs):
         kids.append(D_.kid(RECV, [TICKQ, STACK, 1], 0))
+        # the pak lock: its take and give are not in the seed log: the reference runs those queue calls for real (the lock is free: the receive
+        # does not wait) and records them; the native code takes the lock through nat_locks.c (dc-inline-queue). Its creation on first use is
+        # (osCreateMesgQueue has no reference port: the log answers it)
         if not siq:
-            kids += [D_.kid(CREATE_Q, [LOCKQ, LOCKBUF, 1]), D_.kid(SEND, [LOCKQ, 0, 0], 0)]
+            kids.append(D_.kid(CREATE_Q, [LOCKQ, LOCKBUF, 1]))
             siq = 1
-        kids.append(D_.kid(RECV, [LOCKQ, STACK, 1], 0))
         for port, p in enumerate(ports):
             if not p['rumble']:
                 continue
@@ -83,13 +85,18 @@ def model(ports, enabled, siq, nmsgs, access, init, table):
                 if not enabled:
                     ini(PAKS + STRIDE * port + 12, port)
                 motor_set(p, port, 0)
-        kids.append(D_.kid(SEND, [LOCKQ, 0, 0], 0))
     return kids
 
 
 def seed(ports, enabled=1, siq=1, nmsgs=1, access=(), init=(), table=None):
     table = table or [0, 0x0001, 0x0005, 0x0015, 0x0055, 0x0155, 0x0155, 0x02AA, 0x0155, 0x03FF]
     words = {ENABLED: (enabled & 0xFF) << 24, SIQ: (siq & 0xFF) << 24}
+    words.update(D.queue_created(TICKQ, TICKBUF, 1))
+    # the pak lock: a one-message queue; created (siq 1) it is free, the token message in it; not created (siq 0) the thread's first lock creates it
+    # and posts the token. Either way the seed holds the header osCreateMesgQueue writes (the reference's create is a host shim that writes no word)
+    words.update(D.queue_created(LOCKQ, LOCKBUF, 1))
+    words[LOCKQ + 8] = 1 if siq else 0
+    words[LOCKBUF] = 0
     for i, t in enumerate(table):
         words[TABLE + 4 * (i // 2)] = words.get(TABLE + 4 * (i // 2), 0) | (t << (16 if i % 2 == 0 else 0))
     ps = [dict(p) for p in ports]

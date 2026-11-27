@@ -1634,7 +1634,7 @@ def hdr_flags(srcs, addr=None):
     the variants leave them alone and every case holds them), and `dc-vary: ADDR=VAL,ADDR=VAL;...` (forced variants: boundaries that
     a pair of words has to hit exactly), `dc-inline: ADDR,...` (callees called directly, a converted function in another file: their
     recorded calls are not expected; link the file with --extra) and `dc-direct: ADDR=file.c,...` (the same, with the file named) and `dc-park:` (a thread main that never returns: the case ends at the first blocking osRecvMesg the call log has no answer for): -> harness flags"""
-    keep, const, vary, direct, inl, objs, answer, answerp, answerb, cbk = [], [], [], [], [], [], [], [], [], []
+    keep, const, vary, direct, inl, objs, answer, answerp, answerb, cbk, inlq = [], [], [], [], [], [], [], [], [], [], []
     park = False
     for sp in srcs:
         try:
@@ -1651,6 +1651,10 @@ def hdr_flags(srcs, addr=None):
             const += [x.strip() for x in m.group(1).split(',') if x.strip()]
         for m in re.finditer(r'dc-inline:\s*([0-9A-Fa-fx,  ]+)', head):
             inl += [name_addr(x.strip(), '') for x in m.group(1).split(',') if x.strip() and name_addr(x.strip(), '')]
+        # `dc-inline-queue: ADDR,...`: message queues the native code operates on through a native lock (nat_locks.c, its own file): the recorded OS queue
+        # calls on them (osCreateMesgQueue / osRecvMesg / osSendMesg / osJamMesg with the queue as the first argument) are left out of the call comparison
+        for m in re.finditer(r'dc-inline-queue:\s*((?:0x)?[0-9A-Fa-f]{8}(?:\s*,\s*(?:0x)?[0-9A-Fa-f]{8})*)', head):
+            inlq += [x.strip().lower().replace('0x', '') for x in m.group(1).split(',') if x.strip()]
         for m in re.finditer(r'dc-answer:\s*((?:0x)?[0-9A-Fa-f]{8}(?:=[A-Za-z0-9_]+)?(?:\s*,\s*(?:0x)?[0-9A-Fa-f]{8}(?:=[A-Za-z0-9_]+)?)*)', head):
             # ADDR or ADDR=Type: the callee returns a pointer to the record type Type (the recorded result word is turned into the native object)
             # ADDR=u32: the callee returns a number (an N64 address the native code keeps as a u32): the recorded result is returned as it is
@@ -1681,7 +1685,7 @@ def hdr_flags(srcs, addr=None):
                     if addr is not None:
                         if f_.strip() not in DIRECT_FILES.setdefault(addr, []):
                             DIRECT_FILES[addr].append(f_.strip())
-    return (['--inline', ','.join(inl)] if inl else []) + (['--answer', ','.join(answer)] if answer else []) + (['--answer-ptr', ','.join(answerp)] if answerp else []) + (['--answer-bytes', ','.join(answerb)] if answerb else []) + (['--callback', ','.join(cbk)] if cbk else []) + (['--direct', ','.join(direct)] if direct else []) + (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else []) + (['--park'] if park else []) + (['--objects', ','.join(objs)] if objs else [])
+    return (['--inline', ','.join(inl)] if inl else []) + (['--inline-queue', ','.join(inlq)] if inlq else []) + (['--answer', ','.join(answer)] if answer else []) + (['--answer-ptr', ','.join(answerp)] if answerp else []) + (['--answer-bytes', ','.join(answerb)] if answerb else []) + (['--callback', ','.join(cbk)] if cbk else []) + (['--direct', ','.join(direct)] if direct else []) + (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else []) + (['--park'] if park else []) + (['--objects', ','.join(objs)] if objs else [])
 
 
 def run_exe(exe, addr, files, a, extra=()):

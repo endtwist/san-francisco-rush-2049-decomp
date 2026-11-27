@@ -235,7 +235,16 @@ A converted file steers the variants with directive lines (`dc-keep`, `dc-const`
   no value and compares as for any case. The reference run does the same (`pp_cr_park_finish` in the `PP_CALLREC` part of `pp_registry.c` closes its record; `DC_PARK=1`
   in the environment of `seed_cases.py` turns it on for the reference, whose tree has no `dc-park:` line). Any other call beyond the log is an extra call, as before.
   A thread's local that a callee writes (the message word) is a host word of the native code, because the harness applies the recorded write to it as a word
-  (`dc_native_poke_local`).
+  (`dc_native_poke_local`); an answered osRecvMesg's message word goes into the thread's OSMesg local as the native record at the recorded address.
+  The seed cases of a thread main (`targeted/r5_u6_*.py`: audio_thread_main, dma_thread_main, rumble_thread_main, sound_cmd_thread) state the messages as
+  the seed log: `dc-answer: 0x80007270` answers each receive natively, `dc-ref-answer: 0x80007270` has the reference answer it from the log where the kernel
+  would wait (a receive on a queue that holds a message, a free lock, runs), and the receive after the last message parks both sides. A receive the log
+  answers with a message (its recorded words hold the message word, changed or read) is answered; the last recorded receive of a session's recording, the one
+  the thread waited in when the session ended, parks. The seeds hold the queue headers osCreateMesgQueue writes (`dcc_lib.queue_created`: the reference's
+  create is a host shim that writes no word), and `dc-keep` keeps the variants off them. `dc-inline-queue: Q,...`: a queue the native code takes and gives
+  through a native lock of another file (nat_locks.c: the pak lock, the sound command lock); the recorded queue calls on it are no trampoline calls and are
+  left out of the call comparison, the queue's words are compared at the end. `harness/dc_sched_client.h`: the thread's scheduler client record is a
+  static of its file; the scheduler's client list exports as the record the recorded osScAddClient named.
 
 Where no session calls a function (`NOCASES`), `tools/native/targeted/` holds generators of hand-written cases (`dcc_lib.py` writes the
 record format; `u3_cases.py` is the one for `car_orientation_renormalize`); the unconverted port has to pass them first
