@@ -26,7 +26,6 @@
 #include "native/nat_stage.h"
 #include "native/nat_buf.h"
 #include "native/nat_thunk_b6.h"
-#include "native/nat_dispatch.h"
 #include "race/object_hit.h"
 #include "native/nat_level_obj.h"
 #include "physics/venue_native.h"
@@ -69,7 +68,6 @@ void pp_target_hit_turn_start(Target *t);
 void battle_pickup_handler(LevelObject *obj);   /* battle/src/battle_main.c (a battle pickup: the entry of the level object pool) */
 void battle_mine_trigger(LevelObject *obj);     /* battle/src/battle_main.c */
 
-NAT_DISPATCH_ROM_TABLE(hit_handler_roms, NAT_OBJECT_HIT_TARGETS)
 
 /* The shape test `shape` on an object and the player slot, in the form of shapes 0 to 2 (player, position, size): the only one the battle pool walk uses. */
 static s32 shape_test_pos(s32 shape, Target *obj, s16 player)
@@ -98,21 +96,22 @@ static s32 shape_test_obj(s32 shape, Target *obj, s16 player)
     }
 }
 
-/* ObjectModel.callback: the word names one of the nine handlers of the static set (nat_dispatch.h) */
-void object_hit_handler(u32 callback, Target *obj)
+/* The nine hit handlers of the venue objects in the ObjectHitFn form (ObjectModel.callback): each takes the object the type's record is the type
+ * of and calls its handler with the record it works on. */
+void object_hit_anim_object_start(void *object) { anim_object_start(anim_object_of((Target *)object)); }
+void object_hit_target_pickup_collect(void *object) { pp_target_pickup_collect((Target *)object); }
+void object_hit_target_visual_start(void *object) { pp_target_visual_start((Target *)object); }
+void object_hit_target_knockdown_start(void *object) { pp_target_knockdown_start((Target *)object); }
+void object_hit_mines_object_hit(void *object) { mines_object_hit((Target *)object); }
+void object_hit_target_hit_stationary_start(void *object) { pp_target_hit_stationary_start((Target *)object); }
+void object_hit_target_hit_turn_start(void *object) { pp_target_hit_turn_start((Target *)object); }
+void object_hit_battle_pickup_handler(void *object) { battle_pickup_handler(level_object_of((Target *)object)); }
+void object_hit_battle_mine_trigger(void *object) { battle_mine_trigger(level_object_of((Target *)object)); }
+
+/* ObjectModel.callback: the type's hit handler, called on the object */
+void object_hit_handler(ObjectHitFn callback, Target *obj)
 {
-    switch (nat_dispatch_id(hit_handler_roms, NAT_OH_COUNT_, callback)) {
-    case NAT_OH_ANIM_OBJECT_START: anim_object_start(anim_object_of(obj)); break;
-    case NAT_OH_TARGET_PICKUP_COLLECT: pp_target_pickup_collect(obj); break;
-    case NAT_OH_TARGET_VISUAL_START: pp_target_visual_start(obj); break;
-    case NAT_OH_TARGET_KNOCKDOWN_START: pp_target_knockdown_start(obj); break;
-    case NAT_OH_MINES_OBJECT_HIT: mines_object_hit(obj); break;
-    case NAT_OH_TARGET_HIT_STATIONARY_START: pp_target_hit_stationary_start(obj); break;
-    case NAT_OH_TARGET_HIT_TURN_START: pp_target_hit_turn_start(obj); break;
-    case NAT_OH_BATTLE_PICKUP_HANDLER: battle_pickup_handler(level_object_of(obj)); break;
-    case NAT_OH_BATTLE_MINE_TRIGGER: battle_mine_trigger(level_object_of(obj)); break;
-    default: pp_fault("race_car_object_hit_test: object hit handler outside the static set", callback); break;
-    }
+    callback(obj);
 }
 
 /* A hit: flag bit 4, the player that hit it, and the type's onHit handler. */
@@ -120,7 +119,7 @@ static void hit_record(Target *obj, const ObjectModel *type, s16 player)
 {
     obj->flags = (u8)(obj->flags | 4);
     obj->slot = (s8)player;
-    if (type->callback != 0)
+    if (type->callback != NULL)
         object_hit_handler(type->callback, obj);
 }
 
