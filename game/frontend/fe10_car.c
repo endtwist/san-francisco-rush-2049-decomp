@@ -15,6 +15,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_profile_blk.h"
+#include "native/nat_ghost.h"
 #include "modes/modes.h"
 
 /* callee ports: the native functions of their files, called directly */
@@ -645,9 +646,8 @@ void fe_car_screen(void)
 
         /* The table holds the three slots of the race venues (40 records, both banks). The stunt and battle arenas have none: there the original
          * computes the address past the table's heap block, which only the identity test below compares (and which no slot or list entry can
-         * equal: no entry lies there); the ghost lists that read the slots run in mode 2 only, on race venues. Here a venue past the table has
-         * no base (NULL), and the test compares no slot. */
-        car_slot_base = first < (s32)(sizeof table->recs / sizeof table->recs[0]) ? &table->recs[first] : NULL;
+         * equal: no entry lies there); the ghost lists that read the slots run in mode 2 only, on race venues. */
+        car_slot_base = ghost_slot_table_at(table, first);
     }
     latch = gstate_latch;
     if (latch != 1) {
