@@ -7,6 +7,10 @@
  * ROM's 392-byte frame are locals. The constants the ROM reads from its data segment (the digit strings, "Inf", "NaN", "(null)", the two
  * rounding constants) are compiled in: they are fixed text of the boot segment, not state. The arguments come from an argument reader
  * (NatFormatArgs): the next word, double, string or int pointer, in the order the format asks for them.
+ *
+ * ROM: 0x80002CD0 vsprintf
+ * ROM: 0x80003C3C __ecvt_internal (nat_ecvt_internal: ecvt_internal)
+ * ROM: 0x80004674 __round_helper (nat_round_helper: round_helper)
  */
 #include "native/nat_lib.h"
 #include "native/nat_vsprintf.h"

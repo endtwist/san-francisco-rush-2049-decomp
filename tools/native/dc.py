@@ -218,7 +218,7 @@ class Index(AddressIndex):
                     d = dc_thunk.find_definition(text, sym)
                     if not d:
                         continue
-                    t = Target(addr, m['name'] if m else n)
+                    t = Target(addr, m['name'] if m else names[0])     # the function's own name (an alias of the `ROM:` line only finds its C symbol: osCreateScheduler is bs_create_scheduler)
                     t.src, t.sym, t.origin, t.includes = f, sym, 'n', dc_thunk.includes_of(text)
                     sig = m['sig'] if m else None
                     hand = os.path.join(HARN, 'entries', sym + '.c')

@@ -1,5 +1,5 @@
 /*
- * pak_error_box -- hand entry of the harness (tools/native/harness/entries/README).
+ * pak_error_box_show -- hand entry of the harness (tools/native/harness/entries/README).
  *
  * The registry form of the error callback: (port, mode, unused, unused, retry flag address, abort flag address, poll), poll the code address of the
  * routine the box polls (pak_is_disabled, the only one any caller passes, or 0). The native function is pak_error_box_show
@@ -30,4 +30,4 @@ static PPRet dc_thunk_pak_error_box(const PPArg *a)
     pak_error_box(a[0].v.i, (s32)a[1].v.i, a[4].v.i, a[5].v.i, a[6].v.i);
     return r;
 }
-const PPPortInfo dc_info_pak_error_box = { "pak_error_box", 0x800DE20Cu, "iiiiiii", 'v', 32, dc_thunk_pak_error_box, 'g' };
+const PPPortInfo dc_info_pak_error_box_show = { "pak_error_box", 0x800DE20Cu, "iiiiiii", 'v', 32, dc_thunk_pak_error_box, 'g' };

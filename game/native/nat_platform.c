@@ -21,6 +21,9 @@
  * right after), the SI controller read, then the earliest of the end of the AI buffer, the COUNT == COMPARE timer and the VI
  * retrace (1/60 s: COUNT += 781250). The events go through the table of osSetEventMesg like the exception handler's send_mesg.
  * COUNT of field k is the origin plus k * 781250 (nat_clock_set_origin): the PIF boot and the IPL3 have run before the game starts.
+ *
+ * ROM: 0x8000BE50 osGetThreadId
+ * ROM: 0x80006E10 osSetEventMesg
  */
 #include "native/nat_platform.h"
 #include "native/nat_kernel_view.h"

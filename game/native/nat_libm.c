@@ -2,6 +2,9 @@
  * nat_libm.c -- libm of the boot segment (nat_lib.h): libultra's __sinf / __cosf, sqrtf, modf, modff and the two classification routines the
  * formatter calls. The sine and cosine are the ROM's (double arithmetic inside, an odd polynomial, range reduction by pi in two parts), never the
  * host libm: their results differ in the last bit.
+ *
+ * ROM: 0x800028A0 modf
+ * ROM: 0x80002A64 modff
  */
 #include "native/nat_lib.h"
 

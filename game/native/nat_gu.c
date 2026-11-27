@@ -1,6 +1,13 @@
 /*
  * nat_gu.c -- libultra's gu matrix routines on native matrices (nat_lib.h): the float matrices are f32[4][4], a fixed-point Mtx is a GuMtx.
  * The sine, cosine and square root are the ROM's (nat_sinf, nat_cosf, nat_sqrtf).
+ *
+ * ROM: 0x80009394 guMtxIdentF
+ * ROM: 0x800091E0 guMtxF2L
+ * ROM: 0x8000941C guMtxIdent
+ * ROM: 0x80008BB4 guOrtho
+ * ROM: 0x80008E50 guPerspective
+ * ROM: 0x80008EB0 guLookAtF
  */
 #include "native/nat_lib.h"
 

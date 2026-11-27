@@ -9,7 +9,7 @@
  * The registry form of the callback word (addresses of the two flag bytes, the poll routine's code address) is the harness's:
  * frontend/pak_error_box_registry.c.
  *
- * ROM: 0x800DE20C (584 bytes)
+ * ROM: 0x800DE20C pak_error_box_show (584 bytes)
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
