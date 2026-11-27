@@ -524,7 +524,7 @@ s32 battle_stunt_hud(void)
                         const RdlArg none[] = { RDL_END };
                         const RdlArg args[] = { RDL_S(buf), RDL_I(rec->prev), RDL_END };
 
-                        pp_text_sprintf(buf, nat_str_entry(lang_text.strs, 0x2D4), none);
+                        pp_text_sprintf(buf, lang_table_string(lang_text.strs, 0x2D4), none);
                         pp_text_sprintf(buf, (const u8 *)"%s X %i", args);
                         x = text_center_x(buf, (s16)x);
                         pp_text_draw((s16)x, (s16)y, buf);
@@ -545,7 +545,7 @@ s32 battle_stunt_hud(void)
                     const RdlArg none[] = { RDL_END };
                     const RdlArg args[] = { RDL_S(buf), RDL_I(rec->prev), RDL_END };
 
-                    pp_text_sprintf(buf, nat_str_entry(lang_text.strs, 0x2D4), none);
+                    pp_text_sprintf(buf, lang_table_string(lang_text.strs, 0x2D4), none);
                     pp_text_sprintf(buf, (const u8 *)"%s X %i", args);
                     x = text_center_x(buf, (s16)s2);
                     pp_text_draw((s16)x, (s16)s3, buf);
@@ -553,7 +553,7 @@ s32 battle_stunt_hud(void)
                 }
                 v = rec->msg_prev;
                 if (v != 0) {
-                    const u8 *name = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x4C) * 4u + (u32)(v * 4) - 0xCu);
+                    const u8 *name = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x4C) * 4u + (u32)(v * 4) - 0xCu);
                     s32 x = text_center_x(name, (s16)s2);
 
                     pp_text_draw((s16)x, (s16)s3, name);
@@ -561,7 +561,7 @@ s32 battle_stunt_hud(void)
                 }
                 v = rec->wing_msg_prev;
                 if (v == 1 || v == 2) {
-                    const u8 *wings = nat_str_entry(lang_text.strs, v == 1 ? 0x2CCu : 0x2D0u);
+                    const u8 *wings = lang_table_string(lang_text.strs, v == 1 ? 0x2CCu : 0x2D0u);
                     s32 x = text_center_x(wings, (s16)s2);
 
                     pp_text_draw((s16)x, (s16)s3, wings);

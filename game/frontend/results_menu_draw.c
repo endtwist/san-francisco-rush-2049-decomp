@@ -8,7 +8,7 @@
  * ROM: 0x8010221C (548 bytes)
  */
 #include "native/types.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_locks.h"
 #include "frontend/text_native.h"
 void pp_results_standings_race_draw(void);
@@ -29,18 +29,18 @@ void pp_results_menu_draw(void)
     pp_text_color_set(1);
     x = results_menu_x;
     y = results_menu_y;
-    pp_text_draw((s16)x, (s16)y, nat_str_entry(lang_text.strs, 0xFC));
+    pp_text_draw((s16)x, (s16)y, lang_table_string(lang_text.strs, 0xFC));
     y = 0x76;
     nat_font_set_locked(10);
     for (i = 0; i != 7; i++) {
         const u8 *str;
         if (pp_results_menu_row_enabled(i) == 0)
             continue;
-        str = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x5A) * 4u + (u32)i * 4u);
+        str = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x5A) * 4u + (u32)i * 4u);
         if (i == 0) {
             s32 m = game_mode;
             if (m != 4 && m != 6)
-                str = nat_str_entry(lang_text.strs, 0);
+                str = lang_table_string(lang_text.strs, 0);
         }
         pp_text_color_set(i == results_menu.selected ? 0x16 : 1);
         pp_text_draw((s16)x, (s16)y, str);

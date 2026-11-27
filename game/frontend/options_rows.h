@@ -9,14 +9,14 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat_language.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 
 #define OPTIONS_ROW_COUNT 14
 
 /* The text an option value selects: the entry of the language table (lang_text.strings) at the value plus the table's string offset. */
 static inline const char *options_value_text(s32 value)
 {
-    return (const char *)nat_str_entry(lang_text.strings, (u32)(value + nat_be16(lang_text.header, 32)) * 4u);
+    return (const char *)lang_table_string(lang_text.strings, (u32)(value + nat_be16(lang_text.header, 32)) * 4u);
 }
 
 /* The label of option row `index`: its string of the language table (PLAYER ARROWS, LAP TIMES, ...). */
@@ -24,7 +24,7 @@ static inline const char *options_row_label(s32 index)
 {
     static const u8 entry[OPTIONS_ROW_COUNT] = { 25, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 14 };
 
-    return (const char *)nat_str_entry(lang_text.strs, (u32)entry[nat_index(index, OPTIONS_ROW_COUNT, __LINE__)] * 4u);
+    return (const char *)lang_table_string(lang_text.strs, (u32)entry[nat_index(index, OPTIONS_ROW_COUNT, __LINE__)] * 4u);
 }
 
 /* The value text of option row `index`: the language name for row 0, otherwise the on / off style string of the option. */

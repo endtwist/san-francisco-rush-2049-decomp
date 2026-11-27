@@ -12,7 +12,7 @@
 #include "native/types.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_stage.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
@@ -38,7 +38,7 @@ static const ResultsLayout *layout_of(s32 i)
 /* the entry of the menu strings table named by the header halfword at idx_off, entry k */
 static const u8 *menu_string(u32 idx_off, s32 k)
 {
-    return (nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, idx_off) * 4u + (u32)(k * 4)));
+    return (lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, idx_off) * 4u + (u32)(k * 4)));
 }
 
 s32 pp_results_player_panel_anim(Blit *blt)
@@ -76,14 +76,14 @@ s32 pp_results_player_panel_anim(Blit *blt)
         set_colour((s32)NAT_AT(player_text_colors, i));
         y += 10;
         if (NAT_AT(pads, i).connected == 0) {
-            const RdlArg args[] = { { 'i', { .i = i + 1 } }, { 'p', { .p = nat_str_entry(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
+            const RdlArg args[] = { { 'i', { .i = i + 1 } }, { 'p', { .p = lang_table_string(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
 
             pp_text_sprintf(txt, fmt_results_pad, args);
         } else {
             const RdlArg args[] = { { 'p', { .p = tmp } }, { 0, { 0 } } };
 
             pp_text_ellipsize_to_width(tmp, rec->profile->object->name, 0x45);
-            pp_text_sprintf(txt, nat_str_entry(lang_text.strs, 0x94), args);
+            pp_text_sprintf(txt, lang_table_string(lang_text.strs, 0x94), args);
         }
         w = text_width_px(txt);
         draw_text(x - (s32)(w >> 1), y, txt);
@@ -98,7 +98,7 @@ s32 pp_results_player_panel_anim(Blit *blt)
             justify = 1;
             lay = layout_of(i);
             bw = lay->width;
-            pp_text_draw_wrapped((s32)(s16)lay->x, (s32)(s16)lay->box_y, (s32)(s16)(bw / 2), (s32)(s16)lay->height, -1, 0, nat_str_entry(lang_text.strs, 0x98));
+            pp_text_draw_wrapped((s32)(s16)lay->x, (s32)(s16)lay->box_y, (s32)(s16)(bw / 2), (s32)(s16)lay->height, -1, 0, lang_table_string(lang_text.strs, 0x98));
             justify_v = 3;
             justify = 0;
             continue;

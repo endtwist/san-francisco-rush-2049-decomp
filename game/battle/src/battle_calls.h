@@ -15,7 +15,7 @@
 #include "native/ptr_placeholders.h"
 #include "native/loaders/nl_objs.h"
 #include "native/nat_thunk.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "render/rdl_text.h"
 
 void (mat3_copy)(const f32 *src, f32 *dst);                                          /* math/mat3_copy.c */

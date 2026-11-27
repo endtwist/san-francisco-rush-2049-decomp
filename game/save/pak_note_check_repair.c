@@ -19,7 +19,7 @@
  *
  * ROM: 0x800C7818 (1704 bytes)
  */
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "save/profile_options.h"
 void pak_note_delete(PakNoteHandle *node);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);

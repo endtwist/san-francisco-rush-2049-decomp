@@ -10,7 +10,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_locks.h"
 #include "frontend/text_native.h"
 u8 *pp_text_strcpy(u8 *destination, const u8 *source);
@@ -27,8 +27,8 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
 
     nat_font_set_locked(11);
     pp_text_color_set(1);
-    pp_text_strcpy(str, nat_str_entry(lang_text.strs, 0x1A0));
-    pp_text_strcat(str, nat_str_entry(lang_text.strs, wide ? 0x19C : 0x198));
+    pp_text_strcpy(str, lang_table_string(lang_text.strs, 0x1A0));
+    pp_text_strcat(str, lang_table_string(lang_text.strs, wide ? 0x19C : 0x198));
     justify = 1;
     justify_v = 1;
     r = &NAT_AT(prompt_boxes, row * 2 + col);
@@ -46,10 +46,10 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
         flag = r->enabled;
         nat_font_set_locked(flag ? 11 : 10);
         pp_text_color_set(flag ? 1 : 0x16);
-        pp_text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 0 : 1) + n), nat_str_entry(lang_text.strs, 0x3B0));
+        pp_text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 0 : 1) + n), lang_table_string(lang_text.strs, 0x3B0));
         nat_font_set_locked(flag ? 10 : 11);
         pp_text_color_set(flag ? 0x16 : 1);
-        pp_text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)), nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x32) * 4u));
+        pp_text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)), lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x32) * 4u));
     }
     justify_v = 3;
     justify = 0;

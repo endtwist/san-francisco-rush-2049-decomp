@@ -3,7 +3,7 @@
  *
  * The three files draw with the converted text callees (pp_text_*): they take typed pointers (a string is a `const u8 *`, a buffer a `u8 *`) and the font /
  * depth / colour setters take values. Text is drawn under the display lock queue that text_font_set is guarded by (the callers take it around every font
- * change). The strings of the language resource come from the table readers of native/nat_str.h; the few strings of the program's data segment are
+ * change). The strings of the language resource come from the table readers of native/lang_table.h; the few strings of the program's data segment are
  * constants of the files that draw them.
  */
 #ifndef FE10_PT_TEXT_H
@@ -15,7 +15,7 @@
 #include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
 #include "render/rdl_text.h"
@@ -59,11 +59,11 @@ static inline s32 font_locked(s32 font)
 /* entry k of the string table at byte offset `index_off` of the language header (the table the header's halfword names) */
 static inline const u8 *lang_label(u32 index_off, u32 k)
 {
-    return nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, index_off) * 4u + k * 4u);
+    return lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, index_off) * 4u + k * 4u);
 }
 
 /* the string at byte offset `off` of the language string list */
-static inline const u8 *lang_string(u32 off) { return nat_str_entry(lang_text.strs, off); }
+static inline const u8 *lang_string(u32 off) { return lang_table_string(lang_text.strs, off); }
 
 /* text centred on x: x - (width >> 1) with the unsigned shift of the original, both coordinates s16 */
 static inline void text_centred(s32 x, s32 y, const u8 *s)

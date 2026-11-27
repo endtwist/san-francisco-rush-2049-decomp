@@ -21,7 +21,7 @@
  * ROM: 0x803AE1C0  fe_menu_draw
  */
 #include "native/types.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_bounds.h"
 #include "render/rdl_text.h"
 
@@ -389,7 +389,7 @@ static const u8 *row_label(s32 i)
     if (online != NULL)
         return online;
 
-    return nat_str_entry(lang_text.strings, (column + (u32)i) * 4u);
+    return lang_table_string(lang_text.strings, (column + (u32)i) * 4u);
 }
 
 /* The digits "1" to "4" of a row's player-count marker: the text of `fmt` for the number j + 1, built in `buf` */
@@ -418,7 +418,7 @@ void fe_menu_draw_3d(void)
     f32 f20;
     s32 s2;
     s32 i;
-    const u8 *title = nat_str_entry(lang_text.strs, 0x9C);
+    const u8 *title = lang_table_string(lang_text.strs, 0x9C);
 
     memset(buf, 0, sizeof buf);
     pp_text_depth_set(0.0f);
@@ -507,7 +507,7 @@ s32 fe_menu_draw(Blit *element)
         fe_menu_draw_3d();
         return 1;
     }
-    title = nat_str_entry(lang_text.strs, 0x9C);
+    title = lang_table_string(lang_text.strs, 0x9C);
     memset(buf, 0, sizeof buf);
     pp_text_depth_set(0.0f);
     pp_text_mode_set(1, 3);

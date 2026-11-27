@@ -17,7 +17,7 @@
 #include <stdio.h>
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "render/rdl_text.h"
 
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
@@ -50,13 +50,13 @@ static const f32 ROW_NEAR_BELOW = 1.5707963705062866f;
 /* the string at byte offset off of the language string table */
 static const u8 *lang_str(u32 off)
 {
-    return nat_str_entry(lang_text.strs, off);
+    return lang_table_string(lang_text.strs, off);
 }
 
 /* string `k` of the menu table whose first index is the halfword at byte offset idx of the language header */
 static const u8 *menu_str(u32 idx, s32 k)
 {
-    return nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, idx) * 4u + (u32)k * 4u);
+    return lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, idx) * 4u + (u32)k * 4u);
 }
 
 /* the string of the on / off pair (index byte offset off, `on` 0 or 1) */

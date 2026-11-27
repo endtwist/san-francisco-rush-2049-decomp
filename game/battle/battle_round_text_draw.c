@@ -38,7 +38,7 @@ s32 pp_battle_round_text_draw(Blit *rec)
     y = pause_panel.anchor_y;
     str = buf;
     if (pause_pad_present != 0) {
-        const RdlArg args[] = { RDL_I((u32)menu_player + 1u), RDL_S(nat_str_entry(lang_text.strs, 0x3A4)), RDL_END };
+        const RdlArg args[] = { RDL_I((u32)menu_player + 1u), RDL_S(lang_table_string(lang_text.strs, 0x3A4)), RDL_END };
 
         pp_text_sprintf(buf, (const u8 *)"CONTROLLER %d %s", args);
         pp_text_color_set(1);
@@ -48,14 +48,14 @@ s32 pp_battle_round_text_draw(Blit *rec)
         if (st == 7 || st == 8) {
             u32 idx = nat_be16(lang_text.header, 0x70);
 
-            str = nat_str_entry(lang_text.strings, idx * 4u + (u32)st * 4u);
+            str = lang_table_string(lang_text.strings, idx * 4u + (u32)st * 4u);
             pp_text_color_set(1);
         } else if (st == 6) {
             buf[0] = 0;
         } else {
             u32 t = (u32)menu_player;
             u32 idx = nat_be16(lang_text.header, 0x70);
-            const RdlArg args[] = { RDL_S(battle_player_name((s32)t)), RDL_S(nat_str_entry(lang_text.strings, idx * 4u)), RDL_END };
+            const RdlArg args[] = { RDL_S(battle_player_name((s32)t)), RDL_S(lang_table_string(lang_text.strings, idx * 4u)), RDL_END };
 
             pp_text_sprintf(buf, (const u8 *)"%s %s", args);
             pp_text_color_set(NAT_AT(player_text_colors, t));

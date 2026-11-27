@@ -4,14 +4,14 @@
  * For each player record (players) whose pak slot (paks[port]) is not flagged, draws one name string at the split-screen anchor table hud_name_pos
  * (flat entry n * 4 + i - 4: the table starts at n = 1). It hides itself (UpdateBlit) while game state bit 0x400000 does not match its hide byte,
  * re-reads the player count after each text draw, and ends with the text justify words set to 0 and 3. The name is a language string of
- * lang_text.strs (native/nat_str.h); the pak slot of a player is the second byte of players[i].car as the original reads it (PlayerRec.car is the
+ * lang_text.strs (native/lang_table.h); the pak slot of a player is the second byte of players[i].car as the original reads it (PlayerRec.car is the
  * word whose bytes the state map names car and port); the lock is ghost_port_status[4].
  *
  * ROM: 0x80106B3C (600 bytes)
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
 
@@ -37,7 +37,7 @@ s32 pp_hud_player_name_anim(Blit *blt)
     justify = 1;
     justify_v = 1;
     pp_text_font_set_locked(0xB);
-    name = nat_str_entry(lang_text.strs, 0x388);
+    name = lang_table_string(lang_text.strs, 0x388);
     w = (u32)pp_text_width(name, -1);
     n = nplayers;
     lim = n >= 3 ? 160 : n >= 2 ? 240 : 320;

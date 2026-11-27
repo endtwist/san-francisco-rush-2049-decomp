@@ -3,13 +3,13 @@
  *
  * A draw callback: for each player (cars[i]) it draws the name twice (shadow and face, centred by its width) and a one-letter gear tag: R for
  * gear -1, N for 0, otherwise the gear digit. Text is drawn between depth 0.0 and -1.0; returns 1. The anchors are hud_shifter_pos (flat entry
- * n * 4 + i - 4: the table starts at n = 1), the name a language string of lang_text.strs (native/nat_str.h), the gear letter a local array.
+ * n * 4 + i - 4: the table starts at n = 1), the name a language string of lang_text.strs (native/lang_table.h), the gear letter a local array.
  *
  * ROM: 0x800EF288 (808 bytes)
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "frontend/text_native.h"
 
 s32 pp_AnimateShifter(Blit *blit)
@@ -37,7 +37,7 @@ s32 pp_AnimateShifter(Blit *blit)
         if (hud_shifter_wrong_way.shifter_on == 0) continue;
         if (car->autotrans != 0) continue;
         if (NAT_AT(game_car, car->slot).place_locked == 1) continue;
-        name = nat_str_entry(lang_text.strs, 0x330);
+        name = lang_table_string(lang_text.strs, 0x330);
         at = &NAT_AT(hud_shifter_pos, np * 4 + i - 4);
         x = (s16)(at->x - 4);
         y = at->y;

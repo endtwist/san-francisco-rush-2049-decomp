@@ -9,7 +9,7 @@
  * ROM: 0x8010B9C8 (700 bytes)
  */
 #include "native/types.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
 
@@ -37,7 +37,7 @@ s32 pp_pause_confirm_draw(Blit *blt)
         hide = blt->hide;
     }
     if (hide != 0) return 1;
-    heading = nat_str_entry(lang_text.strs, 0x360);
+    heading = lang_table_string(lang_text.strs, 0x360);
     pp_text_depth_set(0.0f);
     pp_text_font_set_locked(0xD);
     x = pause_panel.anchor_x;
@@ -50,10 +50,10 @@ s32 pp_pause_confirm_draw(Blit *blt)
     choices = (const u8 *)lang_text.strings + (u32)nat_be16(lang_text.header, 0x30) * 4;
     x = pause_panel.anchor_x - w / 4;
     pp_text_color_set(pause_menu_flip ? 0x16 : 1);
-    draw_centred(x, y, nat_str_entry(choices, 0));
+    draw_centred(x, y, lang_table_string(choices, 0));
     x = pause_panel.anchor_x + w / 4;
     pp_text_color_set(pause_menu_flip ? 1 : 0x16);
-    draw_centred(x, y, nat_str_entry(choices, 4));
+    draw_centred(x, y, lang_table_string(choices, 4));
     pp_text_depth_set(-1.0f);
     return 1;
 }

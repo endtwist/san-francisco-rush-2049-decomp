@@ -18,7 +18,7 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/loaders/nl_objs.h"
 #include "render/rdl_text.h"
 
@@ -90,7 +90,7 @@ static Text text_state(const u8 *p)
 /* the string a table entry of the language resource names */
 static Text text_lang(const void *table, u32 off)
 {
-    return nat_str_entry(table, off);
+    return lang_table_string(table, off);
 }
 
 static Text text_pool(u32 off)

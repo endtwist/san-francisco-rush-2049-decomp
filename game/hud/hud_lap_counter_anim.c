@@ -10,7 +10,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "frontend/text_native.h"
 #include "render/rdl_text.h"
 
@@ -50,9 +50,9 @@ s32 pp_hud_lap_counter_anim(Blit *blit)
         x = lap_xy[nplayers - 1][i][0];
         y = lap_xy[nplayers - 1][i][1];
         pp_text_color_set(0);
-        pp_text_printf((s32)(s16)(x + 1), (s32)(s16)(y + 1), nat_str_entry(lang_text.strs, 824), lap_args);
+        pp_text_printf((s32)(s16)(x + 1), (s32)(s16)(y + 1), lang_table_string(lang_text.strs, 824), lap_args);
         pp_text_color_set(1);
-        pp_text_printf((s32)(s16)x, (s32)(s16)y, nat_str_entry(lang_text.strs, 824), lap_args);
+        pp_text_printf((s32)(s16)x, (s32)(s16)y, lang_table_string(lang_text.strs, 824), lap_args);
     }
     justify_v = 3;
     justify = 0;

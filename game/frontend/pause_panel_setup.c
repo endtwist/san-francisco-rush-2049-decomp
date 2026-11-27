@@ -10,7 +10,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_locks.h"
 #include "frontend/text_native.h"
 void pp_pause_panel_clear(void);
@@ -38,7 +38,7 @@ static Blit *sound(s32 index)
 
 static const u8 *lang_str(u32 off)
 {
-    return nat_str_entry(lang_text.strs, off);
+    return lang_table_string(lang_text.strs, off);
 }
 
 void pp_pause_panel_setup(s32 kind)
@@ -62,7 +62,7 @@ void pp_pause_panel_setup(s32 kind)
         wmax = 0;
         for (off = 0; off != 0x20; off += 4) {
             u32 tab = (u32)nat_be16(lang_text.header, 0x70) * 4u;
-            s32 w = str_width(nat_str_entry(lang_text.strings, tab + off + 4));
+            s32 w = str_width(lang_table_string(lang_text.strings, tab + off + 4));
 
             if (wmax < w) wmax = w;
         }
