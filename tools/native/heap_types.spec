@@ -1081,13 +1081,39 @@ struct CarModelBuf 512
 #   battle car-select screen gives car 41 its slot (fe_car_snd_alloc); the race sessions use indices -3 .. 28 (the car slots 0..5, the front end's, and -1..-3 for the ghost / empty
 #   slots) from 0x8013FE98 (index -3); the state map had only slots 0..11 from 0x8013FEE0, so the writes at -3..-1 and 28 fell in other
 #   blocks. Field names of the state map (arr_8013FEE0[i].flag .active .marker .value .data).
-struct CarModelSlot 24
-  flag     0 u8
-  flag1    1 u8
-  active  16 u8
-  marker  17 u8
-  value   18 u16
-  data    20 ptr CarModelBuf
+struct CarModelSlot 24 | native=32
+  flag 0x0 u8 | at=0
+  flag1 0x1 u8 | at=1
+  active 0x10 u8 | at=16
+  marker 0x11 u8 | at=17
+  value 0x12 u16 | at=18
+  data 0x14 ptr CarModelBuf | at=24
+  @c union {
+  @c     NlPalette palette;
+  @c     struct {
+  @c         u8 flag;
+  @c         u8 flag1;
+  @c         u8 name_rest[14];
+  @c         u8 active;
+  @c         u8 marker;
+  @c         u16 value;
+  @c         CarModelBuf *data;
+  @c     };
+  @c };
+  @assert _Static_assert(sizeof(CarModelSlot) == 32, "CarModelSlot size");
+  @assert _Static_assert(offsetof(CarModelSlot, flag) == 0, "CarModelSlot.flag");
+  @assert _Static_assert(offsetof(CarModelSlot, flag1) == 1, "CarModelSlot.flag1");
+  @assert _Static_assert(offsetof(CarModelSlot, active) == 16, "CarModelSlot.active");
+  @assert _Static_assert(offsetof(CarModelSlot, marker) == 17, "CarModelSlot.marker");
+  @assert _Static_assert(offsetof(CarModelSlot, value) == 18, "CarModelSlot.value");
+  @assert _Static_assert(offsetof(CarModelSlot, data) == 24, "CarModelSlot.data");
+  @assert _Static_assert(offsetof(CarModelSlot, active) == offsetof(NlPalette, first), "CarModelSlot.active");
+  @assert _Static_assert(offsetof(CarModelSlot, marker) == offsetof(NlPalette, last), "CarModelSlot.marker");
+  @assert _Static_assert(offsetof(CarModelSlot, value) == offsetof(NlPalette, spare), "CarModelSlot.value");
+  @assert _Static_assert(offsetof(CarModelSlot, data) == offsetof(NlPalette, colors), "CarModelSlot.data");
+cdoc CarModelSlot . A slot is a palette record (NlPalette): the car's two scene nodes draw with it as their palette
+cdoc+ CarModelSlot (car_paint_palette_build), first / last / spare / colors being active, marker, value and data; the slot keeps its flags in the first bytes of the
+cdoc+ CarModelSlot record's name (the other name bytes are no state).
 # (lane A2-P2) the table of car ids 0..51 starts at 0x8013FEE0. The three records before it (0x8013FE98..0x8013FEDF, "slots -3..-1") are no car
 #   model slots: car ids are >= 0 (fe10_carfns2.c car = p * 13 + model, car_slots_shuffle_load.c i < 13). Slots -3 and -2 keep the record type
 #   (fe_car_models_reset clears them, profile_slots_init keeps the record array in slot -2's data word); slot -1 is the language id (+0, s16),
@@ -2014,24 +2040,64 @@ struct TargetData 76
   spin 60 f32[3]
   mask 72 u16
   coin 74 u16
-struct Target 112
-  link 0 ptr Target
-  flags 4 u8
-  key 8 s32
-  node 12 s32
-  type 16 s16
-  uv 20 f32[9]
-  soundPos 56 f32[3]
-  pos 68 f32[3]
-  base_texture 80 s16
-  radius 84 f32
-  texture 88 s16
-  state 90 s16
-  slot 92 s8
-  voice 96 s32
-  index 101 s8
-  phase 104 f32
-  data 108 ptr TargetData
+struct Target 112 | native=120
+  link 0x0 ptr Target | at=0
+  flags 0x4 u8 | at=8
+  key 0x8 s32 | at=12
+  node 0xC s32 | at=16
+  type 0x10 s16 | at=20
+  uv 0x14 f32[9] | at=24
+  soundPos 0x38 f32[3] | at=60
+  pos 0x44 f32[3] | at=72
+  base_texture 0x50 s16 | at=84
+  radius 0x54 f32 | at=88
+  texture 0x58 s16 | at=92
+  state 0x5A s16 | at=94
+  slot 0x5C s8 | at=96
+  voice 0x60 s32 | at=100
+  object_state 0x64 s8 | src=level object pool | at=104
+  index 0x65 s8 | at=105
+  phase 0x68 f32 | at=108
+  data 0x6C ptr TargetData | at=112
+  @c Target *link;
+  @c u8 flags;
+  @c s32 key;
+  @c s32 node;
+  @c s16 type;
+  @c f32 uv[9];
+  @c f32 soundPos[3];
+  @c f32 pos[3];
+  @c s16 base_texture;
+  @c f32 radius;
+  @c s16 texture;
+  @c s16 state;
+  @c s8 slot;
+  @c s32 voice;
+  @c s8 object_state;
+  @c s8 index;
+  @c f32 phase;
+  @c TargetData *data;
+  @assert _Static_assert(sizeof(Target) == 120, "Target size");
+  @assert _Static_assert(offsetof(Target, link) == 0, "Target.link");
+  @assert _Static_assert(offsetof(Target, flags) == 8, "Target.flags");
+  @assert _Static_assert(offsetof(Target, key) == 12, "Target.key");
+  @assert _Static_assert(offsetof(Target, node) == 16, "Target.node");
+  @assert _Static_assert(offsetof(Target, type) == 20, "Target.type");
+  @assert _Static_assert(offsetof(Target, uv) == 24, "Target.uv");
+  @assert _Static_assert(offsetof(Target, soundPos) == 60, "Target.soundPos");
+  @assert _Static_assert(offsetof(Target, pos) == 72, "Target.pos");
+  @assert _Static_assert(offsetof(Target, base_texture) == 84, "Target.base_texture");
+  @assert _Static_assert(offsetof(Target, radius) == 88, "Target.radius");
+  @assert _Static_assert(offsetof(Target, texture) == 92, "Target.texture");
+  @assert _Static_assert(offsetof(Target, state) == 94, "Target.state");
+  @assert _Static_assert(offsetof(Target, slot) == 96, "Target.slot");
+  @assert _Static_assert(offsetof(Target, voice) == 100, "Target.voice");
+  @assert _Static_assert(offsetof(Target, object_state) == 104, "Target.object_state");
+  @assert _Static_assert(offsetof(Target, index) == 105, "Target.index");
+  @assert _Static_assert(offsetof(Target, phase) == 108, "Target.phase");
+  @assert _Static_assert(offsetof(Target, data) == 112, "Target.data");
+cdoc Target . One record of the level object pool (level_objects) as the venue code sees it: the same native
+cdoc+ Target layout as LevelObject and AnimObj (each N64 offset at the same native offset), so the three are views of one record, not copies.
 
 # ---- round 3, batch B1 (game/audio/snd_listener_add.c, snd_listeners_free.c, audio_options_setup.c, audio_options_input.c)
 #   the listener node (heap_800C84FC_320, 60 bytes a node, the pool of snd_listener_voice_pools_init): the previous link at +4 of the doubly linked
@@ -2093,21 +2159,64 @@ extend rec572
 # stays at 6. An entry is one scene object of the race or the attract demo; members are the ones the sound routines use.
 #   model: index into object_models (0x80117530); pos: world position; handle: the positioned voice (-1 none); state: 0 idle, 1 looping,
 #   2 second voice; ctrl: the animation control record (an AnimCtl: scene, time, key index, mode, ...)
-struct LevelObject 112
-  next     0  ptr LevelObject
-  model   16  s16
-  pos     56  f32[3]
-  handle  96  s32
-  state  100  s8
-  flags    4  u8
-  node    12  s32
-  uv      20  f32[9]
-  blast   68  f32[3]
-  kind    80  s16
-  victim  92  s8
-  owner  101  s8
-  age    104  f32
-  ctrl   108  ptr AnimCtl
+struct LevelObject 112 | native=120
+  next 0x0 ptr LevelObject | at=0
+  flags 0x4 u8 | at=8
+  key 0x8 s32 | src=level object pool | at=12
+  node 0xC s32 | at=16
+  model 0x10 s16 | at=20
+  uv 0x14 f32[9] | at=24
+  pos 0x38 f32[3] | at=60
+  blast 0x44 f32[3] | at=72
+  kind 0x50 s16 | at=84
+  radius 0x54 f32 | src=level object pool | at=88
+  texture 0x58 s16 | src=level object pool | at=92
+  target_state 0x5A s16 | src=level object pool | at=94
+  victim 0x5C s8 | at=96
+  handle 0x60 s32 | at=100
+  state 0x64 s8 | at=104
+  owner 0x65 s8 | at=105
+  age 0x68 f32 | at=108
+  ctrl 0x6C ptr AnimCtl | at=112
+  @c LevelObject *next;
+  @c u8 flags;
+  @c s32 key;
+  @c s32 node;
+  @c s16 model;
+  @c f32 uv[9];
+  @c f32 pos[3];
+  @c f32 blast[3];
+  @c s16 kind;
+  @c f32 radius;
+  @c s16 texture;
+  @c s16 target_state;
+  @c s8 victim;
+  @c s32 handle;
+  @c s8 state;
+  @c s8 owner;
+  @c f32 age;
+  @c AnimCtl *ctrl;
+  @assert _Static_assert(sizeof(LevelObject) == 120, "LevelObject size");
+  @assert _Static_assert(offsetof(LevelObject, next) == 0, "LevelObject.next");
+  @assert _Static_assert(offsetof(LevelObject, flags) == 8, "LevelObject.flags");
+  @assert _Static_assert(offsetof(LevelObject, key) == 12, "LevelObject.key");
+  @assert _Static_assert(offsetof(LevelObject, node) == 16, "LevelObject.node");
+  @assert _Static_assert(offsetof(LevelObject, model) == 20, "LevelObject.model");
+  @assert _Static_assert(offsetof(LevelObject, uv) == 24, "LevelObject.uv");
+  @assert _Static_assert(offsetof(LevelObject, pos) == 60, "LevelObject.pos");
+  @assert _Static_assert(offsetof(LevelObject, blast) == 72, "LevelObject.blast");
+  @assert _Static_assert(offsetof(LevelObject, kind) == 84, "LevelObject.kind");
+  @assert _Static_assert(offsetof(LevelObject, radius) == 88, "LevelObject.radius");
+  @assert _Static_assert(offsetof(LevelObject, texture) == 92, "LevelObject.texture");
+  @assert _Static_assert(offsetof(LevelObject, target_state) == 94, "LevelObject.target_state");
+  @assert _Static_assert(offsetof(LevelObject, victim) == 96, "LevelObject.victim");
+  @assert _Static_assert(offsetof(LevelObject, handle) == 100, "LevelObject.handle");
+  @assert _Static_assert(offsetof(LevelObject, state) == 104, "LevelObject.state");
+  @assert _Static_assert(offsetof(LevelObject, owner) == 105, "LevelObject.owner");
+  @assert _Static_assert(offsetof(LevelObject, age) == 108, "LevelObject.age");
+  @assert _Static_assert(offsetof(LevelObject, ctrl) == 112, "LevelObject.ctrl");
+cdoc LevelObject . The record of the level object pool (level_objects); Target and AnimObj have the same native
+cdoc+ LevelObject layout and name the same bytes for the venue and the path-animation code.
 root level_objects 0x8014D280 LevelObject 130 fixed
 count cars 6
 
@@ -2148,19 +2257,55 @@ struct AnimScene 36
   linked 24 ptr AnimScene
   keys 28 ptr AnimKey
   cur 32 ptr AnimCtl
-struct AnimObj 112
-  link 0 ptr
-  flags 4 u8
-  slot 14 s16
-  tbl 16 s16
-  m 20 f32[9]
-  pos 56 f32[3]
-  frame 80 s16
-  frame_first 88 s16
-  s5a 90 s16
-  state 100 s8
-  index 101 s8
-  ctl 108 ptr AnimCtl
+struct AnimObj 112 | native=120
+  link 0x0 ptr | at=0
+  flags 0x4 u8 | at=8
+  slot 0xE s16 | at=16
+  tbl 0x10 s16 | at=20
+  m 0x14 f32[9] | at=24
+  pos 0x38 f32[3] | at=60
+  frame 0x50 s16 | at=84
+  frame_first 0x58 s16 | at=92
+  s5a 0x5A s16 | at=94
+  state 0x64 s8 | at=104
+  index 0x65 s8 | at=105
+  ctl 0x6C ptr AnimCtl | at=112
+  @c void *link;
+  @c u8 flags;
+  @c s32 key;
+  @c union {
+  @c     s32 node;
+  @c     s16 slot;      /* the low half of node (N64 +0xE): the host is little-endian */
+  @c };
+  @c s16 tbl;
+  @c f32 m[9];
+  @c f32 pos[3];
+  @c f32 blast[3];
+  @c s16 frame;
+  @c f32 radius;
+  @c s16 frame_first;
+  @c s16 s5a;
+  @c s8 victim;
+  @c s32 handle;
+  @c s8 state;
+  @c s8 index;
+  @c f32 age;
+  @c AnimCtl *ctl;
+  @assert _Static_assert(sizeof(AnimObj) == 120, "AnimObj size");
+  @assert _Static_assert(offsetof(AnimObj, link) == 0, "AnimObj.link");
+  @assert _Static_assert(offsetof(AnimObj, flags) == 8, "AnimObj.flags");
+  @assert _Static_assert(offsetof(AnimObj, slot) == 16, "AnimObj.slot");
+  @assert _Static_assert(offsetof(AnimObj, tbl) == 20, "AnimObj.tbl");
+  @assert _Static_assert(offsetof(AnimObj, m) == 24, "AnimObj.m");
+  @assert _Static_assert(offsetof(AnimObj, pos) == 60, "AnimObj.pos");
+  @assert _Static_assert(offsetof(AnimObj, frame) == 84, "AnimObj.frame");
+  @assert _Static_assert(offsetof(AnimObj, frame_first) == 92, "AnimObj.frame_first");
+  @assert _Static_assert(offsetof(AnimObj, s5a) == 94, "AnimObj.s5a");
+  @assert _Static_assert(offsetof(AnimObj, state) == 104, "AnimObj.state");
+  @assert _Static_assert(offsetof(AnimObj, index) == 105, "AnimObj.index");
+  @assert _Static_assert(offsetof(AnimObj, ctl) == 112, "AnimObj.ctl");
+cdoc AnimObj . A record of the level object pool as the path-animation code sees it: the same native layout
+cdoc+ AnimObj as LevelObject and Target.
 # (round 3, B6: TargetData above, the coin record behind a coin pickup (Target.data, 76 bytes), gained matrix, position and spin) the scene node of the coin model +0 (its low halfword is the node index the
 # free call takes), the coin's matrix +4, position +40, spin rates +60 (rotation per second about x, y, z), the missing mask +72, the number +74
 # The level-object pool (level_object_pools_init: 130 records of 112 bytes from 0x8014D280, header 0x80143FC8): the first word of every record
@@ -3829,11 +3974,26 @@ array track_venue_blit_owner 0x803B7788 u32 19 fixed
 global track_venue_name 0x803B7738 ptr 19
 ptrglobal track_venue_name u8
 #   the light of the venue sound blit: the colour and its alpha (the blit's alpha is copied from it), four cleared bytes; the blit image points at +8; track_light_ref holds its address
-struct TrackLight 16
-  color 0 u8[3]
-  alpha 3 u8
-  clear 4 u8[4]
-  image 8 u32
+struct TrackLight 32 | native=40
+  color 0x0 u8[3] | at=0
+  alpha 0x3 u8 | at=3
+  clear 0x4 u8[4] | at=4
+  palette.name 0x8 u8[16] | at=8
+  palette.first 0x18 u8 | at=24
+  palette.last 0x19 u8 | at=25
+  palette.spare 0x1A u16 | at=26
+  palette.colors 0x1C ptr | at=32
+  @c u8 color[3];
+  @c u8 alpha;
+  @c u8 clear[4];
+  @c NlPalette palette;
+  @assert _Static_assert(sizeof(TrackLight) == 40, "TrackLight size");
+  @assert _Static_assert(offsetof(TrackLight, color) == 0, "TrackLight.color");
+  @assert _Static_assert(offsetof(TrackLight, alpha) == 3, "TrackLight.alpha");
+  @assert _Static_assert(offsetof(TrackLight, clear) == 4, "TrackLight.clear");
+  @assert _Static_assert(offsetof(TrackLight, palette) == 8, "TrackLight.palette");
+cdoc TrackLight . The light colour (color, alpha, then four zero bytes) is the colour table of the palette record
+cdoc+ TrackLight that follows it: the venue sound blit of SELECT TRACK draws with that record as its palette (blit image), whose colors point back at color.
 global track_light 0x803BA1E0 TrackLight
 global track_light_ref 0x803BA1FC ptr
 ptrglobal track_light_ref TrackLight
@@ -4407,11 +4567,26 @@ struct StuntIconRing 720
 root stunt_icon_ring 0x803950C0 StuntIconRing 3 fixed
 #   the health bar of a player (24 bytes from 0x80395060, +20: the colour pair its bar is drawn with) and the colour pairs (bright and dark, red green blue) a player's bar takes
 struct HealthColor 8
-  bright 0 u8[3]
-  dark   4 u8[3]
+  bright 0x0 u8[4]
+  dark 0x4 u8[4]
+cdoc HealthColor . A player's health bar colours: the bright and the dark colour, each red, green, blue, alpha (the alphas are
+cdoc+ HealthColor the overlay's data, 0xFF and 0); the two 4-byte colours the bar's texture is drawn with (primitive and environment colour, ui_palette_set mode 4).
 root health_color 0x80394280 HealthColor 8 fixed
-struct HealthBar 24
-  color 20 ptr HealthColor
+struct HealthBar 24 | native=32
+  palette.name 0x0 u8[16] | at=0
+  palette.first 0x10 u8 | at=16
+  palette.last 0x11 u8 | at=17
+  palette.spare 0x12 u16 | at=18
+  palette.colors 0x14 ptr HealthColor | at=24
+  @c NlPalette palette;
+  @assert _Static_assert(sizeof(HealthBar) == 32, "HealthBar size");
+  @assert _Static_assert(offsetof(HealthBar, palette.name) == 0, "HealthBar.palette.name");
+  @assert _Static_assert(offsetof(HealthBar, palette.first) == 16, "HealthBar.palette.first");
+  @assert _Static_assert(offsetof(HealthBar, palette.last) == 17, "HealthBar.palette.last");
+  @assert _Static_assert(offsetof(HealthBar, palette.spare) == 18, "HealthBar.palette.spare");
+  @assert _Static_assert(offsetof(HealthBar, palette.colors) == 24, "HealthBar.palette.colors");
+cdoc HealthBar . A palette record (NlPalette): the health bar blit draws with it as its image (battle_healthbar), its colors
+cdoc+ HealthBar the player's HealthColor (the record's other bytes are the overlay's zeroes).
 root health_bar 0x80395060 HealthBar 4 fixed
 #   the score events of the battle (four slots of 24 bytes from 0x80395E70, the slot to fill next at 0x80395ED0), the handle of the HUD script's sound (0x80395ED4) and the countdowns of the
 #   four players' stunt bonus banners
@@ -4938,3 +5113,4 @@ addmember hw_t task_data_ptr 0x320 ptr const:AudioBlock | src=audio sched | w=6 
 addmember hw_t task_data_size 0x324 u32 | src=audio sched | w=6 | at=240
 addmember hw_t task_yield_data_ptr 0x328 u32 | src=audio sched | w=6 | at=244
 addmember hw_t task_yield_data_size 0x32C u32 | src=audio sched | w=6 | at=248
+memberattr Blit user_word | alt=UiBox * box ;;   /* a timer (AnimateFlag), or the box of the first blit of a UiBox (ui_box_create) */
