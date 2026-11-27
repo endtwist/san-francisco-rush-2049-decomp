@@ -1344,6 +1344,14 @@ static void ser_roots_poison(u32 n64, u32 len, u32 word)
         for (; a < z; a += 4) {
             /* the members of the global block itself, also under a record that holds the bytes now (a record over the payload ends with the release, a
              * block header heap_free merges away is dropped after the poison: the static under it then reads the poison, as the original's bytes) */
+            NatHome hw;
+            if (root_home(a, &hw, 0) && ptrlike(hw.kind) && hw.start == a && hw.width == 4) {
+                /* a pointer member over the whole word: it names the poison word now (a token); its old value is not read back, so a pointer the
+                 * game set to an object with no origin (a host static) poisons too */
+                void *q = hw.m && hw.m->fn ? nat_ser_import_word(hw.m, word, 0) : nat_map_host(word);
+                memcpy(hw.host, &q, sizeof q);
+                continue;
+            }
             for (u32 j = 0; j < 4; j++) {
                 NatHome h;
                 if (root_home(a + j, &h, 0)) home_patch(&h, a + j, (u8)(word >> (24 - 8 * j)));
