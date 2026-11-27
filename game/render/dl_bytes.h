@@ -16,12 +16,15 @@ static inline void dl_put32(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v 
 
 /* The address word of a display-list command as the renderer reads it: a word with segment bits (0x0F000000) loses the 0xF0 part of the
  * top byte (the relocation form), a bare 24-bit offset gets the 0x80 segment. */
+/* the kernel segment (KSEG0) bit of an address word: a bare 24-bit offset is a place in segment 0 */
+#define DL_KSEG0 (1u << 31)
+
 static inline u32 dl_normalize_addr(u32 addr)
 {
     if (addr & 0x0F000000u)
         return addr & 0xF0FFFFFFu;
     if (!(addr & 0xFF000000u))
-        return addr + 0x80000000u;
+        return addr + DL_KSEG0;
     return addr;
 }
 

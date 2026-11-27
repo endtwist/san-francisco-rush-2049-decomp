@@ -72,7 +72,7 @@ uint32_t rdl_scan_objects(RdlMemory *mem, RdlFrame *f)
         RdlObject *o = &f->objects[f->nobjects++];
         memset(o, 0, sizeof *o);
         memcpy(o->name, nm, sizeof o->name);
-        o->entry = 0x80000000u | e;
+        o->entry = RDL_KSEG0 | e;
         o->source = RDL_OBJSRC_SCAN;
         for (int li = 0; li < 4; li++) {
             uint32_t off = 0x20 + 16u * li;
@@ -99,7 +99,7 @@ static int add_map_objects(RdlFrame *f, RdlMemory *mem, const RdlObjMapEntry *m,
 {
     int added = 0;
     for (uint32_t i = 0; i < n; i++) {
-        uint32_t rec = m[i].record | 0x80000000u;
+        uint32_t rec = m[i].record | RDL_KSEG0;
         int32_t oi = -1;
         for (uint32_t k = 0; k < f->nobjects; k++)
             if (f->objects[k].entry == rec) { oi = (int32_t)k; break; }
@@ -130,7 +130,7 @@ static int add_map_objects(RdlFrame *f, RdlMemory *mem, const RdlObjMapEntry *m,
         }
         if (m[i].lod >= 0 && m[i].lod < 8) {
             RdlObject *o = &f->objects[oi];
-            o->cmds[m[i].lod] = m[i].stream | 0x80000000u;
+            o->cmds[m[i].lod] = m[i].stream | RDL_KSEG0;
             uint32_t d = rdl_mem_r32(mem, rec + 0x0C + 16u * (uint32_t)m[i].lod);
             memcpy(&o->dist[m[i].lod], &d, 4);
         }
