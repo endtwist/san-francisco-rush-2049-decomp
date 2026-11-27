@@ -6,11 +6,11 @@
  * height = line height times the count, x = 160 - width / 2 and the label column x = x + widest name + 5.
  *
  * ROM: 0x800B8650 (448 bytes)
- * Native: the 56-byte frame buffer is a local array; the names and the label strings are `const u8 *` of the language table (native/nat_str.h) handed
+ * Native: the 56-byte frame buffer is a local array; the names and the label strings are `const u8 *` of the language table (native/lang_table.h) handed
  * to pp_text_width and pp_text_sprintf (direct calls); the slot flags are video_options_slot_active[], the layout is video_options.name_box_*. The fixed labels and the format are C string constants.
  */
 #include "native/nat_host.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
 s16 pp_text_line_height(void);
@@ -42,18 +42,18 @@ void pp_video_options_names_layout(void)
         if (video_options_slot_active[i].active != 1)
             continue;
         n++;
-        name = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x52) * 4u + (u32)i * 4u);
+        name = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x52) * 4u + (u32)i * 4u);
         v = name_width(name);
         if (wname < v) {
-            name = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x52) * 4u + (u32)i * 4u);
+            name = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x52) * 4u + (u32)i * 4u);
             wname = name_width(name);
         }
         if (i == 2) {
             u32 e = (u32)nat_be16(lang_text.header, 0x54) * 4u;
             RdlArg args[3];
 
-            args[0].k = 'p'; args[0].v.p = nat_str_entry(lang_text.strings, e);
-            args[1].k = 'p'; args[1].v.p = nat_str_entry(lang_text.strings, e + 4);
+            args[0].k = 'p'; args[0].v.p = lang_table_string(lang_text.strings, e);
+            args[1].k = 'p'; args[1].v.p = lang_table_string(lang_text.strings, e + 4);
             args[2].k = 0;
             pp_text_sprintf(buf, label_format, args);
             v = name_width(buf);

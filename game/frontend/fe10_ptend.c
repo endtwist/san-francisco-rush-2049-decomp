@@ -10,14 +10,14 @@
  * ROM: 0x80101904 (1152 bytes)  results_standings_battle_draw
  *
  * Native: the state is the model's own: the players' profile chain (players[i].profile->object->name), the stunt score records, the finish order of the cars (finish_order),
- * the results box rectangles, the name entry cursors and letters. The strings of the language tables are typed pointers (nat_str_entry). The text and box callees are called directly; the
+ * the results box rectangles, the name entry cursors and letters. The strings of the language tables are typed pointers (lang_table_string). The text and box callees are called directly; the
  * message box handle stays the id ui_box_create answers. The text is formatted by pp_text_sprintf, called directly with a typed argument list and the format as a C string (FMT_*); the
  * buffers are native local arrays. highscore_entry_anim is not a function of its own: its instructions are the tail of highscore_name_entry_draw, the letter grid and
  * the three keys at the end of hs_entry_draw.
  */
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "render/rdl_text.h"
 
 void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
@@ -58,11 +58,11 @@ static void font_lock_set(s32 font)
 }
 
 static s32 text_width_of(const u8 *s) { return pp_text_width(s, -1); }
-static const u8 *lang_str(u32 off) { return nat_str_entry(lang_text.strs, off); }
+static const u8 *lang_str(u32 off) { return lang_table_string(lang_text.strs, off); }
 /* entry k of the menu string list that the header's halfword at byte `header_off` starts */
 static const u8 *menu_str(u32 header_off, u32 k)
 {
-    return nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, header_off) * 4u + k * 4u);
+    return lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, header_off) * 4u + k * 4u);
 }
 static void text_at(s32 x, s32 y, const u8 *s) { pp_text_draw((s16)x, (s16)y, s); }
 

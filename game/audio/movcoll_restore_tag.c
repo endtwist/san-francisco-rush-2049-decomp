@@ -8,7 +8,7 @@
  * ROM: 0x800B2D20 (216 bytes)
  */
 #include "native/types.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_table.h"
 
 /* The items, polygons and vertices are tables of records behind pointers (road data the loaders hand out), reached by index (nat_table.h). */

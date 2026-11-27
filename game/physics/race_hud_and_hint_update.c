@@ -13,7 +13,7 @@
  *
  * ROM: 0x800F0100
  */
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_font.h"
 #include "native/nat_lock_ids.h"
 
@@ -130,7 +130,7 @@ void pp_race_hud_and_hint_update(void)
         (void)pp_text_font_set(11);
         nat_lock_give(NAT_LOCK_FONT);
         hint = hint_index;
-        title = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0) * 4u + (u32)hint * 4u);
+        title = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0) * 4u + (u32)hint * 4u);
         hint_width = title_width(title);
         hint_line_count = 0;
         line = hint_line(hint, 0);

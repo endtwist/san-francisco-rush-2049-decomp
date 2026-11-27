@@ -60,7 +60,7 @@ static inline void dc_font_prepare(void)
     if (nat_is_attached())
         return;
     if (text.bank != NULL) {
-        addr = nat_font_bank_n64(text.bank);
+        addr = nat_font_bank_origin(text.bank);
         if (addr == 0)
             addr = nat_map_n64(text.bank);      /* the font text.bank names (a perturbed variant may name any address) */
         dc_font_count_(addr);

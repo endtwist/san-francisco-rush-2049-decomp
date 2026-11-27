@@ -10,7 +10,7 @@
  */
 #include "native/types.h"
 #include "native/nat_host.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "render/rdl_text.h"
 UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
 void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
@@ -42,13 +42,13 @@ void video_options_title_box_set(void)
         args[0].k = 'i';
         args[0].v.i = (s32)((u32)menu_player + 1u);
         args[1].k = 'p';
-        args[1].v.p = nat_str_entry(lang_text.strs, 0x3A4);
+        args[1].v.p = lang_table_string(lang_text.strs, 0x3A4);
         args[2].k = 0;
         args[2].v.i = 0;
         pp_text_sprintf(buf, video_title_format, args);
         w = pp_text_width(buf, -1);
     } else {
-        w = pp_text_width(nat_str_entry(lang_text.strs, 0xD4), -1);
+        w = pp_text_width(lang_table_string(lang_text.strs, 0xD4), -1);
     }
     line = (u32)(s32)pp_text_line_height();
     half_w = w / 2;

@@ -188,7 +188,7 @@ static s32 unlocks_draw(const s8 *now, const s8 *before, s32 count, const u8 *fm
         if (second_offset == 0)
             second = lang_string(0xA8);
         else
-            second = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 4) * 4u + second_offset);
+            second = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 4) * 4u + second_offset);
         args[0].k = 'p';
         args[0].v.p = first;
         args[1].k = 'p';

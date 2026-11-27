@@ -10,7 +10,7 @@
 #include "native/types.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "frontend/options_rows.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
@@ -42,12 +42,12 @@ s32 pp_options_screen_draw(Blit *blit)
     nat_text_lock_give();
     pp_text_color_set(1);
     if ((gstate & 8126464) && options_menu.controller_removed) {
-        const RdlArg args[] = { { 'i', { .i = (s32)(menu_player + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
+        const RdlArg args[] = { { 'i', { .i = (s32)(menu_player + 1) } }, { 'p', { .p = lang_table_string(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
 
         pp_text_sprintf(buf, fmt_options_title, args);
         pp_text_draw((s16)(160 - ((u32)pp_text_width(buf, (s16)-1) >> 1)), 10, buf);
     } else {
-        label = nat_str_entry(lang_text.strs, 50 * 4u);
+        label = lang_table_string(lang_text.strs, 50 * 4u);
         pp_text_draw((s16)(160 - ((u32)pp_text_width(label, (s16)-1) >> 1)), 10, label);
     }
     y = pp_text_line_height() * 2 + 10;

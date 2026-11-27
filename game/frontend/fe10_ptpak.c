@@ -35,7 +35,7 @@
  * (ghost_save_header, the header the results screen reads).
  */
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_profile_blk.h"
 #include "render/rdl_text.h"
 #include "native/nat_lock_ids.h"
@@ -128,13 +128,13 @@ static u32 profile_ident(s32 ref_index, s32 port)
 /* the string at byte offset off of the language string table */
 static const u8 *lang_str(u32 off)
 {
-    return nat_str_entry(lang_text.strs, off);
+    return lang_table_string(lang_text.strs, off);
 }
 
 /* string k of the menu table whose first index is the halfword at byte offset idx of the language header */
 static const u8 *menu_str(u32 idx, u32 k)
 {
-    return nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, idx) * 4u + k * 4u);
+    return lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, idx) * 4u + k * 4u);
 }
 
 /* the formatted text: one integer or string argument at most (the formats are C literals) */

@@ -5,7 +5,8 @@
  * follows it. The pointers of tables 0, 2 and 5 are relocated by adding the data's base address, which is the format the resource file has.
  *
  * Native: the data is the byte run of the language resource as the loader leaves it (big-endian words); the context's table pointers point into it and the counts
- * are members.
+ * are members. The base is the slot's data word as the original holds it (the block's origin, a value: res_slot_data_get), so the relocated entries are the
+ * original's words; their readers (native/lang_table.h) take an entry less that origin as the string's offset in the block.
  *
  * ROM: 0x800A4E58 (444 bytes)
  */
@@ -13,7 +14,7 @@
 #include "native/nat.h"
 
 void *res_slot_data(s32 index);                /* memory/res_slot_data_get.c */
-u32 pp_res_slot_data_get(s32 index);           /* memory/res_slot_data_get.c: the slot's data word, the block's address */
+u32 pp_res_slot_data_get(s32 index);           /* memory/res_slot_data_get.c: the slot's data word, the block's origin */
 
 static u32 rd_be32(const u8 *p) { return ((u32)p[0] << 24) | ((u32)p[1] << 16) | ((u32)p[2] << 8) | p[3]; }
 static void wr_be32(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
@@ -29,7 +30,7 @@ static const u8 *skip_u16_table(const u8 *p, u16 count) { return p + (size_t)((c
 void pp_lang_text_parse(void)
 {
     const u8 *data = (const u8 *)res_slot_data(lang_res_slot);
-    u32 base = pp_res_slot_data_get(lang_res_slot);     /* the address the original adds to the entries: the data word of the slot */
+    u32 base = pp_res_slot_data_get(lang_res_slot);     /* the value the original adds to the entries: the data word of the slot */
     const u8 *p = data;
     s32 i;
 

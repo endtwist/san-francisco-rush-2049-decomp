@@ -13,7 +13,7 @@
  * player_input. The callees take typed pointers (their own ports).
  */
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_profile_blk.h"
 #include "modes/modes.h"
 
@@ -71,7 +71,7 @@ PakEntrySlot *fe_car_ghost_next(PakEntrySlot *cursor, s32 d);
 
 static const u8 *lang_str(u32 off)
 {
-    return nat_str_entry(lang_text.strs, off);
+    return lang_table_string(lang_text.strs, off);
 }
 
 static s32 text_w(const u8 *s)

@@ -9,7 +9,7 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "frontend/options_rows.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_stage.h"
 #include "native/nat_locks.h"
 #include "frontend/text_native.h"
@@ -46,7 +46,7 @@ void pp_options_hud_list_draw(void)
     y = xy[1];
     nat_font_set_locked(13);
     pp_text_color_set(1);
-    label = nat_str_entry(lang_text.strs, 50 * 4u);
+    label = lang_table_string(lang_text.strs, 50 * 4u);
     pp_text_draw((s16)((u32)x - ((u32)pp_text_width(label, (s16)-1) >> 1)), (s16)y, label);
     nat_font_set_locked(11);
     for (index = 0; index < 14; index++) {

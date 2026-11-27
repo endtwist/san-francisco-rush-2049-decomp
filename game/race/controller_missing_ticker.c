@@ -13,7 +13,7 @@
  * line has scrolled fully off the left edge (text_width measures it) it wraps to 320.
  *
  * ROM: 0x800FBC30 (496 bytes)
- * Native: the pads are pads[] (PadState.connected), the language strings are entries of lang_text.strs (native/nat_str.h, byte offsets 496 .. 512), the scroll
+ * Native: the pads are pads[] (PadState.connected), the language strings are entries of lang_text.strs (native/lang_table.h, byte offsets 496 .. 512), the scroll
  * position is controller_missing_x and the first pad without a controller first_missing_pad. The two text buffers (the number, 8 bytes; the line, 256 bytes) are local arrays; the two format strings ("%d" and "%s%s%s%s%s%d%s") are string literals; the text functions are the
  * typed pp_text_* ones. The font lock is NAT_LOCK_FONT (platform state).
  *
@@ -50,13 +50,13 @@ void pp_controller_missing_ticker(void)
     memset(line, 0, sizeof line);
     {
         RdlArg number_args[] = { RDL_I(i + 1), RDL_END };
-        RdlArg line_args[] = { RDL_S(nat_str_entry(lang_text.strs, 496)), RDL_S(number), RDL_S(nat_str_entry(lang_text.strs, 500)), RDL_S(number),
-                               RDL_S(nat_str_entry(lang_text.strs, 504)), RDL_I(n), RDL_S(nat_str_entry(lang_text.strs, 508)), RDL_END };
+        RdlArg line_args[] = { RDL_S(lang_table_string(lang_text.strs, 496)), RDL_S(number), RDL_S(lang_table_string(lang_text.strs, 500)), RDL_S(number),
+                               RDL_S(lang_table_string(lang_text.strs, 504)), RDL_I(n), RDL_S(lang_table_string(lang_text.strs, 508)), RDL_END };
 
         pp_text_sprintf(number, (const u8 *)"%d", number_args);
         pp_text_sprintf(line, (const u8 *)"%s%s%s%s%s%d%s", line_args);
     }
-    pp_strcat(line, nat_str_entry(lang_text.strs, 512));
+    pp_strcat(line, lang_table_string(lang_text.strs, 512));
     nat_lock_take(NAT_LOCK_FONT);
     pp_text_font_set(11);
     nat_lock_give(NAT_LOCK_FONT);

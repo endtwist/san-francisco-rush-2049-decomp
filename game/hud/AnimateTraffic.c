@@ -10,7 +10,7 @@
  * ROM: 0x80108F40 (1320 bytes)
  */
 #include "native/types.h"
-#include "native/nat_args.h"
+#include <string.h>
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include <string.h>

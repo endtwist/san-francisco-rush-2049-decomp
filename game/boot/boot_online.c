@@ -26,7 +26,7 @@
 #include <string.h>
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_lock_ids.h"
 
 void view_frame_quads_free(void);
@@ -121,7 +121,7 @@ static const u8 *hstr(const char *s)
     return at;
 }
 /* string i of the game's text table (the table the menus label rows from) */
-static const u8 *gstr(u32 i) { return nat_str_entry(lang_text.strings, i * 4u); }
+static const u8 *gstr(u32 i) { return lang_table_string(lang_text.strings, i * 4u); }
 static void gcopy(char *out, size_t n, const u8 *a)
 {
     size_t i = 0;
@@ -829,7 +829,7 @@ static void draw_results(void)
     char b[48], t[24];
     static const int order[16] = { 2, 0, 1, 5, 3, 7, 4, 6, 8, 9, 10, 11, 12, 13, 14, 15 };
     const s32 ty = 40, rh = 10;
-    const u8 *place = nat_str_entry(lang_text.strs, 0x58), *time = nat_str_entry(lang_text.strs, 0x340);
+    const u8 *place = lang_table_string(lang_text.strs, 0x58), *time = lang_table_string(lang_text.strs, 0x340);
     for (int c = 0; c < 2; c++) {
         s32 x = c == 0 ? 6 : 162;
         cell(x, ty, 152, rh - 1, 0, 0, 0x60, 0xC0);

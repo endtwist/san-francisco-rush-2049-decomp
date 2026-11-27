@@ -10,7 +10,7 @@
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_locks.h"
 #include "frontend/text_native.h"
 void RemoveBlit(Blit *blit);
@@ -145,7 +145,7 @@ void pp_results_screen_mode_set(s32 mode)
             const u8 *obj;
 
             nat_font_set_locked(0xD);
-            obj = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
+            obj = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
             results_title_boxes[0].handle = title_box_make(obj);
         }
         if (results_title_boxes[1].handle == NULL)

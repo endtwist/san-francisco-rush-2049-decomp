@@ -184,9 +184,9 @@ s32 battle_scoreboard_hud(void)
                 if (!(num_humans < 3)) {
                     pp_font_size_set(11);
                     pp_text_color_set(0);
-                    pp_text_draw((s16)(x + 1), (s16)(y + 1), nat_str_entry(lang_text.strs, 0x6C));
+                    pp_text_draw((s16)(x + 1), (s16)(y + 1), lang_table_string(lang_text.strs, 0x6C));
                     pp_text_color_set(1);
-                    pp_text_draw((s16)x, (s16)y, nat_str_entry(lang_text.strs, 0x6C));
+                    pp_text_draw((s16)x, (s16)y, lang_table_string(lang_text.strs, 0x6C));
                 }
             } else {
                 const RdlArg args[] = { RDL_S(battle_player_name(ev->score_player)), RDL_END };
@@ -195,7 +195,7 @@ s32 battle_scoreboard_hud(void)
                 pp_text_draw((s16)x, (s16)y, (const u8 *)"+1");
                 x = NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).x, ev->source_player);
                 y = NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).y, ev->source_player);
-                pp_text_sprintf(buf, nat_str_entry(lang_text.strs, 0x70), args);
+                pp_text_sprintf(buf, lang_table_string(lang_text.strs, 0x70), args);
                 if (!(num_humans < 3)) {
                     pp_font_size_set(11);
                     pp_text_color_set(0);

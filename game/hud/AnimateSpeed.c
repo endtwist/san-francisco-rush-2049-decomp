@@ -3,13 +3,13 @@
  *
  * For each player whose car is not finished: speed = |(the car's speed word >> 2) * speed_k| (times speed_kph when the units flag metric is set).
  * It draws the hundreds, tens and units digits one by one, each over a dim '8', then the units label string (a language string of lang_text.strs,
- * native/nat_str.h: km/h or mph) below. The players are cars[i] / game_car[i], the anchors speedo_pos (flat entry (n - 1) * 4 + i), the two text
+ * native/lang_table.h: km/h or mph) below. The players are cars[i] / game_car[i], the anchors speedo_pos (flat entry (n - 1) * 4 + i), the two text
  * buffers locals, and the font header bytes the loader's NlFontMetrics (native/nat_font.h).
  *
  * ROM: 0x800EF8F4 (1460 bytes)
  */
 #include "native/types.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_font.h"
 #include "frontend/text_native.h"
 s32 pp_font_char_width(u16 id);
@@ -85,10 +85,10 @@ s32 pp_AnimateSpeed(Blit *blit)
         d = (s16)(bank->hdr.b3 + t1);
         ylab = y + d - 4;
         pp_text_font_set_locked(12);
-        lab = nat_str_entry(lang_text.strs, metric != 0 ? 0x32C : 0x328);
+        lab = lang_table_string(lang_text.strs, metric != 0 ? 0x32C : 0x328);
         pp_text_color_set(0);
         pp_text_draw((s32)(s16)(x + 1), (s32)(s16)(ylab + 1), lab);
-        lab = nat_str_entry(lang_text.strs, metric != 0 ? 0x32C : 0x328);
+        lab = lang_table_string(lang_text.strs, metric != 0 ? 0x32C : 0x328);
         pp_text_color_set(1);
         pp_text_draw((s32)(s16)x, (s32)(s16)ylab, lab);
     }

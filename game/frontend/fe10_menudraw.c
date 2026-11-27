@@ -23,7 +23,7 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "render/rdl_text.h"
 
 /* callee ports: the native functions of their files, called directly */
@@ -84,13 +84,13 @@ s32 fe_players_other_in_car(s32 p);
 /* the string the entry at byte offset off of the language string table names */
 static const u8 *lang_str(u32 off)
 {
-    return nat_str_entry(lang_text.strs, off);
+    return lang_table_string(lang_text.strs, off);
 }
 
 /* string `k` of the menu table whose first index is the halfword at byte offset idx of the language header */
 static const u8 *menu_str(u32 idx, s32 k)
 {
-    return nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, idx) * 4u + (u32)k * 4u);
+    return lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, idx) * 4u + (u32)k * 4u);
 }
 
 static void select_font(s32 size)
@@ -189,9 +189,9 @@ s32 fe_md_cheats_draw(Blit *element)
         } else {
             s32 v = cheat_value(it);
 
-            val = nat_str_entry(lang_text.ptrs5, (u32)v * 4u + id * 4u + 4u);
+            val = lang_table_string(lang_text.ptrs5, (u32)v * 4u + id * 4u + 4u);
         }
-        name = nat_str_entry(lang_text.ptrs5, id * 4u);
+        name = lang_table_string(lang_text.ptrs5, id * 4u);
         select_font(it == selected ? 0xB : 0xC);
         style(it == selected ? 0x16 : 1);
         x = (s16)text_right_align_x(name, 0x96);

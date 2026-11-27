@@ -10,7 +10,7 @@
 #include "native/types.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_stage.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
@@ -90,10 +90,10 @@ void pp_results_standings_stunt_draw(void)
                 slot_locked(12);
                 if (c == 1) {
                     pp_text_color_set(1);
-                    text = nat_str_entry(lang_text.strs, 0x208);
+                    text = lang_table_string(lang_text.strs, 0x208);
                 } else if (c == 2) {
                     pp_text_color_set(1);
-                    text = nat_str_entry(lang_text.strs, 0x354);
+                    text = lang_table_string(lang_text.strs, 0x354);
                 }
             } else if (c == 1) {
                 pp_text_color_set(1);

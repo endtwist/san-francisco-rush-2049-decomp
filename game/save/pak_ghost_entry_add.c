@@ -15,7 +15,7 @@
 #include "save/pak_note_cb.h"
 #include "native/nat_bounds.h"
 #include "native/nat_language.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_list.h"
 #include "native/nat_heap.h"
 #include "save/profile_options.h"
