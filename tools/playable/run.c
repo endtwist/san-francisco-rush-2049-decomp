@@ -154,6 +154,7 @@ static void ram_gate(u32 field)
                 (unsigned long long)ram_hash(scr, PP_SCRATCH_SIZE));
     if (g_ramhash && gram_mask_has_known())
         fprintf(g_ramhash, "K %u %016llx\n", field, (unsigned long long)ram_hash(gram_mask_rdram_known(raw, GC_RDRAM_SIZE), GC_RDRAM_SIZE));
+    if (g_ramhash) gram_scan_field(field, gram_mask_rdram_known(raw, GC_RDRAM_SIZE));   /* gram.py --scan ($GRAM_SCAN) */
 #ifdef GC_NATIVE
     if (g_framedump_file && field == g_framedump_field) frame_dump();
 #endif

@@ -84,4 +84,83 @@ static int gram_mask_has_known(void) { const char *k = getenv("GRAM_MASK_KNOWN")
 #define gram_mask_rdram(img, size) gram_mask_apply((const unsigned char *)(img), (size), 0x80000000u, 0, 0)
 #define gram_mask_rdram_known(img, size) gram_mask_apply((const unsigned char *)(img), (size), 0x80000000u, 0, 1)
 #define gram_mask_scratch(img, size) gram_mask_apply((const unsigned char *)(img), (size), 0x80800000u, 1, 0)
+
+/* $GRAM_SCAN=DIR, $GRAM_SCAN_SIDE=base|head (tools/refactor/gram.py --scan): every divergence of a session in one head run. The runner calls
+ * gram_scan_field for every hashed field with the image both lists leave out (gram_mask_rdram_known).
+ *   base: DIR/base.pages, per field the hashes of its 2048 pages of 4 KB (u32 field, then 2048 u64)
+ *   head: with DIR/base.pages present, a page whose hash differs from the base's at that field while it was equal at the previous field (an onset)
+ *         is written to DIR/head/F_PPP.bin and listed in DIR/onsets.txt ("field page"); at most 3 onsets per page and 6000 in all
+ *   base again (the replay, DIR/onsets.txt present): the listed pages are written to DIR/base/F_PPP.bin */
+enum { GRAM_PAGES = 2048, GRAM_PAGE = 4096 };
+static FILE *gram_scan_out, *gram_scan_ref, *gram_scan_list;
+static int gram_scan_state = -1, gram_scan_replay;   /* -1 unset, 0 off, 1 on */
+static unsigned char gram_scan_was[GRAM_PAGES], gram_scan_count[GRAM_PAGES];
+static unsigned gram_scan_total, gram_scan_next_field = 0xFFFFFFFFu, gram_scan_next_page;
+static char gram_scan_dir[1024];
+static unsigned long long gram_page_hash(const unsigned char *p)
+{
+    unsigned long long h = 0xCBF29CE484222325ull;
+    for (unsigned i = 0; i < GRAM_PAGE; i += 8) { unsigned long long w; memcpy(&w, p + i, 8); h ^= w; h *= 0x100000001B3ull; h ^= h >> 31; }
+    return h;
+}
+static void gram_scan_write_page(const char *side, unsigned field, unsigned page, const unsigned char *img)
+{
+    char fn[1200];
+    FILE *f;
+    snprintf(fn, sizeof fn, "%s/%s/%u_%u.bin", gram_scan_dir, side, field, page);
+    if ((f = fopen(fn, "wb"))) { fwrite(img + (size_t)page * GRAM_PAGE, 1, GRAM_PAGE, f); fclose(f); }
+}
+static void gram_scan_next(void)
+{
+    if (!gram_scan_list || fscanf(gram_scan_list, "%u %u", &gram_scan_next_field, &gram_scan_next_page) != 2) gram_scan_next_field = 0xFFFFFFFFu;
+}
+static void gram_scan_field(unsigned field, const unsigned char *img)
+{
+    char fn[1200];
+    if (gram_scan_state < 0) {
+        const char *d = getenv("GRAM_SCAN"), *side = getenv("GRAM_SCAN_SIDE");
+        gram_scan_state = 0;
+        if (!d || !*d || !side) return;
+        snprintf(gram_scan_dir, sizeof gram_scan_dir, "%s", d);
+        if (!strcmp(side, "base")) {
+            snprintf(fn, sizeof fn, "%s/onsets.txt", d);
+            if ((gram_scan_list = fopen(fn, "r"))) { gram_scan_replay = 1; gram_scan_next(); }
+            else { snprintf(fn, sizeof fn, "%s/base.pages", d); gram_scan_out = fopen(fn, "wb"); }
+        } else {
+            snprintf(fn, sizeof fn, "%s/base.pages", d);
+            gram_scan_ref = fopen(fn, "rb");
+            snprintf(fn, sizeof fn, "%s/onsets.txt", d);
+            gram_scan_list = gram_scan_ref ? fopen(fn, "w") : NULL;
+        }
+        gram_scan_state = 1;
+    }
+    if (!gram_scan_state) return;
+    if (gram_scan_replay) {
+        while (gram_scan_next_field != 0xFFFFFFFFu && gram_scan_next_field <= field) {
+            if (gram_scan_next_field == field) gram_scan_write_page("base", field, gram_scan_next_page, img);
+            gram_scan_next();
+        }
+        return;
+    }
+    if (gram_scan_out) {
+        unsigned long long h[GRAM_PAGES];
+        for (unsigned p = 0; p < GRAM_PAGES; p++) h[p] = gram_page_hash(img + (size_t)p * GRAM_PAGE);
+        fwrite(&field, 4, 1, gram_scan_out); fwrite(h, 8, GRAM_PAGES, gram_scan_out); fflush(gram_scan_out);
+        return;
+    }
+    if (gram_scan_ref && gram_scan_list) {
+        unsigned rf;
+        unsigned long long h[GRAM_PAGES];
+        if (fread(&rf, 4, 1, gram_scan_ref) != 1 || fread(h, 8, GRAM_PAGES, gram_scan_ref) != GRAM_PAGES || rf != field) { fclose(gram_scan_ref); gram_scan_ref = NULL; return; }
+        for (unsigned p = 0; p < GRAM_PAGES; p++) {
+            int differs = gram_page_hash(img + (size_t)p * GRAM_PAGE) != h[p];
+            if (differs && !gram_scan_was[p] && gram_scan_count[p] < 3 && gram_scan_total < 6000) {
+                gram_scan_write_page("head", field, p, img);
+                fprintf(gram_scan_list, "%u %u\n", field, p); fflush(gram_scan_list);
+                gram_scan_count[p]++; gram_scan_total++;
+            }
+            gram_scan_was[p] = (unsigned char)differs;
+        }
+    }
+}
 #endif
