@@ -19,6 +19,7 @@
 #include "native/nat_locks.h"
 #include "native/nat_list.h"
 #include "save/pak_note_cb.h"
+#include "save/pak_note_image.h"
 #include "save/pak_pfs.h"
 void pp_pak_lock(void);
 s32 pp_pak_err_map(s32 error);
@@ -103,11 +104,6 @@ static PakDialog pak_error_dialog(PakState *p, OSPfs *pfs, s32 port, CallbackFla
     pak.error_port = -1;
     lock_take();
     return PAK_DIALOG_RETRY;
-}
-
-static u8 image_byte(u32 a)
-{
-    return (u8)(nat_peek_u32(a & ~3u) >> (24 - 8 * (a & 3u)));
 }
 
 void pp_pak_poll(s32 unused, s32 quiet)
@@ -226,17 +222,17 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     break;
                 }
                 for (h = pak_note_lists[port].head; h != NULL; h = h->note->next) {
-                    const PakNote *note = h->note;
+                    PakNote *note = h->note;
                     int dirty = 0;
 
                     if (note->image_handle != NULL) {
                         /* the dirty bitmap of the file entry follows the payload of the note image */
-                        u32 bitmap = nat_map_n64(note->image_handle->payload) + note->length;
+                        const u8 *bitmap = pak_note_dirty_bitmap(note);
                         u32 count = NAT_AT(NAT_AT(paks, note->port).file_bitmap, note->file);
                         u32 k;
 
                         for (k = 0; k < count && !dirty; k++) {
-                            dirty = image_byte(bitmap + k) != 0;
+                            dirty = bitmap[k] != 0;
                         }
                     }
                     if (dirty) {
