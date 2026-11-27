@@ -1,23 +1,17 @@
 /*
- * nat_track_u6.h -- typed views of loaded track data that round 2 task U6 reads, and the thunk gathers for them.
- *
- * Like nat_track_b6.h: the model has no members for the loader-owned arrays below (scene_boxes is a u32 word that holds the N64
- * address of a loaded resource), so a converted function takes them as typed pointers and the registry thunk gathers them from
- * the state (explicit big-endian decode). Game code never uses the gather helpers; the native loaders hand the arrays out typed
- * at the switch.
+ * nat_track_u6.h -- the road box chain of the loaded venue (scene_boxes: the ModelNode records of the box resource, chained by `sibling`) as the
+ * venue spawn code walks it, and the crossing-index slots of a checkpoint.
  */
 #ifndef NAT_TRACK_U6_H
 #define NAT_TRACK_U6_H
 #include <stdlib.h>
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk_b6.h"
 
-/* one road box of the chain at scene_boxes (104 bytes in the resource): origin +52, next index +68, minimum +80, maximum +92 */
+/* one road box of the chain at scene_boxes (a ModelNode record: name, origin `pos`, next box `sibling`, minimum, maximum) */
 typedef struct SceneBoxV SceneBoxV;
 struct SceneBoxV {
-    const char *name;          /* the box record's own bytes: the argument of the scene lookup by name */
+    const char *name;          /* the box record's own name bytes: the argument of the scene lookup by name */
     f32 origin[3];
     SceneBoxV *next;           /* NULL: end of the chain */
     f32 minimum[3];
@@ -27,30 +21,30 @@ struct SceneBoxV {
 /* the chain starting at scene_boxes, as a linked list of at most `limit` boxes (a longer chain is cut: a cycle in the data) */
 static inline SceneBoxV *nt_scene_boxes_gather(u32 limit)
 {
-    u32 base = scene_boxes;
+    const ModelNode *boxes = scene_boxes;
     SceneBoxV *head = NULL, *tail = NULL;
     s32 idx = 0;
     u32 n;
 
-    if (base == 0)
+    if (boxes == NULL)
         return NULL;
     for (n = 0; n < limit && idx >= 0; n++) {
-        u32 a = base + 104u * (u32)idx;
+        const ModelNode *m = &boxes[idx];
         SceneBoxV *b = (SceneBoxV *)calloc(1, sizeof *b);
         s32 k;
 
-        b->name = (const char *)nat_map_host(a);
+        b->name = (const char *)m->name;
         for (k = 0; k < 3; k++) {
-            b->origin[k] = nt_get_f32(a + 52 + 4u * (u32)k);
-            b->minimum[k] = nt_get_f32(a + 80 + 4u * (u32)k);
-            b->maximum[k] = nt_get_f32(a + 92 + 4u * (u32)k);
+            b->origin[k] = m->pos[k];
+            b->minimum[k] = m->minimum[k];
+            b->maximum[k] = m->maximum[k];
         }
         if (tail)
             tail->next = b;
         else
             head = b;
         tail = b;
-        idx = nt_get_s16(a + 68);
+        idx = m->sibling;
     }
     return head;
 }

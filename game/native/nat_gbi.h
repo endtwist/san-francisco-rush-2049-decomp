@@ -67,6 +67,17 @@ static inline void *gfx_object_at(u32 word)
     return nat_map_host(word);
 }
 
+/* the `n` bytes a command word names (a loaded display list, a vertex block, a palette): big-endian bytes in place, read and written directly; NULL for 0
+ * (nat_res_typed.c) */
+u8 *gfx_bytes_at(u32 word, u32 n);
+
+/* The physical address the RSP and RDP read an object at (osVirtualToPhysical of its address word): what a task record and the frame buffer
+ * registers hold. NULL gives 0xFFFFFFFF, the value osVirtualToPhysical gives for an address outside the console memory. */
+static inline u32 gfx_physical(const void *p)
+{
+    return p != NULL ? gfx_address_of(p) & 0x1FFFFFFFu : 0xFFFFFFFFu;
+}
+
 /* append one command whose second word is the address of an object (NULL: 0) */
 static inline void gfx_emit_ptr(GfxCmd **cursor, u32 w0, const void *target)
 {
