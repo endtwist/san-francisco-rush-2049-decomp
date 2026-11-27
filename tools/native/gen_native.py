@@ -1077,7 +1077,8 @@ def load_presentation():
         elif k == 'bssclear':
             PRES['bssclear'].append((f[1], int(f[2], 0), int(f[3], 0), cc))
         elif k == 'text':
-            PRES['text'].append((f[1], f[2], ' '.join(f[3:]) if len(f) > 3 else '', cc))
+            g = raw.split()          # the anchor may hold a `#` (an #include line): read without the comment strip
+            PRES['text'].append((g[1], g[2], ' '.join(g[3:]) if len(g) > 3 else '', cc))
 
 
 def load_spec(names):
