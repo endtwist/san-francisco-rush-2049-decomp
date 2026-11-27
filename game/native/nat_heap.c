@@ -100,6 +100,27 @@ static void *record_add(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, u32 by
     return host;
 }
 
+void nat_heap_adopt(Heap *h)
+{
+    for (unsigned i = 0; i < nheaps; i++) {
+        if (heaps[i] == h) return;
+        if (heaps[i]->origin == h->origin) {   /* an import replaces the heap of that origin */
+            records_end(heaps[i], 0, nat_heap_end_pos(heaps[i]));
+            heaps[i] = h;
+            return;
+        }
+    }
+    if (nheaps == HEAPS_MAX) pp_fault("nat_heap_adopt: too many heaps", h->origin);
+    heaps[nheaps++] = h;
+}
+
+void nat_heap_adopt_record(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, void *host)
+{
+    void *made = record_add(h, pos, sid, count, stride, count * stride);
+    free(made);
+    records[nrecords - 1].host = host;
+}
+
 /* the record list entry whose host records hold p, and the original's offset of the member p names in it */
 static NatHeapRecord *record_holding(const void *p, u32 *n64_off)
 {
