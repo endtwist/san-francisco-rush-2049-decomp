@@ -444,20 +444,20 @@ ptrfield seq_80043EB0_t 0 SequenceNode
 struct SequenceRequest 40
   identifier       0  u32
   duration         4  u16
-  pad06            6  u16
+  _pad_0x6            6  u16
   next_identifier  8  u32
   next_duration    12 u16
-  pad0E            14 u16
+  _pad_0xE            14 u16
   stream           16 ptr
   group            20 u16
   program          22 u16
   channel          24 u8
-  pad19            25 u8[3]
+  _pad_0x19            25 u8[3]
   first            28 u32
   second           32 u32
   value            36 u16
   flags            38 u8
-  pad27            39 u8
+  _pad_0x27            39 u8
 struct SequenceContext 4088
   identifier     0      u32
 #   (r2-U3) the program banks and the program maps of the context (seq_program_map_build, seq_program_change): bank_a / bank_b point at 8-byte
@@ -554,7 +554,7 @@ struct VoiceState 416
   panning                56    u32
   sweep_value                  64    u32[2]
   sample_pitch                  92    u32
-  sample_data58            88    u32
+  sample_data              88    u32
   sweep_reload            72    u8[2]
   channel        74  u8
   set            75  u8
@@ -2936,7 +2936,7 @@ root menu_fade 0x803B99C0 MenuFade 1 fixed
 #   the texture / format names of the main menu (frontend overlay rodata from 0x803B8CD8, each name runs to the next)
 struct MenuNames 104
   fmt_flat     0  u8[4]
-  fmt_3d       4  u8[4]
+  fmt_projected 4  u8[4]
   scenery_0    8  u8[16]
   scenery_1    24 u8[4]
   scenery_2    28 u8[4]

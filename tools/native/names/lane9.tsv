@@ -1,0 +1,22 @@
+# tools/native/names/lane9.tsv -- names the merge-5/6 lanes wrote into the generated model files by hand (types.h, native_layout.c, native_layout.tsv)
+# after the last regeneration; gen-reconcile made them inputs, so the generator gives them. Same columns as lane*.tsv.
+old_name	new_name	kind	evidence	source
+Car.flagB	wings_held	field	the wings button held this frame (the name types.h has: a lane renamed it in the generated files)	code
+Car.flagA	reset_pressed	field	the reset button pressed this frame (the name types.h has: a lane renamed it in the generated files)	code
+EventNode.flag14	stop	field	the stop flag of the event node (the name types.h has: a lane renamed it in the generated files)	code
+EventNode.flag24	next_index	field	the index of the next event (the name types.h has: a lane renamed it in the generated files)	code
+PlayerRec.btn732	btn_reset	field	the reset button mask (the name types.h has: a lane renamed it in the generated files)	code
+PlayerRec.btn731	btn_wings	field	the wings button mask (the name types.h has: a lane renamed it in the generated files)	code
+SeqData.optional08	option_word	field	the option word of a sequence command (the name types.h has: a lane renamed it in the generated files)	code
+pool_0354C4	inflate_pool_base	root	the base of the boot decoder's pool (the name types.h has: a lane renamed it in the generated files)	code
+ticks_04BE90	synth_frame_ticks	root	the synth's frame tick count (the name types.h has: a lane renamed it in the generated files)	code
+snd_1148CC	results_loop_blit	root	the blit of the results screen's sound loop (the name types.h has: a lane renamed it in the generated files)	code
+cursor_116D9C	options_cursor	root	the cursor of the options menu (the name types.h has: a lane renamed it in the generated files)	code
+far_124174	route_search_start_distance	root	the distance the route search starts from (the name types.h has: a lane renamed it in the generated files)	code
+far_124190	respawn_far_distance	root	the far distance of the respawn search (the name types.h has: a lane renamed it in the generated files)	code
+scale_3B64E8	records_scale	root	the scale of the records screen (the name types.h has: a lane renamed it in the generated files)	code
+done_3B6528	records_entered	root	set when the records screen was entered (the name types.h has: a lane renamed it in the generated files)	code
+setup_3BA7D0	records_setup_done	root	set when the records screen is set up (the name types.h has: a lane renamed it in the generated files)	code
+snap_3BA7D4	records_snap	root	the records screen's snap word (the name types.h has: a lane renamed it in the generated files)	code
+page_3BA804	records_page	root	the page of the records screen (the name types.h has: a lane renamed it in the generated files)	code
+conf_3BA80C	records_confirm	root	the confirm flag of the records screen (the name types.h has: a lane renamed it in the generated files)	code
