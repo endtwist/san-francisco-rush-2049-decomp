@@ -17,7 +17,6 @@
 void pak_note_image_drop(PakNote *note);   /* save/pak_note_image_free.c */
 s32 pp_pak_err_map(s32 error);
 
-extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_error_hook.error_callback) on typed flags */
 extern void pp_ghost_entries_drop(PakNoteHandle *note);   /* save/ghost_entries_drop.c: the only target of PakNote.func (nat_dispatch.h NAT_PAK_NOTE_TARGETS) */
 
 void pak_note_delete(PakNoteHandle *node);
@@ -49,7 +48,7 @@ void pak_note_delete(PakNoteHandle *node)
         ctl->status = (u32)pp_pak_err_map(result);
         nat_pak_lock_release();
         pak.error_port = (s8)port;
-        pak_error_box_show(port, (s32)ctl->status, &retry, &quit, PAK_ERROR_POLL_IS_DISABLED);
+        pak_error_box_show(port, (s32)ctl->status, &retry, &quit, pak_error_poll_is_disabled);
         pak.error_port = -1;
         for (cur = NAT_AT(pak_note_lists, port).head; cur != NULL; cur = cur->note->next) {
             if (node == cur) {

@@ -13,12 +13,12 @@
  * ROM: 0x800A1F18 (652 bytes)
  */
 #include "native/nat_host.h"
+#include "save/pak_note_cb.h"
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "save/pak_pfs.h"
 s32 pp_pak_err_map(s32 error);
 
-extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_error_hook.error_callback) on typed flags */
 
 s32 pak_note_flush(PakNoteHandle *h, s32 mode);
 s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off, u32 *ptr);
@@ -84,7 +84,7 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
                 }
                 nat_si_lock_give();
                 pak.error_port = (s8)port;
-                pak_error_box_show(port, (s32)pk->status, &retry, &quit, 0);
+                pak_error_box_show(port, (s32)pk->status, &retry, &quit, NULL);
                 pak.error_port = -1;
                 pak_lock_take();
                 if (retry != 0) {

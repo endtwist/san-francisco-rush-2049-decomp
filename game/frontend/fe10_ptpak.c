@@ -71,7 +71,6 @@ Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits)
 void RemoveBlit(Blit *blit);
 void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromptPollFn poll);
 void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c */
 s8 pp_pak_enabled_get(s32 port);
 u32 pp_pak_free_pages(s32 port);
 s32 pp_pak_free_notes_count(s32 i);
@@ -895,7 +894,7 @@ static void pak_report(s32 port, PakState *r, u32 pages, int disabled_poll, s8 *
 {
     (void)pages;
     pak.error_port = (s8)port;
-    pak_error_box_show(port, (s32)r->status, retry, abort_flag, disabled_poll ? PAK_ERROR_POLL_IS_DISABLED : 0);
+    pak_error_box_show(port, (s32)r->status, retry, abort_flag, disabled_poll ? pak_error_poll_is_disabled : NULL);
     pak.error_port = (s8)0xFF;
 }
 

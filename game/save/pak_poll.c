@@ -30,7 +30,6 @@ void pp_pak_state_reset(u8 port);
 
 NAT_LIST_CHECK(pak_note_free_list_t, head, tail);
 
-extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_error_hook.error_callback) on typed flags */
 
 void pp_pak_poll(s32 unused, s32 quiet);
 
@@ -49,10 +48,10 @@ typedef struct CallbackFlags {
 } CallbackFlags;
 
 /* Calls the error callback (pak_error_hook.error_callback, pak_error_box) for a port. The caller clears pak.error_port again. */
-static void error_report(s32 port, s32 code, CallbackFlags *flags, u32 last)
+static void error_report(s32 port, s32 code, CallbackFlags *flags, PakErrorPollFn poll)
 {
     pak.error_port = (s8)port;
-    pak_error_box_show(port, code, &flags->ignore, &flags->repair, last);
+    pak_error_box_show(port, code, &flags->ignore, &flags->repair, poll);
 }
 
 /* What the player's answers to the "pak not usable" box leave the poll to do for a port. */
@@ -68,7 +67,7 @@ static PakDialog pak_error_dialog(PakState *p, OSPfs *pfs, s32 port, CallbackFla
 {
     nat_pak_lock_release();
     for (;;) {
-        error_report(port, 10, callback, PAK_ERROR_POLL_IS_DISABLED);
+        error_report(port, 10, callback, pak_error_poll_is_disabled);
         pak.error_port = -1;
         if (p->enabled == 0) {
             lock_take();
@@ -83,11 +82,11 @@ static PakDialog pak_error_dialog(PakState *p, OSPfs *pfs, s32 port, CallbackFla
             }
             if (osPfsRepairId(pfs) == 0) {
                 nat_pak_lock_release();
-                error_report(port, 13, callback, 0);
+                error_report(port, 13, callback, NULL);
                 break;
             }
             nat_pak_lock_release();
-            error_report(port, 12, callback, 0);
+            error_report(port, 12, callback, NULL);
             pak.error_port = -1;
             continue;
         }
@@ -98,7 +97,7 @@ static PakDialog pak_error_dialog(PakState *p, OSPfs *pfs, s32 port, CallbackFla
             *has_pak = 0;
             return PAK_DIALOG_LEAVE;
         }
-        error_report(port, 11, callback, 0);
+        error_report(port, 11, callback, NULL);
         break;
     }
     pak.error_port = -1;
