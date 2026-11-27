@@ -74,6 +74,29 @@ void *heap_payload_align(void *payload, u32 add, u32 mask);
 u32 heap_payload_origin(const void *p);
 /* the payload of the overlay region block (0x8038A400, 0x30F80 bytes in the original) for heap_alloc_at / heap_free */
 void *overlay_region(void);
+/* ---- the heap arena
+ * A heap is an arena: its bytes [origin, end) of the original's memory are one host byte array (Heap.arena, big-endian as the original holds
+ * them) and a block is named by its position, the offset of its 32-byte header from the heap's origin (Block.pos). The allocator works on
+ * positions in the original's first-fit order with the original's sizes, so every block lands where the original's does; its header bytes are
+ * written into the arena too, so a read that runs past a payload into the next header sees what the original's does. A payload is arena bytes:
+ * never cleared, so a new allocation sees the bytes the place held, and a pointer into a freed payload keeps naming those bytes. Typed records
+ * over a payload (nat_heap_alloc_records, nat_heap_block_record, NAT_RECORD_REUSE) are host records of the block, made from its bytes and ended
+ * by the payload release. The original's address of a place is a value only (heap_payload_origin): origin + position. No production code
+ * names a heap place by an address. */
+Heap *nat_heap_create(u32 origin, u32 end_origin);                       /* the arena of a heap whose header the original keeps at `origin` (heap_system_init's constants): header record + arena; heap_init fills the members */
+u32 nat_heap_block_pos(const Block *b);                                  /* the block's position: its header offset from the heap's origin */
+Heap *nat_heap_of_block(const Block *b);                                 /* the heap the block belongs to */
+/* a block header at position pos of heap h with those members (heap_block_new, the header heap_compact / heap_block_relocate / heap_alloc_at write) */
+Block *nat_heap_block_new(Heap *h, u32 pos, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);
+void nat_heap_block_drop(Block *b);                                      /* a header that a merge or a header written over it ends (its bytes become payload bytes) */
+void nat_heap_block_sync(Block *b);                                      /* write the header members into the arena bytes (after a member store) */
+u8 *nat_heap_place(Heap *h, u32 pos);                                    /* the arena byte at position pos */
+u32 nat_heap_pos_of(const Heap *h, const void *p);                       /* the position of an arena byte (a payload or header place) */
+Block *nat_heap_block_holding(Heap *h, const void *p);                   /* the block whose header or payload holds the arena byte p (NULL: none) */
+u32 nat_heap_end_pos(const Heap *h);                                     /* the arena's size: end - origin */
+/* the place a pointer into a payload names after the payload is freed: the same arena bytes (records over the block end, their bytes stay) */
+void *nat_heap_stale_place(const void *p);
+
 /* nat_foreign_add by the payload a foreign array lies over (hw_dma_init: pi_requests over its request block) */
 void nat_foreign_add_payload(void *payload, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what);
 #endif
