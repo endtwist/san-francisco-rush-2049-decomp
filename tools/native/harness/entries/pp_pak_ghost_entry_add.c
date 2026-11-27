@@ -14,7 +14,7 @@ static PPRet dc_thunk_pp_pak_ghost_entry_add(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
     /* the harness state keeps the list head as a plain word of the image: make it the cell it names (the cells and the records are roots) */
-    ghost_refs_a.first = (GhostRefA *)nat_map_host(nat_peek_u32(0x8012E6E0u));
+    ghost_refs_a.first = (ProfileRef *)nat_map_host(nat_peek_u32(0x8012E6E0u));
     r.i = nat_map_n64(pp_pak_ghost_entry_add((PakNoteHandle *)nat_ptr(a[0].v.i)));
     return r;
 }
