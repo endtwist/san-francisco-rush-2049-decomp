@@ -29,7 +29,7 @@ cc_q() {
 run() { if [ -n "$BUILD_ONLY" ]; then echo "   built (BUILD_ONLY): $1"; else "$@"; fi; }
 G=$ROOT/game
 CF="-std=gnu11 -O1 -g -fsanitize=address,undefined -fwrapv -I$G/runtime -I$G/core -I$G"
-NAT="$G/native/native_layout.c $G/native/native_ser.c $ROOT/tools/native/harness/nat_live_view.c $HERE/live_view_stub.c"   # the live view (stack cells, scratch import) left native_ser.c for the harness (model-b f7a356d58)
+NAT="$G/native/native_layout.c $G/native/native_ser.c"
 NOCORE="$HERE/mem_ops_stub.c $HERE/callbacks_stub.c"   # native_ser.c needs gc_mem_ops, which only core/core.c defines: the tests that do not link core.c take the stub
 LIVE="$HERE/harness/nat_live_view.c $HERE/live_view_stub.c"   # the live memory view (cells, scratch import) is harness code since the production split
 M=$G/memory
