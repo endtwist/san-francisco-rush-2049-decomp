@@ -20,3 +20,6 @@ setup_3BA7D0	records_setup_done	root	set when the records screen is set up (the 
 snap_3BA7D4	records_snap	root	the records screen's snap word (the name types.h has: a lane renamed it in the generated files)	code
 page_3BA804	records_page	root	the page of the records screen (the name types.h has: a lane renamed it in the generated files)	code
 conf_3BA80C	records_confirm	root	the confirm flag of the records screen (the name types.h has: a lane renamed it in the generated files)	code
+PlaygameState.scene_node_id_386	ply_scene_node_id_a	field	the scene node id of the player's model (the name types.h has: a lane renamed it in the generated files)	code
+PlaygameState.scene_node_id_546	ply_scene_node_id_b	field	the scene node id of the player's model (the name types.h has: a lane renamed it in the generated files)	code
+PlaygameState.scene_node_id_986	ply_scene_node_id_c	field	the scene node id of the player's model (the name types.h has: a lane renamed it in the generated files)	code

@@ -1489,8 +1489,9 @@ ptrfield snd_voices_t 0 heap_800A4CB8_384   # snd_voices.table 0x80144C48: 12593
 ptrfield level_t 80 heap_80097798_17056   # level.placement_keys 0x801497C0: 242606/281381 of the observed bases in heap_80097798_17056 (trace)
 # 0x801407F4 (stunt_rules.route_pts): the pointee has no native struct (heap_80097798_4896: the sessions' accesses through the word name no
 # member); the block is the route point list, 4896 bytes. Round 4 (U3, cars/respawn_node_select.c): typed as its 816 points of 6 bytes
-struct RoutePtsBlock 4896
-  pts 0 RoadPoint[816:6]
+#   (G8, 1039f809c: sized for 2048 route points, the side path lists follow the main path in one block)
+struct RoutePtsBlock 12288
+  pts 0 RoadPoint[2048:6]
 ptrglobal route_pts RoutePtsBlock
 # 0x801526F0: the word right after the four chase_cam[] floats (0x801526E0..0x801526EF; the state map's array of 6 had grown over it): the
 # pointee is the 351456-byte heap block (heap_80097798_351456) that took all the observed bases
@@ -2861,7 +2862,7 @@ struct FogColor 3
   g 1 u8
   b 2 u8
 extend battle_state
-  fog 4 FogColor[19:3]
+  fog 4 FogColor[19:3] ;;   /* the venue light colours 0..18, then the colours of the venue light cheat 19..26 (old_trans_flag 0x13 + 0..7) */
 # ---- round 5, lane r5-U2-ghost-slots (results_screen_mode_set).
 #   the box rectangles of the post-race screens: for a player count n (1..4) the four records of 48 bytes from 0x801148E8 + (n - 1) * 48, one box per
 #   human player (results_screen_mode_set places the per-player boxes with them: x, y, width, height; unlocks_msg_draw centres its text on centre_x / centre_y)
@@ -5114,3 +5115,28 @@ addmember hw_t task_data_size 0x324 u32 | src=audio sched | w=6 | at=240
 addmember hw_t task_yield_data_ptr 0x328 u32 | src=audio sched | w=6 | at=244
 addmember hw_t task_yield_data_size 0x32C u32 | src=audio sched | w=6 | at=248
 memberattr Blit user_word | alt=UiBox * box ;;   /* a timer (AnimateFlag), or the box of the first blit of a UiBox (ui_box_create) */
+#   the twelve 64-byte records of the audio page (rows 8..11 at 0x801104B4..0x801105B4: the selector is record 8), bca5e8568
+rootattr audio_options_row_data | count=12
+rootattr audio_options_hi | drop
+delmember audio_options_t rows_8_node
+delmember audio_options_t selector_angle
+delmember audio_options_t selector_mat
+delmember audio_options_t selector_x
+delmember audio_options_t selector_y
+delmember audio_options_t selector_z
+delmember audio_options_t rows_9_node
+delmember audio_options_t rows_9_pos_pos
+delmember audio_options_t rows_10_pos_pos
+delmember audio_options_t rows_11_node
+delmember audio_options_t rows_11_pos_pos
+delmember audio_options_hi_t _pad_0x4C
+delmember audio_options_hi_t _pad_0x8C
+delmember audio_options_hi_t _pad_0xCC
+addmember audio_options_hi_t rows_9_mat_rest 0x4C f32[8] | src=access trace | w=0
+addmember audio_options_hi_t rows_10_mat_rest 0x8C f32[8] | src=access trace | w=0
+addmember audio_options_hi_t rows_11_mat_rest 0xCC f32[8] | src=access trace | w=0
+#   battle_state.fog: 27 venue light colours (19 + the 8 of the venue light cheat), over the three single-byte roots of the first cheat colour
+memberattr battle_state_t fog | count=27
+rootattr state_fog_red | drop
+rootattr state_fog_green | drop
+rootattr state_fog_blue | drop

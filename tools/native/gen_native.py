@@ -1007,6 +1007,7 @@ ROOT_ATTRS = {}      # root name (the state-map name or the final C name) -> (at
                     # attributes of global / root / array lines. src= w= (the source and weight columns of its native_layout.tsv row), kind=K (the
                     # kind of a scalar root: ptr for an address word), ctype=TYPE (the C pointee of a ptr root), fn=FNTYPE (a function-pointer
                     # root), late (declared and defined after the others), macro=PTR_ROOT|TEXT_ROOT (its nat_roots row as that macro)
+RAW_DROP = []        # `rawdrop LO HI`: N64 bytes [LO, HI) that leave the untyped runs (a lane removed them: no native code reads them)
 KEEP_STRUCT = {}     # `keepstruct BLOCK [SIZE]`: a placeholder block of one member stays a struct (of N64 size SIZE) instead of a plain root
 STRUCT_ATTRS = []    # `structattr` lines: a Struct holding the attributes and the @c / @assert / native lines for the struct of that final name
 MEMBER_EDITS = []    # `addmember STRUCT NAME OFF KIND [TARGET] | ... ;;TEXT` / `delmember STRUCT NAME`: members added to / removed from a final struct
@@ -1127,6 +1128,9 @@ def load_spec(names):
             continue
         if f[0] == 'ptrglobal':
             PTR_ROOT_T[f[1]] = f[2]
+            continue
+        if f[0] == 'rawdrop':
+            RAW_DROP.append((int(f[1], 0), int(f[2], 0)))
             continue
         if f[0] == 'keepstruct':
             KEEP_STRUCT[f[1]] = int(f[2], 0) if len(f) > 2 else 0
@@ -3397,10 +3401,15 @@ def prune_placeholders(M):
 def apply_root_attrs(M):
     """`rootattr` kinds and pointees, on the final names: kind=K (a scalar root's kind), ptr=TARGET (a pointer root's pointee, as ptrglobal), fn=FNTYPE"""
     typed = {st.name: st for st in M.structs}
+    # drop (a root another root's elements replaced: its bytes are theirs) and count=N (the element count a lane gave it)
+    M.live_roots = [r for r in M.live_roots if getattr(r, 'raw', False) or 'drop' not in root_attrs(r)[0]]
     for r in M.live_roots:
         if getattr(r, 'raw', False):
             continue
         at = root_attrs(r)[0]
+        if 'count' in at:
+            r.count = int(at['count'], 0)
+            r.array = r.count > 1 or r.array
         if 'kind' in at:
             r.ctype = at['kind']
         if 'fn' in at:
@@ -3408,6 +3417,48 @@ def apply_root_attrs(M):
         if 'ptr' in at:
             r.ctype = 'ptr'
             resolve_ptr(r, at['ptr'], typed)
+
+
+def recut_raws(M):
+    """after the spec's root edits (rootattr count / drop, addmember): the untyped runs lose the bytes a root now holds and the bytes of the spec's
+    `rawdrop LO HI` lines (runs a lane removed: no native code reads them)"""
+    cut = bytearray(0x800000)
+    for r in M.live_roots:
+        if getattr(r, 'raw', False):
+            continue
+        if r.struct is None:
+            base, es, w = root_elems(r)
+            for k in range(r.count):
+                a = (base + k * es) & 0x7FFFFF
+                cut[a:a + w] = b'\x01' * w
+        else:
+            for e in range(r.count if r.array else 1):
+                eb = r.base + e * (r.stride if r.array else 0)
+                for m in r.struct.members:
+                    for a, b in member_intervals(m):
+                        pa = (eb + a) & 0x7FFFFF
+                        cut[pa:pa + (b - a)] = b'\x01' * (b - a)
+    for lo, hi in RAW_DROP:
+        cut[lo & 0x7FFFFF:hi & 0x7FFFFF] = b'\x01' * (hi - lo)
+    out = []
+    for r in M.live_roots:
+        if not getattr(r, 'raw', False):
+            out.append(r)
+            continue
+        lo = r.base & 0x7FFFFF
+        for mt in re.finditer(rb'\x00+', bytes(cut[lo:lo + r.count])):
+            a, b = mt.span()
+            if a == 0 and b == r.count:
+                out.append(r)
+                continue
+            x = Root('raw_%08X' % (r.base + a))
+            x.__dict__.update({k: v for k, v in r.__dict__.items() if k not in ('name', 'cname', 'cname_want')})
+            x.base, x.count = r.base + a, b - a
+            x.name = x.cname = x.cname_want = 'raw_%08X' % x.base
+            out.append(x)
+    M.live_roots = sorted(out, key=lambda r: (r.base, r.name))
+    raws = [r for r in M.live_roots if getattr(r, 'raw', False)]
+    M.report['raw_runs'] = (len(raws), sum(r.count for r in raws))
 
 
 def late_last(M):
@@ -3467,6 +3518,9 @@ def apply_member_attrs(M):
             m.ctype = at['kind']
         if 'name' in at:
             m.name = at['name']
+        if 'count' in at:
+            m.count = int(at['count'], 0)
+            st.n64_size = max(st.n64_size, max(member_intervals(m))[1])
         layout_struct(st, M.names)
 
 
@@ -3505,6 +3559,7 @@ def main():
     late_last(M)
     apply_member_attrs(M)
     apply_root_attrs(M)
+    recut_raws(M)
     ok = True
     for path, text in ((OUT_H, emit_header(M)), (OUT_C, emit_layout_c(M)), (OUT_T, emit_tsv(M)), (OUT_R, emit_raw(M)), (OUT_M, emit_report(M)), (OUT_CB, emit_callbacks_c()), (OUT_CBH, emit_callbacks_c(True)), (APPLIED, emit_applied(M))):
         if args.out:
