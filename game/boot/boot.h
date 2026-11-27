@@ -99,8 +99,6 @@ int  boot_os_spin_in_field(void);
  * playing at COUNT now plays (dflt = the host's hardware model); NULL otherwise */
 extern u64 (*boot_os_ai_len_hook)(u32 len, u64 now, u64 dflt);
 int  boot_os_thread_count(void);
-u32  boot_os_stack_high_water(void); /* deepest thread shadow-stack use (bytes) */
-u32  boot_os_stack_slice(void);      /* per-thread shadow-stack slice (bytes) */
 const char *boot_os_current_name(void);
 #include <stdio.h>
 void boot_os_dump(FILE *f);         /* every thread: state, the queue it waits on */

@@ -9,9 +9,8 @@
  * osDestroyThread, a message that wakes a higher-priority thread, or a hardware event for a waiting higher-priority thread.
  * Priorities and FIFO order among equals are libultra's, so the game runs deterministically with the N64's scheduling.
  *
- * What this file keeps: the shadow stack of every thread (the emulated runtime's frame pointers, saved and restored at every
- * switch through the platform's thread hooks; the stacks are slices of the 256 KB scratch region), the PIF (the SI transfer of
- * the controller block: the joybus commands and the accessories of boot_pak.c), and boot_run, which hands the BootConfig hooks of
+ * What this file keeps: the PIF (the SI transfer of the controller block: the joybus commands and the accessories of boot_pak.c),
+ * and boot_run, which hands the BootConfig hooks of
  * the host program (tools/playable, tools/sbs, the app) to the devices and starts the power-on thread.
  * Hardware time: the CPU is infinitely fast, so time passes only when every thread is waiting or one busy-waits (boot_os_spin).
  * COUNT starts at BOOT_COUNT0 (boot.h), as after the PIF boot, which decides whether osContInit waits for its 500 ms power-on deadline.
@@ -28,74 +27,9 @@
 
 BootStats boot_stats;
 
-/* ---- threads: the shadow stacks ------------------------------------------- */
-#define MAXT 16                       /* the ROM creates 13 (with the MusyX pair) */
-#define STACK_SLICE 0x3C00u            /* 15 KB per thread in the 256 KB scratch; the
-                                          * bottom 8 KB is the power-on context's.
-                                          * boot_os_stack_high_water() reports the
-                                          * deepest use (the runner prints it) */
-#define BOOT_STACK_TOP 0x80802000u     /* the power-on context's: the bottom slice of the scratch */
-#define STACK_REGION_BASE 0x80800000u  /* the shadow stacks' region (pp_scratch[0]) */
-
+/* ---- threads ---------------------------------------------------------------- */
 static OSThread g_boot_thread;         /* the power-on context: priority -1, the code the IPL3 jumps to */
 const OSThread *boot_os_power_on_thread(void) { return &g_boot_thread; }   /* native/nat_kernel_view.h */
-static OSThread *g_threads[MAXT + 1];  /* by slot, for the high-water mark */
-
-typedef struct ThreadRuntime {
-    u32 sp, frame_top, frame_rom_sp;
-} ThreadRuntime;
-static ThreadRuntime g_runtime[MAXT + 1];
-
-static u32 stack_top_of(const OSThread *t)
-{
-    return t == &g_boot_thread ? BOOT_STACK_TOP : PP_STACK_TOP - (u32)(t->slot - 1) * STACK_SLICE;
-}
-
-static void thread_save(OSThread *t)
-{
-    ThreadRuntime *r;
-    if (t->slot < 0 || t->slot > MAXT) return;
-    r = &g_runtime[t->slot];
-    r->sp = pp_sp; r->frame_top = pp_frame_top; r->frame_rom_sp = pp_frame_rom_sp;
-}
-
-static void thread_load(OSThread *t)
-{
-    const ThreadRuntime *r;
-    if (t->slot < 0 || t->slot > MAXT) return;
-    r = &g_runtime[t->slot];
-    pp_sp = r->sp; pp_frame_top = r->frame_top; pp_frame_rom_sp = r->frame_rom_sp;
-}
-
-/* the first run of a thread: an empty shadow stack in its slice */
-static void thread_start(OSThread *t)
-{
-    if (t->slot < 0 || t->slot > MAXT) gc_fatal("boot: too many threads");
-    if (t != &g_boot_thread && PP_STACK_TOP - (u32)t->slot * STACK_SLICE < 0x80802000u) gc_fatal("boot: shadow stack slices exhausted");
-    g_threads[t->slot] = t;
-    pp_sp = stack_top_of(t);
-    pp_frame_top = 0; pp_frame_rom_sp = 0;
-}
-
-/* deepest shadow-stack use of any thread so far (bytes): the scratch starts zeroed, so the lowest non-zero byte of a slice is its
- * high-water mark */
-u32 boot_os_stack_high_water(void)
-{
-    u32 worst = 0;
-    for (int i = 1; i <= MAXT; i++) {
-        u32 top, lo, used;
-        const u8 *slice;
-        if (!g_threads[i]) continue;
-        top = stack_top_of(g_threads[i]);
-        lo = top - STACK_SLICE;
-        slice = pp_scratch + (lo - STACK_REGION_BASE);
-        used = STACK_SLICE - 16;     /* the first words of a slice are the top of the stack of the thread below it (its entry frame), not this thread's use */
-        for (u32 k = 16; k < STACK_SLICE && slice[k] == 0; k++) used--;
-        if (used > worst) worst = used;
-    }
-    return worst;
-}
-u32 boot_os_stack_slice(void) { return STACK_SLICE; }
 
 /* ---- the kernel API the hand ports and the host tools use ------------------ */
 const char *boot_os_current_name(void) { return nat_thread_name(nat_thread_current()); }
@@ -228,9 +162,6 @@ static void audio_hook(void *user, const void *buffer, u32 length)
     if (g_cfg && g_cfg->hooks.audio) g_cfg->hooks.audio(g_cfg->hooks.user, buffer, length);
 }
 
-/* the legacy PI shim of the runtime (runtime/shims/shims.c: pp_shim_osPiStartDma) reads the cartridge through the host core's name for it */
-__attribute__((weak)) int gc_pi_dma_to_rdram(u32 rom, u32 address, u32 size) { return boot_res_pi_read_n64(rom, nat_map_host(address), size); }
-
 /* ---- power on --------------------------------------------------------------- */
 /* the code the IPL3 jumps to (bsp_entry: clear .bss, boot_main) runs as the thread of priority -1 */
 void bsp_entry(void);
@@ -249,7 +180,6 @@ void boot_os_config_set(const BootConfig *cfg)
 
 int boot_run(const BootConfig *cfg)
 {
-    static const NatKernelHooks kernel_hooks = { thread_start, thread_save, thread_load };
     static const NatHwDevices devices = { present_hook, sp_task_hook, cart_read_hook, cart_read_word_hook, bl_timer_interrupt, bl_timers_reset,
                                           stat_hook, NULL };
     static const NatHwHost host = { retrace_hook, audio_hook, NULL };
@@ -262,7 +192,6 @@ int boot_run(const BootConfig *cfg)
     boot_install();
     if (boot_res_power_on() != 0) return -1;
     boot_pak_power_on();                             /* accessories inserted before power-on are no "change" */
-    nat_kernel_set_hooks(&kernel_hooks);
     nat_hw_devices_set(&devices);
     nat_hw_host_set(&host);
     nat_ai_len_hook = ai_len_hook;
