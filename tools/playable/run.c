@@ -589,6 +589,26 @@ static void ua_frame(void)
     gcb_ua_frame();
 }
 
+#ifdef GC_NATIVE
+/* The runner's address view of the running native state (it is a test tool: scripts, RUN_WATCH, the reports read the game's words by their
+ * original addresses). Reads and writes go through the serializer's peek / poke of the native homes; the game runs unattached. */
+static u32 rp_r32(u32 a) { return (a & 3) ? (u32)nat_peek_u32(a & ~3u) << (8 * (a & 3)) | nat_peek_u32((a & ~3u) + 4) >> (32 - 8 * (a & 3)) : nat_peek_u32(a); }
+static u8 rp_r8(u32 a) { return (u8)(nat_peek_u32(a & ~3u) >> (24 - 8 * (a & 3))); }
+static u16 rp_r16(u32 a) { return (u16)(rp_r8(a) << 8 | rp_r8(a + 1)); }
+static void rp_w8(u32 a, u8 v)
+{
+    u32 w = nat_peek_u32(a & ~3u), sh = 24 - 8 * (a & 3);
+    nat_poke_u32(a & ~3u, (w & ~(0xFFu << sh)) | (u32)v << sh);
+}
+static void rp_w16(u32 a, u16 v) { rp_w8(a, (u8)(v >> 8)); rp_w8(a + 1, (u8)v); }
+static void rp_w32(u32 a, u32 v) { if (a & 3) { rp_w16(a, (u16)(v >> 16)); rp_w16(a + 2, (u16)v); } else nat_poke_u32(a, v); }
+static void rp_read(u32 a, void *dst, u32 n) { for (u32 i = 0; i < n; i++) ((u8 *)dst)[i] = rp_r8(a + i); }
+static void rp_write(u32 a, const void *src, u32 n) { for (u32 i = 0; i < n; i++) rp_w8(a + i, ((const u8 *)src)[i]); }
+static void rp_zero(u32 a, u32 n) { for (u32 i = 0; i < n; i++) rp_w8(a + i, 0); }
+static void rp_copy(u32 d, u32 s, u32 n) { for (u32 i = 0; i < n; i++) rp_w8(d + i, rp_r8(s + i)); }
+static const GcMemOps run_peek_ops = { rp_r8, rp_r16, rp_r32, rp_w8, rp_w16, rp_w32, rp_read, rp_write, rp_zero, rp_copy };
+#endif
+
 int main(int argc, char **argv)
 {
     BootConfig cfg; memset(&cfg, 0, sizeof cfg);
@@ -666,6 +686,10 @@ int main(int argc, char **argv)
         extern void (*race_load_spin_hook)(void);
         race_load_spin_hook = boot_os_spin;
     }
+#ifdef GC_NATIVE
+    gc_mem_ops = &run_peek_ops;   /* the runner's reads by address (scripts, RUN_WATCH, reports) read the native state by address
+                                   * (nat_peek_u32 / nat_poke_u32); the game itself runs unattached */
+#endif
     sbs_start();
     if (gcb_ua_on) {   /* after sbs_start (which may install its own game-loop hook): chain it */
         g_ua_prev_frame = boot_game_loop_hook;

@@ -46,7 +46,7 @@ extern void pp_view_record_reset(s16 arg0);                                   /*
 extern void controller_and_player_input_clear(void);                        /* objects/controller_and_player_input_clear.c */
 extern void pp_view_frame_quads_create(void);                                 /* objects/view_frame_quads_create.c */
 extern Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const void *table, s16 nblits);   /* hud/NewMultiBlit.c (table: BlitDescriptor records) */
-extern u32 pp_heap_alloc(Heap *heap, u32 size);                               /* memory/heap_alloc.c */
+extern void *pp_heap_alloc(Heap *heap, u32 size);                             /* memory/heap_alloc.c */
 extern s32 pp_profile_option_get(ProfileRef *owner, u8 selector);             /* save/profile_option_get.c */
 extern void pp_profile_track_set(ProfileRef *handle, s32 selector, u8 value); /* save/profile_track_set.c */
 extern void fe_track_light(s32 snap);                                         /* frontend/fe10_trackframe.c */
@@ -338,20 +338,17 @@ static void venue_blocks_forget(void *payload, u32 size)
 
     for (i = 0; i < VENUE_BLOCKS; i++) {
         if (venue_blocks[i].host != NULL && venue_blocks[i].n64 >= addr && venue_blocks[i].n64 - addr < size) {
-            nat_foreign_remove(venue_blocks[i].host);
             nat_bridge_out_remove(venue_blocks[i].host);
-            free(venue_blocks[i].host);
             venue_blocks[i].host = NULL;
         }
     }
 }
 
-/* a host buffer for the block the game heap handed out at n64, registered at that address until the block is freed; from byte rec_off on it holds
- * records of `kind` (NAT_BRIDGE_OUT_CMDS or NAT_BRIDGE_OUT_VTX) */
-static u8 *block_new(u32 n64, u32 size, u32 rec_off, s32 kind)
+/* the block the game heap handed out (its payload `host`, the original's address n64) as an output block of the frame until it is freed: from byte
+ * rec_off on it holds records of `kind` (NAT_BRIDGE_OUT_CMDS or NAT_BRIDGE_OUT_VTX) */
+static u8 *block_new(u8 *host, u32 n64, u32 size, u32 rec_off, s32 kind)
 {
     static int hook_added;
-    u8 *host = (u8 *)calloc(1, size);
     s32 i;
 
     if (!hook_added) {
@@ -364,20 +361,20 @@ static u8 *block_new(u32 n64, u32 size, u32 rec_off, s32 kind)
         pp_fault("fe_track_venue_models: more live venue blocks than the venues have", n64);
     venue_blocks[i].n64 = n64;
     venue_blocks[i].host = host;
-    nat_foreign_add(n64, size, host, size, 0, 0, "track venue block");
     nat_bridge_out_add(n64, host, size, rec_off, kind);
     return host;
 }
 
-/* a block of `size` bytes (and 7 to align) from the game heap: the block's host buffer, and the buffer at the next 8-byte boundary of its N64 address */
+/* a block of `size` bytes (and 7 to align) from the game heap: the payload, and the place at the next 8-byte boundary of its original address */
 static u8 *heap_block(u32 size, u8 **aligned, s32 kind)
 {
     u32 n64, rec_off;
     u8 *host;
 
-    n64 = pp_heap_alloc(NULL, size + 7);
+    host = (u8 *)pp_heap_alloc(NULL, size + 7);
+    n64 = heap_payload_origin(host);   /* the block's address in the original: the alignment below is of that address */
     rec_off = ((n64 + 7u) & ~7u) - n64;
-    host = block_new(n64, size + 7, rec_off, kind);
+    host = block_new(host, n64, size + 7, rec_off, kind);
     *aligned = host + rec_off;
     return host;
 }

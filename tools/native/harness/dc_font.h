@@ -65,11 +65,11 @@ static inline void dc_font_prepare(void)
             addr = nat_map_n64(text.bank);      /* the font text.bank names (a perturbed variant may name any address) */
         dc_font_count_(addr);
     }
-    addr = nat_font_slot_addr();
+    addr = nat_map_n64(nat_font_slot_block());       /* the case's address of the current font slot's block */
     dc_font_count_(addr);
     /* the other fonts a call selects while it runs (the resource slots 38 + font): their metrics are made from the words of the case when the refresh installs them */
     for (unsigned i = 0; i < sizeof res_slots / sizeof res_slots[0]; i++)
-        if (res_slots[i].type >= 38 && res_slots[i].type <= 52 && res_slots[i].p0C != 0)
-            dc_font_count_(nat_peek_u32(res_slots[i].p0C));
+        if (res_slots[i].type >= 38 && res_slots[i].type <= 52 && res_slots[i].data != NULL)
+            dc_font_count_(nat_map_n64(((HandleSlot *)res_slots[i].data)->payload));
 }
 #endif

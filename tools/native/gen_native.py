@@ -2530,6 +2530,7 @@ def apply_names(M):
         return
     names = M.names
     problems = []
+    stale = []          # rows of the naming tables for a placeholder the model no longer has (the code dropped or renamed it): reported, not fatal
     by_struct = {st.name: st for st in M.structs}
     by_root = {r.cname: r for r in M.live_roots if not getattr(r, 'raw', False)}
     applied = []
@@ -2538,10 +2539,10 @@ def apply_names(M):
         sname, old = key.split('.', 1)
         st = by_struct.get(sname)
         if st is None:
-            problems.append('field %s: no struct %s' % (key, sname))
+            stale.append('field %s: no struct %s' % (key, sname))
             continue
         if not rename_member(st, old, new):
-            problems.append('field %s: no member %s in %s' % (key, old, sname))
+            stale.append('field %s: no member %s in %s' % (key, old, sname))
             continue
         st.mold[new] = old
         applied.append(('field', key, new))
@@ -2562,7 +2563,7 @@ def apply_names(M):
     for old, new in sorted(ren['root'].items()):
         r = by_root.get(old)
         if r is None:
-            problems.append('root %s: no such global' % old)
+            stale.append('root %s: no such global' % old)
             continue
         if id(r) not in merged_roots and r.struct is not None and r.struct.name == old + '_t' and r.struct.name not in trn and (new + '_t') != r.struct.name:
             trn[r.struct.name] = new + '_t'
@@ -2604,6 +2605,8 @@ def apply_names(M):
         for n in ns:
             if n in names.macros and st.mold.get(n):
                 problems.append('struct %s: member %s is a macro name' % (st.name, n))
+    if stale:
+        print('apply_names: %d stale naming rows (no such type, member or global left in the model):\n  %s' % (len(stale), '\n  '.join(stale)))
     if problems:
         raise SystemExit('apply_names:\n  ' + '\n  '.join(problems))
     # types: merge the identical ones, rename the others

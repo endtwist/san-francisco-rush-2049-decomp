@@ -179,7 +179,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
             venue_load.whdr_relocated = 1;
         }
         level.object_tree = (ObjTreeNode *)pp_lookup_with_output(&chunks, KEY_GDAT, &object_tree_chunk_word.value);
-        level.placement_keys = (PlacementKeyBlock *)pp_lookup_with_output(&chunks, KEY_GTLD, &placement_key_count);
+        level.placement_keys = (u32 *)pp_lookup_with_output(&chunks, KEY_GTLD, &placement_key_count);   /* the key words (read by index, venue_placements_spawn.c) */
         venue_load.chunks_looked_up = 1;
     }
     if (venue_load.gdat_requested == 0) {

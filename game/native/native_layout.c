@@ -1467,7 +1467,7 @@ FxPool fx_pool;
 u16 wall_decal_sprite;
 ShieldBubble shield_bubble[4];
 HealthBar health_bar[4];
-StuntIconRing stunt_icon_ring[3];
+StuntIconRing stunt_icon_ring[4];
 HudIcon battle_weapon_icon[4];
 HudIcon battle_status_icon[4];
 CoinIcon battle_team_coin[4];
@@ -63696,7 +63696,7 @@ const NatRoot nat_roots[] = {
     { "wall_decal_sprite", (void *)&wall_decal_sprite, 0x80394F88u, 1, 2, 2, -1, 3, 2 },
     { "shield_bubble", (void *)shield_bubble, 0x80394F90u, 4, 52, sizeof(ShieldBubble), 777, 0, 0 },
     { "health_bar", (void *)health_bar, 0x80395060u, 4, 24, sizeof(HealthBar), 787, 0, 0 },
-    { "stunt_icon_ring", (void *)stunt_icon_ring, 0x803950C0u, 3, 720, sizeof(StuntIconRing), 785, 0, 0 },
+    { "stunt_icon_ring", (void *)stunt_icon_ring, 0x803950C0u, 4, 720, sizeof(StuntIconRing), 785, 0, 0 },
     { "battle_weapon_icon", (void *)battle_weapon_icon, 0x80395C00u, 4, 52, sizeof(HudIcon), 783, 0, 0 },
     { "battle_status_icon", (void *)battle_status_icon, 0x80395CD0u, 4, 52, sizeof(HudIcon), 783, 0, 0 },
     { "battle_team_coin", (void *)battle_team_coin, 0x80395DA0u, 4, 52, sizeof(CoinIcon), 695, 0, 0 },

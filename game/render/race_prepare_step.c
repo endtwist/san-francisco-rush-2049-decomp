@@ -104,7 +104,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
 
         LATCH = 1;
         {
-            const ProfileOwner *owner = current_player < 4 ? nat_profile_owner_of(players[current_player].profile) : NULL;   /* the player's profile chain */
+            const ProfileOwner *owner = current_player < 4 ? profile_owner_of(players[current_player].profile) : NULL;   /* the player's profile chain */
 
             pp_init_state_begin(owner);
             if (owner != NULL)
