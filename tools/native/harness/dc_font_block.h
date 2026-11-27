@@ -38,9 +38,9 @@ static inline int dc_word_held(const u32 *w, u32 n, u32 a)
     return 0;
 }
 
-/* 1 when every held word of the block equals the file (at least one held); with `slack` 1, also when exactly one held word differs and at least two others
- * equal: a perturbed variant changes one entry word, a byte of the block among them, and the block is still that font's file (the changed word keeps its
- * case value: only words the case does not hold come from the file) */
+/* 1 when every held word of the block equals the file (at least one held); with `slack` N, also when at most N held words differ and more than 2N others
+ * equal: a perturbed variant changes up to three entry words, bytes of the block among them, and the block is still that font's file (a changed word keeps
+ * its case value: only words the case does not hold come from the file) */
 static inline int dc_font_file_fits_n(const u8 *file, u32 size, u32 addr, const u32 *w, u32 n, int slack)
 {
     int held = 0, differ = 0;
@@ -58,7 +58,7 @@ static inline int dc_font_file_fits_n(const u8 *file, u32 size, u32 addr, const 
             }
         }
     }
-    return differ == 0 ? held > 0 : held >= 2;
+    return differ == 0 ? held > 0 : held > 2 * slack;
 }
 
 static inline int dc_font_file_fits(const u8 *file, u32 size, u32 addr, const u32 *w, u32 n)
@@ -94,7 +94,7 @@ static inline int dc_font_block_fill_n(u8 *rdram, const u32 *w, u32 n, u32 addr,
         if (file && fread(file, 1, size, f) == size) {
             int fits = dc_font_file_fits_n(file, size & ~3u, addr, w, n, slack);
             /* a named file: every held word must equal it (none held is fine: the slot's type names the resource) */
-            if (id >= 0 && !fits) {
+            if (id >= 0 && !fits && slack == 0) {
                 fits = 1;
                 for (u32 i = 0; i < n && fits; i++) {
                     u32 a = 0x80000000u | w[3 * i];
@@ -123,10 +123,11 @@ static inline int dc_font_block_fill_n(u8 *rdram, const u32 *w, u32 n, u32 addr,
     return 0;
 }
 
-/* the file every held word equals; else, for a search (id -1), the one file all but one held word equals (a perturbed byte of the block) */
+/* the file every held word equals (a named file: none held is fine too); else the file all but one, two or three held words equal (perturbed bytes of the block) */
 static inline int dc_font_block_fill(u8 *rdram, const u32 *w, u32 n, u32 addr, int id)
 {
-    return dc_font_block_fill_n(rdram, w, n, addr, id, 0) || (id < 0 && dc_font_block_fill_n(rdram, w, n, addr, id, 1));
+    return dc_font_block_fill_n(rdram, w, n, addr, id, 0) ||
+           dc_font_block_fill_n(rdram, w, n, addr, id, 1) || dc_font_block_fill_n(rdram, w, n, addr, id, 2) || dc_font_block_fill_n(rdram, w, n, addr, id, 3);
 }
 
 /* the block a resource slot names: its word at +0x0C is the address of the word that holds the block's address; 0 when the case does not hold the chain */
