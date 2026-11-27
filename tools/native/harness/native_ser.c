@@ -276,6 +276,30 @@ static int g_peek;
 u32 nat_ser_peek_misses;
 void nat_map_peek(int on) { g_peek = on; }
 u32 nat_map_peek_misses(void) { u32 n = nat_ser_peek_misses; nat_ser_peek_misses = 0; return n; }
+static const char *g_exp_ctx_struct; static u32 g_exp_ctx_phys;   /* the pointer member the export is writing (the fault message of nat_map_n64) */
+/* the records freed in this run (nat_obj_free): a pointer the game still holds to one (a cursor into a command buffer, a table pointer after its block
+ * went back to the heap) is the address the record had, as the original's word keeps the stale address */
+typedef struct { const u8 *host; u32 n64, stride, count; s32 sid; } NatFreed;
+static NatFreed *g_freed; static u32 g_nfreed, g_freedcap;
+static void freed_push(const void *host, s32 sid, u32 n64, u32 stride, u32 count)
+{
+    if (g_nfreed == g_freedcap) { g_freedcap = g_freedcap ? 2 * g_freedcap : 64; g_freed = realloc(g_freed, g_freedcap * sizeof *g_freed); }
+    g_freed[g_nfreed].host = host; g_freed[g_nfreed].sid = sid; g_freed[g_nfreed].n64 = n64; g_freed[g_nfreed].stride = stride; g_freed[g_nfreed].count = count;
+    g_nfreed++;
+}
+static u32 freed_n64(const void *p)
+{
+    for (u32 i = g_nfreed; i-- > 0;) {
+        const NatFreed *f = &g_freed[i];
+        const NatStruct *st = &nat_structs[f->sid];
+        size_t d = (size_t)((const u8 *)p - f->host);
+        if ((const u8 *)p < f->host || d >= (size_t)st->native_size * f->count) continue;
+        size_t k = d / st->native_size;
+        u32 off = n64_off_in_struct(st, d - k * st->native_size);
+        if (off != ~0u) return f->n64 + (u32)k * f->stride + off;
+    }
+    return 0xFFFFFFFFu;
+}
 u32 nat_map_n64(const void *p)
 {
     nat_ser_init_tables();
@@ -366,7 +390,17 @@ u32 nat_map_n64(const void *p)
         nat_ser_peek_misses++;
         return 0;
     }
+    {
+        u32 a = freed_n64(p);
+        if (a != 0xFFFFFFFFu) return a;
+    }
     if (nat_ser_attached) return nat_ser_live->alias_n64(p);
+    if (g_exp_ctx_struct) {
+        static char msg[160];
+        snprintf(msg, sizeof msg, "nat_map_n64: pointer is no native object (exporting a pointer member of %s at 0x%08X)", g_exp_ctx_struct,
+                 0x80000000u | g_exp_ctx_phys);
+        pp_fault(msg, (u32)(uintptr_t)p);
+    }
     pp_fault("nat_map_n64: pointer is no native object", (u32)(uintptr_t)p);
     return 0;
 }
@@ -886,7 +920,9 @@ static void exp_struct(s32 sid, u8 *img_elem, const u8 *host_elem, u32 elem_phys
             for (u32 k = 0; k < cnt; k++, d += m->es) {
                 void *p;
                 memcpy(&p, s + (size_t)k * sizeof(void *), sizeof p);
+                g_exp_ctx_struct = st->name; g_exp_ctx_phys = elem_phys + m->n64_off + k * m->es;
                 pb32(d, nat_ser_export_word(m, p));
+                g_exp_ctx_struct = NULL;
             }
         } else if (cnt && word_codec(m, elem_phys + m->n64_off)) {
             pb32(d, codec_export(word_codec(m, elem_phys + m->n64_off), s));
@@ -904,6 +940,7 @@ void nat_reset(void)
     nat_ser_nobj = 0;
     g_nhost = 0;
     g_ndorm = 0;
+    g_nfreed = 0;
     memset(g_arena_free, 0, sizeof g_arena_free);
     g_nquar = 0;
     g_nowned = 0;
@@ -1485,6 +1522,7 @@ void nat_obj_free(const void *host)
     s32 sid = nat_ser_obj[lo].sid;
     u32 count = nat_ser_obj[lo].count > 1 ? nat_ser_obj[lo].count : 1;
     int owned = nat_ser_obj[lo].owned;
+    freed_push(ah, sid, nat_ser_obj[lo].n64, nat_ser_obj[lo].stride, count);
     host_index_del(ah);
     memmove(&nat_ser_obj[lo], &nat_ser_obj[lo + 1], (size_t)(nat_ser_nobj - 1 - lo) * sizeof(NatObj));
     nat_ser_nobj--;
