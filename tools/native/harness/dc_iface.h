@@ -15,7 +15,7 @@
 #ifndef DC_IFACE_H
 #define DC_IFACE_H
 #include "pp_rt.h"
-#include "../../../game/core/test/rdram_mirror.h"   /* the RDRAM image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
+#include "../../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 /* Build the native state from the image. Called before every case; must set every native field the module maps (a
  * case must not see the state of the one before). */

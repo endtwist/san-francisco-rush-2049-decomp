@@ -20,7 +20,7 @@
 #include "shims/pp_shims.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include "../../game/core/test/rdram_mirror.h"   /* the RDRAM image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
+#include "../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 #define PP_MAX_SEEN 4096
 static u32 g_seen[PP_MAX_SEEN];

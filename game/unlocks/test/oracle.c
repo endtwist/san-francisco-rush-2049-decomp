@@ -18,7 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <zlib.h>
-#include "../../core/test/rdram_mirror.h"   /* the RDRAM image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
+#include "../../core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 #define RAM 0x800000u
 static u8 *g_base;           /* pristine image */

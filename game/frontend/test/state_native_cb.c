@@ -14,7 +14,7 @@
  */
 #include "dc_iface.h"
 #include "native/nat.h"
-#include "../../core/test/rdram_mirror.h"   /* the RDRAM image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
+#include "../../core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 const int dc_native_identity = 0;
 

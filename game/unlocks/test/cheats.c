@@ -15,7 +15,7 @@
  * ROM: 0x8039B120 (244 bytes)  unl_circuit_progress
  */
 #include "unlocks.h"
-#include "../../core/test/rdram_mirror.h"   /* the RDRAM image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
+#include "../../core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 static u32 call(u32 fn, u32 a0, u32 a1, u32 a2, u32 a3)
 {
