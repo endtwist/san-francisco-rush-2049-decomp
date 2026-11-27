@@ -175,7 +175,6 @@ game/audio/musyx/hw_voices_free.c	dc-pre: extern u32 hw_voice_heap_block;
 game/audio/musyx/hw_voices_free.c	dc-pre: hw_voice_heap_block = 0x80300080u;   (the native-only global of the voice block, hw_voices_alloc.c; block 0 of the seeds)
 game/audio/musyx/inpGetExCtrl.c	dc-direct: 0x80021548=audio/musyx/inpTranslateExCtrl.c
 game/objects/snd_cmd_post_music_stop.c	dc-inline: 0x800075E0   (osSendMesg: the post of the command to the sound queue is nat_snd_cmd_send, a native queue operation, not a registry call)
-game/frontend/options_menu_leave.c	dc-objects: options_menu.blit, blit_pool.blit, frame_quad_blit   (view_frame_quads_free, run for real, removes the blit chain of frame_quad_blit: a heap blit of the pool, made from the words of the case; without it the import left a token object and RemoveBlit walked it)
 game/audio/musyx/hw_delay_exit.c	dc-direct: 0x8010FCC0=render/heap_free_locked_tail.c, 0x80095EC0=memory/heap_poison.c, 0x80011074=audio/musyx/hw_delay_release.c
 game/memory/res_ensure_active.c	dc-direct: 0x80097694=memory/res_slot_find.c   (U12 seeds: the slot search runs for real in both builds, so the seed need not declare the slot words it reads)
 game/cars/car_respawn_start.c	dc-direct: 0x800C3578=modes/stunt_abort.c, 0x800C4F68=cars/car_place_on_path.c   (U12 seeds: the two callees run for real in both builds; the battle overlay reset is declared by the seed)
