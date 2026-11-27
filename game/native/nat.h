@@ -24,6 +24,7 @@ enum { NAT_S8, NAT_U8, NAT_S16, NAT_U16, NAT_S32, NAT_U32, NAT_S64, NAT_U64, NAT
 /* NatMember.fn */
 #define NAT_MEMBER_FN 1u
 #define NAT_MEMBER_INDEX 2u
+#define NAT_MEMBER_VALUE 4u
 #include "native/nat_index_union.h"
 #define NAT_RDRAM_BYTES 0x800000u   /* the bytes of the console memory the model covers (8 MB, the expansion pak): the N64 placement range of roots and heap records */
 
@@ -36,7 +37,9 @@ typedef struct NatMember {
     s32 target;           /* NAT_PTR: struct id of the pointee, -1 = untyped */
     const char *name;
     u8 fn;                /* NAT_MEMBER_FN: a NAT_FN, or a NAT_PTR member that holds a function in some states (a union with a function pointer): the word is a ROM code address of nat_callbacks;
-                           * NAT_MEMBER_INDEX: a NAT_PTR member that is a union of a record pointer and a small index (NatIndexUnion): a word below NAT_INDEX_WORDS is the index */
+                           * NAT_MEMBER_INDEX: a NAT_PTR member that is a union of a record pointer and a small index (NatIndexUnion): a word below NAT_INDEX_WORDS is the index;
+                           * NAT_MEMBER_VALUE: a NAT_PTR member that is a union of a u32 value and a record pointer (SndCmdSlot.value / .sound): a word that names a record of the
+                           * target type is the pointer, any other word the value (zero-extended) */
 } NatMember;
 
 typedef struct NatStruct {

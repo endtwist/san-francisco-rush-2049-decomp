@@ -91,6 +91,7 @@ static void *pointer_value(u8 kind, int fn, u32 word)
         if (f) { void *p; memcpy(&p, &f, sizeof p); return p; }
     }
     void *p = place_of(word);
+    if (p == NULL && (fn & NAT_MEMBER_VALUE)) return (void *)(uintptr_t)word;   /* a value / record union holding a value */
     if (p == NULL && word != 0) g_unplaced++;
     return p;
 }

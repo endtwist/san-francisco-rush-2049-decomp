@@ -6332,12 +6332,12 @@ struct EffectNode {
     EffectNodeFn callback;
 };
 
-/* SndCmdSlot: 32 bytes native, 24 bytes N64 */
+/* SndCmdSlot: 40 bytes native, 24 bytes N64 */
 struct SndCmdSlot {
     s16 id;
     u8 kind;
     s8 used;
-    u32 value;
+    union { u32 value; SndNode *sound; };   /* the payload word: a value, or the sound node of opcodes 3, 5, 6 (NAT_MEMBER_VALUE) */
     union { f32 f8; u32 arg_word; };
     union { f32 f12; struct { u8 _pad_f12_0_0[2]; s8 arg_second; s8 arg_first; }; };
     f32 f16;

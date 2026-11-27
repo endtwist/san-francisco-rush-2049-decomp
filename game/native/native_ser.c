@@ -717,6 +717,10 @@ void *nat_ser_import_word(const NatMember *m, u32 v, int typed)
 {
     if (m && (m->fn & NAT_MEMBER_INDEX) && (v < NAT_INDEX_WORDS || v == 0xFFFFFFFFu))
         return (void *)(intptr_t)(s32)v;                       /* the index of an index union */
+    if (m && (m->fn & NAT_MEMBER_VALUE)) {                 /* a value / record union: the record when the word names one of the target type */
+        void *p = v >= 0x80000000u && v < 0x80000000u + RDRAM_MAX && !(v & 3) ? nat_ser_import_ptr_typed(v, m->target) : NULL;
+        return p != NULL && !nat_is_token(p) ? p : (void *)(uintptr_t)v;
+    }
     if (m && m == g_m_tex_output && v == TEX_OUTPUT_NO_IMAGE_WORD) return (void *)TEX_OUTPUT_NO_IMAGE;
     if (m && (m->fn & NAT_MEMBER_FN) && v) {
         NatAnyFn f = nat_callback_of(v);
@@ -729,6 +733,13 @@ u32 nat_ser_export_word(const NatMember *m, const void *p)
 {
     if (m && (m->fn & NAT_MEMBER_INDEX) && ((uintptr_t)p < NAT_INDEX_WORDS || p == NAT_PTR_NONE))
         return (u32)(uintptr_t)p;                              /* the index of an index union */
+    if (m && (m->fn & NAT_MEMBER_VALUE)) {                 /* a value / record union: a record's address, else the value word */
+        u32 a;
+        u32 value;
+        if (p != NULL && nat_record_n64(p, &a)) return a;
+        memcpy(&value, &p, sizeof value);                   /* the u32 member of the union */
+        return value;
+    }
     if (p == TEX_OUTPUT_NO_IMAGE) return TEX_OUTPUT_NO_IMAGE_WORD;
     if (m && (m->fn & NAT_MEMBER_FN) && p) {
         NatAnyFn f;

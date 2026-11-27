@@ -5098,15 +5098,15 @@ _Static_assert(offsetof(EffectNode, state) == 12, "EffectNode.state");
 _Static_assert(offsetof(EffectNode, link) == 16, "EffectNode.link");
 _Static_assert(offsetof(EffectNode, value) == 24, "EffectNode.value");
 _Static_assert(offsetof(EffectNode, callback) == 32, "EffectNode.callback");
-_Static_assert(sizeof(SndCmdSlot) == 32, "SndCmdSlot size");
+_Static_assert(sizeof(SndCmdSlot) == 40, "SndCmdSlot size");
 _Static_assert(offsetof(SndCmdSlot, id) == 0, "SndCmdSlot.id");
 _Static_assert(offsetof(SndCmdSlot, kind) == 2, "SndCmdSlot.kind");
 _Static_assert(offsetof(SndCmdSlot, used) == 3, "SndCmdSlot.used");
-_Static_assert(offsetof(SndCmdSlot, value) == 4, "SndCmdSlot.value");
-_Static_assert(offsetof(SndCmdSlot, f8) == 8, "SndCmdSlot.f8");
-_Static_assert(offsetof(SndCmdSlot, f12) == 12, "SndCmdSlot.f12");
-_Static_assert(offsetof(SndCmdSlot, f16) == 16, "SndCmdSlot.f16");
-_Static_assert(offsetof(SndCmdSlot, node) == 24, "SndCmdSlot.node");
+_Static_assert(offsetof(SndCmdSlot, value) == 8, "SndCmdSlot.value");
+_Static_assert(offsetof(SndCmdSlot, f8) == 16, "SndCmdSlot.f8");
+_Static_assert(offsetof(SndCmdSlot, f12) == 20, "SndCmdSlot.f12");
+_Static_assert(offsetof(SndCmdSlot, f16) == 24, "SndCmdSlot.f16");
+_Static_assert(offsetof(SndCmdSlot, node) == 32, "SndCmdSlot.node");
 _Static_assert(sizeof(Blit) == 96, "Blit size");
 _Static_assert(offsetof(Blit, name) == 0, "Blit.name");
 _Static_assert(offsetof(Blit, image) == 8, "Blit.image");
@@ -34000,7 +34000,7 @@ const NatMember nat_members[] = {
     { 0, offsetof(SndCmdSlot, id), 1, 2, 2, 2, -1, "id", 0 },
     { 2, offsetof(SndCmdSlot, kind), 1, 1, 1, 1, -1, "kind", 0 },
     { 3, offsetof(SndCmdSlot, used), 1, 1, 0, 1, -1, "used", 0 },
-    { 4, offsetof(SndCmdSlot, value), 1, 4, 5, 4, -1, "value", 0 },
+    { 4, offsetof(SndCmdSlot, value), 1, 4, 10, 4, NAT_SID_SndNode, "value", NAT_MEMBER_VALUE },
     { 8, offsetof(SndCmdSlot, f8), 1, 4, 8, 4, -1, "f8", 0 },
     { 12, offsetof(SndCmdSlot, f12), 1, 4, 8, 4, -1, "f12", 0 },
     { 16, offsetof(SndCmdSlot, f16), 1, 4, 8, 4, -1, "f16", 0 },
