@@ -13,7 +13,7 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
-u32 heap_free_bytes(u32 heap);
+u32 heap_free_bytes(Heap *heap);
 #include "native/nat_heap_alloc.h"
 
 void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
@@ -29,7 +29,7 @@ void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data)
     slot->value = 32768;
     if (data != NULL) {
         slot->data = data;
-    } else if (heap_free_bytes(0) < 512) {
+    } else if (heap_free_bytes(NULL) < 512) {
         for (i = 0; i < index; i++) {
             if (kind == slots[i].model) {
                 slot->data = car_model_slots[NAT_IDX(i, 52)].data;

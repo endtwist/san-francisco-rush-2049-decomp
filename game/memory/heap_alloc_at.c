@@ -15,32 +15,33 @@
 
 void *heap_alloc_at(void *at, u32 size);
 
-Block *heap_block_new(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);   /* heap_block_alloc.c */
+Block *heap_block_new(Heap *heap, u32 pos, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);   /* heap_block_alloc.c */
 Heap *pp_heap_find(const void *payload);   /* heap_find.c */
 
 void *heap_alloc_at(void *at, u32 size)
 {
     Heap *heap;
     Block *b;
-    u32 addr = nat_map_n64(at);
+    u32 pos;
     void *result;
     nat_heap_lock_take();
     heap = pp_heap_find(at);
+    pos = nat_heap_pos_of(heap, at);
     size = (size + 31) & ~31u;
     for (b = heap->first; b != NULL; b = b->next)
-        if (addr >= nat_obj_n64(b) && (b->next == NULL || addr < nat_obj_n64(b->next)))
+        if (pos >= b->pos && (b->next == NULL || pos < b->next->pos))
             break;
-    if (addr != nat_obj_n64(b) + 32) {
-        /* the new block starts at addr - 32, inside b */
-        u32 header = addr - 32;
-        u32 before = addr - nat_obj_n64(b) - 32;
+    if (pos != b->pos + 32) {
+        /* the new block starts at pos - 32, inside b */
+        u32 header = pos - 32;
+        u32 before = pos - b->pos - 32;
         u32 bsize = b->size;
         Block *bnext = b->next;
         Block *bprev = b->prev;
         Block *n;
         if (before < 64)
-            nat_obj_free(b);          /* the gap in front of the new header is under 64 bytes: it joins the block before b */
-        n = heap_block_new(header, bnext, NULL, bsize - before, 1, NULL, 0);
+            nat_heap_block_drop(b);   /* the gap in front of the new header is under 64 bytes: it joins the block before b */
+        n = heap_block_new(heap, header, bnext, NULL, bsize - before, 1, NULL, 0);
         if (n->next != NULL)
             n->next->prev = n;
         else
@@ -57,7 +58,7 @@ void *heap_alloc_at(void *at, u32 size)
         b = n;
     }
     if (b->size - size >= 64) {
-        Block *n = heap_block_new(nat_obj_n64(b) + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
+        Block *n = heap_block_new(heap, b->pos + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
         if (n->next != NULL)
             n->next->prev = n;
         else
@@ -69,6 +70,7 @@ void *heap_alloc_at(void *at, u32 size)
     b->used = 1;
     b->tag = 0;
     result = nat_heap_block_payload(b);
+    nat_heap_sync(heap);
     nat_heap_lock_give();
     return result;
 }

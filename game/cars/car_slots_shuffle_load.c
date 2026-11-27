@@ -15,7 +15,7 @@
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_spine.c: res_request */
 void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
-u32 heap_free_bytes(u32 heap);
+u32 heap_free_bytes(Heap *heap);
 
 extern void fe_car_slots_reset(void);   /* frontend/fe_car_slots_reset.c */
 
@@ -63,7 +63,7 @@ static int next_unloaded_model_that_fits(SlotStatus *sel)
     s32 scan;
 
     for (scan = 0; scan < MODEL_COUNT; scan++) {
-        if (pp_res_slot_find(sel->model + 88, -1) < 0 && heap_free_bytes(0) >= model_need(sel->model))
+        if (pp_res_slot_find(sel->model + 88, -1) < 0 && heap_free_bytes(NULL) >= model_need(sel->model))
             return 1;
         sel->model = (u8)(((s32)sel->model + 1) % MODEL_COUNT);
     }
@@ -76,7 +76,7 @@ static int next_model_that_fits(SlotStatus *sel)
     s32 scan;
 
     for (scan = 0; scan < MODEL_COUNT; scan++) {
-        if (heap_free_bytes(0) >= model_need(sel->model))
+        if (heap_free_bytes(NULL) >= model_need(sel->model))
             return 1;
         sel->model = (u8)(((s32)sel->model + 1) % MODEL_COUNT);
     }
@@ -115,16 +115,16 @@ void pp_car_slots_shuffle_load(s32 force)
             sel->car_type = (u8)NAT_AT(car_tex_index, CAR_MODEL_TYPE_ROW + sel->model);
             sel->tune_3_ = (u8)NAT_AT(car_tune_idx, sel->model);
             sel->variant_4_ = (u8)NAT_AT(car_variant_idx, sel->model);
-            if (heap_free_bytes(0) < model_need(sel->model) && !next_unloaded_model_that_fits(sel) && !next_model_that_fits(sel)) {
+            if (heap_free_bytes(NULL) < model_need(sel->model) && !next_unloaded_model_that_fits(sel) && !next_model_that_fits(sel)) {
                 reuse_earlier_model(i, sel, loaded);
                 continue;
             }
             load_model(i, sel, &loaded);
             car_model_slot_init(i, (s32)sel->model, 0);
         } else if (i < 6 && NAT_AT(cars, i).kind == 2) {
-            if (heap_free_bytes(0) < model_need(sel->model)) {
+            if (heap_free_bytes(NULL) < model_need(sel->model)) {
                 for (sel->model = 0; sel->model < MODEL_COUNT; sel->model = (u8)(sel->model + 1)) {
-                    if (heap_free_bytes(0) >= model_need(sel->model))
+                    if (heap_free_bytes(NULL) >= model_need(sel->model))
                         break;
                 }
                 if (sel->model >= MODEL_COUNT) {

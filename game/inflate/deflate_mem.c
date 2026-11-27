@@ -11,9 +11,8 @@
  * through zcfree. Returns total_out, the compressed size.
  *
  * The stream is a z_stream_s local (the state's `strm` points at it for the call), the state
- * is the internal_state record of the first heap block, and the window, prev (halfwords), head
- * (halfwords) and the shared symbol / pending buffer are host arrays that stand for the payload of
- * the other four heap blocks. The buffer is one array as in zlib: pending_buf is its start, d_buf
+ * is the internal_state record over the first heap block, and the window, prev (halfwords), head
+ * (halfwords) and the shared symbol / pending buffer are the payloads of the other four heap blocks. The buffer is one array as in zlib: pending_buf is its start, d_buf
  * (halfwords) starts lit_bufsize bytes in and l_buf 3 * lit_bufsize bytes in. The window size, the
  * hash size and the symbol buffer size follow windowBits and memLevel (a size beyond the 8 MB heap,
  * a level outside the configuration table, a block the heap cannot give is a fault: the original
@@ -22,89 +21,34 @@
  *
  * ROM: 0x800AAE68 (804 bytes)
  */
-#include <stdlib.h>
 #include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_host.h"
+#include "native/nat_heap.h"
 #include "native/nat_bounds.h"
 #include "deflate_native.h"
 
-u32 pp_heap_alloc(Heap *heap, u32 size);
+void *pp_heap_alloc(Heap *heap, u32 size);
 void pp_heap_free_locked(void *block);   /* memory/heap_free_locked.c: heap_free under the heap lock (the block's payload) */
 
 void _tr_init(internal_state *s);
 s32 deflate_slow(internal_state *s);
-static void zcfree(void *ptr);
 u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out, s32 level, s32 windowBits, s32 memLevel);
 
 #define DM_HEAP_BYTES 0x800000u     /* a block larger than the 8 MB heap cannot be allocated */
-#define DM_MAX_RUNS 8
+#define DM_STATE_BYTES 5800u        /* the deflate state's block */
 
-/* the payload of a heap block that holds raw bytes: a host array registered at the block's N64 address */
-typedef enum { DM_BYTES, DM_HALVES, DM_OVERLAY } DmKind;
-typedef struct DmRun {
-    u32 n64, size, lit;   /* block address, bytes, lit_bufsize (the overlay's halfword part is [lit, 3 * lit)) */
-    DmKind kind;
-    u8 *host;
-} DmRun;
-static DmRun dm_run[DM_MAX_RUNS];
-
-static void dm_release(DmRun *run);
-
-/* zlib's free callback: releases the block with heap_free_locked (a buffer's host array goes with it). */
+/* zlib's free callback: releases the block with heap_free_locked (a record over the payload ends with it) */
 static void zcfree(void *ptr)
 {
-    int i;
-
     pp_heap_free_locked(ptr);
-    for (i = 0; i < DM_MAX_RUNS; i++) {
-        if (dm_run[i].host == ptr) {
-            dm_release(&dm_run[i]);
-            return;
-        }
-    }
 }
 
-/* a heap block; the original wrote through address 0 when the heap was full */
-static u32 zheap_alloc(u32 size)
+/* zcalloc for a raw buffer: the payload of a heap block of `size` bytes (the original wrote through whatever the allocator returned) */
+static u8 *zbuf_new(u32 size)
 {
-    u32 n64;
-
     if (size > DM_HEAP_BYTES)
         pp_fault("deflate_mem: block beyond the heap", size);
-    n64 = (u32)pp_heap_alloc(NULL, (s32)size);
-    if (n64 == 0)
-        pp_fault("deflate_mem: heap exhausted", size);
-    return n64;
-}
-
-/* zcalloc for a raw buffer: the heap block of `size` bytes with a host array for its payload */
-static u8 *zbuf_new(u32 size, DmKind kind, u32 lit)
-{
-    u32 n64 = zheap_alloc(size);
-    DmRun *run = NULL;
-    int i;
-
-    for (i = 0; i < DM_MAX_RUNS && run == NULL; i++)
-        if (dm_run[i].host == NULL)
-            run = &dm_run[i];
-    if (run == NULL)
-        pp_fault("deflate_mem: too many buffers", n64);
-    run->n64 = n64;
-    run->size = size;
-    run->lit = lit;
-    run->kind = kind;
-    run->host = (u8 *)calloc(1, size ? size : 1);
-    nat_foreign_add(n64, size, run->host, size, 0, 0, "deflate buffer");
-    return run->host;
-}
-
-static void dm_release(DmRun *run)
-{
-    nat_foreign_remove(run->host);        /* (a second removal of one already gone is a no-op) */
-    free(run->host);
-    run->host = NULL;
+    return (u8 *)pp_heap_alloc(NULL, size);
 }
 
 u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out, s32 level, s32 windowBits, s32 memLevel)
@@ -117,7 +61,7 @@ u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out,
     strm.avail_in = avail_in;
     strm.next_out = next_out;
     strm.avail_out = avail_out;
-    s = (internal_state *)nat_obj_at(NAT_SID_internal_state, zheap_alloc(5800u));
+    s = (internal_state *)nat_heap_alloc_table(NULL, NAT_SID_internal_state, DM_STATE_BYTES);
     strm.total_in = 0;
     strm.total_out = 0;
     strm.state = s;
@@ -129,11 +73,11 @@ u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out,
     s->hash_size = (u32)(1 << (s->hash_bits & 31));
     s->hash_mask = s->hash_size - 1;
     s->hash_shift = (s->hash_bits + MIN_MATCH - 1) / MIN_MATCH;
-    s->window = zbuf_new(s->w_size * 2u, DM_BYTES, 0);
-    s->prev = zbuf_new(s->w_size * 2u, DM_HALVES, 0);
-    s->head = zbuf_new(s->hash_size * 2u, DM_HALVES, 0);
+    s->window = zbuf_new(s->w_size * 2u);
+    s->prev = zbuf_new(s->w_size * 2u);
+    s->head = zbuf_new(s->hash_size * 2u);
     s->lit_bufsize = (u32)(1 << ((memLevel + 6) & 31));
-    overlay = zbuf_new(s->lit_bufsize * (2u + 2), DM_OVERLAY, s->lit_bufsize);
+    overlay = zbuf_new(s->lit_bufsize * (2u + 2));
     s->pending_buf = overlay;
     s->d_buf = overlay + (s->lit_bufsize / 2u) * 2u;
     s->l_buf = (u8 *)s->pending_buf + (1 + 2u) * s->lit_bufsize;
@@ -161,6 +105,5 @@ u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out,
     zcfree(s->prev);
     zcfree(s->window);
     zcfree(s);
-    nat_obj_free(s);
     return strm.total_out;
 }

@@ -76,8 +76,7 @@ void pp_heap_compact(Heap *hint)
                 ((HandleSlot *)cursor->owner)->payload = nat_heap_block_payload(cursor);   /* the handle slot names the moved payload (the original wrote the
                                                                                                 slot first: the moved bytes hold no record, so the slot is set after) */
                 if (adjacent || cursor->size - size >= 64) {
-                    tail = (Block *)nat_obj_new(NAT_SID_Block, nat_obj_n64(cursor) + size + 32);
-                    tail->next = adjacent ? after : cursor->next;
+                    tail = nat_heap_block_new(heap, cursor->pos + size + 32, adjacent ? after : cursor->next, cursor, 0, 0, NULL, 0);
                     if (tail->next != NULL)
                         tail->next->prev = tail;
                     else
@@ -92,8 +91,10 @@ void pp_heap_compact(Heap *hint)
                     tail->magic = NAT_HEAP_MAGIC;
                     cursor->next = tail;
                     cursor->size = size;
-                    if (adjacent)
+                    if (adjacent) {
+                        nat_heap_block_drop(block);   /* its header bytes are moved payload bytes now */
                         block = tail;
+                    }
                 }
                 previous = block->prev;
                 heap_free(nat_heap_block_payload(block), 0);
@@ -107,5 +108,6 @@ void pp_heap_compact(Heap *hint)
         }
         block = after;
     }
+    nat_heap_sync(heap);
     nat_heap_lock_give();
 }

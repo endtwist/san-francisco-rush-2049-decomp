@@ -31,5 +31,6 @@ void heap_block_use_count_adjust(void *payload, s32 decrement)
         if (block->lock < 255)
             block->lock++;
     }
+    nat_heap_block_sync(block);
     nat_heap_lock_give();
 }

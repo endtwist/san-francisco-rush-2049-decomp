@@ -1,14 +1,290 @@
 /*
- * nat_heap.c -- the native heap (nat_heap.h): game/memory/heap_*.c on struct Heap and struct Block.
+ * nat_heap.c -- the native heap (nat_heap.h): heap arenas, block headers by position, records over payloads, and the mirror of game/memory/heap_*.c.
  */
 #include "native/nat_heap.h"
 #include <stdlib.h>
+#include <string.h>
 
+#define HEAP_POISON_WORD 0x7FFF0BADu
+#define OVERLAY_REGION_ORIGIN 0x8038A400u   /* the overlay region block's payload in the original */
+
+/* the Heap header's bytes: magic, next heap, first block, last block, end, handle limit (u16), handle table {count, slot array, next table} */
+enum { HH_MAGIC = 0, HH_NEXT = 4, HH_FIRST = 8, HH_LAST = 12, HH_END = 16, HH_MAX_HANDLES = 20, HH_TBL_COUNT = 24, HH_TBL_SLOTS = 28, HH_TBL_NEXT = 32 };
+/* a Block header's bytes: magic, next, prev, payload size, owner (the handle slot), used, tag, lock */
+enum { BH_MAGIC = 0, BH_NEXT = 4, BH_PREV = 8, BH_SIZE = 12, BH_OWNER = 16, BH_USED = 20, BH_TAG = 21, BH_LOCK = 22 };
+
+/* ---------------------------------------------------------------------------------------------- arenas */
+#define HEAPS_MAX 8
+static Heap *heaps[HEAPS_MAX];
+static unsigned nheaps;
+
+void (*nat_heap_record_decode)(s32 sid, const u8 *src, u32 bytes, void *host);
+void (*nat_heap_record_encode)(s32 sid, const void *host, u32 bytes, u8 *dst);
+
+static void records_end(Heap *h, u32 pos, u32 len);
+
+Heap *nat_heap_nth(unsigned i) { return i < nheaps ? heaps[i] : NULL; }
+
+Heap *nat_heap_create(u32 origin, u32 end_origin)
+{
+    Heap *h;
+
+    if (end_origin <= origin) pp_fault("nat_heap_create: empty heap", origin);
+    for (unsigned i = 0; i < nheaps; i++) {
+        h = heaps[i];
+        if (h->origin != origin) continue;
+        /* the same heap made again (heap_system_init called once more): its records end, its bytes stay what the memory holds */
+        records_end(h, 0, nat_heap_end_pos(h));
+        if (end_origin != h->end) {
+            u32 old = nat_heap_end_pos(h);
+            h->arena = realloc(h->arena, end_origin - origin);
+            if (h->arena == NULL) pp_fault("nat_heap_create: out of host memory for the arena", end_origin - origin);
+            if (end_origin - origin > old) memset(h->arena + old, 0, end_origin - origin - old);
+            h->end = end_origin;
+        }
+        h->first = h->last = NULL;
+        return h;
+    }
+    if (nheaps == HEAPS_MAX) pp_fault("nat_heap_create: too many heaps", origin);
+    h = calloc(1, sizeof *h);
+    if (h == NULL) pp_fault("nat_heap_create: out of host memory", origin);
+    h->origin = origin;
+    h->end = end_origin;
+    h->arena = calloc(1, end_origin - origin);
+    if (h->arena == NULL) pp_fault("nat_heap_create: out of host memory for the arena", end_origin - origin);
+    heaps[nheaps++] = h;
+    return h;
+}
+
+u32 nat_heap_end_pos(const Heap *h) { return h->end - h->origin; }
+u8 *nat_heap_place(Heap *h, u32 pos)
+{
+    if (pos > nat_heap_end_pos(h)) pp_fault("nat_heap_place: past the arena", pos);
+    return h->arena + pos;
+}
+u32 nat_heap_block_pos(const Block *b) { return b->pos; }
+Heap *nat_heap_of_block(const Block *b) { return b->heap; }
+void *nat_heap_stale_place(const void *p) { return (void *)p; }
+
+static void put32(u8 *d, u32 v) { d[0] = (u8)(v >> 24); d[1] = (u8)(v >> 16); d[2] = (u8)(v >> 8); d[3] = (u8)v; }
+static void put16(u8 *d, u16 v) { d[0] = (u8)(v >> 8); d[1] = (u8)v; }
+
+static int in_arena(const Heap *h, const void *p) { return (const u8 *)p >= h->arena && (const u8 *)p < h->arena + nat_heap_end_pos(h); }
+
+/* ---------------------------------------------------------------------------------------------- records over payloads */
+static NatHeapRecord *records;
+static unsigned nrecords, records_cap;
+
+const NatHeapRecord *nat_heap_record_nth(unsigned i) { return i < nrecords ? &records[i] : NULL; }
+
+static u32 native_size_of(s32 sid) { return nat_structs[sid].native_size; }
+
+static void *record_add(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, u32 bytes)
+{
+    void *host = calloc(count ? count : 1, native_size_of(sid));
+
+    if (host == NULL) pp_fault("nat_heap: out of host memory for a record", pos);
+    if (nrecords == records_cap) {
+        records_cap = records_cap ? records_cap * 2 : 64;
+        records = realloc(records, records_cap * sizeof *records);
+        if (records == NULL) pp_fault("nat_heap: out of host memory for the record list", records_cap);
+    }
+    records[nrecords].heap = h;
+    records[nrecords].pos = pos;
+    records[nrecords].bytes = bytes;
+    records[nrecords].sid = sid;
+    records[nrecords].count = count;
+    records[nrecords].stride = stride;
+    records[nrecords].host = host;
+    nrecords++;
+    return host;
+}
+
+/* the record list entry whose host records hold p, and the original's offset of the member p names in it */
+static NatHeapRecord *record_holding(const void *p, u32 *n64_off)
+{
+    for (unsigned i = 0; i < nrecords; i++) {
+        NatHeapRecord *r = &records[i];
+        u32 size = native_size_of(r->sid);
+        const u8 *lo = r->host;
+        if ((const u8 *)p < lo || (const u8 *)p >= lo + (size_t)(r->count ? r->count : 1) * size) continue;
+        {
+            size_t d = (size_t)((const u8 *)p - lo);
+            u32 k = (u32)(d / size), rem = (u32)(d % size);
+            const NatStruct *st = &nat_structs[r->sid];
+            const NatMember *m = &nat_members[st->first];
+            u32 off = ~0u;
+            if (rem == 0) off = 0;
+            for (u32 j = 0; j < st->nmem && off == ~0u; j++, m++) {
+                u32 esz = (m->kind == NAT_PTR || m->kind == NAT_FN) ? (u32)sizeof(void *) : (m->kind == NAT_BYTES ? 1u : m->width);
+                u32 span = m->kind == NAT_BYTES ? m->count : esz * m->count;
+                if (rem >= m->native_off && rem < m->native_off + span) {
+                    u32 e = rem - m->native_off;
+                    if (m->kind == NAT_BYTES) off = m->n64_off + e;
+                    else if (e % esz == 0) off = m->n64_off + (e / esz) * m->es;
+                }
+            }
+            if (off == ~0u) pp_fault("nat_heap: pointer into the padding of a record over a payload", r->pos);
+            *n64_off = k * r->stride + off;
+            return r;
+        }
+    }
+    return NULL;
+}
+
+/* write the records that overlap [pos, pos + len) of heap h back into the arena (a move or a byte read sees what they hold) */
+static void records_flush(Heap *h, u32 pos, u32 len)
+{
+    if (nat_heap_record_encode == NULL) return;
+    for (unsigned i = 0; i < nrecords; i++) {
+        NatHeapRecord *r = &records[i];
+        if (r->heap != h || r->pos >= pos + len || r->pos + r->bytes <= pos) continue;
+        for (u32 k = 0; k < (r->count ? r->count : 1); k++)
+            nat_heap_record_encode(r->sid, (const u8 *)r->host + (size_t)k * native_size_of(r->sid), r->stride, h->arena + r->pos + k * r->stride);
+    }
+}
+
+/* the records that start in [pos, pos + len) of heap h end */
+static void records_end(Heap *h, u32 pos, u32 len)
+{
+    for (unsigned i = 0; i < nrecords;) {
+        NatHeapRecord *r = &records[i];
+        if (r->heap == h && r->pos >= pos && r->pos < pos + len) {
+            free(r->host);
+            records[i] = records[--nrecords];
+        } else {
+            i++;
+        }
+    }
+}
+
+/* the heap and position of a place: an arena byte, or a member of a record over a payload (a handle slot among them) */
+static Heap *place_of(const void *p, u32 *pos)
+{
+    u32 off;
+    NatHeapRecord *r;
+
+    for (unsigned i = 0; i < nheaps; i++) {
+        if (in_arena(heaps[i], p)) {
+            *pos = (u32)((const u8 *)p - heaps[i]->arena);
+            return heaps[i];
+        }
+    }
+    r = record_holding(p, &off);
+    if (r != NULL) {
+        *pos = r->pos + off;
+        return r->heap;
+    }
+    return NULL;
+}
+
+u32 nat_heap_pos_of(const Heap *h, const void *p)
+{
+    u32 pos;
+    Heap *at = place_of(p, &pos);
+    if (at != h) pp_fault("nat_heap_pos_of: not a place of this heap", 0);
+    return pos;
+}
+
+u32 heap_payload_origin(const void *p)
+{
+    u32 pos;
+    Heap *h = place_of(p, &pos);
+    if (h == NULL) pp_fault("heap_payload_origin: not a heap payload", 0);
+    return h->origin + pos;
+}
+
+/* the original's word for a pointer member of a header: 0 for none */
+static u32 origin_word(const void *p) { return p != NULL ? heap_payload_origin(p) : 0; }
+
+/* ---------------------------------------------------------------------------------------------- headers */
+static u32 block_word(const Block *b) { return b != NULL ? b->heap->origin + b->pos : 0; }
+
+void nat_heap_block_sync(Block *b)
+{
+    u8 *d = nat_heap_place(b->heap, b->pos);
+    put32(d + BH_MAGIC, b->magic);
+    put32(d + BH_NEXT, block_word(b->next));
+    put32(d + BH_PREV, block_word(b->prev));
+    put32(d + BH_SIZE, b->size);
+    put32(d + BH_OWNER, origin_word(b->owner));
+    d[BH_USED] = (u8)b->used;
+    d[BH_TAG] = (u8)b->tag;
+    d[BH_LOCK] = b->lock;
+}
+
+void nat_heap_sync(Heap *h)
+{
+    u8 *d = h->arena;
+    put32(d + HH_MAGIC, h->magic);
+    put32(d + HH_NEXT, h->next != NULL ? h->next->origin : 0);
+    put32(d + HH_FIRST, block_word(h->first));
+    put32(d + HH_LAST, block_word(h->last));
+    put32(d + HH_END, h->end);
+    put16(d + HH_MAX_HANDLES, h->max_handles);
+    put32(d + HH_TBL_COUNT, (u32)h->tbl_count);
+    put32(d + HH_TBL_SLOTS, origin_word(h->tbl_slots));
+    put32(d + HH_TBL_NEXT, origin_word(h->tbl_next));
+    for (Block *b = h->first; b != NULL; b = b->next) nat_heap_block_sync(b);
+}
+
+Block *nat_heap_block_new(Heap *h, u32 pos, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag)
+{
+    Block *n = calloc(1, sizeof *n);
+
+    if (n == NULL) pp_fault("nat_heap_block_new: out of host memory", pos);
+    if (pos + NAT_HEAP_HEADER_BYTES > nat_heap_end_pos(h)) pp_fault("nat_heap_block_new: header past the arena", pos);
+    n->heap = h;
+    n->pos = pos;
+    n->next = next;
+    n->prev = prev;
+    n->size = size;
+    n->owner = owner;
+    n->used = (s8)used;
+    n->tag = (s8)tag;
+    n->lock = 0;
+    n->magic = NAT_HEAP_MAGIC;
+    return n;
+}
+
+/* A dropped header stays readable for a while (heap_compact reads the magic of a block heap_free merged away: the original reads the header's bytes,
+ * which the poison overwrote): its members are what its place holds, and the record is freed after enough later drops. */
+#define DROPPED_KEEP 1024
+static Block *dropped[DROPPED_KEEP];
+static unsigned ndropped;
+
+void nat_heap_block_drop(Block *b)
+{
+    const u8 *s = nat_heap_place(b->heap, b->pos);
+    unsigned slot = ndropped++ % DROPPED_KEEP;
+
+    b->magic = (u32)s[BH_MAGIC] << 24 | (u32)s[BH_MAGIC + 1] << 16 | (u32)s[BH_MAGIC + 2] << 8 | s[BH_MAGIC + 3];
+    free(dropped[slot]);
+    dropped[slot] = b;
+}
+
+void *nat_heap_block_payload(const Block *b) { return nat_heap_place(b->heap, b->pos + NAT_HEAP_HEADER_BYTES); }
+
+Block *nat_heap_block_holding(Heap *h, const void *p)
+{
+    u32 pos = nat_heap_pos_of(h, p);
+    for (Block *b = h->first; b != NULL; b = b->next)
+        if (pos >= b->pos && (b->next == NULL ? pos < nat_heap_end_pos(h) : pos < b->next->pos)) return b;
+    return NULL;
+}
+
+static void arena_poison(Heap *h, u32 pos, u32 size)
+{
+    u8 *d = nat_heap_place(h, pos);
+    for (u32 i = 0; i < (size >> 2); i++) put32(d + 4 * i, HEAP_POISON_WORD);
+}
+
+/* ---------------------------------------------------------------------------------------------- release */
 #define FREE_HOOKS_MAX 8
-static void (*free_hooks[FREE_HOOKS_MAX])(u32 addr, u32 size);
+static void (*free_hooks[FREE_HOOKS_MAX])(void *payload, u32 size);
 static unsigned nfree_hooks;
 
-void nat_heap_free_hook_add(void (*fn)(u32 addr, u32 size))
+void nat_heap_free_hook_add(void (*fn)(void *payload, u32 size))
 {
     unsigned i;
 
@@ -23,49 +299,61 @@ void nat_heap_free_hook_add(void (*fn)(u32 addr, u32 size))
     free_hooks[nfree_hooks++] = fn;
 }
 
-void nat_heap_payload_release(u32 addr, u32 size)
+static void release(Heap *h, u32 pos, u32 size)
 {
-    for (unsigned i = 0; i < nfree_hooks; i++) {
-        free_hooks[i](addr, size);
+    for (unsigned i = 0; i < nfree_hooks; i++) free_hooks[i](h->arena + pos, size);
+    records_end(h, pos, size);
+}
+
+void nat_heap_payload_release(const void *place, u32 size)
+{
+    u32 pos;
+    Heap *h = place_of(place, &pos);
+    if (h == NULL) pp_fault("nat_heap_payload_release: not a heap place", size);
+    release(h, pos, size);
+}
+
+void nat_heap_block_release(const Block *b) { release(b->heap, b->pos + NAT_HEAP_HEADER_BYTES, b->size); }
+
+/* memmove of the payload of one block over another (heap_compact, heap_block_relocate; sizes are multiples of 32): the records of the source are
+ * written into its bytes first, the records of both ranges end, the bytes move */
+void nat_heap_payload_move(void *dst, const void *src, u32 size)
+{
+    u32 to, from;
+    Heap *h = place_of(dst, &to);
+
+    if (h == NULL || place_of(src, &from) != h) pp_fault("nat_heap_payload_move: not two places of one heap", size);
+    records_flush(h, from, size);
+    release(h, from, size);
+    release(h, to, size);
+    memmove(h->arena + to, h->arena + from, size);
+}
+
+void nat_heap_bytes(u32 at, u8 *dst, u32 n)
+{
+    for (unsigned i = 0; i < nheaps; i++) {
+        Heap *h = heaps[i];
+        if (at >= h->origin && at - h->origin + n <= nat_heap_end_pos(h)) {
+            records_flush(h, at - h->origin, n);
+            memcpy(dst, h->arena + (at - h->origin), n);
+            return;
+        }
     }
-    nat_obj_free_range(addr, size);
+    pp_fault("nat_heap_bytes: not bytes of a heap", at);
 }
 
-/* the N64 address a block header stands at: the heap hands out N64 addresses, so a block's place in the address space is part of its state */
-static u32 block_n64(const Block *b) { return nat_obj_n64(b); }
-
-void nat_heap_block_release(const Block *b) { nat_heap_payload_release(block_n64(b) + 32, b->size); }
-
-/* the N64 address of a payload pointer or of a handle slot pointer (the heap lookups work on the address space) */
-static u32 payload_n64(const void *p) { return nat_map_n64(p); }
-
-void *nat_heap_block_payload(const Block *b) { return nat_map_host(block_n64(b) + 32); }
-
-void *nat_heap_block_record(const Block *b, s32 sid, u32 bytes) { return nat_obj_new_bytes(sid, block_n64(b) + 32, bytes); }
-
-Heap *nat_heap_at(u32 heap_n64) { return (Heap *)nat_obj_at(NAT_SID_Heap, heap_n64); }
-u32 nat_heap_n64(const Heap *h) { return nat_obj_n64(h); }
-
-Heap *nat_heap_default(void)
-{
-    return heap.default_heap;
-}
+/* ---------------------------------------------------------------------------------------------- lookups */
+Heap *nat_heap_default(void) { return heap.default_heap; }
 
 /* heap_find @ 0x80095F8C: the last heap on the chain whose [first block, end) holds the payload */
 Heap *nat_heap_find(const void *payload)
 {
-    u32 addr = payload_n64(payload);
+    u32 pos;
+    Heap *at = place_of(payload, &pos);
     Heap *found = NULL;
-    for (Heap *h = nat_heap_default(); h; h = h->next)
-        if (addr >= block_n64(h->first) && addr < h->end) found = h;
+    for (Heap *h = nat_heap_default(); h != NULL; h = h->next)
+        if (h == at && h->first != NULL && pos >= h->first->pos && pos < nat_heap_end_pos(h)) found = h;
     return found;
-}
-
-void *nat_heap_handle_record(HandleSlot *slot, s32 sid)
-{
-    if (slot->payload != NULL)
-        slot->payload = nat_obj_at(sid, payload_n64(slot->payload));
-    return slot->payload;
 }
 
 /* A payload pointer that points into the slot array of one of the heap's handle tables is a handle: that slot. */
@@ -76,7 +364,7 @@ HandleSlot *nat_heap_handle_of(const Heap *h, const void *payload)
     HandleSlotArray *slots = h->tbl_slots;
     const HeapHandleTable *next = h->tbl_next;
 
-    while (slots != NULL && nat_obj_n64(slots) != 0) {  /* a table whose slots are a record (an imported heap whose tables were not made has none) */
+    while (slots != NULL) {
         u32 held = count < sizeof(HandleSlotArray) / sizeof(HandleSlot) ? count : (u32)(sizeof(HandleSlotArray) / sizeof(HandleSlot));   /* the slots the record holds */
         if (p >= &slots->slot[0] && p < &slots->slot[0] + held)
             return &slots->slot[p - &slots->slot[0]];
@@ -93,29 +381,63 @@ HandleSlot *nat_heap_handle_of(const Heap *h, const void *payload)
 Block *nat_heap_block_find(Heap *h, const void *payload, s32 tag)
 {
     HandleSlot *handle = nat_heap_handle_of(h, payload);
-    u32 addr = payload_n64(handle != NULL ? handle->payload : payload);
+    const void *place = handle != NULL ? handle->payload : payload;
+    u32 pos;
     Block *b = h->first;
+
+    if (place_of(place, &pos) != h) return NULL;
     while (b) {
-        if (tag != b->tag || addr < block_n64(b) || (b->next && addr >= block_n64(b->next))) b = b->next;
+        if (tag != b->tag || pos < b->pos || (b->next && pos >= b->next->pos)) b = b->next;
         else break;
     }
     return b;
 }
 
-static Block *new_block(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag)
+/* ---------------------------------------------------------------------------------------------- typed records */
+void *nat_heap_block_record(const Block *b, s32 sid, u32 bytes)
 {
-    Block *n = nat_obj_new(NAT_SID_Block, n64);
-    n->next = next;
-    n->prev = prev;
-    n->size = size;
-    n->owner = owner;
-    n->used = (s8)used;
-    n->tag = (s8)tag;
-    n->lock = 0;
-    n->magic = NAT_HEAP_MAGIC;
-    return n;
+    u32 pos = b->pos + NAT_HEAP_HEADER_BYTES;
+    memset(nat_heap_place(b->heap, pos), 0, bytes);
+    return record_add(b->heap, pos, sid, 1, nat_structs[sid].n64_size, bytes);
 }
 
+/* the live record of type sid that starts at pos of h, else NULL; a record of another type there is written back and ends (the bytes are read anew) */
+static void *record_at(Heap *h, u32 pos, s32 sid)
+{
+    for (unsigned i = 0; i < nrecords; i++) {
+        NatHeapRecord *r = &records[i];
+        if (r->heap != h || r->pos != pos) continue;
+        if (r->sid == sid) return r->host;
+        records_flush(h, pos, r->bytes);
+        free(r->host);
+        records[i] = records[--nrecords];
+        return NULL;
+    }
+    return NULL;
+}
+
+void *nat_heap_record_reuse(s32 sid, void *payload, u32 bytes)
+{
+    u32 pos;
+    Heap *h = place_of(payload, &pos);
+    void *host;
+
+    if (h == NULL) pp_fault("nat_heap_record_reuse: not a heap place", bytes);
+    host = record_at(h, pos, sid);
+    if (host != NULL) return host;
+    host = record_add(h, pos, sid, 1, nat_structs[sid].n64_size, bytes);
+    if (nat_heap_record_decode != NULL) nat_heap_record_decode(sid, h->arena + pos, bytes, host);
+    return host;
+}
+
+void *nat_heap_handle_record(HandleSlot *slot, s32 sid)
+{
+    if (slot->payload != NULL)
+        slot->payload = nat_heap_record_reuse(sid, slot->payload, nat_structs[sid].n64_size);
+    return slot->payload;
+}
+
+/* ---------------------------------------------------------------------------------------------- the allocator (mirror of game/memory) */
 /* the first-fit step of heap_alloc / heap_init (heap_block_alloc @ 0x80097384): the block now in use; `owner` is the handle slot (NULL: none) */
 static Block *block_alloc(Heap *heap, u32 size, void *owner, s32 tag)
 {
@@ -125,7 +447,7 @@ static Block *block_alloc(Heap *heap, u32 size, void *owner, s32 tag)
         if (!b->used && b->size >= size) break;
     if (!b) pp_fault("nat_heap: no free block large enough", size);
     if (b->size - size >= 64) {
-        Block *n = new_block(block_n64(b) + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
+        Block *n = nat_heap_block_new(heap, b->pos + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
         if (n->next) n->next->prev = n; else heap->last = n;
         b->next = n;
         b->size = size;
@@ -136,7 +458,13 @@ static Block *block_alloc(Heap *heap, u32 size, void *owner, s32 tag)
     return b;
 }
 
-u32 nat_heap_alloc(Heap *h, u32 size) { return block_n64(block_alloc(h ? h : nat_heap_default(), size, NULL, 0)) + 32; }
+u32 nat_heap_alloc(Heap *h, u32 size)
+{
+    Heap *heap = h ? h : nat_heap_default();
+    Block *b = block_alloc(heap, size, NULL, 0);
+    nat_heap_sync(heap);
+    return heap_payload_origin(nat_heap_block_payload(b));
+}
 
 /* heap_alloc_top @ 0x800CC3C0: the first free block that fits, searched from the end, carved from its high end */
 u32 nat_heap_alloc_top(Heap *heap, u32 size)
@@ -149,7 +477,7 @@ u32 nat_heap_alloc_top(Heap *heap, u32 size)
     if (!b) pp_fault("nat_heap: no free block large enough (top)", size);
     u32 bs = b->size;
     if (bs - size >= 64) {
-        Block *n = new_block(block_n64(b) + bs - size, b->next, b, size, 1, NULL, 0);
+        Block *n = nat_heap_block_new(heap, b->pos + bs - size, b->next, b, size, 1, NULL, 0);
         if (n->next) n->next->prev = n; else heap->last = n;
         b->next = n;
         b->size = bs - size - 32;
@@ -159,24 +487,25 @@ u32 nat_heap_alloc_top(Heap *heap, u32 size)
         b->used = 1;
         b->tag = 0;
     }
-    return block_n64(b) + 32;
+    nat_heap_sync(heap);
+    return heap_payload_origin(nat_heap_block_payload(b));
 }
 
 /* heap_alloc_at @ 0x800A0FDC: a used block whose payload starts at `at` */
 void *nat_heap_alloc_at(void *at, u32 size)
 {
-    u32 addr = payload_n64(at);
     Heap *heap = nat_heap_find(at);
+    u32 pos = nat_heap_pos_of(heap, at);
     size = (size + 31) & ~31u;
     Block *b;
     for (b = heap->first; b; b = b->next)
-        if (addr >= block_n64(b) && (!b->next || addr < block_n64(b->next))) break;
-    if (addr != block_n64(b) + 32) {
-        u32 before = addr - block_n64(b) - 32;
+        if (pos >= b->pos && (!b->next || pos < b->next->pos)) break;
+    if (pos != b->pos + 32) {
+        u32 before = pos - b->pos - 32;
         u32 bsize = b->size;
         Block *bnext = b->next, *bprev = b->prev;
-        if (before < 64) nat_obj_free(b);                /* the new header overwrites part of the old one: the gap joins the block in front */
-        Block *n = new_block(addr - 32, bnext, NULL, bsize - before, 1, NULL, 0);
+        if (before < 64) nat_heap_block_drop(b);         /* the new header overwrites part of the old one: the gap joins the block in front */
+        Block *n = nat_heap_block_new(heap, pos - 32, bnext, NULL, bsize - before, 1, NULL, 0);
         if (n->next) n->next->prev = n; else heap->last = n;
         if (before >= 64) {
             n->prev = b;
@@ -190,7 +519,7 @@ void *nat_heap_alloc_at(void *at, u32 size)
         b = n;
     }
     if (b->size - size >= 64) {
-        Block *n = new_block(block_n64(b) + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
+        Block *n = nat_heap_block_new(heap, b->pos + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
         if (n->next) n->next->prev = n; else heap->last = n;
         b->next = n;
         b->size = size;
@@ -198,40 +527,26 @@ void *nat_heap_alloc_at(void *at, u32 size)
     b->owner = NULL;
     b->used = 1;
     b->tag = 0;
+    nat_heap_sync(heap);
     return nat_heap_block_payload(b);
 }
 
-/* memmove of the payload of one block over another (heap_compact, heap_block_relocate; sizes are multiples of 32): the words of the state, read and
- * written as the game reads them, in the order that is safe for the overlap */
-void nat_heap_payload_move(void *dst, const void *src, u32 size)
-{
-    u32 to = payload_n64(dst);
-    u32 from = payload_n64(src);
-    u32 words = size >> 2;
-    u32 *w = malloc((size_t)(words ? words : 1) * 4);
-
-    if (w == NULL) pp_fault("nat_heap_payload_move: out of host memory", size);
-    for (u32 i = 0; i < words; i++) w[i] = nat_peek_u32(from + 4 * i);
-    nat_heap_payload_release(from, size);           /* the records of both ranges end: the source bytes move away, the target bytes (a free block, */
-    nat_heap_payload_release(to, size);             /* with the moved block's header when they are adjacent) are overwritten */
-    for (u32 i = 0; i < words; i++) nat_poke_u32(to + 4 * i, w[i]);
-    free(w);
-}
-
-/* heap_free @ 0x80095FD8: free and merge with free neighbours (the poison fill of the payload is not state) */
+/* heap_free @ 0x80095FD8: poison the payload, free and merge with free neighbours (a header merged away is poisoned too) */
 void nat_heap_free(void *payload, s32 tag)
 {
     Heap *heap = nat_heap_find(payload);
-    Block *block = nat_heap_block_find(heap, payload, tag);
-    if (!block) pp_fault("nat_heap_free: no such block", payload_n64(payload));
+    Block *block = heap ? nat_heap_block_find(heap, payload, tag) : NULL;
+    if (!block) pp_fault("nat_heap_free: no such block", 0);
     nat_heap_block_release(block);
+    arena_poison(heap, block->pos + 32, block->size);
     if (block->owner) ((HandleSlot *)block->owner)->payload = NULL;   /* the handle slot that held the payload */
     Block *next = block->next;
     if (next && !next->used) {
         block->next = next->next;
         if (block->next) block->next->prev = block; else heap->last = block;
         block->size += next->size + 32;
-        nat_obj_free(next);
+        arena_poison(heap, next->pos, 32);
+        nat_heap_block_drop(next);
     }
     Block *prev = block->prev;
     block->owner = NULL;
@@ -242,8 +557,10 @@ void nat_heap_free(void *payload, s32 tag)
         prev->next = block->next;
         if (prev->next) prev->next->prev = prev; else heap->last = prev;
         prev->size += block->size + 32;
-        nat_obj_free(block);
+        arena_poison(heap, block->pos, 32);
+        nat_heap_block_drop(block);
     }
+    nat_heap_sync(heap);
 }
 
 /* heap_block_size @ 0x8009731C */
@@ -253,34 +570,6 @@ u32 nat_heap_block_size(const void *payload)
     return nat_heap_block_find(h, payload, 0)->size;
 }
 
-/* heap_init @ 0x800E7B44 */
-Heap *nat_heap_init(u32 heap_n64, u32 end_n64, u16 count, u16 a)
-{
-    Heap *h = nat_obj_new(NAT_SID_Heap, heap_n64);
-    h->magic = NAT_HEAP_MAGIC;
-    h->next = NULL;
-    h->end = end_n64;
-    u32 first = (heap_n64 + 67) & ~31u;
-    Block *b = new_block(first, NULL, NULL, end_n64 - first - 32, 0, NULL, 0);
-    h->first = h->last = b;
-    h->tbl_count = count;                                /* heap_init(heap, count, a): the first table's slot count, the handle limit */
-    h->max_handles = a;
-    h->tbl_next = NULL;
-    if (count > 0) {
-        if (count > sizeof(HandleSlotArray) / sizeof(HandleSlot)) pp_fault("nat_heap_init: more handle slots than a HandleSlotArray holds", count);
-        h->tbl_slots = nat_heap_block_record(block_alloc(h, (u32)count * 4, NULL, 1), NAT_SID_HandleSlotArray, (u32)count * 4);   /* zeroed: every slot free */
-    } else {
-        h->tbl_slots = NULL;
-    }
-    return h;
-}
-
-void nat_heap_bytes(u32 at, u8 *dst, u32 n)
-{
-    for (u32 i = 0; i < n; i++)
-        dst[i] = (u8)(nat_peek_u32((at + i) & ~3u) >> (24 - 8 * ((at + i) & 3u)));
-}
-
 /* ---- typed allocation (nat_heap.h) */
 void *pp_heap_alloc(Heap *heap, u32 size);       /* memory/heap_alloc.c */
 void *pp_heap_alloc_top(Heap *heap, u32 size);   /* memory/heap_alloc_top.c */
@@ -288,58 +577,39 @@ void *pp_heap_alloc_top(Heap *heap, u32 size);   /* memory/heap_alloc_top.c */
 void *nat_heap_alloc_bytes(Heap *h, u32 size) { return pp_heap_alloc(h, size); }
 void *nat_heap_alloc_top_bytes(Heap *h, u32 size) { return pp_heap_alloc_top(h, size); }
 
-/* The record arrays made over payloads: one contiguous host array per allocation, which the payload release ends. */
-#define RECORD_ARRAYS_MAX 256
-static struct { u32 n64, size; void *host; } record_arrays[RECORD_ARRAYS_MAX];
-static unsigned nrecord_arrays;
-
-static void record_arrays_release(u32 addr, u32 size)
-{
-    for (unsigned i = 0; i < nrecord_arrays;) {
-        if (record_arrays[i].n64 >= addr && record_arrays[i].n64 < addr + size) {
-            nat_foreign_remove(record_arrays[i].host);
-            free(record_arrays[i].host);
-            record_arrays[i] = record_arrays[--nrecord_arrays];
-        } else {
-            i++;
-        }
-    }
-}
-
 void *nat_heap_alloc_records(Heap *h, s32 sid, u32 count, u32 n64_stride)
 {
-    const NatStruct *st = &nat_structs[sid];
     void *payload = pp_heap_alloc(h, count * n64_stride);
-    u32 at = payload_n64(payload);
-    void *records = calloc(count ? count : 1, st->native_size);
+    u32 pos;
+    Heap *at = place_of(payload, &pos);
 
-    if (records == NULL) pp_fault("nat_heap_alloc_records: out of host memory", count);
-    if (nrecord_arrays == RECORD_ARRAYS_MAX) pp_fault("nat_heap_alloc_records: table full", count);
-    nat_heap_free_hook_add(record_arrays_release);
-    nat_foreign_add(at, count * n64_stride, records, count * st->native_size, n64_stride, st->native_size, st->name);
-    record_arrays[nrecord_arrays].n64 = at;
-    record_arrays[nrecord_arrays].size = count * n64_stride;
-    record_arrays[nrecord_arrays].host = records;
-    nrecord_arrays++;
-    return records;
+    return record_add(at, pos, sid, count, n64_stride, count * n64_stride);
+}
+
+void *nat_heap_alloc_table(Heap *h, s32 sid, u32 size)
+{
+    u32 stride = nat_structs[sid].n64_size;
+    void *payload = pp_heap_alloc(h, size);
+    u32 pos;
+    Heap *at = place_of(payload, &pos);
+    u32 count = stride != 0 && size / stride != 0 ? size / stride : 1;
+
+    return record_add(at, pos, sid, count, stride, size);
 }
 
 void *heap_payload_align(void *payload, u32 add, u32 mask)
 {
-    u32 at = payload_n64(payload);
+    u32 at = heap_payload_origin(payload);
     return (u8 *)payload + (((at + add) & ~mask) - at);
 }
 
-u32 heap_payload_origin(const void *p)
+void *overlay_region(void)
 {
-    if (nat_heap_find(p) == NULL) pp_fault("heap_payload_origin: not a heap payload", 0);
-    return payload_n64(p);
+    Heap *h = nat_heap_default();
+    return nat_heap_place(h, OVERLAY_REGION_ORIGIN - h->origin);
 }
-
-#define OVERLAY_REGION_ORIGIN 0x8038A400u   /* the overlay region block's payload in the original */
-void *overlay_region(void) { return nat_map_host(OVERLAY_REGION_ORIGIN); }
 
 void nat_foreign_add_payload(void *payload, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what)
 {
-    nat_foreign_add(payload_n64(payload), size, host, host_size, elem_n64, elem_host, what);
+    nat_foreign_add(heap_payload_origin(payload), size, host, host_size, elem_n64, elem_host, what);
 }
