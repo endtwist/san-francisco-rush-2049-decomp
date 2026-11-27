@@ -861,7 +861,7 @@ field Car 0x768 f32 unk_768
 struct EffectObj 36
   next  0 ptr EffectObj
   start 8 f32
-  handle 12 s32
+  handle 12 ptr PolyRecord
   pos  16 f32[3]
   bytes 28 u8[4]
   enabled 32 s32

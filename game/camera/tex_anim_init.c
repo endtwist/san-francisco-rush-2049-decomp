@@ -47,6 +47,12 @@ static NlTexture *find_texture(const char *name)
  * exception vector (four instructions) and the words at 0x18 and 0x1C are 0 in every recorded session. */
 #define ABSENT_ENTRY_IMAGE_WORD 0u
 #define ABSENT_ENTRY_FLAGS 0u
+/* The flags of an absent entry have no image bit, so the original reads its image word (0) as a display list: tex_dl_image_get walks the console's memory
+ * from address 0 in 8-byte steps for a 0xFD (set image) or 0xDF (end) byte. Below 0x400 lie the exception vectors and the OS globals, none with such
+ * a byte at a step; from 0x400 the boot segment's code (ROM 0x1000 on, which IPL3 copies there). The first hit is the 0xDF of the instruction
+ * DFAE0000 (ld t6, 0(sp)) at 0x80009BD0, so the walk returns its "no image" value. Origin: the walk run over the ROM's
+ * boot segment with the low 0x400 bytes of 211 recorded native images (every session, every frame: the same result). */
+#define ABSENT_ENTRY_DL_IMAGE TEX_OUTPUT_NO_IMAGE
 
 /* the image of a texture entry (its texels, or the display list of a display-list texture) and its flags */
 static const u8 *texture_image(const NlTexture *entry)
@@ -109,7 +115,7 @@ void pp_tex_anim_init(void)
             else if (entry != NULL)
                 item->output = tex_dl_image_get(entry->image);   /* the image of the entry's display list */
             else
-                item->output = NULL;   /* an absent entry has no list (the original walked the console's low memory from 0 for one) */
+                item->output = ABSENT_ENTRY_DL_IMAGE;   /* an absent entry: what the original's walk of the console's memory from 0 finds */
             seq->time = seq->default_time;
             seq->current = seq->maximum;
         }

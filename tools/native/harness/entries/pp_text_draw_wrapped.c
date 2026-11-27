@@ -5,6 +5,7 @@
  * would be no native object when the state is exported. The entry passes a byte view of the string's address (nat_bytes_view: the bytes as the game reads
  * them, mapped back to the address on export); the function writes the byte before a 16-bit line and puts it back, so the view's bytes are left as they were.
  */
+#include "../tools/native/harness/nat_thunk.h"
 #include "dc_font.h"
 #include "dc_tex_banks.h"
 

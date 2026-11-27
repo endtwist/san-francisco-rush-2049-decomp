@@ -20,7 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "native/nat.h"
-#include "native/nat_thunk.h"
+#include "nat_thunk.h"
 
 /* the span in bytes, from n64, that the recorded call touched within `limit` bytes (dc_main.c): the size of a host copy */
 u32 dc_case_extent(u32 n64, u32 limit);

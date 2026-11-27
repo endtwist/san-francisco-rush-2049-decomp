@@ -89,6 +89,7 @@ static u32 block_position(const void *block)
 }
 
 static void font_forget_range(u32 addr, u32 size);
+static void font_payload_forget(void *payload, u32 size) { font_forget_range(heap_payload_origin(payload), size); }   /* the heap's free hook */
 
 NlFontMetrics *nat_font_bank(const void *block)
 {
@@ -122,7 +123,7 @@ NlFontMetrics *nat_font_bank(const void *block)
         pp_fault("nat_font_bank: no free font entry", n64);
     }
     font_decode(e, n64);
-    nat_heap_free_hook_add(font_forget_range);
+    nat_heap_free_hook_add(font_payload_forget);
     return &e->m;
 }
 

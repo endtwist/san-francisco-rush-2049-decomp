@@ -330,9 +330,10 @@ static struct {
     u8 *host;
 } venue_blocks[VENUE_BLOCKS];
 
-/* the heap frees the payload [addr, addr + size): the venue blocks in it end */
-static void venue_blocks_forget(u32 addr, u32 size)
+/* the heap releases the payload [payload, payload + size): the venue blocks in it end */
+static void venue_blocks_forget(void *payload, u32 size)
 {
+    u32 addr = heap_payload_origin(payload);
     s32 i;
 
     for (i = 0; i < VENUE_BLOCKS; i++) {

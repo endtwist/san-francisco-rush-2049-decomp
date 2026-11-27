@@ -6,7 +6,7 @@
  * first vector and reads each source vector (a word of the caller's frame or of the state) into a local.
  */
 #include "native/types.h"
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "audio/snd_listener.h"
 
 void pp_snd_listener_vectors_set(f32 (*node_vectors)[3], const f32 *a, const f32 *b, const f32 *c, const f32 *d);

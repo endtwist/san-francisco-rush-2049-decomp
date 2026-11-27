@@ -5,7 +5,7 @@
  * commands). The entry copies the commands from `start` to `end` and the one after them (the function reads one command ahead) through the address
  * accessors into a local array, runs the function on it, and writes back the second word of every command it changed.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 
 typedef struct DcDlCmd {
     u32 w0, w1;

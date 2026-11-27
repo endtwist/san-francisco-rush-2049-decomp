@@ -4,7 +4,7 @@
  * The case keeps the head of the ghost profile list as a plain word of the image: it is read again as the cell it names (the cells and the records are roots).
  * (The registry thunk the production file carried until the bridges of game/save went; it is harness code.)
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "native/nat_buf.h"
 
 ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry);

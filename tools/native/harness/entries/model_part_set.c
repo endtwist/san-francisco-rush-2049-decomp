@@ -5,7 +5,7 @@
  * decodes the records of the list (the id's index and below, or the list's count when that is more) from the words of the image into a host array,
  * lets the address map resolve the table word to it, and writes the record words the call changed back to the image.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
 
 s32 model_part_set(u16 id, s16 part, u16 value);

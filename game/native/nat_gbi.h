@@ -55,17 +55,14 @@ static inline void gfx_emit(GfxCmd **cursor, u32 w0, u32 w1)
     *cursor = g + 1;
 }
 
-/* The address word of the display lists and the RSP task records (the microcode's 32-bit address of the console memory): gfx_address_of gives the word that names an
- * object or a place in a command buffer (NULL: 0), gfx_object_at the object or bytes a word of a command names (0: NULL). Every command that carries
- * an address, and every reader of one, goes through these two. */
-static inline u32 gfx_address_of(const void *p)
-{
-    return nat_map_n64(p);
-}
-static inline void *gfx_object_at(u32 word)
-{
-    return nat_map_host(word);
-}
+/* The address word of the display lists and the RSP task records (the microcode's 32-bit address of the console memory). This is the one boundary where a
+ * place has an address: a display-list word must hold the original's address, because the RSP / the renderer resolve it. gfx_address_of gives the word of
+ * an object or a place in a command buffer (NULL: 0), gfx_object_at the object or bytes a word names (0: NULL). Both are computed from typed origins, not
+ * from a memory view: a heap place by heap_payload_origin (and the arena place of a heap word), a root element or member by the layout table's origins
+ * (nat_root_origin / nat_root_place), an object of a loaded resource by the loader's own map, the frame blocks and vertex buffers by their named origins
+ * (nat_res_typed.c). Every command that carries an address, and every reader of one, goes through these two. */
+u32 gfx_address_of(const void *p);
+void *gfx_object_at(u32 word);
 
 /* the `n` bytes a command word names (a loaded display list, a vertex block, a palette): big-endian bytes in place, read and written directly; NULL for 0
  * (nat_res_typed.c) */

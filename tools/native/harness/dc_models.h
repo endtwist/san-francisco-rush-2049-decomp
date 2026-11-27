@@ -4,7 +4,7 @@
 #ifndef DC_MODELS_H
 #define DC_MODELS_H
 #include <stdlib.h>
-#include "native/nat_thunk.h"
+#include "nat_thunk.h"
 #include "native/loaders/nl_objs.h"
 #include "dc_tex_banks.h"
 

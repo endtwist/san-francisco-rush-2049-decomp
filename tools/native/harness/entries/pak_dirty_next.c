@@ -6,7 +6,7 @@
  * address, written when the offset is (a run start: offsets are multiples of 32, so the start value below is never one).
  * (The registry thunk the production file carried until the bridges of game/save went; it is harness code.)
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "native/nat_buf.h"
 
 s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off);

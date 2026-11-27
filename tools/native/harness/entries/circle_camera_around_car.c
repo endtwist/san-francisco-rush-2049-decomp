@@ -3,7 +3,7 @@
  *
  * The entry the registry thunk was, rebuilt for the harness: the position and the optional matrix are read from the addresses the original took.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "native/types.h"
 #include "native/nat.h"
 

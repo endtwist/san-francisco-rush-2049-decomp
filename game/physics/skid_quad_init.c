@@ -60,5 +60,5 @@ void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color)
     obj->bytes[2] = color[2];
     obj->bytes[3] = 192;
     colour = ((u32)obj->bytes[0] << 24) | ((u32)obj->bytes[1] << 16) | ((u32)obj->bytes[2] << 8) | obj->bytes[3];
-    poly_record_set((s32)(obj->handle - poly_records), 4, (const Vec3 *)slot->quad, 0, &colour, 0, 0);
+    poly_record_set(poly_record_index(obj->handle), 4, (const Vec3 *)slot->quad, 0, &colour, 0, 0);
 }

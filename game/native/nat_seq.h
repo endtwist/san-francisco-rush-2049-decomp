@@ -13,7 +13,6 @@
 #include <stdlib.h>
 #include "pp_rt.h"
 #include "native/nat.h"
-#include "native/nat_thunk.h"
 
 typedef struct SequenceOptions {
     u32 flags;                  /* 1 track mask, 2 speed, 4 volume fade, 8 group map, 16 start paused */

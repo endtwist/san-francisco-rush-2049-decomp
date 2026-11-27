@@ -5,7 +5,7 @@
  * 0x803B9A50, overlay_b_bss_clear for 0x80394F70: native/nat.h); the original took the range ends and two words it never used. The
  * registry arguments are: dst, name (unused), end, bss_end, rom_start (unused), bss_start, the address of the loaded flag, the ROM address of the data.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "native/nat.h"
 
 void pp_game_load_overlay(void *area, u32 area_size, void (*bss_clear)(void), s8 *loaded, u32 rom);

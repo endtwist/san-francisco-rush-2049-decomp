@@ -105,9 +105,11 @@ static void road_tables_unmap(void)
     road_tables.base = 0;
 }
 
-/* the heap block [addr, addr + size) is freed: when it held the blob the tables were decoded from, their address-map entries go */
-static void road_tables_forget(u32 addr, u32 size)
+/* the heap payload [payload, payload + size) is released: when it held the blob the tables were decoded from, their address-map entries go */
+static void road_tables_forget(void *payload, u32 size)
 {
+    u32 addr = heap_payload_origin(payload);
+
     if (road_tables.base != 0 && road_tables.base >= addr && road_tables.end <= addr + size)
         road_tables_unmap();
 }

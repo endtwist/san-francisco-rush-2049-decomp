@@ -5,7 +5,7 @@
  * output halfwords through the address accessors into local buffers (the stream has at most two bytes per output entry, plus one run), runs the function on
  * them and writes the halfwords it changed back.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 
 void trk_polylist_decode(const u8 *input, s32 count, u16 *front, u32 marker);
 

@@ -7,7 +7,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b5.h"
-#include "native/nat_thunk_b6.h"
+#include "../tools/native/harness/nat_thunk_b6.h"
 
 s32 trk_vidx_decode(const u8 *input, s32 n, s16 *out);
 

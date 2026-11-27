@@ -4,7 +4,7 @@
  * The case keeps the list heads as plain words of the image: the first node of each list is made an object, its chain follows.
  * (The registry thunk the production file carried until the bridges of game/save went; it is harness code.)
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "native/nat_buf.h"
 
 void pp_ghost_entries_drop(PakNoteHandle *note);

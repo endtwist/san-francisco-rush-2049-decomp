@@ -142,6 +142,11 @@ void nat_scratch_export(u8 *scratch);
 u32 *nat_cell(u32 n64);
 void *nat_ptr(u32 n64);
 u32 nat_local_slot(u32 size);      /* a free pseudo address in the stack range ( + k * 0x100) for a local of `size` bytes: one counter for every translation unit */
+/* typed origins: the original's address of a place of the layout table (a root element or member, any byte of a byte root) and the place an original address
+ * names there (NULL: none); the original's address of a byte of a registered foreign run */
+int nat_root_origin(const void *p, u32 *word);
+void *nat_root_place(u32 word);
+int nat_foreign_origin(const void *p, u32 *word);
 void *nat_foreign_host(u32 n64);   /* host address of a registered foreign object, any N64 range (a pseudo local address); NULL if none */
 
 /* ---- live memory view: the native state is the game's memory (the switch; native_ser.c, "live memory view").

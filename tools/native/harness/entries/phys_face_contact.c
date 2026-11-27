@@ -7,7 +7,7 @@
  * record: NULL). The entry builds the native ContactRecord from those words, runs the function and writes the record back to them; the polygon is the
  * record of the road table at its address.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "physics/contact_native.h"

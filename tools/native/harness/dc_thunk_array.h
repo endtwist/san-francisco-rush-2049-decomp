@@ -11,7 +11,7 @@
 #define DC_THUNK_ARRAY_H
 #include <stdlib.h>
 #include <string.h>
-#include "native/nat_thunk.h"
+#include "nat_thunk.h"
 
 typedef struct DcBytes {
     u32 n64;

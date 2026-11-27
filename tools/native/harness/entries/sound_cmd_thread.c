@@ -4,7 +4,7 @@
  * The argument is the thread's unused start argument. The sound a command slot names (snd_cmd_pool[i].node) is a heap record the state import
  * does not make: each such pointer gets its SndNode object before the thread runs.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 
 void sound_cmd_thread(void *arg);
 

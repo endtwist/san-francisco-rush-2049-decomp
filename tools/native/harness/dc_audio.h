@@ -12,7 +12,7 @@
 #ifndef DC_AUDIO_H
 #define DC_AUDIO_H
 #include <stdlib.h>
-#include "native/nat_thunk.h"
+#include "nat_thunk.h"
 #include "dc_thunk.h"
 
 #define DC_PI_EXTRA 32u          /* entries past pi_request_count that the call may append */

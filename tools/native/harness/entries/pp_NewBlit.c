@@ -5,6 +5,7 @@
  * back to the address the original stored in the blit; a host copy of the string would be no native object. NewBlit runs InitBlit, so the texture banks
  * its lookup searches are prepared like the ones of InitBlit.
  */
+#include "../tools/native/harness/nat_thunk.h"
 #include "dc_tex_banks.h"
 #include "hud/blit_native.h"
 

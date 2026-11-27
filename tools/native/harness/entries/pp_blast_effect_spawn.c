@@ -5,7 +5,7 @@
  * cannot give a native pointer to a word of the caller's frame, so the entry reads the words through the address accessors into a local halfword or vector and
  * passes that; the function does not store the pointer or write through it.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 
 void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue);
 
