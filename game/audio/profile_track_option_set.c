@@ -6,7 +6,7 @@
  * block of the serialized profile is checksummed into m_race.cs, and the checksummed range is marked dirty in the owner's note image.
  *
  * The cell is the ProfileOwner of native/profile_types.h (slot -> object -> resource -> NlProfile). The checksum is the loader's
- * nl_pak_block_checksum over the serialized profile bytes; the dirty range goes to pak_note_mark_dirty_at with the object's note handle and
+ * nl_pak_block_checksum over the serialized profile bytes; the dirty range goes to pak_note_mark_dirty_offset with the object's note handle and
  * the profile address of the chain record.
  *
  * ROM: 0x800B4738 (224 bytes)
@@ -22,7 +22,7 @@
 #define DIRTY_OFFSET 0x48            /* the dirty range starts at the checksum word */
 #define DIRTY_SIZE 0x14
 
-void pak_note_mark_dirty_at(PakNoteHandle *h, u32 addr, u32 size);   /* save/pak_note_mark_dirty.c */
+void pak_note_mark_dirty_offset(PakNoteHandle *h, u32 offset, u32 size);   /* save/pak_note_mark_dirty.c: bytes [offset, offset + size) of the note payload */
 
 void profile_track_option_set(const ProfileOwner *owner, u32 code, u32 value)
 {
@@ -42,5 +42,5 @@ void profile_track_option_set(const ProfileOwner *owner, u32 code, u32 value)
     *option = (u8)val;
     nl_profile_serialize(profile, image, sizeof image);
     profile->m_race.cs = nl_pak_block_checksum(image + OPTION_BLOCK_OFFSET, OPTION_BLOCK_SIZE);
-    pak_note_mark_dirty_at(object->note, resource->fields_n64 + DIRTY_OFFSET, DIRTY_SIZE);
+    pak_note_mark_dirty_offset(object->note, DIRTY_OFFSET, DIRTY_SIZE);
 }
