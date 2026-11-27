@@ -17,6 +17,7 @@
  * ROM: 0x80093B20 (3280 bytes)
  */
 #include "native/types.h"
+#include "native/nat_idx.h"
 #include "scene_native.h"
 
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -51,10 +52,15 @@ static u32 color_byte(u32 word, s32 k)
     return (word >> (24 - 8 * k)) & 0xFFu;
 }
 
-/* the palette entry (a colour word) the 5-bit field of a sound-flag word picks */
+/* The palette entry (a colour word) the 5-bit field of a sound-flag word picks. The field can name 32 words, but a palette has 26. The writers of
+ * the sound-flag words keep it below 26: the only non-zero writer is phys_wheel_force (physics/pa_wheel_force.c), which stores the cnt halfword of
+ * the road polygon under the wheel (cnt & 0x7FF when cnt & 0x30, so field 0); update_game_data copies those words to the CarData record this reads;
+ * respawn and init_road clear them. Over the polygon tables of all 19 road resources (139_road_TRACK1 .. 157_road_OBSTACLE1) the largest field
+ * is 25 (tools/native/road_palette_index.py). Indices 26..31 never occur, so the last palette (track 4 and 14-18) never reads past venue_palettes. */
+#define PALETTE_WORDS 26
 static u32 palette_pick(const u32 *palette, u16 flags)
 {
-    return palette[(flags & 63488) >> 11];
+    return palette[nat_idx((flags & 63488) >> 11, PALETTE_WORDS)];
 }
 
 static u32 with_alpha(u32 word, u32 alpha)
@@ -96,7 +102,7 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
     st = &NAT_AT(cars, car);
     if (st->car_type == 2)
         pp_car_exhaust_flames_update(car, hidden);
-    palette = (const u32 *)NAT_AT(venue_ptr_table, track_index);   /* the 32 colour words of the track */
+    palette = (const u32 *)NAT_AT(venue_ptr_table, track_index);   /* the 26 colour words of the track's palette (venue_palettes) */
     p0 = palette_pick(palette, (u16)c->sound_flags_0);
     p3 = palette_pick(palette, (u16)c->sound_flags_3);
     p1 = palette_pick(palette, (u16)c->sound_flags_1);
