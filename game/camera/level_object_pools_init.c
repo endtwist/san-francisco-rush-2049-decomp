@@ -59,7 +59,7 @@ static void node_pool_init(ObjPool *p, ObjNode *mem, s32 count, s32 size)
         return;
     node[0] = mem;
     for (i = 1; i < count; i++)
-        node[NAT_IDX(i, SMALL_POOL_NODES)] = NAT_TABLE_NEW(ObjNode, mem, i, 8u);
+        node[NAT_IDX(i, SMALL_POOL_NODES)] = NAT_TABLE_RECORD(ObjNode, mem, i, 8u);   /* the records of the block (the original writes only the link word) */
     for (i = 0; i < count - 1; i++)
         node[NAT_IDX(i, SMALL_POOL_NODES)]->link = node[NAT_IDX(i + 1, SMALL_POOL_NODES)];
     node[count - 1]->link = NULL;

@@ -214,6 +214,15 @@ void nat_heap_adopt_record(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, voi
     record_entry(h, pos, sid, count, stride, count * stride, host);   /* the importer's record: registered and freed by the serializer */
 }
 
+void nat_heap_record_trim(const void *host, u32 count)
+{
+    for (Rec *e = by_host[host_hash(host)]; e != NULL; e = e->host_next)
+        if (e->r.host == host && !e->r.owned && count != 0 && count < e->r.count) {
+            e->r.count = count;
+            e->r.bytes = count * e->r.stride;
+        }
+}
+
 /* the original's offset, in record r, of the member that host byte p (inside r's hosts) names */
 static u32 record_member_off(const NatHeapRecord *r, const void *p)
 {
@@ -887,14 +896,16 @@ void *pp_heap_alloc_top(Heap *heap, u32 size);   /* memory/heap_alloc_top.c */
 void *nat_heap_alloc_bytes(Heap *h, u32 size) { return pp_heap_alloc(h, size); }
 void *nat_heap_alloc_top_bytes(Heap *h, u32 size) { return pp_heap_alloc_top(h, size); }
 
-void *nat_heap_alloc_records(Heap *h, s32 sid, u32 count, u32 n64_stride)
+void *nat_heap_records_over(void *payload, s32 sid, u32 count, u32 n64_stride)
 {
-    void *payload = pp_heap_alloc(h, count * n64_stride);
     u32 pos;
     Heap *at = place_of(payload, &pos);
 
+    if (at == NULL) pp_fault("nat_heap_records_over: not a heap place", count * n64_stride);
     return record_add(at, pos, sid, count, n64_stride, count * n64_stride);
 }
+
+void *nat_heap_alloc_records(Heap *h, s32 sid, u32 count, u32 n64_stride) { return nat_heap_records_over(pp_heap_alloc(h, count * n64_stride), sid, count, n64_stride); }
 
 void *nat_heap_table_at(void *payload, s32 sid, u32 size)
 {

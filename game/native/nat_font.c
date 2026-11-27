@@ -49,27 +49,47 @@ static void font_drop(NatFontEnt *e)
     memset(e, 0, sizeof *e);
 }
 
+/* the font's bytes [0, n) of the block as the game holds them: a record over the block's bytes (a view another reader made there) is written into them first */
+static void font_bytes(const u8 *block, u8 *dst, u32 n)
+{
+    if (nat_heap_is_place(block)) {
+        nat_heap_read(block, dst, n);
+    } else {
+        memcpy(dst, block, n);
+    }
+}
+
 static void font_decode(NatFontEnt *e, u8 *block)
 {
-    u32 i, count;
+    u32 i, count, n;
+    u8 hdr[NL_FONTHDR_SIZE];
+    u8 *bytes;
 
     memset(e, 0, sizeof *e);
     e->block = block;
     e->origin = heap_payload_origin(block);
-    nl_FontHdr_read(&e->m.hdr, block);
+    font_bytes(block, hdr, NL_FONTHDR_SIZE);
+    nl_FontHdr_read(&e->m.hdr, hdr);
     count = e->m.hdr.table_count;
+    n = NL_FONTHDR_SIZE + count * NL_FONTGLYPH_SIZE + (e->m.hdr.kerning != 0 ? count * count : 0);
+    bytes = (u8 *)malloc(n);
+    if (bytes == NULL) {
+        pp_fault("nat_font_bank: out of host memory", n);
+    }
+    font_bytes(block, bytes, n);
     for (i = 0; i < count; i++) {
-        nl_FontGlyph_read(&e->glyph[i], block + NL_FONTHDR_SIZE + NL_FONTGLYPH_SIZE * i);
+        nl_FontGlyph_read(&e->glyph[i], bytes + NL_FONTHDR_SIZE + NL_FONTGLYPH_SIZE * i);
     }
     e->m.glyph = e->glyph;
     e->size = NL_FONTHDR_SIZE + count * NL_FONTGLYPH_SIZE;
     if (e->m.hdr.kerning != 0 && count != 0) {
         e->m.kern = (u8 *)malloc(count * count);
-        memcpy(e->m.kern, block + e->size, count * count);
+        memcpy(e->m.kern, bytes + e->size, count * count);
         e->m.nkern = count * count;
         e->m.kern_origin = e->origin + e->size;
         e->size += count * count;
     }
+    free(bytes);
     /* the metrics are the records over the header and glyph record bytes of the block (text.bank / text.glyphs name them in the original) */
     nat_heap_records_attach(NAT_SID_NlFontMetrics, block, &e->m, 1, NL_FONTHDR_SIZE);
     if (count != 0)
@@ -97,6 +117,9 @@ NlFontMetrics *nat_font_bank(const void *block)
 
     if (block == NULL) {
         return NULL;
+    }
+    if (nat_heap_is_place(block)) {
+        block = nat_heap_arena_place(block);   /* the block is its arena bytes, whatever record over them the pointer names */
     }
     for (i = 0; i < NAT_FONT_MAX; i++) {
         if (font_ent[i].block == block) {
@@ -171,12 +194,28 @@ void nat_font_header_store(const NlFontMetrics *m)
     }
 }
 
+/* A pointer that is no metrics object (a state read back from the image: the word is the font block's address) names the font block's place: the arena
+ * byte, or a record over the block's first bytes. The metrics are the block's, made from the arena bytes, and text.bank names them from here on (the
+ * original's word is the same address); text.glyphs too when it names the block's glyph records. */
 NlFontMetrics *nat_font_current(void)
 {
+    const void *block;
+    NlFontMetrics *bank;
+
     if (text.bank == NULL) {
         return NULL;
     }
-    return font_entry(text.bank) != NULL ? text.bank : nat_font_bank(text.bank);
+    if (font_entry(text.bank) != NULL) {
+        return text.bank;
+    }
+    block = nat_heap_is_place(text.bank) ? nat_heap_arena_place(text.bank) : (const void *)text.bank;
+    bank = nat_font_bank(block);
+    if (text.glyphs != NULL && !nat_is_token(text.glyphs) && nat_heap_is_place(text.glyphs) && nat_heap_is_place(block) &&
+        heap_payload_origin(text.glyphs) == heap_payload_origin(block) + NL_FONTHDR_SIZE) {
+        text.glyphs = bank->glyph;
+    }
+    text.bank = bank;
+    return bank;
 }
 
 /* the kerning rows follow the glyph records in the block; each glyph record's `image` word names its row there: the value the original stores (the row's

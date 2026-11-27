@@ -96,6 +96,8 @@ void *nat_heap_alloc_bytes(Heap *h, u32 size);                                /*
 void *nat_heap_alloc_top_bytes(Heap *h, u32 size);                            /* heap_alloc_top: the same, at the top of the heap */
 /* heap_alloc of count * n64_stride bytes, the payload as `count` contiguous records of struct `sid` (zeroed): element k is ((T *)p)[k] */
 void *nat_heap_alloc_records(Heap *h, s32 sid, u32 count, u32 n64_stride);
+/* the same records over a payload the caller allocated (count * n64_stride bytes of it) */
+void *nat_heap_records_over(void *payload, s32 sid, u32 count, u32 n64_stride);
 /* heap_alloc of `size` bytes, the payload as the records of struct `sid` at its original stride that fill it (zeroed; at least one): a table whose
  * first record the caller types */
 void *nat_heap_alloc_table(Heap *h, s32 sid, u32 size);
@@ -144,6 +146,8 @@ const NatHeapRecord *nat_heap_record_nth(unsigned i);
  * nat_heap.c calls both itself for heap.default_heap's chain and its handle tables at the first lookup after an import. */
 void nat_heap_adopt(Heap *h);
 void nat_heap_adopt_record(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, void *host);                    /* the i-th live record over a payload (NULL past the last) */
+/* the importer's record array of `host` holds only its first `count` records (the import guessed it too long: a record of another type follows them) */
+void nat_heap_record_trim(const void *host, u32 count);
 
 /* Records the caller keeps (decoded tables of a resource: the road tables, the font metrics) that stand for the original's `count` records of
  * struct sid, `stride` bytes apart, at a heap place: the record list names them by that place (heap_payload_origin, the record codec's words),
