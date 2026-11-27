@@ -136,7 +136,29 @@ void battle_player_hud_cb(CarSlot * a0, s16 a1)
     battle_player_hud(a0, a1);
 }
 
+void explosion_ring_update(EffectNode *node, s16 update);
+void pp_explosion_flipbook_update(EffectNode *node, s16 update);
+void car_explosion_particles_update(EffectNode *obj, s16 mode);
+void effect_node_texture_anim_step(EffectNode *obj, s16 mode);
+void anim_object_update(EffectNode *task, s32 flag);
+void pp_track_prop_car_match_update(EffectNode *node, s16 on);
+void pp_track_prop_sound_init(EffectNode *obj, s16 mode);
+void pp_coin_object_update(EffectNode *node, s16 update);
+void pp_debris_object_update(EffectNode *obj, s16 mode);
+void pp_object_rotate_by_velocity_update(EffectNode *node, s16 mode);
+void pp_object_rotate_countdown_update(EffectNode *node, s16 mode);
+s32 snd_priority_cmp(SndPriorityNode *arg0, SndPriorityNode *arg1);
+void snd_audio_frame(void);
+void pp_ghost_entries_drop(PakNoteHandle *note);
+void pp_ghost_ref_replace(PakNoteHandle *from, PakNoteHandle *to);
+/* EffectNodeFn adapter: anim_object_update takes the update flag as s32 */
+void anim_object_update_cb(EffectNode *task, s16 update)
+{
+    anim_object_update(task, update);
+}
+
 const NatCallback nat_callbacks[] = {
+    { 0x80013DECu, (NatAnyFn)snd_audio_frame },
     { 0x8008B964u, (NatAnyFn)pp_car_spark_bottom_update },
     { 0x8008BA84u, (NatAnyFn)pp_car_spark_update_tire2 },
     { 0x8008BB8Cu, (NatAnyFn)pp_car_spark_update_tire0 },
@@ -146,10 +168,18 @@ const NatCallback nat_callbacks[] = {
     { 0x8008C884u, (NatAnyFn)rf_car_quad_cb },
     { 0x8008D120u, (NatAnyFn)car_shadow_quad_update },
     { 0x8008D93Cu, (NatAnyFn)pp_anim_state_update },
+    { 0x800908A0u, (NatAnyFn)pp_explosion_flipbook_update },
+    { 0x80090B68u, (NatAnyFn)explosion_ring_update },
+    { 0x80090FECu, (NatAnyFn)car_explosion_particles_update },
     { 0x80091874u, (NatAnyFn)car_anim_slot_update },
     { 0x800924F4u, (NatAnyFn)pp_car_visuals_update },
     { 0x80093B20u, (NatAnyFn)pp_car_draw_cb },
+    { 0x80094888u, (NatAnyFn)effect_node_texture_anim_step },
+    { 0x800949D4u, (NatAnyFn)pp_ghost_ref_replace },
+    { 0x80094C28u, (NatAnyFn)pp_ghost_entries_drop },
     { 0x80094FE8u, (NatAnyFn)blit_controllers_present_update },
+    { 0x8009539Cu, (NatAnyFn)snd_priority_cmp },
+    { 0x800C0AC0u, (NatAnyFn)anim_object_update_cb },
     { 0x800EEDB0u, (NatAnyFn)pp_hud_time_remaining_clock },
     { 0x800EF288u, (NatAnyFn)pp_AnimateShifter },
     { 0x800EF62Cu, (NatAnyFn)pp_AnimateTach },
@@ -190,6 +220,12 @@ const NatCallback nat_callbacks[] = {
     { 0x8010B7FCu, (NatAnyFn)pp_pause_menu_draw },
     { 0x8010B9C8u, (NatAnyFn)pp_pause_confirm_draw },
     { 0x8010BC84u, (NatAnyFn)pause_rumble_status_draw },
+    { 0x8010D680u, (NatAnyFn)pp_track_prop_car_match_update },
+    { 0x8010D85Cu, (NatAnyFn)pp_track_prop_sound_init },
+    { 0x8010E0FCu, (NatAnyFn)pp_coin_object_update },
+    { 0x8010E4E4u, (NatAnyFn)pp_debris_object_update },
+    { 0x8010E694u, (NatAnyFn)pp_object_rotate_by_velocity_update },
+    { 0x8010E828u, (NatAnyFn)pp_object_rotate_countdown_update },
     { 0x8010E8B4u, (NatAnyFn)pp_notice_box_create_once },
     { 0x8010F218u, (NatAnyFn)fe_video_draw },
     { 0x8038AA8Cu, (NatAnyFn)battle_player_hud_cb },
@@ -218,4 +254,4 @@ const NatCallback nat_callbacks[] = {
     { 0x807E0F00u, (NatAnyFn)online_draw },
     { 0, 0 }
 };
-const unsigned nat_ncallbacks = 79;
+const unsigned nat_ncallbacks = 94;
