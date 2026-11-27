@@ -474,7 +474,7 @@ class Build:
         (sorted by address, as pp_lookup's binary search wants): the harness dispatches by dc_find, but code of the reference asks pp_lookup for a
         callee's signature (the battle code's bx_ext_invoke marshals its calls of the main image by it: with an empty registry every call was taken
         as "iiii", so float arguments and the fifth to eighth arguments were lost)"""
-        L = ['#include "pp_rt.h"']
+        L = ['#include "pp_rt.h"', '#include "runtime/pp_registry.h"']   # PPPortInfo (it left pp_rt.h)
         reg, keys, addrs = [], [], {}
         for t in targets:
             ent = entry_symbol(t)

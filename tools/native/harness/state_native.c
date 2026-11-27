@@ -1022,6 +1022,18 @@ static void dc_heaps_import(const u8 *rdram)
     heap.default_heap = h;
 }
 
+/* the words of a heap a pre-statement seeded (dc_heap_seed.h: a case that holds no heap) become the heap, and the global blocks are imported again over it */
+void dc_native_heaps_seeded(void)
+{
+    Heap *h;
+
+    if (nat_ser_snap == NULL || dc_heap_of_origin(img_word(nat_ser_snap, DC_DEFAULT_HEAP_WORD)) != NULL) return;
+    h = dc_heap_build(nat_ser_snap, img_word(nat_ser_snap, DC_DEFAULT_HEAP_WORD));
+    if (h == NULL) return;
+    nat_ser_import_roots(nat_ser_snap);
+    heap.default_heap = h;
+}
+
 /* a Heap argument (dc_thunk.h dc_arg_struct): its header's magic and end as above when the case does not hold them, and the heap built from the image */
 void dc_native_heap_arg(u32 at)
 {

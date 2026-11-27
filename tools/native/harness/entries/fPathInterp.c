@@ -9,7 +9,7 @@
 #include "native/nat.h"
 #include "../tools/native/harness/nat_ser.h"
 #include "native/nat_track_b5.h"
-#include "../dc_road_gather.h"
+#include "../tools/native/harness/dc_road_gather.h"
 
 void fPathInterp(const RoadSegV *segs, s32 count, s32 flag, u16 idx, const f32 pos[3], f32 outPos[3], f32 outMat[9]);
 

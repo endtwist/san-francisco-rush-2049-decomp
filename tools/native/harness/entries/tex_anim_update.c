@@ -207,8 +207,8 @@ static PPRet dc_thunk_tex_anim_update(const PPArg *a)
     memset(&r, 0, sizeof r);
     needs.n = 0;
     if (!((gstate & 8) && !expansion_pak) && track_index >= 0 && track_index < 38) {
-        u32 row = NAT_AT(tex_anim_table, track_index).row;
-        u32 seq = NAT_AT(tex_flipbook_table, track_index).sequence;
+        u32 row = NAT_AT(tex_anim_table, track_index).row != NULL ? nat_map_n64(NAT_AT(tex_anim_table, track_index).row) : 0;
+        u32 seq = NAT_AT(tex_flipbook_table, track_index).sequence != NULL ? nat_map_n64(NAT_AT(tex_flipbook_table, track_index).sequence) : 0;
 
         if (row != 0) {
             for (n = 0; n < 64 && nat_peek_u32(row + 20 * n) != 0; n++)

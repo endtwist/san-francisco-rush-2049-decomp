@@ -10,7 +10,7 @@
 
 #include <stdlib.h>
 #include "native/nat.h"
-#include "native/nat_thunk_b6.h"
+#include "nat_thunk_b6.h"
 
 /* the number of grid nodes from `base` on: the grid is followed by the polygon table (g_polys); QGRID_MAX when the words say nothing sensible */
 static inline s32 dc_grid_count(u32 base)

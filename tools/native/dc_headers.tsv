@@ -24,7 +24,7 @@ game/audio/sound_cmd_thread.c	dc-park: yes   (a thread main that never returns: 
 game/audio/sound_emitters_spatialize.c	dc-direct: 0x80098A54=race/race.c
 game/audio/venue_placements_spawn.c	dc-direct: 0x800ABCC8=physics/venue_object_spawn_node.c, 0x800AB7D8=physics/venue_object_node_activate.c
 game/audio/voice_request_pan_set.c	dc-const: 801460F4=00000010   (the voice count, 16 in every session: the bound of the table index reads it; no session word held it for this call)
-game/audio/voice_request_pan_set.c	dc-include: "native/nat_voice.h"
+game/audio/voice_request_pan_set.c	dc-include: "dc_voice_req.h"
 game/audio/voice_request_pan_set.c	dc-pre: voice_req_lists_prepare();   (the tails of the active and the free request list get their heap objects before the call: the state import leaves a pointer member of a global block without one)
 game/audio/voice_request_start.c	dc-vary: 80110288=00FFFFFF; 80110288=00FFFFFE; 80110288=01000000   (the handle counter at its wrap point)
 game/audio/voice_request_start.c	dc-keep: 801460F4-801460F7   (the voice count, 16 in every session: a perturbed count would read past the table)
@@ -218,7 +218,6 @@ game/audio/musyx/hw_codebook_fetch.c	dc-pre: dc_pi_requests_prepare();   (the PI
 game/audio/musyx/hw_voice_build_sfd.c	dc-include: "dc_audio.h"
 game/audio/musyx/hw_voice_build_sfd.c	dc-pre: dc_pi_requests_prepare();   (the PI request list is a heap block the model has no record for: a host array over its words, written back after the call, dc_audio.h)
 game/audio/musyx/hw_dma_init.c	dc-include: "dc_audio.h"
-game/audio/musyx/hw_dma_init.c	dc-pre: dc_dma_init_post();   (the request list is a host array that stands for the heap block hw_dma_init took: it maps to the block address after the call, dc_audio.h)
 game/audio/musyx/hw_dma_init.c	dc-answer: 0x80006A00, 0x80011F60, 0x800123A8, 0x8010FC80=u32   (the recorded words and result of the callees are applied, they are not run (a perturbed case carries none of their words, and the callees have their own diffcheck): ?, hw_codebook_cache_init, hw_sample_cache_init, resource_alloc_init: its result is the payload address, a number)
 game/audio/musyx/hw_init_common.c	dc-answer: 0x80010DD8, 0x80011104, 0x800114C0, 0x800140F8   (the recorded words and result of the callees are applied, they are not run (a perturbed case carries none of their words, and the callees have their own diffcheck): hw_delay_alloc, hw_voices_alloc, hw_dma_init, hw_frame_callback_install)
 game/audio/musyx/hw_voices_alloc.c	dc-answer: 0x80007CA0, 0x80008590, 0x8010FC80=u32   (the recorded words and result of the callees are applied, they are not run (a perturbed case carries none of their words, and the callees have their own diffcheck): ?, ?, resource_alloc_init: its result is the payload address, a number)
@@ -316,19 +315,19 @@ game/audio/musyx/hwStart.c	dc-answer: 0x80011C84   (the recorded words and resul
 game/audio/musyx/synth_mcmd_stop_sample.c	dc-answer: 0x8001489C   (the recorded words and result of the callee are applied, it is not run (a perturbed case carries none of its words, and the callee has its own diffcheck): hw_voice_quick_release)
 game/audio/musyx/voiceKillSound.c	dc-answer: 0x80014B3C, 0x8001F6EC, 0x80021844   (the recorded words and result of the callees are applied, they are not run (a perturbed case carries none of their words, and the callees have their own diffcheck): hwKeyOff, voiceFree, voiceResetLastStarted)
 game/audio/musyx/voiceKillSound.c	dc-with: audio/musyx/voiceKill.c   (the original has voiceKill inline: its calls of voiceFree and voiceResetLastStarted are calls of voiceKillSound, so the file is compiled into the entry and those calls reach the trampolines)
-game/audio/voice_req_find.c	dc-include: "native/nat_voice.h"
+game/audio/voice_req_find.c	dc-include: "dc_voice_req.h"
 game/audio/voice_req_find.c	dc-pre: voice_req_lists_prepare();   (the tails of the active and the free request list get their heap objects before the call: the state import leaves a pointer member of a global block without one)
-game/audio/voice_request_stop.c	dc-include: "native/nat_voice.h"
+game/audio/voice_request_stop.c	dc-include: "dc_voice_req.h"
 game/audio/voice_request_stop.c	dc-pre: voice_req_lists_prepare();   (the tails of the active and the free request list get their heap objects before the call: the state import leaves a pointer member of a global block without one)
-game/audio/voice_request_surround_pan_set.c	dc-include: "native/nat_voice.h"
+game/audio/voice_request_surround_pan_set.c	dc-include: "dc_voice_req.h"
 game/audio/voice_request_surround_pan_set.c	dc-pre: voice_req_lists_prepare();   (the tails of the active and the free request list get their heap objects before the call: the state import leaves a pointer member of a global block without one)
-game/audio/voice_request_volume_set.c	dc-include: "native/nat_voice.h"
+game/audio/voice_request_volume_set.c	dc-include: "dc_voice_req.h"
 game/audio/voice_request_volume_set.c	dc-pre: voice_req_lists_prepare();   (the tails of the active and the free request list get their heap objects before the call: the state import leaves a pointer member of a global block without one)
-game/audio/voice_request_doppler_set.c	dc-include: "native/nat_voice.h"
+game/audio/voice_request_doppler_set.c	dc-include: "dc_voice_req.h"
 game/audio/voice_request_doppler_set.c	dc-pre: voice_req_lists_prepare();   (the tails of the active and the free request list get their heap objects before the call: the state import leaves a pointer member of a global block without one)
-game/audio/voice_request_post.c	dc-include: "native/nat_voice.h"
+game/audio/voice_request_post.c	dc-include: "dc_voice_req.h"
 game/audio/voice_request_post.c	dc-pre: voice_req_lists_prepare();   (the tails of the active and the free request list get their heap objects before the call: the state import leaves a pointer member of a global block without one)
-game/audio/voice_request_start.c	dc-include: "native/nat_voice.h"
+game/audio/voice_request_start.c	dc-include: "dc_voice_req.h"
 game/audio/voice_request_start.c	dc-pre: voice_req_lists_prepare();   (the tails of the active and the free request list get their heap objects before the call: the state import leaves a pointer member of a global block without one)
 game/audio/voice_request_doppler_set.c	dc-const: 801460F4=00000010   (the voice count, 16 in every session: the bound of the table index reads it; no session word held it for this call)
 game/audio/snd_node_free.c	dc-objects: snd_free_list.head, snd_free_list.tail, snd_playing_list.head, snd_playing_list.tail, snd_wait_list.head, snd_wait_list.tail, voice_entity_free_list.head, voice_entity_free_list.tail, voice_entity_active_list.head, voice_entity_active_list.tail   (the ends of the sound node and voice entity lists are heap records the state import leaves as tokens)
@@ -359,8 +358,10 @@ game/audio/snd_listeners_free.c	dc-objects: snd_listener_free_list.head, snd_lis
 game/frontend/snd_listeners_update.c	dc-objects: snd_listener_free_list.head, snd_listener_free_list.tail, snd_listener_list.head, snd_listener_list.tail   (the ends of the listener lists are heap records the state import leaves as tokens)
 game/audio/snd_listeners_free.c	dc-objects: players.listener   (the listener a player holds is a heap record the state import leaves as a pointer into the raw store)
 game/frontend/snd_listeners_update.c	dc-objects: players.listener   (the listener a player holds is a heap record the state import leaves as a pointer into the raw store)
+game/camera/voices_update.c	dc-include: "dc_voice_req.h"
 game/camera/voices_update.c	dc-pre: voice_req_lists_prepare();   (the tails of the active and the free request list get their heap objects before the call: the state import leaves a pointer member of a global block without one)
 game/camera/voices_update.c	dc-answer: 0x800201D0, 0x8001FEA4, 0x8001FF4C, 0x8001FFA0, 0x8001FFF4, 0x8001FE58, 0x80020518, 0x80097AFC, 0x80095924, 0x8009211C, 0x80091FBC   (the MusyX voice calls, snd_voice_start, voice_request_stop and the two list operations: their state is not the function's; their recorded words are applied and their results returned, each has its own diffcheck)
+game/render/snd_cmd_music_fade_handle.c	dc-include: "dc_voice_req.h"
 game/render/snd_cmd_music_fade_handle.c	dc-pre: voice_req_lists_prepare();   (the tails of the active and the free request list get their heap objects before the call: the state import leaves a pointer member of a global block without one)
 game/audio/voice_entity_alloc.c	dc-objects: voice_entity_free_list.head, voice_entity_free_list.tail, voice_entity_active_list.head, voice_entity_active_list.tail   (the ends of the voice entity lists are heap records the state import leaves as tokens)
 game/audio/car_paint_palette_build.c	dc-include: "dc_tex_banks.h"
@@ -822,7 +823,8 @@ game/objects/car_explosion_particles_update.c	dc-answer: 0x80090E9C, 0x80090F44 
 game/physics/pa_pre_sub.c	dc-answer: 0x800E30AC, 0x800E30F4, 0x800E313C   (downshift, upshift and find_best_gear: the reference answers them from the recording, so the native side answers them too; a variant that changes the gear words they step would otherwise be compared with the seed's recorded result of the callee. They have their own diffcheck)
 game/crash/crash_effect.c	dc-answer: 0x8008E0B8   (vec3_normalize: the reference answers it from the recording, so the native side answers it too; a variant that changes the type and so the vector it normalises would otherwise be compared with the seed's recorded result of the callee. It has its own diffcheck)
 game/race/race_car_reset_check.c	dc-answer: 0x800CF604, 0x800B9F60   (race_car_tracked reads the slot's clear, enabled, respawn, done and hide bytes and race_road_next the road link records, which the recorded call of the caller does not carry and a perturbed variant does not either: their recorded results are used on both sides, each has its own diffcheck)
-game/race/race_car_object_hit_test.c	dc-pre: placement_objects_import(4096);   (the object table behind placement_object is made from the key words the image holds)
+game/race/race_car_object_hit_test.c	dc-include: "dc_placement.h"
+game/race/race_car_object_hit_test.c	dc-pre: dc_placement_objects_import(4096);   (the object table behind placement_object is made from the key words the image holds)
 game/race/finish_state_alt.c	dc-answer: 0x800F857C   (results_menu_boxes_set creates UI box records on the heap: the placement of a new record is not reproducible from the case; its recorded words are applied and it is not run)
 game/race/race_car_reset.c	dc-answer: 0x800C4F68, 0x800D3B28   (car_place_on_path and race_respawn_place compute the car placement from the road, route and checkpoint state, which the recorded call of race_car_reset does not carry; their recorded words are applied and they are not run)
 game/track/results_stats_commit_by_mode.c	dc-answer: 0x800F56E0, 0x800F54C0, 0x800F4FEC, 0x800F4D94, 0x800F4B8C, 0x800F497C   (the per-mode stats routines read and write the profile and race records, which the recorded call of their caller does not carry: their recorded words and results are used on both sides, each has its own diffcheck)
@@ -1061,7 +1063,8 @@ game/physics/pa_face_contact.c	dc-direct: 0x8008D6B0=math/mat3_copy.c, 0x800ACA9
 game/physics/pa_wheel_force.c	dc-direct: 0x8008D6B0=math/mat3_copy.c, 0x800ACA9C=track/coll_quad_find.c, 0x800AC9BC=track/trk_grid_descend.c, 0x800ADCE0=track/trk_polylist_decode.c, 0x800C3AD0=track/trk_poly_test.c, 0x800A61B0=math/mat3_mul_vec3.c, 0x800AD5D0=track/trk_vidx_decode.c, 0x800AD650=track/trk_poly_mat.c, 0x800AD4C8=race/trk_edge_near.c, 0x800CEC8C=physics/PointInBody.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800ACC18=track/fPathInterp.c, 0x800C36A0=physics/phys_contact_apply.c, 0x800ACBC4=track/trk_lerp3.c, 0x800CE358=physics/setFBCollisionForce.c, 0x8008B3C8=math/vec3_length.c, 0x800AD128=track/trk_road_tube.c, 0x800C5644=physics/pa_face_contact.c   (the collision callees, as in the row of pa_phase_a.c: converted, with their own diffcheck, run for real on both sides so a perturbed variant carries the car, grid and face words they read; the list is closed over their own calls)
 game/physics/pa_wheel_pre_pass.c	dc-direct: 0x8008D6B0=math/mat3_copy.c, 0x800ACA9C=track/coll_quad_find.c, 0x800AC9BC=track/trk_grid_descend.c, 0x800ADCE0=track/trk_polylist_decode.c, 0x800C3AD0=track/trk_poly_test.c, 0x800A61B0=math/mat3_mul_vec3.c, 0x800AD5D0=track/trk_vidx_decode.c, 0x800AD650=track/trk_poly_mat.c, 0x800AD4C8=race/trk_edge_near.c, 0x800CEC8C=physics/PointInBody.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800ACC18=track/fPathInterp.c, 0x800C36A0=physics/phys_contact_apply.c, 0x800ACBC4=track/trk_lerp3.c, 0x800CE358=physics/setFBCollisionForce.c, 0x8008B3C8=math/vec3_length.c, 0x800AD128=track/trk_road_tube.c, 0x800C5644=physics/pa_face_contact.c   (the collision callees, as in the row of pa_phase_a.c: converted, with their own diffcheck, run for real on both sides so a perturbed variant carries the car, grid and face words they read; the list is closed over their own calls)
 game/race/race.c	dc-direct: 0x800D2128=hud/time_to_digits.c   (race_split_time formats the split with time_to_digits, a converted callee with its own diffcheck: run for real on both sides, so a variant of the slot or the time has the digits of its own call)
-game/race/race_frame.c	dc-pre: placement_objects_import(4096);   (race_frame_update runs race_car_object_hit_test for real: the object table behind placement_object is made from the key words the image holds, as in that function's own row)
+game/race/race_frame.c	dc-include: "dc_placement.h"
+game/race/race_frame.c	dc-pre: dc_placement_objects_import(4096);   (race_frame_update runs race_car_object_hit_test for real: the object table behind placement_object is made from the key words the image holds, as in that function's own row)
 game/race/race_frame.c	dc-include: "physics/venue_native.h"
 game/race/race_frame.c	dc-include: "dc_road.h"
 game/race/race_frame.c	dc-pre: dc_road_tables_load();   (race_frame_update runs the drone catch-up, the route progress and the checkpoint check for real, which walk the road and route tables road_data_load decodes: made from the image words before the call, dc_road.h)
