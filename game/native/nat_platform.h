@@ -73,6 +73,8 @@ typedef struct OSThread {
 } OSThread;
 
 void osCreateThread(OSThread *t, int32_t id, void (*entry)(void *), void *arg, void *stack_top, int32_t pri);
+void nat_thread_zero(OSThread *t);       /* a reset's .bss clear: the record to zero, the kernel forgets it (nat_platform.c) */
+void nat_queue_zero(struct OSMesgQueue *mq);    /* the same for a queue */
 void osStartThread(OSThread *t);
 void osStopThread(OSThread *t);                 /* NULL: the calling thread */
 void osDestroyThread(OSThread *t);

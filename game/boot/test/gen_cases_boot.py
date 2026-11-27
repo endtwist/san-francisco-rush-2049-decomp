@@ -134,8 +134,9 @@ case('vi_mode_tick', 'c1', pokes=[(0x8002B010, 2, 1), (0x8002B014, 4, 0x8002B1B0
 case('vi_mode_tick', 'c1', pokes=[(0x8002B010, 2, 1), (0x8002B014, 4, 0x8002B1B0 + 0x50 * 2), (0x8002EBFC, 4, 0x8002B1B0)], note='other mode')
 
 for mode, fields in [(0, 1), (14, 2), (0x10E, 1)]:
-    case('create_sched', 'c1', [0x807F0400, 0x807F0300, 0xC, mode, fields],
-         pokes=[(0x807F0400 + o, 4, 0xA5A5A5A5) for o in range(0x260, 0x284, 4)] + [(0x8002EB70, 2, 7)],
+    # the game's scheduler record (the only one the game makes: its queues and thread are the platform's objects of that record)
+    case('create_sched', 'c1', [SC, 0x807F0300, 0xC, mode, fields],
+         pokes=[(SC + o, 4, 0xA5A5A5A5) for o in range(0x260, 0x284, 4)] + [(0x8002EB70, 2, 7)],
          stubs=['80006A30/1', '80006D40/1', '80006DA0/1', '80006E10/3', '80006ED0/3', '80006F30/6', '80007080/1'], note='mode %X fields %d' % (mode, fields))
 for tv in (0, 1, 2):
     case('vi_mode_index', 'c1', pokes=[(0x80000300, 4, tv)], note='osTvType %d' % tv)
@@ -270,7 +271,9 @@ for tv, mode, bufset, w, h in itertools.product((0, 1), (0, 2), (0, 1), (320, 25
     case('viewport', 'c1', [tv, mode, w, h], pokes=pk, stubs=['800071D0:1', '80007CA0'], note='tv %d mode %d buf %d %dx%d' % (tv, mode, bufset, w, h))
 
 # ---- graphics start-up ------------------------------------------------------------
-GI = ['800C8918', '800A5D34/3', '80006F30/6', '80007080/1', '80097470:807F0400/2', '800962D4/2', '800C84FC/5', SEND]
+# heap_alloc's three blocks (the sources, the priority nodes, the third table) at three designed addresses apart (one block for all three would overlay
+# three record types: the native records of each are the model's at its own place)
+GI = ['800C8918', '800A5D34/3', '80006F30/6', '80007080/1', '80097470:807F0400|807F2800|807F3000/2', '800962D4/2', '800C84FC/5', SEND]
 for inited, same, lock in itertools.product((0, 1), (0, 1), (0, 1)):
     pk = [(0x8011023C, 1, inited), (0x80146200, 4, 16 if same else 3), (0x80149410, 4, 16 if same else 3), (0x80110274, 1, lock)]
     case('gfx_init', 'c1', [32, 16, 16, 5, 64, 'f:3F800000', 'f:43480000', 0], pokes=pk, stubs=GI,

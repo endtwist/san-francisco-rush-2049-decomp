@@ -18,6 +18,9 @@
  * and, for its child chain, on every node below (mode 3). 3: the bits on this node and its later siblings, recursing into each child chain. */
 void scene_node_hide(s32 node, s32 mode, u32 views)
 {
+    /* the node is the s16 of the argument: the original reads models[(s16)a] and stores through a * 68 (an s16 index sign-extended, or one whose
+     * bits 30 / 31 are set, names the same node: 0x40000000 * 68 is 0 mod 2^32) */
+    node = (s16)node;
     switch (mode) {
     case 0:
         scene_node_flags_put(node, scene_node_flags_get(node) | SCENE_NODE_HIDDEN);

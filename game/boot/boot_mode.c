@@ -62,8 +62,8 @@ void pp_menu_input_sound_play(s32 arg0);
 void menu_input_sound_updown(s32 arg0);
 s8 pp_pak_present_get(s32 port);
 
-/* the ROM's 3x3 identity (the matrix every row starts from) */
-static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
+/* the ROM's identity (the matrix of c_identity, original's 0x8011418C: every row starts from it; the ROM copies its 36 bytes) */
+#define IDENTITY_M_BYTES (9 * sizeof(f32))
 
 typedef f32 (*Mat3)[3];
 
@@ -73,7 +73,7 @@ static s8 last_bank(void) { return (s8)(lang.language - 1); }
 static Mat3 mat_of(ModeRecord *rec) { return (Mat3)rec->xf.m; }
 
 /* the record's matrix set to the identity (the ROM copies 36 bytes: the position stays) */
-static void matrix_identity(ModeRecord *rec) { memcpy(rec->xf.m, identity, sizeof identity); }
+static void matrix_identity(ModeRecord *rec) { memcpy(rec->xf.m, c_identity[0].m, IDENTITY_M_BYTES); }
 
 /* binds the texture named `name` (looked up in the loaded banks) to the scene object of `rec` */
 static void bind_text(const ModeRecord *rec, const u8 *name)

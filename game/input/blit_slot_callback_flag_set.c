@@ -5,12 +5,12 @@
  *
  * ROM: 0x80094D20 (72 bytes)
  */
-#include "native/nat_idx.h"
 #include "native/types.h"
+#include "input/blit_slot.h"
 
 void blit_slot_callback_flag_set(s32 slot, s32 enable)
 {
-    ui_sprites_t *s = &ui_sprites[NAT_IDX(slot, 200)];
+    ui_sprites_t *s = blit_slot_sprite(slot);
     if (enable != 0) {
         s->flags = (u8)(s->flags | 128);
         return;

@@ -876,6 +876,28 @@ void nat_kernel_running_id(int32_t id)
 }
 
 /* a thread record waits on mq (records-only mode): what a thread parked in osRecvMesg on mq looks like */
+/* A reset of the console (the entry's .bss clear, boot/boot_spine.c bsp_entry): a thread record or a queue that lies in the cleared range goes back to its
+ * zero state, and the kernel forgets it (boot then makes it again). A thread is taken off the queue it waited on first. The running thread is never one
+ * (the entry runs before any thread of the game). */
+void nat_thread_zero(OSThread *t)
+{
+    pthread_mutex_lock(&g_mu);
+    if (t->queue) { q_remove(&t->queue->mtqueue, t); q_remove(&t->queue->fullqueue, t); }
+    unreg(t);
+    pthread_mutex_unlock(&g_mu);
+    memset(t, 0, sizeof *t);
+}
+void nat_queue_zero(struct OSMesgQueue *mq)
+{
+    pthread_mutex_lock(&g_mu);
+    for (int i = 0; i < g_nqueues; i++)
+        if (g_queues[i] == mq) { memmove(&g_queues[i], &g_queues[i + 1], (size_t)(g_nqueues - i - 1) * sizeof g_queues[0]); g_nqueues--; break; }
+    for (OSThread *t = mq->mtqueue; t; t = t->next) t->queue = NULL;
+    for (OSThread *t = mq->fullqueue; t; t = t->next) t->queue = NULL;
+    pthread_mutex_unlock(&g_mu);
+    memset(mq, 0, sizeof *mq);
+}
+
 void nat_kernel_park_record(OSThread *t, OSMesgQueue *mq)
 {
     pthread_mutex_lock(&g_mu);

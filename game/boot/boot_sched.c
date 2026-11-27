@@ -35,6 +35,7 @@
  * (OSScTask.reply_queue) is still a word its producers, the frame and audio task submission, write.
  *
  */
+#include <string.h>
 #include <stddef.h>
 #include "boot/boot_vi.h"
 #include "native/nat_bounds.h"
@@ -85,6 +86,17 @@ void bs_vi_mode_tick(void);
 static OSMesgQueue interrupt_queue, command_queue;
 static OSMesg interrupt_slots[SLOTS], command_slots[SLOTS];
 static OSThread scheduler_thread;
+
+/* the entry's .bss clear on a reset (boot_spine.c bsp_entry): the scheduler's queues, their slots (sched + 0x40 / + 0x78, the slots after them) and its
+ * thread record (sched + 0xB0) to zero; osCreateScheduler makes them again */
+void bs_sched_bss_clear(void)
+{
+    nat_queue_zero(&interrupt_queue);
+    nat_queue_zero(&command_queue);
+    memset(interrupt_slots, 0, sizeof interrupt_slots);
+    memset(command_slots, 0, sizeof command_slots);
+    nat_thread_zero(&scheduler_thread);
+}
 
 /* the processors that are free */
 static s32 available_processors(const OSSched *sc)

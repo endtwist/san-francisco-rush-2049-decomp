@@ -35,12 +35,19 @@ static u32 ai_virtual_to_physical(u32 a)
 
 u32 gc_ai_dram_addr, gc_ai_len;   /* host AI registers (AI_DRAM_ADDR / AI_LEN) */
 
+/* __osAiNeedsAlign (the u8 at 0x8002C3C0) in the native state of the image (the oracle runs the C on it: nat_peek_u32 / nat_poke_u32) */
+u32 nat_peek_u32(u32 n64);
+void nat_poke_u32(u32 n64, u32 v);
+#define AI_NEEDS_ALIGN 0x8002C3C0u
+static u8 ai_needs_align(void) { return (u8)(nat_peek_u32(AI_NEEDS_ALIGN) >> 24); }
+static void ai_needs_align_set(u8 v) { nat_poke_u32(AI_NEEDS_ALIGN, (nat_peek_u32(AI_NEEDS_ALIGN) & 0x00FFFFFFu) | (u32)v << 24); }
+
 s32 audio_ai_set_next_buffer(u32 vaddr, u32 len)
 {
     u32 a1 = vaddr;
-    if (LD(g___osAiNeedsAlign) != 0)
+    if (ai_needs_align() != 0)
         a1 = vaddr - 0x2000;
-    ST(g___osAiNeedsAlign, ((vaddr + len) & 0x1FFF) == 0 ? 1 : 0);
+    ai_needs_align_set(((vaddr + len) & 0x1FFF) == 0 ? 1 : 0);
     gc_ai_dram_addr = ai_virtual_to_physical(a1);
     gc_ai_len = len;
     return 0;

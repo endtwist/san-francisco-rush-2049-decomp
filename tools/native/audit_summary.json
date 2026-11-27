@@ -1,43 +1,30 @@
 {
  "test": {
-  "lit": 908,
-  "image": 227,
-  "addr": 1173,
-  "cpu": 1410,
+  "lit": 1093,
+  "image": 259,
+  "addr": 1278,
+  "cpu": 1479,
   "goto": 13,
   "name": 21,
-  "bridge": 509,
+  "bridge": 507,
   "dispatch": 20,
   "macrocall": 6
  },
- "header": {
-  "image": 17,
-  "lit": 5,
-  "addr": 14,
-  "bridge": 15
- },
- "prod": {
-  "image": 22,
-  "lit": 9,
-  "addr": 46
- },
  "generated": {
-  "lit": 2020,
+  "lit": 2025,
   "bridge": 1
  },
- "other": {
-  "lit": 20
- },
  "harness": {
-  "addr": 185,
-  "bridge": 108,
-  "lit": 694,
+  "addr": 187,
+  "bridge": 115,
+  "lit": 696,
   "dispatch": 27,
-  "image": 32,
+  "image": 34,
   "macrocall": 8
  },
- "allowlisted": {
-  "bridge": 7
- },
- "runtime-other": {}
+ "prod": {},
+ "header": {},
+ "runtime-other": {},
+ "other": {},
+ "allowlisted": {}
 }

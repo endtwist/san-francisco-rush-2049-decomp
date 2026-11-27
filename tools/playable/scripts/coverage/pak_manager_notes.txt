@@ -1,0 +1,27 @@
+# fields 2400
+# coverage session (lane w5-nocases2): the CONTROLLER PAK manager (state 0x04000000) with a Controller Pak that holds notes in controller 1: the
+# pak image the Mac app saved (~/Library/Application Support/Rush2049/controller_pak_1.mpk), copied to the path below before each run (the runner
+# writes the pak back to its file; tools/native/record_calls.py does not copy it: the lane's wrapper does). A pad script, as pak_manager.txt: START
+# held from power-on. A on the controller 1 row opens its note list; L + Z on the first note opens the delete panel (fe_pak_draw_delete), D-right /
+# D-left toggle YES / NO, B leaves it; L + Z again, D-right (YES), A deletes the note; B back to the controllers; D-down twice to controller 3 (no
+# pak), A opens the message box, which polls fe_pak_box_cb every frame until B closes it; B and START leave the screen.
+# Pad words (game format): A 8000, B 4000, Z 2000, START 1000, D-up 0800, D-down 0400, D-left 0200, D-right 0100, L 0020.
+#pak 1:mem:/tmp/native-w5-nocases2/paks/session_1.mpk
+#pak 2:mem
+0 1000 0 0 300
+500 8000 0 0 4
+620 2020 0 0 6
+720 0100 0 0 4
+800 0200 0 0 4
+880 0100 0 0 4
+960 4000 0 0 4
+1060 2020 0 0 6
+1160 0100 0 0 4
+1240 8000 0 0 4
+1360 4000 0 0 4
+1440 0400 0 0 4
+1480 0400 0 0 4
+1520 8000 0 0 4
+1700 4000 0 0 4
+1820 4000 0 0 4
+1940 1000 0 0 4
