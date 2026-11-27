@@ -24,6 +24,7 @@
  * objects, OSSched.interrupt_queue for one), and only then: the game's own address map is untouched. */
 #include "native/nat_kernel_view.h"
 #include "native/nat_queues.h"
+#include "native/nat_heap.h"
 #include "../../game/audio/musyx/musyx_os.h"
 #include "boot_libultra.h"
 #include "boot_vi.h"
@@ -273,12 +274,14 @@ static void kernel_image_write(u8 *img)
     kw8(img, K_AI_NEEDS_ALIGN, (u8)nat_ai_needs_align());
     /* MusyX's PI request list: a host array (hw_dma_init.c) that stands for the heap block hw_dma_block ("map" entry: the image holds no byte of it);
      * the original's records are {length, source, destination} words */
-    if (pi_requests && hw_dma_block)
+    if (pi_requests && hw_dma_block) {
+        u32 at = hw_dma_block;   /* the block's address in the original (hw_dma_block is still its address word) */
         for (u32 i = 0; i < (u32)hw.dma_slot_count * 2u; i++) {
-            kw32(img, hw_dma_block + 12u * i + 0, pi_requests[i].length);
-            kw32(img, hw_dma_block + 12u * i + 4, pi_requests[i].src);
-            kw32(img, hw_dma_block + 12u * i + 8, pi_requests[i].dst);
+            kw32(img, at + 12u * i + 0, pi_requests[i].length);
+            kw32(img, at + 12u * i + 4, pi_requests[i].src);
+            kw32(img, at + 12u * i + 8, nat_map_n64(pi_requests[i].dst));   /* the destination in the original's memory */
         }
+    }
     if (unknown_threads > k_unknown_threads) k_unknown_threads = unknown_threads;   /* the most of one image */
     if (unknown_queues > k_unknown_queues) k_unknown_queues = unknown_queues;
 }

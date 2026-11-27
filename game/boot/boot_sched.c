@@ -39,6 +39,7 @@
 #include "boot/boot_vi.h"
 #include "native/nat_bounds.h"
 #include "native/nat_hw.h"
+#include "native/nat_gbi.h"
 
 void bs_create_scheduler(OSSched *sc, void *stack, s32 pri, u32 mode, u32 fields);
 void osScAddClient(OSSched *sc, OSScClient *client, OSMesgQueue *queue);
@@ -254,10 +255,10 @@ s32 bs_task_complete(OSSched *sc, OSScTask *t)
         if ((flags & TASK_LAST_OF_FRAME) && (flags & TASK_SWAP_FRAME)) {
             if (sc->retrace_count - lastswap >= SWAP_MIN_RETRACES) {
                 lastswap = sc->retrace_count;
-                osViSwapBuffer(t->framebuffer);
+                osViSwapBuffer(gfx_address_of(t->framebuffer));
                 bs_vi_mode_tick();
             } else {
-                pending_fb = t->framebuffer;
+                pending_fb = gfx_address_of(t->framebuffer);
             }
         }
     }
