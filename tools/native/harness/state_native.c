@@ -312,6 +312,7 @@ static int dc_made_q0, dc_made_t0, dc_made_ready;
  * lock's record only when the call made it as the original does, by setting snd_lock_created. */
 static s8 dc_snd_lock_made0;
 static void pif_export(u8 *rdram);
+static void vi_clock_export(u8 *rdram);
 static OSViMode dc_vi_custom0[2];          /* the custom VI modes of bv_mode_build (nat_vi.custom; the original's 0x8002EC00 / 0x8002EC50) */
 #define K_VI_CUSTOM_MODE 0x8002EC00u
 static OSMesgQueue *dc_ev_mq0[OS_NUM_EVENTS]; static OSMesg dc_ev_msg0[OS_NUM_EVENTS];
@@ -507,6 +508,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
     export_kernel(rdram);
     export_made(rdram);
     if (dc_made_ready) pif_export(rdram);
+    if (dc_made_ready) vi_clock_export(rdram);
     if (dc_export_hook) dc_export_hook(rdram);
 }
 
@@ -539,6 +541,21 @@ static void pif_export(u8 *rdram)
     const u8 *b = bl_pif_block();
     for (u32 o = 0; o < 64; o += 4)
         if (memcmp(b + o, dc_pif0 + o, 4)) kput(rdram, DC_PIF_RAM + o, (u32)b[o] << 24 | (u32)b[o + 1] << 16 | (u32)b[o + 2] << 8 | b[o + 3]);
+}
+/* osViClock (0x8002C368, the VI clock osInitialize sets by the TV standard) is the platform variable nat_vi_clock natively, outside the model: the case's
+ * entry word sets it (osAiSetFrequency divides it by the requested rate), and the export writes it back when the call changed it */
+#define DC_VI_CLOCK 0x8002C368u
+static int32_t dc_vi_clock0;
+
+static void vi_clock_prepare(const u32 *w, u32 n)
+{
+    u32 v;
+    if (entry_word(w, n, DC_VI_CLOCK, &v)) nat_vi_clock = (int32_t)v;
+    dc_vi_clock0 = nat_vi_clock;
+}
+static void vi_clock_export(u8 *rdram)
+{
+    if (nat_vi_clock != dc_vi_clock0) kput(rdram, DC_VI_CLOCK, (u32)nat_vi_clock);
 }
 static void kqueue_patch(u32 phys, u32 v)
 {
@@ -697,6 +714,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     prepare_kernel(w, n);
     prepare_made();
     pif_prepare(w, n);
+    vi_clock_prepare(w, n);
     t = (u32 *)malloc((n ? n : 1) * sizeof *t);
     for (u32 i = 0; i < n; i++) t[i] = w[3 * i] & ~3u;
     qsort(t, n, sizeof *t, cmp_u32);
