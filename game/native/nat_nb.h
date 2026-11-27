@@ -54,7 +54,7 @@ static inline void nb_free(void *b)
     free(b);
 }
 
-static inline int nb_stack(u32 a) { return (a & 0x1FFFFFFFu) >= GC_RDRAM_SIZE; }
+static inline int nb_stack(u32 a) { return (a & 0x1FFFFFFFu) >= NAT_RDRAM_BYTES; }
 
 /* one byte / one word of the state at N64 address a (a cell on the caller's frame, else the member that holds it) */
 static inline u32 nb_get_u32(u32 a) { return nb_stack(a) ? *nat_cell(a) : nat_peek_u32(a); }

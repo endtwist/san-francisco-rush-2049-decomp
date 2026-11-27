@@ -25,7 +25,7 @@ static inline const u8 *nat_bytes_view(u32 n64, u32 len)
     buf = (u8 *)malloc(len ? len : 1);
     for (i = 0; i < len; i++) {
         u32 a = n64 + i;
-        u32 w = (a & 0x1FFFFFFFu) >= GC_RDRAM_SIZE ? *nat_cell(a & ~3u)       /* a word of the caller's emulated frame */
+        u32 w = (a & 0x1FFFFFFFu) >= NAT_RDRAM_BYTES ? *nat_cell(a & ~3u)       /* a word of the caller's emulated frame */
                                                     : nat_peek_u32(a & ~3u);
         buf[i] = (u8)(w >> (24 - 8 * (a & 3)));
     }
@@ -37,7 +37,7 @@ static inline const u8 *nat_bytes_view(u32 n64, u32 len)
  * local, an out parameter, a vector): the thunk reads the value into a local, passes the local's address, and writes the result
  * back. A word of the caller's emulated frame is a cell (nat_cell), anything else the native state (nat_peek_u32 / nat_poke_u32).
  * Sub-word values sit in the word as the game reads them (big-endian: the halfword at +0 is the high half). */
-#define NT_IS_STACK(a) (((a) & 0x1FFFFFFFu) >= GC_RDRAM_SIZE)
+#define NT_IS_STACK(a) (((a) & 0x1FFFFFFFu) >= NAT_RDRAM_BYTES)
 static inline u32 nt_rd32(u32 a) { return NT_IS_STACK(a) ? *nat_cell(a) : nat_peek_u32(a); }
 static inline void nt_wr32(u32 a, u32 v) { if (NT_IS_STACK(a)) *nat_cell(a) = v; else nat_poke_u32(a, v); }
 static inline u16 nt_rd16(u32 a) { return (u16)(nt_rd32(a & ~3u) >> (16 - 8 * (a & 2))); }
