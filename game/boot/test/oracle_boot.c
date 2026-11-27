@@ -21,6 +21,7 @@
 #include <setjmp.h>
 #include <signal.h>
 #include <unistd.h>
+#include <sys/wait.h>
 #include "../../core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 /* zlib's reader, declared here: the boot headers define the game's own z_stream_s, which <zlib.h> would redefine */
 typedef void *gzFile;
@@ -149,6 +150,23 @@ int dc_case_exit_word(u32 n64, u32 *val) { (void)n64; (void)val; return 0; }
 const u32 *dc_real_callee_words(u32 *n, u32 lo, u32 hi) { (void)lo; (void)hi; *n = 0; return NULL; }
 const u32 *dc_si_recorded_read(u32 *n, u32 lo, u32 hi) { (void)lo; (void)hi; *n = 0; return NULL; }
 int dc_si_answer(u8 *block) { (void)block; return 0; }
+
+/* the platform objects of the image (the kernel's queues, threads and locks, the PIF block, the VI clock, the pak file systems: state_native.c
+ * dc_native_prepare) made from every nonzero word of the case's image, as the replay makes them from the words a recorded call touched */
+void dc_sched_objects_from_image(const u8 *rdram);   /* state_native.c: the scheduler's clients and tasks of the image */
+static u32 *g_prep_w; static u32 g_prep_n;
+static void native_prepare(void)
+{
+    if (!g_prep_w) g_prep_w = malloc((size_t)(GC_RDRAM_SIZE / 4) * 12u);
+    g_prep_n = 0;
+    for (u32 p = 0; p < GC_RDRAM_SIZE; p += 4) {
+        u32 v = (u32)mipsi_mem[p] << 24 | (u32)mipsi_mem[p + 1] << 16 | (u32)mipsi_mem[p + 2] << 8 | mipsi_mem[p + 3];
+        if (!v) continue;
+        g_prep_w[3 * g_prep_n] = p; g_prep_w[3 * g_prep_n + 1] = v; g_prep_w[3 * g_prep_n + 2] = v;
+        g_prep_n++;
+    }
+    dc_native_prepare(g_prep_w, g_prep_n, NULL);
+}
 
 void *nat_map_host(u32 n64);
 #define HOST(w) ((w) ? nat_map_host(w) : NULL)
@@ -342,6 +360,7 @@ static Target T[] = {
 };
 #define NT (int)(sizeof T / sizeof T[0])
 static u8 *g_snap, *g_ref;
+static int g_child;   /* the forked C run of a case */
 static int g_verbose, g_failfast;
 
 /* -f takes a comma-separated list of target names */
@@ -649,7 +668,23 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     long changed = 0;
     for (u32 i = 0; i < GC_RDRAM_SIZE; i++) changed += g_ref[i] != g_snap[i];
 
-    /* CAND */
+    /* CAND: in a forked child (a fault or the time limit inside the native kernel leaves its locks and threads as they were; the next case starts
+     * from the parent's state). The child prints the case's lines and exits 0 when it passed */
+    fflush(stdout);
+    pid_t pid = fork();
+    if (pid > 0) {
+        int st = 0;
+        waitpid(pid, &st, 0);
+        if (WIFEXITED(st) && WEXITSTATUS(st) == 0) {
+            t->pass++; t->changed += changed; if (changed) t->writes++;
+            if (t->retcmp) { if (t->nret++ && ref_v0 != t->ret0) t->rvary = 1; if (t->nret == 1) t->ret0 = ref_v0; }
+        } else {
+            t->fail++;
+            if (!WIFEXITED(st)) printf("FAIL %s line %d (%s): the C run ended with signal %d\n", t->name, lineno, dump, WTERMSIG(st));
+        }
+        return;
+    }
+    g_child = 1;
     memcpy(mipsi_mem, g_snap, PP_MEM_SIZE);
     pp_sp_set_n64(g_presp ? g_presp : PP_STACK_TOP_N64 - 0x800);
     jmp_buf jb; pp_fault_jmp = &jb;
@@ -657,6 +692,8 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     volatile u32 c_v0 = 0;
     g_stop_cnt = 0; g_stop_hit = 0; memset(g_stub_seqi, 0, sizeof g_stub_seqi);
     dc_native_import(mipsi_mem, pp_scratch);
+    native_prepare();
+    dc_sched_objects_from_image(mipsi_mem);
     if (setjmp(jb) == 0) { alarm(CAND_SECONDS); c_v0 = t->run(g_args); } else cf = 1;
     alarm(0);
     pp_fault_jmp = NULL;
@@ -671,10 +708,11 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
         t->pass++; t->changed += changed; if (changed) t->writes++;
         if (t->retcmp) { if (t->nret++ && ref_v0 != t->ret0) t->rvary = 1; if (t->nret == 1) t->ret0 = ref_v0; }
         if (g_verbose) printf("  ok   %s line %d: ROM changed %ld bytes, %llu ROM insns\n", t->name, lineno, changed, c.icount);
+        fflush(stdout); _exit(0);
     } else {
         t->fail++;
         if (rvd) printf("FAIL %s line %d: return value ref 0x%08X c 0x%08X\n", t->name, lineno, ref_v0, c_v0);
-        if (!nd && !cf) return;
+        if (!nd && !cf) { fflush(stdout); _exit(1); }
         printf("FAIL %s line %d (%s%s%s): %s%ld bytes differ, first 0x%08X snap/ref/c %02X/%02X/%02X\n", t->name, lineno, dump,
                pokes ? " " : "", pokes ? pokes : "", cf ? "C fault: " : "", nd, 0x80000000u | first,
                g_snap[first], g_ref[first], mipsi_mem[first]);
@@ -690,6 +728,8 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
                 shown++;
             }
     }
+    fflush(stdout);
+    _exit(1);
 }
 
 /* no store outside the stack and no call in [addr, addr+size) */

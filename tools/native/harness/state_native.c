@@ -369,6 +369,8 @@ static OSMesgQueue *kq_rumble(void) { return nat_queue(NAT_Q_RUMBLE); }
 static OSMesgQueue *kq_si_access(void) { return pfs_rom_queue_object(0); }     /* osContInit: __osSiCreateAccessQueue's one-token queue */
 static OSMesgQueue *kq_eeprom(void) { return pfs_rom_queue_object(1); }        /* osContInit: the eeprom timer queue */
 static OSMesgQueue *kq_vi(void) { NatViView v; nat_hw_vi_view(&v); return (OSMesgQueue *)v.queue; }
+OSMesgQueue *boot_sim_queue(void);                                         /* boot_spine.c */
+static OSMesgQueue *kq_sim(void) { return boot_sim_queue(); }                 /* the simulation thread's client queue (kernel_image.c) */
 static const DcKQueueAt dc_kqueues[] = {
     { kq_audio_reply, 0x80152750u, 0x8015276Cu }, { kq_dma, 0x80153E68u, 0x80153EF0u }, { kq_audio_client, 0x80152788u, 0x801527A8u },
     { kq_ai_event, 0x800381F8u, 0x80038210u }, { kq_snd_cmd, 0x801427A8u, 0x80142B70u }, { kq_hw_lock, 0x80038368u, 0x80038380u },
@@ -379,8 +381,57 @@ static const DcKQueueAt dc_kqueues[] = {
     { kq_frame_request, 0x8002ECF8u, 0x8002ED10u }, { kq_frame_reply, 0x8002ECC0u, 0x8002ECD8u }, { kq_rumble, 0x80154378u, 0x8015439Cu },
     { dc_sched_interrupt_queue, 0x8002E928u, 0x8002E940u }, { dc_sched_command_queue, 0x8002E960u, 0x8002E978u },
     { kq_si_access, 0x80037C98u, 0x80037C90u }, { kq_eeprom, 0x80037B08u, 0x80037B20u }, { kq_vi, 0x800366A0u, 0x800366B8u },     /* tools/playable/kernel_image.c */
+    { kq_sim, 0x8017A498u, 0x8017A4B8u },
 };
 #define DC_NKQUEUES (sizeof dc_kqueues / sizeof dc_kqueues[0])
+static OSMesgQueue *kq_host(u32 n64)
+{
+    for (unsigned i = 0; i < DC_NKQUEUES; i++) if (dc_kqueues[i].n64 == n64) return dc_kqueues[i].get();
+    return NULL;
+}
+static u32 sched_word(const u8 *rdram, u32 n64)
+{
+    const u8 *b = rdram + (n64 & 0x1FFFFFFFu);
+    return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3];
+}
+#define DC_SCHED_N64 0x8002E8E8u
+/* The scheduler's object graph from a whole image (game/boot/test/oracle_boot.c: the ROM-vs-C oracle of the boot ports runs on emulator dumps, not on
+ * recorded words): the client list (OSScClient records, on the original's thread stacks, each naming its thread's queue), the task queues and the
+ * running tasks (OSScTask records and the queue each one replies to). The import leaves their pointer members as views of the image's bytes; here each
+ * record is the model's object and each queue the platform queue the table above maps the original's address to (0: a queue the table does not know
+ * stays NULL). */
+void dc_sched_objects_from_image(const u8 *rdram)
+{
+    static const u32 TASK_LISTS[] = { 0x264u, 0x268u, 0x274u, 0x278u };   /* audio_head, gfx_head, rsp_task, rdp_task (the tails are list members) */
+    OSScClient **link = &sched.client_list;
+    u32 c = sched_word(rdram, DC_SCHED_N64 + 0x260u);
+    for (int k = 0; c >= 0x80000000u && c < 0x80800000u && k < 16; k++) {
+        OSScClient *o = (OSScClient *)nat_obj_at(NAT_SID_OSScClient, c);
+        o->queue = kq_host(sched_word(rdram, c + 4u));
+        *link = o;
+        link = &o->next;
+        c = sched_word(rdram, c);
+    }
+    *link = NULL;
+    for (unsigned i = 0; i < sizeof TASK_LISTS / sizeof TASK_LISTS[0]; i++) {
+        u32 t = sched_word(rdram, DC_SCHED_N64 + TASK_LISTS[i]);
+        for (int k = 0; t >= 0x80000000u && t < 0x80800000u && k < 32; k++) {
+            OSScTask *o = (OSScTask *)nat_obj_at(NAT_SID_OSScTask, t);
+            o->reply_queue = kq_host(sched_word(rdram, t + 0x50u));
+            t = sched_word(rdram, t);
+        }
+    }
+    {   /* the list heads and tails as the objects just made */
+        u32 a;
+        a = sched_word(rdram, DC_SCHED_N64 + 0x264u); sched.audio_head = a ? (OSScTask *)nat_obj_at(NAT_SID_OSScTask, a) : NULL;
+        a = sched_word(rdram, DC_SCHED_N64 + 0x268u); sched.gfx_head = a ? (OSScTask *)nat_obj_at(NAT_SID_OSScTask, a) : NULL;
+        a = sched_word(rdram, DC_SCHED_N64 + 0x26Cu); sched.audio_tail = a ? (OSScTask *)nat_obj_at(NAT_SID_OSScTask, a) : NULL;
+        a = sched_word(rdram, DC_SCHED_N64 + 0x270u); sched.gfx_tail = a ? (OSScTask *)nat_obj_at(NAT_SID_OSScTask, a) : NULL;
+        a = sched_word(rdram, DC_SCHED_N64 + 0x274u); sched.rsp_task = a ? (OSScTask *)nat_obj_at(NAT_SID_OSScTask, a) : NULL;
+        a = sched_word(rdram, DC_SCHED_N64 + 0x278u); sched.rdp_task = a ? (OSScTask *)nat_obj_at(NAT_SID_OSScTask, a) : NULL;
+    }
+    dc_sched_made();
+}
 static int dc_made_q0, dc_made_t0, dc_made_ready;
 /* The sound command lock is made by bg_gfx_init while the game flag snd_lock_created is clear (the original's osCreateMesgQueue(0x80142728, 0x80142768, 1)
  * and its one send); the native getter nat_snd_lock makes it as well at a first take when nothing has made it yet. A case whose state has no lock (msgCount 0:
