@@ -3791,7 +3791,7 @@ struct OSSched 644
   audio_pending    0x280 u32
 root sched 0x8002E8E8 OSSched 1
 #   rest lane L01 (kernel): the video mode records of libultra (OSViMode, 80 bytes: the type, the nine common registers, the two field register sets). The table the game
-#   selects from by index (osViModeTable, 0x8002B1B0, 20 records) and the three default modes of osViInit (PAL, MPAL, NTSC LAN1, 0x8002C4E0). The field names are libultra's.
+#   selects from by index (osViModeTable, 0x8002B1B0, 56 records: NTSC, PAL, MPAL and FPAL, 14 each; bsp_vi_mode_index picks 0, 14 or 28) and the three default modes of osViInit (PAL, MPAL, NTSC LAN1, 0x8002C4E0). The field names are libultra's.
 struct OSViFieldRegs 20
   origin     0x00 u32
   y_scale    0x04 u32
@@ -3810,7 +3810,7 @@ struct OSViMode 80
   x_scale    0x20 u32
   v_current  0x24 u32
   field      0x28 OSViFieldRegs[2:20]
-root vi_mode_table 0x8002B1B0 OSViMode 20 fixed
+root vi_mode_table 0x8002B1B0 OSViMode 56 fixed
 root vi_default_modes 0x8002C4E0 OSViMode 3 fixed
 #   the pending video mode change (vi_mode_tick, boot/boot_sched.c): the swaps left before it takes effect, and the address of the OSViMode record to set (a row of the ROM's mode table)
 #   (the pending video mode change is element 3 of gViewportOffsetXExtra: the swaps left are the halfword at its +0, the OSViMode address is unk_4)

@@ -9241,7 +9241,7 @@ extern gViewportOffsetXExtra_t gViewportOffsetXExtra[49];
 extern t_mask_t t_mask[18];
 extern u32 t_lbits;
 extern t_dbits_t t_dbits;
-extern OSViMode vi_mode_table[20];
+extern OSViMode vi_mode_table[56];
 extern u32 gViMgrState;
 extern vi_mgr_t vi_mgr;
 extern u32 gViMgrEventCount;

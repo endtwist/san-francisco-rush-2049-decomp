@@ -18,7 +18,7 @@ root	gViewportOffsetXExtra		0x8002AFF8	0	8	49	8	be	struct	gViewportOffsetXExtra_
 root	t_mask		0x8002B184	0	2	18	2	be	struct	t_mask_t			
 root	t_lbits		0x8002B1A8	0	4	1	4	be	u32				1
 root	t_dbits		0x8002B1AC	0	68	1	68	be	struct	t_dbits_t			
-root	vi_mode_table		0x8002B1B0	0	80	20	80	be	struct	OSViMode			
+root	vi_mode_table		0x8002B1B0	0	80	56	80	be	struct	OSViMode			
 root	gViMgrState		0x8002C330	0	4	1	4	be	u32				2
 root	vi_mgr		0x8002C334	0	24	1	24	be	struct	vi_mgr_t			
 root	gViMgrEventCount		0x8002C34C	0	4	1	4	be	u32				1
