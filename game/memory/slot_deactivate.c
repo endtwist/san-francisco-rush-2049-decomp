@@ -17,6 +17,6 @@ void pp_slot_deactivate(s32 index);
 void pp_slot_deactivate(s32 index)
 {
     ResSlot *slot = &NAT_AT(res_slots, index);
-    heap_block_use_count_adjust(nat_map_host(slot->p0C), 1);
+    heap_block_use_count_adjust(slot->data, 1);
     slot->active = 0;
 }

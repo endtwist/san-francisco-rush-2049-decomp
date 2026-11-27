@@ -18,7 +18,7 @@ void pp_res_release_by_id(s32 a)
 
     for (i = 0; i != 64; i++) {
         const ResSlot *slot = &NAT_AT(res_slots, i);
-        if (slot->p0C != 0 && slot->type == a)
+        if (slot->data != NULL && slot->type == a)
             res_slot_release(i);
     }
 }

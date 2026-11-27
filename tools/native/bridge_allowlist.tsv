@@ -80,3 +80,6 @@ game/render/render_adapters.c	pp_hand_render_registry	the registry table of the 
 game/render/render_adapters.c	k_vararg_ports	the vararg entries above, added to the registry by the app bridge (gcb.c): a registry call to them is the only way in, and play makes none
 game/audio/venue_placements_spawn.c	placement_objects_import	placement_objects_import: called only by the diffcheck harness (dc-pre rows of tools/native/dc_headers.tsv) to make the placement object table from the key words a recorded image holds
 game/audio/venue_placements_spawn.c	pools_allocate	under NAT_HARNESS() only (!pp_prefer_ports; the library sets pp_prefer_ports = 1, pp_registry.c): the key word a recorded image holds after the original's pass
+game/runtime/pp_registry.h	*	declarations of the call registry by ROM address (PPArg, pp_call_*, PPPortInfo): included by the registry, the shims, the hand-adapter tables, the oracles and diffcheck only
+game/runtime/pp_shadow.h	*	the N64 view of the shadow stacks (harness frames PP_FRAME / PP_FRAME_ROM, pp_sp_n64, pp_p_slow, pp_shim_bzero): test infrastructure only
+game/runtime/pp_shadow.c	*	the accessors slow path and the address-range clear of the shims: libgamecore_registry.a only

@@ -16,7 +16,7 @@ s32 pp_res_slot_find(s32 id, s8 sub_type)
     s32 i;
     for (i = 0; i < 64; i++) {
         const ResSlot *slot = &NAT_AT(res_slots, i);
-        if (slot->p0C != 0 && id == slot->type && (sub_type < 0 || sub_type == slot->sub))
+        if (slot->data != NULL && id == slot->type && (sub_type < 0 || sub_type == slot->sub))
             return i;
     }
     return -1;

@@ -13,24 +13,21 @@
  * (dl_relocate). Ids 101-119 also get their PTHD records offset. It finishes by setting the loaded
  * flag and calling res_models_mirror_apply.
  *
- * The chunk table is a local ResTab (res_chunks_init / res_chunks_rebase / lookup_with_output take it
- * by pointer); the chunk records themselves (object, texture, palette and path records of the
- * resource) are words of the resource at the addresses the chunk table gives: the relocation is the
- * addition the file format asks for, done on those words (nat_word_get / nat_word_put). The three
- * tables then name the loader's own records: nat_res_typed_attach loads the file again at the block's
- * address and model_tabs[slot].ptr / texture_tabs[slot].first / palette_tabs[slot].pal point at them
- * (the words of the block stay the memory view's).
+ * The chunk table is a local ResChunks (memory/res_chunks.h: the resource's bytes and the address the
+ * original gives them, heap_payload_origin); the chunk records themselves (object, texture, palette
+ * and path records of the resource) are big-endian words of the resource's bytes at the chunks the
+ * table gives: the relocation is the addition the file format asks for, done on those words, with the
+ * original's values. The three tables then name the loader's own records: nat_res_typed_attach loads
+ * the file again from the block and model_tabs[slot].ptr / texture_tabs[slot].first /
+ * palette_tabs[slot].pal point at them (the words of the block stay what the relocation made them).
  *
  * ROM: 0x80096CA8 (1204 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_view.h"
 #include "memory/res_chunks.h"
 #include "native/nat_res_typed.h"
 #include "native/nat_heap.h"
-#include "render/thunk_words.h"
 #include <stdlib.h>
 
 void pp_res_slot_fixup(s32 slot, s32 first);
@@ -43,43 +40,46 @@ void pp_res_models_mirror_apply(s32 index);
 #define KEY_TXLD 1415072836   /* 'TXLD' */
 #define KEY_IMAG 1229799751   /* 'IMAG' */
 
-/* The display lists and the texture lists of the block are command buffers in N64 byte order whose home is the memory view (the words of the block), not one host array:
- * the two functions run on a window of the bytes read through the view and write back the words they changed. */
+/* The display lists and the texture lists of the block are command buffers in N64 byte order in the resource's bytes: dl_relocate runs on them
+ * in place; the image commands are rebased on a host-order copy whose changed words go back. */
 void dl_relocate(u8 *dl, s32 base, s32 seg, s32 flag, u32 mask);
 typedef struct DlCmd { u32 w0, w1; } DlCmd;
 void dl_image_addrs_rebase(DlCmd *start, DlCmd *end, s32 base);
 
-/* relocate the display list at `dl` by `delta`, keeping the segment nibble of its addresses */
-static void res_dl_relocate(u32 dl, u32 delta, int mirror, u32 flags)
-{
-    ThunkBytes list;
-
-    dl_relocate(thunk_dl_load(&list, dl, 8192, 0, 2), (s32)delta, -1, mirror, flags);
-    thunk_bytes_store(&list);
-}
-
 /* add the IMAG chunk's address to the image commands of the texture lists [first, end) */
-static void res_dl_images_rebase(u32 first, u32 end, u32 image)
+static void res_dl_images_rebase(u8 *first, u8 *end, u32 image)
 {
-    u32 n = end > first ? (end - first + 7u) / 8u : 0u;
+    u32 n = end > first ? ((u32)(end - first) + 7u) / 8u : 0u;
     DlCmd *dl = (DlCmd *)calloc(n + 1, sizeof *dl);
     u32 k;
 
     for (k = 0; k <= n; k++) {
-        dl[k].w0 = nat_word_get(first + 8u * k);
-        dl[k].w1 = nat_word_get(first + 8u * k + 4u);
+        dl[k].w0 = res_be32(first + 8u * k);
+        dl[k].w1 = res_be32(first + 8u * k + 4u);
     }
     dl_image_addrs_rebase(dl, dl + n, (s32)image);
     for (k = 0; k < n; k++)
-        if (dl[k].w1 != nat_word_get(first + 8u * k + 4u))
-            nat_word_put(first + 8u * k + 4u, dl[k].w1);
+        if (dl[k].w1 != res_be32(first + 8u * k + 4u))
+            res_be32_put(first + 8u * k + 4u, dl[k].w1);
     free(dl);
 }
 
-/* the word at N64 address `a` of the resource, and a halfword of it (big-endian) */
-static u32 res_word(u32 a) { return nat_word_get(a); }
-static s16 res_half(u32 a) { return (s16)(nat_word_get(a & ~3u) >> ((a & 2u) ? 0 : 16)); }
-static void res_word_add(u32 a, u32 delta) { nat_word_put(a, nat_word_get(a) + delta); }
+/* the big-endian halfword at p of the resource, and a word of it plus delta */
+static s16 res_half(const u8 *p) { return (s16)((u32)p[0] << 8 | p[1]); }
+static void res_word_add(u8 *p, u32 delta) { res_be32_put(p, res_be32(p) + delta); }
+
+/* the data of a slot: the block itself, or the block its handle holds */
+static void *slot_block(const ResSlot *r)
+{
+    return r->sub != 0 ? ((HandleSlot *)r->data)->payload : r->data;
+}
+
+/* what the original keeps in the slot's fixup word: the first word of its data, as the place it names (the handle's block; for a block, the
+ * chunk table's entries the relocated header word names) */
+static void *slot_fixup_word(const ResSlot *r, const ResChunks *ctx)
+{
+    return r->sub != 0 ? ((HandleSlot *)r->data)->payload : (void *)res_chunks_at(ctx, res_be32((const u8 *)r->data));
+}
 
 void pp_res_slot_fixup(s32 slot, s32 first)
 {
@@ -89,19 +89,19 @@ void pp_res_slot_fixup(s32 slot, s32 first)
     palette_tab_t *pals = &NAT_AT(palette_tabs, slot);
     ResChunks ctx;
     u32 flags = 0;
-    u32 src;
+    u8 *src;
+    u32 src_addr;
     u32 base = 0;
-    u32 objs_addr;
-    u32 texs_addr;
-    u32 pals_addr;
+    u8 *objs_rec;
+    u8 *texs_rec;
+    u8 *pals_rec;
     u32 block_bytes;
-    u32 paths_addr = 0;
-    u32 tex_lists;
+    u8 *paths_rec = NULL;
+    u8 *tex_lists;
     s32 tex_size = 0;
     u32 image;
     s32 i;
     s32 j;
-    s32 value;
     u32 delta;
     if (r->has_object_tables == 0) {
         r->loaded = 1;
@@ -116,61 +116,54 @@ void pp_res_slot_fixup(s32 slot, s32 first)
             flags = flags | 16;
         else
             flags = flags | 8;
-        if (r->sub != 0)
-            src = res_word(r->p0C);
-        else
-            src = r->p0C;
-        block_bytes = nat_heap_block_size(nat_map_host(src));
+        src = (u8 *)slot_block(r);
+        src_addr = heap_payload_origin(src);
+        block_bytes = nat_heap_block_size(src);
         nat_res_typed_forget(src, block_bytes);     /* objects of an earlier resource that stood on this block are gone: the words below are the block's own */
         if (first != 0) {
-            pp_res_chunks_init(&ctx, nat_map_host(src), src);
+            pp_res_chunks_init(&ctx, src, src_addr);
         } else {
-            base = res_word(r->p0C) - r->w10;
-            pp_res_chunks_rebase(&ctx, nat_map_host(src), src, base);
+            base = heap_payload_origin(slot_block(r)) - heap_payload_origin(r->fixup_data);
+            pp_res_chunks_rebase(&ctx, src, src_addr, base);
         }
-        r->w10 = res_word(r->p0C);
-        value = (s32)res_chunks_word(&ctx, pp_lookup_with_output(&ctx, KEY_OBHD, &objs->count));
-        objs_addr = (u32)value;
-        objs->ptr = (NlModel *)nat_map_host(objs_addr);
-        value = (s32)res_chunks_word(&ctx, pp_lookup_with_output(&ctx, KEY_TXHD, &texs->count));
-        texs_addr = (u32)value;
-        texs->first = (NlTexture *)nat_map_host(texs_addr);
-        value = (s32)res_chunks_word(&ctx, pp_lookup_with_output(&ctx, KEY_PLHD, &pals->count));
-        pals_addr = (u32)value;
-        pals->pal = (NlPalette *)nat_map_host(pals_addr);
+        r->fixup_data = slot_fixup_word(r, &ctx);
+        objs_rec = (u8 *)pp_lookup_with_output(&ctx, KEY_OBHD, &objs->count);
+        objs->ptr = (NlModel *)objs_rec;
+        texs_rec = (u8 *)pp_lookup_with_output(&ctx, KEY_TXHD, &texs->count);
+        texs->first = (NlTexture *)texs_rec;
+        pals_rec = (u8 *)pp_lookup_with_output(&ctx, KEY_PLHD, &pals->count);
+        pals->pal = (NlPalette *)pals_rec;
         if (r->type >= 101 && r->type < 120) {
-            value = (s32)res_chunks_word(&ctx, pp_lookup_with_output(&ctx, KEY_PTHD, &venue_scene_count.count));
-            paths_addr = (u32)value;
-            venue_scene_records = (VenueSceneBlock *)nat_map_host(paths_addr);
+            paths_rec = (u8 *)pp_lookup_with_output(&ctx, KEY_PTHD, &venue_scene_count.count);
+            venue_scene_records = (VenueSceneBlock *)paths_rec;
         }
-        value = (s32)res_chunks_word(&ctx, pp_lookup_with_output(&ctx, KEY_TXLD, &tex_size));
-        tex_lists = (u32)value;
-        value = (s32)res_chunks_word(&ctx, pp_lookup_with_output(&ctx, KEY_IMAG, NULL));
-        image = (u32)value;
-        res_dl_images_rebase(tex_lists, tex_lists + (u32)tex_size, image);
+        tex_lists = (u8 *)pp_lookup_with_output(&ctx, KEY_TXLD, &tex_size);
+        image = res_chunks_word(&ctx, pp_lookup_with_output(&ctx, KEY_IMAG, NULL));
+        if (tex_lists != NULL)
+            res_dl_images_rebase(tex_lists, tex_lists + tex_size, image);
         for (i = 0; i < texs->count; i++)
-            res_word_add(texs_addr + (u32)i * 36u + 24u, image);
+            res_word_add(texs_rec + (u32)i * 36u + 24u, image);
         for (i = 0; i < pals->count; i++)
-            res_word_add(pals_addr + (u32)i * 24u + 20u, image);
-        delta = first != 0 ? src : base;
+            res_word_add(pals_rec + (u32)i * 24u + 20u, image);
+        delta = first != 0 ? src_addr : base;
         if (first != 0) {
             for (i = 0; i < objs->count; i++) {
-                for (j = 0; j < res_half(objs_addr + (u32)i * 88u + 22u); j++) {
-                    u32 sub = objs_addr + (u32)i * 88u + 32u + (u32)j * 16u;
+                for (j = 0; j < res_half(objs_rec + (u32)i * 88u + 22u); j++) {
+                    u8 *sub = objs_rec + (u32)i * 88u + 32u + (u32)j * 16u;
                     res_word_add(sub + 0, delta);
                     res_word_add(sub + 4, delta);
-                    res_dl_relocate(res_word(sub + 0), delta, mirror_b.mirrored != 0, flags);
+                    dl_relocate(res_chunks_at(&ctx, res_be32(sub + 0)), (s32)delta, -1, mirror_b.mirrored != 0, flags);
                 }
             }
         }
         if (r->type >= 101 && r->type < 120) {
             for (i = 0; i < venue_scene_count.count; i++) {
-                res_word_add(paths_addr + (u32)i * 36u + 28u, delta);
-                res_word_add(paths_addr + (u32)i * 36u + 24u, delta);
+                res_word_add(paths_rec + (u32)i * 36u + 28u, delta);
+                res_word_add(paths_rec + (u32)i * 36u + 24u, delta);
             }
         }
         {
-            /* the switch: the tables name the loader's records (NlModel, NlTexture, NlPalette), made from the file at the block's address with the flags above;
+            /* the switch: the tables name the loader's records (NlModel, NlTexture, NlPalette), made from the file in the block with the flags above;
              * the words of the block stay what the loops above made them */
             const NlObjs *typed = nat_res_typed_attach(slot, (s32)r->type, (s32)NAT_AT(res_type_load_method, r->type), src, block_bytes, flags,
                                                        first != 0 ? mirror_b.mirrored != 0 : r->mode != 0, first != 0);
