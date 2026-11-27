@@ -27,27 +27,8 @@ game/runtime/hand_adapters.c	*	call registry by ROM address: test infrastructure
 game/runtime/hand_discovered.c	*	call registry by ROM address: test infrastructure (libgamecore_registry.a, linked by the oracles, diffcheck and the registry checks; not by the runner or the apps)
 game/runtime/pp_fallback_stub.c	*	call registry by ROM address: test infrastructure (libgamecore_registry.a, linked by the oracles, diffcheck and the registry checks; not by the runner or the apps)
 game/render/render_adapters.c	*	hand-adapter table of the render lane (registry thunks): libgamecore_registry.a only; rdl_hud.c, the function it lists, is a production source of its own
-game/runtime/shims/shims.c	*	shim table of the registry fallback (registry thunks of ROM-address callees): libgamecore_registry.a only
 game/runtime/shims/pp_shim_fallback.c	*	shim table of the registry fallback (registry thunks of ROM-address callees): libgamecore_registry.a only
-game/runtime/shims/lib_thunks.c	*	shim table of the registry fallback (registry thunks of ROM-address callees): libgamecore_registry.a only
 game/runtime/shims/pp_shims.h	*	shim table of the registry fallback (registry thunks of ROM-address callees): libgamecore_registry.a only
-game/runtime/shims/gen/guLookAtF.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/guMtxF2L.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/guMtxIdent.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/guMtxIdentF.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/guOrtho.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/guPerspective.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/memchr.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/memcpy.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/memset.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/modff.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/osGetThreadId.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/osScAddClient.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/osSetEventMesg.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/strlen.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/update_viewport.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/viDeadlinePassed.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
-game/runtime/shims/gen/vsprintf.c	*	generated shim and its registry thunk (shim table): libgamecore_registry.a only
 game/runtime/pp_mem.h	*	the typed big-endian loads and stores by N64 address (the accessors): included by the registry, the shims, the oracles, the diffcheck harness and the tools (runner reports, sbs); no production source includes it
 game/runtime/rom_calls.h	*	registry call macros by ROM address: included by test and harness sources only (game/tests, tools/native/harness/entries, tools/render)
 game/runtime/state.h	*	the state laid over the RDRAM mirror at ROM addresses (LD/ST): included by the registry (pp_registry.c), the shims, the shim oracle and audio_adapters.c only
