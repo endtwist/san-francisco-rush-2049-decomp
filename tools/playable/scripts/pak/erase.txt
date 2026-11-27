@@ -1,8 +1,8 @@
 # fields 6000
 # pak session (lane W): ERASE on the RECORDS screen with a pak note selected (fe10_ptrec.c: fe_rec_records_input -> profile_progress_erase). A fresh
 # Controller Pak in controller 1; the player note is created as in create.txt (PLAYER 1 -> CONTROLLER PAK -> CREATE PLAYER, name entry), then B back to
-# the MAIN MENU, D-pad down and A to RECORDS, D-pad down to the note rows, D-pad right marks the note for erasing, A opens the confirm dialog, D-pad
-# right answers YES, A erases.
+# the MAIN MENU, D-pad down and A to RECORDS, D-pad down twice to the first note row (rows 0, 1 and 3 are enabled with one note: the cursor goes 0 -> 1 -> 3; a
+# third press wraps to row 0), D-pad right (game bit 0x2000) marks the note for erasing, A (0x2) opens the confirm dialog, D-pad right answers YES, A erases.
 #env M64COV_PADS=1:mem,0:none,0:none,0:none
 @include ../../../coverage/sessions/_to_mainmenu.inc
 press 0 0080
@@ -33,7 +33,6 @@ wait 60
 phase records
 press 0 0004 4 30
 press 0 0080 4 120
-press 0 0004 4 30
 press 0 0004 4 30
 press 0 0004 4 30
 phase erase

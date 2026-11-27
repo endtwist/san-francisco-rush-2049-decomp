@@ -20,6 +20,7 @@
 #include "native/nat_host.h"
 #include "native/nat_heap.h"
 #include "native/nat_queues.h"
+#include "native/nat_res_typed.h"
 #include "native/nat_bounds.h"
 #include "native/nat_kernel_view.h"
 #include "../../../game/audio/musyx/musyx_os.h"
@@ -160,9 +161,12 @@ static void dc_img_wr32(u8 *rdram, u32 n64, u32 v)
  * the words of one, dc_native_prepare sets the host object to the entry words (a thread waiting in the image waits on its queue: a record in records-only mode,
  * which a message wakes without running it), and dc_native_export writes back what the native code changed: a queue's validCount, first and slots, a thread's
  * state, the lock's flag. */
-typedef struct { u32 n64, buf; int id; s32 valid, first; OSMesg slot[8]; int snap; } DcKQueue;
+#define DC_KQ_SLOTS 64
+typedef struct { u32 n64, buf; int id; s32 valid, first; OSMesg slot[DC_KQ_SLOTS]; int snap; } DcKQueue;
 static DcKQueue dc_kq[] = { { 0x80035440u, 0x8002F180u, NAT_Q_LOADER_LOCK }, { 0x80156BB0u, 0x80156BD4u, NAT_Q_LOADER_REQUEST },
-                           { 0x80035458u, 0x80150F18u, NAT_Q_SI_EVENT } };      /* the SI event queue: bsp_pad_read waits on it for the controller read */
+                           { 0x80035458u, 0x80150F18u, NAT_Q_SI_EVENT },       /* the SI event queue: bsp_pad_read waits on it for the controller read */
+                           { 0x8002ECF8u, 0x8002ED10u, NAT_Q_FRAME_REQUEST },  /* the display thread's queue (60 slots): frame_submit_and_poll_inputs posts the display request */
+                           { 0x8002ECC0u, 0x8002ECD8u, NAT_Q_FRAME_REPLY } };  /* its replies (8): frame_submit_and_poll_inputs waits for the frame */
 #define DC_NKQ (sizeof dc_kq / sizeof dc_kq[0])
 #define DC_LOADER_THREAD 0x80034690u           /* the loader thread (id 8): waits on the loader request queue */
 #define DC_DECOMP_FLAG 0x8002B030u              /* bsp_lock_init's flag (u8) */
@@ -185,6 +189,13 @@ static OSMesg msg_of_word(u32 v)
     if (v == DC_SI_MESSAGE) return (OSMesg)pad_si_event_message();
     return v >= 0x80000000u && v < 0x80800000u ? (OSMesg)nat_map_host(v) : (OSMesg)(uintptr_t)v;
 }
+/* a slot word of kernel queue q: the frame request queue holds the display requests of frame_submit_and_poll_inputs, the record in its stack frame
+ * (a shadow stack address), which natively is the one record nat_frame_request */
+static OSMesg kmsg_of_word(const OSMesgQueue *q, u32 v)
+{
+    if (q == nat_queue(NAT_Q_FRAME_REQUEST) && v >= 0x80800000u && v < 0x80840000u) return (OSMesg)nat_frame_request();
+    return msg_of_word(v);
+}
 static u32 word_of_msg(OSMesg m)
 {
     if (m == (OSMesg)pad_si_event_message()) return DC_SI_MESSAGE;
@@ -198,6 +209,12 @@ static void prepare_kernel(const u32 *w, u32 n)
      * runs: what the original's other threads wrote while the call waited is the case's switch events, applied at the same switch points; a thread the
      * native kernel ran as well would write it twice (a scheduler client linked by the native audio thread, beside the recorded link) */
     nat_kernel_records_only(1);
+    {   /* the thread the call ran on: __osRunningThread (0x8002C3E0) names its record, whose id is at +0x14; the native kernel's osGetThreadId(NULL) answers it
+         * (pak_error_box submits frames only on the game thread, 7) */
+        u32 t, id = 0;
+        if (!(entry_word(w, n, 0x8002C3E0u, &t) && t >= 0x80000000u && t < 0x80800000u && entry_word(w, n, t + 0x14u, &id))) id = 0;
+        nat_kernel_running_id((int32_t)id);
+    }
     for (unsigned i = 0; i < DC_NKQ; i++) {
         DcKQueue *k = &dc_kq[i];
         OSMesgQueue *q = nat_queue((NatQueueId)k->id);
@@ -208,8 +225,8 @@ static void prepare_kernel(const u32 *w, u32 n)
         nat_queue_create((NatQueueId)k->id);
         if (entry_word(w, n, k->n64 + 8, &v)) q->validCount = (s32)v;
         if (entry_word(w, n, k->n64 + 0xC, &v)) q->first = (s32)v;
-        for (s32 m = 0; m < q->msgCount && m < 8; m++) {
-            if (entry_word(w, n, k->buf + 4u * (u32)m, &v)) q->msg[m] = msg_of_word(v);
+        for (s32 m = 0; m < q->msgCount && m < DC_KQ_SLOTS; m++) {
+            if (entry_word(w, n, k->buf + 4u * (u32)m, &v)) q->msg[m] = kmsg_of_word(q, v);
             k->slot[m] = q->msg[m];
         }
         k->valid = q->validCount;
@@ -248,7 +265,7 @@ static void export_kernel(u8 *rdram)
         if (!k->snap) continue;
         if (q->validCount != k->valid) img_put(rdram, k->n64 + 8, (u32)q->validCount);
         if (q->first != k->first) img_put(rdram, k->n64 + 0xC, (u32)q->first);
-        for (s32 m = 0; m < q->msgCount && m < 8; m++)
+        for (s32 m = 0; m < q->msgCount && m < DC_KQ_SLOTS; m++)
             if (q->msg[m] != k->slot[m]) img_put(rdram, k->buf + 4u * (u32)m, word_of_msg(q->msg[m]));
     }
     if (dc_kthread_snap) {
@@ -266,7 +283,7 @@ static void export_kernel(u8 *rdram)
 }
 
 /* ---- kernel objects the call makes ---------------------------------------------------------------------------------------------------------
- * A function that starts a subsystem (audio_init, sndInit's hwInit, bg_gfx_init, game_late_init) makes message queues and threads and sets event messages;
+ * A function that starts a subsystem (audio_init, sndInit's hwInit, bg_gfx_init, game_late_init, pak_system_init) makes message queues and threads and sets event messages;
  * natively these are host objects of the platform (nat_platform.c), in the original OSMesgQueue / OSThread records and the event table in the image. The
  * export writes the records of the objects made during the call in the original's layouts, as the reference stores them (game/core/os_shim.c
  * osCreateMesgQueue: the two thread lists at __osThreadTail, validCount, first, msgCount, msg; boot/boot_os.c k_create_thread of the reference: id,
@@ -282,6 +299,7 @@ static const DcKThread dc_kthreads[] = {
     { NAT_T_AUDIO, 0x800350B0u, 0x8008AA40u, 0x8002F660u },        /* audio_init: audio_thread_main */
     { NAT_T_AI, 0x80038040u, 0x80010A40u, 0 },                     /* hw_ai_init: hw_ai_thread, on the 1 KB block it allocates */
     { NAT_T_SND_CMD, 0x80034F00u, 0x800992ACu, 0x800339F0u },      /* bg_gfx_init: sound_cmd_thread */
+    { NAT_T_PAK, 0x800349F0u, 0x8008A77Cu, 0x800329F0u },          /* pak_system_init: rumble_thread_main (c6757b7a game/save/pak_system_init.c:60) */
 };
 #define DC_NKTHREADS (sizeof dc_kthreads / sizeof dc_kthreads[0])
 typedef struct { OSMesgQueue *(*get)(void); u32 n64, buf; } DcKQueueAt;
@@ -323,6 +341,7 @@ static int dc_made_q0, dc_made_t0, dc_made_ready;
 static s8 dc_snd_lock_made0;
 static void pif_export(u8 *rdram);
 static void vi_clock_export(u8 *rdram);
+static void pfs_export(u8 *rdram);
 static OSViMode dc_vi_custom0[2];          /* the custom VI modes of bv_mode_build (nat_vi.custom; the original's 0x8002EC00 / 0x8002EC50) */
 #define K_VI_CUSTOM_MODE 0x8002EC00u
 static OSMesgQueue *dc_ev_mq0[OS_NUM_EVENTS]; static OSMesg dc_ev_msg0[OS_NUM_EVENTS];
@@ -481,6 +500,19 @@ static void export_made(u8 *rdram)
     }
 }
 
+/* The SI event queue is a host queue natively (nat_queue(NAT_Q_SI_EVENT)); the original's is the record at 0x80035458, and the Controller Pak's file system
+ * record (OSPfs, paks[port] from byte 12: 0x8014403C for port 0) holds its address as the queue the pak library waits on (osPfsInitPak stores it). The host queue
+ * is entered in the address map at that address (a pointer-only entry, one 24-byte record), so the import makes the word the host queue and the export makes
+ * the host queue the word, as the game holds the pointer itself: the pak functions (track_process_main_port, ghost_note_create_port: osPfsFindFile,
+ * pfs_ram_read) wait on the queue that pointer names. */
+static void dc_queue_addresses(void)
+{
+    static int done;
+    if (done) return;
+    done = 1;
+    nat_foreign_add(0x80035458u, 24, nat_queue(NAT_Q_SI_EVENT), (u32)sizeof(OSMesgQueue), 24, (u32)sizeof(OSMesgQueue), "map");
+}
+
 void dc_native_import(const u8 *rdram, const u8 *scratch)
 {
     static int rdp_size_mapped;
@@ -488,6 +520,7 @@ void dc_native_import(const u8 *rdram, const u8 *scratch)
         nat_foreign_add(DC_RDP_SIZE, (u32)sizeof(OSScSize), (void *)frame_task_rdp_size_object(), (u32)sizeof(OSScSize), (u32)sizeof(OSScSize), (u32)sizeof(OSScSize), "rdp size");
         rdp_size_mapped = 1;
     }
+    dc_queue_addresses();
     npatched = 0;
     g_np = 0;
     dc_made_ready = 0;
@@ -498,8 +531,29 @@ void dc_native_import(const u8 *rdram, const u8 *scratch)
 
 static void put_unhomed(u32 phys, u8 val, void *ud) { ((u8 *)ud)[phys] = val; }
 
+/* The display request (nat_frame_request) that frame_submit_and_poll_inputs posts to the frame request queue: the original's record lies in that function's
+ * stack frame (sp - 0x28 at its entry), and the queue slot a post fills holds that stack address. `frame_request_below_HEX` in the function's dc-objects list
+ * names how far below the case's stack pointer at entry the record lies (28 for a call of frame_submit_and_poll_inputs itself, more for a caller whose ROM
+ * frame lies between: C0 under pak_error_box's 0x98-byte frame, 80 under bsp_game_loop's 0x58, 30 under playgame_state_change's 8: the reference's
+ * frames, PP_FRAME / PP_FRAME_ROM of c6757b7a); the export registers the record there, so a slot the call filled exports that address. */
+static u32 g_frame_request_below;
+extern u32 pp_sp;      /* runtime/pp_rt.h: the case's stack pointer (at entry again once the call returned) */
+
+static void frame_request_place(const char *objects)
+{
+    const char *p = objects ? strstr(objects, "frame_request_below_") : NULL;
+
+    g_frame_request_below = p ? (u32)strtoul(p + strlen("frame_request_below_"), NULL, 16) : 0;
+}
+
 void dc_native_export(u8 *rdram, u8 *scratch)
 {
+    if (g_frame_request_below) {
+        NatFrameMsg *m = nat_frame_request();
+
+        nat_foreign_remove(m);
+        nat_foreign_add(pp_sp - g_frame_request_below, (u32)sizeof *m, m, (u32)sizeof *m, 0, 0, "display request (the original's record in frame_submit_and_poll_inputs's frame)");
+    }
     for (unsigned i = 0; i < g_np; i++) {
         u32 p = g_pw[i] & 0x1FFFFFFFu;
         if (p + 4 <= 0x800000u) {                     /* RDRAM (the frame words above it are no state) */
@@ -507,8 +561,10 @@ void dc_native_export(u8 *rdram, u8 *scratch)
         }
     }
     nat_export(rdram);
-    nat_export_foreign(rdram);                  /* the byte-holding foreign runs (a block of the native heap the venue code registered: its display list, vertices) */
     nat_each_unhomed(put_unhomed, rdram);       /* the bytes of an answered callee's effect that the model has no member for (padding) */
+    nat_export_foreign(rdram);                  /* the byte-holding foreign runs (a block of the native heap the venue code registered: its display list, vertices; a byte
+                                                 * resource the call loaded, whose bytes the loader's sink left as unhomed bytes before the run became their home): after the
+                                                 * unhomed bytes, which are older than the run's own stores */
     nat_scratch_export(scratch);
     snd_queue_export(rdram);
     for (unsigned i = 0; i < npatched; i++) {
@@ -532,7 +588,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
     }
     export_kernel(rdram);
     export_made(rdram);
-    if (dc_made_ready) pif_export(rdram);
+    if (dc_made_ready) { pif_export(rdram); pfs_export(rdram); }
     if (dc_made_ready) vi_clock_export(rdram);
     if (dc_export_hook) dc_export_hook(rdram);
 }
@@ -553,7 +609,22 @@ static void pif_patch(u32 phys, u32 v)
     u8 *b = (u8 *)bl_pif_block() + (phys - a);
     b[0] = (u8)(v >> 24); b[1] = (u8)(v >> 16); b[2] = (u8)(v >> 8); b[3] = (u8)v;
 }
-static int dc_si_read_keep(u8 *block) { (void)block; return 1; }
+/* a read of PIF RAM: the PIF's answer is what the recording says the block held after it. A recording with SI answer events (zz_si_answers.patch) has the
+ * block of every read; without them, mostly that is a switch event's words (the SI DMA completed while
+ * the thread waited), applied at the wait; when the recorder kept the answer as words of the running callee itself (osContStartReadData after a query, the
+ * first read of a session: the command packed, the SI DMA written and read inside the call, 0x80037AA4.. = 00000000 recorded), those words are the answer
+ * here (only then: a call whose switch events bring PIF words, a Controller Pak access of many transactions, gets each answer at its wait). The block is the native one (bl_pif_block), so the words go into it as pif_patch puts event words. The PIF clears its status byte (byte 63, which
+ * the pack sets to 1) at every run, as boot_os.c pif_run does: a word the recording does not hold as changed (0x80037ADC 0 -> 1 -> 0 inside the call). */
+static int dc_si_read_keep(u8 *block)
+{
+    u32 n;
+    const u32 *w;
+    if (dc_si_answer(block)) return 1;          /* the recorded block of this read (an SI answer event: the Controller Pak's pages, the controllers) */
+    w = dc_real_callee_words(&n, DC_PIF_RAM & 0x1FFFFFFFu, (DC_PIF_RAM & 0x1FFFFFFFu) + 64);
+    for (u32 i = 0; i < n; i++) pif_patch(w[2 * i], w[2 * i + 1]);
+    block[63] = 0;
+    return 1;
+}
 static void pif_prepare(const u32 *w, u32 n)
 {
     u32 v;
@@ -582,6 +653,82 @@ static void vi_clock_export(u8 *rdram)
 {
     if (nat_vi_clock != dc_vi_clock0) kput(rdram, DC_VI_CLOCK, (u32)nat_vi_clock);
 }
+/* The Controller Pak library's state (boot_pfs.c) is static native state of the library, the original's lies in the image: __osPfsPifRam (0x80037F60, the 64-byte
+ * PIF block of the pak commands), __osMotorPifBuf (0x80037B30, one 64-byte block per channel), __osPfsLastChannel (0x8003C4C0, s32), the inode cache
+ * __osPfsInodeCache (0x80037CB0, 128 big-endian halfwords) with its channel (0x8003C4D0, s32) and bank (0x8003C4D4, u8). As the controller block (pif_*): the
+ * case's entry words are the state at the call, a word an answered callee or another thread wrote goes into it, and the export writes the words the native
+ * code changed. */
+struct PfsInode;
+uint8_t *boot_pfs_pif_block(void);
+uint8_t *boot_pfs_motor_block(int32_t channel);
+int32_t *boot_pfs_last_channel(void);
+struct PfsInode *boot_pfs_icache_inode(void);
+int32_t *boot_pfs_icache_channel(void);
+uint8_t *boot_pfs_icache_bank(void);
+enum { PFS_BYTES, PFS_HALVES, PFS_WORD, PFS_TOPBYTE };
+typedef struct { u32 n64, size; int kind; } DcPfsRange;
+static const DcPfsRange dc_pfs_ranges[] = {
+    { 0x80037F60u, 64, PFS_BYTES }, { 0x80037B30u, 64, PFS_BYTES }, { 0x80037B70u, 64, PFS_BYTES }, { 0x80037BB0u, 64, PFS_BYTES }, { 0x80037BF0u, 64, PFS_BYTES },
+    { 0x8003C4C0u, 4, PFS_WORD }, { 0x80037CB0u, 256, PFS_HALVES }, { 0x8003C4D0u, 4, PFS_WORD }, { 0x8003C4D4u, 4, PFS_TOPBYTE },
+};
+#define DC_NPFS (sizeof dc_pfs_ranges / sizeof dc_pfs_ranges[0])
+static void *pfs_host(unsigned i)
+{
+    switch (i) {
+    case 0: return boot_pfs_pif_block();
+    case 1: case 2: case 3: case 4: return boot_pfs_motor_block((int32_t)i - 1);
+    case 5: return boot_pfs_last_channel();
+    case 6: return boot_pfs_icache_inode();
+    case 7: return boot_pfs_icache_channel();
+    default: return boot_pfs_icache_bank();
+    }
+}
+/* word `off` of range i as the original holds it */
+static u32 pfs_get(unsigned i, u32 off)
+{
+    const DcPfsRange *r = &dc_pfs_ranges[i];
+    const u8 *h = (const u8 *)pfs_host(i);
+    switch (r->kind) {
+    case PFS_BYTES: return (u32)h[off] << 24 | (u32)h[off + 1] << 16 | (u32)h[off + 2] << 8 | h[off + 3];
+    case PFS_HALVES: { const u16 *p = (const u16 *)h + off / 2; return (u32)p[0] << 16 | p[1]; }
+    case PFS_WORD: return (u32)*(const int32_t *)h;
+    default: return (u32)*h << 24;
+    }
+}
+static void pfs_put(unsigned i, u32 off, u32 v)
+{
+    const DcPfsRange *r = &dc_pfs_ranges[i];
+    u8 *h = (u8 *)pfs_host(i);
+    switch (r->kind) {
+    case PFS_BYTES: h[off] = (u8)(v >> 24); h[off + 1] = (u8)(v >> 16); h[off + 2] = (u8)(v >> 8); h[off + 3] = (u8)v; break;
+    case PFS_HALVES: { u16 *p = (u16 *)h + off / 2; p[0] = (u16)(v >> 16); p[1] = (u16)v; break; }
+    case PFS_WORD: *(int32_t *)h = (int32_t)v; break;
+    default: *h = (u8)(v >> 24); break;
+    }
+}
+static u32 dc_pfs0[DC_NPFS][64];
+static void pfs_patch(u32 phys, u32 v)
+{
+    for (unsigned i = 0; i < DC_NPFS; i++) {
+        u32 a = dc_pfs_ranges[i].n64 & 0x1FFFFFFFu;
+        if (phys >= a && phys < a + dc_pfs_ranges[i].size && !(phys & 3)) pfs_put(i, phys - a, v);
+    }
+}
+static void pfs_prepare(const u32 *w, u32 n)
+{
+    u32 v;
+    for (unsigned i = 0; i < DC_NPFS; i++)
+        for (u32 o = 0; o < dc_pfs_ranges[i].size; o += 4) {
+            if (entry_word(w, n, dc_pfs_ranges[i].n64 + o, &v)) pfs_put(i, o, v);
+            dc_pfs0[i][o / 4] = pfs_get(i, o);
+        }
+}
+static void pfs_export(u8 *rdram)
+{
+    for (unsigned i = 0; i < DC_NPFS; i++)
+        for (u32 o = 0; o < dc_pfs_ranges[i].size; o += 4)
+            if (pfs_get(i, o) != dc_pfs0[i][o / 4]) kput(rdram, dc_pfs_ranges[i].n64 + o, pfs_get(i, o));
+}
 static void kqueue_patch(u32 phys, u32 v)
 {
     for (unsigned i = 0; i < DC_NKQUEUES; i++) {
@@ -594,7 +741,7 @@ static void kqueue_patch(u32 phys, u32 v)
         else if (phys == a + 0xC && q == nat_switch_queue && q->validCount == 0 && (s32)v != q->first)
             q->validCount = ((s32)v - q->first + q->msgCount) % q->msgCount;     /* the queue the call waits on: what was posted the call takes (its receive moved first) */
         else if (phys == a + 0xC) q->first = (s32)v;
-        else if (phys >= b && phys < b + 4u * (u32)q->msgCount && !((phys - b) & 3)) q->msg[(phys - b) / 4] = msg_of_word(v);
+        else if (phys >= b && phys < b + 4u * (u32)q->msgCount && !((phys - b) & 3)) q->msg[(phys - b) / 4] = kmsg_of_word(q, v);
     }
 }
 
@@ -603,7 +750,7 @@ void dc_native_patch(const u32 *phys, const u32 *val, int n)
     int queue = 0;
     u32 slots;
 
-    for (int i = 0; i < n; i++) { kqueue_patch(phys[i] & 0x1FFFFFFFu, val[i]); pif_patch(phys[i] & 0x1FFFFFFFu, val[i]); }
+    for (int i = 0; i < n; i++) { kqueue_patch(phys[i] & 0x1FFFFFFFu, val[i]); pif_patch(phys[i] & 0x1FFFFFFFu, val[i]); pfs_patch(phys[i] & 0x1FFFFFFFu, val[i]); }
 
     for (int i = 0; i < n; i++) {
         if (g_np == g_cap) {
@@ -683,6 +830,38 @@ static int is_touched(u32 n64)
 {
     u32 k = n64 & 0x1FFFFFFCu;
     return g_ntouch && bsearch(&k, g_touch, g_ntouch, sizeof k, cmp_u32) != NULL;
+}
+/* The language resource is a byte resource (nat_res_bytes_attach: res_load makes the decoded file the home of the heap block's bytes, wherever the heap
+ * put the block: 0x8019D500 with the Expansion Pak, 0x8019CEE0 without). A case holds the block's bytes as image words, so the slot that lang_res_slot
+ * names gets that home made from them (nat_res_bytes_adopt), from the block's address to the last word the case holds in the biggest language block
+ * (12896 bytes), as the game had it when the call began. The block's address is the slot's data word when the case holds the block's first word (the
+ * parse), else the address of lang_text.strs less the count word before it (text code reads the tables through lang_text). Without it the words of a
+ * block that lies where the 8 MB layout has other global blocks (the 4 MB block: an untyped run at 0x8019D4E0, the start of lang_data) were split
+ * between those blocks and the residue, and a string of the 4 MB block had no home at all. */
+#define LANG_BLOCK_MAX 12896u
+#define LANG_TEXT_STRS 0x8017A4E4u       /* lang_text.strs: the first table, one word after the block's address */
+static void lang_block_view(void)
+{
+    s32 slot = lang_res_slot;
+    u32 base = 0, phys, end = 0;
+    u8 *b;
+
+    if (slot < 0 || slot >= 64) return;
+    if (res_slots[slot].p0C >= 0x80000000u && is_touched(res_slots[slot].p0C)) base = res_slots[slot].p0C;
+    else if (lang_text.strs != NULL && is_touched(LANG_TEXT_STRS)) base = nat_map_n64(lang_text.strs) - 4u;
+    phys = base & 0x1FFFFFFCu;
+    if (base < 0x80000000u || (base & 3) || phys + LANG_BLOCK_MAX > 0x800000u) return;
+    for (u32 i = 0; i < g_ntouch; i++)
+        if (g_touch[i] >= phys && g_touch[i] < phys + LANG_BLOCK_MAX) end = g_touch[i] + 4 - phys;
+    if (end == 0) return;
+    b = (u8 *)malloc(end);
+    if (!b) return;
+    for (u32 o = 0; o < end; o += 4) {
+        u32 v = nat_peek_u32(base + o);
+        b[o] = (u8)(v >> 24); b[o + 1] = (u8)(v >> 16); b[o + 2] = (u8)(v >> 8); b[o + 3] = (u8)v;
+    }
+    (void)nat_res_bytes_adopt(slot, base, b, end);
+    free(b);
 }
 static int wanted(const char *list, const char *a, const char *b)
 {
@@ -828,14 +1007,23 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     prepare_locks(w, n);
     prepare_kernel(w, n);
     prepare_made();
+    frame_request_place(objects);
     pif_prepare(w, n);
     vi_clock_prepare(w, n);
+    pfs_prepare(w, n);
     if (objects && wanted(objects, "heap_handles", NULL)) dc_heap_handles_prepare(w, n);   /* `dc-objects: heap_handles`: the handle tables first */
     if (objects && wanted(objects, "ghost_slot_base", NULL)) dc_ghost_slot_base_prepare();
     t = (u32 *)malloc((n ? n : 1) * sizeof *t);
     for (u32 i = 0; i < n; i++) t[i] = w[3 * i] & ~3u;
     qsort(t, n, sizeof *t, cmp_u32);
     g_touch = t; g_ntouch = n;
+    /* the voice records: an AudioVoiceBlock that hw_voices_alloc makes at the heap block it allocates (no global holds them), so the import leaves a token
+     * behind hw.voice_slots / hw.voice_block (0x80038294 / 0x80038298); whenever the case touched those words the record is made, as a dc-objects entry would */
+    if (is_touched(0x80038294u) || is_touched(0x80038298u)) {
+        make_object((void **)&hw.voice_slots, NAT_SID_AudioVoiceBlock);
+        make_object((void **)&hw.voice_block, NAT_SID_AudioVoiceBlock);
+    }
+    lang_block_view();
     if (!objects || !*objects) { g_touch = NULL; g_ntouch = 0; free(t); return; }
     if (&dc_ptr_roots[0] && &dc_nptr_roots)
         for (unsigned i = 0; i < dc_nptr_roots; i++)

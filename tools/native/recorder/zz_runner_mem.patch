@@ -1,0 +1,29 @@
+--- a/tools/playable/run.c	2026-11-26 15:18:43
++++ b/tools/playable/run.c	2026-11-26 15:18:43
+@@ -416,6 +416,16 @@
+     out("RUMBLE field=%u port=%d on=%d state=0x%08X\n", boot_os_field(), port + 1, on, pp_ld_u32(0x801174B4u));
+ }
+ 
++/* a script's "# mem 4" line: the console has no Expansion Pak (osMemSize 4 MB: the game's heap ends at 0x80400000 and expansion_pak is 0) */
++extern u32 boot_res_mem_size;      /* boot/boot_res.c */
++static void script_mem(const char *p)
++{
++    FILE *f = fopen(p, "r"); char l[512];
++    if (!f) return;
++    while (fgets(l, sizeof l, f))
++        if (!strncmp(l, "# mem 4", 7)) boot_res_mem_size = 0x00400000u;
++    fclose(f);
++}
+ static void load_script(const char *p)
+ {
+     FILE *f = fopen(p, "r");
+@@ -451,7 +461,8 @@
+     for (int i = 1; i < argc; i++) {
+         if (!strcmp(argv[i], "--resources") && i + 1 < argc) cfg.resources = argv[++i];
+         else if (!strcmp(argv[i], "--fields") && i + 1 < argc) g_fields = (u32)strtoul(argv[++i], 0, 0);
+-        else if (!strcmp(argv[i], "--script") && i + 1 < argc) load_script(argv[++i]);
++        else if (!strcmp(argv[i], "--script") && i + 1 < argc) { script_mem(argv[i + 1]); load_script(argv[++i]); }
++        else if (!strcmp(argv[i], "--mem") && i + 1 < argc) boot_res_mem_size = (u32)strtoul(argv[++i], 0, 0) << 20;   /* 4: no Expansion Pak */
+         else if (!strcmp(argv[i], "--name") && i + 1 < argc) g_name = argv[++i];
+         else if (!strcmp(argv[i], "--report") && i + 1 < argc) report = argv[++i];
+         else if (!strcmp(argv[i], "--list-ports") && i + 1 < argc) list_ports = argv[++i];   /*  */

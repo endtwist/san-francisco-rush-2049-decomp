@@ -1,0 +1,20 @@
+--- a/game/boot/boot_res.c	2026-11-26 15:18:43
++++ b/game/boot/boot_res.c	2026-11-26 15:18:43
+@@ -111,6 +111,8 @@
+  * the code bytes, and the rest of the 1 MB copy past the segment, which the
+  * entry 0x80000400 zeroes (boot bss 0x8002E8E0..0x80086A50) or the game
+  * image overwrites (0x80086A50..) before anything runs. */
++u32 boot_res_mem_size = 0x00800000u;        /* the RAM size the IPL3 reports (osMemSize): 8 MB, or 4 MB without the Expansion Pak (the runner's --mem / "# mem 4") */
++
+ int boot_res_power_on(void)
+ {
+     gc_rdram_clear();
+@@ -127,7 +129,7 @@
+     }
+     pp_st_u32(0x80000300u, 1);
+     ST(g_osRomBase, 0xB0000000u);
+-    ST(g_osMemSize, 0x00800000u);
++    ST(g_osMemSize, boot_res_mem_size);
+     return 0;
+ }
+ 
