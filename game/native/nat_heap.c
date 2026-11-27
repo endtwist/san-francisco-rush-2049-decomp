@@ -562,11 +562,29 @@ void nat_heap_write(void *place, const u8 *src, u32 n)
 /* ---------------------------------------------------------------------------------------------- lookups */
 Heap *nat_heap_default(void) { return heap.default_heap; }
 
+/* The heap place an address the original's heap lookups take names: an arena byte or a record over a payload (place_of), or a block header
+ * (the Block record over the header's bytes: the header's own address, which heap_find and heap_block_find take like any other address of the
+ * block's range). */
+static Heap *address_place_of(const void *p, u32 *pos)
+{
+    Heap *h = place_of(p, pos);
+
+    if (h != NULL || p == NULL)
+        return h;
+    for (unsigned i = 0; i < nheaps; i++)
+        for (const Block *b = heaps[i]->first; b != NULL; b = b->next)
+            if ((const void *)b == p) {
+                *pos = b->pos;
+                return heaps[i];
+            }
+    return NULL;
+}
+
 /* heap_find @ 0x80095F8C: the last heap on the chain whose [first block, end) holds the payload */
 Heap *nat_heap_find(const void *payload)
 {
     u32 pos;
-    Heap *at = place_of(payload, &pos);
+    Heap *at = address_place_of(payload, &pos);
     Heap *found = NULL;
     for (Heap *h = nat_heap_default(); h != NULL; h = h->next)
         if (h == at && h->first != NULL && pos >= h->first->pos && pos < nat_heap_end_pos(h)) found = h;
@@ -602,7 +620,7 @@ Block *nat_heap_block_find(Heap *h, const void *payload, s32 tag)
     u32 pos;
     Block *b = h->first;
 
-    if (place_of(place, &pos) != h) return NULL;
+    if (address_place_of(place, &pos) != h) return NULL;
     while (b) {
         if (tag != b->tag || pos < b->pos || (b->next && pos >= b->next->pos)) b = b->next;
         else break;
