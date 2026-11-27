@@ -102,7 +102,40 @@ final class HLEView {
     }
     deinit { if let b = prevB?.blend { gcb_hle_blend_free(b) }; if let b = curB?.blend { gcb_hle_blend_free(b) } }
 
+    /// Fixed-step runs (RUSH_SHOT, RUSH_FIXEDSTEP, RUSH_AUTOPILOT): the frame is taken at a fixed point of the game's timeline and built before it is
+    /// drawn. `latch` runs while the game thread waits at the retrace of the field the app granted last (Game.updateBoot, between
+    /// gcb_boot_wait_field and gcb_boot_tick): the newest gfx task started before that retrace. The asynchronous build of the default path shows
+    /// whichever build finished last, a game frame behind or not depending on how long the build took.
+    private var latched: (snap: UnsafeMutableRawPointer?, task: UInt32, hash: UInt64, source: Int32)?
+    func latch() {
+        if let l = latched { gcb_hle_snapshot_free(l.snap); latched = nil }
+        var h: UInt64 = 0
+        draws = Int(gcb_hle_probe(&h, &task, &source))
+        hash = h
+        guard draws > 0, h != shownHash else { return }
+        latched = (gcb_hle_snapshot(), task, h, source)
+    }
+    private func buildLatched() {
+        guard let l = latched else { return }
+        latched = nil
+        let t0 = CACurrentMediaTime()
+        var blob: UnsafeMutablePointer<UInt8>? = nil
+        var len = 0
+        var bh: UnsafeMutableRawPointer? = nil
+        _ = gcb_hle_build_ex(l.snap, l.task, &blob, &len, &bh)
+        let data = blob.map { Data(bytes: $0, count: len) }
+        gcb_hle_free(blob)
+        buildMs = (CACurrentMediaTime() - t0) * 1000
+        if let f = data.flatMap({ try? RHLEFrame(packed: $0) }) {
+            frame = f; builds += 1
+            push(Built(frame: f, blend: bh, tick: 0, source: l.source, session: 0))
+        } else if let bh = bh { gcb_hle_blend_free(bh) }
+        shownHash = l.hash
+    }
+    var syncBuild = false
+
     func update(frameNo: Int, every: Int = 30) {
+        if syncBuild { buildLatched(); return }
         guard !building else { return }
         let every = 1   // the boot path: probe at every display frame (a new game frame about every 2 fields)
         if frameNo - lastProbe >= every {
@@ -237,6 +270,16 @@ class Renderer {
     init() {
         device = MTLCreateSystemDefaultDevice()!
         commandQueue = device.makeCommandQueue()!
+    }
+
+    /// Fixed-step runs: build each frame from the gfx task latched at the field the game has reached (HLEView.latch); Game.updateBoot calls
+    /// latchFrame while the game thread waits at that retrace.
+    var syncBuild = false
+    func latchFrame() {
+        guard active, syncBuild else { return }
+        if hle == nil { hle = HLEView(device: device); hle?.interpEnabled = interpEnabled }
+        hle?.syncBuild = true
+        hle?.latch()
     }
 
     func render(_ view: MTKView) {

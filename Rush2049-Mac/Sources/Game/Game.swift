@@ -72,6 +72,7 @@ class Game {
         }
         state = .boot
         renderer.active = true
+        renderer.syncBuild = fixedStep
         lastTick = CACurrentMediaTime()
         if quickStart {
             let v = allVenues[selectedVenue]
@@ -136,7 +137,10 @@ class Game {
                 }
             }
             gcb_set_pad(0, pad.buttons, pad.sx, pad.sy)
-            if fixedStep { _ = gcb_boot_wait_field(Int(bi.granted), 2000) }   // reproducible runs: the game has run every granted field
+            if fixedStep {   // reproducible runs: the game has run every granted field; the frame shown is the one it started before that field's retrace
+                _ = gcb_boot_wait_field(Int(bi.granted), 2000)
+                renderer.latchFrame()
+            }
             gcb_boot_tick()
             Rumble.shared.update(gcb_rumble(0) != 0)   // Rumble Pak motor -> controller haptics
             if quickStart && !lapsApplied && gcb_game_state() == 0x00200000 {
