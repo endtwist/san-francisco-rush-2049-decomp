@@ -139,12 +139,12 @@ void nat_roots_power_on(void)
     }
 }
 
-void nat_load_data_section(const GcResEntry *section, const u8 *bytes, u32 n)
+/* the bytes [lo, hi) of the image into every root element and member that lies in them */
+static void load_range(u32 lo, u32 hi, const u8 *bytes)
 {
-    u32 lo = KSEG_PHYS(section->vram), hi = lo + n;
     reach_init();
     g_unplaced = 0;
-    if (n == 0) return;
+    if (hi <= lo) return;
     for (unsigned i = roots_above(hi - 1); i-- > 0;) {
         if (g_reach[i] <= lo) break;
         const NatRoot *r = &nat_roots[i];
@@ -159,4 +159,40 @@ void nat_load_data_section(const GcResEntry *section, const u8 *bytes, u32 n)
             else put_value(r->kind, 0, r->width, at, lo, hi, bytes, elem);
         }
     }
+}
+
+void nat_load_data_section(const GcResEntry *section, const u8 *bytes, u32 n)
+{
+    u32 lo = KSEG_PHYS(section->vram);
+    load_range(lo, lo + n, bytes);
+}
+
+/* a code section of a loaded image: the original zeroes its range before the code arrives (the code is not shipped), so the model's storage that
+ * lies there (an overlay region's records, heap bytes) reads zeros */
+void nat_clear_code_section(const GcResEntry *section)
+{
+    u8 *zeros = calloc(section->size ? section->size : 1, 1);
+    u32 lo = KSEG_PHYS(section->vram);
+    load_range(lo, lo + section->size, zeros);
+    free(zeros);
+}
+
+/* The decoder's output word of a code image (inflate_rom): the original leaves it at image->vram + offset, a place in the image's code bytes, which
+ * the game does not hold. The place is a position in a byte run of the image's size (one per image, offset = size included), what the harness maps
+ * to the image's range for export (nat_code_image_hook). */
+void (*nat_code_image_hook)(const GcResEntry *image, void *places, u32 size);
+#define CODE_IMAGES_MAX 8
+static struct { const GcResEntry *image; u8 *places; } g_code_places[CODE_IMAGES_MAX];
+void *nat_code_image_place(const GcResEntry *image, u32 offset)
+{
+    unsigned i;
+    for (i = 0; i < CODE_IMAGES_MAX && g_code_places[i].image != NULL && g_code_places[i].image != image; i++) {}
+    if (i == CODE_IMAGES_MAX) pp_fault("nat_code_image_place: more code images than the table holds", image->rom);
+    if (g_code_places[i].image == NULL) {
+        g_code_places[i].image = image;
+        g_code_places[i].places = calloc(image->size + 1, 1);
+        if (nat_code_image_hook != NULL) nat_code_image_hook(image, g_code_places[i].places, image->size + 1);
+    }
+    if (offset > image->size) pp_fault("nat_code_image_place: offset past the image", offset);
+    return g_code_places[i].places + offset;
 }
