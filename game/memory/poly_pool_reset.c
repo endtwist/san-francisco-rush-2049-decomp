@@ -33,7 +33,7 @@ void pp_poly_pool_reset(void)
     EffectObj *node;
     while (skid_pool.active != NULL) {
         node = skid_pool.active;
-        poly_record_free(poly_record_of((u32)node->handle));   /* the node holds the record's address */
+        poly_record_free(poly_record_index(node->handle));   /* the node's poly record */
         pp_pool_node_remove((PoolHdr *)&skid_pool, (PoolNode *)node);
     }
     skid_pool.mem = effect_objs;
