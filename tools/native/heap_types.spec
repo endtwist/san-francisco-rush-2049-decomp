@@ -8,6 +8,25 @@
 # `root NAME ADDR STRUCT COUNT [STRIDE] [fixed]`: a global array of a spec struct; `fixed` keeps COUNT (the generator otherwise grows an array over
 # free bytes the sessions touched). `extend BLOCK` + indented member lines: members added to a generated block (a root of the state map, by its
 # name) before overlaps are settled; an extension member replaces the generated members that share a byte with it.
+# A member kind may also be `bytes[N]` (N bytes of no layout), `fn FNTYPE` (a function pointer of a `fntype` line) or `native:KIND [TARGET]` (a member only
+# the native struct has: no N64 bytes, no table row; OFF places it among the members; `native:line ;;TEXT` is a comment line of the C body).
+# Pointer TARGETs: a struct or record type, a scalar (`u8`), `ext:NAME` (a loader type), `const:X` (declared const), `c:TYPE` (the C pointee only, no
+# serializer target).
+#
+# Line attributes (gen-reconcile): a line may end with ` | key=value` parts and with `;;TEXT`, a C comment written verbatim (leading blanks kept) after
+# the declaration the line makes. Members: src= w= (the source / weight columns of the rows), at=N (native offset), flag=NAME (the flags of the
+# nat_members row: NAT_MEMBER_INDEX, NAT_MEMBER_VALUE; `assert` on a native-only member asserts its offset), ctype=TYPE (the declared C type, e.g.
+# NatIndexUnion), alt=TYPE NAME (a C-only union alternative), padname=NAME. Structs: native=N (native size), late (struct id after every generated
+# one), alias=TYPE (types.h makes the name a typedef of TYPE), extern (a loader's C struct: types.h has no definition), span=N (the N64 span of its
+# nat_structs row). Indented `@c TEXT` lines are a C body written by hand (members then give the rows, at= their native offsets), `@assert TEXT` /
+# `@assert+ TEXT` its layout asserts (instead of / after the generated ones).
+# Edits of the final model (after names and the prune pass; the lanes' changes to the generated files are recorded this way):
+#   structattr NAME | ...   attributes and @-lines of a generated struct        memberattr STRUCT MEMBER | ...   fn= ptr= kind= name= count= and the above
+#   addmember STRUCT NAME OFF KIND [TARGET] | ...    delmember STRUCT NAME       keepstruct BLOCK [N64SIZE]   a one-member placeholder block stays a struct
+#   addroot NAME ADDR KIND|STRUCT COUNT [STRIDE] | ...    rootattr NAME | drop | count= base= struct= stride= kind= ptr= fn= src= w= tsv_target= late=N macro=PTR_ROOT|TEXT_ROOT
+#   rawdrop LO HI / rawadd LO HI   bytes that leave / join the untyped runs     rawgap ADDR N   N unused nat_raw_store bytes before the run at ADDR
+# Presentation (types.h, native_layout.c, nat_callbacks.c, native_model.md): hinclude, cinclude, htypedef, cdoc / cdoc+ / cdoc=, place, rgroup, text,
+# bssclear, ctail, mdtext, cbgroup / cbtext / cbhtext, `| adapter=hand` on a callback line: see load_presentation and parse_fn_decls in gen_native.py.
 
 # The game heap (game/memory/heap_*.c: heap_init, heap_block_alloc, heap_free, heap_alloc_at, heap_alloc_top, heap_compact)
 # Heap header: heap_init stores magic +0, next heap +4, first block +8, last block +12, end address +16 (set by the caller),

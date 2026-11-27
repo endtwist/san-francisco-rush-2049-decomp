@@ -10,7 +10,10 @@ Inputs (all in the repository, nothing ROM-derived):
   tools/refactor/data/record_struct_map.tsv   record type -> state-map root, base offset
   tools/refactor/data/record_layouts.tsv   which record fields hold pointers and what they point to
   tools/refactor/data/pointer_fields.tsv   which global words hold pointers
-  tools/native/heap_types.spec            the game heap's own structures (hand-written: no table has them)
+  tools/native/heap_types.spec            the game heap's own structures (hand-written: no table has them), and the hand decisions of the lanes on the
+                                          final model and its presentation (its header lists the directives; gen-reconcile made every hand edit of the
+                                          generated files one of its lines, so that the outputs are only ever written by this script)
+  tools/native/names/lane*.tsv, extra.tsv, decisions.tsv -> names/rename.tsv (names_merge.py)   the names
 
 Outputs (generated, committed):
   game/native/types.h          native structs + extern declarations of every global state block, _Static_assert on layout
@@ -238,6 +241,7 @@ class Struct:
         self.casserts_more = [] # spec `@assert+` lines: asserts after the generated ones
         self.native_fixed = None
         self.late = False
+        self.ext = False
         self.alias = None
         self.alias_cc = None
 
@@ -1200,6 +1204,7 @@ def struct_attrs(st, at, cc):
     the C code shares: the rows are this struct's, the native layout TYPE's)"""
     st.native_fixed = int(at['native'], 0) if 'native' in at else None
     st.late = 'late' in at
+    st.ext = 'extern' in at      # extern: a record type whose C struct another header defines (a loader's): types.h declares and defines nothing for it
     st.alias = at.get('alias')
     st.span = int(at['span'], 0) if 'span' in at else None      # span=N: the N64 bytes its nat_structs row claims (a lane's value)
     st.alias_cc = cc
@@ -2392,6 +2397,8 @@ def emit_header(M):
         A('#include %s%s' % (t, cc or ''))
     A('')
     for st in M.structs:
+        if st.ext:
+            continue
         if st.alias:
             A('typedef struct %s %s;%s' % (st.alias, st.name, st.alias_cc or ''))
         else:
@@ -2415,7 +2422,7 @@ def emit_header(M):
     A('};')
     A('')
     # definitions: struct_order, a struct of a `place` line right after the struct it names
-    order = [st for st in struct_order(M.structs) if not st.alias and st.name not in PRES['place']]
+    order = [st for st in struct_order(M.structs) if not st.alias and not st.ext and st.name not in PRES['place']]
     by = {st.name: st for st in M.structs}
     for n, after in PRES['place'].items():
         k = next(i for i, x in enumerate(order) if x.name == after)
@@ -2512,6 +2519,8 @@ def emit_layout_c(M):
     A('u8 nat_raw_store[%d];' % max(1, raw_store(M)[1]))
     A('')
     for st in M.structs:
+        if st.ext:
+            continue
         if st.casserts:
             L.extend(st.casserts)
         else:
