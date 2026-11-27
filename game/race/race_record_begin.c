@@ -24,7 +24,7 @@ void pp_race_record_begin(s32 arg0);
 
 void pp_race_record_begin(s32 arg0)
 {
-    ProfileSlot *slot = NAT_AT(players, current_player).profile->object;
+    ProfileSlot *slot = NAT_AT(players, current_player).profile->slot;
     ProfileBlock *block = pb_data(slot);
     u8 *rec = block->rec;
 

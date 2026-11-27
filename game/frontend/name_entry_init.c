@@ -21,7 +21,7 @@ void pp_name_entry_init(void)
     s32 i;
     s32 j;
     s32 k;
-    default_car_t *profile;
+    ProfileRef *profile;
     u8 *entry;
 
     for (i = 0; i < num_humans; i++) {
@@ -31,7 +31,7 @@ void pp_name_entry_init(void)
         if (profile == NULL) {
             pp_fault("name_entry_init: player has no profile handle", (u32)i);
         }
-        if (profile->object->note == NULL) {
+        if (profile->slot->note == NULL) {
             NAT_AT(name_entry_source, i).owner = rank_id_name_row(NAT_AT(port_name_index, player->port));
         } else {
             NAT_AT(name_entry_source, i).owner = rank_id_owner(profile);
@@ -47,7 +47,7 @@ void pp_name_entry_init(void)
             continue;
         }
         entry = NAT_AT(entry_names, i).chars;
-        if (profile->object->note == NULL) {
+        if (profile->slot->note == NULL) {
             NAT_AT(new_aux, i).flag = 1;
             NAT_AT(name_entry, i).cell = -1;
             if (rank_id_is_none(NAT_AT(name_entry_source, i).owner)) {
@@ -58,7 +58,7 @@ void pp_name_entry_init(void)
             NAT_AT(name_cursor, i) = (s16)nat_strlen((const char *)entry);
         } else {
             NAT_AT(new_aux, i).flag = 0;
-            pp_strcpy(entry, profile->object->name);
+            pp_strcpy(entry, profile->slot->name);
         }
     }
 }

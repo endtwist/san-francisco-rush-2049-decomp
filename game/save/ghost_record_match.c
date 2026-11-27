@@ -18,9 +18,9 @@ void pp_ghost_record_match(s32 idx);
 /* the reference: player 0's profile slot */
 static const ProfileSlot *reference_slot(void)
 {
-    if (players[0].profile == NULL || players[0].profile->object == NULL)
+    if (players[0].profile == NULL || players[0].profile->slot == NULL)
         pp_fault("ghost_record_match: player 0 has no profile slot", 0);
-    return players[0].profile->object;
+    return players[0].profile->slot;
 }
 
 /* the note record behind a note handle */

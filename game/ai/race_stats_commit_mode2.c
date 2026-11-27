@@ -81,7 +81,7 @@ static void stat_add(RankWeights *stats, s32 which, s32 table, s32 player, const
                 stats->weight[10 + i] = time;
                 if (which == 1) {
                     *holder_byte(10 + j) = (s8)player;
-                    if (record->profile->object->note != NULL) {
+                    if (record->profile->slot->note != NULL) {
                         NAT_AT(rank_ids, table).id[10 + i] = rank_id_owner(record->profile);
                     }
                 }
@@ -118,7 +118,7 @@ void pp_race_stats_commit_mode2(void)
         if (record->profile == NULL) {
             record->profile = &NAT_AT(default_car, record->port);
         }
-        slot = record->profile->object;
+        slot = record->profile->slot;
         if (slot->next == NULL) {
             return;
         }
@@ -127,6 +127,6 @@ void pp_race_stats_commit_mode2(void)
         stat_add(&stats, 0, table, player, record);
         stat_store(&stats, bytes);
         stat_add(&NAT_AT(rank_weights, table), 1, table, player, record);
-        pp_profile_stats_commit((ProfileRef *)record->profile, (u8)refresh);  /* the handle record: a default_car entry, whose one word is the slot */
+        pp_profile_stats_commit(record->profile, (u8)refresh);  /* the handle record: a default_car entry, whose one word is the slot */
     }
 }

@@ -79,7 +79,7 @@ s32 pause_rumble_status_draw(Blit *blit)
         const u8 *status;
 
         pp_text_color_set((s32)PLAYER_TEXT_COLOR[p]);
-        text_draw_centred(x, y, NAT_AT(players, p).profile->object->name);
+        text_draw_centred(x, y, NAT_AT(players, p).profile->slot->name);
         y = (s16)(y + pp_text_line_height());
         status = lang_table_string(lang_text.strs, NAT_AT(paks, NAT_AT(players, p).port).rumble_pak == 0 ? TEXT_PAK_NO : TEXT_PAK_YES);
         pp_text_color_set(1);

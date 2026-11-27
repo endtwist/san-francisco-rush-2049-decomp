@@ -40,7 +40,7 @@ s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 static const ProfileOwner *coin_owner(ProfileView *view, s32 p)
 {
     const PlayerRec *player = &NAT_AT(players, p);
-    const default_car_t *handle = player->profile ? player->profile : &default_car[NAT_IDX(((u32)player->car >> 16) & 0xFFu, 4)];
+    const ProfileRef *handle = player->profile ? player->profile : &default_car[NAT_IDX(((u32)player->car >> 16) & 0xFFu, 4)];
 
     return nat_profile_view_of(view, handle);
 }

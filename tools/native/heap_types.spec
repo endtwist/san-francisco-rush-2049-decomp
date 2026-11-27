@@ -1320,9 +1320,12 @@ struct ProfileRef 4
   slot 0 ptr ProfileSlot
 #   the four profiles of the game (game/frontend/profile_slots_init.c): the handles at 0x80146150 (default_car[i]: a ProfileRef, its word is the
 #   slot record), the slot records (48 bytes) at 0x801391F8, the data handles at 0x801392F0 and the bodies (2064 bytes) at 0x8013A028
-ptrfield default_car_t 0 ProfileSlot
-#   the profile handle of a player record (+72): the address of one of the four default_car entries (set on first use from the player's port)
-ptrfield PlayerRec 72 default_car_t
+#   (lane w6-oracle) default_car is an array of ProfileRef: the original's profile handle is one record type, whether a default_car entry or a node
+#   of the profile list (fe_players stores list nodes into the player's handle and compares them with the list's nodes by address)
+rootattr default_car | struct=ProfileRef ;;   /* the four profile handles of the game: ProfileRef cells, each holding its slot record */
+#   the profile handle of a player record (+72): one of the four default_car entries (set on first use from the player's port) or a node of the
+#   profile list (the SELECT PLAYERS screen)
+ptrfield PlayerRec 72 ProfileRef
 #   the listener node of a player record (+68, snd_listeners_init / snd_listeners_free / snd_listeners_update): the node snd_listener_add took from the free list as a
 #   pointer; no listener is the pointer-only value of -1 (game/audio/snd_listener.h)
 ptrfield PlayerRec 68 heap_800C84FC_320

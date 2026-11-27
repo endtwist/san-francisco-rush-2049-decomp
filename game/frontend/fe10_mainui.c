@@ -13,7 +13,7 @@
  *
  * Native: the board of a player is 17 ResultsRow of results_rows (rows 0 .. 11 the columns, 12 the setting's second object, 13 the title, 14 the board itself:
  * its angle spins, matrix and position are rebuilt each frame, 15 the cursor, 16 the arrow), laid out by board_layout; the control rows are ctrl_config[port]
- * and the profile slot of a player is players[i].profile->object (the default slot of the port while it has none); the descriptor tables of the board's
+ * and the profile slot of a player is players[i].profile->slot (the default slot of the port while it has none); the descriptor tables of the board's
  * background are board_blits_*; the callees take typed pointers, the data words of the original are literals.
  */
 #include "native/types.h"
@@ -113,7 +113,7 @@ static NlTexture *find_texture(const char *name)
 /* the profile slot a player's bindings come from: its own, else the default slot of its port */
 static ProfileSlot *player_slot(const PlayerRec *rec)
 {
-    return rec->profile != NULL ? rec->profile->object : NAT_AT(default_car, rec->port).object;
+    return rec->profile != NULL ? rec->profile->slot : NAT_AT(default_car, rec->port).slot;
 }
 
 /* whether the cursor of player p may stand on column c: a shown column, and column 10 only with a rumble pak in the port */
@@ -343,7 +343,7 @@ void fe_mainui_frame(void)
             if (e & 0x1000) {
                 snd_play(0x29, 0, 1, 0);
                 if (*cursor(i) == COLUMN_SETTING) {
-                    ProfileSlot *slot = rec->profile->object;
+                    ProfileSlot *slot = rec->profile->slot;
                     s32 v = (s8)(slot->ctrl[10] - 1);
 
                     if (v < 0)
@@ -359,7 +359,7 @@ void fe_mainui_frame(void)
             } else if (e & 0x2000) {
                 snd_play(0x2C, 0, 1, 0);
                 if (*cursor(i) == COLUMN_SETTING) {
-                    ProfileSlot *slot = rec->profile->object;
+                    ProfileSlot *slot = rec->profile->slot;
                     s32 v = (s8)(slot->ctrl[10] + 1);
 
                     if (v >= 3)
@@ -394,10 +394,10 @@ void fe_mainui_frame(void)
         }
         /* closing */
         if (gstate & RACE_MASK) {
-            const default_car_t *c = rec->profile;
+            const ProfileRef *c = rec->profile;
 
             if (c != NULL) {
-                const PakNoteHandle *o = c->object->note;
+                const PakNoteHandle *o = c->slot->note;
 
                 if (o != NULL && NAT_AT(paks, o->note->port).enabled == 0)
                     closeq = 1;

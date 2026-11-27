@@ -140,9 +140,9 @@ static ProfileRef *profile_step(const ProfileRef *n, int back) { return back ? p
 static u8 profile_pad(const ProfileRef *n) { return n->slot->note->note->port; }
 static ProfileRef *list_first(void) { return ghost_refs_a.first; }
 static ProfileRef *list_last(void) { return ghost_refs_a.last; }
-static ProfileRef *default_profile(s32 p) { return (ProfileRef *)&NAT_AT(default_car, p); }
-static ProfileRef *car_of(s32 p) { return (ProfileRef *)NAT_AT(players, p).profile; }
-static void car_set(s32 p, ProfileRef *car) { NAT_AT(players, p).profile = (default_car_t *)car; }
+static ProfileRef *default_profile(s32 p) { return &NAT_AT(default_car, p); }
+static ProfileRef *car_of(s32 p) { return NAT_AT(players, p).profile; }
+static void car_set(s32 p, ProfileRef *car) { NAT_AT(players, p).profile = car; }
 
 /* row-flag tables: the 14 flags of player p */
 static s8 *avail_of(s32 p) { return &NAT_AT(players_row_enabled, p * ROWS); }

@@ -1122,7 +1122,7 @@ root	voice_req		0x80146100	0	4	1	4	be	struct	voice_req_t
 root	options		0x80146108	0	41	1	41	be	struct	options_t			
 root	language_chosen		0x80146119	0	1	1	1	be	u8				1000000
 root	voice_req_free_list		0x80146138	0	16	1	16	be	struct	VoiceReqFreeList			
-root	default_car		0x80146150	0	4	4	4	be	struct	default_car_t			
+root	default_car		0x80146150	0	4	4	4	be	struct	ProfileRef			
 root	voice_req_active_list		0x80146160	0	16	1	16	be	struct	voice_req_active_list_t			
 root	snd_listener_free_list		0x80146170	0	16	1	16	be	struct	snd_listener_free_list_t			
 root	padkind		0x80146180	0	1	1	1	be	s8				4
@@ -2960,7 +2960,7 @@ member	opt_t	_pad_0x0	0x0	0	1	1	1	be	bytes			prune	0
 member	opt_t	toggle	0x28	1	1	1	1	be	s8			rec H5	13
 member	voice_req_free_list_t	head	0x0	0	4	1	4	be	u32			N4b.tsv	18
 member	voice_req_free_list_t	tail	0x4	4	4	1	4	be	u32			N4b.tsv	8
-member	default_car_t	object	0x0	0	4	1	4	be	ptr	ProfileSlot		N3b.tsv	13
+member	default_car_t	object	0x0	0	4	1	4	be	u32			N3b.tsv	13
 member	voice_req_active_list_t	indirect	0x0	0	1	1	1	be	u8			N4b.tsv	1
 member	voice_req_active_list_t	doubly	0x1	1	1	1	1	be	u8			N4b.tsv	1
 member	voice_req_active_list_t	count	0x4	4	4	1	4	be	u32			N4b.tsv	1
@@ -3058,7 +3058,7 @@ member	PlayerRec	btn_wings	0x3C	60	4	1	4	be	u32			ours input/input.h:101 (IN_REC
 member	PlayerRec	count	0x40	64	2	1	2	be	u16			decomp struct field Player.count (port generator comment)	8
 member	PlayerRec	active	0x42	66	1	1	1	be	u8			decomp struct field Config76.active (port generator comment)	9
 member	PlayerRec	listener	0x44	72	4	1	4	be	ptr	ListenerNode		decomp struct field Config76.handle (port generator comment)	10
-member	PlayerRec	profile	0x48	80	4	1	4	be	ptr	default_car_t		decomp struct field Player.handle (port generator comment)	186
+member	PlayerRec	profile	0x48	80	4	1	4	be	ptr	ProfileRef		decomp struct field Player.handle (port generator comment)	186
 member	Car	tires	0x0	0	4	1	4	be	ptr	CarSpec		decomp struct field Model.tires (port generator comment)	6
 member	Car	params	0x4	8	4	1	4	be	ptr	CarTuning		decomp struct field Car.params (port generator comment)	1
 member	Car	car_type	0x8	16	1	1	1	be	u8			decomp struct field Model2056.car_type (port generator comment)	57

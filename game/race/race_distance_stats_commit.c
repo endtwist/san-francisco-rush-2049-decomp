@@ -37,7 +37,7 @@ void pp_race_distance_stats_commit(void)
         if (record->profile == NULL) {
             record->profile = &NAT_AT(default_car, record->port);
         }
-        slot = record->profile->object;
+        slot = record->profile->slot;
         if (slot->next == NULL) {
             return;
         }

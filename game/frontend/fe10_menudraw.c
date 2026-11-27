@@ -386,11 +386,11 @@ static const u8 *profile_name(const ProfileRef *node)
 /* the name of the profile of player p: the handle the player holds, else the default profile of the pad */
 static const u8 *player_profile_name(s32 p)
 {
-    const default_car_t *handle = NAT_AT(players, p).profile;
+    const ProfileRef *handle = NAT_AT(players, p).profile;
 
     if (handle != NULL)
-        return handle->object->name;
-    return NAT_AT(default_car, p).object->name;
+        return handle->slot->name;
+    return NAT_AT(default_car, p).slot->name;
 }
 
 /* the layout record of player p for the current player count */

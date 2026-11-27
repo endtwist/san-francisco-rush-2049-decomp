@@ -37,7 +37,7 @@ Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits)
 void pp_view_records_reset_all(void);
 void pp_view_records_update(void);
 void controller_and_player_input_clear(void);
-s8 pp_profile_car_part_get(const default_car_t *handle, u8 car, u8 option);
+s8 pp_profile_car_part_get(const ProfileRef *handle, u8 car, u8 option);
 void pp_profile_car_part_set(ProfileRef *obj, u8 index, u8 field, s8 value);
 u8 pp_profile_car_get(const ProfileOwner *owner);
 void pp_profile_car_set(ProfileRef *handle, u8 value);
@@ -67,7 +67,7 @@ void fe_car_rows_setup(s32 player);
 static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
 /* the car and the colour of the current mode block of the player's profile, read through the profile chain the handle leads to
- * (default_car_t -> ProfileSlot -> ProfileData -> ProfileBlock, nat_profile_view_of) */
+ * (ProfileRef -> ProfileSlot -> ProfileData -> ProfileBlock, nat_profile_view_of) */
 static u8 profile_car(const PlayerRec *rec)
 {
     ProfileView view;

@@ -527,7 +527,7 @@ s32 fe_cd_names(Blit *e)
         text_x = xy[0];
         text_y = xy[1];
         {
-            Text name = text_state(player->profile->object->name);
+            Text name = text_state(player->profile->slot->name);
 
             set_colour(1);
             text_draw_fitted((s16)text_x, (s16)text_y, (s16)name_width, name);
@@ -630,7 +630,7 @@ s32 fe_cd_names(Blit *e)
                 text_y += line_height();
                 if (others == 1) {
                     set_colour((s32)NAT_AT(player_text_colors, other));
-                    line = text_state(NAT_AT(players, other).profile->object->name);
+                    line = text_state(NAT_AT(players, other).profile->slot->name);
                 } else {
                     line = text_lang(lang_text.strs, 0x7C);
                 }

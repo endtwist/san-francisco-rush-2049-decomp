@@ -10,21 +10,21 @@
  */
 #include "native/nat_profile_view.h"
 
-s8 pp_profile_car_part_get(const default_car_t *handle, u8 car, u8 option);
+s8 pp_profile_car_part_get(const ProfileRef *handle, u8 car, u8 option);
 
 #define CAR_TABLE_OFFSET 0x740u   /* where the car table starts in the note image */
 #define CAR_FIRST_OPTION 4u       /* the byte after the checksum word of the first entry */
 #define CAR_ENTRY_BYTES 16u
 
-s8 pp_profile_car_part_get(const default_car_t *handle, u8 car, u8 option)
+s8 pp_profile_car_part_get(const ProfileRef *handle, u8 car, u8 option)
 {
     const ProfileBlock *block;
     u32 offset = CAR_TABLE_OFFSET + CAR_FIRST_OPTION + (u32)car * CAR_ENTRY_BYTES + option;   /* the byte's offset in the note image */
 
-    if (handle == NULL || handle->object == NULL) {
+    if (handle == NULL || handle->slot == NULL) {
         pp_fault("profile_car_part_get: no profile slot", 0);
     }
-    block = pb_data(handle->object);
+    block = pb_data(handle->slot);
     if (offset < sizeof(ProfileBlock)) {
         return (s8)block->cars[offset - CAR_TABLE_OFFSET];
     }

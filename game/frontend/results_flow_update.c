@@ -88,7 +88,7 @@ void pp_results_flow_update(void)
             keep = circuit.race_index;
             pp_circuit_code_pack(places, time);
             circuit.race_index = keep;
-            if (NAT_AT(players, current_player).profile->object->note == NULL) {
+            if (NAT_AT(players, current_player).profile->slot->note == NULL) {
                 if (circuit.race_index < circuit_race_count - 1) {
                     circuit_code.circuit_code_ready = 1;
                     const ProfileOwner *owner = nat_profile_owner_of(NAT_AT(players, current_player).profile);

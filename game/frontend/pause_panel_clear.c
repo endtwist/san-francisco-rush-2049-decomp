@@ -24,9 +24,9 @@ void pp_pause_panel_clear(void)
             pause_panel.blit_kind_1 = NULL;
         }
         for (i = 0; i < num_humans; i++) {
-            default_car_t *handle = NAT_AT(players, i).profile;
+            ProfileRef *handle = NAT_AT(players, i).profile;
 
-            if (handle != NULL && handle->object->next != NULL) {
+            if (handle != NULL && handle->slot->next != NULL) {
                 pp_profile_options_sync((ProfileRef *)handle);
             }
         }

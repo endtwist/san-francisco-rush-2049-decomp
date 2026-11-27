@@ -126,7 +126,7 @@ enum { PROGRESS_STARTED = 4, PROGRESS_WON = 8, PROGRESS_RACE = 9 };
 u32 fe_cir_row_ok(s32 row)
 {
     if (row == 3) {
-        PakNoteHandle *note = NAT_AT(players, current_player).profile->object->note;
+        PakNoteHandle *note = NAT_AT(players, current_player).profile->slot->note;
 
         if (note != NULL)
             return 0;
@@ -420,7 +420,7 @@ void fe_cir_layout(void)
             s32 w;
             u32 other_player;
 
-            pp_text_strcpy(text, NAT_AT(players, player).profile->object->name);
+            pp_text_strcpy(text, NAT_AT(players, player).profile->slot->name);
             w = pp_text_width(text, -1);
             if (!(w < widest))
                 widest = w;
@@ -548,7 +548,7 @@ void fe_cir_screen(void)
     u32 latch;
     s32 i;
 
-    circuit_progress = NAT_AT(players, current_player).profile->object->next->data->rec;
+    circuit_progress = NAT_AT(players, current_player).profile->slot->next->data->rec;
     latch = gstate_latch;
     if (latch != 1) {
         if (gstate != latch) {
@@ -697,7 +697,7 @@ void fe_cir_screen(void)
         }
     }
     for (i = 0; i < num_humans; i++) {
-        PakNoteHandle *note = NAT_AT(players, i).profile->object->note;
+        PakNoteHandle *note = NAT_AT(players, i).profile->slot->note;
 
         if (note != NULL && pp_pak_present_get(note->note->port) != 0) {
             fe_cir_leave();

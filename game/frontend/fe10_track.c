@@ -232,7 +232,7 @@ void fe_track_screen(void)
         fe_track_setup();
     fe_track_frame();
     for (p = 0; p < num_humans; p++) {
-        const PakNoteHandle *note_handle = NAT_AT(players, p).profile->object->note;
+        const PakNoteHandle *note_handle = NAT_AT(players, p).profile->slot->note;
 
         if (note_handle == NULL)
             continue;
@@ -374,7 +374,7 @@ void fe_track_screen(void)
                 else
                     *race_option(0x1F) = 0;
                 if (game_mode == 3) {
-                    ProfileBlock *data = pb_data(NAT_AT(players, current_player).profile->object);
+                    ProfileBlock *data = pb_data(NAT_AT(players, current_player).profile->slot);
 
                     *pb_at(data, 0x6F9, 1) = (u8)*race_option(0x1F);
                 }

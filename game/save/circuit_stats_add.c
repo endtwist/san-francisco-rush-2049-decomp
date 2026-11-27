@@ -89,7 +89,7 @@ void pp_circuit_stats_add(void)
     if (player->profile == NULL) {
         player->profile = &NAT_AT(default_car, player->port);
     }
-    slot = player->profile->object;
+    slot = player->profile->slot;
     data = pb_data(slot);
     kind = (s8)*pb_at(data, 1788, 1);
     time = pb_getf(pb_at(data, 1796, 4));

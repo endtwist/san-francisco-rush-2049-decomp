@@ -53,7 +53,7 @@ static const u8 *w2_string(u32 idx_off, u32 extra)
 /* the overlay of one player who has a port: the name, then the prompt (flag 0) or the 12-row split-time table */
 static void overlay_draw(s32 player, const PlayerRec *rec, s8 flag, f32 scale, u8 *buf, s16 out[2])
 {
-    const ProfileSlot *slot = rec->profile->object;
+    const ProfileSlot *slot = rec->profile->slot;
     s32 x, y, width;
 
     w2_project(player, NAT_AT(results_rows, player * 17 + 13).pos, out);

@@ -127,7 +127,7 @@ static s32 pad_camera(PlayerRec *in, CarData *rec, s32 m)
     m++;
     if (!(m < 4))
         m = 0;
-    handle = in->profile != NULL ? in->profile->object : NULL;
+    handle = in->profile != NULL ? in->profile->slot : NULL;
     if (handle != NULL && handle->next != NULL)
         pp_profile_view_set((ProfileRef *)in->profile, (u8)m);
     if (m == 1) {

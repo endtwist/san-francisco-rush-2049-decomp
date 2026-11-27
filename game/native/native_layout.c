@@ -1108,7 +1108,7 @@ voice_req_t voice_req;
 options_t options;
 u8 language_chosen;
 VoiceReqFreeList voice_req_free_list;
-default_car_t default_car[4];
+ProfileRef default_car[4];
 voice_req_active_list_t voice_req_active_list;
 snd_listener_free_list_t snd_listener_free_list;
 s8 padkind[1];
@@ -3258,7 +3258,7 @@ _Static_assert(offsetof(opt_t, toggle) == 1, "opt_t.toggle");
 _Static_assert(sizeof(voice_req_free_list_t) == 8, "voice_req_free_list_t size");
 _Static_assert(offsetof(voice_req_free_list_t, head) == 0, "voice_req_free_list_t.head");
 _Static_assert(offsetof(voice_req_free_list_t, tail) == 4, "voice_req_free_list_t.tail");
-_Static_assert(sizeof(default_car_t) == 8, "default_car_t size");
+_Static_assert(sizeof(default_car_t) == 4, "default_car_t size");
 _Static_assert(offsetof(default_car_t, object) == 0, "default_car_t.object");
 _Static_assert(sizeof(voice_req_active_list_t) == 24, "voice_req_active_list_t size");
 _Static_assert(offsetof(voice_req_active_list_t, indirect) == 0, "voice_req_active_list_t.indirect");
@@ -32342,7 +32342,7 @@ const NatMember nat_members[] = {
     { 40, offsetof(opt_t, toggle), 1, 1, 0, 1, -1, "toggle", 0 },
     { 0, offsetof(voice_req_free_list_t, head), 1, 4, 5, 4, -1, "head", 0 },
     { 4, offsetof(voice_req_free_list_t, tail), 1, 4, 5, 4, -1, "tail", 0 },
-    { 0, offsetof(default_car_t, object), 1, 4, 10, 4, 580, "object", 0 },
+    { 0, offsetof(default_car_t, object), 1, 4, 5, 4, -1, "object", 0 },
     { 0, offsetof(voice_req_active_list_t, indirect), 1, 1, 1, 1, -1, "indirect", 0 },
     { 1, offsetof(voice_req_active_list_t, doubly), 1, 1, 1, 1, -1, "doubly", 0 },
     { 4, offsetof(voice_req_active_list_t, count), 1, 4, 5, 4, -1, "count", 0 },
@@ -32440,7 +32440,7 @@ const NatMember nat_members[] = {
     { 64, offsetof(PlayerRec, count), 1, 2, 3, 2, -1, "count", 0 },
     { 66, offsetof(PlayerRec, active), 1, 1, 1, 1, -1, "active", 0 },
     { 68, offsetof(PlayerRec, listener), 1, 4, 10, 4, 490, "listener", 0 },
-    { 72, offsetof(PlayerRec, profile), 1, 4, 10, 4, 299, "profile", 0 },
+    { 72, offsetof(PlayerRec, profile), 1, 4, 10, 4, 582, "profile", 0 },
     { 0, offsetof(Car, tires), 1, 4, 10, 4, 552, "tires", 0 },
     { 4, offsetof(Car, params), 1, 4, 10, 4, 554, "params", 0 },
     { 8, offsetof(Car, car_type), 1, 1, 1, 1, -1, "car_type", 0 },
@@ -62808,7 +62808,7 @@ const NatRoot nat_roots[] = {
     { "options", (void *)&options, 0x80146108u, 1, 41, sizeof(options_t), 164, 0, 0 },
     { "language_chosen", (void *)&language_chosen, 0x80146119u, 1, 1, 1, -1, 1, 1 },
     { "voice_req_free_list", (void *)&voice_req_free_list, 0x80146138u, 1, 16, sizeof(VoiceReqFreeList), 758, 0, 0 },
-    { "default_car", (void *)default_car, 0x80146150u, 4, 4, sizeof(default_car_t), 299, 0, 0 },
+    { "default_car", (void *)default_car, 0x80146150u, 4, 4, sizeof(ProfileRef), 582, 0, 0 },
     { "voice_req_active_list", (void *)&voice_req_active_list, 0x80146160u, 1, 16, sizeof(voice_req_active_list_t), 300, 0, 0 },
     { "snd_listener_free_list", (void *)&snd_listener_free_list, 0x80146170u, 1, 16, sizeof(snd_listener_free_list_t), 301, 0, 0 },
     { "padkind", (void *)padkind, 0x80146180u, 1, 1, 1, -1, 0, 1 },

@@ -71,7 +71,7 @@ void pp_results_standings_stunt_draw(void)
                 slot_locked(11);
                 slot = NAT_AT(finish_order, r - 1).player;
                 if (slot < num_humans) {
-                    const default_car_t *handle;
+                    const ProfileRef *handle;
 
                     pp_text_color_set(NAT_AT(player_text_colors, slot));
                     slot = NAT_AT(finish_order, r - 1).player;

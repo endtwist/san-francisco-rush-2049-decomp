@@ -108,7 +108,7 @@ static s32 pg_scale(f32 c, s32 x)
 /* ---- the record sources ---------------------------------------------------------------------------------- */
 
 /* the profile slot of the selected note */
-static const ProfileSlot *note_slot(void) { return ((const default_car_t *)note)->object; }
+static const ProfileSlot *note_slot(void) { return ((const ProfileRef *)note)->slot; }
 
 /* [off, off + len) of the selected note's image */
 static const u8 *pak_range(u32 off, u32 len) { return pb_at(pb_data(note_slot()), off, len); }
@@ -961,7 +961,7 @@ static void note_unlocks_recompute(void)
     const ProfileOwner *owners[4] = { NULL, NULL, NULL, NULL };
     s16 humans = num_humans;
 
-    owners[0] = nat_profile_owner_of((const default_car_t *)note);
+    owners[0] = nat_profile_owner_of((const ProfileRef *)note);
     num_humans = 1;
     pp_unl_recompute(owners);
     num_humans = humans;

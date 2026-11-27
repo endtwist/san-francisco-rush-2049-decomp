@@ -405,7 +405,7 @@ void fe_cir_standings(void)
         text_at(x, y + 1, number);
         font(0xB);
         if (k < num_humans)
-            pp_text_strcpy(name, NAT_AT(players, k).profile->object->name);
+            pp_text_strcpy(name, NAT_AT(players, k).profile->slot->name);
         else
             pp_text_strcpy(name, NAT_AT(random_names, rec->id_vj_id).name);
         x1 = (s16)(x0 + 0xF);
