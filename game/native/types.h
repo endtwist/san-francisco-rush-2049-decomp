@@ -1697,6 +1697,9 @@ enum {
     NAT_SID_HandleSlotArray = 824,
     NAT_SID_AudioVoiceBlock = 825,
     NAT_SID_InflateWindow = 826,
+    NAT_SID_NlRoutePt8 = 827,
+    NAT_SID_NlFontGlyph = 828,
+    NAT_SID_NlFontMetrics = 829,
 };
 
 /* rdram_base_t: 4 bytes native, 128 bytes N64 */

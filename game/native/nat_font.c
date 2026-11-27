@@ -39,8 +39,8 @@ static void font_drop(NatFontEnt *e)
     if (e->block == NULL) {
         return;
     }
-    nat_foreign_remove(e->glyph);
-    nat_foreign_remove(&e->m);
+    nat_heap_records_detach(e->glyph);
+    nat_heap_records_detach(&e->m);
     if (text.bank == &e->m) {
         text.bank = NULL;
         text.glyphs = NULL;
@@ -70,12 +70,10 @@ static void font_decode(NatFontEnt *e, u8 *block)
         e->m.kern_origin = e->origin + e->size;
         e->size += count * count;
     }
-    /* the metrics stand for the header and glyph record bytes of the block (text.bank / text.glyphs name them in the original) */
-    nat_foreign_add_payload(block, NL_FONTHDR_SIZE, &e->m, sizeof e->m, NL_FONTHDR_SIZE, sizeof e->m, "map");
-    if (count != 0) {
-        nat_foreign_add_payload(block + NL_FONTHDR_SIZE, count * NL_FONTGLYPH_SIZE, e->glyph, count * (u32)sizeof(NlFontGlyph),
-                                NL_FONTGLYPH_SIZE, (u32)sizeof(NlFontGlyph), "map");
-    }
+    /* the metrics are the records over the header and glyph record bytes of the block (text.bank / text.glyphs name them in the original) */
+    nat_heap_records_attach(NAT_SID_NlFontMetrics, block, &e->m, 1, NL_FONTHDR_SIZE);
+    if (count != 0)
+        nat_heap_records_attach(NAT_SID_NlFontGlyph, block + NL_FONTHDR_SIZE, e->glyph, count, NL_FONTGLYPH_SIZE);
 }
 
 static NatFontEnt *font_entry(const NlFontMetrics *m)

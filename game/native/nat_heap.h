@@ -141,6 +141,10 @@ const NatHeapRecord *nat_heap_record_nth(unsigned i);
 void nat_heap_adopt(Heap *h);
 void nat_heap_adopt_record(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, void *host);                    /* the i-th live record over a payload (NULL past the last) */
 
-/* nat_foreign_add by the payload a foreign array lies over (hw_dma_init: pi_requests over its request block) */
-void nat_foreign_add_payload(void *payload, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what);
+/* Records the caller keeps (decoded tables of a resource: the road tables, the font metrics) that stand for the original's `count` records of
+ * struct sid, `stride` bytes apart, at a heap place: the record list names them by that place (heap_payload_origin, the record codec's words),
+ * they are registered, flushed into and reloaded from the arena bytes as the records over a payload are, and end with the release of those bytes
+ * or with nat_heap_records_detach (the host stays the caller's). */
+void nat_heap_records_attach(s32 sid, const void *place, void *host, u32 count, u32 stride);
+void nat_heap_records_detach(const void *host);
 #endif

@@ -87,6 +87,7 @@ typedef struct Rec {
     struct Rec *host_next;   /* chain of the host hash */
     unsigned slot;           /* index in recs */
     int registered;          /* registered with the serializer (nat_record_add) */
+    int caller;              /* the host is the caller's (nat_heap_records_attach): registered here, not freed */
 } Rec;
 
 static Rec **recs;
@@ -183,10 +184,10 @@ static void record_drop(Rec *e)
     *p = e->pos_next;
     for (p = &by_host[host_hash(e->r.host)]; *p != e; p = &(*p)->host_next) {}
     *p = e->host_next;
-    if (e->r.owned) {
+    if (e->r.owned || e->caller)
         rec_unregister(e);
+    if (e->r.owned)
         free(e->r.host);
-    }
     recs[slot] = recs[--nrecords];
     recs[slot]->slot = slot;
     if (last_holding == e) last_holding = NULL;
@@ -895,7 +896,28 @@ void *overlay_region(void)
     return nat_heap_place(h, OVERLAY_REGION_ORIGIN - h->origin);
 }
 
-void nat_foreign_add_payload(void *payload, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what)
+void nat_heap_records_attach(s32 sid, const void *place, void *host, u32 count, u32 stride)
 {
-    nat_foreign_add(heap_payload_origin(payload), size, host, host_size, elem_n64, elem_host, what);
+    u32 pos;
+    Heap *h = place_of(place, &pos);
+    Rec *e;
+
+    if (h == NULL || pos + count * stride > nat_heap_end_pos(h)) pp_fault("nat_heap_records_attach: not bytes of a heap", count * stride);
+    nat_heap_records_detach(host);
+    views_deactivate(h, pos, count * stride ? count * stride : 1, NULL);
+    e = record_entry(h, pos, sid, count, stride, count * stride, host);
+    e->registered = 0;   /* record_entry takes a given host for the importer's: this one is the caller's, registered here */
+    e->r.owned = 0;
+    e->caller = 1;
+    rec_register(e);
+}
+
+void nat_heap_records_detach(const void *host)
+{
+    for (Rec *e = by_host[host_hash(host)]; e != NULL; e = e->host_next) {
+        if (e->r.host == host && e->caller) {
+            record_drop(e);
+            return;
+        }
+    }
 }
