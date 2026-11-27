@@ -336,8 +336,8 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     }
                     pp_list_remove((NatList *)&pak_note_free_list, h);
                     note = h->note;
-                    note->func = 0;
-                    note->func_arg = 0;
+                    note->func = NULL;
+                    note->func_arg = NULL;
                     note->port = (u8)port;
                     note->file = (u8)i;
                     note->pages = (u32)(p->file_size[i] + 255) >> 8;

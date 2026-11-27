@@ -721,8 +721,8 @@ ProfileRef *profile_note_create(s32 port, const u8 *name)
     pp_profile_init(ref);
     rec->note = handle;
     note = rec->note->note;
-    note->func = PAK_NOTE_FUNC_GHOST_ENTRIES_DROP;
-    note->func_arg = PAK_NOTE_FUNC_ARG_GHOST_REF_REPLACE;
+    note->func = pp_ghost_entries_drop;
+    note->func_arg = pp_ghost_ref_replace;
     block = pb_data(rec);
     pb_put32(pb_at(block, 4, 4), (u32)sched.retrace_count);
     pb_put32(pb_at(block, 8, 4), profile_ident((s32)(ref - ghost_profile_refs), port));
@@ -982,8 +982,8 @@ PakNoteHandle *pak_note_open(s32 port, const u8 *name, const u8 *ext, u32 size, 
     h = pak_note_free_list.head;
     pp_list_remove((ListHead *)&pak_note_free_list, h);
     note = h->note;
-    note->func = 0;
-    note->func_arg = 0;
+    note->func = NULL;
+    note->func_arg = NULL;
     note->port = (u8)port;
     note->file = (u8)file;
     sz = (u32)NAT_AT(r->file_size, file);

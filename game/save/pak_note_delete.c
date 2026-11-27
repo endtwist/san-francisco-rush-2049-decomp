@@ -17,7 +17,6 @@
 void pak_note_image_drop(PakNote *note);   /* save/pak_note_image_free.c */
 s32 pp_pak_err_map(s32 error);
 
-extern void pp_ghost_entries_drop(PakNoteHandle *note);   /* save/ghost_entries_drop.c: the only target of PakNote.func (nat_dispatch.h NAT_PAK_NOTE_TARGETS) */
 
 void pak_note_delete(PakNoteHandle *node);
 
@@ -65,8 +64,8 @@ void pak_note_delete(PakNoteHandle *node)
         }
     }
     pak_free_blocks(ctl);
-    if (req->func != 0) {
-        pp_ghost_entries_drop(node);
+    if (req->func != NULL) {
+        req->func(node);
     }
     NAT_AT(ctl->file_size, file) = 0;
     pak_note_image_drop(req);

@@ -125,8 +125,8 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
         return 0;
     entry->note = note_handle;
     note = note_handle->note;
-    note->func = PAK_NOTE_FUNC_GHOST_ENTRIES_DROP;
-    note->func_arg = PAK_NOTE_FUNC_ARG_GHOST_REF_REPLACE;
+    note->func = pp_ghost_entries_drop;
+    note->func_arg = pp_ghost_ref_replace;
     image = (GhostHandle *)note->image_handle;
     nat_heap_handle_record(note->image_handle, NAT_SID_GhostHeader);   /* the new note's image read as a ghost block */
     {

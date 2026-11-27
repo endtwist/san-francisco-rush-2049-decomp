@@ -56,8 +56,8 @@ static void entry_add(PakNoteHandle *handle, PakNote *note)
         pp_fault("pak_note_scan: entry slot without an entry", 0);
     memset(entry, 0, sizeof *entry);
     entry->note = handle;
-    note->func = PAK_NOTE_FUNC_GHOST_ENTRIES_DROP;
-    note_of(entry->note)->func_arg = PAK_NOTE_FUNC_ARG_GHOST_REF_REPLACE;
+    note->func = pp_ghost_entries_drop;
+    note_of(entry->note)->func_arg = pp_ghost_ref_replace;
     entry->samples = NULL;
     entry->image = (GhostHandle *)note->image_handle;
     header = (GhostHeader *)nat_heap_handle_record(note->image_handle, NAT_SID_GhostHeader);   /* the image read as the ghost block's header */
