@@ -17,6 +17,15 @@ of the reference build (the original port, big-endian RDRAM, one per state chang
              typed      a typed pointer (target struct T) names a root of another shape that cannot hold a T there
              short      the target is an element place just past a root array's declared end (its stride, before the next root): the
                         array's count is too small
+             byte_wide  the target is data the model keeps as bytes (a u8 / s8 root, a byte member, a small untyped run of native_raw.tsv:
+                        the data-section loader leaves them big-endian) while the pointer's readers load wider values through it: the
+                        pointer is declared `T *` with T a scalar wider than a byte (types.h: debug_spawn_list_addr `const s16 *`), or the
+                        production code casts its value to such a pointer (car_draw_cb `(const u32 *)NAT_AT(venue_ptr_table, ...)`); a
+                        name string target is read as bytes and does not count. The root needs the readers' element type so the loader
+                        decodes it (venue_palettes was u8, debug_spawn_entries u8: their words and halfwords came out byte-swapped)
+           and, with no image, the production sources (code_wide_reads over tools/refactor/rtree.prod_files and game/native): a byte root
+           or byte member the code reads wider (a cast to a wider pointer, a big-endian accessor nat_be16 / nl_be32 / be_s16 ..., X[i] << 8 |
+           X[j], memcpy into a scalar, the whole argument of a parameter `T *` with T wider): byte_wide with source `code FILE:LINE`
   reverse  every root array: the original code's indexed accesses into it (tools/refactor/scan.py over the reference tree) use its stride,
            and no pointer of any image names data inside it that is not one of its elements (the forward findings, per root)
              stride     an indexed access anchored in the root steps by a stride that is no multiple of the root's element stride
@@ -81,6 +90,21 @@ class Model:
                         b[m['off'] + j * m['es']] = m
             self.bounds[t] = b
         self.callbacks = set(int(a, 16) for a in re.findall(r'\{ (0x[0-9A-F]{8})u, \(NatAnyFn\)', open(os.path.join(root, 'game/native/nat_callbacks.c')).read()))
+        # the pointee type of every pointer root and pointer member the native declarations give a scalar pointee (types.h: `const s16 *list[12]`)
+        self.pointee = {}
+        self.root_type = {r['name']: r['type'] for r in self.roots if r['kind'] == 'struct'}
+        cur = None
+        for l in open(os.path.join(root, 'game/native/types.h')):
+            m = re.match(r'(?:struct|union) (\w+) \{', l)
+            if m:
+                cur = m.group(1)
+                continue
+            if l.startswith('};'):
+                cur = None
+                continue
+            m = re.match(r'(extern )?\s*(?:const\s+|volatile\s+)*(\w+)\s*(?:const\s+)?\*\s*(?:const\s+)?(\w+)\s*(?:\[\d+\])*\s*;', l)
+            if m and (m.group(1) or (cur and l.startswith(' '))):
+                self.pointee[m.group(3) if m.group(1) else (cur, m.group(3))] = m.group(2)
         self.raw = []
         for l in open(os.path.join(root, 'tools/native/native_raw.tsv')):
             if l.startswith('0x'):
@@ -128,6 +152,31 @@ class Model:
                 out.append((m['off'] + j * m['es'], m['width']))
         return out
 
+    def wide_pointee(self, src):
+        """the wider-than-byte scalar type the native code reads through the pointer word `src` (a source name of check_image), with its evidence:
+           the declared pointee (types.h), or the type the production code casts the pointer's value to (code_wide_reads 'via'); None for a byte,
+           char, void or record pointee"""
+        if src.startswith('heap '):
+            t, _, m = src[5:].partition('.')
+            key = (t, m)
+        elif '.' in src:
+            r, _, m = src.partition('.')
+            key = (self.root_type.get(r), m)
+        else:
+            key = src
+        t = self.pointee.get(key)
+        if t in WIDE_SCALAR:
+            return t, 'declared %s *' % t
+        leaf = src.split('.')[-1].split('[')[0]
+        for t, where in sorted(getattr(self, 'via', {}).get(leaf, {}).items()):
+            if t in WIDE_SCALAR and (key not in self.pointee or self.pointee[key] in ('void',)):
+                return t, 'read as %s * (%s)' % (t, ', '.join(where[:3]))
+        return None
+
+    def raw_len(self, p):
+        i = bisect.bisect_right(self.raw_starts, p) - 1
+        return self.raw[i][1] - self.raw[i][0] if i >= 0 else 0
+
     def in_raw(self, p):
         i = bisect.bisect_right(self.raw_starts, p) - 1
         return i >= 0 and self.raw[i][0] <= p < self.raw[i][1]
@@ -140,6 +189,246 @@ class Model:
             if m['off'] <= rem < m['off'] + span:
                 return m
         return None
+
+
+# ---- byte_wide: data the model keeps as bytes (big-endian, as the data section ships them) that the native code reads as wider values ----
+BYTE_KINDS = ('u8', 's8', 'bytes')
+RAW_TABLE_MAX = 0x10000     # an untyped run longer than this is a heap region (the loaded track data: the loaders give the native code its own copy), no static table
+BYTE_TYPES = ('u8', 's8', 'char', 'void', 'uint8_t', 'int8_t', 'unsigned char', 'signed char', 'Gfx', 'NatAnyFn')
+WIDE_SCALAR = {'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'f32': 4, 'u64': 8, 's64': 8, 'f64': 8, 'uint16_t': 2, 'int16_t': 2, 'uint32_t': 4,
+               'int32_t': 4, 'float': 4, 'double': 8, 'int': 4, 'short': 2}
+_WIDE_T = r'(?:u16|s16|u32|s32|f32|u64|s64|f64|uint16_t|int16_t|uint32_t|int32_t|uint64_t|int64_t|float|double|int|short|long|' \
+          r'unsigned(?:\s+(?:int|short|long))?|[A-Z]\w*_t|[A-Z][A-Za-z0-9]+)'
+_CAST = re.compile(r'\(\s*(?:const\s+|volatile\s+)*(' + _WIDE_T + r')\s*(?:const\s+)?\*+\s*\)\s*[(&\s]*$')
+_ACCESSOR = re.compile(r'(?i)^\w*(?:be_?(?:s|u)?(?:16|32|64)t?|bef32|be_?word|rd_?(?:be)?(?:16|32)|ld_[usf]?(?:16|32|64)\w*|get_?(?:16|32)|read_?be(?:16|32))$')
+_NOT_ACCESSOR = {'put_be32', 'put_be16', 'gc_put_be32', 'res_be32_put', 'write_be32', 'wr_be32'}
+
+
+def c_strip(src):
+    """the source with comments and string / character literals blanked (offsets and lines kept)"""
+    out = list(src)
+    i, n = 0, len(src)
+    while i < n:
+        c = src[i]
+        if src.startswith('/*', i):
+            j = src.find('*/', i + 2)
+            j = n if j < 0 else j + 2
+            for k in range(i, j):
+                if out[k] != '\n':
+                    out[k] = ' '
+            i = j
+        elif src.startswith('//', i):
+            j = src.find('\n', i)
+            j = n if j < 0 else j
+            for k in range(i, j):
+                out[k] = ' '
+            i = j
+        elif c in '"\'':
+            j = i + 1
+            while j < n and src[j] != c and src[j] != '\n':
+                j += 2 if src[j] == '\\' else 1
+            for k in range(i + 1, min(j, n)):
+                out[k] = ' '
+            i = j + 1
+        else:
+            i += 1
+    return ''.join(out)
+
+
+def production_sources(root):
+    """the production C sources of game/ (tools/refactor/rtree.prod_files, plus the native platform game/native, without the model's tables)"""
+    sys.path.insert(0, os.path.join(root, 'tools/refactor'))
+    import glob
+    import rtree
+    files = rtree.prod_files(os.path.join(root, 'game'))
+    files += [f for f in sorted(glob.glob(os.path.join(root, 'game/native/**/*.c'), recursive=True)) if not f.endswith('native_layout.c')]
+    return files
+
+
+def _prototypes(texts):
+    """function name -> parameter declarations (from the declarations and definitions of the sources and headers)"""
+    protos = {}
+    for s in texts:
+        for m in re.finditer(r'\b([A-Za-z_]\w*)\s*\(([^()]*)\)\s*[;{]', s):
+            name, parts = m.group(1), [p.strip() for p in m.group(2).split(',')]
+            if name in ('if', 'while', 'for', 'switch', 'return', 'sizeof') or not all(re.search(r'\*|\w\s+\w', p) or p == 'void' for p in parts):
+                continue
+            protos.setdefault(name, parts)
+    return protos
+
+
+def _wide_param(p):
+    m = re.match(r'(?:const\s+|volatile\s+)*(\w+(?:\s+(?:int|short|long))?)\s*(?:const\s+)?\*', p)
+    return m.group(1) if m and m.group(1) not in BYTE_TYPES else None
+
+
+def _postfix_start(s, i):
+    """the start of the postfix expression whose member access begins at i (back over names, . ->, [..] and the (..) of calls)"""
+    k = i - 1
+    while k >= 0:
+        c = s[k]
+        if c.isalnum() or c in '_.' or (c == '>' and k > 0 and s[k - 1] == '-'):
+            k -= 2 if c == '>' else 1
+        elif c in ')]':
+            d = 0
+            while k >= 0:
+                if s[k] in ')]':
+                    d += 1
+                elif s[k] in '([':
+                    d -= 1
+                    if d == 0:
+                        break
+                k -= 1
+            k -= 1
+        elif c.isspace():
+            k -= 1
+            if k >= 0 and not (s[k].isalnum() or s[k] in '_)].>'):
+                break
+        else:
+            break
+    k += 1
+    while k < i and s[k].isspace():
+        k += 1
+    return k
+
+
+def _call_context(s, pos):
+    """the innermost call whose argument list holds pos: (function, argument index, position of its '(') or None"""
+    depth, i, argi = 0, pos - 1, 0
+    while i >= 0:
+        c = s[i]
+        if c in ')]':
+            depth += 1
+        elif c == '[':
+            if depth == 0:
+                return None
+            depth -= 1
+        elif c == '(':
+            if depth == 0:
+                m = re.search(r'([A-Za-z_]\w*)\s*$', s[:i])
+                return (m.group(1), argi, i) if m else None
+            depth -= 1
+        elif c == ',' and depth == 0:
+            argi += 1
+        elif c in ';{}' and depth == 0:
+            return None
+        i -= 1
+    return None
+
+
+def _whole_argument(s, cc, st, end2):
+    """the operand s[st:end2] is the whole argument (only & ( and casts before it, , or ) after it)"""
+    start = cc[2] + 1
+    if cc[1]:
+        d, k = 0, st - 1
+        while k > cc[2]:
+            if s[k] in ')]':
+                d += 1
+            elif s[k] in '([':
+                d -= 1
+            elif s[k] == ',' and d == 0:
+                break
+            k -= 1
+        start = k + 1
+    return re.fullmatch(r'[\s&(]*', s[start:st]) is not None and re.match(r'[\s)]*[,)]', s[end2:]) is not None
+
+
+def code_wide_reads(model, root):
+    """the static half of byte_wide over the production sources:
+         direct  byte name -> [(file:line, how)]: a byte root or a byte member read wider: cast to a pointer of a wider type, a big-endian word
+                 accessor (nat_be16, nl_be32, be_s16, ...), X[i] << 8 | X[j] (a word assembled from its bytes), memcpy into a scalar, or the whole
+                 argument of a function whose parameter there is a pointer to a wider type
+         via     pointer name -> {pointee type: [file:line]}: a pointer root / member whose value the code casts (or initializes a pointer
+                 variable of the type) to a pointer to a wider scalar"""
+    files = production_sources(root)
+    texts = {f: c_strip(open(f, errors='replace').read()) for f in files}
+    hdrs = [os.path.join(dp, f) for dp, _, fs in os.walk(os.path.join(root, 'game')) for f in fs if f.endswith('.h')]
+    protos = _prototypes(list(texts.values()) + [c_strip(open(h, errors='replace').read()) for h in hdrs])
+    byte_roots = {r['name'] for r in model.roots if r['kind'] in BYTE_KINDS}
+    ptr_roots = {r['name'] for r in model.roots if r['kind'] == 'ptr'}
+    mem_kinds = collections.defaultdict(set)
+    for t, ms in model.mem.items():
+        for m in ms:
+            mem_kinds[m['name'].split('.')[-1].split('[')[0]].add(m['kind'])
+    # a member name a record outside the model declares wider (the platform's own structs: mixer channels, heap entries) is not the model's
+    wide_decl = set()
+    for s in texts.values():
+        for d in re.finditer(r'^\s+(?:const\s+|volatile\s+)*(\w+)\s*(\**)\s*(\w+)\s*(?:\[[^\]]*\]\s*)*;', s, re.M):
+            if d.group(2) or d.group(1) not in BYTE_TYPES + ('return',):
+                wide_decl.add(d.group(3))
+    byte_mem = {n for n, ks in mem_kinds.items() if ks and ks <= set(BYTE_KINDS)} - wide_decl
+    ptr_mem = {n for n, ks in mem_kinds.items() if 'ptr' in ks}
+    direct, via = collections.defaultdict(list), collections.defaultdict(lambda: collections.defaultdict(list))
+    for f, s in texts.items():
+        rel = os.path.relpath(f, root)
+        for m in re.finditer(r'(->|\.)?\b([A-Za-z_]\w*)\b', s):
+            acc, name = m.group(1), m.group(2)
+            is_byte = name in (byte_mem if acc else byte_roots)
+            is_ptr = name in (ptr_mem if acc else ptr_roots)
+            if not (is_byte or is_ptr):
+                continue
+            if not acc:
+                if m.start() > 0 and s[m.start() - 1] in '.>':
+                    continue
+                if re.search(r'\b(?!return\b|case\b|sizeof\b|else\b)[A-Za-z_]\w*[\s*]+$', s[max(0, m.start() - 40):m.start()]):
+                    continue        # a declaration of the name (a parameter, a local)
+                fstart = max(s.rfind('\n}', 0, m.start()), 0)
+                decl = re.compile(r'(?<!extern )\b(?:const\s+)?[A-Za-z_]\w*[\s*]+' + name + r'\s*(?:\[[^\]]*\]\s*)*[=;,)]')
+                if decl.search(s, fstart, m.start()) or re.search(r'^static\b[^;(]*\b' + name + r'\b', s[:m.start()], re.M):
+                    continue        # a local, parameter or file-static of the same name shadows the root
+            st = _postfix_start(s, m.start()) if acc else m.start()
+            end = m.end()
+            end2 = end + re.match(r'(\s*\[[^\]]*\])*', s[end:]).end()
+            if not acc:
+                na = re.search(r'NAT_AT\s*\(\s*$', s[max(0, st - 12):st])
+                if na:      # NAT_AT(root, i): the operand is the macro call
+                    d, k = 0, end
+                    while k < len(s):
+                        if s[k] == '(':
+                            d += 1
+                        elif s[k] == ')':
+                            if d == 0:
+                                break
+                            d -= 1
+                        k += 1
+                    st, end2 = max(0, st - 12) + na.start(), k + 1
+                    end2 += re.match(r'(\s*\[[^\]]*\])*', s[end2:]).end()
+            line = s.count('\n', 0, m.start()) + 1
+            pre = s[max(0, st - 120):st]
+            cm = _CAST.search(pre)
+            if is_ptr:
+                # the pointer's value read as a pointer to a wider scalar: a cast, or the initializer of such a pointer variable
+                t = None
+                if cm and cm.group(1) in WIDE_SCALAR and not re.match(r'\s*\[', s[end2:]):
+                    t = cm.group(1)
+                else:
+                    im = re.search(r'(?:const\s+)?(\w+)\s*\*\s*\w+\s*=\s*$', pre)
+                    if im and im.group(1) in WIDE_SCALAR and re.match(r'\s*;', s[end2:]):
+                        t = im.group(1)
+                if t:
+                    via[name][t].append('%s:%d' % (rel, line))
+                continue
+            how = None
+            if cm:
+                how = 'cast (%s *)' % cm.group(1)
+            elif re.match(r'\s*\[', s[end:]) and re.match(r'\s*<<\s*(8|16|24)\b', s[end2:]) and \
+                    re.search(re.escape(s[st:end]) + r'\s*\[[^\]]*\]\s*\)?\s*[;,)]', s[end2:end2 + 160].split(';')[0] + ';'):
+                how = 'X[i] << 8 | X[j]'
+            else:
+                cc = _call_context(s, st)
+                if cc:
+                    fn, ai, _ = cc
+                    if fn in ('memcpy', 'memmove', 'bcopy'):
+                        a0 = s[cc[2] + 1:cc[2] + 200].split(',')[0]
+                        if ai == 1 and re.match(r'\s*&\s*\w', a0):
+                            how = 'memcpy into %s' % a0.strip()
+                    elif _ACCESSOR.match(fn) and fn not in _NOT_ACCESSOR and ai == 0:
+                        how = 'accessor %s' % fn
+                    elif fn in protos and ai < len(protos[fn]) and _wide_param(protos[fn][ai]) and _whole_argument(s, cc, st, end2):
+                        how = 'argument %d of %s (%s)' % (ai, fn, protos[fn][ai])
+            if how:
+                direct[name].append(('%s:%d' % (rel, line), how))
+    return direct, via
 
 
 # Findings that are the model's design, not defects (checked against the original code and the native code; the reason is printed with them)
@@ -219,6 +508,9 @@ def check_image(model, img, findings, where, heap_cap=20000, raw_words=False):
                 findings[('short', src, prev['name'])].append((where, a, p, '%s (x%d, ends 0x%08X)' % (prev['name'], prev['count'], prev['end']),
                                                                'element %d' % ((p - prev['base']) // prev['es'])))
             if model.in_raw(p):
+                wp = None if target or sl or model.raw_len(p) > RAW_TABLE_MAX else model.wide_pointee(src)
+                if wp:      # byte_wide: an untyped run (native_raw.tsv) keeps its bytes big-endian
+                    findings[('byte_wide', src, 'raw')].append((where, a, p, 'raw run (bytes)', wp[1]))
                 continue
             if target and target in model.mem and (target, p) not in seen_heap and len(seen_heap) < heap_cap:
                 seen_heap.add((target, p))
@@ -243,6 +535,10 @@ def check_image(model, img, findings, where, heap_cap=20000, raw_words=False):
             holder_kind = r['kind']
             holder_end = r['end']
         tgt = '%s (%s x%d)' % (r['name'], tname, r['count'])
+        if holder_kind in BYTE_KINDS and not target and not sl:      # (a name string is read as bytes: the other elements of a table of mixed pointers)
+            wp = model.wide_pointee(src)
+            if wp:      # byte_wide: the pointer's readers load wider values from data the model keeps as big-endian bytes (the loader does not decode them)
+                findings[('byte_wide', src, r['name'])].append((where, a, p, tgt, wp[1]))
         if not ok:
             findings[('mid', src, r['name'])].append((where, a, p, tgt, rem))
         if ok and kind == 'ptr' and target and target in model.mem and not (r['kind'] == 'struct' and r['type'] == target and rem == 0):
@@ -373,6 +669,14 @@ def main():
         ap.error('--images %s: no such directory' % a.images)
     model = Model(ROOT)
     findings = collections.defaultdict(list)
+    direct, model.via = code_wide_reads(model, ROOT)
+    byroot = {r['name']: r for r in model.roots}
+    for name, ev in sorted(direct.items()):
+        # byte_wide (code): a byte root / byte member read wider by the production code (no image needed: the reader is the evidence)
+        r = byroot.get(name)
+        tgt = '%s (%s x%d)' % (name, r['kind'], r['count']) if r else 'member %s (bytes)' % name
+        for loc, how in ev:
+            findings[('byte_wide', 'code ' + loc, name)].append(('source', r['base'] if r else 0, r['base'] if r else 0, tgt, how))
     sessions = sorted(os.listdir(a.images))
     nimg = 0
     fields = {}
@@ -390,7 +694,7 @@ def main():
     stride = reverse_stride(model, a.scan)
     overlap = collections.defaultdict(set)
     for (k, src, tr), v in findings.items():
-        if (k, src) not in EXPECTED:
+        if (k, src) not in EXPECTED and k != 'byte_wide':     # byte_wide is about the element type, not the root's extent
             overlap[tr].add(k)
     L = []
     L.append('# Native model pointer check (tools/native/model_pointer_check.py)\n')
