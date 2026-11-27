@@ -13,6 +13,7 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_table.h"
+#include "native/nat_level_obj.h"
 
 #define VENUE_CATEGORIES 8
 #define SCENE_N64_SIZE 36u
@@ -22,7 +23,7 @@
  * NULL. */
 static inline Target *venue_object_of(const void *p)
 {
-    return p != NULL ? NAT_RECORD_AT(Target, p) : NULL;
+    return target_of(p);
 }
 
 /* The placement scene `index` of the venue: element of the array behind venue_scene_records. */
@@ -67,7 +68,7 @@ static inline Target *venue_next_object(const Target *node)
  * the pool's base plus i times the stride. The model's record type of a category:
  *   2  the motion record of a hit cone / debris: two AngleVec, the angular velocity and the velocity 12 bytes on (venue_motion; the record is
  *      reached as its first AngleVec)
- *   4  VenueSceneRef (placement scene objects)
+ *   4  AnimCtl (placement scene objects: the venue code sets its scene, the path code runs it; nat_level_obj.h anim_ctl_of)
  *   5  VenueSlot (battle pickup slots: venue_pickup_slot)
  *   6  TargetData (coins: coin_object_update, target_pickup_collect)
  * The other categories have no record type in the model (their records are only addressed, never read by native code): -1. */
@@ -75,7 +76,7 @@ static inline s32 venue_record_sid(s32 category)
 {
     switch (nat_idx(category, VENUE_CATEGORIES)) {
     case 2: return NAT_SID_AngleVec;
-    case 4: return NAT_SID_VenueSceneRef;
+    case 4: return NAT_SID_AnimCtl;
     case 5: return NAT_SID_VenueSlot;
     case 6: return NAT_SID_TargetData;
     default: return -1;
@@ -93,6 +94,7 @@ u32 venue_record_n64(const void *record);
 s32 venue_pool_cursor_index(s32 category);
 void venue_pool_cursor_advance(s32 category);
 AngleVec *venue_motion(const void *record, s32 part);
+const AngleVec *venue_spin(const void *record);   /* the spin record of a category 0 object (static or pooled) */
 
 /* The pickup slot `index` of the pool of category 5 (16 slots, 136 bytes apart: the original's constant): a VenueSlot record. */
 #define VENUE_SLOT_N64_SIZE 136u
