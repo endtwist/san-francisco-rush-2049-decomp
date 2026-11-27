@@ -15,6 +15,7 @@
 #include "native/nat_bits.h"
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
+#include "save/pak_note_image.h"
 void heap_free(void *payload, s32 tag);
 HandleSlot *heap_handle_alloc(Heap *heap, u32 size);
 
@@ -97,13 +98,7 @@ void pp_ghost_record_insert(const u8 *entry, const u8 *payload)
     record->image = (GhostHandle *)handle;
     block = (GhostHeader *)nat_heap_handle_record(handle, NAT_SID_GhostHeader);   /* the new block's header (every member is written below) */
     ghost_header_decode(block, entry);
-    {
-        NatWin window;
-        u8 *stream = nat_win_open(&window, nat_map_n64(block) + GHOST_HEADER_BYTES, bytes);   /* the stream behind the header: a heap payload */
-
-        memcpy(stream, payload, bytes);
-        nat_win_close(&window);
-    }
+    memcpy(ghost_stream(block), payload, bytes);   /* the stream behind the header */
     block->offset = 0;
     block->tail = 0;
     block->head = block->tail;

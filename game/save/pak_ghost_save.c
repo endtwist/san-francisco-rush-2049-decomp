@@ -18,6 +18,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_list.h"
 #include "native/nat_ghost.h"
+#include "save/pak_note_image.h"
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
 void pp_ghost_record_insert(const u8 *entry, const u8 *payload);   /* save/ghost_record_insert.c */
 PakNoteHandle *pak_note_open(s32 port, const u8 *name, const u8 *ext, u32 size, u32 company, u32 game);   /* frontend/fe10_ptpak.c */
@@ -61,13 +62,9 @@ static void free_locked(void *payload)
 static void ghost_buffer_release(GhostHeader *ghost)
 {
     u8 header_bytes[GHOST_HEADER_BYTES];
-    NatWin stream_win;
-    u8 *stream;
 
     ghost_header_encode(ghost, header_bytes);
-    stream = nat_win_open(&stream_win, nat_map_n64(ghost) + GHOST_HEADER_BYTES, ghost->bytes);
-    pp_ghost_record_insert(header_bytes, stream);
-    nat_win_close(&stream_win);
+    pp_ghost_record_insert(header_bytes, ghost_stream(ghost));
 }
 
 s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard)
@@ -135,15 +132,10 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     {
         /* the ghost block into the note image: the header members, then the stream behind them */
         GhostHeader *source = ghost_of(entry);
-        NatWin from_win;
-        NatWin to_win;
-        u32 stream_bytes = (u32)size - GHOST_HEADER_BYTES;
+        u32 stream_bytes = (u32)size - GHOST_HEADER_BYTES;   /* the rest of the source's heap block */
 
         *image->header = *source;
-        memcpy(nat_win_open(&to_win, nat_map_n64(image->header) + GHOST_HEADER_BYTES, stream_bytes),
-               nat_win_open(&from_win, nat_map_n64(source) + GHOST_HEADER_BYTES, stream_bytes), stream_bytes);
-        nat_win_close(&from_win);
-        nat_win_close(&to_win);
+        memcpy(ghost_stream(image->header), ghost_stream(source), stream_bytes);
     }
     free_locked(entry->image);
     entry->image = image;

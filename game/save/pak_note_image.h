@@ -16,6 +16,10 @@ void pak_note_image_get(PakNote *note, u32 off, u8 *dst, u32 len);           /* 
 void pak_note_image_put(PakNote *note, u32 off, const u8 *src, u32 len);     /* the same, written into the image */
 u32 pak_note_image_offset(PakNote *note, const void *member);                /* the file offset of a member of the image's record */
 
+/* The ghost block of a ghost note or record: the 88-byte header (GhostHeader), then the stream bytes to the end of the heap block (the deflated
+ * samples, GhostHeader.bytes of them, and what the block holds past them): the stream of a block, by the native model. */
+u8 *ghost_stream(GhostHeader *block);
+
 /* the save side: save/pak_dirty_mark.c, pak_dirty_next.c, pak_note_mark_dirty.c */
 void pak_dirty_mark(PakNoteHandle *h, u32 off, u32 len, s32 set);
 s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off);
