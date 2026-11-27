@@ -1,5 +1,5 @@
 /*
- * native_ser_internal.h -- the serializer's internals that its two halves share: native_ser.c (the import / export of an RDRAM image, the
+ * native_ser_internal.h -- the serializer's internals that its two halves share: native_ser.c (the import / export of a memory image, the
  * address map, heap objects and foreign runs) and the live memory view of the test and export programs (tools/native/harness/nat_live_view.c:
  * the native state as the game's memory, the stack cells and the pseudo addresses of locals). Nothing else includes it.
  */
@@ -21,7 +21,7 @@ static inline u32 member_span(const NatMember *m) { return m->kind == NAT_BYTES 
 static inline int ptrlike(u8 kind) { return kind == NAT_PTR || kind == NAT_FN; }
 static inline size_t host_size_of(const NatMember *m) { return ptrlike(m->kind) ? sizeof(void *) : (m->kind == NAT_BYTES ? 1 : m->width); }
 
-/* the root tables: per root the elements inside RDRAM, the prefix maximum of the end address (roots are sorted by base), the end of root i */
+/* the root tables: per root the elements inside the console memory, the prefix maximum of the end address (roots are sorted by base), the end of root i */
 extern u32 *nat_ser_eff_count;
 extern u32 *nat_ser_hi_prefix;
 u32 nat_ser_root_end(unsigned i);
@@ -63,8 +63,8 @@ extern u32 nat_ser_peek_misses;     /* nat_map_peek: pointers that had no addres
 typedef struct NatSerLive {
     u32 (*r32)(u32 a);                          /* nat_peek_u32 / nat_poke_u32 on the attached state */
     void (*w32)(u32 a, u32 v);
-    int (*cell_n64)(const void *p, u32 *n64);    /* nat_map_n64 of a pointer to a stack cell */
-    u32 (*alias_n64)(const void *p);             /* nat_map_n64 of a host pointer that is no object: its pseudo address */
+    int (*cell_n64)(const void *p, u32 *n64);    /* the address of a pointer to a stack cell */
+    u32 (*alias_n64)(const void *p);             /* the pseudo address of a host pointer that is no object */
     u32 (*alias_peek)(const void *p);            /* the same in peek mode (nat_map_peek): an alias made earlier, else 0 */
     u8 (*stack_byte)(u32 pa);                    /* a byte of the emulated stack */
     void (*own_mark)(u32 pa, u32 len);           /* an object claims [pa, pa + len) */
