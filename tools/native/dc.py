@@ -1411,6 +1411,9 @@ def perturb(a, t, tree):
         if nops:
             env['DC_REF_NOP'] = ','.join(nops)
         for x in recorded_callees(files):
+            if x in REF_ANSWER.get(t.addr, ()):
+                logans.append(x)
+                continue
             add_real_callee(ridx, x, rtgt, calls, logans, itg + dts)
     cov = os.environ.get('DC_COV_OUT')
     out = os.path.join(a.cases, 'perturbed')
@@ -1551,6 +1554,8 @@ def add_real_callee(ridx, addr, rtgt, calls, logans, have):
 
 HDR = {}
 REF_REAL = set()    # `dc-ref-real:` (dc_headers.tsv): the perturbed variants of the target are made with the callees running for real in the reference too
+REF_ANSWER = {}     # `dc-ref-answer: ADDR,...` (dc_headers.tsv): target -> callees the reference answers from the seed's log although it has their ports (a port the
+                    # reference cannot run in the harness: osCreateViManager's osSetThreadPri(NULL) needs a running thread its boot kernel has only in the game)
 UNWRAPPED = {}      # target ROM address -> recorded callee addresses the harness could not wrap (left out of the call comparison)
 _OWN = {}
 
@@ -2065,6 +2070,8 @@ def main():
         HDR[t.addr] = hdr_flags(([t.src] if t.src else []) + own_srcs(tree, t.addr) + [os.path.abspath(x) for x in a.src], t.addr)
         if t.src and 'dc-ref-real:' in header_directives(t.src):
             REF_REAL.add(t.addr)
+        for m_ in re.finditer(r'dc-ref-answer:\s*([0-9A-Fa-fx, ]+)', header_directives(t.src) if t.src else ''):
+            REF_ANSWER.setdefault(t.addr, set()).update(int(x, 16) for x in re.split(r'[,\s]+', m_.group(1).strip()) if x)
     if a.perturb:
         def perturb_safe(t):
             try:

@@ -366,6 +366,7 @@ void osSetThreadPri(OSThread *t, int32_t pri)
     }
     preempt_check();
     pthread_mutex_unlock(&g_mu);
+    SWITCH_POINT(NAT_SW_SET_THREAD_PRI);            /* a switch point on every path, as the unchanged priority's */
 }
 
 /* ======================================================================== message queues */
@@ -499,12 +500,18 @@ int32_t osRecvMesg(OSMesgQueue *mq, OSMesg *msg, int32_t flag)
 
 /* ======================================================================== events, VI retrace, clock */
 static struct { OSMesgQueue *mq; OSMesg msg; } s_events[OS_NUM_EVENTS];
+extern uint32_t gEventTypeFlag;     /* native_layout.c: the original's 0x8002C350, set once the pre-NMI event has a queue */
+extern uint32_t __osShutdown;       /* native_layout.c: a reset is under way (the NMI handler's flag; never set natively) */
 
 void osSetEventMesg(OSEvent e, OSMesgQueue *mq, OSMesg m)
 {
     if (e >= OS_NUM_EVENTS) { fprintf(stderr, "nat_platform: osSetEventMesg: bad event %u\n", e); abort(); }
     s_events[e].mq = mq;
     s_events[e].msg = m;
+    if (e == OS_EVENT_PRENMI) {                     /* libultra: a reset already under way posts the message at once; the flag records that the pre-NMI event has a queue */
+        if (__osShutdown && !gEventTypeFlag) osSendMesg(mq, m, OS_MESG_NOBLOCK);
+        gEventTypeFlag = 1;
+    }
 }
 
 /* the exception handler's send_mesg: the event's queue gets the event's message when it has room, and a thread waiting for it
