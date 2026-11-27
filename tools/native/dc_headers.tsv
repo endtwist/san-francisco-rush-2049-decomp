@@ -1202,3 +1202,6 @@ game/hud/audio_options_boxes_create_once.c	dc-pre: dc_texture_banks_prepare();  
 game/hud/audio_options_boxes_create_once.c	dc-include: "dc_tex_banks.h"
 game/frontend/game_results_exit.c	dc-include: "dc_text.h"
 game/frontend/game_results_exit.c	dc-pre: dc_text_prepare();   (text_font_set and text_draw run for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
+game/frontend/fe10_mainui.c	dc-include: "dc_models.h"
+game/frontend/fe10_mainui.c	dc-pre: dc_texture_banks_prepare();   (fe_mainui_setup finds the board textures by name (MBOX_FindTexture_Err, run for real): the texture banks are loader arrays the state import leaves as tokens, decoded from the case words, dc_tex_banks.h)
+game/frontend/fe10_mainui.c	dc-pre: dc_model_tabs_prepare();   (fe_mainui_setup finds the board models by name (res_record_find_by_name) and their textures (MBOX_FindTexture_Err), run for real: the model records and texture banks of the loaded slots are loader arrays the state import leaves as tokens, decoded from the case words, dc_models.h / dc_tex_banks.h)

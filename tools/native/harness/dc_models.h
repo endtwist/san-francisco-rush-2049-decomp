@@ -9,7 +9,7 @@
 #include "native/loaders/nl_objs.h"
 #include "dc_tex_banks.h"
 
-/* the model records of the loaded resource slots (model_tabs[slot].ptr): an array of 0x58-byte OBHD records the state import leaves a token because no loader made it.
+/* the model records of the loaded resource slots (model_tabs[slot].ptr): an array of 0x58-byte OBHD records the state import leaves a token, a raw run or the bytes of the heap payload (no object) because no loader made it.
  * For every slot with a count the records are decoded here from the words of the case (name, format word, radius, level count) into a host array registered in the
  * address map as an array of 0x58-byte records, and the member is pointed at it (dc-pre: dc_model_tabs_prepare();). */
 #define DC_MODEL_ENTRY_N64 0x58u
@@ -22,7 +22,7 @@ static inline void dc_model_tabs_prepare(void)
         s32 count = model_tabs[slot].count;
         NlModel *host;
 
-        if (model_tabs[slot].ptr == NULL || count <= 0 || count > 4096 || !(nat_is_token(model_tabs[slot].ptr) || dc_in_raw(model_tabs[slot].ptr)))
+        if (model_tabs[slot].ptr == NULL || count <= 0 || count > 4096 || !(nat_is_token(model_tabs[slot].ptr) || dc_in_raw(model_tabs[slot].ptr) || nat_obj_n64(model_tabs[slot].ptr) == 0))
             continue;
         n64 = nat_map_n64(model_tabs[slot].ptr);
         host = (NlModel *)calloc((size_t)count, sizeof *host);
