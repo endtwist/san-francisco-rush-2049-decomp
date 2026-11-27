@@ -20561,13 +20561,13 @@ member	GhostRefB	id	0x4	8	4	1	4	be	s32			heap_types.spec	20
 member	GhostRefHeadA	indirect	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	GhostRefHeadA	doubly	0x1	1	1	1	1	be	u8			heap_types.spec	20
 member	GhostRefHeadA	count	0x4	4	4	1	4	be	s32			heap_types.spec	20
-member	GhostRefHeadA	first	0x8	8	4	1	4	be	ptr	GhostRefA		heap_types.spec	20
-member	GhostRefHeadA	last	0xC	16	4	1	4	be	ptr	GhostRefA		heap_types.spec	20
+member	GhostRefHeadA	first	0x8	8	4	1	4	be	ptr	ProfileRef		heap_types.spec	20
+member	GhostRefHeadA	last	0xC	16	4	1	4	be	ptr	ProfileRef		heap_types.spec	20
 member	GhostRefHeadB	indirect	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	GhostRefHeadB	doubly	0x1	1	1	1	1	be	u8			heap_types.spec	20
 member	GhostRefHeadB	count	0x4	4	4	1	4	be	s32			heap_types.spec	20
-member	GhostRefHeadB	first	0x8	8	4	1	4	be	ptr	GhostRefB		heap_types.spec	20
-member	GhostRefHeadB	last	0xC	16	4	1	4	be	ptr	GhostRefB		heap_types.spec	20
+member	GhostRefHeadB	first	0x8	8	4	1	4	be	ptr	PakEntrySlot		heap_types.spec	20
+member	GhostRefHeadB	last	0xC	16	4	1	4	be	ptr	PakEntrySlot		heap_types.spec	20
 member	ProfileBlock	head	0x0	0	1	28	1	be	u8			heap_types.spec	20
 member	ProfileBlock	opt_sum	0x1C	28	4	1	4	be	u32			heap_types.spec	20
 member	ProfileBlock	opts	0x20	32	1	24	1	be	u8			heap_types.spec	20
@@ -20610,7 +20610,7 @@ member	PakNote	image	0x2C	44	4	1	4	be	u32			heap_types.spec	20
 member	PakNote	ext_name	0x34	48	1	8	1	be	u8			heap_types.spec	20
 member	PakNote	length	0x40	56	4	1	4	be	u32			heap_types.spec	20
 member	PakNote	pages	0x44	60	4	1	4	be	u32			heap_types.spec	20
-member	PakNote	enabled	0x48	64	4	1	4	be	s32			heap_types.spec	20
+member	PakNote	image_handle	0x48	64	4	1	4	be	ptr	HandleSlot		heap_types.spec	20
 member	PakNoteHandle	note	0x0	0	4	1	4	be	ptr	PakNote		heap_types.spec	20
 member	ResSlot	f0	0x0	0	1	1	1	be	s8			heap_types.spec	20
 member	ResSlot	loaded	0x1	1	1	1	1	be	s8			heap_types.spec	20
@@ -26931,7 +26931,7 @@ member	GhostRecord	ident	0x18	24	1	8	1	be	u8			heap_types.spec	20
 member	GhostRecord	score	0x20	32	4	1	4	be	f32			heap_types.spec	20
 member	GhostRecord	_pad_0x24	0x24	36	1	4	1	be	bytes			prune	0
 member	GhostRecord	handle	0x28	40	4	1	4	be	ptr	GhostHandle		heap_types.spec	20
-member	GhostSlotTable	recs	0x0	0	4	40	4	be	ptr	GhostRecord		heap_types.spec	20
+member	GhostSlotTable	recs	0x0	0	4	40	4	be	ptr	PakEntry		heap_types.spec	20
 member	PadCalib	x	0x0	0	1	1	1	be	s8			heap_types.spec	20
 member	PadCalib	y	0x1	1	1	1	1	be	s8			heap_types.spec	20
 member	PadRepeatTs	ts	0x0	0	4	32	4	be	u32			heap_types.spec	20
@@ -29143,7 +29143,7 @@ member	QuadCorner	z	0x8	8	4	1	4	be	f32			heap_types.spec	20
 member	VenueSlot	object	0x0	0	4	3	4	be	s32			heap_types.spec	20
 member	VenueSlot	active	0x86	12	2	1	2	be	s16			heap_types.spec	20
 member	HeapHandleTable	count	0x0	0	4	1	4	be	s32			heap_types.spec	20
-member	HeapHandleTable	slots	0x4	8	4	1	4	be	ptr	HandleSlot		heap_types.spec	20
+member	HeapHandleTable	slots	0x4	8	4	1	4	be	ptr			heap_types.spec	20
 member	HeapHandleTable	next	0x8	16	4	1	4	be	ptr	HeapHandleTable		heap_types.spec	20
 member	HandleSlot	payload	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	VenueNode	flags	0x4	0	1	1	1	be	u8			heap_types.spec	20
@@ -30435,3 +30435,4 @@ member	scene_misc_state_t	frame_buffer_0	0xC	12	4	1	4	be	u32			access trace	110
 member	scene_misc_state_t	bbox_slot_high_water	0x50	16	4	1	4	be	s32			access trace	2998
 member	FixedCamRecord	flag	0x0	0	1	1	1	be	s8			init_camera_on_track	1
 member	FixedCamRecord	position	0x4	4	4	3	4	be	f32			init_camera_on_track	1
+member	HandleSlotArray	slot	0x0	0	4	256	4	be	ptr			heap_handle_alloc	20

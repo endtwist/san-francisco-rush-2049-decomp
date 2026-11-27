@@ -13,6 +13,7 @@
 #include "save/pak_note_cb.h"
 #include "native/nat_bounds.h"
 #include "native/nat_list.h"
+#include "native/nat_heap.h"
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 PakEntrySlot *pp_pak_entry_alloc(void);
 s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both);
@@ -47,7 +48,7 @@ static void entry_add(PakNoteHandle *handle, PakNote *note)
     PakEntrySlot *before;
 
     pp_pak_note_load(handle, 0, 88);
-    if (note->enabled == 0)
+    if (note->image_handle == NULL)
         return;
     slot = pp_pak_entry_alloc();
     entry = slot->entry;
@@ -58,8 +59,8 @@ static void entry_add(PakNoteHandle *handle, PakNote *note)
     note->func = PAK_NOTE_FUNC_GHOST_ENTRIES_DROP;
     note_of(entry->note)->func_arg = PAK_NOTE_FUNC_ARG_GHOST_REF_REPLACE;
     entry->samples = NULL;
-    entry->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)note->enabled);
-    header = entry->image->header;
+    entry->image = (GhostHandle *)note->image_handle;
+    header = (GhostHeader *)nat_heap_handle_record(note->image_handle, NAT_SID_GhostHeader);   /* the image read as the ghost block's header */
     header->offset = 0;
     if (pp_pak_block_verify(slot, 0, 0) != 0 && pp_pak_block_verify(slot, 1, 0) == 0) {
         slot->entry = NULL;
@@ -73,7 +74,7 @@ static void entry_add(PakNoteHandle *handle, PakNote *note)
     entry->score = header->score;
     pp_pak_note_image_free(handle);
     entry->image = NULL;
-    for (before = (PakEntrySlot *)ghost_refs_b.first; before != NULL; before = entry_of(before)->next) {
+    for (before = ghost_refs_b.first; before != NULL; before = entry_of(before)->next) {
         if (entry->score < entry_of(before)->score)
             break;
     }
@@ -114,7 +115,7 @@ void pp_pak_note_scan(u32 a0, u32 a1)
                     } else {
                         PakEntrySlot *link;
 
-                        for (link = (PakEntrySlot *)ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
+                        for (link = ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
                             if (entry_of(link)->note == handle)
                                 break;
                         }

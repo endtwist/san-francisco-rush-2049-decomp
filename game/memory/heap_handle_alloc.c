@@ -1,17 +1,16 @@
 /*
  * heap_handle_alloc — allocates a block and returns a handle to it.
  *
- * Under the heap lock it finds the first zero slot in the heap's chain of handle tables, creating
- * and zeroing a new table (count and slot array, tag 1 blocks) when all are full. It then
- * allocates a block of the requested size with the slot as the block owner and stores the
- * payload address in the slot. The return value is the slot address (the handle), not the
+ * Under the heap lock it finds the first free slot in the heap's chain of handle tables, creating
+ * a new table (a HeapHandleTable record and a slot array of max_handles free slots, tag 1 blocks)
+ * when all are full. It then allocates a block of the requested size with the slot as the block
+ * owner and stores the payload in the slot. The return value is the slot (the handle), not the
  * payload. heap_free and heap_compact later clear or rewrite the slot when the block is freed or
  * moved. The block payload is not cleared. A NULL heap selects the default heap.
  *
  * The first handle table is the heap header's own members (tbl_count, tbl_slots, tbl_next); later
- * tables are HeapHandleTable records (12-byte heap blocks) chained by typed pointers. The slot
- * arrays are heap blocks whose words are read and written as words (nat_peek_u32 / nat_poke_u32)
- * like heap_block_find does.
+ * tables are HeapHandleTable records (12-byte heap blocks) chained by typed pointers. A table's
+ * slots are a HandleSlotArray (nat_heap.h).
  *
  * ROM: 0x800974EC (416 bytes)
  */
@@ -20,15 +19,17 @@
 #include "native/nat_lock_ids.h"
 
 void *heap_block_alloc(Heap *heap, u32 size, void *owner, s32 tag);
-u32 pp_heap_handle_alloc(Heap *heap, u32 size);
+Block *heap_block_take(Heap *heap, u32 size, void *owner, s32 tag);   /* heap_block_alloc.c */
+HandleSlotArray *heap_slot_array_new(Heap *heap, u32 count);          /* heap_init.c */
+HandleSlot *heap_handle_alloc(Heap *heap, u32 size);
 
 /* A handle table is {count, slots, next}. `t` is NULL for the first table (the heap header's own members) or a later HeapHandleTable. */
 static u32 table_count(const Heap *h, const HeapHandleTable *t)
 {
-    return t != NULL ? t->count : (u32)h->tbl_count;
+    return t != NULL ? (u32)t->count : (u32)h->tbl_count;
 }
 
-static void *table_slots(const Heap *h, const HeapHandleTable *t)
+static HandleSlotArray *table_slots(const Heap *h, const HeapHandleTable *t)
 {
     return t != NULL ? t->slots : h->tbl_slots;
 }
@@ -38,53 +39,44 @@ static HeapHandleTable *table_next(const Heap *h, const HeapHandleTable *t)
     return t != NULL ? t->next : h->tbl_next;
 }
 
-/* A new slot array of max_handles zeroed words, in a heap block of tag 1: the array's payload. */
-static void *slots_new(Heap *h)
-{
-    void *slots = heap_block_alloc(h, (u32)(h->max_handles * 4), NULL, 1);
-    u32 first = nat_map_n64(slots);
-    u32 i;
-
-    for (i = 0; i < (u32)h->max_handles; i++)
-        nat_poke_u32(first + 4 * i, 0);
-    return slots;
-}
-
 /* A table after the first: a 12-byte heap block of tag 1 holding the new slot array's description. */
 static HeapHandleTable *table_new(Heap *h)
 {
-    void *block = heap_block_alloc(h, 12, NULL, 1);
-    HeapHandleTable *t = (HeapHandleTable *)nat_obj_new(NAT_SID_HeapHandleTable, nat_map_n64(block));
+    HeapHandleTable *t = (HeapHandleTable *)nat_heap_block_record(heap_block_take(h, 12, NULL, 1), NAT_SID_HeapHandleTable, 12);
 
     t->count = h->max_handles;
-    t->slots = slots_new(h);
+    t->slots = heap_slot_array_new(h, h->max_handles);
     t->next = NULL;
     return t;
 }
 
-u32 pp_heap_handle_alloc(Heap *heap, u32 size)
+HandleSlot *heap_handle_alloc(Heap *heap, u32 size)
 {
     Heap *h;
     HeapHandleTable *t = NULL;
-    u32 slot;
-    u32 i;
-    u32 count;
+    HandleSlot *slot = NULL;
 
     nat_lock_take(NAT_LOCK_HEAP);
     h = heap ? heap : nat_heap_default();
     if (h->tbl_slots == NULL) {
         h->tbl_count = h->max_handles;
-        h->tbl_slots = slots_new(h);
+        h->tbl_slots = heap_slot_array_new(h, h->max_handles);
         h->tbl_next = NULL;
     }
-    for (;;) {
-        slot = nat_map_n64(table_slots(h, t));
-        count = table_count(h, t);
-        for (i = 0; i < count; i++, slot += 4u) {
-            if (nat_peek_u32(slot) == 0)
+    while (slot == NULL) {
+        HandleSlotArray *slots = table_slots(h, t);
+        u32 count = table_count(h, t);
+        u32 i;
+
+        if (count > sizeof(HandleSlotArray) / sizeof(HandleSlot))
+            pp_fault("heap_handle_alloc: a handle table of more slots than a HandleSlotArray holds", count);
+        for (i = 0; i < count; i++) {
+            if (slots->slot[i].payload == NULL) {
+                slot = &slots->slot[i];
                 break;
+            }
         }
-        if (i < count)
+        if (slot != NULL)
             break;
         if (table_next(h, t) == NULL) {
             HeapHandleTable *added = table_new(h);
@@ -96,7 +88,7 @@ u32 pp_heap_handle_alloc(Heap *heap, u32 size)
         }
         t = table_next(h, t);
     }
-    nat_poke_u32(slot, nat_map_n64(heap_block_alloc(h, size, nat_map_host(slot), 0)));
+    slot->payload = heap_block_alloc(h, size, slot, 0);
     nat_lock_give(NAT_LOCK_HEAP);
     return slot;
 }

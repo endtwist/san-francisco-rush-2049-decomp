@@ -11,7 +11,12 @@
  * Mirrored, one for one: heap_alloc, heap_alloc_top, heap_alloc_at, heap_free (and heap_free_locked: the lock is not modelled),
  * heap_block_size, heap_find, heap_block_find, heap_block_alloc (the first-fit step of heap_alloc and heap_init).
  * Not mirrored: heap_compact and heap_block_relocate (they move payload bytes: they need object relocation in the address map),
- * heap_handle_alloc and the handle tables, heap_system_init, and heap_poison (freed bytes are not state). The plan lists them.
+ * heap_handle_alloc, heap_system_init, and heap_poison (freed bytes are not state): game/memory has them.
+ *
+ * Handles. A handle table is {count, slots, next}: the first is the heap header's own members (tbl_count, tbl_slots, tbl_next), a later one a
+ * HeapHandleTable record. Its slots are a HandleSlotArray record made over the tag 1 block allocated for them; a handle is a pointer to one
+ * HandleSlot of it, whose payload is the block the handle names (NULL: a free slot). A block allocated through a handle has the slot as its owner
+ * (Block.owner): heap_free clears the slot, heap_compact and heap_block_relocate point it at the moved payload.
  */
 #ifndef NAT_HEAP_H
 #define NAT_HEAP_H
@@ -30,6 +35,13 @@ u32 nat_heap_n64(const Heap *h);
 Heap *nat_heap_find(const void *payload);     /* heap_find: the last heap whose [first block, end) holds the payload, or NULL */
 Block *nat_heap_block_find(Heap *h, const void *payload, s32 tag);   /* heap_block_find: the block of that tag that holds the payload (NULL: none) */
 void *nat_heap_block_payload(const Block *b); /* the payload of a block (its address + 32) */
+/* a new record of type `sid` over the payload of block b (zeroed), holding its first `bytes` bytes (nat_obj_new_bytes): what the game builds in a block it allocated */
+void *nat_heap_block_record(const Block *b, s32 sid, u32 bytes);
+/* The payload of a handle as a record of type `sid`: the slot names that record from here on (made from the payload's bytes when the slot names none of
+ * that type yet: what the original's code reads in place, a note image read as a profile block or a ghost block). NULL for a free slot. */
+void *nat_heap_handle_record(HandleSlot *slot, s32 sid);
+/* the slot a payload pointer names when it is a handle (a slot of one of the heap's handle tables), else NULL */
+HandleSlot *nat_heap_handle_of(const Heap *h, const void *payload);
 void nat_heap_payload_move(void *dst, const void *src, u32 size);   /* memmove of one payload over another (compaction) */
 u32 nat_heap_alloc(Heap *h, u32 size);        /* heap_alloc: payload N64 address (h NULL: the default heap) */
 u32 nat_heap_alloc_top(Heap *h, u32 size);    /* heap_alloc_top */

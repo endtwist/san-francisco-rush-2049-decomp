@@ -16,7 +16,7 @@
 #include "save/pak_pfs.h"
 void pak_note_image_drop(PakNote *note);   /* save/pak_note_image_free.c */
 void pak_note_delete(PakNoteHandle *node);
-u32 pp_heap_handle_alloc(Heap *heap, u32 size);
+HandleSlot *heap_handle_alloc(Heap *heap, u32 size);
 s32 pp_pak_err_map(s32 error);
 
 extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_error_hook.error_callback) on typed flags */
@@ -30,20 +30,16 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
     s32 port = req->port;
     s32 index = req->file;
     u32 rounded;
-    u32 h;
     PakNoteHandle *cur;
-    u32 image;
 
-    if (req->enabled != 0) {
+    if (req->image_handle != NULL) {
         return;
     }
     ctl = &NAT_AT(paks, port);
-    h = (u32)pp_heap_handle_alloc(NULL, (u32)NAT_AT(ctl->file_bitmap, index) + req->length);
-    req->enabled = (s32)h;
-    image = nat_peek_u32(h);
+    req->image_handle = heap_handle_alloc(NULL, (u32)NAT_AT(ctl->file_bitmap, index) + req->length);
     {
         NatWin tail;
-        u8 *bitmap = nat_win_open(&tail, image + req->length, NAT_AT(ctl->file_bitmap, index));   /* the dirty bitmap follows the image */
+        u8 *bitmap = nat_win_open(&tail, nat_map_n64(req->image_handle->payload) + req->length, NAT_AT(ctl->file_bitmap, index));   /* the dirty bitmap follows the image */
 
         memset(bitmap, 0, NAT_AT(ctl->file_bitmap, index));
         nat_win_close(&tail);
@@ -52,7 +48,7 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
     rounded = (((u32)size + 31u) >> 5) << 5;
     for (;;) {
         NatWin window;
-        u8 *bytes = nat_win_open(&window, nat_peek_u32((u32)req->enabled), rounded);
+        u8 *bytes = nat_win_open(&window, nat_map_n64(req->image_handle->payload), rounded);   /* the payload the handle names now */
         s32 result = pak_file_transfer(ctl, index, PFS_READ, offset, (s32)rounded, bytes);
 
         nat_win_close(&window);

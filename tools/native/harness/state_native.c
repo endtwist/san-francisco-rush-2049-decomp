@@ -18,6 +18,7 @@
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "native/nat_host.h"
+#include "native/nat_heap.h"
 #include "native/nat_queues.h"
 #include "native/nat_bounds.h"
 #include "native/nat_kernel_view.h"
@@ -731,6 +732,94 @@ static void prepare_locks(const u32 *w, u32 n)
     }
 }
 
+/* ---- the heap's handle tables (native/nat_heap.h). In the game the slot arrays exist from heap_init on, so every handle is a pointer to a slot of one and
+ * every record of one pointer made at a handle is that slot (native_ser.c, handle_slot_view). The import of a case makes heap objects only when a function
+ * reaches them, and the global blocks import their pointers before that: a pointer to a handle is then a token. The heap header of the case and its tables
+ * are made first, and the tokens of the global blocks that name a slot are read again as the slot (`dc-objects: heap_handles` of a function that works
+ * on handles). */
+static HandleSlotArray *dc_slot_array(HandleSlotArray *slots)
+{
+    if (slots != NULL && nat_obj_n64(slots) == 0) slots = (HandleSlotArray *)nat_obj_at(NAT_SID_HandleSlotArray, nat_map_n64(slots));   /* a token, or the bytes of a global block over the array */
+    return slots;
+}
+static int dc_in_slot_array(u32 v)
+{
+    Heap *h = nat_heap_default();
+    for (HeapHandleTable *t = NULL; h != NULL;) {
+        HandleSlotArray *slots = t ? t->slots : h->tbl_slots;
+        u32 count = (u32)(t ? t->count : h->tbl_count), base = slots ? nat_obj_n64(slots) : 0;
+        if (base && v >= base && v < base + 4u * count) return 1;
+        t = t ? t->next : h->tbl_next;
+        if (t == NULL || nat_is_token(t)) break;
+    }
+    return 0;
+}
+/* the handle tables of heap h as records, and the owners its block headers imported before them read again as slots (a hand entry that takes a heap
+ * calls it too: tools/native/harness/entries/heap_block_find.c) */
+void dc_heap_tables_make(Heap *h)
+{
+    h->tbl_slots = dc_slot_array(h->tbl_slots);
+    for (HeapHandleTable **t = &h->tbl_next; *t != NULL;) {
+        if (nat_obj_n64(*t) == 0) *t = (HeapHandleTable *)nat_obj_at(NAT_SID_HeapHandleTable, nat_map_n64(*t));
+        (*t)->slots = dc_slot_array((*t)->slots);
+        t = &(*t)->next;
+    }
+    for (Block *b = h->first; b != NULL && !nat_is_token(b); b = b->next) {
+        if (b->owner == NULL || nat_obj_n64(b->owner) != 0) continue;
+        u32 v = nat_map_n64(b->owner);
+        for (HeapHandleTable *t = NULL;;) {
+            HandleSlotArray *slots = t ? t->slots : h->tbl_slots;
+            u32 count = (u32)(t ? t->count : h->tbl_count), base = slots ? nat_obj_n64(slots) : 0;
+            if (base && v >= base && v < base + 4u * count) { b->owner = nat_map_host(v); break; }
+            t = t ? t->next : h->tbl_next;
+            if (t == NULL || nat_is_token(t)) break;
+        }
+    }
+}
+static void dc_heap_handles_prepare(const u32 *w, u32 n)
+{
+    u32 at;
+    Heap *h = NULL;
+    if (entry_word(w, n, NAT_DEFAULT_HEAP_PTR, &at) && at >= 0x80000000u && at < 0x80800000u)   /* the case reads the default heap */
+        h = nat_heap_default();
+    if (h != NULL)
+        dc_heap_tables_make(h);
+    /* a slot the case names without the heap header (the function reads the handle's word, not the tables): the slot is a record of its own */
+    for (unsigned ri = 0; ri < nat_nroots; ri++) {
+        const NatRoot *r = &nat_roots[ri];
+        if (r->sid < 0) continue;
+        const NatStruct *s = &nat_structs[r->sid];
+        const NatMember *m = &nat_members[s->first];
+        for (u32 mi = 0; mi < s->nmem; mi++, m++) {
+            if (m->kind != NAT_PTR || m->fn) continue;
+            for (u32 e = 0; e < r->count; e++)
+                for (u32 k = 0; k < m->count; k++) {
+                    void **slot = (void **)((u8 *)r->ptr + (size_t)e * r->native_stride + m->native_off + (size_t)k * sizeof(void *));
+                    int handle_type = m->target == NAT_SID_HandleSlot || m->target == NAT_SID_GhostHandle || m->target == NAT_SID_GhostDataHandle || m->target == NAT_SID_ProfileData;
+                    if (*slot == NULL || *slot == NAT_PTR_NONE || (!nat_is_token(*slot) && (!handle_type || nat_obj_n64(*slot)))) continue;   /* a handle the import put in a global block is made a slot too */
+                    if (h != NULL && dc_in_slot_array(nat_map_n64(*slot))) *slot = nat_map_host(nat_map_n64(*slot));
+                    else if (m->target == NAT_SID_HandleSlot || m->target == NAT_SID_GhostHandle || m->target == NAT_SID_GhostDataHandle || m->target == NAT_SID_ProfileData)
+                        *slot = nat_obj_at(m->target, nat_map_n64(*slot));   /* the slot records of a handle (nat_ghost.h made them so before) */
+                }
+        }
+    }
+}
+
+/* ---- the ghost slot table (`dc-objects: ghost_slot_base`). car_slot_base points at three slots of the table ghost_slots.slot_table (fe_car_screen sets
+ * it: the table itself, or the venue's three slots with the expansion pak); the functions that walk car_slot_base[0..2] do not read the table's own
+ * pointer, so the import leaves car_slot_base a pointer to the table's bytes (one slot made at it at most). The table is made a record, and
+ * car_slot_base becomes the record's slot at that address. */
+static void dc_ghost_slot_base_prepare(void)
+{
+    u32 table, base;
+    if (ghost_slots.slot_table == NULL || car_slot_base == NULL) return;
+    table = nat_map_n64(ghost_slots.slot_table);
+    base = nat_map_n64(car_slot_base);
+    if (nat_obj_n64(ghost_slots.slot_table) == 0) ghost_slots.slot_table = (GhostSlotTable *)nat_obj_at(NAT_SID_GhostSlotTable, table);
+    if (base >= table && base < table + 4u * 40u && (base - table) % 4u == 0)
+        car_slot_base = &ghost_slots.slot_table->recs[(base - table) / 4u];
+}
+
 void dc_native_prepare(const u32 *w, u32 n, const char *objects)
 {
     u32 *t;
@@ -741,6 +830,8 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     prepare_made();
     pif_prepare(w, n);
     vi_clock_prepare(w, n);
+    if (objects && wanted(objects, "heap_handles", NULL)) dc_heap_handles_prepare(w, n);   /* `dc-objects: heap_handles`: the handle tables first */
+    if (objects && wanted(objects, "ghost_slot_base", NULL)) dc_ghost_slot_base_prepare();
     t = (u32 *)malloc((n ? n : 1) * sizeof *t);
     for (u32 i = 0; i < n; i++) t[i] = w[3 * i] & ~3u;
     qsort(t, n, sizeof *t, cmp_u32);

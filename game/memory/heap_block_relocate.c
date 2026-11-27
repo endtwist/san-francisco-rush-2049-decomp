@@ -9,8 +9,7 @@
  * remainder of 64 bytes or more as a free block, and frees the old block with
  * heap_free. This is the same move heap_compact performs for each block.
  *
- * The owner is the handle slot, written as a word (a slot array is a heap block without a record
- * type). A block without an owner (the original wrote through address 0) is not movable: that
+ * The owner is the handle slot (a HandleSlot of a table's slot array). A block without an owner (the original wrote through address 0) is not movable: that
  * write is left out. The old header of an adjacent block is dropped from the model when the
  * split header overlaps it.
  *
@@ -62,14 +61,14 @@ void pp_heap_block_relocate(void *payload)
         return;
     }
     b->owner = old->owner;
-    if (b->owner != NULL)
-        nat_poke_u32(nat_map_n64(b->owner), nat_map_n64(nat_heap_block_payload(b)));
     b->used = 1;
     b->tag = old->tag;
     b->lock = old->lock;
     size = old->size;
     old->owner = NULL;
     nat_heap_payload_move(nat_heap_block_payload(b), nat_heap_block_payload(old), old->size);
+    if (b->owner != NULL)
+        ((HandleSlot *)b->owner)->payload = nat_heap_block_payload(b);   /* the handle slot names the moved payload (set after the move: the moved bytes hold no record) */
     if (adjacent || b->size - size >= 64) {
         u32 n_at = nat_obj_n64(b) + size + 32;
         Block *n_next = adjacent ? after : b->next;

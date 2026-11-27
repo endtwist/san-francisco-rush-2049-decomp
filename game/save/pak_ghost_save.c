@@ -88,7 +88,7 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
         slot->entry = NULL;
         return 1;
     }
-    for (link = (PakEntrySlot *)ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
+    for (link = ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
         PakEntry *old = entry_of(link);
         PakNote *old_note;
 
@@ -130,7 +130,8 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     note = note_handle->note;
     note->func = PAK_NOTE_FUNC_GHOST_ENTRIES_DROP;
     note->func_arg = PAK_NOTE_FUNC_ARG_GHOST_REF_REPLACE;
-    image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)note->enabled);
+    image = (GhostHandle *)note->image_handle;
+    nat_heap_handle_record(note->image_handle, NAT_SID_GhostHeader);   /* the new note's image read as a ghost block */
     {
         /* the ghost block into the note image: the header members, then the stream behind them */
         GhostHeader *source = ghost_of(entry);
@@ -152,23 +153,10 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     pp_pak_note_image_free(note_handle);
     entry->image = NULL;
     entry->samples = NULL;
-    for (link = (PakEntrySlot *)ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
+    for (link = ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
         if (entry->score < entry_of(link)->score)
             break;
     }
     pp_list_insert_before((NatList *)&ghost_refs_b, slot, link);
     return 1;
 }
-
-PPRet pp_thunk_pak_ghost_save(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    /* the harness state keeps the list head as a plain word of the image: make the chain objects (the entries' data handles are heap objects) */
-    u32 first_b = nat_peek_u32(0x80152028u);
-
-    if (first_b)
-        ghost_refs_b.first = (GhostRefB *)nat_obj_at(NAT_SID_PakEntrySlot, first_b);
-    r.i = (u32)pak_ghost_save((s32)a[0].v.i, (default_car_t *)nat_ptr(a[1].v.i), (PakEntrySlot *)nat_obj_at(NAT_SID_PakEntrySlot, a[2].v.i), (s32)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_ghost_save = { "pak_ghost_save", 0x800CC040u, "iiii", 'i', 32, pp_thunk_pak_ghost_save, 'h' };

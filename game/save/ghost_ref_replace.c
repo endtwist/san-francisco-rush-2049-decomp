@@ -1,48 +1,37 @@
 /*
- * ghost_ref_replace — replaces one id in the ghost lists.
+ * ghost_ref_replace — replaces one pak note in the profile and ghost lists.
  *
- * Searches the first ghost list (ghost_refs_a) for the entry whose id equals `arg0` and overwrites that id with `arg1`. If it is not
- * there, does the same on the second list (ghost_refs_b). Only the first match is changed. A null link inside a list is a fault.
+ * Searches the profile list (ghost_refs_a) for the profile whose slot holds the note `from` and makes it hold `to`. If it is not
+ * there, does the same on the ghost list (ghost_refs_b) with the entries of its slots. Only the first match is changed. A profile
+ * without a slot or a ghost slot without an entry is a fault.
  *
  * ROM: 0x800949D4 (112 bytes)
  */
 #include "native/types.h"
 #include "native/nat.h"
 
-/* Each list is walked two links at a time: a link record points to an entry that holds the id and the link to the next record. */
-void pp_ghost_ref_replace(s32 arg0, s32 arg1)
-{
-    GhostRefA *a;
-    GhostRefB *b;
+void pp_ghost_ref_replace(PakNoteHandle *from, PakNoteHandle *to);
 
-    for (a = ghost_refs_a.first; a != NULL; a = a->next->next) {
-        if (arg0 == a->next->id) {
-            a->next->id = arg1;
+/* Each list is walked two links at a time: a node points to a record that holds the note and the link to the next node. */
+void pp_ghost_ref_replace(PakNoteHandle *from, PakNoteHandle *to)
+{
+    ProfileRef *ref;
+    PakEntrySlot *slot;
+
+    for (ref = ghost_refs_a.first; ref != NULL; ref = ref->slot->link) {
+        if (ref->slot == NULL)
+            pp_fault("listed profile without a slot", 0);
+        if (ref->slot->note == from) {
+            ref->slot->note = to;
             return;
         }
     }
-    for (b = ghost_refs_b.first; b != NULL; b = b->next->next) {
-        if (arg0 == b->next->id) {
-            b->next->id = arg1;
+    for (slot = ghost_refs_b.first; slot != NULL; slot = slot->entry->next) {
+        if (slot->entry == NULL)
+            pp_fault("listed ghost slot without an entry", 0);
+        if (slot->entry->note == from) {
+            slot->entry->note = to;
             return;
         }
     }
 }
-
-PPRet pp_thunk_ghost_ref_replace(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    /* the harness state keeps the list heads as plain words of the image: make the first entry of each list an object so the head points at it */
-    u32 first_a = nat_peek_u32(0x8012E6E0u);
-    u32 first_b = nat_peek_u32(0x80152028u);
-
-    if (first_a) {
-        ghost_refs_a.first = (GhostRefA *)nat_obj_at(NAT_SID_GhostRefA, first_a);
-    }
-    if (first_b) {
-        ghost_refs_b.first = (GhostRefB *)nat_obj_at(NAT_SID_GhostRefB, first_b);
-    }
-    pp_ghost_ref_replace((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ghost_ref_replace = { "ghost_ref_replace", 0x800949D4u, "ii", 'v', 32, pp_thunk_ghost_ref_replace, 'g' };

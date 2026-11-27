@@ -27,7 +27,7 @@ void pak_note_mark_dirty_member(PakNoteHandle *h, const ProfileBlock *block, con
     if (offset > sizeof(ProfileBlock) || size > sizeof(ProfileBlock) - offset) {
         pp_fault("pak_note_mark_dirty_member: range outside the profile block", offset);
     }
-    pak_note_mark_dirty_at(h, nat_peek_u32((u32)h->note->enabled) + offset, size);
+    pak_note_mark_dirty_at(h, nat_map_n64(h->note->image_handle->payload) + offset, size);
 }
 
 /* Marks `size` bytes of the note image from the typed member `range` points at (a member of the data block the image holds). */

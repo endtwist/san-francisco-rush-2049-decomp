@@ -17,11 +17,11 @@ void heap_free(void *payload, s32 tag);   /* memory/heap_free.c */
 /* frees the heap block of a note's image under the heap lock and clears the handle that names it (a note without an image is left as it is) */
 void pak_note_image_drop(PakNote *note)
 {
-    if (note->enabled != 0) {
+    if (note->image_handle != NULL) {
         nat_heap_lock_take();
-        heap_free(nat_map_host((u32)note->enabled), 0);
+        heap_free(note->image_handle, 0);
         nat_heap_lock_give();
-        note->enabled = 0;
+        note->image_handle = NULL;
     }
 }
 
@@ -29,7 +29,7 @@ void pp_pak_note_image_free(PakNoteHandle *h)
 {
     PakNote *s = h->note;
 
-    if (s->enabled != 0) {
+    if (s->image_handle != NULL) {
         pak_note_image_drop(s);
         NAT_AT(NAT_AT(paks, s->port).file_busy, s->file) = 0;
     }

@@ -1,10 +1,10 @@
 /*
- * ghost_entries_drop — drops the ghost entry that belongs to a note id.
+ * ghost_entries_drop — drops the profile or ghost entry that belongs to a pak note.
  *
- * Looks first in the ghost list (ghost_refs_a) for the node whose object has id == `identifier`. If found, every player whose
- * profile is that node loses it, the node's records are released (records_remove_owner) and the node is removed with list_remove.
- * Otherwise the pending list (ghost_refs_b) is searched for an object with that id; that node is removed with list_remove and its
- * object pointer cleared. A node without an object is a fault. This is the completion callback of a pak note (PakNote.func).
+ * Looks first in the profile list (ghost_refs_a) for the profile whose slot holds the note. If found, every player whose profile it
+ * is loses it, the profile's records are released (records_remove_owner) and the profile is removed with list_remove. Otherwise the
+ * ghost list (ghost_refs_b) is searched for an entry with that note; its slot is removed with list_remove and its entry cleared. A
+ * profile without a slot or a ghost slot without an entry is a fault. This is the completion callback of a pak note (PakNote.func).
  *
  * ROM: 0x80094C28 (248 bytes)
  */
@@ -12,64 +12,49 @@
 #include "native/nat_list.h"
 void records_remove_owner(const void *owner);
 
-void pp_ghost_entries_drop(u32 identifier);
+void pp_ghost_entries_drop(PakNoteHandle *note);
 
 NAT_LIST_CHECK(GhostRefHeadA, first, last);
 NAT_LIST_CHECK(GhostRefHeadB, first, last);
 
-/* the object of a node of the first list (it holds the id and the link to the next node) */
-static GhostRefA *object_a(GhostRefA *node)
+/* the slot of a profile of the list (it holds the note and the link to the next profile) */
+static ProfileSlot *profile_slot(const ProfileRef *ref)
 {
-    if (node->next == NULL)
-        pp_fault("ghost node without an object", 0);
-    return node->next;
+    if (ref->slot == NULL)
+        pp_fault("listed profile without a slot", 0);
+    return ref->slot;
 }
 
-static GhostRefB *object_b(GhostRefB *node)
+/* the entry of a slot of the ghost list (it holds the note and the link to the next slot) */
+static PakEntry *ghost_list_entry(const PakEntrySlot *slot)
 {
-    if (node->next == NULL)
-        pp_fault("pending ghost node without an object", 0);
-    return node->next;
+    if (slot->entry == NULL)
+        pp_fault("listed ghost slot without an entry", 0);
+    return slot->entry;
 }
 
-void pp_ghost_entries_drop(u32 identifier)
+void pp_ghost_entries_drop(PakNoteHandle *note)
 {
-    GhostRefA *node;
-    GhostRefB *pending;
+    ProfileRef *ref;
+    PakEntrySlot *slot;
     s32 i;
 
-    for (node = ghost_refs_a.first; node != NULL; node = object_a(node)->next) {
-        if ((u32)object_a(node)->id == identifier) {
+    for (ref = ghost_refs_a.first; ref != NULL; ref = profile_slot(ref)->link) {
+        if (profile_slot(ref)->note == note) {
             for (i = 0; i < num_humans; i++) {
-                if (nat_map_n64(NAT_AT(players, i).profile) == nat_map_n64(node))
+                if ((const void *)NAT_AT(players, i).profile == (const void *)ref)   /* a player's profile is the list's node (boot_players.c car_set) */
                     NAT_AT(players, i).profile = NULL;
             }
-            records_remove_owner(node);
-            pp_list_remove((NatList *)&ghost_refs_a, node);
+            records_remove_owner(ref);
+            pp_list_remove((NatList *)&ghost_refs_a, ref);
             return;
         }
     }
-    for (pending = ghost_refs_b.first; pending != NULL; pending = object_b(pending)->next) {
-        if ((u32)object_b(pending)->id == identifier) {
-            pp_list_remove((NatList *)&ghost_refs_b, pending);
-            pending->next = NULL;
+    for (slot = ghost_refs_b.first; slot != NULL; slot = ghost_list_entry(slot)->next) {
+        if (ghost_list_entry(slot)->note == note) {
+            pp_list_remove((NatList *)&ghost_refs_b, slot);
+            slot->entry = NULL;
             return;
         }
     }
 }
-
-PPRet pp_thunk_ghost_entries_drop(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    /* the harness state keeps the list heads as plain words of the image: make the first node of each list an object, its chain follows */
-    u32 first_a = nat_peek_u32(0x8012E6E0u);
-    u32 first_b = nat_peek_u32(0x80152028u);
-
-    if (first_a)
-        ghost_refs_a.first = (GhostRefA *)nat_obj_at(NAT_SID_GhostRefA, first_a);
-    if (first_b)
-        ghost_refs_b.first = (GhostRefB *)nat_obj_at(NAT_SID_GhostRefB, first_b);
-    pp_ghost_entries_drop(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ghost_entries_drop = { "ghost_entries_drop", 0x80094C28u, "i", 'v', 32, pp_thunk_ghost_entries_drop, 'g' };

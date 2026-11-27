@@ -7,10 +7,9 @@
  * block (GhostHeader: the 88-byte header, the deflated stream behind it) and its `samples` the heap handle slot (GhostDataHandle) of the
  * inflated sample bytes the header's `offset` names.
  *
- * The handle slots and blocks are heap objects: a pointer member of a pool record that names one reaches the native code as the address
- * the image import made of it (a token, or the member of a global block the address falls in), so the accessors below make the object that
- * address names (nat_obj_at, as ghost_record_insert does for the handle it allocates; the object of that type already there is returned) before
- * it is walked. In the end state the pointers are the objects and the accessors are the dereferences.
+ * The handles are slots of the heap's handle tables (nat_heap.h): `image` and `samples` point at them, and the ghost block is the payload of `image`
+ * read as a GhostHeader record (nat_heap_handle_record makes it from the bytes when the slot does not name one: after the pak read of the note or a
+ * move of the block).
  */
 #ifndef NAT_GHOST_H
 #define NAT_GHOST_H
@@ -18,6 +17,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_buf.h"
+#include "native/nat_heap.h"
 
 /* The 88-byte header of a ghost block as the game stores it (big-endian members in N64 order): the file checksum, the copy of a header into a
  * block and the record insert read and write it as bytes; the members are the native header. */
@@ -87,25 +87,19 @@ static inline PakEntry *ghost_entry(const PakEntrySlot *slot)
     return slot->entry;
 }
 
-/* the handle slot of an entry's ghost block, or NULL */
+/* the handle of an entry's ghost block, or NULL */
 static inline GhostHandle *ghost_image(PakEntry *entry)
 {
-    if (entry->image != NULL) {
-        entry->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, nat_map_n64(entry->image));
-    }
     return entry->image;
 }
 
-/* the handle slot of an entry's inflated samples, or NULL */
+/* the handle of an entry's inflated samples, or NULL */
 static inline GhostDataHandle *ghost_samples(PakEntry *entry)
 {
-    if (entry->samples != NULL) {
-        entry->samples = (GhostDataHandle *)nat_obj_at(NAT_SID_GhostDataHandle, nat_map_n64(entry->samples));
-    }
     return entry->samples;
 }
 
-/* the ghost block of an entry; a block that is not there (the original read through address 0) is a fault */
+/* the ghost block of an entry (the handle's payload read as the 88-byte header); a block that is not there (the original read through address 0) is a fault */
 static inline GhostHeader *ghost_header(PakEntry *entry)
 {
     GhostHandle *handle = ghost_image(entry);
@@ -113,7 +107,6 @@ static inline GhostHeader *ghost_header(PakEntry *entry)
     if (handle == NULL || handle->header == NULL) {
         pp_fault("ghost: pak entry without a ghost block", 0);
     }
-    handle->header = (GhostHeader *)nat_obj_at(NAT_SID_GhostHeader, nat_map_n64(handle->header));
-    return handle->header;
+    return (GhostHeader *)nat_heap_handle_record((HandleSlot *)handle, NAT_SID_GhostHeader);
 }
 #endif

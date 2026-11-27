@@ -33,7 +33,7 @@ s32 pp_pak_port_flush(s32 index, s32 mode)
         PakNote *file = node->note;
         PakNoteHandle *next = file->next;
 
-        if (file->enabled != 0 && NAT_AT(port->file_on, file->file) != 0) {
+        if (file->image_handle != NULL && NAT_AT(port->file_on, file->file) != 0) {
             if (!pak_note_flush(node, mode)) {
                 break;
             }

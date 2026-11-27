@@ -18,7 +18,7 @@ u32 pp_heap_alloc_top(Heap *heap, u32 size);
 void heap_free(void *payload, s32 tag);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
 u32 pp_heap_block_size(const void *payload);
-u32 pp_heap_handle_alloc(Heap *heap, u32 size);
+HandleSlot *heap_handle_alloc(Heap *heap, u32 size);
 u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out, s32 level, s32 windowBits, s32 memLevel);
 PakEntrySlot *pp_pak_entry_alloc(void);
 
@@ -67,7 +67,7 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     slot = pp_pak_entry_alloc();
     entry = ghost_entry(slot);
     memset(entry, 0, sizeof *entry);
-    entry->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)pp_heap_handle_alloc(NULL, (u32)packed_len + 88u));
+    entry->image = (GhostHandle *)heap_handle_alloc(NULL, (u32)packed_len + 88u);
     block = ghost_header(entry);
     *block = *arg0;     /* the 88-byte header: every member of GhostHeader */
     block->format = 17;

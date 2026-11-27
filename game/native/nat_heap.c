@@ -41,6 +41,8 @@ static u32 payload_n64(const void *p) { return nat_map_n64(p); }
 
 void *nat_heap_block_payload(const Block *b) { return nat_map_host(block_n64(b) + 32); }
 
+void *nat_heap_block_record(const Block *b, s32 sid, u32 bytes) { return nat_obj_new_bytes(sid, block_n64(b) + 32, bytes); }
+
 Heap *nat_heap_at(u32 heap_n64) { return (Heap *)nat_obj_at(NAT_SID_Heap, heap_n64); }
 u32 nat_heap_n64(const Heap *h) { return nat_obj_n64(h); }
 
@@ -60,22 +62,39 @@ Heap *nat_heap_find(const void *payload)
     return found;
 }
 
-/* heap_block_find @ 0x80095EF4. A handle table is {count, slots, next}: the first is the heap header's own members, a later one is a
- * HeapHandleTable (a 12-byte heap block). A payload inside a table's slot array is a handle: the payload is the word in the slot. */
-Block *nat_heap_block_find(Heap *h, const void *payload, s32 tag)
+void *nat_heap_handle_record(HandleSlot *slot, s32 sid)
 {
-    u32 addr = payload_n64(payload);
+    if (slot->payload != NULL)
+        slot->payload = nat_obj_at(sid, payload_n64(slot->payload));
+    return slot->payload;
+}
+
+/* A payload pointer that points into the slot array of one of the heap's handle tables is a handle: that slot. */
+HandleSlot *nat_heap_handle_of(const Heap *h, const void *payload)
+{
+    const HandleSlot *p = (const HandleSlot *)payload;
     u32 count = (u32)h->tbl_count;
-    void *slots = h->tbl_slots;
-    HeapHandleTable *next = h->tbl_next;
-    while (slots != NULL) {
-        u32 first = payload_n64(slots);
-        if (addr >= first && addr < first + count * 4u) { addr = nat_peek_u32(addr); break; }
-        if (next == NULL) break;
-        count = next->count;
+    HandleSlotArray *slots = h->tbl_slots;
+    const HeapHandleTable *next = h->tbl_next;
+
+    while (slots != NULL && nat_obj_n64(slots) != 0) {  /* a table whose slots are a record (an imported heap whose tables were not made has none) */
+        u32 held = count < sizeof(HandleSlotArray) / sizeof(HandleSlot) ? count : (u32)(sizeof(HandleSlotArray) / sizeof(HandleSlot));   /* the slots the record holds */
+        if (p >= &slots->slot[0] && p < &slots->slot[0] + held)
+            return &slots->slot[p - &slots->slot[0]];
+        if (next == NULL)
+            break;
+        count = (u32)next->count;
         slots = next->slots;
         next = next->next;
     }
+    return NULL;
+}
+
+/* heap_block_find @ 0x80095EF4: the block of that tag that holds the payload; a handle (nat_heap_handle_of) stands for the payload its slot holds. */
+Block *nat_heap_block_find(Heap *h, const void *payload, s32 tag)
+{
+    HandleSlot *handle = nat_heap_handle_of(h, payload);
+    u32 addr = payload_n64(handle != NULL ? handle->payload : payload);
     Block *b = h->first;
     while (b) {
         if (tag != b->tag || addr < block_n64(b) || (b->next && addr >= block_n64(b->next))) b = b->next;
@@ -207,7 +226,7 @@ void nat_heap_free(void *payload, s32 tag)
     Block *block = nat_heap_block_find(heap, payload, tag);
     if (!block) pp_fault("nat_heap_free: no such block", payload_n64(payload));
     nat_heap_block_release(block);
-    if (block->owner) nat_poke_u32(payload_n64(block->owner), 0);
+    if (block->owner) ((HandleSlot *)block->owner)->payload = NULL;   /* the handle slot that held the payload */
     Block *next = block->next;
     if (next && !next->used) {
         block->next = next->next;
@@ -249,9 +268,8 @@ Heap *nat_heap_init(u32 heap_n64, u32 end_n64, u16 count, u16 a)
     h->max_handles = a;
     h->tbl_next = NULL;
     if (count > 0) {
-        void *slots = nat_heap_block_payload(block_alloc(h, (u32)count * 4, NULL, 1));
-        h->tbl_slots = slots;
-        for (u32 i = 0; i < (u32)count; i++) nat_poke_u32(payload_n64(slots) + 4 * i, 0);
+        if (count > sizeof(HandleSlotArray) / sizeof(HandleSlot)) pp_fault("nat_heap_init: more handle slots than a HandleSlotArray holds", count);
+        h->tbl_slots = nat_heap_block_record(block_alloc(h, (u32)count * 4, NULL, 1), NAT_SID_HandleSlotArray, (u32)count * 4);   /* zeroed: every slot free */
     } else {
         h->tbl_slots = NULL;
     }

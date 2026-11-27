@@ -229,9 +229,9 @@ void pp_playgame_state_change(void)
             state = (s32)gstate;
             mirror_a = 0;
         } else if (state & 8) {
-            const GhostRefA *node;
+            ProfileRef *node;
 
-            for (node = ghost_refs_a.first; node != NULL; node = node->next->next)
+            for (node = ghost_refs_a.first; node != NULL; node = node->slot->link)
                 pp_pak_note_image_release((PakImageObj *)(node));
             pp_scene_cleanup_slots();
             player_cleanup_slots();

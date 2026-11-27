@@ -17,6 +17,7 @@
 #include "native/nat_language.h"
 #include "native/nat_str.h"
 #include "native/nat_list.h"
+#include "native/nat_heap.h"
 #include "save/profile_options.h"
 s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
 void pp_lang_update(void);
@@ -39,13 +40,13 @@ ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
     s32 index;
     s32 i;
 
-    for (node = (ProfileRef *)ghost_refs_a.first; node != NULL; node = node->slot->link) {
+    for (node = ghost_refs_a.first; node != NULL; node = node->slot->link) {
         if (node->slot->note == entry)
             return NULL;
     }
     pp_pak_note_load(entry, 0, (u32)entry->note->length);
     note = entry->note;
-    if (note->enabled == 0)
+    if (note->image_handle == NULL)
         return NULL;
     index = (s32)note->port * 16 + (s32)note->file;
     cell = &NAT_AT(ghost_profile_refs, index);
@@ -54,7 +55,8 @@ ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
     record->note = entry;
     note->func = PAK_NOTE_FUNC_GHOST_ENTRIES_DROP;
     note->func_arg = PAK_NOTE_FUNC_ARG_GHOST_REF_REPLACE;
-    record->next = (ProfileData *)nat_obj_at(NAT_SID_ProfileData, (u32)note->enabled);
+    nat_heap_handle_record(note->image_handle, NAT_SID_ProfileBlock);   /* the image read as the profile block */
+    record->next = (ProfileData *)note->image_handle;
     if (pak_note_check_repair(cell, 0) != 0) {
         if (pak_note_check_repair(cell, 1) == 0)
             return NULL;
@@ -75,7 +77,7 @@ ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
         pp_lang_update();
         update_viewport((s32)options.screen_x_offset, (s32)options.screen_y_offset);
     }
-    for (node = (ProfileRef *)ghost_refs_a.first; node != NULL; node = node->slot->link) {
+    for (node = ghost_refs_a.first; node != NULL; node = node->slot->link) {
         if (strcmp((const char *)&node->slot->name[0], (const char *)&record->name[0]) > 0)
             break;
     }
@@ -84,13 +86,3 @@ ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
     pp_pak_note_image_release((PakImageObj *)cell->slot);
     return cell;
 }
-
-PPRet pp_thunk_pak_ghost_entry_add(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    /* the harness state keeps the list head as a plain word of the image: make it the cell it names (the cells and the records are roots) */
-    ghost_refs_a.first = (GhostRefA *)nat_map_host(nat_peek_u32(0x8012E6E0u));
-    r.i = nat_map_n64(pp_pak_ghost_entry_add((PakNoteHandle *)nat_ptr(a[0].v.i)));
-    return r;
-}
-const PPPortInfo pp_info_pak_ghost_entry_add = { "pak_ghost_entry_add", 0x800C7EC8u, "i", 'i', 32, pp_thunk_pak_ghost_entry_add, 'h' };

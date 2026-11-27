@@ -58,7 +58,7 @@ void pp_ghost_record_match(s32 idx)
     }
     NAT_AT(ghost_port_status, idx) = 0;
     if (game_mode == 2) {
-        for (link = (PakEntrySlot *)ghost_refs_b.first; link != NULL; link = entry->next) {
+        for (link = ghost_refs_b.first; link != NULL; link = entry->next) {
             entry = link->entry;
             if (entry == NULL)
                 pp_fault("ghost_record_match: list link without an entry", 0);

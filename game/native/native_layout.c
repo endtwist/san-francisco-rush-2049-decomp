@@ -21165,7 +21165,7 @@ _Static_assert(offsetof(PakNote, image) == 44, "PakNote.image");
 _Static_assert(offsetof(PakNote, ext_name) == 48, "PakNote.ext_name");
 _Static_assert(offsetof(PakNote, length) == 56, "PakNote.length");
 _Static_assert(offsetof(PakNote, pages) == 60, "PakNote.pages");
-_Static_assert(offsetof(PakNote, enabled) == 64, "PakNote.enabled");
+_Static_assert(offsetof(PakNote, image_handle) == 64, "PakNote.image_handle");
 _Static_assert(sizeof(PakNoteHandle) == 8, "PakNoteHandle size");
 _Static_assert(offsetof(PakNoteHandle, note) == 0, "PakNoteHandle.note");
 _Static_assert(sizeof(ResSlot) == 20, "ResSlot size");
@@ -31264,6 +31264,8 @@ _Static_assert(offsetof(scene_misc_state_t, bbox_slot_high_water) == 16, "scene_
 _Static_assert(sizeof(FixedCamRecord) == 16, "FixedCamRecord size");
 _Static_assert(offsetof(FixedCamRecord, flag) == 0, "FixedCamRecord.flag");
 _Static_assert(offsetof(FixedCamRecord, position) == 4, "FixedCamRecord.position");
+_Static_assert(sizeof(HandleSlotArray) == 2048, "HandleSlotArray size");
+_Static_assert(offsetof(HandleSlotArray, slot) == 0, "HandleSlotArray.slot");
 
 const NatMember nat_members[] = {
     { 0, offsetof(rdram_base_t, _pad_0x0), 4, 1, 11, 1, -1, "_pad_0x0", 0 },
@@ -49928,13 +49930,13 @@ const NatMember nat_members[] = {
     { 0, offsetof(GhostRefHeadA, indirect), 1, 1, 1, 1, -1, "indirect", 0 },
     { 1, offsetof(GhostRefHeadA, doubly), 1, 1, 1, 1, -1, "doubly", 0 },
     { 4, offsetof(GhostRefHeadA, count), 1, 4, 4, 4, -1, "count", 0 },
-    { 8, offsetof(GhostRefHeadA, first), 1, 4, 10, 4, 578, "first", 0 },
-    { 12, offsetof(GhostRefHeadA, last), 1, 4, 10, 4, 578, "last", 0 },
+    { 8, offsetof(GhostRefHeadA, first), 1, 4, 10, 4, 585, "first", 0 },
+    { 12, offsetof(GhostRefHeadA, last), 1, 4, 10, 4, 585, "last", 0 },
     { 0, offsetof(GhostRefHeadB, indirect), 1, 1, 1, 1, -1, "indirect", 0 },
     { 1, offsetof(GhostRefHeadB, doubly), 1, 1, 1, 1, -1, "doubly", 0 },
     { 4, offsetof(GhostRefHeadB, count), 1, 4, 4, 4, -1, "count", 0 },
-    { 8, offsetof(GhostRefHeadB, first), 1, 4, 10, 4, 579, "first", 0 },
-    { 12, offsetof(GhostRefHeadB, last), 1, 4, 10, 4, 579, "last", 0 },
+    { 8, offsetof(GhostRefHeadB, first), 1, 4, 10, 4, 577, "first", 0 },
+    { 12, offsetof(GhostRefHeadB, last), 1, 4, 10, 4, 577, "last", 0 },
     { 0, offsetof(ProfileBlock, head), 28, 1, 1, 1, -1, "head", 0 },
     { 28, offsetof(ProfileBlock, opt_sum), 1, 4, 5, 4, -1, "opt_sum", 0 },
     { 32, offsetof(ProfileBlock, opts), 24, 1, 1, 1, -1, "opts", 0 },
@@ -49977,7 +49979,7 @@ const NatMember nat_members[] = {
     { 52, offsetof(PakNote, ext_name), 8, 1, 1, 1, -1, "ext_name", 0 },
     { 64, offsetof(PakNote, length), 1, 4, 5, 4, -1, "length", 0 },
     { 68, offsetof(PakNote, pages), 1, 4, 5, 4, -1, "pages", 0 },
-    { 72, offsetof(PakNote, enabled), 1, 4, 4, 4, -1, "enabled", 0 },
+    { 72, offsetof(PakNote, image_handle), 1, 4, 10, 4, 677, "image_handle", 0 },
     { 0, offsetof(PakNoteHandle, note), 1, 4, 10, 4, 586, "note", 0 },
     { 0, offsetof(ResSlot, f0), 1, 1, 0, 1, -1, "f0", 0 },
     { 1, offsetof(ResSlot, loaded), 1, 1, 0, 1, -1, "loaded", 0 },
@@ -56298,7 +56300,7 @@ const NatMember nat_members[] = {
     { 32, offsetof(GhostRecord, score), 1, 4, 8, 4, -1, "score", 0 },
     { 36, offsetof(GhostRecord, _pad_0x24), 4, 1, 11, 1, -1, "_pad_0x24", 0 },
     { 40, offsetof(GhostRecord, handle), 1, 4, 10, 4, 631, "handle", 0 },
-    { 0, offsetof(GhostSlotTable, recs), 40, 4, 10, 4, 633, "recs", 0 },
+    { 0, offsetof(GhostSlotTable, recs), 40, 4, 10, 4, 576, "recs", 0 },
     { 0, offsetof(PadCalib, x), 1, 1, 0, 1, -1, "x", 0 },
     { 1, offsetof(PadCalib, y), 1, 1, 0, 1, -1, "y", 0 },
     { 0, offsetof(PadRepeatTs, ts), 32, 4, 5, 4, -1, "ts", 0 },
@@ -58510,7 +58512,7 @@ const NatMember nat_members[] = {
     { 0, offsetof(VenueSlot, object), 3, 4, 4, 4, -1, "object", 0 },
     { 134, offsetof(VenueSlot, active), 1, 2, 2, 2, -1, "active", 0 },
     { 0, offsetof(HeapHandleTable, count), 1, 4, 4, 4, -1, "count", 0 },
-    { 4, offsetof(HeapHandleTable, slots), 1, 4, 10, 4, 677, "slots", 0 },
+    { 4, offsetof(HeapHandleTable, slots), 1, 4, 10, 4, -1, "slots", 0 },
     { 8, offsetof(HeapHandleTable, next), 1, 4, 10, 4, 676, "next", 0 },
     { 0, offsetof(HandleSlot, payload), 1, 4, 10, 4, -1, "payload", 0 },
     { 4, offsetof(VenueNode, flags), 1, 1, 1, 1, -1, "flags", 0 },
@@ -59802,9 +59804,10 @@ const NatMember nat_members[] = {
     { 80, offsetof(scene_misc_state_t, bbox_slot_high_water), 1, 4, 4, 4, -1, "bbox_slot_high_water", 0 },
     { 0, offsetof(FixedCamRecord, flag), 1, 1, 0, 1, -1, "flag", 0 },
     { 4, offsetof(FixedCamRecord, position), 3, 4, 8, 4, -1, "position", 0 },
+    { 0, offsetof(HandleSlotArray, slot), 256, 4, 10, 4, -1, "slot", 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 };
-const unsigned nat_nmembers = 28536;
+const unsigned nat_nmembers = 28537;
 const NatStruct nat_structs[] = {
     { "rdram_base_t", 128, sizeof(rdram_base_t), 0, 1, 0, 4 },
     { "video_t", 8, sizeof(video_t), 1, 2, 0, 8 },
@@ -60633,8 +60636,9 @@ const NatStruct nat_structs[] = {
     { "gfx_stunt_map_misc_t", 85, sizeof(gfx_stunt_map_misc_t), 28521, 8, 0, 85 },
     { "scene_misc_state_t", 84, sizeof(scene_misc_state_t), 28529, 5, 0, 84 },
     { "FixedCamRecord", 16, sizeof(FixedCamRecord), 28534, 2, 0, 16 },
+    { "HandleSlotArray", 1024, sizeof(HandleSlotArray), 28536, 1, 0, 1024 },
 };
-const unsigned nat_nstructs = 827;
+const unsigned nat_nstructs = 828;
 #define PTR_ROOT(name, b) { #name, (void *)&name, 0x##b##u, 1, 4, sizeof(void *), -1, 10, 4 }   /* a pointer word that is a root of its own: name, address */
 #define TEXT_ROOT(name, b, c) { #name, (void *)name, 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* a byte (text) array that is a root of its own: name, address, bytes */
 #define RAW(o, b, c) { 0, nat_raw_store + (o), 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* an untyped run: offset in the store, address, bytes */

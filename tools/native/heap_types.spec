@@ -1046,9 +1046,9 @@ struct GhostRefB 8
   next 0 ptr GhostRefB
   id   4 s32
 struct GhostRefHeadA 4
-  first 0 ptr GhostRefA
+  first 0 ptr ProfileRef
 struct GhostRefHeadB 4
-  first 0 ptr GhostRefB
+  first 0 ptr PakEntrySlot
 root ghost_refs_a 0x8012E6E0 GhostRefHeadA 1
 root ghost_refs_b 0x80152028 GhostRefHeadB 1
 #   profile handles (game/save/profile_mode_get.c): a handle variable points at a slot record; the slot's link (+44) gives the slot whose first
@@ -1663,7 +1663,7 @@ struct GhostRecord 44
   raw_36 36 u8[4]
   handle 40 ptr GhostHandle
 struct GhostSlotTable 160
-  recs 0 ptr[40] GhostRecord
+  recs 0 ptr[40] PakEntry
 ptrfield ghost_8012E6F8_t 0 GhostSlotTable   # replaces the trace's heap_800CDEEC_160: the table is 40 record pointers
 # ---- round 2, lane r2-B8 (controller_poll, options_menu_setup, options_menu_anim): tables the state map cut or left without members.
 # ---- round 2, lane r2-B9 (input_init, pad_process): the pad tables the state map cut. Same rows as r2-B8's pad_calib and pad_repeat_ts (B8 adds them for controller_poll).

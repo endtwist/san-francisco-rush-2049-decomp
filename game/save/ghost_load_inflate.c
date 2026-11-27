@@ -9,7 +9,7 @@
  * ROM: 0x800CBE08 (132 bytes)
  */
 #include "native/nat_ghost.h"
-u32 pp_heap_handle_alloc(Heap *heap, u32 size);
+HandleSlot *heap_handle_alloc(Heap *heap, u32 size);
 int32_t nat_inflate_ram(const uint8_t *src, size_t srclen, uint8_t *dst, size_t dstcap);   /* boot/boot_inflate.c */
 
 void pp_ghost_load_inflate(PakEntrySlot *h)
@@ -20,7 +20,7 @@ void pp_ghost_load_inflate(PakEntrySlot *h)
     if (block->offset == NULL) {
         s32 inflated;
 
-        entry->samples = (GhostDataHandle *)nat_obj_at(NAT_SID_GhostDataHandle, (u32)pp_heap_handle_alloc(NULL, block->samples_bytes));
+        entry->samples = (GhostDataHandle *)heap_handle_alloc(NULL, (u32)block->samples_bytes);
         block->offset = entry->samples->samples;
         NatWin window;
         u8 *stream = nat_win_open(&window, nat_map_n64(block) + GHOST_HEADER_BYTES, block->bytes);   /* the deflated stream behind the header: a heap payload */

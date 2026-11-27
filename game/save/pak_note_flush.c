@@ -106,11 +106,3 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
     pp_pak_port_dirty_refresh(port);
     return 1;
 }
-
-PPRet pp_thunk_pak_note_flush(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pak_note_flush(a[0].v.i ? (PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, a[0].v.i) : NULL, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_note_flush = { "pak_note_flush", 0x800A1F18u, "ii", 'i', 32, pp_thunk_pak_note_flush, 'h' };

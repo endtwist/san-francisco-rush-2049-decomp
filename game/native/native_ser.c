@@ -503,6 +503,8 @@ static void *import_ptr(u32 v)
     return p;
 }
 static void *import_ptr_typed(u32 v, s32 target);
+static u32 claim_bytes(s32 sid, u32 phys);
+static void *handle_slot_view(s32 sid, u32 phys);
 /* the host pointer the N64 word of a pointer-like member stands for: a listed callback for a member that holds functions, else an object or a token */
 static void *import_word(const NatMember *m, u32 v, int typed)
 {
@@ -581,8 +583,12 @@ static s32 pool_record_sid(s32 sid)
 static void *import_ptr_typed(u32 v, s32 target)
 {
     if (target >= 0 && v >= 0x80000000u && v < 0x80000000u + RDRAM_MAX && !(v & 3) && g_nobj < 200000) {
-        u32 size = nat_structs[target].heap_size ? nat_structs[target].span : nat_structs[target].n64_size;
         u32 phys = PHYS(v);
+        u32 size = claim_bytes(target, phys);
+        {
+            void *slot = handle_slot_view(target, phys);
+            if (slot) return slot;
+        }
         const NatObj *o = obj_find(phys);
         if (o && PHYS(o->n64) == phys && o->sid == target) return o->host;
         if (o && PHYS(o->n64) == phys && o->sid != target && g_snap) return dorm_view(target, v);   /* another record type stands at the address: this one is a dormant view of it */
@@ -856,6 +862,53 @@ static u8 peek_byte(u32 pa);
 static void mem_read_bytes(u32 phys, u8 *dst, u32 len);          /* live mode: the bytes the game would read (members, runs, residue) */
 static void own_mark(u32 phys, u32 len);
 
+/* ---- heap handle slots. A heap handle table's slots are one record, HandleSlotArray (nat_heap.h); a handle is a pointer to one of its slots. A record of one
+ * pointer at the address of a slot (GhostHandle, ProfileData, ...: what a typed pointer to a handle names) is that slot, not an object of its own: the slot's
+ * payload pointer is the record's member. When the member is typed and the slot holds no object yet, the payload is made as that type (what the import of
+ * a typed member does). A slot array claims at most the payload of the heap block it was allocated in (its record type holds the largest table). */
+static s32 handle_slots_sid(void)
+{
+    static s32 sid = -2;
+    if (sid == -2) {
+        sid = -1;
+        for (u32 i = 0; i < nat_nstructs; i++)
+            if (!strcmp(nat_structs[i].name, "HandleSlotArray")) sid = (s32)i;
+    }
+    return sid;
+}
+static void *import_ptr_typed(u32 v, s32 target);
+static u8 peek_byte(u32 pa);
+static void *handle_slot_view(s32 sid, u32 phys)
+{
+    s32 arr = handle_slots_sid();
+    const NatStruct *st = &nat_structs[sid];
+    if (arr < 0 || sid == arr || st->n64_size != 4 || st->nmem != 1) return NULL;
+    const NatMember *m = &nat_members[st->first];
+    if (m->kind != NAT_PTR || m->n64_off != 0 || m->fn) return NULL;
+    const NatObj *o = obj_find(phys);
+    if (!o || o->sid != arr || ((phys - PHYS(o->n64)) & 3u)) return NULL;
+    void **slot = (void **)((u8 *)o->host + (size_t)((phys - PHYS(o->n64)) / 4u) * sizeof(void *));
+    if (m->target >= 0 && *slot && *slot != NAT_PTR_NONE && !nat_obj_n64(*slot)) {
+        void *q = import_ptr_typed(nat_map_n64(*slot), m->target);
+        if (q && !nat_is_token(q)) *slot = q;
+    }
+    return slot;
+}
+/* the bytes a record of type `sid` at `phys` claims: its span, for a slot array at most the payload of the heap block in front of it */
+static u32 claim_bytes(s32 sid, u32 phys)
+{
+    const NatStruct *st = &nat_structs[sid];
+    u32 size = st->heap_size ? st->span : st->n64_size;
+    if (sid == handle_slots_sid() && phys >= 32) {
+        u8 h[16];
+        for (u32 i = 0; i < 16; i++) h[i] = peek_byte(phys - 32 + i);              /* the Block header (magic, next, prev, size) as the state holds it */
+        if (be32(h) != 0xFEDCBA98u && g_snap && phys + 16 <= RDRAM_MAX)
+            memcpy(h, g_snap + phys - 32, 16);                                      /* an import: the header's object is made but not read yet, the image has it */
+        if (be32(h) == 0xFEDCBA98u && be32(h + 12) < size) size = be32(h + 12);
+    }
+    return size;
+}
+
 static void *obj_create(s32 sid, u32 n64, int *fresh)
 {
     init_tables();
@@ -866,6 +919,10 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
     if (pool_record_sid(sid) != sid) {          /* a Target or AnimObj at a pool element: the root's record */
         void *e = root_elem_at(pool_record_sid(sid), phys);
         if (e) return e;
+    }
+    {
+        void *slot = handle_slot_view(sid, phys);
+        if (slot) return slot;
     }
     const NatObj *old = obj_find(phys);
     if (old && PHYS(old->n64) == phys && old->sid == sid) return old->host;
@@ -893,7 +950,7 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
         fprintf(stderr, "nat_obj_at: want %s (%u bytes) at 0x%08X; live object %s at 0x%08X, %u bytes\n", nat_structs[sid].name, st->heap_size ? st->span : st->n64_size, n64, nat_structs[old->sid].name, old->n64, old->size);
         pp_fault("nat_obj_at: overlaps a live object", n64);
     }
-    u32 size = st->heap_size ? st->span : st->n64_size;      /* a record of a heap block claims the bytes its members map, not the block */
+    u32 size = claim_bytes(sid, phys);                        /* a record of a heap block claims the bytes its members map, not the block */
     u32 full = size;
     if (phys + size > RDRAM_MAX) pp_fault("nat_obj_at: object runs past RDRAM", n64);
     if (g_live || g_snap) {   /* an object that starts inside the new span keeps its bytes: the new claim ends there (also for the harness import: objects never overlap) */
@@ -927,7 +984,7 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
             memmove(&g_obj[lo + 1], &g_obj[lo], (size_t)(pos - lo) * sizeof(NatObj));
             pos = lo;
         }
-        g_obj[pos].n64 = n64; g_obj[pos].size = size; g_obj[pos].sid = sid; g_obj[pos].host = host; g_obj[pos].bytes = 0;
+        g_obj[pos].n64 = n64; g_obj[pos].size = size; g_obj[pos].sid = sid; g_obj[pos].host = host; g_obj[pos].bytes = (sid == handle_slots_sid() && full < st->n64_size) ? full : 0;   /* a slot array holds the slots of its block */
         g_nobj++;
         if (!again) host_index_add(host, n64);
         own_mark(phys, size);

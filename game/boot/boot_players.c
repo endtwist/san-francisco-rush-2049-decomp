@@ -138,8 +138,8 @@ static ProfileRef *profile_prev(const ProfileRef *n) { return n->slot->left; }
 static ProfileRef *profile_step(const ProfileRef *n, int back) { return back ? profile_prev(n) : profile_next(n); }
 /* the pad of a profile: the port of its pak note */
 static u8 profile_pad(const ProfileRef *n) { return n->slot->note->note->port; }
-static ProfileRef *list_first(void) { return (ProfileRef *)ghost_refs_a.first; }
-static ProfileRef *list_last(void) { return (ProfileRef *)ghost_refs_a.last; }
+static ProfileRef *list_first(void) { return ghost_refs_a.first; }
+static ProfileRef *list_last(void) { return ghost_refs_a.last; }
 static ProfileRef *default_profile(s32 p) { return (ProfileRef *)&NAT_AT(default_car, p); }
 static ProfileRef *car_of(s32 p) { return (ProfileRef *)NAT_AT(players, p).profile; }
 static void car_set(s32 p, ProfileRef *car) { NAT_AT(players, p).profile = (default_car_t *)car; }

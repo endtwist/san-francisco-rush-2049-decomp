@@ -14,7 +14,7 @@
 #define HEAP_POISON_WORD 0x7FFF0BADu
 
 void pp_heap_poison(u32 *words, u32 size);
-void heap_poison_range(void *bytes, u32 size);
+void heap_poison_range(u32 at, u32 size);
 
 /* Fills the first size / 4 words of a freed block with the poison pattern 0x7FFF0BAD. */
 void pp_heap_poison(u32 *words, u32 size)
@@ -24,11 +24,12 @@ void pp_heap_poison(u32 *words, u32 size)
         words[i] = HEAP_POISON_WORD;
 }
 
-/* heap_poison on the freed bytes at `bytes`: the first size / 4 words of the state there take the pattern. */
-void heap_poison_range(void *bytes, u32 size)
+/* heap_poison on the freed bytes of a block, from heap address `at` (the heap's place of a payload or an absorbed header, as heap_free knows it from the
+ * block): the first size / 4 words of the state there take the pattern. The bytes hold no record any more (heap_free released them), but a global block
+ * of the model can lie over a heap block, so the words are written as the state holds them. */
+void heap_poison_range(u32 at, u32 size)
 {
-    u32 first = nat_map_n64(bytes);
     u32 i;
     for (i = 0; i < (size >> 2); i++)
-        nat_poke_u32(first + 4 * i, HEAP_POISON_WORD);
+        nat_poke_u32(at + 4 * i, HEAP_POISON_WORD);
 }
