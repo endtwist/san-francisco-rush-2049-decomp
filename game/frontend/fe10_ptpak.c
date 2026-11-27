@@ -476,7 +476,7 @@ void fe_pak_draw_notes(void)
     pp_text_strcat(text, fe_pak_page.free_pages == 1 ? lang_str(0x154) : lang_str(0x158));
     pp_text_strcat(text, fe_pak_page.free_pages == 1 ? lang_str(0x16C) : lang_str(0x170));
     cprint(text, 0xA0, 0xB6);
-    /* the ghost line is formatted with the libc sprintf (0x80004990), not text_sprintf */
+    /* the ghost line is formatted with the libc sprintf, not text_sprintf */
     nat_sprintf((char *)text, "1%s %s %d%s%s", (const char *)lang_str(0x160), (const char *)lang_str(0x168), (int)ghost_entry_pages, (const char *)lang_str(0x158),
                 (const char *)lang_str(0x26C));
     cprint(text, 0xA0, 0xC0);
