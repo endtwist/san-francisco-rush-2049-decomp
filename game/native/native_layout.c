@@ -29840,7 +29840,7 @@ _Static_assert(offsetof(TexAnimRow, kind) == 13, "TexAnimRow.kind");
 _Static_assert(offsetof(TexAnimRow, ticks) == 14, "TexAnimRow.ticks");
 _Static_assert(offsetof(TexAnimRow, time) == 16, "TexAnimRow.time");
 _Static_assert(offsetof(TexAnimRow, data) == 24, "TexAnimRow.data");
-_Static_assert(sizeof(TexItem) == 24, "TexItem size");
+_Static_assert(sizeof(TexItem) == 32, "TexItem size");
 _Static_assert(offsetof(TexItem, name) == 0, "TexItem.name");
 _Static_assert(offsetof(TexItem, resource) == 8, "TexItem.resource");
 _Static_assert(offsetof(TexItem, output) == 16, "TexItem.output");
@@ -58554,7 +58554,7 @@ const NatMember nat_members[] = {
     { 16, offsetof(TexAnimRow, data), 1, 4, 10, 4, -1, "data", 0 },
     { 0, offsetof(TexItem, name), 1, 4, 10, 4, -1, "name", 0 },
     { 4, offsetof(TexItem, resource), 1, 4, 10, 4, 829, "resource", 0 },
-    { 8, offsetof(TexItem, output), 1, 4, 10, 4, -1, "output", 0 },
+    { 8, offsetof(TexItem, output), 1, 4, 5, 4, -1, "output", 0 },
     { 0, offsetof(TexSequence, count), 1, 2, 2, 2, -1, "count", 0 },
     { 2, offsetof(TexSequence, maximum), 1, 2, 2, 2, -1, "maximum", 0 },
     { 4, offsetof(TexSequence, direction), 1, 2, 2, 2, -1, "direction", 0 },
@@ -64389,5 +64389,3 @@ void overlay_b_bss_clear(void)
     memset(&fx_nodes, 0, sizeof fx_nodes);
 }
 
-/* TexItem.output of a display-list texture with no image command (nat.h TEX_OUTPUT_NO_IMAGE) */
-const u8 tex_output_no_image;

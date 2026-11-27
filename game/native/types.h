@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include <stddef.h>
 #include "native/nat_index_union.h"
+#include "native/nat_tex_frame.h"
 #include "native/loaders/nl_objs.h"   /* NlPalette: palette records of the state (TrackLight, CarModelSlot) */
 
 typedef struct rdram_base_t rdram_base_t;
@@ -8024,11 +8025,11 @@ struct TexAnimRow {
     const void *data;
 };
 
-/* TexItem: 24 bytes native, 12 bytes N64 */
+/* TexItem: 32 bytes native, 12 bytes N64 */
 struct TexItem {
     u8 *name;
     NlTexture *resource;   /* the texture entry the item names: a record of its bank (TextureBank.first), whose image pointer tex_anim_update sets */
-    const void *output;
+    TexFrame output;   /* the frame the item shows: its texture's image (flipbook-image texture) or its display list's set-image word (nat_tex_frame.h) */
 };
 
 /* TexSequence: 24 bytes native, 20 bytes N64 */

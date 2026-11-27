@@ -29172,7 +29172,7 @@ member	TexAnimRow	time	0xC	16	4	1	4	be	f32			heap_types.spec	20
 member	TexAnimRow	data	0x10	24	4	1	4	be	ptr			heap_types.spec	20
 member	TexItem	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	TexItem	resource	0x4	8	4	1	4	be	ptr	NlTexture		heap_types.spec	20
-member	TexItem	output	0x8	16	4	1	4	be	ptr			heap_types.spec	20
+member	TexItem	output	0x8	16	4	1	4	be	u32			heap_types.spec	20
 member	TexSequence	count	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	TexSequence	maximum	0x2	2	2	1	2	be	s16			heap_types.spec	20
 member	TexSequence	direction	0x4	4	2	1	2	be	s16			heap_types.spec	20

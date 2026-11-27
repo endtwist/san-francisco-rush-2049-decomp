@@ -2826,7 +2826,7 @@ struct TexAnimRow 20
   ticks 10 s16
   time 12 f32
   data 16 u32
-struct TexItem 12
+struct TexItem 12 | native=32
   name     0 ptr u8
   resource 4 u32
   output   8 u32
@@ -5090,7 +5090,7 @@ memberattr ResSlot w10 | name=fixup_data | ptr=
 memberattr SampleCacheLine buffer | ptr=u8
 memberattr TexAnimRow data | ptr=const:
 memberattr TexItem resource | ptr=NlTexture ;;   /* the texture entry the item names: a record of its bank (TextureBank.first), whose image pointer tex_anim_update sets */
-memberattr TexItem output | ptr=const:
+memberattr TexItem output | ctype=TexFrame ;;   /* the frame the item shows: its texture's image (flipbook-image texture) or its display list's set-image word (nat_tex_frame.h) */
 memberattr ai_buffers_t ptr | ptr=s16
 memberattr audio_and_road_data_t audio_resources | ptr=const:u8
 memberattr fx_group_table_t descriptors | ptr=u8
@@ -5306,6 +5306,7 @@ rawdrop 0x802142E0 0x80215AF8
 rawgap 0x8017A640 28
 #   presentation of types.h: the headers the model's types come from, the C types the members name, comments of the lanes
 hinclude "native/nat_index_union.h"
+hinclude "native/nat_tex_frame.h"
 hinclude "native/loaders/nl_objs.h" ;;   /* NlPalette: palette records of the state (TrackLight, CarModelSlot) */
 htypedef struct FrameDl FrameDl; ;;   /* a frame block of the 3D display list (native/nat_gfx3d.h) */
 htypedef struct GuMtx GuMtx; ;;       /* a fixed-point matrix (native/gu_types.h) */
@@ -5316,12 +5317,10 @@ memberattr SeqData option_word | padname=optional08
 rgroup byte_roots after pak_entries | roots=debug_spawn_entries,venue_static_lists,random_names_chars,hint_texts_chars,race_hud_blits_chars,tex_anim_row_names,tex_anim_row_names_2,tex_anim_row_names_3,track_name_strings_chars,stunt_hud_blits_chars,battle_hud_blits_chars,row_names_chars,records_row_names_chars,after_title_blits_chars ;;/* strings and byte tables of the data sections that pointer words of the sections name (byte roots, nat_data_section.c resolves a word into them) */
 text h after extern s16 language_id; ;;extern CarModelSlot car_model_slots[52];
 cinclude <string.h>
-#   native_layout.c: the overlays' bss clears (overlay loader) and the image-less display-list texture marker
+#   native_layout.c: the overlays' bss clears (overlay loader)
 bssclear overlay_a_bss_clear 0x803B9A50 0x803BAE20 ;;/* overlay A (frontend): the bss of the overlay, [0x803B9A50, 0x803BAE20): every root and untyped run of the model inside it zeroed, as the overlay loader's bss clear does */
 bssclear overlay_b_bss_clear 0x80394F70 0x8039B440 ;;/* overlay B (race): the bss of the overlay, [0x80394F70, 0x8039B440): every root and untyped run of the model inside it zeroed, as the overlay loader's bss clear does */
 ctail
-ctail ;;/* TexItem.output of a display-list texture with no image command (nat.h TEX_OUTPUT_NO_IMAGE) */
-ctail ;;const u8 tex_output_no_image;
 #   native_model.md: the note of lane S2B-M on the raw runs that left the model
 mdtext
 mdtext ;;## Untyped runs no native code reads (lane S2B-M)

@@ -158,12 +158,6 @@ static inline void nat_arena_remove(const u8 *bytes) { if (nat_ser_hooks) nat_se
 static inline void nat_records_end_range(u32 n64, u32 len) { if (nat_ser_hooks) nat_ser_hooks->range_end(n64, len); }
 static inline int nat_state_from_image(void) { return nat_ser_hooks && nat_ser_hooks->state_from_image && nat_ser_hooks->state_from_image(); }
 
-/* TexItem.output of a display-list texture whose list has no image command: the original stores the word 0xDF there (tex_dl_image_get);
- * natively the output is this object's address, and the serializer writes 0xDF for it */
-extern const u8 tex_output_no_image;
-#define TEX_OUTPUT_NO_IMAGE ((const void *)&tex_output_no_image)
-#define TEX_OUTPUT_NO_IMAGE_WORD 0xDFu
-
 /* ---- overlay bss (native_layout.c, generated): zero every root and untyped run of the model in the bss of an overlay, as its loader's clear does */
 void overlay_a_bss_clear(void);   /* the frontend overlay's bss */
 void overlay_b_bss_clear(void);   /* the race overlay's bss */

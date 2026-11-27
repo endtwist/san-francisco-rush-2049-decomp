@@ -372,8 +372,8 @@ u32 nat_map_n64(const void *p)
 }
 
 /* ------------------------------------------------------------------------------------------------- members whose word is no plain pointer or scalar */
-/* Three members hold a native pointer where the original's word is no address of model state:
- *   TexItem.output             the original stores 0xDF for a display-list texture with no image command (TEX_OUTPUT_NO_IMAGE, nat.h)
+/* Three members hold a native value where the original's word is no address of model state:
+ *   TexItem.output             a TexFrame (nat_tex_frame.h): the image pointer of a flipbook-image texture, or the display-list word
  *   gViewportOffsetXExtra[3]   word1 is the mode in force (.mode, an OSViMode of nat_vi.custom[]); the original's word is the address of its buffer,
  *                              VI_CUSTOM_WORD + VI_MODE_STRIDE * index. A word that names neither buffer is nat_vi.foreign, and exports as that word
  *   Blit.user_word             a timer, or the box of the first blit of a UiBox (.box): a word in RDRAM is the box, any other the timer
@@ -478,7 +478,6 @@ void *nat_ser_import_word(const NatMember *m, u32 v, int typed)
         void *p = o != NULL && o->sid == m->target ? nat_ser_import_ptr_typed(v, m->target) : NULL;   /* only a record the state already holds */
         return p != NULL && !nat_is_token(p) ? p : (void *)(uintptr_t)v;
     }
-    if (m && m == g_m_tex_output && v == TEX_OUTPUT_NO_IMAGE_WORD) return (void *)TEX_OUTPUT_NO_IMAGE;
     if (m && (m->fn & NAT_MEMBER_FN) && v) {
         NatAnyFn f = nat_callback_of(v);
         if (f) { void *p; memcpy(&p, &f, sizeof p); return p; }
@@ -497,7 +496,6 @@ u32 nat_ser_export_word(const NatMember *m, const void *p)
         memcpy(&value, &p, sizeof value);                   /* the u32 member of the union */
         return value;
     }
-    if (p == TEX_OUTPUT_NO_IMAGE) return TEX_OUTPUT_NO_IMAGE_WORD;
     if (m && (m->fn & NAT_MEMBER_FN) && p) {
         NatAnyFn f;
         memcpy(&f, &p, sizeof f);
@@ -847,6 +845,23 @@ static int ptr_into_heap(const NatMember *m, u32 v)
     return a != NULL && a->owner != NULL && nat_heap_is_place(a->bytes + (PHYS(v) - PHYS(a->n64)));
 }
 
+/* TexItem.output (nat_tex_frame.h): the word is .word when it is set, else the image's address; a frame imported from a word
+ * gets both (the place a KSEG0 word names, and the word) */
+static void tex_frame_in(u32 v, u8 *host)
+{
+    TexFrame f;
+    memset(&f, 0, sizeof f);
+    f.word = v;
+    f.image = v >= 0x80000000u && v < 0x80000000u + RDRAM_MAX ? (const u8 *)import_ptr(v) : NULL;
+    memcpy(host, &f, sizeof f);
+}
+static u32 tex_frame_out(const u8 *host)
+{
+    TexFrame f;
+    memcpy(&f, host, sizeof f);
+    return f.word != 0 || f.image == NULL ? f.word : nat_ser_export_word(NULL, f.image);
+}
+
 static void imp_struct(s32 sid, const u8 *img_elem, u8 *host_elem, u32 elem_phys, int is_obj)
 {
     const NatStruct *st = &nat_structs[sid];
@@ -863,6 +878,8 @@ static void imp_struct(s32 sid, const u8 *img_elem, u8 *host_elem, u32 elem_phys
                 void *p = nat_ser_import_word(m, be32(s), is_obj || ptr_into_heap(m, be32(s)));
                 memcpy(d + (size_t)k * sizeof(void *), &p, sizeof p);
             }
+        } else if (cnt && m == g_m_tex_output) {
+            tex_frame_in(be32(s), d);
         } else if (cnt && word_codec(m, elem_phys + m->n64_off)) {
             codec_import(word_codec(m, elem_phys + m->n64_off), be32(s), d, is_obj);
         } else {
@@ -889,6 +906,8 @@ static void exp_struct(s32 sid, u8 *img_elem, const u8 *host_elem, u32 elem_phys
                 memcpy(&p, s + (size_t)k * sizeof(void *), sizeof p);
                 pb32(d, nat_ser_export_word(m, p));
             }
+        } else if (cnt && m == g_m_tex_output) {
+            pb32(d, tex_frame_out(s));
         } else if (cnt && word_codec(m, elem_phys + m->n64_off)) {
             pb32(d, codec_export(word_codec(m, elem_phys + m->n64_off), s));
         } else {
