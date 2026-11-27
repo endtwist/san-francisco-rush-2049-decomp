@@ -1,7 +1,7 @@
 /*
  * pak_system_init — initialises the Controller Pak system.
  *
- * Stores `mode` as the error callback the pak code calls (a ROM code id until that callee is converted). Sets up the free list and
+ * Stores `error_callback` as the error callback the pak code calls (pak_error_box_show). Sets up the free list and
  * fills it with the 64 note handles of pak_note_handles, each bound to its record of pak_notes. For each of the four ports it
  * initialises the note list, clears the faulted flag and calls pak_state_reset. It then creates and starts the pak thread (entry
  * rumble_thread_main, priority 6), sets pak.active and runs pak_insert_poll once.
@@ -14,16 +14,16 @@ void pp_pak_state_reset(u8 port);
 void rumble_thread_main(void *arg);   /* save/rumble_thread_main.c */
 void pp_pak_insert_poll(void);        /* save/pak_insert_poll.c */
 
-void pp_pak_system_init(s32 mode);
+void pp_pak_system_init(PakErrorFn error_callback);
 
 NAT_LIST_CHECK(pak_note_free_list_t, head, tail);
 
-void pp_pak_system_init(s32 mode)
+void pp_pak_system_init(PakErrorFn error_callback)
 {
     s32 i;
     s32 port;
 
-    pak_error_hook.error_callback = (u32)mode;
+    pak_error_hook.error_callback = error_callback;
     pak_note_free_list.indirect = 1;
     pak_note_free_list.doubly = 1;
     pak_note_free_list.count = 0;
