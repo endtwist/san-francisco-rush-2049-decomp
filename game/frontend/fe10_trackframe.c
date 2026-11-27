@@ -110,12 +110,6 @@ static Blit *new_blit_named(const u8 *name, s32 x, s32 y)
     return pp_NewBlit(name, x, y);
 }
 
-/* a blit named by a word of the venue owner table (track_venue_blit_owner: the address words of the names) */
-static Blit *new_blit(u32 owner, s32 x, s32 y)
-{
-    return new_blit_named((const u8 *)nat_map_host(owner), x, y);
-}
-
 static void update_blit(Blit *b)
 {
     pp_UpdateBlit(b);
@@ -266,7 +260,7 @@ void fe_track_venue_load(void)
     fe_track_snd_stop();
     v = track_index;
     if (v >= 0 && v < 0x13) {
-        Blit *sound = new_blit(NAT_AT(track_venue_blit_owner, v), 0xB0, 0x20);
+        Blit *sound = new_blit_named(NAT_AT(track_venue_blit_owner, v), 0xB0, 0x20)   /* the venue's image name */;
         u16 slot;
 
         fe_ovl.track_select_venue_sound = sound;
