@@ -41,11 +41,11 @@ while IFS='|' read -r name file sub; do
     fi
     O="$D/objects"
     if ! $CC $CFLAGS -o "$D/oracle" "$O/test_oracle.c" "$O/anim_path.c" "$O/objmath.c" "$O/texanim.c" \
-            "$O/test/mipsi.c" "$D/core/core.c" -lm 2>"$D/build.log"; then
+            "$O/test/mipsi.c" "$D/core/core.c" "$D/core/test/rdram_mirror.c" -lm 2>"$D/build.log"; then
         printf "%-28s %-8s\n" "$name" "NOBUILD"; bad=$((bad + 1)); continue
     fi
     "$D/oracle" "$FULL" "$SEQ" "$FUZZ" >"$D/oracle.log" 2>&1; orc=$?
-    $CC $CFLAGS -o "$D/ttex" "$O/test_texanim.c" "$O/texanim.c" "$D/core/core.c" -lm 2>/dev/null
+    $CC $CFLAGS -o "$D/ttex" "$O/test_texanim.c" "$O/texanim.c" "$D/core/core.c" "$D/core/test/rdram_mirror.c" -lm 2>/dev/null
     e1=0
     "$D/ttex" "$TSEQ" "$TST" >/dev/null 2>&1; e2=$?
     emu="survives"; { [ $e1 -ne 0 ] || [ $e2 -ne 0 ]; } && emu="killed"

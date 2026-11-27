@@ -19,7 +19,7 @@ CC=${CC:-cc}
 BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/unlocks
 mkdir -p "$BUILD"
 CFLAGS="-std=c11 -O1 -Wall -Wextra -Wno-missing-field-initializers -ffp-contract=off -fno-strict-aliasing"
-SRC="$HERE/test/unlocks.c $HERE/test/cheats.c $HERE/../core/core.c $HERE/../core/os_shim.c $HERE/../core/pi_map.c"
+SRC="$HERE/test/unlocks.c $HERE/test/cheats.c $HERE/../core/core.c $HERE/../core/test/rdram_mirror.c $HERE/../core/os_shim.c $HERE/../core/pi_map.c"
 $CC $CFLAGS -o "$BUILD/oracle" "$HERE/test/oracle.c" "$HERE/test/mipsi.c" $SRC -lz -lm
 $CC $CFLAGS -o "$BUILD/replay" "$HERE/test/replay.c" $SRC -lz -lm
 [ "$BUILD_ONLY" = 1 ] && { echo "PASS unlocks (build only)"; exit 0; }
