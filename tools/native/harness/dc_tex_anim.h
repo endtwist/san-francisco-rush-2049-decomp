@@ -52,15 +52,19 @@ static inline u8 *dc_name_view(u8 *name)
     return (u8 *)nat_bytes_view(nat_map_n64(name), 48);
 }
 
+/* the rows and sequences are records of the global tables the track's entry names (tex_anim_rows, the flipbook sequences): the entry's pointer is the
+ * first record, the next ones follow it; a pointer the import left as a token (no global block holds the address) gets the records made there */
 static inline void dc_tex_anim_names_view(void)
 {
-    u32 first_row, first_seq, k;
+    TexAnimRow *rows;
+    TexSequence *seqs;
+    u32 k;
 
     if (track_index < 0 || track_index >= 38)
         return;
-    first_row = tex_anim_table[track_index].row;
-    for (k = 0; first_row != 0 && k < 256; k++) {
-        TexAnimRow *row = (TexAnimRow *)nat_obj_at(NAT_SID_TexAnimRow, first_row + k * 20u);
+    rows = tex_anim_table[track_index].row;
+    for (k = 0; rows != NULL && rows != NAT_PTR_NONE && k < 256; k++) {
+        TexAnimRow *row = nat_is_token(rows) ? (TexAnimRow *)nat_obj_at(NAT_SID_TexAnimRow, nat_map_n64(rows) + k * 20u) : &rows[k];
 
         if (row->name == NULL)
             break;
@@ -68,9 +72,9 @@ static inline void dc_tex_anim_names_view(void)
     }
     if (no_hud || track_index >= 315)
         return;
-    first_seq = tex_flipbook_table[track_index].sequence;
-    for (k = 0; first_seq != 0 && k < 64; k++) {
-        TexSequence *seq = (TexSequence *)nat_obj_at(NAT_SID_TexSequence, first_seq + k * 20u);
+    seqs = tex_flipbook_table[track_index].sequence;
+    for (k = 0; seqs != NULL && seqs != NAT_PTR_NONE && k < 64; k++) {
+        TexSequence *seq = nat_is_token(seqs) ? (TexSequence *)nat_obj_at(NAT_SID_TexSequence, nat_map_n64(seqs) + k * 20u) : &seqs[k];
         s32 i;
 
         if (seq->count == 0)

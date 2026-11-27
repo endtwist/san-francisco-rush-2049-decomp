@@ -114,6 +114,19 @@ static void ser_arena_remove(const u8 *bytes)
         if (g_arenas[i].bytes == bytes) { g_arenas[i] = g_arenas[--g_narenas]; return; }
 }
 
+/* An untyped run of the layout (RAW: bytes of nat_raw_store, no record type) that lies in a heap arena yields its bytes to the arena: the run stands for
+ * bytes the generator saw at an address of the heap region (the default heap's header and first blocks at 0x8017A640), which the arena holds as the heap
+ * the game made there. The address map, the homes of a callee's bytes and the export take those bytes from the arena. */
+static int raw_run(const NatRoot *r) { return r->sid < 0 && (const u8 *)r->ptr >= nat_raw_store && (const u8 *)r->ptr < nat_raw_store + sizeof nat_raw_store; }
+static int raw_in_arena(const NatRoot *r, u32 phys) { return g_narenas && raw_run(r) && arena_of_n64(phys) != NULL; }
+static int raw_run_meets_arena(const NatRoot *r, u32 lo, u32 len)
+{
+    if (!g_narenas || !raw_run(r)) return 0;
+    for (u32 i = 0; i < g_narenas; i++)
+        if (lo < PHYS(g_arenas[i].n64) + g_arenas[i].size && PHYS(g_arenas[i].n64) < lo + len) return 1;
+    return 0;
+}
+
 static const NatObj *obj_find(u32 phys);
 /* an object (a record of a heap block) overlaps [phys, phys + len): objects never overlap each other, so the first one that ends after phys is the
  * only candidate */
@@ -241,7 +254,7 @@ void *nat_map_host(u32 n64)
             if (PHYS(nat_roots_end_prefix[i]) <= phys) break;
             if (phys < PHYS(nat_roots_end(i))) {
                 const void *p = resolve_in_root(i, phys);
-                if (p && !(ANY_CLAIM && claimed(phys, 1))) return (void *)p;
+                if (p && !(ANY_CLAIM && claimed(phys, 1)) && !raw_in_arena(&nat_roots[i], phys)) return (void *)p;
             }
         }
     }
@@ -753,9 +766,11 @@ void nat_export(u8 *rdram)
         u32 base = PHYS(r->n64_base);
         if (r->sid < 0) {
             int some_claimed = n && ANY_CLAIM && claimed(base, (n - 1) * r->n64_stride + r->width);   /* else no element is: one test for the root */
+            int in_arena = n && raw_run_meets_arena(r, base, (n - 1) * r->n64_stride + r->width);
             for (u32 e = 0; e < n; e++) {
                 u32 p = base + e * r->n64_stride;
                 if (some_claimed && claimed(p, r->width)) continue;
+                if (in_arena && arena_of_n64(p)) continue;
                 u8 *d = rdram + p;
                 const u8 *s = (const u8 *)r->ptr + (size_t)e * r->native_stride;
                 if (r->kind == NAT_PTR) {
@@ -1316,6 +1331,8 @@ void nat_records_flush(u32 n64, u32 len, u8 *bytes, u32 base, u32 size) { record
 void nat_records_reload(u32 n64, u32 len, u8 *bytes, u32 base, u32 size) { records_sync(n64, len, bytes, base, size, 0); }
 
 /* the words of the roots that lie over [n64, n64 + len) read `word` (heap_free's poison over a payload whose bytes are statics of the model) */
+static int root_home(u32 pa, NatHome *h, int claims);
+static void home_patch(const NatHome *hp, u32 pa, u8 val);
 static void ser_roots_poison(u32 n64, u32 len, u32 word)
 {
     u32 lo = PHYS(n64) & ~3u, hi = PHYS(n64) + len;
@@ -1325,10 +1342,20 @@ static void ser_roots_poison(u32 n64, u32 len, u32 word)
         if (end <= lo || base >= hi) continue;
         u32 a = (base > lo ? base : lo) & ~3u, z = end < hi ? end : hi;
         for (; a < z; a += 4) {
-            NatHome h;
-            if (!nat_ser_find_home(a, &h) && !nat_ser_find_home(a + 3, &h)) continue;
-            if (obj_find(a)) continue;                  /* a record of the payload: it ends with the release */
-            for (u32 j = 0; j < 4; j++) nat_ser_patch_byte(a + j, (u8)(word >> (24 - 8 * j)));
+            /* the members of the global block itself, also under a record that holds the bytes now (a record over the payload ends with the release, a
+             * block header heap_free merges away is dropped after the poison: the static under it then reads the poison, as the original's bytes) */
+            NatHome hw;
+            if (root_home(a, &hw, 0) && ptrlike(hw.kind) && hw.start == a && hw.width == 4) {
+                /* a pointer member over the whole word: it names the poison word now (a token); its old value is not read back, so a pointer the
+                 * game set to an object with no origin (a host static) poisons too */
+                void *q = hw.m && hw.m->fn ? nat_ser_import_word(hw.m, word, 0) : nat_map_host(word);
+                memcpy(hw.host, &q, sizeof q);
+                continue;
+            }
+            for (u32 j = 0; j < 4; j++) {
+                NatHome h;
+                if (root_home(a + j, &h, 0)) home_patch(&h, a + j, (u8)(word >> (24 - 8 * j)));
+            }
         }
     }
 }
@@ -1450,11 +1477,9 @@ static int home_in_struct(const NatStruct *s, u8 *eh, u32 elem_phys, u32 pa, Nat
     return 0;
 }
 
-int nat_ser_find_home(u32 pa, NatHome *h)
+/* the member of a global block that holds byte pa (claimed: an object or a byte-holding run over it takes the byte; 0 when claims are not asked) */
+static int root_home(u32 pa, NatHome *h, int claims)
 {
-    const NatObj *o = obj_find(pa);
-    u32 k = o ? obj_elem(o, pa) : ~0u;
-    if (k != ~0u && home_in_struct(&nat_structs[o->sid], obj_elem_host(o, k), obj_elem_phys(o, k), pa, h)) return 1;
     unsigned lo = 0, hi = nat_nroots;
     while (lo < hi) {
         unsigned mid = (lo + hi) / 2;
@@ -1468,7 +1493,8 @@ int nat_ser_find_home(u32 pa, NatHome *h)
         u32 w = r->sid >= 0 ? nat_structs[r->sid].n64_size : r->width;
         u32 idx = (pa - base) / r->n64_stride, rem = (pa - base) - idx * r->n64_stride;
         if (idx >= nat_roots_count_in_ram[i] || rem >= w) continue;
-        if (ANY_CLAIM && claimed(pa, 1)) return 0;
+        if (claims && ANY_CLAIM && claimed(pa, 1)) return 0;
+        if (raw_in_arena(r, pa)) return 0;
         u8 *eh = (u8 *)r->ptr + (size_t)idx * r->native_stride;
         if (r->sid < 0) {
             h->host = eh; h->m = NULL; h->start = base + idx * r->n64_stride; h->kind = r->kind; h->width = r->width; h->count = 1;
@@ -1477,6 +1503,14 @@ int nat_ser_find_home(u32 pa, NatHome *h)
         if (home_in_struct(&nat_structs[r->sid], eh, base + idx * r->n64_stride, pa, h)) return 1;
     }
     return 0;
+}
+
+int nat_ser_find_home(u32 pa, NatHome *h)
+{
+    const NatObj *o = obj_find(pa);
+    u32 k = o ? obj_elem(o, pa) : ~0u;
+    if (k != ~0u && home_in_struct(&nat_structs[o->sid], obj_elem_host(o, k), obj_elem_phys(o, k), pa, h)) return 1;
+    return root_home(pa, h, 1);
 }
 
 /* A byte of a callee's effect that no member of the model covers (padding the model has no name for): the harness's image carries it, as the original's
@@ -1498,6 +1532,7 @@ void nat_each_unhomed(void (*fn)(u32 phys, u8 val, void *ud), void *ud)
     for (u32 i = 0; i < g_nunhomed; i++) fn(g_unhomed[i].pa, g_unhomed[i].val, ud);
 }
 
+static void home_patch(const NatHome *hp, u32 pa, u8 val);
 void nat_ser_patch_byte(u32 pa, u8 val)
 {
     NatHome h;
@@ -1515,6 +1550,13 @@ void nat_ser_patch_byte(u32 pa, u8 val)
         unhomed_byte_set(pa, val);
         return;
     }
+    home_patch(&h, pa, val);
+}
+
+/* byte pa of the member h names becomes val */
+static void home_patch(const NatHome *hp, u32 pa, u8 val)
+{
+    NatHome h = *hp;
     u32 j = pa - h.start;
     if (h.kind == NAT_BYTES) { h.host[j] = val; return; }
     u8 tmp[8];

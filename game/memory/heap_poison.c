@@ -24,7 +24,8 @@ void pp_heap_poison(u32 *words, u32 size)
 }
 
 /* heap_poison on the freed bytes [pos, pos + size) of heap h (a payload or an absorbed header, as heap_free knows it from the block): the first
- * size / 4 words of the arena there take the pattern, in the original's byte order. */
+ * size / 4 words of the arena there take the pattern, in the original's byte order, and so do the statics the model holds over them (nat_roots_poison:
+ * an overlay's statics are those bytes in the original). */
 void heap_poison_range(Heap *h, u32 pos, u32 size)
 {
     u8 *d = nat_heap_place(h, pos);
@@ -35,4 +36,5 @@ void heap_poison_range(Heap *h, u32 pos, u32 size)
         d[4 * i + 2] = (u8)(HEAP_POISON_WORD >> 8);
         d[4 * i + 3] = (u8)HEAP_POISON_WORD;
     }
+    nat_roots_poison(h->origin + pos, size & ~3u, HEAP_POISON_WORD);   /* the statics of the model over the bytes (an overlay's) read the poison too */
 }

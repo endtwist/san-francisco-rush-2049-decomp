@@ -39,9 +39,11 @@
 #include "runtime/pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
 #endif
 #if __has_include("runtime/pp_shadow.h")
-#include "runtime/pp_shadow.h"   /* pp_sp_set_n64: the shadow stack pointer is a host pointer, set by its N64 address */
+#include "runtime/pp_shadow.h"   /* the shadow stacks (pp_sp a host pointer into them) */
 #else
-static inline void pp_sp_set_n64(u32 n64) { pp_sp = n64; }   /* the reference tree (--perturb): pp_sp is the N64 address itself (pp_rt.h) */
+/* a tree before game/runtime/pp_shadow.h (the perturb reference): pp_sp is the N64 address itself */
+static inline u32 pp_sp_n64(void) { return pp_sp; }
+static inline void pp_sp_set_n64(u32 n64) { pp_sp = n64; }
 #endif
 
 /* provided by the generated dc_targets.c */
@@ -237,6 +239,8 @@ void dc_assume_word(u32 n64, u32 v)
 
 /* the state module's step between the import and the call (dc_iface.h); a module that has none leaves the state as imported */
 __attribute__((weak)) void dc_native_prepare(const u32 *w, u32 nw, const char *objects) { (void)w; (void)nw; (void)objects; }
+__attribute__((weak)) void dc_native_heap_arg(u32 n64) { (void)n64; }
+__attribute__((weak)) void *dc_native_payload_arg(u32 n64) { (void)n64; return NULL; }
 __attribute__((weak)) void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 nw) { (void)rdram; (void)scratch; (void)w; (void)nw; }
 static const char *g_objects = "";      /* --objects NAME,ROOT.MEMBER,...: pointers whose objects the state module makes (dc_iface.h) */
 __attribute__((weak)) u64 dc_native_answer_ptr(const char *type, u32 w) { (void)type; return w; }
@@ -462,17 +466,7 @@ void dc_switch_point(u32 sw)
                     if (!g_ev_done[e] && cur->ev[e].child == orig_of(k) && cur->ev[e].sw != DC_SI_READ) { c = orig_of(k); break; }
             if (c == 0xFFFFFFFFu) c = orig_of(next_kid ? next_kid - 1 : 0);
         }
-        else {
-            /* a switch function the code under test also calls through a trampoline (osSendMesg of nat_snd_cmd_send, inlined into its file) reached here
-             * without one: from a helper of another file (nat_lock_give's send). A trampoline call runs at depth 1, so this one is the recorded call itself
-             * when it is the next one (after the direct callees): it is made, and the next trampoline call is checked against the call after it */
-            if (!g_perturb_run && !is_direct(sw)) {
-                u32 k = next_kid;
-                while (k < cur->nk && is_direct(cur->kid[k].addr)) k++;
-                if (k == c) next_kid = c + 1;
-            }
-            g_sw_next = c + 1; c = orig_of(c);
-        }
+        else { g_sw_next = c + 1; c = orig_of(c); }
     }
     if (getenv("DC_SW_TRACE")) fprintf(stderr, "dc: switch point 0x%08X depth %d -> call %u\n", sw, g_callee_depth, c);
     if ((int)c != g_ev_child) { g_ev_child = (int)c; g_ev_ord = 0; }

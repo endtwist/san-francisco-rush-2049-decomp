@@ -53,6 +53,14 @@ void *dc_native_host(u32 n64);
  * entry values (zero elsewhere), `w` the triples as below. The module adds the words of the game's memory the native code reads and the original did not
  * (the resource file of a font block, whose header the original never read); a word the case holds is not changed. */
 void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 n);
+/* Optional, strong definition in a module whose heaps have arenas: a Heap argument at n64 is about to become a record; the module completes the header words its
+ * arena needs that the case does not hold (dc_assume_word: they join the entry image). Default: nothing. */
+void dc_native_heap_arg(u32 n64);
+/* Optional: the native pointer of a `void *` argument at n64 that is the payload of a heap block whose header the case holds (the game passes the arena
+ * place heap_alloc gave; a global block of the address map that lies over the payload, an overlay's statics, is not it). NULL: no such payload. */
+void *dc_native_payload_arg(u32 n64);
+void dc_assume_word(u32 n64, u32 v);
+int dc_case_exit_word(u32 n64, u32 *val);
 void *dc_native_ptr(u32 n64);       /* the native pointer of the object at an N64 address (the result of an answered callee that returns a pointer) */
 
 /* Optional, strong definition in a module that has a step to take between the import and the call. `w` holds the recorded case's touched words as

@@ -266,15 +266,4 @@ static inline void dc_group_slots_prepare(void)
         dc_res_ptr_(&snd_group_slots[i].group);
 }
 
-/* hw_dma_init makes the request list a host array and keeps the heap block it took (hw_dma_block) for hw_dma_exit: after the call the host array stands for the
- * block in the address map, so the word pi_requests exports as the block's address ("map" entry: the words stay with the model's members) */
-extern u32 hw_dma_block;
-static void dc_dma_map_(void)
-{
-    u32 n = (u32)hw.dma_slot_count * 2u;
-
-    if (pi_requests != NULL && n != 0)
-        nat_foreign_add(hw_dma_block, n * 12u, pi_requests, n * (u32)sizeof *pi_requests, 12u, (u32)sizeof *pi_requests, "map");
-}
-static inline void dc_dma_init_post(void) { dc_post_add(dc_dma_map_); }
 #endif

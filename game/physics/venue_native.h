@@ -52,7 +52,7 @@ static inline s32 venue_scene_key(const AnimScene *scene)
 
 /* The object made for placement key `i` of the level (audio/venue_placements_spawn.c), NULL when none was. */
 Target *placement_object(u32 i);
-void placement_objects_import(s32 count);
+void placement_objects_set(Target **objects, s32 count);   /* the table of a recorded image (the harness, dc_placement.h): taken over, freed by the next */
 
 /* The first object of the level's object list (the head of the used list of the level pool). */
 static inline Target *venue_first_object(void)

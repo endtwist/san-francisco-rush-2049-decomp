@@ -68,5 +68,8 @@ static inline u16 nt_get_u16(u32 addr) { return (u16)((nt_get_u8(addr) << 8) | n
 static inline s16 nt_get_s16(u32 addr) { return (s16)nt_get_u16(addr); }
 static inline void nt_put_u8(u32 addr, u8 v) { nt_put(addr, &v, 1); }
 static inline void nt_put_s16(u32 addr, s16 v) { u8 b[2]; b[0] = (u8)((u16)v >> 8); b[1] = (u8)v; nt_put(addr, b, 2); }
+/* n floats from / to consecutive words at addr (a vector or matrix argument; the frame-word marshalling nat_args.h had) */
+static inline void nat_ld_f32v(u32 addr, f32 *v, int n) { for (int i = 0; i < n; i++) v[i] = nt_get_f32(addr + 4u * (u32)i); }
+static inline void nat_st_f32v(u32 addr, const f32 *v, int n) { for (int i = 0; i < n; i++) nt_put_f32(addr + 4u * (u32)i, v[i]); }
 
 #endif

@@ -77,7 +77,10 @@ void gc_deswap_words(void* buf, size_t len);
 
 /* Dump byte order. Raw mupen64plus dumps are word-swapped, but several dumps in /tmp/m64ctl were saved ALREADY de-swapped (names *_true.bin,
  * *_ds.bin). GC_DUMP_AUTO detects the order from the boot entry word at phys 0x400, which equals ROM[0x1000] = 0x3C088003 (`lui t0,0x8003`). */
+#ifndef GC_DUMP_RACE_PATH   /* a core.h from before the mirror split (the perturb reference tree's) declares the mirror itself: its enum and GcSlice stand */
+#define GC_MIRROR_OWN_TYPES 1
 enum { GC_DUMP_AUTO = 0, GC_DUMP_SWAPPED = 1, GC_DUMP_BIGENDIAN = 2 };
+#endif
 #define GC_BOOT_ENTRY_WORD 0x3C088003u
 /* Classify a dump file: returns GC_DUMP_SWAPPED / GC_DUMP_BIGENDIAN, or -1 if unreadable / unrecognised (e.g. a partial slice). */
 int  gc_dump_detect(const char* path);
@@ -99,7 +102,9 @@ int  gc_rdram_save_slice(const char* path, u32 addr, u32 len);
  * (big-endian): "GCFX" u32 version(=1) u32 count, then count x { u32 addr, u32 len, len bytes }, then u32 0x454E4421 ("END!").
  * gc_fixture_load() clears nothing: it writes every slice into the image and returns the slice count (or -1). gc_fixture_save() writes the
  * listed image ranges. */
+#ifdef GC_MIRROR_OWN_TYPES
 typedef struct { u32 addr, len; } GcSlice;
+#endif
 int  gc_fixture_load(const char* path);
 int  gc_fixture_save(const char* path, const GcSlice* slices, int count);
 

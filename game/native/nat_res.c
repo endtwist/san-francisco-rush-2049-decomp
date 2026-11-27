@@ -6,33 +6,26 @@
 
 struct NatRes {
     NlRes *res;
-    Heap *heap;             /* the heap the block is in */
-    u32 base;
+    void *block;            /* the payload of the heap block the resource is loaded at (an arena place) */
     u32 size;
     int nforeign;
     void **hosts;           /* foreign registrations to undo */
 };
 
-/* the payload of the block nat_heap_alloc gave the original's address `base` of (heap NULL: the default heap) */
-static void *payload_at(Heap *heap, u32 base)
-{
-    Heap *h = heap != NULL ? heap : nat_heap_default();
-    return nat_heap_place(h, base - h->origin);
-}
-
 NatRes *nat_res_load(Heap *heap, int res_id, const unsigned char *file, size_t size, u32 flags, int mirror, const char **err)
 {
-    u32 base = nat_heap_alloc(heap, (u32)size);
-    NlLoadParams p = { .base = base, .flags = flags, .mirror = mirror, .first = 1 };
+    Heap *h = heap != NULL ? heap : nat_heap_default();
+    u32 base = nat_heap_alloc(h, (u32)size);             /* heap_alloc (nat_heap.c's own): the original's address of the payload, the loader's base value */
+    void *block = nat_heap_place(h, base - h->origin);
+    NlLoadParams p = { .base = base, .flags = flags, .mirror = mirror, .first = 1 };   /* the loader lays the resource out at the original's address */
     NlRes *res = nl_res_load(res_id, file, size, &p, err);
     if (!res) {
-        nat_heap_free(payload_at(heap, base), 0);
+        nat_heap_free(block, 0);
         return NULL;
     }
     NatRes *r = calloc(1, sizeof *r);
     r->res = res;
-    r->heap = heap;
-    r->base = base;
+    r->block = block;
     r->size = (u32)size;
     const NlAddrMap *m = nl_res_map(res);
     r->hosts = malloc((size_t)(m->n ? m->n : 1) * sizeof(void *));
@@ -45,14 +38,14 @@ NatRes *nat_res_load(Heap *heap, int res_id, const unsigned char *file, size_t s
 }
 
 NlRes *nat_res_get(const NatRes *r) { return r->res; }
-u32 nat_res_base(const NatRes *r) { return r->base; }
+void *nat_res_block(const NatRes *r) { return r->block; }
 
 void nat_res_release(NatRes *r)
 {
     if (!r) return;
     for (int i = 0; i < r->nforeign; i++) nat_foreign_remove(r->hosts[i]);
     nl_res_free(r->res);
-    nat_heap_free(payload_at(r->heap, r->base), 0);
+    nat_heap_free(r->block, 0);
     free(r->hosts);
     free(r);
 }

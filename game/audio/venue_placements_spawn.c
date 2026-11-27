@@ -65,6 +65,14 @@ Target *placement_object(u32 i)
     return placement_objects[i];
 }
 
+/* The table taken from a recorded image (the harness: tools/native/harness/dc_placement.h makes it from the key words the image holds). */
+void placement_objects_set(Target **objects, s32 count)
+{
+    free(placement_objects);
+    placement_objects = objects;
+    placement_object_count = count;
+}
+
 /* the key word i of the level's key array (loader data: big-endian words of the chunk) */
 static u32 key_word(s32 i)
 {

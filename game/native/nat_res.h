@@ -1,8 +1,8 @@
 /*
  * nat_res.h -- the native resource loaders (game/native/loaders) wired to the native heap and the address map.
  *
- * nat_res_load takes a resource block from the native heap (the N64 address the game's allocator would give it), loads the
- * resource file into native structs with that base address, and registers every native array and byte run of the resource in
+ * nat_res_load takes a resource block from the native heap (the payload the game's allocator would give it), loads the
+ * resource file into native structs with the block's original address as base, and registers every native array and byte run of the resource in
  * the harness's address map as a foreign object at the address it would have in the console memory, so the serializer's pointer
  * members resolve into the resource; the loader's own map (nl_res_map) stays what it was. nat_res_release unregisters, frees the heap block and frees the resource.
  */
@@ -17,7 +17,7 @@ typedef struct NatRes NatRes;
  * the heap has no room. */
 NatRes *nat_res_load(Heap *heap, int res_id, const unsigned char *file, size_t size, u32 flags, int mirror, const char **err);
 NlRes *nat_res_get(const NatRes *r);
-u32 nat_res_base(const NatRes *r);                    /* N64 address of the resource block */
+void *nat_res_block(const NatRes *r);                 /* the payload of the resource's heap block (an arena place; heap_payload_origin: the original's address) */
 void nat_res_release(NatRes *r);
 
 /* The resource store: the bytes of each resource as the cartridge table holds them (the platform layer fills it from the extracted resources folder;

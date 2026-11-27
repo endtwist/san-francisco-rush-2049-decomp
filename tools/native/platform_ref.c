@@ -12,7 +12,7 @@
 #include "../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 u8 *pp_scratch;
-u8 *pp_sp;
+u8 *pp_sp;                    /* the shadow stack (runtime/pp_shadow.h) */
 u8 *pp_p_slow(u32 a, u32 n) { fprintf(stderr, "pp_p_slow 0x%08X +%u\n", a, n); abort(); }
 void pp_fault(const char *what, u32 addr) { fprintf(stderr, "FAULT %s 0x%08X\n", what, addr); abort(); }
 
