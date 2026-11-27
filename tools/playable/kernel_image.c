@@ -134,8 +134,8 @@ static u32 kernel_image_hook(const void *p)
     if (p == v.retrace_message) return K_VI_RETRACE_MSG;
     if (p == v.counter_message) return K_VI_COUNTER_MSG;
     if (p == (const void *)bl_timer_sentinel()) return K_BASE_TIMER;
-    if (p == (const void *)&nat_vi.custom[0]) return K_VI_CUSTOM_MODE;
-    if (p == (const void *)&nat_vi.custom[1]) return K_VI_CUSTOM_MODE + 0x50u;
+    if (p == (const void *)&vi_custom_modes[0]) return K_VI_CUSTOM_MODE;
+    if (p == (const void *)&vi_custom_modes[1]) return K_VI_CUSTOM_MODE + 0x50u;
     if (p == frame_task_rdp_size_object()) return K_RDP_SIZE;
     if (p == pad_si_event_message()) return K_SI_MESSAGE;
     if (nat_kernel_on_stack(p)) return K_STACK_MARK;
@@ -253,7 +253,7 @@ static void kernel_image_write(u8 *img)
     kw32(img, K_VI_CLOCK, (u32)nat_vi_clock);
     kw8(img, K_DECOMP_LOCK_MADE, (u8)boot_spine_decomp_lock_made());
     for (int k = 0; k < 2; k++) {               /* the custom VI modes: OSViMode, 20 words */
-        const OSViMode *m = &nat_vi.custom[k];
+        const OSViMode *m = &vi_custom_modes[k];
         const u32 w[20] = { m->type, m->ctrl, m->width, m->burst, m->v_sync, m->h_sync, m->leap, m->h_start, m->x_scale, m->v_current,
                             m->field[0].origin, m->field[0].y_scale, m->field[0].v_start, m->field[0].v_burst, m->field[0].v_intr,
                             m->field[1].origin, m->field[1].y_scale, m->field[1].v_start, m->field[1].v_burst, m->field[1].v_intr };
