@@ -8,8 +8,8 @@
  * Native: the player is players[player] (its port, the name of the ProfileSlot its handle names), the camera record views[player], the 12 rows results_rows[player * 17 + i]
  * (the slide-in value `ang`, the screen position `pos`, whose z the dim curve takes, and the alpha) with the name and the rumble row anchored at rows 13 and 12; the prompt
  * box is results_layout[(players - 1) * 4 + player]; the strings are entries of the menu strings (lang_text.strings, nat_be16 / nat_be32) and of lang_text.strs; the name
- * text is a local array and the screen position of title_pos_calc a local s16 pair. The four floats the original reads from the ROM (the scale of one player, the two row
- * limits and the highlight limit) are compiled in.
+ * text is a local array and the screen position of title_pos_calc a local s16 pair. The scale is board_layout.scale (halved for two or more players); the three floats the
+ * original reads from the ROM (the two row limits and the highlight limit) are compiled in.
  *
  */
 #include "native/nat_bounds.h"
@@ -29,7 +29,6 @@ void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy)
 
 #define TEXT_LEN 0xE0
 
-static const f32 SCALE_ONE_PLAYER = 1.0f;         /* the scale of a single player */
 static const f32 ROW_LIMIT_LOW = 0.69813168f;     /* 40 degrees */
 static const f32 ROW_LIMIT_HIGH = 2.44346094f;    /* 140 degrees */
 static const f32 HIGHLIGHT_LIMIT = 1.57079637f;   /* 90 degrees */
@@ -136,7 +135,7 @@ void pp_game_results_exit(s32 arg)
     u8 buf[TEXT_LEN + 1];
     s16 out[2];
     s32 player = (s8)arg;
-    f32 scale = SCALE_ONE_PLAYER;
+    f32 scale = board_layout.scale;     /* the board scale the main menu set (fe10_mainui.c: 0.9 or 1.3) */
     const PlayerRec *rec;
     s8 flag;
 
