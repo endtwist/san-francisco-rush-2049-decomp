@@ -28,6 +28,8 @@
  *   writes the original's word, the address of the buffer (0x8002EC00 / 0x8002EC50), as the serializer's codec does (native_ser.c CODEC_VI_MODE).
  *   outptr, inflate_rom's output pointer: natively a place of the byte run that stands for a code image's output (nat_code_image_place); the image
  *   writes the original's word, the image's address + the offset.
+ *   The resources a slot holds (nat_res_typed_image): the page source writes a resource's byte runs; its typed records (OBHD, TXHD, PLHD, the chunk table,
+ *   the paths) have no byte run, so the image writes the resource as its loader serializes it.
  * The reference address of each native object is the table below (the object the original creates at that address, in the same order).
  * kernel_image_hook gives nat_map_n64 the same addresses while the image is composed (pointer members of the native state that name these
  * objects, OSSched.interrupt_queue for one), and only then: the game's own address map is untouched. */
@@ -41,6 +43,7 @@
 #include "native/nat_data_section.h"
 #include "native/nat_heap.h"
 #include "native/nat_gbi.h"
+#include "native/nat_res_typed.h"
 
 extern OSMesgQueue hw_dma_queue;
 
@@ -423,6 +426,7 @@ static void kernel_image_compose(u8 *img)
         }
         for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) nat_bridge_frame_bytes(pa, img + pa, 4096);
     }
+    nat_res_typed_image(img, GC_RDRAM_SIZE);    /* the resources' typed records (the page source writes their byte runs only) */
     kernel_image_rom_fill(img);
     kernel_image_write(img);
     k_unplaced += nat_map_peek_misses();
