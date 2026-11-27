@@ -475,7 +475,7 @@ s8 pause_menu_flip;
 u8 blit_color_shown[4];
 seed_t seed;
 f32 arena_last_placed[6];
-u32 debug_spawn_list_addr[12];
+const s16 *debug_spawn_list_addr[12];
 s16 debug_spawn_list_len[12];
 name_entry_charset_t name_entry_charset;
 u8 profile_slots_inited;
@@ -1304,7 +1304,7 @@ SlotStatus slots[14];
 u32 route_data_pos[4];
 PiList pi_list;
 OSMesgQueue *dma_list_done;
-u32 track_blob;
+u8 *track_blob;
 s16 ai_sched_col;
 f32 ai_steer[6];
 f32 ai_brake[6];
@@ -1915,9 +1915,9 @@ _Static_assert(offsetof(gViewportBoundsTable_t, top_min) == 8, "gViewportBoundsT
 _Static_assert(offsetof(gViewportBoundsTable_t, top_max) == 10, "gViewportBoundsTable_t.top_max");
 _Static_assert(offsetof(gViewportBoundsTable_t, bottom_min) == 12, "gViewportBoundsTable_t.bottom_min");
 _Static_assert(offsetof(gViewportBoundsTable_t, bottom_max) == 14, "gViewportBoundsTable_t.bottom_max");
-_Static_assert(sizeof(gViewportOffsetXExtra_t) == 8, "gViewportOffsetXExtra_t size");
+_Static_assert(sizeof(gViewportOffsetXExtra_t) == 16, "gViewportOffsetXExtra_t size");
 _Static_assert(offsetof(gViewportOffsetXExtra_t, word0) == 0, "gViewportOffsetXExtra_t.word0");
-_Static_assert(offsetof(gViewportOffsetXExtra_t, word1) == 4, "gViewportOffsetXExtra_t.word1");
+_Static_assert(offsetof(gViewportOffsetXExtra_t, word1) == 8, "gViewportOffsetXExtra_t.word1");
 _Static_assert(sizeof(t_mask_t) == 2, "t_mask_t size");
 _Static_assert(offsetof(t_mask_t, mask) == 0, "t_mask_t.mask");
 _Static_assert(sizeof(t_dbits_t) == 4, "t_dbits_t size");
@@ -4216,7 +4216,7 @@ _Static_assert(offsetof(StuntTrick, dram_stack_size) == 104, "StuntTrick.dram_st
 _Static_assert(offsetof(StuntTrick, output_buff) == 108, "StuntTrick.output_buff");
 _Static_assert(offsetof(StuntTrick, output_buff_size) == 112, "StuntTrick.output_buff_size");
 _Static_assert(offsetof(StuntTrick, data_ptr) == 116, "StuntTrick.data_ptr");
-_Static_assert(sizeof(taskrec_t) == 96, "taskrec_t size");
+_Static_assert(sizeof(taskrec_t) == 104, "taskrec_t size");
 _Static_assert(offsetof(taskrec_t, next) == 0, "taskrec_t.next");
 _Static_assert(offsetof(taskrec_t, flags) == 4, "taskrec_t.flags");
 _Static_assert(offsetof(taskrec_t, framebuffer) == 8, "taskrec_t.framebuffer");
@@ -4225,8 +4225,8 @@ _Static_assert(offsetof(taskrec_t, data_size) == 48, "taskrec_t.data_size");
 _Static_assert(offsetof(taskrec_t, _pad_0x48) == 68, "taskrec_t._pad_0x48");
 _Static_assert(offsetof(taskrec_t, msgq) == 76, "taskrec_t.msgq");
 _Static_assert(offsetof(taskrec_t, message) == 80, "taskrec_t.message");
-_Static_assert(offsetof(taskrec_t, commands) == 84, "taskrec_t.commands");
-_Static_assert(offsetof(taskrec_t, next_framebuffer) == 88, "taskrec_t.next_framebuffer");
+_Static_assert(offsetof(taskrec_t, commands) == 88, "taskrec_t.commands");
+_Static_assert(offsetof(taskrec_t, next_framebuffer) == 96, "taskrec_t.next_framebuffer");
 _Static_assert(sizeof(PadState) == 16, "PadState size");
 _Static_assert(offsetof(PadState, connected) == 0, "PadState.connected");
 _Static_assert(offsetof(PadState, buttons) == 4, "PadState.buttons");
@@ -30321,6 +30321,9 @@ _Static_assert(offsetof(NameBoard_1, board[1].m) == 48, "NameBoard_1.board[1].m"
 _Static_assert(offsetof(NameBoard_1, board[1].pos_x) == 84, "NameBoard_1.board[1].pos_x");
 _Static_assert(offsetof(NameBoard_1, board[1].pos_y) == 88, "NameBoard_1.board[1].pos_y");
 _Static_assert(offsetof(NameBoard_1, board[1].pos_z) == 92, "NameBoard_1.board[1].pos_z");
+_Static_assert(sizeof(InflateWindow) == 4096, "InflateWindow size");
+_Static_assert(offsetof(InflateWindow, rdp_size) == 0, "InflateWindow.rdp_size");
+_Static_assert(offsetof(InflateWindow, bytes) == 8, "InflateWindow.bytes");
 _Static_assert(sizeof(OSScSize) == 8, "OSScSize size");
 _Static_assert(offsetof(OSScSize, high) == 0, "OSScSize.high");
 _Static_assert(offsetof(OSScSize, low) == 4, "OSScSize.low");
@@ -31253,7 +31256,7 @@ TexItem tex_flipbook_items_lo[31];
 TexItem tex_flipbook_items_hi[40];
 TexSequence tex_sequences[210];
 TexAnimRow tex_anim_rows[60];
-u8 inflate_window[4096];
+InflateWindow inflate_window;
 GfxCmd rdp_init_dl[18];
 GfxCmd rsp_init_dl[7];
 u8 fmt_results_drone[8];
@@ -33250,7 +33253,7 @@ const NatMember nat_members[] = {
     { 72, offsetof(taskrec_t, _pad_0x48), 8, 1, 11, 1, -1, "_pad_0x48", 0 },
     { 80, offsetof(taskrec_t, msgq), 1, 4, 5, 4, -1, "msgq", 0 },
     { 84, offsetof(taskrec_t, message), 1, 4, 5, 4, -1, "message", 0 },
-    { 88, offsetof(taskrec_t, commands), 1, 4, 5, 4, -1, "commands", 0 },
+    { 88, offsetof(taskrec_t, commands), 1, 4, 10, 4, -1, "commands", 0 },
     { 124, offsetof(taskrec_t, next_framebuffer), 1, 4, 10, 4, -1, "next_framebuffer", 0 },
     { 0, offsetof(PadState, connected), 1, 1, 0, 1, -1, "connected", 0 },
     { 4, offsetof(PadState, buttons), 1, 4, 5, 4, -1, "buttons", 0 },
@@ -33264,7 +33267,7 @@ const NatMember nat_members[] = {
     { 0, offsetof(hud_clock_t, clock_enabled), 1, 1, 0, 1, -1, "clock_enabled", 0 },
     { 0, offsetof(hud_options_t, show_lap_place_counters), 1, 1, 0, 1, -1, "show_lap_place_counters", 0 },
     { 0, offsetof(gfx_frame_t, block), 1, 4, 10, 4, -1, "block", 0 },
-    { 16, offsetof(gfx_frame_t, mtx_cursor), 1, 4, 5, 4, -1, "mtx_cursor", 0 },
+    { 16, offsetof(gfx_frame_t, mtx_cursor), 1, 4, 10, 4, -1, "mtx_cursor", 0 },
     { 0, offsetof(scene_t, root), 1, 2, 2, 2, -1, "root", 0 },
     { 0, offsetof(scene_scale_t, view_scale), 1, 4, 8, 4, -1, "view_scale", 0 },
     { 0, offsetof(rates_t, x_rate), 1, 4, 8, 4, -1, "x_rate", 0 },
@@ -58992,7 +58995,7 @@ const NatMember nat_members[] = {
     { 84, offsetof(OSScTask, reply_msg), 1, 4, 10, 4, -1, "reply_msg", 0 },
     { 88, offsetof(OSScTask, commands), 1, 4, 5, 4, -1, "commands", 0 },
     { 92, offsetof(OSScTask, reply_kind), 1, 2, 2, 2, -1, "reply_kind", 0 },
-    { 124, offsetof(OSScTask, next_framebuffer), 1, 4, 5, 4, -1, "next_framebuffer", 0 },
+    { 124, offsetof(OSScTask, next_framebuffer), 1, 4, 10, 4, -1, "next_framebuffer", 0 },
     { 0, offsetof(OSScClient, next), 1, 4, 10, 4, 732, "next", 0 },
     { 4, offsetof(OSScClient, queue), 1, 4, 10, 4, -1, "queue", 0 },
     { 0, offsetof(OSSched, retrace_msg), 1, 2, 3, 2, -1, "retrace_msg", 0 },
@@ -60744,9 +60747,12 @@ const NatMember nat_members[] = {
     { 3317, offsetof(AudioVoiceBlock, voice[31].format), 1, 1, 1, 1, -1, "voice[31].format", 0 },
     { 3320, offsetof(AudioVoiceBlock, voice[31].bit_index), 1, 1, 1, 1, -1, "voice[31].bit_index", 0 },
     { 3321, offsetof(AudioVoiceBlock, voice[31].changed), 1, 1, 1, 1, -1, "voice[31].changed", 0 },
+    { 0, offsetof(InflateWindow, rdp_size.high), 1, 4, 5, 4, -1, "rdp_size.high", 0 },
+    { 4, offsetof(InflateWindow, rdp_size.low), 1, 4, 5, 4, -1, "rdp_size.low", 0 },
+    { 8, offsetof(InflateWindow, bytes), 4088, 1, 11, 1, -1, "bytes", 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 };
-const unsigned nat_nmembers = 29483;
+const unsigned nat_nmembers = 29486;
 const NatStruct nat_structs[] = {
     { "rdram_base_t", 128, sizeof(rdram_base_t), 0, 1, 0, 4 },
     { "video_t", 8, sizeof(video_t), 1, 2, 0, 8 },
@@ -61574,8 +61580,9 @@ const NatStruct nat_structs[] = {
     { "FixedCamRecord", 16, sizeof(FixedCamRecord), 28520, 2, 0, 16 },
     { "HandleSlotArray", 1024, sizeof(HandleSlotArray), 28522, 1, 0, 1024 },
     { "AudioVoiceBlock", 3328, sizeof(AudioVoiceBlock), 28523, 960, 3328, 3322 },
+    { "InflateWindow", 4096, sizeof(InflateWindow), 29483, 3, 0, 4096 },
 };
-const unsigned nat_nstructs = 826;
+const unsigned nat_nstructs = 827;
 #define PTR_ROOT(name, b) { #name, (void *)&name, 0x##b##u, 1, 4, sizeof(void *), -1, 10, 4 }   /* a pointer word that is a root of its own: name, address */
 #define TEXT_ROOT(name, b, c) { #name, (void *)name, 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* a byte (text) array that is a root of its own: name, address, bytes */
 #define RAW(o, b, c) { 0, nat_raw_store + (o), 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* an untyped run: offset in the store, address, bytes */
@@ -61829,7 +61836,7 @@ const NatRoot nat_roots[] = {
     { "sample_info", (void *)&sample_info, 0x80056208u, 1, 25, sizeof(SampleInfo), 62, 0, 0 },
     { "cmd", (void *)&cmd, 0x80056228u, 1, 8, sizeof(MacroCommand), 609, 0, 0 },
     { "audio_stream_slots", (void *)audio_stream_slots, 0x80056230u, 2, 4648, sizeof(audio_stream_slots_t), 63, 0, 0 },
-    { "inflate_window", (void *)inflate_window, 0x80084A50u, 4096, 1, 1, -1, 1, 1 },
+    { "inflate_window", (void *)&inflate_window, 0x80084A50u, 1, 4096, sizeof(InflateWindow), 826, 0, 0 },
     { "car_snd_defs", (void *)car_snd_defs, 0x8010FD80u, 9, 64, sizeof(CarSndDef), 660, 0, 0 },
     { "sfx_enable", (void *)&sfx_enable, 0x8010FFC0u, 1, 5, sizeof(sfx_enable_t), 64, 0, 0 },
     { "sfx_ready", (void *)sfx_ready, 0x8010FFC4u, 8, 1, 1, -1, 0, 1 },
@@ -62055,7 +62062,7 @@ const NatRoot nat_roots[] = {
     { "blit_color_shown", (void *)blit_color_shown, 0x80117358u, 4, 1, 1, -1, 1, 1 },
     { "seed", (void *)&seed, 0x8011735Cu, 1, 8, sizeof(seed_t), 161, 0, 0 },
     { "arena_last_placed", (void *)arena_last_placed, 0x80117360u, 6, 4, 4, -1, 8, 4 },
-    { "debug_spawn_list_addr", (void *)debug_spawn_list_addr, 0x801173D8u, 12, 4, 4, -1, 5, 4 },
+    { "debug_spawn_list_addr", (void *)debug_spawn_list_addr, 0x801173D8u, 12, 4, sizeof(void *), -1, 10, 4 },
     { "debug_spawn_list_len", (void *)debug_spawn_list_len, 0x80117408u, 12, 2, 2, -1, 2, 2 },
     { "name_entry_charset", (void *)&name_entry_charset, 0x80117420u, 1, 4, sizeof(name_entry_charset_t), 162, 0, 0 },
     { "profile_slots_inited", (void *)&profile_slots_inited, 0x80117424u, 1, 1, 1, -1, 1, 1 },
@@ -62901,7 +62908,7 @@ const NatRoot nat_roots[] = {
     { "route_data_pos", (void *)route_data_pos, 0x80153EF8u, 4, 4, 4, -1, 5, 4 },
     { "pi_list", (void *)&pi_list, 0x80153F10u, 1, 16, sizeof(PiList), 798, 0, 0 },
     PTR_ROOT(dma_list_done, 80153F1C),
-    { "track_blob", (void *)&track_blob, 0x80153F20u, 1, 4, 4, -1, 5, 4 },
+    { "track_blob", (void *)&track_blob, 0x80153F20u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "ai_sched_col", (void *)&ai_sched_col, 0x80153F24u, 1, 2, 2, -1, 2, 2 },
     { "ai_steer", (void *)ai_steer, 0x80153F28u, 6, 4, 4, -1, 8, 4 },
     { "ai_brake", (void *)ai_brake, 0x80153F48u, 6, 4, 4, -1, 8, 4 },
