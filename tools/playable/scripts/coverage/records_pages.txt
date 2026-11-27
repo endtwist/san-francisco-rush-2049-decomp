@@ -1,0 +1,89 @@
+# fields 9000
+# coverage session (lane 2a): the RECORDS pages 7 to 12 (fe_records_page -> fe_records_p7 .. fe_records_p12). A fresh Controller Pak in
+# controller 1; the player note is created as in tools/playable/scripts/pak/erase.txt, B back to the MAIN MENU, RECORDS, D-pad down twice
+# to the note row and A: the record pages of the note (fe_rec_page(1); with a note the track cursor runs 0..29). On the page row 0
+# D-right steps the track (records_track_enabled: 0..29), row 1 steps the stat of the track's kind (records_stat_enabled: kind 3 =
+# track 24 offers stat 7, kind 4 = tracks 25..28 stat 8, kind 5 = track 29 stats 9..12). Game input: D-right = 0x2000, D-down 0x800.
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include ../../../coverage/sessions/_to_mainmenu.inc
+press 0 0080
+waitstate 20 2000
+wait 60
+phase pak_manager
+press 0 0004 4 30
+press 0 0080 4 120
+phase create_player
+press 0 0004 4 30
+press 0 0080 4 150
+press 0 0080 4 150
+press 0 0080 4 30
+press 0 0001 4 20
+press 0 0080 4 30
+press 0 0001 4 20
+press 0 0080 4 30
+press 0 0010 4 150
+press 0 0080 4 150
+press 0 0080 4 150
+wait 300
+phase back_to_main_menu
+press 0 0040 4 60
+press 0 0040 4 60
+press 0 0040 4 60
+waitstate 10 2000
+wait 60
+phase records
+press 0 0004 4 30
+press 0 0080 4 120
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0080 4 120
+phase tracks_to_24
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+press 0 0001 4 16
+wait 30
+phase p7
+press 0 0004 4 30
+press 0 0001 4 60
+press 0 0008 4 30
+phase p8
+press 0 0001 4 30
+press 0 0004 4 30
+press 0 0001 4 60
+press 0 0008 4 30
+phase tracks_to_29
+press 0 0001 4 30
+press 0 0001 4 30
+press 0 0001 4 30
+press 0 0001 4 30
+wait 30
+phase p9_p12
+press 0 0004 4 30
+press 0 0001 4 60
+press 0 0001 4 60
+press 0 0001 4 60
+press 0 0001 4 60
+press 0 0001 4 60
+wait 60
+quit

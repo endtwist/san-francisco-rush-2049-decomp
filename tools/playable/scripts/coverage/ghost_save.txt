@@ -1,0 +1,44 @@
+# fields 40000
+# coverage session (lane 2a): two GHOST RACEs in one power-on with a fresh Controller Pak in controller 1, as the emulator session
+# tools/coverage/sessions/ghost2.txt. TRACK 1 to the finish: the autopilot looks 14 path points ahead (10 reaches the finish after the
+# ghost race's time limit, place_locked stays 0 and no ghost is kept), the finished race keeps the ghost header (ghost_race_setup), the
+# name entry ends, the ghost is compressed (pak_ghost_compress -> deflate_mem) and saved as a pak note (pak_ghost_save); results, GAME OVER
+# menu -> RACE AGAIN, the second race binds the saved ghost (ghost_slot_bind, ghost_load_inflate) and races against it to the finish.
+#env M64COV_PADS=1:mem,0:none,0:none,0:none
+@include ../../../coverage/sessions/_to_mode1p.inc
+press 0 0004 4 30
+press 0 0004 4 30
+@include ../../../coverage/sessions/_track_car_go.inc
+phase race
+auto 0 -1 14
+waitstate 2000000 24000
+phase finish
+wait 120
+auto 0 0
+phase name_entry
+press 0 0080 4 30
+press 0 0010 4 60
+phase results
+wait 300
+press 0 0080 4 120
+press 0 0080 4 120
+press 0 0080 4 120
+press 0 0004 4 30
+press 0 0080 4 60
+phase restart_load
+waitstate 400000 3000
+phase race2
+auto 0 -1 14
+wait 300
+waitstate 2000000 24000
+phase finish2
+wait 120
+auto 0 0
+press 0 0080 4 30
+press 0 0010 4 60
+phase results2
+wait 300
+press 0 0080 4 120
+press 0 0080 4 120
+wait 300
+quit

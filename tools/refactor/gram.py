@@ -66,6 +66,12 @@ def sessions(sets):
             if f.endswith('.txt') and not f.startswith('_'):
                 p = os.path.join(PLAY, 'scripts/features', f)
                 out.append(('features', 'ft_' + f[:-4], ['--script', p, '--name', f[:-4], '--fields', str(fields_of(p, 6000))]))
+    if 'coverage' in sets:   # the coverage sessions (tools/playable/scripts/coverage: the paths no gate session reaches); a script with an "#env M64COV_PADS=" line runs with its paks
+        for f in sorted(os.listdir(os.path.join(PLAY, 'scripts/coverage'))):
+            if f.endswith('.txt') and not f.startswith('_'):
+                p = os.path.join(PLAY, 'scripts/coverage', f)
+                pak = ['--pak-env'] if re.search(r'^#env M64COV_PADS=', open(p).read(), re.M) else []
+                out.append(('coverage', 'cv_' + f[:-4], pak + ['--script', p, '--name', f[:-4], '--fields', str(fields_of(p, 6000))]))
     if 'pak' in sets:
         for n, fl in PAK_FIELDS.items():
             p = os.path.join(PLAY, 'scripts/pak', n + '.txt')

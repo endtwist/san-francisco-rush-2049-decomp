@@ -1,0 +1,12 @@
+# fields 40000
+# coverage session (lane 2a): the attract mode left alone for its demo races, as the emulator session tools/coverage/sessions/attract.txt
+# (6000 frames of attract; the gate's attract.txt stops after 1800 fields). START on the title (no Controller Pak: the title waits for
+# it), then no input: the after-title deadline starts the attract mode, whose demo races run with the attract cameras (setcamview ->
+# UpdateCarObj, cam_path_follow; the attract scene's movcoll_translate, camera_scene_dir_get).
+waitstate 40000000 3000
+wait 90
+press 0 0010 4 30
+waitstate 8 3000
+phase attract
+wait 38000
+quit
