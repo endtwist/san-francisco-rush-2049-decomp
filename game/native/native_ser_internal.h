@@ -57,8 +57,9 @@ u32 nat_ser_export_word(const NatMember *m, const void *p);
 void nat_ser_import_roots(const u8 *img);
 extern u32 nat_ser_peek_misses;     /* nat_map_peek: pointers that had no address */
 
-/* The live view's side, called by native_ser.c through this table. NULL where no live view is linked (the game); set by nat_scratch_import and
- * nat_attach (tools/native/harness/nat_live_view.c). nat_ser_attached: the native state is the game's memory (nat_attach), the image its residue. */
+/* The live view's side, called by native_ser.c through this table. NULL where no live view is linked (the game); the live view
+ * (tools/native/harness/nat_live_view.c) sets it when a test imports a stack image or attaches the state. nat_ser_attached: the native state is the
+ * game's memory, the image its residue. */
 typedef struct NatSerLive {
     u32 (*r32)(u32 a);                          /* nat_peek_u32 / nat_poke_u32 on the attached state */
     void (*w32)(u32 a, u32 v);
