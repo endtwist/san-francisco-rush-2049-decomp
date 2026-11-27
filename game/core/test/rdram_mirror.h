@@ -14,6 +14,9 @@
 
 #include "../core.h"
 
+/* A tree from before the split (the diffcheck reference tree, ref-<rev>) has all of this in its core.h: the harness then takes that one. */
+#ifndef GC_RDRAM_SIZE
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -130,4 +133,5 @@ extern const char* (*gc_guard_who)(void);
 #ifdef __cplusplus
 }
 #endif
+#endif /* GC_RDRAM_SIZE: the core.h of a tree from before the split */
 #endif /* GAMECORE_RDRAM_MIRROR_H */
