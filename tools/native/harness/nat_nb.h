@@ -12,7 +12,7 @@
 #ifndef NAT_NB_H
 #define NAT_NB_H
 #include <stdlib.h>
-#include "nat.h"
+#include "native/nat.h"
 
 typedef struct NbBuf { const void *p; u32 n64, size; void (*sync)(void *); } NbBuf;
 static NbBuf nb_bufs[128];

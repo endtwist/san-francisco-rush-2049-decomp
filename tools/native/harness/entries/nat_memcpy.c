@@ -6,7 +6,7 @@
  * overlapping copy repeats bytes); an overlapping call runs on one buffer holding both ranges. The changed bytes go back through the accessors.
  */
 #include "native/types.h"
-#include "native/nat_nb.h"
+#include "nat_nb.h"
 
 void *nat_memcpy(void *dst, const void *src, u32 n);
 

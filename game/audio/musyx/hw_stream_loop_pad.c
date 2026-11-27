@@ -7,9 +7,8 @@
  * point.
  *
  * ROM: 0x80014C60 (76 bytes)
- * Native: the stream buffer is a run of game memory the stream voice records name by address word (stream_slots[].buffer), so the samples are
- * copied one at a time through nat_bytes_in / nat_bytes_out, in the order of the original loop (the ranges overlap for a buffer shorter than 4
- * samples). Design decision "dcache: drop": the 8 bytes written past the end need no data cache write back in native memory.
+ * Native: the stream buffer is a run of game memory the stream voice records name by address word (stream_slots[].buffer); the samples are
+ * moved on its bytes in place (gfx_bytes_at). Design decision "dcache: drop": the 8 bytes written past the end need no data cache write back in native memory.
  */
 #include "native/types.h"
 #include <string.h>

@@ -4,7 +4,7 @@
 #   tools/native/targeted/r3_vsprintf_diff.sh REF_GAME_TREE [BUILD_DIR]
 #
 # REF_GAME_TREE   the unconverted game/ (for example `git archive native/base game`, extracted)
-# The native files are taken from this checkout's game/.
+# The native files are taken from this checkout's game/ (the registry thunks: tools/native/harness/shims/gen).
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../../.." && pwd)
@@ -13,7 +13,7 @@ B=${2:-${TMPDIR:-/tmp}/r3-vsprintf-diff}
 mkdir -p "$B"
 CC=${CC:-cc}
 FL="-O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w"
-INC="-I $ROOT/game/runtime -I $ROOT/game/core -I $ROOT/game"
+INC="-I $ROOT/game/runtime -I $ROOT/game/core -I $ROOT/game -I $ROOT/tools/native/harness -I $ROOT/game/runtime/shims"
 ren() { echo "-Dpp_$1=$2_$1 -Dpp_thunk_$1=$2_thunk_$1 -Dpp_info_$1=$2_info_$1"; }
 R=""
 N=""
@@ -22,8 +22,8 @@ for n in vsprintf modf __ecvt_internal __round_helper; do
   N="$N $(ren $n nat)"
 done
 $CC $FL -I "$REF/runtime" -I "$REF/core" -I "$REF" $R -c "$REF/runtime/shims/gen/vsprintf.c" -o "$B/ref_vsprintf.o"
-$CC $FL $INC $N -c "$ROOT/game/runtime/shims/gen/vsprintf.c" -o "$B/nat_vsprintf.o"
-for f in memcpy strlen memchr; do $CC $FL $INC -c "$ROOT/game/runtime/shims/gen/$f.c" -o "$B/$f.o"; done
+$CC $FL $INC $N -c "$ROOT/tools/native/harness/shims/gen/vsprintf.c" -o "$B/nat_vsprintf.o"
+for f in memcpy strlen memchr; do $CC $FL $INC -c "$ROOT/tools/native/harness/shims/gen/$f.c" -o "$B/$f.o"; done
 $CC $FL $INC -c "$HERE/r3_vsprintf_diff.c" -o "$B/test.o"
 $CC $FL $INC -c "$ROOT/game/native/native_layout.c" -o "$B/native_layout.o"
 $CC $FL $INC -c "$ROOT/game/native/native_ser.c" -o "$B/native_ser.o"

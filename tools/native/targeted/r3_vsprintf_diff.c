@@ -18,7 +18,7 @@
 #endif
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_nb.h"
+#include "nat_nb.h"
 
 typedef struct NatVa { const u8 *bytes; u32 size; u32 pos; } NatVa;
 f64 ref_modf(f64 input, u32 ip);

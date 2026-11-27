@@ -9,7 +9,7 @@
  */
 #ifndef NAT_RESCHUNKS_H
 #define NAT_RESCHUNKS_H
-#include "native/nat_nb.h"
+#include "nat_nb.h"
 
 typedef struct ResHdr { u32 entries; s32 count; } ResHdr;
 typedef struct ResEnt { s32 key; u32 offset; s32 size; } ResEnt;

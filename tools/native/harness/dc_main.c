@@ -718,7 +718,7 @@ static void ref_create_thread(const PPArg *a)
     pp_st_u32(t + 0x0C, pp_ld_u32(0x8002C3DCu));         /* __osActiveQueue */
     pp_st_u32(0x8002C3DCu, t);
 }
-/* the host shim table of the reference (runtime/shims/shims.c: the OS, libultra and libc functions the reference has no port of; production reaches them through
+/* the host shim table of the reference (runtime/shims/shims.c of the reference tree; tools/native/harness/shims/shims.c here: the OS, libultra and libc functions the reference has no port of; production reaches them through
  * pp_unported_call). Linked into the reference build of DC_REF_REAL_CALLEES; the layout is PPShim of runtime/shims/pp_shims.h. */
 typedef struct { u32 addr; const char *name, *identity; char klass; const PPPortInfo *info; PPRet (*vfn)(int, const char *, const PPArg *); } DcShim;
 extern const DcShim *pp_shim_lookup(u32 addr) __attribute__((weak));

@@ -14,7 +14,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_view.h"
+#include "nat_view.h"
 #include "native/loaders/nl_objs.h"
 #include "native/nat_gfx3d.h"
 

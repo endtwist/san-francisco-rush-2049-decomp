@@ -76,7 +76,7 @@ HOST = {
 HOST_DEFAULT = ('keep', 'none', 'not classified: runtime helper that takes an address; no native counterpart recorded')
 
 # ---- ROM-only callees (no registry unit): address -> (disposition, native interface, why)
-LIBULTRA_SHIM = 'host shim in game/runtime/shims/shims.c (HLE)'
+LIBULTRA_SHIM = 'host shim in tools/native/harness/shims/shims.c (HLE)'
 ROM = {
     '0x800075E0': ('platform', 'osSendMesg(OSMesgQueue *, OSMesg, s32)', 'game/native/nat_platform.c; queue objects are platform state'),
     '0x80007270': ('platform', 'osRecvMesg(OSMesgQueue *, OSMesg *, s32)', 'game/native/nat_platform.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)'),

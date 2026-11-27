@@ -5,7 +5,7 @@
  * and however long the string is) into a buffer registered in the address map; the function runs on the buffer.
  */
 #include "native/types.h"
-#include "native/nat_nb.h"
+#include "nat_nb.h"
 
 u32 nat_strlen(const char *s);
 

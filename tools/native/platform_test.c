@@ -14,7 +14,7 @@
  *                game/memory/pool_header_init.c, pool_linked_list_init.c, objects/obj_pool_alloc.c, memory/pool_node_remove.c over
  *                random alloc / remove sequences (first-free scan, ascending free list, LIFO after remove): every returned slot and
  *                the whole active and free chains agree after every operation
- *   gu, math     guOrthoF / guPerspectiveF against game/runtime/shims/gen/guOrtho.c / guPerspective.c (bit for bit), nat_rom_sinf /
+ *   gu, math     guOrthoF / guPerspectiveF against the merge base's runtime/shims/gen/guOrtho.c / guPerspective.c (bit for bit), nat_rom_sinf /
  *                nat_rom_cosf against tools/native/trig_ref.c
  *   heap         nat_mem_free against pp_heap_free (the heap chains after random frees) and the heap lock queue
  *   decompress   raw DEFLATE round trips and error cases; LZSS round trips (an encoder in this file) and error cases

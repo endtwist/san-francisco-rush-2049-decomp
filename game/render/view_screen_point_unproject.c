@@ -9,7 +9,6 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_view.h"
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 
 /* The view descriptor members (view_projections; the names are the model's): invx is the x scale,

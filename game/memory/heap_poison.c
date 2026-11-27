@@ -9,7 +9,7 @@
  * ROM: 0x80095EC0 (52 bytes)
  */
 #include "native/types.h"
-#include "native/nat_nb.h"
+#include "native/nat.h"
 
 #define HEAP_POISON_WORD 0x7FFF0BADu
 

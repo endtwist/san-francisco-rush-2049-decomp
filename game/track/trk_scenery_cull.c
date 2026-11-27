@@ -21,7 +21,6 @@
 #include "native/nat_table.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_view.h"
 
 #define SCENERY_TRACKS 19                   /* the tracks that have a mask table */
 #define SCENERY_NODE_HIDDEN (1u << 31)     /* flag word of a node: not drawn by the scenery mask */
