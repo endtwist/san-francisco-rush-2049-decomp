@@ -9,7 +9,7 @@
  * fixed one for a hulk), shows or hides the two companion scene objects (body_10 and node of the player's part-slot record) according to game
  * mode, player count and the car's render state, and sets or toggles the translucency flag (bit 31) of the object.
  *
- * The palette of the track is a table of 32 colour words that venue_ptr_table names (a word table of the rodata, read with nat_peek_u32); the
+ * The palette of the track is a table of 32 colour words that venue_ptr_table names (a word table of the rodata); the
  * colour words are locals; the scene-node, part and colour callees are direct calls (the visual record the part call takes is the slot, its
  * scene-node handle member); the car-mines texture name is built as bytes from the words of the name table and passed to the typed
  * pp_res_record_find_by_name.
@@ -52,9 +52,9 @@ static u32 color_byte(u32 word, s32 k)
 }
 
 /* the palette entry (a colour word) the 5-bit field of a sound-flag word picks */
-static u32 palette_pick(u32 palette, u16 flags)
+static u32 palette_pick(const u32 *palette, u16 flags)
 {
-    return nat_peek_u32(palette + (u32)((flags & 63488) >> 11) * 4u);
+    return palette[(flags & 63488) >> 11];
 }
 
 static u32 with_alpha(u32 word, u32 alpha)
@@ -67,7 +67,8 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
     CarData *c;
     CarPartSlot *mdl;
     const Car *st;
-    u32 palette, p0, p1, p2, p3;
+    const u32 *palette;
+    u32 p0, p1, p2, p3;
     u32 col_a;                 /* the body colour (the part colour word) */
     u32 col_b0, col_b1;        /* the two object colours of the model entry */
     u8 mix[4];
@@ -95,7 +96,7 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
     st = &NAT_AT(cars, car);
     if (st->car_type == 2)
         pp_car_exhaust_flames_update(car, hidden);
-    palette = NAT_AT(venue_ptr_table, track_index);
+    palette = (const u32 *)NAT_AT(venue_ptr_table, track_index);   /* the 32 colour words of the track */
     p0 = palette_pick(palette, (u16)c->sound_flags_0);
     p3 = palette_pick(palette, (u16)c->sound_flags_3);
     p1 = palette_pick(palette, (u16)c->sound_flags_1);
@@ -108,10 +109,10 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
     if (20.0f <= f0) {
         f2 = (f0 - 20.0f) * wheel_gap_blend_scale;
         if (1.0f < f2) {
-            col_a = nat_peek_u32(palette + (u32)NAT_AT(track_blend_palette_index, track_index) * 4u);
+            col_a = palette[NAT_AT(track_blend_palette_index, track_index)];
             sel = 1;
         } else if (0.0f < f2) {
-            u32 other = nat_peek_u32(palette + (u32)NAT_AT(track_blend_palette_index, track_index) * 4u);
+            u32 other = palette[NAT_AT(track_blend_palette_index, track_index)];
 
             g = 1.0f - f2;
             for (k = 0; k < 3; k++)

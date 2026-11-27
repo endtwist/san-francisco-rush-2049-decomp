@@ -23,7 +23,7 @@ const u8 *dataGetLayer(u16 key, u16 *auxiliary)
     if (entry != NULL) {
         *auxiliary = entry->parameter;
         value = entry->payload;
-        layer_found_entry = entry;
+        layer_found_entry = (const u8 *)entry;
         return value;
     }
     layer_found_entry = NULL;
