@@ -674,6 +674,9 @@ static int heap_array_from(u32 phys, u32 stride, s32 sid, u32 *base, u32 *count)
     *base = phys;
     *count = (end - phys) / stride < HEAP_ARRAY_MAX ? (end - phys) / stride : HEAP_ARRAY_MAX;
     if (*count * stride > 0x40000u) *count = 0x40000u / stride;   /* at most 256 KB of records */
+    if (sid >= 0 && nat_structs[sid].heap_size >= 2u * stride && nat_structs[sid].heap_size % stride == 0 && *count > nat_structs[sid].heap_size / stride)
+        *count = nat_structs[sid].heap_size / stride;   /* no more than the block of the type holds (the model's allocation size: the voice table's 16 slots,
+                                                          * not the request nodes after it) */
     return *count >= 2u;
 }
 
