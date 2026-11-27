@@ -188,8 +188,11 @@ R(task_complete, return (u32)bs_task_complete(HOST(a[0]), TASK(a[1])))
 R(append_list,   bs_append_list(HOST(a[0]), TASK(a[1])); return 0)
 R(exec,          bs_exec(HOST(a[0]), TASK(a[1]), TASK(a[2])); return 0)
 R(yield,         bs_yield(HOST(a[0])); return 0)
-/* words the C run leaves in the image besides the native state's (written over the exported image, before the compare) */
+/* words (bytes) the C run leaves in the image besides the native state's (written over the exported image, before the compare) */
 static u32 g_post_at[4], g_post_val[4]; static int g_npost;
+static u32 g_postb_at[64]; static u8 g_postb_val[64]; static int g_npostb;
+typedef struct { u16 type; u8 status, errnum; } OSContStatusO;                  /* boot_libultra.h's records (nat_platform.h OSContStatus, OSContPad) */
+typedef struct { u16 button; s8 stick_x, stick_y; u8 errnum; } OSContPadO;
 static u32 get32(u32 p);
 /* __scSchedule's out-parameters are the caller's two task words (a[1], a[2]): host cells holding their tasks, written back as the tasks' addresses */
 static u32 run_schedule(const u32 *a)
@@ -271,10 +274,28 @@ R_SPINE(th_game, ORC_GAME)
 R_SPINE(th_loader, ORC_LOADER)
 R_SPINE(th_sim, ORC_SIM)
 /* the targets whose C is a registered port run through it */
-void bl_cont_get_init(void *bitpattern, void *status);
+void bl_cont_get_init(u8 *bitpattern, void *status);
 u64  bl_insert_timer(void *t);
 s32  bl_set_timer(void *t, u64 countdown, u64 interval, void *mq, u32 msg);
-R(get_init,      bl_cont_get_init(HOST(a[0]), HOST(a[1])); return 0)
+/* the controller records of osContGetReadData / __osContGetInitData are host records natively (boot_libultra.h, no model rows): the caller's records
+ * are host copies of the image's (the ROM layout: big-endian u16, then the bytes), written back to it after the export */
+static void post_byte(u32 phys, u8 v) { if (g_npostb < (int)(sizeof g_postb_at / sizeof g_postb_at[0])) { g_postb_at[g_npostb] = phys; g_postb_val[g_npostb++] = v; } }
+static u32 run_get_init(const u32 *a)
+{
+    u8 bits = mipsi_mem[a[0] & 0x1FFFFFFFu];
+    OSContStatusO st[4];
+    for (u32 i = 0; i < 4; i++) {
+        const u8 *b = mipsi_mem + (a[1] & 0x1FFFFFFFu) + 4 * i;
+        st[i].type = (u16)(b[0] << 8 | b[1]); st[i].status = b[2]; st[i].errnum = b[3];
+    }
+    bl_cont_get_init(&bits, st);
+    post_byte(a[0] & 0x1FFFFFFFu, bits);
+    for (u32 i = 0; i < 4; i++) {
+        u32 o = (a[1] & 0x1FFFFFFFu) + 4 * i;
+        post_byte(o, (u8)(st[i].type >> 8)); post_byte(o + 1, (u8)st[i].type); post_byte(o + 2, st[i].status); post_byte(o + 3, st[i].errnum);
+    }
+    return 0;
+}
 R(insert_timer,  return (u32)(bl_insert_timer(HOST(a[0])) >> 32))
 R(set_timer,     return (u32)bl_set_timer(HOST(a[0]), (u64)a[2] << 32 | a[3], (u64)a[4] << 32 | a[5], HOST(a[6]), a[7]))
 R(lzss_wrap,     return (u32)bsp_lzss(a[0], HOST(a[1])))
@@ -282,7 +303,21 @@ void    osContGetReadData(void *pad);
 s32     osContStartReadData(void *mq);
 s32     osContStartQuery(void *mq);
 void    osContGetQuery(void *status);
-R(get_read,      osContGetReadData(HOST(a[0])); return 0)
+static u32 run_get_read(const u32 *a)
+{
+    OSContPadO pad[4];
+    for (u32 i = 0; i < 4; i++) {
+        const u8 *b = mipsi_mem + (a[0] & 0x1FFFFFFFu) + 6 * i;
+        pad[i].button = (u16)(b[0] << 8 | b[1]); pad[i].stick_x = (s8)b[2]; pad[i].stick_y = (s8)b[3]; pad[i].errnum = b[4];
+    }
+    osContGetReadData(pad);
+    for (u32 i = 0; i < 4; i++) {
+        u32 o = (a[0] & 0x1FFFFFFFu) + 6 * i;
+        post_byte(o, (u8)(pad[i].button >> 8)); post_byte(o + 1, (u8)pad[i].button); post_byte(o + 2, (u8)pad[i].stick_x); post_byte(o + 3, (u8)pad[i].stick_y);
+        post_byte(o + 4, pad[i].errnum);
+    }
+    return 0;
+}
 R(start_read,    return (u32)osContStartReadData(HOST(a[0])))
 R(start_query,   return (u32)osContStartQuery(HOST(a[0])))
 R(get_query,     osContGetQuery(HOST(a[0])); return 0)
@@ -929,7 +964,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     int cf = 0;
     volatile u32 c_v0 = 0;
     g_stop_cnt = 0; g_stop_hit = 0; memset(g_stub_seqi, 0, sizeof g_stub_seqi);
-    memcpy(g_clog, g_snap + CALLLOG - 4, CLOG_BYTES); g_npost = 0;      /* the call log of the C run starts as the snapshot's (a pre= run logs too) */
+    memcpy(g_clog, g_snap + CALLLOG - 4, CLOG_BYTES); g_npost = 0; g_npostb = 0;      /* the call log of the C run starts as the snapshot's (a pre= run logs too) */
     g_cur_target = t->name; g_entry_sp = g_presp ? g_presp : PP_STACK_TOP_N64 - 0x800; g_cstack_hi = (uintptr_t)__builtin_frame_address(0);
     if (setjmp(jb) == 0) {
         alarm(CAND_SECONDS);
@@ -952,6 +987,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     pp_fault_jmp = NULL;
     memcpy(mipsi_mem + CALLLOG - 4, g_clog, CLOG_BYTES);
     if (!cf) for (int i = 0; i < g_npost; i++) put32(g_post_at[i], g_post_val[i]);
+    if (!cf) for (int i = 0; i < g_npostb; i++) mipsi_mem[g_postb_at[i]] = g_postb_val[i];
     if (g_verbose && g_orc_unplaced) printf("  note %s line %d: %u pointer arguments of stubbed calls had no N64 address (logged 0)\n", t->name, lineno, g_orc_unplaced);
     long nd = 0; u32 first = 0;
     for (u32 i = 0; i < GC_RDRAM_SIZE; i++) if (mipsi_mem[i] != g_ref[i]) { if (!nd) first = i; nd++; }
