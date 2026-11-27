@@ -5,8 +5,8 @@
  * The profile block of the model is the note image from +0 to +0x810 (nat_profile_blk.h): its byte regions hold the profile's big-endian bytes, the
  * words the model keeps as u32 members (the checksums) are host-order, so the checksum words of the parsed NlProfile are not the image's. The readers of
  * the view take values out of the byte regions (best times, coins, mileage, options); a reader of a checksum parses the image itself.
- * Nothing is read through an address. nat_profile_view_of fills a caller's ProfileView; nat_profile_owner_of builds the chain as one allocation
- * (checksums written big-endian into the image first) that nat_profile_owner_release frees.
+ * Nothing is read through an address. nat_profile_view_of fills a caller's ProfileView; nat_profile_owner_of (a default_car entry) and profile_owner_of
+ * (a ProfileRef) build the chain as one allocation (checksums written big-endian into the image first) that nat_profile_owner_release frees.
  */
 #ifndef NAT_PROFILE_VIEW_H
 #define NAT_PROFILE_VIEW_H
@@ -69,10 +69,10 @@ typedef struct NatProfileChain {
     NlProfile profile;
 } NatProfileChain;
 
-static inline const ProfileOwner *nat_profile_owner_of(const default_car_t *handle)
+/* the chain of a profile slot (NULL: an owner without object) */
+static inline const ProfileOwner *profile_chain_of_slot(const ProfileSlot *slot)
 {
     NatProfileChain *chain = (NatProfileChain *)calloc(1, sizeof *chain);
-    const ProfileSlot *slot = handle != NULL ? handle->object : NULL;
     const ProfileBlock *block = slot != NULL && slot->next != NULL ? slot->next->data : NULL;
     u8 image[NL_PROFILE_SIZE];
 
@@ -87,7 +87,19 @@ static inline const ProfileOwner *nat_profile_owner_of(const default_car_t *hand
     return &chain->owner;
 }
 
-/* releases a chain nat_profile_owner_of made */
+/* the chain of the player's profile handle `handle` (a default_car entry) */
+static inline const ProfileOwner *nat_profile_owner_of(const default_car_t *handle)
+{
+    return profile_chain_of_slot(handle != NULL ? handle->object : NULL);
+}
+
+/* the chain of a player's profile reference (players[i].profile: the slot it names), read-only */
+static inline const ProfileOwner *profile_owner_of(const ProfileRef *ref)
+{
+    return profile_chain_of_slot(ref != NULL ? ref->slot : NULL);
+}
+
+/* releases a chain nat_profile_owner_of / profile_owner_of made */
 static inline void nat_profile_owner_release(const ProfileOwner *owner)
 {
     free((void *)owner);
