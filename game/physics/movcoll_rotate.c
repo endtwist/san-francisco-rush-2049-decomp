@@ -2,7 +2,7 @@
  * movcoll_rotate -- rotates the moving-collision items of one object.
  *
  * Takes a tag, an origin vector and two 3x3 matrices. For every item in the moving-collision table (MovcollItem records) with that tag: the item's
- * rest-pose face matrix (nine big-endian s16 at 2^-14) is multiplied by both matrices and stored in the output face record (CollPoly, coll_face) as
+ * rest-pose face matrix (nine s16 at 2^-14) is multiplied by both matrices and stored in the output face record (CollPoly, coll_face) as
  * nine s16 scaled by 16384; the item's rest vertex (position s16 with 5-bit fractions, 1/32 units) is moved relative to the origin through both
  * matrices and stored back into the vertex table (CollVert, coll_vert).
  *
@@ -16,19 +16,13 @@ void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 void mat3_mul(const f32 (*m)[3], const f32 (*in)[3], f32 (*out)[3]);
 
-/* a big-endian s16 of the item's byte members */
-static s16 be_s16(const u8 *p)
-{
-    return (s16)((p[0] << 8) | p[1]);
-}
-
 /* trk_poly_mat: the nine s16 of an item's rest pose as a float matrix (units of 2^-14) */
-static void trk_poly_mat(const u8 *p, f32 (*o)[3])
+static void trk_poly_mat(const s16 *p, f32 (*o)[3])
 {
     s32 k;
 
     for (k = 0; k < 9; k++)
-        o[k / 3][k % 3] = (f32)be_s16(p + 2 * k) * 6.1035156e-5f;
+        o[k / 3][k % 3] = (f32)p[k] * 6.1035156e-5f;
 }
 
 void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*m2)[3])
@@ -51,17 +45,17 @@ void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*
         if (tag == item->id) {
             CollPoly *out;
             CollVert *pt;
-            u16 frac = (u16)((item->vertex_data[6] << 8) | item->vertex_data[7]);
+            u16 frac = item->vertex_frac;
 
-            trk_poly_mat(item->poly_data, mat);
+            trk_poly_mat(item->poly_body, mat);
             mat3_mul(m1, mat, mat2);
             mat3_mul(m2, mat2, mat);
             out = coll_face(item->poly);
             for (k = 0; k < 9; k++)
                 out->body[k] = pp_f2i_s16(mat[k / 3][k % 3] * 16384.0f);
-            va[0] = (f32)((be_s16(&item->vertex_data[0]) << 5) + ((frac & 31744) >> 10)) * 0.03125f;
-            va[1] = (f32)((be_s16(&item->vertex_data[2]) << 5) + ((frac & 992) >> 5)) * 0.03125f;
-            va[2] = (f32)((be_s16(&item->vertex_data[4]) << 5) + (frac & 31)) * 0.03125f;
+            va[0] = (f32)((item->vertex_pos[0] << 5) + ((frac & 31744) >> 10)) * 0.03125f;
+            va[1] = (f32)((item->vertex_pos[1] << 5) + ((frac & 992) >> 5)) * 0.03125f;
+            va[2] = (f32)((item->vertex_pos[2] << 5) + (frac & 31)) * 0.03125f;
             vb[0] = va[0] - origin[0];
             vb[1] = va[1] - origin[1];
             vb[2] = va[2] - origin[2];

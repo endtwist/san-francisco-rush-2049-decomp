@@ -1307,9 +1307,10 @@ field	MovcollBody	record	3
 field	MovcollBody	vel	5
 field	MovcollItem	id	4
 field	MovcollItem	poly	3
-field	MovcollItem	poly_data	2
+field	MovcollItem	poly_body	2
 field	MovcollItem	vertex	3
-field	MovcollItem	vertex_data	6
+field	MovcollItem	vertex_frac	2
+field	MovcollItem	vertex_pos	4
 field	MovcollRec	bodyr	8
 field	MovcollRec	bodyy	1
 field	MovcollRec	mass	2

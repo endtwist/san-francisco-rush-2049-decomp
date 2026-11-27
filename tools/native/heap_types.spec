@@ -738,14 +738,17 @@ field heap_800A4CB8_384 0x0 u8 in_use
 field heap_800A4CB8_384 0x1 s8 hold
 #   moving collision (movcoll_restore_tag): the item table is 32-byte records behind the pointer word at 0x801525EC (count: the s16 at
 #   0x8015267C); each item holds the id, the index of its poly (24-byte records of g_polys) and of its vertex (8-byte records of g_verts)
-#   and the 18 and 8 bytes of poly and vertex data it restores
+#   and the poly and vertex data it restores: the polygon's nine s16 rest-pose matrix entries (CollPoly.body) and the vertex's three s16
+#   coordinates and its u16 of packed 5-bit fractions (CollVert.pos, .frac); s16 / u16 members so the record view decodes them (the readers
+#   read halfwords: movcoll_restore_tag lhu, movcoll_rotate lh)
 global movcoll_items 0x801525EC ptr
 struct MovcollItem 32
   id     0 u16
   poly   2 u16
-  poly_data 4 u8[18]
+  poly_body 4 s16[9]
   vertex 22 u16
-  vertex_data 24 u8[8]
+  vertex_pos 24 s16[3]
+  vertex_frac 30 u16
 #   car model tables (car_model_tables_init): the 13 s16 model slots at 0x80142B08, the four bytes written at 0x80138664, the 24 texture
 #   definition pointers at 0x80143F68, 157 texture ids at 0x801427C0 (156 and the one after), 10 ids at 0x80161368
 array rgb_four 0x80138664 u8 4

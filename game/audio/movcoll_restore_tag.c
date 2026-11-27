@@ -1,14 +1,13 @@
 /*
  * movcoll_restore_tag — copies stored poly and vertex data back for all moving-collision records with a given tag.
  *
- * For each moving-collision item (movcoll_item_count of them) whose id equals the argument, the poly_data the item stores for its polygon
- * becomes the body of that polygon in the poly table (g_polys, entry item->poly) and the vertex_data it stores for its vertex becomes the
- * vertex in the vertex table (g_verts, entry item->vertex). The stored values are big-endian halfwords of the resource.
+ * For each moving-collision item (movcoll_item_count of them) whose id equals the argument, the poly_body the item stores for its polygon
+ * becomes the body of that polygon in the poly table (g_polys, entry item->poly) and the position and fraction word it stores for its vertex
+ * become the vertex in the vertex table (g_verts, entry item->vertex).
  *
  * ROM: 0x800B2D20 (216 bytes)
  */
 #include "native/types.h"
-#include "native/lang_table.h"
 #include "native/nat_table.h"
 
 /* The items, polygons and vertices are tables of records behind pointers (road data the loaders hand out), reached by index (nat_table.h). */
@@ -24,11 +23,11 @@ void movcoll_restore_tag(s32 arg0)
         if (arg0 == item->id) {
             poly = NAT_TABLE_RECORD(CollPoly, g_polys, item->poly, 24u);
             for (k = 0; k < 9; k++)
-                poly->body[k] = (s16)nat_be16(item->poly_data, 2u * (u32)k);
+                poly->body[k] = item->poly_body[k];
             vertex = NAT_TABLE_RECORD(CollVert, g_verts, item->vertex, 8u);
             for (k = 0; k < 3; k++)
-                vertex->pos[k] = (s16)nat_be16(item->vertex_data, 2u * (u32)k);
-            vertex->frac = nat_be16(item->vertex_data, 6);
+                vertex->pos[k] = item->vertex_pos[k];
+            vertex->frac = item->vertex_frac;
         }
     }
 }
