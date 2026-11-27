@@ -34,7 +34,9 @@ RETK = {'void': 'v', 'f32': 'f', 'f64': 'd'}
 # private copies whose parameters are a subset of the registry entry's: (address, copy parameter count) -> for each argument of the entry, the copy's
 # parameter it is (None: an argument the function never reads, recorded as 0). playgame_state_change's game_load_overlay(dst, dst_end, clear_start,
 # clear_end, loaded, rom) is the entry's (dst, name, end, bss_end, rom_start, bss_start, loaded, rom) without the two unused words.
-ARGMAP = {(0x800A11E4, 6): [0, None, 1, 3, None, 2, 4, 5]}
+# profile_option_set.c's copy of profile_track_option_set(handle, selector, value) is the entry's (a0 selector, a2 value, t0 handle cell): its
+# parameters in the other order.
+ARGMAP = {(0x800A11E4, 6): [0, None, 1, 3, None, 2, 4, 5], (0x800B4738, 3): [1, 2, 0]}
 
 REGISTRY_ADD = r'''
 /* tools/native/recorder/direct_calls.py: a call the reference makes as a plain C call (a private copy of a helper, a port calling another by its
