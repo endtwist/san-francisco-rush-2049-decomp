@@ -201,6 +201,10 @@ game/race/stat_race_update.c	dc-include: "dc_tex_banks.h"
 game/race/stat_race_update.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/race/stat_race_update.c	dc-pre: dc_blit_pool_infos_view();   (the directory entry of a blit: a host NlTexture)
 game/race/stat_race_update.c	dc-pre: dc_blit_pool_names_view();   (the names of the blits are ROM strings: read as bytes)
+game/frontend/results_menu_row_blit_update.c	dc-include: "dc_tex_banks.h"
+game/frontend/results_menu_row_blit_update.c	dc-pre: dc_texture_banks_prepare();   (stat_race_update and RenameBlit run for real inside it: the texture banks the state import leaves as tokens, decoded from the case words, dc_tex_banks.h)
+game/frontend/results_menu_row_blit_update.c	dc-pre: dc_blit_pool_infos_view();   (the directory entry of a blit: a host NlTexture, whose width stat_race_update divides)
+game/frontend/results_menu_row_blit_update.c	dc-pre: dc_blit_pool_names_view();   (the names of the blits are ROM strings: read as bytes)
 game/physics/car_reckon_snapshot.c	dc-direct: 0x8008D6B0=math/mat3_copy.c   (mat3_copy runs for real in both builds, so a perturbed orientation follows into the reckoned copy)
 game/audio/road_data_load_and_ai_reset.c	dc-answer: 0x800BAAA0   (road_data_load reads the track resource files; its recorded words are applied and it is not run)
 game/cars/car_slots_shuffle_load.c	dc-answer: 0x80097798, 0x800BAF98, 0x800BB02C, 0x8039156C   (res_request loads the model archives into the heap, heap_free_bytes reads the heap, car_model_slot_init sizes its slot from it and fe_car_slots_reset rewrites the slot and sound records: the reference of a perturbed variant answers all four from the recording, so the replay answers them too: their recorded words and results are applied, they are not run; each has its own diffcheck)

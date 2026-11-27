@@ -193,9 +193,38 @@ static inline void dc_blit_pool_infos_view(void)
 {
     unsigned i;
 
-    for (i = 0; i < sizeof blits / sizeof blits[0]; i++)
-        if (blits[i].info != NULL && blits[i].info != NAT_PTR_NONE && (nat_is_token(blits[i].info) || dc_in_raw(blits[i].info)))
-            blits[i].info = (BlitTexture *)dc_texture_entry(nat_map_n64(blits[i].info));
+    for (i = 0; i < sizeof blits / sizeof blits[0]; i++) {
+        const NatForeign *f;
+        u32 n64;
+
+        if (blits[i].info == NULL || blits[i].info == NAT_PTR_NONE)
+            continue;
+        n64 = nat_map_n64(blits[i].info);
+        f = nat_foreign_find(n64 & 0x1FFFFFFFu);
+        if (f != NULL && f->elem_n64 == DC_TEXTURE_ENTRY_N64)
+            continue;                                   /* an entry of a bank made here already */
+        if (!nat_is_token(blits[i].info) && !dc_in_raw(blits[i].info)) {
+            /* a record the state import made over the entry's bytes (the BlitTexture view of the directory block a heap holds): the game's info is the
+             * loader's entry, decoded from the same words */
+            NlTexture *host = (NlTexture *)calloc(1, sizeof *host);
+            u32 k, w = nt_rd32(n64 + 0x18);
+
+            for (k = 0; k < 16; k++)
+                host->name[k] = (char)nt_rd8(n64 + k);
+            host->width = nt_rd16(n64 + 0x10);
+            host->height = nt_rd16(n64 + 0x12);
+            host->siz = nt_rd8(n64 + 0x14);
+            host->fmt = nt_rd8(n64 + 0x15);
+            host->palette = (s16)nt_rd16(n64 + 0x16);
+            host->image = w != 0 ? dc_image_ptr(w) : NULL;
+            host->flags = nt_rd32(n64 + 0x1C);
+            host->spare = nt_rd32(n64 + 0x20);
+            nat_foreign_add(n64, DC_TEXTURE_ENTRY_N64, host, (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture entry");
+            blits[i].info = (BlitTexture *)host;
+            continue;
+        }
+        blits[i].info = (BlitTexture *)dc_texture_entry(n64);
+    }
 }
 
 
