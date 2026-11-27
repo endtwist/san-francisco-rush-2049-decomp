@@ -844,6 +844,7 @@ def layout_struct(st, names):
     ms = sorted(st.members, key=lambda m: (m.off, m.w))
     allm = sorted(ms + st.native_extra, key=lambda m: (m.off, m.w, m.ctype == 'native'))
     off = 0
+    end = 0
     al = 1
     for m in allm:
         if m.ctype == 'native' and m.src[1] == 'line':
@@ -854,13 +855,16 @@ def layout_struct(st, names):
             m.ctype = 'native'
         else:
             a, sz = m.align(), m.csize()
+        if m.ctype != 'native' and m.calts and any(t.endswith('*') for t, n in m.calts):
+            a, sz = max(a, 8), max(sz, 8)       # a C-only pointer alternative widens the union
         off = (off + a - 1) // a * a
         if m.at is not None:
             off = m.at
         m.native_off = off
         off += sz
+        end = max(end, off)
         al = max(al, a)
-    st.native_size = (off + al - 1) // al * al
+    st.native_size = (end + al - 1) // al * al
     if st.native_fixed is not None:
         st.native_size = st.native_fixed
     st.align = al
@@ -1005,8 +1009,9 @@ ROOT_ATTRS = {}      # root name (the state-map name or the final C name) -> (at
                     # root), late (declared and defined after the others), macro=PTR_ROOT|TEXT_ROOT (its nat_roots row as that macro)
 KEEP_STRUCT = {}     # `keepstruct BLOCK [SIZE]`: a placeholder block of one member stays a struct (of N64 size SIZE) instead of a plain root
 STRUCT_ATTRS = []    # `structattr` lines: a Struct holding the attributes and the @c / @assert / native lines for the struct of that final name
+MEMBER_EDITS = []    # `addmember STRUCT NAME OFF KIND [TARGET] | ... ;;TEXT` / `delmember STRUCT NAME`: members added to / removed from a final struct
 MEMBER_ATTRS = []    # `memberattr STRUCT MEMBER | key=value ;;TEXT`: the attributes of a member the spec does not make (applied to the final names)
-SPEC_TEXT_DIRECTIVES = ('cbgroup', 'cbtext', 'cbhtext', 'memberattr', 'rootattr', 'hinclude', 'cinclude', 'htypedef', 'cdoc', 'cdoc+', 'cdoc=', 'place', 'text', 'rgroup', 'bssclear', 'ctail')
+SPEC_TEXT_DIRECTIVES = ('addmember', 'delmember', 'cbgroup', 'cbtext', 'cbhtext', 'memberattr', 'rootattr', 'hinclude', 'cinclude', 'htypedef', 'cdoc', 'cdoc+', 'cdoc=', 'place', 'text', 'rgroup', 'bssclear', 'ctail')
 FN_CC = {}          # the ;;comment of a fntype line
 FN_TYPES = {}       # `fntype` lines of the spec: name -> (return type, parameter list in parentheses)
 CALLBACKS = []      # `callback` lines of the spec: (fn type, ROM address, C name)
@@ -1044,6 +1049,10 @@ def load_presentation():
         rest = raw.split(None, 1)[1] if len(raw.split(None, 1)) > 1 else ''
         if k == 'memberattr':
             MEMBER_ATTRS.append((f[1], f[2], at, cc))
+        elif k == 'addmember':
+            MEMBER_EDITS.append(('add', f[1], (f[2], int(f[3], 0), f[4], f[5] if len(f) > 5 else '', at, cc)))
+        elif k == 'delmember':
+            MEMBER_EDITS.append(('del', f[1], f[2]))
         elif k == 'rootattr':
             old = ROOT_ATTRS.get(f[1], ({}, None))
             ROOT_ATTRS[f[1]] = (dict(old[0], **at), cc if cc is not None else old[1])
@@ -2217,7 +2226,7 @@ def cdecl(m):
 def cdecl1(m):
     def one(name, ct, tgt):
         if name == m.name and m.cdt:
-            t = m.cdt + ' '
+            t = m.cdt + ('' if m.cdt.endswith('*') else ' ')
         elif ct == 'ptr':
             t = (tgt.name + ' *') if tgt is not None else ((m.ptype + ' *') if (m.ptype and name == m.name) else 'void *')
             if m.cconst and name == m.name:
@@ -3421,6 +3430,23 @@ def apply_member_attrs(M):
             for m in st.native_extra:
                 if isinstance(m.target, str):
                     resolve_ptr(m, m.target, by)
+        layout_struct(st, M.names)
+    typed = {x.name: x for x in M.structs}
+    for op, sn, arg in MEMBER_EDITS:
+        st = by.get(sn)
+        if st is None:
+            raise SystemExit('heap_types.spec: %smember %s: no such struct' % (op, sn))
+        if op == 'del':
+            if not any(m.name == arg for m in st.members):
+                raise SystemExit('heap_types.spec: delmember %s %s: no such member' % (sn, arg))
+            st.members = [m for m in st.members if m.name != arg]
+        else:
+            m = spec_member(*arg)
+            if m.ctype == 'ptr' and isinstance(m.target, str):
+                resolve_ptr(m, m.target, typed)
+            if m.ctype == 'nested':
+                m.innerst = typed[m.inner]
+            (st.native_extra if m.ctype == 'native' else st.members).append(m)
         layout_struct(st, M.names)
     for sn, mn, at, cc in MEMBER_ATTRS:
         st = by.get(sn)

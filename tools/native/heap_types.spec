@@ -2649,7 +2649,11 @@ array entry_name 0x80143EF0 u8 24 fixed
 # (rest6 L16: the name words are pointers to the name string bytes of the track data: `ptr u8`; the resolved resource words stay u32, they hold bank addresses)
 struct TexAnimRow 20
   name  0 ptr u8
+  first 4 s16
+  last  6 s16
+  step  8 s8
   kind  9 s8
+  ticks 10 s16
   time 12 f32
   data 16 u32
 struct TexItem 12
@@ -2659,12 +2663,12 @@ struct TexItem 12
 struct TexSequence 20
   count        0 s16
   maximum      2 s16
+  direction    4 s16
   current      6 s16
   time         8 f32
   default_time 12 f32
   items       16 ptr TexItem
-# (the table words tex_anim_table[].row / tex_flipbook_table[].sequence stay u32: a typed pointer member of a root is a token for data outside the model;
-# the rows and sequences are made with nat_obj_at)
+# (tex_anim_update, 80e61dc44: the table words tex_anim_table[].row / tex_flipbook_table[].sequence point at the roots tex_anim_rows / tex_sequences)
 array unk_8011B5AC 0x8011B5AC u16 8
 
 # ---- round 4, U6-objects-race-battle (game/battle/battle_*.c): the battle overlay's per-player HUD and lock-on records (image B BSS)
@@ -4889,8 +4893,8 @@ memberattr gfx_t dl_buffer | ptr=GfxCmd
 memberattr heap_t default_heap | ptr=Heap
 memberattr hw_t cmd_cursor | ptr=AudioCmd
 memberattr hw_t cmd_cursor_aligned | ptr=AudioCmd
-memberattr hw_t voice_slots | ptr=AudioVoiceBlock
-memberattr hw_t voice_block | ptr=AudioVoiceBlock
+memberattr hw_t voice_slots | ptr=AudioVoiceBlock | ctype=AudioState *
+memberattr hw_t voice_block | ptr=AudioVoiceBlock | ctype=AudioState *
 memberattr hw_t sfd_buffer0 | ptr=AudioBlock
 memberattr hw_t sfd_buffer1 | ptr=AudioBlock
 memberattr hw_t work_buffer | ptr=u8
@@ -4905,3 +4909,32 @@ memberattr taskrec_t commands | ptr=c:FrameDl
 memberattr taskrec_t next_framebuffer | ptr=u16
 memberattr tex_anim_table_t row | ptr=TexAnimRow
 memberattr tex_flipbook_table_t sequence | ptr=TexSequence
+#   members the lanes added to generated blocks
+addmember Car rpm_align 0x7D2 s16 | src=race_init clears the record (access trace: no reader) | w=1 ;;   /* the halfword after rpm (MODELDAT: rpm is followed by a word): race_init clears it with the record, nothing reads or writes it after */
+delmember drone_route_cursor_t _pad_0x0
+delmember drone_route_cursor_t _pad_0xC
+addmember drone_route_cursor_t beep_countdown 0x0 s32 | src=access trace | w=3
+addmember drone_route_cursor_t track_map_texture_size 0xC s32 | src=access trace | w=3
+delmember grid_ofs_t _pad_0x4
+addmember grid_ofs_t y 0x4 f32 | src=respawn: the original copies f32[3] per row (cp3 0x801210E8 + row * 12) | w=1
+addmember grid_ofs_t z 0x8 f32 | src=respawn: the original copies f32[3] per row (cp3 0x801210E8 + row * 12) | w=1
+memberattr gViewportOffsetXExtra_t word1 | alt=OSViMode * mode ;;   /* element 3: the mode in force (a VI mode of nat_vi.custom[]) as .mode; element 5: the overlay ROM offsets */
+#   the hardware layer's OSTask (hw_task_submit writes it: 0x800382F8 .. 0x8003832F), after the last members in the native struct
+memberattr hw_t last_built_index | at=176
+memberattr hw_t frame_callback_drain | at=178
+addmember hw_t task_type 0x2F0 u32 | src=audio sched | w=6 | at=180
+addmember hw_t task_flags 0x2F4 u32 | src=audio sched | w=6 | at=184
+addmember hw_t task_ucode_boot 0x2F8 u32 | src=audio sched | w=6 | at=188
+addmember hw_t task_ucode_boot_size 0x2FC u32 | src=audio sched | w=6 | at=192
+addmember hw_t task_ucode 0x300 u32 | src=audio sched | w=6 | at=196
+addmember hw_t task_ucode_size 0x304 u32 | src=audio sched | w=6 | at=200
+addmember hw_t task_ucode_data 0x308 u32 | src=audio sched | w=6 | at=204
+addmember hw_t task_ucode_data_size 0x30C u32 | src=audio sched | w=6 | at=208
+addmember hw_t task_dram_stack 0x310 u32 | src=audio sched | w=6 | at=212
+addmember hw_t task_dram_stack_size 0x314 u32 | src=audio sched | w=6 | at=216
+addmember hw_t task_output_buff 0x318 u32 | src=audio sched | w=6 | at=220
+addmember hw_t task_output_buff_size 0x31C u32 | src=audio sched | w=6 | at=224
+addmember hw_t task_data_ptr 0x320 ptr const:AudioBlock | src=audio sched | w=6 | at=232
+addmember hw_t task_data_size 0x324 u32 | src=audio sched | w=6 | at=240
+addmember hw_t task_yield_data_ptr 0x328 u32 | src=audio sched | w=6 | at=244
+addmember hw_t task_yield_data_size 0x32C u32 | src=audio sched | w=6 | at=248
