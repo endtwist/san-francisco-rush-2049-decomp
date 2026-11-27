@@ -135,7 +135,14 @@ void pp_options_menu_setup(void)
         pp_view_records_reset_all();
         blit = pp_NewMultiBlit(0, 0, &options_list_blit, 1);
     } else {
-        options_menu.controller_removed = (s8)(NAT_AT(pads, player0_pad()).connected == 0);
+        {
+            /* In a race (OPTIONS from the pause menu) the word is the float of a live effect record (0x4404D234 at the first pause of a 1P race on
+             * TRACK 1), no pad index: the original's read lands outside the four pad records, and the reference (main c6757b7a) leaves the flag 0
+             * there (tools/playable/scripts/coverage/pause_options.txt, per field). A pad index reads that pad's record. */
+            s32 pad = player0_pad();
+
+            options_menu.controller_removed = (s8)((u32)pad < 4u ? NAT_AT(pads, pad).connected == 0 : 0);
+        }
         nat_text_lock_take();
         pp_text_font_set(13);
         nat_text_lock_give();
