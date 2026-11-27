@@ -25,7 +25,7 @@
 #include "native/nat_bounds.h"
 #include "native/lang_table.h"
 
-void pp_pak_note_image_release(PakImageObj *obj);
+void pp_pak_note_image_release(ProfileRef *ref);
 void pp_records_merge_player(const ProfileRef *handle);
 s32 pp_profile_load(ProfileRef *h);
 s32 pp_profile_progress_erase(ProfileRef *arg0);
@@ -754,7 +754,7 @@ void fe_rec_records_input(void)
                         return;
                     stats_totals_accumulate(n);
                     pp_records_merge_player(n);
-                    pp_pak_note_image_release((PakImageObj *)(n));
+                    pp_pak_note_image_release(n);
                 }
             }
         }
@@ -917,7 +917,7 @@ void fe_rec_screen(void)
             fe_rec_page(0);
             if (note_selected() != NULL) {
                 pp_pak_file_active_set(note_selected()->slot->note, 0);
-                pp_pak_note_image_release((PakImageObj *)(note_selected()));
+                pp_pak_note_image_release(note_selected());
             }
         }
     }

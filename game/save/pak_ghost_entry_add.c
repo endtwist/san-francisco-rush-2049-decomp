@@ -24,7 +24,7 @@ void pp_lang_update(void);
 void update_viewport(s32 x, s32 y);   /* boot/boot_vi.c */
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 void pp_records_merge_player(const ProfileRef *handle);   /* save/records_merge_player.c */
-void pp_pak_note_image_release(PakImageObj *obj);   /* objects/pak_note_image_release.c: the callers hand it the profile slot */
+void pp_pak_note_image_release(ProfileRef *ref);   /* objects/pak_note_image_release.c: the profile reference */
 
 ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry);
 NAT_LIST_CHECK(GhostRefHeadA, first, last);
@@ -83,6 +83,6 @@ ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
     }
     pp_list_insert_before((NatList *)&ghost_refs_a, cell, node);
     pp_records_merge_player(cell);
-    pp_pak_note_image_release((PakImageObj *)cell->slot);
+    pp_pak_note_image_release(cell);
     return cell;
 }

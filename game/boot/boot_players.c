@@ -63,7 +63,7 @@ s32 pp_profile_load(ProfileRef *h);
 void pp_profile_options_sync(ProfileRef *handle);
 void pp_profile_load_or_init(ProfileRef *h);
 void pp_pak_file_active_set(PakNoteHandle *handle, s32 active);
-void pp_pak_note_image_release(PakImageObj *obj);
+void pp_pak_note_image_release(ProfileRef *ref);
 s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);   /* math/sign_extend_call.c: scene_node_create with the index sign-extended */
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
@@ -801,7 +801,7 @@ void fe_players_screen(void)
                 if (NAT_AT(player_board_active, i) != 0) break;
                 pp_visual_objects_update(1);
                 pp_pak_file_active_set(car_of(i)->slot->note, 0);
-                pp_pak_note_image_release((PakImageObj *)car_of(i)->slot);
+                pp_pak_note_image_release(car_of(i));
                 fe_players_row_flags(-1);
                 fe_players_set_substate(i, 0);
                 fe_players_draw((u32)i);
@@ -852,7 +852,7 @@ void fe_players_screen(void)
                 for (k = 0; k < n; k++)
                     if (o == car_of(k)) break;
                 if (!(k < n)) {
-                    pp_pak_note_image_release((PakImageObj *)o->slot);
+                    pp_pak_note_image_release(o);
                     n = num_humans;
                 }
             }
