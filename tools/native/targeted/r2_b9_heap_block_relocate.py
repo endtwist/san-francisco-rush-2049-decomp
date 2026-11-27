@@ -10,6 +10,7 @@ H = 0x80300000
 FIRST = 0x80300060
 LOCK = 0x80152770
 SLOT = 0x80156D44          # arr_80156D38[0].p0C, a model word the move writes
+LIST = 0x801527C8          # the heap list head heap_find walks (a list of this one heap: the reference runs heap_find and heap_block_find for real)
 
 
 def layout(blocks):
@@ -20,7 +21,7 @@ def layout(blocks):
         a += 32 + b['size']
     end = a
     w = {H + 0: 0xFEDCBA98, H + 4: 0, H + 8: addrs[0], H + 12: addrs[-1], H + 16: end, H + 20: 8 << 16,
-         H + 24: 0, H + 28: 0, H + 32: 0}
+         H + 24: 0, H + 28: 0, H + 32: 0, LIST: H}
     for i, (b, at) in enumerate(zip(blocks, addrs)):
         w[at + 0] = 0xFEDCBA98
         w[at + 4] = addrs[i + 1] if i + 1 < len(blocks) else 0
@@ -66,20 +67,22 @@ def blk(size, used=0, tag=0, lock=0, owner=0):
 
 
 def seeds(D):
+    """every moved block has tag 0: the function frees the old block with heap_free(old, 0), whose heap_block_find skips a block of another tag and
+    returns NULL (a tagged block faults in the reference at the null block's fields), so a tagged block is outside the function's domain"""
     out = []
     # move into a big free block at the front: split (0x200 - 0x40 >= 64), the block has a handle slot, tag and lock count
-    out.append(seed(D, [blk(0x200), blk(0x40, 1, 3, 5, SLOT), blk(0x80, 1)], 1))
+    out.append(seed(D, [blk(0x200), blk(0x40, 1, 0, 5, SLOT), blk(0x80, 1)], 1))
     # same, the block is the last one (the free block's remainder takes over the chain)
     out.append(seed(D, [blk(0x200), blk(0x40, 1, 0, 0, SLOT)], 1))
     # a free block of exactly the size, and one 0x20 larger (remainder under 64): no split
-    out.append(seed(D, [blk(0x40), blk(0x40, 1, 2, 0, SLOT), blk(0x20, 1)], 1))
+    out.append(seed(D, [blk(0x40), blk(0x40, 1, 0, 2, SLOT), blk(0x20, 1)], 1))
     out.append(seed(D, [blk(0x60), blk(0x40, 1, 0, 1, SLOT), blk(0x20, 1)], 1))
     out.append(seed(D, [blk(0x7F), blk(0x40, 1, 0, 0, SLOT)], 1))
     # a used block in front, then the free one
-    out.append(seed(D, [blk(0x20, 1), blk(0x100), blk(0x40, 1, 1, 0, SLOT), blk(0x20)], 2))
+    out.append(seed(D, [blk(0x20, 1), blk(0x100), blk(0x40, 1, 0, 1, SLOT), blk(0x20)], 2))
     # a too small free block directly in front of the block (adjacent), the block last / not last
     out.append(seed(D, [blk(0x20, 1), blk(0x20), blk(0x100, 1, 0, 0, SLOT)], 2))
-    out.append(seed(D, [blk(0x20, 1), blk(0x20), blk(0x100, 1, 4, 2, SLOT), blk(0x40, 1)], 2))
+    out.append(seed(D, [blk(0x20, 1), blk(0x20), blk(0x100, 1, 0, 4, SLOT), blk(0x40, 1)], 2))
     out.append(seed(D, [blk(0x20), blk(0x80, 1, 0, 0, SLOT), blk(0x40)], 1))
     # a too small free block that is not directly in front: nothing fits, the walk reaches the block
     out.append(seed(D, [blk(0x20), blk(0x20, 1), blk(0x80, 1, 0, 0, SLOT)], 2))
