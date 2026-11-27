@@ -25,5 +25,5 @@ void *res_slot_data(s32 index)
  * the words of the resource (lang_text_parse) or keep it. */
 u32 pp_res_slot_data_get(s32 index)
 {
-    return nat_heap_payload_addr(NAT_AT(res_slots, index).data);
+    return heap_payload_origin(NAT_AT(res_slots, index).data);
 }

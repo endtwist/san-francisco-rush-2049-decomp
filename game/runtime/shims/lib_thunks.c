@@ -26,7 +26,7 @@ void euler_to_matrix(f32 (*matrix)[3], const f32 *angle);
 void vec3_mul_mat3_signed(const f32 *vec, f32 *out, const f32 *mat);
 
 /* ---- bsearch: the comparison function arrives as a ROM code address, the key and the elements as N64 addresses (texts of loader data) */
-extern s32 race_load_cmp_name(u32 a, u32 b);                      /* race/race_load.c (0x8009508C) */
+extern s32 race_load_cmp_name(const u8 *a, const u8 *b);          /* race/race_load.c (0x8009508C) */
 
 typedef s32 (*AddressCompare)(u32 key, u32 element);
 
@@ -35,11 +35,16 @@ static s32 compare_names_15_at(u32 key, u32 element)
 {
     return compare_names_15(key != 0 ? nat_ptr(key) : NULL, element != 0 ? nat_ptr(element) : NULL);
 }
+/* the comparator the bsearch shim calls with the two names' N64 addresses (the key, a texture directory entry), for race_load_cmp_name on the names */
+static s32 race_load_cmp_name_at(u32 a, u32 b)
+{
+    return race_load_cmp_name(a != 0 ? (const u8 *)nat_ptr(a) : NULL, b != 0 ? (const u8 *)nat_ptr(b) : NULL);
+}
 
 static AddressCompare address_comparator(u32 rom)
 {
     if (rom == 0x80095120u) return compare_names_15_at;
-    if (rom == 0x8009508Cu) return race_load_cmp_name;
+    if (rom == 0x8009508Cu) return race_load_cmp_name_at;
     pp_fault("bsearch: comparison function outside the known set", rom);
     return NULL;
 }

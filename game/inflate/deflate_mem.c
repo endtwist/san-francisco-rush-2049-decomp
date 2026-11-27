@@ -29,10 +29,9 @@
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_heap_alloc.h"
+#include "native/nat_heap.h"
 #include "deflate_native.h"
 
-void *pp_heap_alloc(Heap *heap, u32 size);
-u32 nat_heap_payload_addr(const void *payload);   /* native/nat_heap.c: the address the original gives a payload (the foreign run's key) */
 void pp_heap_free_locked(void *block);   /* memory/heap_free_locked.c: heap_free under the heap lock (the block's payload) */
 
 void _tr_init(internal_state *s);
@@ -84,7 +83,7 @@ static void *zheap_alloc(u32 size)
 /* zcalloc for a raw buffer: the heap block of `size` bytes with a host array for its payload */
 static u8 *zbuf_new(u32 size, DmKind kind, u32 lit)
 {
-    u32 n64 = nat_heap_payload_addr(zheap_alloc(size));
+    u32 n64 = heap_payload_origin(zheap_alloc(size));
     DmRun *run = NULL;
     int i;
 

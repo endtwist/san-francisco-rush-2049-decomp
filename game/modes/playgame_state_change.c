@@ -22,13 +22,13 @@
  * players[i].profile -> ProfileSlot (note), handed to the callee as the typed record (NULL when the player has none). */
 #include "modes/modes.h"
 #include "native/nat_host.h"
+#include "native/nat_heap.h"
 #include "native/nat_font.h"
 #include "boot/boot_vi.h"
 void pp_pak_note_image_release(PakImageObj *obj);
 s32 bsp_inflate(u32 rom, void *dst, u32 alloc);   /* boot/boot_spine.c */
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c: the resource request, the slot index */
-void overlay_a_bss_clear(void);   /* native/native_layout.c: zeroes the front end overlay's bss state */
-void overlay_b_bss_clear(void);   /* native/native_layout.c: zeroes the battle overlay's bss state */
+#define OVERLAY_REGION_BYTES 0x30F80u   /* the overlay region's length: both images load into it */
 void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7);   /* boot/boot_gfx.c: the voice manager (sound lists, command thread, source pools) */
 void pp_res_models_mirror_apply(s32 index);
 void race_load_slots_reset(void);
@@ -65,21 +65,16 @@ void pp_pak_note_scan(u32 a0, u32 a1);
  * front end [0x803B9A50, 0x803BAE20) overlay_a_bss_clear, battle [0x80394F70, 0x8039B440) overlay_b_bss_clear */
 
 /* the overlay region as the heap block it is claimed as */
-static void *overlay_region_block(void)
-{
-    return overlay_region;
-}
-
 /* ROM: 0x800A11E4 game_load_overlay (private copy): once per overlay, claims the overlay region in the heap, locks the block, inflates the image from
  * `rom`, clears the image's bss (bss_clear) and sets the flag. */
 static void load_overlay(void (*bss_clear)(void), s8 *loaded, u32 rom)
 {
-    void *region = overlay_region_block();
+    void *region = overlay_region();
     void *reserved;
 
     if (*loaded != 0)
         return;
-    reserved = heap_alloc_at(region, (s32)sizeof overlay_region);
+    reserved = heap_alloc_at(region, (s32)OVERLAY_REGION_BYTES);
     heap_block_use_count_adjust(reserved, 0);
     bsp_inflate(rom, region, 1);
     bss_clear();
@@ -95,7 +90,7 @@ static void pp_overlay_b_load(void)
 static void overlay_release(void)
 {
     nat_heap_lock_take();
-    heap_free(overlay_region_block(), 0);
+    heap_free(overlay_region(), 0);
     nat_heap_lock_give();
 }
 

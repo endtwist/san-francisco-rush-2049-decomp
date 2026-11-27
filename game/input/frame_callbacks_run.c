@@ -10,14 +10,12 @@
 #include "native/types.h"
 
 
-typedef void (*FrameCallbackFn)(void);
-
 void frame_callbacks_run(void);
 extern void pp_frame_callbacks_init(void);   /* boot/frame_callbacks_init.c */
 
 /* Entry i of the callback table: entry 0 is a member of track_state_block, entries 1..9 are frame_callbacks_1_9. Each holds the function the registering
  * code passed (frame_callback_add); the only one ever registered is the pulsing text colour update. */
-static FrameCallbackFn frame_callback(s32 i)
+static FrameFn frame_callback(s32 i)
 {
     switch (NAT_IDX(i, 10)) {
     case 0: return track_state_block.frame_callback_0;
@@ -32,7 +30,7 @@ void frame_callbacks_run(void)
         pp_frame_callbacks_init();
     }
     for (i = 0; i < 10; i++) {
-        FrameCallbackFn callback = frame_callback(i);
+        FrameFn callback = frame_callback(i);
         if (callback != NULL) {
             callback();
         }
