@@ -1,11 +1,7 @@
 {
- "other": {
-  "bridge": 4,
-  "lit": 19
- },
  "prod": {
-  "bridge": 414,
-  "lit": 142,
+  "bridge": 232,
+  "lit": 101,
   "image": 50,
   "addr": 89
  },
@@ -24,20 +20,25 @@
   "image": 31,
   "lit": 53,
   "addr": 31,
-  "bridge": 233,
+  "bridge": 206,
   "dispatch": 7
  },
+ "allowlisted": {
+  "bridge": 33,
+  "lit": 3,
+  "image": 9
+ },
  "generated": {
-  "lit": 1948,
+  "lit": 1959,
   "bridge": 1
  },
- "allowlisted": {
-  "image": 9,
-  "bridge": 1
+ "other": {
+  "lit": 19,
+  "bridge": 2
  },
  "harness": {
   "addr": 248,
-  "bridge": 374,
+  "bridge": 364,
   "lit": 864,
   "dispatch": 20,
   "image": 33,
