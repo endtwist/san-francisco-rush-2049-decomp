@@ -18,6 +18,8 @@ OUT="$GCB/boot-test"; mkdir -p "$OUT"
 export DUMPS=${DUMPS:-$ROOT/dumps}
 CF="-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter -Wno-unused-function"
 make -s -C "$G/runtime" lib GC_BUILD_DIR="$GCB" >/dev/null   # the production library: the native state the boot sources name
+# inflate_check runs the native decoder on the native state of the image (harness/state_native.c, the serializer) and links the boot sources the library names
+INFL_LINK="$G/runtime/pp_shadow.c $ROOT/tools/native/harness/nat_live_view.c $ROOT/tools/native/harness/native_ser.c $ROOT/tools/native/harness/state_native.c $D/boot_spine.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c $D/boot_adapters.c $D/boot_pfs.c $D/boot_pfs_rom.c $D/boot_online.c"
 BOOT_SRCS="$D/test/oracle_spine.c $D/boot_inflate.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c $D/boot_adapters.c $D/boot_pfs.c $D/boot_pfs_rom.c $D/boot_online.c"
 cc $CF -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/oracle_boot" \
    "$D/test/oracle_boot.c" "$D/test/oracle_stubs.c" "$D/test/host_stubs.c" $BOOT_SRCS "$G/runtime/pp_registry.c" "$GCB/ported/libgamecore_ported.a" "$G/runtime/test/pp_fallback_rom.c" \
@@ -29,8 +31,8 @@ if [ "$BUILD_ONLY" = 1 ]; then
   cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/lzss_check" "$D/test/lzss_check.c" "$D/test/host_stubs.c" "$D/boot_res.c" "$D/boot_spine.c" \
      $D/boot_inflate.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c $D/boot_adapters.c $D/boot_pfs.c $D/boot_pfs_rom.c $D/boot_online.c \
      "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" $CHK_LINK -lz -lm -lpthread
-  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/inflate_check" "$D/test/inflate_check.c" "$D/test/host_stubs.c" "$D/boot_res.c" "$D/boot_inflate.c" \
-     "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" $CHK_LINK -lz -lm -lpthread
+  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -I"$ROOT/tools/native/harness" -o "$OUT/inflate_check" "$D/test/inflate_check.c" "$D/test/host_stubs.c" "$D/boot_res.c" "$D/boot_inflate.c" \
+     $INFL_LINK "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" $CHK_LINK -lz -lm -lpthread
   echo "PASS boot (build only)"; exit 0
 fi
 set +e
@@ -62,9 +64,10 @@ if [ -f "$ROMF" ]; then
   "$OUT/lzss_check" "$ROMF" "$RES" "$DUMPS/m64ctl/c1.bin" | tail -1; [ ${PIPESTATUS[0]} -eq 0 ] || rc4=1
   # the ported DEFLATE decoder on real data: every DEFLATE resource (C = ROM decoder = resources folder) and the
   # real RAM-path call of the ghost2 session
-  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/inflate_check" "$D/test/inflate_check.c" "$D/test/host_stubs.c" "$D/boot_res.c" "$D/boot_inflate.c" \
-     "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" $CHK_LINK -lz -lm -lpthread
-  ICAP="$DUMPS/fA/caps/fA_ghost2_f8000697C_0.bin.gz"; [ -f "$ICAP" ] && "$OUT/inflate_check" "$ROMF" "$RES" "$ICAP" "$ICAP" | grep -E '^(PASS|FAIL|SKIP)'; [ ${PIPESTATUS[0]} -eq 0 ] || rc4=1
+  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -I"$ROOT/tools/native/harness" -o "$OUT/inflate_check" "$D/test/inflate_check.c" "$D/test/host_stubs.c" "$D/boot_res.c" "$D/boot_inflate.c" \
+     $INFL_LINK "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" $CHK_LINK -lz -lm -lpthread
+  # + the whole-decoder lines (inf_ram) of the designed streams above, C vs ROM
+  ICAP="$DUMPS/fA/caps/fA_ghost2_f8000697C_0.bin.gz"; [ -f "$ICAP" ] && INFLATE_DESIGNED="$OUT/cases_inflate.txt:$OUT/inflate:$DUMPS" "$OUT/inflate_check" "$ROMF" "$RES" "$ICAP" "$ICAP" | grep -E '^(PASS|FAIL|SKIP)'; [ ${PIPESTATUS[0]} -eq 0 ] || rc4=1
 else
   echo "SKIP lzss_check: no ROM ($ROMF)"
 fi
