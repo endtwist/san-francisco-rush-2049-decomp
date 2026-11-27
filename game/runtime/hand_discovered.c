@@ -7,7 +7,7 @@
  *
  * ROM: none (C helper)
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 const PPPortInfo *const *hand_render_register(void);
 void pp_hand_discovered_register(void)
 {

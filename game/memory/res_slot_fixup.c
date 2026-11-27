@@ -27,16 +27,13 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_view.h"
-#include "native/nat_reschunks.h"
+#include "memory/res_chunks.h"
 #include "native/nat_res_typed.h"
 #include "native/nat_heap.h"
 #include "render/thunk_words.h"
 #include <stdlib.h>
 
 void pp_res_slot_fixup(s32 slot, s32 first);
-void pp_res_chunks_init(ResTab *table, void *header_block);
-void pp_res_chunks_rebase(ResTab *table, u32 base, u32 delta);
-s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out);
 void pp_res_models_mirror_apply(s32 index);
 
 #define KEY_OBHD 1329743940   /* 'OBHD' */
@@ -90,7 +87,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
     model_tabs_t *objs = &NAT_AT(model_tabs, slot);
     TextureBank *texs = &NAT_AT(texture_tabs, slot);
     palette_tab_t *pals = &NAT_AT(palette_tabs, slot);
-    ResTab ctx;
+    ResChunks ctx;
     u32 flags = 0;
     u32 src;
     u32 base = 0;
@@ -126,29 +123,29 @@ void pp_res_slot_fixup(s32 slot, s32 first)
         block_bytes = nat_heap_block_size(nat_map_host(src));
         nat_res_typed_forget(src, block_bytes);     /* objects of an earlier resource that stood on this block are gone: the words below are the block's own */
         if (first != 0) {
-            pp_res_chunks_init(&ctx, nat_map_host(src));
+            pp_res_chunks_init(&ctx, nat_map_host(src), src);
         } else {
             base = res_word(r->p0C) - r->w10;
-            pp_res_chunks_rebase(&ctx, src, base);
+            pp_res_chunks_rebase(&ctx, nat_map_host(src), src, base);
         }
         r->w10 = res_word(r->p0C);
-        value = pp_lookup_with_output(&ctx, KEY_OBHD, &objs->count);
+        value = (s32)res_chunks_word(&ctx, pp_lookup_with_output(&ctx, KEY_OBHD, &objs->count));
         objs_addr = (u32)value;
         objs->ptr = (NlModel *)nat_map_host(objs_addr);
-        value = pp_lookup_with_output(&ctx, KEY_TXHD, &texs->count);
+        value = (s32)res_chunks_word(&ctx, pp_lookup_with_output(&ctx, KEY_TXHD, &texs->count));
         texs_addr = (u32)value;
         texs->first = (NlTexture *)nat_map_host(texs_addr);
-        value = pp_lookup_with_output(&ctx, KEY_PLHD, &pals->count);
+        value = (s32)res_chunks_word(&ctx, pp_lookup_with_output(&ctx, KEY_PLHD, &pals->count));
         pals_addr = (u32)value;
         pals->pal = (NlPalette *)nat_map_host(pals_addr);
         if (r->type >= 101 && r->type < 120) {
-            value = pp_lookup_with_output(&ctx, KEY_PTHD, &venue_scene_count.count);
+            value = (s32)res_chunks_word(&ctx, pp_lookup_with_output(&ctx, KEY_PTHD, &venue_scene_count.count));
             paths_addr = (u32)value;
             venue_scene_records = (VenueSceneBlock *)nat_map_host(paths_addr);
         }
-        value = pp_lookup_with_output(&ctx, KEY_TXLD, &tex_size);
+        value = (s32)res_chunks_word(&ctx, pp_lookup_with_output(&ctx, KEY_TXLD, &tex_size));
         tex_lists = (u32)value;
-        value = pp_lookup_with_output(&ctx, KEY_IMAG, NULL);
+        value = (s32)res_chunks_word(&ctx, pp_lookup_with_output(&ctx, KEY_IMAG, NULL));
         image = (u32)value;
         res_dl_images_rebase(tex_lists, tex_lists + (u32)tex_size, image);
         for (i = 0; i < texs->count; i++)

@@ -7,7 +7,7 @@
  * ROM: 0x80008EB0  guLookAtF (libultra)
  * Native: nat_guLookAtF on a f32 mf[4][4] buffer; all 16 words are written back.
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"

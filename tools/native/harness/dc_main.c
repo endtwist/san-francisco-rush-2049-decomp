@@ -1077,7 +1077,7 @@ static int run_case_f(const DCase *c)
         if (failed) return 1;
     }
     dc_native_prepare(c->w, c->nw, g_objects);
-    pp_sp = c->entry_sp;
+    pp_sp_set_n64(c->entry_sp);
     PPArg a[PP_MAXARGS];
     memset(a, 0, sizeof a);
     for (int i = 0; i < PP_MAXARGS; i++) a[i].k = 'i';
@@ -1106,7 +1106,7 @@ static int run_case_f(const DCase *c)
     if (g_park) { g_park_jb = &pk; if (setjmp(pk)) parked = 1; }
     g_in_call = !parked;
     if (!parked) r = pp_run_port(g_info, a);
-    else { pp_cr_park_finish(); pp_port_reset(); pp_sp = c->entry_sp; memset(&r, 0, sizeof r); }
+    else { pp_cr_park_finish(); pp_port_reset(); pp_sp_set_n64(c->entry_sp); memset(&r, 0, sizeof r); }
     g_in_call = 0;
     g_park_jb = NULL;
     pp_fault_jmp = NULL;
