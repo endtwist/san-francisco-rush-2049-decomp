@@ -5,22 +5,12 @@
  * ROM: 0x800121BC (68 bytes)
  * Native: the free hook is heap_free_locked_tail (musyx_hooks.h); the blocks are freed by their payload pointers. The node array's block
  * is node 0 (codebook_nodes). The original leaves both words as they are: codebook_nodes keeps naming the freed block's address (no record stands
- * there any more) until hw_codebook_cache_init sets it again (mx_free_records, which hw_sample_cache_free uses too).
+ * there any more) until hw_codebook_cache_init sets it again (mx_free_records, musyx_hooks.h).
  */
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
-
-/* frees the heap block of a record array (`records`, its record 0) and returns what the original's pointer word holds afterwards: the address of the
- * freed block */
-void *mx_free_records(void *records)
-{
-    void *stale = nat_heap_stale_place(records);
-
-    mx_free(records);
-    return stale;
-}
 
 void hw_codebook_cache_free(void)
 {

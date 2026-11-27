@@ -97,7 +97,6 @@ void hw_voice_reset(u16 index, u16 flags);
 void hw_voices_alloc(u16 count, u32 frequency);
 void hw_voices_free(void);
 void hw_volume_calc(u16 *left, u16 *right, u32 volume, u32 pan, u32 span, u16 *span_output, u32 aux, u16 *aux_output);
-void *mx_free_records(void *records);   /* hw_codebook_cache_free.c: frees a record array's block; the pointer word keeps its address */
 
 /* ---- MIDI controller inputs (inp*) ---- */
 void inpFXCopyCtrl(u8 controller, VoiceState *destination, VoiceState *source);

@@ -21,6 +21,5 @@ void hw_dma_exit(void)
     while (hw.dma_busy != 0) {
         pp_spin();   /* the audio thread clears the flag on its exit */
     }
-    mx_free(pi_requests);
-    pi_requests = NULL;
+    pi_requests = (PiRequest *)mx_free_records(pi_requests);   /* the original leaves the word naming the freed list */
 }
