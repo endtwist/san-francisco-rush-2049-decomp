@@ -783,6 +783,25 @@ void nat_import(const u8 *rdram)
     nat_ser_import_roots(rdram);
 }
 
+/* a function pointer variable of the layout (a NAT_FN root): the native function of a listed callback's ROM code address; any other word is its token
+ * (it exports as the word again) */
+static void *home_fn_of(u32 v)
+{
+    NatAnyFn f = v != 0 ? nat_callback_of(v) : NULL;
+    void *p;
+    if (v != 0 && f == NULL) return (void *)token_for(v);
+    memcpy(&p, &f, sizeof p);
+    return p;
+}
+static u32 fn_word(const void *p)
+{
+    NatAnyFn f;
+    if (p == NULL) return 0;
+    if (nat_is_token(p)) return *(const u32 *)p;
+    memcpy(&f, &p, sizeof f);
+    return nat_callback_addr(f);
+}
+
 void nat_ser_import_roots(const u8 *rdram)
 {
     for (unsigned ri = 0; ri < nat_nroots; ri++) {
@@ -798,9 +817,9 @@ void nat_ser_import_roots(const u8 *rdram)
                 if (r->kind == NAT_PTR) {
                     void *q = import_ptr(be32(s));
                     memcpy(d, &q, sizeof q);
-                } else if (r->kind == NAT_FN) {             /* a function pointer variable: the ROM code address of a listed callback (else none) */
-                    NatAnyFn f = be32(s) != 0 ? nat_callback_of(be32(s)) : NULL;
-                    memcpy(d, &f, sizeof f);
+                } else if (r->kind == NAT_FN) {             /* a function pointer variable: the ROM code address of a listed callback (else the word's token) */
+                    void *q = home_fn_of(be32(s));
+                    memcpy(d, &q, sizeof q);
                 } else imp_scalar(r->width, s, d);
             }
         } else {
@@ -846,9 +865,9 @@ void nat_export(u8 *rdram)
                     memcpy(&q, s, sizeof q);
                     pb32(d, nat_map_n64(q));
                 } else if (r->kind == NAT_FN) {             /* a function pointer variable: its callback's ROM code address */
-                    NatAnyFn f;
-                    memcpy(&f, s, sizeof f);
-                    pb32(d, f != NULL ? nat_callback_addr(f) : 0u);
+                    void *q;
+                    memcpy(&q, s, sizeof q);
+                    pb32(d, fn_word(q));
                 } else exp_scalar(r->width, s, d);
             }
         } else {
@@ -1614,19 +1633,7 @@ void nat_each_unhomed(void (*fn)(u32 phys, u8 val, void *ud), void *ud)
 /* the word of a pointer-like home: a function pointer variable of the layout (a NAT_FN root, no member) is its callback's ROM code address */
 static u32 home_ptr_word(const NatHome *h, const void *p)
 {
-    if (!h->m && h->kind == NAT_FN) {
-        NatAnyFn f;
-        memcpy(&f, &p, sizeof f);
-        return f != NULL ? nat_callback_addr(f) : 0u;
-    }
-    return nat_ser_export_word(h->m, p);
-}
-static void *home_fn_of(u32 v)
-{
-    NatAnyFn f = v != 0 ? nat_callback_of(v) : NULL;
-    void *p;
-    memcpy(&p, &f, sizeof p);
-    return p;
+    return !h->m && h->kind == NAT_FN ? fn_word(p) : nat_ser_export_word(h->m, p);
 }
 static void home_patch(const NatHome *hp, u32 pa, u8 val);
 void nat_ser_patch_byte(u32 pa, u8 val)
