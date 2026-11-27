@@ -32,7 +32,7 @@ static void spin_gfx_count(void)
 {
     while (taskcount != 0) {
         if (!race_load_spin_hook)
-            pp_fault("race_load: gfx task count != 0 and no host spin hook (only the threaded boot can wait here)", 0x800A5BB8u);
+            pp_fault("race_load: gfx task count != 0 and no host spin hook (only the threaded boot can wait here)", (u32)taskcount);
         race_load_spin_hook();
     }
 }

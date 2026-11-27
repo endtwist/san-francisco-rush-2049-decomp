@@ -16,13 +16,12 @@
  * the local players players[] (their first byte, raw_0, is the car slot), the stunt and battle rules stunt_rules / battle_rules (battle_kill_rules
  * the kill limit), the team tables team_table / team_kills, the replay test the ghost chain of ghost_binds[]. The converted callees are called
  * directly, including ghost_race_setup, race_countdown, race_go_reset, race_time_limit, bv_deadline_set (the frame deadline) and
- * init_state_begin (through the profile owner view).
+ * init_state_begin (on the profile chain of the current player).
  *
  */
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
 #include "native/profile_types.h"
-#include "native/nat_thunk.h"
 
 void race_state_update(void);
 void race_frame_update(void);
@@ -54,7 +53,7 @@ s32 sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 void bv_deadline_set(f32 secs);          /* boot/boot_vi.c: the frame deadline (viScheduleTick) */
 s32 viDeadlinePassed(void);   /* boot/boot_vi.c */
 void ghost_race_setup(void);        /* frontend/fe10_ptpak.c */
-void pp_init_state_begin(const ProfileOwner *owner);
+void init_state_begin(void);   /* modes/init_state_begin.c: the set-up begin on the current player's profile chain */
 void race_countdown(void);
 void race_go_reset(void);
 f32 race_time_limit(void);
@@ -276,7 +275,7 @@ void race_state_update(void)
     u32 v = gstate;
     if (v & 0x40000u) {
         gstate_latch = 1;
-        pp_init_state_begin(current_player < 4 ? nat_profile_owner_view(nat_map_n64(players[current_player].profile)) : NULL);
+        init_state_begin();
         race_slot_configs_assign();
         catchup_mode = catchup_setting.catchup_mode;
         gstate_next = 0x80000u;

@@ -27,7 +27,7 @@ void res_slot_release(s32 i)
         return;
     while (taskcount != 0) {
         if (!race_load_spin_hook)
-            pp_fault("race_load: gfx task count != 0 and no host spin hook (only the threaded boot can wait here)", 0x80096130u);
+            pp_fault("race_load: gfx task count != 0 and no host spin hook (only the threaded boot can wait here)", (u32)taskcount);
         race_load_spin_hook();
     }
     nat_heap_lock_take();
