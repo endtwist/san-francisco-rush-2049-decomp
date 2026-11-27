@@ -269,7 +269,10 @@ class Index(AddressIndex):
                     tab = os.path.join(self.tree, re.sub(r'^game/', '', hand_src.split()[0]))
                     em = re.search(r'^E\(\s*(\w+)\s*,\s*0x%08X[uU]?\s*,' % addr, open(tab, errors='replace').read(), re.M) if os.path.exists(tab) else None
                     if em:
-                        t.origin, t.src, t.info, t.static_inc = 'h', tab, 'hb_' + em.group(1), tab
+                        # the entry's symbol prefix is the table's own (`#define E(nm, ...) static const PPPortInfo hb_##nm`: hb_ boot_adapters.c, bl_
+                        # boot_libultra.c, bi_ boot_os.c, bp_ boot_pfs.c, hi_ boot_inflate.c)
+                        pm = re.search(r'#define\s+E\([^)]*\)\s+static\s+const\s+PPPortInfo\s+(\w+?)##', open(tab, errors='replace').read())
+                        t.origin, t.src, t.info, t.static_inc = 'h', tab, (pm.group(1) if pm else 'hb_') + em.group(1), tab
                         return t
                     raise NoSource('0x%08X (%s): the recording ran the hand port registered by %s, a built-in table, and no source file of %s defines the C function %s or a registry entry (PPPortInfo, static or not) for the address' % (addr, name, hand_src, self.tree, name))
                 files = own

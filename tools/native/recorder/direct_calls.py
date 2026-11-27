@@ -158,11 +158,13 @@ def transform(text, cname, name, addr, origin, log, regsig=None):
             setr = {'f': '    cr_r.f = cr_v;\n', 'd': '    cr_r.d = cr_v;\n'}.get(rk, '    cr_r.i = %s;\n' % ('(u32)(s32)cr_v' if SCALAR[rt][1] else '(u32)cr_v'))
             ret = '    return cr_v;\n'
         wrap = ('\n/* the recorded entry of %s (tools/native/recorder/direct_calls.py) */\n%s %s(%s)\n{\n'
-                '    static const PPPortInfo cr_info = { "%s", 0x%08Xu, "%s", \'%s\', 0, 0, \'%s\' };\n'
+                '    static const PPCrDirectInfo cr_info = { "%s", 0x%08Xu, "%s", \'%s\', 0, 0, \'%s\' };\n'
                 '    PPArg cr_a[%d];\n    PPRet cr_r;\n%s    int cr_h = pp_cr_direct_enter(&cr_info, cr_a, %d);\n%s'
                 '    memset(&cr_r, 0, sizeof cr_r);\n%s    pp_cr_direct_leave(cr_h, &cr_r);\n%s}\n') % (
             name, st, cname, plist, name, addr, sig, rk, origin, max(len(ps), 1), fill, len(ps), run, setr, ret)
-        proto = ('int pp_cr_direct_enter(const PPPortInfo *p, const PPArg *args, int nargs);\nvoid pp_cr_direct_leave(int pushed, const PPRet *r);\n'
+        # the record's port info has a type name of its own: tools/native/dc.py finds a function's registry entry by `PPPortInfo <sym> = { "name", 0xADDR`
+        # in the reference tree, and the wrapper's info is no entry (its thunk is NULL)
+        proto = ('typedef PPPortInfo PPCrDirectInfo;\nint pp_cr_direct_enter(const PPPortInfo *p, const PPArg *args, int nargs);\nvoid pp_cr_direct_leave(int pushed, const PPRet *r);\n'
                  '%s %s(%s);\n' % (st, cname, plist))
         text = text[:j] + proto + text[j:m.start()] + cname + '__cr' + text[m.start() + len(cname):end] + wrap + text[end:]
         pos = end + len(proto) + len('__cr') + len(wrap)       # past the wrapper
