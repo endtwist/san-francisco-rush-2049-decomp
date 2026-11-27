@@ -23,33 +23,17 @@
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
-#include "native/nat_table.h"
 #include "native/nat_gbi.h"
 
 void tex_dl_scroll_at(u32 commands, s32 x, s32 y, s32 right, s32 bottom);   /* render/tex_dl_scroll.c */
 void tex_dl_set_image_at(u32 addr, u32 value);                                /* render/tex_dl_set_image.c */
 
-/* the track's rows and sequences are records of the game's data, each the typed object at its address (the same object every time) */
-#define TEX_ANIM_ROW_N64 20u
-#define TEX_SEQUENCE_N64 20u
-#define TEX_ITEM_N64 12u
 
-/* row k of the list at `first` */
-static inline TexAnimRow *tex_anim_row(u32 first, s32 k)
-{
-    return (TexAnimRow *)nat_obj_at(NAT_SID_TexAnimRow, first + (u32)k * TEX_ANIM_ROW_N64);
-}
-
-/* sequence k of the list at `first` */
-static inline TexSequence *tex_sequence(u32 first, s32 k)
-{
-    return (TexSequence *)nat_obj_at(NAT_SID_TexSequence, first + (u32)k * TEX_SEQUENCE_N64);
-}
 
 /* item i of a sequence */
 static inline TexItem *tex_sequence_item(const TexSequence *seq, s32 i)
 {
-    return NAT_TABLE_RECORD(TexItem, seq->items, i, TEX_ITEM_N64);
+    return &seq->items[i];
 }
 
 #define FLIPBOOK_IMAGE 134217728u    /* texture flags bit 27: the sequence's frames replace the texture's image pointer */
@@ -70,7 +54,8 @@ static void palette_set(u32 palette, s32 i, u16 colour)
  * (frame index, and the object's commands or image). */
 void tex_anim_update(void)
 {
-    u32 first_row, first_seq;
+    TexAnimRow *rows;
+    TexSequence *sequences;
     TexAnimRow *pa;
     TexSequence *oa;
     u16 saved;
@@ -79,11 +64,11 @@ void tex_anim_update(void)
 
     if ((gstate & 8) && !expansion_pak)
         return;
-    first_row = NAT_AT(tex_anim_table, track_index).row;
-    if (first_row && tex_anim_row(first_row, 0)->name != NULL) {
+    rows = NAT_AT(tex_anim_table, track_index).row;
+    if (rows != NULL && rows[0].name != NULL) {
         k = 0;
         do {
-            pa = tex_anim_row(first_row, k);
+            pa = &rows[k];
             pa->time = pa->time - tick_dt;
             if (!(pa->time > 0.0f)) {
                 u32 palette = pa->data;
@@ -187,14 +172,14 @@ void tex_anim_update(void)
                 }
             }
             k++;
-        } while (tex_anim_row(first_row, k)->name != NULL);
+        } while (rows[k].name != NULL);
     }
-    first_seq = NAT_AT(tex_flipbook_table, track_index).sequence;
-    if (first_seq && tex_sequence(first_seq, 0)->count != 0) {
+    sequences = NAT_AT(tex_flipbook_table, track_index).sequence;
+    if (sequences != NULL && sequences[0].count != 0) {
         k = 0;
         do {
-            oa = tex_sequence(first_seq, k);
-            if (!(!expansion_pak && track_index >= 0 && track_index < 6 && nat_map_n64(oa->items) == nat_map_n64(&STATIC_FRAMES[0]))) {
+            oa = &sequences[k];
+            if (!(!expansion_pak && track_index >= 0 && track_index < 6 && oa->items == &STATIC_FRAMES[0])) {
                 oa->time = oa->time - tick_dt;
                 if (oa->time <= 0.0f) {
                     NlTexture *texture;
@@ -210,7 +195,7 @@ void tex_anim_update(void)
                         if (oa->current < 0)
                             oa->current = (s16)(oa->count - 1);
                     }
-                    texture = (NlTexture *)nat_map_host(tex_sequence_item(oa, oa->maximum)->resource);
+                    texture = tex_sequence_item(oa, oa->maximum)->resource;
                     frame = tex_sequence_item(oa, oa->current)->output;
                     if (texture->flags & FLIPBOOK_IMAGE)
                         texture->image = (u8 *)gfx_object_at(frame);
@@ -219,6 +204,6 @@ void tex_anim_update(void)
                 }
             }
             k++;
-        } while (tex_sequence(first_seq, k)->count != 0);
+        } while (sequences[k].count != 0);
     }
 }
