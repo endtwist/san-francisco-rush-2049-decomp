@@ -43,7 +43,8 @@ void *sndBSearch(const void *key, const void *base, s32 count, s32 size, SndComp
         high = count;
         do {
             middle = (low + high) >> 1;
-            element = (const u8 *)base + (ptrdiff_t)size * (middle - 1);   /* a negative count compares the element before base once, as the original does */
+            /* the original's 32-bit address arithmetic: the offset wraps at 32 bits and a negative one lies before base (a negative count compares one element there) */
+            element = (const u8 *)base + (ptrdiff_t)(s32)((u32)size * (u32)(middle - 1));
             result = compare(key, element);
             if (result == 0) {
                 return (void *)element;
