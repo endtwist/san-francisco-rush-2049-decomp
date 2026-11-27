@@ -30,6 +30,8 @@
  *   writes the original's word, the image's address + the offset.
  *   The resources a slot holds (nat_res_typed_image): the page source writes a resource's byte runs; its typed records (OBHD, TXHD, PLHD, the chunk table,
  *   the paths) have no byte run, so the image writes the resource as its loader serializes it.
+ *   A pointer member of a root or a heap record that names a platform object (kernel_image_ptr_fix): the page source writes 0, the image the object's
+ *   reference address below.
  * The reference address of each native object is the table below (the object the original creates at that address, in the same order).
  * kernel_image_hook gives nat_map_n64 the same addresses while the image is composed (pointer members of the native state that name these
  * objects, OSSched.interrupt_queue for one), and only then: the game's own address map is untouched. */
@@ -402,6 +404,64 @@ static void kernel_image_rom_fill(u8 *img)
     }
 }
 
+/* ---- pointer members that name a platform object (header: kernel_image_ptr_fix) */
+static u32 k_ptr_fixed;
+static void k_ptr_word(u8 *img, u32 at, const void *p)
+{
+    u32 a;
+    if (p == NULL || p == NAT_PTR_NONE || nat_is_token(p) || (at & 3u) || (at & 0x1FFFFFFFu) + 4 > GC_RDRAM_SIZE) return;
+    {
+        const u8 *d = img + (at & 0x7FFFFFu);
+        if (d[0] | d[1] | d[2] | d[3]) return;           /* the page source placed it */
+    }
+    if ((a = kernel_image_hook(p)) == 0xFFFFFFFFu || a == 0) return;
+    kw32(img, at, a);
+    k_ptr_fixed++;
+}
+static void k_ptr_record(u8 *img, s32 sid, const u8 *host, u32 n64)
+{
+    const NatStruct *st = &nat_structs[sid];
+    const NatMember *m = &nat_members[st->first];
+    for (u32 j = 0; j < st->nmem; j++, m++) {
+        if (m->kind != NAT_PTR || (m->fn & (NAT_MEMBER_INDEX | NAT_MEMBER_VALUE))) continue;
+        for (u32 k = 0; k < m->count; k++) {
+            const void *p;
+            memcpy(&p, host + m->native_off + (size_t)k * sizeof(void *), sizeof p);
+            k_ptr_word(img, n64 + m->n64_off + k * m->es, p);
+        }
+    }
+}
+/* The page source writes a pointer member whose target has no original address in the typed state as 0: the platform objects (a message queue, the
+ * scheduler's RDP size word, a thread) are such targets. Their words are the reference addresses of kernel_image_hook, as the serializer's pointer
+ * members name them (taskrec[].rdp_size, .reply_queue). */
+static void kernel_image_ptr_fix(u8 *img)
+{
+    const NatHeapRecord *r;
+    static u8 *has_ptr;                     /* per struct: 1 when a member is a pointer (the roots with none are passed over) */
+    k_ptr_fixed = 0;
+    if (!has_ptr) {
+        has_ptr = calloc(nat_nstructs ? nat_nstructs : 1, 1);
+        for (u32 i = 0; i < nat_nstructs; i++)
+            for (u32 j = 0; j < nat_structs[i].nmem; j++)
+                if (nat_members[nat_structs[i].first + j].kind == NAT_PTR) has_ptr[i] = 1;
+    }
+    for (unsigned i = 0; i < nat_nroots; i++) {
+        const NatRoot *rt = &nat_roots[i];
+        if (rt->sid >= 0 ? !has_ptr[rt->sid] : rt->kind != NAT_PTR) continue;
+        for (u32 e = 0; e < nat_roots_count_in_ram[i]; e++) {
+            const u8 *elem = (const u8 *)rt->ptr + (size_t)e * rt->native_stride;
+            u32 at = rt->n64_base + e * rt->n64_stride;
+            if (rt->sid >= 0) k_ptr_record(img, rt->sid, elem, at);
+            else if (rt->kind == NAT_PTR) { const void *p; memcpy(&p, elem, sizeof p); k_ptr_word(img, at, p); }
+        }
+    }
+    for (unsigned i = 0; (r = nat_heap_record_nth(i)) != NULL; i++) {
+        if (!r->active || !has_ptr[r->sid]) continue;
+        for (u32 k = 0; k < (r->count ? r->count : 1u); k++)
+            k_ptr_record(img, r->sid, (const u8 *)r->host + (size_t)k * nat_structs[r->sid].native_size, r->heap->origin + r->pos + k * (r->stride ? r->stride : nat_structs[r->sid].n64_size));
+    }
+}
+
 /* compose the image of a field: the native state as the game reads it (the residue, the members and objects, the byte-holding foreign runs:
  * what nat_mem_read answers for every byte), the frame's display lists and vertices (nat_bridge_frame_bytes), then the platform objects.
  * Peek mode: composing makes no pointer alias. */
@@ -428,6 +488,7 @@ static void kernel_image_compose(u8 *img)
     }
     nat_res_typed_image(img, GC_RDRAM_SIZE);    /* the resources' typed records (the page source writes their byte runs only) */
     kernel_image_rom_fill(img);
+    kernel_image_ptr_fix(img);
     kernel_image_write(img);
     k_unplaced += nat_map_peek_misses();
     nat_map_peek(0);
