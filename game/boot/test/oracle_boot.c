@@ -22,6 +22,7 @@
 #include <signal.h>
 #include <unistd.h>
 #include <sys/wait.h>
+#include <execinfo.h>
 #include "../../core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 /* zlib's reader, declared here: the boot headers define the game's own z_stream_s, which <zlib.h> would redefine */
 typedef void *gzFile;
@@ -65,7 +66,7 @@ s32  bs_task_complete(void *sc, void *t);
 void bs_append_list(void *sc, void *t);
 void bs_exec(void *sc, void *rsp, void *rdp);
 void bs_yield(void *sc);
-s32  bs_schedule(void *sc, void *rsp, void *rdp, s32 available);
+s32  bs_schedule(void *sc, void **rsp, void **rdp, s32 available);
 void bs_vi_mode_tick(void);
 void bs_create_scheduler(void *sc, void *stack, s32 pri, u32 mode, u32 fields);
 u32  bsp_vi_mode_index(void);
@@ -83,6 +84,7 @@ s32  bsp_pad_read(void);
 s32  bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);
 void bsp_vi_tick_start(void);
 void bv_mode_build(void);
+void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);   /* viewport_setup.c */
 void bv_time_enable(void);
 void bv_time_disable(void);
 void bv_deadline_set(f32 secs);
@@ -170,20 +172,34 @@ static void native_prepare(void)
 
 void *nat_map_host(u32 n64);
 #define HOST(w) ((w) ? nat_map_host(w) : NULL)
-#define N64(p) ((p) ? nat_map_n64(p) : 0u)   /* a native pointer result as the N64 address the ROM returns */
+static u32 N64(const void *p) { return p ? nat_map_n64(p) : 0u; }   /* a native pointer result as the N64 address the ROM returns (a function: the call is made once) */
 
+void *dc_sched_task_object(const u8 *rdram, u32 n64);   /* state_native.c: a scheduler task of the image as the model's object */
+#define TASK(w) dc_sched_task_object(mipsi_mem, (w))
 static f32 F(u32 w) { f32 f; memcpy(&f, &w, 4); return f; }
 #define R(nm, call) static u32 run_##nm(const u32 *a) { (void)a; call; }
 R(on_retrace,    bs_on_retrace(HOST(a[0])); return 0)
 R(handle_rsp,    bs_handle_rsp(HOST(a[0])); return 0)
 R(handle_rdp,    bs_handle_rdp(HOST(a[0])); return 0)
 R(main_cmd,      bs_main_cmd(HOST(a[0])); return 0)
-R(task_ready,    return N64(bs_task_ready(HOST(a[0]), HOST(a[1]))))
-R(task_complete, return (u32)bs_task_complete(HOST(a[0]), HOST(a[1])))
-R(append_list,   bs_append_list(HOST(a[0]), HOST(a[1])); return 0)
-R(exec,          bs_exec(HOST(a[0]), HOST(a[1]), HOST(a[2])); return 0)
+R(task_ready,    return N64(bs_task_ready(HOST(a[0]), TASK(a[1]))))
+R(task_complete, return (u32)bs_task_complete(HOST(a[0]), TASK(a[1])))
+R(append_list,   bs_append_list(HOST(a[0]), TASK(a[1])); return 0)
+R(exec,          bs_exec(HOST(a[0]), TASK(a[1]), TASK(a[2])); return 0)
 R(yield,         bs_yield(HOST(a[0])); return 0)
-R(schedule,      return (u32)bs_schedule(HOST(a[0]), HOST(a[1]), HOST(a[2]), (s32)a[3]))
+/* words the C run leaves in the image besides the native state's (written over the exported image, before the compare) */
+static u32 g_post_at[4], g_post_val[4]; static int g_npost;
+static u32 get32(u32 p);
+/* __scSchedule's out-parameters are the caller's two task words (a[1], a[2]): host cells holding their tasks, written back as the tasks' addresses */
+static u32 run_schedule(const u32 *a)
+{
+    void *rsp = TASK(get32(a[1] & 0x1FFFFFFFu)), *rdp = TASK(get32(a[2] & 0x1FFFFFFFu));
+    s32 r = bs_schedule(HOST(a[0]), &rsp, &rdp, (s32)a[3]);
+    g_post_at[0] = a[1] & 0x1FFFFFFFu; g_post_val[0] = N64(rsp);
+    g_post_at[1] = a[2] & 0x1FFFFFFFu; g_post_val[1] = N64(rdp);
+    g_npost = 2;
+    return (u32)r;
+}
 R(vi_mode_tick,  bs_vi_mode_tick(); return 0)
 R(create_sched,  bs_create_scheduler(HOST(a[0]), HOST(a[1]), (s32)a[2], a[3], a[4]); return 0)
 R(vi_mode_index, return bsp_vi_mode_index())
@@ -194,6 +210,7 @@ R(tick_start,    bsp_vi_tick_start(); return 0)
 R(inflate_wrap,  return (u32)bsp_inflate(a[0], HOST(a[1]), a[2]))
 R(ai_next,       return (u32)audio_ai_set_next_buffer(a[0], a[1]))
 R(mode_build,    bv_mode_build(); return 0)
+R(viewport,      pp_viewport_setup(a[0], a[1], (s32)a[2], (s32)a[3]); return 0)
 R(time_enable,   bv_time_enable(); return 0)
 R(time_disable,  bv_time_disable(); return 0)
 R(deadline_set,  bv_deadline_set(F(a[0])); return 0)
@@ -294,6 +311,7 @@ static Target T[] = {
     { "inflate_wrap",  0x800026C0u, 0x60u,  run_inflate_wrap,  NULL, 1 },
     { "ai_next",       0x8000BE70u, 0x90u,  run_ai_next,       NULL, 1 },   /* batch 13 */
     { "mode_build",    0x800015F0u, 0x554u, run_mode_build,    NULL, 0 },
+    { "viewport",      0x80001B44u, 0x21Cu, run_viewport,      NULL, 0 },
     { "time_enable",   0x800013C0u, 0x14u,  run_time_enable,   NULL, 0 },
     { "time_disable",  0x800013DCu, 0x10u,  run_time_disable,  NULL, 0 },
     { "deadline_set",  0x800014F0u, 0x44u,  run_deadline_set,  NULL, 0 },
@@ -460,10 +478,29 @@ static u32 g_stub_v0[MAXSTUB], g_stub_addr[MAXSTUB]; static int g_nstub, g_stub_
 #define CALLLOG 0x007FC000u
 static void put32(u32 p, u32 v) { mipsi_mem[p] = (u8)(v >> 24); mipsi_mem[p + 1] = (u8)(v >> 16); mipsi_mem[p + 2] = (u8)(v >> 8); mipsi_mem[p + 3] = (u8)v; }
 static u32 get32(u32 p) { return (u32)mipsi_mem[p] << 24 | (u32)mipsi_mem[p + 1] << 16 | (u32)mipsi_mem[p + 2] << 8 | mipsi_mem[p + 3]; }
+/* The ROM calls the native port leaves out by design: the platform has no counterpart and nothing reads the result (each one is named where it
+ * is dropped). The ROM side's stub still returns its V0 and stores its @PADDR, but logs no record of these calls, so the call log compares
+ * the calls both sides make. */
+static const struct { u32 callee; const char *why; } ORC_DROPPED[] = {
+    { 0x800071D0u, "osSetIntMask: the mask pairs around viTickStart (boot_spine.c) and the VI mode build (boot_vi.c)" },
+    { 0x80007CA0u, "osWritebackDCache of the built VI mode (boot_vi.c: the native record has no cache)" },
+    { 0x80007E80u, "osInitialize (boot_spine.c: no native hardware to initialise)" },
+    { 0x800081D0u, "osPiReadIo: the 16-word cartridge header read of boot_main (boot_spine.c)" },
+    { 0x80008210u, "osCreatePiManager (boot_spine.c: the PI DMA is a loader call)" },
+    { 0x800049F0u, "__setfpcsr: the FCSR write (boot_spine.c: the host FPU)" },
+    { 0x80008590u, "bzero: the .bss clears at the entry and after the game code image (boot_spine.c: the native state starts cleared)" },
+    { 0x80008460u, "osInvalICache after the game code image (boot_spine.c: the image is host code, the host has no such cache)" },
+    { 0x800084E0u, "osInvalDCache after the game code image (the same)" },
+};
+static int orc_dropped(u32 callee)
+{
+    for (unsigned i = 0; i < sizeof ORC_DROPPED / sizeof ORC_DROPPED[0]; i++) if (ORC_DROPPED[i].callee == callee) return 1;
+    return 0;
+}
 static int stub_hook(MipsCpu *c, u32 addr, void *user)
 {
     u32 n = get32(CALLLOG - 4);
-    if (n < 0x1FF) {
+    if (n < 0x1FF && !orc_dropped(addr)) {
         int k = (int)(intptr_t)user, na = g_stub_nargs[k];
         u32 e = CALLLOG + n * 32u, sp = (u32)c->r[29] & 0x1FFFFFFFu;
         put32(e, addr);
@@ -581,6 +618,124 @@ static void set_stop(const char *spec)
     mipsi_set_hook(g_stop_addr, stop_hook, NULL);
 }
 
+/* The C side of the stubs (game/boot/test/gen_oracle_stubs.py). The native C calls its callees directly, not through mipsi, so the sources
+ * under test are compiled from copies in which every call of a symbol of a stub / stop address goes to orc_stub_<symbol> (orc_stubs_gen.c):
+ * it fills an OrcCall with the argument words as the ROM's stub logs them (a0..a3 then sp+16, sp+20; a pointer as its N64 address, a float as
+ * its bits; the implicit interface s0 / s1 / s3 / s4 / the caller's sp+0 / fp of a front-end static) and calls orc_stub_enter. When the case
+ * stubs that address, orc_stub_enter does what stub_hook does on the ROM side (the call log record(s), the @PADDR store through the native
+ * state, V0 or the next value of the sequence) and returns 1; at the N-th arrival at a stop=ADDR:N it logs the stop record and ends the C run
+ * (longjmp), as stop_hook halts mipsi; otherwise it returns 0 and the stub runs the real callee. The log is kept in g_clog (the call log
+ * page of the case's snapshot, then the C run's records) and written over the exported image, so the 8 MB compare compares it with the ROM's. */
+typedef struct { u32 addr, nw; u32 w[8]; u32 f12, f14; u32 s0, s1, s3, s4, sp0, fp; } OrcCall;
+#define CLOG_BYTES (4u + 0x200u * 32u)
+static u8 g_clog[CLOG_BYTES];   /* phys CALLLOG - 4 .. : the count, then the records */
+static u32 clog_get(u32 p) { p -= CALLLOG - 4; return (u32)g_clog[p] << 24 | (u32)g_clog[p + 1] << 16 | (u32)g_clog[p + 2] << 8 | g_clog[p + 3]; }
+static void clog_put(u32 p, u32 v) { p -= CALLLOG - 4; g_clog[p] = (u8)(v >> 24); g_clog[p + 1] = (u8)(v >> 16); g_clog[p + 2] = (u8)(v >> 8); g_clog[p + 3] = (u8)v; }
+static u32 g_orc_unplaced;   /* pointer arguments the map could not place (logged as 0) */
+u32 orc_n64(const void *p)
+{
+    if (!p) return 0;
+    nat_map_peek(1);
+    u32 n = nat_map_n64(p);
+    nat_map_peek(0);
+    if (!n) g_orc_unplaced++;
+    return n;
+}
+/* A pointer argument that points at a local of the C run (a cell of the function under test's stack frame, OSMesg *msg): the ROM's call passes its
+ * own stack cell there, an address in the ROM function's frame below the case's entry sp. The cells of the cases, by target, callee and argument,
+ * as offsets from the entry sp (the ROM's frame layout). */
+static const struct { const char *target; u32 callee; int arg; u32 a0; s32 off; } ORC_STACK_ARGS[] = {   /* a0: the call's first word (0: any) */
+    { "main_cmd", 0x80007270u, 1, 0, -0x4 },                /* osRecvMesg's message cell: __scMainCmd's */
+    { "lock_take", 0x80007270u, 1, 0x8002F190u, -0x4 },     /* the decompressor lock's take (natively the message is discarded: NULL) */
+    { "si_get", 0x80007270u, 1, 0x80037C98u, -0x4 },        /* __osSiGetAccess (NULL natively) */
+    { "start_read", 0x80007270u, 1, 0x80037C98u, -0x24 },   /* osContStartReadData: the SI access take of its __osSiGetAccess (inlined natively) */
+    { "start_query", 0x80007270u, 1, 0x80037C98u, -0x24 },  /* osContStartQuery: the same */
+    { "res_request", 0x80007270u, 1, 0x80035440u, -0x2C },  /* bsp_resource_request: the loader lock's take */
+};
+static const char *g_cur_target; static uintptr_t g_cstack_hi; static u32 g_entry_sp;
+static int orc_stack_arg(u32 callee, int arg, u32 w0, u32 *n64)
+{
+    for (unsigned i = 0; i < sizeof ORC_STACK_ARGS / sizeof ORC_STACK_ARGS[0]; i++)
+        if (ORC_STACK_ARGS[i].callee == callee && ORC_STACK_ARGS[i].arg == arg && (!ORC_STACK_ARGS[i].a0 || ORC_STACK_ARGS[i].a0 == w0)
+            && g_cur_target && !strcmp(ORC_STACK_ARGS[i].target, g_cur_target)) {
+            *n64 = g_entry_sp + (u32)ORC_STACK_ARGS[i].off;
+            return 1;
+        }
+    return 0;
+}
+u32 orc_arg_n64(const void *p, u32 callee, int arg, u32 w0)
+{
+    uintptr_t q = (uintptr_t)p;
+    u32 n;
+    /* the C's own cell, or NULL where the native call discards the message the ROM receives into its cell (a lock's take) */
+    if ((!p || (q >= (uintptr_t)__builtin_frame_address(0) && q < g_cstack_hi)) && orc_stack_arg(callee, arg, w0, &n)) return n;
+    if (!p) return 0;
+    nat_map_peek(1);
+    n = nat_map_n64(p);
+    nat_map_peek(0);
+    if (n) return n;
+    g_orc_unplaced++;
+    return 0;
+}
+static void orc_log(const OrcCall *c, int k)
+{
+    u32 n = clog_get(CALLLOG - 4);
+    if (n >= 0x1FF) return;
+    int na = g_stub_nargs[k];
+    u32 e = CALLLOG + n * 32u;
+    clog_put(e, c->addr);
+    for (int i = g_stub_noa0[k]; i < na && i < 4; i++) clog_put(e + 4 + 4 * (u32)i, c->w[i]);
+    if (g_stub_f12[k]) clog_put(e + 20, c->f12);
+    for (int i = 4; i < na && i < 6; i++) clog_put(e + 24 + 4 * (u32)(i - 4), c->w[i]);
+    if (g_stub_f14[k]) clog_put(e + 28, c->f14);
+    clog_put(CALLLOG - 4, n + 1);
+    int sr = g_stub_sregs[k];
+    if (sr && n + 1 < 0x1FF) {
+        u32 e2 = e + 32;
+        clog_put(e2, c->addr | 1u);
+        if (sr & 1) clog_put(e2 + 4, c->s0);
+        if (sr & 2) clog_put(e2 + 8, c->s1);
+        if (sr & 4) clog_put(e2 + 12, c->s3);
+        if (sr & 8) clog_put(e2 + 16, c->sp0);
+        if (sr & 16) clog_put(e2 + 20, c->fp);
+        clog_put(CALLLOG - 4, n + 2);
+    }
+}
+static int orc_stub_do(const OrcCall *c, int k, u32 *v0)
+{
+    orc_log(c, k);
+    if (g_stub_wa[k])
+        for (int i = 0; i < g_stub_ws[k]; i++) {   /* byte by byte, through the word of the native state that holds it */
+            u32 a = 0x80000000u | (g_stub_wa[k] + (u32)i), sh = 8u * (3u - (a & 3u));
+            u32 w = nat_peek_u32(a & ~3u);
+            nat_poke_u32(a & ~3u, (w & ~(0xFFu << sh)) | (u32)(u8)(g_stub_wv[k] >> (8 * (g_stub_ws[k] - 1 - i))) << sh);
+        }
+    u32 v = g_stub_v0[k];
+    if (g_stub_nseq[k] > 1) { int i = g_stub_seqi[k]; v = g_stub_seq[k][i < g_stub_nseq[k] ? i : g_stub_nseq[k] - 1]; g_stub_seqi[k]++; }
+    *v0 = v;
+    return 1;
+}
+int orc_stub_enter(const OrcCall *c, u32 *v0)
+{
+    if (!g_child) return 0;
+    if (g_stop_addr && c->addr == g_stop_addr) {
+        if (++g_stop_cnt < g_stop_n) return g_stop_stub >= 0 ? orc_stub_do(c, g_stop_stub, v0) : 0;
+        u32 n = clog_get(CALLLOG - 4);
+        if (n < 0x1FF) {
+            u32 e = CALLLOG + n * 32u;
+            clog_put(e, c->addr | 2u);
+            for (int i = 0; i < g_stop_nargs && i < 4; i++) clog_put(e + 4 + 4 * (u32)i, c->w[i]);
+            clog_put(CALLLOG - 4, n + 1);
+        }
+        g_stop_hit = 1;
+        snprintf(pp_fault_msg, sizeof pp_fault_msg, "stop at %08X", c->addr);
+        longjmp(*pp_fault_jmp, 1);
+    }
+    for (int k = 0; k < g_nstub; k++)
+        if (g_stub_addr[k] == c->addr) return orc_stub_do(c, k, v0);
+    return 0;
+}
+
 static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
 {
     char path[1024]; expand(dump, path, sizeof path);
@@ -694,12 +849,20 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     dc_native_import(mipsi_mem, pp_scratch);
     native_prepare();
     dc_sched_objects_from_image(mipsi_mem);
+    memcpy(g_clog, g_snap + CALLLOG - 4, CLOG_BYTES); g_npost = 0;      /* the call log of the C run starts as the snapshot's (a pre= run logs too) */
+    g_cur_target = t->name; g_entry_sp = g_presp ? g_presp : PP_STACK_TOP_N64 - 0x800; g_cstack_hi = (uintptr_t)__builtin_frame_address(0);
     if (setjmp(jb) == 0) { alarm(CAND_SECONDS); c_v0 = t->run(g_args); } else cf = 1;
     alarm(0);
-    pp_fault_jmp = NULL;
-    if (!cf) dc_native_export(mipsi_mem, pp_scratch);
     int cand_stopped = g_stop_hit;
     if (cf && cand_stopped) cf = 0;                         /* the C run halted at the stop */
+    if (!cf) {
+        jmp_buf jx; pp_fault_jmp = &jx;                     /* a fault of the export is a C fault of the case */
+        if (setjmp(jx) == 0) dc_native_export(mipsi_mem, pp_scratch); else cf = 1;
+    }
+    pp_fault_jmp = NULL;
+    memcpy(mipsi_mem + CALLLOG - 4, g_clog, CLOG_BYTES);
+    if (!cf) for (int i = 0; i < g_npost; i++) put32(g_post_at[i], g_post_val[i]);
+    if (g_verbose && g_orc_unplaced) printf("  note %s line %d: %u pointer arguments of stubbed calls had no N64 address (logged 0)\n", t->name, lineno, g_orc_unplaced);
     long nd = 0; u32 first = 0;
     for (u32 i = 0; i < GC_RDRAM_SIZE; i++) if (mipsi_mem[i] != g_ref[i]) { if (!nd) first = i; nd++; }
     if (ref_stopped != cand_stopped && !nd) nd = 1;       /* one side reached the stop, the other did not */
@@ -717,6 +880,16 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
                pokes ? " " : "", pokes ? pokes : "", cf ? "C fault: " : "", nd, 0x80000000u | first,
                g_snap[first], g_ref[first], mipsi_mem[first]);
         if (cf) printf("    %s\n", pp_fault_msg);
+        if (getenv("ORC_LOG")) {   /* ORC_LOG=1: both call logs, record by record */
+            u32 nr = get32(CALLLOG - 4), nc = (u32)g_ref[CALLLOG - 4] << 24 | (u32)g_ref[CALLLOG - 3] << 16 | (u32)g_ref[CALLLOG - 2] << 8 | g_ref[CALLLOG - 1];
+            for (u32 r = 0; r < (nr > nc ? nr : nc) && r < 0x1FF; r++) {
+                printf("    log %2u ref", r);
+                for (u32 j = 0; j < 8; j++) { u32 o = CALLLOG + 32 * r + 4 * j; printf(" %08X", (u32)g_ref[o] << 24 | (u32)g_ref[o + 1] << 16 | (u32)g_ref[o + 2] << 8 | g_ref[o + 3]); }
+                printf("\n           c  ");
+                for (u32 j = 0; j < 8; j++) printf(" %08X", get32(CALLLOG + 32 * r + 4 * j));
+                printf("\n");
+            }
+        }
         int shown = 0; u32 last = 0xFFFFFFFF;
         for (u32 i = 0; i < GC_RDRAM_SIZE && shown < 12; i++)
             if (mipsi_mem[i] != g_ref[i] && (i & ~3u) != last) {
@@ -786,6 +959,7 @@ static void host_fault(int sig, siginfo_t *si, void *uc)
     if (!pp_fault_jmp) { signal(sig, SIG_DFL); return; }
     if (sig == SIGALRM) snprintf(pp_fault_msg, sizeof pp_fault_msg, "time limit (%d s)", CAND_SECONDS);
     else snprintf(pp_fault_msg, sizeof pp_fault_msg, "host signal %d at %p", sig, si->si_addr);
+    if (getenv("ORC_BT")) { void *f[24]; int n = backtrace(f, 24); backtrace_symbols_fd(f, n, 1); }   /* ORC_BT=1: the C fault's stack */
     longjmp(*pp_fault_jmp, 1);
 }
 

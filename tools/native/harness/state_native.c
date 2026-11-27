@@ -395,7 +395,9 @@ static const DcKQueueAt dc_kqueues[] = {
 static OSMesgQueue *kq_host(u32 n64)
 {
     for (unsigned i = 0; i < DC_NKQUEUES; i++) if (dc_kqueues[i].n64 == n64) return dc_kqueues[i].get();
-    return NULL;
+    /* a queue the table does not know (a designed case's reply queue, 0x807F0800): the address map's pointer for the word, so the member exports
+     * the word it imported and a stubbed send logs it (the native kernel cannot run a send to it: the cases stub it) */
+    return n64 ? (OSMesgQueue *)nat_map_host(n64) : NULL;
 }
 static u32 sched_word(const u8 *rdram, u32 n64)
 {
@@ -408,6 +410,15 @@ static u32 sched_word(const u8 *rdram, u32 n64)
  * running tasks (OSScTask records and the queue each one replies to). The import leaves their pointer members as views of the image's bytes; here each
  * record is the model's object and each queue the platform queue the table above maps the original's address to (0: a queue the table does not know
  * stays NULL). */
+/* one scheduler task of the image as the model's object (an argument of a scheduler function: the oracle's task arguments), its reply queue as below */
+void *dc_sched_task_object(const u8 *rdram, u32 n64)
+{
+    OSScTask *o;
+    if (n64 < 0x80000000u || n64 >= 0x80800000u) return n64 ? nat_map_host(n64) : NULL;
+    o = (OSScTask *)nat_obj_at(NAT_SID_OSScTask, n64);
+    o->reply_queue = kq_host(sched_word(rdram, n64 + 0x50u));
+    return o;
+}
 void dc_sched_objects_from_image(const u8 *rdram)
 {
     static const u32 TASK_LISTS[] = { 0x264u, 0x268u, 0x274u, 0x278u };   /* audio_head, gfx_head, rsp_task, rdp_task (the tails are list members) */
@@ -437,6 +448,13 @@ void dc_sched_objects_from_image(const u8 *rdram)
         a = sched_word(rdram, DC_SCHED_N64 + 0x270u); sched.gfx_tail = a ? (OSScTask *)nat_obj_at(NAT_SID_OSScTask, a) : NULL;
         a = sched_word(rdram, DC_SCHED_N64 + 0x274u); sched.rsp_task = a ? (OSScTask *)nat_obj_at(NAT_SID_OSScTask, a) : NULL;
         a = sched_word(rdram, DC_SCHED_N64 + 0x278u); sched.rdp_task = a ? (OSScTask *)nat_obj_at(NAT_SID_OSScTask, a) : NULL;
+    }
+    {   /* the command queue's messages are the tasks the game submitted (__scMainCmd appends each one it takes): the image's slot words (+0x90) as task objects */
+        OSMesgQueue *q = dc_sched_command_queue();
+        for (s32 m = 0; m < q->msgCount && m < 8; m++) {
+            u32 v = sched_word(rdram, DC_SCHED_N64 + 0x90u + 4u * (u32)m);
+            if (v >= 0x80000000u && v < 0x80800000u) q->msg[m] = (OSMesg)dc_sched_task_object(rdram, v);
+        }
     }
     dc_sched_made();
 }
