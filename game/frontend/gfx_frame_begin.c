@@ -37,7 +37,7 @@ void pp_gfx_frame_begin(void)
     frame = NAT_IDX(frameidx, 2);
     block = &frame_dl[frame];
     gfx_frame.block = block->head;
-    gfx_frame.mtx_cursor = taskrec[frame].commands + GFX3D_MTX_OFFSET;
+    gfx_frame.mtx_cursor = (GuMtx *)&taskrec[frame].commands->head[GFX3D_MTX_OFFSET];
     gfxp = block->cmds;
     gfx3d_emit(3674603520u, 0);
     gfx3d_emit(3724541952u, 0x8002E528u);
