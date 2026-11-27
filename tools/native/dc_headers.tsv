@@ -1208,3 +1208,4 @@ game/frontend/fe10_mainui.c	dc-pre: dc_model_tabs_prepare();   (fe_mainui_setup 
 game/track/road_box_scene_find.c	dc-objects: scene_boxes   (the box chain the hand entry gathers is read through the typed pointer scene_boxes, a heap record the state import leaves as payload bytes: the records are made so the gather reads their members)
 game/battle/src/battle_main2.c	dc-include: "dc_tex_banks.h"
 game/battle/src/battle_main2.c	dc-pre: dc_texture_banks_prepare();   (battle_bomb sets the bomb body texture battle_texture finds in a texture bank (first + i): the texture banks name loader arrays the state import leaves as tokens, decoded from the case words, dc_tex_banks.h)
+game/save/ghost_ref_replace.c	dc-objects: ghost_refs_a.first, ghost_refs_b.first   (the two lists are heap records (ProfileRef / PakEntrySlot and the records behind them) the state import leaves as tokens: made so the walk reads their members, their typed pointers too)
