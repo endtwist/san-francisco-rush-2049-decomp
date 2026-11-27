@@ -64389,7 +64389,7 @@ void overlay_a_bss_clear(void)
     memset(&dialog_open, 0, sizeof dialog_open);
     memset(&players_dialog_text, 0, sizeof players_dialog_text);
     memset(&track_list_camera, 0, sizeof track_list_camera);
-    nat_heap_arena_clear(0x803B9A50u, 0x13D0u);   /* and the bytes of the range the overlay region block holds (the image is loaded into its arena) */
+    nat_heap_arena_clear(0x803B9A50u, 0x13D0u);   /* origin: the bss range; its bytes the overlay region block holds (the image is loaded into its arena) */
 }
 
 /* overlay B (race): the bss of the overlay, [0x80394F70, 0x8039B440): every root and untyped run of the model inside it and the bytes the overlay region block holds there zeroed, as the overlay loader's bzero of the bss does */
@@ -64427,6 +64427,6 @@ void overlay_b_bss_clear(void)
     memset(&casings, 0, sizeof casings);
     memset(&casing_pool, 0, sizeof casing_pool);
     memset(&fx_nodes, 0, sizeof fx_nodes);
-    nat_heap_arena_clear(0x80394F70u, 0x64D0u);   /* and the bytes of the range the overlay region block holds (the image is loaded into its arena) */
+    nat_heap_arena_clear(0x80394F70u, 0x64D0u);   /* origin: the bss range; its bytes the overlay region block holds (the image is loaded into its arena) */
 }
 
