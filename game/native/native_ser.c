@@ -718,7 +718,8 @@ void *nat_ser_import_word(const NatMember *m, u32 v, int typed)
     if (m && (m->fn & NAT_MEMBER_INDEX) && (v < NAT_INDEX_WORDS || v == 0xFFFFFFFFu))
         return (void *)(intptr_t)(s32)v;                       /* the index of an index union */
     if (m && (m->fn & NAT_MEMBER_VALUE)) {                 /* a value / record union: the record when the word names one of the target type */
-        void *p = v >= 0x80000000u && v < 0x80000000u + RDRAM_MAX && !(v & 3) ? nat_ser_import_ptr_typed(v, m->target) : NULL;
+        const NatObj *o = v >= 0x80000000u && v < 0x80000000u + RDRAM_MAX && !(v & 3) ? obj_find(PHYS(v)) : NULL;
+        void *p = o != NULL && o->sid == m->target ? nat_ser_import_ptr_typed(v, m->target) : NULL;   /* only a record the state already holds */
         return p != NULL && !nat_is_token(p) ? p : (void *)(uintptr_t)v;
     }
     if (m && m == g_m_tex_output && v == TEX_OUTPUT_NO_IMAGE_WORD) return (void *)TEX_OUTPUT_NO_IMAGE;

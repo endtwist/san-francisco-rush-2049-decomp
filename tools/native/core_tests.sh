@@ -31,9 +31,10 @@ G=$ROOT/game
 CF="-std=gnu11 -O1 -g -fsanitize=address,undefined -fwrapv -I$G/runtime -I$G/core -I$G"
 NAT="$G/native/native_layout.c $G/native/native_ser.c"
 NOCORE="$HERE/mem_ops_stub.c $HERE/callbacks_stub.c"   # native_ser.c needs gc_mem_ops, which only core/core.c defines: the tests that do not link core.c take the stub
+LIVE="$HERE/harness/nat_live_view.c $HERE/live_view_stub.c"   # the live memory view (cells, scratch import) is harness code since the production split
 M=$G/memory
 echo "== ser_test (random images)"
-cc_q $CF $NAT $NOCORE "$HERE/ser_test.c" -lm -o "$B/ser_test"
+cc_q $CF $NAT $NOCORE $LIVE -I$HERE/harness "$HERE/ser_test.c" -lm -o "$B/ser_test"
 run "$B/ser_test" --random 4 1
 echo "== nested_test (nested struct arrays: the deflate state internal_state)"
 cc_q $CF $NAT $NOCORE "$HERE/nested_test.c" -lm -o "$B/nested_test"
