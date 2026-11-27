@@ -10,11 +10,7 @@
 #ifndef PAK_NOTE_IMAGE_H
 #define PAK_NOTE_IMAGE_H
 #include "native/types.h"
-
-u8 *pak_note_dirty_bitmap(PakNote *note);                                    /* the dirty bitmap behind the file bytes */
-void pak_note_image_get(PakNote *note, u32 off, u8 *dst, u32 len);           /* bytes [off, off + len) of the image */
-void pak_note_image_put(PakNote *note, u32 off, const u8 *src, u32 len);     /* the same, written into the image */
-u32 pak_note_image_offset(PakNote *note, const void *member);                /* the file offset of a member of the image's record */
+#include "native/nat_pak_image.h"   /* pak_note_dirty_bitmap, pak_note_image_get / put, pak_note_image_offset */
 
 /* The ghost block of a ghost note or record: the 88-byte header (GhostHeader), then the stream bytes to the end of the heap block (the deflated
  * samples, GhostHeader.bytes of them, and what the block holds past them): the stream of a block, by the native model. */
