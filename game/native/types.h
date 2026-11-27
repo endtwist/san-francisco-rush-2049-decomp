@@ -6748,9 +6748,10 @@ struct CarPartSlot {
 struct MovcollItem {
     u16 id;
     u16 poly;
-    u8 poly_data[18];
+    s16 poly_body[9];
     u16 vertex;
-    u8 vertex_data[8];
+    s16 vertex_pos[3];
+    u16 vertex_frac;
 };
 
 /* TexDefRef: 8 bytes native, 4 bytes N64 */

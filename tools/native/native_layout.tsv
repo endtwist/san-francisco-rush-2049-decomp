@@ -5066,9 +5066,10 @@ member	CarPartSlot	hud_node	0x18	24	4	1	4	be	u32			heap_types.spec	20
 member	CarPartSlot	details	0x1C	28	4	9	4	be	s32			heap_types.spec	20
 member	MovcollItem	id	0x0	0	2	1	2	be	u16			heap_types.spec	20
 member	MovcollItem	poly	0x2	2	2	1	2	be	u16			heap_types.spec	20
-member	MovcollItem	poly_data	0x4	4	1	18	1	be	u8			heap_types.spec	20
+member	MovcollItem	poly_body	0x4	4	2	9	2	be	s16			heap_types.spec	20
 member	MovcollItem	vertex	0x16	22	2	1	2	be	u16			heap_types.spec	20
-member	MovcollItem	vertex_data	0x18	24	1	8	1	be	u8			heap_types.spec	20
+member	MovcollItem	vertex_pos	0x18	24	2	3	2	be	s16			heap_types.spec	20
+member	MovcollItem	vertex_frac	0x1E	30	2	1	2	be	u16			heap_types.spec	20
 member	TexDefRef	def	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	RoadPoint	x	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	RoadPoint	y	0x2	2	2	1	2	be	s16			heap_types.spec	20
