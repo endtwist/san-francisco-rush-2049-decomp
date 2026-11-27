@@ -8,7 +8,7 @@
  * and empties the active list (codebook_active).
  *
  * The nodes are heap records: node i is the CodebookNode made at the block's address + i * 20 (nat_obj_new), wherever the block lands (the voice count
- * and the rate move it; heap_free of the block drops them).
+ * and the rate move it; heap_free of the block drops them). codebook_nodes, node 0, is the block's address (hw_codebook_cache_free frees it).
  *
  * ROM: 0x80011F60 (604 bytes)
  * The allocation is resource_alloc_init (the service hook: musyx_hooks.h).
@@ -19,8 +19,6 @@
 #include "musyx_native.h"
 #include "musyx.h"
 
-u32 hw_codebook_nodes_block;                 /* the heap block of the node array (hw_codebook_cache_free frees it) */
-
 
 /* the ADPCM codebook cache: `count` nodes chained in index order (free list), each owning 256 bytes of one buffer */
 void pp_hw_codebook_cache_init(s32 count)
@@ -28,8 +26,8 @@ void pp_hw_codebook_cache_init(s32 count)
     s32 i;
     CodebookNode *node;
     CodebookNode *last;
-    hw_codebook_nodes_block = mx_alloc((u32)count * 20u, 0);
-    codebook_nodes = (CodebookNode *)nat_obj_new(NAT_SID_CodebookNode, hw_codebook_nodes_block);    /* the original writes node 0 even for no nodes */
+    u32 block = mx_alloc((u32)count * 20u, 0);
+    codebook_nodes = (CodebookNode *)nat_obj_new(NAT_SID_CodebookNode, block);    /* the original writes node 0 even for no nodes */
     codebook_buffers = mx_alloc((u32)(count * 256), 0);
     codebook_active = NULL;
     codebook_free = codebook_nodes;
@@ -37,7 +35,7 @@ void pp_hw_codebook_cache_init(s32 count)
     codebook_nodes->previous = NULL;
     last = codebook_nodes;
     for (i = 1; i < count; i++) {
-        node = (CodebookNode *)nat_obj_new(NAT_SID_CodebookNode, hw_codebook_nodes_block + (u32)i * 20u);
+        node = (CodebookNode *)nat_obj_new(NAT_SID_CodebookNode, block + (u32)i * 20u);
         node->previous = last;
         last->next = node;
         node->buffer = codebook_buffers + (u32)(i * 256);
