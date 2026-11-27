@@ -13,7 +13,7 @@
  * retracetime (u64), gfxtime (u64: the retrace time at the start of the graphics task), rdptime (the RDP time
  * of the last graphics task).
  *
- * ROM: 0x80000450  osCreateScheduler
+ * ROM: 0x80000450  osCreateScheduler (bs_create_scheduler)
  * ROM: 0x8000063C  __scMain
  * ROM: 0x80000780  __scMainCmd (sched_main_cmd)
  * ROM: 0x80000880  __scHandleRetrace
