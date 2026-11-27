@@ -5316,3 +5316,18 @@ ctail ;;const u8 tex_output_no_image;
 mdtext
 mdtext ;;## Untyped runs no native code reads (lane S2B-M)
 mdtext ;;- 1965 of the 2577 raw runs (214937 bytes) left the model: no native function reads them on any path of the live memory view over 26 of the 27 sessions (tools/native/raw_unused.tsv: one row per area, the method and the evidence); gen_native.py makes no raw run over those ranges. Raw runs left: 612 (2705388 bytes of nat_raw_store), each with its measured native readers in tools/native/raw_readers.tsv.
+#   (multiview, 2b00c492d / f80e726e7) AnimScene.cur names the AnimCtl or, before anim_path_reset, the file's object id; the loader records the model
+#   names over heap payloads (nat_heap_records_attach: road tables, font metrics), whose C structs are the loaders'
+memberattr AnimScene cur | ctype=NatIndexUnion | flag=NAT_MEMBER_INDEX ;;   /* the AnimCtl the path code runs (owner), or before anim_path_reset names one the file's object id (index) / -1 */
+text c after #include "native/nat.h" ;;#include "native/loaders/nl_formats.h"   /* the loader records the model names over heap payloads: NlRoutePt8, NlFontGlyph, NlFontMetrics */
+struct NlRoutePt8 8 | late | extern
+  x     0 s16
+  y     2 s16
+  z     4 s16
+  speed 6 u8
+  type  7 u8
+struct NlFontGlyph 12 | late | extern
+  image 0 u32
+  code  4 bytes[8]
+struct NlFontMetrics 16 | late | extern
+  hdr   0 bytes[16]

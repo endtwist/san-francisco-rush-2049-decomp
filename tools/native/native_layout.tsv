@@ -31406,3 +31406,11 @@ member	AudioVoiceBlock	voice[31].changed	0xCF9	3071	1	1	1	be	u8			L2 voice block
 member	InflateWindow	rdp_size.high	0x0	0	4	1	4	be	u32			lane-model	
 member	InflateWindow	rdp_size.low	0x4	4	4	1	4	be	u32			lane-model	
 member	InflateWindow	bytes	0x8	8	1	4088	1	be	bytes			lane-model	
+member	NlRoutePt8	x	0x0	0	2	1	2	be	s16			heap_types.spec	20
+member	NlRoutePt8	y	0x2	2	2	1	2	be	s16			heap_types.spec	20
+member	NlRoutePt8	z	0x4	4	2	1	2	be	s16			heap_types.spec	20
+member	NlRoutePt8	speed	0x6	6	1	1	1	be	u8			heap_types.spec	20
+member	NlRoutePt8	type	0x7	7	1	1	1	be	u8			heap_types.spec	20
+member	NlFontGlyph	image	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	NlFontGlyph	code	0x4	4	1	8	1	be	bytes			heap_types.spec	20
+member	NlFontMetrics	hdr	0x0	0	1	16	1	be	bytes			heap_types.spec	20
