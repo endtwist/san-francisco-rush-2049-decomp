@@ -4,7 +4,7 @@
  * A CarSlot has no member at its N64 offset 0, so the address of a slot is no member boundary and the generated entry would pass a token: the entry
  * takes the native pointer of the index member (N64 +8, a member boundary) and steps back to the start of the native record.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "car_native.h"
 
 void car_light_tex_select(const CarSlot *slot, s16 flag);

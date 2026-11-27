@@ -21,7 +21,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat.h"
-#include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
 #include "native/nat_gbi.h"
 

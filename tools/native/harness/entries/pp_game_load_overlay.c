@@ -4,7 +4,7 @@
  * The native function takes the area and the bss as blocks with their lengths; the original took the range ends and two words it never used. The
  * registry arguments are: dst, name (unused), end, bss_end, rom_start (unused), bss_start, the address of the loaded flag, the ROM address of the data.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 
 void pp_game_load_overlay(void *area, u32 area_size, void *bss, u32 bss_size, s8 *loaded, u32 rom);
 

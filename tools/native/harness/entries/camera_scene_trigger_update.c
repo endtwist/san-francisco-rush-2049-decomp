@@ -4,7 +4,7 @@
  * The entry the registry thunk was, rebuilt for the harness: the callback object is the heap record behind the first argument and the player
  * index is the halfword the second argument points at.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "camera_native.h"

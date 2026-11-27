@@ -13,7 +13,6 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_thunk_b6.h"
 #include "native/loaders/nl_gen.h"
 
 /* The road tables road_data_load decodes (game/audio/road_data_load.c), read in place: the branch records road_graph.branches->b

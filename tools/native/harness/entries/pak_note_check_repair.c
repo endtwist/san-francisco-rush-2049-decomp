@@ -4,7 +4,7 @@
  * The handle argument is a heap object: its pointer members make the slot, the data handle and the block (nat_obj_at).
  * (The registry thunk the production file carried until the bridges of game/save went; it is harness code.)
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "native/nat_buf.h"
 
 s32 pak_note_check_repair(ProfileRef *handle, s32 repair);

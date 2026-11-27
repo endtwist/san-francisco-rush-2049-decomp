@@ -16,7 +16,7 @@
 #include "dc_iface.h"
 #include "dc_font_block.h"
 #include "native/nat.h"
-#include "native/nat_thunk.h"
+#include "nat_thunk.h"
 #include "native/nat_host.h"
 #include "native/nat_heap.h"
 #include "native/nat_queues.h"

@@ -16,7 +16,7 @@
 #define DC_ROAD_H
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_thunk_b6.h"
+#include "nat_thunk_b6.h"
 #include "native/loaders/nl_gen.h"
 
 #include "native/nat_track_b6.h"

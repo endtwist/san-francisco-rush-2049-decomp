@@ -8,7 +8,7 @@
 #include "runtime/pp_registry.h"
 #include "render/rdl_text.h"
 #include "native/nat.h"
-#include "native/nat_thunk.h"
+#include "nat_thunk.h"
 
 #define RDL_STRING_VIEW 128 /* bytes of a "%s" string of the caller's frame that a thunk makes visible */
 

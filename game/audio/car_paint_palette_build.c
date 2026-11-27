@@ -21,7 +21,6 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "native/nat_host.h"
-#include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
 
 _Static_assert(sizeof(CarModelBuf) == 512, "CarModelBuf is the 256-colour palette");

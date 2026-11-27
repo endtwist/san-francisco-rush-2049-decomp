@@ -7,7 +7,7 @@
 #ifndef DC_PROFILE_VIEW_H
 #define DC_PROFILE_VIEW_H
 #include <stdlib.h>
-#include "native/nat_thunk.h"
+#include "nat_thunk.h"
 #include "native/profile_types.h"
 
 typedef struct DcProfileView {

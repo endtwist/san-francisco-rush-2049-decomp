@@ -4,7 +4,7 @@
  * The contact record is a record of the caller's stack frame (the original gets its address): poly (+0), the face basis m[9] (+4), the corner idx (+40), the
  * box edge (+42) and the depth k (+44). The entry builds the native ContactRecord from those words; the polygon is the record of the road table at its address.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "physics/contact_native.h"

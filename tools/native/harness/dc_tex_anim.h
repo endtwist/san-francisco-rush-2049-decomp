@@ -10,6 +10,7 @@
  */
 #ifndef DC_TEX_ANIM_H
 #define DC_TEX_ANIM_H
+#include "nat_thunk.h"
 #include "dc_tex_banks.h"
 
 #define DC_PALETTE_ENTRY_N64 0x18u

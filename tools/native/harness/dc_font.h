@@ -11,7 +11,7 @@
 #ifndef DC_FONT_H
 #define DC_FONT_H
 #include "native/nat_font.h"
-#include "native/nat_thunk.h"
+#include "nat_thunk.h"
 
 void dc_assume_word(u32 n64, u32 v);
 int dc_case_exit_word(u32 n64, u32 *val);

@@ -6,7 +6,7 @@
  * accessors: the client's two words and the scheduler's list head (the address of the client).
  */
 #include "native/types.h"
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 
 void osScAddClient(OSSched *sc, OSScClient *client, OSMesgQueue *queue);
 
