@@ -14,18 +14,18 @@
  * of the last graphics task).
  *
  * ROM: 0x80000450  osCreateScheduler (bs_create_scheduler)
- * ROM: 0x8000063C  __scMain (bs_main)
+ * ROM: 0x8000063C  __scMain
  * ROM: 0x80000780  __scMainCmd (sched_main_cmd, bs_main_cmd)
- * ROM: 0x80000880  __scHandleRetrace (bs_on_retrace)
- * ROM: 0x80000950  __scHandleRSP (bs_handle_rsp)
- * ROM: 0x80000ACC  __scHandleRDP (bs_handle_rdp)
+ * ROM: 0x80000880  __scHandleRetrace
+ * ROM: 0x80000950  __scHandleRSP
+ * ROM: 0x80000ACC  __scHandleRDP
  * ROM: 0x80000BA4  __scTaskReady
- * ROM: 0x80000C54  __scTaskComplete (bs_task_complete)
+ * ROM: 0x80000C54  __scTaskComplete
  * ROM: 0x80000D6C  __scAppendList (bs_append_list)
- * ROM: 0x80000E20  __scExec (bs_exec)
+ * ROM: 0x80000E20  __scExec
  * ROM: 0x80000F88  __scYield (bs_yield)
  * ROM: 0x80000FE8  __scSchedule (bs_schedule)
- * ROM: 0x80001D60  vi_mode_tick (display_mode_tick, bs_vi_mode_tick)
+ * ROM: 0x80001D60  vi_mode_tick
  *
  * Native: the scheduler, its clients and the tasks are typed records; the task lists are the records' own next links; the two task slots of a call
  * (__scSchedule's RSP and RDP task out parameters) are locals of the callers. The scheduler's two message queues and its thread are platform objects

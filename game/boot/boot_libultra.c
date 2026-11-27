@@ -14,21 +14,21 @@
  * emulated-kernel object by address. Interrupts are not disabled around the timer list: the kernel runs one thread at a time and an event is
  * delivered only when a thread waits.
  *
- * ROM: 0x8000E560  __osSiCreateAccessQueue (bl_si_create_access)
- * ROM: 0x8000E5B0  __osSiGetAccess (bl_si_get_access)
- * ROM: 0x8000E5F4  __osSiRelAccess (bl_si_rel_access)
- * ROM: 0x80009658  __osPackRequestData (bl_pack_request)
- * ROM: 0x800098E0  __osPackReadData (bl_pack_read)
- * ROM: 0x800095AC  __osContGetInitData (bl_cont_get_init)
+ * ROM: 0x8000E560  __osSiCreateAccessQueue
+ * ROM: 0x8000E5B0  __osSiGetAccess
+ * ROM: 0x8000E5F4  __osSiRelAccess
+ * ROM: 0x80009658  __osPackRequestData
+ * ROM: 0x800098E0  __osPackReadData
+ * ROM: 0x800095AC  __osContGetInitData
  * ROM: 0x80009450  osContInit
  * ROM: 0x80009730  osContStartQuery
  * ROM: 0x800097AC  osContGetQuery
  * ROM: 0x800097D0  osContStartReadData
  * ROM: 0x80009854  osContGetReadData
- * ROM: 0x8000C294  __osSetTimerIntr (bl_set_timer_intr)
- * ROM: 0x8000C308  __osInsertTimer (bl_insert_timer)
- * ROM: 0x8000E3D0  osSetTimer (bl_set_timer)
- * ROM: 0x8000C11C  __osTimerInterrupt (bl_timer_interrupt)
+ * ROM: 0x8000C294  __osSetTimerIntr
+ * ROM: 0x8000C308  __osInsertTimer
+ * ROM: 0x8000E3D0  osSetTimer
+ * ROM: 0x8000C11C  __osTimerInterrupt
  */
 #include <string.h>
 #include "native/types.h"
