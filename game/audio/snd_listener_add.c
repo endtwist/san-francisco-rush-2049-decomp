@@ -1,7 +1,8 @@
 /*
  * snd_listener_add — adds a 3D-sound listener and returns its node.
  *
- * Returns NULL (the handle -1) if the listener buffer (snd_buffers.listener) is not allocated. Otherwise, under the sound lock, it takes the
+ * Returns the handle -1 (snd_listener_none, snd_listener.h) if the listener buffer (snd_buffers.listener) is not allocated (without the Expansion Pak
+ * game_late_init frees it). Otherwise, under the sound lock, it takes the
  * first node of the free list snd_listener_free_list, sets its type to 0, copies the four 3-float vectors a, b, c, d into the node, links it before
  * the head of the listener list snd_listener_list, sets its ready flag and returns the node.
  *
@@ -13,6 +14,7 @@
  */
 #include "native/types.h"
 #include "native/nat_locks.h"
+#include "snd_listener.h"
 
 /* list_remove on the free list: unlinks `node` and counts it out */
 static void free_list_unlink(ListenerNode *node)
@@ -62,7 +64,7 @@ ListenerNode *snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3], c
 {
     ListenerNode *node;
     if (snd_buffers.listener == 0)
-        return NULL;
+        return snd_listener_none();
     nat_lock_take(NAT_LOCK_SOUND);
     if (snd_listener_free_list.head == NULL) {
         nat_lock_give(NAT_LOCK_SOUND);

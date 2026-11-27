@@ -48,6 +48,16 @@ int32_t pfs_trace(const char *name, int32_t result);    /* BOOT_PFS_TRACE=1: one
 /* the accessory's data CRC (boot_pak.c) */
 uint8_t boot_pak_crc(const uint8_t *data32);
 
+/* the library's state, for a serializer (boot_pfs.c): the PIF block of the pak commands (__osPfsPifRam), the motor block of a channel (__osMotorPifBuf),
+ * the channel of the last pak command (__osPfsLastChannel), the one-bank inode cache with its channel and bank */
+struct PfsInode;
+uint8_t *boot_pfs_pif_block(void);
+uint8_t *boot_pfs_motor_block(int32_t channel);
+int32_t *boot_pfs_last_channel(void);
+struct PfsInode *boot_pfs_icache_inode(void);
+int32_t *boot_pfs_icache_channel(void);
+uint8_t *boot_pfs_icache_bank(void);
+
 /* ---- libultra entry points (nat_platform.h has the others) ---- */
 int32_t osPfsFindFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name, int32_t *file_no);
 int32_t osPfsChecker(OSPfs *pfs);
