@@ -14,6 +14,7 @@
 #include <string.h>
 #include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
+#include "../../../game/core/test/rdram_mirror.h"   /* the RDRAM image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 #define DC_TEXTURE_ENTRY_N64 0x24u
 

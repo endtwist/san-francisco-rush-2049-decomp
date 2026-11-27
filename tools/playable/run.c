@@ -56,6 +56,7 @@
 #include "../sbs/sbs_runner.h"   /* --sbs-* side-by-side hooks; inert without the flags */
 #include "../../Rush2049-Mac/Sources/GameCoreBridge/gcb_unlock_all.h"   /* --unlock-all */
 #include "../refactor/gram_mask.h"   /* G-ram: $GRAM_MASK, the exclusion list of gram.py --native-head */
+#include "../../game/core/test/rdram_mirror.h"   /* the RDRAM image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 typedef struct { u32 field; u16 buttons; s8 x, y; u32 hold; int pad; } Step;
 /* the runner leaves through _exit (parked N64 threads); the recording build (game/runtime/pp_rt.h PP_TRACE) writes its table first */

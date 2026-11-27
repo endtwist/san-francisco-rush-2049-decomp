@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <zlib.h>
+#include "../../../../../core/test/rdram_mirror.h"   /* the RDRAM image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below_sp);
 extern jmp_buf *pp_fault_jmp;

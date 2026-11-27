@@ -28,6 +28,7 @@
 #include <string.h>
 #include <sys/time.h>
 #include <zlib.h>
+#include "../../../core/test/rdram_mirror.h"   /* the RDRAM image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 int pp_stub_stats(u32 *addr, long *count, const char **label, int max);
 void pp_stub_stats_reset(void);

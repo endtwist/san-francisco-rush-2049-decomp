@@ -26,6 +26,7 @@
 #include "../../../game/audio/musyx/musyx_os.h"
 #include "../../../game/boot/boot_vi.h"
 #include "../../../game/boot/boot.h"
+#include "../../../game/core/test/rdram_mirror.h"   /* the RDRAM image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 const int dc_native_identity = 0;
 

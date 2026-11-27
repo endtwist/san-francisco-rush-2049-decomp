@@ -1,9 +1,9 @@
 /*
- * pi_map — the host layer's cartridge read and address conversions.
+ * pi_map — the host layer's cartridge read.
  *
  * Every cartridge read of the host layer ends in gc_pi_read: the extracted files registered with gc_pi_map_file, then the resources manifest by name
- * (a loud miss for code that is not shipped), then, for development tools only, the ROM image they loaded. gc_pi_dma_to_rdram reads into the emulated
- * memory at an N64 address. osVirtualToPhysical / osPhysicalToVirtual convert between host pointers into the RDRAM mirror and N64 addresses.
+ * (a loud miss for code that is not shipped), then, for development tools only, the ROM image they loaded. The destination is always a host
+ * buffer (the PI DMA into the tools' image of the console's memory is core/test/rdram_mirror.c).
  *
  * ROM: none (C helper)
  */
@@ -110,33 +110,6 @@ int gc_pi_read(u32 romOff, void* dst, u32 size)
         gc_cart_log("pi-MISSING", romOff, size, 0, "-");
         return -1;
     }
-    {
-        const u8* d0 = (const u8*)dst;
-        u32 dn = gc_rdram && d0 >= gc_rdram && d0 < gc_rdram + GC_RDRAM_SIZE ? 0x80000000u | (u32)(d0 - gc_rdram) : 0;
-        gc_cart_log("pi", rom0, size0, dn, served);
-    }
+    gc_cart_log("pi", rom0, size0, 0, served);   /* dst column 0: a host buffer */
     return 0;
 }
-
-int gc_pi_dma_to_rdram(u32 romOff, u32 vAddr, u32 size)
-{
-    if (gc_mem_ops) {                    /* the native state's address view: read into a buffer, store through it */
-        u8* tmp = (u8*)malloc(size ? size : 1);
-        int rc = gc_pi_read(romOff, tmp, size);
-        if (rc == 0) gc_write(vAddr, tmp, size);
-        free(tmp);
-        return rc;
-    }
-    return gc_pi_read(romOff, gc_ptr(vAddr, size), size);
-}
-
-u32 osVirtualToPhysical(void* p)
-{
-    gc_rdram_init();
-    u8* b = (u8*)p;
-    if (b < gc_rdram || b >= gc_rdram + GC_RDRAM_SIZE)
-        gc_fatal("osVirtualToPhysical: host pointer %p not in RDRAM mirror", p);
-    return (u32)(b - gc_rdram);
-}
-
-void* osPhysicalToVirtual(u32 addr) { return gc_ptr(addr, 1); }

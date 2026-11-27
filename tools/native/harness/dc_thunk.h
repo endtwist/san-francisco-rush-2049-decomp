@@ -21,6 +21,7 @@
 #include <string.h>
 #include "native/nat.h"
 #include "native/nat_thunk.h"
+#include "../../../game/core/test/rdram_mirror.h"   /* the RDRAM image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 /* the span in bytes, from n64, that the recorded call touched within `limit` bytes (dc_main.c): the size of a host copy */
 u32 dc_case_extent(u32 n64, u32 limit);

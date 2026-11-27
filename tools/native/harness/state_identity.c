@@ -7,6 +7,7 @@
  */
 #include "dc_iface.h"
 #include "dc_font_block.h"
+#include "../../../game/core/test/rdram_mirror.h"   /* the RDRAM image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 const int dc_native_identity = 1;
 void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 n) { (void)scratch; dc_font_block_complete(rdram, w, n); }

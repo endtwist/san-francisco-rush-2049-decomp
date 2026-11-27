@@ -11,6 +11,7 @@
 #include "core.h"
 #include <math.h>
 #include <string.h>
+#include "../../game/core/test/rdram_mirror.h"   /* the RDRAM image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 /* ---- libultra __sinf 0x80008730 / __cosf 0x800088F0, 1:1 from the ROM ----
  * Double-precision range reduction + odd polynomial. Constants are the ROM's
