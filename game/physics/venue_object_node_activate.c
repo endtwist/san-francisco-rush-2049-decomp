@@ -44,7 +44,7 @@ static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 cat
         if (md->flags & 8) {
             node->data = (TargetData *)venue_record(category, 1, venue_pool_cursor_index(category));
             if (!(node->flags & 16) && category == CATEGORY_SCENE) {
-                VenueSceneRef *ref = (VenueSceneRef *)node->data;   /* the category 4 record */
+                AnimCtl *ref = anim_ctl_of(node->data);   /* the category 4 record: the AnimCtl the path code runs */
 
                 ref->scene = venue_scene(node->index);
                 if (ref->scene->flags & 16)

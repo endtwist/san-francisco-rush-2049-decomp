@@ -48,6 +48,7 @@ Heap *nat_heap_create(u32 origin, u32 end_origin)
     if (nheaps == HEAPS_MAX) pp_fault("nat_heap_create: too many heaps", origin);
     h = calloc(1, sizeof *h);
     if (h == NULL) pp_fault("nat_heap_create: out of host memory", origin);
+    nat_heap_view_fn = nat_heap_view;   /* the record codec gives typed pointer words into an arena their views */
     h->origin = origin;
     h->end = end_origin;
     h->arena = calloc(1, end_origin - origin);
@@ -73,39 +74,124 @@ static void put16(u8 *d, u16 v) { d[0] = (u8)(v >> 8); d[1] = (u8)v; }
 
 static int in_arena(const Heap *h, const void *p) { return (const u8 *)p >= h->arena && (const u8 *)p < h->arena + nat_heap_end_pos(h); }
 
-/* ---------------------------------------------------------------------------------------------- records over payloads */
-static NatHeapRecord *records;
-static unsigned nrecords, records_cap;
+/* ---------------------------------------------------------------------------------------------- records over payloads
+ * The record list holds every typed record over a payload, and every view: a place of a payload may be read as records of several types (the
+ * original's code reads the same bytes as one record type here and another there). One view of a byte is active at a time: it holds the bytes
+ * (registered with the serializer, written by a flush, read again by a reload). Asking for a view of another type at overlapping bytes writes the
+ * active views there into the arena and makes them dormant (their hosts stay valid, a pointer to them still names their place), then reads the
+ * asked view from the arena bytes. A dormant view asked for again is read again in place. Lookups go through two hash tables: by heap position
+ * and by host. */
+typedef struct Rec {
+    NatHeapRecord r;
+    struct Rec *pos_next;    /* chain of the position hash */
+    struct Rec *host_next;   /* chain of the host hash */
+    unsigned slot;           /* index in recs */
+    int registered;          /* registered with the serializer (nat_record_add) */
+} Rec;
 
-const NatHeapRecord *nat_heap_record_nth(unsigned i) { return i < nrecords ? &records[i] : NULL; }
+static Rec **recs;
+static unsigned nrecords, records_cap;
+#define REC_HASH 16384u
+static Rec *by_pos[REC_HASH];
+static Rec *by_host[REC_HASH];
+static const Rec *last_holding;   /* the record the last host lookup found */
+
+const NatHeapRecord *nat_heap_record_nth(unsigned i) { return i < nrecords ? &recs[i]->r : NULL; }
 
 static u32 native_size_of(s32 sid) { return nat_structs[sid].native_size; }
+static size_t host_bytes(const NatHeapRecord *r) { return (size_t)(r->count ? r->count : 1) * native_size_of(r->sid); }
 
-/* an entry of the record list: `host` the importer's record (not registered or freed here), or NULL: a new zeroed record made and registered here */
-static void *record_entry(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, u32 bytes, void *imported)
+static unsigned pos_hash(const Heap *h, u32 pos) { return (unsigned)((((uintptr_t)h >> 4) * 2654435761u) ^ (pos * 40503u)) & (REC_HASH - 1); }
+static unsigned host_hash(const void *host) { return (unsigned)(((uintptr_t)host >> 3) * 2654435761u) & (REC_HASH - 1); }
+
+static void rec_register(Rec *e)
 {
-    void *host = imported != NULL ? imported : calloc(count ? count : 1, native_size_of(sid));
-
-    if (host == NULL) pp_fault("nat_heap: out of host memory for a record", pos);
-    if (nrecords == records_cap) {
-        records_cap = records_cap ? records_cap * 2 : 64;
-        records = realloc(records, records_cap * sizeof *records);
-        if (records == NULL) pp_fault("nat_heap: out of host memory for the record list", records_cap);
+    if (!e->registered) {
+        nat_record_add(e->r.sid, e->r.heap->origin + e->r.pos, e->r.host, e->r.count, e->r.stride);
+        e->registered = 1;
     }
-    records[nrecords].heap = h;
-    records[nrecords].pos = pos;
-    records[nrecords].bytes = bytes;
-    records[nrecords].sid = sid;
-    records[nrecords].count = count;
-    records[nrecords].stride = stride;
-    records[nrecords].host = host;
-    records[nrecords].owned = imported == NULL;
-    nrecords++;
-    if (imported == NULL) nat_record_add(sid, h->origin + pos, host, count, stride);
-    return host;
+}
+static void rec_unregister(Rec *e)
+{
+    if (e->registered) {
+        nat_record_remove(e->r.host);
+        e->registered = 0;
+    }
 }
 
-static void *record_add(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, u32 bytes) { return record_entry(h, pos, sid, count, stride, bytes, NULL); }
+static int overlaps(const NatHeapRecord *r, const Heap *h, u32 pos, u32 len)
+{
+    return r->heap == h && r->pos < pos + len && pos < r->pos + (r->bytes ? r->bytes : 1);
+}
+
+/* the active records of h that overlap [pos, pos + len) go dormant: their members into the arena first */
+static void views_deactivate(Heap *h, u32 pos, u32 len, const Rec *keep)
+{
+    for (unsigned i = 0; i < nrecords; i++) {
+        Rec *e = recs[i];
+        NatHeapRecord *r = &e->r;
+        if (e == keep || !r->active || !overlaps(r, h, pos, len)) continue;
+        nat_records_write(r->sid, r->host, r->count, r->stride, h->origin + r->pos, h->arena + r->pos);
+        rec_unregister(e);
+        r->active = 0;
+    }
+}
+
+/* a new entry of the record list, active: `host` the importer's record (not registered or freed here), or NULL: a new zeroed record made and
+ * registered here. The active records over its bytes go dormant first. */
+static Rec *record_entry(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, u32 bytes, void *imported)
+{
+    void *host = imported != NULL ? imported : calloc(count ? count : 1, native_size_of(sid));
+    Rec *e = calloc(1, sizeof *e);
+
+    if (host == NULL || e == NULL) pp_fault("nat_heap: out of host memory for a record", pos);
+    if (imported == NULL) views_deactivate(h, pos, bytes ? bytes : 1, NULL);
+    if (nrecords == records_cap) {
+        records_cap = records_cap ? records_cap * 2 : 64;
+        recs = realloc(recs, records_cap * sizeof *recs);
+        if (recs == NULL) pp_fault("nat_heap: out of host memory for the record list", records_cap);
+    }
+    e->r.heap = h;
+    e->r.pos = pos;
+    e->r.bytes = bytes;
+    e->r.sid = sid;
+    e->r.count = count;
+    e->r.stride = stride;
+    e->r.host = host;
+    e->r.owned = imported == NULL;
+    e->r.active = 1;
+    e->slot = nrecords;
+    recs[nrecords++] = e;
+    e->pos_next = by_pos[pos_hash(h, pos)];
+    by_pos[pos_hash(h, pos)] = e;
+    e->host_next = by_host[host_hash(host)];
+    by_host[host_hash(host)] = e;
+    if (imported == NULL) rec_register(e);
+    else e->registered = 1;   /* the importer registered it */
+    return e;
+}
+
+static void *record_add(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, u32 bytes) { return record_entry(h, pos, sid, count, stride, bytes, NULL)->r.host; }
+
+/* entry e leaves the list (its host is freed when it was made here) */
+static void record_drop(Rec *e)
+{
+    Rec **p;
+    unsigned slot = e->slot;
+
+    for (p = &by_pos[pos_hash(e->r.heap, e->r.pos)]; *p != e; p = &(*p)->pos_next) {}
+    *p = e->pos_next;
+    for (p = &by_host[host_hash(e->r.host)]; *p != e; p = &(*p)->host_next) {}
+    *p = e->host_next;
+    if (e->r.owned) {
+        rec_unregister(e);
+        free(e->r.host);
+    }
+    recs[slot] = recs[--nrecords];
+    recs[slot]->slot = slot;
+    if (last_holding == e) last_holding = NULL;
+    free(e);
+}
 
 void nat_heap_adopt(Heap *h)
 {
@@ -126,62 +212,68 @@ void nat_heap_adopt_record(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, voi
     record_entry(h, pos, sid, count, stride, count * stride, host);   /* the importer's record: registered and freed by the serializer */
 }
 
-/* the record list entry whose host records hold p, and the original's offset of the member p names in it */
+/* the original's offset, in record r, of the member that host byte p (inside r's hosts) names */
+static u32 record_member_off(const NatHeapRecord *r, const void *p)
+{
+    u32 size = native_size_of(r->sid);
+    size_t d = (size_t)((const u8 *)p - (const u8 *)r->host);
+    u32 k = (u32)(d / size), rem = (u32)(d % size);
+    const NatStruct *st = &nat_structs[r->sid];
+    const NatMember *m = &nat_members[st->first];
+    u32 off = ~0u;
+
+    if (rem == 0) off = 0;
+    for (u32 j = 0; j < st->nmem && off == ~0u; j++, m++) {
+        u32 esz = (m->kind == NAT_PTR || m->kind == NAT_FN) ? (u32)sizeof(void *) : (m->kind == NAT_BYTES ? 1u : m->width);
+        u32 span = m->kind == NAT_BYTES ? m->count : esz * m->count;
+        if (rem >= m->native_off && rem < m->native_off + span) {
+            u32 e = rem - m->native_off;
+            if (m->kind == NAT_BYTES) off = m->n64_off + e;
+            else if (e % esz == 0) off = m->n64_off + (e / esz) * m->es;
+        }
+    }
+    if (off == ~0u) pp_fault("nat_heap: pointer into the padding of a record over a payload", r->pos);
+    return k * r->stride + off;
+}
+
+/* the record list entry whose host records hold p (a view, active or dormant), and the original's offset of the member p names in it */
 static NatHeapRecord *record_holding(const void *p, u32 *n64_off)
 {
+    const Rec *e = by_host[host_hash(p)];
+
+    for (; e != NULL; e = e->host_next)        /* p is the first host byte of a record: the common case */
+        if (e->r.host == p) { *n64_off = 0; return (NatHeapRecord *)&e->r; }
+    if (last_holding != NULL && (const u8 *)p >= (const u8 *)last_holding->r.host && (const u8 *)p < (const u8 *)last_holding->r.host + host_bytes(&last_holding->r)) {
+        *n64_off = record_member_off(&last_holding->r, p);
+        return (NatHeapRecord *)&last_holding->r;
+    }
     for (unsigned i = 0; i < nrecords; i++) {
-        NatHeapRecord *r = &records[i];
-        u32 size = native_size_of(r->sid);
-        const u8 *lo = r->host;
-        if ((const u8 *)p < lo || (const u8 *)p >= lo + (size_t)(r->count ? r->count : 1) * size) continue;
-        {
-            size_t d = (size_t)((const u8 *)p - lo);
-            u32 k = (u32)(d / size), rem = (u32)(d % size);
-            const NatStruct *st = &nat_structs[r->sid];
-            const NatMember *m = &nat_members[st->first];
-            u32 off = ~0u;
-            if (rem == 0) off = 0;
-            for (u32 j = 0; j < st->nmem && off == ~0u; j++, m++) {
-                u32 esz = (m->kind == NAT_PTR || m->kind == NAT_FN) ? (u32)sizeof(void *) : (m->kind == NAT_BYTES ? 1u : m->width);
-                u32 span = m->kind == NAT_BYTES ? m->count : esz * m->count;
-                if (rem >= m->native_off && rem < m->native_off + span) {
-                    u32 e = rem - m->native_off;
-                    if (m->kind == NAT_BYTES) off = m->n64_off + e;
-                    else if (e % esz == 0) off = m->n64_off + (e / esz) * m->es;
-                }
-            }
-            if (off == ~0u) pp_fault("nat_heap: pointer into the padding of a record over a payload", r->pos);
-            *n64_off = k * r->stride + off;
-            return r;
-        }
+        NatHeapRecord *r = &recs[i]->r;
+        if ((const u8 *)p < (const u8 *)r->host || (const u8 *)p >= (const u8 *)r->host + host_bytes(r)) continue;
+        last_holding = recs[i];
+        *n64_off = record_member_off(r, p);
+        return r;
     }
     return NULL;
 }
 
-/* write the records that overlap [pos, pos + len) of heap h back into the arena (a move or a byte read sees what they hold) */
+/* write the active records that overlap [pos, pos + len) of heap h back into the arena (a move or a byte read sees what they hold) */
 static void records_flush(Heap *h, u32 pos, u32 len)
 {
     for (unsigned i = 0; i < nrecords; i++) {
-        NatHeapRecord *r = &records[i];
-        if (r->heap != h || r->pos >= pos + len || r->pos + r->bytes <= pos) continue;
+        NatHeapRecord *r = &recs[i]->r;
+        if (!r->active || !overlaps(r, h, pos, len)) continue;
         nat_records_write(r->sid, r->host, r->count, r->stride, h->origin + r->pos, h->arena + r->pos);
     }
 }
 
-/* the records that start in [pos, pos + len) of heap h end */
+/* the records and views that start in [pos, pos + len) of heap h end */
 static void records_end(Heap *h, u32 pos, u32 len)
 {
     for (unsigned i = 0; i < nrecords;) {
-        NatHeapRecord *r = &records[i];
-        if (r->heap == h && r->pos >= pos && r->pos < pos + len) {
-            if (r->owned) {
-                nat_record_remove(r->host);
-                free(r->host);
-            }
-            records[i] = records[--nrecords];
-        } else {
-            i++;
-        }
+        Rec *e = recs[i];
+        if (e->r.heap == h && e->r.pos >= pos && e->r.pos < pos + len) record_drop(e);
+        else i++;
     }
 }
 
@@ -380,7 +472,7 @@ void nat_heap_block_release(const Block *b) { release(b->heap, b->pos + NAT_HEAP
  * written into its bytes first, the records of both ranges end, the bytes move */
 void nat_heap_payload_move(void *dst, const void *src, u32 size)
 {
-    u32 to, from;
+    u32 to, from = 0;
     Heap *h = place_of(dst, &to);
 
     if (h == NULL || place_of(src, &from) != h) pp_fault("nat_heap_payload_move: not two places of one heap", size);
@@ -403,12 +495,12 @@ void nat_heap_bytes(u32 at, u8 *dst, u32 n)
     pp_fault("nat_heap_bytes: not bytes of a heap", at);
 }
 
-/* records that overlap [pos, pos + len) of heap h read their bytes again from the arena (a write of those bytes) */
+/* the active records that overlap [pos, pos + len) of heap h read their bytes again from the arena (a write of those bytes) */
 static void records_reload(Heap *h, u32 pos, u32 len)
 {
     for (unsigned i = 0; i < nrecords; i++) {
-        NatHeapRecord *r = &records[i];
-        if (r->heap != h || r->pos >= pos + len || r->pos + r->bytes <= pos) continue;
+        NatHeapRecord *r = &recs[i]->r;
+        if (!r->active || !overlaps(r, h, pos, len)) continue;
         nat_records_read(r->sid, h->arena + r->pos, r->host, r->count, r->stride, h->origin + r->pos);
     }
 }
@@ -516,36 +608,112 @@ void *nat_heap_block_record(const Block *b, s32 sid, u32 bytes)
     return record_add(b->heap, pos, sid, 1, nat_structs[sid].n64_size, bytes);
 }
 
-/* the live record of type sid that starts at pos of h, else NULL; a record of another type there is written back and ends (the bytes are read anew) */
-static void *record_at(Heap *h, u32 pos, s32 sid)
+/* ---- views */
+/* the active record at pos of h whose type is sid and whose element starts there (a single record, or element k of an array), else NULL */
+static void *active_view_at(Heap *h, u32 pos, s32 sid)
 {
-    for (unsigned i = 0; i < nrecords; i++) {
-        NatHeapRecord *r = &records[i];
-        if (r->heap != h || r->pos != pos) continue;
-        if (r->sid == sid) return r->host;
-        records_flush(h, pos, r->bytes);
-        if (r->owned) {
-            nat_record_remove(r->host);
-            free(r->host);
-        }
-        records[i] = records[--nrecords];
-        return NULL;
+    for (const Rec *e = by_pos[pos_hash(h, pos)]; e != NULL; e = e->pos_next)
+        if (e->r.active && e->r.heap == h && e->r.pos == pos && e->r.sid == sid) return e->r.host;
+    for (unsigned i = 0; i < nrecords; i++) {   /* an element of an array record */
+        const NatHeapRecord *r = &recs[i]->r;
+        if (!r->active || r->sid != sid || r->count <= 1 || r->heap != h || pos <= r->pos || pos >= r->pos + r->count * r->stride) continue;
+        if ((pos - r->pos) % r->stride == 0) return (u8 *)r->host + (size_t)((pos - r->pos) / r->stride) * native_size_of(sid);
     }
     return NULL;
+}
+
+/* the view of type sid at pos of h, `bytes` of the original's bytes (0: the record type's size): the active one, else a dormant one read again
+ * from the arena, else a new one read from the arena (zero: a new zeroed record instead, what the game makes in a block it laid out) */
+static void *view_at(Heap *h, u32 pos, s32 sid, u32 bytes, int zero)
+{
+    u32 stride = nat_structs[sid].n64_size;
+    Rec *e;
+    void *host;
+
+    if (bytes == 0) bytes = stride;
+    if (pos + bytes > nat_heap_end_pos(h)) bytes = nat_heap_end_pos(h) - pos;   /* a record at the end of the arena holds the bytes there are */
+    if (!zero && (host = active_view_at(h, pos, sid)) != NULL) return host;
+    for (e = by_pos[pos_hash(h, pos)]; e != NULL; e = e->pos_next)
+        if (e->r.heap == h && e->r.pos == pos && e->r.sid == sid && e->r.count <= 1) break;
+    if (e == NULL) {
+        e = record_entry(h, pos, sid, 1, stride, bytes, NULL);   /* registered and active, the record's bytes deactivated */
+        if (zero) return e->r.host;   /* the record starts zeroed; the bytes stay what the block holds until a flush */
+    } else {
+        views_deactivate(h, pos, e->r.bytes ? e->r.bytes : 1, e);
+        if (zero) memset(e->r.host, 0, native_size_of(sid));
+        if (!e->r.active) {
+            e->r.active = 1;
+            rec_register(e);
+        }
+        if (zero) return e->r.host;
+    }
+    nat_records_read(sid, h->arena + pos, e->r.host, 1, stride, h->origin + pos);
+    return e->r.host;
+}
+
+static Heap *view_place(const void *place, s32 offset, u32 *pos, const char *what)
+{
+    Heap *h = place_of(place, pos);
+
+    if (h == NULL) pp_fault(what, (u32)offset);
+    *pos += (u32)offset;
+    if (*pos >= nat_heap_end_pos(h)) pp_fault(what, *pos);
+    return h;
+}
+
+void *nat_heap_view(s32 sid, const void *place, s32 offset)
+{
+    u32 pos;
+    Heap *h;
+
+    for (const Rec *e = by_host[host_hash(place)]; e != NULL; e = e->host_next) {   /* the place is an active record of that type (an array's first) */
+        if (e->r.host != place || e->r.sid != sid || !e->r.active) continue;
+        if (offset == 0) return (void *)place;
+        if (offset > 0 && e->r.count > 1 && (u32)offset % e->r.stride == 0 && (u32)offset / e->r.stride < e->r.count)
+            return (u8 *)e->r.host + (size_t)((u32)offset / e->r.stride) * native_size_of(sid);
+    }
+    h = view_place(place, offset, &pos, "nat_heap_view: not a heap place");
+    return view_at(h, pos, sid, 0, 0);
+}
+
+void *nat_heap_view_new(s32 sid, const void *place, s32 offset)
+{
+    u32 pos;
+    Heap *h = view_place(place, offset, &pos, "nat_heap_view_new: not a heap place");
+    return view_at(h, pos, sid, 0, 1);
+}
+
+void *nat_heap_place_at(const void *place, s32 offset)
+{
+    u32 pos;
+    Heap *h = place_of(place, &pos);
+
+    if (h == NULL || pos + (u32)offset > nat_heap_end_pos(h)) pp_fault("nat_heap_place_at: not a heap place", (u32)offset);
+    return h->arena + pos + (u32)offset;
+}
+
+s32 nat_heap_place_offset(const void *from, const void *to)
+{
+    u32 a, b = 0;
+    Heap *h = place_of(from, &a);
+
+    if (h == NULL || place_of(to, &b) != h) pp_fault("nat_heap_place_offset: not two places of one heap", 0);
+    return (s32)(b - a);
+}
+
+int nat_heap_is_place(const void *p)
+{
+    u32 pos;
+    return p != NULL && place_of(p, &pos) != NULL;
 }
 
 void *nat_heap_record_reuse(s32 sid, void *payload, u32 bytes)
 {
     u32 pos;
     Heap *h = place_of(payload, &pos);
-    void *host;
 
     if (h == NULL) pp_fault("nat_heap_record_reuse: not a heap place", bytes);
-    host = record_at(h, pos, sid);
-    if (host != NULL) return host;
-    host = record_add(h, pos, sid, 1, nat_structs[sid].n64_size, bytes);
-    nat_records_read(sid, h->arena + pos, host, 1, nat_structs[sid].n64_size, h->origin + pos);
-    return host;
+    return view_at(h, pos, sid, bytes, 0);
 }
 
 void *nat_heap_handle_record(HandleSlot *slot, s32 sid)

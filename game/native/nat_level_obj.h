@@ -12,6 +12,7 @@
 #include "native/nat.h"
 #include "../tools/native/harness/nat_ser.h"   /* nat_obj_at / nat_map_n64 until the heap views (lane multiview) replace them */
 #include "native/nat_idx.h"
+#include "native/nat_heap.h"
 
 #define LEVEL_OBJECT_POOL_COUNT 130
 
@@ -28,10 +29,17 @@ static inline AnimObj *anim_object_of(const void *record)
     return (AnimObj *)level_object_of(record);
 }
 
-/* The control record of a path-animated pool record (+0x6C): the venue code stores there the record of its kind (venue_object_node_activate:
- * a pool element, a static record), the path code reads it as an AnimCtl; the AnimCtl at that address (nat_obj_at: the view of the bytes). */
+/* The record a pool record names as its target (Target.link, the level's object list): the pool record itself, as the venue code names it. */
+static inline Target *target_of(const void *record)
+{
+    return (Target *)level_object_of(record);
+}
+
+/* The control record of a path-animated pool record (+0x6C): the venue code stores there the record of its category (venue_object_node_activate:
+ * a record of the category's pool), the path code reads the same bytes as an AnimCtl: the AnimCtl view of that heap place (nat_heap.h). A path
+ * object's control record is always a pool record of the heap. */
 static inline AnimCtl *anim_ctl_of(const void *control)
 {
-    return control != NULL ? (AnimCtl *)nat_obj_at(NAT_SID_AnimCtl, nat_map_n64(control)) : NULL;
+    return control != NULL ? (AnimCtl *)nat_heap_view(NAT_SID_AnimCtl, control, 0) : NULL;
 }
 #endif

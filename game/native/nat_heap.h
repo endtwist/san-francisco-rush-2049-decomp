@@ -46,6 +46,21 @@ void *nat_heap_block_record(const Block *b, s32 sid, u32 bytes);
 void *nat_heap_handle_record(HandleSlot *slot, s32 sid);
 /* the record of type `sid` over the place `payload` names whose first `bytes` bytes keep what the block holds (the original's allocator does not clear) */
 void *nat_heap_record_reuse(s32 sid, void *payload, u32 bytes);
+/* Views. The original's code reads the bytes of a place as records of more than one type (a table laid out over a resource's bytes, the control
+ * record of a level object that one caller reads as its category record and another as an AnimCtl). A view is the record of one type at a place:
+ * one view of a byte is active (it holds the bytes); asking for a view of another type over them writes the active views into the arena, makes
+ * them dormant (their hosts stay valid) and reads the asked one from the arena bytes. A place is an arena byte or a member of a record over a
+ * payload (an active or dormant view among them); `offset` is the distance in the original's bytes from the place to the record.
+ *   nat_heap_view(sid, place, offset)       the record of type sid there (an element of an active record array of sid when one holds the place)
+ *   nat_heap_view_new(sid, place, offset)   the same, as a new zeroed record (the game lays a record out in a block it allocated)
+ *   nat_heap_place_at(place, offset)        the arena byte `offset` bytes from the place (a place with no record type: only addressed)
+ *   nat_heap_place_offset(from, to)         the distance in the original's bytes from one place of a heap to another
+ *   nat_heap_is_place(p)                    p is a heap place */
+void *nat_heap_view(s32 sid, const void *place, s32 offset);
+void *nat_heap_view_new(s32 sid, const void *place, s32 offset);
+void *nat_heap_place_at(const void *place, s32 offset);
+s32 nat_heap_place_offset(const void *from, const void *to);
+int nat_heap_is_place(const void *p);
 /* the slot a payload pointer names when it is a handle (a slot of one of the heap's handle tables), else NULL */
 HandleSlot *nat_heap_handle_of(const Heap *h, const void *payload);
 void nat_heap_payload_move(void *dst, const void *src, u32 size);   /* memmove of one payload over another in the arena (compaction) */
@@ -117,6 +132,7 @@ typedef struct NatHeapRecord {
     u32 count, stride;      /* elements and their original stride (1, the struct's size for a single record) */
     void *host;             /* count native records */
     int owned;              /* 1: made here (registered with nat_record_add, freed by the release); 0: the importer's (nat_heap_adopt_record) */
+    int active;             /* 1: the view that holds the bytes (registered, flushed, reloaded); 0: a dormant view of them (nat_heap_view) */
 } NatHeapRecord;
 const NatHeapRecord *nat_heap_record_nth(unsigned i);
 /* the harness import: a Heap the importer made (origin, arena, Block.pos / Block.heap set) joins the list nat_heap_nth gives (it replaces the heap of the
