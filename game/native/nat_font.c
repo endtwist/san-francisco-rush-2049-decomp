@@ -82,10 +82,19 @@ static void font_decode(NatFontEnt *e, u32 addr)
     }
 }
 
-NlFontMetrics *nat_font_bank(u32 n64)
+/* the block's position in the memory: the key of the entries, and where the bytes are read */
+static u32 block_position(const void *block)
+{
+    return block != NULL ? nat_map_n64(block) : 0;
+}
+
+static void font_forget_range(u32 addr, u32 size);
+
+NlFontMetrics *nat_font_bank(const void *block)
 {
     unsigned i;
     NatFontEnt *e = NULL;
+    u32 n64 = block_position(block);
 
     if (n64 == 0) {
         return NULL;
@@ -113,7 +122,7 @@ NlFontMetrics *nat_font_bank(u32 n64)
         pp_fault("nat_font_bank: no free font entry", n64);
     }
     font_decode(e, n64);
-    nat_heap_free_hook_add(nat_font_forget);
+    nat_heap_free_hook_add(font_forget_range);
     return &e->m;
 }
 
@@ -129,7 +138,12 @@ u32 nat_font_bank_n64(const NlFontMetrics *m)
     return 0;
 }
 
-void nat_font_forget(u32 addr, u32 size)
+void nat_font_forget(const void *block, u32 size)
+{
+    font_forget_range(block_position(block), size);
+}
+
+static void font_forget_range(u32 addr, u32 size)
 {
     unsigned i;
 
@@ -166,4 +180,46 @@ void nat_font_header_store(const NlFontMetrics *m)
     for (i = 0; i < NL_FONTHDR_SIZE; i += 4) {
         nat_poke_u32(addr + i, (u32)bytes[i] << 24 | (u32)bytes[i + 1] << 16 | (u32)bytes[i + 2] << 8 | bytes[i + 3]);
     }
+}
+
+NlFontMetrics *nat_font_current(void)
+{
+    u32 addr;
+
+    if (text.bank == NULL) {
+        return NULL;
+    }
+    addr = nat_font_bank_n64(text.bank);
+    return addr != 0 ? text.bank : nat_font_bank(text.bank);
+}
+
+/* the kerning rows follow the glyph records in the block; each glyph record's `image` word names its row there (the value the original stores: the
+ * row's place in the block), written into the record object and into the block's bytes */
+NlFontMetrics *nat_font_install(const void *block, s32 force)
+{
+    NlFontMetrics *bank = nat_font_bank(block);
+    s32 i;
+
+    if (force || bank != text.bank) {
+        u32 addr = nat_font_bank_n64(bank);
+        u32 p;
+
+        text.bank = bank;
+        text.glyphs = bank->glyph;
+        p = addr + (u32)(bank->hdr.table_count * 12) + NL_FONTHDR_SIZE;
+        if (bank->hdr.kerning != 0) {
+            for (i = 0; i < bank->hdr.table_count; i++) {
+                bank->glyph[i].image = p;
+                nat_poke_u32(addr + NL_FONTHDR_SIZE + (u32)i * NL_FONTGLYPH_SIZE, p);
+                p += (u32)(s32)bank->hdr.table_count;
+            }
+        }
+        for (i = 0; i < 256; i++) {
+            text.char_to_glyph[i] = -1;
+        }
+        for (i = 0; i < bank->hdr.table_count; i++) {
+            text.char_to_glyph[bank->glyph[i].code] = (s16)i;
+        }
+    }
+    return text.bank;
 }
