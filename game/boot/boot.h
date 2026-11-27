@@ -131,10 +131,10 @@ void boot_pak_power_on(void);
 u8   boot_pak_status(int port);
 int  boot_pak_joybus(int port, const u8 *cmd, int tx, u8 *res, int rx);
 
-/* the host's per-frame hook (NULL in the game): called at every entry to game_loop (ROM 0x800FD464), before its first statement. The app's
+/* the host's per-frame hook (NULL in the game): called at every entry to game_loop (ROM: 0x800FD464), before its first statement. The app's
  * and the runner's options (unlock all, exit game) and the side-by-side frame count use it; the original has no such call. */
 extern void (*boot_game_loop_hook)(void);
-/* the host's EXIT GAME hook (NULL in the game): called after the main menu's EXIT GAME item called the empty ROM function 0x800EE7AC */
+/* the host's EXIT GAME hook (NULL in the game): called after the main menu's EXIT GAME item called the empty function (ROM: 0x800EE7AC) */
 extern void (*boot_exit_game_hook)(void);
 /* the host's code-image hook (NULL in the game): called when boot_res_load_code has loaded a code image (boot_res_overlay says which overlay
  * is resident), before the game's code runs on it */
