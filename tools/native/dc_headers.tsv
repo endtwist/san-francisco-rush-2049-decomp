@@ -97,6 +97,7 @@ game/objects/car_anim_slot_update.c	dc-direct: 0x8008D6B0=math/mat3_copy.c
 game/objects/profile_mode_set.c	dc-inline: 0x800A2504, 0x800A1DD4   (pak_note_mark_dirty and its callee pak_dirty_mark are native functions called directly)
 game/objects/track_prop_sound_init.c	dc-direct: 0x800B0F68=audio/res_palette_find.c
 game/physics/skid_quad_init.c	dc-direct: 0x8008B474=math/vector_copy_scale.c, 0x8008B424=math/vec3_inv_len.c, 0x8008C074=render/poly_record_set.c
+game/physics/skid_segment_update.c	dc-direct: 0x8008C074=render/poly_record_set.c   (skid_segment_start calls skid_quad_init, a native function of its own file, whose vector_copy_scale and poly_record_set run inside it untraced; the recording, of a skid_segment_start with skid_quad_init inlined, lists that poly_record_set and the final one as its own calls: both run for real, their words are compared)
 game/race/circuit_code_apply.c	dc-direct: 0x800DC628=game/save/code_bits_begin.c, 0x800DC57C=game/save/code_bits_read.c, 0x800FDF88=game/race/race_record_begin.c, 0x800F34D8=game/modes/circuit_session_rebuild.c
 game/race/controller_missing_ticker.c	dc-direct: 0x800B4360=render/rdl_text_sprintf.c, 0x800A4770=game/libc/strcat.c, 0x800B71D4=game/frontend/text_draw.c, 0x800B3FA4=game/frontend/text_width.c
 game/race/load_frame.c	dc-direct: 0x800ADD58=game/track/world_raycast.c
