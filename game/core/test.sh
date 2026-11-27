@@ -10,5 +10,5 @@ CC=${CC:-cc}
 BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/core
 mkdir -p "$BUILD"
 CFLAGS="-std=c11 -O1 -Wall -Wextra -Werror -ffp-contract=off"
-$CC $CFLAGS -o "$BUILD/test_core" "$HERE/test_core.c" "$HERE/core.c" "$HERE/os_shim.c" "$HERE/pi_map.c"
+$CC $CFLAGS -o "$BUILD/test_core" "$HERE/test_core.c" "$HERE/core.c" "$HERE/test/rdram_mirror.c" "$HERE/os_shim.c" "$HERE/pi_map.c"
 if [ "$BUILD_ONLY" = 1 ]; then echo "PASS core (build only)"; else "$BUILD/test_core"; fi
