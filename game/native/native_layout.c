@@ -31225,9 +31225,8 @@ _Static_assert(offsetof(fov_and_search_clock_t, last_search_time) == 4, "fov_and
 _Static_assert(sizeof(ai_settings_t) == 5, "ai_settings_t size");
 _Static_assert(offsetof(ai_settings_t, _pad_0x0) == 0, "ai_settings_t._pad_0x0");
 _Static_assert(offsetof(ai_settings_t, difficulty) == 4, "ai_settings_t.difficulty");
-_Static_assert(sizeof(frame_callbacks_1_9_t) == 136, "frame_callbacks_1_9_t size");
+_Static_assert(sizeof(frame_callbacks_1_9_t) == 72, "frame_callbacks_1_9_t size");
 _Static_assert(offsetof(frame_callbacks_1_9_t, slots) == 0, "frame_callbacks_1_9_t.slots");
-_Static_assert(offsetof(frame_callbacks_1_9_t, _pad_0x5C) == 72, "frame_callbacks_1_9_t._pad_0x5C");
 _Static_assert(sizeof(gfx_stunt_map_misc_t) == 52, "gfx_stunt_map_misc_t size");
 _Static_assert(offsetof(gfx_stunt_map_misc_t, _pad_0x0) == 0, "gfx_stunt_map_misc_t._pad_0x0");
 _Static_assert(offsetof(gfx_stunt_map_misc_t, gfxp_at_submit) == 4, "gfx_stunt_map_misc_t.gfxp_at_submit");
@@ -59769,7 +59768,6 @@ const NatMember nat_members[] = {
     { 0, offsetof(ai_settings_t, _pad_0x0), 4, 1, 11, 1, -1, "_pad_0x0", 0 },
     { 44, offsetof(ai_settings_t, difficulty), 1, 1, 0, 1, -1, "difficulty", 0 },
     { 0, offsetof(frame_callbacks_1_9_t, slots), 9, 4, 12, 4, -1, "slots", 1 },
-    { 92, offsetof(frame_callbacks_1_9_t, _pad_0x5C), 64, 1, 11, 1, -1, "_pad_0x5C", 0 },
     { 0, offsetof(gfx_stunt_map_misc_t, _pad_0x0), 4, 1, 11, 1, -1, "_pad_0x0", 0 },
     { 32, offsetof(gfx_stunt_map_misc_t, gfxp_at_submit), 1, 4, 5, 4, -1, "gfxp_at_submit", 0 },
     { 40, offsetof(gfx_stunt_map_misc_t, _pad_0x28), 24, 1, 11, 1, -1, "_pad_0x28", 0 },
@@ -60748,7 +60746,7 @@ const NatMember nat_members[] = {
     { 3321, offsetof(AudioVoiceBlock, voice[31].changed), 1, 1, 1, 1, -1, "voice[31].changed", 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 };
-const unsigned nat_nmembers = 29484;
+const unsigned nat_nmembers = 29483;
 const NatStruct nat_structs[] = {
     { "rdram_base_t", 128, sizeof(rdram_base_t), 0, 1, 0, 4 },
     { "video_t", 8, sizeof(video_t), 1, 2, 0, 8 },
@@ -61570,12 +61568,12 @@ const NatStruct nat_structs[] = {
     { "audio_and_road_data_t", 8, sizeof(audio_and_road_data_t), 28500, 2, 0, 8 },
     { "fov_and_search_clock_t", 12, sizeof(fov_and_search_clock_t), 28502, 2, 0, 12 },
     { "ai_settings_t", 45, sizeof(ai_settings_t), 28504, 2, 0, 45 },
-    { "frame_callbacks_1_9_t", 156, sizeof(frame_callbacks_1_9_t), 28506, 2, 0, 156 },
-    { "gfx_stunt_map_misc_t", 85, sizeof(gfx_stunt_map_misc_t), 28508, 8, 0, 85 },
-    { "scene_misc_state_t", 84, sizeof(scene_misc_state_t), 28516, 5, 0, 84 },
-    { "FixedCamRecord", 16, sizeof(FixedCamRecord), 28521, 2, 0, 16 },
-    { "HandleSlotArray", 1024, sizeof(HandleSlotArray), 28523, 1, 0, 1024 },
-    { "AudioVoiceBlock", 3328, sizeof(AudioVoiceBlock), 28524, 960, 3328, 3322 },
+    { "frame_callbacks_1_9_t", 92, sizeof(frame_callbacks_1_9_t), 28506, 1, 0, 92 },
+    { "gfx_stunt_map_misc_t", 85, sizeof(gfx_stunt_map_misc_t), 28507, 8, 0, 85 },
+    { "scene_misc_state_t", 84, sizeof(scene_misc_state_t), 28515, 5, 0, 84 },
+    { "FixedCamRecord", 16, sizeof(FixedCamRecord), 28520, 2, 0, 16 },
+    { "HandleSlotArray", 1024, sizeof(HandleSlotArray), 28522, 1, 0, 1024 },
+    { "AudioVoiceBlock", 3328, sizeof(AudioVoiceBlock), 28523, 960, 3328, 3322 },
 };
 const unsigned nat_nstructs = 826;
 #define PTR_ROOT(name, b) { #name, (void *)&name, 0x##b##u, 1, 4, sizeof(void *), -1, 10, 4 }   /* a pointer word that is a root of its own: name, address */
@@ -62957,7 +62955,7 @@ const NatRoot nat_roots[] = {
     { "view3_last_offset_dir", (void *)view3_last_offset_dir, 0x80155178u, 4, 12, sizeof(ChaseOffsetDir), 370, 0, 0 },
     { "view3_last_lift_dir", (void *)view3_last_lift_dir, 0x801551A8u, 4, 12, sizeof(ChaseLiftDir), 371, 0, 0 },
     { "chase_follow_timer", (void *)chase_follow_timer, 0x801551D8u, 4, 4, sizeof(chase_follow_timer_t), 372, 0, 0 },
-    { "frame_callbacks_1_9", (void *)&frame_callbacks_1_9, 0x801551ECu, 1, 156, sizeof(frame_callbacks_1_9_t), 820, 0, 0 },
+    { "frame_callbacks_1_9", (void *)&frame_callbacks_1_9, 0x801551ECu, 1, 92, sizeof(frame_callbacks_1_9_t), 820, 0, 0 },
     { "view3_lift_timer", (void *)view3_lift_timer, 0x80155210u, 4, 4, 4, -1, 8, 4 },
     { "skid_pool", (void *)&skid_pool, 0x80155220u, 1, 24, sizeof(SkidPool), 537, 0, 0 },
     { "gc_aud_sctask", (void *)&gc_aud_sctask, 0x80155238u, 1, 88, sizeof(gc_aud_sctask_t), 373, 0, 0 },
@@ -64317,3 +64315,6 @@ void overlay_b_bss_clear(void)
     memset(&casing_pool, 0, sizeof casing_pool);
     memset(&fx_nodes, 0, sizeof fx_nodes);
 }
+
+/* TexItem.output of a display-list texture with no image command (nat.h TEX_OUTPUT_NO_IMAGE) */
+const u8 tex_output_no_image;
