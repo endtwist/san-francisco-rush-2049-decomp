@@ -23,6 +23,7 @@
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
+#include "native/nat_table.h"
 #include "native/nat_gbi.h"
 
 void tex_dl_scroll_at(u32 commands, s32 x, s32 y, s32 right, s32 bottom);   /* render/tex_dl_scroll.c */
@@ -30,10 +31,25 @@ void tex_dl_set_image_at(u32 addr, u32 value);                                /*
 
 
 
+/* the track's tables are records at the original's stride from their first record (nat_table.h: the model keeps no native array) */
+#define TEX_ANIM_ROW_N64 20u
+#define TEX_SEQUENCE_N64 20u
+#define TEX_ITEM_N64 12u
+
+static inline TexAnimRow *tex_anim_row(TexAnimRow *rows, s32 k)
+{
+    return NAT_TABLE_RECORD(TexAnimRow, rows, k, TEX_ANIM_ROW_N64);
+}
+
+static inline TexSequence *tex_sequence(TexSequence *sequences, s32 k)
+{
+    return NAT_TABLE_RECORD(TexSequence, sequences, k, TEX_SEQUENCE_N64);
+}
+
 /* item i of a sequence */
 static inline TexItem *tex_sequence_item(const TexSequence *seq, s32 i)
 {
-    return &seq->items[i];
+    return NAT_TABLE_RECORD(TexItem, seq->items, i, TEX_ITEM_N64);
 }
 
 #define FLIPBOOK_IMAGE 134217728u    /* texture flags bit 27: the sequence's frames replace the texture's image pointer */
@@ -65,10 +81,10 @@ void tex_anim_update(void)
     if ((gstate & 8) && !expansion_pak)
         return;
     rows = NAT_AT(tex_anim_table, track_index).row;
-    if (rows != NULL && rows[0].name != NULL) {
+    if (rows != NULL && tex_anim_row(rows, 0)->name != NULL) {
         k = 0;
         do {
-            pa = &rows[k];
+            pa = tex_anim_row(rows, k);
             pa->time = pa->time - tick_dt;
             if (!(pa->time > 0.0f)) {
                 u32 palette = pa->data;
@@ -172,13 +188,13 @@ void tex_anim_update(void)
                 }
             }
             k++;
-        } while (rows[k].name != NULL);
+        } while (tex_anim_row(rows, k)->name != NULL);
     }
     sequences = NAT_AT(tex_flipbook_table, track_index).sequence;
-    if (sequences != NULL && sequences[0].count != 0) {
+    if (sequences != NULL && tex_sequence(sequences, 0)->count != 0) {
         k = 0;
         do {
-            oa = &sequences[k];
+            oa = tex_sequence(sequences, k);
             if (!(!expansion_pak && track_index >= 0 && track_index < 6 && oa->items == &STATIC_FRAMES[0])) {
                 oa->time = oa->time - tick_dt;
                 if (oa->time <= 0.0f) {
@@ -204,6 +220,6 @@ void tex_anim_update(void)
                 }
             }
             k++;
-        } while (sequences[k].count != 0);
+        } while (tex_sequence(sequences, k)->count != 0);
     }
 }

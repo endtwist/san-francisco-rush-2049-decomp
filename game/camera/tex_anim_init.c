@@ -17,6 +17,7 @@
 #include "native/types.h"
 #include "render/thunk_words.h"
 #include "native/loaders/nl_objs.h"
+#include "native/nat_table.h"
 #include "native/nat_gbi.h"
 
 void *res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);
@@ -24,10 +25,25 @@ void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err)
 u32 tex_dl_image_get(const u8 *dl);     /* render/tex_dl_image_get.c */
 
 
+/* the track's tables are records at the original's stride from their first record (nat_table.h: the model keeps no native array) */
+#define TEX_ANIM_ROW_N64 20u
+#define TEX_SEQUENCE_N64 20u
+#define TEX_ITEM_N64 12u
+
+static inline TexAnimRow *tex_anim_row(TexAnimRow *rows, s32 k)
+{
+    return NAT_TABLE_RECORD(TexAnimRow, rows, k, TEX_ANIM_ROW_N64);
+}
+
+static inline TexSequence *tex_sequence(TexSequence *sequences, s32 k)
+{
+    return NAT_TABLE_RECORD(TexSequence, sequences, k, TEX_SEQUENCE_N64);
+}
+
 /* item i of a sequence */
 static inline TexItem *tex_sequence_item(const TexSequence *seq, s32 i)
 {
-    return &seq->items[i];
+    return NAT_TABLE_RECORD(TexItem, seq->items, i, TEX_ITEM_N64);
 }
 
 /* the name of a row or an item: the string bytes of the track data its pointer names */
@@ -71,8 +87,8 @@ void pp_tex_anim_init(void)
         return;
     rows = tex_anim_table[nat_idx(track_index, 38)].row;
     if (rows != NULL) {
-        for (k = 0; rows[k].name; k++) {
-            TexAnimRow *row = &rows[k];
+        for (k = 0; tex_anim_row(rows, k)->name; k++) {
+            TexAnimRow *row = tex_anim_row(rows, k);
 
             row->time = 0.0333333f;
             if (row->kind >= 9) {
@@ -91,8 +107,8 @@ void pp_tex_anim_init(void)
     sequences = tex_flipbook_table[nat_idx(track_index, 315)].sequence;
     if (sequences == NULL)
         return;
-    for (k = 0; sequences[k].count; k++) {
-        TexSequence *seq = &sequences[k];
+    for (k = 0; tex_sequence(sequences, k)->count; k++) {
+        TexSequence *seq = tex_sequence(sequences, k);
 
         for (i = 0; i < seq->count; i++) {
             TexItem *item = tex_sequence_item(seq, i);
