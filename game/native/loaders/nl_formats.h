@@ -38,7 +38,8 @@ typedef struct NlFontMetrics {
     NlFontHdr    hdr;
     NlFontGlyph *glyph;      /* hdr.table_count records */
     u8          *kern;       /* table_count x table_count kerning bytes, NULL when the file has none */
-    u32          nkern;
+    u32          nkern;       /* kerning bytes */
+    u32          kern_origin; /* the original's address of the first kerning row (nat_font.c: a glyph's image word less it is its row's offset) */
 } NlFontMetrics;
 const NlFontMetrics *nl_res_fontmetrics(const NlRes *r);
 
