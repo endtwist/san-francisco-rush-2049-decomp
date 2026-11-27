@@ -9,6 +9,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_pak_image.h"
 #include "native/nat_ghost.h"
+#include "native/nat_gbi.h"
 
 #define TYPED_SLOTS 64      /* the resource slot table */
 #define TYPED_HOSTS 8
@@ -398,4 +399,21 @@ u8 *ghost_stream(GhostHeader *block)
         pp_fault("ghost_stream: heap block shorter than a ghost header", size);
     }
     return payload_bytes_in_place(nat_map_n64(block) + GHOST_HEADER_BYTES, size - GHOST_HEADER_BYTES, "ghost stream");
+}
+
+/* ---- the bytes a display-list or RSP command word names (nat_gbi.h): a loaded display list, a vertex block, a palette, in place */
+u8 *gfx_bytes_at(u32 word, u32 n)
+{
+    u8 *p;
+
+    if (word == 0) {
+        return NULL;
+    }
+    if (nat_is_attached() && (p = nat_residue(word, n)) != NULL) {
+        return p;                       /* the memory's own bytes */
+    }
+    if ((p = (u8 *)nat_foreign_host(word)) != NULL) {
+        return p;                       /* a byte run a loader registered (the image chunk, a display-list or vertex buffer) */
+    }
+    return payload_bytes_in_place(word, n, "gfx bytes");
 }
