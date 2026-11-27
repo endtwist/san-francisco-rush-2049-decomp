@@ -1,0 +1,20 @@
+# fields 9000
+@include ../playthru/_to_mode1p.inc
+@include ../playthru/_track_car_go.inc
+phase race
+auto 0 -1 10
+wait 300
+auto 0 0
+phase video
+press 0 0010 4 60
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0004 4 30
+press 0 0080 4 200
+press 0 0040 4 150
+press 0 0010 4 90
+phase resume
+auto 0 -1 10
+wait 600
+quit

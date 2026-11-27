@@ -1434,7 +1434,7 @@ array scroll_done 0x8011463C s32 4
 extend text
   char_to_glyph 248 s16[256]
 #   (round 3, text_font_tables_refresh) the page texture addresses of the font: one word per texture of the font file (1 in the game; the table is 4 words)
-  page_tex 160 ptr[4] ext:NlTexture
+  page_tex 160 ptr[4] NlTexture
 # ---- integration of lane r1-B8 (game/input/pad_homes.h): the per-pad controller tables, whole. The state map cuts each four-element table where a
 # larger block overlaps it (element 0 and elements 1..3 were members of different globals).
 #   current buttons of the four pads (a word each), written only by pad_process (access trace: 0x800E7134 is the only writer of
@@ -2461,7 +2461,9 @@ ptrfield heap_800B2DF8_832 0 MovcollRec
 ptrfield ghost_8012E6F8_t 44024 ext:NlProfile
 #   model_tabs.ptr 0x801161F4 + 8 * slot (the legacy record results_menu_x): the table of 88-byte object records of the resource in the slot (OBHD, `count`
 #   records, four levels each): the loader's NlModel array (game/native/loaders/nl_objs.h). The loader owns the memory; the model points at it.
-ptrfield model_tabs_t 0 ext:NlModel
+#   Typed (NlModel, a late extern struct with its four NlModelLevel records): the import makes the bank's records over the resource block, whose levels the scene
+#   walk draws (scene_node_model_draw) and the SELECT TRACK screen saves and puts back (fe_track_leave)
+ptrfield model_tabs_t 0 NlModel
 #   gfx_state.last_texture 0x8017A508 (rest4 L17): the texture record the display list last loaded (render_view compares the next poly record's texture with it, the
 #   scene walk and the frame setup reset it to 0): the loader's NlTexture of the record, an identity, not an address
 ptrfield gfx_state_t 0 ext:NlTexture
@@ -2826,7 +2828,7 @@ struct TexAnimRow 20
   ticks 10 s16
   time 12 f32
   data 16 u32
-struct TexItem 12
+struct TexItem 12 | native=32
   name     0 ptr u8
   resource 4 u32
   output   8 u32
@@ -2939,13 +2941,17 @@ extend models
   lights 4 u32
   mode 26 s16
   light 28 ptr NodeLights
-  tex 32 ptr[4] ext:NlTexture
+  tex 32 ptr[4] NlTexture
   rect 48 ptr DlRect
   clip 52 ptr DlRect
-  pal 56 ptr ext:NlPalette
-#   the texture table and the palette table of each model list: the address of the list's first record (36-byte texture records, 24-byte palette records)
-ptrfield arr_80151AE8_t 0 ext:NlTexture
-ptrfield arr_80138670_t 0 ext:NlPalette
+  pal 56 ptr NlPalette
+#   the texture table and the palette table of each model list: the address of the list's first record (36-byte texture records, 24-byte palette records).
+#   The texture table is typed (NlTexture, the loader's TXHD record, a late extern struct below): the import makes the records of the bank over the
+#   resource block's bytes, whose width, height, flags and image pointer the lookups (MBOX_FindTexture_Err, poly_record_set, tex_anim_*) read
+ptrfield arr_80151AE8_t 0 NlTexture
+#   The palette table is typed too (NlPalette, the loader's PLHD record, a late extern struct): the records of the bank over the resource block, whose colour
+#   pointer the 2D palette load (ui_palette_set) and the palette animations read
+ptrfield arr_80138670_t 0 NlPalette
 #   the cache of the last projection mode the 3D list set (arr_8017A510 element 4's word at +8: 1 = orthographic, 0 = perspective, -1 = unknown)
 global scene_ortho_state 0x8017A638 s32
 #   the matrices of the scene walk (scene_walk, render_view): the view matrix (the rotation of the camera as guLookAtF builds it, scaled by the scene's view
@@ -3791,7 +3797,7 @@ struct OSSched 644
   audio_pending    0x280 u32
 root sched 0x8002E8E8 OSSched 1
 #   rest lane L01 (kernel): the video mode records of libultra (OSViMode, 80 bytes: the type, the nine common registers, the two field register sets). The table the game
-#   selects from by index (osViModeTable, 0x8002B1B0, 20 records) and the three default modes of osViInit (PAL, MPAL, NTSC LAN1, 0x8002C4E0). The field names are libultra's.
+#   selects from by index (osViModeTable, 0x8002B1B0, 56 records: NTSC, PAL, MPAL and FPAL, 14 each; bsp_vi_mode_index picks 0, 14 or 28) and the three default modes of osViInit (PAL, MPAL, NTSC LAN1, 0x8002C4E0). The field names are libultra's.
 struct OSViFieldRegs 20
   origin     0x00 u32
   y_scale    0x04 u32
@@ -3810,7 +3816,7 @@ struct OSViMode 80
   x_scale    0x20 u32
   v_current  0x24 u32
   field      0x28 OSViFieldRegs[2:20]
-root vi_mode_table 0x8002B1B0 OSViMode 20 fixed
+root vi_mode_table 0x8002B1B0 OSViMode 56 fixed
 root vi_default_modes 0x8002C4E0 OSViMode 3 fixed
 #   the pending video mode change (vi_mode_tick, boot/boot_sched.c): the swaps left before it takes effect, and the address of the OSViMode record to set (a row of the ROM's mode table)
 #   (the pending video mode change is element 3 of gViewportOffsetXExtra: the swaps left are the halfword at its +0, the OSViMode address is unk_4)
@@ -4765,7 +4771,7 @@ struct SndCmdQueue 512
 global snd_stop_queue 0x80143CF0 SndCmdQueue
 global snd_start_queue 0x80143AE8 SndCmdQueue
 #   text.page_tex: the four glyph page textures of the current font (text_font_tables_refresh sets them to the elements of the font's texture slot, arr_80151AE8[tex_slot].first)
-ptrfield text_t 160 ext:NlTexture
+ptrfield text_t 160 NlTexture
 
 
 # ---- rest5 lane L16 (hud and track)
@@ -5087,8 +5093,8 @@ memberattr ResSlot p0C | name=data | ptr=
 memberattr ResSlot w10 | name=fixup_data | ptr=
 memberattr SampleCacheLine buffer | ptr=u8
 memberattr TexAnimRow data | ptr=const:
-memberattr TexItem resource | ptr=const:c:NlTexture
-memberattr TexItem output | ptr=const:
+memberattr TexItem resource | ptr=NlTexture ;;   /* the texture entry the item names: a record of its bank (TextureBank.first), whose image pointer tex_anim_update sets */
+memberattr TexItem output | ctype=TexFrame ;;   /* the frame the item shows: its texture's image (flipbook-image texture) or its display list's set-image word (nat_tex_frame.h) */
 memberattr ai_buffers_t ptr | ptr=s16
 memberattr audio_and_road_data_t audio_resources | ptr=const:u8
 memberattr fx_group_table_t descriptors | ptr=u8
@@ -5304,6 +5310,7 @@ rawdrop 0x802142E0 0x80215AF8
 rawgap 0x8017A640 28
 #   presentation of types.h: the headers the model's types come from, the C types the members name, comments of the lanes
 hinclude "native/nat_index_union.h"
+hinclude "native/nat_tex_frame.h"
 hinclude "native/loaders/nl_objs.h" ;;   /* NlPalette: palette records of the state (TrackLight, CarModelSlot) */
 htypedef struct FrameDl FrameDl; ;;   /* a frame block of the 3D display list (native/nat_gfx3d.h) */
 htypedef struct GuMtx GuMtx; ;;       /* a fixed-point matrix (native/gu_types.h) */
@@ -5314,12 +5321,11 @@ memberattr SeqData option_word | padname=optional08
 rgroup byte_roots after pak_entries | roots=debug_spawn_entries,venue_static_lists,random_names_chars,hint_texts_chars,race_hud_blits_chars,tex_anim_row_names,tex_anim_row_names_2,tex_anim_row_names_3,track_name_strings_chars,stunt_hud_blits_chars,battle_hud_blits_chars,row_names_chars,records_row_names_chars,after_title_blits_chars ;;/* strings and byte tables of the data sections that pointer words of the sections name (byte roots, nat_data_section.c resolves a word into them) */
 text h after extern s16 language_id; ;;extern CarModelSlot car_model_slots[52];
 cinclude <string.h>
-#   native_layout.c: the overlays' bss clears (overlay loader) and the image-less display-list texture marker
-bssclear overlay_a_bss_clear 0x803B9A50 0x803BAE20 ;;/* overlay A (frontend): the bss of the overlay, [0x803B9A50, 0x803BAE20): every root and untyped run of the model inside it zeroed, as the overlay loader's bss clear does */
-bssclear overlay_b_bss_clear 0x80394F70 0x8039B440 ;;/* overlay B (race): the bss of the overlay, [0x80394F70, 0x8039B440): every root and untyped run of the model inside it zeroed, as the overlay loader's bss clear does */
+cinclude "native/nat_heap.h" ;;   /* nat_heap_arena_clear: the bss clears zero the bytes of the overlay region block too */
+#   native_layout.c: the overlays' bss clears (overlay loader)
+bssclear overlay_a_bss_clear 0x803B9A50 0x803BAE20 ;;/* overlay A (frontend): the bss of the overlay, [0x803B9A50, 0x803BAE20): every root and untyped run of the model inside it and the bytes the overlay region block holds there zeroed, as the overlay loader's bzero of the bss does */
+bssclear overlay_b_bss_clear 0x80394F70 0x8039B440 ;;/* overlay B (race): the bss of the overlay, [0x80394F70, 0x8039B440): every root and untyped run of the model inside it and the bytes the overlay region block holds there zeroed, as the overlay loader's bzero of the bss does */
 ctail
-ctail ;;/* TexItem.output of a display-list texture with no image command (nat.h TEX_OUTPUT_NO_IMAGE) */
-ctail ;;const u8 tex_output_no_image;
 #   native_model.md: the note of lane S2B-M on the raw runs that left the model
 mdtext
 mdtext ;;## Untyped runs no native code reads (lane S2B-M)
@@ -5339,3 +5345,36 @@ struct NlFontGlyph 12 | late | extern
   code  4 bytes[8]
 struct NlFontMetrics 16 | late | extern
   hdr   0 bytes[16]
+#   NlModelLevel / NlModel (nl_objs.h): an OBHD record of a model bank, 88 bytes (name, format word, radius, level count, four 16-byte levels: texture, flags,
+#   switch distance, display list, vertices). A level's list or vertex word that names no place is the word (a token: the unused levels' words)
+struct NlModelLevel 16 | late | extern
+  tex    0 u16
+  flags  2 u16
+  dist   4 f32
+  dl     8 ptr u8
+  vtx   12 ptr u8
+struct NlModel 88 | late | extern
+  name    0 bytes[12]
+  fmt    12 u32
+  radius 16 f32
+  spare  20 u16
+  nlevels 22 s16
+  level  24 NlModelLevel[4:16]
+#   NlPalette (nl_objs.h): the PLHD record of a palette bank, 24 bytes (name, first and last entry, the colours pointer)
+struct NlPalette 24 | late | extern
+  name    0 bytes[16]
+  first  16 u8
+  last   17 u8
+  spare  18 u16
+  colors 20 ptr u8
+#   NlTexture (nl_objs.h): the TXHD directory entry of a texture bank, 36 bytes (name, size, format, palette index, image or display-list pointer, flags)
+struct NlTexture 36 | late | extern
+  name     0 bytes[16]
+  width   16 u16
+  height  18 u16
+  siz     20 u8
+  fmt     21 u8
+  palette 22 s16
+  image   24 ptr u8
+  flags   28 u32
+  spare   32 u32

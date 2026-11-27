@@ -333,7 +333,7 @@ static u32 vertex_word(const s16 ob[3], u16 flag, const s16 tc[2], const u8 colo
 static u32 frame_block_word(const FrameDl *f, u32 off)
 {
     const FrameHead *h = (const FrameHead *)f->head;
-    const u8 *p = f->head + off;
+    const u8 *p;
     u32 w;
 
     if (off >= GFX3D_CMD_OFFSET) {
@@ -341,6 +341,7 @@ static u32 frame_block_word(const FrameDl *f, u32 off)
 
         return (off & 4) ? c->w1 : c->w0;
     }
+    p = f->head + off;                                /* a byte of the head (the command area is cmds, above) */
     if (off < 64) {                                   /* the viewports: halfwords */
         const FrameVp *v = &h->vp[off / 16];
         const s16 *q = (off & 8) ? v->translate : v->scale;

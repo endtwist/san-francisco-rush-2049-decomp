@@ -46,7 +46,13 @@ static inline void dc_font_count_(u32 addr)
         }
     }
     if (count == 0) {
-        for (i = 0; i < 255; i++)
+        /* the glyph records end with the font's heap block (a font is the payload of a resource block: its header's next word, 28 bytes before the
+         * payload, is the next header): a word past it is the next block's header (magic, links, size), no glyph record */
+        u32 limit = 255, next = nat_peek_u32(addr - 28);
+
+        if ((next & 3u) == 0 && next > addr + 16 && (next - addr - 16) / 12 < limit)
+            limit = (next - addr - 16) / 12;
+        for (i = 0; i < limit; i++)
             if (nat_peek_u32(addr + 16 + 12 * i) != 0 || nat_peek_u32(addr + 20 + 12 * i) != 0 || nat_peek_u32(addr + 24 + 12 * i) != 0)
                 count = i + 1;
     }

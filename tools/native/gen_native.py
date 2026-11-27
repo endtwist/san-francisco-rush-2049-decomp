@@ -2617,6 +2617,7 @@ def emit_layout_c(M):
         for r in M.live_roots:
             if not getattr(r, 'raw', False) and lo <= r.base < hi:
                 A('    memset(&%s, 0, sizeof %s);' % (r.cname, r.cname))
+        A('    nat_heap_arena_clear(0x%08Xu, 0x%Xu);   /* origin: the bss range; its bytes the overlay region block holds (the image is loaded into its arena) */' % (lo, hi - lo))
         A('}')
     for t, cc in PRES['ctail']:
         A(t)

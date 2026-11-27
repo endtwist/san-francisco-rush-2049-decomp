@@ -80,7 +80,9 @@ static inline void dc_tex_anim_names_view(void)
         if (seq->count == 0)
             break;
         for (i = 0; i < seq->count && seq->items != NULL; i++) {
-            TexItem *item = (TexItem *)nat_obj_at(NAT_SID_TexItem, nat_map_n64(seq->items) + (u32)i * 12u);
+            /* the item the function reaches through seq->items (a record of the item roots, tex_flipbook_items_lo / _hi, static_flipbook_frames): a record made
+             * at its address by nat_obj_at would be a copy over the root's bytes, whose export after the call ends the items the function wrote */
+            TexItem *item = nat_is_token(seq->items) ? (TexItem *)nat_obj_at(NAT_SID_TexItem, nat_map_n64(seq->items) + (u32)i * 12u) : &seq->items[i];
 
             item->name = dc_name_view(item->name);
         }

@@ -487,7 +487,8 @@ static s32 pool_record_sid(s32 sid)
 }
 
 /* ------------------------------------------------------------------------------------------------- the record codec */
-/* Members whose word is no plain pointer: TexItem.output (0xDF: TEX_OUTPUT_NO_IMAGE) and Blit.user_word (the box of the first blit of a UiBox, or a timer). */
+/* Members whose word is no plain pointer: TexItem.output (a TexFrame: an image pointer or a display-list word) and Blit.user_word (the box of the first blit of a
+ * UiBox, or a timer). */
 static const NatMember *member_named(s32 sid, const char *name)
 {
     for (u32 j = 0; j < nat_structs[sid].nmem; j++)
@@ -548,7 +549,6 @@ u32 nat_word_of(const NatMember *m, const void *p)
     }
     if (p == NULL) return 0;
     if (p == NAT_PTR_NONE) return 0xFFFFFFFFu;
-    if (p == TEX_OUTPUT_NO_IMAGE) return TEX_OUTPUT_NO_IMAGE_WORD;
     if (nat_is_token(p)) return nat_token_word(p);
     if (m && (m->fn & NAT_MEMBER_FN)) {
         NatAnyFn f;
@@ -601,7 +601,6 @@ void *nat_place_of(const NatMember *m, u32 v, s32 target)
         p = h && m->target >= 0 ? heap_record_at(h, pos, m->target) : NULL;
         return p != NULL ? p : (void *)(uintptr_t)v;
     }
-    if (m && m == m_tex_output && v == TEX_OUTPUT_NO_IMAGE_WORD) return (void *)TEX_OUTPUT_NO_IMAGE;
     if (m && (m->fn & NAT_MEMBER_FN) && v) {
         NatAnyFn f = nat_callback_of(v);
         if (f) { memcpy(&p, &f, sizeof p); return p; }
@@ -673,6 +672,24 @@ static void blit_word_in(u32 v, u8 *host)
     memcpy(host, &t, sizeof t);
 }
 
+/* TexItem.output (nat_tex_frame.h): the word is .word when it is set, else the image's address; a frame read from a word
+ * gets both (the place a KSEG0 word names, and the word) */
+static void tex_frame_in(u32 v, u8 *host)
+{
+    TexFrame f;
+    memset(&f, 0, sizeof f);
+    f.word = v;
+    f.image = v >= KSEG0 && v < KSEG0 + NAT_RDRAM_BYTES ? (const u8 *)nat_place_of(NULL, v, -1) : NULL;
+    memcpy(host, &f, sizeof f);
+}
+
+static u32 tex_frame_out(const u8 *host)
+{
+    TexFrame f;
+    memcpy(&f, host, sizeof f);
+    return f.word != 0 || f.image == NULL ? f.word : nat_word_of(NULL, f.image);
+}
+
 /* one record of struct sid from the original's bytes img; only the members whose bytes overlap [lo, hi) of the record (offsets) */
 static void record_in(s32 sid, const u8 *img, u8 *host, u32 bytes, u32 lo, u32 hi)
 {
@@ -693,6 +710,8 @@ static void record_in(s32 sid, const u8 *img, u8 *host, u32 bytes, u32 lo, u32 h
             }
         } else if (cnt && m == m_blit_user_word) {
             blit_word_in(rd32(s), d);
+        } else if (cnt && m == m_tex_output) {
+            tex_frame_in(rd32(s), d);
         } else {
             for (u32 k = 0; k < cnt; k++, s += m->es) scalar_in(m->width, s, d + (size_t)k * m->width);
         }
@@ -717,6 +736,8 @@ static void record_out(s32 sid, u8 *img, const u8 *host, u32 bytes)
             }
         } else if (cnt && m == m_blit_user_word) {
             wr32(d, blit_word_out(s));
+        } else if (cnt && m == m_tex_output) {
+            wr32(d, tex_frame_out(s));
         } else {
             for (u32 k = 0; k < cnt; k++, d += m->es) scalar_out(m->width, s + (size_t)k * m->width, d);
         }

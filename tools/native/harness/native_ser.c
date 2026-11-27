@@ -406,8 +406,8 @@ u32 nat_map_n64(const void *p)
 }
 
 /* ------------------------------------------------------------------------------------------------- members whose word is no plain pointer or scalar */
-/* Three members hold a native pointer where the original's word is no address of model state:
- *   TexItem.output             the original stores 0xDF for a display-list texture with no image command (TEX_OUTPUT_NO_IMAGE, nat.h)
+/* Three members hold a native value where the original's word is no address of model state:
+ *   TexItem.output             a TexFrame (nat_tex_frame.h): the image pointer of a flipbook-image texture, or the display-list word
  *   gViewportOffsetXExtra[3]   word1 is the mode in force (.mode, an OSViMode of nat_vi.custom[]); the original's word is the address of its buffer,
  *                              VI_CUSTOM_WORD + VI_MODE_STRIDE * index. A word that names neither buffer is nat_vi.foreign, and exports as that word
  *   Blit.user_word             a timer, or the box of the first blit of a UiBox (.box): a word in RDRAM is the box, any other the timer
@@ -512,7 +512,6 @@ void *nat_ser_import_word(const NatMember *m, u32 v, int typed)
         void *p = o != NULL && o->sid == m->target ? nat_ser_import_ptr_typed(v, m->target) : NULL;   /* only a record the state already holds */
         return p != NULL && !nat_is_token(p) ? p : (void *)(uintptr_t)v;
     }
-    if (m && m == g_m_tex_output && v == TEX_OUTPUT_NO_IMAGE_WORD) return (void *)TEX_OUTPUT_NO_IMAGE;
     if (m && (m->fn & NAT_MEMBER_FN) && v) {
         NatAnyFn f = nat_callback_of(v);
         if (f) { void *p; memcpy(&p, &f, sizeof p); return p; }
@@ -531,7 +530,6 @@ u32 nat_ser_export_word(const NatMember *m, const void *p)
         memcpy(&value, &p, sizeof value);                   /* the u32 member of the union */
         return value;
     }
-    if (p == TEX_OUTPUT_NO_IMAGE) return TEX_OUTPUT_NO_IMAGE_WORD;
     if (m && (m->fn & NAT_MEMBER_FN) && p) {
         NatAnyFn f;
         memcpy(&f, &p, sizeof f);
@@ -633,11 +631,12 @@ static s32 pool_record_sid(s32 sid)
 /* The record types the game allocates as arrays (nat_heap_alloc_records: count records of `stride` N64 bytes in one heap block) and the import
  * makes as one: a typed pointer to any record of the block is record k of the array (code indexes from it). The strides are the allocating
  * callers' (hw_codebook_cache_init, hw_dma_init, hw_sample_cache_init, hw_voices_alloc, snd_listener_voice_pools_init, boot_gfx, voices_init,
- * profile_slots_init, level_object_pools_init). */
+ * profile_slots_init, level_object_pools_init). NlTexture: the TXHD directory of a resource slot's block, the records texture_tabs[slot].first names
+ * (the loader's array, nat_res_typed.c; lookups index it: list->first + id); NlPalette the PLHD records palette_tabs[slot].pal names, NlModel the OBHD records of model_tabs[slot].ptr. */
 static const struct { const char *type; u32 stride; } array_types[] = {
     { "CodebookNode", 20u }, { "PiRequest", 12u }, { "SampleCacheLine", 24u }, { "AudioBlock", 2576u }, { "ListenerNode", 60u },
     { "VoiceEntity", 44u }, { "SndNode", 0x44u }, { "SndPriorityNode", 12u }, { "EventNode", 0x3Cu },
-    { "VoiceSlot", 24u }, { "VoiceReq", 32u }, { "PakEntry", 44u }, { "ObjNode", 8u },
+    { "VoiceSlot", 24u }, { "VoiceReq", 32u }, { "PakEntry", 44u }, { "ObjNode", 8u }, { "NlTexture", 36u }, { "NlPalette", 24u }, { "NlModel", 88u },
 };
 static u32 array_stride(s32 sid)
 {
@@ -708,6 +707,13 @@ void nat_ser_array_bound_add(u32 v, s32 sid)
     if (g_nbnd == g_bndcap) { g_bndcap = g_bndcap ? 2 * g_bndcap : 64; g_bnd = realloc(g_bnd, g_bndcap * sizeof *g_bnd); }
     g_bnd[g_nbnd].phys = PHYS(v); g_bnd[g_nbnd].sid = sid; g_nbnd++;
 }
+/* a place no record array of the import runs over (the end of a texture bank's records, a font block: nat_ser_bounds_hook) */
+void nat_ser_array_end_add(u32 v)
+{
+    if (v < 0x80000000u || PHYS(v) >= RDRAM_MAX) return;
+    if (g_nbnd == g_bndcap) { g_bndcap = g_bndcap ? 2 * g_bndcap : 64; g_bnd = realloc(g_bnd, g_bndcap * sizeof *g_bnd); }
+    g_bnd[g_nbnd].phys = PHYS(v); g_bnd[g_nbnd].sid = -1; g_nbnd++;
+}
 static void array_bounds_build(const u8 *img)
 {
     g_nbnd = 0;
@@ -726,7 +732,7 @@ static void array_bounds_build(const u8 *img)
     if (nat_ser_bounds_hook) nat_ser_bounds_hook(img);
     qsort(g_bnd, g_nbnd, sizeof *g_bnd, cmp_bnd);
 }
-/* the first place past phys that a pointer names a record array of another type than sid at (RDRAM_MAX: none) */
+/* the first place past phys that a pointer names a record array of another type than sid at, or an end place (RDRAM_MAX: none) */
 static u32 array_bound_after(u32 phys, s32 sid)
 {
     u32 lo = 0, hi = g_nbnd;
@@ -880,6 +886,23 @@ static int ptr_into_heap(const NatMember *m, u32 v)
     return a != NULL && a->owner != NULL && nat_heap_is_place(a->bytes + (PHYS(v) - PHYS(a->n64)));
 }
 
+/* TexItem.output (nat_tex_frame.h): the word is .word when it is set, else the image's address; a frame imported from a word
+ * gets both (the place a KSEG0 word names, and the word) */
+static void tex_frame_in(u32 v, u8 *host)
+{
+    TexFrame f;
+    memset(&f, 0, sizeof f);
+    f.word = v;
+    f.image = v >= 0x80000000u && v < 0x80000000u + RDRAM_MAX ? (const u8 *)import_ptr(v) : NULL;
+    memcpy(host, &f, sizeof f);
+}
+static u32 tex_frame_out(const u8 *host)
+{
+    TexFrame f;
+    memcpy(&f, host, sizeof f);
+    return f.word != 0 || f.image == NULL ? f.word : nat_ser_export_word(NULL, f.image);
+}
+
 static void imp_struct(s32 sid, const u8 *img_elem, u8 *host_elem, u32 elem_phys, int is_obj)
 {
     const NatStruct *st = &nat_structs[sid];
@@ -896,6 +919,8 @@ static void imp_struct(s32 sid, const u8 *img_elem, u8 *host_elem, u32 elem_phys
                 void *p = nat_ser_import_word(m, be32(s), is_obj || ptr_into_heap(m, be32(s)));
                 memcpy(d + (size_t)k * sizeof(void *), &p, sizeof p);
             }
+        } else if (cnt && m == g_m_tex_output) {
+            tex_frame_in(be32(s), d);
         } else if (cnt && word_codec(m, elem_phys + m->n64_off)) {
             codec_import(word_codec(m, elem_phys + m->n64_off), be32(s), d, is_obj);
         } else {
@@ -924,6 +949,8 @@ static void exp_struct(s32 sid, u8 *img_elem, const u8 *host_elem, u32 elem_phys
                 pb32(d, nat_ser_export_word(m, p));
                 g_exp_ctx_struct = NULL;
             }
+        } else if (cnt && m == g_m_tex_output) {
+            pb32(d, tex_frame_out(s));
         } else if (cnt && word_codec(m, elem_phys + m->n64_off)) {
             pb32(d, codec_export(word_codec(m, elem_phys + m->n64_off), s));
         } else {
@@ -988,22 +1015,32 @@ void nat_ser_import_roots(const u8 *rdram)
     array_bounds_build(rdram);
     /* the record arrays a typed pointer member of a global block names in a heap arena first (hw.sfd_current: the AudioBlock records of the command buffer):
      * a pointer to a record type the array nests (hw.cmd_cursor: an AudioCmd of a block) is then the array's member, not a view of its own that the array
-     * made later deactivates */
-    for (unsigned ri = 0; ri < nat_nroots; ri++) {
-        const NatRoot *r = &nat_roots[ri];
-        if (r->sid < 0) continue;
-        const NatStruct *st = &nat_structs[r->sid];
-        for (u32 e = 0; e < nat_roots_count_in_ram[ri]; e++) {
-            u32 elem = PHYS(r->n64_base) + e * r->n64_stride;
-            const NatMember *m = &nat_members[st->first];
-            for (u32 i = 0; i < st->nmem; i++, m++) {
-                if (m->kind != NAT_PTR || m->target < 0 || m->fn || array_stride(m->target) == 0) continue;
-                for (u32 k = 0; k < m->count; k++) {
-                    u32 v = be32(rdram + elem + m->n64_off + k * m->es);
-                    if (ptr_into_heap(m, v) && !(ANY_CLAIM && claimed(elem + m->n64_off + k * m->es, 4))) (void)nat_ser_import_ptr_typed(v, m->target);
+     * made later deactivates. The words are taken in address order: the lowest of the pointers into one block starts the array (a bank's first record,
+     * texture_tabs[slot].first), a higher one (a flipbook item's TexItem.resource) is then a record of it, not an array of its own that would end the bank's */
+    {
+        static ArrBound *first;
+        static u32 cap;
+        u32 n = 0;
+        for (unsigned ri = 0; ri < nat_nroots; ri++) {
+            const NatRoot *r = &nat_roots[ri];
+            if (r->sid < 0) continue;
+            const NatStruct *st = &nat_structs[r->sid];
+            for (u32 e = 0; e < nat_roots_count_in_ram[ri]; e++) {
+                u32 elem = PHYS(r->n64_base) + e * r->n64_stride;
+                const NatMember *m = &nat_members[st->first];
+                for (u32 i = 0; i < st->nmem; i++, m++) {
+                    if (m->kind != NAT_PTR || m->target < 0 || m->fn || array_stride(m->target) == 0) continue;
+                    for (u32 k = 0; k < m->count; k++) {
+                        u32 v = be32(rdram + elem + m->n64_off + k * m->es);
+                        if (!ptr_into_heap(m, v) || (ANY_CLAIM && claimed(elem + m->n64_off + k * m->es, 4))) continue;
+                        if (n == cap) { cap = cap ? 2 * cap : 256; first = realloc(first, cap * sizeof *first); }
+                        first[n].phys = v; first[n].sid = m->target; n++;
+                    }
                 }
             }
         }
+        qsort(first, n, sizeof *first, cmp_bnd);
+        for (u32 i = 0; i < n; i++) (void)nat_ser_import_ptr_typed(first[i].phys, first[i].sid);
     }
     for (unsigned ri = 0; ri < nat_nroots; ri++) {
         const NatRoot *r = &nat_roots[ri];

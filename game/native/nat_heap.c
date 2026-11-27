@@ -528,6 +528,19 @@ void nat_heap_arena_fill(u32 at, const u8 *bytes, u32 n)
     }
 }
 
+/* the bytes [at, at + n) a load clears (an overlay's bss, which the overlay loader zeroes with bzero): the part a heap holds is zeroed in its arena, and the
+ * records over it read it */
+void nat_heap_arena_clear(u32 at, u32 n)
+{
+    for (unsigned i = 0; i < nheaps; i++) {
+        Heap *h = heaps[i];
+        u32 lo = at > h->origin ? at : h->origin, hi = at + n < h->end ? at + n : h->end;
+        if (lo >= hi) continue;
+        memset(h->arena + (lo - h->origin), 0, hi - lo);
+        records_reload(h, lo - h->origin, hi - lo);
+    }
+}
+
 static Heap *place_checked(const void *p, u32 n, u32 *pos, const char *what)
 {
     Heap *h = place_of(p, pos);

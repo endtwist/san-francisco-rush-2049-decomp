@@ -1333,8 +1333,8 @@ static void parse_const(const char *s)
         if (*e != ',') break;
     }
 }
-/* --fill FILE (lines `ADDR VALUE`, hex): the ROM constants of the image, the words of the shipped .data / .rodata segments that the native model has no
- * member for (the native code has them compiled in) and that no function writes (tools/native/dc.py rom_constants). A recording holds only the words the
+/* --fill FILE (lines `ADDR VALUE`, hex): the ROM constants of the image, the words of the shipped .data / .rodata segments that no function writes
+ * (tools/native/dc.py rom_constants), modelled or not: the native code has them compiled in or its model starts out holding them. A recording holds only the words the
  * seed read; a variant can take a path that reads one the seed never read, which the replayed image held as 0 while the native code uses the constant.
  * The perturbation runs (seed capture and variants) start from an image holding them, and the variants leave them alone (as `dc-keep:` words). */
 static void parse_fill(const char *path)

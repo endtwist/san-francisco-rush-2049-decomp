@@ -186,7 +186,9 @@ NlFontMetrics *nat_font_install(const void *block, s32 force)
     NlFontMetrics *bank = nat_font_bank(block);
     s32 i;
 
-    if (force || bank != text.bank) {
+    /* the original compares the block's address with the cached one (text.bank): a cached pointer that names the block's bytes rather than its entry (a
+     * state read back from the image, before the block was asked for) is the same font */
+    if (force || bank != nat_font_current()) {
         NatFontEnt *e = font_entry(bank);
         u32 row = bank->kern_origin;
 

@@ -48,6 +48,7 @@ void nat_ser_import_roots(const u8 *img);
 /* the places typed pointers to record arrays name, which bound a record array the import guesses (native_ser.c array_bounds_build): the word v of a
  * pointer to struct sid; the hook adds those of the typed pointer variables the module knows (diffcheck: dc_ptr_roots) */
 void nat_ser_array_bound_add(u32 v, s32 sid);
+void nat_ser_array_end_add(u32 v);    /* a place no record array of the import runs over */
 extern void (*nat_ser_bounds_hook)(const u8 *img);
 extern u32 nat_ser_peek_misses;     /* nat_map_peek: pointers that had no address */
 

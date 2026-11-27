@@ -44,6 +44,7 @@ void dc_native_heaps_seeded(void);      /* state_native.c: the heaps of the seed
 void dc_native_heap_block_seeded(u32 header);   /* state_native.c: the Block record of a seeded header of the default heap */
 
 #define DC_DEFAULT_HEAP_WORD_ 0x801527C8u   /* heap.default_heap */
+static u32 dc_heap_seed_header;      /* the header of the heap dc_heap_block_seed makes when the case holds none (0: 0x807F0000) */
 static void dc_heap_block_seed(u32 payload, u32 size)
 {
     if (payload == 0 || payload == 0xFFFFFFFFu)
@@ -75,7 +76,7 @@ static void dc_heap_block_seed(u32 payload, u32 size)
         return;
     }
     {
-        u32 header = 0x807F0000u, first = payload - 32u;
+        u32 header = dc_heap_seed_header != 0 ? dc_heap_seed_header : 0x807F0000u, first = payload - 32u;
 
         dc_seed_word(first + 0, NAT_HEAP_MAGIC);                  /* the block of the payload: magic, next, prev, size, owner, used / tag / lock */
         dc_seed_word(first + 4, 0);
@@ -95,6 +96,21 @@ static void dc_heap_block_seed(u32 payload, u32 size)
         dc_seed_word(DC_DEFAULT_HEAP_WORD_, header);              /* heap.default_heap */
         dc_native_heaps_seeded();                                 /* the heap and its block from those words, the pointers into it again */
     }
+}
+
+/* pak_block_verify with `both` set sums the deflated stream behind the ghost header, and the native code bounds that stream by the header's heap block
+ * (ghost_stream: nat_heap_block_size); the original summed `bytes` bytes behind the header without asking, so a recorded case holds no heap of the block.
+ * The block is the header (88 bytes) and its stream: the payload the slot's entry names (slot->entry, entry->ghost (+0x28), handle->header), seeded
+ * as the one block of a heap whose header lies right below it (the block is low in RDRAM, below the 0x807F0000 of a resource seed). */
+static void dc_ghost_block_seed(u32 slot, s32 both)
+{
+    u32 entry, handle, header;
+
+    if (both == 0 || slot == 0 || (entry = nat_peek_u32(slot)) == 0 || (handle = nat_peek_u32(entry + 0x28u)) == 0 || (header = nat_peek_u32(handle)) == 0)
+        return;
+    dc_heap_seed_header = header - 32u - 36u;
+    dc_heap_block_seed(header, 88u + nat_peek_u32(header + 0x3Cu));
+    dc_heap_seed_header = 0;
 }
 
 /* The request array of the running DMA list (pi_list.requests) is a table of typed records the callers of dma_list_start own; in a recorded case it is
