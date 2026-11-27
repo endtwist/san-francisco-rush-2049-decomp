@@ -65,6 +65,9 @@ void nat_heap_block_release(const Block *b);   /* nat_heap_payload_release of th
  * in first. For a read the original makes past the end of a payload into what follows it (the rest of the block, the next block's header and
  * payload): road_data_load.c, a route point past the last route list. */
 void nat_heap_bytes(u32 at, u8 *dst, u32 n);
+/* the bytes a load puts at the original's addresses [at, at + n) (nat_load_data_section, nat_clear_code_section: an overlay's sections in the
+ * overlay region): the part a heap holds goes into its arena (a later read of those payload bytes sees them, as the original's memory does) */
+void nat_heap_arena_fill(u32 at, const u8 *bytes, u32 n);
 
 /* byte access by place (an arena byte, or a member of a record over a payload): the arena byte; n bytes read (the records over them written in
  * first); n bytes written (the records over them written in first, then read again from the bytes) */
