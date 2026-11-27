@@ -465,14 +465,20 @@ void dc_switch_point(u32 sw)
                 for (u32 e = 0; e < cur->nev; e++)
                     if (!g_ev_done[e] && cur->ev[e].child == orig_of(k) && cur->ev[e].sw != DC_SI_READ) { c = orig_of(k); break; }
             if (c == 0xFFFFFFFFu) {
-                /* after the last recorded call the recorder names the switch points by the call count (osCreateViManager's osStartThread and osSetThreadPri:
-                 * the host shims, no recorded calls): the events of that child, once every recorded call is made */
-                u32 past = g_orig ? g_rec_nk : cur->nk;
-                int after = 0;
-                if (next_kid >= cur->nk)
-                    for (u32 e = 0; e < cur->nev && !after; e++)
-                        if (!g_ev_done[e] && cur->ev[e].child == past && cur->ev[e].sw != DC_SI_READ) after = 1;
-                c = after ? past : orig_of(next_kid ? next_kid - 1 : 0);
+                /* inside the last call made (a direct callee that waits), else the function's own wait after its calls: the recorder numbers a switch
+                 * point by the calls logged before it (CRFrame.nk), so a busy-wait of the function itself after k calls (fe10_trackframe.c
+                 * fe_track_snd_release: fe_track_snd_stop, then tf_gfx_wait) is call k. The one of the two that still has events is taken. */
+                u32 prev = orig_of(next_kid ? next_kid - 1 : 0);
+                u32 own = next_kid < cur->nk ? orig_of(next_kid) : (g_orig ? g_rec_nk : cur->nk);
+                int prev_ev = 0, own_ev = 0;
+                for (u32 e = 0; e < cur->nev; e++) {
+                    if (g_ev_done[e] || cur->ev[e].sw == DC_SI_READ) continue;
+                    if (cur->ev[e].child == prev) prev_ev = 1;
+                    if (cur->ev[e].child == own) own_ev = 1;
+                }
+                /* with no call made yet (a function with no recorded calls: osCreateViManager's osStartThread and osSetThreadPri, host shims) `own` is
+                 * the switch points the recorder names by the call count, once every recorded call is made */
+                c = (!prev_ev && own_ev) ? own : prev;
             }
         }
         else {
@@ -852,7 +858,12 @@ static PPRet ref_real_call(u32 addr, const char *sig, const char *label, int n, 
         *handled = 0;
         return r;
     }
-    printf("REFREAL-MISSING 0x%08X %s\n", addr, label ? label : "?"); fflush(stdout);
+    {   /* once per address and process: a real callee that loops over a missing call (inpSetMidiCtrl under s3d_fx_params_set) printed the line until the
+         * case's time limit, gigabytes that dc.py holds in memory (capture_output) */
+        static u32 said[64]; static int nsaid; int k;
+        for (k = 0; k < nsaid && said[k] != addr; k++) {}
+        if (k == nsaid && nsaid < 64) { said[nsaid++] = addr; printf("REFREAL-MISSING 0x%08X %s\n", addr, label ? label : "?"); fflush(stdout); }
+    }
     fail("%s registry call 0x%08X %s: the reference build has no port for it", g_real_depth ? "a real callee's" : "the", addr, label ? label : "?");
     return r;
 }

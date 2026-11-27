@@ -109,6 +109,15 @@ static void inflater_init(Inflater *s, const u8 *src, u32 len, u8 *dst, u32 dst_
     s->pool_used = 0;
 }
 
+/* The entry `index` of a decoding table. An empty code (every length 0) has no table (huft_build gives NULL, as the ROM); a stream that then
+ * decodes a symbol with it makes the ROM read the entry through a null pointer: a TLB miss at address index * 8 + 1, and the game thread
+ * stops. The same here, as the game's fault, not a host crash. */
+static const HuftEntry *table_entry(const HuftEntry *table, u32 index)
+{
+    if (table == NULL) pp_fault("inflate: a symbol decoded with an empty code (the ROM reads its null table)", index * 8u + 1u);
+    return table + index;
+}
+
 /* ROM: 0x80004D6C huft_alloc: n entries from the pool (NULL when the pool is exhausted) */
 static HuftEntry *pool_alloc(Inflater *s, u32 n)
 {
@@ -313,7 +322,7 @@ static s32 inflate_codes(Inflater *s, const HuftEntry *tl, const HuftEntry *td, 
     k = s->bit_count;
     for (;;) {
         NEEDBITS(bl);
-        t = tl + (b & mask_literal);
+        t = table_entry(tl, b & mask_literal);
         e = t->extra;
         while (e > 16) {
             if (e == 99) return 1;
@@ -341,7 +350,7 @@ static s32 inflate_codes(Inflater *s, const HuftEntry *tl, const HuftEntry *td, 
         k -= e;
         b = SR(b, e);
         NEEDBITS(bd);
-        t = td + (b & mask_distance);
+        t = table_entry(td, b & mask_distance);
         e = t->extra;
         while (e > 16) {
             if (e == 99) return 1;
@@ -475,7 +484,7 @@ static s32 inflate_dynamic(Inflater *s)
     if (total != 0) {
         do {
             NEEDBITS(bl);
-            t = tl + (b & mask);
+            t = table_entry(tl, b & mask);
             j = t->bits;
             b = SR(b, j);
             k -= j;
