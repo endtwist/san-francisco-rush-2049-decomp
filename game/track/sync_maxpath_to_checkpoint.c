@@ -4,25 +4,40 @@
  * Does nothing when the loaded flag (pp_ovl_flag_a) is set. Otherwise reserves the overlay area in the heap at
  * its link address (heap_alloc_at), locks the block (heap_block_use_count_adjust), inflates the compressed image whose
  * ROM address is the first word of the overlay table (the loader's NlData.overlay_rom[0], gViewportOffsetXExtra[5].word0) into the
- * area, zeroes the overlay's bss and sets the flag. The original holds a private copy of game_load_overlay; this calls the shared one
- * (memory/game_load_overlay.c), the same body.
+ * area, zeroes the overlay's bss (overlay_a_bss_clear: the records of the bss) and sets the flag: the original's private copy of
+ * game_load_overlay.
  *
- * The area starts at overlay_magic_0[8] (the overlay's link address) and is OVL_AREA_BYTES long; the bss starts at cir_trophy_xform, the
- * first record of the overlay's bss, and is OVL_A_BSS_BYTES long.
+ * The area starts at overlay_magic_0[8] (the overlay's link address) and is OVL_AREA_BYTES long.
  *
  * ROM: 0x800A133C (136 bytes)  sync_maxpath_to_checkpoint
  * ROM: 0x800A11E4 (96 bytes)  game_load_overlay
  */
 #include "native/types.h"
-
-void pp_game_load_overlay(void *area, u32 area_size, void *bss, u32 bss_size, s8 *loaded, u32 rom);   /* memory/game_load_overlay.c */
+void heap_block_use_count_adjust(void *payload, s32 decrement);
+void *heap_alloc_at(void *at, u32 size);
+s32 bsp_inflate(u32 rom, void *dst, u32 alloc);   /* boot/boot_spine.c: inflate_decompress under the lock */
+void overlay_a_bss_clear(void);                   /* the front-end overlay's bss records zeroed (lane model) */
 
 #define OVL_AREA_BYTES 200576u     /* the overlay area: both overlay images load there */
-#define OVL_A_BSS_BYTES 5072u      /* the front-end overlay's bss */
 
 void sync_maxpath_to_checkpoint(void);
 
+/* game_load_overlay of image A (the loaded flag is pp_ovl_flag_a) */
+static void load_overlay_a(void)
+{
+    void *area = &overlay_magic_0[8];
+    void *block;
+
+    if (pp_ovl_flag_a != 0)
+        return;
+    block = heap_alloc_at(area, OVL_AREA_BYTES);
+    heap_block_use_count_adjust(block, 0);
+    bsp_inflate(gViewportOffsetXExtra[5].word0, area, 1);
+    overlay_a_bss_clear();
+    pp_ovl_flag_a = 1;
+}
+
 void sync_maxpath_to_checkpoint(void)
 {
-    pp_game_load_overlay(&overlay_magic_0[8], OVL_AREA_BYTES, cir_trophy_xform, OVL_A_BSS_BYTES, &pp_ovl_flag_a, gViewportOffsetXExtra[5].word0);
+    load_overlay_a();
 }
