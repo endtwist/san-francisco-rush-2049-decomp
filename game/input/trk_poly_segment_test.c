@@ -61,7 +61,7 @@ s16 pp_trk_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollP
     res = 1;
     pp_trk_poly_mat(poly->body, mat);
     n = (u32)(poly->cnt & 15);
-    *out_idx = (s16)trk_vidx_decode(vidx + poly->off, (s32)n, idx);
+    *out_idx = (s16)trk_vidx_decode(vidx + (u16)poly->off, (s32)n, idx);   /* the offset is a halfword the original reads unsigned (lhu) */
     vert_pos(&verts[(u16)idx[0]], origin);
     rel[0] = p1[0] - origin[0];
     rel[1] = p1[1] - origin[1];
