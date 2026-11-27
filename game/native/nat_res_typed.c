@@ -369,6 +369,11 @@ int gfx_origin_of(const void *p, u32 *word)
     for (i = 0; i < TYPED_SLOTS; i++)
         if (typed[i].res != NULL && (*word = nl_res_n64(typed[i].res, p)) != 0)
             return 1;
+    /* a dropped slot's objects (quarantine): a pointer the game still holds into them is the address the original's word keeps, the place the
+     * resource had (a blit's texture after the bank it came from was replaced) */
+    for (i = 0; i < QUARANTINE; i++)
+        if (quarantine[i] != NULL && (*word = nl_res_n64(quarantine[i], p)) != 0)
+            return 1;
     for (i = 0; i < 4; i++) {
         const u8 *lo = (const u8 *)frame_outputs[i].host;
 
