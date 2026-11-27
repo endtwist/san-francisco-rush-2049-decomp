@@ -15,6 +15,7 @@
  * ROM: 0x80012234 (372 bytes)
  */
 #include "native/types.h"
+#include "native/nat_heap.h"
 #include "native/nat_gbi.h"
 #include "musyx.h"
 
@@ -56,7 +57,7 @@ u32 hw_codebook_fetch(u32 id)
     node->countdown = 2;
     node->id = id;
     dcache_hint_counter = dcache_hint_counter + 1;   /* one 12-byte request on */
-    handle = pp_dcache_create_dirty_range(handle, (u32)(dcache_hint_counter - pi_requests) * 12u);   /* the dirty-line mark, in bytes from the line of pi_requests */
+    handle = pp_dcache_create_dirty_range(handle, heap_payload_origin(pi_requests) + (u32)(dcache_hint_counter - pi_requests) * 12u);   /* the dirty-line mark up to the hint cursor, as the original's addresses (values) */
     request = &pi_requests[pi_request_count];
     request->src = id;
     request->length = 0x100;

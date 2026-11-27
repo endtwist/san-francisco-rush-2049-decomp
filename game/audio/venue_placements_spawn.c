@@ -163,7 +163,12 @@ static void pools_allocate(void)
             }
         }
         if (NAT_HARNESS())   /* the recorded image holds the original's address of the object, or 0, in the key word */
-            key_word_set(i, placement_objects[i] != NULL ? heap_payload_origin(placement_objects[i]) : 0u);
+        {
+            u32 origin = 0;   /* the object is a record of the level object pool (level_objects), a global block: its origin is the block's */
+            if (placement_objects[i] != NULL && !nat_root_origin(placement_objects[i], &origin))
+                pp_fault("venue_placements_spawn: a placement object outside the level object pool", (u32)i);
+            key_word_set(i, origin);
+        }
     }
 }
 

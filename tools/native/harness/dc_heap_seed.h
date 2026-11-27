@@ -41,6 +41,7 @@ static u32 dc_res_slot_payload(u32 slot)
 }
 
 void dc_native_heaps_seeded(void);      /* state_native.c: the heaps of the seeded words */
+void dc_native_heap_block_seeded(u32 header);   /* state_native.c: the Block record of a seeded header of the default heap */
 
 #define DC_DEFAULT_HEAP_WORD_ 0x801527C8u   /* heap.default_heap */
 static void dc_heap_block_seed(u32 payload, u32 size)
@@ -54,7 +55,20 @@ static void dc_heap_block_seed(u32 payload, u32 size)
         Block *block = nat_heap_is_place(place) ? nat_heap_block_find(heap, place, 0) : NULL;
         if (block != NULL && block->size < size)
             dc_seed_word(heap->origin + block->pos + 12u, size);     /* Block.size */
-        return;                                                   /* a recorded heap without a block for the payload: nothing to add */
+        if (block != NULL || heap->first != NULL)
+            return;                                               /* a recorded chain without a block for the payload: nothing to add */
+        if (payload - 32u < heap->origin + 36u || payload + size > heap->end)
+            return;
+        dc_seed_word(payload - 32u + 0, NAT_HEAP_MAGIC);          /* a case that read no block of the heap: the payload's block is its one block */
+        dc_seed_word(payload - 32u + 4, 0);
+        dc_seed_word(payload - 32u + 8, 0);
+        dc_seed_word(payload - 32u + 12, size);
+        dc_seed_word(payload - 32u + 16, 0);
+        dc_seed_word(payload - 32u + 20, 0x01000000u);
+        dc_native_heap_block_seeded(payload - 32u);               /* its Block record */
+        dc_seed_word(heap->origin + 8u, payload - 32u);           /* Heap.first, Heap.last */
+        dc_seed_word(heap->origin + 12u, payload - 32u);
+        return;
     }
     {
         u32 header = 0x807F0000u, first = payload - 32u;

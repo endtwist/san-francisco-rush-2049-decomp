@@ -9,12 +9,13 @@
  * ROM: 0x80011894 (44 bytes)
  */
 #include "native/types.h"
+#include "native/nat_heap.h"
 #include "musyx.h"
 
 
 void hw_dma_list_reset(void)
 {
     dcache_hint_counter = pi_requests;   /* the hint cursor at the first request */
-    handle = 0;                          /* the dirty-line mark at the line of the first request (the request block is line aligned) */
+    handle = pi_requests != NULL ? heap_payload_origin(pi_requests) & ~15u : 0u;   /* the dirty-line mark: the original's address of the line of the first request (a value) */
     pi_request_count = 0;
 }

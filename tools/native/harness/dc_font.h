@@ -12,6 +12,7 @@
 #define DC_FONT_H
 #include "../tools/native/harness/nat_ser.h"
 #include "native/nat_font.h"
+#include "native/nat_heap.h"
 #include "nat_thunk.h"
 
 void dc_assume_word(u32 n64, u32 v);
@@ -54,12 +55,27 @@ static inline void dc_font_count_(u32 addr)
     dc_assume_word(addr + 12, (hdr12 & 0x00FFFFFFu) | count << 24);
 }
 
+/* The data of a font slot is a handle: a HandleSlot of the heap's tables. The global block's pointer word was imported before any record stood there (the
+ * case read the slot, not the tables), so it names the arena byte or a token: it becomes the slot record (the heap's view there). */
+static inline void dc_font_slot_handle_(unsigned i)
+{
+    void *p = res_slots[i].data;
+
+    if (p == NULL || p == NAT_PTR_NONE)
+        return;
+    if (nat_is_token(p) || (nat_heap_is_place(p) && nat_heap_arena_place(p) == (u8 *)p))
+        res_slots[i].data = nat_obj_at(NAT_SID_HandleSlot, nat_map_n64(p));
+}
+
 static inline void dc_font_prepare(void)
 {
     u32 addr;
 
     if (nat_is_attached())
         return;
+    for (unsigned i = 0; i < sizeof res_slots / sizeof res_slots[0]; i++)
+        if ((res_slots[i].type >= 38 && res_slots[i].type <= 52) || (s32)i == text.font_slot)
+            dc_font_slot_handle_(i);
     if (text.bank != NULL) {
         addr = nat_font_bank_origin(text.bank);
         if (addr == 0)

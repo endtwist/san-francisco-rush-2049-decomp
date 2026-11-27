@@ -901,6 +901,7 @@ static void make_object(void **slot, s32 sid)
 #define DC_HEAP_MAGIC 0xFEDCBA98u            /* the magic word of a heap header and a block header (nat_heap.h NAT_HEAP_MAGIC) */
 #define DC_EXPANSION_PAK 0x80156994u         /* expansion_pak (s8): set by heap_system_init when RAM is above 4 MB */
 #define DC_HEAPS_MAX 8
+#define DC_DEFAULT_HEAP_ORIGIN 0x8017A640u   /* the default heap header: the first 32-byte boundary at or after the heap region start (heap_system_init.c) */
 #define DC_HEAP_HEADER_BYTES 36u             /* a heap header: magic, next, first, last, end, handle limit, the first handle table (count, slots, next) */
 #define DC_BLOCK_HEADER_BYTES 32u
 static Heap *dc_heaps[DC_HEAPS_MAX];         /* the heaps built for the case */
@@ -910,8 +911,11 @@ static int dc_heap_word(u32 v) { return v >= 0x80000000u && v < 0x80800000u && !
 static u32 dc_heap_end_word(int pak) { return pak ? 0x80800000u : 0x80400000u; }
 static void dc_heap_complete(u8 *rdram, const u32 *w, u32 n)
 {
-    u32 at = img_word(rdram, DC_DEFAULT_HEAP_WORD), v;
+    u32 at, v;
 
+    if (!entry_word(w, n, DC_DEFAULT_HEAP_WORD, &v))       /* a call that does not read heap.default_heap: the heap is still there, at heap_system_init's constant */
+        img_put(rdram, DC_DEFAULT_HEAP_WORD, DC_DEFAULT_HEAP_ORIGIN);
+    at = img_word(rdram, DC_DEFAULT_HEAP_WORD);
     if (!dc_heap_word(at)) return;
     if (!entry_word(w, n, at, &v)) img_put(rdram, at, DC_HEAP_MAGIC);
     if (!entry_word(w, n, at + 16u, &v)) {
@@ -950,7 +954,8 @@ static void *dc_block_owner(u32 v)
 
     if (p == NULL || v < 0x80000000u || v >= 0x80800000u || (v & 3u)) return p;
     for (unsigned i = 0; i < dc_nheaps; i++)
-        if (v >= dc_heaps[i]->origin && v < dc_heaps[i]->end) return p;   /* a slot of its tables */
+        if (v >= dc_heaps[i]->origin && v < dc_heaps[i]->end)      /* a slot in a heap: a member of its tables' records, else the slot's own record (the heap's view) */
+            return nat_is_token(p) || (nat_heap_is_place(p) && nat_heap_arena_place(p) == (u8 *)p) ? nat_obj_at(NAT_SID_HandleSlot, v) : p;
     if (nat_heap_is_place(p)) return p;
     slot = (HandleSlot *)nat_ser_import_ptr_typed(v, NAT_SID_HandleSlot);
     if (slot == NULL || nat_is_token(slot)) return p;
@@ -1044,6 +1049,14 @@ void dc_native_heaps_seeded(void)
     if (h == NULL) return;
     nat_ser_import_roots(nat_ser_snap);
     heap.default_heap = h;
+}
+
+/* a block header a pre-statement seeded in the default heap (dc_heap_seed.h) becomes its Block record */
+void dc_native_heap_block_seeded(u32 header)
+{
+    Heap *h = heap.default_heap;
+
+    if (h != NULL && nat_ser_snap != NULL && dc_heap_of_origin(h->origin) == h) (void)dc_block_get(h, nat_ser_snap, header);
 }
 
 /* a Heap argument (dc_thunk.h dc_arg_struct): its header's magic and end as above when the case does not hold them, and the heap built from the image */

@@ -23,6 +23,7 @@
  * ROM: 0x80012730 (1512 bytes)
  */
 #include "native/types.h"
+#include "native/nat_heap.h"
 #include "native/nat_bounds.h"
 #include "native/nat_gbi.h"
 #include "musyx.h"
@@ -34,7 +35,7 @@ static void dma_request(u32 length, u32 source, void *destination)
 {
     PiRequest *request;
     dcache_hint_counter = dcache_hint_counter + 1;   /* one 12-byte request on */
-    handle = pp_dcache_create_dirty_range(handle, (u32)(dcache_hint_counter - pi_requests) * 12u);   /* the dirty-line mark, in bytes from the line of pi_requests */
+    handle = pp_dcache_create_dirty_range(handle, heap_payload_origin(pi_requests) + (u32)(dcache_hint_counter - pi_requests) * 12u);   /* the dirty-line mark up to the hint cursor, as the original's addresses (values) */
     request = &pi_requests[pi_request_count];
     request->src = source;
     request->length = length;
