@@ -14,7 +14,20 @@
 void heap_block_use_count_adjust(void *payload, s32 decrement);
 
 /* The voice table and the request pool are heap blocks the game heap hands out (heap_alloc returns the payload address); the table's
- * pointer is snd_voices.table, the pool's is voice_req.pool. The blocks are cleared slot by slot and node by node (nat_voice.h). */
+ * pointer is snd_voices.table, the pool's is voice_req.pool. Both blocks are cleared byte for byte, as the original's bzero of count * 24 and 3 * count * 32 bytes
+ * clears the bytes no record member holds as well (nat_voice.h). */
+/* the original's bzero of a block's first `bytes` bytes (0x80002790): every byte, the ones no member of the records holds among them */
+static void payload_clear(void *payload, u32 bytes)
+{
+    static const u8 zero[256];
+    u32 done;
+
+    for (done = 0; done < bytes; done += sizeof zero) {
+        u32 n = bytes - done < sizeof zero ? bytes - done : (u32)sizeof zero;
+        nat_heap_write(nat_heap_place_at(payload, (s32)done), zero, n);
+    }
+}
+
 void voices_init(s32 count)
 {
     s32 i;
@@ -36,17 +49,13 @@ void voices_init(s32 count)
     heap_block_use_count_adjust(snd_voices.table, 0);
     if (count > 256)
         pp_fault("voices_init: more voices than a handle's index byte names", (u32)count);
-    for (i = 0; i < count; i++)
-        memset(voice_slot((u32)i), 0, sizeof *voice_slot((u32)i));
+    payload_clear(snd_voices.table, (u32)count * VOICE_SLOT_N64_SIZE);
     n = count * 3;
     voice_req.pool = (VoiceReq *)nat_heap_alloc_records(NULL, NAT_SID_VoiceReq, (u32)n, VOICE_REQ_N64_SIZE);   /* n records (the struct size is the whole block) */
     heap_block_use_count_adjust(voice_req.pool, 0);
-    for (i = 0; i < n; i++) {
-        VoiceReq *node = voice_req_pool_node((u32)i);
-
-        memset(node, 0, sizeof *node);
-        voice_req_free_insert(node);
-    }
+    payload_clear(voice_req.pool, (u32)n * VOICE_REQ_N64_SIZE);
+    for (i = 0; i < n; i++)
+        voice_req_free_insert(voice_req_pool_node((u32)i));
     snd_voices_total = count;
     /* the number of voices released in each of the last five voices_update calls */
     for (i = 0; i < 5; i++)
