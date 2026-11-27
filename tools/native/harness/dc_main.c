@@ -461,7 +461,17 @@ void dc_switch_point(u32 sw)
                     if (!g_ev_done[e] && cur->ev[e].child == orig_of(k) && cur->ev[e].sw != DC_SI_READ) { c = orig_of(k); break; }
             if (c == 0xFFFFFFFFu) c = orig_of(next_kid ? next_kid - 1 : 0);
         }
-        else { g_sw_next = c + 1; c = orig_of(c); }
+        else {
+            /* a switch function the code under test also calls through a trampoline (osSendMesg of nat_snd_cmd_send, inlined into its file) reached here
+             * without one: from a helper of another file (nat_lock_give's send). A trampoline call runs at depth 1, so this one is the recorded call itself
+             * when it is the next one (after the direct callees): it is made, and the next trampoline call is checked against the call after it */
+            if (!g_perturb_run && !is_direct(sw)) {
+                u32 k = next_kid;
+                while (k < cur->nk && is_direct(cur->kid[k].addr)) k++;
+                if (k == c) next_kid = c + 1;
+            }
+            g_sw_next = c + 1; c = orig_of(c);
+        }
     }
     if (getenv("DC_SW_TRACE")) fprintf(stderr, "dc: switch point 0x%08X depth %d -> call %u\n", sw, g_callee_depth, c);
     if ((int)c != g_ev_child) { g_ev_child = (int)c; g_ev_ord = 0; }
