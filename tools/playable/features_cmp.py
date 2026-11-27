@@ -11,7 +11,7 @@ game state, race clock, car 0-5 x, countdown, game mode, human count, venue) plu
   NAME  DIFF at field F: name ref->head; ...                   (the first field whose words differ)
 plus the end line of each run (SESSION / SUMMARY / DIED / TIMEOUT) and the WAIT TIMEOUT count. Exit 0 iff every session is EQUAL
 and both runs ended alike. The words of every field are kept in OUT/{ref,head}_NAME.txt.
---slot runs each game session through the machine-wide slot queue (tools/harvest/slot.sh of the main checkout, HARVEST_SLOTS=6)."""
+--slot runs each game session through the machine-wide slot queue (tools/harvest/slot.sh of the main checkout, HARVEST_SLOTS=9)."""
 import argparse, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -45,7 +45,7 @@ def run(binp, other, script, name, fields, watch, timeout, slot, outf):
     cmd = [binp, '--resources', RES, '--other', other, '--script', script, '--name', name, '--fields', str(fields), '--timeout', str(timeout)]
     if slot:
         cmd = ['sh', SLOT] + cmd
-        env['HARVEST_SLOTS'] = env.get('HARVEST_SLOTS', '6')
+        env['HARVEST_SLOTS'] = env.get('HARVEST_SLOTS', '9')
     p = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors='replace')
     words = [l for l in p.stderr.splitlines() if l.startswith('WATCH ')]
     open(outf, 'w').write('\n'.join(words) + '\n')

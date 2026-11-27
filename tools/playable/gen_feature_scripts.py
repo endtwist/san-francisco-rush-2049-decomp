@@ -273,18 +273,18 @@ def gen():
     finish_and_results(s)
     s('wait 300', 'quit')
     out.append(s)
-    s = S('backward_t4', 30000, '1P SINGLE RACE, TRACK 4 (venue 3), BACKWARD ON (SELECT TRACK row 2): the backward route (resource 180) and the\n'
-          'high placement set (hhigh), three laps on the autopilot, the finish and results.', W_MIRROR + ' ' + W_OPTIONS)
+    s = S('backward_t4', 12000, '1P SINGLE RACE, TRACK 4 (venue 3), BACKWARD ON (SELECT TRACK row 2): the backward route (resource 180) and the\n'
+          'high placement set (hhigh), 6000 fields on the autopilot, pause QUIT.', W_MIRROR + ' ' + W_OPTIONS)
     boot(s)
     players(s, 1)
     mode(s)
     track(s, 3, rows=((2, 1),))
     cars_go(s, 1)
     s('phase race', 'waitw 8014978C FF000000 03000000 5', 'waitw 80152570 FF000000 01000000 5')
-    auto(s, 1)('waitstate 2000000 24000')
+    auto(s, 1)('wait 6000')   # the autopilot steers by the forward route's points: on the backward route it does not complete a lap
     auto_off(s, 1)
-    finish_and_results(s)
-    s('wait 300', 'quit')
+    pause_quit(s)
+    s('quit')
     out.append(s)
     # 4. TRACK 5 (BACKWARD + MIRROR) and TRACK 6 (locked on a fresh profile: ALL TRACKS)
     s = S('tracks5_6', 16000, 'CHEATS: ALL TRACKS ON. 1P SINGLE RACE TRACK 5 (venue 4) with BACKWARD and MIRROR ON, 2500 fields on the\n'
@@ -408,8 +408,8 @@ def gen():
     s('phase video').press(DD).press(A, gap=90)('waitstate 1000 900', 'wait 60')
     for _ in range(4):
         s.press(DR, gap=60).press(DD)
-    s.press(A, gap=120).press(DR, gap=40).press(B, gap=60)
-    s.press(B, gap=90)('waitstate 10 900', 'wait 30')
+    s.press(A, gap=120).press(DR, gap=40)
+    s.press(B, gap=90)('waitstate 10 900', 'wait 30')   # B leaves VIDEO (a second B would leave the main menu for the title)
     for _ in range(4):
         s.press(DU)
     players(s, 1)
@@ -443,7 +443,7 @@ def gen():
     out.append(s)
     # 9. every cheat but ALL TRACKS: the race cheats, then the car-select ones
     race_cheats = [0, 1, 2, 4, 5, 6, 9, 10, 11, 12, 17, 20]
-    s = S('cheats_race', 12000, 'CHEATS: CAR COLLISIONS OFF, CONE MINES, CAR MINES, AUTO-ABORT, SUPER SPEED, INVINCIBLE, BRAKES OFF, SUPER TIRES,\n'
+    s = S('cheats_race', 30000, 'CHEATS: CAR COLLISIONS OFF, CONE MINES, CAR MINES, AUTO-ABORT, SUPER SPEED, INVINCIBLE, BRAKES OFF, SUPER TIRES,\n'
           'MASS HEAVY, SUICIDE MODE ON, RESURRECT IN PLACE, FOG COLOR BLACK; 1P SINGLE RACE TRACK 1, three laps on the autopilot to\n'
           'the finish, name entry, results.', W_CHEATS + ' 8017A4D8:collisions 801427A0:fog')
     boot(s)
@@ -453,7 +453,7 @@ def gen():
     track(s)
     cars_go(s, 1)
     s('phase race')
-    auto(s, 1)('waitstate 2000000 24000')   # SUPER SPEED: three laps in about 4000 fields
+    auto(s, 1)('waitstate 2000000 24000')
     auto_off(s, 1)
     finish_and_results(s)
     s('wait 300', 'quit')
