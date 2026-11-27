@@ -30,7 +30,7 @@ int nat_res_fill(int res_id, int method, unsigned char *dst, size_t cap);
 int nat_res_decoded_size(int res_id, int method);        /* the bytes the LZSS or DEFLATE decoder writes for resource `res_id` (the size of its extracted file); 0 when the resources folder has none */
 u32 nat_res_log_addr(const void *p);                     /* the destination column of the cartridge access log (0 when nat_res_log_addr_of is unset) */
 void nat_res_write(void *dst, const void *src, u32 n);   /* cartridge bytes into the game's block dst */
-/* A native state backed by an RDRAM image (the per-function harness, tools/native/harness/dc_text.h; the attached state of the test and export
+/* A native state backed by a memory image (the per-function harness, tools/native/harness/dc_text.h; the attached state of the test and export
  * programs, tools/native/harness/nat_live_view.c) takes the bytes a loader puts into a block through the sink, for the block `dst` names. The bank
  * hook announces a block that takes a MusyX bank (resources 6..8: byte data of the sound code, which the image-backed model holds no member of);
  * res_load calls it for the decoded methods, nat_res_fill for the raw copy. The log hook names a block's address in the image. The game sets none. */

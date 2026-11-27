@@ -108,7 +108,8 @@ void nat_res_typed_drop(int slot)
     memset(t, 0, sizeof *t);
 }
 
-void nat_res_typed_forget(u32 addr, u32 size)
+/* the objects made at an address inside [addr, addr + size) go (the heap's free hook names a block by its address) */
+static void forget_range(u32 addr, u32 size)
 {
     int i;
 
@@ -121,6 +122,13 @@ void nat_res_typed_forget(u32 addr, u32 size)
     }
 }
 
+void nat_res_typed_forget(const void *block, u32 size)
+{
+    if (block != NULL) {
+        forget_range(nat_map_n64(block), size);
+    }
+}
+
 void nat_res_typed_reset(void)
 {
     int i;
@@ -130,8 +138,9 @@ void nat_res_typed_reset(void)
     }
 }
 
-const NlObjs *nat_res_typed_attach(int slot, int res_id, int method, u32 base, u32 cap, u32 flags, int mirror, int first)
+const NlObjs *nat_res_typed_attach(int slot, int res_id, int method, void *block, u32 cap, u32 flags, int mirror, int first)
 {
+    u32 base = block != NULL ? nat_map_n64(block) : 0;       /* the loader relocates the resource's words to the block's place in the original's memory */
     TypedSlot *t;
     NlLoadParams p;
     NlRes *res;
@@ -144,8 +153,8 @@ const NlObjs *nat_res_typed_attach(int slot, int res_id, int method, u32 base, u
         return NULL;
     }
     nat_res_typed_drop(slot);
-    nat_res_typed_forget(base, cap);
-    if (!(nat_is_attached() || nat_res_offline_sink != NULL) || nl_format_of_id(res_id) != NL_FMT_OBJS || cap == 0) {
+    forget_range(base, cap);
+    if (block == NULL || nl_format_of_id(res_id) != NL_FMT_OBJS || cap == 0) {
         return NULL;
     }
     file = (unsigned char *)malloc(cap);
@@ -181,7 +190,7 @@ const NlObjs *nat_res_typed_attach(int slot, int res_id, int method, u32 base, u
     reg(t, nl_res_n64(res, o->txld), o->txld_size, o->txld, o->txld_size, 0, 0, "map");
     reg(t, nl_res_n64(res, o->objs), o->objs_size, o->objs, o->objs_size, 0, 0, "map");
     if (!hook_added) {
-        nat_heap_free_hook_add(nat_res_typed_forget);
+        nat_heap_free_hook_add(forget_range);
         hook_added = 1;
     }
     return o;
@@ -192,8 +201,9 @@ int nat_res_is_bytes(int res_id)
     return (res_id >= NAT_RES_LANG_FIRST && res_id < NAT_RES_LANG_FIRST + NAT_RES_LANGS) || (res_id >= NAT_RES_SOUND_GROUPS && res_id <= NAT_RES_SAMPLE_RECORDS) || (res_id >= NAT_RES_SONG_FIRST && res_id < NAT_RES_SONG_FIRST + NAT_RES_SONGS);
 }
 
-const u8 *nat_res_bytes_attach(int slot, int res_id, int method, u32 base, u32 cap)
+const u8 *nat_res_bytes_attach(int slot, int res_id, int method, void *block, u32 cap)
 {
+    u32 base = block != NULL ? nat_map_n64(block) : 0;
     TypedSlot *t;
     u8 *bytes;
     int n;
@@ -202,8 +212,8 @@ const u8 *nat_res_bytes_attach(int slot, int res_id, int method, u32 base, u32 c
         return NULL;
     }
     nat_res_typed_drop(slot);
-    nat_res_typed_forget(base, cap);
-    if (!(nat_is_attached() || nat_res_offline_sink != NULL) || !nat_res_is_bytes(res_id) || cap == 0) {
+    forget_range(base, cap);
+    if (block == NULL || !nat_res_is_bytes(res_id) || cap == 0) {
         return NULL;
     }
     bytes = (u8 *)malloc(cap);
@@ -223,7 +233,7 @@ const u8 *nat_res_bytes_attach(int slot, int res_id, int method, u32 base, u32 c
      * the buffer maps back to its address */
     nat_foreign_add(base, (u32)n, bytes, (u32)n, 0, 0, "byte resource");
     if (!hook_added) {
-        nat_heap_free_hook_add(nat_res_typed_forget);
+        nat_heap_free_hook_add(forget_range);
         hook_added = 1;
     }
     return bytes;
@@ -238,7 +248,7 @@ const u8 *nat_res_bytes_adopt(int slot, u32 base, const u8 *bytes, u32 size)
         return NULL;
     }
     nat_res_typed_drop(slot);
-    nat_res_typed_forget(base, size);
+    forget_range(base, size);
     copy = (u8 *)malloc(size);
     if (copy == NULL) {
         return NULL;
@@ -250,7 +260,7 @@ const u8 *nat_res_bytes_adopt(int slot, u32 base, const u8 *bytes, u32 size)
     t->size = size;
     nat_foreign_add(base, size, copy, size, 0, 0, "byte resource");
     if (!hook_added) {
-        nat_heap_free_hook_add(nat_res_typed_forget);
+        nat_heap_free_hook_add(forget_range);
         hook_added = 1;
     }
     return copy;

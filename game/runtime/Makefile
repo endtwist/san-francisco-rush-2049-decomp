@@ -128,6 +128,14 @@ NATIVE_LIB_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/nativ
 NATIVE_LIB_SRCS := native/nat_libc.c native/nat_libm.c native/nat_gu.c native/nat_vsprintf.c
 NATIVE_DEPS += $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(NATIVE_LIB_SRCS)))
 NATIVE_LIB_DEPS += $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(NATIVE_LIB_SRCS)))
+# the data sections of the code images into the native model (boot: nat_data_section.h)
+NATIVE_DEPS += $(BUILD)/host/native/nat_data_section.o
+NATIVE_LIB_DEPS += $(BUILD)/host/native/nat_data_section.o
+# the live memory view and the stack cells (tools/native/harness/nat_live_view.c): test and export code, in the production link only until the last
+# callers of the address view in game/ are converted
+LIVE_VIEW_OBJ := $(BUILD)/host/harness/nat_live_view.o
+NATIVE_DEPS += $(LIVE_VIEW_OBJ)
+NATIVE_LIB_DEPS += $(LIVE_VIEW_OBJ)
 HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(CORE_SRCS))
 # the wave-1 oracle program: the ports are native functions, so it links the production libraries behind its own objects (the platform kernel of
 # libgamecore_ported.a replaces the reference kernel os_shim.c; the host core without it, with the PI map)
@@ -146,6 +154,10 @@ $(BUILD)/host/native/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv
 
 .PHONY: all lib oracle survey prodcheck prodlink regcheck stubscan shimcheck shimoracle clean list list-oracle-link
 all lib: $(LIB) $(REG_LIB)
+
+$(LIVE_VIEW_OBJ): $(GC)/../tools/native/harness/nat_live_view.c
+	@mkdir -p $(dir $@)
+	$(CC) $(DEPFLAGS) $(HOST_CFLAGS) -std=gnu11 -fwrapv -c $< -o $@
 
 # production = the ports + the hand-port sources + the native state + the runtime state (pp_rt.c); no registry, no shim table, no stub
 PROD_HAND_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS))
