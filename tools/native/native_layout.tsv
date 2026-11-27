@@ -1355,7 +1355,7 @@ root	circuit_score_rows		0x80155148	0	12	4	12	be	struct	CircuitScoreRow
 root	view3_last_offset_dir		0x80155178	0	12	4	12	be	struct	ChaseOffsetDir			
 root	view3_last_lift_dir		0x801551A8	0	12	4	12	be	struct	ChaseLiftDir			
 root	chase_follow_timer		0x801551D8	0	4	4	4	be	struct	chase_follow_timer_t			
-root	frame_callbacks_1_9		0x801551EC	0	156	1	156	be	struct	frame_callbacks_1_9_t			
+root	frame_callbacks_1_9		0x801551EC	0	92	1	92	be	struct	frame_callbacks_1_9_t			
 root	view3_lift_timer		0x80155210	0	4	4	4	be	f32				16
 root	skid_pool		0x80155220	0	24	1	24	be	struct	SkidPool			
 root	gc_aud_sctask		0x80155238	0	88	1	88	be	struct	gc_aud_sctask_t			
@@ -30416,7 +30416,6 @@ member	fov_and_search_clock_t	last_search_time	0x8	4	4	1	4	be	f32			access trace
 member	ai_settings_t	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
 member	ai_settings_t	difficulty	0x2C	4	1	1	1	be	s8			access trace	91053
 member	frame_callbacks_1_9_t	slots	0x0	0	4	9	4	be	u32			access trace	632151
-member	frame_callbacks_1_9_t	_pad_0x5C	0x5C	36	1	64	1	be	bytes			prune	0
 member	gfx_stunt_map_misc_t	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
 member	gfx_stunt_map_misc_t	gfxp_at_submit	0x20	4	4	1	4	be	u32			access trace	70217
 member	gfx_stunt_map_misc_t	_pad_0x28	0x28	8	1	24	1	be	bytes			prune	0
