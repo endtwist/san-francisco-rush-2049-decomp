@@ -5,7 +5,7 @@
 
   REFTREE: an exported reference tree (<root>/game) with the recorder commits and the other recorder patches applied, not this one.
   ADDRS_FILE: lines `0xADDR [name]` (tools/native/recorder/direct_calls.addrs: the functions no session recorded through the registry);
-  the name is needed only for an address without a registry row (a hand port: race.c, fe10_*.c, battle/src's b_<ADDR>_<name>).
+  the name is needed only for an address without a registry row (a hand port: race.c, fe10_*.c, battle/src's b_<ADDR>_<name> or b_<ADDR>).
 
 The recorder (PP_CALLREC, game/runtime/pp_registry.c) records a call when it goes through the registry (pp_run_port). The reference also
 calls ported functions as C: a file keeps a private static copy of a helper (playgame_state_change.c has its own overlay_b_load, game_load_overlay,
@@ -216,7 +216,7 @@ def main():
             # a thread main never returns: its record would stay open for good and enclose every later call of its thread (pp_cr_direct_enter
             # records no call inside a recorded frame); thread mains get their cases from dc-park seeds (tools/native/README.md)
             log.append('thread main 0x%08X %s: not wrapped' % (addr, name)); continue
-        bx = re.compile(r'\bb_%08X_\w+' % addr)
+        bx = re.compile(r'\bb_%08X(?:_\w+)?\b' % addr)      # battle/src's b_<ADDR>_<name>, or b_<ADDR> alone (b_8038CB20, battle_smoke_trails)
         for f in files:
             t = changed.get(f) or open(f, errors='replace').read()
             cn = list(cnames) + sorted(set(bx.findall(t)) - {c + '__cr' for c in cnames})

@@ -4606,7 +4606,7 @@ diff -ruN a/game/battle/src/battle_weapons.c b/game/battle/src/battle_weapons.c
  {
      u32 st = pl + PL_FLAGS;
      u32 col = BU32(0x8039438Cu);
-@@ -470,6 +584,21 @@
+@@ -470,7 +584,26 @@
          ext_8008E06C_obj_color((s16)h, c);
      }
  }
@@ -4624,10 +4624,40 @@ diff -ruN a/game/battle/src/battle_weapons.c b/game/battle/src/battle_weapons.c
 +    memset(&cr_r, 0, sizeof cr_r);
 +    pp_cr_direct_leave(cr_h, &cr_r);
 +}
-+
  
++
++typedef PPPortInfo PPCrDirectInfo;
++int pp_cr_direct_enter(const PPPortInfo *p, const PPArg *args, int nargs);
++void pp_cr_direct_leave(int pushed, const PPRet *r);
++void b_8038CB20(void);
  /* ------------------------------------------------------------------------
   * 0x8038CB20, 1,332 B, hand. Smoke-trail pass (end of 0x8038FCE0):
+  *  1. trail segments (pool 0x80396B80, head +0x10): life +0xC; when the
+@@ -484,7 +617,7 @@
+  *     0x80394394, life halved with >= 3 players @0x8014A108).
+  * Validation: cases CB20_*.
+  * ------------------------------------------------------------------------ */
+-void b_8038CB20(void)
++void b_8038CB20__cr(void)
+ {
+     u32 s0 = BU32(0x80396B90u);
+     while (s0 != 0) {
+@@ -589,3 +722,15 @@
+         s0 = nx;
+     }
+ }
++/* the recorded entry of battle_smoke_trails (tools/native/recorder/direct_calls.py) */
++void b_8038CB20(void)
++{
++    static const PPCrDirectInfo cr_info = { "battle_smoke_trails", 0x8038CB20u, "", 'v', 0, 0, 'h' };
++    PPArg cr_a[1];
++    PPRet cr_r;
++    int cr_h = pp_cr_direct_enter(&cr_info, cr_a, 0);
++    b_8038CB20__cr();
++    memset(&cr_r, 0, sizeof cr_r);
++    pp_cr_direct_leave(cr_h, &cr_r);
++}
++
 diff -ruN a/game/boot/boot_players.c b/game/boot/boot_players.c
 --- a/game/boot/boot_players.c	2026-11-27 00:17:29
 +++ b/game/boot/boot_players.c	2026-11-27 00:17:29
