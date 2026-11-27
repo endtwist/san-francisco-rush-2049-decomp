@@ -11,6 +11,7 @@
 #ifndef PP_MEM_H
 #define PP_MEM_H
 #include "pp_registry.h"
+#include "../core/test/rdram_mirror.h"   /* gc_rdram / gc_mem_ops: the image the address accessors read */
 
 #ifdef PP_CALLREC
 /* Per-call recording build (tools/native/record_calls.py; pp_registry.c, "PP_CALLREC"): every access to RDRAM or the

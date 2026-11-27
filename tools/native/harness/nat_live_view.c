@@ -16,6 +16,7 @@
 #include "native/nat_data_section.h"
 #include "native/nat_gfx3d.h"
 #include "native/types.h"
+#include "../../../game/core/test/rdram_mirror.h"   /* GcMemOps / gc_mem_ops: the accessors the live view serves */
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>

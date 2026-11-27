@@ -11,6 +11,7 @@
 #ifndef PP_SHADOW_H
 #define PP_SHADOW_H
 #include "pp_rt.h"
+#include "../core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_rdram, gc_mem_ops) */
 
 #define PP_SCRATCH_SIZE 0x00040000u                     /* the shadow stacks: 256 KB */
 extern u8 *pp_scratch;                                  /* the shadow stacks' PP_SCRATCH_SIZE bytes (pp_shadow.c; an oracle may place them in its interpreter's memory) */
