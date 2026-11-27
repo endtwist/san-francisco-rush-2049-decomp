@@ -7,8 +7,9 @@
  */
 #ifndef DC_G3_H
 #define DC_G3_H
-#include "native/nat_thunk.h"
+#include "nat_thunk.h"
 #include "native/nat_gfx3d.h"
+#include "dc_vtx_origin.h"
 
 extern void (*dc_export_hook)(u8 *rdram);
 
