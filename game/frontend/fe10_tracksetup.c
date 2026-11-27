@@ -28,7 +28,7 @@
 extern s32 pp_unl_any_track(s32 idx);                                         /* unlocks/unl_any_track.c */
 extern s16 gate_road_cross_find(const RoadPoint *points, s32 count, s16 gate_index);   /* track/gate_road_cross_find.c */
 extern s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_spine.c */
-extern u32 pp_res_slot_data_get(s32 index);                                   /* memory/res_slot_data_get.c */
+void *res_slot_data(s32 index);                                              /* memory/res_slot_data_get.c */
 extern void res_slot_release(s32 i);                                        /* race/res_slot_release.c */
 extern void gate_table_load(void);                                         /* audio/gate_table_load.c */
 extern void road_data_load(void);                                          /* audio/road_data_load.c */
@@ -659,7 +659,7 @@ void fe_track_venue_models(void)
                     if (v >= 0 && v < TRACK_COUNT) {
                         handle = bsp_resource_request((u32)v + TRACK_RESOURCE_BASE, 0, 0, 0, NULL);
                         track_venue_resource = handle;
-                        track_blob = pp_res_slot_data_get(handle);
+                        track_blob = (u8 *)res_slot_data(handle);
                         gate_table_load();
                         road_data_load();
                         v = track_index;
