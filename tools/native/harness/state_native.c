@@ -935,8 +935,18 @@ static void dc_frame_outputs_export(u8 *rdram)
  * (the image's bytes are no state), as the live view does (nat_live_view.c live_code_image): the export gives outptr back as that word. */
 static void dc_code_image(const GcResEntry *image, void *places, u32 size) { nat_foreign_add(image->vram, size, places, size, 0, 0, "map"); }
 
+/* the entry's .bss clear (nat_roots_clear_range): the image bytes of the range the roots do not hold are zero as well, in the copy the export writes over
+ * (the attached state's residue, else the memory image) */
+static void dc_bss_clear(u32 lo, u32 hi)
+{
+    u8 *img = nat_ser_attached ? nat_ser_snap : gc_rdram;
+    if (lo >= hi || PHYS(hi) > RDRAM_MAX) return;
+    nat_obj_free_range(lo, hi - lo);            /* the records the import made there (the scheduler's clients on the thread stacks) stop being state */
+    if (img) memset(img + PHYS(lo), 0, hi - lo);
+}
 void dc_native_import(const u8 *rdram, const u8 *scratch)
 {
+    nat_bss_clear_hook = dc_bss_clear;
     static int rdp_size_mapped;
     if (!rdp_size_mapped) {      /* the RDP output size record of the graphics tasks (OSScTask.rdp_size): a platform object at 0x80084A50, both ways */
         nat_foreign_add(DC_RDP_SIZE, (u32)sizeof(OSScSize), (void *)frame_task_rdp_size_object(), (u32)sizeof(OSScSize), (u32)sizeof(OSScSize), (u32)sizeof(OSScSize), "rdp size");
@@ -1013,8 +1023,11 @@ void dc_native_export(u8 *rdram, u8 *scratch)
         if (q->validCount != l->valid) dc_img_wr32(rdram, l->n64 + 8, (u32)q->validCount);
         if (q->first != l->first) dc_img_wr32(rdram, l->n64 + 0xC, (u32)q->first);
         /* the waiting-thread lists, when the call changed them (osCreateMesgQueue of a queue a thread waited on: empty, the original's __osThreadTail) */
-        if (q->mtqueue != l->mt) dc_img_wr32(rdram, l->n64 + 0x0, q->mtqueue ? dc_platform_n64(q->mtqueue) : K_THREAD_TAIL);
-        if (q->fullqueue != l->full) dc_img_wr32(rdram, l->n64 + 0x4, q->fullqueue ? dc_platform_n64(q->fullqueue) : K_THREAD_TAIL);
+        {   /* an empty list is __osThreadTail; a queue in its zero state (a reset's .bss clear: no slots) holds 0 */
+            u32 empty = q->msgCount == 0 && q->msg == NULL ? 0 : K_THREAD_TAIL;
+            if (q->mtqueue != l->mt) dc_img_wr32(rdram, l->n64 + 0x0, q->mtqueue ? dc_platform_n64(q->mtqueue) : empty);
+            if (q->fullqueue != l->full) dc_img_wr32(rdram, l->n64 + 0x4, q->fullqueue ? dc_platform_n64(q->fullqueue) : empty);
+        }
         for (s32 m = 0; l->buf && m < q->msgCount && m < 8; m++)
             if (q->msg[m] != l->slot[m]) dc_img_wr32(rdram, l->at + 4u * (u32)m, word_of_msg(q->msg[m]));
     }

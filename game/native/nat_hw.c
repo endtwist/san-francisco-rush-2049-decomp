@@ -86,6 +86,17 @@ static OSMesg s_vi_slots[5];
 static const uint16_t s_vi_event_message = VI_RETRACE_MESSAGE;
 static const uint16_t s_counter_event_message = VI_COUNTER_MESSAGE;
 
+/* the entry's .bss clear on a reset (boot/boot_spine.c bsp_entry): the video manager's thread (0x800354F0), its queue and slots (0x800366A0 / 0x800366B8)
+ * and the retrace countdown (0x80036700) to zero. Its active flag (__osViDevMgr, 0x8002C330) and the two contexts (0x8002C400) are .data, which the
+ * entry does not clear (the IPL3's copy of the boot segment sets them on a reset). */
+void nat_hw_vi_bss_clear(void)
+{
+    nat_thread_zero(&s_vi_thread);
+    nat_queue_zero(&s_vi_queue);
+    memset(s_vi_slots, 0, sizeof s_vi_slots);
+    s_vi_retrace_countdown = 0;
+}
+
 /* __osViSwapContext: the registers it programs from the pending context (frame buffer origin, mode) are the present hook; then
  * the pending context becomes the current one and the old current one is the pending one with the new contents */
 static void vi_swap_context(void)

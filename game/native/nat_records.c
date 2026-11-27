@@ -80,9 +80,11 @@ u32 nat_roots_end(unsigned i)
 
 /* every element of a root that lies in the original's [lo, hi) to its zero state (all its bytes zero: scalars 0, pointers NULL): the entry's clear of the
  * .bss on a cold start or an NMI reset (boot/boot_spine.c bsp_entry) */
+void (*nat_bss_clear_hook)(u32 lo, u32 hi);   /* NULL in the game: a harness clears the image bytes no root holds there too */
 void nat_roots_clear_range(u32 lo, u32 hi)
 {
     nat_roots_init();
+    if (nat_bss_clear_hook) nat_bss_clear_hook(lo, hi);
     for (unsigned i = 0; i < nat_nroots; i++) {
         const NatRoot *r = &nat_roots[i];
         u32 w = r->sid >= 0 ? nat_structs[r->sid].n64_size : r->width;

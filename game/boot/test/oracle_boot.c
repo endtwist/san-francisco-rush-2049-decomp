@@ -707,6 +707,7 @@ static const struct { const char *target; u32 callee; int arg; u32 a0; s32 off; 
     { "fe_menu_screen", 0x800B4360u, 0, 0, -0x34 },
     { "pad_read", 0x80007270u, 1, 0x80035458u, -0x4 },       /* its SI event message cell */
     { "th_main", 0x800005D4u, 1, 0x8002E8E8u, -0x20 },       /* the main thread's scheduler client (natively a static record) */
+    { "th_main", 0x80007270u, 1, 0x8002ECF8u, -0x24 },       /* its message cell (the frame request queue) */
     { "th_sim", 0x800005D4u, 1, 0x8002E8E8u, -0x8 },         /* the simulation thread's scheduler client */
     { "th_sim", 0x80007270u, 1, 0x8017A498u, -0xC },         /* its message cell */
     { "th_loader", 0x80007270u, 1, 0x80156BB0u, -0x4 },      /* the loader thread's message cell (NULL natively) */

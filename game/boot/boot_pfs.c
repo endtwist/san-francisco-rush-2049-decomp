@@ -76,6 +76,15 @@ uint8_t *boot_pfs_pif_block(void) { return pif_pak; }
 uint8_t *boot_pfs_motor_block(int32_t channel) { return pif_motor[channel]; }
 int32_t *boot_pfs_last_channel(void) { return &last_channel; }
 PfsInode *boot_pfs_icache_inode(void) { return &icache.inode; }
+/* the entry's .bss clear on a reset (boot_spine.c bsp_entry): the library's state (__osPfsPifRam 0x80037F60, __osMotorPifBuf 0x80037B30, __osPfsLastChannel
+ * 0x8003C4C0, the inode cache 0x80037CB0 with its channel and bank) to zero */
+void boot_pfs_bss_clear(void)
+{
+    memset(pif_pak, 0, sizeof pif_pak);
+    memset(pif_motor, 0, sizeof pif_motor);
+    last_channel = 0;
+    memset(&icache, 0, sizeof icache);
+}
 int32_t *boot_pfs_icache_channel(void) { return &icache.channel; }
 uint8_t *boot_pfs_icache_bank(void) { return &icache.bank; }
 

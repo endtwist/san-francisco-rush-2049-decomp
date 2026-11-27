@@ -30,6 +30,7 @@
  * ROM: 0x8000E3D0  osSetTimer
  * ROM: 0x8000C11C  __osTimerInterrupt
  */
+#include <string.h>
 #include "native/types.h"
 #include "boot_libultra.h"
 #include "native/nat_kernel_view.h"
@@ -44,6 +45,13 @@ static OSTimer s_timers = { &s_timers, &s_timers };     /* __osTimerList: the se
 /* for a serializer (native/nat_kernel_view.h): the PIF block and the timer list sentinel */
 const uint8_t *bl_pif_block(void) { return s_pif; }
 const struct OSTimer *bl_timer_sentinel(void) { return &s_timers; }
+/* the entry's .bss clear on a reset (boot_spine.c bsp_entry): __osContPifRam (0x80037AA0) and the timer list sentinel __osBaseTimer (0x80037C30) to zero;
+ * osCreateViManager's __osTimerServicesInit makes the empty list again (bl_timers_reset) */
+void bl_bss_clear(void)
+{
+    memset(s_pif, 0, sizeof s_pif);
+    memset(&s_timers, 0, sizeof s_timers);
+}
 
 uint8_t pfs_port_last_cmd(void) { return lastcmd; }
 void pfs_port_set_last_cmd(uint8_t cmd) { lastcmd = cmd; }

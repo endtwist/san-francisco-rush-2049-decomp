@@ -46,6 +46,7 @@ typedef enum NatThreadId {
 } NatThreadId;
 
 OSMesgQueue *nat_queue(NatQueueId id);
+void nat_queues_bss_clear(void);   /* a reset's .bss clear: the queues and threads of the table the boot .bss holds to zero */
 void nat_queue_create(NatQueueId id);               /* osCreateMesgQueue on the queue's own slot buffer */
 OSThread *nat_thread(NatThreadId id);
 
