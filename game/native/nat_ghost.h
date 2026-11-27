@@ -23,6 +23,9 @@
  * block and the record insert read and write it as bytes; the members are the native header. */
 enum { GHOST_HEADER_BYTES = 88 };
 
+/* the deflated stream behind the header: the bytes from +88 to the end of the ghost block's heap block, in place (nat_res_typed.c) */
+u8 *ghost_stream(GhostHeader *block);
+
 static inline void gh_put32(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
 static inline u32 gh_get32(const u8 *p) { return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3]; }
 static inline void gh_putf(u8 *p, f32 f) { u32 w; memcpy(&w, &f, 4); gh_put32(p, w); }
@@ -65,17 +68,6 @@ static inline void ghost_header_decode(GhostHeader *g, const u8 raw[GHOST_HEADER
     g->best_time = gh_get32(raw + 0x30); g->tick_len = gh_getf(raw + 0x34); g->score = gh_getf(raw + 0x38);
     g->bytes = gh_get32(raw + 0x3C); g->samples_bytes = (s32)gh_get32(raw + 0x40); g->stream_sum = gh_get32(raw + 0x44); g->samples_sum = gh_get32(raw + 0x48);
     g->offset = nat_map_host(gh_get32(raw + 0x4C)); g->head = gh_get32(raw + 0x50); g->tail = gh_get32(raw + 0x54);
-}
-
-/* the slot a registry argument names: a member of the pool, or the object made at that address */
-static inline PakEntrySlot *ghost_slot_arg(u32 n64)
-{
-    PakEntrySlot *slot = (PakEntrySlot *)nat_map_host(n64);
-
-    if (slot != NULL && nat_is_token(slot)) {
-        slot = (PakEntrySlot *)nat_obj_at(NAT_SID_PakEntrySlot, n64);
-    }
-    return slot;
 }
 
 /* the entry of a slot; the original read through the slot's word, so a slot without an entry is a fault */
