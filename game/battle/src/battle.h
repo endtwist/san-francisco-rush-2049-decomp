@@ -82,4 +82,19 @@ s32 battle_weapon_icons(void);
 void battle_icons(void);
 s32 battle_stunt_hud(void);
 void battle_player_hud(CarSlot *rec, s32 alive);
+
+/* The polygon record a trail segment (TrailSeg.prim) or a wall decal (DecalNode.prim) keeps: the original keeps prim_alloc's result, the record's
+ * address (0 when all 200 records are in use), and tests it against 0; the native prim_alloc returns the record's index (-1: none). */
+static inline PolyRecord *battle_poly_record(s32 index)
+{
+    return index >= 0 ? &NAT_AT(poly_records, index) : NULL;
+}
+
+/* the index of a kept record, for poly_record_set / poly_record_free */
+static inline s32 battle_poly_index(const PolyRecord *rec, const char *what)
+{
+    if (rec == NULL)
+        pp_fault(what, 0);
+    return (s32)(rec - poly_records);
+}
 #endif

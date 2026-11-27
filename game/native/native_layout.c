@@ -59482,7 +59482,7 @@ const NatMember nat_members[] = {
     { 16, offsetof(TrailPool, active), 1, 4, 10, 4, 770, "active", 0 },
     { 20, offsetof(TrailPool, free), 1, 4, 10, 4, 770, "free", 0 },
     { 0, offsetof(DecalNode, link), 1, 4, 10, 4, 772, "link", 0 },
-    { 4, offsetof(DecalNode, prim), 1, 4, 4, 4, -1, "prim", 0 },
+    { 4, offsetof(DecalNode, prim), 1, 4, 10, 4, 543, "prim", 0 },
     { 0, offsetof(DecalPool, doubly), 1, 1, 1, 1, -1, "doubly", 0 },
     { 4, offsetof(DecalPool, count), 1, 4, 4, 4, -1, "count", 0 },
     { 8, offsetof(DecalPool, size), 1, 4, 4, 4, -1, "size", 0 },

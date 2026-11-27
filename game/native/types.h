@@ -8838,7 +8838,7 @@ struct TrailPool {
 /* DecalNode: 16 bytes native, 8 bytes N64 */
 struct DecalNode {
     DecalNode *link;
-    s32 prim;
+    PolyRecord *prim;
 };
 
 /* DecalPool: 40 bytes native, 24 bytes N64 */

@@ -30100,7 +30100,7 @@ member	TrailPool	mem	0xC	16	4	1	4	be	ptr	TrailSeg		heap_types.spec	20
 member	TrailPool	active	0x10	24	4	1	4	be	ptr	TrailSeg		heap_types.spec	20
 member	TrailPool	free	0x14	32	4	1	4	be	ptr	TrailSeg		heap_types.spec	20
 member	DecalNode	link	0x0	0	4	1	4	be	ptr	DecalNode		heap_types.spec	20
-member	DecalNode	prim	0x4	8	4	1	4	be	s32			heap_types.spec	20
+member	DecalNode	prim	0x4	8	4	1	4	be	ptr	PolyRecord		heap_types.spec	20
 member	DecalPool	doubly	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	DecalPool	count	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	DecalPool	size	0x8	8	4	1	4	be	s32			heap_types.spec	20

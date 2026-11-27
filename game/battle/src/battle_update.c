@@ -41,7 +41,7 @@ static void wall_decal(WeaponRec *rec, f32 k)
 {
     f32 v[12];
     DecalNode *node;
-    s32 h;
+    PolyRecord *h;
     f32 ax = rec->mat[0] * k;
     f32 ay = rec->mat[1] * k;
     f32 az = rec->mat[2] * k;
@@ -63,9 +63,9 @@ static void wall_decal(WeaponRec *rec, f32 k)
     node = nat_pool_alloc(NAT_POOL(decal_pool));
     if (node == NULL)
         pp_fault("wall_decal: the decal pool is empty", 0);
-    h = prim_alloc(4, (const Vec3 *)v, wall_decal_sprite, &white, 0x20F, 1);
+    h = battle_poly_record(prim_alloc(4, (const Vec3 *)v, wall_decal_sprite, &white, 0x20F, 1));
     node->prim = h;
-    if (h == 0)
+    if (h == NULL)   /* no record free (the original tests the address against 0) */
         nat_pool_node_remove(NAT_POOL(decal_pool), node);
 }
 
@@ -709,7 +709,7 @@ void battle_frame(void)
     while (d != NULL) {
         DecalNode *nx = d->link;
 
-        poly_record_free(d->prim);
+        poly_record_free(battle_poly_index(d->prim, "wall decal without a polygon record"));
         nat_pool_node_remove(NAT_POOL(decal_pool), d);
         d = nx;
     }

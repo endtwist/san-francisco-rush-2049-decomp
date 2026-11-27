@@ -4485,10 +4485,11 @@ struct TrailPool 24
   free   20  ptr TrailSeg
 root trail_pool 0x80396B80 TrailPool 1 fixed
 root trail_segs 0x80396B98 TrailSeg 150 fixed
-#   DecalNode (8 bytes, pool 0x8039A5F8 over 24 nodes from 0x8039A538): the wall decal quad of a hit, its primitive handle
+#   DecalNode (8 bytes, pool 0x8039A5F8 over 24 nodes from 0x8039A538): the wall decal quad of a hit, its polygon record (+4 holds prim_alloc's result,
+#   the record's address: ovl2 0x8038F058 sw $v0, 4($s0), tested by bnez $v0; battle_frame frees it with lw $a0, 4($s0) at 0x80390860)
 struct DecalNode 8
   link 0 ptr DecalNode
-  prim 4 s32
+  prim 4 ptr PolyRecord
 struct DecalPool 24
   doubly  0  u8
   count   4  s32
