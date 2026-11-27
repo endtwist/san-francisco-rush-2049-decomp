@@ -624,9 +624,10 @@ static int recv_delivered(const DChild *d)
     if (d->nargs < 2 || !(u32)d->a[1].bits) return 0;
     for (u32 i = 0; i < d->nchg; i++) if (d->chg[2 * i] == m) return 1;
     for (u32 i = 0; i < d->nin; i++) if (d->in[2 * i] == m) return 1;      /* the same message as before: the word read, not changed */
-    /* a call with no recorded word at all: a message of a seed log equal to the one before (the reference's record of a perturbed variant keeps no read
-     * of an answered call). A receive the session ended in has words: the thread's record queued on the message queue as it blocked */
-    return d->nchg == 0 && d->nin == 0;
+    /* a call that changed no word: a message of a seed log equal to the one before (the reference's record of a perturbed variant keeps no read of the
+     * message word of an answered call, at most the queue's count it looked at). A receive the session ended in changed words: the thread's record
+     * queued on the message queue as it blocked */
+    return d->nchg == 0;
 }
 
 int dc_callee_enter(u32 addr)

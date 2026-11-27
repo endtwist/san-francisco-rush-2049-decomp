@@ -20,6 +20,7 @@ TEMPLATE = {'addr': 0x800992F8, 'sym': b'snd_cmd_handle', 'ret': 'v'}
 POOL = 0x80142DD8
 NODES = 0x80217118          # the 68-byte sound nodes (snd_sources.table)
 EVENTS = 0x80222000         # event records
+EVENT_SIZE = 0x3C           # the event pool's record stride (boot_gfx.c EVENT_SIZE)
 LOCK, CMDQ = 0x80142728, 0x801427A8
 PLAYING, WAITING = 0x80144020, 0x80144C50
 PLAYING_HEAD, PLAYING_COUNT, PLAYING_FLAGS = 0x80144028, 0x80144024, 0x80144020
@@ -226,7 +227,7 @@ def seeds(D):
     for ne, npl, nwt in itertools.product((0, 1, 3), (0, 1, 3), (0, 2)):
         ev = []
         for i in range(ne):
-            a = EVENTS + 0x40 * i
+            a = EVENTS + EVENT_SIZE * i          # the pool's slots (boot_gfx.c: EVENT_COUNT records of EVENT_SIZE bytes in one block)
             ev.append(a)
         P = link([new_node(11 + i, state=2) for i in range(npl)])
         W = link([new_node(20 + i, state=1, owner=WAITING) for i in range(nwt)])

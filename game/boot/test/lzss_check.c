@@ -25,7 +25,6 @@ const int pp_registry_count = 0;
 s32 bsp_lzss(u32 rom, void *dst);
 extern u32 gLzssSrc;
 extern s32 gLzssToggle;
-void *nat_map_host(u32 n64);
 BootStats boot_stats;
 void boot_os_spin(void) { pp_fault("lzss_check: not reached", 0); }
 void boot_os_idle(void) { pp_fault("lzss_check: not reached", 0); for (;;) { } }
@@ -72,6 +71,7 @@ int main(int argc, char **argv)
     mipsi_set_hook(0x80007270u, recv_hook, NULL);
     mipsi_set_hook(0x800084E0u, ret_hook, NULL);
     const u32 DST = 0x80500000u;
+    u8 *out = malloc(0x2F0000u);
     int n = 0, bad = 0;
     for (u32 id = 0; id < 183; id++) {
         if (rd32(0x80123564u + 4 * id) != 1) continue;
@@ -87,9 +87,12 @@ int main(int argc, char **argv)
         memcpy(ref, mipsi_mem, PP_MEM_SIZE);
         memcpy(mipsi_mem, snap, PP_MEM_SIZE);
         pp_sp_set_n64(PP_STACK_TOP_N64 - 0x800);
-        u32 cv = (u32)bsp_lzss(rom, nat_map_host(DST));
+        /* the port decodes into a host buffer (the destination is a native pointer; the check has no native state of the image, where
+         * nat_map_host(DST) would be a token whose bytes are not the window the ROM decoder wrote) */
+        memset(out, 0, 0x2F0000u);
+        u32 cv = (u32)bsp_lzss(rom, out);
         u32 b0 = gLzssSrc, b1 = (u32)gLzssToggle;
-        int out_ok = rv == cv && !memcmp(ref + (DST & 0x1FFFFFFFu), nat_map_host(DST), rv);
+        int out_ok = rv == cv && !memcmp(ref + (DST & 0x1FFFFFFFu), out, rv);
         int ok = out_ok && a0 == b0 && t0 == b1;
         n++;
         if (!ok) bad++;

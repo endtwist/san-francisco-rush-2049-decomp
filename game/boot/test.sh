@@ -22,6 +22,17 @@ make -s -C "$G/runtime" lib GC_BUILD_DIR="$GCB" >/dev/null   # the production li
 NAT_LINK="$G/runtime/pp_shadow.c $ROOT/tools/native/harness/nat_live_view.c $ROOT/tools/native/harness/native_ser.c"
 # inflate_check runs the native decoder on the native state of the image (harness/state_native.c, the serializer) and links the boot sources the library names
 INFL_LINK="$NAT_LINK $ROOT/tools/native/harness/state_native.c $D/boot_spine.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c $D/boot_adapters.c $D/boot_pfs.c $D/boot_pfs_rom.c $D/boot_online.c"
+# thread_bodies_check: the four thread bodies of boot_spine.c (idle, game, loader, sim) against the ROM's, their callees stubbed. The unit compiles
+# boot_spine.c itself with the two same-file calls of the bodies renamed (bsp_game_loop / bsp_pad_read at their call sites), so this copy is made here
+TBC_SRCS="$D/boot_inflate.c $D/boot_res.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c $D/boot_adapters.c $D/boot_pfs.c $D/boot_pfs_rom.c $D/boot_online.c"
+build_tbc() {
+  sed -e 's/^        bsp_game_loop();$/        bsp_game_loop_call();/' -e 's/^        if (bsp_pad_read() == 0)$/        if (bsp_pad_read_call() == 0)/' "$D/boot_spine.c" > "$OUT/thread_bodies_spine.c"
+  [ "$(grep -c 'bsp_game_loop_call();\|bsp_pad_read_call() == 0' "$OUT/thread_bodies_spine.c")" = 2 ] || { echo "FAIL thread_bodies_check: the two body calls of boot_spine.c moved"; return 1; }
+  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -I"$D/test" -I"$OUT" -I"$ROOT/tools/native/harness" -o "$OUT/thread_bodies_check" "$D/test/thread_bodies_check.c" \
+     "$D/test/host_stubs.c" $TBC_SRCS $NAT_LINK "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" \
+     "$G/core/test/rdram_mirror.c" "$G/core/pi_map.c" "$GCB/ported/libgamecore_ported.a" "$G/physics/pa_flag_reset.c" "$G/physics/pa_input_smooth.c" \
+     "$G/physics/pa_pre_sub.c" -lz -lm -lpthread
+}
 BOOT_SRCS="$D/test/oracle_spine.c $D/boot_inflate.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c $D/boot_adapters.c $D/boot_pfs.c $D/boot_pfs_rom.c $D/boot_online.c"
 cc $CF -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -I"$ROOT/tools/native/harness" -o "$OUT/oracle_boot" \
    "$D/test/oracle_boot.c" "$D/test/oracle_stubs.c" "$D/test/host_stubs.c" $BOOT_SRCS $NAT_LINK "$ROOT/tools/native/harness/state_native.c" "$G/runtime/pp_registry.c" "$GCB/ported/libgamecore_ported.a" "$G/runtime/test/pp_fallback_rom.c" \
@@ -35,6 +46,7 @@ if [ "$BUILD_ONLY" = 1 ]; then
      "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" $CHK_LINK -lz -lm -lpthread
   cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -I"$ROOT/tools/native/harness" -o "$OUT/inflate_check" "$D/test/inflate_check.c" "$D/test/host_stubs.c" "$D/boot_res.c" "$D/boot_inflate.c" \
      $INFL_LINK "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" $CHK_LINK -lz -lm -lpthread
+  build_tbc || exit 1
   echo "PASS boot (build only)"; exit 0
 fi
 set +e
@@ -68,6 +80,9 @@ if [ -f "$ROMF" ]; then
 else
   echo "SKIP lzss_check: no ROM ($ROMF)"
 fi
+# the four thread bodies against the ROM's (game/boot/test/thread_bodies_check.c)
+rc6=0
+build_tbc && "$OUT/thread_bodies_check" "$DUMPS/m64ctl/c1.bin" | grep -v '^ok'; [ ${PIPESTATUS[0]} -eq 0 ] || rc6=1
 rc3=0
 if [ "${BOOT_SMOKE:-1}" = 1 ]; then
   L=$("$ROOT/tools/playable/run" --fields 600 2>/dev/null | grep -E '^(SUMMARY|DIED)')
@@ -76,4 +91,4 @@ if [ "${BOOT_SMOKE:-1}" = 1 ]; then
   fr=$(echo "$L" | grep -oE ' frames=[0-9]+' | cut -d= -f2)
   [ "${fr:-0}" -gt 100 ] || { echo "FAIL playable smoke: frames=${fr:-?}"; rc3=1; }
 fi
-[ $rc -eq 0 ] && [ $rc2 -eq 0 ] && [ $rc3 -eq 0 ] && [ $rc4 -eq 0 ] && [ $rc5 -eq 0 ] && echo "PASS boot" || { echo "FAIL boot"; exit 1; }
+[ $rc -eq 0 ] && [ $rc2 -eq 0 ] && [ $rc3 -eq 0 ] && [ $rc4 -eq 0 ] && [ $rc5 -eq 0 ] && [ $rc6 -eq 0 ] && echo "PASS boot" || { echo "FAIL boot"; exit 1; }
