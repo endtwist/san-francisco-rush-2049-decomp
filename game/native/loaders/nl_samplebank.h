@@ -25,6 +25,20 @@
 
 enum { SRC_NONE = 0, SRC_BANK = 1, SRC_STREAM = 2, SRC_RESIDENT = 3 };
 
+/* The sample-source word of the sound microcode's sample directory and cache (MusyX): the top bits are the word's kind. A cartridge word carries
+ * the tag 0xB in its top nibble and the cartridge offset below it; a resident word carries 0b10 in its top two bits and the sample's place in the
+ * low 30 (origin: the N64's KSEG0 / KSEG1 segment bits, which is what the microcode's DMA tests). */
+#define SAMPLE_WORD_CART_MASK      0xF0000000u   /* the kind nibble of a cartridge word */
+#define SAMPLE_WORD_CART_TAG       0xB0000000u   /* origin: the PI cartridge segment, KSEG1 0xB0000000 */
+#define SAMPLE_WORD_CART_OFFSET    0x0FFFFFFFu
+#define SAMPLE_WORD_RESIDENT_MASK  0xC0000000u   /* the kind bits of a resident word */
+#define SAMPLE_WORD_RESIDENT_TAG   0x80000000u   /* origin: KSEG0 / KSEG1, the segments of the console's memory */
+#define SAMPLE_WORD_RESIDENT_PLACE 0x3FFFFFFFu
+
+/* the word names a sample in the cartridge / resident in memory */
+static inline int nl_sample_word_is_cart(u32 word) { return (word & SAMPLE_WORD_CART_MASK) == SAMPLE_WORD_CART_TAG; }
+static inline int nl_sample_word_is_resident(u32 word) { return (word & SAMPLE_WORD_RESIDENT_MASK) == SAMPLE_WORD_RESIDENT_TAG; }
+
 typedef struct NlSampleSource {
     u8  kind;
     u32 offset;
@@ -38,29 +52,29 @@ typedef struct NlSampleBank {
 
 /* a bank over the loader's samples resource (id 9); rom_base as audio_init stores it */
 void nl_samplebank_open(NlSampleBank *b, const NlRes *samples_res, u32 rom_base);
-/* the source a sample-directory / cache word names: BANK for a cartridge address inside the bank (offset = word - 0xB0000000 - rom_base),
- * RESIDENT for a KSEG0/KSEG1 RAM address, otherwise NONE with offset = the word (so to_word gives it back) */
+/* the source a sample-directory / cache word names: BANK for a cartridge word inside the bank (offset = word - SAMPLE_WORD_CART_TAG - rom_base),
+ * RESIDENT for a resident word, otherwise NONE with offset = the word (so to_word gives it back) */
 static inline NlSampleSource nl_sample_source_from_word(const NlSampleBank *b, u32 word)
 {
     NlSampleSource s = { SRC_NONE, word, 0 };
-    if ((word & 0xF0000000u) == 0xB0000000u) {            /* the cartridge segment */
-        u32 cart = word & 0x0FFFFFFFu;
+    if (nl_sample_word_is_cart(word)) {
+        u32 cart = word & SAMPLE_WORD_CART_OFFSET;
         u32 size = b->pool ? b->pool->size : 0xFFFFFFFFu;
         if (cart >= b->rom_base && cart - b->rom_base < size) {
             s.kind = SRC_BANK;
             s.offset = cart - b->rom_base;
         }
-    } else if ((word & 0xC0000000u) == 0x80000000u) {
+    } else if (nl_sample_word_is_resident(word)) {
         s.kind = SRC_RESIDENT;
-        s.offset = word & 0x3FFFFFFFu;
+        s.offset = word & SAMPLE_WORD_RESIDENT_PLACE;
     }
     return s;
 }
 static inline u32 nl_sample_source_to_word(const NlSampleBank *b, NlSampleSource s)
 {
     switch (s.kind) {
-    case SRC_BANK: return 0xB0000000u + b->rom_base + s.offset;
-    case SRC_RESIDENT: return 0x80000000u | s.offset;
+    case SRC_BANK: return SAMPLE_WORD_CART_TAG + b->rom_base + s.offset;
+    case SRC_RESIDENT: return SAMPLE_WORD_RESIDENT_TAG | s.offset;
     default: return s.offset;
     }
 }
