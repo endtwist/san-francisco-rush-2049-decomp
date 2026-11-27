@@ -12,60 +12,71 @@
  */
 #include "native/types.h"
 #include "dl_bytes.h"
-#include "native/nat.h"
-#include "thunk_words.h"
+#include "dl_view.h"
 
 /* a command handler: gets the command's address, returns its length in words */
 typedef s32 (*DlCommandFn)(u8 *command);
 
 s32 dl_tri_winding_flip(u8 *command);
 
-/* Walks the display list at N64 address `dl` (big-endian command words) to its end command (0xDF000000), following the lists it points to: the
- * address words of 0xDE (call / branch) and 0xE1 + 0x04 commands are N64 address words. flags: 1 follow a 0xE1 branch by recursion, 2 by continuing
- * there, 4 do not recurse into 0xDE calls, 8 replace an address word equal to `match` by `replace`. Any other command is handed to the callback `cb`
- * (called with the command's bytes; it returns the command's length in words), or skipped as two words without one.
- * The lists are words of the memory view (the bytes the renderer draws, see res_slot_fixup.c): the walk reads them by address, and the callback runs
- * on a window of the command (thunk_bytes_load) whose changed words go back to the view. */
-void display_list_traverse(u32 dl, u32 match, u32 replace, s32 flags, DlCommandFn cb)
+/* Walks the display list open in `list` (a window on the memory view's words, dl_view.h: the bytes the renderer draws) to its end command
+ * (0xDF000000), following the lists it points to: the address words of 0xDE (call / branch) and 0xE1 + 0x04 commands name them. flags: 1 follow
+ * a 0xE1 branch by recursion, 2 by continuing there, 4 do not recurse into 0xDE calls, 8 replace an address word equal to `match` by `replace`.
+ * Any other command is handed to the callback `cb` (called with the command's bytes; it returns the command's length in words), or skipped as
+ * two words without one. A branch moves `list` to the target; the caller closes it. */
+void display_list_traverse(DlView *list, u32 match, u32 replace, s32 flags, DlCommandFn cb)
 {
-    while (thunk_bytes_word(dl) != 0xDF000000u) {
-        u32 word = thunk_bytes_word(dl);
+    u8 *dl = list->win.buf;
+
+    while (dl_be32(dl) != 0xDF000000u) {
+        u32 word = dl_be32(dl);
 
         if ((word & 0xFF000000u) == 0xDE000000u) {
-            u32 addr = dl_normalize_addr(thunk_bytes_word(dl + 4));
+            u32 target = dl_normalize_addr(dl_be32(dl + 4));   /* the list the command named before a replacement */
 
-            if ((flags & 8) && addr == match) {
-                ThunkBytes w1;
-
-                dl_put32(thunk_bytes_load(&w1, dl + 4, 4), replace);
-                thunk_bytes_store(&w1);
-            }
+            if ((flags & 8) && target == match)
+                dl_put32(dl + 4, replace);
             dl += 8;
             if (!(word & 0x00FF0000u)) {
-                if (!(flags & 4))
-                    display_list_traverse(addr, match, replace, flags, cb);
+                if (!(flags & 4)) {
+                    DlView sub;
+
+                    dl = dl_view_reopen_at(list, dl);   /* the window goes back to the view first: the sub-list may share its words */
+                    dl_view_open_n64(&sub, target);
+                    display_list_traverse(&sub, match, replace, flags, cb);
+                    dl_view_close(&sub);
+                    dl = dl_view_reopen_at(list, dl);
+                }
             } else {
-                dl = addr;
+                dl_view_close(list);
+                dl = dl_view_open_n64(list, target);
             }
         } else if ((word & 0xFF000000u) == 0xE1000000u) {
-            u32 addr = dl_normalize_addr(thunk_bytes_word(dl + 4));
+            u8 *branch = dl;
 
             dl += 8;
-            if ((thunk_bytes_word(dl) & 0xFF000000u) == 0x04000000u) {
+            if ((dl_be32(dl) & 0xFF000000u) == 0x04000000u) {
                 dl += 8;
-                if (flags & 2)
-                    dl = addr;
-                else if (flags & 1)
-                    display_list_traverse(addr, match, replace, flags, cb);
+                if (flags & 2) {
+                    u32 target = dl_normalize_addr(dl_be32(branch + 4));
+
+                    dl_view_close(list);
+                    dl = dl_view_open_n64(list, target);
+                } else if (flags & 1) {
+                    u32 target = dl_normalize_addr(dl_be32(branch + 4));
+                    DlView sub;
+
+                    dl = dl_view_reopen_at(list, dl);
+                    dl_view_open_n64(&sub, target);
+                    display_list_traverse(&sub, match, replace, flags, cb);
+                    dl_view_close(&sub);
+                    dl = dl_view_reopen_at(list, dl);
+                }
             } else {
                 dl += 8;
             }
         } else if (cb != NULL) {
-            ThunkBytes command;
-            s32 words = cb(thunk_bytes_load(&command, dl, 8));
-
-            thunk_bytes_store(&command);
-            dl += (u32)words * 4u;
+            dl += (u32)cb(dl) * 4u;
         } else {
             dl += 8;
         }
