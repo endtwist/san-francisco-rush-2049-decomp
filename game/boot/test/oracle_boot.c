@@ -1065,7 +1065,8 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
             }
         }
         int shown = 0; u32 last = 0xFFFFFFFF;
-        for (u32 i = 0; i < GC_RDRAM_SIZE && shown < 12; i++)
+        int maxshow = getenv("ORC_DIFFS") ? 1 << 30 : 12;   /* ORC_DIFFS=1: every differing word */
+        for (u32 i = 0; i < GC_RDRAM_SIZE && shown < maxshow; i++)
             if (mipsi_mem[i] != g_ref[i] && (i & ~3u) != last) {
                 last = i & ~3u;
                 printf("    %08X snap %02X%02X%02X%02X ref %02X%02X%02X%02X c %02X%02X%02X%02X\n", 0x80000000u | last,

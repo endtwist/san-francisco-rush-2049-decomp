@@ -16,8 +16,9 @@
  * has an N64 address. Dropped because the platform has no counterpart and nothing reads the result: osInitialize and the 16-word
  * cartridge header read of boot_main (no native hardware to initialise), osCreatePiManager (the PI DMA is a loader call), the
  * FCSR write (ROM: 0x800049F0; the host FPU), the interrupt mask around viTickStart (the platform switches threads only inside
- * its own calls), the clearing of the .bss at the entry and of the game .bss after the code image (the native state starts
- * from the cleared power-on image) and the dead stack slot game_loop stored for an overlay's uninitialised read.
+ * its own calls), the clearing of the game .bss after the code image (the native state starts from the cleared power-on image)
+ * and the dead stack slot game_loop stored for an overlay's uninitialised read. The entry's .bss clear is kept (nat_roots_clear_range):
+ * it runs again on an NMI reset, over live state.
  *
  * ROM: 0x80000400  bsp_entry
  * ROM: 0x800020F0  bsp_boot_main
@@ -170,8 +171,11 @@ static void boot_main(void *arg)
 }
 
 /* ROM: 0x80000400 entry: hands over to boot_main (osStartThread of the idle thread does not return while the machine runs) */
+#define BSS_START 0x8002E8E0u              /* the boot segment's .bss the entry clears (ROM: 0x80000400..0x80000420), up to the game code image */
+#define BSS_END 0x80086A50u
 void bsp_entry(void)
 {
+    nat_roots_clear_range(BSS_START, BSS_END);   /* a cold start or an NMI reset: the state of that range starts at zero, as the ROM's clear leaves it */
     boot_main(NULL);
 }
 

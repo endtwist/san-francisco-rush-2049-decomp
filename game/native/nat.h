@@ -89,6 +89,7 @@ extern u32 *nat_roots_count_in_ram;
 extern u32 *nat_roots_by_host;
 extern u32 *nat_roots_end_prefix;
 u32 nat_roots_end(unsigned i);
+void nat_roots_clear_range(u32 lo, u32 hi);   /* the roots' elements in the original's [lo, hi) to zero (the .bss clear of the entry) */
 void nat_roots_init(void);
 /* the member (or element) at byte offset rem of a record whose native record starts at eh (NULL: no member starts there); the original's offset of the
  * member a native offset names (~0u: padding); the place of root ri at physical address phys */
