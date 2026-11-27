@@ -48,8 +48,10 @@ int pp_cr_direct_enter(const PPPortInfo *p, const PPArg *args, int nargs)
     if (on < 0) { const char *e = getenv("PP_CALLREC_DIRECT"); on = e && *e == '1'; }
     if (!on) return -1;
     if (!cr_init) cr_setup();
-    if (!cr_on || (pp_cur_port && pp_cur_port->addr == p->addr) || !cr_select(p->addr)) return -1;
+    if (!cr_on || (pp_cur_port && pp_cur_port->addr == p->addr)) return -1;
     for (int k = 0; k < cr_nf; k++) if (cr_f[k].target) return -1;
+    /* cr_enter makes the selection (cr_select: PP_CALLREC_FN, the first three calls then powers of two) and counts the call once; a second cr_select
+     * here counted every call twice, so after the first one cr_enter only ever saw odd counts and recorded no other call of the function */
     return cr_enter(p->addr, p, args, nargs);
 #else
     (void)p; (void)args; (void)nargs;
