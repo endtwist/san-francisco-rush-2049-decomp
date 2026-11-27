@@ -698,6 +698,19 @@ void *nat_obj_records_at(s32 sid, u32 n64, u32 count, u32 stride)
     return h;
 }
 
+/* A record array of the import that lies in a heap arena made after it (the import of the roots before the heaps: an array found at a block header the
+ * image holds) is the heap's record array there, as the game's nat_heap_alloc_records makes it: the heap functions (heap_free of its payload) know it. */
+static void heap_array_adopt(const NatObj *o)
+{
+    const NatArena *ar = arena_of_n64(PHYS(o->n64));
+    const u8 *place;
+
+    if (ar == NULL || ar->owner == NULL || o->owned) return;
+    place = ar->bytes + (PHYS(o->n64) - PHYS(ar->n64));
+    if (!nat_heap_is_place(place) || nat_heap_is_place(o->host)) return;
+    nat_heap_adopt_record((Heap *)ar->owner, PHYS(o->n64) - PHYS(ar->n64), o->sid, o->count, o->stride, o->host);
+}
+
 void *nat_ser_import_ptr_typed(u32 v, s32 target)
 {
     if (target >= 0 && v >= 0x80000000u && v < 0x80000000u + RDRAM_MAX && !(v & 3) && nat_ser_nobj < 200000) {
@@ -713,6 +726,7 @@ void *nat_ser_import_ptr_typed(u32 v, s32 target)
             if (slot) return slot;
         }
         const NatObj *o = obj_find(phys);
+        if (o && o->count > 1 && stride) heap_array_adopt(o);
         if (o && PHYS(o->n64) == phys && o->sid == target) return o->host;
         if (o && o->sid == target && o->count > 1) {          /* record k of an array */
             u32 k = obj_elem(o, phys);

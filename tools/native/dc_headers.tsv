@@ -173,8 +173,6 @@ game/frontend/options_menu_leave.c	dc-direct: 0x800B45BC=audio/ui_boxes_release_
 game/objects/snd_cmd_post_music_stop.c	dc-direct: 0x80091B00=audio/snd_cmd_alloc.c
 game/boot/sfx_flag_set_effects_volume.c	dc-direct: 0x800C9210=race/snd_master_volume_queue.c, 0x80091B00=audio/snd_cmd_alloc.c
 game/audio/musyx/hw_voices_free.c	dc-direct: 0x8010FCC0=render/heap_free_locked_tail.c, 0x80095EC0=memory/heap_poison.c
-game/audio/musyx/hw_voices_free.c	dc-pre: extern u32 hw_voice_heap_block;
-game/audio/musyx/hw_voices_free.c	dc-pre: hw_voice_heap_block = 0x80300080u;   (the native-only global of the voice block, hw_voices_alloc.c; block 0 of the seeds)
 game/audio/musyx/inpGetExCtrl.c	dc-direct: 0x80021548=audio/musyx/inpTranslateExCtrl.c
 game/objects/snd_cmd_post_music_stop.c	dc-inline: 0x800075E0   (osSendMesg: the post of the command to the sound queue is nat_snd_cmd_send, a native queue operation, not a registry call)
 game/frontend/options_menu_leave.c	dc-objects: options_menu.blit, blit_pool.blit, frame_quad_blit   (view_frame_quads_free, run for real, removes the blit chain of frame_quad_blit: a heap blit of the pool, made from the words of the case; without it the import left a token object and RemoveBlit walked it)
