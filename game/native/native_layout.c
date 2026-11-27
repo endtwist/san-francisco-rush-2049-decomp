@@ -4021,7 +4021,7 @@ _Static_assert(offsetof(track_state_block_t, variant) == 22, "track_state_block_
 _Static_assert(offsetof(track_state_block_t, wrong_way_time) == 24, "track_state_block_t.wrong_way_time");
 _Static_assert(offsetof(track_state_block_t, nslots) == 40, "track_state_block_t.nslots");
 _Static_assert(offsetof(track_state_block_t, frame_callback_0) == 48, "track_state_block_t.frame_callback_0");
-_Static_assert(sizeof(heap_t) == 4, "heap_t size");
+_Static_assert(sizeof(heap_t) == 8, "heap_t size");
 _Static_assert(offsetof(heap_t, default_heap) == 0, "heap_t.default_heap");
 _Static_assert(sizeof(ai_list_t) == 2, "ai_list_t size");
 _Static_assert(offsetof(ai_list_t, car_index) == 0, "ai_list_t.car_index");
@@ -5057,7 +5057,7 @@ _Static_assert(offsetof(GfxCommandRecord, gfx_w6) == 24, "GfxCommandRecord.gfx_w
 _Static_assert(offsetof(GfxCommandRecord, gfx_w7) == 28, "GfxCommandRecord.gfx_w7");
 _Static_assert(sizeof(VenueRibbon) == 4, "VenueRibbon size");
 _Static_assert(offsetof(VenueRibbon, _pad_0xC) == 0, "VenueRibbon._pad_0xC");
-_Static_assert(sizeof(Heap) == 64, "Heap size");
+_Static_assert(sizeof(Heap) == 80, "Heap size");
 _Static_assert(offsetof(Heap, magic) == 0, "Heap.magic");
 _Static_assert(offsetof(Heap, next) == 8, "Heap.next");
 _Static_assert(offsetof(Heap, first) == 16, "Heap.first");
@@ -5067,7 +5067,7 @@ _Static_assert(offsetof(Heap, max_handles) == 36, "Heap.max_handles");
 _Static_assert(offsetof(Heap, tbl_count) == 40, "Heap.tbl_count");
 _Static_assert(offsetof(Heap, tbl_slots) == 48, "Heap.tbl_slots");
 _Static_assert(offsetof(Heap, tbl_next) == 56, "Heap.tbl_next");
-_Static_assert(sizeof(Block) == 48, "Block size");
+_Static_assert(sizeof(Block) == 56, "Block size");
 _Static_assert(offsetof(Block, magic) == 0, "Block.magic");
 _Static_assert(offsetof(Block, next) == 8, "Block.next");
 _Static_assert(offsetof(Block, prev) == 16, "Block.prev");
@@ -33045,7 +33045,7 @@ const NatMember nat_members[] = {
     { 7188, offsetof(track_state_block_t, wrong_way_time), 4, 4, 8, 4, -1, "wrong_way_time", 0 },
     { 7206, offsetof(track_state_block_t, nslots), 1, 2, 2, 2, -1, "nslots", 0 },
     { 10820, offsetof(track_state_block_t, frame_callback_0), 1, 4, 12, 4, -1, "frame_callback_0", 1 },
-    { 0, offsetof(heap_t, default_heap), 1, 4, 5, 4, -1, "default_heap", 0 },
+    { 0, offsetof(heap_t, default_heap), 1, 4, 10, 4, 505, "default_heap", 0 },
     { 0, offsetof(ai_list_t, car_index), 1, 2, 2, 2, -1, "car_index", 0 },
     { 0, offsetof(CarData, lasttime), 1, 4, 5, 4, -1, "lasttime", 0 },
     { 4, offsetof(CarData, time), 1, 4, 8, 4, -1, "time", 0 },
