@@ -2534,10 +2534,19 @@ def apply_names(M):
     by_struct = {st.name: st for st in M.structs}
     by_root = {r.cname: r for r in M.live_roots if not getattr(r, 'raw', False)}
     applied = []
+    # a field row may name its struct by the name the table gives it (a lane that named members against types.h after the rename):
+    # the struct the type row renames, or the `<new>_t` struct of a renamed global
+    by_new = {}
+    for old, new in ren['type'].items():
+        if old in by_struct:
+            by_new.setdefault(new, by_struct[old])
+    for old, new in ren['root'].items():
+        if (old + '_t') in by_struct and (old + '_t') not in ren['type']:
+            by_new.setdefault(new + '_t', by_struct[old + '_t'])
     # members
     for key, new in sorted(ren['field'].items()):
         sname, old = key.split('.', 1)
-        st = by_struct.get(sname)
+        st = by_struct.get(sname) or by_new.get(sname)
         if st is None:
             stale.append('field %s: no struct %s' % (key, sname))
             continue

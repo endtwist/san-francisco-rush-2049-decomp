@@ -608,6 +608,9 @@ field	Car.BODYFORCE_1_z_D8	BODYFORCE_1_z	rushtherock	lane3	offset suffix only de
 field	Car.BODYFORCE_2_y_E0	BODYFORCE_2_y	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 224 BODYFORCE_2_y (per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE)
 field	Car.BODYFORCE_3_x_E8	BODYFORCE_3_x	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 232 BODYFORCE_3_x (per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE)
 field	Car.BODYFORCE_3_z_F0	BODYFORCE_3_z	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 240 BODYFORCE_3_z (per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE)
+field	Car.BODYRWR_0_y_278	BODYRWR_0_y	behavior	lane8	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
+field	Car.BODYRWR_1_x_280	BODYRWR_1_x	behavior	lane8	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
+field	Car.BODYRWR_1_z_288	BODYRWR_1_z	behavior	lane8	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
 field	Car.BODYR_0_y_F8	BODYR_0_y	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 248 BODYR_0_y (body corner positions set by carsetup from the size table; MODELDAT.BODYR)
 field	Car.BODYR_1_x_100	BODYR_1_x	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 256 BODYR_1_x (body corner positions set by carsetup from the size table; MODELDAT.BODYR)
 field	Car.BODYR_1_z_108	BODYR_1_z	rushtherock	lane5	MODELDAT.BODYR[1][2] (modeldat.h, body corner radius vector); carsetup sets BODYR_0_z = BODYR_1_z = size->front; battle_main/battle_update/race_init write the same field; offset suffix dropped, no other BODYR_1_z in Car
@@ -630,6 +633,11 @@ field	Car.TIREFORCE_2_y_80	TIREFORCE_2_y	rushtherock	lane3	offset suffix only de
 field	Car.TIREFORCE_2_z_84	TIREFORCE_2_z	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 132 TIREFORCE_2_z (per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE)
 field	Car.TIREFORCE_3_x_88	TIREFORCE_3_x	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 136 TIREFORCE_3_x (per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE)
 field	Car.TIREFORCE_3_z_90	TIREFORCE_3_z	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 144 TIREFORCE_3_z (per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE)
+field	Car.TIRERWR_0_y_248	TIRERWR_0_y	behavior	lane8	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
+field	Car.TIRERWR_1_x_250	TIRERWR_1_x	behavior	lane8	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
+field	Car.TIRERWR_1_z_258	TIRERWR_1_z	behavior	lane8	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
+field	Car.TIRERWR_2_y_260	TIRERWR_2_y	behavior	lane8	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
+field	Car.TIRERWR_3_x_268	TIRERWR_3_x	behavior	lane8	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
 field	Car.TIRERWR_3_z_270	TIRERWR_3_z	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 624 TIRERWR_3_z (world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR)
 field	Car.TIREV_0_y_98	TIREV_0_y	rushtherock	lane4	y of the tire 0 velocity: the spec spelled it with its offset because the x and z neighbours got plain names; TIREV[4][3] is the arcade MODELDAT tire velocity array, and the static assert in tire_friction_circle.c proves the twelve floats are consecutive
 field	Car.TIREV_1_x_A0	TIREV_1_x	rushtherock	lane4	x of the tire 1 velocity (same twelve consecutive floats, arcade MODELDAT.TIREV)
@@ -646,14 +654,19 @@ field	Car.airdist_76C	airdist	rushtherock	lane5	MODELDAT.airdist[4]: vertical di
 field	Car.airvel_3_608	airvel_3	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 1544 airvel_3 (per-wheel air velocity; MODELDAT.airvel)
 field	Car.brake_3D4	brake	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 980 brake (brake input copied in controls, zeroed by carsetup; MODELDAT.brake)
 field	Car.brake_728	mainin_brake	rushtherock	lane6	brake pedal input (car_pedal_input); MODELDAT.mainin.brake; rec_fields.tsv names Car 1832 mainin_brake; the _728 suffix only avoids the brake member at +0x3D4
+field	Car.data_valid_7DD_	data_valid	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
 field	Car.drone_scale_7EC	drone_scale	rushtherock	lane5	MODELDAT.drone_scale: scale drone velocity by this factor (modeldat.h); ai_drive multiplies the target speed by it, drone_catchup approaches the catch-up scale
+field	Car.dt_634_	dt	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
 field	Car.gear_3F4	gear	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 1012 gear (current gear, -1 reverse, indexes the ratio table in transmission; MODELDAT.gear)
 field	Car.gear_730	mainin_gear	rushtherock	lane6	gear input: car_controls steps it with the gear up/down buttons; MODELDAT.mainin.gear; sits next to mainin_clutch (+0x724) in the same block; tools/refactor/names/rec_fields.tsv names Car 1840 mainin_gear
+field	Car.hide_car_7DF_	hide_car	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
+field	Car.idt_638_	idt	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
 field	Car.in_game_7C8	in_game	rushtherock	lane5	MODELDAT.in_game: drone/player is in the current game (modeldat.h); set_catchup, car_models_quads_create and munge_gLink_data test and clear it
 field	Car.laps_7E8	laps	rushtherock	lane5	MODELDAT.laps: real laps before link stuff (modeldat.h); compared with total_laps by the HUD, the finish checks and the elimination logic
 field	Car.lastRWR_x_238	lastRWR_x	behavior	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 568 lastRWR_x (RWR saved at the start of positions; no arcade field)
 field	Car.lastRWR_z_240	lastRWR_z	behavior	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 576 lastRWR_z (RWR saved at the start of positions; no arcade field)
 field	Car.magvel_3F0	magvel	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 1008 magvel (speed (length of the velocity) read by crash_detect and appearance flags; MODELDAT.magvel)
+field	Car.mph_758_	mph	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
 field	Car.raw_660	respawn_pos_x	behavior	lane3	three consecutive floats (static assert in update_resurrecting_car.c): the respawn position; place_at() stores x, y+3, z; the resurrection slide interpolates toward it
 field	Car.raw_668	respawn_pos_z	behavior	lane3	third float of the respawn position (see Car.raw_660); check_if_finished_resurrecting copies it to init_pos[2]
 field	Car.reckon_UV_20_7B8	reckon_UV_20	rushtherock	lane3	offset suffix only made the name unique; no other Car member has it now; rec_fields_rr.tsv names offset 1976 reckon_UV_20 (RECKON.UV)
@@ -668,7 +681,10 @@ field	Car.slot_7C6	slot	rushtherock	lane5	MODELDAT.slot: index into the link tab
 field	Car.state_3F8	wing_deployed	behavior	lane3	phys_phase_e sets it from flagB while all four wheel gaps exceed 5 and game_mode != 6; stunt_frame adds tick_dt to StuntScore.wing while set; car_visuals_update shows/grows the wing scene node with it
 field	Car.state_6CC	reset_requested	behavior	lane5	set to 1 when the car falls below y = -190 or is forced to reset (race_car_reset_check, sim_step); respawn in elimination mode runs only when it is set and clears it; the base name state would clash with Car.state_3F8
 field	Car.suscomp_1_5D0	suscomp_1	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 1488 suscomp_1 (per-wheel suspension compression, zeroed by carsetup, fed to tire_force_calc; MODELDAT.suscomp)
+field	Car.thumpflag_642_	thumpflag	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
+field	Car.time_fudge_7F4_	time_fudge	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
 field	Car.topscrape_641	topscrape	rushtherock	lane5	MODELDAT.topscrape: set when top scraping across ground (modeldat.h); respawn clears it; the union companion topscrape_641_ (s8) needs its own name from whoever renames the union
+field	Car.topscrape_641_	topscrape_s8	behavior	lane7	the signed view of the topscrape byte (crash_detect.c clears and sets it, car_spark_bottom_update.c reads it); the unsigned view keeps topscrape
 field	Car.tune_type_B	tune_type	behavior	lane3	index into car_tunes[3] (carsetup), the torque_factors / tire_scale / antispin_gain / tune_table columns; the suffix B only made the name unique
 field	Car.unk_3A0	wheel_cell_0	behavior	lane3	four consecutive u32 (static assert): per-wheel collision grid cell handle, set to g_grid_base by init_collision and refreshed by coll_cell_find(cell_of[w],..) per wheel
 field	Car.unk_3A4	wheel_cell_1	behavior	lane3,lane6	[worklist subsystem native; named here so the group stays consistent] wheel 1 of the four per-wheel collision grid cell handles (Car.unk_3A0)
@@ -694,7 +710,12 @@ field	Car.unk_768	wheelHeight_3	behavior	lane3	car_reckon_snapshot: = suscomp_3,
 field	Car.wheelPoly_5A0	wheelPoly	behavior	lane4	collision polygon number under each of the four wheels (indexed through coll_poly_at(); its cnt bits 48 are tested by skids and surface push); the arcade comments and pa_wheel_force.c already call it the wheelPoly hint
 field	Car.wheelbase_5C8	wheelbase	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of Car has it now; rec_fields_rr.tsv names offset 1480 wheelbase (front-rear tire x distance set by carsetup, used by tire_constants; MODELDAT.wheelbase)
 field	CarData.V_A4	V	rushtherock	lane4	update_game_data copies the model's world velocity V_x/V_y/V_z (Car +0x40..) into it; the spark code orients the spark node along it and the camera functions read its y and z components; the arcade CAR_DATA.V is the same copy ("velocity in world coordinates")
+field	CarData.appearance_E8_	appearance	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
 field	CarData.collidable_309	collidable	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of CarData has it now; rec_fields_rr.tsv names offset 777 collidable (copied from the car model collidable; CAR_DATA.collidable)
+field	CarData.collide_count_311_	collide_count	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
+field	CarData.collide_state_310_	collide_state	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
+field	CarData.collide_time_30C_	collide_time	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
+field	CarData.data_valid_EC_	data_valid	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
 field	CarData.dir_14	vel	behavior	lane4	update_game_data copies the model's reckon world vector (reckon_RWA, whose magnitude sim_step takes as magvel) here; the six camera functions take its length as the car speed and its direction as the trailing direction, battle_update adds it to launched projectile velocities, fe10_ptpak scales it as a direction; update_rear_camera.c names it the velocity. The arcade name dr_vel (camera.c uses it for the same magvel and trailing direction) is not used because the spec already has dr_vel_x/y/z at +0x20, which hold the other copy (reckon_RWV)
 field	CarData.distance_100	distance	rushtherock	lane5	CAR_DATA.distance: distance from start of race (modeldat.h); set_catchup ranks cars by it, nat_bridge exports it as race_dist
 field	CarData.dr_tirepos_2_x_8C	dr_tirepos_2_x	rushtherock	lane3	offset suffix only de-duplicated the name; no other member of CarData has it now; rec_fields_rr.tsv names offset 140 dr_tirepos_2_x (tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos)
@@ -703,9 +724,16 @@ field	CarData.dr_tirepos_2_z_94	dr_tirepos_2_z	rushtherock	lane3	offset suffix o
 field	CarData.flags_E8	flags	behavior	lane5	car state bit word (16 hide quad, 8 no shadow, 96 crash effect, 262144..65536 wheel effects, 1048576 stunt assist ...) used by 24 files; established name .flags from the decomp port, offset suffix dropped, unique in CarData
 field	CarData.model_F4	objnum	rushtherock	lane4	scene-node handle of the car's model (scene_node_pose_set((s16)car->model_F4, ...), negative means none), set from the slot's model id in car_model_appearance_set; the arcade CAR_DATA.objnum is the object number of the car's 3D object
 field	CarData.mph_F8	mph_branch	behavior	lane4	the word whose upper halfword is the car speed (mph, read as (s16)(word>>16)>>2 by cam_path_follow, crash_effect, car_wheel_fx_spawn, car_effect_entities_update) and whose lower halfword is the branch member; the s16 mph_F8_ of the same union is the mph
+field	CarData.mph_F8_	mph	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
 field	CarData.nav_target_328	nav_target_x	behavior	lane3	first of three consecutive floats (static assert in ai_drive.c): the look-ahead target point written from the route points in ai_drive; ai_steer_target turns it into a steering target
+field	CarData.pitch_E4_	pitch	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
+field	CarData.pl_3a0	pl_fire_flash	behavior	lane7	battle: set to 6 when a weapon fires, counts down one a frame, indexes flash_alpha[] and quad_battle_alpha[] (battle_main.c, battle_update.c, rf_quad.c)
+field	CarData.pl_3a2	pl_armour_state	behavior	lane7	battle: the armour state 0..3 (1 fading out, 3 flashing, 2 set by the pick-up), battle_main.c, battle_weapons.c, rf_quad.c
+field	CarData.pl_3a3	pl_kills	behavior	lane7	battle: the player kill count: shown by the battle HUD, added to the team kills (race_state.c), the results sort key
+field	CarData.pl_3a4	pl_held_mine_state	behavior	lane7	battle: the held mine 0 none, 1 armed, 2 held (battle_update.c)
 field	CarData.place_EE	place	rushtherock	lane5	CAR_DATA.place: place/position in race (modeldat.h); results flow and the HUD place counter read it
 field	CarData.place_locked_EF	place_locked	rushtherock	lane2	rushtherock MODELDAT place_locked (has the end-of-race place been locked); the HUD hides the items of a car when it is 1 and the race code sets it at the finish
+field	CarData.roll_E0_	roll	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
 field	CarData.scale_374	flame_scale	behavior	lane5	f32[3] written only by car_exhaust_flames_update (rpm and throttle driven flame size around 0.1 / 0.25 / 0.55) and initialised by car_slot_nodes_init: the exhaust flame scale vector, not a general model scale (decomp port called it scale)
 field	CarData.slot_35C	view_slot	behavior	lane4	index into views[] (and the bit 1<<slot of the per-view scene-node show/hide masks) of the viewport that follows this car, -1 when none: set by init_view (car->slot = i) and player_update, tested >= 0 before visual_part_show_set/scene_node_hide in car_draw_cb, battle_hud3, coin and pickup code
 field	CarData.time_4	time	behavior	lane5	update_game_data stores the car clock in it; race.c interpolates the finish time from it and race_car_reset passes it to race_finish_place; ours race/race.h REC_TIME, offset suffix dropped
@@ -713,6 +741,7 @@ field	CarData.unk_0	lasttime	rushtherock	lane3	update_game_data stores m->fastin
 field	CarData.unk_32C	nav_target_y	behavior	lane3	second float of the nav target point (ai_drive.c look-ahead, target[1] = interpolated q.y/p.y)
 field	CarData.unk_330	nav_target_z	behavior	lane3	third float of the nav target point (target[2]); ai_drive steers with atan2(nav_target_z, scaled x)
 field	CarPartSlot.body_10	companion_node_a	neutral	lane1	car_model_build creates it as a child of id_0[0] (second texframe); car_draw_cb shows it only while render_state == 1 and nplayers < 2. Its visual role is not fixed by the code, so the name stays neutral
+field	CarPartSlot.details_1C_	details	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
 field	CarPartSlot.id_0	model_nodes	behavior	lane5	s32[4] of scene node handles: [0] the car model (hidden, posed, recoloured by fe10_carfns2, car_visuals_hide, car_parts_color_set), [1..3] the three exhaust flame nodes (car_exhaust_flames_update); heap_types.spec called it id
 field	CarPartSlot.unk_18	hud_node	behavior	lane5	battle_hud_attach stores the handle of the scene node it creates for the player HUD object (scene_node_create_owned, parent = id_0[0]); battle_hud3 recolours, retextures and poses that node through this field
 field	CarParticlePool.handle_0	explosion_node	behavior	lane4	decision: the lane's explosion_node_0 ends in its own N64 offset (+0), which the placeholder rule reads as a name made unique by appending the offset; the member is the explosion node of the five handles, so no index | the lane's explosion_node_0 ends in its own N64 offset (+0), which the placeholder rule reads as a name made unique by appending the offset; the member is the explosion node of the five handles, so no index
@@ -729,6 +758,7 @@ field	CarTuning.unk_18	rear_traction_mul	behavior	lane4	tire_force_calc multipli
 field	CarTuning.unk_1C	rear_sideforce_cut	behavior	lane4	tire_force_calc: rear sideforce is scaled by rolling_resistance * (1 - this * rear_sideforce_cut_scale)
 field	CarTuning.unk_8	torque_gain	behavior	lane3	enginetorque scales the interpolated engine torque by this and torque_factors[category][tune_type]; a per-tune engine torque gain (no arcade field)
 field	CarTuning.unk_C	trans_ratio_gain	behavior	lane3	transmission and find_best_gear multiply the gear ratio table entry by this: transratio = this * gear_ratios[..]; a per-tune gearing factor
+field	Checkpoint.first_point_24_	first_point	behavior	lane7	the first path point of the checkpoint (first_point_alt holds the rest)
 field	Checkpoint.normal_C	normal	behavior	lane1	gate plane normal: gate_node_cross_find uses its x and z as the side test direction
 field	Checkpoint.pos_0	pos	rushtherock	lane1	gate position (xyz) tested against the route points in gate_node_cross_find and gate_cross_indices_update; rushtherock CheckPoint.pos
 field	Checkpoint.raw_26	first_point_alt	behavior	lane1	native/nat_track_b6.h cp_first_point: path 0 reads first_point_24_, paths 1..3 read raw_26[path - 1]
@@ -736,6 +766,7 @@ field	Checkpoint.raw_2E	second_point_rest	behavior	lane3	the four s16 after seco
 field	EffectNode.unk_14	callback	behavior	lane5	ROM entry word of the unit run for the node every frame: PhysicsObjectList_Update reads it, calls effect_node_run, 0 = none; the writers store the entry of the explosion, flipbook, coin, debris, rotation or animation units (EFFECT_CB_*, info->animation)
 field	FxDescriptor.unk_2	macro_id_high	behavior	lane1	synthFXStart: the macro id handed to synthStartSound is (unk_2 << 16) | ..., so unk_2 is the high half of the macro id
 field	FxDescriptor.unk_4	macro_id_low_defaults	behavior	lane1	synthFXStart: top two bytes are the low and middle bytes of the macro id, the low two bytes the default volume and pan
+field	GhostHeader.cleared_36	cleared	neutral	lane7	the name it had without its offset (a halfword of the ghost header stored big-endian by nat_ghost.h, cleared to 0 by pak_ghost_compress.c)
 field	GhostHeader.raw_35	name_pad	neutral	lane6	byte +0x23 after the 13-byte name: copied through ghost_header_encode/decode only, no game code reads it
 field	GhostHeader.raw_38	cleared_pad	neutral	lane6	two bytes +0x26 after cleared_36: copied through encode/decode only, no game code reads them
 field	ModelRec.raw_3C	red	behavior	lane6	byte of the colour word v3C (big-endian RGBA on the N64: +0x3C red, +0x3D green, +0x3E blue, +0x3F alpha): crash_effect writes the grey level b to +0x3C..+0x3E and alpha 0xFF
@@ -757,12 +788,15 @@ field	ResSlot.unk_8	block_size	behavior	lane6	assigned heap_block_size of the bl
 field	SlotStatus.kind_7	kind	behavior	lane5	slot kind: 6 = battle arena slot (respawn, car_models_quads_create), 0 = no car (set_catchup); decomp port Config.kind, offset suffix dropped, unique in SlotStatus
 field	SlotStatus.selection_5	start_place	behavior	lane4	the grid place of the slot: sequential or random unused numbers assigned per slot by race_slot_configs_assign (mode 3 reuses the finished order), copied into the car record's place at race_init/munge_gLink_data and into the model's starting camera index in race_car_reset
 field	StuntScore.cnt_20	cnt	behavior	lane6	count of each trick code (10) in the current run; prevcnt and hist are the previous and the accumulated counts; the _20 suffix only disambiguates
+field	StuntTrick.endo_start_44_	endo_start	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
 field	StuntTrick.flags_0	flags	behavior	lane5	trick state bit word read and written by every stunt detector (TRICK_ACTIVE, detector bits 16/32/64/128); established name Ply.flags of the decomp port, offset suffix dropped; unique in StuntTrick (the u32 union alias flags_0_ needs its own name from whoever renames the union)
 field	StuntTrick.unk_10	flip_acc_x	behavior	lane5	stunt_detect_flip: accumulated x angular rate of the flip detector (flip_acc_y / flip_acc_z are its siblings); the x total decides the flip award (types 0/1)
 field	StuntTrick.unk_24	spin_acc_z	behavior	lane5	stunt_detect_spin: accumulated z angular rate, off-axis check against stunt_spin.off_axis_limit; spin_acc_x and spin_acc_y are the siblings
 field	StuntTrick.unk_4	roll_acc_x	behavior	lane5	stunt_detect_roll: accumulated x angular rate, off-axis limit check (stunt_roll.off_axis_limit_x)
 field	StuntTrick.unk_8	roll_acc_y	behavior	lane5	stunt_detect_roll: accumulated y angular rate, off-axis limit check (stunt_roll.off_axis_limit_y)
 field	StuntTrick.unk_C	roll_acc_z	behavior	lane5	stunt_detect_roll: accumulated z angular rate; the z total is tested against the roll window and its sign picks right roll (type 3) or left roll (type 2)
+field	StuntTrick.wheelie_end_50_	wheelie_end	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
+field	StuntTrick.wheelie_start_4C_	wheelie_start	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
 field	View.pos_24	eye	behavior	lane4	the view's camera position: setcamview starts it as the car position (+0.25 up) and every camera mode then overwrites it with the smoothed point (eye_from_smoothed); render_view, scene_mtx_*, view_fog_update and view_screen_point_unproject read it as the camera position; setcamview.c's own header calls it the eye
 field	View.rot_0	orientation	behavior	lane2	setcamview comment: the eye is pos_24, the orientation rot_0; filled from the camera right/up/forward or an effect matrix and used to rotate points into the view (title_pos_calc, mat3_scale)
 field	View.rot_30	mirror_rot	behavior	lane5	view_records_update copies rot_0 and negates elements 1, 2, 3, 6, next to mirror_x/y/z (copy of pos_24); countdown numbers and rf_quad transform quad corners with it; the suffix-free base rot would clash with rot_0 in View
@@ -810,11 +844,29 @@ field	cmd_t.unk_4	word1	alias	lane1	second word of a SoundMacro command (wait ti
 field	cp_hdr_t.unk_0	start_time	rushtherock	lane1	gate_table_load sets 90, road_data_load / gate_path_lengths_compute then set first section timer_a + 10 plus a share of the timer_b sum: the time allowance given at the race start; rushtherock Init_Track_Data.start_time ("amount to give at start of race"). No reader beyond nat_bridge_track_id in this tree
 field	elimination_timer_t.unk_0	elapsed	behavior	lane5	race_all_finished_check: starts at tick_dt when a human finished the last lap in elimination mode, then accumulates tick_dt; the race ends when it passes 4.0 seconds; cleared when the race over flag is set
 field	fc_edges_t.unk_0	corner	behavior	lane3	edge_corner(k) = fc_edges[k]: the corner index of box edge k in pa_face_contact
+field	fe_ovl_players_block_t.rows_vj_z_38_	rows_vj_z	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
 field	gViewportOffsetXExtra_t.unk_0	word0	neutral	lane6	first word of an 8-byte slot of the VI/viewport table: TV rows hold two packed s16 (x and y overflow), slot 3 holds the pending-swap counter in its high half, slot 5 an overlay ROM address; one meaning does not cover all slots, so a neutral word name
 field	gViewportOffsetXExtra_t.unk_4	word1	neutral	lane6	second word of the slot: TV rows hold two packed s16 (x and y scale), slot 3 the VI mode buffer in force, slot 5 an overlay ROM address; neutral word name
 field	gViewportOffsetXExtra_t.unk_6	word1_low	neutral	lane6	low halfword view of word1 (the y scale of a TV row), read by update_viewport as gViewportScaleY base
 field	g_segs_t.unk_0	table_addr	behavior	lane4	N64 address of the road segment table, stored by road_tables_init (road + 16) and read by fPathInterp, trk_road_tube, world_raycast, coll_native to gather the segments
 field	grid_ofs_t.unk_0	x	behavior	lane5	respawn.c grid_row returns a pointer to it as the 3-float grid offset row (x, y, z copied to grid_pos_x/y/z); the element is 12 bytes, only the first float is a named member
+field	heap_80097798_12864.str_25c	_pad_0x25C	neutral	lane7	no code reads or writes it: padding for the bytes at +0x25C
+field	heap_80097798_12864.str_2ac	_pad_0x2AC	neutral	lane7	no code reads or writes it: padding for the bytes at +0x2AC
+field	heap_80097798_12864.str_35c	_pad_0x35C	neutral	lane7	no code reads or writes it: padding for the bytes at +0x35C
+field	heap_80097798_12864.str_3a8	_pad_0x3A8	neutral	lane7	no code reads or writes it: padding for the bytes at +0x3A8
+field	heap_80097798_12864.str_3ac	_pad_0x3AC	neutral	lane7	no code reads or writes it: padding for the bytes at +0x3AC
+field	heap_80097798_12864.str_3b0	_pad_0x3B0	neutral	lane7	no code reads or writes it: padding for the bytes at +0x3B0
+field	heap_80097798_12864.str_cc	_pad_0xCC	neutral	lane7	no code reads or writes it: padding for the bytes at +0xCC
+field	heap_80097798_12864.str_d0	_pad_0xD0	neutral	lane7	no code reads or writes it: padding for the bytes at +0xD0
+field	heap_80097798_12864.str_d8	_pad_0xD8	neutral	lane7	no code reads or writes it: padding for the bytes at +0xD8
+field	heap_80097798_12864.str_fc	_pad_0xFC	neutral	lane7	no code reads or writes it: padding for the bytes at +0xFC
+field	heap_80097798_12864.str_idx_2a	_pad_0x2A	neutral	lane7	no code reads or writes it: padding for the bytes at +0x2A
+field	heap_80097798_12864.str_idx_2c	_pad_0x2C	neutral	lane7	no code reads or writes it: padding for the bytes at +0x2C
+field	heap_80097798_12864.str_idx_4a	_pad_0x4A	neutral	lane7	no code reads or writes it: padding for the bytes at +0x4A
+field	heap_80097798_12864.str_idx_4e	_pad_0x4E	neutral	lane7	no code reads or writes it: padding for the bytes at +0x4E
+field	heap_80097798_12864.str_idx_5a	_pad_0x5A	neutral	lane7	no code reads or writes it: padding for the bytes at +0x5A
+field	heap_80097798_12864.str_idx_6c	_pad_0x6C	neutral	lane7	no code reads or writes it: padding for the bytes at +0x6C
+field	heap_80097798_12864.str_idx_6e	_pad_0x6E	neutral	lane7	no code reads or writes it: padding for the bytes at +0x6E
 field	heap_800992AC_5440.unk_14	mode_u32	behavior	lane1	union view of mode (+0x14): snd_play stores node->mode = 0, voice_play_3d stores 1; sound_cmd_thread find_match compares it as an unsigned duplicate key; same bytes as mode so the unsigned view keeps its name
 field	heap_800992AC_5440.unk_18_s8	paused_s8	behavior	lane1	signed view of the byte at +0x18 (paused_u8): sound_emitters_spatialize skips a node while it is nonzero, op_resume_all reads it as the paused flag
 field	heap_800992AC_5440.unk_18_u8	paused_u8	behavior	lane1	+0x18: op_pause_all sets 1 on every node of the playing and wait lists, op_resume_all and the node setup (snd_play, snd_start_cmd, voice_play_3d) store 0
@@ -825,6 +877,21 @@ field	heap_800C84FC_2816.x_1c	gain_near	behavior	lane1	extra, not in the worklis
 field	heap_800C84FC_2816.x_c	x	behavior	lane1	extra, not in the worklist: position x next to y_10; renamed with it so the three coordinates stay x, y, z
 field	heap_800C84FC_2816.y_10	y	behavior	lane1	position y of the emitter (x_c, y_10, z): voice_play_3d stores pos[1] here, sound_emitters_spatialize subtracts the listener y from it
 field	heap_800C84FC_2816.y_20	gain_far	behavior	lane1	sound_emitters_spatialize: gain = x_1c - (x_1c - y_20) * distance / volume, so y_20 is the gain at the range limit; voice_play_3d clamps its y argument into 0..1 here
+field	heap_800CA3B4_200576.alpha_3bc	_pad_0x3BF	neutral	lane7	no code reads or writes it: padding for the bytes at +0x3BF
+field	heap_800CA3B4_200576.alpha_3c	_pad_0x3F	neutral	lane7	no code reads or writes it: padding for the bytes at +0x3F
+field	heap_800CA3B4_200576.scene_handle_1c4	_pad_0x1C4	neutral	lane7	no code reads or writes it: padding for the bytes at +0x1C4
+field	heap_800CA3B4_200576.scene_handle_3c4	_pad_0x3C4	neutral	lane7	no code reads or writes it: padding for the bytes at +0x3C4
+field	heap_800CA3B4_200576.scene_handle_4c4	_pad_0x4C4	neutral	lane7	no code reads or writes it: padding for the bytes at +0x4C4
+field	heap_800CA3B4_200576.scene_node_id_1c6	_pad_0x1C6	neutral	lane7	no code reads or writes it: padding for the bytes at +0x1C6
+field	heap_800CA3B4_200576.scene_node_id_3c6	_pad_0x3C6	neutral	lane7	no code reads or writes it: padding for the bytes at +0x3C6
+field	heap_800CA3B4_200576.scene_node_id_4c6	_pad_0x4C6	neutral	lane7	no code reads or writes it: padding for the bytes at +0x4C6
+field	heap_800CA3B4_200576.scene_node_id_9c6	_pad_0x9C6	neutral	lane7	no code reads or writes it: padding for the bytes at +0x9C6
+field	heap_800CA3B4_200576.scene_node_id_a06	_pad_0xA06	neutral	lane7	no code reads or writes it: padding for the bytes at +0xA06
+field	heap_800CA3B4_200576.scene_node_id_a86	_pad_0xA86	neutral	lane7	no code reads or writes it: padding for the bytes at +0xA86
+field	heap_800CA3B4_200576.scene_node_id_ac6	_pad_0xAC6	neutral	lane7	no code reads or writes it: padding for the bytes at +0xAC6
+field	heap_800CA3B4_200576.scene_node_id_b06	_pad_0xB06	neutral	lane7	no code reads or writes it: padding for the bytes at +0xB06
+field	heap_800CA3B4_200576.scene_node_id_b86	_pad_0xB86	neutral	lane7	no code reads or writes it: padding for the bytes at +0xB86
+field	heap_800CA3B4_200576.turn_angle_c	_pad_0xC	neutral	lane7	no code reads or writes it: padding for the bytes at +0xC
 field	input_buffer_t.unk_1A	s0	behavior	lane2	ui_frame_draw: source width = unk_1E - unk_1A + 1 and height = t1 - t0 + 1; the left edge of the texture window (pairs with t0 and t1; unk_1E is the right edge, s1)
 field	input_buffer_t.unk_1E	s1	behavior	lane6	right end of the horizontal crop (set to w - 1 by default, source width = unk_1E - unk_1A + 1 in ui_frame_draw); pairs with t0/t1 vertically, so unk_1A pairs as s0
 field	lang_t.unk_0_0	language	rushtherock	lane2	the byte is 1..n and every user subtracts 1 to index the language resources (pp_MBOX_FindTexture_Err, res_record_find_by_name); fe10_carfns1 calls it LANGUAGE; rushtherock globals.h has S8 language
@@ -854,6 +921,8 @@ field	sfx_enable_t.unk_0	enabled	behavior	lane1	the flag read before every sound
 field	steer_k_t.unk_0	deadzone_low	behavior	lane6	lower stick limit of the dead zone: x below it is shifted by deadzone_low_shift, above deadzone_high shifted down, between is 0
 field	stickb_t.raw_x_0	x	behavior	lane6	raw stick x byte of the pad (state->sx), compared with the d-pad thresholds -56/57 and the calibration
 field	stickb_t.raw_y	y	behavior	lane6	raw stick y byte of the pad (state->sy)
+field	synth_voices_t.pitch_accum_40_	pitch_accum	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
+field	synth_voices_t.pitch_step_reload_48_	pitch_step_reload	neutral	lane7	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)
 field	texframes_t.tex_id_0	res_id	behavior	lane3	table of resource record ids found by name (venue_ids_init_and_spawn) and the model ids of car_model_build / scene_node_create_owned; texframes[k].tex_id_0 is one halfword
 field	track_801527A4_t.unk_0_2A44	frame_callback_0	behavior	lane6	slot 0 of the ten-slot per-frame callback table (slots 1..9 are in the block unk_801551EC); holds a callback address, 0 when free
 field	track_res_slots_t.id_0	world_hdr_slot	behavior	lane5	race_load_venue: resource slot id from vt_req(venue + 0x65) guarded by venue_load.world_hdr_requested; released by track_data_release
@@ -919,11 +988,3 @@ field	unk_80156CE0_t.unk_8	radar_on	behavior	lane2	copy of options.radar_on set 
 field	unk_80156CE0_t.unk_C	frame_buffer_0	behavior	lane6	second heap buffer of FRAME_BUFFER_BYTES, aligned to 64 and stored as taskrec[0].next_framebuffer (frame_buffer_1 is the buffer of task 1)
 field	video_options_t.adjust_on_1B8	countdown_box_on	behavior	lane4	on-flag of the adjust view's countdown box (box 0): set while the retrace deadline is pending, cleared by video_options_screen when pp_viDeadlinePassed turns it into the confirm box
 field	video_options_t.adjust_on_1BB	confirm_box_on_flags	behavior	lane4	two bytes at +0x1BB and +0x1BC; only element [1] is used, the on-flag of the confirm box (set when the countdown deadline passes, cleared on a button); element [0] has no access
-field	Car.TIRERWR_0_y_248	TIRERWR_0_y	code	fix1-G7	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
-field	Car.TIRERWR_1_x_250	TIRERWR_1_x	code	fix1-G7	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
-field	Car.TIRERWR_1_z_258	TIRERWR_1_z	code	fix1-G7	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
-field	Car.TIRERWR_2_y_260	TIRERWR_2_y	code	fix1-G7	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
-field	Car.TIRERWR_3_x_268	TIRERWR_3_x	code	fix1-G7	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
-field	Car.BODYRWR_0_y_278	BODYRWR_0_y	code	fix1-G7	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
-field	Car.BODYRWR_1_x_280	BODYRWR_1_x	code	fix1-G7	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
-field	Car.BODYRWR_1_z_288	BODYRWR_1_z	code	fix1-G7	one of the float runs the code indexes (tirerwr[i * 3 + k], bodyrwr[i * 3 + k]): the run needs every element typed, a pad would hold host-order bytes
