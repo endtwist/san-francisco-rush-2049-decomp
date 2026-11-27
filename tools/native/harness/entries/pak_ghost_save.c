@@ -4,7 +4,7 @@
  * The case keeps the head of the pending ghost list as a plain word of the image: the first slot is made an object (the entries' handles are heap objects); the slot argument is the record at its address.
  * (The registry thunk the production file carried until the bridges of game/save went; it is harness code.)
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "native/nat_buf.h"
 
 s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);

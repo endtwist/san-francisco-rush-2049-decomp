@@ -9,7 +9,7 @@ function whose native parameters are not the registry arguments of the original 
 
 dc.py puts the file into the glue unit, after the #include lines of the function's own source file and dc_thunk.h (the helpers of the generated entries:
 dc_want / dc_commit / dc_get / dc_end, dc_arg_struct, dc_ret_ptr), and uses its entry instead of generating one. The marshalling is the file's own:
-nat_ptr, nat_obj_at, nt_rd* / nt_wr* of native/nat_thunk.h, the profile views of native/nat_profile_view.h. Helpers of the harness directory an entry can include:
+nat_ptr, nat_obj_at, nt_rd* / nt_wr* of nat_thunk.h (this directory), the profile views of native/nat_profile_view.h. Helpers of the harness directory an entry can include:
 dc_tex_banks.h (the texture banks of the loaded resources, as data or as pointer-only entries), dc_tex_anim.h (palette banks and the names of the track's
 texture animation rows), dc_thunk_array.h (arrays of records the loaders own, decoded from the image words and written back), dc_vi_modes.h (the two VI
 mode buffers of the viewport).

@@ -5,7 +5,7 @@
  * argument is the address of the record in the image: the entry reads the two halfwords the game reads at that address, hands a local record over and
  * writes the halfwords back.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 
 struct FlagRecord { u16 first; u16 flags; };
 

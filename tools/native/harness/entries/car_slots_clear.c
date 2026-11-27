@@ -3,7 +3,7 @@
  *
  * The argument is the address of a car record; the native function takes the car's index.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "../tools/native/harness/entries/car_address.h"   /* from the game include root: the entry is pasted into a generated unit */
 
 void car_slots_clear(s32 car);

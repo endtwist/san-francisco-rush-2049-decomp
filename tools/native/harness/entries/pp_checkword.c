@@ -5,7 +5,7 @@
  * strings are given as byte buffers that cover the characters the recording touched with a few bytes to spare, registered in the address map so that those
  * pointers map back to their N64 addresses. The bytes the function changed are written back through the address accessors.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 
 s32 pp_checkword(const u8 *op, u8 *wp);
 

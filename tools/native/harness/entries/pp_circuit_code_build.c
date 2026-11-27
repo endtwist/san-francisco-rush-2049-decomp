@@ -7,7 +7,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/profile_types.h"
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "rom_calls.h"
 #include "modes/modes.h"
 

@@ -6,6 +6,7 @@
  * buffer (nat_gfx.h, NAT_GFX_SPAN is the span a harness copies for one call), then writes each command word to the display list at the address the
  * write pointer word held, and the advanced pointer back into the caller's cell.
  */
+#include "../tools/native/harness/nat_thunk.h"
 void tex_tlut_load(GfxCmd **gfxp, const NlPalette *palette);
 
 static PPRet dc_thunk_tex_tlut_load(const PPArg *a)

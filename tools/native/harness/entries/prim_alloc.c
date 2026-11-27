@@ -5,7 +5,7 @@
  * maps the index back to the address. The positions (at most four vertices of three floats) and the colour word are read through the address
  * accessors into locals.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "poly_native.h"
 
 s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);

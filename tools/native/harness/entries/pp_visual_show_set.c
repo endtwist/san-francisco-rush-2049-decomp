@@ -3,7 +3,7 @@
  *
  * The second argument is the address of a visual record; the function reads the halfword at +6 of it, the node handle.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 
 s32 pp_visual_show_set(s32 flag, const s16 *object);
 

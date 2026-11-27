@@ -8,7 +8,7 @@
  */
 #ifndef DC_VI_MODES_H
 #define DC_VI_MODES_H
-#include "native/nat_thunk.h"
+#include "nat_thunk.h"
 #include "boot/boot_vi.h"
 
 #define DC_VI_CUSTOM 0x8002EC00u

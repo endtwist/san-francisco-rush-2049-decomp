@@ -14,7 +14,6 @@
 #include "native/nat.h"
 #include "native/ptr_placeholders.h"
 #include "native/loaders/nl_objs.h"
-#include "native/nat_thunk.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
 

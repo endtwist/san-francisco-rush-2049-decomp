@@ -53,7 +53,7 @@ static EffectObj *skid_mark_alloc(const u8 rgba[4])
             }
         }
         s = fars;
-        poly_record_free((s32)(s->handle - poly_records));
+        poly_record_free(poly_record_index(s->handle));
         nat_pool_node_remove((NatPool *)&skid_pool, s);
         s = (EffectObj *)nat_pool_alloc((NatPool *)&skid_pool);
     }
@@ -89,5 +89,5 @@ void skid_segment_start(SkidMark *ns, s16 slot, u32 tire, const u8 rgba[4])
     ns->quad[3] = ns->left[0];
     ns->quad[4] = ns->left[1];
     ns->quad[5] = ns->left[2];
-    poly_record_set((s32)(s->handle - poly_records), 4, (const Vec3 *)ns->quad, 0, NULL, 0, 0);
+    poly_record_set(poly_record_index(s->handle), 4, (const Vec3 *)ns->quad, 0, NULL, 0, 0);
 }

@@ -5,6 +5,7 @@
  * caller's frame or of the image (3 floats per vertex, read through the address accessors into a local array), the colour one word. The texture banks
  * the record's parameter names are loader arrays the state import leaves as tokens: they are decoded from the words of the case first.
  */
+#include "../tools/native/harness/nat_thunk.h"
 #include "dc_tex_banks.h"
 
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);
@@ -12,7 +13,7 @@ void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter
 static PPRet dc_thunk_poly_record_set(const PPArg *a)
 {
     PPRet r;
-    s32 record = poly_record_of(a[0].v.i);
+    s32 record = poly_record_index((const PolyRecord *)nat_map_host(a[0].v.i));   /* the record at the recorded address (a root of the pool) */
     s32 count = (s32)a[1].v.i != 0 ? (s32)a[1].v.i : POLY_RECORD(record).count;
     Vec3 positions[16];
     u32 color = 0;

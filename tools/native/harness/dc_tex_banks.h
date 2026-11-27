@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "native/nat_thunk.h"
+#include "nat_thunk.h"
 #include "native/loaders/nl_objs.h"
 
 #define DC_TEXTURE_ENTRY_N64 0x24u

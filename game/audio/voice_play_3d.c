@@ -16,7 +16,6 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "native/nat_thunk.h"
 #include "native/nat_sndnode.h"
 #include <string.h>
 

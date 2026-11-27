@@ -9,7 +9,7 @@
  * ROM: 0x800B37E8 (468 bytes)
  */
 #include "native/types.h"
-#include "native/nat_thunk.h"
+#include "native/nat.h"
 
 Blit *pp_NewBlit(const u8 *name, s32 x, s32 y);
 void pp_UpdateBlit(Blit *spr);

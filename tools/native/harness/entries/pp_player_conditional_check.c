@@ -4,7 +4,7 @@
  * The native function takes the layer as a SndLayerRef (references to the five members of the model: handle and four values). The registry argument is the
  * address of the layer's five words: the entry reads them into locals, hands the references to the locals over and writes the locals back.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "audio/snd_layer.h"
 
 void pp_player_conditional_check(SndLayerRef layer, s32 arg1);

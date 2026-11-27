@@ -6,7 +6,7 @@
  * (game/frontend/pak_error_box.c) on the two flag bytes and a function pointer.
  */
 #include "runtime/pp_registry.h"
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "save/pak_note_cb.h"
 
 #define PAK_IS_DISABLED_ROM 0x8008A6A4u   /* ROM: pak_is_disabled */

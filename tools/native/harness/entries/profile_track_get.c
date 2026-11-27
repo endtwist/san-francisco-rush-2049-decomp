@@ -4,7 +4,7 @@
  * The native function takes the profile chain (ProfileOwner) that the original read from the state through the profile handle it was given: the entry
  * builds the chain from the handle by reading the image (dc_profile_view.h) and passes it with the mode.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "dc_profile_view.h"
 
 u8 profile_track_get(const ProfileOwner *a0, s32 mode);

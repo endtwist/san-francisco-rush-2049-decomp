@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include "dc_vtx_origin.h"
 
 #define SCRATCH_BASE RDRAM_MAX
 #define SCRATCH_SIZE 0x40000u

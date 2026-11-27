@@ -5,7 +5,7 @@
  * address accessors into local arrays (words as the game reads them, whatever width the model's members have over the buffer), the function runs on
  * the arrays and the output words it changed are written back through the accessors.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 
 void mtx_rot_to_fixed(const f32 *matrix, u32 *fixed);
 

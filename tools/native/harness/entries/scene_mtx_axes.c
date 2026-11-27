@@ -5,7 +5,7 @@
  * function a local copy of the 16 output words and writes back the words the function changed through the address accessors, so that the output words
  * hold the numbers the game computed whatever width the model's members have over the matrix buffer.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 
 s32 scene_mtx_axes(s32 view, const f32 (*axes)[4], const f32 *pos, u32 *out, f32 w, s32 absolute);
 

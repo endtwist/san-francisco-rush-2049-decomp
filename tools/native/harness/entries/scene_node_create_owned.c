@@ -4,7 +4,7 @@
  * A node made with column -1 holds the fixed identity transform c_identity, a root of the model at the address of the ROM's identity matrix, so the
  * node's object word exports as the address the original stored.
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
 

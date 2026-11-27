@@ -4,7 +4,7 @@
  * The handle argument is a pak note handle: the record at that address (nat_obj_at).
  * (The registry thunk the production file carried until the bridges of game/save went; it is harness code.)
  */
-#include "native/nat_thunk.h"
+#include "../tools/native/harness/nat_thunk.h"
 #include "native/nat_buf.h"
 
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);
