@@ -297,7 +297,8 @@ static void sess_autopilot(int p)
  * on show, pos +0x38, kind +0x50, the pickups 350..360). MODE 1: armed, steer at the nearest other active player and fire (Z, 3 fields on, 3 off);
  * unarmed, drive to the nearest pickup on show. MODE 2: drive to (X, Z); MODE 3: reverse to (X, Z); within 12 units of it, fire. MODE 4: adds
  * (X, Z) to the player's waypoints (16 at most) and drives them in turn: the race autopilot (`auto P -1 10`) until within 200 units of the
- * waypoint, then straight at it; within 15 units it takes the next one, and after the last the race autopilot only. MODE 0: off. The steering is the race autopilot's (gain -1); stuck
+ * waypoint, then straight at it; within 15 units it takes the next one, and after the last the race autopilot only. MODE 0: off. Reverse is C-left
+ * (0x0200 in the pad word: the reverse slot of references/input-and-controls.md); B is the brake. The steering is the race autopilot's (gain -1); stuck
  * for 45 fields (moved under 4 units in 16 fields), it backs off for 50 fields, as the race autopilot does. */
 static int g_shunt[4]; static float g_shx[4], g_shz[4];
 static float g_shq[4][16][2]; static int g_shqn[4], g_shqi[4];   /* MODE 4: the waypoints, their count, the one driven to */
@@ -354,9 +355,8 @@ static void sess_hunt(int p)
     if (st < -80) st = -80;
     u32 z_btn = (fire && (tick[p]++ % 6) < 3) ? 0x0020u : 0;
     if (rev[p]) { rev[p]--; back = !back; }
-    if (back) g_spad[p] = 0x0040u | z_btn | ((u32)((-st) & 0xFF) << 16);
+    if (back) g_spad[p] = 0x0200u | z_btn | ((u32)((-st) & 0xFF) << 16);
     else g_spad[p] = 0x0080u | z_btn | ((u32)(st & 0xFF) << 16);
-    if (rev[p] > 150) g_spad[p] = z_btn;   /* backing off: the first 30 fields nothing held (B held while moving is the brake: reverse takes a press at a standstill) */
     if (getenv("HUNT_TRACE") && (boot_os_field() % 120) == 0)
         fprintf(stderr, "HUNT p=%d field=%u mode=%d x=%.0f z=%.0f to=%.0f,%.0f fire=%d stuck=%d rev=%d pad=%08X\n", p, boot_os_field(), mode, x, z, x + tx, z + tz, fire, stuck[p], rev[p], g_spad[p]);
 }

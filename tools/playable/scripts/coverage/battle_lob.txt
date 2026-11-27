@@ -1,8 +1,11 @@
 # fields 9000
-# coverage session (lane w5-nocases2): 2P BATTLE on BATTLE 1 (_battle2p_go.inc): player 1 reverses from the start to the lob pickup at (-651, -510)
-# (`hunt 0 3 X Z`) and fires the lob there (voice_play_3d_checked: the lob's bounce sounds); player 2 stays put.
+# coverage session (lane w5-nocases2): 2P BATTLE on BATTLE 1 (_battle2p_go.inc): player 1 drives from the start to the lob pickup at (-651, -510)
+# (`hunt 0 2 X Z`), collects the lob (weapon 2) and then fires it at player 2 (`hunt 0 1`): the lobs that meet a wall bounce
+# (voice_play_3d_checked: the bounce sound). Player 2 stays put.
 @include _battle2p_go.inc
 phase battle
-hunt 0 3 -651 -510
-wait 6000
+hunt 0 2 -651 -510
+wait 2500
+hunt 0 1
+wait 5000
 hunt 0 0
