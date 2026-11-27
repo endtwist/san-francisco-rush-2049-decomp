@@ -357,6 +357,10 @@ u32 nat_map_n64(const void *p)
         u32 a = g_hook[i](p);
         if (a != 0xFFFFFFFFu) return a;
     }
+    /* a record over a heap payload that is no longer the active view of its bytes (nat_heap_view made a view of another type over them: the level
+     * objects' ctrl words name 24-byte motion records that import as 72-byte AnimCtl views, each deactivating its neighbours): the original's address
+     * of the bytes it names */
+    if (nat_heap_is_place(p)) return heap_payload_origin(p);
     if (g_peek) {
         if (nat_ser_live) return nat_ser_live->alias_peek(p);
         nat_ser_peek_misses++;
@@ -541,6 +545,40 @@ static void *root_elem_at(s32 sid, u32 phys)
     }
     return NULL;
 }
+/* a record of type `sid` embedded in an element of a root array at `phys` (the generated struct flattens it: MenuRow.xf is the members xf.m, xf.pos_x, ..):
+ * the host bytes of the element's members, when every member of `sid` is a member of the element at the same N64 and native distance from the record's start
+ * (a scene node's object pointer names the row's transform: the row's own bytes, no object of its own over them), or NULL */
+static void *root_embedded_at(s32 sid, u32 phys)
+{
+    const NatStruct *t = &nat_structs[sid];
+    unsigned lo = 0, hi = nat_nroots;
+    if (t->nmem == 0) return NULL;
+    while (lo < hi) {
+        unsigned mid = (lo + hi) / 2;
+        if (PHYS(nat_roots[mid].n64_base) <= phys) lo = mid + 1; else hi = mid;
+    }
+    for (unsigned i = lo; i-- > 0;) {
+        const NatRoot *r = &nat_roots[i];
+        u32 base = PHYS(r->n64_base);
+        if (base + 0x100000u < phys) break;
+        if (r->sid < 0 || r->sid == sid || !r->n64_stride || phys < base || (phys - base) / r->n64_stride >= nat_roots_count_in_ram[i]) continue;
+        u32 e = (phys - base) / r->n64_stride, off = (phys - base) % r->n64_stride;
+        const NatStruct *s = &nat_structs[r->sid];
+        const NatMember *tm = &nat_members[t->first];
+        s64 shift = -1;
+        u32 k;
+        for (k = 0; k < t->nmem; k++, tm++) {
+            const NatMember *sm = NULL;
+            for (u32 j = 0; j < s->nmem; j++)
+                if (nat_members[s->first + j].n64_off == off + tm->n64_off) { sm = &nat_members[s->first + j]; break; }
+            if (!sm || sm->kind != tm->kind || sm->width != tm->width || sm->count != tm->count || sm->native_off < tm->native_off) break;
+            if (shift < 0) shift = (s64)(sm->native_off - tm->native_off);
+            else if ((s64)(sm->native_off - tm->native_off) != shift) break;
+        }
+        if (k == t->nmem && shift >= 0) return (char *)r->ptr + (size_t)e * r->native_stride + (size_t)shift;
+    }
+    return NULL;
+}
 /* The level object pool (level_objects) holds one record type in the original; the venue code names its records as Target and the
  * path-animation code as AnimObj. The three native structs have one layout (types.h), so a Target or AnimObj at the address of a pool
  * element is that element of the root, not an object of its own. The record type whose root array holds a record of type `sid`. */
@@ -591,6 +629,7 @@ static int array_block_at(u32 phys, u32 stride, u32 *base, u32 *count)
         const u8 *h = nat_ser_snap + a - 32u;
         if (be32(h) == NAT_HEAP_MAGIC_WORD) {
             u32 size = be32(h + 12);
+            if (h[20] == 0 && k * stride < size) return -1;     /* a free block (BH_USED clear) holds the record: the pointer is stale (its records were freed), no record array of it */
             if (k * stride >= size || size / stride < 2u) return 0;
             *base = a; *count = size / stride;
             return 1;
@@ -608,7 +647,14 @@ static void *heap_view_at(s32 sid, u32 phys)
 
     if (!nat_ser_snap || sid == NAT_SID_Block || sid == NAT_SID_Heap || obj_find(phys) != NULL || (a = arena_of_n64(phys)) == NULL || a->owner == NULL) return NULL;   /* a header is the heap's Block / Heap record, never a view */
     place = a->bytes + (phys - PHYS(a->n64));
-    return nat_heap_is_place(place) ? nat_heap_view(sid, place, 0) : NULL;
+    if (!nat_heap_is_place(place)) return NULL;
+    {   /* the view holds the bytes up to the next object (the next block's header): a block smaller than the record type (the 4 MB game's 32-byte ghost
+         * slot table of a 160-byte GhostSlotTable) must not take the header after it, whose Block record the claim would end */
+        u32 lo = 0, hi = nat_ser_nobj, size = nat_structs[sid].n64_size;
+        while (lo < hi) { u32 mid = (lo + hi) / 2; if (PHYS(nat_ser_obj[mid].n64) <= phys) lo = mid + 1; else hi = mid; }
+        if (lo < nat_ser_nobj && PHYS(nat_ser_obj[lo].n64) - phys < size) return nat_heap_record_reuse(sid, place, PHYS(nat_ser_obj[lo].n64) - phys);
+    }
+    return nat_heap_view(sid, place, 0);
 }
 
 /* The records of an array type in a heap block whose header the case does not hold (array_block_at reads it): the array starts at the record the pointer
@@ -675,6 +721,12 @@ static int heap_array_from(u32 phys, u32 stride, s32 sid, u32 *base, u32 *count)
                                                           * not the request nodes after it) */
     return *count >= 2u;
 }
+/* the record array a typed pointer into a heap block names: the block's records (its header in the case), else the run heap_array_from guesses; none in a free block */
+static int array_of_block(u32 phys, u32 stride, s32 sid, u32 *base, u32 *count)
+{
+    int r = array_block_at(phys, stride, base, count);
+    return r > 0 || (r == 0 && heap_array_from(phys, stride, sid, base, count));
+}
 
 /* `count` records of an array type at n64 (`stride` N64 bytes apart) when no object stands there yet: the records of the heap block they lie in, as the
  * allocating caller made them (nat_heap_alloc_records); the caller knows the count (heap_array_from bounds the records only by the next object: an array
@@ -739,7 +791,7 @@ void *nat_ser_import_ptr_typed(u32 v, s32 target)
             u32 k = obj_elem(o, phys);
             if (k != ~0u && obj_elem_phys(o, k) == phys) return obj_elem_host(o, k);
         }
-        if (!o && stride && nat_ser_snap && (array_block_at(phys, stride, &base, &count) || heap_array_from(phys, stride, target, &base, &count)) && !obj_find(base) && !obj_find(base + count * stride - 1)) {
+        if (!o && stride && nat_ser_snap && array_of_block(phys, stride, target, &base, &count) && !obj_find(base) && !obj_find(base + count * stride - 1)) {
             int fresh;
             u8 *h = obj_create_n(target, 0x80000000u | base, count, stride, &fresh);
             const NatObj *a = obj_find(base);
@@ -751,6 +803,10 @@ void *nat_ser_import_ptr_typed(u32 v, s32 target)
                     nat_heap_adopt_record((Heap *)ar->owner, base - PHYS(ar->n64), target, a->count, stride, h);
                 return h + (size_t)k * nat_structs[target].native_size;
             }
+        }
+        if (!o) {   /* a record of this type that a global block holds as its members (a menu row's transform; the overlay's globals lie in a heap block, whose view would be a copy) */
+            void *in = root_embedded_at(target, phys);
+            if (in) return in;
         }
         {
             void *view = o == NULL ? heap_view_at(target, phys) : NULL;   /* a record over a heap payload: the heap's view */

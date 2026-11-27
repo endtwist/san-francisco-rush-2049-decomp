@@ -10,6 +10,7 @@
 #include "boot/boot.h"
 
 int dc_case_exit_word(u32 n64, u32 *val);       /* dc_main.c */
+int dc_si_answer(u8 *block);                    /* dc_main.c: the recorded block of this PIF read (an SI answer event), 0: none */
 
 static u32 dc_pad_mask;
 static void dc_pad_hook(void *user, int ch, u16 *buttons, s8 *x, s8 *y, int *present)
@@ -29,6 +30,8 @@ static inline void dc_pad_from_case(void)
     memset(&cfg, 0, sizeof cfg);
     cfg.hooks.pad = dc_pad_hook;
     boot_os_config_set(&cfg);
-    boot_os_si_read_hook = NULL;                /* the PIF model answers the reads (dc_native_prepare made a PIF read keep the block, for a case whose switch event holds the answer) */
+    /* a read takes the block the recording's SI answer event holds; a read the recording has no answer for is the PIF model's (dc_native_prepare made a
+     * PIF read keep the block, for a case whose switch event holds the answer) */
+    boot_os_si_read_hook = dc_si_answer;
 }
 #endif
