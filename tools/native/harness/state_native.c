@@ -28,6 +28,7 @@
 #include "../../../game/audio/musyx/musyx_os.h"
 #include "../../../game/boot/boot_vi.h"
 #include "../../../game/boot/boot.h"
+#include "../../../game/boot/boot_libultra.h"   /* OSTimer: the timer list sentinel (bl_timer_sentinel) */
 #include "runtime/pp_shadow.h"
 #define DC_PI_REQUESTS_EXTRA 32u           /* PI requests past pi_request_count a call may append (dc-objects: pi_requests) */
 #define DC_DEFAULT_HEAP_WORD 0x801527C8u   /* heap.default_heap: the word a case reads when it reads the default heap */
@@ -190,9 +191,34 @@ static int entry_word(const u32 *w, u32 n, u32 n64, u32 *v)
 }
 /* the message objects of the kernel's events: the s16 the SI event's message points at (pad_init.c si_message; the original's 0x80150F58, kernel_image.c) */
 #define DC_SI_MESSAGE 0x80150F58u
+/* the video manager's two event messages (nat_hw.c s_vi_event_message / s_counter_event_message: u16 records the manager's queue gets, the VI and COUNTER
+ * events' messages) are the original's 0x800366D0 / 0x800366E8 (tools/playable/kernel_image.c K_VI_RETRACE_MSG / K_VI_COUNTER_MSG) */
+#define DC_VI_RETRACE_MSG 0x800366D0u
+#define DC_VI_COUNTER_MSG 0x800366E8u
+static OSMesg vi_message_of_word(u32 v)
+{
+    NatViView vv;
+
+    nat_hw_vi_view(&vv);
+    if (v == DC_VI_RETRACE_MSG) return (OSMesg)(uintptr_t)vv.retrace_message;
+    if (v == DC_VI_COUNTER_MSG) return (OSMesg)(uintptr_t)vv.counter_message;
+    return NULL;
+}
+static u32 vi_word_of_message(OSMesg m)
+{
+    NatViView vv;
+
+    nat_hw_vi_view(&vv);
+    if (m != NULL && (const void *)m == vv.retrace_message) return DC_VI_RETRACE_MSG;
+    if (m != NULL && (const void *)m == vv.counter_message) return DC_VI_COUNTER_MSG;
+    return 0;
+}
 static OSMesg msg_of_word(u32 v)
 {
+    OSMesg vm;
+
     if (v == DC_SI_MESSAGE) return (OSMesg)pad_si_event_message();
+    if ((vm = vi_message_of_word(v)) != NULL) return vm;
     return v >= 0x80000000u && v < 0x80800000u ? (OSMesg)nat_map_host(v) : (OSMesg)(uintptr_t)v;
 }
 /* a slot word of kernel queue q: the frame request queue holds the display requests of frame_submit_and_poll_inputs, the record in its stack frame
@@ -204,7 +230,10 @@ static OSMesg kmsg_of_word(const OSMesgQueue *q, u32 v)
 }
 static u32 word_of_msg(OSMesg m)
 {
+    u32 vw;
+
     if (m == (OSMesg)pad_si_event_message()) return DC_SI_MESSAGE;
+    if ((vw = vi_word_of_message(m)) != 0) return vw;
     return (uintptr_t)m <= 0xFFFFFFFFu ? (u32)(uintptr_t)m : nat_map_n64(m);
 }
 
@@ -328,6 +357,9 @@ static OSMesgQueue *kq_loader_request(void) { return nat_queue(NAT_Q_LOADER_REQU
 static OSMesgQueue *kq_frame_request(void) { return nat_queue(NAT_Q_FRAME_REQUEST); }
 static OSMesgQueue *kq_frame_reply(void) { return nat_queue(NAT_Q_FRAME_REPLY); }
 static OSMesgQueue *kq_rumble(void) { return nat_queue(NAT_Q_RUMBLE); }
+/* the video manager's queue (nat_hw.c s_vi_queue, 5 slots): osCreateViManager makes it and routes the VI and COUNTER events to it (osCreateScheduler runs
+ * it for real); the original's __osViDevMgr event queue 0x800366A0, its slots 0x800366B8 (kernel_image.c K_VI_QUEUE) */
+static OSMesgQueue *kq_vi(void) { NatViView v; nat_hw_vi_view(&v); return (OSMesgQueue *)v.queue; }
 static const DcKQueueAt dc_kqueues[] = {
     { kq_audio_reply, 0x80152750u, 0x8015276Cu }, { kq_dma, 0x80153E68u, 0x80153EF0u }, { kq_audio_client, 0x80152788u, 0x801527A8u },
     { kq_ai_event, 0x800381F8u, 0x80038210u }, { kq_snd_cmd, 0x801427A8u, 0x80142B70u }, { kq_hw_lock, 0x80038368u, 0x80038380u },
@@ -336,7 +368,7 @@ static const DcKQueueAt dc_kqueues[] = {
     { kq_si_lock, 0x801497D0u, 0x801527E4u }, { kq_text_lock, 0x801461D0u, 0x801461FCu },
     { kq_si_event, 0x80035458u, 0x80150F18u }, { kq_loader_lock, 0x80035440u, 0x8002F180u }, { kq_loader_request, 0x80156BB0u, 0x80156BD4u },
     { kq_frame_request, 0x8002ECF8u, 0x8002ED10u }, { kq_frame_reply, 0x8002ECC0u, 0x8002ECD8u }, { kq_rumble, 0x80154378u, 0x8015439Cu },
-    { dc_sched_interrupt_queue, 0x8002E928u, 0x8002E940u }, { dc_sched_command_queue, 0x8002E960u, 0x8002E978u },
+    { dc_sched_interrupt_queue, 0x8002E928u, 0x8002E940u }, { dc_sched_command_queue, 0x8002E960u, 0x8002E978u }, { kq_vi, 0x800366A0u, 0x800366B8u },
 };
 #define DC_NKQUEUES (sizeof dc_kqueues / sizeof dc_kqueues[0])
 static int dc_made_q0, dc_made_t0, dc_made_ready;
@@ -345,6 +377,26 @@ static int dc_made_q0, dc_made_t0, dc_made_ready;
  * a variant whose seed never touched the lock words) has the getter make it during the call; the original wrote nothing there, so export_made writes the
  * lock's record only when the call made it as the original does, by setting snd_lock_created. */
 static s8 dc_snd_lock_made0;
+/* The video manager (nat_hw.c) and the timer list sentinel (boot_libultra.c bl_timer_sentinel) are platform objects natively; osCreateViManager (osCreateScheduler
+ * runs it for real at boot) starts the manager and initialises the timer services. The original's records are tools/playable/kernel_image.c's: __osViDevMgr
+ * 0x8002C330 (active, thread, cmd and event queue, the rest 0), the u16 event messages 0x800366D0 / 0x800366E8, the two __OSViContext records 0x8002C400 /
+ * 0x8002C430, __osViCurr / __osViNext 0x8002C460 / 0x8002C464, viMgrMain's countdown 0x80036700 (u16), __osBaseTimer 0x80037C30 (next, prev, interval, value,
+ * mq, msg). The export writes them when the call started the manager, or changed the sentinel, as the reference stores them. */
+#define DC_VI_MGR 0x8002C330u
+#define DC_VI_THREAD 0x800354F0u
+#define DC_VI_QUEUE 0x800366A0u
+#define DC_VI_CONTEXT 0x8002C400u
+#define DC_VI_CURR 0x8002C460u
+#define DC_VI_COUNTDOWN 0x80036700u
+#define DC_BASE_TIMER 0x80037C30u
+#define DC_VI_MGR_MAIN 0x80006BB0u          /* ROM: viMgrMain */
+#define DC_VI_THREAD_STACK 0x800366A0u      /* the top of the manager thread's stack (the reference's sp - 16 is 0x80036690) */
+#define DC_SCHED_THREAD 0x8002E998u         /* sched + 0xB0 */
+#define DC_SC_MAIN 0x8000063Cu              /* ROM: __scMain */
+#define DC_SCHED_STACK 0x800344E0u          /* the stack top boot_spine passes osCreateScheduler (the original's word) */
+static int dc_vi_started0;
+static OSTimer dc_timer0;
+static u32 dc_kptr(const void *p);
 static void pif_export(u8 *rdram);
 static void vi_clock_export(u8 *rdram);
 static void pfs_export(u8 *rdram);
@@ -435,7 +487,78 @@ static void prepare_made(void)
     for (OSEvent e = 0; e < OS_NUM_EVENTS; e++) nat_kernel_event(e, &dc_ev_mq0[e], &dc_ev_msg0[e]);
     memcpy(dc_vi_custom0, nat_vi.custom, sizeof dc_vi_custom0);
     dc_snd_lock_made0 = snd_lock_created;
+    {
+        NatViView v;
+
+        nat_hw_vi_view(&v);
+        dc_vi_started0 = v.started;
+        dc_timer0 = *bl_timer_sentinel();
+    }
     dc_made_ready = 1;
+}
+
+/* the word of a pointer to a platform object of the export: a queue of the table, the timer sentinel, a VI mode buffer, else the state's address */
+static u32 dc_kptr(const void *p)
+{
+    u32 a;
+
+    if (p == NULL) return 0;
+    if ((a = kq_addr((const OSMesgQueue *)p, NULL)) != 0) return a;
+    if (p == (const void *)bl_timer_sentinel()) return DC_BASE_TIMER;
+    if (p == (const void *)&nat_vi.custom[0]) return K_VI_CUSTOM_MODE;
+    if (p == (const void *)&nat_vi.custom[1]) return K_VI_CUSTOM_MODE + 0x50u;
+    return nat_map_n64(p);
+}
+
+static void export_vi_manager(u8 *rdram)
+{
+    NatViView v;
+    const OSTimer *t = bl_timer_sentinel();
+
+    nat_hw_vi_view(&v);
+    if (v.started && !dc_vi_started0) {
+        kput(rdram, DC_VI_MGR + 0x00, 1);
+        kput(rdram, DC_VI_MGR + 0x04, DC_VI_THREAD);
+        kput(rdram, DC_VI_MGR + 0x08, DC_VI_QUEUE);
+        kput(rdram, DC_VI_MGR + 0x0C, DC_VI_QUEUE);
+        kput(rdram, DC_VI_MGR + 0x10, 0);
+        kput(rdram, DC_VI_MGR + 0x14, 0);
+        kput(rdram, DC_VI_MGR + 0x18, 0);
+        kput(rdram, DC_VI_RETRACE_MSG, (u32)*(const u16 *)v.retrace_message << 16);     /* the u16, then a zero byte and pad */
+        kput(rdram, DC_VI_RETRACE_MSG + 4, 0);
+        kput(rdram, DC_VI_COUNTER_MSG, (u32)*(const u16 *)v.counter_message << 16);
+        kput(rdram, DC_VI_COUNTER_MSG + 4, 0);
+        for (u32 k = 0; k < 2; k++) {
+            u16 state, retrace_count;
+            u32 framep, control, a = DC_VI_CONTEXT + 0x30u * k;
+            const OSViMode *modep;
+            OSMesgQueue *msgq;
+            OSMesg msg;
+
+            nat_hw_vi_context(v.context[k], &state, &retrace_count, &framep, &modep, &control, &msgq, &msg);
+            kput16(rdram, a + 0x00, state);
+            kput16(rdram, a + 0x02, retrace_count);
+            kput(rdram, a + 0x04, framep);
+            kput(rdram, a + 0x08, dc_kptr(modep));
+            kput(rdram, a + 0x0C, control);
+            kput(rdram, a + 0x10, dc_kptr(msgq));
+            kput(rdram, a + 0x14, kmsg_word(msg));
+            for (u32 o = 0x18; o < 0x30; o += 4) kput(rdram, a + o, 0);
+        }
+        kput(rdram, DC_VI_CURR, DC_VI_CONTEXT + (v.curr == v.context[1] ? 0x30u : 0));
+        kput(rdram, DC_VI_CURR + 4, DC_VI_CONTEXT + (v.next == v.context[1] ? 0x30u : 0));
+        kput16(rdram, DC_VI_COUNTDOWN, v.retrace_countdown);
+    }
+    if (memcmp(t, &dc_timer0, sizeof *t) || (v.started && !dc_vi_started0)) {     /* osCreateViManager initialises the timer services */
+        kput(rdram, DC_BASE_TIMER + 0x00, dc_kptr(t->next));
+        kput(rdram, DC_BASE_TIMER + 0x04, dc_kptr(t->prev));
+        kput(rdram, DC_BASE_TIMER + 0x08, (u32)(t->interval >> 32));
+        kput(rdram, DC_BASE_TIMER + 0x0C, (u32)t->interval);
+        kput(rdram, DC_BASE_TIMER + 0x10, (u32)(t->value >> 32));
+        kput(rdram, DC_BASE_TIMER + 0x14, (u32)t->value);
+        kput(rdram, DC_BASE_TIMER + 0x18, dc_kptr(t->mq));
+        kput(rdram, DC_BASE_TIMER + 0x1C, t->msg);
+    }
 }
 
 static void export_made(u8 *rdram)
@@ -462,7 +585,21 @@ static void export_made(u8 *rdram)
     for (int i = dc_made_t0; i < nt; i++) {
         const OSThread *t = th[i];
         const DcKThread *k = NULL;
+        DcKThread own;
+        u32 a0 = 0;
+        NatViView vv;
         for (unsigned j = 0; j < DC_NKTHREADS; j++) if (nat_thread(dc_kthreads[j].id) == t) k = &dc_kthreads[j];
+        nat_hw_vi_view(&vv);
+        if (!k && t == vv.thread) {             /* osCreateViManager: viMgrMain on __osViDevMgr, its stack below the manager's queue (kernel_image.c K_VI_THREAD) */
+            own = (DcKThread){ 0, DC_VI_THREAD, DC_VI_MGR_MAIN, DC_VI_THREAD_STACK };
+            k = &own;
+            a0 = DC_VI_MGR;
+        }
+        if (!k && t == sched.thread) {          /* osCreateScheduler: __scMain on the scheduler record, the thread record embedded in it (+0xB0), on the boot stack */
+            own = (DcKThread){ 0, DC_SCHED_THREAD, DC_SC_MAIN, DC_SCHED_STACK };
+            k = &own;
+            a0 = nat_map_n64(&sched);
+        }
         if (!k) continue;
         u32 a = k->n64, sp = k->sp ? k->sp : heap_payload_origin(hw_ai_thread_stack) + 1024u;
         kput(rdram, a + 0x00, 0);
@@ -473,7 +610,7 @@ static void export_made(u8 *rdram)
         kput16(rdram, a + 0x12, 0);
         kput(rdram, a + 0x14, (u32)t->id);
         kput(rdram, a + 0x18, 0);
-        kput(rdram, a + 0x38, 0); kput(rdram, a + 0x3C, 0);                 /* a0: the argument, NULL for these threads */
+        kput(rdram, a + 0x38, a0 >= 0x80000000u ? 0xFFFFFFFFu : 0); kput(rdram, a + 0x3C, a0);     /* a0: the argument (sign-extended), NULL for the threads of the table */
         kput(rdram, a + 0xF0, ((s32)sp >> 31) - (sp < 16u)); kput(rdram, a + 0xF4, sp - 16u);
         kput(rdram, a + 0x100, 0xFFFFFFFFu); kput(rdram, a + 0x104, 0x8000D298u);   /* ra: __osCleanupThread */
         kput(rdram, a + 0x118, 0xFF03u);
@@ -483,6 +620,7 @@ static void export_made(u8 *rdram)
         active = a;
     }
     kput(rdram, K_ACTIVEQUEUE, active);
+    export_vi_manager(rdram);
     for (int i = 0; i < dc_nwaited; i++)      /* a waiting thread the call woke (or stopped): its state word, over the event's */
         if (dc_waited[i].t->state != dc_waited[i].state) {
             u8 *b = rdram + ((dc_waited[i].n64 + 0x10u) & 0x1FFFFFFFu);

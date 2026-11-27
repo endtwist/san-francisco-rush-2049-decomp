@@ -10,7 +10,6 @@ rdram	80000000	8000000F	exception vector (TLB miss)	__osExceptionPreamble copied
 rdram	80000080	8000008F	exception vector (XTLB miss)	as above	writer __osInitialize 0x80007E80 only; no reader
 rdram	80000100	8000010F	exception vector (cache error)	as above	writer __osInitialize 0x80007E80 only; no reader
 rdram	80000180	8000018F	exception vector (general)	as above	writer __osInitialize 0x80007E80 only; no reader
-rdram	8002C350	8002C353	osSetEventMesg's pre-NMI flag	set when the PRE-NMI event gets a queue (libultra osSetEventMesg: __osPreNMI); the native osSetEventMesg has no reset-button path	writer osCreateScheduler 0x80000450 (its osSetEventMesg(OS_EVENT_PRENMI)); no reader
 rdram	8002C360	8002C367	osClockRate	osInitialize's clock rate (62.5 MHz * 3/4); the native boot drops osInitialize (boot_spine.c header: nothing reads the result)	reader and writer __osInitialize 0x80007E80 only
 rdram	8002C380	8002C39B	__osPiDevMgr	the PI manager (osCreatePiManager): the native PI DMA is a synchronous loader call, no manager is created (boot_spine.c header)	writer osCreatePiManager 0x80008210; readers osCreatePiManager 0x80008210, osPiStartDma 0x80008630 (libultra)
 rdram	8002C4A0	8002C4A3	__osPiAccessQueueEnabled	made by osCreatePiManager (as above)	reader and writer osCreatePiManager 0x80008210 only
