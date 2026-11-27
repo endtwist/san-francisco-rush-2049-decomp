@@ -33,8 +33,8 @@ void pp_gfx_frame_begin(void)
     gfx_frame.mtx_cursor = taskrec[frame].commands + GFX3D_MTX_OFFSET;
     gfxp = block->cmds;
     gfx3d_emit(3674603520u, 0);
-    gfx3d_emit(3724541952u, gfx_address_of(rsp_init_dl));   /* gSPDisplayList: the RSP setup list */
-    gfx3d_emit(3724541952u, gfx_address_of(rdp_init_dl));   /* gSPDisplayList: the RDP setup list */
+    gfx3d_emit_ptr(3724541952u, rsp_init_dl);   /* gSPDisplayList: the RSP setup list */
+    gfx3d_emit_ptr(3724541952u, rdp_init_dl);   /* gSPDisplayList: the RDP setup list */
     gfx3d_emit(4261412864u, gfx_physical(gfx.dl_buffer));
     gfx3d_emit(3875536896u, 0);
     gfx3d_emit(3808430593u, 3145728);
