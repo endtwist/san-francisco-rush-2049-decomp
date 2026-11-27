@@ -23,7 +23,7 @@ static s32 dc_bs_compare(const void *key, const void *element)
     (void)key;
     memset(args, 0, sizeof args);
     args[0].k = 'i'; args[0].v.i = dc_bs_key_;
-    args[1].k = 'i'; args[1].v.i = dc_bs_base_ + (u32)((const u8 *)element - dc_bs_host_) / 8u * dc_bs_size_;
+    args[1].k = 'i'; args[1].v.i = dc_bs_base_ + (u32)((s32)(((const u8 *)element - dc_bs_host_) / 8) * (s32)dc_bs_size_);
     r = dc_unported_call(dc_bs_rom_, "ii", "sndBSearch comparator", 2, args);
     return (s32)r.i;
 }
@@ -35,18 +35,21 @@ static PPRet dc_thunk_sndBSearch(const PPArg *a)
     u8 *host;
     u16 want = 0;
     const u8 *found;
+    s32 before;
 
     memset(&r, 0, sizeof r);
-    if (count < 0 || count > 0x4000)
+    if (count < -0x4000 || count > 0x4000)
         pp_fault("dc_thunk: sndBSearch count out of range", (u32)count);
+    /* a negative count: the original compares one element, index ((1 + count) >> 1) - 1, before base (the host array has room for it) */
+    before = count < 0 ? (1 - count) / 2 + 1 : 0;
     dc_bs_key_ = a[0].v.i;
     dc_bs_base_ = a[1].v.i;
     dc_bs_size_ = a[3].v.i;
     dc_bs_rom_ = a[4].v.i;
-    host = (u8 *)calloc((size_t)count + 1, 8);
-    dc_bs_host_ = host;
-    found = (const u8 *)sndBSearch(&want, host, count, 8, dc_bs_compare);
-    r.i = found ? dc_bs_base_ + (u32)(found - host) / 8u * dc_bs_size_ : 0;
+    host = (u8 *)calloc((size_t)before + (size_t)(count > 0 ? count : 0) + 1, 8);
+    dc_bs_host_ = host + (size_t)before * 8;
+    found = (const u8 *)sndBSearch(&want, dc_bs_host_, count, 8, dc_bs_compare);
+    r.i = found ? dc_bs_base_ + (u32)((s32)((found - dc_bs_host_) / 8) * (s32)dc_bs_size_) : 0;
     free(host);
     return r;
 }

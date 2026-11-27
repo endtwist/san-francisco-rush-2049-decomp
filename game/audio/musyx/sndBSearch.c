@@ -10,6 +10,7 @@
  *
  * ROM: 0x8001E864 (204 bytes)
  */
+#include <stddef.h>
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx_search.h"
@@ -42,7 +43,7 @@ void *sndBSearch(const void *key, const void *base, s32 count, s32 size, SndComp
         high = count;
         do {
             middle = (low + high) >> 1;
-            element = (const u8 *)base + (u32)(size * (middle - 1));
+            element = (const u8 *)base + (ptrdiff_t)size * (middle - 1);   /* a negative count compares the element before base once, as the original does */
             result = compare(key, element);
             if (result == 0) {
                 return (void *)element;
