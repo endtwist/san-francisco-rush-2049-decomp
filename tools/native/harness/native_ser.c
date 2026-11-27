@@ -708,7 +708,6 @@ static u32 array_bound_after(u32 phys, s32 sid)
 }
 
 #define HEAP_ARRAY_MAX 4096u
-#define NAT_BLOCK_HEADER_BYTES 32u   /* a block header precedes its payload (nat_heap.h Block: 32 N64 bytes) */
 static int heap_array_from(u32 phys, u32 stride, s32 sid, u32 *base, u32 *count)
 {
     const NatArena *a = arena_of_n64(phys);
@@ -716,14 +715,6 @@ static int heap_array_from(u32 phys, u32 stride, s32 sid, u32 *base, u32 *count)
 
     if (a == NULL || a->owner == NULL || !nat_heap_is_place(a->bytes + (phys - PHYS(a->n64)))) return 0;
     end = PHYS(a->n64) + a->size;
-    {   /* no further than the payload of the block that holds the record (a bank's TXHD records end with their resource block, not at the next block's
-         * payload: a font block after it) */
-        const Block *b = nat_heap_block_holding((Heap *)a->owner, a->bytes + (phys - PHYS(a->n64)));
-        if (b != NULL && b->size != 0) {
-            u32 bend = PHYS(a->n64) + b->pos + NAT_BLOCK_HEADER_BYTES + b->size;
-            if (bend > phys && bend < end) end = bend;
-        }
-    }
     while (lo < hi) { u32 mid = (lo + hi) / 2; if (PHYS(nat_ser_obj[mid].n64) <= phys) lo = mid + 1; else hi = mid; }
     if (lo < nat_ser_nobj && PHYS(nat_ser_obj[lo].n64) < end) end = PHYS(nat_ser_obj[lo].n64);
     if (array_bound_after(phys, sid) < end) end = array_bound_after(phys, sid);
