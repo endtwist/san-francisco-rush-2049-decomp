@@ -13,6 +13,7 @@
  */
 #include "native/types.h"
 #include "native/nat_queues.h"
+#include "native/nat_gbi.h"
 
 #define SCHED_MSG_COMMAND 0x29Eu      /* the scheduler's command message (__scMain: run the command queue) */
 #define TASK_NEEDS_RSP 2u             /* OSScTask.flags: an RSP task (OS_SC_NEEDS_RSP) */
@@ -37,7 +38,7 @@ void audio_task_submit(void)
     t->dram_stack_size = hw.task_dram_stack_size;
     t->rdp_buffer = hw.task_output_buff;
     t->rdp_size = NULL;              /* the OSTask's output_buff_size word: no code writes it (the access trace of 22 sessions), so it is 0 */
-    t->data_ptr = hw.task_data_ptr;
+    t->data_ptr = gfx_address_of(hw.task_data_ptr);   /* the task record word of the command run */
     t->data_size = hw.task_data_size;
     t->yield_data_ptr = hw.task_yield_data_ptr;
     t->yield_data_size = hw.task_yield_data_size;

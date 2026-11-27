@@ -18,6 +18,7 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
+#include "native/nat_gbi.h"
 #include "musyx.h"
 #include "native/nat_table.h"
 
@@ -59,7 +60,7 @@ void hw_subframe_build(u32 output, u16 samples)
     } else {
         NAT_AT(block->cmd, block->count - 1).output = output;
     }
-    block->work = hw.work_buffer;
+    block->work = gfx_address_of(hw.work_buffer);   /* the command word of the mixer work area */
     block->changed = changed;
     block->loop = hw.delay_loop;
     if (block->loop != NULL) {
