@@ -13,6 +13,7 @@
 #include "rdl_args.h"
 #include "dc_tex_banks.h"
 #include "native/nat_res.h"
+#include "native/nat_res_typed.h"
 #include <stdlib.h>
 #if __has_include("runtime/pp_mem.h")
 #include "runtime/pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
@@ -52,6 +53,8 @@ static inline void dc_text_resources_open(void)
     if (!gc_res_is_open())
         gc_res_open(getenv("RUSH_RESOURCES") != NULL ? getenv("RUSH_RESOURCES") : ".");
     nat_res_offline_sink = dc_res_offline_sink;
+    nat_res_typed_map_hook = nat_foreign_add;
+    nat_res_typed_unmap_hook = nat_foreign_remove;
     nat_res_bank_hook = dc_res_bank;
 }
 
