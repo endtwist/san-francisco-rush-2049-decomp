@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/gu_types.h"
+#include "native/nat_gbi.h"
 
 #define GFX3D_MTX_OFFSET 1728u                  /* the matrix area inside a frame block */
 #define GFX3D_CMD_OFFSET 40128u                 /* the command area inside a frame block */
@@ -61,5 +62,11 @@ static inline void gfx3d_emit(u32 w0, u32 w1)
     g->w0 = w0;
     g->w1 = w1;
     gfxp = g + 1;
+}
+
+/* append one command whose second word is the address of an object (NULL: 0): a matrix, a viewport, a sub-list */
+static inline void gfx3d_emit_ptr(u32 w0, const void *target)
+{
+    gfx3d_emit(w0, gfx_address_of(target));
 }
 #endif
