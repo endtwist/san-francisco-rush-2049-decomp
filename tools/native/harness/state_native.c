@@ -869,6 +869,31 @@ static void pif_export(u8 *rdram)
 #define DC_VI_CLOCK 0x8002C368u
 static int32_t dc_vi_clock0;
 
+/* The video manager's two contexts (libultra __OSViContext, 0x30 bytes each from DC_VI_CONTEXT: state u16, retrace count u16, frame buffer, mode, control,
+ * queue, message) and the current / pending context words (__osViCurr, __osViNext): the fields the case holds are the native contexts' (osViGetCurrentFramebuffer
+ * and osViGetNextFramebuffer read the frame buffers), the others keep the native values */
+static void vi_contexts_prepare(const u32 *w, u32 n)
+{
+    NatViView v;
+    u32 c, x;
+
+    nat_hw_vi_view(&v);
+    if (entry_word(w, n, DC_VI_CURR, &c) && (c == DC_VI_CONTEXT || c == DC_VI_CONTEXT + 0x30u))
+        nat_hw_vi_current_restore(c == DC_VI_CONTEXT + 0x30u);
+    for (int k = 0; k < 2; k++) {
+        u16 state, retrace_count;
+        u32 framep, control, a = DC_VI_CONTEXT + 0x30u * (u32)k;
+        const OSViMode *modep;
+        OSMesgQueue *msgq;
+        OSMesg msg;
+
+        nat_hw_vi_context(v.context[k], &state, &retrace_count, &framep, &modep, &control, &msgq, &msg);
+        if (entry_word(w, n, a, &x)) { state = (u16)(x >> 16); retrace_count = (u16)x; }
+        if (entry_word(w, n, a + 4u, &x)) framep = x;
+        if (entry_word(w, n, a + 0xCu, &x)) control = x;
+        nat_hw_vi_context_restore(k, state, retrace_count, framep, control);
+    }
+}
 static void vi_clock_prepare(const u32 *w, u32 n)
 {
     u32 v;
@@ -1690,6 +1715,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     frame_request_place(objects);
     pif_prepare(w, n);
     vi_clock_prepare(w, n);
+    vi_contexts_prepare(w, n);
     pfs_prepare(w, n);
     if (objects && wanted(objects, "heap_handles", NULL)) dc_heap_handles_prepare(w, n);   /* `dc-objects: heap_handles`: the handle tables first */
     if (objects && wanted(objects, "ghost_slot_base", NULL)) dc_ghost_slot_base_prepare(w, n);

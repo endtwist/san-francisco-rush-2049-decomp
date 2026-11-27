@@ -205,6 +205,22 @@ void nat_hw_vi_context(const void *context, uint16_t *state, uint16_t *retrace_c
     *msg = c->msg;
 }
 
+/* the differential harness (nat_kernel_view.h): context k as a recorded state holds it, and which context is current */
+void nat_hw_vi_context_restore(int k, uint16_t state, uint16_t retrace_count, uint32_t framep, uint32_t control)
+{
+    ViContext *c = &s_vi_context[k & 1];
+    c->state = state;
+    c->retrace_count = retrace_count;
+    c->framep = framep;
+    c->control = control;
+}
+
+void nat_hw_vi_current_restore(int curr)
+{
+    s_vi_curr = &s_vi_context[curr & 1];
+    s_vi_next = &s_vi_context[(curr & 1) ^ 1];
+}
+
 /* osViSetMode: the pending context gets the mode and its control word */
 void osViSetMode(const OSViMode *mode)
 {
