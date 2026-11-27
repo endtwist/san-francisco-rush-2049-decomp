@@ -8,11 +8,12 @@
  * ROM: 0x800C885C (188 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/nat_heap.h"
 #include "audio/snd_pools.h"
 
 void pp_heap_free_locked(void *payload);
 
+/* The pool members, as the state keeps them across the free of their blocks (nat_heap_stale_place: the stale records stay where they were). */
 void snd_pool_words_save(SndPoolWords *w)
 {
     const void *member[8] = { snd_listener_free_list.head, snd_listener_free_list.tail, snd_listener_list.head, snd_listener_list.tail,
@@ -20,24 +21,19 @@ void snd_pool_words_save(SndPoolWords *w)
     int i;
 
     for (i = 0; i < 8; i++)
-        w->address[i] = nat_map_n64(member[i]);
+        w->place[i] = member[i] != NULL ? nat_heap_stale_place(member[i]) : NULL;
 }
 
 void snd_pool_words_restore(const SndPoolWords *w)
 {
-    void *member[8];
-    int i;
-
-    for (i = 0; i < 8; i++)
-        member[i] = nat_map_host(w->address[i]);
-    snd_listener_free_list.head = (ListenerNode *)member[0];
-    snd_listener_free_list.tail = (ListenerNode *)member[1];
-    snd_listener_list.head = (ListenerNode *)member[2];
-    snd_listener_list.tail = (ListenerNode *)member[3];
-    voice_entity_free_list.head = (VoiceEntity *)member[4];
-    voice_entity_free_list.tail = (VoiceEntity *)member[5];
-    voice_entity_active_list.head = (VoiceEntity *)member[6];
-    voice_entity_active_list.tail = (VoiceEntity *)member[7];
+    snd_listener_free_list.head = (ListenerNode *)w->place[0];
+    snd_listener_free_list.tail = (ListenerNode *)w->place[1];
+    snd_listener_list.head = (ListenerNode *)w->place[2];
+    snd_listener_list.tail = (ListenerNode *)w->place[3];
+    voice_entity_free_list.head = (VoiceEntity *)w->place[4];
+    voice_entity_free_list.tail = (VoiceEntity *)w->place[5];
+    voice_entity_active_list.head = (VoiceEntity *)w->place[6];
+    voice_entity_active_list.tail = (VoiceEntity *)w->place[7];
 }
 
 void voice_buffers_free(void)

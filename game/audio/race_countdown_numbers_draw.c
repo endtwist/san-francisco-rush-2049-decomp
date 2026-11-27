@@ -29,12 +29,6 @@ void poly_record_free(s32 record);   /* render/poly_record_free.c */
 s32 sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 void * pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 
-/* the number of a polygon record of the pool (the polygons are named by it) */
-static s32 poly_record_index(const PolyRecord *record)
-{
-    return (s32)(record - poly_records);
-}
-
 /* the x and y of the four corners of the quad (the template table holds them with the depth as the third word) */
 static const f32 corner_xy[4][2] = { { 1.0f, 1.0f }, { -1.0f, 1.0f }, { -1.0f, -1.0f }, { 1.0f, -1.0f } };
 

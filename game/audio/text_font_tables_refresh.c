@@ -19,7 +19,7 @@
  * are the elements of the font's texture array (NlTexture pointers). Header members: mode, b4 (line gap), char_gap, b11 (texture count). */
 void text_font_tables_refresh(s32 force)
 {
-    NlFontMetrics *bank = nat_font_install(nat_font_slot_addr(), force);
+    NlFontMetrics *bank = nat_font_install(nat_font_slot_block(), force);
     s32 i;
 
     if (force) {

@@ -50,7 +50,6 @@ static uint32_t cmd_n64(const GfxCmd *c) { return gfx_address_of(c); }
 int rdl_live_build(unsigned steps, RdlLiveFrame *o)
 {
     memset(o, 0, sizeof *o);
-    pp_rt_init();
     o->idx = frameidx & 1;
     OSScTask *record = &taskrec[NAT_IDX(o->idx, 2)];
     o->task = gfx_address_of(record) + TASK_OFFSET;

@@ -10,17 +10,20 @@
  */
 #include "native/types.h"
 #include "dl_bytes.h"
+#include "native/nat.h"
+#include "native/nat_gbi.h"
 
-/* The image address word of a texture display list: the word of its first 0xFD (set texture image) command. The ROM returns the opcode 0xDF
- * itself when the list ends before one (the register still holds it). Every other command, whatever its opcode, is skipped. */
-u32 tex_dl_image_get(const u8 *dl)
+/* The image of a texture display list: what the word of its first 0xFD (set texture image) command names. The ROM returns the opcode 0xDF
+ * itself when the list ends before one (the register still holds it): TEX_OUTPUT_NO_IMAGE, the value whose word is 0xDF. Every other
+ * command, whatever its opcode, is skipped. */
+const void *tex_dl_image_get(const u8 *dl)
 {
     for (;; dl += 8) {
         u8 op = dl[0];
 
         if (op == 253)
-            return dl_be32(dl + 4);
+            return gfx_object_at(dl_be32(dl + 4));
         if (op == 223)
-            return op;
+            return TEX_OUTPUT_NO_IMAGE;
     }
 }

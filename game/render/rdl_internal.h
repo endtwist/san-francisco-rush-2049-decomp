@@ -11,6 +11,12 @@
 
 #include "rdl.h"
 
+/* The interpreter reads the RSP's inputs: a display list is a byte command stream whose address words are the console's (segment 0 =
+ * KSEG0, resolved to a physical page of the frame's store, rdl_mem.c). The draw records name the list, image and texture a draw came from by
+ * that word in its KSEG0 form (the form the game's own pointers have, so the tools match them against object records): RDL_KSEG0 is that
+ * segment bit, set on a physical offset. */
+#define RDL_KSEG0      (1u << 31)
+
 #define RDL_VBUF       64   /* F3DEX2 has 32; 64 gives headroom        */
 #define RDL_MSTACK     32
 #define RDL_CALLSTACK  32   /* F3DEX2 DL stack is 18 deep                     */

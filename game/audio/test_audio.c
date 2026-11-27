@@ -19,6 +19,7 @@
 #include "musyx_adpcm.h"
 #include "musyx_data.h"
 #include "musyx_rsp.h"
+#define MUSYX_AI_BUF_FIRST     0x801A6D20u   /* the first of the AI buffers in the recorded sessions (test check of the output words) */
 #include "rush_lz.h"
 
 static int g_fail, g_pass;

@@ -30,7 +30,6 @@ extern "C" {
 #define MUSYX_SFD_VOICES       32
 #define MUSYX_VOICE_BYTES      0x50
 #define MUSYX_SFD_BYTES        (0x10 + MUSYX_SFD_VOICES * MUSYX_VOICE_BYTES)
-#define MUSYX_AI_BUF_FIRST     0x801A6D20u   /* the first of the AI buffers */
 #define MUSYX_AI_BUF_BYTES     0x300u     /* 192 frames x L,R s16 */
 #define MUSYX_AI_BUF_COUNT     8
 

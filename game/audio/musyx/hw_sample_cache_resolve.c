@@ -24,16 +24,17 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
+#include "native/nat_gbi.h"
 #include "musyx.h"
 
 u32 pp_dcache_create_dirty_range(u32 a0, u32 a1);
 
 /* One PI request: the data-cache hint counter advances, then the request {length, source, destination} goes to pi_requests[pi_request_count], count++. */
-static void dma_request(u32 length, u32 source, u32 destination)
+static void dma_request(u32 length, u32 source, void *destination)
 {
     PiRequest *request;
-    dcache_hint_counter = dcache_hint_counter + 0xC;
-    handle = pp_dcache_create_dirty_range(handle, dcache_hint_counter);
+    dcache_hint_counter = dcache_hint_counter + 1;   /* one 12-byte request on */
+    handle = pp_dcache_create_dirty_range(handle, (u32)(dcache_hint_counter - pi_requests) * 12u);   /* the dirty-line mark, in bytes from the line of pi_requests */
     request = &pi_requests[pi_request_count];
     request->src = source;
     request->length = length;
@@ -106,7 +107,7 @@ void hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag)
         base = line->sample_start;
         if (start < base) {                                 /* line covers the request's sample_cache_oldest */
             u32 len;
-            PIECE_RAM(count) = line->buffer;
+            PIECE_RAM(count) = gfx_address_of(line->buffer);
             PIECE_SRC(count) = line->sample_start;
             len = left - line->sample_start + start;
             PIECE_LEN(count) = len;
@@ -114,7 +115,7 @@ void hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag)
             left -= len;
         } else if (base + line->sample_end < start + left) { /* line covers the request's front */
             u32 len;
-            PIECE_RAM(count) = line->buffer + start - base;
+            PIECE_RAM(count) = gfx_address_of(line->buffer) + start - base;
             PIECE_SRC(count) = start;
             len = line->sample_start + line->sample_end - start;
             PIECE_LEN(count) = len;
@@ -122,7 +123,7 @@ void hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag)
             left -= len;
             start = line->sample_start + line->sample_end;
         } else {                                            /* request inside the line */
-            PIECE_RAM(count) = line->buffer + start - base;
+            PIECE_RAM(count) = gfx_address_of(line->buffer) + start - base;
             PIECE_SRC(count) = start;
             PIECE_LEN(count) = left;
             count++;
@@ -144,7 +145,7 @@ void hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag)
                 u32 len;
                 line->sample_end = 0x600u;
                 dma_request(0x600u, line->sample_start, line->buffer);
-                PIECE_RAM(count) = line->buffer + skip;
+                PIECE_RAM(count) = gfx_address_of(line->buffer) + skip;
                 PIECE_SRC(count) = line->sample_start + skip;
                 len = 0x600u - skip;
                 PIECE_LEN(count) = len;
@@ -154,7 +155,7 @@ void hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag)
             } else {
                 line->sample_end = (end_in_line + 0xFFu) & ~0xFFu;
                 dma_request(line->sample_end, line->sample_start, line->buffer);
-                PIECE_RAM(count) = line->buffer + skip;
+                PIECE_RAM(count) = gfx_address_of(line->buffer) + skip;
                 PIECE_SRC(count) = line->sample_start + skip;
                 PIECE_LEN(count) = left;
                 count++;

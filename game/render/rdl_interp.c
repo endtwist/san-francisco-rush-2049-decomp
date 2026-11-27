@@ -123,7 +123,7 @@ static int32_t new_call(RdlCtx *c, uint32_t tgt, int32_t oi, int32_t ol, uint32_
     RdlObjCall *oc = &f->calls[f->ncalls];
     memset(oc, 0, sizeof *oc);
     oc->object_idx = oi; oc->lod = ol;
-    oc->stream = tgt | 0x80000000u; oc->dl_addr = at | 0x80000000u;
+    oc->stream = tgt | RDL_KSEG0; oc->dl_addr = at | RDL_KSEG0;
     oc->first_draw = f->ndraws; oc->ndraws = 0;
     memcpy(oc->mv, c->mv, sizeof oc->mv);
     memcpy(oc->proj, c->proj, sizeof oc->proj);
@@ -158,7 +158,7 @@ static RdlDraw *batch(RdlCtx *c, int kind, uint32_t at)
     memset(d, 0, sizeof *d);
     d->kind = kind;
     d->first_vertex = f->nverts;
-    d->dl_addr = at | 0x80000000u;
+    d->dl_addr = at | RDL_KSEG0;
     d->geom = c->geom;
     d->tex_on = c->tex_on; d->tex_tile = c->tex_tile; d->tex_level = c->tex_level;
     d->tex_scale[0] = c->tex_sc; d->tex_scale[1] = c->tex_tc;
@@ -169,8 +169,8 @@ static RdlDraw *batch(RdlCtx *c, int kind, uint32_t at)
     d->fill = c->fill; d->prim_lod = c->prim_lod; d->prim_min = c->prim_min;
     d->prim_z = c->prim_z; d->prim_dz = c->prim_dz;
     memcpy(d->scissor, c->scissor, sizeof d->scissor);
-    d->cimg = c->cimg | 0x80000000u; d->zimg = c->zimg | 0x80000000u; d->cimg_w = c->cimg_w;
-    d->texprog = c->texprog ? c->texprog | 0x80000000u : 0;
+    d->cimg = c->cimg | RDL_KSEG0; d->zimg = c->zimg | RDL_KSEG0; d->cimg_w = c->cimg_w;
+    d->texprog = c->texprog ? c->texprog | RDL_KSEG0 : 0;
     d->object = obj; d->object_idx = oidx; d->lod = lod; d->call = call;
     if (oidx >= 0) f->objects[oidx].draws++;
     if (call >= 0) {
@@ -545,7 +545,7 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
     c->no_culldl = p->no_culldl;
     c->clip_x = p->clip_x_scale > 1.0f ? p->clip_x_scale : 1.0f;
     for (int i = 0; i < RDL_CALLSTACK; i++) c->call_idx[i] = -1;
-    f->dl_start = p->dl_start | 0x80000000u;
+    f->dl_start = p->dl_start | RDL_KSEG0;
     f->fb_w = 320; f->fb_h = 240;
     for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) c->mv[i][j] = c->proj[i][j] = c->pload[i][j] = c->pmul[i][j] = i == j;
     c->mvp_dirty = 1;
@@ -586,7 +586,7 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
         pc += 8;
         if (p->trace)
             fprintf((FILE *)p->trace, "%5u %*s%08X: %08X %08X %s\n", f->ndraws, 2 * c->call_depth, "",
-                    at | 0x80000000u, w0, w1, rdl_op_name(op));
+                    at | RDL_KSEG0, w0, w1, rdl_op_name(op));
 
         if (texrect_pending) {
             /* F3DEX2 TEXRECT is followed by RDPHALF_1 (E1) and RDPHALF_2 (F1). */
@@ -706,7 +706,7 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
                 }
                 if (pr & 2) memcpy(c->mv, m, sizeof m);
                 else { mtx_mul(c->mv, m, c->mv); f->stats.mtx_mul++; }
-                c->mv_src = rdl_seg(c, w1) | 0x80000000u;
+                c->mv_src = rdl_seg(c, w1) | RDL_KSEG0;
             }
             c->mvp_dirty = 1;
             c->forced_mvp = 0; c->xf_dirty = 1;
@@ -732,7 +732,7 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
             }
             /* instance identity: object record when identified, else the target */
             uint32_t ikey = ci >= 0 && f->calls[ci].object_idx >= 0 ? f->objects[f->calls[ci].object_idx].entry
-                                                                    : tgt | 0x80000000u;
+                                                                    : tgt | RDL_KSEG0;
             if (push) {
                 if (c->call_depth >= RDL_CALLSTACK) {
                     rdl_error(c, "DL call stack overflow at %08x", at, 0);
@@ -863,7 +863,7 @@ int rdl_find_gfx_tasks(RdlMemory *mem, uint32_t out[4])
         if ((uc >> 24) != 0x80 || (ud >> 24) != 0x80 || uds != 0x800) continue;
         if ((dp >> 24) != 0x80 || ds == 0 || ds > 0x100000 || (ds & 7)) continue;
         if ((rdl_r32(&c, dp + ds - 8) >> 24) != 0xDF) continue;      /* ends in G_ENDDL */
-        out[n++] = 0x80000000u | o;
+        out[n++] = RDL_KSEG0 | o;
     }
     return n;
 }

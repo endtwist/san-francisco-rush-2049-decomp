@@ -65,8 +65,9 @@ static struct {
     u32 first[ROUTES];                           /* the stream index of each list's header record */
     u32 records;                                 /* the records of the stream (the four headers and their points) */
     NlRoutePt8 after[ROUTE_AFTER_RECORDS];       /* the records past the last list as the last read of each found them (route_list_point) */
-    u32 base;                                    /* the blob position of the branch records (0: the tables are not in the address map) */
-    u32 end;                                     /* the blob position after the last route list */
+    u32 branches_at;                             /* the blob offset of the branch records */
+    u32 base;                                    /* the original's address of the branch records (0: the tables are not in the address map) */
+    u32 end;                                     /* the original's address after the last route list (the heap reads past it, route_list_point) */
 } road_tables;
 
 /* The header of a route list (8 bytes: the point count in the high half of the first word; the rest of the header is zero in every route resource) seen as a
@@ -84,10 +85,10 @@ static NlRoutePt8 route_header_record(u32 word0, u32 word1)
     return r;
 }
 
-/* a branch record of the blob keeps the position of its point run */
+/* a branch record of the blob keeps the address of its point run */
 static void section_points_set(u32 section, u32 points)
 {
-    track_blob_set_word(section + 12, points);
+    track_blob_set_word(section + 12, track_blob_origin(points));
 }
 
 /* the tables leave the address map */
@@ -169,7 +170,7 @@ static void road_tables_decode(u32 branches_at, u32 points_at)
         if (points > ROUTE_POINTS_MAX)
             pp_fault("road_data_load: a route list longer than the table holds", (u32)k);
         route_point_counts[k] = (s16)points;
-        route_data_pos[k] = run + 8;
+        route_data_pos[k] = track_blob_origin(run + 8);
         road_tables.first[k] = head;
         road_tables.stream[head] = route_header_record(routes[k].numPoints, track_blob_u32(run + 4u));
         road_tables.records = head + 1u + points;
@@ -183,18 +184,19 @@ static void road_tables_decode(u32 branches_at, u32 points_at)
             point->speed = track_blob_u8(at + 6u);
             point->type = track_blob_u8(at + 7u);
         }
-        nat_foreign_add(run + 8u, points * ROUTE_RECORD, &road_tables.stream[head + 1u], points * (u32)sizeof(NlRoutePt8), ROUTE_RECORD,
+        nat_foreign_add(track_blob_origin(run + 8u), points * ROUTE_RECORD, &road_tables.stream[head + 1u], points * (u32)sizeof(NlRoutePt8), ROUTE_RECORD,
                         (u32)sizeof(NlRoutePt8), "map");
         routes[k].points = &road_tables.stream[head + 1u];
         run = run + 8u + points * ROUTE_RECORD;
     }
-    nat_foreign_add(points_at, vertices * POINT_RECORD, road_tables.points.pts, vertices * (u32)sizeof(RoadPoint), POINT_RECORD,
+    nat_foreign_add(track_blob_origin(points_at), vertices * POINT_RECORD, road_tables.points.pts, vertices * (u32)sizeof(RoadPoint), POINT_RECORD,
                     (u32)sizeof(RoadPoint), "map");
     if (count > 0)
-        nat_foreign_add(branches_at, count * BRANCH_RECORD, road_tables.branches.b, count * (u32)sizeof(RoadBranch), BRANCH_RECORD,
+        nat_foreign_add(track_blob_origin(branches_at), count * BRANCH_RECORD, road_tables.branches.b, count * (u32)sizeof(RoadBranch), BRANCH_RECORD,
                         (u32)sizeof(RoadBranch), "map");
-    road_tables.base = branches_at;
-    road_tables.end = run;
+    road_tables.branches_at = branches_at;
+    road_tables.base = track_blob_origin(branches_at);
+    road_tables.end = track_blob_origin(run);
     track_vertex_table = &road_tables.points.pts[0].x;
     route_pts = &road_tables.points;
     road_graph.branches = count > 0 ? &road_tables.branches : NULL;
@@ -245,7 +247,7 @@ const NlRoutePt8 *route_list_point(s32 set, s32 i)
  * branches pointer names) */
 static void road_links_store(const RoadView *view)
 {
-    u32 at = view->count > 0 ? nat_map_n64(road_graph.branches) : 0;
+    u32 at = road_tables.branches_at;   /* the records road_graph.branches was decoded from */
     s32 i;
 
     for (i = 0; i < view->count; i++) {
@@ -379,7 +381,7 @@ void road_data_load(void)
         gate_path_lengths_compute();
         return;
     }
-    blob = track_blob + ROAD_SECTION_OFFSET;
+    blob = ROAD_SECTION_OFFSET;
     /* the header: the node count, a halfword and the three bytes after the branch count that the model keeps (road_header_extra), the branch
      * count; its two pointer words are not read (the branches pointer is set by the decode) */
     map_net = track_blob_u16(blob);
@@ -387,7 +389,7 @@ void road_data_load(void)
     road_graph.branch_count = track_blob_u8(blob + 8);
     for (i = 0; i < 3; i++)
         road_header_extra.bytes_after_branch_count[i] = track_blob_u8(blob + 9 + (u32)i);
-    road_branch_table_pos = road_graph.branch_count > 0 ? blob + 16 : 0;
+    road_branch_table_pos = road_graph.branch_count > 0 ? track_blob_origin(blob + 16) : 0;
     sections = blob + 16 + (u32)road_graph.branch_count * BRANCH_RECORD;
     track_state_block.vertex_count = track_blob_u16(sections);
     road_tables_decode(blob + 16, sections + 2);

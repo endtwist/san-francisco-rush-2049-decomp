@@ -25,10 +25,8 @@ void hw_sample_cache_init(u16 count)
     s32 i;
     SampleCacheLine *node;
     SampleCacheLine *last;
-    u32 block;
     sample_cache_buffers = mx_alloc((u32)(count * 1536), 0);
-    block = mx_alloc(count * 24u, 0);
-    sample_cache_lines = (SampleCacheLine *)nat_obj_new(NAT_SID_SampleCacheLine, block);   /* node 0, written even for no nodes */
+    sample_cache_lines = MX_ALLOC_RECORDS(SampleCacheLine, count, 24u);   /* node 0, written even for no nodes */
     sample_cache_oldest = NULL;
     sample_cache_newest = NULL;
     sample_cache_free = sample_cache_lines;
@@ -36,10 +34,10 @@ void hw_sample_cache_init(u16 count)
     sample_cache_lines->buffer = sample_cache_buffers;
     last = sample_cache_lines;
     for (i = 1; i < count; i++) {
-        node = (SampleCacheLine *)nat_obj_new(NAT_SID_SampleCacheLine, block + (u32)i * 24u);
+        node = &sample_cache_lines[i];
         last->next_node = node;
         node->prev_node = last;
-        node->buffer = sample_cache_buffers + (u32)(i * 1536);
+        node->buffer = sample_cache_buffers + i * 1536;
         last = node;
     }
     last->next_node = NULL;

@@ -148,7 +148,7 @@ s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s3
                     if (!node_matrix(node, view, count, gfx_frame.mtx_cursor->w))
                         break;
                     gfx_emit_ptr(&gfx, G_MTX << 24 | 0x380000u | ((u32)(more ^ 1) & 0xFF), gfx_frame.mtx_cursor);
-                    gfx_frame.mtx_cursor++;                     /* the next 64-byte matrix */
+                    gfx_frame.mtx_cursor++;
                 }
                 if (node->mode >= 0)
                     node_lights(&gfx, node);

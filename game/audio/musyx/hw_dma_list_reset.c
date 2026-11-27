@@ -9,15 +9,12 @@
  * ROM: 0x80011894 (44 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx.h"
 
 
 void hw_dma_list_reset(void)
 {
-    u32 value;
-    value = nat_map_n64(pi_requests);
-    handle = value & ~15u;
-    dcache_hint_counter = value;
+    dcache_hint_counter = pi_requests;   /* the hint cursor at the first request */
+    handle = 0;                          /* the dirty-line mark at the line of the first request (the request block is line aligned) */
     pi_request_count = 0;
 }

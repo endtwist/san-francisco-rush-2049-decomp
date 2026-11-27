@@ -20,7 +20,6 @@
 
 
 OSMesgQueue hw_dma_queue;
-u32 hw_dma_block;                    /* the heap block of the request list (hw_dma_exit frees it) */
 static OSMesg hw_dma_done[1];
 
 void hw_dma_init(u16 count, u32 frequency, u8 mode)
@@ -35,11 +34,7 @@ void hw_dma_init(u16 count, u32 frequency, u8 mode)
     size = pp_f2i_u32((f32)(hw.dma_slot_count * size) * dma_size_scale);
     size = (((size + 63) >> 6) * 40 + 15) & 65520;
     dma_work_size = size;
-    hw_dma_block = mx_alloc((u32)(hw.dma_slot_count * 2) * 12u, 0);      /* the heap block the original takes (its place in the heap stays); the requests are the host array */
-    pi_requests = (PiRequest *)calloc((size_t)hw.dma_slot_count * 2, sizeof *pi_requests);
-    /* the requests stand where the original keeps them, in its heap block: a pointer to a request names the block's record (the root pi_requests, 0x8003802C,
-     * holds the block's address; hw_dma_list_reset takes the cache hint from it) */
-    nat_foreign_add(hw_dma_block, (u32)(hw.dma_slot_count * 2) * 12u, pi_requests, (u32)(hw.dma_slot_count * 2) * (u32)sizeof *pi_requests, 12u, (u32)sizeof *pi_requests, "map");
+    pi_requests = MX_ALLOC_RECORDS(PiRequest, hw.dma_slot_count * 2, 12u);   /* the request list: the records of its heap block (the root pi_requests names it) */
     osCreateMesgQueue(&hw_dma_queue, hw_dma_done, 1);
     hw.dma_busy = 0;
     hw_codebook_cache_init((s32)hw.dma_slot_count);

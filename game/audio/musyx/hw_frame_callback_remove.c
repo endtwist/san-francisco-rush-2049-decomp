@@ -20,5 +20,5 @@ void hw_frame_callback_remove(void)
     while (hw.frame_callback_drain > 0) {
         pp_spin();   /* ROM: lh / bgtzl self on 0x80038362, counted down by the audio thread */
     }
-    pp_audio_frame_callback_clear(SND_AUDIO_FRAME_CALLBACK);
+    pp_audio_frame_callback_clear(snd_audio_frame);
 }

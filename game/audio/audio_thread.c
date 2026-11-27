@@ -69,7 +69,7 @@ s32 gc_audio_ai_step(void)
     if (m == 1) {
         u32 nb = hw.ai_buffer_count;
         hw.ai_playing_index = (u8)pp_rem_s32(hw.ai_playing_index + 1, (s32)nb);
-        osAiSetNextBuffer(nat_map_host(ai_buffers[hw.ai_playing_index].ptr), 768);
+        osAiSetNextBuffer(ai_buffers[hw.ai_playing_index].ptr, 768);
     }
     return m;
 }

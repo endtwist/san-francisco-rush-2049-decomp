@@ -5,8 +5,6 @@
  * that an index taken from game state lies inside the array: the original wrote below or above its table when the
  * state held a bad value, native code cannot (audit rule PTR_ARITH: bounds checked at the access).
  *
- * MX_ADDR gives the address value of a native object for the state words that still hold pointers as u32 (the model keeps them as
- * u32 words): a pointer is turned into such a word where it is stored, nowhere else.
  *
  * MX_VOICE(i) is voice i of the voice block hw.voice_slots points at (hw_voices_alloc: voice[0] of the AudioVoiceBlock it makes at the block it allocates).
  */
@@ -18,7 +16,6 @@
 #define MX_CHECK(i, a) assert((s32)(i) >= 0 && (s32)(i) < MX_COUNT(a))
 /* a count word of game state that has to be a valid number of entries of the native array (guard, not behaviour) */
 #define MX_CHECK_COUNT(n, a) assert((s32)(n) >= 0 && (s32)(n) <= MX_COUNT(a))
-#define MX_ADDR(p) nat_map_n64(p)
 
 #define MX_VOICE(index) mx_voice((s32)(index))
 static inline AudioState *mx_voice(s32 index)

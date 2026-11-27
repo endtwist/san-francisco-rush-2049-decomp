@@ -11,6 +11,7 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
+#include "native/nat_gbi.h"
 #include "musyx.h"
 
 
@@ -26,6 +27,6 @@ s32 hw_subframe_process(u16 index, u16 count)
             synth_update();
         }
     }
-    hw_subframe_build(NAT_AT(ai_buffers, index).ptr, count);
+    hw_subframe_build(gfx_address_of(NAT_AT(ai_buffers, index).ptr), count);   /* the output word of the commands: the AI ring buffer */
     return 1;
 }

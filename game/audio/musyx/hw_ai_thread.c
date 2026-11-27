@@ -20,10 +20,10 @@
 
 #define AI_BUFFER_BYTES 768        /* one ring buffer: 192 stereo frames of 16-bit samples */
 
-/* the host memory of ring buffer i (the word ai_buffers[i].ptr holds its place in the game's memory) */
-static void *ai_ring_buffer(s32 i)
+/* ring buffer i */
+static s16 *ai_ring_buffer(s32 i)
 {
-    return nat_map_host(ai_buffers[i].ptr);
+    return ai_buffers[i].ptr;
 }
 
 /* The ring of AI buffers: hw.ai_buffer_count (16 or 24, halved at 22050 Hz or lower) buffers of 768 bytes in one allocation, ai_buffers[i].ptr
@@ -44,9 +44,9 @@ void hw_ai_thread(void *argument)
         hw.ai_buffer_count = (u16)(hw.ai_buffer_count >> 1);
     }
     MX_CHECK_COUNT(hw.ai_buffer_count, ai_buffers);
-    ai_buffers[0].ptr = mx_alloc((u32)(hw.ai_buffer_count * AI_BUFFER_BYTES), 128);
+    ai_buffers[0].ptr = (s16 *)mx_alloc((u32)(hw.ai_buffer_count * AI_BUFFER_BYTES), 128);
     for (i = 1; i < hw.ai_buffer_count; i++) {
-        ai_buffers[i].ptr = ai_buffers[i - 1].ptr + AI_BUFFER_BYTES;
+        ai_buffers[i].ptr = ai_buffers[i - 1].ptr + AI_BUFFER_BYTES / 2;
     }
     memset(ai_ring_buffer(0), 0, (size_t)(hw.ai_buffer_count * AI_BUFFER_BYTES));
     osWritebackDCache(ai_ring_buffer(0), hw.ai_buffer_count * AI_BUFFER_BYTES);

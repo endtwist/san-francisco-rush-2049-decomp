@@ -18,6 +18,7 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
+#include "native/nat_gbi.h"
 #include "musyx.h"
 #include "native/nat_table.h"
 
@@ -26,7 +27,7 @@
  * the model's roots, so a block is made as a record the first time it is reached. */
 AudioBlock *hw_command_block(u32 k)
 {
-    return NAT_TABLE_RECORD(AudioBlock, hw.sfd_current, k, 2576u);
+    return &hw.sfd_current[k];
 }
 
 /* the number of blocks built so far in the buffer: the halfword the word hw.sfd_used_ptr points at (hw.sfd_used0 or sfd_used1) */
@@ -59,7 +60,7 @@ void hw_subframe_build(u32 output, u16 samples)
     } else {
         NAT_AT(block->cmd, block->count - 1).output = output;
     }
-    block->work = hw.work_buffer;
+    block->work = gfx_address_of(hw.work_buffer);   /* the command word of the mixer work area */
     block->changed = changed;
     block->loop = hw.delay_loop;
     if (block->loop != NULL) {
@@ -70,9 +71,8 @@ void hw_subframe_build(u32 output, u16 samples)
     }
     USED = (u16)(USED + 1);
     if (USED < hw.sfd_block_count) {
-        u32 cursor = MX_ADDR(hw.sfd_current) + USED * 2576u + 16;
-        hw.cmd_cursor_aligned = cursor & ~15u;
-        hw.cmd_cursor = cursor;
+        hw.cmd_cursor = &hw_command_block(USED)->cmd[0];
+        hw.cmd_cursor_aligned = hw.cmd_cursor;   /* line aligned: block USED starts 2576 (161 lines) after the line-aligned buffer */
         hw_command_block(USED)->count = 0;
     }
 }

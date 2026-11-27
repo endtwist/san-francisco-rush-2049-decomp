@@ -74,4 +74,6 @@ void *heap_payload_align(void *payload, u32 add, u32 mask);
 u32 heap_payload_origin(const void *p);
 /* the payload of the overlay region block (0x8038A400, 0x30F80 bytes in the original) for heap_alloc_at / heap_free */
 void *overlay_region(void);
+/* nat_foreign_add by the payload a foreign array lies over (hw_dma_init: pi_requests over its request block) */
+void nat_foreign_add_payload(void *payload, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what);
 #endif
