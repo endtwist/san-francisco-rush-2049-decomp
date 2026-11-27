@@ -1,6 +1,8 @@
 """Seeds of round 2 task U6 for units no session calls: callback_init (0x80100D30), struct_callback_init (0x8010B528). Entry only: a blit of
 the pool at 0x80146210 (64 bytes each), the one UpdateBlit callee call; the reference records the result (seed_cases.py)."""
 BLITS = 0x80146210
+# the templates of the functions of this spec (no session records them: seed_cases.py takes the one of --fn)
+TEMPLATES = {0x80100D30: {'addr': 0x80100D30, 'sym': b'game/boot/callback_init.c', 'ret': 'i', 'sp': 0x8081A538}}
 UPDATE = 0x80094EC8
 
 

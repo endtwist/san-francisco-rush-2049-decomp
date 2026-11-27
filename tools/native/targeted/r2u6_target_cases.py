@@ -10,6 +10,10 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+# the templates of the functions of this spec (no session records them: seed_cases.py takes the one of --fn)
+TEMPLATES = {a: {'addr': a, 'sym': ('game/objects/%s.c' % n).encode(), 'ret': 'v', 'sp': 0x8081A538}
+             for a, n in ((0x8010D9CC, 'target_knockdown_start'), (0x8010DAF8, 'target_hit_stationary_start'), (0x8010DBB8, 'target_hit_turn_start'),
+                          (0x8010E72C, 'target_visual_start'), (0x8010DF90, 'target_pickup_collect'))}
 ALLOC = 0x80090284
 SFX = 0x800FEA00
 LOOK = 0x8008B4C4
