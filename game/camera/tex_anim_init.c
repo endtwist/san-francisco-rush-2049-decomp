@@ -15,35 +15,18 @@
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "render/thunk_words.h"
 #include "native/loaders/nl_objs.h"
-#include "native/nat_table.h"
 #include "native/nat_gbi.h"
 
 void *res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
-u32 tex_dl_image_get(const u8 *dl);     /* render/tex_dl_image_get.c */
+const void *tex_dl_image_get(const u8 *dl);     /* render/tex_dl_image_get.c */
 
 
-/* the track's tables are records at the original's stride from their first record (nat_table.h: the model keeps no native array) */
-#define TEX_ANIM_ROW_N64 20u
-#define TEX_SEQUENCE_N64 20u
-#define TEX_ITEM_N64 12u
-
-static inline TexAnimRow *tex_anim_row(TexAnimRow *rows, s32 k)
-{
-    return NAT_TABLE_RECORD(TexAnimRow, rows, k, TEX_ANIM_ROW_N64);
-}
-
-static inline TexSequence *tex_sequence(TexSequence *sequences, s32 k)
-{
-    return NAT_TABLE_RECORD(TexSequence, sequences, k, TEX_SEQUENCE_N64);
-}
-
-/* item i of a sequence */
+/* item i of a sequence (the items are an array of the track's item tables, tex_flipbook_items_lo / _hi or static_flipbook_frames) */
 static inline TexItem *tex_sequence_item(const TexSequence *seq, s32 i)
 {
-    return NAT_TABLE_RECORD(TexItem, seq->items, i, TEX_ITEM_N64);
+    return &seq->items[i];
 }
 
 /* the name of a row or an item: the string bytes of the track data its pointer names */
@@ -65,11 +48,10 @@ static NlTexture *find_texture(const char *name)
 #define ABSENT_ENTRY_IMAGE_WORD 0u
 #define ABSENT_ENTRY_FLAGS 0u
 
-/* the image word of a texture entry (its texels, or the display list of a display-list texture: the memory-view address word the renderer
- * reads, gfx_address_of) and its flags */
-static u32 texture_image(const NlTexture *entry)
+/* the image of a texture entry (its texels, or the display list of a display-list texture) and its flags */
+static const u8 *texture_image(const NlTexture *entry)
 {
-    return entry != NULL ? gfx_address_of(entry->image) : ABSENT_ENTRY_IMAGE_WORD;
+    return entry != NULL ? entry->image : NULL;   /* an absent entry: the image word ABSENT_ENTRY_IMAGE_WORD, no image */
 }
 
 static u32 texture_flags(const NlTexture *entry)
@@ -85,10 +67,10 @@ void pp_tex_anim_init(void)
 
     if ((gstate & 8) && !expansion_pak)
         return;
-    rows = tex_anim_table[nat_idx(track_index, 38)].row;
+    rows = tex_anim_table[nat_idx(track_index, 19)].row;
     if (rows != NULL) {
-        for (k = 0; tex_anim_row(rows, k)->name; k++) {
-            TexAnimRow *row = tex_anim_row(rows, k);
+        for (k = 0; rows[k].name; k++) {
+            TexAnimRow *row = &rows[k];
 
             row->time = 0.0333333f;
             if (row->kind >= 9) {
@@ -98,17 +80,17 @@ void pp_tex_anim_init(void)
                 const NlPalette *palette = (const NlPalette *)res_palette_find(name_string(row->name), &id, 0, (s8)(lang.language - 1));
 
                 if (palette != NULL)
-                    row->data = gfx_address_of(palette->colors);
+                    row->data = palette->colors;
             }
         }
     }
     if (no_hud)
         return;
-    sequences = tex_flipbook_table[nat_idx(track_index, 315)].sequence;
+    sequences = tex_flipbook_table[nat_idx(track_index, 19)].sequence;
     if (sequences == NULL)
         return;
-    for (k = 0; tex_sequence(sequences, k)->count; k++) {
-        TexSequence *seq = tex_sequence(sequences, k);
+    for (k = 0; sequences[k].count; k++) {
+        TexSequence *seq = &sequences[k];
 
         for (i = 0; i < seq->count; i++) {
             TexItem *item = tex_sequence_item(seq, i);
@@ -124,12 +106,10 @@ void pp_tex_anim_init(void)
             item->resource = entry;
             if (texture_flags(entry) & 134217728)
                 item->output = texture_image(entry);
-            else {
-                ThunkBytes list;    /* the display list of the bank entry: the commands up to the first image command or the end */
-
-                item->output = tex_dl_image_get(thunk_dl_load(&list, texture_image(entry), 8192, 1, 0));
-                thunk_bytes_store(&list);
-            }
+            else if (entry != NULL)
+                item->output = tex_dl_image_get(entry->image);   /* the image of the entry's display list */
+            else
+                item->output = NULL;   /* an absent entry has no list (the original walked the console's low memory from 0 for one) */
             seq->time = seq->default_time;
             seq->current = seq->maximum;
         }
