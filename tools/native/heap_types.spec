@@ -5263,3 +5263,13 @@ rootattr records_row_names_chars | w= | count=165 ;;   /* the strings records_ro
 rootattr records_totals_row_tex_lo | count=8
 addroot menu_row_strings 0x803B8C78 u8 96 | w=1000000 | macro=TEXT_ROOT
 rootattr after_title_blits_chars | w= | count=30 ;;   /* the image names after_title_blits / fe_ovl name (front-end overlay) */
+#   untyped runs the lanes removed (no home in the model any more: the platform's scheduler words, the removed audio voice / codebook / sample
+#   cache roots whose records are heap objects now, the text bytes between the format strings) and gave back
+rawdrop 0x8002E928 0x8002E92C
+rawdrop 0x8002E960 0x8002E964
+rawdrop 0x8002E998 0x8002E99C
+rawdrop 0x80120390 0x8012039C
+rawdrop 0x801A8540 0x801A9240
+rawdrop 0x801ADB00 0x801AE280
+rawdrop 0x802142E0 0x80215AF8
+rawadd 0x8011AF28 0x8011AF3C
