@@ -30,7 +30,7 @@
 #include "boot_vi.h"
 
 extern OSMesgQueue hw_dma_queue;
-extern u32 hw_dma_block;                    /* audio/musyx/hw_dma_init.c */
+extern void *hw_dma_block;                  /* audio/musyx/hw_dma_init.c */
 
 #define K_THREAD_TAIL 0x8002C3D0u          /* __osThreadTail: an empty thread list */
 #define K_ACTIVEQUEUE 0x8002C3DCu
@@ -275,7 +275,7 @@ static void kernel_image_write(u8 *img)
     /* MusyX's PI request list: a host array (hw_dma_init.c) that stands for the heap block hw_dma_block ("map" entry: the image holds no byte of it);
      * the original's records are {length, source, destination} words */
     if (pi_requests && hw_dma_block) {
-        u32 at = hw_dma_block;   /* the block's address in the original (hw_dma_block is still its address word) */
+        u32 at = heap_payload_origin(hw_dma_block);   /* the block's address in the original */
         for (u32 i = 0; i < (u32)hw.dma_slot_count * 2u; i++) {
             kw32(img, at + 12u * i + 0, pi_requests[i].length);
             kw32(img, at + 12u * i + 4, pi_requests[i].src);
