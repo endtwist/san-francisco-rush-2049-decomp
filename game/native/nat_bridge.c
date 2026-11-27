@@ -9,6 +9,7 @@
 #include "native/nat.h"
 #include "native/nat_bridge.h"
 #include "native/nat_gfx3d.h"
+#include "native/nat_gbi.h"
 
 #define BRIDGE_MAX_CARS 8
 
@@ -449,8 +450,8 @@ void nat_bridge_frame_bytes(uint32_t phys, uint8_t *dst, uint32_t n)
     out_block_bytes(phys, dst, n);
 
     for (i = 0; i < 2; i++) {
-        u32 fb = taskrec[i].commands & 0x1FFFFFFFu;
-        u32 fe = taskrec[i].commands != 0 ? fb + (u32)sizeof frame_dl[i] : fb;
+        u32 fb = taskrec[i].commands != NULL ? gfx_address_of(taskrec[i].commands) & 0x1FFFFFFFu : 0u;   /* the task's frame block, as the RSP addresses it */
+        u32 fe = taskrec[i].commands != NULL ? fb + (u32)sizeof frame_dl[i] : fb;
         u32 vb = (GFX3D_VTX_BASE & 0x1FFFFFFFu) + GFX3D_VTX_BYTES * (u32)i;
         u32 ve = vb + GFX3D_VTX_BYTES;
 

@@ -12,7 +12,7 @@
  * ROM: 0x80090308 (1128 bytes)
  * Native: the car's pool is car_particle_pools[car], its four particles the CarParticle records of car_particles_<car> and their scene
  * nodes the pool's handle_0..3 (handle_4 is the glow node, its matrix glow_mat); the colour words are the scene nodes' v3C. mat3_copy,
- * the effect node, the scene nodes and crash_effect_spawn are direct calls. The effect node's callback word is the entry word that PhysicsObjectList_Update maps back to car_explosion_particles_update.
+ * the effect node, the scene nodes and crash_effect_spawn are direct calls. The effect node's callback is car_explosion_particles_update itself.
  */
 #include "native/nat_bounds.h"
 #include "native/nat_track_b5.h"
@@ -24,7 +24,7 @@ EffectNode * effect_node_alloc(void);
 void pp_car_explosion_spawn(s16 car);
 void mat3_copy(const f32 *src, f32 *dst);
 
-#define EFFECT_CB_CAR_EXPLOSION_PARTICLES 0x80090FECu   /* ROM: entry word of car_explosion_particles_update, as PhysicsObjectList_Update's table names it */
+void car_explosion_particles_update(EffectNode *obj, s16 mode);   /* objects/car_explosion_particles_update.c */
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the ROM's 3x3 identity */
 
@@ -46,7 +46,7 @@ void pp_car_explosion_spawn(s16 car_w)
         const CarData *vehicle = &game_car[car];
         s32 j;
 
-        node->callback = EFFECT_CB_CAR_EXPLOSION_PARTICLES;
+        node->callback = car_explosion_particles_update;
         node->value = race_clock;
         node->state = car_w;
         for (j = 0; j < 4; j++) {
