@@ -154,7 +154,7 @@ class Names:
 # ---------------------------------------------------------------------------------------------------- data classes
 class Member:
     __slots__ = ('name', 'ctype', 'off', 'w', 'count', 'es', 'weight', 'named', 'alts', 'target', 'src', 'native_off', 'lit', 'altst', 'ptype', 'inner', 'innerst', 'fnty', 'fnalt',
-                 'flag', 'cc', 'at', 'cconst', 'calts', 'cdt')
+                 'flag', 'cc', 'at', 'cconst', 'calts', 'cdt', 'padn')
 
     def __init__(self, name, ctype, off, w, count=1, es=None, weight=1, named=False, src='', target=None):
         self.name, self.ctype, self.off, self.w, self.count = name, ctype, off, w, count
@@ -173,6 +173,7 @@ class Member:
         self.cc = None          # spec `;;TEXT`: a C comment written after the declaration (TEXT verbatim, its leading blanks included)
         self.at = None          # spec `| at=N`: the native offset (a struct whose C body is written by hand, `@c` lines)
         self.cconst = False     # spec target `const:X`: the pointer is declared `const X *` (the serializer target is X's when X is a struct)
+        self.padn = None        # spec `| padname=NAME`: the name the padding of its union views is called after (default: the member's)
         self.cdt = None         # spec `| ctype=TYPE`: the declared C type of the member (NatIndexUnion: an index or a record pointer); the rows keep the kind
         self.calts = []         # spec `| alt=TYPE NAME`: C-only alternatives of the member (a union with it; no row: the serializer fills the member)
 
@@ -1008,6 +1009,7 @@ ROOT_ATTRS = {}      # root name (the state-map name or the final C name) -> (at
                     # kind of a scalar root: ptr for an address word), ctype=TYPE (the C pointee of a ptr root), fn=FNTYPE (a function-pointer
                     # root), late (declared and defined after the others), macro=PTR_ROOT|TEXT_ROOT (its nat_roots row as that macro)
 ROOT_ADDS = []       # `addroot` lines: (name, address, kind or struct, count, stride)
+RAW_GAP = {}         # `rawgap ADDR N`: N store bytes left unused before the run at ADDR
 RAW_ADD = []         # `rawadd LO HI`: N64 bytes [LO, HI) that are untyped runs (bytes a lane gave back to the runs)
 RAW_DROP = []        # `rawdrop LO HI`: N64 bytes [LO, HI) that leave the untyped runs (a lane removed them: no native code reads them)
 KEEP_STRUCT = {}     # `keepstruct BLOCK [SIZE]`: a placeholder block of one member stays a struct (of N64 size SIZE) instead of a plain root
@@ -1135,6 +1137,9 @@ def load_spec(names):
             ROOT_ADDS.append((f[1], int(f[2], 0), f[3], int(f[4], 0), int(f[5], 0) if len(f) > 5 else 0))
             ROOT_ATTRS[f[1]] = (dict(ROOT_ATTRS.get(f[1], ({}, None))[0], **at), cc)
             continue
+        if f[0] == 'rawgap':
+            RAW_GAP[int(f[1], 0)] = int(f[2], 0)
+            continue
         if f[0] in ('rawdrop', 'rawadd'):
             (RAW_DROP if f[0] == 'rawdrop' else RAW_ADD).append((int(f[1], 0), int(f[2], 0)))
             continue
@@ -1258,6 +1263,8 @@ def member_attrs(m, at, cc):
         m.flag = at['flag']
     if 'ctype' in at:
         m.cdt = at['ctype']
+    if 'padname' in at:
+        m.padn = at['padname']
     if 'alt' in at:
         m.calts = [tuple(x.strip().rsplit(' ', 1)) for x in at['alt'].split(';')]
     if cc is not None:
@@ -2264,7 +2271,7 @@ def cdecl1(m):
             packed = False
             for (nm, ct, noff, w, n64, alts) in ly:
                 if noff > pos:
-                    body.append('u8 _pad_%s_%d_%d[%d];' % (m.name, li, pos, noff - pos))
+                    body.append('u8 _pad_%s_%d_%d[%d];' % (m.padn or m.name, li, pos, noff - pos))
                 if noff % w:
                     packed = True
                 if alts:
@@ -2435,7 +2442,7 @@ def emit_header(M):
                     A(root_decl(rby[n], True))
     A('')
     A('/* The touched bytes no member covers (untyped runs, tools/native/native_raw.tsv): one store, the runs are slices of it. */')
-    A('extern u8 nat_raw_store[%d];' % max(1, M.report.get('raw_runs', (0, 0))[1]))
+    A('extern u8 nat_raw_store[%d];' % max(1, raw_store(M)[1]))
     A('')
     A('#endif')
     return text_edits('h', '\n'.join(L) + '\n')
@@ -2501,7 +2508,7 @@ def emit_layout_c(M):
             A(root_decl(r, False))
     for n in grouped:
         A(root_decl(rby[n], False))
-    A('u8 nat_raw_store[%d];' % max(1, M.report.get('raw_runs', (0, 0))[1]))
+    A('u8 nat_raw_store[%d];' % max(1, raw_store(M)[1]))
     A('')
     for st in M.structs:
         if st.casserts:
@@ -2545,13 +2552,10 @@ def emit_layout_c(M):
         A('#define TEXT_ROOT(name, b, c) { #name, (void *)name, 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* a byte (text) array that is a root of its own: name, address, bytes */')
     A('#define RAW(o, b, c) { 0, nat_raw_store + (o), 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* an untyped run: offset in the store, address, bytes */')
     A('const NatRoot nat_roots[] = {')
-    raw_off = 0
-    raw_at = {}
+    raw_at = raw_store(M)[0]
     for r in M.live_roots:
         if getattr(r, 'raw', False):
-            A('    RAW(%d,%08X,%d),' % (raw_off, r.base, r.count))
-            raw_at[id(r)] = raw_off
-            raw_off += r.count
+            A('    RAW(%d,%08X,%d),' % (raw_at[id(r)], r.base, r.count))
             continue
         mac = root_attrs(r)[0].get('macro')
         if mac == 'PTR_ROOT':
@@ -2742,12 +2746,24 @@ def emit_tsv(M):
 def emit_raw(M):
     L = ['# GENERATED by tools/native/gen_native.py: the untyped byte runs: touched in the 22 sessions with no member covering them, or the bytes of placeholder globals no code names (prune pass): N64 address, length, offset in nat_raw_store. Each is a block with no layout: a name that code starts to use (prune_keep.tsv) or a typing in the state tables brings it back as a typed global, regenerate, and it leaves this list.',
          'n64_base\tlength\tstore_offset']
+    offs, size = raw_store(M)
+    for r in M.live_roots:
+        if getattr(r, 'raw', False):
+            L.append('0x%08X\t%d\t%d' % (r.base, r.count, offs[id(r)]))
+    return '\n'.join(L) + '\n'
+
+
+def raw_store(M):
+    """the offset of every untyped run in nat_raw_store and the store's size; a spec `rawgap ADDR N` leaves N unused store bytes before the run at ADDR
+    (the bytes of a run a lane removed without moving the runs after it)"""
+    offs = {}
     off = 0
     for r in M.live_roots:
         if getattr(r, 'raw', False):
-            L.append('0x%08X\t%d\t%d' % (r.base, r.count, off))
+            off += RAW_GAP.get(r.base, 0)
+            offs[id(r)] = off
             off += r.count
-    return '\n'.join(L) + '\n'
+    return offs, off
 
 
 def emit_report(M):

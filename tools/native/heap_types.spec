@@ -85,7 +85,7 @@ struct SndCmdSlot 24
   id    0 s16
   kind  2 u8
   used  3 s8
-  value 4 u32
+  value 4 ptr SndNode | ctype=u32 | alt=SndNode * sound | flag=NAT_MEMBER_VALUE ;;   /* the payload word: a value, or the sound node of opcodes 3, 5, 6 (NAT_MEMBER_VALUE) */
   f8    8 f32
   f12  12 f32
   f16  16 f32
@@ -1227,13 +1227,13 @@ struct GhostRefHeadA 16
   indirect 0 u8
   doubly   1 u8
   count    4 s32
-  first    8 ptr ProfileRef
+  first    8 ptr ProfileRef ;;   /* the profile list: ProfileRef nodes, linked through their slot (slot->link) */
   last    12 ptr ProfileRef
 struct GhostRefHeadB 16
   indirect 0 u8
   doubly   1 u8
   count    4 s32
-  first    8 ptr PakEntrySlot
+  first    8 ptr PakEntrySlot ;;   /* the ghost list: entry slots, linked through their entry (entry->next) */
   last    12 ptr PakEntrySlot
 root ghost_refs_a 0x8012E6D8 GhostRefHeadA 1
 root ghost_refs_b 0x80152020 GhostRefHeadB 1
@@ -5273,3 +5273,15 @@ rawdrop 0x801A8540 0x801A9240
 rawdrop 0x801ADB00 0x801AE280
 rawdrop 0x802142E0 0x80215AF8
 rawadd 0x8011AF28 0x8011AF3C
+rawgap 0x8017A640 28
+#   presentation of types.h: the headers the model's types come from, the C types the members name, comments of the lanes
+hinclude "native/nat_index_union.h"
+hinclude "native/loaders/nl_objs.h" ;;   /* NlPalette: palette records of the state (TrackLight, CarModelSlot) */
+htypedef struct FrameDl FrameDl; ;;   /* a frame block of the 3D display list (native/nat_gfx3d.h) */
+htypedef struct GuMtx GuMtx; ;;       /* a fixed-point matrix (native/gu_types.h) */
+cdoc PickSlots ; battle_pickup_setup allocates pick_tab.count * 8 bytes and makes it with nat_obj_new_bytes, so the record holds count slots
+memberattr RankIds id | ctype=NatIndexUnion | flag=NAT_MEMBER_INDEX ;;     /* an owner record (a profile handle, a ghost node) or a name-table row (rank_id.h) */
+memberattr NameEntrySource owner | ctype=NatIndexUnion | flag=NAT_MEMBER_INDEX ;;      /* the profile the name comes from, or the name-table row (rank_id.h) */
+memberattr SeqData option_word | padname=optional08
+rgroup byte_roots after pak_entries | roots=debug_spawn_entries,venue_static_lists,venue_colour_table,random_names_chars,hint_texts_chars,race_hud_blits_chars,tex_anim_row_names,tex_anim_row_names_2,tex_anim_row_names_3,track_name_strings_chars,stunt_hud_blits_chars,battle_hud_blits_chars,row_names_chars,records_row_names_chars,after_title_blits_chars ;;/* strings and byte tables of the data sections that pointer words of the sections name (byte roots, nat_data_section.c resolves a word into them) */
+text h after extern s16 language_id; ;;extern CarModelSlot car_model_slots[52];
