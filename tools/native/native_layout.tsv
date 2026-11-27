@@ -72,6 +72,8 @@ root	mix_aux_scale		0x8002D920	0	4	1	4	be	f32				1
 root	semitone_ratio		0x8002D924	0	4	1	4	be	f32				1
 root	build_date		0x8002E440	0	4	1	4	be	u32				2
 root	build_time		0x8002E444	0	4	1	4	be	u32				3
+root	rdp_init_dl		0x8002E4A0	0	8	18	8	be	struct	GfxCmd		lane-model	
+root	rsp_init_dl		0x8002E528	0	8	7	8	be	struct	GfxCmd		lane-model	
 root	res_size_table		0x8002E580	0	4	184	4	be	struct	res_size_table_t			
 root	default_language		0x8002E860	0	1	1	1	be	u8				2
 root	record_base_times		0x8002E870	0	4	28	4	be	f32				1
@@ -122,7 +124,7 @@ root	gGameStateFlag		0x80035472	0	1	1	1	be	u8				4
 root	gLzssToggle		0x80035480	0	4	1	4	be	s32				5
 root	gLzssSrc		0x800354A0	0	4	1	4	be	u32				4
 root	inptr		0x800354B0	0	4	1	4	be	ptr				12
-root	inend		0x800354B4	0	4	1	4	be	u32				4
+root	inend		0x800354B4	0	4	1	4	be	ptr				4
 root	outptr		0x800354B8	0	4	1	4	be	ptr				17
 root	bitbuf		0x800354BC	0	4	1	4	be	u32				9
 root	bitcnt		0x800354C0	0	4	1	4	be	u32				9
@@ -167,19 +169,19 @@ root	snd_hook_1		0x80038004	0	4	1	4	be	u32				1000000
 root	hw		0x80038008	0	860	1	860	be	struct	hw_t			
 root	pi_request_count		0x80038028	0	2	1	2	be	u16				1000000
 root	pi_requests		0x8003802C	0	4	1	4	be	ptr				1000000
-root	dcache_hint_counter		0x80038038	0	4	1	4	be	u32				1000000
+root	dcache_hint_counter		0x80038038	0	4	1	4	be	ptr				1000000
 root	handle		0x8003803C	0	4	1	4	be	u32				5
-root	hw_ai_thread_stack		0x800381F0	0	4	1	4	be	u32				2
+root	hw_ai_thread_stack		0x800381F0	0	4	1	4	be	ptr				2
 root	hw_ai_event_message		0x80038220	0	1	1	1	be	u8				1
 root	ai_buffers		0x80038228	0	4	24	4	be	struct	ai_buffers_t			
 root	dma_work_size		0x800382AC	0	4	1	4	be	u32				1000000
 root	hw_delay_frames		0x800382F4	0	4	1	4	be	u32				1
 root	codebook_nodes		0x80038338	0	4	1	4	be	ptr				1000000
-root	codebook_buffers		0x8003833C	0	4	1	4	be	u32				1000000
+root	codebook_buffers		0x8003833C	0	4	1	4	be	ptr				1000000
 root	codebook_cache_handle		0x80038340	0	4	1	4	be	u32				1000000
 root	codebook_active		0x80038344	0	4	1	4	be	ptr				1000000
 root	codebook_free		0x80038348	0	4	1	4	be	ptr				1000000
-root	sample_cache_buffers		0x8003834C	0	4	1	4	be	u32				1000000
+root	sample_cache_buffers		0x8003834C	0	4	1	4	be	ptr				1000000
 root	sample_cache_lines		0x80038350	0	4	1	4	be	ptr				1000000
 root	sample_cache_oldest		0x80038354	0	4	1	4	be	ptr				1000000
 root	sample_cache_newest		0x80038358	0	4	1	4	be	ptr				1000000
@@ -201,12 +203,12 @@ root	macro_search_group		0x80042634	0	4	1	4	be	s32				1
 root	macro_search_key		0x8004263C	0	2	1	2	be	struct	macro_search_key_t			
 root	data_lookup		0x80042640	0	76	1	76	be	struct	data_lookup_t			
 root	sample_search_key		0x80042648	0	2	1	2	be	struct	sample_search_key_t			
-root	sample_search_result		0x80042664	0	4	1	4	be	u32				2
-root	sample_frequency_addr		0x80042668	0	4	1	4	be	u32				1
+root	sample_search_result		0x80042664	0	4	1	4	be	ptr				2
+root	sample_frequency_addr		0x80042668	0	4	1	4	be	ptr				1
 root	curve_search_key		0x80042674	0	2	1	2	be	struct	curve_search_key_t			
 root	keymap_search_key		0x80042684	0	2	1	2	be	u16				1
 root	layer_search_key		0x80042694	0	2	1	2	be	u16				1
-root	layer_found_entry		0x8004269C	0	4	1	4	be	u32				2
+root	layer_found_entry		0x8004269C	0	4	1	4	be	ptr				2
 root	fx_search_key		0x800426A0	0	2	1	2	be	struct	fx_search_key_t			
 root	seq_nodes		0x800426B0	0	24	256	24	be	struct	SequenceNode			
 root	seq_free_notes		0x80043EB0	0	4048	1	4048	be	struct	seq_free_notes_t			
@@ -247,6 +249,7 @@ root	count		0x80056200	0	1	1	1	be	u8				3
 root	sample_info		0x80056208	0	25	1	25	be	struct	SampleInfo			
 root	cmd		0x80056228	0	8	1	8	be	struct	MacroCommand			
 root	audio_stream_slots		0x80056230	0	4648	2	4648	be	struct	audio_stream_slots_t			
+root	inflate_window		0x80084A50	0	1	4096	1	be	u8			lane-model	
 root	car_snd_defs		0x8010FD80	0	64	9	64	be	struct	CarSndDef			
 root	sfx_enable		0x8010FFC0	0	5	1	5	be	struct	sfx_enable_t			
 root	sfx_ready		0x8010FFC4	0	1	8	1	be	s8				1000000
@@ -503,9 +506,13 @@ root	text_shadow		0x80118E28	0	8	1	8	be	struct	text_shadow_t
 root	text_pulse_phase		0x80118E30	0	4	1	4	be	f32				3
 root	text_colors		0x80118E34	0	8	22	8	be	struct	text_colors_t			
 root	lang_inited		0x80118EE4	0	1	1	1	be	s8				2
-root	static_flipbook_frames		0x8011905C	0	4	30	4	be	u32				169640
-root	tex_flipbook_table		0x8011A31C	0	4	315	4	be	struct	tex_flipbook_table_t			
-root	tex_anim_table		0x8011A840	0	4	38	4	be	struct	tex_anim_table_t			
+root	tex_flipbook_items_lo		0x80118EE8	0	12	31	12	be	struct	TexItem		lane-model	
+root	static_flipbook_frames		0x8011905C	0	12	10	12	be	struct	TexItem		lane-model	
+root	tex_flipbook_items_hi		0x801190D4	0	12	40	12	be	struct	TexItem		lane-model	
+root	tex_sequences		0x801192B4	0	20	210	20	be	struct	TexSequence		lane-model	
+root	tex_flipbook_table		0x8011A31C	0	4	19	4	be	struct	tex_flipbook_table_t		lane-model	
+root	tex_anim_rows		0x8011A368	0	20	60	20	be	struct	TexAnimRow		lane-model	
+root	tex_anim_table		0x8011A840	0	4	19	4	be	struct	tex_anim_table_t		lane-model	
 root	track_name_strings		0x8011A8D8	0	4	19	4	be	ptr				1000000
 root	venue_name_addr		0x8011A924	0	4	19	4	be	u32				1
 root	video_nodes		0x8011A994	0	64	12	64	be	struct	VideoNode			
@@ -521,7 +528,7 @@ root	car_shadow_alpha		0x8011AD8F	0	1	1	1	be	u8				4
 root	corner		0x8011AD90	0	12	4	12	be	struct	QuadCorner			
 root	track_car_body_colors		0x8011ADC0	0	8	19	8	be	struct	track_car_body_colors_t			
 root	car_default_color		0x8011AE58	0	4	1	4	be	struct	car_default_color_t			
-root	venue_ptr_table		0x8011AF90	0	4	248	4	be	u32				2
+root	venue_ptr_table		0x8011AF90	0	4	248	4	be	ptr				2
 root	car_part_color_words		0x8011B438	0	4	12	4	be	u32				1
 root	track_blend_palette_index		0x8011B468	0	4	19	4	be	s32				2
 root	car_trail_offset		0x8011B4B4	0	12	13	12	be	struct	car_trail_offset_t			
@@ -551,7 +558,7 @@ root	default_view		0x8011EA18	0	24	1	24	be	struct	ViewRecord
 root	viewports		0x8011EA30	0	16	7	16	be	struct	Vp16			
 root	music		0x8011EAA0	0	1516	1	1516	be	struct	music_t			
 root	audio		0x8011EAA4	0	1	1	1	be	struct	audio_t			
-root	cb_frame		0x8011EAA8	0	4	1	4	be	u32				6
+root	cb_frame		0x8011EAA8	0	4	1	4	be	fn				6
 root	snd_service_hooks		0x8011EAAC	0	4	8	4	be	u32				1
 root	ui_fill_rgb		0x8011EACC	0	1	3	1	be	u8				830133
 root	ui_fill_alpha		0x8011EACF	0	1	1	1	be	struct	ui_fill_alpha_t			
@@ -591,7 +598,10 @@ root	fmt_results_pad		0x80120240	0	1	20	1	be	u8				1000000
 root	countdown_texture_names		0x80120288	0	1	20	1	be	u8				1000000
 root	title_text		0x8012029C	0	1	12	1	be	u8				1000000
 root	background_texture_name_text		0x801202A8	0	1	79	1	be	u8				1000000
-root	force_scale_by_difficulty		0x801202F8	0	4	19	4	be	f32				1
+root	force_scale_by_difficulty		0x801202F8	0	4	4	4	be	f32			lane-model	
+root	fmt_results_drone		0x8012031C	0	1	8	1	be	u8			lane-model	
+root	fmt_results_time		0x80120324	0	1	16	1	be	u8			lane-model	
+root	fmt_results_best_lap		0x80120334	0	1	16	1	be	u8			lane-model	
 root	stunt_drone_name		0x80120344	0	1	8	1	be	u8				1000000
 root	fmt_stunt_score		0x8012034C	0	1	4	1	be	u8				1000000
 root	fmt_stunt_best		0x80120350	0	1	4	1	be	u8				1000000
@@ -886,7 +896,7 @@ root	target_hit_stationary_time		0x801249C0	0	4	1	4	be	f32				1
 root	static_ltree		0x801249F0	0	4	288	4	be	struct	ct_data_s			
 root	static_dtree		0x80124E70	0	4	30	4	be	struct	ct_data_s			
 root	track_render		0x80124EE8	0	38912	1	38912	be	struct	track_render_t			
-root	g_grid_base		0x80124EEC	0	4	1	4	be	u32				22
+root	g_grid_base		0x80124EEC	0	4	1	4	be	ptr				22
 root	view_mtx		0x80124EF0	0	64	1	64	be	struct	Mtx4F			
 root	billboard_mtx		0x80124F30	0	64	1	64	be	struct	Mtx4F			
 root	rdptime		0x80124F70	0	4	1	4	be	u32				2
@@ -1163,7 +1173,7 @@ root	or_enable		0x80149B64	0	1	4	1	be	struct	or_enable_t
 root	view_rect_quad_bl		0x80149B68	0	8	1	8	be	struct	Rect16			
 root	stick_dpad		0x80149B74	0	1	4	1	be	struct	stick_dpad_t			
 root	view_rect_quad_br		0x80149B78	0	8	1	8	be	struct	Rect16			
-root	scene_boxes		0x80149B80	0	4	1	4	be	u32				8
+root	scene_boxes		0x80149B80	0	4	1	4	be	ptr				8
 root	options_list		0x80149B84	0	544	1	544	be	struct	options_list_t			
 root	pad_repeat_ts		0x80149B90	0	128	4	128	be	struct	PadRepeatTs			
 root	scenery_first		0x80149D90	0	2	1	2	be	s16				1000000
@@ -1246,10 +1256,10 @@ root	g_segs		0x80152034	0	124	1	124	be	struct	g_segs_t
 root	stunt_scores		0x80152038	0	120	4	120	be	struct	StuntScore			
 root	prev_pos		0x80152218	0	12	6	12	be	struct	prev_pos_t			
 root	zlib_dist_code		0x80152260	0	1	512	1	be	struct	zlib_dist_code_t			
-root	g_polylists		0x80152460	0	4	1	4	be	u32				7
+root	g_polylists		0x80152460	0	4	1	4	be	ptr				7
 root	audio_groups_data		0x80152464	0	4	1	4	be	ptr				1000000
 root	zlib_length_code		0x80152468	0	1	256	1	be	struct	zlib_length_code_t			
-root	g_vidx		0x80152568	0	4	1	4	be	u32				5
+root	g_vidx		0x80152568	0	4	1	4	be	ptr				5
 root	team_kills		0x8015256C	0	1	4	1	be	struct	team_kills_t			
 root	hhigh		0x80152570	0	1	1	1	be	s8				33
 root	view3_blend_skip		0x80152574	0	1	4	1	be	s8				3
@@ -1385,7 +1395,7 @@ root	pads		0x80156CF0	0	16	4	16	be	struct	PadState
 root	res_slots		0x80156D38	0	20	64	20	be	struct	ResSlot			
 root	g_mode_addr		0x80157238	0	4	1	4	be	s32				56
 root	clock_on		0x8015723C	0	1	1	1	be	s8				7
-root	frame_buffer_1		0x80157240	0	4	1	4	be	u32				9
+root	frame_buffer_1		0x80157240	0	4	1	4	be	ptr				9
 root	abort_flag		0x80157244	0	1	1	1	be	s8				22
 root	bbox_vertices		0x80157248	0	16	1024	16	be	struct	BboxVertex			
 root	wl		0x8015B248	0	4	1	4	be	s32				10
@@ -1631,13 +1641,13 @@ root	track_list_y_low		0x803B772C	0	4	1	4	be	f32				1000000
 root	track_row_depth		0x803B7730	0	4	1	4	be	f32				1000000
 root	track_list_depth		0x803B7734	0	4	1	4	be	f32				1000000
 root	track_venue_name		0x803B7738	0	4	20	4	be	ptr				1000000
-root	track_venue_blit_owner		0x803B7788	0	4	19	4	be	u32				1000000
+root	track_venue_blit_owner		0x803B7788	0	4	19	4	be	ptr				1000000
 root	track_row_defaults		0x803B77D4	0	84	7	84	be	struct	TrackRowDefaults			
 root	track_venue_camera_y		0x803B7A20	0	4	19	4	be	f32				1000000
 root	track_blit_descriptors		0x803B7A6C	0	36	17	36	be	struct	BlitDescriptor			
 root	track_venue_resource		0x803B7CDC	0	4	1	4	be	s32				1000000
 root	fe_ovl_track_venues		0x803B7CE4	0	72	20	72	be	struct	fe_ovl_track_venues_t			
-root	track_arrow_blit_name		0x803B8294	0	4	32	4	be	u32				1000000
+root	track_arrow_blit_name		0x803B8294	0	4	32	4	be	ptr				1000000
 root	track_venue_offered		0x803B8314	0	1	19	1	be	s8				1000000
 root	track_name_pos		0x803B832C	0	4	3	4	be	f32				1000000
 root	track_venue_origin		0x803B8338	0	4	3	4	be	f32				1000000
@@ -1939,56 +1949,56 @@ member	hw_t	alloc_fn	0x10	16	4	1	4	be	u32			N4.tsv	13
 member	hw_t	free_fn	0x14	20	4	1	4	be	u32			N4.tsv	17
 member	hw_t	frame_hook	0x18	24	4	1	4	be	u32			N4b.tsv	8
 member	hw_t	pre_frame_hook	0x1C	28	4	1	4	be	u32			N4b.tsv	4
-member	hw_t	cmd_cursor	0x28	32	4	1	4	be	u32			N4b.tsv	4
-member	hw_t	cmd_cursor_aligned	0x2C	36	4	1	4	be	u32			N4b.tsv	4
-member	hw_t	ai_playing_index	0x280	40	1	1	1	be	u8			N4.tsv	9
-member	hw_t	ai_sample_rate	0x284	44	4	1	4	be	u32			N4b.tsv	8
-member	hw_t	ai_ring_24	0x288	48	1	1	1	be	u8			N4.tsv	5
-member	hw_t	ai_paused	0x289	49	1	1	1	be	u8			N4.tsv	4
-member	hw_t	ai_buffer_count	0x28A	50	2	1	2	be	u16			N4.tsv	13
-member	hw_t	voice_slots	0x28C	56	4	1	4	be	ptr	AudioVoiceBlock		N4.tsv	54
-member	hw_t	voice_block	0x290	64	4	1	4	be	ptr	AudioVoiceBlock		N4.tsv	6
-member	hw_t	voice_count	0x294	72	2	1	2	be	u16			N4.tsv	5
-member	hw_t	sfd_buffer_index	0x296	74	1	1	1	be	u8			N4.tsv	6
-member	hw_t	subframes_left	0x298	76	4	1	4	be	u32			N4b.tsv	4
-member	hw_t	subframes_per_frame	0x29C	80	4	1	4	be	u32			N4b.tsv	4
-member	hw_t	dma_slot_count	0x2A0	84	2	1	2	be	u16			N4b.tsv	5
-member	hw_t	dma_busy	0x2C4	86	1	1	1	be	u8			N4b.tsv	5
-member	hw_t	task_pending	0x2C5	87	1	1	1	be	u8			N4b.tsv	4
-member	hw_t	sfd_block_count	0x2C6	88	2	1	2	be	u16			N4.tsv	8
-member	hw_t	sfd_current	0x2C8	96	4	1	4	be	ptr	AudioBlock		N4.tsv	20
-member	hw_t	sfd_used_ptr	0x2CC	104	4	1	4	be	ptr			N4.tsv	21
-member	hw_t	sfd_buffer0	0x2D0	112	4	1	4	be	u32			N4.tsv	2
-member	hw_t	sfd_buffer1	0x2D4	116	4	1	4	be	u32			N4.tsv	2
-member	hw_t	sfd_used0	0x2D8	120	2	1	2	be	u16			N4.tsv	1
-member	hw_t	sfd_used1	0x2DA	122	2	1	2	be	u16			N4.tsv	1
-member	hw_t	work_buffer	0x2DC	124	4	1	4	be	u32			N4b.tsv	5
-member	hw_t	delay_loop	0x2E0	128	4	1	4	be	ptr	AudioLoop		N4b.tsv	7
-member	hw_t	delay_position	0x2E4	136	4	1	4	be	s32			N4b.tsv	6
-member	hw_t	delay_buffer	0x2E8	140	4	1	4	be	u32			N4b.tsv	6
-member	hw_t	task_type	0x2F0	148	4	1	4	be	u32			audio sched	6
-member	hw_t	task_flags	0x2F4	152	4	1	4	be	u32			audio sched	6
-member	hw_t	task_ucode_boot	0x2F8	156	4	1	4	be	u32			audio sched	6
-member	hw_t	task_ucode_boot_size	0x2FC	160	4	1	4	be	u32			audio sched	6
-member	hw_t	task_ucode	0x300	164	4	1	4	be	u32			audio sched	6
-member	hw_t	task_ucode_size	0x304	168	4	1	4	be	u32			audio sched	6
-member	hw_t	task_ucode_data	0x308	172	4	1	4	be	u32			audio sched	6
-member	hw_t	task_ucode_data_size	0x30C	176	4	1	4	be	u32			audio sched	6
-member	hw_t	task_dram_stack	0x310	180	4	1	4	be	u32			audio sched	6
-member	hw_t	task_dram_stack_size	0x314	184	4	1	4	be	u32			audio sched	6
-member	hw_t	task_output_buff	0x318	188	4	1	4	be	u32			audio sched	6
-member	hw_t	task_output_buff_size	0x31C	192	4	1	4	be	u32			audio sched	6
-member	hw_t	task_data_ptr	0x320	196	4	1	4	be	u32			audio sched	6
-member	hw_t	task_data_size	0x324	200	4	1	4	be	u32			audio sched	6
-member	hw_t	task_yield_data_ptr	0x328	204	4	1	4	be	u32			audio sched	6
-member	hw_t	task_yield_data_size	0x32C	208	4	1	4	be	u32			audio sched	6
-member	hw_t	last_built_index	0x358	144	2	1	2	be	u16			N4b.tsv	8
-member	hw_t	frame_callback_drain	0x35A	146	2	1	2	be	s16			N4.tsv	4
+member	hw_t	cmd_cursor	0x28	32	4	1	4	be	ptr	AudioCmd		N4b.tsv	4
+member	hw_t	cmd_cursor_aligned	0x2C	40	4	1	4	be	ptr	AudioCmd		N4b.tsv	4
+member	hw_t	ai_playing_index	0x280	48	1	1	1	be	u8			N4.tsv	9
+member	hw_t	ai_sample_rate	0x284	52	4	1	4	be	u32			N4b.tsv	8
+member	hw_t	ai_ring_24	0x288	56	1	1	1	be	u8			N4.tsv	5
+member	hw_t	ai_paused	0x289	57	1	1	1	be	u8			N4.tsv	4
+member	hw_t	ai_buffer_count	0x28A	58	2	1	2	be	u16			N4.tsv	13
+member	hw_t	voice_slots	0x28C	64	4	1	4	be	ptr	AudioVoiceBlock		N4.tsv	54
+member	hw_t	voice_block	0x290	72	4	1	4	be	ptr	AudioVoiceBlock		N4.tsv	6
+member	hw_t	voice_count	0x294	80	2	1	2	be	u16			N4.tsv	5
+member	hw_t	sfd_buffer_index	0x296	82	1	1	1	be	u8			N4.tsv	6
+member	hw_t	subframes_left	0x298	84	4	1	4	be	u32			N4b.tsv	4
+member	hw_t	subframes_per_frame	0x29C	88	4	1	4	be	u32			N4b.tsv	4
+member	hw_t	dma_slot_count	0x2A0	92	2	1	2	be	u16			N4b.tsv	5
+member	hw_t	dma_busy	0x2C4	94	1	1	1	be	u8			N4b.tsv	5
+member	hw_t	task_pending	0x2C5	95	1	1	1	be	u8			N4b.tsv	4
+member	hw_t	sfd_block_count	0x2C6	96	2	1	2	be	u16			N4.tsv	8
+member	hw_t	sfd_current	0x2C8	104	4	1	4	be	ptr	AudioBlock		N4.tsv	20
+member	hw_t	sfd_used_ptr	0x2CC	112	4	1	4	be	ptr			N4.tsv	21
+member	hw_t	sfd_buffer0	0x2D0	120	4	1	4	be	ptr	AudioBlock		N4.tsv	2
+member	hw_t	sfd_buffer1	0x2D4	128	4	1	4	be	ptr	AudioBlock		N4.tsv	2
+member	hw_t	sfd_used0	0x2D8	136	2	1	2	be	u16			N4.tsv	1
+member	hw_t	sfd_used1	0x2DA	138	2	1	2	be	u16			N4.tsv	1
+member	hw_t	work_buffer	0x2DC	144	4	1	4	be	ptr			N4b.tsv	5
+member	hw_t	delay_loop	0x2E0	152	4	1	4	be	ptr	AudioLoop		N4b.tsv	7
+member	hw_t	delay_position	0x2E4	160	4	1	4	be	s32			N4b.tsv	6
+member	hw_t	delay_buffer	0x2E8	168	4	1	4	be	ptr			N4b.tsv	6
+member	hw_t	task_type	0x2F0	180	4	1	4	be	u32			audio sched	6
+member	hw_t	task_flags	0x2F4	184	4	1	4	be	u32			audio sched	6
+member	hw_t	task_ucode_boot	0x2F8	188	4	1	4	be	u32			audio sched	6
+member	hw_t	task_ucode_boot_size	0x2FC	192	4	1	4	be	u32			audio sched	6
+member	hw_t	task_ucode	0x300	196	4	1	4	be	u32			audio sched	6
+member	hw_t	task_ucode_size	0x304	200	4	1	4	be	u32			audio sched	6
+member	hw_t	task_ucode_data	0x308	204	4	1	4	be	u32			audio sched	6
+member	hw_t	task_ucode_data_size	0x30C	208	4	1	4	be	u32			audio sched	6
+member	hw_t	task_dram_stack	0x310	212	4	1	4	be	u32			audio sched	6
+member	hw_t	task_dram_stack_size	0x314	216	4	1	4	be	u32			audio sched	6
+member	hw_t	task_output_buff	0x318	220	4	1	4	be	u32			audio sched	6
+member	hw_t	task_output_buff_size	0x31C	224	4	1	4	be	u32			audio sched	6
+member	hw_t	task_data_ptr	0x320	232	4	1	4	be	ptr	AudioBlock		audio sched	6
+member	hw_t	task_data_size	0x324	240	4	1	4	be	u32			audio sched	6
+member	hw_t	task_yield_data_ptr	0x328	244	4	1	4	be	u32			audio sched	6
+member	hw_t	task_yield_data_size	0x32C	248	4	1	4	be	u32			audio sched	6
+member	hw_t	last_built_index	0x358	176	2	1	2	be	u16			N4b.tsv	8
+member	hw_t	frame_callback_drain	0x35A	178	2	1	2	be	s16			N4.tsv	4
 member	snd_engine_t	initialized	0x0	0	1	1	1	be	u8			N4b.tsv	35
 member	snd_voice_config_t	voice_count	0x0	0	1	1	1	be	u8			N4b.tsv	24
 member	snd_rand_t	seed	0x0	0	4	1	4	be	u32			N4b.tsv	3
 member	res_size_table_t	size	0x0	0	4	1	4	be	s32				4
-member	gfx_t	dl_buffer	0x0	0	4	1	4	be	u32			N3.tsv	10
+member	gfx_t	dl_buffer	0x0	0	4	1	4	be	ptr	GfxCmd		N3.tsv	10
 member	clear_fill_t	fill_color_word	0x0	0	4	1	4	be	u32			N2.tsv	3
 member	gViewportStruct_t	mode	0x0	0	4	1	4	be	ptr	OSViMode		heap_types.spec	20
 member	gViewportStruct_t	flags	0x8	8	4	1	4	be	u32			rec H4	13
@@ -2031,7 +2041,7 @@ member	pfsbuf_t	_pad_0x0	0x0	0	1	1	1	be	bytes			prune	0
 member	copy_table_t	destination	0x0	0	4	1	4	be	u32			decomp struct field TransferRequest.destination (port generator comment)	1
 member	copy_table_t	source	0x4	4	4	1	4	be	u32			decomp struct field TransferRequest.source (port generator comment)	2
 member	copy_table_t	size	0x8	8	4	1	4	be	u32			decomp struct field TransferRequest.size (port generator comment)	2
-member	ai_buffers_t	ptr	0x0	0	4	1	4	be	u32			N4b.tsv	4
+member	ai_buffers_t	ptr	0x0	0	4	1	4	be	ptr			N4b.tsv	4
 member	snd_group_stack_t	count	0x0	0	2	1	2	be	s16			N4b.tsv	9
 member	data_sample_registry_t	sample_dir_count	0x0	0	4	1	4	be	s32			N4b.tsv	17
 member	data_sample_registry_t	curve_count	0x68	4	4	1	4	be	s32			N4b.tsv	16
@@ -2499,22 +2509,22 @@ member	display_t	enabled	0x0	0	4	1	4	be	s32			N3b.tsv	8
 member	fc_edges_t	corner	0x0	0	1	1	1	be	s8				1
 member	ObjectModel	name	0x0	0	4	1	4	be	ptr			decomp struct field Metadata48.name (port generator comment)	4
 member	ObjectModel	file	0x4	8	4	1	4	be	ptr			decomp struct field Metadata48.file (port generator comment)	2
-member	ObjectModel	callback	0x8	16	4	1	4	be	u32			decomp struct field Metadata48.callback (port generator comment)	13
-member	ObjectModel	animation	0xC	20	4	1	4	be	u32			decomp struct field Metadata48.animation (port generator comment)	8
-member	ObjectModel	kind	0x10	24	2	1	2	be	s16			decomp struct field Metadata48.kind (port generator comment)	11
-member	ObjectModel	flags	0x12	26	2	1	2	be	u16			decomp struct field Metadata48.flags (port generator comment)	26
-member	ObjectModel	shape	0x14	28	2	1	2	be	s16			rec H5	13
-member	ObjectModel	category	0x16	30	1	1	1	be	s8			decomp struct field Metadata48.category (port generator comment)	20
-member	ObjectModel	element	0x17	31	1	1	1	be	s8			decomp struct field Metadata48.element (port generator comment)	3
-member	ObjectModel	value	0x18	32	4	1	4	be	f32			decomp struct field Metadata48.value (port generator comment)	8
-member	ObjectModel	trackA	0x1C	36	4	1	4	be	s32			decomp struct field CamTbl.trackA (port generator comment)	11
-member	ObjectModel	loop_track	0x20	40	4	1	4	be	u32			N12.tsv	3
-member	ObjectModel	trackB	0x24	44	4	1	4	be	s32			decomp struct field CamTbl.trackB (port generator comment)	2
-member	ObjectModel	voice_value	0x28	48	4	1	4	be	s32			N12.tsv	3
-member	ObjectModel	voice_volume	0x2C	52	4	1	4	be	f32			N12.tsv	3
+member	ObjectModel	callback	0x8	16	4	1	4	be	fn			decomp struct field Metadata48.callback (port generator comment)	13
+member	ObjectModel	animation	0xC	24	4	1	4	be	fn			decomp struct field Metadata48.animation (port generator comment)	8
+member	ObjectModel	kind	0x10	32	2	1	2	be	s16			decomp struct field Metadata48.kind (port generator comment)	11
+member	ObjectModel	flags	0x12	34	2	1	2	be	u16			decomp struct field Metadata48.flags (port generator comment)	26
+member	ObjectModel	shape	0x14	36	2	1	2	be	s16			rec H5	13
+member	ObjectModel	category	0x16	38	1	1	1	be	s8			decomp struct field Metadata48.category (port generator comment)	20
+member	ObjectModel	element	0x17	39	1	1	1	be	s8			decomp struct field Metadata48.element (port generator comment)	3
+member	ObjectModel	value	0x18	40	4	1	4	be	f32			decomp struct field Metadata48.value (port generator comment)	8
+member	ObjectModel	trackA	0x1C	44	4	1	4	be	s32			decomp struct field CamTbl.trackA (port generator comment)	11
+member	ObjectModel	loop_track	0x20	48	4	1	4	be	u32			N12.tsv	3
+member	ObjectModel	trackB	0x24	52	4	1	4	be	s32			decomp struct field CamTbl.trackB (port generator comment)	2
+member	ObjectModel	voice_value	0x28	56	4	1	4	be	s32			N12.tsv	3
+member	ObjectModel	voice_volume	0x2C	60	4	1	4	be	f32			N12.tsv	3
 member	text_colors_t	rgba	0x0	0	1	4	1	be	u8			decomp struct field Color8.color[2] (port generator comment)	2
-member	tex_flipbook_table_t	sequence	0x0	0	4	1	4	be	u32			N2.tsv	3
-member	tex_anim_table_t	row	0x0	0	4	1	4	be	u32			N2.tsv	3
+member	tex_flipbook_table_t	sequence	0x0	0	4	1	4	be	ptr	TexSequence		N2.tsv	3
+member	tex_anim_table_t	row	0x0	0	4	1	4	be	ptr	TexAnimRow		N2.tsv	3
 member	video_options_records_t	handle	0x104	0	4	1	4	be	s32			N3a.tsv	4
 member	video_options_records_t	angle	0x108	4	4	1	4	be	f32			N3a.tsv	1
 member	video_options_records_t	x	0x130	8	4	1	4	be	f32			N3a.tsv	1
@@ -2564,7 +2574,7 @@ member	ui_sprite_list_t	sprite_count	0x0	0	4	1	4	be	s32			N3.tsv	9
 member	pak_t	active	0x0	0	1	1	1	be	s8			N3.tsv	5
 member	pak_t	error_port	0x8	1	1	1	1	be	s8			N3.tsv	19
 member	pak_t	char_table	0xC	2	2	256	2	be	u16			heap_types.spec	20
-member	pak_error_hook_t	error_callback	0x0	0	4	1	4	be	u32			N3.tsv	11
+member	pak_error_hook_t	error_callback	0x0	0	4	1	4	be	fn			N3.tsv	11
 member	pak_note_free_list_t	indirect	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	pak_note_free_list_t	doubly	0x1	1	1	1	1	be	u8			heap_types.spec	20
 member	pak_note_free_list_t	count	0x4	4	4	1	4	be	s32			heap_types.spec	20
@@ -2971,7 +2981,7 @@ member	cont_status_t	status	0x2	2	1	1	1	be	u8			decomp struct field OSContStatus
 member	cont_status_t	errnum	0x3	3	1	1	1	be	u8				3
 member	blit_pool_t	blit	0x0	0	4	1	4	be	ptr	Blit		N3.tsv	6
 member	level_t	object_tree	0x0	0	4	1	4	be	ptr	ObjTreeNode		N2.tsv	4
-member	level_t	placement_keys	0x50	8	4	1	4	be	ptr	PlacementKeyBlock		N2.tsv	6
+member	level_t	placement_keys	0x50	8	4	1	4	be	ptr			N2.tsv	6
 member	after_title_visits_t	count	0x0	0	1	1	1	be	u8				3
 member	results_title_boxes_t	handle	0x0	0	4	1	4	be	ptr	UiBox		N3.tsv	5
 member	results_menu_boxes_t	handle	0x0	0	4	1	4	be	ptr	UiBox		N3.tsv	5
@@ -3236,297 +3246,297 @@ member	Car	UV_20	0x304	780	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	Car	UV_21	0x308	784	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	Car	UV_22	0x30C	788	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
 member	Car	wheel_basis	0x310	792	4	36	4	be	f32			heap_types.spec	20
-member	Car	wheel_cell_0	0x3A0	936	4	1	4	be	u32			rec heap_types.spec	3
-member	Car	wheel_cell_1	0x3A4	940	4	1	4	be	u32			rec heap_types.spec	3
-member	Car	wheel_cell_2	0x3A8	944	4	1	4	be	u32			rec heap_types.spec	3
-member	Car	wheel_cell_3	0x3AC	948	4	1	4	be	u32			rec heap_types.spec	3
-member	Car	steerangle	0x3B0	952	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	torque_0	0x3B4	956	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	torque_1	0x3B8	960	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	torque_2	0x3BC	964	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	torque_3	0x3C0	968	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	steergain	0x3C4	972	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	trail	0x3C8	976	4	1	4	be	f32			rec heap_types.spec	3
-member	Car	clutch	0x3CC	980	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	throttle	0x3D0	984	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	brake	0x3D4	988	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	brakeroll	0x3D8	992	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	brakegain_0	0x3DC	996	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	brakegain_1	0x3E0	1000	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	brakegain_2	0x3E4	1004	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	brakegain_3	0x3E8	1008	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	pitchangle	0x3EC	1012	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	magvel	0x3F0	1016	4	1	4	be	f32			N1.tsv	33
-member	Car	gear	0x3F4	1020	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
-member	Car	commandgear	0x3F6	1022	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
-member	Car	wing_deployed	0x3F8	1024	2	1	2	be	s16			decomp struct field B137Model2056.state (port generator comment)	5
-member	Car	sound	0x3FC	1028	4	1	4	be	s32			decomp struct field B137Model2056.sound (port generator comment)	14
-member	Car	scale	0x400	1032	4	1	4	be	f32			decomp struct field .scale (port generator comment)	6
-member	Car	engtorque	0x404	1036	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	engangvel	0x408	1040	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	torquecurve	0x40C	1048	4	1	4	be	ptr	TorqueCurve		rec rr+rushtherock_game/modeldat.h	13
-member	Car	dwtorque	0x410	1056	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	dwinvmi	0x414	1060	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	efdwinvmi	0x418	1064	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	dwangvel	0x41C	1068	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	clutchtorque	0x420	1072	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	clutchangvel	0x424	1076	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	transratio	0x428	1080	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	totalratio	0x42C	1084	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	tire0_tradius	0x430	1088	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_springK	0x434	1092	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_rubdamp	0x438	1096	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_PaveCstiff	0x43C	1100	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_PaveCfmax	0x440	1104	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_invmi	0x444	1108	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_Zforce	0x448	1112	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_Afmax	0x44C	1116	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_k1	0x450	1120	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_k2	0x454	1124	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_k3	0x458	1128	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_l2	0x45C	1132	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_l3	0x460	1136	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_m1	0x464	1140	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_m2	0x468	1144	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_m3	0x46C	1148	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_m4	0x470	1152	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_patchy	0x474	1156	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_angvel	0x478	1160	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_sliptorque	0x47C	1164	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_sideforce	0x480	1168	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_traction	0x484	1172	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire0_slipflag	0x488	1176	1	1	1	be	s8			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_tradius	0x48C	1180	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_springK	0x490	1184	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_rubdamp	0x494	1188	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_PaveCstiff	0x498	1192	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_PaveCfmax	0x49C	1196	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_invmi	0x4A0	1200	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_Zforce	0x4A4	1204	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_Afmax	0x4A8	1208	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_k1	0x4AC	1212	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_k2	0x4B0	1216	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_k3	0x4B4	1220	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_l2	0x4B8	1224	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_l3	0x4BC	1228	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_m1	0x4C0	1232	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_m2	0x4C4	1236	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_m3	0x4C8	1240	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_m4	0x4CC	1244	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_patchy	0x4D0	1248	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_angvel	0x4D4	1252	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_sliptorque	0x4D8	1256	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_sideforce	0x4DC	1260	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_traction	0x4E0	1264	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire1_slipflag	0x4E4	1268	1	1	1	be	s8			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_tradius	0x4E8	1272	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_springK	0x4EC	1276	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_rubdamp	0x4F0	1280	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_PaveCstiff	0x4F4	1284	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_PaveCfmax	0x4F8	1288	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_invmi	0x4FC	1292	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_Zforce	0x500	1296	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_Afmax	0x504	1300	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_k1	0x508	1304	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_k2	0x50C	1308	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_k3	0x510	1312	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_l2	0x514	1316	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_l3	0x518	1320	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_m1	0x51C	1324	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_m2	0x520	1328	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_m3	0x524	1332	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_m4	0x528	1336	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_patchy	0x52C	1340	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_angvel	0x530	1344	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_sliptorque	0x534	1348	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_sideforce	0x538	1352	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_traction	0x53C	1356	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire2_slipflag	0x540	1360	1	1	1	be	s8			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_tradius	0x544	1364	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_springK	0x548	1368	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_rubdamp	0x54C	1372	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_PaveCstiff	0x550	1376	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_PaveCfmax	0x554	1380	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_invmi	0x558	1384	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_Zforce	0x55C	1388	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_Afmax	0x560	1392	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_k1	0x564	1396	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_k2	0x568	1400	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_k3	0x56C	1404	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_l2	0x570	1408	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_l3	0x574	1412	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_m1	0x578	1416	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_m2	0x57C	1420	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_m3	0x580	1424	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_m4	0x584	1428	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_patchy	0x588	1432	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_angvel	0x58C	1436	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_sliptorque	0x590	1440	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_sideforce	0x594	1444	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_traction	0x598	1448	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
-member	Car	tire3_slipflag	0x59C	1452	1	1	1	be	s8			rec rr+rushtherock_game/tiredes.h	13
-member	Car	wheelPoly	0x5A0	1454	2	4	2	be	u16			decomp struct field Car.wheelPoly[1] (port generator comment)	3
-member	Car	magicdif	0x5A8	1462	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
-member	Car	nothrusttorque	0x5A9	1463	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
-member	Car	drag	0x5AC	1464	4	1	4	be	f32			rec H2	13
-member	Car	rolling_resistance	0x5B0	1468	4	1	4	be	f32			rec H2	13
-member	Car	torque_scale	0x5B4	1472	4	1	4	be	f32			rec H2	13
-member	Car	wing_torque_gain	0x5B8	1476	4	1	4	be	f32			rec H2	3
-member	Car	mass	0x5BC	1480	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	mass_scale	0x5C0	1484	4	1	4	be	f32			rec H2+review-ok	13
-member	Car	spring	0x5C4	1488	4	1	4	be	f32			rec H2	13
-member	Car	wheelbase	0x5C8	1492	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	suscomp_0	0x5CC	1496	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	suscomp_1	0x5D0	1500	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	suscomp_2	0x5D4	1504	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	suscomp_3	0x5D8	1508	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	tpcomp_0	0x5DC	1512	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	tpcomp_1	0x5E0	1516	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	tpcomp_2	0x5E4	1520	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	tpcomp_3	0x5E8	1524	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	wheel_gap	0x5EC	1528	4	4	4	be	f32			N3b.tsv	53
-member	Car	airvel_0	0x5FC	1544	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	airvel_1	0x600	1548	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	airvel_2	0x604	1552	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	airvel_3	0x608	1556	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	roadcode_0	0x60C	1560	4	1	4	be	s32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	roadcode_1	0x610	1564	4	1	4	be	s32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	roadcode_2	0x614	1568	4	1	4	be	s32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	roadcode_3	0x618	1572	4	1	4	be	s32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	sviscode	0x61C	1576	2	3	2	be	u16			N1.tsv	16
-member	Car	sviscode_3	0x622	1582	2	1	2	be	u16			rec rr+rushtherock_game/modeldat.h	13
-member	Car	roadboost	0x624	1584	2	1	2	be	s16			N1.tsv	1
-member	Car	roadboost_1	0x626	1586	2	1	2	be	s16			rec heap_types.spec	13
-member	Car	roadboost_2	0x628	1588	2	1	2	be	s16			rec heap_types.spec	13
-member	Car	roadboost_3	0x62A	1590	2	1	2	be	s16			rec heap_types.spec	13
-member	Car	sound_flags_0	0x62C	1592	2	1	2	be	s16		sound_flags_vj_sound_flags:u16	rec rr+rushtherock_game/modeldat.h	13
-member	Car	sound_flags_1	0x62E	1594	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
-member	Car	sound_flags_2	0x630	1596	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
-member	Car	sound_flags_3	0x632	1598	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
-member	Car	dt	0x634	1600	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	idt	0x638	1604	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	crashthreshold	0x63C	1608	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	enabled	0x640	1612	1	1	1	be	s8			decomp struct field Car.enabled (port generator comment)	34
-member	Car	topscrape_s8	0x641	1613	1	1	1	be	s8		topscrape:u8	rec rr+rushtherock_game/modeldat.h	13
-member	Car	thumpflag	0x642	1614	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
-member	Car	last_collision_kind	0x643	1615	1	1	1	be	s8			rec H2	13
-member	Car	collision_mask	0x644	1616	2	1	2	be	s16			rec H2	13
-member	Car	push_poly	0x648	1624	4	1	4	be	ptr	CollPoly		rec H2+low-demoted	3
-member	Car	thumpthreshold	0x64C	1632	4	1	4	be	f32			rec H2	3
-member	Car	forceavg	0x650	1636	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	colrad	0x654	1640	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	shifttime	0x658	1644	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	bog_state	0x65C	1648	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
-member	Car	respawn_pos_x	0x660	1652	4	1	4	be	f32			view bytes	0
-member	Car	respawn_pos_y	0x664	1656	4	1	4	be	f32			rec H2	3
-member	Car	respawn_pos_z	0x668	1660	4	1	4	be	f32			view bytes	0
-member	Car	resurrect_pos_x	0x66C	1664	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_pos_y	0x670	1668	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_pos_z	0x674	1672	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_00	0x678	1676	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_01	0x67C	1680	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_02	0x680	1684	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_10	0x684	1688	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_11	0x688	1692	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_12	0x68C	1696	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_20	0x690	1700	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_21	0x694	1704	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	resurrect_uvs_22	0x698	1708	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	quat_start	0x69C	1712	4	4	4	be	f32			heap_types.spec	20
-member	Car	quat_end	0x6AC	1728	4	4	4	be	f32			heap_types.spec	20
-member	Car	speed	0x6BC	1744	4	1	4	be	s32			decomp struct field Vehicle2056.speed (port generator comment)	2
-member	Car	resurrect_velocity	0x6C0	1748	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	respawn	0x6C4	1752	2	1	2	be	s16			ours race/race.h:89 (CAR_RESPAWN)	28
-member	Car	resurrect_time	0x6C8	1756	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reset_requested	0x6CC	1760	1	1	1	be	s8			decomp struct field Vehicle2056.state (port generator comment)	3
-member	Car	index	0x6CD	1761	1	1	1	be	s8			rec H5	13
-member	Car	camera	0x6D0	1762	2	1	2	be	s16			decomp struct field Vehicle2056.camera (port generator comment)	6
-member	Car	init_pos	0x6D4	1764	4	3	4	be	f32			heap_types.spec	20
-member	Car	inituv_0	0x6E0	1776	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_1	0x6E4	1780	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_2	0x6E8	1784	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_3	0x6EC	1788	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_4	0x6F0	1792	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_5	0x6F4	1796	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_6	0x6F8	1800	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_7	0x6FC	1804	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	inituv_8	0x700	1808	4	1	4	be	f32			rec heap_types.spec	13
-member	Car	grid_pos_x	0x704	1812	4	1	4	be	f32			rec H2	13
-member	Car	grid_pos_y	0x708	1816	4	1	4	be	f32			rec H2	13
-member	Car	grid_pos_z	0x70C	1820	4	1	4	be	f32			rec H2	13
-member	Car	fastin_lasttime	0x710	1824	4	1	4	be	s32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	clock	0x714	1828	4	1	4	be	f32			decomp struct field Vehicle2056.clock (port generator comment)	22
-member	Car	fastin_modeltime	0x718	1832	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	selected	0x71C	1836	2	1	2	be	s16			decomp struct field Vehicle2056.selected (port generator comment)	16
-member	Car	steer	0x720	1840	4	1	4	be	f32			ours input/input.h:103 (IN_CAR_STEER)	21
-member	Car	mainin_clutch	0x724	1844	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	mainin_brake	0x728	1848	4	1	4	be	f32			ours input/input.h:104 (IN_CAR_BRAKE)	29
-member	Car	gas	0x72C	1852	4	1	4	be	f32			ours input/input.h:105 (IN_CAR_GAS)	29
-member	Car	mainin_gear	0x730	1856	1	1	1	be	s8			ours input/input.h:106 (IN_CAR_GEAR)	34
-member	Car	wings_held	0x731	1857	1	1	1	be	s8			decomp struct field Model.wings_held (port generator comment)	13
-member	Car	reset_pressed	0x732	1858	1	1	1	be	s8			decomp struct field Model.reset_pressed (port generator comment)	14
-member	Car	base_RWA_x	0x734	1860	4	1	4	be	f32				2
-member	Car	base_RWA_y	0x738	1864	4	1	4	be	f32				2
-member	Car	base_RWA_z	0x73C	1868	4	1	4	be	f32				2
-member	Car	base_RWV_x	0x740	1872	4	1	4	be	f32				2
-member	Car	base_RWV_y	0x744	1876	4	1	4	be	f32				2
-member	Car	base_RWV_z	0x748	1880	4	1	4	be	f32				2
-member	Car	base_RWR_x	0x74C	1884	4	1	4	be	f32				2
-member	Car	base_RWR_y	0x750	1888	4	1	4	be	f32				2
-member	Car	base_RWR_z	0x754	1892	4	1	4	be	f32				2
-member	Car	mph	0x758	1896	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
-member	Car	wheelHeight_vj_wheelHeight	0x75C	1900	4	1	4	be	f32			decomp struct field .wheelHeight (port generator comment)	7
-member	Car	wheelHeight_1	0x760	1904	4	1	4	be	f32			rec heap_types.spec	3
-member	Car	wheelHeight_2	0x764	1908	4	1	4	be	f32			rec heap_types.spec	3
-member	Car	wheelHeight_3	0x768	1912	4	1	4	be	f32			rec heap_types.spec	3
-member	Car	airdist	0x76C	1916	4	4	4	be	f32			decomp struct field .airdist[1] (port generator comment)	6
-member	Car	reckon_RWV_x	0x77C	1932	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_RWV_y	0x780	1936	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_RWV_z	0x784	1940	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_RWA_x	0x788	1944	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_RWA_y	0x78C	1948	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_RWA_z	0x790	1952	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckonRWR	0x794	1956	4	3	4	be	f32			N1.tsv	21
-member	Car	reckon_UV_00	0x7A0	1968	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_01	0x7A4	1972	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_02	0x7A8	1976	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_10	0x7AC	1980	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_11	0x7B0	1984	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_12	0x7B4	1988	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_20	0x7B8	1992	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_21	0x7BC	1996	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	reckon_UV_22	0x7C0	2000	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	path_node	0x7C4	2004	2	1	2	be	s16			N2.tsv	8
-member	Car	slot	0x7C6	2006	2	1	2	be	s16			rushtherock game/modeldat.h (MODELDAT)	100
-member	Car	in_game	0x7C8	2008	2	1	2	be	s16			N1.tsv	20
-member	Car	s7CA	0x7CA	2010	2	1	2	be	s16			decomp struct field HudRec.s7CA (port generator comment)	22
-member	Car	kind	0x7CC	2012	1	1	1	be	s8			ours race/race.h:92 (CAR_KIND)	43
-member	Car	tune	0x7CD	2013	1	1	1	be	s8			decomp struct field .tune (port generator comment)	4
-member	Car	variant	0x7CE	2014	1	1	1	be	s8			decomp struct field .variant (port generator comment)	4
-member	Car	style	0x7CF	2015	1	1	1	be	s8			decomp struct field .style (port generator comment)	4
-member	Car	rpm	0x7D0	2016	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
-member	Car	rpm_align	0x7D2	2018	2	1	2	be	s16			race_init clears the record (access trace: no reader)	1
-member	Car	flags	0x7D4	2020	4	1	4	be	u32			ours race/race.h:93 (CAR_FLAGS)	68
-member	Car	stuck_time	0x7D8	2024	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	laparmed	0x7DC	2028	1	1	1	be	s8			ours race/race.h:94 (CAR_LAPARMED)	3
-member	Car	data_valid	0x7DD	2029	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
-member	Car	avoid_ok	0x7DE	2030	1	1	1	be	s8			N12.tsv	8
-member	Car	hide_car	0x7DF	2031	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
-member	Car	force	0x7E0	2032	2	1	2	be	s16			decomp struct field Vehicle2056.force (port generator comment)	1
-member	Car	last_cp	0x7E2	2034	2	1	2	be	s16			ours race/race.h:95 (CAR_LAST_CP)	26
-member	Car	next_cp	0x7E4	2036	2	1	2	be	s16			ours race/race.h:96 (CAR_NEXT_CP)	19
-member	Car	drone_target	0x7E6	2038	2	1	2	be	s16			decomp struct field .drone_target (port generator comment)	8
-member	Car	laps	0x7E8	2040	1	1	1	be	s8			rushtherock game/modeldat.h (CAR_DATA)	25
-member	Car	cp_side	0x7E9	2041	1	1	1	be	s8			ours race/race.h:98 (CAR_CP_SIDE)	4
-member	Car	done_a	0x7EA	2042	1	1	1	be	s8			ours race/race.h:99 (CAR_DONE_A)	9
-member	Car	done_b	0x7EB	2043	1	1	1	be	s8			ours race/race.h:100 (CAR_DONE_B)	13
-member	Car	drone_scale	0x7EC	2044	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	time_boost	0x7F0	2048	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	time_fudge	0x7F4	2052	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
-member	Car	level_vj_level	0x7F8	2056	4	1	4	be	f32			decomp struct field Car.level (port generator comment)	10
-member	Car	wheel_b	0x7FC	2060	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_b (port generator comment)	3
-member	Car	wheel_c	0x800	2064	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_c (port generator comment)	3
-member	Car	wheel_d	0x804	2068	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_d (port generator comment)	3
+member	Car	wheel_cell_0	0x3A0	936	4	1	4	be	ptr			rec heap_types.spec	3
+member	Car	wheel_cell_1	0x3A4	944	4	1	4	be	ptr			rec heap_types.spec	3
+member	Car	wheel_cell_2	0x3A8	952	4	1	4	be	ptr			rec heap_types.spec	3
+member	Car	wheel_cell_3	0x3AC	960	4	1	4	be	ptr			rec heap_types.spec	3
+member	Car	steerangle	0x3B0	968	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	torque_0	0x3B4	972	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	torque_1	0x3B8	976	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	torque_2	0x3BC	980	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	torque_3	0x3C0	984	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	steergain	0x3C4	988	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	trail	0x3C8	992	4	1	4	be	f32			rec heap_types.spec	3
+member	Car	clutch	0x3CC	996	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	throttle	0x3D0	1000	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	brake	0x3D4	1004	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	brakeroll	0x3D8	1008	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	brakegain_0	0x3DC	1012	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	brakegain_1	0x3E0	1016	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	brakegain_2	0x3E4	1020	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	brakegain_3	0x3E8	1024	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	pitchangle	0x3EC	1028	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	magvel	0x3F0	1032	4	1	4	be	f32			N1.tsv	33
+member	Car	gear	0x3F4	1036	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	commandgear	0x3F6	1038	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	wing_deployed	0x3F8	1040	2	1	2	be	s16			decomp struct field B137Model2056.state (port generator comment)	5
+member	Car	sound	0x3FC	1044	4	1	4	be	s32			decomp struct field B137Model2056.sound (port generator comment)	14
+member	Car	scale	0x400	1048	4	1	4	be	f32			decomp struct field .scale (port generator comment)	6
+member	Car	engtorque	0x404	1052	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	engangvel	0x408	1056	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	torquecurve	0x40C	1064	4	1	4	be	ptr	TorqueCurve		rec rr+rushtherock_game/modeldat.h	13
+member	Car	dwtorque	0x410	1072	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	dwinvmi	0x414	1076	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	efdwinvmi	0x418	1080	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	dwangvel	0x41C	1084	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	clutchtorque	0x420	1088	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	clutchangvel	0x424	1092	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	transratio	0x428	1096	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	totalratio	0x42C	1100	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	tire0_tradius	0x430	1104	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_springK	0x434	1108	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_rubdamp	0x438	1112	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_PaveCstiff	0x43C	1116	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_PaveCfmax	0x440	1120	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_invmi	0x444	1124	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_Zforce	0x448	1128	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_Afmax	0x44C	1132	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_k1	0x450	1136	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_k2	0x454	1140	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_k3	0x458	1144	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_l2	0x45C	1148	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_l3	0x460	1152	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_m1	0x464	1156	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_m2	0x468	1160	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_m3	0x46C	1164	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_m4	0x470	1168	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_patchy	0x474	1172	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_angvel	0x478	1176	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_sliptorque	0x47C	1180	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_sideforce	0x480	1184	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_traction	0x484	1188	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire0_slipflag	0x488	1192	1	1	1	be	s8			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_tradius	0x48C	1196	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_springK	0x490	1200	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_rubdamp	0x494	1204	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_PaveCstiff	0x498	1208	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_PaveCfmax	0x49C	1212	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_invmi	0x4A0	1216	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_Zforce	0x4A4	1220	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_Afmax	0x4A8	1224	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_k1	0x4AC	1228	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_k2	0x4B0	1232	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_k3	0x4B4	1236	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_l2	0x4B8	1240	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_l3	0x4BC	1244	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_m1	0x4C0	1248	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_m2	0x4C4	1252	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_m3	0x4C8	1256	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_m4	0x4CC	1260	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_patchy	0x4D0	1264	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_angvel	0x4D4	1268	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_sliptorque	0x4D8	1272	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_sideforce	0x4DC	1276	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_traction	0x4E0	1280	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire1_slipflag	0x4E4	1284	1	1	1	be	s8			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_tradius	0x4E8	1288	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_springK	0x4EC	1292	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_rubdamp	0x4F0	1296	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_PaveCstiff	0x4F4	1300	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_PaveCfmax	0x4F8	1304	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_invmi	0x4FC	1308	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_Zforce	0x500	1312	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_Afmax	0x504	1316	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_k1	0x508	1320	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_k2	0x50C	1324	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_k3	0x510	1328	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_l2	0x514	1332	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_l3	0x518	1336	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_m1	0x51C	1340	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_m2	0x520	1344	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_m3	0x524	1348	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_m4	0x528	1352	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_patchy	0x52C	1356	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_angvel	0x530	1360	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_sliptorque	0x534	1364	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_sideforce	0x538	1368	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_traction	0x53C	1372	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire2_slipflag	0x540	1376	1	1	1	be	s8			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_tradius	0x544	1380	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_springK	0x548	1384	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_rubdamp	0x54C	1388	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_PaveCstiff	0x550	1392	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_PaveCfmax	0x554	1396	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_invmi	0x558	1400	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_Zforce	0x55C	1404	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_Afmax	0x560	1408	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_k1	0x564	1412	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_k2	0x568	1416	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_k3	0x56C	1420	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_l2	0x570	1424	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_l3	0x574	1428	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_m1	0x578	1432	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_m2	0x57C	1436	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_m3	0x580	1440	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_m4	0x584	1444	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_patchy	0x588	1448	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_angvel	0x58C	1452	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_sliptorque	0x590	1456	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_sideforce	0x594	1460	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_traction	0x598	1464	4	1	4	be	f32			rec rr+rushtherock_game/tiredes.h	13
+member	Car	tire3_slipflag	0x59C	1468	1	1	1	be	s8			rec rr+rushtherock_game/tiredes.h	13
+member	Car	wheelPoly	0x5A0	1470	2	4	2	be	u16			decomp struct field Car.wheelPoly[1] (port generator comment)	3
+member	Car	magicdif	0x5A8	1478	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
+member	Car	nothrusttorque	0x5A9	1479	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
+member	Car	drag	0x5AC	1480	4	1	4	be	f32			rec H2	13
+member	Car	rolling_resistance	0x5B0	1484	4	1	4	be	f32			rec H2	13
+member	Car	torque_scale	0x5B4	1488	4	1	4	be	f32			rec H2	13
+member	Car	wing_torque_gain	0x5B8	1492	4	1	4	be	f32			rec H2	3
+member	Car	mass	0x5BC	1496	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	mass_scale	0x5C0	1500	4	1	4	be	f32			rec H2+review-ok	13
+member	Car	spring	0x5C4	1504	4	1	4	be	f32			rec H2	13
+member	Car	wheelbase	0x5C8	1508	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	suscomp_0	0x5CC	1512	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	suscomp_1	0x5D0	1516	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	suscomp_2	0x5D4	1520	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	suscomp_3	0x5D8	1524	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	tpcomp_0	0x5DC	1528	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	tpcomp_1	0x5E0	1532	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	tpcomp_2	0x5E4	1536	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	tpcomp_3	0x5E8	1540	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	wheel_gap	0x5EC	1544	4	4	4	be	f32			N3b.tsv	53
+member	Car	airvel_0	0x5FC	1560	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	airvel_1	0x600	1564	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	airvel_2	0x604	1568	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	airvel_3	0x608	1572	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	roadcode_0	0x60C	1576	4	1	4	be	s32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	roadcode_1	0x610	1580	4	1	4	be	s32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	roadcode_2	0x614	1584	4	1	4	be	s32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	roadcode_3	0x618	1588	4	1	4	be	s32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	sviscode	0x61C	1592	2	3	2	be	u16			N1.tsv	16
+member	Car	sviscode_3	0x622	1598	2	1	2	be	u16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	roadboost	0x624	1600	2	1	2	be	s16			N1.tsv	1
+member	Car	roadboost_1	0x626	1602	2	1	2	be	s16			rec heap_types.spec	13
+member	Car	roadboost_2	0x628	1604	2	1	2	be	s16			rec heap_types.spec	13
+member	Car	roadboost_3	0x62A	1606	2	1	2	be	s16			rec heap_types.spec	13
+member	Car	sound_flags_0	0x62C	1608	2	1	2	be	s16		sound_flags_vj_sound_flags:u16	rec rr+rushtherock_game/modeldat.h	13
+member	Car	sound_flags_1	0x62E	1610	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	sound_flags_2	0x630	1612	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	sound_flags_3	0x632	1614	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	dt	0x634	1616	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	idt	0x638	1620	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	crashthreshold	0x63C	1624	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	enabled	0x640	1628	1	1	1	be	s8			decomp struct field Car.enabled (port generator comment)	34
+member	Car	topscrape_s8	0x641	1629	1	1	1	be	s8		topscrape:u8	rec rr+rushtherock_game/modeldat.h	13
+member	Car	thumpflag	0x642	1630	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
+member	Car	last_collision_kind	0x643	1631	1	1	1	be	s8			rec H2	13
+member	Car	collision_mask	0x644	1632	2	1	2	be	s16			rec H2	13
+member	Car	push_poly	0x648	1640	4	1	4	be	ptr	CollPoly		rec H2+low-demoted	3
+member	Car	thumpthreshold	0x64C	1648	4	1	4	be	f32			rec H2	3
+member	Car	forceavg	0x650	1652	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	colrad	0x654	1656	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	shifttime	0x658	1660	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	bog_state	0x65C	1664	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	respawn_pos_x	0x660	1668	4	1	4	be	f32			view bytes	0
+member	Car	respawn_pos_y	0x664	1672	4	1	4	be	f32			rec H2	3
+member	Car	respawn_pos_z	0x668	1676	4	1	4	be	f32			view bytes	0
+member	Car	resurrect_pos_x	0x66C	1680	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_pos_y	0x670	1684	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_pos_z	0x674	1688	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_00	0x678	1692	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_01	0x67C	1696	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_02	0x680	1700	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_10	0x684	1704	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_11	0x688	1708	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_12	0x68C	1712	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_20	0x690	1716	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_21	0x694	1720	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	resurrect_uvs_22	0x698	1724	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	quat_start	0x69C	1728	4	4	4	be	f32			heap_types.spec	20
+member	Car	quat_end	0x6AC	1744	4	4	4	be	f32			heap_types.spec	20
+member	Car	speed	0x6BC	1760	4	1	4	be	s32			decomp struct field Vehicle2056.speed (port generator comment)	2
+member	Car	resurrect_velocity	0x6C0	1764	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	respawn	0x6C4	1768	2	1	2	be	s16			ours race/race.h:89 (CAR_RESPAWN)	28
+member	Car	resurrect_time	0x6C8	1772	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reset_requested	0x6CC	1776	1	1	1	be	s8			decomp struct field Vehicle2056.state (port generator comment)	3
+member	Car	index	0x6CD	1777	1	1	1	be	s8			rec H5	13
+member	Car	camera	0x6D0	1778	2	1	2	be	s16			decomp struct field Vehicle2056.camera (port generator comment)	6
+member	Car	init_pos	0x6D4	1780	4	3	4	be	f32			heap_types.spec	20
+member	Car	inituv_0	0x6E0	1792	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_1	0x6E4	1796	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_2	0x6E8	1800	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_3	0x6EC	1804	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_4	0x6F0	1808	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_5	0x6F4	1812	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_6	0x6F8	1816	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_7	0x6FC	1820	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	inituv_8	0x700	1824	4	1	4	be	f32			rec heap_types.spec	13
+member	Car	grid_pos_x	0x704	1828	4	1	4	be	f32			rec H2	13
+member	Car	grid_pos_y	0x708	1832	4	1	4	be	f32			rec H2	13
+member	Car	grid_pos_z	0x70C	1836	4	1	4	be	f32			rec H2	13
+member	Car	fastin_lasttime	0x710	1840	4	1	4	be	s32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	clock	0x714	1844	4	1	4	be	f32			decomp struct field Vehicle2056.clock (port generator comment)	22
+member	Car	fastin_modeltime	0x718	1848	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	selected	0x71C	1852	2	1	2	be	s16			decomp struct field Vehicle2056.selected (port generator comment)	16
+member	Car	steer	0x720	1856	4	1	4	be	f32			ours input/input.h:103 (IN_CAR_STEER)	21
+member	Car	mainin_clutch	0x724	1860	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	mainin_brake	0x728	1864	4	1	4	be	f32			ours input/input.h:104 (IN_CAR_BRAKE)	29
+member	Car	gas	0x72C	1868	4	1	4	be	f32			ours input/input.h:105 (IN_CAR_GAS)	29
+member	Car	mainin_gear	0x730	1872	1	1	1	be	s8			ours input/input.h:106 (IN_CAR_GEAR)	34
+member	Car	wings_held	0x731	1873	1	1	1	be	s8			decomp struct field Model.wings_held (port generator comment)	13
+member	Car	reset_pressed	0x732	1874	1	1	1	be	s8			decomp struct field Model.reset_pressed (port generator comment)	14
+member	Car	base_RWA_x	0x734	1876	4	1	4	be	f32				2
+member	Car	base_RWA_y	0x738	1880	4	1	4	be	f32				2
+member	Car	base_RWA_z	0x73C	1884	4	1	4	be	f32				2
+member	Car	base_RWV_x	0x740	1888	4	1	4	be	f32				2
+member	Car	base_RWV_y	0x744	1892	4	1	4	be	f32				2
+member	Car	base_RWV_z	0x748	1896	4	1	4	be	f32				2
+member	Car	base_RWR_x	0x74C	1900	4	1	4	be	f32				2
+member	Car	base_RWR_y	0x750	1904	4	1	4	be	f32				2
+member	Car	base_RWR_z	0x754	1908	4	1	4	be	f32				2
+member	Car	mph	0x758	1912	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	wheelHeight_vj_wheelHeight	0x75C	1916	4	1	4	be	f32			decomp struct field .wheelHeight (port generator comment)	7
+member	Car	wheelHeight_1	0x760	1920	4	1	4	be	f32			rec heap_types.spec	3
+member	Car	wheelHeight_2	0x764	1924	4	1	4	be	f32			rec heap_types.spec	3
+member	Car	wheelHeight_3	0x768	1928	4	1	4	be	f32			rec heap_types.spec	3
+member	Car	airdist	0x76C	1932	4	4	4	be	f32			decomp struct field .airdist[1] (port generator comment)	6
+member	Car	reckon_RWV_x	0x77C	1948	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_RWV_y	0x780	1952	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_RWV_z	0x784	1956	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_RWA_x	0x788	1960	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_RWA_y	0x78C	1964	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_RWA_z	0x790	1968	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckonRWR	0x794	1972	4	3	4	be	f32			N1.tsv	21
+member	Car	reckon_UV_00	0x7A0	1984	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_01	0x7A4	1988	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_02	0x7A8	1992	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_10	0x7AC	1996	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_11	0x7B0	2000	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_12	0x7B4	2004	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_20	0x7B8	2008	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_21	0x7BC	2012	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	reckon_UV_22	0x7C0	2016	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	path_node	0x7C4	2020	2	1	2	be	s16			N2.tsv	8
+member	Car	slot	0x7C6	2022	2	1	2	be	s16			rushtherock game/modeldat.h (MODELDAT)	100
+member	Car	in_game	0x7C8	2024	2	1	2	be	s16			N1.tsv	20
+member	Car	s7CA	0x7CA	2026	2	1	2	be	s16			decomp struct field HudRec.s7CA (port generator comment)	22
+member	Car	kind	0x7CC	2028	1	1	1	be	s8			ours race/race.h:92 (CAR_KIND)	43
+member	Car	tune	0x7CD	2029	1	1	1	be	s8			decomp struct field .tune (port generator comment)	4
+member	Car	variant	0x7CE	2030	1	1	1	be	s8			decomp struct field .variant (port generator comment)	4
+member	Car	style	0x7CF	2031	1	1	1	be	s8			decomp struct field .style (port generator comment)	4
+member	Car	rpm	0x7D0	2032	2	1	2	be	s16			rec rr+rushtherock_game/modeldat.h	13
+member	Car	rpm_align	0x7D2	2034	2	1	2	be	s16			race_init clears the record (access trace: no reader)	1
+member	Car	flags	0x7D4	2036	4	1	4	be	u32			ours race/race.h:93 (CAR_FLAGS)	68
+member	Car	stuck_time	0x7D8	2040	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	laparmed	0x7DC	2044	1	1	1	be	s8			ours race/race.h:94 (CAR_LAPARMED)	3
+member	Car	data_valid	0x7DD	2045	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
+member	Car	avoid_ok	0x7DE	2046	1	1	1	be	s8			N12.tsv	8
+member	Car	hide_car	0x7DF	2047	1	1	1	be	s8			rec rr+rushtherock_game/modeldat.h	13
+member	Car	force	0x7E0	2048	2	1	2	be	s16			decomp struct field Vehicle2056.force (port generator comment)	1
+member	Car	last_cp	0x7E2	2050	2	1	2	be	s16			ours race/race.h:95 (CAR_LAST_CP)	26
+member	Car	next_cp	0x7E4	2052	2	1	2	be	s16			ours race/race.h:96 (CAR_NEXT_CP)	19
+member	Car	drone_target	0x7E6	2054	2	1	2	be	s16			decomp struct field .drone_target (port generator comment)	8
+member	Car	laps	0x7E8	2056	1	1	1	be	s8			rushtherock game/modeldat.h (CAR_DATA)	25
+member	Car	cp_side	0x7E9	2057	1	1	1	be	s8			ours race/race.h:98 (CAR_CP_SIDE)	4
+member	Car	done_a	0x7EA	2058	1	1	1	be	s8			ours race/race.h:99 (CAR_DONE_A)	9
+member	Car	done_b	0x7EB	2059	1	1	1	be	s8			ours race/race.h:100 (CAR_DONE_B)	13
+member	Car	drone_scale	0x7EC	2060	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	time_boost	0x7F0	2064	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	time_fudge	0x7F4	2068	4	1	4	be	f32			rec rr+rushtherock_game/modeldat.h	13
+member	Car	level_vj_level	0x7F8	2072	4	1	4	be	f32			decomp struct field Car.level (port generator comment)	10
+member	Car	wheel_b	0x7FC	2076	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_b (port generator comment)	3
+member	Car	wheel_c	0x800	2080	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_c (port generator comment)	3
+member	Car	wheel_d	0x804	2084	4	1	4	be	f32			decomp struct field Vehicle2056.wheel_d (port generator comment)	3
 member	car_base_t	suspension	0x5CC	0	4	1	4	be	f32			decomp struct field Model2056.suspension (port generator comment)	1
 member	cameras_t	pos	0x24	0	4	1	4	be	f32			decomp struct field .pos (port generator comment)	2
 member	View	orientation	0x0	0	4	9	4	be	f32			decomp struct field .rot[3] (port generator comment)	17
@@ -3626,7 +3636,7 @@ member	Checkpoint	second_point_rest	0x2E	46	2	4	2	be	s16			view bytes	0
 member	Checkpoint	index	0x36	54	2	1	2	be	s16			rec H5	13
 member	Checkpoint	tail_bytes	0x4A	56	1	2	1	be	u8			heap_types.spec	20
 member	Checkpoint	seglen	0x4C	60	4	1	4	be	f32			ours race/race.h:86 (CP_SEGLEN)	9
-member	g_segs_t	table_addr	0x0	0	4	1	4	be	u32			ours track/track_collision.h:30 (TRK_G_SEGS)	6
+member	g_segs_t	table_addr	0x0	0	4	1	4	be	ptr			ours track/track_collision.h:30 (TRK_G_SEGS)	6
 member	StuntScore	active	0x0	0	2	1	2	be	s16			decomp struct field Stunt.active (port generator comment)	13
 member	StuntScore	no_bonus	0x2	2	2	1	2	be	s16			N3.tsv	14
 member	StuntScore	time	0x4	4	4	1	4	be	f32			decomp struct field Stunt.time (port generator comment)	12
@@ -3676,7 +3686,7 @@ member	track_state_block_t	mode	0x19F0	21	1	1	1	be	s8			rec H5	13
 member	track_state_block_t	variant	0x19F8	22	1	1	1	be	s8			rec H5	13
 member	track_state_block_t	wrong_way_time	0x1C14	24	4	4	4	be	f32			heap_types.spec	20
 member	track_state_block_t	nslots	0x1C26	40	2	1	2	be	s16			rec H5	13
-member	track_state_block_t	frame_callback_0	0x2A44	44	4	1	4	be	s32			rec H5	3
+member	track_state_block_t	frame_callback_0	0x2A44	48	4	1	4	be	fn			rec H5	3
 member	heap_t	default_heap	0x0	0	4	1	4	be	u32			N4b.tsv	30
 member	ai_list_t	car_index	0x0	0	2	1	2	be	s16			N1.tsv	4
 member	CarData	lasttime	0x0	0	4	1	4	be	u32				1
@@ -3886,7 +3896,7 @@ member	taskrec_t	_pad_0x48	0x48	68	1	8	1	be	bytes			prune	0
 member	taskrec_t	msgq	0x50	76	4	1	4	be	u32			decomp struct field TaskRecord128.msgq (port generator comment)	1
 member	taskrec_t	message	0x54	80	4	1	4	be	u32			decomp struct field TaskRecord128.message (port generator comment)	1
 member	taskrec_t	commands	0x58	84	4	1	4	be	u32			decomp struct field Frame128.commands (port generator comment)	2
-member	taskrec_t	next_framebuffer	0x7C	88	4	1	4	be	u32			decomp struct field TaskRecord128.next_framebuffer (port generator comment)	3
+member	taskrec_t	next_framebuffer	0x7C	88	4	1	4	be	ptr			decomp struct field TaskRecord128.next_framebuffer (port generator comment)	3
 member	PadState	connected	0x0	0	1	1	1	be	s8			ours input/input.h:80 (IN_PAD_CONNECTED)	37
 member	PadState	buttons	0x4	4	4	1	4	be	u32			ours input/input.h:81 (IN_PAD_BUTTONS)	8
 member	PadState	sx	0x8	8	1	1	1	be	u8			ours input/input.h:82 (IN_PAD_SX)	4
@@ -4197,10 +4207,10 @@ member	default_view_target_t	z	0x8	8	4	1	4	be	f32			rec H5	13
 member	pi_io_message_t	type	0x0	0	2	1	2	be	u16			rec H5	13
 member	pi_io_message_t	pri	0x2	2	1	1	1	be	u8			rec H5	13
 member	pi_io_message_t	mq	0x4	4	4	1	4	be	u32			rec H5	13
-member	pi_io_message_t	dram_addr	0x8	8	4	1	4	be	u32			rec H5	13
-member	pi_io_message_t	dev_addr	0xC	12	4	1	4	be	u32			rec H5	13
-member	pi_io_message_t	size	0x10	16	4	1	4	be	u32			rec H5	13
-member	pi_io_message_t	_pad_0x14	0x14	20	1	4	1	be	bytes			prune	0
+member	pi_io_message_t	dram_addr	0x8	8	4	1	4	be	ptr			rec H5	13
+member	pi_io_message_t	dev_addr	0xC	16	4	1	4	be	u32			rec H5	13
+member	pi_io_message_t	size	0x10	20	4	1	4	be	u32			rec H5	13
+member	pi_io_message_t	_pad_0x14	0x14	24	1	4	1	be	bytes			prune	0
 member	HeapPoisonBlock	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
 member	FontRecord	_pad_0x0	0x0	0	4	1	4	be	u32		mode:u8@2	rec H3	3
 member	FontRecord	_pad_0x4	0x4	4	1	1	1	be	bytes			prune	0
@@ -4550,9 +4560,9 @@ member	ProfileSlotBlock	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
 member	ProfileGhostBlock	_pad_0x28	0x28	0	1	4	1	be	bytes			prune	0
 member	CodebookNode	next	0x0	0	4	1	4	be	ptr	CodebookNode		rec H4	13
 member	CodebookNode	previous	0x4	8	4	1	4	be	ptr	CodebookNode		rec rr+ours_game/audio/musyx/hw_codebook_fetch.c	13
-member	CodebookNode	buffer	0x8	16	4	1	4	be	u32			rec rr+ours_game/audio/musyx/hw_codebook_cache_init.c	13
-member	CodebookNode	id	0xC	20	4	1	4	be	u32			rec H4	13
-member	CodebookNode	countdown	0x10	24	2	1	2	be	u16			rec H4	13
+member	CodebookNode	buffer	0x8	16	4	1	4	be	ptr			rec rr+ours_game/audio/musyx/hw_codebook_cache_init.c	13
+member	CodebookNode	id	0xC	24	4	1	4	be	u32			rec H4	13
+member	CodebookNode	countdown	0x10	28	2	1	2	be	u16			rec H4	13
 member	HwVoiceSlots	_pad_0x0	0x0	0	2	1	2	be	u16		held:u8@0,active:u8@1	rec H2	3
 member	HwVoiceSlots	flags	0x2	2	2	1	2	be	u16			rec H2	13
 member	HwVoiceSlots	rate	0x4	4	2	1	2	be	u16			rec H2	13
@@ -4579,7 +4589,7 @@ member	SampleCacheLine	prev_node	0x4	8	4	1	4	be	ptr	SampleCacheLine		rec H3	13
 member	SampleCacheLine	sample_start	0x8	16	4	1	4	be	u32			rec H3	13
 member	SampleCacheLine	tag	0xC	20	4	1	4	be	u32			rec H3	13
 member	SampleCacheLine	sample_end	0x10	24	4	1	4	be	u32			rec H3	13
-member	SampleCacheLine	buffer	0x14	28	4	1	4	be	u32			rec rr+ours_game/audio/musyx/hw_sample_cache_resolve.c	13
+member	SampleCacheLine	buffer	0x14	32	4	1	4	be	ptr			rec rr+ours_game/audio/musyx/hw_sample_cache_resolve.c	13
 member	HwVoiceBlock	_pad_0x0	0x0	0	4	1	4	be	u32		counter:u16@2	rec H3	3
 member	HwVoiceBlock	_pad_0x4	0x4	4	1	76	1	be	bytes			prune	0
 member	GfxCommandRecord	gfx_w0	0x0	0	4	1	4	be	u32			rec H4	13
@@ -4614,7 +4624,7 @@ member	EffectNode	handle	0x6	10	2	1	2	be	s16			heap_types.spec	20
 member	EffectNode	state	0x8	12	2	1	2	be	s16			heap_types.spec	20
 member	EffectNode	link	0xC	16	4	1	4	be	ptr			heap_types.spec	20
 member	EffectNode	value	0x10	24	4	1	4	be	f32			heap_types.spec	20
-member	EffectNode	callback	0x14	28	4	1	4	be	u32			heap_types.spec	20
+member	EffectNode	callback	0x14	32	4	1	4	be	fn			heap_types.spec	20
 member	SndCmdSlot	id	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	SndCmdSlot	kind	0x2	2	1	1	1	be	u8			heap_types.spec	20
 member	SndCmdSlot	used	0x3	3	1	1	1	be	s8			heap_types.spec	20
@@ -4643,10 +4653,10 @@ member	Blit	right	0x22	46	2	1	2	be	s16			heap_types.spec	20
 member	Blit	color	0x24	48	2	1	2	be	s16			heap_types.spec	20
 member	Blit	anim_func	0x28	56	4	1	4	be	fn			heap_types.spec	20
 member	Blit	anim_id	0x2C	64	4	1	4	be	u32			heap_types.spec	20
-member	Blit	user_word	0x30	68	4	1	4	be	s32			heap_types.spec	20
-member	Blit	render_slot	0x34	72	2	1	2	be	u16			heap_types.spec	20
-member	Blit	spare	0x38	76	4	1	4	be	s32			heap_types.spec	20
-member	Blit	child	0x3C	80	4	1	4	be	ptr	Blit		heap_types.spec	20
+member	Blit	user_word	0x30	72	4	1	4	be	s32			heap_types.spec	20
+member	Blit	render_slot	0x34	80	2	1	2	be	u16			heap_types.spec	20
+member	Blit	spare	0x38	84	4	1	4	be	s32			heap_types.spec	20
+member	Blit	child	0x3C	88	4	1	4	be	ptr	Blit		heap_types.spec	20
 member	UnlockCarRow	car	0x0	0	1	13	1	be	s8			heap_types.spec	20
 member	UnlockCircuitRow	circuit	0x0	0	1	4	1	be	s8			heap_types.spec	20
 member	UnlockTransRow	trans	0x0	0	1	8	1	be	s8			heap_types.spec	20
@@ -5145,10 +5155,10 @@ member	TorqueCurve	v	0x0	0	2	120	2	be	s16			heap_types.spec	20
 member	EffectObj	next	0x0	0	4	1	4	be	ptr	EffectObj		heap_types.spec	20
 member	EffectObj	pool_next	0x4	8	4	1	4	be	ptr	EffectObj		heap_types.spec	20
 member	EffectObj	start	0x8	16	4	1	4	be	f32			heap_types.spec	20
-member	EffectObj	handle	0xC	20	4	1	4	be	s32			heap_types.spec	20
-member	EffectObj	pos	0x10	24	4	3	4	be	f32			heap_types.spec	20
-member	EffectObj	bytes	0x1C	36	1	4	1	be	u8			heap_types.spec	20
-member	EffectObj	enabled	0x20	40	4	1	4	be	s32			heap_types.spec	20
+member	EffectObj	handle	0xC	24	4	1	4	be	ptr	PolyRecord		heap_types.spec	20
+member	EffectObj	pos	0x10	32	4	3	4	be	f32			heap_types.spec	20
+member	EffectObj	bytes	0x1C	44	1	4	1	be	u8			heap_types.spec	20
+member	EffectObj	enabled	0x20	48	4	1	4	be	s32			heap_types.spec	20
 member	SkidMark	obj	0x0	0	4	1	4	be	ptr	EffectObj		heap_types.spec	20
 member	SkidMark	start	0x4	8	4	3	4	be	f32			heap_types.spec	20
 member	SkidMark	pos	0x10	20	4	3	4	be	f32			heap_types.spec	20
@@ -20551,10 +20561,6 @@ member	PakEntry	score	0x20	40	4	1	4	be	f32			heap_types.spec	20
 member	PakEntry	samples	0x24	48	4	1	4	be	ptr	GhostDataHandle		heap_types.spec	20
 member	PakEntry	image	0x28	56	4	1	4	be	ptr	GhostHandle		heap_types.spec	20
 member	PakEntrySlot	entry	0x0	0	4	1	4	be	ptr	PakEntry		heap_types.spec	20
-member	GhostRefA	next	0x0	0	4	1	4	be	ptr	GhostRefA		heap_types.spec	20
-member	GhostRefA	id	0x8	8	4	1	4	be	s32			heap_types.spec	20
-member	GhostRefB	next	0x0	0	4	1	4	be	ptr	GhostRefB		heap_types.spec	20
-member	GhostRefB	id	0x4	8	4	1	4	be	s32			heap_types.spec	20
 member	GhostRefHeadA	indirect	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	GhostRefHeadA	doubly	0x1	1	1	1	1	be	u8			heap_types.spec	20
 member	GhostRefHeadA	count	0x4	4	4	1	4	be	s32			heap_types.spec	20
@@ -20598,16 +20604,16 @@ member	ProfileData	data	0x0	0	4	1	4	be	ptr	ProfileBlock		heap_types.spec	20
 member	ProfileRef	slot	0x0	0	4	1	4	be	ptr	ProfileSlot		heap_types.spec	20
 member	PakNote	next	0x0	0	4	1	4	be	ptr	PakNoteHandle		heap_types.spec	20
 member	PakNote	prev	0x4	8	4	1	4	be	ptr	PakNoteHandle		heap_types.spec	20
-member	PakNote	func	0x8	16	4	1	4	be	u32			heap_types.spec	20
-member	PakNote	func_arg	0xC	20	4	1	4	be	u32			heap_types.spec	20
-member	PakNote	port	0x10	24	1	1	1	be	u8			heap_types.spec	20
-member	PakNote	file	0x11	25	1	1	1	be	u8			heap_types.spec	20
-member	PakNote	name	0x12	26	1	18	1	be	u8			heap_types.spec	20
-member	PakNote	image	0x2C	44	4	1	4	be	u32			heap_types.spec	20
-member	PakNote	ext_name	0x34	48	1	8	1	be	u8			heap_types.spec	20
-member	PakNote	length	0x40	56	4	1	4	be	u32			heap_types.spec	20
-member	PakNote	pages	0x44	60	4	1	4	be	u32			heap_types.spec	20
-member	PakNote	image_handle	0x48	64	4	1	4	be	ptr	HandleSlot		heap_types.spec	20
+member	PakNote	func	0x8	16	4	1	4	be	fn			heap_types.spec	20
+member	PakNote	func_arg	0xC	24	4	1	4	be	fn			heap_types.spec	20
+member	PakNote	port	0x10	32	1	1	1	be	u8			heap_types.spec	20
+member	PakNote	file	0x11	33	1	1	1	be	u8			heap_types.spec	20
+member	PakNote	name	0x12	34	1	18	1	be	u8			heap_types.spec	20
+member	PakNote	image	0x2C	52	4	1	4	be	u32			heap_types.spec	20
+member	PakNote	ext_name	0x34	56	1	8	1	be	u8			heap_types.spec	20
+member	PakNote	length	0x40	64	4	1	4	be	u32			heap_types.spec	20
+member	PakNote	pages	0x44	68	4	1	4	be	u32			heap_types.spec	20
+member	PakNote	image_handle	0x48	72	4	1	4	be	ptr	HandleSlot		heap_types.spec	20
 member	PakNoteHandle	note	0x0	0	4	1	4	be	ptr	PakNote		heap_types.spec	20
 member	ResSlot	f0	0x0	0	1	1	1	be	s8			heap_types.spec	20
 member	ResSlot	loaded	0x1	1	1	1	1	be	s8			heap_types.spec	20
@@ -20617,8 +20623,8 @@ member	ResSlot	mode	0x4	4	1	1	1	be	u8			heap_types.spec	20
 member	ResSlot	sub	0x5	5	1	1	1	be	s8			heap_types.spec	20
 member	ResSlot	type	0x6	6	1	1	1	be	u8			heap_types.spec	20
 member	ResSlot	block_size	0x8	8	4	1	4	be	u32			heap_types.spec	20
-member	ResSlot	p0C	0xC	12	4	1	4	be	u32			heap_types.spec	20
-member	ResSlot	w10	0x10	16	4	1	4	be	u32			heap_types.spec	20
+member	ResSlot	data	0xC	16	4	1	4	be	ptr			heap_types.spec	20
+member	ResSlot	fixup_data	0x10	24	4	1	4	be	ptr			heap_types.spec	20
 member	PointList	count	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	PointList	flags	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	PointList	parameter	0x4	4	2	1	2	be	u16			heap_types.spec	20
@@ -26815,7 +26821,7 @@ member	SongRow	_pad_0x0	0x0	0	1	2	1	be	bytes			prune	0
 member	SongRow	group_id	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	PiRequest	length	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	PiRequest	src	0x4	4	4	1	4	be	u32			heap_types.spec	20
-member	PiRequest	dst	0x8	8	4	1	4	be	u32			heap_types.spec	20
+member	PiRequest	dst	0x8	8	4	1	4	be	ptr			heap_types.spec	20
 member	GfxCmd	w0	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	GfxCmd	w1	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	VtxRec	ob	0x0	0	2	3	2	be	s16			heap_types.spec	20
@@ -26919,15 +26925,6 @@ member	GhostHeader	head	0x50	88	4	1	4	be	u32			heap_types.spec	20
 member	GhostHeader	tail	0x54	92	4	1	4	be	u32			heap_types.spec	20
 member	GhostHandle	header	0x0	0	4	1	4	be	ptr	GhostHeader		heap_types.spec	20
 member	GhostDataHandle	samples	0x0	0	4	1	4	be	ptr			heap_types.spec	20
-member	GhostRecord	_pad_0x0	0x0	0	1	8	1	be	bytes			prune	0
-member	GhostRecord	player	0x8	8	1	1	1	be	s8			heap_types.spec	20
-member	GhostRecord	mode	0x9	9	1	1	1	be	u8			heap_types.spec	20
-member	GhostRecord	name	0xA	10	1	13	1	be	u8			heap_types.spec	20
-member	GhostRecord	_pad_0x17	0x17	23	1	1	1	be	bytes			prune	0
-member	GhostRecord	ident	0x18	24	1	8	1	be	u8			heap_types.spec	20
-member	GhostRecord	score	0x20	32	4	1	4	be	f32			heap_types.spec	20
-member	GhostRecord	_pad_0x24	0x24	36	1	4	1	be	bytes			prune	0
-member	GhostRecord	handle	0x28	40	4	1	4	be	ptr	GhostHandle		heap_types.spec	20
 member	GhostSlotTable	recs	0x0	0	4	40	4	be	ptr	PakEntry		heap_types.spec	20
 member	PadCalib	x	0x0	0	1	1	1	be	s8			heap_types.spec	20
 member	PadCalib	y	0x1	1	1	1	1	be	s8			heap_types.spec	20
@@ -29159,10 +29156,10 @@ member	TexAnimRow	step	0x8	12	1	1	1	be	s8			heap_types.spec	20
 member	TexAnimRow	kind	0x9	13	1	1	1	be	s8			heap_types.spec	20
 member	TexAnimRow	ticks	0xA	14	2	1	2	be	s16			heap_types.spec	20
 member	TexAnimRow	time	0xC	16	4	1	4	be	f32			heap_types.spec	20
-member	TexAnimRow	data	0x10	20	4	1	4	be	u32			heap_types.spec	20
+member	TexAnimRow	data	0x10	24	4	1	4	be	ptr			heap_types.spec	20
 member	TexItem	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
-member	TexItem	resource	0x4	8	4	1	4	be	u32			heap_types.spec	20
-member	TexItem	output	0x8	12	4	1	4	be	u32			heap_types.spec	20
+member	TexItem	resource	0x4	8	4	1	4	be	ptr			heap_types.spec	20
+member	TexItem	output	0x8	16	4	1	4	be	ptr			heap_types.spec	20
 member	TexSequence	count	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	TexSequence	maximum	0x2	2	2	1	2	be	s16			heap_types.spec	20
 member	TexSequence	direction	0x4	4	2	1	2	be	s16			heap_types.spec	20
@@ -30360,9 +30357,9 @@ member	MusicState	current_song	0x0	0	4	1	4	be	s32			heap_types.spec	20
 member	MusicState	resource_slot	0x68	4	4	1	4	be	s32			heap_types.spec	20
 member	VoiceHandleState	handle_counter	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	VoiceHandleState	stop_pending	0x4	4	4	1	4	be	s32			heap_types.spec	20
-member	SndPriorityTree	cmp	0x0	0	4	1	4	be	u32			heap_types.spec	20
-member	SndPriorityTree	count	0x4	4	4	1	4	be	s32			heap_types.spec	20
-member	SndPriorityTree	root	0x8	8	4	1	4	be	ptr	SndPriorityNode		heap_types.spec	20
+member	SndPriorityTree	cmp	0x0	0	4	1	4	be	fn			heap_types.spec	20
+member	SndPriorityTree	count	0x4	8	4	1	4	be	s32			heap_types.spec	20
+member	SndPriorityTree	root	0x8	16	4	1	4	be	ptr	SndPriorityNode		heap_types.spec	20
 member	VoicePriorityLink	previous	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	VoicePriorityLink	next	0x1	1	1	1	1	be	u8			heap_types.spec	20
 member	VoicePriorityLink	active	0x2	2	2	1	2	be	u16			heap_types.spec	20
@@ -30415,7 +30412,7 @@ member	fov_and_search_clock_t	fov_bits	0x0	0	4	1	4	be	u32		fov:f32	access trace	
 member	fov_and_search_clock_t	last_search_time	0x8	4	4	1	4	be	f32			access trace	92026
 member	ai_settings_t	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
 member	ai_settings_t	difficulty	0x2C	4	1	1	1	be	s8			access trace	91053
-member	frame_callbacks_1_9_t	slots	0x0	0	4	9	4	be	u32			access trace	632151
+member	frame_callbacks_1_9_t	slots	0x0	0	4	9	4	be	fn			access trace	632151
 member	gfx_stunt_map_misc_t	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
 member	gfx_stunt_map_misc_t	gfxp_at_submit	0x20	4	4	1	4	be	u32			access trace	70217
 member	gfx_stunt_map_misc_t	_pad_0x28	0x28	8	1	24	1	be	bytes			prune	0
@@ -30427,8 +30424,8 @@ member	gfx_stunt_map_misc_t	map_on	0x54	48	1	1	1	be	s8			access trace	228237
 member	scene_misc_state_t	bbox_slot_count	0x0	0	4	1	4	be	s32			access trace	10125
 member	scene_misc_state_t	z_rate_reversed	0x4	4	4	1	4	be	s32			access trace	13864
 member	scene_misc_state_t	radar_on	0x8	8	1	1	1	be	s8			access trace	161876
-member	scene_misc_state_t	frame_buffer_0	0xC	12	4	1	4	be	u32			access trace	110
-member	scene_misc_state_t	bbox_slot_high_water	0x50	16	4	1	4	be	s32			access trace	2998
+member	scene_misc_state_t	frame_buffer_0	0xC	16	4	1	4	be	ptr			access trace	110
+member	scene_misc_state_t	bbox_slot_high_water	0x50	24	4	1	4	be	s32			access trace	2998
 member	FixedCamRecord	flag	0x0	0	1	1	1	be	s8			init_camera_on_track	1
 member	FixedCamRecord	position	0x4	4	4	3	4	be	f32			init_camera_on_track	1
 member	HandleSlotArray	slot	0x0	0	4	256	4	be	ptr			heap_handle_alloc	20

@@ -9,14 +9,14 @@
 #include "native/types.h"
 #include "native/nat.h"
 
-u32 pp_heap_alloc(Heap *heap, u32 size);
+void *pp_heap_alloc(Heap *heap, u32 size);
 static inline void *heap_alloc_payload(Heap *h, u32 size)
 {
-    return nat_map_host(pp_heap_alloc(h, size));
+    return pp_heap_alloc(h, size);
 }
 static inline void *heap_alloc_record(Heap *h, s32 sid, u32 size)
 {
-    return nat_obj_at(sid, pp_heap_alloc(h, size));
+    return nat_obj_at(sid, nat_map_n64(pp_heap_alloc(h, size)));
 }
 
 #endif
