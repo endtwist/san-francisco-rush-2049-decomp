@@ -14,22 +14,29 @@
 #define MUSYX_HOOKS_H
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_heap.h"
 
-u32 pp_resource_alloc_init(s32 size, s32 unused);
+void *pp_resource_alloc_init(s32 size, s32 unused);
 void heap_free_locked_tail(void *payload);
 s32 pp_dma_list_start(const struct PiRequest *list, s32 count, OSMesgQueue *done);
 s32 pp_rom_addr_to_pi(s32 address);
-s32 pp_audio_frame_callback_set(s32 callback);
-void pp_audio_frame_callback_clear(s32 callback);
+s32 pp_audio_frame_callback_set(AudioFrameFn callback);
+void pp_audio_frame_callback_clear(AudioFrameFn callback);
 
-/* the value of the audio frame callback slot (cb_frame) while snd_audio_frame is the installed callback */
-#define SND_AUDIO_FRAME_CALLBACK 0x80013DECu
+/* a block of `size` bytes from the default heap (the hardware layer's allocation hook): its payload */
+static inline void *mx_alloc(u32 size, u32 align) { return pp_resource_alloc_init((s32)size, (s32)align); }
+/* `count` contiguous zeroed records of struct `sid` (N64 stride `stride`) in a block from the default heap, locked as the hook locks it
+ * (resource_alloc_init: heap_alloc, then heap_block_use_count_adjust(block, 0)): record k is ((T *)p)[k] */
+void heap_block_use_count_adjust(void *payload, s32 decrement);
+static inline void *mx_alloc_records(s32 sid, u32 count, u32 stride)
+{
+    void *payload = nat_heap_alloc_records(NULL, sid, count, stride);
 
-/* a block of `size` bytes from the default heap (the hardware layer's allocation hook) */
-static inline u32 mx_alloc(u32 size, u32 align) { return pp_resource_alloc_init((s32)size, (s32)align); }
+    heap_block_use_count_adjust(payload, 0);
+    return payload;
+}
+#define MX_ALLOC_RECORDS(Type, count, stride) ((Type *)mx_alloc_records(NAT_SID_##Type, (u32)(count), (stride)))
 /* frees a block the hook allocated, by its payload pointer */
 static inline void mx_free(void *payload) { heap_free_locked_tail(payload); }
-/* frees a block whose address a state word holds (the words mx_alloc results are stored in) */
-static inline void mx_free_word(u32 address) { mx_free(nat_map_host(address)); }
 
 #endif

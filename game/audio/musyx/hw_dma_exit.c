@@ -14,7 +14,7 @@
 #include "native/nat.h"
 #include "musyx.h"
 
-extern u32 hw_dma_block;                    /* hw_dma_init.c */
+extern void *hw_dma_block;                  /* hw_dma_init.c */
 
 
 void hw_dma_exit(void)
@@ -22,7 +22,7 @@ void hw_dma_exit(void)
     while (hw.dma_busy != 0) {
         pp_spin();   /* the audio thread clears the flag on its exit */
     }
-    mx_free_word(hw_dma_block);
+    mx_free(hw_dma_block);
     nat_foreign_remove(pi_requests);
     free(pi_requests);
     pi_requests = NULL;

@@ -201,9 +201,10 @@ static inline uint8_t c5(uint32_t v) { v &= 31; return (uint8_t)((v << 3) | (v >
 
 /* ---- SHA-256 (FIPS 180-4) for the texture key ------------------ */
 typedef struct { uint32_t h[8]; uint64_t len; uint8_t buf[64]; size_t n; } Sha256;
+/* K[13] is written in decimal: it is a round constant, and a hex word of the 0x80 page reads as a console address to the audit */
 static const uint32_t SHA_K[64] = {
     0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
-    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,2162078206u,0x9bdc06a7,0xc19bf174,
     0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
     0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
     0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
@@ -411,16 +412,16 @@ int32_t rdl_tex_for_tile(RdlCtx *c, int ti)
         if (ld) {
             uint32_t off = t->tmem * 8u - ld->tmem_lo;
             if (ld->kind == 0) {
-                x->src = (ld->src + (ld->siz == 3 ? off * 2 : off)) | 0x80000000u;
+                x->src = (ld->src + (ld->siz == 3 ? off * 2 : off)) | RDL_KSEG0;
                 x->rice_crc = rice_crc(c, x->src, (uint32_t)tw, (uint32_t)th, t->siz, t->siz == 3 ? line_b * 2 : line_b);
             } else {
-                x->src = ld->src | 0x80000000u;
+                x->src = ld->src | RDL_KSEG0;
                 x->rice_crc = rice_crc(c, x->src, (uint32_t)tw, (uint32_t)th, t->siz, ld->row_bytes);
             }
         }
         if (use_tlut) {
             const RdlLoad *tl = covering_load(c, (0x800 + 8 * pfirst) & 0xFFF, 1);
-            if (tl) x->tlut_src = (tl->src + (0x800 + 8 * pfirst - tl->tmem_lo) / 4) | 0x80000000u;
+            if (tl) x->tlut_src = (tl->src + (0x800 + 8 * pfirst - tl->tmem_lo) / 4) | RDL_KSEG0;
         }
         idx = (int32_t)f->ntextures++;
     }

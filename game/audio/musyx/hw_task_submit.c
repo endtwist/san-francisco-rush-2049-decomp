@@ -44,7 +44,7 @@ void hw_task_submit(const AudioBlock *commands, u16 count)
         hw.task_ucode_size = 4096;
         hw.task_ucode_data = AUDIO_UCODE_DATA;
         hw.task_ucode_data_size = 2048;
-        hw.task_data_ptr = MX_ADDR(commands);
+        hw.task_data_ptr = commands;
         hw.task_data_size = count;
         MX_CHECK(count - 1, task_blocks);
         for (k = 0; k < count; k++)

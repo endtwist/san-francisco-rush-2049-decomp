@@ -69,11 +69,11 @@ static void checkpoint_cells_clear(s32 i)
 void gate_table_load(void)
 {
     s16 i;
-    cp_hdr.count = track_blob_s16(track_blob + 8);
-    checkpoint_header_bytes.first_byte = track_blob_u8(track_blob + 10);
-    checkpoint_header_bytes.second_byte = track_blob_u8(track_blob + 11);
+    cp_hdr.count = track_blob_s16(8);
+    checkpoint_header_bytes.first_byte = track_blob_u8(10);
+    checkpoint_header_bytes.second_byte = track_blob_u8(11);
     for (i = 0; i < CHECKPOINT_COUNT; i++)
-        checkpoint_load(i, track_blob + CHECKPOINT_HEADER_SIZE + (u32)i * CHECKPOINT_SIZE);
+        checkpoint_load(i, CHECKPOINT_HEADER_SIZE + (u32)i * CHECKPOINT_SIZE);
     cp_hdr.arming_checkpoint = -1;
     cp_hdr.loop_checkpoint = cp_hdr.arming_checkpoint;
     cp_hdr.finish_checkpoint = cp_hdr.loop_checkpoint;

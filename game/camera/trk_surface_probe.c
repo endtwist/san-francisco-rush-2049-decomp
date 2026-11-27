@@ -36,22 +36,22 @@ static const CollPoly *probe_once(const f32 pos[3], f32 out[3], f32 mat[9])
     f32 pt[3];
     f32 hit[3];
     f32 basis[9];
-    u32 node;
+    const u8 *node;
     u32 off;
-    u32 list_at;
+    const u8 *list_at;
     s32 n;
     s32 i;
 
     node = coll_cell_find(g_grid_base, (s16)pp_f2i_s32(coll_floor(pos[0])), (s16)pp_f2i_s32(coll_floor(pos[2])), &quadrant);
-    if (node == 0)
+    if (node == NULL)
         return NULL;
-    off = coll_u16(node + 12u + 2u * (u32)(quadrant & 3));
-    if (coll_u8(node + 3u) & (16u << (quadrant & 31)))
+    off = (u32)((node[12 + 2 * (quadrant & 3)] << 8) | node[13 + 2 * (quadrant & 3)]);   /* the quadrant's list offset (big-endian halfword at +12) */
+    if (node[3] & (16u << (quadrant & 31)))
         off = off | 65536;
     if (off == 0)
         return NULL;
     list_at = g_polylists + off;
-    n = (s32)coll_u8(list_at);
+    n = (s32)list_at[0];
     best_h = SURFACE_RANGE;
     best_abs = SURFACE_RANGE;
     coll_list_decode(list_at + 1, n, ids, 0xFFFFFFFFu);

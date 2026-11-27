@@ -31,11 +31,11 @@ s32 dataGetSample(u16 identifier, SampleInfo *sample)
             sample->length = sdir_length_format(record) & 0xFFFFFF;
             sample->looplength = sdir_looplength(record);
             sample->format = (u8)(sdir_length_format(record) >> 24);
-            sample_frequency_addr = MX_ADDR(record + SDIR_DESCRIPTOR);
-            sample_search_result = MX_ADDR(record);
+            sample_frequency_addr = record + SDIR_DESCRIPTOR;
+            sample_search_result = record;
             return 0;
         }
-        sample_search_result = MX_ADDR(record);
+        sample_search_result = record;
     }
     return -1;
 }

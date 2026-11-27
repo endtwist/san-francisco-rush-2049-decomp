@@ -25,7 +25,7 @@ void view_frame_quads_free(void)
         PointListSlot *slot = &NAT_AT(point_lists, i);
 
         if (slot->list != NULL) {
-            poly_record_free(poly_record_of(nat_map_n64(slot->list)));
+            poly_record_free(poly_record_index(slot->list));
             slot->list = NULL;
         }
     }

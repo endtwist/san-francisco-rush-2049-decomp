@@ -23,9 +23,9 @@ const u8 *dataGetLayer(u16 key, u16 *auxiliary)
     if (entry != NULL) {
         *auxiliary = entry->parameter;
         value = entry->payload;
-        layer_found_entry = MX_ADDR(entry);
+        layer_found_entry = (const u8 *)entry;
         return value;
     }
-    layer_found_entry = 0;
+    layer_found_entry = NULL;
     return NULL;
 }

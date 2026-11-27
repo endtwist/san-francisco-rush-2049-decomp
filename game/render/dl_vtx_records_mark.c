@@ -38,7 +38,7 @@ void dl_vtx_records_mark(u8 *vtx, s32 flag)
 void dl_vtx_records_mark_at(u32 vtx, s32 flag)
 {
     ThunkBytes block;
-    u32 n64 = vtx | 0x80000000u;
+    u32 n64 = vtx | DL_KSEG0;
     u32 records = 0;
 
     do {

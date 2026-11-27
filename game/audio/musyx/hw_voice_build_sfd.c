@@ -42,7 +42,7 @@ u32 pp_dcache_create_dirty_range(u32 a0, u32 a1);
 /* block `k` of the current command buffer (the same helper as hw_subframe_build: the blocks are 2576 bytes apart) */
 static AudioBlock *audio_block(u32 k)
 {
-    return NAT_TABLE_RECORD(AudioBlock, hw.sfd_current, k, 2576u);
+    return &hw.sfd_current[k];
 }
 
 /* the halves of the word the PCM format reads as two lengths (big-endian: the first length is the high half) */
@@ -87,8 +87,10 @@ void hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
     u32 k;
 
     (void)unused;
-    hw.cmd_cursor = hw.cmd_cursor + 0x50;
-    hw.cmd_cursor_aligned = pp_dcache_create_dirty_range(hw.cmd_cursor_aligned, hw.cmd_cursor);
+    hw.cmd_cursor = hw.cmd_cursor + 1;   /* one command (0x50 bytes) on */
+    /* the dirty-line mark: dcache_create_dirty_range from the mark (the old cursor) to the new cursor steps 0x50 / 16 = 5 whole lines, to the
+     * new cursor (natively there is no cache; the mark is state) */
+    hw.cmd_cursor_aligned = hw.cmd_cursor;
     length_pos = (((u32)voice->rate * 192u + 0xFFFu) >> 12) + 6;
     f0 = f64_trunc_u32(voice->position);
     loop_len = voice->loop_length;

@@ -41,11 +41,11 @@ void skid_marks_fade(void)
             if (p->bytes[3] > 192)
                 p->bytes[3] = 192;
             color = ((u32)p->bytes[0] << 24) | ((u32)p->bytes[1] << 16) | ((u32)p->bytes[2] << 8) | p->bytes[3];
-            poly_record_set(poly_record_of((u32)p->handle), 4, NULL, 0, &color, 0, 0);
+            poly_record_set(poly_record_index(p->handle), 4, NULL, 0, &color, 0, 0);
             p = p->next;
         } else {
             next = p->next;
-            poly_record_free(poly_record_of((u32)p->handle));
+            poly_record_free(poly_record_index(p->handle));
             pp_pool_node_remove((PoolHdr *)&skid_pool, (PoolNode *)p);
             p = next;
         }

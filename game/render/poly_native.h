@@ -7,6 +7,7 @@
  */
 #ifndef POLY_NATIVE_H
 #define POLY_NATIVE_H
+#include <stddef.h>
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
@@ -20,6 +21,16 @@ static inline PolyVertex *poly_vertex(s32 record, s32 k)
     case 2: return &NAT_AT(poly_vertices_2, record);
     default: return &NAT_AT(poly_vertices_3, record);
     }
+}
+
+/* The index of a record of the pool (a fault when the pointer is no record of it). */
+static inline s32 poly_record_index(const PolyRecord *record)
+{
+    ptrdiff_t index = record - poly_records;
+
+    if (index < 0 || index >= (ptrdiff_t)(sizeof poly_records / sizeof poly_records[0]))
+        pp_fault("poly record outside the pool", (u32)index);
+    return (s32)index;
 }
 
 /* The index of the record at an N64 address (a fault when the address is no record of the pool). */

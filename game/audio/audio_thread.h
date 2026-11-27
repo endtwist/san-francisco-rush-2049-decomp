@@ -53,7 +53,6 @@ s32 gc_audio_thread_step(void);
 s32 gc_audio_ai_step(void);
 
 /* Synthesise `nsfd` SFD blocks at the physical address `data` of the emulated memory through the mixer; returns the frames queued. */
-s32 gc_audio_submit_sfd(u32 data, u32 nsfd);
 
 /* DMA-list thread (dma_thread_main): handle every message waiting on its
  * queue (one PI request completion each: start the next request of the list, or finish the

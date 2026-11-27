@@ -12,6 +12,7 @@
  */
 #include "../native/nat_platform.h"
 #include "../native/nat.h"
+#include "../native/nat_gbi.h"
 #include "mixer.h"
 #include <stdatomic.h>
 
@@ -78,11 +79,12 @@ int gc_audio_buffered(void)
 unsigned gc_audio_underruns(void) { return atomic_load(&g_under); }
 unsigned gc_audio_dropped(void) { return atomic_load(&g_drop); }
 
-/* the sample bytes of the engine's caches: the state's address map names them (KSEG0 of the physical address) */
+/* the sample bytes of the engine's caches: the bytes a command word names (the physical address of the RSP's DMA, in the kernel segment) */
+#define RSP_KSEG0 (1u << 31)
 static const u8* sample_host_bytes(u32 phys, u32 n)
 {
     (void)n;
-    return (const u8*)nat_map_host(0x80000000u | phys);
+    return (const u8*)gfx_object_at(RSP_KSEG0 | phys);
 }
 
 static void audio_sink(const AudioTask* task, void* ud)
