@@ -1193,14 +1193,8 @@ root pak_entries 0x8013F390 PakEntry 64 fixed
 struct PakEntrySlot 4
   entry 0 ptr PakEntry
 root pak_entry_slots 0x8013F1F8 PakEntrySlot 64 fixed
-#   ghost id lists (game/save/ghost_ref_replace.c): two list heads, each a pointer to a link record whose first word points to the next entry;
-#   the id sits at +8 of an entry in the first list and at +4 in the second
-struct GhostRefA 12
-  next 0 ptr GhostRefA
-  id   8 s32
-struct GhostRefB 8
-  next 0 ptr GhostRefB
-  id   4 s32
+#   ghost id lists (game/save/ghost_ref_replace.c): two list heads (the link records GhostRefA / GhostRefB left the model when the heads were
+#   retargeted to ProfileRef and PakEntrySlot, lane S2B-S2)
 #   (round 5: the head is the 16-byte list record the list routines take by address: the indirect and doubly flags, the count, the first and the last link;
 #   profile_slots_init clears all of it)
 struct GhostRefHeadA 16
@@ -1932,18 +1926,10 @@ struct GhostHandle 4
 #   payload of the byte buffer the header's +76 names)
 struct GhostDataHandle 4
   samples 0 ptr
-struct GhostRecord 44
-  raw_0  0  u8[8]
-  player 8  s8
-  mode   9  u8
-  name   10 u8[13]
-  raw_23 23 u8
-  ident  24 u8[8]
-  score  32 f32
-  raw_36 36 u8[4]
-  handle 40 ptr GhostHandle
+#   (the 44-byte GhostRecord view of the pak entry records left the model: the table holds PakEntrySlot records, rows the PakEntry pointers, 2a5533361)
 struct GhostSlotTable 160
   recs 0 ptr[40] PakEntry
+  @c PakEntrySlot recs[40];
 ptrfield ghost_8012E6F8_t 0 GhostSlotTable   # replaces the trace's heap_800CDEEC_160: the table is 40 record pointers
 # ---- round 2, lane r2-B8 (controller_poll, options_menu_setup, options_menu_anim): tables the state map cut or left without members.
 # ---- round 2, lane r2-B9 (input_init, pad_process): the pad tables the state map cut. Same rows as r2-B8's pad_calib and pad_repeat_ts (B8 adds them for controller_poll).
@@ -4868,3 +4854,54 @@ extend gc_aud_sctask
   reply_msg       0x54 ptr | src=audio sched
 #   the frame callback table: 92 bytes (0x801551EC .. 0x80155247; the task record gc_aud_sctask follows at 0x80155238, which takes the bytes from there)
 keepstruct unk_801551EC 92
+#   pointer retypes, names and table columns of members the lanes changed in the generated files
+memberattr Car TIRERWR_0_y | src=prune_keep | w=1
+memberattr Car TIRERWR_1_x | src=prune_keep | w=1
+memberattr Car TIRERWR_1_z | src=prune_keep | w=1
+memberattr Car TIRERWR_2_y | src=prune_keep | w=1
+memberattr Car TIRERWR_3_x | src=prune_keep | w=1
+memberattr Car BODYRWR_0_y | src=prune_keep | w=1
+memberattr Car BODYRWR_1_x | src=prune_keep | w=1
+memberattr Car BODYRWR_1_z | src=prune_keep | w=1
+memberattr Car wheel_cell_0 | ptr=const:u8
+memberattr Car wheel_cell_1 | ptr=const:u8
+memberattr Car wheel_cell_2 | ptr=const:u8
+memberattr Car wheel_cell_3 | ptr=const:u8
+memberattr Car wings_held | src=decomp struct field Model.wings_held (port generator comment)
+memberattr Car reset_pressed | src=decomp struct field Model.reset_pressed (port generator comment)
+memberattr CodebookNode buffer | ptr=u8
+memberattr OSScTask framebuffer | ptr=u16
+memberattr OSScTask commands | ptr=c:FrameDl
+memberattr OSScTask next_framebuffer | ptr=u16
+memberattr PiRequest dst | ptr=
+memberattr ResSlot p0C | name=data | ptr=
+memberattr ResSlot w10 | name=fixup_data | ptr=
+memberattr SampleCacheLine buffer | ptr=u8
+memberattr TexAnimRow data | ptr=const:
+memberattr TexItem resource | ptr=const:c:NlTexture
+memberattr TexItem output | ptr=const:
+memberattr ai_buffers_t ptr | ptr=s16
+memberattr audio_and_road_data_t audio_resources | ptr=const:u8
+memberattr fx_group_table_t descriptors | ptr=u8
+memberattr g_segs_t table_addr | ptr=const:u8
+memberattr gfx_frame_t mtx_cursor | ptr=c:GuMtx
+memberattr gfx_t dl_buffer | ptr=GfxCmd
+memberattr heap_t default_heap | ptr=Heap
+memberattr hw_t cmd_cursor | ptr=AudioCmd
+memberattr hw_t cmd_cursor_aligned | ptr=AudioCmd
+memberattr hw_t voice_slots | ptr=AudioVoiceBlock
+memberattr hw_t voice_block | ptr=AudioVoiceBlock
+memberattr hw_t sfd_buffer0 | ptr=AudioBlock
+memberattr hw_t sfd_buffer1 | ptr=AudioBlock
+memberattr hw_t work_buffer | ptr=u8
+memberattr hw_t delay_buffer | ptr=u8
+memberattr level_t placement_keys | ptr=u32
+memberattr paint_colors_t _pad_0x2 | name=b | kind=u8 | src= | w=2
+memberattr pi_io_message_t dram_addr | ptr=
+memberattr sample_dir_table_t records | ptr=u8
+memberattr scene_misc_state_t frame_buffer_0 | ptr=u16
+memberattr taskrec_t framebuffer | ptr=u16
+memberattr taskrec_t commands | ptr=c:FrameDl
+memberattr taskrec_t next_framebuffer | ptr=u16
+memberattr tex_anim_table_t row | ptr=TexAnimRow
+memberattr tex_flipbook_table_t sequence | ptr=TexSequence
