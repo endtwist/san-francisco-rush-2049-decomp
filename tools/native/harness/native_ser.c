@@ -614,17 +614,15 @@ static void *heap_view_at(s32 sid, u32 phys)
 /* The records of an array type in a heap block whose header the case does not hold (array_block_at reads it): the array starts at the record the pointer
  * names and runs to the next object or the arena's end, at most HEAP_ARRAY_MAX records (the bytes past the block's own records are the arena's: the
  * records over them hold the same bytes and are written back unchanged). */
-/* The places the image's typed pointers to record arrays name (members of the global blocks, the typed pointer variables of the layout: dc_ptr_roots), sorted:
+/* The places the image's typed pointers to record arrays name (members of the global blocks; the typed pointer variables of the layout through nat_ser_bounds_hook), sorted:
  * an array whose block header the case does not hold ends before the place another pointer names a record array of another type at (the PI request list
  * after the command buffers, the codebook nodes after it: one block each). Built from the image at each import of the roots. */
-typedef struct { const char *name; void **slot; u32 n64; s32 sid; } NatPtrRootRow;   /* dc_iface.h DcPtrRoot */
-extern const NatPtrRootRow dc_ptr_roots[] __attribute__((weak));
-extern const unsigned dc_nptr_roots __attribute__((weak));
+void (*nat_ser_bounds_hook)(const u8 *img);   /* the diffcheck module adds the words of the typed pointer variables (state_native.c: dc_ptr_roots) */
 typedef struct { u32 phys; s32 sid; } ArrBound;
 static ArrBound *g_bnd;
 static u32 g_nbnd, g_bndcap;
 static int cmp_bnd(const void *a, const void *b) { u32 x = ((const ArrBound *)a)->phys, y = ((const ArrBound *)b)->phys; return x < y ? -1 : x > y; }
-static void bound_add(u32 v, s32 sid)
+void nat_ser_array_bound_add(u32 v, s32 sid)
 {
     if (v < 0x80000000u || PHYS(v) >= RDRAM_MAX || (v & 3u) || array_stride(sid) == 0) return;
     if (g_nbnd == g_bndcap) { g_bndcap = g_bndcap ? 2 * g_bndcap : 64; g_bnd = realloc(g_bnd, g_bndcap * sizeof *g_bnd); }
@@ -641,13 +639,11 @@ static void array_bounds_build(const u8 *img)
             const NatMember *m = &nat_members[st->first];
             for (u32 i = 0; i < st->nmem; i++, m++) {
                 if (m->kind != NAT_PTR || m->target < 0 || m->fn) continue;
-                for (u32 k = 0; k < m->count; k++) bound_add(be32(img + PHYS(r->n64_base) + e * r->n64_stride + m->n64_off + k * m->es), m->target);
+                for (u32 k = 0; k < m->count; k++) nat_ser_array_bound_add(be32(img + PHYS(r->n64_base) + e * r->n64_stride + m->n64_off + k * m->es), m->target);
             }
         }
     }
-    if (&dc_ptr_roots[0] && &dc_nptr_roots)
-        for (unsigned i = 0; i < dc_nptr_roots; i++)
-            if (PHYS(dc_ptr_roots[i].n64) + 4u <= RDRAM_MAX) bound_add(be32(img + PHYS(dc_ptr_roots[i].n64)), dc_ptr_roots[i].sid);
+    if (nat_ser_bounds_hook) nat_ser_bounds_hook(img);
     qsort(g_bnd, g_nbnd, sizeof *g_bnd, cmp_bnd);
 }
 /* the first place past phys that a pointer names a record array of another type than sid at (RDRAM_MAX: none) */

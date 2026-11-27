@@ -831,6 +831,18 @@ void dc_native_poke_local(u32 n64, u32 val) { u32 *p = (u32 *)nat_foreign_host(n
 extern const DcPtrRoot dc_ptr_roots[] __attribute__((weak));
 extern const unsigned dc_nptr_roots __attribute__((weak));
 
+/* the words of the typed pointer variables bound the record arrays the import guesses (native_ser.c array_bounds_build) */
+static void dc_ptr_roots_bounds(const u8 *img)
+{
+    if (&dc_ptr_roots[0] && &dc_nptr_roots)
+        for (unsigned i = 0; i < dc_nptr_roots; i++)
+            if ((dc_ptr_roots[i].n64 & 0x1FFFFFFFu) + 4u <= RDRAM_MAX) {
+                const u8 *b = img + (dc_ptr_roots[i].n64 & 0x1FFFFFFFu);
+                nat_ser_array_bound_add((u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3], dc_ptr_roots[i].sid);
+            }
+}
+__attribute__((constructor)) static void dc_ptr_roots_bounds_hook(void) { nat_ser_bounds_hook = dc_ptr_roots_bounds; }
+
 static int cmp_u32(const void *a, const void *b) { u32 x = *(const u32 *)a, y = *(const u32 *)b; return x < y ? -1 : x > y; }
 static const u32 *g_touch; static u32 g_ntouch;
 static int is_touched(u32 n64)
