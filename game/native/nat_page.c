@@ -2,7 +2,7 @@
  * nat_page.c -- the page source of the GPU boundary (nat_gbi.h gfx_page_read): the original's bytes of a range of the console memory composed from the
  * typed state, for the HLE renderer's frame record (Rush2049-Mac gcb.c) and the runner's frame dump. Every byte comes from a typed origin: a heap arena and
  * the records over its payloads, a root of the layout table (the record codec, nat_records.c), a loader's byte run, a resource's byte object, the frame's
- * output blocks (nat_bridge_frame_bytes). A byte nothing holds reads 0.
+ * output blocks (nat_bridge_frame_bytes). A byte nothing holds reads 0; a root element gives the bytes of its members (not its padding).
  */
 #include "native/nat.h"
 #include "native/nat_heap.h"
@@ -17,6 +17,25 @@ static void overlay_bytes(u8 *dst, u32 phys, u32 n, const u8 *src, u32 src_phys,
 {
     u32 lo = phys > src_phys ? phys : src_phys, hi = phys + n < src_phys + src_n ? phys + n : src_phys + src_n;
     if (lo < hi) memcpy(dst + (lo - phys), src + (lo - src_phys), hi - lo);
+}
+
+/* the member bytes of a root element (tmp: the element as the record codec wrote it, w bytes from eb): the bytes the element's members hold. A record's
+ * padding is no member: it is no typed origin of its bytes, which an overlapping root's member, a heap or a byte run may hold (the scheduler record sched
+ * lies under the 641-byte record gc_aud_sched, whose only member is its first byte) */
+static void overlay_members(u8 *dst, u32 phys, u32 n, const u8 *tmp, u32 eb, u32 w, const NatStruct *st)
+{
+    const NatMember *m = &nat_members[st->first];
+    for (u32 j = 0; j < st->nmem; j++, m++) {
+        if (m->kind == NAT_BYTES) {
+            if (m->n64_off < w) overlay_bytes(dst, phys, n, tmp + m->n64_off, eb + m->n64_off, m->count < w - m->n64_off ? m->count : w - m->n64_off);
+            continue;
+        }
+        for (u32 k = 0; k < m->count; k++) {
+            u32 off = m->n64_off + k * m->es;
+            if (off >= w) break;
+            overlay_bytes(dst, phys, n, tmp + off, eb + off, m->width < w - off ? m->width : w - off);
+        }
+    }
 }
 
 void gfx_page_read(u32 phys, u8 *dst, u32 n)
@@ -49,7 +68,8 @@ void gfx_page_read(u32 phys, u8 *dst, u32 n)
             if (eb + w <= phys) continue;
             memset(tmp, 0, span);
             nat_root_elem_read_view(rt, e, tmp);
-            overlay_bytes(dst, phys, n, tmp, eb, w);
+            if (rt->sid >= 0) overlay_members(dst, phys, n, tmp, eb, w, &nat_structs[rt->sid]);
+            else overlay_bytes(dst, phys, n, tmp, eb, w);
         }
     }
     /* the records over payloads (they hold their bytes over a root of an overlay's statics) */
