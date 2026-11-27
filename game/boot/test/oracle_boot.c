@@ -51,7 +51,7 @@ typedef struct {
                                    * registers (s0, s1, s3, fp, a1, ...) or sp+N (the caller's
                                    * outgoing word at the callee's entry sp + N); NULL: o32 */
     /* stats */
-    int pass, fail, invalid, writes; long changed;
+    int pass, fail, invalid, writes, skipped; long changed;
     u32 ret0; int nret, rvary;    /* return-value evidence */
     u8 *cov;
 } Target;
@@ -109,7 +109,7 @@ void fe_menu_enter(void);
 void fe_menu_update(void);
 void fe_menu_draw_3d(void);
 s32  fe_menu_draw(void *element);
-s32  pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);   /* game/math/sign_extend_call.c */
+s32  pp_sign_extend_call(s32 id, void *object, s32 index, u32 flags);   /* game/math/sign_extend_call.c: scene_node_create with the index sign-extended */
 void fe_players_screen(void);
 void fe_players_setup(void);
 void fe_players_pad_status(void);
@@ -240,7 +240,7 @@ R(fe_menu_enter, fe_menu_enter(); return 0)
 R(fe_menu_update, fe_menu_update(); return 0)
 R(fe_menu_draw3d, fe_menu_draw_3d(); return 0)
 R(fe_menu_screen, return (u32)fe_menu_draw(HOST(a[0])))
-R(obj_create16,  return (u32)pp_sign_extend_call(a[0], a[1], (s32)a[2], a[3]))
+R(obj_create16,  return (u32)pp_sign_extend_call((s32)a[0], HOST(a[1]), (s32)a[2], a[3]))
 R(fe_players,    fe_players_screen(); return 0)
 R(fe_pl_setup,   fe_players_setup(); return 0)
 R(fe_pl_pads,    fe_players_pad_status(); return 0)
@@ -1137,6 +1137,40 @@ static void host_fault(int sig, siginfo_t *si, void *uc)
     longjmp(*pp_fault_jmp, 1);
 }
 
+/* test/oracle_skips.tsv: TARGET <tab> DUMP (file name) <tab> ARGS (the args= list, - none) <tab> POKES (the poke= list, - none) <tab> PROOF. A row names one
+ * designed case whose input no caller or writer of the game can give; the proof column says why (every caller / writer and its value range, file:line). */
+static char g_skip_rows[256][5][512]; static int g_nskip;
+static void orc_skips_load(const char *cases)
+{
+    char p[1100]; const char *sl = strrchr(cases, '/');
+    snprintf(p, sizeof p, "%.*soracle_skips.tsv", sl ? (int)(sl - cases + 1) : 0, cases);
+    FILE *f = fopen(p, "r");
+    if (!f) return;
+    char line[3000];
+    while (fgets(line, sizeof line, f) && g_nskip < 256) {
+        if (line[0] == '#' || line[0] == '\n') continue;
+        line[strcspn(line, "\n")] = 0;
+        char *q = line; int k = 0;
+        for (char *tab; k < 5; k++) {
+            tab = k < 4 ? strchr(q, '\t') : NULL;
+            if (tab) *tab = 0;
+            snprintf(g_skip_rows[g_nskip][k], 512, "%s", q);
+            if (!tab) { k++; break; }
+            q = tab + 1;
+        }
+        if (k == 5) g_nskip++;
+    }
+    fclose(f);
+}
+static const char *orc_skipped(const char *name, const char *dump, const char *args, const char *pokes)
+{
+    const char *db = strrchr(dump, '/'); db = db ? db + 1 : dump;
+    for (int i = 0; i < g_nskip; i++)
+        if (!strcmp(g_skip_rows[i][0], name) && !strcmp(g_skip_rows[i][1], db) && !strcmp(g_skip_rows[i][2], args ? args : "-")
+            && !strcmp(g_skip_rows[i][3], pokes ? pokes : "-")) return g_skip_rows[i][4];
+    return NULL;
+}
+
 int main(int argc, char **argv)
 {
     struct sigaction sa;
@@ -1170,6 +1204,7 @@ int main(int argc, char **argv)
             if (sscanf(s, "%x=%199s", &a, map) == 2) pp_set_ipa_map(0x80000000u | a, map);
         }
     }
+    orc_skips_load(cases);
     FILE *f = fopen(cases, "r");
     if (!f) { perror(cases); return 2; }
     char line[8192]; int ln = 0;
@@ -1199,6 +1234,10 @@ int main(int argc, char **argv)
         if (ag) { char ab[1024]; snprintf(ab, sizeof ab, "%s", ag);
                   for (char *q = strtok(ab, ","); q && g_nargs < 12; q = strtok(NULL, ","))
                       { int isf = !strncmp(q, "f:", 2); g_isf[g_nargs] = isf; g_args[g_nargs] = (u32)strtoul(q + (isf ? 2 : 0), NULL, 16); g_nargs++; } }
+        {   /* a designed case the skip table proves unreachable (test/oracle_skips.tsv: the writers or call sites and their value range) */
+            const char *why = orc_skipped(name, dump, ag, pk);
+            if (why) { t->skipped++; printf("SKIP %s line %d: %s\n", name, ln, why); set_stop(NULL); set_stubs(NULL); continue; }
+        }
         case_run(t, dump, pk, ln);
         set_stop(NULL);
         set_stubs(NULL);
@@ -1214,8 +1253,8 @@ int main(int argc, char **argv)
          * varies across differentials and the ROM code has no non-stack store
          * and no call (a pure function) */
         const char *ev = t->fail ? "FAIL" : !t->pass ? "UNTESTED" : t->writes || (t->rvary && pure_rom(t)) ? "VALIDATED" : "VACUOUS";
-        printf("%-9s %-10s 0x%08X  %d/%d differentials identical, %d invalid, ROM wrote bytes in %d (sum %ld)\n", ev,
-               t->name, t->addr, t->pass, t->pass + t->fail, t->invalid, t->writes, t->changed);
+        printf("%-9s %-10s 0x%08X  %d/%d differentials identical, %d invalid, %d skipped (oracle_skips.tsv), ROM wrote bytes in %d (sum %ld)\n", ev,
+               t->name, t->addr, t->pass, t->pass + t->fail, t->invalid, t->skipped, t->writes, t->changed);
         coverage(t, rep);
         if (t->fail) bad = 1;
     }
