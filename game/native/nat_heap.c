@@ -48,6 +48,7 @@ Heap *nat_heap_create(u32 origin, u32 end_origin)
     if (nheaps == HEAPS_MAX) pp_fault("nat_heap_create: too many heaps", origin);
     h = calloc(1, sizeof *h);
     if (h == NULL) pp_fault("nat_heap_create: out of host memory", origin);
+    nat_heap_view_fn = nat_heap_view;   /* the record codec gives typed pointer words into an arena their views */
     h->origin = origin;
     h->end = end_origin;
     h->arena = calloc(1, end_origin - origin);
