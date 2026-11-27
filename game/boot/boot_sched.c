@@ -171,11 +171,11 @@ void bs_on_retrace(OSSched *sc)
     OSScClient *client;
 
     sc->retrace_count = sc->retrace_count + 1;
-    if (pending_fb != 0 && sc->retrace_count - lastswap >= SWAP_MIN_RETRACES) {
-        osViSwapBuffer(pending_fb);
+    if (pending_fb != NULL && sc->retrace_count - lastswap >= SWAP_MIN_RETRACES) {
+        osViSwapBuffer(gfx_address_of(pending_fb));
         bs_vi_mode_tick();
         lastswap = sc->retrace_count;
-        pending_fb = 0;
+        pending_fb = NULL;
     }
     for (client = sc->client_list; client != NULL; client = client->next)
         osSendMesg(client->queue, sc, OS_MESG_NOBLOCK);
@@ -237,7 +237,7 @@ OSScTask *bs_task_ready(OSSched *sc, OSScTask *t)
     next = osViGetNextFramebuffer();
     if (next != current)
         return NULL;
-    if (pending_fb != 0 && sc->retrace_count - lastswap < SWAP_MIN_RETRACES)
+    if (pending_fb != NULL && sc->retrace_count - lastswap < SWAP_MIN_RETRACES)
         return NULL;
     return t;
 }
@@ -255,10 +255,10 @@ s32 bs_task_complete(OSSched *sc, OSScTask *t)
         if ((flags & TASK_LAST_OF_FRAME) && (flags & TASK_SWAP_FRAME)) {
             if (sc->retrace_count - lastswap >= SWAP_MIN_RETRACES) {
                 lastswap = sc->retrace_count;
-                osViSwapBuffer(gfx_address_of(t->framebuffer));
+                osViSwapBuffer(gfx_address_of(t->framebuffer));   /* the VI's frame buffer register: the display address word */
                 bs_vi_mode_tick();
             } else {
-                pending_fb = gfx_address_of(t->framebuffer);
+                pending_fb = t->framebuffer;
             }
         }
     }

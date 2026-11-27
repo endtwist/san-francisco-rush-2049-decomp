@@ -666,20 +666,11 @@ void fe_car_models_reset(void)
 
     for (i = 0; i < 52; i++)
         model_reset(&car_select_models[i]);
-    /* the model slots the screen shares with the car model table: the 52 bytes of the table that starts with the eight of car_model_slot_ready (the slots 0 and 1) */
-    for (i = 0; i < 8; i++)
-        car_model_slot_ready[i] = 0;
-    car_model_lead_slots[0].flag = 0;
-    car_model_lead_slots[0].flag1 = 0;
-    car_model_lead_slots[0].active = 0;
-    car_model_lead_slots[0].marker = 0;
-    car_model_lead_slots[0].value = 0;
-    car_model_lead_slots[0].data = NULL;
-    car_model_lead_slots[1].flag = 0;
-    car_model_lead_slots[1].flag1 = 0;
-    car_model_lead_slots[1].active = 0;
-    car_model_lead_slots[1].marker = 0;
-    car_model_lead_slots[1].value = 0;
+    /* the ready flags of the 52 car ids: the original clears the flag bytes of ids 0..9, 24..33 and 48..51 (the bytes its record view of
+     * ids 8..51 names: flag, flag1, active, marker, value of two 24-byte records and the data word of the first) */
+    for (i = 0; i < 52; i++)
+        if (i < 10 || (i >= 24 && i < 34) || i >= 48)
+            car_model_slot_ready[i] = 0;
 }
 
 /* ROM: 0x8039D6A4 */

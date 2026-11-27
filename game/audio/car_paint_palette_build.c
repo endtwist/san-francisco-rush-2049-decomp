@@ -49,21 +49,10 @@ static u16 grey_of(u16 color)
     return (u16)(((value << 8) & 63488) | ((value << 3) & 1984) | ((value >> 2) & 62) | 1);
 }
 
-/* Sets the ready flag of slot `index`. The flags are one run of bytes: car_model_slot_ready holds the first eight and the run goes on through the records
- * of car_model_slots (24 bytes each, the flag members first, then bytes no member holds, then the palette handle), so an index of 8 or more is a byte of
- * those records, written where the run puts it (a slot of the cars of a race, up to 28, reaches the second record's palette handle). The model writes
- * a byte of the run past the flags (car_model_ready_byte_set: the member or raw byte at that place of the records). An index outside the records is a fault. */
-#define READY_RECORD_N64 24
-#define READY_RECORD_COUNT (s32)(sizeof car_model_lead_slots / sizeof car_model_lead_slots[0] + 1 + sizeof car_model_slots / sizeof car_model_slots[0])   /* the two lead records, the record before car 0 (language, pad words), the 52 car slots */
+/* Sets the ready flag of car id `index` (the 52-byte flag table car_model_slot_ready). */
 static void ready_flag_set(s32 index)
 {
-    if (index >= 0 && index < 8) {
-        car_model_slot_ready[index] = 1;
-        return;
-    }
-    if (index < 0 || index >= 8 + READY_RECORD_N64 * READY_RECORD_COUNT)
-        pp_fault("car_paint_palette_build: slot index outside the flag run", (u32)index);
-    car_model_ready_byte_set(index);   /* the byte `index` of the run, through the model's byte map of the records it crosses */
+    NAT_AT(car_model_slot_ready, index) = 1;
 }
 
 /* The palette the file holds (NlPalette.colors, big-endian halfwords) is read into a local array, the colours are changed there, and the

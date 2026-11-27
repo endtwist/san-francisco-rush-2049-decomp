@@ -342,6 +342,49 @@ void nat_heap_bytes(u32 at, u8 *dst, u32 n)
     pp_fault("nat_heap_bytes: not bytes of a heap", at);
 }
 
+/* records that overlap [pos, pos + len) of heap h read their bytes again from the arena (a write of those bytes) */
+static void records_reload(Heap *h, u32 pos, u32 len)
+{
+    if (nat_heap_record_decode == NULL) return;
+    for (unsigned i = 0; i < nrecords; i++) {
+        NatHeapRecord *r = &records[i];
+        if (r->heap != h || r->pos >= pos + len || r->pos + r->bytes <= pos) continue;
+        for (u32 k = 0; k < (r->count ? r->count : 1); k++)
+            nat_heap_record_decode(r->sid, h->arena + r->pos + k * r->stride, r->stride, (u8 *)r->host + (size_t)k * native_size_of(r->sid));
+    }
+}
+
+static Heap *place_checked(const void *p, u32 n, u32 *pos, const char *what)
+{
+    Heap *h = place_of(p, pos);
+    if (h == NULL || *pos + n > nat_heap_end_pos(h)) pp_fault(what, n);
+    return h;
+}
+
+u8 *nat_heap_arena_place(const void *p)
+{
+    u32 pos;
+    Heap *h = place_checked(p, 0, &pos, "nat_heap_arena_place: not a heap place");
+    return h->arena + pos;
+}
+
+void nat_heap_read(const void *place, u8 *dst, u32 n)
+{
+    u32 pos;
+    Heap *h = place_checked(place, n, &pos, "nat_heap_read: not bytes of a heap");
+    records_flush(h, pos, n);
+    memcpy(dst, h->arena + pos, n);
+}
+
+void nat_heap_write(void *place, const u8 *src, u32 n)
+{
+    u32 pos;
+    Heap *h = place_checked(place, n, &pos, "nat_heap_write: not bytes of a heap");
+    records_flush(h, pos, n);
+    memcpy(h->arena + pos, src, n);
+    records_reload(h, pos, n);
+}
+
 /* ---------------------------------------------------------------------------------------------- lookups */
 Heap *nat_heap_default(void) { return heap.default_heap; }
 
