@@ -17,11 +17,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include "pp_rt.h"
+#include "../../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 #if __has_include("pp_mem.h")
 #include "pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
 #endif
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 /* reference side (the unconverted ports), mirror addresses */
 u32 ref_strlen(u32 str);

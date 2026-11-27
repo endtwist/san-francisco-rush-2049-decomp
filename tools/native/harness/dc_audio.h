@@ -11,6 +11,7 @@
  */
 #ifndef DC_AUDIO_H
 #define DC_AUDIO_H
+#include "../tools/native/harness/nat_ser.h"
 #include <stdlib.h>
 #include "nat_thunk.h"
 #include "dc_thunk.h"

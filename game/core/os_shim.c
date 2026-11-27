@@ -13,6 +13,7 @@
  * ROM: none (C helper)
  */
 #include "core.h"
+#include "test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 #include <stdio.h>
 #include <stdlib.h>

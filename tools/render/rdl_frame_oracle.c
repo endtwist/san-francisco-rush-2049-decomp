@@ -33,6 +33,7 @@
 #include "rdl.h"
 #include "rdl_live.h"
 #include "pp_rt.h"
+#include "../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 const PPPortInfo *const *rdl_hud_vararg_ports(void);
 #include "mipsi.h"
 #include "../../game/runtime/shims/pp_shims.h"

@@ -29,7 +29,7 @@ make -s -C "$G" lib BUILD="$LB/lib" >/dev/null
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_rf" \
     "$D/oracle_rf.c" "$G/frontend/fe10_attract.c" "$P/rf_sound.c" "$P/rf_quad.c" "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
-    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$LB/ported/libgamecore_ported.a" "$LB/lib/libgamecore.a" "$G/core/pi_map.c" -lz -lm -lpthread
+    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" "$LB/ported/libgamecore_ported.a" "$LB/lib/libgamecore.a" "$G/core/pi_map.c" -lz -lm -lpthread
 [ "$BUILD_ONLY" = 1 ] && { echo "PASS raceframe (build only)"; exit 0; }
 cat "$D"/cases_rf_*.txt >"$GCB/cases_rf.txt"
 set +e

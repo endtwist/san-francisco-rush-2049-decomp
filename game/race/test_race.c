@@ -28,9 +28,11 @@
  * race start; the replay reports the number of in-race arming events seen in
  * the ground truth (0) instead of claiming that path.
  * ==========================================================================*/
+#include "../tools/native/harness/nat_ser.h"
 #include "race.h"
 #include "test/race_mirror.h"
 #include "test/race_mirror.h"
+#include "../core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 /* the typed entry of race_record_init (race_init.c: Car *, CarData *) over the objects the state's address map gives for the mirror's addresses */
 void pp_race_record_init(void *car, void *rec);

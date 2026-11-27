@@ -14,6 +14,7 @@
 #define NAT_THUNK_B6_H
 #include "pp_rt.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 /* a word as the game reads it: the state for RDRAM, the stack cell for a word of a caller's frame */
 static inline u32 nt_word(u32 addr)

@@ -30,7 +30,7 @@ include $(ROOT)/sources.mk
 OBJS     := $(patsubst %.c,$(BUILD)/obj/%.o,$(W2_SRCS))
 LIB      := $(BUILD)/libgamecore_w2_vehicle.a
 RT_SRCS  := $(ROOT)/rt/w2_oracle.c $(PRT)/test/mipsi.c $(PRT)/test/pp_fallback_rom.c $(PRT)/pp_registry.c \
-            $(GC)/core/core.c
+            $(GC)/core/core.c $(GC)/core/test/rdram_mirror.c
 include $(GC)/tests/oracle_prodlibs.mk
 RT_OBJS  := $(patsubst %.c,$(BUILD)/rt/%.o,$(notdir $(RT_SRCS)))
 vpath %.c $(sort $(dir $(RT_SRCS)))

@@ -88,7 +88,7 @@ def others(src):
     hand = [h for h in hand if os.path.abspath(h) != os.path.abspath(src)]
     spine = [] if os.path.basename(src) == "boot_spine.c" else [HERE + "/oracle_spine.c"]   # the mutated spine is built as its own oracle_spine unit (build)
     return [HERE + "/oracle_boot.c", HERE + "/oracle_stubs.c", HERE + "/host_stubs.c", rt + "pp_registry.c", rt + "test/pp_fallback_rom.c", rt + "test/mipsi.c",
-            GC + "/core/core.c", GC + "/core/pi_map.c", GC + "/math/sign_extend_call.c"] + spine + hand + \
+            GC + "/core/core.c", GC + "/core/test/rdram_mirror.c", GC + "/core/pi_map.c", GC + "/math/sign_extend_call.c"] + spine + hand + \
            [lb + "/ported/libgamecore_ported.a", lb + "/lib/libgamecore.a", GC + "/physics/pa_flag_reset.c", GC + "/physics/pa_input_smooth.c",
             GC + "/physics/pa_pre_sub.c"]
 

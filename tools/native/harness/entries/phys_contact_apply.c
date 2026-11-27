@@ -7,6 +7,7 @@
 #include "../tools/native/harness/nat_thunk.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "physics/contact_native.h"
 
 void phys_contact_apply(Car *car, const ContactRecord *col);

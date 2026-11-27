@@ -27,7 +27,7 @@ PLIB    := $(PBUILD)/libgamecore_ported.a
 REGLIB  := $(PBUILD)/libgamecore_registry.a
 # the hand-written subsystems (the boot layer the ports name): libgamecore.a, linked after the ported library
 GCLIB   := $(GC_BUILD_DIR)/lib/libgamecore.a
-PHOST   := $(addprefix $(PBUILD)/host/,core/core.o core/pi_map.o physics/pa_flag_reset.o physics/pa_input_smooth.o physics/pa_pre_sub.o)
+PHOST   := $(addprefix $(PBUILD)/host/,core/core.o core/test/rdram_mirror.o core/pi_map.o physics/pa_flag_reset.o physics/pa_input_smooth.o physics/pa_pre_sub.o)
 PP_CFLAGS := -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$(PORTED) -I$(ROOT)/game/core -I$(ROOT)/game
 W2_F058 := $(ROOT)/game/render/render_view.c
 

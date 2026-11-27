@@ -21,6 +21,7 @@
  * ROM: 0x800CCFC8 .. 0x800CD01C  unl_name_cheat (part of 0x800CCEFC)
  */
 #include "unlocks.h"
+#include "../../core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 s32 pp_unl_any_track(s32 idx);
 s32 pp_unl_any_circuit(s32 field);
 

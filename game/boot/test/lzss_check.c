@@ -8,12 +8,14 @@
  * the decoded output, the return value, 0x800354A0 (next window ROM
  * address) and 0x80035480 (window toggle).
  * usage: lzss_check ROM.z64 RESOURCES_DIR DUMP */
+#include "../tools/native/harness/nat_ser.h"
 #include "runtime/pp_rt.h"
 #include "runtime/test/mipsi.h"
 #include "boot.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../../core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 const PPPortInfo *const pp_registry[] = { 0 };
 const int pp_registry_count = 0;

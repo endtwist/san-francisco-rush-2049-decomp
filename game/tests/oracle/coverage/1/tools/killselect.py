@@ -34,7 +34,7 @@ def main():
     srcs = subprocess.run(['make', '-s', '-C', P, 'list'], capture_output=True, text=True).stdout.split()
     port = [os.path.join(B, 'obj', s[:-2] + '.o') for s in srcs]
     rest = [os.path.join(B, 'obj', s) for s in ('rt/pp_fallback_rom.o', 'rt/mipsi.o', 'rt/oracle.o', 'hand/hand_adapters.o')] + \
-           [os.path.join(B, 'host', s) for s in ('race/race.o', 'core/core.o', 'core/os_shim.o')]
+           [os.path.join(B, 'host', s) for s in ('race/race.o', 'core/core.o', 'core/test/rdram_mirror.o', 'core/os_shim.o')]
     work = tempfile.mkdtemp(prefix='kill', dir=C)
     todo = [n for n, r in mut.items() if r.get('survived') and n in cands and (not only or n in only.split(','))]
 

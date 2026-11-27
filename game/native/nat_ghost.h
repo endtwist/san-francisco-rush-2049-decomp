@@ -17,6 +17,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_heap.h"
+#include "../tools/native/harness/nat_ser.h"   /* nat_map_host / nat_map_n64 (ghost_slot_table_at) until lane multiview converts it */
 
 /* The 88-byte header of a ghost block as the game stores it (big-endian members in N64 order): the file checksum, the copy of a header into a
  * block and the record insert read and write it as bytes; the members are the native header. */

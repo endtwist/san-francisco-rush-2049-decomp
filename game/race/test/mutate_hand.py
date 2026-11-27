@@ -39,7 +39,7 @@ def others(src):
     hand = [GC + "/race/" + f for f in ("race.c", "sim_step.c", "branch.c", "replay.c", "respawn.c", "race_modes.c", "race_frame.c", "player_update.c", "race_init.c", "stunt_frame.c", "drone_catchup.c", "race_state.c", "race_countdown.c")]
     hand = [h for h in hand if os.path.exists(h) and os.path.abspath(h) != os.path.abspath(src)]
     return [HERE + "/oracle_hand.c", rt + "pp_registry.c", rt + "test/pp_fallback_rom.c", rt + "test/mipsi.c",
-            GC + "/core/core.c", GC + "/core/os_shim.c"] + hand
+            GC + "/core/core.c", GC + "/core/test/rdram_mirror.c", GC + "/core/os_shim.c"] + hand
 
 
 def mutants(lines):

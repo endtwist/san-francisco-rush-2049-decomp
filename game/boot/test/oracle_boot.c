@@ -13,9 +13,11 @@
  *         args, as o32 passes floats when the first argument is a float).
  * Usage: oracle_boot CASEFILE [-f NAME,..] [-v] [-x] [-c covreport]
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "runtime/pp_rt.h"
 #include "runtime/test/mipsi.h"
 #include <setjmp.h>
+#include "../../core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 /* zlib's reader, declared here: the boot headers define the game's own z_stream_s, which <zlib.h> would redefine */
 typedef void *gzFile;
 gzFile gzopen(const char *path, const char *mode);

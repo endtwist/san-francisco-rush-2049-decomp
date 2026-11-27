@@ -6,6 +6,7 @@
 #include "dc_car_tire.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 void tire_desc_copy(const TireDesc *src, Car *m, s32 tire);
 
