@@ -5140,3 +5140,126 @@ memberattr battle_state_t fog | count=27
 rootattr state_fog_red | drop
 rootattr state_fog_green | drop
 rootattr state_fog_blue | drop
+#   roots the lanes added, retyped, resized or removed in the generated files (applied to the final model; the untyped runs give up their bytes)
+rootattr pending_fb | ptr=u16
+rootattr timerlist | drop
+addroot rdp_init_dl 0x8002E4A0 GfxCmd 17 | src=lane-model | w= | late=6
+addroot rsp_init_dl 0x8002E528 GfxCmd 7 | src=lane-model | w= | late=7
+rootattr inend | ptr=u8
+rootattr dcache_hint_counter | ptr=PiRequest
+rootattr hw_ai_thread_stack | ptr=u8
+rootattr codebook_buffers | ptr=u8
+rootattr sample_cache_buffers | ptr=u8
+rootattr sample_search_result | ptr=const:u8
+rootattr sample_frequency_addr | ptr=const:u8
+rootattr layer_found_entry | ptr=const:u8
+addroot inflate_window 0x80084A50 InflateWindow 1 | src=lane-model | w= | late=5
+rootattr cheat_frame_scale_table | count=4
+addroot fixed_cam_records 0x801106D0 FixedCamRecord 30 | w=
+rootattr track_fixed_cam_table | ptr=FixedCamRecord | tsv_target=FixedCamRecord
+rootattr car_tune_idx | count=65 ;;      /* option 6 (the second paint colour): 13 defaults, then 13 a player */
+rootattr car_paint_green | drop
+rootattr car_variant_idx | count=65 ;;   /* option 7 (the third paint colour): 13 defaults, then 13 a player */
+rootattr car_paint_blue | drop
+rootattr tune_table | count=3
+rootattr c_identity | struct=Xform ;;   /* the identity transform (3x3 identity, position 0) the original shares: an owner of scene nodes */
+rootattr const_f32_0 | drop
+rootattr const_f32_1 | drop
+rootattr default_view_up_x | drop
+rootattr default_view_up_y | drop
+rootattr default_view_up_z | drop
+rootattr default_view_target | drop
+rootattr default_view_pos | drop
+addroot frame_swap_parity 0x801161CC u32 1 | src=frame_event_dispatch 0x800EE5DC | w=1 ;;   /* frame_event_dispatch: bit 0 toggles at every frame-done message (type 2) */
+rootattr debug_spawn_entries | w= ;;   /* the 12 entries debug_spawn_list_addr names (8 bytes each, the 11th at +0xC of its slot) */
+rootattr debug_spawn_list_addr | ptr=const:s16
+addroot venue_static_spin 0x80118D70 AngleVec 6 | w=
+rootattr venue_static_lists | w= ;;   /* the two lists venue_static_state names (0x80118DB8, 0x80118DC4) */
+addroot tex_flipbook_items_lo 0x80118EE8 TexItem 31 | src=lane-model | w= | late=1
+rootattr static_flipbook_frames | src=lane-model | w= | count=10 | struct=TexItem
+addroot tex_flipbook_items_hi 0x801190D4 TexItem 40 | src=lane-model | w= | late=2
+addroot tex_sequences 0x801192B4 TexSequence 210 | src=lane-model | w= | late=3
+rootattr tex_flipbook_table | src=lane-model | count=19
+addroot tex_anim_rows 0x8011A368 TexAnimRow 60 | src=lane-model | w= | late=4
+rootattr tex_anim_table | src=lane-model | count=19
+rootattr venue_colour_table | w= | count=104 ;;   /* the RGBA colours venue_ptr_table names first */
+rootattr venue_ptr_table | ptr=const:
+rootattr cb_frame | fn=AudioFrameFn
+addroot snd_service_hooks 0x8011EAAC u32 8 | w=1
+rootattr ui_word_table | ptr=u8
+rootattr song_table | count=16
+addroot song_name_text 0x8011F0B0 u8 100 | w=1000000 | macro=TEXT_ROOT
+addroot sound_name_text 0x8011F114 u8 1208 | w=1 | macro=TEXT_ROOT
+rootattr car_shadow_stretch | count=14
+addroot car_model_name_text 0x8011F9F4 u8 104 | w=1000000 | macro=TEXT_ROOT
+addroot car_name_text 0x8011FA5C u8 120 | w=1000000 | macro=TEXT_ROOT
+rootattr remap | count=19
+addroot board_texture_name_text 0x8011FB20 u8 1824 | w=1000000 | macro=TEXT_ROOT
+rootattr clock_beep_sound_on | drop
+rootattr countdown_texture_names | w=1000000 | macro=TEXT_ROOT | count=20 | kind=u8
+addroot background_texture_name_text 0x801202A8 u8 79 | w=1000000 | macro=TEXT_ROOT
+rootattr force_scale_by_difficulty | src=lane-model | w= | count=4
+addroot fmt_results_drone 0x8012031C u8 8 | src=lane-model | w= | late=8
+addroot fmt_results_time 0x80120324 u8 16 | src=lane-model | w= | late=9
+addroot fmt_results_best_lap 0x80120334 u8 16 | src=lane-model | w= | late=10
+addroot fmt_lap_table_finish 0x80120360 u8 16 | w=1000000
+addroot fmt_lap_table_best 0x80120370 u8 16 | w=1000000
+addroot fmt_lap_table_lap 0x80120380 u8 16 | w=1000000
+addroot fmt_kills_count 0x8012039C u8 4 | w=1000000
+addroot fmt_kills_score 0x801203A0 u8 4 | w=1000000
+rootattr random_names_chars | w= ;;   /* the name strings random_names / results_menu_state name */
+addroot fmt_unlock_circuits 0x8012062C u8 8 | w=1000000
+addroot fmt_unlock_trans 0x80120634 u8 8 | w=1000000
+addroot fmt_unlock_engines 0x8012063C u8 8 | w=1000000
+addroot fmt_unlock_tires 0x80120644 u8 8 | w=1000000
+addroot fmt_unlock_frames 0x8012064C u8 8 | w=1000000
+addroot fmt_ghost_saved_time 0x80120654 u8 16 | w=1000000
+addroot fmt_ghost_entry_time 0x80120664 u8 16 | w=1000000
+rootattr hint_texts_chars | w= ;;   /* the strings hint_texts / results_menu_state name */
+rootattr race_hud_blits_chars | w= ;;   /* the image names race_hud_blits / results_menu_state name */
+rootattr surface_curves | count=4
+addroot language_name_text 0x80120F5C u8 60 | w=1000000 | macro=TEXT_ROOT
+addroot options_row_text 0x80120F98 u8 108 | w=1000000 | macro=TEXT_ROOT
+rootattr debris_accel | count=3
+addroot ellipsis_text 0x80121DE8 u8 4 | w=1000000 | macro=TEXT_ROOT
+addroot flipbook_item_text 0x80121DEC u8 400 | w=1000000 | macro=TEXT_ROOT
+addroot flipbook_frame_text 0x80121F7C u8 692 | w=1000000 | macro=TEXT_ROOT
+rootattr tex_anim_row_names | w= ;;   /* the texture names of tex_anim_rows (first run) */
+rootattr tex_anim_row_names_2 | w= ;;   /* the texture names of tex_anim_rows (second run) */
+rootattr tex_anim_row_names_3 | w= ;;   /* the texture names of tex_anim_rows (third run) */
+rootattr track_name_strings_chars | w= ;;   /* the strings track_name_strings names ("TRACK 1" ..) */
+rootattr paint_colors | count=32
+addroot venue_object_name_text 0x80122740 u8 2844 | w=1000000 | macro=TEXT_ROOT
+rootattr g_grid_base | ptr=const:u8
+rootattr car_model_slot_ready | count=52 ;;      /* the ready flags of the 52 car ids (0x8013FE90 .. 0x8013FEC3) */
+rootattr profile_slot_records | ptr=PakEntry | tsv_target=PakEntry | w= ;;  /* the pak entry records of profile_slots_init (0x8013FEC4) */
+rootattr language_id | w=1
+rootattr scene_boxes | ptr=ModelNode
+rootattr music_song_data | ptr=const:u8
+rootattr g_polylists | ptr=const:u8
+rootattr audio_groups_data | ptr=const:u8
+rootattr g_vidx | ptr=const:u8
+rootattr audio_records_data | ptr=const:u8
+addroot dma_list_done 0x80153F1C ptr 1 | ptr=c:OSMesgQueue | w=1000000 | macro=PTR_ROOT
+rootattr track_blob | ptr=u8
+rootattr frame_buffer_1 | ptr=u16
+rootattr fx_descriptors_0 | drop
+rootattr fx_descriptors_1 | drop
+rootattr fx_descriptors_2 | drop
+rootattr sample_records | drop
+rootattr voice_slots_view | drop
+rootattr stunt_hud_blits_chars | w= | count=182 ;;   /* the image names stunt_hud_blits names (battle-HUD overlay) */
+rootattr battle_hud_blits_chars | w= | count=94 ;;   /* the image names battle_hud_blits names (battle-HUD overlay) */
+rootattr stunt_icon_ring | count=4
+rootattr track_venue_name | ptr=u8 | count=20
+rootattr track_venue_blit_owner | ptr=const:u8
+rootattr track_arrow_blit_name | ptr=const:u8
+rootattr car_select_text | count=668
+rootattr cir_text | base=0x803B8668 | count=384
+rootattr version_format | count=12
+addroot mode_name_strings 0x803B87F4 u8 96 | w=1000000 | macro=TEXT_ROOT
+rootattr row_names_chars | w= | count=141 ;;   /* the strings row_names names (front-end overlay) */
+rootattr records_row_names_chars | w= | count=165 ;;   /* the strings records_row_names / fe_ovl name (front-end overlay) */
+rootattr records_totals_row_tex_lo | count=8
+addroot menu_row_strings 0x803B8C78 u8 96 | w=1000000 | macro=TEXT_ROOT
+rootattr after_title_blits_chars | w= | count=30 ;;   /* the image names after_title_blits / fe_ovl name (front-end overlay) */
