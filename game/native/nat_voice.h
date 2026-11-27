@@ -11,6 +11,7 @@
 #include "native/nat.h"
 #include "native/nat_list.h"
 #include "native/nat_heap.h"
+#include "native/nat_table.h"
 
 
 #define VOICE_SLOT_N64_SIZE 24u
@@ -56,14 +57,15 @@ static inline int voice_slot_read_any(u32 index, s8 *hold, u32 *fx_handle)
     return 1;
 }
 
-/* The slot of the voice table at `index`, NULL when there is no table. A slot past the voice count is no slot: the original goes on with the bytes there
- * only when their handle word equals the handle it looks for, which the model does not follow (a fault). */
+/* The slot of the voice table at `index` (0..255), NULL when there is no table. A slot past the voice count is the record over the heap bytes at that
+ * place past the table (nat_table.h: the view of a VoiceSlot there, the same record on every later call): the original indexes the table by the
+ * handle's low byte with no bound, and goes on with those bytes when their handle word equals the handle it looks for (voice_slot_handle_any). */
 static inline VoiceSlot *voice_slot_any(u32 index)
 {
     if (snd_voices.table == NULL)
         return NULL;
     if (index >= (u32)snd_voice_slot_count.count)
-        pp_fault("voice_slot_any: a handle names the bytes past the voice table", index);
+        return NAT_TABLE_RECORD(VoiceSlot, snd_voices.table, index, VOICE_SLOT_N64_SIZE);
     return &snd_voices.table[index];
 }
 

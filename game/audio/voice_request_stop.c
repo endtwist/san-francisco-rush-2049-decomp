@@ -23,9 +23,9 @@ void voice_request_stop(s32 handle)
 
     if (handle == -1)
         return;
-    entry = voice_slot((u32)(handle & 255));
-    if (entry == NULL || entry->handle != handle)
+    if (handle != voice_slot_handle_any((u32)handle & 0xFFu))     /* the slot the low byte names, or the bytes past the table there */
         return;
+    entry = voice_slot_any((u32)handle & 0xFFu);
     node = voice_req_free_back();
     if (node == NULL)
         return;
