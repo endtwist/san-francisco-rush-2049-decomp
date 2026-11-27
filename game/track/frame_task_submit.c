@@ -16,6 +16,7 @@
  *
  * ROM: 0x800EDACC (540 bytes)
  */
+#include <string.h>
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat_gbi.h"
@@ -40,6 +41,8 @@ void frame_task_submit(void);
 static OSScSize rdp_output_size;
 /* the record for a serializer (native/nat_kernel_view.h): the original keeps it at 0x80084A50 */
 const void *frame_task_rdp_size_object(void) { return &rdp_output_size; }
+/* the entry's .bss clear on a reset (boot/boot_spine.c bsp_entry): the RDP output size record (the original's 0x80084A50) to zero */
+void frame_task_bss_clear(void) { memset(&rdp_output_size, 0, sizeof rdp_output_size); }
 
 void frame_task_submit(void)
 {

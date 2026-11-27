@@ -16,8 +16,9 @@
  * has an N64 address. Dropped because the platform has no counterpart and nothing reads the result: osInitialize and the 16-word
  * cartridge header read of boot_main (no native hardware to initialise), osCreatePiManager (the PI DMA is a loader call), the
  * FCSR write (ROM: 0x800049F0; the host FPU), the interrupt mask around viTickStart (the platform switches threads only inside
- * its own calls), the clearing of the .bss at the entry and of the game .bss after the code image (the native state starts
- * from the cleared power-on image) and the dead stack slot game_loop stored for an overlay's uninitialised read.
+ * its own calls), the clearing of the game .bss after the code image (the native state starts from the cleared power-on image)
+ * and the dead stack slot game_loop stored for an overlay's uninitialised read. The entry's .bss clear is kept (nat_roots_clear_range):
+ * it runs again on an NMI reset, over live state.
  *
  * ROM: 0x80000400  bsp_entry
  * ROM: 0x800020F0  bsp_boot_main
@@ -34,6 +35,7 @@
  * ROM: 0x80001350  bsp_vi_tick_start
  */
 #include "boot.h"
+#include <string.h>
 #include "boot_platform.h"
 #include "native/nat_queues.h"
 #include "native/nat_kernel_view.h"
@@ -162,25 +164,63 @@ static void loader_thread_entry(void *arg);
 static void sim_thread_entry(void *arg);
 
 /* ---- the machine's first code ---------------------------------------------- */
-/* ROM: 0x800020F0 boot_main: the idle thread */
-static void boot_main(void)
+/* ROM: 0x800020F0 boot_main: the idle thread, which gets boot_main's argument */
+static void boot_main(void *arg)
 {
-    osCreateThread(&idle_thread, IDLE_THREAD_ID, idle_thread_entry, NULL, NULL, IDLE_THREAD_PRI);
+    osCreateThread(&idle_thread, IDLE_THREAD_ID, idle_thread_entry, arg, NULL, IDLE_THREAD_PRI);
     osStartThread(&idle_thread);
 }
 
 /* ROM: 0x80000400 entry: hands over to boot_main (osStartThread of the idle thread does not return while the machine runs) */
+#define BSS_START 0x8002E8E0u              /* the boot segment's .bss the entry clears (ROM: 0x80000400..0x80000420), up to the game code image */
+#define BSS_END 0x80086A50u                                 /* the original's .bss end (the game code image's link address) */
+void bs_sched_bss_clear(void);       /* boot_sched.c */
+void pfs_rom_bss_clear(void);        /* boot_pfs_rom.c */
+void boot_pfs_bss_clear(void);       /* boot_pfs.c */
+void bl_bss_clear(void);             /* boot_libultra.c */
+void hw_lock_bss_clear(void);        /* audio/musyx/hw_lock_init.c */
+void hw_dma_bss_clear(void);         /* audio/musyx/hw_dma_init.c */
+void frame_dl_bss_clear(void);       /* frontend/gfx_frame_begin.c */
+void frame_task_bss_clear(void);     /* track/frame_task_submit.c */
+void nat_hw_vi_bss_clear(void);      /* native/nat_hw.c */
+/* the spine's own platform objects in the cleared range: the five threads (original's 0x80034BA0 idle, 0x80034D50 main, 0x80034690 loader, 0x80034840 simulation,
+ * original's 0x800344E0 game), the two DMA completion queues and their slots (0x80035410 / 0x80035428, 0x8002F140 / 0x8002F160), the decompressor lock (0x8002F190,
+ * slot original's 0x8002F1A8). Its made flag (0x8002B030) is .data, which the entry does not clear (the IPL3's copy of the boot segment sets it on a reset) */
+static void spine_bss_clear(void)
+{
+    OSThread *const threads[] = { &idle_thread, &main_thread, &loader_thread, &sim_thread, &game_thread };
+    for (unsigned i = 0; i < sizeof threads / sizeof threads[0]; i++) nat_thread_zero(threads[i]);
+    nat_queue_zero(&dma_queue);
+    nat_queue_zero(&pi_queue);
+    nat_queue_zero(&decomp_lock);
+    memset(dma_slots, 0, sizeof dma_slots);
+    memset(pi_slots, 0, sizeof pi_slots);
+    memset(decomp_lock_slots, 0, sizeof decomp_lock_slots);
+}
 void bsp_entry(void)
 {
-    boot_main();
+    /* a cold start or an NMI reset: the state of that range starts at zero, as the ROM's clear leaves it. The model's roots there, then every platform
+     * object whose record the original keeps there, through the kernel's reset of the record (nat_thread_zero / nat_queue_zero); boot makes them again */
+    nat_roots_clear_range(BSS_START, BSS_END);
+    spine_bss_clear();
+    bs_sched_bss_clear();
+    nat_queues_bss_clear();
+    nat_hw_vi_bss_clear();
+    pfs_rom_bss_clear();
+    boot_pfs_bss_clear();
+    bl_bss_clear();
+    hw_lock_bss_clear();
+    hw_dma_bss_clear();
+    frame_dl_bss_clear();
+    frame_task_bss_clear();
+    boot_main(NULL);
 }
 
 /* ROM: 0x800021A4 idle thread: drops to priority 0, starts the main thread and becomes the hardware clock */
 static void idle_thread_entry(void *arg)
 {
-    (void)arg;
     osSetThreadPri(NULL, 0);
-    osCreateThread(&main_thread, MAIN_THREAD_ID, main_thread_entry, NULL, NULL, MAIN_THREAD_PRI);
+    osCreateThread(&main_thread, MAIN_THREAD_ID, main_thread_entry, arg, NULL, MAIN_THREAD_PRI);   /* the main thread gets the idle thread's argument */
     osStartThread(&main_thread);
     boot_os_idle();                            /* ROM: 0x80002218: b . */
 }
@@ -303,7 +343,6 @@ static void main_thread_entry(void *arg)
 {
     OSMesg message;
 
-    (void)arg;
     osCreateMesgQueue(&dma_queue, dma_slots, SMALL_QUEUE_SLOTS);
     osCreateMesgQueue(&pi_queue, pi_slots, SMALL_QUEUE_SLOTS);
     nat_queue_create(NAT_Q_FRAME_REQUEST);
@@ -319,7 +358,7 @@ static void main_thread_entry(void *arg)
     osStartThread(&sim_thread);
     pp_game_late_init();
     pp_ui_dl_begin();
-    osCreateThread(&game_thread, GAME_THREAD_ID, game_thread_entry, NULL, NULL, GAME_THREAD_PRI);
+    osCreateThread(&game_thread, GAME_THREAD_ID, game_thread_entry, arg, NULL, GAME_THREAD_PRI);   /* the game thread gets the main thread's argument */
     gSyncMagic = SYNC_MAGIC_START;
     osStartThread(&game_thread);
     do {

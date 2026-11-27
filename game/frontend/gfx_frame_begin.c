@@ -11,6 +11,7 @@
  * into it, and a command is appended with gfx3d_emit. The command words that hold an address are made at the GPU boundary (nat_gbi.h): the physical
  * addresses of the frame buffers (gfx_physical) and the two fixed setup lists (rsp_init_dl, rdp_init_dl). The matrix cursor gfx_frame.mtx_cursor points at the matrix area of the block.
  */
+#include <string.h>
 #include "native/nat_idx.h"
 #include "native/nat_gfx3d.h"
 #include "native/nat_hw.h"
@@ -112,3 +113,5 @@ void pp_gfx_frame_begin(void)
 
 /* the display-list blocks of the two frames */
 FrameDl frame_dl[2];
+/* the entry's .bss clear on a reset (boot/boot_spine.c bsp_entry): the two frame blocks (the original's 0x800586D0 / 0x8006A090) to zero */
+void frame_dl_bss_clear(void) { memset(frame_dl, 0, sizeof frame_dl); }

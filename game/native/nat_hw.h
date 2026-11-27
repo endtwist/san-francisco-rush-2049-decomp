@@ -70,4 +70,5 @@ void __osSetCompare(uint32_t value);
 void osWritebackDCacheAll(void);
 extern uint64_t nat_os_clock_rate;          /* osClockRate: 46.875 MHz after osInitialize */
 
+void nat_hw_vi_bss_clear(void);   /* a reset's .bss clear: the video manager's thread, queue and countdown to zero (nat_hw.c) */
 #endif
