@@ -19,9 +19,9 @@
 #include "native/loaders/nl_core.h"
 #include "native/loaders/nl_save.h"
 
-/* `note` is the pak note handle at +8 of the object (the note image the profile was loaded from); `fields_n64` is the N64 word behind `fields` (the profile image's address):
- * a writer of the profile hands it to the callee that still takes the dirty range as an address (pak_note_mark_dirty_at). */
-typedef struct ProfileResource { NlProfile *fields; u32 fields_n64; } ProfileResource;   /* handle payload, N64 +0 */
+/* `note` is the pak note handle at +8 of the object (the note image the profile was loaded from); `fields` is the profile parsed from the note image (a
+ * writer marks a range of it dirty by its offset in the image: pak_note_mark_dirty_offset). */
+typedef struct ProfileResource { NlProfile *fields; } ProfileResource;   /* handle payload, N64 +0 */
 typedef struct ProfileObject { ProfileResource *resource; struct PakNoteHandle *note; } ProfileObject;   /* N64 +44; the note image N64 +8 */
 typedef struct ProfileOwner { ProfileObject *object; } ProfileOwner;            /* N64 +0 */
 

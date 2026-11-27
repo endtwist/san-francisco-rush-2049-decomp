@@ -55,37 +55,4 @@ static inline void nt_wr8(u32 a, u8 v)
 static inline f32 nt_rdf(u32 a) { u32 w = nt_rd32(a); f32 f; memcpy(&f, &w, 4); return f; }
 static inline void nt_wrf(u32 a, f32 f) { u32 w; memcpy(&w, &f, 4); nt_wr32(a, w); }
 
-#ifdef PROFILE_TYPES_H
-/* The profile chain of profile_types.h for the slot at N64 address `slot`: the three records and the NlProfile parsed from the
- * 0x810 bytes the chain ends at (read from the image of the case). Read-only: nothing is written back. */
-static inline const ProfileOwner *nat_profile_owner_view(u32 slot)
-{
-    ProfileOwner *ow = (ProfileOwner *)calloc(1, sizeof *ow);
-    ProfileObject *ob = (ProfileObject *)calloc(1, sizeof *ob);
-    ProfileResource *rs = (ProfileResource *)calloc(1, sizeof *rs);
-    NlProfile *pf = (NlProfile *)calloc(1, sizeof *pf);
-    u32 obj = slot ? nat_peek_u32(slot) : 0;           /* no slot (a player without a profile handle): no object; address 0 holds the exception vectors in the live memory */
-    u32 handle = obj ? nat_peek_u32(obj + 44) : 0;
-    u32 fields = handle ? nat_peek_u32(handle) : 0;
-    u8 bytes[NL_PROFILE_SIZE];
-    u32 i;
-
-    for (i = 0; i < NL_PROFILE_SIZE; i += 4) {
-        u32 w = fields ? nat_peek_u32(fields + i) : 0;
-        bytes[i] = (u8)(w >> 24); bytes[i + 1] = (u8)(w >> 16); bytes[i + 2] = (u8)(w >> 8); bytes[i + 3] = (u8)w;
-    }
-    nl_profile_parse(pf, bytes, sizeof bytes);
-    rs->fields = fields ? pf : NULL;
-    rs->fields_n64 = fields;
-    ob->resource = handle ? rs : NULL;
-    {
-        u32 note = obj ? nat_peek_u32(obj + 8) : 0;
-
-        ob->note = note != 0 ? (struct PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, note) : NULL;
-    }
-    ow->object = obj ? ob : NULL;
-    return ow;
-}
-
-#endif
 #endif
