@@ -17,7 +17,7 @@
 
 _Static_assert(offsetof(Car, BODYRWR_3_z) - offsetof(Car, BODYRWR_0_x) == 11 * sizeof(f32), "Car.BODYRWR is not 12 consecutive floats");
 _Static_assert(offsetof(Car, lastBODYRWR_11) - offsetof(Car, lastBODYRWR_0) == 11 * sizeof(f32), "Car.lastBODYRWR is not 12 consecutive floats");
-_Static_assert(offsetof(Car, wheel_cell_3) - offsetof(Car, wheel_cell_0) == 3 * sizeof(u32), "the four grid cells of the car are not consecutive");
+_Static_assert(offsetof(Car, wheel_cell_3) - offsetof(Car, wheel_cell_0) == 3 * sizeof(const u8 *), "the four grid cells of the car are not consecutive");
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void phys_wheel_pre_pass(Car *car);
@@ -36,7 +36,7 @@ void phys_wheel_pre_pass(Car *car)
     ContactRecord hit;
     u16 list[FRAME_LIST_ENTRIES];     /* the face indices of the cells met, in the order they were decoded */
     s16 slots[WHEELS];                /* the slot of each distinct cell */
-    u32 cells[WHEELS];                /* the distinct cells under the wheels */
+    const u8 *cells[WHEELS];                /* the distinct cells under the wheels */
     f32 offset[3];                    /* the wheel's offset from the face, then its movement since the last tick */
     f32 depth;                        /* the depth of the wheel in the face */
     f32 move[3];                      /* the wheel's movement in face space */
@@ -44,7 +44,7 @@ void phys_wheel_pre_pass(Car *car)
     s16 vertex;                       /* the edge of the face under test */
     f32 *const body_world = &car->BODYRWR_0_x;
     f32 *const body_last = &car->lastBODYRWR_0;
-    u32 *const wheel_cell = &car->wheel_cell_0;
+    const u8 **const wheel_cell = &car->wheel_cell_0;
     s32 n = 0;
     s32 cnt = 0;
     s32 i;
@@ -56,10 +56,10 @@ void phys_wheel_pre_pass(Car *car)
         f32 x = coll_floor(body_world[3 * i + 0]);
         f32 z = coll_floor(body_world[3 * i + 2]);
         s16 slot = 0;
-        u32 cell = coll_cell_find(wheel_cell[i], (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), &slot);
+        const u8 *cell = coll_cell_find(wheel_cell[i], (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), &slot);
         s32 fresh = 1;
 
-        if (cell == 0)
+        if (cell == NULL)
             continue;
         for (j = n - 1; j >= 0; j--) {
             if (cell == cells[j] && slot == slots[j]) {
@@ -74,17 +74,17 @@ void phys_wheel_pre_pass(Car *car)
         }
     }
     for (k = 0; k < n; k++) {
-        u32 cell = cells[k];
+        const u8 *cell = cells[k];
         s32 slot = slots[k];
-        s32 t = (s32)coll_u16(cell + 12 + 2 * (u32)slot);
-        u32 src;
+        s32 t = (s32)coll_u16(cell + 12 + 2 * slot);
+        const u8 *src;
         s32 end;
 
         if ((16 << (slot & 31)) & (s32)coll_u8(cell + 3))
             t |= 0x10000;
         if (t == 0)
             continue;
-        src = g_polylists + (u32)t;
+        src = g_polylists + t;
         end = (s32)coll_u8(src);
         if (cnt + end > FRAME_LIST_ENTRIES)
             pp_fault("phys_wheel_pre_pass: the face lists of the cells are longer than the frame's list", (u32)(cnt + end));

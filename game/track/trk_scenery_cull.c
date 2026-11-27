@@ -18,6 +18,7 @@
  */
 #include <math.h>
 #include "native/types.h"
+#include "native/nat_table.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_view.h"
@@ -36,7 +37,7 @@ static const u16 mask_first_row[SCENERY_TRACKS] = {
 /* the road box `index` of the chain behind scene_boxes, as a ModelNode record */
 static ModelNode *box_at(s32 index)
 {
-    return (ModelNode *)nat_obj_at(NAT_SID_ModelNode, scene_boxes + (u32)index * 104u);
+    return NAT_TABLE_RECORD(ModelNode, scene_boxes, index, 104u);
 }
 
 /* the box that holds the position closest to it: its ordinal in the chain, -1 when none does */
@@ -81,7 +82,7 @@ s32 trk_scenery_cull(s32 vp, const f32 *pos, s32 force_all)
     u32 bits = 1;
 
     (void)vp;
-    if (scene_boxes == 0)
+    if (scene_boxes == NULL)
         return -1;
     best = stretch_find(pos);
     track = track_index;
