@@ -464,7 +464,20 @@ void dc_switch_point(u32 sw)
             for (u32 k = next_kid; k < cur->nk && is_direct(cur->kid[k].addr) && c == 0xFFFFFFFFu; k++)
                 for (u32 e = 0; e < cur->nev; e++)
                     if (!g_ev_done[e] && cur->ev[e].child == orig_of(k) && cur->ev[e].sw != DC_SI_READ) { c = orig_of(k); break; }
-            if (c == 0xFFFFFFFFu) c = orig_of(next_kid ? next_kid - 1 : 0);
+            if (c == 0xFFFFFFFFu) {
+                /* inside the last call made (a direct callee that waits), else the function's own wait after its calls: the recorder numbers a switch
+                 * point by the calls logged before it (CRFrame.nk), so a busy-wait of the function itself after k calls (fe10_trackframe.c
+                 * fe_track_snd_release: fe_track_snd_stop, then tf_gfx_wait) is call k. The one of the two that still has events is taken. */
+                u32 prev = orig_of(next_kid ? next_kid - 1 : 0);
+                u32 own = next_kid < cur->nk ? orig_of(next_kid) : (g_orig ? g_rec_nk : cur->nk);
+                int prev_ev = 0, own_ev = 0;
+                for (u32 e = 0; e < cur->nev; e++) {
+                    if (g_ev_done[e] || cur->ev[e].sw == DC_SI_READ) continue;
+                    if (cur->ev[e].child == prev) prev_ev = 1;
+                    if (cur->ev[e].child == own) own_ev = 1;
+                }
+                c = (!prev_ev && own_ev && next_kid > 0) ? own : prev;
+            }
         }
         else {
             /* a switch function the code under test also calls through a trampoline (osSendMesg of nat_snd_cmd_send, inlined into its file) reached here
