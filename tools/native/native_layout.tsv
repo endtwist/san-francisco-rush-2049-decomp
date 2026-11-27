@@ -32,7 +32,6 @@ root	__osContPifBuf		0x8002C3B0	0	4	1	4	be	u32				2
 root	__osAiNeedsAlign		0x8002C3C0	0	1	1	1	be	u8				4
 root	activequeue		0x8002C3DC	0	4	1	4	be	u32				2
 root	__osRunningThread		0x8002C3E0	0	4	1	4	be	u32				2
-root	timerlist		0x8002C3F0	0	4	1	4	be	ptr				8
 root	os_vi_context_curr		0x8002C400	0	24	1	24	be	struct	os_vi_context_curr_t			
 root	os_vi_context_next		0x8002C430	0	24	1	24	be	struct	os_vi_context_next_t			
 root	vicurr		0x8002C460	0	4	1	4	be	ptr				8
@@ -475,6 +474,7 @@ root	pause_menu_flip		0x80117354	0	1	1	1	be	s8				1000000
 root	blit_color_shown		0x80117358	0	1	4	1	be	u8				1000000
 root	seed		0x8011735C	0	8	1	8	be	struct	seed_t			
 root	arena_last_placed		0x80117360	0	4	6	4	be	f32				1000000
+root	debug_spawn_entries		0x80117378	0	1	96	1	be	u8				
 root	debug_spawn_list_addr		0x801173D8	0	4	12	4	be	ptr				1
 root	debug_spawn_list_len		0x80117408	0	2	12	2	be	s16				1
 root	name_entry_charset		0x80117420	0	4	1	4	be	struct	name_entry_charset_t			
@@ -496,6 +496,7 @@ root	venue_stride		0x80117510	0	1	8	1	be	u8				1000000
 root	object_models		0x80117530	0	48	122	48	be	struct	ObjectModel			
 root	movcoll_recs		0x80118C10	0	32	11	32	be	struct	MovcollRec			
 root	venue_static_spin		0x80118D70	0	12	6	12	be	struct	AngleVec			
+root	venue_static_lists		0x80118DB8	0	1	36	1	be	u8				
 root	venue_static_state		0x80118DDC	0	44	1	44	be	struct	StaticPtrs			
 root	coin_color_special		0x80118E14	0	4	1	4	be	u32				1
 root	coin_color_normal		0x80118E18	0	4	1	4	be	u32				1
@@ -528,6 +529,7 @@ root	car_shadow_alpha		0x8011AD8F	0	1	1	1	be	u8				4
 root	corner		0x8011AD90	0	12	4	12	be	struct	QuadCorner			
 root	track_car_body_colors		0x8011ADC0	0	8	19	8	be	struct	track_car_body_colors_t			
 root	car_default_color		0x8011AE58	0	4	1	4	be	struct	car_default_color_t			
+root	venue_colour_table		0x8011AEC0	0	1	104	1	be	u8				
 root	venue_ptr_table		0x8011AF90	0	4	248	4	be	ptr				2
 root	car_part_color_words		0x8011B438	0	4	12	4	be	u32				1
 root	track_blend_palette_index		0x8011B468	0	4	19	4	be	s32				2
@@ -610,6 +612,7 @@ root	fmt_lap_table_best		0x80120370	0	1	16	1	be	u8				1000000
 root	fmt_lap_table_lap		0x80120380	0	1	16	1	be	u8				1000000
 root	fmt_kills_count		0x8012039C	0	1	4	1	be	u8				1000000
 root	fmt_kills_score		0x801203A0	0	1	4	1	be	u8				1000000
+root	random_names_chars		0x8012041C	0	1	481	1	be	u8				
 root	results_title_text		0x80120600	0	1	12	1	be	u8				1000000
 root	fmt_time_race		0x8012060C	0	1	16	1	be	u8				1000000
 root	fmt_time_best		0x8012061C	0	1	16	1	be	u8				1000000
@@ -622,6 +625,8 @@ root	fmt_ghost_saved_time		0x80120654	0	1	16	1	be	u8				1000000
 root	fmt_ghost_entry_time		0x80120664	0	1	16	1	be	u8				1000000
 root	fmt_place		0x80120674	0	1	4	1	be	u8				1000000
 root	bad_word_text		0x80120678	0	1	164	1	be	u8				1000000
+root	hint_texts_chars		0x8012071C	0	1	677	1	be	u8				
+root	race_hud_blits_chars		0x801209C4	0	1	982	1	be	u8				
 root	hud_text		0x80120D9C	0	1	204	1	be	u8				1000000
 root	ai_schedule		0x80120E74	0	2	36	2	be	s16				1000000
 root	effect_flag_second		0x80120EBC	0	4	4	4	be	u32				4
@@ -661,6 +666,10 @@ root	debris_accel		0x80121DDC	0	4	3	4	be	f32				2
 root	ellipsis_text		0x80121DE8	0	1	4	1	be	u8				1000000
 root	flipbook_item_text		0x80121DEC	0	1	400	1	be	u8				1000000
 root	flipbook_frame_text		0x80121F7C	0	1	692	1	be	u8				1000000
+root	tex_anim_row_names		0x80122248	0	1	182	1	be	u8				
+root	tex_anim_row_names_2		0x80122314	0	1	66	1	be	u8				
+root	tex_anim_row_names_3		0x80122364	0	1	114	1	be	u8				
+root	track_name_strings_chars		0x80122470	0	1	185	1	be	u8				
 root	venue_name_text		0x8012252C	0	1	124	1	be	u8				1000000
 root	video_title_format		0x80122614	0	1	16	1	be	u8				1000000
 root	button_names		0x801226A8	0	1	24	1	be	u8				1000000
@@ -1469,6 +1478,8 @@ root	battle_ovl_trail_colour		0x80394394	0	4	4	4	be	struct	battle_ovl_trail_colo
 root	battle_mount		0x803943A4	0	156	8	156	be	struct	MountRow			
 root	scorch_vertices		0x80394888	0	4	12	4	be	f32				1000000
 root	scorch_fade		0x803948B8	0	4	5	4	be	u32				1000000
+root	stunt_hud_blits_chars		0x80394968	0	1	182	1	be	u8				
+root	battle_hud_blits_chars		0x80394A20	0	1	94	1	be	u8				
 root	weapon_offset		0x80394B08	0	12	9	12	be	struct	MountVec			
 root	battle_default_refire		0x80394EB8	0	210	1	210	be	struct	battle_default_refire_t			
 root	fx_pool		0x80394F70	0	24	1	24	be	struct	FxPool			
@@ -1670,8 +1681,10 @@ root	version_format		0x803B87E8	0	1	12	1	be	u8				1000000
 root	mode_name_strings		0x803B87F4	0	1	96	1	be	u8				1000000
 root	mode_select_text		0x803B8854	0	1	16	1	be	u8				1000000
 root	mode_names_text		0x803B8864	0	56	1	56	be	struct	ModeNames			
+root	row_names_chars		0x803B890C	0	1	141	1	be	u8				
 root	players_text		0x803B899C	0	1	72	1	be	u8				1000000
 root	players_names		0x803B89E4	0	16	1	16	be	struct	PlayersNames			
+root	records_row_names_chars		0x803B8A24	0	1	165	1	be	u8				
 root	records_dialog_width		0x803B8AD0	0	2	1	2	be	s16				1000000
 root	records_dialog_height		0x803B8AD2	0	2	1	2	be	s16				1000000
 root	records_tex_title		0x803B8C10	0	1	16	1	be	u8				1000000
@@ -1686,6 +1699,7 @@ root	records_totals_row_tex_hi		0x803B8C60	0	1	16	1	be	u8				1000000
 root	records_totals_row_tex_lo		0x803B8C70	0	1	8	1	be	u8				1000000
 root	menu_row_strings		0x803B8C78	0	1	96	1	be	u8				1000000
 root	menu_names		0x803B8CD8	0	104	1	104	be	struct	MenuNames			
+root	after_title_blits_chars		0x803B8D44	0	1	30	1	be	u8				
 root	after_title_text		0x803B8D64	0	1	48	1	be	u8				1000000
 root	track_arrow_pos		0x803B9224	0	4	8	4	be	struct	ArrowPos			
 root	track_screen_names		0x803B9260	0	1	36	1	be	u8				1000000

@@ -45,6 +45,7 @@ extern OSMesgQueue hw_dma_queue;
 #define K_VI_THREAD 0x800354F0u
 #define K_VI_QUEUE 0x800366A0u
 #define K_PIF_RAM 0x80037AA0u              /* __osContPifRam (64 bytes) */
+#define K_TIMER_LIST 0x8002C3F0u           /* __osTimerList: the timer list's head word */
 #define K_BASE_TIMER 0x80037C30u           /* __osBaseTimer: the sentinel of the timer list (OSTimer, 0x20 bytes) */
 #define K_SI_MESSAGE 0x80150F58u           /* the s16 the SI event's message points at */
 #define K_VI_CUSTOM_MODE 0x8002EC00u       /* the two custom VI modes of bv_mode_build (boot_vi.c VI_CUSTOM_WORD, 0x50 bytes each) */
@@ -258,6 +259,7 @@ static void kernel_image_write(u8 *img)
         for (int i = 0; i < 20; i++) kw32(img, K_VI_CUSTOM_MODE + 0x50u * (u32)k + 4u * (u32)i, w[i]);
     }
     memcpy(img + (K_PIF_RAM & 0x7FFFFFu), bl_pif_block(), 64);
+    kw32(img, K_TIMER_LIST, K_BASE_TIMER);   /* __osTimerList: the word that names the sentinel (the boot data section's value; the model holds no root) */
     {
         const OSTimer *t = bl_timer_sentinel();
         kw32(img, K_BASE_TIMER + 0x00, kptr(t->next));
