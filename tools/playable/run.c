@@ -12,7 +12,7 @@
  *            [--dump-at FIELD FILE] [--poke-at FIELD ADDR_HEX BYTES_HEX]...   (development: plans/online.md mockups)
  *            [--ram-hash FILE] [--ram-dump-at FIELD PREFIX]   (G-ram, : per-field RDRAM + scratch hashes)
  *            [--frame-dump-at FIELD FILE]   (needs -DGC_NATIVE: at FIELD, the 8 MB image the app's renderer reads, page by page as gcb.c
- *                         fill_live: the native state through nat_mem_read plus the frame's output buffers (nat_bridge_frame_bytes);
+ *                         fill_live: the native state's page source (gfx_page_read: typed state, frame blocks and vertex buffers);
  *                         tools/render/rdl_dump reads it)
  *            [--native-image]   (G-ram adapter, needs -DGC_NATIVE: the RDRAM hash / dump of every field is taken from the image the
  *                         native serializer composes (game/native/native_ser.c nat_compose), and the run says at the end whether
@@ -108,8 +108,7 @@ static void frame_dump(void)
     u8 *img = calloc(1, GC_RDRAM_SIZE);
     FILE *d;
     for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += PAGE) {
-        nat_mem_read(0x80000000u | pa, img + pa, PAGE);
-        nat_bridge_frame_bytes(pa, img + pa, PAGE);
+        gfx_page_read(pa, img + pa, PAGE);   /* the frame's memory as the RSP reads it (frame blocks and vertex buffers included) */
     }
     if (!(d = fopen(g_framedump_file, "wb")) || fwrite(img, 1, GC_RDRAM_SIZE, d) != GC_RDRAM_SIZE) { fprintf(stderr, "run: cannot write %s\n", g_framedump_file); _exit(2); }
     fclose(d);

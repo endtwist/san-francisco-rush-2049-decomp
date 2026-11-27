@@ -34,6 +34,8 @@ uint32_t nat_bridge_rsp_task_word(const struct OSScTask *task);
  * fall in a frame block (frame_dl, at taskrec[i].commands) or a vertex buffer (vtx_buffer) are written to dst as the big-endian words of the
  * typed records; the other bytes of dst are left as they are. */
 void nat_bridge_frame_bytes(uint32_t phys, uint8_t *dst, uint32_t n);
+/* the original's bytes of physical [phys, phys + n) composed from the typed state (game/native/nat_records.c; nat_gbi.h): the renderer's page source */
+void gfx_page_read(uint32_t phys, uint8_t *dst, uint32_t n);
 /* Other typed output blocks a display list reads (the SELECT TRACK venue models' display lists and vertex blocks, game/frontend/fe10_tracksetup.c):
  * the block at n64 (size bytes) holds, from byte rec_off on, display-list commands (GfxCmd) or vertices (VtxRec) in the host's order;
  * nat_bridge_frame_bytes writes them as the big-endian words the RSP reads. An entry lives until nat_bridge_out_remove(host). */
