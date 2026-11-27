@@ -5,7 +5,9 @@
  * (venue_static_state[c]), venue_stride[c] bytes apart: record i sits at the table's base plus i times the stride. Here each table is an array of
  * the typed records of the category (venue_native.h: venue_record_sid), made once per table as the venue code asks for them, so a record's index
  * is its position in the array and its place is the table's plus the index times the stride (nat_table.h): arithmetic of the placement. The
- * original address of a record is asked for by the one reader of its low byte (race_car_tracked: venue_record_n64). The arrays follow the tables: a table whose base moved (the next venue's pools) starts again.
+ * original address of a record is asked for by the one reader of its low byte (race_car_tracked: venue_record_n64): the origin of its table (a pool
+ * is a heap payload: heap_payload_origin; a static table: venue_static_origin) plus its index times the stride. The arrays follow the tables: a table
+ * whose base moved (the next venue's pools) starts again.
  *
  * ROM: none (C helper)
  */
@@ -21,11 +23,8 @@ typedef struct VenueTable {
 
 static VenueTable venue_tables[2][VENUE_CATEGORIES];   /* [0] the static tables, [1] the pools */
 
-/* the original address a pointer of the venue state names (a table base or cursor: the original's pointer words) */
-static u32 venue_record_n64_of(const void *p)
-{
-    return nat_map_n64(p);
-}
+u32 heap_payload_origin(const void *payload);   /* the original's address of a heap payload */
+u32 venue_static_origin(s32 category);          /* the original's address of the static table of a category (venue_static_state) */
 
 static const void *table_base(s32 pooled, s32 category)
 {
@@ -49,9 +48,12 @@ static u32 table_stride(s32 category)
     return (u32)venue_stride[nat_idx(category, VENUE_CATEGORIES)];
 }
 
+/* the original's address of record `index` of a table */
 static u32 table_n64(s32 pooled, s32 category, s32 index)
 {
-    return venue_record_n64_of(table_base(pooled, category)) + (u32)(venue_stride[nat_idx(category, VENUE_CATEGORIES)] * index);
+    const u32 origin = pooled ? heap_payload_origin(table_base(1, category)) : venue_static_origin(category);
+
+    return origin + (u32)(venue_stride[nat_idx(category, VENUE_CATEGORIES)] * index);
 }
 
 void *venue_record(s32 category, s32 pooled, s32 index)
@@ -90,9 +92,21 @@ u32 venue_record_n64(const void *record)
 {
     s32 pooled, category, index;
 
-    if (record != NULL && venue_record_place(record, &pooled, &category, &index))
+    if (record == NULL)
+        return 0u;
+    if (venue_record_place(record, &pooled, &category, &index))
         return table_n64(pooled, category, index);
-    return venue_record_n64_of(record);   /* a record the venue code did not make here (a state taken over from an image) */
+    /* a record the venue code did not ask for here (a state taken over from an image): the pool record at its place is that object */
+    for (category = 0; category < VENUE_CATEGORIES; category++) {
+        if (venue_pool_base.p[category] == NULL || venue_record_sid(category) < 0)
+            continue;
+        for (index = 0; index < venue_pool_count[category]; index++) {
+            if (venue_record(category, 1, index) == record)
+                return table_n64(1, category, index);
+        }
+    }
+    pp_fault("venue_record_n64: the record is no record of a venue table", 0u);
+    return 0u;
 }
 
 s32 venue_pool_cursor_index(s32 category)

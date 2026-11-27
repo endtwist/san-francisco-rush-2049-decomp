@@ -31,16 +31,18 @@ static inline AnimScene *venue_scene(s32 index)
     return NAT_TABLE_RECORD(AnimScene, venue_scene_records, index, SCENE_N64_SIZE);
 }
 
-/* The model node `index` of the venue: element of the array scene_boxes holds the address of. */
+/* The model node `index` of the venue: element of the array scene_boxes points at. */
 static inline ModelNode *venue_model_node(s32 index)
 {
-    return (ModelNode *)nat_obj_at(NAT_SID_ModelNode, scene_boxes + (u32)index * MODEL_NODE_N64_SIZE);
+    return NAT_TABLE_RECORD(ModelNode, scene_boxes, index, MODEL_NODE_N64_SIZE);
 }
 
-/* The model key of a placement scene (a path animated scene keeps its control record there). */
+/* The model key of a placement scene: the original's address of its control record (a path animated scene keeps it there), the value the
+ * placement key words of the level hold. */
+u32 anim_ctl_origin(const AnimCtl *ctl);   /* the original's address of an AnimCtl record (lane model) */
 static inline s32 venue_scene_key(const AnimScene *scene)
 {
-    return (s32)nat_map_n64(scene->cur);
+    return (s32)(scene->cur != NULL ? anim_ctl_origin(scene->cur) : 0u);
 }
 
 /* The object made for placement key `i` of the level (audio/venue_placements_spawn.c), NULL when none was. */
