@@ -9171,7 +9171,7 @@ struct ai_settings_t {
     s8 difficulty;
 };
 
-/* frame_callbacks_1_9_t: 72 bytes native, 92 bytes N64 */
+/* frame_callbacks_1_9_t: 72 bytes native, 36 bytes N64 */
 struct frame_callbacks_1_9_t {
     FrameFn slots[9];
 };

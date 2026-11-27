@@ -243,6 +243,7 @@ cbtext ;;{
 cbtext ;;    anim_object_update(task, update);
 cbtext ;;}
 cbhtext ;;void anim_object_update_cb(EffectNode *task, s16 update);
+cbhtext ;;void battle_bomb_cb(EffectNode *entity, s16 event);
 cbgroup ;;/* the hit handlers of ObjectModel.callback (race/object_hit.h) */
 callback ObjectHitFn 0x800C1604 object_hit_anim_object_start
 callback ObjectHitFn 0x8010DF90 object_hit_target_pickup_collect
@@ -5035,7 +5036,7 @@ extend gc_aud_sctask
   next            0x00 ptr OSScTask | src=audio sched
   state           0x04 u32 | src=audio sched
   flags           0x08 u32 | src=audio sched
-  framebuffer     0x0C u32 | src=audio sched
+  framebuffer     0x0C ptr | src=audio sched
   task_type       0x10 u32 | src=audio sched
   task_flags      0x14 u32 | src=audio sched
   ucode_boot      0x18 u32 | src=audio sched
@@ -5054,9 +5055,10 @@ extend gc_aud_sctask
   yield_data_size 0x4C u32 | src=audio sched
   reply_queue     0x50 ptr | src=audio sched
   reply_msg       0x54 ptr | src=audio sched
-#   the frame callback table: 92 bytes (0x801551EC .. 0x80155247; the task record gc_aud_sctask follows at 0x80155238, which takes the bytes from there)
-keepstruct unk_801551EC 92
-structattr frame_callbacks_1_9_t | span=92
+#   the frame callback table: the nine slots, 36 bytes (0x801551EC .. 0x8015520F); no code reads the bytes after it up to the task record gc_aud_sctask
+#   (0x80155238)
+keepstruct unk_801551EC 36
+structattr frame_callbacks_1_9_t | span=36
 #   pointer retypes, names and table columns of members the lanes changed in the generated files
 memberattr Car TIRERWR_0_y | src=prune_keep | w=1
 memberattr Car TIRERWR_1_x | src=prune_keep | w=1

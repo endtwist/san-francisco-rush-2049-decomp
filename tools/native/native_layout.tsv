@@ -1373,7 +1373,7 @@ root	circuit_score_rows		0x80155148	0	12	4	12	be	struct	CircuitScoreRow
 root	view3_last_offset_dir		0x80155178	0	12	4	12	be	struct	ChaseOffsetDir			
 root	view3_last_lift_dir		0x801551A8	0	12	4	12	be	struct	ChaseLiftDir			
 root	chase_follow_timer		0x801551D8	0	4	4	4	be	struct	chase_follow_timer_t			
-root	frame_callbacks_1_9		0x801551EC	0	92	1	92	be	struct	frame_callbacks_1_9_t			
+root	frame_callbacks_1_9		0x801551EC	0	36	1	36	be	struct	frame_callbacks_1_9_t			
 root	view3_lift_timer		0x80155210	0	4	4	4	be	f32				16
 root	skid_pool		0x80155220	0	24	1	24	be	struct	SkidPool			
 root	gc_aud_sctask		0x80155238	0	88	1	88	be	struct	gc_aud_sctask_t			
@@ -3848,25 +3848,25 @@ member	chase_follow_timer_t	timer	0x0	0	4	1	4	be	f32			N4b.tsv	14
 member	gc_aud_sctask_t	next	0x0	0	4	1	4	be	ptr	OSScTask		audio sched	20
 member	gc_aud_sctask_t	state	0x4	8	4	1	4	be	u32			audio sched	20
 member	gc_aud_sctask_t	flags	0x8	12	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	framebuffer	0xC	16	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	task_type	0x10	20	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	task_flags	0x14	24	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	ucode_boot	0x18	28	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	ucode_boot_size	0x1C	32	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	ucode	0x20	36	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	ucode_size	0x24	40	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	ucode_data	0x28	44	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	ucode_data_size	0x2C	48	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	dram_stack	0x30	52	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	dram_stack_size	0x34	56	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	rdp_buffer	0x38	60	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	rdp_size	0x3C	64	4	1	4	be	ptr	OSScSize		audio sched	20
-member	gc_aud_sctask_t	data_ptr	0x40	72	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	data_size	0x44	76	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	yield_data_ptr	0x48	80	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	yield_data_size	0x4C	84	4	1	4	be	u32			audio sched	20
-member	gc_aud_sctask_t	reply_queue	0x50	88	4	1	4	be	ptr			audio sched	20
-member	gc_aud_sctask_t	reply_msg	0x54	96	4	1	4	be	ptr			audio sched	20
+member	gc_aud_sctask_t	framebuffer	0xC	16	4	1	4	be	ptr			audio sched	20
+member	gc_aud_sctask_t	task_type	0x10	24	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	task_flags	0x14	28	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	ucode_boot	0x18	32	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	ucode_boot_size	0x1C	36	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	ucode	0x20	40	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	ucode_size	0x24	44	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	ucode_data	0x28	48	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	ucode_data_size	0x2C	52	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	dram_stack	0x30	56	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	dram_stack_size	0x34	60	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	rdp_buffer	0x38	64	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	rdp_size	0x3C	72	4	1	4	be	ptr	OSScSize		audio sched	20
+member	gc_aud_sctask_t	data_ptr	0x40	80	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	data_size	0x44	84	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	yield_data_ptr	0x48	88	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	yield_data_size	0x4C	92	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	reply_queue	0x50	96	4	1	4	be	ptr			audio sched	20
+member	gc_aud_sctask_t	reply_msg	0x54	104	4	1	4	be	ptr			audio sched	20
 member	stick_t	horizontal	0x0	0	4	1	4	be	s32			decomp struct field Axes8.horizontal (port generator comment)	42
 member	stick_t	vertical	0x4	4	4	1	4	be	s32			decomp struct field Axes8.vertical (port generator comment)	120
 member	p1_cur_t	buttons	0x0	0	4	1	4	be	u32			N3.tsv	17
