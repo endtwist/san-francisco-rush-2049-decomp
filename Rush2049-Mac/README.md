@@ -43,6 +43,7 @@ RUSH_VENUE=track2 swift run          # straight into a venue (track1..6, battle1
 RUSH_VENUE=track1 RUSH_CAR=5 RUSH_AUTOPILOT=1 swift run   # test driver
 swift test                           # the booted game: quick start to the race, audio and gfx tasks, no faults
 RUSH_BOOT_SCRIPT=../tools/playable/scripts/race.txt swift run   # boot with a scripted pad (tools/playable format)
+RUSH_MEM=4 swift run                 # a console without the Expansion Pak (4 MB: the runner's --mem 4)
 scripts/check_audio.sh               # menu music: app == native proof (step 3, the live app, now records the
                                      # booted game: start-up screens + title until START)
 ```

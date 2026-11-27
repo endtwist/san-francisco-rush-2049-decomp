@@ -272,10 +272,18 @@ int  gcb_exit_game_requested(void) { return g_exit_game_req; }
 /* the ONLINE screens (NEW, opt-in; game/boot/boot_online.c, references/front-end-screens.md) */
 void gcb_set_online_option(int on) { boot_online_set(on); }
 
+/* RUSH_MEM=4: a console without the Expansion Pak (the RAM size the IPL3 reports, osMemSize, is 4 MB: the game's heap ends at 0x80400000, expansion_pak is
+ * 0 and the game takes its smaller-memory paths), as the headless runner's --mem 4 / script line "# mem 4" (tools/playable/run.c). Default 8 MB. */
+extern u32 boot_res_mem_size;      /* game/boot/boot_res.c */
+
 int gcb_boot_start(const char *resources)
 {
     gcb_init();
     if (g_boot) return 0;
+    {
+        const char *mem = getenv("RUSH_MEM");
+        if (mem && atoi(mem) == 4) boot_res_mem_size = 0x00400000u;
+    }
     pp_port_reach_hook = (g_exit_game_opt || gcb_ua_on) ? boot_reach : NULL;
     /* the threaded boot can wait where the game spins on the in-flight gfx task count
      * (game/race/race_load.c 0x800A5BB8, frontend fe10_*): hand hardware time on,
