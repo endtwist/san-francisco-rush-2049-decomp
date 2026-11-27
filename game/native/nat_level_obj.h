@@ -10,7 +10,6 @@
 #define NAT_LEVEL_OBJ_H
 #include "native/types.h"
 #include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"   /* nat_obj_at / nat_map_n64 until the heap views (lane multiview) replace them */
 #include "native/nat_idx.h"
 #include "native/nat_heap.h"
 
