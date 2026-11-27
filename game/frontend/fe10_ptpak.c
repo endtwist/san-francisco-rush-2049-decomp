@@ -481,29 +481,28 @@ void fe_pak_draw_notes(void)
 }
 
 /* the first link of a ghost list (the entry's id: a note handle word) whose note is in controller `port`, or NULL */
-static int note_in_port(s32 id, s32 port)
+static int note_in_port(const PakNoteHandle *h, s32 port)
 {
-    PakNoteHandle *h;
-
-    if (id == 0)
+    if (h == NULL)
         return 0;
-    h = (PakNoteHandle *)nat_map_host((u32)id);
     return (u32)port == h->note->port;
 }
 
-static int ghost_ref_a_in_port(GhostRefA *link, s32 port)
+/* a profile of the list (ghost_refs_a) whose note is on the port */
+static int ghost_ref_a_in_port(const ProfileRef *ref, s32 port)
 {
-    for (; link != NULL; link = link->next->next) {
-        if (note_in_port(link->next->id, port))
+    for (; ref != NULL; ref = ref->slot->link) {
+        if (note_in_port(ref->slot->note, port))
             return 1;
     }
     return 0;
 }
 
-static int ghost_ref_b_in_port(GhostRefB *link, s32 port)
+/* a ghost of the list (ghost_refs_b) whose note is on the port */
+static int ghost_ref_b_in_port(const PakEntrySlot *slot, s32 port)
 {
-    for (; link != NULL; link = link->next->next) {
-        if (note_in_port(link->next->id, port))
+    for (; slot != NULL; slot = slot->entry->next) {
+        if (note_in_port(slot->entry->note, port))
             return 1;
     }
     return 0;
@@ -726,7 +725,7 @@ ProfileRef *profile_note_create(s32 port, const u8 *name)
     pak_note_flush_locked(rec->note, 0);
     pp_pak_port_flush(rec->note->note->port, 1);
     /* the list is sorted by name: the new record goes before the first entry whose name compares greater (the links are ProfileRef records, the entries ProfileSlots) */
-    before = (ProfileRef *)ghost_refs_a.first;
+    before = ghost_refs_a.first;
     while (before != NULL) {
         if (strcmp((const char *)before->slot->name, (const char *)rec->name) > 0)
             break;

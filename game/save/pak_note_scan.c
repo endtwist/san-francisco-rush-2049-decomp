@@ -74,7 +74,7 @@ static void entry_add(PakNoteHandle *handle, PakNote *note)
     entry->score = header->score;
     pp_pak_note_image_free(handle);
     entry->image = NULL;
-    for (before = (PakEntrySlot *)ghost_refs_b.first; before != NULL; before = entry_of(before)->next) {
+    for (before = ghost_refs_b.first; before != NULL; before = entry_of(before)->next) {
         if (entry->score < entry_of(before)->score)
             break;
     }
@@ -115,7 +115,7 @@ void pp_pak_note_scan(u32 a0, u32 a1)
                     } else {
                         PakEntrySlot *link;
 
-                        for (link = (PakEntrySlot *)ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
+                        for (link = ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
                             if (entry_of(link)->note == handle)
                                 break;
                         }

@@ -7,7 +7,7 @@
 #include "native/nat_thunk.h"
 #include "native/nat_buf.h"
 
-void pp_ghost_entries_drop(u32 identifier);
+void pp_ghost_entries_drop(PakNoteHandle *note);
 
 static PPRet dc_thunk_pp_ghost_entries_drop(const PPArg *a)
 {
@@ -17,10 +17,11 @@ static PPRet dc_thunk_pp_ghost_entries_drop(const PPArg *a)
     u32 first_b = nat_peek_u32(0x80152028u);
 
     if (first_a)
-        ghost_refs_a.first = (GhostRefA *)nat_obj_at(NAT_SID_GhostRefA, first_a);
+        ghost_refs_a.first = (ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, first_a);
     if (first_b)
-        ghost_refs_b.first = (GhostRefB *)nat_obj_at(NAT_SID_GhostRefB, first_b);
-    pp_ghost_entries_drop(a[0].v.i);
+        ghost_refs_b.first = (PakEntrySlot *)nat_obj_at(NAT_SID_PakEntrySlot, first_b);
+    /* the note by the N64 address the case passes (the lists compare the note handles) */
+    pp_ghost_entries_drop((PakNoteHandle *)nat_map_host((u32)a[0].v.i));
     return r;
 }
 const PPPortInfo dc_info_pp_ghost_entries_drop = { "ghost_entries_drop", 0x80094C28u, "i", 'v', 32, dc_thunk_pp_ghost_entries_drop, 'g' };

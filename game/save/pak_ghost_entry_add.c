@@ -40,7 +40,7 @@ ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
     s32 index;
     s32 i;
 
-    for (node = (ProfileRef *)ghost_refs_a.first; node != NULL; node = node->slot->link) {
+    for (node = ghost_refs_a.first; node != NULL; node = node->slot->link) {
         if (node->slot->note == entry)
             return NULL;
     }
@@ -77,7 +77,7 @@ ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
         pp_lang_update();
         pp_update_viewport((s32)options.screen_x_offset, (s32)options.screen_y_offset);
     }
-    for (node = (ProfileRef *)ghost_refs_a.first; node != NULL; node = node->slot->link) {
+    for (node = ghost_refs_a.first; node != NULL; node = node->slot->link) {
         if (strcmp((const char *)&node->slot->name[0], (const char *)&record->name[0]) > 0)
             break;
     }

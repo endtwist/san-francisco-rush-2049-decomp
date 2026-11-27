@@ -88,7 +88,7 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
         slot->entry = NULL;
         return 1;
     }
-    for (link = (PakEntrySlot *)ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
+    for (link = ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
         PakEntry *old = entry_of(link);
         PakNote *old_note;
 
@@ -153,7 +153,7 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     pp_pak_note_image_free(note_handle);
     entry->image = NULL;
     entry->samples = NULL;
-    for (link = (PakEntrySlot *)ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
+    for (link = ghost_refs_b.first; link != NULL; link = entry_of(link)->next) {
         if (entry->score < entry_of(link)->score)
             break;
     }
