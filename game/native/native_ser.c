@@ -409,6 +409,71 @@ static int g_peek;
 u32 nat_ser_peek_misses;
 void nat_map_peek(int on) { g_peek = on; }
 u32 nat_map_peek_misses(void) { u32 n = nat_ser_peek_misses; nat_ser_peek_misses = 0; return n; }
+/* ---- typed origins (nat.h): the original's address of a place of the layout table and the place an original address names, from the root table
+ * alone (no memory view, no address map entries) */
+int nat_root_origin(const void *p, u32 *word)
+{
+    nat_ser_init_tables();
+    unsigned lo = 0, hi = nat_nroots;
+    while (lo < hi) {
+        unsigned mid = (lo + hi) / 2;
+        if ((const char *)nat_roots[g_by_host[mid]].ptr <= (const char *)p) lo = mid + 1; else hi = mid;
+    }
+    if (lo == 0) return 0;
+    const NatRoot *r = &nat_roots[g_by_host[lo - 1]];
+    size_t off = (size_t)((const char *)p - (const char *)r->ptr);
+    size_t idx = off / r->native_stride, rem = off % r->native_stride;
+    if (idx >= r->count) return 0;
+    if (r->sid < 0) {
+        if (rem != 0 && !(r->n64_stride == 1 && r->native_stride == 1)) return 0;
+        *word = r->n64_base + (u32)idx * r->n64_stride;
+        return 1;
+    }
+    u32 o = n64_off_in_struct(&nat_structs[r->sid], rem);
+    if (o == ~0u) return 0;
+    *word = r->n64_base + (u32)idx * r->n64_stride + o;
+    return 1;
+}
+
+void *nat_root_place(u32 word)
+{
+    nat_ser_init_tables();
+    if (word < 0x80000000u || word >= 0x80000000u + RDRAM_MAX) return NULL;
+    u32 phys = PHYS(word);
+    unsigned lo = 0, hi = nat_nroots;
+    while (lo < hi) {
+        unsigned mid = (lo + hi) / 2;
+        if (PHYS(nat_roots[mid].n64_base) <= phys) lo = mid + 1; else hi = mid;
+    }
+    for (unsigned i = lo; i-- > 0;) {
+        if (PHYS(nat_ser_hi_prefix[i]) <= phys) break;
+        if (phys < PHYS(nat_ser_root_end(i))) {
+            const void *q = resolve_in_root(i, phys);
+            if (q) return (void *)q;
+        }
+    }
+    return NULL;
+}
+
+/* the original's address of a byte of a registered foreign run (the smallest run that holds p) */
+int nat_foreign_origin(const void *p, u32 *word)
+{
+    const NatForeign *best = NULL;
+    for (u32 i = 0; i < nat_ser_nfor; i++) {
+        const NatForeign *f = &nat_ser_for[i];
+        const u8 *lo = f->host;
+        if ((const u8 *)p >= lo && ((size_t)((const u8 *)p - lo) < f->host_size || (!f->host_size && (const u8 *)p == lo))) {
+            size_t d = (size_t)((const u8 *)p - lo);
+            if (f->elem_n64 && d % f->elem_host != 0) continue;
+            if (!best || f->host_size < best->host_size) best = f;
+        }
+    }
+    if (!best) return 0;
+    size_t d = (size_t)((const u8 *)p - (const u8 *)best->host);
+    *word = best->elem_n64 ? best->n64 + (u32)(d / best->elem_host) * best->elem_n64 : best->n64 + (u32)d;
+    return 1;
+}
+
 u32 nat_map_n64(const void *p)
 {
     nat_ser_init_tables();

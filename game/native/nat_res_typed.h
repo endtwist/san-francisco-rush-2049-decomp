@@ -39,7 +39,7 @@ int nat_res_is_bytes(int res_id);
 const u8 *nat_res_bytes_attach(int slot, int res_id, int method, void *block, u32 cap);
 /* the byte resource of slot `slot` made from bytes a state import already holds (the `size` bytes at `base` of a loaded resource's block), so the block's
  * bytes have the home nat_res_bytes_attach gives them in the running game; it goes as the attached ones do (nat_res_typed_drop / _forget / _reset) */
-const u8 *nat_res_bytes_adopt(int slot, u32 base, const u8 *bytes, u32 size);
+const u8 *nat_res_bytes_adopt(int slot, void *block, const u8 *bytes, u32 size);
 const u8 *nat_res_bytes(int slot);                       /* the buffer of slot `slot`'s byte resource, NULL when it holds none */
 void nat_res_typed_drop(int slot);                       /* the slot's objects go */
 void nat_res_typed_forget(const void *block, u32 size);  /* the block (size bytes) is freed or loaded again: the objects made inside it go */

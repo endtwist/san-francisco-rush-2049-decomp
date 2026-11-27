@@ -860,7 +860,7 @@ static void lang_block_view(void)
         u32 v = nat_peek_u32(base + o);
         b[o] = (u8)(v >> 24); b[o + 1] = (u8)(v >> 16); b[o + 2] = (u8)(v >> 8); b[o + 3] = (u8)v;
     }
-    (void)nat_res_bytes_adopt(slot, base, b, end);
+    (void)nat_res_bytes_adopt(slot, nat_map_host(base), b, end);
     free(b);
 }
 static int wanted(const char *list, const char *a, const char *b)
