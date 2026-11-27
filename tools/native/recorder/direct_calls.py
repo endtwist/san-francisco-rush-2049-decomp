@@ -120,7 +120,7 @@ def params_of(p):
     return out
 
 
-def transform(text, cname, name, addr, origin, log):
+def transform(text, cname, name, addr, origin, log, regsig=None):
     """wrap the definitions of the C function `cname` (the port of `name` at `addr`)"""
     n = 0
     pat = re.compile(r'\b%s\s*\(([^()]*)\)\s*\{' % re.escape(cname))
@@ -137,6 +137,11 @@ def transform(text, cname, name, addr, origin, log):
             log.append('skip %s 0x%08X: %s %s(%s)' % (name, addr, ' '.join(toks), name, m.group(1)))
             pos = m.end(); continue
         rt = rtype[0]
+        if regsig is not None and ''.join(SCALAR[t][0] for t, _ in ps) != regsig:
+            # a private copy with parameters of its own (playgame_state_change's game_load_overlay takes 6 of the registry entry's 8): its calls
+            # are not calls of the registry signature the harness replays
+            log.append('skip %s 0x%08X: parameters %s, registry signature %s' % (name, addr, ''.join(SCALAR[t][0] for t, _ in ps), regsig))
+            pos = m.end(); continue
         end = body_end(text, m.end() - 1)
         st = ' '.join(storage + [rt])
         plist = ', '.join('%s %s' % x for x in ps) or 'void'
@@ -175,11 +180,12 @@ def main():
         if l.strip() and not l.startswith('#'):
             p = l.split()
             want[int(p[0], 16)] = p[1] if len(p) > 1 else None
-    man = {}
+    man, sigs = {}, {}
     for l in open(os.path.join(ref, 'runtime/manifest.tsv')):
         p = l.rstrip('\n').split('\t')
         if p[0].startswith('0x'):
             man[int(p[0], 16)] = (p[1], p[4] if len(p) > 4 and p[4] else 'g')
+            sigs[int(p[0], 16)] = p[2]
     work = tempfile.mkdtemp(prefix='direct_calls_')
     changed, log, made = {}, [], {}
     files = []
@@ -208,7 +214,7 @@ def main():
             for c in cn:
                 if c not in t or c.endswith('__cr'):
                     continue
-                nt, n = transform(t, c, name, addr, origin, log)
+                nt, n = transform(t, c, name, addr, origin, log, sigs.get(addr))
                 if n:
                     t = changed[f] = nt
                     made[addr] = made.get(addr, 0) + n

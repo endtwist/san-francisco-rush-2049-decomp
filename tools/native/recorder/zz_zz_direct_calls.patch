@@ -1,6 +1,6 @@
 diff -ruN a/game/audio/car_paint_palette_build.c b/game/audio/car_paint_palette_build.c
---- a/game/audio/car_paint_palette_build.c	2026-11-26 23:25:30
-+++ b/game/audio/car_paint_palette_build.c	2026-11-26 23:25:30
+--- a/game/audio/car_paint_palette_build.c	2026-11-26 23:51:41
++++ b/game/audio/car_paint_palette_build.c	2026-11-26 23:51:41
 @@ -24,9 +24,12 @@
  static void pp_scene_node_sound_set(s32 id, u32 descriptor);
  void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third);
@@ -40,8 +40,8 @@ diff -ruN a/game/audio/car_paint_palette_build.c b/game/audio/car_paint_palette_
  /* Stores a palette descriptor in the palette word of scene node `id` (ROM 0x800B0F60). */
  static
 diff -ruN a/game/audio/car_scene_slots_init.c b/game/audio/car_scene_slots_init.c
---- a/game/audio/car_scene_slots_init.c	2026-11-26 23:25:30
-+++ b/game/audio/car_scene_slots_init.c	2026-11-26 23:25:30
+--- a/game/audio/car_scene_slots_init.c	2026-11-26 23:51:41
++++ b/game/audio/car_scene_slots_init.c	2026-11-26 23:51:41
 @@ -31,7 +31,10 @@
  static void pp_car_trail_slot_init(s16 slot, s16 idx);
  void pp_car_scene_slots_init(s16 slot);
@@ -103,8 +103,8 @@ diff -ruN a/game/audio/car_scene_slots_init.c b/game/audio/car_scene_slots_init.
  void pp_car_scene_slots_init(s16 slot)
  {
 diff -ruN a/game/audio/gate_cross_indices_update.c b/game/audio/gate_cross_indices_update.c
---- a/game/audio/gate_cross_indices_update.c	2026-11-26 23:25:30
-+++ b/game/audio/gate_cross_indices_update.c	2026-11-26 23:25:30
+--- a/game/audio/gate_cross_indices_update.c	2026-11-26 23:51:41
++++ b/game/audio/gate_cross_indices_update.c	2026-11-26 23:51:41
 @@ -25,7 +25,10 @@
  static s32 pp_gate_node_cross_find(s16 who, s16 route);
  void pp_gate_cross_indices_update(s16 mode);
@@ -141,8 +141,8 @@ diff -ruN a/game/audio/gate_cross_indices_update.c b/game/audio/gate_cross_indic
  void pp_gate_cross_indices_update(s16 mode)
  {
 diff -ruN a/game/audio/gate_node_cross_find.c b/game/audio/gate_node_cross_find.c
---- a/game/audio/gate_node_cross_find.c	2026-11-26 23:25:30
-+++ b/game/audio/gate_node_cross_find.c	2026-11-26 23:25:30
+--- a/game/audio/gate_node_cross_find.c	2026-11-26 23:51:41
++++ b/game/audio/gate_node_cross_find.c	2026-11-26 23:51:41
 @@ -17,7 +17,10 @@
  
  s32 pp_gate_node_cross_find(s16 who, s16 route);
@@ -179,8 +179,8 @@ diff -ruN a/game/audio/gate_node_cross_find.c b/game/audio/gate_node_cross_find.
  PPRet pp_thunk_gate_node_cross_find(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/dataGetKeymap.c b/game/audio/musyx/dataGetKeymap.c
---- a/game/audio/musyx/dataGetKeymap.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/dataGetKeymap.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/dataGetKeymap.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/dataGetKeymap.c	2026-11-26 23:51:41
 @@ -13,7 +13,10 @@
  
  u32 pp_dataGetKeymap(u16 key);
@@ -216,8 +216,8 @@ diff -ruN a/game/audio/musyx/dataGetKeymap.c b/game/audio/musyx/dataGetKeymap.c
  PPRet pp_thunk_dataGetKeymap(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/dataGetLayer.c b/game/audio/musyx/dataGetLayer.c
---- a/game/audio/musyx/dataGetLayer.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/dataGetLayer.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/dataGetLayer.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/dataGetLayer.c	2026-11-26 23:51:41
 @@ -14,7 +14,10 @@
  
  u32 pp_dataGetLayer(u16 key, u32 auxiliary);
@@ -254,8 +254,8 @@ diff -ruN a/game/audio/musyx/dataGetLayer.c b/game/audio/musyx/dataGetLayer.c
  PPRet pp_thunk_dataGetLayer(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/dataInsertKeymap.c b/game/audio/musyx/dataInsertKeymap.c
---- a/game/audio/musyx/dataInsertKeymap.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/dataInsertKeymap.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/dataInsertKeymap.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/dataInsertKeymap.c	2026-11-26 23:51:41
 @@ -16,7 +16,10 @@
  
  s32 pp_dataInsertKeymap(u16 id, u32 payload);
@@ -292,8 +292,8 @@ diff -ruN a/game/audio/musyx/dataInsertKeymap.c b/game/audio/musyx/dataInsertKey
  PPRet pp_thunk_dataInsertKeymap(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/dataInsertLayer.c b/game/audio/musyx/dataInsertLayer.c
---- a/game/audio/musyx/dataInsertLayer.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/dataInsertLayer.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/dataInsertLayer.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/dataInsertLayer.c	2026-11-26 23:51:41
 @@ -17,7 +17,10 @@
  
  s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter);
@@ -331,8 +331,8 @@ diff -ruN a/game/audio/musyx/dataInsertLayer.c b/game/audio/musyx/dataInsertLaye
  PPRet pp_thunk_dataInsertLayer(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/dataRemoveKeymap.c b/game/audio/musyx/dataRemoveKeymap.c
---- a/game/audio/musyx/dataRemoveKeymap.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/dataRemoveKeymap.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/dataRemoveKeymap.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/dataRemoveKeymap.c	2026-11-26 23:51:41
 @@ -14,7 +14,10 @@
  
  s32 pp_dataRemoveKeymap(u16 id);
@@ -368,8 +368,8 @@ diff -ruN a/game/audio/musyx/dataRemoveKeymap.c b/game/audio/musyx/dataRemoveKey
  PPRet pp_thunk_dataRemoveKeymap(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/dataRemoveLayer.c b/game/audio/musyx/dataRemoveLayer.c
---- a/game/audio/musyx/dataRemoveLayer.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/dataRemoveLayer.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/dataRemoveLayer.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/dataRemoveLayer.c	2026-11-26 23:51:41
 @@ -14,7 +14,10 @@
  
  s32 pp_dataRemoveLayer(u16 id);
@@ -405,8 +405,8 @@ diff -ruN a/game/audio/musyx/dataRemoveLayer.c b/game/audio/musyx/dataRemoveLaye
  PPRet pp_thunk_dataRemoveLayer(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/hwExit.c b/game/audio/musyx/hwExit.c
---- a/game/audio/musyx/hwExit.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/hwExit.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/hwExit.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/hwExit.c	2026-11-26 23:51:41
 @@ -13,7 +13,10 @@
  
  void pp_hwExit(void);
@@ -439,8 +439,8 @@ diff -ruN a/game/audio/musyx/hwExit.c b/game/audio/musyx/hwExit.c
  PPRet pp_thunk_hwExit(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/hwFrq2Pitch.c b/game/audio/musyx/hwFrq2Pitch.c
---- a/game/audio/musyx/hwFrq2Pitch.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/hwFrq2Pitch.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/hwFrq2Pitch.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/hwFrq2Pitch.c	2026-11-26 23:51:41
 @@ -13,12 +13,30 @@
  
  u32 pp_hwFrq2Pitch(u32 rate);
@@ -474,8 +474,8 @@ diff -ruN a/game/audio/musyx/hwFrq2Pitch.c b/game/audio/musyx/hwFrq2Pitch.c
  PPRet pp_thunk_hwFrq2Pitch(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/hwGetPos.c b/game/audio/musyx/hwGetPos.c
---- a/game/audio/musyx/hwGetPos.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/hwGetPos.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/hwGetPos.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/hwGetPos.c	2026-11-26 23:51:41
 @@ -9,12 +9,30 @@
  
  u32 pp_hwGetPos(s32 index);
@@ -509,8 +509,8 @@ diff -ruN a/game/audio/musyx/hwGetPos.c b/game/audio/musyx/hwGetPos.c
  PPRet pp_thunk_hwGetPos(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/hw_ai_halt.c b/game/audio/musyx/hw_ai_halt.c
---- a/game/audio/musyx/hw_ai_halt.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/hw_ai_halt.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/hw_ai_halt.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/hw_ai_halt.c	2026-11-26 23:51:41
 @@ -9,12 +9,27 @@
  
  void pp_hw_ai_halt(void);
@@ -541,8 +541,8 @@ diff -ruN a/game/audio/musyx/hw_ai_halt.c b/game/audio/musyx/hw_ai_halt.c
  PPRet pp_thunk_hw_ai_halt(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/hw_sample_cache_free.c b/game/audio/musyx/hw_sample_cache_free.c
---- a/game/audio/musyx/hw_sample_cache_free.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/hw_sample_cache_free.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/hw_sample_cache_free.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/hw_sample_cache_free.c	2026-11-26 23:51:41
 @@ -9,13 +9,28 @@
  
  void pp_hw_sample_cache_free(void);
@@ -574,8 +574,8 @@ diff -ruN a/game/audio/musyx/hw_sample_cache_free.c b/game/audio/musyx/hw_sample
  PPRet pp_thunk_hw_sample_cache_free(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/hw_stream_loop_pad.c b/game/audio/musyx/hw_stream_loop_pad.c
---- a/game/audio/musyx/hw_stream_loop_pad.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/hw_stream_loop_pad.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/hw_stream_loop_pad.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/hw_stream_loop_pad.c	2026-11-26 23:51:41
 @@ -13,7 +13,10 @@
  
  void pp_hw_stream_loop_pad(u32 buffer, u32 samples);
@@ -610,8 +610,8 @@ diff -ruN a/game/audio/musyx/hw_stream_loop_pad.c b/game/audio/musyx/hw_stream_l
  PPRet pp_thunk_hw_stream_loop_pad(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/inpTranslateExCtrl.c b/game/audio/musyx/inpTranslateExCtrl.c
---- a/game/audio/musyx/inpTranslateExCtrl.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/inpTranslateExCtrl.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/inpTranslateExCtrl.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/inpTranslateExCtrl.c	2026-11-26 23:51:41
 @@ -11,7 +11,10 @@
  
  u8 pp_inpTranslateExCtrl(u8 controller);
@@ -647,8 +647,8 @@ diff -ruN a/game/audio/musyx/inpTranslateExCtrl.c b/game/audio/musyx/inpTranslat
  PPRet pp_thunk_inpTranslateExCtrl(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/macSetExternalKeyoff.c b/game/audio/musyx/macSetExternalKeyoff.c
---- a/game/audio/musyx/macSetExternalKeyoff.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/macSetExternalKeyoff.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/macSetExternalKeyoff.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/macSetExternalKeyoff.c	2026-11-26 23:51:41
 @@ -12,7 +12,10 @@
  
  s32 pp_macSetExternalKeyoff(u32 id);
@@ -684,8 +684,8 @@ diff -ruN a/game/audio/musyx/macSetExternalKeyoff.c b/game/audio/musyx/macSetExt
  PPRet pp_thunk_macSetExternalKeyoff(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/s3dHandle.c b/game/audio/musyx/s3dHandle.c
---- a/game/audio/musyx/s3dHandle.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/s3dHandle.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/s3dHandle.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/s3dHandle.c	2026-11-26 23:51:41
 @@ -41,7 +41,10 @@
      }
  }
@@ -718,8 +718,8 @@ diff -ruN a/game/audio/musyx/s3dHandle.c b/game/audio/musyx/s3dHandle.c
  void pp_s3dHandle(void)
  {
 diff -ruN a/game/audio/musyx/s3d_clamp_14bit.c b/game/audio/musyx/s3d_clamp_14bit.c
---- a/game/audio/musyx/s3d_clamp_14bit.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/s3d_clamp_14bit.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/s3d_clamp_14bit.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/s3d_clamp_14bit.c	2026-11-26 23:51:41
 @@ -7,7 +7,10 @@
  
  u16 pp_s3d_clamp_14bit(u32 value);
@@ -755,8 +755,8 @@ diff -ruN a/game/audio/musyx/s3d_clamp_14bit.c b/game/audio/musyx/s3d_clamp_14bi
  PPRet pp_thunk_s3d_clamp_14bit(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/s3d_clamp_7bit.c b/game/audio/musyx/s3d_clamp_7bit.c
---- a/game/audio/musyx/s3d_clamp_7bit.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/s3d_clamp_7bit.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/s3d_clamp_7bit.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/s3d_clamp_7bit.c	2026-11-26 23:51:41
 @@ -7,7 +7,10 @@
  
  u8 pp_s3d_clamp_7bit(u8 value);
@@ -792,8 +792,8 @@ diff -ruN a/game/audio/musyx/s3d_clamp_7bit.c b/game/audio/musyx/s3d_clamp_7bit.
  PPRet pp_thunk_s3d_clamp_7bit(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/s3d_fx_params_set.c b/game/audio/musyx/s3d_fx_params_set.c
---- a/game/audio/musyx/s3d_fx_params_set.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/s3d_fx_params_set.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/s3d_fx_params_set.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/s3d_fx_params_set.c	2026-11-26 23:51:41
 @@ -13,7 +13,10 @@
  
  void pp_s3d_fx_params_set(u32 em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler);
@@ -832,8 +832,8 @@ diff -ruN a/game/audio/musyx/s3d_fx_params_set.c b/game/audio/musyx/s3d_fx_param
  PPRet pp_thunk_s3d_fx_params_set(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/s3d_start_lists_clear.c b/game/audio/musyx/s3d_start_lists_clear.c
---- a/game/audio/musyx/s3d_start_lists_clear.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/s3d_start_lists_clear.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/s3d_start_lists_clear.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/s3d_start_lists_clear.c	2026-11-26 23:51:41
 @@ -10,7 +10,10 @@
  
  void pp_s3d_start_lists_clear(void);
@@ -866,8 +866,8 @@ diff -ruN a/game/audio/musyx/s3d_start_lists_clear.c b/game/audio/musyx/s3d_star
  PPRet pp_thunk_s3d_start_lists_clear(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/seqContinue.c b/game/audio/musyx/seqContinue.c
---- a/game/audio/musyx/seqContinue.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seqContinue.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seqContinue.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seqContinue.c	2026-11-26 23:51:41
 @@ -17,7 +17,10 @@
  static u32 pp_seqGetPrivateId(u32 identifier);
  void pp_seqContinue(u32 identifier);
@@ -929,8 +929,8 @@ diff -ruN a/game/audio/musyx/seqContinue.c b/game/audio/musyx/seqContinue.c
  PPRet pp_thunk_seqContinue(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/seqGetPrivateId.c b/game/audio/musyx/seqGetPrivateId.c
---- a/game/audio/musyx/seqGetPrivateId.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seqGetPrivateId.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seqGetPrivateId.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seqGetPrivateId.c	2026-11-26 23:51:41
 @@ -13,7 +13,10 @@
  
  u32 pp_seqGetPrivateId(u32 identifier);
@@ -966,8 +966,8 @@ diff -ruN a/game/audio/musyx/seqGetPrivateId.c b/game/audio/musyx/seqGetPrivateI
  PPRet pp_thunk_seqGetPrivateId(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/seqHandle.c b/game/audio/musyx/seqHandle.c
---- a/game/audio/musyx/seqHandle.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seqHandle.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seqHandle.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seqHandle.c	2026-11-26 23:51:41
 @@ -26,7 +26,10 @@
  static void pp_seq_tempo_track_handle(void);
  void pp_seqHandle(void);
@@ -1051,8 +1051,8 @@ diff -ruN a/game/audio/musyx/seqHandle.c b/game/audio/musyx/seqHandle.c
  void pp_seqHandle(void)
  {
 diff -ruN a/game/audio/musyx/seqInit.c b/game/audio/musyx/seqInit.c
---- a/game/audio/musyx/seqInit.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seqInit.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seqInit.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seqInit.c	2026-11-26 23:51:41
 @@ -19,7 +19,10 @@
  static void pp_seq_id_counter_reset(void);
  void pp_seqInit(void);
@@ -1108,8 +1108,8 @@ diff -ruN a/game/audio/musyx/seqInit.c b/game/audio/musyx/seqInit.c
  void pp_seqInit(void)
  {
 diff -ruN a/game/audio/musyx/seqKillAllInstances.c b/game/audio/musyx/seqKillAllInstances.c
---- a/game/audio/musyx/seqKillAllInstances.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seqKillAllInstances.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seqKillAllInstances.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seqKillAllInstances.c	2026-11-26 23:51:41
 @@ -22,7 +22,10 @@
  static void pp_seqStop(u32 identifier);
  void pp_seqKillAllInstances(void);
@@ -1223,8 +1223,8 @@ diff -ruN a/game/audio/musyx/seqKillAllInstances.c b/game/audio/musyx/seqKillAll
  void pp_seqKillAllInstances(void)
  {
 diff -ruN a/game/audio/musyx/seqMute.c b/game/audio/musyx/seqMute.c
---- a/game/audio/musyx/seqMute.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seqMute.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seqMute.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seqMute.c	2026-11-26 23:51:41
 @@ -17,7 +17,10 @@
  static u32 pp_seqGetPrivateId(u32 identifier);
  void pp_seqMute(u32 identifier, u32 first, u32 second);
@@ -1288,8 +1288,8 @@ diff -ruN a/game/audio/musyx/seqMute.c b/game/audio/musyx/seqMute.c
  PPRet pp_thunk_seqMute(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/seqPause.c b/game/audio/musyx/seqPause.c
---- a/game/audio/musyx/seqPause.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seqPause.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seqPause.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seqPause.c	2026-11-26 23:51:41
 @@ -21,7 +21,10 @@
  static u32 pp_seqGetPrivateId(u32 identifier);
  void pp_seqPause(u32 identifier);
@@ -1403,8 +1403,8 @@ diff -ruN a/game/audio/musyx/seqPause.c b/game/audio/musyx/seqPause.c
  PPRet pp_thunk_seqPause(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/seqSpeed.c b/game/audio/musyx/seqSpeed.c
---- a/game/audio/musyx/seqSpeed.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seqSpeed.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seqSpeed.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seqSpeed.c	2026-11-26 23:51:41
 @@ -16,7 +16,10 @@
  static u32 pp_seqGetPrivateId(u32 identifier);
  void pp_seqSpeed(u32 identifier, u16 value);
@@ -1467,8 +1467,8 @@ diff -ruN a/game/audio/musyx/seqSpeed.c b/game/audio/musyx/seqSpeed.c
  PPRet pp_thunk_seqSpeed(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/seqStop.c b/game/audio/musyx/seqStop.c
---- a/game/audio/musyx/seqStop.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seqStop.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seqStop.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seqStop.c	2026-11-26 23:51:41
 @@ -20,7 +20,10 @@
  static u32 pp_seqGetPrivateId(u32 identifier);
  void pp_seqStop(u32 identifier);
@@ -1582,8 +1582,8 @@ diff -ruN a/game/audio/musyx/seqStop.c b/game/audio/musyx/seqStop.c
  PPRet pp_thunk_seqStop(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/seqVolume.c b/game/audio/musyx/seqVolume.c
---- a/game/audio/musyx/seqVolume.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seqVolume.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seqVolume.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seqVolume.c	2026-11-26 23:51:41
 @@ -19,7 +19,10 @@
  static u32 pp_seqGetPrivateId(u32 identifier);
  void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags);
@@ -1619,8 +1619,8 @@ diff -ruN a/game/audio/musyx/seqVolume.c b/game/audio/musyx/seqVolume.c
  void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
  {
 diff -ruN a/game/audio/musyx/seq_id_counter_reset.c b/game/audio/musyx/seq_id_counter_reset.c
---- a/game/audio/musyx/seq_id_counter_reset.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seq_id_counter_reset.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seq_id_counter_reset.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seq_id_counter_reset.c	2026-11-26 23:51:41
 @@ -9,12 +9,27 @@
  
  void pp_seq_id_counter_reset(void);
@@ -1651,8 +1651,8 @@ diff -ruN a/game/audio/musyx/seq_id_counter_reset.c b/game/audio/musyx/seq_id_co
  PPRet pp_thunk_seq_id_counter_reset(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/seq_keyoff_note_free.c b/game/audio/musyx/seq_keyoff_note_free.c
---- a/game/audio/musyx/seq_keyoff_note_free.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seq_keyoff_note_free.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seq_keyoff_note_free.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seq_keyoff_note_free.c	2026-11-26 23:51:41
 @@ -13,7 +13,10 @@
  
  void pp_seq_keyoff_note_free(u32 node);
@@ -1686,8 +1686,8 @@ diff -ruN a/game/audio/musyx/seq_keyoff_note_free.c b/game/audio/musyx/seq_keyof
  PPRet pp_thunk_seq_keyoff_note_free(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/seq_keyoff_notes_reap.c b/game/audio/musyx/seq_keyoff_notes_reap.c
---- a/game/audio/musyx/seq_keyoff_notes_reap.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seq_keyoff_notes_reap.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seq_keyoff_notes_reap.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seq_keyoff_notes_reap.c	2026-11-26 23:51:41
 @@ -16,7 +16,10 @@
  static void pp_seq_keyoff_note_free(u32 node);
  void pp_seq_keyoff_notes_reap(void);
@@ -1746,8 +1746,8 @@ diff -ruN a/game/audio/musyx/seq_keyoff_notes_reap.c b/game/audio/musyx/seq_keyo
  PPRet pp_thunk_seq_keyoff_notes_reap(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/seq_note_pool_init.c b/game/audio/musyx/seq_note_pool_init.c
---- a/game/audio/musyx/seq_note_pool_init.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seq_note_pool_init.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seq_note_pool_init.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seq_note_pool_init.c	2026-11-26 23:51:41
 @@ -9,7 +9,10 @@
  
  void pp_seq_note_pool_init(void);
@@ -1780,8 +1780,8 @@ diff -ruN a/game/audio/musyx/seq_note_pool_init.c b/game/audio/musyx/seq_note_po
  PPRet pp_thunk_seq_note_pool_init(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/seq_notes_kill.c b/game/audio/musyx/seq_notes_kill.c
---- a/game/audio/musyx/seq_notes_kill.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seq_notes_kill.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seq_notes_kill.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seq_notes_kill.c	2026-11-26 23:51:41
 @@ -9,7 +9,10 @@
  
  void pp_seq_notes_kill(u32 context);
@@ -1815,8 +1815,8 @@ diff -ruN a/game/audio/musyx/seq_notes_kill.c b/game/audio/musyx/seq_notes_kill.
  PPRet pp_thunk_seq_notes_kill(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/seq_notes_release.c b/game/audio/musyx/seq_notes_release.c
---- a/game/audio/musyx/seq_notes_release.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seq_notes_release.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seq_notes_release.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seq_notes_release.c	2026-11-26 23:51:41
 @@ -9,7 +9,10 @@
  
  void pp_seq_notes_release(u32 state);
@@ -1850,8 +1850,8 @@ diff -ruN a/game/audio/musyx/seq_notes_release.c b/game/audio/musyx/seq_notes_re
  PPRet pp_thunk_seq_notes_release(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/seq_tempo_track_handle.c b/game/audio/musyx/seq_tempo_track_handle.c
---- a/game/audio/musyx/seq_tempo_track_handle.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seq_tempo_track_handle.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seq_tempo_track_handle.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seq_tempo_track_handle.c	2026-11-26 23:51:41
 @@ -14,7 +14,10 @@
  
  void pp_seq_tempo_track_handle(void);
@@ -1884,8 +1884,8 @@ diff -ruN a/game/audio/musyx/seq_tempo_track_handle.c b/game/audio/musyx/seq_tem
  PPRet pp_thunk_seq_tempo_track_handle(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/seq_tempo_track_restart.c b/game/audio/musyx/seq_tempo_track_restart.c
---- a/game/audio/musyx/seq_tempo_track_restart.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/seq_tempo_track_restart.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/seq_tempo_track_restart.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/seq_tempo_track_restart.c	2026-11-26 23:51:41
 @@ -17,7 +17,10 @@
  static void pp_seq_tempo_track_handle(void);
  void pp_seq_tempo_track_restart(u32 value);
@@ -1918,8 +1918,8 @@ diff -ruN a/game/audio/musyx/seq_tempo_track_restart.c b/game/audio/musyx/seq_te
  void pp_seq_tempo_track_restart(u32 value)
  {
 diff -ruN a/game/audio/musyx/sndConvertTicks.c b/game/audio/musyx/sndConvertTicks.c
---- a/game/audio/musyx/sndConvertTicks.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/sndConvertTicks.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/sndConvertTicks.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/sndConvertTicks.c	2026-11-26 23:51:41
 @@ -10,7 +10,10 @@
  
  void pp_sndConvertTicks(u32 value, u32 state);
@@ -1954,8 +1954,8 @@ diff -ruN a/game/audio/musyx/sndConvertTicks.c b/game/audio/musyx/sndConvertTick
  PPRet pp_thunk_sndConvertTicks(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/sndQuit.c b/game/audio/musyx/sndQuit.c
---- a/game/audio/musyx/sndQuit.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/sndQuit.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/sndQuit.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/sndQuit.c	2026-11-26 23:51:41
 @@ -12,7 +12,10 @@
  
  void pp_sndQuit(void);
@@ -1988,8 +1988,8 @@ diff -ruN a/game/audio/musyx/sndQuit.c b/game/audio/musyx/sndQuit.c
  PPRet pp_thunk_sndQuit(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/sndSeqContinue.c b/game/audio/musyx/sndSeqContinue.c
---- a/game/audio/musyx/sndSeqContinue.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/sndSeqContinue.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/sndSeqContinue.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/sndSeqContinue.c	2026-11-26 23:51:41
 @@ -16,7 +16,10 @@
  static void pp_seqContinue(u32 identifier);
  void pp_sndSeqContinue(u32 identifier);
@@ -2077,8 +2077,8 @@ diff -ruN a/game/audio/musyx/sndSeqContinue.c b/game/audio/musyx/sndSeqContinue.
  PPRet pp_thunk_sndSeqContinue(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/sndSeqMute.c b/game/audio/musyx/sndSeqMute.c
---- a/game/audio/musyx/sndSeqMute.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/sndSeqMute.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/sndSeqMute.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/sndSeqMute.c	2026-11-26 23:51:41
 @@ -16,7 +16,10 @@
  static void pp_seqMute(u32 identifier, u32 first, u32 second);
  void pp_sndSeqMute(u32 identifier, u32 first, u32 second);
@@ -2170,8 +2170,8 @@ diff -ruN a/game/audio/musyx/sndSeqMute.c b/game/audio/musyx/sndSeqMute.c
  PPRet pp_thunk_sndSeqMute(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/sndSeqSpeed.c b/game/audio/musyx/sndSeqSpeed.c
---- a/game/audio/musyx/sndSeqSpeed.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/sndSeqSpeed.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/sndSeqSpeed.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/sndSeqSpeed.c	2026-11-26 23:51:41
 @@ -16,7 +16,10 @@
  static void pp_seqSpeed(u32 identifier, u16 value);
  void pp_sndSeqSpeed(u32 identifier, u16 value);
@@ -2261,8 +2261,8 @@ diff -ruN a/game/audio/musyx/sndSeqSpeed.c b/game/audio/musyx/sndSeqSpeed.c
  PPRet pp_thunk_sndSeqSpeed(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/sndSeqStop.c b/game/audio/musyx/sndSeqStop.c
---- a/game/audio/musyx/sndSeqStop.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/sndSeqStop.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/sndSeqStop.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/sndSeqStop.c	2026-11-26 23:51:41
 @@ -21,7 +21,10 @@
  static void pp_seqStop(u32 identifier);
  void pp_sndSeqStop(u32 identifier);
@@ -2376,8 +2376,8 @@ diff -ruN a/game/audio/musyx/sndSeqStop.c b/game/audio/musyx/sndSeqStop.c
  void pp_sndSeqStop(u32 identifier)
  {
 diff -ruN a/game/audio/musyx/sndSeqVolume.c b/game/audio/musyx/sndSeqVolume.c
---- a/game/audio/musyx/sndSeqVolume.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/sndSeqVolume.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/sndSeqVolume.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/sndSeqVolume.c	2026-11-26 23:51:41
 @@ -16,7 +16,10 @@
  static void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags);
  void pp_sndSeqVolume(u8 value, u16 duration, u32 identifier, u8 mode);
@@ -2413,8 +2413,8 @@ diff -ruN a/game/audio/musyx/sndSeqVolume.c b/game/audio/musyx/sndSeqVolume.c
  static void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
  {
 diff -ruN a/game/audio/musyx/snd_pool_find_keymap.c b/game/audio/musyx/snd_pool_find_keymap.c
---- a/game/audio/musyx/snd_pool_find_keymap.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/snd_pool_find_keymap.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/snd_pool_find_keymap.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/snd_pool_find_keymap.c	2026-11-26 23:51:41
 @@ -9,12 +9,31 @@
  
  u32 pp_snd_pool_find_keymap(u16 id, u32 resource);
@@ -2449,8 +2449,8 @@ diff -ruN a/game/audio/musyx/snd_pool_find_keymap.c b/game/audio/musyx/snd_pool_
  PPRet pp_thunk_snd_pool_find_keymap(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/snd_pool_find_layer.c b/game/audio/musyx/snd_pool_find_layer.c
---- a/game/audio/musyx/snd_pool_find_layer.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/snd_pool_find_layer.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/snd_pool_find_layer.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/snd_pool_find_layer.c	2026-11-26 23:51:41
 @@ -9,12 +9,31 @@
  
  u32 pp_snd_pool_find_layer(u16 id, u32 resource);
@@ -2485,8 +2485,8 @@ diff -ruN a/game/audio/musyx/snd_pool_find_layer.c b/game/audio/musyx/snd_pool_f
  PPRet pp_thunk_snd_pool_find_layer(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/snd_pre_nmi.c b/game/audio/musyx/snd_pre_nmi.c
---- a/game/audio/musyx/snd_pre_nmi.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/snd_pre_nmi.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/snd_pre_nmi.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/snd_pre_nmi.c	2026-11-26 23:51:41
 @@ -7,10 +7,25 @@
  #include "pp_rt.h"
  #include "rom_calls.h"
@@ -2515,8 +2515,8 @@ diff -ruN a/game/audio/musyx/snd_pre_nmi.c b/game/audio/musyx/snd_pre_nmi.c
  PPRet pp_thunk_snd_pre_nmi(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/synthGetTicksPerSecond.c b/game/audio/musyx/synthGetTicksPerSecond.c
---- a/game/audio/musyx/synthGetTicksPerSecond.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/synthGetTicksPerSecond.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/synthGetTicksPerSecond.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/synthGetTicksPerSecond.c	2026-11-26 23:51:41
 @@ -10,12 +10,30 @@
  
  u32 pp_synthGetTicksPerSecond(u32 state);
@@ -2550,8 +2550,8 @@ diff -ruN a/game/audio/musyx/synthGetTicksPerSecond.c b/game/audio/musyx/synthGe
  PPRet pp_thunk_synthGetTicksPerSecond(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/synthInitPortamento.c b/game/audio/musyx/synthInitPortamento.c
---- a/game/audio/musyx/synthInitPortamento.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/synthInitPortamento.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/synthInitPortamento.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/synthInitPortamento.c	2026-11-26 23:51:41
 @@ -14,7 +14,10 @@
  
  void pp_synthInitPortamento(u32 state);
@@ -2585,8 +2585,8 @@ diff -ruN a/game/audio/musyx/synthInitPortamento.c b/game/audio/musyx/synthInitP
  PPRet pp_thunk_synthInitPortamento(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/synthKillAllVoices.c b/game/audio/musyx/synthKillAllVoices.c
---- a/game/audio/musyx/synthKillAllVoices.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/synthKillAllVoices.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/synthKillAllVoices.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/synthKillAllVoices.c	2026-11-26 23:51:41
 @@ -64,7 +64,10 @@
      }
  }
@@ -2620,8 +2620,8 @@ diff -ruN a/game/audio/musyx/synthKillAllVoices.c b/game/audio/musyx/synthKillAl
  void pp_synthKillAllVoices(u8 preserve_external)
  {
 diff -ruN a/game/audio/musyx/synth_input_select.c b/game/audio/musyx/synth_input_select.c
---- a/game/audio/musyx/synth_input_select.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/synth_input_select.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/synth_input_select.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/synth_input_select.c	2026-11-26 23:51:41
 @@ -15,7 +15,10 @@
  
  void pp_synth_input_select(u32 state, u32 control, u32 command, u32 flag);
@@ -2658,8 +2658,8 @@ diff -ruN a/game/audio/musyx/synth_input_select.c b/game/audio/musyx/synth_input
  PPRet pp_thunk_synth_input_select(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/synth_layer_start.c b/game/audio/musyx/synth_layer_start.c
---- a/game/audio/musyx/synth_layer_start.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/synth_layer_start.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/synth_layer_start.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/synth_layer_start.c	2026-11-26 23:51:41
 @@ -18,7 +18,10 @@
  
  u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group);
@@ -2704,8 +2704,8 @@ diff -ruN a/game/audio/musyx/synth_layer_start.c b/game/audio/musyx/synth_layer_
  PPRet pp_thunk_synth_layer_start(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/synth_legato_retrigger.c b/game/audio/musyx/synth_legato_retrigger.c
---- a/game/audio/musyx/synth_legato_retrigger.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/synth_legato_retrigger.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/synth_legato_retrigger.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/synth_legato_retrigger.c	2026-11-26 23:51:41
 @@ -18,7 +18,10 @@
  
  u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set);
@@ -2743,8 +2743,8 @@ diff -ruN a/game/audio/musyx/synth_legato_retrigger.c b/game/audio/musyx/synth_l
  PPRet pp_thunk_synth_legato_retrigger(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/synth_mcmd_age_cnt_vel.c b/game/audio/musyx/synth_mcmd_age_cnt_vel.c
---- a/game/audio/musyx/synth_mcmd_age_cnt_vel.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/synth_mcmd_age_cnt_vel.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/synth_mcmd_age_cnt_vel.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/synth_mcmd_age_cnt_vel.c	2026-11-26 23:51:41
 @@ -9,7 +9,10 @@
  
  u8 pp_synth_mcmd_age_cnt_vel(u32 state, u32 command);
@@ -2781,8 +2781,8 @@ diff -ruN a/game/audio/musyx/synth_mcmd_age_cnt_vel.c b/game/audio/musyx/synth_m
  PPRet pp_thunk_synth_mcmd_age_cnt_vel(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/synth_mcmd_piano_pan.c b/game/audio/musyx/synth_mcmd_piano_pan.c
---- a/game/audio/musyx/synth_mcmd_piano_pan.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/synth_mcmd_piano_pan.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/synth_mcmd_piano_pan.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/synth_mcmd_piano_pan.c	2026-11-26 23:51:41
 @@ -9,7 +9,10 @@
  
  u8 pp_synth_mcmd_piano_pan(u32 state, u32 command);
@@ -2819,8 +2819,8 @@ diff -ruN a/game/audio/musyx/synth_mcmd_piano_pan.c b/game/audio/musyx/synth_mcm
  PPRet pp_thunk_synth_mcmd_piano_pan(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/synth_mcmd_pitch_wheel_range.c b/game/audio/musyx/synth_mcmd_pitch_wheel_range.c
---- a/game/audio/musyx/synth_mcmd_pitch_wheel_range.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/synth_mcmd_pitch_wheel_range.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/synth_mcmd_pitch_wheel_range.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/synth_mcmd_pitch_wheel_range.c	2026-11-26 23:51:41
 @@ -9,7 +9,10 @@
  
  u8 pp_synth_mcmd_pitch_wheel_range(u32 state, u32 command);
@@ -2857,8 +2857,8 @@ diff -ruN a/game/audio/musyx/synth_mcmd_pitch_wheel_range.c b/game/audio/musyx/s
  PPRet pp_thunk_synth_mcmd_pitch_wheel_range(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/synth_mcmd_set_reverb.c b/game/audio/musyx/synth_mcmd_set_reverb.c
---- a/game/audio/musyx/synth_mcmd_set_reverb.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/synth_mcmd_set_reverb.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/synth_mcmd_set_reverb.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/synth_mcmd_set_reverb.c	2026-11-26 23:51:41
 @@ -8,7 +8,10 @@
  
  u8 pp_synth_mcmd_set_reverb(u32 state, u32 command);
@@ -2895,8 +2895,8 @@ diff -ruN a/game/audio/musyx/synth_mcmd_set_reverb.c b/game/audio/musyx/synth_mc
  PPRet pp_thunk_synth_mcmd_set_reverb(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/synth_mcmd_untrap_event.c b/game/audio/musyx/synth_mcmd_untrap_event.c
---- a/game/audio/musyx/synth_mcmd_untrap_event.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/synth_mcmd_untrap_event.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/synth_mcmd_untrap_event.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/synth_mcmd_untrap_event.c	2026-11-26 23:51:41
 @@ -8,13 +8,32 @@
  
  u8 pp_synth_mcmd_untrap_event(u32 state, u32 command);
@@ -2932,8 +2932,8 @@ diff -ruN a/game/audio/musyx/synth_mcmd_untrap_event.c b/game/audio/musyx/synth_
  PPRet pp_thunk_synth_mcmd_untrap_event(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/synth_mcmd_vol_select.c b/game/audio/musyx/synth_mcmd_vol_select.c
---- a/game/audio/musyx/synth_mcmd_vol_select.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/synth_mcmd_vol_select.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/synth_mcmd_vol_select.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/synth_mcmd_vol_select.c	2026-11-26 23:51:41
 @@ -9,13 +9,32 @@
  
  u8 pp_synth_mcmd_vol_select(u32 state, u32 command);
@@ -2969,8 +2969,8 @@ diff -ruN a/game/audio/musyx/synth_mcmd_vol_select.c b/game/audio/musyx/synth_mc
  PPRet pp_thunk_synth_mcmd_vol_select(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/vidGetInternalId.c b/game/audio/musyx/vidGetInternalId.c
---- a/game/audio/musyx/vidGetInternalId.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/vidGetInternalId.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/vidGetInternalId.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/vidGetInternalId.c	2026-11-26 23:51:41
 @@ -14,7 +14,10 @@
  static u32 pp_vid_list_find(u32 key);
  s32 pp_vidGetInternalId(u32 key);
@@ -3006,8 +3006,8 @@ diff -ruN a/game/audio/musyx/vidGetInternalId.c b/game/audio/musyx/vidGetInterna
  s32 pp_vidGetInternalId(u32 key)
  {
 diff -ruN a/game/audio/musyx/vidMakeNew.c b/game/audio/musyx/vidMakeNew.c
---- a/game/audio/musyx/vidMakeNew.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/vidMakeNew.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/vidMakeNew.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/vidMakeNew.c	2026-11-26 23:51:41
 @@ -18,7 +18,10 @@
  static u32 pp_vid_next_id(void);
  u32 pp_vidMakeNew(u32 state);
@@ -3042,8 +3042,8 @@ diff -ruN a/game/audio/musyx/vidMakeNew.c b/game/audio/musyx/vidMakeNew.c
  u32 pp_vidMakeNew(u32 state)
  {
 diff -ruN a/game/audio/musyx/vid_list_find.c b/game/audio/musyx/vid_list_find.c
---- a/game/audio/musyx/vid_list_find.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/vid_list_find.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/vid_list_find.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/vid_list_find.c	2026-11-26 23:51:41
 @@ -9,7 +9,10 @@
  
  u32 pp_vid_list_find(u32 key);
@@ -3079,8 +3079,8 @@ diff -ruN a/game/audio/musyx/vid_list_find.c b/game/audio/musyx/vid_list_find.c
  PPRet pp_thunk_vid_list_find(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/vid_next_id.c b/game/audio/musyx/vid_next_id.c
---- a/game/audio/musyx/vid_next_id.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/vid_next_id.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/vid_next_id.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/vid_next_id.c	2026-11-26 23:51:41
 @@ -8,7 +8,10 @@
  
  u32 pp_vid_next_id(void);
@@ -3115,8 +3115,8 @@ diff -ruN a/game/audio/musyx/vid_next_id.c b/game/audio/musyx/vid_next_id.c
  PPRet pp_thunk_vid_next_id(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/voiceInit.c b/game/audio/musyx/voiceInit.c
---- a/game/audio/musyx/voiceInit.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/voiceInit.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/voiceInit.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/voiceInit.c	2026-11-26 23:51:41
 @@ -16,7 +16,10 @@
  static void pp_voice_free_list_init(void);
  void pp_voiceInit(void);
@@ -3174,8 +3174,8 @@ diff -ruN a/game/audio/musyx/voiceInit.c b/game/audio/musyx/voiceInit.c
  void pp_voiceInit(void)
  {
 diff -ruN a/game/audio/musyx/voiceInitPrioSort.c b/game/audio/musyx/voiceInitPrioSort.c
---- a/game/audio/musyx/voiceInitPrioSort.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/voiceInitPrioSort.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/voiceInitPrioSort.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/voiceInitPrioSort.c	2026-11-26 23:51:41
 @@ -12,7 +12,10 @@
  
  void pp_voiceInitPrioSort(void);
@@ -3208,8 +3208,8 @@ diff -ruN a/game/audio/musyx/voiceInitPrioSort.c b/game/audio/musyx/voiceInitPri
  PPRet pp_thunk_voiceInitPrioSort(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/voiceKill.c b/game/audio/musyx/voiceKill.c
---- a/game/audio/musyx/voiceKill.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/voiceKill.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/voiceKill.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/voiceKill.c	2026-11-26 23:51:41
 @@ -61,7 +61,10 @@
      }
  }
@@ -3243,8 +3243,8 @@ diff -ruN a/game/audio/musyx/voiceKill.c b/game/audio/musyx/voiceKill.c
  PPRet pp_thunk_voiceKill(const PPArg *a)
  {
 diff -ruN a/game/audio/musyx/voiceKillSound.c b/game/audio/musyx/voiceKillSound.c
---- a/game/audio/musyx/voiceKillSound.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/voiceKillSound.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/voiceKillSound.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/voiceKillSound.c	2026-11-26 23:51:41
 @@ -24,7 +24,10 @@
  static void pp_voiceKill(u32 state);
  s32 pp_voiceKillSound(u32 key);
@@ -3313,8 +3313,8 @@ diff -ruN a/game/audio/musyx/voiceKillSound.c b/game/audio/musyx/voiceKillSound.
  s32 pp_voiceKillSound(u32 key)
  {
 diff -ruN a/game/audio/musyx/voice_free_list_init.c b/game/audio/musyx/voice_free_list_init.c
---- a/game/audio/musyx/voice_free_list_init.c	2026-11-26 23:25:30
-+++ b/game/audio/musyx/voice_free_list_init.c	2026-11-26 23:25:30
+--- a/game/audio/musyx/voice_free_list_init.c	2026-11-26 23:51:41
++++ b/game/audio/musyx/voice_free_list_init.c	2026-11-26 23:51:41
 @@ -9,7 +9,10 @@
  
  void pp_voice_free_list_init(void);
@@ -3347,8 +3347,8 @@ diff -ruN a/game/audio/musyx/voice_free_list_init.c b/game/audio/musyx/voice_fre
  PPRet pp_thunk_voice_free_list_init(const PPArg *a)
  {
 diff -ruN a/game/audio/profile_track_option_set.c b/game/audio/profile_track_option_set.c
---- a/game/audio/profile_track_option_set.c	2026-11-26 23:25:30
-+++ b/game/audio/profile_track_option_set.c	2026-11-26 23:25:30
+--- a/game/audio/profile_track_option_set.c	2026-11-26 23:51:41
++++ b/game/audio/profile_track_option_set.c	2026-11-26 23:51:41
 @@ -18,7 +18,10 @@
   */
  #include "pp_rt.h"
@@ -3384,8 +3384,8 @@ diff -ruN a/game/audio/profile_track_option_set.c b/game/audio/profile_track_opt
  PPRet pp_thunk_profile_track_option_set(const PPArg *a)
  {
 diff -ruN a/game/audio/road_data_load.c b/game/audio/road_data_load.c
---- a/game/audio/road_data_load.c	2026-11-26 23:25:30
-+++ b/game/audio/road_data_load.c	2026-11-26 23:25:30
+--- a/game/audio/road_data_load.c	2026-11-26 23:51:41
++++ b/game/audio/road_data_load.c	2026-11-26 23:51:41
 @@ -31,7 +31,10 @@
  static s16 pp_path_point_next(s16 arg0, s16 arg1);
  void pp_road_data_load(void);
@@ -3418,8 +3418,8 @@ diff -ruN a/game/audio/road_data_load.c b/game/audio/road_data_load.c
  static s16 pp_path_point_next(s16 arg0, s16 arg1)
  {
 diff -ruN a/game/audio/snd_node_alloc.c b/game/audio/snd_node_alloc.c
---- a/game/audio/snd_node_alloc.c	2026-11-26 23:25:30
-+++ b/game/audio/snd_node_alloc.c	2026-11-26 23:25:30
+--- a/game/audio/snd_node_alloc.c	2026-11-26 23:51:41
++++ b/game/audio/snd_node_alloc.c	2026-11-26 23:51:41
 @@ -18,7 +18,10 @@
  static void pp_list_remove(u32 list, u32 object);
  static void pp_list_insert_before(u32 list, u32 object, u32 before);
@@ -3454,8 +3454,8 @@ diff -ruN a/game/audio/snd_node_alloc.c b/game/audio/snd_node_alloc.c
  PPRet pp_thunk_snd_node_alloc(const PPArg *a)
  {
 diff -ruN a/game/audio/snd_play.c b/game/audio/snd_play.c
---- a/game/audio/snd_play.c	2026-11-26 23:25:30
-+++ b/game/audio/snd_play.c	2026-11-26 23:25:30
+--- a/game/audio/snd_play.c	2026-11-26 23:51:41
++++ b/game/audio/snd_play.c	2026-11-26 23:51:41
 @@ -24,9 +24,12 @@
  static void pp_list_remove(u32 list, u32 object);
  static void pp_list_insert_before(u32 list, u32 object, u32 before);
@@ -3492,8 +3492,8 @@ diff -ruN a/game/audio/snd_play.c b/game/audio/snd_play.c
  u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode)
  {
 diff -ruN a/game/audio/snd_start_cmd.c b/game/audio/snd_start_cmd.c
---- a/game/audio/snd_start_cmd.c	2026-11-26 23:25:30
-+++ b/game/audio/snd_start_cmd.c	2026-11-26 23:25:30
+--- a/game/audio/snd_start_cmd.c	2026-11-26 23:51:41
++++ b/game/audio/snd_start_cmd.c	2026-11-26 23:51:41
 @@ -21,9 +21,12 @@
  static void pp_list_remove(u32 list, u32 object);
  static void pp_list_insert_before(u32 list, u32 object, u32 before);
@@ -3530,8 +3530,8 @@ diff -ruN a/game/audio/snd_start_cmd.c b/game/audio/snd_start_cmd.c
  u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z)
  {
 diff -ruN a/game/audio/venue_placements_spawn.c b/game/audio/venue_placements_spawn.c
---- a/game/audio/venue_placements_spawn.c	2026-11-26 23:25:30
-+++ b/game/audio/venue_placements_spawn.c	2026-11-26 23:25:30
+--- a/game/audio/venue_placements_spawn.c	2026-11-26 23:51:41
++++ b/game/audio/venue_placements_spawn.c	2026-11-26 23:51:41
 @@ -48,12 +48,15 @@
  void pp_venue_placements_spawn(void);
  static u32 pp_scene_node_flags_get(s16 id);
@@ -3570,8 +3570,8 @@ diff -ruN a/game/audio/venue_placements_spawn.c b/game/audio/venue_placements_sp
  static
  void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
 diff -ruN a/game/audio/video_options_title_box_set.c b/game/audio/video_options_title_box_set.c
---- a/game/audio/video_options_title_box_set.c	2026-11-26 23:25:30
-+++ b/game/audio/video_options_title_box_set.c	2026-11-26 23:25:30
+--- a/game/audio/video_options_title_box_set.c	2026-11-26 23:51:41
++++ b/game/audio/video_options_title_box_set.c	2026-11-26 23:51:41
 @@ -18,7 +18,10 @@
  #include "state.h"
  #include "rom_calls.h"
@@ -3604,43 +3604,9 @@ diff -ruN a/game/audio/video_options_title_box_set.c b/game/audio/video_options_
  PPRet pp_thunk_video_options_title_box_set(const PPArg *a)
  {
 diff -ruN a/game/audio/voice_is_playing.c b/game/audio/voice_is_playing.c
---- a/game/audio/voice_is_playing.c	2026-11-26 23:25:30
-+++ b/game/audio/voice_is_playing.c	2026-11-26 23:25:30
-@@ -38,8 +38,11 @@
-     }
- }
- 
-+int pp_cr_direct_enter(const PPPortInfo *p, const PPArg *args, int nargs);
-+void pp_cr_direct_leave(int pushed, const PPRet *r);
-+static void pp_voice_slot_hook_noop(u32 c);
- static
--void pp_voice_slot_hook_noop(u32 c)
-+void pp_voice_slot_hook_noop__cr(u32 c)
- {
-     {
-         if (c)
-@@ -48,7 +51,20 @@
-         /* if (0) block dropped */
-     }
- }
-+/* the recorded entry of voice_slot_hook_noop (tools/native/recorder/direct_calls.py) */
-+static void pp_voice_slot_hook_noop(u32 c)
-+{
-+    static const PPPortInfo cr_info = { "voice_slot_hook_noop", 0x800BF01Cu, "i", 'v', 0, 0, 'g' };
-+    PPArg cr_a[1];
-+    PPRet cr_r;
-+    cr_a[0].k = 'i'; cr_a[0].v.i = (u32)c;
-+    int cr_h = pp_cr_direct_enter(&cr_info, cr_a, 1);
-+    pp_voice_slot_hook_noop__cr(c);
-+    memset(&cr_r, 0, sizeof cr_r);
-+    pp_cr_direct_leave(cr_h, &cr_r);
-+}
- 
-+
- s32 pp_voice_is_playing(s32 h)
- {
-     {
-@@ -74,8 +90,11 @@
+--- a/game/audio/voice_is_playing.c	2026-11-26 23:51:41
++++ b/game/audio/voice_is_playing.c	2026-11-26 23:51:41
+@@ -74,8 +74,11 @@
  }
  const PPPortInfo pp_info_voice_is_playing = { "voice_is_playing", 0x800BF148u, "i", 'i', 32, pp_thunk_voice_is_playing, 'g' };
  
@@ -3653,7 +3619,7 @@ diff -ruN a/game/audio/voice_is_playing.c b/game/audio/voice_is_playing.c
  {
      {
          s32 r;
-@@ -106,3 +125,18 @@
+@@ -106,3 +109,18 @@
          return r;
      }
  }
@@ -3673,8 +3639,8 @@ diff -ruN a/game/audio/voice_is_playing.c b/game/audio/voice_is_playing.c
 +}
 +
 diff -ruN a/game/audio/voice_play_3d.c b/game/audio/voice_play_3d.c
---- a/game/audio/voice_play_3d.c	2026-11-26 23:25:30
-+++ b/game/audio/voice_play_3d.c	2026-11-26 23:25:30
+--- a/game/audio/voice_play_3d.c	2026-11-26 23:51:41
++++ b/game/audio/voice_play_3d.c	2026-11-26 23:51:41
 @@ -29,8 +29,11 @@
  static void pp_list_remove(u32 list, u32 object);
  static void pp_list_insert_before(u32 list, u32 object, u32 before);
@@ -3710,8 +3676,8 @@ diff -ruN a/game/audio/voice_play_3d.c b/game/audio/voice_play_3d.c
  s32 pp_voice_play_3d(u32 pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode)
  {
 diff -ruN a/game/audio/voice_playing_check.c b/game/audio/voice_playing_check.c
---- a/game/audio/voice_playing_check.c	2026-11-26 23:25:30
-+++ b/game/audio/voice_playing_check.c	2026-11-26 23:25:30
+--- a/game/audio/voice_playing_check.c	2026-11-26 23:51:41
++++ b/game/audio/voice_playing_check.c	2026-11-26 23:51:41
 @@ -13,7 +13,10 @@
  
  s32 pp_voice_playing_check(s32 arg0);
@@ -3746,81 +3712,9 @@ diff -ruN a/game/audio/voice_playing_check.c b/game/audio/voice_playing_check.c
  
  PPRet pp_thunk_voice_playing_check(const PPArg *a)
  {
-diff -ruN a/game/audio/voice_position_set.c b/game/audio/voice_position_set.c
---- a/game/audio/voice_position_set.c	2026-11-26 23:25:30
-+++ b/game/audio/voice_position_set.c	2026-11-26 23:25:30
-@@ -35,8 +35,11 @@
-     }
- }
- 
-+int pp_cr_direct_enter(const PPPortInfo *p, const PPArg *args, int nargs);
-+void pp_cr_direct_leave(int pushed, const PPRet *r);
-+static void pp_voice_slot_hook_noop(u32 c);
- static
--void pp_voice_slot_hook_noop(u32 c)
-+void pp_voice_slot_hook_noop__cr(u32 c)
- {
-     {
-         if (c)
-@@ -45,6 +48,19 @@
-         /* if (0) block dropped */
-     }
- }
-+/* the recorded entry of voice_slot_hook_noop (tools/native/recorder/direct_calls.py) */
-+static void pp_voice_slot_hook_noop(u32 c)
-+{
-+    static const PPPortInfo cr_info = { "voice_slot_hook_noop", 0x800BF01Cu, "i", 'v', 0, 0, 'g' };
-+    PPArg cr_a[1];
-+    PPRet cr_r;
-+    cr_a[0].k = 'i'; cr_a[0].v.i = (u32)c;
-+    int cr_h = pp_cr_direct_enter(&cr_info, cr_a, 1);
-+    pp_voice_slot_hook_noop__cr(c);
-+    memset(&cr_r, 0, sizeof cr_r);
-+    pp_cr_direct_leave(cr_h, &cr_r);
-+}
-+
- 
- void pp_voice_position_set(s32 h, u32 p, s32 unused, f32 a, f32 b)
- {
-diff -ruN a/game/audio/voice_release.c b/game/audio/voice_release.c
---- a/game/audio/voice_release.c	2026-11-26 23:25:30
-+++ b/game/audio/voice_release.c	2026-11-26 23:25:30
-@@ -38,8 +38,11 @@
-     }
- }
- 
-+int pp_cr_direct_enter(const PPPortInfo *p, const PPArg *args, int nargs);
-+void pp_cr_direct_leave(int pushed, const PPRet *r);
-+static void pp_voice_slot_hook_noop(u32 c);
- static
--void pp_voice_slot_hook_noop(u32 c)
-+void pp_voice_slot_hook_noop__cr(u32 c)
- {
-     {
-         if (c)
-@@ -48,6 +51,19 @@
-         /* if (0) block dropped */
-     }
- }
-+/* the recorded entry of voice_slot_hook_noop (tools/native/recorder/direct_calls.py) */
-+static void pp_voice_slot_hook_noop(u32 c)
-+{
-+    static const PPPortInfo cr_info = { "voice_slot_hook_noop", 0x800BF01Cu, "i", 'v', 0, 0, 'g' };
-+    PPArg cr_a[1];
-+    PPRet cr_r;
-+    cr_a[0].k = 'i'; cr_a[0].v.i = (u32)c;
-+    int cr_h = pp_cr_direct_enter(&cr_info, cr_a, 1);
-+    pp_voice_slot_hook_noop__cr(c);
-+    memset(&cr_r, 0, sizeof cr_r);
-+    pp_cr_direct_leave(cr_h, &cr_r);
-+}
-+
- 
- static
- u32 pp_snd_cmd_alloc(void)
 diff -ruN a/game/audio/voice_slot_hook_noop.c b/game/audio/voice_slot_hook_noop.c
---- a/game/audio/voice_slot_hook_noop.c	2026-11-26 23:25:30
-+++ b/game/audio/voice_slot_hook_noop.c	2026-11-26 23:25:30
+--- a/game/audio/voice_slot_hook_noop.c	2026-11-26 23:51:41
++++ b/game/audio/voice_slot_hook_noop.c	2026-11-26 23:51:41
 @@ -10,11 +10,26 @@
  
  void pp_voice_slot_hook_noop(void);
@@ -3850,8 +3744,8 @@ diff -ruN a/game/audio/voice_slot_hook_noop.c b/game/audio/voice_slot_hook_noop.
  PPRet pp_thunk_voice_slot_hook_noop(const PPArg *a)
  {
 diff -ruN a/game/battle/src/battle_core.c b/game/battle/src/battle_core.c
---- a/game/battle/src/battle_core.c	2026-11-26 23:25:30
-+++ b/game/battle/src/battle_core.c	2026-11-26 23:25:30
+--- a/game/battle/src/battle_core.c	2026-11-26 23:51:41
++++ b/game/battle/src/battle_core.c	2026-11-26 23:51:41
 @@ -74,17 +74,35 @@
      WU32(lock + 0x10, 0xFFFFFFFFu);
  }
@@ -4109,8 +4003,8 @@ diff -ruN a/game/battle/src/battle_core.c b/game/battle/src/battle_core.c
  /* ------------------------------------------------------------------------
   * 0x8038C910, 276 B, hand. a0 = player (s16). If the player's HUD slot is
 diff -ruN a/game/battle/src/battle_hud2.c b/game/battle/src/battle_hud2.c
---- a/game/battle/src/battle_hud2.c	2026-11-26 23:25:30
-+++ b/game/battle/src/battle_hud2.c	2026-11-26 23:25:30
+--- a/game/battle/src/battle_hud2.c	2026-11-26 23:51:41
++++ b/game/battle/src/battle_hud2.c	2026-11-26 23:51:41
 @@ -117,6 +117,9 @@
      return 1;
  }
@@ -4188,8 +4082,8 @@ diff -ruN a/game/battle/src/battle_hud2.c b/game/battle/src/battle_hud2.c
  /* ------------------------------------------------------------------------
   * 0x80391B00, 2,380 B, hand (game caller 0x800B80B0; frame 0x150).
 diff -ruN a/game/battle/src/battle_main.c b/game/battle/src/battle_main.c
---- a/game/battle/src/battle_main.c	2026-11-26 23:25:30
-+++ b/game/battle/src/battle_main.c	2026-11-26 23:25:30
+--- a/game/battle/src/battle_main.c	2026-11-26 23:51:41
++++ b/game/battle/src/battle_main.c	2026-11-26 23:51:41
 @@ -105,6 +105,9 @@
      }
  }
@@ -4277,8 +4171,8 @@ diff -ruN a/game/battle/src/battle_main.c b/game/battle/src/battle_main.c
  /* ------------------------------------------------------------------------
   * 0x80390F60, 988 B, hand. Battle pickup/armour pass (called from
 diff -ruN a/game/battle/src/battle_main2.c b/game/battle/src/battle_main2.c
---- a/game/battle/src/battle_main2.c	2026-11-26 23:25:30
-+++ b/game/battle/src/battle_main2.c	2026-11-26 23:25:30
+--- a/game/battle/src/battle_main2.c	2026-11-26 23:51:41
++++ b/game/battle/src/battle_main2.c	2026-11-26 23:51:41
 @@ -19,6 +19,9 @@
   * (8-B rows by id >> 10) + (id & 0x3FF) * 36 */
  static u32 frame_addr(u32 id) { return BU32(0x80151AE8u + (id >> 10) * 8u) + (id & 0x3FFu) * 36u; }
@@ -4318,8 +4212,8 @@ diff -ruN a/game/battle/src/battle_main2.c b/game/battle/src/battle_main2.c
 +}
 +
 diff -ruN a/game/battle/src/battle_update.c b/game/battle/src/battle_update.c
---- a/game/battle/src/battle_update.c	2026-11-26 23:25:30
-+++ b/game/battle/src/battle_update.c	2026-11-26 23:25:30
+--- a/game/battle/src/battle_update.c	2026-11-26 23:51:41
++++ b/game/battle/src/battle_update.c	2026-11-26 23:51:41
 @@ -87,7 +87,10 @@
      ext_8009E820(loc, rec + 0x14, frame);
  }
@@ -4352,8 +4246,8 @@ diff -ruN a/game/battle/src/battle_update.c b/game/battle/src/battle_update.c
  /* ------------------------------------------------------------------------
   * 0x8038FCE0, 3,056 B, hand. Battle-mode frame update (called from
 diff -ruN a/game/battle/src/battle_weapons.c b/game/battle/src/battle_weapons.c
---- a/game/battle/src/battle_weapons.c	2026-11-26 23:25:30
-+++ b/game/battle/src/battle_weapons.c	2026-11-26 23:25:30
+--- a/game/battle/src/battle_weapons.c	2026-11-26 23:51:41
++++ b/game/battle/src/battle_weapons.c	2026-11-26 23:51:41
 @@ -36,6 +36,9 @@
  static inline f32 dt(void) { return BF32(FRAME_DT); }
  #endif
@@ -4602,8 +4496,8 @@ diff -ruN a/game/battle/src/battle_weapons.c b/game/battle/src/battle_weapons.c
  /* ------------------------------------------------------------------------
   * 0x8038CB20, 1,332 B, hand. Smoke-trail pass (end of 0x8038FCE0):
 diff -ruN a/game/boot/boot_players.c b/game/boot/boot_players.c
---- a/game/boot/boot_players.c	2026-11-26 23:25:30
-+++ b/game/boot/boot_players.c	2026-11-26 23:25:30
+--- a/game/boot/boot_players.c	2026-11-26 23:51:41
++++ b/game/boot/boot_players.c	2026-11-26 23:51:41
 @@ -1012,7 +1012,10 @@
      return pp_ld_s8(s4 + (u32)r);
  }
@@ -4637,8 +4531,8 @@ diff -ruN a/game/boot/boot_players.c b/game/boot/boot_players.c
  #define RET0 PPRet r; memset(&r, 0, sizeof r)
  static PPRet t_car(const PPArg *a) { RET0; fe_players_car((s32)a[0].v.i); return r; }   /* s0 */
 diff -ruN a/game/boot/callback_init.c b/game/boot/callback_init.c
---- a/game/boot/callback_init.c	2026-11-26 23:25:30
-+++ b/game/boot/callback_init.c	2026-11-26 23:25:30
+--- a/game/boot/callback_init.c	2026-11-26 23:51:41
++++ b/game/boot/callback_init.c	2026-11-26 23:51:41
 @@ -10,8 +10,11 @@
  
  s32 pp_callback_init(u32 arg0);
@@ -4675,8 +4569,8 @@ diff -ruN a/game/boot/callback_init.c b/game/boot/callback_init.c
  PPRet pp_thunk_callback_init(const PPArg *a)
  {
 diff -ruN a/game/camera/DeathCam.c b/game/camera/DeathCam.c
---- a/game/camera/DeathCam.c	2026-11-26 23:25:30
-+++ b/game/camera/DeathCam.c	2026-11-26 23:25:30
+--- a/game/camera/DeathCam.c	2026-11-26 23:51:41
++++ b/game/camera/DeathCam.c	2026-11-26 23:51:41
 @@ -18,8 +18,11 @@
  static void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff);
  void pp_DeathCam(u32 car, u32 pos, u32 uvs);
@@ -4714,8 +4608,8 @@ diff -ruN a/game/camera/DeathCam.c b/game/camera/DeathCam.c
  /* DeathCam @ 0x800EA108 */
  void pp_DeathCam(u32 car, u32 pos, u32 uvs)
 diff -ruN a/game/camera/UpdateCarObj.c b/game/camera/UpdateCarObj.c
---- a/game/camera/UpdateCarObj.c	2026-11-26 23:25:30
-+++ b/game/camera/UpdateCarObj.c	2026-11-26 23:25:30
+--- a/game/camera/UpdateCarObj.c	2026-11-26 23:51:41
++++ b/game/camera/UpdateCarObj.c	2026-11-26 23:51:41
 @@ -14,8 +14,11 @@
  static void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff);
  void pp_UpdateCarObj(u32 car, u32 arg1, u32 arg2, s32 arg3);
@@ -4783,8 +4677,8 @@ diff -ruN a/game/camera/UpdateCarObj.c b/game/camera/UpdateCarObj.c
  PPRet pp_thunk_UpdateCarObj(const PPArg *a)
  {
 diff -ruN a/game/camera/cam_path_follow.c b/game/camera/cam_path_follow.c
---- a/game/camera/cam_path_follow.c	2026-11-26 23:25:30
-+++ b/game/camera/cam_path_follow.c	2026-11-26 23:25:30
+--- a/game/camera/cam_path_follow.c	2026-11-26 23:51:41
++++ b/game/camera/cam_path_follow.c	2026-11-26 23:51:41
 @@ -16,8 +16,11 @@
  
  void pp_cam_path_follow(s16 update, u32 object, u32 position, u32 matrix);
@@ -4822,8 +4716,8 @@ diff -ruN a/game/camera/cam_path_follow.c b/game/camera/cam_path_follow.c
  PPRet pp_thunk_cam_path_follow(const PPArg *a)
  {
 diff -ruN a/game/camera/camera_scene_dir_get.c b/game/camera/camera_scene_dir_get.c
---- a/game/camera/camera_scene_dir_get.c	2026-11-26 23:25:30
-+++ b/game/camera/camera_scene_dir_get.c	2026-11-26 23:25:30
+--- a/game/camera/camera_scene_dir_get.c	2026-11-26 23:51:41
++++ b/game/camera/camera_scene_dir_get.c	2026-11-26 23:51:41
 @@ -11,8 +11,11 @@
  
  void pp_camera_scene_dir_get(s32 id, u32 out);
@@ -4859,8 +4753,8 @@ diff -ruN a/game/camera/camera_scene_dir_get.c b/game/camera/camera_scene_dir_ge
  PPRet pp_thunk_camera_scene_dir_get(const PPArg *a)
  {
 diff -ruN a/game/camera/steady_move_cam.c b/game/camera/steady_move_cam.c
---- a/game/camera/steady_move_cam.c	2026-11-26 23:25:30
-+++ b/game/camera/steady_move_cam.c	2026-11-26 23:25:30
+--- a/game/camera/steady_move_cam.c	2026-11-26 23:51:41
++++ b/game/camera/steady_move_cam.c	2026-11-26 23:51:41
 @@ -14,8 +14,11 @@
  static void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff);
  void pp_steady_move_cam(s16 mode, u32 car, u32 pos, s32 uvs);
@@ -4898,8 +4792,8 @@ diff -ruN a/game/camera/steady_move_cam.c b/game/camera/steady_move_cam.c
  /* steady_move_cam @ 0x800E95DC */
  void pp_steady_move_cam(s16 mode, u32 car, u32 pos, s32 uvs)
 diff -ruN a/game/camera/update_rear_camera.c b/game/camera/update_rear_camera.c
---- a/game/camera/update_rear_camera.c	2026-11-26 23:25:30
-+++ b/game/camera/update_rear_camera.c	2026-11-26 23:25:30
+--- a/game/camera/update_rear_camera.c	2026-11-26 23:51:41
++++ b/game/camera/update_rear_camera.c	2026-11-26 23:51:41
 @@ -14,8 +14,11 @@
  
  void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff);
@@ -4937,8 +4831,8 @@ diff -ruN a/game/camera/update_rear_camera.c b/game/camera/update_rear_camera.c
  PPRet pp_thunk_update_rear_camera(const PPArg *a)
  {
 diff -ruN a/game/camera/viewport_scale.c b/game/camera/viewport_scale.c
---- a/game/camera/viewport_scale.c	2026-11-26 23:25:30
-+++ b/game/camera/viewport_scale.c	2026-11-26 23:25:30
+--- a/game/camera/viewport_scale.c	2026-11-26 23:51:41
++++ b/game/camera/viewport_scale.c	2026-11-26 23:51:41
 @@ -12,8 +12,11 @@
  
  void pp_viewport_scale(f32 x, f32 y);
@@ -4974,8 +4868,8 @@ diff -ruN a/game/camera/viewport_scale.c b/game/camera/viewport_scale.c
  PPRet pp_thunk_viewport_scale(const PPArg *a)
  {
 diff -ruN a/game/camera/voice_play_3d_checked.c b/game/camera/voice_play_3d_checked.c
---- a/game/camera/voice_play_3d_checked.c	2026-11-26 23:25:30
-+++ b/game/camera/voice_play_3d_checked.c	2026-11-26 23:25:30
+--- a/game/camera/voice_play_3d_checked.c	2026-11-26 23:51:41
++++ b/game/camera/voice_play_3d_checked.c	2026-11-26 23:51:41
 @@ -13,8 +13,11 @@
  
  s32 pp_voice_play_3d_checked(u32 first, s32 second, f32 x, f32 y, f32 z, f32 scalar, s32 index, s32 mode, s32 flags, u8 final);
@@ -5021,8 +4915,8 @@ diff -ruN a/game/camera/voice_play_3d_checked.c b/game/camera/voice_play_3d_chec
  PPRet pp_thunk_voice_play_3d_checked(const PPArg *a)
  {
 diff -ruN a/game/frontend/audio_options_title_box_set.c b/game/frontend/audio_options_title_box_set.c
---- a/game/frontend/audio_options_title_box_set.c	2026-11-26 23:25:30
-+++ b/game/frontend/audio_options_title_box_set.c	2026-11-26 23:25:30
+--- a/game/frontend/audio_options_title_box_set.c	2026-11-26 23:51:41
++++ b/game/frontend/audio_options_title_box_set.c	2026-11-26 23:51:41
 @@ -43,7 +43,10 @@
      }
  }
@@ -5055,8 +4949,8 @@ diff -ruN a/game/frontend/audio_options_title_box_set.c b/game/frontend/audio_op
  PPRet pp_thunk_audio_options_title_box_set(const PPArg *a)
  {
 diff -ruN a/game/frontend/exit_game_hook.c b/game/frontend/exit_game_hook.c
---- a/game/frontend/exit_game_hook.c	2026-11-26 23:25:30
-+++ b/game/frontend/exit_game_hook.c	2026-11-26 23:25:30
+--- a/game/frontend/exit_game_hook.c	2026-11-26 23:51:41
++++ b/game/frontend/exit_game_hook.c	2026-11-26 23:51:41
 @@ -9,11 +9,26 @@
  
  void pp_exit_game_hook(void);
@@ -5086,8 +4980,8 @@ diff -ruN a/game/frontend/exit_game_hook.c b/game/frontend/exit_game_hook.c
  PPRet pp_thunk_exit_game_hook(const PPArg *a)
  {
 diff -ruN a/game/frontend/fe10_carfns1.c b/game/frontend/fe10_carfns1.c
---- a/game/frontend/fe10_carfns1.c	2026-11-26 23:25:30
-+++ b/game/frontend/fe10_carfns1.c	2026-11-26 23:25:30
+--- a/game/frontend/fe10_carfns1.c	2026-11-26 23:51:41
++++ b/game/frontend/fe10_carfns1.c	2026-11-26 23:51:41
 @@ -38,8 +38,11 @@
  #define SND(h) scene_node_release_one((u32)(s32)(s16)(h))
  #define MIVG(n) ghost_slot_bind_back_select(n)
@@ -5158,8 +5052,8 @@ diff -ruN a/game/frontend/fe10_carfns1.c b/game/frontend/fe10_carfns1.c
  /* ---- 0x8039156C ---------------------------------------------------------- */
  void fe_car_slots_reset(void)
 diff -ruN a/game/frontend/fe10_mainui.c b/game/frontend/fe10_mainui.c
---- a/game/frontend/fe10_mainui.c	2026-11-26 23:25:30
-+++ b/game/frontend/fe10_mainui.c	2026-11-26 23:25:30
+--- a/game/frontend/fe10_mainui.c	2026-11-26 23:51:41
++++ b/game/frontend/fe10_mainui.c	2026-11-26 23:51:41
 @@ -537,8 +537,11 @@
      pp_st_u32(snap, 0);
  }
@@ -5194,8 +5088,8 @@ diff -ruN a/game/frontend/fe10_mainui.c b/game/frontend/fe10_mainui.c
  /* 0x800D7D40: release the 17 column objects of player s4, board not built */
  void fe_mainui_clear(u32 s4)
 diff -ruN a/game/frontend/fe10_menudraw.c b/game/frontend/fe10_menudraw.c
---- a/game/frontend/fe10_menudraw.c	2026-11-26 23:25:30
-+++ b/game/frontend/fe10_menudraw.c	2026-11-26 23:25:30
+--- a/game/frontend/fe10_menudraw.c	2026-11-26 23:51:41
++++ b/game/frontend/fe10_menudraw.c	2026-11-26 23:51:41
 @@ -557,8 +557,11 @@
      ui_box_move(pp_ld_u32(0x803BAC08u + 4 * (u32)p), bx - 0x38, (s32)pp_ld_s16(fp + 0x3A), bx + 0x38, ry + 4);
  }
@@ -5230,8 +5124,8 @@ diff -ruN a/game/frontend/fe10_menudraw.c b/game/frontend/fe10_menudraw.c
  /* ---- 0x803A9EEC players-screen draw --------------------------------------- */
  s32 fe_md_players_draw(u32 a0)
 diff -ruN a/game/frontend/fe10_ptcir.c b/game/frontend/fe10_ptcir.c
---- a/game/frontend/fe10_ptcir.c	2026-11-26 23:25:30
-+++ b/game/frontend/fe10_ptcir.c	2026-11-26 23:25:30
+--- a/game/frontend/fe10_ptcir.c	2026-11-26 23:51:41
++++ b/game/frontend/fe10_ptcir.c	2026-11-26 23:51:41
 @@ -763,7 +763,10 @@
  #define CODEIDX 0x803B9A82u
  #define CODEBUF 0x803BAD98u
@@ -5264,8 +5158,8 @@ diff -ruN a/game/frontend/fe10_ptcir.c b/game/frontend/fe10_ptcir.c
  #define RET0 PPRet r; memset(&r, 0, sizeof r)
  static PPRet t_row(const PPArg *a) { RET0; r.i = fe_cir_row_ok((s32)a[0].v.i); return r; }
 diff -ruN a/game/frontend/fe10_ptcird.c b/game/frontend/fe10_ptcird.c
---- a/game/frontend/fe10_ptcird.c	2026-11-26 23:25:30
-+++ b/game/frontend/fe10_ptcird.c	2026-11-26 23:25:30
+--- a/game/frontend/fe10_ptcird.c	2026-11-26 23:51:41
++++ b/game/frontend/fe10_ptcird.c	2026-11-26 23:51:41
 @@ -287,6 +287,9 @@
      return 1;
  }
@@ -5305,8 +5199,8 @@ diff -ruN a/game/frontend/fe10_ptcird.c b/game/frontend/fe10_ptcird.c
  #define RET0 PPRet r; memset(&r, 0, sizeof r)
  static PPRet t_draw(const PPArg *a) { RET0; r.i = (u32)fe_cir_draw(a[0].v.i); return r; }
 diff -ruN a/game/frontend/fe10_ptpak.c b/game/frontend/fe10_ptpak.c
---- a/game/frontend/fe10_ptpak.c	2026-11-26 23:25:30
-+++ b/game/frontend/fe10_ptpak.c	2026-11-26 23:25:30
+--- a/game/frontend/fe10_ptpak.c	2026-11-26 23:51:41
++++ b/game/frontend/fe10_ptpak.c	2026-11-26 23:51:41
 @@ -68,8 +68,11 @@
      snd_play(k, 0, 1, 0);
  }
@@ -5526,8 +5420,8 @@ diff -ruN a/game/frontend/fe10_ptpak.c b/game/frontend/fe10_ptpak.c
  /* ---- 0x800A2D4C track_process_main = the pak note open / create  ---------------------
   * o32 (a0 controller, a1 note name, a2 extension, a3 size in bytes, args 5 / 6 = company / game code at the caller's
 diff -ruN a/game/frontend/fe10_ptpg.c b/game/frontend/fe10_ptpg.c
---- a/game/frontend/fe10_ptpg.c	2026-11-26 23:25:30
-+++ b/game/frontend/fe10_ptpg.c	2026-11-26 23:25:30
+--- a/game/frontend/fe10_ptpg.c	2026-11-26 23:51:41
++++ b/game/frontend/fe10_ptpg.c	2026-11-26 23:51:41
 @@ -613,6 +613,9 @@
  /* the width of a string (0x800B3FA4 (s, -1)) */
  static u32 str_w(u32 s) { return text_width(s, 0xFFFFFFFFu); }
@@ -5732,8 +5626,8 @@ diff -ruN a/game/frontend/fe10_ptpg.c b/game/frontend/fe10_ptpg.c
  #define RET0 PPRet r; memset(&r, 0, sizeof r)
  static PPRet t_page(const PPArg *a) { RET0; r.i = (u32)fe_records_page(a[0].v.i); return r; }
 diff -ruN a/game/frontend/fe10_ptu.c b/game/frontend/fe10_ptu.c
---- a/game/frontend/fe10_ptu.c	2026-11-26 23:25:30
-+++ b/game/frontend/fe10_ptu.c	2026-11-26 23:25:30
+--- a/game/frontend/fe10_ptu.c	2026-11-26 23:51:41
++++ b/game/frontend/fe10_ptu.c	2026-11-26 23:51:41
 @@ -172,7 +172,10 @@
      }
      return y;
@@ -5827,8 +5721,8 @@ diff -ruN a/game/frontend/fe10_ptu.c b/game/frontend/fe10_ptu.c
  #define RET0 PPRet r; memset(&r, 0, sizeof r)
  static PPRet t_kills(const PPArg *a) { RET0; (void)a; kills_table_draw(); return r; }
 diff -ruN a/game/frontend/fe10_track.c b/game/frontend/fe10_track.c
---- a/game/frontend/fe10_track.c	2026-11-26 23:25:30
-+++ b/game/frontend/fe10_track.c	2026-11-26 23:25:30
+--- a/game/frontend/fe10_track.c	2026-11-26 23:51:41
++++ b/game/frontend/fe10_track.c	2026-11-26 23:51:41
 @@ -33,6 +33,9 @@
  #define CURSOR 0x803BA85Au
  #define KIND(r) (0x803BA8B0u + 2u * (u32)(s32)(r))
@@ -5868,8 +5762,8 @@ diff -ruN a/game/frontend/fe10_track.c b/game/frontend/fe10_track.c
  
  /* the 20 option bytes 0x8014611D.. (indices 0x15..0x28) of player record r
 diff -ruN a/game/frontend/fe10_trackframe.c b/game/frontend/fe10_trackframe.c
---- a/game/frontend/fe10_trackframe.c	2026-11-26 23:25:30
-+++ b/game/frontend/fe10_trackframe.c	2026-11-26 23:25:30
+--- a/game/frontend/fe10_trackframe.c	2026-11-26 23:51:41
++++ b/game/frontend/fe10_trackframe.c	2026-11-26 23:51:41
 @@ -65,10 +65,13 @@
      }
  }
@@ -5905,8 +5799,8 @@ diff -ruN a/game/frontend/fe10_trackframe.c b/game/frontend/fe10_trackframe.c
  /* 0x8038A634 (a0: snap; frame 0x20): the light venue s8 0x801427A0 follows
   * the venue while < 0x13; its colour (3 bytes 0x80114658 + 3 v) is copied
 diff -ruN a/game/frontend/fe10_video.c b/game/frontend/fe10_video.c
---- a/game/frontend/fe10_video.c	2026-11-26 23:25:30
-+++ b/game/frontend/fe10_video.c	2026-11-26 23:25:30
+--- a/game/frontend/fe10_video.c	2026-11-26 23:51:41
++++ b/game/frontend/fe10_video.c	2026-11-26 23:51:41
 @@ -141,8 +141,11 @@
      text_draw((s32)(s16)x, s2, s3);
  }
@@ -5940,8 +5834,8 @@ diff -ruN a/game/frontend/fe10_video.c b/game/frontend/fe10_video.c
  /* 0x8010F218: the VIDEO screen's blit draw (a0 = the blit, saved only) */
  s32 fe_video_draw(u32 a0)
 diff -ruN a/game/frontend/game_results_exit.c b/game/frontend/game_results_exit.c
---- a/game/frontend/game_results_exit.c	2026-11-26 23:25:30
-+++ b/game/frontend/game_results_exit.c	2026-11-26 23:25:30
+--- a/game/frontend/game_results_exit.c	2026-11-26 23:51:41
++++ b/game/frontend/game_results_exit.c	2026-11-26 23:51:41
 @@ -40,8 +40,11 @@
  
  void pp_game_results_exit(s32 arg);
@@ -5976,8 +5870,8 @@ diff -ruN a/game/frontend/game_results_exit.c b/game/frontend/game_results_exit.
  PPRet pp_thunk_game_results_exit(const PPArg *a)
  {
 diff -ruN a/game/frontend/ghost_entry_images_release.c b/game/frontend/ghost_entry_images_release.c
---- a/game/frontend/ghost_entry_images_release.c	2026-11-26 23:25:30
-+++ b/game/frontend/ghost_entry_images_release.c	2026-11-26 23:25:30
+--- a/game/frontend/ghost_entry_images_release.c	2026-11-26 23:51:41
++++ b/game/frontend/ghost_entry_images_release.c	2026-11-26 23:51:41
 @@ -112,8 +112,11 @@
      }
  }
@@ -6038,8 +5932,8 @@ diff -ruN a/game/frontend/ghost_entry_images_release.c b/game/frontend/ghost_ent
  PPRet pp_thunk_ghost_entry_images_release(const PPArg *a)
  {
 diff -ruN a/game/frontend/ghost_slot_bind_back_select.c b/game/frontend/ghost_slot_bind_back_select.c
---- a/game/frontend/ghost_slot_bind_back_select.c	2026-11-26 23:25:30
-+++ b/game/frontend/ghost_slot_bind_back_select.c	2026-11-26 23:25:30
+--- a/game/frontend/ghost_slot_bind_back_select.c	2026-11-26 23:51:41
++++ b/game/frontend/ghost_slot_bind_back_select.c	2026-11-26 23:51:41
 @@ -10,12 +10,30 @@
  
  s32 pp_ghost_slot_bind_back_select(u32 h);
@@ -6073,8 +5967,8 @@ diff -ruN a/game/frontend/ghost_slot_bind_back_select.c b/game/frontend/ghost_sl
  PPRet pp_thunk_ghost_slot_bind_back_select(const PPArg *a)
  {
 diff -ruN a/game/frontend/heap_block_resize.c b/game/frontend/heap_block_resize.c
---- a/game/frontend/heap_block_resize.c	2026-11-26 23:25:30
-+++ b/game/frontend/heap_block_resize.c	2026-11-26 23:25:30
+--- a/game/frontend/heap_block_resize.c	2026-11-26 23:51:41
++++ b/game/frontend/heap_block_resize.c	2026-11-26 23:51:41
 @@ -69,7 +69,10 @@
      }
  }
@@ -6109,8 +6003,8 @@ diff -ruN a/game/frontend/heap_block_resize.c b/game/frontend/heap_block_resize.
  PPRet pp_thunk_heap_block_resize(const PPArg *a)
  {
 diff -ruN a/game/frontend/options_title_box_place.c b/game/frontend/options_title_box_place.c
---- a/game/frontend/options_title_box_place.c	2026-11-26 23:25:30
-+++ b/game/frontend/options_title_box_place.c	2026-11-26 23:25:30
+--- a/game/frontend/options_title_box_place.c	2026-11-26 23:51:41
++++ b/game/frontend/options_title_box_place.c	2026-11-26 23:51:41
 @@ -10,7 +10,10 @@
  #include "state.h"
  #include "rom_calls.h"
@@ -6143,8 +6037,8 @@ diff -ruN a/game/frontend/options_title_box_place.c b/game/frontend/options_titl
  PPRet pp_thunk_options_title_box_place(const PPArg *a)
  {
 diff -ruN a/game/frontend/prompt_box_mark_done.c b/game/frontend/prompt_box_mark_done.c
---- a/game/frontend/prompt_box_mark_done.c	2026-11-26 23:25:30
-+++ b/game/frontend/prompt_box_mark_done.c	2026-11-26 23:25:30
+--- a/game/frontend/prompt_box_mark_done.c	2026-11-26 23:51:41
++++ b/game/frontend/prompt_box_mark_done.c	2026-11-26 23:51:41
 @@ -11,7 +11,10 @@
  
  void pp_prompt_box_mark_done(s32 arg1, s32 arg2);
@@ -6179,8 +6073,8 @@ diff -ruN a/game/frontend/prompt_box_mark_done.c b/game/frontend/prompt_box_mark
  PPRet pp_thunk_prompt_box_mark_done(const PPArg *a)
  {
 diff -ruN a/game/frontend/prompt_box_mode_clear.c b/game/frontend/prompt_box_mode_clear.c
---- a/game/frontend/prompt_box_mode_clear.c	2026-11-26 23:25:30
-+++ b/game/frontend/prompt_box_mode_clear.c	2026-11-26 23:25:30
+--- a/game/frontend/prompt_box_mode_clear.c	2026-11-26 23:51:41
++++ b/game/frontend/prompt_box_mode_clear.c	2026-11-26 23:51:41
 @@ -9,7 +9,10 @@
  
  void pp_prompt_box_mode_clear(s32 arg0);
@@ -6214,8 +6108,8 @@ diff -ruN a/game/frontend/prompt_box_mode_clear.c b/game/frontend/prompt_box_mod
  PPRet pp_thunk_prompt_box_mode_clear(const PPArg *a)
  {
 diff -ruN a/game/frontend/prompt_box_text_draw.c b/game/frontend/prompt_box_text_draw.c
---- a/game/frontend/prompt_box_text_draw.c	2026-11-26 23:25:30
-+++ b/game/frontend/prompt_box_text_draw.c	2026-11-26 23:25:30
+--- a/game/frontend/prompt_box_text_draw.c	2026-11-26 23:51:41
++++ b/game/frontend/prompt_box_text_draw.c	2026-11-26 23:51:41
 @@ -23,7 +23,10 @@
      rom_osSendMesg(LOCK, 0, 0);
  }
@@ -6250,8 +6144,8 @@ diff -ruN a/game/frontend/prompt_box_text_draw.c b/game/frontend/prompt_box_text
  PPRet pp_thunk_prompt_box_text_draw(const PPArg *a)
  {
 diff -ruN a/game/frontend/prompt_box_title_draw.c b/game/frontend/prompt_box_title_draw.c
---- a/game/frontend/prompt_box_title_draw.c	2026-11-26 23:25:30
-+++ b/game/frontend/prompt_box_title_draw.c	2026-11-26 23:25:30
+--- a/game/frontend/prompt_box_title_draw.c	2026-11-26 23:51:41
++++ b/game/frontend/prompt_box_title_draw.c	2026-11-26 23:51:41
 @@ -13,7 +13,10 @@
  
  #define LOCK 0x801461D0u
@@ -6287,8 +6181,8 @@ diff -ruN a/game/frontend/prompt_box_title_draw.c b/game/frontend/prompt_box_tit
  PPRet pp_thunk_prompt_box_title_draw(const PPArg *a)
  {
 diff -ruN a/game/frontend/prompt_box_title_two_options_draw.c b/game/frontend/prompt_box_title_two_options_draw.c
---- a/game/frontend/prompt_box_title_two_options_draw.c	2026-11-26 23:25:30
-+++ b/game/frontend/prompt_box_title_two_options_draw.c	2026-11-26 23:25:30
+--- a/game/frontend/prompt_box_title_two_options_draw.c	2026-11-26 23:51:41
++++ b/game/frontend/prompt_box_title_two_options_draw.c	2026-11-26 23:51:41
 @@ -22,7 +22,10 @@
      rom_osSendMesg(LOCK, 0, 0);
  }
@@ -6325,8 +6219,8 @@ diff -ruN a/game/frontend/prompt_box_title_two_options_draw.c b/game/frontend/pr
  PPRet pp_thunk_prompt_box_title_two_options_draw(const PPArg *a)
  {
 diff -ruN a/game/frontend/prompt_box_toggle_enable.c b/game/frontend/prompt_box_toggle_enable.c
---- a/game/frontend/prompt_box_toggle_enable.c	2026-11-26 23:25:30
-+++ b/game/frontend/prompt_box_toggle_enable.c	2026-11-26 23:25:30
+--- a/game/frontend/prompt_box_toggle_enable.c	2026-11-26 23:51:41
++++ b/game/frontend/prompt_box_toggle_enable.c	2026-11-26 23:51:41
 @@ -11,7 +11,10 @@
  
  void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1);
@@ -6361,8 +6255,8 @@ diff -ruN a/game/frontend/prompt_box_toggle_enable.c b/game/frontend/prompt_box_
  PPRet pp_thunk_prompt_box_toggle_enable(const PPArg *a)
  {
 diff -ruN a/game/frontend/text_scale_get.c b/game/frontend/text_scale_get.c
---- a/game/frontend/text_scale_get.c	2026-11-26 23:25:30
-+++ b/game/frontend/text_scale_get.c	2026-11-26 23:25:30
+--- a/game/frontend/text_scale_get.c	2026-11-26 23:51:41
++++ b/game/frontend/text_scale_get.c	2026-11-26 23:51:41
 @@ -7,12 +7,29 @@
  
  f32 pp_text_scale_get(void);
@@ -6395,8 +6289,8 @@ diff -ruN a/game/frontend/text_scale_get.c b/game/frontend/text_scale_get.c
  PPRet pp_thunk_text_scale_get(const PPArg *a)
  {
 diff -ruN a/game/hud/audio_options_boxes_create_once.c b/game/hud/audio_options_boxes_create_once.c
---- a/game/hud/audio_options_boxes_create_once.c	2026-11-26 23:25:30
-+++ b/game/hud/audio_options_boxes_create_once.c	2026-11-26 23:25:30
+--- a/game/hud/audio_options_boxes_create_once.c	2026-11-26 23:51:41
++++ b/game/hud/audio_options_boxes_create_once.c	2026-11-26 23:51:41
 @@ -43,7 +43,10 @@
      }
  }
@@ -6432,8 +6326,8 @@ diff -ruN a/game/hud/audio_options_boxes_create_once.c b/game/hud/audio_options_
  PPRet pp_thunk_audio_options_boxes_create_once(const PPArg *a)
  {
 diff -ruN a/game/inflate/_tr_flush_block.c b/game/inflate/_tr_flush_block.c
---- a/game/inflate/_tr_flush_block.c	2026-11-26 23:25:30
-+++ b/game/inflate/_tr_flush_block.c	2026-11-26 23:25:30
+--- a/game/inflate/_tr_flush_block.c	2026-11-26 23:51:41
++++ b/game/inflate/_tr_flush_block.c	2026-11-26 23:51:41
 @@ -34,11 +34,14 @@
  static void pp_bi_windup(u32 s);
  static void pp_copy_block(u32 s, u32 buf, u32 len, s32 header);
@@ -6820,8 +6714,8 @@ diff -ruN a/game/inflate/_tr_flush_block.c b/game/inflate/_tr_flush_block.c
  /* zlib copy_block: byte-aligns the output and copies a block, with its
   * length header when header is set. */
 diff -ruN a/game/inflate/_tr_init.c b/game/inflate/_tr_init.c
---- a/game/inflate/_tr_init.c	2026-11-26 23:25:30
-+++ b/game/inflate/_tr_init.c	2026-11-26 23:25:30
+--- a/game/inflate/_tr_init.c	2026-11-26 23:51:41
++++ b/game/inflate/_tr_init.c	2026-11-26 23:51:41
 @@ -89,7 +89,10 @@
      }
  }
@@ -6951,8 +6845,8 @@ diff -ruN a/game/inflate/_tr_init.c b/game/inflate/_tr_init.c
 +}
 +
 diff -ruN a/game/inflate/_tr_stored_block.c b/game/inflate/_tr_stored_block.c
---- a/game/inflate/_tr_stored_block.c	2026-11-26 23:25:30
-+++ b/game/inflate/_tr_stored_block.c	2026-11-26 23:25:30
+--- a/game/inflate/_tr_stored_block.c	2026-11-26 23:51:41
++++ b/game/inflate/_tr_stored_block.c	2026-11-26 23:51:41
 @@ -17,7 +17,10 @@
  static void pp_bi_windup(u32 s);
  static void pp_copy_block(u32 s, u32 buf, u32 len, s32 header);
@@ -7024,8 +6918,8 @@ diff -ruN a/game/inflate/_tr_stored_block.c b/game/inflate/_tr_stored_block.c
  /* zlib copy_block: byte-aligns the output and copies a block, with its
   * length header when header is set. */
 diff -ruN a/game/inflate/_tr_tally.c b/game/inflate/_tr_tally.c
---- a/game/inflate/_tr_tally.c	2026-11-26 23:25:30
-+++ b/game/inflate/_tr_tally.c	2026-11-26 23:25:30
+--- a/game/inflate/_tr_tally.c	2026-11-26 23:51:41
++++ b/game/inflate/_tr_tally.c	2026-11-26 23:51:41
 @@ -16,7 +16,10 @@
  
  s32 pp__tr_tally(u32 s, u32 dist, u32 lc);
@@ -7063,8 +6957,8 @@ diff -ruN a/game/inflate/_tr_tally.c b/game/inflate/_tr_tally.c
  PPRet pp_thunk__tr_tally(const PPArg *a)
  {
 diff -ruN a/game/inflate/bi_reverse.c b/game/inflate/bi_reverse.c
---- a/game/inflate/bi_reverse.c	2026-11-26 23:25:30
-+++ b/game/inflate/bi_reverse.c	2026-11-26 23:25:30
+--- a/game/inflate/bi_reverse.c	2026-11-26 23:51:41
++++ b/game/inflate/bi_reverse.c	2026-11-26 23:51:41
 @@ -10,7 +10,10 @@
  
  u32 pp_bi_reverse(u32 code, s32 len);
@@ -7101,8 +6995,8 @@ diff -ruN a/game/inflate/bi_reverse.c b/game/inflate/bi_reverse.c
  PPRet pp_thunk_bi_reverse(const PPArg *a)
  {
 diff -ruN a/game/inflate/bi_windup.c b/game/inflate/bi_windup.c
---- a/game/inflate/bi_windup.c	2026-11-26 23:25:30
-+++ b/game/inflate/bi_windup.c	2026-11-26 23:25:30
+--- a/game/inflate/bi_windup.c	2026-11-26 23:51:41
++++ b/game/inflate/bi_windup.c	2026-11-26 23:51:41
 @@ -11,7 +11,10 @@
  
  void pp_bi_windup(u32 s);
@@ -7136,8 +7030,8 @@ diff -ruN a/game/inflate/bi_windup.c b/game/inflate/bi_windup.c
  PPRet pp_thunk_bi_windup(const PPArg *a)
  {
 diff -ruN a/game/inflate/build_tree.c b/game/inflate/build_tree.c
---- a/game/inflate/build_tree.c	2026-11-26 23:25:30
-+++ b/game/inflate/build_tree.c	2026-11-26 23:25:30
+--- a/game/inflate/build_tree.c	2026-11-26 23:51:41
++++ b/game/inflate/build_tree.c	2026-11-26 23:51:41
 @@ -20,10 +20,13 @@
  void pp_build_tree(u32 s, u32 desc);
  static u32 pp_bi_reverse(u32 code, s32 len);
@@ -7299,8 +7193,8 @@ diff -ruN a/game/inflate/build_tree.c b/game/inflate/build_tree.c
 +}
 +
 diff -ruN a/game/inflate/compress_block.c b/game/inflate/compress_block.c
---- a/game/inflate/compress_block.c	2026-11-26 23:25:30
-+++ b/game/inflate/compress_block.c	2026-11-26 23:25:30
+--- a/game/inflate/compress_block.c	2026-11-26 23:51:41
++++ b/game/inflate/compress_block.c	2026-11-26 23:51:41
 @@ -15,7 +15,10 @@
  
  void pp_compress_block(u32 s, u32 ltree, u32 dtree);
@@ -7336,8 +7230,8 @@ diff -ruN a/game/inflate/compress_block.c b/game/inflate/compress_block.c
  PPRet pp_thunk_compress_block(const PPArg *a)
  {
 diff -ruN a/game/inflate/deflate_mem.c b/game/inflate/deflate_mem.c
---- a/game/inflate/deflate_mem.c	2026-11-26 23:25:30
-+++ b/game/inflate/deflate_mem.c	2026-11-26 23:25:30
+--- a/game/inflate/deflate_mem.c	2026-11-26 23:51:41
++++ b/game/inflate/deflate_mem.c	2026-11-26 23:51:41
 @@ -51,7 +51,10 @@
      }
  }
@@ -7379,8 +7273,8 @@ diff -ruN a/game/inflate/deflate_mem.c b/game/inflate/deflate_mem.c
  PPRet pp_thunk_deflate_mem(const PPArg *a)
  {
 diff -ruN a/game/inflate/deflate_slow.c b/game/inflate/deflate_slow.c
---- a/game/inflate/deflate_slow.c	2026-11-26 23:25:30
-+++ b/game/inflate/deflate_slow.c	2026-11-26 23:25:30
+--- a/game/inflate/deflate_slow.c	2026-11-26 23:51:41
++++ b/game/inflate/deflate_slow.c	2026-11-26 23:51:41
 @@ -64,8 +64,11 @@
  static void pp_fill_window(u32 s);
  s32 pp_deflate_slow(u32 s);
@@ -7899,8 +7793,8 @@ diff -ruN a/game/inflate/deflate_slow.c b/game/inflate/deflate_slow.c
  PPRet pp_thunk_deflate_slow(const PPArg *a)
  {
 diff -ruN a/game/inflate/fill_window.c b/game/inflate/fill_window.c
---- a/game/inflate/fill_window.c	2026-11-26 23:25:30
-+++ b/game/inflate/fill_window.c	2026-11-26 23:25:30
+--- a/game/inflate/fill_window.c	2026-11-26 23:51:41
++++ b/game/inflate/fill_window.c	2026-11-26 23:51:41
 @@ -36,7 +36,10 @@
      }
  }
@@ -7934,8 +7828,8 @@ diff -ruN a/game/inflate/fill_window.c b/game/inflate/fill_window.c
  PPRet pp_thunk_fill_window(const PPArg *a)
  {
 diff -ruN a/game/inflate/flush_pending.c b/game/inflate/flush_pending.c
---- a/game/inflate/flush_pending.c	2026-11-26 23:25:30
-+++ b/game/inflate/flush_pending.c	2026-11-26 23:25:30
+--- a/game/inflate/flush_pending.c	2026-11-26 23:51:41
++++ b/game/inflate/flush_pending.c	2026-11-26 23:51:41
 @@ -13,7 +13,10 @@
  
  void pp_flush_pending(u32 strm);
@@ -7969,8 +7863,8 @@ diff -ruN a/game/inflate/flush_pending.c b/game/inflate/flush_pending.c
  PPRet pp_thunk_flush_pending(const PPArg *a)
  {
 diff -ruN a/game/inflate/gen_bitlen.c b/game/inflate/gen_bitlen.c
---- a/game/inflate/gen_bitlen.c	2026-11-26 23:25:30
-+++ b/game/inflate/gen_bitlen.c	2026-11-26 23:25:30
+--- a/game/inflate/gen_bitlen.c	2026-11-26 23:51:41
++++ b/game/inflate/gen_bitlen.c	2026-11-26 23:51:41
 @@ -15,7 +15,10 @@
  
  void pp_gen_bitlen(u32 s, u32 desc);
@@ -8005,8 +7899,8 @@ diff -ruN a/game/inflate/gen_bitlen.c b/game/inflate/gen_bitlen.c
  PPRet pp_thunk_gen_bitlen(const PPArg *a)
  {
 diff -ruN a/game/inflate/gen_codes.c b/game/inflate/gen_codes.c
---- a/game/inflate/gen_codes.c	2026-11-26 23:25:30
-+++ b/game/inflate/gen_codes.c	2026-11-26 23:25:30
+--- a/game/inflate/gen_codes.c	2026-11-26 23:51:41
++++ b/game/inflate/gen_codes.c	2026-11-26 23:51:41
 @@ -15,7 +15,10 @@
  void pp_gen_codes(u32 tree, s32 max_code, u32 bl_count);
  static u32 pp_bi_reverse(u32 code, s32 len);
@@ -8076,8 +7970,8 @@ diff -ruN a/game/inflate/gen_codes.c b/game/inflate/gen_codes.c
 +}
 +
 diff -ruN a/game/inflate/inflate_io_wait.c b/game/inflate/inflate_io_wait.c
---- a/game/inflate/inflate_io_wait.c	2026-11-26 23:25:30
-+++ b/game/inflate/inflate_io_wait.c	2026-11-26 23:25:30
+--- a/game/inflate/inflate_io_wait.c	2026-11-26 23:51:41
++++ b/game/inflate/inflate_io_wait.c	2026-11-26 23:51:41
 @@ -17,7 +17,10 @@
  
  u32 pp_inflate_io_wait(void);
@@ -8112,8 +8006,8 @@ diff -ruN a/game/inflate/inflate_io_wait.c b/game/inflate/inflate_io_wait.c
  PPRet pp_thunk_inflate_io_wait(const PPArg *a)
  {
 diff -ruN a/game/inflate/init_block.c b/game/inflate/init_block.c
---- a/game/inflate/init_block.c	2026-11-26 23:25:30
-+++ b/game/inflate/init_block.c	2026-11-26 23:25:30
+--- a/game/inflate/init_block.c	2026-11-26 23:51:41
++++ b/game/inflate/init_block.c	2026-11-26 23:51:41
 @@ -12,7 +12,10 @@
  
  void pp_init_block(u32 s);
@@ -8147,8 +8041,8 @@ diff -ruN a/game/inflate/init_block.c b/game/inflate/init_block.c
  PPRet pp_thunk_init_block(const PPArg *a)
  {
 diff -ruN a/game/inflate/longest_match.c b/game/inflate/longest_match.c
---- a/game/inflate/longest_match.c	2026-11-26 23:25:30
-+++ b/game/inflate/longest_match.c	2026-11-26 23:25:30
+--- a/game/inflate/longest_match.c	2026-11-26 23:51:41
++++ b/game/inflate/longest_match.c	2026-11-26 23:51:41
 @@ -15,7 +15,10 @@
  
  u32 pp_longest_match(u32 s, u16 cur_match);
@@ -8185,8 +8079,8 @@ diff -ruN a/game/inflate/longest_match.c b/game/inflate/longest_match.c
  PPRet pp_thunk_longest_match(const PPArg *a)
  {
 diff -ruN a/game/inflate/pqdownheap.c b/game/inflate/pqdownheap.c
---- a/game/inflate/pqdownheap.c	2026-11-26 23:25:30
-+++ b/game/inflate/pqdownheap.c	2026-11-26 23:25:30
+--- a/game/inflate/pqdownheap.c	2026-11-26 23:51:41
++++ b/game/inflate/pqdownheap.c	2026-11-26 23:51:41
 @@ -12,7 +12,10 @@
  
  void pp_pqdownheap(u32 s, u32 tree, s32 k);
@@ -8222,8 +8116,8 @@ diff -ruN a/game/inflate/pqdownheap.c b/game/inflate/pqdownheap.c
  PPRet pp_thunk_pqdownheap(const PPArg *a)
  {
 diff -ruN a/game/inflate/scan_tree.c b/game/inflate/scan_tree.c
---- a/game/inflate/scan_tree.c	2026-11-26 23:25:30
-+++ b/game/inflate/scan_tree.c	2026-11-26 23:25:30
+--- a/game/inflate/scan_tree.c	2026-11-26 23:51:41
++++ b/game/inflate/scan_tree.c	2026-11-26 23:51:41
 @@ -13,7 +13,10 @@
  
  void pp_scan_tree(u32 s, u32 tree, s32 max_code);
@@ -8259,8 +8153,8 @@ diff -ruN a/game/inflate/scan_tree.c b/game/inflate/scan_tree.c
  PPRet pp_thunk_scan_tree(const PPArg *a)
  {
 diff -ruN a/game/inflate/send_tree.c b/game/inflate/send_tree.c
---- a/game/inflate/send_tree.c	2026-11-26 23:25:30
-+++ b/game/inflate/send_tree.c	2026-11-26 23:25:30
+--- a/game/inflate/send_tree.c	2026-11-26 23:51:41
++++ b/game/inflate/send_tree.c	2026-11-26 23:51:41
 @@ -15,7 +15,10 @@
  
  void pp_send_tree(u32 s, u32 tree, s32 max_code);
@@ -8296,8 +8190,8 @@ diff -ruN a/game/inflate/send_tree.c b/game/inflate/send_tree.c
  PPRet pp_thunk_send_tree(const PPArg *a)
  {
 diff -ruN a/game/input/car_controls.c b/game/input/car_controls.c
---- a/game/input/car_controls.c	2026-11-26 23:25:30
-+++ b/game/input/car_controls.c	2026-11-26 23:25:30
+--- a/game/input/car_controls.c	2026-11-26 23:51:41
++++ b/game/input/car_controls.c	2026-11-26 23:51:41
 @@ -19,8 +19,11 @@
  void pp_car_controls(void);
  static void pp_car_manual_gear_update(u32 st, u32 in);
@@ -8361,8 +8255,8 @@ diff -ruN a/game/input/car_controls.c b/game/input/car_controls.c
  void pp_car_controls(void)
  {
 diff -ruN a/game/input/car_pedal_input.c b/game/input/car_pedal_input.c
---- a/game/input/car_pedal_input.c	2026-11-26 23:25:30
-+++ b/game/input/car_pedal_input.c	2026-11-26 23:25:30
+--- a/game/input/car_pedal_input.c	2026-11-26 23:51:41
++++ b/game/input/car_pedal_input.c	2026-11-26 23:51:41
 @@ -15,7 +15,10 @@
  
  void pp_car_pedal_input(u32 st, u32 in);
@@ -8397,8 +8291,8 @@ diff -ruN a/game/input/car_pedal_input.c b/game/input/car_pedal_input.c
  PPRet pp_thunk_car_pedal_input(const PPArg *a)
  {
 diff -ruN a/game/input/car_steer_input.c b/game/input/car_steer_input.c
---- a/game/input/car_steer_input.c	2026-11-26 23:25:30
-+++ b/game/input/car_steer_input.c	2026-11-26 23:25:30
+--- a/game/input/car_steer_input.c	2026-11-26 23:51:41
++++ b/game/input/car_steer_input.c	2026-11-26 23:51:41
 @@ -15,7 +15,10 @@
  
  void pp_car_steer_input(u32 st, u32 in);
@@ -8433,8 +8327,8 @@ diff -ruN a/game/input/car_steer_input.c b/game/input/car_steer_input.c
  PPRet pp_thunk_car_steer_input(const PPArg *a)
  {
 diff -ruN a/game/input/controller_poll.c b/game/input/controller_poll.c
---- a/game/input/controller_poll.c	2026-11-26 23:25:30
-+++ b/game/input/controller_poll.c	2026-11-26 23:25:30
+--- a/game/input/controller_poll.c	2026-11-26 23:51:41
++++ b/game/input/controller_poll.c	2026-11-26 23:51:41
 @@ -109,8 +109,11 @@
  }
  const PPPortInfo pp_info_controller_poll = { "controller_poll", 0x800C95DCu, "", 'v', 32, pp_thunk_controller_poll, 'g' };
@@ -8470,8 +8364,8 @@ diff -ruN a/game/input/controller_poll.c b/game/input/controller_poll.c
 +}
 +
 diff -ruN a/game/input/input_init.c b/game/input/input_init.c
---- a/game/input/input_init.c	2026-11-26 23:25:30
-+++ b/game/input/input_init.c	2026-11-26 23:25:30
+--- a/game/input/input_init.c	2026-11-26 23:51:41
++++ b/game/input/input_init.c	2026-11-26 23:51:41
 @@ -102,8 +102,11 @@
      }
  }
@@ -8510,8 +8404,8 @@ diff -ruN a/game/input/input_init.c b/game/input/input_init.c
  void pp_input_init(void)
  {
 diff -ruN a/game/input/pad_process.c b/game/input/pad_process.c
---- a/game/input/pad_process.c	2026-11-26 23:25:30
-+++ b/game/input/pad_process.c	2026-11-26 23:25:30
+--- a/game/input/pad_process.c	2026-11-26 23:51:41
++++ b/game/input/pad_process.c	2026-11-26 23:51:41
 @@ -106,8 +106,11 @@
      }
  }
@@ -8550,8 +8444,8 @@ diff -ruN a/game/input/pad_process.c b/game/input/pad_process.c
  static
  void pp_input_init(void)
 diff -ruN a/game/input/pad_stick_scale.c b/game/input/pad_stick_scale.c
---- a/game/input/pad_stick_scale.c	2026-11-26 23:25:30
-+++ b/game/input/pad_stick_scale.c	2026-11-26 23:25:30
+--- a/game/input/pad_stick_scale.c	2026-11-26 23:51:41
++++ b/game/input/pad_stick_scale.c	2026-11-26 23:51:41
 @@ -9,7 +9,10 @@
  
  f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);
@@ -8589,8 +8483,8 @@ diff -ruN a/game/input/pad_stick_scale.c b/game/input/pad_stick_scale.c
  PPRet pp_thunk_pad_stick_scale(const PPArg *a)
  {
 diff -ruN a/game/input/prompt_box_update.c b/game/input/prompt_box_update.c
---- a/game/input/prompt_box_update.c	2026-11-26 23:25:30
-+++ b/game/input/prompt_box_update.c	2026-11-26 23:25:30
+--- a/game/input/prompt_box_update.c	2026-11-26 23:51:41
++++ b/game/input/prompt_box_update.c	2026-11-26 23:51:41
 @@ -17,8 +17,11 @@
  static void pp_prompt_box_mark_done(s32 arg1, s32 arg2);
  void pp_prompt_box_update(s32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
@@ -8654,8 +8548,8 @@ diff -ruN a/game/input/prompt_box_update.c b/game/input/prompt_box_update.c
  void pp_prompt_box_update(s32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4)
  {
 diff -ruN a/game/libc/strcat.c b/game/libc/strcat.c
---- a/game/libc/strcat.c	2026-11-26 23:25:30
-+++ b/game/libc/strcat.c	2026-11-26 23:25:30
+--- a/game/libc/strcat.c	2026-11-26 23:51:41
++++ b/game/libc/strcat.c	2026-11-26 23:51:41
 @@ -10,8 +10,11 @@
  
  u32 pp_strcat(u32 arg0, u32 arg1);
@@ -8693,8 +8587,8 @@ diff -ruN a/game/libc/strcat.c b/game/libc/strcat.c
  PPRet pp_thunk_strcat(const PPArg *a)
  {
 diff -ruN a/game/math/atanf_poly.c b/game/math/atanf_poly.c
---- a/game/math/atanf_poly.c	2026-11-26 23:25:30
-+++ b/game/math/atanf_poly.c	2026-11-26 23:25:30
+--- a/game/math/atanf_poly.c	2026-11-26 23:51:41
++++ b/game/math/atanf_poly.c	2026-11-26 23:51:41
 @@ -12,8 +12,11 @@
  
  f32 pp_atanf_poly(f32 arg0);
@@ -8731,8 +8625,8 @@ diff -ruN a/game/math/atanf_poly.c b/game/math/atanf_poly.c
  PPRet pp_thunk_atanf_poly(const PPArg *a)
  {
 diff -ruN a/game/math/atanf_pos.c b/game/math/atanf_pos.c
---- a/game/math/atanf_pos.c	2026-11-26 23:25:30
-+++ b/game/math/atanf_pos.c	2026-11-26 23:25:30
+--- a/game/math/atanf_pos.c	2026-11-26 23:51:41
++++ b/game/math/atanf_pos.c	2026-11-26 23:51:41
 @@ -15,8 +15,11 @@
  static f32 pp_atanf_poly(f32 arg0);
  f32 pp_atanf_pos(f32 arg0);
@@ -8769,8 +8663,8 @@ diff -ruN a/game/math/atanf_pos.c b/game/math/atanf_pos.c
  /* atanf_pos @ 0x8008C680 */
  f32 pp_atanf_pos(f32 arg0)
 diff -ruN a/game/memory/frontend_res_ensure_active.c b/game/memory/frontend_res_ensure_active.c
---- a/game/memory/frontend_res_ensure_active.c	2026-11-26 23:25:30
-+++ b/game/memory/frontend_res_ensure_active.c	2026-11-26 23:25:30
+--- a/game/memory/frontend_res_ensure_active.c	2026-11-26 23:51:41
++++ b/game/memory/frontend_res_ensure_active.c	2026-11-26 23:51:41
 @@ -12,8 +12,11 @@
  static void pp_res_ensure_active(s32 id);
  void pp_frontend_res_ensure_active(void);
@@ -8805,8 +8699,8 @@ diff -ruN a/game/memory/frontend_res_ensure_active.c b/game/memory/frontend_res_
  /* frontend_res_ensure_active @ 0x800C937C */
  void pp_frontend_res_ensure_active(void)
 diff -ruN a/game/memory/game_load_overlay.c b/game/memory/game_load_overlay.c
---- a/game/memory/game_load_overlay.c	2026-11-26 23:25:30
-+++ b/game/memory/game_load_overlay.c	2026-11-26 23:25:30
+--- a/game/memory/game_load_overlay.c	2026-11-26 23:51:41
++++ b/game/memory/game_load_overlay.c	2026-11-26 23:51:41
 @@ -15,8 +15,11 @@
  
  void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom);
@@ -8848,8 +8742,8 @@ diff -ruN a/game/memory/game_load_overlay.c b/game/memory/game_load_overlay.c
  PPRet pp_thunk_game_load_overlay(const PPArg *a)
  {
 diff -ruN a/game/memory/heap_alloc.c b/game/memory/heap_alloc.c
---- a/game/memory/heap_alloc.c	2026-11-26 23:25:30
-+++ b/game/memory/heap_alloc.c	2026-11-26 23:25:30
+--- a/game/memory/heap_alloc.c	2026-11-26 23:51:41
++++ b/game/memory/heap_alloc.c	2026-11-26 23:51:41
 @@ -30,8 +30,11 @@
      }
  }
@@ -8889,8 +8783,8 @@ diff -ruN a/game/memory/heap_alloc.c b/game/memory/heap_alloc.c
  /* heap_alloc @ 0x80097470 */
  u32 pp_heap_alloc(u32 heap, u32 size)
 diff -ruN a/game/memory/heap_block_alloc.c b/game/memory/heap_block_alloc.c
---- a/game/memory/heap_block_alloc.c	2026-11-26 23:25:30
-+++ b/game/memory/heap_block_alloc.c	2026-11-26 23:25:30
+--- a/game/memory/heap_block_alloc.c	2026-11-26 23:51:41
++++ b/game/memory/heap_block_alloc.c	2026-11-26 23:51:41
 @@ -14,8 +14,11 @@
  
  u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
@@ -8930,8 +8824,8 @@ diff -ruN a/game/memory/heap_block_alloc.c b/game/memory/heap_block_alloc.c
  PPRet pp_thunk_heap_block_alloc(const PPArg *a)
  {
 diff -ruN a/game/memory/heap_block_relocate.c b/game/memory/heap_block_relocate.c
---- a/game/memory/heap_block_relocate.c	2026-11-26 23:25:30
-+++ b/game/memory/heap_block_relocate.c	2026-11-26 23:25:30
+--- a/game/memory/heap_block_relocate.c	2026-11-26 23:51:41
++++ b/game/memory/heap_block_relocate.c	2026-11-26 23:51:41
 @@ -16,8 +16,11 @@
  
  void pp_heap_block_relocate(u32 addr);
@@ -8966,8 +8860,8 @@ diff -ruN a/game/memory/heap_block_relocate.c b/game/memory/heap_block_relocate.
  PPRet pp_thunk_heap_block_relocate(const PPArg *a)
  {
 diff -ruN a/game/memory/heap_handle_alloc.c b/game/memory/heap_handle_alloc.c
---- a/game/memory/heap_handle_alloc.c	2026-11-26 23:25:30
-+++ b/game/memory/heap_handle_alloc.c	2026-11-26 23:25:30
+--- a/game/memory/heap_handle_alloc.c	2026-11-26 23:51:41
++++ b/game/memory/heap_handle_alloc.c	2026-11-26 23:51:41
 @@ -34,8 +34,11 @@
      }
  }
@@ -9007,8 +8901,8 @@ diff -ruN a/game/memory/heap_handle_alloc.c b/game/memory/heap_handle_alloc.c
  /* heap_handle_alloc @ 0x800974EC */
  u32 pp_heap_handle_alloc(u32 heap, u32 size)
 diff -ruN a/game/memory/heap_init.c b/game/memory/heap_init.c
---- a/game/memory/heap_init.c	2026-11-26 23:25:30
-+++ b/game/memory/heap_init.c	2026-11-26 23:25:30
+--- a/game/memory/heap_init.c	2026-11-26 23:51:41
++++ b/game/memory/heap_init.c	2026-11-26 23:51:41
 @@ -18,8 +18,11 @@
  static u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
  void pp_heap_init(u32 heap, u16 count, u16 a);
@@ -9077,8 +8971,8 @@ diff -ruN a/game/memory/heap_init.c b/game/memory/heap_init.c
  PPRet pp_thunk_heap_init(const PPArg *a)
  {
 diff -ruN a/game/memory/heap_system_init.c b/game/memory/heap_system_init.c
---- a/game/memory/heap_system_init.c	2026-11-26 23:25:30
-+++ b/game/memory/heap_system_init.c	2026-11-26 23:25:30
+--- a/game/memory/heap_system_init.c	2026-11-26 23:51:41
++++ b/game/memory/heap_system_init.c	2026-11-26 23:51:41
 @@ -23,10 +23,13 @@
  static void pp_heap_region_init(void);
  void pp_heap_system_init(u16 count, u16 a);
@@ -9149,8 +9043,8 @@ diff -ruN a/game/memory/heap_system_init.c b/game/memory/heap_system_init.c
  static /* heap_region_init @ 0x800E7D04 */
  void pp_heap_region_init(void)
 diff -ruN a/game/memory/menu_input_sound_play_two_way.c b/game/memory/menu_input_sound_play_two_way.c
---- a/game/memory/menu_input_sound_play_two_way.c	2026-11-26 23:25:30
-+++ b/game/memory/menu_input_sound_play_two_way.c	2026-11-26 23:25:30
+--- a/game/memory/menu_input_sound_play_two_way.c	2026-11-26 23:51:41
++++ b/game/memory/menu_input_sound_play_two_way.c	2026-11-26 23:51:41
 @@ -11,8 +11,11 @@
  
  void pp_menu_input_sound_play_two_way(s32 arg0);
@@ -9185,8 +9079,8 @@ diff -ruN a/game/memory/menu_input_sound_play_two_way.c b/game/memory/menu_input
  PPRet pp_thunk_menu_input_sound_play_two_way(const PPArg *a)
  {
 diff -ruN a/game/memory/overlay_b_load.c b/game/memory/overlay_b_load.c
---- a/game/memory/overlay_b_load.c	2026-11-26 23:25:30
-+++ b/game/memory/overlay_b_load.c	2026-11-26 23:25:30
+--- a/game/memory/overlay_b_load.c	2026-11-26 23:51:41
++++ b/game/memory/overlay_b_load.c	2026-11-26 23:51:41
 @@ -14,10 +14,13 @@
  static void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom);
  void pp_overlay_b_load(void);
@@ -9254,8 +9148,8 @@ diff -ruN a/game/memory/overlay_b_load.c b/game/memory/overlay_b_load.c
  PPRet pp_thunk_overlay_b_load(const PPArg *a)
  {
 diff -ruN a/game/memory/res_ensure_active.c b/game/memory/res_ensure_active.c
---- a/game/memory/res_ensure_active.c	2026-11-26 23:25:30
-+++ b/game/memory/res_ensure_active.c	2026-11-26 23:25:30
+--- a/game/memory/res_ensure_active.c	2026-11-26 23:51:41
++++ b/game/memory/res_ensure_active.c	2026-11-26 23:51:41
 @@ -12,8 +12,11 @@
  
  void pp_res_ensure_active(s32 id);
@@ -9290,8 +9184,8 @@ diff -ruN a/game/memory/res_ensure_active.c b/game/memory/res_ensure_active.c
  PPRet pp_thunk_res_ensure_active(const PPArg *a)
  {
 diff -ruN a/game/modes/code_string_decode.c b/game/modes/code_string_decode.c
---- a/game/modes/code_string_decode.c	2026-11-26 23:25:30
-+++ b/game/modes/code_string_decode.c	2026-11-26 23:25:30
+--- a/game/modes/code_string_decode.c	2026-11-26 23:51:41
++++ b/game/modes/code_string_decode.c	2026-11-26 23:51:41
 @@ -20,8 +20,11 @@
  static s32 pp_code_bits_checksum(void);
  static s32 pp_code_bits_write(u32 value, u32 nbits);
@@ -9363,8 +9257,8 @@ diff -ruN a/game/modes/code_string_decode.c b/game/modes/code_string_decode.c
  static /* code_bits_write @ 0x800DC1AC */
  s32 pp_code_bits_write(u32 value, u32 nbits)
 diff -ruN a/game/modes/code_string_encode.c b/game/modes/code_string_encode.c
---- a/game/modes/code_string_encode.c	2026-11-26 23:25:30
-+++ b/game/modes/code_string_encode.c	2026-11-26 23:25:30
+--- a/game/modes/code_string_encode.c	2026-11-26 23:51:41
++++ b/game/modes/code_string_encode.c	2026-11-26 23:51:41
 @@ -16,8 +16,11 @@
  static s32 pp_code_bits_checksum(void);
  void pp_code_string_encode(u32 out);
@@ -9400,44 +9294,12 @@ diff -ruN a/game/modes/code_string_encode.c b/game/modes/code_string_encode.c
  /* code_string_encode @ 0x800DC3F8 */
  void pp_code_string_encode(u32 out)
 diff -ruN a/game/modes/playgame_state_change.c b/game/modes/playgame_state_change.c
---- a/game/modes/playgame_state_change.c	2026-11-26 23:25:30
-+++ b/game/modes/playgame_state_change.c	2026-11-26 23:25:30
-@@ -34,8 +34,11 @@
- static s32 pp_text_font_set(s32 selection);
- void pp_playgame_state_change(void);
- 
-+int pp_cr_direct_enter(const PPPortInfo *p, const PPArg *args, int nargs);
-+void pp_cr_direct_leave(int pushed, const PPRet *r);
-+static void pp_game_load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, u32 loaded, u32 rom);
- static /* game_load_overlay @ 0x800A11E4 */
--void pp_game_load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, u32 loaded, u32 rom)
-+void pp_game_load_overlay__cr(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, u32 loaded, u32 rom)
- {
-     {
-         u32 reserved;
-@@ -49,17 +52,53 @@
-             }
+--- a/game/modes/playgame_state_change.c	2026-11-26 23:51:41
++++ b/game/modes/playgame_state_change.c	2026-11-26 23:51:41
+@@ -50,16 +50,34 @@
      }
  }
-+/* the recorded entry of game_load_overlay (tools/native/recorder/direct_calls.py) */
-+static void pp_game_load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, u32 loaded, u32 rom)
-+{
-+    static const PPPortInfo cr_info = { "game_load_overlay", 0x800A11E4u, "iiiiii", 'v', 0, 0, 'g' };
-+    PPArg cr_a[6];
-+    PPRet cr_r;
-+    cr_a[0].k = 'i'; cr_a[0].v.i = (u32)dst;
-+    cr_a[1].k = 'i'; cr_a[1].v.i = (u32)dst_end;
-+    cr_a[2].k = 'i'; cr_a[2].v.i = (u32)clear_start;
-+    cr_a[3].k = 'i'; cr_a[3].v.i = (u32)clear_end;
-+    cr_a[4].k = 'i'; cr_a[4].v.i = (u32)loaded;
-+    cr_a[5].k = 'i'; cr_a[5].v.i = (u32)rom;
-+    int cr_h = pp_cr_direct_enter(&cr_info, cr_a, 6);
-+    pp_game_load_overlay__cr(dst, dst_end, clear_start, clear_end, loaded, rom);
-+    memset(&cr_r, 0, sizeof cr_r);
-+    pp_cr_direct_leave(cr_h, &cr_r);
-+}
  
-+
 +int pp_cr_direct_enter(const PPPortInfo *p, const PPArg *args, int nargs);
 +void pp_cr_direct_leave(int pushed, const PPRet *r);
 +static void pp_overlay_b_load(void);
@@ -9471,7 +9333,7 @@ diff -ruN a/game/modes/playgame_state_change.c b/game/modes/playgame_state_chang
  {
      {
          if (arg0)
-@@ -91,6 +130,19 @@
+@@ -91,6 +109,19 @@
                  }
      }
  }
@@ -9492,8 +9354,8 @@ diff -ruN a/game/modes/playgame_state_change.c b/game/modes/playgame_state_chang
  static /* res_debug_hook @ 0x80096288 */
  void pp_res_debug_hook(s32 a, s32 b, s32 c)
 diff -ruN a/game/modes/state_change_preprocess.c b/game/modes/state_change_preprocess.c
---- a/game/modes/state_change_preprocess.c	2026-11-26 23:25:30
-+++ b/game/modes/state_change_preprocess.c	2026-11-26 23:25:30
+--- a/game/modes/state_change_preprocess.c	2026-11-26 23:51:41
++++ b/game/modes/state_change_preprocess.c	2026-11-26 23:51:41
 @@ -34,8 +34,11 @@
      }
  }
@@ -9528,8 +9390,8 @@ diff -ruN a/game/modes/state_change_preprocess.c b/game/modes/state_change_prepr
  /* state_change_preprocess @ 0x800CA300 */
  void pp_state_change_preprocess(void)
 diff -ruN a/game/objects/pak_note_image_release.c b/game/objects/pak_note_image_release.c
---- a/game/objects/pak_note_image_release.c	2026-11-26 23:25:30
-+++ b/game/objects/pak_note_image_release.c	2026-11-26 23:25:30
+--- a/game/objects/pak_note_image_release.c	2026-11-26 23:51:41
++++ b/game/objects/pak_note_image_release.c	2026-11-26 23:51:41
 @@ -12,8 +12,11 @@
  
  void pp_pak_note_image_release(u32 arg0);
@@ -9564,8 +9426,8 @@ diff -ruN a/game/objects/pak_note_image_release.c b/game/objects/pak_note_image_
  PPRet pp_thunk_pak_note_image_release(const PPArg *a)
  {
 diff -ruN a/game/objects/target_hit_stationary_start.c b/game/objects/target_hit_stationary_start.c
---- a/game/objects/target_hit_stationary_start.c	2026-11-26 23:25:30
-+++ b/game/objects/target_hit_stationary_start.c	2026-11-26 23:25:30
+--- a/game/objects/target_hit_stationary_start.c	2026-11-26 23:51:41
++++ b/game/objects/target_hit_stationary_start.c	2026-11-26 23:51:41
 @@ -13,8 +13,11 @@
  
  void pp_target_hit_stationary_start(u32 arg0);
@@ -9600,8 +9462,8 @@ diff -ruN a/game/objects/target_hit_stationary_start.c b/game/objects/target_hit
  PPRet pp_thunk_target_hit_stationary_start(const PPArg *a)
  {
 diff -ruN a/game/objects/target_hit_turn_start.c b/game/objects/target_hit_turn_start.c
---- a/game/objects/target_hit_turn_start.c	2026-11-26 23:25:30
-+++ b/game/objects/target_hit_turn_start.c	2026-11-26 23:25:30
+--- a/game/objects/target_hit_turn_start.c	2026-11-26 23:51:41
++++ b/game/objects/target_hit_turn_start.c	2026-11-26 23:51:41
 @@ -16,8 +16,11 @@
  
  void pp_target_hit_turn_start(u32 t);
@@ -9636,8 +9498,8 @@ diff -ruN a/game/objects/target_hit_turn_start.c b/game/objects/target_hit_turn_
  PPRet pp_thunk_target_hit_turn_start(const PPArg *a)
  {
 diff -ruN a/game/objects/target_knockdown_start.c b/game/objects/target_knockdown_start.c
---- a/game/objects/target_knockdown_start.c	2026-11-26 23:25:30
-+++ b/game/objects/target_knockdown_start.c	2026-11-26 23:25:30
+--- a/game/objects/target_knockdown_start.c	2026-11-26 23:51:41
++++ b/game/objects/target_knockdown_start.c	2026-11-26 23:51:41
 @@ -13,8 +13,11 @@
  
  void pp_target_knockdown_start(u32 arg0);
@@ -9672,8 +9534,8 @@ diff -ruN a/game/objects/target_knockdown_start.c b/game/objects/target_knockdow
  PPRet pp_thunk_target_knockdown_start(const PPArg *a)
  {
 diff -ruN a/game/objects/target_overlap_low.c b/game/objects/target_overlap_low.c
---- a/game/objects/target_overlap_low.c	2026-11-26 23:25:30
-+++ b/game/objects/target_overlap_low.c	2026-11-26 23:25:30
+--- a/game/objects/target_overlap_low.c	2026-11-26 23:51:41
++++ b/game/objects/target_overlap_low.c	2026-11-26 23:51:41
 @@ -13,8 +13,11 @@
  
  s32 pp_target_overlap_low(u32 slotp, u32 pos, u32 radiusp, u32 dist);
@@ -9713,8 +9575,8 @@ diff -ruN a/game/objects/target_overlap_low.c b/game/objects/target_overlap_low.
  PPRet pp_thunk_target_overlap_low(const PPArg *a)
  {
 diff -ruN a/game/objects/target_overlap_none.c b/game/objects/target_overlap_none.c
---- a/game/objects/target_overlap_none.c	2026-11-26 23:25:30
-+++ b/game/objects/target_overlap_none.c	2026-11-26 23:25:30
+--- a/game/objects/target_overlap_none.c	2026-11-26 23:51:41
++++ b/game/objects/target_overlap_none.c	2026-11-26 23:51:41
 @@ -9,13 +9,34 @@
  
  s32 pp_target_overlap_none(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -9752,8 +9614,8 @@ diff -ruN a/game/objects/target_overlap_none.c b/game/objects/target_overlap_non
  PPRet pp_thunk_target_overlap_none(const PPArg *a)
  {
 diff -ruN a/game/physics/car_skids_update.c b/game/physics/car_skids_update.c
---- a/game/physics/car_skids_update.c	2026-11-26 23:25:30
-+++ b/game/physics/car_skids_update.c	2026-11-26 23:25:30
+--- a/game/physics/car_skids_update.c	2026-11-26 23:51:41
++++ b/game/physics/car_skids_update.c	2026-11-26 23:51:41
 @@ -24,8 +24,11 @@
  static void pp_skid_tire_update(u32 ns, s16 slot, u32 tire, u32 color);
  void pp_car_skids_update(s32 slot);
@@ -9828,8 +9690,8 @@ diff -ruN a/game/physics/car_skids_update.c b/game/physics/car_skids_update.c
  static
  void pp_skid_tire_update(u32 ns, s16 slot, u32 tire, u32 color)
 diff -ruN a/game/physics/car_spark_bottom_update.c b/game/physics/car_spark_bottom_update.c
---- a/game/physics/car_spark_bottom_update.c	2026-11-26 23:25:30
-+++ b/game/physics/car_spark_bottom_update.c	2026-11-26 23:25:30
+--- a/game/physics/car_spark_bottom_update.c	2026-11-26 23:51:41
++++ b/game/physics/car_spark_bottom_update.c	2026-11-26 23:51:41
 @@ -64,8 +64,11 @@
      }
  }
@@ -9903,8 +9765,8 @@ diff -ruN a/game/physics/car_spark_bottom_update.c b/game/physics/car_spark_bott
  void pp_car_spark_bottom_update(u32 arg0, s16 arg1)
  {
 diff -ruN a/game/physics/car_spark_update.c b/game/physics/car_spark_update.c
---- a/game/physics/car_spark_update.c	2026-11-26 23:25:30
-+++ b/game/physics/car_spark_update.c	2026-11-26 23:25:30
+--- a/game/physics/car_spark_update.c	2026-11-26 23:51:41
++++ b/game/physics/car_spark_update.c	2026-11-26 23:51:41
 @@ -71,8 +71,11 @@
      }
  }
@@ -9977,8 +9839,8 @@ diff -ruN a/game/physics/car_spark_update.c b/game/physics/car_spark_update.c
  PPRet pp_thunk_car_spark_update(const PPArg *a)
  {
 diff -ruN a/game/physics/car_spark_update_tire0.c b/game/physics/car_spark_update_tire0.c
---- a/game/physics/car_spark_update_tire0.c	2026-11-26 23:25:30
-+++ b/game/physics/car_spark_update_tire0.c	2026-11-26 23:25:30
+--- a/game/physics/car_spark_update_tire0.c	2026-11-26 23:51:41
++++ b/game/physics/car_spark_update_tire0.c	2026-11-26 23:51:41
 @@ -64,8 +64,11 @@
      }
  }
@@ -10052,8 +9914,8 @@ diff -ruN a/game/physics/car_spark_update_tire0.c b/game/physics/car_spark_updat
  void pp_car_spark_update_tire0(u32 arg0, s16 arg1)
  {
 diff -ruN a/game/physics/car_spark_update_tire1.c b/game/physics/car_spark_update_tire1.c
---- a/game/physics/car_spark_update_tire1.c	2026-11-26 23:25:30
-+++ b/game/physics/car_spark_update_tire1.c	2026-11-26 23:25:30
+--- a/game/physics/car_spark_update_tire1.c	2026-11-26 23:51:41
++++ b/game/physics/car_spark_update_tire1.c	2026-11-26 23:51:41
 @@ -63,8 +63,11 @@
      }
  }
@@ -10127,8 +9989,8 @@ diff -ruN a/game/physics/car_spark_update_tire1.c b/game/physics/car_spark_updat
  void pp_car_spark_update_tire1(u32 arg0, s16 arg1)
  {
 diff -ruN a/game/physics/car_spark_update_tire2.c b/game/physics/car_spark_update_tire2.c
---- a/game/physics/car_spark_update_tire2.c	2026-11-26 23:25:30
-+++ b/game/physics/car_spark_update_tire2.c	2026-11-26 23:25:30
+--- a/game/physics/car_spark_update_tire2.c	2026-11-26 23:51:41
++++ b/game/physics/car_spark_update_tire2.c	2026-11-26 23:51:41
 @@ -64,8 +64,11 @@
      }
  }
@@ -10202,8 +10064,8 @@ diff -ruN a/game/physics/car_spark_update_tire2.c b/game/physics/car_spark_updat
  void pp_car_spark_update_tire2(u32 arg0, s16 arg1)
  {
 diff -ruN a/game/physics/car_spark_update_tire3.c b/game/physics/car_spark_update_tire3.c
---- a/game/physics/car_spark_update_tire3.c	2026-11-26 23:25:30
-+++ b/game/physics/car_spark_update_tire3.c	2026-11-26 23:25:30
+--- a/game/physics/car_spark_update_tire3.c	2026-11-26 23:51:41
++++ b/game/physics/car_spark_update_tire3.c	2026-11-26 23:51:41
 @@ -63,8 +63,11 @@
      }
  }
@@ -10277,8 +10139,8 @@ diff -ruN a/game/physics/car_spark_update_tire3.c b/game/physics/car_spark_updat
  void pp_car_spark_update_tire3(u32 arg0, s16 arg1)
  {
 diff -ruN a/game/physics/car_wheel_fx_spawn.c b/game/physics/car_wheel_fx_spawn.c
---- a/game/physics/car_wheel_fx_spawn.c	2026-11-26 23:25:30
-+++ b/game/physics/car_wheel_fx_spawn.c	2026-11-26 23:25:30
+--- a/game/physics/car_wheel_fx_spawn.c	2026-11-26 23:51:41
++++ b/game/physics/car_wheel_fx_spawn.c	2026-11-26 23:51:41
 @@ -30,7 +30,10 @@
  }
  
@@ -10313,8 +10175,8 @@ diff -ruN a/game/physics/car_wheel_fx_spawn.c b/game/physics/car_wheel_fx_spawn.
  PPRet pp_thunk_car_wheel_fx_spawn(const PPArg *a)
  {
 diff -ruN a/game/physics/controls.c b/game/physics/controls.c
---- a/game/physics/controls.c	2026-11-26 23:25:30
-+++ b/game/physics/controls.c	2026-11-26 23:25:30
+--- a/game/physics/controls.c	2026-11-26 23:51:41
++++ b/game/physics/controls.c	2026-11-26 23:51:41
 @@ -21,7 +21,10 @@
  void pp_controls(u32 m);
  
@@ -10348,8 +10210,8 @@ diff -ruN a/game/physics/controls.c b/game/physics/controls.c
  PPRet pp_thunk_controls(const PPArg *a)
  {
 diff -ruN a/game/physics/gate_path_lengths_compute.c b/game/physics/gate_path_lengths_compute.c
---- a/game/physics/gate_path_lengths_compute.c	2026-11-26 23:25:30
-+++ b/game/physics/gate_path_lengths_compute.c	2026-11-26 23:25:30
+--- a/game/physics/gate_path_lengths_compute.c	2026-11-26 23:51:41
++++ b/game/physics/gate_path_lengths_compute.c	2026-11-26 23:51:41
 @@ -19,7 +19,10 @@
  
  void pp_gate_path_lengths_compute(void);
@@ -10382,8 +10244,8 @@ diff -ruN a/game/physics/gate_path_lengths_compute.c b/game/physics/gate_path_le
  PPRet pp_thunk_gate_path_lengths_compute(const PPArg *a)
  {
 diff -ruN a/game/physics/movcoll_translate.c b/game/physics/movcoll_translate.c
---- a/game/physics/movcoll_translate.c	2026-11-26 23:25:30
-+++ b/game/physics/movcoll_translate.c	2026-11-26 23:25:30
+--- a/game/physics/movcoll_translate.c	2026-11-26 23:51:41
++++ b/game/physics/movcoll_translate.c	2026-11-26 23:51:41
 @@ -14,7 +14,10 @@
  
  void pp_movcoll_translate(s32 id, u32 off);
@@ -10418,8 +10280,8 @@ diff -ruN a/game/physics/movcoll_translate.c b/game/physics/movcoll_translate.c
  PPRet pp_thunk_movcoll_translate(const PPArg *a)
  {
 diff -ruN a/game/physics/road_graph_link_build.c b/game/physics/road_graph_link_build.c
---- a/game/physics/road_graph_link_build.c	2026-11-26 23:25:30
-+++ b/game/physics/road_graph_link_build.c	2026-11-26 23:25:30
+--- a/game/physics/road_graph_link_build.c	2026-11-26 23:51:41
++++ b/game/physics/road_graph_link_build.c	2026-11-26 23:51:41
 @@ -22,8 +22,11 @@
  void pp_road_graph_link_build(void);
  static s32 pp_road_node_section_find(s32 node, s32 pos, u32 out, s32 depth);
@@ -10524,8 +10386,8 @@ diff -ruN a/game/physics/road_graph_link_build.c b/game/physics/road_graph_link_
 +}
 +
 diff -ruN a/game/physics/road_node_section_find.c b/game/physics/road_node_section_find.c
---- a/game/physics/road_node_section_find.c	2026-11-26 23:25:30
-+++ b/game/physics/road_node_section_find.c	2026-11-26 23:25:30
+--- a/game/physics/road_node_section_find.c	2026-11-26 23:51:41
++++ b/game/physics/road_node_section_find.c	2026-11-26 23:51:41
 @@ -18,8 +18,11 @@
  static s32 pp_road_node_walk_check(s32 node, s32 depth);
  s32 pp_road_node_section_find(s32 node, s32 pos, u32 out, s32 depth);
@@ -10594,8 +10456,8 @@ diff -ruN a/game/physics/road_node_section_find.c b/game/physics/road_node_secti
  PPRet pp_thunk_road_node_section_find(const PPArg *a)
  {
 diff -ruN a/game/physics/scene_node_create_for_views.c b/game/physics/scene_node_create_for_views.c
---- a/game/physics/scene_node_create_for_views.c	2026-11-26 23:25:30
-+++ b/game/physics/scene_node_create_for_views.c	2026-11-26 23:25:30
+--- a/game/physics/scene_node_create_for_views.c	2026-11-26 23:51:41
++++ b/game/physics/scene_node_create_for_views.c	2026-11-26 23:51:41
 @@ -16,7 +16,10 @@
  s32 pp_scene_node_create_for_views(s32 arg0, s32 arg1, s16 arg2, s32 arg3, s32 arg4);
  
@@ -10635,8 +10497,8 @@ diff -ruN a/game/physics/scene_node_create_for_views.c b/game/physics/scene_node
  PPRet pp_thunk_scene_node_create_for_views(const PPArg *a)
  {
 diff -ruN a/game/physics/skid_quad_init.c b/game/physics/skid_quad_init.c
---- a/game/physics/skid_quad_init.c	2026-11-26 23:25:30
-+++ b/game/physics/skid_quad_init.c	2026-11-26 23:25:30
+--- a/game/physics/skid_quad_init.c	2026-11-26 23:51:41
++++ b/game/physics/skid_quad_init.c	2026-11-26 23:51:41
 @@ -17,8 +17,11 @@
  
  void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color);
@@ -10674,8 +10536,8 @@ diff -ruN a/game/physics/skid_quad_init.c b/game/physics/skid_quad_init.c
  PPRet pp_thunk_skid_quad_init(const PPArg *a)
  {
 diff -ruN a/game/physics/skid_segment_update.c b/game/physics/skid_segment_update.c
---- a/game/physics/skid_segment_update.c	2026-11-26 23:25:30
-+++ b/game/physics/skid_segment_update.c	2026-11-26 23:25:30
+--- a/game/physics/skid_segment_update.c	2026-11-26 23:51:41
++++ b/game/physics/skid_segment_update.c	2026-11-26 23:51:41
 @@ -20,8 +20,11 @@
  static u32 pp_skid_mark_alloc(u32 color);
  void pp_skid_segment_update(u32 ns, s16 slot, u32 tire, u32 color);
@@ -10750,8 +10612,8 @@ diff -ruN a/game/physics/skid_segment_update.c b/game/physics/skid_segment_updat
  PPRet pp_thunk_skid_segment_update(const PPArg *a)
  {
 diff -ruN a/game/physics/sym.c b/game/physics/sym.c
---- a/game/physics/sym.c	2026-11-26 23:25:30
-+++ b/game/physics/sym.c	2026-11-26 23:25:30
+--- a/game/physics/sym.c	2026-11-26 23:51:41
++++ b/game/physics/sym.c	2026-11-26 23:51:41
 @@ -24,8 +24,11 @@
  static void pp_controls(u32 m);
  void pp_sym(u32 m);
@@ -10786,8 +10648,8 @@ diff -ruN a/game/physics/sym.c b/game/physics/sym.c
  /* sym @ 0x800E3724 */
  void pp_sym(u32 m)
 diff -ruN a/game/physics/venue_object_node_activate.c b/game/physics/venue_object_node_activate.c
---- a/game/physics/venue_object_node_activate.c	2026-11-26 23:25:30
-+++ b/game/physics/venue_object_node_activate.c	2026-11-26 23:25:30
+--- a/game/physics/venue_object_node_activate.c	2026-11-26 23:51:41
++++ b/game/physics/venue_object_node_activate.c	2026-11-26 23:51:41
 @@ -23,7 +23,10 @@
  static void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category);
  
@@ -10821,8 +10683,8 @@ diff -ruN a/game/physics/venue_object_node_activate.c b/game/physics/venue_objec
  PPRet pp_thunk_venue_object_node_activate(const PPArg *a)
  {
 diff -ruN a/game/physics/venue_object_spawn_node.c b/game/physics/venue_object_spawn_node.c
---- a/game/physics/venue_object_spawn_node.c	2026-11-26 23:25:30
-+++ b/game/physics/venue_object_spawn_node.c	2026-11-26 23:25:30
+--- a/game/physics/venue_object_spawn_node.c	2026-11-26 23:51:41
++++ b/game/physics/venue_object_spawn_node.c	2026-11-26 23:51:41
 @@ -36,6 +36,9 @@
  s32 pp_venue_object_spawn_node(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s32 place, s32 other);
  static u32 pp_scene_node_flags_get(s16 id);
@@ -10863,8 +10725,8 @@ diff -ruN a/game/physics/venue_object_spawn_node.c b/game/physics/venue_object_s
  static /* sound_node_state_assign @ 0x800AB7D0 */
  void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
 diff -ruN a/game/race/branch.c b/game/race/branch.c
---- a/game/race/branch.c	2026-11-26 23:25:30
-+++ b/game/race/branch.c	2026-11-26 23:25:30
+--- a/game/race/branch.c	2026-11-26 23:51:41
++++ b/game/race/branch.c	2026-11-26 23:51:41
 @@ -30,7 +30,10 @@
      return pp_ld_s16(G_CPH + (u32)(LD(cp_hdr.loop_checkpoint) * 0x50) + 0x2E);
  }
@@ -10905,8 +10767,8 @@ diff -ruN a/game/race/branch.c b/game/race/branch.c
  s32 race_branch_remap(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed)
  {
 diff -ruN a/game/race/circuit_code_apply.c b/game/race/circuit_code_apply.c
---- a/game/race/circuit_code_apply.c	2026-11-26 23:25:30
-+++ b/game/race/circuit_code_apply.c	2026-11-26 23:25:30
+--- a/game/race/circuit_code_apply.c	2026-11-26 23:51:41
++++ b/game/race/circuit_code_apply.c	2026-11-26 23:51:41
 @@ -19,7 +19,10 @@
  
  s32 pp_circuit_code_apply(u32 code);
@@ -10942,8 +10804,8 @@ diff -ruN a/game/race/circuit_code_apply.c b/game/race/circuit_code_apply.c
  PPRet pp_thunk_circuit_code_apply(const PPArg *a)
  {
 diff -ruN a/game/race/race.c b/game/race/race.c
---- a/game/race/race.c	2026-11-26 23:25:30
-+++ b/game/race/race.c	2026-11-26 23:25:30
+--- a/game/race/race.c	2026-11-26 23:51:41
++++ b/game/race/race.c	2026-11-26 23:51:41
 @@ -100,6 +100,9 @@
      return sqrtf(s);
  }
@@ -11113,8 +10975,8 @@ diff -ruN a/game/race/race.c b/game/race/race.c
  /* ===========================================================================
   * Race start / clock
 diff -ruN a/game/render/car_anim_slot_init.c b/game/render/car_anim_slot_init.c
---- a/game/render/car_anim_slot_init.c	2026-11-26 23:25:30
-+++ b/game/render/car_anim_slot_init.c	2026-11-26 23:25:30
+--- a/game/render/car_anim_slot_init.c	2026-11-26 23:51:41
++++ b/game/render/car_anim_slot_init.c	2026-11-26 23:51:41
 @@ -18,8 +18,11 @@
  void pp_car_anim_slot_init(s16 slot, s16 idx);
  static s32 pp_scene_node_matrix_get(s16 arg0);
@@ -11150,8 +11012,8 @@ diff -ruN a/game/render/car_anim_slot_init.c b/game/render/car_anim_slot_init.c
  PPRet pp_thunk_car_anim_slot_init(const PPArg *a)
  {
 diff -ruN a/game/render/car_trail_slot_init.c b/game/render/car_trail_slot_init.c
---- a/game/render/car_trail_slot_init.c	2026-11-26 23:25:30
-+++ b/game/render/car_trail_slot_init.c	2026-11-26 23:25:30
+--- a/game/render/car_trail_slot_init.c	2026-11-26 23:51:41
++++ b/game/render/car_trail_slot_init.c	2026-11-26 23:51:41
 @@ -16,8 +16,11 @@
  
  void pp_car_trail_slot_init(s16 slot, s16 idx);
@@ -11187,8 +11049,8 @@ diff -ruN a/game/render/car_trail_slot_init.c b/game/render/car_trail_slot_init.
  PPRet pp_thunk_car_trail_slot_init(const PPArg *a)
  {
 diff -ruN a/game/render/display_enable.c b/game/render/display_enable.c
---- a/game/render/display_enable.c	2026-11-26 23:25:30
-+++ b/game/render/display_enable.c	2026-11-26 23:25:30
+--- a/game/render/display_enable.c	2026-11-26 23:51:41
++++ b/game/render/display_enable.c	2026-11-26 23:51:41
 @@ -15,8 +15,11 @@
  
  void pp_display_enable(s32 on);
@@ -11223,8 +11085,8 @@ diff -ruN a/game/render/display_enable.c b/game/render/display_enable.c
  PPRet pp_thunk_display_enable(const PPArg *a)
  {
 diff -ruN a/game/render/gfx_fill_screen.c b/game/render/gfx_fill_screen.c
---- a/game/render/gfx_fill_screen.c	2026-11-26 23:25:30
-+++ b/game/render/gfx_fill_screen.c	2026-11-26 23:25:30
+--- a/game/render/gfx_fill_screen.c	2026-11-26 23:51:41
++++ b/game/render/gfx_fill_screen.c	2026-11-26 23:51:41
 @@ -13,7 +13,10 @@
  
  void pp_gfx_fill_screen(u16 color);
@@ -11258,8 +11120,8 @@ diff -ruN a/game/render/gfx_fill_screen.c b/game/render/gfx_fill_screen.c
  PPRet pp_thunk_gfx_fill_screen(const PPArg *a)
  {
 diff -ruN a/game/render/record_set_flag_8000.c b/game/render/record_set_flag_8000.c
---- a/game/render/record_set_flag_8000.c	2026-11-26 23:25:30
-+++ b/game/render/record_set_flag_8000.c	2026-11-26 23:25:30
+--- a/game/render/record_set_flag_8000.c	2026-11-26 23:51:41
++++ b/game/render/record_set_flag_8000.c	2026-11-26 23:51:41
 @@ -10,12 +10,28 @@
  
  void pp_record_set_flag_8000(u32 arg0);
@@ -11291,8 +11153,8 @@ diff -ruN a/game/render/record_set_flag_8000.c b/game/render/record_set_flag_800
  PPRet pp_thunk_record_set_flag_8000(const PPArg *a)
  {
 diff -ruN a/game/render/render_display_list.c b/game/render/render_display_list.c
---- a/game/render/render_display_list.c	2026-11-26 23:25:30
-+++ b/game/render/render_display_list.c	2026-11-26 23:25:30
+--- a/game/render/render_display_list.c	2026-11-26 23:51:41
++++ b/game/render/render_display_list.c	2026-11-26 23:51:41
 @@ -24,10 +24,13 @@
  static void pp_tex_tlut_load(u32 gfxp, u32 tex);
  void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes);
@@ -11330,8 +11192,8 @@ diff -ruN a/game/render/render_display_list.c b/game/render/render_display_list.
  void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
  {
 diff -ruN a/game/render/rgba5551_lerp.c b/game/render/rgba5551_lerp.c
---- a/game/render/rgba5551_lerp.c	2026-11-26 23:25:30
-+++ b/game/render/rgba5551_lerp.c	2026-11-26 23:25:30
+--- a/game/render/rgba5551_lerp.c	2026-11-26 23:51:41
++++ b/game/render/rgba5551_lerp.c	2026-11-26 23:51:41
 @@ -13,7 +13,10 @@
  
  u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right);
@@ -11369,8 +11231,8 @@ diff -ruN a/game/render/rgba5551_lerp.c b/game/render/rgba5551_lerp.c
  PPRet pp_thunk_rgba5551_lerp(const PPArg *a)
  {
 diff -ruN a/game/render/scene_find_by_name.c b/game/render/scene_find_by_name.c
---- a/game/render/scene_find_by_name.c	2026-11-26 23:25:30
-+++ b/game/render/scene_find_by_name.c	2026-11-26 23:25:30
+--- a/game/render/scene_find_by_name.c	2026-11-26 23:51:41
++++ b/game/render/scene_find_by_name.c	2026-11-26 23:51:41
 @@ -15,7 +15,10 @@
  
  s16 pp_scene_find_by_name(u32 a);
@@ -11406,8 +11268,8 @@ diff -ruN a/game/render/scene_find_by_name.c b/game/render/scene_find_by_name.c
  PPRet pp_thunk_scene_find_by_name(const PPArg *a)
  {
 diff -ruN a/game/render/scene_node_color2_set.c b/game/render/scene_node_color2_set.c
---- a/game/render/scene_node_color2_set.c	2026-11-26 23:25:30
-+++ b/game/render/scene_node_color2_set.c	2026-11-26 23:25:30
+--- a/game/render/scene_node_color2_set.c	2026-11-26 23:51:41
++++ b/game/render/scene_node_color2_set.c	2026-11-26 23:51:41
 @@ -10,12 +10,29 @@
  
  void pp_scene_node_color2_set(s16 arg0, u32 arg1);
@@ -11440,8 +11302,8 @@ diff -ruN a/game/render/scene_node_color2_set.c b/game/render/scene_node_color2_
  PPRet pp_thunk_scene_node_color2_set(const PPArg *a)
  {
 diff -ruN a/game/render/scene_node_fields_1a_1c_set.c b/game/render/scene_node_fields_1a_1c_set.c
---- a/game/render/scene_node_fields_1a_1c_set.c	2026-11-26 23:25:30
-+++ b/game/render/scene_node_fields_1a_1c_set.c	2026-11-26 23:25:30
+--- a/game/render/scene_node_fields_1a_1c_set.c	2026-11-26 23:51:41
++++ b/game/render/scene_node_fields_1a_1c_set.c	2026-11-26 23:51:41
 @@ -10,7 +10,10 @@
  
  void pp_scene_node_fields_1a_1c_set(s32 index, s32 halfword, u32 word);
@@ -11477,8 +11339,8 @@ diff -ruN a/game/render/scene_node_fields_1a_1c_set.c b/game/render/scene_node_f
  PPRet pp_thunk_scene_node_fields_1a_1c_set(const PPArg *a)
  {
 diff -ruN a/game/render/scene_node_orient_place.c b/game/render/scene_node_orient_place.c
---- a/game/render/scene_node_orient_place.c	2026-11-26 23:25:30
-+++ b/game/render/scene_node_orient_place.c	2026-11-26 23:25:30
+--- a/game/render/scene_node_orient_place.c	2026-11-26 23:51:41
++++ b/game/render/scene_node_orient_place.c	2026-11-26 23:51:41
 @@ -24,7 +24,10 @@
      }
  }
@@ -11518,8 +11380,8 @@ diff -ruN a/game/render/scene_node_orient_place.c b/game/render/scene_node_orien
  PPRet pp_thunk_scene_node_orient_place(const PPArg *a)
  {
 diff -ruN a/game/render/scene_node_reparent.c b/game/render/scene_node_reparent.c
---- a/game/render/scene_node_reparent.c	2026-11-26 23:25:30
-+++ b/game/render/scene_node_reparent.c	2026-11-26 23:25:30
+--- a/game/render/scene_node_reparent.c	2026-11-26 23:51:41
++++ b/game/render/scene_node_reparent.c	2026-11-26 23:51:41
 @@ -18,7 +18,10 @@
  
  void pp_scene_node_reparent(s16 arg0, s16 arg1);
@@ -11554,8 +11416,8 @@ diff -ruN a/game/render/scene_node_reparent.c b/game/render/scene_node_reparent.
  PPRet pp_thunk_scene_node_reparent(const PPArg *a)
  {
 diff -ruN a/game/render/scene_walk.c b/game/render/scene_walk.c
---- a/game/render/scene_walk.c	2026-11-26 23:25:30
-+++ b/game/render/scene_walk.c	2026-11-26 23:25:30
+--- a/game/render/scene_walk.c	2026-11-26 23:51:41
++++ b/game/render/scene_walk.c	2026-11-26 23:51:41
 @@ -42,9 +42,12 @@
  static s32 pp_scene_node_model_draw(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 view, u32 pal);
  s32 pp_scene_walk(u32 gp, u32 parent, u32 node, s32 view, s32 count, s32 more_in, s32 flags6, u32 pal);
@@ -11635,8 +11497,8 @@ diff -ruN a/game/render/scene_walk.c b/game/render/scene_walk.c
  s32 pp_scene_walk(u32 gp, u32 parent, u32 node, s32 view, s32 count, s32 more_in, s32 flags6, u32 pal)
  {
 diff -ruN a/game/render/tex_tlut_load.c b/game/render/tex_tlut_load.c
---- a/game/render/tex_tlut_load.c	2026-11-26 23:25:30
-+++ b/game/render/tex_tlut_load.c	2026-11-26 23:25:30
+--- a/game/render/tex_tlut_load.c	2026-11-26 23:51:41
++++ b/game/render/tex_tlut_load.c	2026-11-26 23:51:41
 @@ -16,7 +16,10 @@
  
  void pp_tex_tlut_load(u32 gfxp, u32 tex);
@@ -11671,8 +11533,8 @@ diff -ruN a/game/render/tex_tlut_load.c b/game/render/tex_tlut_load.c
  PPRet pp_thunk_tex_tlut_load(const PPArg *a)
  {
 diff -ruN a/game/runtime/pp_registry.c b/game/runtime/pp_registry.c
---- a/game/runtime/pp_registry.c	2026-11-26 23:25:30
-+++ b/game/runtime/pp_registry.c	2026-11-26 23:25:30
+--- a/game/runtime/pp_registry.c	2026-11-26 23:51:41
++++ b/game/runtime/pp_registry.c	2026-11-26 23:51:41
 @@ -770,4 +770,32 @@
          pp_cr_leave(1, &z);
      }
@@ -11707,8 +11569,8 @@ diff -ruN a/game/runtime/pp_registry.c b/game/runtime/pp_registry.c
 +}
  #endif
 diff -ruN a/game/runtime/shims/gen/memchr.c b/game/runtime/shims/gen/memchr.c
---- a/game/runtime/shims/gen/memchr.c	2026-11-26 23:25:30
-+++ b/game/runtime/shims/gen/memchr.c	2026-11-26 23:25:30
+--- a/game/runtime/shims/gen/memchr.c	2026-11-26 23:51:41
++++ b/game/runtime/shims/gen/memchr.c	2026-11-26 23:51:41
 @@ -9,8 +9,11 @@
  
  u32 pp_memchr(u32 src, u32 c, s32 count);
@@ -11747,8 +11609,8 @@ diff -ruN a/game/runtime/shims/gen/memchr.c b/game/runtime/shims/gen/memchr.c
  PPRet pp_thunk_memchr(const PPArg *a)
  {
 diff -ruN a/game/runtime/shims/gen/memcpy.c b/game/runtime/shims/gen/memcpy.c
---- a/game/runtime/shims/gen/memcpy.c	2026-11-26 23:25:30
-+++ b/game/runtime/shims/gen/memcpy.c	2026-11-26 23:25:30
+--- a/game/runtime/shims/gen/memcpy.c	2026-11-26 23:51:41
++++ b/game/runtime/shims/gen/memcpy.c	2026-11-26 23:51:41
 @@ -9,8 +9,11 @@
  
  u32 pp_memcpy(u32 s1, u32 s2, u32 n);
@@ -11787,8 +11649,8 @@ diff -ruN a/game/runtime/shims/gen/memcpy.c b/game/runtime/shims/gen/memcpy.c
  PPRet pp_thunk_memcpy(const PPArg *a)
  {
 diff -ruN a/game/runtime/shims/gen/memset.c b/game/runtime/shims/gen/memset.c
---- a/game/runtime/shims/gen/memset.c	2026-11-26 23:25:30
-+++ b/game/runtime/shims/gen/memset.c	2026-11-26 23:25:30
+--- a/game/runtime/shims/gen/memset.c	2026-11-26 23:51:41
++++ b/game/runtime/shims/gen/memset.c	2026-11-26 23:51:41
 @@ -9,8 +9,11 @@
  
  u32 pp_memset(u32 dest, s32 c, u32 n);
@@ -11827,8 +11689,8 @@ diff -ruN a/game/runtime/shims/gen/memset.c b/game/runtime/shims/gen/memset.c
  PPRet pp_thunk_memset(const PPArg *a)
  {
 diff -ruN a/game/runtime/shims/gen/osScAddClient.c b/game/runtime/shims/gen/osScAddClient.c
---- a/game/runtime/shims/gen/osScAddClient.c	2026-11-26 23:25:30
-+++ b/game/runtime/shims/gen/osScAddClient.c	2026-11-26 23:25:30
+--- a/game/runtime/shims/gen/osScAddClient.c	2026-11-26 23:51:41
++++ b/game/runtime/shims/gen/osScAddClient.c	2026-11-26 23:51:41
 @@ -12,8 +12,11 @@
  
  void pp_osScAddClient(u32 scheduler, u32 client, u32 queue);
@@ -11865,8 +11727,8 @@ diff -ruN a/game/runtime/shims/gen/osScAddClient.c b/game/runtime/shims/gen/osSc
  PPRet pp_thunk_osScAddClient(const PPArg *a)
  {
 diff -ruN a/game/runtime/shims/gen/strlen.c b/game/runtime/shims/gen/strlen.c
---- a/game/runtime/shims/gen/strlen.c	2026-11-26 23:25:30
-+++ b/game/runtime/shims/gen/strlen.c	2026-11-26 23:25:30
+--- a/game/runtime/shims/gen/strlen.c	2026-11-26 23:51:41
++++ b/game/runtime/shims/gen/strlen.c	2026-11-26 23:51:41
 @@ -9,8 +9,11 @@
  
  u32 pp_strlen(u32 str);
@@ -11903,8 +11765,8 @@ diff -ruN a/game/runtime/shims/gen/strlen.c b/game/runtime/shims/gen/strlen.c
  PPRet pp_thunk_strlen(const PPArg *a)
  {
 diff -ruN a/game/runtime/shims/gen/update_viewport.c b/game/runtime/shims/gen/update_viewport.c
---- a/game/runtime/shims/gen/update_viewport.c	2026-11-26 23:25:30
-+++ b/game/runtime/shims/gen/update_viewport.c	2026-11-26 23:25:30
+--- a/game/runtime/shims/gen/update_viewport.c	2026-11-26 23:51:41
++++ b/game/runtime/shims/gen/update_viewport.c	2026-11-26 23:51:41
 @@ -81,8 +81,11 @@
      }
  }
@@ -11940,8 +11802,8 @@ diff -ruN a/game/runtime/shims/gen/update_viewport.c b/game/runtime/shims/gen/up
  PPRet pp_thunk_update_viewport(const PPArg *a)
  {
 diff -ruN a/game/save/circuit_stats_add.c b/game/save/circuit_stats_add.c
---- a/game/save/circuit_stats_add.c	2026-11-26 23:25:30
-+++ b/game/save/circuit_stats_add.c	2026-11-26 23:25:30
+--- a/game/save/circuit_stats_add.c	2026-11-26 23:51:41
++++ b/game/save/circuit_stats_add.c	2026-11-26 23:51:41
 @@ -22,7 +22,10 @@
  
  void pp_circuit_stats_add(void);
@@ -11974,8 +11836,8 @@ diff -ruN a/game/save/circuit_stats_add.c b/game/save/circuit_stats_add.c
  PPRet pp_thunk_circuit_stats_add(const PPArg *a)
  {
 diff -ruN a/game/save/code_bits_checksum.c b/game/save/code_bits_checksum.c
---- a/game/save/code_bits_checksum.c	2026-11-26 23:25:30
-+++ b/game/save/code_bits_checksum.c	2026-11-26 23:25:30
+--- a/game/save/code_bits_checksum.c	2026-11-26 23:51:41
++++ b/game/save/code_bits_checksum.c	2026-11-26 23:51:41
 @@ -14,7 +14,10 @@
  
  s32 pp_code_bits_checksum(void);
@@ -12010,8 +11872,8 @@ diff -ruN a/game/save/code_bits_checksum.c b/game/save/code_bits_checksum.c
  PPRet pp_thunk_code_bits_checksum(const PPArg *a)
  {
 diff -ruN a/game/save/code_bits_read.c b/game/save/code_bits_read.c
---- a/game/save/code_bits_read.c	2026-11-26 23:25:30
-+++ b/game/save/code_bits_read.c	2026-11-26 23:25:30
+--- a/game/save/code_bits_read.c	2026-11-26 23:51:41
++++ b/game/save/code_bits_read.c	2026-11-26 23:51:41
 @@ -14,7 +14,10 @@
  
  s32 pp_code_bits_read(u32 arg0, u32 arg1);
@@ -12048,8 +11910,8 @@ diff -ruN a/game/save/code_bits_read.c b/game/save/code_bits_read.c
  PPRet pp_thunk_code_bits_read(const PPArg *a)
  {
 diff -ruN a/game/save/ghost_entries_drop.c b/game/save/ghost_entries_drop.c
---- a/game/save/ghost_entries_drop.c	2026-11-26 23:25:30
-+++ b/game/save/ghost_entries_drop.c	2026-11-26 23:25:30
+--- a/game/save/ghost_entries_drop.c	2026-11-26 23:51:41
++++ b/game/save/ghost_entries_drop.c	2026-11-26 23:51:41
 @@ -16,7 +16,10 @@
  
  void pp_ghost_entries_drop(u32 identifier);
@@ -12083,8 +11945,8 @@ diff -ruN a/game/save/ghost_entries_drop.c b/game/save/ghost_entries_drop.c
  PPRet pp_thunk_ghost_entries_drop(const PPArg *a)
  {
 diff -ruN a/game/save/ghost_load_inflate.c b/game/save/ghost_load_inflate.c
---- a/game/save/ghost_load_inflate.c	2026-11-26 23:25:30
-+++ b/game/save/ghost_load_inflate.c	2026-11-26 23:25:30
+--- a/game/save/ghost_load_inflate.c	2026-11-26 23:51:41
++++ b/game/save/ghost_load_inflate.c	2026-11-26 23:51:41
 @@ -18,7 +18,10 @@
  
  void pp_ghost_load_inflate(u32 h);
@@ -12118,8 +11980,8 @@ diff -ruN a/game/save/ghost_load_inflate.c b/game/save/ghost_load_inflate.c
  PPRet pp_thunk_ghost_load_inflate(const PPArg *a)
  {
 diff -ruN a/game/save/ghost_record_insert.c b/game/save/ghost_record_insert.c
---- a/game/save/ghost_record_insert.c	2026-11-26 23:25:30
-+++ b/game/save/ghost_record_insert.c	2026-11-26 23:25:30
+--- a/game/save/ghost_record_insert.c	2026-11-26 23:51:41
++++ b/game/save/ghost_record_insert.c	2026-11-26 23:51:41
 @@ -24,7 +24,10 @@
  void pp_ghost_record_insert(u32 entry, u32 payload);
  static void pp_release_handle(u32 address);
@@ -12154,8 +12016,8 @@ diff -ruN a/game/save/ghost_record_insert.c b/game/save/ghost_record_insert.c
  PPRet pp_thunk_ghost_record_insert(const PPArg *a)
  {
 diff -ruN a/game/save/ghost_record_match.c b/game/save/ghost_record_match.c
---- a/game/save/ghost_record_match.c	2026-11-26 23:25:30
-+++ b/game/save/ghost_record_match.c	2026-11-26 23:25:30
+--- a/game/save/ghost_record_match.c	2026-11-26 23:51:41
++++ b/game/save/ghost_record_match.c	2026-11-26 23:51:41
 @@ -21,7 +21,10 @@
  
  void pp_ghost_record_match(s32 idx);
@@ -12189,8 +12051,8 @@ diff -ruN a/game/save/ghost_record_match.c b/game/save/ghost_record_match.c
  PPRet pp_thunk_ghost_record_match(const PPArg *a)
  {
 diff -ruN a/game/save/ghost_ref_replace.c b/game/save/ghost_ref_replace.c
---- a/game/save/ghost_ref_replace.c	2026-11-26 23:25:30
-+++ b/game/save/ghost_ref_replace.c	2026-11-26 23:25:30
+--- a/game/save/ghost_ref_replace.c	2026-11-26 23:51:41
++++ b/game/save/ghost_ref_replace.c	2026-11-26 23:51:41
 @@ -13,7 +13,10 @@
  
  void pp_ghost_ref_replace(s32 arg0, s32 arg1);
@@ -12225,8 +12087,8 @@ diff -ruN a/game/save/ghost_ref_replace.c b/game/save/ghost_ref_replace.c
  PPRet pp_thunk_ghost_ref_replace(const PPArg *a)
  {
 diff -ruN a/game/save/ghost_save_update.c b/game/save/ghost_save_update.c
---- a/game/save/ghost_save_update.c	2026-11-26 23:25:30
-+++ b/game/save/ghost_save_update.c	2026-11-26 23:25:30
+--- a/game/save/ghost_save_update.c	2026-11-26 23:51:41
++++ b/game/save/ghost_save_update.c	2026-11-26 23:51:41
 @@ -19,7 +19,10 @@
  
  void pp_ghost_save_update(void);
@@ -12259,8 +12121,8 @@ diff -ruN a/game/save/ghost_save_update.c b/game/save/ghost_save_update.c
  PPRet pp_thunk_ghost_save_update(const PPArg *a)
  {
 diff -ruN a/game/save/ghost_slot_bind.c b/game/save/ghost_slot_bind.c
---- a/game/save/ghost_slot_bind.c	2026-11-26 23:25:30
-+++ b/game/save/ghost_slot_bind.c	2026-11-26 23:25:30
+--- a/game/save/ghost_slot_bind.c	2026-11-26 23:51:41
++++ b/game/save/ghost_slot_bind.c	2026-11-26 23:51:41
 @@ -131,8 +131,11 @@
      }
  }
@@ -12352,8 +12214,8 @@ diff -ruN a/game/save/ghost_slot_bind.c b/game/save/ghost_slot_bind.c
  PPRet pp_thunk_ghost_slot_bind(const PPArg *a)
  {
 diff -ruN a/game/save/pak_block_verify.c b/game/save/pak_block_verify.c
---- a/game/save/pak_block_verify.c	2026-11-26 23:25:30
-+++ b/game/save/pak_block_verify.c	2026-11-26 23:25:30
+--- a/game/save/pak_block_verify.c	2026-11-26 23:51:41
++++ b/game/save/pak_block_verify.c	2026-11-26 23:51:41
 @@ -22,7 +22,10 @@
      return 0;
  }
@@ -12391,8 +12253,8 @@ diff -ruN a/game/save/pak_block_verify.c b/game/save/pak_block_verify.c
  PPRet pp_thunk_pak_block_verify(const PPArg *a)
  {
 diff -ruN a/game/save/pak_entry_alloc.c b/game/save/pak_entry_alloc.c
---- a/game/save/pak_entry_alloc.c	2026-11-26 23:25:30
-+++ b/game/save/pak_entry_alloc.c	2026-11-26 23:25:30
+--- a/game/save/pak_entry_alloc.c	2026-11-26 23:51:41
++++ b/game/save/pak_entry_alloc.c	2026-11-26 23:51:41
 @@ -11,7 +11,10 @@
  
  u32 pp_pak_entry_alloc(void);
@@ -12427,8 +12289,8 @@ diff -ruN a/game/save/pak_entry_alloc.c b/game/save/pak_entry_alloc.c
  PPRet pp_thunk_pak_entry_alloc(const PPArg *a)
  {
 diff -ruN a/game/save/pak_ghost_compress.c b/game/save/pak_ghost_compress.c
---- a/game/save/pak_ghost_compress.c	2026-11-26 23:25:30
-+++ b/game/save/pak_ghost_compress.c	2026-11-26 23:25:30
+--- a/game/save/pak_ghost_compress.c	2026-11-26 23:51:41
++++ b/game/save/pak_ghost_compress.c	2026-11-26 23:51:41
 @@ -21,7 +21,10 @@
  
  u32 pp_pak_ghost_compress(u32 arg0, u32 arg1);
@@ -12465,8 +12327,8 @@ diff -ruN a/game/save/pak_ghost_compress.c b/game/save/pak_ghost_compress.c
  PPRet pp_thunk_pak_ghost_compress(const PPArg *a)
  {
 diff -ruN a/game/save/pak_note_delete.c b/game/save/pak_note_delete.c
---- a/game/save/pak_note_delete.c	2026-11-26 23:25:30
-+++ b/game/save/pak_note_delete.c	2026-11-26 23:25:30
+--- a/game/save/pak_note_delete.c	2026-11-26 23:51:41
++++ b/game/save/pak_note_delete.c	2026-11-26 23:51:41
 @@ -19,7 +19,10 @@
  
  void pp_pak_note_delete(u32 node);
@@ -12500,8 +12362,8 @@ diff -ruN a/game/save/pak_note_delete.c b/game/save/pak_note_delete.c
  PPRet pp_thunk_pak_note_delete(const PPArg *a)
  {
 diff -ruN a/game/save/pak_note_image_free.c b/game/save/pak_note_image_free.c
---- a/game/save/pak_note_image_free.c	2026-11-26 23:25:30
-+++ b/game/save/pak_note_image_free.c	2026-11-26 23:25:30
+--- a/game/save/pak_note_image_free.c	2026-11-26 23:51:41
++++ b/game/save/pak_note_image_free.c	2026-11-26 23:51:41
 @@ -118,7 +118,10 @@
      }
  }
@@ -12535,8 +12397,8 @@ diff -ruN a/game/save/pak_note_image_free.c b/game/save/pak_note_image_free.c
  PPRet pp_thunk_pak_note_image_free(const PPArg *a)
  {
 diff -ruN a/game/save/pak_note_load.c b/game/save/pak_note_load.c
---- a/game/save/pak_note_load.c	2026-11-26 23:25:30
-+++ b/game/save/pak_note_load.c	2026-11-26 23:25:30
+--- a/game/save/pak_note_load.c	2026-11-26 23:51:41
++++ b/game/save/pak_note_load.c	2026-11-26 23:51:41
 @@ -20,7 +20,10 @@
  
  void pp_pak_note_load(u32 node, s32 offset, s32 size);
@@ -12572,8 +12434,8 @@ diff -ruN a/game/save/pak_note_load.c b/game/save/pak_note_load.c
  PPRet pp_thunk_pak_note_load(const PPArg *a)
  {
 diff -ruN a/game/save/profile_car_parts_default_set.c b/game/save/profile_car_parts_default_set.c
---- a/game/save/profile_car_parts_default_set.c	2026-11-26 23:25:30
-+++ b/game/save/profile_car_parts_default_set.c	2026-11-26 23:25:30
+--- a/game/save/profile_car_parts_default_set.c	2026-11-26 23:51:41
++++ b/game/save/profile_car_parts_default_set.c	2026-11-26 23:51:41
 @@ -15,7 +15,10 @@
  
  void pp_profile_car_parts_default_set(u32 p, s32 idx);
@@ -12608,8 +12470,8 @@ diff -ruN a/game/save/profile_car_parts_default_set.c b/game/save/profile_car_pa
  PPRet pp_thunk_profile_car_parts_default_set(const PPArg *a)
  {
 diff -ruN a/game/save/profile_circuit_commit.c b/game/save/profile_circuit_commit.c
---- a/game/save/profile_circuit_commit.c	2026-11-26 23:25:30
-+++ b/game/save/profile_circuit_commit.c	2026-11-26 23:25:30
+--- a/game/save/profile_circuit_commit.c	2026-11-26 23:51:41
++++ b/game/save/profile_circuit_commit.c	2026-11-26 23:51:41
 @@ -63,7 +63,10 @@
      }
  }
@@ -12644,8 +12506,8 @@ diff -ruN a/game/save/profile_circuit_commit.c b/game/save/profile_circuit_commi
  PPRet pp_thunk_profile_circuit_commit(const PPArg *a)
  {
 diff -ruN a/game/save/profile_colour_set.c b/game/save/profile_colour_set.c
---- a/game/save/profile_colour_set.c	2026-11-26 23:25:30
-+++ b/game/save/profile_colour_set.c	2026-11-26 23:25:30
+--- a/game/save/profile_colour_set.c	2026-11-26 23:51:41
++++ b/game/save/profile_colour_set.c	2026-11-26 23:51:41
 @@ -66,7 +66,10 @@
      }
  }
@@ -12680,8 +12542,8 @@ diff -ruN a/game/save/profile_colour_set.c b/game/save/profile_colour_set.c
  PPRet pp_thunk_profile_colour_set(const PPArg *a)
  {
 diff -ruN a/game/save/profile_init.c b/game/save/profile_init.c
---- a/game/save/profile_init.c	2026-11-26 23:25:30
-+++ b/game/save/profile_init.c	2026-11-26 23:25:30
+--- a/game/save/profile_init.c	2026-11-26 23:51:41
++++ b/game/save/profile_init.c	2026-11-26 23:51:41
 @@ -20,8 +20,11 @@
  static void pp_profile_car_parts_default_set(u32 p, s32 idx);
  void pp_profile_init(u32 h);
@@ -12717,8 +12579,8 @@ diff -ruN a/game/save/profile_init.c b/game/save/profile_init.c
  void pp_profile_init(u32 h)
  {
 diff -ruN a/game/save/profile_load_or_init.c b/game/save/profile_load_or_init.c
---- a/game/save/profile_load_or_init.c	2026-11-26 23:25:30
-+++ b/game/save/profile_load_or_init.c	2026-11-26 23:25:30
+--- a/game/save/profile_load_or_init.c	2026-11-26 23:51:41
++++ b/game/save/profile_load_or_init.c	2026-11-26 23:51:41
 @@ -19,8 +19,11 @@
  static s32 pp_profile_load(u32 h);
  void pp_profile_load_or_init(u32 h);
@@ -12787,8 +12649,8 @@ diff -ruN a/game/save/profile_load_or_init.c b/game/save/profile_load_or_init.c
  PPRet pp_thunk_profile_load_or_init(const PPArg *a)
  {
 diff -ruN a/game/save/profile_option_get.c b/game/save/profile_option_get.c
---- a/game/save/profile_option_get.c	2026-11-26 23:25:30
-+++ b/game/save/profile_option_get.c	2026-11-26 23:25:30
+--- a/game/save/profile_option_get.c	2026-11-26 23:51:41
++++ b/game/save/profile_option_get.c	2026-11-26 23:51:41
 @@ -103,8 +103,11 @@
      }
  }
@@ -12827,8 +12689,8 @@ diff -ruN a/game/save/profile_option_get.c b/game/save/profile_option_get.c
  s32 pp_profile_option_get(u32 owner, u8 selector)
  {
 diff -ruN a/game/save/profile_option_set.c b/game/save/profile_option_set.c
---- a/game/save/profile_option_set.c	2026-11-26 23:25:30
-+++ b/game/save/profile_option_set.c	2026-11-26 23:25:30
+--- a/game/save/profile_option_set.c	2026-11-26 23:51:41
++++ b/game/save/profile_option_set.c	2026-11-26 23:51:41
 @@ -77,8 +77,11 @@
      }
  }
@@ -12865,8 +12727,8 @@ diff -ruN a/game/save/profile_option_set.c b/game/save/profile_option_set.c
  static
  void pp_profile_option_primary_set(u32 handle, u8 selector, s8 value)
 diff -ruN a/game/save/profile_track_option_get.c b/game/save/profile_track_option_get.c
---- a/game/save/profile_track_option_get.c	2026-11-26 23:25:30
-+++ b/game/save/profile_track_option_get.c	2026-11-26 23:25:30
+--- a/game/save/profile_track_option_get.c	2026-11-26 23:51:41
++++ b/game/save/profile_track_option_get.c	2026-11-26 23:51:41
 @@ -11,7 +11,10 @@
  
  s8 pp_profile_track_option_get(u32 owner, u8 selector, s32 mode);
@@ -12904,8 +12766,8 @@ diff -ruN a/game/save/profile_track_option_get.c b/game/save/profile_track_optio
  PPRet pp_thunk_profile_track_option_get(const PPArg *a)
  {
 diff -ruN a/game/track/fPathInterp.c b/game/track/fPathInterp.c
---- a/game/track/fPathInterp.c	2026-11-26 23:25:30
-+++ b/game/track/fPathInterp.c	2026-11-26 23:25:30
+--- a/game/track/fPathInterp.c	2026-11-26 23:51:41
++++ b/game/track/fPathInterp.c	2026-11-26 23:51:41
 @@ -20,8 +20,11 @@
  static void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2);
  void pp_fPathInterp(s32 arg0, u16 idx, u32 pos, u32 outPos, u32 outMat);
@@ -12943,8 +12805,8 @@ diff -ruN a/game/track/fPathInterp.c b/game/track/fPathInterp.c
  static /* mat3_mul_vec3 @ 0x800A61B0 */
  void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2)
 diff -ruN a/game/track/path_walk_next.c b/game/track/path_walk_next.c
---- a/game/track/path_walk_next.c	2026-11-26 23:25:30
-+++ b/game/track/path_walk_next.c	2026-11-26 23:25:30
+--- a/game/track/path_walk_next.c	2026-11-26 23:51:41
++++ b/game/track/path_walk_next.c	2026-11-26 23:51:41
 @@ -16,8 +16,11 @@
  static s32 pp_road_node_walk_check(s32 node, s32 depth);
  s32 pp_path_walk_next(s32 node, s32 pos, u32 outNode, u32 dist, s32 depth);
@@ -12982,8 +12844,8 @@ diff -ruN a/game/track/path_walk_next.c b/game/track/path_walk_next.c
  /* time_of_day_select @ 0x800D2DCC */
  s32 pp_path_walk_next(s32 node, s32 pos, u32 outNode, u32 dist, s32 depth)
 diff -ruN a/game/track/path_walk_prev.c b/game/track/path_walk_prev.c
---- a/game/track/path_walk_prev.c	2026-11-26 23:25:30
-+++ b/game/track/path_walk_prev.c	2026-11-26 23:25:30
+--- a/game/track/path_walk_prev.c	2026-11-26 23:51:41
++++ b/game/track/path_walk_prev.c	2026-11-26 23:51:41
 @@ -19,8 +19,11 @@
  static s32 pp_road_node_walk_check(s32 node, s32 depth);
  s32 pp_path_walk_prev(s32 node, s32 pos, u32 outNode, u32 outPos, u32 dist, s32 stopAtTyped, s32 depth);
@@ -13021,8 +12883,8 @@ diff -ruN a/game/track/path_walk_prev.c b/game/track/path_walk_prev.c
  /* minimap_render @ 0x800D2E94 */
  s32 pp_path_walk_prev(s32 node, s32 pos, u32 outNode, u32 outPos, u32 dist, s32 stopAtTyped, s32 depth)
 diff -ruN a/game/track/road_box_scene_find.c b/game/track/road_box_scene_find.c
---- a/game/track/road_box_scene_find.c	2026-11-26 23:25:30
-+++ b/game/track/road_box_scene_find.c	2026-11-26 23:25:30
+--- a/game/track/road_box_scene_find.c	2026-11-26 23:51:41
++++ b/game/track/road_box_scene_find.c	2026-11-26 23:51:41
 @@ -15,8 +15,11 @@
  
  s32 pp_road_box_scene_find(u32 position);
@@ -13059,8 +12921,8 @@ diff -ruN a/game/track/road_box_scene_find.c b/game/track/road_box_scene_find.c
  PPRet pp_thunk_road_box_scene_find(const PPArg *a)
  {
 diff -ruN a/game/track/road_graph_nearest.c b/game/track/road_graph_nearest.c
---- a/game/track/road_graph_nearest.c	2026-11-26 23:25:30
-+++ b/game/track/road_graph_nearest.c	2026-11-26 23:25:30
+--- a/game/track/road_graph_nearest.c	2026-11-26 23:51:41
++++ b/game/track/road_graph_nearest.c	2026-11-26 23:51:41
 @@ -14,8 +14,11 @@
  
  void pp_road_graph_nearest(s32 skip, s32 atStart, u32 outNode, u32 pos, u32 outIdx);
@@ -13099,8 +12961,8 @@ diff -ruN a/game/track/road_graph_nearest.c b/game/track/road_graph_nearest.c
  PPRet pp_thunk_road_graph_nearest(const PPArg *a)
  {
 diff -ruN a/game/track/road_node_walk_check.c b/game/track/road_node_walk_check.c
---- a/game/track/road_node_walk_check.c	2026-11-26 23:25:30
-+++ b/game/track/road_node_walk_check.c	2026-11-26 23:25:30
+--- a/game/track/road_node_walk_check.c	2026-11-26 23:51:41
++++ b/game/track/road_node_walk_check.c	2026-11-26 23:51:41
 @@ -14,8 +14,11 @@
  
  s32 pp_road_node_walk_check(s32 node, s32 depth);
@@ -13138,8 +13000,8 @@ diff -ruN a/game/track/road_node_walk_check.c b/game/track/road_node_walk_check.
  PPRet pp_thunk_road_node_walk_check(const PPArg *a)
  {
 diff -ruN a/game/track/scene_node_model_draw.c b/game/track/scene_node_model_draw.c
---- a/game/track/scene_node_model_draw.c	2026-11-26 23:25:30
-+++ b/game/track/scene_node_model_draw.c	2026-11-26 23:25:30
+--- a/game/track/scene_node_model_draw.c	2026-11-26 23:51:41
++++ b/game/track/scene_node_model_draw.c	2026-11-26 23:51:41
 @@ -24,8 +24,11 @@
  static f32 pp_asin_acos_kernel(f32 x, s32 flag);
  s32 pp_scene_node_model_draw(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 view, u32 pal);
@@ -13217,8 +13079,8 @@ diff -ruN a/game/track/scene_node_model_draw.c b/game/track/scene_node_model_dra
  PPRet pp_thunk_scene_node_model_draw(const PPArg *a)
  {
 diff -ruN a/game/track/sync_maxpath_to_checkpoint.c b/game/track/sync_maxpath_to_checkpoint.c
---- a/game/track/sync_maxpath_to_checkpoint.c	2026-11-26 23:25:30
-+++ b/game/track/sync_maxpath_to_checkpoint.c	2026-11-26 23:25:30
+--- a/game/track/sync_maxpath_to_checkpoint.c	2026-11-26 23:51:41
++++ b/game/track/sync_maxpath_to_checkpoint.c	2026-11-26 23:51:41
 @@ -16,10 +16,13 @@
  static void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom);
  void pp_sync_maxpath_to_checkpoint(void);
@@ -13286,8 +13148,8 @@ diff -ruN a/game/track/sync_maxpath_to_checkpoint.c b/game/track/sync_maxpath_to
  PPRet pp_thunk_sync_maxpath_to_checkpoint(const PPArg *a)
  {
 diff -ruN a/game/track/trk_road_tube.c b/game/track/trk_road_tube.c
---- a/game/track/trk_road_tube.c	2026-11-26 23:25:30
-+++ b/game/track/trk_road_tube.c	2026-11-26 23:25:30
+--- a/game/track/trk_road_tube.c	2026-11-26 23:51:41
++++ b/game/track/trk_road_tube.c	2026-11-26 23:51:41
 @@ -17,8 +17,11 @@
  static void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2);
  static void pp_mat3_copy(u32 arg0, u32 arg1);
@@ -13357,8 +13219,8 @@ diff -ruN a/game/track/trk_road_tube.c b/game/track/trk_road_tube.c
  PPRet pp_thunk_trk_road_tube(const PPArg *a)
  {
 diff -ruN a/game/track/trk_rot01.c b/game/track/trk_rot01.c
---- a/game/track/trk_rot01.c	2026-11-26 23:25:30
-+++ b/game/track/trk_rot01.c	2026-11-26 23:25:30
+--- a/game/track/trk_rot01.c	2026-11-26 23:51:41
++++ b/game/track/trk_rot01.c	2026-11-26 23:51:41
 @@ -10,8 +10,11 @@
  
  void pp_trk_rot01(f32 sine, f32 cosine, u32 m);
@@ -13395,8 +13257,8 @@ diff -ruN a/game/track/trk_rot01.c b/game/track/trk_rot01.c
  PPRet pp_thunk_trk_rot01(const PPArg *a)
  {
 diff -ruN a/game/track/trk_rot12.c b/game/track/trk_rot12.c
---- a/game/track/trk_rot12.c	2026-11-26 23:25:30
-+++ b/game/track/trk_rot12.c	2026-11-26 23:25:30
+--- a/game/track/trk_rot12.c	2026-11-26 23:51:41
++++ b/game/track/trk_rot12.c	2026-11-26 23:51:41
 @@ -10,8 +10,11 @@
  
  void pp_trk_rot12(f32 sine, f32 cosine, u32 m);
@@ -13433,8 +13295,8 @@ diff -ruN a/game/track/trk_rot12.c b/game/track/trk_rot12.c
  PPRet pp_thunk_trk_rot12(const PPArg *a)
  {
 diff -ruN a/game/track/trk_seg_local.c b/game/track/trk_seg_local.c
---- a/game/track/trk_seg_local.c	2026-11-26 23:25:30
-+++ b/game/track/trk_seg_local.c	2026-11-26 23:25:30
+--- a/game/track/trk_seg_local.c	2026-11-26 23:51:41
++++ b/game/track/trk_seg_local.c	2026-11-26 23:51:41
 @@ -13,8 +13,11 @@
  void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out);
  static void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2);
@@ -13472,8 +13334,8 @@ diff -ruN a/game/track/trk_seg_local.c b/game/track/trk_seg_local.c
  PPRet pp_thunk_trk_seg_local(const PPArg *a)
  {
 diff -ruN a/game/unlocks/unl_any_circuit.c b/game/unlocks/unl_any_circuit.c
---- a/game/unlocks/unl_any_circuit.c	2026-11-26 23:25:30
-+++ b/game/unlocks/unl_any_circuit.c	2026-11-26 23:25:30
+--- a/game/unlocks/unl_any_circuit.c	2026-11-26 23:51:41
++++ b/game/unlocks/unl_any_circuit.c	2026-11-26 23:51:41
 @@ -11,7 +11,10 @@
  
  s32 pp_unl_any_circuit(s32 field);
@@ -13509,8 +13371,8 @@ diff -ruN a/game/unlocks/unl_any_circuit.c b/game/unlocks/unl_any_circuit.c
  PPRet pp_thunk_unl_any_circuit(const PPArg *a)
  {
 diff -ruN a/game/unlocks/unlocks_msg_update.c b/game/unlocks/unlocks_msg_update.c
---- a/game/unlocks/unlocks_msg_update.c	2026-11-26 23:25:30
-+++ b/game/unlocks/unlocks_msg_update.c	2026-11-26 23:25:30
+--- a/game/unlocks/unlocks_msg_update.c	2026-11-26 23:51:41
++++ b/game/unlocks/unlocks_msg_update.c	2026-11-26 23:51:41
 @@ -14,7 +14,10 @@
  
  void pp_unlocks_msg_update(void);
