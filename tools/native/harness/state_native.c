@@ -519,6 +519,8 @@ static void dc_queue_addresses(void)
     nat_foreign_add(0x80035458u, 24, nat_queue(NAT_Q_SI_EVENT), (u32)sizeof(OSMesgQueue), 24, (u32)sizeof(OSMesgQueue), "map");
 }
 
+static void dc_level_ctrl_import(const u8 *img);   /* below: the control words of the level objects */
+
 void dc_native_import(const u8 *rdram, const u8 *scratch)
 {
     static int rdp_size_mapped;
@@ -532,6 +534,7 @@ void dc_native_import(const u8 *rdram, const u8 *scratch)
     dc_made_ready = 0;
     nat_import(rdram);
     dc_heaps_import(rdram);
+    dc_level_ctrl_import(rdram);
     nat_scratch_import(scratch);
     snd_queue_import(rdram);
 }
@@ -1099,6 +1102,51 @@ static void dc_heaps_import(const u8 *rdram)
     nat_ser_import_roots(rdram);                 /* the global blocks again, over the arenas */
     heap.default_heap = h;
 }
+
+/* +0x6C of a level object (LevelObject.ctrl, Target.data) is the record of the object's category that venue_object_node_activate stored there: a record
+ * of that category's pool (venue_record: an AngleVec motion record of category 2, an AnimCtl of category 4, a VenueSlot, a TargetData; 0x18 bytes apart in
+ * the category 2 pool). The layout types the member AnimCtl, so the import made an AnimCtl view at every word, and the views of neighbouring category 2
+ * records overlap (each one ended the one before: the objects held ended views). A word that lies in a pool of the image (venue_pool_base,
+ * venue_pool_count, venue_stride) is the record of that pool's type at that heap place, as venue_record makes it; one in the category 4 pool, outside
+ * the pools or outside the heaps keeps what the import made. */
+static Heap *dc_heap_holding(u32 v)
+{
+    Heap *in = NULL;
+    for (u32 i = 0; i < dc_nheaps; i++)    /* the innermost heap that holds the byte */
+        if (v >= dc_heaps[i]->origin + DC_HEAP_HEADER_BYTES && v < dc_heaps[i]->end && (in == NULL || dc_heaps[i]->end - dc_heaps[i]->origin < in->end - in->origin))
+            in = dc_heaps[i];
+    return in;
+}
+static void dc_level_ctrl_import(const u8 *img)
+{
+    static const s32 pool_sid[8] = { -1, -1, NAT_SID_AngleVec, -1, NAT_SID_AnimCtl, NAT_SID_VenueSlot, NAT_SID_TargetData, -1 };   /* venue_record_sid */
+    u32 objs, bases, nexts, counts, strides, base[8], end[8];
+
+    if (!nat_root_origin(&level_objects[0], &objs) || !nat_root_origin(&venue_pool_base, &bases) || !nat_root_origin(&venue_pool_next, &nexts) ||
+        !nat_root_origin(&venue_pool_count[0], &counts) || !nat_root_origin(&venue_stride[0], &strides))
+        return;
+    for (u32 c = 0; c < 8; c++) {
+        u32 nx = img_word(img, nexts + 4u * c);
+        Heap *h;
+
+        base[c] = img_word(img, bases + 4u * c);
+        end[c] = base[c] + (u32)(u8)img[(counts + c) & 0x1FFFFFFFu] * (u32)img[(strides + c) & 0x1FFFFFFFu];
+        /* the pool pointers are heap places (venue_record makes its records over them): not the AnimCtl view a control word made at the pool's first record */
+        if (base[c] != 0 && (h = dc_heap_holding(base[c])) != NULL) venue_pool_base.p[c] = nat_heap_place(h, base[c] - h->origin);
+        if (nx != 0 && (h = dc_heap_holding(nx)) != NULL) venue_pool_next.p[c] = nat_heap_place(h, nx - h->origin);
+    }
+    for (u32 i = 0; i < sizeof level_objects / sizeof level_objects[0]; i++) {
+        u32 v = img_word(img, objs + i * 112u + 0x6Cu);
+        Heap *h = v != 0 ? dc_heap_holding(v) : NULL;
+
+        for (u32 c = 0; h != NULL && c < 8; c++) {
+            if (c == 4 || v < base[c] || v >= end[c]) continue;
+            level_objects[i].ctrl = (AnimCtl *)(pool_sid[c] >= 0 ? nat_heap_view(pool_sid[c], nat_heap_place(h, v - h->origin), 0) : nat_heap_place(h, v - h->origin));
+            break;
+        }
+    }
+}
+
 
 /* the words of a heap a pre-statement seeded (dc_heap_seed.h: a case that holds no heap) become the heap, and the global blocks are imported again over it */
 void dc_native_heaps_seeded(void)
