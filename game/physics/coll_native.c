@@ -12,6 +12,7 @@
  *
  * ROM: none (C helper)
  */
+#include <stdlib.h>
 #include <string.h>
 #include "native/nat_track_b5.h"
 #include "physics/contact_native.h"
