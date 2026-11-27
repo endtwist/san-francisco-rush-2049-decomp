@@ -14,13 +14,14 @@ u32 sndFXCheck(u32 value);
 /* True while the voice with this id is playing: it holds a slot of the voice table and, once started, its effect is live. */
 s32 voice_is_active(s32 id)
 {
-    VoiceSlot *voice;
+    s8 hold;
+    u32 fx_handle;
 
     if (id != -1) {
         if (id == voice_slot_handle_any((u8)id)) {
-            voice = voice_slot_any((u8)id);
-            if (voice->hold != 0)
-                return sndFXCheck(voice->fx_handle) != (u32)-1;
+            (void)voice_slot_read_any((u8)id, &hold, &fx_handle);   /* the slot's members, or the bytes past the table the handle names, as the original reads them */
+            if (hold != 0)
+                return sndFXCheck(fx_handle) != (u32)-1;
             return 1;
         }
     }

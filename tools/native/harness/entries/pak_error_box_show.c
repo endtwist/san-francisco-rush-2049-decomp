@@ -8,6 +8,7 @@
 #include "runtime/pp_registry.h"
 #include "../tools/native/harness/nat_thunk.h"
 #include "save/pak_note_cb.h"
+#include "../tools/native/harness/dc_text.h"
 
 #define PAK_IS_DISABLED_ROM 0x8008A6A4u   /* ROM: pak_is_disabled */
 
@@ -27,6 +28,10 @@ static PPRet dc_thunk_pak_error_box(const PPArg *a)
     PPRet r;
 
     memset(&r, 0, sizeof r);
+    /* prompt_box_update (run for real) sets the prompt font with text_font_set: a font whose slot the case does not hold is loaded by the resource
+     * loader, whose typed records (the glyph page textures text.page_tex lists after the refresh with force) are made from the resources folder and
+     * registered in the address map (dc_text.h) */
+    dc_text_resources_open();
     pak_error_box(a[0].v.i, (s32)a[1].v.i, a[4].v.i, a[5].v.i, a[6].v.i);
     return r;
 }

@@ -21,6 +21,8 @@ void scene_node_show(s32 node, s32 mode, u32 views)
 {
     u32 clear = (views << 8) | SCENE_NODE_HIDDEN;
 
+    /* the node is the s16 of the argument, as in scene_node_hide: the original reads models[(s16)a] and stores through a * 68 */
+    node = (s16)node;
     switch (mode) {
     case 0:
         scene_node_flags_put(node, scene_node_flags_get(node) & ~clear);

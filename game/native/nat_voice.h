@@ -34,6 +34,28 @@ static inline s32 voice_slot_handle_any(u32 index)
     return (s32)((u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3]);
 }
 
+/* The members of slot `index` of the voice table as the original reads them whether or not the system was started with that many voices: the slot's
+ * members, else the bytes at that place past the table (the heap that follows it, as voice_slot_handle_any reads the handle). *hold is the hold byte (N64
+ * +1), *fx_handle the effect handle word (+16). 0 when there is no table. */
+#define VOICE_SLOT_HOLD_OFFSET 1u
+#define VOICE_SLOT_FX_OFFSET 16u
+static inline int voice_slot_read_any(u32 index, s8 *hold, u32 *fx_handle)
+{
+    u8 b[VOICE_SLOT_N64_SIZE];
+
+    if (snd_voices.table == NULL)
+        return 0;
+    if (index < (u32)snd_voice_slot_count.count) {
+        *hold = snd_voices.table[index].hold;
+        *fx_handle = snd_voices.table[index].fx_handle;
+        return 1;
+    }
+    nat_heap_read(nat_heap_arena_place(snd_voices.table) + index * VOICE_SLOT_N64_SIZE, b, VOICE_SLOT_N64_SIZE);
+    *hold = (s8)b[VOICE_SLOT_HOLD_OFFSET];
+    *fx_handle = (u32)b[VOICE_SLOT_FX_OFFSET] << 24 | (u32)b[VOICE_SLOT_FX_OFFSET + 1] << 16 | (u32)b[VOICE_SLOT_FX_OFFSET + 2] << 8 | b[VOICE_SLOT_FX_OFFSET + 3];
+    return 1;
+}
+
 /* The slot of the voice table at `index`, NULL when there is no table. A slot past the voice count is no slot: the original goes on with the bytes there
  * only when their handle word equals the handle it looks for, which the model does not follow (a fault). */
 static inline VoiceSlot *voice_slot_any(u32 index)
