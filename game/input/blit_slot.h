@@ -5,7 +5,7 @@
  * The draw slots are the 200 entries of 32 bytes at the original's 0x80140BF0, two views of the same bytes in the model: input_buffer (image,
  * texture or draw function, model, position, size, colour, mode, crop) and ui_sprites (the flag byte +0x15 and the hidden byte +0x16). The original
  * forms the address slot * 32 + base with no bound: ZOID_AddBlit returns -1 when all 200 slots are in use, NewBlit stores it as render_slot 0xFFFF,
- * and UpdateBlit and the setters then read and write the 32 bytes at 0x80340BD0, which lie in the default heap's arena. A slot of the table is its
+ * and UpdateBlit and the setters then read and write the 32 bytes at the original's 0x80340BD0, which lie in the default heap's arena. A slot of the table is its
  * entry; a slot past it is the record of that type over the heap bytes its address names (nat_heap_view: the bytes the original reads and writes
  * there); an address past the table that lies in no heap names a global the model keeps as another record, which no render_slot reaches
  * (NewBlit's ZOID_AddBlit result is 0..199 or 0xFFFF), a fault.
