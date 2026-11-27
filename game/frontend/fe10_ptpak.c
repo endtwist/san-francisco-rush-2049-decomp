@@ -476,17 +476,9 @@ void fe_pak_draw_notes(void)
     pp_text_strcat(text, fe_pak_page.free_pages == 1 ? lang_str(0x154) : lang_str(0x158));
     pp_text_strcat(text, fe_pak_page.free_pages == 1 ? lang_str(0x16C) : lang_str(0x170));
     cprint(text, 0xA0, 0xB6);
-    {
-        RdlArg args[6];
-
-        args[0].k = 'p'; args[0].v.p = lang_str(0x160);
-        args[1].k = 'p'; args[1].v.p = lang_str(0x168);
-        args[2].k = 'i'; args[2].v.i = ghost_entry_pages;
-        args[3].k = 'p'; args[3].v.p = lang_str(0x158);
-        args[4].k = 'p'; args[4].v.p = lang_str(0x26C);
-        args[5].k = 0;
-        pp_text_sprintf(text, (const u8 *)"1%s %s %d%s%s", args);
-    }
+    /* the ghost line is formatted with the libc sprintf, not text_sprintf */
+    nat_sprintf((char *)text, "1%s %s %d%s%s", (const char *)lang_str(0x160), (const char *)lang_str(0x168), (int)ghost_entry_pages, (const char *)lang_str(0x158),
+                (const char *)lang_str(0x26C));
     cprint(text, 0xA0, 0xC0);
 }
 

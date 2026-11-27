@@ -1,32 +1,32 @@
-"""Seeds for ghost_ref_replace (0x800949D4): the two ghost lists (heads 0x8012E6E0 and 0x80152028). Each list is walked two links at a time: a record
-points (word +0) to an entry that holds the id (+8 in the first list, +4 in the second) and the link (+0) to the next record; here the records and entries
-of the first list are objects from 0x80600000 on, those of the second list from 0x80610000 on, 16 bytes apart. Lists of 0 to 4 entries; the
-id searched is the first, a middle, the last entry, absent, or present twice in one list or in both lists (only the first list's first match changes); the
-new id equals the old one, is 0, negative or large; the id word of each record (which the walk must not read) holds the searched id. A null link
-inside a list is a fault, so none is seeded. Entry only; the reference records the result (seed_cases.py)."""
+"""Seeds for ghost_ref_replace (0x800949D4): the two ghost lists (heads 0x8012E6E0 and 0x80152028). Each list is walked two links at a time: a node
+points (word +0) to a record that holds the note (+8 in the first list, +4 in the second) and the link (+0) to the next node. The nodes and records are
+those of the game's fixed pools the lists are made of: the profile list's ProfileRef nodes at ghost_profile_refs (0x8013C128, 4 bytes) with their
+ProfileSlot records at ghost_profile_slots (0x8013E5D8, 48 bytes), the ghost list's PakEntrySlot nodes at pak_entry_slots (0x8013F1F8, 4 bytes) with
+their PakEntry records at pak_entries (0x8013F390, 44 bytes). Lists of 0 to 4 entries; the note searched is the first, a middle, the last entry,
+absent, or present twice in one list or in both lists (only the first list's first match changes); the new note equals the old one, is 0, negative or
+large. A null link inside a list is a fault, so none is seeded. Entry only; the reference records the result (seed_cases.py)."""
 TEMPLATE = {'addr': 0x800949D4, 'sym': b'ghost_ref_replace', 'ret': 'v', 'sp': 0x8081A000}
 HEAD_A, HEAD_B = 0x8012E6E0, 0x80152028
-BASE_A, BASE_B = 0x80600000, 0x80610000
+NODES_A, RECS_A, REC_A = 0x8013C128, 0x8013E5D8, 48     # ghost_profile_refs / ghost_profile_slots
+NODES_B, RECS_B, REC_B = 0x8013F1F8, 0x8013F390, 44     # pak_entry_slots / pak_entries
 
 
-def chain(ids, base, id_off, decoy):
-    """records r_i and entries e_i alternate: head -> r0 -> e0 -> r1 -> e1 ... e_last -> 0. Returns (head word, words)"""
+def chain(ids, nodes, recs, stride, id_off):
+    """nodes n_i and records e_i alternate: head -> n0 -> e0 -> n1 -> e1 ... e_last -> 0. Returns (head word, words)"""
     w = {}
     if not ids:
         return 0, w
     for i, v in enumerate(ids):
-        r, e = base + 32 * i, base + 32 * i + 16
-        nxt = base + 32 * (i + 1) if i + 1 < len(ids) else 0
-        w[r] = e
-        w[r + id_off] = decoy & 0xFFFFFFFF
-        w[e] = nxt
+        n, e = nodes + 4 * i, recs + stride * i
+        w[n] = e
+        w[e] = nodes + 4 * (i + 1) if i + 1 < len(ids) else 0
         w[e + id_off] = v & 0xFFFFFFFF
-    return base, w
+    return nodes, w
 
 
 def seed(a_ids, b_ids, old, new):
-    ha, wa = chain(a_ids, BASE_A, 8, old)
-    hb, wb = chain(b_ids, BASE_B, 4, old)
+    ha, wa = chain(a_ids, NODES_A, RECS_A, REC_A, 8)
+    hb, wb = chain(b_ids, NODES_B, RECS_B, REC_B, 4)
     words = {HEAD_A: ha, HEAD_B: hb}
     words.update(wa)
     words.update(wb)

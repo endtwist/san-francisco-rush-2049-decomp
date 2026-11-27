@@ -9,7 +9,7 @@ SRC_STACK = 0x8081A000 + 0x40
 
 def seeds(D):
     out = []
-    for node in (0, 1, 17, 219, 695):
+    for node in (0, 1, 17, 219, 599):     # 599: the last of the 600 records (models, 0x8012E700 .. 0x80138660, where hints_enabled starts)
         for v in (0, 1, 0x12345678, 0x80000000, 0xFFFFFFFF):
             out.append({'args': [node, SRC], 'words': {SRC: v}, 'kids': []})
     out.append({'args': [3, SRC_STACK], 'words': {SRC_STACK: 0xCAFE0001}, 'kids': []})        # a word of the caller's frame
