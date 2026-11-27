@@ -152,9 +152,12 @@ static void dc_img_wr32(u8 *rdram, u32 n64, u32 v)
  * the words of one, dc_native_prepare sets the host object to the entry words (a thread waiting in the image waits on its queue: a record in records-only mode,
  * which a message wakes without running it), and dc_native_export writes back what the native code changed: a queue's validCount, first and slots, a thread's
  * state, the lock's flag. */
-typedef struct { u32 n64, buf; int id; s32 valid, first; OSMesg slot[8]; int snap; } DcKQueue;
+#define DC_KQ_SLOTS 64
+typedef struct { u32 n64, buf; int id; s32 valid, first; OSMesg slot[DC_KQ_SLOTS]; int snap; } DcKQueue;
 static DcKQueue dc_kq[] = { { 0x80035440u, 0x8002F180u, NAT_Q_LOADER_LOCK }, { 0x80156BB0u, 0x80156BD4u, NAT_Q_LOADER_REQUEST },
-                           { 0x80035458u, 0x80150F18u, NAT_Q_SI_EVENT } };      /* the SI event queue: bsp_pad_read waits on it for the controller read */
+                           { 0x80035458u, 0x80150F18u, NAT_Q_SI_EVENT },       /* the SI event queue: bsp_pad_read waits on it for the controller read */
+                           { 0x8002ECF8u, 0x8002ED10u, NAT_Q_FRAME_REQUEST },  /* the display thread's queue (60 slots): frame_submit_and_poll_inputs posts the display request */
+                           { 0x8002ECC0u, 0x8002ECD8u, NAT_Q_FRAME_REPLY } };  /* its replies (8): frame_submit_and_poll_inputs waits for the frame */
 #define DC_NKQ (sizeof dc_kq / sizeof dc_kq[0])
 #define DC_LOADER_THREAD 0x80034690u           /* the loader thread (id 8): waits on the loader request queue */
 #define DC_DECOMP_FLAG 0x8002B030u              /* bsp_lock_init's flag (u8) */
@@ -206,7 +209,7 @@ static void prepare_kernel(const u32 *w, u32 n)
         nat_queue_create((NatQueueId)k->id);
         if (entry_word(w, n, k->n64 + 8, &v)) q->validCount = (s32)v;
         if (entry_word(w, n, k->n64 + 0xC, &v)) q->first = (s32)v;
-        for (s32 m = 0; m < q->msgCount && m < 8; m++) {
+        for (s32 m = 0; m < q->msgCount && m < DC_KQ_SLOTS; m++) {
             if (entry_word(w, n, k->buf + 4u * (u32)m, &v)) q->msg[m] = msg_of_word(v);
             k->slot[m] = q->msg[m];
         }
@@ -246,7 +249,7 @@ static void export_kernel(u8 *rdram)
         if (!k->snap) continue;
         if (q->validCount != k->valid) img_put(rdram, k->n64 + 8, (u32)q->validCount);
         if (q->first != k->first) img_put(rdram, k->n64 + 0xC, (u32)q->first);
-        for (s32 m = 0; m < q->msgCount && m < 8; m++)
+        for (s32 m = 0; m < q->msgCount && m < DC_KQ_SLOTS; m++)
             if (q->msg[m] != k->slot[m]) img_put(rdram, k->buf + 4u * (u32)m, word_of_msg(q->msg[m]));
     }
     if (dc_kthread_snap) {
@@ -487,8 +490,28 @@ void dc_native_import(const u8 *rdram, const u8 *scratch)
 
 static void put_unhomed(u32 phys, u8 val, void *ud) { ((u8 *)ud)[phys] = val; }
 
+/* The display request (nat_frame_request) that frame_submit_and_poll_inputs posts to the frame request queue: the original's record lies in that function's
+ * stack frame (sp - 0x28 at its entry), and the queue slot a post fills holds that stack address. `frame_request_below_HEX` in the function's dc-objects list
+ * names how far below the case's stack pointer at entry the record lies (28 for a call of frame_submit_and_poll_inputs itself, more for a caller whose ROM
+ * frame lies between: C0 under pak_error_box's 0x98-byte frame); the export registers the record there, so a slot the call filled exports that address. */
+static u32 g_frame_request_below;
+extern u32 pp_sp;      /* runtime/pp_rt.h: the case's stack pointer (at entry again once the call returned) */
+
+static void frame_request_place(const char *objects)
+{
+    const char *p = objects ? strstr(objects, "frame_request_below_") : NULL;
+
+    g_frame_request_below = p ? (u32)strtoul(p + strlen("frame_request_below_"), NULL, 16) : 0;
+}
+
 void dc_native_export(u8 *rdram, u8 *scratch)
 {
+    if (g_frame_request_below) {
+        NatFrameMsg *m = nat_frame_request();
+
+        nat_foreign_remove(m);
+        nat_foreign_add(pp_sp - g_frame_request_below, (u32)sizeof *m, m, (u32)sizeof *m, 0, 0, "display request (the original's record in frame_submit_and_poll_inputs's frame)");
+    }
     for (unsigned i = 0; i < g_np; i++) {
         u32 p = g_pw[i] & 0x1FFFFFFFu;
         if (p + 4 <= 0x800000u) {                     /* RDRAM (the frame words above it are no state) */
@@ -831,6 +854,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     prepare_locks(w, n);
     prepare_kernel(w, n);
     prepare_made();
+    frame_request_place(objects);
     pif_prepare(w, n);
     pfs_prepare(w, n);
     t = (u32 *)malloc((n ? n : 1) * sizeof *t);

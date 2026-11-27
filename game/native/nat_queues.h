@@ -58,6 +58,10 @@ typedef struct NatSchedMsg { int16_t type; } NatSchedMsg;           /* first s16
 #define NAT_SCHED_MSG_PRENMI 4
 typedef struct NatFrameMsg { int16_t type; } NatFrameMsg;           /* the display request: 2750 */
 #define NAT_FRAME_MSG_REQUEST 2750
+/* the display request that frame_submit_and_poll_inputs posts (the original's is a record in its stack frame, sp - 0x28 at entry, that lives while the
+ * game thread waits for the reply): one record, posted by the game thread only. The display thread reads its type (frame_event_dispatch, and the main
+ * thread's wait for the first frame) */
+NatFrameMsg *nat_frame_request(void);
 
 /* the sound command thread's queue: a command is posted with nat_snd_cmd_send (nat_locks.h); a host that steps the thread itself sets
  * the hook, which runs after every post */
