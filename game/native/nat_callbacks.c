@@ -157,6 +157,18 @@ void anim_object_update_cb(EffectNode *task, s16 update)
     anim_object_update(task, update);
 }
 
+/* the hit handlers of ObjectModel.callback (race/object_hit.h) */
+void object_hit_anim_object_start(void *object);
+void object_hit_target_pickup_collect(void *object);
+void object_hit_target_visual_start(void *object);
+void object_hit_target_knockdown_start(void *object);
+void object_hit_mines_object_hit(void *object);
+void object_hit_target_hit_stationary_start(void *object);
+void object_hit_target_hit_turn_start(void *object);
+void object_hit_battle_pickup_handler(void *object);
+void object_hit_battle_mine_trigger(void *object);
+void pak_error_box_show(s32 port, s32 mode, s8 *retry, s8 *abort, PakPollFn poll);
+
 const NatCallback nat_callbacks[] = {
     { 0x80013DECu, (NatAnyFn)snd_audio_frame },
     { 0x8008B964u, (NatAnyFn)pp_car_spark_bottom_update },
@@ -180,6 +192,8 @@ const NatCallback nat_callbacks[] = {
     { 0x80094FE8u, (NatAnyFn)blit_controllers_present_update },
     { 0x8009539Cu, (NatAnyFn)snd_priority_cmp },
     { 0x800C0AC0u, (NatAnyFn)anim_object_update_cb },
+    { 0x800C1604u, (NatAnyFn)object_hit_anim_object_start },
+    { 0x800DE20Cu, (NatAnyFn)pak_error_box_show },
     { 0x800EEDB0u, (NatAnyFn)pp_hud_time_remaining_clock },
     { 0x800EF288u, (NatAnyFn)pp_AnimateShifter },
     { 0x800EF62Cu, (NatAnyFn)pp_AnimateTach },
@@ -220,11 +234,19 @@ const NatCallback nat_callbacks[] = {
     { 0x8010B7FCu, (NatAnyFn)pp_pause_menu_draw },
     { 0x8010B9C8u, (NatAnyFn)pp_pause_confirm_draw },
     { 0x8010BC84u, (NatAnyFn)pause_rumble_status_draw },
+    { 0x8010C7F4u, (NatAnyFn)object_hit_battle_mine_trigger },
+    { 0x8010D3C0u, (NatAnyFn)object_hit_battle_pickup_handler },
     { 0x8010D680u, (NatAnyFn)pp_track_prop_car_match_update },
     { 0x8010D85Cu, (NatAnyFn)pp_track_prop_sound_init },
+    { 0x8010D9CCu, (NatAnyFn)object_hit_target_knockdown_start },
+    { 0x8010DAF8u, (NatAnyFn)object_hit_target_hit_stationary_start },
+    { 0x8010DBB8u, (NatAnyFn)object_hit_target_hit_turn_start },
+    { 0x8010DCFCu, (NatAnyFn)object_hit_mines_object_hit },
+    { 0x8010DF90u, (NatAnyFn)object_hit_target_pickup_collect },
     { 0x8010E0FCu, (NatAnyFn)pp_coin_object_update },
     { 0x8010E4E4u, (NatAnyFn)pp_debris_object_update },
     { 0x8010E694u, (NatAnyFn)pp_object_rotate_by_velocity_update },
+    { 0x8010E72Cu, (NatAnyFn)object_hit_target_visual_start },
     { 0x8010E828u, (NatAnyFn)pp_object_rotate_countdown_update },
     { 0x8010E8B4u, (NatAnyFn)pp_notice_box_create_once },
     { 0x8010F218u, (NatAnyFn)fe_video_draw },
@@ -254,4 +276,4 @@ const NatCallback nat_callbacks[] = {
     { 0x807E0F00u, (NatAnyFn)online_draw },
     { 0, 0 }
 };
-const unsigned nat_ncallbacks = 94;
+const unsigned nat_ncallbacks = 104;
