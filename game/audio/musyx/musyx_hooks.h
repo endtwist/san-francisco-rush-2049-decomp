@@ -38,5 +38,14 @@ static inline void *mx_alloc_records(s32 sid, u32 count, u32 stride)
 #define MX_ALLOC_RECORDS(Type, count, stride) ((Type *)mx_alloc_records(NAT_SID_##Type, (u32)(count), (stride)))
 /* frees a block the hook allocated, by its payload pointer */
 static inline void mx_free(void *payload) { heap_free_locked_tail(payload); }
+/* frees the heap block of a record array (`records`, its record 0) and returns what the original's pointer word holds afterwards: the address of the
+ * freed block, its first arena byte (the records end with the free). In the caller's unit, as the free hook call the original makes there. */
+static inline void *mx_free_records(void *records)
+{
+    void *stale = records != NULL ? nat_heap_place_at(records, 0) : NULL;
+
+    mx_free(records);
+    return stale;
+}
 
 #endif

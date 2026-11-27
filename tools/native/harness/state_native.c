@@ -1508,6 +1508,22 @@ static void dc_ghost_slot_base_prepare(const u32 *w, u32 n)
         car_slot_base = &ghost_slots.slot_table->recs[(base - table) / 4u];
 }
 
+/* The sound node table (snd_sources): the original reaches a node by handle & snd_handle.index_mask and its tag word alone, it never reads the
+ * capacity, so a case of a handle lookup holds the table word but not the capacity (snd_sources + 0x20); the native code takes the records below the capacity
+ * as nodes (nat_snd.h snd_node_slot). Such a case gets the capacity the table's records give: the records of its heap block the import made (the block's
+ * count when the case holds its header, else as many as the type's block holds), as a word of the entry image (dc_seed_word). */
+#define DC_SND_CAPACITY_WORD 0x80110264u   /* snd_sources.capacity */
+int dc_seed_word(u32 n64, u32 v);       /* dc_main.c: a word the recording does not hold, into the native state and the stray-check image */
+static void snd_sources_capacity_prepare(void)
+{
+    if (is_touched(DC_SND_CAPACITY_WORD) || snd_sources.capacity != 0 || snd_sources.table == NULL || snd_sources.table == NAT_PTR_NONE) return;
+    for (u32 i = 0; i < nat_ser_nobj; i++)
+        if (nat_ser_obj[i].host == (void *)snd_sources.table && nat_ser_obj[i].sid == NAT_SID_SndNode && nat_ser_obj[i].count > 1) {
+            (void)dc_seed_word(DC_SND_CAPACITY_WORD, nat_ser_obj[i].count);
+            return;
+        }
+}
+
 void dc_native_prepare(const u32 *w, u32 n, const char *objects)
 {
     u32 *t;
@@ -1532,6 +1548,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
         make_object((void **)&hw.voice_slots, NAT_SID_AudioVoiceBlock);
         make_object((void **)&hw.voice_block, NAT_SID_AudioVoiceBlock);
     }
+    snd_sources_capacity_prepare();
     lang_block_view();
     if (!objects || !*objects) { g_touch = NULL; g_ntouch = 0; free(t); return; }
     /* `dc-objects: pi_requests`: the PI request list is the PiRequest records of its heap block (hw_dma_init, MX_ALLOC_RECORDS); the case holds no header of the
