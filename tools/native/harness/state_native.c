@@ -29,6 +29,7 @@
 #include "../../../game/boot/boot_vi.h"
 #include "../../../game/boot/boot.h"
 #include "runtime/pp_shadow.h"
+#define DC_PI_REQUESTS_EXTRA 32u           /* PI requests past pi_request_count a call may append (dc-objects: pi_requests) */
 #define DC_DEFAULT_HEAP_WORD 0x801527C8u   /* heap.default_heap: the word a case reads when it reads the default heap */
 #include "../../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
@@ -1251,6 +1252,11 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     }
     lang_block_view();
     if (!objects || !*objects) { g_touch = NULL; g_ntouch = 0; free(t); return; }
+    /* `dc-objects: pi_requests`: the PI request list is the PiRequest records of its heap block (hw_dma_init, MX_ALLOC_RECORDS); the case holds no header of the
+     * block, so the records are the ones the frame can fill: the requests queued so far and as many again as a call appends (DC_PI_REQUESTS_EXTRA). Made
+     * first: the records a typed pointer imports run to the next object, over the codebook and cache blocks after the list. */
+    if (wanted(objects, "pi_requests", NULL) && is_touched(0x8003802Cu) && pi_requests != NULL && pi_requests != NAT_PTR_NONE && nat_obj_n64(pi_requests) == 0)
+        pi_requests = (PiRequest *)nat_obj_records_at(NAT_SID_PiRequest, nat_map_n64(pi_requests), (u32)pi_request_count + DC_PI_REQUESTS_EXTRA, 12u);
     if (&dc_ptr_roots[0] && &dc_nptr_roots)
         for (unsigned i = 0; i < dc_nptr_roots; i++)
             if (wanted(objects, dc_ptr_roots[i].name, NULL) && is_touched(dc_ptr_roots[i].n64)) make_object(dc_ptr_roots[i].slot, dc_ptr_roots[i].sid);
