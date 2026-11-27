@@ -607,8 +607,8 @@ void *nat_place_of(const NatMember *m, u32 v, s32 target)
         if ((h = heap_of_word(v, &pos)) != NULL) {
             if ((p = handle_slot_at(h, pos, target)) != NULL) return p;
             if ((p = heap_record_at(h, pos, target)) != NULL) return p;
-            /* a heap place with no record of the target type: the record the arena's bytes hold there */
-            return nat_heap_record_reuse(target, nat_heap_place(h, pos), nat_structs[target].n64_size);
+            /* a heap place with no record of the target type: the view of that type there (nat_heap_view, lane multiview) */
+            return nat_heap_view(target, nat_heap_place(h, pos), 0);
         }
         if ((p = root_record_at(pool_record_sid(target), PHYS(v))) != NULL) return p;
     }

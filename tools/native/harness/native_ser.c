@@ -580,15 +580,10 @@ static int array_block_at(u32 phys, u32 stride, u32 *base, u32 *count)
     return 0;
 }
 
-void *(*nat_heap_view_fn)(s32 sid, const void *place, s32 offset);
 void *nat_ser_import_ptr_typed(u32 v, s32 target)
 {
     if (target >= 0 && v >= 0x80000000u && v < 0x80000000u + RDRAM_MAX && !(v & 3) && nat_ser_nobj < 200000) {
         u32 phys = PHYS(v);
-        if (!nat_ser_snap && !nat_ser_attached && nat_heap_view_fn != NULL) {   /* the game: a word into a heap arena names the view of the target type there */
-            const NatArena *a = arena_of_n64(phys);
-            if (a != NULL) return nat_heap_view_fn(target, a->bytes + (phys - PHYS(a->n64)), 0);
-        }
         u32 size = claim_bytes(target, phys);
         u32 stride = array_stride(target), base, count;
         {
