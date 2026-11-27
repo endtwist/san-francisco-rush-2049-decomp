@@ -681,12 +681,12 @@ int main(int argc, char **argv)
     if (g_first_own_field == 0xFFFFFFFFu) g_frames_at_own = pp_ld_u32(0x80142AFCu);
     out("PLAYABLE %s first_own_stub_field=%d first_own_stub=0x%08X frames_before=%u\n", g_name,
         g_first_own_field == 0xFFFFFFFFu ? -1 : (int)g_first_own_field, g_first_own_addr, g_frames_at_own);
-    out("SUMMARY %s fields=%u frames=%u first_stub_field=%s%d stubs=%d swaps=%u gfx=%u audio=%u ai=%u si=%u pi=%u res=%u inflates=%u threads=%d stack_hw=0x%X/0x%X state=0x%08X game_mode=%d players=%d\n",
+    out("SUMMARY %s fields=%u frames=%u first_stub_field=%s%d stubs=%d swaps=%u gfx=%u audio=%u ai=%u si=%u pi=%u res=%u inflates=%u threads=%d state=0x%08X game_mode=%d players=%d\n",
         g_name, boot_os_field(), pp_ld_u32(0x80142AFCu),
         g_first_stub_field == 0xFFFFFFFFu ? "none:" : "", g_first_stub_field == 0xFFFFFFFFu ? -1 : (int)g_first_stub_field,
         g_nstubs_seen, boot_stats.swaps, boot_stats.gfx_tasks, boot_stats.audio_tasks, boot_stats.ai_events, boot_stats.si_reads,
         boot_stats.pi_dmas, boot_stats.res_loads, boot_stats.inflates, boot_os_thread_count(),
-        boot_os_stack_high_water(), boot_os_stack_slice(), pp_ld_u32(0x801174B4u), pp_ld_s32(0x8014A110u), pp_ld_s16(0x8014A108u));
+        pp_ld_u32(0x801174B4u), pp_ld_s32(0x8014A110u), pp_ld_s16(0x8014A108u));
     if (cfg.verbose || g_trace) boot_os_dump(stdout);
     if (g_pak_on)
         for (int p = 0; p < 4; p++) {

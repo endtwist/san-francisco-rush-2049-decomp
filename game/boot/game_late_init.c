@@ -17,9 +17,10 @@
 #include "native/nat_host.h"
 #include "native/nat_bits.h"
 #include "native/nat_gfx3d.h"
+#include "native/nat_heap.h"
 #include "audio/snd_pools.h"
-u32 pp_heap_alloc(Heap *heap, u32 size);
-u32 pp_heap_alloc_top(Heap *heap, u32 size);
+void *pp_heap_alloc(Heap *heap, u32 size);
+void *pp_heap_alloc_top(Heap *heap, u32 size);
 void pp_scene_reset(void);
 void pp_view_records_reset_all(void);
 void pp_profile_slots_init(void);
@@ -38,24 +39,8 @@ void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6,
 #define HEAP_COUNT 50
 #define HEAP_ALIGN 10
 #define FRAME_BUFFER_BYTES 140832
-#define FRAME_LIST_A 0x800586D0u   /* origin: command list of task 0, also the frame block at start (a fixed area of the boot segment's .bss) */
-#define FRAME_LIST_B 0x8006A090u   /* origin: command list of task 1 */
-
-/* The two frame blocks and the two vertex buffers are native objects (nat_gfx3d.h: frame_dl, vtx_buffer). The words the RSP reads name them at
- * their places in the original memory map: a block at its task record's command list (taskrec[i].commands), a vertex buffer in the vertex area.
- * Placing them there makes every address word the frame writes (the task's data pointer, the matrix cursor, the G_VTX / G_MOVEMEM / G_MTX words
- * of the head and the vertices) one fixed address of the object, the one the renderer reads the frame at. */
-static void frame_blocks_place(void)
-{
-    s32 i;
-
-    for (i = 0; i < 2; i++) {
-        nat_foreign_remove(&frame_dl[i]);
-        nat_foreign_add(taskrec[i].commands, (u32)sizeof frame_dl[i], &frame_dl[i], (u32)sizeof frame_dl[i], 0, 0, "frame block");
-        nat_foreign_remove(vtx_buffer[i]);
-        nat_foreign_add(GFX3D_VTX_BASE + GFX3D_VTX_BYTES * (u32)i, GFX3D_VTX_BYTES, vtx_buffer[i], (u32)sizeof vtx_buffer[i], 0, 0, "vertex buffer");
-    }
-}
+/* The two frame blocks (nat_gfx3d.h: frame_dl, a fixed area of the boot segment's .bss each) are the command lists of the two frame tasks
+ * (taskrec[i].commands); the matrix cursor starts in the matrix area of the first. */
 #define FRAME_MTX_OFFSET 1728u
 #define FRAME_DL_OFFSET 40128u     /* the frame's display list starts this far into the block */
 _Static_assert(FRAME_DL_OFFSET == GFX3D_CMD_OFFSET && FRAME_MTX_OFFSET == GFX3D_MTX_OFFSET, "the frame block's command and matrix areas");
@@ -81,9 +66,9 @@ static void sound_buffer_release(void *block)
 /* ROM: 0x800EEA7C game_late_init */
 void pp_game_late_init(void)
 {
-    u32 buffer_a;
-    u32 buffer_b;
-    u32 buffer_c;
+    void *buffer_a;
+    void *buffer_b;
+    void *buffer_c;
 
     pp_heap_system_init(HEAP_COUNT, HEAP_ALIGN);
     pp_profile_slots_init();
@@ -97,27 +82,24 @@ void pp_game_late_init(void)
         {
         }
     pp_viewport_setup(boot_info_word(), bsp_vi_mode_index(), video.width, video.height);
-    buffer_a = (u32)pp_heap_alloc(NULL, FRAME_BUFFER_BYTES);
-    gfx.dl_buffer = buffer_a;
-    heap_block_use_count_adjust(nat_map_host(buffer_a), 0);
-    buffer_b = (u32)pp_heap_alloc_top(NULL, FRAME_BUFFER_BYTES);
-    scene_misc_state.frame_buffer_0 = buffer_b;
-    heap_block_use_count_adjust(nat_map_host(buffer_b), 0);
-    buffer_c = (u32)pp_heap_alloc_top(NULL, FRAME_BUFFER_BYTES);
-    frame_buffer_1 = buffer_c;
-    heap_block_use_count_adjust(nat_map_host(buffer_c), 0);
-    gfx.dl_buffer = (gfx.dl_buffer + 32) & ~63u;
-    scene_misc_state.frame_buffer_0 = (scene_misc_state.frame_buffer_0 + 32) & ~63u;
-    frame_buffer_1 = (frame_buffer_1 + 32) & ~63u;
+    buffer_a = pp_heap_alloc(NULL, FRAME_BUFFER_BYTES);
+    heap_block_use_count_adjust(buffer_a, 0);
+    buffer_b = pp_heap_alloc_top(NULL, FRAME_BUFFER_BYTES);
+    heap_block_use_count_adjust(buffer_b, 0);
+    buffer_c = pp_heap_alloc_top(NULL, FRAME_BUFFER_BYTES);
+    heap_block_use_count_adjust(buffer_c, 0);
+    /* each buffer starts at the 64-byte boundary the original's (block + 32) & ~63 gives (heap_payload_align: the block's place in the heap) */
+    gfx.dl_buffer = heap_payload_align(buffer_a, 32, 63);
+    scene_misc_state.frame_buffer_0 = heap_payload_align(buffer_b, 32, 63);
+    frame_buffer_1 = heap_payload_align(buffer_c, 32, 63);
     taskrec[1].next_framebuffer = frame_buffer_1;
-    taskrec[0].commands = FRAME_LIST_A;
-    taskrec[1].commands = FRAME_LIST_B;
-    frame_blocks_place();
+    taskrec[0].commands = &frame_dl[0];
+    taskrec[1].commands = &frame_dl[1];
     taskrec[0].reply_kind = TASK_KIND_VIEW;                  /* the kind of the message a finished frame task posts */
     taskrec[1].reply_kind = TASK_KIND_VIEW;
     taskrec[0].next_framebuffer = scene_misc_state.frame_buffer_0;
-    gfx_frame.block = frame_dl[0].head;                       /* the frame block at FRAME_LIST_A (frame_blocks_place) */
-    gfx_frame.mtx_cursor = FRAME_LIST_A + FRAME_MTX_OFFSET;
+    gfx_frame.block = frame_dl[0].head;                       /* the frame block of task 0 */
+    gfx_frame.mtx_cursor = (GuMtx *)&frame_dl[0].head[FRAME_MTX_OFFSET];
     gfxp = frame_dl[0].cmds;                                  /* its display list, FRAME_DL_OFFSET into the block */
     frame_dl_start = gfxp;
     pp_scene_reset();

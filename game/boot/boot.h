@@ -99,8 +99,6 @@ int  boot_os_spin_in_field(void);
  * playing at COUNT now plays (dflt = the host's hardware model); NULL otherwise */
 extern u64 (*boot_os_ai_len_hook)(u32 len, u64 now, u64 dflt);
 int  boot_os_thread_count(void);
-u32  boot_os_stack_high_water(void); /* deepest thread shadow-stack use (bytes) */
-u32  boot_os_stack_slice(void);      /* per-thread shadow-stack slice (bytes) */
 const char *boot_os_current_name(void);
 #include <stdio.h>
 void boot_os_dump(FILE *f);         /* every thread: state, the queue it waits on */
@@ -133,10 +131,10 @@ void boot_pak_power_on(void);
 u8   boot_pak_status(int port);
 int  boot_pak_joybus(int port, const u8 *cmd, int tx, u8 *res, int rx);
 
-/* the host's per-frame hook (NULL in the game): called at every entry to game_loop (ROM 0x800FD464), before its first statement. The app's
+/* the host's per-frame hook (NULL in the game): called at every entry to game_loop (ROM: 0x800FD464), before its first statement. The app's
  * and the runner's options (unlock all, exit game) and the side-by-side frame count use it; the original has no such call. */
 extern void (*boot_game_loop_hook)(void);
-/* the host's EXIT GAME hook (NULL in the game): called after the main menu's EXIT GAME item called the empty ROM function 0x800EE7AC */
+/* the host's EXIT GAME hook (NULL in the game): called after the main menu's EXIT GAME item called the empty function (ROM: 0x800EE7AC) */
 extern void (*boot_exit_game_hook)(void);
 /* the host's code-image hook (NULL in the game): called when boot_res_load_code has loaded a code image (boot_res_overlay says which overlay
  * is resident), before the game's code runs on it */
@@ -147,7 +145,8 @@ int  boot_res_open(const char *dir);         /* 0 ok */
 int  boot_res_power_on(void);                /* IPL3: boot-segment data sections, boot info */
 extern u32 boot_res_mem_size;                /* the RAM size the IPL3 reports (osMemSize): 8 MB with the Expansion Pak (the default), 4 MB without; the runner sets it */
 /* code image / resource loaders (decoded bytes from the resources folder) */
-long boot_res_load_code(u32 rom, u32 dst);   /* code image <rom>: data sections -> dst, code zeroed; image size or -1 */
+const GcResEntry *boot_res_code_image(u32 rom);   /* the code image at cartridge offset rom, NULL: none */
+long boot_res_load_code(const GcResEntry *image); /* the image's data sections into the state they initialise, code cleared; image size */
 long boot_res_load_by_rom(u32 rom, void *dst, u32 maxlen); /* resource whose table rom == rom, decoded into the host buffer dst (NULL: its size only) */
 int  boot_res_pi_read(u32 rom, void *dst, u32 len);        /* raw cartridge bytes (raw resources) into the host buffer dst */
 /* the same two into the game's memory block that a typed pointer names */

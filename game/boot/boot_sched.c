@@ -445,8 +445,8 @@ void bs_vi_mode_tick(void)
     if (counter != 0)
         return;
     selected = bv_base_mode();
-    if ((selected->field[0].y_scale & 0xFFFF) == (nat_vi.current->field[0].y_scale & 0xFFFF))
+    if ((selected->field[0].y_scale & 0xFFFF) == (bv_mode_in_force()->field[0].y_scale & 0xFFFF))
         osViBlack(0);
-    osViSetMode(nat_vi.current);
+    osViSetMode(bv_mode_in_force());
     osViSetSpecialFeatures(0xAA);
 }
