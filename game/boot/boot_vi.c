@@ -18,6 +18,8 @@
  * interrupt or thread switch can occur between its two halves (the platform scheduler switches threads at blocking calls only).
  *
  * ROM: 0x800015F0  bv_mode_build
+ * ROM: 0x800013C0  viEnableAccum (bv_time_enable)
+ * ROM: 0x800013DC  viDisableAccum (bv_time_disable)
  * ROM: 0x800014F0  bv_deadline_set
  * ROM: 0x8000153C  bv_deadline_add
  */

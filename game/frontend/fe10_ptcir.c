@@ -12,7 +12,7 @@
  * ROM: 0x8039BB80 (712 bytes)  fe_cir_layout
  * ROM: 0x8039BE48 (760 bytes)  fe_cir_setup
  * ROM: 0x8039C140 (1984 bytes)  fe_cir_screen
- * ROM: 0x8039B120 (244 bytes)  unl_circuit_progress
+ * ROM: 0x8039B120 (244 bytes)  unl_circuit_progress (fe_cir_unl_progress)
  * ROM: 0x8039B214 (836 bytes)  fe_cir_code_input
  * ROM: 0x8039B908 (128 bytes)  fe_cir_points_text
  * ROM: 0x8039B988 (152 bytes)  fe_cir_standing_text

@@ -26,6 +26,8 @@
  * ROM: 0x80002238  main_thread_entry
  * ROM: 0x800024FC  game_thread_entry
  * ROM: 0x80002540  bsp_lock_init
+ * ROM: 0x80002598  bsp_lock_take (decomp_lock_take)
+ * ROM: 0x8000262C  bsp_lock_give (decomp_lock_give)
  * ROM: 0x80001DFC  bsp_vi_mode_index
  * ROM: 0x800FD464  bsp_game_loop
  * ROM: 0x800AC75C  loader_thread_entry
@@ -287,7 +289,8 @@ static s32 lzss_decode_to(u32 rom, void *dst)
 
 /* ---- the decompressor lock ----------------------------------------------------- */
 /* ROM: 0x80002540: create the lock (one token) */
-static void bsp_lock_init(void)
+void bsp_lock_init(void);
+void bsp_lock_init(void)
 {
     decomp_lock_ready = true;
     osCreateMesgQueue(&decomp_lock, decomp_lock_slots, 1);
@@ -295,7 +298,8 @@ static void bsp_lock_init(void)
 }
 
 /* ROM: 0x80002598 (block): take the token; 1 taken, 0 busy (non-blocking) */
-static s32 bsp_lock_take(s32 block)
+s32 bsp_lock_take(s32 block);
+s32 bsp_lock_take(s32 block)
 {
     if (!decomp_lock_ready)
         bsp_lock_init();
@@ -309,7 +313,8 @@ static s32 bsp_lock_take(s32 block)
 }
 
 /* ROM: 0x8000262C: give it back */
-static void bsp_lock_give(void)
+void bsp_lock_give(void);
+void bsp_lock_give(void)
 {
     osSendMesg(&decomp_lock, NULL, OS_MESG_NOBLOCK);
 }
