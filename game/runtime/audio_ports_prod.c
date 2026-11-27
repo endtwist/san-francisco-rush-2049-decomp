@@ -38,16 +38,13 @@ PPRet pp_thunk_audio_options_input(const PPArg *a)
 const PPPortInfo pp_info_audio_options_input = { "audio_options_input", 0x800D7634u, "", 'v', 32, pp_thunk_audio_options_input, 'g' };
 
 /* audio/audio_task_submit.c */
-void pp_audio_task_submit(const AudioTask *task);
+void pp_audio_task_submit(void);
 
+/* the argument (the OSTask) is always the hardware layer's, hw.task_* (hw_task_submit): the function reads those members */
 PPRet pp_thunk_audio_task_submit(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r);
-    u32 os_task = a[0].v.i;
-    AudioTask task;
-    task.commands = (const AudioBlock *)nat_map_host(nb_get_u32(os_task + 0x30u));
-    task.blocks = nb_get_u32(os_task + 0x34u);
-    pp_audio_task_submit(&task);
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    pp_audio_task_submit();
     return r;
 }
 const PPPortInfo pp_info_audio_task_submit = { "audio_task_submit", 0x8010FBE0u, "i", 'v', 32, pp_thunk_audio_task_submit, 'g' };

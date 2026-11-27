@@ -8,10 +8,9 @@
  * the engine state are the model's.
  *
  * gc_audio_vi_tick runs one video frame of the audio side in thread-priority
- * order: audio tasks already posted to the scheduler, the AI buffer-done steps,
- * the retrace messages, the sound-command thread, the audio thread (MusyX frame
- * callback), the DMA-list thread, then the audio tasks again.
- * gc_audio_sp_task_start stands in for the RSP: it hands an audio task to the mixer.
+ * order: the AI buffer-done steps, the retrace messages, the sound-command thread,
+ * the audio thread (MusyX frame callback), then the DMA-list thread. An audio task
+ * goes through the scheduler (audio_task_submit); its RSP start runs the mixer.
  *
  * ROM: none (C helper)
  */
@@ -24,72 +23,12 @@ void pp_snd_audio_frame(void);
 void pp_dma_message_handle(void);   /* memory/dma_thread_main.c */
 void musyx_sound_cmd_handle(OSMesg msg);   /* sound_cmd_thread.c: the thread's loop body */
 
-void (*gc_audio_task_hook)(u32 data_ptr, u32 nsfd);
-
-static s32 recv_nb(OSMesgQueue *q, OSMesg *slot)
-{
-    return osRecvMesg(q, slot, OS_MESG_NOBLOCK);
-}
-
-static s32 send_nb(OSMesgQueue *q, OSMesg msg)
-{
-    return osSendMesg(q, msg, OS_MESG_NOBLOCK);
-}
-
 /* the scheduler's retrace message (the first s16 of the scheduler record is the kind) */
 static const NatSchedMsg retrace_message = { NAT_SCHED_MSG_RETRACE };
 
 s32 gc_audio_post_retrace(void)
 {
     return osSendMesg(nat_queue(NAT_Q_AUDIO_CLIENT), (OSMesg)&retrace_message, OS_MESG_NOBLOCK);
-}
-
-s32 gc_audio_sp_task_start(const OSScTask *task)
-{
-    u32 data, n;
-    if (task->task_type != 2)                        /* M_AUDTASK */
-        return -1;
-    data = task->data_ptr;                           /* the first SFD block */
-    n = task->data_size;                             /* the SFD count */
-    if (gc_audio_task_hook)
-        gc_audio_task_hook(data, n);
-    return gc_audio_submit_sfd(data, n);
-}
-
-/* Completes an audio task: the done message goes to its reply queue and the scheduler's current RSP task is cleared. */
-static void complete_task(OSScTask *task)
-{
-    if (sched.rsp_task == task)
-        sched.rsp_task = NULL;
-    send_nb(task->reply_queue, (OSMesg)task->reply_msg);
-}
-
-s32 gc_audio_sched_audio_tasks(void)
-{
-    OSMesgQueue *tq = sched.command_queue, *iq = sched.interrupt_queue;
-    s32 n = tq->msgCount, ran = 0, i;
-    for (i = 0; i < n; i++) {
-        OSMesg m = NULL;
-        if (recv_nb(tq, &m) != 0)
-            break;
-        if (m != NULL && ((OSScTask *)m)->task_type == 2) {
-            gc_audio_sp_task_start((OSScTask *)m);
-            complete_task((OSScTask *)m);
-            ran++;
-            {   /* consume the matching wake-up message (0x29E), keep every other message in order */
-                s32 k = iq->msgCount, j, taken = 0;
-                for (j = 0; j < k; j++) {
-                    OSMesg wake = NULL;
-                    if (recv_nb(iq, &wake) != 0) break;
-                    if (!taken && (uintptr_t)wake == 0x29Eu) { taken = 1; continue; }
-                    send_nb(iq, wake);
-                }
-            }
-        } else {
-            send_nb(tq, m);                          /* not ours: back to the tail */
-        }
-    }
-    return ran;
 }
 
 s32 gc_audio_thread_step(void)
@@ -102,14 +41,6 @@ s32 gc_audio_thread_step(void)
     switch (type) {
     case NAT_SCHED_MSG_RETRACE: {
         if (cb_frame != 0) {
-            /* The game spins while the scheduler's current RSP task is the audio task. On the host
-             * the RSP stage is synchronous, so a task still current here is one a dump caught
-             * in flight: finish it (RSP stage + __scTaskComplete) instead of spinning. */
-            OSScTask *cur = cur_aud;
-            if (cur != NULL && cur == sched.rsp_task) {
-                gc_audio_sp_task_start(cur);
-                complete_task(cur);
-            }
             pp_snd_audio_frame();   /* the only frame callback the game installs (snd_audio_frame) */
         }
         clock = clock + tick_len;
@@ -257,7 +188,7 @@ s32 gc_audio_vi_tick(void)
      * sound-command thread's body (gcb.c) must not leave it marked as running */
     g_in_thread = 0;
     g_sched = 0;
-    tasks = gc_audio_sched_audio_tasks();          /* a task already posted runs first */
+    tasks = (s32)nat_audio_task_total();
     for (g_ai_acc += GC_AUD_AI_PER_VI; g_ai_acc >= 1.0; g_ai_acc -= 1.0)
         gc_audio_ai_step();
     g_sched = 1;                                   /* __scHandleRetrace: every client first */
@@ -268,6 +199,5 @@ s32 gc_audio_vi_tick(void)
     while (gc_audio_thread_step() >= 0)            /* pri 9: MusyX frame callback */
         ;
     gc_dma_thread_step();                           /* PI completions of the frame's requests */
-    tasks += gc_audio_sched_audio_tasks();
-    return tasks;
+    return (s32)nat_audio_task_total() - tasks;          /* the audio tasks the scheduler ran this frame */
 }

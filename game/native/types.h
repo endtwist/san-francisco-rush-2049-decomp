@@ -387,7 +387,7 @@ typedef struct circuit_t circuit_t;
 typedef struct ChaseOffsetDir ChaseOffsetDir;
 typedef struct ChaseLiftDir ChaseLiftDir;
 typedef struct chase_follow_timer_t chase_follow_timer_t;
-typedef struct gc_aud_sctask_t gc_aud_sctask_t;
+typedef struct OSScTask gc_aud_sctask_t;   /* the audio task record of the scheduler (audio_task_submit): an OSScTask */
 typedef struct stick_t stick_t;
 typedef struct p1_cur_t p1_cur_t;
 typedef struct edge_t edge_t;
@@ -1762,7 +1762,7 @@ struct hw_engine_lock_t {
     s32 engine_lock_depth;
 };
 
-/* hw_t: 152 bytes native, 860 bytes N64 */
+/* hw_t: 216 bytes native, 860 bytes N64 */
 struct hw_t {
     u32 frame_callback_install_fn;
     u32 frame_callback_remove_fn;
@@ -1801,6 +1801,22 @@ struct hw_t {
     u32 delay_buffer;
     u16 last_built_index;
     s16 frame_callback_drain;
+    u32 task_type;
+    u32 task_flags;
+    u32 task_ucode_boot;
+    u32 task_ucode_boot_size;
+    u32 task_ucode;
+    u32 task_ucode_size;
+    u32 task_ucode_data;
+    u32 task_ucode_data_size;
+    u32 task_dram_stack;
+    u32 task_dram_stack_size;
+    u32 task_output_buff;
+    u32 task_output_buff_size;
+    u32 task_data_ptr;
+    u32 task_data_size;
+    u32 task_yield_data_ptr;
+    u32 task_yield_data_size;
 };
 
 /* snd_engine_t: 1 bytes native, 1 bytes N64 */
@@ -4990,16 +5006,6 @@ struct ChaseLiftDir {
 /* chase_follow_timer_t: 4 bytes native, 4 bytes N64 */
 struct chase_follow_timer_t {
     f32 timer;
-};
-
-/* gc_aud_sctask_t: 24 bytes native, 88 bytes N64 */
-struct gc_aud_sctask_t {
-    u8 _pad_0x0[0x4];
-    u32 flags;
-    u8 _pad_0x8[0x4];
-    u32 framebuffer;
-    u32 msgq;
-    u32 msg;
 };
 
 /* stick_t: 8 bytes native, 8 bytes N64 */

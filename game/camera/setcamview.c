@@ -5,8 +5,8 @@
  * death, orbit, fixed, steady-move, backward and fixed-direction cameras). The car is a CarData and its physics record cars[car->pl_car]; the
  * view's eye, orientation and smoothed eye are View members, the view matrix its right / up / forward vectors, and the orientation operand of the
  * camera functions the nine floats from dr_uvs_tilt_00. The profile chain of the car's player (profile_types.h) is a parameter; only the
- * steady-move camera reads it. The original stops the game thread around the chase camera's force average and starts it again; the native threads
- * run one at a time and switch only in a blocking call, so nothing runs between the two and neither is called.
+ * steady-move camera reads it. The chase camera stops the sim thread around its average of the peak forces (which the sim thread accumulates) and
+ * starts it again, as update_game_data does around its copy of the car model.
  *
  * ROM: 0x800EB028 (1640 bytes)
  *
@@ -14,6 +14,7 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_view.h"
+#include "native/nat_platform.h"
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
@@ -26,6 +27,7 @@ void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const Pro
 void View3Cam(const CarData *car, const f32 *vel);
 void cam_path_follow(s16 update, const CarData *object, const f32 *position, const f32 *matrix);
 s32 pp_pos_pull_toward_target_if_blocked(f32 *pos, const f32 *target);
+OSThread *boot_sim_thread(void);    /* boot/boot_spine.c: the sim thread */
 
 /* the eye leaves the call as the sum of the call's result and the eye (operand order: result first) */
 static void eye_add(View *cam, const f32 *v)
@@ -95,6 +97,7 @@ void setcamview(CarData *e, const ProfileOwner *owner)
         vec_t *vel = &NAT_AT(vec, e->view_slot);
         s32 lane;
 
+        osStopThread(boot_sim_thread());
         k = drivers_eye_force_scale;
         lo = drivers_eye_force_min;
         hi = drivers_eye_force_max;
@@ -123,6 +126,7 @@ void setcamview(CarData *e, const ProfileOwner *owner)
             *bf0 = 0.0f;
             *bf1 = 0.0f;
         }
+        osStartThread(boot_sim_thread());
         d = acc_elasticity;
         nd = 1.0f - d;
         for (lane = 0; lane < 2; lane++) {

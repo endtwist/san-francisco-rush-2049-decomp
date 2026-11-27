@@ -1957,6 +1957,22 @@ member	hw_t	work_buffer	0x2DC	124	4	1	4	be	u32			N4b.tsv	5
 member	hw_t	delay_loop	0x2E0	128	4	1	4	be	ptr	AudioLoop		N4b.tsv	7
 member	hw_t	delay_position	0x2E4	136	4	1	4	be	s32			N4b.tsv	6
 member	hw_t	delay_buffer	0x2E8	140	4	1	4	be	u32			N4b.tsv	6
+member	hw_t	task_type	0x2F0	148	4	1	4	be	u32			audio sched	6
+member	hw_t	task_flags	0x2F4	152	4	1	4	be	u32			audio sched	6
+member	hw_t	task_ucode_boot	0x2F8	156	4	1	4	be	u32			audio sched	6
+member	hw_t	task_ucode_boot_size	0x2FC	160	4	1	4	be	u32			audio sched	6
+member	hw_t	task_ucode	0x300	164	4	1	4	be	u32			audio sched	6
+member	hw_t	task_ucode_size	0x304	168	4	1	4	be	u32			audio sched	6
+member	hw_t	task_ucode_data	0x308	172	4	1	4	be	u32			audio sched	6
+member	hw_t	task_ucode_data_size	0x30C	176	4	1	4	be	u32			audio sched	6
+member	hw_t	task_dram_stack	0x310	180	4	1	4	be	u32			audio sched	6
+member	hw_t	task_dram_stack_size	0x314	184	4	1	4	be	u32			audio sched	6
+member	hw_t	task_output_buff	0x318	188	4	1	4	be	u32			audio sched	6
+member	hw_t	task_output_buff_size	0x31C	192	4	1	4	be	u32			audio sched	6
+member	hw_t	task_data_ptr	0x320	196	4	1	4	be	u32			audio sched	6
+member	hw_t	task_data_size	0x324	200	4	1	4	be	u32			audio sched	6
+member	hw_t	task_yield_data_ptr	0x328	204	4	1	4	be	u32			audio sched	6
+member	hw_t	task_yield_data_size	0x32C	208	4	1	4	be	u32			audio sched	6
 member	hw_t	last_built_index	0x358	144	2	1	2	be	u16			N4b.tsv	8
 member	hw_t	frame_callback_drain	0x35A	146	2	1	2	be	s16			N4.tsv	4
 member	snd_engine_t	initialized	0x0	0	1	1	1	be	u8			N4b.tsv	35
@@ -3798,12 +3814,28 @@ member	ChaseLiftDir	x	0x0	0	4	1	4	be	f32				2
 member	ChaseLiftDir	y	0x4	4	4	1	4	be	f32				2
 member	ChaseLiftDir	z	0x8	8	4	1	4	be	f32				2
 member	chase_follow_timer_t	timer	0x0	0	4	1	4	be	f32			N4b.tsv	14
-member	gc_aud_sctask_t	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
-member	gc_aud_sctask_t	flags	0x4	4	4	1	4	be	u32			rec H4	13
-member	gc_aud_sctask_t	_pad_0x8	0x8	8	1	4	1	be	bytes			prune	0
-member	gc_aud_sctask_t	framebuffer	0xC	12	4	1	4	be	u32			rec H4	13
-member	gc_aud_sctask_t	msgq	0x50	16	4	1	4	be	u32			rec H4	13
-member	gc_aud_sctask_t	msg	0x54	20	4	1	4	be	u32			rec H4	13
+member	gc_aud_sctask_t	next	0x0	0	4	1	4	be	ptr	OSScTask		audio sched	20
+member	gc_aud_sctask_t	state	0x4	8	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	flags	0x8	12	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	framebuffer	0xC	16	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	task_type	0x10	20	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	task_flags	0x14	24	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	ucode_boot	0x18	28	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	ucode_boot_size	0x1C	32	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	ucode	0x20	36	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	ucode_size	0x24	40	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	ucode_data	0x28	44	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	ucode_data_size	0x2C	48	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	dram_stack	0x30	52	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	dram_stack_size	0x34	56	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	rdp_buffer	0x38	60	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	rdp_size	0x3C	64	4	1	4	be	ptr	OSScSize		audio sched	20
+member	gc_aud_sctask_t	data_ptr	0x40	72	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	data_size	0x44	76	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	yield_data_ptr	0x48	80	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	yield_data_size	0x4C	84	4	1	4	be	u32			audio sched	20
+member	gc_aud_sctask_t	reply_queue	0x50	88	4	1	4	be	ptr			audio sched	20
+member	gc_aud_sctask_t	reply_msg	0x54	96	4	1	4	be	ptr			audio sched	20
 member	stick_t	horizontal	0x0	0	4	1	4	be	s32			decomp struct field Axes8.horizontal (port generator comment)	42
 member	stick_t	vertical	0x4	4	4	1	4	be	s32			decomp struct field Axes8.vertical (port generator comment)	120
 member	p1_cur_t	buttons	0x0	0	4	1	4	be	u32			N3.tsv	17
@@ -29604,9 +29636,6 @@ member	OSScClient	next	0x0	0	4	1	4	be	ptr	OSScClient		heap_types.spec	20
 member	OSScClient	queue	0x4	8	4	1	4	be	ptr			heap_types.spec	20
 member	OSSched	retrace_msg	0x0	0	2	1	2	be	u16			heap_types.spec	20
 member	OSSched	prenmi_msg	0x20	2	2	1	2	be	u16			heap_types.spec	20
-member	OSSched	interrupt_queue	0x40	8	4	1	4	be	ptr			heap_types.spec	20
-member	OSSched	command_queue	0x78	16	4	1	4	be	ptr			heap_types.spec	20
-member	OSSched	thread	0xB0	24	4	1	4	be	ptr			heap_types.spec	20
 member	OSSched	client_list	0x260	32	4	1	4	be	ptr	OSScClient		heap_types.spec	20
 member	OSSched	audio_head	0x264	40	4	1	4	be	ptr	OSScTask		heap_types.spec	20
 member	OSSched	gfx_head	0x268	48	4	1	4	be	ptr	OSScTask		heap_types.spec	20

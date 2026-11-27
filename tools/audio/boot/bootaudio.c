@@ -1,6 +1,6 @@
 /* tools/audio/boot/bootaudio.c — the decompiled boot (game/boot, references/boot-and-threads.md) with the audio
  * path heard: every audio RSP task the game's own scheduler starts goes through the high-level
- * mixer (gc_audio_sp_task_start -> gc_audio_submit_task), the AI buffers the AI thread queues
+ * mixer (the scheduler's RSP start -> the platform sink -> gc_audio_submit_task), the AI buffers the AI thread queues
  * are logged, and the 48 kHz output is written as a WAV.
  *
  * usage: bootaudio --resources DIR [--fields N] [--script FILE] [--wav OUT.wav] [--dump OUT.bin]
@@ -11,6 +11,7 @@
 #include "boot.h"
 #include "audio/audio_thread.h"
 #include "audio/audio_out.h"
+#include "native/nat_platform.h"   /* the mixer sink of the platform */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -110,11 +111,13 @@ static void on_pad(void *user, int ch, u16 *b, s8 *x, s8 *y, int *present)
         *b = up ? 0 : g_steps[i].buttons; *x = g_steps[i].x; *y = g_steps[i].y;
     }
 }
-static void on_sp(void *user, const struct OSScTask *task, u32 type)
+/* an audio task never reaches the sp_task hook: the scheduler's RSP start (osSpTaskStartGo of type 2) hands its command list to the platform's
+ * mixer sink, this one (counted, then mixed as audio_out's own sink does) */
+static void on_sp(void *user, const struct OSScTask *task, u32 type) { (void)user; (void)task; (void)type; }
+static void on_audio_task(const AudioTask *task, void *ud)
 {
-    (void)user;
-    if (type != 2) return;
-    s32 n = gc_audio_sp_task_start(task);
+    (void)ud;
+    int n = gc_audio_submit_task(task->commands, task->blocks);
     g_aud_tasks++;
     if (n > 0) g_aud_frames += (u32)n;
 }
@@ -173,6 +176,7 @@ int main(int argc, char **argv)
     }
     if (!cfg.resources) { fprintf(stderr, "bootaudio: --resources DIR required\n"); return 2; }
     gc_audio_init(48000.0, 1);
+    nat_audio_set_sink(on_audio_task, NULL);
     cfg.hooks.retrace = on_retrace;
     cfg.hooks.pad = on_pad;
     cfg.hooks.sp_task = on_sp;

@@ -447,6 +447,7 @@ void dc_stub_result(u64 *iregs, u64 *fregs)
         for (u32 i = 0; i < d->nchg; i++) {
             u32 p = d->chg[2 * i];
             if (p < GC_RDRAM_SIZE) continue;
+            if (cur && (0x80000000u | p) >= cur->entry_sp) continue;     /* a word of a frame above the call's own (its caller's): no local of the native function holds it */
             int ireg = 0;
             for (u32 k = 0; k < d->nargs && k < PP_MAXARGS; k++) {
                 if (d->a[k].k != 'i') continue;      /* the integer arguments take x0, x1, ... in order */
@@ -983,6 +984,7 @@ static DCase *case_with_callee_reads(const DCase *c)
     return m;
 }
 
+static u32 *g_fill_a, *g_fill_v; static u32 g_nfill;     /* --fill: the ROM constants of the image (parse_fill) */
 static int run_case_f(const DCase *c)
 {
     if (!g_perturb_run && !getenv("DC_NO_CALLEE_READS")) c = case_with_callee_reads(c);
@@ -990,6 +992,7 @@ static int run_case_f(const DCase *c)
     ev_reset(c);
     memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
+    if (g_perturb_run) for (u32 i = 0; i < g_nfill; i++) poke_word(gc_rdram, pp_scratch, g_fill_a[i], g_fill_v[i]);     /* the ROM constants (--fill) */
     for (u32 i = 0; i < c->nw; i++) poke_word(gc_rdram, pp_scratch, c->w[3 * i], c->w[3 * i + 1]);
     /* The stack arguments (the fifth on): the ROM's caller stores them in its outgoing argument area at sp + 0x10 before the call, and a callee
      * without a frame of its own may spill its argument registers there again (ai_path_nearest writes a_cur to sp + 0x10). The reference port takes
@@ -1138,9 +1141,31 @@ static void parse_const(const char *s)
         if (*e != ',') break;
     }
 }
+/* --fill FILE (lines `ADDR VALUE`, hex): the ROM constants of the image, the words of the shipped .data / .rodata segments that the native model has no
+ * member for (the native code has them compiled in) and that no function writes (tools/native/dc.py rom_constants). A recording holds only the words the
+ * seed read; a variant can take a path that reads one the seed never read, which the replayed image held as 0 while the native code uses the constant.
+ * The perturbation runs (seed capture and variants) start from an image holding them, and the variants leave them alone (as `dc-keep:` words). */
+static void parse_fill(const char *path)
+{
+    FILE *f = fopen(path, "r");
+    unsigned a, v; u32 cap = 0;
+    if (!f) { fprintf(stderr, "dc: --fill %s: cannot open\n", path); exit(2); }
+    while (fscanf(f, "%x %x", &a, &v) == 2) {
+        if (g_nfill == cap) { cap = cap ? 2 * cap : 4096; g_fill_a = realloc(g_fill_a, cap * 4); g_fill_v = realloc(g_fill_v, cap * 4); }
+        g_fill_a[g_nfill] = a & 0x1FFFFFFFu; g_fill_v[g_nfill] = v; g_nfill++;     /* the file is in address order */
+    }
+    fclose(f);
+}
+static int filled(u32 phys)
+{
+    u32 lo = 0, hi = g_nfill;
+    while (lo < hi) { u32 m = (lo + hi) / 2; if (g_fill_a[m] < phys) lo = m + 1; else hi = m; }
+    return lo < g_nfill && g_fill_a[lo] == (phys & ~3u);
+}
 static int kept(u32 phys)
 {
     u32 a = 0x80000000u | phys;
+    if (filled(phys)) return 1;
     for (int i = 0; i < g_nkeep; i++) if (a >= g_keep_lo[i] && a <= g_keep_hi[i]) return 1;
     for (int i = 0; i < g_nconst; i++) if (a == g_const_a[i]) return 1;
     return 0;
@@ -1518,6 +1543,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--perturb-out") && i + 1 < argc) pert_out = argv[++i];
         else if (!strcmp(argv[i], "--keep") && i + 1 < argc) parse_keep(argv[++i]);
         else if (!strcmp(argv[i], "--const") && i + 1 < argc) parse_const(argv[++i]);
+        else if (!strcmp(argv[i], "--fill") && i + 1 < argc) parse_fill(argv[++i]);
         else if (!strcmp(argv[i], "--inline") && i + 1 < argc) parse_inline(argv[++i]);
         else if (!strcmp(argv[i], "--objects") && i + 1 < argc) g_objects = argv[++i];
         else if (!strcmp(argv[i], "--vary") && i + 1 < argc) parse_vary(argv[++i]);
