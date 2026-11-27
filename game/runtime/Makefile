@@ -116,7 +116,7 @@ HAND_OBJS := $(BUILD)/obj/hand/hand_adapters.o $(patsubst %.c,$(BUILD)/obj/hand/
 VAL_OBJS  := $(BUILD)/obj/rt/pp_fallback_rom.o $(BUILD)/obj/rt/mipsi.o $(BUILD)/obj/rt/oracle.o $(HAND_OBJS) \
              $(BUILD)/obj/gen_hand/hand_discovered.o
 # hand ports cross-checked by the hand adapters + the core shim
-CORE_SRCS := $(GC)/core/core.c $(GC)/core/os_shim.c
+CORE_SRCS := $(GC)/core/core.c $(GC)/core/test/rdram_mirror.c $(GC)/core/os_shim.c
 # the native state (game/native): the globals of the converted functions, the serializer and the native heap. A tree with converted
 # functions links them into every program that links the production library (the converted functions name the native globals).
 NATIVE_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/native/native_layout.c $(GC)/native/nat_callbacks.c $(GC)/native/native_ser.c $(GC)/native/nat_heap.c $(GC)/native/nat_locks.c $(GC)/native/nat_queues.c $(GC)/native/nat_font.c $(GC)/native/nat_res_typed.c $(GC)/native/loaders/nl_map.c $(GC)/native/loaders/nl_arr.c $(GC)/native/loaders/nl_res.c $(GC)/native/loaders/nl_objs.c $(GC)/native/loaders/nl_dl.c $(GC)/native/loaders/nl_formats.c $(GC)/native/nat_res_fill.c $(GC)/native/nat_host.c $(GC)/native/nat_audio_task.c $(GC)/native/loaders/nl_save.c $(GC)/native/loaders/nl_samplebank.c $(GC)/native/loaders/nl_samplebank_global.c $(GC)/boot/title_pos_calc.c $(GC)/boot/viewport_setup.c $(GC)/input/pad_host_read.c $(GC)/native/nat_bridge.c))
@@ -131,14 +131,14 @@ NATIVE_LIB_DEPS += $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(N
 HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(CORE_SRCS))
 # the wave-1 oracle program: the ports are native functions, so it links the production libraries behind its own objects (the platform kernel of
 # libgamecore_ported.a replaces the reference kernel os_shim.c; the host core without it, with the PI map)
-ORACLE_HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(GC)/core/core.c $(GC)/core/pi_map.c)
+ORACLE_HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(GC)/core/core.c $(GC)/core/test/rdram_mirror.c $(GC)/core/pi_map.c)
 GCLIB := $(GCB)/lib/libgamecore.a
 
 # the production link of the stand-alone programs (regcheck, prodcheck, stubscan, shimcheck): what tools/playable/run links with the library:
 # the boot spine (hand-written, libgamecore.a), the host core without the reference kernel (os_shim.c), and the platform kernel
 # (nat_platform.c, nat_hw.c: also in the library; the object named on the command line wins)
 BOOT_NAMES := boot_os boot_pak boot_pfs boot_pfs_rom boot_res boot_spine boot_inflate boot_sched boot_libultra boot_vi boot_gfx boot_frontend boot_menu boot_players boot_mode boot_adapters boot_online
-PROD_LINK_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/boot/,$(addsuffix .c,$(BOOT_NAMES))) $(GC)/core/core.c $(GC)/core/pi_map.c $(GC)/native/nat_platform.c $(GC)/native/nat_hw.c)
+PROD_LINK_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/boot/,$(addsuffix .c,$(BOOT_NAMES))) $(GC)/core/core.c $(GC)/core/test/rdram_mirror.c $(GC)/core/pi_map.c $(GC)/native/nat_platform.c $(GC)/native/nat_hw.c)
 $(BUILD)/host/boot/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv -fno-strict-aliasing -I$(GC)/boot
 # rdl_hud.c was compiled as part of the render adapter unit (HAND_CFLAGS); it keeps those semantics as a source of its own
 $(BUILD)/host/render/rdl_hud.o: HOST_CFLAGS += -std=gnu11 -fwrapv -fno-strict-aliasing
@@ -276,8 +276,8 @@ $(BUILD)/shimcheck: $(ROOT)/shims/test_shims_prod.c $(ROOT)/shims/pp_shims.h $(R
 SHIM_ORACLE_OBJS := $(BUILD)/obj/shims/shim_oracle.o $(SHIM_OBJS) $(PORT_OBJS) \
 	$(BUILD)/obj/rt/mipsi.o $(BUILD)/obj/rt/pp_fallback_rom_shimoracle.o
 shimoracle: $(BUILD)/shim_oracle
-$(BUILD)/shim_oracle: $(SHIM_ORACLE_OBJS) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/core/core.c $(GC)/core/pi_map.c) $(SHIM_DEPS) $(LIB) $(GCLIB)
-	@$(CC) -o $@ $(SHIM_ORACLE_OBJS) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/core/core.c $(GC)/core/pi_map.c) $(SHIM_DEPS) $(LIB) $(GCLIB) -lz -lm -lpthread && echo "linked $@"
+$(BUILD)/shim_oracle: $(SHIM_ORACLE_OBJS) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/core/core.c $(GC)/core/test/rdram_mirror.c $(GC)/core/pi_map.c) $(SHIM_DEPS) $(LIB) $(GCLIB)
+	@$(CC) -o $@ $(SHIM_ORACLE_OBJS) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/core/core.c $(GC)/core/test/rdram_mirror.c $(GC)/core/pi_map.c) $(SHIM_DEPS) $(LIB) $(GCLIB) -lz -lm -lpthread && echo "linked $@"
 
 # the oracle's port units, named as their objects are (obj/<name>.o; tools/port/mutgate.py)
 list:
