@@ -846,6 +846,7 @@ static int is_touched(u32 n64)
  * between those blocks and the residue, and a string of the 4 MB block had no home at all. */
 #define LANG_BLOCK_MAX 12896u
 #define LANG_TEXT_STRS 0x8017A4E4u       /* lang_text.strs: the first table, one word after the block's address */
+static int lang_strs_completed;      /* dc_lang_complete put lang_text.strs into the entry image */
 static void lang_block_view(void)
 {
     s32 slot = lang_res_slot;
@@ -855,7 +856,7 @@ static void lang_block_view(void)
     if (slot < 0 || slot >= 64) return;
     u32 data = res_slots[slot].data != NULL ? nat_map_n64(res_slots[slot].data) : 0u;   /* the slot's data word in the case */
     if (data >= 0x80000000u && is_touched(data)) base = data;
-    else if (lang_text.strs != NULL && is_touched(LANG_TEXT_STRS)) base = nat_map_n64(lang_text.strs) - 4u;
+    else if (lang_text.strs != NULL && (is_touched(LANG_TEXT_STRS) || lang_strs_completed)) base = nat_map_n64(lang_text.strs) - 4u;
     phys = base & 0x1FFFFFFCu;
     if (base < 0x80000000u || (base & 3) || phys + LANG_BLOCK_MAX > 0x800000u) return;
     for (u32 i = 0; i < g_ntouch; i++)
@@ -923,6 +924,27 @@ static void dc_heap_complete(u8 *rdram, const u32 *w, u32 n)
         if (entry_word(w, n, DC_EXPANSION_PAK & ~3u, &v)) pak = ((v >> (8u * (3u - (DC_EXPANSION_PAK & 3u)))) & 0xFFu) != 0;
         img_put(rdram, at + 16u, dc_heap_end_word(pak));
     }
+}
+
+/* lang_text.strs of a call that reads its strings through lang_text.strings / .header only (the RECORDS pages fe_records_p7 .. p10: lang_label): the
+ * native lang_table_block reads strs, the case holds neither it nor the language slot's data word. The game parses the block where res_load put it
+ * (0x8019D500 with the Expansion Pak, 0x8019CEE0 without: expansion_pak when the case holds it, else the 8 MB layout the harness heaps assume) and
+ * sets strs, its first table, one word after the block's address, together with the other tables: the entry image gets that word, as the game had it. */
+#define LANG_TEXT_STRINGS 0x8017A4ECu
+#define LANG_TEXT_HEADER 0x8017A4F0u
+#define LANG_BLOCK_8MB 0x8019D500u
+#define LANG_BLOCK_4MB 0x8019CEE0u
+static void dc_lang_complete(u8 *rdram, const u32 *w, u32 n)
+{
+    u32 v;
+    int pak = 1;
+
+    lang_strs_completed = 0;
+    if (entry_word(w, n, LANG_TEXT_STRS, &v) || img_word(rdram, LANG_TEXT_STRS) != 0) return;
+    if (!entry_word(w, n, LANG_TEXT_STRINGS, &v) && !entry_word(w, n, LANG_TEXT_HEADER, &v)) return;
+    if (entry_word(w, n, DC_EXPANSION_PAK & ~3u, &v)) pak = ((v >> (8u * (3u - (DC_EXPANSION_PAK & 3u)))) & 0xFFu) != 0;
+    img_put(rdram, LANG_TEXT_STRS, (pak ? LANG_BLOCK_8MB : LANG_BLOCK_4MB) + 4u);
+    lang_strs_completed = 1;
 }
 
 static Heap *dc_heap_of_origin(u32 at)
@@ -1083,7 +1105,7 @@ void *dc_native_payload_arg(u32 at)
 }
 
 /* the font block of the current font is completed in the case's entry image (dc_font_block.h) */
-void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 n) { (void)scratch; dc_font_block_complete(rdram, w, n); dc_heap_complete(rdram, w, n); }
+void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 n) { (void)scratch; dc_font_block_complete(rdram, w, n); dc_heap_complete(rdram, w, n); dc_lang_complete(rdram, w, n); }
 
 static void prepare_locks(const u32 *w, u32 n)
 {
