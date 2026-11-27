@@ -467,7 +467,7 @@ static void kernel_image_compose(u8 *img)
     k_composing = 1;
     nat_map_peek(1);
     if (!gc_rdram) {                        /* the game runs unattached (no residue image): the production page source composes every byte */
-        for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) gfx_page_read(pa, img + pa, 4096);
+        gfx_page_read(0, img, GC_RDRAM_SIZE);   /* one read of the whole memory: the page source composes any range (each origin is visited once, not per page) */
     } else {
         if (k_exact) {                      /* the game's own read of every byte (slow): what the fast path below must equal */
             for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) nat_mem_read(0x80000000u | pa, img + pa, 4096);
