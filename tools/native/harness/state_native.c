@@ -26,6 +26,8 @@
 #include "../../../game/audio/musyx/musyx_os.h"
 #include "../../../game/boot/boot_vi.h"
 #include "../../../game/boot/boot.h"
+#include "runtime/pp_shadow.h"
+#define DC_DEFAULT_HEAP_WORD 0x801527C8u   /* heap.default_heap: the word a case reads when it reads the default heap */
 
 const int dc_native_identity = 0;
 
@@ -458,7 +460,7 @@ static void export_made(u8 *rdram)
         const DcKThread *k = NULL;
         for (unsigned j = 0; j < DC_NKTHREADS; j++) if (nat_thread(dc_kthreads[j].id) == t) k = &dc_kthreads[j];
         if (!k) continue;
-        u32 a = k->n64, sp = k->sp ? k->sp : hw_ai_thread_stack + 1024u;
+        u32 a = k->n64, sp = k->sp ? k->sp : heap_payload_origin(hw_ai_thread_stack) + 1024u;
         kput(rdram, a + 0x00, 0);
         kput(rdram, a + 0x04, (u32)t->priority);
         kput(rdram, a + 0x08, 0);
@@ -537,7 +539,6 @@ static void put_unhomed(u32 phys, u8 val, void *ud) { ((u8 *)ud)[phys] = val; }
  * frame lies between: C0 under pak_error_box's 0x98-byte frame, 80 under bsp_game_loop's 0x58, 30 under playgame_state_change's 8: the reference's
  * frames, PP_FRAME / PP_FRAME_ROM of c6757b7a); the export registers the record there, so a slot the call filled exports that address. */
 static u32 g_frame_request_below;
-extern u32 pp_sp;      /* runtime/pp_rt.h: the case's stack pointer (at entry again once the call returned) */
 
 static void frame_request_place(const char *objects)
 {
@@ -552,7 +553,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
         NatFrameMsg *m = nat_frame_request();
 
         nat_foreign_remove(m);
-        nat_foreign_add(pp_sp - g_frame_request_below, (u32)sizeof *m, m, (u32)sizeof *m, 0, 0, "display request (the original's record in frame_submit_and_poll_inputs's frame)");
+        nat_foreign_add(pp_sp_n64() - g_frame_request_below, (u32)sizeof *m, m, (u32)sizeof *m, 0, 0, "display request (the original's record in frame_submit_and_poll_inputs's frame)");
     }
     for (unsigned i = 0; i < g_np; i++) {
         u32 p = g_pw[i] & 0x1FFFFFFFu;
@@ -847,7 +848,8 @@ static void lang_block_view(void)
     u8 *b;
 
     if (slot < 0 || slot >= 64) return;
-    if (res_slots[slot].p0C >= 0x80000000u && is_touched(res_slots[slot].p0C)) base = res_slots[slot].p0C;
+    u32 data = res_slots[slot].data != NULL ? nat_map_n64(res_slots[slot].data) : 0u;   /* the slot's data word in the case */
+    if (data >= 0x80000000u && is_touched(data)) base = data;
     else if (lang_text.strs != NULL && is_touched(LANG_TEXT_STRS)) base = nat_map_n64(lang_text.strs) - 4u;
     phys = base & 0x1FFFFFFCu;
     if (base < 0x80000000u || (base & 3) || phys + LANG_BLOCK_MAX > 0x800000u) return;
@@ -959,7 +961,7 @@ static void dc_heap_handles_prepare(const u32 *w, u32 n)
 {
     u32 at;
     Heap *h = NULL;
-    if (entry_word(w, n, NAT_DEFAULT_HEAP_PTR, &at) && at >= 0x80000000u && at < 0x80800000u)   /* the case reads the default heap */
+    if (entry_word(w, n, DC_DEFAULT_HEAP_WORD, &at) && at >= 0x80000000u && at < 0x80800000u)   /* the case reads the default heap */
         h = nat_heap_default();
     if (h != NULL)
         dc_heap_tables_make(h);
@@ -995,7 +997,7 @@ static u32 dc_ghost_slot_table_of(const u32 *w, u32 n, u32 base)
     u32 at;
     const Heap *h;
 
-    if (!entry_word(w, n, NAT_DEFAULT_HEAP_PTR, &at) || at < 0x80000000u || at >= 0x80800000u || (h = nat_heap_default()) == NULL)
+    if (!entry_word(w, n, DC_DEFAULT_HEAP_WORD, &at) || at < 0x80000000u || at >= 0x80800000u || (h = nat_heap_default()) == NULL)
         return base;
     for (const Block *b = h->first; b != NULL && nat_obj_n64(b) != 0; b = b->next) {
         u32 payload = nat_map_n64(b) + 32u;
