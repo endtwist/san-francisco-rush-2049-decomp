@@ -5317,9 +5317,10 @@ memberattr SeqData option_word | padname=optional08
 rgroup byte_roots after pak_entries | roots=debug_spawn_entries,venue_static_lists,random_names_chars,hint_texts_chars,race_hud_blits_chars,tex_anim_row_names,tex_anim_row_names_2,tex_anim_row_names_3,track_name_strings_chars,stunt_hud_blits_chars,battle_hud_blits_chars,row_names_chars,records_row_names_chars,after_title_blits_chars ;;/* strings and byte tables of the data sections that pointer words of the sections name (byte roots, nat_data_section.c resolves a word into them) */
 text h after extern s16 language_id; ;;extern CarModelSlot car_model_slots[52];
 cinclude <string.h>
+cinclude "native/nat_heap.h" ;;   /* nat_heap_arena_clear: the bss clears zero the bytes of the overlay region block too */
 #   native_layout.c: the overlays' bss clears (overlay loader)
-bssclear overlay_a_bss_clear 0x803B9A50 0x803BAE20 ;;/* overlay A (frontend): the bss of the overlay, [0x803B9A50, 0x803BAE20): every root and untyped run of the model inside it zeroed, as the overlay loader's bss clear does */
-bssclear overlay_b_bss_clear 0x80394F70 0x8039B440 ;;/* overlay B (race): the bss of the overlay, [0x80394F70, 0x8039B440): every root and untyped run of the model inside it zeroed, as the overlay loader's bss clear does */
+bssclear overlay_a_bss_clear 0x803B9A50 0x803BAE20 ;;/* overlay A (frontend): the bss of the overlay, [0x803B9A50, 0x803BAE20): every root and untyped run of the model inside it and the bytes the overlay region block holds there zeroed, as the overlay loader's bzero of the bss does */
+bssclear overlay_b_bss_clear 0x80394F70 0x8039B440 ;;/* overlay B (race): the bss of the overlay, [0x80394F70, 0x8039B440): every root and untyped run of the model inside it and the bytes the overlay region block holds there zeroed, as the overlay loader's bzero of the bss does */
 ctail
 #   native_model.md: the note of lane S2B-M on the raw runs that left the model
 mdtext
