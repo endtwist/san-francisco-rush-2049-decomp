@@ -102,6 +102,7 @@ u32 boot_res_mem_size = 0x00800000u;        /* boot.h */
 int boot_res_power_on(void)
 {
     const GcResEntry *seg = gc_res_find(0x1000u, "segment");
+    nat_roots_power_on();                      /* the console's memory at power-on: every root zero */
     load_sections(seg->image, "ipl3");
     /* the boot information words the IPL3 leaves: osTvType 1 (NTSC), osRomBase 0xB0000000, osMemSize 8 MB (4 MB for a console without the Expansion Pak:
      * boot_res_mem_size) */
