@@ -19,7 +19,7 @@
 #include "native/nat_table.h"
 
 void camera_list_clear(void);
-u32 pp_heap_alloc(Heap *heap, u32 size);
+void *pp_heap_alloc(Heap *heap, u32 size);
 
 #define LEVEL_OBJECTS 130
 #define LEVEL_OBJECT_SIZE 112      /* the game's record size, the value the header stores */
@@ -87,10 +87,7 @@ void pp_level_object_pools_init(s32 arg0)
     }
     if (game_mode == 6) {
         if (level_objects_no_hud == 0) {
-            u32 block;
-
-            block = pp_heap_alloc(NULL, 120);
-            obj_pool_nodes = (ObjNode *)nat_obj_new(NAT_SID_ObjNode, block);
+            obj_pool_nodes = NAT_TABLE_NEW(ObjNode, pp_heap_alloc(NULL, 120), 0, 8u);   /* node 0 of the 120-byte block */
         }
         venue_pool_count[5] = 16;
         pick_tab.count = 0;   /* the battle overlay's counter clear: the pickup count */

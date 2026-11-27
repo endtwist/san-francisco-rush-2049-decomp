@@ -12,18 +12,15 @@
  * samples). Design decision "dcache: drop": the 8 bytes written past the end need no data cache write back in native memory.
  */
 #include "native/types.h"
-#include "native/nat_view.h"
+#include <string.h>
+#include "native/nat_gbi.h"
 #include "musyx.h"
 
 
+/* `buffer` is the stream buffer's command word (the sample data address the voice commands carry): its bytes in place (gfx_bytes_at) */
 void hw_stream_loop_pad(u32 buffer, u32 samples)
 {
-    u32 destination = buffer + samples * 2u;
-    u32 i;
-    u8 sample[2];
+    u8 *bytes = gfx_bytes_at(buffer, samples * 2u + 8u);
 
-    for (i = 0; i < 4; i++) {
-        nat_bytes_in(sample, buffer + i * 2u, 2);
-        nat_bytes_out(sample, destination + i * 2u, 2);
-    }
+    memmove(bytes + samples * 2u, bytes, 8);   /* the first four samples again after the last (two bytes at a time in the original; the ranges never overlap) */
 }
