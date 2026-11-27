@@ -3,47 +3,26 @@
  *
  * Does nothing when the loaded flag (pp_ovl_flag_a) is set. Otherwise reserves the overlay area in the heap at
  * its link address (heap_alloc_at), locks the block (heap_block_use_count_adjust), inflates the compressed image whose
- * ROM address is the first word of the overlay table (the loader's NlData.overlay_rom[0]) into the area, zeroes the
- * overlay's bss and sets the flag. This file holds the private copy of game_load_overlay (the same body as the copies in
- * memory/overlay_b_load.c and modes/playgame_state_change.c).
+ * ROM address is the first word of the overlay table (the loader's NlData.overlay_rom[0], gViewportOffsetXExtra[5].word0) into the
+ * area, zeroes the overlay's bss and sets the flag. The original holds a private copy of game_load_overlay; this calls the shared one
+ * (memory/game_load_overlay.c), the same body.
  *
- * The area is a fixed link address of the overlay's own data, so its address values stay until the overlay becomes
- * linked-in modules (design_decisions.tsv, the overlay rows: no load, a state reset).
+ * The area starts at overlay_magic_0[8] (the overlay's link address) and is OVL_AREA_BYTES long; the bss starts at cir_trophy_xform, the
+ * first record of the overlay's bss, and is OVL_A_BSS_BYTES long.
  *
  * ROM: 0x800A133C (136 bytes)  sync_maxpath_to_checkpoint
  * ROM: 0x800A11E4 (96 bytes)  game_load_overlay
  */
 #include "native/types.h"
-#include "native/nat.h"
-void heap_block_use_count_adjust(void *payload, s32 decrement);
-void *heap_alloc_at(void *at, u32 size);
-s32 bsp_inflate(u32 rom, void *dst, u32 alloc);   /* boot/boot_spine.c: inflate_decompress under the lock */
-void pp_shim_bzero(u32 p, s32 n);                 /* runtime/pp_rt.c: bzero by address */
 
+void pp_game_load_overlay(void *area, u32 area_size, void *bss, u32 bss_size, s8 *loaded, u32 rom);   /* memory/game_load_overlay.c */
 
-#define OVL_A_START 0x8038A400u        /* link address of the front-end overlay (image A) */
-#define OVL_A_END 0x803BB380u
-#define OVL_A_BSS_START 0x803B9A50u
-#define OVL_A_BSS_END 0x803BAE20u
-#define OVL_ROM_TABLE 0x8002B020u      /* boot data: the ROM address of image A */
+#define OVL_AREA_BYTES 200576u     /* the overlay area: both overlay images load there */
+#define OVL_A_BSS_BYTES 5072u      /* the front-end overlay's bss */
 
 void sync_maxpath_to_checkpoint(void);
 
-/* game_load_overlay of image A (the loaded flag is pp_ovl_flag_a) */
-static void load_overlay_a(void)
-{
-    void *block;
-
-    if (pp_ovl_flag_a != 0)
-        return;
-    block = heap_alloc_at(nat_map_host(OVL_A_START), (s32)(OVL_A_END - OVL_A_START));
-    heap_block_use_count_adjust(block, 0);
-    bsp_inflate(nat_peek_u32(OVL_ROM_TABLE), nat_map_host(OVL_A_START), 1);
-    pp_shim_bzero(OVL_A_BSS_START, (s32)(OVL_A_BSS_END - OVL_A_BSS_START));
-    pp_ovl_flag_a = 1;
-}
-
 void sync_maxpath_to_checkpoint(void)
 {
-    load_overlay_a();
+    pp_game_load_overlay(&overlay_magic_0[8], OVL_AREA_BYTES, cir_trophy_xform, OVL_A_BSS_BYTES, &pp_ovl_flag_a, gViewportOffsetXExtra[5].word0);
 }
