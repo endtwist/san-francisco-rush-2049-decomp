@@ -77,7 +77,7 @@ def seeds(D):
     # a free block of exactly the size, and one 0x20 larger (remainder under 64): no split
     out.append(seed(D, [blk(0x40), blk(0x40, 1, 0, 2, SLOT), blk(0x20, 1)], 1))
     out.append(seed(D, [blk(0x60), blk(0x40, 1, 0, 1, SLOT), blk(0x20, 1)], 1))
-    out.append(seed(D, [blk(0x7F), blk(0x40, 1, 0, 0, SLOT)], 1))
+    out.append(seed(D, [blk(0x80), blk(0x40, 1, 0, 0, SLOT)], 1))      # a remainder of exactly 64: split (block sizes are multiples of 32, as the allocator makes them)
     # a used block in front, then the free one
     out.append(seed(D, [blk(0x20, 1), blk(0x100), blk(0x40, 1, 0, 1, SLOT), blk(0x20)], 2))
     # a too small free block directly in front of the block (adjacent), the block last / not last
