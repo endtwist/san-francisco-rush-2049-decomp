@@ -16,9 +16,8 @@
  * track_blob_* readers (track_blob.h). The road tables are decoded from it once, here, into typed host tables (road_tables below): the branch
  * records (RoadBranch, with their point runs as RoadPoint pointers), the point array (the main road's map_net points, then each branch's run:
  * track_state_block.vertex_count RoadPoint records) and the four route lists (NlRoutePt8). road_graph.branches, route_pts, track_vertex_table and
- * routes[k].points name these tables; they are entered in the address map as pointer-only entries at the blob positions the original stored
- * (so each pointer word is the address the original had, and the blob's bytes stay its own) and leave it when the blob's heap block is freed or
- * the next track is decoded. The blob still gets the words the original wrote into it (each branch record's point-run address, the links that
+ * routes[k].points name these tables; they are the records over the blob's bytes at the positions the original stored (nat_heap_records_attach:
+ * each pointer word is the address the original had) until the blob's heap block is freed or the next track is decoded. The blob still gets the words the original wrote into it (each branch record's point-run address, the links that
  * road_graph_link_build found); the typed tables are what the game reads. A position in the blob is a u32 only inside this file, where the format
  * stores it. road_graph_link_build links the branch records of the table in place (a RoadView of them, with the main road's points).
  * track_bounds_compute reads the tables itself and stores the bounds in the state's members.
@@ -66,7 +65,7 @@ static struct {
     u32 records;                                 /* the records of the stream (the four headers and their points) */
     NlRoutePt8 after[ROUTE_AFTER_RECORDS];       /* the records past the last list as the last read of each found them (route_list_point) */
     u32 branches_at;                             /* the blob offset of the branch records */
-    u32 base;                                    /* the original's address of the branch records (0: the tables are not in the address map) */
+    u32 base;                                    /* the original's address of the branch records (0: the tables stand for no blob) */
     u32 end;                                     /* the original's address after the last route list (the heap reads past it, route_list_point) */
 } road_tables;
 
@@ -91,21 +90,21 @@ static void section_points_set(u32 section, u32 points)
     track_blob_set_word(section + 12, track_blob_origin(points));
 }
 
-/* the tables leave the address map */
+/* the tables stop standing for the blob's records */
 static void road_tables_unmap(void)
 {
     s32 k;
 
     if (road_tables.base == 0)
         return;
-    nat_foreign_remove(road_tables.branches.b);
-    nat_foreign_remove(road_tables.points.pts);
+    nat_heap_records_detach(road_tables.branches.b);
+    nat_heap_records_detach(road_tables.points.pts);
     for (k = 0; k < ROUTES; k++)
-        nat_foreign_remove(&road_tables.stream[road_tables.first[k] + 1]);
+        nat_heap_records_detach(&road_tables.stream[road_tables.first[k] + 1]);
     road_tables.base = 0;
 }
 
-/* the heap payload [payload, payload + size) is released: when it held the blob the tables were decoded from, their address-map entries go */
+/* the heap payload [payload, payload + size) is released: when it held the blob the tables were decoded from, they stop standing for its records */
 static void road_tables_forget(void *payload, u32 size)
 {
     u32 addr = heap_payload_origin(payload);
@@ -115,7 +114,7 @@ static void road_tables_forget(void *payload, u32 size)
 }
 
 /* decodes the road section of the blob (the branch records at `branches_at`, the point array at `points_at`, the four route lists after the
- * branch runs) into road_tables, enters the tables in the address map at those positions and points the state's pointers at them. The blob gets
+ * branch runs) into road_tables, makes the tables the records over those positions and points the state's pointers at them. The blob gets
  * each branch record's point-run position, as the original stored it. */
 static void road_tables_decode(u32 branches_at, u32 points_at)
 {
@@ -186,16 +185,15 @@ static void road_tables_decode(u32 branches_at, u32 points_at)
             point->speed = track_blob_u8(at + 6u);
             point->type = track_blob_u8(at + 7u);
         }
-        nat_foreign_add(track_blob_origin(run + 8u), points * ROUTE_RECORD, &road_tables.stream[head + 1u], points * (u32)sizeof(NlRoutePt8), ROUTE_RECORD,
-                        (u32)sizeof(NlRoutePt8), "map");
+        if (points != 0)
+            nat_heap_records_attach(NAT_SID_NlRoutePt8, track_blob + run + 8u, &road_tables.stream[head + 1u], points, ROUTE_RECORD);
         routes[k].points = &road_tables.stream[head + 1u];
         run = run + 8u + points * ROUTE_RECORD;
     }
-    nat_foreign_add(track_blob_origin(points_at), vertices * POINT_RECORD, road_tables.points.pts, vertices * (u32)sizeof(RoadPoint), POINT_RECORD,
-                    (u32)sizeof(RoadPoint), "map");
+    if (vertices > 0)
+        nat_heap_records_attach(NAT_SID_RoadPoint, track_blob + points_at, road_tables.points.pts, vertices, POINT_RECORD);
     if (count > 0)
-        nat_foreign_add(track_blob_origin(branches_at), count * BRANCH_RECORD, road_tables.branches.b, count * (u32)sizeof(RoadBranch), BRANCH_RECORD,
-                        (u32)sizeof(RoadBranch), "map");
+        nat_heap_records_attach(NAT_SID_RoadBranch, track_blob + branches_at, road_tables.branches.b, count, BRANCH_RECORD);
     road_tables.branches_at = branches_at;
     road_tables.base = track_blob_origin(branches_at);
     road_tables.end = track_blob_origin(run);

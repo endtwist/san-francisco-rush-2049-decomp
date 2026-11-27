@@ -19,6 +19,7 @@
 #include "native/nat_font.h"
 #include "native/nat_res_typed.h"
 #include "native/nat.h"
+#include "native/nat_heap.h"
 #include "native/nat_stage.h"
 
 void pp_res_load(s32 index);
@@ -48,11 +49,11 @@ void pp_res_load(s32 index)
             else
                 (void)bsp_inflate((u32)res_rom_addr[type], block, 1);
         }
+        /* the block holds new bytes: the records and views over them end (and the free hooks run: a font's metrics, the road tables are made again) */
+        nat_heap_payload_release(block, nat_heap_block_size(block));
         if (nat_res_is_bytes((int)type))
             (void)nat_res_bytes_attach((int)index, (int)type, method, block, nat_heap_block_size(block));   /* the MusyX data: the decoded file is the block's bytes */
     }
-    if (type >= 38 && type < 54)
-        nat_font_forget(block, nat_heap_block_size(block));     /* a font block holds new bytes: its metrics objects are made again */
     slot->f0 = 1;
     pp_res_slot_fixup(index, 1);
 }
