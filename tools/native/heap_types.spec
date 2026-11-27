@@ -229,6 +229,7 @@ callback EffectNodeFn 0x8010E694 pp_object_rotate_by_velocity_update void (Effec
 callback EffectNodeFn 0x8010E828 pp_object_rotate_countdown_update void (EffectNode *node, s16 mode)
 callback SndPriorityCmpFn 0x8009539C snd_priority_cmp s32 (SndPriorityNode *arg0, SndPriorityNode *arg1)
 callback AudioFrameFn 0x80013DEC snd_audio_frame
+callback FrameFn 0x800947F0 pp_text_pulse_update                            ;; /* text_color_set registers it (frame_callback_add): the one entry of the frame callback table */
 callback PakNoteFn 0x80094C28 pp_ghost_entries_drop
 callback PakNoteReplaceFn 0x800949D4 pp_ghost_ref_replace
 callback EffectNodeFn 0x8010C974 battle_bomb void (EffectNode *entity, s32 event) | adapter=hand

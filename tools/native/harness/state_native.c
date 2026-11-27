@@ -29,6 +29,8 @@
 #include "../../../game/boot/boot_vi.h"
 #include "../../../game/boot/boot.h"
 #include "../../../game/boot/boot_libultra.h"   /* OSTimer: the timer list sentinel (bl_timer_sentinel) */
+#include "native/nat_gfx3d.h"         /* frame_dl, vtx_buffer: the frame outputs at their typed origins */
+#include "native/nat_data_section.h"  /* nat_code_image_hook: the decoder's output places of a code image */
 #include "runtime/pp_shadow.h"
 #define DC_PI_REQUESTS_EXTRA 32u           /* PI requests past pi_request_count a call may append (dc-objects: pi_requests) */
 #define DC_DEFAULT_HEAP_WORD 0x801527C8u   /* heap.default_heap: the word a case reads when it reads the default heap */
@@ -660,6 +662,56 @@ static void dc_queue_addresses(void)
 
 static void dc_level_ctrl_import(const u8 *img);   /* below: the control words of the level objects */
 
+/* ---- the frame outputs at their typed origins -------------------------------------------------------------------------------------------------
+ * The game's display-list boundary gives the two frame blocks and the two vertex buffers fixed origins (native/nat_res_typed.c frame_outputs: the boot
+ * segment's .bss places of the original, 0x800586D0 / 0x8006A090 for the blocks, 0x80161498 + 51200 * frame for the vertices), so gfx_address_of of a place in
+ * them is that word and gfx_object_at of the word is the place. The import gives the case's words the same places: the blocks and buffers are entered in the
+ * address map at those origins before the state is imported (so a cursor word, gfxp or gfx_frame.block, names its place in the block, not a token), as
+ * pointer-only runs (element runs: the export does not copy their host bytes), and the command area of each block starts as the case's words; the export
+ * writes the command words the call changed, in the image's byte order. */
+#define DC_FRAME_BLOCK_A 0x800586D0u          /* nat_res_typed.c FRAME_BLOCK_ORIGIN_A */
+#define DC_FRAME_BLOCK_B 0x8006A090u          /* FRAME_BLOCK_ORIGIN_B */
+#define DC_VTX_BUFFER 0x80161498u             /* VTX_BUFFER_ORIGIN */
+static const u32 dc_frame_origin[2] = { DC_FRAME_BLOCK_A, DC_FRAME_BLOCK_B };
+static GfxCmd dc_frame_entry[2][GFX3D_CMDS];
+static void dc_frame_outputs_import(const u8 *rdram)
+{
+    static int mapped;
+    unsigned f, i;
+
+    if (!mapped) {
+        for (f = 0; f < 2; f++) {
+            nat_foreign_add(dc_frame_origin[f], (u32)sizeof frame_dl[f], &frame_dl[f], (u32)sizeof frame_dl[f], 8, 8, "frame block");
+            nat_foreign_add(DC_VTX_BUFFER + GFX3D_VTX_BYTES * f, GFX3D_VTX_BYTES, vtx_buffer[f], (u32)sizeof vtx_buffer[f], 16, (u32)sizeof(VtxRec), "vertex buffer");
+        }
+        mapped = 1;
+    }
+    for (f = 0; f < 2; f++) {
+        for (i = 0; i < GFX3D_CMDS; i++) {
+            frame_dl[f].cmds[i].w0 = img_word(rdram, dc_frame_origin[f] + GFX3D_CMD_OFFSET + 8 * i);
+            frame_dl[f].cmds[i].w1 = img_word(rdram, dc_frame_origin[f] + GFX3D_CMD_OFFSET + 8 * i + 4);
+        }
+        memcpy(dc_frame_entry[f], frame_dl[f].cmds, sizeof dc_frame_entry[f]);
+    }
+}
+static void dc_frame_outputs_export(u8 *rdram)
+{
+    unsigned f, i;
+
+    for (f = 0; f < 2; f++)
+        for (i = 0; i < GFX3D_CMDS; i++) {
+            u32 a = dc_frame_origin[f] + GFX3D_CMD_OFFSET + 8 * i;
+
+            if (frame_dl[f].cmds[i].w0 != dc_frame_entry[f][i].w0 && !was_patched(a)) img_put(rdram, a, frame_dl[f].cmds[i].w0);
+            if (frame_dl[f].cmds[i].w1 != dc_frame_entry[f][i].w1 && !was_patched(a + 4)) img_put(rdram, a + 4, frame_dl[f].cmds[i].w1);
+        }
+}
+
+/* The decoder's output word of a code image (boot_spine.c inflate_rom_to: outptr, the overlay loads) is a place of the run nat_code_image_place makes for
+ * the image; the original's word is the image's link address plus the offset. The run is entered in the address map at the image's range, pointer-only
+ * (the image's bytes are no state), as the live view does (nat_live_view.c live_code_image): the export gives outptr back as that word. */
+static void dc_code_image(const GcResEntry *image, void *places, u32 size) { nat_foreign_add(image->vram, size, places, size, 0, 0, "map"); }
+
 void dc_native_import(const u8 *rdram, const u8 *scratch)
 {
     static int rdp_size_mapped;
@@ -671,6 +723,8 @@ void dc_native_import(const u8 *rdram, const u8 *scratch)
     npatched = 0;
     g_np = 0;
     dc_made_ready = 0;
+    dc_frame_outputs_import(rdram);
+    if (nat_code_image_hook == NULL) nat_code_image_hook = dc_code_image;
     nat_import(rdram);
     dc_heaps_import(rdram);
     dc_level_ctrl_import(rdram);
@@ -713,6 +767,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
     nat_export_foreign(rdram);                  /* the byte-holding foreign runs (a block of the native heap the venue code registered: its display list, vertices; a byte
                                                  * resource the call loaded, whose bytes the loader's sink left as unhomed bytes before the run became their home): after the
                                                  * unhomed bytes, which are older than the run's own stores */
+    dc_frame_outputs_export(rdram);
     nat_scratch_export(scratch);
     snd_queue_export(rdram);
     for (unsigned i = 0; i < npatched; i++) {
