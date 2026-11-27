@@ -23,8 +23,21 @@ typedef struct VenueTable {
 
 static VenueTable venue_tables[2][VENUE_CATEGORIES];   /* [0] the static tables, [1] the pools */
 
-u32 heap_payload_origin(const void *payload);   /* the original's address of a heap payload */
-u32 venue_static_origin(s32 category);          /* the original's address of the static table of a category (venue_static_state) */
+u32 heap_payload_origin(const void *payload);   /* native/nat_heap.h: the original's address of a byte of a heap payload */
+
+/* The original's address of the static table of a category: venue_static_state is data of the program, the same words in every state (the
+ * tables of categories 0, 1 and 2; the others are NULL, 0). Category 0's table is venue_static_spin. */
+static u32 venue_static_origin(s32 category)
+{
+    static const u32 origin[VENUE_CATEGORIES] = {
+        0x80118D70u,   /* origin: venue_static_state.p[0] (venue_static_spin) */
+        0x80118DB8u,   /* origin: venue_static_state.p[1] */
+        0x80118DC4u,   /* origin: venue_static_state.p[2] */
+        0u, 0u, 0u, 0u, 0u,
+    };
+
+    return origin[nat_idx(category, VENUE_CATEGORIES)];
+}
 
 static const void *table_base(s32 pooled, s32 category)
 {
