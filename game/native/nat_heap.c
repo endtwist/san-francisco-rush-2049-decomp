@@ -107,7 +107,9 @@ static unsigned host_hash(const void *host) { return (unsigned)(((uintptr_t)host
 static void rec_register(Rec *e)
 {
     if (!e->registered) {
-        nat_record_add(e->r.sid, e->r.heap->origin + e->r.pos, e->r.host, e->r.count, e->r.stride);
+        /* a single record that holds fewer bytes than its type (the block, or the arena, ends first) claims those bytes only: the header after them stays the next block's */
+        u32 claim = e->r.count <= 1 && e->r.bytes && e->r.bytes < e->r.stride ? e->r.bytes : e->r.stride;
+        nat_record_add(e->r.sid, e->r.heap->origin + e->r.pos, e->r.host, e->r.count, claim);
         e->registered = 1;
     }
 }

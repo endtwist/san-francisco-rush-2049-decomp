@@ -595,6 +595,7 @@ static int array_block_at(u32 phys, u32 stride, u32 *base, u32 *count)
         const u8 *h = nat_ser_snap + a - 32u;
         if (be32(h) == NAT_HEAP_MAGIC_WORD) {
             u32 size = be32(h + 12);
+            if (h[20] == 0 && k * stride < size) return -1;     /* a free block (BH_USED clear) holds the record: the pointer is stale (its records were freed), no record array of it */
             if (k * stride >= size || size / stride < 2u) return 0;
             *base = a; *count = size / stride;
             return 1;
@@ -612,7 +613,14 @@ static void *heap_view_at(s32 sid, u32 phys)
 
     if (!nat_ser_snap || sid == NAT_SID_Block || sid == NAT_SID_Heap || obj_find(phys) != NULL || (a = arena_of_n64(phys)) == NULL || a->owner == NULL) return NULL;   /* a header is the heap's Block / Heap record, never a view */
     place = a->bytes + (phys - PHYS(a->n64));
-    return nat_heap_is_place(place) ? nat_heap_view(sid, place, 0) : NULL;
+    if (!nat_heap_is_place(place)) return NULL;
+    {   /* the view holds the bytes up to the next object (the next block's header): a block smaller than the record type (the 4 MB game's 32-byte ghost
+         * slot table of a 160-byte GhostSlotTable) must not take the header after it, whose Block record the claim would end */
+        u32 lo = 0, hi = nat_ser_nobj, size = nat_structs[sid].n64_size;
+        while (lo < hi) { u32 mid = (lo + hi) / 2; if (PHYS(nat_ser_obj[mid].n64) <= phys) lo = mid + 1; else hi = mid; }
+        if (lo < nat_ser_nobj && PHYS(nat_ser_obj[lo].n64) - phys < size) return nat_heap_record_reuse(sid, place, PHYS(nat_ser_obj[lo].n64) - phys);
+    }
+    return nat_heap_view(sid, place, 0);
 }
 
 /* The records of an array type in a heap block whose header the case does not hold (array_block_at reads it): the array starts at the record the pointer
@@ -633,6 +641,12 @@ static int heap_array_from(u32 phys, u32 stride, u32 *base, u32 *count)
     *count = (end - phys) / stride < HEAP_ARRAY_MAX ? (end - phys) / stride : HEAP_ARRAY_MAX;
     if (*count * stride > 0x40000u) *count = 0x40000u / stride;   /* at most 256 KB of records */
     return *count >= 2u;
+}
+/* the record array a typed pointer into a heap block names: the block's records (its header in the case), else the run heap_array_from guesses; none in a free block */
+static int array_of_block(u32 phys, u32 stride, u32 *base, u32 *count)
+{
+    int r = array_block_at(phys, stride, base, count);
+    return r > 0 || (r == 0 && heap_array_from(phys, stride, base, count));
 }
 
 void *nat_ser_import_ptr_typed(u32 v, s32 target)
@@ -655,7 +669,7 @@ void *nat_ser_import_ptr_typed(u32 v, s32 target)
             u32 k = obj_elem(o, phys);
             if (k != ~0u && obj_elem_phys(o, k) == phys) return obj_elem_host(o, k);
         }
-        if (!o && stride && nat_ser_snap && (array_block_at(phys, stride, &base, &count) || heap_array_from(phys, stride, &base, &count)) && !obj_find(base) && !obj_find(base + count * stride - 1)) {
+        if (!o && stride && nat_ser_snap && array_of_block(phys, stride, &base, &count) && !obj_find(base) && !obj_find(base + count * stride - 1)) {
             int fresh;
             u8 *h = obj_create_n(target, 0x80000000u | base, count, stride, &fresh);
             const NatObj *a = obj_find(base);
