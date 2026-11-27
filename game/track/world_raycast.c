@@ -8,7 +8,7 @@
  * The start and end points and the result matrix are typed float pointers; the grid is the decoded node table, the
  * polygons and the polygon lists are the big-endian bytes of the road block (a polygon is decoded where the list names it;
  * an index outside its table is a fault). The result is the original's address of the polygon hit (0: none), which the
- * original returns: the road block's origin (heap_payload_origin of the road header) plus the polygon's place in it. The current point, the step, the hit point, the polygon test's outputs (nearest edge point,
+ * original returns: the origin of the polygon table's place in the road block (heap_payload_origin) plus the polygon's offset. The current point, the step, the hit point, the polygon test's outputs (nearest edge point,
  * polygon index, frame matrix), the quadrants and the decoded polygon list are locals; every callee (coll_quad_find,
  * trk_polylist_decode, the polygon segment test, mat3_copy, trk_road_tube, fPathInterp, vec3_normalize) is a direct call
  * with typed arguments.
@@ -86,12 +86,10 @@ static s16 ray_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const C
     return result;
 }
 
-/* the original's address of polygon `idx` of the table at `polys` (a place in the road block): the block's origin plus the polygon's offset */
+/* the original's address of polygon `idx` of the table at `polys` (a place in the road block): the place's origin plus the polygon's offset */
 static u32 polygon_origin(const u8 *polys, u32 idx)
 {
-    const u8 *road = (const u8 *)chase_cam_target;
-
-    return heap_payload_origin(road) + (u32)(polys - road) + idx * 24u;
+    return heap_payload_origin(polys) + idx * 24u;
 }
 
 u32 world_raycast(const QNode *grid, s32 grid_count, const u8 *polys, s32 poly_count, const u8 *lists,

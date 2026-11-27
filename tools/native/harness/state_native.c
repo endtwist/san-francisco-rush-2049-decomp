@@ -1209,6 +1209,9 @@ static void dc_heap_words_patched(void)
     }
 }
 
+/* the heap a call makes (heap_init: the case writes the header's magic, the entry image has none there): its arena is built all the same */
+static u32 dc_heap_init_at;
+
 /* the heap whose header the image holds at `at` (NULL: no heap there: no magic, or an end that bounds no arena) */
 static Heap *dc_heap_build(const u8 *img, u32 at)
 {
@@ -1218,7 +1221,7 @@ static Heap *dc_heap_build(const u8 *img, u32 at)
     if (!dc_heap_word(at)) return NULL;
     if ((h = dc_heap_of_origin(at)) != NULL) return h;
     end = img_word(img, at + 16u);
-    if (img_word(img, at) != DC_HEAP_MAGIC || end < at + DC_HEAP_HEADER_BYTES || end > 0x80800000u || dc_nheaps == DC_HEAPS_MAX) return NULL;
+    if ((img_word(img, at) != DC_HEAP_MAGIC && at != dc_heap_init_at) || end < at + DC_HEAP_HEADER_BYTES || end > 0x80800000u || dc_nheaps == DC_HEAPS_MAX) return NULL;
     h = calloc(1, sizeof *h);
     if (h == NULL || (h->arena = malloc(end - at)) == NULL) pp_fault("dc_heap_build: out of host memory", at);
     memcpy(h->arena, img + (at & 0x1FFFFFFFu), end - at);
@@ -1246,6 +1249,7 @@ static void dc_heaps_import(const u8 *rdram)
     dc_nheaps = 0;
     dc_nblocks = 0;
     nat_ser_block_hook = dc_block_hook;
+    dc_heap_init_at = 0;
     was = heap.default_heap;
     heap.default_heap = NULL;                    /* not the bytes the root import found at the word: nat_heap.c walks the chain while the heaps are built */
     h = dc_heap_build(rdram, img_word(rdram, DC_DEFAULT_HEAP_WORD));
@@ -1326,6 +1330,7 @@ void dc_native_heap_arg(u32 at)
 
     if (!dc_heap_word(at) || dc_heap_of_origin(at) != NULL) return;
     if (!dc_case_exit_word(at, &v)) dc_assume_word(at, DC_HEAP_MAGIC);
+    else if (v == DC_HEAP_MAGIC && nat_ser_snap != NULL && img_word(nat_ser_snap, at) != DC_HEAP_MAGIC) dc_heap_init_at = at;   /* the call makes this heap */
     if (!dc_case_exit_word(at + 16u, &v)) {
         int pak = 1;
         if (dc_case_exit_word(DC_EXPANSION_PAK & ~3u, &v)) pak = ((v >> (8u * (3u - (DC_EXPANSION_PAK & 3u)))) & 0xFFu) != 0;
@@ -1524,6 +1529,24 @@ static void snd_sources_capacity_prepare(void)
         }
 }
 
+/* The data of a resource slot with a sub-type is a handle (res_load.c: the block is the payload its slot holds): a HandleSlot of the heap's tables. ResSlot.data
+ * is untyped in the layout, so the import left the arena byte of the slot (or a token), whose big-endian words a native HandleSlot does not read (text_font_set
+ * took the font block from those bytes). It becomes the slot record, an element of the tables' array (the tables are made first). */
+static void dc_res_slot_handles(void)
+{
+    Heap *h = nat_heap_default();
+    int made = 0;
+
+    for (unsigned i = 0; h != NULL && i < sizeof res_slots / sizeof res_slots[0]; i++) {
+        void *p = res_slots[i].data;
+
+        if (res_slots[i].sub == 0 || p == NULL || p == NAT_PTR_NONE) continue;
+        if (!nat_is_token(p) && !(nat_heap_is_place(p) && nat_heap_arena_place(p) == (u8 *)p)) continue;
+        if (!made) { dc_heap_tables_make(h); made = 1; }
+        res_slots[i].data = nat_obj_at(NAT_SID_HandleSlot, nat_map_n64(p));
+    }
+}
+
 void dc_native_prepare(const u32 *w, u32 n, const char *objects)
 {
     u32 *t;
@@ -1550,6 +1573,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     }
     snd_sources_capacity_prepare();
     lang_block_view();
+    dc_res_slot_handles();
     if (!objects || !*objects) { g_touch = NULL; g_ntouch = 0; free(t); return; }
     /* `dc-objects: pi_requests`: the PI request list is the PiRequest records of its heap block (hw_dma_init, MX_ALLOC_RECORDS); the case holds no header of the
      * block, so the records are the ones the frame can fill: the requests queued so far and as many again as a call appends (DC_PI_REQUESTS_EXTRA). Made
