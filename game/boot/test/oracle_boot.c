@@ -653,6 +653,8 @@ static const struct { const char *target; u32 callee; int arg; u32 a0; s32 off; 
     { "start_query", 0x80007270u, 1, 0x80037C98u, -0x24 },  /* osContStartQuery: the same */
     { "res_request", 0x80007270u, 1, 0x80035440u, -0x2C },  /* bsp_resource_request: the loader lock's take */
     { "th_sc_main", 0x80007270u, 1, 0x8002E928u, -0x4 },     /* __scMain's message cell (the interrupt queue) */
+    { "pad_read", 0x80007270u, 1, 0x801497D0u, -0x2C },      /* bsp_pad_read: the Controller Pak lock's take */
+    { "pad_read", 0x80007270u, 1, 0x80035458u, -0x4 },       /* its SI event message cell */
     { "th_main", 0x800005D4u, 1, 0x8002E8E8u, -0x20 },       /* the main thread's scheduler client (natively a static record) */
     { "th_sim", 0x800005D4u, 1, 0x8002E8E8u, -0x8 },         /* the simulation thread's scheduler client */
     { "th_sim", 0x80007270u, 1, 0x8017A498u, -0xC },         /* its message cell */
@@ -712,6 +714,50 @@ u32 orc_arg_n64(const void *p, u32 callee, int arg, u32 w0)
     if (p && callee == 0x80006A00u && arg == 1 && (n = dc_kqueue_buf(w0)) != 0) return n;   /* osCreateMesgQueue: the queue's slot buffer */
     if (p) g_orc_unplaced++;
     return 0;
+}
+/* The native locks (game/native/nat_locks.c, the ids of native/nat_lock_ids.h): the ROM's take is osRecvMesg(queue, &cell, OS_MESG_BLOCK), its give
+ * osSendMesg(queue, 0, OS_MESG_NOBLOCK), and the Controller Pak lock's creation osCreateMesgQueue(queue, slot, 1) then its give. The stubs the sources'
+ * calls go to (gen_oracle_stubs.py CUSTOM) log those calls on the lock's queue and run the real lock otherwise. */
+#include "native/nat_lock_ids.h"
+void nat_lock_take(NatLockId id);
+void nat_lock_give(NatLockId id);
+void nat_lock_create(NatLockId id);
+void *nat_si_queue(void); void nat_si_queue_create(void); void *nat_heap_lock(void); void *nat_text_lock(void); void *nat_snd_lock(void); void *nat_input_lock(void);
+int orc_stub_enter(const OrcCall *c, u32 *v0);
+static void *orc_lock_queue(NatLockId id)
+{
+    switch (id) {
+    case NAT_LOCK_SOUND: return nat_snd_lock();
+    case NAT_LOCK_HEAP: return nat_heap_lock();
+    case NAT_LOCK_PAK: return nat_si_queue();
+    case NAT_LOCK_FONT: return nat_text_lock();
+    case NAT_LOCK_INPUT: return nat_input_lock();
+    default: return NULL;
+    }
+}
+void orc_stub_nat_lock_take(NatLockId id)
+{
+    OrcCall c; u32 v0;
+    memset(&c, 0, sizeof c); c.addr = 0x80007270u;
+    c.w[0] = dc_platform_n64(orc_lock_queue(id)); c.w[1] = orc_arg_n64(NULL, c.addr, 1, c.w[0]); c.w[2] = 1;
+    if (!orc_stub_enter(&c, &v0)) nat_lock_take(id);
+}
+void orc_stub_nat_lock_give(NatLockId id)
+{
+    OrcCall c; u32 v0;
+    memset(&c, 0, sizeof c); c.addr = 0x800075E0u;
+    c.w[0] = dc_platform_n64(orc_lock_queue(id));
+    if (!orc_stub_enter(&c, &v0)) nat_lock_give(id);
+}
+void orc_stub_nat_lock_create(NatLockId id)
+{
+    OrcCall c; u32 v0;
+    if (id != NAT_LOCK_PAK) { nat_lock_create(id); return; }
+    memset(&c, 0, sizeof c); c.addr = 0x80006A00u;
+    c.w[0] = dc_platform_n64(nat_si_queue()); c.w[1] = dc_kqueue_buf(c.w[0]); c.w[2] = 1;
+    if (!orc_stub_enter(&c, &v0)) nat_si_queue_create();
+    c.addr = 0x800075E0u; c.w[1] = 0; c.w[2] = 0;
+    if (!orc_stub_enter(&c, &v0)) nat_lock_give(NAT_LOCK_PAK);   /* the creator's give of the one token */
 }
 static void orc_log(const OrcCall *c, int k)
 {

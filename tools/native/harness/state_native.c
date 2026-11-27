@@ -137,7 +137,8 @@ void (*dc_export_hook)(u8 *rdram);
  * first back to the image when the function changed them. A lock whose slot buffer is named (buf) mirrors its message slots the same way: the font mutex
  * (the text display lock, nat_text_lock) is the original's queue 0x801461D0 with its one slot at 0x801461FC (game_late_init: osCreateMesgQueue(0x801461D0,
  * 0x801461FC, 1)); a give writes the slot (message 0). The other locks' slot buffers are the original's as tools/playable/kernel_image.c places them. */
-typedef struct { u32 n64; OSMesgQueue *(*get)(void); u32 buf; s32 valid, first; OSMesg slot[8]; int snap; struct OSThread *mt, *full; u32 at; } DcLock;   /* at: the case's slot buffer */
+typedef struct { u32 n64; OSMesgQueue *(*get)(void); u32 buf; s32 valid, first; OSMesg slot[8]; int snap; struct OSThread *mt, *full; u32 at;
+                 OSMesg *own_msg; s32 own_count; int shaped; OSMesg case_slots[8]; } DcLock;   /* at: the case's slot buffer; shaped: the case's capacity (own_*: the queue's) */
 /* the audio task reply queue, which the menu code takes as a lock (sync_acquire_menu): a host queue that the game creates at start-up */
 static OSMesgQueue *dc_audio_reply_queue(void)
 {
@@ -154,10 +155,15 @@ void bs_sched_objects(OSSched *sc);     /* boot/boot_sched.c */
 static void dc_sched_made(void) { if (sched.interrupt_queue == NULL) bs_sched_objects(&sched); }
 static OSMesgQueue *dc_sched_interrupt_queue(void) { dc_sched_made(); return sched.interrupt_queue; }
 static OSMesgQueue *dc_sched_command_queue(void) { dc_sched_made(); return sched.command_queue; }
+OSMesgQueue *boot_sim_queue(void);                                         /* boot_spine.c */
+static OSMesgQueue *dc_si_access_queue(void) { return pfs_rom_queue_object(0); }
+static void dc_locks_unshape(void);
 /* the heap lock too: made at its first take natively (nat_host.c), at boot in the original; made here, its creation is no switch point of the call */
 static DcLock dc_locks[] = { { 0x801497D0u, nat_si_queue, 0x801527E4u }, { 0x801497A8u, nat_input_lock, 0x80152730u }, { 0x80152750u, dc_audio_reply_queue, 0x8015276Cu },
                              { 0x80142728u, nat_snd_lock, 0x80142768u }, { 0x80152770u, nat_heap_lock, 0x801527A0u }, { 0x801461D0u, nat_text_lock, 0x801461FCu },
-                             { 0x8002E928u, dc_sched_interrupt_queue, 0x8002E940u }, { 0x8002E960u, dc_sched_command_queue, 0x8002E978u } };
+                             { 0x8002E928u, dc_sched_interrupt_queue, 0x8002E940u }, { 0x8002E960u, dc_sched_command_queue, 0x8002E978u },
+                             { 0x8017A498u, boot_sim_queue, 0x8017A4B8u },     /* the simulation thread's client queue (boot_spine.c) */
+                             { 0x80037C98u, dc_si_access_queue, 0x80037C90u } };   /* the SI access queue (boot_pfs_rom.c, __osSiAccessQueue) */
 #define DC_NLOCKS (sizeof dc_locks / sizeof dc_locks[0])
 static void dc_img_wr32(u8 *rdram, u32 n64, u32 v)
 {
@@ -171,7 +177,7 @@ static void dc_img_wr32(u8 *rdram, u32 n64, u32 v)
  * which a message wakes without running it), and dc_native_export writes back what the native code changed: a queue's validCount, first and slots, a thread's
  * state, the lock's flag. */
 #define DC_KQ_SLOTS 64
-typedef struct { u32 n64, buf; int id; s32 valid, first; OSMesg slot[DC_KQ_SLOTS]; int snap; } DcKQueue;
+typedef struct { u32 n64, buf; int id; s32 valid, first; OSMesg slot[DC_KQ_SLOTS]; int snap; u32 at; OSMesg case_slots[DC_KQ_SLOTS]; } DcKQueue;   /* at: the case's slot buffer */
 static DcKQueue dc_kq[] = { { 0x80035440u, 0x8002F180u, NAT_Q_LOADER_LOCK }, { 0x80156BB0u, 0x80156BD4u, NAT_Q_LOADER_REQUEST },
                            { 0x80035458u, 0x80150F18u, NAT_Q_SI_EVENT },       /* the SI event queue: bsp_pad_read waits on it for the controller read */
                            { 0x8002ECF8u, 0x8002ED10u, NAT_Q_FRAME_REQUEST },  /* the display thread's queue (60 slots): frame_submit_and_poll_inputs posts the display request */
@@ -226,8 +232,19 @@ static OSMesg msg_of_word(u32 v)
 /* a slot word of kernel queue q: the frame request queue holds the display requests of frame_submit_and_poll_inputs, the record in its stack frame
  * (a shadow stack address), which natively is the one record nat_frame_request */
 static u32 dc_frame_request_word;   /* the stack address a slot of the frame request queue named at the call's entry: the word of nat_frame_request() */
+/* a message of the frame request queue that names a record in RDRAM (a designed case's scheduler message, 0x807F2000): a NatFrameMsg of this pool with the
+ * record's type (its first s16), whose word is the record's address both ways */
+#define DC_FRAME_MSGS 16
+static NatFrameMsg dc_frame_msg[DC_FRAME_MSGS]; static u32 dc_frame_msg_word[DC_FRAME_MSGS]; static int dc_nframe_msg;
 static OSMesg kmsg_of_word(const OSMesgQueue *q, u32 v)
 {
+    if (q == nat_queue(NAT_Q_FRAME_REQUEST) && v >= 0x80000000u && v < 0x80800000u && !(v & 1u) && dc_nframe_msg < DC_FRAME_MSGS
+        && !((const u8 *)nat_map_host(v) >= (const u8 *)&sched && (const u8 *)nat_map_host(v) < (const u8 *)(&sched + 1))) {   /* not the scheduler's messages (its record) */
+        for (int i = 0; i < dc_nframe_msg; i++) if (dc_frame_msg_word[i] == v) return (OSMesg)&dc_frame_msg[i];
+        dc_frame_msg[dc_nframe_msg].type = (s16)(nat_peek_u32(v & ~3u) >> ((v & 2u) ? 0 : 16));
+        dc_frame_msg_word[dc_nframe_msg] = v;
+        return (OSMesg)&dc_frame_msg[dc_nframe_msg++];
+    }
     if (q == nat_queue(NAT_Q_FRAME_REQUEST) && v >= 0x80800000u && v < 0x80840000u) {
         NatFrameMsg *m = nat_frame_request();
 
@@ -243,6 +260,7 @@ static u32 word_of_msg(OSMesg m)
 
     if (m == (OSMesg)pad_si_event_message()) return DC_SI_MESSAGE;
     if ((vw = vi_word_of_message(m)) != 0) return vw;
+    if ((const NatFrameMsg *)m >= dc_frame_msg && (const NatFrameMsg *)m < dc_frame_msg + dc_nframe_msg) return dc_frame_msg_word[(const NatFrameMsg *)m - dc_frame_msg];
     if (m == (OSMesg)nat_frame_request() && dc_frame_request_word != 0 && !nat_foreign_origin(m, &vw)) return dc_frame_request_word;   /* not placed at a frame of the call (frame_request_below_) */
     return (uintptr_t)m <= 0xFFFFFFFFu ? (u32)(uintptr_t)m : nat_map_n64(m);
 }
@@ -273,10 +291,15 @@ static void prepare_kernel(const u32 *w, u32 n)
             if (count == 0 && buf == 0) continue;
         }
         nat_queue_create((NatQueueId)k->id);
+        /* a designed record whose capacity or slot buffer is not the game's (its msgCount / msg words): the queue holds that many messages, in a buffer of the
+         * harness, and the slots are the record's buffer (nat_queue_create gives the queue its own back at the next case) */
+        k->at = k->buf;
+        if (entry_word(w, n, k->n64 + 0x14, &v) && v >= 0x80000000u && v < 0x80800000u) k->at = v;
+        if (entry_word(w, n, k->n64 + 0x10, &v) && v != 0 && (s32)v != q->msgCount && v <= DC_KQ_SLOTS) { q->msg = k->case_slots; q->msgCount = (s32)v; }
         if (entry_word(w, n, k->n64 + 8, &v)) q->validCount = (s32)v;
         if (entry_word(w, n, k->n64 + 0xC, &v)) q->first = (s32)v;
         for (s32 m = 0; m < q->msgCount && m < DC_KQ_SLOTS; m++) {
-            if (entry_word(w, n, k->buf + 4u * (u32)m, &v)) q->msg[m] = kmsg_of_word(q, v);
+            if (entry_word(w, n, k->at + 4u * (u32)m, &v)) q->msg[m] = kmsg_of_word(q, v);
             k->slot[m] = q->msg[m];
         }
         k->valid = q->validCount;
@@ -316,7 +339,7 @@ static void export_kernel(u8 *rdram)
         if (q->validCount != k->valid) img_put(rdram, k->n64 + 8, (u32)q->validCount);
         if (q->first != k->first) img_put(rdram, k->n64 + 0xC, (u32)q->first);
         for (s32 m = 0; m < q->msgCount && m < DC_KQ_SLOTS; m++)
-            if (q->msg[m] != k->slot[m]) img_put(rdram, k->buf + 4u * (u32)m, word_of_msg(q->msg[m]));
+            if (q->msg[m] != k->slot[m]) img_put(rdram, k->at + 4u * (u32)m, word_of_msg(q->msg[m]));
     }
     if (dc_kthread_snap) {
         OSThread *t = boot_spine_thread_object(BOOT_KT_LOADER);
@@ -908,6 +931,8 @@ void dc_native_import(const u8 *rdram, const u8 *scratch)
     }
     dc_queue_addresses();
     dc_vi_ctx_snapped = 0;
+    dc_nframe_msg = 0;
+    dc_locks_unshape();
     npatched = 0;
     g_np = 0;
     dc_made_ready = 0;
@@ -1719,6 +1744,12 @@ void *dc_native_payload_arg(u32 at)
 /* the font block of the current font is completed in the case's entry image (dc_font_block.h) */
 void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 n) { (void)scratch; dc_case_w = w; dc_case_n = n; dc_font_block_complete(rdram, w, n); dc_heap_complete(rdram, w, n); dc_lang_complete(rdram, w, n); }
 
+/* the queues a case gave its own capacity get theirs back (dc_native_import) */
+static void dc_locks_unshape(void)
+{
+    for (unsigned i = 0; i < DC_NLOCKS; i++)
+        if (dc_locks[i].shaped) { OSMesgQueue *q = dc_locks[i].get(); q->msg = dc_locks[i].own_msg; q->msgCount = dc_locks[i].own_count; dc_locks[i].shaped = 0; }
+}
 /* the locks' waiting-thread lists once the kernel's records wait where the case has them (prepare_kernel) */
 static void prepare_locks_waiters(void)
 {
@@ -1738,6 +1769,11 @@ static void prepare_locks(const u32 *w, u32 n)
         /* the slot buffer is the record's msg word when the case holds one (a designed queue whose slots lie elsewhere), else the original's */
         l->at = l->buf;
         if (l->buf && entry_word(w, n, l->n64 + 0x14, &count) && count >= 0x80000000u && count < 0x80800000u) l->at = count;
+        /* a designed record whose capacity is not the queue's (or a queue the game has not made yet, msgCount 0 natively): that many slots of the harness */
+        if (l->buf && entry_word(w, n, l->n64 + 0x10, &count) && count != 0 && (s32)count != q->msgCount && count <= 8) {
+            l->own_msg = q->msg; l->own_count = q->msgCount; l->shaped = 1;
+            q->msg = l->case_slots; q->msgCount = (s32)count;
+        }
         for (u32 k = 0; k < n; k++) {
             u32 a = w[3 * k] & 0x1FFFFFFCu, v = w[3 * k + 1];
 
