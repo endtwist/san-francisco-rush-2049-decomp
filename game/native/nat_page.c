@@ -47,7 +47,7 @@ void gfx_page_read(u32 phys, u8 *dst, u32 n)
             if (eb >= phys + n) break;
             if (eb + w <= phys) continue;
             memset(tmp, 0, w);
-            nat_root_elem_write(rt, e, tmp);
+            nat_root_elem_read_view(rt, e, tmp);
             overlay_bytes(dst, phys, n, tmp, eb, w);
         }
     }

@@ -132,6 +132,9 @@ void *nat_place_of(const NatMember *m, u32 word, s32 target); /* target: the poi
 void nat_roots_poison(u32 n64, u32 len, u32 word);
 /* element e of root r in the original's bytes (the record's n64_size bytes, or the scalar's width) */
 void nat_root_elem_write(const NatRoot *r, u32 e, u8 *out);
+/* the same for a reader of the bytes (the page source): a pointer to a host object with no original address (the scheduler's clients, stack locals of
+ * the thread entries in the original) reads 0 */
+void nat_root_elem_read_view(const NatRoot *r, u32 e, u8 *out);
 
 /* ---- export hooks. The serializer of the test and export programs (tools/native/harness/native_ser.c) sets nat_ser_hooks: it keeps its own
  * object table of the records and arenas the game makes, and takes over the record codec and the roots poison (its address map resolves the

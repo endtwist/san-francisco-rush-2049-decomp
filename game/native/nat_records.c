@@ -529,6 +529,10 @@ static s32 record_sid_at(const void *p)
     return -1;
 }
 
+/* the page source reads the roots: a pointer to a host object with no original address (a scheduler client, a stack local of a thread entry in the
+ * original) reads 0 there instead of faulting; the record codec of the heap keeps the fault */
+static int unplaced_reads_zero;
+
 u32 nat_word_of(const NatMember *m, const void *p)
 {
     u32 word;
@@ -552,6 +556,7 @@ u32 nat_word_of(const NatMember *m, const void *p)
         if ((word = nat_callback_addr(f)) != 0) return word;
     }
     if (place_origin(p, &word)) return word;
+    if (unplaced_reads_zero) return 0;
     pp_fault("nat_word_of: a pointer with no origin", m ? (u32)(m - nat_members) : 0);
     return 0;
 }
@@ -749,6 +754,13 @@ void nat_root_elem_write(const NatRoot *r, u32 e, u8 *tmp)
     } else {
         scalar_out(r->width, s, tmp);
     }
+}
+
+void nat_root_elem_read_view(const NatRoot *r, u32 e, u8 *tmp)
+{
+    unplaced_reads_zero = 1;
+    nat_root_elem_write(r, e, tmp);
+    unplaced_reads_zero = 0;
 }
 
 /* a heap record over [a, a + 4) of the original's addresses */
