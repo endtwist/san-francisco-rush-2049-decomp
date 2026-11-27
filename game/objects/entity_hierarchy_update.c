@@ -25,9 +25,9 @@ static SndNode *snd_node_find(s32 h)
     SndNode *node;
     if (h == -1)
         return NULL;
-    node = snd_node_slot((u32)(h & snd_handle.index_mask));
-    if ((s32)node->tag != h)
+    if ((s32)snd_node_slot_tag((u32)(h & snd_handle.index_mask)) != h)
         return NULL;
+    node = snd_node_slot((u32)(h & snd_handle.index_mask));
     return node;
 }
 

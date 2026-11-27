@@ -32,7 +32,7 @@ void voices_init(s32 count)
     voice_req_free_list.head = NULL;
     voice_req_free_list.tail = NULL;
     voice_req_free_list.count = 0;
-    snd_voices.table = (VoiceSlot *)heap_alloc_payload(NULL, (u32)snd_voice_slot_count.count * VOICE_SLOT_N64_SIZE);
+    snd_voices.table = nat_heap_alloc_records(NULL, NAT_SID_VoiceSlot, (u32)snd_voice_slot_count.count, VOICE_SLOT_N64_SIZE);
     heap_block_use_count_adjust(snd_voices.table, 0);
     if (count > 256)
         pp_fault("voices_init: more voices than a handle's index byte names", (u32)count);

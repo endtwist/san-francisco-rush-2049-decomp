@@ -32,9 +32,9 @@ void voice_request_doppler_set(s32 handle, f32 value)
 
     if (handle == -1)
         return;
-    voice = voice_slot_any((u32)handle & (VOICE_SLOTS - 1u));
-    if (voice == NULL || handle != voice->handle)
+    if (handle != voice_slot_handle_any((u32)handle & (VOICE_SLOTS - 1u)))
         return;
+    voice = voice_slot_any((u32)handle & (VOICE_SLOTS - 1u));
     req = voice_req_find(voice);
     if (req != NULL) {
         req->route = value;

@@ -796,10 +796,10 @@ static s32 pool_record_sid(s32 sid)
 /* the pointer an object's typed pointer member gets: the target object is made when the value looks like its address */
 /* The record types the game allocates as arrays (nat_heap_alloc_records: count records of `stride` N64 bytes in one heap block) and the import
  * makes as one: a typed pointer to any record of the block is record k of the array (code indexes from it). The strides are the allocating
- * callers' (hw_codebook_cache_init, hw_dma_init, hw_sample_cache_init, hw_voices_alloc, snd_listener_voice_pools_init, boot_gfx). */
+ * callers' (hw_codebook_cache_init, hw_dma_init, hw_sample_cache_init, hw_voices_alloc, snd_listener_voice_pools_init, boot_gfx, voices_init). */
 static const struct { const char *type; u32 stride; } array_types[] = {
     { "CodebookNode", 20u }, { "PiRequest", 12u }, { "SampleCacheLine", 24u }, { "AudioBlock", 2576u }, { "ListenerNode", 60u },
-    { "VoiceEntity", 44u }, { "SndNode", 0x44u }, { "SndPriorityNode", 12u }, { "EventNode", 0x3Cu },
+    { "VoiceEntity", 44u }, { "SndNode", 0x44u }, { "SndPriorityNode", 12u }, { "EventNode", 0x3Cu }, { "VoiceSlot", 24u }, { "VoiceReq", 32u },
 };
 static u32 array_stride(s32 sid)
 {
