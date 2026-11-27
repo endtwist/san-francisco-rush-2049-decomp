@@ -9699,7 +9699,7 @@ extern s8 pause_pad_present;
 extern s8 pause_menu_flip;
 extern u8 blit_color_shown[4];
 extern seed_t seed;
-extern f32 arena_last_placed[6];
+extern f32 arena_last_placed[4];
 extern const s16 *debug_spawn_list_addr[12];
 extern s16 debug_spawn_list_len[12];
 extern name_entry_charset_t name_entry_charset;
@@ -10193,7 +10193,7 @@ extern u32 paint_colors_rgba5551[32];
 extern u16 crash_explosion_textures[8];
 extern PakEntry pak_entries[64];
 /* strings and byte tables of the data sections that pointer words of the sections name (byte roots, nat_data_section.c resolves a word into them) */
-extern u8 debug_spawn_entries[96];   /* the 12 entries debug_spawn_list_addr names (8 bytes each, the 11th at +0xC of its slot) */
+extern s16 debug_spawn_entries[52];   /* the 12 section lists debug_spawn_list_addr names (s16 entries, 8 bytes each, the first after arena_last_placed, the 11th at +0xC of its slot) */
 extern u8 venue_static_lists[36];   /* the two lists venue_static_state names (0x80118DB8, 0x80118DC4) */
 extern u8 venue_colour_table[104];   /* the RGBA colours venue_ptr_table names first */
 extern u8 random_names_chars[481];   /* the name strings random_names / results_menu_state name */
