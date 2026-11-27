@@ -12,46 +12,66 @@
  */
 #include "native/types.h"
 #include "dl_bytes.h"
-#include "native/nat.h"
-#include "native/nat_gbi.h"
+#include "dl_view.h"
 
 /* a command handler: gets the command's address, returns its length in words */
 typedef s32 (*DlCommandFn)(u8 *command);
 
 s32 dl_tri_winding_flip(u8 *command);
 
-/* Walks a display list (a byte command buffer, big-endian words) to its end command (0xDF000000), following the lists it points to: the address
- * words of 0xDE (call / branch) and 0xE1 + 0x04 commands are N64 address words and are resolved through the address map. flags: 1 follow a 0xE1
- * branch by recursion, 2 by continuing there, 4 do not recurse into 0xDE calls, 8 replace an address word equal to `match` by `replace`. Any
- * other command is handed to the callback `cb` (called with the command's address; it returns the command's length in
- * words), or skipped as two words without one. */
-void display_list_traverse(u8 *dl, u32 match, u32 replace, s32 flags, DlCommandFn cb)
+/* Walks the display list open in `list` (a window on the memory view's words, dl_view.h: the bytes the renderer draws) to its end command
+ * (0xDF000000), following the lists it points to: the address words of 0xDE (call / branch) and 0xE1 + 0x04 commands name them. flags: 1 follow
+ * a 0xE1 branch by recursion, 2 by continuing there, 4 do not recurse into 0xDE calls, 8 replace an address word equal to `match` by `replace`.
+ * Any other command is handed to the callback `cb` (called with the command's bytes; it returns the command's length in words), or skipped as
+ * two words without one. A branch moves `list` to the target; the caller closes it. */
+void display_list_traverse(DlView *list, u32 match, u32 replace, s32 flags, DlCommandFn cb)
 {
+    u8 *dl = list->win.buf;
+
     while (dl_be32(dl) != 0xDF000000u) {
         u32 word = dl_be32(dl);
 
         if ((word & 0xFF000000u) == 0xDE000000u) {
-            u32 addr = dl_normalize_addr(dl_be32(dl + 4));
+            u32 target = dl_normalize_addr(dl_be32(dl + 4));   /* the list the command named before a replacement */
 
-            if ((flags & 8) && addr == match)
+            if ((flags & 8) && target == match)
                 dl_put32(dl + 4, replace);
             dl += 8;
             if (!(word & 0x00FF0000u)) {
-                if (!(flags & 4))
-                    display_list_traverse((u8 *)gfx_object_at(addr), match, replace, flags, cb);
+                if (!(flags & 4)) {
+                    DlView sub;
+
+                    dl = dl_view_reopen_at(list, dl);   /* the window goes back to the view first: the sub-list may share its words */
+                    dl_view_open_n64(&sub, target);
+                    display_list_traverse(&sub, match, replace, flags, cb);
+                    dl_view_close(&sub);
+                    dl = dl_view_reopen_at(list, dl);
+                }
             } else {
-                dl = (u8 *)gfx_object_at(addr);
+                dl_view_close(list);
+                dl = dl_view_open_n64(list, target);
             }
         } else if ((word & 0xFF000000u) == 0xE1000000u) {
-            u32 addr = dl_normalize_addr(dl_be32(dl + 4));
+            u8 *branch = dl;
 
             dl += 8;
             if ((dl_be32(dl) & 0xFF000000u) == 0x04000000u) {
                 dl += 8;
-                if (flags & 2)
-                    dl = (u8 *)gfx_object_at(addr);
-                else if (flags & 1)
-                    display_list_traverse((u8 *)gfx_object_at(addr), match, replace, flags, cb);
+                if (flags & 2) {
+                    u32 target = dl_normalize_addr(dl_be32(branch + 4));
+
+                    dl_view_close(list);
+                    dl = dl_view_open_n64(list, target);
+                } else if (flags & 1) {
+                    u32 target = dl_normalize_addr(dl_be32(branch + 4));
+                    DlView sub;
+
+                    dl = dl_view_reopen_at(list, dl);
+                    dl_view_open_n64(&sub, target);
+                    display_list_traverse(&sub, match, replace, flags, cb);
+                    dl_view_close(&sub);
+                    dl = dl_view_reopen_at(list, dl);
+                }
             } else {
                 dl += 8;
             }
