@@ -13,7 +13,7 @@
 void hw_delay_exit(void)
 {
     hw_delay_release();
-    if (hw.delay_buffer != 0) {
-        mx_free_word(hw.delay_buffer);
+    if (hw.delay_buffer != NULL) {
+        mx_free(hw.delay_buffer);
     }
 }

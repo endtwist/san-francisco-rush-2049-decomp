@@ -26,8 +26,8 @@ void hw_codebook_cache_init(s32 count)
     s32 i;
     CodebookNode *node;
     CodebookNode *last;
-    u32 block = mx_alloc((u32)count * 20u, 0);
-    codebook_nodes = (CodebookNode *)nat_obj_new(NAT_SID_CodebookNode, block);    /* the original writes node 0 even for no nodes */
+    void *block = mx_alloc((u32)count * 20u, 0);
+    codebook_nodes = NAT_TABLE_NEW(CodebookNode, block, 0, 20u);    /* the original writes node 0 even for no nodes */
     codebook_buffers = mx_alloc((u32)(count * 256), 0);
     codebook_active = NULL;
     codebook_free = codebook_nodes;
@@ -35,10 +35,10 @@ void hw_codebook_cache_init(s32 count)
     codebook_nodes->previous = NULL;
     last = codebook_nodes;
     for (i = 1; i < count; i++) {
-        node = (CodebookNode *)nat_obj_new(NAT_SID_CodebookNode, block + (u32)i * 20u);
+        node = NAT_TABLE_NEW(CodebookNode, block, i, 20u);
         node->previous = last;
         last->next = node;
-        node->buffer = codebook_buffers + (u32)(i * 256);
+        node->buffer = codebook_buffers + i * 256;
         last = node;
     }
     last->next = NULL;

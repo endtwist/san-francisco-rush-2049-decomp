@@ -70,9 +70,8 @@ void hw_subframe_build(u32 output, u16 samples)
     }
     USED = (u16)(USED + 1);
     if (USED < hw.sfd_block_count) {
-        u32 cursor = MX_ADDR(hw.sfd_current) + USED * 2576u + 16;
-        hw.cmd_cursor_aligned = cursor & ~15u;
-        hw.cmd_cursor = cursor;
+        hw.cmd_cursor = &hw_command_block(USED)->cmd[0];
+        hw.cmd_cursor_aligned = hw.cmd_cursor;   /* line aligned: block USED starts 2576 (161 lines) after the line-aligned buffer */
         hw_command_block(USED)->count = 0;
     }
 }

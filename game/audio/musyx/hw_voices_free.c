@@ -9,12 +9,12 @@
 #include "native/types.h"
 #include "musyx.h"
 
-extern u32 hw_voice_heap_block;   /* hw_voices_alloc.c */
+extern void *hw_voice_heap_block;   /* hw_voices_alloc.c */
 
 void hw_voices_free(void)
 {
-    mx_free_word(hw.sfd_buffer0);
-    mx_free_word(hw.sfd_buffer1);
-    mx_free_word(hw_voice_heap_block);
-    mx_free_word(hw.work_buffer);
+    mx_free(hw.sfd_buffer0);
+    mx_free(hw.sfd_buffer1);
+    mx_free(hw_voice_heap_block);
+    mx_free(hw.work_buffer);
 }

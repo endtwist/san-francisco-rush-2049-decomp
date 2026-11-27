@@ -18,10 +18,9 @@
 #include "musyx_native.h"
 #include "musyx.h"
 
-void pp_shim_bzero(u32 p, s32 n);   /* runtime/pp_rt.c: bzero by address */
 
 
-u32 hw_voice_heap_block;   /* the heap block of the voice records (hw_voices_free frees it) */
+void *hw_voice_heap_block;   /* the heap block of the voice records (hw_voices_free frees it) */
 
 void hw_voices_alloc(u16 count, u32 frequency)
 {
@@ -29,7 +28,7 @@ void hw_voices_alloc(u16 count, u32 frequency)
     hw.voice_count = count;
     MX_CHECK_COUNT(hw.voice_count, ((AudioVoiceBlock *)0)->voice);
     hw_voice_heap_block = mx_alloc(hw.voice_count * 104u, 0);
-    hw.voice_block = ((AudioVoiceBlock *)nat_obj_reuse_bytes(NAT_SID_AudioVoiceBlock, hw_voice_heap_block, hw.voice_count * 104u))->voice;   /* voice[0 .. count) at the block, the fields not set below as the block's bytes */
+    hw.voice_block = NAT_RECORD_REUSE(AudioVoiceBlock, hw_voice_heap_block, hw.voice_count * 104u)->voice;   /* voice[0 .. count) at the block, the fields not set below as the block's bytes */
     hw.voice_slots = hw.voice_block;
     hw.sfd_buffer_index = 0;
     for (i = 0; i < hw.voice_count; i++) {
@@ -43,10 +42,10 @@ void hw_voices_alloc(u16 count, u32 frequency)
     } else {
         hw.sfd_block_count = (u16)(pp_f2i_u32((((f32)frequency / 25.0f) / 192.0f) * sfd_scale_25hz) + 1);
     }
-    hw.sfd_buffer0 = mx_alloc(hw.sfd_block_count * 2576u, 0);
-    hw.sfd_buffer1 = mx_alloc(hw.sfd_block_count * 2576u, 0);
+    hw.sfd_buffer0 = NAT_TABLE_NEW(AudioBlock, mx_alloc(hw.sfd_block_count * 2576u, 0), 0, 2576u);
+    hw.sfd_buffer1 = NAT_TABLE_NEW(AudioBlock, mx_alloc(hw.sfd_block_count * 2576u, 0), 0, 2576u);
     hw.sfd_used1 = 0;
     hw.sfd_used0 = 0;
     hw.work_buffer = mx_alloc(664, 0);
-    pp_shim_bzero(hw.work_buffer, 664);   /* the work area is mixer scratch read from the image: zeroed there until the mixer takes AudioBlock.work as a native buffer */
+    memset(hw.work_buffer, 0, 664);
 }

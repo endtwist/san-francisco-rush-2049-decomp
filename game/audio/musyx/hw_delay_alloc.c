@@ -24,6 +24,6 @@ void hw_delay_alloc(u32 rate, u16 duration)
         hw.delay_loop = 0;
         hw.delay_buffer = mx_alloc(count * 2, 0);
     } else {
-        hw.delay_buffer = 0;
+        hw.delay_buffer = NULL;
     }
 }

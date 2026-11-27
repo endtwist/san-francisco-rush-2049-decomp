@@ -15,6 +15,7 @@
  * ROM: 0x80012234 (372 bytes)
  */
 #include "native/types.h"
+#include "native/nat_gbi.h"
 #include "musyx.h"
 
 u32 pp_dcache_create_dirty_range(u32 a0, u32 a1);
@@ -29,7 +30,7 @@ u32 hw_codebook_fetch(u32 id)
     for (node = head; node != NULL; node = node->next) {
         if (node->id == id) {
             node->countdown = 2;
-            return node->buffer;
+            return gfx_address_of(node->buffer);
         }
     }
     fr = codebook_free;
@@ -54,12 +55,12 @@ u32 hw_codebook_fetch(u32 id)
     }
     node->countdown = 2;
     node->id = id;
-    dcache_hint_counter = dcache_hint_counter + 0xC;
-    handle = pp_dcache_create_dirty_range(handle, dcache_hint_counter);
+    dcache_hint_counter = dcache_hint_counter + 1;   /* one 12-byte request on */
+    handle = pp_dcache_create_dirty_range(handle, (u32)(dcache_hint_counter - pi_requests) * 12u);   /* the dirty-line mark, in bytes from the line of pi_requests */
     request = &pi_requests[pi_request_count];
     request->src = id;
     request->length = 0x100;
     request->dst = node->buffer;
     pi_request_count = (u16)(pi_request_count + 1);
-    return node->buffer;
+    return gfx_address_of(node->buffer);   /* the codebook word of the command */
 }
