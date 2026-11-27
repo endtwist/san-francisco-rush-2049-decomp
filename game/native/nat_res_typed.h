@@ -19,9 +19,9 @@
 #include "native/loaders/nl_core.h"
 #include "native/loaders/nl_objs.h"
 
-/* The loader's OBJS container of slot `slot` made from resource `res_id` (decoded by `method`) at block address `base` (`cap` bytes); NULL when the run holds no
+/* The loader's OBJS container of slot `slot` made from resource `res_id` (decoded by `method`) in the heap block `block` (`cap` bytes); NULL when the run holds no
  * file store (a test state) or the resource is no OBJS container, or the file does not load. */
-const NlObjs *nat_res_typed_attach(int slot, int res_id, int method, u32 base, u32 cap, u32 flags, int mirror, int first);
+const NlObjs *nat_res_typed_attach(int slot, int res_id, int method, void *block, u32 cap, u32 flags, int mirror, int first);
 /* Byte resources: the language texts (resources 0..5, one per language: lang_init / lang_res_swap load language n as resource n, and lang_text_parse reads
  * and relocates the tables in place as big-endian words) and the MusyX data (the sound groups, the resource pool and the sample records that audio_init loads as resources 6, 7 and 8, and song n,
  * resource n + 10, that music_start loads). The sound code walks them by offsets from the first byte (big-endian fields), so the native form of such a
@@ -36,12 +36,12 @@ const NlObjs *nat_res_typed_attach(int slot, int res_id, int method, u32 base, u
 #define NAT_RES_SONG_FIRST 10
 #define NAT_RES_SONGS 12
 int nat_res_is_bytes(int res_id);
-const u8 *nat_res_bytes_attach(int slot, int res_id, int method, u32 base, u32 cap);
+const u8 *nat_res_bytes_attach(int slot, int res_id, int method, void *block, u32 cap);
 /* the byte resource of slot `slot` made from bytes a state import already holds (the `size` bytes at `base` of a loaded resource's block), so the block's
  * bytes have the home nat_res_bytes_attach gives them in the running game; it goes as the attached ones do (nat_res_typed_drop / _forget / _reset) */
 const u8 *nat_res_bytes_adopt(int slot, u32 base, const u8 *bytes, u32 size);
 const u8 *nat_res_bytes(int slot);                       /* the buffer of slot `slot`'s byte resource, NULL when it holds none */
 void nat_res_typed_drop(int slot);                       /* the slot's objects go */
-void nat_res_typed_forget(u32 addr, u32 size);           /* the block [addr, addr + size) is freed: the objects made at an address inside go */
+void nat_res_typed_forget(const void *block, u32 size);  /* the block (size bytes) is freed or loaded again: the objects made inside it go */
 void nat_res_typed_reset(void);                          /* every slot's objects go (a new test state) */
 #endif

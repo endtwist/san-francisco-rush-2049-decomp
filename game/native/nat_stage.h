@@ -1,22 +1,9 @@
 /*
- * nat_stage.h -- harness glue for a converted function that hands locals to a converted callee.
+ * nat_stage.h -- the replay flag of the per-function harness.
  *
- * In the end state such a call is a plain C call (`mat3_mul_vec3(vec, out, mat)`): locals are ordinary C locals. Until the whole game
- * switches to native state, diffcheck checks a converted function against the recorded call log of the original, which holds the
- * registry call of the callee (address, arguments) and its recorded effect; a native local has no N64 address, and what the callee
- * wrote into the caller's frame is only in the recording. So under the harness the function issues the registry call (the call is
- * checked against the log, its effect on the state is applied) and takes the results it wrote into locals from the original's frame
- * words; in the end state it makes the direct call. The harness sets nat_harness_replay (harness/dc_main.c; the game leaves it 0),
- * which is what NAT_HARNESS() tests:
- *
- *   NAT_CALL(replay_call, direct_call, read_results...)
- *       replay_call   the rom_calls.h macro call with N64 operands: state operands as nat_map_n64(p), a local operand as the address it
- *                     had in the original's frame, NAT_FRAME_ADDR(size, off) (size = the PP_FRAME size of the original, off = the local's slot)
- *       direct_call   the same call on the native function, written with the name in parentheses, `(mat3_mul_vec3)(...)`, to bypass the
- *                     macro of rom_calls.h (the callee's file is linked with --extra: the line is not run under the harness)
- *       read_results  statements that copy the results out of the frame words
- *
- * At the switch NAT_HARNESS() is 0 and NAT_CALL(r, d, ...) is just d: the replay lines vanish.
+ * diffcheck (tools/native/harness/dc_main.c) checks a converted function against the recorded call log of the original. Where the
+ * recorded state holds a value that the native state keeps in another form, the function reads the recording's form while the harness
+ * replays a log: NAT_HARNESS() is 1 then. The game leaves nat_harness_replay 0, so the test is false in every game build.
  */
 #ifndef NAT_STAGE_H
 #define NAT_STAGE_H
@@ -25,13 +12,6 @@
 #include "native/nat.h"
 
 extern int nat_harness_replay;       /* native/nat_host.c */
-extern u32 pp_sp;
 #define NAT_HARNESS() (nat_harness_replay)
-#define NAT_CALL(replay, direct, ...) do { if (NAT_HARNESS()) { replay; __VA_ARGS__; } else { direct; } } while (0)
-/* the original's own frame: a PP_FRAME(fp, size) frame starts at (pp_sp - size) & ~7; the recording holds the callee's results at these addresses */
-#define NAT_FRAME_ADDR(size, off) ((((pp_sp) - (u32)(size)) & ~7u) + (u32)(off))
-
-/* Harness hook (tools/native/harness/dc_main.c sets it); defined once, in native/nat_host.c. */
-extern void (*nat_stage_hook)(u32 n64, u32 words);
 
 #endif

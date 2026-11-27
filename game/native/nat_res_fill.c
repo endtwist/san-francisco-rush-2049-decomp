@@ -44,11 +44,13 @@ static int fill_from_folder(int res_id, int method, unsigned char *dst, size_t c
 }
 
 void (*nat_res_offline_sink)(const void *dst, const void *src, u32 n);     /* native/nat_res.h */
+void (*nat_res_bank_hook)(const void *block, u32 n);
+u32 (*nat_res_log_addr_of)(const void *p);
 
 /* the decoded file of resource `res_id` into dst[0..cap) from the store (a host test) or the resources folder (the running game); bytes written, or -1 */
 int nat_res_decode(int res_id, int method, unsigned char *dst, size_t cap)
 {
-    if (res_id >= 0 && res_id < NAT_RES_STORE_MAX && store[res_id].bytes == NULL && dst != NULL && (nat_is_attached() || nat_res_offline_sink != NULL))
+    if (res_id >= 0 && res_id < NAT_RES_STORE_MAX && store[res_id].bytes == NULL && dst != NULL)
         return fill_from_folder(res_id, method, dst, cap);
     if (res_id < 0 || res_id >= NAT_RES_STORE_MAX || store[res_id].bytes == NULL || dst == NULL)
         return -1;
@@ -77,30 +79,17 @@ int nat_res_decoded_size(int res_id, int method)
     return n > 0 ? (int)n : 0;
 }
 
+/* The resource into its block: the decoded file is the block's bytes. A state backed by an image (the harness: nat_res_offline_sink) takes them through
+ * its sink; a MusyX bank (resources 6..8, byte data of the sound code) is announced to it first (nat_res_bank_hook). */
 int nat_res_fill(int res_id, int method, unsigned char *dst, size_t cap)
 {
-    if (res_id >= 0 && res_id < NAT_RES_STORE_MAX && store[res_id].bytes == NULL && dst != NULL && nat_is_attached()) {
-        /* the block's bytes are the memory view's: the words that a member or object holds take them, the rest is the residue. `dst` is whatever the address maps to (the
-         * residue, or a host object that stands on part of the block), so the file is decoded into a buffer of its own and written through the view */
-        u32 n64 = nat_map_n64(dst);
-        unsigned char *tmp = (unsigned char *)malloc(cap ? cap : 1);
-        int n;
-        if (tmp == NULL) return -1;
-        n = fill_from_folder(res_id, method, tmp, cap);
-        if (n > 0 && res_id >= 6 && res_id <= 8)
-            nat_exclude_roots(n64, (u32)n);     /* the MusyX banks: byte data of the sound code; the recorded session's members over their words leave the model */
-        if (n > 0) nat_mem_write(n64, tmp, (u32)n);
-        free(tmp);
-        return n;
-    }
-    if (nat_res_offline_sink != NULL && dst != NULL) {      /* the block `dst` names (an object or an address token) takes the decoded bytes through the state */
+    if (nat_res_offline_sink != NULL && dst != NULL) {
         unsigned char *tmp = (unsigned char *)malloc(cap ? cap : 1);
         int n;
 
         if (tmp == NULL) return -1;
         n = nat_res_decode(res_id, method, tmp, cap);
-        if (n > 0 && res_id >= 6 && res_id <= 8)
-            nat_exclude_roots(nat_map_n64(dst), (u32)n);     /* the MusyX banks, as on the attached state */
+        if (n > 0 && res_id >= 6 && res_id <= 8 && nat_res_bank_hook != NULL) nat_res_bank_hook(dst, (u32)n);
         if (n > 0) nat_res_offline_sink(dst, tmp, (u32)n);
         free(tmp);
         return n;
@@ -108,20 +97,18 @@ int nat_res_fill(int res_id, int method, unsigned char *dst, size_t cap)
     return nat_res_decode(res_id, method, dst, cap);
 }
 
-/* Cartridge bytes into the game's block that `dst` names (the PI read of the loaders, boot_res_pi_read_n64 / boot_res_load_by_rom_n64): the block's bytes are the
- * memory view's once the native state is attached (a member or object that stands on part of the block takes its words), else the pointer is the mirror's. */
+/* Cartridge bytes into the game's block `dst` (the PI read of the loaders, boot_res_pi_read_n64 / boot_res_load_by_rom_n64) */
 void nat_res_write(void *dst, const void *src, u32 n)
 {
-    if (!nat_is_attached() && nat_res_offline_sink != NULL)
-        nat_res_offline_sink(dst, src, n);      /* the block `dst` names (an object or an address token) takes the bytes through the state */
-    else if (!nat_is_attached())
-        memcpy(dst, src, n);
+    if (nat_res_offline_sink != NULL)
+        nat_res_offline_sink(dst, src, n);
     else
-        nat_mem_write(nat_map_n64(dst), src, n);
+        memcpy(dst, src, n);
 }
 
-/* the N64 address of the block `p` names, for the cartridge access log only (0 before the native state is attached: the log names no destination then) */
+/* the destination column of the cartridge access log: the block's place in the original's memory where a state backed by an image names it
+ * (nat_res_log_addr_of), else 0 (the log names no destination) */
 u32 nat_res_log_addr(const void *p)
 {
-    return p != NULL && nat_is_attached() ? nat_map_n64(p) : 0;
+    return p != NULL && nat_res_log_addr_of != NULL ? nat_res_log_addr_of(p) : 0;
 }
