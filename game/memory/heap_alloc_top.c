@@ -15,7 +15,7 @@
 #include "native/nat_lock_ids.h"
 
 void *pp_heap_alloc_top(Heap *heap, u32 size);
-Block *heap_block_new(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);   /* heap_block_alloc.c */
+Block *heap_block_new(Heap *heap, u32 pos, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);   /* heap_block_alloc.c */
 
 /* the first free block that fits, searched from the end, carved from its high end */
 static Block *block_take_top(Heap *heap, u32 size)
@@ -31,7 +31,7 @@ static Block *block_take_top(Heap *heap, u32 size)
         pp_fault("heap_alloc_top: no free block large enough", size);
     bs = b->size;
     if (bs - size >= 64) {
-        Block *n = heap_block_new(nat_obj_n64(b) + bs - size, b->next, b, size, 1, NULL, 0);
+        Block *n = heap_block_new(heap, b->pos + bs - size, b->next, b, size, 1, NULL, 0);
         if (n->next != NULL)
             n->next->prev = n;
         else
@@ -51,7 +51,9 @@ void *pp_heap_alloc_top(Heap *heap, u32 size)
     void *payload;
 
     nat_lock_take(NAT_LOCK_HEAP);
-    payload = nat_heap_block_payload(block_take_top(heap != NULL ? heap : nat_heap_default(), size));
+    heap = heap != NULL ? heap : nat_heap_default();
+    payload = nat_heap_block_payload(block_take_top(heap, size));
+    nat_heap_sync(heap);
     nat_lock_give(NAT_LOCK_HEAP);
     return payload;
 }

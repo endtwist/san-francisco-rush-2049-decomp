@@ -16,20 +16,12 @@
 
 void *heap_block_alloc(Heap *heap, u32 size, void *owner, s32 tag);
 Block *heap_block_take(Heap *heap, u32 size, void *owner, s32 tag);
-Block *heap_block_new(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);
+Block *heap_block_new(Heap *heap, u32 pos, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);
 
-Block *heap_block_new(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag)
+/* a block header at position pos of the heap's arena (magic NAT_HEAP_MAGIC, lock 0) */
+Block *heap_block_new(Heap *heap, u32 pos, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag)
 {
-    Block *n = (Block *)nat_obj_new(NAT_SID_Block, n64);
-    n->next = next;
-    n->prev = prev;
-    n->size = size;
-    n->owner = owner;
-    n->used = (s8)used;
-    n->tag = (s8)tag;
-    n->lock = 0;
-    n->magic = NAT_HEAP_MAGIC;
-    return n;
+    return nat_heap_block_new(heap, pos, next, prev, size, used, owner, tag);
 }
 
 /* the first-fit step: the block now in use (heap_block_alloc answers its payload) */
@@ -43,7 +35,7 @@ Block *heap_block_take(Heap *heap, u32 size, void *owner, s32 tag)
     if (b == NULL)
         pp_fault("heap_block_alloc: no free block large enough", size);
     if (b->size - size >= 64) {
-        Block *n = heap_block_new(nat_obj_n64(b) + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
+        Block *n = heap_block_new(heap, b->pos + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
         if (n->next != NULL)
             n->next->prev = n;
         else

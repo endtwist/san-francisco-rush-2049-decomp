@@ -70,15 +70,13 @@ void pp_heap_block_relocate(void *payload)
     if (b->owner != NULL)
         ((HandleSlot *)b->owner)->payload = nat_heap_block_payload(b);   /* the handle slot names the moved payload (set after the move: the moved bytes hold no record) */
     if (adjacent || b->size - size >= 64) {
-        u32 n_at = nat_obj_n64(b) + size + 32;
         Block *n_next = adjacent ? after : b->next;
 
         if (adjacent) {
-            nat_obj_free(old);          /* its header bytes are payload bytes now */
+            nat_heap_block_drop(old);   /* its header bytes are payload bytes now */
             old = NULL;
         }
-        n = (Block *)nat_obj_new(NAT_SID_Block, n_at);
-        n->next = n_next;
+        n = nat_heap_block_new(heap, b->pos + size + 32, n_next, b, 0, 0, NULL, 0);
         if (n->next != NULL)
             n->next->prev = n;
         else
@@ -97,5 +95,6 @@ void pp_heap_block_relocate(void *payload)
             old = n;
     }
     heap_free(nat_heap_block_payload(old), 0);
+    nat_heap_sync(heap);
     nat_heap_lock_give();
 }
