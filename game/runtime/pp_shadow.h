@@ -2,7 +2,7 @@
  * pp_shadow — the N64 view of the shadow stacks, for test and tool infrastructure (the call registry, the shims, the validation fallback, the
  * oracles, diffcheck): no production source includes it.
  *
- * The shadow stacks are the bytes pp_scratch (runtime/pp_rt.h), which the recordings place at physical 8 MB, N64 addresses
+ * The shadow stacks of the harness are the bytes pp_scratch, which the recordings place at physical 8 MB, N64 addresses
  * PP_SCRATCH_N64..+PP_SCRATCH_SIZE, just above RDRAM. A harness frame (PP_FRAME / PP_FRAME_ROM) is a block of those bytes named by its N64
  * address, which ROM code run in the validation interpreter and the accessors (pp_mem.h) understand.
  *
@@ -11,6 +11,13 @@
 #ifndef PP_SHADOW_H
 #define PP_SHADOW_H
 #include "pp_rt.h"
+
+#define PP_SCRATCH_SIZE 0x00040000u                     /* the shadow stacks: 256 KB */
+extern u8 *pp_scratch;                                  /* the shadow stacks' PP_SCRATCH_SIZE bytes (pp_shadow.c; an oracle may place them in its interpreter's memory) */
+extern u8 *pp_sp;                                       /* shadow stack pointer, into pp_scratch */
+extern u8 *pp_frame_top, *pp_frame_rom_sp;              /* frame bookkeeping of the harness frames */
+#define PP_STACK_TOP (pp_scratch + 0x3FF00u)            /* default shadow sp */
+void pp_rt_init(void);              /* idempotent; sets pp_sp (pp_shadow.c) */
 
 #define PP_SCRATCH_N64  0x80800000u                     /* N64 address of pp_scratch[0] */
 #define PP_MEM_SIZE     (GC_RDRAM_SIZE + PP_SCRATCH_SIZE)

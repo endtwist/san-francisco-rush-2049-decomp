@@ -14,5 +14,5 @@ void pp_audio_frame_callback_clear(s32 unused);
 void pp_audio_frame_callback_clear(s32 unused)
 {
     (void)unused;
-    cb_frame = 0;
+    cb_frame = NULL;
 }
