@@ -3,6 +3,10 @@
 
   direct_calls.py REFTREE ADDRS_FILE [--out PATCH]
 
+  REFTREE: an exported reference tree (<root>/game) with the recorder commits and the other recorder patches applied, not this one.
+  ADDRS_FILE: lines `0xADDR [name]` (tools/native/recorder/direct_calls.addrs: the functions no session recorded through the registry);
+  the name is needed only for an address without a registry row (a hand port: race.c, fe10_*.c, battle/src's b_<ADDR>_<name>).
+
 The recorder (PP_CALLREC, game/runtime/pp_registry.c) records a call when it goes through the registry (pp_run_port). The reference also
 calls ported functions as C: a file keeps a private static copy of a helper (playgame_state_change.c has its own overlay_b_load, game_load_overlay,
 display_enable, ...), or one port calls another by its C name (the deflate helpers of deflate_slow.c, the MusyX helpers of seqInit.c). Those calls
@@ -116,9 +120,10 @@ def params_of(p):
     return out
 
 
-def transform(text, name, addr, origin, log):
+def transform(text, cname, name, addr, origin, log):
+    """wrap the definitions of the C function `cname` (the port of `name` at `addr`)"""
     n = 0
-    pat = re.compile(r'\bpp_%s\s*\(([^()]*)\)\s*\{' % re.escape(name))
+    pat = re.compile(r'\b%s\s*\(([^()]*)\)\s*\{' % re.escape(cname))
     pos = 0
     while True:
         m = pat.search(text, pos)
@@ -140,21 +145,21 @@ def transform(text, name, addr, origin, log):
         fill = ''.join("    cr_a[%d].k = '%s'; cr_a[%d].v.%s = %s;\n" % (
             k, SCALAR[t][0], k, {'i': 'i', 'f': 'f', 'd': 'd'}[SCALAR[t][0]],
             ('(u32)(s32)%s' if SCALAR[t][1] else '(u32)%s') % v if SCALAR[t][0] == 'i' else v) for k, (t, v) in enumerate(ps))
-        call = 'pp_%s__cr(%s)' % (name, ', '.join(v for _, v in ps))
+        call = '%s__cr(%s)' % (cname, ', '.join(v for _, v in ps))
         if rt == 'void':
             run, setr, ret = '    %s;\n' % call, '', ''
         else:
             run = '    %s cr_v = %s;\n' % (rt, call)
             setr = {'f': '    cr_r.f = cr_v;\n', 'd': '    cr_r.d = cr_v;\n'}.get(rk, '    cr_r.i = %s;\n' % ('(u32)(s32)cr_v' if SCALAR[rt][1] else '(u32)cr_v'))
             ret = '    return cr_v;\n'
-        wrap = ('\n/* the recorded entry of %s (tools/native/recorder/direct_calls.py) */\n%s pp_%s(%s)\n{\n'
+        wrap = ('\n/* the recorded entry of %s (tools/native/recorder/direct_calls.py) */\n%s %s(%s)\n{\n'
                 '    static const PPPortInfo cr_info = { "%s", 0x%08Xu, "%s", \'%s\', 0, 0, \'%s\' };\n'
                 '    PPArg cr_a[%d];\n    PPRet cr_r;\n%s    int cr_h = pp_cr_direct_enter(&cr_info, cr_a, %d);\n%s'
                 '    memset(&cr_r, 0, sizeof cr_r);\n%s    pp_cr_direct_leave(cr_h, &cr_r);\n%s}\n') % (
-            name, st, name, plist, name, addr, sig, rk, origin, max(len(ps), 1), fill, len(ps), run, setr, ret)
+            name, st, cname, plist, name, addr, sig, rk, origin, max(len(ps), 1), fill, len(ps), run, setr, ret)
         proto = ('int pp_cr_direct_enter(const PPPortInfo *p, const PPArg *args, int nargs);\nvoid pp_cr_direct_leave(int pushed, const PPRet *r);\n'
-                 '%s pp_%s(%s);\n' % (st, name, plist))
-        text = text[:j] + proto + text[j:m.start()] + 'pp_%s__cr' % name + text[m.start() + len('pp_' + name):end] + wrap + text[end:]
+                 '%s %s(%s);\n' % (st, cname, plist))
+        text = text[:j] + proto + text[j:m.start()] + cname + '__cr' + text[m.start() + len(cname):end] + wrap + text[end:]
         pos = end + len(proto) + len('__cr') + len(wrap)       # past the wrapper
         n += 1
     return text, n
@@ -165,7 +170,11 @@ def main():
     ap.add_argument('reftree'); ap.add_argument('addrs'); ap.add_argument('--out')
     a = ap.parse_args()
     ref = os.path.abspath(a.reftree)            # the exported reference: <root>/game
-    want = {int(l.split()[0], 16) for l in open(a.addrs) if l.strip() and not l.startswith('#')}
+    want = {}                                   # address -> the name given in the file (second column), if any
+    for l in open(a.addrs):
+        if l.strip() and not l.startswith('#'):
+            p = l.split()
+            want[int(p[0], 16)] = p[1] if len(p) > 1 else None
     man = {}
     for l in open(os.path.join(ref, 'runtime/manifest.tsv')):
         p = l.rstrip('\n').split('\t')
@@ -176,19 +185,36 @@ def main():
     files = []
     for dp, dn, fn in os.walk(ref):
         dn[:] = [d for d in dn if d not in ('test', 'tests', 'fixtures')]
-        files += [os.path.join(dp, f) for f in fn if f.endswith('.c')]
+        files += [os.path.join(dp, f) for f in fn if f.endswith('.c') and not f.startswith('test_') and not f.endswith('_adapters.c')]
     for addr in sorted(want):
-        if addr not in man:
-            log.append('no registry entry 0x%08X' % addr); continue
-        name, origin = man[addr]
+        # the C names of the port: pp_<name> of a registry port (origin of the manifest), else the hand port's own name or the battle sources'
+        # b_<ADDR>_<name> (origin 'h': the harness finds the hand port by the ROM header of its file)
+        if addr in man:
+            name, origin = man[addr]
+            cnames = ['pp_' + name]
+        elif want[addr]:
+            name, origin = want[addr], 'h'
+            cnames = [name, 'pp_' + name]
+        else:
+            log.append('no name for 0x%08X' % addr); continue
+        if 'thread' in name:
+            # a thread main never returns: its record would stay open for good and enclose every later call of its thread (pp_cr_direct_enter
+            # records no call inside a recorded frame); thread mains get their cases from dc-park seeds (tools/native/README.md)
+            log.append('thread main 0x%08X %s: not wrapped' % (addr, name)); continue
+        bx = re.compile(r'\bb_%08X_\w+' % addr)
         for f in files:
             t = changed.get(f) or open(f, errors='replace').read()
-            if 'pp_' + name not in t:
-                continue
-            nt, n = transform(t, name, addr, origin, log)
-            if n:
-                changed[f] = nt
-                made[addr] = made.get(addr, 0) + n
+            cn = list(cnames) + sorted(set(bx.findall(t)) - {c + '__cr' for c in cnames})
+            for c in cn:
+                if c not in t or c.endswith('__cr'):
+                    continue
+                nt, n = transform(t, c, name, addr, origin, log)
+                if n:
+                    t = changed[f] = nt
+                    made[addr] = made.get(addr, 0) + n
+    missing = sorted(set(want) - set(made))
+    for x in missing:
+        log.append('not wrapped 0x%08X %s' % (x, want[x] or man.get(x, ('?',))[0]))
     reg = os.path.join(ref, 'runtime/pp_registry.c')
     rt = open(reg).read()
     anchor = 'void pp_cr_park_finish(void)'
