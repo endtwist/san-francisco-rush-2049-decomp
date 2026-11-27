@@ -1074,9 +1074,32 @@ void dc_native_heap_arg(u32 at)
     if (nat_ser_snap != NULL) (void)dc_heap_build(nat_ser_snap, at);
 }
 
-/* a `void *` argument at the payload of a block of the case's heaps is that arena place (the game passes the place heap_alloc gave) */
+void dc_heap_tables_make(Heap *h);   /* below */
+
+/* the slot of a handle table of heap h at `at` (a handle: the game passes &slots->slot[i] of the table's record), else NULL */
+static HandleSlot *dc_heap_slot_at(Heap *h, u32 at)
+{
+    for (HeapHandleTable *t = NULL;;) {
+        HandleSlotArray *slots = t ? t->slots : h->tbl_slots;
+        u32 count = (u32)(t ? t->count : h->tbl_count), base = slots != NULL && !nat_is_token(slots) ? nat_obj_n64(slots) : 0;
+        u32 held = count < sizeof(HandleSlotArray) / sizeof(HandleSlot) ? count : (u32)(sizeof(HandleSlotArray) / sizeof(HandleSlot));
+        if (base && at >= base && at < base + 4u * held && !((at - base) & 3u)) return &slots->slot[(at - base) / 4u];
+        t = t ? t->next : h->tbl_next;
+        if (t == NULL || nat_is_token(t)) return NULL;
+    }
+}
+
+/* a `void *` argument at the payload of a block of the case's heaps is that arena place (the game passes the place heap_alloc gave); one in the slot array
+ * of a heap's handle table is that slot (a handle: heap_free of a handle, heap_block_find takes the payload its slot holds). The slot arrays live in the
+ * payload of a block of the heap (the first block holds the header's table), so the slot test comes first. */
 void *dc_native_payload_arg(u32 at)
 {
+    for (u32 i = 0; i < dc_nheaps; i++) {
+        HandleSlot *s;
+        if (at < dc_heaps[i]->origin || at >= dc_heaps[i]->end) continue;
+        dc_heap_tables_make(dc_heaps[i]);
+        if ((s = dc_heap_slot_at(dc_heaps[i], at)) != NULL) return s;
+    }
     for (u32 i = 0; i < dc_nblocks; i++)
         if (dc_blocks[i].at + DC_BLOCK_HEADER_BYTES == at) return nat_heap_block_payload(dc_blocks[i].b);
     return NULL;
