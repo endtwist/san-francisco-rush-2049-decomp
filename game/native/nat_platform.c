@@ -857,6 +857,14 @@ void nat_kernel_records_only(int on)
     pthread_mutex_unlock(&g_mu);
 }
 
+void nat_kernel_running_id(int32_t id)
+{
+    pthread_mutex_lock(&g_mu);
+    ensure_init();
+    if (g_records_only) g_main.id = id;
+    pthread_mutex_unlock(&g_mu);
+}
+
 /* a thread record waits on mq (records-only mode): what a thread parked in osRecvMesg on mq looks like */
 void nat_kernel_park_record(OSThread *t, OSMesgQueue *mq)
 {

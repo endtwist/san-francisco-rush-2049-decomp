@@ -94,6 +94,8 @@ void *nat_obj_at(s32 sid, u32 n64);
 void *nat_obj_new(s32 sid, u32 n64);
 /* nat_obj_new for a record of a variable count: only its first `bytes` bytes (the elements of an array member in them) are the record's */
 void *nat_obj_new_bytes(s32 sid, u32 n64, u32 bytes);
+/* as nat_obj_new_bytes, but the record's fields start as the bytes the block holds (the original's heap allocator does not clear); scalar record types only */
+void *nat_obj_reuse_bytes(s32 sid, u32 n64, u32 bytes);
 void nat_obj_free(const void *obj);
 void nat_obj_free_range(u32 n64, u32 len);   /* every object that starts in [n64, n64 + len) and every dormant view there goes (the bytes stop holding records) */
 u32 nat_obj_n64(const void *obj);

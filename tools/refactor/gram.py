@@ -13,7 +13,7 @@ dumps both images (run.c --ram-dump-at) and prints the differing address ranges 
   tools/refactor/gram.py --base X --head Y        trees: names under the repo root or paths (a scratch tree
                                                   must sit in a stand-in repo root: see --selftest)
   tools/refactor/gram.py --only race,ghost        only these sessions (names as in the table)
-  tools/refactor/gram.py --sets modes,pak         only these session sets (modes, playthru, pak)
+  tools/refactor/gram.py --sets modes,pak         only these session sets (modes, playthru, pak, features)
   -j N  sessions in parallel (default 5; each session runs its two runs one after the other)
   --selftest  identical trees pass; a copy with one behaviour byte changed is caught at the right field
   --native-head  the G-ram adapter of the native state (game/native/native_ser.c): the HEAD runs hash the image that the native
@@ -24,7 +24,8 @@ Sessions (the existing gate scripts, same arguments as their gates):
   modes     tools/playable/scripts/*.txt                 (`tools/playable/run --modes`; `# fields N`, else 1800)
   playthru  tools/playable/scripts/playthru/*.txt        (tools/playable/playthru_gate.sh; else 40000)
   pak       tools/playable/scripts/pak/*.txt, --pak-env  (tools/gate/pak.sh; its field counts)
-Session names: modes as the script, playthru pt_<script>, pak pak_<script> (modes and playthru both have a stunt).
+  features  tools/playable/scripts/features/*.txt        (not in the default sets; `# fields N`, else 6000)
+Session names: modes as the script, playthru pt_<script>, pak pak_<script>, features ft_<script> (modes and playthru both have a stunt).
 Exit 0 iff every session has identical hashes on every field and both runs ended the same way.
 Work dir: $TMPDIR/gram (or --work): runners in build-<tree>/, per-session hashes, logs and dumps in out/.
 """
@@ -55,6 +56,16 @@ def sessions(sets):
             if f.endswith('.txt'):
                 p = os.path.join(PLAY, 'scripts/playthru', f)
                 out.append(('playthru', 'pt_' + f[:-4], ['--script', p, '--name', f[:-4], '--fields', str(fields_of(p, 40000))]))
+    if 'mem4' in sets:      # sessions on a console without the Expansion Pak ("# mem 4"): the base revision's runner has no 4 MB option, so no gate set holds them
+        for f in sorted(os.listdir(os.path.join(PLAY, 'scripts/mem4'))):
+            if f.endswith('.txt'):
+                p = os.path.join(PLAY, 'scripts/mem4', f)
+                out.append(('mem4', f[:-4], ['--script', p, '--name', f[:-4], '--fields', str(fields_of(p, 1800))]))
+    if 'features' in sets:   # the feature sessions (tools/playable/gen_feature_scripts.py; per field: tools/playable/features_cmp.py)
+        for f in sorted(os.listdir(os.path.join(PLAY, 'scripts/features'))):
+            if f.endswith('.txt') and not f.startswith('_'):
+                p = os.path.join(PLAY, 'scripts/features', f)
+                out.append(('features', 'ft_' + f[:-4], ['--script', p, '--name', f[:-4], '--fields', str(fields_of(p, 6000))]))
     if 'pak' in sets:
         for n, fl in PAK_FIELDS.items():
             p = os.path.join(PLAY, 'scripts/pak', n + '.txt')

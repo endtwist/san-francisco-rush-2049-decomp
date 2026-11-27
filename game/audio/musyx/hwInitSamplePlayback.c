@@ -11,7 +11,7 @@
  * (SampleSource kind other than SRC_RESIDENT: a bank sample or a stream)
  * sets the voice's flag bit 0 (the voice is fed from the cache).
  *
- * Native: the sample is the SampleInfo record the lookup filled (sample_info), the voice is a voice of audio_voices; whether the data
+ * Native: the sample is the SampleInfo record the lookup filled (sample_info), the voice is a voice of the AudioVoiceBlock (MX_VOICE); whether the data
  * is resident is the kind of the SampleSource its word names (nl_samplebank.h), not a test of the word's top nibble. The voice keeps the data word
  * (AudioState.sample_data): the serializer maps it byte for byte and the command builder (hw_voice_build_sfd) reads it.
  *
