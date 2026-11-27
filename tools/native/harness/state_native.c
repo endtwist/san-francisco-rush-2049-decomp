@@ -225,11 +225,13 @@ static OSMesg msg_of_word(u32 v)
 }
 /* a slot word of kernel queue q: the frame request queue holds the display requests of frame_submit_and_poll_inputs, the record in its stack frame
  * (a shadow stack address), which natively is the one record nat_frame_request */
+static u32 dc_frame_request_word;   /* the stack address a slot of the frame request queue named at the call's entry: the word of nat_frame_request() */
 static OSMesg kmsg_of_word(const OSMesgQueue *q, u32 v)
 {
     if (q == nat_queue(NAT_Q_FRAME_REQUEST) && v >= 0x80800000u && v < 0x80840000u) {
         NatFrameMsg *m = nat_frame_request();
 
+        dc_frame_request_word = v;
         m->type = (s16)(*nat_cell(v & ~3u) >> 16);   /* the record's type as the case holds it (the s16 at the stack address: 2750 for a display request) */
         return (OSMesg)m;
     }
@@ -241,6 +243,7 @@ static u32 word_of_msg(OSMesg m)
 
     if (m == (OSMesg)pad_si_event_message()) return DC_SI_MESSAGE;
     if ((vw = vi_word_of_message(m)) != 0) return vw;
+    if (m == (OSMesg)nat_frame_request() && dc_frame_request_word != 0 && !nat_foreign_origin(m, &vw)) return dc_frame_request_word;   /* not placed at a frame of the call (frame_request_below_) */
     return (uintptr_t)m <= 0xFFFFFFFFu ? (u32)(uintptr_t)m : nat_map_n64(m);
 }
 
