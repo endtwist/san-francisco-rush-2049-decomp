@@ -66,11 +66,15 @@ def sessions(sets):
             if f.endswith('.txt') and not f.startswith('_'):
                 p = os.path.join(PLAY, 'scripts/features', f)
                 out.append(('features', 'ft_' + f[:-4], ['--script', p, '--name', f[:-4], '--fields', str(fields_of(p, 6000))]))
-    if 'coverage' in sets:   # the coverage sessions (tools/playable/scripts/coverage: the paths no gate session reaches); a script with an "#env M64COV_PADS=" line runs with its paks
+    if 'coverage' in sets:   # the coverage sessions (tools/playable/scripts/coverage: the paths no gate session reaches). A session script with an "#env M64COV_PADS="
+        # line runs with its paks (--pak-env); a pad script (FIELD BUTTONS lines: a power-on hold) names its accessories in "#pak P:KIND" lines (--pak)
         for f in sorted(os.listdir(os.path.join(PLAY, 'scripts/coverage'))):
             if f.endswith('.txt') and not f.startswith('_'):
                 p = os.path.join(PLAY, 'scripts/coverage', f)
-                pak = ['--pak-env'] if re.search(r'^#env M64COV_PADS=', open(p).read(), re.M) else []
+                text = open(p).read()
+                pak = ['--pak-env'] if re.search(r'^#env M64COV_PADS=', text, re.M) else []
+                for m in re.finditer(r'^#pak\s+(\S+)', text, re.M):
+                    pak += ['--pak', m.group(1)]
                 out.append(('coverage', 'cv_' + f[:-4], pak + ['--script', p, '--name', f[:-4], '--fields', str(fields_of(p, 6000))]))
     if 'pak' in sets:
         for n, fl in PAK_FIELDS.items():

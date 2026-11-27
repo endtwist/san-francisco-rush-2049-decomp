@@ -1,0 +1,33 @@
+# fields 3200
+# coverage session (lane 2a): the CONTROLLER PAK manager (state 0x04000000) with fresh Controller Paks in controllers 1 and 2, the walk of the
+# emulator session tools/coverage/sessions/bootstart.txt. A pad script, not a session script: START is held from field 0 (power-on), so
+# fe_startup_screen sees the held bit on its first pass (a session script's input starts with the first gfx task, after that pass). A on the
+# controller 1 row (its note list: fe_pak_draw_notes, fe_pak_list_input, fe_pak_note_find), D-down twice, A, B, B; D-down to controller 2, A,
+# D-down, A, B, B; D-down, A (controller 3: no pak), B; D-down, A, B; D-up three times; B and START leave the screen.
+# Pad words (game format): A 8000, B 4000, START 1000, D-up 0800, D-down 0400.
+#pak 1:mem
+#pak 2:mem
+0 1000 0 0 300
+500 8000 0 0 4
+620 0400 0 0 4
+660 0400 0 0 4
+700 8000 0 0 4
+820 4000 0 0 4
+940 4000 0 0 4
+1060 0400 0 0 4
+1100 8000 0 0 4
+1220 0400 0 0 4
+1260 8000 0 0 4
+1380 4000 0 0 4
+1500 4000 0 0 4
+1540 0400 0 0 4
+1580 8000 0 0 4
+1700 4000 0 0 4
+1740 0400 0 0 4
+1780 8000 0 0 4
+1900 4000 0 0 4
+1940 0800 0 0 4
+1980 0800 0 0 4
+2020 0800 0 0 4
+2060 4000 0 0 4
+2210 1000 0 0 4

@@ -1,0 +1,231 @@
+# fields 12000
+# coverage session (lane 2a): the battle weapons. 2P BATTLE on BATTLE 1 (_battle2p_go.inc, as tools/playable/scripts/playthru/battle2p.txt), both
+# players driving and firing (Z) with the moves of the emulator session tools/coverage/sessions/battle2p.txt three times over, the waits scaled
+# x0.5: the runner's cars cover the arena more slowly than the emulator's (at x1 no weapon is picked up). The pickups fire: battle_sonic_ring.
+# Then the pause menu QUIT.
+@include _battle2p_go.inc
+phase battle
+hold 0 00000040
+hold 1 00000040
+wait 45
+hold 0 00600080
+hold 1 00A00080
+wait 125
+hold 0 000000A0
+hold 1 000000A0
+wait 100
+hold 0 00A000A0
+hold 1 006000A0
+wait 125
+hold 0 00000040
+hold 1 00000040
+wait 30
+hold 0 007F00A0
+hold 1 008100A0
+wait 150
+hold 0 000000A0
+hold 1 000000A0
+wait 150
+hold 0 00C00080
+hold 1 00400080
+wait 100
+hold 0 000000A0
+hold 1 000000A0
+wait 200
+hold 0 00400040
+hold 1 00C00040
+wait 45
+hold 0 000000A0
+hold 1 000000A0
+wait 250
+hold 0 00B000A0
+hold 1 005000A0
+wait 150
+hold 0 00000040
+hold 1 00000040
+wait 45
+hold 0 00600080
+hold 1 00A00080
+wait 125
+hold 0 000000A0
+hold 1 000000A0
+wait 100
+hold 0 00A000A0
+hold 1 006000A0
+wait 125
+hold 0 00000040
+hold 1 00000040
+wait 30
+hold 0 007F00A0
+hold 1 008100A0
+wait 150
+hold 0 000000A0
+hold 1 000000A0
+wait 150
+hold 0 00C00080
+hold 1 00400080
+wait 100
+hold 0 000000A0
+hold 1 000000A0
+wait 200
+hold 0 00400040
+hold 1 00C00040
+wait 45
+hold 0 000000A0
+hold 1 000000A0
+wait 250
+hold 0 00B000A0
+hold 1 005000A0
+wait 150
+release
+hold 0 00000040
+hold 1 00000040
+wait 45
+hold 0 00600080
+hold 1 00A00080
+wait 125
+hold 0 000000A0
+hold 1 000000A0
+wait 100
+hold 0 00A000A0
+hold 1 006000A0
+wait 125
+hold 0 00000040
+hold 1 00000040
+wait 30
+hold 0 007F00A0
+hold 1 008100A0
+wait 150
+hold 0 000000A0
+hold 1 000000A0
+wait 150
+hold 0 00C00080
+hold 1 00400080
+wait 100
+hold 0 000000A0
+hold 1 000000A0
+wait 200
+hold 0 00400040
+hold 1 00C00040
+wait 45
+hold 0 000000A0
+hold 1 000000A0
+wait 250
+hold 0 00B000A0
+hold 1 005000A0
+wait 150
+hold 0 00000040
+hold 1 00000040
+wait 45
+hold 0 00600080
+hold 1 00A00080
+wait 125
+hold 0 000000A0
+hold 1 000000A0
+wait 100
+hold 0 00A000A0
+hold 1 006000A0
+wait 125
+hold 0 00000040
+hold 1 00000040
+wait 30
+hold 0 007F00A0
+hold 1 008100A0
+wait 150
+hold 0 000000A0
+hold 1 000000A0
+wait 150
+hold 0 00C00080
+hold 1 00400080
+wait 100
+hold 0 000000A0
+hold 1 000000A0
+wait 200
+hold 0 00400040
+hold 1 00C00040
+wait 45
+hold 0 000000A0
+hold 1 000000A0
+wait 250
+hold 0 00B000A0
+hold 1 005000A0
+wait 150
+release
+hold 0 00000040
+hold 1 00000040
+wait 45
+hold 0 00600080
+hold 1 00A00080
+wait 125
+hold 0 000000A0
+hold 1 000000A0
+wait 100
+hold 0 00A000A0
+hold 1 006000A0
+wait 125
+hold 0 00000040
+hold 1 00000040
+wait 30
+hold 0 007F00A0
+hold 1 008100A0
+wait 150
+hold 0 000000A0
+hold 1 000000A0
+wait 150
+hold 0 00C00080
+hold 1 00400080
+wait 100
+hold 0 000000A0
+hold 1 000000A0
+wait 200
+hold 0 00400040
+hold 1 00C00040
+wait 45
+hold 0 000000A0
+hold 1 000000A0
+wait 250
+hold 0 00B000A0
+hold 1 005000A0
+wait 150
+hold 0 00000040
+hold 1 00000040
+wait 45
+hold 0 00600080
+hold 1 00A00080
+wait 125
+hold 0 000000A0
+hold 1 000000A0
+wait 100
+hold 0 00A000A0
+hold 1 006000A0
+wait 125
+hold 0 00000040
+hold 1 00000040
+wait 30
+hold 0 007F00A0
+hold 1 008100A0
+wait 150
+hold 0 000000A0
+hold 1 000000A0
+wait 150
+hold 0 00C00080
+hold 1 00400080
+wait 100
+hold 0 000000A0
+hold 1 000000A0
+wait 200
+hold 0 00400040
+hold 1 00C00040
+wait 45
+hold 0 000000A0
+hold 1 000000A0
+wait 250
+hold 0 00B000A0
+hold 1 005000A0
+wait 150
+release
+release
+wait 60
+phase pause_quit
+@include ../playthru/_pause_quit.inc
+quit
