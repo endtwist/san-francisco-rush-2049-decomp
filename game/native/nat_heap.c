@@ -887,14 +887,16 @@ void *pp_heap_alloc_top(Heap *heap, u32 size);   /* memory/heap_alloc_top.c */
 void *nat_heap_alloc_bytes(Heap *h, u32 size) { return pp_heap_alloc(h, size); }
 void *nat_heap_alloc_top_bytes(Heap *h, u32 size) { return pp_heap_alloc_top(h, size); }
 
-void *nat_heap_alloc_records(Heap *h, s32 sid, u32 count, u32 n64_stride)
+void *nat_heap_records_over(void *payload, s32 sid, u32 count, u32 n64_stride)
 {
-    void *payload = pp_heap_alloc(h, count * n64_stride);
     u32 pos;
     Heap *at = place_of(payload, &pos);
 
+    if (at == NULL) pp_fault("nat_heap_records_over: not a heap place", count * n64_stride);
     return record_add(at, pos, sid, count, n64_stride, count * n64_stride);
 }
+
+void *nat_heap_alloc_records(Heap *h, s32 sid, u32 count, u32 n64_stride) { return nat_heap_records_over(pp_heap_alloc(h, count * n64_stride), sid, count, n64_stride); }
 
 void *nat_heap_table_at(void *payload, s32 sid, u32 size)
 {
