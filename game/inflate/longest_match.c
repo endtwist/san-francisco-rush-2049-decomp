@@ -26,7 +26,6 @@ u32 longest_match(internal_state *s, u16 cur_match)
     s32 best_len = (s32)s->prev_length;
     s32 nice_match = s->nice_match;
     u16 limit = (u16)(s->strstart > (u16)(s->w_size - MIN_LOOKAHEAD) ? s->strstart - (u16)(s->w_size - MIN_LOOKAHEAD) : (u32)0);
-    const u16 *prev = (const u16 *)s->prev;
     u32 wmask = s->w_mask;
     const u8 *strend = window + s->strstart + MAX_MATCH;
     u8 scan_end1 = scan[best_len - 1];
@@ -55,7 +54,7 @@ u32 longest_match(internal_state *s, u16 cur_match)
             scan_end1 = scan[best_len - 1];
             scan_end = scan[best_len];
         }
-    } while ((cur_match = prev[cur_match & wmask]) > limit && --chain_length != 0);
+    } while ((cur_match = zbe16_get(s->prev, cur_match & wmask)) > limit && --chain_length != 0);
 
     if ((u32)best_len <= s->lookahead)
         return (u32)best_len;

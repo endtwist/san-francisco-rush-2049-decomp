@@ -33,8 +33,8 @@ void flush_pending(z_stream_s *strm);
 /* zlib INSERT_STRING: hash the three bytes at `str`, chain the previous head and make `str` the new head */
 #define INSERT_STRING(s, str, match_head)                                                                                   \
     ((s)->ins_h = (((s)->ins_h << ((s)->hash_shift & 31)) ^ ((const u8 *)(s)->window)[(str) + (MIN_MATCH - 1)]) & (s)->hash_mask, \
-     ((u16 *)(s)->prev)[(str) & (s)->w_mask] = (match_head) = ((u16 *)(s)->head)[(s)->ins_h],                              \
-     ((u16 *)(s)->head)[(s)->ins_h] = (u16)(str))
+     (match_head) = zbe16_get((s)->head, (s)->ins_h), zbe16_put((s)->prev, (str) & (s)->w_mask, (match_head)),              \
+     zbe16_put((s)->head, (s)->ins_h, (u16)(str)))
 
 /* zlib FLUSH_BLOCK_ONLY: the block from block_start to strstart goes through _tr_flush_block, the output to the stream */
 static void flush_block_only(internal_state *s, s32 eof)

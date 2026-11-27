@@ -66,5 +66,19 @@ static inline void send_bits(internal_state *s, s32 value, s32 length)
 
 #define send_code(s, c, tree) send_bits((s), ct_code((tree)[c]), ct_len((tree)[c]))
 
+/* The halfword arrays of the state (head, prev: the hash chains; d_buf: the match distances) are heap payloads, bytes of the arena that the original
+ * stored as big-endian halfwords: element i of such a buffer, read and written in that byte order */
+static inline u16 zbe16_get(const void *buf, u32 i)
+{
+    const u8 *p = (const u8 *)buf + 2u * i;
+    return (u16)((p[0] << 8) | p[1]);
+}
+static inline void zbe16_put(void *buf, u32 i, u16 v)
+{
+    u8 *p = (u8 *)buf + 2u * i;
+    p[0] = (u8)(v >> 8);
+    p[1] = (u8)v;
+}
+
 
 #endif

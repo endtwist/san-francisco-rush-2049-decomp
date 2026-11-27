@@ -61,7 +61,8 @@ u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out,
     strm.avail_in = avail_in;
     strm.next_out = next_out;
     strm.avail_out = avail_out;
-    s = (internal_state *)nat_heap_alloc_table(NULL, NAT_SID_internal_state, DM_STATE_BYTES);
+    /* zcalloc: the state's heap block (heap_alloc, as the window and buffers), read as the internal_state record over its payload */
+    s = (internal_state *)nat_heap_record_reuse(NAT_SID_internal_state, pp_heap_alloc(NULL, DM_STATE_BYTES), nat_structs[NAT_SID_internal_state].n64_size);
     strm.total_in = 0;
     strm.total_out = 0;
     strm.state = s;
