@@ -24,6 +24,8 @@
  *   as C constants: strings, float literals, jump tables, padding of records). The image shows those bytes as the loads left them: every byte of a
  *   loaded data section that no root member, heap, loader run, resource object or frame block holds (nothing in the native state can write it) takes
  *   the shipped value; a byte the native state holds is exported from it, and a code range a load cleared is not filled.
+ *   gViewportOffsetXExtra[3].word1, the mode in force: the page source writes the union's u32 (the low half of the host pointer .mode); the image
+ *   writes the original's word, the address of the buffer (0x8002EC00 / 0x8002EC50), as the serializer's codec does (native_ser.c CODEC_VI_MODE).
  * The reference address of each native object is the table below (the object the original creates at that address, in the same order).
  * kernel_image_hook gives nat_map_n64 the same addresses while the image is composed (pointer members of the native state that name these
  * objects, OSSched.interrupt_queue for one), and only then: the game's own address map is untouched. */
@@ -61,6 +63,7 @@ extern OSMesgQueue hw_dma_queue;
 #define K_VI_CUSTOM_MODE 0x8002EC00u       /* the two custom VI modes of bv_mode_build (boot_vi.c VI_CUSTOM_WORD, 0x50 bytes each) */
 #define K_DECOMP_LOCK_MADE 0x8002B030u     /* bsp_lock_init's flag (u8) */
 #define K_RDP_SIZE 0x80084A50u             /* the RDP output size of the graphics tasks */
+#define K_GVO_MODE_WORD 0x8002B014u        /* gViewportOffsetXExtra[3].word1 (0x8002AFF8 + 3 * 8 + 4): the mode in force */
 #define K_STACK_MARK 0x80800000u           /* a pointer to a host stack local: the reference's is a shadow-stack address (gram_mask.h stackptr) */
 
 typedef struct { const void *obj; u32 n64; u32 buf; } KObj;
@@ -259,6 +262,8 @@ static void kernel_image_write(u8 *img)
         kw32(img, K_VI_CURR + 4, K_VI_CONTEXT + (v.next == v.context[1] ? 0x30u : 0));
         kw16(img, K_VI_COUNTDOWN, v.retrace_countdown);
     }
+    if (gViewportOffsetXExtra[3].mode == &nat_vi.custom[0]) kw32(img, K_GVO_MODE_WORD, K_VI_CUSTOM_MODE);          /* the mode in force (header) */
+    else if (gViewportOffsetXExtra[3].mode == &nat_vi.custom[1]) kw32(img, K_GVO_MODE_WORD, K_VI_CUSTOM_MODE + 0x50u);
     kw32(img, K_VI_CLOCK, (u32)nat_vi_clock);
     kw8(img, K_DECOMP_LOCK_MADE, (u8)boot_spine_decomp_lock_made());
     for (int k = 0; k < 2; k++) {               /* the custom VI modes: OSViMode, 20 words */
