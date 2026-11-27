@@ -927,10 +927,14 @@ static Heap *dc_heap_of_origin(u32 at)
         if (dc_heaps[i]->origin == at) return dc_heaps[i];
     return NULL;
 }
+/* the Block records of the heap being built, by header address: every header a word of the case names (first, last, a next or prev word) gets one */
+typedef struct { u32 at; Block *b; } DcBlockAt;
+static DcBlockAt *dc_blocks;
+static u32 dc_nblocks, dc_blocks_cap;
 static Block *dc_block_at(const Heap *h, u32 at)
 {
-    for (Block *b = h->first; b != NULL; b = b->next)
-        if (h->origin + b->pos == at) return b;
+    for (u32 i = 0; i < dc_nblocks; i++)
+        if (dc_blocks[i].at == at && dc_blocks[i].b->heap == h) return dc_blocks[i].b;
     return NULL;
 }
 static void *dc_heap_ptr(u32 v, s32 sid) { return v == 0 ? NULL : sid >= 0 ? nat_ser_import_ptr_typed(v, sid) : nat_map_host(v); }
@@ -946,7 +950,7 @@ static void *dc_block_owner(u32 v)
 
     if (p == NULL || v < 0x80000000u || v >= 0x80800000u || (v & 3u)) return p;
     for (unsigned i = 0; i < dc_nheaps; i++)
-        if (v >= dc_heaps[i]->origin && v < dc_heaps[i]->end) return p;   /* a slot of its tables (nat_heap.c adopts them at its first lookup) */
+        if (v >= dc_heaps[i]->origin && v < dc_heaps[i]->end) return p;   /* a slot of its tables */
     if (nat_heap_is_place(p)) return p;
     slot = (HandleSlot *)nat_ser_import_ptr_typed(v, NAT_SID_HandleSlot);
     if (slot == NULL || nat_is_token(slot)) return p;
@@ -960,13 +964,37 @@ static void *dc_block_owner(u32 v)
     return slot;
 }
 
+/* the Block record of the header the image holds at `b` in heap h, made with the records its next and prev words name (NULL: 0, or no header of the
+ * arena: the word is lost, which no recorded call shows) */
+static Block *dc_block_get(Heap *h, const u8 *img, u32 b)
+{
+    Block *n;
+    const u8 *hd;
+
+    if (b == 0 || b < h->origin + DC_HEAP_HEADER_BYTES || b + DC_BLOCK_HEADER_BYTES > h->end || (b & 3u)) return NULL;
+    if ((n = dc_block_at(h, b)) != NULL) return n;
+    hd = img + (b & 0x1FFFFFFFu);
+    n = nat_heap_block_new(h, b - h->origin, NULL, NULL, img_word(img, b + 12u), (s8)hd[20], NULL, (s8)hd[21]);
+    n->lock = hd[22];
+    n->magic = img_word(img, b);
+    if (dc_nblocks == dc_blocks_cap) {
+        dc_blocks_cap = dc_blocks_cap ? dc_blocks_cap * 2 : 256;
+        dc_blocks = realloc(dc_blocks, dc_blocks_cap * sizeof *dc_blocks);
+        if (dc_blocks == NULL) pp_fault("dc_block_get: out of host memory", b);
+    }
+    dc_blocks[dc_nblocks].at = b;
+    dc_blocks[dc_nblocks++].b = n;
+    n->next = dc_block_get(h, img, img_word(img, b + 4u));
+    n->prev = dc_block_get(h, img, img_word(img, b + 8u));
+    n->owner = dc_block_owner(img_word(img, b + 16u));
+    return n;
+}
+
 /* the heap whose header the image holds at `at` (NULL: no heap there: no magic, or an end that bounds no arena) */
 static Heap *dc_heap_build(const u8 *img, u32 at)
 {
     Heap *h;
-    Block *prev = NULL;
-    u32 end, last;
-    unsigned guard = 0;
+    u32 end;
 
     if (!dc_heap_word(at)) return NULL;
     if ((h = dc_heap_of_origin(at)) != NULL) return h;
@@ -983,29 +1011,12 @@ static Heap *dc_heap_build(const u8 *img, u32 at)
     dc_heaps[dc_nheaps++] = h;
     nat_arena_add(at, end - at, h->arena, h);
     nat_record_add(NAT_SID_Heap, at, h, 1, nat_structs[NAT_SID_Heap].n64_size);
-    for (u32 b = img_word(img, at + 8u); b != 0 && guard++ < 0x40000u; b = img_word(img, b + 4u)) {
-        const u8 *hd = img + (b & 0x1FFFFFFFu);
-        Block *n;
-        if (b < at + DC_HEAP_HEADER_BYTES || b + DC_BLOCK_HEADER_BYTES > end || (b & 3u) || dc_block_at(h, b) != NULL) break;   /* no header of this arena */
-        n = nat_heap_block_new(h, b - at, NULL, dc_block_at(h, img_word(img, b + 8u)), img_word(img, b + 12u), (s8)hd[20], NULL, (s8)hd[21]);
-        n->lock = hd[22];
-        n->magic = img_word(img, b);
-        if (prev != NULL) prev->next = n; else h->first = n;
-        prev = n;
-    }
-    last = img_word(img, at + 12u);
-    h->last = dc_block_at(h, last);
-    if (h->last == NULL && last >= at + DC_HEAP_HEADER_BYTES && last + DC_BLOCK_HEADER_BYTES <= end && !(last & 3u)) {   /* past the blocks the call walked */
-        const u8 *hd = img + (last & 0x1FFFFFFFu);
-        h->last = nat_heap_block_new(h, last - at, NULL, NULL, img_word(img, last + 12u), (s8)hd[20], NULL, (s8)hd[21]);
-        h->last->lock = hd[22];
-        h->last->magic = img_word(img, last);
-    }
+    nat_heap_adopt(h);                                          /* a heap of the native heap: its arena bytes are places, a record over a payload its view */
     h->next = dc_heap_build(img, img_word(img, at + 4u));     /* the heaps chained to it first: an owner may name a slot of theirs */
     h->tbl_slots = (HandleSlotArray *)dc_heap_ptr(img_word(img, at + 28u), NAT_SID_HandleSlotArray);
     h->tbl_next = (HeapHandleTable *)dc_heap_ptr(img_word(img, at + 32u), NAT_SID_HeapHandleTable);
-    for (Block *b = h->first; b != NULL; b = b->next) b->owner = dc_block_owner(img_word(img, h->origin + b->pos + 16u));   /* a handle slot of the tables */
-    if (h->last != NULL && h->last->owner == NULL) h->last->owner = dc_block_owner(img_word(img, h->origin + h->last->pos + 16u));
+    h->first = dc_block_get(h, img, img_word(img, at + 8u));
+    h->last = dc_block_get(h, img, img_word(img, at + 12u));
     return h;
 }
 
@@ -1014,6 +1025,7 @@ static void dc_heaps_import(const u8 *rdram)
     Heap *h, *was;
 
     dc_nheaps = 0;
+    dc_nblocks = 0;
     was = heap.default_heap;
     heap.default_heap = NULL;                    /* not the bytes the root import found at the word: nat_heap.c walks the chain while the heaps are built */
     h = dc_heap_build(rdram, img_word(rdram, DC_DEFAULT_HEAP_WORD));
@@ -1052,12 +1064,8 @@ void dc_native_heap_arg(u32 at)
 /* a `void *` argument at the payload of a block of the case's heaps is that arena place (the game passes the place heap_alloc gave) */
 void *dc_native_payload_arg(u32 at)
 {
-    for (unsigned i = 0; i < dc_nheaps; i++) {
-        Heap *h = dc_heaps[i];
-        if (at < h->origin || at >= h->end) continue;
-        for (Block *b = h->first; b != NULL; b = b->next)
-            if (h->origin + b->pos + DC_BLOCK_HEADER_BYTES == at) return nat_heap_block_payload(b);
-    }
+    for (u32 i = 0; i < dc_nblocks; i++)
+        if (dc_blocks[i].at + DC_BLOCK_HEADER_BYTES == at) return nat_heap_block_payload(dc_blocks[i].b);
     return NULL;
 }
 

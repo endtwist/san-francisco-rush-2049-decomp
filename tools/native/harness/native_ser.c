@@ -593,6 +593,18 @@ static int array_block_at(u32 phys, u32 stride, u32 *base, u32 *count)
     return 0;
 }
 
+/* A record at an address no object covers that lies in the arena of a heap of the native heap (nat_heap.h): the view of its type there (nat_heap_view),
+ * as the game's typed codec gives it (nat_records.c nat_place_of); the heap functions (place_of) know it as a place of the heap. NULL: no such heap. */
+static void *heap_view_at(s32 sid, u32 phys)
+{
+    const NatArena *a;
+    void *place;
+
+    if (!nat_ser_snap || obj_find(phys) != NULL || (a = arena_of_n64(phys)) == NULL || a->owner == NULL) return NULL;
+    place = a->bytes + (phys - PHYS(a->n64));
+    return nat_heap_is_place(place) ? nat_heap_view(sid, place, 0) : NULL;
+}
+
 void *nat_ser_import_ptr_typed(u32 v, s32 target)
 {
     if (target >= 0 && v >= 0x80000000u && v < 0x80000000u + RDRAM_MAX && !(v & 3) && nat_ser_nobj < 200000) {
@@ -612,6 +624,10 @@ void *nat_ser_import_ptr_typed(u32 v, s32 target)
         if (o && o->sid == target && o->count > 1) {          /* record k of an array */
             u32 k = obj_elem(o, phys);
             if (k != ~0u && obj_elem_phys(o, k) == phys) return obj_elem_host(o, k);
+        }
+        {
+            void *view = o == NULL ? heap_view_at(target, phys) : NULL;   /* a record over a heap payload: the heap's view */
+            if (view) return view;
         }
         if (!o && stride && nat_ser_snap && array_block_at(phys, stride, &base, &count) && !obj_find(base) && !obj_find(base + count * stride - 1)) {
             int fresh;
@@ -1122,6 +1138,8 @@ static void *dorm_view(s32 sid, u32 n64)
 void *nat_obj_at(s32 sid, u32 n64)
 {
     int fresh;
+    void *view = sid >= 0 && n64 >= 0x80000000u && PHYS(n64) < RDRAM_MAX && handle_slot_view(sid, PHYS(n64)) == NULL ? heap_view_at(sid, PHYS(n64)) : NULL;
+    if (view) return view;                       /* a record over a heap payload: the heap's view */
     return obj_create(sid, n64, &fresh);
 }
 
