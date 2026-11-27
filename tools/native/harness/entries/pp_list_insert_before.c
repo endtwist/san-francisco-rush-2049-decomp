@@ -2,12 +2,12 @@
  * pp_list_insert_before -- hand entry of the harness (tools/native/harness/entries/README).
  *
  * The routine works on any list of the game: a header (flag bytes, count, head, tail) and records that begin with their two link words. The entry
- * builds a graph of link shadows for the call (native/nat_links.h) from the head, the tail, the object and the record it goes before, runs the
+ * builds a graph of link shadows for the call (dc_links.h) from the head, the tail, the object and the record it goes before, runs the
  * routine on the shadows and writes back the link words that changed (see pp_list_remove).
  */
 #include "native/types.h"
 #include "native/nat_list.h"
-#include "native/nat_links.h"
+#include "dc_links.h"
 
 static PPRet dc_thunk_pp_list_insert_before(const PPArg *a)
 {

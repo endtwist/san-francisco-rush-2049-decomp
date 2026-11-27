@@ -3,12 +3,12 @@
  *
  * The routine works on any list of the game: a header (flag bytes, count, head, tail) and records that begin with their two link words. The state
  * those addresses name is not typed that way for every list (heap blocks, pools of records without a model type), so the entry builds a graph of link
- * shadows for the call (native/nat_links.h): every record reachable through the link words from the head, the tail and the object is read into a
+ * shadows for the call (dc_links.h): every record reachable through the link words from the head, the tail and the object is read into a
  * shadow whose two pointers point to other shadows, the routine runs on the shadows, and the link words that changed are written back.
  */
 #include "native/types.h"
 #include "native/nat_list.h"
-#include "native/nat_links.h"
+#include "dc_links.h"
 
 static PPRet dc_thunk_pp_list_remove(const PPArg *a)
 {

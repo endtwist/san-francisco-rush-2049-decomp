@@ -1542,6 +1542,8 @@ def add_raw_runs(M):
         w = int(f[2])
         if p + w <= 0x800000:
             touched[p:p + w] = b'\x01' * w
+    for lo, hi in raw_unused_ranges():      # bytes no native code reads (tools/native/raw_unused.tsv) get no raw run
+        touched[lo & 0x7FFFFF:hi & 0x7FFFFF] = bytes(hi - lo)
     owner = M.owner
     M.touched = touched
     M.report['touched'] = sum(touched)
@@ -2775,6 +2777,22 @@ def prune_member(st, m, used, stat):
     return False
 
 
+def raw_unused_ranges():
+    """the [lo, hi) N64 ranges of tools/native/raw_unused.tsv: untyped runs that no native code reads (the measurement and the evidence are in the
+    file); they leave the raw runs"""
+    p = os.path.join(HERE, 'raw_unused.tsv')
+    out = []
+    if os.path.exists(p):
+        for l in open(p):
+            f = l.rstrip('\n').split('\t')
+            if l.startswith('#') or f[0] == 'area' or len(f) < 3:
+                continue
+            for rg in f[2].split(','):
+                lo, hi = rg.split('-')
+                out.append((int(lo, 16), int(hi, 16)))
+    return out
+
+
 def collapse_roots(M, used, stat):
     """Placeholder globals no code names collapse into untyped byte runs (raw roots, one store: nat_raw_store): a scalar or array global
     whose name nobody uses, a struct global whose struct type nobody uses and whose members are all padding. The runs are the contiguous
@@ -2806,6 +2824,8 @@ def collapse_roots(M, used, stat):
                     for a, b in member_intervals(m):
                         pa = (eb + a) & 0x7FFFFF
                         cover[pa:pa + (b - a)] = b'\x01' * (b - a)
+    for lo, hi in raw_unused_ranges():      # bytes no native code reads (tools/native/raw_unused.tsv): no home in the model, the residue holds them
+        cover[lo & 0x7FFFFF:hi & 0x7FFFFF] = bytes((hi - lo))
     raws = []
     for mt in re.finditer(rb'\x01+', bytes(cover)):
         a, b = mt.span()

@@ -1,0 +1,618 @@
+# tools/native/raw_readers.tsv -- the untyped runs of the model (native_raw.tsv) that native code still reads, measured by the probed runner over 26 of the 27
+# sessions of tools/refactor/gram.py (see raw_unused.tsv for the method). Bytes: per access path, the bytes of the run it reached (R = nat_mem_* read,
+# W = write, obj = taken by a heap object when it was made, map = a pointer into the run made by nat_map_host or the pointer import). Readers: the native
+# functions on those paths (first frame outside the memory view), most first. These runs are the work left: each becomes a typed root, a loader record
+# or a byte resource of the owner the readers name.
+n64_base	bytes	paths	readers
+0x8011AE5C	95	R=43 W=95	W:load_sections R:pp_car_draw_cb
+0x8011AF28	83	R=23 W=83	W:load_sections R:pp_car_draw_cb R:pp_car_model_build
+0x8012035C	189	W=189 resid=100	W:load_sections resid:nat_residue
+0x80122230	22	W=22 map=2	W:load_sections map:imp_struct
+0x80122300	18	W=18 map=2	W:load_sections map:imp_struct
+0x80122358	10	W=10 map=1	W:load_sections map:imp_struct
+0x801223D8	26	W=26 map=3	W:load_sections map:imp_struct
+0x8013FE9A	14	R=4 W=4	R:pp_car_paint_palette_build
+0x8013FEB2	14	R=4 W=4	R:pp_car_paint_palette_build W:pp_car_paint_palette_build
+0x8017A640	2167	R=52 W=200 map=13 obj=40	W:heap_init obj:pp_heap_system_init R:pp_heap_handle_alloc map:pp_heap_handle_alloc map:heap_init obj:profile_note_create
+0x801A0760	74	map=1	map:bsp_resource_request
+0x801A2240	366	W=334 map=1	W:boot_res_load_by_rom_n64 map:bsp_resource_request
+0x801A9260	2	map=1 obj=2	map:pp_resource_alloc_init obj:pp_hw_frame_begin
+0x801AB0C0	2	map=1 obj=2	obj:pp_snd_audio_frame map:pp_resource_alloc_init
+0x801AD1C0	296	map=1	map:pp_resource_alloc_init
+0x80217BE0	1498976	R=1423564 W=1495328 map=890 obj=161008	W:boot_res_load_by_rom_n64 R:dl_vtx_records_mark_at R:pp_res_slot_fixup R:coll_grid_view R:pp_road_data_load R:nat_font_bank R:world_raycast_at obj:pp_model_node_tree_create W:heap_poison_range R:coll_segments_view R:pp_res_chunks_init obj:car_model_slot_init obj:pp_venue_placements_spawn obj:venue_record obj:phys_wheel_pre_pass R:pp_gate_table_load obj:imp_struct map:pp_res_slot_fixup map:heap_free obj:phys_face_contact map:bsp_resource_request map:inflate_rom_to obj:pp_venue_object_node_activate map:venue_pool_cursor_advance
+0x80387D50	100	R=100 W=100	R:pp_res_slot_fixup W:boot_res_load_by_rom_n64
+0x80387DB8	4	R=4 W=4	
+0x80387DC0	4	R=4 W=4	
+0x80387DC8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80387DD0	4	R=4 W=4	
+0x80387DD8	4	R=4 W=4	
+0x80387DE0	4	R=4 W=4	
+0x80387DE8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80387DF0	4	R=4 W=4	
+0x80387DF8	4	R=4 W=4	
+0x80387E00	4	R=4 W=4	
+0x80387E08	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80387E10	4	R=4 W=4	
+0x80387E18	4	R=4 W=4	
+0x80387E20	4	R=4 W=4	
+0x80387E28	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80387E30	4	R=4 W=4	
+0x80387E38	4	R=4 W=4	
+0x80387E40	4	R=4 W=4	
+0x80387E48	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80387EB0	4	R=4 W=4	
+0x80387EB8	4	R=4 W=4	
+0x80387EC0	4	R=4 W=4	
+0x80387EC8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80387ED0	4	R=4 W=4	
+0x80387ED8	4	R=4 W=4	
+0x80387EE0	4	R=4 W=4	
+0x80387EE8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80387EF0	4	R=4 W=4	
+0x80387EF8	4	R=4 W=4	
+0x80387F00	4	R=4 W=4	
+0x80387F08	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80387F10	4	R=4 W=4	
+0x80387F18	4	R=4 W=4	
+0x80387F20	4	R=4 W=4	
+0x80387F28	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80387F30	4	R=4 W=4	
+0x80387F38	4	R=4 W=4	
+0x80387F40	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80387FA8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80387FB0	4	R=4 W=4	
+0x80387FB8	4	R=4 W=4	
+0x80387FC0	4	R=4 W=4	
+0x80387FC8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80387FD0	4	R=4 W=4	
+0x80387FD8	4	R=4 W=4	
+0x80387FE0	4	R=4 W=4	
+0x80387FE8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80387FF0	4	R=4 W=4	
+0x80387FF8	4	R=4 W=4	
+0x80388000	4	R=4 W=4	
+0x80388008	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388010	4	R=4 W=4	
+0x80388018	4	R=4 W=4	
+0x80388020	4	R=4 W=4	
+0x80388028	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388030	4	R=4 W=4	
+0x80388038	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803880A0	4	R=4 W=4	
+0x803880A8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803880B0	4	R=4 W=4	
+0x803880B8	4	R=4 W=4	
+0x803880C0	4	R=4 W=4	
+0x803880C8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803880D0	4	R=4 W=4	
+0x803880D8	4	R=4 W=4	
+0x803880E0	4	R=4 W=4	
+0x803880E8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803880F0	4	R=4 W=4	
+0x803880F8	4	R=4 W=4	
+0x80388100	4	R=4 W=4	
+0x80388108	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388110	4	R=4 W=4	
+0x80388118	4	R=4 W=4	
+0x80388120	4	R=4 W=4	
+0x80388128	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388130	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388198	4	R=4 W=4	
+0x803881A0	4	R=4 W=4	
+0x803881A8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803881B0	4	R=4 W=4	
+0x803881B8	4	R=4 W=4	
+0x803881C0	4	R=4 W=4	
+0x803881C8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803881D0	4	R=4 W=4	
+0x803881D8	4	R=4 W=4	
+0x803881E0	4	R=4 W=4	
+0x803881E8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803881F0	4	R=4 W=4	
+0x803881F8	4	R=4 W=4	
+0x80388200	4	R=4 W=4	
+0x80388208	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388210	4	R=4 W=4	
+0x80388218	4	R=4 W=4	
+0x80388220	4	R=4 W=4	
+0x80388228	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388290	4	R=4 W=4	
+0x80388298	4	R=4 W=4	
+0x803882A0	4	R=4 W=4	
+0x803882A8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803882B0	4	R=4 W=4	
+0x803882B8	4	R=4 W=4	
+0x803882C0	4	R=4 W=4	
+0x803882C8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803882D0	4	R=4 W=4	
+0x803882D8	4	R=4 W=4	
+0x803882E0	4	R=4 W=4	
+0x803882E8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803882F0	4	R=4 W=4	
+0x803882F8	4	R=4 W=4	
+0x80388300	4	R=4 W=4	
+0x80388308	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388310	4	R=4 W=4	
+0x80388318	4	R=4 W=4	
+0x80388320	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388388	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388390	4	R=4 W=4	
+0x80388398	4	R=4 W=4	
+0x803883A0	4	R=4 W=4	
+0x803883A8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803883B0	4	R=4 W=4	
+0x803883B8	4	R=4 W=4	
+0x803883C0	4	R=4 W=4	
+0x803883C8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803883D0	4	R=4 W=4	
+0x803883D8	4	R=4 W=4	
+0x803883E0	4	R=4 W=4	
+0x803883E8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803883F0	4	R=4 W=4	
+0x803883F8	4	R=4 W=4	
+0x80388400	4	R=4 W=4	
+0x80388408	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388410	4	R=4 W=4	
+0x80388418	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388480	4	R=4 W=4	
+0x80388488	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388490	4	R=4 W=4	
+0x80388498	4	R=4 W=4	
+0x803884A0	4	R=4 W=4	
+0x803884A8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803884B0	4	R=4 W=4	
+0x803884B8	4	R=4 W=4	
+0x803884C0	4	R=4 W=4	
+0x803884C8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803884D0	4	R=4 W=4	
+0x803884D8	4	R=4 W=4	
+0x803884E0	4	R=4 W=4	
+0x803884E8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803884F0	4	R=4 W=4	
+0x803884F8	4	R=4 W=4	
+0x80388500	4	R=4 W=4	
+0x80388508	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388510	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388578	4	R=4 W=4	
+0x80388580	4	R=4 W=4	
+0x80388588	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388590	4	R=4 W=4	
+0x80388598	4	R=4 W=4	
+0x803885A0	4	R=4 W=4	
+0x803885A8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803885B0	4	R=4 W=4	
+0x803885B8	4	R=4 W=4	
+0x803885C0	4	R=4 W=4	
+0x803885C8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803885D0	4	R=4 W=4	
+0x803885D8	4	R=4 W=4	
+0x803885E0	4	R=4 W=4	
+0x803885E8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803885F0	4	R=4 W=4	
+0x803885F8	4	R=4 W=4	
+0x80388600	4	R=4 W=4	
+0x80388608	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388670	4	R=4 W=4	
+0x80388678	4	R=4 W=4	
+0x80388680	4	R=4 W=4	
+0x80388688	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388690	4	R=4 W=4	
+0x80388698	4	R=4 W=4	
+0x803886A0	4	R=4 W=4	
+0x803886A8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803886B0	4	R=4 W=4	
+0x803886B8	4	R=4 W=4	
+0x803886C0	4	R=4 W=4	
+0x803886C8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803886D0	4	R=4 W=4	
+0x803886D8	4	R=4 W=4	
+0x803886E0	4	R=4 W=4	
+0x803886E8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803886F0	4	R=4 W=4	
+0x803886F8	4	R=4 W=4	
+0x80388700	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388768	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388770	4	R=4 W=4	
+0x80388778	4	R=4 W=4	
+0x80388780	4	R=4 W=4	
+0x80388788	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388790	4	R=4 W=4	
+0x80388798	4	R=4 W=4	
+0x803887A0	4	R=4 W=4	
+0x803887A8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803887B0	4	R=4 W=4	
+0x803887B8	4	R=4 W=4	
+0x803887C0	4	R=4 W=4	
+0x803887C8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803887D0	4	R=4 W=4	
+0x803887D8	4	R=4 W=4	
+0x803887E0	4	R=4 W=4	
+0x803887E8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803887F0	4	R=4 W=4	
+0x803887F8	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388860	4	R=4 W=4	
+0x80388868	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388870	4	R=4 W=4	
+0x80388878	4	R=4 W=4	
+0x80388880	4	R=4 W=4	
+0x80388888	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388890	4	R=4 W=4	
+0x80388898	4	R=4 W=4	
+0x803888A0	4	R=4 W=4	
+0x803888A8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803888B0	4	R=4 W=4	
+0x803888B8	4	R=4 W=4	
+0x803888C0	4	R=4 W=4	
+0x803888C8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803888D0	4	R=4 W=4	
+0x803888D8	4	R=4 W=4	
+0x803888E0	4	R=4 W=4	
+0x803888E8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803888F0	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388958	4	R=4 W=4	
+0x80388960	4	R=4 W=4	
+0x80388968	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388970	4	R=4 W=4	
+0x80388978	4	R=4 W=4	
+0x80388980	4	R=4 W=4	
+0x80388988	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388990	4	R=4 W=4	
+0x80388998	4	R=4 W=4	
+0x803889A0	4	R=4 W=4	
+0x803889A8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803889B0	4	R=4 W=4	
+0x803889B8	4	R=4 W=4	
+0x803889C0	4	R=4 W=4	
+0x803889C8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803889D0	4	R=4 W=4	
+0x803889D8	4	R=4 W=4	
+0x803889E0	4	R=4 W=4	
+0x803889E8	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388A50	4	R=4 W=4	
+0x80388A58	4	R=4 W=4	
+0x80388A60	4	R=4 W=4	
+0x80388A68	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388A70	4	R=4 W=4	
+0x80388A78	4	R=4 W=4	
+0x80388A80	4	R=4 W=4	
+0x80388A88	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388A90	4	R=4 W=4	
+0x80388A98	4	R=4 W=4	
+0x80388AA0	4	R=4 W=4	
+0x80388AA8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388AB0	4	R=4 W=4	
+0x80388AB8	4	R=4 W=4	
+0x80388AC0	4	R=4 W=4	
+0x80388AC8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388AD0	4	R=4 W=4	
+0x80388AD8	4	R=4 W=4	
+0x80388AE0	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388B48	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388B50	4	R=4 W=4	
+0x80388B58	4	R=4 W=4	
+0x80388B60	4	R=4 W=4	
+0x80388B68	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388B70	4	R=4 W=4	
+0x80388B78	4	R=4 W=4	
+0x80388B80	4	R=4 W=4	
+0x80388B88	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388B90	4	R=4 W=4	
+0x80388B98	4	R=4 W=4	
+0x80388BA0	4	R=4 W=4	
+0x80388BA8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388BB0	4	R=4 W=4	
+0x80388BB8	4	R=4 W=4	
+0x80388BC0	4	R=4 W=4	
+0x80388BC8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388BD0	4	R=4 W=4	
+0x80388BD8	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388C40	4	R=4 W=4	
+0x80388C48	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388C50	4	R=4 W=4	
+0x80388C58	4	R=4 W=4	
+0x80388C60	4	R=4 W=4	
+0x80388C68	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388C70	4	R=4 W=4	
+0x80388C78	4	R=4 W=4	
+0x80388C80	4	R=4 W=4	
+0x80388C88	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388C90	4	R=4 W=4	
+0x80388C98	4	R=4 W=4	
+0x80388CA0	4	R=4 W=4	
+0x80388CA8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388CB0	4	R=4 W=4	
+0x80388CB8	4	R=4 W=4	
+0x80388CC0	4	R=4 W=4	
+0x80388CC8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388CD0	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388D38	4	R=4 W=4	
+0x80388D40	4	R=4 W=4	
+0x80388D48	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388D50	4	R=4 W=4	
+0x80388D58	4	R=4 W=4	
+0x80388D60	4	R=4 W=4	
+0x80388D68	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388D70	4	R=4 W=4	
+0x80388D78	4	R=4 W=4	
+0x80388D80	4	R=4 W=4	
+0x80388D88	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388D90	4	R=4 W=4	
+0x80388D98	4	R=4 W=4	
+0x80388DA0	4	R=4 W=4	
+0x80388DA8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388DB0	4	R=4 W=4	
+0x80388DB8	4	R=4 W=4	
+0x80388DC0	4	R=4 W=4	
+0x80388DC8	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388E30	4	R=4 W=4	
+0x80388E38	4	R=4 W=4	
+0x80388E40	4	R=4 W=4	
+0x80388E48	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388E50	4	R=4 W=4	
+0x80388E58	4	R=4 W=4	
+0x80388E60	4	R=4 W=4	
+0x80388E68	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388E70	4	R=4 W=4	
+0x80388E78	4	R=4 W=4	
+0x80388E80	4	R=4 W=4	
+0x80388E88	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388E90	4	R=4 W=4	
+0x80388E98	4	R=4 W=4	
+0x80388EA0	4	R=4 W=4	
+0x80388EA8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388EB0	4	R=4 W=4	
+0x80388EB8	4	R=4 W=4	
+0x80388EC0	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388F28	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388F30	4	R=4 W=4	
+0x80388F38	4	R=4 W=4	
+0x80388F40	4	R=4 W=4	
+0x80388F48	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388F50	4	R=4 W=4	
+0x80388F58	4	R=4 W=4	
+0x80388F60	4	R=4 W=4	
+0x80388F68	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388F70	4	R=4 W=4	
+0x80388F78	4	R=4 W=4	
+0x80388F80	4	R=4 W=4	
+0x80388F88	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388F90	4	R=4 W=4	
+0x80388F98	4	R=4 W=4	
+0x80388FA0	4	R=4 W=4	
+0x80388FA8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80388FB0	4	R=4 W=4	
+0x80388FB8	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389020	4	R=4 W=4	
+0x80389028	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389030	4	R=4 W=4	
+0x80389038	4	R=4 W=4	
+0x80389040	4	R=4 W=4	
+0x80389048	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389050	4	R=4 W=4	
+0x80389058	4	R=4 W=4	
+0x80389060	4	R=4 W=4	
+0x80389068	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389070	4	R=4 W=4	
+0x80389078	4	R=4 W=4	
+0x80389080	4	R=4 W=4	
+0x80389088	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389090	4	R=4 W=4	
+0x80389098	4	R=4 W=4	
+0x803890A0	4	R=4 W=4	
+0x803890A8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x803890B0	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389118	4	R=4 W=4	
+0x80389120	4	R=4 W=4	
+0x80389128	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389130	4	R=4 W=4	
+0x80389138	4	R=4 W=4	
+0x80389140	4	R=4 W=4	
+0x80389148	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389150	4	R=4 W=4	
+0x80389158	4	R=4 W=4	
+0x80389160	4	R=4 W=4	
+0x80389168	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389170	4	R=4 W=4	
+0x80389178	4	R=4 W=4	
+0x80389180	4	R=4 W=4	
+0x80389188	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389190	4	R=4 W=4	
+0x80389198	4	R=4 W=4	
+0x803891A0	4	R=4 W=4	
+0x803891A8	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389210	4	R=4 W=4	
+0x80389218	4	R=4 W=4	
+0x80389220	4	R=4 W=4	
+0x80389228	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389230	4	R=4 W=4	
+0x80389238	4	R=4 W=4	
+0x80389240	4	R=4 W=4	
+0x80389248	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389250	4	R=4 W=4	
+0x80389258	4	R=4 W=4	
+0x80389260	4	R=4 W=4	
+0x80389268	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389270	4	R=4 W=4	
+0x80389278	4	R=4 W=4	
+0x80389280	4	R=4 W=4	
+0x80389288	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389290	4	R=4 W=4	
+0x80389298	4	R=4 W=4	
+0x803892A0	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389308	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389310	4	R=4 W=4	
+0x80389318	4	R=4 W=4	
+0x80389320	4	R=4 W=4	
+0x80389328	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389330	4	R=4 W=4	
+0x80389338	4	R=4 W=4	
+0x80389340	4	R=4 W=4	
+0x80389348	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389350	4	R=4 W=4	
+0x80389358	4	R=4 W=4	
+0x80389360	4	R=4 W=4	
+0x80389368	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389370	4	R=4 W=4	
+0x80389378	4	R=4 W=4	
+0x80389380	4	R=4 W=4	
+0x80389388	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389390	4	R=4 W=4	
+0x80389398	100	R=100 W=100	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389400	4	R=4 W=4	
+0x80389408	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389410	4	R=4 W=4	
+0x80389418	4	R=4 W=4	
+0x80389420	4	R=4 W=4	
+0x80389428	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389430	4	R=4 W=4	
+0x80389438	4	R=4 W=4	
+0x80389440	4	R=4 W=4	
+0x80389448	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389450	4	R=4 W=4	
+0x80389458	4	R=4 W=4	
+0x80389460	4	R=4 W=4	
+0x80389468	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389470	4	R=4 W=4	
+0x80389478	4	R=4 W=4	
+0x80389480	4	R=4 W=4	
+0x80389488	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389490	1498	R=216 W=1498 map=3	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup map:pp_res_slot_fixup
+0x80389A7C	4	R=4 W=4	R:pp_res_slot_fixup W:boot_res_load_by_rom_n64
+0x80389A8E	2	R=2 W=2	
+0x80389A9E	2	R=2 W=2	
+0x80389AAE	2	R=2 W=2	
+0x80389ABE	2	R=2 W=2	
+0x80389ACE	2	R=2 W=2	
+0x80389ADE	2	R=2 W=2	
+0x80389AEE	2	R=2 W=2	
+0x80389AFE	2	R=2 W=2	W:boot_res_load_by_rom_n64 R:dl_vtx_records_mark_at
+0x80389B0E	2	R=2 W=2	
+0x80389B1E	2	R=2 W=2	
+0x80389B2E	2	R=2 W=2	
+0x80389B3E	2	R=2 W=2	
+0x80389B4E	2	R=2 W=2	
+0x80389B5E	2	R=2 W=2	
+0x80389B6E	2	R=2 W=2	
+0x80389B7E	2	R=2 W=2	W:boot_res_load_by_rom_n64 R:dl_vtx_records_mark_at
+0x80389B8E	2	R=2 W=2	
+0x80389B9E	2	R=2 W=2	
+0x80389BAE	2	R=2 W=2	
+0x80389BBE	2	R=2 W=2	
+0x80389BCE	2	R=2 W=2	
+0x80389BDE	2	R=2 W=2	
+0x80389BEE	2	R=2 W=2	
+0x80389BFE	2	R=2 W=2	W:boot_res_load_by_rom_n64 R:dl_vtx_records_mark_at
+0x80389C0E	2	R=2 W=2	
+0x80389C1E	2	R=2 W=2	
+0x80389C2E	2	R=2 W=2	
+0x80389C3E	2	R=2 W=2	
+0x80389C4E	2	R=2 W=2	
+0x80389C5E	2	R=2 W=2	
+0x80389C6E	2	R=2 W=2	
+0x80389C7E	2	R=2 W=2	W:boot_res_load_by_rom_n64 R:dl_vtx_records_mark_at
+0x80389C8E	2	R=2 W=2	
+0x80389C9E	2	R=2 W=2	
+0x80389CAE	2	R=2 W=2	
+0x80389CBE	2	R=2 W=2	
+0x80389CCE	2	R=2 W=2	
+0x80389CDE	2	R=2 W=2	
+0x80389CEE	2	R=2 W=2	
+0x80389CFE	2	R=2 W=2	W:boot_res_load_by_rom_n64 R:dl_vtx_records_mark_at
+0x80389D0E	2	R=2 W=2	
+0x80389D1E	2	R=2 W=2	
+0x80389D2E	2	R=2 W=2	
+0x80389D3E	2	R=2 W=2	
+0x80389D4E	2	R=2 W=2	
+0x80389D5E	2	R=2 W=2	
+0x80389D6E	2	R=2 W=2	
+0x80389D7E	2	R=2 W=2	W:boot_res_load_by_rom_n64 R:dl_vtx_records_mark_at
+0x80389D8E	2	R=2 W=2	
+0x80389D9E	2	R=2 W=2	
+0x80389DAE	2	R=2 W=2	
+0x80389DBE	2	R=2 W=2	
+0x80389DCE	2	R=2 W=2	
+0x80389DDE	2	R=2 W=2	
+0x80389DEE	2	R=2 W=2	
+0x80389DFE	2	R=2 W=2	W:boot_res_load_by_rom_n64
+0x80389E0E	2	R=2 W=2	
+0x80389E1E	2	R=2 W=2	
+0x80389E28	12	R=12 W=12	R:pp_res_slot_fixup W:boot_res_load_by_rom_n64
+0x80389E38	4	R=4 W=4	
+0x80389E40	4	R=4 W=4	
+0x80389E48	4	R=4 W=4	
+0x80389E50	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389E58	4	R=4 W=4	
+0x80389E60	4	R=4 W=4	
+0x80389E68	4	R=4 W=4	
+0x80389E70	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389E78	4	R=4 W=4	
+0x80389E80	4	R=4 W=4	
+0x80389E88	4	R=4 W=4	
+0x80389E90	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389E98	4	R=4 W=4	
+0x80389EA0	4	R=4 W=4	
+0x80389EA8	4	R=4 W=4	
+0x80389EB0	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389EB8	4	R=4 W=4	
+0x80389EC0	12	R=12 W=12	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389ED0	4	R=4 W=4	
+0x80389ED8	4	R=4 W=4	
+0x80389EE0	4	R=4 W=4	
+0x80389EE8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389EF0	4	R=4 W=4	
+0x80389EF8	4	R=4 W=4	
+0x80389F00	4	R=4 W=4	
+0x80389F08	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389F10	4	R=4 W=4	
+0x80389F18	4	R=4 W=4	
+0x80389F20	4	R=4 W=4	
+0x80389F28	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x80389F30	4	R=4 W=4	
+0x80389F38	4	R=4 W=4	
+0x80389F3E	2	R=2 W=2	
+0x80389F4E	2	R=2 W=2	
+0x80389F5E	2	R=2 W=2	
+0x80389F6E	2	R=2 W=2	W:boot_res_load_by_rom_n64 R:dl_vtx_records_mark_at
+0x80389F7E	2	R=2 W=2	
+0x80389F8E	2	R=2 W=2	
+0x80389F9E	2	R=2 W=2	
+0x80389FAE	2	R=2 W=2	
+0x80389FBE	2	R=2 W=2	
+0x80389FCE	2	R=2 W=2	
+0x80389FDE	2	R=2 W=2	
+0x80389FEE	2	R=2 W=2	W:boot_res_load_by_rom_n64 R:dl_vtx_records_mark_at
+0x80389FFE	2	R=2 W=2	
+0x8038A00E	2	R=2 W=2	
+0x8038A01E	2	R=2 W=2	
+0x8038A02E	2	R=2 W=2	
+0x8038A03E	2	R=2 W=2	
+0x8038A04E	2	R=2 W=2	
+0x8038A05E	2	R=2 W=2	
+0x8038A06E	2	R=2 W=2	W:boot_res_load_by_rom_n64
+0x8038A07E	2	R=2 W=2	
+0x8038A08E	2	R=2 W=2	
+0x8038A09E	2	R=2 W=2	
+0x8038A0AE	2	R=2 W=2	
+0x8038A0B8	12	R=12 W=12	R:pp_res_slot_fixup W:boot_res_load_by_rom_n64
+0x8038A0C8	4	R=4 W=4	
+0x8038A0D0	4	R=4 W=4	
+0x8038A0D8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x8038A0E0	4	R=4 W=4	
+0x8038A0E8	4	R=4 W=4	
+0x8038A0F0	4	R=4 W=4	
+0x8038A0F8	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x8038A100	4	R=4 W=4	
+0x8038A108	4	R=4 W=4	
+0x8038A110	4	R=4 W=4	
+0x8038A118	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x8038A120	4	R=4 W=4	
+0x8038A128	4	R=4 W=4	
+0x8038A130	4	R=4 W=4	
+0x8038A138	4	R=4 W=4	W:boot_res_load_by_rom_n64 R:pp_res_slot_fixup
+0x8038A140	4	R=4 W=4	
+0x8038A148	4	R=4 W=4	
+0x8038A150	4	R=4 W=4	
+0x8038A158	4	R=4 W=4	W:boot_res_load_by_rom_n64
+0x8038A160	120	R=64 W=72	R:pp_res_chunks_init W:boot_res_load_by_rom_n64
+0x803B8D94	1168	W=1168 map=4	W:load_sections map:fe_track_venue_load
+0x803BAE1C	1195716	R=1046003 W=1195716 map=130 obj=91412	W:boot_res_load_by_rom_n64 R:dl_vtx_records_mark_at R:pp_res_slot_fixup R:coll_grid_view R:world_raycast_at R:coll_segments_view obj:phys_wheel_pre_pass obj:phys_face_contact obj:coll_poly_test W:heap_poison_range obj:pp_venue_placements_spawn R:coll_vertex_indices R:world_raycast obj:imp_struct obj:movcoll_disable_tag R:pp_res_chunks_init obj:trk_surface_probe_poly obj:venue_record map:pp_res_slot_fixup obj:phys_wheel_force map:bsp_resource_request obj:car_model_slot_init obj:pp_venue_object_node_activate R:coll_poly_test

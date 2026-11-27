@@ -21,12 +21,12 @@ static const u8 *warning_text(void)
     return nat_str_entry(lang_text.strs, 0x68u);
 }
 
-s32 pp_AnimateWrongWay(s32 arg0)
+s32 pp_AnimateWrongWay(Blit *blit)
 {
     s32 n;
     s32 i;
 
-    (void)arg0;
+    (void)blit;
     if (game_mode == 5)
         return 1;
     pp_text_depth_set(0.0f);

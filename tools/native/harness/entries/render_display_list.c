@@ -2,10 +2,10 @@
  * render_display_list -- hand entry of the harness (tools/native/harness/entries/README).
  *
  * The cursor word, the texture, the rectangles and the palette list are words of the image: the entry makes the display-list cursor over the frame
- * block, the texture and rectangle records and the palette the call will read (native/nat_render_glue.h), runs the function and puts the cursor and
+ * block, the texture and rectangle records and the palette the call will read (dc_render_glue.h), runs the function and puts the cursor and
  * the frame block's changes back.
  */
-#include "native/nat_render_glue.h"
+#include "dc_render_glue.h"
 
 void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, const DlRect *clip, const NlPalette *palettes);
 

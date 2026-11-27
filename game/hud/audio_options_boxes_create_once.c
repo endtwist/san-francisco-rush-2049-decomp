@@ -13,10 +13,11 @@
 
 void pp_audio_options_title_box_set(void);   /* frontend/audio_options_title_box_set.c */
 
-s32 pp_audio_options_boxes_create_once(s32 arg0)
+s32 pp_audio_options_boxes_create_once(Blit *blit)
 {
     s16 h;
 
+    (void)blit;
     if (!audio_options.boxes_created) {
         if (!(gstate & 2080636926u)) {
             pp_text_font_set_locked(13);

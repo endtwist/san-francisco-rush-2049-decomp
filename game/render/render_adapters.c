@@ -14,7 +14,8 @@
 static PPRet hr_race_clock(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)rdl_hud_race_clock(a[0].v.i);
+    (void)a;
+    r.i = (u32)rdl_hud_race_clock(NULL);   /* the clock reads nothing of its blit (rdl_hud.c) */
     return r;
 }
 

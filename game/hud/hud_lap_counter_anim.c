@@ -24,11 +24,11 @@ static const s32 lap_xy[4][4][2] = {
     { { 132, 24 }, { 188, 24 }, { 132, 186 }, { 188, 186 } },
 };
 
-s32 pp_hud_lap_counter_anim(s32 arg0)
+s32 pp_hud_lap_counter_anim(Blit *blit)
 {
     s32 i;
 
-    (void)arg0;
+    (void)blit;
     if ((gstate & 8) || !(gstate & 4194304) || game_mode == 1 || game_mode == 5 || hud_options.show_lap_place_counters == 0)
         return 1;
     pp_text_depth_set(0.0f);

@@ -13,7 +13,6 @@
 #include "native/nat_idx.h"
 #include "native/nat_gbi.h"
 #include "native/nat_gfx3d.h"
-#include "native/nat_render_glue.h"
 #include "native/nat_scene_emit.h"
 #include "native/loaders/nl_objs.h"
 #include "frontend/text_native.h"

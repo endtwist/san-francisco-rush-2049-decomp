@@ -234,3 +234,6 @@
 - `NameBoard`: nested board@0x0x2
 - `CarSelectArrowNodes`: s32 node@0x0x2
 - `CarSelectFactors`: f32 v@0x0x4
+
+## Untyped runs no native code reads (lane S2B-M)
+- 1965 of the 2577 raw runs (214937 bytes) left the model: no native function reads them on any path of the live memory view over 26 of the 27 sessions (tools/native/raw_unused.tsv: one row per area, the method and the evidence); gen_native.py makes no raw run over those ranges. Raw runs left: 612 (2705388 bytes of nat_raw_store), each with its measured native readers in tools/native/raw_readers.tsv.

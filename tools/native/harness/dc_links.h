@@ -1,5 +1,5 @@
 /*
- * nat_links.h -- the thunk side of a native function that walks linked records (list_insert_before, pool_node_remove).
+ * dc_links.h -- the diffcheck harness side of a native function that walks linked records (list_insert_before, pool_node_remove).
  *
  * The native functions take typed pointers: a list header or pool with real pointer members, and records whose first two members are
  * the link pointers (the N64 words at +0 and +4). The state those addresses name is not typed that way: the lists and pools of the game
@@ -12,10 +12,10 @@
  * An object of an *indirect* list has no link words of its own: its first word points to a separate link record (LkObj.link), and the
  * link words of that record refer to objects.
  */
-#ifndef NAT_LINKS_H
-#define NAT_LINKS_H
+#ifndef DC_LINKS_H
+#define DC_LINKS_H
 #include <stdlib.h>
-#include "nat_nb.h"
+#include "native/nat_nb.h"
 
 typedef struct LkNode { void *l[2]; } LkNode;           /* the link words at +0 / +4 as pointers to other nodes (objects) */
 typedef struct LkObj { LkNode *link; } LkObj;           /* an object of an indirect list: its first word points to the link record */
@@ -42,7 +42,7 @@ static inline void *lk_load(u32 a, int ind, int is_obj)
     if (a == 0) return NULL;
     for (i = 0; i < lk_n; i++)
         if (lk_slots[i]->n64 == a && lk_slots[i]->is_obj == is_obj) return lk_ptr(lk_slots[i]);
-    if (lk_n == LK_MAX) pp_fault("nat_links: too many records", a);
+    if (lk_n == LK_MAX) pp_fault("dc_links: too many records", a);
     s = (LkSlot *)calloc(1, sizeof *s);
     s->n64 = a; s->is_obj = is_obj;
     lk_slots[lk_n++] = s;
@@ -67,7 +67,7 @@ static inline u32 lk_n64(const void *p)
     if (p == NULL) return 0;
     for (i = 0; i < lk_n; i++)
         if (lk_ptr(lk_slots[i]) == p) return lk_slots[i]->n64;
-    pp_fault("nat_links: pointer to no record", 0);
+    pp_fault("dc_links: pointer to no record", 0);
     return 0;
 }
 

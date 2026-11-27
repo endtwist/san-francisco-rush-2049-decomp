@@ -14,13 +14,13 @@
 #include "frontend/text_native.h"
 s32 pp_font_char_width(u16 id);
 
-s32 pp_AnimateSpeed(s32 arg0)
+s32 pp_AnimateSpeed(Blit *blit)
 {
     u8 buf[4];                                     /* 2-byte string: char, NUL */
     u8 digits[4];                                  /* 3 ASCII digits */
     s32 step, i;
 
-    (void)arg0;                                    /* ROM only spills it to its home slot */
+    (void)blit;                                    /* ROM only spills it to its home slot */
     if (speedo_on == 0)
         return 1;
     memset(buf, 0, sizeof buf);
