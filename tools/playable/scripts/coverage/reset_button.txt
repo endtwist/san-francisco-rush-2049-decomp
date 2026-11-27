@@ -1,0 +1,12 @@
+# fields 3000
+# coverage session (lane w4-nocases): the RESET button at the MAIN MENU, as the emulator session tools/coverage/sessions/resetbtn.txt (phase
+# reset_menu). The runner's `reset` raises the pre-NMI event: the scheduler jams its pre-NMI message into its clients' queues and
+# frame_event_dispatch's type 4 runs snd_pre_nmi and apply_display_mode (osViSetMode of the current display mode), blanks the video, stops the
+# rumble and parks the game thread; the console's NMI that restarts the CPU half a second later ends the session (RESET-END).
+@include ../playthru/_to_mainmenu_nopak.inc
+phase menu
+wait 60
+phase reset
+reset
+wait 300
+quit
