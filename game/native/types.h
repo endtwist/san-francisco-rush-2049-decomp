@@ -860,7 +860,6 @@ typedef struct GuMtx GuMtx;       /* a fixed-point matrix (native/gu_types.h) */
 /* loader types the model points at (game/native/loaders): declared here, defined by the loader headers */
 typedef struct NlFontGlyph NlFontGlyph;
 typedef struct NlFontMetrics NlFontMetrics;
-typedef struct NlModel NlModel;
 typedef struct NlPalette NlPalette;
 typedef struct NlProfile NlProfile;
 typedef struct NlRoutePt8 NlRoutePt8;
@@ -1699,8 +1698,10 @@ enum {
     NAT_SID_NlRoutePt8 = 826,
     NAT_SID_NlFontGlyph = 827,
     NAT_SID_NlFontMetrics = 828,
-    NAT_SID_NlPalette = 829,
-    NAT_SID_NlTexture = 830,
+    NAT_SID_NlModelLevel = 829,
+    NAT_SID_NlModel = 830,
+    NAT_SID_NlPalette = 831,
+    NAT_SID_NlTexture = 832,
 };
 
 /* rdram_base_t: 4 bytes native, 128 bytes N64 */

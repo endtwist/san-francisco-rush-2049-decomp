@@ -2461,7 +2461,9 @@ ptrfield heap_800B2DF8_832 0 MovcollRec
 ptrfield ghost_8012E6F8_t 44024 ext:NlProfile
 #   model_tabs.ptr 0x801161F4 + 8 * slot (the legacy record results_menu_x): the table of 88-byte object records of the resource in the slot (OBHD, `count`
 #   records, four levels each): the loader's NlModel array (game/native/loaders/nl_objs.h). The loader owns the memory; the model points at it.
-ptrfield model_tabs_t 0 ext:NlModel
+#   Typed (NlModel, a late extern struct with its four NlModelLevel records): the import makes the bank's records over the resource block, whose levels the scene
+#   walk draws (scene_node_model_draw) and the SELECT TRACK screen saves and puts back (fe_track_leave)
+ptrfield model_tabs_t 0 NlModel
 #   gfx_state.last_texture 0x8017A508 (rest4 L17): the texture record the display list last loaded (render_view compares the next poly record's texture with it, the
 #   scene walk and the frame setup reset it to 0): the loader's NlTexture of the record, an identity, not an address
 ptrfield gfx_state_t 0 ext:NlTexture
@@ -5343,6 +5345,21 @@ struct NlFontGlyph 12 | late | extern
   code  4 bytes[8]
 struct NlFontMetrics 16 | late | extern
   hdr   0 bytes[16]
+#   NlModelLevel / NlModel (nl_objs.h): an OBHD record of a model bank, 88 bytes (name, format word, radius, level count, four 16-byte levels: texture, flags,
+#   switch distance, display list, vertices). A level's list or vertex word that names no place is the word (a token: the unused levels' words)
+struct NlModelLevel 16 | late | extern
+  tex    0 u16
+  flags  2 u16
+  dist   4 f32
+  dl     8 ptr u8
+  vtx   12 ptr u8
+struct NlModel 88 | late | extern
+  name    0 bytes[12]
+  fmt    12 u32
+  radius 16 f32
+  spare  20 u16
+  nlevels 22 s16
+  level  24 NlModelLevel[4:16]
 #   NlPalette (nl_objs.h): the PLHD record of a palette bank, 24 bytes (name, first and last entry, the colours pointer)
 struct NlPalette 24 | late | extern
   name    0 bytes[16]

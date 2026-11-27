@@ -2410,7 +2410,7 @@ member	place_counter_color_t	g	0x1	1	1	1	1	be	u8				1
 member	place_counter_color_t	b	0x2	2	1	1	1	be	u8				1
 member	hud_word_table_t	first_word	0x0	0	4	1	4	be	s32				12
 member	hud_word_table_t	second	0x4	4	4	1	4	be	s32				36
-member	model_tabs_t	ptr	0x0	0	4	1	4	be	ptr			decomp struct field Tab.ptr (port generator comment)	15
+member	model_tabs_t	ptr	0x0	0	4	1	4	be	ptr	NlModel		decomp struct field Tab.ptr (port generator comment)	15
 member	model_tabs_t	count	0x4	8	4	1	4	be	s32			decomp struct field .count (port generator comment)	4
 member	cheats_t	tail_lock_value	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	cheats_t	cone_mines_value	0x2	2	2	1	2	be	s16			N3.tsv	3
@@ -31413,6 +31413,36 @@ member	NlRoutePt8	type	0x7	7	1	1	1	be	u8			heap_types.spec	20
 member	NlFontGlyph	image	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	NlFontGlyph	code	0x4	4	1	8	1	be	bytes			heap_types.spec	20
 member	NlFontMetrics	hdr	0x0	0	1	16	1	be	bytes			heap_types.spec	20
+member	NlModelLevel	tex	0x0	0	2	1	2	be	u16			heap_types.spec	20
+member	NlModelLevel	flags	0x2	2	2	1	2	be	u16			heap_types.spec	20
+member	NlModelLevel	dist	0x4	4	4	1	4	be	f32			heap_types.spec	20
+member	NlModelLevel	dl	0x8	8	4	1	4	be	ptr			heap_types.spec	20
+member	NlModelLevel	vtx	0xC	16	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	name	0x0	0	1	12	1	be	bytes			heap_types.spec	20
+member	NlModel	fmt	0xC	12	4	1	4	be	u32			heap_types.spec	20
+member	NlModel	radius	0x10	16	4	1	4	be	f32			heap_types.spec	20
+member	NlModel	spare	0x14	20	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	nlevels	0x16	22	2	1	2	be	s16			heap_types.spec	20
+member	NlModel	level[0].tex	0x18	24	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[0].flags	0x1A	26	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[0].dist	0x1C	28	4	1	4	be	f32			heap_types.spec	20
+member	NlModel	level[0].dl	0x20	32	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	level[0].vtx	0x24	40	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	level[1].tex	0x28	48	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[1].flags	0x2A	50	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[1].dist	0x2C	52	4	1	4	be	f32			heap_types.spec	20
+member	NlModel	level[1].dl	0x30	56	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	level[1].vtx	0x34	64	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	level[2].tex	0x38	72	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[2].flags	0x3A	74	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[2].dist	0x3C	76	4	1	4	be	f32			heap_types.spec	20
+member	NlModel	level[2].dl	0x40	80	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	level[2].vtx	0x44	88	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	level[3].tex	0x48	96	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[3].flags	0x4A	98	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[3].dist	0x4C	100	4	1	4	be	f32			heap_types.spec	20
+member	NlModel	level[3].dl	0x50	104	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	level[3].vtx	0x54	112	4	1	4	be	ptr			heap_types.spec	20
 member	NlPalette	name	0x0	0	1	16	1	be	bytes			heap_types.spec	20
 member	NlPalette	first	0x10	16	1	1	1	be	u8			heap_types.spec	20
 member	NlPalette	last	0x11	17	1	1	1	be	u8			heap_types.spec	20

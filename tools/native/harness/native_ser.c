@@ -598,11 +598,11 @@ static s32 pool_record_sid(s32 sid)
  * makes as one: a typed pointer to any record of the block is record k of the array (code indexes from it). The strides are the allocating
  * callers' (hw_codebook_cache_init, hw_dma_init, hw_sample_cache_init, hw_voices_alloc, snd_listener_voice_pools_init, boot_gfx, voices_init,
  * profile_slots_init, level_object_pools_init). NlTexture: the TXHD directory of a resource slot's block, the records texture_tabs[slot].first names
- * (the loader's array, nat_res_typed.c; lookups index it: list->first + id); NlPalette the PLHD records palette_tabs[slot].pal names. */
+ * (the loader's array, nat_res_typed.c; lookups index it: list->first + id); NlPalette the PLHD records palette_tabs[slot].pal names, NlModel the OBHD records of model_tabs[slot].ptr. */
 static const struct { const char *type; u32 stride; } array_types[] = {
     { "CodebookNode", 20u }, { "PiRequest", 12u }, { "SampleCacheLine", 24u }, { "AudioBlock", 2576u }, { "ListenerNode", 60u },
     { "VoiceEntity", 44u }, { "SndNode", 0x44u }, { "SndPriorityNode", 12u }, { "EventNode", 0x3Cu },
-    { "VoiceSlot", 24u }, { "VoiceReq", 32u }, { "PakEntry", 44u }, { "ObjNode", 8u }, { "NlTexture", 36u }, { "NlPalette", 24u },
+    { "VoiceSlot", 24u }, { "VoiceReq", 32u }, { "PakEntry", 44u }, { "ObjNode", 8u }, { "NlTexture", 36u }, { "NlPalette", 24u }, { "NlModel", 88u },
 };
 static u32 array_stride(s32 sid)
 {

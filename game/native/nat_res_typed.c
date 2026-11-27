@@ -320,7 +320,7 @@ u8 *ghost_stream(GhostHeader *block)
  * The words of a display list and of an RSP task are addresses of the original's memory (the microcode and the renderer resolve them), so the word of a place
  * is the original's address of that place: a heap place (an arena byte or a record over a payload: heap_payload_origin), a place of the layout table (a root
  * element or member: nat_root_origin), an object of a loaded resource (the loader's own map: nl_res_n64), the output blocks of the frame (the two frame blocks
- * and the two vertex buffers, at their places in the boot segment's .bss), or a run a lane still registers (nat_foreign_origin). */
+ * and the two vertex buffers, at their places in the boot segment's .bss), a run a lane still registers (nat_foreign_origin), or a token (the word itself). */
 #define FRAME_BLOCK_ORIGIN_A 0x800586D0u    /* origin: the boot segment's .bss, the command block of frame task 0 */
 #define FRAME_BLOCK_ORIGIN_B 0x8006A090u    /* origin: the boot segment's .bss, the command block of frame task 1 */
 #define VTX_BUFFER_ORIGIN 0x80161498u       /* origin: the vertex buffers of the two frames (51200 bytes each), above the game's data */
@@ -354,6 +354,10 @@ int gfx_origin_of(const void *p, u32 *word)
 
     if (p == NULL) {
         *word = 0;
+        return 1;
+    }
+    if (nat_is_token(p)) {      /* a pointer whose word names no place of the state keeps the word (an unused model level's list word): the command carries it */
+        *word = nat_token_word(p);
         return 1;
     }
     if (heap_holds(p)) {
