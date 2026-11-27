@@ -21,6 +21,7 @@ enum { NAT_S8, NAT_U8, NAT_S16, NAT_U16, NAT_S32, NAT_U32, NAT_S64, NAT_U64, NAT
 
 /* The word 0xFFFFFFFF of a pointer member (a blit's name -1: no texture, it draws itself) is the pointer NAT_PTR_NONE; it maps back to the same word. */
 #define NAT_PTR_NONE ((void *)(uintptr_t)-1)
+#define NAT_RDRAM_BYTES 0x800000u   /* the bytes of the console memory the model covers (8 MB, the expansion pak): the N64 placement range of roots and heap records */
 
 typedef struct NatMember {
     u32 n64_off;          /* byte offset of element 0 in the N64 record */
