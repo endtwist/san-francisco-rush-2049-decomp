@@ -690,6 +690,15 @@ static const struct { const char *target; u32 callee; int arg; u32 a0; s32 off; 
     { "res_request", 0x80007270u, 1, 0x80035440u, -0x2C },  /* bsp_resource_request: the loader lock's take */
     { "th_sc_main", 0x80007270u, 1, 0x8002E928u, -0x4 },     /* __scMain's message cell (the interrupt queue) */
     { "pad_read", 0x80007270u, 1, 0x801497D0u, -0x2C },      /* bsp_pad_read: the Controller Pak lock's take */
+    { "fe_menu_draw3d", 0x800B71A0u, 0, 0, -0x34 },          /* the main menu's text buffer: text_center_x */
+    { "fe_menu_draw3d", 0x800B71D4u, 2, 0, -0x34 },          /* text_draw */
+    { "fe_menu_draw3d", 0x800B4360u, 0, 0, -0x34 },          /* text_sprintf */
+    { "fe_menu_screen@fe_menu_draw_3d", 0x800B71A0u, 0, 0, -0xF4 },   /* fe_menu_draw_3d's buffer below fe_menu_draw's frame */
+    { "fe_menu_screen@fe_menu_draw_3d", 0x800B71D4u, 2, 0, -0xF4 },
+    { "fe_menu_screen@fe_menu_draw_3d", 0x800B4360u, 0, 0, -0xF4 },
+    { "fe_menu_screen", 0x800B71A0u, 0, 0, -0x34 },
+    { "fe_menu_screen", 0x800B71D4u, 2, 0, -0x34 },
+    { "fe_menu_screen", 0x800B4360u, 0, 0, -0x34 },
     { "pad_read", 0x80007270u, 1, 0x80035458u, -0x4 },       /* its SI event message cell */
     { "th_main", 0x800005D4u, 1, 0x8002E8E8u, -0x20 },       /* the main thread's scheduler client (natively a static record) */
     { "th_sim", 0x800005D4u, 1, 0x8002E8E8u, -0x8 },         /* the simulation thread's scheduler client */
@@ -709,11 +718,20 @@ static const struct { u32 callee; int arg; u32 a0, word; } ORC_NULL_ARGS[] = {
     { 0x80006814u, 1, 0x00B0CB10u, 0x80086A50u },   /* inflate_rom: the game code image's link address (the main thread) */
 };
 static const char *g_cur_target; static uintptr_t g_cstack_hi; static u32 g_entry_sp;
+const char *orc_caller;   /* the C function whose call reached the stub (orc_stubs_gen.c sets it): an entry "@function" matches it, any target */
+/* "TARGET", or "TARGET@CALLER": the case's target, and the C function whose call it is */
+static int orc_target_match(const char *e)
+{
+    const char *at = strchr(e, '@');
+    size_t tl = at ? (size_t)(at - e) : strlen(e);
+    if (strlen(g_cur_target) != tl || strncmp(e, g_cur_target, tl)) return 0;
+    return !at || (orc_caller && !strcmp(at + 1, orc_caller));
+}
 static int orc_stack_arg(u32 callee, int arg, u32 w0, u32 *n64)
 {
     for (unsigned i = 0; i < sizeof ORC_STACK_ARGS / sizeof ORC_STACK_ARGS[0]; i++)
         if (ORC_STACK_ARGS[i].callee == callee && ORC_STACK_ARGS[i].arg == arg && (!ORC_STACK_ARGS[i].a0 || ORC_STACK_ARGS[i].a0 == w0)
-            && g_cur_target && !strcmp(ORC_STACK_ARGS[i].target, g_cur_target)) {
+            && g_cur_target && orc_target_match(ORC_STACK_ARGS[i].target)) {
             *n64 = g_entry_sp + (u32)ORC_STACK_ARGS[i].off;
             return 1;
         }
@@ -806,6 +824,16 @@ void orc_stub_pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArgO *args)
     c.w[0] = (u32)x; c.w[1] = (u32)y; c.w[2] = orc_arg_n64(fmt, c.addr, 2, c.w[0]);
     for (u32 i = 0; args && args[i].k && 3 + i < 8; i++) c.w[3 + i] = args[i].k == 'p' ? orc_map(args[i].v.p) : (u32)args[i].v.i;
     if (!orc_stub_enter(&c, &v0)) pp_text_printf(x, y, fmt, args);
+}
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArgO *args);
+s32 orc_stub_pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArgO *args)   /* text_sprintf: the same argument list after the format */
+{
+    OrcCall c; u32 v0;
+    memset(&c, 0, sizeof c); c.addr = 0x800B4360u;
+    c.w[0] = orc_arg_n64(dst, c.addr, 0, 0); c.w[1] = orc_arg_n64(fmt, c.addr, 1, c.w[0]);
+    for (u32 i = 0; args && args[i].k && 2 + i < 8; i++) c.w[2 + i] = args[i].k == 'p' ? orc_map(args[i].v.p) : (u32)args[i].v.i;
+    if (orc_stub_enter(&c, &v0)) return (s32)v0;
+    return pp_text_sprintf(dst, fmt, args);
 }
 static void orc_log(const OrcCall *c, int k)
 {

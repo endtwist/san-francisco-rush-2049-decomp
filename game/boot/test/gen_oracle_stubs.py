@@ -125,7 +125,7 @@ for t in tgt.values():
 # the native locks (game/native/nat_locks.c): a take / give is the ROM's osRecvMesg / osSendMesg on the lock's queue; their stubs are written by hand
 # (oracle_boot.c orc_stub_nat_lock_*: the lock id is the queue) and not generated here
 # and text_printf, whose conversions are an argument list natively (render/rdl_text.h RdlArg), the ROM's words after the format
-CUSTOM = {'nat_lock_take': 0x80007270, 'nat_lock_give': 0x800075E0, 'nat_lock_create': 0x80006A00, 'pp_text_printf': 0x800BE9E8}
+CUSTOM = {'nat_lock_take': 0x80007270, 'nat_lock_give': 0x800075E0, 'nat_lock_create': 0x80006A00, 'pp_text_printf': 0x800BE9E8, 'pp_text_sprintf': 0x800B4360}
 EXTRA = {'inflate_rom_to': 0x80006814, 'lzss_decode_to': 0x80004AFC, 'bl_set_timer_intr': 0x8000C294, 'ai_virtual_to_physical': 0x8000D5C0}
 idx = AddressIndex(os.path.join(ROOT, 'game'))
 ROM_ALIAS = {}       # identifier after `ROM: 0xADDR` in a source header -> ADDR (frontend/pak_error_box.c: pak_error_box_show)
@@ -218,8 +218,12 @@ word = re.compile(r'[A-Za-z_]\w*')
 def rewrite(text, wrapped):
     """every use of a wrapped symbol inside a function body (brace depth > 0) or a macro body: its stub, cast to the callee's type"""
     out, i, n, depth, bol, prev = [], 0, len(text), 0, True, ''
+    fn = [None, None]       # the function whose body this is (a call's caller), the last identifier before a '(' at file scope
 
     def sub(w):
+        if fn[0] and not stubs[wrapped[w]]['var']:      # the stub of this caller's calls (orc_caller names it: ORC_STACK_ARGS by caller)
+            sites.add((wrapped[w], fn[0])); cur_sites.add((wrapped[w], fn[0]))
+            return '((__typeof__(&%s))orc_stub_%s__%s)' % (w, wrapped[w], fn[0])
         return '((__typeof__(&%s))orc_stub_%s)' % (w, wrapped[w])
     while i < n:
         c = text[i]
@@ -259,11 +263,17 @@ def rewrite(text, wrapped):
             out.append(seg); i = k
             continue
         if c == '{':
+            if depth == 0:
+                fn[0] = fn[1]
             depth += 1
         elif c == '}':
             depth -= 1
+            if depth == 0:
+                fn[0] = None
         if c.isalpha() or c == '_':
             w = word.match(text, i).group(0)
+            if depth == 0 and re.match(r'\s*\(', text[i + len(w):]):
+                fn[1] = w
             member = prev in ('.', '->')
             out.append(sub(w) if w in wrapped and depth > 0 and not member else w)
             i += len(w); bol = False; prev = 'w'
@@ -295,6 +305,8 @@ FN_WORDS.update(EXTRA)
 FN_WORDS.update({'scheduler_entry': 0x8000063C})
 fn_tables = []
 stubs = {}          # stub key -> dict(name, addr, ret, params, var, static, src)
+sites = set()       # (stub key, the C function that calls it)
+cur_sites = set()   # the same, of the source being copied
 copies = []
 for src in srcs:
     src = os.path.abspath(src)
@@ -318,7 +330,11 @@ for src in srcs:
         if key in stubs and (stubs[key]['ret'], stubs[key]['params']) != (r, ps):
             die('%s: two prototypes (%s / %s)' % (nm, stubs[key]['params'], ps))
         stubs[key] = dict(name=nm, addr=ad, ret=r, params=ps, var=var, static=f['static'], src=src)
+    cur_sites.clear()
+    body_ = rewrite(files[0][1], wrapped)
+    new_sites = set(cur_sites)
     head = ''.join('extern void orc_stub_%s(void);   /* game/boot/test/gen_oracle_stubs.py: the oracle stub of 0x%08X */\n' % (k_, names[n_]) for n_, k_ in sorted(wrapped.items()))
+    head += ''.join('extern void orc_stub_%s__%s(void);\n' % st for st in sorted(new_sites))
     tail = ''.join('\n__attribute__((used)) void *const orc_real_%s = (void *)&%s;   /* the stub calls the static callee through it */' % (k_, n_)
                    for n_, k_ in sorted(wrapped.items()) if stubs[k_]['static'])
     base_ = os.path.basename(src)
@@ -342,10 +358,10 @@ for src in srcs:
     dst = os.path.join(out, 'orc_' + base_)
     if inc:
         idst = os.path.join(out, 'orc_inc_' + os.path.basename(inc))
-        open(idst, 'w').write(absinc(head + '#line 1 "%s"\n' % inc + rewrite(files[0][1], wrapped) + tail + '\n', os.path.dirname(inc)))
+        open(idst, 'w').write(absinc(head + '#line 1 "%s"\n' % inc + body_ + tail + '\n', os.path.dirname(inc)))
         open(dst, 'w').write('#line 1 "%s"\n' % src + text.replace(m.group(0), '#include "%s"' % idst) + '\n')
     else:
-        open(dst, 'w').write(head + '#line 1 "%s"\n' % src + rewrite(text, wrapped) + tail + '\n')
+        open(dst, 'w').write(head + '#line 1 "%s"\n' % src + body_ + tail + '\n')
     copies.append(dst)
 
 
@@ -439,6 +455,14 @@ for key, s in sorted(stubs.items()):
     L.append('    %s((%s)%s)(%s);' % ('' if rk == 'v' else 'return ', fty, real, args))
     L.append('}')
     L.append('')
+L.append('extern const char *orc_caller;   /* oracle_boot.c: the C function of the current stubbed call */')
+for key, caller in sorted(sites):
+    st = stubs[key]
+    (rt, rk), ps = st['ret'], st['params']
+    decl = ', '.join('%s p%d' % (t, i) for i, (t, _) in enumerate(ps)) or 'void'
+    args = ', '.join('p%d' % i for i in range(len(ps)))
+    L.append('%s orc_stub_%s(%s);' % (rt, key, decl) if key in CUSTOM else '')
+    L.append('%s orc_stub_%s__%s(%s) { orc_caller = "%s"; %sorc_stub_%s(%s); }' % (rt, key, caller, decl, caller, '' if rk == 'v' else 'return ', key, args))
 L.append('typedef struct { const void *fn; unsigned addr; } OrcFnWord;')
 L += ['extern const OrcFnWord %s[];' % t for t in fn_tables]
 L.append('const OrcFnWord *const orc_fn_tables[] = { %s };' % ', '.join(fn_tables + ['0']))
