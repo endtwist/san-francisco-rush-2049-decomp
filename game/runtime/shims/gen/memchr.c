@@ -7,7 +7,7 @@
  * ROM: 0x80002730  memchr (libc)
  * Native: a byte pointer; the thunk copies the searched bytes into a buffer (nat_nb.h) and turns the found pointer back into an address.
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"

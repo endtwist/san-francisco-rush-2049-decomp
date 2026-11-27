@@ -6,7 +6,7 @@
  *
  * ROM: none (C helper)
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 
 extern const PPPortInfo pp_info_mat3_copy;
 

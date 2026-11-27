@@ -8,7 +8,7 @@
  * ROM: 0x80002A64  modff (libm)
  * Native: the integer part goes through a float pointer; the thunk writes it to the caller's word (nat_nb.h).
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"

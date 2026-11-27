@@ -9,7 +9,7 @@
  *
  * ROM: none (C helper)
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include <stdio.h>
 #include <stdlib.h>
 

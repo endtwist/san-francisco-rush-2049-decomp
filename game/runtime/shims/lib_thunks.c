@@ -8,7 +8,7 @@
  * ROM: 0x80092C58 bsearch, 0x8008D6B0 mat3_copy, 0x8008B32C mat3_scale, 0x800B5898 mat3_tilt_x, 0x800B5940 mat3_turn_z,
  *      0x8008D764 euler_to_matrix, 0x8008C544 vec3_mul_mat3_signed
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_view.h"

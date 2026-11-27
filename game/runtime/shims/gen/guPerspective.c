@@ -7,7 +7,7 @@
  * ROM: 0x80008E50  guPerspective (libultra)
  * Native: nat_guOrtho / nat_guPerspective on a GuMtx (16 words) buffer; persp_norm is a u16 pointer (NULL allowed).
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"

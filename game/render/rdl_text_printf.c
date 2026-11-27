@@ -20,15 +20,3 @@ void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args)
     rdl_format(buf, fmt, args);
     pp_text_draw((s16)x, (s16)y, buf);
 }
-
-PPRet pp_thunk_text_printf(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    const u8 *fmt = nat_bytes_view(a[2].v.i, 128);
-    RdlArg args[RDL_MAXARGS + 1];
-
-    rdl_args_from_pp(a, 3, fmt, args);
-    pp_text_printf((s32)a[0].v.i, (s32)a[1].v.i, fmt, args);
-    return r;
-}
-const PPPortInfo pp_info_text_printf = { "text_printf", 0x800BE9E8u, "iii", 'v', 32, pp_thunk_text_printf, 'h' };

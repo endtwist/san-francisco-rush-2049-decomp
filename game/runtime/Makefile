@@ -66,7 +66,7 @@ DEPFLAGS := -MMD -MP
 # ---- the wave-1 validation set (tests/oracle/sources.mk: PP_GEN_SRCS PP_OVR_SRCS, tree-relative) ----------
 include $(TESTS)/sources.mk
 PORT_SRCS := $(PP_GEN_SRCS) $(PP_OVR_SRCS) tests/oracle/registry.c runtime/pp_registry.c
-PORT_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(PP_GEN_SRCS) $(PP_OVR_SRCS) tests/oracle/registry.c) $(BUILD)/obj/rt/pp_registry.o
+PORT_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(PP_GEN_SRCS) $(PP_OVR_SRCS) tests/oracle/registry.c) $(BUILD)/obj/rt/pp_registry.o $(BUILD)/obj/rt/pp_shadow.o
 LIB       := $(BUILD)/libgamecore_ported.a
 
 # ---- the production registry and its ports -------------------------------------------------
@@ -152,7 +152,7 @@ PROD_HAND_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS))
 PROD_OBJS := $(PROD_PORT_OBJS) $(BUILD)/obj/rt/pp_rt.o $(PROD_HAND_OBJS) $(NATIVE_LIB_DEPS)
 # the registry (test infrastructure): dispatch by ROM address, its tables, the hand adapter lanes, the shims and the loud-stub fallback
 REG_LIB  := $(BUILD)/libgamecore_registry.a
-REG_OBJS := $(PROD_REG_OBJ) $(BUILD)/obj/rt/pp_registry.o $(SHIM_OBJS) $(SHIM_FALLBACK_OBJS) $(HAND_OBJS) $(BUILD)/obj/gen_hand/hand_discovered.o
+REG_OBJS := $(PROD_REG_OBJ) $(BUILD)/obj/rt/pp_registry.o $(BUILD)/obj/rt/pp_shadow.o $(SHIM_OBJS) $(SHIM_FALLBACK_OBJS) $(HAND_OBJS) $(BUILD)/obj/gen_hand/hand_discovered.o
 $(REG_LIB): $(REG_OBJS)
 	@mkdir -p $(dir $@)
 	@rm -f $@

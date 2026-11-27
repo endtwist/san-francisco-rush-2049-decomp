@@ -21,7 +21,7 @@
  * ROM: none (C helper)
  */
 #include "mipsi.h"
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "pp_mem.h"
 #include <math.h>
 #include <setjmp.h>
@@ -578,7 +578,7 @@ static int run_c(const PPPortInfo *impl, const PPArg *args, uint32_t sp, const M
                  long *ndiff_out, uint32_t *first_out, int *cfault_out, int *retok_out)
 {
     memcpy(mipsi_mem, g_snap, PP_MEM_SIZE);
-    pp_sp = sp;
+    pp_sp_set_n64(sp);
     stop_arm();
     jmp_buf jb;
     PPRet cr;
@@ -718,7 +718,7 @@ static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below
         if (words < 16) words = 16;
     }
     g_cmp_lo = g_cmp_hi = 0;
-    if (g_stackcmp) { g_cmp_lo = PHYS(sp) + 4 * (uint32_t)words; g_cmp_hi = PHYS(PP_STACK_TOP); if (g_cmp_lo > g_cmp_hi) g_cmp_lo = g_cmp_hi; }
+    if (g_stackcmp) { g_cmp_lo = PHYS(sp) + 4 * (uint32_t)words; g_cmp_hi = PHYS(PP_STACK_TOP_N64); if (g_cmp_lo > g_cmp_hi) g_cmp_lo = g_cmp_hi; }
     memcpy(g_snap, mipsi_mem, PP_MEM_SIZE);
     /* REF */
     stop_arm();
@@ -864,7 +864,7 @@ static void capture_diff(const MipsCpu *c0)
      * capture's sp is the real game stack in RDRAM, so start below the oracle
      * stack top instead (the caller frame is replicated from the real sp) */
     uint32_t esp = (uint32_t)c.r[29];
-    differential(&c, a, PHYS(esp) >= GC_RDRAM_SIZE && PHYS(esp) < PP_MEM_SIZE ? esp : PP_STACK_TOP);
+    differential(&c, a, PHYS(esp) >= GC_RDRAM_SIZE && PHYS(esp) < PP_MEM_SIZE ? esp : PP_STACK_TOP_N64);
 }
 /* capture entry-state cache: consecutive single-hit capture lines that differ
  * only in patch=/regs= reuse the target-entry state (memory + CPU) */
@@ -949,7 +949,7 @@ static void loop_case(char *rest)
     mipsi_set_hook(lp_stop, lp_stop_hook, NULL);
     memcpy(g_snap, mipsi_mem, PP_MEM_SIZE);
     MipsCpu r; mipsi_init(&r);
-    uint32_t sp = (PP_STACK_TOP - 0x8000) & ~7u;
+    uint32_t sp = (PP_STACK_TOP_N64 - 0x8000) & ~7u;
     r.r[29] = SX(sp);
     for (int i = 0; i < na && i < 4; i++) r.r[4 + i] = SX(args[i].v.i);
     lp_side = 0; lp_hits = 0;
@@ -966,7 +966,7 @@ static void loop_case(char *rest)
         mipsi_clear_hooks(); memcpy(mipsi_mem, g_snap, PP_MEM_SIZE); return;
     }
     memcpy(mipsi_mem, g_snap, PP_MEM_SIZE);
-    pp_sp = sp; pp_prefer_ports = 0;
+    pp_sp_set_n64(sp); pp_prefer_ports = 0;
     lp_side = 1; lp_hits = 0;
     jmp_buf jb; int cfault = 0; pp_fault_jmp = &jb;
     pp_port_reset();
@@ -1301,7 +1301,7 @@ int main(int argc, char **argv)
             snprintf(cname, sizeof cname, "%s(direct)@%s%s", name, base, tag);
             g_case = cname; g_hits = 1;
             g_ckey[0] = 0;
-            differential(NULL, a, PP_STACK_TOP);
+            differential(NULL, a, PP_STACK_TOP_N64);
             g_nargs = -1;
         }
     case_done:

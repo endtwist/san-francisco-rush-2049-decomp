@@ -7,7 +7,7 @@
  * ROM: 0x80002790  memset (libc)
  * Native: a byte pointer; the thunk copies the bytes into a buffer (nat_nb.h) and writes the changed bytes back.
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"
