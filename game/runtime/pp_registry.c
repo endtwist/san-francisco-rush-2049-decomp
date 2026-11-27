@@ -92,15 +92,17 @@ PPRet pp_run_port(const PPPortInfo *p, const PPArg *args)
 {
     if (pp_port_reach_hook) pp_port_reach_hook(p);
     const PPPortInfo *sv = pp_cur_port;
-    u32 se = pp_cur_entry_sp, st = pp_frame_top, sr = pp_frame_rom_sp, ssp = pp_sp;
+    u32 se = pp_cur_entry_sp;
+    u8 *st = pp_frame_top, *sr = pp_frame_rom_sp, *ssp = pp_sp;
     int sn = pp_cur_nargs;
     pp_cur_port = p;
 #ifdef PP_TRACE
     if (pp_trace_depth < 64) pp_trace_stack[pp_trace_depth] = p;
     pp_trace_depth++;
 #endif
-    pp_cur_entry_sp = pp_frame_top = pp_sp;
-    pp_frame_rom_sp = 0;
+    pp_frame_top = pp_sp;
+    pp_cur_entry_sp = pp_sp_n64();
+    pp_frame_rom_sp = NULL;
     pp_cur_nargs = pp_call_nargs >= 0 ? pp_call_nargs : (int)strlen(p->sig ? p->sig : "");
     pp_call_nargs = -1;
 #ifdef PP_CALLREC
@@ -129,7 +131,7 @@ void pp_port_reset(void) {
 #ifdef PP_CALLREC
     pp_cr_reset();
 #endif
-    pp_cur_port = NULL; pp_cur_entry_sp = 0; pp_frame_top = 0; pp_frame_rom_sp = 0; pp_cur_nargs = 0; pp_call_nargs = -1; }
+    pp_cur_port = NULL; pp_cur_entry_sp = 0; pp_frame_top = NULL; pp_frame_rom_sp = NULL; pp_cur_nargs = 0; pp_call_nargs = -1; }
 
 /* ---- overlay-aware dispatch (pp_rt.h) -------------------- */
 int pp_ovl_resident(void)

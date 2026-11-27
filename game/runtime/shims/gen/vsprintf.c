@@ -13,7 +13,7 @@
  * string argument is an N64 address word whose bytes are read through the address accessors, the pointer of %n is mapped to a host pointer).
  * Glue the integrator deletes with the registry.
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"
