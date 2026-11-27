@@ -303,7 +303,7 @@ def gen():
     s('waitstate 10 900', 'wait 30')
     players(s, 1)
     mode(s)
-    track(s, 5)
+    track(s, 1)                          # SELECT TRACK opens on TRACK 5, the venue of the last race
     cars_go(s, 1)
     s('phase race6', 'waitw 8014978C FF000000 05000000 5')
     auto(s, 1)('wait 2500')
@@ -318,8 +318,8 @@ def gen():
     cheats(s, [15])
     for k in range(3, 8):
         players(s, 2)
-        mode(s, ups=1)
-        track(s, k)
+        mode(s, ups=1 if k == 3 else 0)  # SELECT MODE opens on the mode of the last race
+        track(s, k if k == 3 else 1)     # SELECT TRACK opens on the venue of the last race
         cars_go(s, 2)
         s('phase dm%d' % (k + 1), 'waitw 8014978C FF000000 %02X000000 5' % (6 + k))
         drive(s, 2, 1200)
@@ -333,8 +333,8 @@ def gen():
     cheats(s, [15])
     for k in range(1, 4):
         players(s, 1)
-        mode(s, downs=4)
-        track(s, k)
+        mode(s, downs=4 if k == 1 else 0)   # SELECT MODE opens on the mode of the last race
+        track(s, 1)                      # SELECT TRACK opens on the venue of the last race
         cars_go(s, 1)
         s('phase stunt%d' % (k + 1), 'waitw 8014978C FF000000 %02X000000 5' % (14 + k))
         drive(s, 1, 1500)
@@ -343,8 +343,8 @@ def gen():
     s('quit')
     out.append(s)
     # 5. OBSTACLE to its end
-    s = S('obstacle_end', 30000, 'CHEATS: ALL TRACKS ON. 1P OBSTACLE (mode 5, venue 18): three laps on the autopilot to the finish, name entry,\n'
-          'results pages, then RECORDS from the main menu.', W_RESULTS + ' ' + W_UNLOCK)
+    s = S('obstacle_end', 30000, 'CHEATS: ALL TRACKS ON. 1P OBSTACLE (mode 5, venue 18): three laps on the autopilot to the finish (the GAME OVER menu),\n'
+          'LAP TIMES, QUIT, then RECORDS from the main menu.', W_RESULTS + ' ' + W_UNLOCK)
     boot(s)
     cheats(s, [15])
     players(s, 1)
@@ -352,9 +352,10 @@ def gen():
     track(s)
     cars_go(s, 1)
     s('phase race', 'waitw 8014978C FF000000 12000000 5')
-    auto(s, 1)('waitstate 2000000 24000')
+    auto(s, 1)('waitstate 800000 24000')     # OBSTACLE ends on the GAME OVER menu (no name entry)
     auto_off(s, 1)
-    finish_and_results(s, 1, 6)
+    s('phase results', 'wait 120').press(A, gap=120).press(A, gap=120)   # LAP TIMES and back
+    s.press(DU, gap=20).press(A, gap=16)       # UP wraps to QUIT
     s('waitstate 10 3000', 'wait 60')
     records(s)
     s('quit')
