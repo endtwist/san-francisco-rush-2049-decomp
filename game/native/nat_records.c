@@ -763,17 +763,6 @@ void nat_root_elem_read_view(const NatRoot *r, u32 e, u8 *tmp)
     unplaced_reads_zero = 0;
 }
 
-/* a heap record over [a, a + 4) of the original's addresses */
-static int heap_record_over(u32 a)
-{
-    const NatHeapRecord *r;
-    for (unsigned i = 0; (r = nat_heap_record_nth(i)) != NULL; i++) {
-        u32 lo = r->heap->origin + r->pos, n = r->bytes ? r->bytes : nat_structs[r->sid].n64_size;
-        if (a + 4 > lo && a < lo + n) return 1;
-    }
-    return 0;
-}
-
 void nat_roots_poison(u32 n64, u32 len, u32 word)
 {
     u32 lo = PHYS(n64) & ~3u, hi = PHYS(n64) + len;
@@ -793,9 +782,10 @@ void nat_roots_poison(u32 n64, u32 len, u32 word)
             u32 eb = base + e * r->n64_stride, a, plo = ~0u, phi = 0;
             if (eb >= hi) break;
             if (eb + w <= lo) continue;
-            nat_root_elem_write(r, e, tmp);
+            nat_root_elem_read_view(r, e, tmp);   /* only the members the poison covers are read back */
+            /* every word of the root over the range reads the poison, also under a record over the payload (a merged-away block header: heap_free poisons it,
+             * then drops its record; the static under it must read the poison, not its old value) */
             for (a = (eb > lo ? eb : lo) & ~3u; a < eb + w && a < hi; a += 4) {
-                if (heap_record_over(KSEG0 | a) || nat_foreign_data_overlaps(a, 4)) continue;   /* a record of the payload: it ends with the release */
                 for (u32 j = 0; j < 4; j++) {
                     if (a + j < eb || a + j >= eb + w) continue;
                     tmp[a + j - eb] = (u8)(word >> (24 - 8 * j));
