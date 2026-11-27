@@ -131,7 +131,7 @@ static WorldHdrEntry *world_entry_find(WorldHdrEntry *first, u32 n, const char *
 /* the first road box of a WHDR entry: its word holds the original's address of the box (relocated by race_load_venue), a place in the chunk file */
 static ModelNode *venue_first_box(const WorldHdrEntry *entry)
 {
-    const u8 *chunk_file = (const u8 *)res_slot(track_res_slots.chunk_file_slot)->p0C;
+    const u8 *chunk_file = (const u8 *)res_slot(track_res_slots.chunk_file_slot)->data;
 
     return NAT_RECORD_AT(ModelNode, chunk_file + (entry->first - heap_payload_origin(chunk_file)));
 }
@@ -160,7 +160,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
         return 0;
     venue_load.chunk_file_seen = 1;
     if (venue_load.chunks_looked_up == 0) {
-        base = res_slot(track_res_slots.chunk_file_slot)->p0C;
+        base = res_slot(track_res_slots.chunk_file_slot)->data;
         pp_res_chunks_init(&chunks, base, heap_payload_origin(base));
         wh = (const u8 *)pp_lookup_with_output(&chunks, KEY_WHDR, NULL);
         if (wh == NULL)
@@ -191,7 +191,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     venue_load.gdat_seen_a = 1;
     venue_load.gdat_seen_b = 1;
     if (venue_load.gdat_done == 0) {
-        audio_and_road_data.road_header = (RoadHeader *)res_slot(track_res_slots.gdat_slot)->p0C;
+        audio_and_road_data.road_header = (RoadHeader *)res_slot(track_res_slots.gdat_slot)->data;
         venue_load.gdat_done = 1;
     }
     if (venue_load.track_blob_requested == 0) {
@@ -206,7 +206,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     venue_load.track_blob_seen_a = 1;
     venue_load.track_blob_seen_b = 1;
     if (venue_load.track_blob_done == 0) {
-        track_blob = slot->p0C;
+        track_blob = slot->data;
         venue_load.track_blob_done = 1;
     }
     if (venue_load.shared_requested == 0) {
