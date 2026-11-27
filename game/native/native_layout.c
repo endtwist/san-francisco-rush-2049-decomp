@@ -1108,7 +1108,7 @@ voice_req_t voice_req;
 options_t options;
 u8 language_chosen;
 VoiceReqFreeList voice_req_free_list;
-default_car_t default_car[4];
+ProfileRef default_car[4];
 voice_req_active_list_t voice_req_active_list;
 snd_listener_free_list_t snd_listener_free_list;
 s8 padkind[1];
@@ -3258,7 +3258,7 @@ _Static_assert(offsetof(opt_t, toggle) == 1, "opt_t.toggle");
 _Static_assert(sizeof(voice_req_free_list_t) == 8, "voice_req_free_list_t size");
 _Static_assert(offsetof(voice_req_free_list_t, head) == 0, "voice_req_free_list_t.head");
 _Static_assert(offsetof(voice_req_free_list_t, tail) == 4, "voice_req_free_list_t.tail");
-_Static_assert(sizeof(default_car_t) == 8, "default_car_t size");
+_Static_assert(sizeof(default_car_t) == 4, "default_car_t size");
 _Static_assert(offsetof(default_car_t, object) == 0, "default_car_t.object");
 _Static_assert(sizeof(voice_req_active_list_t) == 24, "voice_req_active_list_t size");
 _Static_assert(offsetof(voice_req_active_list_t, indirect) == 0, "voice_req_active_list_t.indirect");
@@ -30014,7 +30014,7 @@ _Static_assert(offsetof(MenuFade, fade_low) == 4, "MenuFade.fade_low");
 _Static_assert(offsetof(MenuFade, hidden_high) == 8, "MenuFade.hidden_high");
 _Static_assert(offsetof(MenuFade, hidden_low) == 12, "MenuFade.hidden_low");
 _Static_assert(offsetof(MenuFade, lit_below) == 16, "MenuFade.lit_below");
-_Static_assert(sizeof(MenuNames) == 104, "MenuNames size");
+_Static_assert(sizeof(MenuNames) == 108, "MenuNames size");
 _Static_assert(offsetof(MenuNames, fmt_flat) == 0, "MenuNames.fmt_flat");
 _Static_assert(offsetof(MenuNames, fmt_projected) == 4, "MenuNames.fmt_projected");
 _Static_assert(offsetof(MenuNames, scenery_0) == 8, "MenuNames.scenery_0");
@@ -32342,7 +32342,7 @@ const NatMember nat_members[] = {
     { 40, offsetof(opt_t, toggle), 1, 1, 0, 1, -1, "toggle", 0 },
     { 0, offsetof(voice_req_free_list_t, head), 1, 4, 5, 4, -1, "head", 0 },
     { 4, offsetof(voice_req_free_list_t, tail), 1, 4, 5, 4, -1, "tail", 0 },
-    { 0, offsetof(default_car_t, object), 1, 4, 10, 4, 580, "object", 0 },
+    { 0, offsetof(default_car_t, object), 1, 4, 5, 4, -1, "object", 0 },
     { 0, offsetof(voice_req_active_list_t, indirect), 1, 1, 1, 1, -1, "indirect", 0 },
     { 1, offsetof(voice_req_active_list_t, doubly), 1, 1, 1, 1, -1, "doubly", 0 },
     { 4, offsetof(voice_req_active_list_t, count), 1, 4, 5, 4, -1, "count", 0 },
@@ -32440,7 +32440,7 @@ const NatMember nat_members[] = {
     { 64, offsetof(PlayerRec, count), 1, 2, 3, 2, -1, "count", 0 },
     { 66, offsetof(PlayerRec, active), 1, 1, 1, 1, -1, "active", 0 },
     { 68, offsetof(PlayerRec, listener), 1, 4, 10, 4, 490, "listener", 0 },
-    { 72, offsetof(PlayerRec, profile), 1, 4, 10, 4, 299, "profile", 0 },
+    { 72, offsetof(PlayerRec, profile), 1, 4, 10, 4, 582, "profile", 0 },
     { 0, offsetof(Car, tires), 1, 4, 10, 4, 552, "tires", 0 },
     { 4, offsetof(Car, params), 1, 4, 10, 4, 554, "params", 0 },
     { 8, offsetof(Car, car_type), 1, 1, 1, 1, -1, "car_type", 0 },
@@ -58708,7 +58708,7 @@ const NatMember nat_members[] = {
     { 64, offsetof(MenuNames, count_lit), 16, 1, 1, 1, -1, "count_lit", 0 },
     { 80, offsetof(MenuNames, count_dim), 8, 1, 1, 1, -1, "count_dim", 0 },
     { 88, offsetof(MenuNames, title_lit), 8, 1, 1, 1, -1, "title_lit", 0 },
-    { 96, offsetof(MenuNames, title_dim), 8, 1, 1, 1, -1, "title_dim", 0 },
+    { 96, offsetof(MenuNames, title_dim), 12, 1, 1, 1, -1, "title_dim", 0 },
     { 0, offsetof(ModeRecord, string_id), 1, 4, 5, 4, -1, "string_id", 0 },
     { 4, offsetof(ModeRecord, handle), 1, 4, 4, 4, -1, "handle", 0 },
     { 8, offsetof(ModeRecord, highlight), 1, 4, 8, 4, -1, "highlight", 0 },
@@ -61539,7 +61539,7 @@ const NatStruct nat_structs[] = {
     { "MenuRow", 60, sizeof(MenuRow), 27369, 7, 0, 60 },
     { "MenuConsts", 60, sizeof(MenuConsts), 27376, 15, 0, 60 },
     { "MenuFade", 20, sizeof(MenuFade), 27391, 5, 0, 20 },
-    { "MenuNames", 104, sizeof(MenuNames), 27396, 12, 0, 104 },
+    { "MenuNames", 108, sizeof(MenuNames), 27396, 12, 0, 108 },
     { "ModeRecord", 64, sizeof(ModeRecord), 27408, 7, 0, 60 },
     { "ModeConsts", 44, sizeof(ModeConsts), 27415, 11, 0, 44 },
     { "ModeNames", 56, sizeof(ModeNames), 27426, 6, 0, 56 },
@@ -62808,7 +62808,7 @@ const NatRoot nat_roots[] = {
     { "options", (void *)&options, 0x80146108u, 1, 41, sizeof(options_t), 164, 0, 0 },
     { "language_chosen", (void *)&language_chosen, 0x80146119u, 1, 1, 1, -1, 1, 1 },
     { "voice_req_free_list", (void *)&voice_req_free_list, 0x80146138u, 1, 16, sizeof(VoiceReqFreeList), 758, 0, 0 },
-    { "default_car", (void *)default_car, 0x80146150u, 4, 4, sizeof(default_car_t), 299, 0, 0 },
+    { "default_car", (void *)default_car, 0x80146150u, 4, 4, sizeof(ProfileRef), 582, 0, 0 },
     { "voice_req_active_list", (void *)&voice_req_active_list, 0x80146160u, 1, 16, sizeof(voice_req_active_list_t), 300, 0, 0 },
     { "snd_listener_free_list", (void *)&snd_listener_free_list, 0x80146170u, 1, 16, sizeof(snd_listener_free_list_t), 301, 0, 0 },
     { "padkind", (void *)padkind, 0x80146180u, 1, 1, 1, -1, 0, 1 },
@@ -63984,7 +63984,7 @@ const NatRoot nat_roots[] = {
     { "records_totals_row_tex_hi", (void *)records_totals_row_tex_hi, 0x803B8C60u, 16, 1, 1, -1, 1, 1 },
     { "records_totals_row_tex_lo", (void *)records_totals_row_tex_lo, 0x803B8C70u, 8, 1, 1, -1, 1, 1 },
     TEXT_ROOT(menu_row_strings, 803B8C78, 96),
-    { "menu_names", (void *)&menu_names, 0x803B8CD8u, 1, 104, sizeof(MenuNames), 698, 0, 0 },
+    { "menu_names", (void *)&menu_names, 0x803B8CD8u, 1, 108, sizeof(MenuNames), 698, 0, 0 },
     { "after_title_blits_chars", (void *)after_title_blits_chars, 0x803B8D44u, 30, 1, 1, -1, 1, 1 },
     { "after_title_text", (void *)after_title_text, 0x803B8D64u, 48, 1, 1, -1, 1, 1 },
     RAW(1508258,803B8D94,1168),

@@ -582,8 +582,9 @@ for sel in (0, 1):
 case('fe_menu_update', 'menu_dl_main', pokes=upd() + [(0x803B6A48, 4, 0x01000000)], note='setup word high byte only')
 case('fe_menu_update', 'menu_dl_main', pokes=upd() + [(0x803B6A48, 4, 0x00000100)], note='setup word second byte only')
 # call-log cases: every leaf callee stubbed with its arguments logged (the
-# compare then covers the call sequence and arguments)
-UL = ['8008AE8C/3', '8008B0D8/3', '8008B32C/3', '800B5898/2fx', '800B24EC:7777/5', '8008D870/3', '80007C68/3', '800B5940/2fx', '800FD754/5']
+# compare then covers the call sequence and arguments). memcpy (0x80007C68) runs: its only calls fill the locals of the bar's and the marker's
+# previous position, which a stub would leave as whatever the ROM's frame cells hold
+UL = ['8008AE8C/3', '8008B0D8/3', '8008B32C/3', '800B5898/2fx', '800B24EC:7777/5', '8008D870/3', '800B5940/2fx', '800FD754/5']
 for note, kw in [('defaults', {}), ('sel 3 rows all, x0', dict(sel=3, rows=(1,) * 10, held=0x100, a1=1, hl=[0.2, 2.0, 1.6, 0.5, 3.0, 0, 0, 1, 2, 3])),
                  ('row 0 off, snap', dict(sel=1, snap=1, rows=(0, 1, 0, 1, 1, 1, 0, 0, 0, 0))),
                  ('equal highlights, dt 0', dict(sel=2, dt=0.0, hl=[1.5707963705062866] * 10))]:
@@ -690,10 +691,17 @@ def plst(a361c=0, ccefc=1):
             '800D91A0', '80394834', '803949CC', '800B5570/1', '800C84C0/2', '800FD7E8/2', '800F2A28',
             '800A361C:%X/1' % a361c, '800B5FC4/1', '800B55FC/1', '800A3424/2', '800C7308/1', '800CCEFC:%X/1' % ccefc, '800B4DA4/1']
 PL = ['fr_1200', 'menu_dl_p1', 'fx:players']
-OBJ = [0x807F1000 + 0x80 * i for i in range(4)]      # fake car objects: obj -> node (+0x10) -> +8 -> rec (+0x30, byte id +0x10)
+OBJ = [0x807F1000 + 0x80 * i for i in range(4)]      # fake car objects: obj -> node (+0x10) -> +8 -> rec (+0x10, byte id +0x10)
+# The records of a profile node do not overlap, as in the game (handles 0x8013C128, slots 0x8013E5D8, note handles 0x80144C60, notes 0x80144DC0): the
+# node o (ProfileRef, 4 bytes), its slot at o + 0x10 (ProfileSlot, 48 bytes), and the note handle (PakNoteHandle) and its note record (PakNote,
+# 76 bytes) at NOTE(o) = o + 0x6000, the record 0x10 after the handle; the pad (port) is byte +0x10 of the record (PORT(o)).
+def NOTE(o): return o + 0x6000
+def PORT(o): return NOTE(o) + 0x20
+def note_chain(o, rid):
+    return [(NOTE(o), 4, NOTE(o) + 0x10), (PORT(o), 1, rid)]
 def objs(i, rid=3, has8=1):
     o = OBJ[i]
-    return [(o, 4, o + 0x10), (o + 0x10 + 8, 4, (o + 0x20) if has8 else 0), (o + 0x20, 4, o + 0x30), (o + 0x30 + 0x10, 1, rid)]
+    return [(o, 4, o + 0x10), (o + 0x10 + 8, 4, NOTE(o) if has8 else 0)] + note_chain(o, rid)
 def plpk(n=1, sub=(0, 0, 0, 0), e=1, state=0x20, setup=1, flags=(0, 0, 0, 0), cars=None, lock=(0, 0, 0, 0), req=0, link=0, lst=0, has8=1):
     pk = [(0x801174BC, 4, e), (0x801174B4, 4, state), (0x8014A108, 2, n), (0x803B5ED0, 1, setup), (0x803B5ED4, 4, req),
           (0x80157244, 1, link), (0x8012E6E0, 4, lst)]
@@ -731,7 +739,7 @@ def lst(nodes):
         if nd in OBJ:
             pk += [(nd, 4, nd + 0x10), (nd + 0x10, 4, nxt)]
         else:
-            lk = LST + 0x10 * k
+            lk = LST + 0x40 * k      # a bare slot record (48 bytes): the next node at +0
             pk += [(nd, 4, lk), (lk, 4, nxt)]
     return pk
 for n in (0, 1, 2, 4):
@@ -811,7 +819,7 @@ for p in (0, 1, 3):
             ('listed, row 11', OBJ, [OBJ[p]], 0, 11, 1), ('listed, empty +8 node', OBJ, [OBJ[p]], 4, 6, 0), ('listed, row 9 (cap 10)', OBJ, [OBJ[(p + 1) % 4], OBJ[(p + 2) % 4], OBJ[(p + 3) % 4], OBJ[p]], 0, 9, 1)]:
         pk = [x for x in plpk(n=4, sub=(sub,) * 4, cars=cars, has8=has8) if x[0] != 0x8012E6E0] + lst(nodes)
         pk += [(0x803BAD80 + 4 * i, 4, row) for i in range(4)] + [(0x8014A118 + 0x4C * i + 1, 1, 0x40 + i) for i in range(4)]
-        pk += [(OBJ[i] + 0x30 + 0x10, 1, 5) for i in range(4)]       # every object id 5: the same-id count
+        pk += [(PORT(OBJ[i]), 1, 5) for i in range(4)]       # every object id 5: the same-id count
         case('fe_pl_enter', 'fr_1200', [p, 0], pokes=pk, stubs=ENST, note='p %d k 0 %s' % (p, note))
     for k in (3, 4, 2, 6):
         case('fe_pl_enter', 'menu_dl_p1', [p, k], pokes=plpk(n=4, cars=OBJ), stubs=ENST, note='p %d k %d' % (p, k))
@@ -822,14 +830,14 @@ for p in (0, 1, 3):
 #  0x80394CBC the walk ending without reaching the listed object; rows 0x80394790 B[1] is never 0)
 X9 = [0x807F3000 + 0x80 * i for i in range(10)]
 def xobj(o, rid, nxt):
-    return [(o, 4, o + 0x10), (o + 0x10, 4, nxt), (o + 0x18, 4, o + 0x20), (o + 0x20, 4, o + 0x30), (o + 0x40, 1, rid)]
+    return [(o, 4, o + 0x10), (o + 0x10, 4, nxt), (o + 0x18, 4, NOTE(o))] + note_chain(o, rid)
 for p in (0, 2):
     base = [x for x in plpk(n=4, sub=(0,) * 4, cars=OBJ) if x[0] != 0x8012E6E0]
     case('fe_pl_enter', 'fr_1200', [p, 0], pokes=base + lst([OBJ[(p + 1) % 4], OBJ[(p + 2) % 4]]), stubs=ENST, note='p %d car not in the list' % p)
     case('fe_pl_enter', 'fr_1200', [p, 0], pokes=base + lst([]) + [(0x803BAD80 + 4 * p, 4, 11)], stubs=ENST, note='p %d not listed row 11' % p)
-    pk = base + lst([OBJ[(p + 1) % 4], OBJ[(p + 2) % 4], OBJ[p]]) + [(0x803BAD80 + 4 * p, 4, 5), (OBJ[(p + 1) % 4] + 0x40, 1, 7), (OBJ[p] + 0x40, 1, 9), (OBJ[(p + 2) % 4] + 0x40, 1, 9)]
+    pk = base + lst([OBJ[(p + 1) % 4], OBJ[(p + 2) % 4], OBJ[p]]) + [(0x803BAD80 + 4 * p, 4, 5), (PORT(OBJ[(p + 1) % 4]), 1, 7), (PORT(OBJ[p]), 1, 9), (PORT(OBJ[(p + 2) % 4]), 1, 9)]
     case('fe_pl_enter', 'fr_1200', [p, 0], pokes=pk, stubs=ENST, note='p %d ids differ' % p)
-    pk = base + [(0x8012E6E0, 4, X9[0])] + [(0x803BAD80 + 4 * p, 4, 4), (OBJ[p] + 0x40, 1, 5), (OBJ[p], 4, OBJ[p] + 0x10), (OBJ[p] + 0x10, 4, 0)]
+    pk = base + [(0x8012E6E0, 4, X9[0])] + [(0x803BAD80 + 4 * p, 4, 4), (PORT(OBJ[p]), 1, 5), (OBJ[p], 4, OBJ[p] + 0x10), (OBJ[p] + 0x10, 4, 0)]
     for i in range(9):
         pk += xobj(X9[i], 5, X9[i + 1] if i < 8 else OBJ[p])
     case('fe_pl_enter', 'fr_1200', [p, 0], pokes=pk, stubs=ENST, note='p %d nine earlier same-id objects (cap 10)' % p)
@@ -859,7 +867,7 @@ def clist(ids):
     for i, nd in enumerate(nodes):
         R = nd + 0x10
         pk += [(nd, 4, R), (R, 4, nodes[i + 1] if i + 1 < len(nodes) else 0), (R + 4, 4, nodes[i - 1] if i > 0 else 0),
-               (R + 8, 4, nd + 0x20), (nd + 0x20, 4, nd + 0x30), (nd + 0x40, 1, ids[i])]
+               (R + 8, 4, NOTE(nd))] + note_chain(nd, ids[i])
     return pk, nodes
 def chpk(p=0, n=2, row=0, sel=0, a=(1,) * 14, pad=0, chg=0, inp=0, ev=0, subs=(0, 0, 0, 0), cars=(0, 0, 0, 0), ids=(0, 1, 0, 2, 0)):
     pk, nodes = clist(ids)
@@ -961,7 +969,8 @@ def menpk(n=1, rows=None, sel=0, conf=0, e=1, state=0x40, ed=0, setup=1, link=0,
     pk = [(0x8014A108, 2, n), (MSEL_, 4, sel & 0xFFFFFFFF), (0x803B46A0, 4, conf), (0x801174BC, 4, e), (0x801174B4, 4, state),
           (0x8015694C, 4, ed), (0x803B4678, 1, setup), (0x80157244, 1, link), (0x803B4634, 4, active), (0x803B4638, 4, snap)]
     if rows is not None:
-        pk += [(0x803B4679 + n * 7 + j, 1, rows[j]) for j in range(7)]
+        # (n 0: the row before the table is mode_rows, two bytes no code writes (zero in every state: not poked) and the mode_screenobj word)
+        pk += [(0x803B4679 + n * 7 + j, 1, rows[j]) for j in range(7) if n != 0 or j not in (1, 2)]
     return pk
 MSEL_ = 0x803B469C
 def mcars(has8=1, hmix=0, snd=0x807F5300):

@@ -27,7 +27,7 @@ void pp_GetHighScoreName(s32 player);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_pak_note_scan(u32 a0, u32 a1);
 
-s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);   /* save/pak_ghost_save.c */
+s32 pak_ghost_save(s32 port, ProfileRef *profile, PakEntrySlot *slot, s32 discard);   /* save/pak_ghost_save.c */
 
 void pp_results_screen_step(void)
 {

@@ -86,7 +86,7 @@ static void list_insert(RankWeights *stats, s32 which, s32 base, f32 value, s32 
             stats->weight[base + rank] = value;
             if (which == 1) {
                 *holder_byte(base + rank) = (s8)player;
-                if (record->profile->object->note != NULL) {
+                if (record->profile->slot->note != NULL) {
                     NAT_AT(rank_ids, table).id[base + rank] = rank_id_owner(record->profile);
                 }
             }
@@ -156,7 +156,7 @@ void pp_race_stats_commit(void)
         if (record->profile == NULL) {
             record->profile = &NAT_AT(default_car, record->port);
         }
-        slot = record->profile->object;
+        slot = record->profile->slot;
         if (slot->next == NULL) {
             return;
         }

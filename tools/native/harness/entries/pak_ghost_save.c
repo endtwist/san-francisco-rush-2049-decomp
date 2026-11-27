@@ -8,7 +8,7 @@
 #include "../tools/native/harness/nat_thunk.h"
 #include "nat_buf.h"
 
-s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);
+s32 pak_ghost_save(s32 port, ProfileRef *profile, PakEntrySlot *slot, s32 discard);
 
 static PPRet dc_thunk_pak_ghost_save(const PPArg *a)
 {
@@ -18,7 +18,7 @@ static PPRet dc_thunk_pak_ghost_save(const PPArg *a)
 
     if (first_b)
         ghost_refs_b.first = (PakEntrySlot *)nat_obj_at(NAT_SID_PakEntrySlot, first_b);
-    r.i = (u32)pak_ghost_save((s32)a[0].v.i, (default_car_t *)nat_ptr(a[1].v.i), (PakEntrySlot *)nat_obj_at(NAT_SID_PakEntrySlot, a[2].v.i), (s32)a[3].v.i);
+    r.i = (u32)pak_ghost_save((s32)a[0].v.i, (ProfileRef *)nat_ptr(a[1].v.i), (PakEntrySlot *)nat_obj_at(NAT_SID_PakEntrySlot, a[2].v.i), (s32)a[3].v.i);
     return r;
 }
 const PPPortInfo dc_info_pak_ghost_save = { "pak_ghost_save", 0x800CC040u, "iiii", 'i', 32, dc_thunk_pak_ghost_save, 'g' };

@@ -205,7 +205,7 @@ void pp_playgame_state_change(void)
                     const PlayerRec *player = &NAT_AT(players, i);
 
                     if (player->profile != NULL) {
-                        pp_pak_file_active_set(player->profile->object->note, 0);
+                        pp_pak_file_active_set(player->profile->slot->note, 0);
                     }
                 }
             }

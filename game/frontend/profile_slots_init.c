@@ -31,10 +31,10 @@ void pp_profile_slots_init(void)
     for (i = 0; i < 4; i++) {
         ProfileSlot *slot = &profile_slots[i];
 
-        default_car[i].object = slot;
+        default_car[i].slot = slot;
         slot->next = &profile_data_refs[i];
         profile_data_refs[i].data = &profile_bodies[i];
-        pp_profile_init((ProfileRef *)(&default_car[i]));
+        pp_profile_init(&default_car[i]);
         nat_sprintf((char *)slot->name, (const char *)fmt_player_slot, i + 1);
         nat_strcpy((char *)&slot->next->data->head[13], (const char *)slot->name);
     }

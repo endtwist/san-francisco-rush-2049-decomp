@@ -314,7 +314,7 @@ static u16 profile_block_best_time(const ProfileBlock *block, s32 row)
 /* the profile block of player p: the handle word -> the profile slot -> its data handle -> the block */
 static ProfileBlock *player_profile_block(s32 p)
 {
-    return NAT_AT(players, p).profile->object->next->data;
+    return NAT_AT(players, p).profile->slot->next->data;
 }
 
 /* ---- race_load_ghosts ghost-race set-up (mode 2) ---------------------------------
@@ -358,7 +358,7 @@ void race_load_ghosts(void)
     if (humans > 0) {
         do {
             PlayerRec *player = &NAT_AT(players, player_index);
-            ProfileSlot *profile = player->profile->object;
+            ProfileSlot *profile = player->profile->slot;
             ProfileBlock *block = player_profile_block(player_index);
             GhostHeader *header;
             const u8 *setup;
@@ -429,7 +429,7 @@ void race_load_ghosts(void)
                 header->offset = samples != NULL ? samples->samples : NULL;
                 header->head = 0;
                 memset(player, 0, sizeof *player);
-                player->profile = (default_car_t *)&ghost_race_profile_refs[player_index];
+                player->profile = &ghost_race_profile_refs[player_index];
                 memset(ghost_race_profile_refs[player_index].slot, 0, sizeof *ghost_race_profile_refs[player_index].slot);
                 memcpy(ghost_race_profile_refs[player_index].slot->name, header->name, sizeof header->name);
                 player->car_slot = (u8)player_index;

@@ -63,7 +63,7 @@ static const u8 *strtab(u32 off) { return lang_table_string(lang_text.strs, off)
 /* the name inside the note object a player's handle names */
 static const u8 *player_name(s32 player)
 {
-    return NAT_AT(players, player).profile->object->name;
+    return NAT_AT(players, player).profile->slot->name;
 }
 
 /* the m:ss.mmm arguments of a finish time */

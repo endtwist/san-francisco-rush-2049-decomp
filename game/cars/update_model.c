@@ -71,7 +71,7 @@ static void player_level_set(Car *car, CarData *rec, PlayerRec *pl)
     }
     while (level < 36 && var_a0 >= pak_level_thresholds[level])
         level++;
-    ctrl = (s8)pl->profile->object->ctrl[10];   /* the player's profile slot: ctrl byte 10 */
+    ctrl = (s8)pl->profile->slot->ctrl[10];   /* the player's profile slot: ctrl byte 10 */
     if (ctrl == 0) {
         level = 0;
     } else if (ctrl == 1) {

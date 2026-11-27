@@ -89,7 +89,7 @@ void stunt_stats_add(void)
         if (record->profile == NULL) {
             record->profile = &NAT_AT(default_car, record->port);
         }
-        slot = record->profile->object;
+        slot = record->profile->slot;
         if (slot->next == NULL) {
             return;
         }
@@ -98,6 +98,6 @@ void stunt_stats_add(void)
         stat_add(&stats, &NAT_AT(stunt_scores, player), record);
         stat_store(&stats, bytes);
         stat_add(&NAT_AT(stunt_stats, selector), &NAT_AT(stunt_scores, player), record);
-        pp_profile_stats_commit((ProfileRef *)record->profile, (u8)track_index);   /* the handle is a default_car entry */
+        pp_profile_stats_commit(record->profile, (u8)track_index);   /* the handle is a default_car entry */
     }
 }

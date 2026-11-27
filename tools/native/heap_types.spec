@@ -1320,9 +1320,12 @@ struct ProfileRef 4
   slot 0 ptr ProfileSlot
 #   the four profiles of the game (game/frontend/profile_slots_init.c): the handles at 0x80146150 (default_car[i]: a ProfileRef, its word is the
 #   slot record), the slot records (48 bytes) at 0x801391F8, the data handles at 0x801392F0 and the bodies (2064 bytes) at 0x8013A028
-ptrfield default_car_t 0 ProfileSlot
-#   the profile handle of a player record (+72): the address of one of the four default_car entries (set on first use from the player's port)
-ptrfield PlayerRec 72 default_car_t
+#   (lane w6-oracle) default_car is an array of ProfileRef: the original's profile handle is one record type, whether a default_car entry or a node
+#   of the profile list (fe_players stores list nodes into the player's handle and compares them with the list's nodes by address)
+rootattr default_car | struct=ProfileRef ;;   /* the four profile handles of the game: ProfileRef cells, each holding its slot record */
+#   the profile handle of a player record (+72): one of the four default_car entries (set on first use from the player's port) or a node of the
+#   profile list (the SELECT PLAYERS screen)
+ptrfield PlayerRec 72 ProfileRef
 #   the listener node of a player record (+68, snd_listeners_init / snd_listeners_free / snd_listeners_update): the node snd_listener_add took from the free list as a
 #   pointer; no listener is the pointer-only value of -1 (game/audio/snd_listener.h)
 ptrfield PlayerRec 68 heap_800C84FC_320
@@ -3100,7 +3103,8 @@ struct MenuFade 20
   lit_below   16 f32
 root menu_fade 0x803B99C0 MenuFade 1 fixed
 #   the texture / format names of the main menu (frontend overlay rodata from 0x803B8CD8, each name runs to the next)
-struct MenuNames 104
+#   (lane w6-oracle) title_dim is "CURSOR_B": its end byte and the pad after it are bytes 104..107 (the next block starts at 0x803B8D44)
+struct MenuNames 108
   fmt_flat     0  u8[4]
   fmt_projected 4  u8[4]
   scenery_0    8  u8[16]
@@ -3112,7 +3116,7 @@ struct MenuNames 104
   count_lit    64 u8[16]
   count_dim    80 u8[8]
   title_lit    88 u8[8]
-  title_dim    96 u8[8]
+  title_dim    96 u8[12]
 root menu_names 0x803B8CD8 MenuNames 1 fixed
 #   the SELECT MODE screen (boot/boot_mode.c, frontend overlay data): 13 records of 64 bytes from 0x803B42F4 (seven modes, the selection bar at 7, the
 #   scenery text rows 8 to 12); a record is the string id (rows 0 to 6: the index into mode_names), the scene object handle, the eased highlight level and a

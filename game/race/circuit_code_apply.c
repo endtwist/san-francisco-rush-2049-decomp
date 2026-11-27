@@ -87,7 +87,7 @@ s32 pp_circuit_code_apply(const u8 *code)
     if (vsum != wsum * f[F_MULT]) {
         return 0;
     }
-    data = pb_data(NAT_AT(players, current_player).profile->object);
+    data = pb_data(NAT_AT(players, current_player).profile->slot);
     pp_race_record_begin((s32)f[F_INDEX]);
     *pb_at(data, 1786, 1) = 1;
     *pb_at(data, 1785, 1) = (u8)f[F_FLAG];

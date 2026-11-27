@@ -82,7 +82,7 @@ s32 pp_results_player_panel_anim(Blit *blt)
         } else {
             const RdlArg args[] = { { 'p', { .p = tmp } }, { 0, { 0 } } };
 
-            pp_text_ellipsize_to_width(tmp, rec->profile->object->name, 0x45);
+            pp_text_ellipsize_to_width(tmp, rec->profile->slot->name, 0x45);
             pp_text_sprintf(txt, lang_table_string(lang_text.strs, 0x94), args);
         }
         w = text_width_px(txt);
@@ -137,7 +137,7 @@ s32 pp_results_player_panel_anim(Blit *blt)
                 if (NAT_AT(paks, rec->port).rumble_pak == 0)
                     s = menu_string(0x20, 0);
                 else
-                    s = menu_string(0x22, (s8)rec->profile->object->ctrl[10]);
+                    s = menu_string(0x22, (s8)rec->profile->slot->ctrl[10]);
                 draw_text((s16)(rx + 0x14), ty, s);
             }
             drawn++;

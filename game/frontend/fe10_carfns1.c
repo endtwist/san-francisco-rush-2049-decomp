@@ -277,7 +277,7 @@ static PakEntrySlot *ghost_list_tail(void) { return ghost_refs_b.last; }
 void fe_car_ghosts(void)
 {
     PakEntrySlot *picked[PICKED_COUNT];
-    ProfileSlot *profile = players[0].profile->object;
+    ProfileSlot *profile = players[0].profile->slot;
     PakEntrySlot *best = NULL;
     PakEntrySlot *n;
     PakEntrySlot *next;

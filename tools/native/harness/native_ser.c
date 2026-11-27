@@ -584,6 +584,23 @@ static void *root_elem_at(s32 sid, u32 phys)
 /* a record of type `sid` embedded in an element of a root array at `phys` (the generated struct flattens it: MenuRow.xf is the members xf.m, xf.pos_x, ..):
  * the host bytes of the element's members, when every member of `sid` is a member of the element at the same N64 and native distance from the record's start
  * (a scene node's object pointer names the row's transform: the row's own bytes, no object of its own over them), or NULL */
+/* the member of struct s that holds target member tm at N64 offset `off` of the record, and the native offset of tm's first element there: the member
+ * itself (same offset, kind, width and count), or a run of elements of a scalar array member (a record's position as f32[3] holds an Xform's pos_x,
+ * pos_y, pos_z); NULL: none */
+static const NatMember *embedded_member(const NatStruct *s, u32 off, const NatMember *tm, u32 *at)
+{
+    for (u32 j = 0; j < s->nmem; j++) {
+        const NatMember *sm = &nat_members[s->first + j];
+        if (sm->kind != tm->kind || sm->width != tm->width) continue;
+        if (sm->n64_off == off && sm->count == tm->count) { *at = sm->native_off; return sm; }
+        if (sm->kind < NAT_PTR && sm->es == sm->width && (tm->count == 1 || tm->es == tm->width) && off >= sm->n64_off &&
+            (off - sm->n64_off) % sm->width == 0 && (off - sm->n64_off) / sm->width + tm->count <= sm->count) {
+            *at = sm->native_off + (off - sm->n64_off);   /* a scalar array: native elements of the N64 width, packed */
+            return sm;
+        }
+    }
+    return NULL;
+}
 static void *root_embedded_at(s32 sid, u32 phys)
 {
     const NatStruct *t = &nat_structs[sid];
@@ -604,12 +621,11 @@ static void *root_embedded_at(s32 sid, u32 phys)
         s64 shift = -1;
         u32 k;
         for (k = 0; k < t->nmem; k++, tm++) {
-            const NatMember *sm = NULL;
-            for (u32 j = 0; j < s->nmem; j++)
-                if (nat_members[s->first + j].n64_off == off + tm->n64_off) { sm = &nat_members[s->first + j]; break; }
-            if (!sm || sm->kind != tm->kind || sm->width != tm->width || sm->count != tm->count || sm->native_off < tm->native_off) break;
-            if (shift < 0) shift = (s64)(sm->native_off - tm->native_off);
-            else if ((s64)(sm->native_off - tm->native_off) != shift) break;
+            u32 at = 0;
+            const NatMember *sm = embedded_member(s, off + tm->n64_off, tm, &at);
+            if (!sm || at < tm->native_off) break;
+            if (shift < 0) shift = (s64)(at - tm->native_off);
+            else if ((s64)(at - tm->native_off) != shift) break;
         }
         if (k == t->nmem && shift >= 0) return (char *)r->ptr + (size_t)e * r->native_stride + (size_t)shift;
     }

@@ -22,7 +22,7 @@ void pp_pak_note_block_checksum_update(const ProfileRef *handle);
 void pp_circuit_code_pack(u8 *values, f32 time)
 {
     PlayerRec *player = &NAT_AT(players, current_player);
-    ProfileBlock *data = pb_data(player->profile->object);
+    ProfileBlock *data = pb_data(player->profile->slot);
     s32 count;
     s32 i;
     s32 j;
@@ -79,5 +79,5 @@ void pp_circuit_code_pack(u8 *values, f32 time)
             *level = (u8)(*level + 1);
         }
     }
-    pp_pak_note_block_checksum_update((const ProfileRef *)player->profile);   /* default_car_t and ProfileRef are the one record of the profile handle */
+    pp_pak_note_block_checksum_update(player->profile);
 }

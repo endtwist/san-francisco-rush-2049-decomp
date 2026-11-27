@@ -49,9 +49,9 @@ u32 track_coin_collected_of_player(s32 index, s32 bit)
 
         player = &players[nat_idx(index, 4)];
         if (player->profile == NULL) {
-            slot = default_car[nat_idx(player->port, 4)].object;
+            slot = default_car[nat_idx(player->port, 4)].slot;
         } else {
-            slot = player->profile->object;
+            slot = player->profile->slot;
             if (slot->next == NULL)
                 return 1;
         }
@@ -61,7 +61,7 @@ u32 track_coin_collected_of_player(s32 index, s32 bit)
         const ProfileSlot *slot;
 
         player = &players[nat_idx(index, 4)];
-        slot = player->profile == NULL ? default_car[nat_idx(player->port, 4)].object : player->profile->object;
+        slot = player->profile == NULL ? default_car[nat_idx(player->port, 4)].slot : player->profile->slot;
         return coins_at(slot, PROFILE_STUNT_BASE + (u32)(selector - 14) * PROFILE_STUNT_SIZE + PROFILE_STUNT_COINS) & mask;
     }
     return 1;

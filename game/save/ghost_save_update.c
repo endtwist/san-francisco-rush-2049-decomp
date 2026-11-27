@@ -16,7 +16,7 @@ void pp_results_screen_mode_set(s32 mode);
 void pp_ghost_record_match(s32 idx);
 
 void pp_ghost_save_update(void);
-s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);
+s32 pak_ghost_save(s32 port, ProfileRef *profile, PakEntrySlot *slot, s32 discard);
 
 /* saves the ghost to the selected slot */
 static s32 save_selected(s32 discard)

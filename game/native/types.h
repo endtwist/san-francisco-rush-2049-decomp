@@ -3842,9 +3842,9 @@ struct voice_req_free_list_t {
     u32 tail;
 };
 
-/* default_car_t: 8 bytes native, 4 bytes N64 */
+/* default_car_t: 4 bytes native, 4 bytes N64 */
 struct default_car_t {
-    ProfileSlot *object;
+    u32 object;
 };
 
 /* voice_req_active_list_t: 24 bytes native, 16 bytes N64 */
@@ -4054,7 +4054,7 @@ struct PlayerRec {
     u16 count;
     u8 active;
     ListenerNode *listener;
-    default_car_t *profile;
+    ProfileRef *profile;
 };
 
 /* Car: 2088 bytes native, 2056 bytes N64 */
@@ -8188,7 +8188,7 @@ struct MenuFade {
     f32 lit_below;
 };
 
-/* MenuNames: 104 bytes native, 104 bytes N64 */
+/* MenuNames: 108 bytes native, 108 bytes N64 */
 struct MenuNames {
     u8 fmt_flat[4];
     u8 fmt_projected[4];
@@ -8201,7 +8201,7 @@ struct MenuNames {
     u8 count_lit[16];
     u8 count_dim[8];
     u8 title_lit[8];
-    u8 title_dim[8];
+    u8 title_dim[12];
 };
 
 /* ModeRecord: 60 bytes native, 64 bytes N64 */
@@ -10344,7 +10344,7 @@ extern voice_req_t voice_req;
 extern options_t options;
 extern u8 language_chosen;
 extern VoiceReqFreeList voice_req_free_list;
-extern default_car_t default_car[4];
+extern ProfileRef default_car[4];   /* the four profile handles of the game: ProfileRef cells, each holding its slot record */
 extern voice_req_active_list_t voice_req_active_list;
 extern snd_listener_free_list_t snd_listener_free_list;
 extern s8 padkind[1];

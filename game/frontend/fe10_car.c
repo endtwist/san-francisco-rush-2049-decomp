@@ -136,7 +136,7 @@ static void confirmed_box(s32 p)
         width = (s16)text_w(lang_str(LANG_WAITING_ONE_ALL));
         height = (s16)(pp_text_line_height() << 1);
         if (waiting == 1) {
-            const u8 *name = NAT_AT(players, waiting_player).profile->object->name;
+            const u8 *name = NAT_AT(players, waiting_player).profile->slot->name;
 
             if (!((u32)text_w(name) < (u32)width))
                 width = (s16)text_w(name);
@@ -688,7 +688,7 @@ void fe_car_screen(void)
         fe_car_setup();
     fe_car_frame();
     for (p = 0; p < num_humans; p++) {
-        PakNoteHandle *note = NAT_AT(players, p).profile->object->note;
+        PakNoteHandle *note = NAT_AT(players, p).profile->slot->note;
 
         if (note == NULL)
             continue;

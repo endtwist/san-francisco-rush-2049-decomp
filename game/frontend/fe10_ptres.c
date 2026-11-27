@@ -8,7 +8,7 @@
  * ROM: 0x80102F30 (3560 bytes)  results_laptimes_draw
  *
  * Native: the player of a row is finish_order[row - 1].player, the laps a car has done lap_index[], its times game_car[].fintime / best_lap[] / lap_times[].t[], the
- * names the strings inside the note object a player's handle names (players[i].profile->object->name), the colours the table player_text_colors; the cell colour (4 bytes), the
+ * names the strings inside the note object a player's handle names (players[i].profile->slot->name), the colours the table player_text_colors; the cell colour (4 bytes), the
  * name and the number text are local arrays. The lap page picks its table by the game mode as results_menu_draw does (modes 0, 2, 3 and 5 the lap times, 4 the stunt table,
  * 6 the kills table, the others draw nothing). The stunt table is a function of fe10_ptend.
  */
@@ -52,7 +52,7 @@ static void cell_colour(u8 c[4], s32 tint, s32 team)
 /* the name a player's handle holds */
 static const u8 *player_name(s32 player)
 {
-    return NAT_AT(players, player).profile->object->name;
+    return NAT_AT(players, player).profile->slot->name;
 }
 
 void pp_results_standings_race_draw(void)

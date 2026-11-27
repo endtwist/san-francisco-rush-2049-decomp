@@ -40,7 +40,7 @@ void pp_controls_map_apply(s32 mode)
             if (player->profile != NULL)
                 pp_profile_ctrl_config_set((ProfileRef *)player->profile, (const u8 *)config);
             if (player->profile == NULL || mode)
-                pp_profile_ctrl_config_set((ProfileRef *)&default_car[NAT_IDX(port, 4)], (const u8 *)config);
+                pp_profile_ctrl_config_set(&default_car[NAT_IDX(port, 4)], (const u8 *)config);
         }
         for (i = 0; i < 10; i++)
             bindings[i] = ctrl_button_table[NAT_IDX(config[i], 26)].binding;

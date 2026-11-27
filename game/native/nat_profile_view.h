@@ -1,6 +1,6 @@
 /*
  * nat_profile_view.h -- the profile chain of profile_types.h (ProfileOwner, ProfileObject, ProfileResource, NlProfile) made from the typed model chain
- * default_car_t -> ProfileSlot -> ProfileData -> ProfileBlock, for the functions that take the profile as that chain (player_coin_count).
+ * ProfileRef -> ProfileSlot -> ProfileData -> ProfileBlock, for the functions that take the profile as that chain (player_coin_count).
  *
  * The profile block of the model is the note image from +0 to +0x810 (nat_profile_blk.h): its byte regions hold the profile's big-endian bytes, the
  * words the model keeps as u32 members (the checksums) are host-order, so the checksum words of the parsed NlProfile are not the image's. The readers of
@@ -26,9 +26,9 @@ typedef struct ProfileView {
 
 /* the chain of the player's profile handle `car` (a default_car entry): no slot gives an owner without object, a slot without data link an object
  * without resource, a link without block a resource without fields (the three levels the chain is read through) */
-static inline const ProfileOwner *nat_profile_view_of(ProfileView *v, const default_car_t *car)
+static inline const ProfileOwner *nat_profile_view_of(ProfileView *v, const ProfileRef *car)
 {
-    const ProfileSlot *slot = car->object;
+    const ProfileSlot *slot = car->slot;
 
     memset(v, 0, sizeof *v);
     if (slot == NULL)
@@ -88,9 +88,9 @@ static inline const ProfileOwner *profile_chain_of_slot(const ProfileSlot *slot)
 }
 
 /* the chain of the player's profile handle `handle` (a default_car entry) */
-static inline const ProfileOwner *nat_profile_owner_of(const default_car_t *handle)
+static inline const ProfileOwner *nat_profile_owner_of(const ProfileRef *handle)
 {
-    return profile_chain_of_slot(handle != NULL ? handle->object : NULL);
+    return profile_chain_of_slot(handle != NULL ? handle->slot : NULL);
 }
 
 /* the chain of a player's profile reference (players[i].profile: the slot it names), read-only */

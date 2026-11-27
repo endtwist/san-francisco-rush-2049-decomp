@@ -32,7 +32,7 @@ void pp_pak_note_image_free(PakNoteHandle *h);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 
 NAT_LIST_CHECK(GhostRefHeadB, first, last);
-s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);
+s32 pak_ghost_save(s32 port, ProfileRef *profile, PakEntrySlot *slot, s32 discard);
 
 #define NOTE_NAME_BYTES 40
 
@@ -67,7 +67,7 @@ static void ghost_buffer_release(GhostHeader *ghost)
     pp_ghost_record_insert(header_bytes, ghost_stream(ghost));
 }
 
-s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard)
+s32 pak_ghost_save(s32 port, ProfileRef *profile, PakEntrySlot *slot, s32 discard)
 {
     GhostHeader *ghost = ghost_of(entry_of(slot));
     PakEntrySlot *link;
@@ -115,10 +115,10 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     }
     entry = entry_of(slot);
     size = pp_heap_block_size(entry->image);
-    if (profile == NULL || profile->object == NULL || profile->object->note == NULL || profile->object->note->note == NULL)
+    if (profile == NULL || profile->slot == NULL || profile->slot->note == NULL || profile->slot->note->note == NULL)
         pp_fault("pak_ghost_save: profile without a note", 0);
     memset(note_name, 0, sizeof note_name);
-    nat_sprintf(note_name, (const char *)ghost_note_format, (const char *)&profile->object->note->note->name[0], ghost->player + 1,
+    nat_sprintf(note_name, (const char *)ghost_note_format, (const char *)&profile->slot->note->note->name[0], ghost->player + 1,
                 ghost->mode != 0 ? (const char *)ghost_note_suffix_mode_set : (const char *)ghost_note_suffix_mode_clear);
     note_handle = pak_note_open(port, (const u8 *)note_name, ghost_note_ext, (u32)size, 0x3544u, 0x4E525545u);
     if (note_handle == NULL)

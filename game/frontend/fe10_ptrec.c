@@ -702,7 +702,7 @@ void fe_rec_records_input(void)
                         s32 i;
 
                         for (i = 0; i != 4; i++)
-                            pp_profile_progress_erase((ProfileRef *)(&default_car[i]));
+                            pp_profile_progress_erase(&default_car[i]);
                         dlg_c = 1;
                     }
                 }
@@ -742,8 +742,8 @@ void fe_rec_records_input(void)
             ProfileRef *n;
 
             for (i = 0; i != 4; i++) {
-                stats_totals_accumulate((const ProfileRef *)(&default_car[i]));
-                pp_records_merge_player((const ProfileRef *)(&default_car[i]));
+                stats_totals_accumulate(&default_car[i]);
+                pp_records_merge_player(&default_car[i]);
             }
             for (n = note_first(); n != NULL; n = n->slot->link) {
                 if (n->slot->next != NULL) {           /* the profile's data is loaded */

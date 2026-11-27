@@ -56,7 +56,7 @@ void pp_init_state_begin(const ProfileOwner *owner)
         for (i = 0; i < num_humans; i++) {
             if (NAT_AT(players, i).profile != 0) {
                 for (setting = 0; setting < 21; setting++) {
-                    pp_profile_option_set((ProfileRef *)NAT_AT(players, i).profile, (u8)setting, option_byte(setting));   /* default_car_t and ProfileRef are the same one-word handle */
+                    pp_profile_option_set(NAT_AT(players, i).profile, (u8)setting, option_byte(setting));
                 }
             }
         }

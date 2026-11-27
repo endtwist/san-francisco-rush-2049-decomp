@@ -9,7 +9,7 @@
  * ROM: 0x80102448 (1336 bytes)  results_stunts_table_draw
  * ROM: 0x80101904 (1152 bytes)  results_standings_battle_draw
  *
- * Native: the state is the model's own: the players' profile chain (players[i].profile->object->name), the stunt score records, the finish order of the cars (finish_order),
+ * Native: the state is the model's own: the players' profile chain (players[i].profile->slot->name), the stunt score records, the finish order of the cars (finish_order),
  * the results box rectangles, the name entry cursors and letters. The strings of the language tables are typed pointers (lang_table_string). The text and box callees are called directly; the
  * message box handle stays the id ui_box_create answers. The text is formatted by pp_text_sprintf, called directly with a typed argument list and the format as a C string (FMT_*); the
  * buffers are native local arrays. highscore_entry_anim is not a function of its own: its instructions are the tail of highscore_name_entry_draw, the letter grid and
@@ -114,7 +114,7 @@ void pause_msg_box_update(void)
         } else if (state == 6) {
             w = 0;
         } else {
-            RdlArg args[] = { RDL_S(NAT_AT(players, menu_player).profile->object->name), RDL_S(menu_str(0x70, 0)), RDL_END };
+            RdlArg args[] = { RDL_S(NAT_AT(players, menu_player).profile->slot->name), RDL_S(menu_str(0x70, 0)), RDL_END };
 
             pp_text_sprintf(buf, FMT_PAUSE_PLAYER, args);
             w = text_width_of(buf);
@@ -273,7 +273,7 @@ void results_stunts_table_draw(void)
                     s32 x = 0xA0 - cols * 60 / 2;
 
                     pp_text_color_set((s32)NAT_AT(player_text_colors, c - 1));
-                    cell = NAT_AT(players, c - 1).profile->object->name;
+                    cell = NAT_AT(players, c - 1).profile->slot->name;
                     pp_text_ellipsize_to_width(name_buf, cell, 0x3C);
                     text_at(x + c * 60 + 0x1E, ys + 7, name_buf);
                 } else {
@@ -373,7 +373,7 @@ void results_standings_battle_draw(void)
                 v = NAT_AT(finish_order, r - 1).player;
                 if (v < num_humans) {
                     pp_text_color_set((s32)NAT_AT(player_text_colors, NAT_AT(team_table, v)));
-                    cell = NAT_AT(players, v).profile->object->name;
+                    cell = NAT_AT(players, v).profile->slot->name;
                 } else {
                     cell = blank_name;
                     pp_text_color_set(4);

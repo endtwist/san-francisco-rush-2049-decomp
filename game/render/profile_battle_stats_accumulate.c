@@ -71,7 +71,7 @@ void pp_profile_battle_stats_accumulate(void)
         if (record->profile == NULL) {
             record->profile = &NAT_AT(default_car, record->port);
         }
-        slot = record->profile->object;
+        slot = record->profile->slot;
         if (slot->next == NULL) {
             return;
         }
@@ -80,6 +80,6 @@ void pp_profile_battle_stats_accumulate(void)
         stat_add(&stats, player);
         stat_store(&stats, bytes);
         stat_add(&NAT_AT(battle_stats, table), player);
-        pp_profile_stats_commit((ProfileRef *)record->profile, (u8)track_index);   /* default_car_t and ProfileRef are the same one-pointer record */
+        pp_profile_stats_commit(record->profile, (u8)track_index);
     }
 }

@@ -17,6 +17,9 @@ GCB=${GC_BUILD_DIR:-/tmp/boot-build6-game}
 OUT="$GCB/boot-test"; mkdir -p "$OUT"
 export DUMPS=${DUMPS:-$ROOT/dumps}
 CF="-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter -Wno-unused-function"
+# a fresh build dir is recorded as this tree's (tools/refactor/tree.sh gc_tree_claim) before the library lands in it, so the smoke's runner (tools/playable/run)
+# accepts the objects
+[ -f "$GCB/.gc_tree" ] || [ -d "$GCB/ported" ] || echo "$G" > "$GCB/.gc_tree"
 make -s -C "$G/runtime" lib GC_BUILD_DIR="$GCB" >/dev/null   # the production library: the native state the boot sources name
 # the shadow stacks and the native state of the image (the serializer and its live view) under the oracle and the two checks
 NAT_LINK="$G/runtime/pp_shadow.c $ROOT/tools/native/harness/nat_live_view.c $ROOT/tools/native/harness/native_ser.c"
