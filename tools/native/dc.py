@@ -478,8 +478,12 @@ class Build:
         fl = self.flags + ['-I', os.path.dirname(src)] + list(extra)
         cc_src = src
         if self.wrap_flags and src in self.wrap_srcs:       # the callees of the function under test are renamed to their trampolines
-            fl += self.wrap_flags
-            base += '.w' + hashlib.sha1(' '.join(self.wrap_flags).encode()).hexdigest()[:8]
+            own_ = self.same_tu.get(src) or {}
+            # a callee this source defines itself is renamed by the copy (same_tu_source), not by the command line: the macro would also rename its
+            # declaration in a header (nat_lib.h's nat_guMtxIdentF for nat_gu.c) into a second, conflicting declaration of the trampoline
+            wf_ = [f_ for f_ in self.wrap_flags if not any(f_.startswith('-D%s(' % sy) or f_.startswith('-D%s=' % sy) for sy in own_)]
+            fl += wf_
+            base += '.w' + hashlib.sha1(' '.join(wf_).encode()).hexdigest()[:8]
         if self.same_tu.get(src) and src in self.wrap_srcs:     # callees defined in this source: compiled from a copy whose calls of them go through their trampolines
             cc_src = self.same_tu_source(src, self.same_tu[src])
             base += '.s' + os.path.basename(cc_src)[len('dc_same_'):-2]
