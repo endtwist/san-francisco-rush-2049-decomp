@@ -31,6 +31,10 @@ import argparse, os, re, subprocess, shutil, sys, tempfile
 SCALAR = {'u32': ('i', 0), 's32': ('i', 1), 'int': ('i', 1), 'u16': ('i', 0), 's16': ('i', 1), 'u8': ('i', 0), 's8': ('i', 1),
           'unsigned': ('i', 0), 'f32': ('f', 0), 'f64': ('d', 0)}
 RETK = {'void': 'v', 'f32': 'f', 'f64': 'd'}
+# private copies whose parameters are a subset of the registry entry's: (address, copy parameter count) -> for each argument of the entry, the copy's
+# parameter it is (None: an argument the function never reads, recorded as 0). playgame_state_change's game_load_overlay(dst, dst_end, clear_start,
+# clear_end, loaded, rom) is the entry's (dst, name, end, bss_end, rom_start, bss_start, loaded, rom) without the two unused words.
+ARGMAP = {(0x800A11E4, 6): [0, None, 1, 3, None, 2, 4, 5]}
 
 REGISTRY_ADD = r'''
 /* tools/native/recorder/direct_calls.py: a call the reference makes as a plain C call (a private copy of a helper, a port calling another by its
@@ -137,7 +141,8 @@ def transform(text, cname, name, addr, origin, log, regsig=None):
             log.append('skip %s 0x%08X: %s %s(%s)' % (name, addr, ' '.join(toks), name, m.group(1)))
             pos = m.end(); continue
         rt = rtype[0]
-        if regsig is not None and ''.join(SCALAR[t][0] for t, _ in ps) != regsig:
+        amap = ARGMAP.get((addr, len(ps)))
+        if regsig is not None and amap is None and ''.join(SCALAR[t][0] for t, _ in ps) != regsig:
             # a private copy with parameters of its own (playgame_state_change's game_load_overlay takes 6 of the registry entry's 8): its calls
             # are not calls of the registry signature the harness replays
             log.append('skip %s 0x%08X: parameters %s, registry signature %s' % (name, addr, ''.join(SCALAR[t][0] for t, _ in ps), regsig))
@@ -145,11 +150,13 @@ def transform(text, cname, name, addr, origin, log, regsig=None):
         end = body_end(text, m.end() - 1)
         st = ' '.join(storage + [rt])
         plist = ', '.join('%s %s' % x for x in ps) or 'void'
-        sig = ''.join(SCALAR[t][0] for t, _ in ps)
+        sig = ''.join(SCALAR[t][0] for t, _ in ps) if amap is None else regsig
         rk = RETK.get(rt, 'i')
         fill = ''.join("    cr_a[%d].k = '%s'; cr_a[%d].v.%s = %s;\n" % (
             k, SCALAR[t][0], k, {'i': 'i', 'f': 'f', 'd': 'd'}[SCALAR[t][0]],
             ('(u32)(s32)%s' if SCALAR[t][1] else '(u32)%s') % v if SCALAR[t][0] == 'i' else v) for k, (t, v) in enumerate(ps))
+        if amap is not None:          # the entry's argument list, from the copy's parameters
+            fill = ''.join("    cr_a[%d].k = 'i'; cr_a[%d].v.i = %s;\n" % (k, k, '0' if j is None else '(u32)%s' % ps[j][1]) for k, j in enumerate(amap))
         call = '%s__cr(%s)' % (cname, ', '.join(v for _, v in ps))
         if rt == 'void':
             run, setr, ret = '    %s;\n' % call, '', ''
@@ -161,7 +168,7 @@ def transform(text, cname, name, addr, origin, log, regsig=None):
                 '    static const PPCrDirectInfo cr_info = { "%s", 0x%08Xu, "%s", \'%s\', 0, 0, \'%s\' };\n'
                 '    PPArg cr_a[%d];\n    PPRet cr_r;\n%s    int cr_h = pp_cr_direct_enter(&cr_info, cr_a, %d);\n%s'
                 '    memset(&cr_r, 0, sizeof cr_r);\n%s    pp_cr_direct_leave(cr_h, &cr_r);\n%s}\n') % (
-            name, st, cname, plist, name, addr, sig, rk, origin, max(len(ps), 1), fill, len(ps), run, setr, ret)
+            name, st, cname, plist, name, addr, sig, rk, origin, max(len(ps) if amap is None else len(amap), 1), fill, len(ps) if amap is None else len(amap), run, setr, ret)
         # the record's port info has a type name of its own: tools/native/dc.py finds a function's registry entry by `PPPortInfo <sym> = { "name", 0xADDR`
         # in the reference tree, and the wrapper's info is no entry (its thunk is NULL)
         proto = ('typedef PPPortInfo PPCrDirectInfo;\nint pp_cr_direct_enter(const PPPortInfo *p, const PPArg *args, int nargs);\nvoid pp_cr_direct_leave(int pushed, const PPRet *r);\n'
