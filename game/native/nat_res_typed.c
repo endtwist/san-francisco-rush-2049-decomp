@@ -5,6 +5,9 @@
 #include <string.h>
 #include "native/nat_res_typed.h"
 #include "native/nat_res.h"
+#include "native/nat_bounds.h"
+#include "native/nat_buf.h"
+#include "native/nat_pak_image.h"
 
 #define TYPED_SLOTS 64      /* the resource slot table */
 #define TYPED_HOSTS 8
@@ -254,4 +257,125 @@ const u8 *nat_res_bytes_adopt(int slot, u32 base, const u8 *bytes, u32 size)
 const u8 *nat_res_bytes(int slot)
 {
     return slot >= 0 && slot < TYPED_SLOTS ? typed[slot].bytes : NULL;
+}
+
+/* ---- the image of a Controller Pak note (nat_pak_image.h)
+ *
+ * The bytes of the image are the heap's: a record made over the payload holds its members, the rest of the payload is the memory's bytes. A range of the
+ * image is read and written through that state at the payload's position (image_position: the one place the position is used). The dirty bitmap is a run
+ * of bytes the save code writes in place: in the running game the memory's own bytes, in a test state a byte run of its own at the bitmap's position. */
+#define BITMAP_RUNS 16      /* notes with a loaded image at one time: four ports of four files */
+
+typedef struct BitmapRun {
+    u32 at;                 /* the position of the bitmap in the heap (0: a free entry) */
+    u32 bytes;
+    u8 *bits;
+} BitmapRun;
+
+static BitmapRun bitmap_runs[BITMAP_RUNS];
+static int bitmap_hook_added;
+
+/* the heap releases [addr, addr + size): the bitmaps in it go with the payload */
+static void bitmap_runs_forget(u32 addr, u32 size)
+{
+    int i;
+
+    for (i = 0; i < BITMAP_RUNS; i++) {
+        BitmapRun *r = &bitmap_runs[i];
+
+        if (r->at != 0 && r->at >= addr && r->at - addr < size) {
+            nat_foreign_remove(r->bits);
+            free(r->bits);
+            memset(r, 0, sizeof *r);
+        }
+    }
+}
+
+static u32 image_position(const PakNote *note)
+{
+    if (note->image_handle == NULL || note->image_handle->payload == NULL) {
+        pp_fault("pak note image: the note has no image", note->file);
+    }
+    return nat_map_n64(note->image_handle->payload);
+}
+
+u8 *pak_note_dirty_bitmap(PakNote *note)
+{
+    u32 at = image_position(note) + note->length;
+    u32 bytes = NAT_AT(NAT_AT(paks, note->port).file_bitmap, note->file);
+    u8 *bits;
+    int i;
+    int free_run = -1;
+
+    if (nat_is_attached() && (bits = nat_residue(at, bytes)) != NULL) {
+        return bits;
+    }
+    for (i = 0; i < BITMAP_RUNS; i++) {
+        if (bitmap_runs[i].at == at && bitmap_runs[i].bytes == bytes && nat_foreign_host(at) == bitmap_runs[i].bits) {
+            return bitmap_runs[i].bits;
+        }
+    }
+    bitmap_runs_forget(at, 1);      /* a run of an earlier state or size at the same position */
+    for (i = 0; i < BITMAP_RUNS && free_run < 0; i++) {
+        if (bitmap_runs[i].at == 0) {
+            free_run = i;
+        }
+    }
+    if (free_run < 0) {
+        pp_fault("pak note image: too many dirty bitmaps", at);
+    }
+    bits = (u8 *)malloc(bytes ? bytes : 1);
+    {
+        NatWin w;
+
+        memcpy(bits, nat_win_open(&w, at, bytes), bytes);
+        nat_win_close(&w);
+    }
+    bitmap_runs[free_run].at = at;
+    bitmap_runs[free_run].bytes = bytes;
+    bitmap_runs[free_run].bits = bits;
+    nat_foreign_add(at, bytes, bits, bytes, 0, 0, "pak note dirty bitmap");
+    if (!bitmap_hook_added) {
+        nat_heap_free_hook_add(bitmap_runs_forget);
+        bitmap_hook_added = 1;
+    }
+    return bits;
+}
+
+void pak_note_image_get(PakNote *note, u32 off, u8 *dst, u32 len)
+{
+    NatWin w;
+
+    if (len != 0) {
+        memcpy(dst, nat_win_open(&w, image_position(note) + off, len), len);
+        nat_win_close(&w);
+    }
+}
+
+void pak_note_image_put(PakNote *note, u32 off, const u8 *src, u32 len)
+{
+    NatWin w;
+
+    if (len != 0) {
+        memcpy(nat_win_open(&w, image_position(note) + off, len), src, len);
+        nat_win_close(&w);
+    }
+}
+
+/* a member of the record over the payload (a ProfileBlock: its native offsets are the file's), else of a record of the note's bytes that the state knows
+ * at its position (the ghost block, a profile parsed from the image) */
+u32 pak_note_image_offset(PakNote *note, const void *member)
+{
+    const u8 *base = (const u8 *)note->image_handle->payload;
+    const u8 *m = (const u8 *)member;
+    u32 off;
+
+    if (base != NULL && m >= base && m < base + note->length) {
+        return (u32)(m - base);
+    }
+    off = nat_map_n64(member) - image_position(note);
+    if (off >= note->length) {
+        pp_fault("pak note image: member outside the note's file bytes", off);
+    }
+    return off;
 }
