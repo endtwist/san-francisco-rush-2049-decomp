@@ -38,7 +38,7 @@ static PPRet dc_thunk_trk_poly_test(const PPArg *a)
             s16 decoded[15 + 32];
             u32 base = nat_map_n64(g_verts);
 
-            nt_get(g_vidx + poly.off, stream, names * 3 + 16);
+            memcpy(stream, g_vidx + (u16)poly.off, names * 3 + 16);     /* g_vidx is the host pointer of the decoded index stream (road_tables_init) */
             memset(decoded, 0, sizeof decoded);
             trk_vidx_decode(stream, (s32)names, decoded);
             for (j = 0; j < (s32)names; j++) {
@@ -56,7 +56,7 @@ static PPRet dc_thunk_trk_poly_test(const PPArg *a)
             nat_ld_f32v(q_n64, q, 3);
         nat_ld_f32v(pt_n64, pt, 3);
         nat_ld_f32v(mat_n64, mat, 9);
-        bound = nat_ld_f32(bound_n64);
+        bound = nt_get_f32(bound_n64);
         nat_foreign_add(poly_n64, sizeof poly, &poly, sizeof poly, 0, 0, "poly");
         nat_foreign_add(pt_n64, sizeof pt, pt, sizeof pt, 0, 0, "pt");
         nat_foreign_add(mat_n64, sizeof mat, mat, sizeof mat, 0, 0, "mat");
@@ -67,7 +67,7 @@ static PPRet dc_thunk_trk_poly_test(const PPArg *a)
         nat_st_f32v(pt_n64, pt, 3);
         nat_st_f32v(mat_n64, mat, 9);
         nt_put_s16(idx_n64, out_idx);
-        nat_st_f32(bound_n64, bound);
+        nt_put_f32(bound_n64, bound);
         free(verts);
     }
     return r;

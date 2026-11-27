@@ -834,6 +834,41 @@ class Build:
                     todo_ += [os.path.join(os.path.dirname(f_), h_) for h_ in re.findall(r'#\s*include\s+"([^"]+\.h)"', t_)]
                 paren |= set(sy for sy in wrap if re.search(r'\(\s*%s\s*\)\s*\(' % re.escape(sy), txt_))
             self.wrap_flags = [('-D%s=dc_wrap_%s' if ad_ in ptr or sy in paren else '-D%s(...)=dc_wrap_%s(__VA_ARGS__)') % (sy, sy) for sy, ad_ in sorted(wrap.items())]
+            # a callee the source also names without calling it (its address: text_color_set's frame callback pp_text_pulse_update, fe10_carsetup's
+            # unlock tests passed to unlock_fix): the function-like rename turns its declaration into the trampoline's, which leaves the bare name
+            # undeclared. A pre-included header declares the real function again, its name in parentheses (no function-like macro touches it), so the
+            # address stays the function's own (the table or the callee gets the real pointer) and the calls still go through the trampoline
+            def _code(t):
+                return re.sub(r'/\*.*?\*/|//[^\n]*', ' ', t, flags=re.S)
+            addr_taken, protos = set(), []
+            for s_ in srcs:
+                try:
+                    st_ = _code(open(s_, errors='replace').read())
+                except OSError:
+                    continue
+                for sy in wrap:
+                    if sy in paren or wrap[sy] in ptr or sy in addr_taken:
+                        continue
+                    if re.search(r'(?<![\w.>])%s\b(?!\s*\()' % re.escape(sy), st_):
+                        pat_ = r'(?m)^[ \t]*(?:extern[ \t]+)?((?:const[ \t]+)?[A-Za-z_]\w*(?:[ \t]*\*)*)[ \t]+\**%s[ \t]*\(([^;{}()]*)\)[ \t]*;' % re.escape(sy)
+                        m_ = re.search(pat_, txt_ + '\n' + st_)
+                        if not m_:      # declared in a header the source includes by a tree path (frontend/text_native.h): the tree's headers
+                            for h_ in glob.glob(os.path.join(self.tree, '**', '*.h'), recursive=True):
+                                try:
+                                    ht_ = open(h_, errors='replace').read()
+                                except OSError:
+                                    continue
+                                if sy in ht_:
+                                    m_ = re.search(pat_, _code(ht_))
+                                    if m_:
+                                        break
+                        if m_:
+                            addr_taken.add(sy); protos.append('%s (%s)(%s);' % (m_.group(1), sy, m_.group(2)))
+            if protos:
+                hp_ = os.path.join(self.dir, 'dc_addr_taken_%s.h' % hashlib.sha1('\n'.join(protos).encode()).hexdigest()[:10])
+                if not os.path.exists(hp_):
+                    open(hp_, 'w').write('/* tools/native/dc.py: callees the source names without calling them, declared under their own names */\n#include "native/types.h"\n' + '\n'.join(protos) + '\n')
+                self.wrap_flags += ['-include', hp_]
             seen = set()
             for s_ in srcs:
                 seen |= obj_undefined(self.obj(s_))

@@ -25,7 +25,7 @@ static PPRet dc_thunk_pp_trk_poly_segment_test(const PPArg *args)
     PPRet r; memset(&r, 0, sizeof r);
     u32 ad_p1 = args[0].v.i, ad_p2 = args[1].v.i, ad_out = args[2].v.i, ad_poly = args[3].v.i, ad_idx = args[4].v.i;
     u32 ad_vc = args[6].v.i, ad_mat = args[7].v.i;
-    u32 vidx_base = g_vidx, verts_base = nat_map_n64(g_verts);
+    u32 verts_base = nat_map_n64(g_verts);
     f32 p1[3], p2[3], out[3], vc[3], mat[9], vc0[3];
     CollPoly poly;
     s16 out_idx;
@@ -52,7 +52,7 @@ static PPRet dc_thunk_pp_trk_poly_segment_test(const PPArg *args)
     out_idx = (s16)nt_get_s16(ad_idx);
     n = (u32)(poly.cnt & 15);
     stream = (u8 *)calloc((size_t)(u16)poly.off + 128u, 1);
-    nt_get(vidx_base + (u16)poly.off, stream + (u16)poly.off, 128);
+    memcpy(stream + (u16)poly.off, g_vidx + (u16)poly.off, 128);     /* g_vidx is the host pointer of the decoded index stream (road_tables_init) */
     memset(tmp, 0, sizeof tmp);
     trk_vidx_decode(stream + (u16)poly.off, (s32)n, tmp);
     for (i = 0; i < n && i < DC_IDX_MAX; i++)
