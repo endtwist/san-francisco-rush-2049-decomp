@@ -1016,7 +1016,7 @@ KEEP_STRUCT = {}     # `keepstruct BLOCK [SIZE]`: a placeholder block of one mem
 STRUCT_ATTRS = []    # `structattr` lines: a Struct holding the attributes and the @c / @assert / native lines for the struct of that final name
 MEMBER_EDITS = []    # `addmember STRUCT NAME OFF KIND [TARGET] | ... ;;TEXT` / `delmember STRUCT NAME`: members added to / removed from a final struct
 MEMBER_ATTRS = []    # `memberattr STRUCT MEMBER | key=value ;;TEXT`: the attributes of a member the spec does not make (applied to the final names)
-SPEC_TEXT_DIRECTIVES = ('addmember', 'delmember', 'cbgroup', 'cbtext', 'cbhtext', 'memberattr', 'rootattr', 'hinclude', 'cinclude', 'htypedef', 'cdoc', 'cdoc+', 'cdoc=', 'place', 'text', 'rgroup', 'bssclear', 'ctail')
+SPEC_TEXT_DIRECTIVES = ('mdtext', 'addmember', 'delmember', 'cbgroup', 'cbtext', 'cbhtext', 'memberattr', 'rootattr', 'hinclude', 'cinclude', 'htypedef', 'cdoc', 'cdoc+', 'cdoc=', 'place', 'text', 'rgroup', 'bssclear', 'ctail')
 FN_CC = {}          # the ;;comment of a fntype line
 FN_TYPES = {}       # `fntype` lines of the spec: name -> (return type, parameter list in parentheses)
 CALLBACKS = []      # `callback` lines of the spec: (fn type, ROM address, C name)
@@ -1028,7 +1028,7 @@ LATE_PTRF = []      # `ptrfield` lines whose record type is made by the placehol
 CNT_OVERRIDE = {}   # `count BLOCK N` lines of the spec: the real element count of an array block whose trace-based count is too small
 
 
-PRES = {'hinclude': [], 'cinclude': [], 'htypedef': [], 'cdoc': {}, 'place': {}, 'text': [], 'rgroup': [], 'bssclear': [], 'ctail': []}
+PRES = {'mdtext': [], 'hinclude': [], 'cinclude': [], 'htypedef': [], 'cdoc': {}, 'place': {}, 'text': [], 'rgroup': [], 'bssclear': [], 'ctail': []}
 
 
 def load_presentation():
@@ -1061,8 +1061,8 @@ def load_presentation():
         elif k == 'rootattr':
             old = ROOT_ATTRS.get(f[1], ({}, None))
             ROOT_ATTRS[f[1]] = (dict(old[0], **at), cc if cc is not None else old[1])
-        elif k in ('hinclude', 'cinclude', 'htypedef', 'ctail'):
-            PRES[k].append((l.split(None, 1)[1] if k != 'ctail' else (rest if cc is None else rest), cc))
+        elif k in ('hinclude', 'cinclude', 'htypedef', 'ctail', 'mdtext'):
+            PRES[k].append((l.split(None, 1)[1] if k not in ('ctail', 'mdtext') else (cc or ''), cc))
         elif k in ('cdoc', 'cdoc+', 'cdoc='):
             name, text = rest.split(' ', 1) if ' ' in rest else (rest, '')
             PRES['cdoc'].setdefault(name, []).append((k, text))
@@ -1201,6 +1201,7 @@ def struct_attrs(st, at, cc):
     st.native_fixed = int(at['native'], 0) if 'native' in at else None
     st.late = 'late' in at
     st.alias = at.get('alias')
+    st.span = int(at['span'], 0) if 'span' in at else None      # span=N: the N64 bytes its nat_structs row claims (a lane's value)
     st.alias_cc = cc
 
 
@@ -2515,7 +2516,8 @@ def emit_layout_c(M):
             L.extend(st.casserts)
         else:
             A('_Static_assert(sizeof(%s) == %d, "%s size");' % (st.name, st.native_size, st.name))
-            for m in st.members:
+            # in native order (a member placed by `at=` among the others, a native-only member of `| assert`)
+            for m in sorted(st.members + [x for x in st.native_extra if x.flag == 'assert'], key=lambda m: m.native_off):
                 A('_Static_assert(offsetof(%s, %s) == %d, "%s.%s");' % (st.name, m.name, m.native_off, st.name, m.name))
             for (nm, path, n64, noff, cnt, es, ct, w, tgs, lm) in flat_rows(st):
                 if path != nm or '.' in path:
@@ -2541,7 +2543,7 @@ def emit_layout_c(M):
     A('const NatStruct nat_structs[] = {')
     for st in M.structs:
         rows = flat_rows(st)
-        span = max((n64 + ((cnt - 1) * es + w if ct != 'bytes' else cnt) for (nm, path, n64, noff, cnt, es, ct, w, tgs, lm) in rows), default=0)
+        span = st.span if getattr(st, 'span', None) is not None else max((n64 + ((cnt - 1) * es + w if ct != 'bytes' else cnt) for (nm, path, n64, noff, cnt, es, ct, w, tgs, lm) in rows), default=0)
         A('    { "%s", %d, sizeof(%s), %d, %d, %d, %d },' % (st.name, st.n64_size, st.name, first[st.sid], len(rows), st.heap_size or 0, span))
     A('};')
     A('const unsigned nat_nstructs = %d;' % len(M.structs))
@@ -2852,6 +2854,8 @@ def emit_report(M):
     for s in M.structs:
         if s.views:
             L.append('- `%s`: %s' % (s.name, ', '.join('%s %s@0x%X%s' % (v[1], v[0], v[2], ('x%d' % v[4]) if v[4] > 1 else '') for v in s.views[:12]) + (' ...' if len(s.views) > 12 else '')))
+    for t, cc in PRES['mdtext']:      # `mdtext ;;TEXT`: lines of the report written by a lane (its notes)
+        L.append(t)
     return '\n'.join(L) + '\n'
 
 
@@ -3442,6 +3446,9 @@ def apply_root_attrs(M):
         M.live_roots.append(r)
     M.live_roots.sort(key=lambda r: (r.base, r.name))
     for r in M.live_roots:
+        if r.struct is not None and not r.array and not getattr(r, 'raw', False):
+            r.size = r.struct.n64_size        # a single record: the struct's N64 size (after the spec's member edits)
+    for r in M.live_roots:
         if getattr(r, 'raw', False):
             continue
         at = root_attrs(r)[0]
@@ -3529,7 +3536,7 @@ def apply_member_attrs(M):
         if st is None:
             raise SystemExit('heap_types.spec: structattr %s: no such struct' % sa.name)
         st.cbody, st.casserts, st.casserts_more = sa.cbody, sa.casserts, sa.casserts_more
-        st.alias, st.alias_cc, st.native_fixed = sa.alias, sa.alias_cc, sa.native_fixed
+        st.alias, st.alias_cc, st.native_fixed, st.span = sa.alias, sa.alias_cc, sa.native_fixed, sa.span
         if sa.native_extra:
             st.native_extra = sa.native_extra
             for m in st.native_extra:

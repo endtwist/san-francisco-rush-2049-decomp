@@ -85,7 +85,7 @@ struct SndCmdSlot 24
   id    0 s16
   kind  2 u8
   used  3 s8
-  value 4 ptr SndNode | ctype=u32 | alt=SndNode * sound | flag=NAT_MEMBER_VALUE ;;   /* the payload word: a value, or the sound node of opcodes 3, 5, 6 (NAT_MEMBER_VALUE) */
+  value 4 ptr heap_800992AC_5440 | ctype=u32 | alt=SndNode * sound | flag=NAT_MEMBER_VALUE ;;   /* the payload word: a value, or the sound node of opcodes 3, 5, 6 (NAT_MEMBER_VALUE) */
   f8    8 f32
   f12  12 f32
   f16  16 f32
@@ -3753,9 +3753,9 @@ struct OSSched 644
   retrace_msg      0x000 u16
   prenmi_msg       0x020 u16
 #   (the interrupt and command queues +0x40 / +0x78 and the thread +0xB0 are the platform's: native-only, out of the table, M4-triage)
-  interrupt_queue  0x040 native:ptr ext:OSMesgQueue
-  command_queue    0x078 native:ptr ext:OSMesgQueue
-  thread           0x0B0 native:ptr ext:OSThread
+  interrupt_queue  0x040 native:ptr ext:OSMesgQueue | flag=assert
+  command_queue    0x078 native:ptr ext:OSMesgQueue | flag=assert
+  thread           0x0B0 native:ptr ext:OSThread | flag=assert
   client_list      0x260 ptr OSScClient
   audio_head       0x264 ptr OSScTask
   gfx_head         0x268 ptr OSScTask
@@ -5034,6 +5034,7 @@ extend gc_aud_sctask
   reply_msg       0x54 ptr | src=audio sched
 #   the frame callback table: 92 bytes (0x801551EC .. 0x80155247; the task record gc_aud_sctask follows at 0x80155238, which takes the bytes from there)
 keepstruct unk_801551EC 92
+structattr frame_callbacks_1_9_t | span=92
 #   pointer retypes, names and table columns of members the lanes changed in the generated files
 memberattr Car TIRERWR_0_y | src=prune_keep | w=1
 memberattr Car TIRERWR_1_x | src=prune_keep | w=1
@@ -5285,3 +5286,14 @@ memberattr NameEntrySource owner | ctype=NatIndexUnion | flag=NAT_MEMBER_INDEX ;
 memberattr SeqData option_word | padname=optional08
 rgroup byte_roots after pak_entries | roots=debug_spawn_entries,venue_static_lists,venue_colour_table,random_names_chars,hint_texts_chars,race_hud_blits_chars,tex_anim_row_names,tex_anim_row_names_2,tex_anim_row_names_3,track_name_strings_chars,stunt_hud_blits_chars,battle_hud_blits_chars,row_names_chars,records_row_names_chars,after_title_blits_chars ;;/* strings and byte tables of the data sections that pointer words of the sections name (byte roots, nat_data_section.c resolves a word into them) */
 text h after extern s16 language_id; ;;extern CarModelSlot car_model_slots[52];
+cinclude <string.h>
+#   native_layout.c: the overlays' bss clears (overlay loader) and the image-less display-list texture marker
+bssclear overlay_a_bss_clear 0x803B9A50 0x803BAE20 ;;/* overlay A (frontend): the bss of the overlay, [0x803B9A50, 0x803BAE20): every root and untyped run of the model inside it zeroed, as the overlay loader's bss clear does */
+bssclear overlay_b_bss_clear 0x80394F70 0x8039B440 ;;/* overlay B (race): the bss of the overlay, [0x80394F70, 0x8039B440): every root and untyped run of the model inside it zeroed, as the overlay loader's bss clear does */
+ctail
+ctail ;;/* TexItem.output of a display-list texture with no image command (nat.h TEX_OUTPUT_NO_IMAGE) */
+ctail ;;const u8 tex_output_no_image;
+#   native_model.md: the note of lane S2B-M on the raw runs that left the model
+mdtext
+mdtext ;;## Untyped runs no native code reads (lane S2B-M)
+mdtext ;;- 1965 of the 2577 raw runs (214937 bytes) left the model: no native function reads them on any path of the live memory view over 26 of the 27 sessions (tools/native/raw_unused.tsv: one row per area, the method and the evidence); gen_native.py makes no raw run over those ranges. Raw runs left: 612 (2705388 bytes of nat_raw_store), each with its measured native readers in tools/native/raw_readers.tsv.

@@ -2459,6 +2459,30 @@ _Static_assert(offsetof(battle_state_t, fog[17].b) == 54, "battle_state_t.fog[17
 _Static_assert(offsetof(battle_state_t, fog[18].r) == 55, "battle_state_t.fog[18].r");
 _Static_assert(offsetof(battle_state_t, fog[18].g) == 56, "battle_state_t.fog[18].g");
 _Static_assert(offsetof(battle_state_t, fog[18].b) == 57, "battle_state_t.fog[18].b");
+_Static_assert(offsetof(battle_state_t, fog[19].r) == 58, "battle_state_t.fog[19].r");
+_Static_assert(offsetof(battle_state_t, fog[19].g) == 59, "battle_state_t.fog[19].g");
+_Static_assert(offsetof(battle_state_t, fog[19].b) == 60, "battle_state_t.fog[19].b");
+_Static_assert(offsetof(battle_state_t, fog[20].r) == 61, "battle_state_t.fog[20].r");
+_Static_assert(offsetof(battle_state_t, fog[20].g) == 62, "battle_state_t.fog[20].g");
+_Static_assert(offsetof(battle_state_t, fog[20].b) == 63, "battle_state_t.fog[20].b");
+_Static_assert(offsetof(battle_state_t, fog[21].r) == 64, "battle_state_t.fog[21].r");
+_Static_assert(offsetof(battle_state_t, fog[21].g) == 65, "battle_state_t.fog[21].g");
+_Static_assert(offsetof(battle_state_t, fog[21].b) == 66, "battle_state_t.fog[21].b");
+_Static_assert(offsetof(battle_state_t, fog[22].r) == 67, "battle_state_t.fog[22].r");
+_Static_assert(offsetof(battle_state_t, fog[22].g) == 68, "battle_state_t.fog[22].g");
+_Static_assert(offsetof(battle_state_t, fog[22].b) == 69, "battle_state_t.fog[22].b");
+_Static_assert(offsetof(battle_state_t, fog[23].r) == 70, "battle_state_t.fog[23].r");
+_Static_assert(offsetof(battle_state_t, fog[23].g) == 71, "battle_state_t.fog[23].g");
+_Static_assert(offsetof(battle_state_t, fog[23].b) == 72, "battle_state_t.fog[23].b");
+_Static_assert(offsetof(battle_state_t, fog[24].r) == 73, "battle_state_t.fog[24].r");
+_Static_assert(offsetof(battle_state_t, fog[24].g) == 74, "battle_state_t.fog[24].g");
+_Static_assert(offsetof(battle_state_t, fog[24].b) == 75, "battle_state_t.fog[24].b");
+_Static_assert(offsetof(battle_state_t, fog[25].r) == 76, "battle_state_t.fog[25].r");
+_Static_assert(offsetof(battle_state_t, fog[25].g) == 77, "battle_state_t.fog[25].g");
+_Static_assert(offsetof(battle_state_t, fog[25].b) == 78, "battle_state_t.fog[25].b");
+_Static_assert(offsetof(battle_state_t, fog[26].r) == 79, "battle_state_t.fog[26].r");
+_Static_assert(offsetof(battle_state_t, fog[26].g) == 80, "battle_state_t.fog[26].g");
+_Static_assert(offsetof(battle_state_t, fog[26].b) == 81, "battle_state_t.fog[26].b");
 _Static_assert(sizeof(TextDefaults) == 12, "TextDefaults size");
 _Static_assert(offsetof(TextDefaults, menu_shadow_a) == 0, "TextDefaults.menu_shadow_a");
 _Static_assert(offsetof(TextDefaults, menu_shadow_b) == 4, "TextDefaults.menu_shadow_b");
@@ -64135,9 +64159,9 @@ const NatRoot nat_roots[] = {
 };
 const unsigned nat_nroots = 2531;
 const NatHeapType nat_heap_types[] = {
-    { 28, 668 },
-    { 128, 734 },
-    { 136, 783 },
+    { 28, 665 },
+    { 128, 731 },
+    { 136, 780 },
     { 160, 497 },
     { 192, 472 },
     { 320, 491 },
@@ -64152,11 +64176,11 @@ const NatHeapType nat_heap_types[] = {
     { 1920, 499 },
     { 2336, 496 },
     { 2816, 490 },
-    { 3328, 828 },
+    { 3328, 500 },
     { 4064, 503 },
     { 5440, 483 },
     { 5472, 479 },
-    { 5800, 656 },
+    { 5800, 653 },
     { 6144, 501 },
     { 6496, 504 },
     { 6880, 480 },
