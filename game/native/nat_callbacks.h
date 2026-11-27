@@ -18,5 +18,6 @@ s32 battle_scoreboard_hud_cb(Blit * a0);
 void car_light_tex_select_cb(CarSlot * a0, s16 a1);
 void rf_car_quad_cb(CarSlot * a0, s16 a1);
 void battle_player_hud_cb(CarSlot * a0, s16 a1);
+void anim_object_update_cb(EffectNode *task, s16 update);
 
 #endif
