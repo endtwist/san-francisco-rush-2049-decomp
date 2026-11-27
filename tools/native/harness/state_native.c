@@ -469,22 +469,17 @@ void dc_native_wait(u32 thread_n64, u32 queue_n64, u32 state_word)
 #define K_TIMER_LIST 0x8002C3F0u
 #define K_BASE_TIMER 0x80037C30u
 static int dc_vi_started0;
-static const void *dc_timer_next0, *dc_timer_prev0;
 static void vi_manager_prepare(void)
 {
     NatViView v;
-    const OSTimer *t = bl_timer_sentinel();
     nat_hw_vi_view(&v);
     dc_vi_started0 = v.started;
-    dc_timer_next0 = t->next;
-    dc_timer_prev0 = t->prev;
 }
 static void kput(u8 *rdram, u32 n64, u32 v);
 static void kput16(u8 *rdram, u32 n64, u16 v);
 static u32 vi_ptr(const void *p, const NatViView *v)
 {
     if (p == NULL) return 0;
-    if (p == (const void *)bl_timer_sentinel()) return K_BASE_TIMER;
     if (p == (const void *)v->queue) return 0x800366A0u;
     if (p == v->context[0]) return K_VI_CONTEXT;
     if (p == v->context[1]) return K_VI_CONTEXT + 0x30u;
@@ -495,10 +490,11 @@ static void vi_manager_export(u8 *rdram)
     NatViView v;
     const OSTimer *t = bl_timer_sentinel();
     nat_hw_vi_view(&v);
-    if (t->next != dc_timer_next0 || t->prev != dc_timer_prev0 || (v.started && !dc_vi_started0)) {     /* the timer services the manager starts (__osTimerServicesInit): the sentinel's links */
+    if (v.started && !dc_vi_started0 && t->next == t && t->prev == t) {     /* the timer services the manager starts (__osTimerServicesInit): the sentinel of the empty list
+                                                                             * (a timer a call sets, osContInit's power-on wait, is a local of the native code: the recording's words) */
         kput(rdram, K_TIMER_LIST, K_BASE_TIMER);
-        kput(rdram, K_BASE_TIMER + 0x00, vi_ptr(t->next, &v));
-        kput(rdram, K_BASE_TIMER + 0x04, vi_ptr(t->prev, &v));
+        kput(rdram, K_BASE_TIMER + 0x00, K_BASE_TIMER);
+        kput(rdram, K_BASE_TIMER + 0x04, K_BASE_TIMER);
     }
     if (!v.started || dc_vi_started0) return;
     kput(rdram, K_VI_MGR + 0x00, 1);
