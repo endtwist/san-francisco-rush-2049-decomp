@@ -4,7 +4,8 @@
  * For each of the four slots links the slot record (profile_slots) to its data reference (profile_data_refs) and the profile body (profile_bodies),
  * runs profile_init, names the slot with a numbered format string and sets the profile name. Then it initialises the two ghost list heads
  * (ghost_refs_a, ghost_refs_b), sets ghost_group_size by the expansion pak flag (1 or 3), allocates the ghost records (3 with the standard memory, 36
- * with the expansion pak) and their slot table (ghost_slots).
+ * with the expansion pak) and their slot table (ghost_slots): the table record holds the n pointers of its block (nat_obj_new_bytes), the rest of
+ * GhostSlotTable's 40 lies past the block, in the heap's next blocks.
  *
  * ROM: 0x800CDEEC (768 bytes)
  */
@@ -61,7 +62,7 @@ void pp_profile_slots_init(void)
     for (i = 0; i < n; i++)
         memset(rec[NAT_IDX(i, SLOT_TABLE_SIZE)], 0, sizeof *rec[0]);
     block = (u32)pp_heap_alloc(NULL, (s32)((u32)n * 4u));
-    table = (GhostSlotTable *)nat_obj_new(NAT_SID_GhostSlotTable, block);
+    table = (GhostSlotTable *)nat_obj_new_bytes(NAT_SID_GhostSlotTable, block, (u32)n * 4u);   /* n record pointers: the table is the bytes allocated (3 without the expansion pak), recs[n..] lie past it */
     ghost_slots.slot_table = table;
     pp_heap_block_use_count_adjust(table, 0);
     for (i = 0; i < n; i++)
