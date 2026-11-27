@@ -329,6 +329,9 @@ class Index(AddressIndex):
         elif files:
             ad = [f for f in files if f.endswith('_adapters.c')]
             plain = [f for f in files if not f.endswith('_adapters.c')]
+            # several files name the address in their `ROM:` lines: the one that holds its registry entry comes first (the reference's pak_dirty_mark
+            # 0x800A1DD4 is a C function of modes/pak.c, and the static entry e_dmark of frontend/fe10_ptpak.c is what the game registers and runs)
+            plain.sort(key=lambda f: 0 if info_def(f, addr) else 1)
             t.origin = 'h'
             t.src = plain[0] if plain else None
             if ad:

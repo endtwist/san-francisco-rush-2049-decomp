@@ -4477,7 +4477,7 @@ root particles 0x80395F00 Particle 50 fixed
 #   in the high byte, alpha in the low byte) and owner
 struct TrailSeg 28
   link   0 ptr TrailSeg
-  prim   8 s32
+  prim   8 ptr PolyRecord
   life   12 f32
   fade   16 f32
   color  20 u32

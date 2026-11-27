@@ -293,6 +293,7 @@ static void sess_autopilot(int p)
     else g_spad[p] = 0x0080u | ((u32)(st & 0xFF) << 16);
 }
 static void out(const char *fmt, ...);
+static void sess_reset(void);
 static void sess_step(u32 field)
 {
     if (g_wait_kind) {
@@ -332,6 +333,7 @@ static void sess_step(u32 field)
         else if (!strcmp(cmd, "phase")) out("PHASE %s field=%u name=%s state=0x%08X\n", g_name, field, a, pp_ld_u32(0x801174B4u));
         else if (!strcmp(cmd, "auto")) { int p = atoi(a) & 3; g_sauto[p] = atoi(b); g_sahead[p] = c[0] ? atoi(c) : 10; if (!g_sauto[p]) g_spad[p] = 0; }
         else if (!strcmp(cmd, "quit")) { g_squit = 1; return; }
+        else if (!strcmp(cmd, "reset")) { out("RESET %s field=%u state=0x%08X\n", g_name, field, pp_ld_u32(0x801174B4u)); sess_reset(); return; }
         else if (!strcmp(cmd, "pak") && g_pak_on) {
             int port = atoi(a) & 3, k = pak_kind_of(b);
             if (!strcmp(b, "blank")) {      /* an unformatted Controller Pak (every byte 0: no ID, no file system), as a pak the player never formatted */
@@ -508,6 +510,23 @@ static void on_sp(void *user, const struct OSScTask *task, u32 type)
 #if __has_include("runtime/pp_mem.h")
 #include "runtime/pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
 #endif
+/* `reset` of a session: the RESET button (the emulator sessions' m64cov `reset`, tools/coverage/sessions/resetbtn.txt): the pre-NMI event. The scheduler
+ * jams its pre-NMI message into every client queue, and frame_event_dispatch's type 4 runs snd_pre_nmi and apply_display_mode, blanks the video, stops
+ * the rumble and parks the game thread for good, as the game does in the half second before the console's NMI restarts the CPU. That restart ends
+ * the session: a 3 s wall-clock alarm prints RESET-END and exits (the parked thread never hands the processor back). */
+static void on_reset_alarm(int sig)
+{
+    static const char m[] = "RESET-END\n";
+    (void)sig;
+    (void)!write(1, m, sizeof m - 1);
+    _exit(0);
+}
+static void sess_reset(void)
+{
+    signal(SIGALRM, on_reset_alarm);
+    alarm(3);
+    nat_post_event(OS_EVENT_PRENMI);
+}
 static void tap_put32(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
 static void tap_put16(u8 *p, u16 v) { p[0] = (u8)(v >> 8); p[1] = (u8)v; }
 static void tap_read(u32 phys, u8 *dst, u32 n)   /* n bytes of the image at a physical address (any alignment) */

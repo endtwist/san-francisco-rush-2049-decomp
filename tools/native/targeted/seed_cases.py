@@ -25,6 +25,7 @@ their arguments and entry words are kept, the rest is made again by the referenc
 
 SPEC.py defines
     TEMPLATE = {'addr': 0x8008D870, 'sym': b'name', 'ret': 'v'|'i'|'f', 'sp': 0x8081A000}   (optional: taken from a recording if there is one)
+    TEMPLATES = {0x8008D870: {...}, ...}   (a spec of several functions, one --entry each: the template of the --fn address; before TEMPLATE)
     def seeds(D):  a list of dicts
         {'args': [int, ...],                       # integer arguments (floats: the IEEE bits with kind 'f' via ('f', bits))
          'words': {0x8012E608: 4, ...},            # N64 address (KSEG0 or physical) -> entry value of the word the call reads
@@ -342,13 +343,13 @@ def main():
     if not (a.cases and a.fn and a.spec):
         sys.exit('seed_cases: --cases, --fn and --spec (or --regen)')
     spec = load_spec(a.spec)
-    t = getattr(spec, 'TEMPLATE', None)
     addr = int(a.fn, 0) if a.fn.lower().startswith('0x') else None
     if addr is None:
         sys.path.insert(0, os.path.join(HERE, '..'))
         import dc
         idx = dc.Index(os.path.realpath(a.tree or a.ref_tree))
         addr = dc.resolve(idx, a.fn)[0].addr
+    t = getattr(spec, 'TEMPLATES', {}).get(addr) or getattr(spec, 'TEMPLATE', None)
     tpl = template_from(a.cases, addr)
     if tpl is None:
         if not t:

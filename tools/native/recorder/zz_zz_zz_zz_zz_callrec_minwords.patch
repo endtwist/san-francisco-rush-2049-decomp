@@ -1,0 +1,46 @@
+--- a/game/runtime/pp_registry.c	2026-11-27 12:00:00
++++ b/game/runtime/pp_registry.c	2026-11-27 12:00:00
+@@ -483,7 +483,11 @@
+ #define cr_depth (cr_me()->depth)
+ static int cr_init, cr_on; static const char *cr_dir; static u32 cr_max = 16, cr_maxw = 65536;
+ static u32 *cr_only; static int cr_nonly;
+-typedef struct { u32 addr, n, rec; } CRCount;
++typedef struct { u32 addr, n, rec, q; } CRCount;     /* q: the calls kept by PP_CALLREC_MINWORDS so far */
++/* PP_CALLREC_MINWORDS=N: every call of a selected function is a candidate, and a call is written only when it touched N words or more (the
++ * first three such calls, then at powers of two of their count, up to PP_CALLREC_MAX): a function whose calls are mostly idle (the smoke-trail
++ * pass over empty pools) gets the calls that do work, which the plain sampling of every call (k < 3 or a power of two) misses */
++static u32 cr_minw;
+ static CRCount *cr_cnt; static u32 cr_ccap = 1u << 13, cr_cused;
+ static long cr_tainted, cr_dropped, cr_written, cr_evrecs;
+ static void cr_summary(void)
+@@ -498,6 +502,7 @@
+     const char *e;
+     if ((e = getenv("PP_CALLREC_MAX"))) cr_max = (u32)strtoul(e, NULL, 10);
+     if ((e = getenv("PP_CALLREC_WORDS"))) cr_maxw = (u32)strtoul(e, NULL, 10);
++    if ((e = getenv("PP_CALLREC_MINWORDS"))) cr_minw = (u32)strtoul(e, NULL, 10);
+     if ((e = getenv("PP_CALLREC_FN")) && e[0]) {
+         char *c = strdup(e); char *sv = NULL;
+         for (char *t = strtok_r(c, ",", &sv); t; t = strtok_r(NULL, ",", &sv)) {
+@@ -518,6 +523,7 @@
+     if (!c->n) { c->addr = addr; if (++cr_cused * 2 > cr_ccap) { fprintf(stderr, "PP_CALLREC: count table full\n"); cr_on = 0; return 0; } }
+     u32 k = c->n++;
+     if (c->rec >= cr_max) return 0;
++    if (cr_minw) return 1;           /* counted in pp_cr_leave, when the call is kept */
+     if (k < 3 || (k & (k - 1)) == 0) { c->rec++; return 1; }
+     return 0;
+ }
+@@ -719,6 +725,14 @@
+             else { c->in[2 * c->nin] = w << 2; c->in[2 * c->nin + 1] = now; c->nin++; }   /* read, never changed: an input of the callee */
+         }
+     }
++    if (f->target && !f->tainted && cr_minw) {     /* PP_CALLREC_MINWORDS: keep the call only when it touched enough words, sampled by their count */
++        u32 i = (f->addr * 2654435761u) & (cr_ccap - 1);
++        while (cr_cnt[i].n && cr_cnt[i].addr != f->addr) i = (i + 1) & (cr_ccap - 1);
++        CRCount *c = &cr_cnt[i];
++        u32 q = f->nt >= cr_minw ? c->q++ : 0xFFFFFFFFu;
++        if (q != 0xFFFFFFFFu && c->rec < cr_max && (q < 3 || (q & (q - 1)) == 0)) c->rec++;
++        else f->target = 0;
++    }
+     if (f->target && !f->tainted) {
+         static u32 seq; char path[1024];
+         snprintf(path, sizeof path, "%s/%08X.dcc", cr_dir, f->addr);

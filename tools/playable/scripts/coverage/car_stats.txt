@@ -1,0 +1,36 @@
+# fields 3000
+# coverage session (lane w4-nocases): the car stat bars of the 1P car select. SINGLE RACE (one human, not GHOST RACE), TRACK 1: on the car
+# select screen the cursor moves from the car row (kind 0) to the colour and transmission rows (kinds 1, 2), where the stat bars show: the first
+# time the bars' title node is made (scene_node_create_for_views) and each bar is put under it (scene_node_reparent); back on the car row the
+# bars are hidden and taken off it (scene_node_reparent to -1). D-down (0004) moves the cursor down a row, D-up (0008) back. Then the default car,
+# a short race and quit.
+@include ../playthru/_to_mainmenu_nopak.inc
+phase frontend
+press 0 0080
+waitstate 20 2000
+wait 30
+press 0 0080
+waitstate 40 2000
+wait 30
+phase track_select
+press 0 0080
+waitstate 80 2000
+wait 30
+phase car_select
+press 0 0080
+waitstate 100 2000
+wait 60
+press 0 0004 4 40
+wait 40
+press 0 0004 4 40
+wait 40
+press 0 0008 4 40
+wait 40
+press 0 0008 4 40
+wait 60
+press 0 0080
+phase load
+waitstate 400000 3000
+phase race
+wait 120
+quit

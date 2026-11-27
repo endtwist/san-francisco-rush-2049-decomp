@@ -30872,13 +30872,13 @@ _Static_assert(offsetof(ParticlePool, size) == 8, "ParticlePool.size");
 _Static_assert(offsetof(ParticlePool, mem) == 16, "ParticlePool.mem");
 _Static_assert(offsetof(ParticlePool, active) == 24, "ParticlePool.active");
 _Static_assert(offsetof(ParticlePool, free) == 32, "ParticlePool.free");
-_Static_assert(sizeof(TrailSeg) == 32, "TrailSeg size");
+_Static_assert(sizeof(TrailSeg) == 40, "TrailSeg size");
 _Static_assert(offsetof(TrailSeg, link) == 0, "TrailSeg.link");
 _Static_assert(offsetof(TrailSeg, prim) == 8, "TrailSeg.prim");
-_Static_assert(offsetof(TrailSeg, life) == 12, "TrailSeg.life");
-_Static_assert(offsetof(TrailSeg, fade) == 16, "TrailSeg.fade");
-_Static_assert(offsetof(TrailSeg, color) == 20, "TrailSeg.color");
-_Static_assert(offsetof(TrailSeg, owner) == 24, "TrailSeg.owner");
+_Static_assert(offsetof(TrailSeg, life) == 16, "TrailSeg.life");
+_Static_assert(offsetof(TrailSeg, fade) == 20, "TrailSeg.fade");
+_Static_assert(offsetof(TrailSeg, color) == 24, "TrailSeg.color");
+_Static_assert(offsetof(TrailSeg, owner) == 32, "TrailSeg.owner");
 _Static_assert(sizeof(TrailPool) == 40, "TrailPool size");
 _Static_assert(offsetof(TrailPool, doubly) == 0, "TrailPool.doubly");
 _Static_assert(offsetof(TrailPool, count) == 4, "TrailPool.count");
@@ -59471,7 +59471,7 @@ const NatMember nat_members[] = {
     { 16, offsetof(ParticlePool, active), 1, 4, 10, 4, 768, "active", 0 },
     { 20, offsetof(ParticlePool, free), 1, 4, 10, 4, 768, "free", 0 },
     { 0, offsetof(TrailSeg, link), 1, 4, 10, 4, 770, "link", 0 },
-    { 8, offsetof(TrailSeg, prim), 1, 4, 4, 4, -1, "prim", 0 },
+    { 8, offsetof(TrailSeg, prim), 1, 4, 10, 4, 543, "prim", 0 },
     { 12, offsetof(TrailSeg, life), 1, 4, 8, 4, -1, "life", 0 },
     { 16, offsetof(TrailSeg, fade), 1, 4, 8, 4, -1, "fade", 0 },
     { 20, offsetof(TrailSeg, color), 1, 4, 5, 4, -1, "color", 0 },

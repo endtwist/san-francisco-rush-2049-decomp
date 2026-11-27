@@ -5,7 +5,7 @@
 
   REFTREE: an exported reference tree (<root>/game) with the recorder commits and the other recorder patches applied, not this one.
   ADDRS_FILE: lines `0xADDR [name]` (tools/native/recorder/direct_calls.addrs: the functions no session recorded through the registry);
-  the name is needed only for an address without a registry row (a hand port: race.c, fe10_*.c, battle/src's b_<ADDR>_<name>).
+  the name is needed only for an address without a registry row (a hand port: race.c, fe10_*.c, battle/src's b_<ADDR>_<name> or b_<ADDR>).
 
 The recorder (PP_CALLREC, game/runtime/pp_registry.c) records a call when it goes through the registry (pp_run_port). The reference also
 calls ported functions as C: a file keeps a private static copy of a helper (playgame_state_change.c has its own overlay_b_load, game_load_overlay,
@@ -50,8 +50,10 @@ int pp_cr_direct_enter(const PPPortInfo *p, const PPArg *args, int nargs)
     if (on < 0) { const char *e = getenv("PP_CALLREC_DIRECT"); on = e && *e == '1'; }
     if (!on) return -1;
     if (!cr_init) cr_setup();
-    if (!cr_on || (pp_cur_port && pp_cur_port->addr == p->addr) || !cr_select(p->addr)) return -1;
+    if (!cr_on || (pp_cur_port && pp_cur_port->addr == p->addr)) return -1;
     for (int k = 0; k < cr_nf; k++) if (cr_f[k].target) return -1;
+    /* cr_enter makes the selection (cr_select: PP_CALLREC_FN, the first three calls then powers of two) and counts the call once; a second cr_select
+     * here counted every call twice, so after the first one cr_enter only ever saw odd counts and recorded no other call of the function */
     return cr_enter(p->addr, p, args, nargs);
 #else
     (void)p; (void)args; (void)nargs;
@@ -218,7 +220,7 @@ def main():
             # a thread main never returns: its record would stay open for good and enclose every later call of its thread (pp_cr_direct_enter
             # records no call inside a recorded frame); thread mains get their cases from dc-park seeds (tools/native/README.md)
             log.append('thread main 0x%08X %s: not wrapped' % (addr, name)); continue
-        bx = re.compile(r'\bb_%08X_\w+' % addr)
+        bx = re.compile(r'\bb_%08X(?:_\w+)?\b' % addr)      # battle/src's b_<ADDR>_<name>, or b_<ADDR> alone (b_8038CB20, battle_smoke_trails)
         for f in files:
             t = changed.get(f) or open(f, errors='replace').read()
             cn = list(cnames) + sorted(set(bx.findall(t)) - {c + '__cr' for c in cnames})

@@ -30088,11 +30088,11 @@ member	ParticlePool	mem	0xC	16	4	1	4	be	ptr	Particle		heap_types.spec	20
 member	ParticlePool	active	0x10	24	4	1	4	be	ptr	Particle		heap_types.spec	20
 member	ParticlePool	free	0x14	32	4	1	4	be	ptr	Particle		heap_types.spec	20
 member	TrailSeg	link	0x0	0	4	1	4	be	ptr	TrailSeg		heap_types.spec	20
-member	TrailSeg	prim	0x8	8	4	1	4	be	s32			heap_types.spec	20
-member	TrailSeg	life	0xC	12	4	1	4	be	f32			heap_types.spec	20
-member	TrailSeg	fade	0x10	16	4	1	4	be	f32			heap_types.spec	20
-member	TrailSeg	color	0x14	20	4	1	4	be	u32			heap_types.spec	20
-member	TrailSeg	owner	0x18	24	4	1	4	be	ptr	Particle		heap_types.spec	20
+member	TrailSeg	prim	0x8	8	4	1	4	be	ptr	PolyRecord		heap_types.spec	20
+member	TrailSeg	life	0xC	16	4	1	4	be	f32			heap_types.spec	20
+member	TrailSeg	fade	0x10	20	4	1	4	be	f32			heap_types.spec	20
+member	TrailSeg	color	0x14	24	4	1	4	be	u32			heap_types.spec	20
+member	TrailSeg	owner	0x18	32	4	1	4	be	ptr	Particle		heap_types.spec	20
 member	TrailPool	doubly	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	TrailPool	count	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	TrailPool	size	0x8	8	4	1	4	be	s32			heap_types.spec	20
