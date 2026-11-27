@@ -23,7 +23,7 @@ import struct
 import sys
 
 DUMPS = sys.argv[1] if len(sys.argv) > 1 else '/private/tmp/native-run-model/dumps'
-POOL, GROUP_IDS = 0x801526D8, 0x8011F0A0
+POOL, GROUP_IDS, SONG_GROUPS = 0x801526D8, 0x8011F0A0, 0x8011F070
 CTXS, CTX_STRIDE, PROGRAMS = 0x80043EB8, 0xFF8, 3968
 
 
@@ -58,18 +58,41 @@ def static(img):
     pool = be32(img, POOL)
     print('groups 0x%08X pool 0x%08X' % (groups, pool))
     want = [be16(img, GROUP_IDS + 4 * k + 2) for k in range(4)]
-    print('pushed group ids', want)
+    songs = [be16(img, SONG_GROUPS + 4 * k + 2) for k in range(12)]
+    print('pushed group ids: audio_init %s, music_start (song k: u16 at 0x8011F070 + 4k + 2) %s' % (want, songs))
     g = groups
     ex = collections.Counter()
+    tot = collections.Counter()
     while be32(img, g) != 0xFFFFFFFF:
         gid, gtype = be16(img, g + 4), be16(img, g + 6)
-        offs = [be32(img, g + 8 + 4 * k) for k in range(6)]
-        if gid in want:
+        offs = [be32(img, g + 8 + 4 * k) for k in range(8)]
+        if True:
             lst = {n: ids(img, offs[k] + g + 8) for k, n in ((0, 'macros'), (2, 'curves'), (3, 'keymaps'), (4, 'layers'))}
-            print('group %d type %d: %s' % (gid, gtype, ', '.join('%s %d' % (n, len(v)) for n, v in lst.items())))
+            for n, v in lst.items():
+                tot[n] += len(v)
+            print('group %d type %d%s: %s' % (gid, gtype, ' (pushed)' if gid in want or gid in songs else '',
+                                             ', '.join('%s %d' % (n, len(v)) for n, v in lst.items())))
             for n in ('curves', 'keymaps', 'layers'):
                 if lst[n]:
                     print('   %s ids %s' % (n, lst[n]))
+            if gtype == 0:
+                # a song group (seqPlaySong.c): the two banks (group + 8 + offsets[5] / [6]) of 8-byte records {sound id u16, .., key [5]}
+                # ended by key 0xFF (seq_program_map_build.c); every program a note of the song starts is one of their ids (seqStartPlay.c,
+                # seq_program_change.c)
+                hi = collections.Counter()
+                for k in (5, 6):
+                    r = g + 8 + offs[k]
+                    n = 0
+                    while img[(r + 5) & 0x1FFFFFFF] != 0xFF and n < 256:
+                        h = be16(img, r)
+                        hi[h >> 14] += 1
+                        if h & 0xC000:
+                            ex['song bank id with keymap/layer bits'] += 1
+                            print('   bank record -> sound id 0x%04X (keymap/layer)' % h)
+                        r += 8
+                        n += 1
+                tot['song bank records'] += sum(hi.values())
+                print('   song banks: %d records, sound id kind (bits 15..14) %s' % (sum(hi.values()), dict(hi)))
             if gtype == 1:
                 t = offs[5] + g + 8
                 cnt = be16(img, t)
@@ -81,8 +104,10 @@ def static(img):
                     if h & 0xC000:
                         ex['fx high with keymap/layer bits'] += 1
                         print('   FX %d -> sound id 0x%04X (keymap/layer)' % (be16(img, pr), h))
+                tot['fx presets'] += cnt
                 print('   FX presets %d: sound id kind (bits 15..14) %s' % (cnt, dict(hi)))
         g += be32(img, g)
+    print('all groups: %s; ids with keymap / layer bits: %d' % (dict(tot), sum(ex.values())))
     for k, n in ((0, 'macros'), (1, 'curves'), (2, 'keymaps'), (3, 'layers')):
         c = chain(img, pool + be32(img, pool + 4 * k))
         print('pool table %d (%s): %d entries%s' % (k, n, len(c), (' ids %s' % [i for i, _ in c][:40]) if k else ''))
