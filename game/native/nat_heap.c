@@ -66,7 +66,6 @@ u8 *nat_heap_place(Heap *h, u32 pos)
 }
 u32 nat_heap_block_pos(const Block *b) { return b->pos; }
 Heap *nat_heap_of_block(const Block *b) { return b->heap; }
-void *nat_heap_stale_place(const void *p) { return (void *)p; }
 
 static void put32(u8 *d, u32 v) { d[0] = (u8)(v >> 24); d[1] = (u8)(v >> 16); d[2] = (u8)(v >> 8); d[3] = (u8)v; }
 static void put16(u8 *d, u16 v) { d[0] = (u8)(v >> 8); d[1] = (u8)v; }
@@ -334,6 +333,14 @@ u32 nat_heap_pos_of(const Heap *h, const void *p)
     Heap *at = place_of(p, &pos);
     if (at != h) pp_fault("nat_heap_pos_of: not a place of this heap", 0);
     return pos;
+}
+
+/* the arena byte a pointer into a payload names: a record over the payload ends with the block (record_drop frees its host), the bytes stay */
+void *nat_heap_stale_place(const void *p)
+{
+    u32 pos;
+    Heap *h = place_of(p, &pos);
+    return h != NULL ? h->arena + pos : (void *)p;
 }
 
 u32 heap_payload_origin(const void *p)
