@@ -5071,7 +5071,7 @@ struct StuntTrick {
 struct taskrec_t {
     u32 next;
     u32 flags;
-    u32 framebuffer;
+    u16 *framebuffer;
     u8 _pad_0x10[0x24];
     u32 data_size[5];
     u8 _pad_0x48[0x8];
@@ -8477,12 +8477,12 @@ struct InflateWindow {
 };
 
 
-/* OSScTask: 120 bytes native, 128 bytes N64, heap allocation of 128 bytes */
+/* OSScTask: 136 bytes native, 128 bytes N64, heap allocation of 128 bytes */
 struct OSScTask {
     OSScTask *next;
     u32 state;
     u32 flags;
-    u32 framebuffer;
+    u16 *framebuffer;
     u32 task_type;
     u32 task_flags;
     u32 ucode_boot;
@@ -8501,7 +8501,7 @@ struct OSScTask {
     u32 yield_data_size;
     OSMesgQueue *reply_queue;
     s16 *reply_msg;
-    u32 commands;
+    FrameDl *commands;
     s16 reply_kind;
     u16 *next_framebuffer;
 };

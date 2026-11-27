@@ -4220,11 +4220,11 @@ _Static_assert(sizeof(taskrec_t) == 104, "taskrec_t size");
 _Static_assert(offsetof(taskrec_t, next) == 0, "taskrec_t.next");
 _Static_assert(offsetof(taskrec_t, flags) == 4, "taskrec_t.flags");
 _Static_assert(offsetof(taskrec_t, framebuffer) == 8, "taskrec_t.framebuffer");
-_Static_assert(offsetof(taskrec_t, _pad_0x10) == 12, "taskrec_t._pad_0x10");
-_Static_assert(offsetof(taskrec_t, data_size) == 48, "taskrec_t.data_size");
-_Static_assert(offsetof(taskrec_t, _pad_0x48) == 68, "taskrec_t._pad_0x48");
-_Static_assert(offsetof(taskrec_t, msgq) == 76, "taskrec_t.msgq");
-_Static_assert(offsetof(taskrec_t, message) == 80, "taskrec_t.message");
+_Static_assert(offsetof(taskrec_t, _pad_0x10) == 16, "taskrec_t._pad_0x10");
+_Static_assert(offsetof(taskrec_t, data_size) == 52, "taskrec_t.data_size");
+_Static_assert(offsetof(taskrec_t, _pad_0x48) == 72, "taskrec_t._pad_0x48");
+_Static_assert(offsetof(taskrec_t, msgq) == 80, "taskrec_t.msgq");
+_Static_assert(offsetof(taskrec_t, message) == 84, "taskrec_t.message");
 _Static_assert(offsetof(taskrec_t, commands) == 88, "taskrec_t.commands");
 _Static_assert(offsetof(taskrec_t, next_framebuffer) == 96, "taskrec_t.next_framebuffer");
 _Static_assert(sizeof(PadState) == 16, "PadState size");
@@ -30327,32 +30327,32 @@ _Static_assert(offsetof(InflateWindow, bytes) == 8, "InflateWindow.bytes");
 _Static_assert(sizeof(OSScSize) == 8, "OSScSize size");
 _Static_assert(offsetof(OSScSize, high) == 0, "OSScSize.high");
 _Static_assert(offsetof(OSScSize, low) == 4, "OSScSize.low");
-_Static_assert(sizeof(OSScTask) == 120, "OSScTask size");
+_Static_assert(sizeof(OSScTask) == 136, "OSScTask size");
 _Static_assert(offsetof(OSScTask, next) == 0, "OSScTask.next");
 _Static_assert(offsetof(OSScTask, state) == 8, "OSScTask.state");
 _Static_assert(offsetof(OSScTask, flags) == 12, "OSScTask.flags");
 _Static_assert(offsetof(OSScTask, framebuffer) == 16, "OSScTask.framebuffer");
-_Static_assert(offsetof(OSScTask, task_type) == 20, "OSScTask.task_type");
-_Static_assert(offsetof(OSScTask, task_flags) == 24, "OSScTask.task_flags");
-_Static_assert(offsetof(OSScTask, ucode_boot) == 28, "OSScTask.ucode_boot");
-_Static_assert(offsetof(OSScTask, ucode_boot_size) == 32, "OSScTask.ucode_boot_size");
-_Static_assert(offsetof(OSScTask, ucode) == 36, "OSScTask.ucode");
-_Static_assert(offsetof(OSScTask, ucode_size) == 40, "OSScTask.ucode_size");
-_Static_assert(offsetof(OSScTask, ucode_data) == 44, "OSScTask.ucode_data");
-_Static_assert(offsetof(OSScTask, ucode_data_size) == 48, "OSScTask.ucode_data_size");
-_Static_assert(offsetof(OSScTask, dram_stack) == 52, "OSScTask.dram_stack");
-_Static_assert(offsetof(OSScTask, dram_stack_size) == 56, "OSScTask.dram_stack_size");
-_Static_assert(offsetof(OSScTask, rdp_buffer) == 60, "OSScTask.rdp_buffer");
-_Static_assert(offsetof(OSScTask, rdp_size) == 64, "OSScTask.rdp_size");
-_Static_assert(offsetof(OSScTask, data_ptr) == 72, "OSScTask.data_ptr");
-_Static_assert(offsetof(OSScTask, data_size) == 76, "OSScTask.data_size");
-_Static_assert(offsetof(OSScTask, yield_data_ptr) == 80, "OSScTask.yield_data_ptr");
-_Static_assert(offsetof(OSScTask, yield_data_size) == 84, "OSScTask.yield_data_size");
-_Static_assert(offsetof(OSScTask, reply_queue) == 88, "OSScTask.reply_queue");
-_Static_assert(offsetof(OSScTask, reply_msg) == 96, "OSScTask.reply_msg");
-_Static_assert(offsetof(OSScTask, commands) == 104, "OSScTask.commands");
-_Static_assert(offsetof(OSScTask, reply_kind) == 108, "OSScTask.reply_kind");
-_Static_assert(offsetof(OSScTask, next_framebuffer) == 112, "OSScTask.next_framebuffer");
+_Static_assert(offsetof(OSScTask, task_type) == 24, "OSScTask.task_type");
+_Static_assert(offsetof(OSScTask, task_flags) == 28, "OSScTask.task_flags");
+_Static_assert(offsetof(OSScTask, ucode_boot) == 32, "OSScTask.ucode_boot");
+_Static_assert(offsetof(OSScTask, ucode_boot_size) == 36, "OSScTask.ucode_boot_size");
+_Static_assert(offsetof(OSScTask, ucode) == 40, "OSScTask.ucode");
+_Static_assert(offsetof(OSScTask, ucode_size) == 44, "OSScTask.ucode_size");
+_Static_assert(offsetof(OSScTask, ucode_data) == 48, "OSScTask.ucode_data");
+_Static_assert(offsetof(OSScTask, ucode_data_size) == 52, "OSScTask.ucode_data_size");
+_Static_assert(offsetof(OSScTask, dram_stack) == 56, "OSScTask.dram_stack");
+_Static_assert(offsetof(OSScTask, dram_stack_size) == 60, "OSScTask.dram_stack_size");
+_Static_assert(offsetof(OSScTask, rdp_buffer) == 64, "OSScTask.rdp_buffer");
+_Static_assert(offsetof(OSScTask, rdp_size) == 72, "OSScTask.rdp_size");
+_Static_assert(offsetof(OSScTask, data_ptr) == 80, "OSScTask.data_ptr");
+_Static_assert(offsetof(OSScTask, data_size) == 84, "OSScTask.data_size");
+_Static_assert(offsetof(OSScTask, yield_data_ptr) == 88, "OSScTask.yield_data_ptr");
+_Static_assert(offsetof(OSScTask, yield_data_size) == 92, "OSScTask.yield_data_size");
+_Static_assert(offsetof(OSScTask, reply_queue) == 96, "OSScTask.reply_queue");
+_Static_assert(offsetof(OSScTask, reply_msg) == 104, "OSScTask.reply_msg");
+_Static_assert(offsetof(OSScTask, commands) == 112, "OSScTask.commands");
+_Static_assert(offsetof(OSScTask, reply_kind) == 120, "OSScTask.reply_kind");
+_Static_assert(offsetof(OSScTask, next_framebuffer) == 128, "OSScTask.next_framebuffer");
 _Static_assert(sizeof(OSScClient) == 16, "OSScClient size");
 _Static_assert(offsetof(OSScClient, next) == 0, "OSScClient.next");
 _Static_assert(offsetof(OSScClient, queue) == 8, "OSScClient.queue");
@@ -33247,7 +33247,7 @@ const NatMember nat_members[] = {
     { 120, offsetof(StuntTrick, data_ptr), 1, 4, 5, 4, -1, "data_ptr", 0 },
     { 0, offsetof(taskrec_t, next), 1, 4, 5, 4, -1, "next", 0 },
     { 8, offsetof(taskrec_t, flags), 1, 4, 5, 4, -1, "flags", 0 },
-    { 12, offsetof(taskrec_t, framebuffer), 1, 4, 5, 4, -1, "framebuffer", 0 },
+    { 12, offsetof(taskrec_t, framebuffer), 1, 4, 10, 4, -1, "framebuffer", 0 },
     { 16, offsetof(taskrec_t, _pad_0x10), 36, 1, 11, 1, -1, "_pad_0x10", 0 },
     { 52, offsetof(taskrec_t, data_size), 5, 4, 5, 4, -1, "data_size", 0 },
     { 72, offsetof(taskrec_t, _pad_0x48), 8, 1, 11, 1, -1, "_pad_0x48", 0 },
@@ -58974,7 +58974,7 @@ const NatMember nat_members[] = {
     { 0, offsetof(OSScTask, next), 1, 4, 10, 4, 731, "next", 0 },
     { 4, offsetof(OSScTask, state), 1, 4, 5, 4, -1, "state", 0 },
     { 8, offsetof(OSScTask, flags), 1, 4, 5, 4, -1, "flags", 0 },
-    { 12, offsetof(OSScTask, framebuffer), 1, 4, 5, 4, -1, "framebuffer", 0 },
+    { 12, offsetof(OSScTask, framebuffer), 1, 4, 10, 4, -1, "framebuffer", 0 },
     { 16, offsetof(OSScTask, task_type), 1, 4, 5, 4, -1, "task_type", 0 },
     { 20, offsetof(OSScTask, task_flags), 1, 4, 5, 4, -1, "task_flags", 0 },
     { 24, offsetof(OSScTask, ucode_boot), 1, 4, 5, 4, -1, "ucode_boot", 0 },
@@ -58993,7 +58993,7 @@ const NatMember nat_members[] = {
     { 76, offsetof(OSScTask, yield_data_size), 1, 4, 5, 4, -1, "yield_data_size", 0 },
     { 80, offsetof(OSScTask, reply_queue), 1, 4, 10, 4, -1, "reply_queue", 0 },
     { 84, offsetof(OSScTask, reply_msg), 1, 4, 10, 4, -1, "reply_msg", 0 },
-    { 88, offsetof(OSScTask, commands), 1, 4, 5, 4, -1, "commands", 0 },
+    { 88, offsetof(OSScTask, commands), 1, 4, 10, 4, -1, "commands", 0 },
     { 92, offsetof(OSScTask, reply_kind), 1, 2, 2, 2, -1, "reply_kind", 0 },
     { 124, offsetof(OSScTask, next_framebuffer), 1, 4, 10, 4, -1, "next_framebuffer", 0 },
     { 0, offsetof(OSScClient, next), 1, 4, 10, 4, 732, "next", 0 },
