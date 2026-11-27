@@ -631,10 +631,17 @@ static int heap_array_from(u32 phys, u32 stride, u32 *base, u32 *count)
     return *count >= 2u;
 }
 
+/* the Block record of a block header of a heap the state module built (state_native.c: the heap's own record, as nat_heap.c makes them), NULL: none */
+void *(*nat_ser_block_hook)(u32 n64);
+
 void *nat_ser_import_ptr_typed(u32 v, s32 target)
 {
     if (target >= 0 && v >= 0x80000000u && v < 0x80000000u + RDRAM_MAX && !(v & 3) && nat_ser_nobj < 200000) {
         u32 phys = PHYS(v);
+        if (target == NAT_SID_Block && nat_ser_block_hook != NULL) {   /* a header of a built heap: its Block record, never an object of the serializer */
+            void *b = nat_ser_block_hook(v);
+            if (b != NULL) return b;
+        }
         if (!nat_ser_snap && !nat_ser_attached) {   /* no image (the game's own run): a word into a heap arena names the view of the target type there, as the typed codec gives */
             const NatArena *a = arena_of_n64(phys);
             if (a != NULL) return nat_heap_view(target, a->bytes + (phys - PHYS(a->n64)), 0);

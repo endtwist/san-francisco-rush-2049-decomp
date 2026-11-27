@@ -751,6 +751,8 @@ static void kqueue_patch(u32 phys, u32 v)
     }
 }
 
+static int dc_in_heap_arena(u32 phys);    /* below: the heaps of the case */
+static void dc_heap_words_patched(void);
 void dc_native_patch(const u32 *phys, const u32 *val, int n)
 {
     int queue = 0;
@@ -769,6 +771,8 @@ void dc_native_patch(const u32 *phys, const u32 *val, int n)
     for (int i = 0; i < n; i++)
         if ((phys[i] & 0x1FFFFFFFu) < 0x800000u && npatched < PATCHED_MAX) patched[npatched++] = phys[i] & 0x1FFFFFFFu;
     nat_patch_words(phys, val, n);
+    for (int i = 0; i < n; i++)
+        if (dc_in_heap_arena(phys[i])) { dc_heap_words_patched(); break; }   /* a header word: the Block records of the places it names */
     slots = nat_peek_u32(SNDQ_SLOTS) & 0x1FFFFFFFu;
     for (int i = 0; i < n; i++)         /* a callee that posted to the sound command queue: the host queue follows the words */
         if ((phys[i] >= (SNDQ_BASE & 0x1FFFFFFFu) && phys[i] < (SNDQ_BASE & 0x1FFFFFFFu) + 24) || (phys[i] >= slots && phys[i] < slots + 128 * 4)) queue = 1;
@@ -978,6 +982,11 @@ static Block *dc_block_get(Heap *h, const u8 *img, u32 b)
 
     if (b == 0 || b < h->origin + DC_HEAP_HEADER_BYTES || b + DC_BLOCK_HEADER_BYTES > h->end || (b & 3u)) return NULL;
     if ((n = dc_block_at(h, b)) != NULL) return n;
+    {   /* a Block record the heap code made at the header (a block an allocator split off while the call ran): that one, not a second record */
+        void *o = nat_map_host(b);
+        if (o != NULL && !nat_is_token(o) && !nat_heap_is_place(o) && nat_obj_n64(o) == b && ((Block *)o)->heap == h && h->origin + ((Block *)o)->pos == b)
+            return (Block *)o;
+    }
     hd = img + (b & 0x1FFFFFFFu);
     n = nat_heap_block_new(h, b - h->origin, NULL, NULL, img_word(img, b + 12u), (s8)hd[20], NULL, (s8)hd[21]);
     n->lock = hd[22];
@@ -993,6 +1002,57 @@ static Block *dc_block_get(Heap *h, const u8 *img, u32 b)
     n->prev = dc_block_get(h, img, img_word(img, b + 8u));
     n->owner = dc_block_owner(img_word(img, b + 16u));
     return n;
+}
+
+/* The words an answered callee changed are patched into the state byte by byte (dc_native_patch): a next or prev word of a Block record, or the first or
+ * last word of a heap, takes the untyped place the word names. A callee that split a block (an answered heap_alloc) wrote a new header there: after the
+ * patch every such place of the case's heaps is the Block record of that header, made from the arena's bytes like the headers of the image. */
+static Block *dc_block_of_word(Heap *h, Block *p)
+{
+    u32 at;
+
+    if (p == NULL || nat_is_token(p) || !nat_heap_is_place(p) || nat_heap_arena_place(p) != (u8 *)p) return p;
+    at = heap_payload_origin(p);
+    for (Block *b = h->first; b != NULL && !nat_is_token(b) && !nat_heap_is_place(b); b = b->next)
+        if (h->origin + b->pos == at) return b;
+    for (Block *b = h->last; b != NULL && !nat_is_token(b) && !nat_heap_is_place(b); b = b->prev)
+        if (h->origin + b->pos == at) return b;
+    return dc_block_get(h, h->arena - (h->origin & 0x1FFFFFFFu), at);   /* the header the callee wrote, read from the arena */
+}
+/* nat_ser_block_hook (native_ser.c): a typed Block pointer of the import or of a patched word that names a header of a built heap is the heap's Block
+ * record of that header (the one the heap walks), made from the arena's bytes when the heap has none yet; the serializer makes no Block object of its own
+ * there (a second record of the header, with members read from the entry image, that the heap's chain did not name) */
+extern void *(*nat_ser_block_hook)(u32 n64);
+static void *dc_block_hook(u32 v)
+{
+    for (u32 i = 0; i < dc_nheaps; i++) {
+        Heap *h = dc_heaps[i];
+        if (v < h->origin + DC_HEAP_HEADER_BYTES || v + DC_BLOCK_HEADER_BYTES > h->end) continue;
+        return dc_block_of_word(h, (Block *)nat_heap_place(h, v - h->origin));
+    }
+    return NULL;
+}
+static int dc_in_heap_arena(u32 phys)
+{
+    for (u32 i = 0; i < dc_nheaps; i++)
+        if ((phys & 0x1FFFFFFFu) >= (dc_heaps[i]->origin & 0x1FFFFFFFu) && (phys & 0x1FFFFFFFu) < (dc_heaps[i]->end & 0x1FFFFFFFu)) return 1;
+    return 0;
+}
+static void dc_heap_words_patched(void)
+{
+    for (u32 i = 0; i < dc_nheaps; i++) {
+        Heap *h = dc_heaps[i];
+        h->first = dc_block_of_word(h, h->first);
+        h->last = dc_block_of_word(h, h->last);
+        for (Block *b = h->first; b != NULL && !nat_is_token(b); b = b->next) {
+            b->next = dc_block_of_word(h, b->next);
+            b->prev = dc_block_of_word(h, b->prev);
+        }
+        for (Block *b = h->last; b != NULL && !nat_is_token(b); b = b->prev) {
+            b->next = dc_block_of_word(h, b->next);
+            b->prev = dc_block_of_word(h, b->prev);
+        }
+    }
 }
 
 /* the heap whose header the image holds at `at` (NULL: no heap there: no magic, or an end that bounds no arena) */
@@ -1031,6 +1091,7 @@ static void dc_heaps_import(const u8 *rdram)
 
     dc_nheaps = 0;
     dc_nblocks = 0;
+    nat_ser_block_hook = dc_block_hook;
     was = heap.default_heap;
     heap.default_heap = NULL;                    /* not the bytes the root import found at the word: nat_heap.c walks the chain while the heaps are built */
     h = dc_heap_build(rdram, img_word(rdram, DC_DEFAULT_HEAP_WORD));

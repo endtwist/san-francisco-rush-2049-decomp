@@ -98,6 +98,9 @@ void *nat_heap_alloc_records(Heap *h, s32 sid, u32 count, u32 n64_stride);
 /* heap_alloc of `size` bytes, the payload as the records of struct `sid` at its original stride that fill it (zeroed; at least one): a table whose
  * first record the caller types */
 void *nat_heap_alloc_table(Heap *h, s32 sid, u32 size);
+/* the records of struct `sid` at its original stride that fill the `size` bytes of a heap_alloc payload (zeroed; at least one): the table of
+ * nat_heap_alloc_table over a payload the caller allocated */
+void *nat_heap_table_at(void *payload, s32 sid, u32 size);
 /* the place in the same payload that the original's (address + add) & ~mask names (an aligned buffer inside a block) */
 void *heap_payload_align(void *payload, u32 add, u32 mask);
 /* the original's address of the byte p points at inside a heap (an arena byte, a member of a record over a payload, a handle slot): the value the
