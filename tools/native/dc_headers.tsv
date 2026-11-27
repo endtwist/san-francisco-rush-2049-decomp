@@ -429,6 +429,10 @@ game/audio/car_sounds_stop.c	dc-direct: 0x80091C04=audio/snd_free.c, 0x800BF024=
 game/audio/car_sounds_stop.c	dc-inline: 0x800D54BC   (snd_layer_state_init: the native code does it itself or calls it as a C function, so the reference of a perturbed variant runs it for real too)
 game/render/snd_cmd_music_fade_handle.c	dc-direct: 0x800953CC=audio/voice_request_post.c   (callees the native code calls as they are: the reference of a perturbed variant runs them for real too)
 game/audio/gate_cross_indices_update.c	dc-direct: 0x800BA2B8=track/gate_route_cross_find.c, 0x800BA61C=track/gate_road_cross_find.c, 0x800BA46C=audio/gate_node_cross_find.c   (callees the native code calls as they are: the reference of a perturbed variant runs them for real too)
+game/objects/track_prop_sound_init.c	dc-include: "dc_tex_banks.h"
+game/objects/track_prop_sound_init.c	dc-pre: dc_palette_banks_prepare();   (res_palette_find, run directly, searches the palette banks: loader arrays the state import leaves as tokens, decoded from the case words, dc_tex_banks.h)
+game/objects/track_prop_sound_init.c	dc-pre: Target *dc_t = (Target *)((EffectNode *)dc_arg_struct(NAT_SID_EffectNode, a[0].v.i))->link;
+game/objects/track_prop_sound_init.c	dc-pre: if (dc_t != NULL && dc_t != NAT_PTR_NONE && dc_t->data != NULL && dc_t->data != NAT_PTR_NONE) dc_t->data = (TargetData *)nat_bytes_view(nat_map_n64(dc_t->data), 48);   (the prop's data word names its model name, a string of the track data: read as bytes, not as the AnimCtl the pool root's import types the word)
 game/audio/res_palette_find.c	dc-include: "dc_tex_banks.h"
 game/audio/res_palette_find.c	dc-pre: dc_palette_banks_prepare();   (the palette banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/audio/snd_voice_rank_apply.c	dc-direct: 0x80091B00=audio/snd_cmd_alloc.c   (the command allocation the native code calls as it is: the reference of a perturbed variant runs it for real too, so a perturbed pool word meets the same allocation on both sides)
