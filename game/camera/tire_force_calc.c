@@ -31,8 +31,8 @@ static f32 *tire_result(Car *m, s32 t, s32 n)
     return all[NAT_IDX(t, 4)][n];
 }
 
-/* The original reads tire_gear_scale at 0x80110F80 + transmission_type * 24 + gear * 4, so reverse (gear -1) reads the last float of the row
- * before, and for transmission type 0 the float in front of the table: the last float of gear_ratios (0x80110F7C). */
+/* The original reads tire_gear_scale's floats flat at transmission_type * 6 + gear, so reverse (gear -1) reads the last float of the row
+ * before, and for transmission type 0 the float in front of the table: the last float of gear_ratios, which the model places just before it. */
 _Static_assert(sizeof(GearScaleRow) == 6 * sizeof(f32), "GearScaleRow is not six floats");
 static f32 tire_gear_scale_at(s32 transmission_type, s32 gear)
 {
