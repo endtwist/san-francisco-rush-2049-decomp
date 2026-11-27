@@ -71,7 +71,7 @@ run "$B/heap_test" 600 1 6
 RES=${RESOURCES_DIR:-$ROOT/Rush2049-Mac/Resources}
 if [ -d "$RES/data/res" ]; then
   echo "== res_test (183 resources on the native heap)"
-  cc_q $CF $NAT $NOCORE "$G/native/nat_heap.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c "$HERE/res_test.c" -lz -lm -o "$B/res_test"
+  cc_q $CF $NAT $NOCORE "$G/native/nat_heap.c" "$M/heap_init.c" "$M/heap_block_alloc.c" "$M/heap_alloc.c" "$M/heap_alloc_top.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c "$HERE/res_test.c" -lz -lm -o "$B/res_test"
   run "$B/res_test" "$RES"
 else
   echo "== res_test skipped: no $RES/data/res"

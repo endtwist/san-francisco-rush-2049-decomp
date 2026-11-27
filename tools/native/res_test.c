@@ -13,14 +13,18 @@
 #include "native/nat_res.h"
 #include <dirent.h>
 #include <stdio.h>
+void heap_init(Heap *heap, u16 count, u16 a);   /* game/memory/heap_init.c */
 #include <stdlib.h>
 #include <string.h>
 
 u8 *gc_rdram;
 u8 *pp_scratch;
-u32 pp_sp;
+u8 *pp_sp;
 u8 *pp_p_slow(u32 a, u32 n) { fprintf(stderr, "pp_p_slow 0x%08X +%u\n", a, n); abort(); }
 void pp_fault(const char *what, u32 addr) { fprintf(stderr, "FAULT %s 0x%08X\n", what, addr); abort(); }
+#include "native/nat_lock_ids.h"
+void nat_lock_take(NatLockId id) { (void)id; }   /* one thread: the heap lock of game/memory/heap_alloc*.c has nothing to wait for */
+void nat_lock_give(NatLockId id) { (void)id; }
 
 /* the heap starts above the word that names it (g_heap.default_heap, 0x801527C8): a loaded block over that word would serve the
  * resource file's bytes for it since the switch (peek_byte reads the resource run), and nat_heap_default would read them */
@@ -75,10 +79,10 @@ int main(int argc, char **argv)
     const char *root = argc > 1 ? argv[1] : "Rush2049-Mac/Resources";
     char dir[1024], path[1200];
     gc_rdram = calloc(1, GC_RDRAM_SIZE);
-    wr32(gc_rdram, HEAP + 16, HEAP_END);
-    wr32(gc_rdram, 0x801527C8u, HEAP);
     nat_import(gc_rdram);
-    Heap *h = nat_heap_init(HEAP, HEAP_END, 0, 0);
+    Heap *h = nat_heap_create(HEAP, HEAP_END);   /* the arena; heap_init (game/memory/heap_init.c) writes the header and its free block */
+    heap_init(h, 0, 0);
+    heap.default_heap = h;
     u32 initial = 0;
     one_chain(h, &initial);
 
