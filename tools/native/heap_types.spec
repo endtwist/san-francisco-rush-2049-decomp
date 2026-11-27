@@ -2947,7 +2947,9 @@ extend models
 #   The texture table is typed (NlTexture, the loader's TXHD record, a late extern struct below): the import makes the records of the bank over the
 #   resource block's bytes, whose width, height, flags and image pointer the lookups (MBOX_FindTexture_Err, poly_record_set, tex_anim_*) read
 ptrfield arr_80151AE8_t 0 NlTexture
-ptrfield arr_80138670_t 0 ext:NlPalette
+#   The palette table is typed too (NlPalette, the loader's PLHD record, a late extern struct): the records of the bank over the resource block, whose colour
+#   pointer the 2D palette load (ui_palette_set) and the palette animations read
+ptrfield arr_80138670_t 0 NlPalette
 #   the cache of the last projection mode the 3D list set (arr_8017A510 element 4's word at +8: 1 = orthographic, 0 = perspective, -1 = unknown)
 global scene_ortho_state 0x8017A638 s32
 #   the matrices of the scene walk (scene_walk, render_view): the view matrix (the rotation of the camera as guLookAtF builds it, scaled by the scene's view
@@ -5341,6 +5343,13 @@ struct NlFontGlyph 12 | late | extern
   code  4 bytes[8]
 struct NlFontMetrics 16 | late | extern
   hdr   0 bytes[16]
+#   NlPalette (nl_objs.h): the PLHD record of a palette bank, 24 bytes (name, first and last entry, the colours pointer)
+struct NlPalette 24 | late | extern
+  name    0 bytes[16]
+  first  16 u8
+  last   17 u8
+  spare  18 u16
+  colors 20 ptr u8
 #   NlTexture (nl_objs.h): the TXHD directory entry of a texture bank, 36 bytes (name, size, format, palette index, image or display-list pointer, flags)
 struct NlTexture 36 | late | extern
   name     0 bytes[16]

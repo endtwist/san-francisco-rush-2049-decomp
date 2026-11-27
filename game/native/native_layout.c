@@ -31754,7 +31754,7 @@ const NatMember nat_members[] = {
     { 36, offsetof(text_t, tex_slot), 1, 4, 4, 4, -1, "tex_slot", 0 },
     { 112, offsetof(text_t, bank), 1, 4, 10, 4, -1, "bank", 0 },
     { 128, offsetof(text_t, glyphs), 1, 4, 10, 4, -1, "glyphs", 0 },
-    { 160, offsetof(text_t, page_tex), 4, 4, 10, 4, 829, "page_tex", 0 },
+    { 160, offsetof(text_t, page_tex), 4, 4, 10, 4, 830, "page_tex", 0 },
     { 248, offsetof(text_t, char_to_glyph), 256, 2, 2, 2, -1, "char_to_glyph", 0 },
     { 904, offsetof(text_t, tex_fmt), 1, 4, 4, 4, -1, "tex_fmt", 0 },
     { 936, offsetof(text_t, tex_siz), 1, 4, 4, 4, -1, "tex_siz", 0 },
@@ -32122,7 +32122,7 @@ const NatMember nat_members[] = {
     { 56, offsetof(ModelRec, pal), 1, 4, 10, 4, -1, "pal", 0 },
     { 60, offsetof(ModelRec, v3C), 1, 4, 5, 4, -1, "v3C", 0 },
     { 64, offsetof(ModelRec, texture1), 1, 4, 5, 4, -1, "texture1", 0 },
-    { 0, offsetof(palette_tab_t, pal), 1, 4, 10, 4, -1, "pal", 0 },
+    { 0, offsetof(palette_tab_t, pal), 1, 4, 10, 4, 829, "pal", 0 },
     { 4, offsetof(palette_tab_t, count), 1, 4, 4, 4, -1, "count", 0 },
     { 0, offsetof(effect_nodes_t, free_list), 1, 4, 5, 4, -1, "free_list", 0 },
     { 0, offsetof(venue_scene_count_t, count), 1, 4, 4, 4, -1, "count", 0 },
@@ -33010,7 +33010,7 @@ const NatMember nat_members[] = {
     { 0, offsetof(names_t, chars), 1, 1, 1, 1, -1, "chars", 0 },
     { 0, offsetof(fog_t, value), 1, 4, 8, 4, -1, "value", 0 },
     { 0, offsetof(places_t, player), 1, 1, 0, 1, -1, "player", 0 },
-    { 0, offsetof(TextureBank, first), 1, 4, 10, 4, 829, "first", 0 },
+    { 0, offsetof(TextureBank, first), 1, 4, 10, 4, 830, "first", 0 },
     { 4, offsetof(TextureBank, count), 1, 4, 4, 4, -1, "count", 0 },
     { 0, offsetof(cp_hdr_t, start_time), 1, 2, 2, 2, -1, "start_time", 0 },
     { 2, offsetof(cp_hdr_t, loop_checkpoint), 1, 2, 2, 2, -1, "loop_checkpoint", 0 },
@@ -58554,7 +58554,7 @@ const NatMember nat_members[] = {
     { 12, offsetof(TexAnimRow, time), 1, 4, 8, 4, -1, "time", 0 },
     { 16, offsetof(TexAnimRow, data), 1, 4, 10, 4, -1, "data", 0 },
     { 0, offsetof(TexItem, name), 1, 4, 10, 4, -1, "name", 0 },
-    { 4, offsetof(TexItem, resource), 1, 4, 10, 4, 829, "resource", 0 },
+    { 4, offsetof(TexItem, resource), 1, 4, 10, 4, 830, "resource", 0 },
     { 8, offsetof(TexItem, output), 1, 4, 5, 4, -1, "output", 0 },
     { 0, offsetof(TexSequence, count), 1, 2, 2, 2, -1, "count", 0 },
     { 2, offsetof(TexSequence, maximum), 1, 2, 2, 2, -1, "maximum", 0 },
@@ -60796,6 +60796,11 @@ const NatMember nat_members[] = {
     { 0, offsetof(NlFontGlyph, image), 1, 4, 5, 4, -1, "image", 0 },
     { 4, offsetof(NlFontGlyph, code), 8, 1, 11, 1, -1, "code", 0 },
     { 0, offsetof(NlFontMetrics, hdr), 16, 1, 11, 1, -1, "hdr", 0 },
+    { 0, offsetof(NlPalette, name), 16, 1, 11, 1, -1, "name", 0 },
+    { 16, offsetof(NlPalette, first), 1, 1, 1, 1, -1, "first", 0 },
+    { 17, offsetof(NlPalette, last), 1, 1, 1, 1, -1, "last", 0 },
+    { 18, offsetof(NlPalette, spare), 1, 2, 3, 2, -1, "spare", 0 },
+    { 20, offsetof(NlPalette, colors), 1, 4, 10, 4, -1, "colors", 0 },
     { 0, offsetof(NlTexture, name), 16, 1, 11, 1, -1, "name", 0 },
     { 16, offsetof(NlTexture, width), 1, 2, 3, 2, -1, "width", 0 },
     { 18, offsetof(NlTexture, height), 1, 2, 3, 2, -1, "height", 0 },
@@ -60807,7 +60812,7 @@ const NatMember nat_members[] = {
     { 32, offsetof(NlTexture, spare), 1, 4, 5, 4, -1, "spare", 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 };
-const unsigned nat_nmembers = 29503;
+const unsigned nat_nmembers = 29508;
 const NatStruct nat_structs[] = {
     { "rdram_base_t", 128, sizeof(rdram_base_t), 0, 1, 0, 4 },
     { "video_t", 8, sizeof(video_t), 1, 2, 0, 8 },
@@ -61638,9 +61643,10 @@ const NatStruct nat_structs[] = {
     { "NlRoutePt8", 8, sizeof(NlRoutePt8), 29486, 5, 0, 8 },
     { "NlFontGlyph", 12, sizeof(NlFontGlyph), 29491, 2, 0, 12 },
     { "NlFontMetrics", 16, sizeof(NlFontMetrics), 29493, 1, 0, 16 },
-    { "NlTexture", 36, sizeof(NlTexture), 29494, 9, 0, 36 },
+    { "NlPalette", 24, sizeof(NlPalette), 29494, 5, 0, 24 },
+    { "NlTexture", 36, sizeof(NlTexture), 29499, 9, 0, 36 },
 };
-const unsigned nat_nstructs = 830;
+const unsigned nat_nstructs = 831;
 #define PTR_ROOT(name, b) { #name, (void *)&name, 0x##b##u, 1, 4, sizeof(void *), -1, 10, 4 }   /* a pointer word that is a root of its own: name, address */
 #define TEXT_ROOT(name, b, c) { #name, (void *)name, 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* a byte (text) array that is a root of its own: name, address, bytes */
 #define RAW(o, b, c) { 0, nat_raw_store + (o), 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* an untyped run: offset in the store, address, bytes */

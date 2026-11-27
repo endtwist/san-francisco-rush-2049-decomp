@@ -1093,6 +1093,13 @@ static void dc_ptr_roots_bounds(const u8 *img)
         count = dc_img_be32(img, at + 4u);
         if (first != 0 && count != 0 && count <= 8192u) nat_ser_array_end_add(first + count * 36u);
     }
+    for (unsigned slot = 0; slot < sizeof palette_tabs / sizeof palette_tabs[0]; slot++) {     /* the palette banks: 24-byte records */
+        u32 at = dc_member_origin(&palette_tabs[slot].pal), first, count;
+        if (at == 0) continue;
+        first = dc_img_be32(img, at);
+        count = dc_img_be32(img, at + 4u);
+        if (first != 0 && count != 0 && count <= 8192u) nat_ser_array_end_add(first + count * 24u);
+    }
     {
         u32 at = dc_member_origin(&text.bank);
         if (at != 0) nat_ser_array_end_add(dc_img_be32(img, at));

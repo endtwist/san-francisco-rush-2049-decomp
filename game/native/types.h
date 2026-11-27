@@ -1699,7 +1699,8 @@ enum {
     NAT_SID_NlRoutePt8 = 826,
     NAT_SID_NlFontGlyph = 827,
     NAT_SID_NlFontMetrics = 828,
-    NAT_SID_NlTexture = 829,
+    NAT_SID_NlPalette = 829,
+    NAT_SID_NlTexture = 830,
 };
 
 /* rdram_base_t: 4 bytes native, 128 bytes N64 */

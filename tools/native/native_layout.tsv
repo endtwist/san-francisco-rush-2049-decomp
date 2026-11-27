@@ -2739,7 +2739,7 @@ member	ModelRec	clip	0x34	80	4	1	4	be	ptr	DlRect		heap_types.spec	20
 member	ModelRec	pal	0x38	88	4	1	4	be	ptr			heap_types.spec	20
 member	ModelRec	v3C	0x3C	96	4	1	4	be	u32		alpha:u8@0,blue:u8@1,green:u8@2,red:u8@3	decomp struct field ModelSlot.v3C (port generator comment)	36
 member	ModelRec	texture1	0x40	100	4	1	4	be	u32			decomp struct field .texture1 (port generator comment)	6
-member	palette_tab_t	pal	0x0	0	4	1	4	be	ptr			decomp struct field .pal (port generator comment)	9
+member	palette_tab_t	pal	0x0	0	4	1	4	be	ptr	NlPalette		decomp struct field .pal (port generator comment)	9
 member	palette_tab_t	count	0x4	8	4	1	4	be	s32			decomp struct field .count (port generator comment)	3
 member	effect_nodes_t	free_list	0x0	0	4	1	4	be	u32			N2.tsv	6
 member	venue_scene_count_t	count	0x0	0	4	1	4	be	s32				3
@@ -31413,6 +31413,11 @@ member	NlRoutePt8	type	0x7	7	1	1	1	be	u8			heap_types.spec	20
 member	NlFontGlyph	image	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	NlFontGlyph	code	0x4	4	1	8	1	be	bytes			heap_types.spec	20
 member	NlFontMetrics	hdr	0x0	0	1	16	1	be	bytes			heap_types.spec	20
+member	NlPalette	name	0x0	0	1	16	1	be	bytes			heap_types.spec	20
+member	NlPalette	first	0x10	16	1	1	1	be	u8			heap_types.spec	20
+member	NlPalette	last	0x11	17	1	1	1	be	u8			heap_types.spec	20
+member	NlPalette	spare	0x12	18	2	1	2	be	u16			heap_types.spec	20
+member	NlPalette	colors	0x14	24	4	1	4	be	ptr			heap_types.spec	20
 member	NlTexture	name	0x0	0	1	16	1	be	bytes			heap_types.spec	20
 member	NlTexture	width	0x10	16	2	1	2	be	u16			heap_types.spec	20
 member	NlTexture	height	0x12	18	2	1	2	be	u16			heap_types.spec	20
