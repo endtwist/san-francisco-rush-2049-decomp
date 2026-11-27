@@ -47,7 +47,7 @@ BOOT_SRCS="$D/test/oracle_spine.c $D/boot_inflate.c $D/boot_sched.c $D/boot_libu
 # its C stub (orc_stubs_gen.c), which logs the call as the ROM's stub does, or runs the real callee when the case does not stub it
 ORC_INC="-I$G -I$G/core -I$G/runtime -I$D -I$ROOT/tools/native/harness"
 ORC_SRCS=$(python3 "$D/test/gen_oracle_stubs.py" "$OUT/orc" "$D/test/cases_boot.txt" "$D/test/oracle_boot.c" "$D/test/oracle_spine.c" -- $CF $ORC_INC -- \
-   $BOOT_SRCS "$G/math/sign_extend_call.c" "$G/frontend/fe10_mainui.c" "$D/viewport_setup.c" "$D/test/audio_adapters.c") || { echo "FAIL boot: gen_oracle_stubs.py"; exit 1; }
+   $BOOT_SRCS "$G/math/sign_extend_call.c" "$G/frontend/fe10_mainui.c" "$D/viewport_setup.c" "$G/native/nat_queues.c" "$D/test/audio_adapters.c") || { echo "FAIL boot: gen_oracle_stubs.py"; exit 1; }
 cc $CF -DBOOT_ORACLE_NO_AUDIO $ORC_INC -o "$OUT/oracle_boot" \
    "$D/test/oracle_boot.c" "$D/test/oracle_stubs.c" "$D/test/host_stubs.c" $ORC_SRCS $NAT_LINK "$ROOT/tools/native/harness/state_native.c" "$G/runtime/pp_registry.c" "$GCB/ported/libgamecore_ported.a" "$G/runtime/test/pp_fallback_rom.c" \
    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" "$G/core/pi_map.c" \

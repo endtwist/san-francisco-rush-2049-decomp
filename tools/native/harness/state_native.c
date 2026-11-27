@@ -137,7 +137,7 @@ void (*dc_export_hook)(u8 *rdram);
  * first back to the image when the function changed them. A lock whose slot buffer is named (buf) mirrors its message slots the same way: the font mutex
  * (the text display lock, nat_text_lock) is the original's queue 0x801461D0 with its one slot at 0x801461FC (game_late_init: osCreateMesgQueue(0x801461D0,
  * 0x801461FC, 1)); a give writes the slot (message 0). The other locks' slot buffers are the original's as tools/playable/kernel_image.c places them. */
-typedef struct { u32 n64; OSMesgQueue *(*get)(void); u32 buf; s32 valid, first; OSMesg slot[8]; int snap; struct OSThread *mt, *full; } DcLock;
+typedef struct { u32 n64; OSMesgQueue *(*get)(void); u32 buf; s32 valid, first; OSMesg slot[8]; int snap; struct OSThread *mt, *full; u32 at; } DcLock;   /* at: the case's slot buffer */
 /* the audio task reply queue, which the menu code takes as a lock (sync_acquire_menu): a host queue that the game creates at start-up */
 static OSMesgQueue *dc_audio_reply_queue(void)
 {
@@ -390,6 +390,7 @@ static const DcKQueueAt dc_kqueues[] = {
     { dc_sched_interrupt_queue, 0x8002E928u, 0x8002E940u }, { dc_sched_command_queue, 0x8002E960u, 0x8002E978u },
     { kq_si_access, 0x80037C98u, 0x80037C90u }, { kq_eeprom, 0x80037B08u, 0x80037B20u }, { kq_vi, 0x800366A0u, 0x800366B8u },     /* tools/playable/kernel_image.c */
     { kq_sim, 0x8017A498u, 0x8017A4B8u },
+    { boot_dma_queue, 0x80035410u, 0x8002F140u }, { boot_pi_queue, 0x80035428u, 0x8002F160u },   /* the main thread's two DMA completion queues (boot.h) */
 };
 #define DC_NKQUEUES (sizeof dc_kqueues / sizeof dc_kqueues[0])
 static OSMesgQueue *kq_host(u32 n64)
@@ -463,8 +464,10 @@ void dc_sched_objects_from_image(const u8 *rdram)
     }
     {   /* the command queue's messages are the tasks the game submitted (__scMainCmd appends each one it takes): the image's slot words (+0x90) as task objects */
         OSMesgQueue *q = dc_sched_command_queue();
+        u32 slots = sched_word(rdram, DC_SCHED_N64 + 0x8Cu);        /* the queue's msg word (the slots at +0x90 in the game) */
+        if (slots < 0x80000000u || slots >= 0x80800000u) slots = DC_SCHED_N64 + 0x90u;
         for (s32 m = 0; m < q->msgCount && m < 8; m++) {
-            u32 v = sched_word(rdram, DC_SCHED_N64 + 0x90u + 4u * (u32)m);
+            u32 v = sched_word(rdram, slots + 4u * (u32)m);
             if (v >= 0x80000000u && v < 0x80800000u) q->msg[m] = (OSMesg)dc_sched_task_object(rdram, v);
         }
     }
@@ -637,6 +640,12 @@ static u32 dc_kptr(const void *p)
 }
 /* the original's address of a platform object (a queue of the table, a thread of the kernel image, the scheduler's thread record, the timer sentinel, a
  * VI mode buffer), 0 for any other pointer (game/boot/test/oracle_boot.c: a pointer argument of a stubbed call as the original's call log holds it) */
+/* the original's slot buffer of the queue at n64 (a queue of the table), else 0 */
+u32 dc_kqueue_buf(u32 n64)
+{
+    for (unsigned i = 0; i < DC_NKQUEUES; i++) if (dc_kqueues[i].n64 == n64) return dc_kqueues[i].buf;
+    return 0;
+}
 u32 dc_platform_n64(const void *p)
 {
     u32 a;
@@ -969,7 +978,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
         if (q->mtqueue != l->mt) dc_img_wr32(rdram, l->n64 + 0x0, q->mtqueue ? dc_platform_n64(q->mtqueue) : K_THREAD_TAIL);
         if (q->fullqueue != l->full) dc_img_wr32(rdram, l->n64 + 0x4, q->fullqueue ? dc_platform_n64(q->fullqueue) : K_THREAD_TAIL);
         for (s32 m = 0; l->buf && m < q->msgCount && m < 8; m++)
-            if (q->msg[m] != l->slot[m]) dc_img_wr32(rdram, l->buf + 4u * (u32)m, word_of_msg(q->msg[m]));
+            if (q->msg[m] != l->slot[m]) dc_img_wr32(rdram, l->at + 4u * (u32)m, word_of_msg(q->msg[m]));
     }
     export_kernel(rdram);
     export_made(rdram);
@@ -1726,13 +1735,16 @@ static void prepare_locks(const u32 *w, u32 n)
         l->snap = 0;
         if (entry_word(w, n, l->n64 + 0x10, &count) && count == 0) continue;     /* the case's image has no such queue yet (audio_init makes the audio reply queue) */
         q = l->get();
+        /* the slot buffer is the record's msg word when the case holds one (a designed queue whose slots lie elsewhere), else the original's */
+        l->at = l->buf;
+        if (l->buf && entry_word(w, n, l->n64 + 0x14, &count) && count >= 0x80000000u && count < 0x80800000u) l->at = count;
         for (u32 k = 0; k < n; k++) {
             u32 a = w[3 * k] & 0x1FFFFFFCu, v = w[3 * k + 1];
 
             if (a == ((l->n64 + 8) & 0x1FFFFFFFu)) q->validCount = (s32)v;
             else if (a == ((l->n64 + 0xC) & 0x1FFFFFFFu)) q->first = (s32)v;
-            else if (l->buf && a >= (l->buf & 0x1FFFFFFFu) && a < (l->buf & 0x1FFFFFFFu) + 4u * (u32)q->msgCount && a < (l->buf & 0x1FFFFFFFu) + 32u)
-                q->msg[(a - (l->buf & 0x1FFFFFFFu)) / 4u] = msg_of_word(v);
+            else if (l->buf && a >= (l->at & 0x1FFFFFFFu) && a < (l->at & 0x1FFFFFFFu) + 4u * (u32)q->msgCount && a < (l->at & 0x1FFFFFFFu) + 32u)
+                q->msg[(a - (l->at & 0x1FFFFFFFu)) / 4u] = msg_of_word(v);
         }
         l->valid = q->validCount;
         l->first = q->first;

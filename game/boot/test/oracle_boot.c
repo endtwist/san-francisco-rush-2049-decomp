@@ -652,6 +652,23 @@ static const struct { const char *target; u32 callee; int arg; u32 a0; s32 off; 
     { "start_read", 0x80007270u, 1, 0x80037C98u, -0x24 },   /* osContStartReadData: the SI access take of its __osSiGetAccess (inlined natively) */
     { "start_query", 0x80007270u, 1, 0x80037C98u, -0x24 },  /* osContStartQuery: the same */
     { "res_request", 0x80007270u, 1, 0x80035440u, -0x2C },  /* bsp_resource_request: the loader lock's take */
+    { "th_sc_main", 0x80007270u, 1, 0x8002E928u, -0x4 },     /* __scMain's message cell (the interrupt queue) */
+    { "th_main", 0x800005D4u, 1, 0x8002E8E8u, -0x20 },       /* the main thread's scheduler client (natively a static record) */
+    { "th_sim", 0x800005D4u, 1, 0x8002E8E8u, -0x8 },         /* the simulation thread's scheduler client */
+    { "th_sim", 0x80007270u, 1, 0x8017A498u, -0xC },         /* its message cell */
+    { "th_loader", 0x80007270u, 1, 0x80156BB0u, -0x4 },      /* the loader thread's message cell (NULL natively) */
+};
+/* Pointer arguments the native call passes as NULL where the ROM passes a fixed buffer of its own (callee, argument, the call's first word -> the ROM's word):
+ * the native threads run on host stacks (osCreateThread's and osCreateScheduler's stack top is NULL natively), and the game code image places itself at its
+ * link address (boot_spine.c inflate_rom_to). */
+static const struct { u32 callee; int arg; u32 a0, word; } ORC_NULL_ARGS[] = {
+    { 0x80006F30u, 4, 0x80034BA0u, 0x8002F7F0u },   /* osCreateThread: the idle thread's stack top (boot_main) */
+    { 0x80006F30u, 4, 0x80034D50u, 0x80030AB0u },   /* the main thread's (the idle thread) */
+    { 0x80006F30u, 4, 0x80034690u, 0x80030150u },   /* the loader thread's (the main thread) */
+    { 0x80006F30u, 4, 0x80034840u, 0x800326D0u },   /* the simulation thread's (the main thread) */
+    { 0x80006F30u, 4, 0x800344E0u, 0x80031D70u },   /* the game thread's (the main thread) */
+    { 0x80000450u, 1, 0x8002E8E8u, 0x800344E0u },   /* osCreateScheduler: the scheduler thread's stack top (the main thread; state_native.c DC_SCHED_STACK) */
+    { 0x80006814u, 1, 0x00B0CB10u, 0x80086A50u },   /* inflate_rom: the game code image's link address (the main thread) */
 };
 static const char *g_cur_target; static uintptr_t g_cstack_hi; static u32 g_entry_sp;
 static int orc_stack_arg(u32 callee, int arg, u32 w0, u32 *n64)
@@ -667,21 +684,33 @@ static int orc_stack_arg(u32 callee, int arg, u32 w0, u32 *n64)
 typedef struct { const void *fn; unsigned addr; } OrcFnWord;
 extern const OrcFnWord *const orc_fn_tables[];   /* orc_stubs_gen.c: the functions of the sources with a ROM address */
 u32 dc_platform_n64(const void *p);              /* state_native.c: a platform object's original address (a queue, a thread record), else 0 */
-u32 orc_arg_n64(const void *p, u32 callee, int arg, u32 w0)
+u32 dc_kqueue_buf(u32 n64);                      /* state_native.c: the original's slot buffer of a queue of its table */
+static u32 orc_map(const void *p)
 {
     uintptr_t q = (uintptr_t)p;
     u32 n;
-    /* the C's own cell, or NULL where the native call discards the message the ROM receives into its cell (a lock's take) */
-    if ((!p || (q >= (uintptr_t)__builtin_frame_address(0) && q < g_cstack_hi)) && orc_stack_arg(callee, arg, w0, &n)) return n;
-    if (q <= 0xFFFFFFFFu) return (u32)q;            /* a scalar in a pointer argument (an OSMesg that is a number), as the state module's message words */
+    if (q <= 0xFFFFFFFFu) return (u32)q;            /* NULL, or a scalar in a pointer argument (an OSMesg that is a number), as the state module's message words */
     for (const OrcFnWord *const *t = orc_fn_tables; *t; t++)
         for (const OrcFnWord *f = *t; f->fn; f++) if (f->fn == p) return f->addr;
     if ((n = dc_platform_n64(p)) != 0) return n;
+    if ((uintptr_t)p >= (uintptr_t)__builtin_frame_address(0) && (uintptr_t)p < g_cstack_hi) return 0;   /* a local of the C run: no address */
     nat_map_peek(1);
     n = nat_map_n64(p);
     nat_map_peek(0);
+    return n;
+}
+u32 orc_arg_n64(const void *p, u32 callee, int arg, u32 w0)
+{
+    u32 n = orc_map(p);
     if (n) return n;
-    g_orc_unplaced++;
+    /* no address: the C's own cell, a static native record (a scheduler client) or NULL where the ROM passes a cell of its frame (a lock's take discards
+     * the message natively) */
+    if (orc_stack_arg(callee, arg, w0, &n)) return n;
+    if (!p)
+        for (unsigned i = 0; i < sizeof ORC_NULL_ARGS / sizeof ORC_NULL_ARGS[0]; i++)
+            if (ORC_NULL_ARGS[i].callee == callee && ORC_NULL_ARGS[i].arg == arg && ORC_NULL_ARGS[i].a0 == w0) return ORC_NULL_ARGS[i].word;
+    if (p && callee == 0x80006A00u && arg == 1 && (n = dc_kqueue_buf(w0)) != 0) return n;   /* osCreateMesgQueue: the queue's slot buffer */
+    if (p) g_orc_unplaced++;
     return 0;
 }
 static void orc_log(const OrcCall *c, int k)
@@ -722,9 +751,10 @@ static int orc_stub_do(const OrcCall *c, int k, u32 *v0)
     *v0 = v;
     return 1;
 }
+static int g_orc_live;   /* the function under test is running (the state module's set-up calls before it are not the case's calls) */
 int orc_stub_enter(const OrcCall *c, u32 *v0)
 {
-    if (!g_child) return 0;
+    if (!g_child || !g_orc_live) return 0;
     if (g_stop_addr && c->addr == g_stop_addr) {
         if (++g_stop_cnt < g_stop_n) return g_stop_stub >= 0 ? orc_stub_do(c, g_stop_stub, v0) : 0;
         u32 n = clog_get(CALLLOG - 4);
@@ -862,8 +892,10 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
         native_prepare();
         dc_sched_objects_from_image(mipsi_mem);
         dc_vi_objects_from_image(mipsi_mem);
+        g_orc_live = 1;
         c_v0 = t->run(g_args);
     } else cf = 1;
+    g_orc_live = 0;
     alarm(0);
     int cand_stopped = g_stop_hit;
     if (cf && cand_stopped) cf = 0;                         /* the C run halted at the stop */

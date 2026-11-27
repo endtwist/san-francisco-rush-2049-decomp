@@ -162,25 +162,24 @@ static void loader_thread_entry(void *arg);
 static void sim_thread_entry(void *arg);
 
 /* ---- the machine's first code ---------------------------------------------- */
-/* ROM: 0x800020F0 boot_main: the idle thread */
-static void boot_main(void)
+/* ROM: 0x800020F0 boot_main: the idle thread, which gets boot_main's argument */
+static void boot_main(void *arg)
 {
-    osCreateThread(&idle_thread, IDLE_THREAD_ID, idle_thread_entry, NULL, NULL, IDLE_THREAD_PRI);
+    osCreateThread(&idle_thread, IDLE_THREAD_ID, idle_thread_entry, arg, NULL, IDLE_THREAD_PRI);
     osStartThread(&idle_thread);
 }
 
 /* ROM: 0x80000400 entry: hands over to boot_main (osStartThread of the idle thread does not return while the machine runs) */
 void bsp_entry(void)
 {
-    boot_main();
+    boot_main(NULL);
 }
 
 /* ROM: 0x800021A4 idle thread: drops to priority 0, starts the main thread and becomes the hardware clock */
 static void idle_thread_entry(void *arg)
 {
-    (void)arg;
     osSetThreadPri(NULL, 0);
-    osCreateThread(&main_thread, MAIN_THREAD_ID, main_thread_entry, NULL, NULL, MAIN_THREAD_PRI);
+    osCreateThread(&main_thread, MAIN_THREAD_ID, main_thread_entry, arg, NULL, MAIN_THREAD_PRI);   /* the main thread gets the idle thread's argument */
     osStartThread(&main_thread);
     boot_os_idle();                            /* ROM: 0x80002218: b . */
 }
@@ -303,7 +302,6 @@ static void main_thread_entry(void *arg)
 {
     OSMesg message;
 
-    (void)arg;
     osCreateMesgQueue(&dma_queue, dma_slots, SMALL_QUEUE_SLOTS);
     osCreateMesgQueue(&pi_queue, pi_slots, SMALL_QUEUE_SLOTS);
     nat_queue_create(NAT_Q_FRAME_REQUEST);
@@ -319,7 +317,7 @@ static void main_thread_entry(void *arg)
     osStartThread(&sim_thread);
     pp_game_late_init();
     pp_ui_dl_begin();
-    osCreateThread(&game_thread, GAME_THREAD_ID, game_thread_entry, NULL, NULL, GAME_THREAD_PRI);
+    osCreateThread(&game_thread, GAME_THREAD_ID, game_thread_entry, arg, NULL, GAME_THREAD_PRI);   /* the game thread gets the main thread's argument */
     gSyncMagic = SYNC_MAGIC_START;
     osStartThread(&game_thread);
     do {
