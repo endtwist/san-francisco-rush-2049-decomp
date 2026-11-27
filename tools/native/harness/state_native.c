@@ -991,6 +991,22 @@ static void *dc_block_owner(u32 v)
     return slot;
 }
 
+/* the size word of the block header at `b`. A call that walks to a block's payload without reading its size (ghost_load_inflate, ghost_slot_bind: the note
+ * image the pak load left in a block, named by its handle slot) leaves the word 0 in the case, while the native code bounds the payload by the block (ghost_stream);
+ * the blocks of a heap are contiguous, so a header whose next word the case holds has the size of the gap to that header, as the game wrote it */
+void dc_assume_entry_word(u32 n64, u32 v);   /* dc_main.c */
+static const u32 *dc_case_w;      /* the words of the case being imported (dc_native_complete) */
+static u32 dc_case_n;
+static u32 dc_block_size_word(const u8 *img, u32 b)
+{
+    u32 v, next;
+
+    if (dc_case_w == NULL || entry_word(dc_case_w, dc_case_n, b + 12u, &v)) return img_word(img, b + 12u);
+    if (!entry_word(dc_case_w, dc_case_n, b + 4u, &next) || next <= b + DC_BLOCK_HEADER_BYTES || (next & 3u)) return img_word(img, b + 12u);
+    dc_assume_entry_word(b + 12u, next - b - DC_BLOCK_HEADER_BYTES);    /* the entry image holds it too: its export is no stray write */
+    return next - b - DC_BLOCK_HEADER_BYTES;
+}
+
 /* the Block record of the header the image holds at `b` in heap h, made with the records its next and prev words name (NULL: 0, or no header of the
  * arena: the word is lost, which no recorded call shows) */
 static Block *dc_block_get(Heap *h, const u8 *img, u32 b)
@@ -1001,7 +1017,7 @@ static Block *dc_block_get(Heap *h, const u8 *img, u32 b)
     if (b == 0 || b < h->origin + DC_HEAP_HEADER_BYTES || b + DC_BLOCK_HEADER_BYTES > h->end || (b & 3u)) return NULL;
     if ((n = dc_block_at(h, b)) != NULL) return n;
     hd = img + (b & 0x1FFFFFFFu);
-    n = nat_heap_block_new(h, b - h->origin, NULL, NULL, img_word(img, b + 12u), (s8)hd[20], NULL, (s8)hd[21]);
+    n = nat_heap_block_new(h, b - h->origin, NULL, NULL, dc_block_size_word(img, b), (s8)hd[20], NULL, (s8)hd[21]);
     n->lock = hd[22];
     n->magic = img_word(img, b);
     if (dc_nblocks == dc_blocks_cap) {
@@ -1105,7 +1121,7 @@ void *dc_native_payload_arg(u32 at)
 }
 
 /* the font block of the current font is completed in the case's entry image (dc_font_block.h) */
-void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 n) { (void)scratch; dc_font_block_complete(rdram, w, n); dc_heap_complete(rdram, w, n); dc_lang_complete(rdram, w, n); }
+void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 n) { (void)scratch; dc_case_w = w; dc_case_n = n; dc_font_block_complete(rdram, w, n); dc_heap_complete(rdram, w, n); dc_lang_complete(rdram, w, n); }
 
 static void prepare_locks(const u32 *w, u32 n)
 {

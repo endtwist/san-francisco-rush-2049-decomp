@@ -575,15 +575,31 @@ static s32 inflate_loop(Inflater *s)
 
 /* ROM: 0x8000697C inflate_ram (src, len, dst): the DEFLATE stream of len bytes at src into dst (capacity dst_cap); returns the
  * number of bytes written. The ROM's Huffman pool was a 0x2EE0-byte block from the top of the default heap; the block is
- * still taken and returned, so the heap is left as the ROM left it. */
+ * still taken and returned, so the heap is left as the ROM left it. The decoder globals are left as the ROM leaves them (as
+ * boot_spine.c inflate_rom_to does for the cartridge entry): the input pointer at the next unread byte, the input end, the output
+ * pointer past the last byte written, the bit buffer and count of the last block, the pool base (the work block's address), size
+ * and the bytes of it the tables took (8 per entry). Not reproduced: the code-length arrays the ROM also took from the pool (locals
+ * here) and the tables' bytes in the work block (scratch the game never reads back). */
+u32 heap_payload_origin(const void *p);   /* native/nat_heap.h */
 u32 boot_inflate_ram(const u8 *src, u32 len, u8 *dst, u32 dst_cap)
 {
     Inflater state;
     void *work;
 
     inflater_init(&state, src, len, dst, dst_cap);
+    outptr = dst;
+    inptr = (void *)src;
+    inend = (u8 *)src + len;
     work = pp_heap_alloc_top(NULL, INFLATE_WORK_BYTES);
+    inflate_pool_base = heap_payload_origin(work);
+    psize = INFLATE_WORK_BYTES;
+    used = 0;
     inflate_loop(&state);
     pp_heap_free_locked(work);
+    inptr = (void *)state.in;
+    outptr = state.out;
+    bitbuf = state.bit_buffer;
+    bitcnt = state.bit_count;
+    used = state.pool_used * 8u;
     return (u32)(state.out - state.out_start);
 }
