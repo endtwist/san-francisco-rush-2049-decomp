@@ -16,6 +16,7 @@
  */
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
+#include "native/rank_id.h"
 
 void pp_profile_stats_commit(ProfileRef *handle, u8 mode);
 void pp_race_stats_commit_mode2(void);
@@ -81,7 +82,7 @@ static void stat_add(RankWeights *stats, s32 which, s32 table, s32 player, const
                 if (which == 1) {
                     *holder_byte(10 + j) = (s8)player;
                     if (record->profile->object->note != NULL) {
-                        NAT_AT(rank_ids, table).id[10 + i] = record->profile;
+                        NAT_AT(rank_ids, table).id[10 + i] = rank_id_owner(record->profile);
                     }
                 }
                 break;

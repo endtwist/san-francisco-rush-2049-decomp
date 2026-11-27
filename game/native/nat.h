@@ -21,6 +21,10 @@ enum { NAT_S8, NAT_U8, NAT_S16, NAT_U16, NAT_S32, NAT_U32, NAT_S64, NAT_U64, NAT
 
 /* The word 0xFFFFFFFF of a pointer member (a blit's name -1: no texture, it draws itself) is the pointer NAT_PTR_NONE; it maps back to the same word. */
 #define NAT_PTR_NONE ((void *)(uintptr_t)-1)
+/* NatMember.fn */
+#define NAT_MEMBER_FN 1u
+#define NAT_MEMBER_INDEX 2u
+#include "native/nat_index_union.h"
 #define NAT_RDRAM_BYTES 0x800000u   /* the bytes of the console memory the model covers (8 MB, the expansion pak): the N64 placement range of roots and heap records */
 
 typedef struct NatMember {
@@ -31,7 +35,8 @@ typedef struct NatMember {
     u8 kind, width;       /* kind (NAT_*), N64 width in bytes */
     s32 target;           /* NAT_PTR: struct id of the pointee, -1 = untyped */
     const char *name;
-    u8 fn;                /* NAT_FN, or a NAT_PTR member that holds a function in some states (a union with a function pointer): the word is a ROM code address of nat_callbacks */
+    u8 fn;                /* NAT_MEMBER_FN: a NAT_FN, or a NAT_PTR member that holds a function in some states (a union with a function pointer): the word is a ROM code address of nat_callbacks;
+                           * NAT_MEMBER_INDEX: a NAT_PTR member that is a union of a record pointer and a small index (NatIndexUnion): a word below NAT_INDEX_WORDS is the index */
 } NatMember;
 
 typedef struct NatStruct {

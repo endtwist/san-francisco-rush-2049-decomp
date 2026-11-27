@@ -83,7 +83,9 @@ u32 nat_data_section_unplaced(void) { return g_unplaced; }
 
 static void *pointer_value(u8 kind, int fn, u32 word)
 {
-    if ((kind == NAT_FN || fn) && word != 0) {
+    if ((fn & NAT_MEMBER_INDEX) && (word < NAT_INDEX_WORDS || word == 0xFFFFFFFFu))
+        return (void *)(intptr_t)(s32)word;                    /* the index of an index union */
+    if ((kind == NAT_FN || (fn & NAT_MEMBER_FN)) && word != 0) {
         NatAnyFn f = nat_callback_of(word);
         if (f) { void *p; memcpy(&p, &f, sizeof p); return p; }
     }

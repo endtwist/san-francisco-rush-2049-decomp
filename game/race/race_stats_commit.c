@@ -13,6 +13,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/rank_id.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
@@ -86,7 +87,7 @@ static void list_insert(RankWeights *stats, s32 which, s32 base, f32 value, s32 
             if (which == 1) {
                 *holder_byte(base + rank) = (s8)player;
                 if (record->profile->object->note != NULL) {
-                    NAT_AT(rank_ids, table).id[base + rank] = record->profile;
+                    NAT_AT(rank_ids, table).id[base + rank] = rank_id_owner(record->profile);
                 }
             }
             break;
