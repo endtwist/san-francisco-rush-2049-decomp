@@ -3627,7 +3627,7 @@ member	coins_t	next_number	0x354	4	4	1	4	be	s32			N2.tsv	5
 member	names_t	chars	0x0	0	1	1	1	be	u8			N3.tsv	1
 member	fog_t	value	0x0	0	4	1	4	be	f32			N2.tsv	6
 member	places_t	player	0x0	0	1	1	1	be	s8			N3.tsv	4
-member	TextureBank	first	0x0	0	4	1	4	be	ptr			decomp struct field .first (port generator comment)	25
+member	TextureBank	first	0x0	0	4	1	4	be	ptr	NlTexture		decomp struct field .first (port generator comment)	25
 member	TextureBank	count	0x4	8	4	1	4	be	s32			decomp struct field Tab.count (port generator comment)	2
 member	cp_hdr_t	start_time	0x0	0	2	1	2	be	s16			ours race/race.h:41 (RACE_CP_HDR)	7
 member	cp_hdr_t	loop_checkpoint	0x2	2	2	1	2	be	s16			N12.tsv	47
@@ -29171,7 +29171,7 @@ member	TexAnimRow	ticks	0xA	14	2	1	2	be	s16			heap_types.spec	20
 member	TexAnimRow	time	0xC	16	4	1	4	be	f32			heap_types.spec	20
 member	TexAnimRow	data	0x10	24	4	1	4	be	ptr			heap_types.spec	20
 member	TexItem	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
-member	TexItem	resource	0x4	8	4	1	4	be	ptr			heap_types.spec	20
+member	TexItem	resource	0x4	8	4	1	4	be	ptr	NlTexture		heap_types.spec	20
 member	TexItem	output	0x8	16	4	1	4	be	ptr			heap_types.spec	20
 member	TexSequence	count	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	TexSequence	maximum	0x2	2	2	1	2	be	s16			heap_types.spec	20
@@ -31413,3 +31413,12 @@ member	NlRoutePt8	type	0x7	7	1	1	1	be	u8			heap_types.spec	20
 member	NlFontGlyph	image	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	NlFontGlyph	code	0x4	4	1	8	1	be	bytes			heap_types.spec	20
 member	NlFontMetrics	hdr	0x0	0	1	16	1	be	bytes			heap_types.spec	20
+member	NlTexture	name	0x0	0	1	16	1	be	bytes			heap_types.spec	20
+member	NlTexture	width	0x10	16	2	1	2	be	u16			heap_types.spec	20
+member	NlTexture	height	0x12	18	2	1	2	be	u16			heap_types.spec	20
+member	NlTexture	siz	0x14	20	1	1	1	be	u8			heap_types.spec	20
+member	NlTexture	fmt	0x15	21	1	1	1	be	u8			heap_types.spec	20
+member	NlTexture	palette	0x16	22	2	1	2	be	s16			heap_types.spec	20
+member	NlTexture	image	0x18	24	4	1	4	be	ptr			heap_types.spec	20
+member	NlTexture	flags	0x1C	32	4	1	4	be	u32			heap_types.spec	20
+member	NlTexture	spare	0x20	36	4	1	4	be	u32			heap_types.spec	20

@@ -2943,8 +2943,10 @@ extend models
   rect 48 ptr DlRect
   clip 52 ptr DlRect
   pal 56 ptr ext:NlPalette
-#   the texture table and the palette table of each model list: the address of the list's first record (36-byte texture records, 24-byte palette records)
-ptrfield arr_80151AE8_t 0 ext:NlTexture
+#   the texture table and the palette table of each model list: the address of the list's first record (36-byte texture records, 24-byte palette records).
+#   The texture table is typed (NlTexture, the loader's TXHD record, a late extern struct below): the import makes the records of the bank over the
+#   resource block's bytes, whose width, height, flags and image pointer the lookups (MBOX_FindTexture_Err, poly_record_set, tex_anim_*) read
+ptrfield arr_80151AE8_t 0 NlTexture
 ptrfield arr_80138670_t 0 ext:NlPalette
 #   the cache of the last projection mode the 3D list set (arr_8017A510 element 4's word at +8: 1 = orthographic, 0 = perspective, -1 = unknown)
 global scene_ortho_state 0x8017A638 s32
@@ -5087,7 +5089,7 @@ memberattr ResSlot p0C | name=data | ptr=
 memberattr ResSlot w10 | name=fixup_data | ptr=
 memberattr SampleCacheLine buffer | ptr=u8
 memberattr TexAnimRow data | ptr=const:
-memberattr TexItem resource | ptr=const:c:NlTexture
+memberattr TexItem resource | ptr=NlTexture ;;   /* the texture entry the item names: a record of its bank (TextureBank.first), whose image pointer tex_anim_update sets */
 memberattr TexItem output | ptr=const:
 memberattr ai_buffers_t ptr | ptr=s16
 memberattr audio_and_road_data_t audio_resources | ptr=const:u8
@@ -5339,3 +5341,14 @@ struct NlFontGlyph 12 | late | extern
   code  4 bytes[8]
 struct NlFontMetrics 16 | late | extern
   hdr   0 bytes[16]
+#   NlTexture (nl_objs.h): the TXHD directory entry of a texture bank, 36 bytes (name, size, format, palette index, image or display-list pointer, flags)
+struct NlTexture 36 | late | extern
+  name     0 bytes[16]
+  width   16 u16
+  height  18 u16
+  siz     20 u8
+  fmt     21 u8
+  palette 22 s16
+  image   24 ptr u8
+  flags   28 u32
+  spare   32 u32

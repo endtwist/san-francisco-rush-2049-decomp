@@ -1698,6 +1698,7 @@ enum {
     NAT_SID_NlRoutePt8 = 826,
     NAT_SID_NlFontGlyph = 827,
     NAT_SID_NlFontMetrics = 828,
+    NAT_SID_NlTexture = 829,
 };
 
 /* rdram_base_t: 4 bytes native, 128 bytes N64 */
@@ -8026,7 +8027,7 @@ struct TexAnimRow {
 /* TexItem: 24 bytes native, 12 bytes N64 */
 struct TexItem {
     u8 *name;
-    const NlTexture *resource;
+    NlTexture *resource;   /* the texture entry the item names: a record of its bank (TextureBank.first), whose image pointer tex_anim_update sets */
     const void *output;
 };
 

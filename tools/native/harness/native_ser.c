@@ -599,11 +599,12 @@ static s32 pool_record_sid(s32 sid)
 /* The record types the game allocates as arrays (nat_heap_alloc_records: count records of `stride` N64 bytes in one heap block) and the import
  * makes as one: a typed pointer to any record of the block is record k of the array (code indexes from it). The strides are the allocating
  * callers' (hw_codebook_cache_init, hw_dma_init, hw_sample_cache_init, hw_voices_alloc, snd_listener_voice_pools_init, boot_gfx, voices_init,
- * profile_slots_init, level_object_pools_init). */
+ * profile_slots_init, level_object_pools_init). NlTexture: the TXHD directory of a resource slot's block, the records texture_tabs[slot].first names
+ * (the loader's array, nat_res_typed.c; lookups index it: list->first + id). */
 static const struct { const char *type; u32 stride; } array_types[] = {
     { "CodebookNode", 20u }, { "PiRequest", 12u }, { "SampleCacheLine", 24u }, { "AudioBlock", 2576u }, { "ListenerNode", 60u },
     { "VoiceEntity", 44u }, { "SndNode", 0x44u }, { "SndPriorityNode", 12u }, { "EventNode", 0x3Cu },
-    { "VoiceSlot", 24u }, { "VoiceReq", 32u }, { "PakEntry", 44u }, { "ObjNode", 8u },
+    { "VoiceSlot", 24u }, { "VoiceReq", 32u }, { "PakEntry", 44u }, { "ObjNode", 8u }, { "NlTexture", 36u },
 };
 static u32 array_stride(s32 sid)
 {
@@ -951,22 +952,32 @@ void nat_ser_import_roots(const u8 *rdram)
     array_bounds_build(rdram);
     /* the record arrays a typed pointer member of a global block names in a heap arena first (hw.sfd_current: the AudioBlock records of the command buffer):
      * a pointer to a record type the array nests (hw.cmd_cursor: an AudioCmd of a block) is then the array's member, not a view of its own that the array
-     * made later deactivates */
-    for (unsigned ri = 0; ri < nat_nroots; ri++) {
-        const NatRoot *r = &nat_roots[ri];
-        if (r->sid < 0) continue;
-        const NatStruct *st = &nat_structs[r->sid];
-        for (u32 e = 0; e < nat_roots_count_in_ram[ri]; e++) {
-            u32 elem = PHYS(r->n64_base) + e * r->n64_stride;
-            const NatMember *m = &nat_members[st->first];
-            for (u32 i = 0; i < st->nmem; i++, m++) {
-                if (m->kind != NAT_PTR || m->target < 0 || m->fn || array_stride(m->target) == 0) continue;
-                for (u32 k = 0; k < m->count; k++) {
-                    u32 v = be32(rdram + elem + m->n64_off + k * m->es);
-                    if (ptr_into_heap(m, v) && !(ANY_CLAIM && claimed(elem + m->n64_off + k * m->es, 4))) (void)nat_ser_import_ptr_typed(v, m->target);
+     * made later deactivates. The words are taken in address order: the lowest of the pointers into one block starts the array (a bank's first record,
+     * texture_tabs[slot].first), a higher one (a flipbook item's TexItem.resource) is then a record of it, not an array of its own that would end the bank's */
+    {
+        static ArrBound *first;
+        static u32 cap;
+        u32 n = 0;
+        for (unsigned ri = 0; ri < nat_nroots; ri++) {
+            const NatRoot *r = &nat_roots[ri];
+            if (r->sid < 0) continue;
+            const NatStruct *st = &nat_structs[r->sid];
+            for (u32 e = 0; e < nat_roots_count_in_ram[ri]; e++) {
+                u32 elem = PHYS(r->n64_base) + e * r->n64_stride;
+                const NatMember *m = &nat_members[st->first];
+                for (u32 i = 0; i < st->nmem; i++, m++) {
+                    if (m->kind != NAT_PTR || m->target < 0 || m->fn || array_stride(m->target) == 0) continue;
+                    for (u32 k = 0; k < m->count; k++) {
+                        u32 v = be32(rdram + elem + m->n64_off + k * m->es);
+                        if (!ptr_into_heap(m, v) || (ANY_CLAIM && claimed(elem + m->n64_off + k * m->es, 4))) continue;
+                        if (n == cap) { cap = cap ? 2 * cap : 256; first = realloc(first, cap * sizeof *first); }
+                        first[n].phys = v; first[n].sid = m->target; n++;
+                    }
                 }
             }
         }
+        qsort(first, n, sizeof *first, cmp_bnd);
+        for (u32 i = 0; i < n; i++) (void)nat_ser_import_ptr_typed(first[i].phys, first[i].sid);
     }
     for (unsigned ri = 0; ri < nat_nroots; ri++) {
         const NatRoot *r = &nat_roots[ri];
