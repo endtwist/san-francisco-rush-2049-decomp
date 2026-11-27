@@ -33,7 +33,7 @@ void nat_guMtxF2L(const f32 mf[4][4], GuMtx *m)
             e1 = pp_f2i_s32(mf[i][j * 2] * (f32)65536);
             e2 = pp_f2i_s32(mf[i][j * 2 + 1] * (f32)65536);
             *ai++ = ((u32)e1 & 4294901760u) | (u32)((e2 >> 16) & 65535);
-            *af++ = ((u32)(e1 << 16) & 4294901760u) | (u32)(e2 & 65535);
+            *af++ = (((u32)e1 << 16) & 4294901760u) | (u32)(e2 & 65535);   /* the shift on the unsigned word (a negative s32 shifted left is undefined) */
         }
 }
 
