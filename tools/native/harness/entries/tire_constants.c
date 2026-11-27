@@ -4,7 +4,7 @@
  * The original takes the car and the address of a tire descriptor inside it; the native function takes the car and the tire index: the index is
  * derived from the address (car_tire_at).
  */
-#include "native/car_tire.h"
+#include "dc_car_tire.h"
 #include "native/types.h"
 #include "native/nat.h"
 
