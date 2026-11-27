@@ -133,7 +133,9 @@ def source_definitions(tree):
     # a function-pointer variable (`void (*race_load_spin_hook)(void);`, `s32 (*hooks[4])(s32) = {...};`): gdef stops at its parentheses
     pdef = re.compile(r'(?m)^(?!static|extern|typedef|return|else|#)(?:const\s+|volatile\s+)*[A-Za-z_][\w \t\*]*?\(\s*\*\s*(?:const\s+)?(\w+)(?:\[[^\]]*\])*\s*\)\s*\([^;{}()]*\)\s*(?:=|;)')
     # the host shim table (pp_shim_lookup: the OS / libultra / libc functions without a port) left game/runtime for the harness (tools/native/harness/shims)
-    roots = [tree] + [d for d in (os.path.join(os.path.dirname(os.path.abspath(tree)), 'tools', 'native', 'harness', 'shims'),) if os.path.isdir(d)]
+    # (a reference tree from before the move keeps its own table in runtime/shims/gen: its stand-in root's tools/ is this checkout's, whose shims are not its)
+    roots = [tree] + [d for d in (os.path.join(os.path.dirname(os.path.abspath(tree)), 'tools', 'native', 'harness', 'shims'),)
+                      if os.path.isdir(d) and not os.path.isdir(os.path.join(tree, 'runtime', 'shims', 'gen'))]
     for dp, dn, fn in (w for r in roots for w in os.walk(r)):
         dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures', 'proof')]
         for f in fn:

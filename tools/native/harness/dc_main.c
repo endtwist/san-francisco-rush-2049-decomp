@@ -37,6 +37,11 @@
 #if __has_include("runtime/pp_mem.h")
 #include "runtime/pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
 #endif
+#if __has_include("runtime/pp_shadow.h")
+#include "runtime/pp_shadow.h"   /* pp_sp_set_n64: the shadow stack pointer is a host pointer, set by its N64 address */
+#else
+static inline void pp_sp_set_n64(u32 n64) { pp_sp = n64; }   /* the reference tree (--perturb): pp_sp is the N64 address itself (pp_rt.h) */
+#endif
 
 /* provided by the generated dc_targets.c */
 const PPPortInfo *dc_find(u32 addr);
