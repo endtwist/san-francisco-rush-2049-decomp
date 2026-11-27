@@ -10,7 +10,7 @@
  */
 #ifndef PP_MEM_H
 #define PP_MEM_H
-#include "pp_rt.h"
+#include "pp_registry.h"
 
 #ifdef PP_CALLREC
 /* Per-call recording build (tools/native/record_calls.py; pp_registry.c, "PP_CALLREC"): every access to RDRAM or the

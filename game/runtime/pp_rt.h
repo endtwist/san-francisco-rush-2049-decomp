@@ -1,17 +1,13 @@
 /*
- * pp_rt — runtime for the ported game functions.
+ * pp_rt — runtime helpers of the game functions: the fault exit (pp_fault), the MIPS conversion / division semantics (pp_f2i_*, pp_div_*) and
+ * the busy-wait hand-off (pp_spin): pp_rt.c, linked into the production library.
  *
- * The game code is native C over the typed model (game/native). What it still shares with the porting-era code: the shadow stack
- * frames of the threads (PP_FRAME, pp_sp, pp_scratch: 256 KB just above RDRAM, physical 0x00800000..0x0083FFFF), the fault exit
- * (pp_fault), the MIPS conversion / division semantics (pp_f2i_*, pp_div_*) and the busy-wait hand-off (pp_spin): pp_rt.c, linked into
- * the production library. Two layers on top are test and tool infrastructure:
- *   the accessors  typed big-endian loads and stores by N64 address, in their own header (runtime/pp_mem.h): game code does not
- *                  include it;
- *   the registry   pp_call_<ret>(addr, sig, label, n, PPArg...) by ROM address into pp_registry.c (hand port adapter, override or
- *                  generated port, else pp_unported_call: the ROM in the validation interpreter, or a loud stub), in libgamecore_registry.a:
- *                  the production library does not link it. Its declarations stay below for the registry entries (pp_info_* / pp_thunk_*)
- *                  that some converted files still define for diffcheck.
- * Call pp_rt_init() once before running code that uses the shadow stacks.
+ * Test and tool infrastructure lives in its own headers, which no production source includes: the call registry by ROM address (PPArg, pp_call_*,
+ * PPPortInfo: runtime/pp_registry.h), the shadow stacks' N64 view and frames (runtime/pp_shadow.h) and the accessors by N64 address
+ * (runtime/pp_mem.h).
+ *
+ * The shadow stacks of the threads (pp_scratch, pp_sp) are still declared here while the boot kernel saves and restores pp_sp per thread; they
+ * move to pp_shadow.{h,c} with the last production user.
  *
  * ROM: none (C helper)
  */
@@ -22,23 +18,20 @@
 #include <stdint.h>
 #include <string.h>
 
-#define PP_SCRATCH_SIZE 0x00040000u                     /* shadow stacks */
-#define PP_MEM_SIZE     (GC_RDRAM_SIZE + PP_SCRATCH_SIZE)
-#define PP_STACK_TOP    0x8083FF00u                     /* default shadow sp */
-
-extern u8 *pp_scratch;              /* PP_SCRATCH_SIZE bytes at phys 8 MB */
-extern u32 pp_sp;                   /* shadow stack pointer (N64 address) */
-void pp_rt_init(void);              /* idempotent; sets pp_scratch, pp_sp (pp_rt.c) */
+#define PP_SCRATCH_SIZE 0x00040000u                     /* the shadow stacks: 256 KB */
+extern u8 pp_scratch[PP_SCRATCH_SIZE];                  /* the shadow stacks' bytes */
+extern u8 *pp_sp;                                       /* shadow stack pointer, into pp_scratch */
+extern u8 *pp_frame_top, *pp_frame_rom_sp;              /* frame bookkeeping of the harness frames (pp_shadow.h) */
+#define PP_STACK_TOP (pp_scratch + 0x3FF00u)            /* default shadow sp */
+void pp_rt_init(void);              /* idempotent; sets pp_sp (pp_rt.c) */
 void pp_fault(const char *what, u32 addr);   /* longjmps if armed, else fatal */
-u8  *pp_p_slow(u32 a, u32 n);       /* the mirror or shadow-stack bytes of N64 address a (pp_rt.c; the accessors' fast path falls back to it) */
-void pp_shim_bzero(u32 p, s32 n);   /* bzero (ROM 0x80008590) of an address range: the overlay loaders' bss, the mixer's work area (pp_rt.c) */
 
 /* MIPS semantics the host C would otherwise leave undefined.
  * float->int: IDO emits cvt.w.s/d (or trunc.w) under round-to-zero. An
  * out-of-range, infinite or NaN source does NOT give the IEEE 0x7FFFFFFF on the
  * R4300: the FPU raises the unmaskable Unimplemented Operation exception and
  * libultra's __osException stops the faulting thread (panic path ROM
- * 0x8000CEAC, OS_EVENT_FAULT): the game dies. The port does the same: a loud
+ * ROM: 0x8000CEAC, OS_EVENT_FAULT): the game dies. The port does the same: a loud
  * fault (the oracle sees REF and CAND both fault).
  * Narrow destinations take the low bits of the word (sh/sb). */
 #define PP_CVT_INRANGE(v) ((v) > -2147483649.0 && (v) < 2147483648.0)
@@ -47,7 +40,7 @@ static inline s32 pp_f2i_s32(f64 v) {
     return (s32)v; }
 static inline s16 pp_f2i_s16(f64 v) { return (s16)pp_f2i_s32(v); }
 static inline s8  pp_f2i_s8 (f64 v) { return (s8)pp_f2i_s32(v); }
-/* IDO's float->unsigned sequence (ROM e.g. 0x800F5DF0): ctc1 RZ; cvt.w; FCSR
+/* IDO's float->unsigned sequence (ROM: e.g. 0x800F5DF0): ctc1 RZ; cvt.w; FCSR
  * flags (andi 0x78) clear -> the word, except a negative one gives 0xFFFFFFFF
  * (bltz). Its other arm (flags set: retry on v - 2^31, OR bit 31) is written
  * for IRIX, whose kernel emulates the trapped conversion; on the R4300 the
@@ -71,161 +64,6 @@ static inline s32 pp_rem_s32(s32 a, s32 b) { if (!b) pp_fault("division by zero"
 static inline u32 pp_div_u32(u32 a, u32 b) { if (!b) pp_fault("division by zero", 0); return a / b; }
 static inline u32 pp_rem_u32(u32 a, u32 b) { if (!b) pp_fault("division by zero", 0); return a % b; }
 
-/* shadow stack frame: allocated in the scratch region, released at scope exit */
-/* pp_frame_top: pp_sp just above the innermost live shadow frame (its
- * caller's sp); pp_frame_rom_sp: pp_sp of the innermost live frame if that
- * frame was declared ROM-exact (PP_FRAME_ROM), else 0. Maintained by the
- * frame macros and pp_run_port; the validation fallback uses them to place a
- * ROM callee at the ROM's own sp (rt/pp_fallback_rom.c pp_fallback_sp).
- *   PP_FRAME(fp, size)      packed shadow frame (generated ports, most hand
- *                           ports): locals from fp upward, no outgoing area
- *   PP_FRAME_ROM(fp, size)  the ROM's own frame: size = the function's
- *                           `addiu sp,sp,-size`, locals at the ROM's sp
- *                           offsets, the o32 outgoing-argument area at its
- *                           bottom free -> ROM callees run at pp_sp exactly */
-extern u32 pp_frame_top, pp_frame_rom_sp;
-typedef struct { u32 sp, top, rom; } pp_frame_save_;
-static inline void pp_pop_(pp_frame_save_ *saved) { pp_sp = saved->sp; pp_frame_top = saved->top; pp_frame_rom_sp = saved->rom; }
-#define PP_FRAME(fp, size) \
-    pp_frame_save_ _pp_saved __attribute__((cleanup(pp_pop_))) = { pp_sp, pp_frame_top, pp_frame_rom_sp }; \
-    u32 fp = (pp_frame_top = pp_sp, pp_frame_rom_sp = 0, pp_sp = (pp_sp - (u32)(size)) & ~7u)
-#define PP_FRAME_ROM(fp, size) \
-    pp_frame_save_ _pp_saved __attribute__((cleanup(pp_pop_))) = { pp_sp, pp_frame_top, pp_frame_rom_sp }; \
-    u32 fp = (pp_frame_top = pp_sp, pp_sp = (pp_sp - (u32)(size)) & ~7u, pp_frame_rom_sp = pp_sp)
-
-/* cross-function calls (o32 argument classes: i=32-bit int/ptr, f=float,
- * d=double, l=64-bit int) */
-typedef struct { char k; union { u32 i; f32 f; f64 d; u64 l; } v; } PPArg;
-static inline PPArg pp_ai(u32 v) { PPArg a; a.k = 'i'; a.v.i = v; return a; }
-static inline PPArg pp_af(f32 v) { PPArg a; a.k = 'f'; a.v.f = v; return a; }
-static inline PPArg pp_ad(f64 v) { PPArg a; a.k = 'd'; a.v.d = v; return a; }
-static inline PPArg pp_al(u64 v) { PPArg a; a.k = 'l'; a.v.l = v; return a; }
-typedef struct { u32 i; u32 i2; f32 f; f64 d; } PPRet;
-/* every thunk sees PP_MAXARGS PPArgs. pp_call_* collect up
- * to PP_MAXARGS (a vararg callee such as text_printf 0x800BE9E8 may take 17
- * words) and zero-fill the rest ('i' 0), so a thunk reading past the caller's
- * count reads 0, never stack garbage; pp_call() pads a shorter caller array
- * the same way. A call with more than PP_MAXARGS arguments is fatal. */
-#define PP_MAXARGS 32
-PPRet pp_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args);
-void  pp_call_v(u32 addr, const char *sig, const char *label, int n, ...);
-u32   pp_call_i(u32 addr, const char *sig, const char *label, int n, ...);
-f32   pp_call_f(u32 addr, const char *sig, const char *label, int n, ...);
-f64   pp_call_d(u32 addr, const char *sig, const char *label, int n, ...);
-u64   pp_call_l(u32 addr, const char *sig, const char *label, int n, ...);
-
-/* ---- registry ------------------------------------------------------------
- * One PPPortInfo per implementation. origin: 'g' generated (gen/), 'o'
- * override (overrides/), 'h' hand-port adapter (hand/). */
-typedef PPRet (*pp_thunk)(const PPArg *args);
-typedef struct {
-    const char *name; u32 addr; const char *sig; char ret; int rbits; pp_thunk fn; char origin;
-} PPPortInfo;
-/* gen/registry.c: every generated-or-override port, sorted by addr, NULL end */
-extern const PPPortInfo *const pp_registry[];
-extern const int pp_registry_count;
-/* Hand-port adapters (hand/hand_adapters.c, optional): hand ports that run on
- * the mirror. Hand ports are PRIMARY: once installed (pp_hand_install(), which
- * sets pp_hand_table), dispatch prefers them. NULL = none installed. */
-extern const PPPortInfo *const *pp_hand_table;
-void pp_hand_install(void);                       /* defined in hand_adapters.c */
-/* Hand-port auto-discovery: every game/<subsystem>/<key>_adapters.c
- * (key = [a-z0-9_]+, not "hand") is compiled into the validation build and its
- *     const PPPortInfo *const *hand_<key>_register(void);
- * (a NULL-terminated table: same addr/sig/ret as the generated pp_info_<name>
- * if any, origin 'h') is merged by pp_hand_install() after the built-ins of
- * hand_adapters.c. The Makefile generates the call list from the glob; nobody
- * edits hand_adapters.c to add a lane. An entry for an address already present
- * replaces it (and says so on stderr). Hand-port sources an adapter needs:
- * #include them into the adapter TU, or list them in hand/<key>_adapters.mk as
- * `HAND_SRCS += $(GC)/<dir>/<file>.c`. The oracle also links the host shims
- * (shims/, pp_shim_lookup) for adapters that dispatch through them. */
-void pp_hand_add(const PPPortInfo *info);
-void pp_hand_add_list(const PPPortInfo *const *list);   /* NULL-terminated */
-/* registration provenance (shipped-port audit: tools/playable/run --list-ports):
- * pp_hand_add_list_from records SRC for every entry of the list; pp_hand_set_source(SRC)
- * labels every later pp_hand_add / pp_hand_add_list until pp_hand_set_source(NULL);
- * pp_hand_source() reads an entry's label back (NULL: *pc = code address of the
- * registering call). Returns 0 when info is not in the table. */
-void pp_hand_add_list_from(const char *src, const PPPortInfo *const *list);
-void pp_hand_set_source(const char *src);
-int pp_hand_source(const PPPortInfo *info, const char **src, const void **pc);
-int pp_hand_count(void);
-/* hand entries that replaced an earlier hand entry at the same address (two
- * lanes registering one ROM function): the registry check (test/regcheck.c)
- * fails on any. Returns the count; fills up to max pairs. */
-int pp_hand_replacements(const PPPortInfo **was, const PPPortInfo **now, int max);
-/* Registry start-up (test infrastructure: the production library has no registry). pp_registry_start() -- and the first pp_call if
- * nobody called it -- runs pp_rt_init() and pp_registry_init_hook() once. pp_registry.c has a weak no-op; registry_prod.c defines it as
- * pp_hand_install(), so a program that links the registry tables dispatches hand > registry > fallback. The wave-1 validation builds keep
- * the no-op and install (or not) explicitly. */
-void pp_registry_start(void);
-void pp_registry_init_hook(void);
-
-const PPPortInfo *pp_lookup(u32 addr);            /* dispatch target or NULL */
-const PPPortInfo *pp_lookup_generated(u32 addr);  /* gen/override only */
-const PPPortInfo *pp_lookup_hand(u32 addr);       /* hand adapter only */
-const PPPortInfo *pp_lookup_name(const char *name);
-
-/* Dispatch policy. 1 (default, production): a callee with a C port runs as C.
- * 0 (oracle isolation): every pp_call goes to pp_unported_call (ROM in the validation interpreter),
- * so a REF/CAND diff isolates the function under test.
- * pp_use_hand: 1 (default) hand adapters win over generated code. */
-extern int pp_prefer_ports;
-extern int pp_use_hand;
-extern long pp_port_calls, pp_unported_calls;
-
-/* The port currently running (set by pp_call / pp_run_port, NULL outside any)
- * and pp_sp at its entry: the validation fallback derives the ROM callee's
- * stack pointer from them (rt/pp_fallback_rom.c). Drivers that
- * call a port's thunk directly use pp_run_port(); after a longjmp out of a port
- * call pp_port_reset(). */
-extern const PPPortInfo *pp_cur_port;
-extern u32 pp_cur_entry_sp;
-PPRet pp_run_port(const PPPortInfo *p, const PPArg *args);
-/* optional observer of every port entry through pp_run_port / pp_call (NULL = off):
- * tools/port/bootcap.c records which ports a booted game reaches */
-extern void (*pp_port_reach_hook)(const PPPortInfo *p);
-void pp_port_reset(void);
-/* argument count the CALLER passed to the running port (pp_call's n; for a
- * driver calling pp_run_port directly: pp_call_nargs if set >= 0 just before,
- * else strlen(sig)). Vararg ports and the overlay dispatch read it. */
-extern int pp_cur_nargs, pp_call_nargs;
-
-/* ---- overlay-aware dispatch ----------------------------
- * Two code images share 0x8038A400..0x803BB380: image A (front end, ROM
- * *(0x8002B020), loader flag s8 0x8011ED00 "Start") and image B (battle / stunt
- * HUD, weapons, *(0x8002B024), flag s8 0x8011ED04 "Extra"); the game's own
- * loader PrevMaxPath 0x800A11E4 sets the flag after inflating the image and the
- * unloader clears it. A `jal` into the region runs whatever image is resident,
- * so a port of an overlay function is only that function while its image is
- * resident. pp_ovl_resident() reads the game's flags (0 none, 1 A, 2 B);
- * pp_ovl_dispatch(image, fn, a) runs fn when `image` is resident, else hands
- * the call to pp_unported_call with the caller's arguments (validation: the
- * resident ROM bytes run in mipsi; production: loud stub). Callers of an
- * overlay address pass the ROM's full o32 register state (regcheck accepts
- * extra arguments there: the callee is image-dependent). */
-#define PP_OVL_LO 0x8038A400u
-#define PP_OVL_HI 0x803BB380u
-int pp_ovl_resident(void);
-PPRet pp_ovl_dispatch(int image, pp_thunk fn, const PPArg *args);
-
-/* Fallback for an address with no port (or pp_prefer_ports == 0).
- * pp_fallback_rom.c (validation) / pp_fallback_stub.c (production). */
-PPRet pp_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args);
-/* production stub sink counters (rt/pp_fallback_stub.c):
- * pp_stub_stats = CUMULATIVE per-address calls since process start (never
- * reset: a frame loop cannot hide a stub); pp_stub_frame_stats = calls since
- * the last pp_stub_frame_mark() (the per-frame view). pp_stub_stats_reset()
- * is kept for old callers and only starts a new per-frame window. */
-int pp_stub_stats(u32 *addr, long *count, const char **label, int max);
-int pp_stub_frame_stats(u32 *addr, long *count, const char **label, int max);
-void pp_stub_frame_mark(void);
-void pp_stub_stats_reset(void);
-
-/* IPA register-parameter maps of -O3 group-internal ROM functions, used by
- * the validation fallback when a port calls one of them as ROM code. */
-void pp_set_ipa_map(u32 addr, const char *map);
 /* busy-waits: the ROM spins on a value another thread or the hardware changes (e.g. `beql t9,v0,self`).
  * A port calls pp_spin() once per iteration. The boot kernel sets pp_spin_hook = boot_os_spin, which delivers the
  * next hardware event / lets the other N64 threads run; with no hook (the oracles: a single-threaded ROM side would
