@@ -16,7 +16,7 @@
  *
  * The placement records are AnimScene records and their resources AnimKey records (camera/camera_native.h and venue_native.h), the pools are
  * venue_pool_base / venue_pool_next / venue_pool_count, the moving-body table is movcoll_bodies, the level objects are Target records. The
- * placement keys (level.placement_keys) are loader words, read only; the object made for each key is an entry of the table behind
+ * placement keys (level.placement_keys) are big-endian loader words, read only; the object made for each key is an entry of the table behind
  * placement_object (the original overwrote the key word with the object's address, or 0).
  *
  */
@@ -24,6 +24,7 @@
 void movcoll_disable_tag(u32 id);
 #include "native/nat_stage.h"
 #include "native/nat_heap.h"
+#include "native/lang_table.h"
 #include <stdlib.h>
 #include "camera/camera_native.h"
 #include "physics/venue_native.h"
@@ -64,10 +65,21 @@ Target *placement_object(u32 i)
     return placement_objects[i];
 }
 
-/* the key word i of the level's key array (loader data) */
+/* the key word i of the level's key array (loader data: big-endian words of the chunk) */
 static u32 key_word(s32 i)
 {
-    return level.placement_keys[i];
+    return nat_be32(level.placement_keys, (u32)i * 4u);
+}
+
+/* the harness image's key word i: stored big-endian, as the chunk holds it */
+static void key_word_set(s32 i, u32 word)
+{
+    u8 *p = (u8 *)level.placement_keys + (u32)i * 4u;
+
+    p[0] = (u8)(word >> 24);
+    p[1] = (u8)(word >> 16);
+    p[2] = (u8)(word >> 8);
+    p[3] = (u8)word;
 }
 
 /* Does the placement have a resource that is forced into the race? */
@@ -143,7 +155,7 @@ static void pools_allocate(void)
             }
         }
         if (NAT_HARNESS())   /* the recorded image holds the original's address of the object, or 0, in the key word */
-            level.placement_keys[i] = placement_objects[i] != NULL ? heap_payload_origin(placement_objects[i]) : 0u;
+            key_word_set(i, placement_objects[i] != NULL ? heap_payload_origin(placement_objects[i]) : 0u);
     }
 }
 
