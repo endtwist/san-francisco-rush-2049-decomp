@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "runtime/pp_registry.h"   /* PPArg / PPRet / PPPortInfo: the entry records (they left pp_rt.h) */
 #include "runtime/pp_shadow.h"     /* the shadow stacks (PP_SCRATCH_SIZE, pp_sp) */
 #include "nat_thunk.h"

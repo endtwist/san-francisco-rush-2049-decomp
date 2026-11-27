@@ -10,6 +10,7 @@
  *
  *   heap_block_resize_test [OPS [SEED [RUNS]]]      exit 0 iff every run agrees
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "native/nat_heap.h"
 #include <stdarg.h>
 #include <stdio.h>

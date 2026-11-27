@@ -6,6 +6,7 @@
  */
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

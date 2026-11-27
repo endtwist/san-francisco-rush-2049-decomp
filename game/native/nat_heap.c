@@ -363,7 +363,7 @@ static void release(Heap *h, u32 pos, u32 size)
 {
     for (unsigned i = 0; i < nfree_hooks; i++) free_hooks[i](h->arena + pos, size);
     records_end(h, pos, size);
-    nat_obj_free_range(h->origin + pos, size);        /* the records the import of an image made over the bytes end too */
+    nat_records_end_range(h->origin + pos, size);     /* the records the import of an image made over the bytes end too (the serializer's hook) */
 }
 
 void nat_heap_payload_release(const void *place, u32 size)

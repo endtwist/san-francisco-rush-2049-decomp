@@ -14,6 +14,7 @@
 #include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "nat_nb.h"
 
 void pp_osScAddClient(OSSched *scheduler, OSScClient *client, OSMesgQueue *queue);

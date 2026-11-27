@@ -5,7 +5,7 @@
  */
 #ifndef NATIVE_SER_INTERNAL_H
 #define NATIVE_SER_INTERNAL_H
-#include "native/nat.h"
+#include "nat_ser.h"
 
 #define PHYS(a) ((a) & 0x1FFFFFFFu)
 #define RDRAM_MAX NAT_RDRAM_BYTES
@@ -21,10 +21,6 @@ static inline u32 member_span(const NatMember *m) { return m->kind == NAT_BYTES 
 static inline int ptrlike(u8 kind) { return kind == NAT_PTR || kind == NAT_FN; }
 static inline size_t host_size_of(const NatMember *m) { return ptrlike(m->kind) ? sizeof(void *) : (m->kind == NAT_BYTES ? 1 : m->width); }
 
-/* the root tables: per root the elements inside the console memory, the prefix maximum of the end address (roots are sorted by base), the end of root i */
-extern u32 *nat_ser_eff_count;
-extern u32 *nat_ser_hi_prefix;
-u32 nat_ser_root_end(unsigned i);
 void nat_ser_init_tables(void);
 
 /* heap objects, sorted by N64 address; bytes: the bytes the record holds (nat_obj_new_bytes), 0 = its whole span. An object is `count` records of
@@ -36,15 +32,7 @@ extern u32 nat_ser_nobj;
 /* the image: the copy of the last nat_import (harness), or the attached image (the live view's residue) */
 extern u8 *nat_ser_snap;
 
-/* foreign runs (nat_foreign_add); map / local: what is "map" / "local". nat_ser_fdata: the indices of the entries that hold bytes, ascending */
-typedef struct { u32 n64, size; void *host; u32 host_size, elem_n64, elem_host; const char *what; u8 map, local; } NatForeign;
-extern NatForeign *nat_ser_for;
-extern u32 nat_ser_nfor;
-extern u32 *nat_ser_fdata;
-extern u32 nat_ser_nfdata;
-const NatForeign *nat_ser_foreign_find_data(u32 phys);
-const NatForeign *nat_ser_foreign_find_n64(u32 phys);
-int nat_ser_fdata_overlaps(u32 phys, u32 len);
+/* foreign runs: native/nat.h (nat_foreign_runs) */
 
 /* the member element that holds byte `pa`: its native storage, N64 start address, kind and width */
 typedef struct { u8 *host; const NatMember *m; u32 start; u8 kind, width; u32 count; } NatHome;

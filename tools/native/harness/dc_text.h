@@ -9,6 +9,7 @@
  */
 #ifndef DC_TEXT_H
 #define DC_TEXT_H
+#include "../tools/native/harness/nat_ser.h"
 #include "dc_font.h"
 #include "rdl_args.h"
 #include "dc_tex_banks.h"

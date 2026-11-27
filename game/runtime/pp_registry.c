@@ -12,6 +12,7 @@
  *
  * ROM: none (C helper)
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "state.h"
 #include <setjmp.h>
 #include <stdarg.h>

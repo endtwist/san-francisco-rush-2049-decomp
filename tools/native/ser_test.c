@@ -9,6 +9,7 @@
  * size of the merged mapped ranges); pointer statistics. Exit 0 iff every image round-trips.
  */
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -6,11 +6,19 @@
 
 struct NatRes {
     NlRes *res;
+    Heap *heap;             /* the heap the block is in */
     u32 base;
     u32 size;
     int nforeign;
     void **hosts;           /* foreign registrations to undo */
 };
+
+/* the payload of the block nat_heap_alloc gave the original's address `base` of (heap NULL: the default heap) */
+static void *payload_at(Heap *heap, u32 base)
+{
+    Heap *h = heap != NULL ? heap : nat_heap_default();
+    return nat_heap_place(h, base - h->origin);
+}
 
 NatRes *nat_res_load(Heap *heap, int res_id, const unsigned char *file, size_t size, u32 flags, int mirror, const char **err)
 {
@@ -18,11 +26,12 @@ NatRes *nat_res_load(Heap *heap, int res_id, const unsigned char *file, size_t s
     NlLoadParams p = { .base = base, .flags = flags, .mirror = mirror, .first = 1 };
     NlRes *res = nl_res_load(res_id, file, size, &p, err);
     if (!res) {
-        nat_heap_free(nat_map_host(base), 0);
+        nat_heap_free(payload_at(heap, base), 0);
         return NULL;
     }
     NatRes *r = calloc(1, sizeof *r);
     r->res = res;
+    r->heap = heap;
     r->base = base;
     r->size = (u32)size;
     const NlAddrMap *m = nl_res_map(res);
@@ -43,7 +52,7 @@ void nat_res_release(NatRes *r)
     if (!r) return;
     for (int i = 0; i < r->nforeign; i++) nat_foreign_remove(r->hosts[i]);
     nl_res_free(r->res);
-    nat_heap_free(nat_map_host(r->base), 0);
+    nat_heap_free(payload_at(r->heap, r->base), 0);
     free(r->hosts);
     free(r);
 }

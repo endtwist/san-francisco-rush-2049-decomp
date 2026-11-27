@@ -5,6 +5,7 @@
  * the words the original read only. The entry opens the scene state (dc_render_glue.h nat_scene_open), takes the eye record by its address, runs the
  * function and closes the scene again (the frame block's and the lists' changes go to the image).
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "dc_render_glue.h"
 
 void render_view(s32 view, const View *eye);

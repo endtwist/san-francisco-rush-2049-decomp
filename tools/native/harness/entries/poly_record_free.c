@@ -3,6 +3,7 @@
  *
  * The argument is the address of a polygon record of the pool; the native function takes its index.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "../tools/native/harness/nat_thunk.h"
 
 void poly_record_free(s32 record);

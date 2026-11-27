@@ -13,6 +13,7 @@
  *         args, as o32 passes floats when the first argument is a float).
  * Usage: oracle_boot CASEFILE [-f NAME,..] [-v] [-x] [-c covreport]
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "runtime/pp_rt.h"
 #include "runtime/test/mipsi.h"
 #include <setjmp.h>

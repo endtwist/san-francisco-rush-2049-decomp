@@ -10,6 +10,7 @@
  * then the resource is released and the heap must be one free block of the original size again (coalescing).
  * Then all resources are loaded at once, released in reverse and in shuffled order. Exit 0 iff everything holds.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "native/nat_res.h"
 #include <dirent.h>
 #include <stdio.h>

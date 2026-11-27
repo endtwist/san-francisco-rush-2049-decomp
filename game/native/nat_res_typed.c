@@ -348,30 +348,64 @@ static int heap_holds(const void *p)
     return 0;
 }
 
-u32 gfx_address_of(const void *p)
+int gfx_origin_of(const void *p, u32 *word)
 {
-    u32 word;
     int i;
 
-    if (p == NULL)
-        return 0;
-    if (heap_holds(p))
-        return heap_payload_origin(p);
-    if (nat_root_origin(p, &word))
-        return word;
+    if (p == NULL) {
+        *word = 0;
+        return 1;
+    }
+    if (heap_holds(p)) {
+        *word = heap_payload_origin(p);
+        return 1;
+    }
+    if (nat_root_origin(p, word))
+        return 1;
     for (i = 0; i < TYPED_SLOTS; i++)
-        if (typed[i].res != NULL && (word = nl_res_n64(typed[i].res, p)) != 0)
-            return word;
+        if (typed[i].res != NULL && (*word = nl_res_n64(typed[i].res, p)) != 0)
+            return 1;
     for (i = 0; i < 4; i++) {
         const u8 *lo = (const u8 *)frame_outputs[i].host;
 
-        if ((const u8 *)p >= lo && (const u8 *)p < lo + frame_outputs[i].size)
-            return frame_outputs[i].origin + (u32)((const u8 *)p - lo);
+        if ((const u8 *)p >= lo && (const u8 *)p < lo + frame_outputs[i].size) {
+            *word = frame_outputs[i].origin + (u32)((const u8 *)p - lo);
+            return 1;
+        }
     }
-    if (nat_foreign_origin(p, &word))
-        return word;
-    pp_fault("gfx_address_of: a place with no origin", 0);
-    return 0;
+    return nat_foreign_origin(p, word);
+}
+
+u32 gfx_address_of(const void *p)
+{
+    u32 word;
+
+    if (!gfx_origin_of(p, &word))
+        pp_fault("gfx_address_of: a place with no origin", 0);
+    return word;
+}
+
+/* the plain byte objects of the loaded resources over [phys, phys + n) of the original's memory (a record array of a loader has its own layout: not written) */
+void gfx_resource_bytes(u32 phys, u8 *dst, u32 n)
+{
+    int i, k;
+
+    for (i = 0; i < TYPED_SLOTS; i++) {
+        const NlAddrMap *m;
+
+        if (typed[i].res == NULL)
+            continue;
+        m = nl_res_map(typed[i].res);
+        for (k = 0; k < m->n; k++) {
+            const NlMapEnt *e = &m->e[k];
+            u32 lo = e->n64 & 0x1FFFFFFFu, size = e->size < e->host_size ? e->size : e->host_size;
+            u32 a = phys > lo ? phys : lo, z = phys + n < lo + size ? phys + n : lo + size;
+
+            if (e->elem_n64 != 0 || e->host == NULL || a >= z)
+                continue;
+            memcpy(dst + (a - phys), (const u8 *)e->host + (a - lo), z - a);
+        }
+    }
 }
 
 void *gfx_object_at(u32 word)

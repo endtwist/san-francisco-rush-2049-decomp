@@ -5,6 +5,7 @@
  * the entry makes the records the loader would have (the radius word of each, one past the count as well, so that a boundary index does not reach
  * beyond them) and lets the address map resolve the table word to them.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "../tools/native/harness/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
 

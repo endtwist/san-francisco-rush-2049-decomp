@@ -29,6 +29,7 @@
  * synthetic-input validation against the ROM code, not an emulator
  * observation of those states.
  * ==========================================================================*/
+#include "../tools/native/harness/nat_ser.h"
 #include "../race.h"
 #include "race_mirror.h"
 #include "mipsi.h"

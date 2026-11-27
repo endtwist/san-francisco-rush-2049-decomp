@@ -4,6 +4,7 @@
  * The animated object is a record of the camera list that no global block is made of: the entry makes the object at its address (nat_obj_at: its control
  * record, scene header and keys follow through the typed pointers).
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "../tools/native/harness/nat_thunk.h"
 
 void pp_anim_path_reset(s32 idx, AnimObj *cam);

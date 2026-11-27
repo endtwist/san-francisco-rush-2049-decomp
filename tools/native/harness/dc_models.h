@@ -3,6 +3,7 @@
  */
 #ifndef DC_MODELS_H
 #define DC_MODELS_H
+#include "../tools/native/harness/nat_ser.h"
 #include <stdlib.h>
 #include "nat_thunk.h"
 #include "native/loaders/nl_objs.h"

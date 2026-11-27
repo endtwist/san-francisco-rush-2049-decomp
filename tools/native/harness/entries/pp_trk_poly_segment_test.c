@@ -9,6 +9,7 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "../tools/native/harness/nat_thunk_b6.h"
 
 typedef struct TrkVert { s16 x, y, z; u16 w; } TrkVert;

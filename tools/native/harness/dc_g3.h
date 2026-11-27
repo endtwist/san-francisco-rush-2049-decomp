@@ -7,6 +7,7 @@
  */
 #ifndef DC_G3_H
 #define DC_G3_H
+#include "../tools/native/harness/nat_ser.h"
 #include "nat_thunk.h"
 #include "native/nat_gfx3d.h"
 #include "dc_vtx_origin.h"

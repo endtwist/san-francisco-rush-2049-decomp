@@ -5,6 +5,7 @@
  * the scheduler, the two words of the client); the queue is the pointer the address maps to. The words the function changed go back through the address
  * accessors: the client's two words and the scheduler's list head (the address of the client).
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "native/types.h"
 #include "../tools/native/harness/nat_thunk.h"
 

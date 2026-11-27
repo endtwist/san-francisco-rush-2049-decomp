@@ -5,6 +5,7 @@
  * the node's first vector (the caller passes &node->a_x) and the four source vectors as float pointers: the entry makes the node object, passes the address of its
  * first vector and reads each source vector (a word of the caller's frame or of the state) into a local.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "native/types.h"
 #include "../tools/native/harness/nat_thunk.h"
 #include "audio/snd_listener.h"

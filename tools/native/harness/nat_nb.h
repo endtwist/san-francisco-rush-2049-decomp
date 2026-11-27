@@ -13,6 +13,7 @@
 #define NAT_NB_H
 #include <stdlib.h>
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 typedef struct NbBuf { const void *p; u32 n64, size; void (*sync)(void *); } NbBuf;
 static NbBuf nb_bufs[128];

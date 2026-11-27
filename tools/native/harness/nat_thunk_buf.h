@@ -16,6 +16,7 @@
 #include <string.h>
 #include "pp_rt.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 #define NAT_THUNK_BUF_WORDS 64u
 

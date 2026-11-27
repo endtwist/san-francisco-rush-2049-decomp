@@ -94,6 +94,7 @@ static u64 ram_hash(const u8 *p, u32 n)
 }
 #ifdef GC_NATIVE
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 /* G-ram adapter: the image of a field taken from the native state. nat_compose copies the direct image, poisons every byte the
  * model maps and exports the native state over it: the result equals the direct image iff the serializer is lossless. */
 static int g_native_img; static u8 *g_native_buf;

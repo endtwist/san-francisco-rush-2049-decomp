@@ -6,6 +6,7 @@
  * hr_race_clock (the element address as the one argument) started from rdl_hud.c itself, after the text state of dc_text.h that its real callees
  * (text_font_set, font_char_width, text_draw) read: the font table count, the font tables, the texture banks and the glyph page textures.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "dc_text.h"
 
 s32 rdl_hud_race_clock(Blit *blit);
