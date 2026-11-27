@@ -528,8 +528,7 @@ root	video_node_color		0x8011AD88	0	4	1	4	be	u32				1
 root	car_shadow_alpha		0x8011AD8F	0	1	1	1	be	u8				4
 root	corner		0x8011AD90	0	12	4	12	be	struct	QuadCorner			
 root	track_car_body_colors		0x8011ADC0	0	8	19	8	be	struct	track_car_body_colors_t			
-root	car_default_color		0x8011AE58	0	4	1	4	be	struct	car_default_color_t			
-root	venue_colour_table		0x8011AEC0	0	1	104	1	be	u8				
+root	venue_palettes		0x8011AE58	0	4	78	4	be	u32				
 root	venue_ptr_table		0x8011AF90	0	4	248	4	be	ptr				2
 root	car_part_color_words		0x8011B438	0	4	12	4	be	u32				1
 root	track_blend_palette_index		0x8011B468	0	4	19	4	be	s32				2

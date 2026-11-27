@@ -523,7 +523,7 @@ u32 video_node_color;
 u8 car_shadow_alpha;
 QuadCorner corner[4];
 track_car_body_colors_t track_car_body_colors[19];
-car_default_color_t car_default_color;
+u32 venue_palettes[78];
 const void *venue_ptr_table[248];
 u32 car_part_color_words[12];
 s32 track_blend_palette_index[19];
@@ -1901,7 +1901,6 @@ overlay_magic_1_t overlay_magic_1[3014];
 tlut_scratch_t tlut_scratch[1];
 s16 debug_spawn_entries[52];
 u8 venue_static_lists[36];
-u8 venue_colour_table[104];
 u8 random_names_chars[481];
 u8 hint_texts_chars[677];
 u8 race_hud_blits_chars[982];
@@ -62141,10 +62140,7 @@ const NatRoot nat_roots[] = {
     { "car_shadow_alpha", (void *)&car_shadow_alpha, 0x8011AD8Fu, 1, 1, 1, -1, 1, 1 },
     { "corner", (void *)corner, 0x8011AD90u, 4, 12, sizeof(QuadCorner), 671, 0, 0 },
     { "track_car_body_colors", (void *)track_car_body_colors, 0x8011ADC0u, 19, 8, sizeof(track_car_body_colors_t), 177, 0, 0 },
-    { "car_default_color", (void *)&car_default_color, 0x8011AE58u, 1, 4, sizeof(car_default_color_t), 178, 0, 0 },
-    RAW(0,8011AE5C,95),
-    { "venue_colour_table", (void *)venue_colour_table, 0x8011AEC0u, 104, 1, 1, -1, 1, 1 },
-    RAW(95,8011AF28,83),
+    { "venue_palettes", (void *)venue_palettes, 0x8011AE58u, 78, 4, 4, -1, 5, 4 },
     { "venue_ptr_table", (void *)venue_ptr_table, 0x8011AF90u, 248, 4, sizeof(void *), -1, 10, 4 },
     { "car_part_color_words", (void *)car_part_color_words, 0x8011B438u, 12, 4, 4, -1, 5, 4 },
     { "track_blend_palette_index", (void *)track_blend_palette_index, 0x8011B468u, 19, 4, 4, -1, 4, 4 },
@@ -64145,7 +64141,7 @@ const NatRoot nat_roots[] = {
     { "overlay_magic_1", (void *)overlay_magic_1, 0x807B8480u, 3014, 4, sizeof(overlay_magic_1_t), 434, 0, 0 },
     { "tlut_scratch", (void *)tlut_scratch, 0x807E0000u, 1, 64, sizeof(tlut_scratch_t), 431, 0, 0 },
 };
-const unsigned nat_nroots = 2531;
+const unsigned nat_nroots = 2528;
 const NatHeapType nat_heap_types[] = {
     { 28, 668 },
     { 128, 734 },
