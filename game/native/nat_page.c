@@ -41,12 +41,13 @@ void gfx_page_read(u32 phys, u8 *dst, u32 n)
         u32 base = PHYS(rt->n64_base), end = PHYS(nat_roots_end(i));
         u32 w = rt->sid >= 0 ? nat_structs[rt->sid].n64_size : rt->width;
         if (end <= phys || base >= phys + n || !rt->n64_stride) continue;
-        if (tmp_size < w + 8) { tmp_size = w + 8; tmp = realloc(tmp, tmp_size); }
+        u32 span = rt->sid >= 0 && nat_structs[rt->sid].span > w ? nat_structs[rt->sid].span : w;   /* the encoder writes every member, up to the span */
+        if (tmp_size < span + 8) { tmp_size = span + 8; tmp = realloc(tmp, tmp_size); }
         for (u32 e = base >= phys ? 0 : (phys - base) / rt->n64_stride; e < nat_roots_count_in_ram[i]; e++) {
             u32 eb = base + e * rt->n64_stride;
             if (eb >= phys + n) break;
             if (eb + w <= phys) continue;
-            memset(tmp, 0, w);
+            memset(tmp, 0, span);
             nat_root_elem_read_view(rt, e, tmp);
             overlay_bytes(dst, phys, n, tmp, eb, w);
         }
