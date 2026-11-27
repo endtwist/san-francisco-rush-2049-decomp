@@ -8,7 +8,7 @@
 #include "native/nat_bridge.h"  /* the race and car state as plain values */
 #include "render/rdl.h"
 #include "render/rdl_live.h"   /* rdl_live_track_objmap */
-#include "audio/audio_thread.h"   /* gc_audio_task_hook, gc_audio_sp_task_start */
+#include "audio/audio_thread.h"
 #include "audio/audio_out.h"
 /* game/render/render_adapters.c: host decision for the scenery-mask
  * call site 0x8009EBC0 (NULL = the ROM call; set to librender's
@@ -57,7 +57,6 @@ int gcb_registry_size(void) { return pp_registry_count + g_table_n; }
 long gcb_port_calls(void) { return pp_port_calls; }
 long gcb_unported_calls(void) { return pp_unported_calls; }
 
-static long g_audio_tasks;
 
 /* ---- input ---------------------------------------------------------------- */
 /* the controller state the host hands to the game's pad read (the layout of OSContPad) */
@@ -117,8 +116,8 @@ static void car_update_guard(s32 slot, void (*update)(s32 slot))
 }
 
 /* ---- audio ---------------------------------------------
- * game/audio: high-level MusyX mixer + SPSC ring. The producer side is the RSP hook of the boot path (bh_sp below): an audio task (type 2)
- * goes to gc_audio_sp_task_start, which runs the mixer (game/audio) into the ring that AudioOutput.swift reads. */
+ * game/audio: high-level MusyX mixer + SPSC ring. The producer side is the scheduler's RSP start of an audio task (osSpTaskStartGo of type 2,
+ * game/native/nat_hw.c), which hands the task's command list to the mixer sink gc_audio_attach installs (the ring AudioOutput.swift reads). */
 void gcb_audio_init(double rate, int interp) { gc_audio_init(rate, interp); gc_audio_attach(); }
 int  gcb_audio_render(float *out, int frames) { return gc_audio_render(out, frames); }
 void gcb_audio_set_gain(float g) { gc_audio_set_gain(g); }
@@ -126,9 +125,8 @@ int  gcb_audio_buffered(void) { return gc_audio_buffered(); }
 unsigned gcb_audio_underruns(void) { return gc_audio_underruns(); }
 unsigned gcb_audio_dropped(void) { return gc_audio_dropped(); }
 unsigned nat_audio_task_total(void);   /* native/nat_platform.h: the tasks the engine handed to the platform layer */
-/* the audio tasks the mixer got: the scheduler path (an RSP task, the reference build) and the native hand-off (nat_audio_task_submit) */
-long gcb_audio_tasks(void) { return g_audio_tasks + (long)nat_audio_task_total(); }
-static void count_task(u32 data, u32 nsfd) { (void)data; (void)nsfd; g_audio_tasks++; }
+/* the audio tasks the mixer got (nat_audio_task_submit) */
+long gcb_audio_tasks(void) { return (long)nat_audio_task_total(); }
 static int g_res_mapped;           /* cartridge ranges served from <resources>/data */
 
 /* ---- the single resources folder --------
@@ -166,7 +164,7 @@ int gcb_resources_init(const char *dir)
  *   retrace  one VI field per host tick: the boot thread waits until the app granted the field (gcb_boot_tick, 60 Hz from wall time);
  *   pad      port 0 = gcb_set_pad, four controllers present (as every capture); with a quick start (gcb_boot_quickstart) the menu presses
  *            of the venue's pad script until the race is loaded;
- *   sp_task  the RSP: an audio task (type 2) goes to gc_audio_sp_task_start (high-level mixer -> audio_out ring -> AudioOutput.swift); a gfx
+ *   sp_task  the RSP of a graphics task (an audio task never reaches the hook: osSpTaskStartGo hands it to the mixer); a gfx
  *            task (type 1) is the frame the HLE renderer shows: the pages it reads are recorded at that moment (the display list is
  *            complete when the scheduler starts the task) and interpreted off-thread. */
 #include "boot/boot.h"
@@ -181,7 +179,7 @@ typedef struct HleSnap HleSnap;
 static HleSnap *g_boot_snap;   /* the newest frame the boot thread recorded (under g_bm) */
 static void hle_boot_record(uint32_t task);
 static uint32_t g_boot_task;
-static long g_boot_gfx, g_boot_audio;
+static long g_boot_gfx;
 static char g_boot_dir[1024];
 static int quickstart_pad(int ch, u16 *b, s8 *x, s8 *y);
 static int bh_retrace(void *u, u32 field)
@@ -206,7 +204,6 @@ static void bh_pad(void *u, int ch, u16 *b, s8 *x, s8 *y, int *present)
 static void bh_sp(void *u, const struct OSScTask *sc_task, u32 type)
 {
     (void)u;
-    if (type == 2) { gc_audio_task_hook = count_task; gc_audio_sp_task_start(sc_task); g_boot_audio++; return; }
     if (type != 1) return;
     uint32_t task = nat_bridge_sched_task_address(sc_task);   /* the OSTask of the frame's record: the renderer reads it through the model's address view */
     pthread_mutex_lock(&g_bm);
@@ -353,7 +350,7 @@ void gcb_boot_info(GcbBootInfo *o)
     o->granted = g_boot_granted;
     o->frames = nat_bridge_game_frames();   /* game_loop passes */
     o->state = nat_bridge_game_state();
-    o->gfx_tasks = g_boot_gfx; o->audio_tasks = g_boot_audio;
+    o->gfx_tasks = g_boot_gfx; o->audio_tasks = (long)nat_audio_task_total();
     u32 a[64]; long n[64]; const char *l[64];
     o->stubs = pp_stub_stats(a, n, l, 64);
     for (int i = 0; i < o->stubs && i < 8; i++) o->stub_addr[i] = a[i];

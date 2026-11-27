@@ -12,7 +12,8 @@
  *     gc_audio_thread_step (audio thread body -> *0x8011EAA8 = snd_audio_frame: sequencer,
  *     voices, SFD build, task post);
  *   - the DMA-list thread for the PI requests the callback queued -> gc_dma_thread_step;
- *   - the RSP stage of every audio task posted -> gc_audio_sched_audio_tasks (mixer).
+ *   - the RSP stage of every audio task: the scheduler starts it (osSpTaskStartGo of type 2) and its command list
+ *     goes to the mixer sink, here task_sink (the SFD capture, then the mixer).
  * Dispatch: production library (hand > merged registry > shims > loud stub) plus, for musyx
  * functions the merge keeps out (UNTESTED), their batch port (tools/audio/native/gen_table.py).
  * Every musyx call is counted; stubs are listed from the production stub sink.
@@ -30,6 +31,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../sfd_ram.h"
+#include "native/nat_queues.h"   /* hw (the hardware layer: its OSTask words), the mixer sink of the platform */
 
 extern long nat_calls[];
 extern const int nat_n;
@@ -106,6 +108,15 @@ static void hook(u32 data, u32 nsfd)
     g_task++;
 }
 
+/* the platform's mixer sink: every audio task the scheduler runs (its OSTask words are the hardware layer's, hw.task_*), captured, then
+ * mixed as audio_out's own sink does */
+static void task_sink(const AudioTask *task, void *ud)
+{
+    (void)ud;
+    hook(hw.task_data_ptr, task->blocks);
+    gc_audio_submit_task(task->commands, task->blocks);
+}
+
 int main(int argc, char **argv)
 {
     if (argc < 4) { fprintf(stderr, "usage: native DUMP FRAMES OUTDIR [ROM]\n"); return 2; }
@@ -136,7 +147,7 @@ int main(int argc, char **argv)
     wav_hdr(g_w22, 22047, 0); wav_hdr(w48, 48000, 0);
     gc_mixer_init(&g_m22, 0.0, GC_MIX_INTERP_CUBIC);
     gc_audio_init(48000.0, GC_MIX_INTERP_SINC);
-    gc_audio_task_hook = hook;
+    nat_audio_set_sink(task_sink, NULL);
     pp_stub_frame_mark();
     gc_audio_vi_reset();
     gc_sound_cmd_attach();   /* the sound-command thread runs as its priority makes it (sec. 12) */
@@ -159,12 +170,10 @@ int main(int argc, char **argv)
     /* messages the dump caught pending (a retrace the audio thread had not taken yet, a task
      * the scheduler had not run) are handled before the first new retrace */
     g_frame = -1;
-    while (gc_audio_thread_step() >= 0) {
+    while (gc_audio_thread_step() >= 0)
         gc_dma_thread_step();
-        tasks += gc_audio_sched_audio_tasks();
-    }
     gc_dma_thread_step();
-    tasks += gc_audio_sched_audio_tasks();
+    tasks = (long)g_task;
     for (int f = 0; f < frames; f++) {
         if (nwant) {
             if ((u32)tasks >= (u32)nwant) break;
@@ -185,8 +194,6 @@ int main(int argc, char **argv)
             goto drain;
         }
         g_frame = f; g_phase = 0;
-        /* the scheduler thread outranks the audio thread: a task already posted runs first */
-        tasks += gc_audio_sched_audio_tasks();
         g_phase = 1;
         gc_sound_cmd_post_retrace();
         gc_audio_post_retrace();
@@ -195,7 +202,7 @@ int main(int argc, char **argv)
             ;
         gc_dma_thread_step();      /* PI completions of the requests the callback queued */
         g_phase = 2;
-        tasks += gc_audio_sched_audio_tasks();
+        tasks = (long)g_task;
     drain:;
         int got;
         while ((got = gc_audio_render(g_buf, 4096)) > 0) {

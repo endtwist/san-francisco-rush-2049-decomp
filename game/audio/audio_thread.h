@@ -22,16 +22,9 @@
  *                 PI completion it starts the next request of the list the
  *                 engine queued with dma_list_start (sample-cache lines,
  *                 codebooks).               -> gc_dma_thread_step()
- *   scheduler     posts the audio OSScTask to the RSP and, when the RSP is
- *                 done, sends the task's reply message to its reply queue.
- *                                           -> gc_audio_sp_task_start()
- *
- * gc_audio_sp_task_start() is the RSP: for an audio task it synthesises
- * the task's SFD blocks with the high-level mixer (gc_audio_submit_task). The
- * scheduler's osSpTaskStartGo host binding should call it; until
- * the scheduler thread runs natively,
- * gc_audio_sched_audio_tasks() takes the audio tasks the game posted to the
- * scheduler's task queue and completes them the way the scheduler does.
+ *   scheduler     posts the audio OSScTask to the RSP (osSpTaskStartGo of type 2: the
+ *                 host mixer, hw_task_rsp_run) and, when the RSP is done, sends the task's
+ *                 reply message to its reply queue (boot/boot_sched.c).
  *
  * ROM: none (C helper)
  */
@@ -59,19 +52,8 @@ s32 gc_audio_thread_step(void);
  * paused (hw.ai_paused). */
 s32 gc_audio_ai_step(void);
 
-/* RSP stage: if the scheduler task is an audio task (type 2), synthesise it through
- * the mixer (data_ptr, data_size = SFD count) and return the frames queued;
- * otherwise return -1 (not handled). */
-s32 gc_audio_sp_task_start(const struct OSScTask *task);
-
 /* Synthesise `nsfd` SFD blocks at the physical address `data` of the emulated memory through the mixer; returns the frames queued. */
 s32 gc_audio_submit_sfd(u32 data, u32 nsfd);
-
-/* Scaffolding until the scheduler thread runs natively: drain the scheduler task queue
- * and the matching wake-up message of its interrupt queue; run every audio task through
- * gc_audio_sp_task_start and send its done message to its reply queue. Non-audio
- * tasks are left alone (re-queued). Returns the number of audio tasks run. */
-s32 gc_audio_sched_audio_tasks(void);
 
 /* DMA-list thread (dma_thread_main): handle every message waiting on its
  * queue (one PI request completion each: start the next request of the list, or finish the
@@ -103,23 +85,18 @@ void gc_sound_cmd_attach(void);
 #define GC_AUD_AI_PER_VI (22047.0 / 192.0 / 60.0)
 
 /* The whole audio side for one VI frame (what the app calls once per 60 Hz tick):
- *   gc_audio_sched_audio_tasks (an audio task the scheduler holds runs first),
  *   gc_audio_ai_step x the AI interrupts due (fractional carry, GC_AUD_AI_PER_VI),
  *   retrace to the sound-command thread and to the audio thread (the scheduler's clients),
  *   gc_sound_cmd_drain (pri 10: per-frame sound update sound_frame_update + queued commands),
  *   gc_audio_thread_step until the queue is empty (pri 9: MusyX frame callback),
- *   gc_dma_thread_step, gc_audio_sched_audio_tasks (the new task -> mixer -> audio_out ring).
- * Returns the audio tasks synthesised. */
+ *   gc_dma_thread_step.
+ * Returns the audio tasks the scheduler ran in the frame. */
 s32 gc_audio_vi_tick(void);
 
 /* Restart gc_audio_vi_tick's host state: the fractional AI-interrupt carry and the sound-command
  * thread's held message. Call after loading a start image (the N64 state starts over there), so
  * runs from one image are identical within a process. */
 void gc_audio_vi_reset(void);
-
-/* Host observation hook: called with each audio task's (data_ptr, nsfd) just before
- * synthesis (tools: SFD capture / comparison). NULL = none. */
-extern void (*gc_audio_task_hook)(u32 data_ptr, u32 nsfd);
 
 #ifdef __cplusplus
 }
