@@ -976,7 +976,8 @@ struct CarModelSlot 24
 # (lane model-d) The 52 bytes from 0x8013FE90 are one flag table, the ready flags of car ids 0..51 (car_model_slot_ready: car_paint_palette_build sets
 #   flag `index`, fe_car_models_reset clears it), so "slots -3 and -2" are its bytes 8..51; the word after it (0x8013FEC4, slot -2's data word) is
 #   the record array of profile_slots_init.
-global profile_slot_records 0x8013FEC4 ptr PakEntry
+global profile_slot_records 0x8013FEC4 ptr
+ptrglobal profile_slot_records PakEntry
 global language_id 0x8013FEC8 s16
 root car_model_slots 0x8013FEE0 CarModelSlot 52
 #   tex_tlut_load (render/tex_tlut_load.c): a 36-byte texture record; first / last palette entry (bytes) and the palette table's address
