@@ -33,6 +33,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_dispatch.h"
 #include "render/rdl_text.h"
+#include "boot.h"
 
 void fe_menu_enter(void);
 void fe_menu_update(void);
@@ -53,11 +54,12 @@ u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_snd_cmd_post_music_stop(void);
 void pp_snd_cmd_post_stop_all(void);
 void pp_exit_game_hook(void);
+void (*boot_exit_game_hook)(void);   /* HOST (boot.h): NULL in the game */
 void pp_menu_input_sound_play(s32 arg0);
 void menu_input_sound_updown(s32 arg0);
 void menu_input_sound_leftright(s32 arg0);
 void pp_set_next_game_state(s32 arg0);
-s32 pp_viDeadlinePassed(void);
+s32 viDeadlinePassed(void);   /* boot/boot_vi.c */
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
 void RemoveBlit(Blit *blit);                                                          /* hud/RemoveBlit.c */
 void bv_deadline_set(f32 secs);                                                       /* boot/boot_vi.c: the frame deadline */
@@ -122,7 +124,7 @@ void fe_startup_screen(void)
         startup_jingle_started = 1;
         bv_deadline_set(3.0f);
     }
-    if (pp_viDeadlinePassed() == 0) {
+    if (viDeadlinePassed() == 0) {
         if (screen.left_once == 0) return;
         if ((any_edge & 7) == 0) return;
     }
@@ -383,7 +385,7 @@ void fe_after_title_screen(void)
         pp_set_next_game_state(0x10);
         return;
     }
-    if (pp_viDeadlinePassed() == 0) return;
+    if (viDeadlinePassed() == 0) return;
     if (after_title_music != NULL) {
         RemoveBlit(after_title_music);
         after_title_music = NULL;
@@ -606,6 +608,8 @@ void fe_menu_screen(void)
                     pp_snd_cmd_post_music_stop();
                     pp_snd_cmd_post_stop_all();
                     pp_exit_game_hook();
+                    if (boot_exit_game_hook != NULL)
+                        boot_exit_game_hook();   /* HOST (NULL in the game): the app's EXIT GAME option */
                     break;
                 default: break;   /* rows 5 and 8: no action */
                 }

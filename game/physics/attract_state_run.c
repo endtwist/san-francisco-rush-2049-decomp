@@ -15,7 +15,7 @@ Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits)
 void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: viScheduleTick */
 void pp_attract_demo_race(s32 start);
 void controller_and_player_input_clear(void);
-s32 pp_viDeadlinePassed(void);   /* runtime/shims/gen/viDeadlinePassed.c */
+s32 viDeadlinePassed(void);   /* boot/boot_vi.c */
 
 void attract_state_run(void);
 
@@ -48,7 +48,7 @@ void attract_state_run(void)
         pp_attract_demo_race(0);
         attract_run_state.started = 0;
         gstate_next = 4;
-    } else if (((any_edge & 7) && attract_race_running) || pp_viDeadlinePassed()) {
+    } else if (((any_edge & 7) && attract_race_running) || viDeadlinePassed()) {
         selected = (any_edge & 1) != 0;
         if (attract_blit) {
             RemoveBlit(attract_blit);
@@ -56,7 +56,7 @@ void attract_state_run(void)
         }
         pp_attract_demo_race(0);
         attract_run_state.started = 0;
-        if (attract_step == 5 && pp_viDeadlinePassed()) {
+        if (attract_step == 5 && viDeadlinePassed()) {
             gstate_next = 2;
         } else {
             gstate_next = 4;

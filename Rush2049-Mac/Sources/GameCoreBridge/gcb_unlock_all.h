@@ -1,7 +1,7 @@
 /* gcb_unlock_all.h — optional extra "Unlock all" (NEW, NOT original behaviour, off by default; references/unlocks-and-cheats.md).
  *
  * Header-only, so the app bridge (gcb.c: gcb_set_unlock_all_option) and the headless runner
- * (tools/playable/run --unlock-all) run the same code. Include after pp_rt.h. The state is read and written through the typed bridge (native/nat_bridge.h).
+ * (tools/playable/run --unlock-all) run the same code. The state is read and written through the typed bridge (native/nat_bridge.h).
  *
  * It uses the game's own mechanism, the one the developer-name backdoor uses (references/unlocks-and-cheats.md: the
  * profile loader 0x800CCEFC sets the CHEATS screen's ALL CARS / ALL TRACKS / ALL PARTS switches). The
@@ -11,8 +11,8 @@
  * the 0x810-byte player profile and are never written to the Controller Pak; the defaults init
  * 0x800DE45C zeroes them.
  *
- * What it does, from the game-loop entry 0x800FD464 (once per game frame, between frames; the port
- * dispatch's reach hook):
+ * What it does, from the game-loop entry 0x800FD464 (once per game frame, between frames; the boot layer's
+ * boot_game_loop_hook, game/boot/boot.h):
  *   1. any of the three switches not 1 (power-on, after the defaults init, or turned OFF on the CHEATS
  *      screen) -> all three = 1, and a recompute is owed;
  *   2. on every entry to the MAIN MENU (state 0x801174B4 == 0x10) a recompute is owed too;
@@ -28,8 +28,6 @@
 
 #include "native/nat_bridge.h"
 
-#define GCB_UA_GAME_LOOP  0x800FD464u   /* game_loop: entered once per game frame (the port the reach hook sees) */
-
 static volatile int gcb_ua_on;          /* the option */
 static int gcb_ua_busy, gcb_ua_owed;
 static uint32_t gcb_ua_last_state = 0xFFFFFFFFu;
@@ -40,10 +38,10 @@ static int gcb_ua_menu_state(uint32_t st)
     return st == 0x10u || st == 0x20u || st == 0x40u || st == 0x80u || st == 0x100u || st == 0x2000u;
 }
 
-/* call from the port dispatch's reach hook (pp_port_reach_hook) for every port reached */
-static void gcb_ua_reach(const PPPortInfo *p)
+/* call at every entry to game_loop (boot_game_loop_hook) */
+static void gcb_ua_frame(void)
 {
-    if (!gcb_ua_on || gcb_ua_busy || !p || p->addr != GCB_UA_GAME_LOOP) return;
+    if (!gcb_ua_on || gcb_ua_busy) return;
     uint32_t st = nat_bridge_game_state();
     if (st == 0xFFFFFFFFu) return;   /* the game thread has not run yet (static value, references/input-and-controls.md) */
     if (nat_bridge_unlock_switches_apply()) {

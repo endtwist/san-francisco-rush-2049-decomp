@@ -12,6 +12,7 @@
  * those of oracle_physai.c (header there).
  * Usage: oracle_crash CASEFILE [-f NAME] [-v] [-D] [-x] [-c covreport] [-m ipa_maps] */
 #include "runtime/pp_rt.h"
+#include "runtime/pp_mem.h"
 #include "runtime/test/mipsi.h"
 #include "crash/crash.h"
 #include <setjmp.h>

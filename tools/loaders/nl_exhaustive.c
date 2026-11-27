@@ -13,6 +13,9 @@
  *  4. Road (ids 139..157): the game's road_tables_init on each, the table pointers it sets.
  */
 #include "pp_rt.h"
+#if __has_include("pp_mem.h")
+#include "pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
+#endif
 #include "core.h"
 #include <stdio.h>
 #include <stdlib.h>

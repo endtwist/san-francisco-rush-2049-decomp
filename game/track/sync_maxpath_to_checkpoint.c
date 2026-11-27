@@ -18,7 +18,7 @@
 void heap_block_use_count_adjust(void *payload, s32 decrement);
 void *heap_alloc_at(void *at, u32 size);
 s32 bsp_inflate(u32 rom, void *dst, u32 alloc);   /* boot/boot_spine.c: inflate_decompress under the lock */
-void pp_shim_bzero(u32 p, s32 n);                 /* runtime/shims/shims.c */
+void pp_shim_bzero(u32 p, s32 n);                 /* runtime/pp_rt.c: bzero by address */
 
 
 #define OVL_A_START 0x8038A400u        /* link address of the front-end overlay (image A) */

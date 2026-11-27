@@ -9,6 +9,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if __has_include("runtime/pp_mem.h")
+#include "runtime/pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
+#endif
 
 typedef struct { u32 field; u16 b; s8 x, y; u32 hold; int pad; } Step;
 static Step g_st[4096]; static int g_n;

@@ -10,6 +10,7 @@
 #ifndef STATE_H
 #define STATE_H
 #include "pp_rt.h"
+#include "pp_mem.h"
 #include <stddef.h>
 #include <stdint.h>
 

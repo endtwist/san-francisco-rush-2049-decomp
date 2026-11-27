@@ -46,6 +46,7 @@
  * exit: 0 iff no unexpected FAIL. */
 #include "mipsi.h"
 #include "pp_rt.h"
+#include "pp_mem.h"
 #include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>

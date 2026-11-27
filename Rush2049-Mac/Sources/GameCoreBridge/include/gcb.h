@@ -190,17 +190,12 @@ int  gcb_pak_setup(const char *dir);
 int  gcb_rumble(int port);
 
 
-/* shipped-port audit: write the app's production dispatch table (boot_list_ports TSV) */
+/* shipped-port audit: write the app's production dispatch table (TSV; the library has no call registry: header only) */
 int  gcb_list_ports(const char *path);
 /* bytes [addr, addr+len) of the game's initial data image as the resources folder defines it (the code-image data sections; no boot run).
  * len or -1. */
 long gcb_resource_ram_read(const char *resources_dir, uint32_t addr, void *out, long len);
 
-/* counters for the debug overlay */
-long  gcb_port_calls(void);
-long  gcb_unported_calls(void);
-int   gcb_registry_size(void);
-int   gcb_hand_lane_entries(void);   /* entries from ported/hand built-ins + discovered lanes */
 
 #ifdef __cplusplus
 }

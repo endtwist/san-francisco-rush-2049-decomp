@@ -50,7 +50,7 @@ u32 snd_play(u32 index, u32 other, u32 value, u8 mode);   /* audio/snd_play.c: s
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 nargs, ...);   /* memory/event_post.c: event_post, the laps-to-go banner */
 s32 pp_time_to_digits(f32 value, u8 *out, u8 format);   /* hud/time_to_digits.c: time_to_digits */
 void bv_deadline_add(f32 secs);   /* boot/boot_vi.c: viAddTicks */
-f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: viGetTimeToDeadline */
+f32 viGetTimeToDeadline(void);   /* boot/boot_vi.c: (deadline - tick) * seconds per tick */
 
 static void call_sfx(s32 id, s32 slot, s32 a2, s32 a3)
 {
@@ -89,7 +89,7 @@ static void call_branch_remap(s32 b, s32 n, s32* ob, s32* on)
 }
 static f32 call_music_get(void)
 {
-    return pp_shim_viGetTimeToDeadline();
+    return viGetTimeToDeadline();
 }
 static void call_music_set(f32 v)
 {

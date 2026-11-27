@@ -13,6 +13,9 @@
 #include "dc_tex_banks.h"
 #include "native/nat_res.h"
 #include <stdlib.h>
+#if __has_include("runtime/pp_mem.h")
+#include "runtime/pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
+#endif
 
 int gc_res_open(const char *dir);      /* game/core/core.c */
 int gc_res_is_open(void);

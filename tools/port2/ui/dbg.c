@@ -14,6 +14,9 @@
  * the ROM fallback (wave-1 rt/pp_fallback_rom.c logic) with tracing. */
 #include "mipsi.h"
 #include "pp_rt.h"
+#if __has_include("pp_mem.h")
+#include "pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
+#endif
 #include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -17,6 +17,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "pp_rt.h"
+#if __has_include("pp_mem.h")
+#include "pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
+#endif
 #include "native/types.h"
 #include "native/nat.h"
 

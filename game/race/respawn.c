@@ -34,7 +34,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_track_b6.h"
 #include "race/race.h"
-s32 pp_viDeadlinePassed(void);
+s32 viDeadlinePassed(void);   /* boot/boot_vi.c */
 
 void race_respawn_place(Car *car);
 void race_passed_checkpoint(Car *car, f32 t);
@@ -163,7 +163,7 @@ static f32 route_speed(s32 route, s32 idx)
 
 static void checkpoint(Car *car)
 {
-    if (pp_viDeadlinePassed() == 0)
+    if (viDeadlinePassed() == 0)
         race_passed_checkpoint(car, car->clock);
 }
 

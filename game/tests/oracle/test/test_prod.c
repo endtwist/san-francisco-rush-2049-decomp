@@ -29,7 +29,7 @@ static PPRet argprobe(const PPArg *a)
 
 int main(void)
 {
-    pp_rt_init();
+    pp_registry_start();
     /* 1. registry */
     CHECK(pp_registry_count > 0, "empty registry");
     for (int i = 1; i < pp_registry_count; i++)

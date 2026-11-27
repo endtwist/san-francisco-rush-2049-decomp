@@ -96,7 +96,7 @@ int main(int argc, char **argv)
     FILE *o = fopen(out, "w");
     if (!o) { fprintf(stderr, "cannot write %s\n", out); return 2; }
     setenv("PP_STUB_QUIET", "1", 1);
-    pp_rt_init();
+    pp_registry_start();
     signal(SIGALRM, on_alarm);
     for (int d = 0; d < nd; d++) {
         const char *dn = strrchr(dumps[d], '/') ? strrchr(dumps[d], '/') + 1 : dumps[d];

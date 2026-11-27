@@ -1,35 +1,31 @@
 {
  "other": {
   "bridge": 4,
-  "macrocall": 8,
   "lit": 19
  },
  "prod": {
-  "bridge": 1009,
-  "lit": 371,
-  "macrocall": 90,
-  "image": 71,
-  "addr": 168,
-  "dispatch": 11
+  "bridge": 414,
+  "lit": 142,
+  "image": 50,
+  "addr": 89
  },
  "test": {
   "lit": 907,
   "image": 227,
-  "addr": 1159,
+  "addr": 1173,
   "cpu": 1410,
   "goto": 13,
   "name": 21,
-  "bridge": 588,
+  "bridge": 509,
   "dispatch": 20,
   "macrocall": 6
  },
  "header": {
-  "image": 44,
-  "lit": 720,
-  "addr": 191,
-  "bridge": 260,
-  "dispatch": 18,
-  "macrocall": 8
+  "image": 31,
+  "lit": 53,
+  "addr": 31,
+  "bridge": 233,
+  "dispatch": 7
  },
  "generated": {
   "lit": 1948,
@@ -39,9 +35,13 @@
   "image": 9,
   "bridge": 1
  },
- "runtime-other": {
-  "lit": 13,
-  "macrocall": 2,
-  "bridge": 44
- }
+ "harness": {
+  "addr": 248,
+  "bridge": 374,
+  "lit": 864,
+  "dispatch": 20,
+  "image": 33,
+  "macrocall": 8
+ },
+ "runtime-other": {}
 }

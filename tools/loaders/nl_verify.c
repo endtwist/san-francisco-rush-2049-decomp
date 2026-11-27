@@ -10,6 +10,9 @@
  * and after a format's second-stage loader (the final form).
  */
 #include "pp_rt.h"
+#if __has_include("pp_mem.h")
+#include "pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
+#endif
 #include "core.h"
 #include <stdio.h>
 #include <stdlib.h>

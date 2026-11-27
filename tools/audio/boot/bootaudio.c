@@ -17,6 +17,9 @@
 #include <string.h>
 #include <signal.h>
 #include <unistd.h>
+#if __has_include("runtime/pp_mem.h")
+#include "runtime/pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
+#endif
 
 typedef struct { u32 field; u16 buttons; s8 x, y; u32 hold; } Step;   /* tools/playable script lines */
 static Step g_steps[1024];

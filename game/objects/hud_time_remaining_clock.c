@@ -15,7 +15,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_lock_ids.h"
 void pp_text_draw(s16 x, s16 y, const u8 *object);
-f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: (deadline - tick) * seconds per tick */
+f32 viGetTimeToDeadline(void);   /* boot/boot_vi.c: (deadline - tick) * seconds per tick */
 u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_text_color_set(s32 mode);
 void pp_text_depth_set(f32 value);
@@ -56,7 +56,7 @@ s32 pp_hud_time_remaining_clock(Blit *blit)
         return 1;
     if (mode == 0 || mode == 1 || mode == 3)
         return 1;
-    left = pp_shim_viGetTimeToDeadline();
+    left = viGetTimeToDeadline();
     s0 = pp_f2i_s32(left);
     if (s0 < 0)
         s0 = 0;

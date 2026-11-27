@@ -31,7 +31,7 @@ void blink_resurrecting_cars(void);
 void mat3_copy(const f32 *src, f32 *dst);
 void init_camera_on_track_for(const CarData *object);   /* camera/init_camera_on_track.c */
 void setcamview_for(CarData *e);                         /* camera/setcamview.c */
-f32 pp_shim_viGetTimeToDeadline(void);                   /* runtime/shims/shims.c */
+f32 viGetTimeToDeadline(void);   /* boot/boot_vi.c: (deadline - tick) * seconds per tick */
 
 static u32 lcg(void)
 {
@@ -93,7 +93,7 @@ static s32 attract_camera(CarData *rec, s32 s, s32 m)
         return m;
     if (m == 4)
         return m;
-    if (!(pp_shim_viGetTimeToDeadline() > 3.0f))
+    if (!(viGetTimeToDeadline() > 3.0f))
         return m;
     NAT_AT(cam_y_damp_misc.last_clock, s) = race_clock;
     r1 = lcg();

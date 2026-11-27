@@ -10,7 +10,7 @@
  *
  * The screen's state is the members of video_options (countdown_box_on is the deadline-pending flag, confirm_box_on_flags[1] the confirm-pending flag,
  * swap_rows the confirm choice), the button words are the pad globals indexed by the current player (a player outside the table is a fault,
- * NAT_AT), the options are `options`; the retrace deadline check is the C shim pp_viDeadlinePassed.
+ * NAT_AT), the options are `options`; the retrace deadline check is viDeadlinePassed (boot/boot_vi.c).
  *
  * ROM: 0x800B8C14 (1252 bytes)
  */
@@ -26,14 +26,14 @@
 #define OFFSET_LIMIT 32
 #define ROWS 4
 
-s32 pp_viDeadlinePassed(void);
+s32 viDeadlinePassed(void);   /* boot/boot_vi.c */
 void pp_video_options_exit(void);
 void pp_pause_panel_setup(s32 kind);
 void pp_video_options_screen_setup(void);
 void pp_menu_input_sound_play(s32 arg0);
 void menu_input_sound_leftright(s32 arg0);
 void menu_input_sound_updown(s32 arg0);
-void pp_update_viewport(s32 x, s32 y);
+void update_viewport(s32 x, s32 y);   /* boot/boot_vi.c */
 void video_options_draw(void);
 void video_options_title_box_set(void);
 
@@ -77,7 +77,7 @@ void pp_video_options_screen(void)
     if (video_options.open == 0)
         pp_video_options_screen_setup();
     if (video_options.countdown_box_on == 1) {
-        if (pp_viDeadlinePassed()) {
+        if (viDeadlinePassed()) {
             video_options.countdown_box_on = 0;
             video_options.confirm_box_on_flags[1] = 1;
             video_options.swap_rows = 0;
@@ -104,12 +104,12 @@ void pp_video_options_screen(void)
             case 0:
                 video_options.y_offset = offset_step(video_options.y_offset, dz);
                 options.screen_y_offset = (s8)video_options.y_offset;
-                pp_update_viewport(video_options.x_offset, video_options.y_offset);
+                update_viewport(video_options.x_offset, video_options.y_offset);
                 break;
             case 1:
                 video_options.x_offset = offset_step(video_options.x_offset, dz);
                 options.screen_x_offset = (s8)video_options.x_offset;
-                pp_update_viewport(video_options.x_offset, video_options.y_offset);
+                update_viewport(video_options.x_offset, video_options.y_offset);
                 break;
             }
         }
@@ -132,7 +132,7 @@ void pp_video_options_screen(void)
             options.screen_y_offset = 0;
             video_options_reset_word = 0;
             video_dither_filter = 0;
-            pp_update_viewport(0, 0);
+            update_viewport(0, 0);
         }
     }
     video_options_draw();

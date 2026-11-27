@@ -22,6 +22,7 @@
  */
 #include "mipsi.h"
 #include "pp_rt.h"
+#include "pp_mem.h"
 #include <math.h>
 #include <setjmp.h>
 #include <stdio.h>

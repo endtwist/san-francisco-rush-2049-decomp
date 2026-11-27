@@ -19,7 +19,6 @@
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
 #include "render/rdl_text.h"
-#include "rom_calls.h"
 
 s32 pp_text_font_set(s32 selection);
 void pp_text_depth_set(f32 value);

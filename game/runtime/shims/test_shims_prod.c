@@ -115,7 +115,7 @@ int main(void)
         if (k) *k = 0; else snprintf(rootbuf, sizeof rootbuf, ".");
         root = rootbuf;
     }
-    pp_rt_init();
+    pp_registry_start();
 
     /* 1. table */
     CHECK(pp_shim_count > 0, "empty shim table");

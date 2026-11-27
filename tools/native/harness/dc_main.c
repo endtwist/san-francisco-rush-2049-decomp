@@ -34,6 +34,9 @@
 #include <fcntl.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#if __has_include("runtime/pp_mem.h")
+#include "runtime/pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
+#endif
 
 /* provided by the generated dc_targets.c */
 const PPPortInfo *dc_find(u32 addr);
@@ -146,6 +149,7 @@ trunc:
  * from the caller's own frame are checked only for these: a native function has no frame, so an unstaged frame word is not comparable. */
 extern void (*nat_stage_hook)(u32 n64, u32 words);
 __attribute__((weak)) void (*nat_stage_hook)(u32 n64, u32 words) = 0;
+__attribute__((weak)) int nat_harness_replay = 0;   /* game/native/nat_host.c (a tree before it: weak) */
 static unsigned char g_staged[PP_SCRATCH_SIZE / 4 + 1];
 static void stage_mark(u32 n64, u32 words)
 {
@@ -1570,6 +1574,7 @@ int main(int argc, char **argv)
     nat_switch_hook = dc_native_switch;
     g_prer = malloc(GC_RDRAM_SIZE); g_pres = malloc(PP_SCRATCH_SIZE);
     pp_prefer_ports = 0;          /* every call the function makes goes to dc_unported_call */
+    nat_harness_replay = 1;       /* game/native/nat_stage.h NAT_HARNESS(): the converted function replays its staged calls */
     int pass = 0, fl = 0, dup = 0, ran = 0, nskip = 0;
     if (nperturb) return perturb_main(nperturb, secs, maxcases, pert_out, want);
     for (int i = 0; i < g_ncases; i++) {

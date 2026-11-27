@@ -39,13 +39,7 @@ static void note_once(u32 key, const char *what)
  * class 'a' — libc / libm
  * ==================================================================== */
 
-/* bzero 0x80008590 (asm/us/9190.s): zero n bytes, n signed (n <= 0: nothing;
- * swl/word/byte phases only change the order of the same stores). */
-void pp_shim_bzero(u32 p, s32 n)
-{
-    if (n <= 0) return;
-    pp_zero(p, (u32)n);
-}
+/* bzero 0x80008590: pp_shim_bzero is in runtime/pp_rt.c (the overlay loaders and the mixer call it directly) */
 
 /* bcopy 0x8000D2B0 (src, dst, n) -> dst: n == 0 or src == dst: nothing. The ROM copies
  * forward when dst < src or dst >= src + n (signed compares of the virtual addresses: `slt`, `add`), else backward

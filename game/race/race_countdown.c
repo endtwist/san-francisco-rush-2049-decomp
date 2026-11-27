@@ -18,11 +18,11 @@
 #include "native/types.h"
 #include "race/native_bound.h"
 
-f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: the time left to the frame deadline */
+f32 viGetTimeToDeadline(void);   /* boot/boot_vi.c: (deadline - tick) * seconds per tick */
 
 void race_countdown(void)
 {
-    f32 t = pp_shim_viGetTimeToDeadline() + countdown_ceil_bias;
+    f32 t = viGetTimeToDeadline() + countdown_ceil_bias;
     countdown_value = (s16)pp_f2i_s32(t);
     if (!(countdown_value > 0))
         gstate_next = 0x100000;

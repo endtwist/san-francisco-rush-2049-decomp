@@ -45,6 +45,7 @@
  *   -m: IPA argument maps of ROM callees (game/tests/oracle/test/capture_maps.txt)
  * Exit 1 on any FAIL. */
 #include "runtime/pp_rt.h"
+#include "runtime/pp_mem.h"
 #include "runtime/test/mipsi.h"
 #include <setjmp.h>
 #include <stdio.h>

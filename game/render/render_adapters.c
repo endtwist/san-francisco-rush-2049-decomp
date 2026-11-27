@@ -5,11 +5,13 @@
  *   - the race clock HUD element (rdl_hud.c).
  *   - the sprintf wrapper and the text printf (the variadic ports of rdl_text_sprintf.c and rdl_text_printf.c). They take every argument word the
  *     caller placed, so they can shadow the generated fcvt_wrapper / music_tempo_adjust entries.
- * rdl_hud.c is compiled into this unit.
+ * rdl_hud.c is a production source of its own (runtime/Makefile HAND_SRCS); this table is test infrastructure (libgamecore_registry.a).
  *
  * ROM: none (C helper)
  */
-#include "rdl_hud.c"
+#include "runtime/pp_rt.h"
+
+s32 rdl_hud_race_clock(u32 obj);   /* render/rdl_hud.c */
 
 static PPRet hr_race_clock(const PPArg *a)
 {

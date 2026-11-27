@@ -20,7 +20,7 @@
 #include "save/profile_options.h"
 s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
 void pp_lang_update(void);
-void pp_update_viewport(s32 x, s32 y);
+void update_viewport(s32 x, s32 y);   /* boot/boot_vi.c */
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 void pp_records_merge_player(const ProfileRef *handle);   /* save/records_merge_player.c */
 void pp_pak_note_image_release(PakImageObj *obj);   /* objects/pak_note_image_release.c: the callers hand it the profile slot */
@@ -73,7 +73,7 @@ ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
         options.language = (s8)language;
         nat_language_set((s16)(u16)language);
         pp_lang_update();
-        pp_update_viewport((s32)options.screen_x_offset, (s32)options.screen_y_offset);
+        update_viewport((s32)options.screen_x_offset, (s32)options.screen_y_offset);
     }
     for (node = (ProfileRef *)ghost_refs_a.first; node != NULL; node = node->slot->link) {
         if (strcmp((const char *)&node->slot->name[0], (const char *)&record->name[0]) > 0)

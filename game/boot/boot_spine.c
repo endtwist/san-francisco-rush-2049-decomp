@@ -348,6 +348,8 @@ static void game_thread_entry(void *arg)
  * effects / pad updates. frame_loop_state.frames_reset_done is the first-run flag, game_frames the frame counter, gstate the game state bits,
  * gstate_next the previous state, taskcount the gfx tasks in flight (busy-wait), last_input the frame count at the last menu sound
  * start, game_state_flags the menu loop's blit, frame_dl_start <- gfxp (the per-pass display list latch). */
+void (*boot_game_loop_hook)(void);   /* HOST (boot.h): NULL in the game */
+
 s32 bsp_game_loop(void)
 {
     u32 state;
@@ -356,6 +358,8 @@ s32 bsp_game_loop(void)
     f32 seconds;
     s32 result = 0;
 
+    if (boot_game_loop_hook != NULL)
+        boot_game_loop_hook();
     if (frame_loop_state.frames_reset_done == 0) {
         game_frames = 0;
         frame_loop_state.frames_reset_done = 1;

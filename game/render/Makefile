@@ -23,6 +23,8 @@ all: $(BUILD)/librender.a $(BUILD)/rdl_dump
 PORTED  := $(ROOT)/game/runtime
 PBUILD  := $(GC_BUILD_DIR)/ported
 PLIB    := $(PBUILD)/libgamecore_ported.a
+# the call registry, the hand-adapter tables and the shims (test infrastructure): the validation tools dispatch through them
+REGLIB  := $(PBUILD)/libgamecore_registry.a
 # the hand-written subsystems (the boot layer the ports name): libgamecore.a, linked after the ported library
 GCLIB   := $(GC_BUILD_DIR)/lib/libgamecore.a
 PHOST   := $(addprefix $(PBUILD)/host/,core/core.o core/pi_map.o physics/pa_flag_reset.o physics/pa_input_smooth.o physics/pa_pre_sub.o)
@@ -31,9 +33,8 @@ W2_F058 := $(ROOT)/game/render/render_view.c
 
 replay: $(BUILD)/rdl_replay
 
-# The production lib carries the render hand adapters (gamecore/ported/hand/
-# render_adapters.c: 0x8009EBC0 track scenery mask, 0x8010761C race clock) and
-# game/track via HAND_SRCS, so rdl_live / rdl_frame_oracle do not link $(TRK).
+# The registry library carries the render hand adapters (render_adapters.c: 0x8010761C race clock, the two vararg text
+# functions) and the production lib game/track via HAND_SRCS, so rdl_live / rdl_frame_oracle do not link $(TRK).
 # rdl_live: the ROM's per-frame gfx-task build (frame begin
 # 0x800EDDC0, draw 0x800A04C4, end 0x800EDACC) through the production dispatch,
 # byte-compared with the ROM's DL / 2D list / pool / OSTask in a dump.
@@ -41,29 +42,26 @@ live: $(BUILD)/rdl_live
 $(BUILD)/rdl_live.o: $(HERE)/rdl_live.c $(HERE)/rdl_live.h $(PORTED)/pp_rt.h
 	@mkdir -p $(BUILD)
 	$(CC) -O2 -g -std=gnu11 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-parameter -I$(HERE) -I$(PORTED) -I$(ROOT)/game/core -I$(ROOT)/game -c -o $@ $<
-$(BUILD)/rdl_live: $(TOOLS)/rdl_live.c $(TOOLS)/rdl_live_check.c $(TOOLS)/rdl_live_check.h $(BUILD)/rdl_live.o $(BUILD)/librender.a $(HERE)/rdl.h $(PLIB) $(GCLIB) $(PHOST)
+$(BUILD)/rdl_live: $(TOOLS)/rdl_live.c $(TOOLS)/rdl_live_check.c $(TOOLS)/rdl_live_check.h $(BUILD)/rdl_live.o $(BUILD)/librender.a $(HERE)/rdl.h $(REGLIB) $(PLIB) $(GCLIB) $(PHOST)
 	$(CC) -O2 -g -std=gnu11 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-parameter -I$(HERE) -I$(TOOLS) -I$(PORTED) -I$(ROOT)/game/core -I$(ROOT)/game \
-	    -o $@ $(TOOLS)/rdl_live.c $(TOOLS)/rdl_live_check.c $(BUILD)/rdl_live.o $(BUILD)/librender.a $(PLIB) $(GCLIB) $(PHOST) -lz -lm -lpthread
-# ported/Makefile does not know render_adapters.c #includes rdl_hud.c: drop
-# the stale adapter object so the lib picks the edit up
+	    -o $@ $(TOOLS)/rdl_live.c $(TOOLS)/rdl_live_check.c $(BUILD)/rdl_live.o $(BUILD)/librender.a $(REGLIB) $(PLIB) $(GCLIB) $(PHOST) -lz -lm -lpthread
 $(GCLIB): FORCE
 	@$(MAKE) -s -C $(ROOT)/game lib BUILD=$(GC_BUILD_DIR)/lib >/dev/null
-$(PLIB) $(PHOST): FORCE
-	@if [ -f $(PBUILD)/obj/hand/render_adapters.o ] && [ $(HERE)/rdl_hud.c -nt $(PBUILD)/obj/hand/render_adapters.o ]; then rm -f $(PBUILD)/obj/hand/render_adapters.o; fi
+$(REGLIB) $(PLIB) $(PHOST): FORCE
 	@$(MAKE) -s -C $(PORTED) GC_BUILD_DIR=$(GC_BUILD_DIR) lib $(PHOST) >/dev/null
 $(BUILD)/w2_func_8009F058.o: $(W2_F058) $(PORTED)/pp_rt.h
 	@mkdir -p $(BUILD)
 	$(CC) $(PP_CFLAGS) -c -o $@ $<
-$(BUILD)/rdl_replay: $(TOOLS)/rdl_replay.c $(BUILD)/w2_func_8009F058.o $(BUILD)/librender.a $(HERE)/rdl.h $(PLIB) $(GCLIB) $(PHOST)
+$(BUILD)/rdl_replay: $(TOOLS)/rdl_replay.c $(BUILD)/w2_func_8009F058.o $(BUILD)/librender.a $(HERE)/rdl.h $(REGLIB) $(PLIB) $(GCLIB) $(PHOST)
 	$(CC) -O2 -g -std=gnu11 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-parameter -I$(HERE) -I$(PORTED) -I$(ROOT)/game/core -I$(ROOT)/game \
-	    -o $@ $(TOOLS)/rdl_replay.c $(BUILD)/w2_func_8009F058.o $(BUILD)/librender.a $(PLIB) $(GCLIB) $(PHOST) -lz -lm -lpthread
+	    -o $@ $(TOOLS)/rdl_replay.c $(BUILD)/w2_func_8009F058.o $(BUILD)/librender.a $(REGLIB) $(PLIB) $(GCLIB) $(PHOST) -lz -lm -lpthread
 # rdl_frame_oracle: ROM (mipsi, validation only) vs the
 # production C chain for the whole frame build. mipsi is a validation tool and
 # never part of the app.
 oracle: $(BUILD)/rdl_frame_oracle
-$(BUILD)/rdl_frame_oracle: $(TOOLS)/rdl_frame_oracle.c $(BUILD)/rdl_live.o $(BUILD)/librender.a $(HERE)/rdl.h $(PLIB) $(GCLIB) $(PHOST) $(PORTED)/test/mipsi.c
+$(BUILD)/rdl_frame_oracle: $(TOOLS)/rdl_frame_oracle.c $(BUILD)/rdl_live.o $(BUILD)/librender.a $(HERE)/rdl.h $(REGLIB) $(PLIB) $(GCLIB) $(PHOST) $(PORTED)/test/mipsi.c
 	$(CC) -O2 -g -std=gnu11 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-parameter -I$(HERE) -I$(PORTED) -I$(PORTED)/test -I$(ROOT)/game/core -I$(ROOT)/game \
-	    -o $@ $(TOOLS)/rdl_frame_oracle.c $(BUILD)/rdl_live.o $(PORTED)/test/mipsi.c $(BUILD)/librender.a $(PLIB) $(GCLIB) $(PHOST) -lz -lm -lpthread
+	    -o $@ $(TOOLS)/rdl_frame_oracle.c $(BUILD)/rdl_live.o $(PORTED)/test/mipsi.c $(BUILD)/librender.a $(REGLIB) $(PLIB) $(GCLIB) $(PHOST) -lz -lm -lpthread
 FORCE:
 
 $(BUILD)/%.o: $(HERE)/%.c $(HERE)/rdl.h $(HERE)/rdl_internal.h

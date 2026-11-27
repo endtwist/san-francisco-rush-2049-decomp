@@ -47,7 +47,7 @@ typedef struct {
 /* Power on and run until a hook asks to stop (or every thread is dead).
  * Returns 0 on a clean stop, -1 on a resource error. */
 int  boot_run(const BootConfig *cfg);
-/* install the boot hand entries (also done by boot_run) */
+/* the boot start-up of the runtime and the opt-in screens (also done by boot_run) */
 void boot_install(void);
 /* the ONLINE screens (boot_online.c; NEW, not original behaviour): off unless
  * boot_online_set(1) is called before boot_run; boot_install() runs boot_online_install() */
@@ -133,14 +133,14 @@ void boot_pak_power_on(void);
 u8   boot_pak_status(int port);
 int  boot_pak_joybus(int port, const u8 *cmd, int tx, u8 *res, int rx);
 
-/* overlay-aware dispatch (boot_overlay.c): image 1 front end, 2 battle */
-void boot_overlay_install(void);
-void boot_overlay_add(const PPPortInfo *p, int image);
-/* shipped-port audit: write every ROM address production dispatches to C code
- * (name, tier, registration source; overlay addresses per image) as TSV; returns the rows */
-#include <stdio.h>
-int boot_list_ports(FILE *f);
-void boot_overlay_add_from(const PPPortInfo *p, int image, const char *src);
+/* the host's per-frame hook (NULL in the game): called at every entry to game_loop (ROM 0x800FD464), before its first statement. The app's
+ * and the runner's options (unlock all, exit game) and the side-by-side frame count use it; the original has no such call. */
+extern void (*boot_game_loop_hook)(void);
+/* the host's EXIT GAME hook (NULL in the game): called after the main menu's EXIT GAME item called the empty ROM function 0x800EE7AC */
+extern void (*boot_exit_game_hook)(void);
+/* the host's code-image hook (NULL in the game): called when boot_res_load_code has loaded a code image (boot_res_overlay says which overlay
+ * is resident), before the game's code runs on it */
+extern void (*boot_res_code_loaded_hook)(void);
 
 /* ---- resources (boot_res.c) ----------------------------------------------- */
 int  boot_res_open(const char *dir);         /* 0 ok */

@@ -13,7 +13,7 @@
 #include "native/nat_stage.h"
 #include "frontend/text_native.h"
 void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: the frame deadline */
-s32 pp_viDeadlinePassed(void);
+s32 viDeadlinePassed(void);   /* boot/boot_vi.c */
 PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1);
 void pp_results_standings_text(void);
 void pp_ghost_save_update(void);
@@ -49,7 +49,7 @@ void pp_results_screen_step(void)
         break;
     case 2:
         for (i = 0; i < num_humans; i++) {
-            if ((players[nat_idx(i, 4)].edge & 3) != 0 || pp_viDeadlinePassed() != 0) {
+            if ((players[nat_idx(i, 4)].edge & 3) != 0 || viDeadlinePassed() != 0) {
                 pp_menu_input_sound_play(players[nat_idx(i, 4)].edge);
                 pp_results_screen_mode_set(3);
             }
@@ -97,8 +97,8 @@ void pp_results_screen_step(void)
             }
             pp_results_standings_text();
             bv_deadline_set(15.0f);
-        } else if ((any_edge & 3) != 0 || pp_viDeadlinePassed() != 0) {
-            if (game_mode != 2 && pp_viDeadlinePassed() != 0 && results.record_kind == 0) {
+        } else if ((any_edge & 3) != 0 || viDeadlinePassed() != 0) {
+            if (game_mode != 2 && viDeadlinePassed() != 0 && results.record_kind == 0) {
                 results.record_kind = 1;
                 pp_results_standings_text();
                 bv_deadline_set(15.0f);

@@ -6,8 +6,8 @@
  * registry call of the callee (address, arguments) and its recorded effect; a native local has no N64 address, and what the callee
  * wrote into the caller's frame is only in the recording. So under the harness the function issues the registry call (the call is
  * checked against the log, its effect on the state is applied) and takes the results it wrote into locals from the original's frame
- * words; in the end state it makes the direct call. The harness turns the registry's port preference off (pp_prefer_ports == 0, set
- * by harness/dc_main.c; the game runs with it on), which is what NAT_HARNESS() tests:
+ * words; in the end state it makes the direct call. The harness sets nat_harness_replay (harness/dc_main.c; the game leaves it 0),
+ * which is what NAT_HARNESS() tests:
  *
  *   NAT_CALL(replay_call, direct_call, read_results...)
  *       replay_call   the rom_calls.h macro call with N64 operands: state operands as nat_map_n64(p), a local operand as the address it
@@ -24,9 +24,9 @@
 #include "pp_rt.h"
 #include "native/nat.h"
 
-extern int pp_prefer_ports;
+extern int nat_harness_replay;       /* native/nat_host.c */
 extern u32 pp_sp;
-#define NAT_HARNESS() (!pp_prefer_ports)
+#define NAT_HARNESS() (nat_harness_replay)
 #define NAT_CALL(replay, direct, ...) do { if (NAT_HARNESS()) { replay; __VA_ARGS__; } else { direct; } } while (0)
 /* the original's own frame: a PP_FRAME(fp, size) frame starts at (pp_sp - size) & ~7; the recording holds the callee's results at these addresses */
 #define NAT_FRAME_ADDR(size, off) ((((pp_sp) - (u32)(size)) & ~7u) + (u32)(off))
