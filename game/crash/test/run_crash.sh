@@ -32,7 +32,7 @@ make -s -C "$G" lib BUILD="$LB/lib" >/dev/null
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_crash" \
     "$D/oracle_crash.c" "$P"/crash_detect.c "$P"/crash_effect.c "$P"/crash_wreck.c "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
-    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$LB/ported/libgamecore_ported.a" "$LB/lib/libgamecore.a" "$G/core/pi_map.c" \
+    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" "$LB/ported/libgamecore_ported.a" "$LB/lib/libgamecore.a" "$G/core/pi_map.c" \
     "$G/physics/pa_flag_reset.c" "$G/physics/pa_input_smooth.c" "$G/physics/pa_pre_sub.c" -lz -lm -lpthread
 [ "$BUILD_ONLY" = 1 ] && { echo "PASS crash (build only)"; exit 0; }
 cat "$D"/cases_crash_*.txt >"$GCB/cases_crash.txt"

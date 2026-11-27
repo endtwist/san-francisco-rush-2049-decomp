@@ -15,6 +15,7 @@
 #include "native/types.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include "../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 _Static_assert(sizeof(NlSampleSource) == sizeof(SampleSource), "SampleSource size");
 _Static_assert(offsetof(NlSampleSource, kind) == offsetof(SampleSource, kind), "SampleSource.kind");

@@ -24,6 +24,7 @@
 #include "runtime/pp_registry.h"   /* PPArg / PPRet / PPPortInfo: the entry records (they left pp_rt.h) */
 #include "runtime/pp_shadow.h"     /* the shadow stacks (PP_SCRATCH_SIZE, pp_sp) */
 #include "nat_thunk.h"
+#include "../../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 /* the span in bytes, from n64, that the recorded call touched within `limit` bytes (dc_main.c): the size of a host copy */
 u32 dc_case_extent(u32 n64, u32 limit);

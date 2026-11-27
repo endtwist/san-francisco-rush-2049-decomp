@@ -13,6 +13,7 @@
 #include <string.h>
 #include <math.h>
 #include "pp_rt.h"
+#include "../../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 #if __has_include("pp_mem.h")
 #include "pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
 #endif

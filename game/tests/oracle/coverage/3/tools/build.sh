@@ -16,7 +16,7 @@ CF="-O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$P/rt -I$
 cc $CF -c "$HERE/oracle3.c" -o "$B/obj/oracle3.o"
 SRCS=$(make -s -C "$P" list)
 PORT=""; for s in $SRCS; do PORT="$PORT $B/obj/${s%.c}.o"; done
-REST="$B/obj/rt/pp_fallback_rom.o $B/obj/rt/mipsi.o $B/obj/hand/hand_adapters.o $B/host/race/race.o $B/host/core/core.o $B/host/core/os_shim.o"
+REST="$B/obj/rt/pp_fallback_rom.o $B/obj/rt/mipsi.o $B/obj/hand/hand_adapters.o $B/host/race/race.o $B/host/core/core.o $B/host/core/test/rdram_mirror.o $B/host/core/os_shim.o"
 cc -o "$B/oracle3" $PORT "$B/obj/oracle3.o" $REST -lz -lm
 # coverage build of coverage/3's subsystems
 COV3_SUBS="physics frontend objects camera track input inflate effects hud battle"

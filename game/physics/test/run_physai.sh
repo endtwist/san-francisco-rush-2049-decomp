@@ -32,7 +32,7 @@ SRCS="$(ls "$P"/pa_*.c) $(ls "$G"/ai/ai_*.c 2>/dev/null || true)"
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_physai" \
     "$D/oracle_physai.c" $SRCS ${PHYSAI_EXTRA_SRC:-} "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
-    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$LB/ported/libgamecore_ported.a" "$LB/lib/libgamecore.a" "$G/core/pi_map.c" -lz -lm -lpthread
+    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" "$LB/ported/libgamecore_ported.a" "$LB/lib/libgamecore.a" "$G/core/pi_map.c" -lz -lm -lpthread
 [ "$BUILD_ONLY" = 1 ] && { echo "PASS physai (build only)"; exit 0; }
 cat "$D"/cases_physai_*.txt >"$GCB/cases_physai.txt"
 set +e

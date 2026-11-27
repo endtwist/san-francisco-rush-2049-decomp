@@ -24,7 +24,7 @@ make -s -C "$G/runtime" lib GC_BUILD_DIR="$LB" >/dev/null
 make -s -C "$G" lib BUILD="$LB/lib" >/dev/null
 PROD_LIBS="$LB/ported/libgamecore_ported.a $LB/lib/libgamecore.a $G/core/pi_map.c"
 $CC -std=gnu11 -O2 -ffp-contract=off -Wall -Wextra $PPINC -o "$B" \
-    "$D/test_race.c" "$D/race.c" $PPRT "$D/../core/core.c" $PROD_LIBS -lz -lm -lpthread
+    "$D/test_race.c" "$D/race.c" $PPRT "$D/../core/core.c" "$D/../core/test/rdram_mirror.c" $PROD_LIBS -lz -lm -lpthread
 set +e
 # arg 5: the autopilot-driven human race (references/race-rules.md: lap-time records, splits, human finish)
 run_prog "$B" "$D/fixtures/race1_events.fix" "${RACE_TRACE:-$DUMPS_RACE/trace_race1.bin}" "$D/fixtures/attract_events.fix" "${RACE_ATTRACT_TRACE:-$DUMPS_RACE/trace_attract.bin}" \
@@ -34,7 +34,7 @@ rm -f "$B"
 # race_rank_update run as original MIPS (mipsi) and as C on synthetic states.
 set -e
 $CC -std=gnu11 -O2 -ffp-contract=off -Wall -Wextra $PPINC -o "$B.orc" \
-    "$D/test/oracle_race.c" "$D/test/mipsi.c" "$D/race.c" $PPRT "$D/../core/core.c" $PROD_LIBS -lz -lm -lpthread
+    "$D/test/oracle_race.c" "$D/test/mipsi.c" "$D/race.c" $PPRT "$D/../core/core.c" "$D/../core/test/rdram_mirror.c" $PROD_LIBS -lz -lm -lpthread
 set +e
 # two base states: Track 1 player race (oracle_base.fix)
 # and Track 2 (oracle_track2.fix, cut by `oracle_race --make` from
@@ -56,7 +56,7 @@ set -e
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_hand" \
     -I"$D/test" "$D/test/oracle_hand.c" $RACE_HAND_SRCS "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
-    "$G/runtime/test/mipsi.c" "$G/core/core.c" $PROD_LIBS -lz -lm -lpthread
+    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" $PROD_LIBS -lz -lm -lpthread
 set +e
 cat "$D"/test/cases_sim_*.txt "$D"/test/cases_race_*.txt >"$GCB/cases_hand.txt"
 run_prog "$GCB/oracle_hand" "$GCB/cases_hand.txt" -c "$GCB/branches_unexecuted.txt" | grep -v '^INVALID'; rc3=${PIPESTATUS[0]}
@@ -84,7 +84,7 @@ fi
 set -e
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_load" "$D/test/oracle_load.c" "$D/race_load.c" "$D/load_frame.c" \
-    "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" $PROD_LIBS -lz -lm -lpthread
+    "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" $PROD_LIBS -lz -lm -lpthread
 set +e
 cat "$D"/test/cases_load_*.txt >"$GCB/cases_load.txt"
 rc5=0

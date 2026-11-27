@@ -24,7 +24,7 @@ SRC = os.path.join(GC, 'race', 'race_load.c')
 def others():
     rt = GC + '/runtime/'
     return [HERE + '/oracle_load.c', rt + 'pp_registry.c', rt + 'pp_fallback_rom.c', rt + 'mipsi.c',
-            GC + '/core/core.c', GC + '/core/os_shim.c']
+            GC + '/core/core.c', GC + '/core/test/rdram_mirror.c', GC + '/core/os_shim.c']
 
 
 def main():

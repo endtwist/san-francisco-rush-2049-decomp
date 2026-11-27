@@ -43,7 +43,7 @@ for s in $SRCS $HDRS $NATIVE_SRCS "$GCB/ported/libgamecore_ported.a"; do [ "$s" 
 # recorders live with the registry, runtime/pp_registry.c) link the registry library in front of it.
 REGLIB=""; { [ -n "$PP_TRACE" ] || [ -n "$PP_CALLREC" ]; } && REGLIB="$GCB/ported/libgamecore_registry.a"
 if [ $NEED = 1 ]; then
-  cc $CF -o "$OUT/run_bin" $SRCS $REGLIB "$GCB/ported/libgamecore_ported.a" "$GC/core/core.c" \
+  cc $CF -o "$OUT/run_bin" $SRCS $REGLIB "$GCB/ported/libgamecore_ported.a" "$GC/core/core.c" "$GC/core/test/rdram_mirror.c" \
      "$GC/physics/pa_flag_reset.c" "$GC/physics/pa_input_smooth.c" "$GC/physics/pa_pre_sub.c" \
      $NATIVE_SRCS -lz -lm -lpthread
 fi
@@ -55,7 +55,7 @@ case " $* " in *" --discover "*)
   # development-only reach discovery (tools/playable/discover.c): unported calls run as ROM code in mipsi
   BIN="$OUT/run_discover"; DN=0; [ -x "$BIN" ] || DN=1
   for s in $SRCS $HDRS "$HERE/discover.c" "$GC_RT/test/mipsi.c" "$GCB/ported/libgamecore_ported.a"; do [ "$s" -nt "$BIN" ] && DN=1; done
-  [ $DN = 1 ] && cc $CF -o "$BIN" $SRCS "$HERE/discover.c" "$GC_RT/test/mipsi.c" "$GCB/ported/libgamecore_registry.a" "$GCB/ported/libgamecore_ported.a" "$GC/core/core.c" \
+  [ $DN = 1 ] && cc $CF -o "$BIN" $SRCS "$HERE/discover.c" "$GC_RT/test/mipsi.c" "$GCB/ported/libgamecore_registry.a" "$GCB/ported/libgamecore_ported.a" "$GC/core/core.c" "$GC/core/test/rdram_mirror.c" \
      "$GC/physics/pa_flag_reset.c" "$GC/physics/pa_input_smooth.c" "$GC/physics/pa_pre_sub.c" \
      $NATIVE_SRCS -lz -lm -lpthread;;
 esac

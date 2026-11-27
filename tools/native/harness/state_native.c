@@ -29,6 +29,7 @@
 #include "../../../game/boot/boot.h"
 #include "runtime/pp_shadow.h"
 #define DC_DEFAULT_HEAP_WORD 0x801527C8u   /* heap.default_heap: the word a case reads when it reads the default heap */
+#include "../../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 const int dc_native_identity = 0;
 

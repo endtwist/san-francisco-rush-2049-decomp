@@ -28,6 +28,7 @@
 #include "../../game/audio/musyx/musyx_os.h"
 #include "boot_libultra.h"
 #include "boot_vi.h"
+#include "../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 extern OSMesgQueue hw_dma_queue;
 

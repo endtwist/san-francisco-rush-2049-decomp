@@ -33,6 +33,7 @@
 #include "../race.h"
 #include "race_mirror.h"
 #include "mipsi.h"
+#include "../../core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 /* race_passed_checkpoint takes the typed car (race.c); the car is the object the state's address map gives for the mirror's address */
 void race_passed_checkpoint(void *car, f32 t);
