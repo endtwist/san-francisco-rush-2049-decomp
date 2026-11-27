@@ -46,7 +46,7 @@ static void stat(NatHwStat what)
     if (s_dev.stat) s_dev.stat(what);
 }
 
-/* an audio task never reaches osSpTaskStartGo: the frame's command list goes to the host mixer (nat_audio_task_submit), which counts it here */
+/* an audio task's command list goes to the host mixer (nat_audio_task_submit, from osSpTaskStartGo), which counts it here */
 static void audio_task_stat(void) { stat(NAT_STAT_AUDIO_TASK); }
 
 void nat_hw_devices_set(const NatHwDevices *d)
@@ -264,15 +264,20 @@ void osSpTaskLoad(OSScTask *task)
     (void)task;
 }
 
-/* osSpTaskStartGo: the task goes to the host (the sp_task hook); its completion event follows at the next hardware step (a
- * graphics task's RDP part right after) */
+/* osSpTaskStartGo: a graphics task goes to the host (the sp_task hook); an audio task is the host mixer's: the RSP part of the hardware layer
+ * (hw_task_rsp_run) hands it the task's command list (the mixer's sink counts it). The completion event follows at the next hardware step (a
+ * graphics task's RDP part right after). */
+void hw_task_rsp_run(const OSScTask *task);     /* game/audio/musyx/hw_task_submit.c */
 void osSpTaskStartGo(OSScTask *task)
 {
     uint32_t type = task->task_type;
 
-    if (type == 1) stat(NAT_STAT_GFX_TASK);
-    else if (type == 2) stat(NAT_STAT_AUDIO_TASK);
-    if (s_dev.sp_task) s_dev.sp_task(s_dev.user, task, type);
+    if (type == 2) {
+        hw_task_rsp_run(task);
+    } else {
+        if (type == 1) stat(NAT_STAT_GFX_TASK);
+        if (s_dev.sp_task) s_dev.sp_task(s_dev.user, task, type);
+    }
     nat_hw_sp_started(type);
 }
 

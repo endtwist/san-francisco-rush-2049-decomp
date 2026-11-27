@@ -136,9 +136,17 @@ static OSMesgQueue *dc_audio_reply_queue(void)
         nat_queue_create(NAT_Q_AUDIO_REPLY);
     return q;
 }
+/* the RCP scheduler's two message queues (the original's are embedded in its record sched at 0x8002E8E8: the interrupt queue at +0x40 with its
+ * 8 slots at +0x58, the command queue at +0x78 with its slots at +0x90): platform objects natively, which the record points at
+ * (bs_sched_objects); made here for a case, as osCreateScheduler made them at boot */
+void bs_sched_objects(OSSched *sc);     /* boot/boot_sched.c */
+static void dc_sched_made(void) { if (sched.interrupt_queue == NULL) bs_sched_objects(&sched); }
+static OSMesgQueue *dc_sched_interrupt_queue(void) { dc_sched_made(); return sched.interrupt_queue; }
+static OSMesgQueue *dc_sched_command_queue(void) { dc_sched_made(); return sched.command_queue; }
 /* the heap lock too: made at its first take natively (nat_host.c), at boot in the original; made here, its creation is no switch point of the call */
 static DcLock dc_locks[] = { { 0x801497D0u, nat_si_queue, 0x801527E4u }, { 0x801497A8u, nat_input_lock, 0x80152730u }, { 0x80152750u, dc_audio_reply_queue, 0x8015276Cu },
-                             { 0x80142728u, nat_snd_lock, 0x80142768u }, { 0x80152770u, nat_heap_lock, 0x801527A0u }, { 0x801461D0u, nat_text_lock, 0x801461FCu } };
+                             { 0x80142728u, nat_snd_lock, 0x80142768u }, { 0x80152770u, nat_heap_lock, 0x801527A0u }, { 0x801461D0u, nat_text_lock, 0x801461FCu },
+                             { 0x8002E928u, dc_sched_interrupt_queue, 0x8002E940u }, { 0x8002E960u, dc_sched_command_queue, 0x8002E978u } };
 #define DC_NLOCKS (sizeof dc_locks / sizeof dc_locks[0])
 static void dc_img_wr32(u8 *rdram, u32 n64, u32 v)
 {
@@ -303,6 +311,7 @@ static const DcKQueueAt dc_kqueues[] = {
     { kq_si_lock, 0x801497D0u, 0x801527E4u }, { kq_text_lock, 0x801461D0u, 0x801461FCu },
     { kq_si_event, 0x80035458u, 0x80150F18u }, { kq_loader_lock, 0x80035440u, 0x8002F180u }, { kq_loader_request, 0x80156BB0u, 0x80156BD4u },
     { kq_frame_request, 0x8002ECF8u, 0x8002ED10u }, { kq_frame_reply, 0x8002ECC0u, 0x8002ECD8u }, { kq_rumble, 0x80154378u, 0x8015439Cu },
+    { dc_sched_interrupt_queue, 0x8002E928u, 0x8002E940u }, { dc_sched_command_queue, 0x8002E960u, 0x8002E978u },
 };
 #define DC_NKQUEUES (sizeof dc_kqueues / sizeof dc_kqueues[0])
 static int dc_made_q0, dc_made_t0, dc_made_ready;
@@ -334,6 +343,16 @@ static u32 kq_addr(const OSMesgQueue *q, u32 *buf)
 {
     for (unsigned i = 0; i < DC_NKQUEUES; i++) if (dc_kqueues[i].get() == q) { if (buf) *buf = dc_kqueues[i].buf; return dc_kqueues[i].n64; }
     return 0;
+}
+/* the address map of the platform queues (a member that points at one: OSScTask.reply_queue of the frame and audio task records): the original's
+ * queue records of the table above, as the runner's kernel image places them (tools/playable/kernel_image.c) */
+#define DC_RDP_SIZE 0x80084A50u     /* the RDP output size record a graphics task points at (kernel_image.c K_RDP_SIZE) */
+static u32 dc_kqueue_n64(const void *p)
+{
+    u32 a = kq_addr((const OSMesgQueue *)p, NULL);
+    if (a) return a;
+    if (p == frame_task_rdp_size_object()) return DC_RDP_SIZE;
+    return 0xFFFFFFFFu;
 }
 static u32 kmsg_word(OSMesg m)
 {
@@ -463,6 +482,11 @@ static void export_made(u8 *rdram)
 
 void dc_native_import(const u8 *rdram, const u8 *scratch)
 {
+    static int rdp_size_mapped;
+    if (!rdp_size_mapped) {      /* the RDP output size record of the graphics tasks (OSScTask.rdp_size): a platform object at 0x80084A50, both ways */
+        nat_foreign_add(DC_RDP_SIZE, (u32)sizeof(OSScSize), (void *)frame_task_rdp_size_object(), (u32)sizeof(OSScSize), (u32)sizeof(OSScSize), (u32)sizeof(OSScSize), "rdp size");
+        rdp_size_mapped = 1;
+    }
     npatched = 0;
     g_np = 0;
     dc_made_ready = 0;
@@ -710,6 +734,8 @@ static void prepare_locks(const u32 *w, u32 n)
 void dc_native_prepare(const u32 *w, u32 n, const char *objects)
 {
     u32 *t;
+    static int kq_hooked;
+    if (!kq_hooked) { nat_foreign_hook_add(dc_kqueue_n64); kq_hooked = 1; }
     prepare_locks(w, n);
     prepare_kernel(w, n);
     prepare_made();

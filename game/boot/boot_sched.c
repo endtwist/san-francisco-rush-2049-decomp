@@ -105,6 +105,17 @@ void osScAddClient(OSSched *sc, OSScClient *client, OSMesgQueue *queue)
     sc->client_list = client;
 }
 
+/* the scheduler's platform objects: the record points at its two message queues (made empty, SLOTS messages each) and its thread record
+ * (osCreateScheduler; the differential harness makes them for a case that starts after boot) */
+void bs_sched_objects(OSSched *sc)
+{
+    sc->interrupt_queue = &interrupt_queue;
+    sc->command_queue = &command_queue;
+    sc->thread = &scheduler_thread;
+    osCreateMesgQueue(sc->interrupt_queue, interrupt_slots, SLOTS);
+    osCreateMesgQueue(sc->command_queue, command_slots, SLOTS);
+}
+
 /* ROM: 0x80000450 osCreateScheduler
  * (sc, stack, priority, viModeIndex u8, numFields u8): the stack is the host thread's own */
 void bs_create_scheduler(OSSched *sc, void *stack, s32 pri, u32 mode, u32 fields)
@@ -120,11 +131,7 @@ void bs_create_scheduler(OSSched *sc, void *stack, s32 pri, u32 mode, u32 fields
     sc->gfx_tail = NULL;
     sc->retrace_msg = 1;
     sc->prenmi_msg = 4;
-    sc->interrupt_queue = &interrupt_queue;
-    sc->command_queue = &command_queue;
-    sc->thread = &scheduler_thread;
-    osCreateMesgQueue(sc->interrupt_queue, interrupt_slots, SLOTS);
-    osCreateMesgQueue(sc->command_queue, command_slots, SLOTS);
+    bs_sched_objects(sc);
     osCreateViManager(0xFE);
     osViSetMode(&NAT_AT(vi_mode_table, mode & 0xFF));
     osViBlack(1);
