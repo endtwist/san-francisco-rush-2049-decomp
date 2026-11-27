@@ -180,6 +180,13 @@ static OSMesg msg_of_word(u32 v)
     if (v == DC_SI_MESSAGE) return (OSMesg)pad_si_event_message();
     return v >= 0x80000000u && v < 0x80800000u ? (OSMesg)nat_map_host(v) : (OSMesg)(uintptr_t)v;
 }
+/* a slot word of kernel queue q: the frame request queue holds the display requests of frame_submit_and_poll_inputs, the record in its stack frame
+ * (a shadow stack address), which natively is the one record nat_frame_request */
+static OSMesg kmsg_of_word(const OSMesgQueue *q, u32 v)
+{
+    if (q == nat_queue(NAT_Q_FRAME_REQUEST) && v >= 0x80800000u && v < 0x80840000u) return (OSMesg)nat_frame_request();
+    return msg_of_word(v);
+}
 static u32 word_of_msg(OSMesg m)
 {
     if (m == (OSMesg)pad_si_event_message()) return DC_SI_MESSAGE;
@@ -210,7 +217,7 @@ static void prepare_kernel(const u32 *w, u32 n)
         if (entry_word(w, n, k->n64 + 8, &v)) q->validCount = (s32)v;
         if (entry_word(w, n, k->n64 + 0xC, &v)) q->first = (s32)v;
         for (s32 m = 0; m < q->msgCount && m < DC_KQ_SLOTS; m++) {
-            if (entry_word(w, n, k->buf + 4u * (u32)m, &v)) q->msg[m] = msg_of_word(v);
+            if (entry_word(w, n, k->buf + 4u * (u32)m, &v)) q->msg[m] = kmsg_of_word(q, v);
             k->slot[m] = q->msg[m];
         }
         k->valid = q->validCount;
@@ -494,7 +501,8 @@ static void put_unhomed(u32 phys, u8 val, void *ud) { ((u8 *)ud)[phys] = val; }
 /* The display request (nat_frame_request) that frame_submit_and_poll_inputs posts to the frame request queue: the original's record lies in that function's
  * stack frame (sp - 0x28 at its entry), and the queue slot a post fills holds that stack address. `frame_request_below_HEX` in the function's dc-objects list
  * names how far below the case's stack pointer at entry the record lies (28 for a call of frame_submit_and_poll_inputs itself, more for a caller whose ROM
- * frame lies between: C0 under pak_error_box's 0x98-byte frame); the export registers the record there, so a slot the call filled exports that address. */
+ * frame lies between: C0 under pak_error_box's 0x98-byte frame, 80 under bsp_game_loop's 0x58, 30 under playgame_state_change's 8: the reference's
+ * frames, PP_FRAME / PP_FRAME_ROM of c6757b7a); the export registers the record there, so a slot the call filled exports that address. */
 static u32 g_frame_request_below;
 extern u32 pp_sp;      /* runtime/pp_rt.h: the case's stack pointer (at entry again once the call returned) */
 
@@ -684,7 +692,7 @@ static void kqueue_patch(u32 phys, u32 v)
         else if (phys == a + 0xC && q == nat_switch_queue && q->validCount == 0 && (s32)v != q->first)
             q->validCount = ((s32)v - q->first + q->msgCount) % q->msgCount;     /* the queue the call waits on: what was posted the call takes (its receive moved first) */
         else if (phys == a + 0xC) q->first = (s32)v;
-        else if (phys >= b && phys < b + 4u * (u32)q->msgCount && !((phys - b) & 3)) q->msg[(phys - b) / 4] = msg_of_word(v);
+        else if (phys >= b && phys < b + 4u * (u32)q->msgCount && !((phys - b) & 3)) q->msg[(phys - b) / 4] = kmsg_of_word(q, v);
     }
 }
 
@@ -774,24 +782,29 @@ static int is_touched(u32 n64)
     u32 k = n64 & 0x1FFFFFFCu;
     return g_ntouch && bsearch(&k, g_touch, g_ntouch, sizeof k, cmp_u32) != NULL;
 }
-/* `lang_block` in the dc-objects list: the language resource is a byte resource (nat_res_bytes_attach: res_load makes the decoded file the home of the
- * heap block's bytes, wherever the heap put the block: 0x8019D500 with the Expansion Pak, 0x8019CEE0 without). A case holds the block's bytes as image
- * words, so the slot that lang_res_slot names gets that home made from them (nat_res_bytes_adopt): from the block's address to the last word the case
- * holds in the biggest language block (12896 bytes), as the game had it when the call began. Without it the words of a block that lies where the 8 MB
- * layout has other global blocks (the 4 MB block: an untyped run at 0x8019D4E0, the start of lang_data) are split between those blocks and the residue. */
+/* The language resource is a byte resource (nat_res_bytes_attach: res_load makes the decoded file the home of the heap block's bytes, wherever the heap
+ * put the block: 0x8019D500 with the Expansion Pak, 0x8019CEE0 without). A case holds the block's bytes as image words, so the slot that lang_res_slot
+ * names gets that home made from them (nat_res_bytes_adopt), from the block's address to the last word the case holds in the biggest language block
+ * (12896 bytes), as the game had it when the call began. The block's address is the slot's data word when the case holds the block's first word (the
+ * parse), else the address of lang_text.strs less the count word before it (text code reads the tables through lang_text). Without it the words of a
+ * block that lies where the 8 MB layout has other global blocks (the 4 MB block: an untyped run at 0x8019D4E0, the start of lang_data) were split
+ * between those blocks and the residue, and a string of the 4 MB block had no home at all. */
 #define LANG_BLOCK_MAX 12896u
+#define LANG_TEXT_STRS 0x8017A4E4u       /* lang_text.strs: the first table, one word after the block's address */
 static void lang_block_view(void)
 {
     s32 slot = lang_res_slot;
-    u32 base, phys, end = 0;
+    u32 base = 0, phys, end = 0;
     u8 *b;
 
     if (slot < 0 || slot >= 64) return;
-    base = res_slots[slot].p0C;
+    if (res_slots[slot].p0C >= 0x80000000u && is_touched(res_slots[slot].p0C)) base = res_slots[slot].p0C;
+    else if (lang_text.strs != NULL && is_touched(LANG_TEXT_STRS)) base = nat_map_n64(lang_text.strs) - 4u;
     phys = base & 0x1FFFFFFCu;
-    if (base < 0x80000000u || (base & 3) || !is_touched(base)) return;
+    if (base < 0x80000000u || (base & 3) || phys + LANG_BLOCK_MAX > 0x800000u) return;
     for (u32 i = 0; i < g_ntouch; i++)
         if (g_touch[i] >= phys && g_touch[i] < phys + LANG_BLOCK_MAX) end = g_touch[i] + 4 - phys;
+    if (end == 0) return;
     b = (u8 *)malloc(end);
     if (!b) return;
     for (u32 o = 0; o < end; o += 4) {
@@ -868,6 +881,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
         make_object((void **)&hw.voice_slots, NAT_SID_AudioVoiceBlock);
         make_object((void **)&hw.voice_block, NAT_SID_AudioVoiceBlock);
     }
+    lang_block_view();
     if (!objects || !*objects) { g_touch = NULL; g_ntouch = 0; free(t); return; }
     if (&dc_ptr_roots[0] && &dc_nptr_roots)
         for (unsigned i = 0; i < dc_nptr_roots; i++)
@@ -887,7 +901,6 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
                         make_object((void **)((u8 *)r->ptr + (size_t)e * r->native_stride + m->native_off + (size_t)k * sizeof(void *)), m->target);
         }
     }
-    if (wanted(objects, "lang_block", NULL)) lang_block_view();
     g_touch = NULL; g_ntouch = 0;
     free(t);
     /* `attach` in the list: the case runs on the live memory view (nat_attach), as the game does after the switch: bytes no member or object holds (the payload
