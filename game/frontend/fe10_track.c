@@ -19,7 +19,7 @@
 void scene_node_release_one(s16 index);
 void RemoveBlit(Blit *blit);
 void pp_scene_reset(void);
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 void pp_view_record_reset(s16 arg0);
 void pp_view_records_update(void);
 void pp_heap_free_locked(void *payload);
@@ -28,10 +28,10 @@ s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
 void pp_profile_track_set(ProfileRef *handle, s32 selector, u8 value);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 s8 pp_pak_present_get(s32 port);
-void pp_menu_input_sound_leftright(s32 arg0);
+void menu_input_sound_leftright(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_set_next_game_state(s32 arg0);
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 void init_state_begin(void);   /* modes/init_state_begin.c: the profile of the current player slot */
 
 void fe_track_setup(void);
@@ -90,7 +90,7 @@ void fe_track_leave(void)
         RemoveBlit(fe_ovl.track_select_blit);
         fe_ovl.track_select_blit = NULL;
     }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
     fe_track_snd_stop();
     if (fe_ovl.track_select_name_object != NO_NODE) {
         scene_node_release_one((s16)fe_ovl.track_select_name_object);
@@ -257,7 +257,7 @@ void fe_track_screen(void)
         return;
     }
     if (edge & 4) {
-        pp_snd_play(0x26, 0, 1, 0);
+        snd_play(0x26, 0, 1, 0);
         fe_track_leave();
         pp_set_next_game_state(game_mode == 3 ? 0x4000 : 0x40);
         return;
@@ -278,7 +278,7 @@ void fe_track_screen(void)
         if (skip) {
             window_done = 1;
         } else {
-            pp_menu_input_sound_leftright((s32)rep);
+            menu_input_sound_leftright((s32)rep);
             if (mirror_c >= 2)
                 d = -d;
             row_kind = (u16)cursor_row_kind();
@@ -390,14 +390,14 @@ void fe_track_screen(void)
 
         if (rep & 0x400) {
             if (expansion_pak != 0 || track_index != 5) {
-                pp_snd_play(0x28, 0, 1, 0);
+                snd_play(0x28, 0, 1, 0);
                 track_row_cursor = (s16)(track_row_cursor - 1);
                 if (track_row_cursor < 0)
                     track_row_cursor = (s16)(track_row_count - 1);
             }
         } else if (rep & 0x800) {
             if (expansion_pak != 0 || track_index != 5) {
-                pp_snd_play(0x27, 0, 1, 0);
+                snd_play(0x27, 0, 1, 0);
                 track_row_cursor = (s16)(track_row_cursor + 1);
                 if (track_row_cursor >= track_row_count)
                     track_row_cursor = 0;

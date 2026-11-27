@@ -20,18 +20,18 @@ static const u8 *group_part(const u8 *group, s32 k)
     return group + mxr_be32(group + 8 + k * 4) + 8;
 }
 
-s32 pp_sndPopGroup(void)
+s32 sndPopGroup(void)
 {
     const u8 *group;
     if (snd_engine.initialized != 0 && snd_group_stack.count != 0) {
         group = (const u8 *)NAT_AT(snd_group_slots, --snd_group_stack.count).group;
-        pp_snd_group_remove_macros(group_part(group, 0));
-        pp_snd_group_remove_sdir(group_part(group, 1));
-        pp_snd_group_remove_curves(group_part(group, 2));
-        pp_snd_group_remove_keymaps(group_part(group, 3));
-        pp_snd_group_remove_layers(group_part(group, 4));
+        snd_group_remove_macros(group_part(group, 0));
+        snd_group_remove_sdir(group_part(group, 1));
+        snd_group_remove_curves(group_part(group, 2));
+        snd_group_remove_keymaps(group_part(group, 3));
+        snd_group_remove_layers(group_part(group, 4));
         if (mxr_be16(group + 6) == 1) {
-            pp_snd_group_remove_fx(mxr_be16(group + 4));
+            snd_group_remove_fx(mxr_be16(group + 4));
         }
         return 1;
     }

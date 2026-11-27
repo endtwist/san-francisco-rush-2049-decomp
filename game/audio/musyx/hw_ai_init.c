@@ -17,7 +17,7 @@
 s32 pp_osAiSetFrequency(u32 frequency);
 
 
-void pp_hw_ai_init(u32 *frequency)
+void hw_ai_init(u32 *frequency)
 {
     hw_ai_event_message = 1;
     nat_queue_create(NAT_Q_AI_EVENT);
@@ -26,6 +26,6 @@ void pp_hw_ai_init(u32 *frequency)
     *frequency = hw.ai_sample_rate;
     /* the allocation hook of the hardware layer is resource_alloc_init (musyx_hooks.h) */
     hw_ai_thread_stack = mx_alloc(1024, 128);
-    osCreateThread(nat_thread(NAT_T_AI), 0, pp_hw_ai_thread, NULL, NULL, 122);
+    osCreateThread(nat_thread(NAT_T_AI), 0, hw_ai_thread, NULL, NULL, 122);
     osStartThread(nat_thread(NAT_T_AI));
 }

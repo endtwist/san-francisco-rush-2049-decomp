@@ -15,13 +15,13 @@
 #include "musyx.h"
 
 
-s32 pp_dataInsertCurve(u16 id, const u8 *payload)
+s32 dataInsertCurve(u16 id, const u8 *payload)
 {
     s32 i;
     s32 j;
     CurveEntry *entry;
     MX_CHECK_COUNT(data_sample_registry.curve_count, curve_table);
-    pp_hwDisableIrq();
+    hwDisableIrq();
     for (i = 0; i < data_sample_registry.curve_count && curve_table[i].id < id; ++i) {}
     if (i < data_sample_registry.curve_count) {
         entry = &curve_table[i];
@@ -32,11 +32,11 @@ s32 pp_dataInsertCurve(u16 id, const u8 *payload)
                 }
                 data_sample_registry.curve_count = data_sample_registry.curve_count + 1;
             } else {
-                pp_hwEnableIrq();
+                hwEnableIrq();
                 return 0;
             }
         } else {
-            pp_hwEnableIrq();
+            hwEnableIrq();
             entry->references = (u16)(entry->references + 1);
             return 0;
         }
@@ -45,12 +45,12 @@ s32 pp_dataInsertCurve(u16 id, const u8 *payload)
         entry = &curve_table[i];
         data_sample_registry.curve_count = data_sample_registry.curve_count + 1;
     } else {
-        pp_hwEnableIrq();
+        hwEnableIrq();
         return 0;
     }
     entry->payload = (void *)payload;
     entry->id = id;
     entry->references = 1;
-    pp_hwEnableIrq();
+    hwEnableIrq();
     return 1;
 }

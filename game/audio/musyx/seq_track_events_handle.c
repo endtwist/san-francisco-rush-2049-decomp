@@ -28,7 +28,7 @@
  * context */
 #define CTX (seq.current_context)
 
-u8 pp_seq_track_events_handle(void)
+u8 seq_track_events_handle(void)
 {
     s32 i;
     s32 advance;
@@ -59,17 +59,17 @@ u8 pp_seq_track_events_handle(void)
             } else {
                 advance = 4;
                 if ((key & 0x80) == 128 && velocity == 0) {
-                    pp_seq_program_change(CTX, (u8)(key & 0x7F), channel);
+                    seq_program_change(CTX, (u8)(key & 0x7F), channel);
                 } else if ((key & 0x80) == 128 && velocity == 1) {
-                    pp_seq_channel_ctrl130_set((u8)(key & 0x7F), channel);
+                    seq_channel_ctrl130_set((u8)(key & 0x7F), channel);
                 } else if ((key & 0x80) == 128 && (velocity & 0x80) == 128) {
                     if ((velocity & 0x7F) == 104) {
                         if (CTX->request_pending) {
-                            pp_seqCrossFade(&CTX->request, (u32 *)CTX->request_result, 1);
+                            seqCrossFade(&CTX->request, (u32 *)CTX->request_result, 1);
                             CTX->request_pending = 0;
                         }
                     } else {
-                        pp_inpSetMidiCtrl((u8)(velocity & 0x7F), channel, (u8)seq.current_index, (u8)(key & 0x7F));
+                        inpSetMidiCtrl((u8)(velocity & 0x7F), channel, (u8)seq.current_index, (u8)(key & 0x7F));
                     }
                 } else if (key != 0 || velocity != 0) {
                     u32 enabled[2];
@@ -84,16 +84,16 @@ u8 pp_seq_track_events_handle(void)
                             key = key > 127 ? 127 : (key < 0 ? 0 : key);
                             velocity = velocity + CTX->track_velocity_offset[i];
                             velocity = velocity > 127 ? 127 : (velocity < 0 ? 0 : velocity);
-                            note = pp_seq_note_alloc();
+                            note = seq_note_alloc();
                             if (note != NULL) {
-                                identifier = pp_synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)seq.current_index, 0, (u16)number, NAT_AT(CTX->track_volume_group, number), (s16)(seq.current_fade_out_active ? -1 : 0));
+                                identifier = synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)seq.current_index, 0, (u16)number, NAT_AT(CTX->track_volume_group, number), (s16)(seq.current_fade_out_active ? -1 : 0));
                                 if (identifier != 0xFFFFFFFFu) {
                                     note->identifier = identifier;
                                     note->deadline = (s32)(mxr_be16(events + 4) + due);
                                     note->fraction = CTX->track_fraction[i];
                                     note->whole = CTX->track_whole[i];
                                 } else {
-                                    pp_seq_note_free(note);
+                                    seq_note_free(note);
                                 }
                             }
                         }

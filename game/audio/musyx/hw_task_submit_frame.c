@@ -9,7 +9,7 @@
 
 
 /* Hands the current command buffer and the number of blocks built in it (the halfword sfd_used_ptr points at) to the task submit */
-void pp_hw_task_submit_frame(void)
+void hw_task_submit_frame(void)
 {
-    pp_hw_task_submit(hw.sfd_current, *hw.sfd_used_ptr);
+    hw_task_submit(hw.sfd_current, *hw.sfd_used_ptr);
 }

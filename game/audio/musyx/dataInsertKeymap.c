@@ -15,11 +15,11 @@
 #include "musyx.h"
 
 
-s32 pp_dataInsertKeymap(u16 id, const u8 *payload)
+s32 dataInsertKeymap(u16 id, const u8 *payload)
 {
     s32 i;
     s32 j;
-    pp_hwDisableIrq();
+    hwDisableIrq();
     for (i = 0; i < data_registry.keymap_count && keymap_table[i].id < id; i++) {}
     if (i < data_registry.keymap_count) {
         if (keymap_table[i].id != id) {
@@ -30,12 +30,12 @@ s32 pp_dataInsertKeymap(u16 id, const u8 *payload)
                 }
                 data_registry.keymap_count = data_registry.keymap_count + 1;
             } else {
-                pp_hwEnableIrq();
+                hwEnableIrq();
                 return 0;
             }
         } else {
             keymap_table[i].references = (u16)(keymap_table[i].references + 1);
-            pp_hwEnableIrq();
+            hwEnableIrq();
             return 0;
         }
     } else {
@@ -43,13 +43,13 @@ s32 pp_dataInsertKeymap(u16 id, const u8 *payload)
             MX_CHECK(data_registry.keymap_count, keymap_table);
             data_registry.keymap_count = data_registry.keymap_count + 1;
         } else {
-            pp_hwEnableIrq();
+            hwEnableIrq();
             return 0;
         }
     }
     keymap_table[i].payload = (void *)payload;
     keymap_table[i].id = id;
     keymap_table[i].references = 1;
-    pp_hwEnableIrq();
+    hwEnableIrq();
     return 1;
 }

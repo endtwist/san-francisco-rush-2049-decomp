@@ -9,7 +9,7 @@
 #include "musyx.h"
 
 
-u8 pp_synth_mcmd_send_flag(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_send_flag(VoiceState *state, MacroCommand *command)
 {
     synth_global_variables[NAT_IDX((u8)(command->word0 >> 8), 16)] = (s16)(u8)(command->word0 >> 16);
     return 0;

@@ -11,7 +11,7 @@
 #include "native/nat_str.h"
 
 /* The items, polygons and vertices are heap records behind pointers (road data outside the native model); they are reached through their addresses. */
-void pp_movcoll_restore_tag(s32 arg0)
+void movcoll_restore_tag(s32 arg0)
 {
     s32 i;
     s32 k;

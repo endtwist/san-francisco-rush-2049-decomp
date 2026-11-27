@@ -7,9 +7,9 @@
  * ROM: 0x800B5F88 (60 bytes)
  */
 #include "native/types.h"
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 
-void pp_menu_input_sound_leftright(s32 arg0)
+void menu_input_sound_leftright(s32 arg0)
 {
-    pp_snd_play((arg0 & 4096) ? 41 : 44, 0, 1, 0u);
+    snd_play((arg0 & 4096) ? 41 : 44, 0, 1, 0u);
 }

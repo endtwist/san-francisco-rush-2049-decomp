@@ -8,7 +8,7 @@
 #include "musyx.h"
 
 
-u16 pp_inpGetSurPanning(VoiceState *voice)
+u16 inpGetSurPanning(VoiceState *voice)
 {
-    return (u16)pp_synth_input_eval(voice, &voice->input[2]);
+    return (u16)synth_input_eval(voice, &voice->input[2]);
 }

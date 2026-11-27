@@ -8,8 +8,8 @@
 #include "musyx.h"
 
 
-u8 pp_synth_mcmd_span_select(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_span_select(VoiceState *state, MacroCommand *command)
 {
-    pp_synth_input_select(state, &state->input[2], command, 268435456);
+    synth_input_select(state, &state->input[2], command, 268435456);
     return 0;
 }

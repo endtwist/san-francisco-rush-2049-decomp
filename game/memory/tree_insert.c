@@ -14,7 +14,7 @@
 #include "native/types.h"
 
 void pp_tree_insert(SndPriorityTree *t, SndPriorityNode **pp, SndPriorityNode *n);
-extern s32 pp_snd_priority_cmp(SndPriorityNode *a, SndPriorityNode *b);
+extern s32 snd_priority_cmp(SndPriorityNode *a, SndPriorityNode *b);
 
 void pp_tree_insert(SndPriorityTree *t, SndPriorityNode **pp, SndPriorityNode *n)
 {
@@ -28,7 +28,7 @@ void pp_tree_insert(SndPriorityTree *t, SndPriorityNode **pp, SndPriorityNode *n
             t->count = t->count + 1;
             return;
         }
-        order = pp_snd_priority_cmp(n, *pp);
+        order = snd_priority_cmp(n, *pp);
         if (order < 0)
             pp = &(*pp)->child;
         else

@@ -7,11 +7,11 @@
 #include "native/types.h"
 #include "musyx.h"
 
-void pp_sndSeqSpeed(u32 identifier, u16 value)
+void sndSeqSpeed(u32 identifier, u16 value)
 {
     if (snd_engine.initialized) {
-        pp_hwDisableIrq();
-        pp_seqSpeed(identifier, value);
-        pp_hwEnableIrq();
+        hwDisableIrq();
+        seqSpeed(identifier, value);
+        hwEnableIrq();
     }
 }

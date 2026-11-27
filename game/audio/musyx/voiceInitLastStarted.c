@@ -10,7 +10,7 @@
 #include "musyx.h"
 
 
-void pp_voiceInitLastStarted(void)
+void voiceInitLastStarted(void)
 {
     s32 i;
     for (i = 0; i < MX_COUNT(last_started_sets); i++) {

@@ -1,6 +1,6 @@
 /*
  * snd_group_remove_macros — MusyX: drops a reference on each macro id in the
- * 0xFFFF-terminated list `ids` with pp_dataRemoveMacro().
+ * 0xFFFF-terminated list `ids` with dataRemoveMacro().
  *
  * ROM: 0x800150C8 (88 bytes)
  */
@@ -9,12 +9,12 @@
 #include "musyx.h"
 
 
-void pp_snd_group_remove_macros(const u8 *ids)
+void snd_group_remove_macros(const u8 *ids)
 {
     u16 id;
     id = mxr_be16(ids);
     while (id != 0xFFFF) {
-        pp_dataRemoveMacro(id);
+        dataRemoveMacro(id);
         ids += 2;
         id = mxr_be16(ids);
     }

@@ -12,19 +12,19 @@
 #include "musyx.h"
 
 
-s32 pp_dataRemoveSDir(u8 *records)
+s32 dataRemoveSDir(u8 *records)
 {
     s32 index;
     s32 following;
     assert(data_sample_registry.sample_dir_count <= MX_COUNT(sample_dir_table));
     for (index = 0; index < data_sample_registry.sample_dir_count && sample_dir_table[index].records != records; ++index) {}
     if (index != data_sample_registry.sample_dir_count) {
-        pp_hwDisableIrq();
+        hwDisableIrq();
         for (following = index + 1; following < data_sample_registry.sample_dir_count; ++following) {
             sample_dir_table[following - 1] = sample_dir_table[following];
         }
         data_sample_registry.sample_dir_count = data_sample_registry.sample_dir_count - 1;
-        pp_hwEnableIrq();
+        hwEnableIrq();
         return 1;
     }
     return 0;

@@ -9,7 +9,7 @@
 #include "musyx.h"
 
 
-void pp_synthSetMusicVolumeType(u8 channel, u8 value)
+void synthSetMusicVolumeType(u8 channel, u8 value)
 {
     if (snd_engine.initialized) {
         NAT_AT(synth_channels, channel).type = value;

@@ -13,7 +13,7 @@
  */
 #include "native/types.h"
 
-void pp_skid_marks_fade(void);
+void skid_marks_fade(void);
 void car_explosion_particles_update(EffectNode *node, s16 mode);
 void pp_object_rotate_by_velocity_update(EffectNode *node, s16 mode);
 void pp_track_prop_sound_init(EffectNode *node, s16 mode);
@@ -23,7 +23,7 @@ void explosion_ring_update(EffectNode *node, s16 update);
 void pp_object_rotate_countdown_update(EffectNode *node, s16 mode);
 void pp_debris_object_update(EffectNode *node, s16 mode);
 void pp_track_prop_car_match_update(EffectNode *node, s16 on);
-void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode);
+void effect_node_texture_anim_step(EffectNode *obj, s16 mode);
 void anim_object_update(EffectNode *task, s32 flag);   /* frontend/fe10_attract.c */
 
 void PhysicsObjectList_Update(void);
@@ -40,7 +40,7 @@ static const struct { u32 entry; EffectNodeCallback run; } effect_node_callbacks
     { 0x800908A0u, pp_explosion_flipbook_update },
     { 0x80090B68u, explosion_ring_update },
     { 0x80090FECu, car_explosion_particles_update },
-    { 0x80094888u, pp_effect_node_texture_anim_step },
+    { 0x80094888u, effect_node_texture_anim_step },
     { 0x800C0AC0u, anim_object_task },                         /* anim_object_update */
     { 0x8010D680u, pp_track_prop_car_match_update },
     { 0x8010D85Cu, pp_track_prop_sound_init },
@@ -77,5 +77,5 @@ void PhysicsObjectList_Update(void)
         if (next != NULL)
             next = node->next;
     }
-    pp_skid_marks_fade();
+    skid_marks_fade();
 }

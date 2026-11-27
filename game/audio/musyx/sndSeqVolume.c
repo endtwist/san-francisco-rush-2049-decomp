@@ -7,11 +7,11 @@
 #include "native/types.h"
 #include "musyx.h"
 
-void pp_sndSeqVolume(u8 value, u16 duration, u32 identifier, u8 mode)
+void sndSeqVolume(u8 value, u16 duration, u32 identifier, u8 mode)
 {
     if (snd_engine.initialized) {
-        pp_hwDisableIrq();
-        pp_seqVolume(value, duration, identifier, mode);
-        pp_hwEnableIrq();
+        hwDisableIrq();
+        seqVolume(value, duration, identifier, mode);
+        hwEnableIrq();
     }
 }

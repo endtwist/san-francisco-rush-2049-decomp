@@ -3,7 +3,7 @@
  * and 2, selected by `index`).
  *
  * Sets up sweep `index`: the step count, and a per-step pitch change (a
- * signed value converted with pp_hwFrq2Pitch() and shifted left by 16). Then
+ * signed value converted with hwFrq2Pitch() and shifted left by 16). Then
  * waits like WAIT with a 0 argument.
  *
  * ROM: 0x8002300C (164 bytes)
@@ -14,7 +14,7 @@
 
 
 /* synth_mcmd_pitch_sweep: starts sweep `index` (0 or 1) of the voice: offset 0, `number` steps, per-step pitch delta; then waits (the command's first word is cleared first) */
-u8 pp_synth_mcmd_pitch_sweep(VoiceState *state, MacroCommand *command, s32 index)
+u8 synth_mcmd_pitch_sweep(VoiceState *state, MacroCommand *command, s32 index)
 {
     s32 delta;
     state->sweep_value[NAT_IDX(index, 2)] = 0;
@@ -22,10 +22,10 @@ u8 pp_synth_mcmd_pitch_sweep(VoiceState *state, MacroCommand *command, s32 index
     state->sweep_countdown[index] = state->sweep_reload[index];
     delta = (s16)(command->word0 >> 16);
     if (delta >= 0)
-        delta = (s32)pp_hwFrq2Pitch(delta);
+        delta = (s32)hwFrq2Pitch(delta);
     else
-        delta = (s32)(0u - pp_hwFrq2Pitch(-delta));
+        delta = (s32)(0u - hwFrq2Pitch(-delta));
     state->sweep_step[index] = (u32)delta << 16;
     command->word0 = 0;
-    return (u8)pp_synth_mcmd_wait(state, command);
+    return (u8)synth_mcmd_wait(state, command);
 }

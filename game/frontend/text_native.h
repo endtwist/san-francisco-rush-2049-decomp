@@ -17,7 +17,7 @@ s16 pp_text_line_height(void);
 s8 pp_text_spacing_set(s8 value);
 s32 pp_text_width(const u8 *str, s16 maxlen);
 void pp_text_pulse_update(void);
-void pp_text_font_tables_refresh(s32 force);   /* audio/text_font_tables_refresh.c */
+void text_font_tables_refresh(s32 force);   /* audio/text_font_tables_refresh.c */
 
 /* the text display lock (frontend/text_draw_string.c): the queue of one message that serialises the text command queue */
 void pp_text_lock_acquire(void);
@@ -38,7 +38,7 @@ static inline s32 pp_text_font_set_locked(s32 selection)
 /* UI boxes: records of ui_boxes (five blits each; frontend/ui_box_*.c, modes/ui_box_text_pair_set.c, audio/ui_box_release.c) */
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
 void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);
-void pp_ui_box_release(UiBox *box);
+void ui_box_release(UiBox *box);
 void pp_ui_box_text_pair_set(UiBox *box, const u8 *first, const u8 *second);   /* two 4-byte colours */
 
 /* the screen fade (render/screen_fade_set.c) */

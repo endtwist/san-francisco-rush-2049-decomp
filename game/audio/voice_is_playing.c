@@ -9,17 +9,17 @@
 #include "native/types.h"
 #include "native/nat_host.h"
 
-SndNode *pp_snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
-s32 pp_voice_playing_check(s32 h);      /* audio/voice_playing_check.c */
+SndNode *snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
+s32 voice_playing_check(s32 h);      /* audio/voice_playing_check.c */
 
-s32 pp_voice_is_playing(s32 h)
+s32 voice_is_playing(s32 h)
 {
     SndNode *node;
 
     nat_snd_lock_take();
-    node = pp_snd_handle_lookup(h);
+    node = snd_handle_lookup(h);
     nat_snd_lock_give();
     if (node == NULL)
         return 0;
-    return pp_voice_playing_check(h);
+    return voice_playing_check(h);
 }

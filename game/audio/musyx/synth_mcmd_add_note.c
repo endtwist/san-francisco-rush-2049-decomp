@@ -11,7 +11,7 @@
 #include "musyx.h"
 
 
-u8 pp_synth_mcmd_add_note(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_add_note(VoiceState *state, MacroCommand *command)
 {
     if ((u8)(command->word0 >> 24) == 0) {
         state->key = (u16)(state->key + (s8)(u8)(command->word0 >> 8));
@@ -20,9 +20,9 @@ u8 pp_synth_mcmd_add_note(VoiceState *state, MacroCommand *command)
     }
     state->key = (u16)((s16)state->key < 0 ? 0 : (state->key > 127 ? 127 : (s32)state->key));
     state->cents = (s8)(command->word0 >> 16);
-    if (pp_voiceIsLastStarted(state)) {
-        pp_inpSetMidiLastNote(state->channel, state->set, (u8)state->key);
+    if (voiceIsLastStarted(state)) {
+        inpSetMidiLastNote(state->channel, state->set, (u8)state->key);
     }
     command->word0 = 4;
-    return (u8)pp_synth_mcmd_wait(state, command);
+    return (u8)synth_mcmd_wait(state, command);
 }

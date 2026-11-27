@@ -15,10 +15,10 @@ void track_data_release(s32 arg0);
 void effect_node_free(EffectNode *node, s32 unlink);
 s32 split_views_setup_2p_narrow(s32 players);
 void race_teardown(void);
-SndCmdSlot *pp_snd_cmd_alloc(void);
-void pp_results_menu_close(void);
+SndCmdSlot *snd_cmd_alloc(void);
+void results_menu_close(void);
 void pp_poly_pool_reset(void);
-void pp_menu_input_sound_updown(s32 arg0);
+void menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_results_menu_boxes_set(s32 mode);
 s32 pp_results_menu_row_enabled(s32 row);
@@ -32,7 +32,7 @@ static void post_sound_command(u8 kind)
     SndCmdSlot *msg;
 
     nat_snd_lock_take();
-    msg = pp_snd_cmd_alloc();
+    msg = snd_cmd_alloc();
     msg->kind = kind;
     nat_snd_lock_release();
     nat_snd_cmd_send(msg);
@@ -69,11 +69,11 @@ void pp_results_menu_input(void)
             if (game_mode == 2) {
                 post_sound_command(1);
                 release_race_for_restart();
-                pp_results_menu_close();
+                results_menu_close();
                 gstate_latch = 262144;
                 gstate_next = 4;
             } else {
-                pp_results_menu_close();
+                results_menu_close();
                 no_hud = 1;
                 post_sound_command(7);
                 race_teardown();
@@ -87,14 +87,14 @@ void pp_results_menu_input(void)
             post_sound_command(1);
             release_race_for_restart();
             gstate_latch = restart_latch[results_menu.selected - 2];
-            pp_results_menu_close();
+            results_menu_close();
             gstate_next = 4;
             break;
         }
     } else {
         buttons = any_repeat;
         if (buttons & 1024) {
-            pp_menu_input_sound_updown(buttons);
+            menu_input_sound_updown(buttons);
             do {
                 results_menu.selected = results_menu.selected - 1;
                 if (results_menu.selected < 0) {
@@ -102,7 +102,7 @@ void pp_results_menu_input(void)
                 }
             } while (pp_results_menu_row_enabled(results_menu.selected) == 0);
         } else if (buttons & 2048) {
-            pp_menu_input_sound_updown(buttons);
+            menu_input_sound_updown(buttons);
             do {
                 results_menu.selected = results_menu.selected + 1;
                 if (results_menu.selected >= 7) {

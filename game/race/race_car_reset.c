@@ -17,7 +17,7 @@
 #include "native/types.h"
 #include "native/nat_idx.h"
 void car_place_on_path(s16 mode, Car *state, s32 callbackFlag);   /* cars/car_place_on_path.c */
-void pp_car_sounds_start(Car *vehicle);
+void car_sounds_start(Car *vehicle);
 void race_finish_place(s32 slot, f32 t);   /* race/race.c */
 void race_respawn_place(Car *car);         /* race/respawn.c */
 
@@ -67,7 +67,7 @@ void race_car_reset(s32 action_w, s32 index_w)
     car->tire0_sideforce = 0.0f;
     car->tire0_traction = 0.0f;
     if (game_mode != 2 || car->slot == 0)
-        pp_car_sounds_start(car);
+        car_sounds_start(car);
     if (slot->kind == 6) {
         if (action != 0)
             car->mainin_gear = (f32)car->speed >= 44.0f ? 2 : 1;

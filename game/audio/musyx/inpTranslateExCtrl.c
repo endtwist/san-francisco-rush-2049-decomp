@@ -11,7 +11,7 @@
 #include "musyx.h"
 
 
-u8 pp_inpTranslateExCtrl(u8 controller)
+u8 inpTranslateExCtrl(u8 controller)
 {
     switch ((s32)controller) {
         case 128:

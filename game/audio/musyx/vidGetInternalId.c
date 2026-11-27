@@ -8,11 +8,11 @@
 #include "musyx.h"
 
 
-s32 pp_vidGetInternalId(u32 key)
+s32 vidGetInternalId(u32 key)
 {
     VidNode *node;
     if (key != 0xFFFFFFFFu) {
-        node = pp_vid_list_find(key);
+        node = vid_list_find(key);
         if (node != NULL)
             return node->value;
     }

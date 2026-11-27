@@ -22,7 +22,7 @@ void (*fe_online_frame_post)(int menu);
 extern void (attract_state_run)(void);             /* physics/attract_state_run.c */
 extern void pp_options_menu_input(void);           /* frontend/options_menu_input.c */
 extern void (fe_mainui_frame)(void);               /* frontend/fe10_mainui.c */
-extern void pp_audio_options_input(void);          /* audio/audio_options_input.c */
+extern void audio_options_input(void);          /* audio/audio_options_input.c */
 extern void pp_video_options_screen(void);         /* render/video_options_screen.c */
 extern void pp_screen_point_lists_scroll(void);    /* frontend/screen_point_lists_scroll.c */
 extern void pp_pak_note_scan(u32 a0, u32 a1);      /* save/pak_note_scan.c */
@@ -79,7 +79,7 @@ void fe_screen_dispatch(void)
     } else if (state & 1024) {
         (fe_mainui_frame)();
     } else if (state & 2048) {
-        pp_audio_options_input();
+        audio_options_input();
     } else if (state & 4096) {
         pp_video_options_screen();
     } else if (state & 67108864) {

@@ -12,7 +12,7 @@
 #include "musyx.h"
 
 
-void pp_dataInit(void)
+void dataInit(void)
 {
     s32 i;
     data_sample_registry.sample_dir_count = 0;

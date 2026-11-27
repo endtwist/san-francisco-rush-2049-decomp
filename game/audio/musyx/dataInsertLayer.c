@@ -16,13 +16,13 @@
 #include "musyx.h"
 
 
-s32 pp_dataInsertLayer(u16 id, const u8 *payload, u16 parameter)
+s32 dataInsertLayer(u16 id, const u8 *payload, u16 parameter)
 {
     s32 i;
     s32 j;
     LayerEntry *entry;
     MX_CHECK_COUNT(data_registry.layer_count, layer_table);
-    pp_hwDisableIrq();
+    hwDisableIrq();
     for (i = 0; i < data_registry.layer_count && layer_table[i].id < id; ++i) {}
     if (i < data_registry.layer_count) {
         entry = &layer_table[i];
@@ -33,12 +33,12 @@ s32 pp_dataInsertLayer(u16 id, const u8 *payload, u16 parameter)
                 }
                 data_registry.layer_count = data_registry.layer_count + 1;
             } else {
-                pp_hwEnableIrq();
+                hwEnableIrq();
                 return 0;
             }
         } else {
             entry->references = (u16)(entry->references + 1);
-            pp_hwEnableIrq();
+            hwEnableIrq();
             return 0;
         }
     } else if (data_registry.layer_count < 256) {
@@ -46,13 +46,13 @@ s32 pp_dataInsertLayer(u16 id, const u8 *payload, u16 parameter)
         entry = &layer_table[i];
         data_registry.layer_count = data_registry.layer_count + 1;
     } else {
-        pp_hwEnableIrq();
+        hwEnableIrq();
         return 0;
     }
     entry->payload = (void *)payload;
     entry->id = id;
     entry->parameter = parameter;
     entry->references = 1;
-    pp_hwEnableIrq();
+    hwEnableIrq();
     return 1;
 }

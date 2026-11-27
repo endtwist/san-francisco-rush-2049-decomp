@@ -28,7 +28,7 @@ void race_state_update(void);
 void race_frame_update(void);
 void race_frame_players(void);
 void race_hud_release(void);
-void pp_music_start_selected(s32 mode);
+void music_start_selected(s32 mode);
 void pp_pak_note_scan(u32 a0, u32 a1);
 void camera_race_setup(void);
 void tex_anim_update(void);
@@ -38,10 +38,10 @@ void pp_countdown_player_noop(void);
 s32 race_car_tracked(s32 slot);
 s32 pp_race_all_finished_check(void);
 void pp_results_sort(void);
-void pp_snd_listeners_free(void);
+void snd_listeners_free(void);
 void pp_players_frame_update(void);
 void pp_car_effects_update(s16 player);
-void pp_car_sound_reset(s16 arg0);
+void car_sound_reset(s16 arg0);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 void view_fog_update(s32 index, const f32 *pos);
 void controller_and_player_input_clear(void);
@@ -49,7 +49,7 @@ void race_slot_configs_assign(void);
 s32 pp_race_prepare_step(s32 arg0, s32 arg1);
 void pp_finish_state_alt(void);
 void pp_results_screen_step(void);
-s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
+s32 sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
 void bv_deadline_set(f32 secs);          /* boot/boot_vi.c: the frame deadline (viScheduleTick) */
 s32 pp_viDeadlinePassed(void);
@@ -65,7 +65,7 @@ static s32 deadline_passed(void) { return pp_viDeadlinePassed(); }
  * to the pak note scan, which branches on a1 */
 static void ping(void) { pp_pak_note_scan(0, 1); }
 static void over(void) { race_over.flag = 1; over2 = 1; }
-static void sfx(s32 id, s32 b) { pp_sfx_play(id, 0, b, 0); }
+static void sfx(s32 id, s32 b) { sfx_play(id, 0, b, 0); }
 static void end_race(void)
 {
     ghost_race_setup();
@@ -110,7 +110,7 @@ static void go(void)
     else if (m == 6) deadline(battle_rules.win_type == 1 ? (f32)(battle_rules.time_limit_minutes * 60) : 1200.0f);
     else deadline(race_time_limit());
     sfx(0x4E, 1);
-    pp_music_start_selected(0);
+    music_start_selected(0);
     race_go_reset();
     gstate_next = 0x400000u;                                 /* GO */
     lastping = race_clock;
@@ -261,12 +261,12 @@ static void results_begin(void)
     s32 i;
     for (i = 0; i < num_cars; i++) {
         CarData *rec = &NAT_AT(game_car, i);
-        pp_car_sound_reset(NAT_AT(cars, i).slot);
+        car_sound_reset(NAT_AT(cars, i).slot);
         rec->flags = rec->flags & ~8u;
         pp_car_effects_update(rec->pl_car);
     }
     pp_players_frame_update();
-    pp_snd_listeners_free();
+    snd_listeners_free();
     deadline(4.0f);
     gstate_next = 0x2000000u;
 }

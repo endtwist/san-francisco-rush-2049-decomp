@@ -19,7 +19,7 @@
  * controllers (mono mode, synth.mono, forces pan centre and no surround) and
  * everything goes to hwSetVolume. After the voices, the 32 fader groups
  * (synth_channels) are stepped, and when a fade ends its
- * action runs: 1 seqStop, 2 seqPause, 3 pp_seqMute(id, 0, 0).
+ * action runs: 1 seqStop, 2 seqPause, 3 seqMute(id, 0, 0).
  *
  * ROM: 0x8001A658 (2812 bytes)
  */
@@ -37,7 +37,7 @@ static u32 lfo_step(u32 *phase, u32 period)
     u32 a0;
     *phase = ph;
     a0 = pp_div_u32(pp_rem_u32(ph, period) << 4, period >> 8) & 0xFFFF;
-    return pp_sndSin(a0);
+    return sndSin(a0);
 }
 
 /* a ramp: *dst = target - (time >> 8) * rate, clamped to 0 .. 0x7F0000 (the upper test is unsigned) */
@@ -60,8 +60,8 @@ static void voice_update(VoiceState *v, s32 index)
     s32 s1, vol;
     u32 k;
     if (v->macro_start != NULL) {
-        pp_macHandle(v);
-    } else if (pp_hwIsActive(index) == 0) {
+        macHandle(v);
+    } else if (hwIsActive(index) == 0) {
         return;
     }
     if (v->activeBD != 0)
@@ -83,7 +83,7 @@ static void voice_update(VoiceState *v, s32 index)
         v->vibrato_phase = ph;
         ph = v->vibrato_phase;
         a0 = pp_div_u32(pp_rem_u32(ph, per) << 4, per >> 8) & 0xFFFF;
-        v->vibrato_value = pp_sndSin(a0);
+        v->vibrato_value = sndSin(a0);
     }
     /* the two pitch sweeps: counter, step and accumulated offset */
     for (k = 0; k != 2; k++) {
@@ -100,21 +100,21 @@ static void voice_update(VoiceState *v, s32 index)
         }
     }
     /* the sustain pedal sets 0x40000000 */
-    if (v->channel != 0xFF && !(pp_inpGetPedal(v) < 0x1F81))
+    if (v->channel != 0xFF && !(inpGetPedal(v) < 0x1F81))
         v->flags |= 0x40000000u;
     else
         v->flags &= 0xBFFFFFFFu;
     s0 = v->flags;
     if (!(s0 & 0x1000u)) {
         if (v->channel != 0xFF) {
-            if (pp_inpGetPortamento(v) < 0x1F81) {
+            if (inpGetPortamento(v) < 0x1F81) {
                 v->flags &= ~0x800u;
-                pp_synth_porta_flag_set(v->channel, v->set, 0);
+                synth_porta_flag_set(v->channel, v->set, 0);
                 s0 = v->flags;
             } else {
                 s0 = v->flags;
                 if (!(s0 & 0x800u)) {
-                    pp_synthInitPortamento(v);
+                    synthInitPortamento(v);
                     s0 = v->flags;
                 }
                 v->flags = s0 | 0x800u;
@@ -127,12 +127,12 @@ static void voice_update(VoiceState *v, s32 index)
     if (s0 & 0x20u) {
         v->flags = s0 & ~0x20u;
         v->flags |= 0x10u;
-        pp_hwStart(index);
+        hwStart(index);
         s0 = v->flags;
     }
     if ((s0 & 0x80u) && !(s0 & 0x40000000u)) {
         v->flags = s0 & ~0x90u;
-        pp_hw_voice_hold_clear(index);
+        hw_voice_hold_clear(index);
     }
     /* the age counter */
     if (v->age != 0) {
@@ -159,7 +159,7 @@ static void voice_update(VoiceState *v, s32 index)
             if (v->channel == 0xFF) {
                 have = 0;
             } else {
-                pb = pp_inpGetPitchBend(v);
+                pb = inpGetPitchBend(v);
                 v->pitch_bend = (u16)pb;
                 s0 = v->flags;
             }
@@ -178,7 +178,7 @@ static void voice_update(VoiceState *v, s32 index)
         u32 a1v = ((u32)v->vibrato_depth_keys << 8) + (u32)((v->vibrato_depth_cents << 8) / 100);
         u32 v1;
         if ((s0 & 0x8000u) && v->channel != 0xFF) {
-            u32 m = pp_inpGetModulation(v);
+            u32 m = inpGetModulation(v);
             v1 = (u32)((s32)((u32)((s32)m >> 7) * v->vibrato_value) >> 7);
         } else {
             v1 = v->vibrato_value;
@@ -186,14 +186,14 @@ static void voice_update(VoiceState *v, s32 index)
         s1 += (s32)(a1v * v1) >> 4;
     }
     {
-        u32 p = pp_synth_portamento_apply(v, s1);
-        p = pp_synth_key_to_pitch(v, p);
+        u32 p = synth_portamento_apply(v, s1);
+        p = synth_key_to_pitch(v, p);
         p = p + v->sweep_value[0] + v->sweep_value[1];
         if (v->channel != 0xFF)
-            p = (pp_inpGetDoppler(v) * (p >> 16)) >> 13;
+            p = (inpGetDoppler(v) * (p >> 16)) >> 13;
         else
             p = p >> 16;
-        pp_hwSetPitch(index, p & 0xFFFF);
+        hwSetPitch(index, p & 0xFFFF);
     }
     a3 = 0;
     /* the volume ramp */
@@ -223,26 +223,26 @@ static void voice_update(VoiceState *v, s32 index)
             if (a0 == 0xFF) {
                 a3 = 0;
             } else {
-                vol = (s32)((u32)(pp_inpGetVolume(v) >> 7) * (u32)(vol >> 7));
+                vol = (s32)((u32)(inpGetVolume(v) >> 7) * (u32)(vol >> 7));
                 if (s1 != 0x800000) {
-                    s32 pn = pp_inpGetPanning(v);
+                    s32 pn = inpGetPanning(v);
                     s1 = (s32)((u32)s1 + ((u32)((pn >> 7) - 0x40) << 16));
                     if (s1 < 0)
                         s1 = 0;
                     else
                         s1 = CLAMP7F(s1);
                 }
-                a3 = pp_inpGetSurPanning(v) << 9;
+                a3 = inpGetSurPanning(v) << 9;
                 a3 = (u32)CLAMP7F(a3);
             }
         } else {
             if (a0 != 0xFF)
-                vol = (s32)((u32)(pp_inpGetVolume(v) >> 7) * (u32)(vol >> 7));
+                vol = (s32)((u32)(inpGetVolume(v) >> 7) * (u32)(vol >> 7));
             s1 = 0x400000;
         }
         v1 = 0;
         if (a1 != 0xFF) {
-            s32 x = pp_inpGetReverb(v);
+            s32 x = inpGetReverb(v);
             s32 y = (s32)((u32)(x >> 7) * (u32)vol) >> 7;
             y = CLAMP7F(y);
             y = (s32)((u32)(y >> 7) * v->reverb_scale);
@@ -255,11 +255,11 @@ static void voice_update(VoiceState *v, s32 index)
             v->output_level = (u8)(t6 >> 8);
             v->output_level_lo = (u8)t6;
         }
-        pp_hwSetVolume(index, vol, s1, a3, v1);
+        hwSetVolume(index, vol, s1, a3, v1);
     }
 }
 
-void pp_synth_voices_update(void)
+void synth_voices_update(void)
 {
     s32 index;
     u32 i;
@@ -285,11 +285,11 @@ void pp_synth_voices_update(void)
                 c->time = 0;
                 c->volume = c->target;
                 if (act == 1)
-                    pp_seqStop(c->seqId);
+                    seqStop(c->seqId);
                 else if (act == 2)
-                    pp_seqPause(c->seqId);
+                    seqPause(c->seqId);
                 else if (act == 3)
-                    pp_seqMute(c->seqId, 0, 0);
+                    seqMute(c->seqId, 0, 0);
             }
         }
         v1 = c->pauseTime;

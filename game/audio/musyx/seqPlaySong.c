@@ -20,7 +20,7 @@
 /* seqPlaySong. A group of the stack is the resource record sndPushGroup stored (id at +4, type at +6, the offsets of the two
  * banks and of the programs at +0x1C / +0x20 / +0x24, each counted from the end of the 8-byte head), read through the pointer the slot holds.
  * The song is started with seqStartPlay on the bank records, the program record, the song data and the options. */
-s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptions *options, u8 unlocked)
+s32 seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptions *options, u8 unlocked)
 {
     s32 i;
     const u8 *resource;
@@ -39,11 +39,11 @@ s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptio
                     for (; mxr_be16(program) != 0xFFFF; program += 132) {
                         if (mxr_be16(program) == program_id) {
                             if (unlocked) {
-                                result = pp_seqStartPlay(bank_a, bank_b, program, stream, options);
+                                result = seqStartPlay(bank_a, bank_b, program, stream, options);
                             } else {
-                                pp_hwDisableIrq();
-                                result = pp_seqStartPlay(bank_a, bank_b, program, stream, options);
-                                pp_hwEnableIrq();
+                                hwDisableIrq();
+                                result = seqStartPlay(bank_a, bank_b, program, stream, options);
+                                hwEnableIrq();
                             }
                             return result;
                         }

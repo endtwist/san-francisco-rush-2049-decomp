@@ -16,13 +16,13 @@
  */
 #include "native/nat_queues.h"
 #include "native/nat_event.h"
-void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
+void heap_block_use_count_adjust(void *payload, s32 decrement);
 u32 pp_heap_alloc(Heap *heap, u32 size);
-void pp_audio_init(u32 a0, u32 a1, u32 a2);
+void audio_init(u32 a0, u32 a1, u32 a2);
 void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
 s32 pp_highest_set_bit(s32 arg0);
 void voice_manager_shutdown(void);
-void pp_sound_cmd_thread(void *arg);       /* audio/sound_cmd_thread.c */
+void sound_cmd_thread(void *arg);       /* audio/sound_cmd_thread.c */
 void nat_snd_lock_create(void);   /* game/native/nat_host.c: the sound command lock (one token) */
 
 #define SOURCE_SIZE 0x44u          /* a sound source slot (SndNode) */
@@ -105,9 +105,9 @@ void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6,
         snd_lock_created = 1;
         nat_snd_lock_create();
     }
-    pp_audio_init(a0 & 0xFF, n1, n2);
+    audio_init(a0 & 0xFF, n1, n2);
     if (!was_running) {
-        osCreateThread(nat_thread(NAT_T_SND_CMD), 10, pp_sound_cmd_thread, NULL, NULL, 10);
+        osCreateThread(nat_thread(NAT_T_SND_CMD), 10, sound_cmd_thread, NULL, NULL, 10);
         osStartThread(nat_thread(NAT_T_SND_CMD));
     }
     s32 v1 = snd_manager_request.voice_limit;
@@ -119,14 +119,14 @@ void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6,
     }
     u32 pool = pp_heap_alloc(NULL, (u32)snd_sources.capacity * SOURCE_SIZE);
     snd_sources.table = source_slot(pool, 0);
-    pp_heap_block_use_count_adjust(snd_sources.table, 0);
+    heap_block_use_count_adjust(snd_sources.table, 0);
     s32 n = snd_sources.capacity;
     free_list_init();
     playing_list_init();
     wait_list_init();
     u32 pool2 = pp_heap_alloc(NULL, (u32)n * 3 * 4);
     snd_priority_tree.nodes = (SndPriorityNode *)nat_obj_at(NAT_SID_SndPriorityNode, pool2);
-    pp_heap_block_use_count_adjust(snd_priority_tree.nodes, 0);
+    heap_block_use_count_adjust(snd_priority_tree.nodes, 0);
     priority_tree.cmp = SOURCE_PRIORITY_COMPARE;
     priority_tree.root = NULL;
     priority_tree.count = 0;
@@ -156,7 +156,7 @@ void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6,
     snd_handle.index_mask = lim - 1;
     u32 pool3 = pp_heap_alloc(NULL, EVENT_COUNT * EVENT_SIZE);
     events.pool = event_slot(pool3, 0);
-    pp_heap_block_use_count_adjust(events.pool, 0);
+    heap_block_use_count_adjust(events.pool, 0);
     event_free_list_init();
     event_list_init();
     for (; i != EVENT_COUNT; i++) {

@@ -13,7 +13,7 @@
 void pp_sync_acquire_menu(void);
 
 
-void pp_hw_task_wait(void)
+void hw_task_wait(void)
 {
     if (hw.task_pending != 0) {
         pp_sync_acquire_menu();

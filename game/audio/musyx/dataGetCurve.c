@@ -12,10 +12,10 @@
 #include "musyx.h"
 
 
-const u8 *pp_dataGetCurve(u16 key)
+const u8 *dataGetCurve(u16 key)
 {
     curve_search_key.key = key;
-    data_lookup.curve_result = (CurveEntry *)pp_sndBSearch(&curve_search_key.key, curve_table, data_sample_registry.curve_count, sizeof curve_table[0], snd_entry_id_compare);
+    data_lookup.curve_result = (CurveEntry *)sndBSearch(&curve_search_key.key, curve_table, data_sample_registry.curve_count, sizeof curve_table[0], snd_entry_id_compare);
     if (data_lookup.curve_result != NULL) {
         return data_lookup.curve_result->payload;
     }

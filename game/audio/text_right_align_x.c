@@ -9,7 +9,7 @@
 #include "native/types.h"
 s32 pp_text_width(const u8 *str, s16 maxlen);
 
-s16 pp_text_right_align_x(const u8 *str, s16 x)
+s16 text_right_align_x(const u8 *str, s16 x)
 {
     return (s16)(x - pp_text_width(str, -1));
 }

@@ -10,7 +10,7 @@
  * this sample that overlap the range are topped up (to 0x600, or to the end
  * of the request rounded up to 0x100), moved to the front, and the part they
  * cover is cut off the request. What is left is loaded into lines taken with
- * pp_hw_sample_cache_take_line(). Every load appends a PiRequest {length, ROM
+ * hw_sample_cache_take_line(). Every load appends a PiRequest {length, ROM
  * source, RAM destination} to the PI request list. One piece gives
  * {ram1, len1, 0}; two pieces are ordered by ROM address. A request is
  * assumed to need at most two pieces; longer ones keep their pieces in the ROM frame's overlapping tables (see PIECE_SRC below).
@@ -54,11 +54,11 @@ static void dma_request(u32 length, u32 source, u32 destination)
 static SampleCacheLine *take_line(u32 tag)
 {
     SampleCacheLine *line;
-    line = pp_hw_sample_cache_take_line(tag);
+    line = hw_sample_cache_take_line(tag);
     return line;
 }
 
-void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag)
+void hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag)
 {
     const u32 end0 = a1 + a2;
     const u32 lo0 = a1 - 0x600u;

@@ -19,7 +19,7 @@
 #include "musyx.h"
 
 
-s32 pp_dataInsertMacro(u16 id, const u8 *payload)
+s32 dataInsertMacro(u16 id, const u8 *payload)
 {
     ResourceRange *range;
     MacroEntry *entry;
@@ -28,7 +28,7 @@ s32 pp_dataInsertMacro(u16 id, const u8 *payload)
     s32 i;
     s32 j;
     MX_CHECK_COUNT(data_registry.macro_count, macro_table);
-    pp_hwDisableIrq();
+    hwDisableIrq();
     MX_CHECK(id >> 6, macro_ranges);
     range = &macro_ranges[id >> 6];
     if (range->count == 0) {
@@ -43,7 +43,7 @@ s32 pp_dataInsertMacro(u16 id, const u8 *payload)
             entry = &macro_table[position];
             if (entry->id == id) {
                 entry->references = (u16)(entry->references + 1);
-                pp_hwEnableIrq();
+                hwEnableIrq();
                 return 0;
             }
         }
@@ -64,9 +64,9 @@ s32 pp_dataInsertMacro(u16 id, const u8 *payload)
         entry->references = 1;
         range->count = (u16)(range->count + 1);
         data_registry.macro_count = data_registry.macro_count + 1;
-        pp_hwEnableIrq();
+        hwEnableIrq();
         return 1;
     }
-    pp_hwEnableIrq();
+    hwEnableIrq();
     return 0;
 }

@@ -23,7 +23,7 @@
 /* the song data is big-endian bytes: an event of the list is {time u32, program u8, controller u8, pad 2, code u16, value 2 bytes} */
 static const u8 *song_at(const u8 *base, u32 offset) { return base + offset; }
 
-u8 pp_seq_pattern_list_handle(void)
+u8 seq_pattern_list_handle(void)
 {
     SequenceContext *context = seq.current_context;
     u8 first_loop = 1;
@@ -54,7 +54,7 @@ u8 pp_seq_pattern_list_handle(void)
                 context->list_fraction[i] = 0;
                 if (first_loop) {
                     first_loop = 0;
-                    pp_seq_tempo_track_restart(mxr_be32(sequence + 20));
+                    seq_tempo_track_restart(mxr_be32(sequence + 20));
                     context->loop_count = (u16)(context->loop_count + 1);
                 }
                 break;
@@ -79,9 +79,9 @@ u8 pp_seq_pattern_list_handle(void)
                 context->track_transpose[i] = (s8)event[10];
                 context->track_number[i] = (u8)i;
                 if (event[4] != 255)
-                    pp_seq_program_change(context, event[4], context->track_channel[i]);
+                    seq_program_change(context, event[4], context->track_channel[i]);
                 if (event[5] != 255)
-                    pp_seq_channel_volume_set(event[5], context->track_channel[i]);
+                    seq_channel_volume_set(event[5], context->track_channel[i]);
                 context->list_cursor[i] = (u8 *)context->list_cursor[i] + 12;
                 break;
             }

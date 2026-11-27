@@ -14,7 +14,7 @@
 
 /* Puts the voice at the head of the list of priority level `channel` (voice_channel_head, voice_priority_links links) and, when the
  * level had no voice, inserts the level into the ascending list of used levels (voice_group_list, voice_level_links). */
-void pp_voiceSetPriority(VoiceState *state, u8 channel)
+void voiceSetPriority(VoiceState *state, u8 channel)
 {
     u8 index;
     VoicePriorityLink *link;
@@ -26,7 +26,7 @@ void pp_voiceSetPriority(VoiceState *state, u8 channel)
     if (link->active == 1) {
         if (channel == state->priority_level)
             return;
-        pp_voiceRemovePriority(state);
+        voiceRemovePriority(state);
     }
     link->active = 1;
     link->previous = 255;

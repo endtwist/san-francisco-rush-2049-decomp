@@ -17,7 +17,7 @@
  */
 #include "native/types.h"
 #include "native/nat.h"
-void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
+void heap_block_use_count_adjust(void *payload, s32 decrement);
 void *heap_alloc_at(void *at, u32 size);
 s32 bsp_inflate(u32 rom, void *dst, u32 alloc);   /* boot/boot_spine.c */
 void pp_shim_bzero(u32 p, s32 n);               /* runtime/shims/shims.c */
@@ -33,7 +33,7 @@ void pp_game_load_overlay(void *area, u32 area_size, void *bss, u32 bss_size, s8
     if (*loaded != 0)
         return;
     block = heap_alloc_at(area, (s32)area_size);
-    pp_heap_block_use_count_adjust(block, 0);
+    heap_block_use_count_adjust(block, 0);
     bsp_inflate(rom, area, 1);
     pp_shim_bzero(nat_map_n64(bss), (s32)bss_size);
     *loaded = 1;

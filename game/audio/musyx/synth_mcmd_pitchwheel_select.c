@@ -9,8 +9,8 @@
 #include "musyx.h"
 
 
-u8 pp_synth_mcmd_pitchwheel_select(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_pitchwheel_select(VoiceState *state, MacroCommand *command)
 {
-    pp_synth_input_select(state, &state->input[3], command, 8388608);
+    synth_input_select(state, &state->input[3], command, 8388608);
     return 0;
 }

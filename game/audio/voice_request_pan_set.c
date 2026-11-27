@@ -16,7 +16,7 @@
 
 /* Sets the stream (pan) of the request for the voice `handle` names: the pending kind-3 request when there is one, else a new kind-3
  * request whose other three parameters are -2.0 (unchanged), posted. */
-void pp_voice_request_pan_set(s32 handle, f32 pan)
+void voice_request_pan_set(s32 handle, f32 pan)
 {
     VoiceSlot *entry;
     VoiceReq *node;
@@ -26,7 +26,7 @@ void pp_voice_request_pan_set(s32 handle, f32 pan)
     entry = voice_slot((u32)(handle & 0xFF));
     if (entry == NULL || entry->handle != handle)
         return;
-    node = pp_voice_req_find(entry);
+    node = voice_req_find(entry);
     if (node != NULL) {
         node->stream = pan;
         return;
@@ -42,5 +42,5 @@ void pp_voice_request_pan_set(s32 handle, f32 pan)
     node->priority = -2.0f;
     node->route = -2.0f;
     node->stream = pan;
-    pp_voice_request_post(node);
+    voice_request_post(node);
 }

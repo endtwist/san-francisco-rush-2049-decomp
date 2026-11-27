@@ -9,9 +9,9 @@
 #include "musyx.h"
 
 
-void pp_sndConvertTicks(u32 *value, VoiceState *state)
+void sndConvertTicks(u32 *value, VoiceState *state)
 {
     u32 rate;
-    rate = pp_synthGetTicksPerSecond(state);
+    rate = synthGetTicksPerSecond(state);
     *value = (pp_div_u32(*value << 16, rate) * 1000u) >> 5;
 }

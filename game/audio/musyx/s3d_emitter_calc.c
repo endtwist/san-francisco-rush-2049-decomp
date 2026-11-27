@@ -24,7 +24,7 @@
 
 /* s3d_emitter_calc: volume, doppler and pan of emitter `e` over all listeners. `pz` is the mean front/back share, `px` / `py`
  * the means of the normalised side and up components; they stay as they were when there is no listener. */
-void pp_s3d_emitter_calc(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py, f32 *pz)
+void s3d_emitter_calc(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py, f32 *pz)
 {
     f32 vec[3];                              /* the vector handed to the sal* callees */
     const f32 step = 0.016666668f;           /* 1/60 s */
@@ -70,7 +70,7 @@ void pp_s3d_emitter_calc(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py,
         }
         if (d == 0.0f)
             continue;
-        pp_salApplyMatrix(l->matrix, e->pos, vec);
+        salApplyMatrix(l->matrix, e->pos, vec);
         {
             f32 z = vec[2];
             if (0.0f <= z) {
@@ -81,7 +81,7 @@ void pp_s3d_emitter_calc(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py,
                 zsum = (f32)(zsum + (-bk < z ? (f64)(z / bk) : -1.0));
             }
             if (!(vec[0] == 0.0 && vec[1] == 0.0 && z == 0.0f))
-                pp_salNormalizeVector(vec);
+                salNormalizeVector(vec);
             ax = ax + vec[0];
             ay = ay + vec[1];
         }

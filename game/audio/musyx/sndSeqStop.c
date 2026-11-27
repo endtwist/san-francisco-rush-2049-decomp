@@ -9,11 +9,11 @@
 #include "musyx.h"
 
 
-void pp_sndSeqStop(u32 identifier)
+void sndSeqStop(u32 identifier)
 {
     if (snd_engine.initialized) {
-        pp_hwDisableIrq();
-        pp_seqStop(identifier);
-        pp_hwEnableIrq();
+        hwDisableIrq();
+        seqStop(identifier);
+        hwEnableIrq();
     }
 }

@@ -10,10 +10,9 @@
  * them when it is section 0); lap_length the sum from the loop section on.
  *
  * The road tables are read in place: the main road's points (route_pts), the route lists (routes[k].points) and the branch records (a RoadView of
- * road_graph's table). gate_node_cross_find also has a version of its own in gate_node_cross_find.c.
+ * road_graph's table, read by gate_node_cross_find).
  *
  * ROM: 0x800BA7C4 (732 bytes)
- * ROM: 0x800BA46C (432 bytes)  gate_node_cross_find
  */
 #include "native/types.h"
 #include "native/nat_track_b6.h"
@@ -22,6 +21,7 @@
 s16 gate_road_cross_find(const RoadPoint *points, s32 count, s16 gate_index);
 s16 gate_route_cross_find(const Checkpoint *gate, const NlRoutePt8 *points, s32 count);
 f32 race_road_length(s32 from, s32 to);
+s32 gate_node_cross_find(s16 who, s16 route);   /* audio/gate_node_cross_find.c */
 
 /* The crossing of gate `gate` on the main road (-1 if none): the main road is the first map_net points of the point table. */
 static s16 road_cross(s16 gate)
@@ -35,46 +35,8 @@ static s16 route_cross(s16 gate, s16 path)
     return gate_route_cross_find(&checkpoints[nat_idx(gate, 10)], routes[nat_idx(path, 4)].points, route_count(path));
 }
 
-/* The point of the route `route` of the road where it crosses gate `who`; -1 if it does not (a route of type 2 only crosses gate 0 at 0). */
-static s32 gate_node_cross_find(const RoadView *road, s16 who, s16 route)
+void gate_cross_indices_update(s16 mode)
 {
-    const Checkpoint *gate = &checkpoints[nat_idx(who, 10)];
-    const RoadBranch *r;
-    f32 dir[2];
-    s16 first = 1;
-    s16 prev = 0;
-    s16 i;
-
-    if (route >= road_graph.branch_count)
-        return -1;
-    r = road_branch(road, route);
-    if (r->type == 2)
-        return who == 0 ? 0 : -1;
-    dir[0] = gate->normal[0];
-    dir[1] = gate->normal[2];
-    for (i = 0; i < (s32)r->num; i++) {
-        f32 d[2];
-        s16 side;
-
-        d[0] = (f32)(s32)r->pts[i].x - gate->pos[0];
-        d[1] = (f32)(s32)r->pts[i].z - gate->pos[2];
-        if (d[0] * d[0] + d[1] * d[1] <= (f32)gate->radius2) {
-            side = d[0] * dir[0] + d[1] * dir[1] < 0.0f ? -1 : 1;
-            if (first) {
-                prev = side;
-                first = 0;
-            } else if (prev != side) {
-                return i;
-            }
-        }
-    }
-    return -1;
-}
-
-void pp_gate_cross_indices_update(s16 mode)
-{
-    RoadView roadv = road_view();
-    const RoadView *road = &roadv;
     s32 i, j, k, next, lap1_end;
 
     for (i = 0; i < cp_hdr.count; i++) {
@@ -83,14 +45,14 @@ void pp_gate_cross_indices_update(s16 mode)
                 if (j == 0)
                     *cp_slot(i, j) = road_cross((s16)i);
                 else if (j >= 5)
-                    *cp_slot(i, j) = (s16)gate_node_cross_find(road, (s16)i, (s16)(j - 5));
+                    *cp_slot(i, j) = (s16)gate_node_cross_find((s16)i, (s16)(j - 5));
                 else
                     *cp_slot(i, j) = route_cross((s16)i, (s16)(j - 1));
             }
         } else if (mode == 0) {
             *cp_slot(i, mode) = road_cross((s16)i);
             for (j = 0; j < road_graph.branch_count; j++)
-                *cp_slot(i, j + 5) = (s16)gate_node_cross_find(road, (s16)i, (s16)j);
+                *cp_slot(i, j + 5) = (s16)gate_node_cross_find((s16)i, (s16)j);
         } else {
             *cp_slot(i, mode) = route_cross((s16)i, (s16)(mode - 1));
         }

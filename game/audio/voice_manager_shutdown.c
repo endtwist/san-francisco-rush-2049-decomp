@@ -10,11 +10,11 @@
  * ROM: 0x800C8918 (628 bytes)
  */
 #include "native/types.h"
-void pp_audio_shutdown(void);
+void audio_shutdown(void);
 void pp_snd_cmd_post_stop_all(void);
 void pp_snd_cmd_post_music_stop(void);
 void pp_heap_free_locked(void *payload);
-void pp_voice_buffers_free(void);   /* audio/voice_buffers_free.c */
+void voice_buffers_free(void);   /* audio/voice_buffers_free.c */
 
 #define COMMAND_POOL_SLOTS 128
 
@@ -34,13 +34,13 @@ void voice_manager_shutdown(void)
 {
     if (!snd_manager.running)
         return;
-    pp_voice_buffers_free();
+    voice_buffers_free();
     pp_snd_cmd_post_music_stop();
     pp_snd_cmd_post_stop_all();
     while (!command_pool_idle())
         pp_spin();
     snd_manager.running = 0;
-    pp_audio_shutdown();
+    audio_shutdown();
     pp_heap_free_locked(snd_sources.table);
     pp_heap_free_locked(snd_priority_tree.nodes);
     pp_heap_free_locked(events.pool);

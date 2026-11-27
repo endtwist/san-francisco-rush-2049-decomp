@@ -12,7 +12,7 @@
 extern u32 hw_codebook_nodes_block;          /* hw_codebook_cache_init.c */
 
 
-void pp_hw_codebook_cache_free(void)
+void hw_codebook_cache_free(void)
 {
     mx_free_word(codebook_buffers);
     mx_free_word(hw_codebook_nodes_block);

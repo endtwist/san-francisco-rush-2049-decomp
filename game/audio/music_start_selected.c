@@ -13,7 +13,7 @@
 void pp_sync_entry_register(s32 arg0, s32 arg1);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
-void pp_music_start_selected(s32 mode)
+void music_start_selected(s32 mode)
 {
     s32 selected;
     s8 level = options.music_volume;

@@ -29,13 +29,13 @@
 #include "native/nat_ghost.h"
 
 void pp_res_release_by_id(s32 a);
-void pp_ui_box_release(UiBox *box);
+void ui_box_release(UiBox *box);
 void scene_node_release_one(s16 index);
 void RemoveBlit(Blit *blit);
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 void viewport_fullscreen_set(void);
 void pp_scene_reset(void);
-void pp_snd_free(s32 h);
+void snd_free(s32 h);
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
 s32 pp_ghost_slot_bind_back_select(PakEntrySlot *h);
 void pp_ghost_entry_images_release(PakEntrySlot *h);
@@ -131,7 +131,7 @@ void fe_car_leave(void)
     for (k = 0; k < PLAYERS; k++) {
         if (car_boxes[k].box == NULL)
             continue;
-        pp_ui_box_release(car_boxes[k].box);
+        ui_box_release(car_boxes[k].box);
         car_boxes[k].box = NULL;
     }
     for (p = 0; p < num_humans; p++) {
@@ -171,13 +171,13 @@ void fe_car_leave(void)
         RemoveBlit(car_select_blit);
         car_select_blit = NULL;
     }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
     FIELD_OF_VIEW = 90.0f;
     nplayers = 1;
     viewport_fullscreen_set();
     pp_scene_reset();
     for (p = 0; p < num_humans; p++)
-        pp_snd_free(car_part_sound[p]);
+        snd_free(car_part_sound[p]);
     car_select_open = 0;
 }
 

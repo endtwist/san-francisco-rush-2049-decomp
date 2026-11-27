@@ -12,7 +12,7 @@
 #include "musyx.h"
 
 
-void pp_hw_dma_wait(void)
+void hw_dma_wait(void)
 {
     if (hw.dma_busy != 0) {
         osRecvMesg(&hw_dma_queue, NULL, OS_MESG_BLOCK);

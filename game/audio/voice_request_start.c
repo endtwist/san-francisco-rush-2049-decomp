@@ -17,7 +17,7 @@
 
 /* Starts a request for the resource: takes the first unused voice entry, gives it a new handle and posts a kind-0 request carrying value
  * and stream. Returns the handle, or -1 for resource -1, no unused entry or no free request node. */
-s32 pp_voice_request_start(s32 resource, f32 value, f32 stream)
+s32 voice_request_start(s32 resource, f32 value, f32 stream)
 {
     VoiceSlot *entry = NULL;
     VoiceReq *submission;
@@ -58,6 +58,6 @@ s32 pp_voice_request_start(s32 resource, f32 value, f32 stream)
     entry->resource = resource;
     submission->value = value;
     submission->stream = stream;
-    pp_voice_request_post(submission);
+    voice_request_post(submission);
     return entry->handle;
 }

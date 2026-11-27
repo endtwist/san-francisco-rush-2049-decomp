@@ -23,7 +23,7 @@ OSMesgQueue hw_dma_queue;
 u32 hw_dma_block;                    /* the heap block of the request list (hw_dma_exit frees it) */
 static OSMesg hw_dma_done[1];
 
-void pp_hw_dma_init(u16 count, u32 frequency, u8 mode)
+void hw_dma_init(u16 count, u32 frequency, u8 mode)
 {
     u32 size;
     if (hw.ai_ring_24 == 0) {
@@ -42,7 +42,7 @@ void pp_hw_dma_init(u16 count, u32 frequency, u8 mode)
     nat_foreign_add(hw_dma_block, (u32)(hw.dma_slot_count * 2) * 12u, pi_requests, (u32)(hw.dma_slot_count * 2) * (u32)sizeof *pi_requests, 12u, (u32)sizeof *pi_requests, "map");
     osCreateMesgQueue(&hw_dma_queue, hw_dma_done, 1);
     hw.dma_busy = 0;
-    pp_hw_codebook_cache_init((s32)hw.dma_slot_count);
+    hw_codebook_cache_init((s32)hw.dma_slot_count);
     MX_CHECK(mode, sample_cache_lines_per_voice);
-    pp_hw_sample_cache_init((u16)(sample_cache_lines_per_voice[mode] * count));
+    hw_sample_cache_init((u16)(sample_cache_lines_per_voice[mode] * count));
 }

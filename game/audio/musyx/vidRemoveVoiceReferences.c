@@ -15,7 +15,7 @@
 #include "musyx.h"
 
 
-void pp_vidRemoveVoiceReferences(VoiceState *state)
+void vidRemoveVoiceReferences(VoiceState *state)
 {
     mx_vid_remove_voice_references(state);
 }

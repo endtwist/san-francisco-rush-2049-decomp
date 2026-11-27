@@ -10,7 +10,7 @@
  * end of a one-shot. For ADPCM data (format 3: 64-sample blocks of 0x28
  * bytes after a 0x100-byte codebook) or PCM16 (format 0) it records the
  * source addresses and lengths, going through hw_sample_cache_resolve for
- * streamed samples (flag bit 0) and pp_hw_codebook_fetch() for the codebook, or
+ * streamed samples (flag bit 0) and hw_codebook_fetch() for the codebook, or
  * pointing straight into RAM otherwise. It then steps the envelope with
  * hw_env_update, converts the four voice gains into the record's start
  * values and per-frame steps (the steps are skipped for a voice that has
@@ -25,7 +25,7 @@
  * for the end of a one-shot, otherwise the offset where the loop restarts. A sample's base word is its start, a SampleSource word (read from the voice, added to
  * the piece offsets, handed on to the cache). The PCM format keeps two u16 lengths in the word that the ADPCM format uses for the codebook address
  * (`codebook`, high and low half). A voice format other than 0 and 3 leaves the original reading frame words it never wrote (nothing is defined for it): the
- * halves of the command it would have used are 0 here. f64_trunc_u32 is the truncation of the double (pp_f64_trunc_u32), the data-cache hint the end of the
+ * halves of the command it would have used are 0 here. f64_trunc_u32 is the truncation of the double (f64_trunc_u32), the data-cache hint the end of the
  * command's cursor pair (pp_dcache_create_dirty_range).
  */
 #include "native/types.h"
@@ -62,7 +62,7 @@ static s16 gain16(const AudioState *voice, s32 k)
     return (s16)pp_f2i_s32((f32)(s32)raw * voice->value);
 }
 
-void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
+void hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
 {
     AudioBlock *block = audio_block(USED);
     AudioCmd *cmd = &NAT_AT(block->cmd, block->count);
@@ -89,7 +89,7 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
     hw.cmd_cursor = hw.cmd_cursor + 0x50;
     hw.cmd_cursor_aligned = pp_dcache_create_dirty_range(hw.cmd_cursor_aligned, hw.cmd_cursor);
     length_pos = (((u32)voice->rate * 192u + 0xFFFu) >> 12) + 6;
-    f0 = pp_f64_trunc_u32(voice->position);
+    f0 = f64_trunc_u32(voice->position);
     loop_len = voice->loop_length;
     a3 = voice->loop_start + voice->loop_length;
     pos = pp_f2i_u32(f0);
@@ -144,7 +144,7 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
             u32 phase = D & 3;
 
             if (voice->flags & 1) {
-                pp_hw_sample_cache_resolve(&cmd->pieces[1], ((D & 0xFFFCu) << 1) + base, ((len_b + phase + 3) & 0xFFFCu) << 1, base);
+                hw_sample_cache_resolve(&cmd->pieces[1], ((D & 0xFFFCu) << 1) + base, ((len_b + phase + 3) & 0xFFFCu) << 1, base);
             } else {
                 cmd->pieces[1].ram[0] = ((D & 0xFFFCu) << 1) + base;
                 cmd->pieces[1].len[1] = 0;
@@ -156,7 +156,7 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
         }
         t1 = A & 3;
         if (voice->flags & 1) {
-            pp_hw_sample_cache_resolve(&cmd->pieces[0], ((A & 0xFFFCu) << 1) + base, ((len_a + t1 + 3) & 0xFFFCu) << 1, base);
+            hw_sample_cache_resolve(&cmd->pieces[0], ((A & 0xFFFCu) << 1) + base, ((len_a + t1 + 3) & 0xFFFCu) << 1, base);
         } else {
             cmd->pieces[0].ram[0] = ((A & 0xFFFCu) << 1) + base;
             cmd->pieces[0].len[1] = 0;
@@ -177,7 +177,7 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
             t0 = D & 0x3F;
             t1 = t0 & 0x1F;
             if (voice->flags & 1) {
-                pp_hw_sample_cache_resolve(&cmd->pieces[1], (D >> 6) * 0x28u + base + 0x100, ((((len_b + t1 + 0x1F) >> 5) + (t0 >> 5) + 1) >> 1) * 0x28u, base + 0x100);
+                hw_sample_cache_resolve(&cmd->pieces[1], (D >> 6) * 0x28u + base + 0x100, ((((len_b + t1 + 0x1F) >> 5) + (t0 >> 5) + 1) >> 1) * 0x28u, base + 0x100);
             } else {
                 cmd->pieces[1].ram[0] = (D >> 6) * 0x28u + base + 0x100;
                 cmd->pieces[1].len[1] = 0;
@@ -190,8 +190,8 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
         t0 = A & 0x3F;
         t2 = t0 & 0x1F;
         if (voice->flags & 1) {
-            pp_hw_sample_cache_resolve(&cmd->pieces[0], (A >> 6) * 0x28u + base + 0x100, ((((len_a + t2 + 0x1F) >> 5) + (t0 >> 5) + 1) >> 1) * 0x28u, base + 0x100);
-            cmd->codebook = pp_hw_codebook_fetch(base);
+            hw_sample_cache_resolve(&cmd->pieces[0], (A >> 6) * 0x28u + base + 0x100, ((((len_a + t2 + 0x1F) >> 5) + (t0 >> 5) + 1) >> 1) * 0x28u, base + 0x100);
+            cmd->codebook = hw_codebook_fetch(base);
         } else {
             cmd->pieces[0].ram[0] = (A >> 6) * 0x28u + base + 0x100;
             cmd->pieces[0].len[1] = 0;
@@ -219,7 +219,7 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
             cmd->end_b = (u16)(t1 + marker);
     }
     voice->bit_index = (u8)bit_index;
-    pp_hw_env_update(voice, SUBFRAME, &state);
+    hw_env_update(voice, SUBFRAME, &state);
     if (voice->active == 1) {
         for (k = 0; k < 4; k++) {
             s32 g = gain16(voice, (s32)k);
@@ -240,12 +240,12 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
         }
     }
     cmd->rate = voice->rate;
-    f0 = pp_f64_trunc_u32(voice->position);
+    f0 = f64_trunc_u32(voice->position);
     cmd->phase = (u16)pp_f2i_u32((voice->position - f0) * 65536.0);
     cmd->output = 0;
     cmd->step_len = (u16)(len_a * ((u32)voice->rate << 4) + cmd->phase);
     block = audio_block(USED);
     block->count = (u16)(block->count + 1);
-    pp_hw_voice_advance(voice, SUBFRAME);
+    hw_voice_advance(voice, SUBFRAME);
     voice->active = state;
 }

@@ -29,7 +29,7 @@
 /* voiceAllocate: see the header. The voice lists are the model's: the free list (voice_free_links, voice_pool.free_head),
  * the per-priority-level lists (voice_channel_head, voice_priority_links links) and the ascending list of used levels (voice_group_list,
  * voice_level_links). */
-s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
+s32 voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
 {
     const s32 prio = (s32)(a0 & 0xFF), maxinst = (s32)(a1 & 0xFF);
     const u32 id = a2 & 0xFFFF, music = a3 & 0xFF;

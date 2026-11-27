@@ -7,11 +7,11 @@
 #include "native/types.h"
 #include "musyx.h"
 
-void pp_sndSeqMute(u32 identifier, u32 first, u32 second)
+void sndSeqMute(u32 identifier, u32 first, u32 second)
 {
     if (snd_engine.initialized) {
-        pp_hwDisableIrq();
-        pp_seqMute(identifier, first, second);
-        pp_hwEnableIrq();
+        hwDisableIrq();
+        seqMute(identifier, first, second);
+        hwEnableIrq();
     }
 }

@@ -40,8 +40,8 @@ extern void pp_prompt_box_text_draw(s32 row, s32 col);
 extern void pp_prompt_box_title_draw(s32 row, s32 col, const u8 *buf);
 extern void pp_prompt_box_title_three_options_draw(s32 f1, s32 row, s32 col, s32 f2, const u8 *buf, const u8 *str1, const u8 *str2, const u8 *str3);
 extern void pp_prompt_box_mode_clear(s32 arg0);
-extern void pp_menu_input_sound_updown(s32 arg0);
-extern u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+extern void menu_input_sound_updown(s32 arg0);
+extern u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 extern void pp_player_state_set(s32 player, s32 value);
 extern void pp_player_mode_set(s32 player, s32 value);
 extern void (process_inputs)(void);
@@ -192,7 +192,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
         break;
     case 10:
         if (slot->edge & 2048) {
-            pp_menu_input_sound_updown(slot->edge);
+            menu_input_sound_updown(slot->edge);
             if (slot->enabled != 0) {
                 slot->enabled = 0;
                 slot->option_b_selected = 1;
@@ -203,7 +203,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
             }
         }
         if (slot->edge & 1024) {
-            pp_menu_input_sound_updown(slot->edge);
+            menu_input_sound_updown(slot->edge);
             if (slot->enabled != 0) {
                 slot->enabled = 0;
             } else if (slot->option_b_selected != 0) {
@@ -214,7 +214,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
             }
         }
         if (slot->edge & 2) {
-            (void)pp_snd_play(37, 0, 1, 0);
+            (void)snd_play(37, 0, 1, 0);
             slot->busy = 1;
         }
         pp_prompt_box_title_three_options_draw(slot->enabled, player, idx, slot->option_b_selected, STRS(472), STRS(944), MENU(52), MENU_NEXT(52));

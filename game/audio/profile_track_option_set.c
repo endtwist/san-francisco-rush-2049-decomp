@@ -24,7 +24,7 @@
 
 void pak_note_mark_dirty_at(PakNoteHandle *h, u32 addr, u32 size);   /* save/pak_note_mark_dirty.c */
 
-void pp_profile_track_option_set(const ProfileOwner *owner, u32 code, u32 value)
+void profile_track_option_set(const ProfileOwner *owner, u32 code, u32 value)
 {
     ProfileObject *object = owner->object;
     ProfileResource *resource = object->resource;

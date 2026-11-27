@@ -29,7 +29,7 @@
 #include "native/nat_str.h"
 #include "native/nat_lock_ids.h"
 
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 void pp_view_records_reset_all(void);
 void pp_view_frame_quads_create(void);
 void pp_screen_point_lists_scroll(void);
@@ -49,9 +49,9 @@ void pp_results_cell_box_draw(s32 x, s32 width, const u8 *color, s32 y, s32 heig
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
-void pp_menu_input_sound_updown(s32 arg0);
+void menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
-void pp_menu_input_sound_leftright(s32 arg0);
+void menu_input_sound_leftright(s32 arg0);
 void controller_and_player_input_clear(void);   /* objects/controller_and_player_input_clear.c */
 void pp_text_depth_set(f32 value);
 void screen_fade_set(f32 amount);
@@ -167,8 +167,8 @@ static void proj(const f32 *pos, s32 *x, s32 *y)
     *x = xy[0]; *y = xy[1];
 }
 static void snd_ok(u32 b) { pp_menu_input_sound_play(b); }
-static void snd_move(u32 b) { pp_menu_input_sound_updown(b); }
-static void snd_side(u32 b) { pp_menu_input_sound_leftright((s32)b); }
+static void snd_move(u32 b) { menu_input_sound_updown(b); }
+static void snd_side(u32 b) { menu_input_sound_leftright((s32)b); }
 
 /* ---- objects ---------------------------------------------------------------- */
 static void ident(OnlineRec *r) { memcpy(r->xf.m, identity, sizeof identity); }
@@ -361,7 +361,7 @@ static void build_rows(void)
 static void screen_free(void)
 {
     if (g_elem != NULL) { RemoveBlit(g_elem); g_elem = NULL; }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
     obj_free_all();
     g_built = -1;
 }

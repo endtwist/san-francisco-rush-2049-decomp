@@ -11,7 +11,7 @@
 #include "native/nat_bounds.h"
 void pp_hud_icons_task(void);
 void mat3_copy(const f32 *src, f32 *dst);
-void pp_race_countdown_numbers_draw(s32 show);
+void race_countdown_numbers_draw(s32 show);
 void view_record_pos_to_player_node(s32 player);
 
 void pp_view_records_update(void);
@@ -35,5 +35,5 @@ void pp_view_records_update(void)
             view_record_pos_to_player_node(i);
     }
     pp_hud_icons_task();
-    pp_race_countdown_numbers_draw(countdown_value > 0);
+    race_countdown_numbers_draw(countdown_value > 0);
 }

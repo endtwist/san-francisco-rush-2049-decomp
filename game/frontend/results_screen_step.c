@@ -21,7 +21,7 @@ void pp_unlocks_msg_update(void);
 void pp_results_flow_update(void);
 void pp_res_release_by_id(s32 a);
 void pp_visual_objects_update(s32 action);
-void pp_menu_input_sound_leftright(s32 arg0);
+void menu_input_sound_leftright(s32 arg0);
 void pp_results_screen_mode_set(s32 mode);
 void pp_GetHighScoreName(s32 player);
 void pp_menu_input_sound_play(s32 arg0);
@@ -62,7 +62,7 @@ void pp_results_screen_step(void)
                 pp_GetHighScoreName(i);
                 flag = 0;
             } else if (results_boxes[nat_idx(i, 4)].handle != NULL) {
-                pp_ui_box_release(results_boxes[i].handle);
+                ui_box_release(results_boxes[i].handle);
                 results_boxes[i].handle = NULL;
             }
         }
@@ -89,7 +89,7 @@ void pp_results_screen_step(void)
         break;
     case 5:
         if (game_mode != 2 && (any_edge & 12288) != 0) {
-            pp_menu_input_sound_leftright(any_edge);
+            menu_input_sound_leftright(any_edge);
             if (results.record_kind == 0) {
                 results.record_kind = 1;
             } else {

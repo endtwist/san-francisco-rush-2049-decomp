@@ -17,7 +17,7 @@
 #include "musyx_native.h"
 #include "musyx.h"
 
-void pp_audio_task_submit(void);
+void audio_task_submit(void);
 AudioBlock *hw_command_block(u32 k);   /* hw_subframe_build.c: block k of the current command buffer (hw.sfd_current is block 0) */
 
 #define AUDIO_UCODE_BOOT 0x80027DD0u         /* origin: the boot microcode (its first instruction) */
@@ -31,7 +31,7 @@ AudioBlock *hw_command_block(u32 k);   /* hw_subframe_build.c: block k of the cu
 #define HW_TASK_MAX_BLOCKS 16
 static AudioBlock task_blocks[HW_TASK_MAX_BLOCKS];
 
-void pp_hw_task_submit(const AudioBlock *commands, u16 count)
+void hw_task_submit(const AudioBlock *commands, u16 count)
 {
     if (count != 0) {
         u32 k;
@@ -49,7 +49,7 @@ void pp_hw_task_submit(const AudioBlock *commands, u16 count)
         MX_CHECK(count - 1, task_blocks);
         for (k = 0; k < count; k++)
             task_blocks[k] = *hw_command_block(k);
-        pp_audio_task_submit();
+        audio_task_submit();
         hw.task_pending = 1;
     }
 }

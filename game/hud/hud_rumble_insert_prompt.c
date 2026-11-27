@@ -57,7 +57,7 @@ s32 pp_hud_rumble_insert_prompt(Blit *blt)
                 count = nplayers;
             }
         } else if (NAT_AT(rumble_box, i).box != NULL) {
-            pp_ui_box_release(NAT_AT(rumble_box, i).box);
+            ui_box_release(NAT_AT(rumble_box, i).box);
             NAT_AT(rumble_box, i).box = NULL;
             count = nplayers;
         }

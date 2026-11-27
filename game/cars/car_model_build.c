@@ -19,7 +19,7 @@
 void car_parts_color_set(s16 idx, const u32 *color);
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);   /* render/scene_node_tex_set.c */
-void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third);
+void car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third);
 
 void pp_car_model_build(s16 index, s16 palette, s32 mode);
 
@@ -82,7 +82,7 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
         values = NAT_AT(venue_ptr_table, track_index);
         state->texture0 = (u32)(s32)nat_peek_u32(values);
         state->texture1 = (u32)(s32)nat_peek_u32(values);
-        pp_car_paint_palette_build(index, NAT_AT(slots, index).model, (u8)vehicle->tune, (u8)vehicle->variant, (u8)vehicle->style);
+        car_paint_palette_build(index, NAT_AT(slots, index).model, (u8)vehicle->tune, (u8)vehicle->variant, (u8)vehicle->style);
     }
     car_parts_color_set(index, (const u32 *)&car_default_color);
 }

@@ -32,7 +32,7 @@ void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6,
 void pp_res_models_mirror_apply(s32 index);
 void race_load_slots_reset(void);
 void pp_scene_cleanup_slots(void);
-void pp_voice_buffers_free(void);
+void voice_buffers_free(void);
 void pp_frontend_res_ensure_active(void);
 void records_reset(void);
 void pp_state_change_preprocess(void);
@@ -43,7 +43,7 @@ s32 pp_font_size_set(s32 sel);
 void pp_frame_submit_and_poll_inputs(void);
 void *heap_alloc_at(void *at, u32 size);
 u32 pp_heap_block_size(const void *payload);
-void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
+void heap_block_use_count_adjust(void *payload, s32 decrement);
 void heap_free(void *payload, s32 tag);
 void player_cleanup_slots(void);
 void pp_player_mode_set(s32 player, s32 value);
@@ -85,7 +85,7 @@ static void load_overlay(u32 clear_start, u32 clear_end, s8 *loaded, u32 rom)
     if (*loaded != 0)
         return;
     reserved = heap_alloc_at(region, (s32)OVERLAY_BYTES);
-    pp_heap_block_use_count_adjust(reserved, 0);
+    heap_block_use_count_adjust(reserved, 0);
     bsp_inflate(rom, region, 1);
     pp_shim_bzero(clear_start, (s32)(clear_end - clear_start));
     *loaded = 1;
@@ -133,7 +133,7 @@ s32 pp_text_font_set(s32 selection);
 static void voice_manager_restart_full(void)
 {
     voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
-    pp_voice_buffers_free();
+    voice_buffers_free();
 }
 
 /* the human players to state 1 and mode 1, the rest of the four to state 0 */

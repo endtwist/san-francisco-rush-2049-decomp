@@ -7,6 +7,6 @@
  * ROM: 0x800BF01C (8 bytes)
  */
 
-void pp_voice_slot_hook_noop(void)
+void voice_slot_hook_noop(void)
 {
 }

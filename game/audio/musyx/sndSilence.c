@@ -2,7 +2,7 @@
  * sndSilence — MusyX API: stops all sound.
  *
  * When the engine is running, under the engine lock: stops every sequence,
- * removes every 3D emitter and kills all voices with pp_synthKillAllVoices(0).
+ * removes every 3D emitter and kills all voices with synthKillAllVoices(0).
  *
  * ROM: 0x80020274 (80 bytes)
  */
@@ -10,13 +10,13 @@
 #include "musyx.h"
 
 
-void pp_sndSilence(void)
+void sndSilence(void)
 {
     if (snd_engine.initialized) {
-        pp_hwDisableIrq();
-        pp_seqKillAllInstances();
-        pp_s3d_emitters_remove_all();
-        pp_synthKillAllVoices(0);
-        pp_hwEnableIrq();
+        hwDisableIrq();
+        seqKillAllInstances();
+        s3d_emitters_remove_all();
+        synthKillAllVoices(0);
+        hwEnableIrq();
     }
 }

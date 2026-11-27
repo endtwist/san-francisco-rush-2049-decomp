@@ -10,9 +10,9 @@
 
 
 
-void pp_hw_voice_activate(u16 index)
+void hw_voice_activate(u16 index)
 {
     AudioState *audio = MX_VOICE(index);
-    pp_hw_env_attack(audio);
+    hw_env_attack(audio);
     audio->active = 1;
 }

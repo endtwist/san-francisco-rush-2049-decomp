@@ -8,7 +8,7 @@
 #include "musyx.h"
 
 
-u16 pp_inpGetPortamento(VoiceState *voice)
+u16 inpGetPortamento(VoiceState *voice)
 {
-    return (u16)pp_synth_input_eval(voice, &voice->input[7]);
+    return (u16)synth_input_eval(voice, &voice->input[7]);
 }

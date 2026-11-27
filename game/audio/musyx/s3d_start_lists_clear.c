@@ -9,7 +9,7 @@
 #include "musyx.h"
 
 
-void pp_s3d_start_lists_clear(void)
+void s3d_start_lists_clear(void)
 {
     s3d.group_count = 0;
     s3d.start_queue_count = 0;

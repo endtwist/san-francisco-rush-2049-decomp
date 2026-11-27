@@ -23,7 +23,7 @@ s32 pp_text_width(const u8 *str, s16 maxlen)
     s32 count;
     const u8 *s;
 
-    pp_text_font_tables_refresh(0);
+    text_font_tables_refresh(0);
     bank = nat_font_current();
     pos = 0;
     if (str[0] == 255) {

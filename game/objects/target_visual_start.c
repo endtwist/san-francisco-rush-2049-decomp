@@ -15,7 +15,7 @@
 EffectNode *effect_node_alloc(void);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
 void mat3_copy(const f32 *src, f32 *dst);
-s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
+s32 car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
 void pp_target_visual_start(Target *t);
 
@@ -40,5 +40,5 @@ void pp_target_visual_start(Target *t)
     mat3_copy(uvs, t->uv);
     v->next = freelist;
     freelist = v;
-    pp_car_sfx_play_at((u32)info->trackA, (s32)t->slot, t->soundPos, 2);
+    car_sfx_play_at((u32)info->trackA, (s32)t->slot, t->soundPos, 2);
 }

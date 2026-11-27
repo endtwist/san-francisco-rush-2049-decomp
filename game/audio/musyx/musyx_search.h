@@ -1,7 +1,7 @@
 /*
  * musyx_search.h -- the MusyX table search (sndBSearch) on typed pointers.
  *
- * pp_sndBSearch searches `count` elements of `size` bytes from `base` for `key` with the comparison function `compare(key, element)`
+ * sndBSearch searches `count` elements of `size` bytes from `base` for `key` with the comparison function `compare(key, element)`
  * (negative: search the lower part) and returns the matching element or NULL. The five comparators of the ROM (the sound data's tables
  * are searched by a 16-bit id) are the three functions below, which take the key as a pointer to its 16-bit id:
  *   snd_entry_id_compare   the id of a curve, keymap, macro or layer entry (CurveEntry layout)
@@ -14,7 +14,7 @@
 
 typedef s32 (*SndCompare)(const void *key, const void *element);
 
-void *pp_sndBSearch(const void *key, const void *base, s32 count, s32 size, SndCompare compare);
+void *sndBSearch(const void *key, const void *base, s32 count, s32 size, SndCompare compare);
 
 s32 snd_entry_id_compare(const void *key, const void *element);
 s32 snd_sdir_compare(const void *key, const void *element);

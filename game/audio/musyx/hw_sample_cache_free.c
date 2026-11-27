@@ -12,7 +12,7 @@
 extern u32 hw_sample_nodes_block;            /* hw_sample_cache_init.c */
 
 
-void pp_hw_sample_cache_free(void)
+void hw_sample_cache_free(void)
 {
     mx_free_word(hw_sample_nodes_block);
     sample_cache_lines = NULL;

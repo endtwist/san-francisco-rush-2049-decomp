@@ -24,7 +24,7 @@
 #define FAILED_PRIMITIVE_HANDLE 7673
 
 void pp_car_model_build(s16 index, s16 palette, s32 mode);
-void pp_car_scene_slots_init(s16 slot);
+void car_scene_slots_init(s16 slot);
 s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);
 
 /* the polygon record's index as the record stores it */
@@ -41,7 +41,7 @@ static s32 primitive_make(u16 parameter, u32 colour_word, u16 flags)
     return prim_alloc(4, (const Vec3 *)corner, parameter, &colour_word, flags, 1);
 }
 
-void pp_car_models_quads_create(void)
+void car_models_quads_create(void)
 {
     s16 i;
     s32 j;
@@ -55,7 +55,7 @@ void pp_car_models_quads_create(void)
     for (i = 0; i < 6; i++) {
         if (NAT_AT(cars, i).in_game) {
             pp_car_model_build(i, 15, 1);
-            pp_car_scene_slots_init(i);
+            car_scene_slots_init(i);
         }
     }
     for (i = 0; i < 6; i++) {

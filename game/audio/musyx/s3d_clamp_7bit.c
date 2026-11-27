@@ -7,7 +7,7 @@
 #include "musyx.h"
 
 
-u8 pp_s3d_clamp_7bit(u8 value)
+u8 s3d_clamp_7bit(u8 value)
 {
     if (value > 127)
         return 127;

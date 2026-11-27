@@ -8,7 +8,7 @@
 #include "musyx.h"
 
 
-u16 pp_inpGetPitchBend(VoiceState *voice)
+u16 inpGetPitchBend(VoiceState *voice)
 {
-    return (u16)pp_synth_input_eval(voice, &voice->input[3]);
+    return (u16)synth_input_eval(voice, &voice->input[3]);
 }

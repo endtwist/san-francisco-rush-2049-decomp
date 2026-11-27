@@ -9,7 +9,7 @@
 #include "native/types.h"
 
 /* The newest active request (the list is walked from its tail) of kind 3 that belongs to the voice entry `key`, or NULL. */
-VoiceReq *pp_voice_req_find(const VoiceSlot *key)
+VoiceReq *voice_req_find(const VoiceSlot *key)
 {
     VoiceReq *node;
 

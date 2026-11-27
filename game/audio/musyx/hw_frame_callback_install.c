@@ -12,7 +12,7 @@
 #include "musyx.h"
 
 
-void pp_hw_frame_callback_install(void)
+void hw_frame_callback_install(void)
 {
     hw.last_built_index = 0xFFFF;
     hw.frame_hook = 0;

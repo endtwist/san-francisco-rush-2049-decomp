@@ -23,7 +23,7 @@
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
 
-SndCmdSlot * pp_snd_cmd_alloc(void);
+SndCmdSlot * snd_cmd_alloc(void);
 void pp_init_state_begin(const ProfileOwner *owner);
 void race_load_slots_reset(void);
 void race_load_ghosts(void);
@@ -33,7 +33,7 @@ void battle_init(void);   /* battle/src/battle_core.c */
 void race_car_reset(s32 action, s32 index);
 s32 race_load_venue(s32 idx, s32 async, s32 quiet);
 void pp_sfx_flag_set_effects_volume(s32 flag);
-void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply);
+void car_model_appearance_set(s16 player, u8 mode, s32 apply);
 void race_slot_configs_assign(void);
 void view_float_tables_reset(void);
 void pp_race_hud_and_hint_update(void);
@@ -45,10 +45,10 @@ s32 split_views_setup_2p_narrow(s32 players);
 void pp_tex_anim_init(void);
 void view_fog_set(s16 near_clip, s16 far_clip, s8 red, s8 green, u8 blue, u8 alpha, s32 view);
 void view_fog_update(s32 index, const f32 *pos);
-void pp_car_models_quads_create(void);
+void car_models_quads_create(void);
 void init_view(void);
 void controller_and_player_input_clear(void);
-void pp_snd_listeners_init(void);
+void snd_listeners_init(void);
 
 #define LATCH race_prepare_latch         /* the first call of the step has run */
 #define FIELD_OF_VIEW fov_and_search_clock.fov
@@ -85,7 +85,7 @@ static void post_status(u8 kind)
     SndCmdSlot *msg;
 
     nat_lock_take(NAT_LOCK_SOUND);
-    msg = pp_snd_cmd_alloc();
+    msg = snd_cmd_alloc();
     msg->kind = kind;
     nat_lock_give(NAT_LOCK_SOUND);
     nat_snd_cmd_send(msg);
@@ -129,7 +129,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
                 car->autotrans = 1;
                 car->flags = 0;
                 data->flags = 0;
-                pp_car_model_appearance_set((s16)slot, car->car_type, 1);
+                car_model_appearance_set((s16)slot, car->car_type, 1);
                 order_push(i);
             }
             for (; i < num_cars; i++) {
@@ -140,7 +140,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
                 data->place_locked = 0;
                 data->flags = 0;
                 car->flags = 0;
-                pp_car_model_appearance_set((s16)i, car->car_type, 1);
+                car_model_appearance_set((s16)i, car->car_type, 1);
                 order_push(i);
             }
             ai_sched_row = ai_count;
@@ -224,7 +224,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
         if (kind == 0 || kind == 6)
             race_car_reset(0, slot);
     }
-    pp_car_models_quads_create();
+    car_models_quads_create();
     init_view();
     if (arg0 != 0)
         pp_race_hud_and_hint_update();
@@ -239,7 +239,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
     }
     if ((gstate & DEMO) == 0)
         controller_and_player_input_clear();
-    pp_snd_listeners_init();
+    snd_listeners_init();
     if (game_mode == 6) {
         memset(score_grid, 0, sizeof score_grid);
         memset(team_kills, 0, sizeof team_kills);

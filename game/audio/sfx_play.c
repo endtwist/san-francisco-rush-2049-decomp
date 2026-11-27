@@ -7,13 +7,13 @@
  * ROM: 0x800B61A8 (84 bytes)
  */
 #include "native/types.h"
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 
-s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3)
+s32 sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3)
 {
     if (sfx_enable.enabled == 0)
         return -1;
     if (arg0 == -1)
         return -1;
-    return pp_snd_play(arg0, arg1, arg2, arg3);
+    return snd_play(arg0, arg1, arg2, arg3);
 }

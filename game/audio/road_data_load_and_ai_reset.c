@@ -10,12 +10,12 @@
 #include "native/nat_bounds.h"
 /* length of a native array (declared in game/native/types.h) */
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
-void pp_road_data_load(void);
+void road_data_load(void);
 
-void pp_road_data_load_and_ai_reset(void)
+void road_data_load_and_ai_reset(void)
 {
     s16 i;
-    pp_road_data_load();
+    road_data_load();
     for (i = 0; i < MX_COUNT(ai_steer); i++) {
         NAT_AT(ai_steer, i) = 0.0f;
         NAT_AT(ai_brake, i) = 0.0f;

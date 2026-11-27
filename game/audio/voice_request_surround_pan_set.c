@@ -17,7 +17,7 @@
 
 /* Sets the third parameter (priority) of the request for the voice `handle` names: the pending kind-3 request when there is one, else a
  * new kind-3 request whose other three parameters are -2.0 (unchanged). */
-void pp_voice_request_surround_pan_set(s32 handle, f32 value)
+void voice_request_surround_pan_set(s32 handle, f32 value)
 {
     VoiceSlot *entry;
     VoiceReq *node;
@@ -27,7 +27,7 @@ void pp_voice_request_surround_pan_set(s32 handle, f32 value)
     entry = voice_slot((u32)(handle & 255));
     if (entry == NULL || entry->handle != handle)
         return;
-    node = pp_voice_req_find(entry);
+    node = voice_req_find(entry);
     if (node != NULL) {
         node->priority = value;
         return;
@@ -43,5 +43,5 @@ void pp_voice_request_surround_pan_set(s32 handle, f32 value)
     node->stream = -2.0f;
     node->route = -2.0f;
     node->priority = value;
-    pp_voice_request_post(node);
+    voice_request_post(node);
 }

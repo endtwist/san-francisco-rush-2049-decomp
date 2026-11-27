@@ -9,11 +9,11 @@
 #include "musyx.h"
 
 
-void pp_synth_fx_ctrls_copy(VoiceState *destination, VoiceState *source)
+void synth_fx_ctrls_copy(VoiceState *destination, VoiceState *source)
 {
-    pp_inpFXCopyCtrl(7, destination, source);
-    pp_inpFXCopyCtrl(10, destination, source);
-    pp_inpFXCopyCtrl(91, destination, source);
-    pp_inpFXCopyCtrl(128, destination, source);
-    pp_inpFXCopyCtrl(132, destination, source);
+    inpFXCopyCtrl(7, destination, source);
+    inpFXCopyCtrl(10, destination, source);
+    inpFXCopyCtrl(91, destination, source);
+    inpFXCopyCtrl(128, destination, source);
+    inpFXCopyCtrl(132, destination, source);
 }

@@ -32,13 +32,13 @@ extern void pp_text_depth_set(f32 value);                                       
 extern s32 pp_font_size_set(s32 sel);                                                /* frontend/font_size_set.c */
 extern void pp_text_color_set(s32 mode);                                             /* frontend/text_color_set.c */
 extern void pp_text_draw(s16 x, s16 y, const u8 *object);                            /* frontend/text_draw.c */
-extern s16 pp_text_center_x(const u8 *str, s16 x);                                   /* audio/text_center_x.c */
+extern s16 text_center_x(const u8 *str, s16 x);                                   /* audio/text_center_x.c */
 extern s16 pp_text_line_height(void);                                                /* frontend/text_line_height.c */
 extern void pp_text_mode_set(u32 first, u32 second);                                 /* frontend/text_mode_set.c */
 extern void screen_fade_set(f32 amount);                                           /* render/screen_fade_set.c */
 extern void pp_text_shadow_set(u32 first, u32 second);                               /* frontend/text_shadow_set.c */
 extern void screen_dim_curve_set(f32 value);                                       /* render/screen_dim_curve_set.c */
-extern void pp_text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src);         /* audio/text_draw_fitted.c */
+extern void text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src);         /* audio/text_draw_fitted.c */
 extern s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);              /* render/rdl_text_sprintf.c */
 
 #define MAX_PLAYERS 4
@@ -171,7 +171,7 @@ static void put_text(Text s, s32 x, s32 y)
 {
     s32 v;
 
-    v = pp_text_center_x(s, (s16)x);
+    v = text_center_x(s, (s16)x);
     draw((s32)(s16)v, y, s);
 }
 
@@ -530,7 +530,7 @@ s32 fe_cd_names(Blit *e)
             Text name = text_state(player->profile->object->name);
 
             set_colour(1);
-            pp_text_draw_fitted((s16)text_x, (s16)text_y, (s16)name_width, name);
+            text_draw_fitted((s16)text_x, (s16)text_y, (s16)name_width, name);
         }
         set_mode(0, 1);
         if (game_mode == 2 && !(car_extra_slots + 1 < 2)) {

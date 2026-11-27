@@ -15,11 +15,11 @@
 
 
 /* Returns the voice to the pool: off its priority list, no macro, and (unless already free) appended to the free list. */
-void pp_voiceFree(VoiceState *state)
+void voiceFree(VoiceState *state)
 {
     u32 index;
     ChannelLink *link;
-    pp_voiceRemovePriority(state);
+    voiceRemovePriority(state);
     index = state->identifier & 0xFF;
     MX_CHECK(index, voice_free_links);
     link = &voice_free_links[index];

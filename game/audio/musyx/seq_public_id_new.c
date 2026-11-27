@@ -13,7 +13,7 @@
 #include "musyx.h"
 
 
-u32 pp_seq_public_id_new(u32 slot)
+u32 seq_public_id_new(u32 slot)
 {
     u32 identifier;
     s32 i;

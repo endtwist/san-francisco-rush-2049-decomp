@@ -12,7 +12,7 @@
 
 /* Takes the voice off the list of its priority level (voice_channel_head chain of voice_priority_links links); a level whose list
  * becomes empty leaves the sorted list of used levels (voice_group_list, voice_level_links). */
-void pp_voiceRemovePriority(VoiceState *state)
+void voiceRemovePriority(VoiceState *state)
 {
     VoicePriorityLink *link;
     VoiceLevelLink *group;

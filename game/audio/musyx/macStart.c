@@ -3,7 +3,7 @@
  *
  * `packed` holds the macro id in its top 16 bits and the priority and
  * voice-allocation arguments below that. Looks the macro up with
- * pp_dataGetMacro() and allocates a voice with voiceAllocate; both must
+ * dataGetMacro() and allocates a voice with voiceAllocate; both must
  * succeed, otherwise the result is 0xFFFFFFFF. The voice state is reset and
  * filled in: program counter at `offset` commands into the macro, key,
  * volume, pan, group, allocation, age 0x75300000 with speed 1024, and the
@@ -22,7 +22,7 @@
 
 /* macStart. The program is the macro's command array in the loaded sound data (the voice keeps the pointer in macro_start and the
  * position in macro_cursor; the commands are resource bytes, big-endian). */
-u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group)
+u32 macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group)
 {
     u8 *program;
     VoiceState *state;
@@ -31,22 +31,22 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
     u8 priority;
     s32 index;
     macro = packed >> 16;
-    program = pp_dataGetMacro((u16)macro);
+    program = dataGetMacro((u16)macro);
     if (program != NULL) {
         priority = (u8)(packed >> 8);
         external = (u32)(key & 0x80);
-        index = pp_voiceAllocate(priority, (u8)packed, allocation, (u8)(external ? 1 : 0));
+        index = voiceAllocate(priority, (u8)packed, allocation, (u8)(external ? 1 : 0));
         if (index != -1) {
             state = &NAT_AT(synth_voice_table, index);
-            pp_vidRemoveVoiceReferences(state);
+            vidRemoveVoiceReferences(state);
             state->flags = (state->flags & 16) | 2;
-            if ((u8)pp_hwIsActive(index))
+            if ((u8)hwIsActive(index))
                 state->flags |= 1;
             state->wait_deadline = 0;
             if (external) {
                 state->external = 1;
                 key = (u8)(key & 0x7F);
-                pp_inpResetMidiCtrl((u8)index, 255);
+                inpResetMidiCtrl((u8)index, 255);
                 state->start_channel = (u8)index;
                 state->midi_set = 255;
             } else {
@@ -71,9 +71,9 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
             state->start_section = (u8)section;
             state->groupBF = group;
             state->identifier = (macro << 16) | ((u32)key << 8) | (u32)index;
-            pp_voiceSetPriority(state, priority);
+            voiceSetPriority(state, priority);
             if (start)
-                return pp_vidMakeNew(state);
+                return vidMakeNew(state);
             return state->identifier;
         }
     }

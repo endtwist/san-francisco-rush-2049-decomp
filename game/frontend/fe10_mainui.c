@@ -36,13 +36,13 @@ Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDesc *mblit, s16 nblits);
 void RemoveBlit(Blit *blit);
 void pp_mainui_ncols_update(void);
 s32 mainui_column_enabled(s32 column);
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_profile_controls_default(s8 *controls);
 typedef struct ControlRows { s8 b[50]; } ControlRows;     /* the five binding rows of ten kinds (ctrl_map_entry_valid) */
 s32 ctrl_map_entry_valid(s8 car, const ControlRows *rows);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_controls_map_apply(s32 mode);
-void pp_ui_boxes_release_all(s32 arg0);
+void ui_boxes_release_all(s32 arg0);
 void pp_pause_panel_setup(s32 kind);
 void pp_view_records_reset_all(void);
 
@@ -281,11 +281,11 @@ void fe_mainui_frame(void)
         if ((NAT_AT(has_duplicates, i) == 1 && mark_get(i, cursor_col) == 0 && cursor_col != COLUMN_RESET) || !col_ok(i, cursor_col))
             cursor_step(i, 1);
         if (rec->edge & 0x400) {
-            pp_snd_play(0x28, 0, 1, 0);
+            snd_play(0x28, 0, 1, 0);
             cursor_step(i, -1);
         }
         if (rec->edge & 0x800) {
-            pp_snd_play(0x27, 0, 1, 0);
+            snd_play(0x27, 0, 1, 0);
             cursor_step(i, 1);
         }
         /* scroll: the column where ncols shown columns end, counted from the right */
@@ -334,14 +334,14 @@ void fe_mainui_frame(void)
         /* the edit */
         if (cursor_col == COLUMN_RESET) {
             if (rec->edge & 2) {
-                pp_snd_play(0x2B, 0, 1, 0);
+                snd_play(0x2B, 0, 1, 0);
                 pp_profile_controls_default(ctrl);
             }
         } else {
             u32 e = rec->edge;
 
             if (e & 0x1000) {
-                pp_snd_play(0x29, 0, 1, 0);
+                snd_play(0x29, 0, 1, 0);
                 if (*cursor(i) == COLUMN_SETTING) {
                     ProfileSlot *slot = rec->profile->object;
                     s32 v = (s8)(slot->ctrl[10] - 1);
@@ -357,7 +357,7 @@ void fe_mainui_frame(void)
                     } while (ctrl_map_entry_valid((s8)i, (const ControlRows *)ctrl_config) == 0);
                 }
             } else if (e & 0x2000) {
-                pp_snd_play(0x2C, 0, 1, 0);
+                snd_play(0x2C, 0, 1, 0);
                 if (*cursor(i) == COLUMN_SETTING) {
                     ProfileSlot *slot = rec->profile->object;
                     s32 v = (s8)(slot->ctrl[10] + 1);
@@ -417,7 +417,7 @@ void fe_mainui_frame(void)
                     if (mark_get(i, col) == 1)
                         duplicate = 1;
                 if (duplicate == 1) {
-                    pp_snd_play(0x2A, 0, 1, 0);
+                    snd_play(0x2A, 0, 1, 0);
                 } else {
                     s32 k = rec->port;
 
@@ -443,7 +443,7 @@ void fe_mainui_frame(void)
         return;
     fe_mainui_close();
     if ((gstate & RACE_MASK) == 0) {
-        pp_ui_boxes_release_all(0);
+        ui_boxes_release_all(0);
         pp_pause_panel_setup(1);
     }
 }

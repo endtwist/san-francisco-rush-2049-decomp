@@ -7,7 +7,7 @@
 #include "native/types.h"
 #include "musyx.h"
 
-u8 pp_synth_mcmd_set_reverb(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_set_reverb(VoiceState *state, MacroCommand *command)
 {
     (state->reverb_scale = (u8)(command->word0 >> 8));
     (state->reverb_offset = (u8)(command->word0 >> 16));

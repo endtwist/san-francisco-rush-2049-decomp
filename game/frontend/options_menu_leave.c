@@ -9,22 +9,22 @@
 #include "native/types.h"
 void RemoveBlit(Blit *blit);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
-void pp_view_frame_quads_free(void);
-void pp_ui_boxes_release_all(s32 arg0);
+void view_frame_quads_free(void);
+void ui_boxes_release_all(s32 arg0);
 
 void pp_options_menu_leave(void)
 {
     s32 i;
 
     if (!(gstate & 2080636926)) {
-        pp_ui_boxes_release_all(0);
+        ui_boxes_release_all(0);
         options_menu.title_box = NULL;
     }
     if (options_menu.blit != NULL) {
         RemoveBlit(options_menu.blit);
         options_menu.blit = NULL;
     }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
     /* the 32 rows of options_nodes: each holds the scene node handle of its row, -1 for none */
     for (i = 0; i < 32; i++) {
         s32 handle = options_nodes[i].handle;

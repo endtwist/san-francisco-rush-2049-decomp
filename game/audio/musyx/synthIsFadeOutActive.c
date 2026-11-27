@@ -10,7 +10,7 @@
 #include "musyx.h"
 
 
-s32 pp_synthIsFadeOutActive(u8 index)
+s32 synthIsFadeOutActive(u8 index)
 {
     ChannelState *channel = &NAT_AT(synth_channels, index);
     if (channel->type != 4 && channel->time != 0 && channel->delta < 0) {

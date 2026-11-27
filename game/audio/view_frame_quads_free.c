@@ -14,7 +14,7 @@
 void poly_record_free(s32 record);   /* render/poly_record_free.c */
 
 /* Releases the frame blit (frame_quad_blit) and the four polygon records of the view frame. */
-void pp_view_frame_quads_free(void)
+void view_frame_quads_free(void)
 {
     s32 i;
     if (frame_quad_blit != NULL) {

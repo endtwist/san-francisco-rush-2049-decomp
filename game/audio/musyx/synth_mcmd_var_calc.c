@@ -12,16 +12,16 @@
 #include "native/types.h"
 #include "musyx.h"
 
-u8 pp_synth_mcmd_var_calc(VoiceState *voice, MacroCommand *command, u8 operation)
+u8 synth_mcmd_var_calc(VoiceState *voice, MacroCommand *command, u8 operation)
 {
     s32 left;
     s32 right;
     s32 result;
-    left = (s16)pp_synth_var_get(voice, (u8)((command->word0 >> 24) & 0xFF), (u8)(command->word1 & 0xFF));
+    left = (s16)synth_var_get(voice, (u8)((command->word0 >> 24) & 0xFF), (u8)(command->word1 & 0xFF));
     if (operation == 4) {
         right = (s16)(command->word1 >> 8);
     } else {
-        right = (s16)pp_synth_var_get(voice, (u8)((command->word1 >> 8) & 0xFF), (u8)((command->word1 >> 16) & 0xFF));
+        right = (s16)synth_var_get(voice, (u8)((command->word1 >> 8) & 0xFF), (u8)((command->word1 >> 16) & 0xFF));
     }
     switch ((s32)operation) {
         case 4:
@@ -38,6 +38,6 @@ u8 pp_synth_mcmd_var_calc(VoiceState *voice, MacroCommand *command, u8 operation
             result = right != 0 ? pp_div_s32(left, right) : 0;
             break;
     }
-    pp_synth_var_set(voice, (u8)((command->word0 >> 8) & 0xFF), (u8)((command->word0 >> 16) & 0xFF), (s16)(result < -32768 ? -32768 : (result > 32767 ? 32767 : result)));
+    synth_var_set(voice, (u8)((command->word0 >> 8) & 0xFF), (u8)((command->word0 >> 16) & 0xFF), (s16)(result < -32768 ? -32768 : (result > 32767 ? 32767 : result)));
     return 0;
 }

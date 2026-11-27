@@ -13,7 +13,7 @@
 #include "musyx.h"
 
 
-void pp_seqContinue(u32 identifier)
+void seqContinue(u32 identifier)
 {
     u32 index;
     index = mx_seq_private_id(identifier);

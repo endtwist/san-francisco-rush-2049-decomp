@@ -9,7 +9,7 @@
 #include "native/types.h"
 #include "hud/blit_native.h"
 
-void pp_ui_box_release(UiBox *box)
+void ui_box_release(UiBox *box)
 {
     s32 i;
     if (box != NULL && box->active != 0) {

@@ -3,7 +3,7 @@
  *
  * Looks for `id` in every registered sample directory and decrements its
  * reference count. If no sample in that directory is referenced any
- * more, the directory itself is removed with pp_dataRemoveSDir(). Returns 1 if
+ * more, the directory itself is removed with dataRemoveSDir(). Returns 1 if
  * the id was found, 0 otherwise.
  *
  * ROM: 0x800163A8 (296 bytes)
@@ -12,7 +12,7 @@
 #include "musyx_native.h"
 #include "musyx.h"
 
-s32 pp_dataRemoveSampleReference(u16 id)
+s32 dataRemoveSampleReference(u16 id)
 {
     u8 *resource;
     s32 used;
@@ -33,7 +33,7 @@ s32 pp_dataRemoveSampleReference(u16 id)
         }
         if (found) {
             if (!used) {
-                pp_dataRemoveSDir(sample_dir_table[i].records);
+                dataRemoveSDir(sample_dir_table[i].records);
             }
             return 1;
         }

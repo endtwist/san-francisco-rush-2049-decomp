@@ -14,19 +14,19 @@
 
 /* Gives the voice a public id: a node of the free list goes into the sorted used list with the voice's internal id as its value.
  * Returns the id, or 0xFFFFFFFF when no node is free. */
-u32 pp_vidMakeNew(VoiceState *state)
+u32 vidMakeNew(VoiceState *state)
 {
     VidNode *current;
     VidNode *previous;
     VidNode *node;
     u32 key;
-    key = pp_vid_next_id();
+    key = vid_next_id();
     previous = NULL;
     for (current = vid_list.head; current != NULL; current = current->next) {
         if (key < current->key)
             break;
         if (key == current->key)
-            key = pp_vid_next_id();
+            key = vid_next_id();
         previous = current;
     }
     node = vid_list.free_nodes;

@@ -9,7 +9,7 @@
 #include "musyx.h"
 
 
-const u8 *pp_snd_pool_find_macro(u16 id, const u8 *resource)
+const u8 *snd_pool_find_macro(u16 id, const u8 *resource)
 {
-    return pp_snd_pool_find(id, resource + mxr_be32(resource + 0));
+    return snd_pool_find(id, resource + mxr_be32(resource + 0));
 }

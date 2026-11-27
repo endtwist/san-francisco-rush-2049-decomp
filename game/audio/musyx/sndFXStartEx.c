@@ -11,14 +11,14 @@
 #include "musyx.h"
 
 
-s32 pp_sndFXStartEx(u16 item, u8 channel, u8 value)
+s32 sndFXStartEx(u16 item, u8 channel, u8 value)
 {
     s32 result;
     result = -1;
     if (snd_engine.initialized) {
-        pp_hwDisableIrq();
-        result = pp_synthFXStart(item, channel, value);
-        pp_hwEnableIrq();
+        hwDisableIrq();
+        result = synthFXStart(item, channel, value);
+        hwEnableIrq();
     }
     return result;
 }

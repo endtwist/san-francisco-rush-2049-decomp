@@ -15,7 +15,7 @@
 #include "native/types.h"
 #include "native/nat_host.h"
 
-void pp_heap_block_use_count_adjust(void *payload, s32 decrement)
+void heap_block_use_count_adjust(void *payload, s32 decrement)
 {
     nat_heap_lock_take();
     Heap *owner = nat_heap_find(payload);

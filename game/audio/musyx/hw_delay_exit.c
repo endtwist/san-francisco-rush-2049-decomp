@@ -10,9 +10,9 @@
 #include "musyx.h"
 
 
-void pp_hw_delay_exit(void)
+void hw_delay_exit(void)
 {
-    pp_hw_delay_release();
+    hw_delay_release();
     if (hw.delay_buffer != 0) {
         mx_free_word(hw.delay_buffer);
     }

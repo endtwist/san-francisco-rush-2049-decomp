@@ -4,7 +4,7 @@
  *
  * For each active voice copies the current integer position (current) to
  * previous_position and stores the new position (the double `position`) as an
- * integer in current. pp_hwGetPos() returns the older one (previous_position).
+ * integer in current. hwGetPos() returns the older one (previous_position).
  *
  * ROM: 0x80013C84 (236 bytes)
  */
@@ -13,7 +13,7 @@
 #include "musyx.h"
 
 
-void pp_hw_voice_positions_latch(void)
+void hw_voice_positions_latch(void)
 {
     s32 i;
     for (i = 0; i < hw.voice_count; i++) {

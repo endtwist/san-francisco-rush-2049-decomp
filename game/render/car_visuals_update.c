@@ -19,10 +19,10 @@ void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
 void car_vis_flag_clear(s16 car, s16 which);
 s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
-void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
-void pp_snd_volume_set(s32 h, f32 opacity);
-void pp_snd_free(s32 h);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
+void snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
+void snd_volume_set(s32 h, f32 opacity);
+void snd_free(s32 h);
 void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec);
 
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
@@ -47,19 +47,19 @@ typedef struct Frame {
 /* Starts the car's sound 61 and sets its parameters under the sound command lock. */
 static void sound_start(Car *model)
 {
-    s32 handle = pp_snd_play(61, model->slot, 2, 2);
+    s32 handle = snd_play(61, model->slot, 2, 2);
 
     model->sound = handle;
     nat_lock_take(NAT_LOCK_SOUND);
-    pp_snd_params_set(handle, -2.0f, -2.0f, -2.0f, 0.75f);
+    snd_params_set(handle, -2.0f, -2.0f, -2.0f, 0.75f);
     nat_lock_give(NAT_LOCK_SOUND);
-    pp_snd_volume_set(model->sound, 0.5f);
+    snd_volume_set(model->sound, 0.5f);
 }
 
 static void sound_release(Car *model)
 {
     if (model->sound != -1) {
-        pp_snd_free(model->sound);
+        snd_free(model->sound);
         model->sound = -1;
     }
 }

@@ -36,9 +36,9 @@ void update_game_data(void);
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
 void pp_car_effect_entities_update(void);
 void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue);
-void pp_car_sounds_stop(Car *car);
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
-s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
+void car_sounds_stop(Car *car);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
+s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
 void pp_stunt_abort(s32 idx);
 void view_vec_clear(s16 view);
 void pp_car_effects_update(s16 player);
@@ -117,7 +117,7 @@ void race_frame_update(void)
                 cam->eye_smoothed[2] = z;
             }
             pp_blast_effect_spawn(&slot, 1, 1.0f, 0);
-            pp_car_sounds_stop(car);
+            car_sounds_stop(car);
             if (car->kind == 2) {
                 int quiet = 0;
 
@@ -125,7 +125,7 @@ void race_frame_update(void)
                 if (quiet_mode == 2 && replay_playing(car->slot))
                     quiet = 1;
                 if (!quiet && sfx_enable.enabled != 0) {
-                    pp_snd_play(0x2D, (u32)(s32)car->slot, 1, 1);
+                    snd_play(0x2D, (u32)(s32)car->slot, 1, 1);
                     quiet_mode = game_mode;
                 }
             } else {
@@ -133,7 +133,7 @@ void race_frame_update(void)
 
                 if (sfx_enable.enabled != 0)
                     /* the second operand is an int the callee never reads; the arguments 3 to 6 are floats */
-                    pp_voice_play_3d(car->RWR, 0, 400.0f, 0.0f, 1.0f, 0.0f, 0x2D, (u32)sl, 0, 0x80);
+                    voice_play_3d(car->RWR, 0, 400.0f, 0.0f, 1.0f, 0.0f, 0x2D, (u32)sl, 0, 0x80);
                 quiet_mode = game_mode;
             }
             if (quiet_mode == 4)

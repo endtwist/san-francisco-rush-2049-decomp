@@ -22,7 +22,7 @@ static void synth_channel_fade(ChannelState *channel, u8 volume, u16 time, u32 t
     channel->delta = pp_div_s32((s32)(channel->target - channel->volume), time);
 }
 
-void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
+void synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
 {
     u32 ticks;
     s32 i;
@@ -31,7 +31,7 @@ void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
         ++time;
     }
     ticks = time;
-    pp_sndConvertMs(&ticks);
+    sndConvertMs(&ticks);
     switch ((s32)vGroup) {
     case 255:
         for (i = 0; i < 32; ++i) {

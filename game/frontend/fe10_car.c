@@ -26,11 +26,11 @@ void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   
 void pp_profile_car_part_set(ProfileRef *obj, u8 index, u8 field, s8 value);
 void pp_profile_car_set(ProfileRef *handle, u8 value);
 void pp_profile_colour_set(ProfileRef *handle, u8 value);
-void pp_car_part_texture_set(s16 part, s16 car, s16 tex);
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
-void pp_snd_free(s32 h);
+void car_part_texture_set(s16 part, s16 car, s16 tex);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
+void snd_free(s32 h);
 void pp_menu_input_sound_play(s32 arg0);
-void pp_menu_input_sound_leftright(s32 arg0);
+void menu_input_sound_leftright(s32 arg0);
 s8 pp_pak_enabled_get(s32 port);
 s8 pp_pak_present_get(s32 port);
 s8 pp_unl_car_unlocked(s32 row, s32 col);
@@ -419,8 +419,8 @@ static void option_sound(PlayerRec *rec, s32 p, s32 d, s32 *play_sound)
     } else {
         cur[car] = car_tex_index[OPTION_SOUND_ROW + car];
     }
-    pp_snd_free(car_part_sound[p]);
-    h = (s32)pp_snd_play((u32)(cur[car_choice[p]] + 0x1A), 0, 1, 0);
+    snd_free(car_part_sound[p]);
+    h = (s32)snd_play((u32)(cur[car_choice[p]] + 0x1A), 0, 1, 0);
     car = car_choice[p];
     car_part_sound[p] = h;
     pp_profile_car_part_set((ProfileRef *)rec->profile, (u8)(car & 0xFF), 9, cur[car]);
@@ -447,7 +447,7 @@ static void option_texture(s32 p, s32 d)
         *b = 0;
         value = *b;
     }
-    pp_car_part_texture_set((s16)car, (s16)p, (s16)value);
+    car_part_texture_set((s16)car, (s16)p, (s16)value);
 }
 
 /* a ghost list cursor (kind 16..18: ghost_binds[1..3]) stepped by d */
@@ -499,7 +499,7 @@ static void player_input(s32 p, s32 *play_sound)
     if (v & 0x400) {
         s32 r;
 
-        pp_snd_play(0x28, 0, 1, 0);
+        snd_play(0x28, 0, 1, 0);
         r = car_row_cursor[p] - 1;
         car_row_cursor[p] = r;
         if (r < 0)
@@ -507,7 +507,7 @@ static void player_input(s32 p, s32 *play_sound)
     } else if (v & 0x800) {
         s32 r;
 
-        pp_snd_play(0x27, 0, 1, 0);
+        snd_play(0x27, 0, 1, 0);
         r = car_row_cursor[p] + 1;
         car_row_cursor[p] = r;
         if (!(r < car_row_count[p]))
@@ -516,7 +516,7 @@ static void player_input(s32 p, s32 *play_sound)
         s32 d = (v & 0x1000) ? -1 : (v & 0x2000) ? 1 : 0;
 
         if (car_input_armed[p] == 0 || (d == 0 && car_repeat_armed[p] == 0)) {
-            pp_snd_play(0x2A, 0, 1, 0);
+            snd_play(0x2A, 0, 1, 0);
             shown = car_choice[p];
             armed_path = 0;
         } else {
@@ -581,7 +581,7 @@ static void player_input(s32 p, s32 *play_sound)
                 break;
             }
             if (*play_sound != 0)
-                pp_menu_input_sound_leftright((s32)rec->repeat);
+                menu_input_sound_leftright((s32)rec->repeat);
         }
     }
     if (armed_path) {
@@ -712,7 +712,7 @@ void fe_car_screen(void)
             if (car_confirmed[p] == 1) {
                 car_confirmed[p] = 0;
             } else {
-                pp_snd_play(0x26, 0, 1, 0);
+                snd_play(0x26, 0, 1, 0);
                 fe_car_leave();
                 pp_set_next_game_state(0x80);
                 car_confirm_frames = 0;

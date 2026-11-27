@@ -11,15 +11,15 @@
 #include "musyx.h"
 
 
-void pp_inpSetMidiCtrl14(u8 controller, u8 channel, u8 set, u16 value)
+void inpSetMidiCtrl14(u8 controller, u8 channel, u8 set, u16 value)
 {
     if (controller < 64) {
-        pp_inpSetMidiCtrl((u8)(controller & 31), channel, set, (u8)(value >> 7));
-        pp_inpSetMidiCtrl((u8)((controller & 31) + 32), channel, set, (u8)(value & 0x7F));
+        inpSetMidiCtrl((u8)(controller & 31), channel, set, (u8)(value >> 7));
+        inpSetMidiCtrl((u8)((controller & 31) + 32), channel, set, (u8)(value & 0x7F));
     } else if (controller == 128 || controller == 129 || controller == 132 || controller == 133) {
-        pp_inpSetMidiCtrl((u8)(controller & 0xFE), channel, set, (u8)(value >> 7));
-        pp_inpSetMidiCtrl((u8)((controller & 0xFE) + 1), channel, set, (u8)(value & 0x7F));
+        inpSetMidiCtrl((u8)(controller & 0xFE), channel, set, (u8)(value >> 7));
+        inpSetMidiCtrl((u8)((controller & 0xFE) + 1), channel, set, (u8)(value & 0x7F));
     } else {
-        pp_inpSetMidiCtrl(controller, channel, set, (u8)(value >> 7));
+        inpSetMidiCtrl(controller, channel, set, (u8)(value >> 7));
     }
 }

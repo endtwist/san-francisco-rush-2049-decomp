@@ -9,7 +9,7 @@
  * ROM: 0x800C9210 (204 bytes)
  */
 #include "native/nat_locks.h"
-SndCmdSlot * pp_snd_cmd_alloc(void);
+SndCmdSlot * snd_cmd_alloc(void);
 
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
@@ -25,7 +25,7 @@ void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second)
     SndCmdSlot *cmd;
 
     nat_lock_take(NAT_LOCK_SOUND);
-    cmd = pp_snd_cmd_alloc();
+    cmd = snd_cmd_alloc();
     cmd->kind = 10;
     if (blend < 0.0f)
         cmd->value = f32_bits(0.0f);

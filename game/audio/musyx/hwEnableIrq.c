@@ -11,7 +11,7 @@
 #include "native/types.h"
 #include "musyx.h"
 
-void pp_hwEnableIrq(void)
+void hwEnableIrq(void)
 {
     if (hw_engine_lock.engine_lock_depth > 0) {
         if (--hw_engine_lock.engine_lock_depth == 0) {

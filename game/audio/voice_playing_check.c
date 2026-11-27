@@ -8,22 +8,22 @@
  */
 #include "native/types.h"
 #include "native/nat_host.h"
-SndNode *pp_snd_handle_lookup(s32 h);
-s32 pp_voice_is_active(s32 id);
+SndNode *snd_handle_lookup(s32 h);
+s32 voice_is_active(s32 id);
 
-s32 pp_voice_playing_check(s32 arg0)
+s32 voice_playing_check(s32 arg0)
 {
     s32 result;
     SndNode *node;
     nat_snd_lock_take();
-    node = pp_snd_handle_lookup(arg0);
+    node = snd_handle_lookup(arg0);
     if (node != NULL) {
         if (node->state_s32 == 1 || node->state_s32 == 3)
             result = 1;
         else if (node->state_s32 != 2)
             result = 0;
         else
-            result = pp_voice_is_active(node->voice_link);
+            result = voice_is_active(node->voice_link);
     } else {
         result = 0;
     }

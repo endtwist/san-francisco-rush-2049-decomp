@@ -15,7 +15,7 @@
  */
 #include "native/types.h"
 #include "native/nat.h"
-void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
+void heap_block_use_count_adjust(void *payload, s32 decrement);
 void *heap_alloc_at(void *at, u32 size);
 s32 bsp_inflate(u32 rom, void *dst, u32 alloc);   /* boot/boot_spine.c: inflate_decompress under the lock */
 void pp_shim_bzero(u32 p, s32 n);                 /* runtime/shims/shims.c */
@@ -37,7 +37,7 @@ static void load_overlay_a(void)
     if (pp_ovl_flag_a != 0)
         return;
     block = heap_alloc_at(nat_map_host(OVL_A_START), (s32)(OVL_A_END - OVL_A_START));
-    pp_heap_block_use_count_adjust(block, 0);
+    heap_block_use_count_adjust(block, 0);
     bsp_inflate(nat_peek_u32(OVL_ROM_TABLE), nat_map_host(OVL_A_START), 1);
     pp_shim_bzero(OVL_A_BSS_START, (s32)(OVL_A_BSS_END - OVL_A_BSS_START));
     pp_ovl_flag_a = 1;

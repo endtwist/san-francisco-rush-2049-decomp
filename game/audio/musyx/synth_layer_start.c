@@ -20,7 +20,7 @@
 
 /* synth_layer_start. The layer table is resource data (big-endian entries: id, low key, high key, transpose, volume,
  * priority, pan), read through the pointer dataGetLayer returned; the entry count comes back through layer_count. */
-u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group)
+u32 synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group)
 {
     u16 layer_count = 0;
     const u8 *layer;
@@ -35,7 +35,7 @@ u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panni
     s32 priority;
     u8 scaled;
     result = 0xFFFFFFFFu;
-    layer = pp_dataGetLayer((u16)(packed >> 16), &layer_count);
+    layer = dataGetLayer((u16)(packed >> 16), &layer_count);
     if (layer != NULL) {
         count = (s32)layer_count;
         for (i = 0; i < count; i++, layer += 12) {
@@ -44,7 +44,7 @@ u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panni
                 continue;
             note = (key & 0x7F) + (s8)layer[4];
             note = note > 127 ? 127 : (note < 0 ? 0 : note);
-            current = pp_synth_legato_try((u8)note, channel, set);
+            current = synth_legato_try((u8)note, channel, set);
             if (current != 0xFFFFFFFFu)
                 return current;
             priority = (s32)((packed >> 8) & 0xFF);
@@ -61,11 +61,11 @@ u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panni
             nextPacked = (packed & 0xFF) | ((u32)priority << 8) | (id << 16);
             if ((id & 0xC000) == 0) {
                 if (result == 0xFFFFFFFFu) {
-                    previous = pp_macStart(nextPacked, allocation, (u8)(note | (key & 0x80)), scaled, (u8)pan, channel, set, offset, section, 0, group);
+                    previous = macStart(nextPacked, allocation, (u8)(note | (key & 0x80)), scaled, (u8)pan, channel, set, offset, section, 0, group);
                     if (previous != 0xFFFFFFFFu)
-                        result = pp_vidMakeNew(&NAT_AT(synth_voice_table, previous & 0xFF));
+                        result = vidMakeNew(&NAT_AT(synth_voice_table, previous & 0xFF));
                 } else {
-                    current = pp_macStart(nextPacked, allocation, (u8)(note | (key & 0x80)), scaled, (u8)pan, channel, set, offset, section, 0, group);
+                    current = macStart(nextPacked, allocation, (u8)(note | (key & 0x80)), scaled, (u8)pan, channel, set, offset, section, 0, group);
                     if (current != 0xFFFFFFFFu) {
                         NAT_AT(synth_voice_table, previous & 0xFF).next_identifier = current;
                         NAT_AT(synth_voice_table, current & 0xFF).parent_identifier = previous;

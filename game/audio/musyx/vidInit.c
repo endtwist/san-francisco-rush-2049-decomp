@@ -13,7 +13,7 @@
 
 
 /* No ids used; the 32 id nodes chained into the free list. */
-void pp_vidInit(void)
+void vidInit(void)
 {
     VidNode *previous;
     s32 i;

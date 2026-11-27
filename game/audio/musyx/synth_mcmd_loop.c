@@ -13,14 +13,14 @@
 #include "musyx.h"
 
 
-u8 pp_synth_mcmd_loop(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_loop(VoiceState *state, MacroCommand *command)
 {
     u32 word0 = command->word0;
     u32 word1 = command->word1;
     int again;                     /* the loop jumps back */
     if (state->loop_count == 0) {
         if ((u8)(word0 >> 16) & 1)
-            state->loop_count = (u16)pp_rem_s32((u16)pp_sndRand(), (u16)(word1 >> 16));
+            state->loop_count = (u16)pp_rem_s32((u16)sndRand(), (u16)(word1 >> 16));
         else
             state->loop_count = (u16)(word1 >> 16);
         again = state->loop_count == 0xFFFF;
@@ -36,7 +36,7 @@ u8 pp_synth_mcmd_loop(VoiceState *state, MacroCommand *command)
     if (again) {
         if (((u8)(word0 >> 8) & 1) != 0 && !(state->flags & 0x40000000u) && (state->flags & 8))
             state->loop_count = 0;
-        else if (((u8)(word0 >> 24) & 1) && !(state->flags & 32) && !(u8)pp_hwIsActive(state->identifier & 0xFF))
+        else if (((u8)(word0 >> 24) & 1) && !(state->flags & 32) && !(u8)hwIsActive(state->identifier & 0xFF))
             state->loop_count = 0;
         else
             state->macro_cursor = state->macro_start + (u32)(s32)(u16)word1 * 8u;

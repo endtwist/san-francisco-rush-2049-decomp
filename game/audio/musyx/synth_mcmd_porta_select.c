@@ -8,8 +8,8 @@
 #include "musyx.h"
 
 
-u8 pp_synth_mcmd_porta_select(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_porta_select(VoiceState *state, MacroCommand *command)
 {
-    pp_synth_input_select(state, &state->input[7], command, 67108864);
+    synth_input_select(state, &state->input[7], command, 67108864);
     return 0;
 }

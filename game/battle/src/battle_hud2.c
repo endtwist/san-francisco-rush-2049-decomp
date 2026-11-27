@@ -496,7 +496,7 @@ s32 battle_stunt_hud(void)
                 x = NAT_AT(NAT_AT(stunt_text_pos, nv - 1).x, p);
                 s3 = NAT_AT(NAT_AT(stunt_text_pos, nv - 1).y, p);
                 format_int(buf, rec->last);
-                x = pp_text_center_x(buf, (s16)(off + x));
+                x = text_center_x(buf, (s16)(off + x));
                 pp_text_draw((s16)x, (s16)s3, buf);
             } else if (rec->count == 0) {
                 stunt_combo_reset(rec);
@@ -526,7 +526,7 @@ s32 battle_stunt_hud(void)
 
                         pp_text_sprintf(buf, nat_str_entry(lang_text.strs, 0x2D4), none);
                         pp_text_sprintf(buf, (const u8 *)"%s X %i", args);
-                        x = pp_text_center_x(buf, (s16)x);
+                        x = text_center_x(buf, (s16)x);
                         pp_text_draw((s16)x, (s16)y, buf);
                         *counter = *counter - 1;
                     }
@@ -547,14 +547,14 @@ s32 battle_stunt_hud(void)
 
                     pp_text_sprintf(buf, nat_str_entry(lang_text.strs, 0x2D4), none);
                     pp_text_sprintf(buf, (const u8 *)"%s X %i", args);
-                    x = pp_text_center_x(buf, (s16)s2);
+                    x = text_center_x(buf, (s16)s2);
                     pp_text_draw((s16)x, (s16)s3, buf);
                     s3 += pp_text_line_height();
                 }
                 v = rec->msg_prev;
                 if (v != 0) {
                     const u8 *name = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x4C) * 4u + (u32)(v * 4) - 0xCu);
-                    s32 x = pp_text_center_x(name, (s16)s2);
+                    s32 x = text_center_x(name, (s16)s2);
 
                     pp_text_draw((s16)x, (s16)s3, name);
                     s3 += pp_text_line_height();
@@ -562,7 +562,7 @@ s32 battle_stunt_hud(void)
                 v = rec->wing_msg_prev;
                 if (v == 1 || v == 2) {
                     const u8 *wings = nat_str_entry(lang_text.strs, v == 1 ? 0x2CCu : 0x2D0u);
-                    s32 x = pp_text_center_x(wings, (s16)s2);
+                    s32 x = text_center_x(wings, (s16)s2);
 
                     pp_text_draw((s16)x, (s16)s3, wings);
                 }
@@ -574,7 +574,7 @@ s32 battle_stunt_hud(void)
                 s2 = NAT_AT(NAT_AT(stunt_box_pos, nplayers - 1).x, p);
                 s3 = NAT_AT(NAT_AT(stunt_box_pos, nplayers - 1).y, p);
                 format_int(buf, rec->key);
-                x = pp_text_center_x(buf, (s16)s2);
+                x = text_center_x(buf, (s16)s2);
                 pp_text_draw((s16)x, (s16)s3, buf);
             }
             p++;

@@ -18,7 +18,7 @@
 #include "native/nat_str.h"
 
 void pp_text_draw(s16 x, s16 y, const u8 *object);
-s16 pp_text_center_x(const u8 *str, s16 x);
+s16 text_center_x(const u8 *str, s16 x);
 s32 pp_text_width(const u8 *str, s16 maxlen);
 s16 pp_text_line_height(void);
 u8 pp_text_glyph_height(void);
@@ -28,7 +28,7 @@ void pp_text_mode_set(u32 first, u32 second);
 void pp_text_depth_set(f32 value);
 void pp_text_shadow_set(u32 first, u32 second);
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
-void pp_text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src);
+void text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src);
 u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 u8 *pp_text_strcat(u8 *destination, const u8 *source);
 void screen_fade_set(f32 amount);
@@ -58,7 +58,7 @@ static const u8 DEL_LABEL[] = "DEL";
 static void font(s32 f) { pp_font_size_set(f); }
 static void colour(s32 c) { pp_text_color_set(c); }
 static void text_at(s32 x, s32 y, const u8 *s) { pp_text_draw((s16)x, (s16)y, s); }
-static s32 centre_x(const u8 *s, s32 x) { return pp_text_center_x(s, (s16)x); }
+static s32 centre_x(const u8 *s, s32 x) { return text_center_x(s, (s16)x); }
 static u32 width(const u8 *s) { return (u32)pp_text_width(s, -1); }
 static s32 line_h(void) { return pp_text_line_height(); }
 static void mode(u32 a, u32 b) { pp_text_mode_set(a, b); }
@@ -409,7 +409,7 @@ void fe_cir_standings(void)
         else
             pp_text_strcpy(name, NAT_AT(random_names, rec->id_vj_id).name);
         x1 = (s16)(x0 + 0xF);
-        pp_text_draw_fitted((s16)x1, (s16)(y + 2), 0x78, name);
+        text_draw_fitted((s16)x1, (s16)(y + 2), 0x78, name);
         race = cir_race_pick;
         pts = progress[9] == race ? rec->h2 : NAT_AT(rec->points, race);
         nat_sprintf((char *)number, "%d ", (int)pts);

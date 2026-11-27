@@ -13,8 +13,8 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
-void pp_snd_free(s32 h);
+u32 snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
+void snd_free(s32 h);
 void pp_impact_state_reset(s16 slot);
 void impact_point_record(s32 player, s16 index, const f32 *vec, f32 threshold);
 
@@ -23,7 +23,7 @@ void car_impact_feedback(Car *m);
 /* a sound command of the car's player */
 static s32 snd_start(s32 id, s32 player, u32 a, u32 b, f32 volume, f32 pan, f32 pitch)
 {
-    return (s32)pp_snd_start_cmd((u32)id, (u32)player, a, (u8)b, volume, pan, pitch);
+    return (s32)snd_start_cmd((u32)id, (u32)player, a, (u8)b, volume, pan, pitch);
 }
 
 /* a random pitch in 48..61: the shared generator steps once (state * 1103515245 + 12345), bits 16..30 pick the pitch */
@@ -167,7 +167,7 @@ void car_impact_feedback(Car *m)
         case 2:
         case 3:
             if (touching == 0) {
-                pp_snd_free(*snd_handle);
+                snd_free(*snd_handle);
                 *snd_handle = -1;
                 *scrape_state = 0;
                 *scrape_time = 0.0f;
@@ -180,7 +180,7 @@ void car_impact_feedback(Car *m)
         case 5:
         case 6:
             if (touching == 0) {
-                pp_snd_free(*snd_handle);
+                snd_free(*snd_handle);
                 *snd_handle = -1;
                 *scrape_state = 0;
                 *scrape_time = 0.0f;
@@ -208,7 +208,7 @@ void car_impact_feedback(Car *m)
             break;
         }
     } else {
-        pp_snd_free(*snd_handle);
+        snd_free(*snd_handle);
         *snd_handle = -1;
         *scrape_state = 0;
         *scrape_time = 0.0f;

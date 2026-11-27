@@ -13,7 +13,7 @@
 #include "musyx.h"
 
 
-u32 pp_seqGetPrivateId(u32 identifier)
+u32 seqGetPrivateId(u32 identifier)
 {
     return mx_seq_private_id(identifier);
 }

@@ -9,10 +9,10 @@
 #include "musyx.h"
 
 
-u8 pp_synth_mcmd_end(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_end(VoiceState *state, MacroCommand *command)
 {
     (void)command;
-    pp_vidRemoveVoiceReferences(state);
-    pp_voiceFree(state);
+    vidRemoveVoiceReferences(state);
+    voiceFree(state);
     return 1;
 }

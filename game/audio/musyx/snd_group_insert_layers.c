@@ -12,14 +12,14 @@
 #include "musyx.h"
 
 
-void pp_snd_group_insert_layers(const u8 *ids, const u8 *resources)
+void snd_group_insert_layers(const u8 *ids, const u8 *resources)
 {
     u16 id;
     const u8 *entry;
     while ((id = mxr_be16(ids)) != 0xFFFF) {
-        entry = pp_snd_pool_find_layer(id, resources);
+        entry = snd_pool_find_layer(id, resources);
         if (entry != NULL) {
-            pp_dataInsertLayer(id, entry + 12, mxr_be16(entry + 10));
+            dataInsertLayer(id, entry + 12, mxr_be16(entry + 10));
         }
         ids += 2;
     }

@@ -11,15 +11,15 @@
 #include "musyx.h"
 
 
-void pp_hwExit(void)
+void hwExit(void)
 {
     if (snd_engine.initialized != 0) {
-        pp_hw_frame_callback_remove();
-        pp_hw_task_wait();
-        pp_hw_delay_exit();
-        pp_hw_dma_exit();
-        pp_hw_codebook_cache_free();
-        pp_hw_sample_cache_free();
-        pp_hw_voices_free();
+        hw_frame_callback_remove();
+        hw_task_wait();
+        hw_delay_exit();
+        hw_dma_exit();
+        hw_codebook_cache_free();
+        hw_sample_cache_free();
+        hw_voices_free();
     }
 }

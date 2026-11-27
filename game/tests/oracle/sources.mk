@@ -621,7 +621,6 @@ PP_OVR_SRCS := \
   math/sign_extend_call.c \
   save/scene_node_create_owned.c \
   audio/audio_thread_main.c \
-  runtime/audio_ports_wave1.c \
   render/tex_dl_image_get.c \
   memory/event_post.c \
   input/node_hook_noop.c \

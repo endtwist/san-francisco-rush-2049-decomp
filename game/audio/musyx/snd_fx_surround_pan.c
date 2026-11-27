@@ -9,14 +9,14 @@
 #include "musyx.h"
 
 
-s32 pp_snd_fx_surround_pan(u32 identifier, u8 value)
+s32 snd_fx_surround_pan(u32 identifier, u8 value)
 {
     s32 result;
     result = -1;
     if (snd_engine.initialized) {
-        pp_hwDisableIrq();
-        result = pp_synth_fx_set_span(identifier, value);
-        pp_hwEnableIrq();
+        hwDisableIrq();
+        result = synth_fx_set_span(identifier, value);
+        hwEnableIrq();
     }
     return result;
 }

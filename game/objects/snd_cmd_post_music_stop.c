@@ -8,7 +8,7 @@
  * ROM: 0x800C87F4 (104 bytes)
  */
 #include "native/nat_locks.h"
-SndCmdSlot *pp_snd_cmd_alloc(void);
+SndCmdSlot *snd_cmd_alloc(void);
 
 void pp_snd_cmd_post_music_stop(void);
 
@@ -17,7 +17,7 @@ void pp_snd_cmd_post_music_stop(void)
     SndCmdSlot *cmd;
 
     nat_lock_take(NAT_LOCK_SOUND);
-    cmd = pp_snd_cmd_alloc();
+    cmd = snd_cmd_alloc();
     /* snd_cmd_alloc returns 0 when all 128 blocks are busy; the original then stores at address 2, which is no member */
     if (cmd != NULL)
         cmd->kind = 1;

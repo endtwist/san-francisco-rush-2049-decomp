@@ -8,13 +8,13 @@
  */
 #include "native/types.h"
 #include "hud/blit_native.h"
-void pp_ui_boxes_release_all(s32 arg0);
+void ui_boxes_release_all(s32 arg0);
 void pp_results_menu_boxes_set(s32 mode);
 
-void pp_results_menu_close(void)
+void results_menu_close(void)
 {
     pp_results_menu_boxes_set(0);
-    pp_ui_boxes_release_all(1);
+    ui_boxes_release_all(1);
     if (results_menu_state.handle != NULL) {
         RemoveBlit(results_menu_state.handle);
         results_menu_state.handle = NULL;

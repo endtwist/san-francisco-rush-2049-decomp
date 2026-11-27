@@ -9,13 +9,13 @@
 #include "native/types.h"
 #include "native/nat_host.h"
 
-SndNode *pp_snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
+SndNode *snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
 
-void pp_voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b)
+void voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b)
 {
     SndNode *node;
     nat_snd_lock_take();
-    node = pp_snd_handle_lookup(h);
+    node = snd_handle_lookup(h);
     if (node != NULL) {
         VoiceEntity *c = node->camera;
         c->x = p[0];

@@ -46,7 +46,7 @@ void pp_race_record_init(Car *car, CarData *rec);
 #define BODY_SECTIONS 2         /* RoadBranch.type of a branch the nearest-node search skips */
 
 /* ---- the callees of other subsystems: direct calls ----------------------- */
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);   /* audio/snd_play.c: snd_play sfx / announcer */
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);   /* audio/snd_play.c: snd_play sfx / announcer */
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 nargs, ...);   /* memory/event_post.c: event_post, the laps-to-go banner */
 s32 pp_time_to_digits(f32 value, u8 *out, u8 format);   /* hud/time_to_digits.c: time_to_digits */
 void bv_deadline_add(f32 secs);   /* boot/boot_vi.c: viAddTicks */
@@ -54,7 +54,7 @@ f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: viGetTimeToDe
 
 static void call_sfx(s32 id, s32 slot, s32 a2, s32 a3)
 {
-    (void)pp_snd_play((u32)id, (u32)slot, (u32)a2, (u8)a3);
+    (void)snd_play((u32)id, (u32)slot, (u32)a2, (u8)a3);
 }
 static void call_hud_message(s32 a0, f32 a1, s32 a2, s32 a3, s32 s10, s32 s14, s32 s18)
 {

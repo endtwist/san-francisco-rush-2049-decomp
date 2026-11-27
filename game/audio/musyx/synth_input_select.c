@@ -17,7 +17,7 @@
 
 /* synth_input_select: appends a controller source to a control input of the voice. `flag` is the bit of the voice's flags that marks
  * the input as customised: the first command after the flag is clear (or any command with combine mode 0) empties the input and sets the flag. */
-void pp_synth_input_select(VoiceState *state, ControlInput *control, MacroCommand *command, u32 flag)
+void synth_input_select(VoiceState *state, ControlInput *control, MacroCommand *command, u32 flag)
 {
     u8 combination;
     u8 index;
@@ -28,7 +28,7 @@ void pp_synth_input_select(VoiceState *state, ControlInput *control, MacroComman
     }
     if (control->count < 4) {
         index = control->count++;
-        control->source[NAT_IDX(index, 4)].controller = (u8)pp_inpTranslateExCtrl((u8)(command->word0 >> 8));
+        control->source[NAT_IDX(index, 4)].controller = (u8)inpTranslateExCtrl((u8)(command->word0 >> 8));
         control->source[index].combine = combination;
         control->source[index].scale = (s16)pp_div_s32((s16)(command->word0 >> 16) * 256, 100);
     }

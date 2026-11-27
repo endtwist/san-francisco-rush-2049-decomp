@@ -9,7 +9,7 @@
 #include "musyx.h"
 
 
-u8 pp_synth_mcmd_fade_in(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_fade_in(VoiceState *state, MacroCommand *command)
 {
-    return (u8)pp_synth_volume_ramp_start(state, command, 0);
+    return (u8)synth_volume_ramp_start(state, command, 0);
 }

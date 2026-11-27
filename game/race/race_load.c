@@ -29,12 +29,12 @@ s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out);
 void pp_level_object_pools_init(s32 arg0);
 void pp_view_scene_nodes_create(void);
 void pp_model_node_tree_create(ModelNode *node, s16 parent);
-void pp_car_model_tables_init(s32 for_game);
+void car_model_tables_init(s32 for_game);
 void pp_car_slots_shuffle_load(s32 force);
 void pp_effect_entity_pool_init(void);
-void pp_gate_table_load(void);
+void gate_table_load(void);
 void pp_poly_pool_reset(void);
-void pp_road_data_load_and_ai_reset(void);
+void road_data_load_and_ai_reset(void);
 u32 pp_heap_alloc(Heap *heap, u32 size);
 s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
 void car_effect_pools_init(void);
@@ -268,11 +268,11 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     venue_ids_init_and_spawn();
     if ((gstate & 0x100u) == 0 && quiet == 0)
         pp_car_slots_shuffle_load(0);
-    pp_car_model_tables_init((gstate & 0x100u) == 0);
+    car_model_tables_init((gstate & 0x100u) == 0);
     finished[0].controller = 0;
     finished[1].controller = 0;
-    pp_gate_table_load();
-    pp_road_data_load_and_ai_reset();
+    gate_table_load();
+    road_data_load_and_ai_reset();
     if (track_index >= 0 && track_index < 6)
         track_point_list_advance();
     pp_poly_pool_reset();

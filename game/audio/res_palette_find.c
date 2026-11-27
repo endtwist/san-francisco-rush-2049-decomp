@@ -39,7 +39,7 @@ static s32 palette_compare(const void *key, const void *element)
 
 /* Finds `name` in the loaded palette banks and returns the record, storing its id (record index | bank << 10) in *out, or returns NULL and
  * stores 0. */
-void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi)
+void *res_palette_find(const char *name, u16 *out, s8 lo, s8 hi)
 {
     s32 i;
     NlPalette *found = NULL;

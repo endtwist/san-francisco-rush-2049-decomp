@@ -18,7 +18,7 @@
 #include "render/thunk_words.h"
 #include "native/loaders/nl_objs.h"
 
-void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);
+void *res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 u32 tex_dl_image_get(const u8 *dl);     /* render/tex_dl_image_get.c */
 
@@ -95,7 +95,7 @@ void pp_tex_anim_init(void)
                 row->data = texture_image(find_texture(name_string(row->name)));
             } else {
                 u16 id;
-                const NlPalette *palette = (const NlPalette *)pp_res_palette_find(name_string(row->name), &id, 0, (s8)(lang.language - 1));
+                const NlPalette *palette = (const NlPalette *)res_palette_find(name_string(row->name), &id, 0, (s8)(lang.language - 1));
 
                 if (palette != NULL)
                     row->data = address_of(palette->colors);

@@ -10,7 +10,7 @@
 #include "native/nat_sndnode.h"
 
 /* Moves node n from the list it is on to the front of the waiting list: state 3, owner = the waiting list. */
-void pp_snd_node_requeue_state3(SndNode *n)
+void snd_node_requeue_state3(SndNode *n)
 {
     n->state_s32 = 3;
     pp_list_remove((NatList *)n->owner_list, n);

@@ -8,7 +8,7 @@
 #include "native/types.h"
 #include "musyx.h"
 
-u8 pp_synth_mcmd_age_cnt_vel(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_age_cnt_vel(VoiceState *state, MacroCommand *command)
 {
     u32 value;
     value = (u16)(command->word0 >> 16) + (((command->word1 & 0xFFFF) * (state->volume >> 16)) >> 7);

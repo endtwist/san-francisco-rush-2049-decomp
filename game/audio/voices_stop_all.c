@@ -10,7 +10,7 @@
 #include "native/nat_voice.h"
 
 /* Flags every active voice slot to stop and raises the stop-pending flag, which is the top byte of the word voice_handle_state.stop_pending. */
-void pp_voices_stop_all(void)
+void voices_stop_all(void)
 {
     s32 i;
     for (i = 0; i < snd_voice_slot_count.count; i++) {

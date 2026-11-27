@@ -22,25 +22,25 @@
 #include "native/nat_bounds.h"
 #include "audio/snd_layer.h"
 #include <string.h>
-void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
-void pp_snd_volume_set(s32 h, f32 opacity);
+void snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
+void snd_volume_set(s32 h, f32 opacity);
 void pp_player_conditional_check(SndLayerRef layer, s32 arg1);
-s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
-void pp_voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b);
+s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
+void voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b);
 f32 pp_rand_float_max(f32 max);
-s32 pp_voice_is_playing(s32 h);
+s32 voice_is_playing(s32 h);
 
 #define GSTATE_RACE_RUNNING 0x400000u
 
 /* Sets the volume of a sound handle under the sound command lock. */
-static void pp_eng_volume(s32 handle, f32 value)
+static void eng_volume(s32 handle, f32 value)
 {
     nat_lock_take(NAT_LOCK_SOUND);
-    pp_snd_params_set(handle, -2.0f, -2.0f, -2.0f, value);
+    snd_params_set(handle, -2.0f, -2.0f, -2.0f, value);
     nat_lock_give(NAT_LOCK_SOUND);
 }
 
-void pp_car_engine_sound_update(Car *vehicle)
+void car_engine_sound_update(Car *vehicle)
 {
     f32 rpm;
     f32 load;
@@ -84,11 +84,11 @@ void pp_car_engine_sound_update(Car *vehicle)
             pitch = pitch * (0.8f - 0.05f * (f32)(game_mode == 2 ? 1 : (s32)num_humans));
             if (vol != set->style[i]) {
                 set->style[i] = vol;
-                pp_eng_volume(set->handle[i], vol);
+                eng_volume(set->handle[i], vol);
             }
             if (pitch != set->level[i]) {
                 set->level[i] = pitch;
-                pp_snd_volume_set(set->handle[i], pitch);
+                snd_volume_set(set->handle[i], pitch);
             }
         } else {
             pitch = pitch * 0.75f;
@@ -96,11 +96,11 @@ void pp_car_engine_sound_update(Car *vehicle)
                 if (set->extra_handle != -1)
                     pp_player_conditional_check(snd_layer_extra(set), 1);
             } else if (0.75f < (f32)(s32)countdown_value) {
-                if (set->extra_handle == -1 || pp_voice_is_playing(set->extra_handle) == 0) {
+                if (set->extra_handle == -1 || voice_is_playing(set->extra_handle) == 0) {
                     if (pp_f2i_s32(pp_rand_float_max(5.0f)) == 0) {
-                        set->extra_handle = (s32)pp_voice_play_3d(&c_identity[0].pos_x, 0, 4.0e2f, 0.0f, 1.0f, 0.0f,
+                        set->extra_handle = (s32)voice_play_3d(&c_identity[0].pos_x, 0, 4.0e2f, 0.0f, 1.0f, 0.0f,
                                                                pp_f2i_s32(pp_rand_float_max(3.0f) + 98.0f), player, 0, 128);
-                        pp_voice_position_set(set->extra_handle, vehicle->RWR, 0, 0.8f, -2.0f);
+                        voice_position_set(set->extra_handle, vehicle->RWR, 0, 0.8f, -2.0f);
                     }
                 }
             }
@@ -108,7 +108,7 @@ void pp_car_engine_sound_update(Car *vehicle)
                 set->style[i] = vol;
             else
                 vol = -2.0f;
-            pp_voice_position_set(set->handle[i], vehicle->RWR, 0, pitch, vol);
+            voice_position_set(set->handle[i], vehicle->RWR, 0, pitch, vol);
         }
     }
 }

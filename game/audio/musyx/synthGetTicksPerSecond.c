@@ -9,7 +9,7 @@
 #include "musyx.h"
 
 
-u32 pp_synthGetTicksPerSecond(VoiceState *state)
+u32 synthGetTicksPerSecond(VoiceState *state)
 {
     return NAT_AT(synth_tick_rate, state->set == 255 ? 8 : (s32)state->set).rate;
 }

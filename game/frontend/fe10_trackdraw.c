@@ -33,7 +33,7 @@ void pp_text_color_set(s32 mode);
 void pp_text_depth_set(f32 value);
 void pp_text_mode_set(u32 first, u32 second);
 void pp_text_shadow_set(u32 first, u32 second);
-s16 pp_text_center_x(const u8 *str, s16 x);
+s16 text_center_x(const u8 *str, s16 x);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 _Static_assert(offsetof(View, eye) == offsetof(View, orientation) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
@@ -290,7 +290,7 @@ u32 fe_td_text(Blit *e)
     pp_font_size_set(0xD);
     pp_text_color_set(1);
     pp_text_sprintf(buf, lang_str(0xB4), none);
-    put(pp_text_center_x(buf, (s16)x), y, buf);
+    put(text_center_x(buf, (s16)x), y, buf);
     if (expansion_pak == 0 && track_index == 5) {
         f32 pitch = fe_ovl.track_select_row_pitch * fe_ovl.track_select_row_scale;
         f32 node[3];
@@ -305,7 +305,7 @@ u32 fe_td_text(Blit *e)
         x = xy[0];
         y = xy[1];
         pp_text_color_set(0x16);
-        put(pp_text_center_x(str, (s16)x), y, str);
+        put(text_center_x(str, (s16)x), y, str);
     }
     pp_font_size_set(0xB);
     for (i = 0; i < track_row_count; i++) {

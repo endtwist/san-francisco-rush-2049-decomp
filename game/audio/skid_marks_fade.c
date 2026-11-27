@@ -18,7 +18,7 @@ void poly_record_free(s32 record);   /* render/poly_record_free.c */
 
 /* Fades the marks of the skid pool: the fewer free nodes, the faster they age; a mark that has faded out frees its polygon record
  * and goes back to the pool. */
-void pp_skid_marks_fade(void)
+void skid_marks_fade(void)
 {
     EffectObj *p;
     EffectObj *next;

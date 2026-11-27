@@ -4,7 +4,7 @@
  *
  * Does nothing if the sequence has no master track. The time is a 16.16
  * value kept as separate fraction and whole parts; the step comes from
- * pp_seq_tick_rate_update().
+ * seq_tick_rate_update().
  *
  * ROM: 0x80018AEC (80 bytes)
  */
@@ -12,7 +12,7 @@
 #include "musyx.h"
 
 
-void pp_seq_master_time_advance(void)
+void seq_master_time_advance(void)
 {
     SequenceContext *ctx = seq.current_context;
     u32 value;

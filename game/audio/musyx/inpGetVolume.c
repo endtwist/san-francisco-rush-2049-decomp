@@ -8,7 +8,7 @@
 #include "musyx.h"
 
 
-u16 pp_inpGetVolume(VoiceState *voice)
+u16 inpGetVolume(VoiceState *voice)
 {
-    return (u16)pp_synth_input_eval(voice, &voice->input[0]);
+    return (u16)synth_input_eval(voice, &voice->input[0]);
 }

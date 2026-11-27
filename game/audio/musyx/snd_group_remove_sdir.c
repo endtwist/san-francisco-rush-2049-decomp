@@ -1,7 +1,7 @@
 /*
  * snd_group_remove_sdir — MusyX: drops the sample references of a group.
  *
- * Calls pp_dataRemoveSampleReference() for each id in the 0xFFFF-terminated
+ * Calls dataRemoveSampleReference() for each id in the 0xFFFF-terminated
  * list `ids`, from the last id back to the first.
  *
  * ROM: 0x800152A8 (112 bytes)
@@ -11,7 +11,7 @@
 #include "musyx.h"
 
 
-void pp_snd_group_remove_sdir(const u8 *ids)
+void snd_group_remove_sdir(const u8 *ids)
 {
     s32 count = 0;
     s32 i;
@@ -19,6 +19,6 @@ void pp_snd_group_remove_sdir(const u8 *ids)
         count++;
     }
     for (i = count - 1; i >= 0; i--) {
-        pp_dataRemoveSampleReference(mxr_be16(ids + 2 * i));
+        dataRemoveSampleReference(mxr_be16(ids + 2 * i));
     }
 }

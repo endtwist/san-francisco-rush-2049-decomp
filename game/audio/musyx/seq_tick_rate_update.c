@@ -13,7 +13,7 @@
 #include "musyx.h"
 
 
-void pp_seq_tick_rate_update(void)
+void seq_tick_rate_update(void)
 {
     SequenceContext *ctx = seq.current_context;
     u32 value;

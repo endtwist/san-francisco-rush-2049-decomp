@@ -10,7 +10,7 @@
 
 void pp_heap_free_locked(void *payload);
 
-void pp_voice_buffers_free(void)
+void voice_buffers_free(void)
 {
     if (snd_buffers.listener != NULL) {
         pp_heap_free_locked(snd_buffers.listener);

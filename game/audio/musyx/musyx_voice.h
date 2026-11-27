@@ -6,7 +6,7 @@
 #ifndef MUSYX_VOICE_H
 #define MUSYX_VOICE_H
 
-void pp_voiceResetLastStarted(VoiceState *voice);
+void voiceResetLastStarted(VoiceState *voice);
 
 /* Detaches a voice from its public id chain. The chain links voices by id (low byte: the voice index); the
  * first voice of a chain owns the id node (id_node) of the sorted used list. A voice in the middle just unlinks; the head of a
@@ -14,7 +14,7 @@ void pp_voiceResetLastStarted(VoiceState *voice);
 static inline void mx_vid_remove_voice_references(VoiceState *state)
 {
     VidNode *node;
-    pp_voiceResetLastStarted(state);
+    voiceResetLastStarted(state);
     if (state->identifier != 0xFFFFFFFFu) {
         if (state->parent_identifier != 0xFFFFFFFFu) {
             MX_CHECK(state->parent_identifier & 0xFF, synth_voice_table);

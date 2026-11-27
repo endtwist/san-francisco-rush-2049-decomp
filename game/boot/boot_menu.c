@@ -62,7 +62,7 @@ void pp_text_mode_set(u32 first, u32 second);
 s32 pp_font_size_set(s32 sel);
 void pp_text_color_set(s32 mode);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
-s16 pp_text_center_x(const u8 *str, s16 x);
+s16 text_center_x(const u8 *str, s16 x);
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
 void pp_text_shadow_set(u32 first, u32 second);
 s16 pp_text_line_height(void);
@@ -429,7 +429,7 @@ void fe_menu_draw_3d(void)
     pp_font_size_set(0xD);
     pp_text_color_set(1);
     {
-        s16 cx = pp_text_center_x(title, (s16)s2);
+        s16 cx = text_center_x(title, (s16)s2);
 
         pp_text_draw(cx, (s16)pp_f2i_s32(f20), title);
     }
@@ -478,7 +478,7 @@ void fe_menu_draw_3d(void)
                     else if (!(j < (s32)fe_ovl.main_menu_max_players)) col = 3;
                     else col = j + 1 == num_humans ? 0x16 : 0;
                     pp_text_color_set((s32)col);
-                    dx = pp_text_center_x(buf, (s16)s2);
+                    dx = text_center_x(buf, (s16)s2);
                     pp_text_draw(dx, (s16)y, buf);
                 }
             }

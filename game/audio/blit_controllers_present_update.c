@@ -13,7 +13,7 @@
 #include <string.h>
 void pp_UpdateBlit(Blit *spr);
 
-s32 pp_blit_controllers_present_update(Blit *spr)
+s32 blit_controllers_present_update(Blit *spr)
 {
     s32 i;
     s32 flag = 1;

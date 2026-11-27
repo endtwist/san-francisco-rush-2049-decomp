@@ -20,7 +20,7 @@
 
 void frame_event_dispatch(void);
 void frame_task_submit(void);
-void pp_snd_pre_nmi(void);
+void snd_pre_nmi(void);
 void pp_rumble_init_all(void);
 void pp_gfx_frame_begin(void);
 void apply_display_mode_port(void);   /* frontend/fe10_ptpak.c */
@@ -33,7 +33,7 @@ void frame_event_dispatch(void)
     osRecvMesg(nat_queue(NAT_Q_FRAME_REQUEST), &msg, OS_MESG_BLOCK);
     switch (((const NatSchedMsg *)msg)->type) {          /* the message type */
     case 4:
-        pp_snd_pre_nmi();
+        snd_pre_nmi();
         apply_display_mode_port();
         osViBlack(1);
         running = 0;

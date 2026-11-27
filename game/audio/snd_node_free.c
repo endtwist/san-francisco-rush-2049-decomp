@@ -16,7 +16,7 @@
 
 /* Releases a sound node: clears its state, gives its voice entity back to the entity free list (when the node is a started voice)
  * and, when no command for it is pending, moves it from its list to the node free list. */
-void pp_snd_node_free(SndNode *effect)
+void snd_node_free(SndNode *effect)
 {
     effect->tag = effect->tag & (u32)snd_handle.index_mask;
     effect->state_s32 = 0;

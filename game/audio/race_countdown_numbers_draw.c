@@ -26,7 +26,7 @@ void vec3_mul_mat3_signed(const f32 *vec, f32 *out, const f32 *mat);   /* math/v
 s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/prim_alloc.c */
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/poly_record_set.c */
 void poly_record_free(s32 record);   /* render/poly_record_free.c */
-s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
+s32 sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 void * pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 
 /* the number of a polygon record of the pool (the polygons are named by it) */
@@ -38,7 +38,7 @@ static s32 poly_record_index(const PolyRecord *record)
 /* the x and y of the four corners of the quad (the template table holds them with the depth as the third word) */
 static const f32 corner_xy[4][2] = { { 1.0f, 1.0f }, { -1.0f, 1.0f }, { -1.0f, -1.0f }, { 1.0f, -1.0f } };
 
-void pp_race_countdown_numbers_draw(s32 show)
+void race_countdown_numbers_draw(s32 show)
 {
     struct {
         f32 quad[4][3];   /* the four corners */
@@ -83,11 +83,11 @@ void pp_race_countdown_numbers_draw(s32 show)
                     pp_MBOX_FindTexture_Err(frame.name, (s16 *)&countdown_texture, 0, (s8)(lang.language - 1), 1);
                     countdown_shown_number = (u16)countdown_value;
                     if (countdown_value == 3)
-                        pp_sfx_play(75, 0, 1, 0);
+                        sfx_play(75, 0, 1, 0);
                     else if (countdown_value == 2)
-                        pp_sfx_play(76, 0, 1, 0);
+                        sfx_play(76, 0, 1, 0);
                     else
-                        pp_sfx_play(77, 0, 1, 0);
+                        sfx_play(77, 0, 1, 0);
                 }
                 poly_record_set(poly_record_index(*poly), 4, (const Vec3 *)frame.quad, countdown_texture, &attract_run_state.countdown_color, 0, 1);
                 (*poly)->flags &= 32767;

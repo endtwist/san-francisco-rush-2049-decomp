@@ -23,7 +23,7 @@ static u32 program_word(const u8 *bank, u8 program)
 }
 
 /* Selects the program for a channel: channels other than 9 use the primary bank and map, channel 9 (percussion) the secondary ones. */
-void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel)
+void seq_program_change(SequenceContext *context, u8 program, u8 channel)
 {
     if (channel != 9) {
         program = context->map_a[program];

@@ -13,7 +13,7 @@
 #include "musyx.h"
 
 
-u8 pp_synth_mcmd_random_note(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_random_note(VoiceState *state, MacroCommand *command)
 {
     u8 low;
     u8 high;
@@ -38,11 +38,11 @@ u8 pp_synth_mcmd_random_note(VoiceState *state, MacroCommand *command)
         high = (u8)(upper < 0 ? 0 : (upper > 127 ? 127 : (s32)upper));
     }
     if (randomDetune)
-        detune = (u8)(pp_rem_s32((u16)pp_sndRand(), 201) - 100);
+        detune = (u8)(pp_rem_s32((u16)sndRand(), 201) - 100);
     else
         detune = (u8)(command->word0 >> 16);
-    command->word0 = (u32)((detune << 16) | 25 | ((low + pp_rem_s32((u16)pp_sndRand(), high - low + 1)) * 256));
+    command->word0 = (u32)((detune << 16) | 25 | ((low + pp_rem_s32((u16)sndRand(), high - low + 1)) * 256));
     command->word1 = 0;
-    pp_synth_mcmd_set_note(state, command);
+    synth_mcmd_set_note(state, command);
     return 0;
 }

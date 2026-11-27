@@ -10,7 +10,7 @@
 #include "musyx.h"
 
 
-u16 pp_sndRand(void)
+u16 sndRand(void)
 {
     snd_rand.seed = snd_rand.seed * 2822053219u;
     return (u16)(snd_rand.seed >> 6);

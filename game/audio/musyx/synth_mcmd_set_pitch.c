@@ -14,7 +14,7 @@
 #include "musyx.h"
 
 
-u8 pp_synth_mcmd_set_pitch(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_set_pitch(VoiceState *state, MacroCommand *command)
 {
     u32 f;
     u32 of;

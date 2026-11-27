@@ -8,7 +8,7 @@
 #include "musyx.h"
 
 
-void pp_hw_ai_halt(void)
+void hw_ai_halt(void)
 {
     hw.ai_paused = 1;
 }

@@ -28,7 +28,7 @@ _Static_assert(sizeof(CarModelBuf) == 512, "CarModelBuf is the 256-colour palett
 
 u32 pp_heap_alloc(Heap *heap, u32 size);                               /* memory/heap_alloc.c */
 void pp_heap_free_locked(void *payload);                                 /* memory/heap_free_locked.c */
-void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);   /* audio/res_palette_find.c */
+void *res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);   /* audio/res_palette_find.c */
 u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right);                  /* render/rgba5551_lerp.c */
 
 /* the name of a car palette: "C<n>PALETTE" */
@@ -68,7 +68,7 @@ static void ready_flag_set(s32 index)
 
 /* The palette the file holds (NlPalette.colors, big-endian halfwords) is read into a local array, the colours are changed there, and the
  * result is copied into the slot's palette record. */
-void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third)
+void car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third)
 {
     u32 buffer;
     u16 colors[256];
@@ -86,7 +86,7 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
     buffer = pp_heap_alloc(NULL, 512);
     memset(name, 0, sizeof name);
     nat_sprintf(name, palette_name_format, palette + 1);
-    entry = (const NlPalette *)pp_res_palette_find(name, &id, 0, (s8)(lang.language - 1));
+    entry = (const NlPalette *)res_palette_find(name, &id, 0, (s8)(lang.language - 1));
     if (entry == NULL)
         pp_fault("car_paint_palette_build: palette not found", (u32)palette);
     for (i = 0; i < 256; i++)

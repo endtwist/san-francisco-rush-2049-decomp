@@ -25,7 +25,7 @@ static s32 seq_find(u32 identifier)
 }
 
 
-void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
+void seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
 {
     u32 original = identifier;
     s32 index = seq_find(identifier);
@@ -33,10 +33,10 @@ void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
     if (index >= 0) {
         SequenceContext *ctx = &seq_contexts[index];
         if (!(identifier & (1u << 31))) {
-            pp_synthVolume(channel, duration, ctx->volume_group, flags, original);
+            synthVolume(channel, duration, ctx->volume_group, flags, original);
             for (i = 0; i < 64; i++) {
                 if (ctx->track_volume_group[i] != ctx->volume_group) {
-                    pp_synthVolume(channel, duration, ctx->track_volume_group[i], 0, 0);
+                    synthVolume(channel, duration, ctx->track_volume_group[i], 0, 0);
                 }
             }
         } else {

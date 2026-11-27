@@ -8,13 +8,13 @@
  */
 #include "native/types.h"
 #include "native/nat_locks.h"
-SndCmdSlot * pp_snd_cmd_alloc(void);
+SndCmdSlot * snd_cmd_alloc(void);
 
-void pp_snd_cmd_music_fade_post(s32 arg0)
+void snd_cmd_music_fade_post(s32 arg0)
 {
     SndCmdSlot *slot;
     nat_lock_take(NAT_LOCK_SOUND);
-    slot = pp_snd_cmd_alloc();
+    slot = snd_cmd_alloc();
     slot->kind = 11;
     /* the byte argument is the high byte of the block's first payload word */
     slot->value = (slot->value & 0x00FFFFFFu) | ((u32)(u8)arg0 << 24);

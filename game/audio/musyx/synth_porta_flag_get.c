@@ -11,7 +11,7 @@
 
 
 /* Set 255 is the table of the 32 external voices; the other sets are 16 channels each. */
-u8 pp_synth_porta_flag_get(u8 channel, u8 set)
+u8 synth_porta_flag_get(u8 channel, u8 set)
 {
     if (set != 255) {
         MX_CHECK(set * 16 + channel, porta_active);

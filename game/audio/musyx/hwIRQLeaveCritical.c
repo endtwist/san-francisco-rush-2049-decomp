@@ -9,7 +9,7 @@
 #include "musyx_os.h"
 #include "native/types.h"
 
-void pp_hwIRQLeaveCritical(void)
+void hwIRQLeaveCritical(void)
 {
     osSendMesg(&hw_lock_queue, NULL, OS_MESG_NOBLOCK);
 }

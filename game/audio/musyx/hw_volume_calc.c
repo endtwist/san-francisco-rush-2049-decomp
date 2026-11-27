@@ -22,7 +22,7 @@ static f32 mx_interp(const f32 *table, u32 index, f32 fraction)
     return (1.0f - fraction) * table[index + 0] + table[index + 1] * fraction;
 }
 
-void pp_hw_volume_calc(u16 *left, u16 *right, u32 volume, u32 pan, u32 span, u16 *span_output, u32 aux, u16 *aux_output)
+void hw_volume_calc(u16 *left, u16 *right, u32 volume, u32 pan, u32 span, u16 *span_output, u32 aux, u16 *aux_output)
 {
     f32 fraction;
     f32 gain;

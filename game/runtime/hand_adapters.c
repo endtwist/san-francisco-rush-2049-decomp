@@ -11,7 +11,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "race/race.h"
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);                       /* memory/snd_play.c */
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);                       /* memory/snd_play.c */
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...);  /* memory/event_post.c */
 s32 pp_time_to_digits(f32 value, u8 *out, u8 format);                            /* hud/time_to_digits.c */
 #include "boot/boot_vi.h"
@@ -19,7 +19,7 @@ s32 pp_time_to_digits(f32 value, u8 *out, u8 format);                           
 /* ---- race hook forwarders ------------------------------------------------- */
 static void fwd_sfx_play(s32 id, s32 slot, s32 a2, s32 a3)
 {
-    (void)pp_snd_play((u32)id, (u32)slot, (u32)a2, (u8)a3);
+    (void)snd_play((u32)id, (u32)slot, (u32)a2, (u8)a3);
 }
 static void fwd_hud_message(s32 a0, f32 a1, s32 a2, s32 a3, s32 s10, s32 s14, s32 s18)
 {

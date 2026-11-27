@@ -10,13 +10,13 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
+void heap_block_use_count_adjust(void *payload, s32 decrement);
 
 void pp_slot_deactivate(s32 index);
 
 void pp_slot_deactivate(s32 index)
 {
     ResSlot *slot = &NAT_AT(res_slots, index);
-    pp_heap_block_use_count_adjust(nat_map_host(slot->p0C), 1);
+    heap_block_use_count_adjust(nat_map_host(slot->p0C), 1);
     slot->active = 0;
 }

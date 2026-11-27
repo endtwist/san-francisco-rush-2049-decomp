@@ -32,7 +32,7 @@ AudioBlock *hw_command_block(u32 k)
 #define USED (*hw.sfd_used_ptr)
 
 /* hw_subframe_build: closes the current command block and starts the next */
-void pp_hw_subframe_build(u32 output, u16 samples)
+void hw_subframe_build(u32 output, u16 samples)
 {
     u16 i;
     u8 active;
@@ -47,7 +47,7 @@ void pp_hw_subframe_build(u32 output, u16 samples)
             changed = changed | (1u << (voice->bit_index & 31));
         }
         if (voice->active != 0) {
-            pp_hw_voice_build_sfd(voice, samples, active);
+            hw_voice_build_sfd(voice, samples, active);
             active++;
         }
     }

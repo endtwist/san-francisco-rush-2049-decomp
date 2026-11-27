@@ -17,7 +17,7 @@
 #define SCHED_MSG_COMMAND 0x29Eu      /* the scheduler's command message (__scMain: run the command queue) */
 #define TASK_NEEDS_RSP 2u             /* OSScTask.flags: an RSP task (OS_SC_NEEDS_RSP) */
 
-void pp_audio_task_submit(void)
+void audio_task_submit(void)
 {
     OSScTask *t = &gc_aud_sctask;
 

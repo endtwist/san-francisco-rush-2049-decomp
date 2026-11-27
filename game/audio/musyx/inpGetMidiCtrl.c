@@ -22,7 +22,7 @@ static u8 *mx_midi_ctrl(u8 channel, u8 set)
     return midi_ctrl_channels[index].ctrl;
 }
 
-u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set)
+u16 inpGetMidiCtrl(u8 controller, u8 channel, u8 set)
 {
     const u8 *ctrl = mx_midi_ctrl(channel, set);
     const u8 *pair;

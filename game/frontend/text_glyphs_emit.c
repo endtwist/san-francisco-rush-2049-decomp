@@ -31,7 +31,7 @@ void pp_text_glyphs_emit(const u8 *str, u32 length)
     const u8 *s;
     s32 count, x, y, pos, prev, step, wide, ch, cur_page;
 
-    pp_text_font_tables_refresh(0);
+    text_font_tables_refresh(0);
     bank = nat_font_current();
     pp_ui_clip_rect_set(0, 0, (u32)video.width - 1, (u32)video.height - 1);
     pp_ui_draw_flags_set(text.flags);

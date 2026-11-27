@@ -9,7 +9,7 @@
 #include "musyx.h"
 
 
-u16 pp_inpGetDoppler(VoiceState *voice)
+u16 inpGetDoppler(VoiceState *voice)
 {
-    return (u16)pp_synth_input_eval(voice, &voice->input[4]);
+    return (u16)synth_input_eval(voice, &voice->input[4]);
 }

@@ -7,7 +7,7 @@
 #include "native/nat_callbacks.h"
 
 /* the callbacks, by the type of the pointer that holds them; a function whose own signature differs from the type gets an adapter */
-s32 pp_blit_controllers_present_update(Blit *blit);
+s32 blit_controllers_present_update(Blit *blit);
 s32 online_draw(Blit *blit);
 s32 pp_AnimateTach(Blit *blit);
 s32 pp_hud_speed_bg_anim(Blit *blit);
@@ -149,7 +149,7 @@ const NatCallback nat_callbacks[] = {
     { 0x80091874u, (NatAnyFn)car_anim_slot_update },
     { 0x800924F4u, (NatAnyFn)pp_car_visuals_update },
     { 0x80093B20u, (NatAnyFn)pp_car_draw_cb },
-    { 0x80094FE8u, (NatAnyFn)pp_blit_controllers_present_update },
+    { 0x80094FE8u, (NatAnyFn)blit_controllers_present_update },
     { 0x800EEDB0u, (NatAnyFn)pp_hud_time_remaining_clock },
     { 0x800EF288u, (NatAnyFn)pp_AnimateShifter },
     { 0x800EF62Cu, (NatAnyFn)pp_AnimateTach },

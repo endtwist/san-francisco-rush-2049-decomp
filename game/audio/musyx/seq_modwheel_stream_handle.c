@@ -14,7 +14,7 @@
 #include "musyx_native.h"
 #include "musyx.h"
 
-void pp_seq_modwheel_stream_handle(void)
+void seq_modwheel_stream_handle(void)
 {
     SequenceContext *context = seq.current_context;
     s32 i;
@@ -59,8 +59,8 @@ void pp_seq_modwheel_stream_handle(void)
                 context->track_mod_stream[i] = (u8 *)context->track_mod_stream[i] + 1;
             }
             context->track_mod_value[i] = (u16)(context->track_mod_value[i] + change);
-            pp_inpSetMidiCtrl(1, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] >> 7));
-            pp_inpSetMidiCtrl(33, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] & 0x7F));
+            inpSetMidiCtrl(1, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] >> 7));
+            inpSetMidiCtrl(33, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] & 0x7F));
         }
     }
 }

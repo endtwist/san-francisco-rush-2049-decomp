@@ -31,11 +31,11 @@ void pp_video_options_exit(void);
 void pp_pause_panel_setup(s32 kind);
 void pp_video_options_screen_setup(void);
 void pp_menu_input_sound_play(s32 arg0);
-void pp_menu_input_sound_leftright(s32 arg0);
-void pp_menu_input_sound_updown(s32 arg0);
+void menu_input_sound_leftright(s32 arg0);
+void menu_input_sound_updown(s32 arg0);
 void pp_update_viewport(s32 x, s32 y);
 void video_options_draw(void);
-void pp_video_options_title_box_set(void);
+void video_options_title_box_set(void);
 
 /* menu_exit: closes the screen, then stores `code` in gstate_next when gstate & 0x7C03FFFE is non-zero, or else opens the pause panel. No ROM
  * function of its own. */
@@ -89,7 +89,7 @@ void pp_video_options_screen(void)
                 video_options.swap_rows = 0;
             video_options.confirm_box_on_flags[1] = 0;
         } else if (btn & BTN_LEFT_RIGHT) {
-            pp_menu_input_sound_leftright(btn);
+            menu_input_sound_leftright(btn);
             video_options.swap_rows = (s8)!video_options.swap_rows;
         }
     } else if (btn & 5) {
@@ -99,7 +99,7 @@ void pp_video_options_screen(void)
         if (rep & BTN_LEFT_RIGHT) {
             s32 dz = (rep & BTN_LEFT) ? -1 : 1;
 
-            pp_menu_input_sound_leftright(btn);
+            menu_input_sound_leftright(btn);
             switch (video_options.selected_row) {
             case 0:
                 video_options.y_offset = offset_step(video_options.y_offset, dz);
@@ -116,7 +116,7 @@ void pp_video_options_screen(void)
     } else if (btn & BTN_UP_DOWN) {
         s32 ds = (btn & BTN_UP) ? -1 : 1;
 
-        pp_menu_input_sound_updown(btn);
+        menu_input_sound_updown(btn);
         do {
             video_options.selected_row = video_options.selected_row + ds;
             if (video_options.selected_row > ROWS - 1)
@@ -141,7 +141,7 @@ void pp_video_options_screen(void)
 
         if ((!pad->connected) != video_options.controller_flag) {
             video_options.controller_flag = (s8)!pad->connected;
-            pp_video_options_title_box_set();
+            video_options_title_box_set();
         }
     }
     if (abort_flag)

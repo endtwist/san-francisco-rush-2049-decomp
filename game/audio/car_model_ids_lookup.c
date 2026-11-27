@@ -24,7 +24,7 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain); 
 
 /* Looks up the three texture ids of a car slot: "<car name><suffix j>" in the bank `model` for each of three suffixes, stored at
  * texframes[slot * 3 + j]. The name is built in a local buffer that the record lookup reads through its pointer. */
-void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model)
+void car_model_ids_lookup(s16 slot, s16 car, s8 model)
 {
     u8 name[64];
     s32 j;

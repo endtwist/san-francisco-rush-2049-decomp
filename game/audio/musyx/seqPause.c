@@ -12,7 +12,7 @@
 #include "musyx.h"
 
 
-void pp_seqPause(u32 identifier)
+void seqPause(u32 identifier)
 {
     u32 index;
     identifier = mx_seq_private_id(identifier);
@@ -21,8 +21,8 @@ void pp_seqPause(u32 identifier)
         if ((identifier & (1u << 31)) == 0) {
             if (seq_contexts[index].playing && !seq_contexts[index].stopped) {
                 seq_contexts[index].playing = 0;
-                pp_seq_notes_kill(&seq_contexts[index]);
-                pp_seq_notes_release(&seq_contexts[index]);
+                seq_notes_kill(&seq_contexts[index]);
+                seq_notes_release(&seq_contexts[index]);
             }
         } else {
             if (seq_contexts[index].playing && !seq_contexts[index].stopped)

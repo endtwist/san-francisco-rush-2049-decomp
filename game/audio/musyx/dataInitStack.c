@@ -8,7 +8,7 @@
 #include "musyx.h"
 
 
-void pp_dataInitStack(void)
+void dataInitStack(void)
 {
     snd_group_stack.count = 0;
 }

@@ -12,12 +12,12 @@
 #include "musyx.h"
 
 
-s32 pp_synth_fx_set_doppler(u32 identifier, u16 value)
+s32 synth_fx_set_doppler(u32 identifier, u16 value)
 {
     VoiceState *voice;
     s32 result = -1;
     u8 slot;
-    identifier = pp_vidGetInternalId(identifier);
+    identifier = vidGetInternalId(identifier);
     while (identifier != 0xFFFFFFFFu) {
         voice = &NAT_AT(synth_voice_table, identifier & 0xFF);
         if (voice->identifier != identifier) {
@@ -26,11 +26,11 @@ s32 pp_synth_fx_set_doppler(u32 identifier, u16 value)
         result = 0;
         slot = (u8)(identifier & 0xFF);
         if (voice->flags & 2) {
-            pp_inpSetMidiCtrl(132, slot, voice->midi_set, (u8)(value >> 7));
-            pp_inpSetMidiCtrl(133, slot, voice->midi_set, (u8)(value & 0x7F));
+            inpSetMidiCtrl(132, slot, voice->midi_set, (u8)(value >> 7));
+            inpSetMidiCtrl(133, slot, voice->midi_set, (u8)(value & 0x7F));
         } else {
-            pp_inpSetMidiCtrl(132, slot, voice->set, (u8)(value >> 7));
-            pp_inpSetMidiCtrl(133, slot, voice->set, (u8)(value & 0x7F));
+            inpSetMidiCtrl(132, slot, voice->set, (u8)(value >> 7));
+            inpSetMidiCtrl(133, slot, voice->set, (u8)(value & 0x7F));
         }
         identifier = voice->next_identifier;
     }

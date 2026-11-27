@@ -17,7 +17,7 @@
 #include "musyx.h"
 
 
-void pp_seqHandle(void)
+void seqHandle(void)
 {
     s32 i;
     u8 first;
@@ -28,17 +28,17 @@ void pp_seqHandle(void)
             if (seq_contexts[i].playing) {
                 seq.current_context = &seq_contexts[i];
                 seq.current_index = (u32)i;
-                seq.current_fade_out_active = (u8)pp_synthIsFadeOutActive(seq_contexts[i].volume_group);
-                pp_seq_tempo_track_handle();
-                pp_seq_tick_rate_update();
-                pp_seq_master_time_advance();
-                first = (u8)pp_seq_pattern_list_handle();
-                second = (u8)pp_seq_track_events_handle();
-                pp_seq_pitchbend_stream_handle();
-                pp_seq_modwheel_stream_handle();
-                pp_seq_track_time_advance();
-                third = (u8)pp_seq_note_keyoffs_handle();
-                pp_seq_keyoff_notes_reap();
+                seq.current_fade_out_active = (u8)synthIsFadeOutActive(seq_contexts[i].volume_group);
+                seq_tempo_track_handle();
+                seq_tick_rate_update();
+                seq_master_time_advance();
+                first = (u8)seq_pattern_list_handle();
+                second = (u8)seq_track_events_handle();
+                seq_pitchbend_stream_handle();
+                seq_modwheel_stream_handle();
+                seq_track_time_advance();
+                third = (u8)seq_note_keyoffs_handle();
+                seq_keyoff_notes_reap();
                 if (!first && !second && !third) {
                     seq_contexts[i].playing = 0;
                     seq_contexts[i].stopped = 1;

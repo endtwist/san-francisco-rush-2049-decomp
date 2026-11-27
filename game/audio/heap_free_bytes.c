@@ -9,7 +9,7 @@
 #include "native/types.h"
 #include "native/nat_host.h"
 
-u32 pp_heap_free_bytes(u32 heap)
+u32 heap_free_bytes(u32 heap)
 {
     Heap *h = heap != 0 ? nat_heap_at(heap) : nat_heap_default();
     u32 sum = 0;

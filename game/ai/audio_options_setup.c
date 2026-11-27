@@ -18,13 +18,13 @@
 #include "native/nat_bounds.h"
 void pp_view_records_reset_all(void);
 void pp_audio_options_layout_measure(void);
-SndCmdSlot *pp_snd_cmd_alloc(void);   /* audio/snd_cmd_alloc.c */
+SndCmdSlot *snd_cmd_alloc(void);   /* audio/snd_cmd_alloc.c */
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 scene_node_create(s32 id, void *object, s16 parent, s32 flags);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);   /* frontend/res_record_find_by_name.c */
 void controller_and_player_input_clear(void);
 void pp_sync_entry_register(s32 arg0, s32 arg1);
-void pp_music_start_selected(s32 mode);
+void music_start_selected(s32 mode);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
@@ -137,7 +137,7 @@ void pp_audio_options_setup(void)
     audio_options.song = options.song;
     if (audio_options.selected_row == 1 || audio_options.selected_row == 2) {
         nat_lock_take(NAT_LOCK_SOUND);
-        cmd = pp_snd_cmd_alloc();
+        cmd = snd_cmd_alloc();
         cmd->kind = 1;
         nat_lock_give(NAT_LOCK_SOUND);
         nat_snd_cmd_send(cmd);
@@ -149,7 +149,7 @@ void pp_audio_options_setup(void)
             if (gstate & AUDIO_DEBUG_MASK)
                 pp_sync_entry_register(6, 1);
             else
-                pp_music_start_selected(0);
+                music_start_selected(0);
         }
     }
     audio_options.open = 1;

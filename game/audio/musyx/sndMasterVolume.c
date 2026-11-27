@@ -12,14 +12,14 @@
 #include "musyx.h"
 
 
-void pp_sndMasterVolume(u8 channel, u16 duration, u8 first, u8 second)
+void sndMasterVolume(u8 channel, u16 duration, u8 first, u8 second)
 {
     if (snd_engine.initialized) {
-        pp_hwDisableIrq();
+        hwDisableIrq();
         if (first)
-            pp_synthVolume(channel, duration, 21, 0, 0);
+            synthVolume(channel, duration, 21, 0, 0);
         if (second)
-            pp_synthVolume(channel, duration, 22, 0, 0);
-        pp_hwEnableIrq();
+            synthVolume(channel, duration, 22, 0, 0);
+        hwEnableIrq();
     }
 }

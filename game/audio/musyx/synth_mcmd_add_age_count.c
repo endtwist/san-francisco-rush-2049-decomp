@@ -9,7 +9,7 @@
 #include "musyx.h"
 
 
-u8 pp_synth_mcmd_add_age_count(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_add_age_count(VoiceState *state, MacroCommand *command)
 {
     s32 delta;
     u32 parameter;

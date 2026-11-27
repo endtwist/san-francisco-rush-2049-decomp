@@ -17,7 +17,7 @@
 /* Starts a frame of the audio command buffers: the buffer of the current index becomes the current one, its used-block counter (a halfword
  * of the hw block, reached through the address word sfd_used_ptr) and its command count are cleared, and the command cursor points 16
  * bytes into the buffer (and the aligned cursor at that address rounded down to a multiple of 16). */
-void pp_hw_frame_begin(void)
+void hw_frame_begin(void)
 {
     u32 cursor;
     u8 index = hw.sfd_buffer_index;

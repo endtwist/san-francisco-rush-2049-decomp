@@ -1,8 +1,8 @@
 """Mutation of the handlers of sound_cmd_thread through the test registration of r3_B2_sound_cmd.py.
 
 `diffcheck --mutate` mutates the body of the one function it is given; here that is the loop body registered at 0x800992F8 in a scratch tree,
-whose code is the opcode handlers of the file. dc.py's `body_span` is replaced by the span of all handler code of the file (from `node_at` to the
-thunk of the thread), the run is otherwise the tool's own (executed lines from an llvm-cov build over the cases, `--per N` mutants, a mutant is
+whose code is the opcode handlers of the file. dc.py's `body_span` is replaced by the span of all handler code of the file (from the loop body
+musyx_sound_cmd_handle to the test registration make_trees appends), the run is otherwise the tool's own (executed lines from an llvm-cov build over the cases, `--per N` mutants, a mutant is
 killed when a case fails). The result is archived under the real function's name and the sha256 of the real source:
 
   python3 tools/native/targeted/r3_B2_sound_cmd_mutate.py run  [diffcheck args: --state ... --tree SCRATCH --ref-tree REF --mutate --per 40 0x800992F8]
@@ -24,7 +24,7 @@ def run(args):
     import dc
 
     def body_span_all(src, name):
-        return src.index('static SndNode *node_at'), src.index('PPRet pp_thunk_sound_cmd_thread')
+        return src.index('void musyx_sound_cmd_handle(OSMesg msg)\n{'), src.index('static PPRet pp_thunk_snd_cmd_handle')
 
     dc.body_span = body_span_all
     sys.argv = ['dc.py'] + args

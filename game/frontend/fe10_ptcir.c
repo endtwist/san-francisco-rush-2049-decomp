@@ -54,18 +54,18 @@ s32 pp_font_size_set(s32 sel);
 void pp_profile_mode_set(ProfileRef *arg0, s32 arg1);
 void pp_view_records_reset_all(void);
 void pp_view_frame_quads_create(void);
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
-void pp_ui_box_release(UiBox *box);
+void ui_box_release(UiBox *box);
 void RemoveBlit(Blit *blit);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 s32 pp_unl_any_circuit(s32 field);
 void pp_race_record_begin(s32 arg0);
 s32 pp_circuit_code_apply(const u8 *code);
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_menu_input_sound_play_two_way(s32 arg0);
-void pp_menu_input_sound_leftright(s32 arg0);
-void pp_menu_input_sound_updown(s32 arg0);
+void menu_input_sound_leftright(s32 arg0);
+void menu_input_sound_updown(s32 arg0);
 s8 pp_pak_present_get(s32 port);
 void pp_set_next_game_state(s32 arg0);
 
@@ -159,7 +159,7 @@ void fe_cir_leave(void)
         cir_blit = NULL;
     }
     if (cir_box != NULL) {
-        pp_ui_box_release(cir_box);
+        ui_box_release(cir_box);
         cir_box = NULL;
     }
     if (cir_trophy != -1) {
@@ -170,7 +170,7 @@ void fe_cir_leave(void)
         scene_node_release_one((s16)cir_trophy_text);
         cir_trophy_text = -1;
     }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
     cir_ready = 0;
 }
 
@@ -587,7 +587,7 @@ void fe_cir_screen(void)
         int sel = 0;
 
         if (edge & 1) {
-            pp_snd_play(0x2E, 0, 1, 0);
+            snd_play(0x2E, 0, 1, 0);
             if (cir_confirm_dialog != 0) {
                 cir_confirm_dialog = 0;
                 cir_confirm_yes = 0;
@@ -600,10 +600,10 @@ void fe_cir_screen(void)
                 cir_leave = 1;
             }
         } else if (edge & 2) {
-            pp_snd_play(0x25, 0, 1, 0);
+            snd_play(0x25, 0, 1, 0);
             sel = 1;
         } else if (edge & 4) {
-            pp_snd_play(0x26, 0, 1, 0);
+            snd_play(0x26, 0, 1, 0);
             if (cir_confirm_dialog != 0) {
                 cir_confirm_dialog = 0;
                 cir_confirm_yes = 0;
@@ -613,23 +613,23 @@ void fe_cir_screen(void)
             }
         } else if (edge & 0x400) {
             if (cir_confirm_dialog == 0) {
-                pp_menu_input_sound_updown((s32)edge);
+                menu_input_sound_updown((s32)edge);
                 step_row(-1);
             }
         } else if (edge & 0x800) {
             if (cir_confirm_dialog == 0) {
-                pp_menu_input_sound_updown((s32)edge);
+                menu_input_sound_updown((s32)edge);
                 step_row(1);
             }
         } else if (edge & 0x3000) {
             if (cir_confirm_dialog != 0) {
-                pp_menu_input_sound_leftright((s32)edge);
+                menu_input_sound_leftright((s32)edge);
                 cir_confirm_yes = (s8)cir_confirm_yes == 0;
             } else {
                 s32 cursor = cir_row;
 
                 if (cursor == 2) {
-                    pp_menu_input_sound_leftright((s32)edge);
+                    menu_input_sound_leftright((s32)edge);
                     s32 c;
 
                     do {
@@ -651,7 +651,7 @@ void fe_cir_screen(void)
                 } else if (cursor == 1) {
                     s32 c;
 
-                    pp_menu_input_sound_leftright((s32)edge);
+                    menu_input_sound_leftright((s32)edge);
                     edge = any_edge;
                     if (edge & 0x1000)
                         cir_race_pick = (s16)(cir_race_pick - 1);
@@ -967,7 +967,7 @@ s32 fe_cir_draw(Blit *blit);
  * code is checked (circuit_code_apply (buffer)): 0 -> cir_code_wrong = 1,
  * -1 -> cir_code_invalid = 1, else the dialog closes, unl_circuit_progress runs, cir_snap = 1, cir_race_pick = the record's race. Else & 5:
  * the two-way sound, the dialog closes, cir_snap = 1. */
-static void code_sfx(u32 id) { pp_snd_play(id, 0, 1, 0); }
+static void code_sfx(u32 id) { snd_play(id, 0, 1, 0); }
 void fe_cir_code_input(void)
 {
     u32 rp = any_repeat;

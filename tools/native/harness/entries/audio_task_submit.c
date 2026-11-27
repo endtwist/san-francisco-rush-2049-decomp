@@ -6,15 +6,15 @@
  */
 #include "native/nat_thunk.h"
 
-void pp_audio_task_submit(void);
+void audio_task_submit(void);
 
-static PPRet dc_thunk_pp_audio_task_submit(const PPArg *a)
+static PPRet dc_thunk_audio_task_submit(const PPArg *a)
 {
     PPRet r;
 
     (void)a;
     memset(&r, 0, sizeof r);
-    pp_audio_task_submit();
+    audio_task_submit();
     return r;
 }
-const PPPortInfo dc_info_pp_audio_task_submit = { "audio_task_submit", 0x8010FBE0u, "i", 'v', 32, dc_thunk_pp_audio_task_submit, 'g' };
+const PPPortInfo dc_info_audio_task_submit = { "audio_task_submit", 0x8010FBE0u, "i", 'v', 32, dc_thunk_audio_task_submit, 'g' };

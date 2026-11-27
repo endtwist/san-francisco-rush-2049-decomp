@@ -8,7 +8,7 @@
 #include "musyx.h"
 
 
-u8 pp_synth_mcmd_set_flag_bit18(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_set_flag_bit18(VoiceState *state, MacroCommand *command)
 {
     (void)command;
     state->flags |= 0x40000;

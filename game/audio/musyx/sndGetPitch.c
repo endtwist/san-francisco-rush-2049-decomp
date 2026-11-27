@@ -5,7 +5,7 @@
  * rate in the low 24 bits (0xFFFFFFFF means key 64 at 22050 Hz). The rate is
  * scaled by a per-semitone ratio from snd_pitch_ratio (first half: key above
  * the root, second half: below), then converted to a Q12 step against the
- * output rate (the s32 at synth.mixer_rate), as pp_hwFrq2Pitch() does.
+ * output rate (the s32 at synth.mixer_rate), as hwFrq2Pitch() does.
  *
  * ROM: 0x8001E50C (380 bytes)
  */
@@ -14,7 +14,7 @@
 #include "musyx.h"
 
 
-u32 pp_sndGetPitch(u8 note, u32 encoded_value)
+u32 sndGetPitch(u8 note, u32 encoded_value)
 {
     u8 reference;
     f32 factor;

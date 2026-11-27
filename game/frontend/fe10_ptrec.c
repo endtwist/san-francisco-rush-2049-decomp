@@ -30,7 +30,7 @@ void pp_records_merge_player(const ProfileRef *handle);
 s32 pp_profile_load(ProfileRef *h);
 s32 pp_profile_progress_erase(ProfileRef *arg0);
 void stats_totals_accumulate(const ProfileRef *handle);
-void pp_ui_box_release(UiBox *box);   /* audio/ui_box_release.c */
+void ui_box_release(UiBox *box);   /* audio/ui_box_release.c */
 
 /* the callees: the native functions of their files */
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -48,12 +48,12 @@ Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits)
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);
-void pp_menu_input_sound_leftright(s32 arg0);
-void pp_menu_input_sound_updown(s32 arg0);
+void menu_input_sound_leftright(s32 arg0);
+void menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_set_next_game_state(s32 arg0);
 void pp_view_frame_quads_create(void);
-void pp_view_frame_quads_free(void);
+void view_frame_quads_free(void);
 void pp_view_records_reset_all(void);
 void pp_pak_file_active_set(PakNoteHandle *handle, s32 active);
 s8 pp_pak_enabled_get(s32 port);
@@ -460,14 +460,14 @@ void fe_rec_leave(void)
     }
     records_setup_done = 0;
     if (records_box != NULL) {
-        pp_ui_box_release(records_box);
+        ui_box_release(records_box);
         records_box = NULL;
     }
     if (records_blit != NULL) {
         RemoveBlit(records_blit);
         records_blit = NULL;
     }
-    pp_view_frame_quads_free();
+    view_frame_quads_free();
     records_entered = 0;
 }
 
@@ -596,7 +596,7 @@ void fe_rec_records_input(void)
             u32 w = any_repeat;
 
             if (w & 0x3000) {
-                pp_menu_input_sound_leftright((s32)w);
+                menu_input_sound_leftright((s32)w);
                 dlg_b = dlg_b == 0;
             }
             break;
@@ -605,12 +605,12 @@ void fe_rec_records_input(void)
             u32 w = any_repeat;
 
             if (w & 0x1000) {
-                pp_menu_input_sound_leftright((s32)w);
+                menu_input_sound_leftright((s32)w);
                 ctl = (s8)(ctl - 1);
                 if (ctl < 0)
                     ctl = 3;
             } else if (w & 0x2000) {
-                pp_menu_input_sound_leftright((s32)w);
+                menu_input_sound_leftright((s32)w);
                 ctl = (s8)(ctl + 1);
                 if (!(ctl < 4))
                     ctl = 0;
@@ -621,7 +621,7 @@ void fe_rec_records_input(void)
         }
         if (!(row < 3) && row < 12 && (any_cur & 0x3000)) {
             if (any_edge & 0x3000) {
-                pp_menu_input_sound_leftright((s32)any_repeat);
+                menu_input_sound_leftright((s32)any_repeat);
                 records_confirm = records_confirm == 0;
             }
             break;
@@ -630,7 +630,7 @@ void fe_rec_records_input(void)
             u32 w = any_repeat;
 
             if (w & 0x400) {
-                pp_menu_input_sound_updown((s32)w);
+                menu_input_sound_updown((s32)w);
                 records_confirm = 0;
                 row = curr;
                 do {
@@ -657,7 +657,7 @@ void fe_rec_records_input(void)
                     note_select(NULL);
                 } while (NAT_AT(records_row_enabled, row) == 0);
             } else if (w & 0x800) {
-                pp_menu_input_sound_updown((s32)w);
+                menu_input_sound_updown((s32)w);
                 records_confirm = 0;
                 row = curr;
                 do {
@@ -818,7 +818,7 @@ void fe_rec_screen(void)
                 s32 value;
                 s32 lim;
 
-                pp_menu_input_sound_leftright((s32)repeat);
+                menu_input_sound_leftright((s32)repeat);
                 selected = note_selected();
                 value = track;
                 lim = selected == NULL ? 0x1C : 0x1D;
@@ -840,7 +840,7 @@ void fe_rec_screen(void)
             s32 stat_dir = step_dir(repeat);
 
             if (stat_dir != 0) {
-                pp_menu_input_sound_leftright((s32)repeat);
+                menu_input_sound_leftright((s32)repeat);
                 stat_cycle(kind, stat_dir);
                 fe_rec_page_kind();
             }
@@ -851,7 +851,7 @@ void fe_rec_screen(void)
         if (repeat & 0x400) {
             s32 row;
 
-            pp_menu_input_sound_updown((s32)repeat);
+            menu_input_sound_updown((s32)repeat);
             row = (s32)curt;
             do {
                 s32 row_prev = (s32)((u32)row - 1);
@@ -866,7 +866,7 @@ void fe_rec_screen(void)
         } else if (repeat & 0x800) {
             s32 row;
 
-            pp_menu_input_sound_updown((s32)repeat);
+            menu_input_sound_updown((s32)repeat);
             row = (s32)curt;
             do {
                 s32 row_next = (s32)((u32)row + 1);

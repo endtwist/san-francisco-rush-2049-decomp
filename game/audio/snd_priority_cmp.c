@@ -8,7 +8,7 @@
 #include "native/types.h"
 #include "native/nat_snd.h"
 
-s32 pp_snd_priority_cmp(SndPriorityNode *arg0, SndPriorityNode *arg1)
+s32 snd_priority_cmp(SndPriorityNode *arg0, SndPriorityNode *arg1)
 {
     return arg0->sound->priority - arg1->sound->priority;
 }

@@ -13,12 +13,12 @@
 #include "musyx.h"
 
 
-s32 pp_dataRemoveLayer(u16 id)
+s32 dataRemoveLayer(u16 id)
 {
     s32 i;
     s32 j;
     MX_CHECK_COUNT(data_registry.layer_count, layer_table);
-    pp_hwDisableIrq();
+    hwDisableIrq();
     for (i = 0; i < data_registry.layer_count && layer_table[i].id != id; i++) {}
     if (i != data_registry.layer_count) {
         layer_table[i].references = (u16)(layer_table[i].references - 1);
@@ -27,10 +27,10 @@ s32 pp_dataRemoveLayer(u16 id)
                 layer_table[j - 1] = layer_table[j];
             }
             data_registry.layer_count = data_registry.layer_count - 1;
-            pp_hwEnableIrq();
+            hwEnableIrq();
             return 1;
         }
     }
-    pp_hwEnableIrq();
+    hwEnableIrq();
     return 0;
 }

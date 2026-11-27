@@ -11,7 +11,7 @@
 #include "musyx.h"
 
 
-u32 pp_hwTransAddr(u32 address)
+u32 hwTransAddr(u32 address)
 {
     u32 region;
     region = address & 4278190080u;

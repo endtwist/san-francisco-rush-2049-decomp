@@ -29,7 +29,7 @@ void battle_hud_attach(s32 player);        /* battle/battle_hud_attach.c (the ba
 void pp_car_trail_slot_init(s16 slot, s16 idx);
 void pp_car_anim_slot_init(s16 slot, s16 idx);
 
-void pp_car_scene_slots_init(s16 slot)
+void car_scene_slots_init(s16 slot)
 {
     CarSlot *table = car_slot_table(slot);
     CarModelBuf *dst;

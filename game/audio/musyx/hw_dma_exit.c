@@ -17,7 +17,7 @@
 extern u32 hw_dma_block;                    /* hw_dma_init.c */
 
 
-void pp_hw_dma_exit(void)
+void hw_dma_exit(void)
 {
     while (hw.dma_busy != 0) {
         pp_spin();   /* the audio thread clears the flag on its exit */

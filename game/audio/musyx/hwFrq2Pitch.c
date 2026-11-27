@@ -12,7 +12,7 @@
 #include "musyx.h"
 
 
-u32 pp_hwFrq2Pitch(u32 rate)
+u32 hwFrq2Pitch(u32 rate)
 {
     return pp_f2i_u32(((f32)rate * 4096.0f) / (f32)synth.mixer_rate);
 }

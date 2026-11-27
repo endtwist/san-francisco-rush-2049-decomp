@@ -15,14 +15,14 @@
 
 /* Kills every voice of the public sound id `key` (the chain starts at the voice the id node names) and keys off its hardware
  * voice. Returns 0 if any voice was found, else -1. */
-s32 pp_voiceKillSound(u32 key)
+s32 voiceKillSound(u32 key)
 {
     s32 result;
     u32 index;
     u32 next;
     result = -1;
     if (snd_engine.initialized) {
-        key = (u32)pp_vidGetInternalId(key);
+        key = (u32)vidGetInternalId(key);
         while (key != 0xFFFFFFFFu) {
             index = key & 0xFF;
             MX_CHECK(index, synth_voice_table);
@@ -30,8 +30,8 @@ s32 pp_voiceKillSound(u32 key)
             if (key == synth_voice_table[index].identifier) {
                 result = 0;
                 if (synth_voice_table[index].macro_start != NULL)
-                    pp_voiceKill(&synth_voice_table[index]);
-                pp_hwKeyOff((s32)index);
+                    voiceKill(&synth_voice_table[index]);
+                hwKeyOff((s32)index);
             }
             key = next;
         }

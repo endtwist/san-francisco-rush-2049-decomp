@@ -10,7 +10,7 @@
  */
 #include "native/types.h"
 #include "race/native_bound.h"
-void pp_car_sounds_stop(Car *car);
+void car_sounds_stop(Car *car);
 
 void pp_players_frame_update(void);
 void pp_rumble_init_all(void);   /* input/rumble_init_all.c */
@@ -20,7 +20,7 @@ void pp_players_frame_update(void)
     s32 i;
     running = 0;
     for (i = 0; i < num_cars; i++)
-        pp_car_sounds_stop(&cars[nb_idx(i, 6)]);
+        car_sounds_stop(&cars[nb_idx(i, 6)]);
     if (!(gstate & 8))
         pp_rumble_init_all();
 }

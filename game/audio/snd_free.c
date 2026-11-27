@@ -11,17 +11,17 @@
 #include "native/nat_locks.h"
 #include "native/nat_sndcmd.h"
 
-SndNode *pp_snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
-SndCmdSlot *pp_snd_cmd_alloc(void);                /* audio/snd_cmd_alloc.c */
+SndNode *snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
+SndCmdSlot *snd_cmd_alloc(void);                /* audio/snd_cmd_alloc.c */
 
-void pp_snd_free(s32 h)
+void snd_free(s32 h)
 {
     SndCmdSlot *m = NULL;
     SndNode *node;
     nat_lock_take(NAT_LOCK_SOUND);
-    node = pp_snd_handle_lookup(h);
+    node = snd_handle_lookup(h);
     if (node != NULL) {
-        m = pp_snd_cmd_alloc();
+        m = snd_cmd_alloc();
         m->kind = 6;
         snd_cmd_set_node(m, node);
         node->msg_count = (u8)(node->msg_count + 1);

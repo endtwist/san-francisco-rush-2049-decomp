@@ -15,7 +15,7 @@
 #include "native/types.h"
 #include "native/nat_bits.h"
 #include "native/nat_bounds.h"
-s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
+s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
 s32 scene_node_create(s32 id, void *object, s16 parent, s32 flags);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 EffectNode * effect_node_alloc(void);
@@ -118,6 +118,6 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
             kind = 0.5f <= level ? 0x45 : 0x2F;
         if (sfx_enable.enabled == 0)
             return;
-        pp_voice_play_3d((const f32 *)(&slot->pos_x), 0x801141B0u, 400.0f, 0.0f, 1.0f, 0.0f, kind, (s32)rec->handle, 0, 0x80);
+        voice_play_3d((const f32 *)(&slot->pos_x), 0x801141B0u, 400.0f, 0.0f, 1.0f, 0.0f, kind, (s32)rec->handle, 0, 0x80);
     }
 }

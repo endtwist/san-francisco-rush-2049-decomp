@@ -18,7 +18,7 @@ static u8 *mx_midi_last_note(u8 channel, u8 set)
     return &midi_last_note[index];
 }
 
-void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value)
+void inpSetMidiLastNote(u8 channel, u8 set, u8 value)
 {
     *mx_midi_last_note(channel, set) = value;
 }

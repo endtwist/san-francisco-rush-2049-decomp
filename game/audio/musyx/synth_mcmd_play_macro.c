@@ -16,7 +16,7 @@
 #include "musyx.h"
 
 
-u8 pp_synth_mcmd_play_macro(VoiceState *state, MacroCommand *command)
+u8 synth_mcmd_play_macro(VoiceState *state, MacroCommand *command)
 {
     u32 macro;
     s32 key;
@@ -27,7 +27,7 @@ u8 pp_synth_mcmd_play_macro(VoiceState *state, MacroCommand *command)
     if (state->external)
         key = key | 0x80;
     state->activeBD = 1;
-    child = pp_macStart(macro, state->allocationBA, (u8)key, (u8)(state->volume >> 16), (u8)(state->panning >> 16), state->channel, state->set, (u16)command->word1, state->volume_curve, 0, state->groupBE);
+    child = macStart(macro, state->allocationBA, (u8)key, (u8)(state->volume >> 16), (u8)(state->panning >> 16), state->channel, state->set, (u16)command->word1, state->volume_curve, 0, state->groupBE);
     state->activeBD = 0;
     if (child != 0xFFFFFFFFu) {
         synth_voice_table[NAT_IDX((u8)child, 32)].parent_identifier = state->identifier;
@@ -37,7 +37,7 @@ u8 pp_synth_mcmd_play_macro(VoiceState *state, MacroCommand *command)
         }
         state->next_identifier = child;
         if (state->external)
-            pp_synth_fx_ctrls_copy(&synth_voice_table[NAT_IDX((u8)child, 32)], state);
+            synth_fx_ctrls_copy(&synth_voice_table[NAT_IDX((u8)child, 32)], state);
     }
     return 0;
 }

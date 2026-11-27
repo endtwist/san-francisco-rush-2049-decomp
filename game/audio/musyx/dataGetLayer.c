@@ -14,12 +14,12 @@
 #include "musyx.h"
 
 
-const u8 *pp_dataGetLayer(u16 key, u16 *auxiliary)
+const u8 *dataGetLayer(u16 key, u16 *auxiliary)
 {
     LayerEntry *entry;
     const u8 *value;
     layer_search_key = key;
-    entry = (LayerEntry *)pp_sndBSearch(&layer_search_key, &layer_table[0], data_registry.layer_count, sizeof layer_table[0], snd_entry_id_compare);
+    entry = (LayerEntry *)sndBSearch(&layer_search_key, &layer_table[0], data_registry.layer_count, sizeof layer_table[0], snd_entry_id_compare);
     if (entry != NULL) {
         *auxiliary = entry->parameter;
         value = entry->payload;

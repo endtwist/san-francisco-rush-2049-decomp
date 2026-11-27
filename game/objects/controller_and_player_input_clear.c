@@ -8,7 +8,7 @@
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
-void pp_controller_input_state_clear(void);
+void controller_input_state_clear(void);
 
 void controller_and_player_input_clear(void);
 
@@ -16,7 +16,7 @@ void controller_and_player_input_clear(void)
 {
     s32 i;
 
-    pp_controller_input_state_clear();
+    controller_input_state_clear();
     for (i = 0; i < num_humans; i++) {
         PlayerRec *p = &players[nat_idx(i, 4)];
 

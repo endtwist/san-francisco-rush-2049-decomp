@@ -9,7 +9,7 @@
 
 
 /* seq_note_free: an active note goes back to the free list */
-void pp_seq_note_free(SequenceNode *node)
+void seq_note_free(SequenceNode *node)
 {
     if (node->next != NULL)
         node->next->previous = node->previous;

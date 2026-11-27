@@ -8,16 +8,16 @@
  */
 #include "native/types.h"
 
-void pp_sndSeqStop(u32 identifier);
-s32 pp_sndPopGroup(void);
+void sndSeqStop(u32 identifier);
+s32 sndPopGroup(void);
 void res_slot_release(s32 i);   /* race/res_slot_release.c */
 
-void pp_music_stop(void)
+void music_stop(void)
 {
     if (music.song_handle != -1) {
         s32 handle = music.song_handle;
-        pp_sndSeqStop((u32)handle);
-        (void)pp_sndPopGroup();
+        sndSeqStop((u32)handle);
+        (void)sndPopGroup();
         res_slot_release(music_state.resource_slot);
         music.song_handle = -1;
     }

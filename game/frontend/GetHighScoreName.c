@@ -16,8 +16,8 @@
 #include "native/rank_id.h"
 #include "boot/boot_vi.h"
 
-void pp_menu_input_sound_updown(s32 arg0);
-void pp_menu_input_sound_leftright(s32 arg0);
+void menu_input_sound_updown(s32 arg0);
+void menu_input_sound_leftright(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
 u8 pp_FilterBadChars(u8 *name);
 s16 pp_name_table_find_or_add(const u8 *name);
@@ -48,7 +48,7 @@ void pp_GetHighScoreName(s32 player)
     s32 row, place;
 
     if (input->repeat & 1024) {
-        pp_menu_input_sound_updown(input->repeat);
+        menu_input_sound_updown(input->repeat);
         if (*cell == -1)
             *cell = 52;
         else if (*cell == -2)
@@ -64,7 +64,7 @@ void pp_GetHighScoreName(s32 player)
         else
             *cell = (s16)(*cell - 9);
     } else if (input->repeat & 2048) {
-        pp_menu_input_sound_updown(input->repeat);
+        menu_input_sound_updown(input->repeat);
         if (*cell == -1)
             *cell = 7;
         else if (*cell == -2)
@@ -80,7 +80,7 @@ void pp_GetHighScoreName(s32 player)
         else
             *cell = -1;
     } else if (input->repeat & 4096) {
-        pp_menu_input_sound_leftright(input->repeat);
+        menu_input_sound_leftright(input->repeat);
         if (*cell == -1)
             *cell = -2;
         else if (*cell == -2)
@@ -92,7 +92,7 @@ void pp_GetHighScoreName(s32 player)
         else
             *cell = (s16)(*cell - 1);
     } else if (input->repeat & 8192) {
-        pp_menu_input_sound_leftright(input->repeat);
+        menu_input_sound_leftright(input->repeat);
         if (*cell == -1)
             *cell = -3;
         else if (*cell == -2)

@@ -13,7 +13,7 @@
 #include "musyx.h"
 
 
-void pp_synthInitPortamento(VoiceState *state)
+void synthInitPortamento(VoiceState *state)
 {
     if (!(state->flags & 0x80000)) {
         if (state->portamento_mode == 1) {
@@ -28,6 +28,6 @@ void pp_synthInitPortamento(VoiceState *state)
         state->pitch = (u32)state->original_key << 16;
     }
     if (state->channel != 255) {
-        pp_synth_porta_flag_set(state->channel, state->set, 1);
+        synth_porta_flag_set(state->channel, state->set, 1);
     }
 }

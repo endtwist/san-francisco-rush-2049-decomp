@@ -13,7 +13,7 @@
 #include "musyx.h"
 
 
-u32 pp_synth_portamento_apply(VoiceState *state, u32 target)
+u32 synth_portamento_apply(VoiceState *state, u32 target)
 {
     s32 duration;
     u32 previous;

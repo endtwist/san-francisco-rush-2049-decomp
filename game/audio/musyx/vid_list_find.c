@@ -9,7 +9,7 @@
 
 
 /* The used-id list is sorted by key. */
-VidNode *pp_vid_list_find(u32 key)
+VidNode *vid_list_find(u32 key)
 {
     VidNode *node;
     node = vid_list.head;
