@@ -3,8 +3,8 @@
  *
  * The three files draw with the converted text callees (pp_text_*): they take typed pointers (a string is a `const u8 *`, a buffer a `u8 *`) and the font /
  * depth / colour setters take values. Text is drawn under the display lock queue that text_font_set is guarded by (the callers take it around every font
- * change). The strings of the language resource come from the table readers of native/nat_str.h; the few strings that live in the program's data
- * segment (format strings, the "computer player" name) are read by rom_text.
+ * change). The strings of the language resource come from the table readers of native/nat_str.h; the few strings of the program's data segment are
+ * constants of the files that draw them.
  */
 #ifndef FE10_PT_TEXT_H
 #define FE10_PT_TEXT_H
@@ -54,24 +54,6 @@ static inline s32 font_locked(s32 font)
     v = pp_text_font_set(font);
     nat_text_lock_give();
     return v;
-}
-
-/* a string of the program's data segment, as the game reads it, made once per address */
-static inline const u8 *rom_text(u32 n64)
-{
-    enum { ROM_TEXT_MAX = 96 };
-    static u32 key[ROM_TEXT_MAX];
-    static const u8 *view[ROM_TEXT_MAX];
-    int i;
-
-    for (i = 0; i < ROM_TEXT_MAX && key[i] != 0; i++)
-        if (key[i] == n64)
-            return view[i];
-    if (i == ROM_TEXT_MAX)
-        pp_fault("rom_text: too many strings", n64);
-    key[i] = n64;
-    view[i] = nat_bytes_view(n64, 64);
-    return view[i];
 }
 
 /* entry k of the string table at byte offset `index_off` of the language header (the table the header's halfword names) */

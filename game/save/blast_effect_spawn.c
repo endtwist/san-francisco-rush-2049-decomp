@@ -15,6 +15,8 @@
 #include "native/types.h"
 #include "native/nat_bits.h"
 #include "native/nat_bounds.h"
+void explosion_ring_update(EffectNode *node, s16 update);         /* objects/explosion_ring_update.c */
+void pp_explosion_flipbook_update(EffectNode *node, s16 update);  /* objects/explosion_flipbook_update.c */
 s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
 s32 scene_node_create(s32 id, void *object, s16 parent, s32 flags);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
@@ -55,7 +57,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
             const CarData *vehicle = &NAT_AT(game_car, car);
             s32 old;
 
-            follow->callback = 0x80090B68u;          /* callback: the follow node's update */
+            follow->callback = explosion_ring_update;      /* the follow node's update */
             follow->state = car;
             follow->value = race_clock;
             mat3_copy(identity, &ring->mat[0]);
@@ -82,7 +84,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
     if (slot == NULL)
         pp_fault("blast_effect_spawn: ring slot without a transform", 0);
     mat3_copy(identity, &slot->m[0]);
-    rec->callback = 0x800908A0u;                     /* callback: the effect's update */
+    rec->callback = pp_explosion_flipbook_update;   /* the effect's update */
     rec->value = blast_effect_value_init;
     if (attach != 0) {
         const CarData *vehicle;
@@ -118,6 +120,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
             kind = 0.5f <= level ? 0x45 : 0x2F;
         if (sfx_enable.enabled == 0)
             return;
-        voice_play_3d((const f32 *)(&slot->pos_x), 0x801141B0u, 400.0f, 0.0f, 1.0f, 0.0f, kind, (s32)rec->handle, 0, 0x80);
+        voice_play_3d((const f32 *)(&slot->pos_x), 0,   /* the original passed a vector that voice_play_3d does not read */
+                       400.0f, 0.0f, 1.0f, 0.0f, kind, (s32)rec->handle, 0, 0x80);
     }
 }

@@ -53,8 +53,8 @@ ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
     record = &NAT_AT(ghost_profile_slots, index);
     cell->slot = record;
     record->note = entry;
-    note->func = PAK_NOTE_FUNC_GHOST_ENTRIES_DROP;
-    note->func_arg = PAK_NOTE_FUNC_ARG_GHOST_REF_REPLACE;
+    note->func = pp_ghost_entries_drop;
+    note->func_arg = pp_ghost_ref_replace;
     nat_heap_handle_record(note->image_handle, NAT_SID_ProfileBlock);   /* the image read as the profile block */
     record->next = (ProfileData *)note->image_handle;
     if (pak_note_check_repair(cell, 0) != 0) {

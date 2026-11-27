@@ -8,24 +8,17 @@
  * ROM: 0x800EDDC0 (2076 bytes)
  *
  * Native: the frame's display-list block is a native object (nat_gfx3d.h: frame_dl, the head of 40128 bytes and the command area of 4000 commands), the cursor gfxp a pointer
- * into it, and a command is appended with gfx3d_emit. The command words that hold an address are the physical address words the RSP reads (the frame buffers, the two fixed
- * display lists). The matrix cursor gfx_frame.mtx_cursor is the address word of the matrix area.
+ * into it, and a command is appended with gfx3d_emit. The command words that hold an address are made at the GPU boundary (nat_gbi.h): the physical
+ * addresses of the frame buffers (gfx_physical) and the two fixed setup lists (rsp_init_dl, rdp_init_dl). The matrix cursor gfx_frame.mtx_cursor points at the matrix area of the block.
  */
 #include "native/nat_idx.h"
 #include "native/nat_gfx3d.h"
 #include "native/nat_hw.h"
+#include "native/nat_gbi.h"
 
 s32 split_views_setup_2p_narrow(s32 players);
 void text_style_reset(void);
 void pp_ui_dl_begin(void);
-
-/* osVirtualToPhysical of a KSEG0 / KSEG1 address (the only kind the display-list words carry here): the low 29 bits */
-static u32 physical_address(u32 virtual_address)
-{
-    if (virtual_address >= 0x80000000u && virtual_address < 0xC0000000u)
-        return virtual_address & 0x1FFFFFFFu;
-    return 0xFFFFFFFFu;     /* a user or mapped address needs the TLB, which the host does not have: osVirtualToPhysical answers -1 */
-}
 
 void pp_gfx_frame_begin(void)
 {
@@ -37,21 +30,21 @@ void pp_gfx_frame_begin(void)
     frame = NAT_IDX(frameidx, 2);
     block = &frame_dl[frame];
     gfx_frame.block = block->head;
-    gfx_frame.mtx_cursor = taskrec[frame].commands + GFX3D_MTX_OFFSET;
+    gfx_frame.mtx_cursor = (GuMtx *)&block->head[GFX3D_MTX_OFFSET];
     gfxp = block->cmds;
     gfx3d_emit(3674603520u, 0);
-    gfx3d_emit(3724541952u, 0x8002E528u);
-    gfx3d_emit(3724541952u, 0x8002E4A0u);
-    gfx3d_emit(4261412864u, physical_address(gfx.dl_buffer));
+    gfx3d_emit_ptr(3724541952u, rsp_init_dl);   /* gSPDisplayList: the RSP setup list */
+    gfx3d_emit_ptr(3724541952u, rdp_init_dl);   /* gSPDisplayList: the RDP setup list */
+    gfx3d_emit(4261412864u, gfx_physical(gfx.dl_buffer));
     gfx3d_emit(3875536896u, 0);
     gfx3d_emit(3808430593u, 3145728);
-    gfx3d_emit(4279238656u | (u32)((video.width - 1) & 4095), physical_address(gfx.dl_buffer));
+    gfx3d_emit(4279238656u | (u32)((video.width - 1) & 4095), gfx_physical(gfx.dl_buffer));
     gfx3d_emit(4143972352u, 4294770684u);
     gfx3d_emit(4127195136u | (u32)(((video.width - 1) & 1023) << 14) | (u32)(((video.height - 1) & 1023) << 2), ((0 & 1023) << 14) | ((0 & 1023) << 2));
     gfx3d_emit(3657433087u, 1);
     color = clear_fill.fill_color_word;
     gfx3d_emit(3875536896u, 0);
-    gfx3d_emit(4279238656u | (u32)((video.width - 1) & 4095), physical_address(taskrec[frame].next_framebuffer));
+    gfx3d_emit(4279238656u | (u32)((video.width - 1) & 4095), gfx_physical(taskrec[frame].next_framebuffer));
     gfx3d_emit(4143972352u, color);
     gfx3d_emit(4127195136u | (u32)(((video.width - 1) & 1023) << 14) | (u32)(((video.height - 1) & 1023) << 2), ((0 & 1023) << 14) | ((0 & 1023) << 2));
     layout = split_views_setup_2p_narrow(0);

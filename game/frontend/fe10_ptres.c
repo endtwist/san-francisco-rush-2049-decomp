@@ -22,6 +22,7 @@ void pp_results_kills_table_draw(void);
 #define NAME_LEN 128
 #define NUM_LEN 40
 
+
 /* the character slot of the local human: the player whose car decides whether the place column shows */
 static u8 local_player_car(void) { return current_player; }
 
@@ -106,7 +107,7 @@ void pp_results_standings_race_draw(void)
                     pp_text_color_set((s32)NAT_AT(player_text_colors, player));
                     text = player_name(NAT_AT(finish_order, r - 1).player);
                 } else {
-                    text = rom_text(0x8012031Cu);      /* the name of a computer player */
+                    text = fmt_results_drone;      /* the name of a computer player */
                     pp_text_color_set(4);
                 }
                 pp_text_ellipsize_to_width(name, text, 0x3C);
@@ -129,7 +130,7 @@ void pp_results_standings_race_draw(void)
                     text = number;
                     font_locked(3);
                     pp_text_color_set(1);
-                    text_time(number, rom_text(0x80120324u), NAT_AT(game_car, p).fintime);
+                    text_time(number, fmt_results_time, NAT_AT(game_car, p).fintime);
                 } else {
                     font_locked(0xB);
                     pp_text_color_set(1);
@@ -142,7 +143,7 @@ void pp_results_standings_race_draw(void)
                     text = number;
                     font_locked(3);
                     pp_text_color_set(1);
-                    text_time(number, rom_text(0x80120334u), NAT_AT(best_lap, p));
+                    text_time(number, fmt_results_best_lap, NAT_AT(best_lap, p));
                 } else {
                     font_locked(0xB);
                     pp_text_color_set(1);

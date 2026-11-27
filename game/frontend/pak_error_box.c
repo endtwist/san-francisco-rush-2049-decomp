@@ -5,17 +5,15 @@
  * 10, 300, 180)), then for each player below nplayers saves the view's fog (view_fog_get) and hides it with view_fog_set(1000, 999, 0, 0, 0, 255,
  * view). Until prompt_box_update sets the done flag it submits the frame and polls the inputs (when on thread 7) and, unless mode is 10, 11, 12 or 13,
  * scans the notes (pp_pak_note_scan). Then it removes the blit and restores every player's view fog. flag_a and flag_b are the two bytes
- * prompt_box_update fills in (the caller's retry and abort flags). poll is the code address of the routine prompt_box_update polls: pak_is_disabled,
- * or none.
- *
- * pak_error_box(port, mode, unused_2, unused_3, retry_addr, abort_addr, poll) is the form of the callback word: retry_addr and abort_addr are the
- * addresses of the two flag bytes.
+ * prompt_box_update fills in (the caller's retry and abort flags). poll is the routine prompt_box_update polls (pak_error_poll_is_disabled), or NULL.
+ * The registry form of the callback word (addresses of the two flag bytes, the poll routine's code address) is the harness's:
+ * frontend/pak_error_box_registry.c.
  *
  * ROM: 0x800DE20C (584 bytes)
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
-#include "native/nat_thunk.h"
+#include "save/pak_note_cb.h"
 void pp_frame_submit_and_poll_inputs(void);
 void pp_pak_note_scan(u32 a0, u32 a1);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
@@ -28,23 +26,17 @@ s32 osGetThreadId(OSThread *thread);   /* native/nat_platform.c: NULL is the run
 
 #define VIEWS 4
 
-#define PAK_IS_DISABLED 0x8008A6A4u          /* the poll routine's code address in the callers' words: save/pak_is_disabled.c, the only routine any caller passes */
-
 s32 pp_pak_is_disabled(s32 port);
 
-static u32 poll_target;
-
-/* the poll callback the caller passed: the only routine passed is pak_is_disabled, called with no argument (its port argument reads as 0) */
-static s32 poll_call(void)
+/* pak_is_disabled as the box polls it: called with no argument, so its port argument reads as 0 */
+s32 pak_error_poll_is_disabled(void)
 {
-    if (poll_target != PAK_IS_DISABLED)
-        pp_fault("pak_error_box: poll routine outside the known set", poll_target);
     return pp_pak_is_disabled(0);
 }
 
-/* The message box on typed flags: *flag_a and *flag_b are the two bytes prompt_box_update fills in (the caller's retry and abort flags), `poll` the code
- * address of the routine it polls. The address form below is for the callers that hold the flags as words of the saved state. */
-void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll)
+/* The message box on typed flags: *flag_a and *flag_b are the two bytes prompt_box_update fills in (the caller's retry and abort flags), `poll` the
+ * routine it polls (NULL: none). */
+void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, PakPollFn poll)
 {
     Blit *blit;
     s32 i = 0;
@@ -62,7 +54,6 @@ void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll)
         } while (i < nplayers);
         i = 0;
     }
-    poll_target = poll;
     while (done == 0) {
         if (osGetThreadId(NULL) == 7) {     /* the game thread (boot_spine.c GAME_THREAD_ID) */
             pp_frame_submit_and_poll_inputs();
@@ -70,7 +61,7 @@ void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll)
         if (mode != 11 && mode != 12 && mode != 13 && mode != 10) {
             pp_pak_note_scan(0, 0);
         }
-        pp_prompt_box_update(port, flag_a, flag_b, &done, poll != 0 ? poll_call : NULL);
+        pp_prompt_box_update(port, flag_a, flag_b, &done, poll);
     }
     RemoveBlit(blit);
     if (nplayers > 0) {
@@ -79,15 +70,4 @@ void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll)
             i++;
         } while (i < nplayers);
     }
-}
-
-void pak_error_box(u32 port, s32 mode, u32 unused_2, u32 unused_3, u32 retry_addr, u32 abort_addr, u32 poll)
-{
-    s8 flag_a = (s8)nt_rd8(retry_addr), flag_b = (s8)nt_rd8(abort_addr);
-
-    (void)unused_2;
-    (void)unused_3;
-    pak_error_box_show((s32)port, mode, &flag_a, &flag_b, poll);
-    nt_wr8(retry_addr, (u8)flag_a);
-    nt_wr8(abort_addr, (u8)flag_b);
 }

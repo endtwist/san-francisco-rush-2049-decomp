@@ -13,17 +13,18 @@
  * ROM: 0x800A1F18 (652 bytes)
  */
 #include "native/nat_host.h"
+#include "save/pak_note_cb.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
+#include "save/pak_note_image.h"
 #include "save/pak_pfs.h"
 s32 pp_pak_err_map(s32 error);
 
-extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_error_hook.error_callback) on typed flags */
 
 s32 pak_note_flush(PakNoteHandle *h, s32 mode);
-s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off, u32 *ptr);
-void pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set);
 void pp_pak_port_dirty_refresh(s32 index);
+
+/* the bytes of the dirty run being written: a run is at most a whole note (123 pages of 256 bytes, the pak's data area) */
+static u8 run_bytes[123 * 256];
 
 static void pak_lock_take(void)
 {
@@ -43,7 +44,6 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
     s8 quit = 0;
     u32 len;
     u32 off;
-    u32 ptr;
     s32 port;
     s32 file;
 
@@ -57,18 +57,20 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
     if (NAT_AT(pk->file_on, file) == 0) {
         return 1;
     }
-    if (!pak_dirty_next(h, &len, &off, &ptr)) {
+    if (!pak_dirty_next(h, &len, &off)) {
         NAT_AT(pk->file_on, file) = 0;
         pp_pak_port_dirty_refresh(port);
         return 1;
     }
     for (;;) {
         for (;;) {
-            NatWin window;
-            u8 *bytes = nat_win_open(&window, ptr, len);       /* the dirty range of the note image */
-            s32 e = pak_file_transfer(pk, file, PFS_WRITE, (s32)off, (s32)len, bytes);
+            s32 e;
 
-            nat_win_close(&window);
+            if (len > sizeof run_bytes) {
+                pp_fault("pak_note_flush: dirty run longer than a note", len);
+            }
+            pak_note_image_get(n, off, run_bytes, len);       /* the dirty run of the note image */
+            e = pak_file_transfer(pk, file, PFS_WRITE, (s32)off, (s32)len, run_bytes);
 
             if (e == 0) {
                 break;
@@ -84,7 +86,7 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
                 }
                 nat_si_lock_give();
                 pak.error_port = (s8)port;
-                pak_error_box_show(port, (s32)pk->status, &retry, &quit, 0);
+                pak_error_box_show(port, (s32)pk->status, &retry, &quit, NULL);
                 pak.error_port = -1;
                 pak_lock_take();
                 if (retry != 0) {
@@ -97,8 +99,8 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
             }
             return 0;
         }
-        pak_dirty_mark(h, ptr, len, 0);
-        if (!pak_dirty_next(h, &len, &off, &ptr)) {
+        pak_dirty_mark(h, off, len, 0);
+        if (!pak_dirty_next(h, &len, &off)) {
             break;
         }
     }
