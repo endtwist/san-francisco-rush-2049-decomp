@@ -406,7 +406,12 @@ static void k_ptr_word(u8 *img, u32 at, const void *p)
         const u8 *d = img + (at & 0x7FFFFFu);
         if (d[0] | d[1] | d[2] | d[3]) return;           /* the page source placed it */
     }
-    if ((a = kernel_image_hook(p)) == 0xFFFFFFFFu || a == 0) return;
+    if ((a = kernel_image_hook(p)) == 0xFFFFFFFFu || a == 0) {
+        static int dbg = -1;
+        if (dbg < 0) dbg = getenv("KERNEL_IMAGE_DEBUG") != NULL;
+        if (dbg) fprintf(stderr, "kernel_image: unplaced pointer at 0x%08X: %p (heap place %d)\n", at, p, nat_heap_is_place(p));
+        return;
+    }
     kw32(img, at, a);
     k_ptr_fixed++;
 }
