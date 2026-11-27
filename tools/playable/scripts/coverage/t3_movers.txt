@@ -1,0 +1,25 @@
+# fields 9000
+# coverage session (lane w5-nocases2): 1P SINGLE RACE on TRACK 3 (D-right twice on SELECT TRACK), the race autopilot with the runner's waypoints
+# (`hunt 0 4 X Z`) over the road faces that are moving surfaces (collision flag 0x20, scene id in bits 11..15; 141_road_TRACK3.bin): the faces of
+# scenes 13 (x 1593, z -1689), 10 (947, -1616), 12 (586, -1326) and 11 (3770, 2229) lie on the road, by segments 131, 151, 162 and 283. A car whose
+# wheels stand on such a face takes its push direction from the scene (surface_push_apply -> camera_scene_dir_get).
+@include ../playthru/_to_mode1p.inc
+press 0 0080
+waitstate 80 2000
+wait 30
+press 0 0001 4 40
+press 0 0001 4 40
+press 0 0080 4 16
+waitstate 100 2000
+wait 60
+press 0 0080
+phase load
+waitstate 400000 3000
+phase race
+hunt 0 4 1593 -1689
+hunt 0 4 947 -1616
+hunt 0 4 586 -1326
+hunt 0 4 3770 2229
+wait 8000
+hunt 0 0
+quit

@@ -4491,10 +4491,11 @@ struct TrailPool 24
   free   20  ptr TrailSeg
 root trail_pool 0x80396B80 TrailPool 1 fixed
 root trail_segs 0x80396B98 TrailSeg 150 fixed
-#   DecalNode (8 bytes, pool 0x8039A5F8 over 24 nodes from 0x8039A538): the wall decal quad of a hit, its primitive handle
+#   DecalNode (8 bytes, pool 0x8039A5F8 over 24 nodes from 0x8039A538): the wall decal quad of a hit, its polygon record (+4 holds prim_alloc's result,
+#   the record's address: ovl2 0x8038F058 sw $v0, 4($s0), tested by bnez $v0; battle_frame frees it with lw $a0, 4($s0) at 0x80390860)
 struct DecalNode 8
   link 0 ptr DecalNode
-  prim 4 s32
+  prim 4 ptr PolyRecord
 struct DecalPool 24
   doubly  0  u8
   count   4  s32
@@ -5017,21 +5018,19 @@ cdoc+ AudioVoiceBlock hw.voice_count voices, made with nat_obj_new_bytes so that
 cdoc+ AudioVoiceBlock 32 voices, 0x801A7F20 with the 8 voices of a console without the Expansion Pak)
 place AudioVoiceBlock after AudioState
 struct InflateWindow 4096 | late
-  rdp_size 0 OSScSize | src=lane-model | w=
-  bytes    8 bytes[4088] | src=lane-model | w=
+  bytes    0 bytes[4096] | src=lane-model | w=
   @assert _Static_assert(sizeof(InflateWindow) == 4096, "InflateWindow size");
-  @assert _Static_assert(offsetof(InflateWindow, rdp_size) == 0, "InflateWindow.rdp_size");
-  @assert _Static_assert(offsetof(InflateWindow, bytes) == 8, "InflateWindow.bytes");
-cdoc InflateWindow . The boot decoder's input window (boot .bss 0x80084A50); afterwards the same bytes hold the
-cdoc+ InflateWindow RDP output size record of the graphics task (taskrec.rdp_size names rdp_size). The window is the 4096 bytes from &inflate_window on.
+  @assert _Static_assert(offsetof(InflateWindow, bytes) == 0, "InflateWindow.bytes");
+cdoc InflateWindow . The decoders' two 4 KB input windows (boot .bss 0x80084A50 and 0x80085A50: inflate_io_wait, static 0x80004A10, DMAs
+cdoc+ InflateWindow into 0x80084A50 when gLzssToggle is not 1, else into 0x80085A50, and returns the other); inflate_window[0] is also the boot inflate's
+cdoc+ InflateWindow window. The RSP later leaves the RDP output size in the first 8 bytes of window 0 (taskrec.rdp_size: frame_task_submit.c keeps that record).
 place InflateWindow after OSScSize
 text h before /* OSScTask: 136 bytes native, 128 bytes N64, heap allocation of 128 bytes */
 #   their asserts where the lanes put them
 text c after _Static_assert(sizeof(FixedCamRecord) == 16, "FixedCamRecord size"); ;;_Static_assert(sizeof(AudioVoiceBlock) == 32 * sizeof(AudioState), "AudioVoiceBlock size");
 text c after _Static_assert(sizeof(AudioVoiceBlock) == 32 * sizeof(AudioState), "AudioVoiceBlock size"); ;;_Static_assert(offsetof(AudioVoiceBlock, voice[1].active) == sizeof(AudioState), "AudioVoiceBlock.voice[1].active");
 text c before _Static_assert(sizeof(OSScSize) == 8, "OSScSize size"); ;;_Static_assert(sizeof(InflateWindow) == 4096, "InflateWindow size");
-text c after _Static_assert(sizeof(InflateWindow) == 4096, "InflateWindow size"); ;;_Static_assert(offsetof(InflateWindow, rdp_size) == 0, "InflateWindow.rdp_size");
-text c after _Static_assert(offsetof(InflateWindow, rdp_size) == 0, "InflateWindow.rdp_size"); ;;_Static_assert(offsetof(InflateWindow, bytes) == 8, "InflateWindow.bytes");
+text c after _Static_assert(sizeof(InflateWindow) == 4096, "InflateWindow size"); ;;_Static_assert(offsetof(InflateWindow, bytes) == 0, "InflateWindow.bytes");
 #   function-pointer members of generated blocks
 memberattr ObjectModel callback | fn=ObjectHitFn
 memberattr ObjectModel animation | fn=EffectNodeFn
@@ -5188,7 +5187,7 @@ rootattr sample_cache_buffers | ptr=u8
 rootattr sample_search_result | ptr=const:u8
 rootattr sample_frequency_addr | ptr=const:u8
 rootattr layer_found_entry | ptr=const:u8
-addroot inflate_window 0x80084A50 InflateWindow 1 | src=lane-model | w= | late=5
+addroot inflate_window 0x80084A50 InflateWindow 2 | src=lane-model | w= | late=5
 rootattr cheat_frame_scale_table | count=4
 addroot fixed_cam_records 0x801106D0 FixedCamRecord 30 | w=
 rootattr track_fixed_cam_table | ptr=FixedCamRecord | tsv_target=FixedCamRecord

@@ -248,7 +248,7 @@ root	count		0x80056200	0	1	1	1	be	u8				3
 root	sample_info		0x80056208	0	25	1	25	be	struct	SampleInfo			
 root	cmd		0x80056228	0	8	1	8	be	struct	MacroCommand			
 root	audio_stream_slots		0x80056230	0	4648	2	4648	be	struct	audio_stream_slots_t			
-root	inflate_window		0x80084A50	0	4096	1	4096	be	struct	InflateWindow		lane-model	
+root	inflate_window		0x80084A50	0	4096	2	4096	be	struct	InflateWindow		lane-model	
 root	car_snd_defs		0x8010FD80	0	64	9	64	be	struct	CarSndDef			
 root	sfx_enable		0x8010FFC0	0	5	1	5	be	struct	sfx_enable_t			
 root	sfx_ready		0x8010FFC4	0	1	8	1	be	s8				1000000
@@ -30100,7 +30100,7 @@ member	TrailPool	mem	0xC	16	4	1	4	be	ptr	TrailSeg		heap_types.spec	20
 member	TrailPool	active	0x10	24	4	1	4	be	ptr	TrailSeg		heap_types.spec	20
 member	TrailPool	free	0x14	32	4	1	4	be	ptr	TrailSeg		heap_types.spec	20
 member	DecalNode	link	0x0	0	4	1	4	be	ptr	DecalNode		heap_types.spec	20
-member	DecalNode	prim	0x4	8	4	1	4	be	s32			heap_types.spec	20
+member	DecalNode	prim	0x4	8	4	1	4	be	ptr	PolyRecord		heap_types.spec	20
 member	DecalPool	doubly	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	DecalPool	count	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	DecalPool	size	0x8	8	4	1	4	be	s32			heap_types.spec	20
@@ -31402,9 +31402,7 @@ member	AudioVoiceBlock	voice[31].env_state	0xCF4	3068	1	1	1	be	u8			L2 voice blo
 member	AudioVoiceBlock	voice[31].format	0xCF5	3069	1	1	1	be	u8			L2 voice block	20
 member	AudioVoiceBlock	voice[31].bit_index	0xCF8	3070	1	1	1	be	u8			L2 voice block	20
 member	AudioVoiceBlock	voice[31].changed	0xCF9	3071	1	1	1	be	u8			L2 voice block	20
-member	InflateWindow	rdp_size.high	0x0	0	4	1	4	be	u32			lane-model	
-member	InflateWindow	rdp_size.low	0x4	4	4	1	4	be	u32			lane-model	
-member	InflateWindow	bytes	0x8	8	1	4088	1	be	bytes			lane-model	
+member	InflateWindow	bytes	0x0	0	1	4096	1	be	bytes			lane-model	
 member	NlRoutePt8	x	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	NlRoutePt8	y	0x2	2	2	1	2	be	s16			heap_types.spec	20
 member	NlRoutePt8	z	0x4	4	2	1	2	be	s16			heap_types.spec	20

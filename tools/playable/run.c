@@ -292,6 +292,71 @@ static void sess_autopilot(int p)
     if (rev[p]) { rev[p]--; g_spad[p] = 0x0040u | ((u32)((-st) & 0xFF) << 16); }
     else g_spad[p] = 0x0080u | ((u32)(st & 0xFF) << 16);
 }
+/* `hunt P MODE [X Z]`: the battle autopilot of player P, reading the same RDRAM words as the game (game_car 0x80152818, 0x3B8 per player: x +8,
+ * z +0x10, heading row +0x68 / +0x70, pl_active +0x308, pl_weapon +0x384, 8 = none; level_objects 0x8014D280, 130 x 0x70: flags +4, bit 1 a pickup
+ * on show, pos +0x38, kind +0x50, the pickups 350..360). MODE 1: armed, steer at the nearest other active player and fire (Z, 3 fields on, 3 off);
+ * unarmed, drive to the nearest pickup on show. MODE 2: drive to (X, Z); MODE 3: reverse to (X, Z); within 12 units of it, fire. MODE 4: adds
+ * (X, Z) to the player's waypoints (16 at most) and drives them in turn: the race autopilot (`auto P -1 10`) until within 200 units of the
+ * waypoint, then straight at it; within 15 units it takes the next one, and after the last the race autopilot only. MODE 0: off. The steering is the race autopilot's (gain -1); stuck
+ * for 45 fields (moved under 4 units in 16 fields), it backs off for 50 fields, as the race autopilot does. */
+static int g_shunt[4]; static float g_shx[4], g_shz[4];
+static float g_shq[4][16][2]; static int g_shqn[4], g_shqi[4];   /* MODE 4: the waypoints, their count, the one driven to */
+static void sess_hunt(int p)
+{
+    static float px[4][16], pz[4][16]; static int ph[4], stuck[4], rev[4]; static u32 tick[4];
+    u32 rec = 0x80152818u + 0x3B8u * (u32)p;
+    float x = s_rdf(rec + 8), z = s_rdf(rec + 0x10), tx = x, tz = z, bd = 1e30f;
+    int mode = g_shunt[p], back = mode == 3, fire = 0;
+    if (mode == 4) {
+        while (g_shqi[p] < g_shqn[p]) {
+            float wx = g_shq[p][g_shqi[p]][0] - x, wz = g_shq[p][g_shqi[p]][1] - z;
+            if (wx * wx + wz * wz >= 225.0f) break;
+            g_shqi[p]++;
+        }
+        if (g_shqi[p] < g_shqn[p]) { g_shx[p] = g_shq[p][g_shqi[p]][0]; g_shz[p] = g_shq[p][g_shqi[p]][1]; }
+    }
+    if (mode == 4 && (g_shqi[p] >= g_shqn[p] || (g_shx[p] - x) * (g_shx[p] - x) + (g_shz[p] - z) * (g_shz[p] - z) > 40000.0f)) {
+        int gain = g_sauto[p], ahead = g_sahead[p];
+        g_sauto[p] = -1; g_sahead[p] = 10;
+        sess_autopilot(p);
+        g_sauto[p] = gain; g_sahead[p] = ahead;
+        return;
+    }
+    if (mode == 2 || mode == 3 || mode == 4) {
+        tx = g_shx[p]; tz = g_shz[p];
+        fire = (tx - x) * (tx - x) + (tz - z) * (tz - z) < 144.0f;
+    } else if ((s8)pp_ld_u8(rec + 0x384) != 8) {
+        for (int q = 0; q < 6; q++) {
+            u32 o = 0x80152818u + 0x3B8u * (u32)q;
+            float dx = s_rdf(o + 8) - x, dz = s_rdf(o + 0x10) - z;
+            if (q == p || pp_ld_u8(o + 0x308) == 0 || dx * dx + dz * dz >= bd) continue;
+            bd = dx * dx + dz * dz; tx = x + dx; tz = z + dz; fire = 1;
+        }
+    } else {
+        for (u32 i = 0; i < 130; i++) {
+            u32 o = 0x8014D280u + 0x70u * i;
+            s16 k = pp_ld_s16(o + 0x50);
+            float dx = s_rdf(o + 0x38) - x, dz = s_rdf(o + 0x40) - z;
+            if (k < 350 || k > 360 || !(pp_ld_u8(o + 4) & 2u) || dx * dx + dz * dz >= bd) continue;
+            bd = dx * dx + dz * dz; tx = x + dx; tz = z + dz;
+        }
+    }
+    tx -= x; tz -= z;
+    float hx = s_rdf(rec + 0x50 + 24), hz = s_rdf(rec + 0x50 + 32);
+    if (back) { hx = -hx; hz = -hz; }
+    float mx = x - px[p][ph[p]], mz = z - pz[p][ph[p]];
+    px[p][ph[p]] = x; pz[p][ph[p]] = z; ph[p] = (ph[p] + 1) & 15;
+    if (mx * mx + mz * mz < 16.0f) stuck[p]++; else stuck[p] = 0;
+    if (stuck[p] > 45 && !rev[p]) { rev[p] = 50; stuck[p] = 0; }
+    float ang = atan2f(hx * tz - hz * tx, hx * tx + hz * tz);
+    int st = (int)(ang * -90.0f);
+    if (st > 80) st = 80;
+    if (st < -80) st = -80;
+    u32 z_btn = (fire && (tick[p]++ % 6) < 3) ? 0x0020u : 0;
+    if (rev[p]) { rev[p]--; back = !back; }
+    if (back) g_spad[p] = 0x0040u | z_btn | ((u32)((-st) & 0xFF) << 16);
+    else g_spad[p] = 0x0080u | z_btn | ((u32)(st & 0xFF) << 16);
+}
 static void out(const char *fmt, ...);
 static void sess_reset(void);
 static void sess_step(u32 field)
@@ -332,6 +397,11 @@ static void sess_step(u32 field)
         }
         else if (!strcmp(cmd, "phase")) out("PHASE %s field=%u name=%s state=0x%08X\n", g_name, field, a, pp_ld_u32(0x801174B4u));
         else if (!strcmp(cmd, "auto")) { int p = atoi(a) & 3; g_sauto[p] = atoi(b); g_sahead[p] = c[0] ? atoi(c) : 10; if (!g_sauto[p]) g_spad[p] = 0; }
+        else if (!strcmp(cmd, "hunt")) {
+            int p = atoi(a) & 3; g_shunt[p] = atoi(b); g_shx[p] = strtof(c, 0); g_shz[p] = strtof(d, 0);
+            if (g_shunt[p] == 4 && g_shqn[p] < 16) { g_shq[p][g_shqn[p]][0] = g_shx[p]; g_shq[p][g_shqn[p]][1] = g_shz[p]; g_shqn[p]++; }
+            if (!g_shunt[p]) g_spad[p] = 0;
+        }
         else if (!strcmp(cmd, "quit")) { g_squit = 1; return; }
         else if (!strcmp(cmd, "reset")) { out("RESET %s field=%u state=0x%08X\n", g_name, field, pp_ld_u32(0x801174B4u)); sess_reset(); return; }
         else if (!strcmp(cmd, "pak") && g_pak_on) {
@@ -374,6 +444,7 @@ static int on_retrace(void *user, u32 field)
      * power-on wait, until ~field 22, references/input-and-controls.md), which would satisfy any `waitstate` at once */
     if (g_sess && !g_squit && boot_stats.gfx_tasks) {
         for (int p = 0; p < 4; p++) if (g_sauto[p] && (st & 0x400000u)) sess_autopilot(p);
+        for (int p = 0; p < 4; p++) if (g_shunt[p] && (st & 0x400000u)) sess_hunt(p);
         sess_step(field);
         if (g_squit) out("SESSION %s end field=%u state=0x%08X wait_timeouts=%d\n", g_name, field, st, g_wait_timeouts);
     }

@@ -195,7 +195,7 @@ u32 bsp_vi_mode_index(void)
 /* ---- the host resource endpoints ---------------------------------------------- */
 /* ROM: 0x80006814 inflate_rom (rom, dst, alloc): DEFLATE stream at cartridge address `rom` -> dst; returns the byte
  * count. Decoder globals as the ROM leaves them: the output pointer (dst at entry, dst + n at exit), the source word (rom), the
- * input window and its end (the 4 KB window inflate_window) and the toggle (1); alloc != 0: the 0x2EE0-byte work area comes
+ * input window and its end (the 4 KB window inflate_window[0]) and the toggle (1); alloc != 0: the 0x2EE0-byte work area comes
  * from the heap (heap_alloc_top of the default heap) and goes back (heap_free_locked), the same allocator calls in the same
  * order. Not reproduced (host decoder): the compressed bytes in the window and the decoder's tables in the work area (scratch
  * the game never reads back). */
@@ -207,8 +207,8 @@ static s32 inflate_rom_to(u32 rom, void *dst, u32 alloc)
 
     outptr = image != NULL ? nat_code_image_place(image, 0) : dst;
     src = rom;
-    inptr = (u8 *)&inflate_window;
-    inend = (u8 *)&inflate_window;
+    inptr = inflate_window[0].bytes;
+    inend = inflate_window[0].bytes;
     toggle = 1;
     if (alloc)
         work = pp_heap_alloc_top(NULL, INFLATE_WORK_BYTES);

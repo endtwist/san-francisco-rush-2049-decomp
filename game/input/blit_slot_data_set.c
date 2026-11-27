@@ -6,15 +6,16 @@
  *
  * ROM: 0x80094DB0 (80 bytes)
  */
-#include "native/nat_idx.h"
 #include "native/types.h"
+#include "input/blit_slot.h"
 
 void blit_slot_data_set(s32 slot, s32 state, s32 color, u16 mode)
 {
-    ui_sprites_t *s = &ui_sprites[NAT_IDX(slot, 200)];
-    input_buffer_t *b = &input_buffer[NAT_IDX(slot, 200)];
+    ui_sprites_t *s = blit_slot_sprite(slot);
+    input_buffer_t *b;
     if ((s8)s->hidden != 2) {
         s->hidden = (s8)(state != 0);
+        b = blit_slot_buffer(slot);   /* after the store: past the table the two views share the bytes (blit_slot.h) */
         if (color >= 0) {
             b->color = (u8)color;
         }

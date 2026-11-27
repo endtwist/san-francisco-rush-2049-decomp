@@ -8476,11 +8476,11 @@ struct OSScSize {
     u32 low;
 };
 
-/* InflateWindow: 4096 bytes native, 4096 bytes N64. The boot decoder's input window (boot .bss 0x80084A50); afterwards the same bytes hold the
- * RDP output size record of the graphics task (taskrec.rdp_size names rdp_size). The window is the 4096 bytes from &inflate_window on. */
+/* InflateWindow: 4096 bytes native, 4096 bytes N64. The decoders' two 4 KB input windows (boot .bss 0x80084A50 and 0x80085A50: inflate_io_wait, static 0x80004A10, DMAs
+ * into 0x80084A50 when gLzssToggle is not 1, else into 0x80085A50, and returns the other); inflate_window[0] is also the boot inflate's
+ * window. The RSP later leaves the RDP output size in the first 8 bytes of window 0 (taskrec.rdp_size: frame_task_submit.c keeps that record). */
 struct InflateWindow {
-    OSScSize rdp_size;
-    u8 bytes[4088];
+    u8 bytes[4096];
 };
 
 
@@ -8841,7 +8841,7 @@ struct TrailPool {
 /* DecalNode: 16 bytes native, 8 bytes N64 */
 struct DecalNode {
     DecalNode *link;
-    s32 prim;
+    PolyRecord *prim;
 };
 
 /* DecalPool: 40 bytes native, 24 bytes N64 */
@@ -9221,7 +9221,7 @@ extern u8 fmt_results_time[16];
 extern u8 fmt_results_drone[8];
 extern GfxCmd rsp_init_dl[7];
 extern GfxCmd rdp_init_dl[17];
-extern InflateWindow inflate_window;
+extern InflateWindow inflate_window[2];
 extern TexAnimRow tex_anim_rows[62];   /* 0x8011A368 .. 0x8011A840: the rows of the 19 lists, up to the last list's null row at 0x8011A82C */
 extern TexSequence tex_sequences[210];
 extern TexItem tex_flipbook_items_hi[40];

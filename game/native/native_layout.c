@@ -30360,8 +30360,7 @@ _Static_assert(offsetof(NameBoard_1, board[1].pos_x) == 84, "NameBoard_1.board[1
 _Static_assert(offsetof(NameBoard_1, board[1].pos_y) == 88, "NameBoard_1.board[1].pos_y");
 _Static_assert(offsetof(NameBoard_1, board[1].pos_z) == 92, "NameBoard_1.board[1].pos_z");
 _Static_assert(sizeof(InflateWindow) == 4096, "InflateWindow size");
-_Static_assert(offsetof(InflateWindow, rdp_size) == 0, "InflateWindow.rdp_size");
-_Static_assert(offsetof(InflateWindow, bytes) == 8, "InflateWindow.bytes");
+_Static_assert(offsetof(InflateWindow, bytes) == 0, "InflateWindow.bytes");
 _Static_assert(sizeof(OSScSize) == 8, "OSScSize size");
 _Static_assert(offsetof(OSScSize, high) == 0, "OSScSize.high");
 _Static_assert(offsetof(OSScSize, low) == 4, "OSScSize.low");
@@ -31294,7 +31293,7 @@ TexItem tex_flipbook_items_lo[31];
 TexItem tex_flipbook_items_hi[40];
 TexSequence tex_sequences[210];
 TexAnimRow tex_anim_rows[62];
-InflateWindow inflate_window;
+InflateWindow inflate_window[2];
 GfxCmd rdp_init_dl[17];
 GfxCmd rsp_init_dl[7];
 u8 fmt_results_drone[8];
@@ -59483,7 +59482,7 @@ const NatMember nat_members[] = {
     { 16, offsetof(TrailPool, active), 1, 4, 10, 4, 770, "active", 0 },
     { 20, offsetof(TrailPool, free), 1, 4, 10, 4, 770, "free", 0 },
     { 0, offsetof(DecalNode, link), 1, 4, 10, 4, 772, "link", 0 },
-    { 4, offsetof(DecalNode, prim), 1, 4, 4, 4, -1, "prim", 0 },
+    { 4, offsetof(DecalNode, prim), 1, 4, 10, 4, 543, "prim", 0 },
     { 0, offsetof(DecalPool, doubly), 1, 1, 1, 1, -1, "doubly", 0 },
     { 4, offsetof(DecalPool, count), 1, 4, 4, 4, -1, "count", 0 },
     { 8, offsetof(DecalPool, size), 1, 4, 4, 4, -1, "size", 0 },
@@ -60785,9 +60784,7 @@ const NatMember nat_members[] = {
     { 3317, offsetof(AudioVoiceBlock, voice[31].format), 1, 1, 1, 1, -1, "voice[31].format", 0 },
     { 3320, offsetof(AudioVoiceBlock, voice[31].bit_index), 1, 1, 1, 1, -1, "voice[31].bit_index", 0 },
     { 3321, offsetof(AudioVoiceBlock, voice[31].changed), 1, 1, 1, 1, -1, "voice[31].changed", 0 },
-    { 0, offsetof(InflateWindow, rdp_size.high), 1, 4, 5, 4, -1, "rdp_size.high", 0 },
-    { 4, offsetof(InflateWindow, rdp_size.low), 1, 4, 5, 4, -1, "rdp_size.low", 0 },
-    { 8, offsetof(InflateWindow, bytes), 4088, 1, 11, 1, -1, "bytes", 0 },
+    { 0, offsetof(InflateWindow, bytes), 4096, 1, 11, 1, -1, "bytes", 0 },
     { 0, offsetof(NlRoutePt8, x), 1, 2, 2, 2, -1, "x", 0 },
     { 2, offsetof(NlRoutePt8, y), 1, 2, 2, 2, -1, "y", 0 },
     { 4, offsetof(NlRoutePt8, z), 1, 2, 2, 2, -1, "z", 0 },
@@ -60842,7 +60839,7 @@ const NatMember nat_members[] = {
     { 32, offsetof(NlTexture, spare), 1, 4, 5, 4, -1, "spare", 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 };
-const unsigned nat_nmembers = 29538;
+const unsigned nat_nmembers = 29536;
 const NatStruct nat_structs[] = {
     { "rdram_base_t", 128, sizeof(rdram_base_t), 0, 1, 0, 4 },
     { "video_t", 8, sizeof(video_t), 1, 2, 0, 8 },
@@ -61669,14 +61666,14 @@ const NatStruct nat_structs[] = {
     { "FixedCamRecord", 16, sizeof(FixedCamRecord), 28520, 2, 0, 16 },
     { "HandleSlotArray", 1024, sizeof(HandleSlotArray), 28522, 1, 0, 1024 },
     { "AudioVoiceBlock", 3328, sizeof(AudioVoiceBlock), 28523, 960, 3328, 3322 },
-    { "InflateWindow", 4096, sizeof(InflateWindow), 29483, 3, 0, 4096 },
-    { "NlRoutePt8", 8, sizeof(NlRoutePt8), 29486, 5, 0, 8 },
-    { "NlFontGlyph", 12, sizeof(NlFontGlyph), 29491, 2, 0, 12 },
-    { "NlFontMetrics", 16, sizeof(NlFontMetrics), 29493, 1, 0, 16 },
-    { "NlModelLevel", 16, sizeof(NlModelLevel), 29494, 5, 0, 16 },
-    { "NlModel", 88, sizeof(NlModel), 29499, 25, 0, 88 },
-    { "NlPalette", 24, sizeof(NlPalette), 29524, 5, 0, 24 },
-    { "NlTexture", 36, sizeof(NlTexture), 29529, 9, 0, 36 },
+    { "InflateWindow", 4096, sizeof(InflateWindow), 29483, 1, 0, 4096 },
+    { "NlRoutePt8", 8, sizeof(NlRoutePt8), 29484, 5, 0, 8 },
+    { "NlFontGlyph", 12, sizeof(NlFontGlyph), 29489, 2, 0, 12 },
+    { "NlFontMetrics", 16, sizeof(NlFontMetrics), 29491, 1, 0, 16 },
+    { "NlModelLevel", 16, sizeof(NlModelLevel), 29492, 5, 0, 16 },
+    { "NlModel", 88, sizeof(NlModel), 29497, 25, 0, 88 },
+    { "NlPalette", 24, sizeof(NlPalette), 29522, 5, 0, 24 },
+    { "NlTexture", 36, sizeof(NlTexture), 29527, 9, 0, 36 },
 };
 const unsigned nat_nstructs = 833;
 #define PTR_ROOT(name, b) { #name, (void *)&name, 0x##b##u, 1, 4, sizeof(void *), -1, 10, 4 }   /* a pointer word that is a root of its own: name, address */
@@ -61931,7 +61928,7 @@ const NatRoot nat_roots[] = {
     { "sample_info", (void *)&sample_info, 0x80056208u, 1, 25, sizeof(SampleInfo), 62, 0, 0 },
     { "cmd", (void *)&cmd, 0x80056228u, 1, 8, sizeof(MacroCommand), 608, 0, 0 },
     { "audio_stream_slots", (void *)audio_stream_slots, 0x80056230u, 2, 4648, sizeof(audio_stream_slots_t), 63, 0, 0 },
-    { "inflate_window", (void *)&inflate_window, 0x80084A50u, 1, 4096, sizeof(InflateWindow), 825, 0, 0 },
+    { "inflate_window", (void *)inflate_window, 0x80084A50u, 2, 4096, sizeof(InflateWindow), 825, 0, 0 },
     { "car_snd_defs", (void *)car_snd_defs, 0x8010FD80u, 9, 64, sizeof(CarSndDef), 659, 0, 0 },
     { "sfx_enable", (void *)&sfx_enable, 0x8010FFC0u, 1, 5, sizeof(sfx_enable_t), 64, 0, 0 },
     { "sfx_ready", (void *)sfx_ready, 0x8010FFC4u, 8, 1, 1, -1, 0, 1 },
