@@ -336,6 +336,7 @@ static void arena_poison(Heap *h, u32 pos, u32 size)
 {
     u8 *d = nat_heap_place(h, pos);
     for (u32 i = 0; i < (size >> 2); i++) put32(d + 4 * i, HEAP_POISON_WORD);
+    nat_roots_poison(h->origin + pos, size & ~3u, HEAP_POISON_WORD);   /* the statics of the model over the bytes (an overlay's) read the poison too */
 }
 
 /* ---------------------------------------------------------------------------------------------- release */
@@ -362,6 +363,7 @@ static void release(Heap *h, u32 pos, u32 size)
 {
     for (unsigned i = 0; i < nfree_hooks; i++) free_hooks[i](h->arena + pos, size);
     records_end(h, pos, size);
+    nat_obj_free_range(h->origin + pos, size);        /* the records the import of an image made over the bytes end too */
 }
 
 void nat_heap_payload_release(const void *place, u32 size)
@@ -408,6 +410,19 @@ static void records_reload(Heap *h, u32 pos, u32 len)
         NatHeapRecord *r = &records[i];
         if (r->heap != h || r->pos >= pos + len || r->pos + r->bytes <= pos) continue;
         nat_records_read(r->sid, h->arena + r->pos, r->host, r->count, r->stride, h->origin + r->pos);
+    }
+}
+
+/* bytes a load puts at the original's addresses [at, at + n) (a data section, a cleared code section of an image the boot loads): the part a heap
+ * holds goes into its arena, and the records over it read it */
+void nat_heap_arena_fill(u32 at, const u8 *bytes, u32 n)
+{
+    for (unsigned i = 0; i < nheaps; i++) {
+        Heap *h = heaps[i];
+        u32 lo = at > h->origin ? at : h->origin, hi = at + n < h->end ? at + n : h->end;
+        if (lo >= hi) continue;
+        memcpy(h->arena + (lo - h->origin), bytes + (lo - at), hi - lo);
+        records_reload(h, lo - h->origin, hi - lo);
     }
 }
 

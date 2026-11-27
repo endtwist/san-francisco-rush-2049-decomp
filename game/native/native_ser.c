@@ -1360,7 +1360,7 @@ void *nat_obj_at(s32 sid, u32 n64)
 
 u32 nat_obj_n64(const void *p)
 {
-    if ((const u8 *)p >= g_arena + ARENA_PFX && (const u8 *)p < g_arena + g_arena_used && !((uintptr_t)p & 15u)) {
+    if (g_arena && (const u8 *)p >= g_arena + ARENA_PFX && (const u8 *)p < g_arena + g_arena_used && !((uintptr_t)p & 15u)) {
         const u32 *pfx = (const u32 *)((const u8 *)p - ARENA_PFX);
         if (pfx[0] == ARENA_MAGIC) {
             const NatObj *o = obj_find(PHYS(pfx[1]));
@@ -1491,7 +1491,8 @@ void nat_record_add(s32 sid, u32 n64, void *host, u32 count, u32 n64_stride)
         memmove(&nat_ser_obj[lo + 1], &nat_ser_obj[lo], (size_t)(pos - lo) * sizeof(NatObj));
         pos = lo;
     }
-    nat_ser_obj[pos].n64 = n64; nat_ser_obj[pos].size = size; nat_ser_obj[pos].sid = sid; nat_ser_obj[pos].host = host; nat_ser_obj[pos].bytes = 0;
+    nat_ser_obj[pos].n64 = n64; nat_ser_obj[pos].size = size; nat_ser_obj[pos].sid = sid; nat_ser_obj[pos].host = host;
+    nat_ser_obj[pos].bytes = count == 1 && n64_stride ? n64_stride : 0;     /* a single record holds the bytes given (the members past them are the next block's) */
     nat_ser_obj[pos].count = count; nat_ser_obj[pos].stride = count > 1 ? n64_stride : size; nat_ser_obj[pos].owned = 1;
     nat_ser_nobj++;
     g_nowned++;
@@ -1517,6 +1518,67 @@ void nat_records_write(s32 sid, const void *host, u32 count, u32 n64_stride, u32
     nat_ser_init_tables();
     for (u32 k = 0; k < (count ? count : 1u); k++)
         exp_struct(sid, img + (size_t)k * n64_stride, (const u8 *)host + (size_t)k * nat_structs[sid].native_size, PHYS(n64) + k * n64_stride, 1);
+}
+
+/* the original's address of the byte of a record (an object of the table) that p points at: 1, else 0 (no fault: p may be no record) */
+int nat_record_n64(const void *p, u32 *n64)
+{
+    if (!g_nhost) return 0;
+    u32 lo = 0, hi = g_nhost;
+    while (lo < hi) {
+        u32 mid = (lo + hi) / 2;
+        if ((const u8 *)g_byhost[mid].host <= (const u8 *)p) lo = mid + 1; else hi = mid;
+    }
+    if (!lo) return 0;
+    const HostEnt *e = &g_byhost[lo - 1];
+    const NatObj *o = obj_find(PHYS(e->n64));
+    if (!o || o->host != e->host) return 0;
+    const NatStruct *st = &nat_structs[o->sid];
+    size_t d = (size_t)((const u8 *)p - (const u8 *)o->host);
+    if (d >= (size_t)st->native_size * (o->count > 1 ? o->count : 1)) return 0;
+    size_t k = d / st->native_size;
+    u32 off = n64_off_in_struct(st, d - k * st->native_size);
+    if (off == ~0u) return 0;
+    *n64 = o->n64 + (u32)k * o->stride + off;
+    return 1;
+}
+
+/* every record whose bytes lie in [n64, n64 + len) (whole, inside the byte array bytes that stands for [base, base + size)) writes its members into
+ * those bytes (write) or reads them again from them (read) */
+static void records_sync(u32 n64, u32 len, u8 *bytes, u32 base, u32 size, int write)
+{
+    u32 lo = PHYS(n64), hi = lo + len, b = PHYS(base);
+    for (u32 i = 0; i < nat_ser_nobj; i++) {
+        const NatObj *o = &nat_ser_obj[i];
+        u32 olo = PHYS(o->n64), ohi = olo + o->size;
+        if (ohi <= lo || olo >= hi || olo < b || ohi > b + size) continue;
+        for (u32 k = 0; k < (o->count > 1 ? o->count : 1u); k++) {
+            u8 *img = bytes + (obj_elem_phys(o, k) - b);
+            if (write) exp_struct(o->sid, img, obj_elem_host(o, k), obj_elem_phys(o, k), 1);
+            else imp_struct(o->sid, img, obj_elem_host(o, k), obj_elem_phys(o, k), 1);
+        }
+    }
+    if (!write) pend_drain();
+}
+void nat_records_flush(u32 n64, u32 len, u8 *bytes, u32 base, u32 size) { records_sync(n64, len, bytes, base, size, 1); }
+void nat_records_reload(u32 n64, u32 len, u8 *bytes, u32 base, u32 size) { records_sync(n64, len, bytes, base, size, 0); }
+
+/* the words of the roots that lie over [n64, n64 + len) read `word` (heap_free's poison over a payload whose bytes are statics of the model) */
+void nat_roots_poison(u32 n64, u32 len, u32 word)
+{
+    u32 lo = PHYS(n64) & ~3u, hi = PHYS(n64) + len;
+    nat_ser_init_tables();
+    for (unsigned i = 0; i < nat_nroots; i++) {
+        u32 base = PHYS(nat_roots[i].n64_base), end = PHYS(nat_ser_root_end(i));
+        if (end <= lo || base >= hi) continue;
+        u32 a = (base > lo ? base : lo) & ~3u, z = end < hi ? end : hi;
+        for (; a < z; a += 4) {
+            NatHome h;
+            if (!nat_ser_find_home(a, &h) && !nat_ser_find_home(a + 3, &h)) continue;
+            if (obj_find(a)) continue;                  /* a record of the payload: it ends with the release */
+            for (u32 j = 0; j < 4; j++) nat_ser_patch_byte(a + j, (u8)(word >> (24 - 8 * j)));
+        }
+    }
 }
 
 /* the record type of the record that starts at host p (an object, a record of an array, an element of a root array of records), else -1 */

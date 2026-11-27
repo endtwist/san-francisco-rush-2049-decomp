@@ -131,6 +131,14 @@ void nat_records_write(s32 sid, const void *host, u32 count, u32 n64_stride, u32
  * address, the export writes the arena first and the roots and records over it. The import of an image makes the arena of every heap a typed
  * pointer reaches (Heap.origin / arena) and places its blocks (Block.pos / heap). */
 void nat_arena_add(u32 n64, u32 size, u8 *bytes, void *owner);
+/* the original's address of a byte of a record of the table (1), else 0 */
+int nat_record_n64(const void *p, u32 *n64);
+/* the records in [n64, n64 + len) of the arena bytes that stand for [base, base + size): their members into the bytes (flush: a move, a byte read)
+ * or out of them again (reload: a write of those bytes) */
+void nat_records_flush(u32 n64, u32 len, u8 *bytes, u32 base, u32 size);
+void nat_records_reload(u32 n64, u32 len, u8 *bytes, u32 base, u32 size);
+/* heap_free's poison word into the words of the roots that lie over [n64, n64 + len) (the statics of an overlay over a freed payload) */
+void nat_roots_poison(u32 n64, u32 len, u32 word);
 void nat_arena_remove(const u8 *bytes);
 
 /* Cells of the emulated stack. The shadow stack (physical 0x800000 ..) is not game state: frame slots become locals. A thunk
