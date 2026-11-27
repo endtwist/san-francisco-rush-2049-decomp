@@ -15,13 +15,13 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 void effect_node_free(EffectNode *node, s32 unlink);
+void effect_node_texture_anim_step(EffectNode *obj, s16 mode);   /* audio/effect_node_texture_anim_step.c */
 
 /* the strings the model name is searched for */
 static const char TEXT_BLU[] = "BLU";
 static const char TEXT_GRN[] = "GRN";
 static const char TEXT_OFF[] = "_OFF";
 static const char *const flag_palette[3] = { "REDFLAG", "GRNFLAG", "BLUFLAG" };   /* the palette of the team (i = 0, 1, 2) */
-#define CB_TEXTURE_ANIM_STEP 0x80094888u /* effect_node_texture_anim_step */
 
 const char *pp_strstr(const char *haystack, const char *needle);   /* libc/strstr.c */
 void pp_track_prop_sound_init(EffectNode *obj, s16 mode);
@@ -62,6 +62,6 @@ void pp_track_prop_sound_init(EffectNode *obj, s16 mode)
         obj->count = (s16)i;
         m->flags = (u8)(m->flags | 1);
     }
-    obj->callback = CB_TEXTURE_ANIM_STEP;
+    obj->callback = effect_node_texture_anim_step;
     obj->value = 0.0f;
 }

@@ -6,69 +6,23 @@
  * (`at`). A gap in front of the new block of 64 bytes or more stays behind as a free block; a
  * smaller gap is added to the preceding block. Space after the new block is split off as a free
  * block when at least 64 bytes remain. The size is rounded up to 32. The overlay loader uses it
- * to reserve an overlay's load area.
+ * to reserve an overlay's load area. The walk and the split are nat_heap_alloc_at (native/nat_heap.c),
+ * which places the blocks of the heap model.
  *
  * ROM: 0x800A0FDC (520 bytes)
  */
 #include "native/types.h"
 #include "native/nat_host.h"
+#include "native/nat_heap.h"
 
 void *heap_alloc_at(void *at, u32 size);
 
-Block *heap_block_new(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);   /* heap_block_alloc.c */
-Heap *pp_heap_find(const void *payload);   /* heap_find.c */
-
 void *heap_alloc_at(void *at, u32 size)
 {
-    Heap *heap;
-    Block *b;
-    u32 addr = nat_map_n64(at);
     void *result;
+
     nat_heap_lock_take();
-    heap = pp_heap_find(at);
-    size = (size + 31) & ~31u;
-    for (b = heap->first; b != NULL; b = b->next)
-        if (addr >= nat_obj_n64(b) && (b->next == NULL || addr < nat_obj_n64(b->next)))
-            break;
-    if (addr != nat_obj_n64(b) + 32) {
-        /* the new block starts at addr - 32, inside b */
-        u32 header = addr - 32;
-        u32 before = addr - nat_obj_n64(b) - 32;
-        u32 bsize = b->size;
-        Block *bnext = b->next;
-        Block *bprev = b->prev;
-        Block *n;
-        if (before < 64)
-            nat_obj_free(b);          /* the gap in front of the new header is under 64 bytes: it joins the block before b */
-        n = heap_block_new(header, bnext, NULL, bsize - before, 1, NULL, 0);
-        if (n->next != NULL)
-            n->next->prev = n;
-        else
-            heap->last = n;
-        if (before >= 64) {
-            n->prev = b;
-            b->next = n;
-            b->size = bsize - n->size - 32;
-        } else {
-            n->prev = bprev;
-            bprev->next = n;
-            bprev->size += before;
-        }
-        b = n;
-    }
-    if (b->size - size >= 64) {
-        Block *n = heap_block_new(nat_obj_n64(b) + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
-        if (n->next != NULL)
-            n->next->prev = n;
-        else
-            heap->last = n;
-        b->next = n;
-        b->size = size;
-    }
-    b->owner = NULL;
-    b->used = 1;
-    b->tag = 0;
-    result = nat_heap_block_payload(b);
+    result = nat_heap_alloc_at(at, size);
     nat_heap_lock_give();
     return result;
 }

@@ -32,7 +32,6 @@ int gcb_init(void)
     static int done;
     if (done) return 0;
     done = 1;
-    pp_rt_init();
     race_car_update_guard = car_update_guard;   /* the fault guard and the "AI off" switch around each car update */
     rdl_scenery_cull_hook = rdl_host_scenery_cull_rom;   /* 4:3 host view = the ROM call exactly */
     return 0;
@@ -56,7 +55,7 @@ int gcb_player_car(void) { return nat_bridge_player_car(); }
 /* HOST fault guard (dev safety net, not game logic: it must never fire on states the original reaches). A function that dereferences a bad
  * address calls pp_fault(); in the validation build that is a test failure, in the app it would abort the process. The guard sits at the car
  * update (the call the sim step makes per car, race_car_update_guard): on a fault the car's state is restored to its pre-call bytes (the car skips this
- * update), the shadow stack is reset, and the fault is counted and logged (first 20). */
+ * update) and the fault is counted and logged (first 20). */
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
 static long g_faults;
@@ -79,10 +78,9 @@ static void car_update_guard(s32 slot, void (*update)(s32 slot))
     if (!g_ai_enabled && nat_bridge_car_kind(i) != 2) { g_ai_skipped++; return; }
     static u8 save[NAT_BRIDGE_CAR_STATE_MAX];
     nat_bridge_car_state_save(i, save);
-    u32 sp = pp_sp;
     jmp_buf jb, *prev = pp_fault_jmp;
     if (setjmp(jb)) {
-        pp_fault_jmp = prev; pp_sp = sp;
+        pp_fault_jmp = prev;
         nat_bridge_car_state_restore(i, save);
         g_faults++;
         snprintf(g_last_fault, sizeof g_last_fault, "car %d: %s", i, pp_fault_msg);

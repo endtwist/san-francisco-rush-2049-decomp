@@ -39,11 +39,11 @@ s32 pp_dma_list_next(void)
         pi_io_message.dev_addr = request->src;
         source = nl_sample_source_from_word(&nl_sample_bank, request->src);
         if (source.kind != SRC_BANK) {
-            memset(nat_map_host(request->dst), 0, request->length);
+            memset(request->dst, 0, request->length);
         } else {
             u32 cart = nl_sample_bank.rom_base + source.offset;
 
-            if (boot_res_pi_read_n64(cart, nat_map_host(request->dst), request->length) != 0)
+            if (boot_res_pi_read_n64(cart, request->dst, request->length) != 0)
                 gc_fatal("dma_list_next: cartridge range 0x%06X..0x%06X (%u bytes) is not served", cart, cart + request->length, request->length);
         }
         osSendMesg(nat_queue(NAT_Q_DMA), &pi_io_message, OS_MESG_NOBLOCK);

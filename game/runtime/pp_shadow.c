@@ -1,10 +1,20 @@
 /*
- * pp_shadow — the N64 view of RDRAM and the shadow stacks for test and tool infrastructure (pp_shadow.h): the accessors' slow path and the
- * address-range clear of the shims. Linked into libgamecore_registry.a, not into the production library.
+ * pp_shadow — the shadow stacks of the harness and their N64 view, for test and tool infrastructure (pp_shadow.h): the stacks, the accessors'
+ * slow path and the address-range clear of the shims. Linked into libgamecore_registry.a, not into the production library.
  *
  * ROM: none (C helper)
  */
 #include "pp_shadow.h"
+
+static u8 shadow_stacks[PP_SCRATCH_SIZE];
+u8 *pp_scratch = shadow_stacks;
+u8 *pp_sp;
+u8 *pp_frame_top, *pp_frame_rom_sp;
+
+void pp_rt_init(void)
+{
+    if (!pp_sp) pp_sp = PP_STACK_TOP;
+}
 
 u8 *pp_p_slow(u32 a, u32 n)
 {

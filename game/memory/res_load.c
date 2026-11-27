@@ -33,29 +33,27 @@ void pp_res_load(s32 index)
     u32 type = slot->type;
     s32 method = NAT_AT(res_type_load_method, type);
     (void)NAT_AT(res_rom_addr, type);                  /* the bound check of the source table the ROM indexes here */
-    u32 destination = slot->sub != 0 ? nat_word_get(slot->p0C) : slot->p0C;
+    void *block = slot->sub != 0 ? ((HandleSlot *)slot->data)->payload : slot->data;   /* the block (through the handle when the slot has a sub-type) */
     {
         nat_res_typed_drop((int)index);                                                  /* the slot loads new bytes: its loader objects go, and those of any resource that stood on the block */
-        nat_res_typed_forget(destination, nat_heap_block_size(nat_map_host(destination)));
+        nat_res_typed_forget(block, nat_heap_block_size(block));
     }
     {
-        void *block = nat_map_host(destination);
-
         if (method == 0) {
             (void)nat_res_fill((int)type, method, (unsigned char *)block, nat_heap_block_size(block));
         } else {
             if (type >= 6 && type <= 8 && (nat_is_attached() || nat_res_offline_sink != NULL))
-                nat_exclude_roots(destination, (u32)nat_res_decoded_size((int)type, method));   /* the MusyX banks: byte data of the sound code; the recorded session's members over their words leave the model */
+                nat_exclude_roots(block, (u32)nat_res_decoded_size((int)type, method));   /* the MusyX banks: byte data of the sound code; the recorded session's members over their words leave the model */
             if (method == 1)
                 (void)bsp_lzss((u32)res_rom_addr[type], block);
             else
                 (void)bsp_inflate((u32)res_rom_addr[type], block, 1);
         }
         if (nat_res_is_bytes((int)type))
-            (void)nat_res_bytes_attach((int)index, (int)type, method, destination, nat_heap_block_size(block));   /* the MusyX data: the decoded file is the block's bytes */
+            (void)nat_res_bytes_attach((int)index, (int)type, method, block, nat_heap_block_size(block));   /* the MusyX data: the decoded file is the block's bytes */
     }
     if (type >= 38 && type < 54)
-        nat_font_forget(destination, nat_heap_block_size(nat_map_host(destination)));     /* a font block holds new bytes: its metrics objects are made again */
+        nat_font_forget(block, nat_heap_block_size(block));     /* a font block holds new bytes: its metrics objects are made again */
     slot->f0 = 1;
     pp_res_slot_fixup(index, 1);
 }

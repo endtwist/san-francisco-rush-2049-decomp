@@ -22,12 +22,13 @@
  * players[i].profile -> ProfileSlot (note), handed to the callee as the typed record (NULL when the player has none). */
 #include "modes/modes.h"
 #include "native/nat_host.h"
+#include "native/nat_heap.h"
 #include "native/nat_font.h"
 #include "boot/boot_vi.h"
 void pp_pak_note_image_release(PakImageObj *obj);
 s32 bsp_inflate(u32 rom, void *dst, u32 alloc);   /* boot/boot_spine.c */
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c: the resource request, the slot index */
-void pp_shim_bzero(u32 p, s32 n);   /* runtime/pp_rt.c: bzero by address */
+#define OVERLAY_REGION_BYTES 0x30F80u   /* the overlay region's length: both images load into it */
 void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7);   /* boot/boot_gfx.c: the voice manager (sound lists, command thread, source pools) */
 void pp_res_models_mirror_apply(s32 index);
 void race_load_slots_reset(void);
@@ -60,41 +61,30 @@ void pp_pak_file_active_set(PakNoteHandle *handle, s32 active);
 void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
 void pp_pak_note_scan(u32 a0, u32 a1);
 
-#define OVERLAY_BASE 0x8038A400u    /* origin: the overlay region of the game's memory: loaded and released as one heap block */
-#define OVERLAY_END 0x803BB380u     /* origin: the end of the overlay region */
-#define OVERLAY_BYTES (OVERLAY_END - OVERLAY_BASE)
-/* the bss of each overlay image, cleared after it is inflated */
-#define OVERLAY_A_BSS 0x803B9A50u   /* origin: the front end overlay's bss */
-#define OVERLAY_A_BSS_END 0x803BAE20u   /* origin: the end of that bss */
-#define OVERLAY_B_BSS 0x80394F70u   /* origin: the battle overlay's bss */
-#define OVERLAY_B_BSS_END 0x8039B440u   /* origin: the end of that bss */
+/* the overlay region (overlay_region: loaded and released as one heap block); the bss of each overlay image is cleared after it is inflated:
+ * (origin:) front end [0x803B9A50, 0x803BAE20) overlay_a_bss_clear, battle [0x80394F70, 0x8039B440) overlay_b_bss_clear */
 
 /* the overlay region as the heap block it is claimed as */
-static void *overlay_region(void)
-{
-    return nat_map_host(OVERLAY_BASE);
-}
-
 /* ROM: 0x800A11E4 game_load_overlay (private copy): once per overlay, claims the overlay region in the heap, locks the block, inflates the image from
- * `rom`, clears [clear_start, clear_end) and sets the flag. */
-static void load_overlay(u32 clear_start, u32 clear_end, s8 *loaded, u32 rom)
+ * `rom`, clears the image's bss (bss_clear) and sets the flag. */
+static void load_overlay(void (*bss_clear)(void), s8 *loaded, u32 rom)
 {
     void *region = overlay_region();
     void *reserved;
 
     if (*loaded != 0)
         return;
-    reserved = heap_alloc_at(region, (s32)OVERLAY_BYTES);
+    reserved = heap_alloc_at(region, (s32)OVERLAY_REGION_BYTES);
     heap_block_use_count_adjust(reserved, 0);
     bsp_inflate(rom, region, 1);
-    pp_shim_bzero(clear_start, (s32)(clear_end - clear_start));
+    bss_clear();
     *loaded = 1;
 }
 
 /* ROM: 0x800A1244 overlay_b_load (private copy): the ROM pointer of overlay B is the word at the second slot of the VI offset table */
 static void pp_overlay_b_load(void)
 {
-    load_overlay(OVERLAY_B_BSS, OVERLAY_B_BSS_END, &pp_ovl_flag_b, gViewportOffsetXExtra[5].word1);
+    load_overlay(overlay_b_bss_clear, &pp_ovl_flag_b, gViewportOffsetXExtra[5].word1);
 }
 
 static void overlay_release(void)
@@ -113,7 +103,7 @@ static void pp_display_enable(s32 on)
                 overlay_release();
                 pp_ovl_flag_b = 0;
             }
-            load_overlay(OVERLAY_A_BSS, OVERLAY_A_BSS_END, &pp_ovl_flag_a, gViewportOffsetXExtra[5].word0);
+            load_overlay(overlay_a_bss_clear, &pp_ovl_flag_a, gViewportOffsetXExtra[5].word0);
             display.enabled = 1;
         }
     } else if (display.enabled) {
