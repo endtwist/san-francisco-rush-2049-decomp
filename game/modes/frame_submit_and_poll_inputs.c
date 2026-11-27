@@ -10,8 +10,9 @@
  *
  * ROM: 0x800C9AE0 (256 bytes)
  * Native: the flags are gGameStateFlag, game_update_active.flag and frame_begun.flag; gfxp is the display list cursor gfxp, whose word the
- * original copies into the pointer frame_dl_start. The queues are platform handles (nat_queues.h); the request is a NatFrameMsg local that
- * lives until the reply arrives (the display thread reads it while this thread waits), the reply message is not used.
+ * original copies into the pointer frame_dl_start. The queues are platform handles (nat_queues.h); the request is the display request record
+ * nat_frame_request (the original's lies in this function's frame, sp - 0x28 at entry: the display thread reads its type while this thread waits),
+ * the reply message is not used.
  */
 #include "native/nat_queues.h"
 #include "boot/boot_vi.h"
@@ -23,12 +24,12 @@ void frame_callbacks_run(void);
 
 void pp_frame_submit_and_poll_inputs(void)
 {
-    NatFrameMsg message;
+    NatFrameMsg *message = nat_frame_request();
     OSMesg reply = NULL;
 
     gGameStateFlag = 1;
-    message.type = NAT_FRAME_MSG_REQUEST;
-    osSendMesg(nat_queue(NAT_Q_FRAME_REQUEST), &message, OS_MESG_BLOCK);     /* the display thread reads the record while this thread waits for the reply: it lives until then */
+    message->type = NAT_FRAME_MSG_REQUEST;
+    osSendMesg(nat_queue(NAT_Q_FRAME_REQUEST), message, OS_MESG_BLOCK);
     game_update_active.flag = 0;
     (void)osRecvMesg(nat_queue(NAT_Q_FRAME_REPLY), &reply, OS_MESG_NOBLOCK);
     osRecvMesg(nat_queue(NAT_Q_FRAME_REPLY), &reply, OS_MESG_BLOCK);

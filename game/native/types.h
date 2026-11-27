@@ -842,6 +842,7 @@ typedef struct gfx_stunt_map_misc_t gfx_stunt_map_misc_t;
 typedef struct scene_misc_state_t scene_misc_state_t;
 typedef struct FixedCamRecord FixedCamRecord;
 typedef struct HandleSlotArray HandleSlotArray;
+typedef struct AudioVoiceBlock AudioVoiceBlock;
 
 /* function-pointer types of members (heap_types.spec fntype): the N64 word of such a member is the ROM address of the function, which only the serializer reads (nat_callbacks.c) */
 typedef s32 (*BlitFn)(Blit *blit);
@@ -1687,6 +1688,7 @@ enum {
     NAT_SID_scene_misc_state_t = 825,
     NAT_SID_FixedCamRecord = 826,
     NAT_SID_HandleSlotArray = 827,
+    NAT_SID_AudioVoiceBlock = 828,
 };
 
 /* rdram_base_t: 4 bytes native, 128 bytes N64 */
@@ -6448,6 +6450,13 @@ struct AudioState {
     u8 changed;
 };
 
+/* AudioVoiceBlock: 32 voices (the AudioState records the MusyX hardware layer allocates, 104 bytes apart): the heap block hw_voices_alloc takes for
+ * hw.voice_count voices, made with nat_obj_new_bytes so that only voice[0 .. count) are the record's (the block lands where the heap puts it: 0x801A8540 with
+ * 32 voices, 0x801A7F20 with the 8 voices of a console without the Expansion Pak) */
+struct AudioVoiceBlock {
+    AudioState voice[32];
+};
+
 /* SampleRecord: 28 bytes native, 28 bytes N64 */
 struct SampleRecord {
     u16 identifier;
@@ -10652,9 +10661,6 @@ extern s8 cheat_suicide_mode;
 extern s32 scene_ortho_state;
 extern s8 split_layout;
 extern u8 lang_data[12896];
-extern AudioState audio_voices[32];
-extern CodebookNode audio_buffer_nodes[96];
-extern SampleCacheLine audio_cache_nodes[256];
 extern overlay_magic_0_t overlay_magic_0[9688];
 extern u32 view_mask[4];
 extern BlitDescriptor stunt_hud_blits[17];

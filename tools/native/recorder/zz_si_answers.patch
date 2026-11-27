@@ -1,0 +1,65 @@
+--- a/game/runtime/pp_registry.c	2026-11-26 14:57:31
++++ b/game/runtime/pp_registry.c	2026-11-26 14:57:31
+@@ -442,6 +442,7 @@
+     u8 *fbm; CRTouch *ft; u32 nft, fcap;   /* the words other threads touched while this frame's thread waited, with their value at the first touch */
+     u32 *ev; u32 nev, evlen, evcap; /* the switch events: nev records of { child, ordinal, address, n, n x { phys, value } } in evlen words */
+     u32 sw_addr;                    /* the switch point the frame's thread waits in */
++    u32 child_si;                   /* PIF reads (the SI DMA's OS_READ) inside the open direct child (a target frame): the ordinals of its SI answer events */
+ } CRFrame;
+ int pp_cr_active;
+ typedef struct { pthread_t th; CRFrame f[CR_MAXF]; int nf, depth, os_depth; } CRThread;
+@@ -579,8 +580,8 @@
+     if (!f->bm) f->bm = calloc(CR_NW / 8 + 1, 1);
+     f->addr = addr; f->p = p; f->nargs = nargs; f->target = sel; f->child = parent_target; f->tainted = 0; f->depth = cr_depth;
+     f->retk = p ? p->ret : 'i'; f->entry_sp = pp_sp; f->th = pthread_self(); f->nt = 0; f->nk = 0;
+-    f->child_os = 0; f->nft = 0; f->nev = 0; f->evlen = 0;
+-    if (parent_target) cr_f[cr_nf - 1].child_os = 0;
++    f->child_os = 0; f->nft = 0; f->nev = 0; f->evlen = 0; f->child_si = 0;
++    if (parent_target) { cr_f[cr_nf - 1].child_os = 0; cr_f[cr_nf - 1].child_si = 0; }
+     memcpy(f->args, args, sizeof(PPArg) * (size_t)(nargs < PP_MAXARGS ? nargs : PP_MAXARGS));
+     cr_nf++; cr_nopen++; pp_cr_active = 1;
+     cr_depth++;
+@@ -631,6 +632,25 @@
+         }
+         f->nft = 0;
+         if (n) { f->ev[at + 3] = n; f->nev++; } else f->evlen = at;
++    }
++}
++/* A read of PIF RAM (boot_os.c t_si_dma, OS_READ): the PIF ran the joybus commands (the controllers, the Controller Pak's memory, which no word of the image
++ * holds) and the block it answers with comes back. For each open target frame of the calling thread the answer is an SI answer event: { child, the ordinal
++ * of the read inside that child, CR_SI_READ, 16, 16 x { CR_SI_WORD | byte offset, the block's word } }. The replay hands the native PIF read the same block
++ * (tools/native/harness/state_native.c). */
++#define CR_SI_READ 0xFFFFFFE0u
++#define CR_SI_WORD 0x1E000000u
++void pp_cr_si_answer(const u8 *block)
++{
++    if (!cr_on) return;
++    CRThread *me = cr_me();
++    for (int k = 0; k < me->nf; k++) {
++        CRFrame *f = &me->f[k];
++        if (!f->target || f->tainted) continue;
++        f->child_si++;
++        cr_ev_put(f, f->nk); cr_ev_put(f, f->child_si); cr_ev_put(f, CR_SI_READ); cr_ev_put(f, 16);
++        for (u32 i = 0; i < 64; i += 4) { cr_ev_put(f, CR_SI_WORD | i); cr_ev_put(f, (u32)block[i] << 24 | (u32)block[i + 1] << 16 | (u32)block[i + 2] << 8 | block[i + 3]); }
++        f->nev++;
+     }
+ }
+ /* the kernel's own send, receive and start (boot_os.c k_send / k_recv / k_start_thread) are switch points also where a shim calls them directly, not through
+--- a/game/boot/boot_os.c	2026-11-26 14:57:31
++++ b/game/boot/boot_os.c	2026-11-26 14:57:31
+@@ -673,6 +673,7 @@
+     memcpy(ram64, g_pif, 64);
+ }
+ 
++void pp_cr_si_answer(const u8 *block) __attribute__((weak));     /* the call recorder (pp_registry.c): the PIF's answer of a read */
+ static PPRet t_si_dma(const PPArg *a)
+ {
+     RET0;
+@@ -681,6 +682,7 @@
+         for (int i = 0; i < 64; i++) g_pif[i] = pp_ld_u8(buf + (u32)i);
+     } else {
+         pif_run();
++        if (pp_cr_si_answer) pp_cr_si_answer(g_pif);
+         for (int i = 0; i < 64; i++) pp_st_u8(buf + (u32)i, g_pif[i]);
+         boot_stats.si_reads++;
+     }

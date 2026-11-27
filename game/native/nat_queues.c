@@ -32,6 +32,12 @@ static QueueSlots queues[NAT_Q_COUNT] = {
 };
 
 static OSThread threads[NAT_T_COUNT];
+static NatFrameMsg frame_request;
+
+NatFrameMsg *nat_frame_request(void)
+{
+    return &frame_request;
+}
 
 OSMesgQueue *nat_queue(NatQueueId id)
 {

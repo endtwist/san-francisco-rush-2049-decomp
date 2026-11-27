@@ -5,7 +5,7 @@
  * type and the screen size. It allocates the three 140832-byte buffers (one from the bottom of the heap, two from the top) and aligns them to
  * 64 bytes, fills the two task records in taskrec (command lists, kind 2, the buffers) and the display-list pointers (gfx_frame, gfxp), resets the
  * scene, the HUD object pool and the particle velocities, starts the voice manager (the graphics start-up), frees two held blocks outside the
- * expansion-memory case, spawns the effects, resets the player state, sets the option defaults, starts the VI tick and creates the font mutex
+ * expansion-memory case (the sound pools' list words keep naming their records: snd_pools.h), spawns the effects, resets the player state, sets the option defaults, starts the VI tick and creates the font mutex
  * once (font_lock_made).
  *
  * Native: the buffers and display-list blocks are RSP / hardware addresses (the heap hands out N64 addresses, the task records carry them as
@@ -17,6 +17,7 @@
 #include "native/nat_host.h"
 #include "native/nat_bits.h"
 #include "native/nat_gfx3d.h"
+#include "audio/snd_pools.h"
 u32 pp_heap_alloc(Heap *heap, u32 size);
 u32 pp_heap_alloc_top(Heap *heap, u32 size);
 void pp_scene_reset(void);
@@ -57,6 +58,7 @@ static void frame_blocks_place(void)
 }
 #define FRAME_MTX_OFFSET 1728u
 #define FRAME_DL_OFFSET 40128u     /* the frame's display list starts this far into the block */
+_Static_assert(FRAME_DL_OFFSET == GFX3D_CMD_OFFSET && FRAME_MTX_OFFSET == GFX3D_MTX_OFFSET, "the frame block's command and matrix areas");
 #define TASK_KIND_VIEW 2
 #define DEFAULT_FOV 90.0f
 
@@ -114,9 +116,9 @@ void pp_game_late_init(void)
     taskrec[0].reply_kind = TASK_KIND_VIEW;                  /* the kind of the message a finished frame task posts */
     taskrec[1].reply_kind = TASK_KIND_VIEW;
     taskrec[0].next_framebuffer = scene_misc_state.frame_buffer_0;
-    gfx_frame.block = nat_map_host(FRAME_LIST_A);
+    gfx_frame.block = frame_dl[0].head;                       /* the frame block at FRAME_LIST_A (frame_blocks_place) */
     gfx_frame.mtx_cursor = FRAME_LIST_A + FRAME_MTX_OFFSET;
-    gfxp = nat_map_host(FRAME_LIST_A + FRAME_DL_OFFSET);
+    gfxp = frame_dl[0].cmds;                                  /* its display list, FRAME_DL_OFFSET into the block */
     frame_dl_start = gfxp;
     pp_scene_reset();
     hud_obj_pool_init();
@@ -124,6 +126,9 @@ void pp_game_late_init(void)
     voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
     if (!expansion_pak)
         {
+            SndPoolWords pool_words;
+
+            snd_pool_words_save(&pool_words);
             if (snd_buffers.listener != NULL)
                 {
                     sound_buffer_release(snd_buffers.listener);
@@ -134,6 +139,7 @@ void pp_game_late_init(void)
                     sound_buffer_release(snd_buffers.voice_manager);
                     snd_buffers.voice_manager = NULL;
                 }
+            snd_pool_words_restore(&pool_words);   /* the lists keep naming the freed records (snd_pools.h) */
         }
     pp_input_and_ctrl_configs_reset();
     pp_player_state_set(-1, 0);

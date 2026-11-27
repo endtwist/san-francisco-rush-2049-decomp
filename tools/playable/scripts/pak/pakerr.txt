@@ -1,7 +1,9 @@
 # fields 5000
-# pak session (lane W): a Controller Pak error box (frontend/pak_error_box.c, the error callback of pak_poll). The player note is created as in create.txt;
-# the pak is pulled out of controller 1 right after the name is confirmed, while the note is written, so the write fails and the game shows its pak
-# message box; A, then B and START are pressed to answer it, the pak goes back in, and the session runs on.
+# pak session (lane W, lane L2): a Controller Pak error box (frontend/pak_error_box.c, the error callback of pak_poll). On the PLAYERS / CONTROLLER PAK
+# screen the memory pak of controller 1 is swapped for an unformatted one ("pak 0 blank": every byte 0, no ID); pak_poll finds a pak that is neither
+# a memory pak nor a Rumble Pak and shows the pak message box (pak_error_dialog, mode 10). A, then B and START are pressed to answer it, the
+# formatted pak goes back in, and the session runs on. (A pak pulled while a note is written is no way to it here: the note is created and written
+# inside one field.)
 #env M64COV_PADS=1:mem,0:none,0:none,0:none
 @include ../../../coverage/sessions/_to_mainmenu.inc
 press 0 0080
@@ -10,18 +12,8 @@ wait 60
 phase pak_manager
 press 0 0004 4 30
 press 0 0080 4 120
-phase create_player
-press 0 0004 4 30
-press 0 0080 4 150
-press 0 0080 4 150
-press 0 0080 4 30
-press 0 0001 4 20
-press 0 0080 4 30
-press 0 0001 4 20
-press 0 0080 4 30
-press 0 0010 4 2
-phase pull_pak
-pak 0 none
+phase blank_pak
+pak 0 blank
 wait 120
 phase answer_box
 press 0 0080 4 120

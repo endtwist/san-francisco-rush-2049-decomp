@@ -185,7 +185,8 @@ root midi_ctrl_channels 0x80050D00 MidiChannelControls 160
 array midi_last_note 0x80050C60 u8 160
 #   volume gain curve of hw_volume_calc: 129 floats (0x8002CA40 .. 0x8002CC44) read from the game's data
 array hw_gain_curve 0x8002CA40 f32 129
-#   audio voices: the voice block of hw_voices_alloc (32 voices of 104 bytes, 3328 bytes, allocated at 0x801A8540 in every session).
+#   audio voices: the voice block of hw_voices_alloc (32 voices of 104 bytes, 3328 bytes, at 0x801A8540 with the Expansion Pak): a heap block of 3328
+#   bytes is an AudioVoiceBlock (nat_heap_types), the record hw_voices_alloc makes there.
 #   Members are those of the heap record heap_8010FC80_3328 (same names) plus the bytes hwBreak, hwSetVolume, hw_voice_reset and
 #   hw_voices_alloc touch (decomp record AudioState: last_gain, gain_right .. gain_aux, bit_index, changed).
 struct AudioState 104
@@ -219,12 +220,12 @@ struct AudioState 104
   format        93  u8
   bit_index     96  u8
   changed       97  u8
-root audio_voices 0x801A8540 AudioState 32
-#   node pools of hw_codebook_cache_init (96 nodes of 20 bytes at 0x801ADB00) and hw_sample_cache_init (256 nodes of 24 bytes at
-#   0x802142E0): the heap records of the nodes (heap_8010FC80_1920, heap_8010FC80_6144) as arrays; the previous link of a codebook node is a pointer
-root audio_buffer_nodes 0x801ADB00 heap_8010FC80_1920 96 20
+#   the voice records: AudioVoiceBlock (AudioState voice[32], types.h), made by hw_voices_alloc at the block it allocates for hw.voice_count voices
+#   (nat_obj_new_bytes), wherever the heap puts it: no root (0x801A8540 with 32 voices, 0x801A7F20 with 8)
+#   node pools of hw_codebook_cache_init (count nodes of 20 bytes: 96 at 0x801ADB00 with 32 voices) and hw_sample_cache_init (count nodes of 24 bytes:
+#   256 at 0x802142E0): the records of the nodes (heap_8010FC80_1920, heap_8010FC80_6144), made one per node at the block wherever it lands (the voice
+#   count moves the blocks), no roots; the previous link of a codebook node is a pointer
 ptrfield heap_8010FC80_1920 4 heap_8010FC80_1920
-root audio_cache_nodes 0x802142E0 heap_8010FC80_6144 256 24
 #   sample directory: the 28-byte records of the loaded sdir (0x801A5380, 195 records and the terminator whose identifier is 0xFFFF), decomp
 #   records SampleRecord and SamplePayload (the payload starts at +12)
 struct SampleRecord 28
