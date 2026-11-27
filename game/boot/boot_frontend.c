@@ -31,7 +31,6 @@
 #include "native/types.h"
 #include "native/nat_str.h"
 #include "native/nat_bounds.h"
-#include "native/nat_dispatch.h"
 #include "render/rdl_text.h"
 #include "boot.h"
 
@@ -40,7 +39,8 @@ void fe_menu_update(void);
 s32 fe_menu_row_enabled(s32 row);
 s32 fe_menu_sequence(void);
 
-void pp_pak_system_init(s32 mode);
+void pp_pak_system_init(PakErrorFn error_callback);
+void pak_error_box_show(s32 port, s32 mode, s8 *retry, s8 *abort, PakPollFn poll);   /* frontend/pak_error_box.c: the pak error box */
 void pp_pak_poll(s32 unused, s32 quiet);
 s32 pp_pak_bytes_to_pages(s32 arg0);
 s8 pp_pak_enabled_get(s32 port);
@@ -80,9 +80,6 @@ void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 s16 pp_text_line_height(void);
 
-/* the ROM address of the pak error callback the start-up screen installs (the dispatch table of native/nat_dispatch.h) */
-static const u32 pak_error_roms[] = { 0, NAT_PAK_ERROR_TARGETS(NAT_DISPATCH_ROMS) };
-
 #define MENU_ROW_COUNT 10
 #define MENU_RECORDS 18
 
@@ -108,7 +105,7 @@ void fe_startup_screen(void)
         held |= (p1_cur_words[1] & 1) != 0;
         held |= (p1_cur_words[2] & 1) != 0;
         held |= (p1_cur_words[3] & 1) != 0;
-        pp_pak_system_init((s32)pak_error_roms[NAT_PE_PAK_ERROR_BOX]);
+        pp_pak_system_init(pak_error_box_show);
         pp_pak_poll(1, 0);
         if (pak_system_started == 0) pak_system_started = 1;
         h = (s8)held;
