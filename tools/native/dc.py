@@ -907,7 +907,8 @@ class Build:
             objs.append(self.obj(ser))
         objs.append(self.obj(os.path.join(self.tree, 'runtime/pp_registry.c'), ['-Dpp_unported_call=dc_unported_call'], '.dc'))
         objs.append(self.obj(os.path.join(self.tree, 'core/core.c')))
-        objs.append(self.obj(os.path.join(self.tree, 'core/test/rdram_mirror.c')))
+        if os.path.exists(os.path.join(self.tree, 'core/test/rdram_mirror.c')):    # the reference tree's core.c still holds the mirror itself
+            objs.append(self.obj(os.path.join(self.tree, 'core/test/rdram_mirror.c')))
         statics = [os.path.realpath(static_unit(t.static_inc)) for t in self.targets if t.static_inc]
         objs.append(self.obj(self.glue(self.targets), sum((['-I', os.path.dirname(x)] for x in statics), []) +
                              sum((['-I', os.path.dirname(t.src)] for t in self.targets if t.thunk and not t.info), [])))
