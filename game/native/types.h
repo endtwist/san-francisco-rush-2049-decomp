@@ -8815,10 +8815,10 @@ struct ParticlePool {
     Particle *free;
 };
 
-/* TrailSeg: 32 bytes native, 28 bytes N64 */
+/* TrailSeg: 40 bytes native, 28 bytes N64 */
 struct TrailSeg {
     TrailSeg *link;
-    s32 prim;
+    PolyRecord *prim;
     f32 life;
     f32 fade;
     u32 color;

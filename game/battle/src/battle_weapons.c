@@ -480,6 +480,20 @@ void battle_status_fx(CarData *pl, Car *car, s32 car_index)
     scene_node_color_set((s16)bubble->handle, &col);
 }
 
+/* a trail segment's polygon record: the record of the pool prim_alloc names by its index (-1: none, NULL), and back (the original keeps the record's
+ * address in the segment, +0x8, and tests it against 0) */
+static PolyRecord *trail_record(s32 index)
+{
+    return index >= 0 ? &NAT_AT(poly_records, index) : NULL;
+}
+
+static s32 trail_record_index(const PolyRecord *rec)
+{
+    if (rec == NULL)
+        pp_fault("trail segment without a polygon record", 0);
+    return (s32)(rec - poly_records);
+}
+
 /* Smoke-trail pass (the end of the frame update):
  *  1. trail segments: life counts down; when the owning particle is flagged 0x1000 the life clamps to 0.2; below 0.2 the segment fades: every 1/30 s (or every
  *     frame if the particle has flag 8) its alpha drops by 0x17, and it is freed when the alpha is below 0x17;
@@ -518,13 +532,13 @@ void battle_smoke_trails(void)
                         dead = 1;
                     } else {
                         seg->color = (seg->color & 0xFFFFFF00u) | (alpha - 0x17);
-                        poly_record_set(seg->prim, 0, NULL, 0, &seg->color, 0, 0);
+                        poly_record_set(trail_record_index(seg->prim), 0, NULL, 0, &seg->color, 0, 0);
                     }
                 }
             }
         }
         if (dead) {
-            poly_record_free(seg->prim);
+            poly_record_free(trail_record_index(seg->prim));
             nat_pool_node_remove(NAT_POOL(trail_pool), seg);
         }
         seg = next;
@@ -586,7 +600,7 @@ void battle_smoke_trails(void)
             f32 q[12];
             f32 size;
             s32 row;
-            s32 h;
+            PolyRecord *h;
 
             if (s == NULL) {
                 p = next;
@@ -623,9 +637,9 @@ void battle_smoke_trails(void)
             q[3] = p->quad_b[0]; q[4] = p->quad_b[1]; q[5] = p->quad_b[2];
             q[6] = p->pos[0]; q[7] = p->pos[1] + size; q[8] = p->pos[2];
             q[9] = p->pos[0]; q[10] = p->pos[1] - size; q[11] = p->pos[2];
-            h = prim_alloc(4, (const Vec3 *)q, 0, &s->color, 0x120F, 0);
+            h = trail_record(prim_alloc(4, (const Vec3 *)q, 0, &s->color, 0x120F, 0));
             s->prim = h;
-            if (h != 0) {
+            if (h != NULL) {
                 p->quad_b[0] = q[6];
                 p->quad_b[1] = q[7];
                 p->quad_b[2] = q[8];
