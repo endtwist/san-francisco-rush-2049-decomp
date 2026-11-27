@@ -10,7 +10,7 @@
 #ifndef DL_VIEW_H
 #define DL_VIEW_H
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/nat_gbi.h"
 #include "native/loaders/nl_objs.h"
 #include "dl_bytes.h"
 #include "thunk_words.h"
@@ -28,7 +28,7 @@ static inline u8 *dl_view_open_n64(DlView *v, u32 at)
 /* the display list of a model level: the list, or the list the verbatim word of an unused level names; NULL (nothing opened): none */
 static inline u8 *dl_view_open_level(DlView *v, const NlModelLevel *level)
 {
-    u32 at = level->dl != NULL ? nat_map_n64(level->dl) : level->raw_dl;
+    u32 at = level->dl != NULL ? gfx_address_of(level->dl) : level->raw_dl;
 
     return at != 0 ? dl_view_open_n64(v, at) : NULL;
 }

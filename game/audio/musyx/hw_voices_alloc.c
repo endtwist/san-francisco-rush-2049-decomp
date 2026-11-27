@@ -17,6 +17,7 @@
 #include "native/nat.h"
 #include "native/nat_table.h"
 #include "musyx_native.h"
+#include "native/nat_table.h"
 #include "musyx.h"
 
 

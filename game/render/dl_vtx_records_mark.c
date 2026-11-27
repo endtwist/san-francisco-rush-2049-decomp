@@ -34,7 +34,7 @@ void dl_vtx_records_mark(u8 *vtx, s32 flag)
 }
 
 /* dl_vtx_records_mark on the vertex block at N64 address `vtx` (the segment bit may be missing): the block runs to the first record without bit 15
- * in its flags (the halfword at +6), gathered and written back around the call. */
+ * in its flags (the halfword at +6), marked in place. */
 void dl_vtx_records_mark_at(u32 vtx, s32 flag)
 {
     ThunkBytes block;
@@ -43,7 +43,7 @@ void dl_vtx_records_mark_at(u32 vtx, s32 flag)
 
     do {
         records++;
-    } while (records < 4096 && (nat_peek_u32(n64 + 16 * (records - 1) + 4) & 0x8000));
+    } while (records < 4096 && (gfx_bytes_at(n64 + 16 * (records - 1) + 6, 2)[0] & 0x80));   /* bit 15 of the flags halfword at +6 */
     dl_vtx_records_mark(thunk_bytes_load(&block, n64, 16 * records), flag);
     thunk_bytes_store(&block);
 }
