@@ -56386,7 +56386,7 @@ const NatMember nat_members[] = {
     { 22, offsetof(AnimScene, id), 1, 2, 2, 2, -1, "id", 0 },
     { 24, offsetof(AnimScene, linked), 1, 4, 10, 4, 647, "linked", 0 },
     { 28, offsetof(AnimScene, keys), 1, 4, 10, 4, 645, "keys", 0 },
-    { 32, offsetof(AnimScene, cur), 1, 4, 10, 4, 646, "cur", 0 },
+    { 32, offsetof(AnimScene, cur), 1, 4, 10, 4, 646, "cur", NAT_MEMBER_INDEX },
     { 0, offsetof(AnimObj, link), 1, 4, 10, 4, -1, "link", 0 },
     { 4, offsetof(AnimObj, flags), 1, 1, 1, 1, -1, "flags", 0 },
     { 14, offsetof(AnimObj, slot), 1, 2, 2, 2, -1, "slot", 0 },

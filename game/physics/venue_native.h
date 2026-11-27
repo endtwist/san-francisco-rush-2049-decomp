@@ -38,12 +38,16 @@ static inline ModelNode *venue_model_node(s32 index)
     return NAT_TABLE_RECORD(ModelNode, scene_boxes, index, MODEL_NODE_N64_SIZE);
 }
 
-/* The model key of a placement scene: the original's address of its control record (a path animated scene keeps it there; a place in the PTHD
- * chunk of the venue's heap block), the value the placement key words of the level hold. */
+/* The model key of a placement scene: the word of its control record member (cur). The path code stores there the record it runs (a place in the
+ * venue's heap block: the key is its original address); before that the word is the file's object id or -1 (an index of the union). */
 u32 heap_payload_origin(const void *p);   /* native/nat_heap.h: the original's address of a byte of a heap payload */
 static inline s32 venue_scene_key(const AnimScene *scene)
 {
-    return (s32)(scene->cur != NULL ? heap_payload_origin(scene->cur) : 0u);
+    if (scene->cur.owner == NULL)
+        return 0;
+    if (nat_index_union_is_index(scene->cur))
+        return (s32)scene->cur.index;
+    return (s32)heap_payload_origin(scene->cur.owner);
 }
 
 /* The object made for placement key `i` of the level (audio/venue_placements_spawn.c), NULL when none was. */
