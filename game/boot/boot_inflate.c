@@ -39,7 +39,7 @@
 #include "native/types.h"
 #include "native/nat_buf.h"
 
-u32 pp_heap_alloc_top(Heap *heap, u32 size);
+void *pp_heap_alloc_top(Heap *heap, u32 size);
 void pp_heap_free_locked(void *payload);
 
 /* the pool of the ROM was this heap block, in 8-byte table entries */
@@ -580,11 +580,11 @@ static s32 inflate_loop(Inflater *s)
 u32 boot_inflate_ram(const u8 *src, u32 len, u8 *dst, u32 dst_cap)
 {
     Inflater state;
-    u32 work;
+    void *work;
 
     inflater_init(&state, src, len, dst, dst_cap);
     work = pp_heap_alloc_top(NULL, INFLATE_WORK_BYTES);
     inflate_loop(&state);
-    pp_heap_free_locked(nat_map_host(work));
+    pp_heap_free_locked(work);
     return (u32)(state.out - state.out_start);
 }
