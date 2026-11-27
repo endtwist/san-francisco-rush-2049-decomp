@@ -5,16 +5,12 @@
 #define BOOT_VI_H
 #include "native/types.h"
 
-typedef struct ViModeState {
-    OSViMode custom[2];     /* the buffers a viewport mode is built in */
-    OSViMode foreign;       /* stands for a mode in force that is neither buffer (never built into) */
-    OSViMode *current;      /* the mode in force (NULL before the video is set up) */
-} ViModeState;
-extern ViModeState nat_vi;
+/* the VI mode records are model roots (native/types.h): vi_custom_modes[2] (the buffers a viewport mode is built in), vi_foreign_mode (a mode in
+ * force that is neither buffer, never built into) and vi_mode_in_force (the mode in force, NULL before the video is set up) */
 
 const OSViMode *bv_base_mode(void);   /* the table entry the game picked its mode from (NULL before viewport_setup) */
 void bv_mode_build(void);
-OSViMode *bv_mode_in_force(void);   /* the buffer the last build left in force (from the model word when the host pointer is not set yet); NULL before the video is set up */
+OSViMode *bv_mode_in_force(void);   /* the buffer the last build left in force; NULL before the video is set up */
 void bv_deadline_set(f32 secs);   /* ROM (viScheduleTick): the deadline of the VI timer is now + secs */
 void bv_deadline_add(f32 secs);   /* ROM (viAddTicks) */
 void viUpdateTime(void);          /* ROM */
