@@ -1099,13 +1099,15 @@ static u32 dc_member_origin(const void *member) { u32 w; return nat_root_origin(
 static void dc_ptr_roots_bounds(const u8 *img)
 {
     /* the record arrays of the texture, palette and model banks (NlTexture, NlPalette, NlModel: texture_tabs / palette_tabs / model_tabs) end with the bank's
-     * count of records, and none runs over the font block text.bank names (the loader's font records, nat_font.c): a bank or a glyph page texture whose block header the case does not hold is bounded by them */
+     * count of records, none runs over the first record of another bank (a bank whose count word is 0 or not in the case is bounded by the next bank's
+     * records), and none runs over the font block text.bank names (the loader's font records, nat_font.c): a bank or a glyph page texture whose block header the case does not hold is bounded by them */
     for (unsigned slot = 0; slot < sizeof texture_tabs / sizeof texture_tabs[0]; slot++) {
         u32 at = dc_member_origin(&texture_tabs[slot].first), first, count;
         if (at == 0) continue;
         first = dc_img_be32(img, at);
         count = dc_img_be32(img, at + 4u);
         if (first != 0 && count != 0 && count <= 8192u) nat_ser_array_end_add(first + count * 36u);
+        if (first != 0) nat_ser_array_end_add(first);      /* a bank's first record: the records of a bank before it do not run over it */
     }
     for (unsigned slot = 0; slot < sizeof palette_tabs / sizeof palette_tabs[0]; slot++) {     /* the palette banks: 24-byte records */
         u32 at = dc_member_origin(&palette_tabs[slot].pal), first, count;
@@ -1113,6 +1115,7 @@ static void dc_ptr_roots_bounds(const u8 *img)
         first = dc_img_be32(img, at);
         count = dc_img_be32(img, at + 4u);
         if (first != 0 && count != 0 && count <= 8192u) nat_ser_array_end_add(first + count * 24u);
+        if (first != 0) nat_ser_array_end_add(first);      /* a bank's first record: the records of a bank before it do not run over it */
     }
     for (unsigned slot = 0; slot < sizeof model_tabs / sizeof model_tabs[0]; slot++) {     /* the model banks: 88-byte records */
         u32 at = dc_member_origin(&model_tabs[slot].ptr), first, count;
@@ -1120,6 +1123,7 @@ static void dc_ptr_roots_bounds(const u8 *img)
         first = dc_img_be32(img, at);
         count = dc_img_be32(img, at + 4u);
         if (first != 0 && count != 0 && count <= 4096u) nat_ser_array_end_add(first + count * 88u);
+        if (first != 0) nat_ser_array_end_add(first);      /* a bank's first record: the records of a bank before it do not run over it */
     }
     {
         u32 at = dc_member_origin(&text.bank);
