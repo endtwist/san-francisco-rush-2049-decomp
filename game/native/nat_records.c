@@ -23,7 +23,7 @@
 #include <string.h>
 
 #define PHYS(a) ((a) & 0x1FFFFFFFu)
-#define KSEG0 0x80000000u
+#define KSEG0 0x80000000u   /* origin: the cached segment the original addresses its memory through */
 
 const NatSerHooks *nat_ser_hooks;
 

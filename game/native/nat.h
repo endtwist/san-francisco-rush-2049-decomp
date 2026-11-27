@@ -160,7 +160,7 @@ extern const u8 tex_output_no_image;
 #define TEX_OUTPUT_NO_IMAGE_WORD 0xDFu
 
 /* ---- overlay bss (native_layout.c, generated): zero every root and untyped run of the model in the bss of an overlay, as its loader's clear does */
-void overlay_a_bss_clear(void);   /* frontend overlay: [0x803B9A50, 0x803BAE20) */
-void overlay_b_bss_clear(void);   /* race overlay: [0x80394F70, 0x8039B440) */
+void overlay_a_bss_clear(void);   /* frontend overlay: the bss at origin [0x803B9A50, 0x803BAE20) */
+void overlay_b_bss_clear(void);   /* race overlay: the bss at origin [0x80394F70, 0x8039B440) */
 
 #endif
