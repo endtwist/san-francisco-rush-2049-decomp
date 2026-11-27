@@ -481,6 +481,9 @@ game/frontend/options_hud_list_draw.c	dc-include: "dc_text.h"
 game/frontend/options_hud_list_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
 game/frontend/pause_menu_draw.c	dc-include: "dc_text.h"
 game/frontend/pause_menu_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/input/prompt_box_update.c	dc-include: "dc_text.h"
+game/input/prompt_box_update.c	dc-pre: dc_text_resources_open();   (text_font_set loads a font the first time the prompt box asks for it: the native fill reads the extracted files of the resources folder, dc_text.h)
+game/input/prompt_box_update.c	dc-pre: dc_text_prepare_after_font_answers();   (the prompt box draws its text with text_draw and text_draw_wrapped, which run for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
 game/frontend/title_text_draw.c	dc-include: "dc_text.h"
 game/frontend/title_text_draw.c	dc-pre: dc_text_prepare_after_font_answers();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
 game/frontend/results_standings_text.c	dc-include: "dc_text.h"
