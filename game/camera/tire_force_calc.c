@@ -7,7 +7,8 @@
  * factor for the rear tyres, and rotated into the world with vec3_mul_mat3 into the force vector. The tyre's sideforce and traction are stored.
  *
  * The car is a Car and the tyre a tire index 0..3 (car_tire.h); the tire velocity, the tire basis matrix (Car.tire_uv_*) and the force vector
- * (Car.TIREFORCE_*) are pointers to consecutive floats of the car. Rows are bounded: category < 6, transmission type < 7, gear < 6.
+ * (Car.TIREFORCE_*) are pointers to consecutive floats of the car. Rows are bounded: category < 6, transmission type < 7; the gear scale is read
+ * flat at transmission_type * 6 + gear with gear -1 (reverse) to 5 (tire_gear_scale_at).
  *
  * ROM: 0x800BCBB8 (812 bytes)
  */
@@ -28,6 +29,18 @@ static f32 *tire_result(Car *m, s32 t, s32 n)
                              { &m->tire2_sideforce, &m->tire2_traction }, { &m->tire3_sideforce, &m->tire3_traction } };
 
     return all[NAT_IDX(t, 4)][n];
+}
+
+/* The original reads tire_gear_scale at 0x80110F80 + transmission_type * 24 + gear * 4, so reverse (gear -1) reads the last float of the row
+ * before, and for transmission type 0 the float in front of the table: the last float of gear_ratios (0x80110F7C). */
+_Static_assert(sizeof(GearScaleRow) == 6 * sizeof(f32), "GearScaleRow is not six floats");
+static f32 tire_gear_scale_at(s32 transmission_type, s32 gear)
+{
+    s32 index = transmission_type * 6 + gear;
+
+    if (index == -1)
+        return gear_ratios.v[47];
+    return tire_gear_scale[NAT_IDX(index / 6, 7)].k[index % 6];
 }
 
 void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_index, f32 torque, f32 *forcevec, f32 suscomp, f32 otsuscomp,
@@ -69,7 +82,7 @@ void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_inde
     tire_friction_circle(m, tirev, normal, torque, tire_index, &sideforce, &traction);
     if (tire_index == 2 || tire_index == 3) {
         traction = traction * tire_scale[nat_idx(m->category, 6)].k[nat_idx(m->tune_type, 3)];
-        traction = traction * (1.0f + (tire_gear_scale[nat_idx(m->transmission_type, 7)].k[nat_idx(m->gear, 6)] - 1.0f) * (1.0f - fabsf(m->steer)));
+        traction = traction * (1.0f + (tire_gear_scale_at(m->transmission_type, m->gear) - 1.0f) * (1.0f - fabsf(m->steer)));
         traction = traction * m->params->rear_traction_mul;
         sideforce = sideforce * (m->rolling_resistance * (1.0f - m->params->rear_sideforce_cut * rear_sideforce_cut_scale));
         if (poortract)
