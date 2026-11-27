@@ -1472,14 +1472,15 @@ _ROMC = {}
 
 def rom_constants(build):
     """the ROM constants of the image, for the reference of --perturb (harness/dc_main.c --fill): every word of the shipped .data / .rodata segments
-    ($RUSH_RESOURCES/data/code/boot/boot_data_*.bin and gamecode/data_*.bin, each named by its load address) that the native model has no member for
-    (native_layout.tsv roots: the native code has the value compiled in) and that no function writes (tools/refactor/data/access_trace.tsv.gz, the
-    accesses of 22 recorded sessions). A seed holds only the words it read; a variant on another path reads ones it never read, which the replayed
-    image held as 0 while the native code uses the constant. Written once per build directory: `ADDR VALUE` lines in address order; None when the
+    ($RUSH_RESOURCES/data/code/boot/boot_data_*.bin and gamecode/data_*.bin, each named by its load address) that no function writes
+    (tools/refactor/data/access_trace.tsv.gz, the accesses of 22 recorded sessions), whether the native model has a member for it or not: the native
+    code has the value compiled in, or its model root starts out holding it (c_identity at 0x8011418C, the identity matrix the car slot inits copy). A
+    seed holds only the words it read; a variant on another path reads ones it never read, which the replayed image held as 0 while the native code
+    uses the constant. Written once per build directory: `ADDR VALUE` lines in address order; None when the
     segments or the trace are missing."""
     if build in _ROMC:
         return _ROMC[build]
-    import bisect, gzip
+    import gzip
     res = os.environ.get('RUSH_RESOURCES') or os.path.join(ROOT, 'Rush2049-Mac', 'Resources')
     code = os.path.join(res, 'data', 'code')
     trace = os.path.join(ROOT, 'tools', 'refactor', 'data', 'access_trace.tsv.gz')
@@ -1491,25 +1492,6 @@ def rom_constants(build):
     if not segs or not os.path.exists(trace):
         _ROMC[build] = None
         return None
-    cov = []
-    for l in open(os.path.join(HERE, 'native_layout.tsv'), errors='replace'):
-        p = l.rstrip('\n').split('\t')
-        if len(p) > 9 and p[0] == 'root':
-            try:
-                lo, w = int(p[3], 16), int(p[5])
-                n = int(p[6]) if p[6].isdigit() else 1
-                es = int(p[7]) if p[7].isdigit() else w
-            except ValueError:
-                continue
-            cov.append((lo, lo + max(n * es, w)))
-    cov.sort()
-    starts, ends, top = [c[0] for c in cov], [], 0
-    for lo, hi in cov:                  # the furthest end of the roots up to each one: a word is modelled when a root at or before it reaches past it
-        top = max(top, hi)
-        ends.append(top)
-    def modelled(a):
-        i = bisect.bisect_right(starts, a + 3) - 1
-        return i >= 0 and ends[i] > a
     written = set()
     with gzip.open(trace, 'rt') as g:
         next(g)
@@ -1523,7 +1505,7 @@ def rom_constants(build):
     for base, data in segs:
         for o in range(0, len(data) & ~3, 4):
             a = base + o
-            if a & 3 or modelled(a) or a in written:
+            if a & 3 or a in written:
                 continue
             out.append('%08X %08X' % (a, int.from_bytes(data[o:o + 4], 'big')))
     out.sort()
