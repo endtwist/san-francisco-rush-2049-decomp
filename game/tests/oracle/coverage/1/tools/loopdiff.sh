@@ -19,7 +19,7 @@ if [ "${COV:-0}" = 1 ]; then
 else EXE=$C/loopdiff; fi
 cc $CF -c "$D/loopdiff.c" -o "$C/loopdiff.o" || exit 1
 cc $LINK -o "$EXE" $OBJS "$B/obj/rt/pp_fallback_rom.o" "$B/obj/rt/mipsi.o" "$B/obj/hand/hand_adapters.o" \
-  "$B/host/race/race.o" "$B/host/core/core.o" "$B/host/core/os_shim.o" "$C/loopdiff.o" -lz -lm || exit 1
+  "$B/host/race/race.o" "$B/host/core/core.o" "$B/host/core/test/rdram_mirror.o" "$B/host/core/os_shim.o" "$C/loopdiff.o" -lz -lm || exit 1
 rc=0; n=0; p=0
 while read -r line; do
   case "$line" in ''|\#*) continue;; esac

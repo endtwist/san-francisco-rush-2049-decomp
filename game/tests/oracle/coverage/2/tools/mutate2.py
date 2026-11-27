@@ -44,7 +44,7 @@ def objs():
              for f in open(os.path.join(O2, 'extra_srcs.txt')) if f.strip()]
     val = [os.path.join(B, 'obj', s) for s in ('rt/pp_fallback_rom.o', 'hand/hand_adapters.o')]
     val += [os.path.join(O2, s) for s in ('registry2.o', 'mipsi2.o', 'oracle2.o')]
-    host = [os.path.join(B, 'host', s) for s in ('race/race.o', 'core/core.o', 'core/os_shim.o')]
+    host = [os.path.join(B, 'host', s) for s in ('race/race.o', 'core/core.o', 'core/test/rdram_mirror.o', 'core/os_shim.o')]
     return port, val + host
 
 

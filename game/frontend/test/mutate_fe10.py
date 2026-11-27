@@ -53,7 +53,7 @@ def others(src):
     hand = [h for h in hand if os.path.abspath(h) != os.path.abspath(src)]
     psrcs = [os.path.join(GC, "physics", "scene_node_create_for_views.c"), os.path.join(GC, "math", "sign_extend_call.c")]
     return [HERE + "/oracle_fe10.c", HERE + "/fe10_stubs.c", rt + "pp_registry.c", rt + "test/pp_fallback_rom.c", rt + "test/mipsi.c",
-            GC + "/core/core.c", GC + "/core/os_shim.c"] + hand + psrcs
+            GC + "/core/core.c", GC + "/core/test/rdram_mirror.c", GC + "/core/os_shim.c"] + hand + psrcs
 
 
 def mutants(lines):

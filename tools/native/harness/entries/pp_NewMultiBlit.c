@@ -7,9 +7,11 @@
  * (nat_bytes_view; the export maps it back to the address), as the entry of NewBlit does. NewMultiBlit runs NewBlit, whose lookup searches the texture
  * banks: they are prepared like the ones of InitBlit.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "../tools/native/harness/nat_thunk.h"
 #include "dc_tex_banks.h"
 #include "hud/blit_native.h"
+#include "../../../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 static PPRet dc_thunk_pp_NewMultiBlit(const PPArg *a)
 {

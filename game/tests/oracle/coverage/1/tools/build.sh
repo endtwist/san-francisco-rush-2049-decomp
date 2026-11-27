@@ -27,7 +27,7 @@ done
 if [ -f "$C/todo.$$" ]; then
   xargs -P "$JOBS" -n 2 sh -c "cc $CF $PF -c \"$P/\$0\" -o \"\$1\"" < "$C/todo.$$"; rm -f "$C/todo.$$"
 fi
-VAL="$B/obj/rt/pp_fallback_rom.o $B/obj/rt/mipsi.o $B/obj/hand/hand_adapters.o $B/host/race/race.o $B/host/core/core.o $B/host/core/os_shim.o"
+VAL="$B/obj/rt/pp_fallback_rom.o $B/obj/rt/mipsi.o $B/obj/hand/hand_adapters.o $B/host/race/race.o $B/host/core/core.o $B/host/core/test/rdram_mirror.o $B/host/core/os_shim.o"
 cc $CF -c "$D/covtool.c" -o "$C/covtool.o"
 cc $PF -o "$C/covtool" $OBJS $VAL "$C/covtool.o" -lz -lm
 cc $PF -o "$C/oracle_cov" $OBJS $VAL "$B/obj/rt/oracle.o" -lz -lm

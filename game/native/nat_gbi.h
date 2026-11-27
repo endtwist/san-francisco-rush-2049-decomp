@@ -62,6 +62,13 @@ static inline void gfx_emit(GfxCmd **cursor, u32 w0, u32 w1)
  * (nat_root_origin / nat_root_place), an object of a loaded resource by the loader's own map, the frame blocks and vertex buffers by their named origins
  * (nat_res_typed.c). Every command that carries an address, and every reader of one, goes through these two. */
 u32 gfx_address_of(const void *p);
+/* gfx_address_of without the fault: 0 when p has no origin */
+int gfx_origin_of(const void *p, u32 *word);
+/* the original's bytes of [phys, phys + n) (physical) composed from the typed state: the heap arenas (with the records over their payloads), the
+ * roots, the plain byte runs of the loaders and the thunks, the resources' byte objects and the frame's output blocks (nat_bridge_frame_bytes). The
+ * HLE renderer's frame record and the runner's frame dump read pages through it. */
+void gfx_page_read(u32 phys, u8 *dst, u32 n);
+void gfx_resource_bytes(u32 phys, u8 *dst, u32 n);
 void *gfx_object_at(u32 word);
 
 /* the `n` bytes a command word names (a loaded display list, a vertex block, a palette): big-endian bytes in place, read and written directly; NULL for 0

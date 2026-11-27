@@ -6,6 +6,7 @@
  * lists sized by what the nodes name), takes the display-list cursor as the renderer's own word or as a cell of the caller's frame, and closes the
  * scene again (the frame block's changes go to the image) after the call.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "dc_render_glue.h"
 
 s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s32 count, s32 more_in, s32 flags6, const NlPalette *pal);

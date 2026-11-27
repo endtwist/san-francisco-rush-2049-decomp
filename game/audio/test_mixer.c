@@ -40,10 +40,12 @@
  *
  * ROM: none (C helper)
  */
+#include "../tools/native/harness/nat_ser.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 #include "audio_out.h"
 #include "mixer.h"

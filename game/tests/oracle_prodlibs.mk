@@ -5,7 +5,7 @@
 #   $(PROD_LINK)   the link inputs: the PI map and the physics shim objects of the ported build, then the two archives
 #   prod-libs      builds the archives and those objects (order-only prerequisite of the oracle program)
 PROD_ARCHIVES := $(GCB)/ported/libgamecore_ported.a $(GCB)/lib/libgamecore.a
-PROD_HOST_OBJS := $(addprefix $(GCB)/ported/host/,core/pi_map.o physics/pa_flag_reset.o physics/pa_input_smooth.o physics/pa_pre_sub.o)
+PROD_HOST_OBJS := $(addprefix $(GCB)/ported/host/,core/pi_map.o core/test/rdram_mirror.o physics/pa_flag_reset.o physics/pa_input_smooth.o physics/pa_pre_sub.o)
 PROD_LINK := $(PROD_HOST_OBJS) $(PROD_ARCHIVES) -lz -lm -lpthread
 
 .PHONY: prod-libs

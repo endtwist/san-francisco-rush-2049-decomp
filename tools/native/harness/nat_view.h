@@ -13,6 +13,7 @@
 #include <string.h>
 #include "pp_rt.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 static inline int nat_view_is_stack(u32 n64) { return (n64 & 0x1FFFFFFFu) >= 0x800000u; }
 

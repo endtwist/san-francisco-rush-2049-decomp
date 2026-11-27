@@ -6,6 +6,7 @@
 #include "dc_car_tire.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_index, f32 torque, f32 *forcevec, f32 suscomp, f32 otsuscomp,
                      f32 springrate, f32 arspringrate, f32 cdamping, f32 rdamping, s32 poortract);

@@ -60,7 +60,7 @@ void pp_anim_path_reset(s32 idx, AnimObj *cam)
     ctl->look[2] = key->pos[2];
     if (scene->flags & 192) {
         scene->flags = scene->flags | 256;
-        scene->cur = ctl;
+        scene->cur.owner = ctl;
     }
     if (scene->flags & 20480)
         scene->flags = scene->flags | 1024;

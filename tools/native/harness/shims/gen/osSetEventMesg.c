@@ -11,6 +11,7 @@
 #include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "native/nat_bounds.h"
 #include "native/nat_platform.h"
 #include "native/nat_hw.h"

@@ -5,6 +5,7 @@
  * (memory/res_chunks.h) from the resource's bytes and the header's address. The entry runs it on a local ResChunks over the block the header
  * address names and writes the three words the original stores back to the caller's table (the entries word as the original's absolute word).
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "native/types.h"
 #include "nat_nb.h"
 #include "memory/res_chunks.h"

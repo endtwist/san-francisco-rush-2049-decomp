@@ -6,6 +6,7 @@
  */
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 void pp_tree_walk(s32 context, SndPriorityNode *n, s32 *count, void (*fn)(SndPriorityNode *node, s32 index));
 extern void snd_voice_rank_apply(SndPriorityNode *v, s32 dist);

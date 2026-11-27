@@ -43,7 +43,7 @@ NlFontMetrics *nat_font_current(void);
  * objects are made from the state's bytes; in the running game they are the objects already */
 static inline void nat_font_attach(void)
 {
-    if (!nat_is_attached() && (text.bank == NULL || nat_font_bank_origin(text.bank) == 0)) {
+    if (nat_state_from_image() && (text.bank == NULL || nat_font_bank_origin(text.bank) == 0)) {
         nat_font_reset();       /* the objects of an earlier test state are not this state's */
     }
     if (text.bank != NULL) {

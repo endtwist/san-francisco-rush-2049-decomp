@@ -79,6 +79,12 @@ def tree_path(t):
 
 
 # ---- what a target is ---------------------------------------------------------------------------------------------
+
+def native_tree(tree):
+    """the switched tree (its functions are native): the typed record codec (native/nat_records.c), or the serializer where it still lived in the tree
+    (native/native_ser.c, a reference tree from before the production split)"""
+    return os.path.exists(os.path.join(tree, 'native/nat_records.c')) or os.path.exists(os.path.join(tree, 'native/native_ser.c'))
+
 class NoSource(Exception):
     pass
 
@@ -177,7 +183,7 @@ class Index(AddressIndex):
     @property
     def native(self):
         """the switched tree: its functions are native and have no registry thunk"""
-        return os.path.exists(os.path.join(self.tree, 'native/native_ser.c'))
+        return native_tree(self.tree)
 
     def direct_target(self, addr):
         """the Target of a native function that is started by its own C symbol, or None when the address has a registry entry (an adapter lane's table, a
@@ -552,7 +558,7 @@ class Build:
     def native_state(self):
         """1 when the state module is a native one (the tree is the switched tree, or --state names one): the code under test is native code"""
         a = self.a
-        return bool(a.state) or (not a.identity and os.path.exists(os.path.join(self.tree, 'native/native_ser.c')))
+        return bool(a.state) or (not a.identity and native_tree(self.tree))
 
     def states(self):
         a = self.a
@@ -600,7 +606,7 @@ class Build:
         found = next((c for c in cand if c and os.path.exists(c)), None)
         if found and not a.rebuild_lib:
             return found
-        if not (a.lib is True or a.rebuild_lib or os.path.exists(os.path.join(self.tree, 'native/native_ser.c'))):
+        if not (a.lib is True or a.rebuild_lib or native_tree(self.tree)):
             return None
         d = os.path.join(self.root, 'prod')
         lib = os.path.join(d, 'ported/libgamecore_ported.a')
@@ -893,8 +899,15 @@ class Build:
         a = self.a
         objs = [self.obj(os.path.join(HARN, 'dc_main.c'))]
         objs += [self.obj(os.path.abspath(s)) for s in self.states()]
+        live = os.path.join(HARN, 'nat_live_view.c')     # the live memory view and the stack cells: the production library does not hold them
+        if self.native_state() and os.path.exists(live):
+            objs.append(self.obj(live))
+        ser = os.path.join(HARN, 'native_ser.c')         # the serializer and the address map: test and export code since the production split
+        if self.native_state() and os.path.exists(ser) and not os.path.exists(os.path.join(self.tree, 'native/native_ser.c')):
+            objs.append(self.obj(ser))
         objs.append(self.obj(os.path.join(self.tree, 'runtime/pp_registry.c'), ['-Dpp_unported_call=dc_unported_call'], '.dc'))
         objs.append(self.obj(os.path.join(self.tree, 'core/core.c')))
+        objs.append(self.obj(os.path.join(self.tree, 'core/test/rdram_mirror.c')))
         statics = [os.path.realpath(static_unit(t.static_inc)) for t in self.targets if t.static_inc]
         objs.append(self.obj(self.glue(self.targets), sum((['-I', os.path.dirname(x)] for x in statics), []) +
                              sum((['-I', os.path.dirname(t.src)] for t in self.targets if t.thunk and not t.info), [])))

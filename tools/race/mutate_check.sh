@@ -37,8 +37,8 @@ if s.count(old) != 1: sys.exit(1)
 open(dst, 'w').write(s.replace(old, new))
 EOF
   local f="-std=c11 -O2 -ffp-contract=off -w"
-  $CC $f $PPINC -o "$T/tr" "$T/race/test_race.c" "$T/race/race.c" $PPRT "$G/core/core.c" $PROD_LIBS -lz -lm -lpthread || return 2
-  $CC $f $PPINC -o "$T/or" "$T/race/test/oracle_race.c" "$T/race/test/mipsi.c" "$T/race/race.c" $PPRT "$G/core/core.c" $PROD_LIBS -lz -lm -lpthread || return 2
+  $CC $f $PPINC -o "$T/tr" "$T/race/test_race.c" "$T/race/race.c" $PPRT "$G/core/core.c" "$G/core/test/rdram_mirror.c" $PROD_LIBS -lz -lm -lpthread || return 2
+  $CC $f $PPINC -o "$T/or" "$T/race/test/oracle_race.c" "$T/race/test/mipsi.c" "$T/race/race.c" $PPRT "$G/core/core.c" "$G/core/test/rdram_mirror.c" $PROD_LIBS -lz -lm -lpthread || return 2
   "$T/tr" "$G/race/fixtures/race1_events.fix" "$TRACE" "$G/race/fixtures/attract_events.fix" "$ATRACE" >/dev/null 2>&1; local a=$?
   "$T/or" "$G/race/fixtures/oracle_base.fix" >/dev/null 2>&1; local b=$?
   local caught=no

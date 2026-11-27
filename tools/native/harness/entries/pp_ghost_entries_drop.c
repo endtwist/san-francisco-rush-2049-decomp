@@ -4,6 +4,7 @@
  * The case keeps the list heads as plain words of the image: the first node of each list is made an object, its chain follows.
  * (The registry thunk the production file carried until the bridges of game/save went; it is harness code.)
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "../tools/native/harness/nat_thunk.h"
 #include "nat_buf.h"
 

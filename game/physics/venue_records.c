@@ -39,6 +39,23 @@ static u32 venue_static_origin(s32 category)
     return origin[nat_idx(category, VENUE_CATEGORIES)];
 }
 
+static u32 table_stride(s32 category)
+{
+    return (u32)venue_stride[nat_idx(category, VENUE_CATEGORIES)];
+}
+
+/* Record `index` of the static table of a category. venue_static_state is program data, the same words in every state: category 0's table is
+ * venue_static_spin (AngleVec records, venue_stride[0] = 12 bytes apart); the tables of categories 1 and 2 (venue_static_lists) are named by no
+ * object model: every model whose category has a record and that takes it from the static table (flag 8 clear, category below 7) is of
+ * category 0 (object_models). */
+#define VENUE_STATIC_SPIN_RECORDS 6
+static void *venue_static_record(s32 category, s32 index)
+{
+    if (category != 0 || table_stride(0) != 12u)
+        pp_fault("venue_record: a static record of a category no object model names", (u32)category);
+    return &venue_static_spin[nat_idx(index, VENUE_STATIC_SPIN_RECORDS)];
+}
+
 static const void *table_base(s32 pooled, s32 category)
 {
     return pooled ? venue_pool_base.p[category] : venue_static_state.p[category];
@@ -56,11 +73,6 @@ static VenueTable *venue_table(s32 pooled, s32 category)
     return t;
 }
 
-static u32 table_stride(s32 category)
-{
-    return (u32)venue_stride[nat_idx(category, VENUE_CATEGORIES)];
-}
-
 /* the original's address of record `index` of a table */
 static u32 table_n64(s32 pooled, s32 category, s32 index)
 {
@@ -75,10 +87,24 @@ void *venue_record(s32 category, s32 pooled, s32 index)
     const s32 i = nat_idx(index, VENUE_TABLE_RECORDS);
     const s32 sid = venue_record_sid(category);
 
-    if (t->record[i] == NULL)
-        t->record[i] = sid >= 0 ? nat_table_record(sid, table_base(pooled, category), i, table_stride(category))
-                             : nat_table_place(table_base(pooled, category), i, table_stride(category));
+    if (t->record[i] == NULL) {
+        if (!pooled)
+            t->record[i] = venue_static_record(category, i);
+        else
+            t->record[i] = sid >= 0 ? nat_table_record(sid, table_base(1, category), i, table_stride(category))
+                                    : nat_table_place(table_base(1, category), i, table_stride(category));
+    }
     return t->record[i];
+}
+
+/* The spin record of a category 0 object: an AngleVec of venue_static_spin (the static table) or the AngleVec view of its pool record. */
+const AngleVec *venue_spin(const void *record)
+{
+    const AngleVec *spin = (const AngleVec *)record;
+
+    if (spin >= &venue_static_spin[0] && spin < &venue_static_spin[VENUE_STATIC_SPIN_RECORDS])
+        return spin;
+    return NAT_RECORD_AT(AngleVec, record);
 }
 
 /* the table and index of a record the venue code made, or 0 */

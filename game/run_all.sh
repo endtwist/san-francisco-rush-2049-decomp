@@ -146,7 +146,7 @@ if [ "$JOBS" -gt 1 ]; then
   PRE="$LOGS/prebuild.log"
   if ! make -s -C "$ROOT/runtime" -j"$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 8)" \
        GC_BUILD_DIR="$BUILD" BUILD="$BUILD/ported" lib \
-       $(for o in core/core.o core/os_shim.o physics/pa_flag_reset.o physics/pa_input_smooth.o physics/pa_pre_sub.o; do echo "$BUILD/ported/host/$o"; done) >"$PRE" 2>&1; then
+       $(for o in core/core.o core/test/rdram_mirror.o core/os_shim.o physics/pa_flag_reset.o physics/pa_input_smooth.o physics/pa_pre_sub.o; do echo "$BUILD/ported/host/$o"; done) >"$PRE" 2>&1; then
     echo "prebuild of the shared port library failed (see $PRE); running suites one at a time" >&2
     JOBS=1
   fi

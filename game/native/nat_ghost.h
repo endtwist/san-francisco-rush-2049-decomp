@@ -113,6 +113,20 @@ static inline GhostHeader *ghost_header(PakEntry *entry)
     if (handle == NULL || handle->header == NULL) {
         pp_fault("ghost: pak entry without a ghost block", 0);
     }
+    /* the race's demo ghosts (race_load: ghost_race_header_cells) name a header of ghost_race_headers itself, no heap block */
+    if (handle->header >= &ghost_race_headers[0] && handle->header < &ghost_race_headers[sizeof ghost_race_headers / sizeof ghost_race_headers[0]])
+        return handle->header;
     return (GhostHeader *)nat_heap_handle_record((HandleSlot *)handle, NAT_SID_GhostHeader);
+}
+
+/* Slot `index` of the ghost slot table at any index. The table's record holds the 40 slots of the race venues; for an arena venue the car select
+ * computes the place of its three slots past the table's heap block (and an index below 0 lies before it). No slot of the table lies there: the
+ * place is the heap's byte `index` words from the table (nat_heap_place_at: its original address is the one the original keeps), compared and
+ * never read. */
+static inline PakEntrySlot *ghost_slot_table_at(GhostSlotTable *table, s32 index)
+{
+    if (index >= 0 && index < (s32)(sizeof table->recs / sizeof table->recs[0]))
+        return &table->recs[index];
+    return (PakEntrySlot *)nat_heap_place_at(table, index * 4);
 }
 #endif

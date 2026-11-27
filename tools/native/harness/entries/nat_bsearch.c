@@ -8,6 +8,7 @@
  * dc-answer in tools/native/dc_headers.tsv), and maps the entry the search
  * returns back to its N64 address.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "native/types.h"
 #include "nat_nb.h"
 #include "native/nat_search.h"

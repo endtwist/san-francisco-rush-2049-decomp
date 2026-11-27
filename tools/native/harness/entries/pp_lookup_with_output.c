@@ -5,6 +5,7 @@
  * The entry makes a local ResChunks (memory/res_chunks.h) over the bytes of the resource the header word names, gives the function a local for the
  * out value, writes the value back when the function changed it and answers the original's absolute word of the chunk the function returns.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "native/types.h"
 #include "nat_nb.h"
 #include "memory/res_chunks.h"

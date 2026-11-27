@@ -2,6 +2,7 @@
 #include <string.h>
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/loaders/nl_formats.h"   /* the loader records the model names over heap payloads: NlRoutePt8, NlFontGlyph, NlFontMetrics */
 
 rdram_base_t rdram_base[4];
 u16 car_light_null_vals[8];
@@ -56410,7 +56411,7 @@ const NatMember nat_members[] = {
     { 22, offsetof(AnimScene, id), 1, 2, 2, 2, -1, "id", 0 },
     { 24, offsetof(AnimScene, linked), 1, 4, 10, 4, 647, "linked", 0 },
     { 28, offsetof(AnimScene, keys), 1, 4, 10, 4, 645, "keys", 0 },
-    { 32, offsetof(AnimScene, cur), 1, 4, 10, 4, 646, "cur", 0 },
+    { 32, offsetof(AnimScene, cur), 1, 4, 10, 4, 646, "cur", NAT_MEMBER_INDEX },
     { 0, offsetof(AnimObj, link), 1, 4, 10, 4, -1, "link", 0 },
     { 4, offsetof(AnimObj, flags), 1, 1, 1, 1, -1, "flags", 0 },
     { 14, offsetof(AnimObj, slot), 1, 2, 2, 2, -1, "slot", 0 },
@@ -60788,9 +60789,17 @@ const NatMember nat_members[] = {
     { 0, offsetof(InflateWindow, rdp_size.high), 1, 4, 5, 4, -1, "rdp_size.high", 0 },
     { 4, offsetof(InflateWindow, rdp_size.low), 1, 4, 5, 4, -1, "rdp_size.low", 0 },
     { 8, offsetof(InflateWindow, bytes), 4088, 1, 11, 1, -1, "bytes", 0 },
+    { 0, offsetof(NlRoutePt8, x), 1, 2, 2, 2, -1, "x", 0 },
+    { 2, offsetof(NlRoutePt8, y), 1, 2, 2, 2, -1, "y", 0 },
+    { 4, offsetof(NlRoutePt8, z), 1, 2, 2, 2, -1, "z", 0 },
+    { 6, offsetof(NlRoutePt8, speed), 1, 1, 1, 1, -1, "speed", 0 },
+    { 7, offsetof(NlRoutePt8, type), 1, 1, 1, 1, -1, "type", 0 },
+    { 0, offsetof(NlFontGlyph, image), 1, 4, 5, 4, -1, "image", 0 },
+    { 4, offsetof(NlFontGlyph, code), 8, 1, 11, 1, -1, "code", 0 },
+    { 0, offsetof(NlFontMetrics, hdr), 16, 1, 11, 1, -1, "hdr", 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 };
-const unsigned nat_nmembers = 29486;
+const unsigned nat_nmembers = 29494;
 const NatStruct nat_structs[] = {
     { "rdram_base_t", 128, sizeof(rdram_base_t), 0, 1, 0, 4 },
     { "video_t", 8, sizeof(video_t), 1, 2, 0, 8 },
@@ -61619,8 +61628,11 @@ const NatStruct nat_structs[] = {
     { "HandleSlotArray", 1024, sizeof(HandleSlotArray), 28522, 1, 0, 1024 },
     { "AudioVoiceBlock", 3328, sizeof(AudioVoiceBlock), 28523, 960, 3328, 3322 },
     { "InflateWindow", 4096, sizeof(InflateWindow), 29483, 3, 0, 4096 },
+    { "NlRoutePt8", 8, sizeof(NlRoutePt8), 29486, 5, 0, 8 },
+    { "NlFontGlyph", 12, sizeof(NlFontGlyph), 29491, 2, 0, 12 },
+    { "NlFontMetrics", 16, sizeof(NlFontMetrics), 29493, 1, 0, 16 },
 };
-const unsigned nat_nstructs = 827;
+const unsigned nat_nstructs = 830;
 #define PTR_ROOT(name, b) { #name, (void *)&name, 0x##b##u, 1, 4, sizeof(void *), -1, 10, 4 }   /* a pointer word that is a root of its own: name, address */
 #define TEXT_ROOT(name, b, c) { #name, (void *)name, 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* a byte (text) array that is a root of its own: name, address, bytes */
 #define RAW(o, b, c) { 0, nat_raw_store + (o), 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* an untyped run: offset in the store, address, bytes */

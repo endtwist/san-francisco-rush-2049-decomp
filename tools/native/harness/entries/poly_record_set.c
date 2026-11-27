@@ -5,6 +5,7 @@
  * caller's frame or of the image (3 floats per vertex, read through the address accessors into a local array), the colour one word. The texture banks
  * the record's parameter names are loader arrays the state import leaves as tokens: they are decoded from the words of the case first.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "../tools/native/harness/nat_thunk.h"
 #include "dc_tex_banks.h"
 

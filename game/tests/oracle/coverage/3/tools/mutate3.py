@@ -40,7 +40,7 @@ def objs():
     srcs = subprocess.run(['make', '-s', '-C', P, 'list'], capture_output=True, text=True).stdout.split()
     port = [os.path.join(B, 'obj', s[:-2] + '.o') for s in srcs]
     rest = [os.path.join(B, 'obj', s) for s in ('oracle3.o', 'rt/pp_fallback_rom.o', 'rt/mipsi.o', 'hand/hand_adapters.o')]
-    rest += [os.path.join(B, 'host', s) for s in ('race/race.o', 'core/core.o', 'core/os_shim.o')]
+    rest += [os.path.join(B, 'host', s) for s in ('race/race.o', 'core/core.o', 'core/test/rdram_mirror.o', 'core/os_shim.o')]
     return port, rest
 
 

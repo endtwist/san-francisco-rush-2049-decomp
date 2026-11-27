@@ -4,6 +4,7 @@
  */
 #ifndef CAR_ADDRESS_H
 #define CAR_ADDRESS_H
+#include "../tools/native/harness/nat_ser.h"
 #include "render/car_native.h"
 
 /* The index of the car record at an N64 address (a fault when the address is no record of the table). */

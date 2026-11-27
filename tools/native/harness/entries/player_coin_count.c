@@ -4,6 +4,7 @@
  * The native function takes the player's profile chain as a third parameter that the original read from the state: the entry builds it from the player's
  * profile reference (profile_owner_of), or its default_car entry when it has none (nat_profile_owner_of), and passes it.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "../tools/native/harness/nat_thunk.h"
 #include "native/nat_profile_view.h"
 

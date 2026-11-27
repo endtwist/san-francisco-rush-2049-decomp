@@ -5,6 +5,7 @@
  * maps the index back to the address. The positions (at most four vertices of three floats) and the colour word are read through the address
  * accessors into locals.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "../tools/native/harness/nat_thunk.h"
 #include "poly_native.h"
 

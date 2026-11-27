@@ -9,6 +9,7 @@
 #include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 #include "nat_nb.h"
 
 struct OSThread { struct OSThread *next; s32 priority; s32 id; };

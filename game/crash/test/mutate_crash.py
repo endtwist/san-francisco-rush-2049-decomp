@@ -108,7 +108,7 @@ def main():
         subprocess.run(["cc", "-c"] + CFLAGS + incs() + [s, "-o", o], check=True)
         objs[s] = o
     common = [HERE + "/oracle_crash.c", rt + "pp_registry.c", rt + "test/pp_fallback_rom.c", rt + "test/mipsi.c",
-              GC + "/core/core.c", GC + "/core/os_shim.c"]
+              GC + "/core/core.c", GC + "/core/test/rdram_mirror.c", GC + "/core/os_shim.c"]
     base = os.path.join(scratch, "common.a")
     cobj = []
     for c in common:

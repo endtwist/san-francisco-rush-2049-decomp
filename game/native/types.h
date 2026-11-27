@@ -1697,6 +1697,9 @@ enum {
     NAT_SID_HandleSlotArray = 824,
     NAT_SID_AudioVoiceBlock = 825,
     NAT_SID_InflateWindow = 826,
+    NAT_SID_NlRoutePt8 = 827,
+    NAT_SID_NlFontGlyph = 828,
+    NAT_SID_NlFontMetrics = 829,
 };
 
 /* rdram_base_t: 4 bytes native, 128 bytes N64 */
@@ -7678,7 +7681,7 @@ struct AnimScene {
     s16 id;
     AnimScene *linked;
     AnimKey *keys;
-    AnimCtl *cur;
+    NatIndexUnion cur;   /* the AnimCtl the path code runs (owner), or before anim_path_reset names one the file's object id (index) / -1 */
 };
 
 /* AnimObj: 120 bytes native, 112 bytes N64. A record of the level object pool as the path-animation code sees it: the same native layout

@@ -5,6 +5,7 @@
  * three words header, count, entries) into a local table, registers the entry words in the address map so the entry pointer the function returns maps back to its
  * N64 address, and frees the copy.
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "native/types.h"
 #include "nat_nb.h"
 #include "memory/res_chunks.h"

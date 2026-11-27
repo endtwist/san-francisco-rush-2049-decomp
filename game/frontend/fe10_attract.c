@@ -204,7 +204,7 @@ static int att_ctrl(AnimObj *e, AnimCtl *st, AnimScene *d)
         d2->flags = (s32)((u32)d2->flags & ~SCENE_HALTED);
         f = (u32)d->flags;
     } else if (f & SCENE_TOGGLES) {
-        AnimCtl *partner = d2->cur;
+        AnimCtl *partner = (AnimCtl *)d2->cur.owner;   /* the partner scene runs: its record is an AnimCtl */
 
         if (partner->mode & MODE_REVERSE)
             turn(partner, d2, MODE_REVERSE, MODE_FORWARD);

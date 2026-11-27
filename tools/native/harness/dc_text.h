@@ -9,12 +9,14 @@
  */
 #ifndef DC_TEXT_H
 #define DC_TEXT_H
+#include "../tools/native/harness/nat_ser.h"
 #include "dc_font.h"
 #include "rdl_args.h"
 #include "dc_tex_banks.h"
 #include "native/nat_res.h"
 #include "native/nat_res_typed.h"
 #include <stdlib.h>
+#include "../../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 #if __has_include("runtime/pp_mem.h")
 #include "runtime/pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
 #endif

@@ -29,7 +29,7 @@ cc_q() {
 run() { if [ -n "$BUILD_ONLY" ]; then echo "   built (BUILD_ONLY): $1"; else "$@"; fi; }
 G=$ROOT/game
 CF="-std=gnu11 -O1 -g -fsanitize=address,undefined -fwrapv -I$G/runtime -I$G/core -I$G"
-NAT="$G/native/native_layout.c $G/native/native_ser.c $ROOT/tools/native/harness/nat_live_view.c $HERE/live_view_stub.c"   # the live view (stack cells, scratch import) left native_ser.c for the harness (model-b f7a356d58)
+NAT="$G/native/native_layout.c $G/native/native_ser.c"
 NOCORE="$HERE/mem_ops_stub.c $HERE/callbacks_stub.c"   # native_ser.c needs gc_mem_ops, which only core/core.c defines: the tests that do not link core.c take the stub
 LIVE="$HERE/harness/nat_live_view.c $HERE/live_view_stub.c"   # the live memory view (cells, scratch import) is harness code since the production split
 M=$G/memory
@@ -71,7 +71,7 @@ run "$B/heap_test" 600 1 6
 RES=${RESOURCES_DIR:-$ROOT/Rush2049-Mac/Resources}
 if [ -d "$RES/data/res" ]; then
   echo "== res_test (183 resources on the native heap)"
-  cc_q $CF $NAT $NOCORE "$G/native/nat_heap.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c "$HERE/res_test.c" -lz -lm -o "$B/res_test"
+  cc_q $CF $NAT $NOCORE "$G/native/nat_heap.c" "$M/heap_init.c" "$M/heap_block_alloc.c" "$M/heap_alloc.c" "$M/heap_alloc_top.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c "$HERE/res_test.c" -lz -lm -o "$B/res_test"
   run "$B/res_test" "$RES"
 else
   echo "== res_test skipped: no $RES/data/res"
@@ -84,7 +84,7 @@ cc_q $CF -DosCreateMesgQueue=ref_osCreateMesgQueue -DosSendMesg=ref_osSendMesg -
    -DosSetEventMesg=ref_osSetEventMesg -Dgc_post_event=ref_gc_post_event -DosViSetEvent=ref_osViSetEvent -Dgc_vi_retrace=ref_gc_vi_retrace \
    -Dgc_vi_count=ref_gc_vi_count -DosGetCount=ref_osGetCount -DosGetTime=ref_osGetTime -DosYieldThread=ref_osYieldThread -c "$G/core/os_shim.c" -o "$B/os_shim_ref.o"
 cc_q -I"$REFD/src" -I"$REFD/refinc" $REFMEM $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_cont.c" "$G/native/nat_audio_task.c" "$G/native/nat_libc.c" "$G/native/nat_libm.c" "$G/native/nat_gu.c" "$G/native/nat_vsprintf.c" "$G/native/nat_host.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c \
-   "$B/os_shim_ref.o" "$G/core/core.c" "$G/core/pi_map.c" "$G/libultra/osAiSetFrequency.c" "$ROOT/tools/native/trig_ref.c" \
+   "$B/os_shim_ref.o" "$G/core/core.c" "$G/core/test/rdram_mirror.c" "$G/core/pi_map.c" "$G/libultra/osAiSetFrequency.c" "$ROOT/tools/native/trig_ref.c" \
    "$REFD"/pool_header_init.c "$REFD"/pool_linked_list_init.c "$REFD"/obj_pool_alloc.c "$REFD"/pool_node_remove.c \
    "$REFD"/heap_init.c "$REFD"/heap_alloc.c "$REFD"/heap_alloc_top.c "$REFD"/heap_alloc_at.c "$REFD"/heap_free.c "$REFD"/heap_block_size.c "$REFD"/heap_find.c \
    "$REFD"/heap_block_find.c "$REFD"/heap_poison.c "$HERE/callbacks_stub.c" "$HERE/platform_test.c" "$HERE/platform_ref.c" -lz -lm -lpthread -o "$B/platform_test"
@@ -93,7 +93,7 @@ grep -v "^nat_platform: \|^gamecore os_shim: " "$B/platform_test.log" || true
 [ $rc = 0 ] || exit 1
 ROM=${ROM_IMAGE:-"$ROOT/San Francisco Rush 2049 (USA).z64"}
 echo "== codec_check (nat_inflate_decompress / nat_lzss_decompress on the game's compressed resources; the run needs the ROM image)"
-cc_q $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_audio_task.c" "$G/native/nat_host.c" "$G/native/nat_libc.c" "$G/native/nat_libm.c" "$G/native/nat_gu.c" "$G/native/nat_vsprintf.c" "$G/core/core.c" "$G/core/pi_map.c" "$HERE/callbacks_stub.c" "$HERE/codec_check.c" -lz -lm -lpthread -o "$B/codec_check"
+cc_q $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_audio_task.c" "$G/native/nat_host.c" "$G/native/nat_libc.c" "$G/native/nat_libm.c" "$G/native/nat_gu.c" "$G/native/nat_vsprintf.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" "$G/core/pi_map.c" "$HERE/callbacks_stub.c" "$HERE/codec_check.c" -lz -lm -lpthread -o "$B/codec_check"
 if [ -f "$ROM" ] && [ -d "$RES/data/res" ]; then
   run "$B/codec_check" "$ROM" "$RES"
 else

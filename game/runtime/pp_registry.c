@@ -12,11 +12,13 @@
  *
  * ROM: none (C helper)
  */
+#include "../tools/native/harness/nat_ser.h"
 #include "state.h"
 #include <setjmp.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "../core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 int pp_prefer_ports = 1;
 int pp_use_hand = 1;

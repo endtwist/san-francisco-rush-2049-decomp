@@ -21,6 +21,7 @@
 #include <string.h>
 #include "pp_rt.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 #define NAT_WIN 1024u       /* the bytes a string call can reach: a window of this many bytes */
 #define NAT_WIN_PAD 8u

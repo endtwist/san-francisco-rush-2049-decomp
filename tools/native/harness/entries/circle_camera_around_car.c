@@ -6,6 +6,7 @@
 #include "../tools/native/harness/nat_thunk.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "../tools/native/harness/nat_ser.h"
 
 void circle_camera_around_car(const CarData *object, const f32 *carpos, const f32 *matrix);
 

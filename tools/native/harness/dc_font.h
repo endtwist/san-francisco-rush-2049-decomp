@@ -10,6 +10,7 @@
  */
 #ifndef DC_FONT_H
 #define DC_FONT_H
+#include "../tools/native/harness/nat_ser.h"
 #include "native/nat_font.h"
 #include "nat_thunk.h"
 

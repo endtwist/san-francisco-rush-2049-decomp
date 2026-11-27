@@ -517,8 +517,7 @@ typedef struct HleSnap {
 static void fill_live(void *user, uint32_t phys, uint8_t *dst)
 {
     (void)user;
-    nat_mem_read(0x80000000u | phys, dst, RDL_MEM_PAGE);   /* the native state is the game's memory */
-    nat_bridge_frame_bytes(phys, dst, RDL_MEM_PAGE);       /* the frame's output buffers (frame blocks, vertex buffers) from their typed members */
+    gfx_page_read(phys, dst, RDL_MEM_PAGE);   /* the page as the renderer reads it, composed from the typed state (frame blocks and vertex buffers included) */
 }
 
 /* Record one frame into `mem` (a store that takes the pages it reads), freeze the store and keep what the build needs besides the pages.

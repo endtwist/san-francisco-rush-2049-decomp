@@ -119,14 +119,14 @@ HAND_OBJS := $(BUILD)/obj/hand/hand_adapters.o $(patsubst %.c,$(BUILD)/obj/hand/
 VAL_OBJS  := $(BUILD)/obj/rt/pp_fallback_rom.o $(BUILD)/obj/rt/mipsi.o $(BUILD)/obj/rt/oracle.o $(HAND_OBJS) \
              $(BUILD)/obj/gen_hand/hand_discovered.o
 # hand ports cross-checked by the hand adapters + the core shim
-CORE_SRCS := $(GC)/core/core.c $(GC)/core/os_shim.c
-# the native state (game/native): the globals of the converted functions, the serializer and the native heap. A tree with converted
+CORE_SRCS := $(GC)/core/core.c $(GC)/core/test/rdram_mirror.c $(GC)/core/os_shim.c
+# the native state (game/native): the globals of the converted functions, the record codec and the native heap. A tree with converted
 # functions links them into every program that links the production library (the converted functions name the native globals).
-NATIVE_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/native/native_layout.c $(GC)/native/nat_callbacks.c $(GC)/native/native_ser.c $(GC)/native/nat_heap.c $(GC)/native/nat_locks.c $(GC)/native/nat_queues.c $(GC)/native/nat_font.c $(GC)/native/nat_res_typed.c $(GC)/native/loaders/nl_map.c $(GC)/native/loaders/nl_arr.c $(GC)/native/loaders/nl_res.c $(GC)/native/loaders/nl_objs.c $(GC)/native/loaders/nl_dl.c $(GC)/native/loaders/nl_formats.c $(GC)/native/nat_res_fill.c $(GC)/native/nat_host.c $(GC)/native/nat_audio_task.c $(GC)/native/loaders/nl_save.c $(GC)/native/loaders/nl_samplebank.c $(GC)/native/loaders/nl_samplebank_global.c $(GC)/boot/title_pos_calc.c $(GC)/boot/viewport_setup.c $(GC)/input/pad_host_read.c $(GC)/native/nat_bridge.c))
+NATIVE_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/native/native_layout.c $(GC)/native/nat_callbacks.c $(GC)/native/nat_records.c $(GC)/native/nat_heap.c $(GC)/native/nat_locks.c $(GC)/native/nat_queues.c $(GC)/native/nat_font.c $(GC)/native/nat_res_typed.c $(GC)/native/loaders/nl_map.c $(GC)/native/loaders/nl_arr.c $(GC)/native/loaders/nl_res.c $(GC)/native/loaders/nl_objs.c $(GC)/native/loaders/nl_dl.c $(GC)/native/loaders/nl_formats.c $(GC)/native/nat_res_fill.c $(GC)/native/nat_host.c $(GC)/native/nat_audio_task.c $(GC)/native/loaders/nl_save.c $(GC)/native/loaders/nl_samplebank.c $(GC)/native/loaders/nl_samplebank_global.c $(GC)/boot/title_pos_calc.c $(GC)/boot/viewport_setup.c $(GC)/input/pad_host_read.c $(GC)/native/nat_bridge.c))
 # The switch: the native state is the game's memory, so its code is part of the production library (the programs that link it no longer name these
 # objects; the two boot files are also in libgamecore.a: a duplicate object is dropped by the app's merge). The harness and the production-link programs below still list NATIVE_DEPS: an object named on the
 # command line is taken from there and the archive member of the same file is never pulled.
-NATIVE_LIB_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/native/native_layout.c $(GC)/native/nat_callbacks.c $(GC)/native/nat_platform.c $(GC)/native/nat_hw.c $(GC)/native/native_ser.c $(GC)/native/nat_heap.c $(GC)/native/nat_locks.c $(GC)/native/nat_queues.c $(GC)/native/nat_font.c $(GC)/native/nat_res_typed.c $(GC)/native/loaders/nl_map.c $(GC)/native/loaders/nl_arr.c $(GC)/native/loaders/nl_res.c $(GC)/native/loaders/nl_objs.c $(GC)/native/loaders/nl_dl.c $(GC)/native/loaders/nl_formats.c $(GC)/native/nat_res_fill.c $(GC)/native/nat_host.c $(GC)/native/nat_audio_task.c $(GC)/native/loaders/nl_save.c $(GC)/native/loaders/nl_samplebank.c $(GC)/native/loaders/nl_samplebank_global.c $(GC)/boot/title_pos_calc.c $(GC)/boot/viewport_setup.c $(GC)/input/pad_host_read.c $(GC)/native/nat_bridge.c))
+NATIVE_LIB_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/native/native_layout.c $(GC)/native/nat_callbacks.c $(GC)/native/nat_platform.c $(GC)/native/nat_hw.c $(GC)/native/nat_records.c $(GC)/native/nat_heap.c $(GC)/native/nat_locks.c $(GC)/native/nat_queues.c $(GC)/native/nat_font.c $(GC)/native/nat_res_typed.c $(GC)/native/loaders/nl_map.c $(GC)/native/loaders/nl_arr.c $(GC)/native/loaders/nl_res.c $(GC)/native/loaders/nl_objs.c $(GC)/native/loaders/nl_dl.c $(GC)/native/loaders/nl_formats.c $(GC)/native/nat_res_fill.c $(GC)/native/nat_host.c $(GC)/native/nat_audio_task.c $(GC)/native/loaders/nl_save.c $(GC)/native/loaders/nl_samplebank.c $(GC)/native/loaders/nl_samplebank_global.c $(GC)/boot/title_pos_calc.c $(GC)/boot/viewport_setup.c $(GC)/input/pad_host_read.c $(GC)/native/nat_bridge.c))
 # the C library, libm, gu and formatter routines as native code (native/nat_lib.h): linked with every native object set
 NATIVE_LIB_SRCS := native/nat_libc.c native/nat_libm.c native/nat_gu.c native/nat_vsprintf.c
 NATIVE_DEPS += $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(NATIVE_LIB_SRCS)))
@@ -134,22 +134,24 @@ NATIVE_LIB_DEPS += $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(N
 # the data sections of the code images into the native model (boot: nat_data_section.h)
 NATIVE_DEPS += $(BUILD)/host/native/nat_data_section.o
 NATIVE_LIB_DEPS += $(BUILD)/host/native/nat_data_section.o
-# the live memory view and the stack cells (tools/native/harness/nat_live_view.c): test and export code, in the production link only until the last
-# callers of the address view in game/ are converted
+# the live memory view and the stack cells (tools/native/harness/nat_live_view.c): test and export code. The harness programs link it with NATIVE_DEPS,
+# the registry library (test infrastructure) carries it for the others; the production library has none of it
 LIVE_VIEW_OBJ := $(BUILD)/host/harness/nat_live_view.o
 NATIVE_DEPS += $(LIVE_VIEW_OBJ)
-NATIVE_LIB_DEPS += $(LIVE_VIEW_OBJ)
+# the serializer and the address map (tools/native/harness/native_ser.c): test and export code, linked the same way; linking it sets nat_ser_hooks
+SER_OBJ := $(BUILD)/host/harness/native_ser.o
+NATIVE_DEPS += $(SER_OBJ)
 HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(CORE_SRCS))
 # the wave-1 oracle program: the ports are native functions, so it links the production libraries behind its own objects (the platform kernel of
 # libgamecore_ported.a replaces the reference kernel os_shim.c; the host core without it, with the PI map)
-ORACLE_HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(GC)/core/core.c $(GC)/core/pi_map.c)
+ORACLE_HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(GC)/core/core.c $(GC)/core/test/rdram_mirror.c $(GC)/core/pi_map.c)
 GCLIB := $(GCB)/lib/libgamecore.a
 
 # the production link of the stand-alone programs (regcheck, prodcheck, stubscan, shimcheck): what tools/playable/run links with the library:
 # the boot spine (hand-written, libgamecore.a), the host core without the reference kernel (os_shim.c), and the platform kernel
 # (nat_platform.c, nat_hw.c: also in the library; the object named on the command line wins)
 BOOT_NAMES := boot_os boot_pak boot_pfs boot_pfs_rom boot_res boot_spine boot_inflate boot_sched boot_libultra boot_vi boot_gfx boot_frontend boot_menu boot_players boot_mode boot_adapters boot_online
-PROD_LINK_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/boot/,$(addsuffix .c,$(BOOT_NAMES))) $(GC)/core/core.c $(GC)/core/pi_map.c $(GC)/native/nat_platform.c $(GC)/native/nat_hw.c)
+PROD_LINK_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/boot/,$(addsuffix .c,$(BOOT_NAMES))) $(GC)/core/core.c $(GC)/core/test/rdram_mirror.c $(GC)/core/pi_map.c $(GC)/native/nat_platform.c $(GC)/native/nat_hw.c)
 $(BUILD)/host/boot/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv -fno-strict-aliasing -I$(GC)/boot
 # rdl_hud.c was compiled as part of the render adapter unit (HAND_CFLAGS); it keeps those semantics as a source of its own
 $(BUILD)/host/render/rdl_hud.o: HOST_CFLAGS += -std=gnu11 -fwrapv -fno-strict-aliasing
@@ -161,13 +163,16 @@ all lib: $(LIB) $(REG_LIB)
 $(LIVE_VIEW_OBJ): $(GC)/../tools/native/harness/nat_live_view.c
 	@mkdir -p $(dir $@)
 	$(CC) $(DEPFLAGS) $(HOST_CFLAGS) -std=gnu11 -fwrapv -c $< -o $@
+$(SER_OBJ): $(GC)/../tools/native/harness/native_ser.c
+	@mkdir -p $(dir $@)
+	$(CC) $(DEPFLAGS) $(HOST_CFLAGS) -std=gnu11 -fwrapv -c $< -o $@
 
 # production = the ports + the hand-port sources + the native state + the runtime state (pp_rt.c); no registry, no shim table, no stub
 PROD_HAND_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS))
 PROD_OBJS := $(PROD_PORT_OBJS) $(BUILD)/obj/rt/pp_rt.o $(PROD_HAND_OBJS) $(NATIVE_LIB_DEPS)
 # the registry (test infrastructure): dispatch by ROM address, its tables, the hand adapter lanes, the shims and the loud-stub fallback
 REG_LIB  := $(BUILD)/libgamecore_registry.a
-REG_OBJS := $(PROD_REG_OBJ) $(BUILD)/obj/rt/pp_registry.o $(BUILD)/obj/rt/pp_shadow.o $(SHIM_OBJS) $(SHIM_FALLBACK_OBJS) $(HAND_OBJS) $(BUILD)/obj/gen_hand/hand_discovered.o
+REG_OBJS := $(LIVE_VIEW_OBJ) $(SER_OBJ) $(PROD_REG_OBJ) $(BUILD)/obj/rt/pp_registry.o $(BUILD)/obj/rt/pp_shadow.o $(SHIM_OBJS) $(SHIM_FALLBACK_OBJS) $(HAND_OBJS) $(BUILD)/obj/gen_hand/hand_discovered.o
 $(REG_LIB): $(REG_OBJS)
 	@mkdir -p $(dir $@)
 	@rm -f $@
@@ -294,8 +299,8 @@ $(BUILD)/shimcheck: $(ROOT)/shims/test_shims_prod.c $(ROOT)/shims/pp_shims.h $(R
 SHIM_ORACLE_OBJS := $(BUILD)/obj/shims/shim_oracle.o $(SHIM_OBJS) $(PORT_OBJS) \
 	$(BUILD)/obj/rt/mipsi.o $(BUILD)/obj/rt/pp_fallback_rom_shimoracle.o
 shimoracle: $(BUILD)/shim_oracle
-$(BUILD)/shim_oracle: $(SHIM_ORACLE_OBJS) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/core/core.c $(GC)/core/pi_map.c) $(SHIM_DEPS) $(LIB) $(GCLIB)
-	@$(CC) -o $@ $(SHIM_ORACLE_OBJS) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/core/core.c $(GC)/core/pi_map.c) $(SHIM_DEPS) $(LIB) $(GCLIB) -lz -lm -lpthread && echo "linked $@"
+$(BUILD)/shim_oracle: $(SHIM_ORACLE_OBJS) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/core/core.c $(GC)/core/test/rdram_mirror.c $(GC)/core/pi_map.c) $(SHIM_DEPS) $(LIB) $(GCLIB)
+	@$(CC) -o $@ $(SHIM_ORACLE_OBJS) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/core/core.c $(GC)/core/test/rdram_mirror.c $(GC)/core/pi_map.c) $(SHIM_DEPS) $(LIB) $(GCLIB) -lz -lm -lpthread && echo "linked $@"
 
 # the oracle's port units, named as their objects are (obj/<name>.o; tools/port/mutgate.py)
 list:
