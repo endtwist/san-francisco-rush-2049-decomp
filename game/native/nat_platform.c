@@ -29,7 +29,11 @@
 #include "native/nat_kernel_view.h"
 
 #include <pthread.h>
+#include <stdint.h>
 #include <stdio.h>
+#if defined(__x86_64__) || defined(__i386__)
+#include <xmmintrin.h>
+#endif
 #include <stdlib.h>
 #include <string.h>
 
@@ -221,6 +225,25 @@ static void preempt_check(void)
     if (h && h->priority > me->priority) resched(me, 0);
 }
 
+/* ROM: 0x800049F0 __setfpcsr (nat_fpu_set_fcsr): see nat_platform.h. The host mode is per host thread, as the FCSR is per OSThread (libultra saves it
+ * in the thread context). */
+void nat_fpu_set_fcsr(uint32_t fcsr)
+{
+    int fs = (fcsr >> 24) & 1;
+#if defined(__aarch64__)
+    uint64_t fpcr;
+    __asm__ volatile("mrs %0, fpcr" : "=r"(fpcr));
+    fpcr = fs ? (fpcr | (UINT64_C(1) << 24)) : (fpcr & ~(UINT64_C(1) << 24));     /* FPCR.FZ */
+    __asm__ volatile("msr fpcr, %0" : : "r"(fpcr));
+#elif defined(__x86_64__) || defined(__i386__)
+    unsigned csr = _mm_getcsr();
+    csr = fs ? (csr | 0x8040u) : (csr & ~0x8040u);                                  /* MXCSR FTZ (bit 15) and DAZ (bit 6) */
+    _mm_setcsr(csr);
+#else
+    (void)fs;                                   /* no flush-to-zero control on this host (wasm): denormals are kept */
+#endif
+}
+
 static void *thread_main(void *p)
 {
     OSThread *t = (OSThread *)p;
@@ -229,6 +252,7 @@ static void *thread_main(void *p)
     while (g_cur != t) pthread_cond_wait(&h->cv, &g_mu);
     if (g_hooks.thread_start) g_hooks.thread_start(t);
     pthread_mutex_unlock(&g_mu);
+    nat_fpu_set_fcsr(NAT_FCSR_THREAD_START);        /* the FCSR osCreateThread gives every thread (nat_platform.h) */
     t->entry(t->arg);
     pthread_mutex_lock(&g_mu);
     t->state = OS_STATE_STOPPED;

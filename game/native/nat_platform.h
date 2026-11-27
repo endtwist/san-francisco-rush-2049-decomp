@@ -84,6 +84,18 @@ int32_t osGetThreadPri(OSThread *t);
 void osSetThreadPri(OSThread *t, int32_t pri);
 OSThread *nat_thread_current(void);             /* the running thread (the implicit host thread before any start) */
 
+/* The FPU control/status word of the calling thread (the R4300 FCSR, libultra __setfpcsr / ctc1 $31). Only FS (bit 24, flush denormal
+ * results to zero) has a host counterpart: it sets the host flush-to-zero mode of the calling host thread (arm64 FPCR.FZ; x86 MXCSR FTZ and
+ * DAZ). Every game thread starts with the FCSR osCreateThread gives it, NAT_FCSR_THREAD_START (FS and the Invalid trap enable): thread_main
+ * sets it before the entry runs, and the three thread bodies that write the FCSR in the ROM (main, game and simulation thread) call this at
+ * the same place with NAT_FCSR_GAME. The rounding mode (bits 0..1) is 0 at every site, the host default (round to nearest). The trap
+ * enables (bits 7..11) are not implemented: a correct run never traps (an FP exception on the console ends in the exception handler with
+ * no recovery, the game hangs), so nothing the game does depends on them. A host without a flush-to-zero control (wasm) keeps denormals
+ * (tools/native/design_decisions.tsv, __setfpcsr). */
+#define NAT_FCSR_THREAD_START 0x01000800u     /* FPCSR_FS | FPCSR_EV, the word osCreateThread stores (ROM: 0x8000700C..0x80007010) */
+#define NAT_FCSR_GAME 0x01000E00u             /* FS | EV | EZ | EO (ROM: the __setfpcsr calls at 0x80002250, 0x8000250C, 0x800E7834) */
+void nat_fpu_set_fcsr(uint32_t fcsr);
+
 /* the host's view of the switches: a program that keeps per-thread state outside the OSThread (the emulated runtime's frame
  * pointers) saves and restores it here. All three run with the scheduler locked: they must not call the os* functions. */
 typedef struct NatKernelHooks {
