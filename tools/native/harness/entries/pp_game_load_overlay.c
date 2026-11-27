@@ -8,6 +8,7 @@
 #include "../tools/native/harness/nat_ser.h"
 #include "../tools/native/harness/nat_thunk.h"
 #include "native/nat.h"
+#include "native/nat_heap.h"
 
 void pp_game_load_overlay(void *area, u32 area_size, void (*bss_clear)(void), s8 *loaded, u32 rom);
 
@@ -20,7 +21,11 @@ static PPRet dc_thunk_pp_game_load_overlay(const PPArg *a)
     memset(&r, 0, sizeof r);
     if (bss_clear == NULL)
         pp_fault("game_load_overlay entry: a bss range of no overlay", bss_start);
-    pp_game_load_overlay(nat_map_host(dst), end - dst, bss_clear, (s8 *)nat_ptr(a[6].v.i), a[7].v.i);
+    /* the area is bytes of the default heap (overlay_region() of nat_heap.c: the arena place of the region block's payload), which heap_alloc_at claims: its
+     * place in the arena, not the host bytes the address map gives the N64 address (the overlay's own globals live there: heap_find found no heap) */
+    Heap *h = nat_heap_default();
+    void *area = h != NULL && dst >= h->origin && dst - h->origin < nat_heap_end_pos(h) ? (void *)nat_heap_place(h, dst - h->origin) : nat_map_host(dst);
+    pp_game_load_overlay(area, end - dst, bss_clear, (s8 *)nat_ptr(a[6].v.i), a[7].v.i);
     return r;
 }
 const PPPortInfo dc_info_pp_game_load_overlay = { "game_load_overlay", 0x800A11E4u, "iiiiiiii", 'v', 32, dc_thunk_pp_game_load_overlay, 'g' };
