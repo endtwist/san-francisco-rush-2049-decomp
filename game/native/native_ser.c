@@ -1210,6 +1210,8 @@ static void *obj_create_n(s32 sid, u32 n64, u32 count, u32 stride, int *fresh)
     }
     const NatObj *old = obj_find(phys);
     if (old && PHYS(old->n64) == phys && old->sid == sid) return old->host;
+    if (old && old->sid == sid && old->count > 1 && old->stride != 0 && (phys - PHYS(old->n64)) % old->stride == 0)
+        return (u8 *)old->host + (size_t)((phys - PHYS(old->n64)) / old->stride) * st->native_size;   /* an element of a record table (nat_heap_alloc_records / _table) */
     u8 *pre_live = NULL;
     if (old && nat_ser_snap && PHYS(old->n64) == phys) {
         /* another view of the same bytes stands there: the new view's bytes are read through it, its members go to the image and it turns dormant */

@@ -1,8 +1,7 @@
 /*
  * nat_voice.h -- the voice slot table and the request node pool (game/audio/voice_request_*.c): 24-byte slots in a heap block reached
  * through snd_voices.table, request nodes in a pool block reached through the free list (voice_req_free_list, typed head and tail) and the active list
- * (voice_req_active_list). A slot and a node are heap record objects (VoiceSlot, VoiceReq) made at their addresses,
- * the way nat_snd.h makes the sound nodes. The request units keep their own copies of the queueing and lookup code (as the originals do),
+ * (voice_req_active_list). The table and the pool are record tables over their heap blocks (heap_alloc_record: element k is table[k]). The request units keep their own copies of the queueing and lookup code (as the originals do),
  * so each file's V3 evidence covers it; this header holds only the object accessors.
  */
 #ifndef NAT_VOICE_H
@@ -10,6 +9,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_list.h"
+#include "native/nat_heap.h"
 
 
 #define VOICE_SLOT_N64_SIZE 24u
@@ -24,7 +24,9 @@ static inline VoiceSlot *voice_slot_any(u32 index)
 {
     if (snd_voices.table == NULL)
         return NULL;
-    return (VoiceSlot *)nat_obj_at(NAT_SID_VoiceSlot, nat_map_n64(snd_voices.table) + index * VOICE_SLOT_N64_SIZE);
+    if (index < (u32)snd_voice_slot_count.count)
+        return &snd_voices.table[index];
+    return (VoiceSlot *)nat_obj_at(NAT_SID_VoiceSlot, heap_payload_origin(snd_voices.table) + index * VOICE_SLOT_N64_SIZE);   /* past the table: the next block's bytes */
 }
 
 /* The slot of the voice table at `index`, or NULL when there is no table or the index is beyond the voices the system was started with
@@ -39,7 +41,7 @@ static inline VoiceSlot *voice_slot(u32 index)
 /* Node `index` of the request pool (the block voice_req.pool points at: 32-byte nodes). */
 static inline VoiceReq *voice_req_pool_node(u32 index)
 {
-    return (VoiceReq *)nat_obj_at(NAT_SID_VoiceReq, nat_map_n64(voice_req.pool) + index * VOICE_REQ_N64_SIZE);
+    return &voice_req.pool[index];
 }
 
 /* The node at the back of the free list (the one the request units take), or NULL when the pool is used up (the original stores
