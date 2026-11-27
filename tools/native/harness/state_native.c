@@ -841,12 +841,14 @@ static void pif_patch(u32 phys, u32 v)
  * first read of a session: the command packed, the SI DMA written and read inside the call, 0x80037AA4.. = 00000000 recorded), those words are the answer
  * here (only then: a call whose switch events bring PIF words, a Controller Pak access of many transactions, gets each answer at its wait). The block is the native one (bl_pif_block), so the words go into it as pif_patch puts event words. The PIF clears its status byte (byte 63, which
  * the pack sets to 1) at every run, as boot_os.c pif_run does: a word the recording does not hold as changed (0x80037ADC 0 -> 1 -> 0 inside the call). */
+const u32 *dc_si_recorded_read(u32 *n, u32 lo, u32 hi);     /* dc_main.c */
 static int dc_si_read_keep(u8 *block)
 {
     u32 n;
     const u32 *w;
     if (dc_si_answer(block)) return 1;          /* the recorded block of this read (an SI answer event: the Controller Pak's pages, the controllers) */
     w = dc_real_callee_words(&n, DC_PIF_RAM & 0x1FFFFFFFu, (DC_PIF_RAM & 0x1FFFFFFFu) + 64);
+    if (!w) w = dc_si_recorded_read(&n, DC_PIF_RAM & 0x1FFFFFFFu, (DC_PIF_RAM & 0x1FFFFFFFu) + 64);
     for (u32 i = 0; i < n; i++) pif_patch(w[2 * i], w[2 * i + 1]);
     block[63] = 0;
     return 1;
