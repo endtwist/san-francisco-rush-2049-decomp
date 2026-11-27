@@ -2371,7 +2371,7 @@ member	text_t	font_slot	0x0	0	4	1	4	be	s32			N3.tsv	23
 member	text_t	tex_slot	0x24	4	4	1	4	be	s32			N3.tsv	18
 member	text_t	bank	0x70	8	4	1	4	be	ptr			N3.tsv	145
 member	text_t	glyphs	0x80	16	4	1	4	be	ptr			N3.tsv	38
-member	text_t	page_tex	0xA0	24	4	4	4	be	ptr			heap_types.spec	20
+member	text_t	page_tex	0xA0	24	4	4	4	be	ptr	NlTexture		heap_types.spec	20
 member	text_t	char_to_glyph	0xF8	56	2	256	2	be	s16			heap_types.spec	20
 member	text_t	tex_fmt	0x388	568	4	1	4	be	s32			N3.tsv	11
 member	text_t	tex_siz	0x3A8	572	4	1	4	be	s32			N3.tsv	11
@@ -2410,7 +2410,7 @@ member	place_counter_color_t	g	0x1	1	1	1	1	be	u8				1
 member	place_counter_color_t	b	0x2	2	1	1	1	be	u8				1
 member	hud_word_table_t	first_word	0x0	0	4	1	4	be	s32				12
 member	hud_word_table_t	second	0x4	4	4	1	4	be	s32				36
-member	model_tabs_t	ptr	0x0	0	4	1	4	be	ptr			decomp struct field Tab.ptr (port generator comment)	15
+member	model_tabs_t	ptr	0x0	0	4	1	4	be	ptr	NlModel		decomp struct field Tab.ptr (port generator comment)	15
 member	model_tabs_t	count	0x4	8	4	1	4	be	s32			decomp struct field .count (port generator comment)	4
 member	cheats_t	tail_lock_value	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	cheats_t	cone_mines_value	0x2	2	2	1	2	be	s16			N3.tsv	3
@@ -2733,13 +2733,13 @@ member	ModelRec	child	0x16	26	2	1	2	be	s16			decomp struct field Node.child (por
 member	ModelRec	sibling	0x18	28	2	1	2	be	s16			decomp struct field Node.sibling (port generator comment)	21
 member	ModelRec	mode	0x1A	30	2	1	2	be	s16			heap_types.spec	20
 member	ModelRec	light	0x1C	32	4	1	4	be	ptr	NodeLights		heap_types.spec	20
-member	ModelRec	tex	0x20	40	4	4	4	be	ptr			heap_types.spec	20
+member	ModelRec	tex	0x20	40	4	4	4	be	ptr	NlTexture		heap_types.spec	20
 member	ModelRec	rect	0x30	72	4	1	4	be	ptr	DlRect		heap_types.spec	20
 member	ModelRec	clip	0x34	80	4	1	4	be	ptr	DlRect		heap_types.spec	20
-member	ModelRec	pal	0x38	88	4	1	4	be	ptr			heap_types.spec	20
+member	ModelRec	pal	0x38	88	4	1	4	be	ptr	NlPalette		heap_types.spec	20
 member	ModelRec	v3C	0x3C	96	4	1	4	be	u32		alpha:u8@0,blue:u8@1,green:u8@2,red:u8@3	decomp struct field ModelSlot.v3C (port generator comment)	36
 member	ModelRec	texture1	0x40	100	4	1	4	be	u32			decomp struct field .texture1 (port generator comment)	6
-member	palette_tab_t	pal	0x0	0	4	1	4	be	ptr			decomp struct field .pal (port generator comment)	9
+member	palette_tab_t	pal	0x0	0	4	1	4	be	ptr	NlPalette		decomp struct field .pal (port generator comment)	9
 member	palette_tab_t	count	0x4	8	4	1	4	be	s32			decomp struct field .count (port generator comment)	3
 member	effect_nodes_t	free_list	0x0	0	4	1	4	be	u32			N2.tsv	6
 member	venue_scene_count_t	count	0x0	0	4	1	4	be	s32				3
@@ -3627,7 +3627,7 @@ member	coins_t	next_number	0x354	4	4	1	4	be	s32			N2.tsv	5
 member	names_t	chars	0x0	0	1	1	1	be	u8			N3.tsv	1
 member	fog_t	value	0x0	0	4	1	4	be	f32			N2.tsv	6
 member	places_t	player	0x0	0	1	1	1	be	s8			N3.tsv	4
-member	TextureBank	first	0x0	0	4	1	4	be	ptr			decomp struct field .first (port generator comment)	25
+member	TextureBank	first	0x0	0	4	1	4	be	ptr	NlTexture		decomp struct field .first (port generator comment)	25
 member	TextureBank	count	0x4	8	4	1	4	be	s32			decomp struct field Tab.count (port generator comment)	2
 member	cp_hdr_t	start_time	0x0	0	2	1	2	be	s16			ours race/race.h:41 (RACE_CP_HDR)	7
 member	cp_hdr_t	loop_checkpoint	0x2	2	2	1	2	be	s16			N12.tsv	47
@@ -29171,8 +29171,8 @@ member	TexAnimRow	ticks	0xA	14	2	1	2	be	s16			heap_types.spec	20
 member	TexAnimRow	time	0xC	16	4	1	4	be	f32			heap_types.spec	20
 member	TexAnimRow	data	0x10	24	4	1	4	be	ptr			heap_types.spec	20
 member	TexItem	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
-member	TexItem	resource	0x4	8	4	1	4	be	ptr			heap_types.spec	20
-member	TexItem	output	0x8	16	4	1	4	be	ptr			heap_types.spec	20
+member	TexItem	resource	0x4	8	4	1	4	be	ptr	NlTexture		heap_types.spec	20
+member	TexItem	output	0x8	16	4	1	4	be	u32			heap_types.spec	20
 member	TexSequence	count	0x0	0	2	1	2	be	s16			heap_types.spec	20
 member	TexSequence	maximum	0x2	2	2	1	2	be	s16			heap_types.spec	20
 member	TexSequence	direction	0x4	4	2	1	2	be	s16			heap_types.spec	20
@@ -31413,3 +31413,47 @@ member	NlRoutePt8	type	0x7	7	1	1	1	be	u8			heap_types.spec	20
 member	NlFontGlyph	image	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	NlFontGlyph	code	0x4	4	1	8	1	be	bytes			heap_types.spec	20
 member	NlFontMetrics	hdr	0x0	0	1	16	1	be	bytes			heap_types.spec	20
+member	NlModelLevel	tex	0x0	0	2	1	2	be	u16			heap_types.spec	20
+member	NlModelLevel	flags	0x2	2	2	1	2	be	u16			heap_types.spec	20
+member	NlModelLevel	dist	0x4	4	4	1	4	be	f32			heap_types.spec	20
+member	NlModelLevel	dl	0x8	8	4	1	4	be	ptr			heap_types.spec	20
+member	NlModelLevel	vtx	0xC	16	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	name	0x0	0	1	12	1	be	bytes			heap_types.spec	20
+member	NlModel	fmt	0xC	12	4	1	4	be	u32			heap_types.spec	20
+member	NlModel	radius	0x10	16	4	1	4	be	f32			heap_types.spec	20
+member	NlModel	spare	0x14	20	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	nlevels	0x16	22	2	1	2	be	s16			heap_types.spec	20
+member	NlModel	level[0].tex	0x18	24	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[0].flags	0x1A	26	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[0].dist	0x1C	28	4	1	4	be	f32			heap_types.spec	20
+member	NlModel	level[0].dl	0x20	32	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	level[0].vtx	0x24	40	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	level[1].tex	0x28	48	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[1].flags	0x2A	50	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[1].dist	0x2C	52	4	1	4	be	f32			heap_types.spec	20
+member	NlModel	level[1].dl	0x30	56	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	level[1].vtx	0x34	64	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	level[2].tex	0x38	72	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[2].flags	0x3A	74	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[2].dist	0x3C	76	4	1	4	be	f32			heap_types.spec	20
+member	NlModel	level[2].dl	0x40	80	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	level[2].vtx	0x44	88	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	level[3].tex	0x48	96	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[3].flags	0x4A	98	2	1	2	be	u16			heap_types.spec	20
+member	NlModel	level[3].dist	0x4C	100	4	1	4	be	f32			heap_types.spec	20
+member	NlModel	level[3].dl	0x50	104	4	1	4	be	ptr			heap_types.spec	20
+member	NlModel	level[3].vtx	0x54	112	4	1	4	be	ptr			heap_types.spec	20
+member	NlPalette	name	0x0	0	1	16	1	be	bytes			heap_types.spec	20
+member	NlPalette	first	0x10	16	1	1	1	be	u8			heap_types.spec	20
+member	NlPalette	last	0x11	17	1	1	1	be	u8			heap_types.spec	20
+member	NlPalette	spare	0x12	18	2	1	2	be	u16			heap_types.spec	20
+member	NlPalette	colors	0x14	24	4	1	4	be	ptr			heap_types.spec	20
+member	NlTexture	name	0x0	0	1	16	1	be	bytes			heap_types.spec	20
+member	NlTexture	width	0x10	16	2	1	2	be	u16			heap_types.spec	20
+member	NlTexture	height	0x12	18	2	1	2	be	u16			heap_types.spec	20
+member	NlTexture	siz	0x14	20	1	1	1	be	u8			heap_types.spec	20
+member	NlTexture	fmt	0x15	21	1	1	1	be	u8			heap_types.spec	20
+member	NlTexture	palette	0x16	22	2	1	2	be	s16			heap_types.spec	20
+member	NlTexture	image	0x18	24	4	1	4	be	ptr			heap_types.spec	20
+member	NlTexture	flags	0x1C	32	4	1	4	be	u32			heap_types.spec	20
+member	NlTexture	spare	0x20	36	4	1	4	be	u32			heap_types.spec	20

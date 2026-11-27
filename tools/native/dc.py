@@ -408,6 +408,9 @@ def resolve(idx, spec):
     for a, m in idx.manifest.items():
         if m['name'] == spec:
             return [idx.target(a)]
+    for a, al in sorted(idx.rom_aliases().items()):     # the name a source's `ROM: 0xADDR name` header gives (a native name: pak_error_box_show of pak_error_box)
+        if spec in al:
+            return [idx.target(a)]
     die('%s: not a function name, ROM address or file' % spec)
 
 

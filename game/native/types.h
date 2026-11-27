@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include <stddef.h>
 #include "native/nat_index_union.h"
+#include "native/nat_tex_frame.h"
 #include "native/loaders/nl_objs.h"   /* NlPalette: palette records of the state (TrackLight, CarModelSlot) */
 
 typedef struct rdram_base_t rdram_base_t;
@@ -859,8 +860,6 @@ typedef struct GuMtx GuMtx;       /* a fixed-point matrix (native/gu_types.h) */
 /* loader types the model points at (game/native/loaders): declared here, defined by the loader headers */
 typedef struct NlFontGlyph NlFontGlyph;
 typedef struct NlFontMetrics NlFontMetrics;
-typedef struct NlModel NlModel;
-typedef struct NlPalette NlPalette;
 typedef struct NlProfile NlProfile;
 typedef struct NlRoutePt8 NlRoutePt8;
 typedef struct NlTexture NlTexture;
@@ -1698,6 +1697,10 @@ enum {
     NAT_SID_NlRoutePt8 = 826,
     NAT_SID_NlFontGlyph = 827,
     NAT_SID_NlFontMetrics = 828,
+    NAT_SID_NlModelLevel = 829,
+    NAT_SID_NlModel = 830,
+    NAT_SID_NlPalette = 831,
+    NAT_SID_NlTexture = 832,
 };
 
 /* rdram_base_t: 4 bytes native, 128 bytes N64 */
@@ -8023,11 +8026,11 @@ struct TexAnimRow {
     const void *data;
 };
 
-/* TexItem: 24 bytes native, 12 bytes N64 */
+/* TexItem: 32 bytes native, 12 bytes N64 */
 struct TexItem {
     u8 *name;
-    const NlTexture *resource;
-    const void *output;
+    NlTexture *resource;   /* the texture entry the item names: a record of its bank (TextureBank.first), whose image pointer tex_anim_update sets */
+    TexFrame output;   /* the frame the item shows: its texture's image (flipbook-image texture) or its display list's set-image word (nat_tex_frame.h) */
 };
 
 /* TexSequence: 24 bytes native, 20 bytes N64 */

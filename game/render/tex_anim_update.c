@@ -14,7 +14,7 @@
  * address, the items of a sequence (TexItem) and the textures they name (NlTexture, the loader's bank entry). A row's palette is the 16-bit
  * big-endian colours of a texture image at the address of its data word (the renderer reads them there); a row of kind 9 or 10 names a display
  * list, which tex_dl_scroll changes in place. A texture whose flags have bit 27 shows the sequence's frame through its image pointer;
- * any other has its display list's image command set to the frame's word (tex_dl_set_image).
+ * any other has its display list's image command set to the frame's word (tex_dl_set_image): the item's TexFrame (nat_tex_frame.h).
  *
  * ROM: 0x800BD2C8 (1884 bytes)
  */
@@ -22,7 +22,6 @@
 #include "native/nat_bounds.h"
 #include "native/nat.h"
 #include "native/loaders/nl_objs.h"
-#include "native/nat_gbi.h"
 
 void tex_dl_scroll(u8 *commands, s32 x, s32 y, s32 right, s32 bottom);   /* render/tex_dl_scroll.c */
 void tex_dl_set_image(u8 *dl, u32 value);                                  /* render/tex_dl_set_image.c */
@@ -35,7 +34,6 @@ static inline TexItem *tex_sequence_item(const TexSequence *seq, s32 i)
     return &seq->items[i];
 }
 
-#define FLIPBOOK_IMAGE 134217728u    /* texture flags bit 27: the sequence's frames replace the texture's image pointer */
 #define STATIC_FRAMES static_flipbook_frames   /* the static frame table the first six tracks use (a sequence's items can be it) */
 
 /* entry i of the palette `palette` (16-bit big-endian colours of the texture image) */
@@ -183,7 +181,7 @@ void tex_anim_update(void)
                 oa->time = oa->time - tick_dt;
                 if (oa->time <= 0.0f) {
                     NlTexture *texture;
-                    const void *frame;
+                    TexFrame frame;
 
                     oa->time = oa->default_time;
                     if (oa->direction) {
@@ -195,12 +193,12 @@ void tex_anim_update(void)
                         if (oa->current < 0)
                             oa->current = (s16)(oa->count - 1);
                     }
-                    texture = (NlTexture *)tex_sequence_item(oa, oa->maximum)->resource;   /* the entry the sequence animates */
+                    texture = tex_sequence_item(oa, oa->maximum)->resource;   /* the entry the sequence animates */
                     frame = tex_sequence_item(oa, oa->current)->output;
-                    if (texture->flags & FLIPBOOK_IMAGE)
-                        texture->image = (u8 *)frame;
+                    if (texture->flags & TEX_FRAME_IMAGE_FLAG)
+                        texture->image = (u8 *)frame.image;
                     else
-                        tex_dl_set_image(texture->image, frame == TEX_OUTPUT_NO_IMAGE ? TEX_OUTPUT_NO_IMAGE_WORD : gfx_address_of(frame));
+                        tex_dl_set_image(texture->image, frame.word);   /* the set-image word the frame texture's list held */
                 }
             }
             k++;

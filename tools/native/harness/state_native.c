@@ -225,9 +225,16 @@ static OSMesg msg_of_word(u32 v)
 }
 /* a slot word of kernel queue q: the frame request queue holds the display requests of frame_submit_and_poll_inputs, the record in its stack frame
  * (a shadow stack address), which natively is the one record nat_frame_request */
+static u32 dc_frame_request_word;   /* the stack address a slot of the frame request queue named at the call's entry: the word of nat_frame_request() */
 static OSMesg kmsg_of_word(const OSMesgQueue *q, u32 v)
 {
-    if (q == nat_queue(NAT_Q_FRAME_REQUEST) && v >= 0x80800000u && v < 0x80840000u) return (OSMesg)nat_frame_request();
+    if (q == nat_queue(NAT_Q_FRAME_REQUEST) && v >= 0x80800000u && v < 0x80840000u) {
+        NatFrameMsg *m = nat_frame_request();
+
+        dc_frame_request_word = v;
+        m->type = (s16)(*nat_cell(v & ~3u) >> 16);   /* the record's type as the case holds it (the s16 at the stack address: 2750 for a display request) */
+        return (OSMesg)m;
+    }
     return msg_of_word(v);
 }
 static u32 word_of_msg(OSMesg m)
@@ -236,6 +243,7 @@ static u32 word_of_msg(OSMesg m)
 
     if (m == (OSMesg)pad_si_event_message()) return DC_SI_MESSAGE;
     if ((vw = vi_word_of_message(m)) != 0) return vw;
+    if (m == (OSMesg)nat_frame_request() && dc_frame_request_word != 0 && !nat_foreign_origin(m, &vw)) return dc_frame_request_word;   /* not placed at a frame of the call (frame_request_below_) */
     return (uintptr_t)m <= 0xFFFFFFFFu ? (u32)(uintptr_t)m : nat_map_n64(m);
 }
 
@@ -871,6 +879,35 @@ static void pif_export(u8 *rdram)
 #define DC_VI_CLOCK 0x8002C368u
 static int32_t dc_vi_clock0;
 
+/* The video manager's two contexts (libultra __OSViContext, 0x30 bytes each from DC_VI_CONTEXT: state u16, retrace count u16, frame buffer, mode, control,
+ * queue, message) and the current / pending context words (__osViCurr, __osViNext): the fields the case holds are the native contexts' (osViGetCurrentFramebuffer
+ * and osViGetNextFramebuffer read the frame buffers), the others keep the native values */
+static void vi_contexts_prepare(const u32 *w, u32 n)
+{
+    NatViView v;
+    u32 c, x;
+
+    nat_hw_vi_view(&v);
+    if (entry_word(w, n, DC_VI_CURR, &c) && (c == DC_VI_CONTEXT || c == DC_VI_CONTEXT + 0x30u))
+        nat_hw_vi_current_restore(c == DC_VI_CONTEXT + 0x30u);
+    for (int k = 0; k < 2; k++) {
+        u16 state, retrace_count;
+        u32 framep, control, a = DC_VI_CONTEXT + 0x30u * (u32)k;
+        const OSViMode *modep;
+        OSMesgQueue *msgq;
+        OSMesg msg;
+
+        nat_hw_vi_context(v.context[k], &state, &retrace_count, &framep, &modep, &control, &msgq, &msg);
+        if (entry_word(w, n, a, &x)) { state = (u16)(x >> 16); retrace_count = (u16)x; }
+        if (entry_word(w, n, a + 4u, &x)) framep = x;
+        if (entry_word(w, n, a + 8u, &x)) {     /* the mode: a custom mode buffer of bv_mode_build, or an element of the libultra mode table (vi_mode_table) */
+            if (x == K_VI_CUSTOM_MODE || x == K_VI_CUSTOM_MODE + 0x50u) modep = &nat_vi.custom[(x - K_VI_CUSTOM_MODE) / 0x50u];
+            else if (x != 0 && !nat_is_token(nat_map_host(x))) modep = (const OSViMode *)nat_map_host(x);
+        }
+        if (entry_word(w, n, a + 0xCu, &x)) control = x;
+        nat_hw_vi_context_restore(k, state, retrace_count, framep, modep, control);
+    }
+}
 static void vi_clock_prepare(const u32 *w, u32 n)
 {
     u32 v;
@@ -1057,8 +1094,37 @@ extern const DcPtrRoot dc_ptr_roots[] __attribute__((weak));
 extern const unsigned dc_nptr_roots __attribute__((weak));
 
 /* the words of the typed pointer variables bound the record arrays the import guesses (native_ser.c array_bounds_build) */
+static u32 dc_img_be32(const u8 *img, u32 n64) { const u8 *b = img + (n64 & 0x1FFFFFFFu); return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3]; }
+static u32 dc_member_origin(const void *member) { u32 w; return nat_root_origin(member, &w) ? w : 0; }
 static void dc_ptr_roots_bounds(const u8 *img)
 {
+    /* the record arrays of the texture, palette and model banks (NlTexture, NlPalette, NlModel: texture_tabs / palette_tabs / model_tabs) end with the bank's
+     * count of records, and none runs over the font block text.bank names (the loader's font records, nat_font.c): a bank or a glyph page texture whose block header the case does not hold is bounded by them */
+    for (unsigned slot = 0; slot < sizeof texture_tabs / sizeof texture_tabs[0]; slot++) {
+        u32 at = dc_member_origin(&texture_tabs[slot].first), first, count;
+        if (at == 0) continue;
+        first = dc_img_be32(img, at);
+        count = dc_img_be32(img, at + 4u);
+        if (first != 0 && count != 0 && count <= 8192u) nat_ser_array_end_add(first + count * 36u);
+    }
+    for (unsigned slot = 0; slot < sizeof palette_tabs / sizeof palette_tabs[0]; slot++) {     /* the palette banks: 24-byte records */
+        u32 at = dc_member_origin(&palette_tabs[slot].pal), first, count;
+        if (at == 0) continue;
+        first = dc_img_be32(img, at);
+        count = dc_img_be32(img, at + 4u);
+        if (first != 0 && count != 0 && count <= 8192u) nat_ser_array_end_add(first + count * 24u);
+    }
+    for (unsigned slot = 0; slot < sizeof model_tabs / sizeof model_tabs[0]; slot++) {     /* the model banks: 88-byte records */
+        u32 at = dc_member_origin(&model_tabs[slot].ptr), first, count;
+        if (at == 0) continue;
+        first = dc_img_be32(img, at);
+        count = dc_img_be32(img, at + 4u);
+        if (first != 0 && count != 0 && count <= 4096u) nat_ser_array_end_add(first + count * 88u);
+    }
+    {
+        u32 at = dc_member_origin(&text.bank);
+        if (at != 0) nat_ser_array_end_add(dc_img_be32(img, at));
+    }
     if (&dc_ptr_roots[0] && &dc_nptr_roots)
         for (unsigned i = 0; i < dc_nptr_roots; i++)
             if ((dc_ptr_roots[i].n64 & 0x1FFFFFFFu) + 4u <= RDRAM_MAX) {
@@ -1677,6 +1743,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     frame_request_place(objects);
     pif_prepare(w, n);
     vi_clock_prepare(w, n);
+    vi_contexts_prepare(w, n);
     pfs_prepare(w, n);
     if (objects && wanted(objects, "heap_handles", NULL)) dc_heap_handles_prepare(w, n);   /* `dc-objects: heap_handles`: the handle tables first */
     if (objects && wanted(objects, "ghost_slot_base", NULL)) dc_ghost_slot_base_prepare(w, n);

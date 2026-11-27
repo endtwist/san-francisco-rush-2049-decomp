@@ -9,7 +9,7 @@
  * The tables are the typed records (TexAnimRow, TexSequence, TexItem). The resource lookups are direct calls; the entries
  * they return are the loaders' records (NlTexture, NlPalette): a row's data word and an item's output are the addresses of the entry's image
  * pointer and palette colours, as the original read them from the entry. tex_dl_image_get is a direct call on the commands of the entry's
- * display list.
+ * display list: an item's output (TexFrame, nat_tex_frame.h) is the image of a flipbook-image texture or the set-image word of the list.
  *
  * ROM: 0x800BDAA8 (744 bytes)
  */
@@ -20,7 +20,7 @@
 
 void *res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
-const void *tex_dl_image_get(const u8 *dl);     /* render/tex_dl_image_get.c */
+u32 tex_dl_image_get(const u8 *dl);     /* render/tex_dl_image_get.c: the set-image word of a texture's display list */
 
 
 /* item i of a sequence (the items are an array of the track's item tables, tex_flipbook_items_lo / _hi or static_flipbook_frames) */
@@ -52,7 +52,7 @@ static NlTexture *find_texture(const char *name)
  * a byte at a step; from 0x400 the boot segment's code (ROM 0x1000 on, which IPL3 copies there). The first hit is the 0xDF of the instruction
  * DFAE0000 (ld t6, 0(sp)) at 0x80009BD0, so the walk returns its "no image" value. Origin: the walk run over the ROM's
  * boot segment with the low 0x400 bytes of 211 recorded native images (every session, every frame: the same result). */
-#define ABSENT_ENTRY_DL_IMAGE TEX_OUTPUT_NO_IMAGE
+#define ABSENT_ENTRY_DL_IMAGE TEX_FRAME_NO_IMAGE
 
 /* the image of a texture entry (its texels, or the display list of a display-list texture) and its flags */
 static const u8 *texture_image(const NlTexture *entry)
@@ -110,12 +110,12 @@ void pp_tex_anim_init(void)
                 continue;
             }
             item->resource = entry;
-            if (texture_flags(entry) & 134217728)
-                item->output = texture_image(entry);
+            if (texture_flags(entry) & TEX_FRAME_IMAGE_FLAG)
+                item->output = (TexFrame){ 0, texture_image(entry) };
             else if (entry != NULL)
-                item->output = tex_dl_image_get(entry->image);   /* the image of the entry's display list */
+                item->output = (TexFrame){ tex_dl_image_get(entry->image), NULL };   /* the set-image word of the entry's display list */
             else
-                item->output = ABSENT_ENTRY_DL_IMAGE;   /* an absent entry: what the original's walk of the console's memory from 0 finds */
+                item->output = (TexFrame){ ABSENT_ENTRY_DL_IMAGE, NULL };   /* an absent entry: what the original's walk of the console's memory from 0 finds */
             seq->time = seq->default_time;
             seq->current = seq->maximum;
         }

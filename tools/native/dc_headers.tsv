@@ -109,6 +109,7 @@ game/objects/car_anim_slot_update.c	dc-direct: 0x8008D6B0=math/mat3_copy.c
 game/objects/profile_mode_set.c	dc-inline: 0x800A2504, 0x800A1DD4   (pak_note_mark_dirty and its callee pak_dirty_mark are native functions called directly)
 game/objects/track_prop_sound_init.c	dc-direct: 0x800B0F68=audio/res_palette_find.c
 game/physics/skid_quad_init.c	dc-direct: 0x8008B474=math/vector_copy_scale.c, 0x8008B424=math/vec3_inv_len.c, 0x8008C074=render/poly_record_set.c
+game/physics/skid_segment_update.c	dc-direct: 0x8008C074=render/poly_record_set.c   (skid_segment_start calls skid_quad_init, a native function of its own file, whose vector_copy_scale and poly_record_set run inside it untraced; the recording, of a skid_segment_start with skid_quad_init inlined, lists that poly_record_set and the final one as its own calls: both run for real, their words are compared)
 game/race/circuit_code_apply.c	dc-direct: 0x800DC628=game/save/code_bits_begin.c, 0x800DC57C=game/save/code_bits_read.c, 0x800FDF88=game/race/race_record_begin.c, 0x800F34D8=game/modes/circuit_session_rebuild.c
 game/race/controller_missing_ticker.c	dc-direct: 0x800B4360=render/rdl_text_sprintf.c, 0x800A4770=game/libc/strcat.c, 0x800B71D4=game/frontend/text_draw.c, 0x800B3FA4=game/frontend/text_width.c
 game/race/load_frame.c	dc-direct: 0x800ADD58=game/track/world_raycast.c
@@ -451,8 +452,6 @@ game/objects/track_prop_sound_init.c	dc-include: "dc_tex_banks.h"
 game/objects/track_prop_sound_init.c	dc-pre: dc_palette_banks_prepare();   (res_palette_find, run directly, searches the palette banks: loader arrays the state import leaves as tokens, decoded from the case words, dc_tex_banks.h)
 game/objects/track_prop_sound_init.c	dc-pre: Target *dc_t = (Target *)((EffectNode *)dc_arg_struct(NAT_SID_EffectNode, a[0].v.i))->link;
 game/objects/track_prop_sound_init.c	dc-pre: if (dc_t != NULL && dc_t != NAT_PTR_NONE && dc_t->data != NULL && dc_t->data != NAT_PTR_NONE) dc_t->data = (TargetData *)nat_bytes_view(nat_map_n64(dc_t->data), 48);   (the prop's data word names its model name, a string of the track data: read as bytes, not as the AnimCtl the pool root's import types the word)
-game/audio/res_palette_find.c	dc-include: "dc_tex_banks.h"
-game/audio/res_palette_find.c	dc-pre: dc_palette_banks_prepare();   (the palette banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/audio/snd_voice_rank_apply.c	dc-direct: 0x80091B00=audio/snd_cmd_alloc.c   (the command allocation the native code calls as it is: the reference of a perturbed variant runs it for real too, so a perturbed pool word meets the same allocation on both sides)
 game/save/profile_mode_get.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
 game/save/profile_car_set.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
@@ -512,14 +511,11 @@ game/ai/audio_options_layout_measure.c	dc-include: "dc_text.h"
 game/ai/audio_options_layout_measure.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
 game/frontend/options_screen_draw.c	dc-include: "dc_text.h"
 game/frontend/options_screen_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/results_player_panel_anim.c	dc-include: "dc_text.h"
+game/frontend/results_player_panel_anim.c	dc-pre: dc_text_prepare();   (text_font_set, text_width and text_draw run for real: text.bank / text.glyphs become the metrics objects of the font block (nat_font_attach), as the game holds them; the import leaves the block's arena place, which the refresh takes for another font and installs again (char_to_glyph): dc_text.h)
 game/frontend/ui_frame_draw.c	dc-include: "dc_text.h"
-game/frontend/ui_frame_draw.c	dc-include: "dc_g3.h"
 game/frontend/ui_frame_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
 game/frontend/ui_frame_draw.c	dc-pre: dc_input_buffer_tex_view();   (the directory entries the sprite slots name: host entries decoded from the words of the case, dc_tex_banks.h)
-game/frontend/ui_frame_draw.c	dc-pre: dc_palette_banks_prepare();   (the palette banks whose count word the case holds: dc_tex_banks.h)
-game/frontend/ui_frame_draw.c	dc-pre: dc_input_buffer_palettes_view();   (the palette records the textured slots take from the banks by index, of a bank whose count word the call does not read: dc_tex_banks.h)
-game/frontend/ui_frame_draw.c	dc-pre: dc_vtx_buffers();   (the frame's vertex buffers: the cursor the function sets maps back to the address, dc_g3.h)
-game/frontend/ui_frame_draw.c	dc-pre: dc_frame_blocks();   (the frame display-list blocks the 3D scene words are appended to: dc_g3.h)
 game/frontend/ui_frame_draw.c	dc-pre: dc_text_resources_open();   (the screen callbacks run for real: one that loads its font the first time (text_font_set) has the native fill read the extracted files of the resources folder, dc_text.h)
 game/frontend/attract_demo_race.c	dc-answer: 0x800FB2C8   (race_prepare_step loads the venue through the resource loader and the heap, whose effect the state of the case cannot reproduce: its recorded words and result are used, it is not run; it has its own diffcheck)
 game/audio/audio_options_anim.c	dc-inline: 0x80007C68   (memcpy: the native code copies directly, so the reference of a perturbed variant runs it for real too)

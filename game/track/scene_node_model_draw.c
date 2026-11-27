@@ -74,9 +74,7 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
     f32 z;
     DlRect clip_rect;
 
-    if ((s32)(node->id & 1023) >= list->count)
-        pp_fault("scene node: model id beyond its list", node->id);
-    set = &list->ptr[node->id & 1023];
+    set = &list->ptr[node->id & 1023];   /* the original reads the record without a test of the list's count */
     lod = set->nlevels - 1;
     if (node->flags & NODE_LEVEL_FORCED) {
         lod = (s32)(node->flags & 3);
