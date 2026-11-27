@@ -9225,7 +9225,7 @@ extern u8 fmt_results_drone[8];
 extern GfxCmd rsp_init_dl[7];
 extern GfxCmd rdp_init_dl[17];
 extern InflateWindow inflate_window;
-extern TexAnimRow tex_anim_rows[60];
+extern TexAnimRow tex_anim_rows[62];   /* 0x8011A368 .. 0x8011A840: the rows of the 19 lists, up to the last list's null row at 0x8011A82C */
 extern TexSequence tex_sequences[210];
 extern TexItem tex_flipbook_items_hi[40];
 extern TexItem tex_flipbook_items_lo[31];

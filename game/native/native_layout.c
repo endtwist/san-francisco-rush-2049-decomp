@@ -31270,7 +31270,7 @@ _Static_assert(offsetof(HandleSlotArray, slot) == 0, "HandleSlotArray.slot");
 TexItem tex_flipbook_items_lo[31];
 TexItem tex_flipbook_items_hi[40];
 TexSequence tex_sequences[210];
-TexAnimRow tex_anim_rows[60];
+TexAnimRow tex_anim_rows[62];
 InflateWindow inflate_window;
 GfxCmd rdp_init_dl[17];
 GfxCmd rsp_init_dl[7];
@@ -62125,7 +62125,7 @@ const NatRoot nat_roots[] = {
     { "tex_flipbook_items_hi", (void *)tex_flipbook_items_hi, 0x801190D4u, 40, 12, sizeof(TexItem), 678, 0, 0 },
     { "tex_sequences", (void *)tex_sequences, 0x801192B4u, 210, 20, sizeof(TexSequence), 679, 0, 0 },
     { "tex_flipbook_table", (void *)tex_flipbook_table, 0x8011A31Cu, 19, 4, sizeof(tex_flipbook_table_t), 170, 0, 0 },
-    { "tex_anim_rows", (void *)tex_anim_rows, 0x8011A368u, 60, 20, sizeof(TexAnimRow), 677, 0, 0 },
+    { "tex_anim_rows", (void *)tex_anim_rows, 0x8011A368u, 62, 20, sizeof(TexAnimRow), 677, 0, 0 },
     { "tex_anim_table", (void *)tex_anim_table, 0x8011A840u, 19, 4, sizeof(tex_anim_table_t), 171, 0, 0 },
     { "track_name_strings", (void *)track_name_strings, 0x8011A8D8u, 19, 4, sizeof(void *), -1, 10, 4 },
     { "venue_name_addr", (void *)venue_name_addr, 0x8011A924u, 19, 4, 4, -1, 5, 4 },

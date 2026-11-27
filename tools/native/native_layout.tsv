@@ -512,7 +512,7 @@ root	static_flipbook_frames		0x8011905C	0	12	10	12	be	struct	TexItem		lane-model
 root	tex_flipbook_items_hi		0x801190D4	0	12	40	12	be	struct	TexItem		lane-model	
 root	tex_sequences		0x801192B4	0	20	210	20	be	struct	TexSequence		lane-model	
 root	tex_flipbook_table		0x8011A31C	0	4	19	4	be	struct	tex_flipbook_table_t		lane-model	
-root	tex_anim_rows		0x8011A368	0	20	60	20	be	struct	TexAnimRow		lane-model	
+root	tex_anim_rows		0x8011A368	0	20	62	20	be	struct	TexAnimRow		lane-model	
 root	tex_anim_table		0x8011A840	0	4	19	4	be	struct	tex_anim_table_t		lane-model	
 root	track_name_strings		0x8011A8D8	0	4	19	4	be	ptr				1000000
 root	venue_name_addr		0x8011A924	0	4	19	4	be	u32				1
