@@ -227,6 +227,11 @@ static void prepare_kernel(const u32 *w, u32 n)
         for (u32 o = 0; o < 0x18; o += 4) touched |= entry_word(w, n, k->n64 + o, &v);
         k->snap = 0;
         if (!touched) continue;
+        {   /* a record of zeros (msgCount and msg 0) is a queue the original has not made yet: the call makes it (pad_init's SI event queue), export_made writes it */
+            u32 count = 0, buf = 0;
+            if (!entry_word(w, n, k->n64 + 0x10, &count) && !entry_word(w, n, k->n64 + 0x14, &buf)) count = 1;
+            if (count == 0 && buf == 0) continue;
+        }
         nat_queue_create((NatQueueId)k->id);
         if (entry_word(w, n, k->n64 + 8, &v)) q->validCount = (s32)v;
         if (entry_word(w, n, k->n64 + 0xC, &v)) q->first = (s32)v;
