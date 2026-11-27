@@ -187,7 +187,6 @@ int boot_run(const BootConfig *cfg)
     g_cfg = cfg;
     boot_res_thread_name = boot_os_current_name;     /* names the thread in the cartridge log */
     if (boot_res_open(cfg->resources) != 0) return -1;
-    pp_rt_init();
     pp_spin_hook = boot_os_spin;          /* ports' busy-waits hand on hardware time (pp_spin) */
     boot_install();
     if (boot_res_power_on() != 0) return -1;
