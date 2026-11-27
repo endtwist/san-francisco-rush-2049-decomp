@@ -129,14 +129,9 @@ wait 30
 press 0 0080 4 30
 waitstate 40 2000
 wait 30
-press 0 0004 4 30
-press 0 0004 4 30
-press 0 0004 4 30
-press 0 0004 4 30
 press 0 0080 4 16
 waitstate 80 2000
 wait 60
-press 0 0001 4 40
 press 0 0001 4 40
 press 0 0080 4 16
 waitstate 100 2000
@@ -173,15 +168,9 @@ wait 30
 press 0 0080 4 30
 waitstate 40 2000
 wait 30
-press 0 0004 4 30
-press 0 0004 4 30
-press 0 0004 4 30
-press 0 0004 4 30
 press 0 0080 4 16
 waitstate 80 2000
 wait 60
-press 0 0001 4 40
-press 0 0001 4 40
 press 0 0001 4 40
 press 0 0080 4 16
 waitstate 100 2000
