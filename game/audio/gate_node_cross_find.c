@@ -17,7 +17,7 @@
 s32 gate_node_cross_find(s16 who, s16 route)
 {
     RoadView road = road_view();
-    const Checkpoint *gate = &checkpoints[nat_idx(who, 10)];
+    const Checkpoint *gate;
     const RoadBranch *r;
     f32 dir[2];
     s16 first = 1;
@@ -29,6 +29,7 @@ s32 gate_node_cross_find(s16 who, s16 route)
     r = road_branch(&road, route);
     if (r->type == 2)
         return who == 0 ? 0 : -1;
+    gate = &checkpoints[nat_idx(who, 10)];   /* after the two early returns: they return for any `who` (the original reads the checkpoint only here) */
     dir[0] = gate->normal[0];
     dir[1] = gate->normal[2];
     for (i = 0; i < (s32)r->num; i++) {
