@@ -208,7 +208,11 @@ static void kernel_image_write(u8 *img)
         const OSMesgQueue *q = qs[i];
         u32 a = 0, buf = 0;
         for (int k = 0; k < k_nqueues; k++) if (k_queues[k].obj && k_queues[k].obj == q) { a = k_queues[k].n64; buf = k_queues[k].buf; }
-        if (!a) { unknown_queues++; continue; }
+        if (!a) {
+            if (nat_kernel_on_stack(q)) continue;   /* a queue that is a local of a thread (the power-on wait's): the reference's lies on its shadow stack (excluded) */
+            unknown_queues++;
+            continue;
+        }
         kw32(img, a + 0x00, K_THREAD_TAIL);
         kw32(img, a + 0x04, K_THREAD_TAIL);
         kw32(img, a + 0x08, (u32)q->validCount);
