@@ -76,12 +76,12 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
     }
     if (mode) {
         CarData *state = &NAT_AT(game_car, index);
-        u32 values;
+        const u32 *values;
         Car *vehicle = &NAT_AT(cars, index);
         state->color = 255;
-        values = NAT_AT(venue_ptr_table, track_index);
-        state->texture0 = (u32)(s32)nat_peek_u32(values);
-        state->texture1 = (u32)(s32)nat_peek_u32(values);
+        values = (const u32 *)NAT_AT(venue_ptr_table, track_index);
+        state->texture0 = values[0];
+        state->texture1 = values[0];
         car_paint_palette_build(index, NAT_AT(slots, index).model, (u8)vehicle->tune, (u8)vehicle->variant, (u8)vehicle->style);
     }
     car_parts_color_set(index, (const u32 *)&car_default_color);

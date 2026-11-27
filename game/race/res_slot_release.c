@@ -23,17 +23,17 @@ void res_slot_release(s32 i)
 
     NAT_IDX(i, 64);
     slot = &res_slots[i];
-    if (slot->p0C == 0)
+    if (slot->data == NULL)
         return;
     while (taskcount != 0) {
         if (!race_load_spin_hook)
-            pp_fault("race_load: gfx task count != 0 and no host spin hook (only the threaded boot can wait here)", 0x80096130u);
+            pp_fault("race_load: gfx task count != 0 and no host spin hook (only the threaded boot can wait here)", (u32)taskcount);
         race_load_spin_hook();
     }
     nat_heap_lock_take();
-    heap_free(nat_map_host(slot->p0C), 0);
+    heap_free(slot->data, 0);
     nat_heap_lock_give();
-    slot->p0C = 0;
+    slot->data = NULL;
     model_tabs[i].ptr = NULL;
     model_tabs[i].count = 0;
     texture_tabs[i].first = NULL;

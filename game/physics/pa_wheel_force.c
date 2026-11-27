@@ -19,7 +19,7 @@
 #include "native/nat_idx.h"
 #include "physics/contact_native.h"
 
-_Static_assert(offsetof(Car, wheel_cell_3) - offsetof(Car, wheel_cell_0) == 3 * sizeof(u32), "the four grid cells of the car are not consecutive");
+_Static_assert(offsetof(Car, wheel_cell_3) - offsetof(Car, wheel_cell_0) == 3 * sizeof(const u8 *), "the four grid cells of the car are not consecutive");
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16), "sviscode");
 _Static_assert(offsetof(Car, roadboost_3) - offsetof(Car, roadboost) == 3 * sizeof(s16), "roadboost");
 _Static_assert(offsetof(Car, sound_flags_3) - offsetof(Car, sound_flags_0) == 3 * sizeof(s16), "sound_flags");
@@ -69,28 +69,28 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
     s32 vertex = 0;                   /* the edge of the best face */
     f32 tube[3];
     const u32 w = nat_idx(wheel, WHEELS);
-    u32 *const cell_of = &car->wheel_cell_0;
+    const u8 **const cell_of = &car->wheel_cell_0;
     u16 *const hint = &car->wheelPoly[0];
     u16 *const visual = &car->sviscode[0];
     s16 *const boost = &car->roadboost;
     s16 *const attributes = &car->sound_flags_0;
     CollPoly *best = NULL;
     f32 deepest = START_DEPTH;
-    u32 cell;
+    const u8 *cell;
     u32 t;
-    u32 src;
+    const u8 *src;
     u32 n;
     u32 i;
     f32 x = coll_floor(pos[0]);
     f32 z = coll_floor(pos[2]);
 
     cell = coll_cell_find(cell_of[w], (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), &slot);
-    if (cell == 0) {
+    if (cell == NULL) {
         no_road(pos, out, code, basis, visual, boost, attributes, (s32)w);
         return;
     }
     cell_of[w] = cell;
-    t = coll_u16(cell + 12 + 2 * (u32)slot);
+    t = coll_u16(cell + 12 + 2 * slot);
     if (coll_u8(cell + 3) & (16u << (slot & 31)))
         t |= 0x10000u;
     if (t == 0) {

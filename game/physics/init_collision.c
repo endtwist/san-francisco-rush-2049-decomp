@@ -29,7 +29,7 @@ void init_collision(Car *p)
     f32 *const vec[5] = { &p->CENTERFORCE_x, &p->peak_body_force_0_x, &p->peak_body_force_1_x, &p->peak_center_force_0_x,
                           &p->peak_center_force_1_x };
     f32 *const body[4] = { &p->BODYFORCE_0_x, &p->BODYFORCE_1_x, &p->BODYFORCE_2_x, &p->BODYFORCE_3_x };
-    u32 *const cell[4] = { &p->wheel_cell_0, &p->wheel_cell_1, &p->wheel_cell_2, &p->wheel_cell_3 };
+    const u8 **const cell[4] = { &p->wheel_cell_0, &p->wheel_cell_1, &p->wheel_cell_2, &p->wheel_cell_3 };
     s32 i;
     s32 j;
 

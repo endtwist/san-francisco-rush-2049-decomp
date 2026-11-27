@@ -5,15 +5,17 @@
  * segment back when record 0 is behind it, and keeps the maximum progress in cars[0].path_node. The best index is not set before the search.
  *
  * ROM: 0x800D169C (556 bytes)
- * Native: the points are route_pts->pts[] (RoadPoint) and the count map_net; the position is game_car[0].pos. The unset best index is the word of the
- * original's frame (a cell of the shadow stack), read and written back as the original does.
+ * Native: the points are route_pts->pts[] (RoadPoint) and the count map_net; the position is game_car[0].pos. The original leaves the best index
+ * unset when no point is nearer than route_search_start_distance (or the route is empty): it then uses the word its frame slot still holds. Here the
+ * index starts as ROUTE_BEST_UNSET, the value that word is taken to hold.
  */
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "audio/nat_frame.h"
 
 void race_route_progress(void);
+
+#define ROUTE_BEST_UNSET 0      /* the best index when the search sets none (the original's stale frame word) */
 
 static void progress_max(s32 idx)
 {
@@ -23,17 +25,16 @@ static void progress_max(s32 idx)
 
 void race_route_progress(void)
 {
-    u32 *best_slot = NAT_FRAME_SLOT(0x68, 0x60);   /* the original's best-index word: stale until the search sets it */
     s32 n = map_net;
     f32 x = game_car[0].pos[0];
     f32 y = game_car[0].pos[1];
     f32 z = game_car[0].pos[2];
     f32 best = route_search_start_distance;
-    s32 idx;
+    s32 idx = ROUTE_BEST_UNSET;
     const RoadPoint *pt;
 
     if (n > 0) {
-        s32 found = (s32)*best_slot;
+        s32 found = idx;
         s32 i;
 
         for (i = 0; i < n; i++) {
@@ -48,9 +49,8 @@ void race_route_progress(void)
                 found = i;
             }
         }
-        *best_slot = (u32)found;
+        idx = found;
     }
-    idx = (s32)*best_slot;
     if (idx & 1) {
         progress_max(idx - 1);
         return;

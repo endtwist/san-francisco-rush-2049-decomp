@@ -25,7 +25,7 @@ enum { NAMES_SCENE = 39, NAMES_PROPS = 19, NAMES_SIGNS = 27, NAMES_TRACK = 98 };
 /* the name k of the table that starts at word `first` of venue_ptr_table (an index into the array, not an address) */
 static const u8 *name_string(s32 first, s32 k)
 {
-    return (const u8 *)nat_map_host(venue_ptr_table[NAT_IDX(first + k, 248)]);
+    return (const u8 *)venue_ptr_table[NAT_IDX(first + k, 248)];
 }
 
 void venue_ids_init_and_spawn(void)

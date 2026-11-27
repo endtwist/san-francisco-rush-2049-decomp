@@ -32,7 +32,7 @@ static void spin_gfx_count(void)
 {
     while (taskcount != 0) {
         if (!race_load_spin_hook)
-            pp_fault("race_load: gfx task count != 0 and no host spin hook (only the threaded boot can wait here)", 0x800A5BB8u);
+            pp_fault("race_load: gfx task count != 0 and no host spin hook (only the threaded boot can wait here)", (u32)taskcount);
         race_load_spin_hook();
     }
 }
@@ -60,12 +60,12 @@ void race_load_slots_reset(void)
     for (i = 0; i < RESOURCE_SLOTS; i++) {
         const ResSlot *slot = &res_slots[i];
 
-        if (slot->p0C != 0 && slot->active == 0)
+        if (slot->data != NULL && slot->active == 0)
             res_slot_release(i);
     }
     lang.language = 0;
     for (i = 0; i < RESOURCE_SLOTS; i++)
-        if (res_slots[i].p0C != 0)
+        if (res_slots[i].data != NULL)
             lang.language = (u8)(i + 1);
     pp_heap_compact(NULL);
     pp_lang_init();

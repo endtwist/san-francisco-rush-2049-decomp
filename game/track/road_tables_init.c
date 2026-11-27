@@ -29,9 +29,9 @@ void road_tables_init(const u8 *road)
         count[i] = (u16)((road[2 * i] << 8) | road[2 * i + 1]);
     chase_cam_target = (RoadResource *)road;
     segs = road + 16;
-    g_segs.table_addr = nat_map_n64(segs);
+    g_segs.table_addr = segs;
     grid = segs + (u32)(count[0] * 132);
-    g_grid_base = nat_map_n64(grid);
+    g_grid_base = grid;
     polys = grid + (u32)(count[1] * 20);
     g_polys = (CollPoly *)polys;
     verts = polys + (u32)(count[2] * 24);
@@ -40,7 +40,7 @@ void road_tables_init(const u8 *road)
     movcoll_items = (void *)items;
     movcoll_item_count.count = count[4];
     vidx = items + (u32)(count[4] * 32);
-    g_vidx = nat_map_n64(vidx);
-    g_polylists = nat_map_n64(vidx + (u32)(s32)count[5]);
+    g_vidx = vidx;
+    g_polylists = vidx + (u32)(s32)count[5];
     coll_road_loaded();     /* a new road: the kept views of the old one's grid and segments go */
 }

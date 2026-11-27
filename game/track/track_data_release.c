@@ -19,7 +19,7 @@ void track_data_release(s32 unused)
 {
     (void)unused;
     venue_whdr_entries = 0;
-    scene_boxes = 0;
+    scene_boxes = NULL;
     player_xform_table_clear();
     res_slot_release(track_res_slots.world_hdr_slot);
     res_slot_release(track_res_slots.chunk_file_slot);
