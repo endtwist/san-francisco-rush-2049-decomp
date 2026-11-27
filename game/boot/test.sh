@@ -18,17 +18,19 @@ OUT="$GCB/boot-test"; mkdir -p "$OUT"
 export DUMPS=${DUMPS:-$ROOT/dumps}
 CF="-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter -Wno-unused-function"
 make -s -C "$G/runtime" lib GC_BUILD_DIR="$GCB" >/dev/null   # the production library: the native state the boot sources name
+# the shadow stacks and the native state of the image (the serializer and its live view) under the oracle and the two checks
+NAT_LINK="$G/runtime/pp_shadow.c $ROOT/tools/native/harness/nat_live_view.c $ROOT/tools/native/harness/native_ser.c"
 # inflate_check runs the native decoder on the native state of the image (harness/state_native.c, the serializer) and links the boot sources the library names
-INFL_LINK="$G/runtime/pp_shadow.c $ROOT/tools/native/harness/nat_live_view.c $ROOT/tools/native/harness/native_ser.c $ROOT/tools/native/harness/state_native.c $D/boot_spine.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c $D/boot_adapters.c $D/boot_pfs.c $D/boot_pfs_rom.c $D/boot_online.c"
+INFL_LINK="$NAT_LINK $ROOT/tools/native/harness/state_native.c $D/boot_spine.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c $D/boot_adapters.c $D/boot_pfs.c $D/boot_pfs_rom.c $D/boot_online.c"
 BOOT_SRCS="$D/test/oracle_spine.c $D/boot_inflate.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c $D/boot_adapters.c $D/boot_pfs.c $D/boot_pfs_rom.c $D/boot_online.c"
-cc $CF -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/oracle_boot" \
-   "$D/test/oracle_boot.c" "$D/test/oracle_stubs.c" "$D/test/host_stubs.c" $BOOT_SRCS "$G/runtime/pp_registry.c" "$GCB/ported/libgamecore_ported.a" "$G/runtime/test/pp_fallback_rom.c" \
+cc $CF -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -I"$ROOT/tools/native/harness" -o "$OUT/oracle_boot" \
+   "$D/test/oracle_boot.c" "$D/test/oracle_stubs.c" "$D/test/host_stubs.c" $BOOT_SRCS $NAT_LINK "$ROOT/tools/native/harness/state_native.c" "$G/runtime/pp_registry.c" "$GCB/ported/libgamecore_ported.a" "$G/runtime/test/pp_fallback_rom.c" \
    "$G/math/sign_extend_call.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" "$G/core/pi_map.c" \
    "$G/physics/pa_flag_reset.c" "$G/physics/pa_input_smooth.c" "$G/physics/pa_pre_sub.c" -lz -lm -lpthread
 if [ "$BUILD_ONLY" = 1 ]; then
   # the two ROM-data check programs build too
   CHK_LINK="$G/core/pi_map.c $GCB/ported/libgamecore_ported.a $G/physics/pa_flag_reset.c $G/physics/pa_input_smooth.c $G/physics/pa_pre_sub.c"
-  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/lzss_check" "$D/test/lzss_check.c" "$D/test/host_stubs.c" "$D/boot_res.c" "$D/boot_spine.c" \
+  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -I"$ROOT/tools/native/harness" -o "$OUT/lzss_check" "$D/test/lzss_check.c" "$D/test/host_stubs.c" "$D/boot_res.c" "$D/boot_spine.c" $NAT_LINK \
      $D/boot_inflate.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c $D/boot_adapters.c $D/boot_pfs.c $D/boot_pfs_rom.c $D/boot_online.c \
      "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" $CHK_LINK -lz -lm -lpthread
   cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -I"$ROOT/tools/native/harness" -o "$OUT/inflate_check" "$D/test/inflate_check.c" "$D/test/host_stubs.c" "$D/boot_res.c" "$D/boot_inflate.c" \
@@ -37,15 +39,10 @@ if [ "$BUILD_ONLY" = 1 ]; then
 fi
 set +e
 "$OUT/oracle_boot" "$D/test/cases_boot.txt" -c "$OUT/branches_unexecuted.txt" | grep -v '^INVALID'; rc=${PIPESTATUS[0]}
-# the DEFLATE decoder (boot_inflate.c, references/audio-musyx.md): designed streams generated at test time + the ghost2 entry capture
-# (dumps/fA/caps; lines whose dumps are missing SKIP)
+# the DEFLATE decoder (boot_inflate.c, references/audio-musyx.md): the designed streams generated at test time; inflate_check (below, with
+# the ROM) runs their whole-decoder lines (inf_ram) C vs ROM on the native state (the decoder has no registry port the oracle could run)
 rc5=0
 python3 "$D/test/gen_cases_inflate.py" "$OUT/inflate" "$OUT/cases_inflate.txt" || rc5=1
-export BOOT_INFLATE_CASES="$OUT/cases_inflate.txt" BOOT_LOAD_DIR="$OUT/inflate"
-BOOT_ORACLE_CACHE=${BOOT_ORACLE_CACHE:-$OUT} "$OUT/oracle_boot" "$OUT/cases_inflate.txt" -c "$OUT/branches_unexecuted_inflate.txt" \
-  -f inf_ram > "$OUT/inflate.log"
-[ $? -eq 0 ] || rc5=1
-grep -E '^(VALIDATED|VACUOUS|UNTESTED|FAIL|COVER)' "$OUT/inflate.log" | grep -v ' line ' | grep 'inf_ram'
 rc2=0
 if [ "${BOOT_MUTATION:-0}" = 1 ]; then
   python3 "$D/test/mutate_boot.py" "$OUT/oracle_boot" "$D/test/cases_boot.txt" || rc2=1
@@ -56,7 +53,7 @@ ROMF=${GC_ROM:-"$ROOT/San Francisco Rush 2049 (USA).z64"}
 if [ -f "$ROMF" ]; then
   # the production library (native state, platform kernel, hardware) and the host core under the two checks
   CHK_LINK="$G/core/pi_map.c $GCB/ported/libgamecore_ported.a $G/physics/pa_flag_reset.c $G/physics/pa_input_smooth.c $G/physics/pa_pre_sub.c"
-  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/lzss_check" "$D/test/lzss_check.c" "$D/test/host_stubs.c" "$D/boot_res.c" "$D/boot_spine.c" \
+  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -I"$ROOT/tools/native/harness" -o "$OUT/lzss_check" "$D/test/lzss_check.c" "$D/test/host_stubs.c" "$D/boot_res.c" "$D/boot_spine.c" $NAT_LINK \
      $D/boot_inflate.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c $D/boot_adapters.c $D/boot_pfs.c $D/boot_pfs_rom.c $D/boot_online.c \
      "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" $CHK_LINK -lz -lm -lpthread
   RES="${RUSH_RESOURCES:-$GCB/resources}"
