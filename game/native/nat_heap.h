@@ -146,6 +146,8 @@ const NatHeapRecord *nat_heap_record_nth(unsigned i);
  * nat_heap.c calls both itself for heap.default_heap's chain and its handle tables at the first lookup after an import. */
 void nat_heap_adopt(Heap *h);
 void nat_heap_adopt_record(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, void *host);                    /* the i-th live record over a payload (NULL past the last) */
+/* the importer's record array of `host` holds only its first `count` records (the import guessed it too long: a record of another type follows them) */
+void nat_heap_record_trim(const void *host, u32 count);
 
 /* Records the caller keeps (decoded tables of a resource: the road tables, the font metrics) that stand for the original's `count` records of
  * struct sid, `stride` bytes apart, at a heap place: the record list names them by that place (heap_payload_origin, the record codec's words),

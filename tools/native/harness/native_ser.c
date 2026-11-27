@@ -806,6 +806,13 @@ static void heap_array_adopt(const NatObj *o)
     nat_heap_adopt_record((Heap *)ar->owner, PHYS(o->n64) - PHYS(ar->n64), o->sid, o->count, o->stride, o->host);
 }
 
+/* a record array object the import made from a heap_array_from guess: its block's header is not in the case */
+static int heap_array_guessed(const NatObj *o)
+{
+    u32 base, count;
+    return !o->owned && array_block_at(PHYS(o->n64), o->stride, &base, &count) == 0;
+}
+
 void *nat_ser_import_ptr_typed(u32 v, s32 target)
 {
     if (target >= 0 && v >= 0x80000000u && v < 0x80000000u + RDRAM_MAX && !(v & 3) && nat_ser_nobj < 200000) {
@@ -853,6 +860,17 @@ void *nat_ser_import_ptr_typed(u32 v, s32 target)
             if (view) return view;
         }
         if (o && PHYS(o->n64) == phys && o->sid != target && nat_ser_snap) return dorm_view(target, v);   /* another record type stands at the address: this one is a dormant view of it */
+        if (o && o->sid != target && o->count > 1 && stride && nat_ser_snap && phys - PHYS(o->n64) >= o->stride && obj_elem(o, phys) != ~0u &&
+            obj_elem_phys(o, obj_elem(o, phys)) != phys && heap_array_guessed(o)) {
+            /* a record of another type inside a record (not at its start) of an array the import guessed from its block (no header in the case): the guessed
+             * run was too long (the sound nodes' block runs into the voice entities' block). The array ends before the record that holds the place; the
+             * place is then a record of the target type (its own array or view), as below. */
+            u32 keep = (phys - PHYS(o->n64)) / o->stride;
+            ((NatObj *)o)->count = keep;
+            ((NatObj *)o)->size = keep * o->stride;
+            nat_heap_record_trim(o->host, keep);
+            return nat_ser_import_ptr_typed(v, target);
+        }
         if (!o && root_elem_at(pool_record_sid(target), phys)) return import_ptr(v);        /* the element of a global array of this record type (a list header the node names): the global itself, not a copy of it */
         if (!o && phys + size <= RDRAM_MAX && !obj_find(phys + size - 1)) {
             int fresh;
