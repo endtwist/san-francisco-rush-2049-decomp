@@ -840,6 +840,7 @@ typedef struct scene_misc_state_t scene_misc_state_t;
 typedef struct FixedCamRecord FixedCamRecord;
 typedef struct HandleSlotArray HandleSlotArray;
 typedef struct AudioVoiceBlock AudioVoiceBlock;
+typedef struct InflateWindow InflateWindow;
 
 /* function-pointer types of members (heap_types.spec fntype): the N64 word of such a member is the ROM address of the function, which only the serializer reads (nat_callbacks.c) */
 typedef s32 (*BlitFn)(Blit *blit);
@@ -853,6 +854,8 @@ typedef s32 (*PakPollFn)(void);                                          /* the 
 typedef void (*PakErrorFn)(s32 port, s32 mode, s8 *retry, s8 *abort, PakPollFn poll);   /* pak_error_hook.error_callback (pak_error_box_show) */
 typedef void (*FrameFn)(void);                                           /* the frame callback table (frame_callbacks_1_9.slots, track_state_block.frame_callback_0) */
 typedef void (*AudioFrameFn)(void);                                      /* cb_frame: the audio frame callback (snd_audio_frame) */
+typedef struct FrameDl FrameDl;   /* a frame block of the 3D display list (native/nat_gfx3d.h) */
+typedef struct GuMtx GuMtx;       /* a fixed-point matrix (native/gu_types.h) */
 /* loader types the model points at (game/native/loaders): declared here, defined by the loader headers */
 typedef struct NlFontGlyph NlFontGlyph;
 typedef struct NlFontMetrics NlFontMetrics;
@@ -1692,6 +1695,7 @@ enum {
     NAT_SID_FixedCamRecord = 823,
     NAT_SID_HandleSlotArray = 824,
     NAT_SID_AudioVoiceBlock = 825,
+    NAT_SID_InflateWindow = 826,
 };
 
 /* rdram_base_t: 4 bytes native, 128 bytes N64 */
@@ -1717,10 +1721,10 @@ struct gViewportBoundsTable_t {
     s16 bottom_max;
 };
 
-/* gViewportOffsetXExtra_t: 8 bytes native, 8 bytes N64 */
+/* gViewportOffsetXExtra_t: 16 bytes native, 8 bytes N64 */
 struct gViewportOffsetXExtra_t {
     u32 word0;
-    union { u32 word1; struct { u16 word1_low; }; };
+    union { u32 word1; struct { u16 word1_low; }; OSViMode *mode; };   /* element 3: the mode in force (a VI mode of nat_vi.custom[]) as .mode; element 5: the overlay ROM offsets */
 };
 
 /* t_mask_t: 2 bytes native, 2 bytes N64 */
@@ -5063,7 +5067,7 @@ struct StuntTrick {
     u32 data_ptr;
 };
 
-/* taskrec_t: 96 bytes native, 128 bytes N64 */
+/* taskrec_t: 104 bytes native, 128 bytes N64 */
 struct taskrec_t {
     u32 next;
     u32 flags;
@@ -5073,7 +5077,7 @@ struct taskrec_t {
     u8 _pad_0x48[0x8];
     u32 msgq;
     u32 message;
-    u32 commands;
+    FrameDl *commands;
     u16 *next_framebuffer;
 };
 
@@ -5107,7 +5111,7 @@ struct hud_options_t {
 /* gfx_frame_t: 16 bytes native, 20 bytes N64 */
 struct gfx_frame_t {
     u8 *block;
-    u32 mtx_cursor;
+    GuMtx *mtx_cursor;
 };
 
 /* scene_t: 2 bytes native, 2 bytes N64 */
@@ -8465,6 +8469,14 @@ struct OSScSize {
     u32 low;
 };
 
+/* InflateWindow: 4096 bytes native, 4096 bytes N64. The boot decoder's input window (boot .bss 0x80084A50); afterwards the same bytes hold the
+ * RDP output size record of the graphics task (taskrec.rdp_size names rdp_size). The window is the 4096 bytes from &inflate_window on. */
+struct InflateWindow {
+    OSScSize rdp_size;
+    u8 bytes[4088];
+};
+
+
 /* OSScTask: 120 bytes native, 128 bytes N64, heap allocation of 128 bytes */
 struct OSScTask {
     OSScTask *next;
@@ -8491,7 +8503,7 @@ struct OSScTask {
     s16 *reply_msg;
     u32 commands;
     s16 reply_kind;
-    u32 next_framebuffer;
+    u16 *next_framebuffer;
 };
 
 /* OSScClient: 16 bytes native, 8 bytes N64 */
@@ -9202,7 +9214,7 @@ extern u8 fmt_results_time[16];
 extern u8 fmt_results_drone[8];
 extern GfxCmd rsp_init_dl[7];
 extern GfxCmd rdp_init_dl[18];
-extern u8 inflate_window[4096];
+extern InflateWindow inflate_window;
 extern TexAnimRow tex_anim_rows[60];
 extern TexSequence tex_sequences[210];
 extern TexItem tex_flipbook_items_hi[40];
@@ -9679,7 +9691,7 @@ extern s8 pause_menu_flip;
 extern u8 blit_color_shown[4];
 extern seed_t seed;
 extern f32 arena_last_placed[6];
-extern u32 debug_spawn_list_addr[12];
+extern const s16 *debug_spawn_list_addr[12];
 extern s16 debug_spawn_list_len[12];
 extern name_entry_charset_t name_entry_charset;
 extern u8 profile_slots_inited;
@@ -10508,7 +10520,7 @@ extern SlotStatus slots[14];
 extern u32 route_data_pos[4];
 extern PiList pi_list;
 extern OSMesgQueue *dma_list_done;
-extern u32 track_blob;
+extern u8 *track_blob;
 extern s16 ai_sched_col;
 extern f32 ai_steer[6];
 extern f32 ai_brake[6];
