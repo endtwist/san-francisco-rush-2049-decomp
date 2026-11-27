@@ -600,7 +600,7 @@ static void *heap_view_at(s32 sid, u32 phys)
     const NatArena *a;
     void *place;
 
-    if (!nat_ser_snap || obj_find(phys) != NULL || (a = arena_of_n64(phys)) == NULL || a->owner == NULL) return NULL;
+    if (!nat_ser_snap || sid == NAT_SID_Block || sid == NAT_SID_Heap || obj_find(phys) != NULL || (a = arena_of_n64(phys)) == NULL || a->owner == NULL) return NULL;   /* a header is the heap's Block / Heap record, never a view 
     place = a->bytes + (phys - PHYS(a->n64));
     return nat_heap_is_place(place) ? nat_heap_view(sid, place, 0) : NULL;
 }
