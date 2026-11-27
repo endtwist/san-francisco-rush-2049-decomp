@@ -149,6 +149,7 @@ void pp_object_rotate_by_velocity_update(EffectNode *node, s16 mode);
 void pp_object_rotate_countdown_update(EffectNode *node, s16 mode);
 s32 snd_priority_cmp(SndPriorityNode *arg0, SndPriorityNode *arg1);
 void snd_audio_frame(void);
+void pp_text_pulse_update(void);
 void pp_ghost_entries_drop(PakNoteHandle *note);
 void pp_ghost_ref_replace(PakNoteHandle *from, PakNoteHandle *to);
 void battle_bomb(EffectNode *entity, s32 event);
@@ -192,6 +193,7 @@ const NatCallback nat_callbacks[] = {
     { 0x80091874u, (NatAnyFn)car_anim_slot_update },
     { 0x800924F4u, (NatAnyFn)pp_car_visuals_update },
     { 0x80093B20u, (NatAnyFn)pp_car_draw_cb },
+    { 0x800947F0u, (NatAnyFn)pp_text_pulse_update },
     { 0x80094888u, (NatAnyFn)effect_node_texture_anim_step },
     { 0x800949D4u, (NatAnyFn)pp_ghost_ref_replace },
     { 0x80094C28u, (NatAnyFn)pp_ghost_entries_drop },
@@ -283,4 +285,4 @@ const NatCallback nat_callbacks[] = {
     { 0x807E0F00u, (NatAnyFn)online_draw },
     { 0, 0 }
 };
-const unsigned nat_ncallbacks = 105;
+const unsigned nat_ncallbacks = 106;
