@@ -1168,14 +1168,14 @@ static void host_fault(int sig, siginfo_t *si, void *uc)
 
 /* test/oracle_skips.tsv: TARGET <tab> DUMP (file name) <tab> ARGS (the args= list, - none) <tab> POKES (the poke= list, - none) <tab> PROOF. A row names one
  * designed case whose input no caller or writer of the game can give; the proof column says why (every caller / writer and its value range, file:line). */
-static char g_skip_rows[256][5][512]; static int g_nskip;
+static char g_skip_rows[256][5][4096]; static int g_nskip;
 static void orc_skips_load(const char *cases)
 {
     char p[1100]; const char *sl = strrchr(cases, '/');
     snprintf(p, sizeof p, "%.*soracle_skips.tsv", sl ? (int)(sl - cases + 1) : 0, cases);
     FILE *f = fopen(p, "r");
     if (!f) return;
-    char line[3000];
+    static char line[16384];
     while (fgets(line, sizeof line, f) && g_nskip < 256) {
         if (line[0] == '#' || line[0] == '\n') continue;
         line[strcspn(line, "\n")] = 0;
@@ -1183,7 +1183,7 @@ static void orc_skips_load(const char *cases)
         for (char *tab; k < 5; k++) {
             tab = k < 4 ? strchr(q, '\t') : NULL;
             if (tab) *tab = 0;
-            snprintf(g_skip_rows[g_nskip][k], 512, "%s", q);
+            snprintf(g_skip_rows[g_nskip][k], sizeof g_skip_rows[0][0], "%s", q);
             if (!tab) { k++; break; }
             q = tab + 1;
         }
