@@ -14,8 +14,13 @@
 void pp_game_load_overlay(void *area, u32 area_size, void *bss, u32 bss_size, s8 *loaded, u32 rom);
 void pp_overlay_b_load(void);
 
+#define OVERLAY_BASE 0x8038A400u        /* origin: the overlay region of the game's memory, where both overlay images load */
+#define OVERLAY_END 0x803BB380u         /* origin: the end of the overlay region */
+#define OVERLAY_B_BSS 0x80394F70u       /* origin: the battle overlay's bss */
+#define OVERLAY_B_BSS_END 0x8039B440u   /* origin: the end of that bss */
+
 void pp_overlay_b_load(void)
 {
-    pp_game_load_overlay(nat_map_host(0x8038A400u), 0x803BB380u - 0x8038A400u, nat_map_host(0x80394F70u), 0x8039B440u - 0x80394F70u, &pp_ovl_flag_b,
+    pp_game_load_overlay(nat_map_host(OVERLAY_BASE), OVERLAY_END - OVERLAY_BASE, nat_map_host(OVERLAY_B_BSS), OVERLAY_B_BSS_END - OVERLAY_B_BSS, &pp_ovl_flag_b,
                          gViewportOffsetXExtra[5].word1);
 }
