@@ -1,6 +1,11 @@
 # the diffcheck header directives (dc-direct, dc-inline, dc-keep, dc-vary, dc-const, dc-park, dc-pre, dc-include, dc-objects) of the converted files: file<TAB>directive.
 # tools/native/dc.py reads them from here (and from the header of the file, for trees that still carry them).
 game/audio/audio_thread_main.c	dc-park: yes   (a thread main that never returns: a case ends at the first blocking osRecvMesg the recorded call log has no answer for)
+game/audio/audio_thread_main.c	dc-keep: 80152788-8015279F   (the thread's queue header, which its osCreateMesgQueue (count 8) sets in the original: the reference's host shim writes no word of it, so a variant of these words is not one the original can be in)
+game/audio/audio_thread_main.c	dc-ref-answer: 0x80007270, 0x80013DEC   (the messages of the thread main are its seed log: the reference answers each osRecvMesg from it, where the kernel would wait for the thread that sends them; the receive after the last one parks the case)
+game/audio/audio_thread_main.c	dc-answer: 0x80007270, 0x80013DEC   (the received messages are the case's log: each osRecvMesg is answered with its recorded message, which goes into the thread's OSMesg local as the record at the recorded address; the native kernel would wait for the sending thread; snd_audio_frame, the frame callback, is answered too: the whole audio frame, with its own diffcheck)
+game/audio/audio_thread_main.c	dc-include: "dc_sched_client.h"
+game/audio/audio_thread_main.c	dc-pre: dc_sched_client_install();   (the thread's scheduler client record is a static of the file: the client list of the scheduler is exported as the record the recorded osScAddClient named, dc_sched_client.h)
 game/audio/car_scene_slots_init.c	dc-direct: 0x800B0A88=render/car_trail_slot_init.c, 0x800B08FC=render/car_anim_slot_init.c
 game/audio/car_scene_slots_init.c	dc-answer: 0x800AF690, 0x800AC8D4   (car_slot_nodes_init and car_part_slots_init build the car's scene nodes and part slots: the reference of a perturbed variant answers them from the recording, so the native side answers them the same way; their recorded words are applied and each has its own diffcheck)
 game/audio/car_sfx_play_at.c	dc-direct: 0x800A61B0=math/mat3_mul_vec3.c
@@ -22,6 +27,10 @@ game/audio/musyx/s3d_emitter_calc.c	dc-const: 8002D900=3C888889   (the 1/60 s st
 game/audio/musyx/s3d_emitter_calc.c	dc-direct: 0x80024BF0=audio/musyx/salApplyMatrix.c, 0x80024C9C=audio/musyx/salNormalizeVector.c
 game/audio/musyx/s3d_emitters_start.c	dc-const: 8002D904=3E19999A,8002D908=3DA3D70A   (the two thresholds, rodata words compiled in)
 game/audio/sound_cmd_thread.c	dc-park: yes   (a thread main that never returns: a case ends at the first blocking osRecvMesg the recorded call log has no answer for)
+game/audio/sound_cmd_thread.c	dc-keep: 801427A8-801427BF, 80142728-8014273F, 80142768-8014276B   (the command queue header and the sound command lock with its one message slot, which osCreateMesgQueue / the lock post set in the original: the reference's host shim writes no word of them, so a variant of these words is not one the original can be in)
+game/audio/sound_cmd_thread.c	dc-ref-answer: 0x80007270   (the messages of the thread main are its seed log: the reference answers each osRecvMesg from it, where the kernel would wait for the thread that sends them; the receive after the last one parks the case)
+game/audio/sound_cmd_thread.c	dc-answer: 0x80007270   (the received messages are the case's log: each osRecvMesg is answered with its recorded message, which goes into the thread's OSMesg local as the record at the recorded address; the native kernel would wait for the sending thread)
+game/audio/sound_cmd_thread.c	dc-inline-queue: 0x80142728   (the sound command lock: the native code takes and gives it through nat_lock_take / nat_lock_give (native/nat_locks.c), so the recorded osRecvMesg / osSendMesg on it are not trampoline calls; the lock queue words are compared at the end of the case)
 game/audio/sound_emitters_spatialize.c	dc-direct: 0x80098A54=race/race.c
 game/audio/venue_placements_spawn.c	dc-direct: 0x800ABCC8=physics/venue_object_spawn_node.c, 0x800AB7D8=physics/venue_object_node_activate.c
 game/audio/voice_request_pan_set.c	dc-const: 801460F4=00000010   (the voice count, 16 in every session: the bound of the table index reads it; no session word held it for this call)
@@ -87,6 +96,9 @@ game/math/LookInDir.c	dc-direct: 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8
 game/math/rand_float_max.c	dc-direct: 0x8008B2B4=math/rand.c
 game/math/vector_copy_scale.c	dc-direct: 0x8008B424=math/vec3_inv_len.c
 game/memory/dma_thread_main.c	dc-park: yes   (a thread main that never returns: a case ends at the first blocking osRecvMesg the recorded call log has no answer for)
+game/memory/dma_thread_main.c	dc-keep: 80153E68-80153E7F   (the thread's queue header, which its osCreateMesgQueue (count 1) sets in the original: the reference's host shim writes no word of it, so a variant of these words is not one the original can be in)
+game/memory/dma_thread_main.c	dc-ref-answer: 0x80007270, 0x8008ABE4, 0x800075E0   (the messages of the thread main are its seed log: the reference answers each osRecvMesg from it, where the kernel would wait for the thread that sends them; the receive after the last one parks the case)
+game/memory/dma_thread_main.c	dc-answer: 0x80007270, 0x8008ABE4, 0x800075E0   (the received messages are the case's log: each osRecvMesg is answered with its recorded message, which goes into the thread's OSMesg local as the record at the recorded address; the native kernel would wait for the sending thread; dma_list_next, which starts the next PI request, and the completion message to the audio DMA queue are answered too: the hardware list and the MusyX queue are platform state, each with its own diffcheck)
 game/memory/event_alloc.c	dc-vary: 80110258=0FFFFFFE,801460F8=3,80146104=7; 80110258=0FFFFFFF,801460F8=3,80146104=7; 80110258=10000000,801460F8=3,80146104=7
 game/modes/frame_submit_and_poll_inputs.c	dc-direct: process_inputs=input/process_inputs.c, frame_callbacks_run=input/frame_callbacks_run.c
 game/modes/init_state_begin.c	dc-direct: profile_option_set=save/profile_option_set.c
@@ -151,6 +163,13 @@ game/save/profile_option_set.c	dc-inline: 0x800B466C
 game/save/profile_stats_commit.c	dc-inline: 0x800B466C
 game/save/profile_track_set.c	dc-inline: 0x800A2504, 0x800A1DD4, 0x800CDA90
 game/save/profile_view_set.c	dc-inline: 0x800A2504, 0x800A1DD4
+game/save/rumble_thread_main.c	dc-park: yes   (a thread main that never returns: a case ends at the first blocking osRecvMesg the recorded call log has no answer for)
+game/save/rumble_thread_main.c	dc-keep: 80154378-8015438F, 801497D0-801497E7, 801527E4-801527E7   (the tick queue header and the pak lock queue with its one message slot, which osCreateMesgQueue / the lock post set in the original: the reference's host shim writes no word of them, so a variant of these words is not one the original can be in)
+game/save/rumble_thread_main.c	dc-ref-answer: 0x80007270, 0x80009F20, 0x8000A194   (the messages of the thread main are its seed log: the reference answers each osRecvMesg from it, where the kernel would wait for the thread that sends them; the receive after the last one parks the case)
+game/save/rumble_thread_main.c	dc-answer: 0x80007270, 0x80009F20, 0x8000A194   (the received messages are the case's log: each osRecvMesg is answered with its recorded message, which goes into the thread's OSMesg local as the record at the recorded address; the native kernel would wait for the sending thread; __osMotorAccess and osMotorInit are answered too: the Controller Pak transactions are the seed log's answers (refused, accepted), each function with its own check)
+game/save/rumble_thread_main.c	dc-inline-queue: 0x801497D0   (the pak lock: the native code takes and gives it through nat_lock_take / nat_lock_give (native/nat_locks.c), so the recorded osCreateMesgQueue / osRecvMesg / osSendMesg on it are not trampoline calls; the lock queue words are compared at the end of the case)
+game/save/rumble_thread_main.c	dc-include: "dc_sched_client.h"
+game/save/rumble_thread_main.c	dc-pre: dc_sched_client_install();   (the thread's scheduler client record is a static of the file: the client list of the scheduler is exported as the record the recorded osScAddClient named, dc_sched_client.h)
 game/track/fPathInterp.c	dc-direct: 0x800ACBC4=track/trk_lerp3.c
 game/track/scene_node_model_draw.c	dc-direct: 0x80099BFC=render/render_display_list.c, 0x80099B30=render/tex_tlut_load.c, 0x8009C3F8=math/asin_acos_kernel.c, 0x8008E0B8=math/vec3_normalize.c, 0x8009C5E0=camera/gfx_lookat_build.c, 0x800EDDC0=frontend/gfx_frame_begin.c
 game/track/track_coin_collected.c	dc-vary: 8014978C=05000000; 8014978C=06000000; 8014978C=0D000000; 8014978C=0E000000; 8014978C=11000000; 8014978C=12000000

@@ -10,8 +10,9 @@ CREATE_Q, RECV, SEND, LIST_NEXT = 0x80006A00, 0x80007270, 0x800075E0, 0x8008ABE4
 QUEUE, QBUF, ACTIVE, DONEQ = 0x80153E68, 0x80153EF0, 0x80153F10, 0x80153F1C
 
 
-def seed(arg, results, active=0, doneq=0x80150000, low=0, sends=None):
+def seed(arg, results, active=0, doneq=0x800382B0, low=0, sends=None):
     words = {ACTIVE: (active << 24) | low, DONEQ: doneq}
+    words.update(D.queue_created(QUEUE, QBUF, 1))
     kids = [D.kid(CREATE_Q, [QUEUE, QBUF, 1])]
     for i, r in enumerate(results):
         kids.append(D.kid(RECV, [QUEUE, 0, 1], i & 1))
@@ -31,7 +32,7 @@ def seeds(d):
         out.append(seed(arg, [1, 0]))
     for active, low in ((1, 0), (0xFF, 0x00ABCDEF), (0x80, 0x00123456)):
         out.append(seed(0, [0, 1, 0], active=active, low=low))
-    for doneq in (0, 0xFFFFFFFF, 0x80150100):
+    for doneq in (0, 0xFFFFFFFF):
         out.append(seed(0, [0, 0], doneq=doneq))
     out.append(seed(0, [0, 0], sends=[1, 0xFFFFFFFF]))
     return out

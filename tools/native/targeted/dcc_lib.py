@@ -131,6 +131,16 @@ def write(path, cases):
     open(path, 'wb').write(bytes(b))
 
 
+THREAD_TAIL = 0x8002C3D0     # __osThreadTail: the empty thread queue an OSMesgQueue's mtqueue / fullqueue point at
+
+
+def queue_created(q, buf, count):
+    """the words osCreateMesgQueue(q, buf, count) writes (OSMesgQueue: mtqueue, fullqueue, validCount, first, msgCount, msg). A thread main's seed states
+    its own queue as created already: the reference's osCreateMesgQueue is a host shim that writes no word of the image, the original and the native code
+    write these, so the seed holds them at the values they get (both sides then leave them unchanged)."""
+    return {q: THREAD_TAIL, q + 4: THREAD_TAIL, q + 8: 0, q + 12: 0, q + 16: count, q + 20: buf}
+
+
 def kid(addr, args=(), ret=0, chg=(), ins=()):
     """a call the function under test makes: integer arguments (a float is ('f', IEEE bits)), the return value, the words (address, value) it changes"""
     return {'addr': addr, 'args': [((102, a[1] & 0xFFFFFFFF) if isinstance(a, tuple) else (KIND_I, a & 0xFFFFFFFF)) for a in args], 'ret': (ret & 0xFFFFFFFF, 0, 0, 0),
