@@ -297,14 +297,18 @@ static void kernel_image_compose(u8 *img)
     k_table();
     k_composing = 1;
     nat_map_peek(1);
-    if (k_exact) {                          /* the game's own read of every byte (slow): what the fast path below must equal */
-        for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) nat_mem_read(0x80000000u | pa, img + pa, 4096);
-    } else {                                /* the residue, every member and object over it, then the byte-holding foreign runs */
-        memcpy(img, gc_rdram, GC_RDRAM_SIZE);
-        nat_export(img);
-        nat_export_foreign(img);
+    if (!gc_rdram) {                        /* the game runs unattached (no residue image): the production page source composes every byte */
+        for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) gfx_page_read(pa, img + pa, 4096);
+    } else {
+        if (k_exact) {                      /* the game's own read of every byte (slow): what the fast path below must equal */
+            for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) nat_mem_read(0x80000000u | pa, img + pa, 4096);
+        } else {                            /* the residue, every member and object over it, then the byte-holding foreign runs */
+            memcpy(img, gc_rdram, GC_RDRAM_SIZE);
+            nat_export(img);
+            nat_export_foreign(img);
+        }
+        for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) nat_bridge_frame_bytes(pa, img + pa, 4096);
     }
-    for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) nat_bridge_frame_bytes(pa, img + pa, 4096);
     kernel_image_write(img);
     k_unplaced += nat_map_peek_misses();
     nat_map_peek(0);
