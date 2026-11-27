@@ -5,11 +5,11 @@
  * hint_index selects) and under it the page's lines (hint_line_count of them, from hint_texts), at the corner hint_corner names.
  *
  * ROM: 0x8010A53C (616 bytes)
- * Native: the blit is a `Blit *`; the title is the entry that the header halfword 0 indexes in lang_text.strings (native/nat_str.h); the page lines are the strs of
+ * Native: the blit is a `Blit *`; the title is the entry that the header halfword 0 indexes in lang_text.strings (native/lang_table.h); the page lines are the strs of
  * hint_texts (pointers to static strings, handed on to text_draw).
  */
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_locks.h"
 
 void pp_UpdateBlit(Blit *spr);
@@ -44,7 +44,7 @@ s32 pp_attract_text_draw(Blit *blt)
     nat_font_set_locked(0xB);
     pp_text_color_set(0xE);
     x = (s16)x;
-    text_at(x, y, nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0) * 4u + (u32)(hint_index * 4)));
+    text_at(x, y, lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0) * 4u + (u32)(hint_index * 4)));
     pp_text_color_set(1);
     y += 15;
     for (i = 0; i < (s32)hint_line_count; i++, y += 10)

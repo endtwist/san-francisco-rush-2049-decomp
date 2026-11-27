@@ -10,12 +10,12 @@
  *
  * Native: the screen's state is the globals of the model (cir_built, dlg, dlg2, kind0, kind1, spin, row, yesno, codebuf, codecur, cir_circuit), the
  * circuit list rows are fe_ovl_cir_models[0..3] (rows 4 to 6 hold the screen anchors of the texts), the progress record prog is the circuit record of the current
- * profile (its circuit and race members), the standings records are gShadowTextureId[0..5]; the strings are the language resource's (nat_str_entry), the format
+ * profile (its circuit and race members), the standings records are gShadowTextureId[0..5]; the strings are the language resource's (lang_table_string), the format
  * strings are literals and the message buffers are locals. The text and box callees are called directly on typed pointers.
  */
 #include "native/nat_bounds.h"
 #include "native/nat_host.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 s16 text_center_x(const u8 *str, s16 x);
@@ -64,11 +64,11 @@ static s32 line_h(void) { return pp_text_line_height(); }
 static void mode(u32 a, u32 b) { pp_text_mode_set(a, b); }
 
 /* the language resource's string number off / 4 */
-static const u8 *txt(u32 off) { return nat_str_entry(lang_text.strs, off); }
+static const u8 *txt(u32 off) { return lang_table_string(lang_text.strs, off); }
 /* the string k of the list the header names at +off */
 static const u8 *str_tab(u32 off, u32 k)
 {
-    return nat_str_entry(lang_text.strings, 4u * nat_be16(lang_text.header, off) + 4u * k);
+    return lang_table_string(lang_text.strings, 4u * nat_be16(lang_text.header, off) + 4u * k);
 }
 
 /* the message box width: the larger of the running width w and the line's width, calling the width function a second time when the line is not narrower
@@ -278,7 +278,7 @@ s32 fe_cir_draw(Blit *blit)
             msg_y = line_h() + 0x99;
             msg_y += line_h();
             pp_text_strcpy(buf, txt(0x138));
-            pp_text_strcat(buf, nat_str_entry(lang_text.strings, 4u * (u32)gShadowTextureId[0].place + 4u * nat_be16(lang_text.header, 0x6C)));
+            pp_text_strcat(buf, lang_table_string(lang_text.strings, 4u * (u32)gShadowTextureId[0].place + 4u * nat_be16(lang_text.header, 0x6C)));
             pp_text_strcat(buf, (const u8 *)" ");
             pp_text_strcat(buf, txt(0x204));
             w = max_w(w, buf);

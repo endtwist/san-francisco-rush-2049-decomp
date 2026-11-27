@@ -6,7 +6,7 @@
  *
  * ROM: 0x800C77C4 (84 bytes)
  */
-#include "native/nat_buf.h"
+#include "native/types.h"
 
 void pp_profile_controls_default(s8 *controls)
 {

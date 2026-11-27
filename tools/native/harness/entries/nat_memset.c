@@ -6,7 +6,7 @@
  * buffer and the changed bytes go back through the accessors.
  */
 #include "native/types.h"
-#include "native/nat_nb.h"
+#include "nat_nb.h"
 
 void *nat_memset(void *dst, s32 c, u32 n);
 

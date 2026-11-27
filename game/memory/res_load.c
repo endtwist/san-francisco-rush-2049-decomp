@@ -15,7 +15,6 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_view.h"
 #include "native/nat_res.h"
 #include "native/nat_font.h"
 #include "native/nat_res_typed.h"

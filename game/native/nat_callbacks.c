@@ -151,6 +151,12 @@ s32 snd_priority_cmp(SndPriorityNode *arg0, SndPriorityNode *arg1);
 void snd_audio_frame(void);
 void pp_ghost_entries_drop(PakNoteHandle *note);
 void pp_ghost_ref_replace(PakNoteHandle *from, PakNoteHandle *to);
+void battle_bomb(EffectNode *entity, s32 event);
+/* EffectNodeFn adapter: battle_bomb takes the event as s32 (object_models' battle bomb animation) */
+void battle_bomb_cb(EffectNode *entity, s16 event)
+{
+    battle_bomb(entity, event);
+}
 /* EffectNodeFn adapter: anim_object_update takes the update flag as s32 */
 void anim_object_update_cb(EffectNode *task, s16 update)
 {
@@ -235,6 +241,7 @@ const NatCallback nat_callbacks[] = {
     { 0x8010B9C8u, (NatAnyFn)pp_pause_confirm_draw },
     { 0x8010BC84u, (NatAnyFn)pause_rumble_status_draw },
     { 0x8010C7F4u, (NatAnyFn)object_hit_battle_mine_trigger },
+    { 0x8010C974u, (NatAnyFn)battle_bomb_cb },
     { 0x8010D3C0u, (NatAnyFn)object_hit_battle_pickup_handler },
     { 0x8010D680u, (NatAnyFn)pp_track_prop_car_match_update },
     { 0x8010D85Cu, (NatAnyFn)pp_track_prop_sound_init },
@@ -276,4 +283,4 @@ const NatCallback nat_callbacks[] = {
     { 0x807E0F00u, (NatAnyFn)online_draw },
     { 0, 0 }
 };
-const unsigned nat_ncallbacks = 104;
+const unsigned nat_ncallbacks = 105;

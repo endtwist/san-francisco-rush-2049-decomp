@@ -18,7 +18,7 @@
  *   2. on every entry to the MAIN MENU (state 0x801174B4 == 0x10) a recompute is owed too;
  *   3. an owed recompute runs in a front-end menu state (MAIN MENU, PLAYERS, SELECT MODE, SELECT TRACK,
  *      car select, CHEATS: never in a race or the results flow) when every active player's profile
- *      handle chain points into RDRAM: the game's own 0x800F2A28 (nat_bridge_unlock_recompute, a direct call).
+ *      chain (reference, slot, data link, block) is there: the game's own 0x800F2A28 (nat_bridge_unlock_recompute, a direct call).
  *   The game also runs 0x800F2A28 itself when the PLAYERS screen is left (game/boot/boot_players.c)
  *   and after every race (results flow 0x800F5F90), with the switches already on.
  * Not set: the CHEATS menu switch 0x801164A1 and 0x801148E4 (the backdoor's "do not save the ghost"

@@ -13,7 +13,7 @@
  *
  */
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_locks.h"
 
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
@@ -48,7 +48,7 @@ static void w2_project(s32 player, const f32 *pos, s16 xy[2])
 /* the entry of the menu strings table named by the header halfword at idx_off, `extra` bytes on */
 static const u8 *w2_string(u32 idx_off, u32 extra)
 {
-    return nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, idx_off) * 4u + extra);
+    return lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, idx_off) * 4u + extra);
 }
 
 /* the overlay of one player who has a port: the name, then the prompt (flag 0) or the 12-row split-time table */
@@ -75,7 +75,7 @@ static void overlay_draw(s32 player, const PlayerRec *rec, s8 flag, f32 scale, u
             w2_colour(1);
             justify = 1;
             justify_v = 1;
-            pp_text_draw_wrapped((s32)(s16)box->x, (s32)(s16)box->box_y, (s32)(s16)box->width, (s32)(s16)box->height, -1, 0, (u8 *)nat_str_entry(lang_text.strs, 0x98));
+            pp_text_draw_wrapped((s32)(s16)box->x, (s32)(s16)box->box_y, (s32)(s16)box->width, (s32)(s16)box->height, -1, 0, (u8 *)lang_table_string(lang_text.strs, 0x98));
             justify_v = 3;
             justify = 0;
         }

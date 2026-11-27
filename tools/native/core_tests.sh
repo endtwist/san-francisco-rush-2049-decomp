@@ -11,7 +11,7 @@
 #               (needs the resources folder, which is ROM-derived: skipped when RESOURCES_DIR does not exist)
 #   platform_test  the platform layer (game/native/nat_platform.c: threads, message queues, events, controllers, rumble, Controller Pak,
 #               osAiSetFrequency) and the host callees (game/native/nat_host.c: lists, pools, gu, decompressors, ...) against the game's
-#               own code (game/core/os_shim.c, game/memory/pool_*.c, game/runtime/shims/gen/*, ...); see the header of platform_test.c
+#               own code (game/core/os_shim.c, game/memory/pool_*.c, tools/native/harness/shims/gen/*, ...); see the header of platform_test.c
 # BUILD_ONLY=1 sh tools/native/core_tests.sh  builds every program without running it. Compiler and linker output is shown when a build fails.
 # The whole-game acceptance is G-ram with the adapter: tools/refactor/gram.py --native-head (plans/native-conversion.md).
 set -e

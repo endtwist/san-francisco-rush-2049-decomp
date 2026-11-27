@@ -8,7 +8,7 @@
  */
 #include "rom_calls.h"
 #include "hud/blit_native.h"
-#include "native/nat_buf.h"
+#include "nat_buf.h"
 #include "native/loaders/nl_objs.h"
 #include "native/types.h"
 #include "native/nat.h"

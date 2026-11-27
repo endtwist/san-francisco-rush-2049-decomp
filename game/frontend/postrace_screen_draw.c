@@ -12,7 +12,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_host.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_locks.h"
 #include "frontend/text_native.h"
 void pp_unlocks_msg_draw(void);
@@ -52,8 +52,8 @@ s32 pp_postrace_screen_draw(Blit *blit)
 
         nat_font_set_locked(11);
         COLOR(1);
-        DRAW(0xA0 - (string_width_px(nat_str_entry(lang_text.strs, 0x100)) >> 1), 0x50, nat_str_entry(lang_text.strs, 0x100));
-        DRAW(0xA0 - (string_width_px(nat_str_entry(lang_text.strs, 0x104)) >> 1), 0x78, nat_str_entry(lang_text.strs, 0x104));
+        DRAW(0xA0 - (string_width_px(lang_table_string(lang_text.strs, 0x100)) >> 1), 0x50, lang_table_string(lang_text.strs, 0x100));
+        DRAW(0xA0 - (string_width_px(lang_table_string(lang_text.strs, 0x104)) >> 1), 0x78, lang_table_string(lang_text.strs, 0x104));
         len = (u32)pp_text_char_count(entry_name);
         n = len < 23 ? pp_text_char_count(entry_name) : 22;
         per = (n + 1) / 2;
@@ -102,7 +102,7 @@ s32 pp_postrace_screen_draw(Blit *blit)
 
         nat_font_set_locked(13);
         COLOR(1);
-        title = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
+        title = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
         w = string_width_px(title);
         DRAW(0xA0 - (w >> 1), 10, title);
         for (r = 0; r < 5; r++, y += 0x18) {
@@ -114,7 +114,7 @@ s32 pp_postrace_screen_draw(Blit *blit)
             wr = string_width_px(rank);
             DRAW(0x10, y, rank);
             nat_font_set_locked(11);
-            DRAW(wr + 0x10, y + 2, nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x6E) * 4u + (u32)r * 4u));
+            DRAW(wr + 0x10, y + 2, lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x6E) * 4u + (u32)r * 4u));
         }
         for (r = 0; r < 5; r++) {
             nat_font_set_locked(10);

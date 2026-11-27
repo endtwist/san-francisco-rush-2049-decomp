@@ -1866,3 +1866,36 @@ extend layers
 extend sfx_enable
   ready 4 s8[8]
 array car_hit_sound 0x801115CD s8 52
+
+# (lane model-d) byte roots of the data sections: strings and byte tables that pointer words of the sections name (nat_load_data_section resolves a word
+#   into a byte root at any offset). timerlist (0x8002C3F0, the word that names __osBaseTimer) is kernel state: kernel_image writes it, the model holds no root.
+#   debug_spawn_entries: the 12 entries debug_spawn_list_addr names (8 bytes each, the 11th at +0xC of its slot)
+array debug_spawn_entries 0x80117378 u8 96
+#   venue_static_lists: the two lists venue_static_state names (0x80118DB8, 0x80118DC4)
+array venue_static_lists 0x80118DB8 u8 36
+#   venue_colour_table: the RGBA colours venue_ptr_table names first
+array venue_colour_table 0x8011AEC0 u8 104
+#   random_names_chars: the name strings random_names / results_menu_state name
+array random_names_chars 0x8012041C u8 481
+#   hint_texts_chars: the strings hint_texts / results_menu_state name
+array hint_texts_chars 0x8012071C u8 677
+#   race_hud_blits_chars: the image names race_hud_blits / results_menu_state name
+array race_hud_blits_chars 0x801209C4 u8 982
+#   tex_anim_row_names: the texture names of tex_anim_rows (first run)
+array tex_anim_row_names 0x80122248 u8 182
+#   tex_anim_row_names_2: the texture names of tex_anim_rows (second run)
+array tex_anim_row_names_2 0x80122314 u8 66
+#   tex_anim_row_names_3: the texture names of tex_anim_rows (third run)
+array tex_anim_row_names_3 0x80122364 u8 114
+#   track_name_strings_chars: the strings track_name_strings names ("TRACK 1" ..)
+array track_name_strings_chars 0x80122470 u8 185
+#   stunt_hud_blits_chars: the image names stunt_hud_blits names (battle-HUD overlay)
+array stunt_hud_blits_chars 0x80394968 u8 182
+#   battle_hud_blits_chars: the image names battle_hud_blits names (battle-HUD overlay)
+array battle_hud_blits_chars 0x80394A20 u8 94
+#   row_names_chars: the strings row_names names (front-end overlay)
+array row_names_chars 0x803B890C u8 141
+#   records_row_names_chars: the strings records_row_names / fe_ovl name (front-end overlay)
+array records_row_names_chars 0x803B8A24 u8 165
+#   after_title_blits_chars: the image names after_title_blits / fe_ovl name (front-end overlay)
+array after_title_blits_chars 0x803B8D44 u8 30

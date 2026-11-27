@@ -27,8 +27,9 @@ typedef struct NatBridgeCar {
     float race_dist;
 } NatBridgeCar;
 
-/* the address word of the OSTask inside a scheduler task record (the frame the renderer reads through the model's address view) */
-uint32_t nat_bridge_sched_task_address(const void *sched_task);
+/* the RSP's address word of the OSTask inside a scheduler task record (the display-list boundary, nat_gbi.h gfx_address_of): what the renderer is handed */
+struct OSScTask;
+uint32_t nat_bridge_rsp_task_word(const struct OSScTask *task);
 /* The frame's output buffers as the RSP reads them: the bytes [phys, phys + n) (physical addresses, n a multiple of 4, phys word aligned) that
  * fall in a frame block (frame_dl, at taskrec[i].commands) or a vertex buffer (vtx_buffer) are written to dst as the big-endian words of the
  * typed records; the other bytes of dst are left as they are. */
@@ -88,7 +89,7 @@ int nat_bridge_menu_selected(void);                                             
 
 /* "Unlock all" (Rush2049-Mac/Sources/GameCoreBridge/gcb_unlock_all.h): the CHEATS screen's ALL CARS / ALL TRACKS / ALL PARTS switches and the game's unlock recompute */
 int nat_bridge_unlock_switches_apply(void);                                          /* the three switches to 1; 1 when any of them was not 1 */
-int nat_bridge_unlock_players_ready(void);                                           /* every local player has a profile chain the recompute can read */
+int nat_bridge_unlock_players_ready(void);                                           /* every local player's profile chain (reference, slot, data link, block) is there for the recompute */
 void nat_bridge_unlock_recompute(void);                                              /* unl_recompute: the unlock tables of every local player */
 
 #endif

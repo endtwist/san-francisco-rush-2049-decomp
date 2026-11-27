@@ -12,13 +12,13 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "frontend/text_native.h"
 
 /* the "wrong way" string: entry 26 of the language string table */
 static const u8 *warning_text(void)
 {
-    return nat_str_entry(lang_text.strs, 0x68u);
+    return lang_table_string(lang_text.strs, 0x68u);
 }
 
 s32 pp_AnimateWrongWay(Blit *blit)

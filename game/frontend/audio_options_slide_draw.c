@@ -12,7 +12,7 @@
  */
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "render/rdl_text.h"
 
 s32 pp_text_font_set(s32 selection);
@@ -67,8 +67,8 @@ void pp_audio_options_slide_draw(void)
     w2_pos(audio_options_row_data[11].anchor_pos, out);
     x = out[0];
     y = out[1];
-    w = (u32)pp_text_width(nat_str_entry(lang_text.strs, 0xD0), -1);
-    w2_text(x - (s32)(w >> 1), y, nat_str_entry(lang_text.strs, 0xD0));
+    w = (u32)pp_text_width(lang_table_string(lang_text.strs, 0xD0), -1);
+    w2_text(x - (s32)(w >> 1), y, lang_table_string(lang_text.strs, 0xD0));
     w2_lock_setup(0xB);
     l28 = slide_dim_hi;
     l26 = slide_dim_lo;
@@ -95,7 +95,7 @@ void pp_audio_options_slide_draw(void)
         w2_pos(row->anchor_pos, out);
         x = out[0] - 0x37;
         y = out[1];
-        lab = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x4E) * 4u + (u32)i * 4u);
+        lab = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x4E) * 4u + (u32)i * 4u);
         w2_text(x, y, lab);
         switch (i) {
         case 0:
@@ -116,16 +116,16 @@ void pp_audio_options_slide_draw(void)
             s32 m = audio_options.song;
             const u8 *str;
             if (m == 12)
-                str = nat_str_entry(lang_text.strs, 0x88);
+                str = lang_table_string(lang_text.strs, 0x88);
             else if (m == 13)
-                str = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x20) * 4u);
+                str = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x20) * 4u);
             else
                 str = NAT_AT(song_name_strings, m);
             pp_text_strcpy(buf, str);
             break;
         }
         default: {
-            const u8 *str = nat_str_entry(lang_text.strings, (u32)(options.music_mode * 4) + (u32)nat_be16(lang_text.header, 0x50) * 4u);
+            const u8 *str = lang_table_string(lang_text.strings, (u32)(options.music_mode * 4) + (u32)nat_be16(lang_text.header, 0x50) * 4u);
             pp_text_strcpy(buf, str);
             break;
         }

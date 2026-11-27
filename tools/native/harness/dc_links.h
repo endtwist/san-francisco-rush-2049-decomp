@@ -15,7 +15,7 @@
 #ifndef DC_LINKS_H
 #define DC_LINKS_H
 #include <stdlib.h>
-#include "native/nat_nb.h"
+#include "nat_nb.h"
 
 typedef struct LkNode { void *l[2]; } LkNode;           /* the link words at +0 / +4 as pointers to other nodes (objects) */
 typedef struct LkObj { LkNode *link; } LkObj;           /* an object of an indirect list: its first word points to the link record */

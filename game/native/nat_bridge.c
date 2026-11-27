@@ -284,13 +284,8 @@ int nat_bridge_unlock_switches_apply(void)
     return changed;
 }
 
-/* a word address that lies in RDRAM with `len` bytes behind it */
-static int unlock_ptr_ok(u32 a, u32 len)
-{
-    return (a & 0xFF800000u) == 0x80000000u && len <= 0x800000u - (a & 0x7FFFFFu);
-}
-
-/* every active player's slot -> object -> handle -> profile: the chain unl_recompute reads (a player with no profile handle ends the chain at the handle) */
+/* every active player's profile reference -> slot -> data link -> profile block: the chain unl_recompute reads. A player whose slot has no data link
+ * ends the chain there (no profile loaded); a missing reference or slot, or a link without its block, is a chain the recompute cannot read yet. */
 int nat_bridge_unlock_players_ready(void)
 {
     s32 n = num_humans;
@@ -299,18 +294,13 @@ int nat_bridge_unlock_players_ready(void)
     if (n < 1 || n > 4)
         return 0;
     for (p = 0; p < n; p++) {
-        u32 slot = players[p].profile != NULL ? nat_map_n64(players[p].profile) : 0;
-        u32 object, handle;
+        const ProfileRef *ref = players[p].profile;
 
-        if (!unlock_ptr_ok(slot, 4))
+        if (ref == NULL || ref->slot == NULL)
             return 0;
-        object = nat_peek_u32(slot);
-        if (!unlock_ptr_ok(object + 0x2Cu, 4))
-            return 0;
-        handle = nat_peek_u32(object + 0x2Cu);
-        if (handle == 0)
+        if (ref->slot->next == NULL)
             continue;
-        if (!unlock_ptr_ok(handle, 4) || !unlock_ptr_ok(nat_peek_u32(handle), 0x810u))
+        if (ref->slot->next->data == NULL)
             return 0;
     }
     return 1;
@@ -321,9 +311,9 @@ void nat_bridge_unlock_recompute(void)
     unl_recompute();
 }
 
-uint32_t nat_bridge_sched_task_address(const void *sched_task)
+uint32_t nat_bridge_rsp_task_word(const OSScTask *task)
 {
-    return nat_map_n64(&((const OSScTask *)sched_task)->task_type);
+    return gfx_address_of(&task->task_type);
 }
 
 /* ---- the frame's output buffers as the RSP reads them ----

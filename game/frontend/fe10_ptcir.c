@@ -26,7 +26,7 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "render/rdl_text.h"
 #include "modes/modes.h"
 
@@ -111,7 +111,7 @@ static ProfileRef *profile_ref(s32 k)
 
 static const u8 *lang_str(u32 off)
 {
-    return nat_str_entry(lang_text.strs, off);
+    return lang_table_string(lang_text.strs, off);
 }
 
 static f32 (*matrix_rows(f32 *m))[3]
@@ -339,7 +339,7 @@ void fe_cir_standing_text(u8 *buf, s32 p)
     pp_text_strcpy(buf, lang_str(0x134));
     k = NAT_AT(gShadowTextureId, p).place;
     i = nat_be16(lang_text.header, 0x6C);
-    pp_text_strcat(buf, nat_str_entry(lang_text.strings, k * 4u + i * 4u));
+    pp_text_strcat(buf, lang_table_string(lang_text.strings, k * 4u + i * 4u));
     pp_text_strcat(buf, &cir_text[TEXT_SEPARATOR]);
     pp_text_strcat(buf, lang_str(0x204));
 }

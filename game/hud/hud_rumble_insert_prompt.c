@@ -4,20 +4,20 @@
  * Measures the message (a language string) with font 11, or font 12 when it is wider than the screen. For each player, in a running race (game
  * state 0x200000) with the walker enabled and the player's pak rumble flag (paks[port].rumble_pak) zero, it creates a box around the player's anchor
  * (once); otherwise it clears the box handle and its sound handles. The anchors are hud_name_pos (flat entry n * 4 + i - 4: the table starts at
- * n = 1), the box handles rumble_box, the message a language string of lang_text.strs (native/nat_str.h); the pak slot of a player is the second
+ * n = 1), the box handles rumble_box, the message a language string of lang_text.strs (native/lang_table.h); the pak slot of a player is the second
  * byte of players[i].car as the original reads it; the lock is ghost_port_status[4].
  *
  * ROM: 0x80106874 (712 bytes)
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
 
 s32 pp_hud_rumble_insert_prompt(Blit *blt)
 {
-    const u8 *message = nat_str_entry(lang_text.strs, 904);
+    const u8 *message = lang_table_string(lang_text.strs, 904);
     s32 width;
     s32 limit;
     s32 line;

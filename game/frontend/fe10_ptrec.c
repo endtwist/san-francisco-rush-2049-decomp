@@ -23,7 +23,7 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 
 void pp_pak_note_image_release(PakImageObj *obj);
 void pp_records_merge_player(const ProfileRef *handle);
@@ -715,7 +715,7 @@ void fe_rec_records_input(void)
                 if (selected != NULL)
                     pp_text_strcpy(records_dialog_text, selected->slot->name);
                 else
-                    pp_text_strcpy(records_dialog_text, nat_str_entry(lang_text.strs, 0x2C4));
+                    pp_text_strcpy(records_dialog_text, lang_table_string(lang_text.strs, 0x2C4));
             }
             dlg_a = 1;
             dlg_b = 0;

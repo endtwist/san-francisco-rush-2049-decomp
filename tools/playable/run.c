@@ -504,13 +504,16 @@ static void on_sp(void *user, const struct OSScTask *task, u32 type)
 #include "../audio/native/audio_tap.h"
 #include "native/types.h"
 #include "native/nat_platform.h"
-#include "native/nat_view.h"
 #if __has_include("runtime/pp_mem.h")
 #include "runtime/pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
 #endif
 static void tap_put32(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
 static void tap_put16(u8 *p, u16 v) { p[0] = (u8)(v >> 8); p[1] = (u8)v; }
-static void tap_read(u32 phys, u8 *dst, u32 n) { nat_bytes_in(dst, 0x80000000u | phys, n); }
+static void tap_read(u32 phys, u8 *dst, u32 n)   /* n bytes of the image at a physical address (any alignment) */
+{
+    for (u32 i = 0; i < n; i++)
+        dst[i] = (u8)(nat_peek_u32((0x80000000u | (phys + i)) & ~3u) >> (24 - 8 * ((phys + i) & 3)));
+}
 static void tap_sink(const AudioTask *task, void *ud)
 {
     static u8 sfd[8 * AUDIO_TAP_SFD];

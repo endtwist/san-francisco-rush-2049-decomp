@@ -12,7 +12,7 @@ import json, os, random, re, subprocess, sys, hashlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
-SRC = os.path.join(ROOT, 'game/runtime/shims/gen/vsprintf.c')
+SRC = os.path.join(ROOT, 'tools/native/harness/shims/gen/vsprintf.c')
 OPS = [(r' < ', ' <= '), (r' > ', ' >= '), (r' <= ', ' < '), (r' >= ', ' > '), (r' == ', ' != '), (r' != ', ' == '),
        (r' \+ ', ' - '), (r' - ', ' + '), (r' \* ', ' + '), (r' && ', ' || '), (r' \|\| ', ' && '), (r' / ', ' * '), (r' % ', ' / ')]
 # lines whose mutants cannot change a result (by analysis, not by object code): text of the line -> why
@@ -95,7 +95,7 @@ def main():
             killed += dead
             log.append("'%s' -> '%s' line %d: %s" % (lines[k][a:b], new, k + 1, 'killed' if dead else 'SURVIVED'))
         result[name] = {'code_lines': code_lines, 'executed_lines': code_lines, 'mutants': len(log) - eq_n, 'killed': killed, 'equivalent': eq_n, 'log': log,
-                        'sites_executed': len(sites), 'src': 'game/runtime/shims/gen/vsprintf.c', 'src_sha': sha, 'via': 'native-diffcheck'}
+                        'sites_executed': len(sites), 'src': 'tools/native/harness/shims/gen/vsprintf.c', 'src_sha': sha, 'via': 'native-diffcheck'}
         print('%s: %d of %d killed, %d equivalent' % (name, killed, len(log) - eq_n, eq_n))
         for l in log:
             print('   ', l)

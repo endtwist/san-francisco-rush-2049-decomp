@@ -10,7 +10,7 @@
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/rank_id.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
@@ -81,7 +81,7 @@ void pp_results_standings_text(void)
     pp_text_font_set(0xDu);
     nat_text_lock_give();
     {
-        const u8 *obj = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
+        const u8 *obj = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
         s32 width = pp_text_width(obj, -1);
         s32 sum = pp_text_line_height();
         s32 half = width / 2;

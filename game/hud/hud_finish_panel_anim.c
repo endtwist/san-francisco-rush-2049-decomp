@@ -10,7 +10,7 @@
  * .y[i], the box handles rumble_box[i].box (rumble_box[4] is the cached banner box; a box pointer one past the table means that no group was free).
  * The player's race record index is the first byte of players[i].car, the name the string inside the note object the player's handle names. The
  * three text buffers (140, 32 and 32 bytes) are plain locals; the format strings are entries of the pool hud_text and the language strings entries
- * of the language string table (native/nat_str.h). The unsigned float conversion is kept as in the original (w2_f2u).
+ * of the language string table (native/lang_table.h). The unsigned float conversion is kept as in the original (w2_f2u).
  *
  * ROM: 0x80105EA8 (2508 bytes)
  */
@@ -18,7 +18,7 @@
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
 #include "native/nat_bits.h"
@@ -58,7 +58,7 @@ static u32 w2_f2u(f32 f)
 #define ARG_END { 0, { .i = 0 } }
 
 /* the string the entry at byte offset off of the language string table names */
-static const u8 *strtab(u32 off) { return nat_str_entry(lang_text.strs, off); }
+static const u8 *strtab(u32 off) { return lang_table_string(lang_text.strs, off); }
 
 /* the name inside the note object a player's handle names */
 static const u8 *player_name(s32 player)
@@ -188,7 +188,7 @@ s32 pp_hud_finish_panel_anim(Blit *blit)
         } else {
             s32 place = NAT_AT(game_car, car).place;
             s32 laps = NAT_AT(cars, car).laps;
-            const u8 *ordinal = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x6E) * 4u + (u32)place * 4u);
+            const u8 *ordinal = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x6E) * 4u + (u32)place * 4u);
 
             const RdlArg pos_args[] = { ARG_INT(place + 1), ARG_STR(ordinal), ARG_END };
             const RdlArg panel_args[] = { ARG_STR(name), ARG_STR(pos_text), ARG_STR(time_text), ARG_END };

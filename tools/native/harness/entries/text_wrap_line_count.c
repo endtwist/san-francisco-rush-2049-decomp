@@ -6,7 +6,7 @@
  * objects nat_font_attach made are no part of the state the case compares).
  */
 #include "native/nat.h"
-#include "native/nat_buf.h"
+#include "nat_buf.h"
 #include "native/nat_font.h"
 
 s16 text_wrap_line_count(s16 width, const u8 *text);

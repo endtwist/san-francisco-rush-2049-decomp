@@ -35,7 +35,6 @@ u32 __osContPifBuf;
 u8 __osAiNeedsAlign;
 u32 activequeue;
 u32 __osRunningThread;
-void *timerlist;
 os_vi_context_curr_t os_vi_context_curr;
 os_vi_context_next_t os_vi_context_next;
 void *vicurr;
@@ -1899,6 +1898,21 @@ u8 players_dialog_text[52];
 f32 track_list_camera[3];
 overlay_magic_1_t overlay_magic_1[3014];
 tlut_scratch_t tlut_scratch[1];
+u8 debug_spawn_entries[96];
+u8 venue_static_lists[36];
+u8 venue_colour_table[104];
+u8 random_names_chars[481];
+u8 hint_texts_chars[677];
+u8 race_hud_blits_chars[982];
+u8 tex_anim_row_names[182];
+u8 tex_anim_row_names_2[66];
+u8 tex_anim_row_names_3[114];
+u8 track_name_strings_chars[185];
+u8 stunt_hud_blits_chars[182];
+u8 battle_hud_blits_chars[94];
+u8 row_names_chars[141];
+u8 records_row_names_chars[165];
+u8 after_title_blits_chars[30];
 u8 nat_raw_store[2705320];
 
 _Static_assert(sizeof(rdram_base_t) == 4, "rdram_base_t size");
@@ -61619,7 +61633,6 @@ const NatRoot nat_roots[] = {
     { "__osAiNeedsAlign", (void *)&__osAiNeedsAlign, 0x8002C3C0u, 1, 1, 1, -1, 1, 1 },
     { "activequeue", (void *)&activequeue, 0x8002C3DCu, 1, 4, 4, -1, 5, 4 },
     { "__osRunningThread", (void *)&__osRunningThread, 0x8002C3E0u, 1, 4, 4, -1, 5, 4 },
-    { "timerlist", (void *)&timerlist, 0x8002C3F0u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "os_vi_context_curr", (void *)&os_vi_context_curr, 0x8002C400u, 1, 24, sizeof(os_vi_context_curr_t), 435, 0, 0 },
     { "os_vi_context_next", (void *)&os_vi_context_next, 0x8002C430u, 1, 24, sizeof(os_vi_context_next_t), 8, 0, 0 },
     { "vicurr", (void *)&vicurr, 0x8002C460u, 1, 4, sizeof(void *), -1, 10, 4 },
@@ -62062,6 +62075,7 @@ const NatRoot nat_roots[] = {
     { "blit_color_shown", (void *)blit_color_shown, 0x80117358u, 4, 1, 1, -1, 1, 1 },
     { "seed", (void *)&seed, 0x8011735Cu, 1, 8, sizeof(seed_t), 161, 0, 0 },
     { "arena_last_placed", (void *)arena_last_placed, 0x80117360u, 6, 4, 4, -1, 8, 4 },
+    { "debug_spawn_entries", (void *)debug_spawn_entries, 0x80117378u, 96, 1, 1, -1, 1, 1 },
     { "debug_spawn_list_addr", (void *)debug_spawn_list_addr, 0x801173D8u, 12, 4, sizeof(void *), -1, 10, 4 },
     { "debug_spawn_list_len", (void *)debug_spawn_list_len, 0x80117408u, 12, 2, 2, -1, 2, 2 },
     { "name_entry_charset", (void *)&name_entry_charset, 0x80117420u, 1, 4, sizeof(name_entry_charset_t), 162, 0, 0 },
@@ -62083,6 +62097,7 @@ const NatRoot nat_roots[] = {
     { "object_models", (void *)object_models, 0x80117530u, 122, 48, sizeof(ObjectModel), 168, 0, 0 },
     { "movcoll_recs", (void *)movcoll_recs, 0x80118C10u, 11, 32, sizeof(MovcollRec), 636, 0, 0 },
     { "venue_static_spin", (void *)venue_static_spin, 0x80118D70u, 6, 12, sizeof(AngleVec), 620, 0, 0 },
+    { "venue_static_lists", (void *)venue_static_lists, 0x80118DB8u, 36, 1, 1, -1, 1, 1 },
     { "venue_static_state", (void *)&venue_static_state, 0x80118DDCu, 1, 44, sizeof(StaticPtrs), 692, 0, 0 },
     { "coin_color_special", (void *)&coin_color_special, 0x80118E14u, 1, 4, 4, -1, 5, 4 },
     { "coin_color_normal", (void *)&coin_color_normal, 0x80118E18u, 1, 4, 4, -1, 5, 4 },
@@ -62116,6 +62131,7 @@ const NatRoot nat_roots[] = {
     { "track_car_body_colors", (void *)track_car_body_colors, 0x8011ADC0u, 19, 8, sizeof(track_car_body_colors_t), 177, 0, 0 },
     { "car_default_color", (void *)&car_default_color, 0x8011AE58u, 1, 4, sizeof(car_default_color_t), 178, 0, 0 },
     RAW(0,8011AE5C,95),
+    { "venue_colour_table", (void *)venue_colour_table, 0x8011AEC0u, 104, 1, 1, -1, 1, 1 },
     RAW(95,8011AF28,83),
     { "venue_ptr_table", (void *)venue_ptr_table, 0x8011AF90u, 248, 4, sizeof(void *), -1, 10, 4 },
     { "car_part_color_words", (void *)car_part_color_words, 0x8011B438u, 12, 4, 4, -1, 5, 4 },
@@ -62201,6 +62217,7 @@ const NatRoot nat_roots[] = {
     { "fmt_kills_count", (void *)fmt_kills_count, 0x8012039Cu, 4, 1, 1, -1, 1, 1 },
     { "fmt_kills_score", (void *)fmt_kills_score, 0x801203A0u, 4, 1, 1, -1, 1, 1 },
     RAW(182,801203A4,117),
+    { "random_names_chars", (void *)random_names_chars, 0x8012041Cu, 481, 1, 1, -1, 1, 1 },
     { "results_title_text", (void *)results_title_text, 0x80120600u, 12, 1, 1, -1, 1, 1 },
     { "fmt_time_race", (void *)fmt_time_race, 0x8012060Cu, 16, 1, 1, -1, 1, 1 },
     { "fmt_time_best", (void *)fmt_time_best, 0x8012061Cu, 16, 1, 1, -1, 1, 1 },
@@ -62213,6 +62230,8 @@ const NatRoot nat_roots[] = {
     { "fmt_ghost_entry_time", (void *)fmt_ghost_entry_time, 0x80120664u, 16, 1, 1, -1, 1, 1 },
     { "fmt_place", (void *)fmt_place, 0x80120674u, 4, 1, 1, -1, 1, 1 },
     { "bad_word_text", (void *)bad_word_text, 0x80120678u, 164, 1, 1, -1, 1, 1 },
+    { "hint_texts_chars", (void *)hint_texts_chars, 0x8012071Cu, 677, 1, 1, -1, 1, 1 },
+    { "race_hud_blits_chars", (void *)race_hud_blits_chars, 0x801209C4u, 982, 1, 1, -1, 1, 1 },
     { "hud_text", (void *)hud_text, 0x80120D9Cu, 204, 1, 1, -1, 1, 1 },
     { "ai_schedule", (void *)ai_schedule, 0x80120E74u, 36, 2, 2, -1, 2, 2 },
     { "effect_flag_second", (void *)effect_flag_second, 0x80120EBCu, 4, 4, 4, -1, 5, 4 },
@@ -62253,9 +62272,13 @@ const NatRoot nat_roots[] = {
     TEXT_ROOT(flipbook_item_text, 80121DEC, 400),
     TEXT_ROOT(flipbook_frame_text, 80121F7C, 692),
     RAW(299,80122230,22),
+    { "tex_anim_row_names", (void *)tex_anim_row_names, 0x80122248u, 182, 1, 1, -1, 1, 1 },
     RAW(321,80122300,18),
+    { "tex_anim_row_names_2", (void *)tex_anim_row_names_2, 0x80122314u, 66, 1, 1, -1, 1, 1 },
     RAW(339,80122358,10),
+    { "tex_anim_row_names_3", (void *)tex_anim_row_names_3, 0x80122364u, 114, 1, 1, -1, 1, 1 },
     RAW(349,801223D8,26),
+    { "track_name_strings_chars", (void *)track_name_strings_chars, 0x80122470u, 185, 1, 1, -1, 1, 1 },
     { "venue_name_text", (void *)venue_name_text, 0x8012252Cu, 124, 1, 1, -1, 1, 1 },
     { "video_title_format", (void *)video_title_format, 0x80122614u, 16, 1, 1, -1, 1, 1 },
     { "button_names", (void *)button_names, 0x801226A8u, 24, 1, 1, -1, 1, 1 },
@@ -63665,6 +63688,8 @@ const NatRoot nat_roots[] = {
     { "battle_mount", (void *)battle_mount, 0x803943A4u, 8, 156, sizeof(MountRow), 683, 0, 0 },
     { "scorch_vertices", (void *)scorch_vertices, 0x80394888u, 12, 4, 4, -1, 8, 4 },
     { "scorch_fade", (void *)scorch_fade, 0x803948B8u, 5, 4, 4, -1, 5, 4 },
+    { "stunt_hud_blits_chars", (void *)stunt_hud_blits_chars, 0x80394968u, 182, 1, 1, -1, 1, 1 },
+    { "battle_hud_blits_chars", (void *)battle_hud_blits_chars, 0x80394A20u, 94, 1, 1, -1, 1, 1 },
     { "weapon_offset", (void *)weapon_offset, 0x80394B08u, 9, 12, sizeof(MountVec), 682, 0, 0 },
     { "battle_default_refire", (void *)&battle_default_refire, 0x80394EB8u, 1, 210, sizeof(battle_default_refire_t), 398, 0, 0 },
     { "fx_pool", (void *)&fx_pool, 0x80394F70u, 1, 24, sizeof(FxPool), 768, 0, 0 },
@@ -63866,8 +63891,10 @@ const NatRoot nat_roots[] = {
     TEXT_ROOT(mode_name_strings, 803B87F4, 96),
     { "mode_select_text", (void *)mode_select_text, 0x803B8854u, 16, 1, 1, -1, 1, 1 },
     { "mode_names_text", (void *)&mode_names_text, 0x803B8864u, 1, 56, sizeof(ModeNames), 702, 0, 0 },
+    { "row_names_chars", (void *)row_names_chars, 0x803B890Cu, 141, 1, 1, -1, 1, 1 },
     { "players_text", (void *)players_text, 0x803B899Cu, 72, 1, 1, -1, 1, 1 },
     { "players_names", (void *)&players_names, 0x803B89E4u, 1, 16, sizeof(PlayersNames), 754, 0, 0 },
+    { "records_row_names_chars", (void *)records_row_names_chars, 0x803B8A24u, 165, 1, 1, -1, 1, 1 },
     { "records_dialog_width", (void *)&records_dialog_width, 0x803B8AD0u, 1, 2, 2, -1, 2, 2 },
     { "records_dialog_height", (void *)&records_dialog_height, 0x803B8AD2u, 1, 2, 2, -1, 2, 2 },
     { "records_tex_title", (void *)records_tex_title, 0x803B8C10u, 16, 1, 1, -1, 1, 1 },
@@ -63882,6 +63909,7 @@ const NatRoot nat_roots[] = {
     { "records_totals_row_tex_lo", (void *)records_totals_row_tex_lo, 0x803B8C70u, 8, 1, 1, -1, 1, 1 },
     TEXT_ROOT(menu_row_strings, 803B8C78, 96),
     { "menu_names", (void *)&menu_names, 0x803B8CD8u, 1, 104, sizeof(MenuNames), 699, 0, 0 },
+    { "after_title_blits_chars", (void *)after_title_blits_chars, 0x803B8D44u, 30, 1, 1, -1, 1, 1 },
     { "after_title_text", (void *)after_title_text, 0x803B8D64u, 48, 1, 1, -1, 1, 1 },
     RAW(1508436,803B8D94,1168),
     { "track_arrow_pos", (void *)track_arrow_pos, 0x803B9224u, 8, 4, sizeof(ArrowPos), 720, 0, 0 },
@@ -64105,7 +64133,7 @@ const NatRoot nat_roots[] = {
     { "overlay_magic_1", (void *)overlay_magic_1, 0x807B8480u, 3014, 4, sizeof(overlay_magic_1_t), 434, 0, 0 },
     { "tlut_scratch", (void *)tlut_scratch, 0x807E0000u, 1, 64, sizeof(tlut_scratch_t), 431, 0, 0 },
 };
-const unsigned nat_nroots = 2517;
+const unsigned nat_nroots = 2531;
 const NatHeapType nat_heap_types[] = {
     { 28, 668 },
     { 128, 734 },

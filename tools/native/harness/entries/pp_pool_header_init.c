@@ -5,7 +5,7 @@
  */
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_nb.h"
+#include "nat_nb.h"
 #include "native/nat_pool.h"
 #include "entries/pp_pool_linked_list_init.c"
 

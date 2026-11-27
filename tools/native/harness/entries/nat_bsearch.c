@@ -9,7 +9,7 @@
  * returns back to its N64 address.
  */
 #include "native/types.h"
-#include "native/nat_nb.h"
+#include "nat_nb.h"
 #include "native/nat_search.h"
 
 const void *nat_bsearch(const void *key, const void *base, u32 n, u32 size, NatTableCompare compare);

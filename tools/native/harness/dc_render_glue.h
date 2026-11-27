@@ -15,7 +15,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "dc_vtx_origin.h"
-#include "native/nat_view.h"
+#include "nat_view.h"
 #include "native/loaders/nl_objs.h"
 #include "native/nat_gfx3d.h"
 

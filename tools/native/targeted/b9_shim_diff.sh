@@ -4,7 +4,7 @@
 #   tools/native/targeted/b9_shim_diff.sh REF_GAME_TREE [BUILD_DIR]
 #
 # REF_GAME_TREE   the unconverted game/ (for example `git archive native/base game`, extracted)
-# The native files are taken from this checkout's game/.
+# The native files are taken from this checkout's game/ (the registry thunks: tools/native/harness/shims/gen).
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../../.." && pwd)
@@ -18,7 +18,8 @@ ren() { echo "-Dpp_$1=$2_$1 -Dpp_thunk_$1=$2_thunk_$1 -Dpp_info_$1=$2_info_$1"; 
 while read name path; do
   # reference: the unconverted file of the reference tree; native: the converted file of this checkout
   $CC $FL -I "$REF/runtime" -I "$REF/core" -I "$REF" $(ren "$name" ref) -c "$REF/$path" -o "$B/ref_$name.o"
-  $CC $FL -I "$ROOT/game/runtime" -I "$ROOT/game/core" -I "$ROOT/game" $(ren "$name" nat) $(for d in guMtxIdentF guMtxF2L; do ren $d nat; done) -c "$ROOT/game/$path" -o "$B/nat_$name.o"
+  case "$path" in runtime/shims/gen/*) nat="$ROOT/tools/native/harness/shims/gen/${path#runtime/shims/gen/}" ;; *) nat="$ROOT/game/$path" ;; esac   # the registry thunks live in the harness
+  $CC $FL -I "$ROOT/game/runtime" -I "$ROOT/game/core" -I "$ROOT/game" -I "$ROOT/tools/native/harness" -I "$ROOT/game/runtime/shims" $(ren "$name" nat) $(for d in guMtxIdentF guMtxF2L; do ren $d nat; done) -c "$nat" -o "$B/nat_$name.o"
   OBJS="$OBJS $B/ref_$name.o $B/nat_$name.o"
 done <<EOF
 strlen runtime/shims/gen/strlen.c

@@ -8,11 +8,11 @@
  *
  * ROM: 0x800FF298 (1164 bytes)
  * Native: the strings are entries of the language tables (lang_text.strs, and lang_text.strings indexed through the halfwords of lang_text.header), read with nat_be32 /
- * nat_be16 (native/nat_str.h); the value text is a local array.
+ * nat_be16 (native/lang_table.h); the value text is a local array.
  */
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "render/rdl_text.h"
 
 void screen_fade_set(f32 amount);
@@ -39,10 +39,10 @@ static void font_lock_set(s32 v)
     nat_text_lock_give();
 }
 static u32 width(const u8 *s) { return (u32)pp_text_width(s, -1); }
-static const u8 *str(u32 off) { return nat_str_entry(lang_text.strs, off); }
+static const u8 *str(u32 off) { return lang_table_string(lang_text.strs, off); }
 static const u8 *tbl(u32 idxoff, u32 k)
 {
-    return nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, idxoff) * 4u + k * 4u);
+    return lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, idxoff) * 4u + k * 4u);
 }
 
 s32 pp_audio_options_draw(Blit *blt)
@@ -59,7 +59,7 @@ s32 pp_audio_options_draw(Blit *blt)
     font_lock_set(13);
     pp_text_color_set(1);
     if ((gstate & 0x7C0000u) && audio_options.controller_flag != 0) {
-        const RdlArg args[] = { { 'i', { .i = (s32)(menu_player + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
+        const RdlArg args[] = { { 'i', { .i = (s32)(menu_player + 1) } }, { 'p', { .p = lang_table_string(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
 
         pp_text_sprintf(buf, fmt_audio_title, args);
         pp_text_draw((s16)(0xA0 - (width(buf) >> 1)), 10, buf);

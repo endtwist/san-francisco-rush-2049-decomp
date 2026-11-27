@@ -18,8 +18,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_host.h"
 #include "native/loaders/nl_objs.h"
 

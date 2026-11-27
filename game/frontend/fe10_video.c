@@ -17,7 +17,7 @@
  */
 #include "native/nat_host.h"
 #include "native/nat_gfx2d.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "render/rdl_text.h"
 
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
@@ -85,13 +85,13 @@ static void font_select(s32 font)
 /* the string at byte offset off of the language string table */
 static const u8 *lang_str(u32 off)
 {
-    return nat_str_entry(lang_text.strs, off);
+    return lang_table_string(lang_text.strs, off);
 }
 
 /* string k of the menu table whose first index is the halfword at byte offset idx of the language header */
 static const u8 *menu_str(u32 idx, u32 k)
 {
-    return nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, idx) * 4u + k * 4u);
+    return lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, idx) * 4u + k * 4u);
 }
 
 /* the string s centred on x 0xA0 at y 10 */

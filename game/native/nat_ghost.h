@@ -16,7 +16,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_buf.h"
 #include "native/nat_heap.h"
 
 /* The 88-byte header of a ghost block as the game stores it (big-endian members in N64 order): the file checksum, the copy of a header into a

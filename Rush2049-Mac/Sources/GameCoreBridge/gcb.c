@@ -184,7 +184,7 @@ static void bh_sp(void *u, const struct OSScTask *sc_task, u32 type)
 {
     (void)u;
     if (type != 1) return;
-    uint32_t task = nat_bridge_sched_task_address(sc_task);   /* the OSTask of the frame's record: the renderer reads it through the model's address view */
+    uint32_t task = nat_bridge_rsp_task_word(sc_task);   /* the OSTask of the frame's record as the RSP addresses it: the renderer reads the task there */
     pthread_mutex_lock(&g_bm);
     hle_boot_record(task);   /* on this thread: the state is the boot thread's */
     g_boot_task = task; g_boot_gfx++;

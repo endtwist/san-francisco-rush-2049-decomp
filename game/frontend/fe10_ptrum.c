@@ -7,14 +7,14 @@
  *
  * Native: the blit is a `Blit *`; the pause kind is walk_disable (the model's name for the word the pause screens set); the
  * layout positions are pause_pos[4 * (humans - 1) + player] (x is read as the halfword the original reads, the low half of the word); the
- * lines are entries of the string table lang_text.strs (native/nat_str.h); the player's name is the profile slot's name; the lock is ghost_port_status[4].
+ * lines are entries of the string table lang_text.strs (native/lang_table.h); the player's name is the profile slot's name; the lock is ghost_port_status[4].
  *
  * ROM: 0x8010BC84 (928 bytes)  pause_rumble_status_draw (C: pp_pause_rumble_draw)
  
  *
  */
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_locks.h"
 
 #define PAUSE_KIND walk_disable
@@ -68,7 +68,7 @@ s32 pause_rumble_status_draw(Blit *blit)
         x = (s16)pause_pos[1].x;
         y = (s16)(pause_pos[1].y - pp_text_line_height() / 2);
         pp_text_color_set(0x16);
-        text_draw_centred(x, y, nat_str_entry(lang_text.strs, TEXT_NO_PAK_ANY));
+        text_draw_centred(x, y, lang_table_string(lang_text.strs, TEXT_NO_PAK_ANY));
     }
     nat_font_set_locked(FONT_PLAYERS);
     pp_text_color_set(1);
@@ -81,7 +81,7 @@ s32 pause_rumble_status_draw(Blit *blit)
         pp_text_color_set((s32)PLAYER_TEXT_COLOR[p]);
         text_draw_centred(x, y, NAT_AT(players, p).profile->object->name);
         y = (s16)(y + pp_text_line_height());
-        status = nat_str_entry(lang_text.strs, NAT_AT(paks, NAT_AT(players, p).port).rumble_pak == 0 ? TEXT_PAK_NO : TEXT_PAK_YES);
+        status = lang_table_string(lang_text.strs, NAT_AT(paks, NAT_AT(players, p).port).rumble_pak == 0 ? TEXT_PAK_NO : TEXT_PAK_YES);
         pp_text_color_set(1);
         text_draw_centred(x, y, status);
     }

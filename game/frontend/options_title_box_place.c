@@ -9,7 +9,7 @@
  */
 #include "native/types.h"
 #include "native/nat_host.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
 
@@ -26,12 +26,12 @@ void pp_options_title_box_place(void)
     pp_text_font_set(13);
     nat_text_lock_give();
     if (options_menu.controller_removed != 0) {
-        const RdlArg args[] = { { 'i', { .i = (s32)((u32)menu_player + 1u) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
+        const RdlArg args[] = { { 'i', { .i = (s32)((u32)menu_player + 1u) } }, { 'p', { .p = lang_table_string(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
 
         pp_text_sprintf(buf, fmt_options_box, args);
         w = (u32)pp_text_width(buf, -1);
     } else {
-        w = (u32)pp_text_width(nat_str_entry(lang_text.strs, 0xC8), -1);
+        w = (u32)pp_text_width(lang_table_string(lang_text.strs, 0xC8), -1);
     }
     half = (s32)w / 2;
     if (options_menu.title_box != NULL) {

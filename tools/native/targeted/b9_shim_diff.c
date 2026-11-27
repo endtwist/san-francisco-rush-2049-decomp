@@ -1,7 +1,7 @@
 /*
  * tools/native/targeted/b9_shim_diff.c -- differential test of the batch B9 units that diffcheck cannot reach.
  *
- * The libc / libultra functions of game/runtime/shims/gen/ (strlen, strcat, memchr, memcpy, memset, modff, guMtxF2L, guMtxIdentF, guMtxIdent,
+ * The libc / libultra functions of tools/native/harness/shims/gen/ (strlen, strcat, memchr, memcpy, memset, modff, guMtxF2L, guMtxIdentF, guMtxIdent,
  * guOrtho, guPerspective, osSetEventMesg) and the vec3_length hand port run in production through a built-in table that has no registry entry, so
  * the recorder never sees them and diffcheck reports NOSRC. This program replaces the recording: the unconverted file (compiled from the reference
  * tree with its three symbols renamed to ref_*) and the native file (renamed to nat_*) run on the same random and boundary inputs; the reference on

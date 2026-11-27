@@ -195,7 +195,7 @@ class Index(AddressIndex):
             return None         # an adapter lane's table starts the function, unless the harness has a hand entry for it (entries/README)
         adapters = [f for f in files if f.endswith('_adapters.c')]
         files = [f for f in files if not f.endswith('_adapters.c')]
-        files = [f for f in files if os.path.exists(f) and '/runtime/shims/' not in f.replace(os.sep, '/')]   # the registry thunks of runtime/shims list the addresses of typed routines that live in their own files
+        files = [f for f in files if os.path.exists(f) and '/runtime/shims/' not in f.replace(os.sep, '/') and '/harness/shims/' not in f.replace(os.sep, '/')]   # the registry thunks (runtime/shims of a reference tree, tools/native/harness/shims here) list the addresses of typed routines that live in their own files
         if m:
             f = os.path.join(self.tree, re.sub(r'^game/', '', m['src']))
             if os.path.exists(f) and f not in files:

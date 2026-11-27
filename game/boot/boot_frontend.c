@@ -14,7 +14,7 @@
  * blit descriptors (startup_*), the title's choice, pak count, blit descriptor and music handle (title_*), the
  * after-title screen's blit descriptors, started flag, music handle and flag (after_title_*), the menu's rows
  * (menu_rows, menu_row_enabled, fe_ovl.main_menu_max_players) and the cheat code table the sequence matcher reads
- * (cheat_seq). The language table strings are read with nat_str_entry. Frame slots are locals. The text, pak,
+ * (cheat_seq). The language table strings are read with lang_table_string. Frame slots are locals. The text, pak,
  * sound, blit and scene node callees are called directly with typed arguments: the music and jingle handles are Blit
  * pointers (pp_NewMultiBlit on the typed descriptor tables, RemoveBlit), the frame deadline is bv_deadline_set.
  *
@@ -29,7 +29,7 @@
  * ROM: 0x80390418  fe_menu_screen
  */
 #include "native/types.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_bounds.h"
 #include "render/rdl_text.h"
 #include "boot.h"
@@ -84,7 +84,7 @@ s16 pp_text_line_height(void);
 #define MENU_RECORDS 18
 
 /* the language table string at byte offset `off` (a table entry names it) */
-static const u8 *lang_str(u32 off) { return nat_str_entry(lang_text.strs, off); }
+static const u8 *lang_str(u32 off) { return lang_table_string(lang_text.strs, off); }
 
 /* ROM: 0x8039A2A0 (fe_screen_dispatch, front-end state 2): the start-up screen.
  * First pass: remember whether any of the four pads holds button bit 0 (the per-pad "held" words),

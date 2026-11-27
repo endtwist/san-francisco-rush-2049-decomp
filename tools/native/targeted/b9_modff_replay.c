@@ -10,7 +10,7 @@
  */
 #include "pp_rt.h"
 #include "native/nat.h"
-#include "native/nat_nb.h"
+#include "nat_nb.h"
 #include "rom_calls.h"
 
 f32 nat_modff(f32 input, f32 *ip);

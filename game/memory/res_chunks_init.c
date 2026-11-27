@@ -2,7 +2,7 @@
  * res_chunks_init — parses a loaded resource's chunk header into a table.
  *
  * Stores the header, the entry count and the entry pointer of the resource block in the table
- * (ResTab). If the header's entry word does not have the top bit set it is still a file offset:
+ * (ResChunks). If the header's entry word does not have the top bit set it is still a file offset:
  * the table's entry pointer is made absolute (header + offset) and written back into the header,
  * and every 12-byte entry's offset word is made absolute by adding the header address. A null
  * table is ignored. The header words {entries, count} and the entries' offset words are big-endian

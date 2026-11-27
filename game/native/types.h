@@ -9257,7 +9257,6 @@ extern u32 __osContPifBuf;
 extern u8 __osAiNeedsAlign;
 extern u32 activequeue;
 extern u32 __osRunningThread;
-extern void *timerlist;
 extern os_vi_context_curr_t os_vi_context_curr;
 extern os_vi_context_next_t os_vi_context_next;
 extern void *vicurr;
@@ -10189,6 +10188,22 @@ extern s8 no_brake;
 extern u32 paint_colors_rgba5551[32];
 extern u16 crash_explosion_textures[8];
 extern PakEntry pak_entries[64];
+/* strings and byte tables of the data sections that pointer words of the sections name (byte roots, nat_data_section.c resolves a word into them) */
+extern u8 debug_spawn_entries[96];   /* the 12 entries debug_spawn_list_addr names (8 bytes each, the 11th at +0xC of its slot) */
+extern u8 venue_static_lists[36];   /* the two lists venue_static_state names (0x80118DB8, 0x80118DC4) */
+extern u8 venue_colour_table[104];   /* the RGBA colours venue_ptr_table names first */
+extern u8 random_names_chars[481];   /* the name strings random_names / results_menu_state name */
+extern u8 hint_texts_chars[677];   /* the strings hint_texts / results_menu_state name */
+extern u8 race_hud_blits_chars[982];   /* the image names race_hud_blits / results_menu_state name */
+extern u8 tex_anim_row_names[182];   /* the texture names of tex_anim_rows (first run) */
+extern u8 tex_anim_row_names_2[66];   /* the texture names of tex_anim_rows (second run) */
+extern u8 tex_anim_row_names_3[114];   /* the texture names of tex_anim_rows (third run) */
+extern u8 track_name_strings_chars[185];   /* the strings track_name_strings names ("TRACK 1" ..) */
+extern u8 stunt_hud_blits_chars[182];   /* the image names stunt_hud_blits names (battle-HUD overlay) */
+extern u8 battle_hud_blits_chars[94];   /* the image names battle_hud_blits names (battle-HUD overlay) */
+extern u8 row_names_chars[141];   /* the strings row_names names (front-end overlay) */
+extern u8 records_row_names_chars[165];   /* the strings records_row_names / fe_ovl name (front-end overlay) */
+extern u8 after_title_blits_chars[30];   /* the image names after_title_blits / fe_ovl name (front-end overlay) */
 extern u8 car_model_slot_ready[52];      /* the ready flags of the 52 car ids (0x8013FE90 .. 0x8013FEC3) */
 extern PakEntry *profile_slot_records;  /* the pak entry records of profile_slots_init (0x8013FEC4) */
 extern s16 language_id;

@@ -12,7 +12,7 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
+#include "native/lang_table.h"
 #include "native/nat_lock_ids.h"
 
 typedef s32 (*NatPromptPollFn)(void);
@@ -25,9 +25,9 @@ extern void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, con
 
 #define FRAME 1768u
 
-#define STRS(off) nat_str_entry(lang_text.strs, (off))
-#define MENU(idx) nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, (idx)) * 4u)
-#define MENU_NEXT(idx) nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, (idx)) * 4u + 4u)
+#define STRS(off) lang_table_string(lang_text.strs, (off))
+#define MENU(idx) lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, (idx)) * 4u)
+#define MENU_NEXT(idx) lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, (idx)) * 4u + 4u)
 
 extern u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 extern u8 *pp_text_strcat(u8 *destination, const u8 *source);
