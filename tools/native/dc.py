@@ -148,6 +148,42 @@ def static_unit(path):
     return path
 
 
+_C_WORDS = set('void int char short long unsigned signed float double const volatile struct union enum inline static extern register restrict '
+               'u8 u16 u32 u64 s8 s16 s32 s64 f32 f64 PPRet PPArg'.split())
+
+
+def file_statics(path):
+    """the file-scope static identifiers `path` defines or declares (functions, tables, entries): the names of the `static` declarations at column 0"""
+    try:
+        text = open(path, errors='replace').read()
+    except OSError:
+        return set()
+    text = re.sub(r'/\*.*?\*/', ' ', text, flags=re.S)
+    text = re.sub(r'//[^\n]*', '', text)
+    got = set()
+    for m in re.finditer(r'(?m)^static\b([^;={(]*?)\b([A-Za-z_]\w*)\s*(?:\(|\[|=|;)', text):
+        if m.group(2) not in _C_WORDS:
+            got.add(m.group(2))
+    return got
+
+
+def static_renames(units):
+    """{unit: {name: renamed}} for the glue unit that #includes the static-entry `units` in this order: a file-scope static of a unit that an earlier unit
+    has too is renamed in it (dcu<k>_<name>): one translation unit cannot hold two statics of one name (the reference's frontend files each have their own
+    colour / show / text helpers and e_draw / e_text entries)"""
+    seen, out, order = set(), {}, []
+    for u in units:
+        if u not in order:
+            order.append(u)
+    for k, u in enumerate(order):
+        names = file_statics(u)
+        clash = sorted(names & seen)
+        if clash:
+            out[u] = {n: 'dcu%d_%s' % (k, n) for n in clash}
+        seen |= names
+    return out
+
+
 def entry_symbol(t):
     """the C symbol the harness starts the function under test from: the registry entry of a target that still has one (`pp_info_<name>`, whose thunk
     takes PPArg arguments: a hand port of an adapter lane, an unconverted port of the reference tree), else the entry generated from the function's own
@@ -479,6 +515,7 @@ class Build:
         as "iiii", so float arguments and the fifth to eighth arguments were lost)"""
         L = ['#include "pp_rt.h"', '#if __has_include("runtime/pp_registry.h")', '#include "runtime/pp_registry.h"', '#endif']   # PPPortInfo (it left pp_rt.h; the reference tree's has it)
         reg, keys, addrs = [], [], {}
+        ren = static_renames([static_unit(t.static_inc) for t in targets if t.static_inc])
         for t in targets:
             ent = entry_symbol(t)
             if t.thunk and not t.info:        # the entry generated from the native function's definition (dc_thunk.py): in this unit, with the includes of the source
@@ -489,9 +526,16 @@ class Build:
                     L.append('#include "dc_thunk.h"')
                 L.append(self.checked_thunk(t)); reg.append('&%s' % ent); addrs.setdefault(t.addr, '&%s' % ent)
             elif t.static_inc:      # a static entry: the file is part of this unit (exe() does not compile it again), once for all its entries; a built-in
-                # table that holds the entries of several targets (hand_adapters.c) is included once
-                if '#include "%s"' % static_unit(t.static_inc) not in L:
-                    L.append('#include "%s"' % static_unit(t.static_inc))
+                # table that holds the entries of several targets (hand_adapters.c) is included once. A unit whose file-scope statics have the names of
+                # an earlier unit's (the reference's fe10_*.c: colour, show, text, e_draw, ...) is included with them renamed (static_renames), and its
+                # entry is the renamed symbol.
+                u = static_unit(t.static_inc)
+                defs = ren.get(u, {})
+                ent = defs.get(ent, ent)
+                if '#include "%s"' % u not in L:
+                    L.extend('#define %s %s' % kv for kv in sorted(defs.items()))
+                    L.append('#include "%s"' % u)
+                    L.extend('#undef %s' % k for k in sorted(defs))
                 reg.append('&%s' % ent); addrs.setdefault(t.addr, '&%s' % ent)
             elif ent:
                 L.append('extern const PPPortInfo %s;' % ent); reg.append('&%s' % ent); addrs.setdefault(t.addr, '&%s' % ent)
