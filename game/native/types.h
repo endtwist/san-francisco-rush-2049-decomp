@@ -9232,7 +9232,7 @@ extern u32 osRomBase;
 extern u32 osResetType;
 extern u32 osMemSize;
 extern OSScTask *cur_aud;
-extern u32 pending_fb;
+extern u16 *pending_fb;
 extern u32 lastswap;
 extern u32 gScTimeEnabled;
 extern f32 ticks_per_sec;
@@ -10189,8 +10189,8 @@ extern s8 no_brake;
 extern u32 paint_colors_rgba5551[32];
 extern u16 crash_explosion_textures[8];
 extern PakEntry pak_entries[64];
-extern u8 car_model_slot_ready[8];
-extern CarModelSlot car_model_lead_slots[2];
+extern u8 car_model_slot_ready[52];      /* the ready flags of the 52 car ids (0x8013FE90 .. 0x8013FEC3) */
+extern PakEntry *profile_slot_records;  /* the pak entry records of profile_slots_init (0x8013FEC4) */
 extern s16 language_id;
 extern CarModelSlot car_model_slots[52];
 extern s8 ghost_group_size;

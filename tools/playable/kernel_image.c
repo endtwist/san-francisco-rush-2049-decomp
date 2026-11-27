@@ -16,7 +16,7 @@
  *   the custom VI modes of bv_mode_build 0x8002EC00 / 0x8002EC50 (OSViMode), bsp_lock_init's flag 0x8002B030 (u8),
  *   osViClock 0x8002C368, __osAiNeedsAlign 0x8002C3C0 (u8), __osContPifRam 0x80037AA0 (64 bytes), the timer list sentinel
  *     __osBaseTimer 0x80037C30 (next, prev, interval u64, value u64, mq, msg).
- *   MusyX's PI request list (a host array natively) in its heap block hw_dma_block, 12-byte records {length, source, destination}.
+ *   MusyX's PI request list (a host array natively) in its heap block, 12-byte records {length, source, destination}.
  *   A pointer to a local of a thread (a message that names a record on the sender's stack) has no N64 address natively: it is written as
  *   0x80800000, and gram_mask.h's stackptr ranges compare such a word as equal to the reference's shadow-stack address.
  * The reference address of each native object is the table below (the object the original creates at that address, in the same order).
@@ -29,7 +29,6 @@
 #include "boot_vi.h"
 
 extern OSMesgQueue hw_dma_queue;
-extern u32 hw_dma_block;                    /* audio/musyx/hw_dma_init.c */
 
 #define K_THREAD_TAIL 0x8002C3D0u          /* __osThreadTail: an empty thread list */
 #define K_ACTIVEQUEUE 0x8002C3DCu
@@ -271,13 +270,12 @@ static void kernel_image_write(u8 *img)
         kw32(img, K_BASE_TIMER + 0x1C, t->msg);
     }
     kw8(img, K_AI_NEEDS_ALIGN, (u8)nat_ai_needs_align());
-    /* MusyX's PI request list: a host array (hw_dma_init.c) that stands for the heap block hw_dma_block ("map" entry: the image holds no byte of it);
-     * the original's records are {length, source, destination} words */
-    if (pi_requests && hw_dma_block)
-        for (u32 i = 0; i < (u32)hw.dma_slot_count * 2u; i++) {
+    /* MusyX's PI request list: the records of its heap block (hw_dma_init.c); the original's records are {length, source, destination} words */
+    if (pi_requests != NULL)
+        for (u32 i = 0, hw_dma_block = nat_map_n64(pi_requests); i < (u32)hw.dma_slot_count * 2u; i++) {
             kw32(img, hw_dma_block + 12u * i + 0, pi_requests[i].length);
             kw32(img, hw_dma_block + 12u * i + 4, pi_requests[i].src);
-            kw32(img, hw_dma_block + 12u * i + 8, pi_requests[i].dst);
+            kw32(img, hw_dma_block + 12u * i + 8, nat_map_n64(pi_requests[i].dst));
         }
     if (unknown_threads > k_unknown_threads) k_unknown_threads = unknown_threads;   /* the most of one image */
     if (unknown_queues > k_unknown_queues) k_unknown_queues = unknown_queues;

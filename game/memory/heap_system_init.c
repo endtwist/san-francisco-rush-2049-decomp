@@ -28,8 +28,8 @@ static Heap *heap_region_init(void)
     u32 header = (HEAP_REGION_START + 31) & ~31u;
     Heap *h;
 
-    heap.default_heap = header;
     h = (Heap *)nat_obj_new(NAT_SID_Heap, header);       /* heap_init writes every other member */
+    heap.default_heap = h;
     h->end = osMemSize | KSEG0_BASE;
     if ((h->end & ~KSEG0_BASE) > STANDARD_RAM_BYTES)      /* more than 4 MB of RAM */
         expansion_pak = 1;

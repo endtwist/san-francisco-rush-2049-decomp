@@ -57,7 +57,7 @@ void pp_profile_slots_init(void)
     block = (u32)pp_heap_alloc(NULL, (s32)((u32)n * RECORD_SIZE));
     for (i = 0; i < n; i++)
         rec[NAT_IDX(i, SLOT_TABLE_SIZE)] = (PakEntry *)nat_obj_new(NAT_SID_PakEntry, block + (u32)i * RECORD_SIZE);
-    car_model_lead_slots[1].data = (CarModelBuf *)rec[0];   /* the record array: the model keeps it in the data word of the record before car 0's (slot -2) */
+    profile_slot_records = rec[0];   /* the record array (the word after the car ready flags) */
     heap_block_use_count_adjust(rec[0], 0);
     for (i = 0; i < n; i++)
         memset(rec[NAT_IDX(i, SLOT_TABLE_SIZE)], 0, sizeof *rec[0]);

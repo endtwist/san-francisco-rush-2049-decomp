@@ -449,9 +449,9 @@ void nat_bridge_frame_bytes(uint32_t phys, uint8_t *dst, uint32_t n)
     out_block_bytes(phys, dst, n);
 
     for (i = 0; i < 2; i++) {
-        u32 fb = taskrec[i].commands & 0x1FFFFFFFu;
-        u32 fe = taskrec[i].commands != 0 ? fb + (u32)sizeof frame_dl[i] : fb;
-        u32 vb = (GFX3D_VTX_BASE & 0x1FFFFFFFu) + GFX3D_VTX_BYTES * (u32)i;
+        u32 fb = taskrec[i].commands != NULL ? gfx_physical(taskrec[i].commands) : 0;
+        u32 fe = taskrec[i].commands != NULL ? fb + (u32)sizeof frame_dl[i] : fb;
+        u32 vb = gfx_physical(vtx_buffer[i]);
         u32 ve = vb + GFX3D_VTX_BYTES;
 
         if ((phys + n <= fb || phys >= fe) && (phys + n <= vb || phys >= ve))

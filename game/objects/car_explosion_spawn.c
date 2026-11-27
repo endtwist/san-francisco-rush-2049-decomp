@@ -24,7 +24,7 @@ EffectNode * effect_node_alloc(void);
 void pp_car_explosion_spawn(s16 car);
 void mat3_copy(const f32 *src, f32 *dst);
 
-#define EFFECT_CB_CAR_EXPLOSION_PARTICLES 0x80090FECu   /* ROM: entry word of car_explosion_particles_update, as PhysicsObjectList_Update's table names it */
+void car_explosion_particles_update(EffectNode *obj, s16 mode);   /* the node's update (PhysicsObjectList_Update calls it) */
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the ROM's 3x3 identity */
 
@@ -46,7 +46,7 @@ void pp_car_explosion_spawn(s16 car_w)
         const CarData *vehicle = &game_car[car];
         s32 j;
 
-        node->callback = EFFECT_CB_CAR_EXPLOSION_PARTICLES;
+        node->callback = car_explosion_particles_update;
         node->value = race_clock;
         node->state = car_w;
         for (j = 0; j < 4; j++) {

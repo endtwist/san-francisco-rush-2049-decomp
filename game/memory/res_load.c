@@ -42,8 +42,8 @@ void pp_res_load(s32 index)
         if (method == 0) {
             (void)nat_res_fill((int)type, method, (unsigned char *)block, nat_heap_block_size(block));
         } else {
-            if (type >= 6 && type <= 8 && (nat_is_attached() || nat_res_offline_sink != NULL))
-                nat_exclude_roots(block, (u32)nat_res_decoded_size((int)type, method));   /* the MusyX banks: byte data of the sound code; the recorded session's members over their words leave the model */
+            if (type >= 6 && type <= 8 && nat_res_bank_hook != NULL)
+                nat_res_bank_hook(block, (u32)nat_res_decoded_size((int)type, method));   /* the MusyX banks: byte data of the sound code; the recorded session's members over their words leave the model */
             if (method == 1)
                 (void)bsp_lzss((u32)res_rom_addr[type], block);
             else

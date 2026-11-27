@@ -10,7 +10,7 @@ u32 osRomBase;
 u32 osResetType;
 u32 osMemSize;
 OSScTask *cur_aud;
-u32 pending_fb;
+u16 *pending_fb;
 u32 lastswap;
 u32 gScTimeEnabled;
 f32 ticks_per_sec;
@@ -967,8 +967,8 @@ s8 no_brake;
 u32 paint_colors_rgba5551[32];
 u16 crash_explosion_textures[8];
 PakEntry pak_entries[64];
-u8 car_model_slot_ready[8];
-CarModelSlot car_model_lead_slots[2];
+u8 car_model_slot_ready[52];
+PakEntry *profile_slot_records;
 s16 language_id;
 s8 ghost_group_size;
 race_over_t race_over;
@@ -61594,7 +61594,7 @@ const NatRoot nat_roots[] = {
     { "osResetType", (void *)&osResetType, 0x8000030Cu, 1, 4, 4, -1, 5, 4 },
     { "osMemSize", (void *)&osMemSize, 0x80000318u, 1, 4, 4, -1, 5, 4 },
     { "cur_aud", (void *)&cur_aud, 0x8002AFA0u, 1, 4, sizeof(void *), -1, 10, 4 },
-    { "pending_fb", (void *)&pending_fb, 0x8002AFA4u, 1, 4, 4, -1, 5, 4 },
+    { "pending_fb", (void *)&pending_fb, 0x8002AFA4u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "lastswap", (void *)&lastswap, 0x8002AFA8u, 1, 4, 4, -1, 5, 4 },
     { "gScTimeEnabled", (void *)&gScTimeEnabled, 0x8002AFB0u, 1, 4, 4, -1, 5, 4 },
     { "ticks_per_sec", (void *)&ticks_per_sec, 0x8002AFB4u, 1, 4, 4, -1, 8, 4 },
@@ -62569,10 +62569,8 @@ const NatRoot nat_roots[] = {
     { "paint_colors_rgba5551", (void *)paint_colors_rgba5551, 0x8013F300u, 32, 4, 4, -1, 5, 4 },
     { "crash_explosion_textures", (void *)crash_explosion_textures, 0x8013F380u, 8, 2, 2, -1, 3, 2 },
     { "pak_entries", (void *)pak_entries, 0x8013F390u, 64, 44, sizeof(PakEntry), 576, 0, 0 },
-    { "car_model_slot_ready", (void *)car_model_slot_ready, 0x8013FE90u, 8, 1, 1, -1, 1, 1 },
-    { "car_model_lead_slots", (void *)car_model_lead_slots, 0x8013FE98u, 2, 24, sizeof(CarModelSlot), 567, 0, 0 },
-    RAW(375,8013FE9A,14),
-    RAW(389,8013FEB2,14),
+    { "car_model_slot_ready", (void *)car_model_slot_ready, 0x8013FE90u, 52, 1, 1, -1, 1, 1 },
+    { "profile_slot_records", (void *)&profile_slot_records, 0x8013FEC4u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "language_id", (void *)&language_id, 0x8013FEC8u, 1, 2, 2, -1, 2, 2 },
     { "ghost_group_size", (void *)&ghost_group_size, 0x8013FECAu, 1, 1, 1, -1, 0, 1 },
     { "race_over", (void *)&race_over, 0x8013FECBu, 1, 9, sizeof(race_over_t), 252, 0, 0 },
@@ -64107,7 +64105,7 @@ const NatRoot nat_roots[] = {
     { "overlay_magic_1", (void *)overlay_magic_1, 0x807B8480u, 3014, 4, sizeof(overlay_magic_1_t), 434, 0, 0 },
     { "tlut_scratch", (void *)tlut_scratch, 0x807E0000u, 1, 64, sizeof(tlut_scratch_t), 431, 0, 0 },
 };
-const unsigned nat_nroots = 2519;
+const unsigned nat_nroots = 2517;
 const NatHeapType nat_heap_types[] = {
     { 28, 668 },
     { 128, 734 },
