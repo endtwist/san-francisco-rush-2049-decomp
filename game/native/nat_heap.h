@@ -113,7 +113,11 @@ typedef struct NatHeapRecord {
     u32 count, stride;      /* elements and their original stride (1, the struct's size for a single record) */
     void *host;             /* count native records */
 } NatHeapRecord;
-const NatHeapRecord *nat_heap_record_nth(unsigned i);                    /* the i-th live record over a payload (NULL past the last) */
+const NatHeapRecord *nat_heap_record_nth(unsigned i);
+/* the harness import: a Heap the importer made (origin, arena, Block.pos / Block.heap set) joins the list nat_heap_nth gives (it replaces the heap of the
+ * same origin); a host record the importer made over a payload joins the record list (the release frees it with free()) */
+void nat_heap_adopt(Heap *h);
+void nat_heap_adopt_record(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, void *host);                    /* the i-th live record over a payload (NULL past the last) */
 /* the importer's codec of a record over arena bytes (imp_struct / exp_struct with the pointer words of the map); NULL: a record is made zeroed and is
  * not written back into the arena before a move or a byte read */
 extern void (*nat_heap_record_decode)(s32 sid, const u8 *src, u32 bytes, void *host);
