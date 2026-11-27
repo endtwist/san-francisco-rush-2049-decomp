@@ -4,7 +4,7 @@
  * For each of the four slots links the slot record (profile_slots) to its data reference (profile_data_refs) and the profile body (profile_bodies),
  * runs profile_init, names the slot with a numbered format string and sets the profile name. Then it initialises the two ghost list heads
  * (ghost_refs_a, ghost_refs_b), sets ghost_group_size by the expansion pak flag (1 or 3), allocates the ghost records (3 with the standard memory, 36
- * with the expansion pak) and their slot table (ghost_slots): the table record holds the n pointers of its block (nat_obj_new_bytes), the rest of
+ * with the expansion pak) and their slot table (ghost_slots): the table record holds the n pointers of its block (nat_heap_alloc_table), the rest of
  * GhostSlotTable's 40 lies past the block, in the heap's next blocks.
  *
  * ROM: 0x800CDEEC (768 bytes)
@@ -13,8 +13,7 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_host.h"
-#include "native/nat_table.h"
-void *pp_heap_alloc(Heap *heap, u32 size);
+#include "native/nat_heap.h"
 void pp_profile_init(ProfileRef *h);
 void heap_block_use_count_adjust(void *payload, s32 decrement);   /* audio/heap_block_use_count_adjust.c: the payload of the block */
 
@@ -25,7 +24,7 @@ void pp_profile_slots_init(void)
 {
     s32 i;
     s32 n;
-    void *block;
+    PakEntry *entries;
     PakEntry *rec[SLOT_TABLE_SIZE];
     GhostSlotTable *table;
 
@@ -55,15 +54,14 @@ void pp_profile_slots_init(void)
         ghost_group_size = 3;
     }
     n = (expansion_pak ? 12 : 1) * 3;
-    block = pp_heap_alloc(NULL, (s32)((u32)n * RECORD_SIZE));
+    entries = (PakEntry *)nat_heap_alloc_records(NULL, NAT_SID_PakEntry, (u32)n, RECORD_SIZE);   /* heap_alloc(n * 44): n zeroed records */
     for (i = 0; i < n; i++)
-        rec[NAT_IDX(i, SLOT_TABLE_SIZE)] = NAT_TABLE_NEW(PakEntry, block, i, RECORD_SIZE);
+        rec[NAT_IDX(i, SLOT_TABLE_SIZE)] = &entries[i];
     car_model_lead_slots[1].data = (CarModelBuf *)rec[0];   /* the record array: the model keeps it in the data word of the record before car 0's (slot -2) */
     heap_block_use_count_adjust(rec[0], 0);
     for (i = 0; i < n; i++)
         memset(rec[NAT_IDX(i, SLOT_TABLE_SIZE)], 0, sizeof *rec[0]);
-    block = pp_heap_alloc(NULL, (s32)((u32)n * 4u));
-    table = NAT_RECORD_NEW(GhostSlotTable, block, (u32)n * 4u);   /* n record pointers: the table is the bytes allocated (3 without the expansion pak), recs[n..] lie past it */
+    table = (GhostSlotTable *)nat_heap_alloc_table(NULL, NAT_SID_GhostSlotTable, (u32)n * 4u);   /* n record pointers: the table is the bytes allocated (3 without the expansion pak), recs[n..] lie past it */
     ghost_slots.slot_table = table;
     heap_block_use_count_adjust(table, 0);
     for (i = 0; i < n; i++)
