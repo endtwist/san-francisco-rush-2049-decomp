@@ -113,6 +113,9 @@ static inline GhostHeader *ghost_header(PakEntry *entry)
     if (handle == NULL || handle->header == NULL) {
         pp_fault("ghost: pak entry without a ghost block", 0);
     }
+    /* the race's demo ghosts (race_load: ghost_race_header_cells) name a header of ghost_race_headers itself, no heap block */
+    if (handle->header >= &ghost_race_headers[0] && handle->header < &ghost_race_headers[sizeof ghost_race_headers / sizeof ghost_race_headers[0]])
+        return handle->header;
     return (GhostHeader *)nat_heap_handle_record((HandleSlot *)handle, NAT_SID_GhostHeader);
 }
 

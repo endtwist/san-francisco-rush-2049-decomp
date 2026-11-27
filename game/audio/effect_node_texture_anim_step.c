@@ -14,29 +14,30 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_table.h"
+#include "native/nat_level_obj.h"
 #include <string.h>
 
 void effect_node_free(EffectNode *node, s32 unlink);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
-/* The model record the node drives is a heap record behind the node's untyped link (TexAnimModel). */
+/* The model the node drives is the level object its link names (a pool record of level_objects, read as a Target): the frame count is its
+ * state (+0x5A), the base frame its texture (+0x58), the current frame its base_texture (+0x50), the scene node its node's low half (+0xE). */
 void effect_node_texture_anim_step(EffectNode *obj, s16 mode)
 {
-    TexAnimModel *m;
+    Target *m;
     s16 f;
     s16 id;
     u16 tex;
     if (mode != 0) {
         if (walk_disable != 0)
             return;
-        m = NAT_RECORD_AT(TexAnimModel, obj->link);
+        m = target_of(obj->link);
         obj->value -= tick_dt;
         if (obj->value > 0.0f)
             return;
         obj->count = (s16)(obj->count + 1);
         obj->value = 0.0625f;
-        if (obj->count >= m->count) {
+        if (obj->count >= m->state) {
             const ObjectModel *kind;
             kind = &NAT_AT(object_models, m->type);
             if (kind->flags & 4096) {
@@ -44,18 +45,18 @@ void effect_node_texture_anim_step(EffectNode *obj, s16 mode)
                 return;
             }
             if (kind->flags & 8192) {
-                scene_node_free(m->id, 0, 0);
+                scene_node_free((s16)m->node, 0, 0);
                 effect_node_free(obj, 1);
                 return;
             }
             obj->count = 0;
         }
-        f = (s16)(m->base + obj->count);
-        if (f != m->cur) {
-            id = m->id;
+        f = (s16)(m->texture + obj->count);
+        if (f != m->base_texture) {
+            id = (s16)m->node;
             tex = NAT_AT(texframes, f).res_id;
             NAT_AT(models, id).id = tex;
-            m->cur = f;
+            m->base_texture = f;
         }
         return;
     }
