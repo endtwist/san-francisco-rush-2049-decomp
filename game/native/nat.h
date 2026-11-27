@@ -175,4 +175,8 @@ typedef struct NatStats {
 } NatStats;
 extern NatStats nat_stats;
 
+/* ---- overlay bss (native_layout.c, generated): zero every root and untyped run of the model in the bss of an overlay, as its loader's clear does */
+void overlay_a_bss_clear(void);   /* frontend overlay: [0x803B9A50, 0x803BAE20) */
+void overlay_b_bss_clear(void);   /* race overlay: [0x80394F70, 0x8039B440) */
+
 #endif
