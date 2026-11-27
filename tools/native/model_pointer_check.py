@@ -15,6 +15,8 @@ of the reference build (the original port, big-endian RDRAM, one per state chang
              str_kind   the target is a name string held by a member that is not a byte array (the bytes become host-order words)
              str_span   the string runs past the end of the byte member that holds it
              typed      a typed pointer (target struct T) names a root of another shape that cannot hold a T there
+             short      the target is an element place just past a root array's declared end (its stride, before the next root): the
+                        array's count is too small
   reverse  every root array: the original code's indexed accesses into it (tools/refactor/scan.py over the reference tree) use its stride,
            and no pointer of any image names data inside it that is not one of its elements (the forward findings, per root)
              stride     an indexed access anchored in the root steps by a stride that is no multiple of the root's element stride
@@ -205,6 +207,17 @@ def check_image(model, img, findings, where, heap_cap=20000, raw_words=False):
         rs = model.roots_at(p)
         r = next((x for x in rs if model.boundary(x, p)), rs[0] if rs else None)   # nat_map_host: the first root that resolves p
         if r is None:
+            # short: a typed pointer to record type T names an element place just past the declared end of a root array of T (its stride from the
+            # root's base, before the next root): the data continues the array, so the root's count is too small (tex_anim_rows was 60 of 62; tex_anim_init then ran into the next root)
+            # (byte arrays are strings and byte tables: the next string starting right after one is no element of it; RAW runs hold their own bytes)
+            prev = max((x for x in model.roots if x['count'] > 1 and x['end'] <= p), key=lambda x: x['end'], default=None)
+            if prev is not None and (prev['es'] <= 1 or prev['kind'] in ('u8', 's8', 'bytes') or model.in_raw(p)):
+                prev = None
+            if prev is not None and (p - prev['base']) % prev['es'] == 0 and p - prev['end'] < 64 * prev['es'] and \
+                    not any(prev['end'] <= x['base'] <= p for x in model.roots if x is not prev) and \
+                    prev['kind'] == 'struct' and target == prev['type']:      # a typed pointer to the root's record type: nothing else can be meant
+                findings[('short', src, prev['name'])].append((where, a, p, '%s (x%d, ends 0x%08X)' % (prev['name'], prev['count'], prev['end']),
+                                                               'element %d' % ((p - prev['base']) // prev['es'])))
             if model.in_raw(p):
                 continue
             if target and target in model.mem and (target, p) not in seen_heap and len(seen_heap) < heap_cap:
