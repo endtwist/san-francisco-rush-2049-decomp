@@ -446,6 +446,19 @@ void dc_vi_objects_from_image(const u8 *rdram)
     if (gViewportOffsetXExtra[3].mode == &nat_vi.foreign && force >= 0x80000000u && force < 0x80800000u)
         gViewportOffsetXExtra[3].mode = (OSViMode *)nat_obj_at(NAT_SID_OSViMode, force);
 }
+/* Pointer globals whose word names a designed record of a case (the page 0x807F0000.. the oracle's cases build records in, zero in every dump): the import
+ * leaves the pointer a view of the image's bytes; the record is the model's object of the pointer's type there (the oracle's cases: game/boot/test) */
+static const struct { u32 at; s32 sid; } dc_designed_ptrs[] = {
+    { 0x803B4278u, NAT_SID_CheatCode },        /* cheat_seq: the button sequence fe_menu_sequence matches */
+};
+void dc_designed_objects_from_image(const u8 *rdram)
+{
+    for (unsigned i = 0; i < sizeof dc_designed_ptrs / sizeof dc_designed_ptrs[0]; i++) {
+        u32 w = sched_word(rdram, dc_designed_ptrs[i].at);
+        void **slot = (void **)nat_map_host(dc_designed_ptrs[i].at);
+        if (w >= 0x807F0000u && w < 0x807FC000u && slot != NULL && !nat_is_token(slot)) *slot = nat_obj_at(dc_designed_ptrs[i].sid, w);
+    }
+}
 /* one scheduler task of the image as the model's object (an argument of a scheduler function: the oracle's task arguments), its reply queue as below */
 void *dc_sched_task_object(const u8 *rdram, u32 n64)
 {

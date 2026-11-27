@@ -124,9 +124,14 @@ for t in tgt.values():
 # boot_libultra.c's __osSetTimerIntr and the virtual-to-physical step of the oracle's osAiSetNextBuffer port (test/audio_adapters.c) are named too
 # the native locks (game/native/nat_locks.c): a take / give is the ROM's osRecvMesg / osSendMesg on the lock's queue; their stubs are written by hand
 # (oracle_boot.c orc_stub_nat_lock_*: the lock id is the queue) and not generated here
-CUSTOM = {'nat_lock_take': 0x80007270, 'nat_lock_give': 0x800075E0, 'nat_lock_create': 0x80006A00}
+# and text_printf, whose conversions are an argument list natively (render/rdl_text.h RdlArg), the ROM's words after the format
+CUSTOM = {'nat_lock_take': 0x80007270, 'nat_lock_give': 0x800075E0, 'nat_lock_create': 0x80006A00, 'pp_text_printf': 0x800BE9E8}
 EXTRA = {'inflate_rom_to': 0x80006814, 'lzss_decode_to': 0x80004AFC, 'bl_set_timer_intr': 0x8000C294, 'ai_virtual_to_physical': 0x8000D5C0}
 idx = AddressIndex(os.path.join(ROOT, 'game'))
+ROM_ALIAS = {}       # identifier after `ROM: 0xADDR` in a source header -> ADDR (frontend/pak_error_box.c: pak_error_box_show)
+for a_, ids_ in idx.rom_aliases().items():
+    for i_ in ids_:
+        ROM_ALIAS.setdefault(i_, a_)
 names = callee_symbols(idx, sorted(addrs))
 for fn, a in list(EXTRA.items()) + list(CUSTOM.items()):
     names.setdefault(fn, a)
@@ -271,6 +276,10 @@ def rewrite(text, wrapped):
     return ''.join(out)
 
 
+def strip_comments(t):
+    return re.sub(r'//[^\n]*', '', re.sub(r'/\*.*?\*/', '', t, flags=re.S))
+
+
 def absinc(text, d):
     """the copy lives in OUTDIR: an #include "x" that names a file next to the source names it by its absolute path"""
     def f(m):
@@ -317,6 +326,12 @@ for src in srcs:
     for nm, ad in sorted(list(FN_WORDS.items()) + list(names.items())):
         if nm in fns and any(re.search(r'(?m)^[A-Za-z_][\w \t\*]*[ \t\*]%s\s*\([^;{}]*\)\s*(?:/\*[^{};]*?\*/\s*)*\{' % re.escape(nm), t) for _, t in files) \
                 and nm not in [d[0] for d in defs]:
+            defs.append((nm, ad))
+    for nm, f in sorted(fns.items()):     # a function the source names without calling it (a callback argument), with a ROM address of its name
+        ad = idx.names.get(nm) or next((a for a, mm in idx.manifest.items() if mm['name'] == nm), None) or ROM_ALIAS.get(nm)
+        if ad is None or nm in [d[0] for d in defs] or f['static']:
+            continue
+        if any(re.search(r'(?<![\w.>])%s\b(?!\s*\()' % re.escape(nm), strip_comments(t)) for _, t in files):
             defs.append((nm, ad))
     if defs:
         tn = 'orc_fns_' + re.sub(r'\W', '_', os.path.splitext(base_)[0])

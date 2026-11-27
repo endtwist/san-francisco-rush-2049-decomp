@@ -157,6 +157,7 @@ int dc_si_answer(u8 *block) { (void)block; return 0; }
  * dc_native_prepare) made from every nonzero word of the case's image, as the replay makes them from the words a recorded call touched */
 void dc_sched_objects_from_image(const u8 *rdram);   /* state_native.c: the scheduler's clients and tasks of the image */
 void dc_vi_objects_from_image(const u8 *rdram);      /* state_native.c: designed VI mode records of the image as OSViMode objects */
+void dc_designed_objects_from_image(const u8 *rdram); /* state_native.c: designed records behind pointer globals as the model's objects */
 static u32 *g_prep_w; static u32 g_prep_n;
 static void native_prepare(void)
 {
@@ -794,6 +795,18 @@ void orc_stub_nat_lock_create(NatLockId id)
     c.addr = 0x800075E0u; c.w[1] = 0; c.w[2] = 0;
     if (!orc_stub_enter(&c, &v0)) nat_lock_give(NAT_LOCK_PAK);   /* the creator's give of the one token */
 }
+/* text_printf natively takes its conversions as an argument list (render/rdl_text.h RdlArg: 'i' an integer, 'p' a pointer; 0 ends it); the ROM's call
+ * passes them as the o32 words after the format (a3, sp+16, ..) */
+typedef struct { char k; union { s32 i; const void *p; } v; } RdlArgO;
+void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArgO *args);
+void orc_stub_pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArgO *args)
+{
+    OrcCall c; u32 v0;
+    memset(&c, 0, sizeof c); c.addr = 0x800BE9E8u;
+    c.w[0] = (u32)x; c.w[1] = (u32)y; c.w[2] = orc_arg_n64(fmt, c.addr, 2, c.w[0]);
+    for (u32 i = 0; args && args[i].k && 3 + i < 8; i++) c.w[3 + i] = args[i].k == 'p' ? orc_map(args[i].v.p) : (u32)args[i].v.i;
+    if (!orc_stub_enter(&c, &v0)) pp_text_printf(x, y, fmt, args);
+}
 static void orc_log(const OrcCall *c, int k)
 {
     u32 n = clog_get(CALLLOG - 4);
@@ -973,6 +986,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
         native_prepare();
         dc_sched_objects_from_image(mipsi_mem);
         dc_vi_objects_from_image(mipsi_mem);
+        dc_designed_objects_from_image(mipsi_mem);
         g_orc_live = 1;
         c_v0 = t->run(g_args);
     } else cf = 1;
