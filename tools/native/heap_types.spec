@@ -20,8 +20,11 @@ struct Heap 36
   end         16  u32
   max_handles 20  u16
   tbl_count   24  s32
-  tbl_slots   28  ptr
+  tbl_slots   28  ptr c:HandleSlotArray
   tbl_next    32  ptr HeapHandleTable
+  arena_note  36  native:line ;;    /* native only (no N64 member): the arena (nat_heap.h) */
+  origin      36  native:u32 ;;          /* the original's address of the header: a value, the base of heap_payload_origin */
+  arena       37  native:ptr u8 ;;           /* the heap's bytes [origin, end) */
 
 # Block header, 32 bytes before the payload: magic 0xFEDCBA98, neighbours, payload size (a multiple of 32), owner = the address of
 # the handle slot that holds the payload address (0: none), used flag, tag, lock count.
@@ -34,6 +37,9 @@ struct Block 32
   used        20  s8
   tag         21  s8
   lock        22  u8
+  arena_note  32  native:line ;;    /* native only (no N64 member): the block's place in its heap's arena (nat_heap.h) */
+  pos         32  native:u32 ;;             /* header offset from the heap's origin */
+  heap        33  native:ptr Heap
 
 # Global scalars of the state that state_map.tsv has no field for (they are reached through a computed base). Proposals for the
 # naming lane (tools/refactor/names): the name and the type are the ones the ported code uses.
@@ -102,7 +108,16 @@ global unk_80146119 0x80146119 u8
 # to be removed. A car slot callback (CarSlot.cb) is called with the slot and the operation (0: hide what the slot shows, 1: update).
 fntype BlitFn s32 (Blit *blit)
 fntype CarSlotFn void (CarSlot *slot, s16 op)
-callback BlitFn 0x80094FE8 pp_blit_controllers_present_update
+fntype EffectNodeFn void (EffectNode *node, s16 update) ;;             /* EffectNode.callback, ObjectModel.animation */
+fntype ObjectHitFn void (void *object) ;;                              /* ObjectModel.callback: the hit handler of a venue object */
+fntype SndPriorityCmpFn s32 (SndPriorityNode *a, SndPriorityNode *b) ;; /* SndPriorityTree.cmp (snd_priority_cmp) */
+fntype PakNoteFn void (PakNoteHandle *note) ;;                          /* PakNote.func (ghost_entries_drop) */
+fntype PakNoteReplaceFn void (PakNoteHandle *from, PakNoteHandle *to) ;; /* PakNote.func_arg (ghost_ref_replace) */
+fntype PakPollFn s32 (void) ;;                                          /* the poll argument of the pak error callback (pak_is_disabled) */
+fntype PakErrorFn void (s32 port, s32 mode, s8 *retry, s8 *abort, PakPollFn poll) ;;   /* pak_error_hook.error_callback (pak_error_box_show) */
+fntype FrameFn void (void) ;;                                           /* the frame callback table (frame_callbacks_1_9.slots, track_state_block.frame_callback_0) */
+fntype AudioFrameFn void (void) ;;                                      /* cb_frame: the audio frame callback (snd_audio_frame) */
+callback BlitFn 0x80094FE8 blit_controllers_present_update
 callback BlitFn 0x807E0F00 online_draw
 callback BlitFn 0x800EF62C pp_AnimateTach
 callback BlitFn 0x800EFEA8 pp_hud_speed_bg_anim
@@ -128,13 +143,17 @@ callback BlitFn 0x8010B560 pp_blit_hide_callback
 callback BlitFn 0x8010B5D0 pp_battle_round_text_draw
 callback BlitFn 0x8010B7FC pp_pause_menu_draw
 callback BlitFn 0x8010B9C8 pp_pause_confirm_draw
-callback BlitFn 0x8010BC84 pp_pause_rumble_draw
+callback BlitFn 0x8010BC84 pause_rumble_status_draw
 callback BlitFn 0x8010F218 fe_video_draw
 callback BlitFn 0x80392FE4 battle_healthbar
 callback BlitFn 0x803A5358 fe_md_cheats_draw
 callback BlitFn 0x803A6B50 fe_md_mode_draw
 callback BlitFn 0x803A9EEC fe_md_players_draw
 callback BlitFn 0x803A7918 fe_pak_draw
+callback BlitFn 0x803A6A28 fe_startup_text
+callback BlitFn 0x803AE1C0 fe_menu_draw
+callback BlitFn 0x803AE51C fe_after_title_text
+callback BlitFn 0x803AF744 fe_pak_check_text
 callback BlitFn 0x803A3A6C fe_cd_colour
 callback BlitFn 0x803A3DA4 fe_cd_bars
 callback BlitFn 0x803A4134 fe_cd_cells
@@ -144,25 +163,22 @@ callback BlitFn 0x803AE63C fe_td_venue_box u32 (Blit *e)
 callback BlitFn 0x803AE940 fe_td_arrow u32 (Blit *e)
 callback BlitFn 0x803AECE4 fe_td_text u32 (Blit *e)
 callback BlitFn 0x803AD57C pp_fe_records_page s32 (const Blit *task)
-callback BlitFn 0x800EEDB0 pp_hud_time_remaining_clock s32 (s32 arg0)
-callback BlitFn 0x800EF288 pp_AnimateShifter s32 (s32 arg0)
-callback BlitFn 0x800EF8F4 pp_AnimateSpeed s32 (s32 arg0)
-callback BlitFn 0x800FECA4 pp_audio_options_boxes_create_once s32 (s32 arg0)
-callback BlitFn 0x80100B8C pp_title_text_draw s32 (s32 arg0)
-callback BlitFn 0x80100D24 pp_callback_return_true s32 (s32 arg0)
-callback BlitFn 0x80105480 pp_postrace_screen_draw s32 (s32 arg0)
-callback BlitFn 0x80105B74 pp_results_order_build s32 (s32 arg0)
-callback BlitFn 0x80105EA8 pp_hud_finish_panel_anim s32 (s32 arg0)
-callback BlitFn 0x80107EDC pp_hud_lap_counter_anim s32 (s32 arg0)
-callback BlitFn 0x80108AB0 pp_AnimateWrongWay s32 (s32 arg0)
-callback BlitFn 0x8010E8B4 pp_notice_box_create_once s32 (s32 arg0)
-callback BlitFn 0x8010AEAC pp_options_screen_draw s32 (u32 state)
-callback BlitFn 0x8010761C rdl_hud_race_clock s32 (u32 obj)
-callback BlitFn 0x803A5948 fe_cir_draw s32 (u32 blit)
-callback BlitFn 0x803A6A28 fe_startup_text s32 (u32 obj)
-callback BlitFn 0x803AE1C0 fe_menu_screen s32 (u32 elem)
-callback BlitFn 0x803AE51C fe_after_title_text s32 (u32 obj)
-callback BlitFn 0x803AF744 fe_pak_check_text s32 (u32 obj)
+callback BlitFn 0x80102F30 pp_results_laptimes_draw s32 (const Blit *task)
+callback BlitFn 0x800EEDB0 pp_hud_time_remaining_clock
+callback BlitFn 0x800EF288 pp_AnimateShifter
+callback BlitFn 0x800EF8F4 pp_AnimateSpeed
+callback BlitFn 0x800FECA4 pp_audio_options_boxes_create_once
+callback BlitFn 0x80100B8C pp_title_text_draw
+callback BlitFn 0x80100D24 pp_callback_return_true
+callback BlitFn 0x80105480 pp_postrace_screen_draw
+callback BlitFn 0x80105B74 pp_results_order_build
+callback BlitFn 0x80105EA8 pp_hud_finish_panel_anim
+callback BlitFn 0x80107EDC pp_hud_lap_counter_anim
+callback BlitFn 0x80108AB0 pp_AnimateWrongWay
+callback BlitFn 0x8010E8B4 pp_notice_box_create_once
+callback BlitFn 0x8010AEAC pp_options_screen_draw
+callback BlitFn 0x8010761C rdl_hud_race_clock
+callback BlitFn 0x803A5948 fe_cir_draw
 callback BlitFn 0x80107AF4 hud_place_counter_draw s32 (void)
 callback BlitFn 0x80392894 battle_stunt_hud s32 (void)
 callback BlitFn 0x80393518 battle_ammo_hud s32 (void)
@@ -180,6 +196,45 @@ callback CarSlotFn 0x80091874 car_anim_slot_update
 callback CarSlotFn 0x800924F4 pp_car_visuals_update
 callback CarSlotFn 0x80093B20 pp_car_draw_cb
 callback CarSlotFn 0x8038AA8C battle_player_hud void (CarSlot *rec, s32 alive)
+cbgroup
+callback EffectNodeFn 0x80090B68 explosion_ring_update
+callback EffectNodeFn 0x800908A0 pp_explosion_flipbook_update
+callback EffectNodeFn 0x80090FEC car_explosion_particles_update void (EffectNode *obj, s16 mode)
+callback EffectNodeFn 0x80094888 effect_node_texture_anim_step void (EffectNode *obj, s16 mode)
+callback EffectNodeFn 0x800C0AC0 anim_object_update void (EffectNode *task, s32 flag) | adapter=hand
+callback EffectNodeFn 0x8010D680 pp_track_prop_car_match_update void (EffectNode *node, s16 on)
+callback EffectNodeFn 0x8010D85C pp_track_prop_sound_init void (EffectNode *obj, s16 mode)
+callback EffectNodeFn 0x8010E0FC pp_coin_object_update
+callback EffectNodeFn 0x8010E4E4 pp_debris_object_update void (EffectNode *obj, s16 mode)
+callback EffectNodeFn 0x8010E694 pp_object_rotate_by_velocity_update void (EffectNode *node, s16 mode)
+callback EffectNodeFn 0x8010E828 pp_object_rotate_countdown_update void (EffectNode *node, s16 mode)
+callback SndPriorityCmpFn 0x8009539C snd_priority_cmp s32 (SndPriorityNode *arg0, SndPriorityNode *arg1)
+callback AudioFrameFn 0x80013DEC snd_audio_frame
+callback PakNoteFn 0x80094C28 pp_ghost_entries_drop
+callback PakNoteReplaceFn 0x800949D4 pp_ghost_ref_replace
+callback EffectNodeFn 0x8010C974 battle_bomb void (EffectNode *entity, s32 event) | adapter=hand
+cbtext ;;/* EffectNodeFn adapter: battle_bomb takes the event as s32 (object_models' battle bomb animation) */
+cbtext ;;void battle_bomb_cb(EffectNode *entity, s16 event)
+cbtext ;;{
+cbtext ;;    battle_bomb(entity, event);
+cbtext ;;}
+cbtext ;;/* EffectNodeFn adapter: anim_object_update takes the update flag as s32 */
+cbtext ;;void anim_object_update_cb(EffectNode *task, s16 update)
+cbtext ;;{
+cbtext ;;    anim_object_update(task, update);
+cbtext ;;}
+cbhtext ;;void anim_object_update_cb(EffectNode *task, s16 update);
+cbgroup ;;/* the hit handlers of ObjectModel.callback (race/object_hit.h) */
+callback ObjectHitFn 0x800C1604 object_hit_anim_object_start
+callback ObjectHitFn 0x8010DF90 object_hit_target_pickup_collect
+callback ObjectHitFn 0x8010E72C object_hit_target_visual_start
+callback ObjectHitFn 0x8010D9CC object_hit_target_knockdown_start
+callback ObjectHitFn 0x8010DCFC object_hit_mines_object_hit
+callback ObjectHitFn 0x8010DAF8 object_hit_target_hit_stationary_start
+callback ObjectHitFn 0x8010DBB8 object_hit_target_hit_turn_start
+callback ObjectHitFn 0x8010D3C0 object_hit_battle_pickup_handler
+callback ObjectHitFn 0x8010C7F4 object_hit_battle_mine_trigger
+callback PakErrorFn 0x800DE20C pak_error_box_show
 
 # ---- lane c2-hud: blocks the state map fragments (only the bytes some port touched have members, so a block indexed at run time
 # or passed around by address has no struct). Roots below take their bytes before every other block (gen_native.py: root, array).
@@ -2558,7 +2613,7 @@ ptrfield ModelRec 8 Xform
 #   tbl_next): the slot count, the slot array (words, each holding a block's payload address or 0) and the next table
 struct HeapHandleTable 12
   count 0 s32
-  slots 4 ptr HandleSlot
+  slots 4 ptr c:HandleSlotArray
   next  8 ptr HeapHandleTable
 #   one slot of a handle table: the payload address of the block it names (heap_handle_alloc returns the slot's address; pak_note_load reads the payload through it)
 struct HandleSlot 4
@@ -4737,3 +4792,43 @@ array row_names_chars 0x803B890C u8 141
 array records_row_names_chars 0x803B8A24 u8 165
 #   after_title_blits_chars: the image names after_title_blits / fe_ovl name (front-end overlay)
 array after_title_blits_chars 0x803B8D44 u8 30
+
+# ==== gen-reconcile (merge-6): the model the lanes wrote into the generated files by hand, as spec lines. Presentation lines (cdoc, place, text,
+#      rootattr, rgroup, bssclear, ...) are described at load_presentation in gen_native.py; member and struct attributes at spec_member / struct_attrs.
+#   the late record types (struct ids after every generated one, in this order)
+struct FixedCamRecord 16 | late
+  flag     0 s8 | src=init_camera_on_track | w=1
+  position 4 f32[3] | src=init_camera_on_track | w=1
+cdoc FixedCamRecord . One record of a track's fixed-camera table (fixed_cam_records): the camera kind (nonzero: fix_camera_in_space
+cdoc+ FixedCamRecord mode 1) and the camera position; a table ends at the record whose y is fixed_cam_table_end_y.
+struct HandleSlotArray 1024 | late
+  slot 0 ptr[256] | src=heap_handle_alloc
+  @c HandleSlot slot[256];
+cdoc HandleSlotArray . The slot array of a heap handle table (heap_init, heap_handle_alloc): a heap block of tag 1 holding
+cdoc+ HandleSlotArray `count` handle slots, at most 256 (the first table: Heap.tbl_count, 50 in the game; a later one: Heap.max_handles, 10). A slot holds the payload of the block it
+cdoc+ HandleSlotArray names (0: free); a handle is a pointer to its slot. A table is made over the bytes allocated for it (nat_obj_new_bytes), so a record holds its count
+cdoc+ HandleSlotArray slots. The member row is a pointer array (one word per slot); the native element is the slot record HandleSlot, whose one member is that pointer.
+struct AudioVoiceBlock 3328 heap | late
+  voice 0 AudioState[32:104] | src=L2 voice block
+  @assert _Static_assert(sizeof(AudioVoiceBlock) == 32 * sizeof(AudioState), "AudioVoiceBlock size");
+  @assert _Static_assert(offsetof(AudioVoiceBlock, voice[1].active) == sizeof(AudioState), "AudioVoiceBlock.voice[1].active");
+cdoc= AudioVoiceBlock 32 voices (the AudioState records the MusyX hardware layer allocates, 104 bytes apart): the heap block hw_voices_alloc takes for
+cdoc+ AudioVoiceBlock hw.voice_count voices, made with nat_obj_new_bytes so that only voice[0 .. count) are the record's (the block lands where the heap puts it: 0x801A8540 with
+cdoc+ AudioVoiceBlock 32 voices, 0x801A7F20 with the 8 voices of a console without the Expansion Pak)
+place AudioVoiceBlock after AudioState
+struct InflateWindow 4096 | late
+  rdp_size 0 OSScSize | src=lane-model | w=
+  bytes    8 bytes[4088] | src=lane-model | w=
+  @assert _Static_assert(sizeof(InflateWindow) == 4096, "InflateWindow size");
+  @assert _Static_assert(offsetof(InflateWindow, rdp_size) == 0, "InflateWindow.rdp_size");
+  @assert _Static_assert(offsetof(InflateWindow, bytes) == 8, "InflateWindow.bytes");
+cdoc InflateWindow . The boot decoder's input window (boot .bss 0x80084A50); afterwards the same bytes hold the
+cdoc+ InflateWindow RDP output size record of the graphics task (taskrec.rdp_size names rdp_size). The window is the 4096 bytes from &inflate_window on.
+place InflateWindow after OSScSize
+text h before /* OSScTask: 136 bytes native, 128 bytes N64, heap allocation of 128 bytes */
+#   their asserts where the lanes put them
+text c after _Static_assert(sizeof(FixedCamRecord) == 16, "FixedCamRecord size"); ;;_Static_assert(sizeof(AudioVoiceBlock) == 32 * sizeof(AudioState), "AudioVoiceBlock size");
+text c after _Static_assert(sizeof(AudioVoiceBlock) == 32 * sizeof(AudioState), "AudioVoiceBlock size"); ;;_Static_assert(offsetof(AudioVoiceBlock, voice[1].active) == sizeof(AudioState), "AudioVoiceBlock.voice[1].active");
+text c before _Static_assert(sizeof(OSScSize) == 8, "OSScSize size"); ;;_Static_assert(sizeof(InflateWindow) == 4096, "InflateWindow size");
+text c after _Static_assert(sizeof(InflateWindow) == 4096, "InflateWindow size"); ;;_Static_assert(offsetof(InflateWindow, rdp_size) == 0, "InflateWindow.rdp_size");
+text c after _Static_assert(offsetof(InflateWindow, rdp_size) == 0, "InflateWindow.rdp_size"); ;;_Static_assert(offsetof(InflateWindow, bytes) == 8, "InflateWindow.bytes");

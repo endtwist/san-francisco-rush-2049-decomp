@@ -846,7 +846,9 @@ def layout_struct(st, names):
     off = 0
     al = 1
     for m in allm:
-        if m.ctype == 'native':
+        if m.ctype == 'native' and m.src[1] == 'line':
+            a, sz = 1, 0
+        elif m.ctype == 'native':
             m.ctype = m.src[1]
             a, sz = m.align(), m.csize()
             m.ctype = 'native'
@@ -1002,10 +1004,13 @@ ROOT_ATTRS = {}      # root name (the state-map name or the final C name) -> (at
                     # kind of a scalar root: ptr for an address word), ctype=TYPE (the C pointee of a ptr root), fn=FNTYPE (a function-pointer
                     # root), late (declared and defined after the others), macro=PTR_ROOT|TEXT_ROOT (its nat_roots row as that macro)
 MEMBER_ATTRS = []    # `memberattr STRUCT MEMBER | key=value ;;TEXT`: the attributes of a member the spec does not make (applied to the final names)
-SPEC_TEXT_DIRECTIVES = ('memberattr', 'rootattr', 'hinclude', 'cinclude', 'htypedef', 'cdoc', 'cdoc+', 'cdoc=', 'place', 'text', 'rgroup', 'bssclear', 'ctail')
+SPEC_TEXT_DIRECTIVES = ('cbgroup', 'cbtext', 'cbhtext', 'memberattr', 'rootattr', 'hinclude', 'cinclude', 'htypedef', 'cdoc', 'cdoc+', 'cdoc=', 'place', 'text', 'rgroup', 'bssclear', 'ctail')
 FN_CC = {}          # the ;;comment of a fntype line
 FN_TYPES = {}       # `fntype` lines of the spec: name -> (return type, parameter list in parentheses)
 CALLBACKS = []      # `callback` lines of the spec: (fn type, ROM address, C name)
+CB_GROUPS = []      # [heading comment, nat_callbacks.c lines, nat_callbacks.h lines] per `cbgroup` (the first: the lines before any cbgroup)
+CB_GROUP = {}       # callback address -> its group
+CB_ADAPTER = {}     # callback address -> 'hand' (adapter written by a cbtext) or None
 FNALTS = []         # `fnalt` lines of the spec: (record, N64 offset, alternative name, fn type)
 LATE_PTRF = []      # `ptrfield` lines whose record type is made by the placeholder pass (a struct of access-trace members): applied there
 CNT_OVERRIDE = {}   # `count BLOCK N` lines of the spec: the real element count of an array block whose trace-based count is too small
@@ -1171,6 +1176,11 @@ def spec_member(nm, off, kind, target='', at=None, cc=None):
     at=N (native offset), flag=NAME (the flags of its nat_members row), alt=TYPE NAME (a C-only union alternative, `;`-separated for more);
     `;;TEXT` a C comment after its declaration"""
     at = at or {}
+    if kind == 'native:line':
+        # a line of the C body only (its ;;TEXT, a comment over the native-only members)
+        m = Member(nm, 'u8', off, 0, 1, None, 0, True, ('native', 'line'))
+        m.ctype, m.cc = 'native', cc
+        return m
     if kind.startswith('native:'):
         m = spec_member(nm, off, kind[7:], target, at, cc)
         m.src = ('native', m.ctype)
@@ -1183,7 +1193,9 @@ def spec_member(nm, off, kind, target='', at=None, cc=None):
             cnt, es = cnt.split(':')
             es = int(es, 0)
         cnt = int(cnt)
-    if kind == 'ptr':
+    if kind == 'bytes':
+        m = Member(nm, 'bytes', off, 1, cnt, 1, 20, True, 'heap_types.spec')      # `bytes[N]`: N bytes of no layout (a u8[N] member of kind bytes)
+    elif kind == 'ptr':
         m = Member(nm, 'ptr', off, 4, cnt, es, 20, True, 'heap_types.spec')
         m.target = target
     elif kind == 'fn':
@@ -1230,10 +1242,20 @@ def parse_fn_decls():
     FN_TYPES.clear()
     del CALLBACKS[:]
     del FNALTS[:]
+    del CB_GROUPS[:]
+    CB_GROUPS.append([None, [], []])
     for l, at, cc in spec_lines():
         if not l.strip() or l[0] in ' \t':
             continue
         f = l.split()
+        if f[0] == 'cbgroup':
+            # `cbgroup ;;HEADING`: the callbacks after it are declared in a group of their own in nat_callbacks.c (after a blank line and the heading)
+            CB_GROUPS.append([cc, [], []])
+            continue
+        if f[0] in ('cbtext', 'cbhtext'):
+            # a line of nat_callbacks.c (after the group's declarations and adapters) / nat_callbacks.h (after the adapters): ;;TEXT verbatim
+            CB_GROUPS[-1][1 if f[0] == 'cbtext' else 2].append(cc if cc is not None else '')
+            continue
         if f[0] == 'fntype':
             m_ = re.match(r'fntype\s+(\w+)\s+(.+?)\s*(\(.*\))\s*$', l.strip())
             if not m_:
@@ -1248,6 +1270,8 @@ def parse_fn_decls():
             if not m_:
                 raise SystemExit('heap_types.spec: bad callback line: %s' % l.strip())
             CALLBACKS.append((m_.group(1), int(m_.group(2), 0), m_.group(3), (m_.group(4), m_.group(5)) if m_.group(4) else None))
+            CB_GROUP[int(m_.group(2), 0)] = len(CB_GROUPS) - 1
+            CB_ADAPTER[int(m_.group(2), 0)] = at.get('adapter')      # `| adapter=hand`: the NAME_cb adapter is a cbtext of the group
         elif f[0] == 'fnalt':
             FNALTS.append((f[1], int(f[2], 0), f[3], f[4]))
     for (ty, addr, cn, proto) in CALLBACKS:
@@ -2162,6 +2186,8 @@ def finalize_names(M):
 # ---------------------------------------------------------------------------------------------------- emission
 def cdecl(m):
     """C member declaration(s) of a member (an anonymous union when it has alternatives), with its spec comment"""
+    if m.ctype == 'native' and m.src[1] == 'line':
+        return m.cc.lstrip()
     if m.ctype == 'native':
         m.ctype = m.src[1]
         try:
@@ -2220,6 +2246,18 @@ def cdecl1(m):
     return one(m.name, m.ctype, m.target)
 
 
+_PROXY = {}
+
+
+def row_proxy(lm, outer):
+    k = (id(lm), id(outer))
+    if k not in _PROXY:
+        c = Member(lm.name, lm.ctype, lm.off, lm.w, lm.count, lm.es, outer.weight, lm.named, outer.src, lm.target)
+        c.fnalt, c.flag = lm.fnalt, lm.flag
+        _PROXY[k] = (c, lm, outer)
+    return _PROXY[k][0]
+
+
 def flat_rows(st):
     """the serializer rows of a struct: its members, a nested struct array replaced by the leaf members of every element
     (n64 offset = off + k * es + leaf offset, native offset = offset of element k + leaf native offset). Returns
@@ -2229,6 +2267,9 @@ def flat_rows(st):
     for m in st.members:
         if m.ctype == 'nested':
             inner = flat_rows(m.innerst)
+            if m.src != 'heap_types.spec':
+                # a nested member with its own src= / w=: the rows of its elements carry them
+                inner = [x[:9] + (row_proxy(x[9], m),) for x in inner]
             for k in range(m.count):
                 for (nm, path, n64, noff, cnt, es, ct, w, tg, lm) in inner:
                     pre = '%s[%d].' % (m.name, k) if m.count > 1 else m.name + '.'
@@ -2382,10 +2423,11 @@ def text_edits(which, text):
     L = text.split('\n')
     for _, where, anchor, line in edits:
         line = line if line is not None else ''
-        if line in L:
+        if line and line in L:
             L.remove(line)
         if anchor not in L:
-            raise SystemExit('heap_types.spec: text %s %s: no line %r' % (which, where, anchor))
+            print('gen_native: heap_types.spec: text %s %s: no line %r (not applied)' % (which, where, anchor))
+            continue
         k = L.index(anchor)
         L.insert(k + 1 if where == 'after' else k, line)
     return '\n'.join(L)
@@ -2564,45 +2606,55 @@ def emit_callbacks_c(want_header=False):
     A(' * The callbacks that members of the native state hold as function pointers (Blit.anim_func, BlitDescriptor.animfunc, CarSlot.cb ...) and the')
     A(' * ROM code address each one has in the N64 image word of such a member. Game code never reads an address from this table: only the serializer')
     A(' * (nat_import / nat_export) and the thunks that read a record out of the image compose and decode the word. */')
-    A('#include "native/types.h"')
     A('#include "native/nat.h"')
     A('#include "native/nat_callbacks.h"')
     A('')
     A('/* the callbacks, by the type of the pointer that holds them; a function whose own signature differs from the type gets an adapter */')
-    for (ty, addr, cn, proto) in CALLBACKS:
-        ret, par = FN_TYPES[ty]
-        if proto is None:
-            A('%s %s%s;' % (ret, cn, par))
-        else:
-            A('%s %s%s;' % (proto[0], cn, proto[1]))
-    A('')
     entry = {}
-    for (ty, addr, cn, proto) in CALLBACKS:
-        if proto is None:
-            entry[addr] = cn
-            continue
-        ret, par = FN_TYPES[ty]
-        ftypes = split_params(par)
-        ctypes = split_params(proto[1])
-        args = []
-        formal = []
-        for i, ft in enumerate(ftypes):
-            formal.append('%s a%d' % (ft, i) if ft != 'void' else 'void')
-        for i, ct in enumerate(ctypes):
-            if ct == 'void':
-                continue
-            ft = ftypes[i] if i < len(ftypes) else ct
-            if '*' in ft and '*' not in ct:
-                args.append('nat_map_n64(a%d)' % i)       # the function still takes the N64 address of the object
+    for gi, (heading, ctext, htext) in enumerate(CB_GROUPS):
+        cbs = [c for c in CALLBACKS if CB_GROUP[c[1]] == gi]
+        if gi:
+            A('')
+            if heading:
+                A(heading.lstrip())
+        for (ty, addr, cn, proto) in cbs:
+            ret, par = FN_TYPES[ty]
+            if proto is None:
+                A('%s %s%s;' % (ret, cn, par))
             else:
-                args.append('a%d' % i)
-        H.append('%s %s_cb(%s);' % (ret, cn, ', '.join(formal) if formal else 'void'))
-        A('%s %s_cb(%s)' % (ret, cn, ', '.join(formal) if formal else 'void'))
-        A('{')
-        call = '%s(%s)' % (cn, ', '.join(args))
-        A('    %s;' % (('return (%s)%s' % (ret, call)) if ret != 'void' else call))
-        A('}')
-        entry[addr] = cn + '_cb'
+                A('%s %s%s;' % (proto[0], cn, proto[1]))
+        if gi == 0:
+            A('')
+        for (ty, addr, cn, proto) in cbs:
+            ret, par = FN_TYPES[ty]
+            if proto is None or (split_params(proto[1]) == split_params(par) and proto[0] == ret):
+                entry[addr] = cn        # the function has the type's signature (the prototype names its parameters only)
+                continue
+            entry[addr] = cn + '_cb'
+            if CB_ADAPTER.get(addr) == 'hand':
+                continue
+            ftypes = split_params(par)
+            ctypes = split_params(proto[1])
+            args = []
+            formal = []
+            for i, ft in enumerate(ftypes):
+                formal.append('%s a%d' % (ft, i) if ft != 'void' else 'void')
+            for i, ct in enumerate(ctypes):
+                if ct == 'void':
+                    continue
+                ft = ftypes[i] if i < len(ftypes) else ct
+                if '*' in ft and '*' not in ct:
+                    args.append('nat_map_n64(a%d)' % i)       # the function still takes the N64 address of the object
+                else:
+                    args.append('a%d' % i)
+            H.append('%s %s_cb(%s);' % (ret, cn, ', '.join(formal) if formal else 'void'))
+            A('%s %s_cb(%s)' % (ret, cn, ', '.join(formal) if formal else 'void'))
+            A('{')
+            call = '%s(%s)' % (cn, ', '.join(args))
+            A('    %s;' % (('return (%s)%s' % (ret, call)) if ret != 'void' else call))
+            A('}')
+        L.extend(ctext)
+        H.extend(htext)
     A('')
     A('const NatCallback nat_callbacks[] = {')
     for (ty, addr, cn, proto) in sorted(CALLBACKS, key=lambda c: c[1]):
