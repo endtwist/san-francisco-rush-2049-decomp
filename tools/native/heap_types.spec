@@ -61,7 +61,7 @@ struct EffectNode 24
   state     8  s16
   link     12  ptr
   value    16  f32
-  unk_14   20  u32
+  unk_14   20  fn EffectNodeFn
 root effect_node_pool 0x80138880 EffectNode 100
 global effect_node_count 0x8012E66C s16
 global effect_node_peak 0x8012E678 s16
@@ -1293,12 +1293,12 @@ root profile_bodies 0x8013A028 ProfileBlock 4 fixed
 struct PakNote 76
   next    0  ptr PakNoteHandle
   prev    4  ptr PakNoteHandle
-  func    8  u32
+  func    8  fn PakNoteFn
 #   round 5, B3 (pak_poll): the word after the callback (cleared with it when a note is made), the one-character extension of the file name
 #   (pak_str_decode writes four characters at +53 of the eight bytes from +52, the second is cleared when the first is set; the name decode
 #   writes 16 characters from +18) and the image length in 256-byte pages
 #   (round 5, U3: the word is also the second callback of a ghost note, 0x800949D4 = ghost_ref_replace, stored by pak_note_scan, pak_ghost_entry_add and pak_ghost_save)
-  func_arg 12 u32
+  func_arg 12 fn PakNoteReplaceFn
   port    16 u8
   file    17 u8
   name    18 u8[18]
@@ -1307,7 +1307,7 @@ struct PakNote 76
   ext_name 52 u8[8]
   length  64 u32
   pages   68 u32
-  enabled 72 s32
+  image_handle 72 ptr HandleSlot ;;   /* the heap handle of the note's image in RAM (heap_handle_alloc: the file bytes, then the dirty bitmap); NULL: none loaded */
 struct PakNoteHandle 4
   note 0 ptr PakNote
 root pak_note_handles 0x80144C60 PakNoteHandle 64 fixed
@@ -3616,9 +3616,10 @@ struct OSScClient 8
 struct OSSched 644
   retrace_msg      0x000 u16
   prenmi_msg       0x020 u16
-  interrupt_queue  0x040 ptr ext:OSMesgQueue
-  command_queue    0x078 ptr ext:OSMesgQueue
-  thread           0x0B0 ptr ext:OSThread
+#   (the interrupt and command queues +0x40 / +0x78 and the thread +0xB0 are the platform's: native-only, out of the table, M4-triage)
+  interrupt_queue  0x040 native:ptr ext:OSMesgQueue
+  command_queue    0x078 native:ptr ext:OSMesgQueue
+  thread           0x0B0 native:ptr ext:OSThread
   client_list      0x260 ptr OSScClient
   audio_head       0x264 ptr OSScTask
   gfx_head         0x268 ptr OSScTask
@@ -4727,7 +4728,7 @@ struct VoiceHandleState 8
 global voice_handle_state 0x80110288 VoiceHandleState
 #   the sound priority tree (sound_frame_update, tree_insert): the comparator (a callback id word), the node count and the root node
 struct SndPriorityTree 12
-  cmp   0 u32
+  cmp   0 fn SndPriorityCmpFn
   count 4 s32
   root  8 ptr heap_800992AC_960
 global priority_tree 0x80143F58 SndPriorityTree
@@ -4832,3 +4833,38 @@ text c after _Static_assert(sizeof(AudioVoiceBlock) == 32 * sizeof(AudioState), 
 text c before _Static_assert(sizeof(OSScSize) == 8, "OSScSize size"); ;;_Static_assert(sizeof(InflateWindow) == 4096, "InflateWindow size");
 text c after _Static_assert(sizeof(InflateWindow) == 4096, "InflateWindow size"); ;;_Static_assert(offsetof(InflateWindow, rdp_size) == 0, "InflateWindow.rdp_size");
 text c after _Static_assert(offsetof(InflateWindow, rdp_size) == 0, "InflateWindow.rdp_size"); ;;_Static_assert(offsetof(InflateWindow, bytes) == 8, "InflateWindow.bytes");
+#   function-pointer members of generated blocks
+memberattr ObjectModel callback | fn=ObjectHitFn
+memberattr ObjectModel animation | fn=EffectNodeFn
+memberattr pak_error_hook_t error_callback | fn=PakErrorFn
+memberattr track_state_block_t frame_callback_0 | fn=FrameFn
+memberattr frame_callbacks_1_9_t slots | fn=FrameFn
+#   the audio task record of the scheduler (audio_task_submit fills it, the scheduler queues it): the 88 bytes of an OSScTask the original uses.
+#   types.h declares the block as an OSScTask (alias), so the native layout is OSScTask's
+structattr gc_aud_sctask_t | alias=OSScTask ;;   /* the audio task record of the scheduler (audio_task_submit): an OSScTask */
+  @assert _Static_assert(sizeof(gc_aud_sctask_t) == sizeof(OSScTask), "gc_aud_sctask_t size");
+extend gc_aud_sctask
+  next            0x00 ptr OSScTask | src=audio sched
+  state           0x04 u32 | src=audio sched
+  flags           0x08 u32 | src=audio sched
+  framebuffer     0x0C u32 | src=audio sched
+  task_type       0x10 u32 | src=audio sched
+  task_flags      0x14 u32 | src=audio sched
+  ucode_boot      0x18 u32 | src=audio sched
+  ucode_boot_size 0x1C u32 | src=audio sched
+  ucode           0x20 u32 | src=audio sched
+  ucode_size      0x24 u32 | src=audio sched
+  ucode_data      0x28 u32 | src=audio sched
+  ucode_data_size 0x2C u32 | src=audio sched
+  dram_stack      0x30 u32 | src=audio sched
+  dram_stack_size 0x34 u32 | src=audio sched
+  rdp_buffer      0x38 u32 | src=audio sched
+  rdp_size        0x3C ptr OSScSize | src=audio sched
+  data_ptr        0x40 u32 | src=audio sched
+  data_size       0x44 u32 | src=audio sched
+  yield_data_ptr  0x48 u32 | src=audio sched
+  yield_data_size 0x4C u32 | src=audio sched
+  reply_queue     0x50 ptr | src=audio sched
+  reply_msg       0x54 ptr | src=audio sched
+#   the frame callback table: 92 bytes (0x801551EC .. 0x80155247; the task record gc_aud_sctask follows at 0x80155238, which takes the bytes from there)
+keepstruct unk_801551EC 92

@@ -1003,6 +1003,8 @@ ROOT_ATTRS = {}      # root name (the state-map name or the final C name) -> (at
                     # attributes of global / root / array lines. src= w= (the source and weight columns of its native_layout.tsv row), kind=K (the
                     # kind of a scalar root: ptr for an address word), ctype=TYPE (the C pointee of a ptr root), fn=FNTYPE (a function-pointer
                     # root), late (declared and defined after the others), macro=PTR_ROOT|TEXT_ROOT (its nat_roots row as that macro)
+KEEP_STRUCT = {}     # `keepstruct BLOCK [SIZE]`: a placeholder block of one member stays a struct (of N64 size SIZE) instead of a plain root
+STRUCT_ATTRS = []    # `structattr` lines: a Struct holding the attributes and the @c / @assert / native lines for the struct of that final name
 MEMBER_ATTRS = []    # `memberattr STRUCT MEMBER | key=value ;;TEXT`: the attributes of a member the spec does not make (applied to the final names)
 SPEC_TEXT_DIRECTIVES = ('cbgroup', 'cbtext', 'cbhtext', 'memberattr', 'rootattr', 'hinclude', 'cinclude', 'htypedef', 'cdoc', 'cdoc+', 'cdoc=', 'place', 'text', 'rgroup', 'bssclear', 'ctail')
 FN_CC = {}          # the ;;comment of a fntype line
@@ -1116,6 +1118,15 @@ def load_spec(names):
             continue
         if f[0] == 'ptrglobal':
             PTR_ROOT_T[f[1]] = f[2]
+            continue
+        if f[0] == 'keepstruct':
+            KEEP_STRUCT[f[1]] = int(f[2], 0) if len(f) > 2 else 0
+            continue
+        if f[0] == 'structattr':
+            # `structattr NAME | ...` + indented @c / @assert / native: lines: attributes of a struct the spec does not make (applied to the final name)
+            st = Struct(f[1])
+            struct_attrs(st, at, cc)
+            STRUCT_ATTRS.append(st)
             continue
         if f[0] == 'struct':
             st = Struct(names.ident(f[1], 'type'))
@@ -1301,7 +1312,7 @@ def parse_extends():
             cur = None
             continue
         if cur is not None:
-            cur.append(spec_member(f[0], int(f[1], 0), f[2], f[3] if len(f) > 3 else ''))
+            cur.append(spec_member(f[0], int(f[1], 0), f[2], f[3] if len(f) > 3 else '', at, cc))
     return ext
 
 
@@ -1431,6 +1442,7 @@ def build_model():
                 r.members = [x for x in r.members if x.name != m.name and not mine.intersection(b for lo, hi in x.ranges() for b in range(lo, hi))]
                 nm_ = Member(m.name, m.ctype, m.off, m.w, m.count, m.es, m.weight, True, m.src, m.target)
                 nm_.inner = m.inner
+                nm_.fnty, nm_.flag, nm_.cc, nm_.at, nm_.cdt, nm_.calts = m.fnty, m.flag, m.cc, m.at, m.cdt, m.calts
                 r.members.append(nm_)
                 extends_used.add(r.cname_want)
 
@@ -2032,7 +2044,7 @@ def add_placeholders(M):
         for em in extends.get('unk_%08X' % base, ()):      # `extend unk_XXXXXXXX`: members of a placeholder block (it replaces the access-trace members that share a byte)
             members = [x for x in members if not overlaps(x, em)] + [em]
             extends_used.add('unk_%08X' % base)
-        if len(members) == 1 and members[0].ctype != 'bytes' and members[0].off == 0:
+        if len(members) == 1 and members[0].ctype != 'bytes' and members[0].off == 0 and ('unk_%08X' % base) not in KEEP_STRUCT:
             m = members[0]
             r = Root('unk_%08X' % base)
             r.base = base
@@ -2057,7 +2069,7 @@ def add_placeholders(M):
         st = Struct(names.ident('unk_%08X_t' % base, 'type'))
         st.members = kept
         extent = max((m.off + ((m.count - 1) * m.es + m.w if m.ctype != 'bytes' else m.count)) for m in kept)
-        st.n64_size = extent
+        st.n64_size = KEEP_STRUCT.get('unk_%08X' % base) or extent
         st.views = [(v.name, v.ctype, v.off, v.w, v.count, v.es) for v in views]
         st.sid = len(M.structs)
         for lp in LATE_PTRF:
@@ -3398,14 +3410,38 @@ def late_last(M):
 
 def apply_member_attrs(M):
     by = {st.name: st for st in M.structs}
+    for sa in STRUCT_ATTRS:
+        st = by.get(sa.name)
+        if st is None:
+            raise SystemExit('heap_types.spec: structattr %s: no such struct' % sa.name)
+        st.cbody, st.casserts, st.casserts_more = sa.cbody, sa.casserts, sa.casserts_more
+        st.alias, st.alias_cc, st.native_fixed = sa.alias, sa.alias_cc, sa.native_fixed
+        if sa.native_extra:
+            st.native_extra = sa.native_extra
+            for m in st.native_extra:
+                if isinstance(m.target, str):
+                    resolve_ptr(m, m.target, by)
+        layout_struct(st, M.names)
     for sn, mn, at, cc in MEMBER_ATTRS:
         st = by.get(sn)
         m = next((x for x in (st.members + st.native_extra if st else []) if x.name == mn), None)
         if m is None:
             raise SystemExit('heap_types.spec: memberattr %s %s: no such member' % (sn, mn))
         member_attrs(m, at, cc)
-        if 'at' in at:
-            layout_struct(st, M.names)
+        # retypes of a generated member (the bytes and the rows stay): fn=FNTYPE (a function pointer), ptr=TARGET (a pointer: struct, scalar,
+        # const:X, c:TYPE), kind=K (another scalar kind of the same width), name=NEW (a member name the naming tables do not give)
+        if 'fn' in at:
+            m.ctype, m.fnty = 'fn', at['fn']
+            if at['fn'] not in FN_TYPES:
+                raise SystemExit('heap_types.spec: memberattr %s %s: no fntype %s' % (sn, mn, at['fn']))
+        if 'ptr' in at:
+            m.ctype, m.alts = 'ptr', []
+            resolve_ptr(m, at['ptr'], {x.name: x for x in M.structs})
+        if 'kind' in at:
+            m.ctype = at['kind']
+        if 'name' in at:
+            m.name = at['name']
+        layout_struct(st, M.names)
 
 
 def write_if_changed(path, text, check):
