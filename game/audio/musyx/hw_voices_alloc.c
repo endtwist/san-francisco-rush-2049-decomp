@@ -16,7 +16,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "musyx_native.h"
-#include "native/nat_table.h"
 #include "musyx.h"
 
 
@@ -43,8 +42,8 @@ void hw_voices_alloc(u16 count, u32 frequency)
     } else {
         hw.sfd_block_count = (u16)(pp_f2i_u32((((f32)frequency / 25.0f) / 192.0f) * sfd_scale_25hz) + 1);
     }
-    hw.sfd_buffer0 = NAT_TABLE_NEW(AudioBlock, mx_alloc(hw.sfd_block_count * 2576u, 0), 0, 2576u);
-    hw.sfd_buffer1 = NAT_TABLE_NEW(AudioBlock, mx_alloc(hw.sfd_block_count * 2576u, 0), 0, 2576u);
+    hw.sfd_buffer0 = MX_ALLOC_RECORDS(AudioBlock, hw.sfd_block_count, 2576u);
+    hw.sfd_buffer1 = MX_ALLOC_RECORDS(AudioBlock, hw.sfd_block_count, 2576u);
     hw.sfd_used1 = 0;
     hw.sfd_used0 = 0;
     hw.work_buffer = mx_alloc(664, 0);

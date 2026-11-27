@@ -23,6 +23,7 @@
 #include "native/types.h"
 void movcoll_disable_tag(u32 id);
 #include "native/nat_stage.h"
+#include "native/nat_heap.h"
 #include <stdlib.h>
 #include "camera/camera_native.h"
 #include "physics/venue_native.h"
@@ -63,27 +64,10 @@ Target *placement_object(u32 i)
     return placement_objects[i];
 }
 
-/* The harness image holds the key words after the original's pass (an address or 0): the table made from the first `count` of them (the image does not
- * carry the key count, the original read the key words by index without a bound). */
-void placement_objects_import(s32 count)
-{
-    s32 i;
-
-    free(placement_objects);
-    placement_object_count = count;
-    placement_objects = (Target **)calloc((size_t)(placement_object_count > 0 ? placement_object_count : 1), sizeof(Target *));
-    for (i = 0; i < placement_object_count; i++) {
-        u32 key = nat_peek_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u);
-
-        /* a key the original did not overwrite is no address: no object was made for it */
-        placement_objects[i] = (key & ~(GC_RDRAM_SIZE - 1u)) == GC_KSEG0(0) ? (Target *)nat_obj_at(NAT_SID_Target, key) : NULL;   /* an address word */
-    }
-}
-
 /* the key word i of the level's key array (loader data) */
 static u32 key_word(s32 i)
 {
-    return nat_peek_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u);
+    return level.placement_keys[i];
 }
 
 /* Does the placement have a resource that is forced into the race? */
@@ -158,8 +142,8 @@ static void pools_allocate(void)
                 break;
             }
         }
-        if (NAT_HARNESS())   /* the recorded image holds the address of the object, or 0, in the key word */
-            nat_poke_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u, placement_objects[i] != NULL ? nat_map_n64(placement_objects[i]) : 0u);
+        if (NAT_HARNESS())   /* the recorded image holds the original's address of the object, or 0, in the key word */
+            level.placement_keys[i] = placement_objects[i] != NULL ? heap_payload_origin(placement_objects[i]) : 0u;
     }
 }
 

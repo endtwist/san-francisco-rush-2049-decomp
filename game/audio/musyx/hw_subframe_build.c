@@ -27,7 +27,7 @@
  * the model's roots, so a block is made as a record the first time it is reached. */
 AudioBlock *hw_command_block(u32 k)
 {
-    return NAT_TABLE_RECORD(AudioBlock, hw.sfd_current, k, 2576u);
+    return &hw.sfd_current[k];
 }
 
 /* the number of blocks built so far in the buffer: the halfword the word hw.sfd_used_ptr points at (hw.sfd_used0 or sfd_used1) */

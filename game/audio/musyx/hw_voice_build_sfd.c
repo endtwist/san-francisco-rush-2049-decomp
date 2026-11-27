@@ -42,7 +42,7 @@ u32 pp_dcache_create_dirty_range(u32 a0, u32 a1);
 /* block `k` of the current command buffer (the same helper as hw_subframe_build: the blocks are 2576 bytes apart) */
 static AudioBlock *audio_block(u32 k)
 {
-    return NAT_TABLE_RECORD(AudioBlock, hw.sfd_current, k, 2576u);
+    return &hw.sfd_current[k];
 }
 
 /* the halves of the word the PCM format reads as two lengths (big-endian: the first length is the high half) */

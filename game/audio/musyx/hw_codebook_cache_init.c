@@ -17,7 +17,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "musyx_native.h"
-#include "native/nat_table.h"
 #include "musyx.h"
 
 
@@ -27,8 +26,7 @@ void hw_codebook_cache_init(s32 count)
     s32 i;
     CodebookNode *node;
     CodebookNode *last;
-    void *block = mx_alloc((u32)count * 20u, 0);
-    codebook_nodes = NAT_TABLE_NEW(CodebookNode, block, 0, 20u);    /* the original writes node 0 even for no nodes */
+    codebook_nodes = MX_ALLOC_RECORDS(CodebookNode, count, 20u);    /* the original writes node 0 even for no nodes */
     codebook_buffers = mx_alloc((u32)(count * 256), 0);
     codebook_active = NULL;
     codebook_free = codebook_nodes;
@@ -36,7 +34,7 @@ void hw_codebook_cache_init(s32 count)
     codebook_nodes->previous = NULL;
     last = codebook_nodes;
     for (i = 1; i < count; i++) {
-        node = NAT_TABLE_NEW(CodebookNode, block, i, 20u);
+        node = &codebook_nodes[i];
         node->previous = last;
         last->next = node;
         node->buffer = codebook_buffers + i * 256;
