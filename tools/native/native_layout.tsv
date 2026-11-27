@@ -2371,7 +2371,7 @@ member	text_t	font_slot	0x0	0	4	1	4	be	s32			N3.tsv	23
 member	text_t	tex_slot	0x24	4	4	1	4	be	s32			N3.tsv	18
 member	text_t	bank	0x70	8	4	1	4	be	ptr			N3.tsv	145
 member	text_t	glyphs	0x80	16	4	1	4	be	ptr			N3.tsv	38
-member	text_t	page_tex	0xA0	24	4	4	4	be	ptr			heap_types.spec	20
+member	text_t	page_tex	0xA0	24	4	4	4	be	ptr	NlTexture		heap_types.spec	20
 member	text_t	char_to_glyph	0xF8	56	2	256	2	be	s16			heap_types.spec	20
 member	text_t	tex_fmt	0x388	568	4	1	4	be	s32			N3.tsv	11
 member	text_t	tex_siz	0x3A8	572	4	1	4	be	s32			N3.tsv	11

@@ -1055,8 +1055,23 @@ extern const DcPtrRoot dc_ptr_roots[] __attribute__((weak));
 extern const unsigned dc_nptr_roots __attribute__((weak));
 
 /* the words of the typed pointer variables bound the record arrays the import guesses (native_ser.c array_bounds_build) */
+static u32 dc_img_be32(const u8 *img, u32 n64) { const u8 *b = img + (n64 & 0x1FFFFFFFu); return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3]; }
+static u32 dc_member_origin(const void *member) { u32 w; return nat_root_origin(member, &w) ? w : 0; }
 static void dc_ptr_roots_bounds(const u8 *img)
 {
+    /* the record arrays of the texture banks (NlTexture, texture_tabs[slot].first) end with the bank's count of 36-byte records, and none runs over the font
+     * block text.bank names (the loader's font records, nat_font.c): a bank or a glyph page texture whose block header the case does not hold is bounded by them */
+    for (unsigned slot = 0; slot < sizeof texture_tabs / sizeof texture_tabs[0]; slot++) {
+        u32 at = dc_member_origin(&texture_tabs[slot].first), first, count;
+        if (at == 0) continue;
+        first = dc_img_be32(img, at);
+        count = dc_img_be32(img, at + 4u);
+        if (first != 0 && count != 0 && count <= 8192u) nat_ser_array_end_add(first + count * 36u);
+    }
+    {
+        u32 at = dc_member_origin(&text.bank);
+        if (at != 0) nat_ser_array_end_add(dc_img_be32(img, at));
+    }
     if (&dc_ptr_roots[0] && &dc_nptr_roots)
         for (unsigned i = 0; i < dc_nptr_roots; i++)
             if ((dc_ptr_roots[i].n64 & 0x1FFFFFFFu) + 4u <= RDRAM_MAX) {

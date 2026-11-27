@@ -2,7 +2,7 @@
 
 - global blocks (roots): 1919  (1225 scalars or arrays of scalars, 694 structs or arrays of structs) and 609 untyped byte runs
 - struct types: 830  (51 of them heap record types), members: 4220
-- pointer members: 520, with a typed target: 285
+- pointer members: 520, with a typed target: 286
 - function-pointer members: 13 (types: AudioFrameFn, BlitFn, CarSlotFn, EffectNodeFn, FrameFn, ObjectHitFn, PakErrorFn, PakNoteFn, PakNoteReplaceFn, PakPollFn, SndPriorityCmpFn), pointer members that may hold a function: 2, callbacks in the table of nat_callbacks.c: 106
 - union alternatives: 32, views kept out of the structs: 756, bytes members covering view-only bytes: 123
 - prune pass (tools/native/prune_used.tsv: the names code uses): members 193279 -> 4213, placeholder-named members 188892 -> 0, struct types 3174 -> 830, globals 12973 -> 2798 (11075 collapsed into 900 raw runs of 2718653 bytes)

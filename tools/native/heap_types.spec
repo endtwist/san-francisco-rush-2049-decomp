@@ -1434,7 +1434,7 @@ array scroll_done 0x8011463C s32 4
 extend text
   char_to_glyph 248 s16[256]
 #   (round 3, text_font_tables_refresh) the page texture addresses of the font: one word per texture of the font file (1 in the game; the table is 4 words)
-  page_tex 160 ptr[4] ext:NlTexture
+  page_tex 160 ptr[4] NlTexture
 # ---- integration of lane r1-B8 (game/input/pad_homes.h): the per-pad controller tables, whole. The state map cuts each four-element table where a
 # larger block overlaps it (element 0 and elements 1..3 were members of different globals).
 #   current buttons of the four pads (a word each), written only by pad_process (access trace: 0x800E7134 is the only writer of
@@ -4767,7 +4767,7 @@ struct SndCmdQueue 512
 global snd_stop_queue 0x80143CF0 SndCmdQueue
 global snd_start_queue 0x80143AE8 SndCmdQueue
 #   text.page_tex: the four glyph page textures of the current font (text_font_tables_refresh sets them to the elements of the font's texture slot, arr_80151AE8[tex_slot].first)
-ptrfield text_t 160 ext:NlTexture
+ptrfield text_t 160 NlTexture
 
 
 # ---- rest5 lane L16 (hud and track)
