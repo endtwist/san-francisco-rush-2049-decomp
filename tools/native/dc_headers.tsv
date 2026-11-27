@@ -926,6 +926,7 @@ game/audio/gate_cross_indices_update.c	dc-include: "dc_road.h"
 game/audio/gate_cross_indices_update.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
 game/track/track_bounds_compute.c	dc-include: "dc_road.h"
 game/track/track_bounds_compute.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
+game/track/frame_event_dispatch.c	dc-inline: 0x80007270   (osRecvMesg: the receive from the frame request queue is the platform's, on the host queue the case's words make (the message a switch event posts is the scheduler record or a display request: a host pointer); an answered receive would leave the bare N64 word in the native OSMesg)
 game/ai/ai_drive.c	dc-include: "dc_road.h"
 game/ai/ai_drive.c	dc-pre: dc_road_tables_load();   (the road tables road_data_load decodes are made from the image words before the call, as the loader makes them: dc_road.h)
 game/ai/ai_path_nearest.c	dc-include: "dc_road.h"
