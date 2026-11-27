@@ -8,8 +8,8 @@
  * ROM: 0x800EDDC0 (2076 bytes)
  *
  * Native: the frame's display-list block is a native object (nat_gfx3d.h: frame_dl, the head of 40128 bytes and the command area of 4000 commands), the cursor gfxp a pointer
- * into it, and a command is appended with gfx3d_emit. The command words that hold an address are made at the GPU boundary (gfx_address_of, nat_gbi.h): the physical
- * addresses of the frame buffers and the two fixed setup lists (rsp_init_dl, rdp_init_dl). The matrix cursor gfx_frame.mtx_cursor is the address word of the matrix area.
+ * into it, and a command is appended with gfx3d_emit. The command words that hold an address are made at the GPU boundary (nat_gbi.h): the physical
+ * addresses of the frame buffers (gfx_physical) and the two fixed setup lists (rsp_init_dl, rdp_init_dl). The matrix cursor gfx_frame.mtx_cursor is the address word of the matrix area.
  */
 #include "native/nat_idx.h"
 #include "native/nat_gfx3d.h"
@@ -19,15 +19,6 @@
 s32 split_views_setup_2p_narrow(s32 players);
 void text_style_reset(void);
 void pp_ui_dl_begin(void);
-
-/* osVirtualToPhysical of a buffer's address word: an object of the console memory has a KSEG0 word, whose physical address is its low 29 bits;
- * NULL (address 0, a user address the TLB would map, which the host does not have) answers -1 */
-static u32 physical_address(const void *buffer)
-{
-    if (buffer == NULL)
-        return 0xFFFFFFFFu;
-    return gfx_address_of(buffer) & 0x1FFFFFFFu;
-}
 
 void pp_gfx_frame_begin(void)
 {
@@ -44,16 +35,16 @@ void pp_gfx_frame_begin(void)
     gfx3d_emit(3674603520u, 0);
     gfx3d_emit(3724541952u, gfx_address_of(rsp_init_dl));   /* gSPDisplayList: the RSP setup list */
     gfx3d_emit(3724541952u, gfx_address_of(rdp_init_dl));   /* gSPDisplayList: the RDP setup list */
-    gfx3d_emit(4261412864u, physical_address(gfx.dl_buffer));
+    gfx3d_emit(4261412864u, gfx_physical(gfx.dl_buffer));
     gfx3d_emit(3875536896u, 0);
     gfx3d_emit(3808430593u, 3145728);
-    gfx3d_emit(4279238656u | (u32)((video.width - 1) & 4095), physical_address(gfx.dl_buffer));
+    gfx3d_emit(4279238656u | (u32)((video.width - 1) & 4095), gfx_physical(gfx.dl_buffer));
     gfx3d_emit(4143972352u, 4294770684u);
     gfx3d_emit(4127195136u | (u32)(((video.width - 1) & 1023) << 14) | (u32)(((video.height - 1) & 1023) << 2), ((0 & 1023) << 14) | ((0 & 1023) << 2));
     gfx3d_emit(3657433087u, 1);
     color = clear_fill.fill_color_word;
     gfx3d_emit(3875536896u, 0);
-    gfx3d_emit(4279238656u | (u32)((video.width - 1) & 4095), physical_address(taskrec[frame].next_framebuffer));
+    gfx3d_emit(4279238656u | (u32)((video.width - 1) & 4095), gfx_physical(taskrec[frame].next_framebuffer));
     gfx3d_emit(4143972352u, color);
     gfx3d_emit(4127195136u | (u32)(((video.width - 1) & 1023) << 14) | (u32)(((video.height - 1) & 1023) << 2), ((0 & 1023) << 14) | ((0 & 1023) << 2));
     layout = split_views_setup_2p_narrow(0);
