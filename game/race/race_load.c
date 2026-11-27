@@ -27,7 +27,8 @@
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c */
 void pp_res_chunks_init(ResTab *table, void *header_block);
 s32 pp_strcmp(const u8 *s1, const u8 *s2);   /* game/libc/strcmp.c */
-s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out);
+void *pp_lookup_with_output(ResTab *table, s32 key, s32 *out);   /* memory/lookup_with_output.c: the chunk's data in the block, NULL for none */
+u32 heap_payload_origin(const void *payload);                    /* the original's address of a heap payload */
 void pp_level_object_pools_init(s32 arg0);
 void pp_view_scene_nodes_create(void);
 void pp_model_node_tree_create(ModelNode *node, s16 parent);
@@ -129,10 +130,19 @@ static WorldHdrEntry *world_entry_find(WorldHdrEntry *first, u32 n, const char *
     return NULL;
 }
 
+/* the first road box of a WHDR entry: its word holds the original's address of the box (relocated by race_load_venue), a place in the chunk file */
+static ModelNode *venue_first_box(const WorldHdrEntry *entry)
+{
+    const u8 *chunk_file = (const u8 *)res_slot(track_res_slots.chunk_file_slot)->p0C;
+
+    return NAT_RECORD_AT(ModelNode, chunk_file + (entry->first - heap_payload_origin(chunk_file)));
+}
+
 s32 race_load_venue(s32 idx, s32 async, s32 quiet)
 {
     ResTab chunks;
-    u32 base, wh;
+    void *base;
+    const u8 *wh;
     ResSlot *slot;
 
     if (venue_load.world_hdr_requested == 0) {
@@ -153,25 +163,25 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     venue_load.chunk_file_seen = 1;
     if (venue_load.chunks_looked_up == 0) {
         base = res_slot(track_res_slots.chunk_file_slot)->p0C;
-        pp_res_chunks_init(&chunks, nat_map_host(base));
-        wh = (u32)pp_lookup_with_output(&chunks, KEY_WHDR, NULL);
-        if (wh == 0)
+        pp_res_chunks_init(&chunks, base);
+        wh = (const u8 *)pp_lookup_with_output(&chunks, KEY_WHDR, NULL);
+        if (wh == NULL)
             pp_fault("race_load_venue: the world resource has no WHDR chunk", (u32)idx);
-        venue_whdr = (WorldHdr *)nat_obj_at(NAT_SID_WorldHdr, wh);
-        venue_whdr_entries = venue_whdr->count > 0 ? (WorldHdrEntry *)nat_obj_at(NAT_SID_WorldHdrEntry, wh + 4u) : NULL;
+        venue_whdr = NAT_RECORD_AT(WorldHdr, wh);
+        venue_whdr_entries = venue_whdr->count > 0 ? NAT_RECORD_AT(WorldHdrEntry, wh + 4) : NULL;
         if (venue_load.whdr_relocated == 0) {
             if (venue_whdr->count > 0) {
                 s32 i = 0;
 
                 do {
-                    world_entry(venue_whdr_entries, i)->first += base;
+                    world_entry(venue_whdr_entries, i)->first += heap_payload_origin(base);   /* the file offset becomes the original's address */
                     i++;
                 } while (i < venue_whdr->count);
             }
             venue_load.whdr_relocated = 1;
         }
-        level.object_tree = (ObjTreeNode *)nat_map_host((u32)pp_lookup_with_output(&chunks, KEY_GDAT, &object_tree_chunk_word.value));
-        level.placement_keys = (PlacementKeyBlock *)nat_map_host((u32)pp_lookup_with_output(&chunks, KEY_GTLD, &placement_key_count));
+        level.object_tree = (ObjTreeNode *)pp_lookup_with_output(&chunks, KEY_GDAT, &object_tree_chunk_word.value);
+        level.placement_keys = (PlacementKeyBlock *)pp_lookup_with_output(&chunks, KEY_GTLD, &placement_key_count);
         venue_load.chunks_looked_up = 1;
     }
     if (venue_load.gdat_requested == 0) {
@@ -183,7 +193,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     venue_load.gdat_seen_a = 1;
     venue_load.gdat_seen_b = 1;
     if (venue_load.gdat_done == 0) {
-        audio_and_road_data.road_header = (RoadHeader *)nat_map_host(res_slot(track_res_slots.gdat_slot)->p0C);
+        audio_and_road_data.road_header = (RoadHeader *)res_slot(track_res_slots.gdat_slot)->p0C;
         venue_load.gdat_done = 1;
     }
     if (venue_load.track_blob_requested == 0) {
@@ -261,7 +271,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
 
         if (entry == NULL)
             pp_fault("race_load_venue: no WHDR entry for the venue", (u32)idx);
-        scene_boxes = entry->first;
+        scene_boxes = venue_first_box(entry);
     }
     pp_model_node_tree_create(venue_model_node(0), -1);
     road_tables_init((const u8 *)audio_and_road_data.road_header);

@@ -60,12 +60,12 @@ void race_load_slots_reset(void)
     for (i = 0; i < RESOURCE_SLOTS; i++) {
         const ResSlot *slot = &res_slots[i];
 
-        if (slot->p0C != 0 && slot->active == 0)
+        if (slot->p0C != NULL && slot->active == 0)
             res_slot_release(i);
     }
     lang.language = 0;
     for (i = 0; i < RESOURCE_SLOTS; i++)
-        if (res_slots[i].p0C != 0)
+        if (res_slots[i].p0C != NULL)
             lang.language = (u8)(i + 1);
     pp_heap_compact(NULL);
     pp_lang_init();

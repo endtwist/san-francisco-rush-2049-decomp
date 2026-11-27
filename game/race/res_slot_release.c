@@ -23,7 +23,7 @@ void res_slot_release(s32 i)
 
     NAT_IDX(i, 64);
     slot = &res_slots[i];
-    if (slot->p0C == 0)
+    if (slot->p0C == NULL)
         return;
     while (taskcount != 0) {
         if (!race_load_spin_hook)
@@ -31,9 +31,9 @@ void res_slot_release(s32 i)
         race_load_spin_hook();
     }
     nat_heap_lock_take();
-    heap_free(nat_map_host(slot->p0C), 0);
+    heap_free(slot->p0C, 0);
     nat_heap_lock_give();
-    slot->p0C = 0;
+    slot->p0C = NULL;
     model_tabs[i].ptr = NULL;
     model_tabs[i].count = 0;
     texture_tabs[i].first = NULL;
