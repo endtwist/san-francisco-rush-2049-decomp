@@ -494,6 +494,8 @@ game/ai/audio_options_layout_measure.c	dc-include: "dc_text.h"
 game/ai/audio_options_layout_measure.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
 game/frontend/options_screen_draw.c	dc-include: "dc_text.h"
 game/frontend/options_screen_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/results_player_panel_anim.c	dc-include: "dc_text.h"
+game/frontend/results_player_panel_anim.c	dc-pre: dc_text_prepare();   (text_font_set, text_width and text_draw run for real: text.bank / text.glyphs become the metrics objects of the font block (nat_font_attach), as the game holds them; the import leaves the block's arena place, which the refresh takes for another font and installs again (char_to_glyph): dc_text.h)
 game/frontend/ui_frame_draw.c	dc-include: "dc_text.h"
 game/frontend/ui_frame_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
 game/frontend/ui_frame_draw.c	dc-pre: dc_input_buffer_tex_view();   (the directory entries the sprite slots name: host entries decoded from the words of the case, dc_tex_banks.h)
