@@ -1,0 +1,19 @@
+# fields 12000
+# coverage session (lane w5-nocases2): 2P BATTLE on BATTLE 3 (venue 8, _battle2p_b3_go.inc): player 1 drives up and down the arena's central strip,
+# the collision faces of visual code 2 at x -60..39, z -417..417 (`hunt 0 2 X Z` waypoints at x -10), where the wheels throw up the strip's effect
+# objects (car_wheel_fx_spawn); player 2 stays put.
+@include _battle2p_b3_go.inc
+phase battle
+hunt 0 2 -10 -380
+wait 1200
+hunt 0 2 -10 380
+wait 1500
+hunt 0 2 -10 -380
+wait 1500
+hunt 0 2 -10 380
+wait 1500
+hunt 0 2 -10 -380
+wait 1500
+hunt 0 2 -10 380
+wait 1500
+hunt 0 0
