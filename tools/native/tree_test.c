@@ -9,6 +9,7 @@
 #include "../tools/native/harness/nat_ser.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include "../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 u8 *gc_rdram;
 void pp_fault(const char *what, u32 addr) { fprintf(stderr, "FAULT %s 0x%08X\n", what, addr); abort(); }

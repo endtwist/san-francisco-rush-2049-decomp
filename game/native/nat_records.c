@@ -21,7 +21,7 @@
 #include <string.h>
 
 #define PHYS(a) ((a) & 0x1FFFFFFFu)
-#define KSEG0 GC_KSEG0(0)   /* the original's addresses of the console memory are KSEG0 addresses (core/core.h) */
+#define KSEG0 0x80000000u   /* origin: the cached segment the original addresses its memory through (GC_KSEG0 is the test image's, core/test/rdram_mirror.h) */
 
 const NatSerHooks *nat_ser_hooks;
 
