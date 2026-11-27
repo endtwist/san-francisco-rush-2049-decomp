@@ -67,6 +67,7 @@ game/runtime/pp_mem.h	*	the typed big-endian loads and stores by N64 address (th
 game/runtime/rom_calls.h	*	registry call macros by ROM address: included by test and harness sources only (game/tests, tools/native/harness/entries, tools/render)
 game/runtime/state.h	*	the state laid over the RDRAM mirror at ROM addresses (LD/ST): included by the registry (pp_registry.c), the shims, the shim oracle and audio_adapters.c only
 game/runtime/records.h	*	record layouts at ROM offsets of the porting era: included by no source
+game/render/rdl_driver_image.c	*	the image-backed draw-driver map of the render tools (rdl_dump, rhle_render: game/render/Makefile librender.a): not in game/lib.mk or the production library; the app and the runner use rdl_driver_native.c
 game/render/rdl_live.c	*	the ROM-vs-C live frame build of the render validation tools (tools/render rdl_live, rdl_frame_oracle; game/render/Makefile compiles it itself, with libgamecore_registry.a): not in game/lib.mk
 game/render/rdl_text_sprintf.c	pp_thunk_text_sprintf	registry thunk of text_sprintf (vararg PPArg form): reached only through a registry call to 0x800B4360, and no production code makes one (the game calls pp_text_sprintf directly; PLAYABLE_REACH of the modes run lists no call)
 game/render/rdl_text_sprintf.c	pp_info_text_sprintf	registry entry of the thunk (above)

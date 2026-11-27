@@ -144,7 +144,7 @@ void nat_roots_power_on(void)
 }
 
 /* the bytes [lo, hi) of the image into every root element and member that lies in them */
-static void load_range(u32 lo, u32 hi, const u8 *bytes)
+static void load_range(u32 lo, u32 hi, const u8 *bytes, u32 origin)   /* origin: the section's address in the original (its link address) */
 {
     reach_init();
     g_unplaced = 0;
@@ -163,13 +163,13 @@ static void load_range(u32 lo, u32 hi, const u8 *bytes)
             else put_value(r->kind, 0, r->width, at, lo, hi, bytes, elem);
         }
     }
-    nat_heap_arena_fill(0x80000000u | lo, bytes, hi - lo);   /* the bytes of the range a heap holds (an overlay in the overlay region): its arena */
+    nat_heap_arena_fill(origin, bytes, hi - lo);   /* the bytes of the range a heap holds (an overlay in the overlay region): its arena */
 }
 
 void nat_load_data_section(const GcResEntry *section, const u8 *bytes, u32 n)
 {
     u32 lo = KSEG_PHYS(section->vram);
-    load_range(lo, lo + n, bytes);
+    load_range(lo, lo + n, bytes, section->vram);
 }
 
 /* a code section of a loaded image: the original zeroes its range before the code arrives (the code is not shipped), so the model's storage that
@@ -178,7 +178,7 @@ void nat_clear_code_section(const GcResEntry *section)
 {
     u8 *zeros = calloc(section->size ? section->size : 1, 1);
     u32 lo = KSEG_PHYS(section->vram);
-    load_range(lo, lo + section->size, zeros);
+    load_range(lo, lo + section->size, zeros, section->vram);
     free(zeros);
 }
 

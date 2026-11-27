@@ -66,7 +66,7 @@ void *nat_bcopy(const void *src, void *dst, s32 n)
     if (n == 0 || src == dst)
         return dst;
     if (n < 0)
-        pp_fault("bcopy: negative length (the ROM's byte loop runs off the end of memory)", 0x8000D2B0u);
+        pp_fault("bcopy: negative length (the ROM's byte loop runs off the end of memory)", (u32)n);   /* the fault names the length */
     if ((uintptr_t)d < (uintptr_t)s || !((uintptr_t)d < (uintptr_t)s + (uintptr_t)n)) {
         for (i = 0; i < (u32)n; i++)
             d[i] = s[i];

@@ -71,6 +71,18 @@ def lib_sources():
                     s.add('game/' + tok)
     for tok in re.findall(r'\$\(GC\)/([\w/.-]+\.c)', mf.split('NATIVE_LIB_DEPS :=')[1].split('\n')[0]):
         s.add('game/' + tok)
+    # the later additions to the production native objects: NATIVE_LIB_DEPS += $(BUILD)/host/<rel>.o lines and the NATIVE_LIB_SRCS list they name
+    for line in re.findall(r'^NATIVE_LIB_DEPS\s*\+=(.*)$', mf, re.M):
+        for tok in re.findall(r'\$\(BUILD\)/host/([\w/.-]+)\.o', line):
+            s.add('game/%s.c' % tok)
+        if 'NATIVE_LIB_SRCS' in line:
+            m = re.search(r'^NATIVE_LIB_SRCS\s*:=(.*)$', mf, re.M)
+            for tok in (m.group(1).split() if m else []):
+                if tok.endswith('.c'): s.add('game/' + tok)
+    # the boot code the runner and the app link (runtime/Makefile BOOT_NAMES: game/boot/<name>.c)
+    m = re.search(r'^BOOT_NAMES\s*:=(.*)$', mf, re.M)
+    for name in (m.group(1).split() if m else []):
+        s.add('game/boot/%s.c' % name)
     # the hand-port sources runtime/Makefile lists itself (HAND_SRCS := / +=)
     for m in re.finditer(r'^HAND_SRCS\s*[:+]?=((?:[^\n\\]|\\\n)*)', mf, re.M):
         for tok in re.findall(r'\$\(GC\)/([\w/.-]+\.c)', m.group(1)):
