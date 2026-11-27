@@ -26,6 +26,7 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
+#include "native/nat.h"   /* nat_word_of: the mode_screenobj word fe_mode_enabled reads with no players */
 
 #define MODES 7              /* mode_records[0 .. 6]: the modes */
 #define RECORD_COUNT 13
@@ -52,6 +53,7 @@ void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_release_one(s16 index);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+void mat3_copy(const f32 *src, f32 *dst);   /* math/mat3_copy.c */
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void RemoveBlit(Blit *blit);
@@ -86,9 +88,20 @@ static void bind_text(const ModeRecord *rec, const u8 *name)
 
 /* ROM: 0x80399394 (mode `item` enabled): mode_enabled[(players - 1) * 7 + item]; OBSTACLE (5) also needs the unlock test
  * unl_any_track (0x12). */
+/* byte i of mode_enabled; i -7..-1 (no players: the main menu leaves num_humans 0 when the first port has no controller and another one steps the
+ * count down, boot_frontend.c:563-564) is a byte before the table, which the ROM reads on: mode_rows (original's 0x803B4679), two bytes no code
+ * writes (zero in every state), then the four bytes of the mode_screenobj word, high byte first */
+static s32 mode_enabled_byte(s32 i)
+{
+    if (i == -7) return mode_rows[0];
+    if (i == -6 || i == -5) return 0;
+    if (i >= -4 && i < 0) return (s8)(nat_word_of(NULL, mode_screenobj) >> (8 * (u32)(-1 - i)));
+    return NAT_AT(mode_enabled, i);
+}
+
 s32 fe_mode_enabled(s32 item)
 {
-    s32 v = NAT_AT(mode_enabled, (num_humans - 1) * 7 + item);
+    s32 v = mode_enabled_byte((num_humans - 1) * 7 + item);
 
     if (item == 5 && pp_unl_any_track(0x12) == 0) v = 0;
     return v;
@@ -255,7 +268,7 @@ void fe_mode_animate(void)
             f0 = bar->highlight;
             if (f2 < f0) bar->highlight = f0 - f2;
         }
-        matrix_identity(bar);
+        mat3_copy(c_identity[0].m, bar->xf.m);   /* the ROM calls mat3_copy here (the rows' copies above are inline) */
         bar->xf.pos_x = mode_select_anim.mode_select_x0 - 80.0f;
         {
             f32 d = mode_select_depth;
