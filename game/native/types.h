@@ -9220,7 +9220,7 @@ extern u8 fmt_results_best_lap[16];
 extern u8 fmt_results_time[16];
 extern u8 fmt_results_drone[8];
 extern GfxCmd rsp_init_dl[7];
-extern GfxCmd rdp_init_dl[18];
+extern GfxCmd rdp_init_dl[17];
 extern InflateWindow inflate_window;
 extern TexAnimRow tex_anim_rows[60];
 extern TexSequence tex_sequences[210];

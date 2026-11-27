@@ -27,8 +27,10 @@ extern u32 *nat_ser_hi_prefix;
 u32 nat_ser_root_end(unsigned i);
 void nat_ser_init_tables(void);
 
-/* heap objects, sorted by N64 address; bytes: the bytes the record holds (nat_obj_new_bytes), 0 = its whole span */
-typedef struct { u32 n64; u32 size; s32 sid; void *host; u32 bytes; } NatObj;
+/* heap objects, sorted by N64 address; bytes: the bytes the record holds (nat_obj_new_bytes), 0 = its whole span. An object is `count` records of
+ * struct sid, `stride` N64 bytes apart (a record array: nat_heap_alloc_records, an array type the import finds at a block's payload), whose native
+ * records are contiguous at host; a single record has count 1. owned: the host is the caller's (nat_record_add), not the serializer's arena */
+typedef struct { u32 n64; u32 size; s32 sid; void *host; u32 bytes; u32 count; u32 stride; u8 owned; } NatObj;
 extern NatObj *nat_ser_obj;
 extern u32 nat_ser_nobj;
 /* the image: the copy of the last nat_import (harness), or the attached image (the live view's residue) */

@@ -21,8 +21,9 @@
  * it, whose payload is the block the handle names (NULL: a free slot). A block allocated through a handle has the slot as its owner (Block.owner):
  * heap_free clears the slot, heap_compact and heap_block_relocate point it at the moved payload.
  *
- * Serializer side (the importer lane, native_ser.c): nat_heap_nth lists the arenas, nat_heap_record_nth the records over payloads; the record codec
- * hooks (nat_heap_record_decode / nat_heap_record_encode) are the importer's imp_struct / exp_struct over arena bytes.
+ * Serializer side (native_ser.c): every arena is registered with nat_arena_add, the Heap header, every Block header and every record over a payload
+ * with nat_record_add (removed when it ends); records are read from and written into arena bytes with nat_records_read / nat_records_write. A heap
+ * the import made (heap.default_heap's chain) joins the list lazily (nat_heap_adopt), its handle tables with it.
  */
 #ifndef NAT_HEAP_H
 #define NAT_HEAP_H
@@ -64,6 +65,9 @@ void nat_heap_block_release(const Block *b);   /* nat_heap_payload_release of th
  * in first. For a read the original makes past the end of a payload into what follows it (the rest of the block, the next block's header and
  * payload): road_data_load.c, a route point past the last route list. */
 void nat_heap_bytes(u32 at, u8 *dst, u32 n);
+/* the bytes a load puts at the original's addresses [at, at + n) (nat_load_data_section, nat_clear_code_section: an overlay's sections in the
+ * overlay region): the part a heap holds goes into its arena (a later read of those payload bytes sees them, as the original's memory does) */
+void nat_heap_arena_fill(u32 at, const u8 *bytes, u32 n);
 
 /* byte access by place (an arena byte, or a member of a record over a payload): the arena byte; n bytes read (the records over them written in
  * first); n bytes written (the records over them written in first, then read again from the bytes) */
@@ -112,12 +116,14 @@ typedef struct NatHeapRecord {
     s32 sid;
     u32 count, stride;      /* elements and their original stride (1, the struct's size for a single record) */
     void *host;             /* count native records */
+    int owned;              /* 1: made here (registered with nat_record_add, freed by the release); 0: the importer's (nat_heap_adopt_record) */
 } NatHeapRecord;
-const NatHeapRecord *nat_heap_record_nth(unsigned i);                    /* the i-th live record over a payload (NULL past the last) */
-/* the importer's codec of a record over arena bytes (imp_struct / exp_struct with the pointer words of the map); NULL: a record is made zeroed and is
- * not written back into the arena before a move or a byte read */
-extern void (*nat_heap_record_decode)(s32 sid, const u8 *src, u32 bytes, void *host);
-extern void (*nat_heap_record_encode)(s32 sid, const void *host, u32 bytes, u8 *dst);
+const NatHeapRecord *nat_heap_record_nth(unsigned i);
+/* the harness import: a Heap the importer made (origin, arena, Block.pos / Block.heap set) joins the list nat_heap_nth gives (it replaces the heap of the
+ * same origin); a record the importer made over a payload joins the record list (the serializer keeps owning it: the release only drops the entry).
+ * nat_heap.c calls both itself for heap.default_heap's chain and its handle tables at the first lookup after an import. */
+void nat_heap_adopt(Heap *h);
+void nat_heap_adopt_record(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, void *host);                    /* the i-th live record over a payload (NULL past the last) */
 
 /* nat_foreign_add by the payload a foreign array lies over (hw_dma_init: pi_requests over its request block) */
 void nat_foreign_add_payload(void *payload, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what);

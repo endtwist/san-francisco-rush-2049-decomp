@@ -31271,7 +31271,7 @@ TexItem tex_flipbook_items_hi[40];
 TexSequence tex_sequences[210];
 TexAnimRow tex_anim_rows[60];
 InflateWindow inflate_window;
-GfxCmd rdp_init_dl[18];
+GfxCmd rdp_init_dl[17];
 GfxCmd rsp_init_dl[7];
 u8 fmt_results_drone[8];
 u8 fmt_results_time[16];
@@ -61672,7 +61672,7 @@ const NatRoot nat_roots[] = {
     { "semitone_ratio", (void *)&semitone_ratio, 0x8002D924u, 1, 4, 4, -1, 8, 4 },
     { "build_date", (void *)&build_date, 0x8002E440u, 1, 4, 4, -1, 5, 4 },
     { "build_time", (void *)&build_time, 0x8002E444u, 1, 4, 4, -1, 5, 4 },
-    { "rdp_init_dl", (void *)rdp_init_dl, 0x8002E4A0u, 18, 8, sizeof(GfxCmd), 604, 0, 0 },
+    { "rdp_init_dl", (void *)rdp_init_dl, 0x8002E4A0u, 17, 8, sizeof(GfxCmd), 604, 0, 0 },
     { "rsp_init_dl", (void *)rsp_init_dl, 0x8002E528u, 7, 8, sizeof(GfxCmd), 604, 0, 0 },
     { "res_size_table", (void *)res_size_table, 0x8002E580u, 184, 4, sizeof(res_size_table_t), 14, 0, 0 },
     { "default_language", (void *)&default_language, 0x8002E860u, 1, 1, 1, -1, 1, 1 },

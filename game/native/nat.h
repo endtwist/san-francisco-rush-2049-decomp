@@ -121,6 +121,31 @@ u64 nat_member_bytes(void);                   /* sum of the member sizes of the 
 void nat_foreign_add(u32 n64, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what);
 void nat_foreign_remove(const void *host);
 
+/* Records their owner allocates (the typed records over a heap payload: nat_heap_alloc_records, a heap header and its block headers): `count`
+ * native records of struct sid, contiguous at host, that stand for the original's records at n64, n64 + n64_stride, ... (count 1: one record;
+ * n64_stride 0 then means the bytes its members map). The address map resolves an address in them to record k and back, the export writes
+ * their members, the bytes leave the global blocks while they live, and the records that stood in the range before end. nat_record_remove
+ * ends them (the owner frees the memory). nat_records_read fills such records from the original's bytes img (an arena's bytes at n64), as the
+ * import of an image reads an object: typed pointer members get their target objects. */
+void nat_record_add(s32 sid, u32 n64, void *host, u32 count, u32 n64_stride);
+void nat_record_remove(const void *host);
+void nat_records_read(s32 sid, const u8 *img, void *host, u32 count, u32 n64_stride, u32 n64);
+void nat_records_write(s32 sid, const void *host, u32 count, u32 n64_stride, u32 n64, u8 *img);   /* the members of such records into the original's bytes img */
+/* Heap arenas: the bytes [n64, n64 + size) of a heap as one host byte array in the original's byte order (owner: its Heap record). An arena holds
+ * the bytes no root member and no record holds: the address map resolves an address there to its byte and a pointer into the array back to the
+ * address, the export writes the arena first and the roots and records over it. The import of an image makes the arena of every heap a typed
+ * pointer reaches (Heap.origin / arena) and places its blocks (Block.pos / heap). */
+void nat_arena_add(u32 n64, u32 size, u8 *bytes, void *owner);
+/* the original's address of a byte of a record of the table (1), else 0 */
+int nat_record_n64(const void *p, u32 *n64);
+/* the records in [n64, n64 + len) of the arena bytes that stand for [base, base + size): their members into the bytes (flush: a move, a byte read)
+ * or out of them again (reload: a write of those bytes) */
+void nat_records_flush(u32 n64, u32 len, u8 *bytes, u32 base, u32 size);
+void nat_records_reload(u32 n64, u32 len, u8 *bytes, u32 base, u32 size);
+/* heap_free's poison word into the words of the roots that lie over [n64, n64 + len) (the statics of an overlay over a freed payload) */
+void nat_roots_poison(u32 n64, u32 len, u32 word);
+void nat_arena_remove(const u8 *bytes);
+
 /* Cells of the emulated stack. The shadow stack (physical 0x800000 ..) is not game state: frame slots become locals. A thunk
  * that gets a pointer into a caller's frame (an N64 address in the caller-frame range) makes a cell for the word; nat_ptr gives the native
  * pointer for any N64 address (a cell for the stack, the member or object for RDRAM). Cells are read from the image given to

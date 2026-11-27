@@ -9,6 +9,7 @@
  */
 #include "native/nat.h"
 #include "native/nat_data_section.h"
+#include "native/nat_heap.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -161,6 +162,7 @@ static void load_range(u32 lo, u32 hi, const u8 *bytes)
             else put_value(r->kind, 0, r->width, at, lo, hi, bytes, elem);
         }
     }
+    nat_heap_arena_fill(0x80000000u | lo, bytes, hi - lo);   /* the bytes of the range a heap holds (an overlay in the overlay region): its arena */
 }
 
 void nat_load_data_section(const GcResEntry *section, const u8 *bytes, u32 n)

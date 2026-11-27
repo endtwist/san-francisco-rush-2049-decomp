@@ -18,8 +18,6 @@ enum { BH_MAGIC = 0, BH_NEXT = 4, BH_PREV = 8, BH_SIZE = 12, BH_OWNER = 16, BH_U
 static Heap *heaps[HEAPS_MAX];
 static unsigned nheaps;
 
-void (*nat_heap_record_decode)(s32 sid, const u8 *src, u32 bytes, void *host);
-void (*nat_heap_record_encode)(s32 sid, const void *host, u32 bytes, u8 *dst);
 
 static void records_end(Heap *h, u32 pos, u32 len);
 
@@ -37,10 +35,12 @@ Heap *nat_heap_create(u32 origin, u32 end_origin)
         records_end(h, 0, nat_heap_end_pos(h));
         if (end_origin != h->end) {
             u32 old = nat_heap_end_pos(h);
+            nat_arena_remove(h->arena);
             h->arena = realloc(h->arena, end_origin - origin);
             if (h->arena == NULL) pp_fault("nat_heap_create: out of host memory for the arena", end_origin - origin);
             if (end_origin - origin > old) memset(h->arena + old, 0, end_origin - origin - old);
             h->end = end_origin;
+            nat_arena_add(origin, end_origin - origin, h->arena, h);
         }
         h->first = h->last = NULL;
         return h;
@@ -53,6 +53,8 @@ Heap *nat_heap_create(u32 origin, u32 end_origin)
     h->arena = calloc(1, end_origin - origin);
     if (h->arena == NULL) pp_fault("nat_heap_create: out of host memory for the arena", end_origin - origin);
     heaps[nheaps++] = h;
+    nat_arena_add(origin, end_origin - origin, h->arena, h);        /* the address map and the export know the arena's bytes */
+    nat_record_add(NAT_SID_Heap, origin, h, 1, nat_structs[NAT_SID_Heap].n64_size);   /* and the header record over its first bytes */
     return h;
 }
 
@@ -79,9 +81,10 @@ const NatHeapRecord *nat_heap_record_nth(unsigned i) { return i < nrecords ? &re
 
 static u32 native_size_of(s32 sid) { return nat_structs[sid].native_size; }
 
-static void *record_add(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, u32 bytes)
+/* an entry of the record list: `host` the importer's record (not registered or freed here), or NULL: a new zeroed record made and registered here */
+static void *record_entry(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, u32 bytes, void *imported)
 {
-    void *host = calloc(count ? count : 1, native_size_of(sid));
+    void *host = imported != NULL ? imported : calloc(count ? count : 1, native_size_of(sid));
 
     if (host == NULL) pp_fault("nat_heap: out of host memory for a record", pos);
     if (nrecords == records_cap) {
@@ -96,8 +99,31 @@ static void *record_add(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, u32 by
     records[nrecords].count = count;
     records[nrecords].stride = stride;
     records[nrecords].host = host;
+    records[nrecords].owned = imported == NULL;
     nrecords++;
+    if (imported == NULL) nat_record_add(sid, h->origin + pos, host, count, stride);
     return host;
+}
+
+static void *record_add(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, u32 bytes) { return record_entry(h, pos, sid, count, stride, bytes, NULL); }
+
+void nat_heap_adopt(Heap *h)
+{
+    for (unsigned i = 0; i < nheaps; i++) {
+        if (heaps[i] == h) return;
+        if (heaps[i]->origin == h->origin) {   /* an import replaces the heap of that origin */
+            records_end(heaps[i], 0, nat_heap_end_pos(heaps[i]));
+            heaps[i] = h;
+            return;
+        }
+    }
+    if (nheaps == HEAPS_MAX) pp_fault("nat_heap_adopt: too many heaps", h->origin);
+    heaps[nheaps++] = h;
+}
+
+void nat_heap_adopt_record(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, void *host)
+{
+    record_entry(h, pos, sid, count, stride, count * stride, host);   /* the importer's record: registered and freed by the serializer */
 }
 
 /* the record list entry whose host records hold p, and the original's offset of the member p names in it */
@@ -135,12 +161,10 @@ static NatHeapRecord *record_holding(const void *p, u32 *n64_off)
 /* write the records that overlap [pos, pos + len) of heap h back into the arena (a move or a byte read sees what they hold) */
 static void records_flush(Heap *h, u32 pos, u32 len)
 {
-    if (nat_heap_record_encode == NULL) return;
     for (unsigned i = 0; i < nrecords; i++) {
         NatHeapRecord *r = &records[i];
         if (r->heap != h || r->pos >= pos + len || r->pos + r->bytes <= pos) continue;
-        for (u32 k = 0; k < (r->count ? r->count : 1); k++)
-            nat_heap_record_encode(r->sid, (const u8 *)r->host + (size_t)k * native_size_of(r->sid), r->stride, h->arena + r->pos + k * r->stride);
+        nat_records_write(r->sid, r->host, r->count, r->stride, h->origin + r->pos, h->arena + r->pos);
     }
 }
 
@@ -150,10 +174,40 @@ static void records_end(Heap *h, u32 pos, u32 len)
     for (unsigned i = 0; i < nrecords;) {
         NatHeapRecord *r = &records[i];
         if (r->heap == h && r->pos >= pos && r->pos < pos + len) {
-            free(r->host);
+            if (r->owned) {
+                nat_record_remove(r->host);
+                free(r->host);
+            }
             records[i] = records[--nrecords];
         } else {
             i++;
+        }
+    }
+}
+
+static u32 arena_word(const Heap *h, u32 pos) { const u8 *s = h->arena + pos; return (u32)s[0] << 24 | (u32)s[1] << 16 | (u32)s[2] << 8 | s[3]; }
+
+/* A heap the import of an image made (heap.default_heap's chain: Heap.origin / arena, Block.pos / heap set by the importer) joins the arena list, and
+ * its handle tables the record list: their places are what the header bytes in the arena name (slot array +28, next table +32; a table's slots +4,
+ * next +8). */
+static void adopt_imported(void)
+{
+    for (Heap *h = heap.default_heap; h != NULL; h = h->next) {
+        unsigned i;
+        for (i = 0; i < nheaps && heaps[i] != h; i++) {}
+        if (i < nheaps) continue;
+        nat_heap_adopt(h);
+        if (h->tbl_slots != NULL && arena_word(h, HH_TBL_SLOTS) > h->origin)
+            nat_heap_adopt_record(h, arena_word(h, HH_TBL_SLOTS) - h->origin, NAT_SID_HandleSlotArray, 1, nat_structs[NAT_SID_HandleSlotArray].n64_size, h->tbl_slots);
+        {
+            u32 at = arena_word(h, HH_TBL_NEXT);
+            for (HeapHandleTable *t = h->tbl_next; t != NULL && at > h->origin && at - h->origin + 12 <= nat_heap_end_pos(h); t = t->next) {
+                u32 tpos = at - h->origin, slots = arena_word(h, tpos + 4);
+                nat_heap_adopt_record(h, tpos, NAT_SID_HeapHandleTable, 1, nat_structs[NAT_SID_HeapHandleTable].n64_size, t);
+                if (t->slots != NULL && slots > h->origin)
+                    nat_heap_adopt_record(h, slots - h->origin, NAT_SID_HandleSlotArray, 1, nat_structs[NAT_SID_HandleSlotArray].n64_size, t->slots);
+                at = arena_word(h, tpos + 8);
+            }
         }
     }
 }
@@ -163,6 +217,8 @@ static Heap *place_of(const void *p, u32 *pos)
 {
     u32 off;
     NatHeapRecord *r;
+
+    adopt_imported();
 
     for (unsigned i = 0; i < nheaps; i++) {
         if (in_arena(heaps[i], p)) {
@@ -244,6 +300,7 @@ Block *nat_heap_block_new(Heap *h, u32 pos, Block *next, Block *prev, u32 size, 
     n->tag = (s8)tag;
     n->lock = 0;
     n->magic = NAT_HEAP_MAGIC;
+    nat_record_add(NAT_SID_Block, h->origin + pos, n, 1, NAT_HEAP_HEADER_BYTES);   /* the header record: the address map resolves its place to it */
     return n;
 }
 
@@ -257,6 +314,8 @@ void nat_heap_block_drop(Block *b)
 {
     const u8 *s = nat_heap_place(b->heap, b->pos);
     unsigned slot = ndropped++ % DROPPED_KEEP;
+
+    nat_record_remove(b);
 
     b->magic = (u32)s[BH_MAGIC] << 24 | (u32)s[BH_MAGIC + 1] << 16 | (u32)s[BH_MAGIC + 2] << 8 | s[BH_MAGIC + 3];
     free(dropped[slot]);
@@ -277,6 +336,7 @@ static void arena_poison(Heap *h, u32 pos, u32 size)
 {
     u8 *d = nat_heap_place(h, pos);
     for (u32 i = 0; i < (size >> 2); i++) put32(d + 4 * i, HEAP_POISON_WORD);
+    nat_roots_poison(h->origin + pos, size & ~3u, HEAP_POISON_WORD);   /* the statics of the model over the bytes (an overlay's) read the poison too */
 }
 
 /* ---------------------------------------------------------------------------------------------- release */
@@ -303,6 +363,7 @@ static void release(Heap *h, u32 pos, u32 size)
 {
     for (unsigned i = 0; i < nfree_hooks; i++) free_hooks[i](h->arena + pos, size);
     records_end(h, pos, size);
+    nat_obj_free_range(h->origin + pos, size);        /* the records the import of an image made over the bytes end too */
 }
 
 void nat_heap_payload_release(const void *place, u32 size)
@@ -345,12 +406,23 @@ void nat_heap_bytes(u32 at, u8 *dst, u32 n)
 /* records that overlap [pos, pos + len) of heap h read their bytes again from the arena (a write of those bytes) */
 static void records_reload(Heap *h, u32 pos, u32 len)
 {
-    if (nat_heap_record_decode == NULL) return;
     for (unsigned i = 0; i < nrecords; i++) {
         NatHeapRecord *r = &records[i];
         if (r->heap != h || r->pos >= pos + len || r->pos + r->bytes <= pos) continue;
-        for (u32 k = 0; k < (r->count ? r->count : 1); k++)
-            nat_heap_record_decode(r->sid, h->arena + r->pos + k * r->stride, r->stride, (u8 *)r->host + (size_t)k * native_size_of(r->sid));
+        nat_records_read(r->sid, h->arena + r->pos, r->host, r->count, r->stride, h->origin + r->pos);
+    }
+}
+
+/* bytes a load puts at the original's addresses [at, at + n) (a data section, a cleared code section of an image the boot loads): the part a heap
+ * holds goes into its arena, and the records over it read it */
+void nat_heap_arena_fill(u32 at, const u8 *bytes, u32 n)
+{
+    for (unsigned i = 0; i < nheaps; i++) {
+        Heap *h = heaps[i];
+        u32 lo = at > h->origin ? at : h->origin, hi = at + n < h->end ? at + n : h->end;
+        if (lo >= hi) continue;
+        memcpy(h->arena + (lo - h->origin), bytes + (lo - at), hi - lo);
+        records_reload(h, lo - h->origin, hi - lo);
     }
 }
 
@@ -452,7 +524,10 @@ static void *record_at(Heap *h, u32 pos, s32 sid)
         if (r->heap != h || r->pos != pos) continue;
         if (r->sid == sid) return r->host;
         records_flush(h, pos, r->bytes);
-        free(r->host);
+        if (r->owned) {
+            nat_record_remove(r->host);
+            free(r->host);
+        }
         records[i] = records[--nrecords];
         return NULL;
     }
@@ -469,7 +544,7 @@ void *nat_heap_record_reuse(s32 sid, void *payload, u32 bytes)
     host = record_at(h, pos, sid);
     if (host != NULL) return host;
     host = record_add(h, pos, sid, 1, nat_structs[sid].n64_size, bytes);
-    if (nat_heap_record_decode != NULL) nat_heap_record_decode(sid, h->arena + pos, bytes, host);
+    nat_records_read(sid, h->arena + pos, host, 1, nat_structs[sid].n64_size, h->origin + pos);
     return host;
 }
 
