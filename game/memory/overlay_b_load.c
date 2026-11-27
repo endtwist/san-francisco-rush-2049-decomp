@@ -4,7 +4,7 @@
  * Calls game_load_overlay to place the overlay in its fixed load area, with its load-flag byte
  * pp_ovl_flag_b, its bss and the compressed data's ROM address (gViewportOffsetXExtra[5].word1). The
  * load area is the overlay region block (overlay_region()) with its length; the bss range
- * [0x80394F70, 0x8039B440) is the battle overlay's state, which overlay_b_bss_clear zeroes; the name
+ * (origin: [0x80394F70, 0x8039B440)) is the battle overlay's state, which overlay_b_bss_clear zeroes; the name
  * string and the unused ROM start word of the original call are dropped.
  *
  * ROM: 0x800A1244 (136 bytes)

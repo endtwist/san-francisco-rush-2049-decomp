@@ -62,7 +62,7 @@ void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s3
 void pp_pak_note_scan(u32 a0, u32 a1);
 
 /* the overlay region (overlay_region: loaded and released as one heap block); the bss of each overlay image is cleared after it is inflated:
- * front end [0x803B9A50, 0x803BAE20) overlay_a_bss_clear, battle [0x80394F70, 0x8039B440) overlay_b_bss_clear */
+ * (origin:) front end [0x803B9A50, 0x803BAE20) overlay_a_bss_clear, battle [0x80394F70, 0x8039B440) overlay_b_bss_clear */
 
 /* the overlay region as the heap block it is claimed as */
 /* ROM: 0x800A11E4 game_load_overlay (private copy): once per overlay, claims the overlay region in the heap, locks the block, inflates the image from
