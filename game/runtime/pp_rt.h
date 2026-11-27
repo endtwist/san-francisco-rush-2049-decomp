@@ -2,12 +2,8 @@
  * pp_rt — runtime helpers of the game functions: the fault exit (pp_fault), the MIPS conversion / division semantics (pp_f2i_*, pp_div_*) and
  * the busy-wait hand-off (pp_spin): pp_rt.c, linked into the production library.
  *
- * Test and tool infrastructure lives in its own headers, which no production source includes: the call registry by ROM address (PPArg, pp_call_*,
- * PPPortInfo: runtime/pp_registry.h), the shadow stacks' N64 view and frames (runtime/pp_shadow.h) and the accessors by N64 address
- * (runtime/pp_mem.h).
- *
- * The shadow stacks of the threads (pp_scratch, pp_sp) are still declared here while the boot kernel saves and restores pp_sp per thread; they
- * move to pp_shadow.{h,c} with the last production user.
+ * Test and tool infrastructure lives in its own headers, which no production source includes: the call registry by ROM address
+ * (runtime/pp_registry.h), the shadow stacks' N64 view and frames (runtime/pp_shadow.h) and the accessors by N64 address.
  *
  * ROM: none (C helper)
  */
@@ -18,12 +14,6 @@
 #include <stdint.h>
 #include <string.h>
 
-#define PP_SCRATCH_SIZE 0x00040000u                     /* the shadow stacks: 256 KB */
-extern u8 *pp_scratch;                                  /* the shadow stacks' PP_SCRATCH_SIZE bytes (pp_rt.c; an oracle may place them in its interpreter's memory) */
-extern u8 *pp_sp;                                       /* shadow stack pointer, into pp_scratch */
-extern u8 *pp_frame_top, *pp_frame_rom_sp;              /* frame bookkeeping of the harness frames (pp_shadow.h) */
-#define PP_STACK_TOP (pp_scratch + 0x3FF00u)            /* default shadow sp */
-void pp_rt_init(void);              /* idempotent; sets pp_sp (pp_rt.c) */
 void pp_fault(const char *what, u32 addr);   /* longjmps if armed, else fatal */
 
 /* MIPS semantics the host C would otherwise leave undefined.
