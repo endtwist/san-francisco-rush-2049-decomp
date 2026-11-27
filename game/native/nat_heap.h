@@ -61,4 +61,17 @@ Heap *nat_heap_init(u32 heap_n64, u32 end_n64, u16 count, u16 a);
  * bytes from the object or the residue that holds them. For a read the original makes past the end of a payload into what follows it (the rest of the
  * block, the next block's header and payload): road_data_load.c, a route point past the last route list. */
 void nat_heap_bytes(u32 at, u8 *dst, u32 n);
+
+/* Typed allocation: the payload as host memory the caller indexes directly (no address). */
+void *nat_heap_alloc_bytes(Heap *h, u32 size);                                /* heap_alloc: the payload as `size` bytes */
+void *nat_heap_alloc_top_bytes(Heap *h, u32 size);                            /* heap_alloc_top: the same, at the top of the heap */
+/* heap_alloc of count * n64_stride bytes, the payload as `count` contiguous records of struct `sid` (zeroed): element k is ((T *)p)[k] */
+void *nat_heap_alloc_records(Heap *h, s32 sid, u32 count, u32 n64_stride);
+/* the place in the same payload that the original's (address + add) & ~mask names (an aligned buffer inside a block) */
+void *heap_payload_align(void *payload, u32 add, u32 mask);
+/* the original's address of the byte p points at inside a heap payload (the heap's own placement): the value the original stores in its data
+ * (relocated resource words, record keys); a fault for a pointer that is in no payload */
+u32 heap_payload_origin(const void *p);
+/* the payload of the overlay region block (0x8038A400, 0x30F80 bytes in the original) for heap_alloc_at / heap_free */
+void *overlay_region(void);
 #endif
