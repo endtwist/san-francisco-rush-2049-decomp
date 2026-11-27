@@ -693,6 +693,12 @@ static const struct { const char *target; u32 callee; int arg; u32 a0; s32 off; 
     { "fe_menu_draw3d", 0x800B71A0u, 0, 0, -0x34 },          /* the main menu's text buffer: text_center_x */
     { "fe_menu_draw3d", 0x800B71D4u, 2, 0, -0x34 },          /* text_draw */
     { "fe_menu_draw3d", 0x800B4360u, 0, 0, -0x34 },          /* text_sprintf */
+    { "fe_menu_enter", 0x8008E06C, 1, 0, -0xC },              /* scene_node_color_set's colour word: the main menu style (fe_menu_enter's cell) */
+    { "fe_pl_entry", 0x800B24EC, 1, 0, -0xA },                /* MBOX_FindTexture_Err's id cell (natively in bind_text) */
+    { "fe_pl_entry", 0x8008E06C, 1, 0, -0x4 },                /* the panel's colour word */
+    { "fe_mode_setup", 0x800B24EC, 1, 0, -0x12 },             /* MBOX_FindTexture_Err's id cell */
+    { "fe_mode_setup", 0x8008E06C, 1, 0, -0xC },              /* the mode screen's colour word */
+    { "fe_menu_enter", 0x800B24EC, 1, 0, -0x12 },             /* MBOX_FindTexture_Err's id cell (natively in bind_text) */
     { "fe_menu_screen@fe_menu_draw_3d", 0x800B71A0u, 0, 0, -0xF4 },   /* fe_menu_draw_3d's buffer below fe_menu_draw's frame */
     { "fe_menu_screen@fe_menu_draw_3d", 0x800B71D4u, 2, 0, -0xF4 },
     { "fe_menu_screen@fe_menu_draw_3d", 0x800B4360u, 0, 0, -0xF4 },

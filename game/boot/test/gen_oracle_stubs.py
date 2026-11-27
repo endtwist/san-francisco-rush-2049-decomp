@@ -181,8 +181,10 @@ def kind(t, tds):
         return 'float', 'f'
     if b in ('double', 'long double'):
         return 'double', 'd'
-    if b in ('long long', 'unsigned long long', 'long', 'unsigned long', 'long long int', 'unsigned long long int'):
+    if b in ('long long', 'unsigned long long', 'long long int', 'unsigned long long int'):
         return b, 'q'
+    if b in ('long', 'unsigned long'):      # a host long (size_t) is the ROM's 32-bit word
+        return b, 'i'
     if b.startswith('enum '):
         return 'int', 'i'
     if b.startswith(('struct ', 'union ')):

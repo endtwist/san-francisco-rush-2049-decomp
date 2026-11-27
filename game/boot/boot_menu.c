@@ -68,8 +68,8 @@ void pp_text_shadow_set(u32 first, u32 second);
 s16 pp_text_line_height(void);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
-/* the ROM's 3x3 identity (the transform every row starts from) */
-static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
+/* the ROM's identity transform (c_identity, 0x8011418C: the 3x3 identity and a zero position) every row starts from */
+#define IDENTITY_M_BYTES (9 * sizeof(f32))
 
 typedef f32 (*Mat3)[3];
 
@@ -79,13 +79,10 @@ static s8 last_bank(void) { return (s8)(lang.language - 1); }
 /* the identity matrix, scaled / tilted into a row's own matrix */
 static Mat3 mat_of(MenuRow *row) { return (Mat3)row->xf.m; }
 
-/* the row's transform set to the identity: the matrix and, as the 48 bytes of the ROM's copy hold, the zero position that follows it */
+/* the row's transform set to the identity: the ROM copies the whole 48-byte record, the matrix and the zero position that follows it */
 static void xform_identity(Xform *xf)
 {
-    memcpy(xf->m, identity, sizeof identity);
-    xf->pos_x = c_identity[0].pos_x;
-    xf->pos_y = c_identity[0].pos_y;
-    xf->pos_z = c_identity[0].pos_z;
+    memcpy(xf, &c_identity[0], sizeof *xf);
 }
 
 /* binds the texture named `name` (looked up in the loaded banks) to the scene object of `row` */
@@ -147,34 +144,34 @@ void fe_menu_enter(void)
         const f32 z = 100.0f;
 
         bind_text(title, menu_names.scenery_0);
-        memcpy(title->xf.m, identity, sizeof identity);
+        memcpy(title->xf.m, c_identity[0].m, IDENTITY_M_BYTES);
         mat3_tilt_x(tilt, mat_of(title));
         title->xf.pos_y = 115.0f;
         title->xf.pos_x = 0.0f;
         title->xf.pos_z = 200.0f;
         bind_text(piece1, menu_names.scenery_1);
-        memcpy(piece1->xf.m, identity, sizeof identity);
+        memcpy(piece1->xf.m, c_identity[0].m, IDENTITY_M_BYTES);
         mat3_tilt_x(tilt, mat_of(piece1));
         y_a = menu_consts.scenery_a_y;
         piece1->xf.pos_z = z;
         piece1->xf.pos_y = y_a;
         piece1->xf.pos_x = menu_consts.scenery_a_x;
         mat3_scale(mat_of(piece1), mat_of(piece1), 0.5f);
-        memcpy(piece2->xf.m, identity, sizeof identity);
+        memcpy(piece2->xf.m, c_identity[0].m, IDENTITY_M_BYTES);
         mat3_tilt_x(tilt, mat_of(piece2));
         mat3_turn_z(menu_consts.scenery_b_turn, mat_of(piece2));
         piece2->xf.pos_y = y_a;
         piece2->xf.pos_z = z;
         piece2->xf.pos_x = menu_consts.scenery_b_x;
         bind_text(piece3, menu_names.scenery_2);
-        memcpy(piece3->xf.m, identity, sizeof identity);
+        memcpy(piece3->xf.m, c_identity[0].m, IDENTITY_M_BYTES);
         mat3_tilt_x(tilt, mat_of(piece3));
         y_b = menu_consts.scenery_c_y;
         piece3->xf.pos_z = z;
         piece3->xf.pos_y = y_b;
         piece3->xf.pos_x = menu_consts.scenery_c_x;
         mat3_scale(mat_of(piece3), mat_of(piece3), 0.5f);
-        memcpy(piece4->xf.m, identity, sizeof identity);
+        memcpy(piece4->xf.m, c_identity[0].m, IDENTITY_M_BYTES);
         mat3_tilt_x(tilt, mat_of(piece4));
         piece4->xf.pos_y = y_b;
         piece4->xf.pos_z = z;
@@ -285,7 +282,7 @@ void fe_menu_update(void)
             row->xf.pos_y = f20;
             row->xf.pos_x = fe_ovl.main_menu_x0;
             row->xf.pos_z = fe_ovl.main_menu_z;
-            mat3_scale((const f32 (*)[3])identity, mat_of(row), fe_ovl.main_menu_scale);
+            mat3_scale((const f32 (*)[3])c_identity[0].m, mat_of(row), fe_ovl.main_menu_scale);
             mat3_tilt_x(row->highlight - f28, mat_of(row));
             bind_text(row, f28 < row->highlight ? menu_names.row_lit : menu_names.row_dim);
             if (k == 0) {
@@ -299,7 +296,7 @@ void fe_menu_update(void)
                 marker->xf.pos_x = marker->xf.pos_x * f24;
                 marker->xf.pos_y = marker->xf.pos_y * f24;
                 marker->xf.pos_z = marker->xf.pos_z * f24;
-                mat3_scale((const f32 (*)[3])identity, mat_of(marker), f2);
+                mat3_scale((const f32 (*)[3])c_identity[0].m, mat_of(marker), f2);
                 mat3_tilt_x(marker->highlight - f28, mat_of(marker));
                 bind_text(marker, f28 < marker->highlight ? menu_names.count_lit : menu_names.count_dim);
             }
@@ -327,7 +324,7 @@ void fe_menu_update(void)
         bar->xf.pos_x = (fe_ovl.main_menu_x0 * d) / z + -60.0f * f2;
         bar->xf.pos_y = (bar_y * d) / z;
         if (fe_ovl.main_menu_snap == 0) fe_marker_follow(&fe_menu_state.main_menu_marker_speed_a, &bar->xf.pos_y, prev_bar[1], f2);
-        mat3_scale((const f32 (*)[3])identity, mat_of(bar), menu_consts.bar_scale * f2);
+        mat3_scale((const f32 (*)[3])c_identity[0].m, mat_of(bar), menu_consts.bar_scale * f2);
         mat3_turn_z(bar->highlight, mat_of(bar));
         mat3_tilt_x(menu_consts.angle_offset, mat_of(bar));
     }
@@ -355,7 +352,7 @@ void fe_menu_update(void)
         {   /* the ROM's f26 is the bar's scale constant by now */
             f32 kk = menu_consts.bar_scale;
 
-            mat3_scale_rows((const f32 (*)[3])identity, mat_of(digits), 0.6f, kk, kk);
+            mat3_scale_rows((const f32 (*)[3])c_identity[0].m, mat_of(digits), 0.6f, kk, kk);
         }
         mat3_scale(mat_of(digits), mat_of(digits), fe_ovl.main_menu_scale);
         mat3_tilt_x(menu_rows[0].highlight + menu_consts.angle_offset, mat_of(digits));

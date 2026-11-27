@@ -123,12 +123,12 @@ void unl_recompute(void);                         /* modes/unl_recompute.c: buil
 #define KEY_SPACE (-3)
 #define NAME_MAX 12
 
-/* the ROM's 3x3 identity (the matrix every row starts from) */
-static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
+/* the ROM's identity (the matrix of c_identity, 0x8011418C: every row starts from it; the ROM copies its 36 bytes) */
+#define IDENTITY_M_BYTES (9 * sizeof(f32))
 
 typedef f32 (*Mat3)[3];
 static Mat3 mat_of(ResultsRow *row) { return (Mat3)row->mat; }
-static void matrix_identity(ResultsRow *row) { memcpy(row->mat, identity, sizeof identity); }
+static void matrix_identity(ResultsRow *row) { memcpy(row->mat, c_identity[0].m, IDENTITY_M_BYTES); }
 /* the row's transform: its matrix and the position that follows it (+12 .. +60 of the record) are one Xform, the owner the row's scene node follows */
 static Xform *row_xform(ResultsRow *row) { return (Xform *)(void *)row->mat; }
 
