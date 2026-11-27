@@ -474,7 +474,7 @@ s8 pause_pad_present;
 s8 pause_menu_flip;
 u8 blit_color_shown[4];
 seed_t seed;
-f32 arena_last_placed[6];
+f32 arena_last_placed[4];
 const s16 *debug_spawn_list_addr[12];
 s16 debug_spawn_list_len[12];
 name_entry_charset_t name_entry_charset;
@@ -1899,7 +1899,7 @@ u8 players_dialog_text[52];
 f32 track_list_camera[3];
 overlay_magic_1_t overlay_magic_1[3014];
 tlut_scratch_t tlut_scratch[1];
-u8 debug_spawn_entries[96];
+s16 debug_spawn_entries[52];
 u8 venue_static_lists[36];
 u8 venue_colour_table[104];
 u8 random_names_chars[481];
@@ -62086,8 +62086,8 @@ const NatRoot nat_roots[] = {
     { "pause_menu_flip", (void *)&pause_menu_flip, 0x80117354u, 1, 1, 1, -1, 0, 1 },
     { "blit_color_shown", (void *)blit_color_shown, 0x80117358u, 4, 1, 1, -1, 1, 1 },
     { "seed", (void *)&seed, 0x8011735Cu, 1, 8, sizeof(seed_t), 161, 0, 0 },
-    { "arena_last_placed", (void *)arena_last_placed, 0x80117360u, 6, 4, 4, -1, 8, 4 },
-    { "debug_spawn_entries", (void *)debug_spawn_entries, 0x80117378u, 96, 1, 1, -1, 1, 1 },
+    { "arena_last_placed", (void *)arena_last_placed, 0x80117360u, 4, 4, 4, -1, 8, 4 },
+    { "debug_spawn_entries", (void *)debug_spawn_entries, 0x80117370u, 52, 2, 2, -1, 2, 2 },
     { "debug_spawn_list_addr", (void *)debug_spawn_list_addr, 0x801173D8u, 12, 4, sizeof(void *), -1, 10, 4 },
     { "debug_spawn_list_len", (void *)debug_spawn_list_len, 0x80117408u, 12, 2, 2, -1, 2, 2 },
     { "name_entry_charset", (void *)&name_entry_charset, 0x80117420u, 1, 4, sizeof(name_entry_charset_t), 162, 0, 0 },

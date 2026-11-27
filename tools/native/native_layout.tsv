@@ -473,8 +473,8 @@ root	pause_pad_present		0x80117350	0	1	1	1	be	s8				1000000
 root	pause_menu_flip		0x80117354	0	1	1	1	be	s8				1000000
 root	blit_color_shown		0x80117358	0	1	4	1	be	u8				1000000
 root	seed		0x8011735C	0	8	1	8	be	struct	seed_t			
-root	arena_last_placed		0x80117360	0	4	6	4	be	f32				1000000
-root	debug_spawn_entries		0x80117378	0	1	96	1	be	u8				
+root	arena_last_placed		0x80117360	0	4	4	4	be	f32				1000000
+root	debug_spawn_entries		0x80117370	0	2	52	2	be	s16				
 root	debug_spawn_list_addr		0x801173D8	0	4	12	4	be	ptr				1
 root	debug_spawn_list_len		0x80117408	0	2	12	2	be	s16				1
 root	name_entry_charset		0x80117420	0	4	1	4	be	struct	name_entry_charset_t			

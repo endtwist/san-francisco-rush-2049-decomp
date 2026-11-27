@@ -1869,8 +1869,11 @@ array car_hit_sound 0x801115CD s8 52
 
 # (lane model-d) byte roots of the data sections: strings and byte tables that pointer words of the sections name (nat_load_data_section resolves a word
 #   into a byte root at any offset). timerlist (0x8002C3F0, the word that names __osBaseTimer) is kernel state: kernel_image writes it, the model holds no root.
-#   debug_spawn_entries: the 12 entries debug_spawn_list_addr names (8 bytes each, the 11th at +0xC of its slot)
-array debug_spawn_entries 0x80117378 u8 96
+#   debug_spawn_entries: the 12 section lists debug_spawn_list_addr names (s16 sections, 8 bytes each from 0x80117370, the 11th at +0xC of its slot;
+#   an s16 array so the decoder swaps each entry: track_point_list_advance reads them as s16). The first list
+#   (0x80117370, track 0) follows arena_last_placed's four floats (0x80117360, one per human slot): the root starts there, so the trace's growth of
+#   arena_last_placed over the list's touched bytes stops at 4 and the decoder gives list 0 its own bytes (was: arena_last_placed[4..5], attract spawn at section 0)
+array debug_spawn_entries 0x80117370 s16 52
 #   venue_static_lists: the two lists venue_static_state names (0x80118DB8, 0x80118DC4)
 array venue_static_lists 0x80118DB8 u8 36
 #   venue_colour_table: the RGBA colours venue_ptr_table names first
