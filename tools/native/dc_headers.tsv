@@ -975,6 +975,7 @@ game/frontend/fe10_ptend.c	dc-pre: dc_text_prepare();   (the screen callbacks dr
 game/frontend/fe10_ptu.c	dc-include: "dc_text.h"
 game/frontend/fe10_ptu.c	dc-pre: dc_text_prepare();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)
 game/frontend/fe10_ptpak.c	dc-include: "dc_text.h"
+game/frontend/fe10_ptpak.c	dc-keep: 803B8900-803B8903   (the "." fe_pak_draw_delete joins a note's name and extension with: the front-end overlay's .rodata string the original reads at 0x803B8900 (ovl1 0x803A6F78 lui / addiu -0x7700), the native code's string literal: a variant that changes it is another program)
 game/frontend/fe10_ptpak.c	dc-pre: dc_text_prepare_after_font_answers();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h; made again after an answered font_size_set or text_font_set)
 game/frontend/fe10_ptpg.c	dc-include: "dc_text.h"
 game/frontend/fe10_ptpg.c	dc-pre: dc_text_prepare();   (the screen callbacks draw text with text_draw, which runs for real: the font table count, the font tables, the texture banks and the glyph page textures, dc_text.h)

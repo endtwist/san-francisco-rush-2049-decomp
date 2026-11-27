@@ -1,0 +1,39 @@
+# fields 30000
+# coverage session (lane w5-nocases2): 2P BATTLE on BATTLE 1 (_battle2p_go.inc) with both players on the runner's battle autopilot (`hunt P 1`:
+# armed, steer at the other player and fire), each armed by a poke (the bytes target_pickup_collect stores: weapon +0x384, ammo +0x385 of game_car
+# 0x80152818 + 0x3B8 * player) with the homing weapon (4) and then the lob (2), 30 rounds each, and each player's health (+0x386) poked to 1 before
+# every round of weapons: the first hit kills (battle_kill_credit), and the lobs' blasts on the ground lay scorch marks until the ring of 25 recycles its
+# records (record_top_flag_set).
+@include _battle2p_go.inc
+phase battle
+wait 200
+poke 80152B9C 041E
+poke 80152F54 041E
+poke 80152B9E 0001
+poke 80152F56 0001
+hunt 0 1
+hunt 1 1
+wait 4000
+poke 80152B9C 021E
+poke 80152F54 021E
+poke 80152B9E 0001
+poke 80152F56 0001
+wait 4000
+poke 80152B9C 041E
+poke 80152F54 021E
+poke 80152B9E 0001
+poke 80152F56 0001
+wait 4000
+poke 80152B9C 021E
+poke 80152F54 041E
+poke 80152B9E 0001
+poke 80152F56 0001
+wait 4000
+poke 80152B9C 021E
+poke 80152F54 021E
+wait 4000
+poke 80152B9C 021E
+poke 80152F54 021E
+wait 4000
+hunt 0 0
+hunt 1 0
