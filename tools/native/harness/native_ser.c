@@ -614,8 +614,49 @@ static void *heap_view_at(s32 sid, u32 phys)
 /* The records of an array type in a heap block whose header the case does not hold (array_block_at reads it): the array starts at the record the pointer
  * names and runs to the next object or the arena's end, at most HEAP_ARRAY_MAX records (the bytes past the block's own records are the arena's: the
  * records over them hold the same bytes and are written back unchanged). */
+/* The places the image's typed pointers to record arrays name (members of the global blocks; the typed pointer variables of the layout through nat_ser_bounds_hook), sorted:
+ * an array whose block header the case does not hold ends before the place another pointer names a record array of another type at (the PI request list
+ * after the command buffers, the codebook nodes after it: one block each). Built from the image at each import of the roots. */
+void (*nat_ser_bounds_hook)(const u8 *img);   /* the diffcheck module adds the words of the typed pointer variables (state_native.c: dc_ptr_roots) */
+typedef struct { u32 phys; s32 sid; } ArrBound;
+static ArrBound *g_bnd;
+static u32 g_nbnd, g_bndcap;
+static int cmp_bnd(const void *a, const void *b) { u32 x = ((const ArrBound *)a)->phys, y = ((const ArrBound *)b)->phys; return x < y ? -1 : x > y; }
+void nat_ser_array_bound_add(u32 v, s32 sid)
+{
+    if (v < 0x80000000u || PHYS(v) >= RDRAM_MAX || (v & 3u) || array_stride(sid) == 0) return;
+    if (g_nbnd == g_bndcap) { g_bndcap = g_bndcap ? 2 * g_bndcap : 64; g_bnd = realloc(g_bnd, g_bndcap * sizeof *g_bnd); }
+    g_bnd[g_nbnd].phys = PHYS(v); g_bnd[g_nbnd].sid = sid; g_nbnd++;
+}
+static void array_bounds_build(const u8 *img)
+{
+    g_nbnd = 0;
+    for (unsigned ri = 0; ri < nat_nroots; ri++) {
+        const NatRoot *r = &nat_roots[ri];
+        if (r->sid < 0) continue;
+        const NatStruct *st = &nat_structs[r->sid];
+        for (u32 e = 0; e < nat_roots_count_in_ram[ri]; e++) {
+            const NatMember *m = &nat_members[st->first];
+            for (u32 i = 0; i < st->nmem; i++, m++) {
+                if (m->kind != NAT_PTR || m->target < 0 || m->fn) continue;
+                for (u32 k = 0; k < m->count; k++) nat_ser_array_bound_add(be32(img + PHYS(r->n64_base) + e * r->n64_stride + m->n64_off + k * m->es), m->target);
+            }
+        }
+    }
+    if (nat_ser_bounds_hook) nat_ser_bounds_hook(img);
+    qsort(g_bnd, g_nbnd, sizeof *g_bnd, cmp_bnd);
+}
+/* the first place past phys that a pointer names a record array of another type than sid at (RDRAM_MAX: none) */
+static u32 array_bound_after(u32 phys, s32 sid)
+{
+    u32 lo = 0, hi = g_nbnd;
+    while (lo < hi) { u32 mid = (lo + hi) / 2; if (g_bnd[mid].phys <= phys) lo = mid + 1; else hi = mid; }
+    for (; lo < g_nbnd; lo++) if (g_bnd[lo].sid != sid) return g_bnd[lo].phys;
+    return RDRAM_MAX;
+}
+
 #define HEAP_ARRAY_MAX 4096u
-static int heap_array_from(u32 phys, u32 stride, u32 *base, u32 *count)
+static int heap_array_from(u32 phys, u32 stride, s32 sid, u32 *base, u32 *count)
 {
     const NatArena *a = arena_of_n64(phys);
     u32 end, lo = 0, hi = nat_ser_nobj;
@@ -624,11 +665,37 @@ static int heap_array_from(u32 phys, u32 stride, u32 *base, u32 *count)
     end = PHYS(a->n64) + a->size;
     while (lo < hi) { u32 mid = (lo + hi) / 2; if (PHYS(nat_ser_obj[mid].n64) <= phys) lo = mid + 1; else hi = mid; }
     if (lo < nat_ser_nobj && PHYS(nat_ser_obj[lo].n64) < end) end = PHYS(nat_ser_obj[lo].n64);
+    if (array_bound_after(phys, sid) < end) end = array_bound_after(phys, sid);
     if (end <= phys || (end - phys) / stride < 1u) return 0;
     *base = phys;
     *count = (end - phys) / stride < HEAP_ARRAY_MAX ? (end - phys) / stride : HEAP_ARRAY_MAX;
     if (*count * stride > 0x40000u) *count = 0x40000u / stride;   /* at most 256 KB of records */
+    if (sid >= 0 && nat_structs[sid].heap_size >= 2u * stride && nat_structs[sid].heap_size % stride == 0 && *count > nat_structs[sid].heap_size / stride)
+        *count = nat_structs[sid].heap_size / stride;   /* no more than the block of the type holds (the model's allocation size: the voice table's 16 slots,
+                                                          * not the request nodes after it) */
     return *count >= 2u;
+}
+
+/* `count` records of an array type at n64 (`stride` N64 bytes apart) when no object stands there yet: the records of the heap block they lie in, as the
+ * allocating caller made them (nat_heap_alloc_records); the caller knows the count (heap_array_from bounds the records only by the next object: an array
+ * whose block the case holds no header of would run over the blocks after it). Else what a typed pointer word to n64 imports to. */
+void *nat_obj_records_at(s32 sid, u32 n64, u32 count, u32 stride)
+{
+    u32 phys = PHYS(n64);
+    int fresh;
+    u8 *h;
+    const NatObj *a;
+    const NatArena *ar;
+
+    if (sid < 0 || !nat_ser_snap || count < 2u || stride == 0 || n64 < 0x80000000u || (n64 & 3u) || phys + count * stride > RDRAM_MAX || obj_find(phys) != NULL ||
+        obj_find(phys + count * stride - 1u) != NULL)
+        return nat_obj_at(sid, n64);
+    h = obj_create_n(sid, 0x80000000u | phys, count, stride, &fresh);
+    a = obj_find(phys);
+    ar = arena_of_n64(phys);
+    if (fresh && a != NULL && a->host == h && ar != NULL && ar->owner != NULL && nat_heap_is_place(ar->bytes + (phys - PHYS(ar->n64))))
+        nat_heap_adopt_record((Heap *)ar->owner, phys - PHYS(ar->n64), sid, a->count, stride, h);
+    return h;
 }
 
 void *nat_ser_import_ptr_typed(u32 v, s32 target)
@@ -651,7 +718,7 @@ void *nat_ser_import_ptr_typed(u32 v, s32 target)
             u32 k = obj_elem(o, phys);
             if (k != ~0u && obj_elem_phys(o, k) == phys) return obj_elem_host(o, k);
         }
-        if (!o && stride && nat_ser_snap && (array_block_at(phys, stride, &base, &count) || heap_array_from(phys, stride, &base, &count)) && !obj_find(base) && !obj_find(base + count * stride - 1)) {
+        if (!o && stride && nat_ser_snap && (array_block_at(phys, stride, &base, &count) || heap_array_from(phys, stride, target, &base, &count)) && !obj_find(base) && !obj_find(base + count * stride - 1)) {
             int fresh;
             u8 *h = obj_create_n(target, 0x80000000u | base, count, stride, &fresh);
             const NatObj *a = obj_find(base);
@@ -804,6 +871,26 @@ static u32 fn_word(const void *p)
 
 void nat_ser_import_roots(const u8 *rdram)
 {
+    array_bounds_build(rdram);
+    /* the record arrays a typed pointer member of a global block names in a heap arena first (hw.sfd_current: the AudioBlock records of the command buffer):
+     * a pointer to a record type the array nests (hw.cmd_cursor: an AudioCmd of a block) is then the array's member, not a view of its own that the array
+     * made later deactivates */
+    for (unsigned ri = 0; ri < nat_nroots; ri++) {
+        const NatRoot *r = &nat_roots[ri];
+        if (r->sid < 0) continue;
+        const NatStruct *st = &nat_structs[r->sid];
+        for (u32 e = 0; e < nat_roots_count_in_ram[ri]; e++) {
+            u32 elem = PHYS(r->n64_base) + e * r->n64_stride;
+            const NatMember *m = &nat_members[st->first];
+            for (u32 i = 0; i < st->nmem; i++, m++) {
+                if (m->kind != NAT_PTR || m->target < 0 || m->fn || array_stride(m->target) == 0) continue;
+                for (u32 k = 0; k < m->count; k++) {
+                    u32 v = be32(rdram + elem + m->n64_off + k * m->es);
+                    if (ptr_into_heap(m, v) && !(ANY_CLAIM && claimed(elem + m->n64_off + k * m->es, 4))) (void)nat_ser_import_ptr_typed(v, m->target);
+                }
+            }
+        }
+    }
     for (unsigned ri = 0; ri < nat_nroots; ri++) {
         const NatRoot *r = &nat_roots[ri];
         u32 n = nat_roots_count_in_ram[ri];

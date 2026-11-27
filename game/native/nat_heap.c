@@ -626,7 +626,8 @@ static void *active_view_at(Heap *h, u32 pos, s32 sid)
  * from the arena, else a new one read from the arena (zero: a new zeroed record instead, what the game makes in a block it laid out) */
 static void *view_at(Heap *h, u32 pos, s32 sid, u32 bytes, int zero)
 {
-    u32 stride = nat_structs[sid].n64_size;
+    u32 stride = nat_structs[sid].heap_size && nat_structs[sid].span ? nat_structs[sid].span : nat_structs[sid].n64_size;   /* a view of a heap record type is the bytes its members reach (nat.h
+                                                                                                  * span), not its block: one record of a record array (a CodebookNode) */
     Rec *e;
     void *host;
 

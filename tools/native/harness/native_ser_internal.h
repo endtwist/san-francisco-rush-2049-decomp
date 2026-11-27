@@ -45,6 +45,10 @@ void *nat_ser_import_word(const NatMember *m, u32 v, int typed);
 void *nat_ser_import_ptr_typed(u32 v, s32 target);
 u32 nat_ser_export_word(const NatMember *m, const void *p);
 void nat_ser_import_roots(const u8 *img);
+/* the places typed pointers to record arrays name, which bound a record array the import guesses (native_ser.c array_bounds_build): the word v of a
+ * pointer to struct sid; the hook adds those of the typed pointer variables the module knows (diffcheck: dc_ptr_roots) */
+void nat_ser_array_bound_add(u32 v, s32 sid);
+extern void (*nat_ser_bounds_hook)(const u8 *img);
 extern u32 nat_ser_peek_misses;     /* nat_map_peek: pointers that had no address */
 
 /* The live view's side, called by native_ser.c through this table. NULL where no live view is linked (the game); the live view
