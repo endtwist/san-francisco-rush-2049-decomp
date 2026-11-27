@@ -11,7 +11,6 @@
  *                                                    terminator for the string loops)
  *   ...call...
  *   nat_win_close(&w);                                writes every changed byte back
- *   nat_win2_open(&w, a, la, b, lb, &pa, &pb)         two pointers; one shared window when their ranges overlap
  *
  * A byte of RDRAM is read with nat_peek_u32 and written with nat_poke_u32 (the member that holds it); a byte of the emulated stack
  * (an N64 address in the caller-frame range) goes through nat_cell, the word cell of the caller's frame.
@@ -87,49 +86,13 @@ static inline void nat_win_close(NatWin *w)
     w->p = w->orig = NULL;
 }
 
-/* two pointers a and b, each with its own length: one window over both when the ranges overlap, else two windows (w[0], w[1]) */
-typedef struct NatWin2 {
-    NatWin w[2];
-    int shared;
-} NatWin2;
-
-static inline void nat_win2_open(NatWin2 *x, u32 a, u32 la, u32 b, u32 lb, u8 **pa, u8 **pb)
-{
-    u32 lo = a < b ? a : b;
-    u32 ea = a + la, eb = b + lb;
-    u32 hi = ea > eb ? ea : eb;
-
-    x->shared = (a < eb && b < ea);
-    if (x->shared) {
-        u8 *p = nat_win_open(&x->w[0], lo, hi - lo);
-        *pa = p + (a - lo);
-        *pb = p + (b - lo);
-    } else {
-        *pa = nat_win_open(&x->w[0], a, la);
-        *pb = nat_win_open(&x->w[1], b, lb);
-    }
-}
-
-static inline void nat_win2_close(NatWin2 *x)
-{
-    nat_win_close(&x->w[0]);
-    if (!x->shared) {
-        nat_win_close(&x->w[1]);
-    }
-}
-
 /* The converted function passes a pointer to a callee that still takes an N64 address (a callee that is not converted yet): the window (or a
  * local buffer) must then map back to an address. nat_win_map registers an open window at its N64 address for the duration of the call
- * (nat_map_n64 of a pointer into it gives the address); nat_win_unmap removes it. nat_local_addr gives a local buffer a pseudo address in the
- * emulated stack range (any address there is accepted as "a stack address" by the harness) until nat_local_release. */
+ * (nat_map_n64 of a pointer into it gives the address; nat_foreign_remove of the window's bytes ends it). nat_local_addr gives a local buffer a pseudo
+ * address in the emulated stack range (any address there is accepted as "a stack address" by the harness) until nat_foreign_remove of the buffer. */
 static inline void nat_win_map(NatWin *w)
 {
     nat_foreign_add(w->base, w->len, w->p, w->len, 0, 0, "window");
-}
-
-static inline void nat_win_unmap(NatWin *w)
-{
-    nat_foreign_remove(w->p);
 }
 
 static inline u32 nat_local_addr(void *p, u32 size)
@@ -138,23 +101,6 @@ static inline u32 nat_local_addr(void *p, u32 size)
 
     nat_foreign_add(n64, size, p, size, 0, 0, "local");
     return n64;
-}
-
-/* A local array of a converted function that the original kept in its emulated frame (PP_FRAME(_fp, frame_size); the array at _fp + off) and
- * passes to a callee that still takes an N64 address. The local gets the address the original's frame slot had (the harness's stack pointer
- * at entry, so the arguments of the replayed callee calls are the recorded ones), and the callee's recorded writes into that frame land in it
- * (nat_patch_words on a foreign byte run). Thunk-side glue: it goes with the callees' direct calls at the switch. */
-static inline u32 nat_frame_local(void *p, u32 size, u32 frame_size, u32 off)
-{
-    u32 n64 = ((pp_sp - frame_size) & ~7u) + off;
-
-    nat_foreign_add(n64, size, p, size, 0, 0, "frame local");
-    return n64;
-}
-
-static inline void nat_local_release(void *p)
-{
-    nat_foreign_remove(p);
 }
 
 #endif
