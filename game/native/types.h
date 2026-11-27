@@ -4825,9 +4825,9 @@ struct track_state_block_t {
     FrameFn frame_callback_0;
 };
 
-/* heap_t: 4 bytes native, 4 bytes N64 */
+/* heap_t: 8 bytes native, 4 bytes N64 */
 struct heap_t {
-    u32 default_heap;
+    Heap *default_heap;
 };
 
 /* ai_list_t: 2 bytes native, 2 bytes N64 */
@@ -6289,7 +6289,7 @@ struct VenueRibbon {
     u8 _pad_0xC[0x4];
 };
 
-/* Heap: 64 bytes native, 36 bytes N64 */
+/* Heap: 80 bytes native, 36 bytes N64 */
 struct Heap {
     u32 magic;
     Heap *next;
@@ -6300,9 +6300,12 @@ struct Heap {
     s32 tbl_count;
     HandleSlotArray *tbl_slots;
     HeapHandleTable *tbl_next;
+    /* native only (no N64 member): the arena (nat_heap.h) */
+    u32 origin;          /* the original's address of the header: a value, the base of heap_payload_origin */
+    u8 *arena;           /* the heap's bytes [origin, end) */
 };
 
-/* Block: 48 bytes native, 32 bytes N64 */
+/* Block: 56 bytes native, 32 bytes N64 */
 struct Block {
     u32 magic;
     Block *next;
@@ -6312,6 +6315,9 @@ struct Block {
     s8 used;
     s8 tag;
     u8 lock;
+    /* native only (no N64 member): the block's place in its heap's arena (nat_heap.h) */
+    u32 pos;             /* header offset from the heap's origin */
+    Heap *heap;
 };
 
 /* EffectNode: 40 bytes native, 24 bytes N64 */

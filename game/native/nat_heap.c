@@ -48,8 +48,7 @@ u32 nat_heap_n64(const Heap *h) { return nat_obj_n64(h); }
 
 Heap *nat_heap_default(void)
 {
-    u32 a = heap.default_heap;
-    return a ? nat_heap_at(a) : NULL;
+    return heap.default_heap;
 }
 
 /* heap_find @ 0x80095F8C: the last heap on the chain whose [first block, end) holds the payload */

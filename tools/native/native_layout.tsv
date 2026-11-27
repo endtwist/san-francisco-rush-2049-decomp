@@ -3687,7 +3687,7 @@ member	track_state_block_t	variant	0x19F8	22	1	1	1	be	s8			rec H5	13
 member	track_state_block_t	wrong_way_time	0x1C14	24	4	4	4	be	f32			heap_types.spec	20
 member	track_state_block_t	nslots	0x1C26	40	2	1	2	be	s16			rec H5	13
 member	track_state_block_t	frame_callback_0	0x2A44	48	4	1	4	be	fn			rec H5	3
-member	heap_t	default_heap	0x0	0	4	1	4	be	u32			N4b.tsv	30
+member	heap_t	default_heap	0x0	0	4	1	4	be	ptr	Heap		N4b.tsv	30
 member	ai_list_t	car_index	0x0	0	2	1	2	be	s16			N1.tsv	4
 member	CarData	lasttime	0x0	0	4	1	4	be	u32				1
 member	CarData	time	0x4	4	4	1	4	be	f32			ours race/race.h:102 (REC_TIME)	5
