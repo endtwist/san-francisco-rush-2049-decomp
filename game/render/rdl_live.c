@@ -16,6 +16,7 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_scene_emit.h"
+#include "native/nat_gbi.h"
 
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
@@ -44,7 +45,7 @@ static void collect_stubs(RdlLiveFrame *o)
 }
 
 /* the N64 address of a command of the display lists the frame builds (the lists are native command arrays) */
-static uint32_t cmd_n64(const GfxCmd *c) { return c ? nat_map_n64(c) : 0; }
+static uint32_t cmd_n64(const GfxCmd *c) { return gfx_address_of(c); }
 
 int rdl_live_build(unsigned steps, RdlLiveFrame *o)
 {
@@ -52,7 +53,7 @@ int rdl_live_build(unsigned steps, RdlLiveFrame *o)
     pp_rt_init();
     o->idx = frameidx & 1;
     OSScTask *record = &taskrec[NAT_IDX(o->idx, 2)];
-    o->task = nat_map_n64(record) + TASK_OFFSET;
+    o->task = gfx_address_of(record) + TASK_OFFSET;
     pp_stub_frame_mark();   /* per-frame window only: never resets the process totals */
 
     scene_emit_views = 0;
@@ -65,7 +66,7 @@ int rdl_live_build(unsigned steps, RdlLiveFrame *o)
         if (steps & RDL_LIVE_BEGIN)
             pp_gfx_frame_begin();
         o->dl = record->commands + DL_OFFSET;
-        o->dl2 = gfx2p ? nat_map_n64(&dl_buffers[(u32)NAT_IDX(ui_dl_index, 2) * GFX2_CMDS]) : 0;
+        o->dl2 = gfx2p ? gfx_address_of(&dl_buffers[(u32)NAT_IDX(ui_dl_index, 2) * GFX2_CMDS]) : 0;
         o->dl2_buf_end = o->dl2 ? o->dl2 + GFX2_CMDS * 8u : 0;
         if (steps & RDL_LIVE_DRAW) {
             pp_view_records_update();

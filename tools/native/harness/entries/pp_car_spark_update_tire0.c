@@ -5,6 +5,7 @@
  */
 #include "native/nat.h"
 #include "render/car_native.h"
+#include "../tools/native/harness/entries/car_address.h"   /* from the game include root: the entry is pasted into a generated unit */
 
 void pp_car_spark_update_tire0(CarSlot *slot, s16 enable);
 

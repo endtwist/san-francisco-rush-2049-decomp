@@ -5,7 +5,7 @@
  * model_tabs[id >> 10].ptr[id & 1023] and emits the display list of one of its levels (NlModel.level[k].dl). The renderer names
  * the objects it draws by those display lists, so the frame recording makes the map "stream -> (model record, level)" here, from the
  * typed state on the game thread, and hands it to the interpreter (RdlParams.objmap). A node table ends at the first all-zero node.
- * The addresses in an entry are the address words the display lists carry (nat_map_n64 of the native objects).
+ * The addresses in an entry are the address words the display lists carry (gfx_address_of the native objects, nat_gbi.h).
  *
  * ROM: none (C helper)
  */
@@ -13,6 +13,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/loaders/nl_objs.h"
+#include "native/nat_gbi.h"
 
 #define MODEL_LEVELS 4          /* levels of one model record (NlModel.level) */
 #define MAX_LEVELS 8            /* a model with more levels than this is not drawn */
@@ -62,7 +63,7 @@ uint32_t rdl_live_track_objmap(RdlObjMapEntry *out, uint32_t cap)
 
             if (model->level[level].dl == NULL)
                 continue;
-            stream = nat_map_n64(model->level[level].dl);
+            stream = gfx_address_of(model->level[level].dl);
             for (k = 0; k < count; k++) {
                 if (out[k].stream == stream) {
                     duplicate = 1;
@@ -74,7 +75,7 @@ uint32_t rdl_live_track_objmap(RdlObjMapEntry *out, uint32_t cap)
             if (count >= cap)
                 return count;
             out[count].stream = stream;
-            out[count].record = nat_map_n64(model);
+            out[count].record = gfx_address_of(model);
             out[count].lod = level;
             out[count].source = RDL_OBJSRC_DRIVER;
             count++;

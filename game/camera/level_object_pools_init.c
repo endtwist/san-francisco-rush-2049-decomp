@@ -16,6 +16,7 @@
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
 #include "native/nat_heap.h"
+#include "native/nat_table.h"
 
 void camera_list_clear(void);
 u32 pp_heap_alloc(Heap *heap, u32 size);
@@ -48,7 +49,6 @@ static void node_pool_init(ObjPool *p, ObjNode *mem, s32 count, s32 size)
 {
     s32 i;
     ObjNode *node[SMALL_POOL_NODES];
-    u32 base;
 
     p->mem = mem;
     p->count = count;
@@ -58,10 +58,9 @@ static void node_pool_init(ObjPool *p, ObjNode *mem, s32 count, s32 size)
     p->free = mem;
     if (mem == NULL)
         return;
-    base = nat_map_n64(mem);
     node[0] = mem;
     for (i = 1; i < count; i++)
-        node[NAT_IDX(i, SMALL_POOL_NODES)] = (ObjNode *)nat_obj_new(NAT_SID_ObjNode, base + (u32)i * 8u);
+        node[NAT_IDX(i, SMALL_POOL_NODES)] = NAT_TABLE_NEW(ObjNode, mem, i, 8u);
     for (i = 0; i < count - 1; i++)
         node[NAT_IDX(i, SMALL_POOL_NODES)]->link = node[NAT_IDX(i + 1, SMALL_POOL_NODES)];
     node[count - 1]->link = NULL;

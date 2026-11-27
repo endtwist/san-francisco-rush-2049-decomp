@@ -12,6 +12,7 @@ audit hit inside such a function in the class `allowlisted` instead of the file'
 import os, re
 
 DECL = re.compile(r'^(?:static\s+|extern\s+|inline\s+|const\s+|unsigned\s+|signed\s+|struct\s+)*[A-Za-z_]\w*[\s\*]+\**\s*([A-Za-z_]\w*)\s*\(')
+DATA = re.compile(r'^(?:static\s+|extern\s+|const\s+|struct\s+)*[A-Za-z_]\w*[\s\*]+(?:const\s+)?\**\s*([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*=')   # a file-scope object with an initializer (a registry entry, a table)
 DEFINE = re.compile(r'^\s*#\s*define\s+([A-Za-z_]\w*)')
 
 
@@ -70,7 +71,7 @@ def scope_of(path):
                 macro = m.group(1)
             continue
         if depth == 0:
-            d = DECL.match(code)
+            d = DECL.match(code) or DATA.match(code)
             if d:
                 pending = d.group(1)
             name = pending if pending else ''

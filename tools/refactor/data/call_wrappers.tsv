@@ -465,7 +465,7 @@
 0x8008C720	rom_atanf	f	f	atanf	f32	1	atanf	3	0
 0x8008C768	rom_atan2f	f	ff	atan2f	f32	2	atan2f	7	0
 0x8008D0C0	poly_record_free	v	i	poly_record_free	void	1	poly_record_free	7	0
-0x8008D6B0	mat3_copy	v	ii	mat3_copy	void	2	mat3_copy	69	0
+0x8008D6B0	rom_mat3_copy	v	ii	mat3_copy	void	2	mat3_copy	69	0
 0x8008D6FC	scene_node_pose_set	v	iii	scene_node_pose_set	void	3	scene_node_pose_set	12	0
 0x8008D764	euler_to_matrix	v	ii	euler_to_matrix	void	2	euler_to_matrix	1	0
 0x8008D870	scene_node_tex_set	v	iii	scene_node_tex_set	void	3	scene_node_tex_set	64	0
@@ -785,8 +785,8 @@
 0x800B9194	effect_entity_pool_init	v		effect_entity_pool_init	void	0	effect_entity_pool_init	1	0
 0x800B9284	track_point_list_advance	v		track_point_list_advance	void	0	track_point_list_advance	1	0
 0x800B9338	path_point_next	i	ii	path_point_next	s32	2	path_point_next	8	0
-0x800B9740	track_bounds_compute	i		track_bounds_compute	s32	0	track_bounds_compute	2	0
-0x800B9D68	road_graph_link_build	i		road_graph_link_build	s32	0	road_graph_link_build	2	0
+0x800B9740	rom_track_bounds_compute	i		track_bounds_compute	s32	0	track_bounds_compute	2	0
+0x800B9D68	rom_road_graph_link_build	i		road_graph_link_build	s32	0	road_graph_link_build	2	0
 0x800B9F60	rom_race_road_next	v	iiii	race_road_next	void	4	race_road_next	1	0
 0x800BA00C	rom_race_road_length	f	ii	race_road_length	f32	2	race_road_length	1	0
 0x800BA2B8	gate_route_cross_find	i	ii	gate_route_cross_find	u32	2	gate_route_cross_find	2	0

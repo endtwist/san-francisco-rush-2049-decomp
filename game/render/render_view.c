@@ -12,7 +12,7 @@
  * The camera is the view_projections record of the view, the eye a View record, the display list is written through the cursor gfxp into the frame
  * block (gfx_frame.block is its head: the viewport, vertex, projection, look-at and identity matrices of the view), the poly records are
  * poly_records / poly_vertices_k (poly_native.h), the vertices of the poly list go into the vertex buffer vtx_buffer through vtx_cursor, and a
- * command's address word is the N64 address of the object it names (nat_map_n64). A poly record's texture is a record of the texture table of its
+ * command's address word is the N64 address of the object it names (gfx_emit_ptr, nat_gbi.h). A poly record's texture is a record of the texture table of its
  * list.
  *
  * ROM: 0x8009F058 (5228 bytes)

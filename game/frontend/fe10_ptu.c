@@ -132,13 +132,13 @@ void pp_results_kills_table_draw(void)
 
                 text = number;
                 pp_text_color_set(1);
-                pp_text_sprintf(number, rom_text(0x8012039Cu), args);
+                pp_text_sprintf(number, fmt_kills_count, args);
             } else {
                 RdlArg args[] = { RDL_I(NAT_AT(score_grid, 4 * c + r - 6)), RDL_END };
 
                 text = number;
                 pp_text_color_set(c + 1 == r ? 4 : 1);
-                pp_text_sprintf(number, rom_text(0x801203A0u), args);
+                pp_text_sprintf(number, fmt_kills_score, args);
             }
             pp_text_draw((s16)(c * 60 - cols * 60 / 2 + 0xBE), (s16)(y + 8), text);
         }
@@ -259,11 +259,11 @@ void pp_unlocks_msg_draw(void)
             text_centred(cx, y, NAT_AT(car_name_strings, i));
             y += line_h();
         }
-        y = unlocks_draw(NAT_AT(unlock_circuits, p).circuit, NAT_AT(old_unlock_circuits, p).circuit, 4, rom_text(0x8012062Cu), 0x58, 0, cx, y, line);
-        y = unlocks_draw(NAT_AT(unlock_trans, p).trans, NAT_AT(old_unlock_trans, p).trans, 8, rom_text(0x80120634u), 8, 4, cx, y, line);
-        y = unlocks_draw(NAT_AT(unlock_engines, p).engine, NAT_AT(old_unlock_engines, p).engine, 9, rom_text(0x8012063Cu), 0xC, 0xC, cx, y, line);
-        y = unlocks_draw(NAT_AT(unlock_tires, p).tire, NAT_AT(old_unlock_tires, p).tire, 5, rom_text(0x80120644u), 0xE, 0x10, cx, y, line);
-        y = unlocks_draw(NAT_AT(unlock_frames, p).frame, NAT_AT(old_unlock_frames, p).frame, 6, rom_text(0x8012064Cu), 0x10, 0x14, cx, y, line);
+        y = unlocks_draw(NAT_AT(unlock_circuits, p).circuit, NAT_AT(old_unlock_circuits, p).circuit, 4, fmt_unlock_circuits, 0x58, 0, cx, y, line);
+        y = unlocks_draw(NAT_AT(unlock_trans, p).trans, NAT_AT(old_unlock_trans, p).trans, 8, fmt_unlock_trans, 8, 4, cx, y, line);
+        y = unlocks_draw(NAT_AT(unlock_engines, p).engine, NAT_AT(old_unlock_engines, p).engine, 9, fmt_unlock_engines, 0xC, 0xC, cx, y, line);
+        y = unlocks_draw(NAT_AT(unlock_tires, p).tire, NAT_AT(old_unlock_tires, p).tire, 5, fmt_unlock_tires, 0xE, 0x10, cx, y, line);
+        y = unlocks_draw(NAT_AT(unlock_frames, p).frame, NAT_AT(old_unlock_frames, p).frame, 6, fmt_unlock_frames, 0x10, 0x14, cx, y, line);
     }
 }
 
@@ -335,7 +335,7 @@ void pp_ghost_save_draw(void)
     text_centred(0xA0, y, text);
     y += line_h();
     font_locked(2);
-    ghost_time(time_text, rom_text(0x80120654u), saved->score);
+    ghost_time(time_text, fmt_ghost_saved_time, saved->score);
     text_centred(0xA0, y, time_text);
     if (ghost_save.notice_name_open == 1) {
         RdlArg args[] = { RDL_S(port_entry(ghost.save_port)->name), RDL_END };
@@ -382,7 +382,7 @@ void pp_ghost_save_draw(void)
                     const PakEntry *entry = port_entry(ghost.save_port);
 
                     text = entry->name;
-                    ghost_time(time_text, rom_text(0x80120664u), entry->score);
+                    ghost_time(time_text, fmt_ghost_entry_time, entry->score);
                     state = NAT_AT(ghost_port_status, ghost.save_port);
                     break;
                 }

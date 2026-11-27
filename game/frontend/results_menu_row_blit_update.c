@@ -11,6 +11,9 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
+
+/* the blit name "CONTROLS_SM": a string of the blit-name text block (board_texture_name_text), 0x714 bytes into it */
+#define CONTROLS_SM_NAME (&board_texture_name_text[0x714])
 void pp_UpdateBlit(Blit *spr);
 void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);
 void stat_race_update(Blit *blt, s32 index, s32 hSize, s32 vSize);
@@ -91,7 +94,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
         return 1;
     if (shown != 0) {
         if (nplayers >= 2)
-            pp_RenameBlit(blit, (const u8 *)nat_map_host(0x80120234u), 0);       /* the blit name "CONTROLS_SM" of the second-player label, a string of the loaded data */
+            pp_RenameBlit(blit, CONTROLS_SM_NAME, 0);       /* the blit name "CONTROLS_SM" of the second-player label */
         if (NAT_AT(player_board_built, player) != 0) {
             const ResultsRow *rec = result_row(player, row);
 

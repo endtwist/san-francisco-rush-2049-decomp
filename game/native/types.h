@@ -9796,9 +9796,21 @@ extern f32 force_scale_by_difficulty[19];
 extern u8 stunt_drone_name[8];
 extern u8 fmt_stunt_score[4];
 extern u8 fmt_stunt_best[4];
+extern u8 fmt_lap_table_finish[16];
+extern u8 fmt_lap_table_best[16];
+extern u8 fmt_lap_table_lap[16];
+extern u8 fmt_kills_count[4];
+extern u8 fmt_kills_score[4];
 extern u8 results_title_text[12];
 extern u8 fmt_time_race[16];
 extern u8 fmt_time_best[16];
+extern u8 fmt_unlock_circuits[8];
+extern u8 fmt_unlock_trans[8];
+extern u8 fmt_unlock_engines[8];
+extern u8 fmt_unlock_tires[8];
+extern u8 fmt_unlock_frames[8];
+extern u8 fmt_ghost_saved_time[16];
+extern u8 fmt_ghost_entry_time[16];
 extern u8 fmt_place[4];
 extern u8 bad_word_text[164];
 extern u8 hud_text[204];
@@ -11090,6 +11102,6 @@ extern overlay_magic_1_t overlay_magic_1[3014];
 extern tlut_scratch_t tlut_scratch[1];
 
 /* The touched bytes no member covers (untyped runs, tools/native/native_raw.tsv): one store, the runs are slices of it. */
-extern u8 nat_raw_store[2705388];
+extern u8 nat_raw_store[2705320];
 
 #endif

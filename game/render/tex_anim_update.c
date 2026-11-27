@@ -23,6 +23,8 @@
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
+#include "native/nat_table.h"
+#include "native/nat_gbi.h"
 
 void tex_dl_scroll_at(u32 commands, s32 x, s32 y, s32 right, s32 bottom);   /* render/tex_dl_scroll.c */
 void tex_dl_set_image_at(u32 addr, u32 value);                                /* render/tex_dl_set_image.c */
@@ -47,7 +49,7 @@ static inline TexSequence *tex_sequence(u32 first, s32 k)
 /* item i of a sequence */
 static inline TexItem *tex_sequence_item(const TexSequence *seq, s32 i)
 {
-    return (TexItem *)nat_obj_at(NAT_SID_TexItem, nat_map_n64(seq->items) + (u32)i * TEX_ITEM_N64);
+    return NAT_TABLE_RECORD(TexItem, seq->items, i, TEX_ITEM_N64);
 }
 
 #define FLIPBOOK_IMAGE 134217728u    /* texture flags bit 27: the sequence's frames replace the texture's image pointer */
@@ -211,9 +213,9 @@ void tex_anim_update(void)
                     texture = (NlTexture *)nat_map_host(tex_sequence_item(oa, oa->maximum)->resource);
                     frame = tex_sequence_item(oa, oa->current)->output;
                     if (texture->flags & FLIPBOOK_IMAGE)
-                        texture->image = (u8 *)nat_map_host(frame);
+                        texture->image = (u8 *)gfx_object_at(frame);
                     else
-                        tex_dl_set_image_at(nat_map_n64(texture->image), frame);
+                        tex_dl_set_image_at(gfx_address_of(texture->image), frame);
                 }
             }
             k++;

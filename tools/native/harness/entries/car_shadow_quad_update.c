@@ -5,6 +5,7 @@
  */
 #include "native/nat.h"
 #include "render/car_native.h"
+#include "../tools/native/harness/entries/car_address.h"   /* from the game include root: the entry is pasted into a generated unit */
 
 void car_shadow_quad_update(CarSlot *v, s16 op);
 

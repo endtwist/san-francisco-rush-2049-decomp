@@ -11,6 +11,7 @@
  * pulse rings); the bombs of a car are bomb_slots[owner]; the scene nodes are models[]. The effect node's `link` word is the object.
  */
 #include "battle.h"
+#include "native/nat_table.h"
 
 /* the scene node `h` of the models table */
 #define NODE(h) (NAT_AT(models, (h)))
@@ -35,7 +36,7 @@ void battle_bomb(EffectNode *entity, s32 event)
     if (walk_disable != 0)
         return;
     s3 = level_object_of(entity->link);   /* the effect node links the pool record: the root element, not the AnimObj or Target view of the same bytes */
-    s4 = (BombState *)nat_obj_at(NAT_SID_BombState, nat_map_n64(s3->ctrl));   /* the control word of a bomb object is its state record */
+    s4 = NAT_RECORD_AT(BombState, s3->ctrl);   /* the control word of a bomb object is its state record */
     if (!(s3->flags & 1)) {
         s32 owner = s3->owner;
         BombSlots *tab = &NAT_AT(bomb_slots, owner);

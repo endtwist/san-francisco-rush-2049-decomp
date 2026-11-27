@@ -5,6 +5,7 @@
  */
 #include "native/nat.h"
 #include "render/car_native.h"
+#include "../tools/native/harness/entries/car_address.h"   /* from the game include root: the entry is pasted into a generated unit */
 
 void pp_car_draw_cb(CarSlot *ent, s16 alive);
 

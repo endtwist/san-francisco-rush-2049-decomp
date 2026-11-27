@@ -14,11 +14,12 @@
 #include "native/types.h"
 #include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
+#include "native/nat_gbi.h"
 
 void tex_tlut_load(GfxCmd **gfxp, const NlPalette *palette)
 {
     GfxCmd *gfx = *gfxp;
-    u32 table = nat_map_n64(palette->colors);
+    u32 table = gfx_address_of(palette->colors);
 
     if ((u32)palette_cache.last_palette_table != table || dl_patch != NULL) {
         palette_cache.last_palette_table = (s32)table;

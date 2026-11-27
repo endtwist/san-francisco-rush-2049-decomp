@@ -10,6 +10,7 @@
  * ROM: 0x80087A08 (10048 bytes)
  */
 #include "native/nat_gfx2d.h"
+#include "native/nat_gbi.h"
 void pp_ui_draw_flags_set(u32 mask);
 void pp_ui_draw_mode_set(s32 mode);
 s32 pp_tex_dim_log2(s32 arg0);
@@ -19,7 +20,7 @@ void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 h
 void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 pal, s32 tile)
 {
     s32 mode = ui.draw_mode;               /* a type that sets no mode keeps the current one */
-    u32 img = nat_map_n64(image);          /* the image's address as the RDP commands carry it: it is offset to the row ult and stored, never read */
+    u32 img = gfx_address_of(image);          /* the image's address as the RDP commands carry it: it is offset to the row ult and stored, never read */
     u16 masks;
     u16 maskt;
 

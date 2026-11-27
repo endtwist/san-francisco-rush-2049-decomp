@@ -19,6 +19,7 @@
 #include <string.h>
 #include "native/types.h"
 #include "native/nat_track_u5.h"
+#include "native/nat_table.h"
 
 
 
@@ -47,10 +48,11 @@ u32 world_raycast(const QNode *grid, s32 grid_count, const CollPoly *polys, s32 
 #define RAY_LIST_MAX 256        /* a polygon list has at most 255 entries */
 #define RAY_LIST_SLACK 32       /* the decode of an inconsistent run may write this far outside the list */
 
-/* the polygon segment test on the loaded road: the vertices the polygon names and the 128 bytes of its index stream are gathered as typed views */
+/* the polygon segment test on the loaded road: the vertices the polygon names (records of the vertex table) and the 128 bytes of its index stream are
+ * gathered as typed views */
 static s16 ray_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollPoly *poly, s16 *out_idx, f32 *vc_out, f32 *mat, f32 rad2)
 {
-    u32 vidx_base = g_vidx, verts_base = nat_map_n64(g_verts);
+    u32 vidx_base = g_vidx;
     u32 n = (u32)(poly->cnt & 15);
     u32 i, hi = 0;
     u8 *stream = (u8 *)calloc((size_t)(u16)poly->off + 128u, 1);
@@ -66,12 +68,12 @@ static s16 ray_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const C
             hi = (u16)tmp[i];
     verts = (VertV *)calloc((size_t)hi + 1u, sizeof *verts);
     for (i = 0; i < n && i < RAY_IDX_MAX; i++) {
-        u32 at = verts_base + (u32)(u16)tmp[i] * 8u;
+        const CollVert *v = NAT_TABLE_RECORD(CollVert, g_verts, (u16)tmp[i], 8u);
 
-        verts[(u16)tmp[i]].x = nt_get_s16(at + 0);
-        verts[(u16)tmp[i]].y = nt_get_s16(at + 2);
-        verts[(u16)tmp[i]].z = nt_get_s16(at + 4);
-        verts[(u16)tmp[i]].w = nt_get_u16(at + 6);
+        verts[(u16)tmp[i]].x = v->pos[0];
+        verts[(u16)tmp[i]].y = v->pos[1];
+        verts[(u16)tmp[i]].z = v->pos[2];
+        verts[(u16)tmp[i]].w = v->frac;
     }
     result = pp_trk_poly_segment_test(p1, p2, out, poly, out_idx, 0, vc_out, mat, rad2, verts, stream);
     free(stream);

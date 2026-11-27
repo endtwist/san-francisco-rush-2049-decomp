@@ -47,17 +47,17 @@ void frame_task_submit(void)
     u32 display;
     u32 block;
 
-    gfx_stunt_map_misc.gfxp_at_submit = nat_map_n64(gfxp);
-    gfx_stunt_map_misc.gfx2p_at_submit = nat_map_n64(gfx2p);
+    gfx_stunt_map_misc.gfxp_at_submit = gfx_address_of(gfxp);
+    gfx_stunt_map_misc.gfx2p_at_submit = gfx_address_of(gfx2p);
     record = &taskrec[nat_idx(frameidx, 2)];
     pp_text_cmd_queue_replay(1);
-    display = nat_map_n64(pp_ui_dl_end());
+    display = gfx_address_of(pp_ui_dl_end());
     gfx_emit(&gfxp, 3724541952u, display);
     gfx_emit(&gfxp, 3909091328u, 0);
     gfx_emit(&gfxp, 3741319168u, 0);
-    block = nat_map_n64(gfx_frame.block) + DL_BLOCK_OFFSET;
+    block = gfx_address_of(gfx_frame.block) + DL_BLOCK_OFFSET;
     record->data_ptr = block;
-    record->data_size = (u32)((s32)(nat_map_n64(gfxp) - block) / 8) * 8u;
+    record->data_size = (u32)((s32)(gfx_address_of(gfxp) - block) / 8) * 8u;
     record->task_type = 1;
     record->ucode_boot = UCODE_BOOT;
     record->ucode_boot_size = (u32)((s32)(UCODE_BOOT_END - UCODE_BOOT) / 1);

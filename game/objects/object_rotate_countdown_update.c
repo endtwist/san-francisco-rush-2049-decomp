@@ -12,6 +12,7 @@
  */
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_table.h"
 void pp_rotateuv(const f32 *angles, f32 *mat);
 void effect_node_free(EffectNode *node, s32 unlink);
 
@@ -29,7 +30,7 @@ void pp_object_rotate_countdown_update(EffectNode *node, s16 mode)
         count = model->state;
         if (count != 0) {
             model->state = (s16)(count - 1);
-            pp_rotateuv((const f32 *)nat_obj_at(NAT_SID_AngleVec, nat_map_n64(model->data)), model->uv);
+            pp_rotateuv((const f32 *)NAT_RECORD_AT(AngleVec, model->data), model->uv);
             count = model->state;
         }
         if (count == 0)

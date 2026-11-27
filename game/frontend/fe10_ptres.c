@@ -280,19 +280,19 @@ static void lap_table(void)
                         ok = total_laps == NAT_AT(lap_index, car);
                         if (ok) {
                             t = NAT_AT(game_car, car).fintime;
-                            fmt = rom_text(0x80120360u);
+                            fmt = fmt_lap_table_finish;
                         }
                     } else if (row == 2) {
                         ok = NAT_AT(lap_index, car) != 0;
                         if (ok) {
                             t = NAT_AT(best_lap, col - 1);
-                            fmt = rom_text(0x80120370u);
+                            fmt = fmt_lap_table_best;
                         }
                     } else {
                         ok = row - 3 < NAT_AT(lap_index, car);
                         if (ok) {
                             t = NAT_AT(NAT_AT(lap_times, col - 1).t, row - 3);
-                            fmt = rom_text(0x80120380u);
+                            fmt = fmt_lap_table_lap;
                         }
                     }
                     if (ok) {

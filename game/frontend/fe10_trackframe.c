@@ -22,6 +22,7 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
+#include "native/nat_gbi.h"
 
 /* the gfx-task busy-wait: the host hands hardware time on through the race-load hook (as fe10_track.c gfx_wait) */
 extern void (*race_load_spin_hook)(void);
@@ -104,12 +105,15 @@ static s32 row_ok(s32 k)
     return ok;
 }
 
+static Blit *new_blit_named(const u8 *name, s32 x, s32 y)
+{
+    return pp_NewBlit(name, x, y);
+}
+
+/* a blit named by a word of the venue owner table (track_venue_blit_owner: the address words of the names) */
 static Blit *new_blit(u32 owner, s32 x, s32 y)
 {
-    Blit *b;
-
-    b = pp_NewBlit((const u8 *)nat_map_host(owner), x, y);
-    return b;
+    return new_blit_named((const u8 *)nat_map_host(owner), x, y);
 }
 
 static void update_blit(Blit *b)
@@ -232,11 +236,11 @@ static void venue_dl_write(GfxCmd *dl)
     cmd_set(dl, &n, 0xE200001Cu, 0xC8112230u);      /* G_SETOTHERMODE_L */
     cmd_set(dl, &n, 0xFCFFFFFFu, 0xFFFE7C38u);      /* G_SETCOMBINE */
     for (row = 0; row < rows;) {
-        u32 vtx = nat_map_n64(track_vertex_block) + ((u32)(4 * row) << 4);
+        u32 vtx = gfx_address_of(track_vertex_block) + ((u32)(4 * row) << 4);
 
         if (row + 1 == rows) {
             cmd_set(dl, &n, 0x01004008u, vtx);      /* G_VTX */
-            cmd_set(dl, &n, 0x01004010u, nat_map_n64(track_vertex_block));
+            cmd_set(dl, &n, 0x01004010u, gfx_address_of(track_vertex_block));
         } else {
             cmd_set(dl, &n, 0x01008010u, vtx);
         }
@@ -271,7 +275,7 @@ void fe_track_venue_load(void)
         slot = sound->render_slot;
         NAT_AT(ui_sprites, slot).flags = (u8)(NAT_AT(ui_sprites, slot).flags | 1);
         if (row_ok(0xE) == 1) {
-            sound = new_blit(nat_map_n64(track_screen_names), 0xB0, 0x20);
+            sound = new_blit_named(track_screen_names, 0xB0, 0x20);
             fe_ovl.track_select_venue_sound_2 = sound;
             sound->state = 0x7E00;
             update_blit(sound);

@@ -14,6 +14,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/nat_table.h"
 #include <string.h>
 
 void effect_node_free(EffectNode *node, s32 unlink);
@@ -29,7 +30,7 @@ void effect_node_texture_anim_step(EffectNode *obj, s16 mode)
     if (mode != 0) {
         if (walk_disable != 0)
             return;
-        m = (TexAnimModel *)nat_obj_at(NAT_SID_TexAnimModel, nat_map_n64(obj->link));
+        m = NAT_RECORD_AT(TexAnimModel, obj->link);
         obj->value -= tick_dt;
         if (obj->value > 0.0f)
             return;

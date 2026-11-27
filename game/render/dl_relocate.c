@@ -15,6 +15,7 @@
 #include "native/types.h"
 #include "dl_bytes.h"
 #include "native/nat.h"
+#include "native/nat_gbi.h"
 
 void dl_vtx_records_mark_at(u32 vtx, s32 flag);
 
@@ -54,7 +55,7 @@ void dl_relocate(u8 *dl, s32 base, s32 seg, s32 flag, u32 mask)
                         dl_vtx_records_mark_at(target, flag);
                     }
                 } else if (op == 4) {
-                    cmd = (u8 *)nat_map_host(saved);
+                    cmd = (u8 *)gfx_object_at(saved);
                     if (cmd == NULL)
                         return;
                 }

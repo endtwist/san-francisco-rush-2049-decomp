@@ -4,29 +4,31 @@
  *
  * A venue object is a Target made at its address; the placement scenes are AnimScene records behind venue_scene_records, the model nodes ModelNode
  * records behind scene_boxes, the per-category state records heap pool memory whose element type the model does not name (only its size,
- * venue_stride[category]). None of these arrays is a native array of records yet (the loaders hand out loader memory with fixed strides), so the
- * element at index i is reached through its address (nat_obj_at), as movcoll_native.h does for the body table.
+ * venue_stride[category]). The loaders and the heap hand these out at fixed strides: the element at index i is the record of the table at that index
+ * (nat_table.h), as movcoll_native.h reaches the body table.
  */
 #ifndef VENUE_NATIVE_H
 #define VENUE_NATIVE_H
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
+#include "native/nat_table.h"
 
 #define VENUE_CATEGORIES 8
 #define SCENE_N64_SIZE 36u
 #define MODEL_NODE_N64_SIZE 104u
 
-/* The level object at an address (NULL for 0) / the one a pool word points at. */
-static inline Target *venue_object_at(u32 n64)
+/* The level object at the place a pointer of the state names (a pool record of level_objects: the object is the Target that starts there); NULL for
+ * NULL. */
+static inline Target *venue_object_of(const void *p)
 {
-    return n64 != 0 ? (Target *)nat_obj_at(NAT_SID_Target, n64) : NULL;
+    return p != NULL ? NAT_RECORD_AT(Target, p) : NULL;
 }
 
 /* The placement scene `index` of the venue: element of the array behind venue_scene_records. */
 static inline AnimScene *venue_scene(s32 index)
 {
-    return (AnimScene *)nat_obj_at(NAT_SID_AnimScene, nat_map_n64(venue_scene_records) + (u32)index * SCENE_N64_SIZE);
+    return NAT_TABLE_RECORD(AnimScene, venue_scene_records, index, SCENE_N64_SIZE);
 }
 
 /* The model node `index` of the venue: element of the array scene_boxes holds the address of. */
@@ -48,14 +50,14 @@ void placement_objects_import(s32 count);
 /* The first object of the level's object list (the head of the used list of the level pool). */
 static inline Target *venue_first_object(void)
 {
-    return venue_object_at(nat_map_n64(level_obj_pool.active));
+    return venue_object_of(level_obj_pool.active);
 }
 
-/* The object after `node` in the level's object list. The link points at an element of the pool memory (a LevelObject of level_objects), so the next
- * object is made at its address instead of read through the typed pointer. */
+/* The object after `node` in the level's object list. The link points at an element of the pool memory (a LevelObject of level_objects): the next
+ * object is the Target that starts there, not the record the typed pointer names. */
 static inline Target *venue_next_object(const Target *node)
 {
-    return venue_object_at(nat_map_n64(node->link));
+    return venue_object_of(node->link);
 }
 
 /* The category state records. The pools (venue_pool_base / venue_pool_next, heap memory the venue load allocates) and the static tables
@@ -78,10 +80,6 @@ static inline s32 venue_record_sid(s32 category)
     }
 }
 
-/* The record of struct `sid` at original address `n64` (the same native object for every call) / the view of the bytes at `n64` (no record). */
-static inline void *venue_object(s32 sid, u32 n64) { return nat_obj_at(sid, n64); }
-static inline void *venue_view(u32 n64) { return nat_map_host(n64); }
-
 /* physics/venue_records.c: the records of each category table as an array of typed records, a record's index its position there.
  *   venue_record(category, pooled, index)  record `index` of the category's pool (pooled 1: venue_pool_base) or static table (0: venue_static_state)
  *   venue_record_n64(record)               the record's original address: its table's base plus its index times venue_stride
@@ -98,7 +96,7 @@ AngleVec *venue_motion(const void *record, s32 part);
 #define VENUE_SLOT_N64_SIZE 136u
 static inline VenueSlot *venue_pickup_slot(s32 index)
 {
-    return (VenueSlot *)venue_object(NAT_SID_VenueSlot, venue_record_n64(venue_pool_base.p[5]) + (u32)index * VENUE_SLOT_N64_SIZE);
+    return NAT_TABLE_RECORD(VenueSlot, venue_pool_base.p[5], index, VENUE_SLOT_N64_SIZE);
 }
 
 #endif
