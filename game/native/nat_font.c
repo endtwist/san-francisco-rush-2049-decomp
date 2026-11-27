@@ -171,12 +171,28 @@ void nat_font_header_store(const NlFontMetrics *m)
     }
 }
 
+/* A pointer that is no metrics object (a state read back from the image: the word is the font block's address) names the font block's place: the arena
+ * byte, or a record over the block's first bytes. The metrics are the block's, made from the arena bytes, and text.bank names them from here on (the
+ * original's word is the same address); text.glyphs too when it names the block's glyph records. */
 NlFontMetrics *nat_font_current(void)
 {
+    const void *block;
+    NlFontMetrics *bank;
+
     if (text.bank == NULL) {
         return NULL;
     }
-    return font_entry(text.bank) != NULL ? text.bank : nat_font_bank(text.bank);
+    if (font_entry(text.bank) != NULL) {
+        return text.bank;
+    }
+    block = nat_heap_is_place(text.bank) ? nat_heap_arena_place(text.bank) : (const void *)text.bank;
+    bank = nat_font_bank(block);
+    if (text.glyphs != NULL && !nat_is_token(text.glyphs) && nat_heap_is_place(text.glyphs) && nat_heap_is_place(block) &&
+        heap_payload_origin(text.glyphs) == heap_payload_origin(block) + NL_FONTHDR_SIZE) {
+        text.glyphs = bank->glyph;
+    }
+    text.bank = bank;
+    return bank;
 }
 
 /* the kerning rows follow the glyph records in the block; each glyph record's `image` word names its row there: the value the original stores (the row's
