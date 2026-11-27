@@ -18,7 +18,7 @@ void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 void viewport_scale(f32 x, f32 y);   /* game/camera/viewport_scale.c */
 void bv_mode_build(void);            /* boot_vi.c */
 
-#define VI_MODE_COUNT 20            /* entries of vi_mode_table */
+#define VI_MODE_COUNT 56            /* entries of vi_mode_table: libultra's 14 NTSC, 14 PAL, 14 MPAL and 14 FPAL modes */
 #define VIEWPORT_TV_COUNT 49        /* rows of gViewportOffsetXExtra */
 #define VIEWPORT_EDGE_MASK 0x3FF    /* a start / end word holds two 10-bit screen coordinates */
 

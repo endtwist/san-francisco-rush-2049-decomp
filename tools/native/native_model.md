@@ -16,7 +16,7 @@
 - state-map leaves (static access analysis) whose bytes no root kept and no session touched: 231, given placeholder members
 - literal addresses of the static scan (every ld/st at a constant address in the production sources) whose bytes nothing else covered: 2, given placeholder members
 - arrays that grew to the highest element a session touched: 2681 (rdram_base 1->4, tasktemp 7->8, pifram 1->2, unk_80058DE0 54->57, unk_80058F7C 55->58, unk_8005911C 52->53 ...)
-- typed bytes in blocks that have a named member: 508048; in blocks whose every member is an unk_ name from the access trace: 64701 (members and plain blocks with a real name: 4393 of 4903)
+- typed bytes in blocks that have a named member: 510928; in blocks whose every member is an unk_ name from the access trace: 64701 (members and plain blocks with a real name: 4393 of 4903)
 - overlap resolution (one home per byte): plain root elements cut 12425, plain roots wholly owned elsewhere 12404, plain roots with overlapping elements: u8 array 11, struct elements cut 8213, struct members dropped 2496, struct members past the element end 337, struct roots wholly owned elsewhere 1066
 
 ## Left out of the model

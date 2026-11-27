@@ -22,7 +22,7 @@ gViewportOffsetXExtra_t gViewportOffsetXExtra[49];
 t_mask_t t_mask[18];
 u32 t_lbits;
 t_dbits_t t_dbits;
-OSViMode vi_mode_table[20];
+OSViMode vi_mode_table[56];
 u32 gViMgrState;
 vi_mgr_t vi_mgr;
 u32 gViMgrEventCount;
@@ -61652,7 +61652,7 @@ const NatRoot nat_roots[] = {
     { "t_mask", (void *)t_mask, 0x8002B184u, 18, 2, sizeof(t_mask_t), 4, 0, 0 },
     { "t_lbits", (void *)&t_lbits, 0x8002B1A8u, 1, 4, 4, -1, 5, 4 },
     { "t_dbits", (void *)&t_dbits, 0x8002B1ACu, 1, 68, sizeof(t_dbits_t), 5, 0, 0 },
-    { "vi_mode_table", (void *)vi_mode_table, 0x8002B1B0u, 20, 80, sizeof(OSViMode), 734, 0, 0 },
+    { "vi_mode_table", (void *)vi_mode_table, 0x8002B1B0u, 56, 80, sizeof(OSViMode), 734, 0, 0 },
     { "gViMgrState", (void *)&gViMgrState, 0x8002C330u, 1, 4, 4, -1, 5, 4 },
     { "vi_mgr", (void *)&vi_mgr, 0x8002C334u, 1, 24, sizeof(vi_mgr_t), 6, 0, 0 },
     { "gViMgrEventCount", (void *)&gViMgrEventCount, 0x8002C34Cu, 1, 4, 4, -1, 5, 4 },
