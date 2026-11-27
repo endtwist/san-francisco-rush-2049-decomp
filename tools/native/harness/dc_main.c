@@ -843,7 +843,12 @@ static PPRet ref_real_call(u32 addr, const char *sig, const char *label, int n, 
         *handled = 0;
         return r;
     }
-    printf("REFREAL-MISSING 0x%08X %s\n", addr, label ? label : "?"); fflush(stdout);
+    {   /* once per address and process: a real callee that loops over a missing call (inpSetMidiCtrl under s3d_fx_params_set) printed the line until the
+         * case's time limit, gigabytes that dc.py holds in memory (capture_output) */
+        static u32 said[64]; static int nsaid; int k;
+        for (k = 0; k < nsaid && said[k] != addr; k++) {}
+        if (k == nsaid && nsaid < 64) { said[nsaid++] = addr; printf("REFREAL-MISSING 0x%08X %s\n", addr, label ? label : "?"); fflush(stdout); }
+    }
     fail("%s registry call 0x%08X %s: the reference build has no port for it", g_real_depth ? "a real callee's" : "the", addr, label ? label : "?");
     return r;
 }
