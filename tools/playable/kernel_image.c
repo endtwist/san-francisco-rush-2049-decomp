@@ -19,6 +19,11 @@
  *   MusyX's PI request list (a host array natively) in its heap block, 12-byte records {length, source, destination}.
  *   A pointer to a local of a thread (a message that names a record on the sender's stack) has no N64 address natively: it is written as
  *   0x80800000, and gram_mask.h's stackptr ranges compare such a word as equal to the reference's shadow-stack address.
+ * The shipped data sections (kernel_image_rom_fill): the original's loads copy every byte of a data section into RDRAM; the native loads put a section's
+ *   bytes into the roots and members that lie in it (game/native/nat_data_section.c) and keep the rest nowhere (the code that reads them holds the values
+ *   as C constants: strings, float literals, jump tables, padding of records). The image shows those bytes as the loads left them: every byte of a
+ *   loaded data section that no root member, heap, loader run, resource object or frame block holds (nothing in the native state can write it) takes
+ *   the shipped value; a byte the native state holds is exported from it, and a code range a load cleared is not filled.
  * The reference address of each native object is the table below (the object the original creates at that address, in the same order).
  * kernel_image_hook gives nat_map_n64 the same addresses while the image is composed (pointer members of the native state that name these
  * objects, OSSched.interrupt_queue for one), and only then: the game's own address map is untouched. */
@@ -29,6 +34,9 @@
 #include "boot_libultra.h"
 #include "boot_vi.h"
 #include "../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
+#include "native/nat_data_section.h"
+#include "native/nat_heap.h"
+#include "native/nat_gbi.h"
 
 extern OSMesgQueue hw_dma_queue;
 
@@ -285,6 +293,82 @@ static void kernel_image_write(u8 *img)
     if (unknown_queues > k_unknown_queues) k_unknown_queues = unknown_queues;
 }
 
+/* ---- the shipped data sections (header: kernel_image_rom_fill) */
+enum { K_SECTIONS = 16, K_SECTION_MAX = 0x40000 };
+static struct { u32 lo, n; } k_sect[K_SECTIONS];   /* every data section a load put in place (physical), once each */
+static int k_nsect;
+static u8 *k_rom, *k_rom_on;                       /* per byte of RDRAM: the value the last load left there; 1 where that load was a data section */
+static u8 *k_held, *k_bg0, *k_bg1;
+static void k_section_hook(u32 vram, const u8 *bytes, u32 n)
+{
+    u32 lo = vram & 0x1FFFFFFFu;
+    if (lo >= GC_RDRAM_SIZE || !n) return;
+    if (n > GC_RDRAM_SIZE - lo) n = GC_RDRAM_SIZE - lo;
+    if (!k_rom) { k_rom = calloc(1, GC_RDRAM_SIZE); k_rom_on = calloc(1, GC_RDRAM_SIZE); k_held = malloc(K_SECTION_MAX); k_bg0 = malloc(K_SECTION_MAX); k_bg1 = malloc(K_SECTION_MAX); }
+    if (bytes == NULL) { memset(k_rom + lo, 0, n); memset(k_rom_on + lo, 0, n); return; }   /* a code range: cleared, nothing to fill */
+    memcpy(k_rom + lo, bytes, n);
+    memset(k_rom_on + lo, 1, n);
+    for (int i = 0; i < k_nsect; i++) if (k_sect[i].lo == lo && k_sect[i].n == n) return;
+    if (k_nsect == K_SECTIONS || n > K_SECTION_MAX) { fprintf(stderr, "kernel_image: a data section past the table (0x%08X, 0x%X bytes)\n", lo, n); _exit(2); }
+    k_sect[k_nsect].lo = lo; k_sect[k_nsect].n = n; k_nsect++;
+}
+/* run.c, before boot_run: the hook sees the power-on loads too */
+static void kernel_image_init(void) { nat_section_hook = k_section_hook; }
+
+static void k_mark(u32 lo, u32 n, u32 a, u32 len)   /* held[a, a + len) within the section [lo, lo + n) */
+{
+    u32 b = a > lo ? a : lo, e = a + len < lo + n ? a + len : lo + n;
+    if (b < e) memset(k_held + (b - lo), 1, e - b);
+}
+/* the bytes of [lo, lo + n) that something of the native state holds (what gfx_page_read takes from a typed origin, member by member) */
+static void k_held_bytes(u32 lo, u32 n)
+{
+    const Heap *h;
+    memset(k_held, 0, n);
+    nat_roots_init();
+    for (unsigned i = 0; i < nat_nroots; i++) {            /* the root members (a record's padding is no member: the page source writes it as 0) */
+        const NatRoot *r = &nat_roots[i];
+        u32 base = r->n64_base & 0x1FFFFFFFu, end = nat_roots_end(i) & 0x1FFFFFFFu;
+        u32 w = r->sid >= 0 ? nat_structs[r->sid].n64_size : r->width;
+        if (end <= lo || base >= lo + n || !r->n64_stride) continue;
+        for (u32 e = base >= lo ? 0 : (lo - base) / r->n64_stride; e < nat_roots_count_in_ram[i]; e++) {
+            u32 eb = base + e * r->n64_stride;
+            if (eb >= lo + n) break;
+            if (eb + w <= lo) continue;
+            if (r->sid < 0) { k_mark(lo, n, eb, r->width); continue; }
+            const NatStruct *st = &nat_structs[r->sid];
+            const NatMember *m = &nat_members[st->first];
+            for (u32 j = 0; j < st->nmem; j++, m++) {
+                if (m->kind == NAT_BYTES) { k_mark(lo, n, eb + m->n64_off, m->count); continue; }
+                for (u32 k = 0; k < m->count; k++) k_mark(lo, n, eb + m->n64_off + k * m->es, m->width);
+            }
+        }
+    }
+    for (unsigned i = 0; (h = nat_heap_nth(i)) != NULL; i++) k_mark(lo, n, h->origin & 0x1FFFFFFFu, nat_heap_end_pos(h));   /* the arenas (and the records over them) */
+    for (u32 k = 0; k < nat_foreign_ndata; k++) {          /* the loaders' and thunks' byte runs */
+        const NatForeign *f = &nat_foreign_runs[nat_foreign_data_idx[k]];
+        if (f->elem_n64 || !f->host_size) continue;
+        k_mark(lo, n, f->n64 & 0x1FFFFFFFu, f->size < f->host_size ? f->size : f->host_size);
+    }
+    /* the resources' byte objects and the frame's output blocks write only the bytes they hold: over two backgrounds, a byte that comes out the same is held */
+    memset(k_bg0, 0x00, n); memset(k_bg1, 0xFF, n);
+    gfx_resource_bytes(lo, k_bg0, n); gfx_resource_bytes(lo, k_bg1, n);
+    nat_bridge_frame_bytes(lo, k_bg0, n); nat_bridge_frame_bytes(lo, k_bg1, n);
+    for (u32 b = 0; b < n; b++) if (k_bg0[b] == k_bg1[b]) k_held[b] = 1;
+}
+static u32 k_filled;            /* bytes the last image took from the sections (diagnostics) */
+static void kernel_image_rom_fill(u8 *img)
+{
+    k_filled = 0;
+    if (!k_rom) return;
+    for (int i = 0; i < k_nsect; i++) {
+        u32 lo = k_sect[i].lo, n = k_sect[i].n;
+        k_held_bytes(lo, n);
+        for (u32 b = 0; b < n; b++)
+            if (k_rom_on[lo + b] && !k_held[b] && img[lo + b] != k_rom[lo + b]) { img[lo + b] = k_rom[lo + b]; k_filled++; }
+    }
+}
+
 /* compose the image of a field: the native state as the game reads it (the residue, the members and objects, the byte-holding foreign runs:
  * what nat_mem_read answers for every byte), the frame's display lists and vertices (nat_bridge_frame_bytes), then the platform objects.
  * Peek mode: composing makes no pointer alias. */
@@ -309,6 +393,7 @@ static void kernel_image_compose(u8 *img)
         }
         for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) nat_bridge_frame_bytes(pa, img + pa, 4096);
     }
+    kernel_image_rom_fill(img);
     kernel_image_write(img);
     k_unplaced += nat_map_peek_misses();
     nat_map_peek(0);

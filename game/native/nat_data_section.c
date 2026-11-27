@@ -166,10 +166,13 @@ static void load_range(u32 lo, u32 hi, const u8 *bytes, u32 origin)   /* origin:
     nat_heap_arena_fill(origin, bytes, hi - lo);   /* the bytes of the range a heap holds (an overlay in the overlay region): its arena */
 }
 
+void (*nat_section_hook)(u32 vram, const u8 *bytes, u32 n);
+
 void nat_load_data_section(const GcResEntry *section, const u8 *bytes, u32 n)
 {
     u32 lo = KSEG_PHYS(section->vram);
     load_range(lo, lo + n, bytes, section->vram);
+    if (nat_section_hook != NULL) nat_section_hook(section->vram, bytes, n);
 }
 
 /* a code section of a loaded image: the original zeroes its range before the code arrives (the code is not shipped), so the model's storage that
@@ -180,6 +183,7 @@ void nat_clear_code_section(const GcResEntry *section)
     u32 lo = KSEG_PHYS(section->vram);
     load_range(lo, lo + section->size, zeros, section->vram);
     free(zeros);
+    if (nat_section_hook != NULL) nat_section_hook(section->vram, NULL, section->size);
 }
 
 /* The decoder's output word of a code image (inflate_rom): the original leaves it at image->vram + offset, a place in the image's code bytes, which

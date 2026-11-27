@@ -709,6 +709,7 @@ int main(int argc, char **argv)
 #ifdef GC_NATIVE
     gc_mem_ops = &run_peek_ops;   /* the runner's reads by address (scripts, RUN_WATCH, reports) read the native state by address
                                    * (nat_peek_u32 / nat_poke_u32); the game itself runs unattached */
+    if (g_native_img) kernel_image_init();   /* the image's shipped data sections: the loads from power-on on (kernel_image.c) */
 #endif
     sbs_start();
     if (gcb_ua_on) {   /* after sbs_start (which may install its own game-loop hook): chain it */
