@@ -65,6 +65,12 @@ void nat_heap_block_release(const Block *b);   /* nat_heap_payload_release of th
  * payload): road_data_load.c, a route point past the last route list. */
 void nat_heap_bytes(u32 at, u8 *dst, u32 n);
 
+/* byte access by place (an arena byte, or a member of a record over a payload): the arena byte; n bytes read (the records over them written in
+ * first); n bytes written (the records over them written in first, then read again from the bytes) */
+u8 *nat_heap_arena_place(const void *p);
+void nat_heap_read(const void *place, u8 *dst, u32 n);
+void nat_heap_write(void *place, const u8 *src, u32 n);
+
 /* Typed allocation: the payload as host memory the caller indexes directly (no address). */
 void *nat_heap_alloc_bytes(Heap *h, u32 size);                                /* heap_alloc: the payload as `size` bytes */
 void *nat_heap_alloc_top_bytes(Heap *h, u32 size);                            /* heap_alloc_top: the same, at the top of the heap */

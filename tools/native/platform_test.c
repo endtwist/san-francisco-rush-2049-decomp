@@ -23,6 +23,7 @@
  */
 #include "native/nat_host.h"
 #include "native/nat_lib.h"
+#include "heap_image.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -789,13 +790,14 @@ static void test_heap(unsigned seed)
     pp_heap_init(H, 16, 16);
     pp_st_u32(0x801527C8u, H);
     memcpy(B, A, GC_RDRAM_SIZE);
-    nat_import(B);
+    Heap *nh = heap_image_import(B, H);
+    heap.default_heap = nh;
     srand(seed + 9);
     u32 live[512]; int nlive = 0, freed = 0, bad = 0;
     for (int op = 0; op < 1500 && !bad; op++) {
         if (nlive < 400 && (rnd() % 3 != 0 || nlive == 0)) {
             u32 sz = 1 + rnd() % 900;
-            u32 ga = pp_heap_alloc(H, sz), na = nat_heap_alloc(nat_heap_at(H), sz);
+            u32 ga = pp_heap_alloc(H, sz), na = nat_heap_alloc(nh, sz);
             CHECK(ga == na, "alloc game %08X native %08X", ga, na);
             if (ga != na) bad = 1;
             live[nlive++] = ga;
@@ -803,14 +805,14 @@ static void test_heap(unsigned seed)
             int k = (int)(rnd() % (unsigned)nlive);
             u32 a = live[k]; live[k] = live[--nlive];
             pp_heap_free(a, 0);
-            nat_heap_free_locked(nat_map_host(a));
+            nat_heap_free_locked(heap_image_place(a));
             freed++;
         }
         CHECK(nat_heap_lock()->validCount == 1, "the heap lock is back after the free");
     }
     u8 *C = malloc(GC_RDRAM_SIZE);
     memcpy(C, A, GC_RDRAM_SIZE);
-    nat_export(C);
+    heap_image_export(C);
     int diff = 0;
     for (u32 b = rd32(A, H + 8); b; b = rd32(A, b + 4)) {
         if (memcmp(A + (b & 0x1FFFFFFF), C + (b & 0x1FFFFFFF), 32)) diff++;
