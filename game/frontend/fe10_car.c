@@ -637,7 +637,7 @@ void fe_car_screen(void)
     s32 k, p, npl, q;
 
     if (expansion_pak == 0) {
-        car_slot_base = (PakEntrySlot *)ghost_slots.slot_table;
+        car_slot_base = ghost_slots.slot_table->recs;
     } else {
         s32 bank = hhigh != 0 ? 6 : 0;
         s32 first = (bank + track_index) * 3;
@@ -647,7 +647,7 @@ void fe_car_screen(void)
          * computes the address past the table's heap block, which only the identity test below compares (and which no slot or list entry can
          * equal: no entry lies there); the ghost lists that read the slots run in mode 2 only, on race venues. Here a venue past the table has
          * no base (NULL), and the test compares no slot. */
-        car_slot_base = first < (s32)(sizeof table->recs / sizeof table->recs[0]) ? (PakEntrySlot *)&table->recs[first] : NULL;
+        car_slot_base = first < (s32)(sizeof table->recs / sizeof table->recs[0]) ? &table->recs[first] : NULL;
     }
     latch = gstate_latch;
     if (latch != 1) {
@@ -660,7 +660,7 @@ void fe_car_screen(void)
     }
     for (k = 1; k < 4; k++) {
         GhostBind *bind = &ghost_binds[k];
-        PakEntrySlot *cand = (PakEntrySlot *)ghost_refs_b.first;
+        PakEntrySlot *cand = ghost_refs_b.first;
 
         while (cand != NULL) {
             PakEntry *n = cand->entry;
@@ -742,7 +742,7 @@ void fe_car_screen(void)
         PakEntrySlot *entry;
         s32 n, pass;
 
-        for (entry = (PakEntrySlot *)ghost_refs_b.first; entry != NULL; entry = entry->entry->next)
+        for (entry = ghost_refs_b.first; entry != NULL; entry = entry->entry->next)
             pp_ghost_entry_images_release(entry);
         n = car_extra_slots;
         for (pass = 0; pass < 2; pass++)

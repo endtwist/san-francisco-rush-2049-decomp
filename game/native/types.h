@@ -7076,8 +7076,8 @@ struct GhostRefHeadA {
     u8 indirect;
     u8 doubly;
     s32 count;
-    GhostRefA *first;
-    GhostRefA *last;
+    ProfileRef *first;   /* the profile list: ProfileRef nodes, linked through their slot (slot->link) */
+    ProfileRef *last;
 };
 
 /* GhostRefHeadB: 24 bytes native, 16 bytes N64 */
@@ -7085,8 +7085,8 @@ struct GhostRefHeadB {
     u8 indirect;
     u8 doubly;
     s32 count;
-    GhostRefB *first;
-    GhostRefB *last;
+    PakEntrySlot *first;   /* the ghost list: entry slots, linked through their entry (entry->next) */
+    PakEntrySlot *last;
 };
 
 /* ProfileBlock: 2064 bytes native, 2064 bytes N64 */
@@ -7519,7 +7519,7 @@ struct GhostRecord {
 
 /* GhostSlotTable: 320 bytes native, 160 bytes N64 */
 struct GhostSlotTable {
-    GhostRecord *recs[40];
+    PakEntrySlot recs[40];
 };
 
 /* PadCalib: 2 bytes native, 2 bytes N64 */

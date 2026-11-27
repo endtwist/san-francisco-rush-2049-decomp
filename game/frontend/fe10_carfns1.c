@@ -270,9 +270,9 @@ static void neighbour(PakEntrySlot *picked[PICKED_COUNT], PakEntrySlot *n, const
 }
 
 /* the first slot of the ghost list */
-static PakEntrySlot *ghost_list_head(void) { return (PakEntrySlot *)ghost_refs_b.first; }
+static PakEntrySlot *ghost_list_head(void) { return ghost_refs_b.first; }
 /* the last slot of the ghost list */
-static PakEntrySlot *ghost_list_tail(void) { return (PakEntrySlot *)ghost_refs_b.last; }
+static PakEntrySlot *ghost_list_tail(void) { return ghost_refs_b.last; }
 
 void fe_car_ghosts(void)
 {

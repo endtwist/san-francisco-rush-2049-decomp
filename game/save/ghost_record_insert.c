@@ -41,9 +41,9 @@ static GhostHeader *header_of(GhostHandle *handle)
 }
 
 /* the record of slot `index` of the table (the original dereferenced the pointer: a missing record is a fault) */
-static GhostRecord *record_at(s32 index)
+static PakEntry *record_at(s32 index)
 {
-    GhostRecord *record = NAT_AT(ghost_slots.slot_table->recs, index);
+    PakEntry *record = NAT_AT(ghost_slots.slot_table->recs, index).entry;
 
     if (record == NULL) {
         pp_fault("ghost slot without a record", 0);
@@ -60,7 +60,7 @@ void pp_ghost_record_insert(const u8 *entry, const u8 *payload)
     s32 i;
     s32 j;
     s32 first;
-    GhostRecord *record;
+    PakEntry *record;
     GhostHeader *block;
     HandleSlot *handle;
 
@@ -70,7 +70,7 @@ void pp_ghost_record_insert(const u8 *entry, const u8 *payload)
         first = ((mode ? 6 : 0) + player) * 3;
     }
     for (i = 0; i < (u8)ghost_group_size; i++) {
-        GhostHandle *h = record_at(first + i)->handle;
+        GhostHandle *h = record_at(first + i)->image;
 
         if (h != NULL && player == header_of(h)->player && mode == header_of(h)->mode && !(score < header_of(h)->score)) {
             break;
@@ -80,20 +80,21 @@ void pp_ghost_record_insert(const u8 *entry, const u8 *payload)
     if (i < 0) {
         return;
     }
-    if (record_at(first)->handle != NULL) {
-        pp_release_handle(record_at(first)->handle);
+    if (record_at(first)->image != NULL) {
+        pp_release_handle(record_at(first)->image);
     }
     for (j = 0; j < i; j++) {
         *record_at(first + j) = *record_at(first + j + 1);   /* the records below slot `i` move down one place */
     }
     record = record_at(first + i);
-    record->player = player;
-    record->mode = mode;
+    record->track = player;
+    record->hhigh = mode;
     memcpy(record->name, entry + 22, sizeof record->name);
-    memcpy(record->ident, entry + 40, sizeof record->ident);
+    record->ident_a = (s32)be32(entry + 40);
+    record->ident_b = (s32)be32(entry + 44);
     record->score = score;
     handle = heap_handle_alloc(NULL, bytes + 88u);
-    record->handle = (GhostHandle *)handle;
+    record->image = (GhostHandle *)handle;
     block = (GhostHeader *)nat_heap_handle_record(handle, NAT_SID_GhostHeader);   /* the new block's header (every member is written below) */
     ghost_header_decode(block, entry);
     {

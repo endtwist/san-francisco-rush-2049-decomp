@@ -757,6 +757,21 @@ static void dc_heap_handles_prepare(const u32 *w, u32 n)
     }
 }
 
+/* ---- the ghost slot table (`dc-objects: ghost_slot_base`). car_slot_base points at three slots of the table ghost_slots.slot_table (fe_car_screen sets
+ * it: the table itself, or the venue's three slots with the expansion pak); the functions that walk car_slot_base[0..2] do not read the table's own
+ * pointer, so the import leaves car_slot_base a pointer to the table's bytes (one slot made at it at most). The table is made a record, and
+ * car_slot_base becomes the record's slot at that address. */
+static void dc_ghost_slot_base_prepare(void)
+{
+    u32 table, base;
+    if (ghost_slots.slot_table == NULL || car_slot_base == NULL) return;
+    table = nat_map_n64(ghost_slots.slot_table);
+    base = nat_map_n64(car_slot_base);
+    if (nat_obj_n64(ghost_slots.slot_table) == 0) ghost_slots.slot_table = (GhostSlotTable *)nat_obj_at(NAT_SID_GhostSlotTable, table);
+    if (base >= table && base < table + 4u * 40u && (base - table) % 4u == 0)
+        car_slot_base = &ghost_slots.slot_table->recs[(base - table) / 4u];
+}
+
 void dc_native_prepare(const u32 *w, u32 n, const char *objects)
 {
     u32 *t;
@@ -765,6 +780,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     prepare_made();
     pif_prepare(w, n);
     if (objects && wanted(objects, "heap_handles", NULL)) dc_heap_handles_prepare(w, n);   /* `dc-objects: heap_handles`: the handle tables first */
+    if (objects && wanted(objects, "ghost_slot_base", NULL)) dc_ghost_slot_base_prepare();
     t = (u32 *)malloc((n ? n : 1) * sizeof *t);
     for (u32 i = 0; i < n; i++) t[i] = w[3 * i] & ~3u;
     qsort(t, n, sizeof *t, cmp_u32);

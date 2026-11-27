@@ -4,7 +4,7 @@
  * For each of the four slots links the slot record (profile_slots) to its data reference (profile_data_refs) and the profile body (profile_bodies),
  * runs profile_init, names the slot with a numbered format string and sets the profile name. Then it initialises the two ghost list heads
  * (ghost_refs_a, ghost_refs_b), sets ghost_group_size by the expansion pak flag (1 or 3), allocates the ghost records (3 with the standard memory, 36
- * with the expansion pak) and their slot table (ghost_slots).
+ * with the expansion pak; each a 44-byte pak entry record, the layout of the ghost list's entries) and their slot table (ghost_slots).
  *
  * ROM: 0x800CDEEC (768 bytes)
  */
@@ -24,7 +24,7 @@ void pp_profile_slots_init(void)
     s32 i;
     s32 n;
     u32 block;
-    GhostRecord *rec[SLOT_TABLE_SIZE];
+    PakEntry *rec[SLOT_TABLE_SIZE];
     GhostSlotTable *table;
 
     for (i = 0; i < 4; i++) {
@@ -55,7 +55,7 @@ void pp_profile_slots_init(void)
     n = (expansion_pak ? 12 : 1) * 3;
     block = (u32)pp_heap_alloc(NULL, (s32)((u32)n * RECORD_SIZE));
     for (i = 0; i < n; i++)
-        rec[NAT_IDX(i, SLOT_TABLE_SIZE)] = (GhostRecord *)nat_obj_new(NAT_SID_GhostRecord, block + (u32)i * RECORD_SIZE);
+        rec[NAT_IDX(i, SLOT_TABLE_SIZE)] = (PakEntry *)nat_obj_new(NAT_SID_PakEntry, block + (u32)i * RECORD_SIZE);
     car_model_lead_slots[1].data = (CarModelBuf *)rec[0];   /* the record array: the model keeps it in the data word of the record before car 0's (slot -2) */
     pp_heap_block_use_count_adjust(rec[0], 0);
     for (i = 0; i < n; i++)
@@ -65,7 +65,7 @@ void pp_profile_slots_init(void)
     ghost_slots.slot_table = table;
     pp_heap_block_use_count_adjust(table, 0);
     for (i = 0; i < n; i++)
-        table->recs[NAT_IDX(i, SLOT_TABLE_SIZE)] = rec[i];
+        table->recs[NAT_IDX(i, SLOT_TABLE_SIZE)].entry = rec[i];
     options_sync.synced = 0;
     profile_slots_inited = 1;
 }
