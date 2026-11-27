@@ -13,9 +13,9 @@
  *
  * ROM: none (C helper)
  */
-#include "pp_shims.h"
+#include "runtime/shims/pp_shims.h"
 #include "native/nat_lib.h"
-#include "native/nat_nb.h"
+#include "nat_nb.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

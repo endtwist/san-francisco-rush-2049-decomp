@@ -7,7 +7,7 @@
  * (The registry thunk the production file carried until the bridges of game/save went; it is harness code.)
  */
 #include "../tools/native/harness/nat_thunk.h"
-#include "native/nat_buf.h"
+#include "nat_buf.h"
 
 s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off);
 

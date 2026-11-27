@@ -1,12 +1,13 @@
 /*
  * pp_res_chunk_find -- hand entry of the harness (tools/native/harness/entries/README).
  *
- * The function takes a table of {count, pointer to the 12-byte entries}. The entry reads the count and the entry words of the chunk table (ResTab:
- * header, count, entries) into a local table, registers the entry words in the address map so the entry pointer the function returns maps back to its
+ * The function takes a table of {count, pointer to the 12-byte entries}. The entry reads the count and the entry words of the chunk table (the
+ * three words header, count, entries) into a local table, registers the entry words in the address map so the entry pointer the function returns maps back to its
  * N64 address, and frees the copy.
  */
 #include "native/types.h"
-#include "native/nat_reschunks.h"
+#include "nat_nb.h"
+#include "memory/res_chunks.h"
 
 typedef struct DcResChunk { s32 key; s32 offset; s32 count_or_size; } DcResChunk;
 typedef struct DcResChunkTable { s32 count; DcResChunk *tbl; } DcResChunkTable;

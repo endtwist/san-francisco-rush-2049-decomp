@@ -34,8 +34,9 @@ def prod_roots():
         r.add(m.group(1))
     r |= {'runtime/pp_registry.c', 'runtime/registry_prod.c', 'runtime/hand_adapters.c', 'runtime/hand_discovered.c',
           'runtime/pp_fallback_stub.c', 'runtime/shims/shims.c', 'runtime/shims/pp_shim_fallback.c'}
-    for f in os.listdir(G + '/runtime/shims/gen'):
-        r.add('runtime/shims/gen/' + f)
+    if os.path.isdir(G + '/runtime/shims/gen'):          # a tree from before the registry thunks moved to tools/native/harness/shims
+        for f in os.listdir(G + '/runtime/shims/gen'):
+            r.add('runtime/shims/gen/' + f)
     return r
 
 

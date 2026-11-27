@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""game/runtime/shims/gen_shims.py — mechanically port the BYTE-MATCHED
+"""tools/native/harness/shims/gen_shims.py — mechanically port the BYTE-MATCHED
 static-image library functions (libc / libm / libultra gu / a few libultra
 os helpers) that the production ported library calls, into
-game/runtime/shims/gen/<name>.c.
+tools/native/harness/shims/gen/<name>.c.
 
 Same transform as wave 1 (tools/port/port.py, used as a library, UNMODIFIED)
 plus the wave-2 staging pre-pass (tools/port2/triage.py stage(): libc stubs,
@@ -27,13 +27,13 @@ judge, not this comment):
       fcvt still calls them directly.
 
 Inputs are READ-ONLY (SFRush2049-decomp/, tools/port/, tools/port2/).
-Output: game/runtime/shims/gen/*.c (checked in; build output; never edit).
-usage: python3 -B game/runtime/shims/gen_shims.py
+Output: tools/native/harness/shims/gen/*.c (checked in; build output; never edit).
+usage: python3 -B tools/native/harness/shims/gen_shims.py
 """
 import os, re, shutil, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
+ROOT = os.path.abspath(os.path.join(HERE, '../../../..'))
 DECOMP = os.path.join(ROOT, 'SFRush2049-decomp')
 OUT = os.path.join(HERE, 'gen')
 sys.dont_write_bytecode = True
@@ -109,7 +109,7 @@ FIXUPS = {'src/rom/lib_34a0.c': fix_34a0, 'src/rom/lib_21f0.c': fix_inline_m2c,
 
 
 def header(name, addr, src, note):
-    return ('/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.\n'
+    return ('/* GENERATED FILE — build output of tools/native/harness/shims/gen_shims.py. DO NOT EDIT.\n'
             ' *   function : %s   (%s)\n'
             ' *   ROM addr : 0x%08X   image: static (boot segment, 0x80000400)\n'
             ' *   source   : SFRush2049-decomp/%s (byte-matched: PROMOTED, full-ROM SHA-1 gate)\n'

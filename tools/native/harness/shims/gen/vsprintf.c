@@ -16,7 +16,7 @@
 #include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_nb.h"
+#include "nat_nb.h"
 #include "native/nat_lib.h"
 #include "native/nat_vsprintf.h"
 

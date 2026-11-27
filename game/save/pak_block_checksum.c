@@ -7,7 +7,7 @@
  *
  * ROM: 0x800B466C (180 bytes)
  */
-#include "native/nat_buf.h"
+#include "native/types.h"
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size)
 {

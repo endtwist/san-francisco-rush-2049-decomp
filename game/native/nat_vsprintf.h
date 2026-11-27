@@ -9,7 +9,7 @@
  *   nat_format(out, fmt, args)   the formatter over an argument reader, for a caller whose arguments are not a C argument list.
  *
  * pp_vsprintf and NatVa are the argument area of the N64 stack (big-endian words; a "%s" word is the N64 address of the string): the registry
- * glue of runtime/shims and the text callers that have not moved to nat_sprintf yet.
+ * glue of the registry thunks (tools/native/harness/shims) and the text callers that have not moved to nat_sprintf yet.
  */
 #ifndef NAT_VSPRINTF_H
 #define NAT_VSPRINTF_H

@@ -11,8 +11,8 @@
 #include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_view.h"
-#include "native/nat_thunk_buf.h"
+#include "nat_view.h"
+#include "nat_thunk_buf.h"
 #include "native/nat_search.h"
 
 /* the typed routines */

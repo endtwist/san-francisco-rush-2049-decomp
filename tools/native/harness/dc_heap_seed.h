@@ -13,8 +13,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_heap.h"
-#include "native/nat_view.h"
-#include "native/nat_nb.h"
+#include "nat_view.h"
+#include "nat_nb.h"
 #include "core.h"
 #include <stdlib.h>
 

@@ -82,9 +82,12 @@ PROD_REG_OBJ   := $(BUILD)/obj/merge/registry_prod.o
 # unchanged loud stub, which is pp_fallback_stub.c compiled under the name
 # pp_stub_unported_call. __sinf / __cosf are nat_rom_sinf / nat_rom_cosf (game/native/nat_host.c). SHIM_DEPS: the port
 # objects the stand-alone tests link besides libgamecore.a.
-SHIM_GEN_SRCS := $(patsubst $(ROOT)/%,%,$(sort $(wildcard $(ROOT)/shims/gen/*.c)))
-SHIM_SRCS := shims/shims.c shims/lib_thunks.c $(SHIM_GEN_SRCS)
-SHIM_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(SHIM_SRCS))
+# The shim table and the registry thunks of the library routines are harness code (tools/native/harness/shims: test infrastructure, in the registry
+# library only); the production fallback (shims/pp_shim_fallback.c) and the table's layout (shims/pp_shims.h) stay here.
+HARN := $(GC)/../tools/native/harness
+SHIM_GEN_SRCS := $(patsubst $(HARN)/shims/%,%,$(sort $(wildcard $(HARN)/shims/gen/*.c)))
+SHIM_SRCS := shims.c lib_thunks.c $(SHIM_GEN_SRCS)
+SHIM_OBJS := $(patsubst %.c,$(BUILD)/obj/harness_shims/%.o,$(SHIM_SRCS))
 SHIM_FALLBACK_OBJS := $(BUILD)/obj/shims/pp_shim_fallback.o $(BUILD)/obj/rt/pp_fallback_stub_inner.o
 SHIM_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/physics/pa_flag_reset.c $(GC)/physics/pa_input_smooth.c $(GC)/physics/pa_pre_sub.c)
 
@@ -203,6 +206,9 @@ $(PROD_REG_OBJ): $(ROOT)/registry_prod.c $(ROOT)/pp_rt.h
 $(BUILD)/obj/shims/%.o: $(ROOT)/shims/%.c $(ROOT)/pp_rt.h $(ROOT)/shims/pp_shims.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(DEPFLAGS) $(PP_CFLAGS) -c $< -o $@
+$(BUILD)/obj/harness_shims/%.o: $(HARN)/shims/%.c $(ROOT)/pp_rt.h $(ROOT)/shims/pp_shims.h
+	@mkdir -p $(dir $@)
+	@$(CC) $(DEPFLAGS) $(PP_CFLAGS) -I$(HARN) -c $< -o $@
 
 $(BUILD)/obj/rt/pp_fallback_stub_inner.o: $(ROOT)/pp_fallback_stub.c $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)

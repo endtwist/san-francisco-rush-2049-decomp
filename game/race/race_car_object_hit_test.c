@@ -24,7 +24,6 @@
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
-#include "native/nat_buf.h"
 #include "race/object_hit.h"
 #include "native/nat_level_obj.h"
 #include "physics/venue_native.h"
