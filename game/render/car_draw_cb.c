@@ -9,7 +9,7 @@
  * fixed one for a hulk), shows or hides the two companion scene objects (body_10 and node of the player's part-slot record) according to game
  * mode, player count and the car's render state, and sets or toggles the translucency flag (bit 31) of the object.
  *
- * The palette of the track is a table of 32 colour words that venue_ptr_table names (a word table of the rodata); the
+ * The palette of the track is a table of 26 colour words (venue_palettes) that venue_ptr_table names; the
  * colour words are locals; the scene-node, part and colour callees are direct calls (the visual record the part call takes is the slot, its
  * scene-node handle member); the car-mines texture name is built as bytes from the words of the name table and passed to the typed
  * pp_res_record_find_by_name.

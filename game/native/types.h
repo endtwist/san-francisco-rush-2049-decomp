@@ -9748,7 +9748,7 @@ extern u32 video_node_color;
 extern u8 car_shadow_alpha;
 extern QuadCorner corner[4];
 extern track_car_body_colors_t track_car_body_colors[19];
-extern car_default_color_t car_default_color;
+extern u32 venue_palettes[78];   /* 0x8011AE58 .. 0x8011AF90: three palettes of 26 colour words (RGBA) that venue_ptr_table[0..18] name per track; word 0 is the default car colour */
 extern const void *venue_ptr_table[248];
 extern u32 car_part_color_words[12];
 extern s32 track_blend_palette_index[19];
@@ -10195,7 +10195,6 @@ extern PakEntry pak_entries[64];
 /* strings and byte tables of the data sections that pointer words of the sections name (byte roots, nat_data_section.c resolves a word into them) */
 extern u8 debug_spawn_entries[96];   /* the 12 entries debug_spawn_list_addr names (8 bytes each, the 11th at +0xC of its slot) */
 extern u8 venue_static_lists[36];   /* the two lists venue_static_state names (0x80118DB8, 0x80118DC4) */
-extern u8 venue_colour_table[104];   /* the RGBA colours venue_ptr_table names first */
 extern u8 random_names_chars[481];   /* the name strings random_names / results_menu_state name */
 extern u8 hint_texts_chars[677];   /* the strings hint_texts / results_menu_state name */
 extern u8 race_hud_blits_chars[982];   /* the image names race_hud_blits / results_menu_state name */

@@ -4,7 +4,7 @@
  * Creates the car's scene nodes through scene_node_create_owned: a root (model_nodes[0]), a companion part and the body (resource ids from texframes,
  * three per car), then four detail parts and, when mode is non-zero, five more. Sets the body and detail textures and the model's two texture words.
  * In mode 0 the extra five detail handles are set to -1. In a non-zero mode it also sets the player record's colour (255) and texture words, and
- * builds the paint palette from the car's tune, variant and style. Finishes with car_parts_color_set using car_default_color.
+ * builds the paint palette from the car's tune, variant and style. Finishes with car_parts_color_set using the default car colour (word 0 of venue_palettes).
  *
  * The car's instances are a CarPartSlot (model_nodes[0] the root, companion_node_a the companion part, node the body, details[9]); a handle
  * word's low halfword is the scene node id the texture calls take. The per-track texture word table (venue_ptr_table) names a word of the loaded
@@ -46,8 +46,8 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
     pp_scene_node_tex_set((s16)slot->node, &NAT_AT(texture_tabs, texture >> 10).first[texture & 1023], -1);
     model = &NAT_AT(models, (s16)slot->node);
     if (!mode) {
-        model->v3C = car_default_color.rgba;
-        model->texture1 = car_default_color.rgba;
+        model->v3C = venue_palettes[0];
+        model->texture1 = venue_palettes[0];
     } else {
         model->v3C = NAT_AT(track_car_body_colors, track_index).first;
         model->texture1 = NAT_AT(track_car_body_colors, track_index).second;
@@ -84,5 +84,5 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
         state->texture1 = values[0];
         car_paint_palette_build(index, NAT_AT(slots, index).model, (u8)vehicle->tune, (u8)vehicle->variant, (u8)vehicle->style);
     }
-    car_parts_color_set(index, (const u32 *)&car_default_color);
+    car_parts_color_set(index, &venue_palettes[0]);
 }

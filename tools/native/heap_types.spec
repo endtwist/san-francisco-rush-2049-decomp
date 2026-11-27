@@ -1873,8 +1873,8 @@ array car_hit_sound 0x801115CD s8 52
 array debug_spawn_entries 0x80117378 u8 96
 #   venue_static_lists: the two lists venue_static_state names (0x80118DB8, 0x80118DC4)
 array venue_static_lists 0x80118DB8 u8 36
-#   venue_colour_table: the RGBA colours venue_ptr_table names first
-array venue_colour_table 0x8011AEC0 u8 104
+#   venue_palettes: the three palettes of 26 RGBA colour words venue_ptr_table[0..18] name (0x8011AE58, 0x8011AEC0, 0x8011AF28); word 0 is the default car colour
+array venue_palettes 0x8011AE58 u32 78
 #   random_names_chars: the name strings random_names / results_menu_state name
 array random_names_chars 0x8012041C u8 481
 #   hint_texts_chars: the strings hint_texts / results_menu_state name
