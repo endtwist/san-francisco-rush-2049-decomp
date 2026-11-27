@@ -4,7 +4,7 @@
  * The entry the registry thunk was, rebuilt for the harness: the tire record's address becomes the car and the tire index, the two result words
  * are the caller's frame words (worked on as copies and written back).
  */
-#include "native/car_tire.h"
+#include "dc_car_tire.h"
 #include "native/types.h"
 #include "native/nat.h"
 

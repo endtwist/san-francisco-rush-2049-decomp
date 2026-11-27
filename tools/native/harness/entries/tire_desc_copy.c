@@ -3,7 +3,7 @@
  *
  * The entry the registry thunk was, rebuilt for the harness: the marshalling of the native parameters by hand.
  */
-#include "native/car_tire.h"
+#include "dc_car_tire.h"
 #include "native/types.h"
 #include "native/nat.h"
 
