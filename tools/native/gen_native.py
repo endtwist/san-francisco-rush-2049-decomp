@@ -2990,6 +2990,7 @@ def write_if_changed(path, text, check):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', action='store_true')
+    ap.add_argument('--out', metavar='DIR', help='write the outputs under DIR (the same relative paths) instead of the tree; nothing is committed there')
     args = ap.parse_args()
     M = build_model()
     finalize(M)
@@ -3007,6 +3008,8 @@ def main():
     prune_placeholders(M)
     ok = True
     for path, text in ((OUT_H, emit_header(M)), (OUT_C, emit_layout_c(M)), (OUT_T, emit_tsv(M)), (OUT_R, emit_raw(M)), (OUT_M, emit_report(M)), (OUT_CB, emit_callbacks_c()), (OUT_CBH, emit_callbacks_c(True)), (APPLIED, emit_applied(M))):
+        if args.out:
+            path = os.path.join(args.out, os.path.relpath(path, ROOT))
         ok = write_if_changed(path, text, args.check) and ok
     print('gen_native: %d roots, %d structs, %d members' % (len(M.live_roots), len(M.structs), sum(len(s.members) for s in M.structs)))
     return 0 if ok else 1
