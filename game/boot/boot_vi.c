@@ -25,7 +25,6 @@
 #include "native/nat_bounds.h"
 void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 
-ViModeState nat_vi;
 
 
 /* the OSViMode record of the table the game picked its mode from (gViewportStruct.mode, set by viewport_setup); NULL before viewport_setup ran */
