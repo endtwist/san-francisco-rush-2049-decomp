@@ -9,6 +9,7 @@
  * ROM: 0x800C7110 (240 bytes)
  */
 #include "native/nat_ghost.h"
+#include "save/pak_note_image.h"
 void pak_note_delete(PakNoteHandle *node);
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
@@ -49,11 +50,8 @@ s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both)
         return bad;
     }
     {
-        NatWin window;
-        u8 *stream = nat_win_open(&window, nat_map_n64(block) + GHOST_HEADER_BYTES, block->bytes);   /* the stream behind the header: a heap payload */
-        u32 sum = pp_pak_block_checksum(stream, block->bytes);
+        u32 sum = pp_pak_block_checksum(ghost_stream(block), block->bytes);   /* the stream behind the header */
 
-        nat_win_close(&window);
         if (sum == block->stream_sum) {
             return bad;
         }

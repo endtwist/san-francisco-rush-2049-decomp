@@ -71,7 +71,6 @@ Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits)
 void RemoveBlit(Blit *blit);
 void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromptPollFn poll);
 void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c */
 s8 pp_pak_enabled_get(s32 port);
 u32 pp_pak_free_pages(s32 port);
 s32 pp_pak_free_notes_count(s32 i);
@@ -114,6 +113,17 @@ PakNoteHandle *pak_note_open(s32 port, const u8 *name, const u8 *ext, u32 size, 
 #define NOTE_ROWS 8                 /* rows of the note list window */
 #define NOTE_MAX 0x10               /* notes a pak holds */
 #define FILE_SLOTS 16               /* file slots of a pak */
+
+/* The identity word of a new profile (profile block +8, ProfileSlot.w16; a ghost of the profile carries it as ident_b): the original stored the N64
+ * address of the profile's ghost_profile_refs entry shifted left 3, or'd with the port. Saved profiles hold that value, so it is computed here from the
+ * entry's index: the table began at the address below and its entries were 4 bytes. */
+#define GHOST_PROFILE_REFS_ORIGIN 0x8013C128u   /* origin of ghost_profile_refs */
+#define GHOST_PROFILE_REF_BYTES 4u
+
+static u32 profile_ident(s32 ref_index, s32 port)
+{
+    return ((GHOST_PROFILE_REFS_ORIGIN + (u32)ref_index * GHOST_PROFILE_REF_BYTES) << 3) | (u32)port;
+}
 
 /* the string at byte offset off of the language string table */
 static const u8 *lang_str(u32 off)
@@ -711,11 +721,11 @@ ProfileRef *profile_note_create(s32 port, const u8 *name)
     pp_profile_init(ref);
     rec->note = handle;
     note = rec->note->note;
-    note->func = PAK_NOTE_FUNC_GHOST_ENTRIES_DROP;
-    note->func_arg = PAK_NOTE_FUNC_ARG_GHOST_REF_REPLACE;
+    note->func = pp_ghost_entries_drop;
+    note->func_arg = pp_ghost_ref_replace;
     block = pb_data(rec);
     pb_put32(pb_at(block, 4, 4), (u32)sched.retrace_count);
-    pb_put32(pb_at(block, 8, 4), (nat_map_n64(ref) << 3) | (u32)port);
+    pb_put32(pb_at(block, 8, 4), profile_ident((s32)(ref - ghost_profile_refs), port));
     strcpy((char *)pb_at(block, 0xD, (u32)strlen((const char *)name) + 1u), (const char *)name);
     pb_put32(pb_at(block, 0, 4), pp_pak_block_checksum(pb_at(block, 4, 0x18), 0x18));
     memcpy(rec->name, pb_at(block, 0xD, 0xD), 0xD);
@@ -884,7 +894,7 @@ static void pak_report(s32 port, PakState *r, u32 pages, int disabled_poll, s8 *
 {
     (void)pages;
     pak.error_port = (s8)port;
-    pak_error_box_show(port, (s32)r->status, retry, abort_flag, disabled_poll ? PAK_ERROR_POLL_IS_DISABLED : 0);
+    pak_error_box_show(port, (s32)r->status, retry, abort_flag, disabled_poll ? pak_error_poll_is_disabled : NULL);
     pak.error_port = (s8)0xFF;
 }
 
@@ -972,8 +982,8 @@ PakNoteHandle *pak_note_open(s32 port, const u8 *name, const u8 *ext, u32 size, 
     h = pak_note_free_list.head;
     pp_list_remove((ListHead *)&pak_note_free_list, h);
     note = h->note;
-    note->func = 0;
-    note->func_arg = 0;
+    note->func = NULL;
+    note->func_arg = NULL;
     note->port = (u8)port;
     note->file = (u8)file;
     sz = (u32)NAT_AT(r->file_size, file);

@@ -12,14 +12,16 @@
 #include "save/pak_note_cb.h"
 #include "native/nat_bounds.h"
 #include "native/nat_locks.h"
-#include "native/nat_buf.h"
+#include "save/pak_note_image.h"
 #include "save/pak_pfs.h"
 void pak_note_image_drop(PakNote *note);   /* save/pak_note_image_free.c */
 void pak_note_delete(PakNoteHandle *node);
 HandleSlot *heap_handle_alloc(Heap *heap, u32 size);
 s32 pp_pak_err_map(s32 error);
 
-extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_error_hook.error_callback) on typed flags */
+
+/* the bytes of one read: at most a whole note (123 pages of 256 bytes, the pak's data area) */
+static u8 read_bytes[123 * 256];
 
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
 {
@@ -37,21 +39,18 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
     }
     ctl = &NAT_AT(paks, port);
     req->image_handle = heap_handle_alloc(NULL, (u32)NAT_AT(ctl->file_bitmap, index) + req->length);
-    {
-        NatWin tail;
-        u8 *bitmap = nat_win_open(&tail, nat_map_n64(req->image_handle->payload) + req->length, NAT_AT(ctl->file_bitmap, index));   /* the dirty bitmap follows the image */
-
-        memset(bitmap, 0, NAT_AT(ctl->file_bitmap, index));
-        nat_win_close(&tail);
-    }
+    memset(pak_note_dirty_bitmap(req), 0, NAT_AT(ctl->file_bitmap, index));   /* the dirty bitmap follows the image */
     nat_pak_lock_take(0);
     rounded = (((u32)size + 31u) >> 5) << 5;
     for (;;) {
-        NatWin window;
-        u8 *bytes = nat_win_open(&window, nat_map_n64(req->image_handle->payload), rounded);   /* the payload the handle names now */
-        s32 result = pak_file_transfer(ctl, index, PFS_READ, offset, (s32)rounded, bytes);
+        s32 result;
 
-        nat_win_close(&window);
+        if (rounded > sizeof read_bytes) {
+            pp_fault("pak_note_load: read longer than a note", rounded);
+        }
+        pak_note_image_get(req, 0, read_bytes, rounded);   /* what the payload holds now: a read that fails part way leaves the rest */
+        result = pak_file_transfer(ctl, index, PFS_READ, offset, (s32)rounded, read_bytes);
+        pak_note_image_put(req, 0, read_bytes, rounded);   /* into the payload the handle names now */
         if (result == 0) {
             nat_pak_lock_release();
             NAT_AT(ctl->file_busy, index) = (s8)((u32)size != req->length);
@@ -65,7 +64,7 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
         }
         nat_pak_lock_release();
         pak.error_port = (s8)port;
-        pak_error_box_show(port, (s32)ctl->status, &retry, &quit, PAK_ERROR_POLL_IS_DISABLED);
+        pak_error_box_show(port, (s32)ctl->status, &retry, &quit, pak_error_poll_is_disabled);
         pak.error_port = -1;
         nat_pak_lock_take(0);
         if (retry == 0) {

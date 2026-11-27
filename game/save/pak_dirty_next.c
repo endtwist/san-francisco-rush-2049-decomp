@@ -1,30 +1,22 @@
 /*
  * pak_dirty_next — finds the first run of dirty 32-byte blocks of a note image.
  *
- * `h` is the handle of a pak note; its image is the heap payload that the note's image handle holds, and the dirty bitmap
- * follows the file bytes. Returns 0 when the note has no image. Otherwise *len starts at 0 and the bitmap is walked byte by byte
- * for the port's file bitmap length; an all-clean byte does not end a run. The first set bit starts the run (*off = its byte offset
- * in the image, *ptr = the image address plus *off, *len = 1), each following set bit adds one, and the first clear bit after it
- * ends the search. The result is *len = blocks * 32, and a return of 1 when that is not zero. The outputs are read back each
- * time round (they may alias the bitmap). A port outside the four records or a file outside the 16 entries is a fault.
+ * `h` is the handle of a pak note; its dirty bitmap follows the file bytes of its image. Returns 0 when the note has no image. Otherwise *len
+ * starts at 0 and the bitmap is walked byte by byte for the port's file bitmap length; an all-clean byte does not end a run. The first set bit
+ * starts the run (*off = its byte offset in the image, *len = 1), each following set bit adds one, and the first clear bit after it ends the
+ * search. The result is *len = blocks * 32, and a return of 1 when that is not zero. (The original also gave the run's address in the image,
+ * image + *off, through a third output; callers here use the offset.) A port outside the four records or a file outside the 16 entries is a fault.
  *
  * ROM: 0x800A1C6C (360 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "save/pak_note_image.h"
 
-s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off, u32 *ptr);
-
-static u8 image_get(u32 a)
+s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off)
 {
-    return (u8)(nat_peek_u32(a & ~3u) >> (24 - 8 * (a & 3u)));
-}
-
-s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off, u32 *ptr)
-{
-    const PakNote *n = h->note;
-    u32 bitmap;
+    PakNote *n = h->note;
+    const u8 *bitmap;
     u32 byte;
     u32 count;
 
@@ -32,10 +24,10 @@ s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off, u32 *ptr)
         return 0;
     }
     *len = 0;
-    bitmap = nat_map_n64(n->image_handle->payload) + n->length;
+    bitmap = pak_note_dirty_bitmap(n);
     count = NAT_AT(NAT_AT(paks, n->port).file_bitmap, n->file);
     for (byte = 0; byte < count; byte++) {
-        u8 bits = image_get(bitmap + byte);
+        u8 bits = bitmap[byte];
         u32 bit;
 
         if (bits == 0) {
@@ -46,10 +38,7 @@ s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off, u32 *ptr)
 
             if (bits & (1u << bit)) {
                 if (run == 0) {
-                    u32 o = ((byte << 3) + bit) << 5;
-
-                    *off = o;
-                    *ptr = o + nat_map_n64(n->image_handle->payload);
+                    *off = ((byte << 3) + bit) << 5;
                     *len = 1;
                 } else {
                     *len = run + 1;

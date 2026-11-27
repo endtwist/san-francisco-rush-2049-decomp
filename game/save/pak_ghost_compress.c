@@ -14,7 +14,8 @@
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
-u32 pp_heap_alloc_top(Heap *heap, u32 size);
+#include "save/pak_note_image.h"
+void *pp_heap_alloc_top(Heap *heap, u32 size);
 void heap_free(void *payload, s32 tag);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
 u32 pp_heap_block_size(const void *payload);
@@ -38,12 +39,8 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     u32 count = arg0->tail;                         /* n: the entries of each of the three arrays */
     s32 total = (s32)count * 3;
     u32 span = count * 3u;                          /* the bytes of the sample buffer the two moves reach */
-    NatWin sample_win;
-    NatWin packed_win;
-    NatWin tail_win;
     u8 *samples;
     u8 *packed;
-    u32 packed_n64;
     u8 header_bytes[GHOST_HEADER_BYTES];
     s32 samples_sum;
     s32 packed_len;
@@ -53,15 +50,13 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
 
     if ((u32)stride * 2u + count > span)
         span = (u32)stride * 2u + count;
-    samples = nat_win_open(&sample_win, nat_map_n64(arg0->offset), span);   /* the sample buffer: a heap payload */
+    samples = (u8 *)arg0->offset;                   /* the sample buffer: a heap payload of at least `span` bytes */
     memmove(samples + count, samples + (u32)stride, count);
     memmove(samples + (u32)((s32)count * 2), samples + (u32)(stride * 2), count);
     samples_sum = (s32)pp_pak_block_checksum(samples, (u32)total);
     arg0->cleared = 0;
-    packed_n64 = pp_heap_alloc_top(NULL, (u32)total);
-    packed = nat_win_open(&packed_win, packed_n64, (u32)total);
+    packed = (u8 *)pp_heap_alloc_top(NULL, (u32)total);
     packed_len = (s32)pp_deflate_mem(samples, (u32)total, packed, (u32)total, 9, 10, 4);
-    nat_win_close(&sample_win);                     /* the moved arrays are written before the buffer is freed */
     free_locked(arg0->offset);
     arg0->offset = NULL;
     slot = pp_pak_entry_alloc();
@@ -80,10 +75,8 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     block->checksum = pp_pak_block_checksum(header_bytes + 4, 64);
     block->stream_sum = pp_pak_block_checksum(packed, (u32)packed_len);
     block->samples_sum = (u32)samples_sum;
-    memcpy(nat_win_open(&tail_win, nat_map_n64(block) + 88u, (u32)packed_len), packed, (u32)packed_len);   /* the stream behind the header */
-    nat_win_close(&tail_win);
-    nat_win_close(&packed_win);
-    free_locked(nat_map_host(packed_n64));
+    memcpy(ghost_stream(block), packed, (u32)packed_len);   /* the stream behind the header */
+    free_locked(packed);
     entry->track = block->player;
     entry->hhigh = block->mode;
     memcpy(entry->name, block->name, 13);

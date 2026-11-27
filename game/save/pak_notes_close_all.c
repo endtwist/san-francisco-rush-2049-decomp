@@ -11,7 +11,6 @@
 #include "native/nat_bounds.h"
 void pak_note_image_drop(PakNote *note);   /* save/pak_note_image_free.c */
 
-extern void pp_ghost_entries_drop(PakNoteHandle *note);   /* save/ghost_entries_drop.c: the only target of PakNote.func (nat_dispatch.h NAT_PAK_NOTE_TARGETS) */
 
 void pp_pak_notes_close_all(s32 index);
 
@@ -26,8 +25,8 @@ void pp_pak_notes_close_all(s32 index)
         PakNote *object = handle->note;
         PakNoteHandle *next = object->next;
 
-        if (object->func != 0) {
-            pp_ghost_entries_drop(handle);
+        if (object->func != NULL) {
+            object->func(handle);
         }
         pak_note_image_drop(object);
         pp_list_remove((NatList *)&NAT_AT(pak_note_lists, handle->note->port), handle);

@@ -9,6 +9,7 @@
  * ROM: 0x800CBE08 (132 bytes)
  */
 #include "native/nat_ghost.h"
+#include "save/pak_note_image.h"
 HandleSlot *heap_handle_alloc(Heap *heap, u32 size);
 int32_t nat_inflate_ram(const uint8_t *src, size_t srclen, uint8_t *dst, size_t dstcap);   /* boot/boot_inflate.c */
 
@@ -22,11 +23,9 @@ void pp_ghost_load_inflate(PakEntrySlot *h)
 
         entry->samples = (GhostDataHandle *)heap_handle_alloc(NULL, (u32)block->samples_bytes);
         block->offset = entry->samples->samples;
-        NatWin window;
-        u8 *stream = nat_win_open(&window, nat_map_n64(block) + GHOST_HEADER_BYTES, block->bytes);   /* the deflated stream behind the header: a heap payload */
+        const u8 *stream = ghost_stream(block);   /* the deflated stream behind the header */
 
         inflated = nat_inflate_ram(stream, block->bytes, (u8 *)block->offset, (size_t)block->samples_bytes);
-        nat_win_close(&window);
         block->tail = (u32)(inflated / 3);
         /* the original also folded the inflated bytes with pak_block_checksum and dropped the value */
         block->loaded = 1;

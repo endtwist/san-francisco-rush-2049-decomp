@@ -150,7 +150,7 @@ u32 fe_td_arrow(Blit *e)
     selected = track_arrow_selected != 0;
     if (selected == 0)
         selected = !(arrow < 2);
-    pp_RenameBlit(e, (const u8 *)nat_map_host(NAT_AT(track_arrow_blit_name, kind * 2 + (s32)(s16)selected)), 1);
+    pp_RenameBlit(e, NAT_AT(track_arrow_blit_name, kind * 2 + (s32)(s16)selected), 1);
     if (part != 0) {
         f32 scale = pp_text_scale_get();
 

@@ -57,7 +57,7 @@ UiBox *ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32
         part[i]->anim_id = (u32)anim_id;
         part[i]->user_word = 0;
     }
-    part[0]->user_word = (s32)nat_map_n64(group);     /* the handle of the box the first blit belongs to */
+    part[0]->box = group;     /* the box the first blit belongs to */
     part[0]->image = group->text_b;
     part[1]->image = group->text_b;
     part[3]->image = group->text_b;

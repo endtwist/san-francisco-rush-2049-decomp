@@ -12,7 +12,7 @@
 #include "frontend/text_native.h"
 
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
-void pp_frame_callback_add(s32 arg0);   /* boot/frame_callback_add.c */
+void pp_frame_callback_add(FrameFn callback);   /* boot/frame_callback_add.c */
 
 /* byte `i` (0 = red) of a big-endian colour word */
 static u8 color_byte(u32 word, int i)
@@ -34,7 +34,7 @@ void pp_text_color_set(s32 mode)
         if (!text_pulse_started) {
             text_pulse_started = 1;
             pp_text_pulse_update();
-            pp_frame_callback_add(0x800947F0);      /* the per-frame callback text_pulse_update, as the code address the callback list holds */
+            pp_frame_callback_add(pp_text_pulse_update);   /* the per-frame callback */
         }
         from = text_shadow.shadow_color_b;
         to = text_shadow.shadow_color_a;
