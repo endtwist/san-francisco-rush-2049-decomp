@@ -11,7 +11,7 @@
  * link the ported library without the boot code, and the thunk for the registry (the client record of the caller's frame becomes a host
  * record that stays registered at the caller's address: the scheduler's list points at it).
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"

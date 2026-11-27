@@ -6,7 +6,7 @@
  *
  * ROM: 0x800015BC  viDeadlinePassed
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "boot/boot_vi.h"
 

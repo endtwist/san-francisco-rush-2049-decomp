@@ -8,7 +8,7 @@
  *
  * ROM: none (C helper)
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "pp_mem.h"
 #include "mipsi.h"
 #include <setjmp.h>
@@ -82,14 +82,14 @@ static u32 rom_frame_of(u32 addr)
  * out = the o32 outgoing area of this call: 16 + the stack-passed words. */
 u32 pp_fallback_sp(int out)
 {
-    if (pp_frame_rom_sp && pp_frame_rom_sp == pp_sp) return pp_sp & ~7u;
+    if (pp_frame_rom_sp && pp_frame_rom_sp == pp_sp) return pp_sp_n64() & ~7u;
     const PPPortInfo *cur = pp_cur_port;
     if (cur) {
         u32 rf = rom_frame_of(cur->addr);
         u32 exact = (pp_cur_entry_sp - rf) & ~7u;
-        if (rf && exact + (u32)out <= pp_sp) return exact;
+        if (rf && exact + (u32)out <= pp_sp_n64()) return exact;
     }
-    return (pp_sp - (u32)out) & ~7u;
+    return (pp_sp_n64() - (u32)out) & ~7u;
 }
 
 static int out_words(int n, const PPArg *args, u32 addr)

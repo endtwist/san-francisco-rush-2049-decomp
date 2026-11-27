@@ -7,7 +7,7 @@
  * ROM: 0x80009394  guMtxIdentF (libultra)
  * Native: a float[4][4] through the thunk's buffer (nat_nb.h).
  */
-#include "pp_rt.h"
+#include "pp_registry.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"
