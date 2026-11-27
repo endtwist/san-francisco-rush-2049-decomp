@@ -106,7 +106,7 @@ void battle_hud_setup(void)
     hit_event_next = 0;
     for (v = 0; v < 4; v++)
         battle_ovl_hit_event[v].active = 0;
-    for (v = 0; v < 3; v++) {
+    for (v = 0; v < 4; v++) {
         s32 k;
 
         battle_weapon_icon[v].kind = 8;
