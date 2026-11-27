@@ -21,7 +21,7 @@
 #include "native/nat_bounds.h"
 #include "race/native_bound.h"
 #include "native/profile_types.h"
-#include "native/nat_thunk.h"
+#include "native/nat_profile_view.h"
 
 SndCmdSlot * snd_cmd_alloc(void);
 void pp_init_state_begin(const ProfileOwner *owner);
@@ -103,7 +103,13 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
         u32 state;
 
         LATCH = 1;
-        pp_init_state_begin(current_player < 4 ? nat_profile_owner_view(nat_map_n64(players[current_player].profile)) : NULL);
+        {
+            const ProfileOwner *owner = current_player < 4 ? nat_profile_owner_of(players[current_player].profile) : NULL;   /* the player's profile chain */
+
+            pp_init_state_begin(owner);
+            if (owner != NULL)
+                nat_profile_owner_release(owner);
+        }
         state = gstate;
         pp_sfx_flag_set_effects_volume((state & DEMO) ? 0 : (state & RESTART) == 0);
         state = gstate;

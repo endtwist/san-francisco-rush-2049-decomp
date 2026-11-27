@@ -17,15 +17,6 @@
 #define G_SETFILLCOLOR 0xF7u
 #define G_FILLRECT 0xF6u
 
-/* The colour-image word of a frame buffer as the display list carries it: the buffer's physical address (the address word of the RSP,
- * gfx_address_of, without the kernel segment bits). The game's buffers are kernel-segment memory; no buffer (NULL) is the word the library
- * function answers for an unmapped address, -1. */
-#define DL_PHYSICAL_MASK 0x1FFFFFFFu
-static u32 frame_buffer_word(const void *frame_buffer)
-{
-    return frame_buffer != NULL ? gfx_address_of(frame_buffer) & DL_PHYSICAL_MASK : 0xFFFFFFFFu;
-}
-
 /* appends one command to the main display list */
 static void dl_emit(u32 w0, u32 w1)
 {
@@ -42,7 +33,7 @@ void gfx_fill_screen(u16 color)
 {
     dl_emit(G_RDPPIPESYNC << 24, 0);
     dl_emit((G_SETCIMG << 24) | (0u << 21) | (2u << 19) | ((u32)(video.width - 1) & 0xFFFu),
-            frame_buffer_word(NAT_AT(taskrec, frameidx).next_framebuffer));
+            gfx_physical(NAT_AT(taskrec, frameidx).next_framebuffer));
     dl_emit(G_SETFILLCOLOR << 24, ((u32)color << 16) | color);
     dl_emit((G_FILLRECT << 24) | (((u32)(video.width - 1) & 0x3FFu) << 14) | (((u32)(video.height - 1) & 0x3FFu) << 2), 0);
     dl_emit(G_RDPPIPESYNC << 24, 0);
