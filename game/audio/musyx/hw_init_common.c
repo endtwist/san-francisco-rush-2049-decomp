@@ -15,6 +15,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 void hw_init_common(const u32 *frequency, u16 count, u16 size, u8 mode)
@@ -37,9 +38,8 @@ void hw_init_common(const u32 *frequency, u16 count, u16 size, u8 mode)
     audio_configuration.sample_bits = 16;
     audio_configuration.mode = 1;
     for (i = 0; audio_text_probe[i] != 0; i++) {
-        MX_CHECK(i, audio_configuration.text);
-        audio_configuration.text[i] = audio_text[i];
+        NAT_AT(audio_configuration.text, i) = audio_text[i];
     }
     MX_CHECK(i, audio_configuration.text);
-    audio_configuration.text[i] = 0;
+    NAT_AT(audio_configuration.text, i) = 0;
 }

@@ -18,6 +18,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 /* the song data is big-endian bytes: an event of the list is {time u32, program u8, controller u8, pad 2, code u16, value 2 bytes} */
@@ -31,25 +32,24 @@ u8 seq_pattern_list_handle(void)
     s32 i;
     for (i = 0; i < MX_COUNT(context->list_cursor); i++) {
         u8 ended = 0;
-        MX_CHECK(i, context->list_cursor);
-        if (context->list_cursor[i] == NULL)
+        if (NAT_AT(context->list_cursor, i) == NULL)
             continue;
         active = 1;
-        while (!ended && context->list_time[i] + context->tick_half >= mxr_be32((const u8 *)context->list_cursor[i])) {
-            const u8 *event = (const u8 *)context->list_cursor[i];
+        while (!ended && context->list_time[i] + context->tick_half >= mxr_be32((const u8 *)NAT_AT(context->list_cursor, i))) {
+            const u8 *event = (const u8 *)NAT_AT(context->list_cursor, i);
             const u8 *sequence = (const u8 *)context->sequence_data;
             switch ((s32)mxr_be16(event + 8)) {
             case 0xFFFF:
-                context->list_cursor[i] = NULL;
+                NAT_AT(context->list_cursor, i) = NULL;
                 ended = 1;
                 break;
             case 65534:
                 if (context->state != 0) {
-                    context->list_cursor[i] = NULL;
+                    NAT_AT(context->list_cursor, i) = NULL;
                     ended = 1;
                     break;
                 }
-                context->list_cursor[i] = (u8 *)context->list_start[i] + (u32)(s32)mxr_be16(event + 10) * 12u;
+                NAT_AT(context->list_cursor, i) = (u8 *)context->list_start[i] + (u32)(s32)mxr_be16(event + 10) * 12u;
                 context->list_time[i] = mxr_be32(sequence + 20);
                 context->list_fraction[i] = 0;
                 if (first_loop) {
@@ -82,7 +82,7 @@ u8 seq_pattern_list_handle(void)
                     seq_program_change(context, event[4], context->track_channel[i]);
                 if (event[5] != 255)
                     seq_channel_volume_set(event[5], context->track_channel[i]);
-                context->list_cursor[i] = (u8 *)context->list_cursor[i] + 12;
+                NAT_AT(context->list_cursor, i) = (u8 *)NAT_AT(context->list_cursor, i) + 12;
                 break;
             }
             }

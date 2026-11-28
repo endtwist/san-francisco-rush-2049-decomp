@@ -13,15 +13,15 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 void seq_modwheel_stream_handle(void)
 {
     SequenceContext *context = seq.current_context;
     s32 i;
     for (i = 0; i < MX_COUNT(context->track_mod_stream); i++) {
-        MX_CHECK(i, context->track_mod_stream);
-        while (context->track_mod_stream[i] != NULL) {
-            const u8 *stream = (const u8 *)context->track_mod_stream[i];
+        while (NAT_AT(context->track_mod_stream, i) != NULL) {
+            const u8 *stream = (const u8 *)NAT_AT(context->track_mod_stream, i);
             u8 first = stream[0];
             u8 second = stream[1];
             u32 now;
@@ -30,7 +30,7 @@ void seq_modwheel_stream_handle(void)
             u32 deadline;
             s16 change;
             if (first == 0x80 && second == 0) {
-                context->track_mod_stream[i] = NULL;
+                NAT_AT(context->track_mod_stream, i) = NULL;
                 break;
             }
             now = (u32)context->track_whole[i] + context->tick_half;
@@ -45,18 +45,18 @@ void seq_modwheel_stream_handle(void)
             if (now < deadline) {
                 break;
             }
-            context->track_mod_stream[i] = (u8 *)context->track_mod_stream[i] + width;
+            NAT_AT(context->track_mod_stream, i) = (u8 *)NAT_AT(context->track_mod_stream, i) + width;
             context->track_mod_time[i] = deadline;
-            stream = (const u8 *)context->track_mod_stream[i];
+            stream = (const u8 *)NAT_AT(context->track_mod_stream, i);
             first = stream[0];
             second = stream[1];
             if (first & 0x80) {
                 change = (s16)(u16)((((u32)first << 8) | second) << 1);
                 change = (s16)(change >> 1);
-                context->track_mod_stream[i] = (u8 *)context->track_mod_stream[i] + 2;
+                NAT_AT(context->track_mod_stream, i) = (u8 *)NAT_AT(context->track_mod_stream, i) + 2;
             } else {
                 change = (s8)first;
-                context->track_mod_stream[i] = (u8 *)context->track_mod_stream[i] + 1;
+                NAT_AT(context->track_mod_stream, i) = (u8 *)NAT_AT(context->track_mod_stream, i) + 1;
             }
             context->track_mod_value[i] = (u16)(context->track_mod_value[i] + change);
             inpSetMidiCtrl(1, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] >> 7));

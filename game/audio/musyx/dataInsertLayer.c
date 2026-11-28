@@ -14,6 +14,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 s32 dataInsertLayer(u16 id, const u8 *payload, u16 parameter)
@@ -42,8 +43,7 @@ s32 dataInsertLayer(u16 id, const u8 *payload, u16 parameter)
             return 0;
         }
     } else if (data_registry.layer_count < 256) {
-        MX_CHECK(i, layer_table);
-        entry = &layer_table[i];
+        entry = &NAT_AT(layer_table, i);
         data_registry.layer_count = data_registry.layer_count + 1;
     } else {
         hwEnableIrq();

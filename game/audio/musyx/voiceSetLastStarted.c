@@ -7,6 +7,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 void voiceSetLastStarted(VoiceState *voice)
@@ -16,11 +17,9 @@ void voiceSetLastStarted(VoiceState *voice)
         index = voice->identifier;
         index = index & 0xFF;
         if (voice->set == 255) {
-            MX_CHECK(index, last_started);
-            last_started[index].voice_index = (u8)index;
+            NAT_AT(last_started, index).voice_index = (u8)index;
         } else {
-            MX_CHECK(voice->set * 16 + voice->channel, last_started_sets);
-            last_started_sets[voice->set * 16 + voice->channel] = (u8)index;
+            NAT_AT(last_started_sets, voice->set * 16 + voice->channel) = (u8)index;
         }
     }
 }

@@ -17,6 +17,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 s32 dataInsertMacro(u16 id, const u8 *payload)
@@ -29,8 +30,7 @@ s32 dataInsertMacro(u16 id, const u8 *payload)
     s32 j;
     MX_CHECK_COUNT(data_registry.macro_count, macro_table);
     hwDisableIrq();
-    MX_CHECK(id >> 6, macro_ranges);
-    range = &macro_ranges[id >> 6];
+    range = &NAT_AT(macro_ranges, id >> 6);
     if (range->count == 0) {
         range->first = (u16)data_registry.macro_count;
         first = range->first;
@@ -57,8 +57,7 @@ s32 dataInsertMacro(u16 id, const u8 *payload)
         for (j = data_registry.macro_count - 1; j >= position; --j) {
             macro_table[j + 1] = macro_table[j];
         }
-        MX_CHECK(position, macro_table);
-        entry = &macro_table[position];
+        entry = &NAT_AT(macro_table, position);
         entry->payload = (u8 *)payload;
         entry->id = id;
         entry->references = 1;

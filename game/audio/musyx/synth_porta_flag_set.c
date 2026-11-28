@@ -8,16 +8,15 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 /* Set 255 is the table of the 32 external voices; the other sets are 16 channels each. */
 void synth_porta_flag_set(u8 channel, u8 set, u8 value)
 {
     if (set != 255) {
-        MX_CHECK(set * 16 + channel, porta_active);
-        porta_active[set * 16 + channel] = value;
+        NAT_AT(porta_active, set * 16 + channel) = value;
     } else {
-        MX_CHECK(channel, synth_porta_flags);
-        synth_porta_flags[channel] = value;
+        NAT_AT(synth_porta_flags, channel) = value;
     }
 }

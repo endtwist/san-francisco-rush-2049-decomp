@@ -11,14 +11,14 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 s32 macSetExternalKeyoff(u32 id)
 {
     VoiceState *voice;
     if (id != 0xFFFFFFFFu) {
-        MX_CHECK(id & 0xFF, synth_voice_table);
-        voice = &synth_voice_table[id & 0xFF];
+        voice = &NAT_AT(synth_voice_table, id & 0xFF);
         if (voice->identifier == id) {
             voice->flags = voice->flags | 8;
             return 0;

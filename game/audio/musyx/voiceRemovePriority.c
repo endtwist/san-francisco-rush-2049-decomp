@@ -8,6 +8,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 /* Takes the voice off the list of its priority level (voice_channel_head chain of voice_priority_links links); a level whose list
@@ -16,31 +17,24 @@ void voiceRemovePriority(VoiceState *state)
 {
     VoicePriorityLink *link;
     VoiceLevelLink *group;
-    MX_CHECK(state->identifier & 0xFF, voice_priority_links);
-    link = &voice_priority_links[state->identifier & 0xFF];
+    link = &NAT_AT(voice_priority_links, state->identifier & 0xFF);
     if (link->active == 1) {
         if (link->previous != 255) {
-            MX_CHECK(link->previous, voice_priority_links);
-            voice_priority_links[link->previous].next = link->next;
+            NAT_AT(voice_priority_links, link->previous).next = link->next;
         } else {
-            MX_CHECK(state->priority_level, voice_channel_head);
-            voice_channel_head[state->priority_level].voice_index = link->next;
+            NAT_AT(voice_channel_head, state->priority_level).voice_index = link->next;
         }
         if (link->next != 255) {
-            MX_CHECK(link->next, voice_priority_links);
-            voice_priority_links[link->next].previous = link->previous;
+            NAT_AT(voice_priority_links, link->next).previous = link->previous;
         } else if (link->previous == 255) {
-            MX_CHECK(state->priority_level, voice_level_links);
-            group = &voice_level_links[state->priority_level];
+            group = &NAT_AT(voice_level_links, state->priority_level);
             if (group->previous != 0xFFFF) {
-                MX_CHECK(group->previous, voice_level_links);
-                voice_level_links[group->previous].next = group->next;
+                NAT_AT(voice_level_links, group->previous).next = group->next;
             } else {
                 voice_group_list.head = group->next;
             }
             if (group->next != 0xFFFF) {
-                MX_CHECK(group->next, voice_level_links);
-                voice_level_links[group->next].previous = group->previous;
+                NAT_AT(voice_level_links, group->next).previous = group->previous;
             }
         }
         link->active = 0;
