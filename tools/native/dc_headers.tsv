@@ -368,8 +368,12 @@ game/audio/car_model_tables_init.c	dc-include: "dc_tex_banks.h"
 game/audio/car_model_tables_init.c	dc-pre: dc_model_banks_prepare();   (the model banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/audio/car_model_tables_init.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/audio/text_right_align_x.c	dc-include: "native/nat_font.h"
+game/audio/text_right_align_x.c	dc-include: "dc_font.h"
+game/audio/text_right_align_x.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
 game/audio/text_right_align_x.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/audio/text_draw_fitted.c	dc-include: "native/nat_font.h"
+game/audio/text_draw_fitted.c	dc-include: "dc_font.h"
+game/audio/text_draw_fitted.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
 game/audio/text_draw_fitted.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/audio/text_font_tables_refresh.c	dc-include: "native/nat_font.h"
 game/audio/text_font_tables_refresh.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
