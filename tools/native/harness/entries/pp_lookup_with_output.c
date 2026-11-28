@@ -20,10 +20,14 @@ static PPRet dc_thunk_pp_lookup_with_output(const PPArg *a)
     memset(&r, 0, sizeof r);
     memset(&table, 0, sizeof table);
     if (a[0].v.i != 0) {
-        table.header_addr = nb_get_u32(a[0].v.i);
+        u32 entries = nb_get_u32(a[0].v.i + 8);
+
+        /* the function reads the count and the entries words only (a recorded call holds no header word): the entries word is the base of the absolute
+         * words then, the resource's bytes before and after it are those of the same block */
+        table.header_addr = nb_get_u32(a[0].v.i) != 0 ? nb_get_u32(a[0].v.i) : entries;
         table.header = (u8 *)nat_map_host(table.header_addr);
         table.count = (s32)nb_get_u32(a[0].v.i + 4);
-        table.entries = res_chunks_at(&table, nb_get_u32(a[0].v.i + 8));
+        table.entries = res_chunks_at(&table, entries);
     }
     if (a[2].v.i != 0)
         out = out0 = (s32)nb_get_u32(a[2].v.i);
