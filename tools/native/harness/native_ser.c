@@ -737,6 +737,20 @@ void nat_ser_array_end_add(u32 v)
     if (g_nbnd == g_bndcap) { g_bndcap = g_bndcap ? 2 * g_bndcap : 64; g_bnd = realloc(g_bnd, g_bndcap * sizeof *g_bnd); }
     g_bnd[g_nbnd].phys = PHYS(v); g_bnd[g_nbnd].sid = -1; g_nbnd++;
 }
+/* the same after the import (a bank another thread's switch event loads: its words come in a patch): the place goes in at its sorted position */
+void nat_ser_array_end_insert(u32 v)
+{
+    u32 n = g_nbnd, k;
+
+    nat_ser_array_end_add(v);
+    if (g_nbnd == n) return;
+    for (k = n; k > 0 && g_bnd[k - 1].phys > g_bnd[n].phys; k--) {}
+    if (k != n) {
+        ArrBound b = g_bnd[n];
+        memmove(&g_bnd[k + 1], &g_bnd[k], (size_t)(n - k) * sizeof *g_bnd);
+        g_bnd[k] = b;
+    }
+}
 static void array_bounds_build(const u8 *img)
 {
     g_nbnd = 0;

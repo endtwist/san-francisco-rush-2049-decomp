@@ -1474,6 +1474,35 @@ static void kqueue_patch(u32 phys, u32 v)
 
 static int dc_in_heap_arena(u32 phys);    /* below: the heaps of the case */
 static void dc_heap_words_patched(void);
+/* A patch that writes a bank's first-record word (another thread's resource load, a switch event of the case): the bank's records end with its count, as
+ * dc_ptr_roots_bounds bounds the banks of the import. Without the bound the typed pointer's array ran over the whole resource block (a car model's OBHD
+ * records over its display lists and vertices), and the level pointers the same patch brings in landed inside those records. */
+static u32 dc_member_origin(const void *member);
+static void dc_patched_bank_bounds(const u32 *phys, const u32 *val, int n)
+{
+    static const struct { const void *member; size_t bank_size; unsigned nbanks; u32 stride, max; } banks[] = {
+        { &texture_tabs[0].first, sizeof texture_tabs[0], sizeof texture_tabs / sizeof texture_tabs[0], 36u, 8192u },
+        { &palette_tabs[0].pal, sizeof palette_tabs[0], sizeof palette_tabs / sizeof palette_tabs[0], 24u, 8192u },
+        { &model_tabs[0].ptr, sizeof model_tabs[0], sizeof model_tabs / sizeof model_tabs[0], 88u, 4096u },
+    };
+
+    for (unsigned b = 0; b < sizeof banks / sizeof banks[0]; b++)
+        for (unsigned slot = 0; slot < banks[b].nbanks; slot++) {
+            u32 at = dc_member_origin((const u8 *)banks[b].member + slot * banks[b].bank_size) & 0x1FFFFFFFu, first = 0, count = 0;
+            int has_first = 0, has_count = 0;
+
+            if (at == 0) continue;
+            for (int i = 0; i < n; i++) {
+                if ((phys[i] & 0x1FFFFFFFu) == at) { first = val[i]; has_first = 1; }
+                if ((phys[i] & 0x1FFFFFFFu) == at + 4u) { count = val[i]; has_count = 1; }
+            }
+            if (!has_first || first == 0) continue;
+            if (!has_count) count = nat_peek_u32(0x80000000u | (at + 4u));
+            if (count != 0 && count <= banks[b].max) nat_ser_array_end_insert(first + count * banks[b].stride);
+            nat_ser_array_end_insert(first);
+        }
+}
+
 void dc_native_patch(const u32 *phys, const u32 *val, int n)
 {
     int queue = 0;
@@ -1491,6 +1520,7 @@ void dc_native_patch(const u32 *phys, const u32 *val, int n)
 
     for (int i = 0; i < n; i++)
         if ((phys[i] & 0x1FFFFFFFu) < 0x800000u && npatched < PATCHED_MAX) patched[npatched++] = phys[i] & 0x1FFFFFFFu;
+    dc_patched_bank_bounds(phys, val, n);
     nat_patch_words(phys, val, n);
     for (int i = 0; i < n; i++)
         if (dc_in_heap_arena(phys[i])) { dc_heap_words_patched(); break; }   /* a header word: the Block records of the places it names */
@@ -1610,6 +1640,14 @@ static void dc_ptr_roots_bounds(const u8 *img)
             }
 }
 __attribute__((constructor)) static void dc_ptr_roots_bounds_hook(void) { nat_ser_bounds_hook = dc_ptr_roots_bounds; }
+/* the loader's own records of a resource a call loads (res_slot_fixup -> nat_res_typed_attach: the model, texture and palette arrays a bank's pointer then
+ * names) are in the address map, so the export writes the addresses of the resource's records the original's words hold (the text dc-pre did this only
+ * for the screens that load a font; fe_car_setup loads a car's art the same way) */
+__attribute__((constructor)) static void dc_res_typed_map_hooks(void)
+{
+    nat_res_typed_map_hook = nat_foreign_add;
+    nat_res_typed_unmap_hook = nat_foreign_remove;
+}
 
 static int cmp_u32(const void *a, const void *b) { u32 x = *(const u32 *)a, y = *(const u32 *)b; return x < y ? -1 : x > y; }
 static const u32 *g_touch; static u32 g_ntouch;
