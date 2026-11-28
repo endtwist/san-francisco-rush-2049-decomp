@@ -737,6 +737,9 @@ static void *heap_view_at(s32 sid, u32 phys)
          * slot table of a 160-byte GhostSlotTable) must not take the header after it, whose Block record the claim would end */
         u32 lo = 0, hi = nat_ser_nobj, size = nat_structs[sid].n64_size;
         while (lo < hi) { u32 mid = (lo + hi) / 2; if (PHYS(nat_ser_obj[mid].n64) <= phys) lo = mid + 1; else hi = mid; }
+        /* only a block header ends it: another record inside the claim is one the record embeds (the Xform over a venue model node's matrix, that
+         * models[].obj names: a node cut to its name read sibling 0, and model_node_tree_create walked node 0 for ever) */
+        while (lo < nat_ser_nobj && PHYS(nat_ser_obj[lo].n64) - phys < size && nat_ser_obj[lo].sid != NAT_SID_Block && nat_ser_obj[lo].sid != NAT_SID_Heap) lo++;
         if (lo < nat_ser_nobj && PHYS(nat_ser_obj[lo].n64) - phys < size) return nat_heap_record_reuse(sid, place, PHYS(nat_ser_obj[lo].n64) - phys);
     }
     return nat_heap_view(sid, place, 0);
