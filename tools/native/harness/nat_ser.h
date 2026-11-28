@@ -32,7 +32,10 @@ void nat_each_mapped(NatRangeFn fn, void *ud);
  * nat_import) forgets every object. nat_obj_n64 is the N64 address an object was registered at (0: not an object). */
 void *nat_obj_at(s32 sid, u32 n64);
 void *nat_obj_new(s32 sid, u32 n64);
-/* `count` records of an array type at n64, `stride` N64 bytes apart (the records of the heap block they lie in), when no object stands there yet */
+/* the record array of an array type that holds the record at n64, when no object stands there yet: its extent from the model's arraycount row or the
+ * block header (native_ser.c array_extent); without one, nat_obj_at. Returns the record at n64. */
+void *nat_obj_array_at(s32 sid, u32 n64);
+/* `count` records of an array type at n64, `stride` N64 bytes apart, that an allocation of the caller makes (its count), when no object stands there yet */
 void *nat_obj_records_at(s32 sid, u32 n64, u32 count, u32 stride);
 /* nat_obj_new for a record of a variable count: only its first `bytes` bytes (the elements of an array member in them) are the record's */
 void *nat_obj_new_bytes(s32 sid, u32 n64, u32 bytes);

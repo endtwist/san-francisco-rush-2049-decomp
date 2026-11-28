@@ -34,7 +34,6 @@
 #include "native/nat_hw.h"             /* nat_hw_rsp_task: the RSP's copy of the task */
 #include "native/nat_data_section.h"  /* nat_code_image_hook: the decoder's output places of a code image */
 #include "runtime/pp_shadow.h"
-#define DC_PI_REQUESTS_EXTRA 32u           /* PI requests past pi_request_count a call may append (dc-objects: pi_requests) */
 #define DC_DEFAULT_HEAP_WORD 0x801527C8u   /* heap.default_heap: the word a case reads when it reads the default heap */
 #include "../../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
@@ -1481,35 +1480,6 @@ static void kqueue_patch(u32 phys, u32 v)
 
 static int dc_in_heap_arena(u32 phys);    /* below: the heaps of the case */
 static void dc_heap_words_patched(void);
-/* A patch that writes a bank's first-record word (another thread's resource load, a switch event of the case): the bank's records end with its count, as
- * dc_ptr_roots_bounds bounds the banks of the import. Without the bound the typed pointer's array ran over the whole resource block (a car model's OBHD
- * records over its display lists and vertices), and the level pointers the same patch brings in landed inside those records. */
-static u32 dc_member_origin(const void *member);
-static void dc_patched_bank_bounds(const u32 *phys, const u32 *val, int n)
-{
-    static const struct { const void *member; size_t bank_size; unsigned nbanks; u32 stride, max; } banks[] = {
-        { &texture_tabs[0].first, sizeof texture_tabs[0], sizeof texture_tabs / sizeof texture_tabs[0], 36u, 8192u },
-        { &palette_tabs[0].pal, sizeof palette_tabs[0], sizeof palette_tabs / sizeof palette_tabs[0], 24u, 8192u },
-        { &model_tabs[0].ptr, sizeof model_tabs[0], sizeof model_tabs / sizeof model_tabs[0], 88u, 4096u },
-    };
-
-    for (unsigned b = 0; b < sizeof banks / sizeof banks[0]; b++)
-        for (unsigned slot = 0; slot < banks[b].nbanks; slot++) {
-            u32 at = dc_member_origin((const u8 *)banks[b].member + slot * banks[b].bank_size) & 0x1FFFFFFFu, first = 0, count = 0;
-            int has_first = 0, has_count = 0;
-
-            if (at == 0) continue;
-            for (int i = 0; i < n; i++) {
-                if ((phys[i] & 0x1FFFFFFFu) == at) { first = val[i]; has_first = 1; }
-                if ((phys[i] & 0x1FFFFFFFu) == at + 4u) { count = val[i]; has_count = 1; }
-            }
-            if (!has_first || first == 0) continue;
-            if (!has_count) count = nat_peek_u32(0x80000000u | (at + 4u));
-            if (count != 0 && count <= banks[b].max) nat_ser_array_end_insert(first + count * banks[b].stride);
-            nat_ser_array_end_insert(first);
-        }
-}
-
 void dc_native_patch(const u32 *phys, const u32 *val, int n)
 {
     int queue = 0;
@@ -1527,7 +1497,6 @@ void dc_native_patch(const u32 *phys, const u32 *val, int n)
 
     for (int i = 0; i < n; i++)
         if ((phys[i] & 0x1FFFFFFFu) < 0x800000u && npatched < PATCHED_MAX) patched[npatched++] = phys[i] & 0x1FFFFFFFu;
-    dc_patched_bank_bounds(phys, val, n);
     nat_patch_words(phys, val, n);
     for (int i = 0; i < n; i++)
         if (dc_in_heap_arena(phys[i])) { dc_heap_words_patched(); break; }   /* a header word: the Block records of the places it names */
@@ -1563,72 +1532,6 @@ void dc_native_poke_local(u32 n64, u32 val) { u32 *p = (u32 *)nat_foreign_host(n
 extern const DcPtrRoot dc_ptr_roots[] __attribute__((weak));
 extern const unsigned dc_nptr_roots __attribute__((weak));
 
-/* the words of the typed pointer variables bound the record arrays the import guesses (native_ser.c array_bounds_build) */
-static u32 dc_img_be32(const u8 *img, u32 n64) { const u8 *b = img + (n64 & 0x1FFFFFFFu); return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3]; }
-static u32 dc_member_origin(const void *member) { u32 w; return nat_root_origin(member, &w) ? w : 0; }
-static void dc_ptr_roots_bounds(const u8 *img)
-{
-    /* the record arrays of the texture, palette and model banks (NlTexture, NlPalette, NlModel: texture_tabs / palette_tabs / model_tabs) end with the bank's
-     * count of records, none runs over the first record of another bank (a bank whose count word is 0 or not in the case is bounded by the next bank's
-     * records), and none runs over the font block text.bank names (the loader's font records, nat_font.c): a bank or a glyph page texture whose block header the case does not hold is bounded by them */
-    for (unsigned slot = 0; slot < sizeof texture_tabs / sizeof texture_tabs[0]; slot++) {
-        u32 at = dc_member_origin(&texture_tabs[slot].first), first, count;
-        if (at == 0) continue;
-        first = dc_img_be32(img, at);
-        count = dc_img_be32(img, at + 4u);
-        if (first != 0 && count != 0 && count <= 8192u) nat_ser_array_end_add(first + count * 36u);
-        if (first != 0) nat_ser_array_end_add(first);      /* a bank's first record: the records of a bank before it do not run over it */
-    }
-    for (unsigned slot = 0; slot < sizeof palette_tabs / sizeof palette_tabs[0]; slot++) {     /* the palette banks: 24-byte records */
-        u32 at = dc_member_origin(&palette_tabs[slot].pal), first, count;
-        if (at == 0) continue;
-        first = dc_img_be32(img, at);
-        count = dc_img_be32(img, at + 4u);
-        if (first != 0 && count != 0 && count <= 8192u) nat_ser_array_end_add(first + count * 24u);
-        if (first != 0) nat_ser_array_end_add(first);      /* a bank's first record: the records of a bank before it do not run over it */
-    }
-    for (unsigned slot = 0; slot < sizeof model_tabs / sizeof model_tabs[0]; slot++) {     /* the model banks: 88-byte records */
-        u32 at = dc_member_origin(&model_tabs[slot].ptr), first, count;
-        if (at == 0) continue;
-        first = dc_img_be32(img, at);
-        count = dc_img_be32(img, at + 4u);
-        if (first != 0 && count != 0 && count <= 4096u) nat_ser_array_end_add(first + count * 88u);
-        if (first != 0) nat_ser_array_end_add(first);      /* a bank's first record: the records of a bank before it do not run over it */
-    }
-    {
-        u32 at = dc_member_origin(&text.bank);
-        if (at != 0) nat_ser_array_end_add(dc_img_be32(img, at));
-    }
-    {
-        /* the loaded road block (road_tables_init: the header, then the segments, the collision grid, the polygons, the vertices, the moving collision
-         * items and the index lists back to back) is loader bytes, no record array runs into it: a texture bank whose count word is not in the case ran its
-         * guessed records over the grid of a battle arena, so the grid's halfwords were read from host-order words (race_frame_update, cov__ft_arenas_battle) */
-        const void *road_places[] = { &chase_cam_target, &g_segs.table_addr, &g_grid_base, &g_polys, &g_verts, &movcoll_items, &g_vidx, &g_polylists };
-        for (unsigned k = 0; k < sizeof road_places / sizeof road_places[0]; k++) {
-            u32 at = dc_member_origin(road_places[k]);
-            u32 w = at != 0 ? dc_img_be32(img, at) : 0;
-            if (w >= 0x80000000u && w < 0x80800000u) nat_ser_array_end_add(w);
-        }
-    }
-    {   /* the request array of the running DMA list (pi_list.requests, 12-byte PiRequest records) ends after the list's count of requests, and no record array
-         * runs over a request's destination buffer (the sample cache lines the requests fill lie in the block after the request work area) */
-        u32 at = dc_member_origin(&pi_list.requests), list = dc_member_origin(&pi_list.active);
-        if (at != 0 && list != 0) {
-            u32 first = dc_img_be32(img, at), count = dc_img_be32(img, list) & 0xFFFFu;
-            if (first != 0) {
-                nat_ser_array_end_add(first + count * 12u);
-                for (u32 k = 0; k < count && k < 256u && (first & 0x1FFFFFFFu) + 12u * k + 12u <= RDRAM_MAX; k++) nat_ser_array_end_add(dc_img_be32(img, first + 12u * k + 8u));
-            }
-        }
-    }
-    if (&dc_ptr_roots[0] && &dc_nptr_roots)
-        for (unsigned i = 0; i < dc_nptr_roots; i++)
-            if ((dc_ptr_roots[i].n64 & 0x1FFFFFFFu) + 4u <= RDRAM_MAX) {
-                const u8 *b = img + (dc_ptr_roots[i].n64 & 0x1FFFFFFFu);
-                nat_ser_array_bound_add((u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3], dc_ptr_roots[i].sid);
-            }
-}
-__attribute__((constructor)) static void dc_ptr_roots_bounds_hook(void) { nat_ser_bounds_hook = dc_ptr_roots_bounds; }
 /* the loader's own records of a resource a call loads (res_slot_fixup -> nat_res_typed_attach: the model, texture and palette arrays a bank's pointer then
  * names) are in the address map, so the export writes the addresses of the resource's records the original's words hold (the text dc-pre did this only
  * for the screens that load a font; fe_car_setup loads a car's art the same way) */
@@ -2320,11 +2223,10 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     lang_block_view();
     dc_res_slot_handles();
     if (!objects || !*objects) { g_touch = NULL; g_ntouch = 0; free(t); return; }
-    /* `dc-objects: pi_requests`: the PI request list is the PiRequest records of its heap block (hw_dma_init, MX_ALLOC_RECORDS); the case holds no header of the
-     * block, so the records are the ones the frame can fill: the requests queued so far and as many again as a call appends (DC_PI_REQUESTS_EXTRA). Made
-     * first: the records a typed pointer imports run to the next object, over the codebook and cache blocks after the list. */
+    /* `dc-objects: pi_requests`: the PI request list is the PiRequest records of its heap block (hw_dma_init, MX_ALLOC_RECORDS: hw.dma_slot_count * 2 of
+     * them, the model's arraycount row), made first */
     if (wanted(objects, "pi_requests", NULL) && is_touched(0x8003802Cu) && pi_requests != NULL && pi_requests != NAT_PTR_NONE && nat_obj_n64(pi_requests) == 0)
-        pi_requests = (PiRequest *)nat_obj_records_at(NAT_SID_PiRequest, nat_map_n64(pi_requests), (u32)pi_request_count + DC_PI_REQUESTS_EXTRA, 12u);
+        pi_requests = (PiRequest *)nat_obj_array_at(NAT_SID_PiRequest, nat_map_n64(pi_requests));
     if (&dc_ptr_roots[0] && &dc_nptr_roots)
         for (unsigned i = 0; i < dc_nptr_roots; i++)
             if (wanted(objects, dc_ptr_roots[i].name, NULL) && is_touched(dc_ptr_roots[i].n64)) make_object(dc_ptr_roots[i].slot, dc_ptr_roots[i].sid);

@@ -64248,6 +64248,31 @@ const NatHeapType nat_heap_types[] = {
     { 0, 0 }
 };
 const unsigned nat_nheap_types = 46;
+const NatArrayCount nat_array_counts[] = {
+    { NAT_SID_SndNode, &snd_sources.table, &snd_sources.capacity, sizeof snd_sources.capacity, 1, 0, 0, 1, 0, 0, "snd_sources.table", "snd_sources.capacity" },   /* boot_gfx: the sound sources */
+    { NAT_SID_SndPriorityNode, &snd_priority_tree.nodes, &snd_sources.capacity, sizeof snd_sources.capacity, 1, 0, 0, 1, 0, 0, "snd_priority_tree.nodes", "snd_sources.capacity" },   /* boot_gfx: one priority node per source */
+    { NAT_SID_EventNode, &events.pool, NULL, 0, 1, 0, 6, 1, 0, 0, "events.pool", "6" },   /* boot_gfx: EVENT_COUNT event nodes */
+    { NAT_SID_VoiceSlot, &snd_voices.table, &snd_voice_slot_count.count, sizeof snd_voice_slot_count.count, 1, 0, 0, 1, 0, 0, "snd_voices.table", "snd_voice_slot_count.count" },   /* voices_init */
+    { NAT_SID_VoiceReq, &voice_req.pool, &snd_voice_slot_count.count, sizeof snd_voice_slot_count.count, 3, 0, 0, 1, 0, 0, "voice_req.pool", "snd_voice_slot_count.count*3" },   /* voices_init: three requests per voice */
+    { NAT_SID_ListenerNode, &snd_buffers.listener, &snd_buffers.listener_count, sizeof snd_buffers.listener_count, 1, 0, 0, 1, 0, 0, "snd_buffers.listener", "snd_buffers.listener_count" },   /* snd_listener_voice_pools_init */
+    { NAT_SID_VoiceEntity, &snd_buffers.voice_manager, &snd_buffers.voice_manager_count, sizeof snd_buffers.voice_manager_count, 1, 0, 0, 1, 0, 0, "snd_buffers.voice_manager", "snd_buffers.voice_manager_count" },   /* snd_listener_voice_pools_init */
+    { NAT_SID_PiRequest, &pi_requests, &hw.dma_slot_count, sizeof hw.dma_slot_count, 2, 0, 0, 1, 0, 0, "pi_requests", "hw.dma_slot_count*2" },   /* hw_dma_init: the request list */
+    { NAT_SID_PiRequest, &pi_list.requests, &pi_list.count, sizeof pi_list.count, 1, 0, 0, 1, 0, 0, "pi_list.requests", "pi_list.count" },   /* dma_list_start: the running DMA list's requests */
+    { NAT_SID_CodebookNode, &codebook_nodes, &hw.dma_slot_count, sizeof hw.dma_slot_count, 1, 0, 0, 1, 0, 0, "codebook_nodes", "hw.dma_slot_count" },   /* hw_dma_init -> hw_codebook_cache_init */
+    { NAT_SID_AudioBlock, &hw.sfd_buffer0, &hw.sfd_block_count, sizeof hw.sfd_block_count, 1, 0, 0, 1, 0, 0, "hw.sfd_buffer0", "hw.sfd_block_count" },   /* hw_voices_alloc */
+    { NAT_SID_AudioBlock, &hw.sfd_buffer1, &hw.sfd_block_count, sizeof hw.sfd_block_count, 1, 0, 0, 1, 0, 0, "hw.sfd_buffer1", "hw.sfd_block_count" },
+    { NAT_SID_ObjNode, &obj_pool.mem, &obj_pool.count, sizeof obj_pool.count, 1, 0, 0, 1, 0, 0, "obj_pool.mem", "obj_pool.count" },   /* level_object_pools_init: the battle pool's nodes */
+    { NAT_SID_ObjNode, &obj_pool_nodes, NULL, 0, 1, 0, 15, 1, 0, 0, "obj_pool_nodes", "15" },   /* level_object_pools_init: SMALL_POOL_NODES nodes in the 120-byte block */
+    { NAT_SID_NlTexture, &texture_tabs[0].first, &texture_tabs[0].count, sizeof texture_tabs[0].count, 1, 0, 0, sizeof texture_tabs / sizeof texture_tabs[0], sizeof texture_tabs[0], sizeof texture_tabs[0], "texture_tabs[].first", "texture_tabs[].count" },   /* the loader's TXHD records of a texture bank */
+    { NAT_SID_NlPalette, &palette_tabs[0].pal, &palette_tabs[0].count, sizeof palette_tabs[0].count, 1, 0, 0, sizeof palette_tabs / sizeof palette_tabs[0], sizeof palette_tabs[0], sizeof palette_tabs[0], "palette_tabs[].pal", "palette_tabs[].count" },   /* the PLHD records of a palette bank */
+    { NAT_SID_NlModel, &model_tabs[0].ptr, &model_tabs[0].count, sizeof model_tabs[0].count, 1, 0, 0, sizeof model_tabs / sizeof model_tabs[0], sizeof model_tabs[0], sizeof model_tabs[0], "model_tabs[].ptr", "model_tabs[].count" },   /* the OBHD records of a model bank */
+    { NAT_SID_SampleCacheLine, &sample_cache_lines, NULL, 0, 1, 0, 0, 1, 0, 0, "sample_cache_lines", "block" },   /* hw_sample_cache_init: sample_cache_lines_per_voice[mode] * voices records (hw_dma_init), a product no member keeps */
+    { NAT_SID_PakEntry, &profile_slot_records, NULL, 0, 1, 0, 0, 1, 0, 0, "profile_slot_records", "block" },   /* profile_slots_init: (expansion_pak ? 12 : 1) * 3 records, a count no member keeps */
+    { NAT_SID_VtxRec, &track_venue_dl[0].verts, &fe_ovl.track_select_vertex_rows, sizeof fe_ovl.track_select_vertex_rows, 4, 4, 0, sizeof track_venue_dl / sizeof track_venue_dl[0], sizeof track_venue_dl[0], 0, "track_venue_dl[].verts", "fe_ovl.track_select_vertex_rows*4+4" },   /* fe10_tracksetup.c: heap_block(rows * 64 + 0x40) of 16-byte vertices */
+    { NAT_SID_GfxCmd, &track_venue_dl[0].dl, &fe_ovl.track_select_vertex_rows, sizeof fe_ovl.track_select_vertex_rows, 5, 7, 0, sizeof track_venue_dl / sizeof track_venue_dl[0], sizeof track_venue_dl[0], 0, "track_venue_dl[].dl", "fe_ovl.track_select_vertex_rows*5+7" },   /* fe10_tracksetup.c: heap_block(rows * 40 + 0x38) of 8-byte commands */
+    { 0, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, NULL, NULL }
+};
+const unsigned nat_narray_counts = 21;
 
 
 /* overlay A (frontend): the bss of the overlay, [0x803B9A50, 0x803BAE20): every root and untyped run of the model inside it and the bytes the overlay region block holds there zeroed, as the overlay loader's bzero of the bss does */

@@ -16,8 +16,6 @@
 #include "nat_thunk.h"
 #include "dc_thunk.h"
 
-#define DC_PI_EXTRA 32u          /* entries past pi_request_count that the call may append */
-
 #define DC_ARRAYS 16
 typedef struct { s32 sid; u32 n64, count; u8 *host, *orig; } DcArr;
 static DcArr dc_arr_[DC_ARRAYS];
@@ -167,22 +165,16 @@ static void dc_array_view(void **slot, s32 sid, u32 count)
     }
 }
 
-/* the PI request list: the PiRequest records of its heap block (hw_dma_init makes them, MX_ALLOC_RECORDS), pi_request_count entries and room for what the
- * call appends, so the dirty-line mark takes the original's address of the hint cursor (heap_payload_origin); the hint cursor is the record it names.
+/* the PI request list: the PiRequest records of its heap block (hw_dma_init makes them, MX_ALLOC_RECORDS: the extent of the model's arraycount row), so the
+ * dirty-line mark takes the original's address of the hint cursor (heap_payload_origin); the hint cursor is the record it names.
  * Records `dc-objects: pi_requests` made already (state_native.c) stay. */
 static inline void dc_pi_requests_prepare(void)
 {
-    u32 base, at;
-
     if (pi_requests == NULL || pi_requests == NAT_PTR_NONE || nat_obj_n64(pi_requests) != 0)
         return;
-    base = nat_map_n64(pi_requests);
-    pi_requests = (PiRequest *)nat_obj_records_at(NAT_SID_PiRequest, base, (u32)pi_request_count + DC_PI_EXTRA, 12u);
-    if (dcache_hint_counter != NULL && dcache_hint_counter != NAT_PTR_NONE && nat_obj_n64(dcache_hint_counter) == 0) {
-        at = nat_map_n64(dcache_hint_counter);
-        if (at >= base && (at - base) % 12u == 0 && (at - base) / 12u < (u32)pi_request_count + DC_PI_EXTRA)
-            dcache_hint_counter = &pi_requests[(at - base) / 12u];
-    }
+    pi_requests = (PiRequest *)nat_obj_array_at(NAT_SID_PiRequest, nat_map_n64(pi_requests));
+    if (dcache_hint_counter != NULL && dcache_hint_counter != NAT_PTR_NONE && nat_obj_n64(dcache_hint_counter) == 0)
+        dcache_hint_counter = (PiRequest *)nat_obj_array_at(NAT_SID_PiRequest, nat_map_n64(dcache_hint_counter));
 }
 
 

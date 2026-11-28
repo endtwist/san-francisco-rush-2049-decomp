@@ -188,7 +188,9 @@ game/runtime/shims/gen/vsprintf.c	dc-inline: 0x80007C68, 0x80007C40   (memcpy an
 game/render/prompt_box_open.c	dc-direct: 0x800DDF28=input/in_any_enable_get.c, 0x800DDEA4=input/in_stick_dpad_get.c, 0x800C9158=race/player_state_set.c, 0x800C84C0=race/player_mode_set.c
 game/ai/mainui_ncols_update.c	dc-direct: 0x800B4200=frontend/text_font_set.c, 0x80097694=memory/res_slot_find.c, 0x800B3D18=audio/text_font_tables_refresh.c, 0x8009638C=memory/res_slot_activate.c
 game/ai/mainui_ncols_update.c	dc-include: "native/nat_font.h"
+game/ai/mainui_ncols_update.c	dc-include: "dc_tex_banks.h"
 game/ai/mainui_ncols_update.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/ai/mainui_ncols_update.c	dc-pre: dc_texture_banks_prepare();   (text_font_set runs for real: a variant that changes the font makes its refresh list text.page_tex = texture_tabs[tex_slot].first + i, records of the loader arrays the state import leaves as tokens: dc_tex_banks.h)
 game/objects/input_and_ctrl_configs_reset.c	dc-direct: 0x800E7038=input/input_init.c, 0x800C95DC=input/controller_poll.c, 0x800C9590=input/pad_stick_scale.c, 0x800C77C4=save/profile_controls_default.c
 game/objects/input_and_ctrl_configs_reset.c	dc-inline: 0x80007C68   (the memcpy of the profile slots is a C memcpy in the native code)
 game/audio/musyx/sndIsIdle.c	dc-direct: 0x8001467C=audio/musyx/hwIsActive.c, 0x800146AC=audio/musyx/hwGlobalActivity.c
@@ -531,6 +533,7 @@ game/frontend/results_player_panel_anim.c	dc-pre: dc_text_prepare();   (text_fon
 game/frontend/ui_frame_draw.c	dc-include: "dc_text.h"
 game/frontend/ui_frame_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
 game/frontend/ui_frame_draw.c	dc-pre: dc_input_buffer_tex_view();   (the directory entries the sprite slots name: host entries decoded from the words of the case, dc_tex_banks.h)
+game/frontend/ui_frame_draw.c	dc-pre: dc_input_buffer_palettes_view();   (the palette records the textured sprite slots take from the banks by index: decoded from the words of the case as far as the slots index them, dc_tex_banks.h)
 game/frontend/ui_frame_draw.c	dc-pre: dc_text_resources_open();   (the screen callbacks run for real: one that loads its font the first time (text_font_set) has the native fill read the extracted files of the resources folder, dc_text.h)
 game/frontend/attract_demo_race.c	dc-answer: 0x800FB2C8   (race_prepare_step loads the venue through the resource loader and the heap, whose effect the state of the case cannot reproduce: its recorded words and result are used, it is not run; it has its own diffcheck)
 game/frontend/attract_demo_race.c	dc-setup-of: game/race/race_frame.c   (the demo race frame runs race_frame_update for real: the placement object table, the road and route tables, the text tables, the texture banks and the heap objects that function reads are set up from the image as in its own rows)
@@ -713,11 +716,11 @@ game/race/hud_place_counter_draw.c	dc-answer: 0x800CF604   (race_car_tracked rea
 game/hud/hud_coin_icons_draw.c	dc-answer: 0x80092E2C, 0x8008E26C   (res_record_find_by_name and scene_node_create build the icon node out of the resource tables and the scene node pool, which belong to their own diffchecks and are not part of the words of this call: their recorded words and results are used, they are not run)
 game/hud/hud_coin_icons_draw.c	dc-answer: 0x800B78F0   (player_coin_count reads the player profile chain, which a perturbed variant does not hold; it has its own diffcheck: its recorded result is used, it is not run)
 game/battle/battle_scorch_place.c	dc-include: "dc_tex_banks.h"
-game/battle/battle_scorch_place.c	dc-pre: dc_texture_banks_prepare_polys();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/battle/battle_scorch_place.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/frontend/screen_point_lists_scroll.c	dc-include: "dc_tex_banks.h"
 game/frontend/screen_point_lists_scroll.c	dc-pre: if (point_scroll_dims.dims != NULL && point_scroll_dims.dims != NAT_PTR_NONE) point_scroll_dims.dims = (ScreenDims *)dc_texture_entry_decode(nat_map_n64(point_scroll_dims.dims));   (the size record is the texture directory entry the frame quads found: a host entry decoded from the case words, dc_tex_banks.h)
 game/audio/race_countdown_numbers_draw.c	dc-include: "dc_tex_banks.h"
-game/audio/race_countdown_numbers_draw.c	dc-pre: dc_texture_banks_prepare_polys();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/audio/race_countdown_numbers_draw.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/hud/AnimateTraffic.c	dc-answer: 0x800CF604   (race_car_tracked reads the car records, which belong to its own diffcheck and are not part of the words of this call: its recorded result is used, it is not run)
 game/hud/AnimateTraffic.c	dc-answer: 0x800FE5B0   (stat_race_update reads the race statistics and car records, which belong to its own diffcheck and are not words of this call in a perturbed variant: its recorded words and result are used, it is not run)
 game/physics/race_hud_and_hint_update.c	dc-objects: blit_pool.blit   (the blits of the pool are heap objects the group of blits takes: made from the words of the case)

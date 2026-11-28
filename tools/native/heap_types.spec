@@ -5392,3 +5392,30 @@ struct NlTexture 36 | late | extern
   image   24 ptr u8
   flags   28 u32
   spare   32 u32
+
+# ---- lane w6-arrays: the extents of the record arrays the game allocates (`arraycount TYPE BASE COUNT[*MUL][+ADD]`, nat_array_counts in native_layout.c).
+# The records of TYPE start at the pointer BASE and number COUNT: the count member the allocating code keeps (or the number it allocates), times MUL, plus
+# ADD. COUNT `block`: no member keeps the count, the records fill the heap block BASE names (its header's size). `ROOT[]` is every element of a global
+# array (a COUNT without `[]`: one member for every element). The importer of a recorded image (tools/native/harness/native_ser.c) takes a record array's
+# length from these rows, from the block header of the heap block that holds it, or reports that it has none.
+arraycount SndNode snd_sources.table snd_sources.capacity ;;   /* boot_gfx: the sound sources */
+arraycount SndPriorityNode snd_priority_tree.nodes snd_sources.capacity ;;   /* boot_gfx: one priority node per source */
+arraycount EventNode events.pool 6 ;;   /* boot_gfx: EVENT_COUNT event nodes */
+arraycount VoiceSlot snd_voices.table snd_voice_slot_count.count ;;   /* voices_init */
+arraycount VoiceReq voice_req.pool snd_voice_slot_count.count*3 ;;   /* voices_init: three requests per voice */
+arraycount ListenerNode snd_buffers.listener snd_buffers.listener_count ;;   /* snd_listener_voice_pools_init */
+arraycount VoiceEntity snd_buffers.voice_manager snd_buffers.voice_manager_count ;;   /* snd_listener_voice_pools_init */
+arraycount PiRequest pi_requests hw.dma_slot_count*2 ;;   /* hw_dma_init: the request list */
+arraycount PiRequest pi_list.requests pi_list.count ;;   /* dma_list_start: the running DMA list's requests */
+arraycount CodebookNode codebook_nodes hw.dma_slot_count ;;   /* hw_dma_init -> hw_codebook_cache_init */
+arraycount AudioBlock hw.sfd_buffer0 hw.sfd_block_count ;;   /* hw_voices_alloc */
+arraycount AudioBlock hw.sfd_buffer1 hw.sfd_block_count
+arraycount ObjNode obj_pool.mem obj_pool.count ;;   /* level_object_pools_init: the battle pool's nodes */
+arraycount ObjNode obj_pool_nodes 15 ;;   /* level_object_pools_init: SMALL_POOL_NODES nodes in the 120-byte block */
+arraycount NlTexture texture_tabs[].first texture_tabs[].count ;;   /* the loader's TXHD records of a texture bank */
+arraycount NlPalette palette_tabs[].pal palette_tabs[].count ;;   /* the PLHD records of a palette bank */
+arraycount NlModel model_tabs[].ptr model_tabs[].count ;;   /* the OBHD records of a model bank */
+arraycount SampleCacheLine sample_cache_lines block ;;   /* hw_sample_cache_init: sample_cache_lines_per_voice[mode] * voices records (hw_dma_init), a product no member keeps */
+arraycount PakEntry profile_slot_records block ;;   /* profile_slots_init: (expansion_pak ? 12 : 1) * 3 records, a count no member keeps */
+arraycount VtxRec track_venue_dl[].verts fe_ovl.track_select_vertex_rows*4+4 ;;   /* fe10_tracksetup.c: heap_block(rows * 64 + 0x40) of 16-byte vertices */
+arraycount GfxCmd track_venue_dl[].dl fe_ovl.track_select_vertex_rows*5+7 ;;   /* fe10_tracksetup.c: heap_block(rows * 40 + 0x38) of 8-byte commands */

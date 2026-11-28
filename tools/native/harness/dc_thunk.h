@@ -197,8 +197,18 @@ static void dc_win_fill_(DcWin *w)
     memcpy(w->orig, w->buf, (size_t)n * es);
     /* a byte copy stands for the bytes at its address while the call runs: a command the function emits with its address (a palette's or an image's load,
      * gfx_address_of) names the original's address of the byte, as the address map does for the loaders' byte runs (nat_foreign_origin); dc_end removes it */
-    if (!w->kind && w->width == 1)
-        nat_foreign_add(base, n, w->buf, dc_reach_(w), 0, 0, "thunk");
+    if (!w->kind && w->width == 1) {
+        /* a copy of the bytes of a global block (osContInit's bitpattern: one byte of the block `bitpattern`) stands for that block's bytes only: the
+         * places past it are other blocks of the model (cont_status, which the call fills through its own pointer argument), not the copy's */
+        int ri = dc_root_index_(w->lo);
+        u32 run = n;
+
+        if (ri >= 0) {
+            u32 end = dc_phys_(nat_roots[ri].n64_base) + nat_roots[ri].count * nat_roots[ri].n64_stride;
+            if (end - w->lo < run) run = end - w->lo;
+        }
+        nat_foreign_add(base, run, w->buf, run < n ? run : dc_reach_(w), 0, 0, "thunk");
+    }
 }
 
 /* a pointer variable of the state whose address lies in a host copy points into the copy (dc_commit) */
