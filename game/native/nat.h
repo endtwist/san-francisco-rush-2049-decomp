@@ -105,8 +105,11 @@ void *nat_root_place(u32 word);
 /* ---- foreign runs: host objects owned by someone else (the loaders' arrays, the track venue blocks) and the original's addresses of their bytes
  * [n64, n64 + size). elem_n64 / elem_host describe an array of records whose native size differs from the original's (0: a plain byte run). what
  * "map": a pointer-only entry; "local": a converted function's local at a pseudo stack address. */
-typedef struct { u32 n64, size; void *host; u32 host_size, elem_n64, elem_host; const char *what; u8 map, local; } NatForeign;
+typedef struct { u32 n64, size; void *host; u32 host_size, elem_n64, elem_host; const char *what; u8 map, local; s32 sid; } NatForeign;
 void nat_foreign_add(u32 n64, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what);
+/* a run of `count` host records of struct sid that stand for the original's records `stride` bytes apart from n64 (a typed "map" run: an index past
+ * the host table names the original's record there, nat_overrun.h) */
+void nat_foreign_add_records(u32 n64, u32 count, void *host, s32 sid, u32 stride, const char *what);
 void nat_foreign_remove(const void *host);
 int nat_foreign_origin(const void *p, u32 *word);   /* the original's address of a byte of a run (the smallest run that holds p) */
 void *nat_foreign_host(u32 n64);                     /* the host place of an original's address in a run (NULL: none) */

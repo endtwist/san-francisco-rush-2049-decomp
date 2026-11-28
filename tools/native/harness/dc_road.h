@@ -109,8 +109,7 @@ static inline void dc_road_tables_load(void)
             dc_road.points.pts[i].z = nt_get_s16(points_at + 6u * i + 4u);
         }
         if (points_word == points_at || vertex_word == points_at)
-            nat_foreign_add(points_at, (vertices ? vertices : 1u) * 6u, dc_road.points.pts, (vertices ? vertices : 1u) * (u32)sizeof(RoadPoint), 6u,
-                            (u32)sizeof(RoadPoint), "map");
+            nat_foreign_add_records(points_at, vertices ? vertices : 1u, dc_road.points.pts, NAT_SID_RoadPoint, 6u, "map");
         if (points_word == points_at)
             route_pts = &dc_road.points;
         if (vertex_word == points_at)
@@ -132,8 +131,7 @@ static inline void dc_road_tables_load(void)
             if (points_at != 0 && run >= points_at && (run - points_at) % 6u == 0 && (run - points_at) / 6u < DC_ROAD_POINTS)
                 b->pts = &dc_road.points.pts[(run - points_at) / 6u];   /* else no run: the word names no place in the table */
         }
-        nat_foreign_add(branches_at, (count ? count : 1u) * 16u, dc_road.branches.b, (count ? count : 1u) * (u32)sizeof(RoadBranch), 16u,
-                        (u32)sizeof(RoadBranch), "map");
+        nat_foreign_add_records(branches_at, count ? count : 1u, dc_road.branches.b, NAT_SID_RoadBranch, 16u, "map");
         road_graph.branches = &dc_road.branches;
     }
     for (k = 0; k < 4; k++) {
