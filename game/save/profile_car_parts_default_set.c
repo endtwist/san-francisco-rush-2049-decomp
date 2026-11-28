@@ -4,7 +4,7 @@
  * Arguments are a profile and a car index. Calls profile_car_part_set for the car's 12 options. Options 0-9 come from the per-car
  * default tables (transmission, engine, tire, frame, parameter index, model type, tune index, variant index, texture index and the
  * ninth part's default); options 10 and 11 come from the front and rear wheel scale tables, converted as value * 100 - 75. A car
- * index outside the 13 cars is a fault.
+ * index past the 13 cars reads what the original's address names past each table (NAT_AT).
  *
  * ROM: 0x800C760C (440 bytes)
  */
@@ -20,7 +20,6 @@ void pp_profile_car_parts_default_set(ProfileRef *p, s32 idx);
 
 void pp_profile_car_parts_default_set(ProfileRef *p, s32 idx)
 {
-    (void)NAT_AT(car_tex_index, idx);    /* the 13 cars: every table below has one entry per car */
     pp_profile_car_part_set(p, (u8)idx, 0, NAT_AT(car_trans.defaults, idx));
     pp_profile_car_part_set(p, (u8)idx, 1, NAT_AT(car_engine.defaults, idx));
     pp_profile_car_part_set(p, (u8)idx, 2, NAT_AT(car_tire.defaults, idx));

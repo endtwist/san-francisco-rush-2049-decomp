@@ -5,12 +5,16 @@
  * between them (mode groups, progress regions, race record, car table) have no gap, so a byte range of the image is a byte range of the native struct.
  * pb_at(b, off, len) gives the range [off, off + len) of the image (off is the offset in the note) and faults when it is not inside the struct (the
  * original wrote whatever lay there). Words inside the byte regions are big-endian bytes in the image: pb_get32 / pb_put32.
+ * pb_read / pb_write copy any range of the image through the homes of its bytes (nat_original_bytes, nat_overrun.h): the checksum words between
+ * the byte regions (opt_sum, ctrl_sum, sum_a, sum_6, sum_4, sum_5) are host-order members, and the original forms block + off with no bound, so a
+ * range past the block is the bytes its address names there.
  */
 #ifndef NAT_PROFILE_BLK_H
 #define NAT_PROFILE_BLK_H
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_overrun.h"
 
 #define PB_FIRST 0x0u
 #define PB_END 0x810u
@@ -22,6 +26,18 @@ static inline u8 *pb_at(ProfileBlock *b, u32 off, u32 len)
         pp_fault("profile block range outside the note image", off);
     }
     return (u8 *)b + (off - PB_FIRST);
+}
+
+/* the original's bytes [off, off + n) of the block's image into dst */
+static inline void pb_read(ProfileBlock *b, u32 off, u8 *dst, u32 n)
+{
+    nat_original_bytes(b, off, dst, n, __LINE__);
+}
+
+/* src into the original's bytes [off, off + n) of the block's image */
+static inline void pb_write(ProfileBlock *b, u32 off, const u8 *src, u32 n)
+{
+    nat_original_bytes_write(b, off, src, n, __LINE__);
 }
 
 /* the data block behind a slot's link; a slot without one (the original read through address 0) is a fault */
