@@ -126,6 +126,7 @@ game/race/race_init.c	dc-direct: 0x800EC270=race/race.c, 0x800B27E4=render/car_s
 game/race/race_load_slots_reset.c	dc-direct: 0x800A5A40=camera/viewport_fullscreen_set.c, 0x800A5488=hud/hud_obj_pool_init.c, 0x80096130=race/res_slot_release.c,
 game/race/race_record_begin.c	dc-inline: 0x800A2504, 0x800A1DD4
 game/race/race_state.c	dc-direct: 0x800014F0=boot/boot_vi.c, 0x800015BC=runtime/shims/gen/viDeadlinePassed.c, 0x800D510C=frontend/fe10_ptpak.c, 0x800C9BE0=game/modes/init_state_begin.c, 0x800FBF2C=race/race_countdown.c, 0x800FBED8=race/race_countdown.c, 0x800FBE60=race/race_countdown.c
+game/race/race_state.c	dc-setup-of: game/race/race_frame.c   (race_state_update runs race_frame_update for real in the race states: the placement object table, the road and route tables, the text tables, the texture banks and the heap objects that function reads are set up from the image as in its own rows)
 game/race/respawn.c	dc-direct: 0x800C4200=game/camera/trk_surface_probe.c
 game/race/rf_quad.c	dc-direct: 0x8008C074=render/poly_record_set.c, 0x8008C768=math/atan2f.c, 0x8008B3C8=math/vec3_length.c, 0x8008C544=math/vec3_mul_mat3_signed.c
 game/race/rf_sound.c	dc-direct: 0x80091C04=audio/snd_free.c, 0x80091CA4=audio/snd_params_set.c, 0x80091E5C=audio/snd_volume_set.c, 0x80092360=audio/snd_play.c
