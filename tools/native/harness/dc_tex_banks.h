@@ -129,7 +129,7 @@ static inline u32 dc_loader_table_after(u32 n64, u32 end, unsigned slot, int any
 
 /* the N64 address of the payload of resource slot i's block, 0 when the case names none: the slot's data is the payload, or with a sub-type the handle
  * whose word is the payload (bsp_resource_request: heap_handle_alloc for a slot with a kind, heap_alloc without) */
-static inline u32 dc_res_slot_payload(unsigned i)
+static inline u32 dc_res_block_payload(unsigned i)
 {
     u32 data;
 
@@ -150,7 +150,7 @@ static inline u32 dc_res_block_bound(u32 n64, u32 end, unsigned slot)
     unsigned i;
 
     for (i = 0; i < sizeof res_slots / sizeof res_slots[0]; i++) {
-        u32 payload = dc_res_slot_payload(i);
+        u32 payload = dc_res_block_payload(i);
 
         if (payload == 0)
             continue;
