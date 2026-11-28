@@ -274,6 +274,7 @@ void dc_assume_entry_word(u32 n64, u32 v)
 __attribute__((weak)) void dc_native_prepare(const u32 *w, u32 nw, const char *objects) { (void)w; (void)nw; (void)objects; }
 __attribute__((weak)) void dc_native_heap_arg(u32 n64) { (void)n64; }
 __attribute__((weak)) void *dc_native_payload_arg(u32 n64) { (void)n64; return NULL; }
+__attribute__((weak)) void *dc_native_platform_block(u32 n64) { (void)n64; return NULL; }
 __attribute__((weak)) void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 nw) { (void)rdram; (void)scratch; (void)w; (void)nw; }
 static const char *g_objects = "";      /* --objects NAME,ROOT.MEMBER,...: pointers whose objects the state module makes (dc_iface.h) */
 __attribute__((weak)) u64 dc_native_answer_ptr(const char *type, u32 w) { (void)type; return w; }
@@ -408,6 +409,9 @@ static void apply_patch(const u32 *ph, const u32 *va, int n)
 static int g_callee_depth;
 static unsigned char *g_ev_done;
 static int g_in_call;           /* the function under test is running (the import, the preparation and the export make platform calls too) */
+/* the address of the function under test, when its call is running (not the import, the preparation or the export): the PIF read of __osSiRawStartDma under
+ * test takes the PIF's answer from the call's own exit words (state_native.c dc_si_read_keep) */
+u32 dc_case_running_function(void) { return cur && g_in_call ? cur->addr : 0; }
 static u32 g_sw_next;           /* the recorded call after the last one a switch call of the function itself matched */
 /* the events name the calls of the recording; with --inline the case the run compares has the inline calls left out: g_orig[k] is the recording's index of
  * call k, g_rec_kid the recording's calls (those left out included) (a switch call of the native code matches the next one of its function) */

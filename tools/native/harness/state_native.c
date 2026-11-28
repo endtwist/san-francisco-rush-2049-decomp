@@ -686,6 +686,7 @@ static void prepare_running_priority(const u32 *w, u32 n)
     }
     nat_kernel_running()->priority = (OSPri)pri;
 }
+static void lock_waiters_follow(const OSMesgQueue *q);
 static struct { OSThread *t; u32 n64; u16 state; } dc_waited[16];
 static int dc_nwaited;
 
@@ -697,8 +698,10 @@ void dc_native_wait(u32 thread_n64, u32 queue_n64, u32 state_word)
     for (unsigned i = 0; i < DC_NKQUEUES && queue_n64; i++) if (dc_kqueues[i].n64 == queue_n64) q = dc_kqueues[i].get();
     if (!t) return;
     if (t->state == 0) t->priority = (s32)nat_peek_u32(thread_n64 + 4);     /* a record this process never made: the recording's priority */
-    if (q && q->msgCount) nat_kernel_park_record(t, q);
-    else t->state = (u16)(state_word >> 16);
+    if (q && q->msgCount) {
+        nat_kernel_park_record(t, q);
+        lock_waiters_follow(q);
+    } else t->state = (u16)(state_word >> 16);
     for (int i = 0; i < dc_nwaited; i++) if (dc_waited[i].t == t) { dc_waited[i].state = t->state; return; }
     if (dc_nwaited < 16) { dc_waited[dc_nwaited].t = t; dc_waited[dc_nwaited].n64 = thread_n64; dc_waited[dc_nwaited].state = t->state; dc_nwaited++; }
 }
@@ -1055,8 +1058,10 @@ static void frame_request_place(const char *objects)
     g_frame_request_below = p ? (u32)strtoul(p + strlen("frame_request_below_"), NULL, 16) : 0;
 }
 
+static void cont_pads_export(u8 *rdram, u8 *scratch);
 void dc_native_export(u8 *rdram, u8 *scratch)
 {
+    cont_pads_export(rdram, scratch);
     if (g_frame_request_below) {
         NatFrameMsg *m = nat_frame_request();
 
@@ -1133,11 +1138,19 @@ static void pif_patch(u32 phys, u32 v)
  * here (only then: a call whose switch events bring PIF words, a Controller Pak access of many transactions, gets each answer at its wait). The block is the native one (bl_pif_block), so the words go into it as pif_patch puts event words. The PIF clears its status byte (byte 63, which
  * the pack sets to 1) at every run, as boot_os.c pif_run does: a word the recording does not hold as changed (0x80037ADC 0 -> 1 -> 0 inside the call). */
 const u32 *dc_si_recorded_read(u32 *n, u32 lo, u32 hi);     /* dc_main.c */
+static u32 si_block_n64(const u8 *block);
 static int dc_si_read_keep(u8 *block)
 {
-    u32 n;
+    u32 n, b64, v;
     const u32 *w;
     if (dc_si_answer(block)) return 1;          /* the recorded block of this read (an SI answer event: the Controller Pak's pages, the controllers) */
+    /* __osSiRawStartDma (OS_READ) itself under test: the PIF's answer is the block the call left, its exit words (the PIF RAM it copies is hardware state no word
+     * of the case holds; the command block went to the PIF in an earlier call) */
+    if (dc_case_running_function() == 0x8000E4B0u && (b64 = si_block_n64(block)) != 0) {
+        for (u32 o = 0; o < 64; o += 4)
+            if (dc_case_exit_word(b64 + o, &v)) { block[o] = (u8)(v >> 24); block[o + 1] = (u8)(v >> 16); block[o + 2] = (u8)(v >> 8); block[o + 3] = (u8)v; }
+        return 1;
+    }
     w = dc_real_callee_words(&n, DC_PIF_RAM & 0x1FFFFFFFu, (DC_PIF_RAM & 0x1FFFFFFFu) + 64);
     if (!w) w = dc_si_recorded_read(&n, DC_PIF_RAM & 0x1FFFFFFFu, (DC_PIF_RAM & 0x1FFFFFFFu) + 64);
     for (u32 i = 0; i < n; i++) pif_patch(w[2 * i], w[2 * i + 1]);
@@ -1174,6 +1187,8 @@ static void vi_contexts_prepare(const u32 *w, u32 n)
     nat_hw_vi_view(&v);
     if (entry_word(w, n, DC_VI_CURR, &c) && (c == DC_VI_CONTEXT || c == DC_VI_CONTEXT + 0x30u))
         nat_hw_vi_current_restore(c == DC_VI_CONTEXT + 0x30u);
+    else if (entry_word(w, n, DC_VI_CURR + 4u, &c) && (c == DC_VI_CONTEXT || c == DC_VI_CONTEXT + 0x30u))
+        nat_hw_vi_current_restore(c == DC_VI_CONTEXT);  /* only __osViNext read (osViSwapBuffer, osViSetMode, osViBlack): the current context is the other one */
     for (int k = 0; k < 2; k++) {
         u16 state, retrace_count;
         u32 framep, control, a = DC_VI_CONTEXT + 0x30u * (u32)k;
@@ -1193,15 +1208,33 @@ static void vi_contexts_prepare(const u32 *w, u32 n)
     }
     vi_contexts_snap();
 }
+/* osClockRate (0x8002C360, u64) is the platform variable nat_os_clock_rate natively, as osViClock: the case's entry words set it, the export writes the
+ * words the call changed. osInitialize is the one writer (nat_hw.c: the rate * 3 / 4); when it ran, the export also writes the original's image of what it
+ * set up that has no native object: __osFinalrom (0x800367D0) = 1 and the jump to __osExceptionPreamble (0x8000C990: lui k0, 0x8001; addiu k0, k0, -0x3670;
+ * jr k0) at the four exception vectors 0x80000000 / 0x80 / 0x100 / 0x180, which nothing on the host executes */
+#define DC_OS_CLOCK_RATE 0x8002C360u
+#define DC_OS_FINALROM 0x800367D0u
+static uint64_t dc_os_clock_rate0;
 static void vi_clock_prepare(const u32 *w, u32 n)
 {
-    u32 v;
+    u32 v, hi = (u32)(nat_os_clock_rate >> 32), lo = (u32)nat_os_clock_rate;
     if (entry_word(w, n, DC_VI_CLOCK, &v)) nat_vi_clock = (int32_t)v;
     dc_vi_clock0 = nat_vi_clock;
+    if (entry_word(w, n, DC_OS_CLOCK_RATE, &v)) hi = v;
+    if (entry_word(w, n, DC_OS_CLOCK_RATE + 4u, &v)) lo = v;
+    nat_os_clock_rate = (uint64_t)hi << 32 | lo;
+    dc_os_clock_rate0 = nat_os_clock_rate;
 }
 static void vi_clock_export(u8 *rdram)
 {
+    static const u32 preamble_jump[3] = { 0x3C1A8001u, 0x275AC990u, 0x03400008u };
     if (nat_vi_clock != dc_vi_clock0) kput(rdram, DC_VI_CLOCK, (u32)nat_vi_clock);
+    if (nat_os_clock_rate == dc_os_clock_rate0) return;
+    if ((nat_os_clock_rate >> 32) != (dc_os_clock_rate0 >> 32)) kput(rdram, DC_OS_CLOCK_RATE, (u32)(nat_os_clock_rate >> 32));
+    if ((u32)nat_os_clock_rate != (u32)dc_os_clock_rate0) kput(rdram, DC_OS_CLOCK_RATE + 4u, (u32)nat_os_clock_rate);
+    kput(rdram, DC_OS_FINALROM, 1);
+    for (u32 vec = 0; vec < 4; vec++)
+        for (u32 i = 0; i < 3; i++) kput(rdram, 0x80000000u + 0x80u * vec + 4u * i, preamble_jump[i]);
 }
 /* The Controller Pak library's state (boot_pfs.c) is static native state of the library, the original's lies in the image: __osPfsPifRam (0x80037F60, the 64-byte
  * PIF block of the pak commands), __osMotorPifBuf (0x80037B30, one 64-byte block per channel), __osPfsLastChannel (0x8003C4C0, s32), the inode cache
@@ -1232,6 +1265,69 @@ static void *pfs_host(unsigned i)
     case 7: return boot_pfs_icache_channel();
     default: return boot_pfs_icache_bank();
     }
+}
+/* the original's address of a native PIF block (the controllers' block of boot_libultra.c, the Controller Pak's and the motors' of boot_pfs.c), 0 for any other */
+static u32 si_block_n64(const u8 *block)
+{
+    if (block == bl_pif_block()) return DC_PIF_RAM;
+    for (unsigned i = 0; i < 5; i++) if (block == (const u8 *)pfs_host(i)) return dc_pfs_ranges[i].n64;
+    return 0;
+}
+static const u32 *dc_case_w;      /* the words of the case being imported (dc_native_complete) */
+static u32 dc_case_n;
+/* osContGetReadData's pads (OSContPad[4] at bsp_read_pads, 6 bytes each in the original: button u16, stick x, stick y, errno, a pad byte) in the caller's frame (bsp_read_pads
+ * keeps them on its stack): the host records are made from the case's entry bytes there, the export writes the bytes of the records the call changed */
+#define DC_CONT_GET_READ_DATA 0x80009854u
+#define DC_PAD_BYTES 6u
+#define DC_NPADS 256u                   /* as many as maxcont (a u8) can name: the loop runs to it */
+static OSContPad dc_pads[DC_NPADS], dc_pads0[DC_NPADS];
+static u32 dc_pads_n64;
+static u8 frame_byte(u32 n64)
+{
+    u32 v = 0;
+    (void)entry_word(dc_case_w, dc_case_n, n64 & ~3u, &v);
+    return (u8)(v >> (24 - 8 * (n64 & 3u)));
+}
+static void *cont_pads_arg(u32 n64)
+{
+    for (u32 i = 0; i < DC_NPADS; i++) {
+        u32 a = n64 + DC_PAD_BYTES * i;
+        dc_pads[i].button = (u16)(frame_byte(a) << 8 | frame_byte(a + 1));
+        dc_pads[i].stick_x = (s8)frame_byte(a + 2);
+        dc_pads[i].stick_y = (s8)frame_byte(a + 3);
+        dc_pads[i].errnum = frame_byte(a + 4);
+    }
+    memcpy(dc_pads0, dc_pads, sizeof dc_pads);
+    dc_pads_n64 = n64;
+    return dc_pads;
+}
+static void frame_put_byte(u8 *rdram, u8 *scratch, u32 n64, u8 v)
+{
+    u32 phys = n64 & 0x1FFFFFFFu;
+    if (phys >= GC_RDRAM_SIZE + PP_SCRATCH_SIZE) return;
+    *(phys < GC_RDRAM_SIZE ? rdram + phys : scratch + (phys - GC_RDRAM_SIZE)) = v;
+}
+static void cont_pads_export(u8 *rdram, u8 *scratch)
+{
+    if (!dc_pads_n64) return;
+    for (u32 i = 0; i < DC_NPADS; i++) {
+        u32 a = dc_pads_n64 + DC_PAD_BYTES * i;
+        if (!memcmp(&dc_pads[i], &dc_pads0[i], sizeof dc_pads[i])) continue;
+        frame_put_byte(rdram, scratch, a, (u8)(dc_pads[i].button >> 8));
+        frame_put_byte(rdram, scratch, a + 1, (u8)dc_pads[i].button);
+        frame_put_byte(rdram, scratch, a + 2, (u8)dc_pads[i].stick_x);
+        frame_put_byte(rdram, scratch, a + 3, (u8)dc_pads[i].stick_y);
+        frame_put_byte(rdram, scratch, a + 4, dc_pads[i].errnum);
+    }
+    dc_pads_n64 = 0;
+}
+/* a `void *` argument that names one of those blocks (__osSiRawStartDma's buffer): the native block, as the libraries pass it; osContGetReadData's pads */
+void *dc_native_platform_block(u32 n64)
+{
+    if (dc_case_running_function() == DC_CONT_GET_READ_DATA && dc_case_w != NULL) return cont_pads_arg(n64);
+    if ((n64 | 0x80000000u) == DC_PIF_RAM) return (void *)bl_pif_block();
+    for (unsigned i = 0; i < 5; i++) if ((n64 | 0x80000000u) == dc_pfs_ranges[i].n64) return pfs_host(i);
+    return NULL;
 }
 /* word `off` of range i as the original holds it */
 static u32 pfs_get(unsigned i, u32 off)
@@ -1588,8 +1684,6 @@ static void *dc_block_owner(u32 v)
  * image the pak load left in a block, named by its handle slot) leaves the word 0 in the case, while the native code bounds the payload by the block (ghost_stream);
  * the blocks of a heap are contiguous, so a header whose next word the case holds has the size of the gap to that header, as the game wrote it */
 void dc_assume_entry_word(u32 n64, u32 v);   /* dc_main.c */
-static const u32 *dc_case_w;      /* the words of the case being imported (dc_native_complete) */
-static u32 dc_case_n;
 static u32 dc_block_size_word(const u8 *img, u32 b)
 {
     u32 v, next;
@@ -1857,6 +1951,13 @@ static void prepare_locks_waiters(void)
 {
     for (unsigned i = 0; i < DC_NLOCKS; i++)
         if (dc_locks[i].snap) { dc_locks[i].mt = dc_locks[i].get()->mtqueue; dc_locks[i].full = dc_locks[i].get()->fullqueue; }
+}
+/* a thread of a switch event waits on lock q (another thread's receive, the recording's wait word): its waiting-thread list is that thread's doing, not the
+ * call's, so the export compares the lists with the list after the event */
+static void lock_waiters_follow(const OSMesgQueue *q)
+{
+    for (unsigned i = 0; i < DC_NLOCKS; i++)
+        if (dc_locks[i].snap && dc_locks[i].get() == q) { dc_locks[i].mt = q->mtqueue; dc_locks[i].full = q->fullqueue; }
 }
 static void prepare_locks(const u32 *w, u32 n)
 {
