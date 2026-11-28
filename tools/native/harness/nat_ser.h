@@ -84,6 +84,7 @@ int nat_is_attached(void);
  * are the recorded session's view of the same bytes and nothing refers to them by name): their words become residue, nothing is imported or exported for them. */
 void nat_exclude_roots(u32 n64, u32 len);
 u8 *nat_residue(u32 n64, u32 len);   /* residue bytes as a host pointer when no member or object holds them, else NULL */
+void nat_residue_flush(void);        /* the stores through the residue views to held words go to their holders (nat_residue) */
 void nat_boot_import(void);
 void nat_attach_enable(void);   /* from here gc_mem_ops routes every accessor to the native state */
 u8 nat_mem_r8(u32 a);

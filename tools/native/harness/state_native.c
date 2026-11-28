@@ -873,17 +873,23 @@ static void export_vi_manager(u8 *rdram)
 #define DC_PI_ACCESS_ENABLED 0x8002C4A0u
 #define DC_PI_RAW_START_DMA 0x8000DCD0u
 #define DC_PI_E_RAW_START_DMA 0x8000DDA0u
-static int dc_pi_started0, dc_pi_access_made0;
+static int dc_pi_started0, dc_pi_access_made0, dc_pi_access_restored;
 static void pi_manager_prepare(const u32 *w, u32 n)
 {
     NatPiView v;
     u32 x;
+    int made_before;
 
     nat_hw_pi_view(&v);
+    made_before = v.access_queue_made;
     nat_hw_pi_restore(entry_word(w, n, DC_PI_MGR, &x) ? x != 0 : v.started, entry_word(w, n, DC_PI_ACCESS_ENABLED, &x) ? x != 0 : v.access_queue_made);
     nat_hw_pi_view(&v);
     dc_pi_started0 = v.started;
     dc_pi_access_made0 = v.access_queue_made;
+    /* an access queue the entry words say exists (__osPiAccessQueueEnabled) is made here, after prepare_made: it is the case's queue, not one the call made,
+     * so export_made leaves its words as the case has them (a designed case's queue words need not be a queue's: the original's take and give of the lock
+     * leave them as they were) */
+    dc_pi_access_restored = v.access_queue_made && !made_before;
 }
 static void export_pi_manager(u8 *rdram)
 {
@@ -914,6 +920,7 @@ static void export_made(u8 *rdram)
         u32 buf, a = kq_addr(q, &buf);
         if (!a) continue;
         if (q == nat_host_lock_object(NAT_HL_SND) && !(dc_snd_lock_made0 == 0 && snd_lock_created != 0)) continue;     /* made by the getter, not by the call */
+        if (q == kq_pi_access() && dc_pi_access_restored) continue;                                                   /* the case's own queue (pi_manager_prepare) */
         kput(rdram, a + 0x00, K_THREAD_TAIL);
         kput(rdram, a + 0x04, K_THREAD_TAIL);
         kput(rdram, a + 0x08, (u32)q->validCount);
@@ -1155,6 +1162,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
             rdram[p] = (u8)(g_pv[i] >> 24); rdram[p + 1] = (u8)(g_pv[i] >> 16); rdram[p + 2] = (u8)(g_pv[i] >> 8); rdram[p + 3] = (u8)g_pv[i];
         }
     }
+    if (nat_is_attached()) nat_residue_flush();  /* the stores through a residue view (resource bytes of the live view: dc_res_window) reach the words' holders */
     nat_export(rdram);
     nat_each_unhomed(put_unhomed, rdram);       /* the bytes of an answered callee's effect that the model has no member for (padding) */
     nat_export_foreign(rdram);                  /* the byte-holding foreign runs (a byte
@@ -1528,6 +1536,14 @@ void dc_native_poke_local(u32 n64, u32 val) { u32 *p = (u32 *)nat_foreign_host(n
 extern const DcPtrRoot dc_ptr_roots[] __attribute__((weak));
 extern const unsigned dc_nptr_roots __attribute__((weak));
 
+/* the loader's own records of a resource a call loads (res_slot_fixup -> nat_res_typed_attach: the model, texture and palette arrays a bank's pointer then
+ * names) are in the address map, so the export writes the addresses of the resource's records the original's words hold (the text dc-pre did this only
+ * for the screens that load a font; fe_car_setup loads a car's art the same way) */
+__attribute__((constructor)) static void dc_res_typed_map_hooks(void)
+{
+    nat_res_typed_map_hook = nat_foreign_add;
+    nat_res_typed_unmap_hook = nat_foreign_remove;
+}
 
 static int cmp_u32(const void *a, const void *b) { u32 x = *(const u32 *)a, y = *(const u32 *)b; return x < y ? -1 : x > y; }
 static const u32 *g_touch; static u32 g_ntouch;

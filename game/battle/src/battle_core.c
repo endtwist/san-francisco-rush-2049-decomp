@@ -22,11 +22,14 @@
  * ROM: 0x803908D0 (560 bytes)  battle_init
  * ROM: 0x8039244C (380 bytes)  battle_hud_teardown
  *
- * Native: the pools are the header records of the model (weapon_pool, fx_pool, particle_pool, trail_pool, decal_pool, casing_pool) over their node arrays; the
- * nodes are chained through their first member, as nat_host.h's NatPool does, which allocates and frees them. The slot size a header holds is the game's
+ * Native: the pools are the header records of the model (weapon_pool, fx_pool, particle_pool, trail_pool, decal_pool, casing_pool) over their node arrays;
+ * pool_header_init (game/memory/pool_header_init.c) sets them up, as the ROM's battle_init and battle_fx_pools_init call it; the nodes are chained through
+ * their first member, as nat_host.h's NatPool does, which allocates and frees them. The slot size a header holds is the game's
  * (the value of the header word), the stride of the chain the native record's size.
  */
+#include <stddef.h>
 #include "battle.h"
+#include "native/nat_pool.h"
 
 #define NAT_POOL(p) ((NatPool *)&(p))
 #define NAT_POOL_CHECK(pool_t) _Static_assert(sizeof(pool_t) == sizeof(NatPool), #pool_t " is a NatPool")
@@ -38,23 +41,20 @@ NAT_POOL_CHECK(TrailPool);
 NAT_POOL_CHECK(DecalPool);
 NAT_POOL_CHECK(CasingPool);
 
-/* the pool header init the overlay does (the ROM's pool_header_init and pool_linked_list_init on a header and its node array): the free list runs through the
- * first member of the nodes in ascending order, no node is active */
-static void pool_init(NatPool *pool, void *nodes, s32 count, s32 slot_size, size_t stride)
-{
-    char *mem = nodes;
-    s32 i;
+/* the pool headers as pool_header_init takes them (native/nat_pool.h PoolHdr), which fills a header and builds its free list over the native node records */
+#define POOL_HDR(p) ((PoolHdr *)&(p))
+#define POOL_HDR_CHECK(pool_t)                                                                                                              \
+    _Static_assert(offsetof(pool_t, doubly) == offsetof(PoolHdr, doubly) && offsetof(pool_t, count) == offsetof(PoolHdr, count) &&          \
+                   offsetof(pool_t, size) == offsetof(PoolHdr, size) && offsetof(pool_t, mem) == offsetof(PoolHdr, mem) &&                  \
+                   offsetof(pool_t, active) == offsetof(PoolHdr, active) && offsetof(pool_t, free) == offsetof(PoolHdr, free) &&            \
+                   sizeof(pool_t) == sizeof(PoolHdr), #pool_t " is a PoolHdr")
 
-    pool->doubly = 0;
-    pool->count = count;
-    pool->size = slot_size;
-    pool->mem = nodes;
-    pool->active = NULL;
-    pool->free = nodes;
-    for (i = 0; i < count - 1; i++)
-        *(void **)(mem + (size_t)i * stride) = mem + (size_t)(i + 1) * stride;
-    *(void **)(mem + (size_t)(count - 1) * stride) = NULL;
-}
+POOL_HDR_CHECK(WeaponPool);
+POOL_HDR_CHECK(FxPool);
+POOL_HDR_CHECK(ParticlePool);
+POOL_HDR_CHECK(TrailPool);
+POOL_HDR_CHECK(DecalPool);
+POOL_HDR_CHECK(CasingPool);
 
 /* the resource names the battle registers (battle_init) */
 static const char *const fx_res_names[10] = {
@@ -76,8 +76,8 @@ static s8 resource_bank(void)
 /* Initialise the particle pool (50 nodes of 0x40 bytes) and the trail pool (150 nodes of 0x1C bytes). */
 void battle_fx_pools_init(void)
 {
-    pool_init(NAT_POOL(particle_pool), particles, 0x32, 0x40, sizeof(Particle));
-    pool_init(NAT_POOL(trail_pool), trail_segs, 0x96, 0x1C, sizeof(TrailSeg));
+    pp_pool_header_init(POOL_HDR(particle_pool), (u8 *)particles, 0x40, 0x32, 0, sizeof(Particle));
+    pp_pool_header_init(POOL_HDR(trail_pool), (u8 *)trail_segs, 0x1C, 0x96, 0, sizeof(TrailSeg));
 }
 
 /* A node of the effect pool and a scene object for it: resource `res_index` of fx_res under `parent` with `flags`; no_transform makes the object without the
@@ -289,10 +289,10 @@ void battle_init(void)
     s32 i;
 
     wall_decal_sprite = 0;
-    pool_init(NAT_POOL(weapon_pool), weapon_recs, 0x18, 0x68, sizeof(WeaponRec));
-    pool_init(NAT_POOL(decal_pool), decal_nodes, 0x18, 8, sizeof(DecalNode));
-    pool_init(NAT_POOL(fx_pool), fx_nodes, 0x18, 0x3C, sizeof(FxNode));
-    pool_init(NAT_POOL(casing_pool), casings, 0x1E, 0x48, sizeof(Casing));
+    pp_pool_header_init(POOL_HDR(weapon_pool), (u8 *)weapon_recs, 0x68, 0x18, 0, sizeof(WeaponRec));
+    pp_pool_header_init(POOL_HDR(decal_pool), (u8 *)decal_nodes, 8, 0x18, 0, sizeof(DecalNode));
+    pp_pool_header_init(POOL_HDR(fx_pool), (u8 *)fx_nodes, 0x3C, 0x18, 0, sizeof(FxNode));
+    pp_pool_header_init(POOL_HDR(casing_pool), (u8 *)casings, 0x48, 0x1E, 0, sizeof(Casing));
     for (i = 0; i < 10; i++)
         fx_res[i] = (u32)pp_res_record_find_by_name((const u8 *)fx_res_names[i], 0, resource_bank(), 0);
     for (i = 0; i < 7; i++)

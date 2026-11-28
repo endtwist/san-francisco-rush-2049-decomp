@@ -199,7 +199,7 @@ static const u8 *dc_res_window(u32 n64)
     u32 size = 0x40000, lo = n64 & ~3u;
     u8 *buf;
     if (n64 == 0) return NULL;
-    if (nat_is_attached() && (buf = nat_residue(n64, 0x100)) != NULL) return buf;      /* the live memory view: the residue bytes themselves */
+    if (nat_is_attached() && (buf = nat_residue(n64, size)) != NULL) return buf;      /* the live memory view: the residue bytes themselves, as far as a window reaches (the stores there reach the words' holders) */
     for (int i = 0; i < dc_res_nwin; i++)
         if (n64 >= dc_res_win[i].lo && n64 - dc_res_win[i].lo < dc_res_win[i].size) return dc_res_win[i].buf + (n64 - dc_res_win[i].lo);
     if ((lo & 0x1FFFFFFFu) + size > 0x800000u) size = 0x800000u - (lo & 0x1FFFFFFFu);

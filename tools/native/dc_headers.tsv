@@ -373,12 +373,21 @@ game/audio/car_model_tables_init.c	dc-include: "dc_tex_banks.h"
 game/audio/car_model_tables_init.c	dc-pre: dc_model_banks_prepare();   (the model banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/audio/car_model_tables_init.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/audio/text_right_align_x.c	dc-include: "native/nat_font.h"
+game/audio/text_right_align_x.c	dc-include: "dc_font.h"
+game/audio/text_right_align_x.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
 game/audio/text_right_align_x.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/audio/text_draw_fitted.c	dc-include: "native/nat_font.h"
+game/audio/text_draw_fitted.c	dc-include: "dc_font.h"
+game/audio/text_draw_fitted.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
 game/audio/text_draw_fitted.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/audio/text_font_tables_refresh.c	dc-include: "native/nat_font.h"
 game/audio/text_font_tables_refresh.c	dc-include: "dc_text.h"
 game/audio/text_font_tables_refresh.c	dc-pre: dc_text_prepare();   (the font of the font slot: the slot's handle and block, the font tables, the texture banks and the glyph page textures, as for the other text functions: dc_text.h)
+game/audio/text_font_tables_refresh.c	dc-include: "dc_font.h"
+game/audio/text_font_tables_refresh.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/audio/text_font_tables_refresh.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/audio/text_font_tables_refresh.c	dc-include: "dc_tex_banks.h"
+game/audio/text_font_tables_refresh.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/audio/music_stop.c	dc-answer: 0x80018E2C, 0x800154A4   (sndSeqStop, sndPopGroup: the MusyX state is not the function's; their recorded words are applied, each has its own diffcheck)
 game/audio/music_start.c	dc-answer: 0x80097798, 0x8009638C, 0x8001536C, 0x800156E8   (the resource request and slot activation, the MusyX sndPushGroup and sndSeqPlayEx: loader and MusyX state is not the function's; their recorded words are applied and their results returned, each has its own diffcheck)
 game/audio/music_start.c	dc-direct: 0x80096298=memory/res_slot_data_get.c   (the slot's block: res_slot_data runs for real in both builds)
@@ -439,6 +448,8 @@ game/audio/res_palette_find.c	dc-direct: 0x80092D80=memory/res_slot_loaded_get.c
 game/audio/res_palette_find.c	dc-inline: 0x800A473C   (strcpy: the native code does it itself or calls it as a C function, so the reference of a perturbed variant runs it for real too)
 game/audio/res_palette_find.c	dc-answer-ptr: 0x80092C58   (bsearch, returns the record: the reference of a perturbed variant answers it from the recording and its record names are not in the case; its recorded result is returned here too, it has its own diffcheck)
 game/audio/music_stop.c	dc-direct: 0x80096130=race/res_slot_release.c   (callees the native code calls as they are: the reference of a perturbed variant runs them for real too)
+game/audio/music_stop.c	dc-include: "dc_spin.h"
+game/audio/music_stop.c	dc-pre: dc_gfx_wait_hook_install();   (res_slot_release waits for the gfx task count on race_load_spin_hook: the replay's spin hook applies the switch events the recorder took there, dc_spin.h)
 game/audio/text_right_align_x.c	dc-direct: 0x800B3FA4=frontend/text_width.c   (callees the native code calls as they are: the reference of a perturbed variant runs them for real too)
 game/frontend/snd_listeners_update.c	dc-direct: 0x800DEBAC=frontend/snd_listener_vectors_set.c   (callees the native code calls as they are: the reference of a perturbed variant runs them for real too)
 game/audio/car_sound_update.c	dc-inline: 0x800D54BC   (snd_layer_state_init: the native code does it itself or calls it as a C function, so the reference of a perturbed variant runs it for real too)
@@ -1246,3 +1257,4 @@ game/frontend/attract_demo_race.c	dc-include: "dc_placement.h"
 game/frontend/attract_demo_race.c	dc-pre: dc_placement_objects_import(4096);   (the demo race frame runs race_car_object_hit_test for real: the object table behind placement_object is made from the key words the image holds, as in the rows of race_frame.c and race_car_object_hit_test.c)
 game/native/nat_hw.c	dc-include: "dc_pi.h"
 game/native/nat_hw.c	dc-pre: dc_pi_prepare();   (the PI manager's started flag is the case's __osPiDevMgr.active; the cartridge reads go to devices that serve the resources folder, as the boot's do: dc_pi.h)
+game/battle/src/battle_core.c	dc-keep: 80394B80-80394CFB, 80394D14-80394D1F   (the names battle_init looks up (fx_res_names, hud_res_names, bomb_sprite_names, icon_sprite_names: the a0 of its res_record_find_by_name 0x80092E2C and MBOX_FindTexture_Err 0x800B24EC calls, 0x80394B80..0x80394CEC) and battle_scorch_reset's "SCORCH_MARK" (0x80394D14): the battle overlay's .rodata strings, loaded from the ROM and never written; natively string literals: a variant that changes them is another program)

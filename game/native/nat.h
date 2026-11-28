@@ -163,6 +163,10 @@ typedef struct NatSerHooks {
     void (*records_write)(s32 sid, const void *host, u32 count, u32 n64_stride, u32 n64, u8 *img);
     void (*roots_poison)(u32 n64, u32 len, u32 word);
     int (*state_from_image)(void);                                                 /* 1: the state was imported from a test image (the font thunks remake their objects) */
+    /* the original's bytes [n64, n64 + n) as the state holds them / written into their homes (nat_overrun.h: the bytes an index past a native array names);
+     * the serializer's address map knows every home, the residue among them */
+    void (*bytes_read)(u32 n64, u8 *dst, u32 n);
+    void (*bytes_write)(u32 n64, const u8 *src, u32 n);
 } NatSerHooks;
 extern const NatSerHooks *nat_ser_hooks;
 static inline void nat_record_add(s32 sid, u32 n64, void *host, u32 count, u32 n64_stride) { if (nat_ser_hooks) nat_ser_hooks->record_add(sid, n64, host, count, n64_stride); }
