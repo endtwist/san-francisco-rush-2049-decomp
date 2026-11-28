@@ -79,11 +79,11 @@ static inline NlTexture *dc_texture_array_make(u32 n64, s32 count, const char *w
 }
 
 /* The banks: the array a bank names now (the state import left a token) and the one the call makes it name (a loader the replay answers from its recorded words
- * changes the word: the pointer then lands in the array made here). A bank whose count word the call did not read still holds the page textures a font refresh
- * lists (at most 4) or the textures a polygon record names by index (`unread` entries); a count word that is zero is a bank a pointer into it (first + i) still has
- * the record stride of the directory of (`zero` entries; a bank of zero count is left alone when `zero` is 0, and is as long as the 1024 records an id can index, as far as the next bank, when `zero` is negative). Entries the call did not read are zero. `what` is
- * the label of the host array in the address map ("map": the bank only maps pointers, the entries' bytes stay the image's words, which a function that reads them
- * from the image sees). */
+ * changes the word: the pointer then lands in the array made here). A bank's length is its count word, texture_tabs[slot].count (the loader's TXHD count: the
+ * model's arraycount row NlTexture texture_tabs[].first texture_tabs[].count): the case's value, or, where the recorded call did not read it, the value the
+ * other recorded calls of the session hold (dc_extent_word). A bank with neither is a gap: no array is made, and the extent log (DC_ARRAY_LOG) says so.
+ * Entries the call did not read are zero. `what` is the label of the host array in the address map ("map": the bank only maps pointers, the entries' bytes
+ * stay the image's words, which a function that reads them from the image sees). */
 /* 1 when the import's object at a bank's first record is an array of at least `count` records: a font refresh lists first + i for the font's pages (text.page_tex),
  * so a single record the import made (the bank's count word was not in the image's bounds) would leave page 1 past the object */
 static inline int dc_texture_object_holds(const NlTexture *first, s32 count)
@@ -93,69 +93,65 @@ static inline int dc_texture_object_holds(const NlTexture *first, s32 count)
     return count <= 1 || nat_record_n64(first + (count - 1), &n64);
 }
 
-static inline void dc_texture_banks_prepare_n(s32 unread, s32 zero, const char *what)
+int dc_extent_word(u32 n64, u32 *val);
+void nat_ser_extent_note(const char *auth, u32 n64, u32 val, const char *detail);
+
+/* the records of bank `slot`: its count word as the case holds it, else as its session holds it; 0 when neither does (a gap) or the count is negative */
+static inline s32 dc_texture_bank_count(unsigned slot)
+{
+    s32 count = texture_tabs[slot].count;
+    u32 word;
+
+    if (count == 0 && dc_extent_word(nat_map_n64(&texture_tabs[slot].count), &word))
+        count = (s32)word;
+    return count > 0 ? count : 0;
+}
+
+/* the host array of `count` records at the bank address n64, when they lie in RDRAM; a count of 0 is a gap (logged) */
+static inline NlTexture *dc_texture_bank_make(u32 n64, s32 count, const char *what)
+{
+    if (count == 0) {
+        nat_ser_extent_note("gap", n64, 0, "dc texture bank: texture_tabs[].count is in neither the case nor its session");
+        return NULL;
+    }
+    if (n64 < 0x80000000u || n64 - 0x80000000u + (u32)count * DC_TEXTURE_ENTRY_N64 > GC_RDRAM_SIZE)
+        return NULL;
+    return dc_texture_array_make(n64, count, what);
+}
+
+static inline void dc_texture_banks_prepare_n(const char *what)
 {
     unsigned slot;
 
     for (slot = 0; slot < sizeof texture_tabs / sizeof texture_tabs[0]; slot++) {
-        s32 count = texture_tabs[slot].count;
-        u32 exit_first;
+        u32 exit_first, exit_count;
 
-        if (count < 0 || count > 8192)
-            continue;
-        if (count == 0 && zero == 0)
-            continue;
-        if (count == 0 && zero < 0) {
-            /* a bank whose count word the recorded call did not touch (the call only takes the address of a record, or reaches a record by a pointer into the bank): the
-             * records the call can name are the 1024 an id can index, as far as the next bank starts */
-            unsigned other;
-            u32 n64;
+        if (texture_tabs[slot].first != NULL) {
+            s32 count = dc_texture_bank_count(slot);
+            NlTexture *host;
 
-            if (texture_tabs[slot].first == NULL)
-                continue;
-            n64 = nat_map_n64(texture_tabs[slot].first);
-            count = 1024;
-            for (other = 0; other < sizeof texture_tabs / sizeof texture_tabs[0]; other++) {
-                u32 on64;
-
-                if (other == slot || texture_tabs[other].first == NULL)
-                    continue;
-                on64 = nat_map_n64(texture_tabs[other].first);
-                if (on64 > n64 && (s32)((on64 - n64) / DC_TEXTURE_ENTRY_N64) < count)
-                    count = (s32)((on64 - n64) / DC_TEXTURE_ENTRY_N64);
-            }
-            if (count <= 0)
-                continue;
-        } else if (count == 0) {
-            count = zero;
-        } else if (count < 4 && count < unread) {
-            count = unread;
+            if ((nat_obj_n64(texture_tabs[slot].first) == 0 || !dc_texture_object_holds(texture_tabs[slot].first, count)) &&
+                (host = dc_texture_bank_make(nat_map_n64(texture_tabs[slot].first), count, what)) != NULL)
+                texture_tabs[slot].first = host;
         }
-        if (texture_tabs[slot].first != NULL && (nat_obj_n64(texture_tabs[slot].first) == 0 || !dc_texture_object_holds(texture_tabs[slot].first, count)))
-            texture_tabs[slot].first = dc_texture_array_make(nat_map_n64(texture_tabs[slot].first), count, what);
+        /* the bank the call loads: as many records as the count word holds at the call's exit (the loader stores both words) */
         if (dc_case_exit_word(nat_map_n64(&texture_tabs[slot].first), &exit_first) && exit_first != 0 && exit_first != 0xFFFFFFFFu)
-            (void)dc_texture_array_make(exit_first, count, what);
+            (void)dc_texture_bank_make(exit_first, dc_case_exit_word(nat_map_n64(&texture_tabs[slot].count), &exit_count) && (s32)exit_count > 0 ?
+                                                       (s32)exit_count : dc_texture_bank_count(slot), what);
     }
 }
 
-/* the banks of a call that only looks textures up */
+/* the banks of a call that looks textures up */
 static inline void dc_texture_banks_prepare(void)
 {
-    dc_texture_banks_prepare_n(4, -1, "dc texture bank");
-}
-
-/* the banks of a call that sets textures on polygon records by index (poly_record_set): the entries are indexed past the first few, so a bank of unread count
- * gets 64 entries (a host array registered over 64 * 0x24 bytes of the image: only for calls that touch no other data there) */
-static inline void dc_texture_banks_prepare_polys(void)
-{
-    dc_texture_banks_prepare_n(64, 64, "dc texture bank");
+    dc_texture_banks_prepare_n("dc texture bank");
 }
 
 /* the same, for a function that reads the words of the directory entries (a texture's image address and flags) from the image: the bank only maps
- * pointers ("map": the entries' bytes stay the image's words, which the function's peeks see); a bank of zero count is left alone */
+ * pointers ("map": the entries' bytes stay the image's words, which the function's peeks see) */
 static inline void dc_texture_banks_map(void)
 {
-    dc_texture_banks_prepare_n(0, 0, "map");
+    dc_texture_banks_prepare_n("map");
 }
 
 /* The directory entry a blit's info points at, as a host NlTexture decoded from the words of the case: the entries of the banks are made by
