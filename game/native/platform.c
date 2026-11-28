@@ -42,7 +42,13 @@ typedef struct HostT {
     pthread_t th;
     pthread_cond_t cv;
     int launched;
+#ifdef _WIN32
+    unsigned long long stack_lo, stack_hi;   /* the thread's host stack [lo, hi), recorded by thread_main (on_host_stack) */
+#endif
 } HostT;
+#ifdef _WIN32
+static void stack_record(HostT *h);
+#endif
 
 #define MAX_THREADS 64
 static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
@@ -249,6 +255,9 @@ static void *thread_main(void *p)
     OSThread *t = (OSThread *)p;
     HostT *h = host_of(t);
     pthread_mutex_lock(&g_mu);
+#ifdef _WIN32
+    stack_record(h);
+#endif
     while (g_cur != t) pthread_cond_wait(&h->cv, &g_mu);
     if (g_hooks.thread_start) g_hooks.thread_start(t);
     pthread_mutex_unlock(&g_mu);
@@ -863,12 +872,40 @@ OSThread *kernel_running(void)
 }
 
 /* the host stack of every thread that has run (and the host program's own): [base - size, base) */
+#ifdef _WIN32
+/* Windows has no pthread_get_stackaddr_np: a thread reads its own stack bounds (kernel32 GetCurrentThreadStackLimits), and thread_main
+ * records them in the thread's HostT */
+__declspec(dllimport) void __stdcall GetCurrentThreadStackLimits(unsigned long long *low, unsigned long long *high);
+static void stack_record(HostT *h)
+{
+    GetCurrentThreadStackLimits(&h->stack_lo, &h->stack_hi);
+}
+static int on_host_stack(const HostT *h, const void *p)
+{
+    return (uintptr_t)p >= h->stack_lo && (uintptr_t)p < h->stack_hi;
+}
+static int on_own_stack(const void *p)
+{
+    unsigned long long lo, hi;
+    GetCurrentThreadStackLimits(&lo, &hi);
+    return (uintptr_t)p >= lo && (uintptr_t)p < hi;
+}
+#else
 static int on_thread_stack(pthread_t th, const void *p)
 {
     const char *top = (const char *)pthread_get_stackaddr_np(th);
     size_t size = pthread_get_stacksize_np(th);
     return (const char *)p < top && (const char *)p >= top - size;
 }
+static int on_host_stack(const HostT *h, const void *p)
+{
+    return on_thread_stack(h->th, p);
+}
+static int on_own_stack(const void *p)
+{
+    return on_thread_stack(pthread_self(), p);
+}
+#endif
 
 int kernel_on_stack(const void *p)
 {
@@ -877,10 +914,10 @@ int kernel_on_stack(const void *p)
     for (int i = 0; i < g_nall && !hit; i++) {
         HostT *h = (HostT *)g_all[i]->host;
         if (g_all[i] == &g_main) continue;
-        if (h && h->launched && on_thread_stack(h->th, p)) hit = 1;
+        if (h && h->launched && on_host_stack(h, p)) hit = 1;
     }
     pthread_mutex_unlock(&g_mu);
-    return hit || on_thread_stack(pthread_self(), p);
+    return hit || on_own_stack(p);
 }
 
 void kernel_records_only(int on)
