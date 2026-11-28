@@ -35,7 +35,7 @@ static int hook_added;
 
 /* The loader objects of a dropped slot are not freed at once: scene node records, scene arrays and the callers' typed pointers made from them (the textures a node points at) may still
  * hold host pointers into them until the game has replaced those nodes. The oldest of the last QUARANTINE dropped resources is freed when a new one is dropped. */
-#define QUARANTINE 16
+#define QUARANTINE 128
 static NlRes *quarantine[QUARANTINE];
 static int quarantine_head;
 
