@@ -99,6 +99,8 @@ void nat_ser_extent_note(const char *auth, u32 n64, u32 val, const char *detail)
 
 int dc_case_last_named_in(u32 lo, u32 words_hi, u32 values_hi, u32 stride, u32 *last);
 
+#define DC_FONT_IMAGES 22u          /* the resource ids of the fonts' glyph page images (text_font_set: 22 + font); their metrics are 38 + font */
+#define DC_FONTS 16u
 #define DC_TEXTURE_BANK_IDS 1024u      /* a texture id is bank << 10 | record: a bank's records an id can name */
 
 /* the start of the loader's next table after n64, below `end` (a texture bank of another slot, or with `any` also a palette or model bank of any slot) */
@@ -182,6 +184,18 @@ static inline s32 dc_texture_bank_count(unsigned slot)
         count = 0;
     if (texture_tabs[slot].first == NULL)
         return count;
+    if (slot < sizeof res_slots / sizeof res_slots[0] && res_slots[slot].type >= DC_FONT_IMAGES && res_slots[slot].type < DC_FONT_IMAGES + DC_FONTS) {
+        /* the glyph pages of a font: text_font_set takes the font's bank from the slot of resource 22 + font, and a refresh lists the header's page
+         * count (byte 11 of the font block, resource 38 + font: the file the image holds, dc_font_block.h) of records from its first on */
+        unsigned j;
+
+        for (j = 0; j < sizeof res_slots / sizeof res_slots[0]; j++) {
+            u32 font = dc_res_block_payload(j);
+
+            if (res_slots[j].type == res_slots[slot].type + DC_FONTS && font != 0 && (s32)nt_rd8(font + 11u) > count)
+                count = (s32)nt_rd8(font + 11u);
+        }
+    }
     n64 = nat_map_n64(texture_tabs[slot].first);
     ids_end = dc_res_block_bound(n64, n64 + DC_TEXTURE_BANK_IDS * DC_TEXTURE_ENTRY_N64, slot);
     if (!dc_case_last_named_in(n64, dc_loader_table_after(n64, ids_end, slot, 1), dc_loader_table_after(n64, ids_end, slot, 0), DC_TEXTURE_ENTRY_N64, &last))

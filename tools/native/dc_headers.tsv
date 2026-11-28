@@ -188,7 +188,9 @@ game/runtime/shims/gen/vsprintf.c	dc-inline: 0x80007C68, 0x80007C40   (memcpy an
 game/render/prompt_box_open.c	dc-direct: 0x800DDF28=input/in_any_enable_get.c, 0x800DDEA4=input/in_stick_dpad_get.c, 0x800C9158=race/player_state_set.c, 0x800C84C0=race/player_mode_set.c
 game/ai/mainui_ncols_update.c	dc-direct: 0x800B4200=frontend/text_font_set.c, 0x80097694=memory/res_slot_find.c, 0x800B3D18=audio/text_font_tables_refresh.c, 0x8009638C=memory/res_slot_activate.c
 game/ai/mainui_ncols_update.c	dc-include: "native/nat_font.h"
+game/ai/mainui_ncols_update.c	dc-include: "dc_tex_banks.h"
 game/ai/mainui_ncols_update.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/ai/mainui_ncols_update.c	dc-pre: dc_texture_banks_prepare();   (text_font_set runs for real: a variant that changes the font makes its refresh list text.page_tex = texture_tabs[tex_slot].first + i, records of the loader arrays the state import leaves as tokens: dc_tex_banks.h)
 game/objects/input_and_ctrl_configs_reset.c	dc-direct: 0x800E7038=input/input_init.c, 0x800C95DC=input/controller_poll.c, 0x800C9590=input/pad_stick_scale.c, 0x800C77C4=save/profile_controls_default.c
 game/objects/input_and_ctrl_configs_reset.c	dc-inline: 0x80007C68   (the memcpy of the profile slots is a C memcpy in the native code)
 game/audio/musyx/sndIsIdle.c	dc-direct: 0x8001467C=audio/musyx/hwIsActive.c, 0x800146AC=audio/musyx/hwGlobalActivity.c
