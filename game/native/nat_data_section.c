@@ -10,6 +10,7 @@
 #include "native/nat.h"
 #include "native/nat_data_section.h"
 #include "native/nat_heap.h"
+#include "native/nat_overrun.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -172,6 +173,7 @@ void nat_load_data_section(const GcResEntry *section, const u8 *bytes, u32 n)
 {
     u32 lo = KSEG_PHYS(section->vram);
     load_range(lo, lo + n, bytes, section->vram);
+    nat_loose_bytes_load(section->vram, bytes, n);   /* what an index past a native array reads where the model has no member (nat_overrun.h) */
     if (nat_section_hook != NULL) nat_section_hook(section->vram, bytes, n);
 }
 
@@ -183,6 +185,7 @@ void nat_clear_code_section(const GcResEntry *section)
     u32 lo = KSEG_PHYS(section->vram);
     load_range(lo, lo + section->size, zeros, section->vram);
     free(zeros);
+    nat_loose_bytes_load(section->vram, NULL, section->size);
     if (nat_section_hook != NULL) nat_section_hook(section->vram, NULL, section->size);
 }
 

@@ -13,25 +13,24 @@
  * follows car_controls in the ROM (car_manual_gear_update in the level table) is never called: tools/native/dead_functions.tsv.
  */
 #include "input/pad_homes.h"
+#include "native/nat_bounds.h"
 
 void car_steer_input(Car *st, const PlayerRec *in);   /* input/car_steer_input.c */
 void car_pedal_input(Car *st, const PlayerRec *in);   /* input/car_pedal_input.c */
 void car_controls(void);
 static void manual_gear_update(Car *st, const PlayerRec *in);
 
-#define NCARS ((s32)(sizeof cars / sizeof cars[0]))
-#define NGAMECARS ((s32)(sizeof game_car / sizeof game_car[0]))
 
 void car_controls(void)
 {
     s32 i;
     for (i = 0; i < num_humans; i++) {
-        PlayerRec *in = &players[NAT_IDX(i, 4)];
+        PlayerRec *in = &NAT_AT(players, i);
         Car *st;
         if (walk_disable != 0 || (gstate & 8)) {
             continue;
         }
-        st = &cars[NAT_IDX(in->car_slot, NCARS)];
+        st = &NAT_AT(cars, in->car_slot);
         car_pedal_input(st, in);
         car_steer_input(st, in);
         manual_gear_update(st, in);
@@ -40,7 +39,7 @@ void car_controls(void)
         } else {
             st->wings_held = 0;
         }
-        if (game_mode != 6 && race_over.flag == 0 && (pad_edge_now[NAT_IDX(in->port, 4)] & in->btn_reset)) {
+        if (game_mode != 6 && race_over.flag == 0 && (NAT_AT(pad_edge_now, in->port) & in->btn_reset)) {
             st->reset_pressed = 1;
             continue;
         } else {
@@ -56,21 +55,21 @@ static void manual_gear_update(Car *st, const PlayerRec *in)
     if (st->enabled != 0) {
         return;
     }
-    if (game_car[NAT_IDX(st->slot, NGAMECARS)].pl_excluded > 0 || race_over.flag != 0) {
+    if (NAT_AT(game_car, st->slot).pl_excluded > 0 || race_over.flag != 0) {
         return;
     }
     if (pad_buttons_cur(pad) & in->reverse) {
         st->mainin_gear = -1;
         return;
     }
-    if (pad_edge_now[NAT_IDX(pad, 4)] & in->geardn) {
+    if (NAT_AT(pad_edge_now, pad) & in->geardn) {
         st->mainin_gear = (s8)(st->mainin_gear - 1);
         if (st->mainin_gear <= 0) {
             st->mainin_gear = 1;
         }
         return;
     }
-    if (pad_edge_now[NAT_IDX(pad, 4)] & in->gearup) {
+    if (NAT_AT(pad_edge_now, pad) & in->gearup) {
         st->mainin_gear = (s8)(st->mainin_gear + 1);
         if (st->mainin_gear >= 5) {
             st->mainin_gear = 4;
@@ -81,7 +80,7 @@ static void manual_gear_update(Car *st, const PlayerRec *in)
     } else if (st->mainin_gear >= 0) {
         return;
     }
-    speed = game_car[NAT_IDX(st->slot, NGAMECARS)].mph >> 2;
+    speed = NAT_AT(game_car, st->slot).mph >> 2;
     if (speed >= 111) {
         st->mainin_gear = 4;
     } else if (speed >= 81) {

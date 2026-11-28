@@ -31,7 +31,9 @@ class Unsupported(Exception):
 INTS = {'u8': (1, False), 's8': (1, True), 'u16': (2, False), 's16': (2, True), 'u32': (4, False), 's32': (4, True), 'u64': (8, False), 's64': (8, True),
         'char': (1, True), 'unsigned char': (1, False), 'signed char': (1, True), 'short': (2, True), 'unsigned short': (2, False),
         'int': (4, True), 'unsigned int': (4, False), 'unsigned': (4, False), 'bool': (1, False), '_Bool': (1, False), 'size_t': (4, False),
-        'long long': (8, True), 'unsigned long long': (8, False)}
+        'long long': (8, True), 'unsigned long long': (8, False),
+        'uint8_t': (1, False), 'int8_t': (1, True), 'uint16_t': (2, False), 'int16_t': (2, True), 'uint32_t': (4, False), 'int32_t': (4, True),
+        'uint64_t': (8, False), 'int64_t': (8, True)}     # the <stdint.h> names of the platform layer (game/native/nat_hw.c, nat_platform.c)
 
 
 def strip_comments(s):

@@ -1632,7 +1632,29 @@ def header_directives(path):
             pass
     ap = os.path.abspath(path).replace(os.sep, '/')
     k = ap.rfind('/game/')
-    return '\n'.join(' * ' + d for d in _SIDECAR.get('game/' + ap[k + 6:] if k >= 0 else path, []))
+    return '\n'.join(' * ' + d for d in sidecar_rows('game/' + ap[k + 6:] if k >= 0 else path))
+
+
+# the directives a `dc-setup-of: game/FILE.c` row takes from that file: the state its callee needs before the call (dc-pre, the headers of those
+# statements, the heap objects it reads). The callee runs for real under the function under test, so what its own diffcheck sets up is set up here
+# too; its call-log directives (dc-direct, dc-answer, ...) name calls of its own log, which the caller's cases do not hold, and are not taken.
+WITH_KINDS = ('dc-pre:', 'dc-include:', 'dc-objects:')
+
+
+def sidecar_rows(key, seen=None):
+    """the dc_headers.tsv rows of one file, with the rows `dc-setup-of: game/OTHER.c` takes from the files it names (recursively)"""
+    seen = set() if seen is None else seen
+    if key in seen:
+        return []
+    seen.add(key)
+    rows = []
+    for d in _SIDECAR.get(key, []):
+        m = re.match(r'dc-setup-of:\s*(game/\S+\.c)', d)
+        if m:
+            rows += [r for r in sidecar_rows(m.group(1), seen) if r.startswith(WITH_KINDS) and r not in rows]
+        elif d not in rows:
+            rows.append(d)
+    return rows
 
 
 _NAMEIDX = None
