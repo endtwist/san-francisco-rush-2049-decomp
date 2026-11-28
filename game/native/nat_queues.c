@@ -70,13 +70,6 @@ OSThread *nat_thread(NatThreadId id)
     return &threads[id];
 }
 
-static OSPfs pfs[MAXCONTROLLERS];
-
-OSPfs *nat_pfs(int channel)
-{
-    return &pfs[channel];
-}
-
 void (*nat_snd_cmd_posted_hook)(void);
 
 void osScAddClient(OSSched *sc, OSScClient *client, OSMesgQueue *queue);   /* boot/boot_sched.c */
