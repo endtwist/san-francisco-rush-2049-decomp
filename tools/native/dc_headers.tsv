@@ -176,8 +176,8 @@ game/track/scene_node_model_draw.c	dc-direct: 0x80099BFC=render/render_display_l
 game/track/track_coin_collected.c	dc-vary: 8014978C=05000000; 8014978C=06000000; 8014978C=0D000000; 8014978C=0E000000; 8014978C=11000000; 8014978C=12000000
 game/track/trk_road_tube.c	dc-direct: 0x800AD090=track/trk_rot01.c, 0x800ACFF8=track/trk_rot12.c
 game/cars/respawn_node_select.c	dc-objects: road_graph.branches, route_pts   (the road table and the route points are read through typed pointers the import leaves as tokens)
-game/frontend/text_spacing_set.c	dc-include: "native/nat_font.h"
-game/frontend/text_spacing_set.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/text_spacing_set.c	dc-include: "dc_text.h"
+game/frontend/text_spacing_set.c	dc-pre: dc_text_prepare();   (the font refresh before the store reads the font table count, the font tables and the texture banks, as text_draw does: dc_text.h)
 game/memory/pool_header_init.c	dc-inline: 0x800B04D0   (pool_linked_list_init: the hand entry runs it)
 game/runtime/shims/gen/guOrtho.c	dc-inline: 0x80009394, 0x800091E0   (nat_guOrtho calls guMtxIdentF and guMtxF2L natively)
 game/runtime/shims/gen/guPerspective.c	dc-inline: 0x80009394, 0x800091E0, 0x80008730, 0x800088F0   (nat_guPerspective calls guMtxIdentF, guMtxF2L, nat_sinf and nat_cosf natively)
@@ -1234,3 +1234,5 @@ game/inflate/inflate_io_wait.c	dc-keep: 80035428-8003543F   (the inflate DMA com
 game/inflate/inflate_io_wait.c	dc-answer: 0x80007270, 0x80008630   (the PI queue receive and the window DMA request are answered from the recording: the recorded call consumed the previous window's message and queued the request (the OSIoMesg words at 0x80035488), and the PI manager moved no byte and posted nothing before the call returned; the platform's osPiStartDma reads at once and posts the completion, which the recording has not reached)
 game/boot/boot_players.c	dc-include: "dc_args.h"
 game/boot/boot_players.c	dc-pre: dc_arg_register((PPArg *)a, 0, 1, 0x80394564u);   (fe_players_row_flags takes its player in a1: dc_args.h)
+game/frontend/attract_demo_race.c	dc-include: "dc_placement.h"
+game/frontend/attract_demo_race.c	dc-pre: dc_placement_objects_import(4096);   (the demo race frame runs race_car_object_hit_test for real: the object table behind placement_object is made from the key words the image holds, as in the rows of race_frame.c and race_car_object_hit_test.c)
