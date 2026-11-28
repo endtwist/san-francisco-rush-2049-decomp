@@ -230,11 +230,11 @@ const NlRoutePt8 *route_list_point(s32 set, s32 i)
     NlRoutePt8 *r;
 
     /* like the original this reads no count: the point is the record i places after the list's first, in the stream the lists were decoded to */
-    if (!(p >= end && routes[set].points >= road_tables.stream && routes[set].points < end))
+    if (!(p >= end && NAT_AT(routes, set).points >= road_tables.stream && NAT_AT(routes, set).points < end))
         return p;
-    j = nat_idx((s32)(p - end), ROUTE_AFTER_RECORDS);
+    j = (s32)(p - end);
     nat_heap_bytes(road_tables.end + ROUTE_RECORD * j, bytes, ROUTE_RECORD);
-    r = &road_tables.after[j];
+    r = &NAT_AT(road_tables.after, j);
     r->x = (s16)((bytes[0] << 8) | bytes[1]);
     r->y = (s16)((bytes[2] << 8) | bytes[3]);
     r->z = (s16)((bytes[4] << 8) | bytes[5]);

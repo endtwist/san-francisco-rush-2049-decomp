@@ -16,7 +16,6 @@
  * ROM: 0x800E56F8
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
 #include "native/nat_bounds.h"
 
 
@@ -84,10 +83,10 @@ static void player_level_set(Car *car, CarData *rec, PlayerRec *pl)
 
 void pp_update_model(s32 index)
 {
-    s32 i = (s32)nat_idx(index, 6);
-    CarData *rec = &game_car[i];
+    s32 i = (s32)(index);
+    CarData *rec = &NAT_AT(game_car, i);
     PlayerRec *pl = rec->pl_input;
-    Car *car = &cars[i];
+    Car *car = &NAT_AT(cars, i);
 
     if (rec->pl_excluded == 1 && (car->magvel < 5.0f || car->selected == 0)) {
         rec->pl_excluded = 2;

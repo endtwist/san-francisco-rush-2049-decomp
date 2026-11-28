@@ -45,13 +45,13 @@ void car_explosion_particles_update(EffectNode *obj, s16 mode)
 
     if (walk_disable != 0)
         return;
-    car = (s32)nat_idx(obj->state, 6);
-    pool = &car_particle_pools[car];
+    car = (s32)(obj->state);
+    pool = &NAT_AT(car_particle_pools, car);
     particles = car_particles_of(car);
     pool->life = pool->life - tick_dt;
-    if (pool->life <= 0.0f || cars[car].respawn >= 0)
+    if (pool->life <= 0.0f || NAT_AT(cars, car).respawn >= 0)
         particles_free(pool);
-    if (cars[car].enabled == 0) {
+    if (NAT_AT(cars, car).enabled == 0) {
         if (expansion_pak != 0 || track_index >= 6) {
             if (pool->handle_4 != -1)
                 scene_node_free((s16)pool->handle_4, 0, 0);
@@ -65,9 +65,9 @@ void car_explosion_particles_update(EffectNode *obj, s16 mode)
         effect_node_free(obj, 1);
         return;
     }
-    pool->pos[0] = game_car[car].pos[0];
-    pool->pos[1] = game_car[car].pos[1];
-    pool->pos[2] = game_car[car].pos[2];
+    pool->pos[0] = NAT_AT(game_car, car).pos[0];
+    pool->pos[1] = NAT_AT(game_car, car).pos[1];
+    pool->pos[2] = NAT_AT(game_car, car).pos[2];
     pool->timer = pool->timer - tick_dt;
     if (pool->timer <= 0.0f) {
         if (pool->phase == 0) {
@@ -115,9 +115,9 @@ void car_explosion_particles_update(EffectNode *obj, s16 mode)
                 dz = p->height * 0.5f;
                 break;
             }
-            p->pos[0] = game_car[car].pos[0] + dx;
-            p->pos[2] = game_car[car].pos[2] + dz;
-            p->pos[1] = (game_car[car].pos[1] + p->height) - 3.0f;
+            p->pos[0] = NAT_AT(game_car, car).pos[0] + dx;
+            p->pos[2] = NAT_AT(game_car, car).pos[2] + dz;
+            p->pos[1] = (NAT_AT(game_car, car).pos[1] + p->height) - 3.0f;
             p->height = p->height + 0.2f;
             mat3_rotate_x(p->pitch, (f32 (*)[3])p->mat);
             mat3_rotate_y(p->yaw, (f32 (*)[3])p->mat);

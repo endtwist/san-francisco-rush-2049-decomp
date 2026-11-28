@@ -65,8 +65,8 @@ void carsetup(Car *m)
     m->spring = NAT_AT(car_type_spring_base, type).rate + mass_delta * 1.0e3f;
     m->crashthreshold = NAT_AT(car_type_damping_base, type).rate + mass_delta * k_car_mass.damping_per_mass_delta;
     m->mass = m->mass_scale * force_scale;
-    m->magicdif = (u8)(car_type_drive_flags[NAT_IDX(type, 124)].flags & 1);
-    m->nothrusttorque = (u8)(car_type_drive_flags[type].flags & 2);
+    m->magicdif = (u8)(NAT_AT(car_type_drive_flags, type).flags & 1);
+    m->nothrusttorque = (u8)(NAT_AT(car_type_drive_flags, type).flags & 2);
     m->torquecurve = &torque_curve;
     m->torque_scale = tire_slip_factor_get(m);
     resistance = antispin_gain_get(m);

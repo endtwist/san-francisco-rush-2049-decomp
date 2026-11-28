@@ -37,13 +37,13 @@ static u32 rng(void)
 
 void pp_car_explosion_spawn(s16 car_w)
 {
-    s32 car = (s32)nat_idx(car_w, 6);
+    s32 car = (s32)(car_w);
     EffectNode *node = effect_node_alloc();
 
     if (node != NULL) {
-        CarParticlePool *pool = &car_particle_pools[car];
+        CarParticlePool *pool = &NAT_AT(car_particle_pools, car);
         CarParticle *particles = car_particles_of(car);
-        const CarData *vehicle = &game_car[car];
+        const CarData *vehicle = &NAT_AT(game_car, car);
         s32 j;
 
         node->callback = car_explosion_particles_update;

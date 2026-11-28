@@ -24,9 +24,9 @@ s32 dataInsertLayer(u16 id, const u8 *payload, u16 parameter)
     LayerEntry *entry;
     MX_CHECK_COUNT(data_registry.layer_count, layer_table);
     hwDisableIrq();
-    for (i = 0; i < data_registry.layer_count && layer_table[i].id < id; ++i) {}
+    for (i = 0; i < data_registry.layer_count && NAT_AT(layer_table, i).id < id; ++i) {}
     if (i < data_registry.layer_count) {
-        entry = &layer_table[i];
+        entry = &NAT_AT(layer_table, i);
         if (entry->id != id) {
             if (data_registry.layer_count < 256) {
                 for (j = data_registry.layer_count - 1; j >= i; --j) {

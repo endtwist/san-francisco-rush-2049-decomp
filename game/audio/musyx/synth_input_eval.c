@@ -42,9 +42,9 @@ u16 synth_input_eval(VoiceState *voice, const ControlInput *input)
                 tmp = (u16)inpGetMidiCtrl(controller, voice->channel, voice->set) - 8192;
                 break;
             }
-            tmp = (s32)((u32)(s32)input->source[i].scale * (u32)tmp) >> 8;
+            tmp = (s32)((u32)(s32)NAT_AT(input->source, i).scale * (u32)tmp) >> 8;
             tmp = tmp < -8192 ? -8192 : (tmp > 8191 ? 8191 : tmp);
-            switch ((s32)input->source[i].combine) {
+            switch ((s32)NAT_AT(input->source, i).combine) {
             case 0:
                 combined = tmp;
                 break;
@@ -60,10 +60,10 @@ u16 synth_input_eval(VoiceState *voice, const ControlInput *input)
             value = (u32)(combined + 8192);
         } else {
             tmp = (u16)inpGetMidiCtrl(controller, voice->channel, voice->set);
-            tmp = (s32)((u32)(s32)input->source[i].scale * (u32)tmp) >> 8;
+            tmp = (s32)((u32)(s32)NAT_AT(input->source, i).scale * (u32)tmp) >> 8;
             if (tmp > 16383)
                 tmp = 16383;
-            switch ((s32)input->source[i].combine) {
+            switch ((s32)NAT_AT(input->source, i).combine) {
             case 0:
                 value = (u32)tmp;
                 break;

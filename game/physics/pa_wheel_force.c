@@ -16,7 +16,6 @@
  * ROM: 0x800C6AA0
  */
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
 #include "physics/contact_native.h"
 
 _Static_assert(offsetof(Car, wheel_cell_3) - offsetof(Car, wheel_cell_0) == 3 * sizeof(const u8 *), "the four grid cells of the car are not consecutive");
@@ -68,7 +67,7 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
     s16 edge;                         /* the edge of the face under test */
     s32 vertex = 0;                   /* the edge of the best face */
     f32 tube[3];
-    const u32 w = nat_idx(wheel, WHEELS);
+    const u32 w = wheel;
     const u8 **const cell_of = &car->wheel_cell_0;
     u16 *const hint = &car->wheelPoly[0];
     u16 *const visual = &car->sviscode[0];
@@ -84,12 +83,12 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
     f32 x = coll_floor(pos[0]);
     f32 z = coll_floor(pos[2]);
 
-    cell = coll_cell_find(cell_of[w], (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), &slot);
+    cell = coll_cell_find(NAT_AT_RUN(cell_of, WHEELS, w), (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), &slot);
     if (cell == NULL) {
         no_road(pos, out, code, basis, visual, boost, attributes, (s32)w);
         return;
     }
-    cell_of[w] = cell;
+    NAT_AT_RUN(cell_of, WHEELS, w) = cell;
     t = coll_u16(cell + 12 + 2 * slot);
     if (coll_u8(cell + 3) & (16u << (slot & 31)))
         t |= 0x10000u;
@@ -101,7 +100,7 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
     n = coll_u8(src);
     if (n > FRAME_LIST_ENTRIES)
         pp_fault("phys_wheel_force: a cell's face list is longer than the frame's list", n);
-    coll_list_decode(src + 1, (s32)n, list, hint[w]);
+    coll_list_decode(src + 1, (s32)n, list, NAT_AT_RUN(hint, WHEELS, w));
     for (i = 0; i < n; i++) {
         CollPoly *face;
         u32 kind;
@@ -123,7 +122,7 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
             out[1] = point[1];
             out[2] = point[2];
             mat3_copy(candidate, basis);
-            hint[w] = list[i];
+            NAT_AT_RUN(hint, WHEELS, w) = list[i];
         }
     }
     if (deepest == START_DEPTH) {
@@ -154,13 +153,13 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
         out[2] = tube[2];
     }
     *code = best->type & 15;
-    visual[w] = (u16)((best->type & 0xF0) >> 4);
-    boost[w] = (s16)((best->type & 0xF00) >> 8);
+    NAT_AT_RUN(visual, WHEELS, w) = (u16)((best->type & 0xF0) >> 4);
+    NAT_AT_RUN(boost, WHEELS, w) = (s16)((best->type & 0xF00) >> 8);
     if (best->type & FACE_SLOPE_NEGATIVE)
-        boost[w] = (s16)-boost[w];
-    attributes[w] = (s16)best->cnt;
+        NAT_AT_RUN(boost, WHEELS, w) = (s16)-NAT_AT_RUN(boost, WHEELS, w);
+    NAT_AT_RUN(attributes, WHEELS, w) = (s16)best->cnt;
     if (best->cnt & 0x30)
-        attributes[w] = (s16)(best->cnt & 0x7FF);
+        NAT_AT_RUN(attributes, WHEELS, w) = (s16)(best->cnt & 0x7FF);
     {
         s32 kind = *code;
 

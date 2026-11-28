@@ -138,7 +138,7 @@ void pp_race_car_object_hit_test(s16 player)
     if (game_mode == 6) {
         for (node = obj_pool.active; node != NULL; node = next) {
             Target *obj = node->obj;
-            const ObjectModel *type = &object_models[nat_idx(obj->type, 131)];
+            const ObjectModel *type = &NAT_AT(object_models, obj->type);
 
             next = node->link;
             if (shape_test_pos(type->kind, obj, player)) {
@@ -175,7 +175,7 @@ void pp_race_car_object_hit_test(s16 player)
         Target *obj = placement_object((u32)tree.first + i);
 
         if (obj != NULL && (obj->flags & 2) && (obj->flags & 8)) {
-            const ObjectModel *type = &object_models[nat_idx(obj->type, 131)];
+            const ObjectModel *type = &NAT_AT(object_models, obj->type);
             s32 shape = type->kind;
 
             if (shape < 0 || shape > 5)

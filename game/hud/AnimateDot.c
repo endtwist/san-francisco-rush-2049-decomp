@@ -68,7 +68,7 @@ s32 pp_AnimateDot(Blit *blt)
         blt->x = pp_cv_s16((f32)blt->x + ((f32)(map_width - 1) - ((car->pos[0] - (f32)(s32)map_min) * (f32)map_width) / (f32)world_width));
     }
     blt->y = pp_cv_s16((f32)blt->y + ((car->pos[2] - (f32)(s32)MAP_MIN_Z) * (f32)map_height) / (f32)world_height);
-    NAT_AT(ui_sprites, blt->render_slot).flags = (u8)(ui_sprites[blt->render_slot].flags | 1);
+    NAT_AT(ui_sprites, blt->render_slot).flags = (u8)(NAT_AT(ui_sprites, blt->render_slot).flags | 1);
     flash = (s16)(car->clear || m->enabled || !m->done_b || m->hide_car || m->respawn != -1);
     if (car->pl_excluded > 0)
         flash = 0;

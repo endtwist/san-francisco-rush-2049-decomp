@@ -143,9 +143,8 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
     s32 i;
     s32 k;
 
-    NAT_IDX(slot, 6);
-    car = &cars[slot];
-    rec = &game_car[slot];
+    car = &NAT_AT(cars, slot);
+    rec = &NAT_AT(game_car, slot);
     states = &car->sviscode[0];
     sub = (s16)states[nat_idx((s32)type, 8)];
     for (k = 0; k < 6; k++)

@@ -46,7 +46,7 @@ u8 seq_track_events_handle(void)
         if (NAT_AT(CTX->track_events, i) != NULL)
             active = 1;
         while (NAT_AT(CTX->track_events, i) != NULL) {
-            const u8 *events = (const u8 *)CTX->track_events[i];
+            const u8 *events = (const u8 *)NAT_AT(CTX->track_events, i);
             due = CTX->track_event_time[i] + mxr_be16(events);
             if ((u32)CTX->track_whole[i] + CTX->tick_half < due)
                 break;
@@ -55,7 +55,7 @@ u8 seq_track_events_handle(void)
             key = events[2];
             velocity = events[3];
             if (key == 255 && velocity == 255) {
-                CTX->track_events[i] = NULL;
+                NAT_AT(CTX->track_events, i) = NULL;
             } else {
                 advance = 4;
                 if ((key & 0x80) == 128 && velocity == 0) {
@@ -99,7 +99,7 @@ u8 seq_track_events_handle(void)
                         }
                     }
                 }
-                CTX->track_events[i] = (void *)((const u8 *)CTX->track_events[i] + advance);
+                NAT_AT(CTX->track_events, i) = (void *)((const u8 *)NAT_AT(CTX->track_events, i) + advance);
             }
         }
     }

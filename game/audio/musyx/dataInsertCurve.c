@@ -23,9 +23,9 @@ s32 dataInsertCurve(u16 id, const u8 *payload)
     CurveEntry *entry;
     MX_CHECK_COUNT(data_sample_registry.curve_count, curve_table);
     hwDisableIrq();
-    for (i = 0; i < data_sample_registry.curve_count && curve_table[i].id < id; ++i) {}
+    for (i = 0; i < data_sample_registry.curve_count && NAT_AT(curve_table, i).id < id; ++i) {}
     if (i < data_sample_registry.curve_count) {
-        entry = &curve_table[i];
+        entry = &NAT_AT(curve_table, i);
         if (entry->id != id) {
             if (data_sample_registry.curve_count < 2048) {
                 for (j = data_sample_registry.curve_count - 1; j >= i; --j) {

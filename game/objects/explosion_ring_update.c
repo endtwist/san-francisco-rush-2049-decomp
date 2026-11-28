@@ -10,7 +10,6 @@
  *
  * ROM: 0x80090B68 (820 bytes)
  */
-#include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 void effect_node_free(EffectNode *node, s32 unlink);
@@ -26,9 +25,9 @@ void explosion_ring_update(EffectNode *node, s16 update)
 
     if (walk_disable)
         return;
-    car = (s32)nat_idx(node->state, 6);
-    rec = &car_effect_recs[car];
-    if (!cars[car].enabled) {
+    car = (s32)(node->state);
+    rec = &NAT_AT(car_effect_recs, car);
+    if (!NAT_AT(cars, car).enabled) {
         if (rec->handle != -1) {
             scene_node_free((s16)rec->handle, 0, 0);
             rec->handle = -1;
@@ -40,9 +39,9 @@ void explosion_ring_update(EffectNode *node, s16 update)
         effect_node_free(node, 1);
         return;
     }
-    rec->position[0] = game_car[car].pos[0];
-    rec->position[1] = game_car[car].pos[1];
-    rec->position[2] = game_car[car].pos[2];
+    rec->position[0] = NAT_AT(game_car, car).pos[0];
+    rec->position[1] = NAT_AT(game_car, car).pos[1];
+    rec->position[2] = NAT_AT(game_car, car).pos[2];
     rec->delay = rec->delay - tick_dt;
     if (rec->delay <= 0.0f) {
         s32 phase;

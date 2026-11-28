@@ -47,9 +47,9 @@ void car_shadow_quad_update(CarSlot *v, s16 op)
         v->handle = -1;
         return;
     }
-    car = (s32)nat_idx(v->index, 6);
-    gc = &game_car[car];
-    m = &cars[car];
+    car = (s32)(v->index);
+    gc = &NAT_AT(game_car, car);
+    m = &NAT_AT(cars, car);
     poly = &NAT_AT(poly_records, v->handle);
     d1 = m->airdist[3] - m->airdist[1];
     offset = m->airdist[2] - m->airdist[0];
