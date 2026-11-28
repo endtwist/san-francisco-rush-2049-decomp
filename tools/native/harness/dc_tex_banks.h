@@ -168,7 +168,7 @@ static inline u32 dc_res_block_bound(u32 n64, u32 end, unsigned slot)
  * recorded call names: a call that names records by a pointer into the bank or by an id reads (or stores the address of) records the count word may not
  * cover, and the original reads on there (scene_node_model_draw, poly_record_set index the bank with no test of its count). The records named are the ones
  * from the first to the last that holds a word the call touched, before the loader's next table of any kind (a word of a palette or model bank is that
- * bank's), or that a pointer the call stored names, before the next texture bank (banks of one kind do not overlap; a pointer past the count may run over
+ * bank's), or that a pointer word the call touched holds (read or stored), before the next texture bank (banks of one kind do not overlap; a pointer past the count may run over
  * the loader's other tables, as the original's index does), within the 1024 records an id can name and the slot's heap block (dc_res_block_bound,
  * dc_case_last_named_in). 0: none of these (a gap). */
 static inline s32 dc_texture_bank_count(unsigned slot)

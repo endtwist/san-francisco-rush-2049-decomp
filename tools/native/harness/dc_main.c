@@ -221,8 +221,8 @@ int dc_case_exit_word(u32 n64, u32 *val)
 }
 
 /* The highest place the recorded call names from lo on (N64 addresses; 1 with *last that place, 0: none): a word it touched in [lo, words_hi), or the value
- * it stored in a word (exit value unlike the entry value) that points to a record in [lo, values_hi) (`stride` bytes a record from lo: an address the
- * call computes and stores without reading the record). The extent of a table the original reads or names past the count the case and its session
+ * a word it touched holds at entry or exit that points to a record in [lo, values_hi) (`stride` bytes a record from lo: an address the call computes
+ * and stores without reading the record, or a pointer it reads and passes on: the glyph pages text.page_tex lists). The extent of a table the original reads or names past the count the case and its session
  * hold, or without reading the count at all (harness/dc_tex_banks.h). */
 int dc_case_last_named_in(u32 lo, u32 words_hi, u32 values_hi, u32 stride, u32 *last)
 {
@@ -231,9 +231,9 @@ int dc_case_last_named_in(u32 lo, u32 words_hi, u32 values_hi, u32 stride, u32 *
 
     if (!cur) return 0;
     for (u32 i = 0; i < cur->nw; i++)
-        for (u32 k = 0; k < 3; k += 2) {
+        for (u32 k = 0; k < 3; k++) {
             u32 v = cur->w[3 * i + k], phi = (k == 0 ? words_hi : values_hi) & 0x1FFFFFFFu;
-            if (k > 0 && (cur->w[3 * i + 1] == v || (v & 0xE0000000u) != 0x80000000u || ((v & 0x1FFFFFFFu) - plo) % stride != 0)) continue;
+            if (k > 0 && ((v & 0xE0000000u) != 0x80000000u || ((v & 0x1FFFFFFFu) - plo) % stride != 0)) continue;
             v &= 0x1FFFFFFFu;
             if (v >= plo && v < phi && (!found || v > best)) { best = v; found = 1; }
         }
