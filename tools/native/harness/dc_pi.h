@@ -12,7 +12,10 @@
 #include "core.h"
 #include <stdlib.h>
 
+int dc_case_entry_word(u32 n64, u32 *val);            /* dc_main.c */
 int boot_res_pi_read_n64(u32 rom, void *dst, u32 len);   /* game/boot/boot_res.c */
+
+#define DC_PI_MANAGER_ACTIVE 0x8002C380u   /* __osPiDevMgr.active */
 
 static int dc_pi_cart_read_word(uint32_t rom, uint32_t *word)
 {
@@ -31,6 +34,8 @@ static void dc_pi_prepare(void)
     nat_hw_devices_set(&devices);
     {   /* the access queue stays as the state import made it (state_native.c restores __osPiAccessQueueEnabled) */
         NatPiView pv;
+        u32 v;
+
         nat_hw_pi_view(&pv);
         nat_hw_pi_restore(dc_case_entry_word(DC_PI_MANAGER_ACTIVE, &v) && v != 0, pv.access_queue_made);
     }
