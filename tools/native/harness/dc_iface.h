@@ -66,6 +66,7 @@ void *dc_native_platform_block(u32 n64);
 u32 dc_case_running_function(void);
 void dc_assume_word(u32 n64, u32 v);
 int dc_case_exit_word(u32 n64, u32 *val);
+int dc_case_last_word_in(u32 lo, u32 hi, u32 *last);   /* the highest word in [lo, hi) the recorded call touched */
 int dc_case_entry_word(u32 n64, u32 *val);
 void *dc_native_ptr(u32 n64);       /* the native pointer of the object at an N64 address (the result of an answered callee that returns a pointer) */
 

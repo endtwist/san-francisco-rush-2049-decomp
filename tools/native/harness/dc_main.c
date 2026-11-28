@@ -219,6 +219,20 @@ int dc_case_exit_word(u32 n64, u32 *val)
     return 0;
 }
 
+/* The highest word in [lo, hi) (N64 addresses) that the recorded call touched (1 with *last its address; 0: none): the extent of a table the original
+ * read without reading its count (harness/dc_tex_banks.h). */
+int dc_case_last_word_in(u32 lo, u32 hi, u32 *last)
+{
+    u32 plo = lo & 0x1FFFFFFFu, phi = hi & 0x1FFFFFFFu, best = 0;
+    int found = 0;
+
+    if (!cur) return 0;
+    for (u32 i = 0; i < cur->nw; i++)
+        if (cur->w[3 * i] >= plo && cur->w[3 * i] < phi && (!found || cur->w[3 * i] > best)) { best = cur->w[3 * i]; found = 1; }
+    if (found) *last = 0x80000000u | best;
+    return found;
+}
+
 /* the ROM address of the function the case calls (0: no case): for a dc-pre statement of a file that holds several functions */
 u32 dc_case_addr(void)
 {
