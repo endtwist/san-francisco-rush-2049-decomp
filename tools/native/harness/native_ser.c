@@ -1863,10 +1863,43 @@ void nat_obj_free_range(u32 n64, u32 len)
 
 /* ------------------------------------------------------------------------------------------------- patching */
 
+/* the end (N64 offset past its last byte) of the members of each record type, as a running maximum over the members of the type in offset order:
+ * member_end_max[first + i] is the furthest end of members 0..i of the type. home_in_struct finds the members that can hold a byte with it instead of
+ * testing every member (a record type of thousands of members made a lookup per byte a walk of all of them) */
+static u32 *member_end_max;
+static void member_end_max_init(void)
+{
+    member_end_max = malloc((size_t)(nat_nmembers ? nat_nmembers : 1) * sizeof *member_end_max);
+    for (u32 sid = 0; sid < nat_nstructs; sid++) {
+        const NatStruct *s = &nat_structs[sid];
+        u32 mx = 0;
+        for (u32 i = 0; i < s->nmem; i++) {
+            const NatMember *m = &nat_members[s->first + i];
+            u32 end = m->n64_off + (m->kind == NAT_BYTES ? m->count : m->count ? (m->count - 1) * m->es + m->width : 0);
+            if (end > mx) mx = end;
+            member_end_max[s->first + i] = mx;
+        }
+    }
+}
+
+/* the member of record type s (element at elem_phys, native element eh) that holds byte pa: the first one in member order that does */
 static int home_in_struct(const NatStruct *s, u8 *eh, u32 elem_phys, u32 pa, NatHome *h)
 {
-    const NatMember *m = &nat_members[s->first];
-    for (u32 i = 0; i < s->nmem; i++, m++) {
+    const NatMember *m;
+    u32 off = pa - elem_phys, lo = 0, hi = s->nmem, first = s->nmem;
+
+    if (!member_end_max) member_end_max_init();
+    if (pa < elem_phys) return 0;
+    while (lo < hi) {                       /* members 0..lo-1 start at or before off: only they can hold the byte */
+        u32 mid = (lo + hi) / 2;
+        if (nat_members[s->first + mid].n64_off <= off) lo = mid + 1; else hi = mid;
+    }
+    for (u32 i = lo; i-- > 0;) {            /* back while a member at or before i reaches past off; the lowest one that holds the byte is the home */
+        if (member_end_max[s->first + i] <= off) break;
+        first = i;
+    }
+    m = &nat_members[s->first + (first < s->nmem ? first : 0)];
+    for (u32 i = first; i < lo; i++, m++) {
         if (m->kind == NAT_BYTES) {
             u32 st = elem_phys + m->n64_off;
             if (pa >= st && pa < st + m->count) { h->host = eh + m->native_off; h->m = m; h->start = st; h->kind = NAT_BYTES; h->width = 1; h->count = m->count; return 1; }
