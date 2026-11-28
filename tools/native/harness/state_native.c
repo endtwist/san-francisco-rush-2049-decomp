@@ -1588,12 +1588,6 @@ static void dc_ptr_roots_bounds(const u8 *img)
             }
         }
     }
-    {   /* the PI request list (pi_requests, a block of hw_dma_init's 12-byte requests) ends with the requests the frame queued and as many as a call appends
-         * (DC_PI_REQUESTS_EXTRA): the DMA destinations behind it are sample bytes, no requests */
-        u32 at = dc_member_origin(&pi_requests), count_at = dc_member_origin(&pi_request_count), first;
-        if (at != 0 && count_at != 0 && (first = dc_img_be32(img, at)) != 0)
-            nat_ser_array_end_add(first + 12u * ((dc_img_be32(img, count_at & ~3u) >> (16u - 8u * (count_at & 2u))) & 0xFFFFu) + 12u * DC_PI_REQUESTS_EXTRA);
-    }
     if (&dc_ptr_roots[0] && &dc_nptr_roots)
         for (unsigned i = 0; i < dc_nptr_roots; i++)
             if ((dc_ptr_roots[i].n64 & 0x1FFFFFFFu) + 4u <= RDRAM_MAX) {
