@@ -175,11 +175,16 @@ static Rec *record_entry(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, u32 b
 
 static void *record_add(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, u32 bytes) { return record_entry(h, pos, sid, count, stride, bytes, NULL)->r.host; }
 
-/* entry e leaves the list (its host is freed when it was made here) */
+static void stale_keep(const NatHeapRecord *r);
+
+/* entry e leaves the list (its host is freed when it was made here; a caller's host keeps the address it had: stale_keep) */
 static void record_drop(Rec *e)
 {
     Rec **p;
     unsigned slot = e->slot;
+
+    if (e->caller)
+        stale_keep(&e->r);
 
     for (p = &by_pos[pos_hash(e->r.heap, e->r.pos)]; *p != e; p = &(*p)->pos_next) {}
     *p = e->pos_next;
@@ -245,6 +250,43 @@ static u32 record_member_off(const NatHeapRecord *r, const void *p)
     }
     if (off == ~0u) pp_fault("nat_heap: pointer into the padding of a record over a payload", r->pos);
     return k * r->stride + off;
+}
+
+/* The caller's records whose bytes went (nat_heap_records_attach, ended by the release of their bytes or by nat_heap_records_detach): the host stays the
+ * caller's, and a pointer the game still holds into it is the address the record had, as the original's word keeps the address of the freed bytes
+ * (route_pts after the track select released the track blob it decoded). An entry lasts until its host bytes are attached again. */
+#define STALE_MAX 64
+static struct { NatHeapRecord r; u32 origin; } stale[STALE_MAX];
+static unsigned nstale;
+
+/* the entries whose hosts overlap [host, host + bytes) end: those host bytes stand for other records now */
+static void stale_forget(const void *host, size_t bytes)
+{
+    for (unsigned i = 0; i < nstale;) {
+        const u8 *lo = (const u8 *)stale[i].r.host;
+        if (lo < (const u8 *)host + bytes && (const u8 *)host < lo + host_bytes(&stale[i].r)) stale[i] = stale[--nstale];
+        else i++;
+    }
+}
+
+static void stale_keep(const NatHeapRecord *r)
+{
+    stale_forget(r->host, host_bytes(r));
+    if (nstale == STALE_MAX) pp_fault("nat_heap: more released caller records than the stale list holds", r->pos);
+    stale[nstale].r = *r;
+    stale[nstale].origin = r->heap->origin + r->pos;
+    nstale++;
+}
+
+int nat_heap_stale_origin(const void *p, u32 *word)
+{
+    for (unsigned i = 0; i < nstale; i++) {
+        const NatHeapRecord *r = &stale[i].r;
+        if ((const u8 *)p < (const u8 *)r->host || (const u8 *)p >= (const u8 *)r->host + host_bytes(r)) continue;
+        *word = stale[i].origin + record_member_off(r, p);
+        return 1;
+    }
+    return 0;
 }
 
 /* the record list entry whose host records hold p (a view, active or dormant), and the original's offset of the member p names in it */
@@ -958,6 +1000,7 @@ void nat_heap_records_attach(s32 sid, const void *place, void *host, u32 count, 
 
     if (h == NULL || pos + count * stride > nat_heap_end_pos(h)) pp_fault("nat_heap_records_attach: not bytes of a heap", count * stride);
     nat_heap_records_detach(host);
+    stale_forget(host, (size_t)(count ? count : 1) * native_size_of(sid));
     views_deactivate(h, pos, count * stride ? count * stride : 1, NULL);
     e = record_entry(h, pos, sid, count, stride, count * stride, host);
     e->registered = 0;   /* record_entry takes a given host for the importer's: this one is the caller's, registered here */
