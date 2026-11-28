@@ -1133,11 +1133,19 @@ static void pif_patch(u32 phys, u32 v)
  * here (only then: a call whose switch events bring PIF words, a Controller Pak access of many transactions, gets each answer at its wait). The block is the native one (bl_pif_block), so the words go into it as pif_patch puts event words. The PIF clears its status byte (byte 63, which
  * the pack sets to 1) at every run, as boot_os.c pif_run does: a word the recording does not hold as changed (0x80037ADC 0 -> 1 -> 0 inside the call). */
 const u32 *dc_si_recorded_read(u32 *n, u32 lo, u32 hi);     /* dc_main.c */
+static u32 si_block_n64(const u8 *block);
 static int dc_si_read_keep(u8 *block)
 {
-    u32 n;
+    u32 n, b64, v;
     const u32 *w;
     if (dc_si_answer(block)) return 1;          /* the recorded block of this read (an SI answer event: the Controller Pak's pages, the controllers) */
+    /* __osSiRawStartDma (OS_READ) itself under test: the PIF's answer is the block the call left, its exit words (the PIF RAM it copies is hardware state no word
+     * of the case holds; the command block went to the PIF in an earlier call) */
+    if (dc_case_running_function() == 0x8000E4B0u && (b64 = si_block_n64(block)) != 0) {
+        for (u32 o = 0; o < 64; o += 4)
+            if (dc_case_exit_word(b64 + o, &v)) { block[o] = (u8)(v >> 24); block[o + 1] = (u8)(v >> 16); block[o + 2] = (u8)(v >> 8); block[o + 3] = (u8)v; }
+        return 1;
+    }
     w = dc_real_callee_words(&n, DC_PIF_RAM & 0x1FFFFFFFu, (DC_PIF_RAM & 0x1FFFFFFFu) + 64);
     if (!w) w = dc_si_recorded_read(&n, DC_PIF_RAM & 0x1FFFFFFFu, (DC_PIF_RAM & 0x1FFFFFFFu) + 64);
     for (u32 i = 0; i < n; i++) pif_patch(w[2 * i], w[2 * i + 1]);
@@ -1174,6 +1182,8 @@ static void vi_contexts_prepare(const u32 *w, u32 n)
     nat_hw_vi_view(&v);
     if (entry_word(w, n, DC_VI_CURR, &c) && (c == DC_VI_CONTEXT || c == DC_VI_CONTEXT + 0x30u))
         nat_hw_vi_current_restore(c == DC_VI_CONTEXT + 0x30u);
+    else if (entry_word(w, n, DC_VI_CURR + 4u, &c) && (c == DC_VI_CONTEXT || c == DC_VI_CONTEXT + 0x30u))
+        nat_hw_vi_current_restore(c == DC_VI_CONTEXT);  /* only __osViNext read (osViSwapBuffer, osViSetMode, osViBlack): the current context is the other one */
     for (int k = 0; k < 2; k++) {
         u16 state, retrace_count;
         u32 framep, control, a = DC_VI_CONTEXT + 0x30u * (u32)k;
@@ -1232,6 +1242,20 @@ static void *pfs_host(unsigned i)
     case 7: return boot_pfs_icache_channel();
     default: return boot_pfs_icache_bank();
     }
+}
+/* the original's address of a native PIF block (the controllers' block of boot_libultra.c, the Controller Pak's and the motors' of boot_pfs.c), 0 for any other */
+static u32 si_block_n64(const u8 *block)
+{
+    if (block == bl_pif_block()) return DC_PIF_RAM;
+    for (unsigned i = 0; i < 5; i++) if (block == (const u8 *)pfs_host(i)) return dc_pfs_ranges[i].n64;
+    return 0;
+}
+/* a `void *` argument that names one of those blocks (__osSiRawStartDma's buffer): the native block, as the libraries pass it */
+void *dc_native_platform_block(u32 n64)
+{
+    if ((n64 | 0x80000000u) == DC_PIF_RAM) return (void *)bl_pif_block();
+    for (unsigned i = 0; i < 5; i++) if ((n64 | 0x80000000u) == dc_pfs_ranges[i].n64) return pfs_host(i);
+    return NULL;
 }
 /* word `off` of range i as the original holds it */
 static u32 pfs_get(unsigned i, u32 off)

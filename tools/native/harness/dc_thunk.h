@@ -31,6 +31,7 @@
 u32 dc_case_extent(u32 n64, u32 limit);
 void dc_native_heap_arg(u32 n64);   /* dc_iface.h: the header words a Heap argument's arena needs */
 void *dc_native_payload_arg(u32 n64);   /* dc_iface.h: the arena place of a block payload argument (NULL: none) */
+void *dc_native_platform_block(u32 n64);   /* dc_iface.h: the native PIF block of a PIF block argument (NULL: none) */
 
 #define DC_REQS 16
 typedef struct { u32 n64, width, count, min; u8 kind; s32 sid; int mode; void *p; } DcReq;   /* mode: 0 NULL, 1 none (-1), 2 native pointer, 3 host copy */
@@ -367,7 +368,9 @@ static void *dc_arg_struct(s32 sid, u32 n64)
     if (dc_phys_(n64) >= GC_RDRAM_SIZE) pp_fault("dc_thunk: a record in the caller's frame", n64);
     if (sid == NAT_SID_Heap) dc_native_heap_arg(n64);   /* a heap header: the words its arena needs (dc_iface.h) */
     if (sid < 0) {                                       /* the payload of a heap block whose header the case holds: the arena place (dc_iface.h) */
-        void *pl = dc_native_payload_arg(n64);
+        void *pl = dc_native_platform_block(n64);
+        if (pl != NULL) return pl;
+        pl = dc_native_payload_arg(n64);
         if (pl != NULL) return pl;
     }
     return dc_ptr_in_(sid, n64);
