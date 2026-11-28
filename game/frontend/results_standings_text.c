@@ -51,7 +51,7 @@ void pp_results_standings_text(void)
 
         if (rank_id_is_none(e)) {
             seed = rand_next(seed);
-            standings_names[i].name = NAT_AT(random_names, (s32)((seed >> 16) & 0x7FFF) % 55).name;
+            NAT_AT(standings_names, i).name = NAT_AT(random_names, (s32)((seed >> 16) & 0x7FFF) % 55).name;
             seed = rand_next(seed);
             t = t + (f32)((s32)((seed >> 16) & 0x7FFF) % 1000) / 1000.0f;
             secs = f32_to_u32(t);
@@ -60,9 +60,9 @@ void pp_results_standings_text(void)
         } else {
             name_row = rank_id_name_row_below(e, 0x15);
             if (name_row >= 0)
-                standings_names[i].name = NAT_AT(name_table, name_row).chars;
+                NAT_AT(standings_names, i).name = NAT_AT(name_table, name_row).chars;
             else
-                standings_names[i].name = ((const ProfileRef *)rank_id_record(e))->slot->name;      /* the slot a player handle names: the name inside its profile slot */
+                NAT_AT(standings_names, i).name = ((const ProfileRef *)rank_id_record(e))->slot->name;      /* the slot a player handle names: the name inside its profile slot */
             t = NAT_AT(rank_weights[NAT_IDX(row, 12)].weight, kind * 5 + i);
             secs = f32_to_u32(t);
             seed = secs;

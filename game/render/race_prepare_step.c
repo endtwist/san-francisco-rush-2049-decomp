@@ -124,9 +124,9 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
             for (i = 0; i < num_humans; i++) {
                 s32 slot = players[nb_idx(i, 4)].car_slot;
                 Car *car = &cars[nb_idx(slot, 6)];
-                CarData *data = &game_car[slot];
+                CarData *data = &NAT_AT(game_car, slot);
 
-                slots[nb_idx(slot, 14)].kind = (u8)(slots[slot].kind - 6);
+                slots[nb_idx(slot, 14)].kind = (u8)(NAT_AT(slots, slot).kind - 6);
                 data->pl_excluded = 0;
                 data->place_locked = 0;
                 data->pl_input = NULL;

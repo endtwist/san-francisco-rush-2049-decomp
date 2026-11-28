@@ -97,8 +97,8 @@ void pp_audio_options_setup(void)
                 memcpy(row_mat(k), identity, sizeof identity);
                 name = pp_res_record_find_by_name((const u8 *)NAT_AT(res_name_text, NAT_AT(audio_options_rows, k).res_name_index), 0,
                                                   (s8)(lang.language - 1), 1);
-                flags = audio_options_rows[k].res_name_index == 0 || audio_options_rows[k].res_name_index == 1 ||
-                        audio_options_rows[k].res_name_index == 2 ? 270336 : 0;
+                flags = NAT_AT(audio_options_rows, k).res_name_index == 0 || NAT_AT(audio_options_rows, k).res_name_index == 1 ||
+                        NAT_AT(audio_options_rows, k).res_name_index == 2 ? 270336 : 0;
                 id = scene_node_create(name, row_mat(k), -1, flags);
                 row_node_set(k, id);
                 if (id >= 0)

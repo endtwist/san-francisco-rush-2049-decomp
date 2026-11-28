@@ -62,7 +62,7 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
     old_spacing = (s8)pp_text_spacing_set(0);
     colon_width = pp_font_char_width(58) + 1;
     pp_text_spacing_set(old_spacing);
-    timer = laptime_timer[player];
+    timer = NAT_AT(laptime_timer, player);
     color = &NAT_AT(laptime_color, player);
     if (timer < 3.0f) {
         f32 scaled = (timer * 192.0f) / 3.0f;

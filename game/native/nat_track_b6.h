@@ -97,7 +97,7 @@ static inline s16 cp_node_window(s32 i, s32 node)
     case 1: case 2: case 3: case 4: return c->second_point_rest[node - 1];
     case 5: return c->index;
     }
-    return checkpoint_cells_tail[i].cell[node - 6];
+    return NAT_AT(checkpoint_cells_tail, i).cell[node - 6];
 }
 
 /* game/track/road_node_walk_check.c */

@@ -102,7 +102,7 @@ void pp_pak_note_scan(u32 a0, u32 a1)
         *scanned = 1;
         if (current == port)
             continue;
-        handle = pak_note_lists[port].head;
+        handle = NAT_AT(pak_note_lists, port).head;
         if (handle != NULL) {
             pak_scan.port = (s8)port;
             while (handle != NULL && pak->enabled != 0) {

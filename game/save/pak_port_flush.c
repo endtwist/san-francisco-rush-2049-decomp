@@ -28,7 +28,7 @@ s32 pp_pak_port_flush(s32 index, s32 mode)
     }
     nat_si_lock_take();
     port->busy = 1;
-    node = pak_note_lists[index].head;
+    node = NAT_AT(pak_note_lists, index).head;
     while (node != NULL) {
         PakNote *file = node->note;
         PakNoteHandle *next = file->next;

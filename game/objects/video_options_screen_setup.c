@@ -105,7 +105,7 @@ void pp_video_options_screen_setup(void)
     if (NAT_AT(video_options_slot_active, idx).active == 0) {
         do {
             idx++;
-        } while (idx < 4 && video_options_slot_active[idx].active == 0);
+        } while (idx < 4 && NAT_AT(video_options_slot_active, idx).active == 0);
         video_options.selected_row = idx < 4 ? idx : 0;
     }
     video_options.countdown_box_on = 0;

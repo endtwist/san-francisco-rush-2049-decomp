@@ -31,9 +31,9 @@ void snd_listeners_init(void)
                 const f32 view_up[3] = { c_identity[0].m[3], c_identity[0].m[4], c_identity[0].m[5] };
                 ListenerNode *listener = snd_listener_add(view_position, view_position, view_target, view_up);
 
-                players[i].listener = listener != NULL ? listener : snd_listener_none();
+                NAT_AT(players, i).listener = listener != NULL ? listener : snd_listener_none();
             } else {
-                players[i].listener = snd_listener_none();
+                NAT_AT(players, i).listener = snd_listener_none();
             }
         }
         pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, listener_sfx_amount, 0, 1);

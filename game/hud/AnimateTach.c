@@ -36,7 +36,7 @@ s32 pp_AnimateTach(Blit *blt)
         }
         return 1;
     }
-    hide = hud_tach.tach_on == 0 || NAT_AT(cars, slot).autotrans != 0 || NAT_AT(game_car, cars[slot].slot).place_locked == 1;
+    hide = hud_tach.tach_on == 0 || NAT_AT(cars, slot).autotrans != 0 || NAT_AT(game_car, NAT_AT(cars, slot).slot).place_locked == 1;
     if (hide != blt->hide) {
         blt->hide = (s8)hide;
         pp_UpdateBlit(blt);
@@ -53,7 +53,7 @@ s32 pp_AnimateTach(Blit *blt)
     if (kind == 0)
         blt->bot = (s16)(pp_div_s32(blt->height, 2) - 1);
     else if (kind == 1) {
-        amount = ((f32)(s32)cars[slot].rpm * 1.35f) * 0.0001f;
+        amount = ((f32)(s32)NAT_AT(cars, slot).rpm * 1.35f) * 0.0001f;
         if (amount < 0.0f)
             amount = -amount;
         if (amount > 1.0f)

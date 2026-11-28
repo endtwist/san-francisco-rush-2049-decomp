@@ -24,14 +24,14 @@ static inline const char *options_row_label(s32 index)
 {
     static const u8 entry[OPTIONS_ROW_COUNT] = { 25, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 14 };
 
-    return (const char *)lang_table_string(lang_text.strs, (u32)entry[nat_index(index, OPTIONS_ROW_COUNT, __LINE__)] * 4u);
+    return (const char *)lang_table_string(lang_text.strs, (u32)NAT_AT(entry, index) * 4u);
 }
 
 /* The value text of option row `index`: the language name for row 0, otherwise the on / off style string of the option. */
 static inline const char *options_row_value(s32 index)
 {
     switch (index) {
-    case 0: return (const char *)language_names[nat_index(nat_language_get(), 6, __LINE__)].text;
+    case 0: return (const char *)NAT_AT(language_names, nat_language_get()).text;
     case 1: return options_value_text(options.player_arrows);
     case 2: return options_value_text(options.value);
     case 3: return options_value_text(options.radar_on);

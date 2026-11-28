@@ -268,9 +268,9 @@ void race_lap_time_record(s32 slot, f32 t)
 /* ---- race_split_time ---------------------------------------- */
 void race_split_time(s32 slot, f32 t)
 {
-    laptime_timer[nat_index(slot, 4, __LINE__)] = 6.0f;
-    split_time[slot] = t - split_last[slot];
-    split_last[slot] = t;
+    NAT_AT(laptime_timer, slot) = 6.0f;
+    NAT_AT(split_time, slot) = t - NAT_AT(split_last, slot);
+    NAT_AT(split_last, slot) = t;
     format_split_time(t, slot);
 }
 

@@ -88,7 +88,7 @@ s32 trk_scenery_cull(s32 vp, const f32 *pos, s32 force_all)
     if (best >= 0) {
         if (track < 0 || track >= SCENERY_TRACKS)
             return best;
-        first_row = mask_first_row[track] + best;
+        first_row = NAT_AT(mask_first_row, track) + best;
     } else {
         first_row = -1;
     }

@@ -63,5 +63,5 @@ void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err)
         return NULL;
     }
     *out = (s16)(found | (i << 10));
-    return &texture_tabs[i].first[found];
+    return &NAT_AT(texture_tabs, i).first[found];
 }

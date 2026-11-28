@@ -81,7 +81,7 @@ typedef struct OnlineRec {
     u32 color;
 } OnlineRec;
 static OnlineRec g_rec[NREC];
-#define REC(i)     (&g_rec[nat_index((i), NREC, __LINE__)])
+#define REC(i)     (&NAT_AT(g_rec, (i)))
 enum { R_TITLE, R_BBADGE, R_BARROW, R_ABADGE, R_AARROW, R_CURSOR, R_ROW = 8, R_VAL = 24 };
 #define MAXROWS 16
 

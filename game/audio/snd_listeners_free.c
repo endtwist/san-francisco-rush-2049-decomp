@@ -43,6 +43,6 @@ void snd_listeners_free(void)
     s32 i;
     for (i = 0; i < num_humans; i++) {
         listener_release(NAT_AT(players, i).listener);
-        players[i].listener = snd_listener_none();
+        NAT_AT(players, i).listener = snd_listener_none();
     }
 }

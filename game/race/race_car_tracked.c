@@ -70,7 +70,7 @@ s32 race_car_tracked(s32 slot)
     if (s == 6 || s == 7)
         return tracked_past_tables(s);
     rec = &NAT_AT(game_car, s);
-    car = &cars[s];
+    car = &NAT_AT(cars, s);
     if (rec->clear != 0)
         return 0;
     if (car->enabled != 0)

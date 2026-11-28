@@ -364,10 +364,10 @@ void race_load_ghosts(void)
             const u8 *setup;
             s32 car;
 
-            ghost_race_entry_slots[player_index].entry = &ghost_race_entries[player_index];
-            NAT_AT(ghost_binds, player_index).slot = &ghost_race_entry_slots[player_index];
-            header = ghost_race_header_cells[player_index].header;
-            ghost_race_entries[player_index].image = &ghost_race_header_cells[player_index];
+            NAT_AT(ghost_race_entry_slots, player_index).entry = &NAT_AT(ghost_race_entries, player_index);
+            NAT_AT(ghost_binds, player_index).slot = &NAT_AT(ghost_race_entry_slots, player_index);
+            header = NAT_AT(ghost_race_header_cells, player_index).header;
+            NAT_AT(ghost_race_entries, player_index).image = &NAT_AT(ghost_race_header_cells, player_index);
             header->loaded = -1;
             header->best_time = profile_block_best_time(block, (hhigh ? 6 : 0) + track_index);
             header->player = (s8)track_index;
@@ -417,7 +417,7 @@ void race_load_ghosts(void)
                 for (v = player_index; v < 3; v++)
                     ghost_binds[v].slot = ghost_binds[v + 1].slot;
             } else {
-                PakEntry *entry = ghost_entry(ghost_binds[player_index].slot);
+                PakEntry *entry = ghost_entry(NAT_AT(ghost_binds, player_index).slot);
                 GhostHeader *header = ghost_header(entry);
                 GhostDataHandle *samples = ghost_samples(entry);
                 PlayerRec *player = &NAT_AT(players, player_index);
@@ -429,9 +429,9 @@ void race_load_ghosts(void)
                 header->offset = samples != NULL ? samples->samples : NULL;
                 header->head = 0;
                 memset(player, 0, sizeof *player);
-                player->profile = &ghost_race_profile_refs[player_index];
-                memset(ghost_race_profile_refs[player_index].slot, 0, sizeof *ghost_race_profile_refs[player_index].slot);
-                memcpy(ghost_race_profile_refs[player_index].slot->name, header->name, sizeof header->name);
+                player->profile = &NAT_AT(ghost_race_profile_refs, player_index);
+                memset(NAT_AT(ghost_race_profile_refs, player_index).slot, 0, sizeof *NAT_AT(ghost_race_profile_refs, player_index).slot);
+                memcpy(NAT_AT(ghost_race_profile_refs, player_index).slot->name, header->name, sizeof header->name);
                 player->car_slot = (u8)player_index;
                 player->port = (u8)player_index;
                 player->active = header->setup_front[0];

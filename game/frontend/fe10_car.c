@@ -420,10 +420,10 @@ static void option_sound(PlayerRec *rec, s32 p, s32 d, s32 *play_sound)
     } else {
         cur[car] = car_tex_index[OPTION_SOUND_ROW + car];
     }
-    snd_free(car_part_sound[p]);
+    snd_free(NAT_AT(car_part_sound, p));
     h = (s32)snd_play((u32)(cur[NAT_AT(car_choice, p)] + 0x1A), 0, 1, 0);
     car = NAT_AT(car_choice, p);
-    car_part_sound[p] = h;
+    NAT_AT(car_part_sound, p) = h;
     pp_profile_car_part_set((ProfileRef *)rec->profile, (u8)(car & 0xFF), 9, cur[car]);
 }
 
@@ -431,7 +431,7 @@ static void option_sound(PlayerRec *rec, s32 p, s32 d, s32 *play_sound)
 static void option_texture(s32 p, s32 d)
 {
     s32 car = NAT_AT(car_choice, p);
-    s16 *b = &car_select_part_texture[p];
+    s16 *b = &NAT_AT(car_select_part_texture, p);
     s32 value;
 
     if (d) {
@@ -477,12 +477,12 @@ static void player_input(s32 p, s32 *play_sound)
         s32 car;
 
         pp_menu_input_sound_play((s32)e);
-        car_confirmed[p] = 1;
+        NAT_AT(car_confirmed, p) = 1;
         slot->flags_6_ = 0xA0;
-        car = car_choice[p];
+        car = NAT_AT(car_choice, p);
         slot->model = (u8)car;
         if (game_mode == 6 && cheats.battle_paint_shop_value == 0) {
-            u8 c = NAT_AT(rgb_four, team_table[p]);
+            u8 c = NAT_AT(rgb_four, NAT_AT(team_table, p));
 
             slot->car_type = c;
             slot->tune_3_ = c;
@@ -504,21 +504,21 @@ static void player_input(s32 p, s32 *play_sound)
         r = NAT_AT(car_row_cursor, p) - 1;
         NAT_AT(car_row_cursor, p) = r;
         if (r < 0)
-            NAT_AT(car_row_cursor, p) = car_row_count[p] - 1;
+            NAT_AT(car_row_cursor, p) = NAT_AT(car_row_count, p) - 1;
     } else if (v & 0x800) {
         s32 r;
 
         snd_play(0x27, 0, 1, 0);
         r = NAT_AT(car_row_cursor, p) + 1;
         NAT_AT(car_row_cursor, p) = r;
-        if (!(r < car_row_count[p]))
+        if (!(r < NAT_AT(car_row_count, p)))
             NAT_AT(car_row_cursor, p) = 0;
     } else if (v & 0x3080) {
         s32 d = (v & 0x1000) ? -1 : (v & 0x2000) ? 1 : 0;
 
-        if (car_input_armed[p] == 0 || (d == 0 && car_repeat_armed[p] == 0)) {
+        if (NAT_AT(car_input_armed, p) == 0 || (d == 0 && NAT_AT(car_repeat_armed, p) == 0)) {
             snd_play(0x2A, 0, 1, 0);
-            shown = car_choice[p];
+            shown = NAT_AT(car_choice, p);
             armed_path = 0;
         } else {
             u32 kind = NAT_AT(car_rows, p).kind[NAT_AT(car_row_cursor, p)];
@@ -586,34 +586,34 @@ static void player_input(s32 p, s32 *play_sound)
         }
     }
     if (armed_path) {
-        s32 r1 = NAT_AT(car_row_cursor, p) - 1, top = car_select_top_row[p], cnt = car_row_count[p];
+        s32 r1 = NAT_AT(car_row_cursor, p) - 1, top = NAT_AT(car_select_top_row, p), cnt = NAT_AT(car_row_count, p);
 
-        shown = car_choice[p];
+        shown = NAT_AT(car_choice, p);
         if (r1 < top) {
-            car_select_top_row[p] = r1;
+            NAT_AT(car_select_top_row, p) = r1;
             top = r1;
         }
         if (top < r1) {
-            car_select_top_row[p] = r1;
+            NAT_AT(car_select_top_row, p) = r1;
             top = r1;
         }
         if (cnt - 3 < top) {
-            car_select_top_row[p] = cnt - 3;
+            NAT_AT(car_select_top_row, p) = cnt - 3;
             top = cnt - 3;
         }
         if (!(top > 0))
-            car_select_top_row[p] = 1;
-        car_input_armed[p] = 1;
+            NAT_AT(car_select_top_row, p) = 1;
+        NAT_AT(car_input_armed, p) = 1;
     }
     {
-        s32 slot_car = car_select_slot_car[p];
+        s32 slot_car = NAT_AT(car_select_slot_car, p);
 
         if (slot_car != shown) {
             if (slot_car >= 0) {
                 pp_profile_car_set(profile_of(p), (u8)(shown & 0xFF));
-                shown = car_choice[p];
+                shown = NAT_AT(car_choice, p);
             }
-            car_select_slot_car[p] = (s16)shown;
+            NAT_AT(car_select_slot_car, p) = (s16)shown;
         }
     }
     if (game_mode == 2)
@@ -709,8 +709,8 @@ void fe_car_screen(void)
     npl = num_humans;
     for (p = 0; p < npl; p = (s16)(p + 1)) {
         if (car_all_confirmed == 0 && (NAT_AT(players, p).edge & 4)) {
-            if (car_confirmed[p] == 1) {
-                car_confirmed[p] = 0;
+            if (NAT_AT(car_confirmed, p) == 1) {
+                NAT_AT(car_confirmed, p) = 0;
             } else {
                 snd_play(0x26, 0, 1, 0);
                 fe_car_leave();
@@ -719,7 +719,7 @@ void fe_car_screen(void)
                 return;
             }
         }
-        if (car_confirmed[p] != 0)
+        if (NAT_AT(car_confirmed, p) != 0)
             confirmed_box(p);
         else
             player_input(p, &play_sound);
