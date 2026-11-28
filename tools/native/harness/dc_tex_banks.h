@@ -97,19 +97,44 @@ static inline int dc_texture_object_holds(const NlTexture *first, s32 count)
 int dc_extent_word(u32 n64, u32 *val);
 void nat_ser_extent_note(const char *auth, u32 n64, u32 val, const char *detail);
 
-int dc_case_last_named_in(u32 lo, u32 hi, u32 *last);
+int dc_case_last_named_in(u32 lo, u32 words_hi, u32 values_hi, u32 stride, u32 *last);
 
 #define DC_TEXTURE_BANK_IDS 1024u      /* a texture id is bank << 10 | record: a bank's records an id can name */
+
+/* the start of the loader's next table after n64, below `end` (a texture bank of another slot, or with `any` also a palette or model bank of any slot) */
+static inline u32 dc_loader_table_after(u32 n64, u32 end, unsigned slot, int any)
+{
+    unsigned other, k;
+
+    for (other = 0; other < sizeof texture_tabs / sizeof texture_tabs[0]; other++) {
+        const void *tables[3];
+
+        tables[0] = other != slot ? (const void *)texture_tabs[other].first : NULL;
+        tables[1] = any && other < sizeof palette_tabs / sizeof palette_tabs[0] ? (const void *)palette_tabs[other].pal : NULL;
+        tables[2] = any && other < sizeof model_tabs / sizeof model_tabs[0] ? (const void *)model_tabs[other].ptr : NULL;
+        for (k = 0; k < 3; k++) {
+            u32 on64;
+
+            if (tables[k] == NULL || tables[k] == NAT_PTR_NONE)
+                continue;
+            on64 = nat_map_n64(tables[k]);
+            if (on64 > n64 && on64 < end)
+                end = on64;
+        }
+    }
+    return end;
+}
 
 /* the records of bank `slot`: its count word as the case holds it, else as its session holds it (0: neither holds it), and at least as many as the
  * recorded call names: a call that names records by a pointer into the bank or by an id reads (or stores the address of) records the count word may not
  * cover, and the original reads on there (scene_node_model_draw, poly_record_set index the bank with no test of its count). The records named are the ones
- * from the first to the last that holds a word the call touched or a place a word of the call points to (dc_case_last_named_in), within the 1024 an id
- * can name and before the next bank starts (banks do not overlap). 0: none of these (a gap). */
+ * from the first to the last that holds a word the call touched, before the loader's next table of any kind (a word of a palette or model bank is that
+ * bank's), or that a pointer the call stored names, before the next texture bank (banks of one kind do not overlap; a pointer past the count may run over
+ * the loader's other tables, as the original's index does), within the 1024 records an id can name (dc_case_last_named_in). 0: none of these (a gap). */
 static inline s32 dc_texture_bank_count(unsigned slot)
 {
     s32 count = texture_tabs[slot].count, named;
-    u32 word, n64, end, other, last;
+    u32 word, n64, ids_end, last;
 
     if (count == 0 && dc_extent_word(nat_map_n64(&texture_tabs[slot].count), &word))
         count = (s32)word;
@@ -118,17 +143,8 @@ static inline s32 dc_texture_bank_count(unsigned slot)
     if (texture_tabs[slot].first == NULL)
         return count;
     n64 = nat_map_n64(texture_tabs[slot].first);
-    end = n64 + DC_TEXTURE_BANK_IDS * DC_TEXTURE_ENTRY_N64;
-    for (other = 0; other < sizeof texture_tabs / sizeof texture_tabs[0]; other++) {
-        u32 on64;
-
-        if (other == slot || texture_tabs[other].first == NULL)
-            continue;
-        on64 = nat_map_n64(texture_tabs[other].first);
-        if (on64 > n64 && on64 < end)
-            end = on64;
-    }
-    if (!dc_case_last_named_in(n64, end, &last))
+    ids_end = n64 + DC_TEXTURE_BANK_IDS * DC_TEXTURE_ENTRY_N64;
+    if (!dc_case_last_named_in(n64, dc_loader_table_after(n64, ids_end, slot, 1), dc_loader_table_after(n64, ids_end, slot, 0), DC_TEXTURE_ENTRY_N64, &last))
         return count;
     named = (s32)((last - n64) / DC_TEXTURE_ENTRY_N64) + 1;
     if (named <= count)
@@ -465,7 +481,8 @@ static inline void dc_palette_banks_prepare(void)
 
 /* the palette records the textured sprite slots of the 2D slot table take from the banks (ui_frame_draw): a slot without a palette record of its own takes
  * record tex->palette of the bank of its model (model >> 10), or the bank's first record for a format other than 0 and 3. The recorded call reads the bank's
- * pointer word but not its count (the first path), so a bank dc_palette_banks_prepare left alone (count word 0) is decoded here as far as the slots index it. */
+ * pointer word but not its count (the first path), so a bank dc_palette_banks_prepare left alone (count word 0), or that the import made shorter than the
+ * slots index (its count word in neither the case nor its session: a single record), is decoded here as far as the slots index it. */
 static inline void dc_input_buffer_palettes_view(void)
 {
     s32 need[sizeof palette_tabs / sizeof palette_tabs[0]];
@@ -490,8 +507,13 @@ static inline void dc_input_buffer_palettes_view(void)
         NlPalette *host;
         u32 n64, n;
 
-        if (need[bank] < 0 || palette_tabs[bank].pal == NULL || !(nat_is_token(palette_tabs[bank].pal) || dc_in_raw(palette_tabs[bank].pal)))
+        u32 at;
+
+        if (need[bank] < 0 || palette_tabs[bank].pal == NULL)
             continue;
+        if (!(nat_is_token(palette_tabs[bank].pal) || dc_in_raw(palette_tabs[bank].pal)) && nat_record_n64(palette_tabs[bank].pal + need[bank], &at) &&
+            at == nat_map_n64(palette_tabs[bank].pal) + (u32)need[bank] * DC_PALETTE_ENTRY_N64)
+            continue;                                   /* the import's array holds every record the slots index */
         n64 = nat_map_n64(palette_tabs[bank].pal);
         n = (u32)need[bank] + 1;
         host = (NlPalette *)calloc(n, sizeof *host);
