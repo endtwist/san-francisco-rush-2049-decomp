@@ -393,6 +393,16 @@ static OSMesgQueue *kq_eeprom(void) { return pfs_rom_queue_object(1); }        /
 static OSMesgQueue *kq_vi(void) { NatViView v; nat_hw_vi_view(&v); return (OSMesgQueue *)v.queue; }
 OSMesgQueue *boot_sim_queue(void);                                         /* boot_spine.c */
 static OSMesgQueue *kq_sim(void) { return boot_sim_queue(); }                 /* the simulation thread's client queue (kernel_image.c) */
+/* the PI manager (nat_hw.c): its event queue and access queue are nat_hw's, the original's __osPiDmaQueue 0x80037A80 (slots 0x80037A98) and __osPiAccessQueue
+ * 0x80037AB0 (slots 0x80037AC8); the command queue is the caller's record (the boot's 0x8002EE08, 200 slots from 0x8002EE20), which the native boot does not make
+ * (boot_spine.c: osCreatePiManager is dropped there), so the harness holds it for an osCreatePiManager case (dc_native_platform_block) */
+#define DC_PI_CMD_QUEUE 0x8002EE08u
+#define DC_PI_CMD_SLOTS 0x8002EE20u
+static OSMesgQueue dc_pi_cmd_queue;
+static OSMesg dc_pi_cmd_slots[256];
+static OSMesgQueue *kq_pi_event(void) { NatPiView v; nat_hw_pi_view(&v); return (OSMesgQueue *)v.event_queue; }
+static OSMesgQueue *kq_pi_access(void) { NatPiView v; nat_hw_pi_view(&v); return (OSMesgQueue *)v.access_queue; }
+static OSMesgQueue *kq_pi_cmd(void) { return &dc_pi_cmd_queue; }
 static const DcKQueueAt dc_kqueues[] = {
     { kq_audio_reply, 0x80152750u, 0x8015276Cu }, { kq_dma, 0x80153E68u, 0x80153EF0u }, { kq_audio_client, 0x80152788u, 0x801527A8u },
     { kq_ai_event, 0x800381F8u, 0x80038210u }, { kq_snd_cmd, 0x801427A8u, 0x80142B70u }, { kq_hw_lock, 0x80038368u, 0x80038380u },
@@ -405,6 +415,7 @@ static const DcKQueueAt dc_kqueues[] = {
     { kq_si_access, 0x80037C98u, 0x80037C90u }, { kq_eeprom, 0x80037B08u, 0x80037B20u }, { kq_vi, 0x800366A0u, 0x800366B8u },     /* tools/playable/kernel_image.c */
     { kq_sim, 0x8017A498u, 0x8017A4B8u },
     { boot_dma_queue, 0x80035410u, 0x8002F140u }, { boot_pi_queue, 0x80035428u, 0x8002F160u },   /* the main thread's two DMA completion queues (boot.h) */
+    { kq_pi_event, 0x80037A80u, 0x80037A98u }, { kq_pi_access, 0x80037AB0u, 0x80037AC8u }, { kq_pi_cmd, DC_PI_CMD_QUEUE, DC_PI_CMD_SLOTS },
 };
 #define DC_NKQUEUES (sizeof dc_kqueues / sizeof dc_kqueues[0])
 static OSMesgQueue *kq_host(u32 n64)
@@ -850,6 +861,44 @@ static void export_vi_manager(u8 *rdram)
     }
 }
 
+/* The PI manager (nat_hw.c NatPiView): libultra's __osPiDevMgr 0x8002C380 (active, thread, cmd, event and access queue, dma 0x8000DCD0 osPiRawStartDma, edma
+ * 0x8000DDA0 osEPiRawStartDma) and __osPiAccessQueueEnabled 0x8002C4A0. The case's entry words give the native manager its state (a second osCreatePiManager
+ * returns at once; osPiStartDma serves a request only on a started manager); when the call started it, the export writes the manager record (the manager
+ * thread 0x80037930 is never run natively: its record is not written) and the queues it made (export_made, the table above) */
+#define DC_CREATE_PI_MANAGER 0x80008210u
+#define DC_PI_MGR 0x8002C380u
+#define DC_PI_THREAD 0x80037930u
+#define DC_PI_ACCESS_ENABLED 0x8002C4A0u
+#define DC_PI_RAW_START_DMA 0x8000DCD0u
+#define DC_PI_E_RAW_START_DMA 0x8000DDA0u
+static int dc_pi_started0, dc_pi_access_made0;
+static void pi_manager_prepare(const u32 *w, u32 n)
+{
+    NatPiView v;
+    u32 x;
+
+    nat_hw_pi_view(&v);
+    nat_hw_pi_restore(entry_word(w, n, DC_PI_MGR, &x) ? x != 0 : v.started, entry_word(w, n, DC_PI_ACCESS_ENABLED, &x) ? x != 0 : v.access_queue_made);
+    nat_hw_pi_view(&v);
+    dc_pi_started0 = v.started;
+    dc_pi_access_made0 = v.access_queue_made;
+}
+static void export_pi_manager(u8 *rdram)
+{
+    NatPiView v;
+
+    nat_hw_pi_view(&v);
+    if (v.access_queue_made && !dc_pi_access_made0) kput(rdram, DC_PI_ACCESS_ENABLED, 1);
+    if (!v.started || dc_pi_started0) return;
+    kput(rdram, DC_PI_MGR + 0x00, 1);
+    kput(rdram, DC_PI_MGR + 0x04, DC_PI_THREAD);
+    kput(rdram, DC_PI_MGR + 0x08, dc_kptr(v.cmd_queue));
+    kput(rdram, DC_PI_MGR + 0x0C, dc_kptr(v.event_queue));
+    kput(rdram, DC_PI_MGR + 0x10, dc_kptr(v.access_queue));
+    kput(rdram, DC_PI_MGR + 0x14, DC_PI_RAW_START_DMA);
+    kput(rdram, DC_PI_MGR + 0x18, DC_PI_E_RAW_START_DMA);
+}
+
 static void export_made(u8 *rdram)
 {
     OSThread *th[64];
@@ -910,6 +959,7 @@ static void export_made(u8 *rdram)
     }
     kput(rdram, K_ACTIVEQUEUE, active);
     export_vi_manager(rdram);
+    export_pi_manager(rdram);
     for (int i = 0; i < dc_nwaited; i++)      /* a waiting thread the call woke (or stopped): its state word, over the event's */
         if (dc_waited[i].t->state != dc_waited[i].state) {
             u8 *b = rdram + ((dc_waited[i].n64 + 0x10u) & 0x1FFFFFFFu);
@@ -1355,6 +1405,8 @@ void *dc_native_platform_block(u32 n64)
 {
     if (dc_case_running_function() == DC_CONT_GET_READ_DATA && dc_case_w != NULL) return cont_pads_arg(n64);
     if ((n64 | 0x80000000u) == DC_PIF_RAM) return (void *)bl_pif_block();
+    if (dc_case_running_function() == DC_CREATE_PI_MANAGER && (n64 | 0x80000000u) == DC_PI_CMD_QUEUE) return &dc_pi_cmd_queue;
+    if (dc_case_running_function() == DC_CREATE_PI_MANAGER && (n64 | 0x80000000u) == DC_PI_CMD_SLOTS) return dc_pi_cmd_slots;
     for (unsigned i = 0; i < 5; i++) if ((n64 | 0x80000000u) == dc_pfs_ranges[i].n64) return pfs_host(i);
     return NULL;
 }
@@ -2184,6 +2236,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     pif_prepare(w, n);
     vi_clock_prepare(w, n);
     vi_contexts_prepare(w, n);
+    pi_manager_prepare(w, n);
     pfs_prepare(w, n);
     prepare_locks_waiters();
     if (objects && wanted(objects, "heap_handles", NULL)) dc_heap_handles_prepare(w, n);   /* `dc-objects: heap_handles`: the handle tables first */
