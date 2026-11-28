@@ -16,9 +16,23 @@
  *   the custom VI modes of bv_mode_build 0x8002EC00 / 0x8002EC50 (OSViMode), bsp_lock_init's flag 0x8002B030 (u8),
  *   osViClock 0x8002C368, __osAiNeedsAlign 0x8002C3C0 (u8), __osContPifRam 0x80037AA0 (64 bytes), the timer list sentinel
  *     __osBaseTimer 0x80037C30 (next, prev, interval u64, value u64, mq, msg).
- *   MusyX's PI request list (a host array natively) in its heap block, 12-byte records {length, source, destination}.
  *   A pointer to a local of a thread (a message that names a record on the sender's stack) has no N64 address natively: it is written as
  *   0x80800000, and gram_mask.h's stackptr ranges compare such a word as equal to the reference's shadow-stack address.
+ * The shipped data sections (kernel_image_rom_fill): the original's loads copy every byte of a data section into RDRAM; the native loads put a section's
+ *   bytes into the roots and members that lie in it (game/native/nat_data_section.c) and keep the rest nowhere (the code that reads them holds the values
+ *   as C constants: strings, float literals, jump tables, padding of records). The image shows those bytes as the loads left them: every byte of a
+ *   loaded data section that no root member, heap, loader run, resource object or frame block holds (nothing in the native state can write it) takes
+ *   the shipped value; a byte the native state holds is exported from it, and a code range a load cleared is not filled.
+ *   gViewportOffsetXExtra[3].word1, the mode in force: the page source writes the union's u32 (the low half of the host pointer .mode); the image
+ *   writes the original's word, the address of the buffer (0x8002EC00 / 0x8002EC50), as the serializer's codec does (native_ser.c CODEC_VI_MODE).
+ *   outptr, inflate_rom's output pointer: natively a place of the byte run that stands for a code image's output (nat_code_image_place); the image
+ *   writes the original's word, the image's address + the offset.
+ *   The resources a slot holds (nat_res_typed_image): the page source writes a resource's byte runs; its typed records (OBHD, TXHD, PLHD, the chunk table,
+ *   the paths) have no byte run, so the image writes the resource as its loader serializes it.
+ *   The Controller Pak library's state (boot_pfs.c statics): __osPfsPifRam 0x80037F60, __osMotorPifBuf 0x80037B30 (4 x 64), __osPfsLastChannel 0x8003C4C0,
+ *   the inode cache 0x80037CB0 (128 u16) with its channel 0x8003C4D0 and bank byte 0x8003C4D4.
+ *   A pointer member of a root or a heap record that names a platform object (kernel_image_ptr_fix): the page source writes 0, the image the object's
+ *   reference address below.
  * The reference address of each native object is the table below (the object the original creates at that address, in the same order).
  * kernel_image_hook gives nat_map_n64 the same addresses while the image is composed (pointer members of the native state that name these
  * objects, OSSched.interrupt_queue for one), and only then: the game's own address map is untouched. */
@@ -29,8 +43,19 @@
 #include "boot_libultra.h"
 #include "boot_vi.h"
 #include "../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
+#include "native/nat_data_section.h"
+#include "native/nat_heap.h"
+#include "native/nat_gbi.h"
+#include "native/nat_res_typed.h"
 
 extern OSMesgQueue hw_dma_queue;
+struct PfsInode;
+uint8_t *boot_pfs_pif_block(void);
+uint8_t *boot_pfs_motor_block(int32_t channel);
+int32_t *boot_pfs_last_channel(void);
+struct PfsInode *boot_pfs_icache_inode(void);
+int32_t *boot_pfs_icache_channel(void);
+uint8_t *boot_pfs_icache_bank(void);
 
 #define K_THREAD_TAIL 0x8002C3D0u          /* __osThreadTail: an empty thread list */
 #define K_ACTIVEQUEUE 0x8002C3DCu
@@ -53,6 +78,13 @@ extern OSMesgQueue hw_dma_queue;
 #define K_VI_CUSTOM_MODE 0x8002EC00u       /* the two custom VI modes of bv_mode_build (boot_vi.c VI_CUSTOM_WORD, 0x50 bytes each) */
 #define K_DECOMP_LOCK_MADE 0x8002B030u     /* bsp_lock_init's flag (u8) */
 #define K_RDP_SIZE 0x80084A50u             /* the RDP output size of the graphics tasks */
+#define K_GVO_MODE_WORD 0x8002B014u        /* gViewportOffsetXExtra[3].word1 (0x8002AFF8 + 3 * 8 + 4): the mode in force */
+#define K_PFS_PIF 0x80037F60u              /* __osPfsPifRam (64 bytes) */
+#define K_PFS_MOTOR 0x80037B30u            /* __osMotorPifBuf (4 x 64 bytes) */
+#define K_PFS_LAST_CHANNEL 0x8003C4C0u     /* __osPfsLastChannel */
+#define K_PFS_ICACHE 0x80037CB0u           /* the inode cache (256 bytes), its channel 0x8003C4D0 and bank byte 0x8003C4D4 */
+#define K_PFS_ICACHE_CHANNEL 0x8003C4D0u
+#define K_PFS_ICACHE_BANK 0x8003C4D4u
 #define K_STACK_MARK 0x80800000u           /* a pointer to a host stack local: the reference's is a shadow-stack address (gram_mask.h stackptr) */
 
 typedef struct { const void *obj; u32 n64; u32 buf; } KObj;
@@ -160,6 +192,7 @@ static u32 kptr(const void *p)
 /* a message: a value below 2^32 is a number the sender cast (a kind, a token), anything else a pointer */
 static u32 kmsg(OSMesg m) { return (uintptr_t)m <= 0xFFFFFFFFu ? (u32)(uintptr_t)m : kptr(m); }
 
+static int k_code_word(const void *p, u32 *word);
 static void kernel_image_write(u8 *img)
 {
     OSThread *th[K_MAX];
@@ -197,7 +230,11 @@ static void kernel_image_write(u8 *img)
         const OSMesgQueue *q = qs[i];
         u32 a = 0, buf = 0;
         for (int k = 0; k < k_nqueues; k++) if (k_queues[k].obj && k_queues[k].obj == q) { a = k_queues[k].n64; buf = k_queues[k].buf; }
-        if (!a) { unknown_queues++; continue; }
+        if (!a) {
+            if (nat_kernel_on_stack(q)) continue;   /* a queue that is a local of a thread (the power-on wait's): the reference's lies on its shadow stack (excluded) */
+            unknown_queues++;
+            continue;
+        }
         kw32(img, a + 0x00, K_THREAD_TAIL);
         kw32(img, a + 0x04, K_THREAD_TAIL);
         kw32(img, a + 0x08, (u32)q->validCount);
@@ -251,6 +288,13 @@ static void kernel_image_write(u8 *img)
         kw32(img, K_VI_CURR + 4, K_VI_CONTEXT + (v.next == v.context[1] ? 0x30u : 0));
         kw16(img, K_VI_COUNTDOWN, v.retrace_countdown);
     }
+    {   /* inflate_rom's output pointer (outptr): a place of a code image's output; the page source has no origin for it (header) */
+        u32 w;
+        for (unsigned i = 0; i < nat_nroots; i++)
+            if (nat_roots[i].ptr == (void *)&outptr && k_code_word(outptr, &w)) kw32(img, nat_roots[i].n64_base, w);
+    }
+    if (gViewportOffsetXExtra[3].mode == &nat_vi.custom[0]) kw32(img, K_GVO_MODE_WORD, K_VI_CUSTOM_MODE);          /* the mode in force (header) */
+    else if (gViewportOffsetXExtra[3].mode == &nat_vi.custom[1]) kw32(img, K_GVO_MODE_WORD, K_VI_CUSTOM_MODE + 0x50u);
     kw32(img, K_VI_CLOCK, (u32)nat_vi_clock);
     kw8(img, K_DECOMP_LOCK_MADE, (u8)boot_spine_decomp_lock_made());
     for (int k = 0; k < 2; k++) {               /* the custom VI modes: OSViMode, 20 words */
@@ -274,15 +318,170 @@ static void kernel_image_write(u8 *img)
         kw32(img, K_BASE_TIMER + 0x1C, t->msg);
     }
     kw8(img, K_AI_NEEDS_ALIGN, (u8)nat_ai_needs_align());
-    /* MusyX's PI request list: the records of its heap block (hw_dma_init.c); the original's records are {length, source, destination} words */
-    if (pi_requests != NULL)
-        for (u32 i = 0, hw_dma_block = nat_map_n64(pi_requests); i < (u32)hw.dma_slot_count * 2u; i++) {
-            kw32(img, hw_dma_block + 12u * i + 0, pi_requests[i].length);
-            kw32(img, hw_dma_block + 12u * i + 4, pi_requests[i].src);
-            kw32(img, hw_dma_block + 12u * i + 8, nat_map_n64(pi_requests[i].dst));
-        }
+    {   /* the Controller Pak library's state (boot_pfs.c, statics natively): __osPfsPifRam, __osMotorPifBuf x 4, __osPfsLastChannel, the one-bank inode
+         * cache (its 128 big-endian u16 pages, channel, bank byte), at the addresses of the reference (the diffcheck serializer's dc_pfs_ranges) */
+        const u16 *page = (const u16 *)(const void *)boot_pfs_icache_inode();
+        memcpy(img + (K_PFS_PIF & 0x7FFFFFu), boot_pfs_pif_block(), 64);
+        for (int c = 0; c < 4; c++) memcpy(img + ((K_PFS_MOTOR + 64u * (u32)c) & 0x7FFFFFu), boot_pfs_motor_block(c), 64);
+        kw32(img, K_PFS_LAST_CHANNEL, (u32)*boot_pfs_last_channel());
+        for (u32 i = 0; i < 128; i++) kw16(img, K_PFS_ICACHE + 2u * i, page[i]);
+        kw32(img, K_PFS_ICACHE_CHANNEL, (u32)*boot_pfs_icache_channel());
+        kw8(img, K_PFS_ICACHE_BANK, *boot_pfs_icache_bank());
+    }
     if (unknown_threads > k_unknown_threads) k_unknown_threads = unknown_threads;   /* the most of one image */
     if (unknown_queues > k_unknown_queues) k_unknown_queues = unknown_queues;
+}
+
+/* ---- the shipped data sections (header: kernel_image_rom_fill) */
+enum { K_SECTIONS = 16, K_SECTION_MAX = 0x40000 };
+static struct { u32 lo, n; } k_sect[K_SECTIONS];   /* every data section a load put in place (physical), once each */
+static int k_nsect;
+static u8 *k_rom, *k_rom_on;                       /* per byte of RDRAM: the value the last load left there; 1 where that load was a data section */
+static u8 *k_held, *k_bg0, *k_bg1;
+static void k_section_hook(u32 vram, const u8 *bytes, u32 n)
+{
+    u32 lo = vram & 0x1FFFFFFFu;
+    if (lo >= GC_RDRAM_SIZE || !n) return;
+    if (n > GC_RDRAM_SIZE - lo) n = GC_RDRAM_SIZE - lo;
+    if (!k_rom) { k_rom = calloc(1, GC_RDRAM_SIZE); k_rom_on = calloc(1, GC_RDRAM_SIZE); k_held = malloc(K_SECTION_MAX); k_bg0 = malloc(K_SECTION_MAX); k_bg1 = malloc(K_SECTION_MAX); }
+    if (bytes == NULL) { memset(k_rom + lo, 0, n); memset(k_rom_on + lo, 0, n); return; }   /* a code range: cleared, nothing to fill */
+    memcpy(k_rom + lo, bytes, n);
+    memset(k_rom_on + lo, 1, n);
+    for (int i = 0; i < k_nsect; i++) if (k_sect[i].lo == lo && k_sect[i].n == n) return;
+    if (k_nsect == K_SECTIONS || n > K_SECTION_MAX) { fprintf(stderr, "kernel_image: a data section past the table (0x%08X, 0x%X bytes)\n", lo, n); _exit(2); }
+    k_sect[k_nsect].lo = lo; k_sect[k_nsect].n = n; k_nsect++;
+}
+/* the decoder's output places of the code images (nat_code_image_place): the original's word of a place is the image's address + its offset */
+static struct { const GcResEntry *image; const u8 *places; u32 size; } k_code[8];
+static int k_ncode;
+static void k_code_image(const GcResEntry *image, void *places, u32 size)
+{
+    if (k_ncode < 8) { k_code[k_ncode].image = image; k_code[k_ncode].places = places; k_code[k_ncode].size = size; k_ncode++; }
+}
+static int k_code_word(const void *p, u32 *word)
+{
+    for (int i = 0; i < k_ncode; i++)
+        if ((const u8 *)p >= k_code[i].places && (const u8 *)p < k_code[i].places + k_code[i].size) { *word = k_code[i].image->vram + (u32)((const u8 *)p - k_code[i].places); return 1; }
+    return 0;
+}
+/* run.c, before boot_run: the hooks see the power-on loads too */
+static void kernel_image_init(void) { nat_section_hook = k_section_hook; nat_code_image_hook = k_code_image; }
+
+static void k_mark(u32 lo, u32 n, u32 a, u32 len)   /* held[a, a + len) within the section [lo, lo + n) */
+{
+    u32 b = a > lo ? a : lo, e = a + len < lo + n ? a + len : lo + n;
+    if (b < e) memset(k_held + (b - lo), 1, e - b);
+}
+/* the bytes of [lo, lo + n) that something of the native state holds (what gfx_page_read takes from a typed origin, member by member) */
+static void k_held_bytes(u32 lo, u32 n)
+{
+    const Heap *h;
+    memset(k_held, 0, n);
+    nat_roots_init();
+    for (unsigned i = 0; i < nat_nroots; i++) {            /* the root members (a record's padding is no member: the page source writes it as 0) */
+        const NatRoot *r = &nat_roots[i];
+        u32 base = r->n64_base & 0x1FFFFFFFu, end = nat_roots_end(i) & 0x1FFFFFFFu;
+        u32 w = r->sid >= 0 ? nat_structs[r->sid].n64_size : r->width;
+        if (end <= lo || base >= lo + n || !r->n64_stride) continue;
+        for (u32 e = base >= lo ? 0 : (lo - base) / r->n64_stride; e < nat_roots_count_in_ram[i]; e++) {
+            u32 eb = base + e * r->n64_stride;
+            if (eb >= lo + n) break;
+            if (eb + w <= lo) continue;
+            if (r->sid < 0) { k_mark(lo, n, eb, r->width); continue; }
+            const NatStruct *st = &nat_structs[r->sid];
+            const NatMember *m = &nat_members[st->first];
+            for (u32 j = 0; j < st->nmem; j++, m++) {
+                if (m->kind == NAT_BYTES) { k_mark(lo, n, eb + m->n64_off, m->count); continue; }
+                for (u32 k = 0; k < m->count; k++) k_mark(lo, n, eb + m->n64_off + k * m->es, m->width);
+            }
+        }
+    }
+    for (unsigned i = 0; (h = nat_heap_nth(i)) != NULL; i++) k_mark(lo, n, h->origin & 0x1FFFFFFFu, nat_heap_end_pos(h));   /* the arenas (and the records over them) */
+    for (u32 k = 0; k < nat_foreign_ndata; k++) {          /* the loaders' and thunks' byte runs */
+        const NatForeign *f = &nat_foreign_runs[nat_foreign_data_idx[k]];
+        if (f->elem_n64 || !f->host_size) continue;
+        k_mark(lo, n, f->n64 & 0x1FFFFFFFu, f->size < f->host_size ? f->size : f->host_size);
+    }
+    /* the resources' byte objects and the frame's output blocks write only the bytes they hold: over two backgrounds, a byte that comes out the same is held */
+    memset(k_bg0, 0x00, n); memset(k_bg1, 0xFF, n);
+    gfx_resource_bytes(lo, k_bg0, n); gfx_resource_bytes(lo, k_bg1, n);
+    nat_bridge_frame_bytes(lo, k_bg0, n); nat_bridge_frame_bytes(lo, k_bg1, n);
+    for (u32 b = 0; b < n; b++) if (k_bg0[b] == k_bg1[b]) k_held[b] = 1;
+}
+static u32 k_filled;            /* bytes the last image took from the sections (diagnostics) */
+static void kernel_image_rom_fill(u8 *img)
+{
+    k_filled = 0;
+    if (!k_rom) return;
+    for (int i = 0; i < k_nsect; i++) {
+        u32 lo = k_sect[i].lo, n = k_sect[i].n;
+        k_held_bytes(lo, n);
+        for (u32 b = 0; b < n; b++)
+            if (k_rom_on[lo + b] && !k_held[b] && img[lo + b] != k_rom[lo + b]) { img[lo + b] = k_rom[lo + b]; k_filled++; }
+    }
+}
+
+/* ---- pointer members that name a platform object (header: kernel_image_ptr_fix) */
+static u32 k_ptr_fixed;
+static void k_ptr_word(u8 *img, u32 at, const void *p)
+{
+    u32 a;
+    if (p == NULL || p == NAT_PTR_NONE || nat_is_token(p) || (at & 3u) || (at & 0x1FFFFFFFu) + 4 > GC_RDRAM_SIZE) return;
+    {
+        const u8 *d = img + (at & 0x7FFFFFu);
+        if (d[0] | d[1] | d[2] | d[3]) return;           /* the page source placed it */
+    }
+    if ((a = kernel_image_hook(p)) == 0xFFFFFFFFu || a == 0) {
+        static int dbg = -1;
+        if (dbg < 0) dbg = getenv("KERNEL_IMAGE_DEBUG") != NULL;
+        if (dbg) fprintf(stderr, "kernel_image: unplaced pointer at 0x%08X: %p (heap place %d)\n", at, p, nat_heap_is_place(p));
+        return;
+    }
+    kw32(img, at, a);
+    k_ptr_fixed++;
+}
+static void k_ptr_record(u8 *img, s32 sid, const u8 *host, u32 n64)
+{
+    const NatStruct *st = &nat_structs[sid];
+    const NatMember *m = &nat_members[st->first];
+    for (u32 j = 0; j < st->nmem; j++, m++) {
+        if (m->kind != NAT_PTR || (m->fn & (NAT_MEMBER_INDEX | NAT_MEMBER_VALUE))) continue;
+        for (u32 k = 0; k < m->count; k++) {
+            const void *p;
+            memcpy(&p, host + m->native_off + (size_t)k * sizeof(void *), sizeof p);
+            k_ptr_word(img, n64 + m->n64_off + k * m->es, p);
+        }
+    }
+}
+/* The page source writes a pointer member whose target has no original address in the typed state as 0: the platform objects (a message queue, the
+ * scheduler's RDP size word, a thread) are such targets. Their words are the reference addresses of kernel_image_hook, as the serializer's pointer
+ * members name them (taskrec[].rdp_size, .reply_queue). */
+static void kernel_image_ptr_fix(u8 *img)
+{
+    const NatHeapRecord *r;
+    static u8 *has_ptr;                     /* per struct: 1 when a member is a pointer (the roots with none are passed over) */
+    k_ptr_fixed = 0;
+    if (!has_ptr) {
+        has_ptr = calloc(nat_nstructs ? nat_nstructs : 1, 1);
+        for (u32 i = 0; i < nat_nstructs; i++)
+            for (u32 j = 0; j < nat_structs[i].nmem; j++)
+                if (nat_members[nat_structs[i].first + j].kind == NAT_PTR) has_ptr[i] = 1;
+    }
+    for (unsigned i = 0; i < nat_nroots; i++) {
+        const NatRoot *rt = &nat_roots[i];
+        if (rt->sid >= 0 ? !has_ptr[rt->sid] : rt->kind != NAT_PTR) continue;
+        for (u32 e = 0; e < nat_roots_count_in_ram[i]; e++) {
+            const u8 *elem = (const u8 *)rt->ptr + (size_t)e * rt->native_stride;
+            u32 at = rt->n64_base + e * rt->n64_stride;
+            if (rt->sid >= 0) k_ptr_record(img, rt->sid, elem, at);
+            else if (rt->kind == NAT_PTR) { const void *p; memcpy(&p, elem, sizeof p); k_ptr_word(img, at, p); }
+        }
+    }
+    for (unsigned i = 0; (r = nat_heap_record_nth(i)) != NULL; i++) {
+        if (!r->active || !has_ptr[r->sid]) continue;
+        for (u32 k = 0; k < (r->count ? r->count : 1u); k++)
+            k_ptr_record(img, r->sid, (const u8 *)r->host + (size_t)k * nat_structs[r->sid].native_size, r->heap->origin + r->pos + k * (r->stride ? r->stride : nat_structs[r->sid].n64_size));
+    }
 }
 
 /* compose the image of a field: the native state as the game reads it (the residue, the members and objects, the byte-holding foreign runs:
@@ -298,7 +497,7 @@ static void kernel_image_compose(u8 *img)
     k_composing = 1;
     nat_map_peek(1);
     if (!gc_rdram) {                        /* the game runs unattached (no residue image): the production page source composes every byte */
-        for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) gfx_page_read(pa, img + pa, 4096);
+        gfx_page_read(0, img, GC_RDRAM_SIZE);   /* one read of the whole memory: the page source composes any range (each origin is visited once, not per page) */
     } else {
         if (k_exact) {                      /* the game's own read of every byte (slow): what the fast path below must equal */
             for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) nat_mem_read(0x80000000u | pa, img + pa, 4096);
@@ -309,6 +508,23 @@ static void kernel_image_compose(u8 *img)
         }
         for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) nat_bridge_frame_bytes(pa, img + pa, 4096);
     }
+    if (getenv("KERNEL_IMAGE_DEBUG_ADDR")) {    /* what holds an address: the foreign runs and heap records over it */
+        u32 a = (u32)strtoul(getenv("KERNEL_IMAGE_DEBUG_ADDR"), NULL, 16) & 0x1FFFFFFFu;
+        const NatHeapRecord *r;
+        for (u32 k = 0; k < nat_foreign_nruns; k++) {
+            const NatForeign *f = &nat_foreign_runs[k];
+            if ((f->n64 & 0x1FFFFFFFu) <= a && a < (f->n64 & 0x1FFFFFFFu) + f->size)
+                fprintf(stderr, "kernel_image: 0x%08X: foreign run 0x%08X size 0x%X host_size 0x%X elem %u/%u local %d map %d what %s\n", a, f->n64, f->size, f->host_size, f->elem_n64, f->elem_host, f->local, f->map, f->what ? f->what : "?");
+        }
+        for (unsigned i = 0; (r = nat_heap_record_nth(i)) != NULL; i++) {
+            u32 lo = (r->heap->origin + r->pos) & 0x1FFFFFFFu, n = r->count > 1 ? r->count * r->stride : (r->bytes ? r->bytes : nat_structs[r->sid].n64_size);
+            if (lo <= a && a < lo + n) fprintf(stderr, "kernel_image: 0x%08X: heap record %s at 0x%08X count %u stride %u bytes %u active %d\n", a, nat_structs[r->sid].name, lo, r->count, r->stride, r->bytes, r->active);
+        }
+        fprintf(stderr, "kernel_image: 0x%08X: page %02x%02x%02x%02x\n", a, img[a], img[a + 1], img[a + 2], img[a + 3]);
+    }
+    nat_res_typed_image(img, GC_RDRAM_SIZE);    /* the resources' typed records (the page source writes their byte runs only) */
+    kernel_image_rom_fill(img);
+    kernel_image_ptr_fix(img);
     kernel_image_write(img);
     k_unplaced += nat_map_peek_misses();
     nat_map_peek(0);

@@ -430,6 +430,11 @@ static int place_origin(const void *p, u32 *word)
         *word = heap_payload_origin(p);
         return 1;
     }
+    {   /* a heap's header record (heap.default_heap, Heap.next: the original's address of the header is the heap's origin) or a block's header */
+        const Heap *h;
+        for (unsigned i = 0; (h = nat_heap_nth(i)) != NULL; i++)
+            if (p == (const void *)h) { *word = h->origin; return 1; }
+    }
     if ((r = heap_record_holding(p, &off)) != NULL) {
         if (off == ~0u) return 0;
         *word = r->heap->origin + r->pos + off;
@@ -783,9 +788,17 @@ void nat_records_write(s32 sid, const void *host, u32 count, u32 n64_stride, u32
 void nat_root_elem_write(const NatRoot *r, u32 e, u8 *tmp)
 {
     const u8 *s = (const u8 *)r->ptr + (size_t)e * r->native_stride;
+    codec_init();          /* the union members' codecs (Blit.user_word, TexItem.output) for the roots too */
     if (r->sid >= 0) {
         record_out(r->sid, tmp, s, 0);
-    } else if (r->kind == NAT_PTR || r->kind == NAT_FN) {
+    } else if (r->kind == NAT_FN) {             /* a function pointer variable: its callback's ROM code address (cb_frame) */
+        NatAnyFn f;
+        void *q;
+        u32 word;
+        memcpy(&f, s, sizeof f);
+        memcpy(&q, s, sizeof q);
+        wr32(tmp, f != NULL && (word = nat_callback_addr(f)) != 0 ? word : nat_word_of(NULL, q));
+    } else if (r->kind == NAT_PTR) {
         void *q;
         memcpy(&q, s, sizeof q);
         wr32(tmp, nat_word_of(NULL, q));

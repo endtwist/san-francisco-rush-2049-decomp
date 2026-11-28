@@ -369,6 +369,11 @@ int gfx_origin_of(const void *p, u32 *word)
     for (i = 0; i < TYPED_SLOTS; i++)
         if (typed[i].res != NULL && (*word = nl_res_n64(typed[i].res, p)) != 0)
             return 1;
+    /* a dropped slot's objects (quarantine): a pointer the game still holds into them is the address the original's word keeps, the place the
+     * resource had (a blit's texture after the bank it came from was replaced) */
+    for (i = 0; i < QUARANTINE; i++)
+        if (quarantine[i] != NULL && (*word = nl_res_n64(quarantine[i], p)) != 0)
+            return 1;
     for (i = 0; i < 4; i++) {
         const u8 *lo = (const u8 *)frame_outputs[i].host;
 
@@ -409,6 +414,31 @@ void gfx_resource_bytes(u32 phys, u8 *dst, u32 n)
                 continue;
             memcpy(dst + (a - phys), (const u8 *)e->host + (a - lo), z - a);
         }
+    }
+}
+
+void nat_res_typed_image(u8 *img, u32 size)
+{
+    static u8 *buf;
+    static size_t cap;
+    int i;
+
+    for (i = 0; i < TYPED_SLOTS; i++) {
+        const TypedSlot *t = &typed[i];
+        size_t n = t->res != NULL ? nl_res_file_size(t->res) : 0;
+        u32 at;
+
+        if (n == 0 || t->block == NULL)
+            continue;
+        if (n > cap) {
+            cap = n;
+            buf = realloc(buf, cap);
+            if (buf == NULL) pp_fault("nat_res_typed_image: out of host memory", (u32)n);
+        }
+        at = heap_payload_origin(t->block) & 0x1FFFFFFFu;
+        if (nl_res_serialize(t->res, buf, n) != n || at >= size)
+            continue;
+        memcpy(img + at, buf, n < size - at ? n : size - at);
     }
 }
 

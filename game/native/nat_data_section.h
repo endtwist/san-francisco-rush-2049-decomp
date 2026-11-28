@@ -20,5 +20,8 @@ void nat_clear_code_section(const GcResEntry *section);    /* a code section's r
 void *nat_code_image_place(const GcResEntry *image, u32 offset);
 /* harness: told the byte run that stands for a code image's places (nat_live_view.c maps it to the image's range); NULL in the game */
 extern void (*nat_code_image_hook)(const GcResEntry *image, void *places, u32 size);
+/* harness: told every section a load puts in place, the bytes of a data section (bytes = its n bytes) or a cleared code range (bytes = NULL): the
+ * G-ram image (tools/playable/kernel_image.c) shows the shipped bytes no root, member or object holds, as the original's memory has them; NULL in the game */
+extern void (*nat_section_hook)(u32 vram, const u8 *bytes, u32 n);
 
 #endif

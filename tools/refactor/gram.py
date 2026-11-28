@@ -19,6 +19,8 @@ dumps both images (run.c --ram-dump-at) and prints the differing address ranges 
   --native-head  the G-ram adapter of the native state (game/native/native_ser.c): the HEAD runs hash the image that the native
                  serializer composes from the native state (run.c --native-image) instead of the direct image, so PASS says
                  serializer path == direct path on every field; the line of each session also reports the native counters
+  --scan         with --native-head: every divergence of a session in one pass, not only the first: each page of the image both lists leave
+                 out is compared at every field, the pages where a difference starts are written on both sides, and the report names the words
 
 Sessions (the existing gate scripts, same arguments as their gates):
   modes     tools/playable/scripts/*.txt                 (`tools/playable/run --modes`; `# fields N`, else 1800)
@@ -132,7 +134,9 @@ def mask_base_runner(src):
     edits = [('ram_hash(gc_rdram, GC_RDRAM_SIZE)', 'ram_hash(gram_mask_rdram(gc_rdram, GC_RDRAM_SIZE), GC_RDRAM_SIZE)'),
              ('ram_hash(pp_scratch, PP_SCRATCH_SIZE));', 'ram_hash(gram_mask_scratch(pp_scratch, PP_SCRATCH_SIZE), PP_SCRATCH_SIZE));\n'
               '    if (g_ramhash && gram_mask_has_known())\n'
-              '        fprintf(g_ramhash, "K %u %016llx\\n", field, (unsigned long long)ram_hash(gram_mask_rdram_known(gc_rdram, GC_RDRAM_SIZE), GC_RDRAM_SIZE));'),
+              '        fprintf(g_ramhash, "K %u %016llx\\n", field, (unsigned long long)ram_hash(gram_mask_rdram_known(gc_rdram, GC_RDRAM_SIZE), GC_RDRAM_SIZE));\n'
+              '    if (g_ramhash)\n'
+              '        gram_scan_field(field, gram_mask_rdram_known(gc_rdram, GC_RDRAM_SIZE));'),
              ('fwrite(gc_rdram, 1, GC_RDRAM_SIZE, d)', 'fwrite(gram_mask_rdram(gc_rdram, GC_RDRAM_SIZE), 1, GC_RDRAM_SIZE, d)'),
              ('fwrite(pp_scratch, 1, PP_SCRATCH_SIZE, d)', 'fwrite(gram_mask_scratch(pp_scratch, PP_SCRATCH_SIZE), 1, PP_SCRATCH_SIZE, d)')]
     for old, new in edits:
@@ -347,6 +351,9 @@ def main():
     ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--native-head', action='store_true', help='head runs take their image from the native serializer')
     ap.add_argument('--mask', default=EXCLUSIONS, help='--native-head: the exclusion list (zeroed on both sides before hashing; "" for none)')
+    ap.add_argument('--scan', action='store_true', help='--native-head: every divergence of a session, not only the first: the head run compares '
+                    'its pages with the base run\'s page hashes at every field (gram_mask.h $GRAM_SCAN, the image both lists leave out) and writes each '
+                    'page where a difference starts; a replay of the base writes the same pages; the report names the words that differ there')
     ap.add_argument('--known', help='--native-head: a list of reported divergences (same format, e.g. tools/refactor/gram_native_known.tsv) '
                     'also left out, to find the divergences after them; not a verdict of equality')
     a = ap.parse_args()
@@ -419,8 +426,14 @@ def gate2(a, work, t0, base, head):
         kind, name, args = s
         ts = time.time()
         pa, pb = os.path.join(out, name + '.base'), os.path.join(out, name + '.head')
-        ra, ea = run_session(bins[base], res, args, pa, ['--ram-hash', pa + '.h'], a.timeout)
-        rb, eb = run_session(bins[head], res, args, pb, ['--ram-hash', pb + '.h'] + (['--native-image'] if a.native_head else []), a.timeout)
+        scan = os.path.join(out, name + '.scan') if a.scan else None
+        if scan:
+            shutil.rmtree(scan, ignore_errors=True)
+            os.makedirs(os.path.join(scan, 'base')); os.makedirs(os.path.join(scan, 'head'))
+        se = lambda side: {'GRAM_SCAN': scan, 'GRAM_SCAN_SIDE': side} if scan else None
+        ra, ea = run_session(bins[base], res, args, pa, ['--ram-hash', pa + '.h'], a.timeout, se('base'))
+        rb, eb = run_session(bins[head], res, args, pb, ['--ram-hash', pb + '.h'] + (['--native-image'] if a.native_head else []), a.timeout, se('head'))
+        scanrep = scan_report(kind, name, args, scan, pa) if scan else []
         ha, hb = read_hashes(pa + '.h'), read_hashes(pb + '.h')
         nat = ''
         if a.native_head:
@@ -435,9 +448,9 @@ def gate2(a, work, t0, base, head):
             if ' mismatches=0 ' not in m[-1]:
                 return (name, 'FAIL', len(ha), 'the serializer image differs from the direct image: %s' % m[-1].strip(), [], time.time() - ts)
         mm = first_mismatch(ha, hb)
-        rep = []
+        rep = list(scanrep)
         if a.native_head and a.known:
-            rep = after_known(kind, name, args, pa, pb)
+            rep = after_known(kind, name, args, pa, pb) + rep
         if mm is None and ea == eb and ra == rb:
             return (name, 'PASS', len(ha), '%s, %d fields identical%s' % (ea or 'end?', len(ha), nat), rep, time.time() - ts)
         if mm is None:
@@ -459,6 +472,32 @@ def gate2(a, work, t0, base, head):
         rep = explain(names_cache(), kind, field, da, db) + rep
         return (name, 'FAIL', i, 'first mismatch at field %d (%s) of %d, %d fields identical before it; dumps %s.{rdram,scratch}, %s.*' % (
             field, '+'.join(what), len(ha), i, da, os.path.basename(db)), rep, time.time() - ts)
+
+    def scan_report(kind, name, args, scan, pa):
+        """--scan: the base replay writes the pages the head run listed; the words that differ there, grouped by name (first field, onsets)"""
+        onsets = os.path.join(scan, 'onsets.txt')
+        rows = [tuple(map(int, l.split())) for l in open(onsets)] if os.path.exists(onsets) else []
+        if not rows:
+            return ['  scan: no page differs at any field (the image both lists leave out)']
+        run_session(bins[base], res, args, pa + '.replay', ['--ram-hash', pa + '.replay.h'], a.timeout, {'GRAM_SCAN': scan, 'GRAM_SCAN_SIDE': 'base'})
+        nm = names_cache()
+        groups = {}
+        for field, page in rows:
+            try:
+                x = open(os.path.join(scan, 'base', '%d_%d.bin' % (field, page)), 'rb').read()
+                y = open(os.path.join(scan, 'head', '%d_%d.bin' % (field, page)), 'rb').read()
+            except OSError:
+                continue
+            for o in range(0, min(len(x), len(y)), 4):
+                if x[o:o + 4] != y[o:o + 4]:
+                    ad = 0x80000000 + page * 4096 + o
+                    key = nm.name(ad).split('+')[0]
+                    g = groups.setdefault(key, [field, ad, x[o:o + 4].hex(), y[o:o + 4].hex(), 0, set()])
+                    g[4] += 1; g[5].add(field)
+        out_l = ['  scan: %d page onsets, %d names (first field, first word base / head, words, fields with an onset):' % (len(rows), len(groups))]
+        for key, g in sorted(groups.items(), key=lambda kv: (kv[1][0], kv[1][1])):
+            out_l.append('    field %-6d 0x%08X %-44s base %s / head %s  %d words, %d onset fields' % (g[0], g[1], key[:44], g[2], g[3], g[4], len(g[5])))
+        return out_l
 
     def after_known(kind, name, args, pa, pb):
         """the first mismatch of the K lines (the reported divergences left out as well) and its dumps, with those ranges masked too"""
