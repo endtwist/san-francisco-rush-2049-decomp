@@ -30,15 +30,21 @@ static PPRet dc_thunk_road_tables_init(const PPArg *a)
         memcpy(block, head, 12);
         nat_foreign_add(hdr, size, block, size, 0, 0, "road");
         road_tables_init(block);
-        /* the pointers into the block go back to the state as the addresses they name: tokens, as the import makes them for a block it does not own */
+        /* the pointers into the block go back to the state as the addresses they name (every table pointer road_tables_init sets): tokens, as the
+         * import makes them for a block it does not own */
         {
             u32 polys = nat_map_n64(g_polys), verts = nat_map_n64(g_verts), items = nat_map_n64(movcoll_items), head_n64 = nat_map_n64(chase_cam_target);
+            u32 segs = nat_map_n64(g_segs.table_addr), grid = nat_map_n64(g_grid_base), vidx = nat_map_n64(g_vidx), lists = nat_map_n64(g_polylists);
 
             nat_foreign_remove(block);
             g_polys = (CollPoly *)nat_map_host(polys);
             g_verts = nat_map_host(verts);
             movcoll_items = nat_map_host(items);
             chase_cam_target = (RoadResource *)nat_map_host(head_n64);
+            g_segs.table_addr = (const u8 *)nat_map_host(segs);
+            g_grid_base = (const u8 *)nat_map_host(grid);
+            g_vidx = (const u8 *)nat_map_host(vidx);
+            g_polylists = (const u8 *)nat_map_host(lists);
         }
         free(block);
     }
