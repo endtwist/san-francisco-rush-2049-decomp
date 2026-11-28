@@ -363,6 +363,9 @@ static void *dc_arg_struct(s32 sid, u32 n64)
 {
     if (n64 == 0) return NULL;
     if (n64 == 0xFFFFFFFFu) return NAT_PTR_NONE;
+    /* a `void *` word below NAT_INDEX_WORDS is no address (no record lies in the first 64 KB, and an address is KSEG0): the small index of an id that holds a
+     * record pointer or a row (NatIndexUnion: records_remove_owner's owner, as rank_ids holds it), passed as the integer itself */
+    if (sid < 0 && n64 < NAT_INDEX_WORDS) return (void *)(uintptr_t)n64;
     if (sid < 0) {                                       /* a platform record of the libraries (a PIF block, osContGetReadData's pads in the caller's frame: dc_iface.h) */
         void *pb = dc_native_platform_block(n64);
         if (pb != NULL) return pb;
