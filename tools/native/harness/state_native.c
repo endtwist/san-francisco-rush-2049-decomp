@@ -1884,8 +1884,9 @@ static void prepare_locks(const u32 *w, u32 n)
         /* the slot buffer is the record's msg word when the case holds one (a designed queue whose slots lie elsewhere), else the original's */
         l->at = l->buf;
         if (l->buf && entry_word(w, n, l->n64 + 0x14, &count) && count >= 0x80000000u && count < 0x80800000u) l->at = count;
-        /* a designed record whose capacity is not the queue's (or a queue the game has not made yet, msgCount 0 natively): that many slots of the harness */
-        if (l->buf && entry_word(w, n, l->n64 + 0x10, &count) && count != 0 && (s32)count != q->msgCount && count <= 8) {
+        /* a designed record whose capacity is not the queue's (or a queue the game has not made yet, msgCount 0 natively): that many slots of the harness;
+         * a negative capacity is kept too (the original's queue is always full then: a send fails, a receive of the held token still works) */
+        if (l->buf && entry_word(w, n, l->n64 + 0x10, &count) && count != 0 && (s32)count != q->msgCount && (count <= 8 || (s32)count < 0)) {
             l->own_msg = q->msg; l->own_count = q->msgCount; l->shaped = 1;
             q->msg = l->case_slots; q->msgCount = (s32)count;
         }
