@@ -1814,6 +1814,7 @@ int main(int argc, char **argv)
         pid_t pid = getenv("DC_NOFORK") ? 0 : fork();       /* DC_NOFORK=1 or =<case hash>: run the (selected) case in this process, for a debugger */
         if (pid == 0) {
             close(fds[0]); dup2(fds[1], 3); signal(SIGALRM, on_alarm); alarm((unsigned)secs);
+            { char tag[400]; snprintf(tag, sizeof tag, "%08X %s:%d %016llx", want, c->file, c->idx, (unsigned long long)c->hash); setenv("DC_CASE_TAG", tag, 1); }   /* the case of the importer's extent log (DC_ARRAY_LOG) */
             int bad = run_case(c);
             alarm(0);
             if (bad && getenv("DC_NOFORK")) fprintf(stderr, "NOFORK FAIL %s\n", why);       /* no parent reads the pipe in this mode */

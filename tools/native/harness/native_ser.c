@@ -770,6 +770,17 @@ static u32 array_bound_after(u32 phys, s32 sid)
     return RDRAM_MAX;
 }
 
+/* DC_ARRAY_LOG=FILE: one line per record array the import makes, with the authority of its extent (the case: DC_CASE_TAG, set by dc_main.c) */
+static void extent_log(const char *auth, s32 sid, u32 phys, u32 base, u32 count, const char *detail)
+{
+    static int on = -1;
+    static FILE *f;
+    if (on < 0) { const char *p = getenv("DC_ARRAY_LOG"); on = p && *p && (f = fopen(p, "a")) != NULL; }
+    if (!on) return;
+    const char *tag = getenv("DC_CASE_TAG");
+    fprintf(f, "%s\t%s\t%s\t%08X\t%08X\t%u\t%s\n", tag ? tag : "-", auth, sid >= 0 ? nat_structs[sid].name : "-", 0x80000000u | phys, 0x80000000u | base, count, detail ? detail : "");
+    fflush(f);
+}
 #define HEAP_ARRAY_MAX 4096u
 static int heap_array_from(u32 phys, u32 stride, s32 sid, u32 *base, u32 *count)
 {
@@ -782,21 +793,25 @@ static int heap_array_from(u32 phys, u32 stride, s32 sid, u32 *base, u32 *count)
     if (lo < nat_ser_nobj && PHYS(nat_ser_obj[lo].n64) < end) end = PHYS(nat_ser_obj[lo].n64);
     if (array_bound_after(phys, sid) < end) end = array_bound_after(phys, sid);
     if (end <= phys || (end - phys) / stride < 1u) return 0;
+    const char *why = lo < nat_ser_nobj && PHYS(nat_ser_obj[lo].n64) == end ? "next-object" : end == PHYS(a->n64) + a->size ? "arena-end" : "bound-place";
     *base = phys;
     *count = (end - phys) / stride < HEAP_ARRAY_MAX ? (end - phys) / stride : HEAP_ARRAY_MAX;
-    if (*count * stride > 0x40000u) *count = 0x40000u / stride;   /* at most 256 KB of records */
+    if (*count == HEAP_ARRAY_MAX) why = "cap-4096";
+    if (*count * stride > 0x40000u) { *count = 0x40000u / stride; why = "cap-256K"; }   /* at most 256 KB of records */
     if (sid >= 0 && nat_structs[sid].heap_size >= 2u * stride && *count > nat_structs[sid].heap_size / stride)
-        *count = nat_structs[sid].heap_size / stride;   /* no more than the block of the type holds (the model's allocation size: the voice table's 16 slots,
+        *count = nat_structs[sid].heap_size / stride, why = "heap_size";   /* no more than the block of the type holds (the model's allocation size: the voice table's 16 slots,
                                                           * not the request nodes after it). The size is the block's, rounded up by the heap: the 5 listener
                                                           * records of 60 bytes are a block of 320 (snd_listener_voice_pools_init), the 6 event nodes one of 384
                                                           * (boot_gfx); without the bound the listeners' array ran on over the blocks after it (a ghost's
                                                           * sample bytes, race_sim_step) */
+    if (*count >= 2u) extent_log("guess", sid, phys, *base, *count, why);
     return *count >= 2u;
 }
 /* the record array a typed pointer into a heap block names: the block's records (its header in the case), else the run heap_array_from guesses; none in a free block */
 static int array_of_block(u32 phys, u32 stride, s32 sid, u32 *base, u32 *count)
 {
     int r = array_block_at(phys, stride, base, count);
+    if (r > 0) extent_log("header", sid, phys, *base, *count, NULL);
     return r > 0 || (r == 0 && heap_array_from(phys, stride, sid, base, count));
 }
 
@@ -814,6 +829,7 @@ void *nat_obj_records_at(s32 sid, u32 n64, u32 count, u32 stride)
     if (sid < 0 || !nat_ser_snap || count < 2u || stride == 0 || n64 < 0x80000000u || (n64 & 3u) || phys + count * stride > RDRAM_MAX || obj_find(phys) != NULL ||
         obj_find(phys + count * stride - 1u) != NULL)
         return nat_obj_at(sid, n64);
+    extent_log("caller", sid, phys, phys, count, NULL);
     h = obj_create_n(sid, 0x80000000u | phys, count, stride, &fresh);
     a = obj_find(phys);
     ar = arena_of_n64(phys);
@@ -898,6 +914,7 @@ void *nat_ser_import_ptr_typed(u32 v, s32 target)
              * run was too long (the sound nodes' block runs into the voice entities' block). The array ends before the record that holds the place; the
              * place is then a record of the target type (its own array or view), as below. */
             u32 keep = (phys - PHYS(o->n64)) / o->stride;
+            extent_log("trim", o->sid, phys, PHYS(o->n64), keep, nat_structs[target].name);
             ((NatObj *)o)->count = keep;
             ((NatObj *)o)->size = keep * o->stride;
             nat_heap_record_trim(o->host, keep);
