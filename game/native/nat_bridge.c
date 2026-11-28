@@ -422,6 +422,8 @@ static void out_block_bytes(uint32_t phys, uint8_t *dst, uint32_t n)
                 memcpy(&v, out_blocks[i].host + out_blocks[i].rec_off + (off & ~15u), sizeof v);
                 w = vertex_word(v.ob, v.flag, v.tc, v.color, off);
             } else {
+                if ((off & ~7u) + 8 > hi - lo)   /* the block holds whole commands: the bytes past the last one keep the heap's bytes */
+                    continue;
                 memcpy(&w, out_blocks[i].host + out_blocks[i].rec_off + off, 4);
             }
             d[0] = (uint8_t)(w >> 24);
