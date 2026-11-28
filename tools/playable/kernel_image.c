@@ -29,6 +29,8 @@
  *   writes the original's word, the image's address + the offset.
  *   The resources a slot holds (nat_res_typed_image): the page source writes a resource's byte runs; its typed records (OBHD, TXHD, PLHD, the chunk table,
  *   the paths) have no byte run, so the image writes the resource as its loader serializes it.
+ *   The Controller Pak library's state (boot_pfs.c statics): __osPfsPifRam 0x80037F60, __osMotorPifBuf 0x80037B30 (4 x 64), __osPfsLastChannel 0x8003C4C0,
+ *   the inode cache 0x80037CB0 (128 u16) with its channel 0x8003C4D0 and bank byte 0x8003C4D4.
  *   A pointer member of a root or a heap record that names a platform object (kernel_image_ptr_fix): the page source writes 0, the image the object's
  *   reference address below.
  * The reference address of each native object is the table below (the object the original creates at that address, in the same order).
@@ -47,6 +49,13 @@
 #include "native/nat_res_typed.h"
 
 extern OSMesgQueue hw_dma_queue;
+struct PfsInode;
+uint8_t *boot_pfs_pif_block(void);
+uint8_t *boot_pfs_motor_block(int32_t channel);
+int32_t *boot_pfs_last_channel(void);
+struct PfsInode *boot_pfs_icache_inode(void);
+int32_t *boot_pfs_icache_channel(void);
+uint8_t *boot_pfs_icache_bank(void);
 
 #define K_THREAD_TAIL 0x8002C3D0u          /* __osThreadTail: an empty thread list */
 #define K_ACTIVEQUEUE 0x8002C3DCu
@@ -70,6 +79,12 @@ extern OSMesgQueue hw_dma_queue;
 #define K_DECOMP_LOCK_MADE 0x8002B030u     /* bsp_lock_init's flag (u8) */
 #define K_RDP_SIZE 0x80084A50u             /* the RDP output size of the graphics tasks */
 #define K_GVO_MODE_WORD 0x8002B014u        /* gViewportOffsetXExtra[3].word1 (0x8002AFF8 + 3 * 8 + 4): the mode in force */
+#define K_PFS_PIF 0x80037F60u              /* __osPfsPifRam (64 bytes) */
+#define K_PFS_MOTOR 0x80037B30u            /* __osMotorPifBuf (4 x 64 bytes) */
+#define K_PFS_LAST_CHANNEL 0x8003C4C0u     /* __osPfsLastChannel */
+#define K_PFS_ICACHE 0x80037CB0u           /* the inode cache (256 bytes), its channel 0x8003C4D0 and bank byte 0x8003C4D4 */
+#define K_PFS_ICACHE_CHANNEL 0x8003C4D0u
+#define K_PFS_ICACHE_BANK 0x8003C4D4u
 #define K_STACK_MARK 0x80800000u           /* a pointer to a host stack local: the reference's is a shadow-stack address (gram_mask.h stackptr) */
 
 typedef struct { const void *obj; u32 n64; u32 buf; } KObj;
@@ -303,6 +318,16 @@ static void kernel_image_write(u8 *img)
         kw32(img, K_BASE_TIMER + 0x1C, t->msg);
     }
     kw8(img, K_AI_NEEDS_ALIGN, (u8)nat_ai_needs_align());
+    {   /* the Controller Pak library's state (boot_pfs.c, statics natively): __osPfsPifRam, __osMotorPifBuf x 4, __osPfsLastChannel, the one-bank inode
+         * cache (its 128 big-endian u16 pages, channel, bank byte), at the addresses of the reference (the diffcheck serializer's dc_pfs_ranges) */
+        const u16 *page = (const u16 *)(const void *)boot_pfs_icache_inode();
+        memcpy(img + (K_PFS_PIF & 0x7FFFFFu), boot_pfs_pif_block(), 64);
+        for (int c = 0; c < 4; c++) memcpy(img + ((K_PFS_MOTOR + 64u * (u32)c) & 0x7FFFFFu), boot_pfs_motor_block(c), 64);
+        kw32(img, K_PFS_LAST_CHANNEL, (u32)*boot_pfs_last_channel());
+        for (u32 i = 0; i < 128; i++) kw16(img, K_PFS_ICACHE + 2u * i, page[i]);
+        kw32(img, K_PFS_ICACHE_CHANNEL, (u32)*boot_pfs_icache_channel());
+        kw8(img, K_PFS_ICACHE_BANK, *boot_pfs_icache_bank());
+    }
     if (unknown_threads > k_unknown_threads) k_unknown_threads = unknown_threads;   /* the most of one image */
     if (unknown_queues > k_unknown_queues) k_unknown_queues = unknown_queues;
 }
@@ -482,6 +507,20 @@ static void kernel_image_compose(u8 *img)
             nat_export_foreign(img);
         }
         for (u32 pa = 0; pa < GC_RDRAM_SIZE; pa += 4096) nat_bridge_frame_bytes(pa, img + pa, 4096);
+    }
+    if (getenv("KERNEL_IMAGE_DEBUG_ADDR")) {    /* what holds an address: the foreign runs and heap records over it */
+        u32 a = (u32)strtoul(getenv("KERNEL_IMAGE_DEBUG_ADDR"), NULL, 16) & 0x1FFFFFFFu;
+        const NatHeapRecord *r;
+        for (u32 k = 0; k < nat_foreign_nruns; k++) {
+            const NatForeign *f = &nat_foreign_runs[k];
+            if ((f->n64 & 0x1FFFFFFFu) <= a && a < (f->n64 & 0x1FFFFFFFu) + f->size)
+                fprintf(stderr, "kernel_image: 0x%08X: foreign run 0x%08X size 0x%X host_size 0x%X elem %u/%u local %d map %d what %s\n", a, f->n64, f->size, f->host_size, f->elem_n64, f->elem_host, f->local, f->map, f->what ? f->what : "?");
+        }
+        for (unsigned i = 0; (r = nat_heap_record_nth(i)) != NULL; i++) {
+            u32 lo = (r->heap->origin + r->pos) & 0x1FFFFFFFu, n = r->count > 1 ? r->count * r->stride : (r->bytes ? r->bytes : nat_structs[r->sid].n64_size);
+            if (lo <= a && a < lo + n) fprintf(stderr, "kernel_image: 0x%08X: heap record %s at 0x%08X count %u stride %u bytes %u active %d\n", a, nat_structs[r->sid].name, lo, r->count, r->stride, r->bytes, r->active);
+        }
+        fprintf(stderr, "kernel_image: 0x%08X: page %02x%02x%02x%02x\n", a, img[a], img[a + 1], img[a + 2], img[a + 3]);
     }
     nat_res_typed_image(img, GC_RDRAM_SIZE);    /* the resources' typed records (the page source writes their byte runs only) */
     kernel_image_rom_fill(img);
