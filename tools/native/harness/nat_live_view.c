@@ -253,6 +253,7 @@ void nat_attach(u8 *rdram, u8 *scratch)
         u32 lo = PHYS(nat_roots[i].n64_base), hi = PHYS(nat_roots_end(i));
         if (hi > lo) own_mark(lo, hi - lo);
     }
+    nat_ser_arenas_own_mark();
 }
 void nat_exclude_roots(u32 n64, u32 len)
 {

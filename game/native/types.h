@@ -5708,15 +5708,15 @@ struct default_view_target_t {
     f32 z;
 };
 
-/* pi_io_message_t: 32 bytes native, 24 bytes N64 */
+/* pi_io_message_t: 40 bytes native, 24 bytes N64 */
 struct pi_io_message_t {
     u16 type;
     u8 pri;
-    u32 mq;
+    OSMesgQueue *ret_queue;   /* the queue the completion message goes to (OSIoMesg hdr.retQueue) */
     void *dram_addr;
     u32 dev_addr;
     u32 size;
-    u8 _pad_0x14[0x4];
+    u32 pi_handle;
 };
 
 /* HeapPoisonBlock: 4 bytes native, 12000 bytes N64, heap allocation of 12000 bytes */
@@ -6719,8 +6719,10 @@ struct RankWeights {
     u16 flag_count;
     u16 flag_all_samples_count;
     u16 updates;
+    u8 align_after_updates[2];   /* the halfword the alignment of distance leaves: records_tables_clear zeroes it with the record */
     u32 distance;
     u16 flags;
+    u8 align_after_flags[2];   /* the halfword after flags (+92) that ends the 96-byte record: cleared with it */
 };
 
 /* CheckpointCellsTail: 18 bytes native, 80 bytes N64 */
