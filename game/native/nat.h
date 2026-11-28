@@ -61,12 +61,24 @@ typedef struct NatRoot {
 } NatRoot;
 
 typedef struct NatHeapType { u32 size; s32 sid; } NatHeapType;
+/* The extent of a record array the game allocates (heap_types.spec `arraycount`): the records of struct sid start at the pointer `base` and number the
+ * value of the count member `count` (count_width bytes; NULL: the number `fixed` the allocating code uses) times `mul`. A row of a global array (`elems`
+ * elements, `stride` host bytes apart) holds for every element. The importer of a recorded image (tools/native/harness/native_ser.c) takes an array's
+ * length from it; the names are the members as the spec gives them. */
+typedef struct NatArrayCount {
+    s32 sid;
+    const void *base;
+    const void *count;
+    u32 count_width, mul, fixed, elems, stride;
+    const char *base_name, *count_name;
+} NatArrayCount;
 
 extern const NatMember nat_members[];
 extern const NatStruct nat_structs[];
 extern const NatRoot nat_roots[];
 extern const NatHeapType nat_heap_types[];
-extern const unsigned nat_nmembers, nat_nstructs, nat_nroots, nat_nheap_types;
+extern const NatArrayCount nat_array_counts[];
+extern const unsigned nat_nmembers, nat_nstructs, nat_nroots, nat_nheap_types, nat_narray_counts;
 
 /* ---- function pointers
  * A member of a function-pointer type (NAT_FN, tools/native/heap_types.spec `fn`) holds a native function; its N64 word is the ROM code address of that

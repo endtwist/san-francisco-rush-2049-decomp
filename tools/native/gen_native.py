@@ -1029,6 +1029,7 @@ CB_GROUP = {}       # callback address -> its group
 CB_ADAPTER = {}     # callback address -> 'hand' (adapter written by a cbtext) or None
 FNALTS = []         # `fnalt` lines of the spec: (record, N64 offset, alternative name, fn type)
 LATE_PTRF = []      # `ptrfield` lines whose record type is made by the placeholder pass (a struct of access-trace members): applied there
+ARRAY_COUNTS = []   # `arraycount TYPE BASE COUNT` lines of the spec: the extent of a record array the game allocates (emit_layout_c: nat_array_counts)
 CNT_OVERRIDE = {}   # `count BLOCK N` lines of the spec: the real element count of an array block whose trace-based count is too small
 
 
@@ -1131,6 +1132,10 @@ def load_spec(names):
                 FIXED_ROOTS.add(f[1])
                 f = f[:-1]
             sroots.append((f[0], f[1], int(f[2], 0), f[3], int(f[4], 0), int(f[5], 0) if len(f) > 5 else 0, at, cc))
+            continue
+        if f[0] == 'arraycount':
+            # arraycount TYPE BASE COUNT[*MUL]: the records of TYPE start at the pointer BASE and number COUNT (a member the game keeps, or a number)
+            ARRAY_COUNTS.append((f[1], f[2], f[3], cc))
             continue
         if f[0] == 'count':
             CNT_OVERRIDE[f[1]] = int(f[2], 0)
@@ -2497,6 +2502,37 @@ def root_decl(r, ext):
     return '%s%s%s%s;%s' % (pre, t, r.cname, '[%d]' % r.count if r.array else '', cc)
 
 
+def emit_array_counts(M, A):
+    """nat_array_counts: the `arraycount` lines of the spec. BASE and COUNT are C lvalues of the layout's globals (`ROOT[]...` for every element of a
+    global array: one row per element); COUNT may instead be a number (a count the allocating code fixes) and may end in `*MUL`."""
+    sids = {st.name: st.sid for st in M.structs}
+    A('const NatArrayCount nat_array_counts[] = {')
+    n = 0
+    for (ty, base, count, cc) in ARRAY_COUNTS:
+        if ty not in sids:
+            raise SystemExit('heap_types.spec: arraycount %s: no such record type' % ty)
+        mul = 1
+        if '*' in count:
+            count, m = count.split('*')
+            mul = int(m, 0)
+        if '[]' in base:
+            root = base.split('[]')[0]
+            elems, stride = 'sizeof %s / sizeof %s[0]' % (root, root), 'sizeof %s[0]' % root
+            base, count = base.replace('[]', '[0]'), count.replace('[]', '[0]')
+        else:
+            elems, stride = '1', '0'
+        if re.match(r'^(0x[0-9a-fA-F]+|[0-9]+)$', count):
+            cw, fixed, cnt = 'NULL, 0', int(count, 0), count
+        else:
+            cw, fixed, cnt = '&%s, sizeof %s' % (count, count), 0, count
+        A('    { NAT_SID_%s, &%s, %s, %d, %d, %s, %s, "%s", "%s" },%s' % (ty, base, cw, mul, fixed, elems, stride, base.replace('[0]', '[]'),
+                                                                     cnt.replace('[0]', '[]') + ('*%d' % mul if mul != 1 else ''), cc or ''))
+        n += 1
+    A('    { 0, NULL, NULL, 0, 0, 0, 0, 0, NULL, NULL }')
+    A('};')
+    A('const unsigned nat_narray_counts = %d;' % n)
+
+
 def emit_layout_c(M):
     L = []
     A = L.append
@@ -2599,6 +2635,7 @@ def emit_layout_c(M):
     A('    { 0, 0 }')
     A('};')
     A('const unsigned nat_nheap_types = %d;' % k)
+    emit_array_counts(M, A)
     for i, (fn, lo, hi, cc) in enumerate(PRES['bssclear']):
         A('')
         if i == 0:
