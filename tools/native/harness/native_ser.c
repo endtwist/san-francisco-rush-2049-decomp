@@ -109,12 +109,21 @@ static void ser_arena_add(u32 n64, u32 size, u8 *bytes, void *owner)
     if (g_narenas == g_arenascap) { g_arenascap = g_arenascap ? g_arenascap * 2 : 8; g_arenas = realloc(g_arenas, g_arenascap * sizeof *g_arenas); }
     g_arenas[g_narenas].n64 = n64; g_arenas[g_narenas].size = size; g_arenas[g_narenas].bytes = bytes; g_arenas[g_narenas].owner = owner; g_arenas[g_narenas].imported = 0;
     g_narenas++;
-    if (nat_ser_live) nat_ser_live->own_mark(PHYS(n64), size);    /* the live view reads and writes the arena's bytes, which the export writes */
+    if (nat_ser_live && PHYS(n64) < RDRAM_MAX) nat_ser_live->own_mark(PHYS(n64), size < RDRAM_MAX - PHYS(n64) ? size : RDRAM_MAX - PHYS(n64));   /* the live view reads and writes its bytes through the arena */
 }
-/* the live view (nat_attach) marks the bytes of every arena made before it as held: an address access of a heap byte goes to the arena, not the residue */
+/* the heap arenas' ranges below RDRAM_MAX (the live view: their words are held, the export writes the arena over the residue) */
+void nat_ser_each_arena(void (*fn)(u32 phys, u32 len))
+{
+    for (u32 i = 0; i < g_narenas; i++) {
+        u32 lo = PHYS(g_arenas[i].n64), n = g_arenas[i].size;
+        if (lo >= RDRAM_MAX) continue;
+        fn(lo, n < RDRAM_MAX - lo ? n : RDRAM_MAX - lo);
+    }
+}
+/* the live view (nat_attach) marks the bytes of every arena made before it as held (w6-heap; nat_attach now marks them through nat_ser_each_arena) */
 void nat_ser_arenas_own_mark(void)
 {
-    if (nat_ser_live) for (u32 i = 0; i < g_narenas; i++) nat_ser_live->own_mark(PHYS(g_arenas[i].n64), g_arenas[i].size);
+    if (nat_ser_live) nat_ser_each_arena(nat_ser_live->own_mark);
 }
 static void ser_arena_remove(const u8 *bytes)
 {
