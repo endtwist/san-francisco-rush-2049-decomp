@@ -16,6 +16,7 @@
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
 #include "native/nat_heap.h"
+#include "native/nat_heap_alloc.h"
 #include "native/nat_table.h"
 
 void camera_list_clear(void);
@@ -86,7 +87,8 @@ void pp_level_object_pools_init(s32 arg0)
     }
     if (game_mode == 6) {
         if (level_objects_no_hud == 0) {
-            obj_pool_nodes = (ObjNode *)nat_heap_alloc_table(NULL, NAT_SID_ObjNode, 120);   /* heap_alloc(120): the node records that fill it */
+            obj_pool_nodes = (ObjNode *)nat_heap_records_reuse(heap_alloc_payload(NULL, 120), NAT_SID_ObjNode, 15, 8);   /* heap_alloc(120): the node records that fill
+                                                                                                                    * it, holding what the block holds (no clear) */
         }
         venue_pool_count[5] = 16;
         pick_tab.count = 0;   /* the battle overlay's counter clear: the pickup count */

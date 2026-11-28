@@ -23,7 +23,7 @@
 # Edits of the final model (after names and the prune pass; the lanes' changes to the generated files are recorded this way):
 #   structattr NAME | ...   attributes and @-lines of a generated struct        memberattr STRUCT MEMBER | ...   fn= ptr= kind= name= count= and the above
 #   addmember STRUCT NAME OFF KIND [TARGET] | ...    delmember STRUCT NAME       keepstruct BLOCK [N64SIZE]   a one-member placeholder block stays a struct
-#   addroot NAME ADDR KIND|STRUCT COUNT [STRIDE] | ...    rootattr NAME | drop | count= base= struct= stride= kind= ptr= fn= src= w= tsv_target= late=N macro=PTR_ROOT|TEXT_ROOT
+#   addroot NAME ADDR KIND|STRUCT COUNT [STRIDE] | ...    rootattr NAME | drop (drop=type: its record type too) | count= base= struct= stride= kind= ptr= fn= src= w= tsv_target= late=N macro=PTR_ROOT|TEXT_ROOT
 #   rawdrop LO HI / rawadd LO HI   bytes that leave / join the untyped runs     rawgap ADDR N   N unused nat_raw_store bytes before the run at ADDR
 # Presentation (types.h, native_layout.c, nat_callbacks.c, native_model.md): hinclude, cinclude, htypedef, cdoc / cdoc+ / cdoc=, place, rgroup, text,
 # bssclear, ctail, mdtext, cbgroup / cbtext / cbhtext, `| adapter=hand` on a callback line: see load_presentation and parse_fn_decls in gen_native.py.
@@ -704,7 +704,9 @@ struct RankWeights 96
   flag_count 80 u16
   flag_all_samples_count 82 u16
   updates  84 u16
+  align_after_updates 86 bytes[2] ;;   /* the halfword the alignment of distance leaves: records_tables_clear zeroes it with the record */
   distance 88 u32
+  align_after_flags 94 bytes[2] ;;   /* the halfword after flags (+92) that ends the 96-byte record: cleared with it */
 root rank_weights 0x80150F88 RankWeights 12
 #   the part of a checkpoint section (80 bytes, checkpoints[]) that gate_table_load clears and the state map holds as separate
 #   half-words of one flat block: s16 cells at +56 .. +73 (the cells before it, +34 .. +55, are members of Checkpoint)
@@ -4051,7 +4053,7 @@ struct TrackVenueDl 16
   dl 8 ptr GfxCmd
   verts 12 ptr VtxRec
 global track_vertex_block 0x803BAC00 ptr
-ptrglobal track_vertex_block VtxRec
+ptrglobal track_vertex_block u8
 global track_dl_block 0x803BABE0 ptr
 ptrglobal track_dl_block u8
 global track_vertex_src 0x803BABE8 ptr 6
@@ -4890,6 +4892,9 @@ struct PiList 16
   next     4 u16
   requests 8 ptr PiRequest
 global pi_list 0x80153F10 PiList
+#   the request record of the DMA list (pi_io_message, libultra OSIoMesg): its last word is the cartridge handle (piHandle), which osPiStartDma clears
+extend unk_80161438
+  pi_handle 20 u32
 #   hw_dma_init: bytes of the request work area, the sample cache lines per voice by mode, and the three scale constants it multiplies the slot counts by
 #   (and the two hw_voices_alloc scales the sfd block counts)
 global dma_work_size 0x800382AC u32
@@ -5116,6 +5121,7 @@ memberattr hw_t delay_buffer | ptr=u8
 memberattr level_t placement_keys | ptr=u32
 memberattr paint_colors_t _pad_0x2 | name=b | kind=u8 | src= | w=2
 memberattr pi_io_message_t dram_addr | ptr=
+memberattr pi_io_message_t mq | name=ret_queue | kind=ptr | ptr=c:OSMesgQueue ;;   /* the queue the completion message goes to (OSIoMesg hdr.retQueue) */
 memberattr sample_dir_table_t records | ptr=u8
 memberattr scene_misc_state_t frame_buffer_0 | ptr=u16
 memberattr taskrec_t framebuffer | ptr=u16
@@ -5178,6 +5184,11 @@ memberattr battle_state_t fog | count=27
 rootattr state_fog_red | drop
 rootattr state_fog_green | drop
 rootattr state_fog_blue | drop
+#   __osContPifRam 0x80037AA0..0x80037ADF: the 64-byte PIF block, eight 8-byte channel frames (__OSContRequesFormat / __OSContReadFormat; the PIF status
+#   byte is the block's last). The sessions' accesses at 0x80037AB0.. are frame 2's bytes, not a queue: libultra's __osPiAccessQueue is 0x80037C78 (slots
+#   0x80037C70), made by __osPiCreateAccessQueue 0x8000DBC0, a platform object of nat_hw.c (s_pi_access_queue)
+rootattr pifram | count=8
+rootattr pi_access_queue_record | drop=type
 #   roots the lanes added, retyped, resized or removed in the generated files (applied to the final model; the untyped runs give up their bytes)
 rootattr pending_fb | ptr=u16
 rootattr timerlist | drop

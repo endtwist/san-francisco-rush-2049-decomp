@@ -1489,8 +1489,10 @@ def perturb(a, t, tree):
             env['LLVM_PROFILE_FILE'] = os.path.join(b.dir, 'ref_cov_%d.profraw' % os.getpid())
             if os.path.exists(cov):
                 os.unlink(cov)
-        romc = rom_constants(a.build or os.environ.get('DC_BUILD') or os.path.join(TMP, 'native-diffcheck-build'))
-        cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(min(a.t, 5)), '--perturb', str(a.perturb), '--perturb-out', out] + (['--fill', romc] if romc else []) + HDR.get(t.addr, []) + files
+        bdir = a.build or os.environ.get('DC_BUILD') or os.path.join(TMP, 'native-diffcheck-build')
+        romc = rom_constants(bdir)
+        ovlc = [x for p in overlay_constants(bdir) for x in ('--fill-overlay', p)]
+        cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(min(a.t, 5)), '--perturb', str(a.perturb), '--perturb-out', out] + (['--fill', romc] if romc else []) + ovlc + HDR.get(t.addr, []) + files
         r = subprocess.run(cmd, capture_output=True, text=True, env=env)
         if os.environ.get('DC_PERTURB_DEBUG'):
             print((r.stdout + r.stderr)[-3000:])
@@ -1509,7 +1511,9 @@ def perturb(a, t, tree):
     if not m:
         print('PERT  %-34s 0x%08X  no variants (%s)' % (t.name, t.addr, (r.stdout + r.stderr).strip()[-300:]))
         return
-    print('PERT  %-34s 0x%08X  %s valid variants of %s tried, from %s recorded cases (reference: %s)' % (t.name, t.addr, m.group(2), m.group(1), m.group(3), rt), flush=True)
+    fpe = re.search(r'fpe_invalid=(\d+)', r.stdout)
+    print('PERT  %-34s 0x%08X  %s valid variants of %s tried, from %s recorded cases, %s dropped for an R4300 FP trap (reference: %s)' % (
+        t.name, t.addr, m.group(2), m.group(1), m.group(3), fpe.group(1) if fpe else '?', rt), flush=True)
 
 
 _ROMC = {}
@@ -1563,6 +1567,52 @@ def rom_constants(build):
     return path
 
 
+HEAP_POISON = 0x80095EC0      # heap_poison (game/memory/heap_poison.c): fills the free heap bytes, the place an overlay is loaded into later
+
+
+def overlay_constants(build):
+    """the constants of the code overlays, for the reference of --perturb (harness/dc_main.c --fill-overlay, a file per overlay): every word of an
+    overlay's .data / .rodata ($RUSH_RESOURCES/data/code/ovl_*/data_*.bin, named by its load address) that no function writes in the 22 recorded
+    sessions (tools/refactor/data/access_trace.tsv.gz). heap_poison's writes do not count: it fills the free heap before the overlay's load, a
+    DMA the trace does not hold, lands over the bytes. The overlays share their load address, so the harness gives a case the words of the overlay
+    the case shows loaded. A list of paths, written once per build directory ([] when the segments or the trace are missing)."""
+    key = (build, 'ovl')
+    if key in _ROMC:
+        return _ROMC[key]
+    import gzip
+    res = os.environ.get('RUSH_RESOURCES') or os.path.join(ROOT, 'Rush2049-Mac', 'Resources')
+    trace = os.path.join(ROOT, 'tools', 'refactor', 'data', 'access_trace.tsv.gz')
+    segs = []
+    for f in sorted(glob.glob(os.path.join(res, 'data', 'code', 'ovl_*', 'data_*.bin'))):
+        m = re.search(r'_([0-9A-Fa-f]{8})\.bin$', f)
+        if m:
+            segs.append((os.path.basename(os.path.dirname(f)), int(m.group(1), 16), open(f, 'rb').read()))
+    if not segs or not os.path.exists(trace):
+        _ROMC[key] = []
+        return []
+    written = set()
+    with gzip.open(trace, 'rt') as g:
+        next(g)
+        for l in g:
+            p = l.split('\t')
+            if len(p) > 4 and p[4] == 'W' and int(p[0], 16) != HEAP_POISON:
+                a, w = int(p[1], 16), int(p[2])
+                for x in range(a & ~3, a + w, 4):
+                    written.add(x)
+    paths = []
+    os.makedirs(build, exist_ok=True)
+    for name, base, data in segs:
+        out = ['%08X %08X' % (base + o, int.from_bytes(data[o:o + 4], 'big')) for o in range(0, len(data) & ~3, 4)
+               if not (base + o) & 3 and base + o not in written]
+        path = os.path.join(build, 'overlay_constants_%s.txt' % name)
+        with open(path + '.tmp', 'w') as f:
+            f.write('\n'.join(out) + '\n')
+        os.replace(path + '.tmp', path)
+        paths.append(path)
+    _ROMC[key] = paths
+    return paths
+
+
 def add_real_callee(ridx, addr, rtgt, calls, logans, have):
     """the reference port of callee `addr` joins the reference build (calls), or the address joins the callees the seed's log answers (logans) when the
     reference tree has no port of it"""
@@ -1587,9 +1637,29 @@ UNWRAPPED = {}      # target ROM address -> recorded callee addresses the harnes
 _OWN = {}
 
 
+def reference_bugs():
+    """tools/native/reference_bugs.tsv: {function address: [(ref_lo, ref_hi, rom_lo, pointer_words)]}, the records the reference puts elsewhere than the ROM"""
+    out = {}
+    path = os.path.join(HERE, 'reference_bugs.tsv')
+    if not os.path.exists(path):
+        return out
+    for n, line in enumerate(open(path), 1):
+        if line.startswith('#') or not line.strip():
+            continue
+        cols = line.rstrip('\n').split('\t')
+        if cols[0] == 'function':
+            continue
+        if len(cols) != 7 or not all(c.strip() for c in cols):
+            die('%s:%d: a reference bug row needs function, address, ref_lo, ref_hi, rom_lo, pointer_words, evidence' % (path, n))
+        out.setdefault(int(cols[1], 16), []).append((int(cols[2], 16), int(cols[3], 16), int(cols[4], 16), [int(x, 16) for x in cols[5].split(',')]))
+    return out
+
+
 def hflags(addr):
-    """the harness flags of a target: its header lines (hdr_flags) and its unwrapped callees"""
-    return HDR.get(addr, []) + (['--direct', ','.join('%08x' % x for x in UNWRAPPED[addr])] if UNWRAPPED.get(addr) else [])
+    """the harness flags of a target: its header lines (hdr_flags), its unwrapped callees and its reference bugs (--relocate)"""
+    rel = reference_bugs().get(addr, [])
+    relf = ['--relocate', ','.join('%08x:%08x:%08x' % (lo, hi, rom) for lo, hi, rom, _ in rel), '--relocate-ptrs', ','.join(sorted(set('%08x' % w for r in rel for w in r[3])))] if rel else []
+    return HDR.get(addr, []) + (['--direct', ','.join('%08x' % x for x in UNWRAPPED[addr])] if UNWRAPPED.get(addr) else []) + relf
 
 
 def own_srcs(tree, addr):
@@ -1632,7 +1702,29 @@ def header_directives(path):
             pass
     ap = os.path.abspath(path).replace(os.sep, '/')
     k = ap.rfind('/game/')
-    return '\n'.join(' * ' + d for d in _SIDECAR.get('game/' + ap[k + 6:] if k >= 0 else path, []))
+    return '\n'.join(' * ' + d for d in sidecar_rows('game/' + ap[k + 6:] if k >= 0 else path))
+
+
+# the directives a `dc-setup-of: game/FILE.c` row takes from that file: the state its callee needs before the call (dc-pre, the headers of those
+# statements, the heap objects it reads). The callee runs for real under the function under test, so what its own diffcheck sets up is set up here
+# too; its call-log directives (dc-direct, dc-answer, ...) name calls of its own log, which the caller's cases do not hold, and are not taken.
+WITH_KINDS = ('dc-pre:', 'dc-include:', 'dc-objects:')
+
+
+def sidecar_rows(key, seen=None):
+    """the dc_headers.tsv rows of one file, with the rows `dc-setup-of: game/OTHER.c` takes from the files it names (recursively)"""
+    seen = set() if seen is None else seen
+    if key in seen:
+        return []
+    seen.add(key)
+    rows = []
+    for d in _SIDECAR.get(key, []):
+        m = re.match(r'dc-setup-of:\s*(game/\S+\.c)', d)
+        if m:
+            rows += [r for r in sidecar_rows(m.group(1), seen) if r.startswith(WITH_KINDS) and r not in rows]
+        elif d not in rows:
+            rows.append(d)
+    return rows
 
 
 _NAMEIDX = None

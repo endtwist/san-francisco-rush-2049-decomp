@@ -84,6 +84,15 @@ static inline NlTexture *dc_texture_array_make(u32 n64, s32 count, const char *w
  * the record stride of the directory of (`zero` entries; a bank of zero count is left alone when `zero` is 0, and is as long as the 1024 records an id can index, as far as the next bank, when `zero` is negative). Entries the call did not read are zero. `what` is
  * the label of the host array in the address map ("map": the bank only maps pointers, the entries' bytes stay the image's words, which a function that reads them
  * from the image sees). */
+/* 1 when the import's object at a bank's first record is an array of at least `count` records: a font refresh lists first + i for the font's pages (text.page_tex),
+ * so a single record the import made (the bank's count word was not in the image's bounds) would leave page 1 past the object */
+static inline int dc_texture_object_holds(const NlTexture *first, s32 count)
+{
+    u32 n64;
+
+    return count <= 1 || nat_record_n64(first + (count - 1), &n64);
+}
+
 static inline void dc_texture_banks_prepare_n(s32 unread, s32 zero, const char *what)
 {
     unsigned slot;
@@ -122,7 +131,7 @@ static inline void dc_texture_banks_prepare_n(s32 unread, s32 zero, const char *
         } else if (count < 4 && count < unread) {
             count = unread;
         }
-        if (texture_tabs[slot].first != NULL && nat_obj_n64(texture_tabs[slot].first) == 0)
+        if (texture_tabs[slot].first != NULL && (nat_obj_n64(texture_tabs[slot].first) == 0 || !dc_texture_object_holds(texture_tabs[slot].first, count)))
             texture_tabs[slot].first = dc_texture_array_make(nat_map_n64(texture_tabs[slot].first), count, what);
         if (dc_case_exit_word(nat_map_n64(&texture_tabs[slot].first), &exit_first) && exit_first != 0 && exit_first != 0xFFFFFFFFu)
             (void)dc_texture_array_make(exit_first, count, what);
@@ -296,8 +305,10 @@ static inline void dc_blit_descs_view(BlitDescriptor *desc, unsigned count)
             desc[i].texname = (u8 *)nat_bytes_view(nat_map_n64(desc[i].texname), 48);
 }
 
-/* the glyph page textures of the text state are directory entries of the font's bank too: text.page_tex is typed (NlTexture), so a word into a heap the case
- * builds is the bank's record there; a token or raw run pointer (no heap holds the entry) becomes the host entry decoded from the words of the case */
+/* the glyph page textures of the text state are directory entries of the font's bank too: a token or raw run pointer (no heap holds the entry) becomes the host
+ * entry decoded from the words of the case; a word into a heap the case builds also becomes the entry decoded from the case's words (as the sprite slot
+ * textures): the import's record there need not lie on the directory's 0x24-byte grid (a page past the bank's first: the 3D main menu's second glyph page
+ * read the name bytes of its neighbour as its width, height and image) */
 static inline void dc_text_pages_view(void)
 {
     unsigned i;
@@ -307,6 +318,8 @@ static inline void dc_text_pages_view(void)
             continue;
         if (nat_is_token(text.page_tex[i]) || dc_in_raw(text.page_tex[i]))
             text.page_tex[i] = dc_texture_entry(nat_map_n64(text.page_tex[i]));
+        else
+            text.page_tex[i] = dc_texture_entry_decode(nat_map_n64(text.page_tex[i]));
     }
 }
 

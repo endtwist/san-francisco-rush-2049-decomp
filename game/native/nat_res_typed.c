@@ -11,6 +11,7 @@
 #include "native/nat_pak_image.h"
 #include "native/nat_ghost.h"
 #include "native/nat_gbi.h"
+#include "native/nat_kernel_view.h"
 
 #define TYPED_SLOTS 64      /* the resource slot table */
 #define TYPED_HOSTS 8
@@ -34,7 +35,7 @@ static int hook_added;
 
 /* The loader objects of a dropped slot are not freed at once: scene node records, scene arrays and the callers' typed pointers made from them (the textures a node points at) may still
  * hold host pointers into them until the game has replaced those nodes. The oldest of the last QUARANTINE dropped resources is freed when a new one is dropped. */
-#define QUARANTINE 16
+#define QUARANTINE 128
 static NlRes *quarantine[QUARANTINE];
 static int quarantine_head;
 
@@ -320,10 +321,12 @@ u8 *ghost_stream(GhostHeader *block)
  * The words of a display list and of an RSP task are addresses of the original's memory (the microcode and the renderer resolve them), so the word of a place
  * is the original's address of that place: a heap place (an arena byte or a record over a payload: heap_payload_origin), a place of the layout table (a root
  * element or member: nat_root_origin), an object of a loaded resource (the loader's own map: nl_res_n64), the output blocks of the frame (the two frame blocks
- * and the two vertex buffers, at their places in the boot segment's .bss), a run a lane still registers (nat_foreign_origin), or a token (the word itself). */
+ * and the two vertex buffers, at their places in the boot segment's .bss), the RDP output size record a graphics task names (its place in the .bss), a run a
+ * lane still registers (nat_foreign_origin), or a token (the word itself). */
 #define FRAME_BLOCK_ORIGIN_A 0x800586D0u    /* origin: the boot segment's .bss, the command block of frame task 0 */
 #define FRAME_BLOCK_ORIGIN_B 0x8006A090u    /* origin: the boot segment's .bss, the command block of frame task 1 */
 #define VTX_BUFFER_ORIGIN 0x80161498u       /* origin: the vertex buffers of the two frames (51200 bytes each), above the game's data */
+#define RDP_SIZE_ORIGIN 0x80084A50u         /* origin: the boot segment's .bss, the RDP output size record of the graphics tasks (frame_task_submit.c) */
 
 static const struct { const void *host; u32 size; u32 origin; } frame_outputs[4] = {
     { &frame_dl[0], (u32)sizeof frame_dl[0], FRAME_BLOCK_ORIGIN_A },
@@ -382,6 +385,10 @@ int gfx_origin_of(const void *p, u32 *word)
             return 1;
         }
     }
+    if (p == frame_task_rdp_size_object()) {
+        *word = RDP_SIZE_ORIGIN;
+        return 1;
+    }
     return nat_foreign_origin(p, word);
 }
 
@@ -417,11 +424,46 @@ void gfx_resource_bytes(u32 phys, u8 *dst, u32 n)
     }
 }
 
+/* the active records over heap payloads (nat_heap.h views) that lie in [lo, lo + n) of the image: the game's records over a resource's bytes (a
+ * venue's animation keys and placement scenes) hold what the game wrote there after the load */
+static void heap_records_over(u8 *img, u32 size, u32 lo, u32 n)
+{
+    static u8 *tmp;
+    static size_t tmp_size;
+    const NatHeapRecord *r;
+    unsigned i;
+
+    for (i = 0; (r = nat_heap_record_nth(i)) != NULL; i++) {
+        u32 rlo = (r->heap->origin + r->pos) & 0x1FFFFFFFu;
+        u32 rn = r->count > 1 ? r->count * r->stride : (r->bytes ? r->bytes : nat_structs[r->sid].n64_size);
+
+        if (!r->active || rlo < lo || rlo + rn > lo + n || rlo + rn > size)
+            continue;
+        if (rn > tmp_size) {
+            tmp_size = rn;
+            tmp = realloc(tmp, tmp_size);
+            if (tmp == NULL) pp_fault("nat_res_typed_image: out of host memory", rn);
+        }
+        nat_heap_read(nat_heap_place(r->heap, r->pos), tmp, rn);
+        memcpy(img + rlo, tmp, rn);
+    }
+}
+
+/* a place a resource's record names outside the resources' objects (nl_outside_n64): its origin (a heap block, a frame block, a root) */
+static u32 outside_word(const void *p)
+{
+    u32 word;
+
+    return gfx_origin_of(p, &word) ? word : 0;
+}
+
 void nat_res_typed_image(u8 *img, u32 size)
 {
     static u8 *buf;
     static size_t cap;
     int i;
+
+    nl_outside_n64 = outside_word;
 
     for (i = 0; i < TYPED_SLOTS; i++) {
         const TypedSlot *t = &typed[i];
@@ -439,6 +481,7 @@ void nat_res_typed_image(u8 *img, u32 size)
         if (nl_res_serialize(t->res, buf, n) != n || at >= size)
             continue;
         memcpy(img + at, buf, n < size - at ? n : size - at);
+        heap_records_over(img, size, at, (u32)n);
     }
 }
 
@@ -460,6 +503,8 @@ void *gfx_object_at(u32 word)
     for (i = 0; i < 4; i++)
         if (word >= frame_outputs[i].origin && word - frame_outputs[i].origin < frame_outputs[i].size)
             return (u8 *)frame_outputs[i].host + (word - frame_outputs[i].origin);
+    if (word == RDP_SIZE_ORIGIN)
+        return (void *)frame_task_rdp_size_object();
     if ((p = nat_root_place(word)) != NULL)
         return p;
     return nat_foreign_host(word);

@@ -15,13 +15,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "../tools/native/harness/nat_ser.h"
-#include "dc_vtx_origin.h"
 #include "nat_view.h"
 #include "native/loaders/nl_objs.h"
 #include "native/nat_gfx3d.h"
-
-/* the two frame blocks of the image (game_late_init stores these in taskrec[i].commands; a call that never reads the task records has them as zero words) */
-static const u32 nat_frame_base[2] = { 0x800586D0u, 0x8006A090u };
 
 /* a texture record (TXHD, 36 bytes) from the words of the image at `a` */
 static inline void nat_glue_tex(NlTexture *t, u32 a)
@@ -105,83 +101,15 @@ static inline void nat_glue_list_close(NatGlueList *l)
         nat_word_put(l->cursor_word, l->at + 8 * (u32)n);
 }
 
-/* ---- the frame block: the words of the image as the typed FrameDl the native code writes ---- */
-
-static inline void nat_glue_head_set(FrameHead *h, u32 off, u32 w)
-{
-    u8 *p = (u8 *)h + off;
-
-    if (off < 128 && (off < 64 || (off & 15) < 12)) {       /* halfword pairs: the viewports, the vertices' coordinates, flags and texture coordinates */
-        u16 hi = (u16)(w >> 16);
-        u16 lo = (u16)w;
-
-        memcpy(p, &hi, 2);
-        memcpy(p + 2, &lo, 2);
-    } else if (off < 128 || (off >= 640 && off < 1664)) {     /* bytes: the vertices' colour, the look-at lights */
-        p[0] = (u8)(w >> 24);
-        p[1] = (u8)(w >> 16);
-        p[2] = (u8)(w >> 8);
-        p[3] = (u8)w;
-    } else {                                                  /* words: the matrices */
-        memcpy(p, &w, 4);
-    }
-}
-
-static inline u32 nat_glue_head_get(const FrameHead *h, u32 off)
-{
-    const u8 *p = (const u8 *)h + off;
-    u32 w;
-
-    if (off < 128 && (off < 64 || (off & 15) < 12)) {
-        u16 hi;
-        u16 lo;
-
-        memcpy(&hi, p, 2);
-        memcpy(&lo, p + 2, 2);
-        return (u32)hi << 16 | lo;
-    }
-    if (off < 128 || (off >= 640 && off < 1664))
-        return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3];
-    memcpy(&w, p, 4);
-    return w;
-}
-
-/* ---- the vertex buffer of a frame: the words of the image as the typed VtxRec array the poly list writes ---- */
-
-static inline void nat_glue_vtx_set(VtxRec *v, u32 k, u32 w)
-{
-    switch (k) {
-    case 0: v->ob[0] = (s16)(w >> 16); v->ob[1] = (s16)w; break;
-    case 1: v->ob[2] = (s16)(w >> 16); v->flag = (u16)w; break;
-    case 2: v->tc[0] = (s16)(w >> 16); v->tc[1] = (s16)w; break;
-    default: v->color[0] = (u8)(w >> 24); v->color[1] = (u8)(w >> 16); v->color[2] = (u8)(w >> 8); v->color[3] = (u8)w; break;
-    }
-}
-
-static inline u32 nat_glue_vtx_get(const VtxRec *v, u32 k)
-{
-    switch (k) {
-    case 0: return (u32)(u16)v->ob[0] << 16 | (u16)v->ob[1];
-    case 1: return (u32)(u16)v->ob[2] << 16 | v->flag;
-    case 2: return (u32)(u16)v->tc[0] << 16 | (u16)v->tc[1];
-    default: return (u32)v->color[0] << 24 | (u32)v->color[1] << 16 | (u32)v->color[2] << 8 | v->color[3];
-    }
-}
-
-/* ---- the scene: the frame block, the model lists and the node records the scene walk reaches ---- */
+/* ---- the scene: the model lists and the node records the scene walk reaches ---- */
 
 #define NAT_SCENE_ALLOCS 4096
 #define NAT_SCENE_FIXES 8192
 
 typedef struct NatScene {
-    s32 frame;                          /* index of the frame block in use, -1: none */
-    u32 frame_base;                     /* its N64 address */
-    u32 *snapshot;                      /* the block's words as the image had them */
-    u32 *vsnapshot;                     /* the frame's vertex buffer words as the image had them */
-    u32 vtx_base;                       /* its N64 address */
     void *alloc[NAT_SCENE_ALLOCS];      /* host objects made for the call */
     s32 nalloc;
-    struct { void **slot; u32 n64; int pinned; } fix[NAT_SCENE_FIXES];   /* pinned: the word goes back to n64 whatever the call left in it */   /* pointer words of the state that went from an address token to an object */
+    struct { void **slot; u32 n64; } fix[NAT_SCENE_FIXES];   /* pointer words of the state that went from an address token to an object */
     s32 nfix;
     struct { s32 *slot; s32 old; } count[256];   /* record counts of the lists the image has no count for, raised for the call and put back at close */
     s32 ncount;
@@ -204,7 +132,6 @@ static inline void nat_scene_fix(NatScene *s, void **slot, u32 n64)
         pp_fault("render chain: too many pointer words to restore", n64);
     s->fix[s->nfix].slot = slot;
     s->fix[s->nfix].n64 = n64;
-    s->fix[s->nfix].pinned = 0;
     s->nfix++;
 }
 
@@ -347,74 +274,17 @@ static inline int nat_node_live(const ModelRec *n)
     return n->id != 0xFFFF && !(n->id == 0 && n->flags == 0);
 }
 
-/* Opens the frame block in use and the tables and nodes of the scene: the cursor words and the frame pointer become pointers into the typed frame
- * block, the model, texture and palette lists and the node records get host objects behind their pointers. */
+/* Opens the tables and nodes of the scene: the model, texture and palette lists and the node records get host objects behind their pointers. The frame
+ * blocks and the vertex buffers are the state module's (state_native.c dc_frame_outputs_import: typed, at their origins), so the cursor words gfxp,
+ * dl_patch, vtx_cursor and gfx_frame.block already name their places in them. */
 static inline void nat_scene_open(NatScene *s)
 {
     s32 i;
-    u32 words = (u32)sizeof(FrameDl) / 4u;
-    u32 head = (u32)sizeof(((FrameDl *)0)->head);
-    u32 block = gfx_frame.block != NULL ? nat_map_n64(gfx_frame.block) : 0;
-    u32 cursor = gfxp != NULL ? nat_map_n64(gfxp) : 0;
 
     memset(s, 0, offsetof(NatScene, alloc));
     s->nalloc = 0;
     s->nfix = 0;
     s->ncount = 0;
-    s->frame = -1;
-    for (i = 0; i < 2; i++)     /* the block word, the cursors: whichever the call has in the image */
-        if ((block != 0 && block == nat_frame_base[i]) || (cursor - nat_frame_base[i] < (u32)sizeof(FrameDl))
-            || (gfx_frame.mtx_cursor - nat_frame_base[i] < (u32)sizeof(FrameDl)))
-            s->frame = i;
-    if (s->frame >= 0) {
-        FrameDl *f = &frame_dl[s->frame];
-        u32 w;
-
-        s->frame_base = nat_frame_base[s->frame];
-        s->snapshot = (u32 *)malloc(words * sizeof(u32));
-        for (w = 0; w < words; w++) {
-            u32 v = nat_word_get(s->frame_base + 4 * w);
-
-            s->snapshot[w] = v;
-            if (4 * w < head)
-                nat_glue_head_set((FrameHead *)f->head, 4 * w, v);
-            else {
-                GfxCmd *c = &f->cmds[(4 * w - head) / 8];
-
-                if (((4 * w - head) & 4) == 0)
-                    c->w0 = v;
-                else
-                    c->w1 = v;
-            }
-        }
-        nat_foreign_add(s->frame_base, (u32)sizeof *f, f, (u32)sizeof *f, 0, 0, "frame block");
-        nat_scene_fix(s, (void **)&gfx_frame.block, block);
-        s->fix[s->nfix - 1].pinned = 1;
-        gfx_frame.block = f->head;
-        if (gfxp != NULL) {
-            nat_scene_fix(s, (void **)&gfxp, nat_map_n64(gfxp));
-            gfxp = (GfxCmd *)nat_map_host(nat_map_n64(gfxp));
-        }
-        if (dl_patch != NULL) {
-            u32 a = nat_map_n64(dl_patch);
-
-            nat_scene_fix(s, (void **)&dl_patch, a);
-            dl_patch = (GfxCmd *)nat_map_host(a);
-        }
-        /* the frame's vertex buffer (the poly list of render_view writes it; ui_frame_draw points vtx_cursor at it) */
-        s->vtx_base = GFX3D_VTX_BASE + GFX3D_VTX_BYTES * (u32)s->frame;
-        s->vsnapshot = (u32 *)malloc(4u * GFX3D_VTX_COUNT * sizeof(u32));
-        for (w = 0; w < 4u * GFX3D_VTX_COUNT; w++) {
-            u32 v = nat_word_get(s->vtx_base + 4 * w);
-
-            s->vsnapshot[w] = v;
-            nat_glue_vtx_set(&vtx_buffer[s->frame][w / 4], w % 4, v);
-        }
-        nat_foreign_add(s->vtx_base, GFX3D_VTX_BYTES, vtx_buffer[s->frame], (u32)sizeof vtx_buffer[s->frame], 0, 0, "vertex buffer");
-        nat_scene_fix(s, (void **)&vtx_cursor, vtx_cursor != NULL ? nat_map_n64(vtx_cursor) : 0);
-        if (vtx_cursor != NULL)
-            vtx_cursor = (VtxRec *)nat_map_host(s->fix[s->nfix - 1].n64);
-    }
     {
         /* the records the call can reach: the largest index of each list that a node (its model id, the texture of a level, the palette of a texture) names; a
          * list is registered with that many records (the original read the records it needed, so the image has no count) */
@@ -554,46 +424,15 @@ static inline void nat_scene_close(NatScene *s)
     s32 i;
 
     for (i = 0; i < s->nfix; i++)       /* what each pointer word names now (the cursors moved) */
-        if (!s->fix[i].pinned)
-            s->fix[i].n64 = *s->fix[i].slot != NULL ? nat_map_n64(*s->fix[i].slot) : 0;
+        s->fix[i].n64 = *s->fix[i].slot != NULL ? nat_map_n64(*s->fix[i].slot) : 0;
     for (i = 0; i < s->nalloc; i++)
         nat_foreign_remove(s->alloc[i]);
-    if (s->frame >= 0) {            /* the block is no foreign object while its words go to the image (a foreign run would keep them) */
-        FrameDl *f = &frame_dl[s->frame];
-        u32 words = (u32)sizeof *f / 4u;
-        u32 head = (u32)sizeof f->head;
-        u32 w;
-
-        nat_foreign_remove(f);
-        nat_foreign_remove(vtx_buffer[s->frame]);
-        for (w = 0; w < 4u * GFX3D_VTX_COUNT; w++) {
-            u32 v = nat_glue_vtx_get(&vtx_buffer[s->frame][w / 4], w % 4);
-
-            if (v != s->vsnapshot[w])
-                nat_word_put(s->vtx_base + 4 * w, v);
-        }
-        free(s->vsnapshot);
-        for (w = 0; w < words; w++) {
-            u32 v;
-
-            if (4 * w < head)
-                v = nat_glue_head_get((const FrameHead *)f->head, 4 * w);
-            else {
-                const GfxCmd *c = &f->cmds[(4 * w - head) / 8];
-
-                v = ((4 * w - head) & 4) == 0 ? c->w0 : c->w1;
-            }
-            if (v != s->snapshot[w])
-                nat_word_put(s->frame_base + 4 * w, v);
-        }
-    }
     for (i = s->nfix - 1; i >= 0; i--)
         *s->fix[i].slot = nat_map_host(s->fix[i].n64);
     for (i = 0; i < s->ncount; i++)
         *s->count[i].slot = s->count[i].old;
     for (i = 0; i < s->nalloc; i++)
         free(s->alloc[i]);
-    free(s->snapshot);
 }
 
 /* The cursor word of a call: the renderer's own (gfxp, the state word) or a word of the caller's frame, as a pointer to a GfxCmd pointer. */

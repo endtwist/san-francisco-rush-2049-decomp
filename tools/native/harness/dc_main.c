@@ -25,6 +25,7 @@
  *   dc_bin --perturb K --perturb-out DIR --fn 0xADDR FILE.dcc ...      (the reference build, diffcheck --perturb)
  */
 #include "dc_iface.h"
+#include <fenv.h>
 #include <setjmp.h>
 #include <stdarg.h>
 #include <signal.h>
@@ -217,6 +218,23 @@ int dc_case_exit_word(u32 n64, u32 *val)
     return 0;
 }
 
+/* the ROM address of the function the case calls (0: no case): for a dc-pre statement of a file that holds several functions */
+u32 dc_case_addr(void)
+{
+    return cur ? cur->addr : 0;
+}
+
+/* The entry value of a word the recorded call touched or read (1 when the case holds it): for an argument the original takes from its caller's frame (dc_args.h). */
+int dc_case_entry_word(u32 n64, u32 *val)
+{
+    u32 phys = n64 & 0x1FFFFFFFu;
+
+    if (!cur) return 0;
+    for (u32 i = 0; i < cur->nw; i++)
+        if (cur->w[3 * i] == phys) { *val = cur->w[3 * i + 1]; return 1; }
+    return 0;
+}
+
 /* The result of the n-th recorded call of the callee at `addr` (1 when the case recorded such a call): for dc-pre statements that make the object an answered
  * callee returns a pointer to. */
 int dc_case_kid_result(u32 addr, u32 n, u32 *ret)
@@ -274,6 +292,7 @@ void dc_assume_entry_word(u32 n64, u32 v)
 __attribute__((weak)) void dc_native_prepare(const u32 *w, u32 nw, const char *objects) { (void)w; (void)nw; (void)objects; }
 __attribute__((weak)) void dc_native_heap_arg(u32 n64) { (void)n64; }
 __attribute__((weak)) void *dc_native_payload_arg(u32 n64) { (void)n64; return NULL; }
+__attribute__((weak)) void *dc_native_platform_block(u32 n64) { (void)n64; return NULL; }
 __attribute__((weak)) void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 nw) { (void)rdram; (void)scratch; (void)w; (void)nw; }
 static const char *g_objects = "";      /* --objects NAME,ROOT.MEMBER,...: pointers whose objects the state module makes (dc_iface.h) */
 __attribute__((weak)) u64 dc_native_answer_ptr(const char *type, u32 w) { (void)type; return w; }
@@ -406,8 +425,13 @@ static void apply_patch(const u32 *ph, const u32 *va, int n)
  * answered (it does not run), else when the running code passes that switch point (dc_switch_point: the harness's own OS calls and pp_spin; the native
  * kernel's through nat_switch_hook). An event the run never reaches, or reaches in another switch function, fails the case. */
 static int g_callee_depth;
+static u32 reloc_place(u32 p);          /* --relocate (reference_bugs.tsv), below parse_relocate */
+static u32 reloc_value(u32 p, u32 v);
 static unsigned char *g_ev_done;
 static int g_in_call;           /* the function under test is running (the import, the preparation and the export make platform calls too) */
+/* the address of the function under test, when its call is running (not the import, the preparation or the export): the PIF read of __osSiRawStartDma under
+ * test takes the PIF's answer from the call's own exit words (state_native.c dc_si_read_keep) */
+u32 dc_case_running_function(void) { return cur && g_in_call ? cur->addr : 0; }
 static u32 g_sw_next;           /* the recorded call after the last one a switch call of the function itself matched */
 /* the events name the calls of the recording; with --inline the case the run compares has the inline calls left out: g_orig[k] is the recording's index of
  * call k, g_rec_kid the recording's calls (those left out included) (a switch call of the native code matches the next one of its function) */
@@ -578,23 +602,29 @@ void dc_stub_result(u64 *iregs, u64 *fregs)
             u32 p = d->chg[2 * i];
             if (p < GC_RDRAM_SIZE) continue;
             if (cur && (0x80000000u | p) >= cur->entry_sp) continue;     /* a word of a frame above the call's own (its caller's): no local of the native function holds it */
-            int ireg = 0;
+            /* the pointer argument the word belongs to: of the arguments whose recorded value names the frame at or below the word, the nearest (two out
+             * pointers to adjacent locals, race_road_next's branch and point words 4 bytes apart: the second word is the second local, not 4 bytes into the first) */
+            int ireg = 0, best_reg = -1;
+            u32 best_k = 0, best_base = 0;
             for (u32 k = 0; k < d->nargs && k < PP_MAXARGS; k++) {
                 if (d->a[k].k != 'i') continue;      /* the integer arguments take x0, x1, ... in order */
                 u32 base = (u32)d->a[k].bits & 0x1fffffffu;
-                if (ireg < 8 && arg_is_stack(&d->a[k]) && p >= base && p - base < 512 && (p & 3) == 0 && iregs[ireg] > 0x10000) {
-                    u32 w = d->chg[2 * i + 1];
-                    if (d->addr == 0x80007270u && k == 1 && p == base) {
-                        /* osRecvMesg's message word: the native local is an OSMesg, a pointer; the message is the record at the recorded address */
-                        void *m = w ? dc_native_host(w) : NULL;
-                        if (getenv("DC_ANS_TRACE")) fprintf(stderr, "answer 0x80007270: message 0x%08X -> host %p (s16 %d)\n", w, m, m ? *(const s16 *)m : 0);
-                        memcpy((u8 *)(uintptr_t)iregs[ireg], &m, sizeof m);
-                        break;
-                    }
-                    memcpy((u8 *)(uintptr_t)iregs[ireg] + (p - base), &w, 4);
-                    break;
+                if (ireg < 8 && arg_is_stack(&d->a[k]) && p >= base && p - base < 512 && (p & 3) == 0 && iregs[ireg] > 0x10000 && (best_reg < 0 || base > best_base)) {
+                    best_reg = ireg; best_k = k; best_base = base;
                 }
                 ireg++;
+            }
+            if (best_reg >= 0) {
+                u32 w = d->chg[2 * i + 1];
+                if (d->addr == 0x80007270u && best_k == 1 && p == best_base) {
+                    /* osRecvMesg's message word: the native local is an OSMesg, a pointer; the message is the record at the recorded address */
+                    void *m = w ? dc_native_host(w) : NULL;
+                    if (getenv("DC_ANS_TRACE")) fprintf(stderr, "answer 0x80007270: message 0x%08X -> host %p (s16 %d)\n", w, m, m ? *(const s16 *)m : 0);
+                    memcpy((u8 *)(uintptr_t)iregs[best_reg], &m, sizeof m);
+                } else {
+                    if (getenv("DC_ANS_TRACE")) fprintf(stderr, "answer 0x%08X: frame word 0x%08X=%08X -> argument %u +%u\n", d->addr, 0x80000000u | p, w, best_k, p - best_base);
+                    memcpy((u8 *)(uintptr_t)iregs[best_reg] + (p - best_base), &w, 4);
+                }
             }
         }
     }
@@ -1177,6 +1207,36 @@ static DCase *case_with_callee_reads(const DCase *c)
 }
 
 static u32 *g_fill_a, *g_fill_v; static u32 g_nfill;     /* --fill: the ROM constants of the image (parse_fill) */
+/* --fill-overlay FILE (repeatable; `ADDR VALUE` lines, hex, in address order): the .data / .rodata words of one code overlay that no function writes
+ * (tools/native/dc.py overlay_constants). The front end's overlay and the battle HUD's load at the same address (0x8038A400) and one's data lies over
+ * the other's code or .bss, so a case gets an overlay's words only when it shows that overlay loaded: it holds at least one nonzero word of the
+ * overlay with the overlay's value and none with another value (ovl_loaded). */
+#define DC_NOVL 4
+static struct { u32 *a, *v, n; } g_ovl[DC_NOVL];
+static u32 g_novl;
+static int ovl_find(u32 k, u32 phys, u32 *val)
+{
+    u32 lo = 0, hi = g_ovl[k].n;
+    while (lo < hi) { u32 m = (lo + hi) / 2; if (g_ovl[k].a[m] < phys) lo = m + 1; else hi = m; }
+    if (lo >= g_ovl[k].n || g_ovl[k].a[lo] != phys) return 0;
+    if (val) *val = g_ovl[k].v[lo];
+    return 1;
+}
+/* the overlays case c shows loaded, a bit per --fill-overlay file */
+static u32 ovl_loaded(const DCase *c)
+{
+    u32 mask = 0;
+    for (u32 k = 0; k < g_novl; k++) {
+        u32 same = 0, other = 0, v;
+        for (u32 i = 0; i < c->nw; i++)
+            if (ovl_find(k, c->w[3 * i] & ~3u, &v)) {
+                if (c->w[3 * i + 1] != v) other++;
+                else if (v) same++;
+            }
+        if (same && !other) mask |= 1u << k;
+    }
+    return mask;
+}
 static int run_case_f(const DCase *c)
 {
     if (!g_perturb_run && !getenv("DC_NO_CALLEE_READS")) c = case_with_callee_reads(c);
@@ -1185,6 +1245,11 @@ static int run_case_f(const DCase *c)
     memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
     if (g_perturb_run) for (u32 i = 0; i < g_nfill; i++) poke_word(gc_rdram, pp_scratch, g_fill_a[i], g_fill_v[i]);     /* the ROM constants (--fill) */
+    if (g_perturb_run) {                                    /* the constants of the overlay the case shows loaded (--fill-overlay) */
+        u32 loaded = ovl_loaded(c);
+        for (u32 k = 0; k < g_novl; k++)
+            if (loaded & (1u << k)) for (u32 i = 0; i < g_ovl[k].n; i++) poke_word(gc_rdram, pp_scratch, g_ovl[k].a[i], g_ovl[k].v[i]);
+    }
     for (u32 i = 0; i < c->nw; i++) poke_word(gc_rdram, pp_scratch, c->w[3 * i], c->w[3 * i + 1]);
     /* The stack arguments (the fifth on): the ROM's caller stores them in its outgoing argument area at sp + 0x10 before the call, and a callee
      * without a frame of its own may spill its argument registers there again (ai_path_nearest writes a_cur to sp + 0x10). The reference port takes
@@ -1279,11 +1344,24 @@ static int run_case_f(const DCase *c)
         u32 p = c->w[3 * i], want = c->w[3 * i + 2], got = peek_word(gc_rdram, pp_scratch, p);
         if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp) continue;   /* the call's own frame and its callees' frames: recorded as input only */
         if (p >= GC_RDRAM_SIZE && 0x80000000u + p >= c->entry_sp && 0x80000000u + p < c->entry_sp + 16u) continue;   /* the o32 home slots of a0..a3: the callee's own spill area (the original may save its register arguments there; native code has no registers) */
+        if (reloc_place(p) != p) {            /* a word the reference keeps where the ROM does not (--relocate): the ROM's place holds it, this one keeps its entry */
+            u32 at = reloc_place(p), there = peek_word(gc_rdram, pp_scratch, at), entry = c->w[3 * i + 1];
+            if (there != reloc_value(p, want) && shown++ < (getenv("DC_SHOW") ? atoi(getenv("DC_SHOW")) : 6))
+                fail("word 0x%08X = %08X, recorded %08X at the reference's 0x%08X (reference_bugs.tsv)", 0x80000000u | at, there, reloc_value(p, want), 0x80000000u | p);
+            if (got != entry && shown++ < (getenv("DC_SHOW") ? atoi(getenv("DC_SHOW")) : 6))
+                fail("word 0x%08X = %08X, entry %08X (the ROM keeps the reference's place of a moved record as it was: reference_bugs.tsv)", 0x80000000u | p, got, entry);
+            continue;
+        }
+        want = reloc_value(p, want);
         if (got != want && shown++ < (getenv("DC_SHOW") ? atoi(getenv("DC_SHOW")) : 6)) fail("word 0x%08X = %08X, recorded %08X (entry %08X)", 0x80000000u | p, got, want, c->w[3 * i + 1]);   /* DC_SHOW=N: the first N differing words */
     }
-    /* words outside the recorded set must be as they were */
+    /* words outside the recorded set must be as they were (the ROM's place of a moved recorded word was compared above) */
     u8 *mark = calloc((GC_RDRAM_SIZE + PP_SCRATCH_SIZE) >> 5, 1);
-    for (u32 i = 0; i < c->nw; i++) mark[c->w[3 * i] >> 5] |= (u8)(1u << ((c->w[3 * i] >> 2) & 7));
+    for (u32 i = 0; i < c->nw; i++) {
+        u32 at = reloc_place(c->w[3 * i]);
+        mark[c->w[3 * i] >> 5] |= (u8)(1u << ((c->w[3 * i] >> 2) & 7));
+        mark[at >> 5] |= (u8)(1u << ((at >> 2) & 7));
+    }
     int stray = 0;
     for (u32 p = 0; p < GC_RDRAM_SIZE + PP_SCRATCH_SIZE; p += 4) {
         if (mark[p >> 5] & (1u << ((p >> 2) & 7))) continue;
@@ -1307,6 +1385,47 @@ static int ptr_like(u32 v) { return v >= 0x80000000u && v < 0x80840000u; }
  * program, not a different input. The converted file lists them in a `dc-keep:` line of its header. */
 #define DC_NKEEP 32
 static u32 g_keep_lo[DC_NKEEP], g_keep_hi[DC_NKEEP]; static int g_nkeep;
+/* --relocate REF_LO:REF_HI:ROM_LO[,...] and --relocate-ptrs ADDR[,...] (hex, tools/native/reference_bugs.tsv via dc.py): a record the reference (which recorded
+ * the cases) puts at [REF_LO, REF_HI) and the ROM at ROM_LO. The recorded words of the range are compared at the ROM's place, the range itself must keep its
+ * entry words (the ROM never writes there), and a word of --relocate-ptrs whose recorded value lies in a range holds the ROM's address of it */
+#define DC_NRELOC 8
+#define DC_NRELOC_PTRS 16
+static u32 g_reloc_lo[DC_NRELOC], g_reloc_hi[DC_NRELOC], g_reloc_rom[DC_NRELOC], g_reloc_ptr[DC_NRELOC_PTRS];
+static int g_nreloc, g_nreloc_ptrs;
+static void parse_relocate(const char *s)
+{
+    while (*s && g_nreloc < DC_NRELOC) {
+        char *e;
+        g_reloc_lo[g_nreloc] = (u32)strtoul(s, &e, 16) & 0x1FFFFFFFu;
+        if (*e != ':') break;
+        g_reloc_hi[g_nreloc] = (u32)strtoul(e + 1, &e, 16) & 0x1FFFFFFFu;
+        if (*e != ':') break;
+        g_reloc_rom[g_nreloc++] = (u32)strtoul(e + 1, &e, 16) & 0x1FFFFFFFu;
+        s = (*e == ',') ? e + 1 : e;
+    }
+}
+static void parse_relocate_ptrs(const char *s)
+{
+    while (*s && g_nreloc_ptrs < DC_NRELOC_PTRS) {
+        char *e;
+        g_reloc_ptr[g_nreloc_ptrs++] = (u32)strtoul(s, &e, 16) & 0x1FFFFFFFu;
+        if (e == s) break;
+        s = (*e == ',') ? e + 1 : e;
+    }
+}
+/* the ROM's place of reference word p (physical), or p itself when no range moves it */
+static u32 reloc_place(u32 p)
+{
+    for (int k = 0; k < g_nreloc; k++) if (p >= g_reloc_lo[k] && p < g_reloc_hi[k]) return p - g_reloc_lo[k] + g_reloc_rom[k];
+    return p;
+}
+/* the recorded value of word p as the ROM has it: a pointer word's address inside a moved range is the ROM's */
+static u32 reloc_value(u32 p, u32 v)
+{
+    for (int i = 0; i < g_nreloc_ptrs; i++)
+        if (g_reloc_ptr[i] == p) { u32 q = reloc_place(v & 0x1FFFFFFFu); return q != (v & 0x1FFFFFFFu) ? (v & 0xE0000000u) | q : v; }
+    return v;
+}
 static void parse_keep(const char *s)
 {
     while (*s && g_nkeep < DC_NKEEP) {
@@ -1320,7 +1439,7 @@ static void parse_keep(const char *s)
 /* --const ADDR=VAL[,ADDR=VAL...] (hex words): the ROM constants a converted function has compiled in. The recorded case holds the words
  * the original read; a variant can make it read one the recording never read, which the replayed image holds as 0. Every case
  * gets these words (entry = exit = VAL) unless it has them, and the variants leave them alone. */
-#define DC_NCONST 64
+#define DC_NCONST 160
 static u32 g_const_a[DC_NCONST], g_const_v[DC_NCONST]; static int g_nconst;
 static void parse_const(const char *s)
 {
@@ -1354,10 +1473,26 @@ static int filled(u32 phys)
     while (lo < hi) { u32 m = (lo + hi) / 2; if (g_fill_a[m] < phys) lo = m + 1; else hi = m; }
     return lo < g_nfill && g_fill_a[lo] == (phys & ~3u);
 }
-static int kept(u32 phys)
+/* --fill-overlay FILE: the words of one overlay (g_ovl) */
+static void parse_fill_overlay(const char *path)
+{
+    FILE *f = fopen(path, "r");
+    unsigned a, v; u32 cap = 0;
+    if (!f) { fprintf(stderr, "dc: --fill-overlay %s: cannot open\n", path); exit(2); }
+    if (g_novl == DC_NOVL) { fprintf(stderr, "dc: more than %d --fill-overlay files\n", DC_NOVL); exit(2); }
+    while (fscanf(f, "%x %x", &a, &v) == 2) {
+        if (g_ovl[g_novl].n == cap) { cap = cap ? 2 * cap : 1024; g_ovl[g_novl].a = realloc(g_ovl[g_novl].a, cap * 4); g_ovl[g_novl].v = realloc(g_ovl[g_novl].v, cap * 4); }
+        g_ovl[g_novl].a[g_ovl[g_novl].n] = a & 0x1FFFFFFFu; g_ovl[g_novl].v[g_ovl[g_novl].n] = v; g_ovl[g_novl].n++;
+    }
+    fclose(f);
+    g_novl++;
+}
+/* a word the variants leave alone: a ROM constant (--fill, the words of an overlay the seed shows loaded: `loaded`, ovl_loaded), a dc-keep or dc-const word */
+static int kept(u32 phys, u32 loaded)
 {
     u32 a = 0x80000000u | phys;
     if (filled(phys)) return 1;
+    for (u32 k = 0; k < g_novl; k++) if ((loaded & (1u << k)) && ovl_find(k, phys & ~3u, NULL)) return 1;
     for (int i = 0; i < g_nkeep; i++) if (a >= g_keep_lo[i] && a <= g_keep_hi[i]) return 1;
     for (int i = 0; i < g_nconst; i++) if (a == g_const_a[i]) return 1;
     return 0;
@@ -1454,6 +1589,7 @@ static int perturb(const DCase *c, DCase *v, u64 seed, int n)
     }
     /* then random variants of one to three changes (an argument or an entry word each) */
     int nch = 1 + (int)(lcg(&s) % 3), changed = 0;
+    u32 loaded = ovl_loaded(c);
     for (int ch = 0; ch < nch; ch++) {
         int byarg = nargcand && (c->nw == 0 || lcg(&s) % 3 == 0);
         if (byarg) {
@@ -1464,7 +1600,7 @@ static int perturb(const DCase *c, DCase *v, u64 seed, int n)
         }
         for (u32 tries = 0; c->nw && tries < 16; tries++) {
             u32 j = lcg(&s) % c->nw;
-            if (ptr_like(v->w[3 * j + 1]) || kept(v->w[3 * j])) continue;
+            if (ptr_like(v->w[3 * j + 1]) || kept(v->w[3 * j], loaded)) continue;
             u32 nv = vary(v->w[3 * j + 1], &s);
             if (nv == v->w[3 * j + 1]) continue;
             v->w[3 * j + 1] = nv; changed = 1;
@@ -1526,8 +1662,10 @@ static int append_merged(FILE *of, const char *rf, const DCase *v)
         if (wend + 4 > n) break;
         long r = wend;
         memcpy(&nk, b + r, 4); r += 4;
+        u32 *kid_addr = malloc(((size_t)nk + 1) * 4);         /* the reference's own calls, in its order */
         for (u32 k2 = 0; k2 < nk && r + 8 <= n; k2++) {
             u32 na, nc, ni;
+            memcpy(&kid_addr[k2], b + r, 4);
             memcpy(&na, b + r + 4, 4); r += 8 + (long)na * 12 + 20;
             if (r + 4 > n) { r = n + 1; break; }
             memcpy(&nc, b + r, 4); r += 4 + (long)nc * 8;
@@ -1539,7 +1677,7 @@ static int append_merged(FILE *of, const char *rf, const DCase *v)
             memcpy(&nev, b + r, 4); r += 4;
             for (u32 e = 0; e < nev && r + 16 <= n; e++) { memcpy(&ne, b + r + 12, 4); r += 16 + (long)ne * 8; }
         }
-        if (r > n) break;
+        if (r > n) { free(kid_addr); break; }
         u32 *have = malloc(((size_t)nw + 1) * 4);
         for (u32 i = 0; i < nw; i++) memcpy(&have[i], b + wpos + (long)i * 12, 4);
         qsort(have, nw, 4, cmp_u32);
@@ -1565,9 +1703,27 @@ static int append_merged(FILE *of, const char *rf, const DCase *v)
         }
         fwrite(b + wend, 1, (size_t)(r - wend), of);
         if (add_ev) {
+            /* the events name the seed's calls; the variant's calls are the reference's, which may make calls the seed did not (a ping that comes due)
+             * or leave some out. The reference took the events of seed call k inside its own call that ref_real_call matched to k (the first of k's
+             * address not yet passed): the same match maps each event to the variant's call. An event after the last call (child = the call count)
+             * stays after the last call. */
+            u32 *to_variant = malloc(((size_t)v->nk + 1) * 4);
+            u32 next = 0;
+            for (u32 k = 0; k < v->nk; k++) to_variant[k] = 0xFFFFFFFFu;
+            for (u32 k2 = 0; k2 < nk; k2++) {
+                u32 k = next;
+                while (k < v->nk && v->kid[k].addr != kid_addr[k2]) k++;
+                if (k < v->nk) { to_variant[k] = k2; next = k + 1; }
+            }
             fwrite(&v->nev, 4, 1, of);
-            for (u32 e = 0; e < v->nev; e++) { const DEvent *x = &v->ev[e]; fwrite(&x->child, 4, 1, of); fwrite(&x->ordinal, 4, 1, of); fwrite(&x->sw, 4, 1, of); fwrite(&x->n, 4, 1, of); fwrite(x->w, 8, x->n, of); }
+            for (u32 e = 0; e < v->nev; e++) {
+                const DEvent *x = &v->ev[e];
+                u32 child = x->child >= v->nk ? nk + (x->child - v->nk) : to_variant[x->child] != 0xFFFFFFFFu ? to_variant[x->child] : x->child;
+                fwrite(&child, 4, 1, of); fwrite(&x->ordinal, 4, 1, of); fwrite(&x->sw, 4, 1, of); fwrite(&x->n, 4, 1, of); fwrite(x->w, 8, x->n, of);
+            }
+            free(to_variant);
         }
+        free(kid_addr);
         free(have);
         p = r; recs++;
     }
@@ -1630,7 +1786,7 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
         if (*e != ',') break;
         s = e + 1;
     }
-    int made = 0, tried = 0, ran = 0;
+    int made = 0, tried = 0, ran = 0, fpe_dropped = 0;
     for (int i = 0; i < g_ncases; i++) {
         DCase *c = &g_cases[i];
         int isdup = 0;
@@ -1676,7 +1832,19 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
             if (pid == 0) {
                 signal(SIGALRM, on_alarm); alarm((unsigned)secs);
                 int fd = open(getenv("DC_PERTURB_DEBUG") ? "/dev/stderr" : "/dev/null", 1); dup2(fd, 3);       /* DC_PERTURB_DEBUG=1: why a variant was dropped */
+                /* A variant whose reference run raises the host's Invalid Operation flag is an out-of-domain variant: the console traps there.
+                 * Every thread of the game runs with the R4300 FCSR Invalid enable set (osCreateThread's 0x01000800, the game threads'
+                 * 0x01000E00: nat_platform.h), so an invalid operation (0/0, inf - inf, 0 * inf, sqrt of a negative) raises the FP exception
+                 * instead of producing a NaN, as does an arithmetic operand that is a NaN (the R4300 takes the Unimplemented Operation
+                 * exception for a quiet NaN, always enabled, and Invalid for a signaling one), an ordered compare (c.lt, c.le, ...) with a NaN
+                 * and a cvt / trunc to an integer of a NaN, an infinity or an out-of-range value (Unimplemented). The exception handler has no
+                 * FPU emulation: the thread faults and the game stops. Each host source of FE_INVALID (an invalid operation, a host-signaling
+                 * NaN operand = a MIPS-quiet one, an ordered compare with a NaN, a float to integer conversion out of range) is one of those
+                 * traps. The console never computes a NaN, so the reference's NaN results (their sign and payload follow the host compiler's
+                 * operand order) are no behaviour of the original. DC_FPE_KEEP=1 keeps such variants. */
+                feclearexcept(FE_ALL_EXCEPT);
                 int bad = run_case(&v);
+                if (!bad && fetestexcept(FE_INVALID) && !getenv("DC_FPE_KEEP")) bad = 5;
                 cov_record(c, bad);
                 if (bad && getenv("DC_PERTURB_DEBUG")) fprintf(stderr, "DROP variant %d of case %d: %s\n", n, i, why);
                 if (bad && getenv("DC_PERTURB_WHY")) fprintf(stderr, "variant %d bad=%d: %s\n", n, bad, why);   /* why a variant was dropped (debugging a function with no valid variants) */
@@ -1692,6 +1860,7 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
                 _exit(bad);
             }
             int st; waitpid(pid, &st, 0);
+            if (WIFEXITED(st) && WEXITSTATUS(st) == 5) fpe_dropped++;
             char rf[1200]; snprintf(rf, sizeof rf, "%s/%08X.dcc", tmp, want);
             if (getenv("DC_PERTURB_WHY")) {     /* the variant's run as the parent sees it: a signal, an exit status, the record the reference wrote or not */
                 struct stat rs;
@@ -1712,7 +1881,7 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
     }
     fclose(of);
     snprintf(cmd, sizeof cmd, "rm -rf '%s'", tmp); (void)!system(cmd);
-    printf("PERTURB 0x%08X %s variants=%d valid=%d from %d cases\n", want, g_info->name, tried, made, ran);
+    printf("PERTURB 0x%08X %s variants=%d valid=%d from %d cases fpe_invalid=%d\n", want, g_info->name, tried, made, ran, fpe_dropped);
     return made ? 0 : 3;
 }
 
@@ -1739,8 +1908,11 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--skip") && i + 1 < argc) skip = argv[++i];
         else if (!strcmp(argv[i], "--perturb-out") && i + 1 < argc) pert_out = argv[++i];
         else if (!strcmp(argv[i], "--keep") && i + 1 < argc) parse_keep(argv[++i]);
+        else if (!strcmp(argv[i], "--relocate") && i + 1 < argc) parse_relocate(argv[++i]);
+        else if (!strcmp(argv[i], "--relocate-ptrs") && i + 1 < argc) parse_relocate_ptrs(argv[++i]);
         else if (!strcmp(argv[i], "--const") && i + 1 < argc) parse_const(argv[++i]);
         else if (!strcmp(argv[i], "--fill") && i + 1 < argc) parse_fill(argv[++i]);
+        else if (!strcmp(argv[i], "--fill-overlay") && i + 1 < argc) parse_fill_overlay(argv[++i]);
         else if (!strcmp(argv[i], "--inline") && i + 1 < argc) parse_inline(argv[++i]);
         else if (!strcmp(argv[i], "--inline-queue") && i + 1 < argc) parse_inline_queue(argv[++i]);
         else if (!strcmp(argv[i], "--objects") && i + 1 < argc) g_objects = argv[++i];

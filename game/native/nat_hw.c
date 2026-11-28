@@ -35,6 +35,7 @@
 #include "native/types.h"
 #include "native/nat_hw.h"
 #include "native/nat_kernel_view.h"
+#include "native/nat_gbi.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -284,12 +285,57 @@ void osViSetSpecialFeatures(uint32_t func)
 }
 
 /* ======================================================================== the RSP and the RDP */
-/* osSpTaskLoad copies the task into the RSP's own record with its pointers made physical and DMAs the microcode and its data
- * into IMEM / DMEM; a yielded task resumes from its yield buffer. The RSP is the host's and tasks complete atomically
- * (osSpTaskYielded answers 0), so there is nothing to load here. */
+/* osSpTaskLoad (_VirtualToPhysicalTask) copies the task's OSTask into the RSP's own record, its address words made physical as
+ * osVirtualToPhysical makes them (KSEG0 / KSEG1 masked to the physical address; any other address would need a TLB entry, and the game maps
+ * none: 0xFFFFFFFF), a zero word left zero. A yielded task resumes from its yield buffer: its data is the yield buffer, the task's yielded flag
+ * is cleared, and a loadable microcode is the word the yield saved at the end of the buffer. The record then goes to DMEM and the boot microcode to
+ * IMEM, which is the host RSP's part (osSpTaskStartGo). The host RSP never yields a task (tasks complete atomically, osSpTaskYielded answers 0), so
+ * the yield buffer keeps its .bss zero and the saved microcode word reads 0. */
+#define OS_TASK_YIELDED 0x1u
+#define OS_TASK_LOADABLE 0x4u
+static NatRspTask s_rsp_task;
+
+NatRspTask *nat_hw_rsp_task(void)
+{
+    return &s_rsp_task;
+}
+
+static uint32_t task_physical(uint32_t address)
+{
+    if (address == 0)
+        return 0;
+    if (address >> 30 == 2)         /* KSEG0 or KSEG1, the unmapped segments */
+        return address & 0x1FFFFFFFu;
+    return 0xFFFFFFFFu;
+}
+
 void osSpTaskLoad(OSScTask *task)
 {
-    (void)task;
+    NatRspTask *t = &s_rsp_task;
+
+    t->type = task->task_type;
+    t->flags = task->task_flags;
+    t->ucode_boot = task->ucode_boot;
+    t->ucode_boot_size = task->ucode_boot_size;
+    t->ucode = task_physical(task->ucode);
+    t->ucode_size = task->ucode_size;
+    t->ucode_data = task_physical(task->ucode_data);
+    t->ucode_data_size = task->ucode_data_size;
+    t->dram_stack = task_physical(task->dram_stack);
+    t->dram_stack_size = task->dram_stack_size;
+    t->output_buff = task_physical(task->rdp_buffer);
+    t->output_buff_size = task_physical(gfx_address_of(task->rdp_size));
+    t->data_ptr = task_physical(task->data_ptr);
+    t->data_size = task->data_size;
+    t->yield_data_ptr = task_physical(task->yield_data_ptr);
+    t->yield_data_size = task->yield_data_size;
+    if (t->flags & OS_TASK_YIELDED) {
+        t->ucode_data = t->yield_data_ptr;
+        t->ucode_data_size = t->yield_data_size;
+        task->task_flags &= ~OS_TASK_YIELDED;
+        if (t->flags & OS_TASK_LOADABLE)
+            t->ucode = 0;           /* the yield buffer's last word: never written (see above) */
+    }
 }
 
 /* osSpTaskStartGo: a graphics task goes to the host (the sp_task hook); an audio task is the host mixer's: the RSP part of the hardware layer
@@ -331,7 +377,6 @@ int32_t osDpSetNextBuffer(uint32_t buffer, uint64_t size)
 /* ======================================================================== the PI */
 #define PI_ACCESS_TOKEN_MESSAGE 0
 #define PI_EVENT_MESSAGE ((OSMesg)(uintptr_t)0x22222222u)
-#define OS_ROM_BASE 0xB0000000u             /* osRomBase: the cartridge domain 1 base the device offsets are added to */
 #define CART_PHYSICAL_BASE 0x10000000u
 #define CART_PHYSICAL_END 0x10C00000u       /* the cartridge is 12 MB */
 
@@ -360,6 +405,31 @@ void osCreatePiManager(OSPri pri, OSMesgQueue *cmd_queue, OSMesg *cmd_buffer, in
     s_pi_manager_started = 1;
     s_pi_cmd_queue = cmd_queue;
 }
+
+/* the PI manager for a serializer (nat_kernel_view.h) */
+void nat_hw_pi_view(NatPiView *v)
+{
+    v->started = s_pi_manager_started;
+    v->access_queue_made = s_pi_access_queue_made;
+    v->cmd_queue = s_pi_cmd_queue;
+    v->event_queue = &s_pi_event_queue;
+    v->access_queue = &s_pi_access_queue;
+}
+
+/* the differential harness (nat_kernel_view.h): the manager and the access queue as a recorded state has them (__osPiDevMgr.active and
+ * __osPiAccessQueueEnabled); an access queue the state holds as made is made here, holding its token, as osCreatePiManager makes it */
+void nat_hw_pi_restore(int started, int access_queue_made)
+{
+    s_pi_manager_started = started;
+    if (access_queue_made && !s_pi_access_queue_made) {
+        osCreateMesgQueue(&s_pi_access_queue, s_pi_access_slots, 1);
+        osSendMesg(&s_pi_access_queue, (OSMesg)(uintptr_t)PI_ACCESS_TOKEN_MESSAGE, OS_MESG_NOBLOCK);
+    }
+    s_pi_access_queue_made = access_queue_made;
+}
+
+/* whether the PI manager runs (the differential harness: dc_pi.h) */
+int nat_hw_pi_started(void) { return s_pi_manager_started; }
 
 /* osPiStartDma: the request record as libultra fills it, the transfer from the cartridge at once, the completion message to mq.
  * The PI manager's DMA routine writes PI_CART_ADDR = (handle base 0xB0000000 | devAddr) & 0x1FFFFFFF: the cartridge offset is
@@ -395,7 +465,7 @@ int32_t osPiStartDma(OSIoMesg *mb, int32_t pri, int32_t direction, uint32_t dev_
  * (the game reads 16 words past the end at boot into a local it never reads). */
 int32_t osPiReadIo(uint32_t dev_addr, uint32_t *data)
 {
-    const uint32_t physical = (OS_ROM_BASE | dev_addr | 0xA0000000u) & 0x1FFFFFFFu;
+    const uint32_t physical = (osRomBase | dev_addr | 0xA0000000u) & 0x1FFFFFFFu;   /* osRomBase: the cartridge domain 1 base the boot information gives */
     uint32_t word;
 
     if (physical >= CART_PHYSICAL_BASE && physical < CART_PHYSICAL_END) {

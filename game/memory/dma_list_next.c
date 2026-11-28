@@ -6,13 +6,15 @@
  * and dma_list_done, the list's completion queue. If requests remain, it advances the index and starts
  * a PI read (the loaders' cartridge read, then the completion message) for that
  * entry, completing into the DMA thread's queue, and returns 1. The request record the completion message
- * names is pi_io_message, which keeps the destination and source words of the request (its other words, the
- * type, priority, queue and size, are the same for every request). When the list is exhausted it returns 0 without
+ * names is pi_io_message, filled as osPiStartDma fills it: a read of high priority, the DMA thread's queue, the
+ * destination and source words and the size of the request, no cartridge handle. When the list is exhausted it returns 0 without
  * starting anything.
  *
- * The source word of a request is a SampleSource (nl_samplebank.h): a word inside the sample bank is a bank offset, which the cartridge read
- * serves at the bank's cartridge base plus that offset. Any other word (a sample whose directory word never received the bank's base: 0x100,
- * the codebook of sample 0) names no byte of the bank: no device answers the read and the destination is zero-filled.
+ * The source word of a request is the device address of the read. The PI reads the cartridge at the low 28 bits of any device address (it ORs
+ * in the cartridge segment), so the word is the cartridge word of those bits (a SampleSource, nl_samplebank.h): one inside the sample bank is a
+ * bank offset, which the cartridge read serves at the bank's cartridge base plus that offset. Any other word (a sample whose directory word never
+ * received the bank's base: 0x100, the codebook of sample 0) names no byte of the bank: no device answers the read and the destination is
+ * zero-filled.
  *
  * ROM: 0x8008ABE4 (144 bytes)
  */
@@ -21,6 +23,9 @@
 #include "native/nat.h"
 #include "native/nat_queues.h"
 #include "native/loaders/nl_samplebank.h"
+
+#define PI_MESSAGE_READ 0x0Bu   /* the request record's type for a cartridge read (libultra OS_MESG_TYPE_DMAREAD) */
+#define PI_PRIORITY_HIGH 1u      /* its priority (OS_MESG_PRI_HIGH) */
 
 int boot_res_pi_read_n64(u32 rom, void *dst, u32 len);   /* game/boot/boot_res.c: the cartridge read of the loaders into the game's memory block */
 s32 pp_dma_list_next(void);
@@ -35,9 +40,14 @@ s32 pp_dma_list_next(void)
         index = pi_list.next;
         pi_list.next = (u16)(index + 1);
         request = &pi_list.requests[index];
+        pi_io_message.type = PI_MESSAGE_READ;
+        pi_io_message.pri = PI_PRIORITY_HIGH;
+        pi_io_message.ret_queue = nat_queue(NAT_Q_DMA);
         pi_io_message.dram_addr = request->dst;
         pi_io_message.dev_addr = request->src;
-        source = nl_sample_source_from_word(&nl_sample_bank, request->src);
+        pi_io_message.size = request->length;
+        pi_io_message.pi_handle = 0;
+        source = nl_sample_source_from_word(&nl_sample_bank, SAMPLE_WORD_CART_TAG | (request->src & SAMPLE_WORD_CART_OFFSET));
         if (source.kind != SRC_BANK) {
             memset(request->dst, 0, request->length);
         } else {
@@ -46,7 +56,7 @@ s32 pp_dma_list_next(void)
             if (boot_res_pi_read_n64(cart, request->dst, request->length) != 0)
                 gc_fatal("dma_list_next: cartridge range 0x%06X..0x%06X (%u bytes) is not served", cart, cart + request->length, request->length);
         }
-        osSendMesg(nat_queue(NAT_Q_DMA), &pi_io_message, OS_MESG_NOBLOCK);
+        osSendMesg(pi_io_message.ret_queue, &pi_io_message, OS_MESG_NOBLOCK);
         return 1;
     }
     return 0;

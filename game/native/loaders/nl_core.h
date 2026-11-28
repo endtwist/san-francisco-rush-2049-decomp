@@ -129,6 +129,10 @@ u32           nl_res_n64(const NlRes *r, const void *p);
  * back, converting every pointer to its N64 address. Returns the byte count, 0 on a too-small buffer.
  */
 size_t        nl_res_serialize(const NlRes *r, u8 *out, size_t cap);
+/* The address of a place outside every resource's objects that a serialized pointer names (the game's own block a model level's display list was
+ * pointed at: the track select's venue models): set by the owner of the other places (native/nat_res_typed.c), 0 when it names none. NULL: such
+ * a pointer serializes as 0. */
+extern u32 (*nl_outside_n64)(const void *p);
 /* The same resource as it is right after the game's res_load, before any second-stage loader (lang_text_parse,
  * the venue loader, road_data_load, audio_init) turned file offsets into addresses. */
 size_t        nl_res_serialize_loaded(const NlRes *r, u8 *out, size_t cap);

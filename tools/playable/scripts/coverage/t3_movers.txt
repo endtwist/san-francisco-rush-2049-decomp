@@ -1,8 +1,11 @@
-# fields 9000
-# coverage session (lane w5-nocases2): 1P SINGLE RACE on TRACK 3 (D-right twice on SELECT TRACK), the race autopilot with the runner's waypoints
-# (`hunt 0 4 X Z`) over the road faces that are moving surfaces (collision flag 0x20, scene id in bits 11..15; 141_road_TRACK3.bin): the faces of
-# scenes 13 (x 1593, z -1689), 10 (947, -1616), 12 (586, -1326) and 11 (3770, 2229) lie on the road, by segments 131, 151, 162 and 283. A car whose
-# wheels stand on such a face takes its push direction from the scene (surface_push_apply -> camera_scene_dir_get).
+# fields 6500
+# coverage session (lanes w5-nocases2, w6-left): 1P SINGLE RACE on TRACK 3 (D-right twice on SELECT TRACK) over a road face that is a moving surface
+# (attribute flag 0x20, the scene id in bits 11..15; 141_road_TRACK3.bin). A car whose wheels stand on such a face takes its push direction from the
+# scene (surface_push_apply -> camera_scene_dir_get). TRACK 3's drivable ones (faces 1328, 1329, 1333, 2435, 3318..3320, 4487, 4923) all lie on
+# lower roads off the race line, which the race autopilot never leaves: face 2435 (scene 1, 198 x 211 units at x 1444..1642, z -2285..-2074,
+# y 483..496) is on the lower road of segments 183..215 (y ~480), 70 units under the race line the autopilot drives at field 6000 (x 1590,
+# z -2149, y 563, on segments 60..68). The session races on the autopilot and at field 6000 sets the car's height (Car.RWR y, 0x8014A480) to 495:
+# the car drops onto face 2435 with its heading and speed and drives over it (wheelPoly 2435 from field 6010 to 6090).
 @include ../playthru/_to_mode1p.inc
 press 0 0080
 waitstate 80 2000
@@ -16,10 +19,8 @@ press 0 0080
 phase load
 waitstate 400000 3000
 phase race
-hunt 0 4 1593 -1689
-hunt 0 4 947 -1616
-hunt 0 4 586 -1326
-hunt 0 4 3770 2229
-wait 8000
-hunt 0 0
+auto 0 -1 10
+wait 5106
+poke 8014A480 43F78000
+wait 400
 quit

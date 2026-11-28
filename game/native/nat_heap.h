@@ -98,6 +98,8 @@ void *nat_heap_alloc_top_bytes(Heap *h, u32 size);                            /*
 void *nat_heap_alloc_records(Heap *h, s32 sid, u32 count, u32 n64_stride);
 /* the same records over a payload the caller allocated (count * n64_stride bytes of it) */
 void *nat_heap_records_over(void *payload, s32 sid, u32 count, u32 n64_stride);
+/* the same records made from what the bytes hold (the original's allocator does not clear: a record the game writes only in part keeps the rest) */
+void *nat_heap_records_reuse(void *payload, s32 sid, u32 count, u32 n64_stride);
 /* heap_alloc of `size` bytes, the payload as the records of struct `sid` at its original stride that fill it (zeroed; at least one): a table whose
  * first record the caller types */
 void *nat_heap_alloc_table(Heap *h, s32 sid, u32 size);
@@ -155,4 +157,7 @@ void nat_heap_record_trim(const void *host, u32 count);
  * or with nat_heap_records_detach (the host stays the caller's). */
 void nat_heap_records_attach(s32 sid, const void *place, void *host, u32 count, u32 stride);
 void nat_heap_records_detach(const void *host);
+/* a pointer into a record over a payload after it ended (its bytes released or reused, a caller's records detached): the address the record had, as
+ * the original's word keeps it; 0 when p is in none (the last 1024 ended records are kept, a caller's until its host bytes are attached again) */
+int nat_heap_stale_origin(const void *p, u32 *word);
 #endif

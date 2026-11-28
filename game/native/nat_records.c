@@ -446,7 +446,8 @@ static int place_origin(const void *p, u32 *word)
         *word = r->heap->origin + r->pos + off;
         return 1;
     }
-    return gfx_origin_of(p, word);
+    if (gfx_origin_of(p, word)) return 1;
+    return nat_heap_stale_origin(p, word);   /* a caller's records whose bytes went: the address they had */
 }
 
 /* the heap that holds the original's address word, and the position there */

@@ -21,9 +21,11 @@ void *res_slot_data(s32 index)
     return NAT_AT(res_slots, index).data;
 }
 
-/* The data word of resource slot `index` as the original holds it (the address it gives the slot's block or handle), for the callers that add it to
- * the words of the resource (lang_text_parse) or keep it. */
+/* The data word of resource slot `index` as the original holds it (the address it gives the slot's block or handle; 0 for a slot that holds no data),
+ * for the callers that add it to the words of the resource (lang_text_parse) or keep it. */
 u32 pp_res_slot_data_get(s32 index)
 {
-    return heap_payload_origin(NAT_AT(res_slots, index).data);
+    const void *data = NAT_AT(res_slots, index).data;
+
+    return data != NULL ? heap_payload_origin(data) : 0u;
 }

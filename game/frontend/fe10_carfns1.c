@@ -666,11 +666,9 @@ void fe_car_models_reset(void)
 
     for (i = 0; i < 52; i++)
         model_reset(&car_select_models[i]);
-    /* the ready flags of the 52 car ids: the original clears the flag bytes of ids 0..9, 24..33 and 48..51 (the bytes its record view of
-     * ids 8..51 names: flag, flag1, active, marker, value of two 24-byte records and the data word of the first) */
+    /* the ready flags of the 52 car ids: the original clears all 52 bytes, four per pass of its model loop (0x8013FE90 .. 0x8013FEC3) */
     for (i = 0; i < 52; i++)
-        if (i < 10 || (i >= 24 && i < 34) || i >= 48)
-            car_model_slot_ready[i] = 0;
+        car_model_slot_ready[i] = 0;
 }
 
 /* ROM: 0x8039D6A4 */
