@@ -17,6 +17,7 @@
 #include "../tools/native/harness/dc_iface.h"
 #include "runtime/pp_rt.h"
 #include "runtime/pp_registry.h"
+#include "native/nat_bits.h"
 #include "runtime/test/mipsi.h"
 #include <setjmp.h>
 #include <signal.h>
@@ -105,6 +106,7 @@ s32  fe_after_title_text(void *blit);
 s32  fe_menu_row_enabled(s32 row);
 s32  fe_menu_sequence(void);
 void fe_menu_screen(void);
+void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);   /* boot/title_pos_calc.c */
 void fe_menu_enter(void);
 void fe_menu_update(void);
 void fe_menu_draw_3d(void);
@@ -152,6 +154,7 @@ int dc_case_exit_word(u32 n64, u32 *val) { (void)n64; (void)val; return 0; }
 const u32 *dc_real_callee_words(u32 *n, u32 lo, u32 hi) { (void)lo; (void)hi; *n = 0; return NULL; }
 const u32 *dc_si_recorded_read(u32 *n, u32 lo, u32 hi) { (void)lo; (void)hi; *n = 0; return NULL; }
 int dc_si_answer(u8 *block) { (void)block; return 0; }
+u32 dc_case_running_function(void) { return 0; }   /* no diffcheck case runs here: no function under test */
 
 /* the platform objects of the image (the kernel's queues, threads and locks, the PIF block, the VI clock, the pak file systems: state_native.c
  * dc_native_prepare) made from every nonzero word of the case's image, as the replay makes them from the words a recorded call touched */
@@ -198,6 +201,7 @@ static u32 g_postb_at[64]; static u8 g_postb_val[64]; static int g_npostb;
 typedef struct { u16 type; u8 status, errnum; } OSContStatusO;                  /* boot_libultra.h's records (nat_platform.h OSContStatus, OSContPad) */
 typedef struct { u16 button; s8 stick_x, stick_y; u8 errnum; } OSContPadO;
 static u32 get32(u32 p);
+static u32 run_title_pos(const u32 *a);   /* below put32 / get32 */
 /* __scSchedule's out-parameters are the caller's two task words (a[1], a[2]): host cells holding their tasks, written back as the tasks' addresses */
 static u32 run_schedule(const u32 *a)
 {
@@ -386,6 +390,7 @@ static Target T[] = {
     { "fe_menu_update", 0x8038F79Cu, 0x7F4u, run_fe_menu_update, NULL, 0 },
     { "fe_menu_draw3d", 0x803ADDA8u, 0x418u, run_fe_menu_draw3d, NULL, 0 },
     { "fe_menu_screen", 0x803AE1C0u, 0x35Cu, run_fe_menu_screen, NULL, 1 },
+    { "title_pos",     0x800A6244u, 0x1C0u, run_title_pos,     NULL, 0 },
     { "obj_create16",  0x8008E398u, 0x28u,  run_obj_create16,  NULL, 1 },
     /* players screen (boot_players.c): implicit interfaces as IPA maps */
     { "fe_players",    0x8039842Cu, 0x70Cu, run_fe_players,
@@ -521,6 +526,22 @@ static u32 g_stub_v0[MAXSTUB], g_stub_addr[MAXSTUB]; static int g_nstub, g_stub_
 #define CALLLOG 0x007FC000u
 static void put32(u32 p, u32 v) { mipsi_mem[p] = (u8)(v >> 24); mipsi_mem[p + 1] = (u8)(v >> 16); mipsi_mem[p + 2] = (u8)(v >> 8); mipsi_mem[p + 3] = (u8)v; }
 static u32 get32(u32 p) { return (u32)mipsi_mem[p] << 24 | (u32)mipsi_mem[p + 1] << 16 | (u32)mipsi_mem[p + 2] << 8 | mipsi_mem[p + 3]; }
+/* title_pos_calc takes host floats: the point (3) and the gfx state (3x3 matrix, position: 12) are read from the image as the ROM reads them (a
+ * model record the image was imported from, or the designed scratch words), and the camera point and the two s16 screen coordinates are stored
+ * back as the ROM stores them, after the export (g_post: the scratch words of the case, no model record) */
+static u32 run_title_pos(const u32 *a)
+{
+    f32 node[3], gfx[12], cam[3];
+    s16 xy[2];
+    for (int i = 0; i < 3; i++) node[i] = nat_bits_f32(get32((a[1] & 0x1FFFFFFFu) + 4u * (u32)i));
+    for (int i = 0; i < 12; i++) gfx[i] = nat_bits_f32(get32((a[2] & 0x1FFFFFFFu) + 4u * (u32)i));
+    title_pos_calc((s32)a[0], node, gfx, a[3] ? cam : NULL, xy);
+    g_npost = 0;
+    if (a[3])
+        for (int i = 0; i < 3; i++) { g_post_at[g_npost] = (a[3] & 0x1FFFFFFFu) + 4u * (u32)i; g_post_val[g_npost++] = nat_f32_bits(cam[i]); }
+    g_post_at[g_npost] = a[4] & 0x1FFFFFFFu; g_post_val[g_npost++] = (u32)(u16)xy[0] << 16 | (u16)xy[1];
+    return 0;
+}
 /* The ROM calls the native port leaves out by design: the platform has no counterpart and nothing reads the result (each one is named where it
  * is dropped). The ROM side's stub still returns its V0 and stores its @PADDR, but logs no record of these calls, so the call log compares
  * the calls both sides make. */
@@ -1238,7 +1259,7 @@ int main(int argc, char **argv)
     orc_skips_load(cases);
     FILE *f = fopen(cases, "r");
     if (!f) { perror(cases); return 2; }
-    char line[8192]; int ln = 0;
+    char line[8192]; int ln = 0, unknown = 0;
     while (fgets(line, sizeof line, f)) {
         ln++;
         char *h = strchr(line, '#'); if (h) *h = 0;
@@ -1247,7 +1268,7 @@ int main(int argc, char **argv)
         if (k < 2) continue;
         if (!selected(only, name)) continue;
         Target *t = find(name);
-        if (!t) { printf("FAIL unknown target %s line %d\n", name, ln); continue; }
+        if (!t) { printf("FAIL unknown target %s line %d\n", name, ln); unknown++; continue; }
         const char *pk = NULL, *ag = NULL, *sb = NULL, *sp = NULL;
         const char *ex[6] = { extra, extra2, extra3, extra4, extra5, extra6 };   /* 6 option tokens */
         for (int e = 0; e < 6 && e < k - 2; e++) {
@@ -1276,7 +1297,7 @@ int main(int argc, char **argv)
     }
     fclose(f);
     FILE *rep = covrep ? fopen(covrep, "w") : NULL;
-    int bad = 0;
+    int bad = unknown > 0;   /* a case naming a target this oracle does not run validates nothing: the run fails */
     for (int i = 0; i < NT; i++) {
         Target *t = &T[i];
         if (!selected(only, t->name)) continue;
