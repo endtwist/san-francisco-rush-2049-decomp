@@ -1812,9 +1812,24 @@ static HandleSlot *dc_heap_slot_at(Heap *h, u32 at)
     }
 }
 
+/* at lies in the slot array record of one of the heap's handle tables past the table's count (no slot of it: the original's lookup does not take it for a
+ * handle) */
+static int dc_heap_past_slots(Heap *h, u32 at)
+{
+    for (HeapHandleTable *t = NULL;;) {
+        HandleSlotArray *slots = t ? t->slots : h->tbl_slots;
+        u32 count = (u32)(t ? t->count : h->tbl_count), base = slots != NULL && !nat_is_token(slots) ? nat_obj_n64(slots) : 0;
+        u32 held = (u32)(sizeof(HandleSlotArray) / sizeof(HandleSlot));
+        if (base && at >= base + 4u * count && at < base + 4u * held) return 1;
+        t = t ? t->next : h->tbl_next;
+        if (t == NULL || nat_is_token(t)) return 0;
+    }
+}
+
 /* a `void *` argument at the payload of a block of the case's heaps is that arena place (the game passes the place heap_alloc gave); one in the slot array
  * of a heap's handle table is that slot (a handle: heap_free of a handle, heap_block_find takes the payload its slot holds). The slot arrays live in the
  * payload of a block of the heap (the first block holds the header's table), so the slot test comes first. */
+#define DC_OVERLAY_REGION 0x8038A400u    /* the payload of the overlay region block in the original (nat_heap.c OVERLAY_REGION_ORIGIN) */
 void *dc_native_payload_arg(u32 at)
 {
     for (u32 i = 0; i < dc_nheaps; i++) {
@@ -1825,6 +1840,15 @@ void *dc_native_payload_arg(u32 at)
     }
     for (u32 i = 0; i < dc_nblocks; i++)
         if (dc_blocks[i].at + DC_BLOCK_HEADER_BYTES == at) return nat_heap_block_payload(dc_blocks[i].b);
+    {   /* the payload of the overlay region block (the original's 0x8038A400, whose bytes the overlay's statics are): the place overlay_region() gives the
+         * game's heap_alloc_at / heap_free of the region; an address of a case heap's arena that no member or object holds, or that lies in a handle slot
+         * array past its slots: that arena byte */
+        Heap *h = nat_heap_default();
+        if (h != NULL && h->arena != NULL && at == DC_OVERLAY_REGION && at >= h->origin && at < h->end) return overlay_region();
+        for (u32 i = 0; i < dc_nheaps; i++)
+            if (dc_heaps[i]->arena != NULL && at >= dc_heaps[i]->origin && at < dc_heaps[i]->end && (nat_is_token(nat_map_host(at)) || dc_heap_past_slots(dc_heaps[i], at)))
+                return nat_heap_place(dc_heaps[i], at - dc_heaps[i]->origin);
+    }
     return NULL;
 }
 

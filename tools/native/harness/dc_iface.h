@@ -57,7 +57,8 @@ void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 n);
  * arena needs that the case does not hold (dc_assume_word: they join the entry image). Default: nothing. */
 void dc_native_heap_arg(u32 n64);
 /* Optional: the native pointer of a `void *` argument at n64 that is the payload of a heap block whose header the case holds (the game passes the arena
- * place heap_alloc gave; a global block of the address map that lies over the payload, an overlay's statics, is not it). NULL: no such payload. */
+ * place heap_alloc gave; a global block of the address map that lies over the payload, an overlay's statics, is not it), the overlay region's payload
+ * (overlay_region()), or an arena byte of a case heap that no member or object holds. NULL: no such payload. */
 void *dc_native_payload_arg(u32 n64);
 void dc_assume_word(u32 n64, u32 v);
 int dc_case_exit_word(u32 n64, u32 *val);
