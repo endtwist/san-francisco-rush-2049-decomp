@@ -397,7 +397,7 @@ static OSMesgQueue *kq_vi(void) { NatViView v; nat_hw_vi_view(&v); return (OSMes
 OSMesgQueue *boot_sim_queue(void);                                         /* boot_spine.c */
 static OSMesgQueue *kq_sim(void) { return boot_sim_queue(); }                 /* the simulation thread's client queue (kernel_image.c) */
 /* the PI manager (nat_hw.c): its event queue and access queue are nat_hw's, the original's __osPiDmaQueue 0x80037A80 (slots 0x80037A98) and __osPiAccessQueue
- * 0x80037AB0 (slots 0x80037AC8); the command queue is the caller's record (the boot's 0x8002EE08, 200 slots from 0x8002EE20), which the native boot does not make
+ * 0x80037C78 (slots 0x80037C70, made by __osPiCreateAccessQueue 0x8000DBC0; 0x80037AB0 is inside __osContPifRam 0x80037AA0..0x80037ADF); the command queue is the caller's record (the boot's 0x8002EE08, 200 slots from 0x8002EE20), which the native boot does not make
  * (boot_spine.c: osCreatePiManager is dropped there), so the harness holds it for an osCreatePiManager case (dc_native_platform_block) */
 #define DC_PI_CMD_QUEUE 0x8002EE08u
 #define DC_PI_CMD_SLOTS 0x8002EE20u
@@ -418,7 +418,7 @@ static const DcKQueueAt dc_kqueues[] = {
     { kq_si_access, 0x80037C98u, 0x80037C90u }, { kq_eeprom, 0x80037B08u, 0x80037B20u }, { kq_vi, 0x800366A0u, 0x800366B8u },     /* tools/playable/kernel_image.c */
     { kq_sim, 0x8017A498u, 0x8017A4B8u },
     { boot_dma_queue, 0x80035410u, 0x8002F140u }, { boot_pi_queue, 0x80035428u, 0x8002F160u },   /* the main thread's two DMA completion queues (boot.h) */
-    { kq_pi_event, 0x80037A80u, 0x80037A98u }, { kq_pi_access, 0x80037AB0u, 0x80037AC8u }, { kq_pi_cmd, DC_PI_CMD_QUEUE, DC_PI_CMD_SLOTS },
+    { kq_pi_event, 0x80037A80u, 0x80037A98u }, { kq_pi_access, 0x80037C78u, 0x80037C70u }, { kq_pi_cmd, DC_PI_CMD_QUEUE, DC_PI_CMD_SLOTS },
 };
 #define DC_NKQUEUES (sizeof dc_kqueues / sizeof dc_kqueues[0])
 static OSMesgQueue *kq_host(u32 n64)
@@ -874,23 +874,20 @@ static void export_vi_manager(u8 *rdram)
 #define DC_PI_ACCESS_ENABLED 0x8002C4A0u
 #define DC_PI_RAW_START_DMA 0x8000DCD0u
 #define DC_PI_E_RAW_START_DMA 0x8000DDA0u
-static int dc_pi_started0, dc_pi_access_made0, dc_pi_access_restored;
+static int dc_pi_started0, dc_pi_access_made0;
 static void pi_manager_prepare(const u32 *w, u32 n)
 {
     NatPiView v;
     u32 x;
-    int made_before;
 
+    /* an access queue the entry words say exists (__osPiAccessQueueEnabled) is made here, before prepare_made: it is the case's queue, not one the call
+     * made, so export_made leaves its words as the case has them (a designed case's queue words need not be a queue's: the original's take and give of
+     * the lock leave them as they were) */
     nat_hw_pi_view(&v);
-    made_before = v.access_queue_made;
     nat_hw_pi_restore(entry_word(w, n, DC_PI_MGR, &x) ? x != 0 : v.started, entry_word(w, n, DC_PI_ACCESS_ENABLED, &x) ? x != 0 : v.access_queue_made);
     nat_hw_pi_view(&v);
     dc_pi_started0 = v.started;
     dc_pi_access_made0 = v.access_queue_made;
-    /* an access queue the entry words say exists (__osPiAccessQueueEnabled) is made here, after prepare_made: it is the case's queue, not one the call made,
-     * so export_made leaves its words as the case has them (a designed case's queue words need not be a queue's: the original's take and give of the lock
-     * leave them as they were) */
-    dc_pi_access_restored = v.access_queue_made && !made_before;
 }
 static void export_pi_manager(u8 *rdram)
 {
@@ -921,7 +918,6 @@ static void export_made(u8 *rdram)
         u32 buf, a = kq_addr(q, &buf);
         if (!a) continue;
         if (q == nat_host_lock_object(NAT_HL_SND) && !(dc_snd_lock_made0 == 0 && snd_lock_created != 0)) continue;     /* made by the getter, not by the call */
-        if (q == kq_pi_access() && dc_pi_access_restored) continue;                                                   /* the case's own queue (pi_manager_prepare) */
         kput(rdram, a + 0x00, K_THREAD_TAIL);
         kput(rdram, a + 0x04, K_THREAD_TAIL);
         kput(rdram, a + 0x08, (u32)q->validCount);
@@ -2300,12 +2296,12 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     prepare_kernel(w, n);
     prepare_running_priority(w, n);
     vi_custom_prepare(w, n);
+    pi_manager_prepare(w, n);     /* before prepare_made: an access queue the entry words make is the case's, not one the call made (export_made) */
     prepare_made();
     frame_request_place(objects);
     pif_prepare(w, n);
     vi_clock_prepare(w, n);
     vi_contexts_prepare(w, n);
-    pi_manager_prepare(w, n);
     pfs_prepare(w, n);
     prepare_locks_waiters();
     if (objects && wanted(objects, "heap_handles", NULL)) dc_heap_handles_prepare(w, n);   /* `dc-objects: heap_handles`: the handle tables first */

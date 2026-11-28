@@ -425,6 +425,8 @@ static void apply_patch(const u32 *ph, const u32 *va, int n)
  * answered (it does not run), else when the running code passes that switch point (dc_switch_point: the harness's own OS calls and pp_spin; the native
  * kernel's through nat_switch_hook). An event the run never reaches, or reaches in another switch function, fails the case. */
 static int g_callee_depth;
+static u32 reloc_place(u32 p);          /* --relocate (reference_bugs.tsv), below parse_relocate */
+static u32 reloc_value(u32 p, u32 v);
 static unsigned char *g_ev_done;
 static int g_in_call;           /* the function under test is running (the import, the preparation and the export make platform calls too) */
 /* the address of the function under test, when its call is running (not the import, the preparation or the export): the PIF read of __osSiRawStartDma under
@@ -1307,11 +1309,24 @@ static int run_case_f(const DCase *c)
         u32 p = c->w[3 * i], want = c->w[3 * i + 2], got = peek_word(gc_rdram, pp_scratch, p);
         if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp) continue;   /* the call's own frame and its callees' frames: recorded as input only */
         if (p >= GC_RDRAM_SIZE && 0x80000000u + p >= c->entry_sp && 0x80000000u + p < c->entry_sp + 16u) continue;   /* the o32 home slots of a0..a3: the callee's own spill area (the original may save its register arguments there; native code has no registers) */
+        if (reloc_place(p) != p) {            /* a word the reference keeps where the ROM does not (--relocate): the ROM's place holds it, this one keeps its entry */
+            u32 at = reloc_place(p), there = peek_word(gc_rdram, pp_scratch, at), entry = c->w[3 * i + 1];
+            if (there != reloc_value(p, want) && shown++ < (getenv("DC_SHOW") ? atoi(getenv("DC_SHOW")) : 6))
+                fail("word 0x%08X = %08X, recorded %08X at the reference's 0x%08X (reference_bugs.tsv)", 0x80000000u | at, there, reloc_value(p, want), 0x80000000u | p);
+            if (got != entry && shown++ < (getenv("DC_SHOW") ? atoi(getenv("DC_SHOW")) : 6))
+                fail("word 0x%08X = %08X, entry %08X (the ROM keeps the reference's place of a moved record as it was: reference_bugs.tsv)", 0x80000000u | p, got, entry);
+            continue;
+        }
+        want = reloc_value(p, want);
         if (got != want && shown++ < (getenv("DC_SHOW") ? atoi(getenv("DC_SHOW")) : 6)) fail("word 0x%08X = %08X, recorded %08X (entry %08X)", 0x80000000u | p, got, want, c->w[3 * i + 1]);   /* DC_SHOW=N: the first N differing words */
     }
-    /* words outside the recorded set must be as they were */
+    /* words outside the recorded set must be as they were (the ROM's place of a moved recorded word was compared above) */
     u8 *mark = calloc((GC_RDRAM_SIZE + PP_SCRATCH_SIZE) >> 5, 1);
-    for (u32 i = 0; i < c->nw; i++) mark[c->w[3 * i] >> 5] |= (u8)(1u << ((c->w[3 * i] >> 2) & 7));
+    for (u32 i = 0; i < c->nw; i++) {
+        u32 at = reloc_place(c->w[3 * i]);
+        mark[c->w[3 * i] >> 5] |= (u8)(1u << ((c->w[3 * i] >> 2) & 7));
+        mark[at >> 5] |= (u8)(1u << ((at >> 2) & 7));
+    }
     int stray = 0;
     for (u32 p = 0; p < GC_RDRAM_SIZE + PP_SCRATCH_SIZE; p += 4) {
         if (mark[p >> 5] & (1u << ((p >> 2) & 7))) continue;
@@ -1335,6 +1350,47 @@ static int ptr_like(u32 v) { return v >= 0x80000000u && v < 0x80840000u; }
  * program, not a different input. The converted file lists them in a `dc-keep:` line of its header. */
 #define DC_NKEEP 32
 static u32 g_keep_lo[DC_NKEEP], g_keep_hi[DC_NKEEP]; static int g_nkeep;
+/* --relocate REF_LO:REF_HI:ROM_LO[,...] and --relocate-ptrs ADDR[,...] (hex, tools/native/reference_bugs.tsv via dc.py): a record the reference (which recorded
+ * the cases) puts at [REF_LO, REF_HI) and the ROM at ROM_LO. The recorded words of the range are compared at the ROM's place, the range itself must keep its
+ * entry words (the ROM never writes there), and a word of --relocate-ptrs whose recorded value lies in a range holds the ROM's address of it */
+#define DC_NRELOC 8
+#define DC_NRELOC_PTRS 16
+static u32 g_reloc_lo[DC_NRELOC], g_reloc_hi[DC_NRELOC], g_reloc_rom[DC_NRELOC], g_reloc_ptr[DC_NRELOC_PTRS];
+static int g_nreloc, g_nreloc_ptrs;
+static void parse_relocate(const char *s)
+{
+    while (*s && g_nreloc < DC_NRELOC) {
+        char *e;
+        g_reloc_lo[g_nreloc] = (u32)strtoul(s, &e, 16) & 0x1FFFFFFFu;
+        if (*e != ':') break;
+        g_reloc_hi[g_nreloc] = (u32)strtoul(e + 1, &e, 16) & 0x1FFFFFFFu;
+        if (*e != ':') break;
+        g_reloc_rom[g_nreloc++] = (u32)strtoul(e + 1, &e, 16) & 0x1FFFFFFFu;
+        s = (*e == ',') ? e + 1 : e;
+    }
+}
+static void parse_relocate_ptrs(const char *s)
+{
+    while (*s && g_nreloc_ptrs < DC_NRELOC_PTRS) {
+        char *e;
+        g_reloc_ptr[g_nreloc_ptrs++] = (u32)strtoul(s, &e, 16) & 0x1FFFFFFFu;
+        if (e == s) break;
+        s = (*e == ',') ? e + 1 : e;
+    }
+}
+/* the ROM's place of reference word p (physical), or p itself when no range moves it */
+static u32 reloc_place(u32 p)
+{
+    for (int k = 0; k < g_nreloc; k++) if (p >= g_reloc_lo[k] && p < g_reloc_hi[k]) return p - g_reloc_lo[k] + g_reloc_rom[k];
+    return p;
+}
+/* the recorded value of word p as the ROM has it: a pointer word's address inside a moved range is the ROM's */
+static u32 reloc_value(u32 p, u32 v)
+{
+    for (int i = 0; i < g_nreloc_ptrs; i++)
+        if (g_reloc_ptr[i] == p) { u32 q = reloc_place(v & 0x1FFFFFFFu); return q != (v & 0x1FFFFFFFu) ? (v & 0xE0000000u) | q : v; }
+    return v;
+}
 static void parse_keep(const char *s)
 {
     while (*s && g_nkeep < DC_NKEEP) {
@@ -1780,6 +1836,8 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--skip") && i + 1 < argc) skip = argv[++i];
         else if (!strcmp(argv[i], "--perturb-out") && i + 1 < argc) pert_out = argv[++i];
         else if (!strcmp(argv[i], "--keep") && i + 1 < argc) parse_keep(argv[++i]);
+        else if (!strcmp(argv[i], "--relocate") && i + 1 < argc) parse_relocate(argv[++i]);
+        else if (!strcmp(argv[i], "--relocate-ptrs") && i + 1 < argc) parse_relocate_ptrs(argv[++i]);
         else if (!strcmp(argv[i], "--const") && i + 1 < argc) parse_const(argv[++i]);
         else if (!strcmp(argv[i], "--fill") && i + 1 < argc) parse_fill(argv[++i]);
         else if (!strcmp(argv[i], "--inline") && i + 1 < argc) parse_inline(argv[++i]);

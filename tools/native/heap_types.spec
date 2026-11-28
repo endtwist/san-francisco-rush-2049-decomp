@@ -23,7 +23,7 @@
 # Edits of the final model (after names and the prune pass; the lanes' changes to the generated files are recorded this way):
 #   structattr NAME | ...   attributes and @-lines of a generated struct        memberattr STRUCT MEMBER | ...   fn= ptr= kind= name= count= and the above
 #   addmember STRUCT NAME OFF KIND [TARGET] | ...    delmember STRUCT NAME       keepstruct BLOCK [N64SIZE]   a one-member placeholder block stays a struct
-#   addroot NAME ADDR KIND|STRUCT COUNT [STRIDE] | ...    rootattr NAME | drop | count= base= struct= stride= kind= ptr= fn= src= w= tsv_target= late=N macro=PTR_ROOT|TEXT_ROOT
+#   addroot NAME ADDR KIND|STRUCT COUNT [STRIDE] | ...    rootattr NAME | drop (drop=type: its record type too) | count= base= struct= stride= kind= ptr= fn= src= w= tsv_target= late=N macro=PTR_ROOT|TEXT_ROOT
 #   rawdrop LO HI / rawadd LO HI   bytes that leave / join the untyped runs     rawgap ADDR N   N unused nat_raw_store bytes before the run at ADDR
 # Presentation (types.h, native_layout.c, nat_callbacks.c, native_model.md): hinclude, cinclude, htypedef, cdoc / cdoc+ / cdoc=, place, rgroup, text,
 # bssclear, ctail, mdtext, cbgroup / cbtext / cbhtext, `| adapter=hand` on a callback line: see load_presentation and parse_fn_decls in gen_native.py.
@@ -5184,6 +5184,11 @@ memberattr battle_state_t fog | count=27
 rootattr state_fog_red | drop
 rootattr state_fog_green | drop
 rootattr state_fog_blue | drop
+#   __osContPifRam 0x80037AA0..0x80037ADF: the 64-byte PIF block, eight 8-byte channel frames (__OSContRequesFormat / __OSContReadFormat; the PIF status
+#   byte is the block's last). The sessions' accesses at 0x80037AB0.. are frame 2's bytes, not a queue: libultra's __osPiAccessQueue is 0x80037C78 (slots
+#   0x80037C70), made by __osPiCreateAccessQueue 0x8000DBC0, a platform object of nat_hw.c (s_pi_access_queue)
+rootattr pifram | count=8
+rootattr pi_access_queue_record | drop=type
 #   roots the lanes added, retyped, resized or removed in the generated files (applied to the final model; the untyped runs give up their bytes)
 rootattr pending_fb | ptr=u16
 rootattr timerlist | drop

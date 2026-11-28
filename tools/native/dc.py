@@ -1589,9 +1589,29 @@ UNWRAPPED = {}      # target ROM address -> recorded callee addresses the harnes
 _OWN = {}
 
 
+def reference_bugs():
+    """tools/native/reference_bugs.tsv: {function address: [(ref_lo, ref_hi, rom_lo, pointer_words)]}, the records the reference puts elsewhere than the ROM"""
+    out = {}
+    path = os.path.join(HERE, 'reference_bugs.tsv')
+    if not os.path.exists(path):
+        return out
+    for n, line in enumerate(open(path), 1):
+        if line.startswith('#') or not line.strip():
+            continue
+        cols = line.rstrip('\n').split('\t')
+        if cols[0] == 'function':
+            continue
+        if len(cols) != 7 or not all(c.strip() for c in cols):
+            die('%s:%d: a reference bug row needs function, address, ref_lo, ref_hi, rom_lo, pointer_words, evidence' % (path, n))
+        out.setdefault(int(cols[1], 16), []).append((int(cols[2], 16), int(cols[3], 16), int(cols[4], 16), [int(x, 16) for x in cols[5].split(',')]))
+    return out
+
+
 def hflags(addr):
-    """the harness flags of a target: its header lines (hdr_flags) and its unwrapped callees"""
-    return HDR.get(addr, []) + (['--direct', ','.join('%08x' % x for x in UNWRAPPED[addr])] if UNWRAPPED.get(addr) else [])
+    """the harness flags of a target: its header lines (hdr_flags), its unwrapped callees and its reference bugs (--relocate)"""
+    rel = reference_bugs().get(addr, [])
+    relf = ['--relocate', ','.join('%08x:%08x:%08x' % (lo, hi, rom) for lo, hi, rom, _ in rel), '--relocate-ptrs', ','.join(sorted(set('%08x' % w for r in rel for w in r[3])))] if rel else []
+    return HDR.get(addr, []) + (['--direct', ','.join('%08x' % x for x in UNWRAPPED[addr])] if UNWRAPPED.get(addr) else []) + relf
 
 
 def own_srcs(tree, addr):

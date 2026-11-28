@@ -1,0 +1,7 @@
+# tools/native/reference_bugs.tsv: where the reference (main's unconverted C, which recorded the cases) puts a record somewhere other than the ROM does, so
+# native follows the ROM (design_decisions.tsv). diffcheck (dc.py --relocate) moves the recorded words of [ref_lo, ref_hi) to rom_lo.. for every case of the
+# function: native must leave ref_lo..ref_hi at their entry values and hold the recorded values at the ROM's place; the words of pointer_words hold, for a
+# recorded value inside a moved range, the ROM's address of it. Every other word of the case is compared as recorded.
+function	address	ref_lo	ref_hi	rom_lo	pointer_words	evidence
+osCreatePiManager	0x80008210	0x80037AB0	0x80037AC8	0x80037C78	0x8002C390,0x80037AC4	__osPiAccessQueue: ROM __osPiCreateAccessQueue 0x8000DBC0 makes it at 0x80037C78 (osCreateMesgQueue a0 = 0x80037C78, a1 = 0x80037C70, 1 slot) and osCreatePiManager stores __osPiDevMgr.acs_queue (0x8002C390) = 0x80037C78 (0x800082F0 addiu, 0x80008314 sw); main's game/boot/boot_os.c:834-843 makes it at 0x80037AB0 (slots 0x80037AC8) and stores 0x80037AB0, which is inside __osContPifRam 0x80037AA0..0x80037ADF; native: nat_hw.c s_pi_access_queue, exported at 0x80037C78 (tools/native/harness/state_native.c dc_kqueues)
+osCreatePiManager	0x80008210	0x80037AC8	0x80037ACC	0x80037C70	0x8002C390,0x80037AC4	the access queue's one message slot: ROM 0x80037C70 (__osPiCreateAccessQueue 0x8000DBDC a1), main's boot_os.c:834 0x80037AC8
