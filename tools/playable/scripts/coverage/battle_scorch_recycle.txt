@@ -1,0 +1,21 @@
+# fields 6000
+# coverage session (lane w6-left): the scorch ring's recycle path (battle_scorch_place -> record_top_flag_set). The ring holds 25 marks and recycles
+# its oldest only once it is full; a battle lays one mark per car explosion (explosion_flipbook_update, its fourth frame), and battle_kills (2P
+# BATTLE 1, both players hunting, health poked to 1) makes two explosions in 25000 fields, at fields 1838 and 2492. So the session plays
+# battle_kills' first round and, after the first mark (ring slot 0, a real poly record of prim_alloc), pokes the ring full with its next slot 0
+# (scorch_ring 0x80399A70: full byte +0, next halfword +2): the second explosion recycles slot 0's record as a full ring does.
+@include _battle2p_go.inc
+phase battle
+wait 200
+poke 80152B9C 041E
+poke 80152F54 041E
+poke 80152B9E 0001
+poke 80152F56 0001
+hunt 0 1
+hunt 1 1
+wait 824
+poke 80399A70 01000000
+wait 1500
+hunt 0 0
+hunt 1 0
+quit

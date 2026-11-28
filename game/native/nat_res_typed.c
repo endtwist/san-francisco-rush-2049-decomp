@@ -11,6 +11,7 @@
 #include "native/nat_pak_image.h"
 #include "native/nat_ghost.h"
 #include "native/nat_gbi.h"
+#include "native/nat_kernel_view.h"
 
 #define TYPED_SLOTS 64      /* the resource slot table */
 #define TYPED_HOSTS 8
@@ -320,10 +321,12 @@ u8 *ghost_stream(GhostHeader *block)
  * The words of a display list and of an RSP task are addresses of the original's memory (the microcode and the renderer resolve them), so the word of a place
  * is the original's address of that place: a heap place (an arena byte or a record over a payload: heap_payload_origin), a place of the layout table (a root
  * element or member: nat_root_origin), an object of a loaded resource (the loader's own map: nl_res_n64), the output blocks of the frame (the two frame blocks
- * and the two vertex buffers, at their places in the boot segment's .bss), a run a lane still registers (nat_foreign_origin), or a token (the word itself). */
+ * and the two vertex buffers, at their places in the boot segment's .bss), the RDP output size record a graphics task names (its place in the .bss), a run a
+ * lane still registers (nat_foreign_origin), or a token (the word itself). */
 #define FRAME_BLOCK_ORIGIN_A 0x800586D0u    /* origin: the boot segment's .bss, the command block of frame task 0 */
 #define FRAME_BLOCK_ORIGIN_B 0x8006A090u    /* origin: the boot segment's .bss, the command block of frame task 1 */
 #define VTX_BUFFER_ORIGIN 0x80161498u       /* origin: the vertex buffers of the two frames (51200 bytes each), above the game's data */
+#define RDP_SIZE_ORIGIN 0x80084A50u         /* origin: the boot segment's .bss, the RDP output size record of the graphics tasks (frame_task_submit.c) */
 
 static const struct { const void *host; u32 size; u32 origin; } frame_outputs[4] = {
     { &frame_dl[0], (u32)sizeof frame_dl[0], FRAME_BLOCK_ORIGIN_A },
@@ -381,6 +384,10 @@ int gfx_origin_of(const void *p, u32 *word)
             *word = frame_outputs[i].origin + (u32)((const u8 *)p - lo);
             return 1;
         }
+    }
+    if (p == frame_task_rdp_size_object()) {
+        *word = RDP_SIZE_ORIGIN;
+        return 1;
     }
     return nat_foreign_origin(p, word);
 }
@@ -460,6 +467,8 @@ void *gfx_object_at(u32 word)
     for (i = 0; i < 4; i++)
         if (word >= frame_outputs[i].origin && word - frame_outputs[i].origin < frame_outputs[i].size)
             return (u8 *)frame_outputs[i].host + (word - frame_outputs[i].origin);
+    if (word == RDP_SIZE_ORIGIN)
+        return (void *)frame_task_rdp_size_object();
     if ((p = nat_root_place(word)) != NULL)
         return p;
     return nat_foreign_host(word);

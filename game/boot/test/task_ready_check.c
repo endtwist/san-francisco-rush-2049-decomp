@@ -43,6 +43,7 @@ int dc_case_exit_word(u32 n64, u32 *val) { (void)n64; (void)val; return 0; }
 const u32 *dc_real_callee_words(u32 *n, u32 lo, u32 hi) { (void)lo; (void)hi; *n = 0; return NULL; }
 const u32 *dc_si_recorded_read(u32 *n, u32 lo, u32 hi) { (void)lo; (void)hi; *n = 0; return NULL; }
 int dc_si_answer(u8 *block) { (void)block; return 0; }
+u32 dc_case_running_function(void) { return 0; }   /* no diffcheck case runs here: no function under test */
 
 #define SC 0x8002E8E8u
 #define VI_CURR 0x8002C460u

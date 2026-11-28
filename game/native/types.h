@@ -11104,7 +11104,7 @@ extern ModelLevelSave track_level_saves[7];
 extern u8 *track_dl_src[6];
 extern u8 *track_dl_block;
 extern u8 *track_vertex_src[6];
-extern VtxRec *track_vertex_block;
+extern u8 *track_vertex_block;
 extern UiBoxRef players_boxes[4];
 extern s32 pad_status[4];
 extern Xform track_name_xform;

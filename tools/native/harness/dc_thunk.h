@@ -31,6 +31,7 @@
 u32 dc_case_extent(u32 n64, u32 limit);
 void dc_native_heap_arg(u32 n64);   /* dc_iface.h: the header words a Heap argument's arena needs */
 void *dc_native_payload_arg(u32 n64);   /* dc_iface.h: the arena place of a block payload argument (NULL: none) */
+void *dc_native_platform_block(u32 n64);   /* dc_iface.h: the native PIF block of a PIF block argument (NULL: none) */
 
 #define DC_REQS 16
 typedef struct { u32 n64, width, count, min; u8 kind; s32 sid; int mode; void *p; } DcReq;   /* mode: 0 NULL, 1 none (-1), 2 native pointer, 3 host copy */
@@ -362,6 +363,13 @@ static void *dc_arg_struct(s32 sid, u32 n64)
 {
     if (n64 == 0) return NULL;
     if (n64 == 0xFFFFFFFFu) return NAT_PTR_NONE;
+    /* a `void *` word below NAT_INDEX_WORDS is no address (no record lies in the first 64 KB, and an address is KSEG0): the small index of an id that holds a
+     * record pointer or a row (NatIndexUnion: records_remove_owner's owner, as rank_ids holds it), passed as the integer itself */
+    if (sid < 0 && n64 < NAT_INDEX_WORDS) return (void *)(uintptr_t)n64;
+    if (sid < 0) {                                       /* a platform record of the libraries (a PIF block, osContGetReadData's pads in the caller's frame: dc_iface.h) */
+        void *pb = dc_native_platform_block(n64);
+        if (pb != NULL) return pb;
+    }
     if (dc_phys_(n64) >= GC_RDRAM_SIZE && sid < 0) return NULL;       /* a `void *` of unknown record type: the function cannot read it, whatever number the case gives (an unused argument) */
     if (dc_phys_(n64) >= GC_RDRAM_SIZE + PP_SCRATCH_SIZE) return nat_map_host(n64);   /* a word that names no byte of the image or of the frame (a variant's wild pointer): an opaque token, as the reference gets the bare word */
     if (dc_phys_(n64) >= GC_RDRAM_SIZE) pp_fault("dc_thunk: a record in the caller's frame", n64);

@@ -17,6 +17,7 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_view.h"
+#include "native/nat_bits.h"
 
 /* callee ports: the native functions of their files, called directly */
 Xform *pp_xform_alloc(void);
@@ -53,6 +54,7 @@ void fe_car_stat_factors(s32 p);
 void fe_car_rows_build(s32 p);
 void fe_car_rows_setup(s32 player);
 
+#define CAR_SELECT_FOV 90.0f    /* the horizontal field of view of the car-select view (degrees) */
 #define CARS 13                 /* the cars of a player's list; an option table holds 13 defaults, then 13 entries a player */
 #define OPTION_CURRENT 13       /* the chosen values follow the 13 defaults */
 #define OPTION_MODEL_ROW 136    /* the model-type option's table inside car_tex_index */
@@ -178,8 +180,8 @@ void fe_car_setup(void)
     padkind_1 = 0;
     padkind_2 = 0;
     padkind_3 = 0;
-    for (i = 0; i < 6; i++)
-        game_car[i].nav_seg_len = 90.0f;
+    /* the full-screen field of view: one store to the word the decompiler spelled game_car[6].nav_seg_len (fov_and_search_clock), no car's word */
+    fov_and_search_clock.fov_bits = nat_f32_bits(CAR_SELECT_FOV);
     viewport_fullscreen_set();
     nplayers = num_humans;
     if (nplayers == 3)

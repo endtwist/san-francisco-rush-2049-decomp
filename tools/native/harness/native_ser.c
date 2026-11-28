@@ -658,11 +658,14 @@ static s32 pool_record_sid(s32 sid)
  * makes as one: a typed pointer to any record of the block is record k of the array (code indexes from it). The strides are the allocating
  * callers' (hw_codebook_cache_init, hw_dma_init, hw_sample_cache_init, hw_voices_alloc, snd_listener_voice_pools_init, boot_gfx, voices_init,
  * profile_slots_init, level_object_pools_init). NlTexture: the TXHD directory of a resource slot's block, the records texture_tabs[slot].first names
- * (the loader's array, nat_res_typed.c; lookups index it: list->first + id); NlPalette the PLHD records palette_tabs[slot].pal names, NlModel the OBHD records of model_tabs[slot].ptr. */
+ * (the loader's array, nat_res_typed.c; lookups index it: list->first + id); NlPalette the PLHD records palette_tabs[slot].pal names, NlModel the OBHD records of model_tabs[slot].ptr.
+ * GfxCmd and VtxRec: the display list and vertices of a SELECT TRACK venue model, built from the 8-byte boundary of a heap block on (fe10_tracksetup.c
+ * heap_block; the venue code indexes them per row). */
 static const struct { const char *type; u32 stride; } array_types[] = {
     { "CodebookNode", 20u }, { "PiRequest", 12u }, { "SampleCacheLine", 24u }, { "AudioBlock", 2576u }, { "ListenerNode", 60u },
     { "VoiceEntity", 44u }, { "SndNode", 0x44u }, { "SndPriorityNode", 12u }, { "EventNode", 0x3Cu },
     { "VoiceSlot", 24u }, { "VoiceReq", 32u }, { "PakEntry", 44u }, { "ObjNode", 8u }, { "NlTexture", 36u }, { "NlPalette", 24u }, { "NlModel", 88u },
+    { "GfxCmd", 8u }, { "VtxRec", 16u },
 };
 static u32 array_stride(s32 sid)
 {
@@ -782,9 +785,12 @@ static int heap_array_from(u32 phys, u32 stride, s32 sid, u32 *base, u32 *count)
     *base = phys;
     *count = (end - phys) / stride < HEAP_ARRAY_MAX ? (end - phys) / stride : HEAP_ARRAY_MAX;
     if (*count * stride > 0x40000u) *count = 0x40000u / stride;   /* at most 256 KB of records */
-    if (sid >= 0 && nat_structs[sid].heap_size >= 2u * stride && nat_structs[sid].heap_size % stride == 0 && *count > nat_structs[sid].heap_size / stride)
+    if (sid >= 0 && nat_structs[sid].heap_size >= 2u * stride && *count > nat_structs[sid].heap_size / stride)
         *count = nat_structs[sid].heap_size / stride;   /* no more than the block of the type holds (the model's allocation size: the voice table's 16 slots,
-                                                          * not the request nodes after it) */
+                                                          * not the request nodes after it). The size is the block's, rounded up by the heap: the 5 listener
+                                                          * records of 60 bytes are a block of 320 (snd_listener_voice_pools_init), the 6 event nodes one of 384
+                                                          * (boot_gfx); without the bound the listeners' array ran on over the blocks after it (a ghost's
+                                                          * sample bytes, race_sim_step) */
     return *count >= 2u;
 }
 /* the record array a typed pointer into a heap block names: the block's records (its header in the case), else the run heap_array_from guesses; none in a free block */

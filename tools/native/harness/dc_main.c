@@ -217,8 +217,13 @@ int dc_case_exit_word(u32 n64, u32 *val)
     return 0;
 }
 
-/* The entry value of a word the recorded call touched (1 when the call touched it, *val = its value before the call; 0 otherwise): platform state the
- * native code keeps outside the model (harness/dc_pi.h). */
+/* the ROM address of the function the case calls (0: no case): for a dc-pre statement of a file that holds several functions */
+u32 dc_case_addr(void)
+{
+    return cur ? cur->addr : 0;
+}
+
+/* The entry value of a word the recorded call touched or read (1 when the case holds it): for an argument the original takes from its caller's frame (dc_args.h). */
 int dc_case_entry_word(u32 n64, u32 *val)
 {
     u32 phys = n64 & 0x1FFFFFFFu;
@@ -286,6 +291,7 @@ void dc_assume_entry_word(u32 n64, u32 v)
 __attribute__((weak)) void dc_native_prepare(const u32 *w, u32 nw, const char *objects) { (void)w; (void)nw; (void)objects; }
 __attribute__((weak)) void dc_native_heap_arg(u32 n64) { (void)n64; }
 __attribute__((weak)) void *dc_native_payload_arg(u32 n64) { (void)n64; return NULL; }
+__attribute__((weak)) void *dc_native_platform_block(u32 n64) { (void)n64; return NULL; }
 __attribute__((weak)) void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 nw) { (void)rdram; (void)scratch; (void)w; (void)nw; }
 static const char *g_objects = "";      /* --objects NAME,ROOT.MEMBER,...: pointers whose objects the state module makes (dc_iface.h) */
 __attribute__((weak)) u64 dc_native_answer_ptr(const char *type, u32 w) { (void)type; return w; }
@@ -420,6 +426,9 @@ static void apply_patch(const u32 *ph, const u32 *va, int n)
 static int g_callee_depth;
 static unsigned char *g_ev_done;
 static int g_in_call;           /* the function under test is running (the import, the preparation and the export make platform calls too) */
+/* the address of the function under test, when its call is running (not the import, the preparation or the export): the PIF read of __osSiRawStartDma under
+ * test takes the PIF's answer from the call's own exit words (state_native.c dc_si_read_keep) */
+u32 dc_case_running_function(void) { return cur && g_in_call ? cur->addr : 0; }
 static u32 g_sw_next;           /* the recorded call after the last one a switch call of the function itself matched */
 /* the events name the calls of the recording; with --inline the case the run compares has the inline calls left out: g_orig[k] is the recording's index of
  * call k, g_rec_kid the recording's calls (those left out included) (a switch call of the native code matches the next one of its function) */
@@ -590,23 +599,29 @@ void dc_stub_result(u64 *iregs, u64 *fregs)
             u32 p = d->chg[2 * i];
             if (p < GC_RDRAM_SIZE) continue;
             if (cur && (0x80000000u | p) >= cur->entry_sp) continue;     /* a word of a frame above the call's own (its caller's): no local of the native function holds it */
-            int ireg = 0;
+            /* the pointer argument the word belongs to: of the arguments whose recorded value names the frame at or below the word, the nearest (two out
+             * pointers to adjacent locals, race_road_next's branch and point words 4 bytes apart: the second word is the second local, not 4 bytes into the first) */
+            int ireg = 0, best_reg = -1;
+            u32 best_k = 0, best_base = 0;
             for (u32 k = 0; k < d->nargs && k < PP_MAXARGS; k++) {
                 if (d->a[k].k != 'i') continue;      /* the integer arguments take x0, x1, ... in order */
                 u32 base = (u32)d->a[k].bits & 0x1fffffffu;
-                if (ireg < 8 && arg_is_stack(&d->a[k]) && p >= base && p - base < 512 && (p & 3) == 0 && iregs[ireg] > 0x10000) {
-                    u32 w = d->chg[2 * i + 1];
-                    if (d->addr == 0x80007270u && k == 1 && p == base) {
-                        /* osRecvMesg's message word: the native local is an OSMesg, a pointer; the message is the record at the recorded address */
-                        void *m = w ? dc_native_host(w) : NULL;
-                        if (getenv("DC_ANS_TRACE")) fprintf(stderr, "answer 0x80007270: message 0x%08X -> host %p (s16 %d)\n", w, m, m ? *(const s16 *)m : 0);
-                        memcpy((u8 *)(uintptr_t)iregs[ireg], &m, sizeof m);
-                        break;
-                    }
-                    memcpy((u8 *)(uintptr_t)iregs[ireg] + (p - base), &w, 4);
-                    break;
+                if (ireg < 8 && arg_is_stack(&d->a[k]) && p >= base && p - base < 512 && (p & 3) == 0 && iregs[ireg] > 0x10000 && (best_reg < 0 || base > best_base)) {
+                    best_reg = ireg; best_k = k; best_base = base;
                 }
                 ireg++;
+            }
+            if (best_reg >= 0) {
+                u32 w = d->chg[2 * i + 1];
+                if (d->addr == 0x80007270u && best_k == 1 && p == best_base) {
+                    /* osRecvMesg's message word: the native local is an OSMesg, a pointer; the message is the record at the recorded address */
+                    void *m = w ? dc_native_host(w) : NULL;
+                    if (getenv("DC_ANS_TRACE")) fprintf(stderr, "answer 0x80007270: message 0x%08X -> host %p (s16 %d)\n", w, m, m ? *(const s16 *)m : 0);
+                    memcpy((u8 *)(uintptr_t)iregs[best_reg], &m, sizeof m);
+                } else {
+                    if (getenv("DC_ANS_TRACE")) fprintf(stderr, "answer 0x%08X: frame word 0x%08X=%08X -> argument %u +%u\n", d->addr, 0x80000000u | p, w, best_k, p - best_base);
+                    memcpy((u8 *)(uintptr_t)iregs[best_reg] + (p - best_base), &w, 4);
+                }
             }
         }
     }

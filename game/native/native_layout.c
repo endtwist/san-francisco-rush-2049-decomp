@@ -1866,7 +1866,7 @@ ModelLevelSave track_level_saves[7];
 u8 *track_dl_src[6];
 u8 *track_dl_block;
 u8 *track_vertex_src[6];
-VtxRec *track_vertex_block;
+u8 *track_vertex_block;
 UiBoxRef players_boxes[4];
 s32 pad_status[4];
 Xform track_name_xform;

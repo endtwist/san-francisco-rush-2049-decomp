@@ -37,9 +37,15 @@ void nat_hw_vi_context(const void *context, uint16_t *state, uint16_t *retrace_c
 void nat_hw_vi_context_restore(int k, uint16_t state, uint16_t retrace_count, uint32_t framep, const struct OSViMode *modep, uint32_t control);
 void nat_hw_vi_current_restore(int curr);
 extern uint64_t nat_os_clock_rate;
-/* nat_hw.c, for the differential harness: whether the PI manager runs (osCreatePiManager has run) and the state a recorded image gives it */
-int nat_hw_pi_started(void);
-void nat_hw_pi_restore(int started);
+/* nat_hw.c: the PI manager (osCreatePiManager: the caller's command queue, the PI event queue, the one-token access queue) */
+typedef struct NatPiView {
+    int started;                        /* osCreatePiManager has run (libultra __osPiDevMgr.active) */
+    int access_queue_made;              /* the access queue is made (__osPiAccessQueueEnabled) */
+    const OSMesgQueue *cmd_queue, *event_queue, *access_queue;
+} NatPiView;
+void nat_hw_pi_view(NatPiView *v);
+/* nat_hw.c, for the differential harness: the manager and the access queue as a recorded state has them */
+void nat_hw_pi_restore(int started, int access_queue_made);
 
 /* nat_platform.c, for the differential harness, which keeps thread records of a recorded state that no host thread runs: records-only mode (a message wakes a
  * parked record, nothing is dispatched, no call blocks) and a record parked on a queue */
