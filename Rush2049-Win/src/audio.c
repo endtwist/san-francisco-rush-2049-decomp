@@ -4,7 +4,7 @@
  * Pull model: the SDL audio callback (its own thread) calls gcb_audio_render,
  * which copies float stereo frames out of the lock-free ring the game thread
  * fills each time the game starts a MusyX audio task. No game logic here:
- * what plays is whatever the ROM's MusyX engine wrote into the RDRAM mirror,
+ * what plays is whatever the game's MusyX engine wrote into its audio tasks,
  * synthesised by game/audio/mixer.c.
  *
  * Env: RUSH_AUDIO=0 disables output; RUSH_AUDIO_GAIN=<linear> master gain;

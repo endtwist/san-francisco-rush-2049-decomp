@@ -4,10 +4,7 @@
  *
  *   RUSH_SHOT="120:a.png,600:b.png"  screenshot at display frames 120 / 600
  *   RUSH_SHOT_QUIT=1                 quit after the last screenshot
- *   RUSH_QUIT_AFTER=<seconds>        quit after that much wall time
- *
- * `--gcb-sa-child <in> <out>` is the child process gcb_standalone_start runs
- * in place of fork() (gcb.h): it is handed off before any window exists. */
+ *   RUSH_QUIT_AFTER=<seconds>        quit after that much wall time */
 #include <SDL.h>
 #include "gl.h"
 #include "gcb.h"
@@ -39,7 +36,7 @@ static void parse_shots(void)
     SDL_free(dup);
 }
 
-static void capture(const char *path, int w, int h)
+static void capture(const char *path, int w, int h, int frame, long field)
 {
     unsigned char *px = (unsigned char *)malloc((size_t)w * h * 4), *flip = (unsigned char *)malloc((size_t)w * h * 4);
     if (!px || !flip) { free(px); free(flip); return; }
@@ -47,14 +44,14 @@ static void capture(const char *path, int w, int h)
     glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, px);
     for (int y = 0; y < h; y++) memcpy(flip + (size_t)y * w * 4, px + (size_t)(h - 1 - y) * w * 4, (size_t)w * 4);
     for (size_t i = 3; i < (size_t)w * h * 4; i += 4) flip[i] = 255;
-    if (png_write(path, w, h, flip) == 0) fprintf(stderr, "[shot] %s\n", path);
+    if (png_write(path, w, h, flip) == 0) fprintf(stderr, "[shot] %s frame %d game field %ld\n", path, frame, field);
     else fprintf(stderr, "[shot] FAILED %s\n", path);
     free(px); free(flip);
 }
 
 int main(int argc, char **argv)
 {
-    if (argc > 1 && !strcmp(argv[1], "--gcb-sa-child")) return gcb_sa_child_main(argc, argv);
+    (void)argc; (void)argv;
     setvbuf(stderr, NULL, _IONBF, 0);
 
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER | SDL_INIT_EVENTS) != 0) {
@@ -88,7 +85,7 @@ int main(int argc, char **argv)
     int shotQuit = getenv("RUSH_SHOT_QUIT") && !strcmp(getenv("RUSH_SHOT_QUIT"), "1");
 
     game_init();
-    /* audio: decompiled MusyX engine (driven per tick) -> gamecore mixer -> SDL audio */
+    /* audio: the booted game's RSP audio tasks -> the bridge's high-level mixer -> SDL audio */
     audio_start();
 
     Uint8 held[SDL_NUM_SCANCODES], pressed[SDL_NUM_SCANCODES];
@@ -132,7 +129,7 @@ int main(int argc, char **argv)
         frames++;
         for (int i = 0; i < g_nshots; i++)
             if (g_shots[i].frame == frames) {
-                capture(g_shots[i].path, W, H);
+                capture(g_shots[i].path, W, H, frames, game_field());
                 g_shots[i] = g_shots[--g_nshots];
                 if (shotQuit && g_nshots == 0) running = 0;
                 break;

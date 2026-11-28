@@ -1,20 +1,17 @@
 /* Rush2049-Win/src/game.c — port of Game/Game.swift, Game/GameCore.swift,
- * Input/PadInput.swift and Core/Settings.swift (batch 12,  P9).
+ * Input/PadInput.swift and Core/Settings.swift.
  *
- * Default (batch 12, owner decision ): the game's own power-on
- * boot from the resources folder, its own start-up screens and menus, its own
- * race load: the decompiled spine (gcb_boot_*,  P5 / references/boot-and-threads.md). The
- * host only feeds port-0 pad bytes (pad_poll) and draws the game's frames
- * (live renderer, hle.c). game_init sets RUSH_BOOT=1 for this path before
- * gcb_init (the validated boot configuration: no snapshot-path hooks); the
- * RUSH_VENUE quick start keeps the snapshot-path hooks.
+ * The game's own power-on boot from the resources folder, its own start-up
+ * screens and menus, its own race load: the decompiled spine (gcb_boot_*,
+ * references/boot-and-threads.md). The host only feeds port-0 pad bytes
+ * (pad_poll) and draws the game's frames (live renderer, hle.c).
  *
- * Developer quick start: RUSH_VENUE=<venue key | index> [RUSH_CAR=n] goes
- * straight into a race, started by the game's own code (gcb_standalone_start,
- * references/rom-and-resources.md) and stepped by gcb_step. Timing: the ROM's sim thread runs
- * race_sim_step once per 1/60 s tick; as many ticks run per display
- * frame as wall time asks for (fixed step 1 tick/frame with RUSH_FIXEDSTEP=1,
- * RUSH_SHOT or RUSH_AUTOPILOT, for reproducible runs). */
+ * Developer quick start: RUSH_VENUE=<venue key | index> [RUSH_CAR=n] runs the
+ * same boot; the game's own menus are driven by pad presses
+ * (gcb_boot_quickstart) up to the race load of that venue, then the host pads
+ * play it. Timing: one VI field per 1/60 s of wall time (fixed step 1
+ * field/frame with RUSH_FIXEDSTEP=1, RUSH_SHOT or RUSH_AUTOPILOT, for
+ * reproducible runs). */
 #include "game.h"
 #include "gcb.h"
 #include "gl.h"
@@ -49,7 +46,7 @@ static void venues_init(void)
 
 /* Car names = the game's own text, read at run time: the car-name pointer
  * table at 0x80110D70 (-> strings 0x8011FA5C.., references/tracks-and-roads.md) in the game's
- * initial data section (gcb_resource_ram_read; the live mirror is untouched).
+ * initial data section (gcb_resource_ram_read; no boot run).
  * The table ends where its entries stop pointing at printable strings. */
 static char g_car_names[64][25];
 static int g_ncars;
@@ -80,50 +77,6 @@ static const char *car_name(int i)
     if (i >= 0 && i < g_ncars) return g_car_names[i];
     snprintf(b, sizeof b, "CAR %d", i);
     return b;
-}
-
-/* --------------------------------------------------------------- GameCore */
-
-static struct {
-    int venue;            /* index into g_venues */
-    int carIndex;
-    int loaded;
-    int aiEnabled, useHandPhysics;
-    int frame;
-} core = { 0, 0, 0, 1, 0, 0 };
-
-/* Start a venue from the game's own code: power-on boot, the game's
- * own menus driven by pad presses for this venue and car,
- * the game's own race load; the session starts on the first race frame. */
-static int core_load(int v, int car)
-{
-    core.venue = v;
-    GcbStandaloneReq rq;
-    GcbStandaloneInfo info;
-    int maxc = (g_ncars > 1 ? g_ncars : 1) - 1;
-    gcb_standalone_venue(g_venues[v].index, car < 0 ? 0 : car > maxc ? maxc : car, &rq);
-    double t0 = now_s();
-    if (gcb_standalone_start(res_dir(), &rq, &info) != 0) {
-        fprintf(stderr, "[gamecore] ERROR: standalone start failed for %s: %s\n", g_venues[v].name, info.error);
-        core.loaded = 0;
-        return 0;
-    }
-    core.carIndex = gcb_car_body(gcb_player_car());
-    core.frame = 0;
-    core.loaded = 1;
-    fprintf(stderr, "[gamecore] %s: started by the game's own race load (field %u, %u game frames, state %08X, %.2f s); player car body %d (%s), cars %d, track id %d\n",
-            g_venues[v].name, info.field, info.frames, info.state, now_s() - t0, core.carIndex, car_name(core.carIndex), gcb_num_cars(), gcb_track_id());
-    return 1;
-}
-
-static void core_step(void)
-{
-    if (!core.loaded) return;
-    int flags = GCB_STEP_INPUT | GCB_STEP_RACE;
-    if (core.aiEnabled) flags |= GCB_STEP_AI;
-    if (core.useHandPhysics) flags |= GCB_STEP_HANDPHYS;
-    gcb_step(flags);
-    core.frame++;
 }
 
 /* the game's racing states (game state word 0x801174B4): 0x200000 = race frame
@@ -182,7 +135,7 @@ static void rumble_update(void)
     }
 }
 
-/* Port 0's pad from the held keys + the first game controller (batch 12
+/* Port 0's pad from the held keys + the first game controller (the Mac
  * mapping, PadInput.swift). Every held key counts in the same tick (no key
  * repeat), so codes that hold several buttons at once work.
  *  - always: arrows / WASD = analog stick X and Y (full range), plus the matching
@@ -269,19 +222,19 @@ static PadState pad_poll(const Uint8 *k, int racing)
 
 /* -------------------------------------------------------------------- Game */
 
-typedef enum { G_STARTING, G_RACE, G_BOOT } GState;
+typedef enum { G_STARTING, G_BOOT } GState;
 
 static struct {
     GState state;
     int quickStart;
     int selectedCar, selectedVenue;
+    int aiEnabled;            /* the HOST dev switch "AI off" (H / RUSH_AI=0, gcb_set_ai_enabled) */
+    int lapsApplied;
     double startTime;
     int paused, quit;
     int fixedStep;
     double tickAccum, lastTick;
     int interpOn;
-    int hasPresentTick;       /* race: draw-time interpolation clock (boot path, fixed step: none) */
-    double presentTick;
     int frameNo;
     HleView *hle;
     int hleTried;
@@ -290,15 +243,6 @@ static struct {
 } G;
 
 static UIState ui;
-
-static void set_env(const char *k, const char *v)
-{
-#ifdef _WIN32
-    _putenv_s(k, v);   /* the CRT environment gcb_init's getenv reads */
-#else
-    setenv(k, v, 1);
-#endif
-}
 
 /* Optional extra, NOT original behaviour (Settings.swift):
  * "Show EXIT GAME" enables the MAIN MENU's hidden row 9 on the boot path;
@@ -310,11 +254,21 @@ static int online_screens(void) { return env_is("RUSH_ONLINE", "1"); }
  * (the game's own ALL CARS / ALL TRACKS / ALL PARTS switches); nothing of it is saved. RUSH_UNLOCK_ALL=1. */
 static int unlock_all(void) { return env_is("RUSH_UNLOCK_ALL", "1"); }
 
-static int start_race(void);
+/* the renderer (GL context current), created on first use */
+static HleView *hle_view(void)
+{
+    if (!G.hle && !G.hleTried) {
+        G.hleTried = 1;
+        G.hle = hle_create();
+        if (G.hle) hle_set_interp(G.hle, G.interpOn);
+        else fprintf(stderr, "[hle] renderer unavailable\n");
+    }
+    return G.hle;
+}
 
 static void start_boot(void)
 {
-    /* pad script (tools/playable/scripts format: FIELD BUTTONS_HEX [X Y] [HOLD], # comments) */
+    /* pad script (tools/playable/scripts format: FIELD BUTTONS_HEX [X Y] [HOLD], # comments) for unattended runs */
     const char *sp = env("RUSH_BOOT_SCRIPT");
     unsigned char *txt = sp ? read_file(sp, NULL) : NULL;
     if (txt) {
@@ -334,8 +288,13 @@ static void start_boot(void)
         free(txt);
     }
     G.state = G_BOOT;
-    G.hasPresentTick = 0;
     G.lastTick = now_s();
+    if (G.quickStart) {
+        gcb_boot_quickstart(g_venues[G.selectedVenue].index, G.selectedCar);
+        G.aiEnabled = !env_is("RUSH_AI", "0");
+        gcb_set_ai_enabled(G.aiEnabled);
+        fprintf(stderr, "[boot] quick start: %s, car %d: the game's own menus driven by pad presses\n", g_venues[G.selectedVenue].name, G.selectedCar);
+    }
     if (show_exit_game()) {
         gcb_set_exit_game_option(1);
         fprintf(stderr, "[boot] option Show EXIT GAME on (not original behaviour): MAIN MENU row 9 enabled, it quits to the desktop\n");
@@ -349,11 +308,18 @@ static void start_boot(void)
         fprintf(stderr, "[boot] option Unlock all on (NEW, not original behaviour): every track, arena, car and car part available (the game's ALL CARS / ALL TRACKS / ALL PARTS); nothing of it is saved\n");
     }
     /* controller accessories: RUSH_PAK (default "1:mem": a Controller Pak in controller 1, its
-     * 32 KB image in the app's data folder %APPDATA%\Rush2049\Rush2049), before power-on */
-    char *pref = SDL_GetPrefPath("Rush2049", "Rush2049");
-    if (pref) { size_t n = strlen(pref); if (n && (pref[n - 1] == '\\' || pref[n - 1] == '/')) pref[n - 1] = 0; }
-    gcb_pak_setup(pref);
-    if (pref) SDL_free(pref);
+     * 32 KB image in the app's data folder %APPDATA%\Rush2049\Rush2049), before power-on.
+     * The quick start's menu presses (gcb_boot_quickstart) assume a fresh profile: SELECT TRACK opens on the mode's
+     * first venue. A profile on the saved pak opens it on the profile's track, so the presses land on another venue;
+     * the quick start therefore runs with no accessory unless RUSH_PAK names one. */
+    if (G.quickStart && !getenv("RUSH_PAK")) {
+        fprintf(stderr, "[pak] quick start: no accessories (set RUSH_PAK for a pak)\n");
+    } else {
+        char *pref = SDL_GetPrefPath("Rush2049", "Rush2049");
+        if (pref) { size_t n = strlen(pref); if (n && (pref[n - 1] == '\\' || pref[n - 1] == '/')) pref[n - 1] = 0; }
+        gcb_pak_setup(pref);
+        if (pref) SDL_free(pref);
+    }
     int rc = gcb_boot_start(res_dir());
     fprintf(stderr, "[boot] gcb_boot_start(%s) = %d; script steps %d\n", res_dir(), rc, G.nscript);
 }
@@ -362,13 +328,8 @@ int game_init(void)
 {
     venues_init();
     memset(&G, 0, sizeof G);
+    G.aiEnabled = 1;
     G.quickStart = env("RUSH_VENUE") != NULL;
-    /* gcb_init reads RUSH_BOOT once: "1" = the threaded boot path's configuration
-     * (no snapshot-path hooks). The default run IS the boot path, so it gets
-     * exactly the validated RUSH_BOOT=1 configuration; the RUSH_VENUE quick start
-     * (and RUSH_SELFTEST, Mac only) keep the hooks. An explicit RUSH_BOOT in the
-     * environment is left alone (GameCore.swift). */
-    if (!getenv("RUSH_BOOT") && !getenv("RUSH_VENUE") && !getenv("RUSH_SELFTEST")) set_env("RUSH_BOOT", "1");
     gcb_init();
     /* cartridge (PI) reads of the decompiled code -> <resources>/data (no ROM image is opened) */
     int nres = gcb_resources_init(res_dir());
@@ -378,7 +339,7 @@ int game_init(void)
 
     G.fixedStep = env_is("RUSH_FIXEDSTEP", "1") || env("RUSH_SHOT") || env_is("RUSH_AUTOPILOT", "1");
     G.interpOn = !env_is("RUSH_HLE_INTERP", "0");
-    ui.audioLabel = "AUDIO: DECOMPILED MUSYX ENGINE + HIGH-LEVEL MIXER";
+    ui.audioLabel = "AUDIO: RSP AUDIO TASKS -> HIGH-LEVEL MIXER";
 
     /* RUSH_VENUE=<venue key or index 0..18>, RUSH_CAR=<0..12>: developer quick start */
     const char *v = env("RUSH_VENUE");
@@ -394,20 +355,8 @@ int game_init(void)
     if (overlay_init() != 0) fprintf(stderr, "[render] overlay shaders failed\n");
 
     G.startTime = now_s();
-    if (G.quickStart) start_race();
-    else start_boot();
+    start_boot();
     return 0;
-}
-
-static int ticks_due(void)
-{
-    if (G.fixedStep) return 1;
-    double now = now_s(), d = now - G.lastTick;
-    G.tickAccum += d < 0.25 ? d : 0.25;
-    G.lastTick = now;
-    int t = (int)(G.tickAccum * 60);
-    G.tickAccum -= t / 60.0;
-    return t;
 }
 
 /* Boot path: one VI field per 1/60 s tick (wall time; fixed step = 1 per frame). */
@@ -418,7 +367,14 @@ static void update_boot(const Uint8 *held)
         G.quit = 1;
         return;
     }
-    int ticks = ticks_due();
+    int ticks = 1;
+    if (!G.fixedStep) {
+        double now = now_s(), d = now - G.lastTick;
+        G.tickAccum += d < 0.25 ? d : 0.25;
+        G.lastTick = now;
+        ticks = (int)(G.tickAccum * 60);
+        G.tickAccum -= ticks / 60.0;
+    }
     for (int k = 0; k < ticks; k++) {
         PadState pad = pad_poll(held, game_is_racing());
         GcbBootInfo bi;
@@ -430,79 +386,31 @@ static void update_boot(const Uint8 *held)
             else pad.buttons |= G.script[i].buttons;
             pad.sx = G.script[i].x; pad.sy = G.script[i].y;
         }
+        if (G.quickStart) {                                             /* developer quick start: test drivers (host pad input) */
+            if (env_is("RUSH_AUTOGAS", "1")) pad.buttons |= N64_A;     /* screenshots / soak runs */
+            if (env_is("RUSH_AUTOPILOT", "1")) {                        /* steer along the game's road graph */
+                pad.buttons |= N64_A;
+                pad.sx = gcb_autopilot_stick(4);
+            }
+        }
         gcb_set_pad(0, pad.buttons, pad.sx, pad.sy);
+        if (G.fixedStep) {   /* reproducible runs: the game has run every granted field; the frame shown is the one it started before that field's retrace */
+            (void)gcb_boot_wait_field(bi.granted, 2000);
+            HleView *h = hle_view();
+            if (h) hle_latch(h);
+        }
         gcb_boot_tick();
-        rumble_update();
+        rumble_update();     /* Rumble Pak motor -> controller rumble */
+        if (G.quickStart && !G.lapsApplied && gcb_game_state() == 0x00200000u) {
+            G.lapsApplied = 1;
+            const char *l = env("RUSH_LAPS");
+            if (l && atoi(l) > 0) gcb_set_laps_to_win(atoi(l));   /* the game's own laps option */
+        }
     }
-}
-
-/* Debug line + the draw-time interpolation clock (race). */
-static void pull_state(void)
-{
-    /* HLE draw-time interpolation clock ( P6): gcb ticks + the accumulator
-     * fraction; fixed-step runs draw the newest frame exactly (no blend) */
-    double fr = G.tickAccum * 60;
-    G.hasPresentTick = !G.fixedStep;
-    G.presentTick = (double)gcb_ticks() + (fr < 0 ? 0 : fr > 1 ? 1 : fr);
-    GcbCar me;
-    gcb_car(gcb_player_car(), &me);
-    char ip[48];
-    if (G.interpOn) snprintf(ip, sizeof ip, "on f=%.2f", G.hle ? hle_last_factor(G.hle) : 1.0);
-    else snprintf(ip, sizeof ip, "off");
-    snprintf(ui.debugLine, sizeof ui.debugLine, "%s  car %s  tick %d  gear %d rpm %d  AI %s  faults %ld  ports %d  %s  %s  interp %s",
-             g_venues[G.selectedVenue].name, car_name(core.carIndex), core.frame, me.gear, me.rpm,
-             core.aiEnabled ? "on" : "off (dev switch)", gcb_fault_count(), gcb_registry_size(),
-             audio_status(), core.useHandPhysics ? "handphys" : "", ip);
-}
-
-/* developer quick start (RUSH_VENUE) */
-static int start_race(void)
-{
-    if (!core_load(G.selectedVenue, G.selectedCar)) {
-        fprintf(stderr, "[race] RUSH_VENUE=%s: the venue start failed (resources folder?); quitting\n", g_venues[G.selectedVenue].key);
-        G.quit = 1;
-        return 0;
-    }
-    core.aiEnabled = !env_is("RUSH_AI", "0");
-    core.useHandPhysics = env_is("RUSH_HANDPHYS", "1");
-    const char *l = env("RUSH_LAPS");
-    if (l && atoi(l) > 0) gcb_set_laps_to_win(atoi(l));   /* the game's own laps option (0x80152734) */
-    G.tickAccum = 0; G.lastTick = now_s();
-    G.state = G_RACE;
-    pull_state();
-    return 1;
-}
-
-/* one 1/60 s tick: pad bytes for port 0, then gcb_step (race_sim_step + bridge) */
-static void race_tick(const Uint8 *held)
-{
-    PadState pad = pad_poll(held, game_is_racing());
-    if (env_is("RUSH_AUTOGAS", "1")) pad.buttons |= N64_A;   /* screenshots / soak runs */
-    if (env_is("RUSH_AUTOPILOT", "1")) {                      /* TEST DRIVER (host): steer along the ROM road graph */
-        pad.buttons |= N64_A;
-        pad.sx = gcb_autopilot_stick(4);
-    }
-    gcb_set_pad(0, pad.buttons, pad.sx, pad.sy);
-    core_step();
-}
-
-#define P(sc) (pressed[SDL_SCANCODE_##sc])
-
-static void update_race(const Uint8 *held, const Uint8 *pressed)
-{
-    if (P(R)) { start_race(); return; }                                                     /* R: restart venue */
-    if (P(H)) core.aiEnabled = !core.aiEnabled;                                             /* H: AI on/off */
-    if (P(F5)) gcb_live_enable(gcb_live_enabled() ? 0 : 1);                                 /* F5: HLE live / captured frame */
-    if (P(F6)) { G.interpOn = !G.interpOn; if (G.hle) hle_set_interp(G.hle, G.interpOn); }  /* F6: draw-time interpolation */
-    /* (I / L are the pad's C-Up / C-Right since batch 12: pad_poll) */
-    int ticks = ticks_due();
-    for (int k = 0; k < ticks; k++) race_tick(held);
-    pull_state();
 }
 
 static void sync_ui(void)
 {
-    snprintf(ui.hleLabel, sizeof ui.hleLabel, "%s", G.hle ? hle_label(G.hle) : "HLE: waiting for the first gfx task");
     if (G.state != G_BOOT) return;
     GcbBootInfo bi;
     gcb_boot_info(&bi);
@@ -514,16 +422,21 @@ static void sync_ui(void)
              bi.field, bi.frames, bi.state, bi.gfx_tasks, bi.audio_tasks, bi.stubs, stubs, audio_status());
 }
 
+#define P(sc) (pressed[SDL_SCANCODE_##sc])
+
 void game_update(const Uint8 *held, const Uint8 *pressed)
 {
     if (G.quit) return;
     const char *q = env("RUSH_QUIT_AFTER");
     if (q && now_s() - G.startTime > atof(q)) { G.quit = 1; return; }
-    if (G.state == G_RACE && P(P)) G.paused = !G.paused;   /* P (quick start) */
+    if (G.state == G_BOOT && G.quickStart) {
+        if (P(P)) G.paused = !G.paused;                                                          /* P (quick start) */
+        if (P(H)) { G.aiEnabled = !G.aiEnabled; gcb_set_ai_enabled(G.aiEnabled); }              /* H: AI on/off */
+        if (P(F6)) { G.interpOn = !G.interpOn; if (G.hle) hle_set_interp(G.hle, G.interpOn); }  /* F6: draw-time interpolation */
+    }
     if (G.paused) return;
     switch (G.state) {
     case G_STARTING: break;
-    case G_RACE: update_race(held, pressed); break;
     case G_BOOT: update_boot(held); break;
     }
     sync_ui();
@@ -533,25 +446,28 @@ void game_render(int W, int H, float dt)
 {
     (void)dt;
     G.frameNo++;
-    /* one view: the game's own display lists (live frame build), race or boot */
+    /* one view: the game's own display lists, the gfx task its scheduler started */
     int active = G.state != G_STARTING;
-    if (active && !G.hle && !G.hleTried) {
-        G.hleTried = 1;
-        G.hle = hle_create();
-        if (G.hle) hle_set_interp(G.hle, G.interpOn);
-        else fprintf(stderr, "[hle] renderer unavailable\n");
-    }
-    if (active && G.hle) hle_update(G.hle, G.frameNo);
+    HleView *h = active ? hle_view() : NULL;
+    if (h) hle_update(h, G.frameNo);
     glViewport(0, 0, W, H);
     glClearColor(0, 0, 0, 1);
     glDepthMask(GL_TRUE);
     glClearDepth(1.0);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    if (active && G.hle) hle_draw(G.hle, W, H, G.state == G_RACE && G.hasPresentTick, G.presentTick);
+    /* the boot path has no draw-time interpolation clock (the Mac Renderer's presentTick stays nil) */
+    if (h) hle_draw(h, W, H, 0, 0);
     if (active) {
-        if (G.hle) snprintf(ui.hleLabel, sizeof ui.hleLabel, "%s", hle_label(G.hle));
+        snprintf(ui.hleLabel, sizeof ui.hleLabel, "%s", h ? hle_label(h) : "HLE: renderer unavailable");
         overlay_draw(&ui, W, H);
     }
+}
+
+long game_field(void)
+{
+    GcbBootInfo bi;
+    gcb_boot_info(&bi);
+    return (long)bi.field;
 }
 
 int game_wants_quit(void) { return G.quit; }

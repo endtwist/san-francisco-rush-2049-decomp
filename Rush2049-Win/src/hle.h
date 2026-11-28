@@ -11,11 +11,18 @@ typedef struct HleView HleView;
 HleView *hle_create(void);
 void hle_destroy(HleView *h);
 
-/* Once per display frame, main thread, before hle_draw: probe the mirror
- * (gcb_hle_probe; every frame when live, else every 30 frames) and, on a new
+/* Once per display frame, main thread, before hle_draw: probe the gfx task
+ * the game's scheduler started (gcb_hle_probe, every frame) and, on a new
  * content hash, build the frame off the main thread (gcb_hle_snapshot ->
- * gcb_hle_build_ex on a worker thread). A finished build is picked up here. */
+ * gcb_hle_build_ex on a worker thread). A finished build is picked up here.
+ * After hle_latch: build the latched frame here, on the main thread. */
 void hle_update(HleView *h, int frame_no);
+
+/* Fixed-step runs: called while the game thread waits at the retrace of the
+ * field the app granted last (between gcb_boot_wait_field and gcb_boot_tick):
+ * latch the newest gfx task started before that retrace; from then on
+ * hle_update builds each latched frame synchronously. */
+void hle_latch(HleView *h);
 
 /* Draw the newest built frame into the current framebuffer (width x height
  * pixels; the caller has cleared colour + depth). has_tick/present_tick: gcb
@@ -23,13 +30,13 @@ void hle_update(HleView *h, int frame_no);
  * (has_tick = 0: no blend). */
 void hle_draw(HleView *h, int width, int height, int has_tick, double present_tick);
 
-/* draw-time interpolation switch (F6 in a quick-start race; RUSH_HLE_INTERP=0 starts it off) */
+/* draw-time interpolation switch (F6 in the quick start; RUSH_HLE_INTERP=0 starts it off) */
 void hle_set_interp(HleView *h, int on);
 int  hle_interp(const HleView *h);
 /* blend factor of the last hle_draw (1 = newest frame, no blend) */
 double hle_last_factor(const HleView *h);
 
-/* one-line status for the overlay ("HLE: task ..., N draws, ... - LIVE: ...") */
+/* one-line status for the overlay ("HLE: task ..., N draws, ... - BOOT: ...") */
 const char *hle_label(HleView *h);
 
 #endif

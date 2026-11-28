@@ -8,7 +8,12 @@
  *
  * The Swift serial DispatchQueue is one SDL worker thread with a one-slot job
  * and a one-slot result; DispatchQueue.main.async is the result being picked
- * up at the start of the next hle_update (main thread). Presentation only. */
+ * up at the start of the next hle_update (main thread).
+ *
+ * Fixed-step runs (RUSH_SHOT, RUSH_FIXEDSTEP, RUSH_AUTOPILOT): hle_latch takes
+ * the frame at a fixed point of the game's timeline and hle_update builds it
+ * on the main thread before it is drawn (HLEView.latch / buildLatched).
+ * Presentation only. */
 #include "hle.h"
 #include "hle_internal.h"
 #include "util.h"
@@ -60,6 +65,14 @@ struct HleView {
     int builds;
     double buildMs;
     HleRenderStats lastStats;
+
+    /* fixed step: the latched gfx task (hle_latch), built by the next hle_update */
+    int syncBuild;
+    int hasLatched;
+    void *latchedSnap;
+    uint32_t latchedTask;
+    uint64_t latchedHash;
+    int latchedSource;
 
     /* draw-time interpolation (references/display-lists-and-textures.md/061 P6) */
     Built prevB, curB;
@@ -201,6 +214,7 @@ void hle_destroy(HleView *h)
     SDL_UnlockMutex(h->mx);
     SDL_WaitThread(h->thread, NULL);   /* a running build finishes first */
     if (h->job_snap) gcb_hle_snapshot_free(h->job_snap);   /* a snapshot that was never handed to a build */
+    if (h->hasLatched && h->latchedSnap) gcb_hle_snapshot_free(h->latchedSnap);
     if (h->res_ready) {
         hle_frame_release(h->res_frame);
         if (h->res_blend) gcb_hle_blend_free(h->res_blend);
@@ -214,6 +228,8 @@ void hle_destroy(HleView *h)
     hle_renderer_free(&h->rhle);
     free(h);
 }
+
+static void install(HleView *h, HleFrame *f, void *bh, long tick, int src, long sess);
 
 /* Swift: the DispatchQueue.main.async block after a background build. */
 static void take_result(HleView *h)
@@ -232,9 +248,17 @@ static void take_result(HleView *h)
     SDL_UnlockMutex(h->mx);
 
     h->buildMs = ms;
+    install(h, f, bh, tick, src, sess);
+    h->shownHash = hash;
+    h->building = 0;
+}
+
+/* a built frame (or a failed build) becomes the frame shown: the main-thread part of a build */
+static void install(HleView *h, HleFrame *f, void *bh, long tick, int src, long sess)
+{
     if (f) {
         hle_frame_release(h->frame);
-        h->frame = f;                 /* the reference the worker handed over */
+        h->frame = f;                 /* the reference the build handed over */
         h->builds++;
         hle_frame_retain(f);          /* + the Built's */
         Built b = { f, bh, tick, src, sess };
@@ -254,16 +278,56 @@ static void take_result(HleView *h)
             }
         }
     } else if (bh) gcb_hle_blend_free(bh);
-    h->shownHash = hash;
-    h->building = 0;
+}
+
+void hle_latch(HleView *h)
+{
+    if (!h) return;
+    h->syncBuild = 1;
+    if (h->hasLatched) {
+        if (h->latchedSnap) gcb_hle_snapshot_free(h->latchedSnap);
+        h->hasLatched = 0;
+        h->latchedSnap = NULL;
+    }
+    uint64_t hv = 0;
+    uint32_t task = h->task;
+    int src = h->source;
+    h->draws = gcb_hle_probe(&hv, &task, &src);
+    h->task = task;
+    h->source = src;
+    h->hash = hv;
+    if (!(h->draws > 0 && hv != h->shownHash)) return;
+    h->latchedSnap = gcb_hle_snapshot();
+    h->latchedTask = task;
+    h->latchedHash = hv;
+    h->latchedSource = src;
+    h->hasLatched = 1;
+}
+
+static void build_latched(HleView *h)
+{
+    if (!h->hasLatched) return;
+    h->hasLatched = 0;
+    void *snap = h->latchedSnap;
+    h->latchedSnap = NULL;
+    double t0 = now_s();
+    uint8_t *blob = NULL;
+    size_t len = 0;
+    void *bh = NULL;
+    (void)gcb_hle_build_ex(snap, h->latchedTask, &blob, &len, &bh);   /* releases snap */
+    HleFrame *f = blob ? hle_frame_parse(blob, len) : NULL;            /* takes blob */
+    h->buildMs = (now_s() - t0) * 1000;
+    install(h, f, bh, 0, h->latchedSource, 0);
+    h->shownHash = h->latchedHash;
 }
 
 void hle_update(HleView *h, int frame_no)
 {
     if (!h) return;
     take_result(h);
+    if (h->syncBuild) { build_latched(h); return; }
     if (h->building) return;
-    int every = gcb_live_enabled() != 0 ? 1 : 30;   /* live: a new game frame every 2 ticks */
+    const int every = 1;   /* the boot path: probe at every display frame (a new game frame about every 2 fields) */
     if (frame_no - h->lastProbe >= every) {
         h->lastProbe = frame_no;
         uint64_t hv = 0;
@@ -288,8 +352,8 @@ void hle_update(HleView *h, int frame_no)
     h->job_task = h->task;
     h->job_hash = h->hash;
     h->job_src = h->source;
-    h->job_tick = gcb_live_frame_tick();
-    h->job_sess = gcb_session();
+    h->job_tick = 0;   /* no live-build clock: the boot path has no draw-time interpolation pairs */
+    h->job_sess = 0;
     h->job_ready = 1;
     SDL_CondSignal(h->cv);
     SDL_UnlockMutex(h->mx);
@@ -343,17 +407,8 @@ double hle_last_factor(const HleView *h) { return h ? h->lastFactor : 1; }
 const char *hle_label(HleView *h)
 {
     if (!h) return "HLE: renderer unavailable";
-    if (!h->frame) return h->draws > 0 ? "HLE: building frame from the game DL (texture decode)..." : "HLE: no gfx task in RDRAM";
-    GcbLiveInfo li;
-    memset(&li, 0, sizeof li);
-    gcb_live_info(&li);
-    char src[200];
-    if (h->source == 3)
-        snprintf(src, sizeof src, "BOOT: the frame the game's own scheduler started (boot_run)");
-    else if (h->source == 1)
-        snprintf(src, sizeof src, "LIVE: game's own frame build, %ld frames, %ld faults, %ld stub calls in last build", li.frames, li.faults, li.stub_calls);
-    else
-        snprintf(src, sizeof src, "%s", li.enabled != 0 ? "CAPTURED start image (live build not run yet)" : "CAPTURED start image (live off: L)");
+    if (!h->frame) return h->draws > 0 ? "HLE: building frame from the game DL (texture decode)..." : "HLE: no gfx task started yet";
+    const char *src = "BOOT: the frame the game's own scheduler started (boot_run)";
     char ip[200];
     const GcbBlendStats *b = &h->blendStats;
     if (h->interpEnabled)

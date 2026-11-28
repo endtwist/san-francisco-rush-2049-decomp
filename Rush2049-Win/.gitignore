@@ -2,7 +2,6 @@
 /build/
 /.gcbuild/
 /.gamecore/
-/.tools/
 /build-*/
 /.gcbuild-*/
 /.gamecore-*/
