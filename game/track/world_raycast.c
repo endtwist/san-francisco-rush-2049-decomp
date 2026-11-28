@@ -119,7 +119,7 @@ u32 world_raycast(const QNode *grid, s32 grid_count, const u8 *polys, s32 poly_c
         return 0;
     endNode = coll_quad_find(grid, grid_count, grid, (s16)pp_f2i_s32(ray_floor(end[0])), (s16)pp_f2i_s32(ray_floor(end[2])), &endQuad);
     for (;;) {
-        const QNode *q = &grid[nat_idx((s32)(node - grid), (u32)grid_count)];
+        const QNode *q = node;
         u32 off;
         s32 moved = 0;
 

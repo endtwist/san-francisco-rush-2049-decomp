@@ -207,39 +207,50 @@ static void road_tables_decode(u32 branches_at, u32 points_at)
  * unused tail of the blob's heap block, then the header of the next block and the start of its payload (nat_heap_bytes), read as the memory holds them at
  * the time of the read. An index reaches past its list where a function advances it on another route's count (init_camera_on_track walks route 0's
  * points but reads the car's route); it stays below route 0's count, so it reaches at most ROUTE_AFTER_RECORDS records past the last list. */
-const NlRoutePt8 *route_list_point(s32 set, s32 i)
+/* the route point record at the original's address `at` (the heap's bytes there), decoded into r */
+static const NlRoutePt8 *route_record_at(u32 at, NlRoutePt8 *r)
 {
-    const NlRoutePt8 *p;
-
-    /* an index below the list's first point (a route that does not cross a gate has -1 as that gate's first point, and the point index takes it):
-     * the records before the list in the stream, as the original reads the bytes before its points: the list's header record, then the list before it */
-    if (i < 0) {
-        const NlRoutePt8 *first = NAT_AT(routes, set).points;
-        int in_stream = first >= road_tables.stream && first < &road_tables.stream[road_tables.records];
-
-        p = first + i;
-        if (in_stream ? p < road_tables.stream : i != -1)    /* a list held elsewhere carries its own header record before it, nothing more */
-            pp_fault("route_list_point: an index before the first route list", (u32)i);
-        return p;
-    }
-    p = &NAT_AT_RUN(NAT_AT(routes, set).points, ROUTE_POINTS_MAX, i);
-    const NlRoutePt8 *end = &road_tables.stream[road_tables.records];
-    u32 j;
     u8 bytes[ROUTE_RECORD];
-    NlRoutePt8 *r;
 
-    /* like the original this reads no count: the point is the record i places after the list's first, in the stream the lists were decoded to */
-    if (!(p >= end && NAT_AT(routes, set).points >= road_tables.stream && NAT_AT(routes, set).points < end))
-        return p;
-    j = (s32)(p - end);
-    nat_heap_bytes(road_tables.end + ROUTE_RECORD * j, bytes, ROUTE_RECORD);
-    r = &NAT_AT(road_tables.after, j);
+    nat_heap_bytes(at, bytes, ROUTE_RECORD);
     r->x = (s16)((bytes[0] << 8) | bytes[1]);
     r->y = (s16)((bytes[2] << 8) | bytes[3]);
     r->z = (s16)((bytes[4] << 8) | bytes[5]);
     r->speed = bytes[6];
     r->type = bytes[7];
     return r;
+}
+
+const NlRoutePt8 *route_list_point(s32 set, s32 i)
+{
+    static NlRoutePt8 before[4];       /* records before the stream: the blob's bytes before its first list, then the heap's (read at each call) */
+    static u32 before_next;
+    const NlRoutePt8 *p;
+
+    /* an index below the list's first point (a route that does not cross a gate has -1 as that gate's first point, and the point index takes it):
+     * the records before the list in the stream, as the original reads the bytes before its points: the list's header record, then the list before it;
+     * before the first list, the bytes the original's address names there (the stream's records end at road_tables.end) */
+    if (i < 0) {
+        const NlRoutePt8 *first = NAT_AT(routes, set).points;
+        int in_stream = first >= road_tables.stream && first < &road_tables.stream[road_tables.records];
+
+        if (in_stream && (s32)(first - road_tables.stream) + i < 0) {
+            u32 back = road_tables.records - (u32)((s32)(first - road_tables.stream) + i);   /* records from this one to the stream's end */
+            return route_record_at(road_tables.end - ROUTE_RECORD * back, &before[before_next++ % 4]);
+        }
+        if (!in_stream && i != -1)    /* a list held elsewhere carries its own header record before it, nothing more */
+            pp_fault("route_list_point: an index before a route list held outside the stream", (u32)i);
+        return first + i;
+    }
+    p = &NAT_AT_RUN(NAT_AT(routes, set).points, ROUTE_POINTS_MAX, i);
+    const NlRoutePt8 *end = &road_tables.stream[road_tables.records];
+    u32 j;
+
+    /* like the original this reads no count: the point is the record i places after the list's first, in the stream the lists were decoded to */
+    if (!(p >= end && NAT_AT(routes, set).points >= road_tables.stream && NAT_AT(routes, set).points < end))
+        return p;
+    j = (s32)(p - end);
+    return route_record_at(road_tables.end + ROUTE_RECORD * j, &NAT_AT(road_tables.after, j));
 }
 
 /* the links and the section that road_graph_link_build found, into the blob's branch records as the original wrote them (at the address the

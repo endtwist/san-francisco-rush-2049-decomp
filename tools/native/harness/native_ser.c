@@ -401,6 +401,10 @@ u32 nat_map_n64(const void *p)
      * objects' ctrl words name 24-byte motion records that import as 72-byte AnimCtl views, each deactivating its neighbours): the original's address
      * of the bytes it names */
     if (nat_heap_is_place(p)) return heap_payload_origin(p);
+    {   /* a member of an overrun view (game/native/nat_overrun.h): the element an index past its array names, e.g. a returned view_projections[idx] */
+        u32 a;
+        if (nat_overrun_origin(p, &a)) return a;
+    }
     if (g_peek) {
         if (nat_ser_live) return nat_ser_live->alias_peek(p);
         nat_ser_peek_misses++;

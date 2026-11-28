@@ -151,7 +151,9 @@ void pp_race_stats_commit(void)
         PlayerRec *record = &NAT_AT(players, player);
         ProfileSlot *slot;
         RankWeights stats;
-        u8 *bytes;
+        ProfileBlock *block;
+        u32 off = 140u + (u32)(course * 96);
+        u8 bytes[96];
 
         if (record->profile == NULL) {
             record->profile = &NAT_AT(default_car, record->port);
@@ -160,10 +162,12 @@ void pp_race_stats_commit(void)
         if (slot->next == NULL) {
             return;
         }
-        bytes = pb_at(pb_data(slot), 140u + (u32)(course * 96), 96);
+        block = pb_data(slot);
+        pb_read(block, off, bytes, sizeof bytes);
         stat_load(&stats, bytes);
         stat_add(&stats, 0, course, player, record);
         stat_store(&stats, bytes);
+        pb_write(block, off, bytes, sizeof bytes);
         stat_add(&NAT_AT(rank_weights, course), 1, course, player, record);
         pp_profile_stats_commit(record->profile, (u8)resource_course);
     }

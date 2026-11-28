@@ -49,9 +49,9 @@ static u32 colour_byte_get(u32 colour, s32 byte)
 
 static void car_quad(const CarSlot *task)
 {
-    s32 index = (s32)nat_index(task->index, 6, __LINE__);
-    const CarData *rec = &game_car[index];
-    const Car *car = &cars[index];
+    s32 index = task->index;
+    const CarData *rec = &NAT_AT(game_car, index);
+    const Car *car = &NAT_AT(cars, index);
     s32 view_index = task->state;
     const View *view;
     u32 colour = quad_base_colour;

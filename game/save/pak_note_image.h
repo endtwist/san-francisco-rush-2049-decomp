@@ -18,4 +18,5 @@ s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off);
 void pak_note_mark_dirty_offset(PakNoteHandle *h, u32 offset, u32 size);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 void pak_note_mark_dirty_member(PakNoteHandle *h, const ProfileBlock *block, const void *member, u32 size);
+void pak_note_mark_dirty_block(PakNoteHandle *h, const ProfileBlock *block, u32 off, u32 size);
 #endif

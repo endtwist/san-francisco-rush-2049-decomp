@@ -17,14 +17,14 @@ s32 dataRemoveCurve(u16 id)
 {
     s32 i;
     s32 j;
-    MX_CHECK_COUNT(data_sample_registry.curve_count, curve_table);
+    /* a count past the table walks the entries the original's address names past it (NAT_AT) */
     hwDisableIrq();
-    for (i = 0; i < data_sample_registry.curve_count && id != curve_table[i].id; i++) {}
+    for (i = 0; i < data_sample_registry.curve_count && id != NAT_AT(curve_table, i).id; i++) {}
     if (i != data_sample_registry.curve_count) {
-        curve_table[i].references = (u16)(curve_table[i].references - 1);
-        if (curve_table[i].references == 0) {
+        NAT_AT(curve_table, i).references = (u16)(NAT_AT(curve_table, i).references - 1);
+        if (NAT_AT(curve_table, i).references == 0) {
             for (j = i + 1; j < data_sample_registry.curve_count; j++) {
-                curve_table[j - 1] = curve_table[j];
+                NAT_AT(curve_table, j - 1) = NAT_AT(curve_table, j);
             }
             data_sample_registry.curve_count = data_sample_registry.curve_count - 1;
             hwEnableIrq();

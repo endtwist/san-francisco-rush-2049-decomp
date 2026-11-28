@@ -59,24 +59,34 @@ s32 coll_grid_count(void)
     return (s32)((end - base) / GRID_NODE_BYTES);
 }
 
-/* `n` grid nodes decoded from the grid bytes at `grid` */
+/* A node index of the original is a sibling link (an s16: down to -32768) or a child index (a u16: up to 65535); the original forms
+ * grid + index * 20 with no bound. The decoded grid holds a slot for every such index: the road's nodes are decoded once, a node past them is
+ * decoded at each access from the original's bytes its address names (coll_grid_node). */
+#define GRID_BELOW 32768
+#define GRID_SLOTS (GRID_BELOW + 65536)
+
+static void node_decode(const u8 *p, QNode *node)
+{
+    s32 j;
+
+    node->next = (s16)be_s16(p);
+    node->mask = p[3];
+    node->x0 = (s16)be_s16(p + 4);
+    node->x1 = (s16)be_s16(p + 6);
+    node->y0 = (s16)be_s16(p + 8);
+    node->y1 = (s16)be_s16(p + 10);
+    for (j = 0; j < 4; j++)
+        node->child[j] = (u16)be_s16(p + 12 + 2 * j);
+}
+
+/* `n` grid nodes decoded from the grid bytes at `grid`; the result is node 0 of the slots of every node index */
 static QNode *grid_decode(const u8 *grid, s32 n)
 {
-    QNode *g = (QNode *)calloc((size_t)(n > 0 ? n : 1), sizeof *g);
-    s32 k, j;
+    QNode *g = (QNode *)calloc(GRID_SLOTS, sizeof *g) + GRID_BELOW;
+    s32 k;
 
-    for (k = 0; k < n; k++) {
-        const u8 *p = grid + GRID_NODE_BYTES * k;
-
-        g[k].next = (s16)be_s16(p);
-        g[k].mask = p[3];
-        g[k].x0 = (s16)be_s16(p + 4);
-        g[k].x1 = (s16)be_s16(p + 6);
-        g[k].y0 = (s16)be_s16(p + 8);
-        g[k].y1 = (s16)be_s16(p + 10);
-        for (j = 0; j < 4; j++)
-            g[k].child[j] = (u16)be_s16(p + 12 + 2 * j);
-    }
+    for (k = 0; k < n && k < GRID_SLOTS - GRID_BELOW; k++)
+        node_decode(grid + GRID_NODE_BYTES * k, &g[k]);
     return g;
 }
 
@@ -120,13 +130,27 @@ void coll_road_loaded(void)
 const QNode *coll_grid_nodes(const u8 *base, s32 count)
 {
     if (grid_view.nodes == NULL || grid_view.serial != road_serial || grid_view.base != base || grid_view.count != count) {
-        free(grid_view.nodes);
+        if (grid_view.nodes != NULL)
+            free(grid_view.nodes - GRID_BELOW);
         grid_view.nodes = grid_decode(base, count);
         grid_view.serial = road_serial;
         grid_view.base = base;
         grid_view.count = count;
     }
     return grid_view.nodes;
+}
+
+const QNode *coll_grid_node(const QNode *grid, s32 count, s32 k)
+{
+    u8 bytes[GRID_NODE_BYTES];
+
+    if (k >= 0 && k < count)
+        return &grid[k];
+    if (grid != grid_view.nodes || k < -GRID_BELOW || k >= GRID_SLOTS - GRID_BELOW)
+        pp_fault("coll_grid_node: a node index of no kept grid", (u32)k);
+    nat_original_bytes(grid_view.base, (u32)(k * GRID_NODE_BYTES), bytes, sizeof bytes, __LINE__);
+    node_decode(bytes, &grid_view.nodes[k]);
+    return &grid[k];
 }
 
 const RoadSegV *coll_road_segments(const u8 *table, s32 count)
@@ -158,7 +182,7 @@ const u8 *coll_cell_find(const u8 *cell, s16 x, s16 y, s16 *slot)
     s32 count = coll_grid_count();
     const QNode *grid = coll_grid_nodes(base, count);
     s16 quadrant = *slot;
-    const QNode *start = cell != NULL ? &grid[nat_idx((s32)((cell - base) / GRID_NODE_BYTES), (u32)count)] : NULL;
+    const QNode *start = cell != NULL ? coll_grid_node(grid, count, (s32)((cell - base) / GRID_NODE_BYTES)) : NULL;
     const QNode *found = coll_quad_find(grid, count, start, x, y, &quadrant);
     const u8 *result = found ? base + GRID_NODE_BYTES * (found - grid) : NULL;
 

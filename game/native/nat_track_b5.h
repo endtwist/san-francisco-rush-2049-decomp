@@ -20,6 +20,10 @@ typedef struct QNode {
 
 #define QGRID_MAX 8192
 
+/* node k of the kept decoded grid of the loaded road (physics/coll_native.c), count nodes long: a node index past the road's nodes names the
+ * original's bytes at grid + k * 20 (nat_original_bytes), decoded at each access */
+const QNode *coll_grid_node(const QNode *grid, s32 count, s32 k);
+
 /* one road segment (132 bytes in the resource, 33 words): origin, 3x3 basis, right vector, left and right forward vectors, the half
  * width and the length / skew / width / height coefficients */
 typedef struct RoadSegV {
@@ -56,12 +60,15 @@ static inline void vert_pos(const VertV *v, f32 out[3])
 }
 
 /* The particles of a car's explosion pool (car_particle_pools[car]): four CarParticle records (the arrays car_particles_<car>, 84 bytes
- * apart in the N64 pool) and their scene-node handles, which the pool holds as handle_0..3 (handle_4 is the glow node). */
+ * apart in the N64 pool) and their scene-node handles, which the pool holds as handle_0..3 (handle_4 is the glow node). A car past the six
+ * names the four records its pool row's address names (nat_overrun_row: the rows are 400 bytes apart, as the pools are). */
 static inline CarParticle *car_particles_of(s32 car)
 {
     CarParticle *const all[6] = { car_particles_0, car_particles_1, car_particles_2, car_particles_3, car_particles_4, car_particles_5 };
 
-    return NAT_AT(all, car);
+    if ((u32)car < 6)
+        return all[car];
+    return (CarParticle *)nat_overrun_row(car_particles_0, car_particles_1, sizeof car_particles_0, (u32)car, __LINE__);
 }
 
 static inline s32 *car_particle_handle(CarParticlePool *pool, s32 piece)

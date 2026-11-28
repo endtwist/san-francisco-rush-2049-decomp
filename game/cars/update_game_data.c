@@ -75,7 +75,7 @@ void update_game_data(void)
         sum[0] = sum[0] + force[9];
         sum[1] = sum[1] + force[10];
         sum[2] = sum[2] + force[11];
-        curve = NAT_AT(body_force_curve, car_type_body_class[nat_idx(m->car_type, 16)].class).curve;
+        curve = NAT_AT(body_force_curve, NAT_AT(car_type_body_class, m->car_type).class).curve;
         value = sum[2] - curve->v[0];
         if (value > 0.0f) {
             bound = curve->v[2];

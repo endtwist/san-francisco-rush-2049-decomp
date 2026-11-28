@@ -14,15 +14,14 @@
  * object types are object_models[] (shape = kind, onHit = callback), the objects of a leaf are Target records. The tree nodes are a loader-owned
  * table of ObjTreeNode records behind level.object_tree (tree_node: record by index, nat_table.h); the objects of a leaf are the entries of
  * placement_object (venue_placements_spawn.c), a table of Target pointers. The battle handlers take the pool record as its LevelObject element
- * (level_object_of). An object type or shape index outside its table is a fault (the original read
- * whatever lay beyond).
+ * (level_object_of). An object type past object_models names what the original's address names (NAT_AT); a shape past the shape test table in
+ * the battle pool walk (the original calls the word there) is a fault.
  *
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_pool.h"
 #include "native/nat.h"
-#include "native/nat_idx.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "race/object_hit.h"
@@ -33,7 +32,6 @@
 void pp_race_car_object_hit_test(s16 player);
 
 #define TREE_NODE_SIZE 28u
-#define SHAPE_COUNT 6
 
 /* One node of the object tree (28 bytes in the loaded data: flags, the x and z bounds, count, first, child2 and child3): record `idx` of the
  * tree's node table (nat_table.h), as a copy. */
@@ -68,30 +66,34 @@ void battle_pickup_handler(LevelObject *obj);   /* battle/src/battle_main.c (a b
 void battle_mine_trigger(LevelObject *obj);     /* battle/src/battle_main.c */
 
 
-/* The shape test `shape` on an object and the player slot, in the form of shapes 0 to 2 (player, position, size): the only one the battle pool walk uses. */
+/* The shape test `shape` on an object and the player slot, in the form of shapes 0 to 2 (player, position, size): the only one the battle pool walk uses
+ * (it calls the table entry of any shape, with no bound). */
 static s32 shape_test_pos(s32 shape, Target *obj, s16 player)
 {
     s16 slot = player;
 
-    switch (nat_idx(shape, SHAPE_COUNT)) {
+    switch (shape) {
     case 0: return pp_car_proximity_test(&slot, &obj->pos[0], &obj->radius, NULL);
     case 1: return pp_OverlapTarget(&slot, &obj->pos[0], &obj->radius, NULL);
     case 2: return pp_target_overlap_low(&slot, &obj->pos[0], &obj->radius, NULL);
     case 3: return pp_target_overlap_none(0, 0, 0, 0);
-    default: pp_fault("race_car_object_hit_test: a shape test that takes the object first, called with the position form", (u32)shape); return 0;
+    case 4:
+    case 5: pp_fault("race_car_object_hit_test: a shape test that takes the object first, called with the position form", (u32)shape); return 0;
+    default: pp_fault("race_car_object_hit_test: a shape past the shape test table (the original calls the word there)", (u32)shape); return 0;
     }
 }
 
-/* The form of shapes 3 to 5: the object and the player slot. */
+/* The form of shapes 3 to 5: the object and the player slot. The tree walk calls a shape's test for 0..5 only (the original's switch skips any
+ * other shape). */
 static s32 shape_test_obj(s32 shape, Target *obj, s16 player)
 {
     s16 slot = player;
 
-    switch (nat_idx(shape, SHAPE_COUNT)) {
+    switch (shape) {
     case 3: return pp_target_overlap_none(0, 0, 0, 0);
     case 4: return pp_object_box_car_collide(obj, &slot, NULL, NULL);
     case 5: return camera_scene_trigger_update(anim_object_of(obj), slot, 0, 0);
-    default: pp_fault("race_car_object_hit_test: a shape test that takes the position form, called with the object first", (u32)shape); return 0;
+    default: pp_fault("race_car_object_hit_test: a shape test that takes the position form, called with the object first", (u32)shape); return 0;   /* the tree walk passes 3..5 only */
     }
 }
 

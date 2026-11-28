@@ -8,7 +8,7 @@
  * ROM: 0x800CF69C (1548 bytes)
  */
 #include "native/nat_track_b6.h"
-#include "native/nat_bits.h"
+#include "native/nat_bounds.h"
 void car_respawn_start(s16 slot, s32 arg1);
 s32 race_car_tracked(s32 slot);
 void car_place_on_path(s16 mode, Car *state, s32 callbackFlag);
@@ -18,28 +18,14 @@ void race_car_reset_check(void);
 void (race_road_next)(s32 branch, s32 idx, s32 *out_branch, s32 *out_idx);
 void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
 
-/* The held-button words the stuck timer tests: reverse AND cur of the player record of the car's slot. The original indexes the player records with the slot
- * of any car, and the slots 4 and 5 (the AI cars of a six-car race) lie past its 4 records: players[4] starts 8 bytes before cars[0] and players[5] inside it,
- * so the words read are cars[0].tires (the original's address of the car's CarSpec: car_spec_origin), M_z, W_x and TIREFORCE_1_x of the first car. */
-#define CAR_SPECS_ORIGIN 0x801108D0u     /* origin: the original's address of car_specs, the table the CarSpec pointers name */
-#define CAR_SPEC_N64_SIZE 180u           /* the original's distance of two CarSpec records */
-
-/* the word the original's Car.tires holds: the address of its CarSpec record (0 for none) */
-static u32 car_spec_origin(const CarSpec *spec)
-{
-    return spec != NULL ? CAR_SPECS_ORIGIN + (u32)(spec - car_specs) * CAR_SPEC_N64_SIZE : 0u;
-}
-
+/* The held-button words the stuck timer tests: reverse AND cur of the player record of the car's slot. The original indexes the 4 player records with the
+ * slot of any car: the slots 4 and 5 (the AI cars of a six-car race) name the bytes past them (players[4] starts 8 bytes before cars[0], players[5] inside
+ * it), which NAT_AT reads where the original's address names them. */
 static u32 slot_buttons(s32 slot)
 {
-    if (slot < 4) {
-        const PlayerRec *input = &players[slot];
+    const PlayerRec *input = &NAT_AT(players, slot);
 
-        return input->reverse & input->cur;
-    }
-    if (slot == 4)
-        return car_spec_origin(cars[0].tires) & nat_f32_bits(cars[0].M_z);
-    return nat_f32_bits(cars[0].W_x) & nat_f32_bits(cars[0].TIREFORCE_1_x);
+    return input->reverse & input->cur;
 }
 
 void race_car_reset_check(void)
@@ -60,17 +46,17 @@ void race_car_reset_check(void)
 
     if (race_clock < 5.0f) {
         for (reset_index = 0; reset_index < 6; reset_index++) {
-            cars[nat_idx(reset_index, 6)].stuck_time = 0.0f;
-            game_car[nat_idx(reset_index, 6)].start = 0.0f;
-            game_car[nat_idx(reset_index, 6)].angle = 0.0f;
+            cars[reset_index].stuck_time = 0.0f;
+            game_car[reset_index].start = 0.0f;
+            game_car[reset_index].angle = 0.0f;
         }
         return;
     }
     for (car_index = 0; car_index < num_cars; car_index++) {
-        owner = cars[nat_idx(car_index, 6)].slot;
-        vehicle = &cars[nat_idx(owner, 6)];
-        model = &game_car[nat_idx(owner, 6)];
-        if (!vehicle->s7CA && slots[nat_idx(owner, 14)].kind != 6)
+        owner = NAT_AT(cars, car_index).slot;
+        vehicle = &NAT_AT(cars, owner);
+        model = &NAT_AT(game_car, owner);
+        if (!vehicle->s7CA && NAT_AT(slots, owner).kind != 6)
             continue;
         force = vehicle->force;
         if (model->pos[1] < -1.9e2f && !model->pl_excluded && !model->clear && vehicle->respawn == -1) {
@@ -87,7 +73,7 @@ void race_car_reset_check(void)
                     vehicle->stuck_time = vehicle->clock;
                 else {
                     factor = 1;
-                    if (slot_buttons(nat_idx(owner, 6)))
+                    if (slot_buttons(owner))
                         factor = 2;
                     if (factor == 4)
                         vehicle->stuck_time = vehicle->clock;
@@ -106,9 +92,9 @@ void race_car_reset_check(void)
             vehicle->stuck_time = 0.0f;
     }
     for (player_index = 0; player_index < num_humans; player_index++) {
-        owner = (u8)((u32)players[nat_idx(player_index, 4)].car >> 24);     /* the player byte: the first byte of the input record */
-        model = &game_car[nat_idx(owner, 6)];
-        vehicle = &cars[nat_idx(owner, 6)];
+        owner = (u8)((u32)NAT_AT(players, player_index).car >> 24);     /* the player byte: the first byte of the input record */
+        model = &NAT_AT(game_car, owner);
+        vehicle = &NAT_AT(cars, owner);
         if (model->distance > model->last_distance) {
             model->start = 0.0f;
             model->last_distance = model->distance;

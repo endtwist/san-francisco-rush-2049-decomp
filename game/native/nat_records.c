@@ -997,10 +997,18 @@ static u32 elem_bytes(const ArrayElem *e) { return (e->parts - 1) * e->part_stri
 #define LOOSE_PAGE 4096u
 static u8 *loose_pages[NAT_RDRAM_BYTES / LOOSE_PAGE];
 
-static u8 loose_byte(u32 phys) { const u8 *p = loose_pages[phys / LOOSE_PAGE]; return p ? p[phys % LOOSE_PAGE] : 0; }
+/* A byte past the console memory (an element whose start lies inside it and whose end runs past it: the original reads only the members inside)
+ * reads as 0; a store there is the original's fault. */
+static u8 loose_byte(u32 phys)
+{
+    const u8 *p = phys < NAT_RDRAM_BYTES ? loose_pages[phys / LOOSE_PAGE] : NULL;
+    return p ? p[phys % LOOSE_PAGE] : 0;
+}
 static void loose_byte_set(u32 phys, u8 v)
 {
-    u8 **p = &loose_pages[phys / LOOSE_PAGE];
+    u8 **p;
+    if (phys >= NAT_RDRAM_BYTES) pp_fault("nat_overrun: a store past the console memory", phys);
+    p = &loose_pages[phys / LOOSE_PAGE];
     if (*p == NULL && v == 0) return;
     if (*p == NULL && (*p = calloc(LOOSE_PAGE, 1)) == NULL) pp_fault("nat_overrun: out of host memory", phys);
     (*p)[phys % LOOSE_PAGE] = v;
@@ -1077,7 +1085,12 @@ static void model_bytes_read(u32 at, u8 *dst, u32 n)
     unsigned cri = ~0u;
     u32 cei = 0;
 
-    if (nat_ser_hooks && nat_ser_hooks->bytes_read) { nat_ser_hooks->bytes_read(at, dst, n); return; }
+    if (nat_ser_hooks && nat_ser_hooks->bytes_read) {
+        u32 inside = PHYS(at) >= NAT_RDRAM_BYTES ? 0 : PHYS(at) + n > NAT_RDRAM_BYTES ? NAT_RDRAM_BYTES - PHYS(at) : n;
+        nat_ser_hooks->bytes_read(at, dst, inside);
+        memset(dst + inside, 0, n - inside);          /* past the console memory: loose_byte */
+        return;
+    }
     for (u32 i = 0; i < n; i++) {
         u32 phys = PHYS(at + i), pos, ei;
         unsigned ri;
@@ -1104,7 +1117,11 @@ static void model_bytes_read(u32 at, u8 *dst, u32 n)
 static void model_bytes_write(u32 at, const u8 *src, u32 n)
 {
 
-    if (nat_ser_hooks && nat_ser_hooks->bytes_write) { nat_ser_hooks->bytes_write(at, src, n); return; }
+    if (nat_ser_hooks && nat_ser_hooks->bytes_write) {
+        if (PHYS(at) + n > NAT_RDRAM_BYTES) pp_fault("nat_overrun: a store past the console memory", PHYS(at) + n);
+        nat_ser_hooks->bytes_write(at, src, n);
+        return;
+    }
     codec_init();
     for (u32 i = 0; i < n; i++) {
         u32 phys = PHYS(at + i), pos, ei;
@@ -1317,6 +1334,11 @@ static int overrun_view_origin(const void *p, u32 *word)
     return 1;
 }
 
+int nat_overrun_origin(const void *p, u32 *word)
+{
+    return overrun_view_origin(p, word);
+}
+
 /* every live view but `writer` over any of the original's bytes [at, at + n) reads its bytes again (they were just written into their homes) */
 static void views_reread_over(const OverrunView *writer, u32 at, u32 n)
 {
@@ -1370,7 +1392,7 @@ static void *overrun_element(u32 at, const ArrayElem *ep, unsigned line)
 
     bytes = elem_bytes(&e);
     phys = PHYS(at);
-    if (at < KSEG0 || at >= 0xC0000000u || phys + bytes > NAT_RDRAM_BYTES) pp_fault("native array index out of range", line);
+    if (at < KSEG0 || at >= 0xC0000000u || phys >= NAT_RDRAM_BYTES) pp_fault("native array index out of range", line);
     nat_overrun_flush();                        /* the overrun accesses before this one are in their homes: this one reads what they wrote */
     if (e.parts == 1 && e.sid >= 0) {
         if ((p = root_record_at(pool_record_sid(e.sid), phys)) != NULL) return p;
@@ -1386,6 +1408,34 @@ void *nat_overrun_at(const void *first, size_t elem_size, u32 index, unsigned li
 
     if (!array_elem_of(first, elem_size, &e)) pp_fault("native array index out of range", line);
     return overrun_element(e.origin + index * e.stride, &e, line);   /* the original's 32-bit address arithmetic */
+}
+
+/* the original's address of [place + off, place + off + n): a place with no origin, or a range outside the console memory, is a fault */
+static u32 original_range(const void *place, u32 off, u32 n, unsigned line)
+{
+    u32 at;
+
+    if (!place_origin(place, &at) && !nat_root_origin(place, &at) && !nat_foreign_origin(place, &at)) pp_fault("nat_original_bytes: a place with no origin", line);
+    at += off;                                  /* the original's 32-bit address arithmetic */
+    if (at < KSEG0 || at >= 0xC0000000u || PHYS(at) + n > NAT_RDRAM_BYTES) pp_fault("native array index out of range", line);
+    return at;
+}
+
+void nat_original_bytes(const void *place, u32 off, u8 *dst, u32 n, unsigned line)
+{
+    u32 at = original_range(place, off, n, line);
+
+    nat_overrun_flush();                        /* the overrun views' changed bytes are in their homes */
+    model_bytes_read(at, dst, n);
+}
+
+void nat_original_bytes_write(const void *place, u32 off, const u8 *src, u32 n, unsigned line)
+{
+    u32 at = original_range(place, off, n, line);
+
+    nat_overrun_flush();
+    model_bytes_write(at, src, n);
+    views_reread_over(NULL, at, n);             /* the live overrun views over those bytes read them again */
 }
 
 void *nat_overrun_row(const void *row0, const void *row1, size_t row_size, u32 index, unsigned line)

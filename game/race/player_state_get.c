@@ -6,16 +6,16 @@
  * effect in this build.
  *
  * Native: the slots are res_slots[] (ResSlot, 20 bytes each, 64 of them); the call to res_debug_hook, an empty function in this
- * build, is dropped.
+ * build, is dropped. An index past the 64 slots reads what the original's address names there (NAT_AT).
  *
  * ROM: 0x800AC898 (60 bytes)
  */
-#include "native/nat_idx.h"
 #include "native/types.h"
+#include "native/nat_bounds.h"
 
 s8 player_state_get(s32 index);
 
 s8 player_state_get(s32 index)
 {
-    return res_slots[NAT_IDX(index, 64)].loaded;
+    return NAT_AT(res_slots, index).loaded;
 }

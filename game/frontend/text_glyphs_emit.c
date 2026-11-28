@@ -61,7 +61,7 @@ void pp_text_glyphs_emit(const u8 *str, u32 length)
             if (bank->hdr.monospace == 0) x += bank->hdr.space_width;
             else                          x += bank->hdr.fixed_width + (s8)text.char_gap;
         } else {
-            const NlFontGlyph *g = &bank->glyph[nat_index(ch, 255, __LINE__)];
+            const NlFontGlyph *g = &NAT_AT_RUN(bank->glyph, 255, ch);
             s32 off = 0, adv;
 
             if (prev > 0) {

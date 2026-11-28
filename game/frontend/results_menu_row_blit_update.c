@@ -38,7 +38,7 @@ static s8 row_flag(s32 player, s32 row)
 
     if (flat >= 40)
         return 0;
-    return NAT_AT(player_board_marks, nat_index(flat, 40, __LINE__) / 10).on[flat % 10];
+    return NAT_AT(NAT_AT(player_board_marks, flat / 10).on, flat % 10);     /* rows of 10 bytes: the original's address is the table's + flat */
 }
 
 /* the control kind of row `row` of the configuration `state` (four configurations of ten rows; a row is below 10 here, the others are hidden first) */
@@ -46,7 +46,7 @@ static s8 row_kind(s32 state, s32 row)
 {
     s32 flat = state * 10 + row;
 
-    return NAT_AT(ctrl_config, nat_index(flat, 40, __LINE__) / 10).values[flat % 10];
+    return NAT_AT(NAT_AT(ctrl_config, flat / 10).values, flat % 10);     /* rows of 10 bytes: the original's address is the table's + flat */
 }
 
 /* where title_pos_calc puts a result row of `player` on the screen */

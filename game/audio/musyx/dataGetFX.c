@@ -18,10 +18,10 @@ u8 *dataGetFX(u16 key)
 {
     s32 i;
     u8 *entry;
-    MX_CHECK_COUNT(data_fx_registry.fx_count, fx_group_table);
     fx_search_key.key = key;
     for (i = 0; i < data_fx_registry.fx_count; i++) {
-        entry = (u8 *)sndBSearch(&fx_search_key.key, fx_group_table[i].descriptors, (s32)fx_group_table[i].count, FX_DESC_SIZE, snd_fx_compare);
+        entry = (u8 *)sndBSearch(&fx_search_key.key, NAT_AT(fx_group_table, i).descriptors, (s32)NAT_AT(fx_group_table, i).count, FX_DESC_SIZE,
+                                 snd_fx_compare);   /* a count past the table: the groups the original's address names past it */
         if (entry != NULL) {
             return entry;
         }

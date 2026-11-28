@@ -42,7 +42,7 @@ void car_shadow_quad_update(CarSlot *v, s16 op)
 
     if (op == 0) {
         if (v->handle >= 0)
-            poly_record_free((s32)nat_idx(v->handle, 200));
+            poly_record_free((s32)v->handle);
         v->cb = 0;
         v->handle = -1;
         return;
@@ -114,5 +114,5 @@ void car_shadow_quad_update(CarSlot *v, s16 op)
         poly->flags = (u16)(poly->flags | 15);
     }
     colour = ((u32)shadow_color_and_boxes.shadow_color_rg << 16) | ((u32)shadow_color_and_boxes.shadow_color_b << 8) | car_shadow_alpha;
-    poly_record_set((s32)nat_idx(v->handle, 200), 4, (const Vec3 *)quad, 0, &colour, 0, 0);
+    poly_record_set((s32)v->handle, 4, (const Vec3 *)quad, 0, &colour, 0, 0);
 }

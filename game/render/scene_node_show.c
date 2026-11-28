@@ -6,32 +6,39 @@
  *   mode 1  this node and its child chain (the children are walked with mode 2);
  *   mode 2  this node, its children and then its siblings, until the chain ends.
  * The original has a third `mode == 0` branch that can never run (it would clear bit 31 and set `v << 8`); it is kept as it is. Other modes do
- * nothing. Mode 0 on node -1 (no node) clears the bits where the original does, in the word before models[0] (scene_node_flags_put,
- * scene_native.h).
+ * nothing. Node -1 (no node) clears the bits where the original does, in the flags word its address names 68 bytes before models[0]
+ * (steady_cam_pos[3].z).
  *
  * ROM: 0x8008B0D8 (404 bytes)
  */
 #include "native/types.h"
 #include "scene_native.h"
 
+/* The flags word of node a becomes its value & ~bits: read at node (s16)a, stored through a * 68 with the whole argument, as scene_node_hide does
+ * (NAT_AT: node -1 names the flags word 68 bytes before models[0]) */
+static void node_flags_clear(s32 a, u32 bits)
+{
+    u32 flags = NAT_AT(models, (s16)a).flags;
+
+    NAT_AT(models, a).flags = flags & ~bits;
+}
+
 /* The inverse of scene_node_hide: clears the whole-node bit and the per-view bits (views << 8). mode 0: this node. 1: this node and the
  * child chain below it (mode 2). 2: this node and its later siblings, recursing into each child chain. (The ROM tests mode 0 twice:
- * the second test, which would keep bit 31 and set the view bits, can never be reached.) */
+ * the second test, which would keep bit 31 and set the view bits, can never be reached.) The links are read at node a, as the store. */
 void scene_node_show(s32 node, s32 mode, u32 views)
 {
     u32 clear = (views << 8) | SCENE_NODE_HIDDEN;
 
-    /* the node is the s16 of the argument, as in scene_node_hide: the original reads models[(s16)a] and stores through a * 68 */
-    node = (s16)node;
     switch (mode) {
     case 0:
-        scene_node_flags_put(node, scene_node_flags_get(node) & ~clear);
+        node_flags_clear(node, clear);
         break;
     case 1: {
         s32 child;
 
-        SCENE_NODE(node).flags &= ~clear;
-        child = SCENE_NODE(node).child;
+        node_flags_clear(node, clear);
+        child = NAT_AT(models, node).child;
         if (child != -1)
             scene_node_show(child, 2, views);
         break;
@@ -40,11 +47,11 @@ void scene_node_show(s32 node, s32 mode, u32 views)
         do {
             s32 child;
 
-            SCENE_NODE(node).flags &= ~clear;
-            child = SCENE_NODE(node).child;
+            node_flags_clear(node, clear);
+            child = NAT_AT(models, node).child;
             if (child != -1)
                 scene_node_show(child, 2, views);
-            node = SCENE_NODE(node).sibling;
+            node = NAT_AT(models, node).sibling;
         } while (node != -1);
         break;
     }

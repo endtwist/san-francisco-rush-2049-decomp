@@ -6,12 +6,13 @@
  * same car kind (slots[].model) and copies that slot's three payload bytes; when it reports 512 or more, allocates a new 512-byte block from the heap.
  *
  * The slots are car_model_slots[] (CarModelSlot: flag, active, marker, value, data a CarModelBuf pointer), indexed by the car id 0 .. 51 (the
- * battle car-select screen gives car 41 a slot). The car kinds are slots[] (SlotStatus: model, car_type, tune_3_, variant_4_).
+ * battle car-select screen gives car 41 a slot). The car kinds are slots[] (SlotStatus: model, car_type, tune_3_, variant_4_). An index past
+ * either table names what the original's address names there (NAT_AT).
  *
  * ROM: 0x800BB02C
  */
-#include "native/nat_idx.h"
 #include "native/types.h"
+#include "native/nat_bounds.h"
 #include "native/nat.h"
 u32 heap_free_bytes(Heap *heap);
 #include "native/nat_heap_alloc.h"
@@ -20,7 +21,7 @@ void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
 
 void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data)
 {
-    CarModelSlot *slot = &car_model_slots[NAT_IDX(index, 52)];
+    CarModelSlot *slot = &NAT_AT(car_model_slots, index);
     s32 i;
 
     slot->flag = 0;
@@ -31,11 +32,11 @@ void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data)
         slot->data = data;
     } else if (heap_free_bytes(NULL) < 512) {
         for (i = 0; i < index; i++) {
-            if (kind == slots[i].model) {
-                slot->data = car_model_slots[NAT_IDX(i, 52)].data;
-                slots[index].car_type = slots[i].car_type;
-                slots[index].tune_3_ = slots[i].tune_3_;
-                slots[index].variant_4_ = slots[i].variant_4_;
+            if (kind == NAT_AT(slots, i).model) {
+                slot->data = NAT_AT(car_model_slots, i).data;
+                NAT_AT(slots, index).car_type = NAT_AT(slots, i).car_type;
+                NAT_AT(slots, index).tune_3_ = NAT_AT(slots, i).tune_3_;
+                NAT_AT(slots, index).variant_4_ = NAT_AT(slots, i).variant_4_;
                 break;
             }
         }
