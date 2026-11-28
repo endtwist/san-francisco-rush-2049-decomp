@@ -4,11 +4,10 @@
  * Reads the torque curve (torque_curve, s16 rows of 12 entries per throttle step) with bilinear interpolation: the rpm splits into steps of 1150
  * (clamped to 0..10) and the throttle into steps of 14 (clamped to 0..8). The interpolated value is multiplied by the car type's torque factor (the
  * first float of the tuning record Car.params, a CarTuning) and the car-category factor torque_factors[category].factor[tune_type_B], and returned
- * as an s16. The bound of every table index is asserted.
+ * as an s16. An index past a table reads what the original's address names there (NAT_AT).
  *
  * ROM: 0x800E2D18
  */
-#include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
@@ -46,6 +45,6 @@ s16 enginetorque(const Car *m, s16 rpm, s16 throttle, const TorqueCurve *torquec
     left = interp(NAT_AT(torquecurve->v, tindex * 12 + rindex), NAT_AT(torquecurve->v, tindex * 12 + rindex + 1), rrem, 1150 - 1);
     right = interp(NAT_AT(torquecurve->v, (tindex + 1) * 12 + rindex), NAT_AT(torquecurve->v, (tindex + 1) * 12 + rindex + 1), rrem, 1150 - 1);
     right = interp(left, right, trem, 14);
-    right = (s16)((f32)right * (m->params->torque_gain * NAT_AT(torque_factors[NAT_IDX(m->category, 9)].factor, m->tune_type)));
+    right = (s16)((f32)right * (m->params->torque_gain * NAT_AT(NAT_AT(torque_factors, m->category).factor, m->tune_type)));
     return right;
 }

@@ -13,13 +13,16 @@
 
 #define POLY_RECORD(i) NAT_AT(poly_records, i)
 
+/* vertex k of polygon record `record`: the four vertices are the record's run of 20-byte vertices, which the model keeps as four tables; a vertex
+ * past the four names what the original's address names after them (nat_overrun_row: vertex 0 and 1 of the record give the vertex stride) */
 static inline PolyVertex *poly_vertex(s32 record, s32 k)
 {
-    switch (nat_index(k, 4, __LINE__)) {
+    switch (k) {
     case 0: return &NAT_AT(poly_vertices_0, record);
     case 1: return &NAT_AT(poly_vertices_1, record);
     case 2: return &NAT_AT(poly_vertices_2, record);
-    default: return &NAT_AT(poly_vertices_3, record);
+    case 3: return &NAT_AT(poly_vertices_3, record);
+    default: return (PolyVertex *)nat_overrun_row(&NAT_AT(poly_vertices_0, record), &NAT_AT(poly_vertices_1, record), sizeof(PolyVertex), (u32)k, __LINE__);
     }
 }
 

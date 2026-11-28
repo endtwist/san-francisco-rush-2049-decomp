@@ -6,7 +6,8 @@
  * wheel&2, corrected for wheel height) and lifts both by a small constant to keep them off the road. The effect object gets the current timer_sec,
  * the colour with alpha 192, and its display-list record is set from the quad.
  *
- * The car is cars[player] (the four wheel heights) and game_car[player] (the twelve wheel-position floats); the colour is the three RGB bytes of the
+ * The car is cars[player] (the four wheel heights) and game_car[player] (the twelve wheel-position floats), each a run the original indexes
+ * as one array (a wheel past them reads what the original's address names); the colour is the three RGB bytes of the
  * table the caller picks. The unit-vector helper (math/vector_copy_scale.c) and poly_record_set are called directly.
  *
  * ROM: 0x800AF8C0
@@ -22,6 +23,11 @@ _Static_assert(WHEELPOS_AT(3, dr_tirepos_1_x) && WHEELPOS_AT(4, dr_tirepos_1_y) 
                WHEELPOS_AT(9, dr_tirepos_3_x) && WHEELPOS_AT(10, dr_tirepos_3_y) && WHEELPOS_AT(11, dr_tirepos_3_z),
                "CarData wheel positions are not twelve consecutive floats");
 
+/* the four wheel heights of a car are consecutive members */
+#define WHEELHEIGHT_AT(k, m) (offsetof(Car, m) == offsetof(Car, wheelHeight_vj_wheelHeight) + 4 * (k))
+_Static_assert(WHEELHEIGHT_AT(1, wheelHeight_1) && WHEELHEIGHT_AT(2, wheelHeight_2) && WHEELHEIGHT_AT(3, wheelHeight_3),
+               "Car wheel heights are not four consecutive floats");
+
 void pp_vector_copy_scale(const f32 *src, f32 *dst);   /* converted with pointer arguments (math/vector_copy_scale.c) */
 void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color);
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/poly_record_set.c */
@@ -32,7 +38,7 @@ void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color)
 {
     const Car *m = &NAT_AT(cars, player);
     const f32 *wheel_pos = NAT_AT(game_car, player).dr_tirepos_0_dr_tirepos;
-    const f32 wheel_height[4] = { m->wheelHeight_vj_wheelHeight, m->wheelHeight_1, m->wheelHeight_2, m->wheelHeight_3 };
+    const f32 *wheel_height = &m->wheelHeight_vj_wheelHeight;
     EffectObj *obj = slot->obj;
     f32 axle[3];
     f32 unit[3];
@@ -43,7 +49,7 @@ void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color)
 
     for (i = 0; i < 3; i++)
         axle[i] = NAT_AT_RUN(wheel_pos, 12, (wheel | 1) * 3 + i) - NAT_AT_RUN(wheel_pos, 12, (wheel & 2) * 3 + i);
-    axle[1] = axle[1] + (NAT_AT(wheel_height, wheel | 1) - NAT_AT(wheel_height, wheel & 2));
+    axle[1] = axle[1] + (NAT_AT_RUN(wheel_height, 4, wheel | 1) - NAT_AT_RUN(wheel_height, 4, wheel & 2));
     pp_vector_copy_scale(axle, unit);
     for (i = 0; i < 3; i++) {
         wid = unit[i] * 0.75f;

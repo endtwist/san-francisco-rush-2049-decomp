@@ -9,7 +9,7 @@
  * ROM: 0x800F64D4 (976 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "frontend/text_native.h"
 void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: the frame deadline */
@@ -49,8 +49,8 @@ void pp_results_screen_step(void)
         break;
     case 2:
         for (i = 0; i < num_humans; i++) {
-            if ((players[nat_idx(i, 4)].edge & 3) != 0 || viDeadlinePassed() != 0) {
-                pp_menu_input_sound_play(players[nat_idx(i, 4)].edge);
+            if ((NAT_AT(players, i).edge & 3) != 0 || viDeadlinePassed() != 0) {
+                pp_menu_input_sound_play(NAT_AT(players, i).edge);
                 pp_results_screen_mode_set(3);
             }
         }
@@ -58,10 +58,10 @@ void pp_results_screen_step(void)
     case 3:
         flag = 1;
         for (i = 0; i < num_humans; i++) {
-            if (new_aux[nat_idx(i, 4)].flag == 1) {
+            if (NAT_AT(new_aux, i).flag == 1) {
                 pp_GetHighScoreName(i);
                 flag = 0;
-            } else if (results_boxes[nat_idx(i, 4)].handle != NULL) {
+            } else if (NAT_AT(results_boxes, i).handle != NULL) {
                 ui_box_release(results_boxes[i].handle);
                 results_boxes[i].handle = NULL;
             }

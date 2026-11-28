@@ -11,6 +11,7 @@
 #ifndef MUSYX_NATIVE_H
 #define MUSYX_NATIVE_H
 #include <assert.h>
+#include "native/nat_bounds.h"
 
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 #define MX_CHECK(i, a) assert((s32)(i) >= 0 && (s32)(i) < MX_COUNT(a))
@@ -22,8 +23,7 @@ static inline AudioState *mx_voice(s32 index)
 {
     AudioState *base = hw.voice_slots;
     assert(base != NULL);
-    assert(index >= 0 && index < (s32)(sizeof(((AudioVoiceBlock *)0)->voice) / sizeof(AudioState)));
-    return base + index;
+    return &NAT_AT_RUN(base, sizeof(((AudioVoiceBlock *)0)->voice) / sizeof(AudioState), index);   /* past the block: what the original's address names */
 }
 
 /* index of the sequence context a public id names, with the "pending" bit 31 of the id kept; 0xFFFFFFFF when there is none */

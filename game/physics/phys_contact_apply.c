@@ -14,6 +14,8 @@
  */
 #include "physics/contact_native.h"   /* ContactRecord */
 #include "native/nat_bounds.h"
+_Static_assert(offsetof(Car, roadcode_1) == offsetof(Car, roadcode_0) + 4 && offsetof(Car, roadcode_2) == offsetof(Car, roadcode_0) + 8 &&
+               offsetof(Car, roadcode_3) == offsetof(Car, roadcode_0) + 12, "Car road codes are not four consecutive words");
 
 #define RUN(last, first, n) _Static_assert(offsetof(Car, last) - offsetof(Car, first) == ((n) - 1) * sizeof(f32), "Car." #first " is not " #n " consecutive floats")
 RUN(UV_22, UV_00, 9);
@@ -42,7 +44,7 @@ void phys_contact_apply(Car *car, const ContactRecord *col)
     f32 *const force = &car->BODYFORCE_0_x;
     const f32 *const v = &car->V_x;
     const f32 *const w = &car->W_x;
-    s32 *const roadcode[4] = { &car->roadcode_0, &car->roadcode_1, &car->roadcode_2, &car->roadcode_3 };
+    const s32 *roadcode = &car->roadcode_0;     /* the four wheels' road codes, one run the original indexes by wheel */
     const f32 *mat = &car->UV_00;
 
     k = col->k;
@@ -88,7 +90,7 @@ void phys_contact_apply(Car *car, const ContactRecord *col)
     b[1] = ((-a[1] * mass_term) * car->idt) * k;
     vec3_mul_mat3(b, a, col->m);
     mat3_mul_vec3(a, b, mat);
-    if ((i == 5 || i == 6) && *NAT_AT(roadcode, idx) == 8 && fabsf(b[2]) < 4.0e3f && fabsf(b[1]) < 4.0e3f) {
+    if ((i == 5 || i == 6) && NAT_AT_RUN(roadcode, 4, idx) == 8 && fabsf(b[2]) < 4.0e3f && fabsf(b[1]) < 4.0e3f) {
         car->CENTERFORCE_z = car->CENTERFORCE_z + b[2];
         force[idx * 3 + 0] = force[idx * 3 + 0] + b[0];
     } else {

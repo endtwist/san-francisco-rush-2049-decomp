@@ -66,28 +66,4 @@ static inline f32 xform_pos(const Xform *obj, s32 axis)
     }
 }
 
-/* The flags word of a node for the two callers that touch nothing else of it (scene_node_hide and scene_node_show, the modes that change only
- * this node). Node -1 is the "no node" handle: the original indexes the pool with it as with any other node, so its flags word is the word just
- * before models[0], which is steady_cam_pos[3].z (0x8012E6BC). The original sets and clears the hidden bits in that float's bit pattern; the
- * native code does the same on that member. Any other index outside the pool is a fault. */
-static inline u32 scene_node_flags_get(s32 node)
-{
-    u32 bits;
-
-    if (node == -1) {
-        memcpy(&bits, &steady_cam_pos[3].z, sizeof bits);
-        return bits;
-    }
-    return SCENE_NODE(node).flags;
-}
-
-static inline void scene_node_flags_put(s32 node, u32 bits)
-{
-    if (node == -1) {
-        memcpy(&steady_cam_pos[3].z, &bits, sizeof bits);
-        return;
-    }
-    SCENE_NODE(node).flags = bits;
-}
-
 #endif

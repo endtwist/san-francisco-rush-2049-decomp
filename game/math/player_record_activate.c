@@ -5,11 +5,12 @@
  * unless the slot's port is 5 and bit 0 of its pad_edge_latched word is set. It then
  * stores the slot number in the record's port, copies the player's input words (cur,
  * edge, repeat) and the two stick values into the record, and calls
- * pp_player_state_set(slot, 1).
+ * pp_player_state_set(slot, 1). A slot past the four records reads and writes what the original's address names past each table (NAT_AT).
  *
  * ROM: 0x800FD7E8 (244 bytes)
  */
 #include "native/types.h"
+#include "native/nat_bounds.h"
 #include "input/pad_homes.h"
 
 void pp_player_state_set(s32 player, s32 value);
@@ -20,10 +21,8 @@ void pp_player_record_activate(u32 player, s32 force)
     PlayerRec *record;
     u32 *edge_latched;
 
-    if (player >= 4)
-        pp_fault("player index out of range", player);
-    record = &players[player];
-    edge_latched = &pad_edge_latched[player];
+    record = &NAT_AT(players, player);
+    edge_latched = &NAT_AT(pad_edge_latched, player);
     if (force == 0) {
         if (record->port != 5)
             return;
@@ -33,7 +32,7 @@ void pp_player_record_activate(u32 player, s32 force)
     record->port = (u8)player;
     record->cur = pad_p1_cur(player);
     record->edge = *edge_latched;
-    record->repeat = repeat[player].buttons;
+    record->repeat = NAT_AT(repeat, player).buttons;
     record->sx = pad_axis_h(player);
     record->sy = pad_axis_v(player);
     pp_player_state_set((s32)(player & 255), 1);
