@@ -397,7 +397,7 @@ static OSMesgQueue *kq_vi(void) { NatViView v; nat_hw_vi_view(&v); return (OSMes
 OSMesgQueue *boot_sim_queue(void);                                         /* boot_spine.c */
 static OSMesgQueue *kq_sim(void) { return boot_sim_queue(); }                 /* the simulation thread's client queue (kernel_image.c) */
 /* the PI manager (nat_hw.c): its event queue and access queue are nat_hw's, the original's __osPiDmaQueue 0x80037A80 (slots 0x80037A98) and __osPiAccessQueue
- * 0x80037AB0 (slots 0x80037AC8); the command queue is the caller's record (the boot's 0x8002EE08, 200 slots from 0x8002EE20), which the native boot does not make
+ * 0x80037C78 (slots 0x80037C70, made by __osPiCreateAccessQueue 0x8000DBC0; 0x80037AB0 is inside __osContPifRam 0x80037AA0..0x80037ADF); the command queue is the caller's record (the boot's 0x8002EE08, 200 slots from 0x8002EE20), which the native boot does not make
  * (boot_spine.c: osCreatePiManager is dropped there), so the harness holds it for an osCreatePiManager case (dc_native_platform_block) */
 #define DC_PI_CMD_QUEUE 0x8002EE08u
 #define DC_PI_CMD_SLOTS 0x8002EE20u
@@ -418,7 +418,7 @@ static const DcKQueueAt dc_kqueues[] = {
     { kq_si_access, 0x80037C98u, 0x80037C90u }, { kq_eeprom, 0x80037B08u, 0x80037B20u }, { kq_vi, 0x800366A0u, 0x800366B8u },     /* tools/playable/kernel_image.c */
     { kq_sim, 0x8017A498u, 0x8017A4B8u },
     { boot_dma_queue, 0x80035410u, 0x8002F140u }, { boot_pi_queue, 0x80035428u, 0x8002F160u },   /* the main thread's two DMA completion queues (boot.h) */
-    { kq_pi_event, 0x80037A80u, 0x80037A98u }, { kq_pi_access, 0x80037AB0u, 0x80037AC8u }, { kq_pi_cmd, DC_PI_CMD_QUEUE, DC_PI_CMD_SLOTS },
+    { kq_pi_event, 0x80037A80u, 0x80037A98u }, { kq_pi_access, 0x80037C78u, 0x80037C70u }, { kq_pi_cmd, DC_PI_CMD_QUEUE, DC_PI_CMD_SLOTS },
 };
 #define DC_NKQUEUES (sizeof dc_kqueues / sizeof dc_kqueues[0])
 static OSMesgQueue *kq_host(u32 n64)
