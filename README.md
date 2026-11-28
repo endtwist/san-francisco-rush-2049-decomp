@@ -19,8 +19,8 @@ of the original compiled code.
 | Race start | Racing on a mirrored track |
 | ![The attract mode demo](screenshots/attract.png) | ![Four-player battle](screenshots/battle-4p.png) |
 | Attract mode | Four-player battle |
-| ![The start menu](screenshots/main-menu.png) | ![Browsing online rooms](screenshots/online-rooms.png) |
-| Start menu (with the optional ONLINE item) | Online room browser (optional extra, sample data) |
+| ![The start menu](screenshots/main-menu.png) | ![A crash on a track driven backward](screenshots/race-backward.png) |
+| Start menu | A crash on a track driven backward |
 
 The frames are rendered from the native build's own display lists at the N64's 640×480.
 
