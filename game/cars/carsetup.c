@@ -13,6 +13,7 @@
  * ROM: 0x800D0BA0
  */
 #include "native/car_tire.h"
+#include "native/nat_bounds.h"
 f32 car_mass_scale_calc(const Car *car);
 f32 tire_slip_factor_get(const Car *car);
 f32 antispin_gain_get(const Car *car);
@@ -26,7 +27,7 @@ void carsetup(Car *m);
 /* the traction-type factor: the table entry of the vehicle's traction type */
 static f32 traction_type_factor_get(const Car *m)
 {
-    return traction_rolling_resistance[NAT_IDX(m->traction_type, 5)];
+    return NAT_AT(traction_rolling_resistance, m->traction_type);
 }
 
 void carsetup(Car *m)
@@ -54,15 +55,15 @@ void carsetup(Car *m)
     else
         mode = 0;
     type = m->car_type;
-    car = car_spec_table[NAT_IDX(type, 13)].spec;
-    m->params = &car_tunes[NAT_IDX(m->tune_type, 3)];
+    car = NAT_AT(car_spec_table, type).spec;
+    m->params = &NAT_AT(car_tunes, m->tune_type);
     m->tires = (CarSpec *)car;
-    m->wing_torque_gain = car_param_vals.v[NAT_IDX(car_param_idx.v[NAT_IDX(mode * 13 + type, 68)], 3)];
+    m->wing_torque_gain = NAT_AT(car_param_vals.v, car_param_idx.v[NAT_IDX(mode * 13 + type, 68)]);
     m->mass_scale = car_mass_scale_calc(m);
-    mass_delta = mass_part_value[NAT_IDX(m->mass_type, 6)].value - k_car_mass.part_reference_spring;
+    mass_delta = NAT_AT(mass_part_value, m->mass_type).value - k_car_mass.part_reference_spring;
     type = m->car_type;
-    m->spring = car_type_spring_base[NAT_IDX(type, 14)].rate + mass_delta * 1.0e3f;
-    m->crashthreshold = car_type_damping_base[NAT_IDX(type, 13)].rate + mass_delta * k_car_mass.damping_per_mass_delta;
+    m->spring = NAT_AT(car_type_spring_base, type).rate + mass_delta * 1.0e3f;
+    m->crashthreshold = NAT_AT(car_type_damping_base, type).rate + mass_delta * k_car_mass.damping_per_mass_delta;
     m->mass = m->mass_scale * force_scale;
     m->magicdif = (u8)(car_type_drive_flags[NAT_IDX(type, 124)].flags & 1);
     m->nothrusttorque = (u8)(car_type_drive_flags[type].flags & 2);
@@ -96,7 +97,7 @@ void carsetup(Car *m)
         *tire_velocity[i][2] = 0.0f;
     }
     for (i = 0; i < 4; i++)
-        *brake_gain[i] = (m->mass * *tire[i].cfmax) * car_type_brake_gain_scale[NAT_IDX(m->car_type, 13)].scale;
+        *brake_gain[i] = (m->mass * *tire[i].cfmax) * NAT_AT(car_type_brake_gain_scale, m->car_type).scale;
     m->dwinvmi = *tire[2].invmi / (f32)2;
     steer_constants(m);
     m->GRW_z = 0.0f;

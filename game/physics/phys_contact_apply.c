@@ -14,6 +14,7 @@
  */
 #include "native/nat_idx.h"
 #include "physics/contact_native.h"   /* ContactRecord */
+#include "native/nat_bounds.h"
 
 #define RUN(last, first, n) _Static_assert(offsetof(Car, last) - offsetof(Car, first) == ((n) - 1) * sizeof(f32), "Car." #first " is not " #n " consecutive floats")
 RUN(UV_22, UV_00, 9);
@@ -46,7 +47,7 @@ void phys_contact_apply(Car *car, const ContactRecord *col)
     const f32 *mat = &car->UV_00;
 
     k = col->k;
-    idx = fc_corner[NAT_IDX(col->idx, 8)];
+    idx = NAT_AT(fc_corner, col->idx);
     NAT_IDX(idx, 4);
     a[0] = k * col->m[3];
     a[1] = k * col->m[4];

@@ -11,7 +11,6 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
 #include "native/lang_table.h"
 #include "frontend/text_native.h"
 
@@ -66,7 +65,7 @@ s32 pp_AnimateWrongWay(Blit *blit)
             pp_text_font_set_locked(n == 1 ? 10 : 11);
             screen_fade_set(text_pulse * 255.0f);
             anchor = &NAT_AT(wrong_way_anchor, nplayers - 1);
-            x = anchor->x[nat_idx(i, 4)];
+            x = NAT_AT(anchor->x, i);
             y = anchor->y[i];
             pp_text_color_set(0);
             pp_text_draw((s16)(x + 1), (s16)(y + 1), warning_text());

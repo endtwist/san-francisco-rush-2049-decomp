@@ -11,6 +11,7 @@
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
+#include "native/nat_bounds.h"
 
 _Static_assert(offsetof(Car, W_z) - offsetof(Car, F_x) == 17 * sizeof(f32), "Car.F .. W is not 18 consecutive floats");
 _Static_assert(offsetof(Car, UV_22) - offsetof(Car, UV_00) == 8 * sizeof(f32), "Car.UV is one 3x3 matrix");
@@ -28,7 +29,7 @@ void initialize(Car *car)
 {
     f32 *const vectors = &car->F_x;
     f32 *const uv = &car->UV_00;
-    CarData *rec = &game_car[NAT_IDX(car->slot, 6)];
+    CarData *rec = &NAT_AT(game_car, car->slot);
     s32 i;
 
     car->pitchangle = 0.0f;

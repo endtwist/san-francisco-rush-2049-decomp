@@ -11,6 +11,7 @@
  */
 #include "native/types.h"
 #include "native/nat_track_b6.h"
+#include "native/nat_bounds.h"
 
 s32 road_node_walk_check(const RoadView *road, s32 node, s32 depth);
 
@@ -24,9 +25,9 @@ s32 road_node_walk_check(const RoadView *road, s32 node, s32 depth)
         if ((b->next >= 0 && road_branch(road, b->next)->type == 0) || (b->prev >= 0 && road_branch(road, b->prev)->type == 0))
             return 0;
     }
-    road_walk_nodes[nat_idx(depth, 24)] = node;
+    NAT_AT(road_walk_nodes, depth) = node;
     for (i = 0; i < depth; i++) {
-        if (node == road_walk_nodes[nat_idx(i, 24)])
+        if (node == NAT_AT(road_walk_nodes, i))
             return 0;
     }
     return 1;

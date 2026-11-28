@@ -12,6 +12,7 @@
 #include "native/types.h"
 #include "native/nat_host.h"
 #include "native/nat_track_b6.h"
+#include "native/nat_bounds.h"
 
 f32 race_vec_normalize(f32 v[3]);
 const CollPoly *trk_surface_probe_poly(f32 pos[3], f32 out[3], f32 mat[9]);
@@ -40,7 +41,7 @@ void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3])
         v0[1] = (f32)p0->y;
         v0[2] = (f32)p0->z;
         if (idx + 1 == map_net)
-            p1 = road_point(checkpoints[nat_idx(cp_hdr.loop_checkpoint, 10)].node);
+            p1 = road_point(NAT_AT(checkpoints, cp_hdr.loop_checkpoint).node);
         else
             p1 = road_point(idx + 1);
         dir[0] = (f32)(p1->x - p0->x);
@@ -54,7 +55,7 @@ void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3])
         v0[1] = (f32)p0->y;
         v0[2] = (f32)p0->z;
         if (idx + 1 == route_count(path))
-            p1 = route_list_point(path, cp_first_point(&checkpoints[nat_idx(cp_hdr.loop_checkpoint, 10)], path));
+            p1 = route_list_point(path, cp_first_point(&NAT_AT(checkpoints, cp_hdr.loop_checkpoint), path));
         else
             p1 = route_list_point(path, idx + 1);
         dir[0] = (f32)(p1->x - p0->x);

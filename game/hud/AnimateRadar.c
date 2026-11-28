@@ -10,7 +10,6 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
 #include "hud/blit_native.h"
 void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);
 
@@ -41,7 +40,7 @@ s32 pp_AnimateRadar(Blit *node)
     if (node->hide != 0)
         return 1;
     anchor = &NAT_AT(radar_anchor, nplayers - 1);
-    node->x = (s16)anchor->x[nat_idx(index, 4)];
+    node->x = (s16)NAT_AT(anchor->x, index);
     node->y = (s16)anchor->y[index];
     if (nplayers >= 2) {
         pp_RenameBlit(node, &hud_text[TEXT_RADAR_TEXTURE], 0);

@@ -15,6 +15,7 @@
  */
 #include "native/nat_idx.h"
 #include "camera/camera_native.h"
+#include "native/nat_bounds.h"
 
 /* the four terrain halfwords are sviscode[0..2] and sviscode_3 */
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16), "Car terrain halfwords are not contiguous");
@@ -33,7 +34,7 @@ void car_skids_update(s32 slot);
 /* skid_tire_update: extends the mark of one tyre, starting a new segment once the tyre has moved a unit past the last one */
 static void skid_tire_update(SkidMark *ns, s16 slot, u32 tire, const u8 rgba[4])
 {
-    const f32 *wheel_pos = game_car[NAT_IDX(slot, 6)].dr_tirepos_0_dr_tirepos;
+    const f32 *wheel_pos = NAT_AT(game_car, slot).dr_tirepos_0_dr_tirepos;
     f32 a[3];       /* the wheel's offset from the mark start */
     f32 b[3];       /* the mark direction scaled by the wheel's distance */
     f32 lensq;
@@ -77,11 +78,11 @@ void car_skids_update(s32 slot)
 
     if (num_humans >= 3)
         return;
-    m = &cars[NAT_IDX(slot, 6)];
+    m = &NAT_AT(cars, slot);
     terrain = &m->sviscode[0];
     for (i = 0; i < 4; i++) {
-        ns = &skid_marks[nat_idx(slot * 4 + i, 24)];
-        on = (game_car[NAT_IDX(slot, 6)].flags & wheel_skid_flag[i]) != 0 && m->respawn == -1 && terrain[i] != 8 && (coll_poly_at(m->wheelPoly[i])->cnt & 48) == 0;
+        ns = &NAT_AT(skid_marks, slot * 4 + i);
+        on = (NAT_AT(game_car, slot).flags & wheel_skid_flag[i]) != 0 && m->respawn == -1 && terrain[i] != 8 && (coll_poly_at(m->wheelPoly[i])->cnt & 48) == 0;
         laston = ns->obj != NULL;
         if (terrain[i] == 0) {
             rgba[0] = shadow_color_and_boxes.shadow_color_r;

@@ -13,8 +13,8 @@
  *
  * ROM: 0x800CF374
  */
-#include "native/nat_idx.h"
 #include "native/types.h"
+#include "native/nat_bounds.h"
 
 #define RUN(last, first, n) _Static_assert(offsetof(Car, last) - offsetof(Car, first) == ((n) - 1) * sizeof(f32), "Car." #first " is not " #n " consecutive floats")
 RUN(UV_22, UV_00, 9);
@@ -37,7 +37,7 @@ void init_road(Car *m)
 {
     s32 i;
     f32 vec[3];
-    CarData *rec = &game_car[NAT_IDX(m->slot, 6)];
+    CarData *rec = &NAT_AT(game_car, m->slot);
     f32 *const suscomp[4] = { &m->suscomp_0, &m->suscomp_1, &m->suscomp_2, &m->suscomp_3 };
     f32 *const tpcomp[4] = { &m->tpcomp_0, &m->tpcomp_1, &m->tpcomp_2, &m->tpcomp_3 };
     s32 *const sviscode[4] = { &m->roadcode_0, &m->roadcode_1, &m->roadcode_2, &m->roadcode_3 };

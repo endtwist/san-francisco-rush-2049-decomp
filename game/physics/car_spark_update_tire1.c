@@ -7,15 +7,15 @@
  *
  * ROM: 0x8008BD9C
  */
-#include "native/nat_idx.h"
 #include "physics/car_spark.h"
+#include "native/nat_bounds.h"
 
 void pp_car_spark_update_tire1(CarSlot *slot, s16 enable);
 
 void pp_car_spark_update_tire1(CarSlot *slot, s16 enable)
 {
-    const CarData *car = &game_car[nat_idx(slot->index, 6)];
-    const Car *rec = &cars[nat_idx(slot->index, 6)];
+    const CarData *car = &NAT_AT(game_car, slot->index);
+    const Car *rec = &NAT_AT(cars, slot->index);
     s16 lvl = (s16)pp_f2i_s32(rec->magvel);
     s32 flag = lvl >= 21 && (car->flags & 256) != 0;
 

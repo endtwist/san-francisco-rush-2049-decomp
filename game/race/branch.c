@@ -16,6 +16,7 @@
  * and plain locals; they are called directly (the lengths, positions and node the original kept in its 0x20-byte frame are locals).
  */
 #include "native/nat_track_b6.h"
+#include "native/nat_bounds.h"
 
 
 s32 race_branch_map(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typed, s32 depth);
@@ -28,7 +29,7 @@ void (path_pos_retreat)(const RoadView *road, s32 segment, s32 distance, s32 amo
 
 static const RoadBranch *branch_at(s32 n)
 {
-    return &road_graph.branches->b[nat_idx(n, BRANCHES)];
+    return &NAT_AT(road_graph.branches->b, n);
 }
 
 static s32 main_len(void) { return map_net; }
@@ -36,7 +37,7 @@ static s32 main_len(void) { return map_net; }
 /* start point of the last checkpoint segment */
 static s32 last_cp_start(void)
 {
-    return checkpoints[nat_idx(cp_hdr.loop_checkpoint, 10)].node;
+    return NAT_AT(checkpoints, cp_hdr.loop_checkpoint).node;
 }
 
 s32 race_branch_map(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typed, s32 depth)
@@ -49,9 +50,9 @@ s32 race_branch_map(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typ
         *out_node = node;
         *out_pos = pos;
     }
-    visited[nat_idx(depth, 15)] = node;
+    NAT_AT(visited, depth) = node;
     for (i = 0; i < depth; i++)
-        if (visited[nat_idx(i, 15)] == node)
+        if (NAT_AT(visited, i) == node)
             return 0;   /* loop in the graph */
 
     r = branch_at(node);

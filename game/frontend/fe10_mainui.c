@@ -91,7 +91,7 @@ static s8 mark_get(s32 p, s32 c)
 
     return flat < 40 ? NAT_AT(player_board_marks, flat / 10).on[flat % 10] : 0;
 }
-static void mark_set(s32 p, s32 c, s8 v) { NAT_AT(player_board_marks, p).on[NAT_IDX(c, 10)] = v; }
+static void mark_set(s32 p, s32 c, s8 v) { NAT_AT(NAT_AT(player_board_marks, p).on, c) = v; }
 
 static ResultsRow *board_row(s32 p, s32 k) { return &NAT_AT(results_rows, NAT_IDX(p, PLAYERS) * BOARD_ROWS + NAT_IDX(k, BOARD_ROWS)); }
 static f32 (*mat(ResultsRow *row))[3] { return (f32 (*)[3])row->mat; }

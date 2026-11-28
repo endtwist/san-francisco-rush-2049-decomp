@@ -20,8 +20,8 @@
 #include <string.h>
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_idx.h"
 #include "physics/venue_native.h"
+#include "native/nat_bounds.h"
 
 s32 race_car_tracked(s32 slot);
 
@@ -69,7 +69,7 @@ s32 race_car_tracked(s32 slot)
 
     if (s == 6 || s == 7)
         return tracked_past_tables(s);
-    rec = &game_car[nat_idx(s, 6)];
+    rec = &NAT_AT(game_car, s);
     car = &cars[s];
     if (rec->clear != 0)
         return 0;
