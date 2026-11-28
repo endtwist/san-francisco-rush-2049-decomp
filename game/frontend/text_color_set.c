@@ -7,9 +7,9 @@
  *
  * ROM: 0x800B74A0 (1028 bytes)
  */
-#include <assert.h>
 #include "native/types.h"
 #include "frontend/text_native.h"
+#include "native/nat_bounds.h"
 
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
 void pp_frame_callback_add(FrameFn callback);   /* boot/frame_callback_add.c */
@@ -41,7 +41,7 @@ void pp_text_color_set(s32 mode)
         amount = text_pulse;
         pp_set_text_rgba(blend_byte(from, to, 0, amount), blend_byte(from, to, 1, amount), blend_byte(from, to, 2, amount), blend_byte(from, to, 3, amount));
     } else {
-        assert(mode >= 0 && mode < 22);
-        pp_set_text_rgba(text_colors[mode].rgba[0], text_colors[mode].rgba[1], text_colors[mode].rgba[2], text_colors[mode].rgba[3]);
+        const text_colors_t *c = &NAT_AT(text_colors, mode);
+        pp_set_text_rgba(c->rgba[0], c->rgba[1], c->rgba[2], c->rgba[3]);
     }
 }
