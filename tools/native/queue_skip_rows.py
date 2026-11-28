@@ -21,6 +21,7 @@ QUEUES = {
     0x801497D0: ('the Controller Pak / serial lock (lock_queue)', 1, 'the serial lock of the reference (osCreateMesgQueue with one slot, then one token)', 'game/native/nat_host.c:306 osCreateMesgQueue(&s_si_queue, s_si_queue_msg, 1)'),
     0x801461D0: ('the text / font lock (gfx_mq)', 1, 'game/boot/game_late_init.c:85 osCreateMesgQueue(0x801461D0, 0x801461FC, 1)', 'game/native/nat_host.c:162 osCreateMesgQueue(&s_text_lock, s_text_lock_msg, 1)'),
     0x80152770: ('the heap lock', 1, 'the heap lock of the reference (osCreateMesgQueue with one slot)', 'game/native/nat_host.c:148 osCreateMesgQueue(&s_heap_lock, s_heap_lock_msg, 1)'),
+    0x80152750: ('the audio task reply queue (the menu lock of sync_acquire_menu)', 1, 'game/audio/audio_init.c:41 rom_osCreateMesgQueue(0x80152750u, 0x8015276Cu, 1)', 'game/audio/audio_init.c:60 nat_queue_create(NAT_Q_AUDIO_REPLY) (game/native/nat_queues.c:22, count 1)'),
     0x80038368: ('the MusyX hardware lock', 1, 'game/audio/musyx/hw_lock_init.c:17 rom_osCreateMesgQueue(0x80038368u, 0x80038380u, 1)', 'game/audio/musyx/hw_lock_init.c:18 osCreateMesgQueue(&hw_lock_queue, hw_lock_token, 1)'),
 }
 
