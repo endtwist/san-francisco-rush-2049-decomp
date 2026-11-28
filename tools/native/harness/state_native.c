@@ -1414,6 +1414,17 @@ static void dc_ptr_roots_bounds(const u8 *img)
         u32 at = dc_member_origin(&text.bank);
         if (at != 0) nat_ser_array_end_add(dc_img_be32(img, at));
     }
+    {
+        /* the loaded road block (road_tables_init: the header, then the segments, the collision grid, the polygons, the vertices, the moving collision
+         * items and the index lists back to back) is loader bytes, no record array runs into it: a texture bank whose count word is not in the case ran its
+         * guessed records over the grid of a battle arena, so the grid's halfwords were read from host-order words (race_frame_update, cov__ft_arenas_battle) */
+        const void *road_places[] = { &chase_cam_target, &g_segs.table_addr, &g_grid_base, &g_polys, &g_verts, &movcoll_items, &g_vidx, &g_polylists };
+        for (unsigned k = 0; k < sizeof road_places / sizeof road_places[0]; k++) {
+            u32 at = dc_member_origin(road_places[k]);
+            u32 w = at != 0 ? dc_img_be32(img, at) : 0;
+            if (w >= 0x80000000u && w < 0x80800000u) nat_ser_array_end_add(w);
+        }
+    }
     if (&dc_ptr_roots[0] && &dc_nptr_roots)
         for (unsigned i = 0; i < dc_nptr_roots; i++)
             if ((dc_ptr_roots[i].n64 & 0x1FFFFFFFu) + 4u <= RDRAM_MAX) {
