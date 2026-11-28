@@ -19,8 +19,12 @@
  *   nat_overrun_at(first, elem_size, index, line)   element `index` (as the original's 32-bit index arithmetic forms it) of the array whose element 0
  *                                                   is `first`, elements of elem_size host bytes
  *   nat_overrun_flush()                             the overrun views' changed bytes into their homes; the views read again
+ *   nat_overrun_origin(p, &word)                    the original's address of a member of a live overrun view (0: p is in none)
  *   nat_overrun_stale()                             bytes another path changed under a live view since the start (a measure for the harness)
  *   nat_loose_bytes_load(at, bytes, n)              a load put bytes (NULL: zeros) at the original's [at, at + n): what a loose byte there holds
+ *   nat_original_bytes(place, off, dst, n, line)    the original's n bytes at the address of `place` + off (32-bit arithmetic), each from its home:
+ *                                                   what a decoder of big-endian bytes (a road table) reads past its block
+ *   nat_original_bytes_write(place, off, src, n, line)  the same bytes written into their homes (a byte image written past its block)
  */
 #ifndef NAT_OVERRUN_H
 #define NAT_OVERRUN_H
@@ -33,6 +37,9 @@ void *nat_overrun_at(const void *first, size_t elem_size, u32 index, unsigned li
 void *nat_overrun_row(const void *row0, const void *row1, size_t row_size, u32 index, unsigned line);
 void nat_overrun_flush(void);
 u32 nat_overrun_stale(void);
+int nat_overrun_origin(const void *p, u32 *word);
 void nat_loose_bytes_load(u32 at, const u8 *bytes, u32 n);
+void nat_original_bytes(const void *place, u32 off, u8 *dst, u32 n, unsigned line);
+void nat_original_bytes_write(const void *place, u32 off, const u8 *src, u32 n, unsigned line);
 
 #endif
