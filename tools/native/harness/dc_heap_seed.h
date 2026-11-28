@@ -113,15 +113,16 @@ static void dc_ghost_block_seed(u32 slot, s32 both)
     dc_heap_seed_header = 0;
 }
 
-/* The request array of the running DMA list (pi_list.requests) is a table of typed records the callers of dma_list_start own; in a recorded case it is
- * words of a heap block that the import leaves as raw bytes. The pre-statement gives the list a host copy of the `count` requests, read through the address
- * accessors and registered in the address map (nat_nb.h) so the pointer maps back to the block's address. */
+/* The request array of the running DMA list (pi_list.requests) is a table of typed records the callers of dma_list_start own (PiRequest: the length, the
+ * source word and the destination pointer); in a recorded case it is words of a heap block whose header the case does not hold. The pre-statement makes
+ * the list's `count` requests the PiRequest records at the array's address (nat_obj_records_at), as the import makes a record array: their members are
+ * imported from the words (the destination a pointer into the live memory view), and the export writes them back. */
 static void dc_pi_requests_view(void)
 {
     u32 count = pi_list.count;
 
-    if (pi_list.requests == NULL || count == 0)      /* the count is a u16: at most 65535 requests (a variant sets any count) */
+    if (pi_list.requests == NULL || pi_list.requests == NAT_PTR_NONE || count == 0 || nat_obj_n64(pi_list.requests) != 0)
         return;
-    pi_list.requests = (PiRequest *)nb_load_words(nat_map_n64(pi_list.requests), 3u * count, NULL);
+    pi_list.requests = (PiRequest *)nat_obj_records_at(NAT_SID_PiRequest, nat_map_n64(pi_list.requests), count, 12u);
 }
 #endif

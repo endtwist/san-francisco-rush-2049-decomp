@@ -13,6 +13,7 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat_lock_ids.h"
+#include "native/nat_bounds.h"
 
 
 void pp_input_init(void);
@@ -22,7 +23,7 @@ f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);   /* input/pad_stick_scal
 /* stores the held word of a pad (the reader is pad_buttons_cur in pad_homes.h) */
 static void pad_buttons_set(s32 pad, u32 value)
 {
-    pad_cur[NAT_IDX(pad, 4)].buttons = value;
+    NAT_AT(pad_cur, pad).buttons = value;
 }
 
 void pp_pad_process(void)

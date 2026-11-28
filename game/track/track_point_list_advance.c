@@ -6,19 +6,16 @@
  * The entry at the cursor in the list is stored in debug_spawn_section.
  *
  * The lists are constant tables of the program data (debug_spawn_list_addr holds each list's address,
- * debug_spawn_list_len its length): the typed step (spawn_list_step) takes them as a parameter,
- * track_point_list_advance() reads them from the data tables and is the native entry of the ROM function.
+ * debug_spawn_list_len its length); only the chosen list is read, as the original reads it.
  *
  * ROM: 0x800B9284 (136 bytes)
  */
-#include <stddef.h>
-#include <stdlib.h>
 #include "native/types.h"
 #include "native/nat_track_b6.h"
 
-static void spawn_list_step(const s16 *const lists[12]);
+void track_point_list_advance(void);
 
-static void spawn_list_step(const s16 *const lists[12])
+void track_point_list_advance(void)
 {
     s32 index;
     s32 next;
@@ -32,25 +29,5 @@ static void spawn_list_step(const s16 *const lists[12])
     if (next < 0 || next >= debug_spawn_list_len[index])
         next = 0;
     debug_spawn_list_cursor[index] = (s16)next;
-    debug_spawn_section = lists[index][next];
-}
-
-/* the native entry (the ROM function takes no argument): the lists are read from the program data tables */
-void track_point_list_advance(void);
-
-void track_point_list_advance(void)
-{
-    s16 *lists[12];
-    s32 k, j;
-
-    for (k = 0; k < 12; k++) {
-        s32 n = debug_spawn_list_len[k] > 0 ? debug_spawn_list_len[k] : 1;
-
-        lists[k] = (s16 *)calloc((size_t)n, sizeof(s16));
-        for (j = 0; j < n; j++)
-            lists[k][j] = debug_spawn_list_addr[k][j];
-    }
-    spawn_list_step((const s16 *const *)lists);
-    for (k = 0; k < 12; k++)
-        free(lists[k]);
+    debug_spawn_section = debug_spawn_list_addr[index][next];
 }

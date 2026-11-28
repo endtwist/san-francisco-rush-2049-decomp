@@ -363,6 +363,18 @@ const NlModel *nl_objs_find_model(const NlObjs *o, const char *name)
 }
 
 /* ---- serialize ----------------------------------------------------------------------------------- */
+u32 (*nl_outside_n64)(const void *p);
+
+/* the word of a pointer a record of the resource holds: the address of the resource's object, else of the place outside it (nl_outside_n64) */
+static u32 pointer_word(const NlRes *r, const void *p)
+{
+    u32 word = nl_n64_of(r, p);
+
+    if (word == 0 && p != NULL && nl_outside_n64 != NULL)
+        word = nl_outside_n64(p);
+    return word;
+}
+
 static size_t objs_serialize(const NlRes *r, u8 *out, size_t cap, int final)
 {
     (void)final;
@@ -395,8 +407,8 @@ static size_t objs_serialize(const NlRes *r, u8 *out, size_t cap, int final)
             const NlModelLevel *lv = &m->level[k];
             u8 *ls = s + 0x1C + 16 * k;
             nl_putf32(ls, lv->dist);
-            nl_put32(ls + 4, lv->dl ? nl_n64_of(r, lv->dl) : lv->raw_dl);
-            nl_put32(ls + 8, lv->vtx ? nl_n64_of(r, lv->vtx) : lv->raw_vtx);
+            nl_put32(ls + 4, lv->dl ? pointer_word(r, lv->dl) : lv->raw_dl);
+            nl_put32(ls + 8, lv->vtx ? pointer_word(r, lv->vtx) : lv->raw_vtx);
             nl_put16(s + 0x18 + 16 * k, lv->tex);
             nl_put16(s + 0x1A + 16 * k, lv->flags);
         }
@@ -410,7 +422,7 @@ static size_t objs_serialize(const NlRes *r, u8 *out, size_t cap, int final)
         s[0x14] = t->siz;
         s[0x15] = t->fmt;
         nl_put16(s + 0x16, (u16)t->palette);
-        nl_put32(s + 0x18, nl_n64_of(r, t->image));
+        nl_put32(s + 0x18, pointer_word(r, t->image));
         nl_put32(s + 0x1C, t->flags);
         nl_put32(s + 0x20, t->spare);
     }
@@ -421,7 +433,7 @@ static size_t objs_serialize(const NlRes *r, u8 *out, size_t cap, int final)
         s[0x10] = p->first;
         s[0x11] = p->last;
         nl_put16(s + 0x12, p->spare);
-        nl_put32(s + 0x14, nl_n64_of(r, p->colors));
+        nl_put32(s + 0x14, pointer_word(r, p->colors));
     }
     for (int i = 0; i < o->nkeys; i++) {
         const NlPathKey *k = &o->keys[i];

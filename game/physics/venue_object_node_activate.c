@@ -8,7 +8,7 @@
  * up a moving collision body (a MovcollBody of movcoll_bodies) from the node's transform.
  *
  * The node is a Target (venue_native.h), the category 4 state record a VenueSceneRef, the category 5 slots VenueSlot records. The records of the
- * other categories are only addressed (venue_record), never read. The callbacks run through object_hit_handler by the code address word of the
+ * other categories are only addressed (venue_pool_cursor_record, venue_static_record), never read. The callbacks run through object_hit_handler by the code address word of the
  * descriptor (race/object_hit.h). A descriptor index or a category outside its table is a fault; a category 5 search that finds no free slot among
  * the 16 takes the record after the last.
  *
@@ -42,7 +42,7 @@ static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 cat
 
     if (!(gstate & GSTATE_BATTLE)) {
         if (md->flags & 8) {
-            node->data = (TargetData *)venue_record(category, 1, venue_pool_cursor_index(category));
+            node->data = (TargetData *)venue_pool_cursor_record(category, 0);
             if (!(node->flags & 16) && category == CATEGORY_SCENE) {
                 AnimCtl *ref = anim_ctl_of(node->data);   /* the category 4 record: the AnimCtl the path code runs */
 
@@ -52,7 +52,7 @@ static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 cat
             }
             venue_pool_cursor_advance(category);
         } else if (category != CATEGORY_NONE) {
-            node->data = (TargetData *)venue_record(category, 0, md->element);
+            node->data = (TargetData *)venue_static_record(category, md->element);
         }
         if (md->kind == KIND_BODY) {
             MovcollBody *body;
@@ -80,7 +80,7 @@ static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 cat
         if (index == SLOT_COUNT)
             slot = venue_pickup_slot(SLOT_COUNT);
         slot->active = 1;
-        node->data = (TargetData *)venue_record(category, 1, venue_pool_cursor_index(category) + index);
+        node->data = (TargetData *)venue_pool_cursor_record(category, index);
     }
 }
 

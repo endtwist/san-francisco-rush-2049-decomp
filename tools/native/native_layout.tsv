@@ -4218,11 +4218,11 @@ member	default_view_target_t	y	0x4	4	4	1	4	be	f32			rec H5	13
 member	default_view_target_t	z	0x8	8	4	1	4	be	f32			rec H5	13
 member	pi_io_message_t	type	0x0	0	2	1	2	be	u16			rec H5	13
 member	pi_io_message_t	pri	0x2	2	1	1	1	be	u8			rec H5	13
-member	pi_io_message_t	mq	0x4	4	4	1	4	be	u32			rec H5	13
-member	pi_io_message_t	dram_addr	0x8	8	4	1	4	be	ptr			rec H5	13
-member	pi_io_message_t	dev_addr	0xC	16	4	1	4	be	u32			rec H5	13
-member	pi_io_message_t	size	0x10	20	4	1	4	be	u32			rec H5	13
-member	pi_io_message_t	_pad_0x14	0x14	24	1	4	1	be	bytes			prune	0
+member	pi_io_message_t	ret_queue	0x4	8	4	1	4	be	ptr			rec H5	13
+member	pi_io_message_t	dram_addr	0x8	16	4	1	4	be	ptr			rec H5	13
+member	pi_io_message_t	dev_addr	0xC	24	4	1	4	be	u32			rec H5	13
+member	pi_io_message_t	size	0x10	28	4	1	4	be	u32			rec H5	13
+member	pi_io_message_t	pi_handle	0x14	32	4	1	4	be	u32			heap_types.spec	20
 member	HeapPoisonBlock	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
 member	FontRecord	_pad_0x0	0x0	0	4	1	4	be	u32		mode:u8@2	rec H3	3
 member	FontRecord	_pad_0x4	0x4	4	1	1	1	be	bytes			prune	0
@@ -5050,8 +5050,10 @@ member	RankWeights	samples	0x4E	78	2	1	2	be	u16			heap_types.spec	20
 member	RankWeights	flag_count	0x50	80	2	1	2	be	u16			heap_types.spec	20
 member	RankWeights	flag_all_samples_count	0x52	82	2	1	2	be	u16			heap_types.spec	20
 member	RankWeights	updates	0x54	84	2	1	2	be	u16			heap_types.spec	20
+member	RankWeights	align_after_updates	0x56	86	1	2	1	be	bytes			heap_types.spec	20
 member	RankWeights	distance	0x58	88	4	1	4	be	u32			heap_types.spec	20
 member	RankWeights	flags	0x5C	92	2	1	2	be	u16				2
+member	RankWeights	align_after_flags	0x5E	94	1	2	1	be	bytes			heap_types.spec	20
 member	CheckpointCellsTail	cell	0x38	0	2	9	2	be	s16			heap_types.spec	20
 member	SkidPool	doubly	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	SkidPool	count	0x4	4	4	1	4	be	s32			heap_types.spec	20

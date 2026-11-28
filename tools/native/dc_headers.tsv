@@ -200,6 +200,9 @@ game/audio/musyx/inpGetExCtrl.c	dc-direct: 0x80021548=audio/musyx/inpTranslateEx
 game/objects/snd_cmd_post_music_stop.c	dc-inline: 0x800075E0   (osSendMesg: the post of the command to the sound queue is nat_snd_cmd_send, a native queue operation, not a registry call)
 game/audio/musyx/hw_delay_exit.c	dc-direct: 0x8010FCC0=render/heap_free_locked_tail.c, 0x80095EC0=memory/heap_poison.c, 0x80011074=audio/musyx/hw_delay_release.c
 game/memory/res_ensure_active.c	dc-direct: 0x80097694=memory/res_slot_find.c   (U12 seeds: the slot search runs for real in both builds, so the seed need not declare the slot words it reads)
+game/memory/res_ensure_active.c	dc-objects: attach   (the resource request that runs for real loads the resource into a heap block and points the slot's banks at the loader's records: the live memory view holds the block's bytes and maps the records)
+game/memory/res_ensure_active.c	dc-include: "dc_heap_seed.h"
+game/memory/res_ensure_active.c	dc-pre: dc_resources_open();   (the loader reads the extracted files of the resources folder)
 game/cars/car_respawn_start.c	dc-direct: 0x800C3578=modes/stunt_abort.c, 0x800C4F68=cars/car_place_on_path.c   (U12 seeds: the two callees run for real in both builds; the battle overlay reset is declared by the seed)
 game/physics/ForceApart.c	dc-direct: 0x800A61B0=math/mat3_mul_vec3.c   (U12 seeds: the matrix product runs for real in both builds)
 game/physics/gate_path_lengths_compute.c	dc-inline: 0x800B9338   (path_point_next: the dir__ sessions recorded the function through its direct entry: its path_point_next calls are not in their logs. The closing segment's points are in the timers)
@@ -370,12 +373,21 @@ game/audio/car_model_tables_init.c	dc-include: "dc_tex_banks.h"
 game/audio/car_model_tables_init.c	dc-pre: dc_model_banks_prepare();   (the model banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/audio/car_model_tables_init.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/audio/text_right_align_x.c	dc-include: "native/nat_font.h"
+game/audio/text_right_align_x.c	dc-include: "dc_font.h"
+game/audio/text_right_align_x.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
 game/audio/text_right_align_x.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/audio/text_draw_fitted.c	dc-include: "native/nat_font.h"
+game/audio/text_draw_fitted.c	dc-include: "dc_font.h"
+game/audio/text_draw_fitted.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
 game/audio/text_draw_fitted.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/audio/text_font_tables_refresh.c	dc-include: "native/nat_font.h"
 game/audio/text_font_tables_refresh.c	dc-include: "dc_text.h"
 game/audio/text_font_tables_refresh.c	dc-pre: dc_text_prepare();   (the font of the font slot: the slot's handle and block, the font tables, the texture banks and the glyph page textures, as for the other text functions: dc_text.h)
+game/audio/text_font_tables_refresh.c	dc-include: "dc_font.h"
+game/audio/text_font_tables_refresh.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/audio/text_font_tables_refresh.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/audio/text_font_tables_refresh.c	dc-include: "dc_tex_banks.h"
+game/audio/text_font_tables_refresh.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/audio/music_stop.c	dc-answer: 0x80018E2C, 0x800154A4   (sndSeqStop, sndPopGroup: the MusyX state is not the function's; their recorded words are applied, each has its own diffcheck)
 game/audio/music_start.c	dc-answer: 0x80097798, 0x8009638C, 0x8001536C, 0x800156E8   (the resource request and slot activation, the MusyX sndPushGroup and sndSeqPlayEx: loader and MusyX state is not the function's; their recorded words are applied and their results returned, each has its own diffcheck)
 game/audio/music_start.c	dc-direct: 0x80096298=memory/res_slot_data_get.c   (the slot's block: res_slot_data runs for real in both builds)
@@ -436,6 +448,8 @@ game/audio/res_palette_find.c	dc-direct: 0x80092D80=memory/res_slot_loaded_get.c
 game/audio/res_palette_find.c	dc-inline: 0x800A473C   (strcpy: the native code does it itself or calls it as a C function, so the reference of a perturbed variant runs it for real too)
 game/audio/res_palette_find.c	dc-answer-ptr: 0x80092C58   (bsearch, returns the record: the reference of a perturbed variant answers it from the recording and its record names are not in the case; its recorded result is returned here too, it has its own diffcheck)
 game/audio/music_stop.c	dc-direct: 0x80096130=race/res_slot_release.c   (callees the native code calls as they are: the reference of a perturbed variant runs them for real too)
+game/audio/music_stop.c	dc-include: "dc_spin.h"
+game/audio/music_stop.c	dc-pre: dc_gfx_wait_hook_install();   (res_slot_release waits for the gfx task count on race_load_spin_hook: the replay's spin hook applies the switch events the recorder took there, dc_spin.h)
 game/audio/text_right_align_x.c	dc-direct: 0x800B3FA4=frontend/text_width.c   (callees the native code calls as they are: the reference of a perturbed variant runs them for real too)
 game/frontend/snd_listeners_update.c	dc-direct: 0x800DEBAC=frontend/snd_listener_vectors_set.c   (callees the native code calls as they are: the reference of a perturbed variant runs them for real too)
 game/audio/car_sound_update.c	dc-inline: 0x800D54BC   (snd_layer_state_init: the native code does it itself or calls it as a C function, so the reference of a perturbed variant runs it for real too)
@@ -898,6 +912,8 @@ game/math/matrix_heading.c	dc-keep: 801238C0-80123903, 80123F80-80123F83   (the 
 game/memory/resource_alloc_init.c	dc-direct: 0x80097470=memory/heap_alloc.c, 0x800962D4=audio/heap_block_use_count_adjust.c   (the allocation and the lock run for real on a variant: the reference does too, so the heap words they read are in the variant)
 game/memory/heap_free.c	dc-direct: 0x80095EC0=memory/heap_poison.c, 0x80095F8C=memory/heap_find.c, 0x80095EF4=memory/heap_block_find.c   (the lookups and the poison fill run for real on a variant: the reference does too, so their words are in the variant)
 game/memory/res_release_by_id.c	dc-direct: 0x80096130=race/res_slot_release.c   (the slot release runs for real on a variant: the reference does too, so the words it reads and writes are in the variant)
+game/memory/res_release_by_id.c	dc-include: "dc_spin.h"
+game/memory/res_release_by_id.c	dc-pre: dc_gfx_wait_hook_install();   (the slot release that runs for real waits for the gfx task count on race_load_spin_hook: the replay's spin hook applies the switch events the recorder took there, dc_spin.h)
 game/math/rotateuv.c	dc-direct: 0x80090E9C=math/mat3_rotate_y.c, 0x80090F44=math/mat3_rotate_x.c, 0x8009EA68=math/mat3_rotate_z.c   (the three rotations run for real on a variant: the reference does too, so the matrix follows the variant angles)
 game/math/atanf.c	dc-keep: 801238C0-80123903   (the constants of atanf: a variant that changes a word is a different program)
 game/math/atanf.c	dc-direct: 0x8008C680=math/atanf_pos.c   (atanf_pos runs for real on a variant: the reference does too)
@@ -912,8 +928,6 @@ game/memory/res_slot_fixup.c	dc-pre: dc_heap_block_seed(dc_res_slot_payload(a[0]
 game/memory/res_slot_fixup.c	dc-objects: attach   (the relocation reads and writes the resource block through the memory view)
 game/memory/heap_free.c	dc-objects: attach   (the poison fill of a freed payload goes to bytes no member holds: the live memory view keeps them in the image)
 game/memory/dma_list_next.c	dc-include: "dc_heap_seed.h"
-game/memory/dma_list_next.c	dc-include: "dc_queue_view.h"
-game/memory/dma_list_next.c	dc-pre: dc_dma_queue_view();   (the DMA queue is a host queue the DMA thread creates: made fresh; its queued count goes into the image word the recording touched)
 game/memory/dma_list_next.c	dc-pre: dc_resources_open();   (the native cartridge read serves the bank from the resources folder)
 game/memory/dma_list_next.c	dc-pre: dc_pi_requests_view();   (the request array of the list is words of a heap block: a host copy of the typed records)
 game/memory/dma_list_next.c	dc-objects: attach   (the request data is written into heap blocks no member holds)
@@ -1204,7 +1218,7 @@ game/audio/musyx/hw_voices_alloc.c	dc-objects: attach   (the live memory view, a
 game/audio/musyx/hw_voices_alloc.c	dc-pre: nat_attach_enable();   (the address stores of the shims (bzero of the work area) go through the native state, as in the game after the switch)
 game/modes/frame_submit_and_poll_inputs.c	dc-objects: frame_request_below_28   (the display request it posts is the original's record at sp - 0x28 of its 40-byte frame: the frame request queue slot a post fills holds that address; state_native.c registers nat_frame_request there for the export)
 game/frontend/pak_error_box.c	dc-objects: frame_request_below_C0   (frame_submit_and_poll_inputs, run for real, posts the display request: the original's record lies 0x28 below the entry of that call, under pak_error_box's 0x98-byte frame)
-game/modes/playgame_state_change.c	dc-objects: frame_request_below_30   (frame_submit_and_poll_inputs, run for real three times, posts the display request: the reference's record lies 0x28 below the entry of that call, under playgame_state_change's 8-byte frame, PP_FRAME(_fp, 8) of c6757b7a)
+game/modes/playgame_state_change.c	dc-objects: frame_request_below_28   (frame_submit_and_poll_inputs, run for real three times, posts the display request: the recorded queue slots hold the entry stack pointer - 0x28 (seq 832 of attract and pakmgr, the only recorded calls whose posts the case holds), the frame of the call it runs in starting at playgame_state_change's own stack pointer)
 game/boot/boot_spine.c	dc-objects: frame_request_below_80   (bsp_game_loop runs frame_submit_and_poll_inputs for real, which posts the display request: the reference's record lies 0x28 below the entry of that call, under game_loop's 0x58-byte frame, PP_FRAME_ROM(fp, 0x58) of c6757b7a boot_spine.c)
 game/frontend/fe10_car.c	dc-objects: heap_handles, ghost_slot_base   (fe_car_screen sets car_slot_base from the ghost slot table and fe_car_ghosts reads it, as fe10_carfns1.c: the handle tables first, then the table is made a record and car_slot_base its slot, harness/state_native.c)
 game/frontend/fe10_car.c	dc-objects: car_model_slots.data   (car_paint_palette_build, run for real under fe_car_screen (fe_car_model), writes the car palette into the palette record of the car slot: a heap object the state import leaves as a pointer into the raw store, as for car_paint_palette_build.c)
@@ -1242,3 +1256,6 @@ game/boot/boot_players.c	dc-include: "dc_args.h"
 game/boot/boot_players.c	dc-pre: dc_arg_register((PPArg *)a, 0, 1, 0x80394564u);   (fe_players_row_flags takes its player in a1: dc_args.h)
 game/frontend/attract_demo_race.c	dc-include: "dc_placement.h"
 game/frontend/attract_demo_race.c	dc-pre: dc_placement_objects_import(4096);   (the demo race frame runs race_car_object_hit_test for real: the object table behind placement_object is made from the key words the image holds, as in the rows of race_frame.c and race_car_object_hit_test.c)
+game/native/nat_hw.c	dc-include: "dc_pi.h"
+game/native/nat_hw.c	dc-pre: dc_pi_prepare();   (the PI manager's started flag is the case's __osPiDevMgr.active; the cartridge reads go to devices that serve the resources folder, as the boot's do: dc_pi.h)
+game/battle/src/battle_core.c	dc-keep: 80394B80-80394CFB, 80394D14-80394D1F   (the names battle_init looks up (fx_res_names, hud_res_names, bomb_sprite_names, icon_sprite_names: the a0 of its res_record_find_by_name 0x80092E2C and MBOX_FindTexture_Err 0x800B24EC calls, 0x80394B80..0x80394CEC) and battle_scorch_reset's "SCORCH_MARK" (0x80394D14): the battle overlay's .rodata strings, loaded from the ROM and never written; natively string literals: a variant that changes them is another program)

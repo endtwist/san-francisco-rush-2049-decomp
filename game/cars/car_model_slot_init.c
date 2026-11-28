@@ -41,7 +41,8 @@ void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data)
         }
     } else {
         /* the buffer comes from the default game heap (the allocator returns its payload address): it is a CarModelBuf record, the palette
-         * car_paint_palette_build writes and the light values car_scene_slots_init writes, as u16 members */
-        slot->data = (CarModelBuf *)heap_alloc_record(NULL, NAT_SID_CarModelBuf, 512);
+         * car_paint_palette_build writes and the light values car_scene_slots_init writes, as u16 members; the bytes they do not write keep what the
+         * block held */
+        slot->data = (CarModelBuf *)nat_heap_records_reuse(heap_alloc_payload(NULL, 512), NAT_SID_CarModelBuf, 1, 512);   /* the block's bytes as they are (the allocator does not clear) */
     }
 }

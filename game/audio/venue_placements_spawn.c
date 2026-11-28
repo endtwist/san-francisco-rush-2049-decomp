@@ -16,8 +16,8 @@
  *
  * The placement records are AnimScene records and their resources AnimKey records (camera/camera_native.h and venue_native.h), the pools are
  * venue_pool_base / venue_pool_next / venue_pool_count, the moving-body table is movcoll_bodies, the level objects are Target records. The
- * placement keys (level.placement_keys) are big-endian loader words, read only; the object made for each key is an entry of the table behind
- * placement_object (the original overwrote the key word with the object's address, or 0).
+ * placement keys (level.placement_keys) are big-endian loader words; the object made for each key is an entry of the table behind
+ * placement_object, and the key word is then overwritten with the object's address, or 0, as the original does.
  *
  */
 #include "native/types.h"
@@ -50,8 +50,8 @@ void battle_pickup_setup(s32 keep_array);   /* battle/src/battle_main.c */
 #define BODY_N64_SIZE 64
 
 /* The objects made for the placement keys: element i is the object whose model key is the key word i of the level's key array (level.placement_keys,
- * loader data), or NULL. The original overwrote the key word with the object's address (or 0); the key array is read only here and the
- * object is kept as a pointer in this table (race_car_object_hit_test reads it through placement_object). */
+ * loader data), or NULL. pools_allocate overwrites the key word with the object's address (or 0), as the original does; the game reads the
+ * object through this table (race_car_object_hit_test, through placement_object). */
 static Target **placement_objects;
 static s32 placement_object_count;
 
@@ -79,7 +79,7 @@ static u32 key_word(s32 i)
     return nat_be32(level.placement_keys, (u32)i * 4u);
 }
 
-/* the harness image's key word i: stored big-endian, as the chunk holds it */
+/* stores key word i big-endian, as the chunk holds it */
 static void key_word_set(s32 i, u32 word)
 {
     u8 *p = (u8 *)level.placement_keys + (u32)i * 4u;
@@ -162,8 +162,7 @@ static void pools_allocate(void)
                 break;
             }
         }
-        if (NAT_HARNESS())   /* the recorded image holds the original's address of the object, or 0, in the key word */
-        {
+        {   /* the key word becomes the object's address, or 0, as the original overwrites it */
             u32 origin = 0;   /* the object is a record of the level object pool (level_objects), a global block: its origin is the block's */
             if (placement_objects[i] != NULL && !nat_root_origin(placement_objects[i], &origin))
                 pp_fault("venue_placements_spawn: a placement object outside the level object pool", (u32)i);

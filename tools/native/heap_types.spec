@@ -704,7 +704,9 @@ struct RankWeights 96
   flag_count 80 u16
   flag_all_samples_count 82 u16
   updates  84 u16
+  align_after_updates 86 bytes[2] ;;   /* the halfword the alignment of distance leaves: records_tables_clear zeroes it with the record */
   distance 88 u32
+  align_after_flags 94 bytes[2] ;;   /* the halfword after flags (+92) that ends the 96-byte record: cleared with it */
 root rank_weights 0x80150F88 RankWeights 12
 #   the part of a checkpoint section (80 bytes, checkpoints[]) that gate_table_load clears and the state map holds as separate
 #   half-words of one flat block: s16 cells at +56 .. +73 (the cells before it, +34 .. +55, are members of Checkpoint)
@@ -4890,6 +4892,9 @@ struct PiList 16
   next     4 u16
   requests 8 ptr PiRequest
 global pi_list 0x80153F10 PiList
+#   the request record of the DMA list (pi_io_message, libultra OSIoMesg): its last word is the cartridge handle (piHandle), which osPiStartDma clears
+extend unk_80161438
+  pi_handle 20 u32
 #   hw_dma_init: bytes of the request work area, the sample cache lines per voice by mode, and the three scale constants it multiplies the slot counts by
 #   (and the two hw_voices_alloc scales the sfd block counts)
 global dma_work_size 0x800382AC u32
@@ -5116,6 +5121,7 @@ memberattr hw_t delay_buffer | ptr=u8
 memberattr level_t placement_keys | ptr=u32
 memberattr paint_colors_t _pad_0x2 | name=b | kind=u8 | src= | w=2
 memberattr pi_io_message_t dram_addr | ptr=
+memberattr pi_io_message_t mq | name=ret_queue | kind=ptr | ptr=c:OSMesgQueue ;;   /* the queue the completion message goes to (OSIoMesg hdr.retQueue) */
 memberattr sample_dir_table_t records | ptr=u8
 memberattr scene_misc_state_t frame_buffer_0 | ptr=u16
 memberattr taskrec_t framebuffer | ptr=u16

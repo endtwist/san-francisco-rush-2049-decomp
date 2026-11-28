@@ -57,7 +57,8 @@ void dc_native_complete(u8 *rdram, u8 *scratch, const u32 *w, u32 n);
  * arena needs that the case does not hold (dc_assume_word: they join the entry image). Default: nothing. */
 void dc_native_heap_arg(u32 n64);
 /* Optional: the native pointer of a `void *` argument at n64 that is the payload of a heap block whose header the case holds (the game passes the arena
- * place heap_alloc gave; a global block of the address map that lies over the payload, an overlay's statics, is not it). NULL: no such payload. */
+ * place heap_alloc gave; a global block of the address map that lies over the payload, an overlay's statics, is not it), the overlay region's payload
+ * (overlay_region()), or an arena byte of a case heap that no member or object holds; the host queue of a platform queue's record. NULL: none. */
 void *dc_native_payload_arg(u32 n64);
 /* Optional: the native block of a `void *` argument at n64 that is a platform byte block of the original (a PIF block: the controllers' __osContPifRam, the
  * Controller Pak's and the motors' blocks, whose native bytes are the libraries' own). NULL: none. */
@@ -65,6 +66,7 @@ void *dc_native_platform_block(u32 n64);
 u32 dc_case_running_function(void);
 void dc_assume_word(u32 n64, u32 v);
 int dc_case_exit_word(u32 n64, u32 *val);
+int dc_case_entry_word(u32 n64, u32 *val);
 void *dc_native_ptr(u32 n64);       /* the native pointer of the object at an N64 address (the result of an answered callee that returns a pointer) */
 
 /* Optional, strong definition in a module that has a step to take between the import and the call. `w` holds the recorded case's touched words as

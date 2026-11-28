@@ -87,15 +87,15 @@ static inline s32 venue_record_sid(s32 category)
     }
 }
 
-/* physics/venue_records.c: the records of each category table as an array of typed records, a record's index its position there.
- *   venue_record(category, pooled, index)  record `index` of the category's pool (pooled 1: venue_pool_base) or static table (0: venue_static_state)
- *   venue_record_n64(record)               the record's original address: its table's base plus its index times venue_stride
- *   venue_pool_cursor_index(category)      the index of the pool cursor (venue_pool_next) in its pool
- *   venue_pool_cursor_advance(category)    moves the pool cursor one record on (an address: after the last record it names the bytes past the pool)
- *   venue_motion(record, part)             part 0 (the angular velocity) or 1 (the velocity) of a category 2 motion record */
-void *venue_record(s32 category, s32 pooled, s32 index);
+/* physics/venue_records.c: the category records at their places.
+ *   venue_static_record(category, index)     record `index` of the category's static table (venue_static_state)
+ *   venue_pool_cursor_record(category, k)    the record k records past the category's pool cursor (venue_pool_next), as the original addresses it
+ *   venue_pool_cursor_advance(category)      moves the pool cursor one record on (an address: after the last record it names the bytes past the pool)
+ *   venue_record_n64(record)                 the record's original address: its place in the pool memory or its element of the static table
+ *   venue_motion(record, part)               part 0 (the angular velocity) or 1 (the velocity) of a category 2 motion record */
+void *venue_static_record(s32 category, s32 index);
+void *venue_pool_cursor_record(s32 category, s32 offset);
 u32 venue_record_n64(const void *record);
-s32 venue_pool_cursor_index(s32 category);
 void venue_pool_cursor_advance(s32 category);
 AngleVec *venue_motion(const void *record, s32 part);
 const AngleVec *venue_spin(const void *record);   /* the spin record of a category 0 object (static or pooled) */

@@ -377,7 +377,6 @@ int32_t osDpSetNextBuffer(uint32_t buffer, uint64_t size)
 /* ======================================================================== the PI */
 #define PI_ACCESS_TOKEN_MESSAGE 0
 #define PI_EVENT_MESSAGE ((OSMesg)(uintptr_t)0x22222222u)
-#define OS_ROM_BASE 0xB0000000u             /* osRomBase: the cartridge domain 1 base the device offsets are added to */
 #define CART_PHYSICAL_BASE 0x10000000u
 #define CART_PHYSICAL_END 0x10C00000u       /* the cartridge is 12 MB */
 
@@ -429,6 +428,9 @@ void nat_hw_pi_restore(int started, int access_queue_made)
     s_pi_access_queue_made = access_queue_made;
 }
 
+/* whether the PI manager runs (the differential harness: dc_pi.h) */
+int nat_hw_pi_started(void) { return s_pi_manager_started; }
+
 /* osPiStartDma: the request record as libultra fills it, the transfer from the cartridge at once, the completion message to mq.
  * The PI manager's DMA routine writes PI_CART_ADDR = (handle base 0xB0000000 | devAddr) & 0x1FFFFFFF: the cartridge offset is
  * devAddr & 0x0FFFFFFF for a plain offset and for the KSEG1 address MusyX's sample streaming builds; the message keeps the
@@ -463,7 +465,7 @@ int32_t osPiStartDma(OSIoMesg *mb, int32_t pri, int32_t direction, uint32_t dev_
  * (the game reads 16 words past the end at boot into a local it never reads). */
 int32_t osPiReadIo(uint32_t dev_addr, uint32_t *data)
 {
-    const uint32_t physical = (OS_ROM_BASE | dev_addr | 0xA0000000u) & 0x1FFFFFFFu;
+    const uint32_t physical = (osRomBase | dev_addr | 0xA0000000u) & 0x1FFFFFFFu;   /* osRomBase: the cartridge domain 1 base the boot information gives */
     uint32_t word;
 
     if (physical >= CART_PHYSICAL_BASE && physical < CART_PHYSICAL_END) {
