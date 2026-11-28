@@ -894,6 +894,8 @@ game/math/matrix_heading.c	dc-keep: 801238C0-80123903, 80123F80-80123F83   (the 
 game/memory/resource_alloc_init.c	dc-direct: 0x80097470=memory/heap_alloc.c, 0x800962D4=audio/heap_block_use_count_adjust.c   (the allocation and the lock run for real on a variant: the reference does too, so the heap words they read are in the variant)
 game/memory/heap_free.c	dc-direct: 0x80095EC0=memory/heap_poison.c, 0x80095F8C=memory/heap_find.c, 0x80095EF4=memory/heap_block_find.c   (the lookups and the poison fill run for real on a variant: the reference does too, so their words are in the variant)
 game/memory/res_release_by_id.c	dc-direct: 0x80096130=race/res_slot_release.c   (the slot release runs for real on a variant: the reference does too, so the words it reads and writes are in the variant)
+game/memory/res_release_by_id.c	dc-include: "dc_spin.h"
+game/memory/res_release_by_id.c	dc-pre: dc_gfx_wait_hook_install();   (the slot release that runs for real waits for the gfx task count on race_load_spin_hook: the replay's spin hook applies the switch events the recorder took there, dc_spin.h)
 game/math/rotateuv.c	dc-direct: 0x80090E9C=math/mat3_rotate_y.c, 0x80090F44=math/mat3_rotate_x.c, 0x8009EA68=math/mat3_rotate_z.c   (the three rotations run for real on a variant: the reference does too, so the matrix follows the variant angles)
 game/math/atanf.c	dc-keep: 801238C0-80123903   (the constants of atanf: a variant that changes a word is a different program)
 game/math/atanf.c	dc-direct: 0x8008C680=math/atanf_pos.c   (atanf_pos runs for real on a variant: the reference does too)
