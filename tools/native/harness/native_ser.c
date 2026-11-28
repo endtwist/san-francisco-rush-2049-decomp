@@ -761,8 +761,8 @@ void nat_ser_extent_note(const char *auth, u32 n64, u32 val, const char *detail)
 /* The value of the word at n64 that the case does not hold, as the other recorded calls of its session hold it (dc_main.c: one value in every case of
  * the session that holds the word); 0 where no harness answers (the game, the export tools) */
 __attribute__((weak)) int dc_extent_word(u32 n64, u32 *val) { (void)n64; (void)val; return 0; }   /* dc_main.c's replaces it */
-/* The last record of `stride` bytes from n64 on, below hi, that the recorded call names (a touched word's entry or exit value that points to a record
- * there: the links of a pool it walks); 0 where no harness answers */
+/* The last record of `stride` bytes from n64 on, below hi, that the recorded call names (a word it touched, or a touched word's entry or exit value that
+ * points to a record there: the links of a pool it walks); 0 where no harness answers */
 __attribute__((weak)) int dc_extent_named(u32 n64, u32 hi, u32 stride, u32 *last) { (void)n64; (void)hi; (void)stride; (void)last; return 0; }
 static int g_extent_session;      /* the extent being resolved read a word from the session (the log says so) */
 
@@ -784,6 +784,24 @@ static u32 member_word(const void *member, u32 width)
 {
     u32 at;
     return nat_root_origin(member, &at) ? extent_bytes(PHYS(at), width) : 0;
+}
+/* The end of the span the named records of an array at base (`stride` bytes a record) can lie in: base + ARRAY_NAMED_SPAN, or the first place past base
+ * that a global pointer word of the case names off the array's record grid. Objects do not overlap, and such a pointer names another object there
+ * (battle_bomb: the road grid g_grid_base names lies 0x1B670 bytes past the voice entities, whose block the case holds no header of; the road words the
+ * call reads are no voice entity records). */
+static u32 named_span_end(u32 base, u32 stride)
+{
+    u32 end = base + ARRAY_NAMED_SPAN;
+    for (unsigned i = 0; i < nat_nroots; i++) {
+        const NatRoot *r = &nat_roots[i];
+        if (r->sid >= 0 || r->kind != NAT_PTR || r->width != 4u) continue;
+        for (u32 e = 0; e < r->count; e++) {
+            u32 v = extent_bytes(PHYS(r->n64_base + e * r->n64_stride), 4u);
+            if ((v & 0xE0000000u) != 0x80000000u || PHYS(v) <= base || PHYS(v) >= end || (PHYS(v) - base) % stride == 0) continue;
+            end = PHYS(v);
+        }
+    }
+    return end;
 }
 /* the N64 addresses of the rows' pointer and count members (dc_main.c reads them from the session's other cases) */
 u32 nat_ser_extent_words(u32 *out, u32 max)
@@ -844,7 +862,7 @@ static int array_extent(s32 sid, u32 phys, u32 stride, u32 *base, u32 *count)
                 /* neither the case nor its session holds the count or the block header: the records the recorded call names (the original reads them
                  * there, so they are records of the array), from the base the case holds to the last one named */
                 u32 last;
-                if (dc_extent_named(b, b + ARRAY_NAMED_SPAN, stride, &last) && PHYS(last) >= phys) {
+                if (dc_extent_named(b, 0x80000000u | named_span_end(PHYS(b), stride), stride, &last) && PHYS(last) >= phys) {
                     c = (PHYS(last) - PHYS(b)) / stride + 1;
                     by = " (count: the records the call names)";
                 }
