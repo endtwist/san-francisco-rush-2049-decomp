@@ -361,6 +361,28 @@ void osCreatePiManager(OSPri pri, OSMesgQueue *cmd_queue, OSMesg *cmd_buffer, in
     s_pi_cmd_queue = cmd_queue;
 }
 
+/* the PI manager for a serializer (nat_kernel_view.h) */
+void nat_hw_pi_view(NatPiView *v)
+{
+    v->started = s_pi_manager_started;
+    v->access_queue_made = s_pi_access_queue_made;
+    v->cmd_queue = s_pi_cmd_queue;
+    v->event_queue = &s_pi_event_queue;
+    v->access_queue = &s_pi_access_queue;
+}
+
+/* the differential harness (nat_kernel_view.h): the manager and the access queue as a recorded state has them (__osPiDevMgr.active and
+ * __osPiAccessQueueEnabled); an access queue the state holds as made is made here, holding its token, as osCreatePiManager makes it */
+void nat_hw_pi_restore(int started, int access_queue_made)
+{
+    s_pi_manager_started = started;
+    if (access_queue_made && !s_pi_access_queue_made) {
+        osCreateMesgQueue(&s_pi_access_queue, s_pi_access_slots, 1);
+        osSendMesg(&s_pi_access_queue, (OSMesg)(uintptr_t)PI_ACCESS_TOKEN_MESSAGE, OS_MESG_NOBLOCK);
+    }
+    s_pi_access_queue_made = access_queue_made;
+}
+
 /* osPiStartDma: the request record as libultra fills it, the transfer from the cartridge at once, the completion message to mq.
  * The PI manager's DMA routine writes PI_CART_ADDR = (handle base 0xB0000000 | devAddr) & 0x1FFFFFFF: the cartridge offset is
  * devAddr & 0x0FFFFFFF for a plain offset and for the KSEG1 address MusyX's sample streaming builds; the message keeps the
