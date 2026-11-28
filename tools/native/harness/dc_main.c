@@ -217,6 +217,23 @@ int dc_case_exit_word(u32 n64, u32 *val)
     return 0;
 }
 
+/* the ROM address of the function the case calls (0: no case): for a dc-pre statement of a file that holds several functions */
+u32 dc_case_addr(void)
+{
+    return cur ? cur->addr : 0;
+}
+
+/* The entry value of a word the recorded call touched or read (1 when the case holds it): for an argument the original takes from its caller's frame (dc_args.h). */
+int dc_case_entry_word(u32 n64, u32 *val)
+{
+    u32 phys = n64 & 0x1FFFFFFFu;
+
+    if (!cur) return 0;
+    for (u32 i = 0; i < cur->nw; i++)
+        if (cur->w[3 * i] == phys) { *val = cur->w[3 * i + 1]; return 1; }
+    return 0;
+}
+
 /* The result of the n-th recorded call of the callee at `addr` (1 when the case recorded such a call): for dc-pre statements that make the object an answered
  * callee returns a pointer to. */
 int dc_case_kid_result(u32 addr, u32 n, u32 *ret)

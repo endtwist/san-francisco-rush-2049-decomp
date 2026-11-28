@@ -360,86 +360,10 @@ static u32 frame_block_word(const FrameDl *f, u32 off)
     return w;
 }
 
-/* the other typed output blocks (nat_bridge_out_add) */
-#define OUT_BLOCKS 32
-static struct {
-    u32 phys, size, rec_off;
-    const u8 *host;
-    int kind;
-} out_blocks[OUT_BLOCKS];
-
-void nat_bridge_out_add(uint32_t n64, const void *host, uint32_t size, uint32_t rec_off, int kind)
-{
-    s32 i;
-
-    for (i = 0; i < OUT_BLOCKS && out_blocks[i].host != NULL; i++)
-        ;
-    if (i == OUT_BLOCKS)
-        pp_fault("nat_bridge_out_add: more typed output blocks than the table holds", n64);
-    out_blocks[i].phys = n64 & 0x1FFFFFFFu;
-    out_blocks[i].size = size;
-    out_blocks[i].rec_off = rec_off;
-    out_blocks[i].host = (const u8 *)host;
-    out_blocks[i].kind = kind;
-}
-
-void nat_bridge_out_remove(const void *host)
-{
-    s32 i;
-
-    for (i = 0; i < OUT_BLOCKS; i++)
-        if (out_blocks[i].host == host)
-            out_blocks[i].host = NULL;
-}
-
-/* the words of the typed output blocks in [phys, phys + n), big-endian */
-static void out_block_bytes(uint32_t phys, uint8_t *dst, uint32_t n)
-{
-    s32 i;
-    u32 a;
-
-    for (i = 0; i < OUT_BLOCKS; i++) {
-        u32 lo, hi;
-
-        if (out_blocks[i].host == NULL)
-            continue;
-        lo = out_blocks[i].phys + out_blocks[i].rec_off;
-        hi = out_blocks[i].phys + out_blocks[i].size;
-        if (phys + n <= lo || phys >= hi)
-            continue;
-        for (a = phys; a < phys + n; a += 4) {
-            uint8_t *d = dst + (a - phys);
-            u32 off, w;
-
-            if (a < lo || a + 4 > hi)
-                continue;
-            off = a - lo;
-            if (out_blocks[i].kind == NAT_BRIDGE_OUT_VTX) {
-                VtxRec v;
-
-                if ((off & ~15u) + 16 > hi - lo)
-                    continue;
-                memcpy(&v, out_blocks[i].host + out_blocks[i].rec_off + (off & ~15u), sizeof v);
-                w = vertex_word(v.ob, v.flag, v.tc, v.color, off);
-            } else {
-                if ((off & ~7u) + 8 > hi - lo)   /* the block holds whole commands: the bytes past the last one keep the heap's bytes */
-                    continue;
-                memcpy(&w, out_blocks[i].host + out_blocks[i].rec_off + off, 4);
-            }
-            d[0] = (uint8_t)(w >> 24);
-            d[1] = (uint8_t)(w >> 16);
-            d[2] = (uint8_t)(w >> 8);
-            d[3] = (uint8_t)w;
-        }
-    }
-}
-
 void nat_bridge_frame_bytes(uint32_t phys, uint8_t *dst, uint32_t n)
 {
     s32 i;
     u32 a;
-
-    out_block_bytes(phys, dst, n);
 
     for (i = 0; i < 2; i++) {
         u32 fb = taskrec[i].commands != NULL ? gfx_physical(taskrec[i].commands) : 0;

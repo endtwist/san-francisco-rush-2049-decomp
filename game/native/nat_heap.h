@@ -98,6 +98,8 @@ void *nat_heap_alloc_top_bytes(Heap *h, u32 size);                            /*
 void *nat_heap_alloc_records(Heap *h, s32 sid, u32 count, u32 n64_stride);
 /* the same records over a payload the caller allocated (count * n64_stride bytes of it) */
 void *nat_heap_records_over(void *payload, s32 sid, u32 count, u32 n64_stride);
+/* the same records made from what the bytes hold (the original's allocator does not clear: a record the game writes only in part keeps the rest) */
+void *nat_heap_records_reuse(void *payload, s32 sid, u32 count, u32 n64_stride);
 /* heap_alloc of `size` bytes, the payload as the records of struct `sid` at its original stride that fill it (zeroed; at least one): a table whose
  * first record the caller types */
 void *nat_heap_alloc_table(Heap *h, s32 sid, u32 size);

@@ -1212,6 +1212,8 @@ game/frontend/fe10_trackframe.c	dc-include: "dc_spin.h"
 game/frontend/fe10_trackframe.c	dc-pre: dc_gfx_wait_hook_install();   (the gfx busy-wait spins on race_load_spin_hook: the replay's spin hook applies the switch events the recorder took there, dc_spin.h)
 game/frontend/fe10_carfns1.c	dc-include: "dc_spin.h"
 game/frontend/fe10_carfns1.c	dc-pre: dc_gfx_wait_hook_install();   (the gfx busy-wait spins on race_load_spin_hook: the replay's spin hook applies the switch events the recorder took there, dc_spin.h)
+game/frontend/fe10_carfns1.c	dc-include: "dc_args.h"
+game/frontend/fe10_carfns1.c	dc-pre: dc_arg_caller_slot_s8((PPArg *)a, 0, 0x8039FF04u);   (fe_car_rows_setup reads its player from the caller's frame, the low byte of the word at the entry sp: dc_args.h)
 game/frontend/fe10_track.c	dc-include: "dc_models.h"
 game/frontend/fe10_track.c	dc-pre: dc_model_tabs_prepare();   (fe_track_leave puts the saved first level of the six row models and the heading back: res_record_find_by_name, run for real, searches the model records of the loaded slots, loader arrays the state import leaves as tokens: decoded from the case words, dc_models.h)
 game/frontend/fe10_track.c	dc-answer: 0x80092E2C   (res_record_find_by_name (fe_track_leave's row model lookups) is answered from the recording: it searches the name tables of every loaded slot, which the case holds only for the slots it found; it has its own diffcheck)
@@ -1230,3 +1232,5 @@ game/save/ghost_ref_replace.c	dc-objects: ghost_refs_a.first, ghost_refs_b.first
 game/frontend/fe10_ptpak.c	dc-answer: 0x80006D40   (osViSetMode, the one call of apply_display_mode: the VI contexts are the platform layer's (game/native/nat_hw.c:209-214 sets the pending context's modep, state and control, the fields the ROM routine sets in __osViNext, whose effects tools/native/hw_rom_probe.c records), not game state the serializer holds: the recorded words and result are applied, the callee is not run)
 game/inflate/inflate_io_wait.c	dc-keep: 80035428-8003543F   (the inflate DMA completion queue the original waits on with no-block receives (boot_pi_queue, 8 slots): a variant with no message there spins for ever in the reference, as the original would until the PI interrupt posts the previous window's message; the native code receives the same way (inflate_io_wait.c))
 game/inflate/inflate_io_wait.c	dc-answer: 0x80007270, 0x80008630   (the PI queue receive and the window DMA request are answered from the recording: the recorded call consumed the previous window's message and queued the request (the OSIoMesg words at 0x80035488), and the PI manager moved no byte and posted nothing before the call returned; the platform's osPiStartDma reads at once and posts the completion, which the recording has not reached)
+game/boot/boot_players.c	dc-include: "dc_args.h"
+game/boot/boot_players.c	dc-pre: dc_arg_register((PPArg *)a, 0, 1, 0x80394564u);   (fe_players_row_flags takes its player in a1: dc_args.h)

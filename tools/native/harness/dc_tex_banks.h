@@ -296,8 +296,10 @@ static inline void dc_blit_descs_view(BlitDescriptor *desc, unsigned count)
             desc[i].texname = (u8 *)nat_bytes_view(nat_map_n64(desc[i].texname), 48);
 }
 
-/* the glyph page textures of the text state are directory entries of the font's bank too: text.page_tex is typed (NlTexture), so a word into a heap the case
- * builds is the bank's record there; a token or raw run pointer (no heap holds the entry) becomes the host entry decoded from the words of the case */
+/* the glyph page textures of the text state are directory entries of the font's bank too: a token or raw run pointer (no heap holds the entry) becomes the host
+ * entry decoded from the words of the case; a word into a heap the case builds also becomes the entry decoded from the case's words (as the sprite slot
+ * textures): the import's record there need not lie on the directory's 0x24-byte grid (a page past the bank's first: the 3D main menu's second glyph page
+ * read the name bytes of its neighbour as its width, height and image) */
 static inline void dc_text_pages_view(void)
 {
     unsigned i;
@@ -307,6 +309,8 @@ static inline void dc_text_pages_view(void)
             continue;
         if (nat_is_token(text.page_tex[i]) || dc_in_raw(text.page_tex[i]))
             text.page_tex[i] = dc_texture_entry(nat_map_n64(text.page_tex[i]));
+        else
+            text.page_tex[i] = dc_texture_entry_decode(nat_map_n64(text.page_tex[i]));
     }
 }
 
