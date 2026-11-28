@@ -11,6 +11,19 @@ The repository includes the game data extracted from the cartridge (textures, mo
 game's data files), so you don't need a ROM to build or play. It does not include the ROM itself or any
 of the original compiled code.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![A race start](screenshots/race-start.png) | ![Racing on a mirrored track](screenshots/race-mirror.png) |
+| Race start | Racing on a mirrored track |
+| ![The attract mode demo](screenshots/attract.png) | ![Four-player battle](screenshots/battle-4p.png) |
+| Attract mode | Four-player battle |
+| ![The start menu](screenshots/main-menu.png) | ![Browsing online rooms](screenshots/online-rooms.png) |
+| Start menu (with the optional ONLINE item) | Online room browser (optional extra, sample data) |
+
+The frames are rendered from the native build's own display lists at the N64's 640×480.
+
 ## The code
 
 `game/` is the decompilation of the original game, one directory per part of the game (physics, race,
