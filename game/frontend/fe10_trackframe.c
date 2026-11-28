@@ -40,6 +40,8 @@ extern void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word); /* 
 extern void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);   /* math/mat3_scale.c */
 extern void mat3_tilt_x(f32 angle, f32 (*uv)[3]);                     /* math/mat3_tilt_x.c */
 extern void mat3_turn_z(f32 angle, f32 (*uv)[3]);                     /* math/mat3_turn_z.c */
+extern void mat3_copy(const f32 *src, f32 *dst);                       /* math/mat3_copy.c */
+extern void mat3_rotate_y(f32 angle, f32 (*uv)[3]);                    /* math/mat3_rotate_y.c */
 extern void mat3_scale_rows(const f32 (*src)[3], f32 (*dst)[3], f32 sx, f32 sy, f32 sz);   /* math/mat3_scale_rows.c */
 extern void mat3_rows_rotate_y(f32 angle, f32 (*rows)[3]);            /* render/mat3_rows_rotate_y.c */
 extern s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);   /* frontend/res_record_find_by_name.c */
@@ -901,5 +903,12 @@ void fe_track_frame(void)
         f32 y = track_camera_y;
 
         track_camera_y = y + (((camera_y - 5.0f) - y) / 10.0f) * step;
+    }
+    {   /* the sky's transform (identity, turned by the sky angle, rows scaled 2, 1, 2.5): the original builds it in its frame and drops it */
+        f32 sky[9];
+
+        mat3_copy(identity_matrix, sky);
+        mat3_rotate_y(fe_ovl.track_select_sky_angle, MAT(sky));
+        m_scale_rows(sky, 2.0f, 1.0f, 2.5f);
     }
 }
