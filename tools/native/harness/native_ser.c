@@ -1943,6 +1943,11 @@ void nat_ser_patch_byte(u32 pa, u8 val)
         return;
     }
     home_patch(&h, pa, val);
+    {   /* a global record over a heap arena (an overlay's statics in the block the overlay was loaded into): a record the heap makes over those bytes
+         * later reads them from the arena, so the arena takes the byte too */
+        const NatArena *a = arena_of_n64(pa);
+        if (a) a->bytes[pa - PHYS(a->n64)] = val;
+    }
 }
 
 /* byte pa of the member h names becomes val */
