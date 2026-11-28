@@ -157,7 +157,7 @@ void nat_heap_record_trim(const void *host, u32 count);
  * or with nat_heap_records_detach (the host stays the caller's). */
 void nat_heap_records_attach(s32 sid, const void *place, void *host, u32 count, u32 stride);
 void nat_heap_records_detach(const void *host);
-/* a pointer into such records after they ended (their bytes released, or detached): the address the record had, as the original's word keeps it; 0 when
- * p is in none (an entry lasts until its host bytes are attached again) */
+/* a pointer into a record over a payload after it ended (its bytes released or reused, a caller's records detached): the address the record had, as
+ * the original's word keeps it; 0 when p is in none (the last 1024 ended records are kept, a caller's until its host bytes are attached again) */
 int nat_heap_stale_origin(const void *p, u32 *word);
 #endif
