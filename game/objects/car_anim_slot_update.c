@@ -13,7 +13,6 @@
  * ROM: 0x80091874 (636 bytes)
  *
  */
-#include "native/nat_idx.h"
 #include "render/car_native.h"
 #include "native/nat_bounds.h"
 s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
@@ -46,8 +45,8 @@ void car_anim_slot_update(CarSlot *record, s16 mode)
         record->handle = -1;
         return;
     }
-    car = (s32)nat_idx(record->index, 6);
-    player = &game_car[car];
+    car = (s32)(record->index);
+    player = &NAT_AT(game_car, car);
     side = (record->flags & 1) ? 1 : 0;
     side_slot = &car_slot_table(car)[16 + side];
     if (side_slot->flags & 16) {

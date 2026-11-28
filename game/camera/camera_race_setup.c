@@ -7,7 +7,6 @@
  *
  * ROM: 0x800F8D9C (244 bytes)
  */
-#include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 void car_model_appearance_set(s16 player, u8 mode, s32 apply);
@@ -18,8 +17,8 @@ void camera_race_setup(void)
     s16 i;
 
     for (i = 0; i < num_cars; i++) {
-        s16 slot = cars[NAT_IDX(i, 9)].slot;
-        Car *car = &cars[NAT_IDX(slot, 9)];
+        s16 slot = NAT_AT(cars, i).slot;
+        Car *car = &NAT_AT(cars, slot);
 
         if (car->data_valid != 0) {
             if (NAT_AT(car_appearance_applied, slot) == 0)

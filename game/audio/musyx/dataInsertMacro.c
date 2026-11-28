@@ -40,7 +40,7 @@ s32 dataInsertMacro(u16 id, const u8 *payload)
         for (i = 0; i < range->count && macro_table[first + i].id < id; ++i) {}
         position = first + i;
         if (i < range->count) {
-            entry = &macro_table[position];
+            entry = &NAT_AT(macro_table, position);
             if (entry->id == id) {
                 entry->references = (u16)(entry->references + 1);
                 hwEnableIrq();

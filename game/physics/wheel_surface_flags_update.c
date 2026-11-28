@@ -87,7 +87,7 @@ void wheel_surface_flags_update(s16 index)
                     if (NAT_AT(curve->level, segment + 1) >= sample)
                         break;
                 }
-                f = ((f32)(sample - curve->level[segment]) / (f32)(curve->level[segment + 1] - curve->level[segment]) + (f32)segment) * 0.25f;
+                f = ((f32)(sample - curve->level[segment]) / (f32)(NAT_AT(curve->level, segment + 1) - curve->level[segment]) + (f32)segment) * 0.25f;
                 level[i] = f;
                 if (curve->first < f)
                     car->flags = car->flags | effect_flag_first[i];

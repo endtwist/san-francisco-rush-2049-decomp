@@ -39,7 +39,7 @@ void view_fog_update(s32 index, const f32 *pos)
                 dx = (f32)(s32)region->x[i] - pos[0];
                 dz = (f32)(s32)region->z[i] - pos[2];
                 dist = pp_f2i_s16(sqrtf(dx * dx + dz * dz));
-                if (dist < region->radius[i] && dist < closest) {
+                if (dist < NAT_AT(region->radius, i) && dist < closest) {
                     nearest = i;
                     closest = dist;
                 }

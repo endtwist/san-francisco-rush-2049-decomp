@@ -13,9 +13,9 @@
  * car_anim_slot_init, car_part_slots_init, car_models_quads_create, car_slot_nodes_init, battle_hud_attach); it is called with the slot and the
  * operation 1.
  */
-#include "native/nat_idx.h"
 #include "render/car_native.h"
 #include "crash/crash.h"
+#include "native/nat_bounds.h"
 void car_skids_update(s32 slot);
 
 void pp_car_effects_update(s16 player);
@@ -26,9 +26,9 @@ _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof
 
 void pp_car_effects_update(s16 player_w)
 {
-    s32 player = (s32)nat_idx(player_w, 6);
-    const CarData *car = &game_car[player];
-    const Car *model = &cars[player];
+    s32 player = (s32)(player_w);
+    const CarData *car = &NAT_AT(game_car, player);
+    const Car *model = &NAT_AT(cars, player);
     const u16 *effects = &model->sviscode[0];
     CarSlot *callback = car_slot_table(player);
     f32 elapsed;

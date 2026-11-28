@@ -149,9 +149,9 @@ void race_rank_update(void)
         for (j = (s16)(i + 1); j < cnt; j++)
             if (NAT_AT(dist, NAT_AT(list, best)) < NAT_AT(dist, NAT_AT(list, j))) best = j;
         NAT_AT(game_car, NAT_AT(list, best)).place = (s8)(u8)(i + n - cnt - nskip);
-        list[best] = (s16)(list[best] ^ list[i]);
-        list[i] = (s16)(list[i] ^ list[best]);
-        list[best] = (s16)(list[best] ^ list[i]);
+        NAT_AT(list, best) = (s16)(NAT_AT(list, best) ^ NAT_AT(list, i));
+        NAT_AT(list, i) = (s16)(NAT_AT(list, i) ^ NAT_AT(list, best));
+        NAT_AT(list, best) = (s16)(NAT_AT(list, best) ^ NAT_AT(list, i));
     }
 }
 
@@ -224,10 +224,10 @@ void race_finish_place(s32 slot, f32 t)
                 if (t1 < t0) {                /* ROM order: both lists loaded, then stored */
                     s16 l0 = NAT_AT(list, b), l1 = NAT_AT(list, b + 1);
 
-                    times[b] = t1;
-                    times[b + 1] = t0;
-                    list[b + 1] = l0;
-                    list[b] = l1;
+                    NAT_AT(times, b) = t1;
+                    NAT_AT(times, b + 1) = t0;
+                    NAT_AT(list, b + 1) = l0;
+                    NAT_AT(list, b) = l1;
                 }
             }
         }
@@ -259,10 +259,10 @@ void race_lap_time_record(s32 slot, f32 t)
     lap = &NAT_AT(NAT_AT(lap_times, slot).t, idx);
     *lap = t;
     for (j = 0; j < idx; j++)
-        *lap = *lap - lap_times[slot].t[j];
+        *lap = *lap - NAT_AT(lap_times, slot).t[j];
     if (*lap < NAT_AT(best_lap, slot))
-        best_lap[slot] = *lap;
-    lap_index[slot] = (u8)(idx + 1);
+        NAT_AT(best_lap, slot) = *lap;
+    NAT_AT(lap_index, slot) = (u8)(idx + 1);
 }
 
 /* ---- race_split_time ---------------------------------------- */
@@ -416,7 +416,7 @@ void race_check_checkpoints(void)
                     race_passed_checkpoint(car, t);
                 }
             }
-            prev_dot[i] = dot;
+            NAT_AT(prev_dot, i) = dot;
         }
     }
 

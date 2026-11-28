@@ -458,9 +458,9 @@ void fe_car_rows_build(s32 p)
         s32 n;
 
         if (fe_car_row_ok(k, p) == 0) continue;
-        n = car_row_count[p];
+        n = NAT_AT(car_row_count, p);
         NAT_AT(car_rows[p].kind, n) = (u32)k;
-        car_row_count[p] = n + 1;
+        NAT_AT(car_row_count, p) = n + 1;
     }
 }
 

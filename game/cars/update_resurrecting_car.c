@@ -53,7 +53,7 @@ void update_resurrecting_car(Car *m)
         if (temp > (f32)100)
             temp = (f32)100;
         interpolate(m->init_pos, respawn_pos, 3, 0.0f, respawn_settle_time, respawn_settle_time / (f32)2, waypoint);
-        resurrect_nodes[node].pos[1] = resurrect_nodes[node].pos[1] + temp;
+        NAT_AT(resurrect_nodes, node).pos[1] = NAT_AT(resurrect_nodes, node).pos[1] + temp;
         m->flags = (u32)((s32)m->flags & ~8);
     }
     m->respawn = (s16)(m->respawn + 1);

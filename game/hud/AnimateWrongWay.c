@@ -53,8 +53,8 @@ s32 pp_AnimateWrongWay(Blit *blit)
             NAT_AT(track_state_block.wrong_way_time, i) = timer_sec;
             continue;
         }
-        d = timer_sec - track_state_block.wrong_way_time[i];
-        wrong_way_active[i] = 1;
+        d = timer_sec - NAT_AT(track_state_block.wrong_way_time, i);
+        NAT_AT(wrong_way_active, i) = 1;
         if (d < 2.0f)
             continue;
         {

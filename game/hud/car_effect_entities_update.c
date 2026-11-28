@@ -184,9 +184,9 @@ void pp_car_effect_entities_update(void)
             at[0] = at[0] + player->matrix[2 * 3 + 0] * puff->velocity[2];
             at[1] = at[1] + player->matrix[2 * 3 + 1] * puff->velocity[2];
             at[2] = at[2] + player->matrix[2 * 3 + 2] * puff->velocity[2];
-            at[0] = at[0] + player->matrix[1 * 3 + 0] * NAT_AT(car_effect_offset, cars[car].car_type);
-            at[1] = at[1] + player->matrix[1 * 3 + 1] * car_effect_offset[cars[car].car_type];
-            at[2] = at[2] + player->matrix[1 * 3 + 2] * car_effect_offset[cars[car].car_type];
+            at[0] = at[0] + player->matrix[1 * 3 + 0] * NAT_AT(car_effect_offset, NAT_AT(cars, car).car_type);
+            at[1] = at[1] + player->matrix[1 * 3 + 1] * car_effect_offset[NAT_AT(cars, car).car_type];
+            at[2] = at[2] + player->matrix[1 * 3 + 2] * car_effect_offset[NAT_AT(cars, car).car_type];
             puff->position[0] = at[0];
             puff->position[1] = at[1];
             puff->position[2] = at[2];

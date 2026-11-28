@@ -150,7 +150,7 @@ void pp_circuit_session_rebuild(const ProfileOwner *owner)
     for (i = 0; i <= circuit.race_index; i++) {
         if (mode == 3) {
             schedule_random_row(i, n);
-            NAT_AT(track_use_count, circuit_schedule[i].track)++;
+            NAT_AT(track_use_count, NAT_AT(circuit_schedule, i).track)++;
         } else {
             NAT_AT(circuit_schedule, i).track = (u8)pp_rem_s32(i, n);
             NAT_AT(circuit_schedule, i).direction = (u8)(i >= n);
@@ -192,18 +192,18 @@ void pp_circuit_session_rebuild(const ProfileOwner *owner)
         }
     }
     for (i = 0; i < 6; i++)
-        order[i] = i;
+        NAT_AT(order, i) = i;
     for (i = 0; i < 5; i++) {
         for (k = i + 1; k < 6; k++) {
-            if (gShadowTextureId[order[i]].h2 < gShadowTextureId[order[k]].h2) {
-                t = order[i];
-                order[i] = order[k];
-                order[k] = t;
+            if (gShadowTextureId[NAT_AT(order, i)].h2 < gShadowTextureId[NAT_AT(order, k)].h2) {
+                t = NAT_AT(order, i);
+                NAT_AT(order, i) = NAT_AT(order, k);
+                NAT_AT(order, k) = t;
             }
         }
     }
     for (i = 0; i < 6; i++)
-        gShadowTextureId[order[i]].place = (u8)i;
+        gShadowTextureId[NAT_AT(order, i)].place = (u8)i;
 }
 
 /* the profile of the current player slot */

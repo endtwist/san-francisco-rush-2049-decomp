@@ -11,7 +11,6 @@
  * ROM: 0x800C1604 (1020 bytes)
  *
  */
-#include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat_level_obj.h"
 #include "camera_native.h"
@@ -34,7 +33,7 @@ void anim_object_start(AnimObj *cam)
     EffectNode *node;
 
     cam->state = 2;
-    tbl = &object_models[nat_idx(cam->tbl, 131)];
+    tbl = &NAT_AT(object_models, cam->tbl);
     ctl = anim_ctl_of(cam->ctl);
     sc = ctl->scene;
     if (!(cam->flags & 1)) {

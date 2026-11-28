@@ -34,7 +34,7 @@ u16 inpGetMidiCtrl(u8 controller, u8 channel, u8 set)
         pair = controller & 0xFE;
         return (u16)((row->ctrl[pair] << 7) | row->ctrl[pair + 1]);
     } else if (controller < 70) {
-        return (u16)(row->ctrl[controller] < 64 ? 0 : 16383);
+        return (u16)(NAT_AT(row->ctrl, controller) < 64 ? 0 : 16383);
     } else if (controller >= 96 && controller <= 101) {
         return 0;
     }
