@@ -50,9 +50,6 @@ void nat_queues_bss_clear(void);   /* a reset's .bss clear: the queues and threa
 void nat_queue_create(NatQueueId id);               /* osCreateMesgQueue on the queue's own slot buffer */
 OSThread *nat_thread(NatThreadId id);
 
-/* the Controller Pak file system record (OSPfs) of a controller port: the platform object the pak and rumble calls take */
-OSPfs *nat_pfs(int channel);
-
 /* the records the queues carry */
 typedef struct NatSchedMsg { int16_t type; } NatSchedMsg;           /* first s16: the kind */
 #define NAT_SCHED_MSG_RETRACE 1
