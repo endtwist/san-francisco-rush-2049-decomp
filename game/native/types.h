@@ -5708,15 +5708,15 @@ struct default_view_target_t {
     f32 z;
 };
 
-/* pi_io_message_t: 32 bytes native, 24 bytes N64 */
+/* pi_io_message_t: 40 bytes native, 24 bytes N64 */
 struct pi_io_message_t {
     u16 type;
     u8 pri;
-    u32 mq;
+    OSMesgQueue *ret_queue;   /* the queue the completion message goes to (OSIoMesg hdr.retQueue) */
     void *dram_addr;
     u32 dev_addr;
     u32 size;
-    u8 _pad_0x14[0x4];
+    u32 pi_handle;
 };
 
 /* HeapPoisonBlock: 4 bytes native, 12000 bytes N64, heap allocation of 12000 bytes */

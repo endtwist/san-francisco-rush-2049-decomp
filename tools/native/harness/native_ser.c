@@ -109,6 +109,12 @@ static void ser_arena_add(u32 n64, u32 size, u8 *bytes, void *owner)
     if (g_narenas == g_arenascap) { g_arenascap = g_arenascap ? g_arenascap * 2 : 8; g_arenas = realloc(g_arenas, g_arenascap * sizeof *g_arenas); }
     g_arenas[g_narenas].n64 = n64; g_arenas[g_narenas].size = size; g_arenas[g_narenas].bytes = bytes; g_arenas[g_narenas].owner = owner; g_arenas[g_narenas].imported = 0;
     g_narenas++;
+    if (nat_ser_live) nat_ser_live->own_mark(PHYS(n64), size);    /* the live view reads and writes the arena's bytes, which the export writes */
+}
+/* the live view (nat_attach) marks the bytes of every arena made before it as held: an address access of a heap byte goes to the arena, not the residue */
+void nat_ser_arenas_own_mark(void)
+{
+    if (nat_ser_live) for (u32 i = 0; i < g_narenas; i++) nat_ser_live->own_mark(PHYS(g_arenas[i].n64), g_arenas[i].size);
 }
 static void ser_arena_remove(const u8 *bytes)
 {

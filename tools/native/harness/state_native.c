@@ -181,7 +181,8 @@ typedef struct { u32 n64, buf; int id; s32 valid, first; OSMesg slot[DC_KQ_SLOTS
 static DcKQueue dc_kq[] = { { 0x80035440u, 0x8002F180u, NAT_Q_LOADER_LOCK }, { 0x80156BB0u, 0x80156BD4u, NAT_Q_LOADER_REQUEST },
                            { 0x80035458u, 0x80150F18u, NAT_Q_SI_EVENT },       /* the SI event queue: bsp_pad_read waits on it for the controller read */
                            { 0x8002ECF8u, 0x8002ED10u, NAT_Q_FRAME_REQUEST },  /* the display thread's queue (60 slots): frame_submit_and_poll_inputs posts the display request */
-                           { 0x8002ECC0u, 0x8002ECD8u, NAT_Q_FRAME_REPLY } };  /* its replies (8): frame_submit_and_poll_inputs waits for the frame */
+                           { 0x8002ECC0u, 0x8002ECD8u, NAT_Q_FRAME_REPLY },    /* its replies (8): frame_submit_and_poll_inputs waits for the frame */
+                           { 0x80153E68u, 0x80153EF0u, NAT_Q_DMA } };          /* the DMA list thread's completion queue: dma_list_next posts the request record */
 #define DC_NKQ (sizeof dc_kq / sizeof dc_kq[0])
 #define DC_LOADER_THREAD 0x80034690u           /* the loader thread (id 8): waits on the loader request queue */
 #define DC_DECOMP_FLAG 0x8002B030u              /* bsp_lock_init's flag (u8) */
@@ -296,6 +297,8 @@ static void prepare_kernel(const u32 *w, u32 n)
         k->at = k->buf;
         if (entry_word(w, n, k->n64 + 0x14, &v) && v >= 0x80000000u && v < 0x80800000u) k->at = v;
         if (entry_word(w, n, k->n64 + 0x10, &v) && v != 0 && (s32)v != q->msgCount && v <= DC_KQ_SLOTS) { q->msg = k->case_slots; q->msgCount = (s32)v; }
+        else if (entry_word(w, n, k->n64 + 0x10, &v) && (s32)v < 0) { q->msg = k->case_slots; q->msgCount = (s32)v; }   /* a negative capacity: the original's queue is
+                                                                                                                       * always full (validCount >= msgCount), no slot is used */
         if (entry_word(w, n, k->n64 + 8, &v)) q->validCount = (s32)v;
         if (entry_word(w, n, k->n64 + 0xC, &v)) q->first = (s32)v;
         for (s32 m = 0; m < q->msgCount && m < DC_KQ_SLOTS; m++) {
@@ -1325,36 +1328,7 @@ void dc_native_patch(const u32 *phys, const u32 *val, int n)
 void *dc_native_host(u32 n64) { return nat_map_host(n64); }   /* the host pointer of a record address (an answered callee that returns a pointer, dc-answer-ptr) */
 void *dc_native_bytes(u32 n64) { return (void *)nat_bytes_view(n64, 0x100u); }   /* the byte view of the 256 bytes at a record address (dc-answer-bytes: a curve; the view claims its bytes, so it stays short of the state's members) */
 void *dc_native_result_ptr(u32 n64) { return nat_map_host(n64); }
-/* The DMA list thread's completion queue is a platform queue of the native game (nat_queues.c), not a member of the model: the original's queue words are
- * the image's. dc_dma_queue_view makes the host queue as the DMA thread creates it; the final export puts the queued count into the word the recording
- * touched, so a function that posts to the queue (or leaves a message in it) compares like any other word. */
-#define DC_DMA_QUEUE 0x80153E68u
-static int g_dma_queue_viewed;
-
-void dc_dma_queue_view(void)
-{
-    nat_queue_create(NAT_Q_DMA);
-    g_dma_queue_viewed = 1;
-}
-
-/* The font lock (the text display lock) is one of the host locks above (dc_locks): its count, read index and slot are mirrored from the case's entry words. */
 int dc_case_exit_word(u32 n64, u32 *val);
-
-static void put_count(u8 *rdram, u32 n64, u32 c)
-{
-    u32 a = n64 & 0x1FFFFFFFu;
-
-    rdram[a] = (u8)(c >> 24); rdram[a + 1] = (u8)(c >> 16); rdram[a + 2] = (u8)(c >> 8); rdram[a + 3] = (u8)c;
-}
-
-void dc_native_export_final(u8 *rdram, u8 *scratch)
-{
-    u32 v;
-
-    (void)scratch;
-    if (g_dma_queue_viewed && dc_case_exit_word(DC_DMA_QUEUE + 8, &v))
-        put_count(rdram, DC_DMA_QUEUE + 8, (u32)nat_queue(NAT_Q_DMA)->validCount);
-}
 
 void *dc_native_ptr(u32 n64) { return n64 != 0 ? nat_map_host(n64) : NULL; }
 
@@ -1413,6 +1387,17 @@ static void dc_ptr_roots_bounds(const u8 *img)
     {
         u32 at = dc_member_origin(&text.bank);
         if (at != 0) nat_ser_array_end_add(dc_img_be32(img, at));
+    }
+    {   /* the request array of the running DMA list (pi_list.requests, 12-byte PiRequest records) ends after the list's count of requests, and no record array
+         * runs over a request's destination buffer (the sample cache lines the requests fill lie in the block after the request work area) */
+        u32 at = dc_member_origin(&pi_list.requests), list = dc_member_origin(&pi_list.active);
+        if (at != 0 && list != 0) {
+            u32 first = dc_img_be32(img, at), count = dc_img_be32(img, list) & 0xFFFFu;
+            if (first != 0) {
+                nat_ser_array_end_add(first + count * 12u);
+                for (u32 k = 0; k < count && k < 256u && (first & 0x1FFFFFFFu) + 12u * k + 12u <= RDRAM_MAX; k++) nat_ser_array_end_add(dc_img_be32(img, first + 12u * k + 8u));
+            }
+        }
     }
     if (&dc_ptr_roots[0] && &dc_nptr_roots)
         for (unsigned i = 0; i < dc_nptr_roots; i++)

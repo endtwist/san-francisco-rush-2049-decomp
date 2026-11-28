@@ -4651,14 +4651,14 @@ _Static_assert(sizeof(default_view_target_t) == 12, "default_view_target_t size"
 _Static_assert(offsetof(default_view_target_t, x) == 0, "default_view_target_t.x");
 _Static_assert(offsetof(default_view_target_t, y) == 4, "default_view_target_t.y");
 _Static_assert(offsetof(default_view_target_t, z) == 8, "default_view_target_t.z");
-_Static_assert(sizeof(pi_io_message_t) == 32, "pi_io_message_t size");
+_Static_assert(sizeof(pi_io_message_t) == 40, "pi_io_message_t size");
 _Static_assert(offsetof(pi_io_message_t, type) == 0, "pi_io_message_t.type");
 _Static_assert(offsetof(pi_io_message_t, pri) == 2, "pi_io_message_t.pri");
-_Static_assert(offsetof(pi_io_message_t, mq) == 4, "pi_io_message_t.mq");
-_Static_assert(offsetof(pi_io_message_t, dram_addr) == 8, "pi_io_message_t.dram_addr");
-_Static_assert(offsetof(pi_io_message_t, dev_addr) == 16, "pi_io_message_t.dev_addr");
-_Static_assert(offsetof(pi_io_message_t, size) == 20, "pi_io_message_t.size");
-_Static_assert(offsetof(pi_io_message_t, _pad_0x14) == 24, "pi_io_message_t._pad_0x14");
+_Static_assert(offsetof(pi_io_message_t, ret_queue) == 8, "pi_io_message_t.ret_queue");
+_Static_assert(offsetof(pi_io_message_t, dram_addr) == 16, "pi_io_message_t.dram_addr");
+_Static_assert(offsetof(pi_io_message_t, dev_addr) == 24, "pi_io_message_t.dev_addr");
+_Static_assert(offsetof(pi_io_message_t, size) == 28, "pi_io_message_t.size");
+_Static_assert(offsetof(pi_io_message_t, pi_handle) == 32, "pi_io_message_t.pi_handle");
 _Static_assert(sizeof(HeapPoisonBlock) == 4, "HeapPoisonBlock size");
 _Static_assert(offsetof(HeapPoisonBlock, _pad_0x0) == 0, "HeapPoisonBlock._pad_0x0");
 _Static_assert(sizeof(FontRecord) == 12, "FontRecord size");
@@ -33600,11 +33600,11 @@ const NatMember nat_members[] = {
     { 8, offsetof(default_view_target_t, z), 1, 4, 8, 4, -1, "z", 0 },
     { 0, offsetof(pi_io_message_t, type), 1, 2, 3, 2, -1, "type", 0 },
     { 2, offsetof(pi_io_message_t, pri), 1, 1, 1, 1, -1, "pri", 0 },
-    { 4, offsetof(pi_io_message_t, mq), 1, 4, 5, 4, -1, "mq", 0 },
+    { 4, offsetof(pi_io_message_t, ret_queue), 1, 4, 10, 4, -1, "ret_queue", 0 },
     { 8, offsetof(pi_io_message_t, dram_addr), 1, 4, 10, 4, -1, "dram_addr", 0 },
     { 12, offsetof(pi_io_message_t, dev_addr), 1, 4, 5, 4, -1, "dev_addr", 0 },
     { 16, offsetof(pi_io_message_t, size), 1, 4, 5, 4, -1, "size", 0 },
-    { 20, offsetof(pi_io_message_t, _pad_0x14), 4, 1, 11, 1, -1, "_pad_0x14", 0 },
+    { 20, offsetof(pi_io_message_t, pi_handle), 1, 4, 5, 4, -1, "pi_handle", 0 },
     { 0, offsetof(HeapPoisonBlock, _pad_0x0), 4, 1, 11, 1, -1, "_pad_0x0", 0 },
     { 0, offsetof(FontRecord, _pad_0x0), 1, 4, 5, 4, -1, "_pad_0x0", 0 },
     { 4, offsetof(FontRecord, _pad_0x4), 1, 1, 11, 1, -1, "_pad_0x4", 0 },

@@ -75,6 +75,7 @@ u32 nat_local_slot(u32 size);      /* a free pseudo address in the stack range (
  * written through nat_mem_* (the accessors of pp_rt.h / core.c do it when PP_NATIVE_STATE is set). The image the game would see for consumers
  * that still read one (HLE renderer, mixer, hashing) is nat_export(dst) over a copy of the residue. */
 void nat_attach(u8 *rdram, u8 *scratch);
+void nat_ser_arenas_own_mark(void);   /* the heap arenas' bytes are held (native_ser.c): nat_attach marks the arenas made before it */
 int nat_is_attached(void);
 /* The roots that lie entirely inside [n64, n64 + len) leave the model (the block holds byte data that only address-based readers see: the model's members over it
  * are the recorded session's view of the same bytes and nothing refers to them by name): their words become residue, nothing is imported or exported for them. */

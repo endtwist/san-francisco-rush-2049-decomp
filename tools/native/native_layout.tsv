@@ -4218,11 +4218,11 @@ member	default_view_target_t	y	0x4	4	4	1	4	be	f32			rec H5	13
 member	default_view_target_t	z	0x8	8	4	1	4	be	f32			rec H5	13
 member	pi_io_message_t	type	0x0	0	2	1	2	be	u16			rec H5	13
 member	pi_io_message_t	pri	0x2	2	1	1	1	be	u8			rec H5	13
-member	pi_io_message_t	mq	0x4	4	4	1	4	be	u32			rec H5	13
-member	pi_io_message_t	dram_addr	0x8	8	4	1	4	be	ptr			rec H5	13
-member	pi_io_message_t	dev_addr	0xC	16	4	1	4	be	u32			rec H5	13
-member	pi_io_message_t	size	0x10	20	4	1	4	be	u32			rec H5	13
-member	pi_io_message_t	_pad_0x14	0x14	24	1	4	1	be	bytes			prune	0
+member	pi_io_message_t	ret_queue	0x4	8	4	1	4	be	ptr			rec H5	13
+member	pi_io_message_t	dram_addr	0x8	16	4	1	4	be	ptr			rec H5	13
+member	pi_io_message_t	dev_addr	0xC	24	4	1	4	be	u32			rec H5	13
+member	pi_io_message_t	size	0x10	28	4	1	4	be	u32			rec H5	13
+member	pi_io_message_t	pi_handle	0x14	32	4	1	4	be	u32			heap_types.spec	20
 member	HeapPoisonBlock	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
 member	FontRecord	_pad_0x0	0x0	0	4	1	4	be	u32		mode:u8@2	rec H3	3
 member	FontRecord	_pad_0x4	0x4	4	1	1	1	be	bytes			prune	0
