@@ -786,12 +786,35 @@ static u32 member_word(const void *member, u32 width)
     return nat_root_origin(member, &at) ? extent_bytes(PHYS(at), width) : 0;
 }
 /* The end of the span the named records of an array at base (`stride` bytes a record) can lie in: base + ARRAY_NAMED_SPAN, or the first place past base
- * that a global pointer word of the case names off the array's record grid. Objects do not overlap, and such a pointer names another object there
+ * that another arraycount row's base, a pointer member of the array's records to another record type, or a global pointer word of the case off the
+ * array's record grid names. Objects do not overlap, and such a
+ * pointer names another object there
  * (battle_bomb: the road grid g_grid_base names lies 0x1B670 bytes past the voice entities, whose block the case holds no header of; the road words the
  * call reads are no voice entity records). */
-static u32 named_span_end(u32 base, u32 stride)
+static u32 named_span_end(s32 sid, u32 base, u32 stride)
 {
     u32 end = base + ARRAY_NAMED_SPAN;
+    for (unsigned i = 0; i < nat_narray_counts; i++) {     /* the array another row places past the base (voice_position_set's seed: the voice entities after the nodes) */
+        const NatArrayCount *r = &nat_array_counts[i];
+        if (r->sid == sid) continue;
+        for (u32 e = 0; e < r->elems; e++) {
+            u32 v = member_word((const u8 *)r->base + (size_t)e * r->stride, 4u);
+            if ((v & 0xE0000000u) == 0x80000000u && PHYS(v) > base && PHYS(v) < end) end = PHYS(v);
+        }
+    }
+    {   /* a pointer member of the array's own records to another record type, as the image holds it (voice_position_set's seed: node->camera names the
+         * voice entity placed past the nodes) */
+        const NatStruct *st = &nat_structs[sid];
+        for (u32 k = 0; base + (k + 1u) * stride <= end && base + (k + 1u) * stride <= RDRAM_MAX; k++)
+            for (u32 mi = 0; mi < st->nmem; mi++) {
+                const NatMember *m = &nat_members[st->first + mi];
+                if (m->kind != NAT_PTR || m->width != 4u || m->fn || m->target < 0 || m->target == sid) continue;
+                for (u32 c = 0; c < m->count; c++) {
+                    u32 v = be32(nat_ser_snap + base + k * stride + m->n64_off + c * m->es);
+                    if ((v & 0xE0000000u) == 0x80000000u && PHYS(v) > base && PHYS(v) < end) end = PHYS(v);
+                }
+            }
+    }
     for (unsigned i = 0; i < nat_nroots; i++) {
         const NatRoot *r = &nat_roots[i];
         if (r->sid >= 0 || r->kind != NAT_PTR || r->width != 4u) continue;
@@ -862,7 +885,7 @@ static int array_extent(s32 sid, u32 phys, u32 stride, u32 *base, u32 *count)
                 /* neither the case nor its session holds the count or the block header: the records the recorded call names (the original reads them
                  * there, so they are records of the array), from the base the case holds to the last one named */
                 u32 last;
-                if (dc_extent_named(b, 0x80000000u | named_span_end(PHYS(b), stride), stride, &last) && PHYS(last) >= phys) {
+                if (dc_extent_named(b, 0x80000000u | named_span_end(sid, PHYS(b), stride), stride, &last) && PHYS(last) >= phys) {
                     c = (PHYS(last) - PHYS(b)) / stride + 1;
                     by = " (count: the records the call names)";
                 }
