@@ -10,8 +10,8 @@
  * the ghost block). A handle is a slot of a heap handle table: heap_free takes the slot and finds the block, pak_note_image_free frees the note image. No session
  * calls it.
  */
-#include "native/nat_host.h"
-#include "native/nat_ghost.h"
+#include "native/host.h"
+#include "native/ghost.h"
 
 void heap_free(void *payload, s32 tag);          /* memory/heap_free.c */
 void pp_pak_note_image_free(PakNoteHandle *h);   /* save/pak_note_image_free.c */
@@ -21,9 +21,9 @@ void pp_ghost_entry_images_release(PakEntrySlot *h)
     PakEntry *o = ghost_entry(h);
 
     if (ghost_samples(o) != NULL) {
-        nat_heap_lock_take();
+        heap_mutex_take();
         heap_free(o->samples, 0);                          /* the handle slot of the inflated samples names the block */
-        nat_heap_lock_give();
+        heap_mutex_give();
         o->samples = NULL;
         ghost_header(o)->offset = NULL;                   /* the sample pointer of the ghost block */
         if (o->note != NULL) {

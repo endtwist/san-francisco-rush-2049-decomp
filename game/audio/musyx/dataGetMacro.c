@@ -12,7 +12,7 @@
 #include "musyx_native.h"
 #include "musyx_search.h"
 #include "musyx.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 
 u8 *dataGetMacro(u16 key)
@@ -21,13 +21,13 @@ u8 *dataGetMacro(u16 key)
     s32 first;
     s32 count;
     group = key >> 6;
-    count = NAT_AT(macro_ranges, group).count;
+    count = ARRAY_AT(macro_ranges, group).count;
     macro_search_group = group;
     if (count != 0) {
-        first = NAT_AT(macro_ranges, group).first;
+        first = ARRAY_AT(macro_ranges, group).first;
         macro_search_key.key = key;
         macro_search_first = first;
-        data_lookup.macro_result = (MacroEntry *)sndBSearch(&macro_search_key.key, &NAT_AT(macro_table, first), count, sizeof macro_table[0], snd_entry_id_compare);
+        data_lookup.macro_result = (MacroEntry *)sndBSearch(&macro_search_key.key, &ARRAY_AT(macro_table, first), count, sizeof macro_table[0], snd_entry_id_compare);
         if (data_lookup.macro_result != NULL) {
             return data_lookup.macro_result->payload;
         }

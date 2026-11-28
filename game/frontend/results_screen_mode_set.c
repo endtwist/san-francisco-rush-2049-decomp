@@ -9,9 +9,9 @@
  * ROM: 0x800F1210 (1816 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/lang_table.h"
-#include "native/nat_locks.h"
+#include "native/mutexes.h"
 #include "frontend/text_native.h"
 void RemoveBlit(Blit *blit);
 void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: the frame deadline */
@@ -43,12 +43,12 @@ static void player_boxes_make(void)
     s32 i;
 
     for (i = 0; i < num_humans; i++) {
-        UiBox **handle = &results_boxes[nat_idx(i, 4)].handle;
+        UiBox **handle = &results_boxes[array_idx(i, 4)].handle;
         const ResultsBox *rect;
 
         if (*handle != NULL)
             continue;
-        rect = &results_player_boxes[nat_idx((nplayers - 1) * 4 + i, RESULTS_BOX_ROWS)];
+        rect = &results_player_boxes[array_idx((nplayers - 1) * 4 + i, RESULTS_BOX_ROWS)];
         *handle = box_create(rect->x, rect->y, rect->w + rect->x, rect->h + rect->y, 0xB0u);
     }
     bv_deadline_set(600.0f);
@@ -81,7 +81,7 @@ void pp_results_screen_mode_set(s32 mode)
     case 1:
     case 3:
         for (i = 0; i < num_humans; i++)
-            box_clear(&results_boxes[nat_idx(i, 4)].handle);
+            box_clear(&results_boxes[array_idx(i, 4)].handle);
         break;
     case 2:
         box_clear(&results_sound_box.sound_handles);
@@ -114,20 +114,20 @@ void pp_results_screen_mode_set(s32 mode)
         break;
     case 4:
         if (results_menu_boxes[0].handle == NULL) {
-            nat_font_set_locked(0xD);
+            font_set_guarded(0xD);
             results_menu_boxes[0].handle = title_box_make(results_title_text);
         }
         if (results_menu_boxes[1].handle == NULL) {
             s32 line;
 
-            nat_font_set_locked(0xA);
+            font_set_guarded(0xA);
             line = pp_text_line_height();
             results_menu_boxes[1].handle = box_create(0x5B, 0x33, 0xE5, line * 3 + 0x3B, 0xB0u);
         }
         if (results_menu_boxes[2].handle == NULL) {
             s32 line;
 
-            nat_font_set_locked(0xA);
+            font_set_guarded(0xA);
             line = pp_text_line_height();
             results_menu_boxes[2].handle = box_create(0x5B, 0x6A, 0xE5, line * 5 + 0x72, 0xB0u);
         }
@@ -144,8 +144,8 @@ void pp_results_screen_mode_set(s32 mode)
         if (results_title_boxes[0].handle == NULL) {
             const u8 *obj;
 
-            nat_font_set_locked(0xD);
-            obj = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
+            font_set_guarded(0xD);
+            obj = lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
             results_title_boxes[0].handle = title_box_make(obj);
         }
         if (results_title_boxes[1].handle == NULL)

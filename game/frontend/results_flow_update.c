@@ -10,13 +10,13 @@
  *
  * ROM: 0x800F5F90 (1348 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_stage.h"
-#include "native/nat_locks.h"
+#include "native/array_bounds.h"
+#include "native/n64_stage.h"
+#include "native/mutexes.h"
 #include "native/profile_types.h"
-#include "native/nat_profile_view.h"
+#include "native/profile_view.h"
 #include "modes/modes.h"
 void pp_results_stats_commit_by_mode(void);
 void pp_results_screen_mode_set(s32 mode);
@@ -52,11 +52,11 @@ void pp_results_flow_update(void)
     s32 add;
 
     ghost.compressed = 0;
-    nat_snd_lock_take();
+    snd_mutex_take();
     slot = snd_cmd_alloc();
     slot->kind = 1;
-    nat_snd_lock_release();
-    nat_snd_cmd_send(slot);
+    snd_mutex_release();
+    snd_cmd_send(slot);
     if (options.song < 13) {
         f32 blend;
 
@@ -76,7 +76,7 @@ void pp_results_flow_update(void)
     results.started = 1;
     circuit_code.circuit_code_ready = 0;
     if (game_mode == 3) {
-        CarData *car = &NAT_AT(game_car, current_player);
+        CarData *car = &ARRAY_AT(game_car, current_player);
 
         if (car->place_locked != 0) {
             u8 places[6];
@@ -84,27 +84,27 @@ void pp_results_flow_update(void)
             f32 time = car->fintime;
 
             for (i = 0; i < 6; i++)
-                NAT_AT(places, i) = (u8)NAT_AT(game_car, i).place;
+                ARRAY_AT(places, i) = (u8)ARRAY_AT(game_car, i).place;
             keep = circuit.race_index;
             pp_circuit_code_pack(places, time);
             circuit.race_index = keep;
-            if (NAT_AT(players, current_player).profile->slot->note == NULL) {
+            if (ARRAY_AT(players, current_player).profile->slot->note == NULL) {
                 if (circuit.race_index < circuit_race_count - 1) {
                     circuit_code.circuit_code_ready = 1;
-                    const ProfileOwner *owner = nat_profile_owner_of(NAT_AT(players, current_player).profile);
+                    const ProfileOwner *owner = profile_owner_build(ARRAY_AT(players, current_player).profile);
 
                     pp_circuit_code_build((u8 *)entry_name, owner);
-                    nat_profile_owner_release(owner);
+                    profile_owner_release(owner);
                 }
             }
         }
     }
     unl_recompute();
     for (i = 0; i < num_humans; i++) {
-        new_flag[NAT_IDX(i, 5)].flag = (s8)unlocks_differ(i);
-        if (NAT_AT(new_flag, i).flag != 0)
+        new_flag[ARRAY_IDX(i, 5)].flag = (s8)unlocks_differ(i);
+        if (ARRAY_AT(new_flag, i).flag != 0)
             changed = 1;
-        new_aux[NAT_IDX(i, 4)].flag = 0;
+        new_aux[ARRAY_IDX(i, 4)].flag = 0;
     }
     add = hhigh != 0 ? 6 : 0;
     results_records.records_group = (s16)(add + track_index);

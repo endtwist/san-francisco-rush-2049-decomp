@@ -10,8 +10,8 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_track_b6.h"
+#include "native/array_bounds.h"
+#include "native/track_b6.h"
 
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
 s16 path_point_next(s16 point, s16 path);
@@ -26,11 +26,11 @@ void cam_path_follow(s16 update, const CarData *object, const f32 *position, con
     if (!update) {
         s16 start = (s16)pp_f2i_s32(position[0]);
 
-        NAT_AT(path_follow_point, slot) = start;
-        NAT_AT(path_follow_start_point, slot) = start;
-        NAT_AT(path_follow_route, slot) = (s16)((u32)object->route >> 16);          /* the route: the high half of the car's route word */
-        NAT_AT(path_follow_start_clock, slot) = race_clock;
-        NAT_AT(path_follow_covered, slot) = 0.0f;
+        ARRAY_AT(path_follow_point, slot) = start;
+        ARRAY_AT(path_follow_start_point, slot) = start;
+        ARRAY_AT(path_follow_route, slot) = (s16)((u32)object->route >> 16);          /* the route: the high half of the car's route word */
+        ARRAY_AT(path_follow_start_clock, slot) = race_clock;
+        ARRAY_AT(path_follow_covered, slot) = 0.0f;
     } else {
         s16 track;
         s16 previous;
@@ -42,11 +42,11 @@ void cam_path_follow(s16 update, const CarData *object, const f32 *position, con
         const NlRoutePt8 *from;
         const NlRoutePt8 *to;
 
-        if (NAT_AT(path_follow_start_clock, slot) > race_clock)
-            NAT_AT(path_follow_start_clock, slot) = 0.0f;
-        track = NAT_AT(path_follow_route, slot);
-        amount = (race_clock - NAT_AT(path_follow_start_clock, slot)) * (100.0f + (f32)((s16)((u32)object->mph_branch >> 16) >> 2) * 1.4666667f) - NAT_AT(path_follow_covered, slot);
-        for (previous = NAT_AT(path_follow_point, slot); ; ) {
+        if (ARRAY_AT(path_follow_start_clock, slot) > race_clock)
+            ARRAY_AT(path_follow_start_clock, slot) = 0.0f;
+        track = ARRAY_AT(path_follow_route, slot);
+        amount = (race_clock - ARRAY_AT(path_follow_start_clock, slot)) * (100.0f + (f32)((s16)((u32)object->mph_branch >> 16) >> 2) * 1.4666667f) - ARRAY_AT(path_follow_covered, slot);
+        for (previous = ARRAY_AT(path_follow_point, slot); ; ) {
             next = (s16)path_point_next(previous, track);
             from = route_list_point(track, previous);
             to = route_list_point(track, next);
@@ -55,9 +55,9 @@ void cam_path_follow(s16 update, const CarData *object, const f32 *position, con
             step[2] = (f32)(to->z - from->z);
             length = sqrtf((step[0] * step[0] + step[1] * step[1]) + step[2] * step[2]);
             if (length <= amount) {
-                NAT_AT(path_follow_covered, slot) = NAT_AT(path_follow_covered, slot) + length;
+                ARRAY_AT(path_follow_covered, slot) = ARRAY_AT(path_follow_covered, slot) + length;
                 previous = (s16)next;
-                NAT_AT(path_follow_point, slot) = (s16)next;
+                ARRAY_AT(path_follow_point, slot) = (s16)next;
                 amount = amount - length;
             } else {
                 target[0] = (amount / length) * step[0] + (f32)(s32)from->x;
@@ -70,7 +70,7 @@ void cam_path_follow(s16 update, const CarData *object, const f32 *position, con
         target[0] = target[0] - position[0];
         target[1] = target[1] - position[1];
         target[2] = target[2] - position[2];
-        NAT_AT(rear_view_blend, slot).blend = 0.0f;
+        ARRAY_AT(rear_view_blend, slot).blend = 0.0f;
         cam_view_follow(object, position, matrix, target);
     }
 }

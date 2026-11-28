@@ -14,7 +14,7 @@
  *
  */
 #include "render/car_native.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
 s32 pp_visual_show_set(s32 flag, const s16 *object);
 void (mat3_copy)(const f32 *src, f32 *dst);
@@ -46,12 +46,12 @@ void car_anim_slot_update(CarSlot *record, s16 mode)
         return;
     }
     car = (s32)(record->index);
-    player = &NAT_AT(game_car, car);
+    player = &ARRAY_AT(game_car, car);
     side = (record->flags & 1) ? 1 : 0;
     side_slot = &car_slot_table(car)[16 + side];
     if (side_slot->flags & 16) {
         scene_node_show(record->handle, 0, 15);
-        pose = NAT_AT(models, record->handle).obj;      /* the node's transform: an Xform of the pool */
+        pose = ARRAY_AT(models, record->handle).obj;      /* the node's transform: an Xform of the pool */
         (mat3_copy)(identity, pose->m);
         if (side)
             scale = player->pl_input->sx * 8.0f;
@@ -68,8 +68,8 @@ void car_anim_slot_update(CarSlot *record, s16 mode)
     if (pp_visual_show_set(enabled, &record->handle)) {
         visual_part_show_set(&record->handle, player->render_state >= 2, (s32)player->view_slot);
         if (view)
-            NAT_AT(models, record->handle).flags ^= 2147483648u;
+            ARRAY_AT(models, record->handle).flags ^= 2147483648u;
         else
-            NAT_AT(models, record->handle).flags &= 2147483647u;
+            ARRAY_AT(models, record->handle).flags &= 2147483647u;
     }
 }

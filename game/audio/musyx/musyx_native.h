@@ -11,7 +11,7 @@
 #ifndef MUSYX_NATIVE_H
 #define MUSYX_NATIVE_H
 #include <assert.h>
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 #define MX_CHECK(i, a) assert((s32)(i) >= 0 && (s32)(i) < MX_COUNT(a))
@@ -23,7 +23,7 @@ static inline AudioState *mx_voice(s32 index)
 {
     AudioState *base = hw.voice_slots;
     assert(base != NULL);
-    return &NAT_AT_RUN(base, sizeof(((AudioVoiceBlock *)0)->voice) / sizeof(AudioState), index);   /* past the block: what the original's address names */
+    return &ARRAY_AT_RUN(base, sizeof(((AudioVoiceBlock *)0)->voice) / sizeof(AudioState), index);   /* past the block: what the original's address names */
 }
 
 /* index of the sequence context a public id names, with the "pending" bit 31 of the id kept; 0xFFFFFFFF when there is none */
@@ -41,10 +41,10 @@ static inline u32 mx_seq_private_id(u32 identifier)
 #endif
 
 /* MusyX resource data (sound groups, sample banks, song data, id lists) is a byte run loaded from the cartridge, big-endian on disk: the code
- * reads it through a `const u8 *` (a byte resource of the slot, nat_res_typed.h) with the helpers below. */
+ * reads it through a `const u8 *` (a byte resource of the slot, res_typed.h) with the helpers below. */
 #ifndef MUSYX_NATIVE_RES_H
 #define MUSYX_NATIVE_RES_H
-#include "native/nat.h"
+#include "native/layout.h"
 
 static inline u16 mxr_be16(const u8 *p) { return (u16)(p[0] << 8 | p[1]); }
 static inline u32 mxr_be32(const u8 *p) { return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3]; }

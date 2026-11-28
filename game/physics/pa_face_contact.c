@@ -17,8 +17,8 @@
  *
  * ROM: 0x800C5644
  */
-#include "native/nat_bounds.h"
-#include "native/nat_idx.h"
+#include "native/array_bounds.h"
+#include "native/array_idx.h"
 #include "physics/contact_native.h"
 
 _Static_assert(offsetof(Car, BODYRWR_3_z) - offsetof(Car, BODYRWR_0_x) == 11 * sizeof(f32), "Car.BODYRWR is not 12 consecutive floats");
@@ -47,12 +47,12 @@ static f32 vertex_y(const CollVert *v) { return (f32)((v->pos[1] * 32) + ((v->fr
 static f32 vertex_z(const CollVert *v) { return (f32)((v->pos[2] * 32) + (v->frac & 0x1F)) * 0.03125f; }
 
 /* corner k of the box edge table: the byte at fc_edges[k] */
-static s32 edge_corner(s32 k) { return NAT_AT(fc_edges, k).corner; }
+static s32 edge_corner(s32 k) { return ARRAY_AT(fc_edges, k).corner; }
 
 /* trigger gate of types 3/4/7: the race record's pl_excluded and clear bytes and the car's respawn */
 static s32 trigger_armed(const Car *car, s32 slot)
 {
-    const CarData *record = &NAT_AT(game_car, slot);
+    const CarData *record = &ARRAY_AT(game_car, slot);
 
     return record->pl_excluded == 0 && record->clear == 0 && car->respawn == -1;
 }
@@ -92,7 +92,7 @@ void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
     origin[2] = vertex_z(first);
     pp_trk_poly_mat(face->body, mtx);
     for (i = 0; i < 4; i++) {
-        const f32 *corner = &body_world[3 * fc_corner[nat_idx(i, 8)]];
+        const f32 *corner = &body_world[3 * fc_corner[array_idx(i, 8)]];
 
         d[0] = corner[0] - origin[0];
         d[1] = corner[1] - origin[1];
@@ -124,8 +124,8 @@ void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
     for (e = 0; e < BOX_EDGES; e++) {
         s32 ka = edge_corner(e);
         s32 kb = edge_corner(8 + e);
-        const f32 *p0 = pts[nat_idx(ka, BOX_CORNERS)];
-        const f32 *p1 = pts[nat_idx(kb, BOX_CORNERS)];
+        const f32 *p0 = pts[array_idx(ka, BOX_CORNERS)];
+        const f32 *p1 = pts[array_idx(kb, BOX_CORNERS)];
         f32 y0 = p0[1];
         f32 y1 = p1[1];
         f32 x0;
@@ -257,7 +257,7 @@ void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
                 return;
             car->index = 1;
             car_respawn_start((s16)slot, 1);
-            if (NAT_AT(slots, car->slot).kind != SLOT_KIND_LOCAL)
+            if (ARRAY_AT(slots, car->slot).kind != SLOT_KIND_LOCAL)
                 return;
             if (sfx_enable.enabled == 0)
                 return;
@@ -272,7 +272,7 @@ void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
         depth = -y0 / y1;
         k = depth < 1.0f ? ka : kb;
         {
-            const s32 corner = fc_corner[nat_idx(k, 8)];
+            const s32 corner = fc_corner[array_idx(k, 8)];
 
             origin[0] = body_world[3 * corner + 0] - body_last[3 * corner + 0];
             origin[1] = body_world[3 * corner + 1] - body_last[3 * corner + 1];

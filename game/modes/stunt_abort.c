@@ -8,21 +8,21 @@
  *
  * ROM: 0x800C3578 (148 bytes)  stunt_abort
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
- * Native: the private copy of stunt_award is nat_stunt_award (native/nat_stunt.h); stunt_scores[idx] / stunt_tricks[idx] are the score and
- * detector records. The memset clears the whole native detector record. A player outside the four records is a fault (NAT_AT).
+ * Native: the private copy of stunt_award is stunt_award_apply (native/stunt.h); stunt_scores[idx] / stunt_tricks[idx] are the score and
+ * detector records. The memset clears the whole native detector record. A player outside the four records is a fault (ARRAY_AT).
  */
-#include "native/nat_stunt.h"
+#include "native/stunt.h"
 
 void pp_stunt_abort(s32 idx);
 
 void pp_stunt_abort(s32 idx)
 {
-    StuntScore *score = &NAT_AT(stunt_scores, idx);
-    StuntTrick *tricks = &NAT_AT(stunt_tricks, idx);
+    StuntScore *score = &ARRAY_AT(stunt_scores, idx);
+    StuntTrick *tricks = &ARRAY_AT(stunt_tricks, idx);
 
     score->no_bonus = 1;
     if (score->count != 0) {
-        nat_stunt_award(idx, 11);
+        stunt_award_apply(idx, 11);
     }
     memset(tricks, 0, sizeof *tricks);   /* the whole record, including its one unused word */
     tricks->flags = tricks->flags | 352321536;

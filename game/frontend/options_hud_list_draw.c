@@ -7,11 +7,11 @@
  * ROM: 0x8010A8D0 (1500 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "frontend/options_rows.h"
 #include "native/lang_table.h"
-#include "native/nat_stage.h"
-#include "native/nat_locks.h"
+#include "native/n64_stage.h"
+#include "native/mutexes.h"
 #include "frontend/text_native.h"
 void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char *value);
 void pp_view_records_reset_all(void);
@@ -44,11 +44,11 @@ void pp_options_hud_list_draw(void)
     row_pos(options_nodes[31].pos, xy);
     x = xy[0];
     y = xy[1];
-    nat_font_set_locked(13);
+    font_set_guarded(13);
     pp_text_color_set(1);
     label = lang_table_string(lang_text.strs, 50 * 4u);
     pp_text_draw((s16)((u32)x - ((u32)pp_text_width(label, (s16)-1) >> 1)), (s16)y, label);
-    nat_font_set_locked(11);
+    font_set_guarded(11);
     for (index = 0; index < 14; index++) {
         const OptionsNode *row = &options_nodes[index];
 

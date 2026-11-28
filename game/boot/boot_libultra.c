@@ -33,7 +33,7 @@
 #include <string.h>
 #include "native/types.h"
 #include "boot_libultra.h"
-#include "native/nat_kernel_view.h"
+#include "native/kernel_view.h"
 
 #define CONT_POWER_ON_COUNTS 0x0165A0BCull      /* 500 ms of 46.875 MHz counts */
 #define PIF_CONTROL_OFFSET 0x3C                 /* the control word of the PIF block */
@@ -42,7 +42,7 @@
 /* ---- state ---------------------------------------------------------------------- */
 static uint8_t s_pif[64];                       /* __osContPifRam */
 static OSTimer s_timers = { &s_timers, &s_timers };     /* __osTimerList: the sentinel of the circular list */
-/* for a serializer (native/nat_kernel_view.h): the PIF block and the timer list sentinel */
+/* for a serializer (native/kernel_view.h): the PIF block and the timer list sentinel */
 const uint8_t *bl_pif_block(void) { return s_pif; }
 const struct OSTimer *bl_timer_sentinel(void) { return &s_timers; }
 /* the entry's .bss clear on a reset (boot_spine.c bsp_entry): __osContPifRam (original's 0x80037AA0) and the timer list sentinel __osBaseTimer (0x80037C30) to zero;

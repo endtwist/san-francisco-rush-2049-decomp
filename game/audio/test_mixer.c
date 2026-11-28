@@ -40,7 +40,7 @@
  *
  * ROM: none (C helper)
  */
-#include "../tools/native/harness/nat_ser.h"
+#include "../tools/native/harness/n64_ser.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -61,8 +61,8 @@ int gzclose(gzFile f);
 extern double gc_mixer_center_bias;
 
 /* audio_out.c names the platform sink and the address map for gc_audio_attach, which this test never calls */
-void nat_audio_set_sink(void* fn, void* ud) { (void)fn; (void)ud; }
-void* nat_map_host(u32 n64) { (void)n64; return NULL; }
+void audio_set_sink(void* fn, void* ud) { (void)fn; (void)ud; }
+void* n64_map_host(u32 n64) { (void)n64; return NULL; }
 
 static int g_fail, g_pass;
 #define CHECK(cond, ...) do { if (cond) { g_pass++; } else { g_fail++; \

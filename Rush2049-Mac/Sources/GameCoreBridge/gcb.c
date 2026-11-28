@@ -4,8 +4,8 @@
 #include "gcb.h"
 #include "pp_rt.h"
 #include "core.h"
-#include "native/nat.h"
-#include "native/nat_bridge.h"  /* the race and car state as plain values */
+#include "native/layout.h"
+#include "native/app.h"  /* the race and car state as plain values */
 #include "render/rdl.h"
 #include "render/rdl_live.h"   /* rdl_live_track_objmap */
 #include "audio/audio_thread.h"
@@ -49,8 +49,8 @@ void gcb_set_pad(int port, uint16_t buttons, int8_t sx, int8_t sy)
 }
 
 /* ---- frame ------------------------------------------------------------------ */
-int gcb_num_cars(void) { return nat_bridge_num_cars(); }
-int gcb_player_car(void) { return nat_bridge_player_car(); }
+int gcb_num_cars(void) { return app_num_cars(); }
+int gcb_player_car(void) { return app_player_car(); }
 
 /* HOST fault guard (dev safety net, not game logic: it must never fire on states the original reaches). A function that dereferences a bad
  * address calls pp_fault(); in the validation build that is a test failure, in the app it would abort the process. The guard sits at the car
@@ -75,13 +75,13 @@ static void car_update_guard(s32 slot, void (*update)(s32 slot))
 {
     int i = (int)slot;
     if (i < 0 || i >= 8) { update(slot); return; }
-    if (!g_ai_enabled && nat_bridge_car_kind(i) != 2) { g_ai_skipped++; return; }
-    static u8 save[NAT_BRIDGE_CAR_STATE_MAX];
-    nat_bridge_car_state_save(i, save);
+    if (!g_ai_enabled && app_car_kind(i) != 2) { g_ai_skipped++; return; }
+    static u8 save[APP_CAR_STATE_MAX];
+    app_car_state_save(i, save);
     jmp_buf jb, *prev = pp_fault_jmp;
     if (setjmp(jb)) {
         pp_fault_jmp = prev;
-        nat_bridge_car_state_restore(i, save);
+        app_car_state_restore(i, save);
         g_faults++;
         snprintf(g_last_fault, sizeof g_last_fault, "car %d: %s", i, pp_fault_msg);
         if (g_faults <= 20) fprintf(stderr, "GCB FAULT #%ld (car update skipped, state restored): %s\n", g_faults, g_last_fault);
@@ -96,16 +96,16 @@ static void car_update_guard(s32 slot, void (*update)(s32 slot))
 
 /* ---- audio ---------------------------------------------
  * game/audio: high-level MusyX mixer + SPSC ring. The producer side is the scheduler's RSP start of an audio task (osSpTaskStartGo of type 2,
- * game/native/nat_hw.c), which hands the task's command list to the mixer sink gc_audio_attach installs (the ring AudioOutput.swift reads). */
+ * game/native/hw.c), which hands the task's command list to the mixer sink gc_audio_attach installs (the ring AudioOutput.swift reads). */
 void gcb_audio_init(double rate, int interp) { gc_audio_init(rate, interp); gc_audio_attach(); }
 int  gcb_audio_render(float *out, int frames) { return gc_audio_render(out, frames); }
 void gcb_audio_set_gain(float g) { gc_audio_set_gain(g); }
 int  gcb_audio_buffered(void) { return gc_audio_buffered(); }
 unsigned gcb_audio_underruns(void) { return gc_audio_underruns(); }
 unsigned gcb_audio_dropped(void) { return gc_audio_dropped(); }
-unsigned nat_audio_task_total(void);   /* native/nat_platform.h: the tasks the engine handed to the platform layer */
-/* the audio tasks the mixer got (nat_audio_task_submit) */
-long gcb_audio_tasks(void) { return (long)nat_audio_task_total(); }
+unsigned audio_task_total(void);   /* native/platform.h: the tasks the engine handed to the platform layer */
+/* the audio tasks the mixer got (audio_task_hand_off) */
+long gcb_audio_tasks(void) { return (long)audio_task_total(); }
 static int g_res_mapped;           /* cartridge ranges served from <resources>/data */
 
 /* ---- the single resources folder --------
@@ -184,7 +184,7 @@ static void bh_sp(void *u, const struct OSScTask *sc_task, u32 type)
 {
     (void)u;
     if (type != 1) return;
-    uint32_t task = nat_bridge_rsp_task_word(sc_task);   /* the OSTask of the frame's record as the RSP addresses it: the renderer reads the task there */
+    uint32_t task = gfx_rsp_task_word(sc_task);   /* the OSTask of the frame's record as the RSP addresses it: the renderer reads the task there */
     pthread_mutex_lock(&g_bm);
     hle_boot_record(task);   /* on this thread: the state is the boot thread's */
     g_boot_task = task; g_boot_gfx++;
@@ -234,11 +234,11 @@ void gcb_unlock_all_counts(long *applied, long *recomputes)
 }
 static void exit_game_image_loaded(void)
 {
-    if (boot_res_overlay == 1) nat_bridge_menu_row_enable(9);
+    if (boot_res_overlay == 1) app_menu_row_enable(9);
 }
 static void exit_game_called(void)
 {
-    if (nat_bridge_game_state() == 0x10u && nat_bridge_menu_selected() == 9) g_exit_game_req = 1;
+    if (app_game_state() == 0x10u && app_menu_selected() == 9) g_exit_game_req = 1;
 }
 void gcb_set_exit_game_option(int on) { g_exit_game_opt = on != 0; }
 int  gcb_exit_game_requested(void) { return g_exit_game_req; }
@@ -334,9 +334,9 @@ void gcb_boot_info(GcbBootInfo *o)
     o->running = g_boot && g_boot_alive;
     o->field = g_boot_field_now;
     o->granted = g_boot_granted;
-    o->frames = nat_bridge_game_frames();   /* game_loop passes */
-    o->state = nat_bridge_game_state();
-    o->gfx_tasks = g_boot_gfx; o->audio_tasks = (long)nat_audio_task_total();
+    o->frames = app_game_frames();   /* game_loop passes */
+    o->state = app_game_state();
+    o->gfx_tasks = g_boot_gfx; o->audio_tasks = (long)audio_task_total();
     /* stubs / stub_addr stay 0: the library has no unported callee (no call registry, no stub fallback) */
 }
 
@@ -347,7 +347,7 @@ void gcb_boot_info(GcbBootInfo *o)
  *   START 300 / 360 -> main menu;
  *   [a locked venue (TRACK 5/6, BATTLE 5-8, STUNT 2-4, OBSTACLE) or car (6-12) on a fresh profile: the CHEATS-menu code (code record 21)
  *    on the main menu, D-down x5, A -> CHEATS; item 14 ALL CARS / 15 ALL TRACKS: D-down to it, its code, D-right = ON; B -> main menu,
- *    D-up x5 -> PLAYERS. The code steps are the CHEATS screen's own code records (nat_bridge_cheat_code)];
+ *    D-up x5 -> PLAYERS. The code steps are the CHEATS screen's own code records (app_cheat_code)];
  *   [battle: D-right = 2 players] A -> players screen, A (battle: A on pad 2 too) -> SELECT MODE D-down x {race 0, battle 3, stunt 4,
  *   obstacle 5} A -> SELECT TRACK D-right x (venue - the mode's first venue) A -> car select D-right x the car's position in the screen's
  *   own car order (fresh profile 2 3 0 1 4 5; with ALL CARS 2 3 0 1 7 4 5 6 8 9 10 11 12) A (battle: pad 2 first).
@@ -380,7 +380,7 @@ static void sa_code(u32 *f, int k)
 {
     int n;
     u32 held[20], pressed[20];
-    if (!nat_bridge_cheat_code(k, &n, held, pressed)) return;
+    if (!app_cheat_code(k, &n, held, pressed)) return;
     for (int i = 0; i < n && i < 20; i++) {
         u16 h = sa_raw(held[i]), p = sa_raw(pressed[i]);
         if (h) sa_add(f, h, 8, 8, 0);
@@ -545,7 +545,7 @@ static HleSnap *hle_record(RdlMemory *mem, uint32_t task)
         nrec++;
         if (dbg && (nrec < 4 || nrec % 25 == 0))
             fprintf(stderr, "[hle] state %x rec %ld task %08x dl %08x ds %u rc %d cmds %u draws %u verts %u tris %u unk %u err %u '%s' fb %ux%u\n",
-                    nat_bridge_game_state(), nrec, task, dl, ds, rc, fr.stats.cmds, fr.ndraws, fr.nverts, fr.stats.tris_in, fr.stats.unknown_ops,
+                    app_game_state(), nrec, task, dl, ds, rc, fr.stats.cmds, fr.ndraws, fr.nverts, fr.stats.tris_in, fr.stats.unknown_ops,
                     fr.stats.errors, fr.stats.first_error, fr.fb_w, fr.fb_h);
     }
     rdl_frame_free(&fr);
@@ -729,8 +729,8 @@ int gcb_hle_frame(uint64_t *hash, uint32_t *task_out, int *source, size_t *packe
 /* ---- state ------------------------------------------------------------------ */
 void gcb_car(int i, GcbCar *o)
 {
-    NatBridgeCar c;
-    nat_bridge_car(i, &c);
+    AppCar c;
+    app_car(i, &c);
     memset(o, 0, sizeof *o);
     memcpy(o->pos, c.pos, sizeof o->pos);
     memcpy(o->vel, c.vel, sizeof o->vel);
@@ -748,39 +748,39 @@ void gcb_car(int i, GcbCar *o)
     o->raceDist = c.race_dist;
 }
 
-void gcb_place_car(int i, const float pos[3], const float M[9]) { nat_bridge_place_car(i, pos, M); }
-int gcb_road_header(uint16_t counts[6]) { return nat_bridge_road_header(counts); }
-int gcb_road_swap(const uint8_t *road, size_t len) { return nat_bridge_road_swap(road, len); }
-void gcb_road_clear_caches(void) { nat_bridge_road_clear_caches(); }
+void gcb_place_car(int i, const float pos[3], const float M[9]) { app_place_car(i, pos, M); }
+int gcb_road_header(uint16_t counts[6]) { return app_road_header(counts); }
+int gcb_road_swap(const uint8_t *road, size_t len) { return app_road_swap(road, len); }
+void gcb_road_clear_caches(void) { app_road_clear_caches(); }
 void gcb_car_wreck(int i, GcbWreck *o)
 {
-    NatBridgeWreck w;
-    nat_bridge_wreck(i, &w);
+    AppWreck w;
+    app_wreck(i, &w);
     o->crash = w.crash; o->wreck = w.wreck; o->respawnEvent = w.respawn_event; o->respawn = w.respawn; o->selected = w.selected; o->clock = w.clock;
 }
 
-float gcb_race_time(void) { return nat_bridge_race_time(); }
-int   gcb_laps_to_win(void) { return nat_bridge_laps_to_win(); }
-void  gcb_set_laps_to_win(int n) { nat_bridge_set_laps_to_win(n); }
-int   gcb_num_checkpoints(void) { return nat_bridge_num_checkpoints(); }
-void  gcb_checkpoint(int i, float p[3]) { nat_bridge_checkpoint(i, p); }
+float gcb_race_time(void) { return app_race_time(); }
+int   gcb_laps_to_win(void) { return app_laps_to_win(); }
+void  gcb_set_laps_to_win(int n) { app_set_laps_to_win(n); }
+int   gcb_num_checkpoints(void) { return app_num_checkpoints(); }
+void  gcb_checkpoint(int i, float p[3]) { app_checkpoint(i, p); }
 
-int gcb_car_body(int slot) { return nat_bridge_car_body(slot); }
-int gcb_track_id(void) { return nat_bridge_track_id(); }
-uint32_t gcb_game_state(void) { return nat_bridge_game_state(); }
-uint32_t gcb_race_panel(void) { return nat_bridge_race_panel(); }
+int gcb_car_body(int slot) { return app_car_body(slot); }
+int gcb_track_id(void) { return app_track_id(); }
+uint32_t gcb_game_state(void) { return app_game_state(); }
+uint32_t gcb_race_panel(void) { return app_race_panel(); }
 
 /* the x / z of road point i (ft) as the autopilot reads them */
 static int road_xz(int i, float *x, float *z)
 {
     int px, pz;
-    if (!nat_bridge_road_point(i, &px, &pz)) return 0;
+    if (!app_road_point(i, &px, &pz)) return 0;
     *x = (float)px; *z = (float)pz;
     return 1;
 }
 int8_t gcb_autopilot_stick(int ahead)
 {
-    int n = nat_bridge_road_points();
+    int n = app_road_points();
     if (n < 2) return 0;
     GcbCar c; gcb_car(gcb_player_car(), &c);
     int best = 0; float bd = 1e30f;

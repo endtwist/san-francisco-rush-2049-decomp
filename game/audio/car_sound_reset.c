@@ -7,13 +7,13 @@
  * ROM: 0x800D5828 (100 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void car_sounds_stop(Car *car);
 
 void car_sound_reset(s16 arg0)
 {
-    Car *car = &NAT_AT(cars, arg0);
+    Car *car = &ARRAY_AT(cars, arg0);
 
     car->selected = 0;
     car_sounds_stop(car);

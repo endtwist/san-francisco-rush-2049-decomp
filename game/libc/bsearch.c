@@ -4,7 +4,7 @@
  * Searches `n` elements of `size` bytes starting at `base` for `key`, calling the
  * comparison function `compare(key, element)` and returning the matching element or NULL.
  * Returns NULL at once when n or size is 0. After the halving loop it makes one last comparison
- * against the single remaining candidate (the steps of nat_table_search in native/nat_search.h).
+ * against the single remaining candidate (the steps of table_search in native/search.h).
  *
  * compare_names_15 is the 15-character name comparison that the texture and palette name search of
  * the resource banks passes; the venue header search and the model name search pass the comparators
@@ -14,9 +14,9 @@
  */
 #include <stddef.h>
 #include "native/types.h"
-#include "native/nat_search.h"
+#include "native/search.h"
 
-const void *nat_bsearch(const void *key, const void *base, u32 n, u32 size, NatTableCompare compare);
+const void *lib_bsearch(const void *key, const void *base, u32 n, u32 size, LibTableCompare compare);
 s32 compare_names_15(const void *key, const void *element);
 
 extern s32 validate_and_call(const char *a, const char *b);   /* audio/validate_and_call.c */
@@ -27,13 +27,13 @@ s32 compare_names_15(const void *key, const void *element)
     return validate_and_call((const char *)key, (const char *)element);
 }
 
-const void *nat_bsearch(const void *key, const void *base, u32 n, u32 size, NatTableCompare compare)
+const void *lib_bsearch(const void *key, const void *base, u32 n, u32 size, LibTableCompare compare)
 {
     s32 index;
 
     if (n == 0 || size == 0)
         return NULL;
-    index = nat_table_search(base, n, size, key, compare);
+    index = table_search(base, n, size, key, compare);
     if (index < 0)
         return NULL;
     return (const u8 *)base + (size_t)index * size;

@@ -9,8 +9,8 @@
  * ROM: 0x800EF62C (712 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_idx.h"
+#include "native/array_bounds.h"
+#include "native/array_idx.h"
 #include "hud/blit_native.h"
 void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);
 
@@ -36,7 +36,7 @@ s32 pp_AnimateTach(Blit *blt)
         }
         return 1;
     }
-    hide = hud_tach.tach_on == 0 || NAT_AT(cars, slot).autotrans != 0 || NAT_AT(game_car, NAT_AT(cars, slot).slot).place_locked == 1;
+    hide = hud_tach.tach_on == 0 || ARRAY_AT(cars, slot).autotrans != 0 || ARRAY_AT(game_car, ARRAY_AT(cars, slot).slot).place_locked == 1;
     if (hide != blt->hide) {
         blt->hide = (s8)hide;
         pp_UpdateBlit(blt);
@@ -47,13 +47,13 @@ s32 pp_AnimateTach(Blit *blt)
         pp_RenameBlit(blt, &hud_text[TEXT_TACH_2P], 0);
     else if (nplayers >= 3)
         pp_RenameBlit(blt, &hud_text[TEXT_TACH_3P], 0);
-    anchor = &NAT_AT(tach_anchor, nplayers - 1);
-    blt->x = (s16)(anchor->x[nat_idx(slot, 4)] - pp_div_s32(blt->width, 2));
+    anchor = &ARRAY_AT(tach_anchor, nplayers - 1);
+    blt->x = (s16)(anchor->x[array_idx(slot, 4)] - pp_div_s32(blt->width, 2));
     blt->y = (s16)anchor->y[slot];
     if (kind == 0)
         blt->bot = (s16)(pp_div_s32(blt->height, 2) - 1);
     else if (kind == 1) {
-        amount = ((f32)(s32)NAT_AT(cars, slot).rpm * 1.35f) * 0.0001f;
+        amount = ((f32)(s32)ARRAY_AT(cars, slot).rpm * 1.35f) * 0.0001f;
         if (amount < 0.0f)
             amount = -amount;
         if (amount > 1.0f)

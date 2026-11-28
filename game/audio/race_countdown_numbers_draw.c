@@ -16,9 +16,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_host.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/host.h"
 #include "native/ptr_placeholders.h"
 #include "render/poly_native.h"
 f32 viGetTimeToDeadline(void);   /* boot/boot_vi.c: (deadline - tick) * seconds per tick */
@@ -43,10 +43,10 @@ void race_countdown_numbers_draw(s32 show)
 
     memset(&frame, 0, sizeof frame);
     for (player = 0; player < nplayers; player++) {
-        PolyRecord **poly = &NAT_AT(countdown_polys, player);
+        PolyRecord **poly = &ARRAY_AT(countdown_polys, player);
 
         if (show) {
-            const View *view = &NAT_AT(views, player);
+            const View *view = &ARRAY_AT(views, player);
             f32 t = viGetTimeToDeadline() - 0.001f;
             f32 size = (t - (f32)pp_f2i_s32(t)) * 12.0f;
 
@@ -73,7 +73,7 @@ void race_countdown_numbers_draw(s32 show)
                 countdown_shown_number = 4;
             } else if (countdown_value < countdown_shown_number) {
                 if (player + 1 == nplayers) {
-                    nat_sprintf(frame.name, (const char *)&countdown_texture_names[8], (s32)countdown_value);
+                    lib_sprintf(frame.name, (const char *)&countdown_texture_names[8], (s32)countdown_value);
                     pp_MBOX_FindTexture_Err(frame.name, (s16 *)&countdown_texture, 0, (s8)(lang.language - 1), 1);
                     countdown_shown_number = (u16)countdown_value;
                     if (countdown_value == 3)

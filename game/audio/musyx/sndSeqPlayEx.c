@@ -8,7 +8,7 @@
  * ROM: 0x800156E8 (56 bytes)
  */
 #include "native/types.h"
-#include "native/nat_seq.h"
+#include "native/seq.h"
 #include "musyx.h"
 
 

@@ -6,14 +6,14 @@
  * while dl_patch is non-zero. Six commands are written: G_SETTIMG of the table, tile sync, G_SETTILE at TMEM address 256 + first, load sync,
  * G_LOADTLUT of last - first + 1 entries, pipe sync.
  *
- * The display list is written as GfxCmd words (nat_gfx.h) through the write pointer; the palette record is the loader's NlPalette (nl_objs.h) and
+ * The display list is written as GfxCmd words (gfx.h) through the write pointer; the palette record is the loader's NlPalette (nl_objs.h) and
  * the table's address goes into the command as the address word the renderer reads; the remembered table is palette_cache.last_palette_table.
  *
  * ROM: 0x80099B30 (204 bytes)
  */
 #include "native/types.h"
 #include "native/loaders/nl_objs.h"
-#include "native/nat_gbi.h"
+#include "native/gbi.h"
 
 void tex_tlut_load(GfxCmd **gfxp, const NlPalette *palette)
 {

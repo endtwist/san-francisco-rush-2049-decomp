@@ -15,9 +15,9 @@
  *
  * ROM: 0x800A377C (3200 bytes)
  */
-#include "native/nat_bounds.h"
-#include "native/nat_locks.h"
-#include "native/nat_list.h"
+#include "native/array_bounds.h"
+#include "native/mutexes.h"
+#include "native/list.h"
 #include "save/pak_note_cb.h"
 #include "save/pak_note_image.h"
 #include "save/pak_pfs.h"
@@ -29,7 +29,7 @@ void pp_pak_notes_close_all(s32 index);
 s32 pp_pak_port_flush(s32 index, s32 mode);
 void pp_pak_state_reset(u8 port);
 
-NAT_LIST_CHECK(pak_note_free_list_t, head, tail);
+HOST_LIST_CHECK(pak_note_free_list_t, head, tail);
 
 
 void pp_pak_poll(s32 unused, s32 quiet);
@@ -39,7 +39,7 @@ void pp_pak_poll(s32 unused, s32 quiet);
 /* Takes the pak lock */
 static void lock_take(void)
 {
-    nat_pak_lock_take(0);
+    pak_mutex_take(0);
 }
 
 /* The two flags the error callback sets: what this function does with them, by effect. */
@@ -66,7 +66,7 @@ typedef enum PakDialog {
  * unused or asks for a retry. Runs with the pak lock released and returns with it taken. */
 static PakDialog pak_error_dialog(PakState *p, OSPfs *pfs, s32 port, CallbackFlags *callback, s32 *result, u8 *has_pak)
 {
-    nat_pak_lock_release();
+    pak_mutex_release();
     for (;;) {
         error_report(port, 10, callback, pak_error_poll_is_disabled);
         pak.error_port = -1;
@@ -82,11 +82,11 @@ static PakDialog pak_error_dialog(PakState *p, OSPfs *pfs, s32 port, CallbackFla
                 return PAK_DIALOG_REPAIRED;
             }
             if (osPfsRepairId(pfs) == 0) {
-                nat_pak_lock_release();
+                pak_mutex_release();
                 error_report(port, 13, callback, NULL);
                 break;
             }
-            nat_pak_lock_release();
+            pak_mutex_release();
             error_report(port, 12, callback, NULL);
             pak.error_port = -1;
             continue;
@@ -119,7 +119,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
     }
     pp_pak_lock();
     for (port = 0; port < 4; port++) {
-        PakState *p = &NAT_AT(paks, port);
+        PakState *p = &ARRAY_AT(paks, port);
         int same_pak = 0;
         s32 other_port = -1;
         s32 result;
@@ -128,7 +128,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
         if (pak.error_port >= 0 && port != pak.error_port) {
             continue;
         }
-        if (NAT_AT(pads, port).connected == 0 || p->inserted == 0 || p->changed != 0) {
+        if (ARRAY_AT(pads, port).connected == 0 || p->inserted == 0 || p->changed != 0) {
             /* no controller, no pak or a changed pak: notes closed, record reset */
             p->changed = 0;
             if (p->enabled != 0) {
@@ -141,7 +141,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     p->level = 0;
                     p->request = 0;
                     p->motorOn = 0;
-                    NAT_AT(flags, port) = 1;
+                    ARRAY_AT(flags, port) = 1;
                     continue;
                 }
                 if (p->files_active == 0 && p->active == 0 && p->busy == 0) {
@@ -149,7 +149,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     pp_pak_state_reset((u8)port);
                 }
                 p->faulted = 0;
-                NAT_AT(flags, port) = 1;
+                ARRAY_AT(flags, port) = 1;
             } else if (p->poll_pending != 0 && p->files_active == 0 && p->active == 0 && p->busy == 0) {
                 pp_pak_notes_close_all(port);
                 pp_pak_state_reset((u8)port);
@@ -161,7 +161,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
         }
 
         /* a pak that was just inserted: set it up and settle its notes */
-        NAT_AT(flags, port) = 1;
+        ARRAY_AT(flags, port) = 1;
         p->enabled = 1;
         pak_pfs_load(&pfs, p);
         for (;;) {
@@ -178,16 +178,16 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     if (p->rumble_pak == 0) {
                         p->rumble_pak = 1;
                     } else {
-                        NAT_AT(flags, port) = 0;
+                        ARRAY_AT(flags, port) = 0;
                     }
                     break;
                 }
                 if (quiet != 0) {
                     p->enabled = 0;
-                    NAT_AT(flags, port) = 0;
+                    ARRAY_AT(flags, port) = 0;
                     break;
                 }
-                dialog = pak_error_dialog(p, &pfs, port, &callback, &result, &NAT_AT(flags, port));
+                dialog = pak_error_dialog(p, &pfs, port, &callback, &result, &ARRAY_AT(flags, port));
                 if (dialog == PAK_DIALOG_LEAVE) {
                     break;
                 }
@@ -203,7 +203,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
             if (result == 2) {
                 p->status = 0;
             } else if (result != 0) {
-                NAT_AT(flags, port) = 0;
+                ARRAY_AT(flags, port) = 0;
                 p->faulted = 1;
                 p->file_table_valid = 0;
                 break;
@@ -214,21 +214,21 @@ void pp_pak_poll(s32 unused, s32 quiet)
                 /* the same pak as last time on this port: refresh the free blocks and look for notes with unsaved changes */
                 const PakNoteHandle *h;
 
-                NAT_AT(flags, port) = 0;
+                ARRAY_AT(flags, port) = 0;
                 pak_pfs_store(p, &pfs);
                 pak_free_blocks(p);
                 p->file_table_valid = 1;
                 if (p->busy != 0) {
                     break;
                 }
-                for (h = NAT_AT(pak_note_lists, port).head; h != NULL; h = h->note->next) {
+                for (h = ARRAY_AT(pak_note_lists, port).head; h != NULL; h = h->note->next) {
                     PakNote *note = h->note;
                     int dirty = 0;
 
                     if (note->image_handle != NULL) {
                         /* the dirty bitmap of the file entry follows the payload of the note image */
                         const u8 *bitmap = pak_note_dirty_bitmap(note);
-                        u32 count = NAT_AT(NAT_AT(paks, note->port).file_bitmap, note->file);
+                        u32 count = ARRAY_AT(ARRAY_AT(paks, note->port).file_bitmap, note->file);
                         u32 k;
 
                         for (k = 0; k < count && !dirty; k++) {
@@ -236,7 +236,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                         }
                     }
                     if (dirty) {
-                        NAT_AT(p->file_on, note->file) = 1;
+                        ARRAY_AT(p->file_on, note->file) = 1;
                         p->active = 1;
                     }
                 }
@@ -251,18 +251,18 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     }
                 }
                 if (other_port < 0 && p->busy != 0) {
-                    NAT_AT(flags, port) = 0;
+                    ARRAY_AT(flags, port) = 0;
                     break;
                 }
                 if (p->files_active != 0) {
-                    NAT_AT(flags, port) = 0;
+                    ARRAY_AT(flags, port) = 0;
                     break;
                 }
             }
             /* write back the port's modified notes */
-            nat_pak_lock_release();
+            pak_mutex_release();
             if (pp_pak_port_flush(port, 0) == 0) {
-                NAT_AT(flags, port) = 0;
+                ARRAY_AT(flags, port) = 0;
                 lock_take();
                 break;
             }
@@ -283,11 +283,11 @@ void pp_pak_poll(s32 unused, s32 quiet)
                 pak_pfs_store(p, &pfs);
                 pak_free_blocks(p);
                 p->file_table_valid = 1;
-                NAT_AT(pak_note_lists, port) = pak_note_lists[other_port];
+                ARRAY_AT(pak_note_lists, port) = pak_note_lists[other_port];
                 pak_note_lists[other_port].head = NULL;
                 pak_note_lists[other_port].tail = NULL;
                 pak_note_lists[other_port].count = 0;
-                for (h = NAT_AT(pak_note_lists, port).head; h != NULL; h = h->note->next) {
+                for (h = ARRAY_AT(pak_note_lists, port).head; h != NULL; h = h->note->next) {
                     h->note->port = (u8)port;
                 }
                 for (i = 0; i < 16; i++) {
@@ -301,7 +301,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     p->file_company[i] = other->file_company[i];
                     p->file_text[i] = other->file_text[i];
                 }
-                NAT_AT(flags, port) = 0;
+                ARRAY_AT(flags, port) = 0;
                 other->poll_pending = 0;
                 other->file_table_valid = 0;
                 if (other->enabled != 0 && other->faulted == 0) {
@@ -334,7 +334,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     if (h == NULL) {
                         pp_fault("pak_poll: the free note list is empty", (u32)i);
                     }
-                    pp_list_remove((NatList *)&pak_note_free_list, h);
+                    pp_list_remove((HostList *)&pak_note_free_list, h);
                     note = h->note;
                     note->func = NULL;
                     note->func_arg = NULL;
@@ -354,8 +354,8 @@ void pp_pak_poll(s32 unused, s32 quiet)
             break;
         }
     }
-    nat_pak_lock_release();
+    pak_mutex_release();
     for (port = 0; port < 4; port++) {
-        NAT_AT(paks, port).has_pak = (s8)NAT_AT(flags, port);
+        ARRAY_AT(paks, port).has_pak = (s8)ARRAY_AT(flags, port);
     }
 }

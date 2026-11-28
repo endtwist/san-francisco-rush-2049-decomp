@@ -11,7 +11,7 @@
  * ROM: 0x800FD9F8
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void car_push_apply(Car *car, const f32 *dir);
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
@@ -109,7 +109,7 @@ void car_object_collide(s32 unused, Car *car, const MovcollBody *body, const f32
     car->CENTERFORCE_y = car->CENTERFORCE_y - local_pos[1];
     car->CENTERFORCE_z = car->CENTERFORCE_z - local_pos[2];
     if (cheat_suicide_mode == 1 || (cheat_suicide_mode == 2 && car->kind == 2) || pp_vec3_length(local_pos) > car->crashthreshold * 0.8f) {
-        if (game_mode != 6 && car->enabled == 0 && NAT_AT(game_car, car->slot).pl_excluded != 2)
+        if (game_mode != 6 && car->enabled == 0 && ARRAY_AT(game_car, car->slot).pl_excluded != 2)
             car->enabled = 1;
     }
 }

@@ -9,8 +9,8 @@
  * ROM: 0x80091CA4 (440 bytes)
  */
 #include "native/types.h"
-#include "native/nat_snd.h"
-#include "native/nat_locks.h"
+#include "native/snd.h"
+#include "native/mutexes.h"
 
 SndNode *snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
 SndCmdSlot *snd_cmd_alloc(void);     /* audio/snd_cmd_alloc.c */
@@ -26,12 +26,12 @@ void snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
             m->kind = 4;
             m->node = node;
             node->msg_count = (u8)(node->msg_count + 1);
-            m->value = nat_f32_bits((x != -2.0f && x != node->pos_x) ? x : -2.0f);
+            m->value = f32_to_bits((x != -2.0f && x != node->pos_x) ? x : -2.0f);
             m->f8 = (y != -2.0f && y != node->pos_y) ? y : -2.0f;
             m->f12 = (z != -2.0f && z != node->pos_z) ? z : -2.0f;
             m->f16 = (w != -2.0f && w != node->pos_w) ? w : -2.0f;
         }
     }
     if (m != NULL)
-        nat_snd_cmd_send(m);
+        snd_cmd_send(m);
 }

@@ -1,7 +1,7 @@
 /*
  * update_viewport -- hand entry of the harness (tools/native/harness/entries/README).
  *
- * The call rebuilds the viewport's VI mode in a platform record (nat_vi.custom) outside the state model: dc_vi_modes.h reads the image's words into it
+ * The call rebuilds the viewport's VI mode in a platform record (vi_mode_state.custom) outside the state model: dc_vi_modes.h reads the image's words into it
  * before the call and writes the changed words back after it.
  */
 #include "dc_vi_modes.h"

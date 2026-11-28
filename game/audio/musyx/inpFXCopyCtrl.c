@@ -11,7 +11,7 @@
  * ROM: 0x80020DA8 (420 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "musyx.h"
 
 
@@ -21,8 +21,8 @@ void inpFXCopyCtrl(u8 controller, VoiceState *destination, VoiceState *source)
 {
     u32 dst = destination->identifier & 0xFF;
     u32 src = source->identifier & 0xFF;
-    u8 *d = midi_ctrl_channels[128 + NAT_IDX(dst, 32)].ctrl;
-    const u8 *s = midi_ctrl_channels[128 + NAT_IDX(src, 32)].ctrl;
+    u8 *d = midi_ctrl_channels[128 + ARRAY_IDX(dst, 32)].ctrl;
+    const u8 *s = midi_ctrl_channels[128 + ARRAY_IDX(src, 32)].ctrl;
     u32 index;
     if (controller < 64) {
         index = (u32)(controller & 31);
@@ -33,6 +33,6 @@ void inpFXCopyCtrl(u8 controller, VoiceState *destination, VoiceState *source)
         d[index] = s[index];
         d[index + 1] = s[index + 1];
     } else {
-        d[NAT_IDX(controller, 134)] = s[controller];
+        d[ARRAY_IDX(controller, 134)] = s[controller];
     }
 }

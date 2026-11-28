@@ -10,7 +10,7 @@
  * ROM: 0x800A6244
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy)
@@ -25,7 +25,7 @@ void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy)
     if (p[2] < 2.5f)
         p[2] = 2.5f;
     inv = 1.0f / p[2];
-    NAT_IDX(idx, 4);
+    ARRAY_IDX(idx, 4);
     rec = &view_projections[idx];
     x = p[0] * inv * rec->invx * rec->w + rec->nearz;
     y = rec->farz - p[1] * inv * rec->invy * rec->h;

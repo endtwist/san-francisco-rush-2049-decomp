@@ -7,7 +7,7 @@
  * ROM: 0x800D67C0 (332 bytes)
  * Native: the buffer is a local array; the strings are `const u8 *` of the language table (native/lang_table.h).
  */
-#include "native/nat_host.h"
+#include "native/host.h"
 #include "native/lang_table.h"
 #include "render/rdl_text.h"
 
@@ -27,9 +27,9 @@ void pp_audio_options_title_box_set(void)
     s32 w;
 
     memset(buf, 0, sizeof buf);
-    nat_text_lock_take();
+    text_mutex_take();
     pp_text_font_set(13);
-    nat_text_lock_give();
+    text_mutex_give();
     if (audio_options.controller_flag) {
         const RdlArg args[] = { { 'i', { .i = (s32)(menu_player + 1) } }, { 'p', { .p = lang_table_string(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
 

@@ -13,7 +13,7 @@
  * record (car_part_slots[idx]). The colour is read once per node, as the original does (a node's colour word could be it). */
 void car_parts_color_set(s16 idx, const u32 *color)
 {
-    const CarPartSlot *rec = &NAT_AT(car_part_slots, idx);
+    const CarPartSlot *rec = &ARRAY_AT(car_part_slots, idx);
     s16 ids[6];
     s32 k;
 

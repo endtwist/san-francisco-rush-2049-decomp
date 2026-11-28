@@ -9,7 +9,7 @@
  */
 #include "native/types.h"
 #include "native/lang_table.h"
-#include "native/nat_locks.h"
+#include "native/mutexes.h"
 #include "frontend/text_native.h"
 void ui_boxes_release_all(s32 arg0);
 s32 pp_results_menu_row_enabled(s32 row);
@@ -31,18 +31,18 @@ void pp_results_menu_boxes_set(s32 mode)
     }
     results_menu.mode = mode;
     if (results_menu.mode == 1) {
-        nat_font_set_locked(13);
+        font_set_guarded(13);
         width = pp_text_width(lang_table_string(lang_text.strs, 252), -1);
         x = results_menu_x;
         y = results_menu_y;
         h = (s16)pp_text_line_height();
         pp_ui_box_create(x - width / 2 - 8, y - 4, width / 2 + x + 8, h + y + 4, 176, 0, 0, 0);
-        nat_font_set_locked(10);
+        font_set_guarded(10);
         width = 0;
         count = 0;
         for (i = 0; i < 7; i++) {
             if (pp_results_menu_row_enabled(i) == 1) {
-                y = pp_text_width(lang_table_string(lang_text.strings, (u32)(nat_be16(lang_text.header, 90) + i) * 4u), -1);
+                y = pp_text_width(lang_table_string(lang_text.strings, (u32)(bytes_be16(lang_text.header, 90) + i) * 4u), -1);
                 count++;
                 if (width < y) {
                     width = y;

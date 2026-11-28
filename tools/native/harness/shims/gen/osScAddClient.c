@@ -13,9 +13,9 @@
  */
 #include "pp_registry.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
-#include "nat_nb.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "n64_nb.h"
 
 void pp_osScAddClient(OSSched *scheduler, OSScClient *client, OSMesgQueue *queue);
 
@@ -31,9 +31,9 @@ PPRet pp_thunk_osScAddClient(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
     u32 ca = a[1].v.i;
-    OSSched *scheduler = (OSSched *)nat_ptr(a[0].v.i);
+    OSSched *scheduler = (OSSched *)n64_ptr(a[0].v.i);
     OSScClient *client = (OSScClient *)calloc(1, sizeof *client);
-    OSMesgQueue *queue = (OSMesgQueue *)nat_ptr(a[2].v.i);
+    OSMesgQueue *queue = (OSMesgQueue *)n64_ptr(a[2].v.i);
     nb_register(client, ca, (u32)sizeof *client);
     pp_osScAddClient(scheduler, client, queue);
     return r;

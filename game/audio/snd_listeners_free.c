@@ -8,16 +8,16 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_locks.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_none.h"
-#include "native/nat_list.h"
+#include "native/mutexes.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/none.h"
+#include "native/list.h"
 #include "snd_listener.h"
 void pp_node_hook_noop(const void *node);
 
-NAT_LIST_CHECK(snd_listener_list_t, head, tail);
-NAT_LIST_CHECK(snd_listener_free_list_t, head, tail);
+HOST_LIST_CHECK(snd_listener_list_t, head, tail);
+HOST_LIST_CHECK(snd_listener_free_list_t, head, tail);
 
 /* Returns a listener node to the free list, unlinking it from the active list first if it is live (object_activate);
  * the handle "no listener" releases nothing. */
@@ -27,22 +27,22 @@ static void listener_release(ListenerNode *handle)
     if (snd_listener_is_none(handle))
         return;
     node = handle;
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     pp_node_hook_noop(node);
     if (node->ready != 0) {
-        pp_list_remove((NatList *)&snd_listener_list, node);
+        pp_list_remove((HostList *)&snd_listener_list, node);
         node->ready = 0;
     }
-    pp_list_insert_before((NatList *)&snd_listener_free_list, node, snd_listener_free_list.head);
+    pp_list_insert_before((HostList *)&snd_listener_free_list, node, snd_listener_free_list.head);
     node->type = 1;
-    nat_lock_give(NAT_LOCK_SOUND);
+    mutex_give(MUTEX_SOUND);
 }
 
 void snd_listeners_free(void)
 {
     s32 i;
     for (i = 0; i < num_humans; i++) {
-        listener_release(NAT_AT(players, i).listener);
-        NAT_AT(players, i).listener = snd_listener_none();
+        listener_release(ARRAY_AT(players, i).listener);
+        ARRAY_AT(players, i).listener = snd_listener_none();
     }
 }

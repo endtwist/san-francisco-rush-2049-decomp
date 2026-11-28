@@ -8,9 +8,9 @@
  * ROM: 0x800FF724 (1732 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_stage.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/n64_stage.h"
 
 /* the blit name "CONTROLS_SM": a string of the blit-name text block (board_texture_name_text), 0x714 bytes into it */
 #define CONTROLS_SM_NAME (&board_texture_name_text[0x714])
@@ -27,7 +27,7 @@ _Static_assert(offsetof(View, eye) == offsetof(View, orientation) + 9 * sizeof(f
  * only its end is tested */
 static ResultsRow *result_row(s32 player, s32 row)
 {
-    return &NAT_AT(results_rows, player * 17 + row);
+    return &ARRAY_AT(results_rows, player * 17 + row);
 }
 
 /* The enable flag of a row. The table is four players of ten rows; the original read on through the next player's flags and, for the last player,
@@ -38,7 +38,7 @@ static s8 row_flag(s32 player, s32 row)
 
     if (flat >= 40)
         return 0;
-    return NAT_AT(NAT_AT(player_board_marks, flat / 10).on, flat % 10);     /* rows of 10 bytes: the original's address is the table's + flat */
+    return ARRAY_AT(ARRAY_AT(player_board_marks, flat / 10).on, flat % 10);     /* rows of 10 bytes: the original's address is the table's + flat */
 }
 
 /* the control kind of row `row` of the configuration `state` (four configurations of ten rows; a row is below 10 here, the others are hidden first) */
@@ -46,13 +46,13 @@ static s8 row_kind(s32 state, s32 row)
 {
     s32 flat = state * 10 + row;
 
-    return NAT_AT(NAT_AT(ctrl_config, flat / 10).values, flat % 10);     /* rows of 10 bytes: the original's address is the table's + flat */
+    return ARRAY_AT(ARRAY_AT(ctrl_config, flat / 10).values, flat % 10);     /* rows of 10 bytes: the original's address is the table's + flat */
 }
 
 /* where title_pos_calc puts a result row of `player` on the screen */
 static void row_pos(s32 player, const ResultsRow *rec, s16 xy[2])
 {
-    title_pos_calc(player, rec->pos, NAT_AT(views, player).orientation, NULL, xy);
+    title_pos_calc(player, rec->pos, ARRAY_AT(views, player).orientation, NULL, xy);
 }
 
 /* blit.anim_id is the selector (player bits 12..15, flags and the row count in the lower bits, the kind of the shown row bits 16..23). */
@@ -64,7 +64,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
     s32 shown = (s32)((selector >> 8) & 15);         /* a position pass is due */
     s32 count = (s32)(selector & 15);
     s32 last = (s32)(((selector >> 16) & 255) - 1);  /* the kind last drawn */
-    s16 scroll = NAT_AT(results_scroll, player).position;
+    s16 scroll = ARRAY_AT(results_scroll, player).position;
     s32 row = scroll + count - 1;
     f32 scale = board_layout.scale;
     s16 seen = 0;
@@ -82,8 +82,8 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
             seen = (s16)(seen + 1);
         pass = (s16)(pass + 1);
     }
-    want = (s8)(NAT_AT(players, player).port == 5 || (stat != 0 && row_flag(player, row) == 0) || row >= 10 ||
-                NAT_AT(player_board_active, player) == 0 || ncols < count);
+    want = (s8)(ARRAY_AT(players, player).port == 5 || (stat != 0 && row_flag(player, row) == 0) || row >= 10 ||
+                ARRAY_AT(player_board_active, player) == 0 || ncols < count);
     hidden = blit->hide;
     if (want != hidden) {
         blit->hide = want;
@@ -95,7 +95,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
     if (shown != 0) {
         if (nplayers >= 2)
             pp_RenameBlit(blit, CONTROLS_SM_NAME, 0);       /* the blit name "CONTROLS_SM" of the second-player label */
-        if (NAT_AT(player_board_built, player) != 0) {
+        if (ARRAY_AT(player_board_built, player) != 0) {
             const ResultsRow *rec = result_row(player, row);
 
             row_pos(player, rec, xy);
@@ -103,7 +103,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
             blit->y = (s16)(xy[1] - blit->height / 2);
             blit->alpha = rec->alpha;
         } else {
-            const ResultsLayout *slot = &NAT_AT(results_layout, (nplayers - 1) * 4 + player);
+            const ResultsLayout *slot = &ARRAY_AT(results_layout, (nplayers - 1) * 4 + player);
 
             blit->x = (s16)(slot->x + 20);
             blit->y = (s16)(slot->y + count * 16 + 8);
@@ -119,7 +119,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
             stat_race_update(blit, results_stat_id_extra, (s32)h, (s32)h);
         }
     }
-    if (NAT_AT(player_board_built, player) != 0) {
+    if (ARRAY_AT(player_board_built, player) != 0) {
         const ResultsRow *rec = result_row(player, row);
         u8 alpha;
 
@@ -146,7 +146,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
         pp_UpdateBlit(blit);
     }
     if (stat == 0) {
-        s8 kind = row_kind(NAT_AT(players, player).port, row);
+        s8 kind = row_kind(ARRAY_AT(players, player).port, row);
 
         if (last != kind) {
             s32 next = kind + 1;
@@ -157,7 +157,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
             if (last == 25 && (row == 0 || row == 1))
                 last = next;
             h = blit->height;
-            stat_race_update(blit, NAT_AT(results_stat_ids, last), (s32)h, (s32)h);
+            stat_race_update(blit, ARRAY_AT(results_stat_ids, last), (s32)h, (s32)h);
         }
     }
     return 1;

@@ -12,7 +12,7 @@
  * ROM: 0x800D2E94 (276 bytes)  path_walk_prev
  */
 #include "native/types.h"
-#include "native/nat_track_b6.h"
+#include "native/track_b6.h"
 
 s32 path_walk_prev(const RoadView *road, s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 *dist, s32 stop_at_typed, s32 depth);
 

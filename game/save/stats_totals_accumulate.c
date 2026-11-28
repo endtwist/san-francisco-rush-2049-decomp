@@ -12,7 +12,7 @@
  * ROM: 0x800F769C (1020 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/loaders/nl_core.h"
 
 void stats_totals_accumulate(const ProfileRef *handle)
@@ -27,7 +27,7 @@ void stats_totals_accumulate(const ProfileRef *handle)
         return;
     data = handle->slot->next->data;
     for (i = 0; i < 12; i++) {                                   /* a: 96-byte rows */
-        RankWeights *t = &rank_weights[NAT_IDX(i, 12)];
+        RankWeights *t = &rank_weights[ARRAY_IDX(i, 12)];
         row = &data->prog_a[96 * i];
         t->sum = t->sum + nl_bef32(row + 64);
         t->flagged = (u16)(t->flagged + nl_be16(row + 68));
@@ -43,7 +43,7 @@ void stats_totals_accumulate(const ProfileRef *handle)
         rank_weights[i].flags = (u16)(rank_weights[i].flags | nl_be16(row + 92));
     }
     for (i = 0; i < 4; i++) {                                    /* b: 64-byte rows */
-        StuntStat *t = &stunt_stats[NAT_IDX(i, 4)];
+        StuntStat *t = &stunt_stats[ARRAY_IDX(i, 4)];
         row = &data->prog_b[64 * i];
         if (t->maximum < nl_be32(row + 4))
             t->maximum = nl_be32(row + 4);
@@ -53,11 +53,11 @@ void stats_totals_accumulate(const ProfileRef *handle)
         t->frames = (u16)(t->frames + nl_be16(row + 16));
         t->extra = (u16)(t->extra + nl_be16(row + 18));
         for (j = 0; j < 10; j++)
-            t->counters[NAT_IDX(j, 10)] = t->counters[j] + nl_be32(row + 20 + 4 * j);
+            t->counters[ARRAY_IDX(j, 10)] = t->counters[j] + nl_be32(row + 20 + 4 * j);
         stunt_stats[i].flags = (u16)(stunt_stats[i].flags | nl_be16(row + 60));
     }
     for (i = 0; i < 8; i++) {                                    /* c: 12-byte rows */
-        BattleStat *t = &battle_stats[NAT_IDX(i, 8)];
+        BattleStat *t = &battle_stats[ARRAY_IDX(i, 8)];
         row = &data->prog_c[12 * i];
         t->count = (u16)(t->count + nl_be16(row + 4));
         t->wins = (u16)(t->wins + nl_be16(row + 6));
@@ -74,11 +74,11 @@ void stats_totals_accumulate(const ProfileRef *handle)
     obstacle_stats.enabled = (u16)(obstacle_stats.enabled + nl_be16(row + 18));
     obstacle_stats.enabled_finished = (u16)(obstacle_stats.enabled_finished + nl_be16(row + 20));
     for (k = 0; k < 4; k++) {                                    /* e: 28-byte rows */
-        CircuitStat *t = &circuit_stats[NAT_IDX(k, 4)];
+        CircuitStat *t = &circuit_stats[ARRAY_IDX(k, 4)];
         row = &data->prog_e[28 * k];
         t->total = (u16)(t->total + nl_be16(row + 4));
         for (j = 0; j < 3; j++)
-            t->count[NAT_IDX(j, 3)] = (u16)(t->count[j] + nl_be16(row + 6 + 2 * j));
+            t->count[ARRAY_IDX(j, 3)] = (u16)(t->count[j] + nl_be16(row + 6 + 2 * j));
         t->unkC = (u16)(t->unkC + nl_be16(row + 12));
         t->unkE = (u16)(t->unkE + nl_be16(row + 14));
         if (t->best < nl_be16(row + 16))

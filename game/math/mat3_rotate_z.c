@@ -9,8 +9,8 @@
  */
 #include "native/types.h"
 
-float nat_rom_sinf(float x);
-float nat_rom_cosf(float x);
+float lib_rom_sinf(float x);
+float lib_rom_cosf(float x);
 
 void mat3_rotate_z(f32 angle, f32 (*uv)[3]);
 
@@ -21,8 +21,8 @@ void mat3_rotate_z(f32 angle, f32 (*uv)[3])
     f32 cost;
     s32 i;
     if (angle < -0.0001f || angle > 0.0001f) {
-        sint = nat_rom_sinf(angle);
-        cost = nat_rom_cosf(angle);
+        sint = lib_rom_sinf(angle);
+        cost = lib_rom_cosf(angle);
         for (i = 0; i < 3; i++) {
             ut = uv[0][i] * cost - uv[1][i] * sint;
             uv[1][i] = uv[1][i] * cost + uv[0][i] * sint;

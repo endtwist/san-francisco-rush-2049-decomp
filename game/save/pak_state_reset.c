@@ -6,11 +6,11 @@
  * ROM: 0x800A3724 (88 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void pp_pak_state_reset(u8 port)
 {
-    PakState *controller = &NAT_AT(paks, port);
+    PakState *controller = &ARRAY_AT(paks, port);
     s8 saved = controller->faulted;
 
     memset(controller, 0, sizeof *controller);

@@ -25,7 +25,7 @@
  * (their own ports), the scene functions the texture entry and the transform as pointers.
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
 #include "render/rdl_text.h"
 #include "modes/modes.h"
@@ -106,7 +106,7 @@ static s8 lang_bank(void)
 
 static ProfileRef *profile_ref(s32 k)
 {
-    return (ProfileRef *)NAT_AT(players, k).profile;
+    return (ProfileRef *)ARRAY_AT(players, k).profile;
 }
 
 static const u8 *lang_str(u32 off)
@@ -126,7 +126,7 @@ enum { PROGRESS_STARTED = 4, PROGRESS_WON = 8, PROGRESS_RACE = 9 };
 u32 fe_cir_row_ok(s32 row)
 {
     if (row == 3) {
-        PakNoteHandle *note = NAT_AT(players, current_player).profile->slot->note;
+        PakNoteHandle *note = ARRAY_AT(players, current_player).profile->slot->note;
 
         if (note != NULL)
             return 0;
@@ -204,7 +204,7 @@ void fe_cir_build(void)
         if (m->node != -1)
             continue;
         memcpy(m->xform, identity_matrix, sizeof m->xform);
-        rec = pp_res_record_find_by_name(NAT_AT(cir_model_names, m->id), 0, lang_bank(), 1);
+        rec = pp_res_record_find_by_name(ARRAY_AT(cir_model_names, m->id), 0, lang_bank(), 1);
         flags = m->id == 0 || m->id == 1 || m->id == 2 ? 0x00042000u : 0;
         m->node = pp_sign_extend_call(rec, (Xform *)m->xform, -1, flags);
         scene_node_color_set((s16)m->node, &tint);
@@ -326,7 +326,7 @@ void fe_cir_points_text(u8 *buf, s32 p)
 
     memset(tmp, 0, sizeof tmp);
     pp_text_strcpy(buf, lang_str(0x140));
-    sprintf_int(tmp, TEXT_FMT_POINTS, NAT_AT(gShadowTextureId, p).h2);
+    sprintf_int(tmp, TEXT_FMT_POINTS, ARRAY_AT(gShadowTextureId, p).h2);
     pp_text_strcat(buf, tmp);
     pp_text_strcat(buf, lang_str(0x208));
 }
@@ -337,8 +337,8 @@ void fe_cir_standing_text(u8 *buf, s32 p)
     u32 k, i;
 
     pp_text_strcpy(buf, lang_str(0x134));
-    k = NAT_AT(gShadowTextureId, p).place;
-    i = nat_be16(lang_text.header, 0x6C);
+    k = ARRAY_AT(gShadowTextureId, p).place;
+    i = bytes_be16(lang_text.header, 0x6C);
     pp_text_strcat(buf, lang_table_string(lang_text.strings, k * 4u + i * 4u));
     pp_text_strcat(buf, &cir_text[TEXT_SEPARATOR]);
     pp_text_strcat(buf, lang_str(0x204));
@@ -420,7 +420,7 @@ void fe_cir_layout(void)
             s32 w;
             u32 other_player;
 
-            pp_text_strcpy(text, NAT_AT(players, player).profile->slot->name);
+            pp_text_strcpy(text, ARRAY_AT(players, player).profile->slot->name);
             w = pp_text_width(text, -1);
             if (!(w < widest))
                 widest = w;
@@ -481,22 +481,22 @@ void fe_cir_setup(void)
         circuit_session_rebuild();
         rec = circuit_progress;
         if (!((s8)rec[PROGRESS_RACE] < circuit_race_count)) {
-            s32 k = (s8)NAT_AT(gShadowTextureId, 0).place;
+            s32 k = (s8)ARRAY_AT(gShadowTextureId, 0).place;
 
             cir_spin = 1;
             if (k < 3) {
                 s32 v;
                 s32 node;
 
-                v = pp_res_record_find_by_name(NAT_AT(cir_trophy_names, k), 0, lang_bank(), 1);
+                v = pp_res_record_find_by_name(ARRAY_AT(cir_trophy_names, k), 0, lang_bank(), 1);
                 v = pp_sign_extend_call(v, (Xform *)cir_trophy_xform, -1, 0);
                 cir_trophy = v;
-                v = pp_res_record_find_by_name(NAT_AT(cir_trophy_text_names, k), 0, lang_bank(), 1);
+                v = pp_res_record_find_by_name(ARRAY_AT(cir_trophy_text_names, k), 0, lang_bank(), 1);
                 v = pp_sign_extend_call(v, &c_identity[0], cir_trophy, 0x002C6084u);
                 cir_trophy_text = v;
                 set_texture((s16)cir_trophy_text, texture(TEXT_TROPHY_NAME));
                 node = cir_trophy_text;
-                NAT_AT(models, node).scaleB = cir_consts.trophy_node_size;
+                ARRAY_AT(models, node).scaleB = cir_consts.trophy_node_size;
                 scene_node_color_set((s16)node, &cir_trophy_tint);
                 pp_scene_node_color2_set((s16)cir_trophy_text, (const s32 *)&cir_trophy_tint);
                 scene_node_show(cir_trophy, 0, 0xF);
@@ -548,7 +548,7 @@ void fe_cir_screen(void)
     u32 latch;
     s32 i;
 
-    circuit_progress = NAT_AT(players, current_player).profile->slot->next->data->rec;
+    circuit_progress = ARRAY_AT(players, current_player).profile->slot->next->data->rec;
     latch = gstate_latch;
     if (latch != 1) {
         if (gstate != latch) {
@@ -697,7 +697,7 @@ void fe_cir_screen(void)
         }
     }
     for (i = 0; i < num_humans; i++) {
-        PakNoteHandle *note = NAT_AT(players, i).profile->slot->note;
+        PakNoteHandle *note = ARRAY_AT(players, i).profile->slot->note;
 
         if (note != NULL && pp_pak_present_get(note->note->port) != 0) {
             fe_cir_leave();
@@ -1009,7 +1009,7 @@ void fe_cir_code_input(void)
             if (n <= 0)
                 return;
             cir_code_length = (s16)(n - 1);
-            NAT_AT(cir_code_buffer, cir_code_length) = 0x2E;
+            ARRAY_AT(cir_code_buffer, cir_code_length) = 0x2E;
             cir_code_wrong = 0;
             cir_code_invalid = 0;
             return;
@@ -1017,7 +1017,7 @@ void fe_cir_code_input(void)
         n = cir_code_length;
         if (!(n < 0x14))
             return;
-        NAT_AT(cir_code_buffer, n) = code_symbols.chars[v];
+        ARRAY_AT(cir_code_buffer, n) = code_symbols.chars[v];
         cir_code_length = (s16)(n + 1);
         if (cir_code_length != 0x14)
             return;

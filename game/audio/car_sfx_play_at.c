@@ -11,8 +11,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include <string.h>
 u32 snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
 
@@ -30,9 +30,9 @@ s32 car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode)
     s32 direction;
     if (sfx_enable.enabled == 0)
         return -1;
-    if (NAT_AT(slots, slot).kind != 6)
+    if (ARRAY_AT(slots, slot).kind != 6)
         return -1;
-    car = &NAT_AT(game_car, slot);
+    car = &ARRAY_AT(game_car, slot);
     offset[0] = position[0] - car->pos[0];
     offset[1] = position[1] - car->pos[1];
     offset[2] = position[2] - car->pos[2];
@@ -56,5 +56,5 @@ s32 car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode)
     }
     if (sound == 6)
         return snd_start_cmd(sound, slot, 1, mode, 1.0f, 0.0f, 0.0f);
-    return snd_start_cmd(sound, slot, 1, mode, 1.0f, (f32)NAT_AT(snd_dir_pan_y, direction), (f32)NAT_AT(snd_dir_pan_z, direction));
+    return snd_start_cmd(sound, slot, 1, mode, 1.0f, (f32)ARRAY_AT(snd_dir_pan_y, direction), (f32)ARRAY_AT(snd_dir_pan_z, direction));
 }

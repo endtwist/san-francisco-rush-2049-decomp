@@ -6,16 +6,16 @@
  * free list. Any other node, and any kind-4 node, is put on the front of the active list. list_remove and list_insert_before do the list work.
  *
  * The request nodes link through next_link / prev_link; the active list and the free list are doubly linked and direct, so the game's list
- * routines (nat_list.h) work on them. voice_req_free_detach is the free list's removal the other request units use.
+ * routines (list.h) work on them. voice_req_free_detach is the free list's removal the other request units use.
  *
  * ROM: 0x800953CC (212 bytes)
  */
 #include "native/types.h"
-#include "native/nat_voice.h"
+#include "native/voice.h"
 
 
-#define FREE_LIST ((NatList *)&voice_req_free_list)
-#define ACTIVE_LIST ((NatList *)&voice_req_active_list)
+#define FREE_LIST ((HostList *)&voice_req_free_list)
+#define ACTIVE_LIST ((HostList *)&voice_req_active_list)
 
 /* Takes a node off the free list (the callers took it from the list's back). */
 void voice_req_free_detach(VoiceReq *node)

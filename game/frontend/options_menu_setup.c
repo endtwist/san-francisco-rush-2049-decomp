@@ -12,8 +12,8 @@
  * ROM: 0x800DABDC (1540 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
 #include "frontend/text_native.h"
 void pp_view_records_reset_all(void);
 void pp_options_title_box_place(void);
@@ -62,13 +62,13 @@ void pp_options_menu_setup(void)
     f32 arrow_y;
 
     options_sync.synced = 1;
-    nat_text_lock_take();
+    text_mutex_take();
     pp_text_font_set(13);
-    nat_text_lock_give();
+    text_mutex_give();
     title_space = 210 - pp_text_line_height() * 2;
-    nat_text_lock_take();
+    text_mutex_take();
     pp_text_font_set(11);
-    nat_text_lock_give();
+    text_mutex_give();
     rows_space = title_space - pp_text_line_height();
     options_list.row_count = 0;
     for (i = 0; i < 14; i++) {
@@ -102,11 +102,11 @@ void pp_options_menu_setup(void)
 
                 memcpy(row->mat, identity, sizeof identity);
                 kind = row->kind;
-                name = pp_res_record_find_by_name(NAT_AT(options_row_names, kind), 0, (s8)(lang.language - 1), 1);
+                name = pp_res_record_find_by_name(ARRAY_AT(options_row_names, kind), 0, (s8)(lang.language - 1), 1);
                 flags = (kind == 0 || kind == 1 || kind == 2) ? 270336 : 0;
                 node = scene_node_create(name, row_xform(row), -1, flags);
                 row->handle = node;
-                NAT_AT(models, node).v3C = (u32)row_model_word;
+                ARRAY_AT(models, node).v3C = (u32)row_model_word;
             }
         }
         pp_scene_node_tex_set((s16)options_nodes[28].handle, named_texture(options_tex_cursor), -1);
@@ -141,16 +141,16 @@ void pp_options_menu_setup(void)
              * there (tools/playable/scripts/coverage/pause_options.txt, per field). A pad index reads that pad's record. */
             s32 pad = player0_pad();
 
-            options_menu.controller_removed = (s8)((u32)pad < 4u ? NAT_AT(pads, pad).connected == 0 : 0);
+            options_menu.controller_removed = (s8)((u32)pad < 4u ? ARRAY_AT(pads, pad).connected == 0 : 0);
         }
-        nat_text_lock_take();
+        text_mutex_take();
         pp_text_font_set(13);
-        nat_text_lock_give();
+        text_mutex_give();
         pp_options_title_box_place();
         list_y = (s16)(pp_text_line_height() * 2 + 10);
-        nat_text_lock_take();
+        text_mutex_take();
         pp_text_font_set(11);
-        nat_text_lock_give();
+        text_mutex_give();
         pp_ui_box_create(40, list_y - 4, 280, pp_text_line_height() * options_list.visible_rows + list_y + 4, 176, 0, 0, 0);
         blit = pp_NewMultiBlit(0, 0, &options_page_blit, 1);
     }

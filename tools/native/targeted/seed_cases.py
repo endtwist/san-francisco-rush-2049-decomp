@@ -100,7 +100,7 @@ def callee_names(idx, addrs):
         n = idx.addrs.get(x)
         m = idx.manifest.get(x)
         for nm in set(filter(None, [n, m and m['name']])):
-            out += [nm, 'pp_' + nm, 'pp_thunk_' + nm, 'nat_' + nm]
+            out += [nm, 'pp_' + nm, 'pp_thunk_' + nm, 'lib_' + nm]
     return out
 
 

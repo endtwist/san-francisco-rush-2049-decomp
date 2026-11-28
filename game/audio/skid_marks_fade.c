@@ -9,7 +9,7 @@
  * ROM: 0x800B066C (508 bytes)
  */
 #include "native/types.h"
-#include "native/nat_pool.h"
+#include "native/pool.h"
 #include "native/ptr_placeholders.h"
 #include "render/poly_native.h"
 

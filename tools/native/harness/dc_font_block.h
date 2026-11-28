@@ -1,7 +1,7 @@
 /*
  * dc_font_block.h -- the font block of the current font, completed in the case's entry image (dc_native_complete, dc_iface.h).
  *
- * The original reads the words of a font block it needs (the glyph records of the characters it draws); the native font objects (game/native/nat_font.c)
+ * The original reads the words of a font block it needs (the glyph records of the characters it draws); the native font objects (game/native/font.c)
  * decode the header, the glyph records and the kerning rows of the whole block when the font is first asked for, so they read words the recording does not
  * hold (the header's glyph count among them), and so does the reference when a variant makes the original take a path that reads more of the block (a
  * forced refresh). The game's memory holds the whole block: its words are the resource file of the font (ids 38..53, data/res/NNN_*.bin of the resources the

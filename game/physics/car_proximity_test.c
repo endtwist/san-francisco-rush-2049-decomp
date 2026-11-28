@@ -8,7 +8,7 @@
  * ROM: 0x8010C6C8
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 s32 pp_car_proximity_test(const s16 *player_index, const f32 *point, const f32 *radius_in, f32 *radial_error);
 
@@ -21,9 +21,9 @@ s32 pp_car_proximity_test(const s16 *player_index, const f32 *point, const f32 *
     f32 distance_squared;
     f32 gap;
 
-    if (!NAT_AT(cars, index).done_a)
+    if (!ARRAY_AT(cars, index).done_a)
         return 0;
-    player = &NAT_AT(game_car, index);
+    player = &ARRAY_AT(game_car, index);
     delta[0] = player->pos[0] - point[0];
     delta[1] = player->pos[1] - point[1];
     delta[2] = player->pos[2] - point[2];

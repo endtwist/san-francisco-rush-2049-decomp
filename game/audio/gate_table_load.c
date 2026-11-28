@@ -12,8 +12,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "track_blob.h"
 
 #define CHECKPOINT_HEADER_SIZE 12
@@ -52,7 +52,7 @@ static void checkpoint_load(s32 i, u32 at)
 /* The 20 s16 crossing cells of a section: the model holds the first eleven as Checkpoint members and the rest in checkpoint_cells_tail. */
 static void checkpoint_cells_clear(s32 i)
 {
-    Checkpoint *c = &NAT_AT(checkpoints, i);
+    Checkpoint *c = &ARRAY_AT(checkpoints, i);
     s32 j;
     c->node = 0;
     c->first_point = 0;
@@ -63,7 +63,7 @@ static void checkpoint_cells_clear(s32 i)
         c->second_point_rest[j] = 0;
     c->index = 0;
     for (j = 0; j < 9; j++)
-        NAT_AT(checkpoint_cells_tail, i).cell[j] = 0;
+        ARRAY_AT(checkpoint_cells_tail, i).cell[j] = 0;
 }
 
 void gate_table_load(void)

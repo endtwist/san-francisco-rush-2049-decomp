@@ -7,7 +7,7 @@
  * ROM: 0x800BF0A4 (164 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 SndNode *snd_handle_lookup(s32 h);
 s32 voice_is_active(s32 id);
 
@@ -15,7 +15,7 @@ s32 voice_playing_check(s32 arg0)
 {
     s32 result;
     SndNode *node;
-    nat_snd_lock_take();
+    snd_mutex_take();
     node = snd_handle_lookup(arg0);
     if (node != NULL) {
         if (node->state_s32 == 1 || node->state_s32 == 3)
@@ -27,6 +27,6 @@ s32 voice_playing_check(s32 arg0)
     } else {
         result = 0;
     }
-    nat_snd_lock_give();
+    snd_mutex_give();
     return result;
 }

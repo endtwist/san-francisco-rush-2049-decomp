@@ -8,7 +8,7 @@
  * ROM: 0x800987E8 (120 bytes)
  */
 #include "native/types.h"
-#include "native/nat_voice.h"
+#include "native/voice.h"
 u32 sndFXCheck(u32 value);
 
 /* True while the voice with this id is playing: it holds a slot of the voice table and, once started, its effect is live. */

@@ -14,8 +14,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "audio/snd_layer.h"
 #include <string.h>
 #include "input/input.h"
@@ -77,12 +77,12 @@ void car_sound_update(Car *model)
     s32 i;
     if (!sfx_enable.enabled)
         return;
-    if (NAT_AT(car_sound_skip_next, original_slot)) {
-        NAT_AT(car_sound_skip_next, original_slot) = 0;
+    if (ARRAY_AT(car_sound_skip_next, original_slot)) {
+        ARRAY_AT(car_sound_skip_next, original_slot) = 0;
         return;
     }
-    NAT_AT(car_sound_skip_next, original_slot) = 1;
-    if (!NAT_AT(sfx_ready, original_slot))
+    ARRAY_AT(car_sound_skip_next, original_slot) = 1;
+    if (!ARRAY_AT(sfx_ready, original_slot))
         return;
     car_engine_sound_update(model);
     slot = model->slot;
@@ -91,14 +91,14 @@ void car_sound_update(Car *model)
         level = value = 0.0f;
         for (i = 0; i < 4; i++) {
             if (contact_of(model, i) == 0) {
-                weighted = power_of(model, i) * NAT_AT(wheel_sound_weights, i);
-                value = (weighted - NAT_AT(wheel_sound_weights, i) / 2.0f) + (f32)1;
+                weighted = power_of(model, i) * ARRAY_AT(wheel_sound_weights, i);
+                value = (weighted - ARRAY_AT(wheel_sound_weights, i) / 2.0f) + (f32)1;
                 style = style < value ? value : style;
                 value = weighted * 0.6f;
                 level = level < value ? value : level;
             }
         }
-        entry = &NAT_AT(car_wheel_layers, slot);
+        entry = &ARRAY_AT(car_wheel_layers, slot);
         if (entry->handle == -1 && level > 0.0f) {
             if (model->kind == 2)
                 entry->handle = (s32)snd_play(36, (s32)model->slot, 2, 2);
@@ -123,20 +123,20 @@ void car_sound_update(Car *model)
         return;
     rf_car_surface_layers(model);
     car_impact_feedback(model);
-    if (timer_sec < NAT_AT(horn_last_time, original_slot))
-        NAT_AT(horn_last_time, original_slot) = 0.0f;
-    if (!(model->flags & 16) && (NAT_AT(players, original_slot).edge & (u32)NAT_AT(players, original_slot).horn) &&
-        timer_sec - NAT_AT(horn_last_time, original_slot) > 0.1f) {
-        NAT_AT(horn_last_time, original_slot) = timer_sec;
-        NAT_AT(horn_handle, original_slot) =
-            (s32)snd_play(NAT_AT(car_tex_index, 81 + original_slot * 13 + model->car_type) + 26, original_slot, 1, 4);
+    if (timer_sec < ARRAY_AT(horn_last_time, original_slot))
+        ARRAY_AT(horn_last_time, original_slot) = 0.0f;
+    if (!(model->flags & 16) && (ARRAY_AT(players, original_slot).edge & (u32)ARRAY_AT(players, original_slot).horn) &&
+        timer_sec - ARRAY_AT(horn_last_time, original_slot) > 0.1f) {
+        ARRAY_AT(horn_last_time, original_slot) = timer_sec;
+        ARRAY_AT(horn_handle, original_slot) =
+            (s32)snd_play(ARRAY_AT(car_tex_index, 81 + original_slot * 13 + model->car_type) + 26, original_slot, 1, 4);
     }
     if (model->bog_state == 1) {
-        NAT_AT(bog_sound_handle, original_slot) = (s32)snd_play(25, original_slot, 2, 1);
+        ARRAY_AT(bog_sound_handle, original_slot) = (s32)snd_play(25, original_slot, 2, 1);
         model->bog_state = 2;
     } else if (model->bog_state == 3) {
-        snd_free(NAT_AT(bog_sound_handle, original_slot));
-        NAT_AT(bog_sound_handle, original_slot) = -1;
+        snd_free(ARRAY_AT(bog_sound_handle, original_slot));
+        ARRAY_AT(bog_sound_handle, original_slot) = -1;
         model->bog_state = 0;
     }
 }

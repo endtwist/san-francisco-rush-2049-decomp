@@ -5,7 +5,7 @@
  * ROM: 0x80023544 (32 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 #include "musyx.h"
 
 

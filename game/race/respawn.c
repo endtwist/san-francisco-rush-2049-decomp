@@ -16,7 +16,7 @@
  * (the high half of its route word). The slot records slots[slot] (kind 6 = battle arena: places on the arena node graph).
  *
  * Native: the cars are cars[] (Car), the records game_car[] (CarData), the node graph road_graph.branches (RoadBranch records with their point runs),
- * the route lists routes[k].points and the point table route_pts: road_data_load's typed tables, read in place (native/nat_track_b6.h). The
+ * the route lists routes[k].points and the point table route_pts: road_data_load's typed tables, read in place (native/track_b6.h). The
  * checkpoints are checkpoints[]: cp_first_point names a route's first point of a section, cp_node_window a road node's section window.
  * The converted callees (syminit, respawn_node_select, car_route_marker_init, matrix_heading, mat3_rot02, mat3_copy, make_quat_from_uvs,
  * vec3_mul_mat3) are called directly, as are trk_surface_probe_poly (on local copies of the position and matrix), car_orient_on_path,
@@ -30,9 +30,9 @@
 #include <stdlib.h>
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_track_b6.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/track_b6.h"
 #include "race/race.h"
 s32 viDeadlinePassed(void);   /* boot/boot_vi.c */
 
@@ -51,8 +51,8 @@ s16 path_nearest_point(const RoadPoint *pos, s16 set);
 s32 path_dist_to_section(const RoadView *road, s32 mode, s32 path, s32 point, s32 sec);
 void path_pos_advance(const RoadView *road, s32 mode, s32 segment, s32 distance, s32 increment, s32 *out_segment, s32 *out_distance);
 const CollPoly *trk_surface_probe_poly(f32 pos[3], f32 out[3], f32 mat[9]);   /* camera/trk_surface_probe.c */
-float nat_rom_sinf(float x);   /* libultra __sinf, __cosf (native/nat_host.c) */
-float nat_rom_cosf(float x);
+float lib_rom_sinf(float x);   /* libultra __sinf, __cosf (native/host.c) */
+float lib_rom_cosf(float x);
 
 _Static_assert(offsetof(Car, resurrect_uvs_22) == offsetof(Car, resurrect_uvs_00) + 8 * sizeof(f32) && offsetof(Car, resurrect_uvs_12) == offsetof(Car, resurrect_uvs_00) + 5 * sizeof(f32),
                "the orientation block is not nine consecutive floats");
@@ -112,7 +112,7 @@ static void zero_grid(Car *car)
 /* the grid offset of row `row` of the table grid_ofs */
 static void set_grid(Car *car, s32 row)
 {
-    const grid_ofs_t *g = &NAT_AT(grid_ofs, row);
+    const grid_ofs_t *g = &ARRAY_AT(grid_ofs, row);
 
     car->grid_pos_x = g->x;
     car->grid_pos_y = g->y;
@@ -188,18 +188,18 @@ void race_respawn_place(Car *car)
     if (elimination_rule != 0 && car->resurrect_velocity != 0.0f && car->reset_requested == 0)
         return;
     car->reset_requested = 0;
-    arena = NAT_AT(slots, slot).kind == 6;
+    arena = ARRAY_AT(slots, slot).kind == 6;
     if (arena) {
-        if (car->clock < NAT_AT(arena_last_placed, car->slot))
-            NAT_AT(arena_last_placed, car->slot) = 0.0f;
+        if (car->clock < ARRAY_AT(arena_last_placed, car->slot))
+            ARRAY_AT(arena_last_placed, car->slot) = 0.0f;
     }
     relocate = 0;
     if (arena && car->index == 0 && ARENA_RELOCATE_MODE != 0) {
         f32 now = car->clock;
 
-        if (NAT_AT(arena_last_placed, car->slot) + 2.0f < now && elimination_rule == 0) {
+        if (ARRAY_AT(arena_last_placed, car->slot) + 2.0f < now && elimination_rule == 0) {
             relocate = 1;
-            NAT_AT(arena_last_placed, car->slot) = now;
+            ARRAY_AT(arena_last_placed, car->slot) = now;
         }
     }
     placed = car->resurrect_velocity;
@@ -222,8 +222,8 @@ void race_respawn_place(Car *car)
         pp_syminit(car);
         if (gstate & 8) {
             /* attract: start at the route's speed for the current section */
-            s32 route = (s16)((u32)NAT_AT(game_car, slot).route >> 16);
-            s32 sec = cp_first_point(&NAT_AT(checkpoints, car->last_cp), route);
+            s32 route = (s16)((u32)ARRAY_AT(game_car, slot).route >> 16);
+            s32 sec = cp_first_point(&ARRAY_AT(checkpoints, car->last_cp), route);
             s32 v = pp_f2i_s32(route_speed(route, sec) * ATTRACT_START_SPEED_SCALE / 2.0f);
             f32 fv;
 
@@ -239,11 +239,11 @@ void race_respawn_place(Car *car)
             car->tire2_angvel = car->TIREV_2_z / car->tire2_tradius;
             car->tire3_angvel = car->TIREV_3_z / car->tire3_tradius;
         }
-        NAT_AT(cars, slot).selected = 1;
+        ARRAY_AT(cars, slot).selected = 1;
         return;
     }
 
-    rec = &NAT_AT(game_car, slot);
+    rec = &ARRAY_AT(game_car, slot);
     if (relocate) {
         /* arena: drop the car where it is, facing along the ground */
         const CollPoly *hit;
@@ -269,14 +269,14 @@ void race_respawn_place(Car *car)
                 blocked = 1;
             } else {
                 pp_matrix_heading(&car->resurrect_uvs_00, &head2);
-                s = nat_rom_sinf(head + head2);
-                c = nat_rom_cosf(head + head2);
+                s = lib_rom_sinf(head + head2);
+                c = lib_rom_cosf(head + head2);
                 mat3_rot02(-s, c, (f32 (*)[3])&car->resurrect_uvs_00);
                 blocked = 0;
             }
         } else {
-            s = nat_rom_sinf(head);
-            c = nat_rom_cosf(head);
+            s = lib_rom_sinf(head);
+            c = lib_rom_cosf(head);
             /* the orientation block becomes the identity (c_identity) */
             car->resurrect_uvs_00 = 1.0f; car->resurrect_uvs_01 = 0.0f; car->resurrect_uvs_02 = 0.0f;
             car->resurrect_uvs_10 = 0.0f; car->resurrect_uvs_11 = 1.0f; car->resurrect_uvs_12 = 0.0f;
@@ -331,13 +331,13 @@ void race_respawn_place(Car *car)
             }
         } else {
             /* nearest point of the car's AI route inside the current section */
-            s32 route = (s16)((u32)NAT_AT(game_car, car->slot).route >> 16);
+            s32 route = (s16)((u32)ARRAY_AT(game_car, car->slot).route >> 16);
             f32 x = car->resurrect_pos_x, y = car->resurrect_pos_y, z = car->resurrect_pos_z;
             f32 best = FAR_DISTANCE;
             s32 bi = 0;
             s32 cp = car->last_cp, nx = car->next_cp;
-            s32 end = nx < cp ? (s32)(u16)route_count(route) : cp_first_point(&NAT_AT(checkpoints, nx), route);
-            s32 i = cp_first_point(&NAT_AT(checkpoints, cp), route);
+            s32 end = nx < cp ? (s32)(u16)route_count(route) : cp_first_point(&ARRAY_AT(checkpoints, nx), route);
+            s32 i = cp_first_point(&ARRAY_AT(checkpoints, cp), route);
 
             if (i < end) {
                 for (; i < end; i++) {
@@ -417,8 +417,8 @@ void race_respawn_place(Car *car)
 
                     set_point(node2, idx2, &x, &y, &z);
                     place_at(car, x, y, z);
-                    if ((nx < cp && idx2 < cp_first_point(&NAT_AT(checkpoints, cp), node2))
-                        || (cp < nx && !(idx2 < cp_first_point(&NAT_AT(checkpoints, nx), node2))))
+                    if ((nx < cp && idx2 < cp_first_point(&ARRAY_AT(checkpoints, cp), node2))
+                        || (cp < nx && !(idx2 < cp_first_point(&ARRAY_AT(checkpoints, nx), node2))))
                         checkpoint(car);
                 }
             } else {
@@ -428,8 +428,8 @@ void race_respawn_place(Car *car)
                 if (!mode_is3(game_mode, 1, 6, 4)) {
                     s32 cp = car->last_cp, nx = car->next_cp;
 
-                    if ((nx < cp && idx2 < NAT_AT(checkpoints, cp).node)
-                        || (cp < nx && !(idx2 < NAT_AT(checkpoints, nx).node)))
+                    if ((nx < cp && idx2 < ARRAY_AT(checkpoints, cp).node)
+                        || (cp < nx && !(idx2 < ARRAY_AT(checkpoints, nx).node)))
                         checkpoint(car);
                 }
             }

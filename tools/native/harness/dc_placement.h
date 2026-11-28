@@ -9,21 +9,21 @@
 #define DC_PLACEMENT_H
 #include <stdlib.h>
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
 #include "physics/venue_native.h"
 #include "core/test/rdram_mirror.h"
 
 static inline void dc_placement_objects_import(s32 count)
 {
     Target **objects = (Target **)calloc((size_t)(count > 0 ? count : 1), sizeof(Target *));
-    u32 keys = level.placement_keys != NULL ? nat_map_n64(level.placement_keys) : 0;
+    u32 keys = level.placement_keys != NULL ? n64_map(level.placement_keys) : 0;
 
     for (s32 i = 0; keys != 0 && i < count; i++) {
-        u32 key = nat_peek_u32(keys + (u32)i * 4u);
+        u32 key = n64_peek_u32(keys + (u32)i * 4u);
 
         /* a key the original did not overwrite is no address: no object was made for it */
-        objects[i] = (key & ~(GC_RDRAM_SIZE - 1u)) == GC_KSEG0(0) ? (Target *)nat_obj_at(NAT_SID_Target, key) : NULL;
+        objects[i] = (key & ~(GC_RDRAM_SIZE - 1u)) == GC_KSEG0(0) ? (Target *)n64_obj_at(SID_Target, key) : NULL;
     }
     placement_objects_set(objects, count);
 }

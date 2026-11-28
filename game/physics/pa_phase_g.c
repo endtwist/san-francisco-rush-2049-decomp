@@ -12,7 +12,7 @@
  */
 #include "native/types.h"
 #include "physics/physai.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void phys_phase_g(Car *car);
 
@@ -45,7 +45,7 @@ void phys_phase_g(Car *car)
         if (fabsf(v[2]) < eps)
             v[2] = 0.0f;
     }
-    if (NAT_AT(game_car, car->slot).pl_excluded != 2)
+    if (ARRAY_AT(game_car, car->slot).pl_excluded != 2)
         car->magvel = phys_ground_speed(v);
     speed = car->magvel;
     if (speed > 300.0f) {

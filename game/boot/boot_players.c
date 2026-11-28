@@ -44,7 +44,7 @@
  */
 #include <string.h>
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 /* the callees (native, typed) */
 s8 pp_pak_enabled_get(s32 port);
@@ -140,13 +140,13 @@ static ProfileRef *profile_step(const ProfileRef *n, int back) { return back ? p
 static u8 profile_pad(const ProfileRef *n) { return n->slot->note->note->port; }
 static ProfileRef *list_first(void) { return ghost_refs_a.first; }
 static ProfileRef *list_last(void) { return ghost_refs_a.last; }
-static ProfileRef *default_profile(s32 p) { return &NAT_AT(default_car, p); }
-static ProfileRef *car_of(s32 p) { return NAT_AT(players, p).profile; }
-static void car_set(s32 p, ProfileRef *car) { NAT_AT(players, p).profile = car; }
+static ProfileRef *default_profile(s32 p) { return &ARRAY_AT(default_car, p); }
+static ProfileRef *car_of(s32 p) { return ARRAY_AT(players, p).profile; }
+static void car_set(s32 p, ProfileRef *car) { ARRAY_AT(players, p).profile = car; }
 
 /* row-flag tables: the 14 flags of player p */
-static s8 *avail_of(s32 p) { return &NAT_AT(players_row_enabled, p * ROWS); }
-static s8 *shown_of(s32 p) { return &NAT_AT(rows_enabled, p * ROWS); }
+static s8 *avail_of(s32 p) { return &ARRAY_AT(players_row_enabled, p * ROWS); }
+static s8 *shown_of(s32 p) { return &ARRAY_AT(rows_enabled, p * ROWS); }
 
 /* the string-table column of every text lookup: (s8)(language byte - 1) */
 static s8 last_bank(void) { return (s8)(lang.language - 1); }
@@ -198,7 +198,7 @@ void fe_players_pad_status(void)
             s32 i;
 
             for (i = 0; i < num_humans; i++)
-                if (k == NAT_AT(player_pad, i)) NAT_AT(panel_snap, i) = 1;
+                if (k == ARRAY_AT(player_pad, i)) ARRAY_AT(panel_snap, i) = 1;
         }
         pad_status[k] = 0;
         for (node = list_first(); node != NULL; node = profile_next(node))
@@ -224,20 +224,20 @@ void fe_players_row_flags(s32 p)
     for (i = lo; i <= hi; i++) {
         s8 *a = avail_of(i);
         s8 *b = shown_of(i);
-        s32 q = NAT_AT(player_pad, i);
-        u32 sub = NAT_AT(player_substate, i);
+        s32 q = ARRAY_AT(player_pad, i);
+        u32 sub = ARRAY_AT(player_substate, i);
         s32 s, j;
         u32 v;
         int four;
 
         a[0] = 1;
-        NAT_AT(pad_profiles, i) = (s8)NAT_AT(pad_status, q);
+        ARRAY_AT(pad_profiles, i) = (s8)ARRAY_AT(pad_status, q);
         a[1] = 1;
         a[2] = 0;
-        s = NAT_AT(pad_profiles, i);
+        s = ARRAY_AT(pad_profiles, i);
         for (j = 0; j < 8; j++) a[3 + j] = j < s;
         v = s >= 0;
-        if (v) v = NAT_AT(pad_busy, q) == 0;
+        if (v) v = ARRAY_AT(pad_busy, q) == 0;
         a[0xB] = (s8)v;
         a[0xC] = 0 < s;
         a[0xD] = 0;
@@ -247,14 +247,14 @@ void fe_players_row_flags(s32 p)
         b[1] = four ? 1 : a[1] != 0;
         v = s < 1;
         if (!v) {
-            v = NAT_AT(pad_busy, q) != 0;
+            v = ARRAY_AT(pad_busy, q) != 0;
             if (v) v = sub != SUB_CAR;
         }
         b[2] = (s8)v;
         for (j = 3; j < ROWS; j++) b[j] = a[j];
-        NAT_AT(rows_visible, i) = 0;
+        ARRAY_AT(rows_visible, i) = 0;
         for (j = 0; j < ROWS; j++)
-            if (b[j] != 0) NAT_AT(rows_visible, i) = (s8)(NAT_AT(rows_visible, i) + 1);
+            if (b[j] != 0) ARRAY_AT(rows_visible, i) = (s8)(ARRAY_AT(rows_visible, i) + 1);
     }
 }
 
@@ -269,7 +269,7 @@ void fe_players_set_substate(s32 p, s32 k)
         ProfileRef *head = list_first(), *o = head;
         s32 r;
 
-        NAT_AT(players_profile, p).slot = NULL;
+        ARRAY_AT(players_profile, p).slot = NULL;
         if (head != NULL) {
             ProfileRef *car = car_of(p);
 
@@ -280,42 +280,42 @@ void fe_players_set_substate(s32 p, s32 k)
         }
         car_set(p, NULL);
         if (o == NULL || o->slot->note == NULL) {
-            u32 st = NAT_AT(player_substate, p);
+            u32 st = ARRAY_AT(player_substate, p);
 
-            NAT_AT(players_profile, p).slot = default_profile(p);
-            if (st != SUB_NAME && st != SUB_CAR) NAT_AT(player_pad, p) = (s8)NAT_AT(players, p).port;
-            r = NAT_AT(cursor_row, p);
-            if (r >= ROW_CARS_FIRST && r < ROW_CARS_END) NAT_AT(cursor_row, p) = 0;
+            ARRAY_AT(players_profile, p).slot = default_profile(p);
+            if (st != SUB_NAME && st != SUB_CAR) ARRAY_AT(player_pad, p) = (s8)ARRAY_AT(players, p).port;
+            r = ARRAY_AT(cursor_row, p);
+            if (r >= ROW_CARS_FIRST && r < ROW_CARS_END) ARRAY_AT(cursor_row, p) = 0;
         } else {
             ProfileRef *v;
 
-            NAT_AT(players_profile, p).slot = o;
-            NAT_AT(player_pad, p) = (s8)profile_pad(o);
-            r = NAT_AT(cursor_row, p);
+            ARRAY_AT(players_profile, p).slot = o;
+            ARRAY_AT(player_pad, p) = (s8)profile_pad(o);
+            r = ARRAY_AT(cursor_row, p);
             if (r >= ROW_CARS_FIRST && r < ROW_CARS_END) {
-                NAT_AT(cursor_row, p) = ROW_CARS_FIRST;
+                ARRAY_AT(cursor_row, p) = ROW_CARS_FIRST;
                 for (v = head; v != NULL && v != o; v = profile_next(v))
                     if (profile_pad(v) == profile_pad(o)) {
-                        r = NAT_AT(cursor_row, p);
-                        if (r < 10) NAT_AT(cursor_row, p) = r + 1;
+                        r = ARRAY_AT(cursor_row, p);
+                        if (r < 10) ARRAY_AT(cursor_row, p) = r + 1;
                     }
             }
         }
-        NAT_AT(confirmed, p) = 0;
+        ARRAY_AT(confirmed, p) = 0;
     } else if (k == SUB_NAME) {
-        memset(&NAT_AT(players_name_text, p * 13), 0, 13);
-        NAT_AT(name_key, p) = 0;
-        NAT_AT(name_length, p) = 0;
+        memset(&ARRAY_AT(players_name_text, p * 13), 0, 13);
+        ARRAY_AT(name_key, p) = 0;
+        ARRAY_AT(name_length, p) = 0;
         car_set(p, NULL);
     } else if (k == SUB_CAR) {
-        NAT_AT(car_row, p) = 1;
-        NAT_AT(name_pending, p) = 0;
-        NAT_AT(name_answer, p) = 0;
-        NAT_AT(dialog_open, p) = 0;
+        ARRAY_AT(car_row, p) = 1;
+        ARRAY_AT(name_pending, p) = 0;
+        ARRAY_AT(name_answer, p) = 0;
+        ARRAY_AT(dialog_open, p) = 0;
         car_set(p, NULL);
     }
-    NAT_AT(player_substate, p) = (u32)k;
-    NAT_AT(panel_snap, p) = 1;
+    ARRAY_AT(player_substate, p) = (u32)k;
+    ARRAY_AT(panel_snap, p) = 1;
     fe_players_row_flags(p);
 }
 
@@ -343,7 +343,7 @@ void fe_players_entry_init(s32 p)
     const f32 z = 100.0f;
 
     p = (s8)p;
-    panel = &NAT_AT(players_panels, p);
+    panel = &ARRAY_AT(players_panels, p);
     for (r = 0; r != PANEL_ROWS; r++) {
         ResultsRow *row = &panel->rows[r];
         u32 lay, id, fl;
@@ -352,7 +352,7 @@ void fe_players_entry_init(s32 p)
         if (row->handle != -1) continue;
         lay = 1u << (p & 31);
         matrix_identity(row);
-        str = pp_res_record_find_by_name(NAT_AT(row_names, row->kind), 0, last_bank(), 1);
+        str = pp_res_record_find_by_name(ARRAY_AT(row_names, row->kind), 0, last_bank(), 1);
         id = (u32)row->kind;
         fl = id == 0 || id == 1 || id == 2 || id == 7 || id == 8 || id == 9 ? 0x42000u : 0u;
         h = pp_sign_extend_call(str, row_xform(row), -1, fl);
@@ -404,8 +404,8 @@ void fe_players_entry_init(s32 p)
         b_alt->pos[1] = y;
         b_alt->pos[2] = z;
     }
-    NAT_AT(panel_built, p) = 1;
-    NAT_AT(panel_snap, p) = 1;
+    ARRAY_AT(panel_built, p) = 1;
+    ARRAY_AT(panel_snap, p) = 1;
     pp_view_records_reset_all();
 }
 
@@ -426,7 +426,7 @@ static s32 other_in(s32 p, u32 st)
     s32 v = 0, q;
 
     for (q = 0; q < num_humans; q = (s8)(q + 1))
-        if (q != p && NAT_AT(player_substate, q) == st) v = 1;
+        if (q != p && ARRAY_AT(player_substate, q) == st) v = 1;
     return v;
 }
 s32 fe_players_other_in_name(s32 p) { return other_in(p, SUB_NAME); }
@@ -469,9 +469,9 @@ static void walk_list(ProfileRef **sel, ProfileRef *v, int back, s32 pad)
  * 12 while nobody is in 4 */
 static int row_accept(s32 p)
 {
-    if (fe_players_car_taken(NAT_AT(players_profile, p).slot, p) == 1) return 0;
-    if (NAT_AT(cursor_row, p) == ROW_NAME && fe_players_other_in_name(p) == 1) return 0;
-    if (NAT_AT(cursor_row, p) != ROW_CAR_CHOICE) return 1;
+    if (fe_players_car_taken(ARRAY_AT(players_profile, p).slot, p) == 1) return 0;
+    if (ARRAY_AT(cursor_row, p) == ROW_NAME && fe_players_other_in_name(p) == 1) return 0;
+    if (ARRAY_AT(cursor_row, p) != ROW_CAR_CHOICE) return 1;
     return fe_players_other_in_car(p) != 1;
 }
 
@@ -480,14 +480,14 @@ static int row_accept(s32 p)
  * flag */
 static s32 cursor_step(s32 p, s32 dir)
 {
-    ProfileRef **sel = &NAT_AT(players_profile, p).slot;
+    ProfileRef **sel = &ARRAY_AT(players_profile, p).slot;
     s8 *avail = avail_of(p);
-    s32 pad = NAT_AT(player_pad, p);
-    s32 r = NAT_AT(cursor_row, p) + dir;
+    s32 pad = ARRAY_AT(player_pad, p);
+    s32 r = ARRAY_AT(cursor_row, p) + dir;
 
-    NAT_AT(cursor_row, p) = r;
-    if (dir < 0 && r < 0) { r = 13; NAT_AT(cursor_row, p) = 13; }
-    if (dir > 0 && r >= ROWS) { NAT_AT(cursor_row, p) = 0; r = 0; }
+    ARRAY_AT(cursor_row, p) = r;
+    if (dir < 0 && r < 0) { r = 13; ARRAY_AT(cursor_row, p) = 13; }
+    if (dir > 0 && r >= ROWS) { ARRAY_AT(cursor_row, p) = 0; r = 0; }
     if (r >= ROW_CARS_FIRST && r < ROW_CARS_END) {
         s32 a1 = avail[r];
 
@@ -510,15 +510,15 @@ static s32 cursor_step(s32 p, s32 dir)
  * the profiles). */
 void fe_players_choose(s32 p)
 {
-    ProfileRef **sel = &NAT_AT(players_profile, p).slot;
+    ProfileRef **sel = &ARRAY_AT(players_profile, p).slot;
     s8 *avail = avail_of(p);
-    PlayerRec *pl = &NAT_AT(players, p);
-    int search = avail[NAT_AT(cursor_row, p)] == 0 || !row_accept(p);
+    PlayerRec *pl = &ARRAY_AT(players, p);
+    int search = avail[ARRAY_AT(cursor_row, p)] == 0 || !row_accept(p);
     u32 in;
     u32 ev;
 
     while (search) {
-        NAT_AT(confirmed, p) = 0;
+        ARRAY_AT(confirmed, p) = 0;
         if (cursor_step(p, -1) == 0) continue;
         search = !row_accept(p);
     }
@@ -527,7 +527,7 @@ void fe_players_choose(s32 p)
         s32 r;
 
         pp_menu_input_sound_play((s32)in);
-        r = NAT_AT(cursor_row, p);
+        r = ARRAY_AT(cursor_row, p);
         car_set(p, r >= ROW_CARS_FIRST && r < ROW_CARS_END ? *sel : default_profile(p));
         fe_players_row_flags(-1);
         fe_players_set_substate(p, SUB_CHOSEN);
@@ -535,13 +535,13 @@ void fe_players_choose(s32 p)
         s32 r;
 
         pp_menu_input_sound_play((s32)in);
-        r = NAT_AT(cursor_row, p);
+        r = ARRAY_AT(cursor_row, p);
         if (r >= ROW_CARS_FIRST && r < ROW_CARS_END) {
             car_set(p, *sel);
             fe_players_row_flags(-1);
-            if (NAT_AT(confirmed, p) != 1) fe_players_set_substate(p, SUB_CHOSEN);
+            if (ARRAY_AT(confirmed, p) != 1) fe_players_set_substate(p, SUB_CHOSEN);
             else if (pp_profile_load(car_of(p)) != 0) {
-                NAT_AT(player_board_active, p) = 1;
+                ARRAY_AT(player_board_active, p) = 1;
                 pp_pak_file_active_set(car_of(p)->slot->note, 1);
                 fe_players_set_substate(p, SUB_RELEASE);
             }
@@ -550,15 +550,15 @@ void fe_players_choose(s32 p)
             case 0:
                 car_set(p, default_profile(p));
                 fe_players_row_flags(-1);
-                if (NAT_AT(confirmed, p) != 1) fe_players_set_substate(p, SUB_CHOSEN);
+                if (ARRAY_AT(confirmed, p) != 1) fe_players_set_substate(p, SUB_CHOSEN);
                 else {
-                    NAT_AT(player_board_active, p) = 1;
+                    ARRAY_AT(player_board_active, p) = 1;
                     pp_pak_file_active_set(car_of(p)->slot->note, 1);
                     fe_players_set_substate(p, SUB_RELEASE);
                 }
                 break;
             case ROW_NAME: fe_players_set_substate(p, SUB_NAME); break;
-            case ROW_CAR_CHOICE: NAT_AT(car_row, p) = 0; fe_players_set_substate(p, SUB_CAR); break;
+            case ROW_CAR_CHOICE: ARRAY_AT(car_row, p) = 0; fe_players_set_substate(p, SUB_CAR); break;
             case ROW_OPTIONS: fe_players_set_substate(p, 6); break;
             default: break;
             }
@@ -569,39 +569,39 @@ void fe_players_choose(s32 p)
     }
     ev = pl->repeat;
     if (ev & 0x3000) {
-        s32 r = NAT_AT(cursor_row, p);
+        s32 r = ARRAY_AT(cursor_row, p);
 
         if (r == 0 || (r >= ROW_CARS_FIRST && r < ROW_CARS_END)) {
-            NAT_AT(confirmed, p) = NAT_AT(confirmed, p) == 0;
+            ARRAY_AT(confirmed, p) = ARRAY_AT(confirmed, p) == 0;
         } else {
             if (r != 1) return;
             if (ev & 0x2000) {
-                NAT_AT(player_pad, p) = (s8)(NAT_AT(player_pad, p) + 1);
-                if (NAT_AT(player_pad, p) >= 4) NAT_AT(player_pad, p) = 0;
+                ARRAY_AT(player_pad, p) = (s8)(ARRAY_AT(player_pad, p) + 1);
+                if (ARRAY_AT(player_pad, p) >= 4) ARRAY_AT(player_pad, p) = 0;
             } else {
-                NAT_AT(player_pad, p) = (s8)(NAT_AT(player_pad, p) - 1);
-                if (NAT_AT(player_pad, p) < 0) NAT_AT(player_pad, p) = 3;
+                ARRAY_AT(player_pad, p) = (s8)(ARRAY_AT(player_pad, p) - 1);
+                if (ARRAY_AT(player_pad, p) < 0) ARRAY_AT(player_pad, p) = 3;
             }
             fe_players_row_flags(p);
-            NAT_AT(panel_snap, p) = 1;
+            ARRAY_AT(panel_snap, p) = 1;
         }
         menu_input_sound_leftright((s32)pl->edge);
         return;
     }
     if (ev & 0x400) {
         menu_input_sound_updown((s32)pl->edge);
-        NAT_AT(confirmed, p) = 0;
+        ARRAY_AT(confirmed, p) = 0;
         for (;;) {
-            if (NAT_AT(cursor_row, p) == 3 && avail[3] != 0 && walk_from(sel, 1, NAT_AT(player_pad, p)) != NULL) return;
+            if (ARRAY_AT(cursor_row, p) == 3 && avail[3] != 0 && walk_from(sel, 1, ARRAY_AT(player_pad, p)) != NULL) return;
             if (cursor_step(p, -1) == 0) continue;
             if (row_accept(p)) return;
         }
     }
     if (ev & 0x800) {
         menu_input_sound_updown((s32)pl->edge);
-        NAT_AT(confirmed, p) = 0;
+        ARRAY_AT(confirmed, p) = 0;
         for (;;) {
-            if (NAT_AT(cursor_row, p) == 10 && avail[10] != 0 && walk_from(sel, 0, NAT_AT(player_pad, p)) != NULL) return;
+            if (ARRAY_AT(cursor_row, p) == 10 && avail[10] != 0 && walk_from(sel, 0, ARRAY_AT(player_pad, p)) != NULL) return;
             if (cursor_step(p, 1) == 0) continue;
             if (row_accept(p)) return;
         }
@@ -618,7 +618,7 @@ void fe_players_leave(void)
 
     for (i = 0; i < num_humans; i++) {
         s32 p = (s8)i;
-        PlayersPanel *panel = &NAT_AT(players_panels, p);
+        PlayersPanel *panel = &ARRAY_AT(players_panels, p);
         UiBox *box;
 
         for (r = 0; r != PANEL_ROWS; r++) {
@@ -628,11 +628,11 @@ void fe_players_leave(void)
             scene_node_release_one((s16)row->handle);
             row->handle = -1;
         }
-        NAT_AT(panel_built, p) = 0;
-        box = NAT_AT(players_boxes, i).box;
+        ARRAY_AT(panel_built, p) = 0;
+        box = ARRAY_AT(players_boxes, i).box;
         if (box != NULL) {
             ui_box_release(box);
-            NAT_AT(players_boxes, i).box = NULL;
+            ARRAY_AT(players_boxes, i).box = NULL;
         }
     }
     fe_mainui_close();
@@ -669,12 +669,12 @@ void fe_players_setup(void)
     for (i = 0; i < num_humans; i++) {
         s32 n, h, lh;
 
-        NAT_AT(team_table, i) = (s8)i;
-        NAT_AT(players, i).port = (u8)i;
-        NAT_AT(cursor_row, i) = 3;
+        ARRAY_AT(team_table, i) = (s8)i;
+        ARRAY_AT(players, i).port = (u8)i;
+        ARRAY_AT(cursor_row, i) = 3;
         fe_players_set_substate(i, 0);
         n = num_humans;
-        h = NAT_AT(players_row_layouts, (n - 1) * 4).height;
+        h = ARRAY_AT(players_row_layouts, (n - 1) * 4).height;
         pp_font_size_set(n < 2 ? 0xD : 0xB);
         h -= pp_text_line_height();
         pp_font_size_set(num_humans < 2 ? 0xA : 0xC);
@@ -704,7 +704,7 @@ void fe_players_setup(void)
     split_views_setup_2p_full_width((s32)c);
     pp_view_frame_quads_create();
     for (i = 0; i < num_humans; i++)
-        NAT_AT(players_boxes, i).box = pp_ui_box_create(-20, 0, -10, 10, 0xC0, 0, 0, 0);
+        ARRAY_AT(players_boxes, i).box = pp_ui_box_create(-20, 0, -10, 10, 0xC0, 0, 0, 0);
     players_sound = pp_NewMultiBlit(0, 0, &players_blit, 1);
     players_confirm = 0;
     controller_and_player_input_clear();
@@ -769,9 +769,9 @@ void fe_players_screen(void)
     n = num_humans;
     if (n > 0) {
         for (i = 0; i < num_humans; i++) {
-            PlayerRec *pl = &NAT_AT(players, i);
+            PlayerRec *pl = &ARRAY_AT(players, i);
 
-            switch (NAT_AT(player_substate, i)) {
+            switch (ARRAY_AT(player_substate, i)) {
             case SUB_CHOOSE:
                 fe_players_choose(i);
                 break;
@@ -798,7 +798,7 @@ void fe_players_screen(void)
                 break;
             }
             case SUB_RELEASE:
-                if (NAT_AT(player_board_active, i) != 0) break;
+                if (ARRAY_AT(player_board_active, i) != 0) break;
                 pp_visual_objects_update(1);
                 pp_pak_file_active_set(car_of(i)->slot->note, 0);
                 pp_pak_note_image_release(car_of(i));
@@ -834,7 +834,7 @@ void fe_players_screen(void)
         s32 all = 1;
 
         for (i = 0; i < n; i++)
-            if (NAT_AT(player_substate, i) != SUB_CHOSEN) all = 0;
+            if (ARRAY_AT(player_substate, i) != SUB_CHOSEN) all = 0;
         if (all == 1) players_confirm = 1;
     }
     if (abort_flag != 0) {
@@ -874,7 +874,7 @@ void fe_players_screen(void)
             if (k < n) {
                 /* a car could not be activated: every player's cursor row = 3 */
                 for (i = 0; i < num_humans; i++) {
-                    NAT_AT(cursor_row, i) = 3;
+                    ARRAY_AT(cursor_row, i) = 3;
                     fe_players_set_substate(i, 0);
                 }
             } else {
@@ -896,7 +896,7 @@ void fe_players_screen(void)
 }
 
 /* a name character, the byte before the buffer (an empty name) reading as no space */
-static u8 name_char(s32 p, s32 index) { return index >= 0 ? NAT_AT(players_name_text, p * 13 + index) : 0; }
+static u8 name_char(s32 p, s32 index) { return index >= 0 ? ARRAY_AT(players_name_text, p * 13 + index) : 0; }
 
 /* ROM: 0x803968C0 (sub-state 3, the name entry). Pad c = player_pad[p]: status < 0 or the pad busy: back to the entry
  * (fe_players_set_substate (p, 0)), and the input below still runs. The cursor name_key[p] on a 6 x 9 key grid (0..53) or the keys
@@ -912,15 +912,15 @@ static u8 name_char(s32 p, s32 index) { return index >= 0 ? NAT_AT(players_name_
  * the name is empty. */
 void fe_players_name_entry(s32 p)
 {
-    PlayerRec *pl = &NAT_AT(players, p);
-    s32 c = NAT_AT(player_pad, p);
-    s16 *cur = &NAT_AT(name_key, p);
-    s16 *len = &NAT_AT(name_length, p);
-    u8 *name = &NAT_AT(players_name_text, p * 13);
+    PlayerRec *pl = &ARRAY_AT(players, p);
+    s32 c = ARRAY_AT(player_pad, p);
+    s16 *cur = &ARRAY_AT(name_key, p);
+    s16 *len = &ARRAY_AT(name_length, p);
+    u8 *name = &ARRAY_AT(players_name_text, p * 13);
     u32 e, b;
     s32 v, n;
 
-    if (NAT_AT(pad_status, c) < 0 || NAT_AT(pad_busy, c) != 0) fe_players_set_substate(p, 0);
+    if (ARRAY_AT(pad_status, c) < 0 || ARRAY_AT(pad_busy, c) != 0) fe_players_set_substate(p, 0);
     e = pl->repeat;
     if (e & 0x400) {
         menu_input_sound_updown((s32)e);
@@ -965,24 +965,24 @@ void fe_players_name_entry(s32 p)
             }
             pp_FilterBadChars(name);
             if (name[0] != 0) {
-                ProfileRef *obj = profile_note_create((s32)NAT_AT(player_pad, p), name);
+                ProfileRef *obj = profile_note_create((s32)ARRAY_AT(player_pad, p), name);
 
                 if (obj != NULL) {
                     s32 q;
 
                     car_set(p, obj);
                     fe_players_row_flags(-1);
-                    NAT_AT(cursor_row, p) = 3;
-                    NAT_AT(players_profile, p).slot = obj;
+                    ARRAY_AT(cursor_row, p) = 3;
+                    ARRAY_AT(players_profile, p).slot = obj;
                     for (q = 0; q < num_humans; q++) {
                         s32 sq;
 
                         if (q == p) continue;
-                        if (NAT_AT(player_pad, q) != NAT_AT(player_pad, p)) continue;
-                        sq = NAT_AT(cursor_row, q);
+                        if (ARRAY_AT(player_pad, q) != ARRAY_AT(player_pad, p)) continue;
+                        sq = ARRAY_AT(cursor_row, q);
                         if (sq < 3 || !(sq < 0xB)) continue;
-                        NAT_AT(cursor_row, q) = 1;
-                        NAT_AT(players_profile, q).slot = NULL;
+                        ARRAY_AT(cursor_row, q) = 1;
+                        ARRAY_AT(players_profile, q).slot = NULL;
                     }
                 }
                 fe_players_pad_status();
@@ -1032,10 +1032,10 @@ static ProfileRef *car_walk(ProfileRef **sel, ProfileRef *t, int back, s32 pad)
  * list's first / last of the pad; others clear it; returns the row's available flag */
 static s32 car_row_object(s32 p, int back)
 {
-    ProfileRef **sel = &NAT_AT(players_profile, p).slot;
+    ProfileRef **sel = &ARRAY_AT(players_profile, p).slot;
     s8 *avail = avail_of(p);
-    s32 pad = NAT_AT(player_pad, p);
-    s32 r = NAT_AT(car_row, p);
+    s32 pad = ARRAY_AT(player_pad, p);
+    s32 r = ARRAY_AT(car_row, p);
     ProfileRef *v1;
 
     if (r < 3 || !(r < 0xB) || avail[r] == 0) {
@@ -1057,11 +1057,11 @@ static void pad_mates_reset(s32 p)
         s32 sq;
 
         if (q == p) continue;
-        if (NAT_AT(player_pad, q) != NAT_AT(player_pad, p)) continue;
-        sq = NAT_AT(cursor_row, q);
+        if (ARRAY_AT(player_pad, q) != ARRAY_AT(player_pad, p)) continue;
+        sq = ARRAY_AT(cursor_row, q);
         if (sq < 3 || !(sq < 0xB)) continue;
-        NAT_AT(cursor_row, q) = 1;
-        NAT_AT(players_profile, q).slot = NULL;
+        ARRAY_AT(cursor_row, q) = 1;
+        ARRAY_AT(players_profile, q).slot = NULL;
     }
 }
 
@@ -1084,15 +1084,15 @@ static void pad_mates_reset(s32 p)
  * car rows take the pad's previous / next profile or the list's last / first one of the pad. */
 void fe_players_car_select(s32 p)
 {
-    PlayerRec *pl = &NAT_AT(players, p);
+    PlayerRec *pl = &ARRAY_AT(players, p);
     s8 *avail = avail_of(p);
-    ProfileRef **sel = &NAT_AT(players_profile, p).slot;
-    s8 *row = &NAT_AT(car_row, p);
-    s8 *pad = &NAT_AT(player_pad, p);
+    ProfileRef **sel = &ARRAY_AT(players_profile, p).slot;
+    s8 *row = &ARRAY_AT(car_row, p);
+    s8 *pad = &ARRAY_AT(player_pad, p);
     s32 r0 = *row;
     u32 b, e;
 
-    if (!(NAT_AT(pad_status, *pad) > 0)) { fe_players_set_substate(p, 0); return; }
+    if (!(ARRAY_AT(pad_status, *pad) > 0)) { fe_players_set_substate(p, 0); return; }
     if (avail[r0] == 0 || fe_players_car_taken(*sel, p) == 1) {
         for (;;) {
             s32 r, a1;
@@ -1103,7 +1103,7 @@ void fe_players_car_select(s32 p)
             r = *row;
             if (r < 3 || !(r < 0xB) || avail[r] == 0) {
                 a1 = avail[r];
-                NAT_AT(panel_snap, p) = 1;
+                ARRAY_AT(panel_snap, p) = 1;
                 *sel = NULL;
             } else {
                 ProfileRef *v1;
@@ -1112,7 +1112,7 @@ void fe_players_car_select(s32 p)
                 v1 = *sel;
                 if (v1 != NULL) v1 = car_walk(sel, profile_next(v1), 0, *pad);
                 if (v1 == NULL) car_walk(sel, list_first(), 0, *pad);
-                NAT_AT(panel_snap, p) = 1;
+                ARRAY_AT(panel_snap, p) = 1;
             }
             if (a1 == 0) continue;
             if (fe_players_car_taken(*sel, p) != 1) break;
@@ -1121,22 +1121,22 @@ void fe_players_car_select(s32 p)
     b = pl->edge;
     if (b & 1 || (!(b & 2) && (b & 4))) {
         pp_menu_input_sound_play((s32)b);
-        if (NAT_AT(dialog_open, p) == 1) {
-            NAT_AT(dialog_open, p) = 0;
+        if (ARRAY_AT(dialog_open, p) == 1) {
+            ARRAY_AT(dialog_open, p) = 0;
             fe_players_set_substate(p, 0);
-        } else if (NAT_AT(name_pending, p) == 1) {
-            NAT_AT(name_pending, p) = 0;
-            NAT_AT(name_answer, p) = 0;
+        } else if (ARRAY_AT(name_pending, p) == 1) {
+            ARRAY_AT(name_pending, p) = 0;
+            ARRAY_AT(name_answer, p) = 0;
         } else {
             fe_players_set_substate(p, 0);
         }
     } else if (b & 2) {
-        if (NAT_AT(dialog_open, p) == 1) {
+        if (ARRAY_AT(dialog_open, p) == 1) {
             pp_menu_input_sound_play((s32)b);
-            NAT_AT(dialog_open, p) = 0;
+            ARRAY_AT(dialog_open, p) = 0;
             fe_players_set_substate(p, 0);
-        } else if (NAT_AT(name_pending, p) == 1) {
-            if (NAT_AT(name_answer, p) == 1) {
+        } else if (ARRAY_AT(name_pending, p) == 1) {
+            if (ARRAY_AT(name_answer, p) == 1) {
                 ProfileRef *v;
 
                 pp_menu_input_sound_play((s32)b);
@@ -1149,30 +1149,30 @@ void fe_players_car_select(s32 p)
                     fe_players_pad_status();
                     fe_players_row_flags(-1);
                     *row = 0;
-                    NAT_AT(dialog_open, p) = 1;
+                    ARRAY_AT(dialog_open, p) = 1;
                 }
             } else {
                 pp_menu_input_sound_play(4);
             }
-            NAT_AT(name_pending, p) = 0;
-            NAT_AT(name_answer, p) = 0;
+            ARRAY_AT(name_pending, p) = 0;
+            ARRAY_AT(name_answer, p) = 0;
         } else {
             s32 r = *row;
 
             if (!(r < 3) && r < 0xB) {
                 pp_menu_input_sound_play((s32)b);
-                pp_text_strcpy(&NAT_AT(players_dialog_text, p * 13), (*sel)->slot->name);
-                NAT_AT(name_pending, p) = 1;
-                NAT_AT(name_answer, p) = 0;
+                pp_text_strcpy(&ARRAY_AT(players_dialog_text, p * 13), (*sel)->slot->name);
+                ARRAY_AT(name_pending, p) = 1;
+                ARRAY_AT(name_answer, p) = 0;
             }
         }
     }
     e = pl->repeat;
     if (e & 0x3000) {
-        if (NAT_AT(dialog_open, p) == 1) return;
-        if (NAT_AT(name_pending, p) == 1) {
+        if (ARRAY_AT(dialog_open, p) == 1) return;
+        if (ARRAY_AT(name_pending, p) == 1) {
             menu_input_sound_leftright((s32)pl->edge);
-            NAT_AT(name_answer, p) = NAT_AT(name_answer, p) == 0;
+            ARRAY_AT(name_answer, p) = ARRAY_AT(name_answer, p) == 0;
             return;
         }
         if (*row != 1) return;
@@ -1188,7 +1188,7 @@ void fe_players_car_select(s32 p)
         return;
     }
     if (!(e & 0xC00)) return;
-    if (NAT_AT(dialog_open, p) == 1 || NAT_AT(name_pending, p) == 1) return;
+    if (ARRAY_AT(dialog_open, p) == 1 || ARRAY_AT(name_pending, p) == 1) return;
     menu_input_sound_updown((s32)pl->edge);
     {
         const int up = (e & 0x400) != 0;

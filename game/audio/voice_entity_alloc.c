@@ -7,7 +7,7 @@
  * ROM: 0x800AED20 (68 bytes)
  */
 #include "native/types.h"
-#include "native/nat_sndnode.h"
+#include "native/sndnode.h"
 
 /* The first entity of the free list, unlinked and marked not active; NULL when the list is empty. */
 VoiceEntity *voice_entity_alloc(void)
@@ -16,7 +16,7 @@ VoiceEntity *voice_entity_alloc(void)
 
     if (entity == NULL)
         return NULL;
-    pp_list_remove((NatList *)&voice_entity_free_list, entity);
+    pp_list_remove((HostList *)&voice_entity_free_list, entity);
     entity->active = 0;
     return entity;
 }

@@ -10,7 +10,7 @@
  * ROM: 0x8001C1D8 (440 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
@@ -22,7 +22,7 @@ void synthInit(u32 configuration)
     synthSetBpm(120, 255);
     synth.mono = 0;
     for (i = 0; i < 32; i++) {
-        VoiceState *voice = &NAT_AT(synth_voice_table, i);
+        VoiceState *voice = &ARRAY_AT(synth_voice_table, i);
         voice->identifier = 0xFFFFFFFFu;
         voice->macro_start = NULL;
         voice->flags = 0;
@@ -48,7 +48,7 @@ void synthInit(u32 configuration)
         voice->portamento_mode = 0;
     }
     for (i = 0; i < 32; i++) {
-        ChannelState *channel = &NAT_AT(synth_channels, i);
+        ChannelState *channel = &ARRAY_AT(synth_channels, i);
         channel->volume = 0;
         channel->target = 0;
         channel->time = 0;
@@ -57,14 +57,14 @@ void synthInit(u32 configuration)
     }
     synth_channels[31].type = 1;
     for (i = 0; i < 8; i++) {
-        NAT_AT(synth_channels, i + 23).type = 0;
+        ARRAY_AT(synth_channels, i + 23).type = 0;
     }
     synth_channels[21].volume = 8323072;
     synth_channels[22].volume = 8323072;
     vidInit();
     voiceInit();
     for (i = 0; i < 16; i++) {
-        NAT_AT(synth_global_variables, i) = 0;
+        ARRAY_AT(synth_global_variables, i) = 0;
     }
     voiceInitLastStarted();
 }

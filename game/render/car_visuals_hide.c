@@ -20,10 +20,10 @@ void car_visuals_hide(s16 car)
     CarSlot *slots;
     s32 k;
 
-    if (NAT_AT(game_car, car).objnum < 0)
+    if (ARRAY_AT(game_car, car).objnum < 0)
         return;
     slots = car_slot_table(car);
-    scene_node_hide(NAT_AT(car_part_slots, car).model_nodes[0], 2, 15);
+    scene_node_hide(ARRAY_AT(car_part_slots, car).model_nodes[0], 2, 15);
     for (k = 0; k < CAR_SLOT_COUNT; k++) {
         if (slots[k].cb != NULL) {
             slots[k].cb(&slots[k], 0);

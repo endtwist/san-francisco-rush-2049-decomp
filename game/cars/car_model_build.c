@@ -13,8 +13,8 @@
  * ROM: 0x800B15B4
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "native/loaders/nl_objs.h"
 void car_parts_color_set(s16 idx, const u32 *color);
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
@@ -38,19 +38,19 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
     offset = num_humans == 1 || mode == 0 ? 0 : 5;
     base = (u32)((!mode ? 262148 : 0) | 8192);
     resource_index = (s16)(index * 3);
-    slot = &NAT_AT(car_part_slots, index);
-    slot->model_nodes[0] = scene_node_create_owned(NAT_AT(texframes, resource_index + 0).res_id, palette, (s16)-1, base | 24, index, 0, mode);
-    slot->companion_node_a = scene_node_create_owned(NAT_AT(texframes, resource_index + 1).res_id, palette, (s16)slot->model_nodes[0], base | 128, index, (s16)-1, mode);
-    slot->node = scene_node_create_owned(NAT_AT(texframes, resource_index + 2).res_id, palette, (s16)slot->model_nodes[0], base | 2637952, index, (s16)-1, mode);
-    texture = NAT_AT(effect_texture_ids, 9);   /* the texture index word of the model file, the tenth halfword of the table */
-    pp_scene_node_tex_set((s16)slot->node, &NAT_AT(texture_tabs, texture >> 10).first[texture & 1023], -1);
-    model = &NAT_AT(models, (s16)slot->node);
+    slot = &ARRAY_AT(car_part_slots, index);
+    slot->model_nodes[0] = scene_node_create_owned(ARRAY_AT(texframes, resource_index + 0).res_id, palette, (s16)-1, base | 24, index, 0, mode);
+    slot->companion_node_a = scene_node_create_owned(ARRAY_AT(texframes, resource_index + 1).res_id, palette, (s16)slot->model_nodes[0], base | 128, index, (s16)-1, mode);
+    slot->node = scene_node_create_owned(ARRAY_AT(texframes, resource_index + 2).res_id, palette, (s16)slot->model_nodes[0], base | 2637952, index, (s16)-1, mode);
+    texture = ARRAY_AT(effect_texture_ids, 9);   /* the texture index word of the model file, the tenth halfword of the table */
+    pp_scene_node_tex_set((s16)slot->node, &ARRAY_AT(texture_tabs, texture >> 10).first[texture & 1023], -1);
+    model = &ARRAY_AT(models, (s16)slot->node);
     if (!mode) {
         model->v3C = venue_palettes[0];
         model->texture1 = venue_palettes[0];
     } else {
-        model->v3C = NAT_AT(track_car_body_colors, track_index).first;
-        model->texture1 = NAT_AT(track_car_body_colors, track_index).second;
+        model->v3C = ARRAY_AT(track_car_body_colors, track_index).first;
+        model->texture1 = ARRAY_AT(track_car_body_colors, track_index).second;
     }
     if (!mode) {
         flags = (u32)(offset | 262144 | 8196 | 8192);
@@ -59,30 +59,30 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
         flags = (u32)(variant | offset | 8192);
     }
     for (k = 0; k < 4; k++)
-        slot->details[k] = scene_node_create_owned(NAT_AT(texframes, 156).res_id, palette, (s16)slot->model_nodes[0], flags, index, 3 + k, mode);
+        slot->details[k] = scene_node_create_owned(ARRAY_AT(texframes, 156).res_id, palette, (s16)slot->model_nodes[0], flags, index, 3 + k, mode);
     if (expansion_pak || track_index >= 6) {
         car = index % 13;
-        variant = NAT_AT(slots, car).kind == 6 ? car + 1 : 0;
-        pp_scene_node_tex_set((s16)slot->details[0], (NlTexture *)NAT_AT(texdef_ref, 3 + NAT_AT(car_tex_index, variant * 13 + car)).def, -1);
+        variant = ARRAY_AT(slots, car).kind == 6 ? car + 1 : 0;
+        pp_scene_node_tex_set((s16)slot->details[0], (NlTexture *)ARRAY_AT(texdef_ref, 3 + ARRAY_AT(car_tex_index, variant * 13 + car)).def, -1);
     } else {
-        pp_scene_node_tex_set((s16)slot->details[0], (NlTexture *)NAT_AT(texdef_ref, 16).def, -1);
+        pp_scene_node_tex_set((s16)slot->details[0], (NlTexture *)ARRAY_AT(texdef_ref, 16).def, -1);
     }
     if (mode) {
         for (k = 4; k < 9; k++)
-            slot->details[k] = scene_node_create_owned(NAT_AT(texframes, 194).res_id, palette, (s16)slot->model_nodes[0], 3840, index, 3 + k, mode);
+            slot->details[k] = scene_node_create_owned(ARRAY_AT(texframes, 194).res_id, palette, (s16)slot->model_nodes[0], 3840, index, 3 + k, mode);
     } else {
         for (k = 4; k < 9; k++)
             slot->details[k] = -1;
     }
     if (mode) {
-        CarData *state = &NAT_AT(game_car, index);
+        CarData *state = &ARRAY_AT(game_car, index);
         const u32 *values;
-        Car *vehicle = &NAT_AT(cars, index);
+        Car *vehicle = &ARRAY_AT(cars, index);
         state->color = 255;
-        values = (const u32 *)NAT_AT(venue_ptr_table, track_index);
+        values = (const u32 *)ARRAY_AT(venue_ptr_table, track_index);
         state->texture0 = values[0];
         state->texture1 = values[0];
-        car_paint_palette_build(index, NAT_AT(slots, index).model, (u8)vehicle->tune, (u8)vehicle->variant, (u8)vehicle->style);
+        car_paint_palette_build(index, ARRAY_AT(slots, index).model, (u8)vehicle->tune, (u8)vehicle->variant, (u8)vehicle->style);
     }
     car_parts_color_set(index, &venue_palettes[0]);
 }

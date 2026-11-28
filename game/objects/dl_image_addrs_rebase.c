@@ -8,7 +8,7 @@
  *
  * ROM: 0x80096A00 (256 bytes)
  */
-#include "native/nat.h"
+#include "native/layout.h"
 
 /* one display-list command: two words */
 typedef struct DlCmd {

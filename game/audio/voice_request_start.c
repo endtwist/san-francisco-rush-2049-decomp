@@ -13,7 +13,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_voice.h"
+#include "native/voice.h"
 
 /* Starts a request for the resource: takes the first unused voice entry, gives it a new handle and posts a kind-0 request carrying value
  * and stream. Returns the handle, or -1 for resource -1, no unused entry or no free request node. */

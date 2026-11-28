@@ -9,7 +9,7 @@
  * ROM: 0x8008B964
  */
 #include "physics/car_spark.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void pp_car_spark_bottom_update(CarSlot *slot, s16 enable);
 
@@ -19,8 +19,8 @@ void pp_car_spark_bottom_update(CarSlot *slot, s16 enable)
     s16 lvl;
     s32 t;
 
-    lvl = (s16)pp_f2i_s32(NAT_AT(cars, car).magvel);
-    t = NAT_AT(cars, car).topscrape_s8;
-    pp_car_spark_update(slot, lvl >= 13 && (t != 0 || (NAT_AT(game_car, car).flags & 2048) != 0), 194, 0.0f,
-                        NAT_AT(game_car, car).TIRER_3_TIRER[1] + (t != 0 ? 2.0f : NAT_AT(cars, car).tire3_tradius), NAT_AT(game_car, car).TIRER_3_TIRER[2] - 2.0f, enable);
+    lvl = (s16)pp_f2i_s32(ARRAY_AT(cars, car).magvel);
+    t = ARRAY_AT(cars, car).topscrape_s8;
+    pp_car_spark_update(slot, lvl >= 13 && (t != 0 || (ARRAY_AT(game_car, car).flags & 2048) != 0), 194, 0.0f,
+                        ARRAY_AT(game_car, car).TIRER_3_TIRER[1] + (t != 0 ? 2.0f : ARRAY_AT(cars, car).tire3_tradius), ARRAY_AT(game_car, car).TIRER_3_TIRER[2] - 2.0f, enable);
 }

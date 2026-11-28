@@ -7,14 +7,14 @@
  * ROM: 0x80091E5C (216 bytes)
  */
 #include "native/types.h"
-#include "native/nat_locks.h"
-#include "native/nat_host.h"
+#include "native/mutexes.h"
+#include "native/host.h"
 
 void snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);   /* audio/snd_params_set.c */
 
 void snd_volume_set(s32 h, f32 opacity)
 {
-    nat_snd_lock_take();
+    snd_mutex_take();
     snd_params_set(h, opacity < 0.0f ? 0.0f : (opacity > 1.0f ? 1.0f : opacity), -2.0f, -2.0f, -2.0f);
-    nat_snd_lock_give();
+    snd_mutex_give();
 }

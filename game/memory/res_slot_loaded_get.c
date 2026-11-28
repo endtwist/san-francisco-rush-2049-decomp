@@ -7,14 +7,14 @@
  * ROM: 0x80092D80 (76 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat.h"
+#include "native/array_bounds.h"
+#include "native/layout.h"
 
 s8 pp_res_slot_loaded_get(s32 index);
 
 s8 pp_res_slot_loaded_get(s32 index)
 {
-    const ResSlot *slot = &NAT_AT(res_slots, index);
+    const ResSlot *slot = &ARRAY_AT(res_slots, index);
     if (slot->data == NULL)
         return 0;
     if (slot->loaded == 0)

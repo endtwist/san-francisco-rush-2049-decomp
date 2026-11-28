@@ -10,7 +10,7 @@
  */
 #include <string.h>
 #include "native/types.h"
-#include "native/nat_lock_ids.h"
+#include "native/mutex_ids.h"
 
 
 void text_style_reset(void);
@@ -30,11 +30,11 @@ static void byte0_clear(f32 *w)
 void text_style_reset(void)
 {
 
-    nat_lock_take(NAT_LOCK_FONT);
+    mutex_take(MUTEX_FONT);
     pp_text_style_defaults(&text.color, &text_defaults.fade_amount, &text.x, &text.y, &text.font, &text.line_gap, (s8 *)&text.char_gap);
     pp_text_font_set((s32)text.font);
     text.flags = video.height >= 221 ? 0x8000u : 0u;
     byte0_clear(&text_queue_on[0]);
     text_replay_mode = 0;
-    nat_lock_give(NAT_LOCK_FONT);
+    mutex_give(MUTEX_FONT);
 }

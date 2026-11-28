@@ -11,7 +11,7 @@
  * ROM: 0x800F0F44 (464 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void pp_ghost_record_match(s32 idx);
 
@@ -38,25 +38,25 @@ void pp_ghost_record_match(s32 idx)
     const PakState *slot;
     const ProfileSlot *ref;
 
-    NAT_AT(pak_port_slots, idx).slot = NULL;
-    if (NAT_AT(pads, idx).connected == 0) {
-        NAT_AT(ghost_port_status, idx) = -4;
+    ARRAY_AT(pak_port_slots, idx).slot = NULL;
+    if (ARRAY_AT(pads, idx).connected == 0) {
+        ARRAY_AT(ghost_port_status, idx) = -4;
         return;
     }
-    slot = &NAT_AT(paks, idx);
+    slot = &ARRAY_AT(paks, idx);
     if (slot->enabled == 0) {
-        NAT_AT(ghost_port_status, idx) = -1;
+        ARRAY_AT(ghost_port_status, idx) = -1;
         return;
     }
     if (slot->faulted != 0) {
-        NAT_AT(ghost_port_status, idx) = -2;
+        ARRAY_AT(ghost_port_status, idx) = -2;
         return;
     }
     if (slot->rumble_pak != 0) {
-        NAT_AT(ghost_port_status, idx) = -3;
+        ARRAY_AT(ghost_port_status, idx) = -3;
         return;
     }
-    NAT_AT(ghost_port_status, idx) = 0;
+    ARRAY_AT(ghost_port_status, idx) = 0;
     if (game_mode == 2) {
         for (link = ghost_refs_b.first; link != NULL; link = entry->next) {
             entry = link->entry;
@@ -73,11 +73,11 @@ void pp_ghost_record_match(s32 idx)
             ref = reference_slot();
             if (strncmp((const char *)handle_note(entry->note)->name, (const char *)handle_note(ref->note)->name, 14) != 0)
                 continue;
-            NAT_AT(pak_port_slots, idx).slot = link;
+            ARRAY_AT(pak_port_slots, idx).slot = link;
             if (strcmp((const char *)entry->name, (const char *)ref->name) == 0 && entry->ident_a == ref->w12 && entry->ident_b == ref->w16)
-                NAT_AT(ghost_port_status, idx) = 1;
+                ARRAY_AT(ghost_port_status, idx) = 1;
             else
-                NAT_AT(ghost_port_status, idx) = 2;
+                ARRAY_AT(ghost_port_status, idx) = 2;
         }
     }
 }

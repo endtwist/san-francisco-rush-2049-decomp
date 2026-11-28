@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """typed_direct.py FILES...: registry-macro calls of callees that have a native C definition with pointer parameters (the thunk of the
-native file builds the typed buffers, so directize.py skips them) become direct calls: an argument `nat_map_n64(E)` of a pointer
+native file builds the typed buffers, so directize.py skips them) become direct calls: an argument `n64_map(E)` of a pointer
 parameter becomes the typed pointer E (cast to the parameter type), so the call no longer passes an N64 address word. A site with any other
 form of a pointer argument is left alone. The file gets `#undef NAME` and the prototype after its last #include when it has neither."""
 import re, sys
@@ -67,7 +67,7 @@ def process(path):
                 if kind == 'v':
                     new.append(a)
                     continue
-                mm = re.fullmatch(r'nat_map_n64\((.*)\)', a, re.S)
+                mm = re.fullmatch(r'n64_map\((.*)\)', a, re.S)
                 if not mm:
                     ok = False
                     break

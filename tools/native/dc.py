@@ -10,7 +10,7 @@ passed every case.
   --tree DIR      the game tree to take the code from: `game` (default), or a scratch copy of it (a path)
   --cases DIR     recorded calls (tools/native/record_calls.py); default $DC_CASES, else $TMPDIR/native-cases
   --state FILE    native state module (C file, repeatable; dc_iface.h). Default: harness/state_native.c on the switched tree
-                  (game/native/native_ser.c exists); harness/state_identity.c, where the native state is the image itself
+                  (game/native/n64_ser.c exists); harness/state_identity.c, where the native state is the image itself
                   (runs the existing ports; the baseline of the harness), on a tree from before the switch or with --identity
   --src FILE      compile this file (tree-relative or absolute, repeatable) instead of the one the registry names
   --extra FILE    one more C file to compile in (repeatable), --cflags "..." extra compiler flags, -I DIR
@@ -20,7 +20,7 @@ passed every case.
                   Callees: ONE mechanism. The code under test is compiled with the callees named by the recorded call log
                   renamed to trampolines that log the call by ROM address and run the real callee from this library; the logged
                   sequence is compared with the recorded one (harness/dc_main.c). What else the code needs to link (the kernel
-                  game/native/nat_platform.c, game/core/os_shim.c, the pa_* files, shim tables, ...) is found from the undefined
+                  game/native/platform.c, game/core/os_shim.c, the pa_* files, shim tables, ...) is found from the undefined
                   symbols of the link and cached per target: no --extra needed.
   --build DIR     build directory (default $DC_BUILD, else $TMPDIR/native-diffcheck-build)
   -j N            check N functions at once (several targets)
@@ -81,9 +81,9 @@ def tree_path(t):
 # ---- what a target is ---------------------------------------------------------------------------------------------
 
 def native_tree(tree):
-    """the switched tree (its functions are native): the typed record codec (native/nat_records.c), or the serializer where it still lived in the tree
-    (native/native_ser.c, a reference tree from before the production split)"""
-    return os.path.exists(os.path.join(tree, 'native/nat_records.c')) or os.path.exists(os.path.join(tree, 'native/native_ser.c'))
+    """the switched tree (its functions are native): the typed record codec (native/records.c), or the serializer where it still lived in the tree
+    (native/n64_ser.c, a reference tree from before the production split)"""
+    return os.path.exists(os.path.join(tree, 'native/records.c')) or os.path.exists(os.path.join(tree, 'native/n64_ser.c'))
 
 class NoSource(Exception):
     pass
@@ -110,7 +110,7 @@ def fn_def(path, name, text=None):
             text = open(path, errors='replace').read()
         except OSError:
             return False
-    return bool(re.search(r'(?m)^(?!static)[A-Za-z_][\w \t\*]*[ \t\*](?:nat_|pp_)?%s\([^;{}]*\)\s*\{' % re.escape(name), text))
+    return bool(re.search(r'(?m)^(?!static)[A-Za-z_][\w \t\*]*[ \t\*](?:lib_|pp_)?%s\([^;{}]*\)\s*\{' % re.escape(name), text))
 
 
 def e_table_entry(tree, addr, files=()):
@@ -224,7 +224,7 @@ class Index(AddressIndex):
     def direct_target(self, addr):
         """the Target of a native function that is started by its own C symbol, or None when the address has a registry entry (an adapter lane's table, a
         PPPortInfo row in its file) or no source defining a function for it. The file: the sources whose `ROM:` header names the address, then the
-        manifest's; the symbol: the name of the address (manifest, level table, the identifiers after `ROM: 0xADDR`) as it is, `pp_<name>` or `nat_<name>`.
+        manifest's; the symbol: the name of the address (manifest, level table, the identifiers after `ROM: 0xADDR`) as it is, `pp_<name>` or `lib_<name>`.
         Raises NoSource when the function is found and the harness cannot marshal its parameters."""
         files = self.rom_index().get(addr, [])
         m = self.manifest.get(addr)
@@ -232,7 +232,7 @@ class Index(AddressIndex):
         for n in ([m['name']] if m else []) + [x.strip() for x in self.addrs.get(addr, '').split(' / ')] + sorted(self.rom_aliases().get(addr, [])):
             if n and re.fullmatch(r'[A-Za-z_]\w*', n) and n not in names:
                 names.append(n)
-        hand_entry = any(os.path.exists(os.path.join(HARN, 'entries', sy + '.c')) for n in names for sy in (n, 'pp_' + n, 'nat_' + n))
+        hand_entry = any(os.path.exists(os.path.join(HARN, 'entries', sy + '.c')) for n in names for sy in (n, 'pp_' + n, 'lib_' + n))
         if any(f.endswith('_adapters.c') for f in files) and not hand_entry:
             return None         # an adapter lane's table starts the function, unless the harness has a hand entry for it (entries/README)
         adapters = [f for f in files if f.endswith('_adapters.c')]
@@ -247,10 +247,10 @@ class Index(AddressIndex):
                 text = open(f, errors='replace').read()
             except OSError:
                 continue
-            if info_def(f, addr, text) and not any(os.path.exists(os.path.join(HARN, 'entries', sy + '.c')) for n in names for sy in (n, 'pp_' + n, 'nat_' + n)):
+            if info_def(f, addr, text) and not any(os.path.exists(os.path.join(HARN, 'entries', sy + '.c')) for n in names for sy in (n, 'pp_' + n, 'lib_' + n)):
                 return None         # a registry row starts the function, unless the harness has a hand entry for it (entries/README)
             for n in names:
-                for sym in (n, 'pp_' + n, 'nat_' + n):
+                for sym in (n, 'pp_' + n, 'lib_' + n):
                     d = dc_thunk.find_definition(text, sym)
                     if not d:
                         continue
@@ -480,7 +480,7 @@ class Build:
         if self.wrap_flags and src in self.wrap_srcs:       # the callees of the function under test are renamed to their trampolines
             own_ = self.same_tu.get(src) or {}
             # a callee this source defines itself is renamed by the copy (same_tu_source), not by the command line: the macro would also rename its
-            # declaration in a header (nat_lib.h's nat_guMtxIdentF for nat_gu.c) into a second, conflicting declaration of the trampoline
+            # declaration in a header (lib.h's lib_guMtxIdentF for gu.c) into a second, conflicting declaration of the trampoline
             wf_ = [f_ for f_ in self.wrap_flags if not any(f_.startswith('-D%s(' % sy) or f_.startswith('-D%s=' % sy) for sy in own_)]
             fl += wf_
             base += '.w' + hashlib.sha1(' '.join(wf_).encode()).hexdigest()[:8]
@@ -626,21 +626,21 @@ class Build:
         return [os.path.join(HARN, 'state_identity.c')]
 
     def ptr_roots_src(self):
-        """dc_ptr_roots.c: the pointer variables of the global state whose target is a record of the model (`T *name;` in native_layout.c with NAT_SID_T in
+        """dc_ptr_roots.c: the pointer variables of the global state whose target is a record of the model (`T *name;` in native_layout.c with SID_T in
         types.h and a root row of pointer kind), for state_native.c, which makes the heap objects of the touched pointer words (dc_native_prepare)"""
         try:
             lay = open(os.path.join(self.tree, 'native/native_layout.c'), errors='replace').read()
             types = open(os.path.join(self.tree, 'native/types.h'), errors='replace').read()
         except OSError:
             lay = types = ''
-        sids = set(re.findall(r'\bNAT_SID_(\w+)\s*=', types))
+        sids = set(re.findall(r'\bSID_(\w+)\s*=', types))
         decl = {m.group(2): m.group(1) for m in re.finditer(r'(?m)^([A-Za-z_]\w*) \*(\w+);', lay)}
         rows = []
         for m in re.finditer(r'\{ "\w+", \(void \*\)&(\w+), 0x([0-9A-Fa-f]+)u, 1, \d+, sizeof\(void \*\), -1, 10, \d+ \}', lay):
             ty = decl.get(m.group(1))
             if ty in sids:
-                rows.append('    { "%s", (void **)&%s, 0x%su, NAT_SID_%s },' % (m.group(1), m.group(1), m.group(2), ty))
-        text = ('/* generated by tools/native/dc.py: pointer variables of the global state that name records of the model */\n#include "native/types.h"\n#include "native/nat.h"\n'
+                rows.append('    { "%s", (void **)&%s, 0x%su, SID_%s },' % (m.group(1), m.group(1), m.group(2), ty))
+        text = ('/* generated by tools/native/dc.py: pointer variables of the global state that name records of the model */\n#include "native/types.h"\n#include "native/layout.h"\n'
                 '#include "dc_iface.h"\nconst DcPtrRoot dc_ptr_roots[] = {\n%s\n    { 0, 0, 0, 0 }\n};\nconst unsigned dc_nptr_roots = %d;\n' % ('\n'.join(rows), len(rows)))
         p = os.path.join(self.dir, 'dc_ptr_roots_%s.c' % hashlib.sha1(text.encode()).hexdigest()[:10])
         if not os.path.exists(p):
@@ -1005,11 +1005,11 @@ class Build:
         a = self.a
         objs = [self.obj(os.path.join(HARN, 'dc_main.c'))]
         objs += [self.obj(os.path.abspath(s)) for s in self.states()]
-        live = os.path.join(HARN, 'nat_live_view.c')     # the live memory view and the stack cells: the production library does not hold them
+        live = os.path.join(HARN, 'n64_live_view.c')     # the live memory view and the stack cells: the production library does not hold them
         if self.native_state() and os.path.exists(live):
             objs.append(self.obj(live))
-        ser = os.path.join(HARN, 'native_ser.c')         # the serializer and the address map: test and export code since the production split
-        if self.native_state() and os.path.exists(ser) and not os.path.exists(os.path.join(self.tree, 'native/native_ser.c')):
+        ser = os.path.join(HARN, 'n64_ser.c')         # the serializer and the address map: test and export code since the production split
+        if self.native_state() and os.path.exists(ser) and not os.path.exists(os.path.join(self.tree, 'native/n64_ser.c')):
             objs.append(self.obj(ser))
         objs.append(self.obj(os.path.join(self.tree, 'runtime/pp_registry.c'), ['-Dpp_unported_call=dc_unported_call'], '.dc'))
         objs.append(self.obj(os.path.join(self.tree, 'core/core.c')))
@@ -1308,7 +1308,7 @@ def _ref_tree_locked(a):
         add_recorder(d)
         add_recorder_patches(d)
         # the stand-in root of the reference: HEAD's tools/ with the reference revision's own tools/playable/run and run.c (the runner build is
-        # a script of tools/playable: the list of game files it links; HEAD's names boot_pfs_rom.c, nat_platform.c, nat_hw.c that the reference
+        # a script of tools/playable: the list of game files it links; HEAD's names boot_pfs_rom.c, platform.c, hw.c that the reference
         # tree lacks), as tools/refactor/gram.py does for its base revision
         for e in os.listdir(ROOT):
             if e not in ('.git', 'game', 'tools', '.claude'):
@@ -1770,7 +1770,7 @@ def hdr_flags(srcs, addr=None):
             const += [x.strip() for x in m.group(1).split(',') if x.strip()]
         for m in re.finditer(r'dc-inline:\s*([0-9A-Fa-fx,  ]+)', head):
             inl += [name_addr(x.strip(), '') for x in m.group(1).split(',') if x.strip() and name_addr(x.strip(), '')]
-        # `dc-inline-queue: ADDR,...`: message queues the native code operates on through a native lock (nat_locks.c, its own file): the recorded OS queue
+        # `dc-inline-queue: ADDR,...`: message queues the native code operates on through a native lock (mutexes.c, its own file): the recorded OS queue
         # calls on them (osCreateMesgQueue / osRecvMesg / osSendMesg / osJamMesg with the queue as the first argument) are left out of the call comparison
         for m in re.finditer(r'dc-inline-queue:\s*((?:0x)?[0-9A-Fa-f]{8}(?:\s*,\s*(?:0x)?[0-9A-Fa-f]{8})*)', head):
             inlq += [x.strip().lower().replace('0x', '') for x in m.group(1).split(',') if x.strip()]
@@ -2043,7 +2043,7 @@ def mutate(a, tree, idx, t):
         rc, out = run_exe(exe, t.addr, files, a)
     ncases = int(re.search(r'cases=(\d+)', out).group(1))
     src = open(src_path).read()
-    span = (body_span(src, t.sym) if t.sym else None) or body_span(src, t.name) or body_span(src, 'nat_' + t.name.lstrip('_'))    # a registry thunk's native routine: nat_<name>, leading underscores dropped
+    span = (body_span(src, t.sym) if t.sym else None) or body_span(src, t.name) or body_span(src, 'lib_' + t.name.lstrip('_'))    # a registry thunk's native routine: lib_<name>, leading underscores dropped
     if not span:
         print('FAIL  %s: no definition of pp_%s or %s in %s; nothing to mutate' % (t.name, t.name, t.name, src_path))
         return None

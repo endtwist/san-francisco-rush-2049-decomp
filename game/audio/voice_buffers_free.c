@@ -8,12 +8,12 @@
  * ROM: 0x800C885C (188 bytes)
  */
 #include "native/types.h"
-#include "native/nat_heap.h"
+#include "native/heap.h"
 #include "audio/snd_pools.h"
 
 void pp_heap_free_locked(void *payload);
 
-/* The pool members, as the state keeps them across the free of their blocks (nat_heap_stale_place: the stale records stay where they were). */
+/* The pool members, as the state keeps them across the free of their blocks (heap_stale_place: the stale records stay where they were). */
 void snd_pool_words_save(SndPoolWords *w)
 {
     const void *member[8] = { snd_listener_free_list.head, snd_listener_free_list.tail, snd_listener_list.head, snd_listener_list.tail,
@@ -21,7 +21,7 @@ void snd_pool_words_save(SndPoolWords *w)
     int i;
 
     for (i = 0; i < 8; i++)
-        w->place[i] = member[i] != NULL ? nat_heap_stale_place(member[i]) : NULL;
+        w->place[i] = member[i] != NULL ? heap_stale_place(member[i]) : NULL;
 }
 
 void snd_pool_words_restore(const SndPoolWords *w)

@@ -13,7 +13,7 @@
  * scheduler's RSP start hands the host mixer (hw_task_rsp_run).
  */
 #include "native/types.h"
-#include "native/nat_platform.h"
+#include "native/platform.h"
 #include "musyx_native.h"
 #include "musyx.h"
 
@@ -53,7 +53,7 @@ void hw_task_submit(const AudioBlock *commands, u16 count)
     }
 }
 
-/* The RSP part of an audio task (osSpTaskStartGo of type 2, game/native/nat_hw.c): the host mixer runs the command run gathered at the submission,
+/* The RSP part of an audio task (osSpTaskStartGo of type 2, game/native/hw.c): the host mixer runs the command run gathered at the submission,
  * data_size blocks of it. */
 void hw_task_rsp_run(const OSScTask *task)
 {
@@ -61,5 +61,5 @@ void hw_task_rsp_run(const OSScTask *task)
 
     run.commands = task_blocks;
     run.blocks = task->data_size;
-    nat_audio_task_submit(&run);
+    audio_task_hand_off(&run);
 }

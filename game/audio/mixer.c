@@ -23,7 +23,7 @@
  * Positions are counted in decoded samples from the first decoded frame of
  * pieces[0]. These fields are the CPU->RSP data contract, not code from any
  * RSP implementation. A block is the native AudioBlock the engine hands to the platform layer
- * (nat_audio_task_submit); the sample bytes are read through gc_mixer_sample_bytes.
+ * (audio_task_hand_off); the sample bytes are read through gc_mixer_sample_bytes.
  *
  * ROM: none (C helper)
  */

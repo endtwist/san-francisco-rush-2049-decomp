@@ -12,7 +12,7 @@
  *
  * ROM: 0x8010C02C (696 bytes)
  */
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "physics/movcoll_native.h"
 
 /* the four corner points of a car are twelve consecutive floats (Car.BODYR_0_x .. BODYR_3_z), the orientation nine (reckon_UV_00 .. _22) */
@@ -40,7 +40,7 @@ s32 pp_object_box_car_collide(const Target *object, const s16 *index, const void
 
     (void)arg2;
     (void)arg3;
-    car = &NAT_AT(cars, *index);
+    car = &ARRAY_AT(cars, *index);
     if (!car->done_a)
         return 0;
     other = movcoll_body(object->index);

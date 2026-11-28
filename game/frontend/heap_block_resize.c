@@ -6,13 +6,13 @@
  *
  * ROM: 0x800CBBD4 (564 bytes)
  */
-#include "native/nat_host.h"
+#include "native/host.h"
 
 /* The header of a free block that starts after `block`'s payload shrinks to `payload` bytes (or absorbs the free neighbour):
  * it is made at block + 32 + payload, in front of the bytes the block gives up. */
 static Block *block_carve(Block *block, u32 payload)
 {
-    return nat_heap_block_new(block->heap, block->pos + 32 + payload, NULL, NULL, 0, 0, NULL, 0);
+    return heap_block_create(block->heap, block->pos + 32 + payload, NULL, NULL, 0, 0, NULL, 0);
 }
 
 static void block_make_free(Block *b, Block *next, Block *prev, u32 size)
@@ -24,7 +24,7 @@ static void block_make_free(Block *b, Block *next, Block *prev, u32 size)
     b->used = 0;
     b->tag = 0;
     b->lock = 0;
-    b->magic = NAT_HEAP_MAGIC;
+    b->magic = HEAP_MAGIC;
 }
 
 void pp_heap_block_resize(void *payload, u32 desired)
@@ -35,17 +35,17 @@ void pp_heap_block_resize(void *payload, u32 desired)
     Block *moved;
     u32 size;
 
-    nat_heap_lock_take();
+    heap_mutex_take();
     desired = (desired + 31) & ~31u;
-    heap = nat_heap_find(payload);
-    block = nat_heap_block_find(heap, payload, 0);
+    heap = heap_of_payload(payload);
+    block = heap_block_of_payload(heap, payload, 0);
     size = block->size;
     if (size >= desired) {
         next = block->next;
         if (next == NULL || next->used != 0) {
             /* no free neighbour: the surplus (at least 64 bytes) becomes a free block of its own */
             if (size - desired >= 64) {
-                nat_heap_payload_release((u8 *)nat_heap_block_payload(block) + desired, size - desired);   /* the bytes the block gives up hold no records any more */
+                heap_payload_release((u8 *)heap_block_payload(block) + desired, size - desired);   /* the bytes the block gives up hold no records any more */
                 moved = block_carve(block, desired);
                 block_make_free(moved, block->next, block, block->size - desired - 32);
                 if (moved->next != NULL)
@@ -60,8 +60,8 @@ void pp_heap_block_resize(void *payload, u32 desired)
             if (size - desired >= 32) {
                 u32 nsize = next->size;
                 Block *after = next->next;
-                nat_heap_block_drop(next);
-                nat_heap_payload_release((u8 *)nat_heap_block_payload(block) + desired, size - desired);
+                heap_block_drop(next);
+                heap_payload_release((u8 *)heap_block_payload(block) + desired, size - desired);
                 moved = block_carve(block, desired);
                 block_make_free(moved, after, block, block->size - desired + nsize);
                 if (moved->next != NULL)
@@ -82,7 +82,7 @@ void pp_heap_block_resize(void *payload, u32 desired)
         after = next->next;
         if (nsize - desired + size < 32) {
             /* the neighbour is used up whole */
-            nat_heap_block_drop(next);
+            heap_block_drop(next);
             block->next = after;
             if (block->next != NULL)
                 block->next->prev = block;
@@ -90,7 +90,7 @@ void pp_heap_block_resize(void *payload, u32 desired)
                 heap->last = block;
             desired = block->size + nsize + 32;
         } else {
-            nat_heap_block_drop(next);
+            heap_block_drop(next);
             moved = block_carve(block, desired);
             block_make_free(moved, after, block, block->size + nsize - desired);
             if (moved->next != NULL)
@@ -101,6 +101,6 @@ void pp_heap_block_resize(void *payload, u32 desired)
         }
         block->size = desired;
     }
-    nat_heap_sync(heap);
-    nat_heap_lock_give();
+    heap_sync(heap);
+    heap_mutex_give();
 }

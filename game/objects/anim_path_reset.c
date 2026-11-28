@@ -18,9 +18,9 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_level_obj.h"
-#include "native/nat.h"
-#include "native/nat_table.h"
+#include "native/level_obj.h"
+#include "native/layout.h"
+#include "native/table.h"
 void (mat3_copy)(const f32 *src, f32 *dst);
 void mat3_transpose(f32 (*a)[3]);
 void pp_quat_to_mat3(f32 *mat, const f32 *q, s32 normal);
@@ -31,10 +31,10 @@ void pp_anim_path_reset(s32 idx, AnimObj *cam);
 
 /* The key `idx` of the scene's key array. The original reads the key count only for a ping-pong scene (flag 1), so the index is not tested
  * against it here (a recorded image holds the count only when the original read it); a key outside the console memory or over another object is a
- * fault of the table (nat_table.h). */
+ * fault of the table (table.h). */
 static const AnimKey *anim_key(const AnimScene *scene, s16 idx)
 {
-    return NAT_TABLE_RECORD(AnimKey, scene->keys, idx, ANIM_KEY_N64_SIZE);
+    return TABLE_RECORD(AnimKey, scene->keys, idx, ANIM_KEY_N64_SIZE);
 }
 
 void pp_anim_path_reset(s32 idx, AnimObj *cam)

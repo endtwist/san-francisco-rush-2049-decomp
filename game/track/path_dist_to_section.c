@@ -12,14 +12,14 @@
  * ROM: 0x800D2A74 (412 bytes)
  */
 #include "native/types.h"
-#include "native/nat_track_b6.h"
+#include "native/track_b6.h"
 
 s32 path_dist_to_section(const RoadView *road, s32 mode, s32 path, s32 point, s32 sec);
 
 s32 path_dist_to_section(const RoadView *road, s32 mode, s32 path, s32 point, s32 sec)
 {
-    const Checkpoint *cp = &checkpoints[nat_idx(sec, 10)];
-    const Checkpoint *loop = &checkpoints[nat_idx(cp_hdr.loop_checkpoint, 10)];
+    const Checkpoint *cp = &checkpoints[array_idx(sec, 10)];
+    const Checkpoint *loop = &checkpoints[array_idx(cp_hdr.loop_checkpoint, 10)];
 
     if (mode == 0) {
         if (cp_first_point(cp, path) < point)

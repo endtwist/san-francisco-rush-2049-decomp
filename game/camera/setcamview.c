@@ -12,9 +12,9 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_profile_view.h"
-#include "native/nat_platform.h"
+#include "native/array_bounds.h"
+#include "native/profile_view.h"
+#include "native/platform.h"
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
@@ -69,8 +69,8 @@ static void pull_eye_if_blocked(View *cam, const f32 *target)
 
 void setcamview(CarData *e, const ProfileOwner *owner)
 {
-    Car *pl = &NAT_AT(cars, e->pl_car);
-    View *cam = &NAT_AT(views, e->view_slot);
+    Car *pl = &ARRAY_AT(cars, e->pl_car);
+    View *cam = &ARRAY_AT(views, e->view_slot);
     f32 out[3];
     f32 v[3];
 
@@ -94,7 +94,7 @@ void setcamview(CarData *e, const ProfileOwner *owner)
     }
     case 1: {
         f32 k, lo, hi, d, nd, y;
-        vec_t *vel = &NAT_AT(vec, e->view_slot);
+        vec_t *vel = &ARRAY_AT(vec, e->view_slot);
         s32 lane;
 
         osStopThread(boot_sim_thread());
@@ -214,8 +214,8 @@ void setcamview_for(CarData *e)
     const ProfileOwner *owner = NULL;
 
     if (e->pl_input != NULL && e->pl_input->profile != NULL)
-        owner = nat_profile_owner_of(e->pl_input->profile);
+        owner = profile_owner_build(e->pl_input->profile);
     setcamview(e, owner);
     if (owner != NULL)
-        nat_profile_owner_release(owner);
+        profile_owner_release(owner);
 }

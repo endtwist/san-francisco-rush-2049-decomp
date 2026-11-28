@@ -1,5 +1,5 @@
 /*
- * heap_test.c -- the native heap (game/native/nat_heap.c) against the game's own heap functions (game/memory/heap_*.c).
+ * heap_test.c -- the native heap (game/native/heap.c) against the game's own heap functions (game/memory/heap_*.c).
  *
  * Two heaps are built in an RDRAM image with the game's heap_init. The same random sequence of heap_alloc, heap_alloc_top,
  * heap_alloc_at, heap_free and heap_block_size runs on the game's code over the image and on the native heap arenas made from a copy
@@ -9,7 +9,7 @@
  *
  *   heap_test [OPS [SEED [RUNS]]]      exit 0 iff every run agrees on every operation
  */
-#include "native/nat_heap.h"
+#include "native/heap.h"
 #include "heap_image.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -134,11 +134,11 @@ static int run(int ops, unsigned seed)
         if (kind <= 2) {
             what = "alloc";
             ga = pp_heap_alloc(gh, size);
-            na = nat_heap_alloc(gh == HEAP1 ? h1 : h2, size);
+            na = heap_alloc_addr(gh == HEAP1 ? h1 : h2, size);
         } else if (kind == 3) {
             what = "alloc_top";
             ga = pp_heap_alloc_top(gh, size);
-            na = nat_heap_alloc_top(gh == HEAP1 ? h1 : h2, size);
+            na = heap_alloc_top_addr(gh == HEAP1 ? h1 : h2, size);
         } else if (kind == 4) {
             what = "alloc_at";
             /* an address inside a free block of the game's heap that holds the whole request */
@@ -152,7 +152,7 @@ static int run(int ops, unsigned seed)
             u32 off = (room / 32 ? rnd() % (room / 32 + 1) : 0) * 32;
             if (rnd() & 1) off = 0;
             ga = pp_heap_alloc_at(b + 32 + off, size);
-            na = heap_payload_origin(nat_heap_alloc_at(heap_image_place(b + 32 + off), size));
+            na = heap_payload_origin(heap_alloc_at_place(heap_image_place(b + 32 + off), size));
         } else if (kind == 5 || kind == 6) {
             what = "free";
             if (!nlive) continue;
@@ -160,14 +160,14 @@ static int run(int ops, unsigned seed)
             u32 addr = live[i];
             live[i] = live[--nlive];
             pp_heap_free(addr, 0);
-            nat_heap_free(heap_image_place(addr), 0);
+            heap_free_payload(heap_image_place(addr), 0);
             ga = na = addr;
         } else {
             what = "block_size";
             if (!nlive) continue;
             u32 addr = live[rnd() % nlive];
             ga = pp_heap_block_size(addr);
-            na = nat_heap_block_size(heap_image_place(addr));
+            na = heap_block_size_of(heap_image_place(addr));
         }
         if (ga != na) { printf("run seed %u op %d %s(%u): game 0x%08X native 0x%08X\n", seed, op, what, size, ga, na); bad = 1; break; }
         if ((kind <= 4) && nlive < 4096) live[nlive++] = ga;

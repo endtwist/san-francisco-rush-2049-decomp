@@ -10,7 +10,7 @@
 #ifndef PAK_NOTE_IMAGE_H
 #define PAK_NOTE_IMAGE_H
 #include "native/types.h"
-#include "native/nat_pak_image.h"   /* pak_note_dirty_bitmap, pak_note_image_get / put, pak_note_image_offset */
+#include "native/pak_image.h"   /* pak_note_dirty_bitmap, pak_note_image_get / put, pak_note_image_offset */
 
 /* the save side: save/pak_dirty_mark.c, pak_dirty_next.c, pak_note_mark_dirty.c */
 void pak_dirty_mark(PakNoteHandle *h, u32 off, u32 len, s32 set);

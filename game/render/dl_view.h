@@ -10,7 +10,7 @@
 #ifndef DL_VIEW_H
 #define DL_VIEW_H
 #include "native/types.h"
-#include "native/nat_gbi.h"
+#include "native/gbi.h"
 #include "native/loaders/nl_objs.h"
 #include "dl_bytes.h"
 #include "thunk_words.h"

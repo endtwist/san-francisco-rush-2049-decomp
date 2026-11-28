@@ -14,7 +14,7 @@
  * view_frame_quads_create is a direct call.
  *
  */
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "hud/blit_native.h"
 void pp_view_records_reset_all(void);
 void pp_video_options_names_layout(void);
@@ -63,12 +63,12 @@ void pp_video_options_screen_setup(void)
             rec = &video_nodes[k];
             if (rec->node == -1) {
                 memcpy(&rec->mat[0], identity, sizeof identity);
-                s = pp_res_record_find_by_name(NAT_AT(panel_record_names, rec->kind), 0, (s8)(lang.language - 1), 1);
+                s = pp_res_record_find_by_name(ARRAY_AT(panel_record_names, rec->kind), 0, (s8)(lang.language - 1), 1);
                 v1 = rec->kind;
                 flags = v1 == 0 || v1 == 1 || v1 == 2 ? 270336 : 0;
                 id = scene_node_create(s, &rec->mat[0], -1, flags);
                 rec->node = id;
-                NAT_AT(models, id).v3C = keep;
+                ARRAY_AT(models, id).v3C = keep;
             }
         }
         pp_scene_node_tex_set((s32)(s16)video_nodes[8].node, pp_MBOX_FindTexture_Err(VIDEO_TEX_A, &(s16){0}, 0, (s32)(s8)(lang.language - 1), 1), -1);
@@ -102,10 +102,10 @@ void pp_video_options_screen_setup(void)
     video_options.x_offset = options.screen_x_offset;
     controller_and_player_input_clear();
     idx = video_options.selected_row;
-    if (NAT_AT(video_options_slot_active, idx).active == 0) {
+    if (ARRAY_AT(video_options_slot_active, idx).active == 0) {
         do {
             idx++;
-        } while (idx < 4 && NAT_AT(video_options_slot_active, idx).active == 0);
+        } while (idx < 4 && ARRAY_AT(video_options_slot_active, idx).active == 0);
         video_options.selected_row = idx < 4 ? idx : 0;
     }
     video_options.countdown_box_on = 0;

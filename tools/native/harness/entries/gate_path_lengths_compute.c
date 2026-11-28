@@ -3,12 +3,12 @@
  *
  * The entry the registry thunk was, rebuilt for the harness: the marshalling of the native parameters by hand.
  */
-#include "../tools/native/harness/nat_thunk_b6.h"
-#include "native/nat_idx.h"
+#include "../tools/native/harness/n64_thunk_b6.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
-#include "native/nat_track_b6.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "native/track_b6.h"
 #include "rom_calls.h"
 
 #define ROUTE_PTS_MAX 32768     /* the source file's own */
@@ -21,7 +21,7 @@ static PPRet dc_thunk_gate_path_lengths_compute(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     {
-        u32 base = routes[0].points ? nat_map_n64(routes[0].points) : 0;
+        u32 base = routes[0].points ? n64_map(routes[0].points) : 0;
         RoutePtW *pts = (RoutePtW *)calloc(ROUTE_PTS_MAX, sizeof *pts);
         s32 i;
 

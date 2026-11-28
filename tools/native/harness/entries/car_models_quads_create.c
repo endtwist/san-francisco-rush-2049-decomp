@@ -6,7 +6,7 @@
  * bank's first word and the texture entries only, not its count: the counts are raised for the decoding and put back, so that nothing of them
  * reaches the state.
  */
-#include "native/nat.h"
+#include "native/layout.h"
 #include "dc_tex_banks.h"
 
 void car_models_quads_create(void);

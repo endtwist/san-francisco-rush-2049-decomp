@@ -67,270 +67,270 @@ hwInitSamplePlayback	146c1f796f8afb11	perturbed entry halfword at +6 of a voice 
 hwInitSamplePlayback	dd9391a415deda66	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
 hwInitSamplePlayback	b655b7b2479a4f7d	perturbed entry halfword at +6 of a voice (rate word): no member holds it, the export leaves it as it was while the replayed hw_voice_reset zeroed it in the recording
 hwInitSamplePlayback	fe9c9f2adc045c36	perturbed voice index outside the 32 voices of audio_voices (MX_VOICE bounds assertion)
-scene_node_matrix_get	ac3ec06de315b752	perturbed node index outside the 600 scene node records (NAT_AT bounds)
-scene_node_matrix_get	ac3ef0acdc11c368	perturbed node index outside the 600 scene node records (NAT_AT bounds)
-scene_node_matrix_get	ac3ec06de31127d4	perturbed node index outside the 600 scene node records (NAT_AT bounds)
-scene_node_matrix_get	ac3ec06de3149888	perturbed node index outside the 600 scene node records (NAT_AT bounds)
-scene_node_matrix_get	ac3ef0acd31c8800	perturbed node index outside the 600 scene node records (NAT_AT bounds)
-scene_node_matrix_get	ac3ef0acd316b500	perturbed node index outside the 600 scene node records (NAT_AT bounds)
-scene_node_matrix_get	ac3ec06de31509a4	perturbed node index outside the 600 scene node records (NAT_AT bounds)
-scene_node_matrix_get	ac3ef0acc3d2092f	perturbed node index outside the 600 scene node records (NAT_AT bounds)
-scene_node_matrix_get	ac3ec06d31489b72	perturbed node index outside the 600 scene node records (NAT_AT bounds)
-player_coin_count	b0fce899b6a85bd6	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	a56034cf9e85f023	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	78af332641598df1	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	a56034cf9af0455e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	a56034cc0c44069c	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	fe8d4a007f3cd836	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	072e18231d3d743e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	c1bdac3f1767bb40	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	28e6aa03428298a1	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	2dbab883ca639428	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	afb38c5bad61f5fa	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	a089ef25964f59b6	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bef999f56a3085fc	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	2db5f19df5295328	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	e819b037eb7bd394	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	e3a9d2b222ad9870	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bbfc07ce2c4d6147	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	17921a5d6852980e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	1f6073612a0f0a17	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	4b9ed7713180ad96	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	95ddad9a00fd19ca	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	8e1937c423633f32	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	a5d62a1eef75f572	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	78be4b5eda64263d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	fd7f9caa036de0a7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	1fb0ef2e47dfb5d6	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	cfc13d03167df78e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	77d00ab64f1b6c2e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	aadbb340d7dd01d4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	dd55485c00172bba	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	db44b2d2ad452c93	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	0c573b3d4f10c7fd	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	047a33d6ae0783f5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	5f2a78abfaa82ee2	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	8f8a597d6cd9d24d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	3f05dfd991c70855	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	14bf61d15c5e5b9b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	f759f710bb9d1c76	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	93747207cf3731f2	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b9168a8078ba36e9	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	98aee9262db7d6db	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	57f1903ba5f95ce0	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bb556008b66964d8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	21bb2487f9b15508	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	c3d91e99610c38f9	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	1272bb60e805a2fd	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	80ff0c193506b5d2	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	65e80a17d54dca00	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	56adfad4341431d1	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	80ff0c193a2ba78e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	1732cad335690a1a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	4ede23aba4673508	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	cd0e2adf206e4514	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	6d8b84dbb186723e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	8ed486d5ace88670	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	e26f15068b1ffaea	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	650dc758da9706df	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	ca198db686750816	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	e69cac178e48ae3b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	f7460204c2706234	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	e3c2b9792df30947	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	fe0ccc1f28fb3d45	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	fdc03c042baa181e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	704567910525c78b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	5572334049906201	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	71ceb59284ea5be7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	809a220406b9856a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	557c7e3ae8d49835	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	514199ad04b8ed4a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	a99753a0ff4d9f03	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	9ff769a12c019110	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	7915fa1dc1bb9067	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	2b519b5eea736e70	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	8ae3c76d9f1dbe2d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	071b73b7fcd5f853	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	5aa76d82e031565a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	0da77dfa41966d38	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	21a35f4d79570e6b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	26fe2d5e4b4bf6c5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	82c0c68253ece03e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	526e462929e0b2b5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	beabcc310e06cf5d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b4b99214da614268	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	be912f02830fec88	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	9f42a7188cfc4b54	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	beabc912b141a45a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b4b992e4394fceb3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	be9125865a47d682	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	aaf5bc1414e4e8f0	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	36fd6ccb299b827f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	beabcc3cf25f45e4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b4b9952acd91b65f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	be9125f2ef639eba	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	8d3715483f168cce	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	beaaf953a440e804	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b4b98cf68762223a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	be91e306a390b06a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	aae83e3be00ebd9b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	36f23514f0154844	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bea836300295cf5d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b48b483b84a64268	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	beae012d33f4ec88	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	36201741cacc8218	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	aadfef3474ce9131	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bea8090e9e14a45a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b48b48cb7f52ceb3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	beae03188086d682	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	89cd6c9d16bf1ded	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bea836c97b3245e4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b48b4e9b1b7ab65f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	beae03c6bc529eba	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	beba78c85ccb6ce4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bea83747f925e804	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b48b4e5bc5a3223a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	be91772f28ffb06a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	aae122cd159fbd9b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bea22123bfabcf5d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b61dffaea1384268	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc581b00986ec88	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	89c9c642d464f667	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bea2215e6f3ea45a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b61dff9d1c1cceb3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc5feb05758d682	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	ee62b0c80903a488	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	8a58c4dd9bdcae4b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bea22112515045e4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b61dfc84ccc4b65f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc5fec05a009eba	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bea2216c12256b92	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	8fd0b9dc4f85c020	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bea226a80e3be804	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b61dedcd8e31223a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc5871d2371b06a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bea226a982da94fc	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	89df7d9b6d238a77	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	76d2cd5682aad720	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	c5548ecda79e7ea6	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	cb7755a1e1dbd788	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	3c03470dc7a5913e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	286889e7a87ea1fd	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	9f65262b2e532748	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	dd9ca0c7bb33bf73	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	1c3b97d37173931e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	e08530f17494c878	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	a09330217b23900d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	f7e29bd7b4ef334c	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfb9f4c0db6e4ffd	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	6c328fbb50629ab7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	a64a7959b12da6c4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	ed3d760e1c1ac61a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	9a88d0eeba289e71	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	f052cdf1ea73b57a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	0ac87e7ca391b8c7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	1aaa3b42ee599bf4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	d5e305ed4047c340	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	c7dd19266e839291	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	4c3d2ae4ae107194	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	182344d4f61e97af	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	7e4ec2c58299499b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	6a10a19827f7545c	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	631a8ec371675571	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	6cf34dec3c9f1da5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	f9efb38076b746e0	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	0cb9bb58c76f7750	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	e783e4763a2febf7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	892e10b5c37dc2e7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	11d0e5ed1b87104e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	a9c3bd2cfd42e5d9	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	1100a1882ab1b59e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	fdd1f1036dd5fa9f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	50681c807e29a4b5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	0e548ac9dcf01510	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	d1a85f82ec1532a1	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	5157a01120761cd7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	f7ac13cdcab6e8b2	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bb3d7045823dee54	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	6838190124477051	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc32e84c15acf5d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b5d668a279354268	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc0efce8ef3ec88	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	8a2e4a875cf6b4b3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc32e84c397fb57	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc32c7aaefda45a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b5d66ed3e9a3ceb3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc0832389a3d682	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	8a2daa45a7c054ca	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc32eba75bb45e4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b5d66ec410a5b65f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc08333ab4f9eba	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	8a630b7efef2aa52	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	cbe1ec02346f8ee5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	89aec05a0e02cb1d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfcef63db83ce804	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b5d6680209b6223a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bebda432a13cb06a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	36f13d4d5e14883d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc18c6e8f29cf5d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b5c16ec8180a4268	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bebd19c29ed8ec88	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	e2fd811a5a78dcdf	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc18b8189d0a45a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b5c11501d476ceb3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bebd12fd8962d682	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	3a384558f6bd605e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc18dfe3a4e45e4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b5c11531ddbeb65f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bebd14e7dc8e9eba	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	8a2ed4cc28baf034	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc18c7b0451e804	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	b5c16e59e287223a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bebabaa0db9bb06a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	9bb6e43b603045b4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfc0ab1c121ed240	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	aa09c71e66ee58c4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfa53ad3879dcf5d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bd9f15ac9bde4268	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	a0c0359098fcec88	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	f0cb5c9cbf2f7697	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	abd92f9203368413	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	0bee5f2b7126dfbe	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfa53ae70bdca45a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bd9f15bcd19aceb3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	a0c035461baed682	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfa53ae70ec1e388	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	96475dcc331be45a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfa53afbec0a45e4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bd9f134218e2b65f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	a0c03576267a9eba	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	a8d095d1f2ecfa01	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bfa53801a78de804	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bd9f13f3de5b223a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	a0c061fc6dd7b06a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	7d39d5de7239974f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	13bc42bbd84e446a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	1ab5ce58568406d2	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	9b4a190fb2e39a5f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	6fb8592be8d921e5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	bf7d7a3c4baa9908	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	738fd486d393b50f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	768d856a543fc34f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	7a30d0199f75886a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	c753ed4df0474ad2	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	4af2117c9f789001	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	4fbc54a31411ef43	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	1f1911a6ab41065f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	69882b8b3e2855e5	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	c1e4c1ee48ab0d08	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	10ff904a35fb4a03	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	11ad3c1c0155dbc0	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	77e43604e1e40660	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	fa5cc715759748a3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	8445f6ed642a8ad8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	a664399078b9331f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	d37cfcb19774c4d9	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
-player_coin_count	6e76677c02536225	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion)
+scene_node_matrix_get	ac3ec06de315b752	perturbed node index outside the 600 scene node records (ARRAY_AT bounds)
+scene_node_matrix_get	ac3ef0acdc11c368	perturbed node index outside the 600 scene node records (ARRAY_AT bounds)
+scene_node_matrix_get	ac3ec06de31127d4	perturbed node index outside the 600 scene node records (ARRAY_AT bounds)
+scene_node_matrix_get	ac3ec06de3149888	perturbed node index outside the 600 scene node records (ARRAY_AT bounds)
+scene_node_matrix_get	ac3ef0acd31c8800	perturbed node index outside the 600 scene node records (ARRAY_AT bounds)
+scene_node_matrix_get	ac3ef0acd316b500	perturbed node index outside the 600 scene node records (ARRAY_AT bounds)
+scene_node_matrix_get	ac3ec06de31509a4	perturbed node index outside the 600 scene node records (ARRAY_AT bounds)
+scene_node_matrix_get	ac3ef0acc3d2092f	perturbed node index outside the 600 scene node records (ARRAY_AT bounds)
+scene_node_matrix_get	ac3ec06d31489b72	perturbed node index outside the 600 scene node records (ARRAY_AT bounds)
+player_coin_count	b0fce899b6a85bd6	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	a56034cf9e85f023	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	78af332641598df1	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	a56034cf9af0455e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	a56034cc0c44069c	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	fe8d4a007f3cd836	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	072e18231d3d743e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	c1bdac3f1767bb40	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	28e6aa03428298a1	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	2dbab883ca639428	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	afb38c5bad61f5fa	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	a089ef25964f59b6	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bef999f56a3085fc	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	2db5f19df5295328	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	e819b037eb7bd394	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	e3a9d2b222ad9870	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bbfc07ce2c4d6147	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	17921a5d6852980e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	1f6073612a0f0a17	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	4b9ed7713180ad96	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	95ddad9a00fd19ca	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	8e1937c423633f32	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	a5d62a1eef75f572	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	78be4b5eda64263d	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	fd7f9caa036de0a7	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	1fb0ef2e47dfb5d6	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	cfc13d03167df78e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	77d00ab64f1b6c2e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	aadbb340d7dd01d4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	dd55485c00172bba	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	db44b2d2ad452c93	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	0c573b3d4f10c7fd	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	047a33d6ae0783f5	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	5f2a78abfaa82ee2	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	8f8a597d6cd9d24d	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	3f05dfd991c70855	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	14bf61d15c5e5b9b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	f759f710bb9d1c76	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	93747207cf3731f2	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b9168a8078ba36e9	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	98aee9262db7d6db	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	57f1903ba5f95ce0	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bb556008b66964d8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	21bb2487f9b15508	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	c3d91e99610c38f9	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	1272bb60e805a2fd	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	80ff0c193506b5d2	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	65e80a17d54dca00	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	56adfad4341431d1	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	80ff0c193a2ba78e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	1732cad335690a1a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	4ede23aba4673508	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	cd0e2adf206e4514	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	6d8b84dbb186723e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	8ed486d5ace88670	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	e26f15068b1ffaea	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	650dc758da9706df	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	ca198db686750816	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	e69cac178e48ae3b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	f7460204c2706234	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	e3c2b9792df30947	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	fe0ccc1f28fb3d45	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	fdc03c042baa181e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	704567910525c78b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	5572334049906201	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	71ceb59284ea5be7	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	809a220406b9856a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	557c7e3ae8d49835	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	514199ad04b8ed4a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	a99753a0ff4d9f03	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	9ff769a12c019110	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	7915fa1dc1bb9067	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	2b519b5eea736e70	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	8ae3c76d9f1dbe2d	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	071b73b7fcd5f853	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	5aa76d82e031565a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	0da77dfa41966d38	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	21a35f4d79570e6b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	26fe2d5e4b4bf6c5	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	82c0c68253ece03e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	526e462929e0b2b5	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	beabcc310e06cf5d	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b4b99214da614268	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	be912f02830fec88	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	9f42a7188cfc4b54	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	beabc912b141a45a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b4b992e4394fceb3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	be9125865a47d682	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	aaf5bc1414e4e8f0	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	36fd6ccb299b827f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	beabcc3cf25f45e4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b4b9952acd91b65f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	be9125f2ef639eba	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	8d3715483f168cce	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	beaaf953a440e804	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b4b98cf68762223a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	be91e306a390b06a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	aae83e3be00ebd9b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	36f23514f0154844	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bea836300295cf5d	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b48b483b84a64268	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	beae012d33f4ec88	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	36201741cacc8218	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	aadfef3474ce9131	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bea8090e9e14a45a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b48b48cb7f52ceb3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	beae03188086d682	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	89cd6c9d16bf1ded	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bea836c97b3245e4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b48b4e9b1b7ab65f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	beae03c6bc529eba	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	beba78c85ccb6ce4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bea83747f925e804	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b48b4e5bc5a3223a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	be91772f28ffb06a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	aae122cd159fbd9b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bea22123bfabcf5d	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b61dffaea1384268	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc581b00986ec88	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	89c9c642d464f667	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bea2215e6f3ea45a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b61dff9d1c1cceb3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc5feb05758d682	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	ee62b0c80903a488	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	8a58c4dd9bdcae4b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bea22112515045e4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b61dfc84ccc4b65f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc5fec05a009eba	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bea2216c12256b92	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	8fd0b9dc4f85c020	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bea226a80e3be804	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b61dedcd8e31223a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc5871d2371b06a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bea226a982da94fc	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	89df7d9b6d238a77	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	76d2cd5682aad720	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	c5548ecda79e7ea6	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	cb7755a1e1dbd788	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	3c03470dc7a5913e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	286889e7a87ea1fd	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	9f65262b2e532748	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	dd9ca0c7bb33bf73	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	1c3b97d37173931e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	e08530f17494c878	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	a09330217b23900d	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	f7e29bd7b4ef334c	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfb9f4c0db6e4ffd	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	6c328fbb50629ab7	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	a64a7959b12da6c4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	ed3d760e1c1ac61a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	9a88d0eeba289e71	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	f052cdf1ea73b57a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	0ac87e7ca391b8c7	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	1aaa3b42ee599bf4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	d5e305ed4047c340	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	c7dd19266e839291	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	4c3d2ae4ae107194	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	182344d4f61e97af	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	7e4ec2c58299499b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	6a10a19827f7545c	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	631a8ec371675571	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	6cf34dec3c9f1da5	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	f9efb38076b746e0	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	0cb9bb58c76f7750	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	e783e4763a2febf7	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	892e10b5c37dc2e7	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	11d0e5ed1b87104e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	a9c3bd2cfd42e5d9	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	1100a1882ab1b59e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	fdd1f1036dd5fa9f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	50681c807e29a4b5	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	0e548ac9dcf01510	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	d1a85f82ec1532a1	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	5157a01120761cd7	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	f7ac13cdcab6e8b2	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bb3d7045823dee54	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	6838190124477051	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc32e84c15acf5d	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b5d668a279354268	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc0efce8ef3ec88	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	8a2e4a875cf6b4b3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc32e84c397fb57	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc32c7aaefda45a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b5d66ed3e9a3ceb3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc0832389a3d682	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	8a2daa45a7c054ca	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc32eba75bb45e4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b5d66ec410a5b65f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc08333ab4f9eba	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	8a630b7efef2aa52	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	cbe1ec02346f8ee5	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	89aec05a0e02cb1d	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfcef63db83ce804	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b5d6680209b6223a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bebda432a13cb06a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	36f13d4d5e14883d	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc18c6e8f29cf5d	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b5c16ec8180a4268	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bebd19c29ed8ec88	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	e2fd811a5a78dcdf	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc18b8189d0a45a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b5c11501d476ceb3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bebd12fd8962d682	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	3a384558f6bd605e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc18dfe3a4e45e4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b5c11531ddbeb65f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bebd14e7dc8e9eba	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	8a2ed4cc28baf034	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc18c7b0451e804	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	b5c16e59e287223a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bebabaa0db9bb06a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	9bb6e43b603045b4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfc0ab1c121ed240	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	aa09c71e66ee58c4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfa53ad3879dcf5d	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bd9f15ac9bde4268	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	a0c0359098fcec88	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	f0cb5c9cbf2f7697	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	abd92f9203368413	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	0bee5f2b7126dfbe	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfa53ae70bdca45a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bd9f15bcd19aceb3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	a0c035461baed682	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfa53ae70ec1e388	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	96475dcc331be45a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfa53afbec0a45e4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bd9f134218e2b65f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	a0c03576267a9eba	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	a8d095d1f2ecfa01	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bfa53801a78de804	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bd9f13f3de5b223a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	a0c061fc6dd7b06a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	7d39d5de7239974f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	13bc42bbd84e446a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	1ab5ce58568406d2	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	9b4a190fb2e39a5f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	6fb8592be8d921e5	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	bf7d7a3c4baa9908	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	738fd486d393b50f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	768d856a543fc34f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	7a30d0199f75886a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	c753ed4df0474ad2	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	4af2117c9f789001	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	4fbc54a31411ef43	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	1f1911a6ab41065f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	69882b8b3e2855e5	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	c1e4c1ee48ab0d08	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	10ff904a35fb4a03	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	11ad3c1c0155dbc0	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	77e43604e1e40660	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	fa5cc715759748a3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	8445f6ed642a8ad8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	a664399078b9331f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	d37cfcb19774c4d9	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
+player_coin_count	6e76677c02536225	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion)
 track_coin_collected	9902a6ed0d84f743	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
 track_coin_collected	9902a6eef6d490b3	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
 track_coin_collected	9902a6ed0bb56773	player index outside 0..3 (players[4]); the same hashes as targeted/r2u6_skips.tsv
@@ -473,16 +473,16 @@ macHandle	6d3b56ed8b6f23a2	perturbed entry bytes of a word that only partly belo
 hw_codebook_fetch	76f5781016b274d2	perturbed request-list base (recs) that points into gFramebufferA: the model keeps the framebuffer as a pixel array the serializer does not write words into, so the entry the original wrote there cannot be reproduced
 hw_sample_cache_resolve	1d3cf46b70fb8fef	perturbed range of length 0 with no matching line: no piece is found and the original copies the output from frame words it never wrote (stale stack contents)
 hw_sample_cache_resolve	b2f5bc5db3ec2338	perturbed output address in the exception vector area (0x80000000): not a sound frame command, no member of the model holds those words
-res_slot_fixup	7fd6d03d1ddf4b04	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (NAT_AT bounds fault); the original reads and writes 7 slots past it
-res_slot_fixup	7fd6da7d4b32380f	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (NAT_AT bounds fault); the original reads and writes 7 slots past it
-res_slot_fixup	7fd6da7d6c6bc4ad	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (NAT_AT bounds fault); the original reads and writes 7 slots past it
-res_slot_fixup	7fd6dc98bba8ab2c	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (NAT_AT bounds fault); the original reads and writes 7 slots past it
-res_slot_fixup	7fd6dd03d161e03d	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (NAT_AT bounds fault); the original reads and writes 7 slots past it
-res_slot_fixup	9902a6ed09bb519c	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (NAT_AT bounds fault); the original reads and writes 7 slots past it
-res_slot_fixup	9902a6ed0c13ba3a	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (NAT_AT bounds fault); the original reads and writes 7 slots past it
-res_slot_fixup	9902a6ed0e31d3b8	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (NAT_AT bounds fault); the original reads and writes 7 slots past it
-res_slot_fixup	9902a6eef9d5d4d1	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (NAT_AT bounds fault); the original reads and writes 7 slots past it
-res_slot_fixup	9902ab0c4f15e9e4	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (NAT_AT bounds fault); the original reads and writes 7 slots past it
+res_slot_fixup	7fd6d03d1ddf4b04	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (ARRAY_AT bounds fault); the original reads and writes 7 slots past it
+res_slot_fixup	7fd6da7d4b32380f	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (ARRAY_AT bounds fault); the original reads and writes 7 slots past it
+res_slot_fixup	7fd6da7d6c6bc4ad	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (ARRAY_AT bounds fault); the original reads and writes 7 slots past it
+res_slot_fixup	7fd6dc98bba8ab2c	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (ARRAY_AT bounds fault); the original reads and writes 7 slots past it
+res_slot_fixup	7fd6dd03d161e03d	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (ARRAY_AT bounds fault); the original reads and writes 7 slots past it
+res_slot_fixup	9902a6ed09bb519c	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (ARRAY_AT bounds fault); the original reads and writes 7 slots past it
+res_slot_fixup	9902a6ed0c13ba3a	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (ARRAY_AT bounds fault); the original reads and writes 7 slots past it
+res_slot_fixup	9902a6ed0e31d3b8	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (ARRAY_AT bounds fault); the original reads and writes 7 slots past it
+res_slot_fixup	9902a6eef9d5d4d1	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (ARRAY_AT bounds fault); the original reads and writes 7 slots past it
+res_slot_fixup	9902ab0c4f15e9e4	perturbed slot index 71 (the table has 64 slots): outside the native arr_80156D38 (ARRAY_AT bounds fault); the original reads and writes 7 slots past it
 res_load	fe8e6305e03551c7	recorded DMA effect on words that only partly belong to a member (an unnamed hole inside the resource block of the model): the replayed callee effect is whole words, the export leaves the unmapped bytes as they were
 res_load	11678629f75b4029	recorded DMA effect on words that only partly belong to a member (an unnamed hole inside the resource block of the model): the replayed callee effect is whole words, the export leaves the unmapped bytes as they were
 res_load	15b4a4b1597a8108	recorded DMA effect on words that only partly belong to a member (an unnamed hole inside the resource block of the model): the replayed callee effect is whole words, the export leaves the unmapped bytes as they were
@@ -493,228 +493,228 @@ res_load	92dd4d140ba7f241	recorded DMA effect on words that only partly belong t
 res_load	987303178549d091	recorded DMA effect on words that only partly belong to a member (an unnamed hole inside the resource block of the model): the replayed callee effect is whole words, the export leaves the unmapped bytes as they were
 res_load	c561a71e7904e88d	recorded DMA effect on words that only partly belong to a member (an unnamed hole inside the resource block of the model): the replayed callee effect is whole words, the export leaves the unmapped bytes as they were
 res_load	ea7b70eb9ec94e49	recorded DMA effect on words that only partly belong to a member (an unnamed hole inside the resource block of the model): the replayed callee effect is whole words, the export leaves the unmapped bytes as they were
-track_coin_mark_collected	10b2b5f183ceeb88	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	11ddcca30700d0d8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	12bf7ee02ddd17cd	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	12bfa0c4d54982da	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	12bfa2b598dde81e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	12bfa3c11a4085ca	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	12bfa3de637e07e1	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	12bfa47e39570dfc	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	12bfa47f59e3fd9e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	12bfafdb910ed0c6	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	1376be380db5f483	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	156118b19eade4c4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	18b9d6695dfc5bbd	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	1eee724af44cbf9c	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	25159dd36e70399e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	263181b9577ca3cc	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	2d074b1820bd5e75	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	2f3e966ac7202975	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	33b2fd36dd5b6272	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	33e566074085b9fa	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	33e57c660043da5c	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	33e57e07578deae7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	33e57e07a6166f99	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	33e57e07f128ee25	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	33e57e07f2f2fd51	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	33e57e07f5f2db30	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	33e57e07f828ee3b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	33e57e789185b9fa	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	33e57e78e085c94a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	33e57ffc8b23442c	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	3765787779350772	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	3c7e9efb62dd5b2b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	427ec840a74d2a28	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	4fc6273af7c39ed4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	5172e2b3a93622d3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d064ae11c9446	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d144111e1c89e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154206fe2446	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d15420be1c89e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154300e1c89e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154333fe2446	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154334e1c89e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154334fe2446	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154339e1c89e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d15433ffe2446	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d1544224025fe	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154a2b87b458	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c08f929f8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c09f84fb6	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c30ee39cb	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c32f84fb6	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c35f929f8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c37ee39cb	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c3bee09da	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c3bee39cb	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c3cf929f8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c3df84fb6	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c60856228	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c63ac031f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c66856228	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c79856228	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c7c856228	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c7c85622c	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154c88f929f8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154f22ee39cb	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154f24f84fb6	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154f27f929f8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154f5e0ee9cb	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d154f6b856228	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d16209251efb8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d162097d53625	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d1620e06ae25b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d1620e08a29a3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d16239951efb8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d16239ed53625	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d1623e051efb8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d1623e2d53625	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d1623e5d53625	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d1623ed51efb8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d1623ef6ae25b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d1623ef8a29a3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d1623f36ae25b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d1623f38a29a3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d1623f66ae25b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d1623f68a29a3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d162a1c05dac3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d162a2505dac3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d162a2805dac3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d162ab0498f5f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d162ab7498f5f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d162abc498f5f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d162b1705dac3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523d162ba9498f5f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6ed3a49febe	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6ed3d49febe	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6ed4649febe	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6ed475736f8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6ed4e5736f8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6ed535736f8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6eda8dc5ec8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6edab65ec59	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6edaea3702f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6edb265ec59	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6edb2a3702f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6edb5a3702f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6edb7dc5ec8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6edbcdc5ec8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6edbf65ec59	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6eddc869bd3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6ede0869bd3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6ede5869bd3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6ee3349febe	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6ee3c5736f8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6eea1dc5ec8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6eea7a3702f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6eeac65ec59	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	523db6eed7869bd3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	5b683f4defc53c8b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	64911d378fa708a4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	67547c6a1f504c11	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	68b60392626deb5b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	72d1731324f0458e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	7c8e5faa9de98aa3	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	7e56df02ff8a4f93	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	7e56df03fca88aca	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	7f7ea41fe0208aca	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	7f7ea41fe1338c7d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	7fd0e5f17de4ed3e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	7fd119baca675692	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	7fd119bb4a68950e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	7fd119bb4a699507	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	7fd1f0284403b836	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	7fd6da72378d0e18	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	7fd6da7239b3c9d8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	7fd6da724c7c2e51	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	7fd6dd00da59c314	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	836ba08b931d61ec	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	838300ffd9fe746c	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	83ca7c6130ddef99	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	860550d05402672c	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	86d1cd7721d8c31a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	89035d8ef7e4af06	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	8949e26175e70104	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	8db1b04c1fd11c2b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	94daaea2413ceabf	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	977a35fab5546f99	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	9902a6ec0d84c72b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	9902a6ec0d867d4e	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	9902a6ec0d87264f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	9902a6ec0d87755d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	9902a6ed0bb29462	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	9902a6ed0d868fd6	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	9902a6ed0d874553	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	9902a6eef6d55f22	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	9902ab0cb3305692	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	9b1fe237caf21256	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	9d28d32fb8dd0212	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	9fbe549fe3be3415	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	a3a355395037335c	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	b194f0ff435393ef	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	bce2a5c1ff895fc8	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	bedaca44a46b3d61	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	bf9ebb3bc35b2de4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	c3d4e99f0ca355c2	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	cfaf55edf491a7a7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	d50e5d8cb1c92019	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	d7a8b37401e9d908	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	d8f64bd5a5aff111	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	daf426106fed2851	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	de90e7fa3b3a9fe0	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	e1acb913003f0470	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	e6135cff0ad305a9	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	e627f6680adb290f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	ea4dc8d29485e1dd	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	ed4db262340fc669	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	eea14e5cf2845de4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	f2a24f3df6c00e88	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	f4123008e56dff6b	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	f472ea8843e10b5f	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	f7cd30b3b5930f8a	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	fb50a4a7b3df2e34	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	fbd0cafbae6ad6e7	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	fd6bf50d76045e25	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	fd6bf5138da1db4d	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-track_coin_mark_collected	ff479a6be0187ca4	perturbed player index or profile selector outside its 4-entry table (NAT_IDX bounds assertion); the original reads and writes past players[] / default_car[]
-controls_map_apply	09f4a245bab24241	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	126690040ce85890	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	188c3011d68b0d22	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	1baf6b9037343186	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	2336c6365415c001	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	271be3cc41a5c87d	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	392d0f04322f4002	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	433e01d69ceb8245	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	4599d977d2015af1	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	4978fec1beec0abf	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	5c996e6589daf343	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	7adb68f80d2efea4	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	85b8a31df220f012	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	8ef79e719b70795d	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	945f5f7aa4e224e2	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	9c423e4024ff5c1a	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	9f66293f7988bac6	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	a819ea4b79182674	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	ae3dfde229b12f9d	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	bd84d982d4b021ed	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	be246edf08970f66	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	c461f4c0e47086d8	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	c8c3c802a2e8c5fc	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	d103d98943291204	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	d36b55703e569a79	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	d4616297c483a488	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	d6e4381201e6b9c4	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	da6865b0af2387a8	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	dd2a19aefc8da8f8	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	df2670d2f9237822	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	e4a7c5b8a3166752	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	ee60f2ec773925a0	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	f60b55cccbd21c63	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	f73ae73119f8877f	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	f885b76c9ed10b4b	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	fb0db377057b757a	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (NAT_IDX bounds assertion); the original reads the words that follow each table
-controls_map_apply	02b1697484bc98a0	perturbed selector of a player outside the 4 configuration rows (NAT_IDX bounds assertion); the original reads the words that follow the table (the next block, blast_effects)
-controls_map_apply	83530a14c546051d	perturbed selector of a player outside the 4 configuration rows (NAT_IDX bounds assertion); the original reads the words that follow the table (the next block, blast_effects)
-controls_map_apply	90bdf773f8478eaf	perturbed selector of a player outside the 4 configuration rows (NAT_IDX bounds assertion); the original reads the words that follow the table (the next block, blast_effects)
-controls_map_apply	b9a1487f8aa10058	perturbed selector of a player outside the 4 configuration rows (NAT_IDX bounds assertion); the original reads the words that follow the table (the next block, blast_effects)
+track_coin_mark_collected	10b2b5f183ceeb88	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	11ddcca30700d0d8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	12bf7ee02ddd17cd	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	12bfa0c4d54982da	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	12bfa2b598dde81e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	12bfa3c11a4085ca	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	12bfa3de637e07e1	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	12bfa47e39570dfc	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	12bfa47f59e3fd9e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	12bfafdb910ed0c6	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	1376be380db5f483	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	156118b19eade4c4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	18b9d6695dfc5bbd	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	1eee724af44cbf9c	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	25159dd36e70399e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	263181b9577ca3cc	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	2d074b1820bd5e75	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	2f3e966ac7202975	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	33b2fd36dd5b6272	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	33e566074085b9fa	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	33e57c660043da5c	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	33e57e07578deae7	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	33e57e07a6166f99	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	33e57e07f128ee25	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	33e57e07f2f2fd51	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	33e57e07f5f2db30	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	33e57e07f828ee3b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	33e57e789185b9fa	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	33e57e78e085c94a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	33e57ffc8b23442c	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	3765787779350772	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	3c7e9efb62dd5b2b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	427ec840a74d2a28	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	4fc6273af7c39ed4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	5172e2b3a93622d3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d064ae11c9446	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d144111e1c89e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154206fe2446	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d15420be1c89e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154300e1c89e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154333fe2446	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154334e1c89e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154334fe2446	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154339e1c89e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d15433ffe2446	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d1544224025fe	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154a2b87b458	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c08f929f8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c09f84fb6	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c30ee39cb	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c32f84fb6	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c35f929f8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c37ee39cb	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c3bee09da	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c3bee39cb	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c3cf929f8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c3df84fb6	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c60856228	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c63ac031f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c66856228	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c79856228	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c7c856228	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c7c85622c	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154c88f929f8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154f22ee39cb	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154f24f84fb6	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154f27f929f8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154f5e0ee9cb	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d154f6b856228	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d16209251efb8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d162097d53625	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d1620e06ae25b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d1620e08a29a3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d16239951efb8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d16239ed53625	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d1623e051efb8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d1623e2d53625	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d1623e5d53625	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d1623ed51efb8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d1623ef6ae25b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d1623ef8a29a3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d1623f36ae25b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d1623f38a29a3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d1623f66ae25b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d1623f68a29a3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d162a1c05dac3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d162a2505dac3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d162a2805dac3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d162ab0498f5f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d162ab7498f5f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d162abc498f5f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d162b1705dac3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523d162ba9498f5f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6ed3a49febe	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6ed3d49febe	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6ed4649febe	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6ed475736f8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6ed4e5736f8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6ed535736f8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6eda8dc5ec8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6edab65ec59	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6edaea3702f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6edb265ec59	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6edb2a3702f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6edb5a3702f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6edb7dc5ec8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6edbcdc5ec8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6edbf65ec59	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6eddc869bd3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6ede0869bd3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6ede5869bd3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6ee3349febe	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6ee3c5736f8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6eea1dc5ec8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6eea7a3702f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6eeac65ec59	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	523db6eed7869bd3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	5b683f4defc53c8b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	64911d378fa708a4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	67547c6a1f504c11	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	68b60392626deb5b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	72d1731324f0458e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	7c8e5faa9de98aa3	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	7e56df02ff8a4f93	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	7e56df03fca88aca	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	7f7ea41fe0208aca	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	7f7ea41fe1338c7d	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	7fd0e5f17de4ed3e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	7fd119baca675692	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	7fd119bb4a68950e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	7fd119bb4a699507	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	7fd1f0284403b836	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	7fd6da72378d0e18	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	7fd6da7239b3c9d8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	7fd6da724c7c2e51	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	7fd6dd00da59c314	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	836ba08b931d61ec	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	838300ffd9fe746c	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	83ca7c6130ddef99	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	860550d05402672c	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	86d1cd7721d8c31a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	89035d8ef7e4af06	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	8949e26175e70104	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	8db1b04c1fd11c2b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	94daaea2413ceabf	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	977a35fab5546f99	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	9902a6ec0d84c72b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	9902a6ec0d867d4e	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	9902a6ec0d87264f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	9902a6ec0d87755d	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	9902a6ed0bb29462	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	9902a6ed0d868fd6	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	9902a6ed0d874553	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	9902a6eef6d55f22	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	9902ab0cb3305692	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	9b1fe237caf21256	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	9d28d32fb8dd0212	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	9fbe549fe3be3415	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	a3a355395037335c	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	b194f0ff435393ef	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	bce2a5c1ff895fc8	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	bedaca44a46b3d61	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	bf9ebb3bc35b2de4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	c3d4e99f0ca355c2	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	cfaf55edf491a7a7	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	d50e5d8cb1c92019	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	d7a8b37401e9d908	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	d8f64bd5a5aff111	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	daf426106fed2851	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	de90e7fa3b3a9fe0	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	e1acb913003f0470	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	e6135cff0ad305a9	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	e627f6680adb290f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	ea4dc8d29485e1dd	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	ed4db262340fc669	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	eea14e5cf2845de4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	f2a24f3df6c00e88	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	f4123008e56dff6b	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	f472ea8843e10b5f	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	f7cd30b3b5930f8a	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	fb50a4a7b3df2e34	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	fbd0cafbae6ad6e7	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	fd6bf50d76045e25	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	fd6bf5138da1db4d	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+track_coin_mark_collected	ff479a6be0187ca4	perturbed player index or profile selector outside its 4-entry table (ARRAY_IDX bounds assertion); the original reads and writes past players[] / default_car[]
+controls_map_apply	09f4a245bab24241	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	126690040ce85890	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	188c3011d68b0d22	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	1baf6b9037343186	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	2336c6365415c001	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	271be3cc41a5c87d	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	392d0f04322f4002	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	433e01d69ceb8245	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	4599d977d2015af1	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	4978fec1beec0abf	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	5c996e6589daf343	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	7adb68f80d2efea4	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	85b8a31df220f012	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	8ef79e719b70795d	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	945f5f7aa4e224e2	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	9c423e4024ff5c1a	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	9f66293f7988bac6	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	a819ea4b79182674	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	ae3dfde229b12f9d	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	bd84d982d4b021ed	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	be246edf08970f66	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	c461f4c0e47086d8	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	c8c3c802a2e8c5fc	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	d103d98943291204	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	d36b55703e569a79	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	d4616297c483a488	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	d6e4381201e6b9c4	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	da6865b0af2387a8	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	dd2a19aefc8da8f8	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	df2670d2f9237822	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	e4a7c5b8a3166752	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	ee60f2ec773925a0	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	f60b55cccbd21c63	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	f73ae73119f8877f	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	f885b76c9ed10b4b	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	fb0db377057b757a	perturbed selector of a player outside the 4 configuration rows / 8 flags, a configuration byte outside the 26-entry button table, or a player count above 4 (ARRAY_IDX bounds assertion); the original reads the words that follow each table
+controls_map_apply	02b1697484bc98a0	perturbed selector of a player outside the 4 configuration rows (ARRAY_IDX bounds assertion); the original reads the words that follow the table (the next block, blast_effects)
+controls_map_apply	83530a14c546051d	perturbed selector of a player outside the 4 configuration rows (ARRAY_IDX bounds assertion); the original reads the words that follow the table (the next block, blast_effects)
+controls_map_apply	90bdf773f8478eaf	perturbed selector of a player outside the 4 configuration rows (ARRAY_IDX bounds assertion); the original reads the words that follow the table (the next block, blast_effects)
+controls_map_apply	b9a1487f8aa10058	perturbed selector of a player outside the 4 configuration rows (ARRAY_IDX bounds assertion); the original reads the words that follow the table (the next block, blast_effects)

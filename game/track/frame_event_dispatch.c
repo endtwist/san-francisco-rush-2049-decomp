@@ -10,13 +10,13 @@
  * (gGameStateFlag), runs frame_task_submit, toggles frameidx and increments frame_events_pending. Type
  * 2 toggles bit 0 of frame_swap_parity and decrements frame_events_pending.
  *
- * The message is the scheduler's record or a NatFrameMsg, of which only the s16 type is read.
+ * The message is the scheduler's record or a FrameMsg, of which only the s16 type is read.
  *
  * ROM: 0x800EE5DC (464 bytes)
  */
 #include "native/types.h"
-#include "native/nat_hw.h"
-#include "native/nat_queues.h"
+#include "native/hw.h"
+#include "native/service_queues.h"
 
 void frame_event_dispatch(void);
 void frame_task_submit(void);
@@ -30,8 +30,8 @@ void frame_event_dispatch(void)
     OSMesg msg = NULL;
     u32 framebuffer;
 
-    osRecvMesg(nat_queue(NAT_Q_FRAME_REQUEST), &msg, OS_MESG_BLOCK);
-    switch (((const NatSchedMsg *)msg)->type) {          /* the message type */
+    osRecvMesg(service_queue(SERVICE_QUEUE_FRAME_REQUEST), &msg, OS_MESG_BLOCK);
+    switch (((const SchedMsg *)msg)->type) {          /* the message type */
     case 4:
         snd_pre_nmi();
         apply_display_mode_port();
@@ -48,7 +48,7 @@ void frame_event_dispatch(void)
             frame_begin_retraces = 0;
             pp_gfx_frame_begin();
             frame_begun.flag = 1;
-            osSendMesg(nat_queue(NAT_Q_FRAME_REPLY), &gSyncMagic, OS_MESG_BLOCK);   /* gSyncMagic: the message posted when a frame can start */
+            osSendMesg(service_queue(SERVICE_QUEUE_FRAME_REPLY), &gSyncMagic, OS_MESG_BLOCK);   /* gSyncMagic: the message posted when a frame can start */
         }
         frame_begin_retraces = frame_begin_retraces + 1;
         break;

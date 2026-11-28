@@ -4,12 +4,12 @@
  * Hidden when its mode (anim_id: 1 or 2) does not suit the player count (1 only below two players, 2 only from two), or when game state bit 8
  * is set, the race is not running (0x400000) or the clock is off (clock_on). Otherwise it measures the digit widths (characters 56 and 58) with font
  * 1 or 2, centres the blit on the anchor from elapsed_bg_pos[players - 1], sets its state to 100 and its alpha from hud_bg_alpha and calls
- * UpdateBlit. A player count outside 1..4 is a fault (NAT_AT).
+ * UpdateBlit. A player count outside 1..4 is a fault (ARRAY_AT).
  *
  * ROM: 0x801073D8 (580 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
 s32 pp_font_char_width(u16 id);
@@ -44,7 +44,7 @@ s32 pp_hud_elapsed_bg_anim(Blit *blit)
     old_spacing = (s8)pp_text_spacing_set(0);
     colon_width = pp_font_char_width(58) + 1;
     pp_text_spacing_set(old_spacing);
-    anchor = &NAT_AT(elapsed_bg_pos, nplayers - 1);
+    anchor = &ARRAY_AT(elapsed_bg_pos, nplayers - 1);
     blit->x = (s16)(anchor->x - (digit_width * 7 + colon_width * 2) / 2);
     blit->y = (s16)(anchor->y - 1);
     blit->state = 100;

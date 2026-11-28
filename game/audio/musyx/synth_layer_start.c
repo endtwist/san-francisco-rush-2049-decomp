@@ -13,7 +13,7 @@
  * ROM: 0x80019F48 (808 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx_native.h"
 #include "musyx.h"
 
@@ -63,12 +63,12 @@ u32 synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning,
                 if (result == 0xFFFFFFFFu) {
                     previous = macStart(nextPacked, allocation, (u8)(note | (key & 0x80)), scaled, (u8)pan, channel, set, offset, section, 0, group);
                     if (previous != 0xFFFFFFFFu)
-                        result = vidMakeNew(&NAT_AT(synth_voice_table, previous & 0xFF));
+                        result = vidMakeNew(&ARRAY_AT(synth_voice_table, previous & 0xFF));
                 } else {
                     current = macStart(nextPacked, allocation, (u8)(note | (key & 0x80)), scaled, (u8)pan, channel, set, offset, section, 0, group);
                     if (current != 0xFFFFFFFFu) {
-                        NAT_AT(synth_voice_table, previous & 0xFF).next_identifier = current;
-                        NAT_AT(synth_voice_table, current & 0xFF).parent_identifier = previous;
+                        ARRAY_AT(synth_voice_table, previous & 0xFF).next_identifier = current;
+                        ARRAY_AT(synth_voice_table, current & 0xFF).parent_identifier = previous;
                         previous = current;
                     }
                 }

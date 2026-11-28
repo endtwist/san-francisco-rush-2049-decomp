@@ -15,7 +15,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 
 u32 synth_legato_retrigger(u8 key, u8 channel, u8 set)
@@ -45,7 +45,7 @@ u32 synth_legato_retrigger(u8 key, u8 channel, u8 set)
                 result = vidMakeNew(state);
                 previous = state->identifier;
             } else {
-                NAT_AT(synth_voice_table, previous & 0xFF).next_identifier = state->identifier;
+                ARRAY_AT(synth_voice_table, previous & 0xFF).next_identifier = state->identifier;
                 state->parent_identifier = previous;
                 previous = state->identifier;
             }

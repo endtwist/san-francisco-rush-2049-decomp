@@ -10,7 +10,7 @@
  * ROM: 0x800BA2B8 (436 bytes)
  */
 #include "native/types.h"
-#include "native/nat_track_b6.h"
+#include "native/track_b6.h"
 
 s16 gate_route_cross_find(const Checkpoint *gate, const NlRoutePt8 *points, s32 count);
 

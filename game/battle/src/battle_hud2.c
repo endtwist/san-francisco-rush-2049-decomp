@@ -61,19 +61,19 @@ s32 battle_healthbar(Blit *obj)
         obj->anim_func = NULL;
         return pp_blit_hide_set(obj, 1);
     }
-    x = NAT_AT(NAT_AT(battle_health_pos, nplayers - 1).x, p);
+    x = ARRAY_AT(ARRAY_AT(battle_health_pos, nplayers - 1).x, p);
     w = obj->width;
     frac = (f32)BATTLE_PLAYER(p)->pl_health / 800.0f;
     h = obj->height;
     obj->x = (s16)(x - w / 2);
-    y = NAT_AT(NAT_AT(battle_health_pos, nplayers - 1).y, p);
+    y = ARRAY_AT(ARRAY_AT(battle_health_pos, nplayers - 1).y, p);
     obj->y = (s16)(y - h / 2);
     if (kind == 0) {
-        ui_sprites_t *sprite = &NAT_AT(ui_sprites, obj->render_slot);
+        ui_sprites_t *sprite = &ARRAY_AT(ui_sprites, obj->render_slot);
 
         sprite->flags = (u8)(sprite->flags | 1u);
     } else {
-        HealthColor *col = &NAT_AT(health_color, p);
+        HealthColor *col = &ARRAY_AT(health_color, p);
 
         obj->x = (s16)(obj->x + 8);
         obj->left = 8;
@@ -103,7 +103,7 @@ s32 battle_healthbar(Blit *obj)
             }
         }
         {
-            HealthBar *bar = &NAT_AT(health_bar, p);
+            HealthBar *bar = &ARRAY_AT(health_bar, p);
 
             bar->palette.colors = col->bright;
             obj->image = &bar->palette;    /* the blit's image: the bar's palette record, whose colours are the player's colour pair */
@@ -125,9 +125,9 @@ static void release_icon(s16 *handle)
 /* the node of an icon shown to viewport v only: hidden from all then shown through the viewport's mask, its scale set */
 static void icon_node_setup(s32 node, s32 v, f32 scale)
 {
-    NAT_AT(models, node).scaleB = scale;
+    ARRAY_AT(models, node).scaleB = scale;
     scene_node_hide(node, 1, 0xF);
-    scene_node_show(node, 0, NAT_AT(view_mask, v));
+    scene_node_show(node, 0, ARRAY_AT(view_mask, v));
 }
 
 /* Battle status icon per viewport v (slot battle_status_icon[v]): the kind from the player's status word: 0 -> 0, bit 0 -> 1, bit 1 -> 2, any other nonzero value keeps the
@@ -144,8 +144,8 @@ s32 battle_status_icons(void)
     scale = 0.025f;
     kind = carried_status_kind;
     for (v = 0; v < nplayers; v++) {
-        HudIcon *slot = &NAT_AT(battle_status_icon, v);
-        View *cam = &NAT_AT(views, v);
+        HudIcon *slot = &ARRAY_AT(battle_status_icon, v);
+        View *cam = &ARRAY_AT(views, v);
         u32 st = BATTLE_PLAYER(v)->pl_flags;
         s32 shown;
         s16 point[2];
@@ -163,15 +163,15 @@ s32 battle_status_icons(void)
             shown = slot->kind;
         }
         if (shown != 0 && slot->handle == -1) {
-            s32 res = res_lookup(NAT_AT(status_icon_names, shown));
+            s32 res = res_lookup(ARRAY_AT(status_icon_names, shown));
 
             slot->handle = (s16)battle_scene_create((u32)res, &slot->xf, -1, 0);
             icon_node_setup(slot->handle, v, 1.5f);
         }
         mat3_scale((const f32 (*)[3])cam->orientation, ROWS(slot->xf.m), scale);
         mat3_rotate_y(hud_icon_angle, ROWS(slot->xf.m));
-        point[0] = (s16)NAT_AT(status_icon_pos, nplayers - 1).x[v];
-        point[1] = (s16)NAT_AT(status_icon_pos, nplayers - 1).y[v];
+        point[0] = (s16)ARRAY_AT(status_icon_pos, nplayers - 1).x[v];
+        point[1] = (s16)ARRAY_AT(status_icon_pos, nplayers - 1).y[v];
         view_screen_point_unproject(v, point, cam, 2.0f, &slot->xf.pos_x);
     }
     carried_status_kind = kind;
@@ -195,8 +195,8 @@ s32 battle_weapon_icons(void)
     icon = carried_weapon_icon;
     for (v = 0; v < nplayers; v++) {
         CarData *pl = BATTLE_PLAYER(v);
-        HudIcon *slot = &NAT_AT(battle_weapon_icon, v);
-        View *cam = &NAT_AT(views, v);
+        HudIcon *slot = &ARRAY_AT(battle_weapon_icon, v);
+        View *cam = &ARRAY_AT(views, v);
         s32 kind = pl->pl_weapon;
         s32 shown = slot->kind;
         s16 point[2];
@@ -215,7 +215,7 @@ s32 battle_weapon_icons(void)
 
                 if ((u32)shown < 8u)
                     icon = 0xD8 + shown;
-                slot->handle = (s16)battle_scene_create(NAT_AT(texframes, icon).res_id, &slot->xf, -1, 0x42000);
+                slot->handle = (s16)battle_scene_create(ARRAY_AT(texframes, icon).res_id, &slot->xf, -1, 0x42000);
                 scene_node_color_set(slot->handle, &white);
                 icon_node_setup(slot->handle, v, 1.5f);
                 shown = slot->kind;
@@ -223,8 +223,8 @@ s32 battle_weapon_icons(void)
         }
         mat3_scale((const f32 (*)[3])cam->orientation, ROWS(slot->xf.m), shown == 7 ? ring_scale : small_scale);
         mat3_rotate_y(hud_icon_angle, ROWS(slot->xf.m));
-        point[0] = (s16)NAT_AT(ammo_pos, nplayers - 1).x[v];
-        point[1] = (s16)NAT_AT(ammo_pos, nplayers - 1).y[v];
+        point[0] = (s16)ARRAY_AT(ammo_pos, nplayers - 1).x[v];
+        point[1] = (s16)ARRAY_AT(ammo_pos, nplayers - 1).y[v];
         view_screen_point_unproject(v, point, cam, slot->kind == 7 ? 5.75f : 2.0f, &slot->xf.pos_x);
     }
     carried_weapon_icon = icon;
@@ -252,15 +252,15 @@ static void stunt_icon_spawn(StuntIconRing *ring, s32 slot, s32 p, s32 k)
 
         icon->handle = (s16)battle_scene_create((u32)res, &icon->xf, -1, 0x42000);
     }
-    NAT_AT(models, icon->handle).scaleB = 1.5f;
+    ARRAY_AT(models, icon->handle).scaleB = 1.5f;
     icon->kind = (s16)k;
     icon->time = 0.5f;
     nv = nplayers;
     offset = nv == 1 ? -0x1C : nv == 2 ? -0x10 : -0xC;
-    icon->goal[0] = (s16)NAT_AT(NAT_AT(wrong_way_anchor, nv - 1).x, p);
-    icon->goal[1] = (s16)(NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).y, p) + offset);
-    icon->origin[0] = (s16)NAT_AT(NAT_AT(stunt_text_pos, nplayers - 1).x, p);
-    icon->origin[1] = (s16)(NAT_AT(NAT_AT(stunt_text_pos, nplayers - 1).y, p) + offset);
+    icon->goal[0] = (s16)ARRAY_AT(ARRAY_AT(wrong_way_anchor, nv - 1).x, p);
+    icon->goal[1] = (s16)(ARRAY_AT(ARRAY_AT(wrong_way_anchor, nplayers - 1).y, p) + offset);
+    icon->origin[0] = (s16)ARRAY_AT(ARRAY_AT(stunt_text_pos, nplayers - 1).x, p);
+    icon->origin[1] = (s16)(ARRAY_AT(ARRAY_AT(stunt_text_pos, nplayers - 1).y, p) + offset);
     for (i = slot - 1; i >= 0; i--) {
         StuntIcon *older = &ring->icon[i];
         s32 step = nplayers == 1 ? 0x12 : 8;
@@ -269,8 +269,8 @@ static void stunt_icon_spawn(StuntIconRing *ring, s32 slot, s32 p, s32 k)
         older->goal[0] = older->pos[0];
         older->goal[1] = older->pos[1];
         offset -= step;
-        older->origin[0] = (s16)NAT_AT(NAT_AT(stunt_text_pos, nplayers - 1).x, p);
-        older->origin[1] = (s16)(NAT_AT(NAT_AT(stunt_text_pos, nplayers - 1).y, p) + offset);
+        older->origin[0] = (s16)ARRAY_AT(ARRAY_AT(stunt_text_pos, nplayers - 1).x, p);
+        older->origin[1] = (s16)(ARRAY_AT(ARRAY_AT(stunt_text_pos, nplayers - 1).y, p) + offset);
     }
 }
 
@@ -310,23 +310,23 @@ void battle_icons(void)
             f32 large_scale = 0.012f;
 
             for (v = 0; v < nplayers; v++) {
-                CoinIcon *coin = &NAT_AT(battle_team_coin, v);
-                View *cam = &NAT_AT(views, v);
+                CoinIcon *coin = &ARRAY_AT(battle_team_coin, v);
+                View *cam = &ARRAY_AT(views, v);
                 s16 point[2];
 
                 if (coin->handle == -1) {
-                    s32 team = NAT_AT(team_table, v);
-                    s32 res = res_lookup(NAT_AT(team_coin_names, team));
+                    s32 team = ARRAY_AT(team_table, v);
+                    s32 res = res_lookup(ARRAY_AT(team_coin_names, team));
 
                     coin->handle = (s16)battle_scene_create((u32)res, &coin->xf, -1, 0);
-                    NAT_AT(models, coin->handle).scaleB = 1.5f;
+                    ARRAY_AT(models, coin->handle).scaleB = 1.5f;
                     scene_node_hide(coin->handle, 1, 0xF);
-                    scene_node_show(coin->handle, 0, NAT_AT(view_mask, v));
+                    scene_node_show(coin->handle, 0, ARRAY_AT(view_mask, v));
                 }
                 mat3_scale((const f32 (*)[3])cam->orientation, ROWS(coin->xf.m), num_humans < 3 ? small_scale : large_scale);
                 mat3_rotate_x(turn, ROWS(coin->xf.m));
-                point[0] = (s16)NAT_AT(NAT_AT(battle_score_pos, nplayers - 1).x, v);
-                point[1] = (s16)NAT_AT(NAT_AT(battle_score_pos, nplayers - 1).y, v);
+                point[0] = (s16)ARRAY_AT(ARRAY_AT(battle_score_pos, nplayers - 1).x, v);
+                point[1] = (s16)ARRAY_AT(ARRAY_AT(battle_score_pos, nplayers - 1).y, v);
                 view_screen_point_unproject(v, point, cam, 2.0f, &coin->xf.pos_x);
             }
         }
@@ -349,8 +349,8 @@ void battle_icons(void)
         big_scale = 0.0035f;
         small_scale = 0.005f;
         for (p = 0; p < np; p++) {
-            StuntScore *rec = &NAT_AT(stunt_scores, p);
-            StuntIconRing *ring = &NAT_AT(stunt_icon_ring, p);
+            StuntScore *rec = &ARRAY_AT(stunt_scores, p);
+            StuntIconRing *ring = &ARRAY_AT(stunt_icon_ring, p);
             f32 fade;
             u32 alpha;
             u32 color;
@@ -396,7 +396,7 @@ void battle_icons(void)
                     if (icon->handle == -1)
                         continue;
                     {
-                        View *cam = &NAT_AT(views, p);
+                        View *cam = &ARRAY_AT(views, p);
                         f32 t;
                         f32 f0;
                         s32 x0;
@@ -418,7 +418,7 @@ void battle_icons(void)
                         icon->alpha = fade;
                         color = 0xFFFFFF00u | (alpha & 0xFFu);
                         scene_node_color_set(icon->handle, &color);
-                        scene_node_show(icon->handle, 0, NAT_AT(view_mask, p));
+                        scene_node_show(icon->handle, 0, ARRAY_AT(view_mask, p));
                     }
                 }
                 np = num_humans;
@@ -456,9 +456,9 @@ s32 battle_stunt_hud(void)
     pp_font_size_set(nplayers == 1 ? 10 : 12);
     if (num_humans > 0) {
         for (p = 0; ; ) {
-            StuntScore *rec = &NAT_AT(stunt_scores, p);
-            StuntIconRing *ring = &NAT_AT(stunt_icon_ring, p);
-            s32 *counter = &NAT_AT(stunt_bonus_timer, p);
+            StuntScore *rec = &ARRAY_AT(stunt_scores, p);
+            StuntIconRing *ring = &ARRAY_AT(stunt_icon_ring, p);
+            s32 *counter = &ARRAY_AT(stunt_bonus_timer, p);
             s32 s2;
             s32 s3;
 
@@ -476,7 +476,7 @@ s32 battle_stunt_hud(void)
 
                     if (k == 11)
                         continue;
-                    if (NAT_AT(rec->prevcnt, k) == 0)
+                    if (ARRAY_AT(rec->prevcnt, k) == 0)
                         continue;
                     a = icon->alpha;
                     if (0.0f == a)
@@ -485,7 +485,7 @@ s32 battle_stunt_hud(void)
                     x = (nplayers == 1 ? 12 : 6) + icon->pos[0];
                     s3 = icon->pos[1];
                     {
-                        const RdlArg args[] = { RDL_I(NAT_AT(rec->prevcnt, icon->kind)), RDL_END };
+                        const RdlArg args[] = { RDL_I(ARRAY_AT(rec->prevcnt, icon->kind)), RDL_END };
 
                         pp_text_sprintf(buf, (const u8 *)"X %i", args);
                     }
@@ -493,8 +493,8 @@ s32 battle_stunt_hud(void)
                 }
                 nv = nplayers;
                 off = nv == 1 ? 12 : 6;
-                x = NAT_AT(NAT_AT(stunt_text_pos, nv - 1).x, p);
-                s3 = NAT_AT(NAT_AT(stunt_text_pos, nv - 1).y, p);
+                x = ARRAY_AT(ARRAY_AT(stunt_text_pos, nv - 1).x, p);
+                s3 = ARRAY_AT(ARRAY_AT(stunt_text_pos, nv - 1).y, p);
                 format_int(buf, rec->last);
                 x = text_center_x(buf, (s16)(off + x));
                 pp_text_draw((s16)x, (s16)s3, buf);
@@ -519,8 +519,8 @@ s32 battle_stunt_hud(void)
                         v0 = 10;
                     }
                     if (v0 >= 0) {
-                        s32 x = NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).x, p);
-                        s32 y = NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).y, p);
+                        s32 x = ARRAY_AT(ARRAY_AT(wrong_way_anchor, nplayers - 1).x, p);
+                        s32 y = ARRAY_AT(ARRAY_AT(wrong_way_anchor, nplayers - 1).y, p);
                         const RdlArg none[] = { RDL_END };
                         const RdlArg args[] = { RDL_S(buf), RDL_I(rec->prev), RDL_END };
 
@@ -538,8 +538,8 @@ s32 battle_stunt_hud(void)
                 s32 n6c = rec->prev;
                 s32 v;
 
-                s2 = NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).x, p);
-                s3 = NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).y, p);
+                s2 = ARRAY_AT(ARRAY_AT(wrong_way_anchor, nplayers - 1).x, p);
+                s3 = ARRAY_AT(ARRAY_AT(wrong_way_anchor, nplayers - 1).y, p);
                 if (!(n6c < 2)) {
                     s32 x;
                     const RdlArg none[] = { RDL_END };
@@ -553,7 +553,7 @@ s32 battle_stunt_hud(void)
                 }
                 v = rec->msg_prev;
                 if (v != 0) {
-                    const u8 *name = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x4C) * 4u + (u32)(v * 4) - 0xCu);
+                    const u8 *name = lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, 0x4C) * 4u + (u32)(v * 4) - 0xCu);
                     s32 x = text_center_x(name, (s16)s2);
 
                     pp_text_draw((s16)x, (s16)s3, name);
@@ -571,8 +571,8 @@ s32 battle_stunt_hud(void)
             {
                 s32 x;
 
-                s2 = NAT_AT(NAT_AT(stunt_box_pos, nplayers - 1).x, p);
-                s3 = NAT_AT(NAT_AT(stunt_box_pos, nplayers - 1).y, p);
+                s2 = ARRAY_AT(ARRAY_AT(stunt_box_pos, nplayers - 1).x, p);
+                s3 = ARRAY_AT(ARRAY_AT(stunt_box_pos, nplayers - 1).y, p);
                 format_int(buf, rec->key);
                 x = text_center_x(buf, (s16)s2);
                 pp_text_draw((s16)x, (s16)s3, buf);

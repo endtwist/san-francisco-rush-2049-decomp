@@ -4,13 +4,13 @@
  * For each player whose car is not finished: speed = |(the car's speed word >> 2) * speed_k| (times speed_kph when the units flag metric is set).
  * It draws the hundreds, tens and units digits one by one, each over a dim '8', then the units label string (a language string of lang_text.strs,
  * native/lang_table.h: km/h or mph) below. The players are cars[i] / game_car[i], the anchors speedo_pos (flat entry (n - 1) * 4 + i), the two text
- * buffers locals, and the font header bytes the loader's NlFontMetrics (native/nat_font.h).
+ * buffers locals, and the font header bytes the loader's NlFontMetrics (native/font.h).
  *
  * ROM: 0x800EF8F4 (1460 bytes)
  */
 #include "native/types.h"
 #include "native/lang_table.h"
-#include "native/nat_font.h"
+#include "native/font.h"
 #include "frontend/text_native.h"
 s32 pp_font_char_width(u16 id);
 
@@ -42,15 +42,15 @@ s32 pp_AnimateSpeed(Blit *blit)
         NlFontMetrics *bank;
         u8 t1;
 
-        if (NAT_AT(game_car, NAT_AT(cars, i).slot).place_locked == 1)
+        if (ARRAY_AT(game_car, ARRAY_AT(cars, i).slot).place_locked == 1)
             continue;
-        f0 = (f32)(NAT_AT(game_car, i).mph >> 2) * speed_k;
+        f0 = (f32)(ARRAY_AT(game_car, i).mph >> 2) * speed_k;
         if (metric != 0)
             f0 = f0 * speed_kph;
         if (f0 < 0.0f)
             f0 = -f0;
         f6 = f0 / 100.0f;
-        at = &NAT_AT(speedo_pos, (np - 1) * 4 + i);
+        at = &ARRAY_AT(speedo_pos, (np - 1) * 4 + i);
         y = at->y;
         x = at->x - step;
         digits[0] = (u8)(pp_rem_s32(pp_f2i_s32(f6), 10) + 0x30);
@@ -75,13 +75,13 @@ s32 pp_AnimateSpeed(Blit *blit)
             pp_text_draw((s16)x, y16, buf);
         }
 
-        x = NAT_AT(speedo_pos, (nplayers - 1) * 4 + i).x;
+        x = ARRAY_AT(speedo_pos, (nplayers - 1) * 4 + i).x;
         /* inlined object_bytes_sum_global(): the font metrics after two text_font_tables_refresh(0) calls */
         text_font_tables_refresh(0);
-        bank = nat_font_current();
+        bank = font_current();
         t1 = bank->hdr.b2;
         text_font_tables_refresh(0);
-        bank = nat_font_current();
+        bank = font_current();
         d = (s16)(bank->hdr.b3 + t1);
         ylab = y + d - 4;
         pp_text_font_set_locked(12);

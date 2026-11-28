@@ -179,8 +179,8 @@
     "game/save/pak_is_disabled.c",
     "game/save/pak_entry_alloc.c",
     "game/audio/musyx/hw_ai_init.c",
-    "game/native/nat_platform.c",
-    "game/native/nat_platform.h",
+    "game/native/platform.c",
+    "game/native/platform.h",
     "tools/native/platform_ref.c",
     "tools/native/callee_interfaces.py"
    ],
@@ -194,7 +194,7 @@
     "pak_entry_alloc",
     "hw_ai_init"
    ],
-   "goal": "Bring the thread mains and pak units to native with checks that run on the platform layer (nat_platform.c): rumble_thread_main, dma_thread_main, audio_thread_main, sound_cmd_thread (driven through nat_post_event / osSendMesg with the recorded message sequences as cases), pak_system_init, pak_is_disabled, pak_entry_alloc, hw_ai_init. Extend platform_test / platform_ref.c to every path of osPfsAllocateFile, osPfsRepairId, osContInit, osMotorInit, __osMotorAccess and the thread calls without a check; add the vec3_length registry entry or state it is a host function with a native body. Done: the 8 functions have cases (no NOCASES), platform_test passes with the new checks, no callee_interfaces.tsv row has disposition convert for a libultra shim."
+   "goal": "Bring the thread mains and pak units to native with checks that run on the platform layer (platform.c): rumble_thread_main, dma_thread_main, audio_thread_main, sound_cmd_thread (driven through kernel_post_event / osSendMesg with the recorded message sequences as cases), pak_system_init, pak_is_disabled, pak_entry_alloc, hw_ai_init. Extend platform_test / platform_ref.c to every path of osPfsAllocateFile, osPfsRepairId, osContInit, osMotorInit, __osMotorAccess and the thread calls without a check; add the vec3_length registry entry or state it is a host function with a native body. Done: the 8 functions have cases (no NOCASES), platform_test passes with the new checks, no callee_interfaces.tsv row has disposition convert for a libultra shim."
   },
   {
    "id": "U7-mutation-bar",

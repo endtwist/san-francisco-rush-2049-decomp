@@ -6,7 +6,7 @@
  * (game/frontend/pak_error_box.c) on the two flag bytes and a function pointer.
  */
 #include "runtime/pp_registry.h"
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_thunk.h"
 #include "save/pak_note_cb.h"
 #include "../tools/native/harness/dc_text.h"
 

@@ -1,6 +1,6 @@
 /*
- * libc_rom_check.c -- the boot segment's byte routines of the native tree (game/native/nat_libc.c nat_bcopy / nat_bcmp, game/native/nat_host.h
- * nat_bzero) against the ROM's own code run in the MIPS interpreter (game/runtime/test/mipsi.c) on a real RDRAM image: bcopy 0x8000D2B0,
+ * libc_rom_check.c -- the boot segment's byte routines of the native tree (game/native/libc.c lib_bcopy / lib_bcmp, game/native/host.h
+ * lib_bzero) against the ROM's own code run in the MIPS interpreter (game/runtime/test/mipsi.c) on a real RDRAM image: bcopy 0x8000D2B0,
  * bcmp 0x8000F8D0, bzero 0x80008590. No game state is involved: each routine sees only its buffers. For every case both sides start from the
  * same 8 MB; the ROM routine runs in mipsi, the native one on the same bytes (host pointers into the image), and the return value and all 8 MB
  * are compared.
@@ -9,10 +9,10 @@
  * and with every overlap distance -9..9 in both directions (the ROM copies forward when dst < src or dst >= src + n, else backward);
  * bcmp with equal buffers, one differing byte at every position of short buffers, and a differing byte at the first and the last position;
  * bzero over the same lengths and alignments. Negative lengths are left out: the ROM's loops then run through the address space (a crash),
- * nat_bcopy faults and nat_bcmp / nat_bzero do nothing; nothing in the game passes one.
+ * lib_bcopy faults and lib_bcmp / lib_bzero do nothing; nothing in the game passes one.
  *
  *   libc_rom_check IMAGE.gz     a big-endian 8 MB image holding the boot segment (dumps/fA/caps/fA_ghost2_f8000697C_0.bin.gz); exit 0 iff every case agrees
- *   build: cc -O2 -std=gnu11 -w -I game -I game/runtime -I game/core tools/native/libc_rom_check.c game/native/nat_libc.c game/runtime/test/mipsi.c -lz
+ *   build: cc -O2 -std=gnu11 -w -I game -I game/runtime -I game/core tools/native/libc_rom_check.c game/native/libc.c game/runtime/test/mipsi.c -lz
  * Result on native/merge-6 53b3aac52: 11859 cases (bcopy 4075, bcmp 5584, bzero 2200), 0 differ.
  */
 #include "runtime/test/mipsi.h"
@@ -25,14 +25,14 @@
 typedef uint8_t u8;
 typedef uint32_t u32;
 typedef int32_t s32;
-void *nat_bcopy(const void *src, void *dst, s32 n);
-s32 nat_bcmp(const void *a, const void *b, s32 n);
-/* the runtime's fault (game/runtime/pp_registry.c), which mipsi.c and nat_libc.c name: no case here faults on either side */
+void *lib_bcopy(const void *src, void *dst, s32 n);
+s32 lib_bcmp(const void *a, const void *b, s32 n);
+/* the runtime's fault (game/runtime/pp_registry.c), which mipsi.c and libc.c name: no case here faults on either side */
 #include <setjmp.h>
 jmp_buf *pp_fault_jmp;
 char pp_fault_msg[200];
 void pp_fault(const char *what, u32 addr) { fprintf(stderr, "fault: %s (0x%08X)\n", what, addr); exit(3); }
-static void nat_bzero_c(void *p, size_t n) { if (n) memset(p, 0, n); }    /* nat_host.h nat_bzero (static inline there) */
+static void n64_bzero_c(void *p, size_t n) { if (n) memset(p, 0, n); }    /* host.h lib_bzero (static inline there) */
 
 #define ROM_BCOPY 0x8000D2B0u
 #define ROM_BCMP  0x8000F8D0u
@@ -68,9 +68,9 @@ static void one(const char *what, u32 fn, u32 a0, u32 a1, u32 a2)
     memcpy(mipsi_mem, g_base, MIPSI_MEM_SIZE);
     u32 cv = 0;
     int cmp_ret = 1;
-    if (fn == ROM_BCOPY) { nat_bcopy(host(a0), host(a1), (s32)a2); cmp_ret = 0; }       /* the ROM's v0 is not part of bcopy's interface (void) */
-    else if (fn == ROM_BCMP) cv = (u32)nat_bcmp(host(a0), host(a1), (s32)a2);
-    else { nat_bzero_c(host(a0), a1); cmp_ret = 0; }
+    if (fn == ROM_BCOPY) { lib_bcopy(host(a0), host(a1), (s32)a2); cmp_ret = 0; }       /* the ROM's v0 is not part of bcopy's interface (void) */
+    else if (fn == ROM_BCMP) cv = (u32)lib_bcmp(host(a0), host(a1), (s32)a2);
+    else { n64_bzero_c(host(a0), a1); cmp_ret = 0; }
     long nd = 0; u32 first = 0;
     for (u32 i = 0; i < MIPSI_RAM_SIZE; i++)
         if (mipsi_mem[i] != g_ref[i]) { if (!nd) first = i; nd++; }
@@ -95,7 +95,7 @@ static void bcmp_case(u32 a, u32 b, u32 n, long k)
     if (mipsi_call(&c, ROM_BCMP, 100000000ull)) { printf("FAIL bcmp n=%u k=%ld: ROM fault %s\n", n, k, c.fault_msg); g_bad++; return; }
     u32 rv = (u32)c.r[2];
     memcpy(mipsi_mem, g_base, MIPSI_MEM_SIZE);
-    u32 cv = (u32)nat_bcmp(host(a), host(b), (s32)n);
+    u32 cv = (u32)lib_bcmp(host(a), host(b), (s32)n);
     if (cv != rv) { g_bad++; if (g_bad < 20) printf("FAIL bcmp n=%u k=%ld: ROM %u native %u\n", n, k, rv, cv); }
 }
 

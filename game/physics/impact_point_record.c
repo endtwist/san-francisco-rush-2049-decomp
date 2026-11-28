@@ -9,14 +9,14 @@
  *
  * ROM: 0x800DED78
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 void impact_point_record(s32 player, s16 index, const f32 *vec, f32 threshold);
 
 void impact_point_record(s32 player, s16 index, const f32 *vec, f32 threshold)
 {
-    ImpactPoint *pt = &impact_points[NAT_IDX(player, 4) * 5 + NAT_IDX(index, 5)];
+    ImpactPoint *pt = &impact_points[ARRAY_IDX(player, 4) * 5 + ARRAY_IDX(index, 5)];
     f32 force;
 
     if (pt->flag != 0)

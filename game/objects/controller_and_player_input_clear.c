@@ -6,7 +6,7 @@
  *
  * ROM: 0x800B6138 (112 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 void controller_input_state_clear(void);
 
@@ -18,7 +18,7 @@ void controller_and_player_input_clear(void)
 
     controller_input_state_clear();
     for (i = 0; i < num_humans; i++) {
-        PlayerRec *p = &players[nat_idx(i, 4)];
+        PlayerRec *p = &players[array_idx(i, 4)];
 
         p->cur = 0;
         p->edge = 0;

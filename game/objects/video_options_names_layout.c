@@ -9,7 +9,7 @@
  * Native: the 56-byte frame buffer is a local array; the names and the label strings are `const u8 *` of the language table (native/lang_table.h) handed
  * to pp_text_width and pp_text_sprintf (direct calls); the slot flags are video_options_slot_active[], the layout is video_options.name_box_*. The fixed labels and the format are C string constants.
  */
-#include "native/nat_host.h"
+#include "native/host.h"
 #include "native/lang_table.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
@@ -33,23 +33,23 @@ void pp_video_options_names_layout(void)
     s32 i;
 
     memset(buf, 0, sizeof buf);
-    nat_text_lock_take();
+    text_mutex_take();
     pp_text_font_set(11);
-    nat_text_lock_give();
+    text_mutex_give();
     for (i = 0; i < 4; i++) {
         u32 v;
         const u8 *name;
         if (video_options_slot_active[i].active != 1)
             continue;
         n++;
-        name = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x52) * 4u + (u32)i * 4u);
+        name = lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, 0x52) * 4u + (u32)i * 4u);
         v = name_width(name);
         if (wname < v) {
-            name = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x52) * 4u + (u32)i * 4u);
+            name = lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, 0x52) * 4u + (u32)i * 4u);
             wname = name_width(name);
         }
         if (i == 2) {
-            u32 e = (u32)nat_be16(lang_text.header, 0x54) * 4u;
+            u32 e = (u32)bytes_be16(lang_text.header, 0x54) * 4u;
             RdlArg args[3];
 
             args[0].k = 'p'; args[0].v.p = lang_table_string(lang_text.strings, e);

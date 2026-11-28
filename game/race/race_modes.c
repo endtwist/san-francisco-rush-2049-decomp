@@ -10,8 +10,8 @@
  * index starts as ROUTE_BEST_UNSET, the value that word is taken to hold.
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 
 void race_route_progress(void);
 
@@ -38,7 +38,7 @@ void race_route_progress(void)
         s32 i;
 
         for (i = 0; i < n; i++) {
-            const RoadPoint *p = &NAT_AT(route_pts->pts, i);
+            const RoadPoint *p = &ARRAY_AT(route_pts->pts, i);
             f32 dx = (f32)p->x - x;
             f32 dy = (f32)p->y - y;
             f32 dz = (f32)p->z - z;
@@ -56,9 +56,9 @@ void race_route_progress(void)
         return;
     }
 
-    pt = &NAT_AT(route_pts->pts, idx);
+    pt = &ARRAY_AT(route_pts->pts, idx);
     {
-        const RoadPoint *next = &NAT_AT(route_pts->pts, idx + 1);
+        const RoadPoint *next = &ARRAY_AT(route_pts->pts, idx + 1);
         f32 v0 = (f32)next->x - (f32)pt->x;
         f32 v1 = (f32)next->y - (f32)pt->y;
         f32 v2 = (f32)next->z - (f32)pt->z;

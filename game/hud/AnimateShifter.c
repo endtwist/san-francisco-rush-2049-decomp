@@ -8,7 +8,7 @@
  * ROM: 0x800EF288 (808 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
 #include "frontend/text_native.h"
 
@@ -26,7 +26,7 @@ s32 pp_AnimateShifter(Blit *blit)
     pp_text_font_set_locked(n == 1 ? 0xA : n == 2 ? 0xB : 0xC);
     np = nplayers;
     for (i = 0; i < np; i++) {
-        const Car *car = &NAT_AT(cars, i);
+        const Car *car = &ARRAY_AT(cars, i);
         s32 gear = car->mainin_gear;
         const HudShifterSlot *at;
         s32 x;
@@ -36,9 +36,9 @@ s32 pp_AnimateShifter(Blit *blit)
 
         if (hud_shifter_wrong_way.shifter_on == 0) continue;
         if (car->autotrans != 0) continue;
-        if (NAT_AT(game_car, car->slot).place_locked == 1) continue;
+        if (ARRAY_AT(game_car, car->slot).place_locked == 1) continue;
         name = lang_table_string(lang_text.strs, 0x330);
-        at = &NAT_AT(hud_shifter_pos, np * 4 + i - 4);
+        at = &ARRAY_AT(hud_shifter_pos, np * 4 + i - 4);
         x = (s16)(at->x - 4);
         y = at->y;
         pp_text_color_set(0);
@@ -47,7 +47,7 @@ s32 pp_AnimateShifter(Blit *blit)
         pp_text_color_set(1);
         w = pp_text_width(name, -1);
         pp_text_draw((s16)(x - w), (s16)y, name);
-        at = &NAT_AT(hud_shifter_pos, nplayers * 4 + i - 4);
+        at = &ARRAY_AT(hud_shifter_pos, nplayers * 4 + i - 4);
         x = (s16)(at->x + 4);
         y = at->y;
         letter[0] = (u8)(gear == -1 ? 'R' : gear == 0 ? 'N' : gear + 0x30);

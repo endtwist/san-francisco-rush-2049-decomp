@@ -7,9 +7,9 @@
 #define RDL_ARGS_H
 #include "runtime/pp_registry.h"
 #include "render/rdl_text.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
-#include "nat_thunk.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "n64_thunk.h"
 
 #define RDL_STRING_VIEW 128 /* bytes of a "%s" string of the caller's frame that a thunk makes visible */
 
@@ -27,7 +27,7 @@ static inline void rdl_args_from_pp(const PPArg *a, int first, const u8 *fmt, Rd
             out[i].k = 'p';
             /* a string of the caller's frame is a run of word cells: its bytes are a view (the object pointer of a cell would give its first word, whose bytes
              * are not the string); any other string is the native object or member that holds it */
-            out[i].v.p = x->v.i == 0 ? NULL : NT_IS_STACK(x->v.i) ? (const void *)nat_bytes_view(x->v.i, RDL_STRING_VIEW) : nat_ptr(x->v.i);
+            out[i].v.p = x->v.i == 0 ? NULL : NT_IS_STACK(x->v.i) ? (const void *)n64_bytes_view(x->v.i, RDL_STRING_VIEW) : n64_ptr(x->v.i);
         }
         else { out[i].k = 'i'; out[i].v.i = (s32)x->v.i; }
     }

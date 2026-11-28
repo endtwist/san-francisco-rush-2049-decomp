@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """typed_mbox.py FILES...: registry calls MBOX_FindTexture_Err(name, out, lo, hi, err) become pp_MBOX_FindTexture_Err (hud/MBOX_FindTexture_Err.c) with a
-typed name and a temporary for the id halfword (no caller reads it); the result stays the N64 address of the entry (nat_map_n64), the form
+typed name and a temporary for the id halfword (no caller reads it); the result stays the N64 address of the entry (n64_map), the form
 pp_scene_node_tex_set takes."""
 import re, sys
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
@@ -22,14 +22,14 @@ def process(path):
         if len(args) != 5:
             out.append(src[pos:end]); pos = end; continue
         a = args[0]
-        mm = re.fullmatch(r'nat_map_n64\((.*)\)', a, re.S)
+        mm = re.fullmatch(r'n64_map\((.*)\)', a, re.S)
         if mm: name = '(const char *)(%s)' % mm.group(1).strip()
-        elif re.fullmatch(r'0x[0-9A-Fa-f]+u|[A-Z_0-9]+', a): name = '(const char *)nat_map_host(%s)' % a
-        elif re.fullmatch(r'arr_\w+\[\w+\]', a): name = '(const char *)nat_map_host(%s)' % a
+        elif re.fullmatch(r'0x[0-9A-Fa-f]+u|[A-Z_0-9]+', a): name = '(const char *)n64_map_host(%s)' % a
+        elif re.fullmatch(r'arr_\w+\[\w+\]', a): name = '(const char *)n64_map_host(%s)' % a
         else:
             out.append(src[pos:end]); pos = end; continue
         out.append(src[pos:m.start()])
-        out.append('nat_map_n64(pp_MBOX_FindTexture_Err(%s, &(s16){0}, %s, %s, %s))' % (name, args[2], args[3], args[4]))
+        out.append('n64_map(pp_MBOX_FindTexture_Err(%s, &(s16){0}, %s, %s, %s))' % (name, args[2], args[3], args[4]))
         n += 1; pos = end
     if not n: return 0
     new = ''.join(out)

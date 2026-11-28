@@ -36,7 +36,7 @@
 #ifndef SBS_RUNNER_H
 #define SBS_RUNNER_H
 #include "../sbs/sbs_common.h"
-#include "native/nat_platform.h"   /* the kernel's own thread handles: OSThread, osYieldThread */
+#include "native/platform.h"   /* the kernel's own thread handles: OSThread, osYieldThread */
 #include <sys/mman.h>
 #include <signal.h>
 #include <dlfcn.h>
@@ -222,7 +222,7 @@ static void sbs_sync_point(uint32_t addr)
          * waits disturbed the load-completion timing (stunt1 load finished 2 frames early) */
         if (q == 0 && getenv("SBS_SIM_RACE_ONLY") && !((pp_ld_u32(0x801174B4u) | pp_ld_u32(0x801174B8u)) & 0x700000u)) return;
         sbs_sim_order_waits++;
-        OSThread *t = nat_thread_current(); s32 pri = osGetThreadPri(t);
+        OSThread *t = kernel_thread_current(); s32 pri = osGetThreadPri(t);
         /* wait at priority 1 until the game thread passes the point; it releases this thread at once there
          * (sbs_gate_*, end of the game-side path): the pad read (q 2) holds the pad lock 0x801497D0 */
         /* recorded BEFORE lowering: lowering switches to the game thread at once when it is runnable */
@@ -281,7 +281,7 @@ static void sbs_sync_point(uint32_t addr)
      * batch 12: the sim thread's pad read): yield as a blocked thread, letting in-field
      * hardware events (the SI completion the sim waits for) pass, never a retrace */
     if (sbs_st_behind(k)) {
-        OSThread *t = nat_thread_current(); s32 pri = osGetThreadPri(t);
+        OSThread *t = kernel_thread_current(); s32 pri = osGetThreadPri(t);
         boot_os_set_host_pri(NULL, 1);   /* host-side only: RDRAM keeps the game's priority (batch 12) */
         for (int i = 0; i < 8 && sbs_st_behind(k) && boot_os_field() == e->vi; i++) {
             osYieldThread();
@@ -493,15 +493,15 @@ static int sbs_arg(int argc, char **argv, int i)
  * one per AI interrupt 0x80010C1C) with its VI and the COUNT left to the next VI interrupt (sync.txt
  * "8000BE70 vi n thread togo"); end = start + the duration above, mapped onto the host's fields
  * (781250 counts each). Without those entries: only the duration. SBS_AI_EMU=0: off. */
-extern u32 nat_ai_dacrate;
+extern u32 audio_if_dacrate;
 static u64 sbs_ai_len(u32 len, u64 now, u64 dflt)
 {
     u32 clock = (u32)pp_ld_s32(0x8002C368u);              /* osViClock */
     u32 next = pp_ld_u32(0x8002C464u), modep = next ? pp_ld_u32(next + 8) : 0;
     u32 vsync = modep ? pp_ld_u32(modep + 0x10) : 0;      /* OSViMode.comRegs.vSync */
-    if (!clock || !nat_ai_dacrate || !vsync) return dflt;
+    if (!clock || !audio_if_dacrate || !vsync) return dflt;
     u64 cpl = ((u64)clock / 60u) / (vsync + 1u), delay = (vsync + 1u) * cpl;
-    u64 sps = clock / ((u64)nat_ai_dacrate + 1u);
+    u64 sps = clock / ((u64)audio_if_dacrate + 1u);
     u64 per = (delay * 60u) / (4u * sps);
     u64 emu = (u64)len * per;                              /* emulator counts */
     u64 dur = (emu * 781250u + delay / 2) / delay;         /* in host counts */

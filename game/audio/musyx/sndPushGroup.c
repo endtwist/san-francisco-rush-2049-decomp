@@ -13,7 +13,7 @@
  * ROM: 0x8001536C (312 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx_native.h"
 #include "musyx.h"
 
@@ -31,7 +31,7 @@ s32 sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *record
         group = groups;
         while (mxr_be32(group) != 0xFFFFFFFFu) {
             if (mxr_be16(group + 4) == identifier) {
-                NAT_AT(snd_group_slots, snd_group_stack.count).group = (void *)group;
+                ARRAY_AT(snd_group_slots, snd_group_stack.count).group = (void *)group;
                 snd_group_insert_macros(group_part(group, 0), resources);
                 snd_group_insert_sdir(group_part(group, 1), address, records);
                 snd_group_insert_curves(group_part(group, 2), resources);

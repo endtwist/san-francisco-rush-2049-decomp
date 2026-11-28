@@ -23,7 +23,7 @@ void model_bbox_vertices(const f32 *min, const f32 *max, s16 node)
     if (scene_misc_state.bbox_slot_high_water < scene_misc_state.bbox_slot_count)
         scene_misc_state.bbox_slot_high_water = scene_misc_state.bbox_slot_count;
     for (k = 0; k < 8; k++) {
-        s16 *corner = NAT_AT(bbox_vertices, slot + k).pos16;
+        s16 *corner = ARRAY_AT(bbox_vertices, slot + k).pos16;
 
         corner[0] = pp_f2i_s16(((k & 4) ? max[0] : min[0]) * 16.0f);
         corner[1] = pp_f2i_s16(((k & 2) ? max[1] : min[1]) * 16.0f);

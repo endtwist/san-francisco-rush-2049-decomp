@@ -9,7 +9,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void car_sounds_stop(Car *car);
 
 void pp_players_frame_update(void);
@@ -20,7 +20,7 @@ void pp_players_frame_update(void)
     s32 i;
     running = 0;
     for (i = 0; i < num_cars; i++)
-        car_sounds_stop(&NAT_AT(cars, i));
+        car_sounds_stop(&ARRAY_AT(cars, i));
     if (!(gstate & 8))
         pp_rumble_init_all();
 }

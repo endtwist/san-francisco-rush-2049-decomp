@@ -19,8 +19,8 @@ while read name path; do
   # reference: the unconverted file of the reference tree; native: the converted file of this checkout
   $CC $FL -I "$REF/runtime" -I "$REF/core" -I "$REF" $(ren "$name" ref) -c "$REF/$path" -o "$B/ref_$name.o"
   case "$path" in runtime/shims/gen/*) nat="$ROOT/tools/native/harness/shims/gen/${path#runtime/shims/gen/}" ;; *) nat="$ROOT/game/$path" ;; esac   # the registry thunks live in the harness
-  $CC $FL -I "$ROOT/game/runtime" -I "$ROOT/game/core" -I "$ROOT/game" -I "$ROOT/tools/native/harness" -I "$ROOT/game/runtime/shims" $(ren "$name" nat) $(for d in guMtxIdentF guMtxF2L; do ren $d nat; done) -c "$nat" -o "$B/nat_$name.o"
-  OBJS="$OBJS $B/ref_$name.o $B/nat_$name.o"
+  $CC $FL -I "$ROOT/game/runtime" -I "$ROOT/game/core" -I "$ROOT/game" -I "$ROOT/tools/native/harness" -I "$ROOT/game/runtime/shims" $(ren "$name" lib) $(for d in guMtxIdentF guMtxF2L; do ren $d lib; done) -c "$nat" -o "$B/lib_$name.o"
+  OBJS="$OBJS $B/ref_$name.o $B/lib_$name.o"
 done <<EOF
 strlen runtime/shims/gen/strlen.c
 strcat libc/strcat.c
@@ -42,11 +42,11 @@ res_models_mirror_apply memory/res_models_mirror_apply.c
 EOF
 $CC $FL -I "$ROOT/game/runtime" -I "$ROOT/game/core" -I "$ROOT/game" -c "$HERE/b9_shim_diff.c" -o "$B/test.o"
 $CC $FL -I "$ROOT/game/runtime" -I "$ROOT/game/core" -I "$ROOT/game" -c "$ROOT/game/native/native_layout.c" -o "$B/native_layout.o"
-$CC $FL -I "$ROOT/game/runtime" -I "$ROOT/game/core" -I "$ROOT/game" -c "$ROOT/game/native/native_ser.c" -o "$B/native_ser.o"
+$CC $FL -I "$ROOT/game/runtime" -I "$ROOT/game/core" -I "$ROOT/game" -c "$ROOT/game/native/n64_ser.c" -o "$B/n64_ser.o"
 printf '#include "pp_rt.h"\nconst PPPortInfo *const pp_registry[] = { 0 };\nconst int pp_registry_count = 0;\n' > "$B/glue.c"
 $CC $FL -I "$ROOT/game/runtime" -I "$ROOT/game/core" -I "$ROOT/game" -c "$B/glue.c" -o "$B/glue.o"
 $CC $FL -I "$ROOT/game/runtime" -I "$ROOT/game/core" -I "$ROOT/game" -c "$ROOT/game/runtime/pp_registry.c" -o "$B/pp_registry.o"
 $CC $FL -I "$ROOT/game/runtime" -I "$ROOT/game/core" -I "$ROOT/game" -c "$ROOT/game/core/core.c" -o "$B/core.o"
 $CC $FL -I "$ROOT/game/runtime" -I "$ROOT/game/core" -I "$ROOT/game" -c "$ROOT/game/core/test/rdram_mirror.c" -o "$B/rdram_mirror.o"
-$CC -o "$B/b9_shim_diff" "$B/test.o" $OBJS "$B/native_layout.o" "$B/native_ser.o" "$ROOT/tools/native/callbacks_stub.c" -I "$ROOT/game" -I "$ROOT/game/runtime" -I "$ROOT/game/core" "$B/glue.o" "$B/pp_registry.o" "$B/core.o" "$B/rdram_mirror.o" -lz -lm -lpthread
+$CC -o "$B/b9_shim_diff" "$B/test.o" $OBJS "$B/native_layout.o" "$B/n64_ser.o" "$ROOT/tools/native/callbacks_stub.c" -I "$ROOT/game" -I "$ROOT/game/runtime" -I "$ROOT/game/core" "$B/glue.o" "$B/pp_registry.o" "$B/core.o" "$B/rdram_mirror.o" -lz -lm -lpthread
 "$B/b9_shim_diff"

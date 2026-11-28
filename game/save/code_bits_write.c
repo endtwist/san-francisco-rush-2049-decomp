@@ -8,7 +8,7 @@
  * ROM: 0x800DC1AC (156 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 s32 pp_code_bits_write(u32 value, u32 nbits)
 {
@@ -21,7 +21,7 @@ s32 pp_code_bits_write(u32 value, u32 nbits)
         return 0;
     }
     for (i = 0; i < nbits; code_bits.cursor++, value = value >> 1, i++) {
-        u8 *byte = &NAT_AT(code_bit_buffer.data, code_bits.cursor >> 3);
+        u8 *byte = &ARRAY_AT(code_bit_buffer.data, code_bits.cursor >> 3);
 
         *byte = (u8)(*byte | ((value & 1) << (code_bits.cursor & 7)));
     }

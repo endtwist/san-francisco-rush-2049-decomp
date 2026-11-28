@@ -8,9 +8,9 @@
  * Native: the blit is a `Blit *`; the title is the entry that the header halfword 0 indexes in lang_text.strings (native/lang_table.h); the page lines are the strs of
  * hint_texts (pointers to static strings, handed on to text_draw).
  */
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
-#include "native/nat_locks.h"
+#include "native/mutexes.h"
 
 void pp_UpdateBlit(Blit *spr);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
@@ -41,13 +41,13 @@ s32 pp_attract_text_draw(Blit *blt)
     case 2: x = 30; y = 0x9B - (s32)hint_line_count * 10; break;
     default: x = 0x122 - (s32)hint_width; y = 0x9B - (s32)hint_line_count * 10; break;
     }
-    nat_font_set_locked(0xB);
+    font_set_guarded(0xB);
     pp_text_color_set(0xE);
     x = (s16)x;
-    text_at(x, y, lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0) * 4u + (u32)(hint_index * 4)));
+    text_at(x, y, lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, 0) * 4u + (u32)(hint_index * 4)));
     pp_text_color_set(1);
     y += 15;
     for (i = 0; i < (s32)hint_line_count; i++, y += 10)
-        text_at(x, y, (const u8 *)NAT_AT(NAT_AT(hint_texts, hint_index).strs, i));
+        text_at(x, y, (const u8 *)ARRAY_AT(ARRAY_AT(hint_texts, hint_index).strs, i));
     return 1;
 }

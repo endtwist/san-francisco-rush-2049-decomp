@@ -13,7 +13,7 @@
  */
 #include "battle.h"
 
-#define NAT_POOL(p) ((NatPool *)&(p))
+#define HOST_POOL(p) ((HostPool *)&(p))
 #define ROWS(m) ((f32 (*)[3])(m))
 
 /* the sound of each weapon kind (the mine's, 88, is the arming sound) */
@@ -21,7 +21,7 @@ static const s32 weapon_sound[9] = { 92, 87, 90, 88, 91, 93, 94, 95, 89 };
 
 static void free_record(WeaponRec *rec)
 {
-    nat_pool_node_remove(NAT_POOL(weapon_pool), rec);
+    host_pool_node_remove(HOST_POOL(weapon_pool), rec);
 }
 
 static s32 held_mine_ok(const CarData *pl, const Car *car)
@@ -60,13 +60,13 @@ static void wall_decal(WeaponRec *rec, f32 k)
     v[9] = bx + (px - ax);  v[10] = by + (py - ay); v[11] = bz + (pz - az);
     if (wall_decal_sprite == 0)
         (void)pp_MBOX_FindTexture_Err("HIT_WALL", (s16 *)&wall_decal_sprite, 0, (s8)(lang.language - 1), 1);
-    node = nat_pool_alloc(NAT_POOL(decal_pool));
+    node = host_pool_alloc(HOST_POOL(decal_pool));
     if (node == NULL)
         pp_fault("wall_decal: the decal pool is empty", 0);
     h = battle_poly_record(prim_alloc(4, (const Vec3 *)v, wall_decal_sprite, &white, 0x20F, 1));
     node->prim = h;
     if (h == NULL)   /* no record free (the original tests the address against 0) */
-        nat_pool_node_remove(NAT_POOL(decal_pool), node);
+        host_pool_node_remove(HOST_POOL(decal_pool), node);
 }
 
 /* surface bounce: v' = M^-1 * (Mv with y := f(y)) using the raycast frame; mode 0 reflects y scaled by k, else y := k */
@@ -86,8 +86,8 @@ static void bounce(WeaponRec *rec, const f32 *frame, s32 mode, f32 k)
  * owner's frame. */
 static void held_mine_position(WeaponRec *rec, const CarData *pl, const Car *car)
 {
-    const MountVec *mount = &NAT_AT(NAT_AT(battle_mount, 3).pos, car->car_type);
-    const MountVec *offset = &NAT_AT(weapon_offset, 3);
+    const MountVec *mount = &ARRAY_AT(ARRAY_AT(battle_mount, 3).pos, car->car_type);
+    const MountVec *offset = &ARRAY_AT(weapon_offset, 3);
     f32 ox = mount->v[0] + offset->v[0];
     f32 oy = mount->v[1] + offset->v[1];
     f32 oz = mount->v[2] + offset->v[2];
@@ -149,7 +149,7 @@ void battle_weapons_update(void)
                     b = battle_fx_create(5, rec->fx_a->handle, 0x2080, 1);
                     rec->fx_b = b;
                     scene_node_color_set((s16)b->handle, &col);
-                    battle_node_texture_set((s16)b->handle, battle_texture((u16)NAT_AT(team_frame, NAT_AT(team_table, rec->owner))));
+                    battle_node_texture_set((s16)b->handle, battle_texture((u16)ARRAY_AT(team_frame, ARRAY_AT(team_table, rec->owner))));
                 }
                 rec->radius = 0.0f;
             }
@@ -298,11 +298,11 @@ void battle_weapons_update(void)
                     ModelRec *node;
 
                     rec->age = a - 0.0333333f;
-                    node = &NAT_AT(models, rec->fx_a->handle);
+                    node = &ARRAY_AT(models, rec->fx_a->handle);
                     node->scaleA = node->scaleA + 1.0f;
-                    rec->fx_a->xf.m[0] = NAT_AT(models, rec->fx_a->handle).scaleA;
-                    rec->fx_a->xf.m[4] = NAT_AT(models, rec->fx_a->handle).scaleA;
-                    rec->fx_a->xf.m[8] = NAT_AT(models, rec->fx_a->handle).scaleA;
+                    rec->fx_a->xf.m[0] = ARRAY_AT(models, rec->fx_a->handle).scaleA;
+                    rec->fx_a->xf.m[4] = ARRAY_AT(models, rec->fx_a->handle).scaleA;
+                    rec->fx_a->xf.m[8] = ARRAY_AT(models, rec->fx_a->handle).scaleA;
                 }
             }
         } else {
@@ -437,7 +437,7 @@ void battle_weapons_update(void)
 /* the car's top-speed statistics from the bounds row of its model (dropping the boost weapon restores them) */
 static void car_stats_restore(Car *car)
 {
-    const bounds_t *b = &NAT_AT(bounds, car->car_type);
+    const bounds_t *b = &ARRAY_AT(bounds, car->car_type);
     f32 f0 = b->front;
     f32 f2;
     f32 f14;
@@ -467,7 +467,7 @@ void battle_frame(void)
         c->life = c->life - tick_dt;
         if (c->life <= 0.0f) {
             scene_node_release_one((s16)c->handle);
-            nat_pool_node_remove(NAT_POOL(casing_pool), c);
+            host_pool_node_remove(HOST_POOL(casing_pool), c);
         } else {
             c->vel[1] = c->vel[1] - force_scale * tick_dt * 2.5f;
             c->xf.pos_x = c->vel[0] * tick_dt + c->xf.pos_x;
@@ -549,7 +549,7 @@ void battle_frame(void)
             pl->pl_fire_flash = 6;
         }
         /* create projectile record */
-        rec = nat_pool_alloc(NAT_POOL(weapon_pool));
+        rec = host_pool_alloc(HOST_POOL(weapon_pool));
         if (rec == NULL)
             continue;
         rec->hit_mask = 0;
@@ -566,7 +566,7 @@ void battle_frame(void)
         rec->prev[0] = pl->pos[0]; rec->prev[1] = pl->pos[1]; rec->prev[2] = pl->pos[2];
         mat3_copy(pl->matrix, rec->mat);
         if (rec->kind != 3)
-            sfx_play(NAT_AT(weapon_sound, pl->pl_weapon), pl->pl_car, 1, 1);
+            sfx_play(ARRAY_AT(weapon_sound, pl->pl_weapon), pl->pl_car, 1, 1);
         switch ((u32)rec->kind) {
         case 0:
             pl->pl_refire_time = 0.1666667f;
@@ -627,9 +627,9 @@ void battle_frame(void)
             mat3_rotate_y((r - 0.0125f) - pl->pl_aim_yaw, ROWS(rec->mat));
             r = pp_rand_float_max(0.025f);
             mat3_rotate_x((r - 0.0125f) + pl->pl_aim_pitch, ROWS(rec->mat));
-            cs = nat_pool_alloc(NAT_POOL(casing_pool));
+            cs = host_pool_alloc(HOST_POOL(casing_pool));
             if (cs != NULL) {
-                const MountVec *eject = &NAT_AT(NAT_AT(battle_mount, 1).pos, car->car_type);
+                const MountVec *eject = &ARRAY_AT(ARRAY_AT(battle_mount, 1).pos, car->car_type);
                 f32 e0 = 0.6f + eject->v[0];
                 f32 e1 = 0.65f + eject->v[1];
                 f32 e2 = -0.69f + eject->v[2];
@@ -669,14 +669,14 @@ void battle_frame(void)
 
             w = pl->pl_weapon;
             if (w >= 8) {
-                const MountVec *offset = &NAT_AT(weapon_offset, w);
+                const MountVec *offset = &ARRAY_AT(weapon_offset, w);
 
                 o0 = offset->v[0];
                 o1 = offset->v[1];
                 o2 = offset->v[2];
             } else {
-                const MountVec *mount = &NAT_AT(NAT_AT(battle_mount, w).pos, car->car_type);
-                const MountVec *offset = &NAT_AT(weapon_offset, w);
+                const MountVec *mount = &ARRAY_AT(ARRAY_AT(battle_mount, w).pos, car->car_type);
+                const MountVec *offset = &ARRAY_AT(weapon_offset, w);
 
                 o0 = mount->v[0] + offset->v[0];
                 o1 = mount->v[1] + offset->v[1];
@@ -710,7 +710,7 @@ void battle_frame(void)
         DecalNode *nx = d->link;
 
         poly_record_free(battle_poly_index(d->prim, "wall decal without a polygon record"));
-        nat_pool_node_remove(NAT_POOL(decal_pool), d);
+        host_pool_node_remove(HOST_POOL(decal_pool), d);
         d = nx;
     }
     battle_weapons_update();

@@ -1,10 +1,10 @@
 # Model rows for the integrator (gen_native.py spec): the callback words of the game state that hold a code address today.
-# The native member is the id of game/native/nat_dispatch.h (u8; 0 = none) or, where the word is only called and never hashed or compared, the typed function pointer.
+# The native member is the id of game/native/n64_dispatch.h (u8; 0 = none) or, where the word is only called and never hashed or compared, the typed function pointer.
 holder	n64_word	today	native_member	native_type	serializer
-g_cb_frame	0x8011EAA8	u32 code address	cb_frame	NatAudioFrame (id)	import: nat_dispatch_id(NAT_AUDIO_FRAME_TARGETS); export: nat_dispatch_rom
-hw.alloc_fn	0x80038018	u32 code address (word 6 of the snd_set_hooks table 0x8011EAAC)	hw.alloc_fn	NatAlloc (id)	as g_cb_frame; the 8-word table at 0x8011EAAC is const data (written by no code): hooks table of const ids
-hw.frame_callback_install_fn	0x80038008	u32 code address (word 2 of the table)	hw.frame_callback_install_fn	id of audio_frame_callback_set (0x8010FC60)	hooks table: all eight words are ids of NAT_HOOKS (0x8010FBE0 audio_task_submit, 0x8010FBB4 sync_acquire_menu, 0x8010FC60, 0x8010FC70, 0x8010FD1C dma_list_start, 0x8010FD60 rom_addr_to_pi, 0x8010FC80, 0x8010FCC0 heap_free_locked_tail)
-arr_80117518[6]	0x80117518	u32 code address x6	nat_shape_tests[6]	const NatShapeTestFn[6]	const table, positional; not part of the state image
-object_models[i].callback	0x80117530+48*i+8	u32 code address (122 records)	callback	NatObjectHit (id)	as g_cb_frame; the model array has 122 records (rows 122..130 are a different f32 table)
-st_pak.error_callback	0x80144008	u32 code address	error_callback	NatPakError (id)	as g_cb_frame
-pak note Object.func	+8 of note objects	u32 code address	func	NatPakNote (id)	as g_cb_frame; pak note object +0xC (ghost_ref_replace 0x800949D4) is the same shape: second id table
+g_cb_frame	0x8011EAA8	u32 code address	cb_frame	N64AudioFrame (id)	import: n64_dispatch_id(N64_AUDIO_FRAME_TARGETS); export: n64_dispatch_rom
+hw.alloc_fn	0x80038018	u32 code address (word 6 of the snd_set_hooks table 0x8011EAAC)	hw.alloc_fn	N64Alloc (id)	as g_cb_frame; the 8-word table at 0x8011EAAC is const data (written by no code): hooks table of const ids
+hw.frame_callback_install_fn	0x80038008	u32 code address (word 2 of the table)	hw.frame_callback_install_fn	id of audio_frame_callback_set (0x8010FC60)	hooks table: all eight words are ids of N64_HOOKS (0x8010FBE0 audio_task_submit, 0x8010FBB4 sync_acquire_menu, 0x8010FC60, 0x8010FC70, 0x8010FD1C dma_list_start, 0x8010FD60 rom_addr_to_pi, 0x8010FC80, 0x8010FCC0 heap_free_locked_tail)
+arr_80117518[6]	0x80117518	u32 code address x6	n64_shape_tests[6]	const N64ShapeTestFn[6]	const table, positional; not part of the state image
+object_models[i].callback	0x80117530+48*i+8	u32 code address (122 records)	callback	N64ObjectHit (id)	as g_cb_frame; the model array has 122 records (rows 122..130 are a different f32 table)
+st_pak.error_callback	0x80144008	u32 code address	error_callback	N64PakError (id)	as g_cb_frame
+pak note Object.func	+8 of note objects	u32 code address	func	N64PakNote (id)	as g_cb_frame; pak note object +0xC (ghost_ref_replace 0x800949D4) is the same shape: second id table

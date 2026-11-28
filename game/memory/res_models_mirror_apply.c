@@ -13,8 +13,8 @@
  * ROM: 0x800965BC (284 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "native/loaders/nl_objs.h"
 #include "render/dl_view.h"
 #include <stdlib.h>
@@ -28,8 +28,8 @@ s32 dl_tri_winding_flip(u8 *command);                                           
 
 void pp_res_models_mirror_apply(s32 index)
 {
-    ResSlot *slot = &NAT_AT(res_slots, index);
-    model_tabs_t *tab = &NAT_AT(model_tabs, index);
+    ResSlot *slot = &ARRAY_AT(res_slots, index);
+    model_tabs_t *tab = &ARRAY_AT(model_tabs, index);
     const NlModel *m;
     s32 i;
     s32 j;

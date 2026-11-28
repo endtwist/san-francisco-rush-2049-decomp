@@ -5,15 +5,15 @@
  * model_tabs[id >> 10].ptr[id & 1023] and emits the display list of one of its levels (NlModel.level[k].dl). The renderer names
  * the objects it draws by those display lists, so the frame recording makes the map "stream -> (model record, level)" here, from the
  * typed state on the game thread, and hands it to the interpreter (RdlParams.objmap). A node table ends at the first all-zero node.
- * The addresses in an entry are the address words the display lists carry (gfx_address_of the native objects, nat_gbi.h).
+ * The addresses in an entry are the address words the display lists carry (gfx_address_of the native objects, gbi.h).
  *
  * ROM: none (C helper)
  */
 #include "rdl_live.h"
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 #include "native/loaders/nl_objs.h"
-#include "native/nat_gbi.h"
+#include "native/gbi.h"
 
 #define MODEL_LEVELS 4          /* levels of one model record (NlModel.level) */
 #define MAX_LEVELS 8            /* a model with more levels than this is not drawn */

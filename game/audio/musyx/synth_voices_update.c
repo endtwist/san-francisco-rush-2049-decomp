@@ -24,7 +24,7 @@
  * ROM: 0x8001A658 (2812 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
@@ -207,8 +207,8 @@ static void voice_update(VoiceState *v, s32 index)
     }
     /* the volume chain: voice, fader group, master fader of music or effects, curve, channel volume */
     {
-        ChannelState *g = &NAT_AT(synth_channels, v->groupBE);
-        ChannelState *m = &NAT_AT(synth_channels, v->external ? 0x16 : 0x15);
+        ChannelState *g = &ARRAY_AT(synth_channels, v->groupBE);
+        ChannelState *m = &ARRAY_AT(synth_channels, v->external ? 0x16 : 0x15);
         u32 v1, a0;
         vol = (s32)((u32)((s32)g->pauseVolume >> 16) * (u32)((s32)v->volume >> 7));
         vol = (s32)((u32)((s32)g->volume >> 16) * (u32)(vol >> 7));
@@ -216,7 +216,7 @@ static void voice_update(VoiceState *v, s32 index)
         vol = (s32)((u32)((s32)m->volume >> 16) * (u32)(vol >> 7));
         v1 = v->volume_curve;
         if (v1 != 0xFF)
-            vol = (s32)(NAT_AT(track_volume_scale, v1) * (u32)(vol >> 7));
+            vol = (s32)(ARRAY_AT(track_volume_scale, v1) * (u32)(vol >> 7));
         a0 = v->channel;
         a1 = a0;
         if (synth.mono == 0) {
@@ -264,7 +264,7 @@ void synth_voices_update(void)
     s32 index;
     u32 i;
     for (index = 0; index < snd_voice_config.voice_count; index++)
-        voice_update(&NAT_AT(synth_voice_table, index), index);
+        voice_update(&ARRAY_AT(synth_voice_table, index), index);
     /* the fader groups: the fade of the volume, then the fade of the pause volume (and the action when a fade ends) */
     for (i = 0; i < 32; i++) {
         ChannelState *c = &synth_channels[i];

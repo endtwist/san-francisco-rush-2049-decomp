@@ -8,7 +8,7 @@
  * ROM: 0x800949D4 (112 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 
 void pp_ghost_ref_replace(PakNoteHandle *from, PakNoteHandle *to);
 

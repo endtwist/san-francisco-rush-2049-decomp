@@ -5,8 +5,8 @@
  * the entry makes the records the loader would have (the radius word of each, one past the count as well, so that a boundary index does not reach
  * beyond them) and lets the address map resolve the table word to them.
  */
-#include "../tools/native/harness/nat_ser.h"
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "../tools/native/harness/n64_thunk.h"
 #include "native/loaders/nl_objs.h"
 
 f32 model_record_f10_get(s32 arg0);
@@ -23,21 +23,21 @@ static PPRet dc_thunk_model_record_f10_get(const PPArg *a)
 
     memset(&r, 0, sizeof r);
     if (idx >= 0 && idx < 64 && model_tabs[idx].count > 0) {
-        base = model_tabs[idx].ptr ? nat_map_n64(model_tabs[idx].ptr) : 0;
+        base = model_tabs[idx].ptr ? n64_map(model_tabs[idx].ptr) : 0;
         count = model_tabs[idx].count > 1024 ? 1024 : model_tabs[idx].count;
         records = (NlModel *)calloc((size_t)count + 1, sizeof *records);
         for (i = 0; i <= count; i++) {
-            u32 w = nat_peek_u32(base + 88u * (u32)i + 16u);
+            u32 w = n64_peek_u32(base + 88u * (u32)i + 16u);
 
             memcpy(&records[i].radius, &w, sizeof w);
         }
-        nat_foreign_add(base, 88u * (u32)count, records, (u32)count * (u32)sizeof *records, 88u, (u32)sizeof *records, "models");
+        foreign_add(base, 88u * (u32)count, records, (u32)count * (u32)sizeof *records, 88u, (u32)sizeof *records, "models");
         model_tabs[idx].ptr = records;
     }
     r.f = model_record_f10_get(arg0);
     if (records != NULL) {
-        nat_foreign_remove(records);
-        model_tabs[idx].ptr = (NlModel *)nat_map_host(base);
+        foreign_remove(records);
+        model_tabs[idx].ptr = (NlModel *)n64_map_host(base);
         free(records);
     }
     return r;

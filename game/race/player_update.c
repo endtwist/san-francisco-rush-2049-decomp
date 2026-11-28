@@ -22,7 +22,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void CheckCameraView(void);
 void init_view3(CarData *gc);
@@ -46,7 +46,7 @@ static f32 *hold_time(s32 s)
 {
     if (s == 3)
         return &cheat_frame_scale_table[0];
-    return &NAT_AT(cam_hold, s).time;
+    return &ARRAY_AT(cam_hold, s).time;
 }
 
 static void zero_vec(vec_t *v)
@@ -67,24 +67,24 @@ static u32 f2u_rz(f32 f)
 /* the cursor goes to the next car that is in the game or whose viewport is not taken */
 static void viewed_car_cycle(void)
 {
-    s32 v = (u8)NAT_AT(views, 0).player;
-    CarData *rec = &NAT_AT(game_car, v);
+    s32 v = (u8)ARRAY_AT(views, 0).player;
+    CarData *rec = &ARRAY_AT(game_car, v);
 
     rec->view_slot = -1;
     do {
         v++;
         if (v >= track_state_block.nslots)
             v = 0;
-        rec = &NAT_AT(game_car, v);
-    } while (NAT_AT(cars, v).in_game == 0 && rec->view_slot < 0);
+        rec = &ARRAY_AT(game_car, v);
+    } while (ARRAY_AT(cars, v).in_game == 0 && rec->view_slot < 0);
     rec->view_slot = 0;
-    NAT_AT(views, 0).player = (u8)v;
+    ARRAY_AT(views, 0).player = (u8)v;
 }
 
 static s32 attract_camera(CarData *rec, s32 s, s32 m)
 {
     f32 clock = race_clock;
-    f32 t0 = NAT_AT(cam_y_damp_misc.last_clock, s);
+    f32 t0 = ARRAY_AT(cam_y_damp_misc.last_clock, s);
     u32 r1;
     u32 r2;
     f32 a;
@@ -95,14 +95,14 @@ static s32 attract_camera(CarData *rec, s32 s, s32 m)
         return m;
     if (!(viGetTimeToDeadline() > 3.0f))
         return m;
-    NAT_AT(cam_y_damp_misc.last_clock, s) = race_clock;
+    ARRAY_AT(cam_y_damp_misc.last_clock, s) = race_clock;
     r1 = lcg();
     r2 = lcg();
     a = (f32)(s32)((r1 >> 16) & 0x7FFF) * 1.0f / 32768.0f;
     *hold_time(s) = (f32)(a + 2.5);
     switch (f2u_rz((f32)(s32)((r2 >> 16) & 0x7FFF) * 11.0f / 32768.0f)) {
     case 0: return 0;
-    case 1: zero_vec(&NAT_AT(vec, s)); return 1;
+    case 1: zero_vec(&ARRAY_AT(vec, s)); return 1;
     case 2: return m == 3 ? m : 2;
     case 3: return m == 2 ? m : 3;
     case 4: init_view3(rec); return 10;
@@ -118,7 +118,7 @@ static s32 pad_camera(PlayerRec *in, CarData *rec, s32 m)
     ProfileSlot *handle;
 
     /* the player record's car index: the high byte of its car word */
-    if (NAT_AT(finished, (u32)in->car >> 24).controller != 0 && m != 4)
+    if (ARRAY_AT(finished, (u32)in->car >> 24).controller != 0 && m != 4)
         return 5;
     if (m == 4)
         return m;
@@ -131,12 +131,12 @@ static s32 pad_camera(PlayerRec *in, CarData *rec, s32 m)
     if (handle != NULL && handle->next != NULL)
         pp_profile_view_set((ProfileRef *)in->profile, (u8)m);
     if (m == 1) {
-        zero_vec(&NAT_AT(vec, rec->view_slot));
+        zero_vec(&ARRAY_AT(vec, rec->view_slot));
     } else if (m == 2) {
         View *cam;
 
         init_view3(rec);
-        cam = &NAT_AT(views, rec->view_slot);
+        cam = &ARRAY_AT(views, rec->view_slot);
         cam->eye_smoothed[0] = rec->pos[0];
         cam->eye_smoothed[1] = rec->pos[1] + 1.0f;
         cam->eye_smoothed[2] = rec->pos[2];
@@ -152,19 +152,19 @@ static void wheel_contacts(const Car *car, s32 s)
     s32 w;
     s32 n;
 
-    NAT_AT(wheel_contact_count, s) = 0;
-    NAT_AT(wheel_contact_avg, s) = 0.0f;
+    ARRAY_AT(wheel_contact_count, s) = 0;
+    ARRAY_AT(wheel_contact_avg, s) = 0.0f;
     for (w = 0; w < 4; w++) {
         if (car->wheel_gap[w] < 4.0f) {
-            NAT_AT(wheel_contact_count, s) = (s8)(NAT_AT(wheel_contact_count, s) + 1);
-            NAT_AT(wheel_contact_avg, s) = NAT_AT(wheel_contact_avg, s) + suscomp[w];
+            ARRAY_AT(wheel_contact_count, s) = (s8)(ARRAY_AT(wheel_contact_count, s) + 1);
+            ARRAY_AT(wheel_contact_avg, s) = ARRAY_AT(wheel_contact_avg, s) + suscomp[w];
         }
     }
-    n = NAT_AT(wheel_contact_count, s);
+    n = ARRAY_AT(wheel_contact_count, s);
     if (n >= 3)
-        NAT_AT(wheel_contact_avg, s) = NAT_AT(wheel_contact_avg, s) / (f32)n;
+        ARRAY_AT(wheel_contact_avg, s) = ARRAY_AT(wheel_contact_avg, s) / (f32)n;
     else
-        NAT_AT(wheel_contact_avg, s) = 0.0f;
+        ARRAY_AT(wheel_contact_avg, s) = 0.0f;
 }
 
 void CheckCameraView(void)
@@ -176,11 +176,11 @@ void CheckCameraView(void)
         viewed_car_cycle();
 
     for (v = 0; v < nplayers; v++) {
-        View *view = &NAT_AT(views, v);
-        PlayerRec *in = &NAT_AT(players, v);
+        View *view = &ARRAY_AT(views, v);
+        PlayerRec *in = &ARRAY_AT(players, v);
         u32 c = (u8)view->player;
-        CarData *rec = &NAT_AT(game_car, c);
-        Car *car = &NAT_AT(cars, c);
+        CarData *rec = &ARRAY_AT(game_car, c);
+        Car *car = &ARRAY_AT(cars, c);
         s32 m = rec->render_state;
         s32 s = rec->view_slot;
 
@@ -209,7 +209,7 @@ void CheckCameraView(void)
         model = rec->objnum;
         if (model < 0 || car->kind == 2 || car->hide_car != 0)
             continue;
-        obj = NAT_AT(models, (s16)model).obj;
+        obj = ARRAY_AT(models, (s16)model).obj;
         obj->pos_x = rec->pos[0];
         obj->pos_y = rec->pos[1];
         y = obj->pos_y;          /* ROM order: y re-read before z is stored */

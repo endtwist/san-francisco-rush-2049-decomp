@@ -6,22 +6,22 @@
 #ifndef CAMERA_NATIVE_H
 #define CAMERA_NATIVE_H
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_table.h"
+#include "native/layout.h"
+#include "native/table.h"
 
 #define ANIM_KEY_N64_SIZE 68u
 
 /* The key `idx` of the scene's key array. The original reads the key count only in some paths, so the index is not tested against it
  * here (a recorded image holds the count only when the original read it); a key outside the memory view or over another object is a fault
- * of the table (nat_table.h). */
+ * of the table (table.h). */
 static inline AnimKey *anim_scene_key(const AnimScene *scene, s32 idx)
 {
-    return NAT_TABLE_RECORD(AnimKey, scene->keys, idx, ANIM_KEY_N64_SIZE);
+    return TABLE_RECORD(AnimKey, scene->keys, idx, ANIM_KEY_N64_SIZE);
 }
 
 /* The collision polygon number `idx` (24 bytes apiece from g_polys). */
 static inline CollPoly *coll_poly_at(u32 idx)
 {
-    return NAT_TABLE_RECORD(CollPoly, g_polys, idx, 24u);
+    return TABLE_RECORD(CollPoly, g_polys, idx, 24u);
 }
 #endif

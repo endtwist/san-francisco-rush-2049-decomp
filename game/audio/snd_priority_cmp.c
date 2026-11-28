@@ -6,7 +6,7 @@
  * ROM: 0x8009539C (24 bytes)
  */
 #include "native/types.h"
-#include "native/nat_snd.h"
+#include "native/snd.h"
 
 s32 snd_priority_cmp(SndPriorityNode *arg0, SndPriorityNode *arg1)
 {

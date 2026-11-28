@@ -8,21 +8,21 @@
  * ROM: 0x800D9058
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_lock_ids.h"
+#include "native/array_bounds.h"
+#include "native/mutex_ids.h"
 s32 pp_text_font_set(s32 selection);
 
 void pp_mainui_ncols_update(void);
 
 void pp_mainui_ncols_update(void)
 {
-    s32 height = NAT_AT(results_layout, (nplayers - 1) * 4).height;
+    s32 height = ARRAY_AT(results_layout, (nplayers - 1) * 4).height;
     s32 count = 2;
     s32 index;
 
-    nat_lock_take(NAT_LOCK_FONT);
+    mutex_take(MUTEX_FONT);
     pp_text_font_set(11);
-    nat_lock_give(NAT_LOCK_FONT);
+    mutex_give(MUTEX_FONT);
     ncols = (s16)pp_div_s32(height - 24, 16);
     for (index = 0; index < 12; index++) {
         if (index != 8)

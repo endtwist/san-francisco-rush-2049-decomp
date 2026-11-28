@@ -8,7 +8,7 @@
  * ROM: 0x8010FCC0 (92 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 
 void heap_free(void *payload, s32 tag);
 
@@ -16,7 +16,7 @@ void heap_free(void *payload, s32 tag);
  * merges it with free neighbours), give the lock back. */
 void heap_free_locked_tail(void *payload)
 {
-    nat_heap_lock_take();
+    heap_mutex_take();
     heap_free(payload, 0);
-    nat_heap_lock_give();
+    heap_mutex_give();
 }

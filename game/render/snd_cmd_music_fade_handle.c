@@ -9,7 +9,7 @@
  * ROM: 0x800954A8 (128 bytes)
  */
 #include "native/types.h"
-#include "native/nat_voice.h"
+#include "native/voice.h"
 
 void voice_request_post(VoiceReq *req);
 

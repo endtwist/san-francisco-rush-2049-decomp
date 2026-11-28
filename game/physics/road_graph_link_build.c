@@ -8,13 +8,13 @@
  * The nearest-point search (road_graph_nearest) and the section search (road_node_section_find, with its walk check road_node_walk_check) are
  * the functions of track/, called directly as the original calls them.
  *
- * The road descriptors and the route point list are the typed views of nat_track_b6.h (the model has no typed members for the loader-owned arrays);
+ * The road descriptors and the route point list are the typed views of track_b6.h (the model has no typed members for the loader-owned arrays);
  * the walk record is road_walk_nodes[24], the sections come from checkpoints[] (node) and cp_hdr.count. The two result words of the nearest search
  * are locals, zero at the start of the build.
  *
  * ROM: 0x800B9D68
  */
-#include "native/nat_track_b6.h"
+#include "native/track_b6.h"
 
 void road_graph_link_build(RoadView *road, const RoadPoint *route);
 void road_graph_nearest(const RoadView *road, const RoadPoint *route, s32 skip, s32 at_start, s32 *out_node, const RoadPoint *pos, s32 *out_idx);

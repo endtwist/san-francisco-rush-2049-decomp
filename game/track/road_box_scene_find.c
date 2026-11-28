@@ -9,7 +9,7 @@
  * ROM: 0x800AB53C (252 bytes)
  */
 #include "native/types.h"
-#include "native/nat_track_u6.h"
+#include "native/track_u6.h"
 s16 scene_find_by_name(const char *name);
 
 s32 road_box_scene_find(const SceneBoxV *box, const f32 *position);

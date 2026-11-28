@@ -8,8 +8,8 @@
  * ROM: 0x8010AEAC (1652 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
 #include "frontend/options_rows.h"
 #include "render/rdl_text.h"
@@ -37,9 +37,9 @@ s32 pp_options_screen_draw(Blit *blit)
     }
     memset(buf, 0, sizeof buf);
     pp_text_depth_set(0.0f);
-    nat_text_lock_take();
+    text_mutex_take();
     pp_text_font_set(13);
-    nat_text_lock_give();
+    text_mutex_give();
     pp_text_color_set(1);
     if ((gstate & 8126464) && options_menu.controller_removed) {
         const RdlArg args[] = { { 'i', { .i = (s32)(menu_player + 1) } }, { 'p', { .p = lang_table_string(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
@@ -51,12 +51,12 @@ s32 pp_options_screen_draw(Blit *blit)
         pp_text_draw((s16)(160 - ((u32)pp_text_width(label, (s16)-1) >> 1)), 10, label);
     }
     y = pp_text_line_height() * 2 + 10;
-    nat_text_lock_take();
+    text_mutex_take();
     pp_text_font_set(11);
-    nat_text_lock_give();
+    text_mutex_give();
     visible = 0;
     for (index = 0; index < 14; index++) {
-        if (!NAT_AT(options_menu_rows, index).enabled || index < options_list.scroll || visible >= options_list.visible_rows)
+        if (!ARRAY_AT(options_menu_rows, index).enabled || index < options_list.scroll || visible >= options_list.visible_rows)
             continue;
         pp_options_row_draw(index, 160, y, options_row_label(index), options_row_value(index));
         y = y + pp_text_line_height();

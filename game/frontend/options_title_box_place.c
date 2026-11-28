@@ -8,7 +8,7 @@
  * ROM: 0x800DA174 (332 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 #include "native/lang_table.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
@@ -22,9 +22,9 @@ void pp_options_title_box_place(void)
     s32 half;
 
     memset(buf, 0, sizeof buf);
-    nat_text_lock_take();
+    text_mutex_take();
     pp_text_font_set(13);
-    nat_text_lock_give();
+    text_mutex_give();
     if (options_menu.controller_removed != 0) {
         const RdlArg args[] = { { 'i', { .i = (s32)((u32)menu_player + 1u) } }, { 'p', { .p = lang_table_string(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
 

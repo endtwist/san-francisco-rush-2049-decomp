@@ -9,7 +9,7 @@
  * ROM: 0x800A7D6C (132 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 
 /* the identity matrix the transform starts with (the ROM's c_identity: 1 0 0 / 0 1 0 / 0 0 1) */
 static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
@@ -20,7 +20,7 @@ Xform *pp_xform_alloc(void)
     xform_count = xform_count + 1;
     if (xform_peak < xform_count)               /* the high-water mark follows the count */
         xform_peak = xform_count;
-    e = xform_pool + NAT_IDX(xform_count, 150);
+    e = xform_pool + ARRAY_IDX(xform_count, 150);
     e->pos_x = 0.0f;
     e->pos_y = 0.0f;
     e->pos_z = 0.0f;

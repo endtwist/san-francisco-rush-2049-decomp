@@ -6,7 +6,7 @@
  *
  * ROM: 0x800A7508 (808 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 void viewport_scale(f32 x, f32 y)
@@ -14,7 +14,7 @@ void viewport_scale(f32 x, f32 y)
     s32 i;
 
     for (i = 0; i < nviews; i++) {
-        ViewDesc *record = &view_projections[NAT_IDX(i, 4)];
+        ViewDesc *record = &view_projections[ARRAY_IDX(i, 4)];
         Rect16 *rect = record->bounds;
 
         rect->left = (s16)(u16)pp_f2i_u32((f32)(u32)(u16)rect->left * x);

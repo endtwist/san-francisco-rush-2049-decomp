@@ -3,7 +3,7 @@
  *
  * rdl_live_build() calls the frame functions in the order the two ROM threads do (gfx_frame_begin, view_records_update and ui_frame_draw, frame_task_submit)
  * and reports the main display list, the 2D/HUD list, the OSTask and the range emitted by the per-view scene calls (ui_frame_draw records that span in
- * nat_scene_emit.h). A fault in a native function (pp_fault: a bad pointer) aborts the build and is reported in the result.
+ * scene_emit.h). A fault in a native function (pp_fault: a bad pointer) aborts the build and is reported in the result.
  * The validation that compared the bytes written with a ROM dump (rdl_live_check) is tools/render/rdl_live_check.c: it needs a state loaded from a dump.
  *
  * ROM: none (C helper)
@@ -13,10 +13,10 @@
 #include <setjmp.h>
 #include <stdio.h>
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
-#include "native/nat_scene_emit.h"
-#include "native/nat_gbi.h"
+#include "native/layout.h"
+#include "native/array_idx.h"
+#include "native/scene_emit.h"
+#include "native/gbi.h"
 
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
@@ -51,7 +51,7 @@ int rdl_live_build(unsigned steps, RdlLiveFrame *o)
 {
     memset(o, 0, sizeof *o);
     o->idx = frameidx & 1;
-    OSScTask *record = &taskrec[NAT_IDX(o->idx, 2)];
+    OSScTask *record = &taskrec[ARRAY_IDX(o->idx, 2)];
     o->task = gfx_address_of(record) + TASK_OFFSET;
     pp_stub_frame_mark();   /* per-frame window only: never resets the process totals */
 
@@ -65,7 +65,7 @@ int rdl_live_build(unsigned steps, RdlLiveFrame *o)
         if (steps & RDL_LIVE_BEGIN)
             pp_gfx_frame_begin();
         o->dl = record->commands + DL_OFFSET;
-        o->dl2 = gfx2p ? gfx_address_of(&dl_buffers[(u32)NAT_IDX(ui_dl_index, 2) * GFX2_CMDS]) : 0;
+        o->dl2 = gfx2p ? gfx_address_of(&dl_buffers[(u32)ARRAY_IDX(ui_dl_index, 2) * GFX2_CMDS]) : 0;
         o->dl2_buf_end = o->dl2 ? o->dl2 + GFX2_CMDS * 8u : 0;
         if (steps & RDL_LIVE_DRAW) {
             pp_view_records_update();

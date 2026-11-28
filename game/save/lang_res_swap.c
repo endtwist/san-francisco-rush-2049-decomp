@@ -8,7 +8,7 @@
  * ROM: 0x800A501C (240 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 void pp_res_slot_type_init(s32 arg0);
 void pp_res_load(s32 index);
@@ -26,7 +26,7 @@ void pp_lang_res_swap(s32 arg0, s32 arg1)
                 pp_spin();   /* the scheduler thread ends the wait by finishing the graphics tasks */
             }
             pp_res_debug_hook(v, 1, 1);
-            slot = &NAT_AT(res_slots, v);
+            slot = &ARRAY_AT(res_slots, v);
             slot->f0 = 0;
             slot->loaded = 0;
             slot->type = (u8)arg1;

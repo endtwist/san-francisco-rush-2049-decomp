@@ -4,10 +4,10 @@
  * The native function takes the road descriptors as a typed RoadView (the loader's tables, made from the image by dc_road_tables_load) and the
  * section result as an s32 pointer: the word the original's third argument names is read before the call and written back after it.
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_track_b6.h"
+#include "native/layout.h"
+#include "native/track_b6.h"
 #include "dc_road.h"
 
 s32 road_node_section_find(const RoadView *road, s32 node, s32 pos, s32 *out, s32 depth);

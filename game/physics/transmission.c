@@ -7,7 +7,7 @@
  * ROM: 0x800E2C70
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void transmission(Car *m);
 
@@ -22,7 +22,7 @@ static f32 gear_ratio(s32 index)
         memcpy(&reverse_row0, &reverse_row0_bits, sizeof reverse_row0);
         return reverse_row0;
     }
-    return NAT_AT(gear_ratios.v, index);
+    return ARRAY_AT(gear_ratios.v, index);
 }
 
 void transmission(Car *m)

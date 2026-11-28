@@ -3,7 +3,7 @@
  * their ROM names.
  *
  * boot_pfs.c and boot_libultra.c are typed: OSPfs *, OSMesgQueue *, byte buffers. What they ask of the kernel and the hardware is
- * the port of boot_pfs.h, implemented here on the platform (nat_platform.h queues, clock, SI DMA):
+ * the port of boot_pfs.h, implemented here on the platform (platform.h queues, clock, SI DMA):
  *
  *   - the SI access queue (one token) and the eeprom timer queue that osContInit creates
  *   - the PIF transfers (__osSiRawStartDma) of the controller packets and of the pak and motor blocks
@@ -15,14 +15,14 @@
  * ROM: none (C helper)
  */
 #include "boot.h"
-#include "native/nat_kernel_view.h"
+#include "native/kernel_view.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "boot_libultra.h"
 
 s32 __osSiRawStartDma(s32 direction, void *buffer);   /* boot_os.c: the PIF transfer */
-void __osSetCompare(uint32_t value);                   /* native/nat_hw.c */
+void __osSetCompare(uint32_t value);                   /* native/hw.c */
 
 /* ================= the kernel port on the platform ================= */
 OSMesgQueue *pfs_si_queue(void) { return boot_si_message_queue(); }
@@ -40,14 +40,14 @@ int32_t pfs_trace(const char *name, int32_t result)
 /* the SI access queue (libultra's __osSiAccessQueue: one token) and the eeprom timer queue */
 static OSMesgQueue s_si_access_queue, s_eeprom_queue;
 static OSMesg s_si_access_slot[1], s_eeprom_slot[1];
-/* the two queues for a serializer (native/nat_kernel_view.h) */
+/* the two queues for a serializer (native/kernel_view.h) */
 OSMesgQueue *pfs_rom_queue_object(int eeprom) { return eeprom ? &s_eeprom_queue : &s_si_access_queue; }
 /* the entry's .bss clear on a reset (boot_spine.c bsp_entry): __osSiAccessQueue (original's 0x80037C98, slot 0x80037C90) and the eeprom timer queue (0x80037B08,
  * slot original's 0x80037B20) to zero; osContInit makes them again */
 void pfs_rom_bss_clear(void)
 {
-    nat_queue_zero(&s_si_access_queue);
-    nat_queue_zero(&s_eeprom_queue);
+    service_queue_zero(&s_si_access_queue);
+    service_queue_zero(&s_eeprom_queue);
     memset(s_si_access_slot, 0, sizeof s_si_access_slot);
     memset(s_eeprom_slot, 0, sizeof s_eeprom_slot);
 }

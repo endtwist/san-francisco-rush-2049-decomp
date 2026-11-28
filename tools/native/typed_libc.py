@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """typed_libc.py FILES...: the registry libc calls on native objects become the C library calls.
 
-  rom_memcpy(nat_map_n64(A), nat_map_n64(B), 36)     -> memcpy(A, B, 36)   (A a float matrix: host and N64 layouts of f32[9] are the same bytes)
-  rom_memcpy(nat_map_n64(A), nat_map_n64(&c_identity[0]) | 0x8011418Cu, 36)  -> memcpy(A, identity, sizeof identity)
+  rom_memcpy(n64_map(A), n64_map(B), 36)     -> memcpy(A, B, 36)   (A a float matrix: host and N64 layouts of f32[9] are the same bytes)
+  rom_memcpy(n64_map(A), n64_map(&c_identity[0]) | 0x8011418Cu, 36)  -> memcpy(A, identity, sizeof identity)
   mat3_copy(&c_identity[0], D)                       -> mat3_copy(identity, D)
 
 `identity` is the file's constant 3x3 identity (the ROM keeps it at c_identity, 0x8011418C; `static const f32 identity[9]` is added when the
-file has none). A site whose operand is a frame slot (NAT_FRAME_SLOT / FRAME_SLOT: the emulated stack) is left alone."""
+file has none). A site whose operand is a frame slot (N64_FRAME_SLOT / FRAME_SLOT: the emulated stack) is left alone."""
 import re, sys
 
 IDENT = 'static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */\n'
@@ -34,12 +34,12 @@ def split_args(s, i):
 
 
 def unwrap(a):
-    m = re.fullmatch(r'nat_map_n64\((.*)\)', a, re.S)
+    m = re.fullmatch(r'n64_map\((.*)\)', a, re.S)
     return m.group(1).strip() if m else None
 
 
 def is_identity(a):
-    return a in ('0x8011418Cu', 'nat_map_n64(&c_identity[0])')
+    return a in ('0x8011418Cu', 'n64_map(&c_identity[0])')
 
 
 def process(path):

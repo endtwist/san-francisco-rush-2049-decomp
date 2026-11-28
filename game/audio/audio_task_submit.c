@@ -2,7 +2,7 @@
  * audio_task_submit — queues the audio task on the scheduler.
  *
  * Fills the scheduler's audio task record (gc_aud_sctask, an OSScTask): no next task, the flags of an RSP-only task (2), the reply queue the
- * audio reply queue (NAT_Q_AUDIO_REPLY) with no reply message; the OSTask of the hardware layer (hw.task_*, which hw_task_submit wrote) is copied
+ * audio reply queue (SERVICE_QUEUE_AUDIO_REPLY) with no reply message; the OSTask of the hardware layer (hw.task_*, which hw_task_submit wrote) is copied
  * into it. The record is sent to the scheduler's command queue and the command message (0x29E) to its interrupt queue, both blocking. The
  * scheduler appends the task to its audio list, starts it on the RSP (osSpTaskStartGo: the host mixer) and, when the RSP is done, sends the
  * reply message to the reply queue, which hw_task_wait receives.
@@ -12,8 +12,8 @@
  * members hw.task_*.
  */
 #include "native/types.h"
-#include "native/nat_queues.h"
-#include "native/nat_gbi.h"
+#include "native/service_queues.h"
+#include "native/gbi.h"
 
 #define SCHED_MSG_COMMAND 0x29Eu      /* the scheduler's command message (__scMain: run the command queue) */
 #define TASK_NEEDS_RSP 2u             /* OSScTask.flags: an RSP task (OS_SC_NEEDS_RSP) */
@@ -23,7 +23,7 @@ void audio_task_submit(void)
     OSScTask *t = &gc_aud_sctask;
 
     t->next = NULL;
-    t->reply_queue = nat_queue(NAT_Q_AUDIO_REPLY);
+    t->reply_queue = service_queue(SERVICE_QUEUE_AUDIO_REPLY);
     t->reply_msg = NULL;
     t->flags = TASK_NEEDS_RSP;
     t->task_type = hw.task_type;

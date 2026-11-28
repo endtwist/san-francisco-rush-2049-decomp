@@ -10,11 +10,11 @@
  */
 #include "pp_registry.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
-#include "native/nat_bounds.h"
-#include "native/nat_platform.h"
-#include "native/nat_hw.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "native/array_bounds.h"
+#include "native/platform.h"
+#include "native/hw.h"
 
 void pp_osSetEventMesg(u32 event, OSMesgQueue *mq, u32 msg);
 
@@ -24,8 +24,8 @@ void pp_osSetEventMesg(u32 event, OSMesgQueue *mq, u32 msg)
     u32 saveMask;
     osEventStateTab_t *es;
     saveMask = __osDisableInt();
-    es = &NAT_AT(osEventStateTab, event);
-    es->messageQueue = nat_map_n64(mq);                 /* the table keeps the queue's address word (a u32 in the model) */
+    es = &ARRAY_AT(osEventStateTab, event);
+    es->messageQueue = n64_map(mq);                 /* the table keeps the queue's address word (a u32 in the model) */
     es->message = msg;
     if (event == 14) {
         if (__osShutdown && !gEventTypeFlag)
@@ -38,7 +38,7 @@ void pp_osSetEventMesg(u32 event, OSMesgQueue *mq, u32 msg)
 PPRet pp_thunk_osSetEventMesg(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_osSetEventMesg(a[0].v.i, (OSMesgQueue *)nat_ptr(a[1].v.i), a[2].v.i);
+    pp_osSetEventMesg(a[0].v.i, (OSMesgQueue *)n64_ptr(a[1].v.i), a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_osSetEventMesg = { "osSetEventMesg", 0x80006E10u, "iii", 'v', 32, pp_thunk_osSetEventMesg, 'g' };

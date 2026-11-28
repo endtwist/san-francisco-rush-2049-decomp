@@ -10,18 +10,18 @@
  * loaded is skipped. The same function exists in game/unlocks as unl_recompute.
  *
  * ROM: 0x800F2A28 (2728 bytes)
- * Native: the profiles are the ProfileOwner chains of native/profile_types.h (one per player, built by nat_profile_owner_of from players[i].profile), ending in the loader's NlProfile:
+ * Native: the profiles are the ProfileOwner chains of native/profile_types.h (one per player, built by profile_owner_build from players[i].profile), ending in the loader's NlProfile:
  * track[k].coins and .mileage, stunt[k].coins and .points, battle[k].points, and
  * circuit[k].first / second / third ; the unlock tables are the unlock_* rows,
  * the 19 track flags unlock_tracks[i] reached by index through unlock_track(); bit counts are the callee unl_bitcount.
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_idx.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/array_idx.h"
 #include "native/profile_types.h"
-#include "native/nat_profile_view.h"
+#include "native/profile_view.h"
 #include "modes/modes.h"
 
 s32 pp_unl_bitcount(u32 x, u8 n);
@@ -30,7 +30,7 @@ void pp_unl_recompute(const ProfileOwner *const owners[4]);
 /* flag j (0 .. 18) of player i's track unlock row */
 static u8 *unlock_track(s32 i, s32 j)
 {
-    UnlockRec *r = &NAT_AT(unlock_tracks, i);
+    UnlockRec *r = &ARRAY_AT(unlock_tracks, i);
 
     switch (j) {
     case 0: return &r->track1_0_;
@@ -92,21 +92,21 @@ void pp_unl_recompute(const ProfileOwner *const owners[4])
     if (cheat_allcars == 1) {
         for (i = 0; i < num_humans; i++)
             for (j = 0; j < 13; j++)
-                NAT_AT(NAT_AT(unlock_cars, i).car, j) = 1;
+                ARRAY_AT(ARRAY_AT(unlock_cars, i).car, j) = 1;
     } else {
         for (i = 0; i < num_humans; i++) {
             n0 = 0;
             n1 = 0;
             n2 = 0;
             n3 = 0;
-            profile = loaded_profile(owners[nat_idx(i, 4)]);
+            profile = loaded_profile(owners[array_idx(i, 4)]);
             if (profile == NULL)
                 continue;
             for (j = 0; j < 13; j++) {
                 if (j < 6)
-                    NAT_AT(NAT_AT(unlock_cars, i).car, j) = 1;
+                    ARRAY_AT(ARRAY_AT(unlock_cars, i).car, j) = 1;
                 else
-                    NAT_AT(NAT_AT(unlock_cars, i).car, j) = 0;
+                    ARRAY_AT(ARRAY_AT(unlock_cars, i).car, j) = 0;
             }
             for (k = 0; k != 6; k++) {
                 n0 = n0 + bitcount(profile->track[k].coins & 255);
@@ -117,75 +117,75 @@ void pp_unl_recompute(const ProfileOwner *const owners[4])
                 n3 = n3 + bitcount(profile->stunt[k].coins & 65280);
             }
             if (n0 >= 48)
-                NAT_AT(unlock_cars, i).car[6] = 1;
+                ARRAY_AT(unlock_cars, i).car[6] = 1;
             if (n1 >= 24)
-                NAT_AT(unlock_cars, i).car[7] = 1;
+                ARRAY_AT(unlock_cars, i).car[7] = 1;
             if (n1 >= 36)
-                NAT_AT(unlock_cars, i).car[8] = 1;
+                ARRAY_AT(unlock_cars, i).car[8] = 1;
             if (n2 >= 32)
-                NAT_AT(unlock_cars, i).car[9] = 1;
+                ARRAY_AT(unlock_cars, i).car[9] = 1;
             if (n3 >= 16)
-                NAT_AT(unlock_cars, i).car[10] = 1;
+                ARRAY_AT(unlock_cars, i).car[10] = 1;
             if (n3 >= 24)
-                NAT_AT(unlock_cars, i).car[11] = 1;
+                ARRAY_AT(unlock_cars, i).car[11] = 1;
             if (n0 >= 48 && n1 >= 48 && n2 >= 32 && n3 >= 32)
-                NAT_AT(unlock_cars, i).car[12] = 1;
+                ARRAY_AT(unlock_cars, i).car[12] = 1;
         }
     }
     if (cheat_allparts == 1) {
         for (i = 0; i < num_humans; i++) {
-            if (loaded_profile(owners[nat_idx(i, 4)]) == NULL)
+            if (loaded_profile(owners[array_idx(i, 4)]) == NULL)
                 continue;
             for (j = 0; j < 8; j++) {
                 if (j == 6 || j == 7)
-                    NAT_AT(NAT_AT(unlock_trans, i).trans, j) = 0;
+                    ARRAY_AT(ARRAY_AT(unlock_trans, i).trans, j) = 0;
                 else
-                    NAT_AT(NAT_AT(unlock_trans, i).trans, j) = 1;
+                    ARRAY_AT(ARRAY_AT(unlock_trans, i).trans, j) = 1;
             }
             for (j = 0; j < 9; j++)
-                NAT_AT(NAT_AT(unlock_engines, i).engine, j) = 1;
+                ARRAY_AT(ARRAY_AT(unlock_engines, i).engine, j) = 1;
             for (j = 0; j < 5; j++)
-                NAT_AT(NAT_AT(unlock_tires, i).tire, j) = 1;
+                ARRAY_AT(ARRAY_AT(unlock_tires, i).tire, j) = 1;
             for (j = 0; j < 6; j++)
-                NAT_AT(NAT_AT(unlock_frames, i).frame, j) = 1;
+                ARRAY_AT(ARRAY_AT(unlock_frames, i).frame, j) = 1;
         }
     } else {
         for (i = 0; i < num_humans; i++) {
             sum = 0;
-            profile = loaded_profile(owners[nat_idx(i, 4)]);
+            profile = loaded_profile(owners[array_idx(i, 4)]);
             if (profile == NULL)
                 continue;
             for (k = 0; k < 12; k++)
                 sum = sum + profile->track[k].mileage;
             sum = pp_div_s32(sum, 10);
-            NAT_AT(unlock_trans, i).trans[0] = 1;
-            NAT_AT(unlock_trans, i).trans[1] = 1;
-            NAT_AT(unlock_trans, i).trans[2] = (s8)(sum >= 200);
-            NAT_AT(unlock_trans, i).trans[3] = (s8)(sum >= 200);
-            NAT_AT(unlock_trans, i).trans[4] = (s8)(sum >= 500);
-            NAT_AT(unlock_trans, i).trans[5] = (s8)(sum >= 500);
-            NAT_AT(unlock_trans, i).trans[6] = 0;
-            NAT_AT(unlock_trans, i).trans[7] = 0;
-            NAT_AT(unlock_engines, i).engine[0] = 1;
-            NAT_AT(unlock_engines, i).engine[1] = 1;
-            NAT_AT(unlock_engines, i).engine[2] = 1;
-            NAT_AT(unlock_engines, i).engine[3] = (s8)(sum >= 250);
-            NAT_AT(unlock_engines, i).engine[4] = (s8)(sum >= 500);
-            NAT_AT(unlock_engines, i).engine[5] = (s8)(sum >= 800);
-            NAT_AT(unlock_engines, i).engine[6] = (s8)(sum >= 1200);
-            NAT_AT(unlock_engines, i).engine[7] = (s8)(sum >= 1600);
-            NAT_AT(unlock_engines, i).engine[8] = (s8)(sum >= 2000);
-            NAT_AT(unlock_tires, i).tire[0] = 1;
-            NAT_AT(unlock_tires, i).tire[1] = (s8)(sum >= 300);
-            NAT_AT(unlock_tires, i).tire[2] = (s8)(sum >= 1200);
-            NAT_AT(unlock_tires, i).tire[3] = (s8)(sum >= 100);
-            NAT_AT(unlock_tires, i).tire[4] = (s8)(sum >= 600);
-            NAT_AT(unlock_frames, i).frame[0] = 1;
-            NAT_AT(unlock_frames, i).frame[1] = 1;
-            NAT_AT(unlock_frames, i).frame[2] = 1;
-            NAT_AT(unlock_frames, i).frame[3] = (s8)(sum >= 150);
-            NAT_AT(unlock_frames, i).frame[4] = (s8)(sum >= 400);
-            NAT_AT(unlock_frames, i).frame[5] = (s8)(sum >= 700);
+            ARRAY_AT(unlock_trans, i).trans[0] = 1;
+            ARRAY_AT(unlock_trans, i).trans[1] = 1;
+            ARRAY_AT(unlock_trans, i).trans[2] = (s8)(sum >= 200);
+            ARRAY_AT(unlock_trans, i).trans[3] = (s8)(sum >= 200);
+            ARRAY_AT(unlock_trans, i).trans[4] = (s8)(sum >= 500);
+            ARRAY_AT(unlock_trans, i).trans[5] = (s8)(sum >= 500);
+            ARRAY_AT(unlock_trans, i).trans[6] = 0;
+            ARRAY_AT(unlock_trans, i).trans[7] = 0;
+            ARRAY_AT(unlock_engines, i).engine[0] = 1;
+            ARRAY_AT(unlock_engines, i).engine[1] = 1;
+            ARRAY_AT(unlock_engines, i).engine[2] = 1;
+            ARRAY_AT(unlock_engines, i).engine[3] = (s8)(sum >= 250);
+            ARRAY_AT(unlock_engines, i).engine[4] = (s8)(sum >= 500);
+            ARRAY_AT(unlock_engines, i).engine[5] = (s8)(sum >= 800);
+            ARRAY_AT(unlock_engines, i).engine[6] = (s8)(sum >= 1200);
+            ARRAY_AT(unlock_engines, i).engine[7] = (s8)(sum >= 1600);
+            ARRAY_AT(unlock_engines, i).engine[8] = (s8)(sum >= 2000);
+            ARRAY_AT(unlock_tires, i).tire[0] = 1;
+            ARRAY_AT(unlock_tires, i).tire[1] = (s8)(sum >= 300);
+            ARRAY_AT(unlock_tires, i).tire[2] = (s8)(sum >= 1200);
+            ARRAY_AT(unlock_tires, i).tire[3] = (s8)(sum >= 100);
+            ARRAY_AT(unlock_tires, i).tire[4] = (s8)(sum >= 600);
+            ARRAY_AT(unlock_frames, i).frame[0] = 1;
+            ARRAY_AT(unlock_frames, i).frame[1] = 1;
+            ARRAY_AT(unlock_frames, i).frame[2] = 1;
+            ARRAY_AT(unlock_frames, i).frame[3] = (s8)(sum >= 150);
+            ARRAY_AT(unlock_frames, i).frame[4] = (s8)(sum >= 400);
+            ARRAY_AT(unlock_frames, i).frame[5] = (s8)(sum >= 700);
         }
     }
     if (cheat_alltracks == 1) {
@@ -207,7 +207,7 @@ void pp_unl_recompute(const ProfileOwner *const owners[4])
             *unlock_track(i, 7) = 1;
             *unlock_track(i, 8) = 1;
             *unlock_track(i, 9) = 1;
-            profile = loaded_profile(owners[nat_idx(i, 4)]);
+            profile = loaded_profile(owners[array_idx(i, 4)]);
             if (profile == NULL)
                 continue;
             for (k = 0; k < 4; k++)
@@ -227,34 +227,34 @@ void pp_unl_recompute(const ProfileOwner *const owners[4])
     if (cheat_alltracks == 1) {
         for (i = 0; i < num_humans; i++) {
             for (j = 0; j < 4; j++)
-                NAT_AT(NAT_AT(unlock_circuits, i).circuit, j) = 1;
+                ARRAY_AT(ARRAY_AT(unlock_circuits, i).circuit, j) = 1;
         }
         if (expansion_pak == 0)
-            NAT_AT(unlock_circuits, i).circuit[2] = 0;      /* once, after the loop, with i == num_humans (the original's brace): a fifth player's row is past the table */
+            ARRAY_AT(unlock_circuits, i).circuit[2] = 0;      /* once, after the loop, with i == num_humans (the original's brace): a fifth player's row is past the table */
     } else {
         i = 0;
         if (i < num_humans) {
             do {
-                profile = loaded_profile(owners[nat_idx(i, 4)]);
+                profile = loaded_profile(owners[array_idx(i, 4)]);
                 if (profile == NULL)
                     continue;
                 for (j = 0; j < 4; j++)
-                    NAT_AT(NAT_AT(unlock_circuits, i).circuit, j) = 0;
-                NAT_AT(unlock_circuits, i).circuit[0] = 1;
+                    ARRAY_AT(ARRAY_AT(unlock_circuits, i).circuit, j) = 0;
+                ARRAY_AT(unlock_circuits, i).circuit[0] = 1;
                 if (profile->circuit[0].first != 0 || profile->circuit[0].second != 0 || profile->circuit[0].third != 0 || circuit_placed.item1 != 0) {
-                    NAT_AT(unlock_circuits, i).circuit[1] = 1;
+                    ARRAY_AT(unlock_circuits, i).circuit[1] = 1;
                     *unlock_track(i, 4) = 1;
                 }
                 if (expansion_pak == 0) {
                     if (profile->circuit[1].first != 0 || profile->circuit[1].second != 0 || profile->circuit[1].third != 0 || circuit_placed.item3 != 0)
-                        NAT_AT(unlock_circuits, i).circuit[3] = 1;
+                        ARRAY_AT(unlock_circuits, i).circuit[3] = 1;
                 } else {
                     if (profile->circuit[1].first != 0 || profile->circuit[1].second != 0 || profile->circuit[1].third != 0 || circuit_placed.item2 != 0) {
-                        NAT_AT(unlock_circuits, i).circuit[2] = 1;
+                        ARRAY_AT(unlock_circuits, i).circuit[2] = 1;
                         *unlock_track(i, 5) = 1;
                     }
                     if (profile->circuit[2].first != 0 || profile->circuit[2].second != 0 || profile->circuit[2].third != 0 || circuit_placed.item3 != 0)
-                        NAT_AT(unlock_circuits, i).circuit[3] = 1;
+                        ARRAY_AT(unlock_circuits, i).circuit[3] = 1;
                 }
             } while (++i < num_humans);
         }
@@ -268,8 +268,8 @@ void unl_recompute(void)
     s32 i;
 
     for (i = 0; i < 4; i++)
-        owners[i] = nat_profile_owner_of(players[i].profile);
+        owners[i] = profile_owner_build(players[i].profile);
     pp_unl_recompute(owners);
     for (i = 0; i < 4; i++)
-        nat_profile_owner_release(owners[i]);
+        profile_owner_release(owners[i]);
 }

@@ -11,7 +11,7 @@
  * coverage of the target's range over the REF runs. Case line syntax and options are
  * those of oracle_physai.c (header there).
  * Usage: oracle_crash CASEFILE [-f NAME] [-v] [-D] [-x] [-c covreport] [-m ipa_maps] */
-#include "../tools/native/harness/nat_ser.h"
+#include "../tools/native/harness/n64_ser.h"
 #include "runtime/pp_rt.h"
 #include "runtime/pp_mem.h"
 #include "runtime/test/mipsi.h"
@@ -40,10 +40,10 @@ static u32 F2U(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
 static f32 U2F(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
 
 /* the typed arguments: the N64 words of the case become host pointers into the state's objects */
-void *nat_map_host(u32 n64);
-static u32 w_crash_detect(const u32 *a) { crash_detect((Car *)nat_map_host(a[0])); return 0; }
+void *n64_map_host(u32 n64);
+static u32 w_crash_detect(const u32 *a) { crash_detect((Car *)n64_map_host(a[0])); return 0; }
 static u32 w_crash_wreck_timer(const u32 *a) { crash_wreck_timer((s32)a[0]); return 0; }
-static u32 w_crash_effect_spawn(const u32 *a) { crash_effect_spawn((s32)a[0], a[1], (s32)a[2], a[3] ? (const f32 *)nat_map_host(a[3]) : NULL); return 0; }
+static u32 w_crash_effect_spawn(const u32 *a) { crash_effect_spawn((s32)a[0], a[1], (s32)a[2], a[3] ? (const f32 *)n64_map_host(a[3]) : NULL); return 0; }
 
 static Target T[] = {
     { "crash_detect",      0x800E0B20u, 1580, 'v', w_crash_detect },

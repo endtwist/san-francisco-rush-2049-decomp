@@ -8,13 +8,13 @@
  *
  * ROM: 0x800A5BB8 (372 bytes)  race_load_slots_reset
  * Native: the counters are scene_node_count, ui_sprite_list.sprite_count, xform_count and prim_pool.count; the slots are res_slots[] (ResSlot), the
- * language slot lang.language, the word scene_misc_state.bbox_slot_count after the task records and the viewport record default_view. The lock queue is the loader lock of nat_queues.h.
+ * language slot lang.language, the word scene_misc_state.bbox_slot_count after the task records and the viewport record default_view. The lock queue is the loader lock of service_queues.h.
  * The callees are direct calls.
  *
  * heap_compact=memory/heap_compact.c, lang_init=frontend/lang_init.c
  */
-#include "native/nat.h"
-#include "native/nat_queues.h"
+#include "native/layout.h"
+#include "native/service_queues.h"
 
 
 void race_load_slots_reset(void);
@@ -42,9 +42,9 @@ void race_load_slots_reset(void)
     OSMesg msg;
     s32 i;
 
-    if (osRecvMesg(nat_queue(NAT_Q_LOADER_LOCK), &msg, OS_MESG_NOBLOCK) == -1)
-        osRecvMesg(nat_queue(NAT_Q_LOADER_LOCK), &msg, OS_MESG_BLOCK);
-    osSendMesg(nat_queue(NAT_Q_LOADER_LOCK), NULL, OS_MESG_BLOCK);
+    if (osRecvMesg(service_queue(SERVICE_QUEUE_LOADER_LOCK), &msg, OS_MESG_NOBLOCK) == -1)
+        osRecvMesg(service_queue(SERVICE_QUEUE_LOADER_LOCK), &msg, OS_MESG_BLOCK);
+    osSendMesg(service_queue(SERVICE_QUEUE_LOADER_LOCK), NULL, OS_MESG_BLOCK);
     spin_gfx_count();
     scene_node_count = 0;
     scene_misc_state.bbox_slot_count = 0;

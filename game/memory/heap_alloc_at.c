@@ -11,7 +11,7 @@
  * ROM: 0x800A0FDC (520 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 
 void *heap_alloc_at(void *at, u32 size);
 
@@ -24,9 +24,9 @@ void *heap_alloc_at(void *at, u32 size)
     Block *b;
     u32 pos;
     void *result;
-    nat_heap_lock_take();
+    heap_mutex_take();
     heap = pp_heap_find(at);
-    pos = nat_heap_pos_of(heap, at);
+    pos = heap_pos_of(heap, at);
     size = (size + 31) & ~31u;
     for (b = heap->first; b != NULL; b = b->next)
         if (pos >= b->pos && (b->next == NULL || pos < b->next->pos))
@@ -40,7 +40,7 @@ void *heap_alloc_at(void *at, u32 size)
         Block *bprev = b->prev;
         Block *n;
         if (before < 64)
-            nat_heap_block_drop(b);   /* the gap in front of the new header is under 64 bytes: it joins the block before b */
+            heap_block_drop(b);   /* the gap in front of the new header is under 64 bytes: it joins the block before b */
         n = heap_block_new(heap, header, bnext, NULL, bsize - before, 1, NULL, 0);
         if (n->next != NULL)
             n->next->prev = n;
@@ -69,8 +69,8 @@ void *heap_alloc_at(void *at, u32 size)
     b->owner = NULL;
     b->used = 1;
     b->tag = 0;
-    result = nat_heap_block_payload(b);
-    nat_heap_sync(heap);
-    nat_heap_lock_give();
+    result = heap_block_payload(b);
+    heap_sync(heap);
+    heap_mutex_give();
     return result;
 }

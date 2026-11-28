@@ -8,8 +8,8 @@
  * ROM: 0x800DE45C (1020 bytes)
  */
 #include "native/types.h"
-#include "native/nat_none.h"
-#include "native/nat_language.h"
+#include "native/none.h"
+#include "native/language.h"
 #include "audio/snd_listener.h"
 s8 pp_option_default_get(s32 selector);
 void pp_controls_map_apply(s32 mode);
@@ -105,7 +105,7 @@ void pp_options_defaults_init(void)
     elimination_rule = options.elimination_rule;
     player_arrows = options.player_arrows;
     coin_display = options.coin_display;
-    nat_language_set(options.language);
+    language_set(options.language);
     hud_shifter_wrong_way.wrong_way_on = options.wrong_way_on;
     stunt_rules.win_type = options.stunt_win_type;
     stunt_toggle = options.stunt_toggle;

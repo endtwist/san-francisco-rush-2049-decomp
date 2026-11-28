@@ -8,8 +8,8 @@
  *
  * ROM: 0x800BF45C (796 bytes)
  */
-#include "native/nat_bounds.h"
-#include "native/nat_level_obj.h"
+#include "native/array_bounds.h"
+#include "native/level_obj.h"
 s32 voice_is_playing(s32 h);
 s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
 void voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b);
@@ -41,7 +41,7 @@ void pp_anim_object_sound_update(LevelObject *o)
         h = o->handle;
         if (h == -1)
             return;
-        mode = (s32)NAT_AT(object_models, o->model).loop_track;
+        mode = (s32)ARRAY_AT(object_models, o->model).loop_track;
         if (mode == 1) {
             const AnimCtl *c = anim_ctl_of(o->ctrl);
             s32 den = pp_cv_s32(c->f14);
@@ -71,7 +71,7 @@ void pp_anim_object_sound_update(LevelObject *o)
     if (voice_is_playing(o->handle) != 0)
         return;
     voice_release(o->handle);
-    m = &NAT_AT(object_models, o->model);
+    m = &ARRAY_AT(object_models, o->model);
     id = (s32)m->loop_track;
     if (id == -1) {
         o->handle = -1;

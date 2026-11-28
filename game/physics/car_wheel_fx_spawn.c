@@ -14,10 +14,10 @@
  * ROM: 0x8008E408
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_idx.h"
+#include "native/array_bounds.h"
+#include "native/array_idx.h"
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);   /* render/scene_node_create.c (the hub contract: the transform the node follows) */
-#include "native/nat_host.h"
+#include "native/host.h"
 
 f32 pp_vec3_normalize(f32 *v);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
@@ -38,18 +38,18 @@ static f32 pp_rand_float_max(f32 max)
 }
 
 /* takes a record of the pool; NULL when it is empty */
-_Static_assert(sizeof(EntityPool) == sizeof(NatPool) && offsetof(EntityPool, active) == offsetof(NatPool, active) && offsetof(EntityPool, free) == offsetof(NatPool, free) &&
-               offsetof(EntityPool, doubly) == offsetof(NatPool, doubly), "EntityPool is not a NatPool");
+_Static_assert(sizeof(EntityPool) == sizeof(HostPool) && offsetof(EntityPool, active) == offsetof(HostPool, active) && offsetof(EntityPool, free) == offsetof(HostPool, free) &&
+               offsetof(EntityPool, doubly) == offsetof(HostPool, doubly), "EntityPool is not a HostPool");
 
 static EffectEntity *fx_alloc(void)
 {
-    return (EffectEntity *)nat_pool_alloc((NatPool *)&entity_pool);
+    return (EffectEntity *)host_pool_alloc((HostPool *)&entity_pool);
 }
 
 /* the position, velocity and lift both objects get; `frame` is the frame the object starts at */
 static void fx_motion(EffectEntity *o, const CarData *car, u32 type, s16 frame)
 {
-    const f32 *wheel = car->dr_tirepos_0_dr_tirepos + nat_idx((s32)type, 4) * 3;
+    const f32 *wheel = car->dr_tirepos_0_dr_tirepos + array_idx((s32)type, 4) * 3;
     f32 r;
 
     o->position[0] = wheel[0];
@@ -79,8 +79,8 @@ static void fx_node(EffectEntity *o, s32 model)
 
 void pp_car_wheel_fx_spawn(s16 idx, u32 type)
 {
-    const CarData *car = &NAT_AT(game_car, idx);
-    u32 *flags = &NAT_AT(carflags, idx).flags;
+    const CarData *car = &ARRAY_AT(game_car, idx);
+    u32 *flags = &ARRAY_AT(carflags, idx).flags;
     s16 speed = (s16)((s16)((u32)car->mph_branch >> 16) >> 2);
     s16 aspeed = pp_f2i_s16(fabsf((f32)speed));
     f32 scale = 0.0f;
@@ -134,7 +134,7 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
             o->matrix[k] = o->matrix[k] * scale;
     }
     fx_motion(o, car, type, 0);
-    fx_node(o, (s32)NAT_AT(texframes, 205 + 0).res_id);
+    fx_node(o, (s32)ARRAY_AT(texframes, 205 + 0).res_id);
     o = fx_alloc();
     if (o == NULL)
         return;
@@ -147,5 +147,5 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
             o->matrix[k] = o->matrix[k] * scale;
     }
     fx_motion(o, car, type, 4);
-    fx_node(o, (s32)NAT_AT(texframes, 205 + 4).res_id);
+    fx_node(o, (s32)ARRAY_AT(texframes, 205 + 4).res_id);
 }

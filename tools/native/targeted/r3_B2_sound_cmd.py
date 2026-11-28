@@ -288,11 +288,11 @@ APPEND_NATIVE = '''
 static PPRet pp_thunk_snd_cmd_handle(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    if ((s16)(nat_peek_u32(a[0].v.i) >> 16) != 1) {
-        SndCmdSlot *cmd = (SndCmdSlot *)nat_map_host(a[0].v.i);
+    if ((s16)(n64_peek_u32(a[0].v.i) >> 16) != 1) {
+        SndCmdSlot *cmd = (SndCmdSlot *)n64_map_host(a[0].v.i);
 
-        if (cmd->node != NULL && nat_obj_n64(cmd->node) == 0)
-            cmd->node = (SndNode *)nat_obj_at(NAT_SID_heap_800992AC_5440, nat_map_n64(cmd->node));
+        if (cmd->node != NULL && n64_obj_n64(cmd->node) == 0)
+            cmd->node = (SndNode *)n64_obj_at(SID_heap_800992AC_5440, n64_map(cmd->node));
     }
     musyx_sound_cmd_handle(a[0].v.i);
     return r;

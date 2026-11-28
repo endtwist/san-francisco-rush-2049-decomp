@@ -16,7 +16,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_s3d.h"
+#include "native/s3d.h"
 #include "musyx.h"
 
 void (s3d_emitter_calc)(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py, f32 *pz);
@@ -29,7 +29,7 @@ void s3dHandle(void)
     Emitter *emitter;
     Emitter *next;
     s3d_start_lists_clear();
-    for (emitter = nat_emitter(s3d.emitter_list); emitter != NULL; emitter = next) {
+    for (emitter = emitter_of(s3d.emitter_list); emitter != NULL; emitter = next) {
         next = emitter->next;
         if (emitter->flags & 0x40000) {
             s3d_emitter_shutdown(emitter);

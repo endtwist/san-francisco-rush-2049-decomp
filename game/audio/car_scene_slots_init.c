@@ -19,8 +19,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "render/car_native.h"
 
 void pp_car_slot_nodes_init(s16 slot);     /* save/car_slot_nodes_init.c */
@@ -46,7 +46,7 @@ void car_scene_slots_init(s16 slot)
     if (game_mode == 6) {
         battle_hud_attach(slot);
     }
-    dst = NAT_AT(car_model_slots, slot).data;
+    dst = ARRAY_AT(car_model_slots, slot).data;
     if (track_index == 3 || track_index == 5) {
         for (i = 0; i < 8; i++) {
             dst->v[i] = car_light_tex_mid[i];
@@ -61,6 +61,6 @@ void car_scene_slots_init(s16 slot)
         table[6 + i].index = slot;
         table[6 + i].idx = 0;
         table[6 + i].time = race_clock;
-        table[6 + i].handle = (s16)NAT_AT(car_part_slots, slot).details[i];
+        table[6 + i].handle = (s16)ARRAY_AT(car_part_slots, slot).details[i];
     }
 }

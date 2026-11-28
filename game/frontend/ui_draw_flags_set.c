@@ -7,7 +7,7 @@
  * ROM: 0x800878E0 (296 bytes)
  */
 #include "native/types.h"
-#include "native/nat_gfx2d.h"
+#include "native/gfx2d.h"
 #include "frontend/text_native.h"
 
 void pp_ui_draw_flags_set(u32 mask)

@@ -8,7 +8,7 @@
  * ROM: 0x800C997C (356 bytes)
  */
 #include "input/pad_homes.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 
 void process_inputs(void);
@@ -19,7 +19,7 @@ void process_inputs(void)
     s32 player;
     pp_controller_poll();
     for (player = 0; player < 4; player++) {
-        PlayerRec *record = &NAT_AT(players, player);
+        PlayerRec *record = &ARRAY_AT(players, player);
         if (record->port == 5 || player >= num_humans) {
             record->cur = 0;
             record->edge = 0;
@@ -29,8 +29,8 @@ void process_inputs(void)
         } else {
             s32 sel = record->port;
             record->cur = pad_p1_cur(sel);
-            record->edge = NAT_AT(pad_edge_latched, sel);
-            record->repeat = NAT_AT(repeat, sel).buttons;
+            record->edge = ARRAY_AT(pad_edge_latched, sel);
+            record->repeat = ARRAY_AT(repeat, sel).buttons;
             record->sx = pad_axis_h(sel);
             record->sy = pad_axis_v(sel);
         }

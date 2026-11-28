@@ -9,8 +9,8 @@
  * ROM: 0x800E1C30  phys_phase_c
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_idx.h"
+#include "native/array_bounds.h"
+#include "native/array_idx.h"
 #include "physics/physai.h"
 
 void phys_phase_c(Car *car);
@@ -69,9 +69,9 @@ void phys_phase_c(Car *car)
     car->GRW_y = car->mass_scale * force_scale * -1.0f;
     if (car->wing_deployed != 0 && car->RWR[1] <= car->lastRWR_y) {
         s32 row = car->kind == 2 ? car->slot + 1 : 0;
-        s8 k = car_param_idx.v[NAT_IDX(row * 13 + car->car_type, 68)];
+        s8 k = car_param_idx.v[ARRAY_IDX(row * 13 + car->car_type, 68)];
 
-        car->GRW_y = car->GRW_y * NAT_AT(gravity_gear_scale, k);
+        car->GRW_y = car->GRW_y * ARRAY_AT(gravity_gear_scale, k);
     }
     mat3_mul_vec3(&car->GRW_x, &car->G_x, &car->UV_00);
     vadd_to(f, &car->G_x);

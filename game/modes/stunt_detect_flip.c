@@ -7,17 +7,17 @@
  *
  * ROM: 0x800C2430 (660 bytes)  stunt_detect_flip
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
- * Native: the stunt award of the private copy is nat_stunt_award (native/nat_stunt.h, shared by the converted detector files); the word read as
+ * Native: the stunt award of the private copy is stunt_award_apply (native/stunt.h, shared by the converted detector files); the word read as
  * stunt_tricks[4].flags is gfx_stunt_map_misc.x_rate_reversed.
  */
-#include "native/nat_stunt.h"
+#include "native/stunt.h"
 
 void pp_stunt_detect_flip(s32 idx);
 
 void pp_stunt_detect_flip(s32 idx)
 {
-    StuntTrick *p = &NAT_AT(stunt_tricks, idx);
-    CarData *c = &NAT_AT(game_car, idx);
+    StuntTrick *p = &ARRAY_AT(stunt_tricks, idx);
+    CarData *c = &ARRAY_AT(game_car, idx);
     s32 fl = p->flags;
     f32 axis[3];
 
@@ -40,10 +40,10 @@ void pp_stunt_detect_flip(s32 idx)
             || ((gfx_stunt_map_misc.x_rate_reversed != 0 || g_mode_addr > 0 || (c->flags & 1048576)) && stunt_flip.assist_min < axis[0])) {
             p->flags = p->flags & ~128;
             if (p->flip_acc_x > 0.0f) {
-                nat_stunt_award(idx, 0);
+                stunt_award_apply(idx, 0);
                 p->flip_acc_x = p->flip_acc_x + stunt_flip.turn_adjust_pos;
             } else {
-                nat_stunt_award(idx, 1);
+                stunt_award_apply(idx, 1);
                 p->flip_acc_x = p->flip_acc_x + stunt_flip.turn_adjust_neg;
             }
             p->flip_acc_z = 0.0f;

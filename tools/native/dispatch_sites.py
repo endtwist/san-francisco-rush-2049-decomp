@@ -8,7 +8,7 @@ wrapper of runtime/rom_calls.h or a CI/CV macro) of the files of the units liste
 
 Columns of dispatch_sites.tsv: unit, site (file:line), call, address_expr, form (literal | computed), holder (the table or struct
 field that holds a computed target), static_targets (ROM addresses, the full set from code flow), observed (targets seen in the
-22 sessions, callgraph_dynamic.tsv), missing_from_static (observed minus static: must be empty), native_form (nat_dispatch.h).
+22 sessions, callgraph_dynamic.tsv), missing_from_static (observed minus static: must be empty), native_form (n64_dispatch.h).
 A literal site has the one target in its address. For a computed site the set comes from dispatch_targets.tsv, which is a hand
 analysis (writers of the table words, registrations); check() below cross-checks it against the observed edges.
 """

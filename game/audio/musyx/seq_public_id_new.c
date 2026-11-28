@@ -9,7 +9,7 @@
  * ROM: 0x800175B4 (144 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
@@ -27,6 +27,6 @@ u32 seq_public_id_new(u32 slot)
             }
         }
     } while (identifier == 0xFFFFFFFFu);
-    NAT_AT(seq_contexts, slot).identifier = identifier;
+    ARRAY_AT(seq_contexts, slot).identifier = identifier;
     return identifier;
 }

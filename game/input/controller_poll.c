@@ -10,7 +10,7 @@
  * ROM: 0x800C95DC (928 bytes)
  */
 #include "native/types.h"
-#include "native/nat_lock_ids.h"
+#include "native/mutex_ids.h"
 
 void pp_controller_poll(void);
 f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);   /* input/pad_stick_scale.c */
@@ -25,7 +25,7 @@ void pp_controller_poll(void)
     f32 repeat_time;
     f32 x;
 
-    nat_lock_take(NAT_LOCK_INPUT);
+    mutex_take(MUTEX_INPUT);
     if (reset_last != 0) {
         reset_last = 0;
         last_input = sched.retrace_count;
@@ -43,7 +43,7 @@ void pp_controller_poll(void)
             p1_cur_words[i] = 0;
             pad_edge_latched[i] = 0;
         }
-        nat_lock_give(NAT_LOCK_INPUT);
+        mutex_give(MUTEX_INPUT);
         return;
     }
     repeat_time = repeat_sec;
@@ -78,6 +78,6 @@ void pp_controller_poll(void)
         if (connected)
             any_repeat |= repeat[i].buttons;
     }
-    nat_lock_give(NAT_LOCK_INPUT);
+    mutex_give(MUTEX_INPUT);
 }
 

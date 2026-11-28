@@ -6,7 +6,7 @@
 Reuses the measurement of tools/native/rest3_plan.py (same audit patterns, same raw-line counting, so the totals reconcile with
 tools/native/end_state_audit.py) and adds:
   1. hits    every remaining addr / cpu / dispatch / image hit outside the test class, by file and function (integrator files included)
-  2. rom     the ROM / overlay functions without a C definition (strict: no registration, no function of that name, its pp_ / nat_ form or
+  2. rom     the ROM / overlay functions without a C definition (strict: no registration, no function of that name, its pp_ / lib_ form or
              its `ROM: 0xADDR name (= alias)` comment anywhere in game/), the blocks of ROM functions whose C is a loud stub, and the
              functions whose only C lives in files the integrator deletes (boot kernel mirror, shims, hand adapters) with the lane that
              writes their end-state definition
@@ -30,7 +30,7 @@ MAX_FILES, MAX_HITS, MAX_LANES = 25, 150, 24
 HIT_CATS = ('addr', 'cpu', 'dispatch', 'image')
 
 # files the integrator deletes or rewrites last (address view, registry, glue): not lanes
-INTEG = re.compile(r'^game/(runtime/|core/|native/(native_ser\.c|nat\.h|nat_stage\.h|native_layout\.c|types\.h|nat_args\.h|nat_thunk\w*\.h|nat_buf\.h|nat_links\.h|nat_nb\.h|nat_bridge\.[ch])$)')
+INTEG = re.compile(r'^game/(runtime/|core/|native/(n64_ser\.c|layout\.h|n64_stage\.h|native_layout\.c|types\.h|n64_args\.h|n64_thunk\w*\.h|n64_buf\.h|n64_links\.h|n64_nb\.h|app\.[ch])$)')
 # files whose C definitions disappear with the integrator step (the definitions they hold need an end-state home in a lane)
 GLUE = re.compile(r'^game/(runtime/|core/os_shim\.c|boot/)')
 
@@ -47,8 +47,8 @@ def L(*pats):
 SEEDS = [
     ('kernel', 'kernel: threads, message queues, timers, scheduler and the PI / SP / VI devices as native platform code (typed handles)', L(
         'game/boot/boot_os.c', 'game/boot/boot_sched.c', 'game/boot/boot_vi.c', 'game/libultra/*',
-        'game/native/nat_platform.c', 'game/native/nat_platform.h', 'game/native/nat_locks.c', 'game/native/nat_locks.h',
-        'game/native/nat_lock_ids.h', 'game/native/nat_host.c', 'game/native/nat_host.h', 'game/native/nat_dispatch.h')),
+        'game/native/platform.c', 'game/native/platform.h', 'game/native/mutexes.c', 'game/native/mutexes.h',
+        'game/native/mutex_ids.h', 'game/native/host.c', 'game/native/host.h', 'game/native/n64_dispatch.h')),
     ('spine', 'boot spine: main, idle / game / render / loader thread entries, game_init, the ROM-address callbacks and frame callbacks', L(
         'game/boot/boot_spine.c', 'game/boot/boot_adapters.c', 'game/boot/boot.h', 'game/boot/boot_overlay.c', 'game/boot/game_late_init.c',
         'game/boot/viewport_setup.c', 'game/boot/title_pos_calc.c', 'game/boot/frame_callback_add.c', 'game/boot/frame_callbacks_init.c',
@@ -66,11 +66,11 @@ SEEDS = [
     ('resources', 'resource parsing (race_load, boot_res, res_slot_fixup, res_chunks_init) onto game/native/loaders with typed records', L(
         'game/race/race_load.c', 'game/boot/boot_res.c', 'game/memory/res_*', 'game/memory/rom_addr_to_pi.c', 'game/memory/resource_alloc_init.c',
         'game/memory/frontend_res_ensure_active.c', 'game/memory/overlay_b_load.c', 'game/memory/game_load_overlay.c',
-        'game/native/loaders/*', 'game/native/nat_res.c', 'game/native/nat_res.h', 'game/native/nat_res_fill.c', 'game/native/nat_res_typed.c',
-        'game/native/nat_res_typed.h', 'game/native/nat_reschunks.h', 'game/save/lang_res_swap.c')),
+        'game/native/loaders/*', 'game/native/res.c', 'game/native/res.h', 'game/native/res_fill.c', 'game/native/res_typed.c',
+        'game/native/res_typed.h', 'game/native/n64_reschunks.h', 'game/save/lang_res_swap.c')),
     ('inflate', 'boot_inflate.c: the ROM inflate onto a typed native decoder (one file, 176 audit hits)', L('game/boot/boot_inflate.c')),
     ('hub', 'hub callee interfaces: heap and scene-node callees that many files call get typed interfaces; every other lane uses them', L(
-        'game/memory/heap_*', 'game/native/nat_heap.c', 'game/native/nat_heap.h', 'game/audio/heap_block_use_count_adjust.c',
+        'game/memory/heap_*', 'game/native/heap.c', 'game/native/heap.h', 'game/audio/heap_block_use_count_adjust.c',
         'game/render/heap_free_locked_tail.c', 'game/frontend/heap_block_resize.c', 'game/render/scene_node_create.c',
         'game/render/scene_node_tex_set.c', 'game/render/scene_node_fields_1a_1c_set.c', 'game/physics/scene_node_create_for_views.c',
         'game/math/sign_extend_call.c')),
@@ -80,7 +80,7 @@ SEEDS = [
         'game/track/track_collision.c', 'game/track/track_collision.h', 'game/track/track_mem.c', 'game/track/track_mem.h',
         'game/track/track_render.c', 'game/track/track_render.h', 'game/frontend/fe10_ptend.c')),
     ('lib', 'libc / libm / libgu / vsprintf shim functions as native code (their only C is runtime/shims)', L(
-        'game/libc/*', 'game/math/*', 'game/native/nat_vsprintf.h', 'game/native/nat_str.h')),
+        'game/libc/*', 'game/math/*', 'game/native/vsprintf.h', 'game/native/n64_str.h')),
     ('image', 'memory-image readers: display-list reader, mixer, Mac bridge (gcb.c and the Swift files)', L(
         'game/render/rdl*', 'game/render/dl_bytes.h', 'game/audio/mixer.c', 'game/audio/mixer.h', 'game/audio/audio_out.c',
         'game/audio/audio_out.h', 'game/audio/musyx/musyx_native.h')),
@@ -126,8 +126,8 @@ def alias_map(meas):
 
 
 def name_variants(n):
-    s = {n, 'pp_' + n, 'nat_' + n, 'pp_hand_' + n}
-    s |= {n.lstrip('_'), 'pp_' + n.lstrip('_'), 'nat_' + n.lstrip('_')}
+    s = {n, 'pp_' + n, 'lib_' + n, 'pp_hand_' + n}
+    s |= {n.lstrip('_'), 'pp_' + n.lstrip('_'), 'lib_' + n.lstrip('_')}
     return s
 
 
@@ -147,7 +147,7 @@ def rom_report(files, meas, lane_of, ids_by_key):
     for l in list(open('tools/native/design_decisions.tsv'))[1:]:
         f = l.rstrip('\n').split('\t')
         decisions[f[0]] = (f[1], f[2], f[3][:200])
-    # (1) strict: no registration and no function of that name / pp_ / nat_ form / ROM-comment alias anywhere
+    # (1) strict: no registration and no function of that name / pp_ / lib_ form / ROM-comment alias anywhere
     strict, typed_unconnected = [], []
     for r in rom['live_without_registration']:
         a = int(r['addr'], 16)
@@ -390,32 +390,32 @@ EXTRA_FILES = {
 
 SPECIFIC = {
     'kernel': [
-        'The N64 kernel as native platform code in game/native/nat_platform.c (with nat_host.c and nat_locks.c): threads, message queues, event queues, timers, the scheduler (osCreateScheduler, __sc*), the VI manager and the SP / DP / PI / SI device access are typed handles (OSThread, OSMesgQueue, OSTimer, OSPiHandle). A thread starts from a function pointer, never from a ROM address; no queue or thread has an N64 address. boot_os.c (110 addr and 4 image hits) and boot_sched.c are rewritten as that code. The libultra functions that have typed C in game/libultra and that nothing calls (`typed_c_to_connect`: os_thread.c, os_exception.c, os_cpu.c, os_dev.c, os_vi.c) are connected: the platform calls them and no other code does the same work.',
-        'Every wait or send on a queue that the emulated kernel creates and that nat_host.c now owns (font, sound command, heap, input, pak, audio) uses the host lock. rest3 found one such queue only by running the game (the pad thread blocked on 0x801497D0 after the pak lock moved). Read every os*Mesg and lock site of the files in this lane and of the queues lane and the spine lane and give every user of one object the same lock.',
+        'The N64 kernel as native platform code in game/native/platform.c (with host.c and mutexes.c): threads, message queues, event queues, timers, the scheduler (osCreateScheduler, __sc*), the VI manager and the SP / DP / PI / SI device access are typed handles (OSThread, OSMesgQueue, OSTimer, OSPiHandle). A thread starts from a function pointer, never from a ROM address; no queue or thread has an N64 address. boot_os.c (110 addr and 4 image hits) and boot_sched.c are rewritten as that code. The libultra functions that have typed C in game/libultra and that nothing calls (`typed_c_to_connect`: os_thread.c, os_exception.c, os_cpu.c, os_dev.c, os_vi.c) are connected: the platform calls them and no other code does the same work.',
+        'Every wait or send on a queue that the emulated kernel creates and that host.c now owns (font, sound command, heap, input, pak, audio) uses the host lock. rest3 found one such queue only by running the game (the pad thread blocked on 0x801497D0 after the pak lock moved). Read every os*Mesg and lock site of the files in this lane and of the queues lane and the spine lane and give every user of one object the same lock.',
         'The ROM functions of `glue_functions` (osCreateViManager, osViSetMode, osSpTask*, osPiStartDma, osSetIntMask, __osDisableInt / __osRestoreInt, osInitialize, osCreatePiManager, viMgrMain, osVirtualToPhysical, osScAddClient, viUpdateTime, viGetTimeToDeadline, viDeadlinePassed, update_viewport and the others listed) get their end-state definition here, typed; nothing in this lane keeps a ROM address. The kernel is three lanes (this one, spine, queues) because boot_os.c (114 hits) and boot_spine.c (127 hits) together are over the 150-hit limit.'],
     'spine': [
         'boot_spine.c (121 addr, 5 dispatch, 70 registry sites), boot_adapters.c and the ROM-address callback files: main, idle_thread_entry, game_init, game_thread, game_loop, render_thread_entry, loader_thread_main, pad_read, voice_manager_start, the decomp lock functions and the frame and struct callbacks become native C functions started and registered by function pointer (thread entries, callback tables as function-pointer members). boot_overlay.c (the overlay wrapper with pp_unported_call) is replaced by direct calls: overlays do not exist natively.',
         'boot.h is owned by this lane only; the kernel lane and the queues lane ask for changes in their notes and do not edit it.'],
     'queues': [
-        'The converted units that name a queue or thread by literal address (audio_thread, audio_thread_main, audio_init, hw_ai_init, hw_ai_thread, sound_cmd_thread, audio_task_submit, pad_init, dma_thread_main, rumble_thread_main, pak_system_init, frame_submit_and_poll_inputs, playgame_state_change: osCreateMesgQueue / osSendMesg / osRecvMesg / osCreateThread / osStartThread on 0x80xxxxxx) hold typed queue and thread handles of nat_platform.h (names from the kernel lane: create them in one platform init function and pass them by pointer).',
-        'boot_gfx.c (26 addr, 4 dispatch) and boot_online.c (37 addr, 6 dispatch) become native platform and network code; the sound lock queue that boot_gfx creates is the NAT_LOCK_SOUND lock only.'],
+        'The converted units that name a queue or thread by literal address (audio_thread, audio_thread_main, audio_init, hw_ai_init, hw_ai_thread, sound_cmd_thread, audio_task_submit, pad_init, dma_thread_main, rumble_thread_main, pak_system_init, frame_submit_and_poll_inputs, playgame_state_change: osCreateMesgQueue / osSendMesg / osRecvMesg / osCreateThread / osStartThread on 0x80xxxxxx) hold typed queue and thread handles of platform.h (names from the kernel lane: create them in one platform init function and pass them by pointer).',
+        'boot_gfx.c (26 addr, 4 dispatch) and boot_online.c (37 addr, 6 dispatch) become native platform and network code; the sound lock queue that boot_gfx creates is the MUTEX_SOUND lock only.'],
     'pak': [
-        'boot_libultra.c (controller and SI: __osContGetInitData, osContStartReadData, __osPackRequestData, __osSi*, and the timers osSetTimer, __osInsertTimer, __osTimerInterrupt), boot_pfs_rom.c (the PFS routines: __osPfs*, __osCont*Ram*, __osRepairPackId, __osGetId, __osSumcalc), boot_pfs.c / boot_pfs.h and boot_pak.c as native platform code on typed OSPfs / OSPfsState / OSContStatus / OSContPad and the 32 KB pak image of nat_platform.h. SI, PIF and pak access are host calls, not emulated PIF RAM at an address.',
-        'The pak callers (save/pak_*, ghost_*, circuit_*, code_bits_* and the frontend ghost files of this lane) call the typed osPfs* functions of nat_platform.c; the pf_* registry entries are deleted by the integrator after this lane.'],
+        'boot_libultra.c (controller and SI: __osContGetInitData, osContStartReadData, __osPackRequestData, __osSi*, and the timers osSetTimer, __osInsertTimer, __osTimerInterrupt), boot_pfs_rom.c (the PFS routines: __osPfs*, __osCont*Ram*, __osRepairPackId, __osGetId, __osSumcalc), boot_pfs.c / boot_pfs.h and boot_pak.c as native platform code on typed OSPfs / OSPfsState / OSContStatus / OSContPad and the 32 KB pak image of platform.h. SI, PIF and pak access are host calls, not emulated PIF RAM at an address.',
+        'The pak callers (save/pak_*, ghost_*, circuit_*, code_bits_* and the frontend ghost files of this lane) call the typed osPfs* functions of platform.c; the pf_* registry entries are deleted by the integrator after this lane.'],
     'resources': [
-        'race_load.c (setup-done byte 0x80143A10, the ghost header and list tables), boot_res.c (boot_res_load_by_rom, boot_res_pi_read), res_slot_fixup.c and res_chunks_init.c read typed records of game/native/loaders (nl_res.c, nl_objs.c, nl_dl.c ...) and nat_res.h: spec roots and record types in tools/native/heap_types.spec where a loader word has none, native members in the readers; no ROM address and no destination address as an argument (a typed buffer or record).'],
+        'race_load.c (setup-done byte 0x80143A10, the ghost header and list tables), boot_res.c (boot_res_load_by_rom, boot_res_pi_read), res_slot_fixup.c and res_chunks_init.c read typed records of game/native/loaders (nl_res.c, nl_objs.c, nl_dl.c ...) and res.h: spec roots and record types in tools/native/heap_types.spec where a loader word has none, native members in the readers; no ROM address and no destination address as an argument (a typed buffer or record).'],
     'inflate': [
         'boot_inflate.c is the ROM inflate (huft_build, inflate_codes, inflate_dynamic, inflate_fixed, inflate_stored, inflate_block, inflate_loop, inflate_refill, huft_alloc, huft_pool_init) over emulated memory with 172 address uses: replace it by a typed native decoder (byte buffers in and out, the huffman tables as native arrays), identical in output and in the bytes it consumes; the inflate_rom / inflate_ram callers take buffers. The file has 176 audit hits, over the 150 limit, and cannot be split across lanes: it is the only file of this lane.'],
     'hub': [
-        'Hub callee interfaces (the `contracts_owned` rows: heap_free, pp_heap_free_locked, pp_heap_block_size, pp_heap_block_use_count_adjust, heap_alloc_at, heap_block_alloc, heap_free_locked_tail, pp_heap_block_resize, scene_node_create, pp_scene_node_tex_set, scene_node_fields_1a_1c_set, scene_node_create_for_views, pp_sign_extend_call, nat_heap_*): each takes and returns typed pointers (a block or payload pointer, a scene record pointer, a texture pointer) under the same exported name; this lane converts its own callers and every other lane calls the typed function. The old integer entries stay until the integrator step.'],
+        'Hub callee interfaces (the `contracts_owned` rows: heap_free, pp_heap_free_locked, pp_heap_block_size, pp_heap_block_use_count_adjust, heap_alloc_at, heap_block_alloc, heap_free_locked_tail, pp_heap_block_resize, scene_node_create, pp_scene_node_tex_set, scene_node_fields_1a_1c_set, scene_node_create_for_views, pp_sign_extend_call, heap_*): each takes and returns typed pointers (a block or payload pointer, a scene record pointer, a texture pointer) under the same exported name; this lane converts its own callers and every other lane calls the typed function. The old integer entries stay until the integrator step.'],
     'battle': [
         'The battle overlay: bx_mem.h (BU8 ... WF32 over the RDRAM mirror), bx_mem.c, bx_ext.h / bx_ext_pp.c (the call gate into main-image ROM code by address) and battle_adapters.c become typed battle state and direct calls of the main-image functions. The inside-parent functions (b_8038A95C_hud_release, b_8038D200_place_object and the five others in `rom.typed_c_exists_but_nothing_calls_it` with battle names) keep their C as ordinary functions called by their parents.'],
     'noc': [
         'ROM code with no C definition (`rom.no_c_definition`): (1) the wheel special-surface block of entity_update 0x800C6F20..0x800C7018 (the STUB in track_collision.c, surfaces 3, 4 and 7 when out[1] < 0.25): write it in C from the ROM disassembly (tools/dc) with its gates (race slot table 0x80152818 +0x358 / +0x359, car + 0x6C4 == -1, game mode word 0x8014A110) and its calls to car_respawn_start, fe_car_models_reset and snd_play; (2) highscore_entry_anim 0x80104A58 is the tail of highscore_name_entry_draw: its instructions are inside that function in fe10_ptend.c (7 dispatch hits there): give them a typed C home with no registry call; (3) the four compiler-support routines (__floatundisf, __udivdi3, __ashldi3, __muldi3) are C operators: grep that no source of game/ names them as a function and keep the decision rows. The track RDRAM mirror (track_mem.*, track_render.*, track_collision.*) moves onto typed native track records.'],
     'lib': [
-        'The libc, libm, libgu and formatting functions whose only C is runtime/shims (the `glue_functions` rows: sinf, cosf, sqrtf, modf, modff, __isnan, __isinf, vsprintf, __ecvt_internal, __round_helper, memcpy, memset, memchr, strlen, bcopy, bzero_alt, bcmp, guOrtho, guPerspective, guLookAtF, guMtxF2L, guMtxIdentF, guMtxIdent) get typed native definitions bit for bit with the ROM (its sinf, cosf and vsprintf, not the host libm): new files game/native/nat_libm.c, nat_libc.c, nat_gu.c and nat_lib.h, named nat_<ROM name>. The registry macro sites of every other lane call them (the contract is the name with a typed-pointer prototype).'],
+        'The libc, libm, libgu and formatting functions whose only C is runtime/shims (the `glue_functions` rows: sinf, cosf, sqrtf, modf, modff, __isnan, __isinf, vsprintf, __ecvt_internal, __round_helper, memcpy, memset, memchr, strlen, bcopy, bzero_alt, bcmp, guOrtho, guPerspective, guLookAtF, guMtxF2L, guMtxIdentF, guMtxIdent) get typed native definitions bit for bit with the ROM (its sinf, cosf and vsprintf, not the host libm): new files game/native/libm.c, libc.c, gu.c and lib.h, named nat_<ROM name>. The registry macro sites of every other lane call them (the contract is the name with a typed-pointer prototype).'],
     'image': [
-        'Memory-image readers: the display-list reader (rdl_live.c, rdl_interp.c, rdl_tmem.c, rdl_blend.c, rdl_driver.c, rdl*.h, dl_bytes.h) takes a native display-list command array (GBI commands as native structs) instead of an 8 MB RDRAM image and N64 address words; the mixer (mixer.c, audio_out.c) reads the native AudioBlocks that hw_task_submit hands to nat_audio_task_submit; gcb.c of the Mac bridge (gcb_hle_build / gcb_hle_build_ex take the array, not an 8 MB copy; the pad_read stage; nat_audio_set_sink) and the Swift renderer files in `extra_files` follow; GCB_STEP_HANDPHYS and useHandPhysics are removed from the four Swift files.'],
+        'Memory-image readers: the display-list reader (rdl_live.c, rdl_interp.c, rdl_tmem.c, rdl_blend.c, rdl_driver.c, rdl*.h, dl_bytes.h) takes a native display-list command array (GBI commands as native structs) instead of an 8 MB RDRAM image and N64 address words; the mixer (mixer.c, audio_out.c) reads the native AudioBlocks that hw_task_submit hands to audio_task_hand_off; gcb.c of the Mac bridge (gcb_hle_build / gcb_hle_build_ex take the array, not an 8 MB copy; the pad_read stage; audio_set_sink) and the Swift renderer files in `extra_files` follow; GCB_STEP_HANDPHYS and useHandPhysics are removed from the four Swift files.'],
     'crash': [
         'First-race crash: race.txt dies in the first racing frame in scene_mtx_instance (render/scene_mtx_instance.c) with a float-to-integer fault. The matrix of a path-animated level object (scene node 36878, bank 36 record 14, flags 0x20) reads `0.866025 -0 nan -2.8e-45 1 -0 -0.5 -0 0.866025` where `0.866 0 0.5 0 1 0 -0.5 0 0.866` belongs: the diagonal and two cosine terms are right, the rest is a NaN, a denormal and signed zeros. Find the writer of that AnimObj matrix and fix the cause, not the reader. Writers: anim_object_start (camera/), anim_path_reset (objects/), quat_to_mat3 (math/), anim_scene_key, venue_placements_spawn, fe10_attract. The pool bytes are also read through the Target and AnimObj views (tools/native/heap_types.spec: struct AnimObj at line 1965, struct Target at line 1842; the dormant views of rest2 are the first suspect, then the key words). Evidence by code reading: the spec offsets against the ROM disassembly of the writers (tools/dc), then the fix in the spec or the writer. No test run in this phase: the build is the check.'],
 }
@@ -437,7 +437,7 @@ def attach_tasks(out_lanes, by_key, rows, contract, hub_rows, lane_of, glue_only
         l['contracts_owned'] = [x['function'] for x in contracts if x['file'] in mine]
         l['after'] = []
         l['tasks'] = [
-            'Convert every function listed for these files in `hits.by_file` (addr %d, dispatch %d, image %d, cpu %d): native structs, typed pointers, real locals, structured control flow; no pp_ld_ / pp_st_ / pp_p / pp_copy / pp_zero, no nat_mem_*, no NAT_FRAME_ADDR / SLOT / BUF, no read of the residue image.' % (t['addr'], t['dispatch'], t['image'], t['cpu']),
+            'Convert every function listed for these files in `hits.by_file` (addr %d, dispatch %d, image %d, cpu %d): native structs, typed pointers, real locals, structured control flow; no pp_ld_ / pp_st_ / pp_p / pp_copy / pp_zero, no n64_mem_*, no N64_FRAME_ADDR / SLOT / BUF, no read of the residue image.' % (t['addr'], t['dispatch'], t['image'], t['cpu']),
             'Replace the %d registry macro sites (rom_calls.h macros, `hits.macro_sites_by_file`) and every literal or computed pp_call_* / CI / CV / fe_t3_* site in these files by direct calls with typed arguments (`registry.by_callee` gives the direct function and the lane that defines it; a callee whose only definition is registry glue is defined in the lane named in `rom.only_c_in_removed_glue`).' % t['macrocall'],
             'The %d address-interface callees in `iface_callees` get typed interfaces and all their callers in this lane change with them; hub callees follow `iface.contracts` (contracts owned: %d, used: %d).' % (len(l['iface_callees']), len(l['contracts_owned']), len(used)),
         ]
@@ -569,17 +569,17 @@ def main():
         'hits': {'by_file': by_file, 'macro_sites_by_file': macro,
                  'note': 'addr / cpu / dispatch / image per file and function with the audit patterns on raw lines; `code` is the same count with comments and string literals blanked; cpu is 0 outside the test class'},
         'rom': {'served_addresses': len(rom['served']), 'reached_addresses': len(rom['reached']), 'inventory': rom['inventory'], 'dead': rom['dead'], 'live': rom['live'],
-                'no_c_definition': {'count': no_c_total, 'definition': 'a live ROM / overlay function of tools/coverage/data/functions.csv that no PPPortInfo registration serves and that no function named like it (also its pp_ / nat_ form and the alias of a `ROM: 0xADDR name (= alias)` comment) defines anywhere in game/, plus ROM code blocks whose C is a loud stub',
+                'no_c_definition': {'count': no_c_total, 'definition': 'a live ROM / overlay function of tools/coverage/data/functions.csv that no PPPortInfo registration serves and that no function named like it (also its pp_ / lib_ form and the alias of a `ROM: 0xADDR name (= alias)` comment) defines anywhere in game/, plus ROM code blocks whose C is a loud stub',
                                     'functions': noc_rows, 'stub_blocks': [entity_block], 'stub_prints_in_compiled_code': stubs,
                                     'fixes': 'compiler-support routines: the C operator is the native form (decision rows exist, no function); highscore_entry_anim is the tail of 0x80104704 and its instructions are ported inside that function: give it no function; entity_update block: write it in C from the ROM disassembly (tools/dc 0x800C6F20 0x800C7018) in game/track/track_collision.c, calling car_respawn_start, fe_car_models_reset and snd_play directly'},
                 'typed_c_exists_but_nothing_calls_it': {'count': len(typed_unc), 'functions': typed_unc,
-                                                          'note': 'unserved by any registration, C written (game/libultra os_*.c and nat_host.c) on the typed kernel objects; connecting them is the kernel lane'},
+                                                          'note': 'unserved by any registration, C written (game/libultra os_*.c and host.c) on the typed kernel objects; connecting them is the kernel lane'},
                 'only_c_in_removed_glue': {'count': len(glue_only), 'functions': glue_only,
                                            'note': 'served only by game/boot, game/runtime or core/os_shim.c and no surviving function of that name: their end-state definition is written by the lane of the file that holds them (`lane`), the glue is deleted by the integrator'},
                 'reached_not_function_entry': ['0x%08X' % a for a in not_entry],
                 'computed_call_sites': rom['computed_sites'], 'reached_without_any_registration': len(R.unserved_detail(rom, meas, lane_of)),
                 'method': 'reached = rom_calls.h macros used by non-test code + literal addresses of pp_call_* / CI / CV / fe_t3_* + static targets of computed calls (dispatch_targets.tsv, dispatch_sites.tsv) + targets observed in the 22 sessions (callgraph_dynamic.tsv); served = PPPortInfo registrations of non-test code + the shim table'},
-        'iface': {'method': 'integer parameters used as addresses (rest3_plan.iface_section) and integer returns of nat_map_n64 / nat_alias_n64 / nat_obj_n64 / nat_local_addr; callers = direct calls by name + the registry macro / literal call files of the ROM address',
+        'iface': {'method': 'integer parameters used as addresses (rest3_plan.iface_section) and integer returns of n64_map / n64_alias_n64 / n64_obj_n64 / n64_local_addr; callers = direct calls by name + the registry macro / literal call files of the ROM address',
                   'callees': [{k: x[k] for k in ('function', 'file', 'params', 'returns_address', 'ret', 'rom_name', 'rom_address', 'typed_alternative', 'registry_sites')} |
                               {'caller_files': len(x['callers']), 'lane': lane_of.get(x['file']), 'hub': id(x) in hub_ids, 'contract': id(x) in contract_ids}
                               for x in rows if not INTEG.match(x['file'])],
@@ -589,7 +589,7 @@ def main():
                      'callees': len(reg_calls), 'by_callee': reg_calls},
         'lanes': out_lanes,
         'integrator': {'files': integ, 'totals': {k: sum(f[k] for f in integ) for k in HIT_CATS + ('macrocall',)},
-                       'job': 'runs only in the integrator after every lane is merged: delete the address view (core/core.c accessors, runtime/pp_rt.h pp_ld_/pp_st_/pp_p/pp_copy/pp_zero, native/native_ser.c nat_mem_* and the residue image, state.h, records.h, gc_mem_ops), the registry (runtime/rom_calls.h, registry_prod.c, pp_registry.c, hand_adapters.c, hand_discovered.c, pp_fallback_stub.c, shims and shims/gen, the adapter .mk lanes), core/os_shim.c, and link nat_platform.c; then rebuild the oracle registries'},
+                       'job': 'runs only in the integrator after every lane is merged: delete the address view (core/core.c accessors, runtime/pp_rt.h pp_ld_/pp_st_/pp_p/pp_copy/pp_zero, native/n64_ser.c n64_mem_* and the residue image, state.h, records.h, gc_mem_ops), the registry (runtime/rom_calls.h, registry_prod.c, pp_registry.c, hand_adapters.c, hand_discovered.c, pp_fallback_stub.c, shims and shims/gen, the adapter .mk lanes), core/os_shim.c, and link platform.c; then rebuild the oracle registries'},
         'outside_game': R.outside_game(), 'residual_stubs': R.residual_stubs(meas, lane_of),
         'early_test': early,
         'left_items': left_items(exceptions, early, contract_table(contract, lane_of, ids_by_key)),
@@ -649,10 +649,10 @@ def left_items(exceptions, early, contract):
 COMMON_RULES = [
     'Code phase: write all the code first; the only check is that the game library, the native library and the runner link build (-j2, build dir /tmp/<branch>, deleted afterwards) and that files including native/types.h pass -fsyntax-only. No diffcheck, mutation, G-ram, run_all.sh, playthrough or other suites until the Test phase.',
     'The code must be behaviour-identical to the original: it is verified per function at the end.',
-    'End state per function: native structs, typed pointers, real locals, structured control flow; no pp_ld_* / pp_st_* / pp_p / pp_copy / pp_zero, no nat_mem_*, no NAT_FRAME_ADDR / SLOT / BUF, no registry call (pp_call_*, CI/CV, rom_* macros, fe_t3_*), no read of gc_rdram or the residue image, no ROM or N64 address as a function, thread or queue identity.',
+    'End state per function: native structs, typed pointers, real locals, structured control flow; no pp_ld_* / pp_st_* / pp_p / pp_copy / pp_zero, no n64_mem_*, no N64_FRAME_ADDR / SLOT / BUF, no registry call (pp_call_*, CI/CV, rom_* macros, fe_t3_*), no read of gc_rdram or the residue image, no ROM or N64 address as a function, thread or queue identity.',
     'A callee whose interface takes or returns an N64 address gets a typed native interface in the lane that owns it and every caller in that lane changes with it; hub callees follow iface.contracts (the owner lane defines, the other lanes call).',
     'rushtherock is names and facts only; never commit ROM-derived data (symlink gitignored fixtures from /Users/joshuagross/Source/rush-2149-rebuild and remove the links after); no downloads, no push; no sub-agents; commit often; no attribution lines; do not touch main or the main checkout.',
-    'Mixed use of the emulated kernel and the host locks of nat_host.c is the known risk (rest3: bsp_pad_read waited on the emulated queue 0x801497D0 after the lock moved to nat_host.c): any wait on a queue that nat_host.c now owns (font, sound command, heap, input, pak) must use the host lock.',
+    'Mixed use of the emulated kernel and the host locks of host.c is the known risk (rest3: bsp_pad_read waited on the emulated queue 0x801497D0 after the lock moved to host.c): any wait on a queue that host.c now owns (font, sound command, heap, input, pak) must use the host lock.',
 ]
 
 if __name__ == '__main__':

@@ -10,7 +10,7 @@
  * ROM: 0x80017720 (204 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx_native.h"
 #include "musyx.h"
 
@@ -28,10 +28,10 @@ void seq_program_change(SequenceContext *context, u8 program, u8 channel)
     if (channel != 9) {
         program = context->map_a[program];
         if (program != 255)
-            NAT_AT(context->programs, channel) = program_word((const u8 *)context->bank_a, program);
+            ARRAY_AT(context->programs, channel) = program_word((const u8 *)context->bank_a, program);
     } else {
         program = context->map_b[program];
         if (program != 255)
-            NAT_AT(context->programs, channel) = program_word((const u8 *)context->bank_b, program);
+            ARRAY_AT(context->programs, channel) = program_word((const u8 *)context->bank_b, program);
     }
 }

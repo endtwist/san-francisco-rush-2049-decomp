@@ -2,7 +2,7 @@
 """tools/native/model_pointer_check.py -- does every pointer word of the reference image name data that one member of the native model holds?
 
 The native state model (tools/native/native_layout.tsv, native_raw.tsv) cuts RDRAM into roots (globals: a scalar, an array of scalars or an
-array of records) and heap records. A pointer word of the game becomes a native pointer through nat_map_host, which only knows member
+array of records) and heap records. A pointer word of the game becomes a native pointer through n64_map_host, which only knows member
 boundaries: an address inside a member element, or bytes the model holds as host-order words while the code reads them as bytes (a name
 string inside an array of u32 or of 3-byte records) give a token or stale residue, and the lookup through it fails. This tool reads images
 of the reference build (the original port, big-endian RDRAM, one per state change and every 3000 fields of each recorded session: see
@@ -11,7 +11,7 @@ of the reference build (the original port, big-endian RDRAM, one per state chang
   forward  every pointer word of the image: the `ptr` members and roots of the model (globals, the records of record arrays, and the heap
            records typed pointers reach, recursively), and every u32 / s32 word that points at a NUL-terminated name string (also the
            words of the untyped runs, native_raw.tsv, in the last image of each session):
-             mid        the target is no member boundary of the root it falls in (nat_map_host gives no member)
+             mid        the target is no member boundary of the root it falls in (n64_map_host gives no member)
              str_kind   the target is a name string held by a member that is not a byte array (the bytes become host-order words)
              str_span   the string runs past the end of the byte member that holds it
              typed      a typed pointer (target struct T) names a root of another shape that cannot hold a T there
@@ -20,11 +20,11 @@ of the reference build (the original port, big-endian RDRAM, one per state chang
              byte_wide  the target is data the model keeps as bytes (a u8 / s8 root, a byte member, a small untyped run of native_raw.tsv:
                         the data-section loader leaves them big-endian) while the pointer's readers load wider values through it: the
                         pointer is declared `T *` with T a scalar wider than a byte (types.h: debug_spawn_list_addr `const s16 *`), or the
-                        production code casts its value to such a pointer (car_draw_cb `(const u32 *)NAT_AT(venue_ptr_table, ...)`); a
+                        production code casts its value to such a pointer (car_draw_cb `(const u32 *)ARRAY_AT(venue_ptr_table, ...)`); a
                         name string target is read as bytes and does not count. The root needs the readers' element type so the loader
                         decodes it (venue_palettes was u8, debug_spawn_entries u8: their words and halfwords came out byte-swapped)
            and, with no image, the production sources (code_wide_reads over tools/refactor/rtree.prod_files and game/native): a byte root
-           or byte member the code reads wider (a cast to a wider pointer, a big-endian accessor nat_be16 / nl_be32 / be_s16 ..., X[i] << 8 |
+           or byte member the code reads wider (a cast to a wider pointer, a big-endian accessor bytes_be16 / nl_be32 / be_s16 ..., X[i] << 8 |
            X[j], memcpy into a scalar, the whole argument of a parameter `T *` with T wider): byte_wide with source `code FILE:LINE`
   reverse  every root array: the original code's indexed accesses into it (tools/refactor/scan.py over the reference tree) use its stride,
            and no pointer of any image names data inside it that is not one of its elements (the forward findings, per root)
@@ -89,7 +89,7 @@ class Model:
                     for j in range(m['count']):
                         b[m['off'] + j * m['es']] = m
             self.bounds[t] = b
-        self.callbacks = set(int(a, 16) for a in re.findall(r'\{ (0x[0-9A-F]{8})u, \(NatAnyFn\)', open(os.path.join(root, 'game/native/nat_callbacks.c')).read()))
+        self.callbacks = set(int(a, 16) for a in re.findall(r'\{ (0x[0-9A-F]{8})u, \(AnyFn\)', open(os.path.join(root, 'game/native/layout_callbacks.c')).read()))
         # the pointee type of every pointer root and pointer member the native declarations give a scalar pointee (types.h: `const s16 *list[12]`)
         self.pointee = {}
         self.root_type = {r['name']: r['type'] for r in self.roots if r['kind'] == 'struct'}
@@ -114,7 +114,7 @@ class Model:
         self.raw_starts = [a for a, _ in self.raw]
 
     def roots_at(self, p):
-        """the roots whose range holds p, the latest base first (the order nat_map_host tries them in)"""
+        """the roots whose range holds p, the latest base first (the order n64_map_host tries them in)"""
         out = []
         i = bisect.bisect_right(self.starts, p) - 1
         while i >= 0 and self.ends_prefix[i] > p:
@@ -194,7 +194,7 @@ class Model:
 # ---- byte_wide: data the model keeps as bytes (big-endian, as the data section ships them) that the native code reads as wider values ----
 BYTE_KINDS = ('u8', 's8', 'bytes')
 RAW_TABLE_MAX = 0x10000     # an untyped run longer than this is a heap region (the loaded track data: the loaders give the native code its own copy), no static table
-BYTE_TYPES = ('u8', 's8', 'char', 'void', 'uint8_t', 'int8_t', 'unsigned char', 'signed char', 'Gfx', 'NatAnyFn')
+BYTE_TYPES = ('u8', 's8', 'char', 'void', 'uint8_t', 'int8_t', 'unsigned char', 'signed char', 'Gfx', 'AnyFn')
 WIDE_SCALAR = {'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'f32': 4, 'u64': 8, 's64': 8, 'f64': 8, 'uint16_t': 2, 'int16_t': 2, 'uint32_t': 4,
                'int32_t': 4, 'float': 4, 'double': 8, 'int': 4, 'short': 2}
 _WIDE_T = r'(?:u16|s16|u32|s32|f32|u64|s64|f64|uint16_t|int16_t|uint32_t|int32_t|uint64_t|int64_t|float|double|int|short|long|' \
@@ -336,7 +336,7 @@ def _whole_argument(s, cc, st, end2):
 def code_wide_reads(model, root):
     """the static half of byte_wide over the production sources:
          direct  byte name -> [(file:line, how)]: a byte root or a byte member read wider: cast to a pointer of a wider type, a big-endian word
-                 accessor (nat_be16, nl_be32, be_s16, ...), X[i] << 8 | X[j] (a word assembled from its bytes), memcpy into a scalar, or the whole
+                 accessor (bytes_be16, nl_be32, be_s16, ...), X[i] << 8 | X[j] (a word assembled from its bytes), memcpy into a scalar, or the whole
                  argument of a function whose parameter there is a pointer to a wider type
          via     pointer name -> {pointee type: [file:line]}: a pointer root / member whose value the code casts (or initializes a pointer
                  variable of the type) to a pointer to a wider scalar"""
@@ -380,8 +380,8 @@ def code_wide_reads(model, root):
             end = m.end()
             end2 = end + re.match(r'(\s*\[[^\]]*\])*', s[end:]).end()
             if not acc:
-                na = re.search(r'NAT_AT\s*\(\s*$', s[max(0, st - 12):st])
-                if na:      # NAT_AT(root, i): the operand is the macro call
+                na = re.search(r'ARRAY_AT\s*\(\s*$', s[max(0, st - 12):st])
+                if na:      # ARRAY_AT(root, i): the operand is the macro call
                     d, k = 0, end
                     while k < len(s):
                         if s[k] == '(':
@@ -433,10 +433,10 @@ def code_wide_reads(model, root):
 
 # Findings that are the model's design, not defects (checked against the original code and the native code; the reason is printed with them)
 EXPECTED = {
-    ('mid', 'dma_list_done'): 'a message queue: the native queues are platform handles (nat_queues.h NAT_Q_DMA), not model state',
+    ('mid', 'dma_list_done'): 'a message queue: the native queues are platform handles (service_queues.h SERVICE_QUEUE_DMA), not model state',
     ('str_span', 'code_symbols.chars'): 'a 32-character table the code indexes (code_string_encode: chars[acc & 31]), never read as a string',
-    ('typed', 'camera_list_ptrs.camera'): 'a view: the level pool records are LevelObject, Target and AnimObj to different callers (nat_level_obj.h; native_ser.c dormant views)',
-    ('typed', 'level_objects.ctrl'): 'a view: a venue object of the level pool is a Target, whose data word (+0x70, LevelObject.ctrl of the same record) names its category record; category 0 records are venue_static_spin (AngleVec), not an AnimCtl (nat_level_obj.h)',
+    ('typed', 'camera_list_ptrs.camera'): 'a view: the level pool records are LevelObject, Target and AnimObj to different callers (level_obj.h; n64_ser.c dormant views)',
+    ('typed', 'level_objects.ctrl'): 'a view: a venue object of the level pool is a Target, whose data word (+0x70, LevelObject.ctrl of the same record) names its category record; category 0 records are venue_static_spin (AngleVec), not an AnimCtl (level_obj.h)',
 }
 
 
@@ -489,12 +489,12 @@ def check_image(model, img, findings, where, heap_cap=20000, raw_words=False):
         if not (RD <= p < RD + RDRAM) or p == RD:
             continue
         if fn and p in model.callbacks:
-            continue        # the function of a member that is a union with a function pointer (nat_callbacks)
+            continue        # the function of a member that is a union with a function pointer (layout_callbacks)
         sl = cstring(img, p)
         if kind != 'ptr' and not sl:
             continue        # a u32 that is no pointer to a name: a number
         rs = model.roots_at(p)
-        r = next((x for x in rs if model.boundary(x, p)), rs[0] if rs else None)   # nat_map_host: the first root that resolves p
+        r = next((x for x in rs if model.boundary(x, p)), rs[0] if rs else None)   # n64_map_host: the first root that resolves p
         if r is None:
             # short: a typed pointer to record type T names an element place just past the declared end of a root array of T (its stride from the
             # root's base, before the next root): the data continues the array, so the root's count is too small (tex_anim_rows was 60 of 62; tex_anim_init then ran into the next root)

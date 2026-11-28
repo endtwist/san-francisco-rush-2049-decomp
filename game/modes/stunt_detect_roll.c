@@ -5,18 +5,18 @@
  *
  * ROM: 0x800C2944 (668 bytes)  stunt_detect_roll
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
- * Native: the stunt award of the private copy is nat_stunt_award (native/nat_stunt.h, shared by the converted detector files); the word read as
+ * Native: the stunt award of the private copy is stunt_award_apply (native/stunt.h, shared by the converted detector files); the word read as
  * stunt_tricks[6].endo_start is scene_misc_state.z_rate_reversed.
  */
-#include "native/nat_stunt.h"
+#include "native/stunt.h"
 
 void pp_stunt_detect_roll(s32 idx);
 
 /* . `tricks6_endo_start` is the word the original source reads as stunt_tricks[6].endo_start (past the four detector records; the state model holds it as scene_misc_state.z_rate_reversed). */
 void pp_stunt_detect_roll(s32 idx)
 {
-    StuntTrick *p = &NAT_AT(stunt_tricks, idx);
-    CarData *c = &NAT_AT(game_car, idx);
+    StuntTrick *p = &ARRAY_AT(stunt_tricks, idx);
+    CarData *c = &ARRAY_AT(game_car, idx);
     s32 fl = p->flags;
     f32 axis[3];
 
@@ -39,10 +39,10 @@ void pp_stunt_detect_roll(s32 idx)
             || ((scene_misc_state.z_rate_reversed != 0 || g_mode_addr > 0 || (c->flags & 1048576)) && stunt_roll.assist_min < axis[2])) {
             p->flags = p->flags & ~128;
             if (p->roll_acc_z > 0.0f) {
-                nat_stunt_award(idx, 3);
+                stunt_award_apply(idx, 3);
                 p->roll_acc_z = p->roll_acc_z + stunt_roll.turn_adjust_pos;
             } else {
-                nat_stunt_award(idx, 2);
+                stunt_award_apply(idx, 2);
                 p->roll_acc_z = p->roll_acc_z + stunt_roll.turn_adjust_neg;
             }
             p->roll_acc_y = 0.0f;

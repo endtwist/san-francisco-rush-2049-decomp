@@ -8,16 +8,16 @@
  * the player's resource and track_index. The whole call returns early if a player's resource is not loaded.
  *
  * The player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
- * native/nat_profile_blk.h: the block is a big-endian record, read into a StuntStat, updated and written back); the live counters are
+ * native/profile_blk.h: the block is a big-endian record, read into a StuntStat, updated and written back); the live counters are
  * stunt_scores[]. One update routine serves both. A block outside the profile's four, or the session's four, is a fault.
  *
  * ROM: 0x800F4D94 (600 bytes)
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_profile_blk.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/profile_blk.h"
 #include <string.h>
 
 #define STUNT_BLOCKS_OFFSET 1292u   /* the stunt-arena statistics blocks in the profile data */
@@ -81,13 +81,13 @@ void stunt_stats_add(void)
     s32 selector = track_index - 14;
 
     for (player = 0; player < num_humans; player++) {
-        PlayerRec *record = &NAT_AT(players, player);
+        PlayerRec *record = &ARRAY_AT(players, player);
         ProfileSlot *slot;
         StuntStat stats;
         u8 *bytes;
 
         if (record->profile == NULL) {
-            record->profile = &NAT_AT(default_car, record->port);
+            record->profile = &ARRAY_AT(default_car, record->port);
         }
         slot = record->profile->slot;
         if (slot->next == NULL) {
@@ -95,9 +95,9 @@ void stunt_stats_add(void)
         }
         bytes = pb_at(pb_data(slot), STUNT_BLOCKS_OFFSET + (u32)(selector * STUNT_BLOCK_SIZE), STUNT_BLOCK_SIZE);
         stat_load(&stats, bytes);
-        stat_add(&stats, &NAT_AT(stunt_scores, player), record);
+        stat_add(&stats, &ARRAY_AT(stunt_scores, player), record);
         stat_store(&stats, bytes);
-        stat_add(&NAT_AT(stunt_stats, selector), &NAT_AT(stunt_scores, player), record);
+        stat_add(&ARRAY_AT(stunt_stats, selector), &ARRAY_AT(stunt_scores, player), record);
         pp_profile_stats_commit(record->profile, (u8)track_index);   /* the handle is a default_car entry */
     }
 }

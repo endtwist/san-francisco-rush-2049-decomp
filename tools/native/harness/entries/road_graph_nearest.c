@@ -3,10 +3,10 @@
  *
  * The entry the registry thunk was, rebuilt for the harness: the marshalling of the native parameters by hand.
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_track_b6.h"
+#include "native/layout.h"
+#include "native/track_b6.h"
 #include "dc_road.h"
 
 void road_graph_nearest(const RoadView *road, const RoadPoint *route, s32 skip, s32 at_start, s32 *out_node, const RoadPoint *pos, s32 *out_idx);

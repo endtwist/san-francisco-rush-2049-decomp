@@ -15,13 +15,13 @@ REF_OS = ('reference game/core/os_shim.c:21-27 osCreateMesgQueue sets validCount
 
 # queue base -> (name, msgCount, creation in the reference, creation in the native code)
 QUEUES = {
-    0x80142728: ('the sound command lock', 1, 'game/boot/boot_gfx.c:48 rom_osCreateMesgQueue(0x80142728u, 0x80142768u, 1)', 'game/native/nat_host.c:240 / :253 osCreateMesgQueue(&s_snd_lock, s_snd_lock_msg, 1)'),
-    0x801427A8: ('the sound command queue', 128, 'game/audio/sound_cmd_thread.c:54 rom_osCreateMesgQueue(CMDQ, 0x80142B70u, 0x80)', 'game/native/nat_queues.c:49 osCreateMesgQueue of NAT_Q_SND_CMD (count 128)'),
-    0x801497A8: ('the input lock (mutex_queue)', 1, 'game/input/input_init.c:144 osCreateMesgQueue(0x801497A8, 0x80152730, 1)', 'game/native/nat_host.c:267 osCreateMesgQueue(&s_input_lock, s_input_lock_msg, 1)'),
-    0x801497D0: ('the Controller Pak / serial lock (lock_queue)', 1, 'the serial lock of the reference (osCreateMesgQueue with one slot, then one token)', 'game/native/nat_host.c:306 osCreateMesgQueue(&s_si_queue, s_si_queue_msg, 1)'),
-    0x801461D0: ('the text / font lock (gfx_mq)', 1, 'game/boot/game_late_init.c:85 osCreateMesgQueue(0x801461D0, 0x801461FC, 1)', 'game/native/nat_host.c:162 osCreateMesgQueue(&s_text_lock, s_text_lock_msg, 1)'),
-    0x80152770: ('the heap lock', 1, 'the heap lock of the reference (osCreateMesgQueue with one slot)', 'game/native/nat_host.c:148 osCreateMesgQueue(&s_heap_lock, s_heap_lock_msg, 1)'),
-    0x80152750: ('the audio task reply queue (the menu lock of sync_acquire_menu)', 1, 'game/audio/audio_init.c:41 rom_osCreateMesgQueue(0x80152750u, 0x8015276Cu, 1)', 'game/audio/audio_init.c:60 nat_queue_create(NAT_Q_AUDIO_REPLY) (game/native/nat_queues.c:22, count 1)'),
+    0x80142728: ('the sound command lock', 1, 'game/boot/boot_gfx.c:48 rom_osCreateMesgQueue(0x80142728u, 0x80142768u, 1)', 'game/native/host.c:240 / :253 osCreateMesgQueue(&s_snd_lock, s_snd_lock_msg, 1)'),
+    0x801427A8: ('the sound command queue', 128, 'game/audio/sound_cmd_thread.c:54 rom_osCreateMesgQueue(CMDQ, 0x80142B70u, 0x80)', 'game/native/service_queues.c:49 osCreateMesgQueue of SERVICE_QUEUE_SND_CMD (count 128)'),
+    0x801497A8: ('the input lock (mutex_queue)', 1, 'game/input/input_init.c:144 osCreateMesgQueue(0x801497A8, 0x80152730, 1)', 'game/native/host.c:267 osCreateMesgQueue(&s_input_lock, s_input_lock_msg, 1)'),
+    0x801497D0: ('the Controller Pak / serial lock (lock_queue)', 1, 'the serial lock of the reference (osCreateMesgQueue with one slot, then one token)', 'game/native/host.c:306 osCreateMesgQueue(&s_si_queue, s_si_queue_msg, 1)'),
+    0x801461D0: ('the text / font lock (gfx_mq)', 1, 'game/boot/game_late_init.c:85 osCreateMesgQueue(0x801461D0, 0x801461FC, 1)', 'game/native/host.c:162 osCreateMesgQueue(&s_text_lock, s_text_lock_msg, 1)'),
+    0x80152770: ('the heap lock', 1, 'the heap lock of the reference (osCreateMesgQueue with one slot)', 'game/native/host.c:148 osCreateMesgQueue(&s_heap_lock, s_heap_lock_msg, 1)'),
+    0x80152750: ('the audio task reply queue (the menu lock of sync_acquire_menu)', 1, 'game/audio/audio_init.c:41 rom_osCreateMesgQueue(0x80152750u, 0x8015276Cu, 1)', 'game/audio/audio_init.c:60 service_queue_create(SERVICE_QUEUE_AUDIO_REPLY) (game/native/service_queues.c:22, count 1)'),
     0x80038368: ('the MusyX hardware lock', 1, 'game/audio/musyx/hw_lock_init.c:17 rom_osCreateMesgQueue(0x80038368u, 0x80038380u, 1)', 'game/audio/musyx/hw_lock_init.c:18 osCreateMesgQueue(&hw_lock_queue, hw_lock_token, 1)'),
 }
 
@@ -68,19 +68,19 @@ def main():
         if not hit:
             left.append(c); continue
         w, old, new, (q, fld, _, rng) = hit
-        name, cnt, ref_mk, nat_mk = QUEUES[q]
+        name, cnt, ref_mk, n64_mk = QUEUES[q]
         if w in MSGBUF:
             ev = ('variant of %s (%s): word 0x%08X 0x%X -> 0x%X; 0x%08X is msg[0], the one-slot message buffer of %s (OSMesgQueue 0x%08X, created with one slot by %s '
                   'of the reference c6757b7a); only osSendMesg / osJamMesg store into the buffer (%s), and every sender sends message 0: %s; native: %s, '
                   'its senders give NULL. So the word is 0: the case value is outside what any writer stores') % (
-                c['seed'], c['change'], w, old, new, w, name, q, ref_mk, REF_OS, MSGBUF[w][1], nat_mk)
+                c['seed'], c['change'], w, old, new, w, name, q, ref_mk, REF_OS, MSGBUF[w][1], n64_mk)
             rows.append('\t'.join([c['fn'], '0x' + c['addr'], c['hash'], 'perturbed', '%s %s (word 0x%08X)' % (name, fld, w), rng, '0x%X' % new, ev]))
             continue
         ev = ('variant of %s (%s): word 0x%08X 0x%X -> 0x%X; 0x%08X is the %s of %s (OSMesgQueue 0x%08X: validCount +8, first +0xC, msgCount +0x10), created once with '
               '%d slot%s by %s of the reference (c6757b7a) and %s of the native code; its words change only in the OS queue functions (%s; native: the queue '
-              'functions of game/native/nat_platform.c); no code stores into the queue words by address. So msgCount is %d, validCount 0..%d and first 0..%d: '
+              'functions of game/native/platform.c); no code stores into the queue words by address. So msgCount is %d, validCount 0..%d and first 0..%d: '
               'the case value is outside what any writer stores') % (
-            c['seed'], c['change'], w, old, new, w, fld, name, q, cnt, '' if cnt == 1 else 's', ref_mk, nat_mk, REF_OS, cnt, cnt, cnt - 1)
+            c['seed'], c['change'], w, old, new, w, fld, name, q, cnt, '' if cnt == 1 else 's', ref_mk, n64_mk, REF_OS, cnt, cnt, cnt - 1)
         rows.append('\t'.join([c['fn'], '0x' + c['addr'], c['hash'], 'perturbed', '%s %s (word 0x%08X)' % (name, fld, w), rng, '0x%X' % new, ev]))
     out = open(a.out, 'w') if a.out else sys.stdout
     out.write('# tools/native/skips_allowed/%s: perturbed cases (lane native/coverage) that set a word of an OS message queue out of its range '

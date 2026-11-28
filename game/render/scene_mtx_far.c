@@ -26,7 +26,7 @@ void scene_mtx_far(s32 view, const f32 (*obj)[3], u32 *m, f32 scale, s32 absolut
         y = pos[1];
         z = pos[2];
     } else {
-        const View *v = &NAT_AT(views, view);
+        const View *v = &ARRAY_AT(views, view);
 
         x = pos[0] - v->eye[0];
         y = pos[1] - v->eye[1];

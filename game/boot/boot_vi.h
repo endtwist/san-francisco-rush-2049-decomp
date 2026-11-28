@@ -10,7 +10,7 @@ typedef struct ViModeState {
     OSViMode custom[2];     /* the buffers a viewport mode is built in */
     OSViMode foreign;       /* stands for a mode in force that is neither buffer (a loaded state; never built into) */
 } ViModeState;
-extern ViModeState nat_vi;
+extern ViModeState vi_mode_state;
 
 const OSViMode *bv_base_mode(void);   /* the table entry the game picked its mode from (NULL before viewport_setup) */
 void bv_mode_build(void);

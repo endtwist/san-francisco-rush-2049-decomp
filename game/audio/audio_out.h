@@ -3,7 +3,7 @@
  *
  * Producer (game thread): the platform layer calls gc_audio_submit_task() at
  * the point where the game hands a MusyX audio task to the platform layer
- * (nat_audio_task_submit, through the sink gc_audio_attach registers). The task's
+ * (audio_task_hand_off, through the sink gc_audio_attach registers). The task's
  * AudioBlocks are synthesised by the high-level mixer (mixer.h) into a
  * lock-free single-producer / single-consumer ring of float stereo frames.
  *
@@ -31,7 +31,7 @@ void gc_audio_init(double out_rate, int interp);
  * Returns frames queued (frames dropped if the ring is full are not counted). */
 int gc_audio_submit_task(const AudioBlock* blocks, u32 nblocks);
 
-/* Registers the mixer as the sink of nat_audio_task_submit and as the reader of sample bytes (the state's address map). */
+/* Registers the mixer as the sink of audio_task_hand_off and as the reader of sample bytes (the state's address map). */
 void gc_audio_attach(void);
 
 /* Audio thread: copy up to `frames` interleaved float stereo frames into out;

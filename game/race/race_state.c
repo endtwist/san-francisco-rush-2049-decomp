@@ -19,8 +19,8 @@
  * init_state_begin (on the profile chain of the current player).
  *
  */
-#include "native/nat_bounds.h"
-#include "native/nat_ghost.h"
+#include "native/array_bounds.h"
+#include "native/ghost.h"
 #include "native/profile_types.h"
 
 void race_state_update(void);
@@ -78,7 +78,7 @@ static void music_fade(void)     /* the ROM wrapper (s1 1, s2 0, f20 0.0, f22 3.
 /* a replay is playing on the slot: its bind holds a stream record whose mode byte is not negative */
 static int replay_playing(s32 slot)
 {
-    PakEntrySlot *bind = NAT_AT(ghost_binds, slot).slot;
+    PakEntrySlot *bind = ARRAY_AT(ghost_binds, slot).slot;
 
     return bind != NULL && ghost_header(ghost_entry(bind))->loaded >= 0;
 }
@@ -89,7 +89,7 @@ static void pre_go(void)
     camera_race_setup();
     race_frame_players();
     tex_anim_update();
-    pp_race_car_object_hit_test(NAT_AT(cars, 0).slot);
+    pp_race_car_object_hit_test(ARRAY_AT(cars, 0).slot);
     if (first != 0) {
         deadline(3.5f);
         pp_race_clock_preset(pp_f2i_s32(3.5f * ticks_per_sec));
@@ -143,14 +143,14 @@ static void stunt_end(void)
         s32 n = num_humans, lim = stunt_rules.score_limit;
         s32 i;
         for (i = 0; i < n; i++)
-            if (NAT_AT(stunt_scores, i).key >= lim) over();
+            if (ARRAY_AT(stunt_scores, i).key >= lim) over();
         break;
     }
     case 2: {
         s32 n = num_humans, lim = stunt_count_limit, cnt = 0;
         s32 i;
         for (i = 0; i < n; i++) {
-            CarData *rec = &NAT_AT(game_car, i);
+            CarData *rec = &ARRAY_AT(game_car, i);
             /* a record with no player input reads as zero */
             u16 count = rec->pl_input != NULL ? rec->pl_input->count : 0;
             if (count >= lim) { rec->pl_excluded = 1; cnt++; }
@@ -172,13 +172,13 @@ static void battle_end(void)
         }
         return;
     }
-    for (i = 0; i < 4; i++) NAT_AT(team_kills, i).kills = 0;
+    for (i = 0; i < 4; i++) ARRAY_AT(team_kills, i).kills = 0;
     for (i = 0; i < num_humans; i++) {
-        team_kills_t *t = &NAT_AT(team_kills, (s32)NAT_AT(team_table, i));
-        t->kills = (s8)(t->kills + NAT_AT(game_car, i).pl_kills);
+        team_kills_t *t = &ARRAY_AT(team_kills, (s32)ARRAY_AT(team_table, i));
+        t->kills = (s8)(t->kills + ARRAY_AT(game_car, i).pl_kills);
     }
     for (i = 0; i < 4; i++) {
-        team_kills_t *t = &NAT_AT(team_kills, i);
+        team_kills_t *t = &ARRAY_AT(team_kills, i);
         if (battle_state.match_point_sfx_played == 0 && battle_kill_rules.kill_limit == t->kills + 1) {
             battle_state.match_point_sfx_played = 1;
             sfx(2, 2);
@@ -196,11 +196,11 @@ static void lap_end(void)          /* modes 0, 1, 3: the local players' laps */
     s32 i;
     s32 team;
     for (i = 0; i < n; i++)
-        if (NAT_AT(game_car, NAT_AT(players, i).car_slot).place_locked == 0) return;
+        if (ARRAY_AT(game_car, ARRAY_AT(players, i).car_slot).place_locked == 0) return;
     race_state.local_finished_all_laps = 0;
     team = total_laps;
     for (i = 0; i < n; i++)
-        if (team == NAT_AT(cars, i).laps) race_state.local_finished_all_laps = 1;
+        if (team == ARRAY_AT(cars, i).laps) race_state.local_finished_all_laps = 1;
     /* the ROM tests the race_over value it loaded before the mode switch (0 on this path) */
     if (elimination_rule != 0) elimination_timer.elapsed = 0.0f;
     race_over.flag = 1;
@@ -222,9 +222,9 @@ static void other_end(void)        /* any other mode: the deadline ends the race
     n = num_humans;
     team = total_laps;
     for (i = 0; i < n; i++) {
-        u32 slot = NAT_AT(players, i).car_slot;
+        u32 slot = ARRAY_AT(players, i).car_slot;
         int quiet = 0;
-        if (team == NAT_AT(cars, slot).laps) continue;
+        if (team == ARRAY_AT(cars, slot).laps) continue;
         if (game_mode == 2 && replay_playing((s32)slot)) quiet = 1;
         if (!quiet) sfx(0x16, 1);
         over2 = 1;
@@ -259,8 +259,8 @@ static void results_begin(void)
 {
     s32 i;
     for (i = 0; i < num_cars; i++) {
-        CarData *rec = &NAT_AT(game_car, i);
-        car_sound_reset(NAT_AT(cars, i).slot);
+        CarData *rec = &ARRAY_AT(game_car, i);
+        car_sound_reset(ARRAY_AT(cars, i).slot);
         rec->flags = rec->flags & ~8u;
         pp_car_effects_update(rec->pl_car);
     }
@@ -299,6 +299,6 @@ void race_state_update(void)
     if (gstate & 0x600000u) {
         s32 i;
         for (i = 0; i < nplayers; i++)
-            view_fog_update(i, NAT_AT(views, i).eye);
+            view_fog_update(i, ARRAY_AT(views, i).eye);
     }
 }

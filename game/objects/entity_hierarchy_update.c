@@ -11,10 +11,10 @@
  * ROM: 0x80091BA8  snd_handle_lookup
  * ROM: 0x80091B00  snd_cmd_alloc
  */
-#include "native/nat_locks.h"
-#include "native/nat_snd.h"
+#include "native/mutexes.h"
+#include "native/snd.h"
 
-#define NAT_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
+#define HIER_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 
 static void snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 void pp_entity_hierarchy_update(s32 h, f32 value);
@@ -35,7 +35,7 @@ static SndNode *snd_node_find(s32 h)
 static SndCmdSlot *snd_cmd_take(void)
 {
     s32 i;
-    for (i = 0; i < NAT_COUNT(snd_cmd_pool); i++) {
+    for (i = 0; i < HIER_COUNT(snd_cmd_pool); i++) {
         if (snd_cmd_pool[i].used == 0) {
             snd_cmd_pool[i].used = 1;
             snd_cmd_pool[i].id = -1;
@@ -56,19 +56,19 @@ static void snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
             m->kind = 4;
             m->node = node;
             node->msg_count = (u8)(node->msg_count + 1);
-            m->value = nat_f32_bits((x != -2.0f && x != node->pos_x) ? x : -2.0f);
+            m->value = f32_to_bits((x != -2.0f && x != node->pos_x) ? x : -2.0f);
             m->f8 = (y != -2.0f && y != node->pos_y) ? y : -2.0f;
             m->f12 = (z != -2.0f && z != node->pos_z) ? z : -2.0f;
             m->f16 = (w != -2.0f && w != node->pos_w) ? w : -2.0f;
         }
     }
     if (m != NULL)
-        nat_snd_cmd_send(m);
+        snd_cmd_send(m);
 }
 
 void pp_entity_hierarchy_update(s32 h, f32 value)
 {
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     snd_params_set(h, -2.0f, -2.0f, -2.0f, value);
-    nat_lock_give(NAT_LOCK_SOUND);
+    mutex_give(MUTEX_SOUND);
 }

@@ -19,7 +19,7 @@ PREFIX_RX = re.compile(r'^(unk|raw)_|^(arr)_8[0-9A-F]{7}|^(heap)_8[0-9A-F]{7}_|^
 
 def placeholder_class(name, off=None):
     """'' for a real name, else the class of the placeholder (see the module doc). off: the N64 offset of a member."""
-    if name.startswith('NAT_SID_'):
+    if name.startswith('SID_'):
         name = name[8:]
     m = PREFIX_RX.match(name)
     if m:

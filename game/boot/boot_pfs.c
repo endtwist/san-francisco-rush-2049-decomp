@@ -8,7 +8,7 @@
  * (__osPfsRWInode, __osContRamWrite, the two CRCs, osPfsRepairId). The ROM's symbol names
  * are partly wrong for this library, so each function carries its libultra identity.
  *
- * The code works on typed objects: the OSPfs of the game (nat_platform.h), OSPfsState, the
+ * The code works on typed objects: the OSPfs of the game (platform.h), OSPfsState, the
  * directory entry, the inode table of a bank and the pack ID as native structs, 32-byte pak
  * blocks and the game's buffers as byte arrays. Multi-byte values of a pak block are
  * big-endian on the pak; they are converted at the block boundary only (dir_decode /

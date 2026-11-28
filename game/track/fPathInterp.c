@@ -13,7 +13,7 @@
  * ROM: 0x800A61B0  mat3_mul_vec3
  */
 #include "native/types.h"
-#include "native/nat_track_b5.h"
+#include "native/track_b5.h"
 
 
 void trk_lerp3(const f32 a[3], const f32 b[3], f32 t, f32 out[3]);
@@ -49,8 +49,8 @@ void fPathInterp(const RoadSegV *segs, s32 count, s32 flag, u16 idx, const f32 p
 
     (void)flag;
     next = idx + 1 < count ? idx + 1 : 0;
-    r0 = &segs[nat_idx(idx, (u32)count)];
-    r1 = &segs[nat_idx(next, (u32)count)];
+    r0 = &segs[array_idx(idx, (u32)count)];
+    r1 = &segs[array_idx(next, (u32)count)];
     seg_local(r0->pos, r0->uvs, pos, loc);
     len = loc[0] * (r0->skew1 - r0->skew0) + r0->len0;
     u = (loc[2] - loc[0] * r0->skew0) / len;

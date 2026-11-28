@@ -14,7 +14,7 @@
  *
  * ROM: 0x800E4B58
  */
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "ai/ai_route.h"
 f32 pp_atan2f(f32 y, f32 x);
 
@@ -36,7 +36,7 @@ void ai_drive(Car *car);
 void ai_drive(Car *car)
 {
     s32 slot = car->slot;
-    CarData *nav = &NAT_AT(game_car, slot);
+    CarData *nav = &ARRAY_AT(game_car, slot);
     s16 ni;
     f32 t;
     f32 k;
@@ -136,9 +136,9 @@ void ai_drive(Car *car)
     s = nav->nav_target_speed;
     dif = ai_settings.difficulty;
     if (vy < 0.0f) {
-        s = s * NAT_AT(spd_mul, dif);
+        s = s * ARRAY_AT(spd_mul, dif);
     } else {
-        f32 fl = NAT_AT(spd_floor, dif);
+        f32 fl = ARRAY_AT(spd_floor, dif);
 
         if (s < fl)
             s = fl;
@@ -146,9 +146,9 @@ void ai_drive(Car *car)
     s = s * car->drone_scale;
     slot = car->slot;
     if (dif < 2 && (car->tire0_slipflag == 40 || car->tire1_slipflag == 40)) {
-        NAT_AT(ai_gas, slot) = 0.0f;
-        G = NAT_AT(ai_gas, slot);
-        NAT_AT(ai_brake, slot) = 0.0f;
+        ARRAY_AT(ai_gas, slot) = 0.0f;
+        G = ARRAY_AT(ai_gas, slot);
+        ARRAY_AT(ai_brake, slot) = 0.0f;
     } else {
         f32 vx = car->RWV_x;
         f32 vz = car->RWV_z;
@@ -158,27 +158,27 @@ void ai_drive(Car *car)
 
         if (want < have)
             e = e * 0.5f;
-        NAT_AT(ai_gas, slot) = NAT_AT(ai_gas, slot) + e * ai_throttle_int_gain;
-        G = NAT_AT(ai_gas, slot);
+        ARRAY_AT(ai_gas, slot) = ARRAY_AT(ai_gas, slot) + e * ai_throttle_int_gain;
+        G = ARRAY_AT(ai_gas, slot);
         if (G < -0.75f)
-            NAT_AT(ai_brake, slot) = NAT_AT(ai_brake, slot) - (G + 0.75f) / 4.0f;
+            ARRAY_AT(ai_brake, slot) = ARRAY_AT(ai_brake, slot) - (G + 0.75f) / 4.0f;
         else
-            NAT_AT(ai_brake, slot) = 0.0f;
+            ARRAY_AT(ai_brake, slot) = 0.0f;
     }
     if (G < 0.0f) {
-        NAT_AT(ai_gas, slot) = 0.0f;
-        G = NAT_AT(ai_gas, slot);
+        ARRAY_AT(ai_gas, slot) = 0.0f;
+        G = ARRAY_AT(ai_gas, slot);
     } else if (1.0f < G) {
-        NAT_AT(ai_gas, slot) = 1.0f;
-        G = NAT_AT(ai_gas, slot);
+        ARRAY_AT(ai_gas, slot) = 1.0f;
+        G = ARRAY_AT(ai_gas, slot);
     }
-    B = NAT_AT(ai_brake, slot);
+    B = ARRAY_AT(ai_brake, slot);
     if (B < 0.0f)
-        NAT_AT(ai_brake, slot) = 0.0f;
+        ARRAY_AT(ai_brake, slot) = 0.0f;
     else if (1.0f < B)
-        NAT_AT(ai_brake, slot) = 1.0f;
+        ARRAY_AT(ai_brake, slot) = 1.0f;
     car->gas = G;
-    car->mainin_brake = NAT_AT(ai_brake, slot);
+    car->mainin_brake = ARRAY_AT(ai_brake, slot);
 
     /* steering */
     slot = car->slot;
@@ -192,7 +192,7 @@ void ai_drive(Car *car)
         cl = pi < ang ? pi : ang;
     }
     st = 1.0f - cl * ai_steer_angle_gain;
-    NAT_AT(ai_steer, slot) = st;
+    ARRAY_AT(ai_steer, slot) = st;
     car->steer = st;
     far = 0;
     if (1.0f < race_clock - nav->nav_switch_time)

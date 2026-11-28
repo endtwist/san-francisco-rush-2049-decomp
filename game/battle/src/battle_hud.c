@@ -16,7 +16,7 @@
  */
 #include "battle.h"
 
-#define NAT_BUF_SIZE 32
+#define HUD_TEXT_BUF_SIZE 32
 
 /* a number formatted with a "%d" into buf */
 static void format_number(u8 *buf, s32 value)
@@ -32,7 +32,7 @@ s32 battle_ammo_hud(void)
 {
     s32 n;
     s32 i;
-    u8 buf[NAT_BUF_SIZE];
+    u8 buf[HUD_TEXT_BUF_SIZE];
 
     pp_text_depth_set(0.0f);
     pp_font_size_set(10);
@@ -47,8 +47,8 @@ s32 battle_ammo_hud(void)
         if (pl->pl_weapon == WEAPON_NONE)
             continue;
         ammo = pl->pl_ammo;
-        x = NAT_AT(NAT_AT(ammo_pos, n - 1).x, i);
-        y = NAT_AT(NAT_AT(ammo_pos, n - 1).y, i);
+        x = ARRAY_AT(ARRAY_AT(ammo_pos, n - 1).x, i);
+        y = ARRAY_AT(ARRAY_AT(ammo_pos, n - 1).y, i);
         if (ammo < 0)
             continue;
         format_number(buf, ammo);
@@ -95,11 +95,11 @@ void battle_hud_setup(void)
         half_w = w / 2;
         half_h = h / 2;
         for (i = 0; i < num_humans; i++) {
-            s32 x = NAT_AT(NAT_AT(stunt_box_pos, nplayers - 1).x, i);
-            s32 y = NAT_AT(NAT_AT(stunt_box_pos, nplayers - 1).y, i);
+            s32 x = ARRAY_AT(ARRAY_AT(stunt_box_pos, nplayers - 1).x, i);
+            s32 y = ARRAY_AT(ARRAY_AT(stunt_box_pos, nplayers - 1).y, i);
             UiBox *box = pp_ui_box_create(x - half_w, y - half_h, x + half_w, y + half_h, 0x80, 0, i * 16, 1);
 
-            pp_ui_box_text_pair_set(box, NAT_AT(stunt_box_words, i).first, NAT_AT(stunt_box_words, i).second);
+            pp_ui_box_text_pair_set(box, ARRAY_AT(stunt_box_words, i).first, ARRAY_AT(stunt_box_words, i).second);
         }
         hud_loop_sound = pp_NewMultiBlit(0, 0, stunt_hud_blits, 0x11);
     }
@@ -135,7 +135,7 @@ static void draw_shadowed(s32 x, s32 y, const u8 *str)
  * retires, adding its value to the score matrix and the player's score. Frames only advance while not paused. Returns 1. */
 s32 battle_scoreboard_hud(void)
 {
-    u8 buf[NAT_BUF_SIZE];
+    u8 buf[HUD_TEXT_BUF_SIZE];
     s32 i;
     s32 e;
 
@@ -143,8 +143,8 @@ s32 battle_scoreboard_hud(void)
     pp_font_size_set(10);
     pp_text_mode_set(1, 1);
     for (i = 0; i < num_humans; i++) {
-        s32 x = NAT_AT(NAT_AT(battle_score_pos, nplayers - 1).x, i);
-        s32 y = NAT_AT(NAT_AT(battle_score_pos, nplayers - 1).y, i);
+        s32 x = ARRAY_AT(ARRAY_AT(battle_score_pos, nplayers - 1).x, i);
+        s32 y = ARRAY_AT(ARRAY_AT(battle_score_pos, nplayers - 1).y, i);
 
         format_number(buf, BATTLE_PLAYER(i)->pl_kills);
         draw_shadowed(x, y, buf);
@@ -179,8 +179,8 @@ s32 battle_scoreboard_hud(void)
             if (ev->score_player == ev->source_player) {
                 pp_text_color_set(1);
                 pp_text_draw((s16)x, (s16)y, (const u8 *)"-1");
-                x = NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).x, ev->source_player);
-                y = NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).y, ev->source_player);
+                x = ARRAY_AT(ARRAY_AT(wrong_way_anchor, nplayers - 1).x, ev->source_player);
+                y = ARRAY_AT(ARRAY_AT(wrong_way_anchor, nplayers - 1).y, ev->source_player);
                 if (!(num_humans < 3)) {
                     pp_font_size_set(11);
                     pp_text_color_set(0);
@@ -193,14 +193,14 @@ s32 battle_scoreboard_hud(void)
 
                 pp_text_color_set(1);
                 pp_text_draw((s16)x, (s16)y, (const u8 *)"+1");
-                x = NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).x, ev->source_player);
-                y = NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).y, ev->source_player);
+                x = ARRAY_AT(ARRAY_AT(wrong_way_anchor, nplayers - 1).x, ev->source_player);
+                y = ARRAY_AT(ARRAY_AT(wrong_way_anchor, nplayers - 1).y, ev->source_player);
                 pp_text_sprintf(buf, lang_table_string(lang_text.strs, 0x70), args);
                 if (!(num_humans < 3)) {
                     pp_font_size_set(11);
                     pp_text_color_set(0);
                     pp_text_draw_wrapped((s16)(x + 1), (s16)(y + 1), 0x90, 0x6E, -1, 0, buf);
-                    pp_text_color_set((s32)NAT_AT(player_text_colors, NAT_AT(team_table, ev->score_player)));
+                    pp_text_color_set((s32)ARRAY_AT(player_text_colors, ARRAY_AT(team_table, ev->score_player)));
                     pp_text_draw_wrapped((s16)x, (s16)y, 0x90, 0x6E, -1, 0, buf);
                 }
             }

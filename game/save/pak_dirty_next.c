@@ -10,7 +10,7 @@
  * ROM: 0x800A1C6C (360 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "save/pak_note_image.h"
 
 s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off)
@@ -25,7 +25,7 @@ s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off)
     }
     *len = 0;
     bitmap = pak_note_dirty_bitmap(n);
-    count = NAT_AT(NAT_AT(paks, n->port).file_bitmap, n->file);
+    count = ARRAY_AT(ARRAY_AT(paks, n->port).file_bitmap, n->file);
     for (byte = 0; byte < count; byte++) {
         u8 bits = bitmap[byte];
         u32 bit;

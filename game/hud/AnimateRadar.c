@@ -9,7 +9,7 @@
  * ROM: 0x80108DA8 (408 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "hud/blit_native.h"
 void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);
 
@@ -32,15 +32,15 @@ s32 pp_AnimateRadar(Blit *node)
     }
     hidden = scene_misc_state.radar_on == 0;
     if (hidden == 0)
-        hidden = NAT_AT(game_car, index).place_locked == 1;
+        hidden = ARRAY_AT(game_car, index).place_locked == 1;
     if (hidden != node->hide) {
         node->hide = (s8)hidden;
         pp_UpdateBlit(node);
     }
     if (node->hide != 0)
         return 1;
-    anchor = &NAT_AT(radar_anchor, nplayers - 1);
-    node->x = (s16)NAT_AT(anchor->x, index);
+    anchor = &ARRAY_AT(radar_anchor, nplayers - 1);
+    node->x = (s16)ARRAY_AT(anchor->x, index);
     node->y = (s16)anchor->y[index];
     if (nplayers >= 2) {
         pp_RenameBlit(node, &hud_text[TEXT_RADAR_TEXTURE], 0);

@@ -6,17 +6,17 @@
  *
  * ROM: 0x800A2D0C (56 bytes)
  */
-#include "native/nat_bounds.h"
-#include "native/nat_list.h"
+#include "native/array_bounds.h"
+#include "native/list.h"
 
 void pp_pak_note_link(s32 arg0, PakNoteHandle *arg1);
 
-NAT_LIST_CHECK(pak_note_lists_t, head, tail);
+HOST_LIST_CHECK(pak_note_lists_t, head, tail);
 
 void pp_pak_note_link(s32 arg0, PakNoteHandle *arg1)
 {
-    pak_note_lists_t *list = &NAT_AT(pak_note_lists, arg1->note->port);
+    pak_note_lists_t *list = &ARRAY_AT(pak_note_lists, arg1->note->port);
 
     (void)arg0;
-    pp_list_insert_before((NatList *)list, arg1, list->head);
+    pp_list_insert_before((HostList *)list, arg1, list->head);
 }

@@ -9,13 +9,13 @@
  * ROM: 0x800A4CB8 (408 bytes)
  */
 #include "native/types.h"
-#include "native/nat_voice.h"
-#include "native/nat_heap_alloc.h"
+#include "native/voice.h"
+#include "native/heap_alloc.h"
 void heap_block_use_count_adjust(void *payload, s32 decrement);
 
 /* The voice table and the request pool are heap blocks the game heap hands out (heap_alloc returns the payload address); the table's
  * pointer is snd_voices.table, the pool's is voice_req.pool. Both blocks are cleared byte for byte, as the original's bzero of count * 24 and 3 * count * 32 bytes
- * clears the bytes no record member holds as well (nat_voice.h). */
+ * clears the bytes no record member holds as well (voice.h). */
 /* the original's bzero of a block's first `bytes` bytes (0x80002790): every byte, the ones no member of the records holds among them */
 static void payload_clear(void *payload, u32 bytes)
 {
@@ -24,7 +24,7 @@ static void payload_clear(void *payload, u32 bytes)
 
     for (done = 0; done < bytes; done += sizeof zero) {
         u32 n = bytes - done < sizeof zero ? bytes - done : (u32)sizeof zero;
-        nat_heap_write(nat_heap_place_at(payload, (s32)done), zero, n);
+        heap_write(heap_place_at(payload, (s32)done), zero, n);
     }
 }
 
@@ -45,13 +45,13 @@ void voices_init(s32 count)
     voice_req_free_list.head = NULL;
     voice_req_free_list.tail = NULL;
     voice_req_free_list.count = 0;
-    snd_voices.table = nat_heap_alloc_records(NULL, NAT_SID_VoiceSlot, (u32)snd_voice_slot_count.count, VOICE_SLOT_N64_SIZE);
+    snd_voices.table = heap_alloc_records(NULL, SID_VoiceSlot, (u32)snd_voice_slot_count.count, VOICE_SLOT_N64_SIZE);
     heap_block_use_count_adjust(snd_voices.table, 0);
     if (count > 256)
         pp_fault("voices_init: more voices than a handle's index byte names", (u32)count);
     payload_clear(snd_voices.table, (u32)count * VOICE_SLOT_N64_SIZE);
     n = count * 3;
-    voice_req.pool = (VoiceReq *)nat_heap_alloc_records(NULL, NAT_SID_VoiceReq, (u32)n, VOICE_REQ_N64_SIZE);   /* n records (the struct size is the whole block) */
+    voice_req.pool = (VoiceReq *)heap_alloc_records(NULL, SID_VoiceReq, (u32)n, VOICE_REQ_N64_SIZE);   /* n records (the struct size is the whole block) */
     heap_block_use_count_adjust(voice_req.pool, 0);
     payload_clear(voice_req.pool, (u32)n * VOICE_REQ_N64_SIZE);
     for (i = 0; i < n; i++)

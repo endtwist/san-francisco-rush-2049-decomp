@@ -11,7 +11,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 u32 world_raycast_at(const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32 snap, s32 skipType);   /* track/world_raycast.c */
 
@@ -42,18 +42,18 @@ void race_frame_human_visibility(void)
     memset(scratch, 0, sizeof scratch);
     i = 0;
     do {
-        eye_a[0] = NAT_AT(game_car, i).pos[0];
-        eye_a[1] = NAT_AT(game_car, i).pos[1] + 5.0f;
-        eye_a[2] = NAT_AT(game_car, i).pos[2];
+        eye_a[0] = ARRAY_AT(game_car, i).pos[0];
+        eye_a[1] = ARRAY_AT(game_car, i).pos[1] + 5.0f;
+        eye_a[2] = ARRAY_AT(game_car, i).pos[2];
         if (n >= 2) {
             j = 1;
             do {
-                eye_b[0] = NAT_AT(game_car, j).pos[0];
-                eye_b[1] = NAT_AT(game_car, j).pos[1] + 5.0f;
-                eye_b[2] = NAT_AT(game_car, j).pos[2];
+                eye_b[0] = ARRAY_AT(game_car, j).pos[0];
+                eye_b[1] = ARRAY_AT(game_car, j).pos[1] + 5.0f;
+                eye_b[2] = ARRAY_AT(game_car, j).pos[2];
                 if (world_raycast_at(eye_a, eye_b, scratch, 0.5f, 0, 0xFFFF) != 0) {
-                    NAT_AT(los, LOS_SIDE * i + j) = 1;
-                    NAT_AT(los, LOS_SIDE * j + i) = 1;
+                    ARRAY_AT(los, LOS_SIDE * i + j) = 1;
+                    ARRAY_AT(los, LOS_SIDE * j + i) = 1;
                 }
                 n = num_humans;
                 j++;

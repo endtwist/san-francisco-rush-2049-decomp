@@ -10,7 +10,7 @@
  * ROM: 0x80022CD4 (592 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "musyx.h"
 
 
@@ -38,12 +38,12 @@ u8 synth_mcmd_set_pitch(VoiceState *state, MacroCommand *command)
         }
         f = pp_div_u32(f, (u32)(1 << (no & 31)));
         for (i = 11; ; i--) {
-            if (f > synth_pitch_ratio[NAT_IDX(i, 13)])
+            if (f > synth_pitch_ratio[ARRAY_IDX(i, 13)])
                 break;
         }
         {
-            u32 low = synth_pitch_ratio[NAT_IDX(i, 13)];
-            u32 step = pp_div_u32((f - low) * 100, (u32)(synth_pitch_ratio[NAT_IDX(i + 1, 13)] - low));
+            u32 low = synth_pitch_ratio[ARRAY_IDX(i, 13)];
+            u32 step = pp_div_u32((f - low) * 100, (u32)(synth_pitch_ratio[ARRAY_IDX(i + 1, 13)] - low));
             if (up) {
                 state->key = (u16)((u8)(state->sample_pitch >> 24) + no * 12 + i);
                 state->cents = (s8)step;

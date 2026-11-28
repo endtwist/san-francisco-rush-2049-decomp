@@ -10,7 +10,7 @@
  * ROM: 0x800A1244 (136 bytes)
  */
 #include "native/types.h"
-#include "native/nat_heap.h"
+#include "native/heap.h"
 
 #define OVERLAY_REGION_BYTES 0x30F80u   /* the overlay region's length: both images load into it */
 

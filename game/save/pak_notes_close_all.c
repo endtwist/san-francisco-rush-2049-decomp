@@ -7,19 +7,19 @@
  *
  * ROM: 0x800A3640 (204 bytes)
  */
-#include "native/nat_list.h"
-#include "native/nat_bounds.h"
+#include "native/list.h"
+#include "native/array_bounds.h"
 void pak_note_image_drop(PakNote *note);   /* save/pak_note_image_free.c */
 
 
 void pp_pak_notes_close_all(s32 index);
 
-NAT_LIST_CHECK(pak_note_lists_t, head, tail);
-NAT_LIST_CHECK(pak_note_free_list_t, head, tail);
+HOST_LIST_CHECK(pak_note_lists_t, head, tail);
+HOST_LIST_CHECK(pak_note_free_list_t, head, tail);
 
 void pp_pak_notes_close_all(s32 index)
 {
-    PakNoteHandle *handle = NAT_AT(pak_note_lists, index).head;
+    PakNoteHandle *handle = ARRAY_AT(pak_note_lists, index).head;
 
     while (handle != NULL) {
         PakNote *object = handle->note;
@@ -29,8 +29,8 @@ void pp_pak_notes_close_all(s32 index)
             object->func(handle);
         }
         pak_note_image_drop(object);
-        pp_list_remove((NatList *)&NAT_AT(pak_note_lists, handle->note->port), handle);
-        pp_list_insert_before((NatList *)&pak_note_free_list, handle, pak_note_free_list.head);
+        pp_list_remove((HostList *)&ARRAY_AT(pak_note_lists, handle->note->port), handle);
+        pp_list_insert_before((HostList *)&pak_note_free_list, handle, pak_note_free_list.head);
         handle = next;
     }
 }

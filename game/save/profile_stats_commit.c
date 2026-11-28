@@ -10,7 +10,7 @@
  * ROM: 0x800CD8EC (372 bytes)
  */
 
-#include "native/nat_profile_blk.h"
+#include "native/profile_blk.h"
 #include "save/pak_note_image.h"
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);

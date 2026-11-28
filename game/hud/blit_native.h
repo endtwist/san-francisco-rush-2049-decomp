@@ -8,7 +8,7 @@
 #define BLIT_NATIVE_H
 #include "native/types.h"
 
-Blit *pp_NewBlit(const u8 *name, s32 x, s32 y);                                     /* hud/NewBlit.c: `name` is the texture name (NULL: an empty blit, NAT_PTR_NONE: a blit that draws itself) */
+Blit *pp_NewBlit(const u8 *name, s32 x, s32 y);                                     /* hud/NewBlit.c: `name` is the texture name (NULL: an empty blit, PTR_NONE: a blit that draws itself) */
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
 void pp_UpdateBlit(Blit *spr);                                                      /* hud/UpdateBlit.c */
 void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);                        /* hud/RenameBlit.c: `name` is the texture name */

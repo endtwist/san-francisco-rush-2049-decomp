@@ -9,7 +9,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
@@ -18,17 +18,17 @@ void LookInDir(const f32 *dir, f32 (*m)[3]);
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res)
 {
     s32 slot = object->view_slot;
-    View *view = &NAT_AT(views, slot);
-    f32 *lag = &NAT_AT(view_follow_lag, slot);
+    View *view = &ARRAY_AT(views, slot);
+    f32 *lag = &ARRAY_AT(view_follow_lag, slot);
     f32 dir[3];
     s32 i;
 
     if (matrix != NULL)
         car_matrix_frame_scale(object, carpos, matrix);
-    if (NAT_AT(cars, object->pl_car).respawn >= 0) {
+    if (ARRAY_AT(cars, object->pl_car).respawn >= 0) {
         *lag = 0.0f;
     } else {
-        *lag = NAT_AT(rear_view_blend, slot).blend * 0.6f;
+        *lag = ARRAY_AT(rear_view_blend, slot).blend * 0.6f;
         if (frame_ticks == 3)
             *lag = *lag * 0.75f;
         else if (frame_ticks == 4)

@@ -12,16 +12,16 @@
  * The camera is the view_projections record of the view, the eye a View record, the display list is written through the cursor gfxp into the frame
  * block (gfx_frame.block is its head: the viewport, vertex, projection, look-at and identity matrices of the view), the poly records are
  * poly_records / poly_vertices_k (poly_native.h), the vertices of the poly list go into the vertex buffer vtx_buffer through vtx_cursor, and a
- * command's address word is the N64 address of the object it names (gfx_emit_ptr, nat_gbi.h). A poly record's texture is a record of the texture table of its
+ * command's address word is the N64 address of the object it names (gfx_emit_ptr, gbi.h). A poly record's texture is a record of the texture table of its
  * list.
  *
  * ROM: 0x8009F058 (5228 bytes)
  *
  */
 #include "native/types.h"
-#include "native/nat_lib.h"
-#include "native/nat_gbi.h"
-#include "native/nat_gfx3d.h"
+#include "native/lib.h"
+#include "native/gbi.h"
+#include "native/gfx3d.h"
 #include "native/loaders/nl_objs.h"
 #include "poly_native.h"
 
@@ -236,10 +236,10 @@ static void poly_list_draw(const View *camera, s32 view, s32 *depth)
             gfx_emit(&gfxp, G_SETPRIMCOLOR << 24, poly_vertex(i, 0)->color);
         if (poly->flags & POLY_TEXTURED) {
             s32 list = poly->parameter >> 10;
-            NlTexture *tex = &NAT_AT(texture_tabs, list).first[poly->parameter & 1023];
+            NlTexture *tex = &ARRAY_AT(texture_tabs, list).first[poly->parameter & 1023];
 
             if (tex != gfx_state.last_texture) {
-                render_display_list(&gfxp, tex, NULL, NULL, NAT_AT(palette_tabs, list).pal);
+                render_display_list(&gfxp, tex, NULL, NULL, ARRAY_AT(palette_tabs, list).pal);
                 gfx_state.last_texture = tex;
             }
             if (poly->flags & POLY_TEX_MODE2) {
@@ -274,15 +274,15 @@ static void extra_root_draw(s32 root, s32 view, s16 *filter_a, s16 *filter_b, s3
 {
     *filter_a = (s16)a;
     *filter_b = (s16)b;
-    scene_walk(&gfxp, NULL, &NAT_AT(models, root), view, 0, 1, 0, NULL);
+    scene_walk(&gfxp, NULL, &ARRAY_AT(models, root), view, 0, 1, 0, NULL);
     scene_ortho_state = -1;
     gfx_state.last_texture = 0;
 }
 
 void render_view(s32 view, const View *eye)
 {
-    ViewDesc *cam = &NAT_AT(view_projections, view);
-    View *camera = &NAT_AT(views, view);
+    ViewDesc *cam = &ARRAY_AT(view_projections, view);
+    View *camera = &ARRAY_AT(views, view);
     FrameHead *head = (FrameHead *)gfx_frame.block;
     f32 m3[3][3];
     u16 persp_norm;
@@ -306,9 +306,9 @@ void render_view(s32 view, const View *eye)
         scene_ortho_state = 1;
     }
     if (cam->ortho) {
-        nat_guOrtho((GuMtx *)head->proj[view].w, -cam->w * 0.5f, cam->w * 0.5f, -cam->h * 0.5f, cam->h * 0.5f, cam->near * 16.0f, cam->fog * 16.0f, 1.0f);
+        lib_guOrtho((GuMtx *)head->proj[view].w, -cam->w * 0.5f, cam->w * 0.5f, -cam->h * 0.5f, cam->h * 0.5f, cam->near * 16.0f, cam->fog * 16.0f, 1.0f);
     } else {
-        nat_guPerspective((GuMtx *)head->proj[view].w, &persp_norm, cam->fovy * 57.295776f, cam->aspect, cam->near * 16.0f, cam->fog * 16.0f, 1.0f);
+        lib_guPerspective((GuMtx *)head->proj[view].w, &persp_norm, cam->fovy * 57.295776f, cam->aspect, cam->near * 16.0f, cam->fog * 16.0f, 1.0f);
         gfx_emit(&gfxp, G_MOVEWORD << 24 | 14u << 16, persp_norm);
     }
     gfx_emit_ptr(&gfxp, G_MTX << 24 | (u32)((64u - 1) / 8) << 19 | (u32)((4 | 2 | 0) ^ 1), &head->proj[view]);
@@ -319,13 +319,13 @@ void render_view(s32 view, const View *eye)
             m3[2][0] = m3[2][0] * -1.0f;
             m3[1][0] = m3[1][0] * -1.0f;
         }
-        nat_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, -m3[2][0], m3[2][1], m3[2][2], -m3[1][0], m3[1][1], m3[1][2]);
+        lib_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, -m3[2][0], m3[2][1], m3[2][2], -m3[1][0], m3[1][1], m3[1][2]);
     } else if (mirror_b.mirrored) {
-        nat_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, camera->orientation[6], camera->orientation[7], camera->orientation[8], camera->orientation[3], camera->orientation[4], camera->orientation[5]);
+        lib_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, camera->orientation[6], camera->orientation[7], camera->orientation[8], camera->orientation[3], camera->orientation[4], camera->orientation[5]);
     } else {
-        nat_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, -camera->orientation[6], camera->orientation[7], camera->orientation[8], -camera->orientation[3], camera->orientation[4], camera->orientation[5]);
+        lib_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, -camera->orientation[6], camera->orientation[7], camera->orientation[8], -camera->orientation[3], camera->orientation[4], camera->orientation[5]);
     }
-    nat_guLookAtF((f32 (*)[4])view_mtx.f, camera->orientation[6], camera->orientation[7], camera->orientation[8], 0.0f, 0.0f, 0.0f, camera->orientation[3], camera->orientation[4], camera->orientation[5]);
+    lib_guLookAtF((f32 (*)[4])view_mtx.f, camera->orientation[6], camera->orientation[7], camera->orientation[8], 0.0f, 0.0f, 0.0f, camera->orientation[3], camera->orientation[4], camera->orientation[5]);
     if (scene_scale.view_scale != 1.0f) {
         s32 j;
 
@@ -345,7 +345,7 @@ void render_view(s32 view, const View *eye)
     }
     mtx_rot_to_fixed(look_mtx.f, head->look[view].w);
     gfx_emit_ptr(&gfxp, G_MTX << 24 | (u32)((64u - 1) / 8) << 19 | (u32)((4 | 0 | 0) ^ 1), &head->look[view]);
-    nat_guMtxIdent((GuMtx *)head->ident.w);
+    lib_guMtxIdent((GuMtx *)head->ident.w);
     if (!mirror_b.mirrored)
         head->ident.w[0] = (u32)4294901760u;
     gfx_emit_ptr(&gfxp, G_MTX << 24 | (u32)((64u - 1) / 8) << 19 | (u32)((0 | 2 | 0) ^ 1), &head->ident);
@@ -355,7 +355,7 @@ void render_view(s32 view, const View *eye)
     scene_extra.root_b_filter = 0;
     scene_extra.root_b = -1;
     if (scene.root >= 0) {
-        scene_walk(&gfxp, NULL, &NAT_AT(models, scene.root), view, 0, 1, 0, NULL);
+        scene_walk(&gfxp, NULL, &ARRAY_AT(models, scene.root), view, 0, 1, 0, NULL);
         scene_ortho_state = -1;
         gfx_state.last_texture = 0;
     }

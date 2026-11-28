@@ -12,7 +12,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 
 /* Returns the voice to the pool: off its priority list, no macro, and (unless already free) appended to the free list. */
@@ -22,7 +22,7 @@ void voiceFree(VoiceState *state)
     ChannelLink *link;
     voiceRemovePriority(state);
     index = state->identifier & 0xFF;
-    link = &NAT_AT(voice_free_links, index);   /* an identifier past the links names what follows them, as in the original */
+    link = &ARRAY_AT(voice_free_links, index);   /* an identifier past the links names what follows them, as in the original */
     state->macro_start = NULL;
     state->priority_level = 0;
     if (link->active == 0) {
@@ -30,7 +30,7 @@ void voiceFree(VoiceState *state)
         if (voice_pool.free_head != 255) {
             link->previous = voice_pool.free_tail;
             link->next = 255;
-            NAT_AT(voice_free_links, voice_pool.free_tail).next = (u8)index;
+            ARRAY_AT(voice_free_links, voice_pool.free_tail).next = (u8)index;
         } else {
             voice_pool.free_head = (u8)index;
             link->next = 255;

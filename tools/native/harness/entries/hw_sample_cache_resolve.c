@@ -6,7 +6,7 @@
  * in the host's byte order. The entry decodes the three words of the record from the case (the two RAM addresses, then the two lengths as the halves of the
  * third word), passes the host record and writes the words the function changed back after the call.
  */
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_thunk.h"
 #include "dc_audio.h"
 
 void hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag);

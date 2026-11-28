@@ -17,11 +17,11 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_locks.h"
-#include "native/nat_bounds.h"
+#include "native/mutexes.h"
+#include "native/array_bounds.h"
 #include "race/native_bound.h"
 #include "native/profile_types.h"
-#include "native/nat_profile_view.h"
+#include "native/profile_view.h"
 
 SndCmdSlot * snd_cmd_alloc(void);
 void pp_init_state_begin(const ProfileOwner *owner);
@@ -84,11 +84,11 @@ static void post_status(u8 kind)
 {
     SndCmdSlot *msg;
 
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     msg = snd_cmd_alloc();
     msg->kind = kind;
-    nat_lock_give(NAT_LOCK_SOUND);
-    nat_snd_cmd_send(msg);
+    mutex_give(MUTEX_SOUND);
+    snd_cmd_send(msg);
 }
 
 s32 pp_race_prepare_step(s32 arg0, s32 arg1)
@@ -108,7 +108,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
 
             pp_init_state_begin(owner);
             if (owner != NULL)
-                nat_profile_owner_release(owner);
+                profile_owner_release(owner);
         }
         state = gstate;
         pp_sfx_flag_set_effects_volume((state & DEMO) ? 0 : (state & RESTART) == 0);
@@ -124,9 +124,9 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
             for (i = 0; i < num_humans; i++) {
                 s32 slot = players[nb_idx(i, 4)].car_slot;
                 Car *car = &cars[nb_idx(slot, 6)];
-                CarData *data = &NAT_AT(game_car, slot);
+                CarData *data = &ARRAY_AT(game_car, slot);
 
-                slots[nb_idx(slot, 14)].kind = (u8)(NAT_AT(slots, slot).kind - 6);
+                slots[nb_idx(slot, 14)].kind = (u8)(ARRAY_AT(slots, slot).kind - 6);
                 data->pl_excluded = 0;
                 data->place_locked = 0;
                 data->pl_input = NULL;
@@ -206,7 +206,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
     pp_tex_anim_init();
     no_hud = 0;
     for (i = 0; i < nplayers; i++) {
-        FogColor *fog = &NAT_AT(battle_state.fog, old_trans_flag);
+        FogColor *fog = &ARRAY_AT(battle_state.fog, old_trans_flag);
 
         view_fog_set(1000, 999, fog->r, fog->g, fog->b, 0xFF, i);
         view_fog_update(i, views[nb_idx(i, 4)].eye);
@@ -222,10 +222,10 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
     race_over.flag = 0;
     gRaceControlByte = 0;
     over2 = 0;
-    force_scale = NAT_AT(force_scale_by_difficulty, ai_settings.difficulty) * force_scale_difficulty_unit;
+    force_scale = ARRAY_AT(force_scale_by_difficulty, ai_settings.difficulty) * force_scale_difficulty_unit;
     for (i = 0; i < num_cars; i++) {
         s16 slot = cars[nb_idx(i, 6)].slot;
-        u8 kind = NAT_AT(slots, slot).kind;
+        u8 kind = ARRAY_AT(slots, slot).kind;
 
         if (kind == 0 || kind == 6)
             race_car_reset(0, slot);

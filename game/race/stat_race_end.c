@@ -11,15 +11,15 @@
  * ROM: 0x800FE4AC (116 bytes)
  *
  */
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
 
 void stat_race_end(s32 index);
 void heap_free(void *payload, s32 tag);   /* memory/heap_free.c */
 
 void stat_race_end(s32 index)
 {
-    nat_heap_lock_take();
-    heap_free(NAT_AT(car_model_slots, index).data, 0);
-    nat_heap_lock_give();
+    heap_mutex_take();
+    heap_free(ARRAY_AT(car_model_slots, index).data, 0);
+    heap_mutex_give();
 }

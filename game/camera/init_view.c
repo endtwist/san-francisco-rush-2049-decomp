@@ -10,7 +10,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void init_view3(CarData *gc);
 void init_steady_move_cam(CarData *car);
@@ -19,17 +19,17 @@ void init_view(void)
     s32 i;
 
     for (i = 0; i < nplayers; i++) {
-        CarData *car = &NAT_AT(game_car, (u8)NAT_AT(views, i).player);
+        CarData *car = &ARRAY_AT(game_car, (u8)ARRAY_AT(views, i).player);
 
         car->view_slot = (s8)i;
         init_view3(car);
         car->render_state = 7;
         init_steady_move_cam(car);
         if (i < 3)
-            NAT_AT(cam_hold, i).time = 0.0f;
+            ARRAY_AT(cam_hold, i).time = 0.0f;
         else
-            NAT_AT(cheat_frame_scale_table, i - 3) = 0.0f;       /* the fourth hold time is the word that starts the car squash table (see above) */
+            ARRAY_AT(cheat_frame_scale_table, i - 3) = 0.0f;       /* the fourth hold time is the word that starts the car squash table (see above) */
     }
     for (i = 0; i < 6; i++)
-        NAT_AT(finished, i).controller = 0;
+        ARRAY_AT(finished, i).controller = 0;
 }

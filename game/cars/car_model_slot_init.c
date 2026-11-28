@@ -7,21 +7,21 @@
  *
  * The slots are car_model_slots[] (CarModelSlot: flag, active, marker, value, data a CarModelBuf pointer), indexed by the car id 0 .. 51 (the
  * battle car-select screen gives car 41 a slot). The car kinds are slots[] (SlotStatus: model, car_type, tune_3_, variant_4_). An index past
- * either table names what the original's address names there (NAT_AT).
+ * either table names what the original's address names there (ARRAY_AT).
  *
  * ROM: 0x800BB02C
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat.h"
+#include "native/array_bounds.h"
+#include "native/layout.h"
 u32 heap_free_bytes(Heap *heap);
-#include "native/nat_heap_alloc.h"
+#include "native/heap_alloc.h"
 
 void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
 
 void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data)
 {
-    CarModelSlot *slot = &NAT_AT(car_model_slots, index);
+    CarModelSlot *slot = &ARRAY_AT(car_model_slots, index);
     s32 i;
 
     slot->flag = 0;
@@ -32,11 +32,11 @@ void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data)
         slot->data = data;
     } else if (heap_free_bytes(NULL) < 512) {
         for (i = 0; i < index; i++) {
-            if (kind == NAT_AT(slots, i).model) {
-                slot->data = NAT_AT(car_model_slots, i).data;
-                NAT_AT(slots, index).car_type = NAT_AT(slots, i).car_type;
-                NAT_AT(slots, index).tune_3_ = NAT_AT(slots, i).tune_3_;
-                NAT_AT(slots, index).variant_4_ = NAT_AT(slots, i).variant_4_;
+            if (kind == ARRAY_AT(slots, i).model) {
+                slot->data = ARRAY_AT(car_model_slots, i).data;
+                ARRAY_AT(slots, index).car_type = ARRAY_AT(slots, i).car_type;
+                ARRAY_AT(slots, index).tune_3_ = ARRAY_AT(slots, i).tune_3_;
+                ARRAY_AT(slots, index).variant_4_ = ARRAY_AT(slots, i).variant_4_;
                 break;
             }
         }
@@ -44,6 +44,6 @@ void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data)
         /* the buffer comes from the default game heap (the allocator returns its payload address): it is a CarModelBuf record, the palette
          * car_paint_palette_build writes and the light values car_scene_slots_init writes, as u16 members; the bytes they do not write keep what the
          * block held */
-        slot->data = (CarModelBuf *)nat_heap_records_reuse(heap_alloc_payload(NULL, 512), NAT_SID_CarModelBuf, 1, 512);   /* the block's bytes as they are (the allocator does not clear) */
+        slot->data = (CarModelBuf *)heap_records_reuse(heap_alloc_payload(NULL, 512), SID_CarModelBuf, 1, 512);   /* the block's bytes as they are (the allocator does not clear) */
     }
 }

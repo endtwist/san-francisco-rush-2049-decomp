@@ -11,7 +11,7 @@
  * ROM: 0x80090B68 (820 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void effect_node_free(EffectNode *node, s32 unlink);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
@@ -26,8 +26,8 @@ void explosion_ring_update(EffectNode *node, s16 update)
     if (walk_disable)
         return;
     car = (s32)(node->state);
-    rec = &NAT_AT(car_effect_recs, car);
-    if (!NAT_AT(cars, car).enabled) {
+    rec = &ARRAY_AT(car_effect_recs, car);
+    if (!ARRAY_AT(cars, car).enabled) {
         if (rec->handle != -1) {
             scene_node_free((s16)rec->handle, 0, 0);
             rec->handle = -1;
@@ -39,9 +39,9 @@ void explosion_ring_update(EffectNode *node, s16 update)
         effect_node_free(node, 1);
         return;
     }
-    rec->position[0] = NAT_AT(game_car, car).pos[0];
-    rec->position[1] = NAT_AT(game_car, car).pos[1];
-    rec->position[2] = NAT_AT(game_car, car).pos[2];
+    rec->position[0] = ARRAY_AT(game_car, car).pos[0];
+    rec->position[1] = ARRAY_AT(game_car, car).pos[1];
+    rec->position[2] = ARRAY_AT(game_car, car).pos[2];
     rec->delay = rec->delay - tick_dt;
     if (rec->delay <= 0.0f) {
         s32 phase;
@@ -60,7 +60,7 @@ void explosion_ring_update(EffectNode *node, s16 update)
         }
         if (phase >= 7) {
             /* white (255, 255, 255) with the effect's alpha in the low byte: the scene node's colour word */
-            NAT_AT(models, (s16)rec->handle).v3C = 0xFFFFFF00u | rec->alpha;
+            ARRAY_AT(models, (s16)rec->handle).v3C = 0xFFFFFF00u | rec->alpha;
             if (rec->alpha >= 25)
                 rec->alpha = (u8)(rec->alpha - 24);
         }

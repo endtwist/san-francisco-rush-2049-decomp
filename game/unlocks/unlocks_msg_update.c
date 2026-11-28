@@ -9,7 +9,7 @@
  * ROM: 0x800F2718 (368 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void pp_menu_input_sound_play(s32 arg0);
 void ui_box_release(UiBox *box);
 void pp_results_screen_mode_set(s32 mode);
@@ -23,19 +23,19 @@ void pp_unlocks_msg_update(void)
     s32 done = 1;
 
     for (i = 0; i < num_humans; i++) {
-        if (NAT_AT(new_flag, i).flag == 1) {
-            u32 edge = NAT_AT(players, i).edge;
+        if (ARRAY_AT(new_flag, i).flag == 1) {
+            u32 edge = ARRAY_AT(players, i).edge;
             if ((edge & 3) || viDeadlinePassed()) {
-                pp_menu_input_sound_play(NAT_AT(players, i).edge);
-                NAT_AT(new_flag, i).flag = 0;
+                pp_menu_input_sound_play(ARRAY_AT(players, i).edge);
+                ARRAY_AT(new_flag, i).flag = 0;
             }
-        } else if (NAT_AT(results_boxes, i).handle != NULL) {
-            ui_box_release(NAT_AT(results_boxes, i).handle);
-            NAT_AT(results_boxes, i).handle = NULL;
+        } else if (ARRAY_AT(results_boxes, i).handle != NULL) {
+            ui_box_release(ARRAY_AT(results_boxes, i).handle);
+            ARRAY_AT(results_boxes, i).handle = NULL;
         }
     }
     for (i = 0; i < num_humans; i++) {
-        if (NAT_AT(new_flag, i).flag == 1)
+        if (ARRAY_AT(new_flag, i).flag == 1)
             done = 0;
     }
     if (done == 1) {

@@ -19,9 +19,9 @@
  */
 #include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 #include "physics/venue_native.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 s32 race_car_tracked(s32 slot);
 
@@ -69,8 +69,8 @@ s32 race_car_tracked(s32 slot)
 
     if (s == 6 || s == 7)
         return tracked_past_tables(s);
-    rec = &NAT_AT(game_car, s);
-    car = &NAT_AT(cars, s);
+    rec = &ARRAY_AT(game_car, s);
+    car = &ARRAY_AT(cars, s);
     if (rec->clear != 0)
         return 0;
     if (car->enabled != 0)

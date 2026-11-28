@@ -4,7 +4,7 @@
  * Every cartridge access of the booted game resolves through the manifest
  * <resources>/data/MANIFEST.txt (gc_res_* in core) to a named file. Power-on (the IPL3 copy of
  * the boot segment) loads the boot segment's data sections (code/boot/<name>.bin) into the
- * typed state they initialise (nat_load_data_section). inflate_rom of a code image loads that
+ * typed state they initialise (load_data_section). inflate_rom of a code image loads that
  * image's data sections (code/<image>/<name>.bin) the same way and clears its code ranges (code
  * is not shipped); of a resource (and the LZSS decoder) it loads the decoded res/NNN_<label>.bin. PI DMA
  * (osPiStartDma) and osPiReadIo read raw resources (for example the MusyX sample bank res/009)
@@ -17,8 +17,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "native/nat_res.h"
-#include "native/nat_data_section.h"
+#include "native/res.h"
+#include "native/data_section.h"
 
 int boot_res_overlay;
 u32 boot_res_overlay_rom;
@@ -54,13 +54,13 @@ int boot_res_open(const char *dir)
     return 0;
 }
 
-/* Cartridge bytes [off, off+n) of the entry into the game's block `at` (nat_res_write). */
+/* Cartridge bytes [off, off+n) of the entry into the game's block `at` (res_write). */
 static int put_res(const GcResEntry *e, u32 off, void *at, u32 n)
 {
     u8 *tmp = malloc(n ? n : 1);
     long got = gc_res_read(e, off, tmp, n);
     if (got == (long)n)
-        nat_res_write(at, tmp, n);
+        res_write(at, tmp, n);
     free(tmp);
     return got == (long)n ? 0 : -1;
 }
@@ -69,20 +69,20 @@ static int put_res(const GcResEntry *e, u32 off, void *at, u32 n)
 static int is_code(const GcResEntry *s) { return !strcmp(s->kind, "text") || !strcmp(s->kind, "ucode"); }
 static int is_data(const GcResEntry *s) { return !strcmp(s->kind, "data") || !strcmp(s->kind, "ipl3"); }
 
-/* load every section of `image` into the state it initialises: a data section's bytes into the typed roots it holds (nat_load_data_section),
- * a code range cleared (nat_clear_code_section: code is not shipped). Every image is loaded at its link address. */
+/* load every section of `image` into the state it initialises: a data section's bytes into the typed roots it holds (load_data_section),
+ * a code range cleared (clear_code_section: code is not shipped). Every image is loaded at its link address. */
 static long load_sections(const char *image, const char *logkind)
 {
     long total = 0;
     const GcResEntry *s;
     for (int k = 0; (s = gc_res_find_name(image, NULL, k)) != NULL; k++) {
         if (is_code(s)) {
-            nat_clear_code_section(s);
+            clear_code_section(s);
         } else if (is_data(s)) {
             u8 *bytes = malloc(s->size ? s->size : 1);
             if (gc_res_read(s, 0, bytes, s->size) != (long)s->size)
                 gc_fatal("boot: resources file data/%s (%s data section, 0x%X bytes) missing or short", s->file, image, s->size);
-            nat_load_data_section(s, bytes, s->size);
+            load_data_section(s, bytes, s->size);
             free(bytes);
             ctx();
             gc_cart_log(logkind, s->rom, s->size, s->vram, s->file);
@@ -102,7 +102,7 @@ u32 boot_res_mem_size = 0x00800000u;        /* boot.h */
 int boot_res_power_on(void)
 {
     const GcResEntry *seg = gc_res_find(0x1000u, "segment");
-    nat_roots_power_on();                      /* the console's memory at power-on: every root zero */
+    roots_power_on();                      /* the console's memory at power-on: every root zero */
     load_sections(seg->image, "ipl3");
     /* the boot information words the IPL3 leaves: osTvType 1 (NTSC), osRomBase 0xB0000000, osMemSize 8 MB (4 MB for a console without the Expansion Pak:
      * boot_res_mem_size) */
@@ -183,7 +183,7 @@ long boot_res_load_by_rom_n64(u32 rom, void *dst, u32 maxlen)
     long sz = res_entry_size(rom, maxlen, &e);
     if (sz < 0) return -1;
     if (dst && put_res(e, 0, dst, (u32)sz) != 0) return -1;
-    res_loaded(e, rom, sz, dst ? nat_res_log_addr(dst) : 0);
+    res_loaded(e, rom, sz, dst ? n64_res_log_addr(dst) : 0);
     return sz;
 }
 
@@ -210,13 +210,13 @@ int boot_res_pi_read(u32 rom, void *dst, u32 len)
     return pi_read_logged(rom, dst, len, 0);
 }
 
-/* The same into the game's memory block `dst`: the bytes are read into a buffer and written into the block (nat_res_write). */
+/* The same into the game's memory block `dst`: the bytes are read into a buffer and written into the block (res_write). */
 int boot_res_pi_read_n64(u32 rom, void *dst, u32 len)
 {
     u8 *bounce = malloc(len ? len : 1);
-    int rc = pi_read_logged(rom, bounce, len, nat_res_log_addr(dst));
+    int rc = pi_read_logged(rom, bounce, len, n64_res_log_addr(dst));
     if (rc == 0)
-        nat_res_write(dst, bounce, len);
+        res_write(dst, bounce, len);
     free(bounce);
     return rc;
 }

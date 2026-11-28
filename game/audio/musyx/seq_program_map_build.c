@@ -8,7 +8,7 @@
  * ROM: 0x8001785C (84 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
@@ -21,7 +21,7 @@ void seq_program_map_build(u8 *map, const u8 *record)
         map[index] = 255;
     index = 0;
     while (record[5] != 255) {
-        NAT_AT(((u8(*)[128])map)[0], record[5]) = index;
+        ARRAY_AT(((u8(*)[128])map)[0], record[5]) = index;
         index++;
         record += 8;
     }

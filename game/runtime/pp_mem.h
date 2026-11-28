@@ -111,7 +111,7 @@ static inline f64 (pp_st_f64)(u32 a, f64 v) { return pp_st_f64_x(a, v, "-", 0, "
 #define pp_ld_f64(a) pp_ld_f64_x((a), __FILE__, __LINE__, #a, __func__)
 #define pp_st_f64(a, v) pp_st_f64_x((a), (v), __FILE__, __LINE__, #a, __func__)
 #else
-/* gc_mem_ops (core.h): set once the native state is the game's memory (nat_attach); until then, and in builds that never attach, the mirror */
+/* gc_mem_ops (core.h): set once the native state is the game's memory (n64_attach); until then, and in builds that never attach, the mirror */
 static inline u8  pp_ld_u8 (u32 a) { if (__builtin_expect(gc_mem_ops != 0, 1)) return gc_mem_ops->r8(a); return *pp_p(a, 1); }
 static inline s8  pp_ld_s8 (u32 a) { return (s8)pp_ld_u8(a); }
 static inline u16 pp_ld_u16(u32 a) { if (__builtin_expect(gc_mem_ops != 0, 1)) return gc_mem_ops->r16(a); u8 *b = pp_p(a, 2); return (u16)(b[0] << 8 | b[1]); }

@@ -15,6 +15,6 @@ static inline Car *car_tire_at(u32 tire_addr, s32 *tire)
     u32 off = rel % 2056u - 0x430u;
 
     *tire = (s32)(off / 92u);
-    return &cars[NAT_IDX(rel / 2056u, 9)];
+    return &cars[ARRAY_IDX(rel / 2056u, 9)];
 }
 #endif

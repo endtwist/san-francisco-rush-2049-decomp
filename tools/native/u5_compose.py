@@ -1,8 +1,8 @@
 """tools/native/u5_compose.py game-relative/FILE.c VAR:STRUCT[:obj] ...  -- rewrite an old pp_ unit into native form (first draft; hand edits follow)
 
-Each VAR:STRUCT names a u32 parameter that becomes `STRUCT *VAR`; the thunk makes it with nat_obj_at(NAT_SID_STRUCT, addr) when the
-third field is `obj` (a heap record), else (STRUCT *)nat_ptr(addr). A bare use of VAR (not VAR->) in the body is an address value
-for a callee: nat_map_n64(VAR).
+Each VAR:STRUCT names a u32 parameter that becomes `STRUCT *VAR`; the thunk makes it with n64_obj_at(SID_STRUCT, addr) when the
+third field is `obj` (a heap record), else (STRUCT *)n64_ptr(addr). A bare use of VAR (not VAR->) in the body is an address value
+for a callee: n64_map(VAR).
 """
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,7 +41,7 @@ def main():
     sig_end = rest.index('{', rest.index('\n{') ) if '\n{' in rest else 0
     pre, body = rest[:rest.index('\n{')], rest[rest.index('\n{'):]
     for var, st, obj in specs:
-        body = re.sub(r'(?<![\w>.])%s\b(?!\s*->)(?![\w])' % var, 'nat_map_n64(%s)' % var, body)
+        body = re.sub(r'(?<![\w>.])%s\b(?!\s*->)(?![\w])' % var, 'n64_map(%s)' % var, body)
     rest = pre + body
     # thunk: arguments
     m = re.search(r'(r\.i = (?:\([^)]*\))?)?(pp_\w+)\(([^;]*)\);', thunk)
@@ -56,14 +56,14 @@ def main():
         if spec:
             _, st, obj = spec[0]
             if obj:
-                newargs.append('(%s *)nat_obj_at(NAT_SID_%s, a[%d].v.i)' % (st, st, idx))
+                newargs.append('(%s *)n64_obj_at(SID_%s, a[%d].v.i)' % (st, st, idx))
             else:
-                newargs.append('(%s *)nat_ptr(a[%d].v.i)' % (st, idx))
+                newargs.append('(%s *)n64_ptr(a[%d].v.i)' % (st, idx))
         else:
             newargs.append(callargs[idx])
     newthunk = thunk[:m.start()] + (m.group(1) or '') + m.group(2) + '(' + ', '.join(newargs) + ');' + thunk[m.end():]
     extra = ''
-    for need in ('"native/types.h"', '"native/nat.h"'):
+    for need in ('"native/types.h"', '"native/layout.h"'):
         if '#include %s' % need not in incs:
             incs.append('#include %s' % need)
     out = head + '\n'.join(incs) + '\n' + rest.rstrip('\n') + '\n\n' + newthunk + info

@@ -5,11 +5,11 @@
  * ROM: 0x80019AA8 (44 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
 u32 synthGetTicksPerSecond(VoiceState *state)
 {
-    return NAT_AT(synth_tick_rate, state->set == 255 ? 8 : (s32)state->set).rate;
+    return ARRAY_AT(synth_tick_rate, state->set == 255 ? 8 : (s32)state->set).rate;
 }

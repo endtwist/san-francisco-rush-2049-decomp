@@ -10,7 +10,7 @@
  *
  * ROM: 0x800A6BE4
  */
-#include "native/nat_bits.h"
+#include "native/bits.h"
 #include "native/types.h"
 
 s32 split_views_setup_2p_narrow(s32 players);
@@ -21,7 +21,7 @@ s32 split_views_setup_2p_narrow(s32 players)
     s32 width;
     s32 height;
     /* the horizontal field of view: the float word the model holds as fov_and_search_clock.fov_bits (CarData element 6, nav_seg_len) */
-    f32 fov = nat_bits_f32(fov_and_search_clock.fov_bits);
+    f32 fov = f32_from_bits(fov_and_search_clock.fov_bits);
 
     if (players > 0) {
         nviews = (u8)players;

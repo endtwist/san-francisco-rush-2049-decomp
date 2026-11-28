@@ -9,7 +9,7 @@
  * ROM: 0x800CDCAC (316 bytes)
  */
 
-#include "native/nat_profile_blk.h"
+#include "native/profile_blk.h"
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);

@@ -9,7 +9,7 @@
  *
  * ROM: 0x800CCCCC (400 bytes)
  */
-#include "native/nat_profile_blk.h"
+#include "native/profile_blk.h"
 s8 pp_option_default_get(s32 selector);
 void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
 void pp_profile_car_set(ProfileRef *handle, u8 value);

@@ -9,7 +9,7 @@
  */
 #include <stddef.h>
 #include "native/types.h"
-#include "native/nat_pool.h"
+#include "native/pool.h"
 
 void pp_pool_header_init(PoolHdr *pool, u8 *mem, s32 size, s32 count, u8 doubly, size_t node_stride)
 {

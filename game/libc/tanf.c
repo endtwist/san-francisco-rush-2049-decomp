@@ -2,7 +2,7 @@
  * tanf — tangent of a float.
  *
  * Returns 0 when |x| exceeds tanf_range_limit. Otherwise it reduces x by the nearest
- * multiple n of pi/2 (n comes from nat_modff of x * tanf_two_over_pi, rounded away from zero at
+ * multiple n of pi/2 (n comes from lib_modff of x * tanf_two_over_pi, rounded away from zero at
  * 0.5; the two-part pi/2 is tanf_pio2_hi + tanf_pio2_lo) and evaluates a rational
  * approximation xnum / xden on the remainder; for an odd n it returns -xden / xnum. A
  * remainder below tanf_small_arg uses xden = 1.
@@ -11,7 +11,7 @@
  */
 #include <math.h>
 #include "native/types.h"
-#include "native/nat_lib.h"
+#include "native/lib.h"
 
 f32 pp_tanf(f32 x);
 
@@ -26,10 +26,10 @@ f32 pp_tanf(f32 x)
     f32 g;
     if (fabsf(x) > tanf_range_limit)
         return 0.0f;
-    y = nat_modff(x * tanf_two_over_pi, &quadrant);
+    y = lib_modff(x * tanf_two_over_pi, &quadrant);
     if (fabsf(y) >= 0.5f)
         quadrant = quadrant + (x < 0.0f ? -1.0f : 1.0f);
-    f = nat_modff(x, &whole);
+    f = lib_modff(x, &whole);
     xnum = ((whole - quadrant * tanf_pio2_hi) + f) - quadrant * tanf_pio2_lo;
     f = xnum;
     if (fabsf(xnum) < tanf_small_arg) {

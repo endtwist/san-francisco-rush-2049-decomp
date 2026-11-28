@@ -6,8 +6,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_level_obj.h"
+#include "native/layout.h"
+#include "native/level_obj.h"
 #include "src/battle.h"
 #include "src/battle_core.c"
 #include "src/battle_hud.c"

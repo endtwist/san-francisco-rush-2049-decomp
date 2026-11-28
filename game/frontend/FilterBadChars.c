@@ -12,7 +12,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 
 s32 pp_checkword(const u8 *op, u8 *wp);
 
@@ -24,7 +24,7 @@ u8 pp_FilterBadChars(u8 *name)
     s32 i;
 
     for (i = 0; i < BAD_WORDS; i++) {
-        const u8 *word = bad_words.word[nat_idx(i, BAD_WORDS)];
+        const u8 *word = bad_words.word[array_idx(i, BAD_WORDS)];
 
         if (word == NULL || *word == 0)
             break;

@@ -9,7 +9,7 @@
  */
 #include "native/types.h"
 #include "native/gu_types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 /* the head of an instance record: its 3x3 rotation and its position */
 typedef struct SceneInstance {
@@ -40,7 +40,7 @@ s32 pp_scene_mtx_instance(s32 idx, const SceneInstance *src, GuMtx *out, f32 w, 
         y = src->pos[1];
         z = src->pos[2];
     } else {
-        const View *v = &NAT_AT(views, idx);
+        const View *v = &ARRAY_AT(views, idx);
 
         x = src->pos[0] - v->eye[0];
         y = src->pos[1] - v->eye[1];

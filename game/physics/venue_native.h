@@ -5,15 +5,15 @@
  * A venue object is a Target made at its address; the placement scenes are AnimScene records behind venue_scene_records, the model nodes ModelNode
  * records behind scene_boxes, the per-category state records heap pool memory whose element type the model does not name (only its size,
  * venue_stride[category]). The loaders and the heap hand these out at fixed strides: the element at index i is the record of the table at that index
- * (nat_table.h), as movcoll_native.h reaches the body table.
+ * (table.h), as movcoll_native.h reaches the body table.
  */
 #ifndef VENUE_NATIVE_H
 #define VENUE_NATIVE_H
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
-#include "native/nat_table.h"
-#include "native/nat_level_obj.h"
+#include "native/layout.h"
+#include "native/array_idx.h"
+#include "native/table.h"
+#include "native/level_obj.h"
 
 #define VENUE_CATEGORIES 8
 #define SCENE_N64_SIZE 36u
@@ -29,23 +29,23 @@ static inline Target *venue_object_of(const void *p)
 /* The placement scene `index` of the venue: element of the array behind venue_scene_records. */
 static inline AnimScene *venue_scene(s32 index)
 {
-    return NAT_TABLE_RECORD(AnimScene, venue_scene_records, index, SCENE_N64_SIZE);
+    return TABLE_RECORD(AnimScene, venue_scene_records, index, SCENE_N64_SIZE);
 }
 
 /* The model node `index` of the venue: element of the array scene_boxes points at. */
 static inline ModelNode *venue_model_node(s32 index)
 {
-    return NAT_TABLE_RECORD(ModelNode, scene_boxes, index, MODEL_NODE_N64_SIZE);
+    return TABLE_RECORD(ModelNode, scene_boxes, index, MODEL_NODE_N64_SIZE);
 }
 
 /* The model key of a placement scene: the word of its control record member (cur). The path code stores there the record it runs (a place in the
  * venue's heap block: the key is its original address); before that the word is the file's object id or -1 (an index of the union). */
-u32 heap_payload_origin(const void *p);   /* native/nat_heap.h: the original's address of a byte of a heap payload */
+u32 heap_payload_origin(const void *p);   /* native/heap.h: the original's address of a byte of a heap payload */
 static inline s32 venue_scene_key(const AnimScene *scene)
 {
     if (scene->cur.owner == NULL)
         return 0;
-    if (nat_index_union_is_index(scene->cur))
+    if (index_union_is_index(scene->cur))
         return (s32)scene->cur.index;
     return (s32)heap_payload_origin(scene->cur.owner);
 }
@@ -72,17 +72,17 @@ static inline Target *venue_next_object(const Target *node)
  * the pool's base plus i times the stride. The model's record type of a category:
  *   2  the motion record of a hit cone / debris: two AngleVec, the angular velocity and the velocity 12 bytes on (venue_motion; the record is
  *      reached as its first AngleVec)
- *   4  AnimCtl (placement scene objects: the venue code sets its scene, the path code runs it; nat_level_obj.h anim_ctl_of)
+ *   4  AnimCtl (placement scene objects: the venue code sets its scene, the path code runs it; level_obj.h anim_ctl_of)
  *   5  VenueSlot (battle pickup slots: venue_pickup_slot)
  *   6  TargetData (coins: coin_object_update, target_pickup_collect)
  * The other categories have no record type in the model (their records are only addressed, never read by native code): -1. */
 static inline s32 venue_record_sid(s32 category)
 {
-    switch (nat_idx(category, VENUE_CATEGORIES)) {
-    case 2: return NAT_SID_AngleVec;
-    case 4: return NAT_SID_AnimCtl;
-    case 5: return NAT_SID_VenueSlot;
-    case 6: return NAT_SID_TargetData;
+    switch (array_idx(category, VENUE_CATEGORIES)) {
+    case 2: return SID_AngleVec;
+    case 4: return SID_AnimCtl;
+    case 5: return SID_VenueSlot;
+    case 6: return SID_TargetData;
     default: return -1;
     }
 }
@@ -104,7 +104,7 @@ const AngleVec *venue_spin(const void *record);   /* the spin record of a catego
 #define VENUE_SLOT_N64_SIZE 136u
 static inline VenueSlot *venue_pickup_slot(s32 index)
 {
-    return NAT_TABLE_RECORD(VenueSlot, venue_pool_base.p[5], index, VENUE_SLOT_N64_SIZE);
+    return TABLE_RECORD(VenueSlot, venue_pool_base.p[5], index, VENUE_SLOT_N64_SIZE);
 }
 
 #endif

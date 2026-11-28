@@ -34,6 +34,6 @@ def seeds(D):
             idv = ids[i] if i < len(ids) else 0x7700 + i
             w[K + 8 * i] = 0
             w[K + 8 * i + 4] = idv << 16 | ((1, 2, 0xFFFF)[(n + i) % 3] if i < len(ids) else 0x0100 + i)
-        payload = 0        # a non-null payload address is stored into the table as a pointer: the harness cannot map the argument's host copy back (nat_map_n64: pointer is no native object), 87 of 157 seeds crashed that way
+        payload = 0        # a non-null payload address is stored into the table as a pointer: the harness cannot map the argument's host copy back (n64_map: pointer is no native object), 87 of 157 seeds crashed that way
         out.append({'args': [arg, payload], 'words': w, 'kids': irq(D)})
     return out

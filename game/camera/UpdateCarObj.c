@@ -9,7 +9,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
@@ -24,8 +24,8 @@ void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 
 {
     s32 pl = car->view_slot;
     f32 camoff[3];
-    f32 ab = NAT_AT(chase_cam_axis, pl).offset_axis_scale;     /* the offset behind the car (negated for mode 10) */
-    f32 AB = NAT_AT(chase_cam, pl).offset_dir_scale;               /* and above it */
+    f32 ab = ARRAY_AT(chase_cam_axis, pl).offset_axis_scale;     /* the offset behind the car (negated for mode 10) */
+    f32 AB = ARRAY_AT(chase_cam, pl).offset_dir_scale;               /* and above it */
     f32 at_rest[3] = { 0.0f, 0.0f, 0.0f };      /* the offset at rest */
     f32 moving[3];                              /* the offset from the velocity */
     f32 tmp[3];
@@ -33,7 +33,7 @@ void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 
 
     car_matrix_frame_scale(car, vel, mat);
     if (car->render_state == 10)
-        ab = -NAT_AT(chase_cam_axis, pl).offset_axis_scale;
+        ab = -ARRAY_AT(chase_cam_axis, pl).offset_axis_scale;
     /* update_rear_camera (a private copy in each caller): the camera offset behind the car from its velocity and orientation: at rest
      * (speed below 100) the fixed offset (0, AB, -ab) in the car's frame, above it the velocity mirrored and rescaled, blended between the two for
      * speeds under 100; it also sets the view's rear-view blend. */
@@ -96,13 +96,13 @@ void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 
         moving[2] = at_rest[2];
     }
     if (car->render_state == 8)
-        NAT_AT(rear_view_blend, pl).blend = 0.0f;
+        ARRAY_AT(rear_view_blend, pl).blend = 0.0f;
     else if (car->render_state == 4)
-        NAT_AT(rear_view_blend, pl).blend = 1.0f - magvel / 100.0f;
+        ARRAY_AT(rear_view_blend, pl).blend = 1.0f - magvel / 100.0f;
     else if (magvel < 100.0f)
-        NAT_AT(rear_view_blend, pl).blend = 1.0f - magvel * 0.01f;
+        ARRAY_AT(rear_view_blend, pl).blend = 1.0f - magvel * 0.01f;
     else
-        NAT_AT(rear_view_blend, pl).blend = 0.0f;
+        ARRAY_AT(rear_view_blend, pl).blend = 0.0f;
     camoff[0] = moving[0];
     camoff[1] = moving[1];
     camoff[2] = moving[2];

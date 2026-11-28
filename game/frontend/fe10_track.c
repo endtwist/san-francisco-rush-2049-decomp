@@ -12,9 +12,9 @@
  * players[i].profile (the profile callees take the handle), and the screen's other functions (fe_track_setup, fe_track_frame,
  * fe_track_snd_stop, fe_track_snd_release, fe_track_venue_load, fe_track_venue_anim, fe_track_venue_draw, fe_track_light, fe_track_venue_ok) are called directly.
  */
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/loaders/nl_objs.h"
-#include "native/nat_profile_blk.h"
+#include "native/profile_blk.h"
 
 void scene_node_release_one(s16 index);
 void RemoveBlit(Blit *blit);
@@ -64,7 +64,7 @@ static void gfx_wait(void)
 #define NO_NODE (-1)
 
 /* the profile of player p: the handle the profile callees take */
-static ProfileRef *profile_of(s32 p) { return (ProfileRef *)NAT_AT(players, p).profile; }
+static ProfileRef *profile_of(s32 p) { return (ProfileRef *)ARRAY_AT(players, p).profile; }
 
 /* ---- ROM: 0x8038B940 ---------------------------------------------------------------------------------- */
 /* Leave SELECT TRACK: the 48 screen rows' scene nodes are released (while the game state has
@@ -77,7 +77,7 @@ void fe_track_leave(void)
     s32 i;
 
     for (i = 0; i != TRACK_ROWS; i++) {
-        fe_ovl_track_rows_t *row = &NAT_AT(fe_ovl_track_rows, i);
+        fe_ovl_track_rows_t *row = &ARRAY_AT(fe_ovl_track_rows, i);
 
         if ((s32)row->handle == NO_NODE)
             continue;
@@ -101,7 +101,7 @@ void fe_track_leave(void)
         s32 k;
 
         for (i = 0; i != TRACK_VENUES; i++) {
-            fe_ovl_track_venues_t *venue = &NAT_AT(fe_ovl_track_venues, i);
+            fe_ovl_track_venues_t *venue = &ARRAY_AT(fe_ovl_track_venues, i);
 
             if (venue->handle == NO_NODE)
                 continue;
@@ -112,11 +112,11 @@ void fe_track_leave(void)
         for (k = 0; k != 7; k++) {
             s32 idx = k < 6 ? k : NAME_TABLE_HEADING;
             s32 lang_id = (s8)(lang.language - 1);
-            s32 id = pp_res_record_find_by_name(NAT_AT(track_venue_name, idx), 0, (s8)lang_id, 1);
-            NlModelLevel *level = &NAT_AT(model_tabs, id >> 10).ptr[id & 0x3FF].level[0];
-            const ModelLevelSave *save = &NAT_AT(track_level_saves, k);
-            void **first = k < 6 ? (void **)&NAT_AT(track_dl_src, k) : (void **)&track_dl_block;
-            void **second = k < 6 ? (void **)&NAT_AT(track_vertex_src, k) : (void **)&track_vertex_block;
+            s32 id = pp_res_record_find_by_name(ARRAY_AT(track_venue_name, idx), 0, (s8)lang_id, 1);
+            NlModelLevel *level = &ARRAY_AT(model_tabs, id >> 10).ptr[id & 0x3FF].level[0];
+            const ModelLevelSave *save = &ARRAY_AT(track_level_saves, k);
+            void **first = k < 6 ? (void **)&ARRAY_AT(track_dl_src, k) : (void **)&track_dl_block;
+            void **second = k < 6 ? (void **)&ARRAY_AT(track_vertex_src, k) : (void **)&track_vertex_block;
 
             level->tex = save->tex;
             level->flags = save->flags;
@@ -129,8 +129,8 @@ void fe_track_leave(void)
             if (*second != NULL)
                 pp_heap_free_locked(*second);
             *second = NULL;
-            NAT_AT(track_venue_dl, k).dl = NULL;
-            NAT_AT(track_venue_dl, k).verts = NULL;
+            ARRAY_AT(track_venue_dl, k).dl = NULL;
+            ARRAY_AT(track_venue_dl, k).verts = NULL;
         }
         track_select_models_built = 0;
     }
@@ -199,7 +199,7 @@ static void option_flip(u32 off)
 }
 
 /* the row kind of the cursor row */
-static s16 cursor_row_kind(void) { return NAT_AT(fe_ovl_track_select, track_row_cursor).row_kind; }
+static s16 cursor_row_kind(void) { return ARRAY_AT(fe_ovl_track_select, track_row_cursor).row_kind; }
 
 /* ROM: 0x8038E5DC (SELECT TRACK, state 0x80).
  * Entry: a state change while the screen runs (the latch != 1 and != the current state) requests 0x100 and returns; else the latch = 1. Set-up fe_track_setup while the screen is
@@ -232,7 +232,7 @@ void fe_track_screen(void)
         fe_track_setup();
     fe_track_frame();
     for (p = 0; p < num_humans; p++) {
-        const PakNoteHandle *note_handle = NAT_AT(players, p).profile->slot->note;
+        const PakNoteHandle *note_handle = ARRAY_AT(players, p).profile->slot->note;
 
         if (note_handle == NULL)
             continue;
@@ -341,7 +341,7 @@ void fe_track_screen(void)
                 break;
             case 13:
                 if (d) {
-                    if ((NAT_AT(players, 0).cur & 0x3C000u) == 0x3C000u)
+                    if ((ARRAY_AT(players, 0).cur & 0x3C000u) == 0x3C000u)
                         *race_option(0x1C) = 2;
                     else
                         option_toggle(0x1C);
@@ -374,7 +374,7 @@ void fe_track_screen(void)
                 else
                     *race_option(0x1F) = 0;
                 if (game_mode == 3) {
-                    ProfileBlock *data = pb_data(NAT_AT(players, current_player).profile->slot);
+                    ProfileBlock *data = pb_data(ARRAY_AT(players, current_player).profile->slot);
 
                     *pb_at(data, 0x6F9, 1) = (u8)*race_option(0x1F);
                 }

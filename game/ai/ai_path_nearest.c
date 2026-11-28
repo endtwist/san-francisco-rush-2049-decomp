@@ -11,14 +11,14 @@
  * ROM: 0x800E4300
  */
 #include "ai/ai_route.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 s32 pp_ai_path_nearest(const s16 *pos, s32 a_prev, s32 a_pt, s32 a_row, s32 a_cur);
 
 s32 pp_ai_path_nearest(const s16 *pos, s32 a_prev, s32 a_pt, s32 a_row, s32 a_cur)
 {
     s16 prev = (s16)a_prev, pt = (s16)a_pt, row = (s16)a_row, cur = (s16)a_cur;
-    const Checkpoint *ent = &NAT_AT(checkpoints, row);
+    const Checkpoint *ent = &ARRAY_AT(checkpoints, row);
     s16 d = (s16)(ai_checkpoint_reach(ent, cur) - ai_checkpoint_reach(ent, prev));
     s16 diff;
     f32 bestd;
@@ -30,7 +30,7 @@ s32 pp_ai_path_nearest(const s16 *pos, s32 a_prev, s32 a_pt, s32 a_row, s32 a_cu
     if (row + 1 == cp_hdr.count)
         diff = (s16)((route_count(cur) - route_count(prev)) - d);
     else
-        diff = (s16)((ai_checkpoint_reach(&NAT_AT(checkpoints, row + 1), cur) - ai_checkpoint_reach(&NAT_AT(checkpoints, row + 1), prev)) - d);
+        diff = (s16)((ai_checkpoint_reach(&ARRAY_AT(checkpoints, row + 1), cur) - ai_checkpoint_reach(&ARRAY_AT(checkpoints, row + 1), prev)) - d);
     if (diff < 0)
         diff = (s16)-diff;
     bestd = ai_path_consts[AI_NEAREST_START];
@@ -53,7 +53,7 @@ s32 pp_ai_path_nearest(const s16 *pos, s32 a_prev, s32 a_pt, s32 a_row, s32 a_cu
             best = (s16)i;
         }
         if (i == route_count(cur) - 1)
-            i = cp_first_point(&NAT_AT(checkpoints, cp_hdr.loop_checkpoint), cur);
+            i = cp_first_point(&ARRAY_AT(checkpoints, cp_hdr.loop_checkpoint), cur);
         else
             i++;
     }

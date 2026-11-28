@@ -5,12 +5,12 @@
  * the units flag options.metric is set. The blit hides when the slot is beyond the player count or the game mode is 5, otherwise it is placed from
  * the table odometer_pos[(players - 1) * 4 + slot] and shows its digit. The original read the distance before the hide test; here it is read after
  * it, since the early exit does not use it (the slot of a hidden blit may be past the six car records). A slot or player count outside the tables is
- * a fault (NAT_AT).
+ * a fault (ARRAY_AT).
  *
  * ROM: 0x80106D94 (1604 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "hud/blit_native.h"
 
 s32 pp_hud_odometer_anim(Blit *blt)
@@ -36,11 +36,11 @@ s32 pp_hud_odometer_anim(Blit *blt)
         }
         return 1;
     }
-    dist = NAT_AT(game_car, slot).odo;
+    dist = ARRAY_AT(game_car, slot).odo;
     if (options.metric) {
         dist = dist / 0.6f;
     }
-    hide = hud_odometer.odometer_on == 0 || NAT_AT(game_car, NAT_AT(cars, slot).slot).place_locked == 1;
+    hide = hud_odometer.odometer_on == 0 || ARRAY_AT(game_car, ARRAY_AT(cars, slot).slot).place_locked == 1;
     if (hide != blt->hide) {
         blt->hide = (s8)hide;
         pp_UpdateBlit(blt);
@@ -54,7 +54,7 @@ s32 pp_hud_odometer_anim(Blit *blt)
     if (itenths % 10 == 9) {
         frac = tenths - (f32)itenths;
     }
-    anchor = &NAT_AT(odometer_pos, (nplayers - 1) * 4 + slot);
+    anchor = &ARRAY_AT(odometer_pos, (nplayers - 1) * 4 + slot);
     half = blt->width / 2;
     switch (digit) {
     case 0:

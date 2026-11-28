@@ -6,7 +6,7 @@
  *
  * ROM: 0x8010DAF8 (192 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 EffectNode *effect_node_alloc(void);
 s32 car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
@@ -15,7 +15,7 @@ void pp_target_hit_stationary_start(Target *t);
 
 void pp_target_hit_stationary_start(Target *t)
 {
-    const ObjectModel *info = &object_models[nat_idx(t->type, 131)];
+    const ObjectModel *info = &object_models[array_idx(t->type, 131)];
     EffectNode *node;
 
     t->state = 12;

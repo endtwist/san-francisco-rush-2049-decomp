@@ -10,7 +10,7 @@
  * ROM: 0x800B9B64 (516 bytes)
  */
 #include "native/types.h"
-#include "native/nat_track_b6.h"
+#include "native/track_b6.h"
 
 void road_graph_nearest(const RoadView *road, const RoadPoint *route, s32 skip, s32 at_start, s32 *out_node, const RoadPoint *pos, s32 *out_idx);
 

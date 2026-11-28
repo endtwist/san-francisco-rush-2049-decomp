@@ -14,8 +14,8 @@
  * nodes the pool's handle_0..3 (handle_4 is the glow node, its matrix glow_mat); the colour words are the scene nodes' v3C. mat3_copy,
  * the effect node, the scene nodes and crash_effect_spawn are direct calls. The effect node's callback word is the entry word that PhysicsObjectList_Update maps back to car_explosion_particles_update.
  */
-#include "native/nat_bounds.h"
-#include "native/nat_track_b5.h"
+#include "native/array_bounds.h"
+#include "native/track_b5.h"
 #include "crash/crash.h"
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
@@ -41,9 +41,9 @@ void pp_car_explosion_spawn(s16 car_w)
     EffectNode *node = effect_node_alloc();
 
     if (node != NULL) {
-        CarParticlePool *pool = &NAT_AT(car_particle_pools, car);
+        CarParticlePool *pool = &ARRAY_AT(car_particle_pools, car);
         CarParticle *particles = car_particles_of(car);
-        const CarData *vehicle = &NAT_AT(game_car, car);
+        const CarData *vehicle = &ARRAY_AT(game_car, car);
         s32 j;
 
         node->callback = car_explosion_particles_update;
@@ -60,7 +60,7 @@ void pp_car_explosion_spawn(s16 car_w)
             p->pos[0] = vehicle->pos[0];
             p->pos[1] = vehicle->pos[1] - 3.0f;
             p->pos[2] = vehicle->pos[2];
-            *handle = scene_node_create(NAT_AT(texframes, 158 + j).res_id, &p->mat[0], (s16)-1, 270336);
+            *handle = scene_node_create(ARRAY_AT(texframes, 158 + j).res_id, &p->mat[0], (s16)-1, 270336);
             p->scale = explosion_particle_scale;
             p->mat[8] = p->scale;
             p->mat[4] = p->mat[8];
@@ -77,7 +77,7 @@ void pp_car_explosion_spawn(s16 car_w)
             r = rng();
             p->fade = (u8)(pp_f2i_s32(((f32)r * 1.0e1f) / 32768.0f) + 25);
             p->height = 0.0f;
-            NAT_AT(models, (s16)*handle).v3C = 0xF4CD1400u | 128u;
+            ARRAY_AT(models, (s16)*handle).v3C = 0xF4CD1400u | 128u;
         }
         if (num_humans < 4 && (expansion_pak != 0 || track_index >= 6)) {
             mat3_copy(identity, pool->glow_mat);
@@ -86,12 +86,12 @@ void pp_car_explosion_spawn(s16 car_w)
             pool->pos[2] = vehicle->pos[2];
             if (pool->handle_4 != -1)
                 scene_node_free((s16)pool->handle_4, 0, 0);
-            pool->handle_4 = scene_node_create(NAT_AT(texframes, 162).res_id, &pool->glow_mat[0], (s16)-1, 335872);
+            pool->handle_4 = scene_node_create(ARRAY_AT(texframes, 162).res_id, &pool->glow_mat[0], (s16)-1, 335872);
             pool->alpha = 95;
             pool->phase = 0;
-            NAT_AT(models, pool->handle_4).scaleA = explosion_extra_scale;
-            NAT_AT(models, pool->handle_4).scaleB = explosion_glow_scale_b;
-            NAT_AT(models, pool->handle_4).v3C = 0xFFFFFF00u | 95u;
+            ARRAY_AT(models, pool->handle_4).scaleA = explosion_extra_scale;
+            ARRAY_AT(models, pool->handle_4).scaleB = explosion_glow_scale_b;
+            ARRAY_AT(models, pool->handle_4).v3C = 0xFFFFFF00u | 95u;
         }
         pool->life = explosion_particles_life;
         pool->timer = explosion_glow_timer;

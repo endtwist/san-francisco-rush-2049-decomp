@@ -10,7 +10,7 @@
  * ROM: none (C helper)  PointInDir
  * Native: Target and EffectNode records; PointInDir was LookInDir on the matrix local (its callee fills the local, which then goes to the target by mat3_copy).
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 EffectNode *effect_node_alloc(void);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
@@ -21,7 +21,7 @@ void pp_target_visual_start(Target *t);
 
 void pp_target_visual_start(Target *t)
 {
-    const ObjectModel *info = &object_models[nat_idx(t->type, 131)];
+    const ObjectModel *info = &object_models[array_idx(t->type, 131)];
     const CarData *car;
     EffectNode *v;
     f32 uvs[9];
@@ -35,7 +35,7 @@ void pp_target_visual_start(Target *t)
     v->value = 0.0333333f;
     t->state = 4;
     t->flags = (u8)(t->flags & ~6);
-    car = &game_car[nat_idx(t->slot, 6)];
+    car = &game_car[array_idx(t->slot, 6)];
     LookInDir(car->vel, (f32 (*)[3])uvs);
     mat3_copy(uvs, t->uv);
     v->next = freelist;

@@ -15,8 +15,8 @@
  * ROM: 0x80012234 (372 bytes)
  */
 #include "native/types.h"
-#include "native/nat_heap.h"
-#include "native/nat_gbi.h"
+#include "native/heap.h"
+#include "native/gbi.h"
 #include "musyx.h"
 
 u32 pp_dcache_create_dirty_range(u32 a0, u32 a1);

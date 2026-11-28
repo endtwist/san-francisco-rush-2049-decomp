@@ -8,8 +8,8 @@
  * ROM: 0x800F1D04 (888 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_idx.h"
+#include "native/array_bounds.h"
+#include "native/array_idx.h"
 #include "native/rank_id.h"
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
 u8 *pp_strcpy(u8 *dest, const u8 *src);
@@ -25,58 +25,58 @@ s16 pp_name_table_find_or_add(const u8 *name)
     s16 oldest;
     s16 best = 0;
     s32 slot;
-    NatIndexUnion victim;
+    IndexUnion victim;
 
     for (i = 0; i < 20; i++) {
-        NAT_AT(name_table_ages, i) = (u16)(NAT_AT(name_table_ages, i) + 1);
+        ARRAY_AT(name_table_ages, i) = (u16)(ARRAY_AT(name_table_ages, i) + 1);
     }
     for (i = 0; i < 20; i++) {
-        if (pp_strcmp(NAT_AT(name_table, i).chars, name) == 0) {
-            NAT_AT(name_table_ages, i) = 0;
+        if (pp_strcmp(ARRAY_AT(name_table, i).chars, name) == 0) {
+            ARRAY_AT(name_table_ages, i) = 0;
             return i;
         }
     }
     for (i = 0; i < 20; i++) {
-        if (NAT_AT(name_table, i).chars[0] == 0) {
-            pp_strcpy(NAT_AT(name_table, i).chars, name);
-            NAT_AT(name_table_ages, i) = 0;
+        if (ARRAY_AT(name_table, i).chars[0] == 0) {
+            pp_strcpy(ARRAY_AT(name_table, i).chars, name);
+            ARRAY_AT(name_table_ages, i) = 0;
             return i;
         }
     }
     for (i = 0; i < 20; i++) {
-        NAT_AT(uses, i) = 0;
+        ARRAY_AT(uses, i) = 0;
     }
     for (j = 0; j < 12; j++) {
         for (k = 0; k < 15; k++) {
-            slot = rank_id_name_row_below(NAT_AT(rank_ids[NAT_IDX(j, 12)].id, k), 20);
+            slot = rank_id_name_row_below(ARRAY_AT(rank_ids[ARRAY_IDX(j, 12)].id, k), 20);
             if (slot >= 0) {
                 uses[slot] = (s16)(uses[slot] + 1);
             }
         }
     }
     for (i = 0; i < 20; i++) {
-        if (NAT_AT(uses, i) == 0) {
-            pp_strcpy(NAT_AT(name_table, i).chars, name);
-            NAT_AT(name_table_ages, i) = 0;
+        if (ARRAY_AT(uses, i) == 0) {
+            pp_strcpy(ARRAY_AT(name_table, i).chars, name);
+            ARRAY_AT(name_table_ages, i) = 0;
             return i;
         }
     }
     oldest = 0;
     for (i = 0; i < 20; i++) {
-        if (oldest < NAT_AT(name_table_ages, i)) {
-            oldest = (s16)NAT_AT(name_table_ages, i);
+        if (oldest < ARRAY_AT(name_table_ages, i)) {
+            oldest = (s16)ARRAY_AT(name_table_ages, i);
             best = i;
         }
     }
     victim = rank_id_name_row(best);
     for (j = 0; j < 12; j++) {
         for (k = 0; k < 15; k++) {
-            if (rank_id_same(NAT_AT(rank_ids[NAT_IDX(j, 12)].id, k), victim)) {
-                NAT_AT(rank_ids[NAT_IDX(j, 12)].id, k) = rank_id_none();
+            if (rank_id_same(ARRAY_AT(rank_ids[ARRAY_IDX(j, 12)].id, k), victim)) {
+                ARRAY_AT(rank_ids[ARRAY_IDX(j, 12)].id, k) = rank_id_none();
             }
         }
     }
-    pp_strcpy(NAT_AT(name_table, best).chars, name);
-    NAT_AT(name_table_ages, best) = 0;
+    pp_strcpy(ARRAY_AT(name_table, best).chars, name);
+    ARRAY_AT(name_table_ages, best) = 0;
     return best;
 }

@@ -9,7 +9,7 @@
  * ROM: 0x800B574C (332 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 #include "native/lang_table.h"
 #include "render/rdl_text.h"
 UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 anim, s32 anim_id, s32 own);
@@ -33,9 +33,9 @@ void video_options_title_box_set(void)
     u32 line;
 
     memset(buf, 0, sizeof buf);
-    nat_text_lock_take();
+    text_mutex_take();
     pp_text_font_set(13);
-    nat_text_lock_give();
+    text_mutex_give();
     if (video_options.controller_flag != 0) {
         RdlArg args[3];
 

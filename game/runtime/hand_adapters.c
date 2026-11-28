@@ -9,8 +9,8 @@
  */
 #include <stdio.h>
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
 #include "race/race.h"
 u32 snd_play(u32 index, u32 other, u32 value, u8 mode);                       /* memory/snd_play.c */
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...);  /* memory/event_post.c */
@@ -29,7 +29,7 @@ static void fwd_hud_message(s32 a0, f32 a1, s32 a2, s32 a3, s32 s10, s32 s14, s3
 }
 static void fwd_format_time(f32 t, u32 dst, s32 mode)
 {
-    (void)pp_time_to_digits(t, (u8 *)nat_map_host(dst), (u8)mode);
+    (void)pp_time_to_digits(t, (u8 *)n64_map_host(dst), (u8)mode);
 }
 static f32 fwd_music_get(void) { return viGetTimeToDeadline(); }
 static void fwd_music_set(f32 v) { bv_deadline_add(v); }

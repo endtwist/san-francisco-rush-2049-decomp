@@ -22,7 +22,7 @@
  * stunt_detect_endo=modes/stunt_detect_endo.c, stunt_detect_wheelie=modes/stunt_detect_wheelie.c
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void pp_stunt_award(s32 idx, s32 code, s32 hits);
 void pp_stunt_detect_roll(s32 idx);
@@ -69,8 +69,8 @@ static void flags_or(StuntTrick *p, u32 mask)
  * at least two axes past 0.4713) */
 static void spin_check(s32 i)
 {
-    StuntTrick *p = &NAT_AT(stunt_tricks, i);
-    const CarData *c = &NAT_AT(game_car, i);
+    StuntTrick *p = &ARRAY_AT(stunt_tricks, i);
+    const CarData *c = &ARRAY_AT(game_car, i);
 
     if (p->flags & TRICK_SPIN_AIR) {
         s32 n = 0;
@@ -106,10 +106,10 @@ static void spin_check(s32 i)
 /* inlined the air-time detector: air time (one score 9 per second beyond 5 s) */
 static void air_time(s32 i)
 {
-    StuntTrick *p = &NAT_AT(stunt_tricks, i);
+    StuntTrick *p = &ARRAY_AT(stunt_tricks, i);
 
     if (p->flags & TRICK_AIR_TIME) {
-        if (g_mode_addr > 0 || (NAT_AT(game_car, i).flags & RECORD_BOOST_BIT)) {
+        if (g_mode_addr > 0 || (ARRAY_AT(game_car, i).flags & RECORD_BOOST_BIT)) {
             f32 r;
 
             p->air_end = race_clock;
@@ -130,7 +130,7 @@ static void air_time(s32 i)
 /* inlined the two-wheel detector: two-wheel driving (score 6 per 0.15 s beyond 0.25 s) */
 static void two_wheels(s32 i)
 {
-    StuntTrick *p = &NAT_AT(stunt_tricks, i);
+    StuntTrick *p = &ARRAY_AT(stunt_tricks, i);
 
     if (p->flags & TRICK_TWO_WHEEL) {
         if (g_mode_addr >= 3 || g_mode_addr < 2) {
@@ -191,7 +191,7 @@ void race_stunt_frame(void)
         s32 ok = 1;
 
         for (i = 0; i < num_humans; i++) {
-            if (NAT_AT(stunt_tricks, i).flags & TRICK_ACTIVE) {
+            if (ARRAY_AT(stunt_tricks, i).flags & TRICK_ACTIVE) {
                 ltimer = 0.0f;
                 ok = 0;
             }
@@ -203,10 +203,10 @@ void race_stunt_frame(void)
         }
     }
     for (i = 0; i < num_humans; i++) {
-        StuntTrick *p = &NAT_AT(stunt_tricks, i);
-        CarData *c = &NAT_AT(game_car, i);
-        Car *h = &NAT_AT(cars, i);
-        StuntScore *s = &NAT_AT(stunt_scores, i);
+        StuntTrick *p = &ARRAY_AT(stunt_tricks, i);
+        CarData *c = &ARRAY_AT(game_car, i);
+        Car *h = &ARRAY_AT(cars, i);
+        StuntScore *s = &ARRAY_AT(stunt_scores, i);
 
         if ((p->flags & TRICK_SCORING) && h->wing_deployed != 0)
             s->wing = s->wing + tick_dt;

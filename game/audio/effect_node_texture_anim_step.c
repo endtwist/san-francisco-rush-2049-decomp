@@ -12,9 +12,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_level_obj.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/level_obj.h"
 #include <string.h>
 
 void effect_node_free(EffectNode *node, s32 unlink);
@@ -39,7 +39,7 @@ void effect_node_texture_anim_step(EffectNode *obj, s16 mode)
         obj->value = 0.0625f;
         if (obj->count >= m->state) {
             const ObjectModel *kind;
-            kind = &NAT_AT(object_models, m->type);
+            kind = &ARRAY_AT(object_models, m->type);
             if (kind->flags & 4096) {
                 effect_node_free(obj, 1);
                 return;
@@ -54,8 +54,8 @@ void effect_node_texture_anim_step(EffectNode *obj, s16 mode)
         f = (s16)(m->texture + obj->count);
         if (f != m->base_texture) {
             id = (s16)m->node;
-            tex = NAT_AT(texframes, f).res_id;
-            NAT_AT(models, id).id = tex;
+            tex = ARRAY_AT(texframes, f).res_id;
+            ARRAY_AT(models, id).id = tex;
             m->base_texture = f;
         }
         return;

@@ -589,7 +589,7 @@ static s32 inflate_loop(Inflater *s)
  * pointer past the last byte written, the bit buffer and count of the last block, the pool base (the work block's address), size
  * and the bytes of it the tables took (8 per entry). Not reproduced: the code-length arrays the ROM also took from the pool (locals
  * here) and the tables' bytes in the work block (scratch the game never reads back). */
-u32 heap_payload_origin(const void *p);   /* native/nat_heap.h */
+u32 heap_payload_origin(const void *p);   /* native/heap.h */
 u32 boot_inflate_ram(const u8 *src, u32 len, u8 *dst, u32 dst_cap)
 {
     Inflater state;

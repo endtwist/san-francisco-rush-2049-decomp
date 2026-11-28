@@ -14,10 +14,10 @@
  */
 #include "musyx_hooks.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_table.h"
+#include "native/layout.h"
+#include "native/table.h"
 #include "musyx_native.h"
-#include "native/nat_table.h"
+#include "native/table.h"
 #include "musyx.h"
 
 
@@ -29,7 +29,7 @@ void hw_voices_alloc(u16 count, u32 frequency)
     hw.voice_count = count;
     MX_CHECK_COUNT(hw.voice_count, ((AudioVoiceBlock *)0)->voice);
     block = mx_alloc(hw.voice_count * 104u, 0);
-    hw.voice_block = NAT_RECORD_REUSE(AudioVoiceBlock, block, hw.voice_count * 104u)->voice;   /* voice[0 .. count) at the block, the fields not set below as the block's bytes */
+    hw.voice_block = RECORD_REUSE(AudioVoiceBlock, block, hw.voice_count * 104u)->voice;   /* voice[0 .. count) at the block, the fields not set below as the block's bytes */
     hw.voice_slots = hw.voice_block;
     hw.sfd_buffer_index = 0;
     for (i = 0; i < hw.voice_count; i++) {

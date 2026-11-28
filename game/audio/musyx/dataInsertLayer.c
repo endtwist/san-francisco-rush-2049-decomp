@@ -14,7 +14,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 
 s32 dataInsertLayer(u16 id, const u8 *payload, u16 parameter)
@@ -24,9 +24,9 @@ s32 dataInsertLayer(u16 id, const u8 *payload, u16 parameter)
     LayerEntry *entry;
     MX_CHECK_COUNT(data_registry.layer_count, layer_table);
     hwDisableIrq();
-    for (i = 0; i < data_registry.layer_count && NAT_AT(layer_table, i).id < id; ++i) {}
+    for (i = 0; i < data_registry.layer_count && ARRAY_AT(layer_table, i).id < id; ++i) {}
     if (i < data_registry.layer_count) {
-        entry = &NAT_AT(layer_table, i);
+        entry = &ARRAY_AT(layer_table, i);
         if (entry->id != id) {
             if (data_registry.layer_count < 256) {
                 for (j = data_registry.layer_count - 1; j >= i; --j) {
@@ -43,7 +43,7 @@ s32 dataInsertLayer(u16 id, const u8 *payload, u16 parameter)
             return 0;
         }
     } else if (data_registry.layer_count < 256) {
-        entry = &NAT_AT(layer_table, i);
+        entry = &ARRAY_AT(layer_table, i);
         data_registry.layer_count = data_registry.layer_count + 1;
     } else {
         hwEnableIrq();

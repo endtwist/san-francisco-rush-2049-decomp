@@ -582,10 +582,10 @@
     "game/save/profile_ctrl_config_set.c",
     "game/save/profile_track_set.c",
     "game/save/profile_view_set.c",
-    "game/native/nat_platform.h",
-    "game/native/nat_platform.c",
-    "game/native/nat_host.h",
-    "game/native/nat_host.c",
+    "game/native/platform.h",
+    "game/native/platform.c",
+    "game/native/host.h",
+    "game/native/host.c",
     "game/core/os_shim.c",
     "game/core/core.h",
     "tools/native/callee_interfaces.py",
@@ -608,7 +608,7 @@
     "game/battle/battle_adapters.c",
     "game/battle/src",
     "game/runtime/hand_discovered.c",
-    "game/native/nat_dispatch.h",
+    "game/native/n64_dispatch.h",
     "tools/native/opaque_hand.tsv"
    ],
    "unit_files": [
@@ -687,7 +687,7 @@
     "ROM-only hand-port": 25,
     "callee of an owned unit": 9
    },
-   "goal": "Remove every 'ROM-only function (disposition convert)' escape and the unimplemented platform pieces. (1) The 23 rows of callee_interfaces.tsv still at disposition 'convert' (0x800B4360, title_pos_calc 0x800A6244, crash_effect_spawn 0x8008EA10, pak_note_flush_locked 0x800A2378, 0x800BE9E8, viewport_setup 0x80001B44, trk_scenery_cull 0x8009EBC0, pak_dirty_mark 0x800A1DD4, pak_note_flush 0x800A1F18, race_road_next 0x800B9F60, pak_note_check_repair 0x800C7818, pak_ghost_entry_add 0x800C7EC8, pak_ghost_save 0x800CC040, road 0x800CF06C, race_branch_remap 0x800D3430, rf_car_surface_layers 0x800DFBA0, ai_drive 0x800E4B58, highscore_name_entry_draw 0x80104704, battle overlay 0x8038A408, 0x8038C910, 0x8038CA24, 0x8038D3A4, 0x8039156C) have no registry entry, schedule row or diffcheck case. Per function: locate or write the C port from the decompilation and its recorded behaviour (never from rushtherock code), give it a registry entry (pp_info_<name>, thunk) so tools/native/record_calls records it, add it to the schedule inputs (callgraph.py, address_audit_merge.py), convert it to native C with a native-pointer signature recorded in callee_interfaces.tsv, verified with diffcheck (all recorded cases, perturbation 24, mutation V3) or, where no session calls it, with a targeted test with an assertion per branch and index. Done: no row of callee_interfaces.tsv has disposition 'convert'; schedule.md shows 0 'ROM-only function (disposition convert)' reasons. (2) Convert the units owned here (each blocked by one of these callees or by a callee that is itself owned here, callees first in wave order). Their pointer typing, if any, is added as rows to the table files. (3) Platform: verify measured against os_shim.c that nat_platform.c implements osCreateThread/osStartThread/osStopThread (hand-off order of the audio and frame threads), osMotorInit/__osMotorAccess (rumble sink, same call sequence), osContInit, the Controller Pak file system (osPfsInitPak, osPfsFileState, osPfsFreeBlocks, osPfsDeleteFile, osPfsReadWriteFile on a host pak image) with no stub body left, and that the two platform units audio_task_submit and hw_task_submit take the AudioTask struct (design_decisions.tsv 'platform' rows); extend platform_test where a path is not covered and report the measured counts in plans/native-conversion.md. (4) Re-state the 'keep' rows (pp_interp, pp_Hidden) as 'no ROM code in the end state' with their remaining callers (callgraph.py). Done for the task: every owned unit PASS in converted.tsv or has a targeted test; mutation V3 (80% bar) for each, rebuilding the boundary cases for the 11 functions of round 1 that fell below it where their files are owned here."
+   "goal": "Remove every 'ROM-only function (disposition convert)' escape and the unimplemented platform pieces. (1) The 23 rows of callee_interfaces.tsv still at disposition 'convert' (0x800B4360, title_pos_calc 0x800A6244, crash_effect_spawn 0x8008EA10, pak_note_flush_locked 0x800A2378, 0x800BE9E8, viewport_setup 0x80001B44, trk_scenery_cull 0x8009EBC0, pak_dirty_mark 0x800A1DD4, pak_note_flush 0x800A1F18, race_road_next 0x800B9F60, pak_note_check_repair 0x800C7818, pak_ghost_entry_add 0x800C7EC8, pak_ghost_save 0x800CC040, road 0x800CF06C, race_branch_remap 0x800D3430, rf_car_surface_layers 0x800DFBA0, ai_drive 0x800E4B58, highscore_name_entry_draw 0x80104704, battle overlay 0x8038A408, 0x8038C910, 0x8038CA24, 0x8038D3A4, 0x8039156C) have no registry entry, schedule row or diffcheck case. Per function: locate or write the C port from the decompilation and its recorded behaviour (never from rushtherock code), give it a registry entry (pp_info_<name>, thunk) so tools/native/record_calls records it, add it to the schedule inputs (callgraph.py, address_audit_merge.py), convert it to native C with a native-pointer signature recorded in callee_interfaces.tsv, verified with diffcheck (all recorded cases, perturbation 24, mutation V3) or, where no session calls it, with a targeted test with an assertion per branch and index. Done: no row of callee_interfaces.tsv has disposition 'convert'; schedule.md shows 0 'ROM-only function (disposition convert)' reasons. (2) Convert the units owned here (each blocked by one of these callees or by a callee that is itself owned here, callees first in wave order). Their pointer typing, if any, is added as rows to the table files. (3) Platform: verify measured against os_shim.c that platform.c implements osCreateThread/osStartThread/osStopThread (hand-off order of the audio and frame threads), osMotorInit/__osMotorAccess (rumble sink, same call sequence), osContInit, the Controller Pak file system (osPfsInitPak, osPfsFileState, osPfsFreeBlocks, osPfsDeleteFile, osPfsReadWriteFile on a host pak image) with no stub body left, and that the two platform units audio_task_submit and hw_task_submit take the AudioTask struct (design_decisions.tsv 'platform' rows); extend platform_test where a path is not covered and report the measured counts in plans/native-conversion.md. (4) Re-state the 'keep' rows (pp_interp, pp_Hidden) as 'no ROM code in the end state' with their remaining callers (callgraph.py). Done for the task: every owned unit PASS in converted.tsv or has a targeted test; mutation V3 (80% bar) for each, rebuilding the boundary cases for the 11 functions of round 1 that fell below it where their files are owned here."
   },
   {
    "id": "U2-types-model",

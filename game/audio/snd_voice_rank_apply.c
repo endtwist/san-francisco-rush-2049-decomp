@@ -13,9 +13,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_sndcmd.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/sndcmd.h"
 SndCmdSlot * snd_cmd_alloc(void);
 
 static s32 clock_deadline_passed(f32 x, f32 delta)
@@ -38,7 +38,7 @@ void snd_voice_rank_apply(SndPriorityNode *v, s32 dist)
         if (s->state_s32 != 2)
             return;
         c = snd_cmd_alloc();
-        NAT_AT(snd_stop_queue.slots, snd_cmds.stop_count++) = c;
+        ARRAY_AT(snd_stop_queue.slots, snd_cmds.stop_count++) = c;
         c->kind = 5;
         snd_cmd_set_node(c, s);
         s->msg_count++;
@@ -48,7 +48,7 @@ void snd_voice_rank_apply(SndPriorityNode *v, s32 dist)
         return;
     if (s->pos_x > 0.1f || (!s->looped && s->mode == 1)) {
         c = snd_cmd_alloc();
-        NAT_AT(snd_start_queue.slots, snd_cmds.start_count++) = c;
+        ARRAY_AT(snd_start_queue.slots, snd_cmds.start_count++) = c;
         c->kind = 3;
         snd_cmd_set_node(c, s);
         s->msg_count++;

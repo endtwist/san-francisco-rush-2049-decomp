@@ -8,16 +8,16 @@
  *
  * ROM: 0x800C2004 (520 bytes)  stunt_detect_wheelie
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
- * Native: the stunt award of the private copy is nat_stunt_award (native/nat_stunt.h, shared by the converted detector files); cars[idx].wheel_gap[] are the wheel load measures.
+ * Native: the stunt award of the private copy is stunt_award_apply (native/stunt.h, shared by the converted detector files); cars[idx].wheel_gap[] are the wheel load measures.
  */
-#include "native/nat_stunt.h"
+#include "native/stunt.h"
 
 void pp_stunt_detect_wheelie(s32 idx);
 
 void pp_stunt_detect_wheelie(s32 idx)
 {
-    StuntTrick *p = &NAT_AT(stunt_tricks, idx);
-    Car *h = &NAT_AT(cars, idx);
+    StuntTrick *p = &ARRAY_AT(stunt_tricks, idx);
+    Car *h = &ARRAY_AT(cars, idx);
     s32 fl = p->flags;
     f32 r;
 
@@ -30,7 +30,7 @@ void pp_stunt_detect_wheelie(s32 idx)
             if (r > 0.25f) {
                 r = r - 0.25f;
                 while (r > 0.0f) {
-                    nat_stunt_award(idx, 7);
+                    stunt_award_apply(idx, 7);
                     r = r - 0.15f;
                 }
             }

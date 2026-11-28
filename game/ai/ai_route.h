@@ -1,7 +1,7 @@
 /*
  * ai_route.h -- the route data the AI functions read: the points of a route and the table of the AI's float constants.
  *
- * A route's points are road_data_load's typed route lists (route_list_point, native/nat_track_b6.h: x, y, z, speed, type). The checkpoint rows hold the first point of each path and the point count each path has reached by that row
+ * A route's points are road_data_load's typed route lists (route_list_point, native/track_b6.h: x, y, z, speed, type). The checkpoint rows hold the first point of each path and the point count each path has reached by that row
  * (ai_checkpoint_reach).
  *
  * ROM: none (C helper)
@@ -11,9 +11,9 @@
 #include <stddef.h>
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
-#include "native/nat_track_b6.h"
+#include "native/layout.h"
+#include "native/array_idx.h"
+#include "native/track_b6.h"
 #include "native/loaders/nl_gen.h"
 
 /* the navigation record keeps the car's point index and path in the high halves of the words nav_point and route (the low half of route is the preferred path) */

@@ -8,7 +8,7 @@
  * ROM: 0x800A4934 (400 bytes)
  */
 #include "native/types.h"
-#include "native/nat_gfx2d.h"
+#include "native/gfx2d.h"
 #include "frontend/text_native.h"
 
 void pp_ui_dl_begin(void)

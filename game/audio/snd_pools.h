@@ -5,7 +5,7 @@
  * snd_listener_voice_pools_init makes the records over two heap blocks and chains them into four lists (snd_listener_free_list, snd_listener_list,
  * voice_entity_free_list, voice_entity_active_list). Freeing a block ends its records (heap_free), but the original does not clear the lists: their
  * head and tail words keep naming records of the freed blocks until snd_listener_voice_pools_init sets them again (no code walks them before: the
- * pools are gone, snd_buffers.listener / .voice_manager are NULL). snd_pool_words_save takes the eight places before the free (nat_heap_stale_place);
+ * pools are gone, snd_buffers.listener / .voice_manager are NULL). snd_pool_words_save takes the eight places before the free (heap_stale_place);
  * snd_pool_words_restore points the members at those places again afterwards (where no record stands any more), so the words stay the
  * original's. Both are defined in voice_buffers_free.c.
  */

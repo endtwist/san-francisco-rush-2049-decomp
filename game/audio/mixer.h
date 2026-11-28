@@ -4,7 +4,7 @@
  * Replaces the RSP audio microcode stage (task type 2) with
  * a host synthesiser: it reads the voice state the CPU-side MusyX engine
  * wrote for one audio task (the AudioBlocks of native/types.h that the engine hands to
- * nat_audio_task_submit) and synthesises directly at the host output
+ * audio_task_hand_off) and synthesises directly at the host output
  * rate (e.g. 48 kHz): ADPCM decode of the sample-cache bytes each voice points
  * at (pieces), resample at the voice pitch with a windowed-sinc interpolator,
  * apply the four per-voice envelope ramps (left, right and the two effect

@@ -7,7 +7,7 @@
  *
  * Native: h is the PakEntrySlot of the ghost's pak entry.
  */
-#include "native/nat_ghost.h"
+#include "native/ghost.h"
 
 s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
 

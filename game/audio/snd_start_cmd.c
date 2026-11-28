@@ -11,11 +11,11 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "audio/snd_looped.h"
-#include "native/nat_locks.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_bits.h"
-#include "native/nat_sndnode.h"
+#include "native/mutexes.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/bits.h"
+#include "native/sndnode.h"
 #include <string.h>
 SndCmdSlot * snd_cmd_alloc(void);
 
@@ -24,7 +24,7 @@ u32 snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z)
     SndCmdSlot *object;
     SndNode *node;
     u32 result;
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     object = snd_cmd_alloc();
     object->kind = 2;
     object->value = value;
@@ -38,11 +38,11 @@ u32 snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z)
     node->paused_u8 = 0;
     node->msg_count = 1;
     node->looped = snd_looped_flag(index);
-    object->f8 = nat_clampf(x, 0.0f, 1.0f);
-    object->f12 = nat_clampf(y, -1.0f, 1.0f);
-    object->f16 = nat_clampf(z, -1.0f, 1.0f);
+    object->f8 = lib_clampf(x, 0.0f, 1.0f);
+    object->f12 = lib_clampf(y, -1.0f, 1.0f);
+    object->f16 = lib_clampf(z, -1.0f, 1.0f);
     result = node->tag;
-    nat_lock_give(NAT_LOCK_SOUND);
-    nat_snd_cmd_send(object);
+    mutex_give(MUTEX_SOUND);
+    snd_cmd_send(object);
     return result;
 }

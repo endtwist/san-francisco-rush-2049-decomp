@@ -9,7 +9,7 @@
  * ROM: 0x80022324 (172 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "musyx.h"
 
 
@@ -20,7 +20,7 @@ u8 synth_mcmd_send_keyoff(VoiceState *voice, MacroCommand *command)
     id = (((command->word0 >> 8) & 0xFF) + voice->base_key) << 8;
     id = id | ((command->word0 >> 16) << 16);
     for (i = 0; i < snd_voice_config.voice_count; ++i) {
-        if ((id | i) == synth_voice_table[NAT_IDX(i, 32)].identifier)
+        if ((id | i) == synth_voice_table[ARRAY_IDX(i, 32)].identifier)
             macSetExternalKeyoff(id | i);
     }
     return 0;

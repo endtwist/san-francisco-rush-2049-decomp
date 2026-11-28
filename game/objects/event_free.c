@@ -7,9 +7,9 @@
  * ROM: 0x80098874 (100 bytes)
  *
  * Native: the entry is an event node (EventNode: handle, busy, active); the two list operations are the
- * event list helpers of nat_event.h on the list headers of the model (as in event_post).
+ * event list helpers of event.h on the list headers of the model (as in event_post).
  */
-#include "native/nat_event.h"
+#include "native/event.h"
 
 void pp_event_free(EventNode *ev);
 
@@ -17,9 +17,9 @@ void pp_event_free(EventNode *ev)
 {
     ev->handle = (u32)((s32)ev->handle & snd_handle.index_mask);
     if (ev->active != 0) {
-        pp_list_remove((NatList *)&event_list, ev);
+        pp_list_remove((HostList *)&event_list, ev);
         ev->active = 0;
     }
-    pp_list_insert_before((NatList *)&event_free_list, ev, event_free_list.head);
+    pp_list_insert_before((HostList *)&event_free_list, ev, event_free_list.head);
     ev->busy = 1;
 }

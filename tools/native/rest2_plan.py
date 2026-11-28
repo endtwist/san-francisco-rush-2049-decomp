@@ -7,7 +7,7 @@ Measures, over every non-test, non-generated source of game/ (classes of tools/n
 runtime-other):
   1. hits   the addr / cpu / dispatch / image hits of end_state_audit.py (same patterns, same raw-line counting, so the totals
             reconcile with its table) per file and per function; the registry-macro call sites (macrocall) and the bridge forms
-            (nat_map_n64 / nat_map_host / nat_local_* ...) are counted the same way. A function is a function definition, a
+            (n64_map / n64_map_host / n64_local_* ...) are counted the same way. A function is a function definition, a
             `#define` (header macros), or "(file scope)" / "(file scope NAME)" for tables and declarations. `code` is the same
             count with comments and string literals blanked.
   2. rom    every ROM / overlay function the game reaches through the registry or by address and the C definition it has:
@@ -17,8 +17,8 @@ runtime-other):
             The ROM function inventory (tools/coverage/data/functions.csv, minus dead.tsv) gives the live functions that no
             registration serves: those have no C definition.
   3. iface  every function that still takes or returns an N64 address: an integer parameter (u32/s32/int...) used as an address
-            (argument of pp_ld_* / pp_st_* / pp_p / pp_copy / nat_mem_* / nat_map_host / gc_r* ...), or an integer return that is
-            a nat_map_n64 (or a variable assigned from one), with its callers (direct calls by name, registry macro uses and
+            (argument of pp_ld_* / pp_st_* / pp_p / pp_copy / n64_mem_* / n64_map_host / gc_r* ...), or an integer return that is
+            a n64_map (or a variable assigned from one), with its callers (direct calls by name, registry macro uses and
             literal pp_call addresses of its ROM address) by file.
   4. lanes  at most --lanes lanes of whole files: files joined by an address-interface callee and its callers are one unit
             (the callee and all its callers change in one lane); units balanced by weight.
@@ -36,9 +36,9 @@ import end_state_audit as E
 CATS_REQUESTED = ('addr', 'cpu', 'dispatch', 'image')
 CATS = CATS_REQUESTED + ('macrocall', 'bridge')
 INT_TYPES = re.compile(r'^(?:const\s+)?(?:volatile\s+)?(?:u8|u16|u32|s8|s16|s32|int|unsigned|unsigned int|long|unsigned long|uintptr_t|intptr_t|size_t)$')
-ADDR_USERS = re.compile(r'\b(pp_ld_[us](?:8|16|32)|pp_st_[us](?:8|16|32)|pp_ld_f|pp_st_f|pp_p|pp_copy|pp_zero|pp_mem\w*|nat_mem_\w+|nat_map_host|nat_ptr\w*|nat_obj_at|nat_alias\w*|'
+ADDR_USERS = re.compile(r'\b(pp_ld_[us](?:8|16|32)|pp_st_[us](?:8|16|32)|pp_ld_f|pp_st_f|pp_p|pp_copy|pp_zero|pp_mem\w*|n64_mem_\w+|n64_map_host|n64_ptr\w*|n64_obj_at|n64_alias\w*|'
                         r'gc_r(?:s?8|s?16|32|f32|f64)|gc_w(?:8|16|32|f32|f64)|gc_read|gc_write|gc_copy|gc_zero|fe_[rw](?:8|16|32))\s*\(')
-ADDR_MAKERS = re.compile(r'\b(nat_map_n64|nat_alias_n64|nat_obj_n64|nat_addr\w*|nat_local_addr)\s*\(')
+ADDR_MAKERS = re.compile(r'\b(n64_map|n64_alias_n64|n64_obj_n64|n64_addr\w*|n64_local_addr)\s*\(')
 
 
 # ---------------------------------------------------------------------------------------------------------- source parsing
@@ -377,7 +377,7 @@ def functions_of(meas):
 
 
 def is_base(arg, name):
-    """the argument is the parameter or the parameter plus / minus an offset: an address built on it (NAT_AT(tbl, name) is an index: no)"""
+    """the argument is the parameter or the parameter plus / minus an offset: an address built on it (ARRAY_AT(tbl, name) is an index: no)"""
     a = re.sub(r'\s+', '', arg)
     prev = None
     while a != prev:
@@ -417,7 +417,7 @@ def iface_section(meas, rom):
         names = {n: i for i, (t, n) in enumerate(u['params']) if n and is_int(t)}
         if names:
             for m in users[p].finditer(body):
-                nargs = 2 if m.group(1) in ('pp_copy', 'nat_mem_copy', 'gc_copy') else 1
+                nargs = 2 if m.group(1) in ('pp_copy', 'n64_mem_copy', 'gc_copy') else 1
                 args = split_top(call_args(body, m.end()))[:nargs]
                 for n, i in names.items():
                     if any(is_base(a, n) for a in args):
@@ -503,8 +503,8 @@ def iface_section(meas, rom):
                 r = rom['reached'][addr]
                 reg_sites = r['macro_sites'] + r['literal_sites']
                 reg_files = sorted(r['files'])
-            base = re.sub(r'^(pp_shim_|pp_|k_|bl_|bi_|bp_|bsp_|nat_)', '', name)
-            alt = sorted({x for x in (name, base, rname or '', 'nat_' + base) if x in typed})
+            base = re.sub(r'^(pp_shim_|pp_|k_|bl_|bi_|bp_|bsp_|lib_)', '', name)
+            alt = sorted({x for x in (name, base, rname or '', 'lib_' + base) if x in typed})
             rows.append({'function': name, 'file': p, 'class': meas[p]['class'], 'ret': u['ret'], 'params': params, 'returns_address': name in addr_ret,
                          'rom_name': rname, 'rom_address': ('0x%08X' % addr) if addr is not None else None, 'callers': callers,
                          'registry_sites': reg_sites, 'registry_files': reg_files, 'lines': [u['start'], u['end']],
@@ -526,7 +526,7 @@ def typed_alternatives():
             b = blank(open(os.path.join('game/native', f), errors='replace').read())
             for m in re.finditer(r'\b(\w+)\s*\(([^()]*\*[^()]*)\)\s*[;{]', b):
                 names.add(m.group(1))
-                names.add(re.sub(r'^nat_', '', m.group(1)))
+                names.add(re.sub(r'^lib_', '', m.group(1)))
     return names
 
 
@@ -666,7 +666,7 @@ def hits_section(meas):
 def link_words(meas, top=400):
     cnt = collections.Counter()
     where = collections.defaultdict(set)
-    rx = re.compile(r'\b(nat_map_host|nat_ptr\w*)\s*\(')
+    rx = re.compile(r'\b(n64_map_host|n64_ptr\w*)\s*\(')
     for p, d in meas.items():
         b = d['blank']
         for m in rx.finditer(b):
@@ -699,7 +699,7 @@ def nodef_rows(rom):
             note = 'its address or name is cited only by the hand kernel / shim sources: its work is inside another function there; give it its own typed C definition'
         else:
             kind = 'write'
-            note = 'no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h'
+            note = 'no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h'
         out.append({**r, 'disposition': kind, 'note': note})
     return out
 
@@ -707,16 +707,16 @@ def nodef_rows(rom):
 COMMON_RULES = [
     'Code phase: write all the code first; the only check is that the game library, the native library and the runner link build (-j2, build dir /tmp/<branch>, deleted afterwards) and that files including native/types.h pass -fsyntax-only. No diffcheck, mutation, G-ram, run_all.sh, playthrough or other suites until the Test phase.',
     'The code must be behaviour-identical to the original: it is verified per function at the end.',
-    'End state per function: native structs, typed pointers, real locals, structured control flow; no pp_ld_* / pp_st_* / pp_p / pp_copy / pp_zero, no nat_mem_*, no registry call (pp_call_*, CI/CV, rom_* macros, fe_t3_*), no read of gc_rdram or the residue image.',
+    'End state per function: native structs, typed pointers, real locals, structured control flow; no pp_ld_* / pp_st_* / pp_p / pp_copy / pp_zero, no n64_mem_*, no registry call (pp_call_*, CI/CV, rom_* macros, fe_t3_*), no read of gc_rdram or the residue image.',
     'A callee whose interface takes or returns an N64 address gets a typed native interface in the lane that owns it and every caller in that lane changes with it (the `iface` rows with an empty typed_alternative are inside one lane with all their callers; rows with a typed_alternative are replaced by that function at each caller, and the old callee is deleted by the final lane).',
     'rushtherock is names and facts only; never commit ROM-derived data; no downloads, no push; no sub-agents; commit often; no attribution lines.',
 ]
 
 LEFT_MAP = [
-    ('The address view itself (nat_mem_*, residue image, gc_mem_ops routing, nat_attach / nat_boot_import as an address space, pp_ld_/pp_st_ for game state)',
-     'every lane removes its own uses; L16 (final) deletes the view: core/core.c, runtime/pp_rt.h, native/native_ser.c address functions, the residue, gc_mem_ops, nat_attach / nat_boot_import as address space'),
+    ('The address view itself (n64_mem_*, residue image, gc_mem_ops routing, n64_attach / n64_boot_import as an address space, pp_ld_/pp_st_ for game state)',
+     'every lane removes its own uses; L16 (final) deletes the view: core/core.c, runtime/pp_rt.h, native/n64_ser.c address functions, the residue, gc_mem_ops, n64_attach / n64_boot_import as address space'),
     ('Hand-written kernel and boot code on emulated kernel objects (boot_os, boot_libultra, boot_spine, boot_pfs, boot_inflate, boot_online, boot_gfx, boot_res, audio_thread, race_load, core.c, os_shim.c, shims.c, pp_registry.c)',
-     'kernel lane (boot, audio_thread, race_load onto typed queues / threads / pak of nat_platform.h; the 51 libultra / libgcc functions that have no C definition); the hub lane holds the boot files that call the hub callees; the final lane removes core/os_shim.c and runtime/shims and links nat_platform.c'),
+     'kernel lane (boot, audio_thread, race_load onto typed queues / threads / pak of platform.h; the 51 libultra / libgcc functions that have no C definition); the hub lane holds the boot files that call the hub callees; the final lane removes core/os_shim.c and runtime/shims and links platform.c'),
     ('Core-memory hand ports (input.c, debugmenu.c, ghost.c, texanim.c, physics/helpers.c, physics_host.c, ai_driver.c, anim_path.c; stunt.c and pak.c out of lib.mk)',
      'handports lane (the files are converted to the model; modes/stunt.c and modes/pak.c are not built: delete them or move them under modes/test/)'),
     ('Registry dispatch (rom_calls.h 1,200 macros, pp_rt.h, records.h, state.h, 96 pp_call_* sites, 4,811 registry macro uses)',
@@ -780,16 +780,16 @@ def build(args):
         ln['directories'] = dict(dirs.most_common())
         t = ln['totals']
         ln['tasks'] = [
-            'Convert every function of `hits.by_file` in these files (addr %d, dispatch %d, image %d): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.' % (t['addr'], t['dispatch'], t['image']),
+            'Convert every function of `hits.by_file` in these files (addr %d, dispatch %d, image %d): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.' % (t['addr'], t['dispatch'], t['image']),
             'Replace the %d registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.' % t['macrocall'],
-            'Retype the u32 link words behind the %d bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.' % t['bridge'],
+            'Retype the u32 link words behind the %d bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.' % t['bridge'],
             'The %d address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane.' % len(ln['iface_callees']),
         ]
     kernel = [ln for ln in out_lanes if ln['theme'] == 'kernel'][0]
     kernel['no_c_functions'] = [r['addr'] + ' ' + r['name'] for r in nodef if r['disposition'] in ('write', 'folded')]
     kernel['tasks'] += [
-        'Move the hand kernel and boot code (boot_os, boot_libultra, boot_spine, boot_pfs, boot_inflate, boot_online, boot_gfx, boot_res, audio_thread, race_load) off emulated kernel objects: queues, threads, timers, pak and controllers are the typed objects of nat_platform.h (OSMesgQueue, OSThread, OSPfs ...), the loaders are the typed loaders of nat_res.h; the rom_osSendMesg / rom_osRecvMesg sites of every other lane call osSendMesg / osRecvMesg with `&queue`.',
-        'Write the %d ROM functions that have no C definition (`rom.no_c_definition`, dispositions write / folded) in C from the ROM disassembly (tools/dc), end-state style, typed over nat_platform.h state, in game/libultra/; record the %d c-operator rows as decisions in design_decisions.tsv.' % (sum(1 for r in nodef if r['disposition'] in ('write', 'folded')), sum(1 for r in nodef if r['disposition'] == 'c-operator')),
+        'Move the hand kernel and boot code (boot_os, boot_libultra, boot_spine, boot_pfs, boot_inflate, boot_online, boot_gfx, boot_res, audio_thread, race_load) off emulated kernel objects: queues, threads, timers, pak and controllers are the typed objects of platform.h (OSMesgQueue, OSThread, OSPfs ...), the loaders are the typed loaders of res.h; the rom_osSendMesg / rom_osRecvMesg sites of every other lane call osSendMesg / osRecvMesg with `&queue`.',
+        'Write the %d ROM functions that have no C definition (`rom.no_c_definition`, dispositions write / folded) in C from the ROM disassembly (tools/dc), end-state style, typed over platform.h state, in game/libultra/; record the %d c-operator rows as decisions in design_decisions.tsv.' % (sum(1 for r in nodef if r['disposition'] in ('write', 'folded')), sum(1 for r in nodef if r['disposition'] == 'c-operator')),
     ]
     hand = [ln for ln in out_lanes if ln['theme'] == 'handports'][0]
     hand['tasks'] += ['modes/stunt.c and modes/pak.c are not in lib.mk: delete them (their native units exist) or move them under modes/test/; input.c, debugmenu.c, ghost.c, texanim.c, helpers.c, physics_host.c, ai_driver.c, anim_path.c become model code.']
@@ -799,8 +799,8 @@ def build(args):
     final = [ln for ln in out_lanes if ln['theme'] == 'final'][0]
     final['after'] = [ln['id'] for ln in out_lanes if ln is not final]
     final['tasks'] += [
-        'Runs after every other lane is merged. Delete the address view (core/core.c accessors, runtime/pp_rt.h pp_ld_/pp_st_/pp_p/pp_copy/pp_zero, native/native_ser.c nat_mem_* / nat_attach / nat_boot_import as address space / the residue / gc_mem_ops), the registry (runtime/rom_calls.h, records.h, state.h, registry_prod.c, pp_registry.c, hand_adapters.c, hand_discovered.c, pp_fallback_stub.c, the adapter lanes), core/os_shim.c and runtime/shims (link nat_platform.c in the game library), and every bridge helper no caller uses any more (nat_map_*, nat_local_*, nb_*, lk_*).',
-        'Image consumers: gc_mixer_render_task reads the native AudioBlocks that hw_task_submit hands to nat_audio_task_submit; the app bridge (gcb.c) registers the audio sink; display lists are native command arrays.',
+        'Runs after every other lane is merged. Delete the address view (core/core.c accessors, runtime/pp_rt.h pp_ld_/pp_st_/pp_p/pp_copy/pp_zero, native/n64_ser.c n64_mem_* / n64_attach / n64_boot_import as address space / the residue / gc_mem_ops), the registry (runtime/rom_calls.h, records.h, state.h, registry_prod.c, pp_registry.c, hand_adapters.c, hand_discovered.c, pp_fallback_stub.c, the adapter lanes), core/os_shim.c and runtime/shims (link platform.c in the game library), and every bridge helper no caller uses any more (n64_map_*, n64_local_*, nb_*, lk_*).',
+        'Image consumers: gc_mixer_render_task reads the native AudioBlocks that hw_task_submit hands to audio_task_hand_off; the app bridge (gcb.c) registers the audio sink; display lists are native command arrays.',
     ]
     for ln in out_lanes:
         ln.setdefault('after', [])
@@ -841,7 +841,7 @@ def build(args):
                                     'by_disposition': dict(collections.Counter(r['disposition'] for r in nodef)), 'functions': nodef,
                                     'reached_through_registry_or_address': sum(1 for r in nodef if r['reached_by_game_code'])},
                 'method': 'reached = rom_calls.h macros used by non-test code + literal addresses of pp_call_* / CI / CV / fe_t3_* + static targets of the computed calls (dispatch_targets.tsv, dispatch_sites.tsv) + targets observed in the 22 sessions (callgraph_dynamic.tsv); served = PPPortInfo registrations of non-test code + the shim table; no_c_definition = live functions of tools/coverage/data/functions.csv (minus dead.tsv) that no registration serves'},
-        'iface': {'method': 'integer parameters used as addresses (first argument of pp_ld_*/pp_st_*/pp_p/nat_map_host/nat_mem_*/gc_r*/gc_w* and the local accessor macros built on them, or passed bare to such a parameter), integer returns of nat_map_n64 / nat_alias_n64 / nat_obj_n64 / nat_local_addr; callers = direct calls by name + the registry macro / literal call files of the ROM address',
+        'iface': {'method': 'integer parameters used as addresses (first argument of pp_ld_*/pp_st_*/pp_p/n64_map_host/n64_mem_*/gc_r*/gc_w* and the local accessor macros built on them, or passed bare to such a parameter), integer returns of n64_map / n64_alias_n64 / n64_obj_n64 / n64_local_addr; callers = direct calls by name + the registry macro / literal call files of the ROM address',
                   'callees': [{**x, 'lane': lane_of.get(x['file'])} for x in rows if seed_of(x['file']) != 'final'],
                   'address_view_primitives': [{'function': x['function'], 'file': x['file'], 'caller_files': len(x['callers']), 'caller_sites': sum(x['callers'].values())} for x in rows if seed_of(x['file']) == 'final']},
         'registry': {'macros_defined': len(rom['macro_map']), 'macro_sites': sum(r['macro_sites'] for r in reg_calls), 'literal_sites': sum(r['literal_sites'] for r in reg_calls),

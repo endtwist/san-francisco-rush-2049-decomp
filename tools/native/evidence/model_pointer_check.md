@@ -39,7 +39,7 @@ patch to tools/playable/run.c (not committed: the reference tree is not edited);
 | check | pointer word | target root | images | first image | example |
 |---|---|---|---|---|---|
 | mid | blits.name (0x80146250) | countdown_texture_names (countdown_texture_names_t x1) | 96 | battle@392(00000010) | -> 0x801202B8 rem 48 |
-| mid | dma_list_done (0x80153F1C) | hw (hw_t x1) | 172 | attract@332(00000004) | -> 0x800382B0 rem 680; a message queue: the native queues are platform handles (nat_queues.h NAT_Q_DMA), not model state |
+| mid | dma_list_done (0x80153F1C) | hw (hw_t x1) | 172 | attract@332(00000004) | -> 0x800382B0 rem 680; a message queue: the native queues are platform handles (service_queues.h SERVICE_QUEUE_DMA), not model state |
 | mid | frame_quad_blits.texname (0x801141F8) | countdown_texture_names (countdown_texture_names_t x1) | 633 | attract@56(00000002) | -> 0x801202B8 rem 48 |
 | mid | models.pal (0x8013053C) | cheat_mines_abort (cheat_mines_abort_t x1) | 12 | battle@692(00000100) | -> 0x801402B8 rem 1004 |
 | str_kind | board_blits_race.texname (0x80112AB8) | remap (remap_t x315) | 16880 | attract@56(00000002) | -> 0x8011FBA4 CONTROLS_LG |
@@ -104,10 +104,10 @@ Images: 211 reference images (the original port, c6757b7a) of 22 recorded sessio
 
 | check | pointer word | target root | images | first image | example |
 |---|---|---|---|---|---|
-| mid | dma_list_done (0x80153F1C) | hw (hw_t x1) | 172 | attract@332(00000004) | -> 0x800382B0 rem 680; a message queue: the native queues are platform handles (nat_queues.h NAT_Q_DMA), not model state |
+| mid | dma_list_done (0x80153F1C) | hw (hw_t x1) | 172 | attract@332(00000004) | -> 0x800382B0 rem 680; a message queue: the native queues are platform handles (service_queues.h SERVICE_QUEUE_DMA), not model state |
 | str_span | code_symbols.chars (0x80116FE4) | code_symbol_chars (u8 x32) | 211 | attract@56(00000002) | -> 0x8012108C BCDFGHJKLMNPQRTVWXY123456789@#%?; a 32-character table the code indexes (code_string_encode: chars[acc & 31]), never read as a string |
-| typed | camera_list_ptrs.camera (0x8013C300) | level_objects (LevelObject x130) <- AnimObj | 390 | attract@632(00000008) | -> 0x8014E860 target +0xE (2 bytes) not a member of the root; a view: the level pool records are LevelObject, Target and AnimObj to different callers (nat_level_obj.h; native_ser.c dormant views) |
-| typed | snd_voices.table (0x80144C48) | voice_slots_view (VoiceSlotView x17) <- VoiceSlot | 211 | attract@56(00000002) | -> 0x80215B00 target +0x2 (1 bytes) not a member of the root; a view: the voice table is VoiceSlot to the sound core and VoiceSlotView to the voice queries (native_ser.c dormant views) |
+| typed | camera_list_ptrs.camera (0x8013C300) | level_objects (LevelObject x130) <- AnimObj | 390 | attract@632(00000008) | -> 0x8014E860 target +0xE (2 bytes) not a member of the root; a view: the level pool records are LevelObject, Target and AnimObj to different callers (level_obj.h; n64_ser.c dormant views) |
+| typed | snd_voices.table (0x80144C48) | voice_slots_view (VoiceSlotView x17) <- VoiceSlot | 211 | attract@56(00000002) | -> 0x80215B00 target +0x2 (1 bytes) not a member of the root; a view: the voice table is VoiceSlot to the sound core and VoiceSlotView to the voice queries (n64_ser.c dormant views) |
 
 ## Reverse: roots the original code or the image disagree with
 

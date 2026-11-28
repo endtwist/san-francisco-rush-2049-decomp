@@ -7,8 +7,8 @@
  *
  * ROM: 0x800CF69C (1548 bytes)
  */
-#include "native/nat_track_b6.h"
-#include "native/nat_bounds.h"
+#include "native/track_b6.h"
+#include "native/array_bounds.h"
 void car_respawn_start(s16 slot, s32 arg1);
 s32 race_car_tracked(s32 slot);
 void car_place_on_path(s16 mode, Car *state, s32 callbackFlag);
@@ -20,10 +20,10 @@ void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
 
 /* The held-button words the stuck timer tests: reverse AND cur of the player record of the car's slot. The original indexes the 4 player records with the
  * slot of any car: the slots 4 and 5 (the AI cars of a six-car race) name the bytes past them (players[4] starts 8 bytes before cars[0], players[5] inside
- * it), which NAT_AT reads where the original's address names them. */
+ * it), which ARRAY_AT reads where the original's address names them. */
 static u32 slot_buttons(s32 slot)
 {
-    const PlayerRec *input = &NAT_AT(players, slot);
+    const PlayerRec *input = &ARRAY_AT(players, slot);
 
     return input->reverse & input->cur;
 }
@@ -53,10 +53,10 @@ void race_car_reset_check(void)
         return;
     }
     for (car_index = 0; car_index < num_cars; car_index++) {
-        owner = NAT_AT(cars, car_index).slot;
-        vehicle = &NAT_AT(cars, owner);
-        model = &NAT_AT(game_car, owner);
-        if (!vehicle->s7CA && NAT_AT(slots, owner).kind != 6)
+        owner = ARRAY_AT(cars, car_index).slot;
+        vehicle = &ARRAY_AT(cars, owner);
+        model = &ARRAY_AT(game_car, owner);
+        if (!vehicle->s7CA && ARRAY_AT(slots, owner).kind != 6)
             continue;
         force = vehicle->force;
         if (model->pos[1] < -1.9e2f && !model->pl_excluded && !model->clear && vehicle->respawn == -1) {
@@ -92,9 +92,9 @@ void race_car_reset_check(void)
             vehicle->stuck_time = 0.0f;
     }
     for (player_index = 0; player_index < num_humans; player_index++) {
-        owner = (u8)((u32)NAT_AT(players, player_index).car >> 24);     /* the player byte: the first byte of the input record */
-        model = &NAT_AT(game_car, owner);
-        vehicle = &NAT_AT(cars, owner);
+        owner = (u8)((u32)ARRAY_AT(players, player_index).car >> 24);     /* the player byte: the first byte of the input record */
+        model = &ARRAY_AT(game_car, owner);
+        vehicle = &ARRAY_AT(cars, owner);
         if (model->distance > model->last_distance) {
             model->start = 0.0f;
             model->last_distance = model->distance;

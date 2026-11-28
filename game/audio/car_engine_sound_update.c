@@ -17,9 +17,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_locks.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/mutexes.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "audio/snd_layer.h"
 #include <string.h>
 void snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
@@ -35,9 +35,9 @@ s32 voice_is_playing(s32 h);
 /* Sets the volume of a sound handle under the sound command lock. */
 static void eng_volume(s32 handle, f32 value)
 {
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     snd_params_set(handle, -2.0f, -2.0f, -2.0f, value);
-    nat_lock_give(NAT_LOCK_SOUND);
+    mutex_give(MUTEX_SOUND);
 }
 
 void car_engine_sound_update(Car *vehicle)
@@ -57,7 +57,7 @@ void car_engine_sound_update(Car *vehicle)
     load = vehicle->engtorque;
     if (!(gstate & GSTATE_RACE_RUNNING) && vehicle->kind != 2 && !(rpm < 8.9e2f))
         rpm = 8.9e2f;
-    set = &NAT_AT(car_sound_sets, player);
+    set = &ARRAY_AT(car_sound_sets, player);
     for (i = 0; i < 2; i++) {
         const CarSndDef *def;
         f32 vol;

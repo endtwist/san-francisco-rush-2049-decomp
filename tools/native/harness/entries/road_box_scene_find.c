@@ -3,10 +3,10 @@
  *
  * The entry the registry thunk was, rebuilt for the harness: the marshalling of the native parameters by hand.
  */
-#include "../tools/native/harness/nat_thunk_b6.h"
+#include "../tools/native/harness/n64_thunk_b6.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_track_u6.h"
+#include "native/layout.h"
+#include "native/track_u6.h"
 
 s32 road_box_scene_find(const SceneBoxV *box, const f32 *position);
 

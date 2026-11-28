@@ -12,7 +12,7 @@
  * ROM: 0x800924F4 (1676 bytes)
  */
 #include "native/types.h"
-#include "native/nat_locks.h"
+#include "native/mutexes.h"
 #include "car_native.h"
 s32 pp_visual_show_set(s32 flag, const s16 *object);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -50,9 +50,9 @@ static void sound_start(Car *model)
     s32 handle = snd_play(61, model->slot, 2, 2);
 
     model->sound = handle;
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     snd_params_set(handle, -2.0f, -2.0f, -2.0f, 0.75f);
-    nat_lock_give(NAT_LOCK_SOUND);
+    mutex_give(MUTEX_SOUND);
     snd_volume_set(model->sound, 0.5f);
 }
 
@@ -94,9 +94,9 @@ void pp_car_visuals_update(CarSlot *v, s16 op)
     slot = v->index;
     reverse = (v->flags & FLAG_REVERSE) != 0;
     sign = reverse ? 1.0f : -1.0f;
-    model = &NAT_AT(cars, slot);
-    frame.pos[0] = sign * NAT_AT(car_trail_offset, model->car_type).offset_x;
-    frame.pos[1] = NAT_AT(car_trail_offset, model->car_type).offset_y;
+    model = &ARRAY_AT(cars, slot);
+    frame.pos[0] = sign * ARRAY_AT(car_trail_offset, model->car_type).offset_x;
+    frame.pos[1] = ARRAY_AT(car_trail_offset, model->car_type).offset_y;
     frame.pos[2] = 0.0f;
     if (model->wing_deployed == 0 || race_over.flag != 0) {
         if (v->flags & FLAG_ANIM_ON) {
@@ -146,20 +146,20 @@ void pp_car_visuals_update(CarSlot *v, s16 op)
     }
     if (v->flags & FLAG_ANIM_ON) {
         mat3_copy(identity, frame.mat);
-        mat3_rotate_x(NAT_AT(game_car, slot).pl_input->sy * trail_pitch_gain, (f32 (*)[3])frame.mat);
+        mat3_rotate_x(ARRAY_AT(game_car, slot).pl_input->sy * trail_pitch_gain, (f32 (*)[3])frame.mat);
         scene_node_pose_set(v->handle, NULL, frame.mat);
         if (num_humans == 1) {
             crash_effect_spawn(slot, reverse ? 7 : 6, 0, frame.pos);
         }
     }
-    car = &NAT_AT(game_car, slot);
+    car = &ARRAY_AT(game_car, slot);
     hulk = (car->flags & 16) != 0;
     lucent = cheat_invisible_car != 0 || (car->flags & 8) != 0;
     if (pp_visual_show_set(!hulk && !car->hidden, &v->handle)) {
         visual_part_show_set(&v->handle, car->render_state >= 2, (s32)car->view_slot);
         if (lucent)
-            NAT_AT(models, v->handle).flags ^= 2147483648u;
+            ARRAY_AT(models, v->handle).flags ^= 2147483648u;
         else
-            NAT_AT(models, v->handle).flags &= 2147483647u;
+            ARRAY_AT(models, v->handle).flags &= 2147483647u;
     }
 }

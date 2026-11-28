@@ -6,7 +6,7 @@
  *
  * ROM: 0x800E9234 (148 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 void init_view3(CarData *gc)
@@ -15,7 +15,7 @@ void init_view3(CarData *gc)
     gc->saved_render_state = 2;
     view = gc->view_slot;
     gc->render_state = gc->saved_render_state;
-    NAT_IDX(view, 4);
+    ARRAY_IDX(view, 4);
     if (gstate & 8) {
         chase_cam[view].offset_dir_scale = 5.0f;
         chase_cam_axis[view].offset_axis_scale = 20.0f;

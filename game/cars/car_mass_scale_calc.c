@@ -7,13 +7,13 @@
  * ROM: 0x800D0B14
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 f32 car_mass_scale_calc(const Car *car);
 
 f32 car_mass_scale_calc(const Car *car)
 {
-    f32 d = NAT_AT(mass_part_value, car->mass_type).value - k_car_mass.part_reference;
-    return ((NAT_AT(car_type_base_mass, car->car_type).mass + d * k_car_mass.scale_per_unit) + (f32)cheat_mass.mass * k_car_mass.scale_per_unit) *
-           NAT_AT(tune_table, car->tune_type).mass_factor;
+    f32 d = ARRAY_AT(mass_part_value, car->mass_type).value - k_car_mass.part_reference;
+    return ((ARRAY_AT(car_type_base_mass, car->car_type).mass + d * k_car_mass.scale_per_unit) + (f32)cheat_mass.mass * k_car_mass.scale_per_unit) *
+           ARRAY_AT(tune_table, car->tune_type).mass_factor;
 }

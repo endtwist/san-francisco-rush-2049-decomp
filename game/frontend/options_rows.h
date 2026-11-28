@@ -7,8 +7,8 @@
 #ifndef OPTIONS_ROWS_H
 #define OPTIONS_ROWS_H
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_language.h"
+#include "native/array_bounds.h"
+#include "native/language.h"
 #include "native/lang_table.h"
 
 #define OPTIONS_ROW_COUNT 14
@@ -16,7 +16,7 @@
 /* The text an option value selects: the entry of the language table (lang_text.strings) at the value plus the table's string offset. */
 static inline const char *options_value_text(s32 value)
 {
-    return (const char *)lang_table_string(lang_text.strings, (u32)(value + nat_be16(lang_text.header, 32)) * 4u);
+    return (const char *)lang_table_string(lang_text.strings, (u32)(value + bytes_be16(lang_text.header, 32)) * 4u);
 }
 
 /* The label of option row `index`: its string of the language table (PLAYER ARROWS, LAP TIMES, ...). */
@@ -24,14 +24,14 @@ static inline const char *options_row_label(s32 index)
 {
     static const u8 entry[OPTIONS_ROW_COUNT] = { 25, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 14 };
 
-    return (const char *)lang_table_string(lang_text.strs, (u32)NAT_AT(entry, index) * 4u);
+    return (const char *)lang_table_string(lang_text.strs, (u32)ARRAY_AT(entry, index) * 4u);
 }
 
 /* The value text of option row `index`: the language name for row 0, otherwise the on / off style string of the option. */
 static inline const char *options_row_value(s32 index)
 {
     switch (index) {
-    case 0: return (const char *)NAT_AT(language_names, nat_language_get()).text;
+    case 0: return (const char *)ARRAY_AT(language_names, language_get()).text;
     case 1: return options_value_text(options.player_arrows);
     case 2: return options_value_text(options.value);
     case 3: return options_value_text(options.radar_on);

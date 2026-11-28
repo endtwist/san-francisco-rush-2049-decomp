@@ -44,7 +44,7 @@ static void show_in_view(const CarData *pl, s32 node)
 /* the mount point of the car's model for weapon w */
 static const MountVec *mount_of(const Car *car, s32 w)
 {
-    return &NAT_AT(NAT_AT(battle_mount, w).pos, car->car_type);
+    return &ARRAY_AT(ARRAY_AT(battle_mount, w).pos, car->car_type);
 }
 
 /* Per-player weapon HUD callback, installed in the player's HUD record (record.index the player, record.handle the HUD object). alive == 0, or the car dead: the markers
@@ -60,10 +60,10 @@ void battle_player_hud(CarSlot *rec, s32 alive)
     s32 p = rec->index;
     CarData *pl = BATTLE_PLAYER(p);
     Car *car = BATTLE_CAR(p);
-    BattleHud *hud = &NAT_AT(battle_hud, p);
-    BattleLock *lock = &NAT_AT(battle_lock, p);
-    s8 *state = &NAT_AT(battle_ovl_hud_marker_state, p).weapon_kind;
-    CarPartSlot *part = &NAT_AT(car_part_slots, p);
+    BattleHud *hud = &ARRAY_AT(battle_hud, p);
+    BattleLock *lock = &ARRAY_AT(battle_lock, p);
+    s8 *state = &ARRAY_AT(battle_ovl_hud_marker_state, p).weapon_kind;
+    CarPartSlot *part = &ARRAY_AT(car_part_slots, p);
     u32 marker_color = 0x00FF00FFu;
     u32 color;
     Xform *m;
@@ -155,7 +155,7 @@ void battle_player_hud(CarSlot *rec, s32 alive)
             pp_fault("battle_player_hud: a weapon kind above 8 reads an uninitialised stack word", 0);
             return;
         }
-        scene_node_id_set((s16)part->hud_node, NAT_AT(texframes, icon).res_id);
+        scene_node_id_set((s16)part->hud_node, ARRAY_AT(texframes, icon).res_id);
         scene_node_pose_set((s16)part->hud_node, mount_of(car, pl->pl_weapon)->v, NULL);
     }
 
@@ -186,17 +186,17 @@ void battle_player_hud(CarSlot *rec, s32 alive)
             show_in_view(pl, lock->handle[0]);
             idx = (s32)pp_rand_float_max(4.0f) + 1;
             ang = pp_rand_float_max(0.5f);
-            mat3_rotate_z(ang, ROWS(NAT_AT(lock->xf, idx).m));
+            mat3_rotate_z(ang, ROWS(ARRAY_AT(lock->xf, idx).m));
             sc = pp_rand_float_max(0.75f) + 0.85f;
-            mat3_scale((const f32 (*)[3])NAT_AT(lock->xf, idx).m, ROWS(NAT_AT(lock->xf, idx).m), sc);
-            show_in_view(pl, NAT_AT(lock->handle, idx));
+            mat3_scale((const f32 (*)[3])ARRAY_AT(lock->xf, idx).m, ROWS(ARRAY_AT(lock->xf, idx).m), sc);
+            show_in_view(pl, ARRAY_AT(lock->handle, idx));
             idx = idx + 1;
             if (!(idx < 5))
                 idx = 1;
-            mat3_rotate_z(ang, ROWS(NAT_AT(lock->xf, idx).m));
+            mat3_rotate_z(ang, ROWS(ARRAY_AT(lock->xf, idx).m));
             sc = pp_rand_float_max(0.75f) + 0.85f;
-            mat3_scale((const f32 (*)[3])NAT_AT(lock->xf, idx).m, ROWS(NAT_AT(lock->xf, idx).m), sc);
-            show_in_view(pl, NAT_AT(lock->handle, idx));
+            mat3_scale((const f32 (*)[3])ARRAY_AT(lock->xf, idx).m, ROWS(ARRAY_AT(lock->xf, idx).m), sc);
+            show_in_view(pl, ARRAY_AT(lock->handle, idx));
         }
     }
     if (*state != 0)
@@ -230,7 +230,7 @@ void battle_player_hud(CarSlot *rec, s32 alive)
                     hud->frame = 0;
                     f = hud->frame;
                 }
-                battle_node_texture_set(hud->centre, battle_texture((u16)NAT_AT(icon_frame, f)));
+                battle_node_texture_set(hud->centre, battle_texture((u16)ARRAY_AT(icon_frame, f)));
             }
         }
     }

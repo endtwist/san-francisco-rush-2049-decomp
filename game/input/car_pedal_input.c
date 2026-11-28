@@ -9,7 +9,7 @@
  * ROM: 0x800E6460 (956 bytes)
  */
 #include "input/pad_homes.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void car_pedal_input(Car *st, const PlayerRec *in)
 {
@@ -21,14 +21,14 @@ void car_pedal_input(Car *st, const PlayerRec *in)
         return;
     }
     if (in->gas == 19 || in->gas == 25) {
-        st->gas = NAT_AT(pad_sticks, pad).y;
+        st->gas = ARRAY_AT(pad_sticks, pad).y;
         if (st->gas < 0.0f) {
             st->gas = 0.0f;
         }
     } else if (in->gas == 21) {
-        st->gas = (f32)(u32)NAT_AT(pads, pad).throttle / 255.0f;
+        st->gas = (f32)(u32)ARRAY_AT(pads, pad).throttle / 255.0f;
     } else if (in->gas == 22) {
-        st->gas = (f32)(u32)NAT_AT(pads, pad).brake / 255.0f;
+        st->gas = (f32)(u32)ARRAY_AT(pads, pad).brake / 255.0f;
     } else if (pad_buttons_cur(pad) & in->gas) {
         st->gas = 1.0f;
     } else {
@@ -40,14 +40,14 @@ void car_pedal_input(Car *st, const PlayerRec *in)
     if (no_brake != 0) {
         st->mainin_brake = 0.0f;
     } else if (in->brake == 19 || in->brake == 25) {
-        st->mainin_brake = -NAT_AT(pad_sticks, pad).y;
+        st->mainin_brake = -ARRAY_AT(pad_sticks, pad).y;
         if (st->mainin_brake < brake_min) {
             st->mainin_brake = 0.0f;
         }
     } else if (in->brake == 21) {
-        st->mainin_brake = (f32)(u32)NAT_AT(pads, pad).throttle / 255.0f;
+        st->mainin_brake = (f32)(u32)ARRAY_AT(pads, pad).throttle / 255.0f;
     } else if (in->brake == 22) {
-        st->mainin_brake = (f32)(u32)NAT_AT(pads, pad).brake / 255.0f;
+        st->mainin_brake = (f32)(u32)ARRAY_AT(pads, pad).brake / 255.0f;
     } else if (pad_buttons_cur(pad) & in->brake) {
         st->mainin_brake = 1.0f;
     } else {

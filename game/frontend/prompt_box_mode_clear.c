@@ -6,14 +6,14 @@
  * ROM: 0x800DD45C (80 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void pp_prompt_box_mode_clear(s32 arg0)
 {
     PromptBox *first, *second;
 
-    first = &NAT_AT(prompt_boxes, arg0 * 2);        /* a player outside the four is a fault */
-    second = &NAT_AT(prompt_boxes, arg0 * 2 + 1);
+    first = &ARRAY_AT(prompt_boxes, arg0 * 2);        /* a player outside the four is a fault */
+    second = &ARRAY_AT(prompt_boxes, arg0 * 2 + 1);
     if (second->mode != 0) {
         second->mode = 0;
     } else if (first->mode != 0) {

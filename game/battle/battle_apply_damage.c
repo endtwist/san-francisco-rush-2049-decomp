@@ -11,7 +11,7 @@
  * ROM: 0x8038D3A4 (244 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void battle_apply_damage(CarData *source, CarData *target, s32 amount);
 void battle_kill_credit(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c */
@@ -21,12 +21,12 @@ void battle_apply_damage(CarData *source, CarData *target, s32 amount)
     s32 target_car = target->pl_car;
     s32 source_car;
 
-    if (NAT_AT(cars, target_car).enabled != 0)
+    if (ARRAY_AT(cars, target_car).enabled != 0)
         return;
     source_car = source->pl_car;
     if (source_car == target_car)
         return;
-    if (NAT_AT(team_table, target_car) == NAT_AT(team_table, source_car))
+    if (ARRAY_AT(team_table, target_car) == ARRAY_AT(team_table, source_car))
         return;
     if (target->pl_flags & 4u)
         amount = (s32)((f32)amount * 0.2f);
@@ -36,5 +36,5 @@ void battle_apply_damage(CarData *source, CarData *target, s32 amount)
         return;
     target->pl_health = 0;
     battle_kill_credit(source->pl_car, target->pl_car, 1);
-    NAT_AT(cars, target->pl_car).enabled = 1;
+    ARRAY_AT(cars, target->pl_car).enabled = 1;
 }

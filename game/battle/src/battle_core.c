@@ -24,24 +24,24 @@
  *
  * Native: the pools are the header records of the model (weapon_pool, fx_pool, particle_pool, trail_pool, decal_pool, casing_pool) over their node arrays;
  * pool_header_init (game/memory/pool_header_init.c) sets them up, as the ROM's battle_init and battle_fx_pools_init call it; the nodes are chained through
- * their first member, as nat_host.h's NatPool does, which allocates and frees them. The slot size a header holds is the game's
+ * their first member, as host.h's HostPool does, which allocates and frees them. The slot size a header holds is the game's
  * (the value of the header word), the stride of the chain the native record's size.
  */
 #include <stddef.h>
 #include "battle.h"
-#include "native/nat_pool.h"
+#include "native/pool.h"
 
-#define NAT_POOL(p) ((NatPool *)&(p))
-#define NAT_POOL_CHECK(pool_t) _Static_assert(sizeof(pool_t) == sizeof(NatPool), #pool_t " is a NatPool")
+#define HOST_POOL(p) ((HostPool *)&(p))
+#define HOST_POOL_CHECK(pool_t) _Static_assert(sizeof(pool_t) == sizeof(HostPool), #pool_t " is a HostPool")
 
-NAT_POOL_CHECK(WeaponPool);
-NAT_POOL_CHECK(FxPool);
-NAT_POOL_CHECK(ParticlePool);
-NAT_POOL_CHECK(TrailPool);
-NAT_POOL_CHECK(DecalPool);
-NAT_POOL_CHECK(CasingPool);
+HOST_POOL_CHECK(WeaponPool);
+HOST_POOL_CHECK(FxPool);
+HOST_POOL_CHECK(ParticlePool);
+HOST_POOL_CHECK(TrailPool);
+HOST_POOL_CHECK(DecalPool);
+HOST_POOL_CHECK(CasingPool);
 
-/* the pool headers as pool_header_init takes them (native/nat_pool.h PoolHdr), which fills a header and builds its free list over the native node records */
+/* the pool headers as pool_header_init takes them (native/pool.h PoolHdr), which fills a header and builds its free list over the native node records */
 #define POOL_HDR(p) ((PoolHdr *)&(p))
 #define POOL_HDR_CHECK(pool_t)                                                                                                              \
     _Static_assert(offsetof(pool_t, doubly) == offsetof(PoolHdr, doubly) && offsetof(pool_t, count) == offsetof(PoolHdr, count) &&          \
@@ -84,8 +84,8 @@ void battle_fx_pools_init(void)
  * node's transform. The ROM does not test the pool for a free node. */
 FxNode *battle_fx_create(s32 res_index, s32 parent, s32 flags, s32 no_transform)
 {
-    FxNode *node = nat_pool_alloc(NAT_POOL(fx_pool));
-    u32 res = NAT_AT(fx_res, res_index);
+    FxNode *node = host_pool_alloc(HOST_POOL(fx_pool));
+    u32 res = ARRAY_AT(fx_res, res_index);
 
     if (node == NULL)
         pp_fault("battle_fx_create: the effect pool is empty", 0);
@@ -148,7 +148,7 @@ void battle_radial_damage(const f32 *origin, const f32 *endpoint, s32 source_pla
 static void fx_release(FxNode *node)
 {
     scene_node_release_one((s16)node->handle);
-    nat_pool_node_remove(NAT_POOL(fx_pool), node);
+    host_pool_node_remove(HOST_POOL(fx_pool), node);
 }
 
 /* Release the record's effect objects by kind: kind 3 releases the second then the first, kind 5 none, kinds 0-2, 4 and 6-8 the first. */
@@ -214,17 +214,17 @@ void battle_hit_event(s32 a0, s32 a1, s32 a2)
     hit_event_next = (s8)(idx + 1);
     if (hit_event_next >= 4)
         hit_event_next = 0;
-    e = &NAT_AT(battle_ovl_hit_event, idx);
+    e = &ARRAY_AT(battle_ovl_hit_event, idx);
     e->active = 1;
     e->frame = 0;
     e->score_player = (s8)a;
     e->source_player = (s8)b;
     e->value = (s8)c;
     row = nplayers - 1;
-    e->from_x = (f32)NAT_AT(NAT_AT(wrong_way_anchor, row).x, b);
-    e->from_y = (f32)NAT_AT(NAT_AT(wrong_way_anchor, row).y, b);
-    e->to_x = (f32)NAT_AT(NAT_AT(battle_score_pos, row).x, a);
-    e->to_y = (f32)NAT_AT(NAT_AT(battle_score_pos, row).y, a);
+    e->from_x = (f32)ARRAY_AT(ARRAY_AT(wrong_way_anchor, row).x, b);
+    e->from_y = (f32)ARRAY_AT(ARRAY_AT(wrong_way_anchor, row).y, b);
+    e->to_x = (f32)ARRAY_AT(ARRAY_AT(battle_score_pos, row).x, a);
+    e->to_y = (f32)ARRAY_AT(ARRAY_AT(battle_score_pos, row).y, a);
 }
 
 /* Reset the scorch-mark ring: not full, slot 0, the "SCORCH_MARK" sprite registered, the 25 marks cleared. */
@@ -260,7 +260,7 @@ static void release_slot16(s16 *handle)
 /* Release the five HUD object handles of a player and its centre marker (then its frame is -1). */
 void battle_hud_release(s32 player)
 {
-    BattleHud *hud = &NAT_AT(battle_hud, (s16)player);
+    BattleHud *hud = &ARRAY_AT(battle_hud, (s16)player);
     s32 k;
 
     for (k = 0; k < 5; k++)
@@ -275,7 +275,7 @@ void battle_hud_release(s32 player)
 /* Release the five lock-on handles of a player. */
 void battle_lock_release(s32 player)
 {
-    BattleLock *lock = &NAT_AT(battle_lock, (s16)player);
+    BattleLock *lock = &ARRAY_AT(battle_lock, (s16)player);
     s32 k;
 
     for (k = 0; k < 5; k++)
@@ -322,13 +322,13 @@ void battle_hud_teardown(void)
     do {
         s32 k;
 
-        release_slot16(&NAT_AT(battle_weapon_icon, v).handle);
-        NAT_AT(battle_weapon_icon, v).kind = 8;
-        release_slot16(&NAT_AT(battle_status_icon, v).handle);
-        NAT_AT(battle_status_icon, v).kind = 0;
-        release_slot16(&NAT_AT(battle_team_coin, v).handle);
+        release_slot16(&ARRAY_AT(battle_weapon_icon, v).handle);
+        ARRAY_AT(battle_weapon_icon, v).kind = 8;
+        release_slot16(&ARRAY_AT(battle_status_icon, v).handle);
+        ARRAY_AT(battle_status_icon, v).kind = 0;
+        release_slot16(&ARRAY_AT(battle_team_coin, v).handle);
         for (k = 0; k != 10; k++) {
-            StuntIcon *icon = &NAT_AT(stunt_icon_ring, v).icon[k];
+            StuntIcon *icon = &ARRAY_AT(stunt_icon_ring, v).icon[k];
 
             release_slot16(&icon->handle);
             icon->kind = 11;

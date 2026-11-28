@@ -10,7 +10,7 @@
  * ROM: 0x80106874 (712 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
@@ -39,26 +39,26 @@ s32 pp_hud_rumble_insert_prompt(Blit *blt)
     count = nplayers;
     line = pp_text_line_height();
     for (i = 0; i < count; i++) {
-        s32 port = (s32)(((u32)NAT_AT(players, i).car >> 16) & 0xFF);
+        s32 port = (s32)(((u32)ARRAY_AT(players, i).car >> 16) & 0xFF);
 
-        if ((gstate & 2097152) && walk_disable == 0 && NAT_AT(paks, port).rumble_pak == 0) {
-            if (NAT_AT(rumble_box, i).box == NULL) {
-                const HudNameSlot *at = &NAT_AT(hud_name_pos, count * 4 + i - 4);
+        if ((gstate & 2097152) && walk_disable == 0 && ARRAY_AT(paks, port).rumble_pak == 0) {
+            if (ARRAY_AT(rumble_box, i).box == NULL) {
+                const HudNameSlot *at = &ARRAY_AT(hud_name_pos, count * 4 + i - 4);
                 s32 half_w = width / 2;
                 s32 half_h = line / 2;
                 UiBox *box = pp_ui_box_create(at->x - half_w - 8, at->y - half_h - 4, half_w + at->x + 8, half_h + at->y + 4, 255, 0, i, 1);
-                u32 color_a = NAT_AT(hud_word_table, i).first_word;
-                u32 color_b = NAT_AT(hud_word_table, i).second;
+                u32 color_a = ARRAY_AT(hud_word_table, i).first_word;
+                u32 color_b = ARRAY_AT(hud_word_table, i).second;
                 u8 first[4] = { (u8)(color_a >> 24), (u8)(color_a >> 16), (u8)(color_a >> 8), (u8)color_a };      /* the colours as the big-endian bytes of their words */
                 u8 second[4] = { (u8)(color_b >> 24), (u8)(color_b >> 16), (u8)(color_b >> 8), (u8)color_b };
 
-                NAT_AT(rumble_box, i).box = box;
+                ARRAY_AT(rumble_box, i).box = box;
                 pp_ui_box_text_pair_set(box, first, second);
                 count = nplayers;
             }
-        } else if (NAT_AT(rumble_box, i).box != NULL) {
-            ui_box_release(NAT_AT(rumble_box, i).box);
-            NAT_AT(rumble_box, i).box = NULL;
+        } else if (ARRAY_AT(rumble_box, i).box != NULL) {
+            ui_box_release(ARRAY_AT(rumble_box, i).box);
+            ARRAY_AT(rumble_box, i).box = NULL;
             count = nplayers;
         }
     }

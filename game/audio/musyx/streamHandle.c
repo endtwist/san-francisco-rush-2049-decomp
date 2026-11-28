@@ -17,7 +17,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 
 void streamHandle(void)
@@ -25,11 +25,11 @@ void streamHandle(void)
     s32 i;
     assert(snd_voice_config.voice_count <= MX_COUNT(stream_slots));
     for (i = 0; i < snd_voice_config.voice_count; i++) {
-        if (NAT_AT(stream_slots, i).mode == 1) {
+        if (ARRAY_AT(stream_slots, i).mode == 1) {
             /* A stream record gets mode 1 only from the stream allocation of the library, which nothing in the game calls (streamInit
              * is the one writer of the mode and writes 0), so no record has a refill callback: the callback word has no target to call
              * and the refill / flush of the played part is not reached. The play position still follows the voice. */
-            NAT_AT(stream_slots, i).position = hwGetPos(i);
+            ARRAY_AT(stream_slots, i).position = hwGetPos(i);
         }
     }
 }

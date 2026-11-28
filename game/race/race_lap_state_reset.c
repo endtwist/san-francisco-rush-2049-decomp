@@ -9,7 +9,7 @@
  *
  * ROM: 0x800F7EB0 (140 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 void race_lap_state_reset(void);
@@ -20,11 +20,11 @@ void race_lap_state_reset(void)
     s32 j;
 
     for (i = 0; i < num_humans; i++) {
-        lap_index[NAT_IDX(i, 4)] = 0;
-        best_lap[NAT_IDX(i, 1013)] = 5999.999f;
+        lap_index[ARRAY_IDX(i, 4)] = 0;
+        best_lap[ARRAY_IDX(i, 1013)] = 5999.999f;
     }
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 5; j++)
-            places[NAT_IDX(i, 3)].slot[NAT_IDX(j, 5)] = -1;
+            places[ARRAY_IDX(i, 3)].slot[ARRAY_IDX(j, 5)] = -1;
     }
 }

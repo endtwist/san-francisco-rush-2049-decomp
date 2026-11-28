@@ -25,8 +25,8 @@
  * ROM: 0x80399D10  fe_mode_screen
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat.h"   /* nat_word_of: the mode_screenobj word fe_mode_enabled reads with no players */
+#include "native/array_bounds.h"
+#include "native/layout.h"   /* n64_word_of: the mode_screenobj word fe_mode_enabled reads with no players */
 
 #define MODES 7              /* mode_records[0 .. 6]: the modes */
 #define RECORD_COUNT 13
@@ -95,8 +95,8 @@ static s32 mode_enabled_byte(s32 i)
 {
     if (i == -7) return mode_rows[0];
     if (i == -6 || i == -5) return 0;
-    if (i >= -4 && i < 0) return (s8)(nat_word_of(NULL, mode_screenobj) >> (8 * (u32)(-1 - i)));
-    return NAT_AT(mode_enabled, i);
+    if (i >= -4 && i < 0) return (s8)(n64_word_of(NULL, mode_screenobj) >> (8 * (u32)(-1 - i)));
+    return ARRAY_AT(mode_enabled, i);
 }
 
 s32 fe_mode_enabled(s32 item)
@@ -131,7 +131,7 @@ void fe_mode_setup(void)
         if (rec->handle != -1)
             continue;
         matrix_identity(rec);
-        str = pp_res_record_find_by_name(NAT_AT(mode_names, rec->string_id), 0, last_bank(), 1);
+        str = pp_res_record_find_by_name(ARRAY_AT(mode_names, rec->string_id), 0, last_bank(), 1);
         id = rec->string_id;
         fl = id == 0 || id == 1 ? 0x42000u : 0u;
         h = pp_sign_extend_call(str, &rec->xf, -1, fl);
@@ -366,7 +366,7 @@ void fe_mode_screen(void)
         select_next_enabled();
     }
     for (i = 0; i < num_humans; i++) {
-        ProfileRef *profile = (ProfileRef *)(void *)NAT_AT(players, i).profile;
+        ProfileRef *profile = (ProfileRef *)(void *)ARRAY_AT(players, i).profile;
         PakNoteHandle *note = profile->slot->note;
 
         if (note == NULL) continue;

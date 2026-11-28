@@ -9,7 +9,7 @@
  * ROM: 0x800C4078 (112 bytes)
  */
 #include <stddef.h>
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 /* the nine s16 path-point words of a checkpoint record are consecutive */
@@ -22,10 +22,10 @@ void car_path_point_from_section(s16 index);
 
 void car_path_point_from_section(s16 index)
 {
-    CarData *gc = &game_car[NAT_IDX(index, 6)];
-    s16 *points = &checkpoints[NAT_IDX(cars[NAT_IDX(index, 6)].last_cp, 10)].first_point;
+    CarData *gc = &game_car[ARRAY_IDX(index, 6)];
+    s16 *points = &checkpoints[ARRAY_IDX(cars[ARRAY_IDX(index, 6)].last_cp, 10)].first_point;
     s16 slot = (s16)(gc->route >> 16);                          /* the high half of route */
-    s16 point = points[NAT_IDX(slot, 9)];
+    s16 point = points[ARRAY_IDX(slot, 9)];
 
     gc->nav_point = (s32)(((u32)gc->nav_point & 0xFFFF0000u) | (u16)point);   /* the low half of nav_point */
 }

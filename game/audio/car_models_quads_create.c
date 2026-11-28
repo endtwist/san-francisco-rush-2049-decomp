@@ -15,8 +15,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "native/ptr_placeholders.h"
 #include "render/car_native.h"
 
@@ -53,7 +53,7 @@ void car_models_quads_create(void)
 
     _Static_assert(sizeof(QuadCorner) == sizeof(Vec3), "the corner table is an array of Vec3");
     for (i = 0; i < 6; i++) {
-        if (NAT_AT(cars, i).in_game) {
+        if (ARRAY_AT(cars, i).in_game) {
             pp_car_model_build(i, 15, 1);
             car_scene_slots_init(i);
         }
@@ -61,7 +61,7 @@ void car_models_quads_create(void)
     for (i = 0; i < 6; i++) {
         u32 colour_word;
 
-        if (!NAT_AT(cars, i).in_game)
+        if (!ARRAY_AT(cars, i).in_game)
             continue;
         car_slots = car_slot_table(i);
         main_slot = &car_slots[10];
@@ -76,10 +76,10 @@ void car_models_quads_create(void)
         colour_word = ((u32)shadow_color_and_boxes.shadow_color_rg << 16) | ((u32)shadow_color_and_boxes.shadow_color_b << 8) | car_shadow_alpha;
         created = primitive_make(effect_texture_ids[6], colour_word, (u16)(flags | 33280));
         main_slot->handle = record_handle(created);
-        if (num_humans < 2 || NAT_AT(slots, i).kind != 6)
+        if (num_humans < 2 || ARRAY_AT(slots, i).kind != 6)
             continue;
         {
-            const SlotQuadColor *row = &NAT_AT(slot_quad_colors, game_mode == 6 ? (s32)NAT_AT(team_table, i) : (s32)i);
+            const SlotQuadColor *row = &ARRAY_AT(slot_quad_colors, game_mode == 6 ? (s32)ARRAY_AT(team_table, i) : (s32)i);
             u8 colour_bytes[4];
 
             colour_bytes[0] = row->r;
@@ -102,7 +102,7 @@ void car_models_quads_create(void)
                 created = primitive_make(effect_texture_ids[7], colour_word, (u16)((1 << j) | 12800));
             else
                 created = primitive_make(effect_texture_ids[7], colour_word, (u16)((1 << j) | 4608));
-            NAT_AT(poly_records, created).z = 1;
+            ARRAY_AT(poly_records, created).z = 1;
             slot->handle = record_handle(created);
             peer++;
         }

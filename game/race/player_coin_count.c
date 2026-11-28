@@ -6,7 +6,7 @@
  * ROM: 0x800B78F0 (336 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/profile_types.h"
 
 u8 player_coin_count(s32 index, s32 lane, const ProfileOwner *owner);
@@ -28,17 +28,17 @@ u8 player_coin_count(s32 index, s32 lane, const ProfileOwner *owner)
     if (mode >= 0 && mode < 6) {
         const ProfileResource *resource;
 
-        player = &players[NAT_IDX(index, 4)];
+        player = &players[ARRAY_IDX(index, 4)];
         if (player->profile == NULL)
-            player->profile = &default_car[NAT_IDX(player_selector(player), 4)];
+            player->profile = &default_car[ARRAY_IDX(player_selector(player), 4)];
         resource = owner->object->resource;
         if (resource == NULL)
             return 16;
         bits = resource->fields->track[mode].coins;
     } else if (mode >= 14 && mode < 18) {
-        player = &players[NAT_IDX(index, 4)];
+        player = &players[ARRAY_IDX(index, 4)];
         if (player->profile == NULL)
-            player->profile = &default_car[NAT_IDX(player_selector(player), 4)];
+            player->profile = &default_car[ARRAY_IDX(player_selector(player), 4)];
         bits = owner->object->resource->fields->stunt[mode - 14].coins;
     } else {
         bits = 0;

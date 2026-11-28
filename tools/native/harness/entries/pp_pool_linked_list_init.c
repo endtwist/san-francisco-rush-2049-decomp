@@ -4,9 +4,9 @@
  * The entry the registry thunk was, rebuilt for the harness: the marshalling of the native parameters by hand.
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "nat_nb.h"
-#include "native/nat_pool.h"
+#include "native/layout.h"
+#include "n64_nb.h"
+#include "native/pool.h"
 
 void pp_pool_linked_list_init(PoolHdr *p, size_t node_stride);
 

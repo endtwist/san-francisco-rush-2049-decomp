@@ -4,7 +4,7 @@
  * Updates the per-track records and stats in each player's file and in the globals, writes the team results, and marks the file as changed.
  *
  * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
- * native/nat_profile_blk.h): the track's statistics record is the 96 big-endian bytes of the table's record, read into a RankWeights (the session
+ * native/profile_blk.h): the track's statistics record is the 96 big-endian bytes of the table's record, read into a RankWeights (the session
  * table rank_weights[] has the same layout: the five best lap times weight[0 .. 4], the five best mean times weight[5 .. 9]), updated and written
  * back. One update routine serves both sets; the second set also shifts the rank holders: the player bytes k (places[k / 5].slot[k % 5]) and the
  * owner ids rank_ids[table].id[k] (the player's profile handle).
@@ -14,9 +14,9 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/rank_id.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_profile_blk.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/profile_blk.h"
 void pp_profile_stats_commit(ProfileRef *handle, u8 mode);
 
 void pp_race_stats_commit(void);
@@ -64,7 +64,7 @@ static void stat_store(const RankWeights *s, u8 *b)
 /* the rank-holder byte f: five bytes a row of `places` */
 static s8 *holder_byte(s32 f)
 {
-    return &NAT_AT(places, f / 5).slot[f % 5];
+    return &ARRAY_AT(places, f / 5).slot[f % 5];
 }
 
 /* insert `value` into the five-entry ascending list weight[base .. base + 4] (a zero entry is empty); for the session set (which == 1)
@@ -80,14 +80,14 @@ static void list_insert(RankWeights *stats, s32 which, s32 base, f32 value, s32 
                 stats->weight[base + shift] = stats->weight[base + shift - 1];
                 if (which == 1) {
                     *holder_byte(base + shift) = *holder_byte(base + shift - 1);
-                    NAT_AT(rank_ids, table).id[base + shift] = NAT_AT(rank_ids, table).id[base + shift - 1];
+                    ARRAY_AT(rank_ids, table).id[base + shift] = ARRAY_AT(rank_ids, table).id[base + shift - 1];
                 }
             }
             stats->weight[base + rank] = value;
             if (which == 1) {
                 *holder_byte(base + rank) = (s8)player;
                 if (record->profile->slot->note != NULL) {
-                    NAT_AT(rank_ids, table).id[base + rank] = rank_id_owner(record->profile);
+                    ARRAY_AT(rank_ids, table).id[base + rank] = rank_id_owner(record->profile);
                 }
             }
             break;
@@ -97,18 +97,18 @@ static void list_insert(RankWeights *stats, s32 which, s32 base, f32 value, s32 
 
 static void stat_add(RankWeights *stats, s32 which, s32 table, s32 player, const PlayerRec *record)
 {
-    const CarData *model = &NAT_AT(game_car, (u32)record->car >> 24);
-    s32 laps = NAT_AT(lap_index, player);
+    const CarData *model = &ARRAY_AT(game_car, (u32)record->car >> 24);
+    s32 laps = ARRAY_AT(lap_index, player);
     s32 lap;
 
     for (lap = 0; lap < laps; lap++) {
-        list_insert(stats, which, 0, NAT_AT(lap_times, player).t[lap], table, player, record);
+        list_insert(stats, which, 0, ARRAY_AT(lap_times, player).t[lap], table, player, record);
     }
     if (laps > 0) {
         f32 mean = (f32)0;
 
         for (lap = 0; lap < laps; lap++) {
-            mean = mean + NAT_AT(lap_times, player).t[lap];
+            mean = mean + ARRAY_AT(lap_times, player).t[lap];
         }
         mean = mean / (f32)(u32)laps;
         list_insert(stats, which, 5, mean, table, player, record);
@@ -132,7 +132,7 @@ static void stat_add(RankWeights *stats, s32 which, s32 table, s32 player, const
     stats->samples = (u16)(stats->samples + record->count);
     stats->flagged = (u16)(stats->flagged + laps);
     for (lap = 0; lap < laps; lap++) {
-        stats->sum = stats->sum + NAT_AT(lap_times, player).t[lap];
+        stats->sum = stats->sum + ARRAY_AT(lap_times, player).t[lap];
     }
     stats->distance = pp_f2i_u32((f32)stats->distance + model->odo / 528.0f);
 }
@@ -148,7 +148,7 @@ void pp_race_stats_commit(void)
         resource_course = resource_course + 19;
     }
     for (player = 0; player < num_humans; player++) {
-        PlayerRec *record = &NAT_AT(players, player);
+        PlayerRec *record = &ARRAY_AT(players, player);
         ProfileSlot *slot;
         RankWeights stats;
         ProfileBlock *block;
@@ -156,7 +156,7 @@ void pp_race_stats_commit(void)
         u8 bytes[96];
 
         if (record->profile == NULL) {
-            record->profile = &NAT_AT(default_car, record->port);
+            record->profile = &ARRAY_AT(default_car, record->port);
         }
         slot = record->profile->slot;
         if (slot->next == NULL) {
@@ -168,7 +168,7 @@ void pp_race_stats_commit(void)
         stat_add(&stats, 0, course, player, record);
         stat_store(&stats, bytes);
         pb_write(block, off, bytes, sizeof bytes);
-        stat_add(&NAT_AT(rank_weights, course), 1, course, player, record);
+        stat_add(&ARRAY_AT(rank_weights, course), 1, course, player, record);
         pp_profile_stats_commit(record->profile, (u8)resource_course);
     }
 }

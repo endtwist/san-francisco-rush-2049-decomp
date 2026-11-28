@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""frame_text.py FILES...: a local text buffer registered at a frame address (`ADDR = nat_frame_local(BUF, ...)`) is passed to the text
+"""frame_text.py FILES...: a local text buffer registered at a frame address (`ADDR = n64_frame_local(BUF, ...)`) is passed to the text
 callees as the typed buffer.
 
-For every `V = nat_frame_local(B, ...)` of a file whose uses of V are all arguments of text_width(V, n), text_draw(x, y, V),
+For every `V = n64_frame_local(B, ...)` of a file whose uses of V are all arguments of text_width(V, n), text_draw(x, y, V),
 text_strcpy(V, s) or text_ellipsize_to_width(V, s, n): those calls become the native pp_ functions called with B, the declaration and the
-assignment of V and the matching `nat_local_release(B)` go. A file where V has any other use is left alone."""
+assignment of V and the matching `n64_local_release(B)` go. A file where V has any other use is left alone."""
 import re, sys
 
 PROTOS = {
@@ -37,7 +37,7 @@ def split_args(s, i):
 
 def process(path):
     src = open(path).read()
-    assigns = re.findall(r'^[ \t]*(\w+) = nat_frame_local\((\w+),[^;]*;[ \t]*\n', src, re.M)
+    assigns = re.findall(r'^[ \t]*(\w+) = n64_frame_local\((\w+),[^;]*;[ \t]*\n', src, re.M)
     if not assigns:
         return 0
     used = set()
@@ -65,7 +65,7 @@ def process(path):
         rest = src
         for st, en, _, _ in sorted(calls, reverse=True):
             rest = rest[:st] + ' ' * (en - st) + rest[en:]
-        rest = re.sub(r'^[ \t]*%s = nat_frame_local\(.*\n' % v, '', rest, flags=re.M)
+        rest = re.sub(r'^[ \t]*%s = n64_frame_local\(.*\n' % v, '', rest, flags=re.M)
         rest = re.sub(r'^[ \t]*u32\s+[^;\n]*\b%s\b[^;\n]*;[ \t]*\n' % v, '', rest, flags=re.M)
         if re.search(r'\b%s\b' % v, rest):
             continue
@@ -84,11 +84,11 @@ def process(path):
         for st, en, text, fn in sorted(good, reverse=True):
             src = src[:st] + text + src[en:]
             used.add(fn)
-        src = re.sub(r'^[ \t]*%s = nat_frame_local\(.*\n' % v, '', src, flags=re.M)
+        src = re.sub(r'^[ \t]*%s = n64_frame_local\(.*\n' % v, '', src, flags=re.M)
         src = re.sub(r'^([ \t]*)u32 %s;[ \t]*\n' % v, '', src, flags=re.M)
         src = re.sub(r'^([ \t]*)u32 ([^;\n]*?), %s\b' % v, r'\1u32 \2', src, flags=re.M)
         src = re.sub(r'^([ \t]*)u32 %s, ' % v, r'\1u32 ', src, flags=re.M)
-        src = re.sub(r'^[ \t]*nat_local_release\(%s\);[ \t]*\n' % b, '', src, flags=re.M)
+        src = re.sub(r'^[ \t]*n64_local_release\(%s\);[ \t]*\n' % b, '', src, flags=re.M)
     if not used:
         return 0
     decl = ''

@@ -3,12 +3,12 @@
  *
  * The entry the registry thunk was, rebuilt for the harness: the marshalling of the native parameters by hand.
  */
-#include "../tools/native/harness/nat_thunk_b6.h"
-#include "native/nat_idx.h"
+#include "../tools/native/harness/n64_thunk_b6.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_track_b6.h"
-#include "native/nat_track_b5.h"          /* QNode, QGRID_MAX, coll_grid_node */
+#include "native/layout.h"
+#include "native/track_b6.h"
+#include "native/track_b5.h"          /* QNode, QGRID_MAX, coll_grid_node */
 #include "physics/contact_native.h"       /* coll_grid_count */
 
 const QNode * trk_grid_descend(const QNode *grid, s32 grid_count, const QNode *n, s16 x, s16 y, s16 *out);
@@ -18,7 +18,7 @@ static PPRet dc_thunk_trk_grid_descend(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     if (g_grid_base != NULL) {      /* the loaded road's grid, as the game reads it: the kept decoded view, a node past it decoded where its address names */
-        u32 base = nat_map_n64(g_grid_base);
+        u32 base = n64_map(g_grid_base);
         s32 count = coll_grid_count();
         const QNode *grid, *res;
         s16 q = nt_get_s16(a[3].v.i);
@@ -34,7 +34,7 @@ static PPRet dc_thunk_trk_grid_descend(const PPArg *a)
     {
         QNode *grid = (QNode *)calloc(QGRID_MAX, sizeof *grid);
         s16 q = nt_get_s16(a[3].v.i);
-        u32 base = g_grid_base != NULL ? nat_map_n64(g_grid_base) : a[0].v.i;     /* the original reads the grid root only when it steps to a child; a call that does not leaves the word out of the case */
+        u32 base = g_grid_base != NULL ? n64_map(g_grid_base) : a[0].v.i;     /* the original reads the grid root only when it steps to a child; a call that does not leaves the word out of the case */
         s32 k, j;
         const QNode *res;
 

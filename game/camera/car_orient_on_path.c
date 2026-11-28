@@ -4,15 +4,15 @@
  * Given a mode, an index, a path and a matrix, it reads the route's points (the route block, the route sets, the road descriptors, and the checkpoint
  * header cp_hdr), calls trk_surface_probe for the road under the car, and builds the heading with matrix_heading, sinf, cosf, asin_acos_kernel and
  * mat3_rot02, normalising with vec3_normalize_safe. path < 0 reads the route block, mode 0 the route set `path`, any other mode the road descriptor
- * `path`. The points are read in place from road_data_load's tables (the point table, the route lists, the branch runs; native/nat_track_b6.h)
+ * `path`. The points are read in place from road_data_load's tables (the point table, the route lists, the branch runs; native/track_b6.h)
  * and the matrix is a native f32[9].
  *
  * ROM: 0x800C46D0 (1484 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
-#include "native/nat_track_b6.h"
-#include "native/nat_bounds.h"
+#include "native/host.h"
+#include "native/track_b6.h"
+#include "native/array_bounds.h"
 
 f32 race_vec_normalize(f32 v[3]);
 const CollPoly *trk_surface_probe_poly(f32 pos[3], f32 out[3], f32 mat[9]);
@@ -41,7 +41,7 @@ void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3])
         v0[1] = (f32)p0->y;
         v0[2] = (f32)p0->z;
         if (idx + 1 == map_net)
-            p1 = road_point(NAT_AT(checkpoints, cp_hdr.loop_checkpoint).node);
+            p1 = road_point(ARRAY_AT(checkpoints, cp_hdr.loop_checkpoint).node);
         else
             p1 = road_point(idx + 1);
         dir[0] = (f32)(p1->x - p0->x);
@@ -55,7 +55,7 @@ void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3])
         v0[1] = (f32)p0->y;
         v0[2] = (f32)p0->z;
         if (idx + 1 == route_count(path))
-            p1 = route_list_point(path, cp_first_point(&NAT_AT(checkpoints, cp_hdr.loop_checkpoint), path));
+            p1 = route_list_point(path, cp_first_point(&ARRAY_AT(checkpoints, cp_hdr.loop_checkpoint), path));
         else
             p1 = route_list_point(path, idx + 1);
         dir[0] = (f32)(p1->x - p0->x);
@@ -90,8 +90,8 @@ void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3])
         if (dir[2] < 0.0f)
             ang = heading_mirror_angle - ang;
         pp_matrix_heading(&m[0][0], heading);
-        s = nat_rom_sinf(ang + heading[0]);
-        c = nat_rom_cosf(ang + heading[0]);
+        s = lib_rom_sinf(ang + heading[0]);
+        c = lib_rom_cosf(ang + heading[0]);
     } else {
         len = sqrtf(dir[2] * dir[2] + dir[0] * dir[0]);
         s = dir[1];

@@ -20,10 +20,10 @@
  * The colour word of the rows' vertices keeps its fourth byte from row to row; the byte starts as 0.
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_stage.h"
-#include "native/nat_gbi.h"
-#include "native/nat_heap.h"
+#include "native/array_bounds.h"
+#include "native/n64_stage.h"
+#include "native/gbi.h"
+#include "native/heap.h"
 #include <stdlib.h>
 
 /* the gfx-task busy-wait: the host hands hardware time on through the race-load hook (as fe10_track.c gfx_wait) */
@@ -192,7 +192,7 @@ void fe_track_light(s32 snap)
         old_trans_flag = track_index;
         trans = old_trans_flag;
     }
-    venue = &NAT_AT(battle_state.fog, trans);
+    venue = &ARRAY_AT(battle_state.fog, trans);
     r = venue->r;
     g = venue->g;
     b = venue->b;
@@ -227,8 +227,8 @@ static void heap_bytes_copy(u8 *dst, const u8 *src, u32 n)
 {
     u8 *bytes = malloc(n);
 
-    nat_heap_read(src, bytes, n);
-    nat_heap_write(dst, bytes, n);
+    heap_read(src, bytes, n);
+    heap_write(dst, bytes, n);
     free(bytes);
 }
 
@@ -274,14 +274,14 @@ void fe_track_venue_load(void)
     fe_track_snd_stop();
     v = track_index;
     if (v >= 0 && v < 0x13) {
-        Blit *sound = new_blit_named(NAT_AT(track_venue_blit_owner, v), 0xB0, 0x20)   /* the venue's image name */;
+        Blit *sound = new_blit_named(ARRAY_AT(track_venue_blit_owner, v), 0xB0, 0x20)   /* the venue's image name */;
         u16 slot;
 
         fe_ovl.track_select_venue_sound = sound;
         sound->state = 0x7F00;
         update_blit(sound);
         slot = sound->render_slot;
-        NAT_AT(ui_sprites, slot).flags = (u8)(NAT_AT(ui_sprites, slot).flags | 1);
+        ARRAY_AT(ui_sprites, slot).flags = (u8)(ARRAY_AT(ui_sprites, slot).flags | 1);
         if (row_ok(0xE) == 1) {
             sound = new_blit_named(track_screen_names, 0xB0, 0x20);
             fe_ovl.track_select_venue_sound_2 = sound;
@@ -296,17 +296,17 @@ void fe_track_venue_load(void)
         if (heading->handle != -1) {
             {
                 u32 n = (u32)fe_ovl.track_select_vertex_rows;
-                u8 *src = NAT_AT(track_vertex_src, vc);
+                u8 *src = ARRAY_AT(track_vertex_src, vc);
                 s32 mode;
                 int emit;
 
                 heap_bytes_copy(track_vertex_block, src, n * 64u + 0x40u);
                 n = (u32)fe_ovl.track_select_vertex_rows;
-                src = NAT_AT(track_dl_src, track_select_target_venue);
+                src = ARRAY_AT(track_dl_src, track_select_target_venue);
                 heap_bytes_copy(track_dl_block, src, n * 5u * 8u + 0x38u);
                 mode = game_mode;
                 if (mode == 3)
-                    emit = NAT_AT(circuit_schedule, circuit.race_index).mirror == 1;
+                    emit = ARRAY_AT(circuit_schedule, circuit.race_index).mirror == 1;
                 else
                     emit = options.mirror_mode != 0;
                 if (emit)
@@ -321,7 +321,7 @@ void fe_track_venue_load(void)
         }
     } else if (vc >= 6 && vc < 0x12) {
         if (fe_ovl.track_select_name_object == -1) {
-            const u8 *name = NAT_AT(track_venue_name, vc);
+            const u8 *name = ARRAY_AT(track_venue_name, vc);
             s32 record;
             s32 handle;
 
@@ -384,7 +384,7 @@ void fe_track_venue_anim(void)
             blend = track_venue_blend;
         }
     }
-    shown = &NAT_AT(fe_ovl_track_venues, shown_venue);
+    shown = &ARRAY_AT(fe_ovl_track_venues, shown_venue);
     inv = one - blend;
     {
         f32 o0 = track_venue_origin[0], o1 = track_venue_origin[1], o2 = track_venue_origin[2];
@@ -406,14 +406,14 @@ void fe_track_venue_anim(void)
     {
         f32 sc;
 
-        shown = &NAT_AT(fe_ovl_track_venues, fe_menu_state.track_select_shown_venue);
+        shown = &ARRAY_AT(fe_ovl_track_venues, fe_menu_state.track_select_shown_venue);
         blend = track_venue_blend;
         inv = one - blend;
         sc = shown->scale * inv + blend * shown->scale_target;
         m_scale(identity_matrix, model, sc);
     }
     mode = game_mode;
-    if (mode == 3 && NAT_AT(circuit_schedule, circuit.race_index).mirror == 1)
+    if (mode == 3 && ARRAY_AT(circuit_schedule, circuit.race_index).mirror == 1)
         mirrored = 1;
     else if (mode == 3 || mode == 4 || mode == 6 || mode == 5)
         mirrored = 0;
@@ -426,7 +426,7 @@ void fe_track_venue_anim(void)
     {
         f32 spin;
 
-        shown = &NAT_AT(fe_ovl_track_venues, fe_menu_state.track_select_shown_venue);
+        shown = &ARRAY_AT(fe_ovl_track_venues, fe_menu_state.track_select_shown_venue);
         blend = track_venue_blend;
         inv = one - blend;
         spin = fe_ovl.track_select_spin;
@@ -438,7 +438,7 @@ void fe_track_venue_anim(void)
     {
         f32 spin;
 
-        shown = &NAT_AT(fe_ovl_track_venues, fe_menu_state.track_select_shown_venue);
+        shown = &ARRAY_AT(fe_ovl_track_venues, fe_menu_state.track_select_shown_venue);
         blend = track_venue_blend;
         inv = one - blend;
         spin = fe_ovl.track_select_spin;
@@ -499,7 +499,7 @@ void fe_track_venue_draw(void)
         model_index = venue == VENUE_HEADING ? DL_HEADING : venue;
         if (venue >= TRACK_VENUES && venue != VENUE_HEADING)
             continue;
-        models = &NAT_AT(track_venue_dl, model_index);
+        models = &ARRAY_AT(track_venue_dl, model_index);
         if (models->dl == NULL)
             continue;
         rows = fe_ovl.track_select_vertex_rows;
@@ -693,7 +693,7 @@ void fe_track_rows(void)
         int clear;
         f32 x0;
 
-        if (k == NAT_AT(fe_ovl_track_select, track_row_cursor).row_kind) {
+        if (k == ARRAY_AT(fe_ovl_track_select, track_row_cursor).row_kind) {
             f32 g = row->highlight;
 
             if (g < hi_max) {
@@ -831,7 +831,7 @@ void fe_track_frame(void)
         if (row_ok(row) != 0) {
             s32 c = track_row_count;
 
-            NAT_AT(fe_ovl_track_select, c).row_kind = (s16)row;
+            ARRAY_AT(fe_ovl_track_select, c).row_kind = (s16)row;
             track_row_count = (s16)(c + 1);
         }
     }
@@ -854,7 +854,7 @@ void fe_track_frame(void)
                 fe_ovl.track_select_sky_angle = sky - wrap;
         }
     }
-    current = &NAT_AT(fe_ovl_track_carousel, track_carousel_index);
+    current = &ARRAY_AT(fe_ovl_track_carousel, track_carousel_index);
     slide = ((current->x - current->x_home) / 10.0f) * step;
     n = track_carousel_count;
     if (n > 0) {
@@ -862,7 +862,7 @@ void fe_track_frame(void)
         s32 relative = -(s32)track_carousel_index;
 
         for (j = 0; j < n; j++, relative++) {
-            fe_ovl_track_carousel_t *rec = &NAT_AT(fe_ovl_track_carousel, j);
+            fe_ovl_track_carousel_t *rec = &ARRAY_AT(fe_ovl_track_carousel, j);
             s32 new_slot = relative < 0 ? relative + n : relative;
             s32 old_slot = (s8)rec->slot;
 
@@ -899,7 +899,7 @@ void fe_track_frame(void)
     }
     {
         s32 venue = (s8)current->venue;
-        f32 camera_y = NAT_AT(track_venue_camera_y, venue);
+        f32 camera_y = ARRAY_AT(track_venue_camera_y, venue);
         f32 y = track_camera_y;
 
         track_camera_y = y + (((camera_y - 5.0f) - y) / 10.0f) * step;

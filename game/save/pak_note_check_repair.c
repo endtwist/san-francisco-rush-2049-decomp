@@ -30,7 +30,7 @@ void pp_profile_car_parts_default_set(ProfileRef *p, s32 idx);
 s32 pak_note_check_repair(ProfileRef *handle, s32 repair);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
 
-static u32 be32(const u8 *p) { return nat_be32(p, 0); }
+static u32 be32(const u8 *p) { return bytes_be32(p, 0); }
 
 static void put_be32(u8 *p, u32 v)
 {

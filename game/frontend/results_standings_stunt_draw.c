@@ -8,10 +8,10 @@
  * ROM: 0x80101D84 (1176 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
-#include "native/nat_stage.h"
+#include "native/n64_stage.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
 
@@ -21,9 +21,9 @@ void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);          
 
 static void slot_locked(s32 sel)
 {
-    nat_text_lock_take();
+    text_mutex_take();
     pp_text_font_set(sel);
-    nat_text_lock_give();
+    text_mutex_give();
 }
 
 void pp_results_standings_stunt_draw(void)
@@ -46,7 +46,7 @@ void pp_results_standings_stunt_draw(void)
             col[2] = 0;
             col[3] = 0xC0;
             if (c > 0 && r > 0) {
-                switch (NAT_AT(finish_order, r - 1).player) {
+                switch (ARRAY_AT(finish_order, r - 1).player) {
                 case 0: col[2] = 0x80; break;
                 case 1: col[0] = 0x80; break;
                 case 2: col[1] = 0x80; col[0] = 0x80; break;
@@ -69,13 +69,13 @@ void pp_results_standings_stunt_draw(void)
                 s32 slot;
 
                 slot_locked(11);
-                slot = NAT_AT(finish_order, r - 1).player;
+                slot = ARRAY_AT(finish_order, r - 1).player;
                 if (slot < num_humans) {
                     const ProfileRef *handle;
 
-                    pp_text_color_set(NAT_AT(player_text_colors, slot));
-                    slot = NAT_AT(finish_order, r - 1).player;
-                    handle = NAT_AT(players, slot).profile;
+                    pp_text_color_set(ARRAY_AT(player_text_colors, slot));
+                    slot = ARRAY_AT(finish_order, r - 1).player;
+                    handle = ARRAY_AT(players, slot).profile;
                     text = ((const ProfileRef *)handle)->slot->name;
                 } else {
                     text = stunt_drone_name;
@@ -99,7 +99,7 @@ void pp_results_standings_stunt_draw(void)
                 pp_text_color_set(1);
                 text = num;
                 {
-                    const RdlArg args[] = { { 'i', { .i = (s32)NAT_AT(stunt_scores, NAT_AT(finish_order, r - 1).player).key } }, { 0, { 0 } } };
+                    const RdlArg args[] = { { 'i', { .i = (s32)ARRAY_AT(stunt_scores, ARRAY_AT(finish_order, r - 1).player).key } }, { 0, { 0 } } };
 
                     pp_text_sprintf(num, fmt_stunt_score, args);
                 }
@@ -107,7 +107,7 @@ void pp_results_standings_stunt_draw(void)
                 pp_text_color_set(1);
                 text = num;
                 {
-                    const RdlArg args[] = { { 'i', { .i = (s32)NAT_AT(stunt_scores, NAT_AT(finish_order, r - 1).player).best } }, { 0, { 0 } } };
+                    const RdlArg args[] = { { 'i', { .i = (s32)ARRAY_AT(stunt_scores, ARRAY_AT(finish_order, r - 1).player).best } }, { 0, { 0 } } };
 
                     pp_text_sprintf(num, fmt_stunt_best, args);
                 }

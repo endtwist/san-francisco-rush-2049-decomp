@@ -7,18 +7,18 @@
  * ROM: 0x800BAF98 (148 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 
 u32 heap_free_bytes(Heap *heap)
 {
-    Heap *h = heap != NULL ? heap : nat_heap_default();
+    Heap *h = heap != NULL ? heap : heap_default();
     u32 sum = 0;
 
-    nat_heap_lock_take();
+    heap_mutex_take();
     for (Block *block = h->first; block != NULL; block = block->next) {
         if (block->used == 0)
             sum += block->size;
     }
-    nat_heap_lock_give();
+    heap_mutex_give();
     return sum;
 }

@@ -13,8 +13,8 @@
 #ifndef MUSYX_HOOKS_H
 #define MUSYX_HOOKS_H
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_heap.h"
+#include "native/layout.h"
+#include "native/heap.h"
 
 void *pp_resource_alloc_init(s32 size, s32 unused);
 void heap_free_locked_tail(void *payload);
@@ -29,16 +29,16 @@ static inline void *mx_alloc(u32 size, u32 align) { return pp_resource_alloc_ini
  * calls it): record k is ((T *)p)[k] */
 static inline void *mx_alloc_records(s32 sid, u32 count, u32 stride)
 {
-    return nat_heap_records_over(mx_alloc(count * stride, 0), sid, count, stride);
+    return heap_records_over_range(mx_alloc(count * stride, 0), sid, count, stride);
 }
-#define MX_ALLOC_RECORDS(Type, count, stride) ((Type *)mx_alloc_records(NAT_SID_##Type, (u32)(count), (stride)))
+#define MX_ALLOC_RECORDS(Type, count, stride) ((Type *)mx_alloc_records(SID_##Type, (u32)(count), (stride)))
 /* frees a block the hook allocated, by its payload pointer */
 static inline void mx_free(void *payload) { heap_free_locked_tail(payload); }
 /* frees the heap block of a record array (`records`, its record 0) and returns what the original's pointer word holds afterwards: the address of the
  * freed block, its first arena byte (the records end with the free). In the caller's unit, as the free hook call the original makes there. */
 static inline void *mx_free_records(void *records)
 {
-    void *stale = records != NULL ? nat_heap_place_at(records, 0) : NULL;
+    void *stale = records != NULL ? heap_place_at(records, 0) : NULL;
 
     mx_free(records);
     return stale;

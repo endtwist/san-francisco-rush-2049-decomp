@@ -14,10 +14,10 @@
  *
  * ROM: 0x800EEA7C (820 bytes)
  */
-#include "native/nat_host.h"
-#include "native/nat_bits.h"
-#include "native/nat_gfx3d.h"
-#include "native/nat_heap.h"
+#include "native/host.h"
+#include "native/bits.h"
+#include "native/gfx3d.h"
+#include "native/heap.h"
 #include "audio/snd_pools.h"
 void *pp_heap_alloc(Heap *heap, u32 size);
 void *pp_heap_alloc_top(Heap *heap, u32 size);
@@ -39,7 +39,7 @@ void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6,
 #define HEAP_COUNT 50
 #define HEAP_ALIGN 10
 #define FRAME_BUFFER_BYTES 140832
-/* The two frame blocks (nat_gfx3d.h: frame_dl, a fixed area of the boot segment's .bss each) are the command lists of the two frame tasks
+/* The two frame blocks (gfx3d.h: frame_dl, a fixed area of the boot segment's .bss each) are the command lists of the two frame tasks
  * (taskrec[i].commands); the matrix cursor starts in the matrix area of the first. */
 #define FRAME_MTX_OFFSET 1728u
 #define FRAME_DL_OFFSET 40128u     /* the frame's display list starts this far into the block */
@@ -58,9 +58,9 @@ static u32 boot_info_word(void)
 /* free a sound buffer block under the sound lock */
 static void sound_buffer_release(void *block)
 {
-    nat_heap_lock_take();
+    heap_mutex_take();
     heap_free(block, 0);
-    nat_heap_lock_give();
+    heap_mutex_give();
 }
 
 /* ROM: 0x800EEA7C game_late_init */
@@ -77,7 +77,7 @@ void pp_game_late_init(void)
     video_dither_filter = 0;
     video_divot = 0;
     /* the split-screen field of view word (what the decompiler spelled game_car[6].nav_seg_len); the u32 member is the one the serializer writes */
-    fov_and_search_clock.fov_bits = nat_f32_bits(DEFAULT_FOV);
+    fov_and_search_clock.fov_bits = f32_to_bits(DEFAULT_FOV);
     while (!boot_info_word())
         {
         }
@@ -130,7 +130,7 @@ void pp_game_late_init(void)
     if (!font_lock_made)
         {
             font_lock_made = 1;
-            (void)nat_text_lock();      /* the font lock exists, its token in it */
+            (void)text_mutex();      /* the font lock exists, its token in it */
         }
     text.font = -1;
 }

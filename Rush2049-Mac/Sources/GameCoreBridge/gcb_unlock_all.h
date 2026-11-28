@@ -1,7 +1,7 @@
 /* gcb_unlock_all.h — optional extra "Unlock all" (NEW, NOT original behaviour, off by default; references/unlocks-and-cheats.md).
  *
  * Header-only, so the app bridge (gcb.c: gcb_set_unlock_all_option) and the headless runner
- * (tools/playable/run --unlock-all) run the same code. The state is read and written through the typed bridge (native/nat_bridge.h).
+ * (tools/playable/run --unlock-all) run the same code. The state is read and written through the typed bridge (native/app.h).
  *
  * It uses the game's own mechanism, the one the developer-name backdoor uses (references/unlocks-and-cheats.md: the
  * profile loader 0x800CCEFC sets the CHEATS screen's ALL CARS / ALL TRACKS / ALL PARTS switches). The
@@ -18,7 +18,7 @@
  *   2. on every entry to the MAIN MENU (state 0x801174B4 == 0x10) a recompute is owed too;
  *   3. an owed recompute runs in a front-end menu state (MAIN MENU, PLAYERS, SELECT MODE, SELECT TRACK,
  *      car select, CHEATS: never in a race or the results flow) when every active player's profile
- *      chain (reference, slot, data link, block) is there: the game's own 0x800F2A28 (nat_bridge_unlock_recompute, a direct call).
+ *      chain (reference, slot, data link, block) is there: the game's own 0x800F2A28 (app_unlock_recompute, a direct call).
  *   The game also runs 0x800F2A28 itself when the PLAYERS screen is left (game/boot/boot_players.c)
  *   and after every race (results flow 0x800F5F90), with the switches already on.
  * Not set: the CHEATS menu switch 0x801164A1 and 0x801148E4 (the backdoor's "do not save the ghost"
@@ -26,7 +26,7 @@
 #ifndef GCB_UNLOCK_ALL_H
 #define GCB_UNLOCK_ALL_H
 
-#include "native/nat_bridge.h"
+#include "native/app.h"
 
 static volatile int gcb_ua_on;          /* the option */
 static int gcb_ua_busy, gcb_ua_owed;
@@ -42,17 +42,17 @@ static int gcb_ua_menu_state(uint32_t st)
 static void gcb_ua_frame(void)
 {
     if (!gcb_ua_on || gcb_ua_busy) return;
-    uint32_t st = nat_bridge_game_state();
+    uint32_t st = app_game_state();
     if (st == 0xFFFFFFFFu) return;   /* the game thread has not run yet (static value, references/input-and-controls.md) */
-    if (nat_bridge_unlock_switches_apply()) {
+    if (app_unlock_switches_apply()) {
         gcb_ua_applied++;
         gcb_ua_owed = 1;
     }
     if (st == 0x10u && gcb_ua_last_state != 0x10u) gcb_ua_owed = 1;
     gcb_ua_last_state = st;
-    if (gcb_ua_owed && gcb_ua_menu_state(st) && nat_bridge_unlock_players_ready()) {
+    if (gcb_ua_owed && gcb_ua_menu_state(st) && app_unlock_players_ready()) {
         gcb_ua_busy = 1;
-        nat_bridge_unlock_recompute();
+        app_unlock_recompute();
         gcb_ua_busy = 0;
         gcb_ua_owed = 0;
         gcb_ua_recomputes++;

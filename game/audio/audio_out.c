@@ -10,9 +10,9 @@
  *
  * ROM: none (C helper)
  */
-#include "../native/nat_platform.h"
-#include "../native/nat.h"
-#include "../native/nat_gbi.h"
+#include "../native/platform.h"
+#include "../native/layout.h"
+#include "../native/gbi.h"
 #include "mixer.h"
 #include <stdatomic.h>
 
@@ -96,5 +96,5 @@ static void audio_sink(const AudioTask* task, void* ud)
 void gc_audio_attach(void)
 {
     gc_mixer_sample_bytes = sample_host_bytes;
-    nat_audio_set_sink(audio_sink, NULL);
+    audio_set_sink(audio_sink, NULL);
 }

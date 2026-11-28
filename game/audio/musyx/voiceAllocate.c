@@ -19,12 +19,12 @@
  * ROM: 0x8001F13C (1456 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
 /* the voice at index `v` (an index of the 32-voice table; a bad index is a fault, not a read of the next global) */
-#define VOICE(v) (&NAT_AT(synth_voice_table, (v)))
+#define VOICE(v) (&ARRAY_AT(synth_voice_table, (v)))
 
 /* voiceAllocate: see the header. The voice lists are the model's: the free list (voice_free_links, voice_pool.free_head),
  * the per-priority-level lists (voice_channel_head, voice_priority_links links) and the ascending list of used levels (voice_group_list,
@@ -46,7 +46,7 @@ s32 voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
         lv = voice_group_list.head;
         if (lv != 0xFFFF && !(prio < (s32)lv)) {
             for (;;) {
-                for (v = NAT_AT(voice_channel_head, lv).voice_index; v != 0xFF; v = NAT_AT(voice_priority_links, v).next) {
+                for (v = ARRAY_AT(voice_channel_head, lv).voice_index; v != 0xFF; v = ARRAY_AT(voice_priority_links, v).next) {
                     VoiceState *voice = VOICE(v);
                     if (voice->activeBD || voice->allocationBA != id)
                         continue;
@@ -58,7 +58,7 @@ s32 voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
                     if (best == -1 || voice->age < VOICE(best)->age)
                         best = (s32)v;
                 }
-                lv = NAT_AT(voice_level_links, lv).next;
+                lv = ARRAY_AT(voice_level_links, lv).next;
                 if (lv == 0xFFFF || prio < (s32)lv || best != -1)
                     break;
             }
@@ -69,12 +69,12 @@ s32 voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
             /* the remaining levels (no priority bound) only add to the count */
             if (lv != 0xFFFF) {
                 do {
-                    for (v = NAT_AT(voice_channel_head, lv).voice_index; v != 0xFF; v = NAT_AT(voice_priority_links, v).next) {
+                    for (v = ARRAY_AT(voice_channel_head, lv).voice_index; v != 0xFF; v = ARRAY_AT(voice_priority_links, v).next) {
                         VoiceState *voice = VOICE(v);
                         if (voice->activeBD == 0 && voice->allocationBA == id)
                             cnt++;
                     }
-                    lv = NAT_AT(voice_level_links, lv).next;
+                    lv = ARRAY_AT(voice_level_links, lv).next;
                 } while (lv != 0xFFFF && cnt < maxinst);
             }
             if (!(cnt < maxinst))
@@ -93,7 +93,7 @@ s32 voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
                 return -1;
             if (lv != 0xFFFF && !(prio < (s32)lv)) {
                 for (;;) {
-                    for (v = NAT_AT(voice_channel_head, lv).voice_index; v != 0xFF; v = NAT_AT(voice_priority_links, v).next) {
+                    for (v = ARRAY_AT(voice_channel_head, lv).voice_index; v != 0xFF; v = ARRAY_AT(voice_priority_links, v).next) {
                         VoiceState *voice = VOICE(v);
                         if (voice->activeBD)
                             continue;
@@ -104,7 +104,7 @@ s32 voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
                         if (best == -1 || voice->age < VOICE(best)->age)
                             best = (s32)v;
                     }
-                    lv = NAT_AT(voice_level_links, lv).next;
+                    lv = ARRAY_AT(voice_level_links, lv).next;
                     if (lv == 0xFFFF || prio < (s32)lv || best != -1)
                         break;
                 }
@@ -118,17 +118,17 @@ s32 voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
     if (best == -1)
         return -1;
     {
-        ChannelLink *link = &NAT_AT(voice_free_links, best);
+        ChannelLink *link = &ARRAY_AT(voice_free_links, best);
         if (link->active == 1) {
             /* the voice is on the free list: unlink it */
             u32 p = link->previous, n;
             if (p != 0xFF)
-                NAT_AT(voice_free_links, p).next = link->next;
+                ARRAY_AT(voice_free_links, p).next = link->next;
             else
                 voice_pool.free_head = link->next;
             n = link->next;
             if (n != 0xFF)
-                NAT_AT(voice_free_links, n).previous = link->previous;
+                ARRAY_AT(voice_free_links, n).previous = link->previous;
             if ((u32)best == voice_pool.free_tail)
                 voice_pool.free_tail = link->previous;
             link->active = 0;

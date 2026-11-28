@@ -10,7 +10,7 @@ field	unk_8011AD60_t.unk_2C_	shadow_color_rg	behavior	see unk_2C: the u16 view o
 field	unk_8011AD60_t.unk_2E_	shadow_color_b	behavior	see unk_2C
 field	Car.unk_664	respawn_pos_y	behavior	the siblings Car.raw_660 and Car.raw_668 are respawn_pos_x and respawn_pos_z (lane 3); lane 5 calls the y of the same three floats placement_pos_y; one stem for x, y, z
 field	unk_80154188_t.unk_0_f32	fov	behavior	two rows would both be fov in one union: the float view is what code reads as the field of view (view_setup argument), the u32 view is its bit pattern
-field	unk_80154188_t.unk_0	fov_bits	behavior	the u32 view of the float fov (game_late_init stores nat_f32_bits(DEFAULT_FOV), split_views_setup_2p_narrow reads nat_bits_f32)
+field	unk_80154188_t.unk_0	fov_bits	behavior	the u32 view of the float fov (game_late_init stores f32_to_bits(DEFAULT_FOV), split_views_setup_2p_narrow reads f32_from_bits)
 type	heap_80097798_1194272	VenueSceneBlock	neutral	lane 6 proposed AnimScene (merge), but the layouts differ: this is the 1194272-byte heap block venue_scene_records points at (the members from +0x10 are those of AnimScene, the members from +0x34 belong to other records of the block), AnimScene is a 36-byte element; a distinct descriptive name, no merge
 field	CarParticlePool.handle_0	explosion_node	behavior	the lane's explosion_node_0 ends in its own N64 offset (+0), which the placeholder rule reads as a name made unique by appending the offset; the member is the explosion node of the five handles, so no index
 root	arr_8013F300	paint_colors_rgba5551	behavior	the RGBA5551 words of the paint colours (car_model_tables_init converts the rows of paint_colors); the name types.h has since a lane renamed it there

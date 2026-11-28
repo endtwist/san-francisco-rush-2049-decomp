@@ -4,7 +4,7 @@
  * Rounds the size up to 32 and walks the heap's blocks from the first, stopping
  * at the first free block that is big enough. If at least 64 bytes would be
  * left over, the block is split and the remainder becomes a new free block
- * (magic NAT_HEAP_MAGIC, owner 0, tag 0). The chosen block is marked used with the
+ * (magic HEAP_MAGIC, owner 0, tag 0). The chosen block is marked used with the
  * given owner (the handle slot, NULL for none) and tag and its payload is returned. There
  * is no out-of-memory path: it assumes the scan found a block. heap_block_new makes a block
  * header at an address; the other heap files make theirs with it.
@@ -12,16 +12,16 @@
  * ROM: 0x80097384 (228 bytes)
  */
 #include "native/types.h"
-#include "native/nat_heap.h"
+#include "native/heap.h"
 
 void *heap_block_alloc(Heap *heap, u32 size, void *owner, s32 tag);
 Block *heap_block_take(Heap *heap, u32 size, void *owner, s32 tag);
 Block *heap_block_new(Heap *heap, u32 pos, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);
 
-/* a block header at position pos of the heap's arena (magic NAT_HEAP_MAGIC, lock 0) */
+/* a block header at position pos of the heap's arena (magic HEAP_MAGIC, lock 0) */
 Block *heap_block_new(Heap *heap, u32 pos, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag)
 {
-    return nat_heap_block_new(heap, pos, next, prev, size, used, owner, tag);
+    return heap_block_create(heap, pos, next, prev, size, used, owner, tag);
 }
 
 /* the first-fit step: the block now in use (heap_block_alloc answers its payload) */
@@ -51,5 +51,5 @@ Block *heap_block_take(Heap *heap, u32 size, void *owner, s32 tag)
 
 void *heap_block_alloc(Heap *heap, u32 size, void *owner, s32 tag)
 {
-    return nat_heap_block_payload(heap_block_take(heap, size, owner, tag));
+    return heap_block_payload(heap_block_take(heap, size, owner, tag));
 }

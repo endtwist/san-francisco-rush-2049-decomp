@@ -5,7 +5,7 @@
  * prepares nothing. The text_draw it calls runs for real on the font, the texture banks and the glyph page textures, which the state import leaves as
  * tokens: this entry makes them (dc_text.h) and then does what the registry thunk does.
  */
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_thunk.h"
 #include "dc_text.h"
 
 void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args);
@@ -19,7 +19,7 @@ static PPRet dc_thunk_pp_text_printf(const PPArg *a)
     memset(&r, 0, sizeof r);
     dc_begin();
     dc_text_prepare();
-    fmt = nat_bytes_view(a[2].v.i, 128);
+    fmt = n64_bytes_view(a[2].v.i, 128);
     rdl_args_from_pp(a, 3, fmt, args);
     pp_text_printf((s32)a[0].v.i, (s32)a[1].v.i, fmt, args);
     dc_end();

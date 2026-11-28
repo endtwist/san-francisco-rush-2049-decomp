@@ -7,22 +7,22 @@
  * ROM: 0x800A1BB4 (184 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void pp_pak_port_dirty_refresh(s32 index)
 {
-    PakState *port = &NAT_AT(paks, index);
+    PakState *port = &ARRAY_AT(paks, index);
     PakNoteHandle *p;
     PakNote *data;
     PakNoteHandle *next;
 
     if (port->active != 0) {
-        p = NAT_AT(pak_note_lists, index).head;
+        p = ARRAY_AT(pak_note_lists, index).head;
         while (p != NULL) {
             data = p->note;
             next = data->next;
             if (data->image_handle != NULL) {
-                if (NAT_AT(port->file_on, data->file) != 0) {
+                if (ARRAY_AT(port->file_on, data->file) != 0) {
                     break;
                 }
             }

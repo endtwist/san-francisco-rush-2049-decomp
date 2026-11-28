@@ -11,7 +11,7 @@
 #include "boot.h"
 #include "audio/audio_thread.h"
 #include "audio/audio_out.h"
-#include "native/nat_platform.h"   /* the mixer sink of the platform */
+#include "native/platform.h"   /* the mixer sink of the platform */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -180,7 +180,7 @@ int main(int argc, char **argv)
     }
     if (!cfg.resources) { fprintf(stderr, "bootaudio: --resources DIR required\n"); return 2; }
     gc_audio_init(48000.0, 1);
-    nat_audio_set_sink(on_audio_task, NULL);
+    audio_set_sink(on_audio_task, NULL);
     cfg.hooks.retrace = on_retrace;
     cfg.hooks.pad = on_pad;
     cfg.hooks.sp_task = on_sp;

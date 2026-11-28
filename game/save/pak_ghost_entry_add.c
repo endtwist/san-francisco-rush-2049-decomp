@@ -13,11 +13,11 @@
  * ROM: 0x800C7EC8 (628 bytes)
  */
 #include "save/pak_note_cb.h"
-#include "native/nat_bounds.h"
-#include "native/nat_language.h"
+#include "native/array_bounds.h"
+#include "native/language.h"
 #include "native/lang_table.h"
-#include "native/nat_list.h"
-#include "native/nat_heap.h"
+#include "native/list.h"
+#include "native/heap.h"
 #include "save/profile_options.h"
 s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
 void pp_lang_update(void);
@@ -27,7 +27,7 @@ void pp_records_merge_player(const ProfileRef *handle);   /* save/records_merge_
 void pp_pak_note_image_release(ProfileRef *ref);   /* objects/pak_note_image_release.c: the profile reference */
 
 ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry);
-NAT_LIST_CHECK(GhostRefHeadA, first, last);
+HOST_LIST_CHECK(GhostRefHeadA, first, last);
 s32 pak_note_check_repair(ProfileRef *handle, s32 repair);
 
 ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
@@ -49,13 +49,13 @@ ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
     if (note->image_handle == NULL)
         return NULL;
     index = (s32)note->port * 16 + (s32)note->file;
-    cell = &NAT_AT(ghost_profile_refs, index);
-    record = &NAT_AT(ghost_profile_slots, index);
+    cell = &ARRAY_AT(ghost_profile_refs, index);
+    record = &ARRAY_AT(ghost_profile_slots, index);
     cell->slot = record;
     record->note = entry;
     note->func = pp_ghost_entries_drop;
     note->func_arg = pp_ghost_ref_replace;
-    nat_heap_handle_record(note->image_handle, NAT_SID_ProfileBlock);   /* the image read as the profile block */
+    heap_handle_record(note->image_handle, SID_ProfileBlock);   /* the image read as the profile block */
     record->next = (ProfileData *)note->image_handle;
     if (pak_note_check_repair(cell, 0) != 0) {
         if (pak_note_check_repair(cell, 1) == 0)
@@ -63,7 +63,7 @@ ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
     }
     block = record->next->data;
     memcpy(record->name, &block->head[13], 13);
-    record->w12 = (s32)nat_be32(block->head, 4); record->w16 = (s32)nat_be32(block->head, 8);
+    record->w12 = (s32)bytes_be32(block->head, 4); record->w16 = (s32)bytes_be32(block->head, 8);
     memcpy(record->ctrl, block->ctrl, 11);
     if (options_sync.synced == 0 && ghost_refs_a.first == NULL) {
         s32 language;
@@ -73,7 +73,7 @@ ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
         language_chosen = 1;
         language = pp_profile_option_get(cell, 0x10);
         options.language = (s8)language;
-        nat_language_set((s16)(u16)language);
+        language_set((s16)(u16)language);
         pp_lang_update();
         update_viewport((s32)options.screen_x_offset, (s32)options.screen_y_offset);
     }
@@ -81,7 +81,7 @@ ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
         if (strcmp((const char *)&node->slot->name[0], (const char *)&record->name[0]) > 0)
             break;
     }
-    pp_list_insert_before((NatList *)&ghost_refs_a, cell, node);
+    pp_list_insert_before((HostList *)&ghost_refs_a, cell, node);
     pp_records_merge_player(cell);
     pp_pak_note_image_release(cell);
     return cell;

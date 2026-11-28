@@ -9,7 +9,7 @@
  * ROM: 0x800A7AE4 (276 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 s16 scene_node_find_parent(s16 node);
 s16 scene_node_find_prev(s16 node);
 void scene_node_link(s16 node, s16 parent);
@@ -23,14 +23,14 @@ void scene_node_reparent(s16 node, s16 parent)
         return;
     if (old_parent >= 0) {
         /* the node is taken to be its parent's first child: the parent's child link becomes the node's sibling */
-        NAT_AT(models, old_parent).child = NAT_AT(models, node).sibling;
+        ARRAY_AT(models, old_parent).child = ARRAY_AT(models, node).sibling;
     } else if (node == scene.root) {
-        scene.root = NAT_AT(models, node).sibling;
+        scene.root = ARRAY_AT(models, node).sibling;
     } else {
         prev = scene_node_find_prev(node);
         if (prev >= 0)
-            NAT_AT(models, prev).sibling = NAT_AT(models, node).sibling;
+            ARRAY_AT(models, prev).sibling = ARRAY_AT(models, node).sibling;
     }
-    NAT_AT(models, node).sibling = -1;
+    ARRAY_AT(models, node).sibling = -1;
     scene_node_link(node, parent);
 }

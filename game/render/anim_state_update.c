@@ -28,7 +28,7 @@ s32 pp_rand(void);
 
 static f32 tire_suspension(const Car *m, s32 tire)
 {
-    switch (nat_index(tire, 4, __LINE__)) {
+    switch (array_index(tire, 4, __LINE__)) {
     case 0: return m->suscomp_0;
     case 1: return m->suscomp_1;
     case 2: return m->suscomp_2;
@@ -38,7 +38,7 @@ static f32 tire_suspension(const Car *m, s32 tire)
 
 static f32 tire_angvel(const Car *m, s32 tire)
 {
-    switch (nat_index(tire, 4, __LINE__)) {
+    switch (array_index(tire, 4, __LINE__)) {
     case 0: return m->tire0_angvel;
     case 1: return m->tire1_angvel;
     case 2: return m->tire2_angvel;
@@ -48,14 +48,14 @@ static f32 tire_angvel(const Car *m, s32 tire)
 
 static u16 tire_surface_code(const Car *m, s32 tire)
 {
-    return nat_index(tire, 4, __LINE__) < 3 ? m->sviscode[tire] : m->sviscode_3;
+    return array_index(tire, 4, __LINE__) < 3 ? m->sviscode[tire] : m->sviscode_3;
 }
 
 static f32 tire_radius(const CarSpec *spec, s32 tire)
 {
     const TireDesc *d;
 
-    switch (nat_index(tire, 4, __LINE__)) {
+    switch (array_index(tire, 4, __LINE__)) {
     case 0: d = spec->tire_info_0; break;
     case 1: d = spec->tire_info_1; break;
     case 2: d = spec->tire_info_2; break;
@@ -91,8 +91,8 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     }
     slot = v->index;
     tire = v->state;
-    m = &NAT_AT(cars, slot);
-    car = &NAT_AT(game_car, slot);
+    m = &ARRAY_AT(cars, slot);
+    car = &ARRAY_AT(game_car, slot);
     spring = tire_suspension(m, tire);
     lucent = cheat_invisible_car != 0;
     if (!lucent)
@@ -104,7 +104,7 @@ void pp_anim_state_update(CarSlot *v, s16 op)
         row = (s16)(m->slot + 1);
     else
         row = 0;
-    config = NAT_AT(car_spec_table, m->car_type).spec;
+    config = ARRAY_AT(car_spec_table, m->car_type).spec;
     show = (appearance & 16) == 0;
     if (show)
         show = car->hidden == 0;
@@ -124,11 +124,11 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     memset(pos, 0, sizeof pos);
     memset(mat, 0, sizeof mat);
     memset(euler, 0, sizeof euler);
-    pos[0] = NAT_AT(config->tire_pos_x, tire);
-    pos[1] = (tire_radius(config, tire) + NAT_AT(config->tire_pos_y, tire)) + spring;
-    pos[2] = NAT_AT(config->tire_positions, tire);
+    pos[0] = ARRAY_AT(config->tire_pos_x, tire);
+    pos[1] = (tire_radius(config, tire) + ARRAY_AT(config->tire_pos_y, tire)) + spring;
+    pos[2] = ARRAY_AT(config->tire_positions, tire);
     if (controller >= 0 && car->render_state == 1 && tire == 0) {
-        View *view = &NAT_AT(views, controller);
+        View *view = &ARRAY_AT(views, controller);
 
         t = (f32)(mph >> 2) * wheel_shake_per_speed;
         if (tire_surface_code(m, tire) == 1)
@@ -156,24 +156,24 @@ void pp_anim_state_update(CarSlot *v, s16 op)
             if (!expansion_pak && bbox_vertex_596_high_byte() >= 0 && bbox_vertex_596_high_byte() < 6)
                 index = 0;
             else
-                index = NAT_AT(tire_blur_texdef_by_body, index);
+                index = ARRAY_AT(tire_blur_texdef_by_body, index);
         } else {
             index = (s16)(index + 3);
             if (!expansion_pak && bbox_vertex_596_high_byte() >= 0 && bbox_vertex_596_high_byte() < 6)
                 index = 16;
         }
-        pp_scene_node_tex_set(v->handle, (NlTexture *)NAT_AT(texdef_ref, index).def, -1);
+        pp_scene_node_tex_set(v->handle, (NlTexture *)ARRAY_AT(texdef_ref, index).def, -1);
     }
     euler_to_matrix(mat, euler);
     if (tire >= 2)
-        scale = NAT_AT(wheel_scale_rear, row * 13 + m->car_type);
+        scale = ARRAY_AT(wheel_scale_rear, row * 13 + m->car_type);
     else
-        scale = NAT_AT(wheel_scale_front, row * 13 + m->car_type);
+        scale = ARRAY_AT(wheel_scale_front, row * 13 + m->car_type);
     if (scale != 1.0f)
         mat3_scale((const f32 (*)[3])mat, mat, scale);
     scene_node_pose_set(v->handle, pos, &mat[0][0]);
     if (lucent)
-        NAT_AT(models, v->handle).flags ^= 2147483648u;
+        ARRAY_AT(models, v->handle).flags ^= 2147483648u;
     else
-        NAT_AT(models, v->handle).flags &= 2147483647u;
+        ARRAY_AT(models, v->handle).flags &= 2147483647u;
 }

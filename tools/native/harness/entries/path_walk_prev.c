@@ -3,10 +3,10 @@
  *
  * The entry the registry thunk was, rebuilt for the harness: the marshalling of the native parameters by hand.
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_track_b6.h"
+#include "native/layout.h"
+#include "native/track_b6.h"
 #include "dc_road.h"
 
 s32 path_walk_prev(const RoadView *road, s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 *dist, s32 stop_at_typed, s32 depth);

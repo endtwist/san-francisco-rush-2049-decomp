@@ -7,15 +7,15 @@
  *
  * ROM: 0x800EDDC0 (2076 bytes)
  *
- * Native: the frame's display-list block is a native object (nat_gfx3d.h: frame_dl, the head of 40128 bytes and the command area of 4000 commands), the cursor gfxp a pointer
- * into it, and a command is appended with gfx3d_emit. The command words that hold an address are made at the GPU boundary (nat_gbi.h): the physical
+ * Native: the frame's display-list block is a native object (gfx3d.h: frame_dl, the head of 40128 bytes and the command area of 4000 commands), the cursor gfxp a pointer
+ * into it, and a command is appended with gfx3d_emit. The command words that hold an address are made at the GPU boundary (gbi.h): the physical
  * addresses of the frame buffers (gfx_physical) and the two fixed setup lists (rsp_init_dl, rdp_init_dl). The matrix cursor gfx_frame.mtx_cursor points at the matrix area of the block.
  */
 #include <string.h>
-#include "native/nat_idx.h"
-#include "native/nat_gfx3d.h"
-#include "native/nat_hw.h"
-#include "native/nat_gbi.h"
+#include "native/array_idx.h"
+#include "native/gfx3d.h"
+#include "native/hw.h"
+#include "native/gbi.h"
 
 s32 split_views_setup_2p_narrow(s32 players);
 void text_style_reset(void);
@@ -28,7 +28,7 @@ void pp_gfx_frame_begin(void)
     s32 layout;
     FrameDl *block;
 
-    frame = NAT_IDX(frameidx, 2);
+    frame = ARRAY_IDX(frameidx, 2);
     block = &frame_dl[frame];
     gfx_frame.block = block->head;
     gfx_frame.mtx_cursor = (GuMtx *)&block->head[GFX3D_MTX_OFFSET];

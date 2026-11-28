@@ -7,7 +7,7 @@
  *
  * ROM: 0x800E313C
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 void find_best_gear(Car *m, f32 limit, f32 unused);
@@ -17,7 +17,7 @@ void find_best_gear(Car *m, f32 limit, f32 unused)
     (void)unused;
     m->gear = 1;
     while (m->gear < 4) {
-        f32 product = (m->params->trans_ratio_gain * m->tires->dwratio) * gear_ratios.v[NAT_IDX(m->transmission_type * 6 + m->gear, 48)];
+        f32 product = (m->params->trans_ratio_gain * m->tires->dwratio) * gear_ratios.v[ARRAY_IDX(m->transmission_type * 6 + m->gear, 48)];
         f32 value = m->dwangvel * product;
 
         if (value < limit)

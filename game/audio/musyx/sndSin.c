@@ -7,7 +7,7 @@
  * ROM: 0x8001E7BC (168 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
@@ -15,13 +15,13 @@ s16 sndSin(u16 phase)
 {
     phase = (u16)(phase & 4095);
     if (phase < 1024) {
-        return NAT_AT(snd_sin_table, phase);
+        return ARRAY_AT(snd_sin_table, phase);
     }
     if (phase < 2048) {
-        return NAT_AT(snd_sin_table, 1023 - (phase & 0x3FF));
+        return ARRAY_AT(snd_sin_table, 1023 - (phase & 0x3FF));
     }
     if (phase < 3072) {
-        return (s16)-NAT_AT(snd_sin_table, phase & 0x3FF);
+        return (s16)-ARRAY_AT(snd_sin_table, phase & 0x3FF);
     }
-    return (s16)-NAT_AT(snd_sin_table, 1023 - (phase & 0x3FF));
+    return (s16)-ARRAY_AT(snd_sin_table, 1023 - (phase & 0x3FF));
 }

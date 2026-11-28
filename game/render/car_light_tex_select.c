@@ -16,9 +16,9 @@ void car_light_tex_select(const CarSlot *slot, s16 flag)
 {
     static const u16 *const tables[3] = { car_light_vals_unlit_std, car_light_tex_mid, car_light_vals_lit_track35 };
     s32 car = slot->index;
-    u32 car_flags = NAT_AT(game_car, car).flags;
+    u32 car_flags = ARRAY_AT(game_car, car).flags;
     int lit = (car_flags & 4096) != 0 && (car_flags & 16) == 0;
-    CarModelBuf *light = NAT_AT(car_model_slots, car).data;
+    CarModelBuf *light = ARRAY_AT(car_model_slots, car).data;
     int night = track_index == 3 || track_index == 5;
     const u16 *table = tables[(flag == 0 || !lit ? 0 : 1) + (night ? 1 : 0)];
     /* the ROM does not test for a car whose light entry has no object: it stores through address 0 + 320, which is low memory (car_light_null_vals) */

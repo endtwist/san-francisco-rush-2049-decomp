@@ -3,12 +3,12 @@
  *
  * The entry the registry thunk was, rebuilt for the harness: the marshalling of the native parameters by hand.
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
-#include "native/nat_track_b5.h"
-#include "../tools/native/harness/nat_thunk_b6.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "native/track_b5.h"
+#include "../tools/native/harness/n64_thunk_b6.h"
 
 s32 trk_vidx_decode(const u8 *input, s32 n, s16 *out);
 
@@ -38,7 +38,7 @@ static PPRet dc_thunk_trk_poly_test(const PPArg *a)
             u32 names = (u32)(poly.cnt & 15);
             u32 read = names > 2 ? names : 2;
             s16 decoded[15 + 32];
-            u32 base = nat_map_n64(g_verts);
+            u32 base = n64_map(g_verts);
 
             memcpy(stream, g_vidx + (u16)poly.off, names * 3 + 16);     /* g_vidx is the host pointer of the decoded index stream (road_tables_init) */
             memset(decoded, 0, sizeof decoded);
@@ -53,21 +53,21 @@ static PPRet dc_thunk_trk_poly_test(const PPArg *a)
                 verts[v].w = nt_get_u16(p + 6);
             }
         }
-        nat_ld_f32v(wp_n64, wp, 3);
+        n64_ld_f32v(wp_n64, wp, 3);
         if (q_n64)
-            nat_ld_f32v(q_n64, q, 3);
-        nat_ld_f32v(pt_n64, pt, 3);
-        nat_ld_f32v(mat_n64, mat, 9);
+            n64_ld_f32v(q_n64, q, 3);
+        n64_ld_f32v(pt_n64, pt, 3);
+        n64_ld_f32v(mat_n64, mat, 9);
         bound = nt_get_f32(bound_n64);
-        nat_foreign_add(poly_n64, sizeof poly, &poly, sizeof poly, 0, 0, "poly");
-        nat_foreign_add(pt_n64, sizeof pt, pt, sizeof pt, 0, 0, "pt");
-        nat_foreign_add(mat_n64, sizeof mat, mat, sizeof mat, 0, 0, "mat");
+        foreign_add(poly_n64, sizeof poly, &poly, sizeof poly, 0, 0, "poly");
+        foreign_add(pt_n64, sizeof pt, pt, sizeof pt, 0, 0, "pt");
+        foreign_add(mat_n64, sizeof mat, mat, sizeof mat, 0, 0, "mat");
         r.i = (u32)(s32)trk_poly_test(&poly, verts, vert_count, stream, wp, q_n64 ? q : NULL, pt, &bound, &out_idx, mat, a[7].v.f);
-        nat_foreign_remove(&poly);
-        nat_foreign_remove(pt);
-        nat_foreign_remove(mat);
-        nat_st_f32v(pt_n64, pt, 3);
-        nat_st_f32v(mat_n64, mat, 9);
+        foreign_remove(&poly);
+        foreign_remove(pt);
+        foreign_remove(mat);
+        n64_st_f32v(pt_n64, pt, 3);
+        n64_st_f32v(mat_n64, mat, 9);
         nt_put_s16(idx_n64, out_idx);
         nt_put_f32(bound_n64, bound);
         free(verts);

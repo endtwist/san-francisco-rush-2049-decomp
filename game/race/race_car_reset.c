@@ -15,7 +15,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void car_place_on_path(s16 mode, Car *state, s32 callbackFlag);   /* cars/car_place_on_path.c */
 void car_sounds_start(Car *vehicle);
 void race_finish_place(s32 slot, f32 t);   /* race/race.c */
@@ -31,9 +31,9 @@ void race_car_reset(s32 action_w, s32 index_w)
     Car *car;
     SlotStatus *slot;
 
-    rec = &NAT_AT(game_car, index);
-    car = &NAT_AT(cars, index);
-    slot = &NAT_AT(slots, index);
+    rec = &ARRAY_AT(game_car, index);
+    car = &ARRAY_AT(cars, index);
+    slot = &ARRAY_AT(slots, index);
 
     if (elimination_rule != 0 && rec->pl_excluded == 0 && action == 2) {
         rec->pl_excluded = 1;

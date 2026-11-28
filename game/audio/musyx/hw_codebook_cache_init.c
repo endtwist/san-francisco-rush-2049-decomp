@@ -7,7 +7,7 @@
  * linked free list (codebook_free, each node pointing at its own buffer)
  * and empties the active list (codebook_active).
  *
- * The nodes are heap records: node i is the CodebookNode made at the block's address + i * 20 (nat_obj_new), wherever the block lands (the voice count
+ * The nodes are heap records: node i is the CodebookNode made at the block's address + i * 20 (n64_obj_new), wherever the block lands (the voice count
  * and the rate move it; heap_free of the block drops them). codebook_nodes, node 0, is the block's address (hw_codebook_cache_free frees it).
  *
  * ROM: 0x80011F60 (604 bytes)
@@ -15,7 +15,7 @@
  */
 #include "musyx_hooks.h"
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 #include "musyx_native.h"
 #include "musyx.h"
 

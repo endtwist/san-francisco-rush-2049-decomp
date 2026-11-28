@@ -19,8 +19,8 @@
  * ROM: 0x80019490 (960 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_seq.h"
+#include "native/array_bounds.h"
+#include "native/seq.h"
 #include "musyx.h"
 
 
@@ -35,7 +35,7 @@ void seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
     index = seqGetPrivateId(state->identifier);
     if (index != 0xFFFFFFFFu) {
         if (state->flags & 4) {
-            context = &NAT_AT(seq_contexts, index);
+            context = &ARRAY_AT(seq_contexts, index);
             /* the request is copied into the context (the whole record, pads included) and runs at the next marker of the sequence */
             context->request = *state;
             context->request.flags = (u8)(context->request.flags & ~4);

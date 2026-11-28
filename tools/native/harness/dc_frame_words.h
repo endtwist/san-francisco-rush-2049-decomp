@@ -1,5 +1,5 @@
 /*
- * dc_frame_words.h -- the words of the frame outputs (nat_gfx3d.h: the frame blocks frame_dl, the vertex buffers vtx_buffer) as the image holds them.
+ * dc_frame_words.h -- the words of the frame outputs (gfx3d.h: the frame blocks frame_dl, the vertex buffers vtx_buffer) as the image holds them.
  *
  * A frame block is typed: its head holds halfwords (the viewports, the light-direction vertices' coordinates, flag and texture coordinates), bytes (the
  * vertices' colour, the look-at lights) and words (the matrices), its command area words. A vertex is four words of halfwords and bytes. These convert one
@@ -9,7 +9,7 @@
 #ifndef DC_FRAME_WORDS_H
 #define DC_FRAME_WORDS_H
 #include <string.h>
-#include "native/nat_gfx3d.h"
+#include "native/gfx3d.h"
 
 static inline void dc_frame_head_set(FrameHead *h, u32 off, u32 w)
 {

@@ -8,10 +8,10 @@
  * ROM: 0x800DEC8C (236 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_none.h"
+#include "native/layout.h"
+#include "native/none.h"
 #include "audio/snd_listener.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void pp_snd_listener_vectors_set(f32 (*node_vectors)[3], const f32 *a, const f32 *b, const f32 *c, const f32 *d);   /* snd_listener_vectors_set.c */
 
@@ -19,11 +19,11 @@ void pp_snd_listeners_update(void)
 {
     s32 i;
     for (i = 0; i < num_humans; i++) {
-        if (!snd_listener_is_none(NAT_AT(players, i).listener)) {
-            ListenerNode *node = NAT_AT(players, i).listener;
-            u8 model = NAT_AT(players, i).car_slot;
-            pp_snd_listener_vectors_set((f32 (*)[3])&node->a_x, NAT_AT(cars, model).RWR, &c_identity[0].pos_x, &NAT_AT(views, i).orientation[6],
-                                        &NAT_AT(views, i).orientation[3]);
+        if (!snd_listener_is_none(ARRAY_AT(players, i).listener)) {
+            ListenerNode *node = ARRAY_AT(players, i).listener;
+            u8 model = ARRAY_AT(players, i).car_slot;
+            pp_snd_listener_vectors_set((f32 (*)[3])&node->a_x, ARRAY_AT(cars, model).RWR, &c_identity[0].pos_x, &ARRAY_AT(views, i).orientation[6],
+                                        &ARRAY_AT(views, i).orientation[3]);
         }
     }
 }

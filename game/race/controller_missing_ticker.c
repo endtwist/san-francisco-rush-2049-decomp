@@ -15,10 +15,10 @@
  * ROM: 0x800FBC30 (496 bytes)
  * Native: the pads are pads[] (PadState.connected), the language strings are entries of lang_text.strs (native/lang_table.h, byte offsets 496 .. 512), the scroll
  * position is controller_missing_x and the first pad without a controller first_missing_pad. The two text buffers (the number, 8 bytes; the line, 256 bytes) are local arrays; the two format strings ("%d" and "%s%s%s%s%s%d%s") are string literals; the text functions are the
- * typed pp_text_* ones. The font lock is NAT_LOCK_FONT (platform state).
+ * typed pp_text_* ones. The font lock is MUTEX_FONT (platform state).
  *
  */
-#include "native/nat_lock_ids.h"
+#include "native/mutex_ids.h"
 #include "frontend/fe10_pt_text.h"
 
 u8 *pp_strcat(u8 *dest, const u8 *src);   /* libc/strcat.c */
@@ -37,7 +37,7 @@ void pp_controller_missing_ticker(void)
 
     n = game_mode == 2 ? 1 : (s32)num_humans;
     for (i = 0; i < n; i++) {
-        if (NAT_AT(pads, i).connected == 0) {
+        if (ARRAY_AT(pads, i).connected == 0) {
             break;
         }
     }
@@ -57,9 +57,9 @@ void pp_controller_missing_ticker(void)
         pp_text_sprintf(line, (const u8 *)"%s%s%s%s%s%d%s", line_args);
     }
     pp_strcat(line, lang_table_string(lang_text.strs, 512));
-    nat_lock_take(NAT_LOCK_FONT);
+    mutex_take(MUTEX_FONT);
     pp_text_font_set(11);
-    nat_lock_give(NAT_LOCK_FONT);
+    mutex_give(MUTEX_FONT);
     pp_text_color_set(22);
     state = gstate;
     if (!(state & 1) && !(state & 2)) {

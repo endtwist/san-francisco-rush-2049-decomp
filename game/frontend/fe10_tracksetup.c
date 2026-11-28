@@ -16,13 +16,13 @@
  * segment (build_ribbon): the corner arithmetic keeps the float operations and their order of the original. The names of the overlay's tuning values (track_setup_values) are proposals.
  *  */
 #include <stdlib.h>
-#include "native/nat_bounds.h"
-#include "native/nat_heap.h"
-#include "native/nat_profile_blk.h"
-#include "native/nat_track_b6.h"
+#include "native/array_bounds.h"
+#include "native/heap.h"
+#include "native/profile_blk.h"
+#include "native/track_b6.h"
 #include "native/loaders/nl_objs.h"
 #include "modes/modes.h"
-#include "native/nat_gbi.h"
+#include "native/gbi.h"
 
 extern s32 pp_unl_any_track(s32 idx);                                         /* unlocks/unl_any_track.c */
 extern s16 gate_road_cross_find(const RoadPoint *points, s32 count, s16 gate_index);   /* track/gate_road_cross_find.c */
@@ -122,7 +122,7 @@ static s32 unl_track(s32 idx)
 /* the profile slot of a player (the typed handle chain of the pak layer: its first word is the profile object) */
 static ProfileRef *profile_of(s32 player)
 {
-    return (ProfileRef *)NAT_AT(players, player).profile;
+    return (ProfileRef *)ARRAY_AT(players, player).profile;
 }
 
 /* the record of the resource a name finds (the model of a venue or a row text) */
@@ -163,7 +163,7 @@ s32 fe_track_venue_ok(s32 venue)
 {
     u32 first, end;
 
-    if (NAT_AT(track_venue_offered, venue) == 0)
+    if (ARRAY_AT(track_venue_offered, venue) == 0)
         return 0;
     if (unl_track(venue) == 0)
         return 0;
@@ -196,7 +196,7 @@ s32 fe_track_venue_ok(s32 venue)
 s32 fe_track_row_ok(s32 k)
 {
     s32 mode = game_mode;
-    s32 shown = NAT_AT(NAT_AT(track_row_defaults, mode).row, k);
+    s32 shown = ARRAY_AT(ARRAY_AT(track_row_defaults, mode).row, k);
 
     if (mode == 0 && k == 17)
         shown = num_humans < 3;
@@ -267,7 +267,7 @@ void fe_track_screen_objects(void)
             continue;
         m_identity(rec->matrix);
         kind = rec->kind;
-        record = find_name(NAT_AT(track_row_names, kind));
+        record = find_name(ARRAY_AT(track_row_names, kind));
         flags = kind == 0 || kind == 1 || kind == 2 ? 0x42000u : 0;
         handle = node_make(record, rec->matrix, flags);
         rec->handle = handle;
@@ -325,18 +325,18 @@ void fe_track_screen_objects(void)
  * (fe_track_cleanup frees it with heap_free_locked); what reads the payload's bytes (the renderer's page, a copy of the block) sees the records' bytes. */
 static u8 *heap_block(u32 size, void **records, s32 sid)
 {
-    u32 stride = nat_structs[sid].n64_size;
+    u32 stride = layout_structs[sid].n64_size;
     u8 *payload = (u8 *)pp_heap_alloc(NULL, size + 7);
     u8 *aligned = (u8 *)heap_payload_align(payload, 7, 7);
 
-    *records = nat_heap_records_reuse(aligned, sid, size / stride, stride);
+    *records = heap_records_reuse(aligned, sid, size / stride, stride);
     return payload;
 }
 
 /* the model level a string record names: level 0 of the model (the loader's record) in the bank table */
 static NlModelLevel *model_level(s32 record)
 {
-    return &NAT_AT(model_tabs, record >> 10).ptr[record & 0x3FF].level[0];
+    return &ARRAY_AT(model_tabs, record >> 10).ptr[record & 0x3FF].level[0];
 }
 
 static void level_save(ModelLevelSave *saved, const NlModelLevel *level)
@@ -360,7 +360,7 @@ static void level_set(NlModelLevel *level, const TrackVenueDl *rec)
 /* a venue object (arena or track model) for venue v if it has none: the string record -> a scene node placed by the venue's matrix, scaled and tilted, at pos */
 static void venue_object_make(s32 v, s32 record, f32 scale, f32 tilt, const f32 *pos)
 {
-    fe_ovl_track_venues_t *rec = &NAT_AT(fe_ovl_track_venues, v);
+    fe_ovl_track_venues_t *rec = &ARRAY_AT(fe_ovl_track_venues, v);
 
     rec->handle = (s32)node_make(record, rec->matrix, 0);
     m_scale(identity_matrix, rec->matrix, scale);
@@ -383,8 +383,8 @@ static void arena_objects(s32 first, s32 end, f32 tilt, f32 scale, const f32 *po
             s32 ok = unl_track(v);
 
             v = track_index;
-            if (ok != 0 && (s32)NAT_AT(fe_ovl_track_venues, v).handle == -1) {
-                venue_object_make(v, find_name(NAT_AT(track_venue_name, v)), scale, tilt, pos);
+            if (ok != 0 && (s32)ARRAY_AT(fe_ovl_track_venues, v).handle == -1) {
+                venue_object_make(v, find_name(ARRAY_AT(track_venue_name, v)), scale, tilt, pos);
                 v = track_index;
             }
             track_index = (s8)(v + 1);
@@ -537,7 +537,7 @@ static GfxCmd *build_ribbon(VtxRec **vertices, GfxCmd *cmd, f32 center_x, f32 ce
             vtx++;
         }
         {
-            u32 block = gfx_address_of(NAT_AT(track_vertex_src, track_index));
+            u32 block = gfx_address_of(ARRAY_AT(track_vertex_src, track_index));
 
             if (last) {
                 cmd->w0 = 0x01004008u;
@@ -634,22 +634,22 @@ void fe_track_venue_models(void)
 
                         extent = depth < width ? width : depth;
                     }
-                    NAT_AT(fe_ovl_track_venues, v).scale_target = track_setup_values[VALUE_PATH_SCALE] / (f32)extent;
-                    record = find_name(NAT_AT(track_venue_name, v));
+                    ARRAY_AT(fe_ovl_track_venues, v).scale_target = track_setup_values[VALUE_PATH_SCALE] / (f32)extent;
+                    record = find_name(ARRAY_AT(track_venue_name, v));
                     level = model_level(record);
-                    level_save(&NAT_AT(track_level_saves, track_index), level);
+                    level_save(&ARRAY_AT(track_level_saves, track_index), level);
                     size = ((u32)fe_ovl.track_select_vertex_rows << 6) + 0x40;
-                    raw = heap_block(size, &records, NAT_SID_VtxRec);
+                    raw = heap_block(size, &records, SID_VtxRec);
                     v = track_index;
-                    NAT_AT(track_vertex_src, v) = raw;
+                    ARRAY_AT(track_vertex_src, v) = raw;
                     vertices = (VtxRec *)records;
-                    NAT_AT(track_venue_dl, v).verts = vertices;
+                    ARRAY_AT(track_venue_dl, v).verts = vertices;
                     size = (u32)fe_ovl.track_select_vertex_rows * 40u + 0x38;
-                    raw = heap_block(size, &records, NAT_SID_GfxCmd);
+                    raw = heap_block(size, &records, SID_GfxCmd);
                     v = track_index;
-                    NAT_AT(track_dl_src, v) = raw;
+                    ARRAY_AT(track_dl_src, v) = raw;
                     dl = (GfxCmd *)records;
-                    NAT_AT(track_venue_dl, v).dl = dl;
+                    ARRAY_AT(track_venue_dl, v).dl = dl;
                     dl[0].w0 = 0xD7000000u;
                     dl[0].w1 = 0xFFFFFFFFu;
                     dl[1].w0 = 0xE7000000u;
@@ -663,13 +663,13 @@ void fe_track_venue_models(void)
                     end[0].w1 = 0xFFFFFFFFu;
                     end[1].w0 = 0xDF000000u;
                     end[1].w1 = 0;
-                    dl_rec = &NAT_AT(track_venue_dl, track_index);
+                    dl_rec = &ARRAY_AT(track_venue_dl, track_index);
                     dl_rec->flags = 0;
                     dl_rec->tex = 0;
                     dl_rec->dist = 0.0f;
                     level_set(level, dl_rec);
                     v = track_index;
-                    if ((s32)NAT_AT(fe_ovl_track_venues, v).handle == -1)
+                    if ((s32)ARRAY_AT(fe_ovl_track_venues, v).handle == -1)
                         venue_object_make(v, record, 1.0f, track_setup_values[VALUE_VENUE_TILT], track_race_pos);
                     if (track_venue_resource != -1) {
                         res_slot_release(track_venue_resource);
@@ -683,24 +683,24 @@ void fe_track_venue_models(void)
         }
         track_index = (s8)saved;
         /* the heading (venue 19, model record 6) */
-        record = find_name(NAT_AT(track_venue_name, VENUE_HEADING));
+        record = find_name(ARRAY_AT(track_venue_name, VENUE_HEADING));
         level = model_level(record);
-        level_save(&NAT_AT(track_level_saves, STATE_HEADING), level);
+        level_save(&ARRAY_AT(track_level_saves, STATE_HEADING), level);
         {
             void *records;
             u32 rows = (u32)fe_ovl.track_select_vertex_rows;
 
-            track_vertex_block = heap_block((rows << 6) + 0x40, &records, NAT_SID_VtxRec);
-            NAT_AT(track_venue_dl, STATE_HEADING).verts = (VtxRec *)records;
-            track_dl_block = heap_block(rows * 5u * 8u + 0x38, &records, NAT_SID_GfxCmd);
-            NAT_AT(track_venue_dl, STATE_HEADING).dl = (GfxCmd *)records;
+            track_vertex_block = heap_block((rows << 6) + 0x40, &records, SID_VtxRec);
+            ARRAY_AT(track_venue_dl, STATE_HEADING).verts = (VtxRec *)records;
+            track_dl_block = heap_block(rows * 5u * 8u + 0x38, &records, SID_GfxCmd);
+            ARRAY_AT(track_venue_dl, STATE_HEADING).dl = (GfxCmd *)records;
         }
-        dl_rec = &NAT_AT(track_venue_dl, STATE_HEADING);
+        dl_rec = &ARRAY_AT(track_venue_dl, STATE_HEADING);
         dl_rec->flags = 0;
         dl_rec->tex = 0;
         dl_rec->dist = 0.0f;
         level_set(level, dl_rec);
-        if ((s32)NAT_AT(fe_ovl_track_venues, VENUE_HEADING).handle == -1)
+        if ((s32)ARRAY_AT(fe_ovl_track_venues, VENUE_HEADING).handle == -1)
             venue_object_make(VENUE_HEADING, record, 1.0f, track_setup_values[VALUE_HEADING_TILT], track_heading_pos);
     }
     track_select_models_built = 1;
@@ -764,13 +764,13 @@ void fe_track_setup(void)
         if (row_ok(i) == 0)
             continue;
         n = track_row_count;
-        NAT_AT(fe_ovl_track_select, n).row_kind = (s16)i;
+        ARRAY_AT(fe_ovl_track_select, n).row_kind = (s16)i;
         track_row_count = (s16)(n + 1);
     }
     fe_track_venue_models();
     mode = game_mode;
     if (mode == 3) {
-        u8 b = NAT_AT(circuit_schedule, circuit.race_index).track;
+        u8 b = ARRAY_AT(circuit_schedule, circuit.race_index).track;
 
         track_index = (s8)b;
         track_list_venue = (s8)b;
@@ -840,7 +840,7 @@ void fe_track_setup(void)
         if (venue_ok(v) == 0)
             continue;
         n = track_carousel_index;
-        rec = &NAT_AT(fe_ovl_track_carousel, i);
+        rec = &ARRAY_AT(fe_ovl_track_carousel, i);
         rec->slot = (u8)(i - n);
         a0 = (s8)rec->slot;
         rec->venue = (s8)v;
@@ -869,8 +869,8 @@ void fe_track_setup(void)
         f32 camera_y;
 
         track_list_camera[0] = 0.0f;
-        venue = NAT_AT(fe_ovl_track_carousel, n).venue;
-        camera_y = NAT_AT(track_venue_camera_y, venue);
+        venue = ARRAY_AT(fe_ovl_track_carousel, n).venue;
+        camera_y = ARRAY_AT(track_venue_camera_y, venue);
         track_list_camera[2] = 0.0f;
         track_list_camera[1] = camera_y - 5.0f;
         fe_track_light(1);

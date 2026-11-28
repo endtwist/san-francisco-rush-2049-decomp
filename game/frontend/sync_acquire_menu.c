@@ -6,9 +6,9 @@
  * ROM: 0x8010FBB4 (44 bytes)
  */
 #include "native/types.h"
-#include "native/nat_queues.h"
+#include "native/service_queues.h"
 
 void pp_sync_acquire_menu(void)
 {
-    osRecvMesg(nat_queue(NAT_Q_AUDIO_REPLY), NULL, OS_MESG_BLOCK);      /* the menu lock: the audio task reply queue */
+    osRecvMesg(service_queue(SERVICE_QUEUE_AUDIO_REPLY), NULL, OS_MESG_BLOCK);      /* the menu lock: the audio task reply queue */
 }

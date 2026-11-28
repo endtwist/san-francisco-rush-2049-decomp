@@ -6,9 +6,9 @@
  * ROM: 0x80090770 (44 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void scene_node_id_set(s16 index, u16 value)
 {
-    NAT_AT(models, index).id = value;
+    ARRAY_AT(models, index).id = value;
 }

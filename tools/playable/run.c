@@ -15,7 +15,7 @@
  *                         fill_live: the native state's page source (gfx_page_read: typed state, frame blocks and vertex buffers);
  *                         tools/render/rdl_dump reads it)
  *            [--native-image]   (G-ram adapter, needs -DGC_NATIVE: the RDRAM hash / dump of every field is taken from the image the
- *                         native serializer composes (game/native/native_ser.c nat_compose), and the run says at the end whether
+ *                         native serializer composes (game/native/n64_ser.c n64_compose), and the run says at the end whether
  *                         that image equalled the direct one on every field: "NATIVE-IMAGE name fields=.. mismatches=..")
  *            [--online]   the ONLINE screens (NEW, not original behaviour; references/front-end-screens.md)
  *            [--unlock-all]   "Unlock all" (NEW, not original behaviour; references/unlocks-and-cheats.md): the app option RUSH_UNLOCK_ALL,
@@ -94,14 +94,14 @@ static u64 ram_hash(const u8 *p, u32 n)
     return r ^ n;
 }
 #ifdef GC_NATIVE
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
-/* G-ram adapter: the image of a field taken from the native state. nat_compose copies the direct image, poisons every byte the
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
+/* G-ram adapter: the image of a field taken from the native state. n64_compose copies the direct image, poisons every byte the
  * model maps and exports the native state over it: the result equals the direct image iff the serializer is lossless. */
 static int g_native_img; static u8 *g_native_buf;
 static u32 g_nat_fields, g_nat_mismatch, g_nat_first_field, g_nat_first_addr; static u64 g_nat_bytes_bad;
 static u64 g_nat_ptr_fields, g_nat_ptr_tokens, g_nat_ptr_members, g_nat_ptr_null;
-#include "native/nat_bridge.h"
+#include "native/app.h"
 static const char *g_framedump_file; static u32 g_framedump_field = 0xFFFFFFFFu;
 static void frame_dump(void)
 {
@@ -119,7 +119,7 @@ static void frame_dump(void)
 static const u8 *native_image(u32 field)
 {
     if (!g_native_buf) g_native_buf = malloc(GC_RDRAM_SIZE);
-    if (gc_mem_ops) {   /* since the switch the native state is the game's memory and gc_rdram only its residue (nat_import would reset the live state):
+    if (gc_mem_ops) {   /* since the switch the native state is the game's memory and gc_rdram only its residue (n64_import would reset the live state):
                          * the image is the memory as the game reads it (members, objects, foreign runs, the residue), the frame's display lists and
                          * the platform objects in the original's layouts (kernel_image.c). There is no direct image to equal: the gate is the base's
                          * hash of the whole image. */
@@ -127,9 +127,9 @@ static const u8 *native_image(u32 field)
         g_nat_fields++;
         return g_native_buf;
     }
-    nat_import(gc_rdram);
-    g_nat_ptr_fields += nat_stats.ptr_fields; g_nat_ptr_tokens += nat_stats.ptr_token; g_nat_ptr_members += nat_stats.ptr_member; g_nat_ptr_null += nat_stats.ptr_null;
-    nat_compose(gc_rdram, g_native_buf);
+    n64_import(gc_rdram);
+    g_nat_ptr_fields += n64_stats.ptr_fields; g_nat_ptr_tokens += n64_stats.ptr_token; g_nat_ptr_members += n64_stats.ptr_member; g_nat_ptr_null += n64_stats.ptr_null;
+    n64_compose(gc_rdram, g_native_buf);
     g_nat_fields++;
     if (memcmp(g_native_buf, gc_rdram, GC_RDRAM_SIZE)) {
         u32 bad = 0, first = 0;
@@ -586,7 +586,7 @@ static void on_sp(void *user, const struct OSScTask *task, u32 type)
  * encoded from the task's AudioBlocks, big-endian as the RSP reads them, and the sample bytes the voices name, read through the address view */
 #include "../audio/native/audio_tap.h"
 #include "native/types.h"
-#include "native/nat_platform.h"
+#include "native/platform.h"
 #if __has_include("runtime/pp_mem.h")
 #include "runtime/pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
 #endif
@@ -605,14 +605,14 @@ static void sess_reset(void)
 {
     signal(SIGALRM, on_reset_alarm);
     alarm(3);
-    nat_post_event(OS_EVENT_PRENMI);
+    kernel_post_event(OS_EVENT_PRENMI);
 }
 static void tap_put32(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
 static void tap_put16(u8 *p, u16 v) { p[0] = (u8)(v >> 8); p[1] = (u8)v; }
 static void tap_read(u32 phys, u8 *dst, u32 n)   /* n bytes of the image at a physical address (any alignment) */
 {
     for (u32 i = 0; i < n; i++)
-        dst[i] = (u8)(nat_peek_u32((0x80000000u | (phys + i)) & ~3u) >> (24 - 8 * ((phys + i) & 3)));
+        dst[i] = (u8)(n64_peek_u32((0x80000000u | (phys + i)) & ~3u) >> (24 - 8 * ((phys + i) & 3)));
 }
 static void tap_sink(const AudioTask *task, void *ud)
 {
@@ -692,16 +692,16 @@ static void ua_frame(void)
 #ifdef GC_NATIVE
 /* The runner's address view of the running native state (it is a test tool: scripts, RUN_WATCH, the reports read the game's words by their
  * original addresses). Reads and writes go through the serializer's peek / poke of the native homes; the game runs unattached. */
-static u32 rp_r32(u32 a) { return (a & 3) ? (u32)nat_peek_u32(a & ~3u) << (8 * (a & 3)) | nat_peek_u32((a & ~3u) + 4) >> (32 - 8 * (a & 3)) : nat_peek_u32(a); }
-static u8 rp_r8(u32 a) { return (u8)(nat_peek_u32(a & ~3u) >> (24 - 8 * (a & 3))); }
+static u32 rp_r32(u32 a) { return (a & 3) ? (u32)n64_peek_u32(a & ~3u) << (8 * (a & 3)) | n64_peek_u32((a & ~3u) + 4) >> (32 - 8 * (a & 3)) : n64_peek_u32(a); }
+static u8 rp_r8(u32 a) { return (u8)(n64_peek_u32(a & ~3u) >> (24 - 8 * (a & 3))); }
 static u16 rp_r16(u32 a) { return (u16)(rp_r8(a) << 8 | rp_r8(a + 1)); }
 static void rp_w8(u32 a, u8 v)
 {
-    u32 w = nat_peek_u32(a & ~3u), sh = 24 - 8 * (a & 3);
-    nat_poke_u32(a & ~3u, (w & ~(0xFFu << sh)) | (u32)v << sh);
+    u32 w = n64_peek_u32(a & ~3u), sh = 24 - 8 * (a & 3);
+    n64_poke_u32(a & ~3u, (w & ~(0xFFu << sh)) | (u32)v << sh);
 }
 static void rp_w16(u32 a, u16 v) { rp_w8(a, (u8)(v >> 8)); rp_w8(a + 1, (u8)v); }
-static void rp_w32(u32 a, u32 v) { if (a & 3) { rp_w16(a, (u16)(v >> 16)); rp_w16(a + 2, (u16)v); } else nat_poke_u32(a, v); }
+static void rp_w32(u32 a, u32 v) { if (a & 3) { rp_w16(a, (u16)(v >> 16)); rp_w16(a + 2, (u16)v); } else n64_poke_u32(a, v); }
 static void rp_read(u32 a, void *dst, u32 n) { for (u32 i = 0; i < n; i++) ((u8 *)dst)[i] = rp_r8(a + i); }
 static void rp_write(u32 a, const void *src, u32 n) { for (u32 i = 0; i < n; i++) rp_w8(a + i, ((const u8 *)src)[i]); }
 static void rp_zero(u32 a, u32 n) { for (u32 i = 0; i < n; i++) rp_w8(a + i, 0); }
@@ -774,7 +774,7 @@ int main(int argc, char **argv)
     cfg.hooks.retrace = on_retrace;
     cfg.hooks.pad = on_pad;
     cfg.hooks.sp_task = on_sp;
-    if (audio_tap_open()) nat_audio_set_sink(tap_sink, NULL);
+    if (audio_tap_open()) audio_set_sink(tap_sink, NULL);
     signal(SIGABRT, on_abort);
     signal(SIGALRM, on_timeout);
     if (!g_timeout_set) { const char *e = getenv("PLAYABLE_TIMEOUT"); g_timeout = e ? (unsigned)strtoul(e, 0, 0) : 600u; }
@@ -788,7 +788,7 @@ int main(int argc, char **argv)
     }
 #ifdef GC_NATIVE
     gc_mem_ops = &run_peek_ops;   /* the runner's reads by address (scripts, RUN_WATCH, reports) read the native state by address
-                                   * (nat_peek_u32 / nat_poke_u32); the game itself runs unattached */
+                                   * (n64_peek_u32 / n64_poke_u32); the game itself runs unattached */
     if (g_native_img) kernel_image_init();   /* the image's shipped data sections: the loads from power-on on (kernel_image.c) */
 #endif
     sbs_start();

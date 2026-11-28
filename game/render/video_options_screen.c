@@ -10,12 +10,12 @@
  *
  * The screen's state is the members of video_options (countdown_box_on is the deadline-pending flag, confirm_box_on_flags[1] the confirm-pending flag,
  * swap_rows the confirm choice), the button words are the pad globals indexed by the current player (a player outside the table is a fault,
- * NAT_AT), the options are `options`; the retrace deadline check is viDeadlinePassed (boot/boot_vi.c).
+ * ARRAY_AT), the options are `options`; the retrace deadline check is viDeadlinePassed (boot/boot_vi.c).
  *
  * ROM: 0x800B8C14 (1252 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 #define BTN_SHARED_PADS 0x7C03FFFEu   /* gstate bits: the screen reads the shared pad words */
 #define BTN_PAD_FOLLOW 0x7C0000u      /* gstate bits: the title box follows the current player's controller */
@@ -70,9 +70,9 @@ void pp_video_options_screen(void)
         rep = (s32)any_repeat;
         hold = (s32)any_cur;
     } else {
-        btn = (s32)NAT_AT(pad_edge_latched, menu_player);
-        rep = (s32)NAT_AT(repeat, menu_player).buttons;
-        hold = (s32)NAT_AT(p1_cur_words, menu_player);
+        btn = (s32)ARRAY_AT(pad_edge_latched, menu_player);
+        rep = (s32)ARRAY_AT(repeat, menu_player).buttons;
+        hold = (s32)ARRAY_AT(p1_cur_words, menu_player);
     }
     if (video_options.open == 0)
         pp_video_options_screen_setup();
@@ -123,7 +123,7 @@ void pp_video_options_screen(void)
                 video_options.selected_row = 0;
             else if (video_options.selected_row < 0)
                 video_options.selected_row = ROWS - 1;
-        } while (NAT_AT(video_options_slot_active, video_options.selected_row).active == 0);
+        } while (ARRAY_AT(video_options_slot_active, video_options.selected_row).active == 0);
     } else if (btn & 2) {
         if (video_options.selected_row == 3) {
             video_options.y_offset = 0;
@@ -137,7 +137,7 @@ void pp_video_options_screen(void)
     }
     video_options_draw();
     if (gstate & BTN_PAD_FOLLOW) {
-        PadState *pad = &NAT_AT(pads, menu_player);
+        PadState *pad = &ARRAY_AT(pads, menu_player);
 
         if ((!pad->connected) != video_options.controller_flag) {
             video_options.controller_flag = (s8)!pad->connected;

@@ -14,8 +14,8 @@
  *
  * ROM: 0x800D71D0
  */
-#include "native/nat_locks.h"
-#include "native/nat_bounds.h"
+#include "native/mutexes.h"
+#include "native/array_bounds.h"
 void pp_view_records_reset_all(void);
 void pp_audio_options_layout_measure(void);
 SndCmdSlot *snd_cmd_alloc(void);   /* audio/snd_cmd_alloc.c */
@@ -62,18 +62,18 @@ static const NlTexture *texture_find(const char *name)
 /* the 3x3 matrix of record k */
 static f32 *row_mat(int k)
 {
-    return NAT_AT(audio_options_row_data, k).mat;
+    return ARRAY_AT(audio_options_row_data, k).mat;
 }
 
 /* the scene node handle of record k */
 static s32 row_node(int k)
 {
-    return NAT_AT(audio_options_row_data, k).handle;
+    return ARRAY_AT(audio_options_row_data, k).handle;
 }
 
 static void row_node_set(int k, s32 id)
 {
-    NAT_AT(audio_options_row_data, k).handle = id;
+    ARRAY_AT(audio_options_row_data, k).handle = id;
 }
 
 void pp_audio_options_setup(void)
@@ -95,14 +95,14 @@ void pp_audio_options_setup(void)
         for (k = 0; k < AUDIO_ROWS; k++) {
             if (row_node(k) == -1) {
                 memcpy(row_mat(k), identity, sizeof identity);
-                name = pp_res_record_find_by_name((const u8 *)NAT_AT(res_name_text, NAT_AT(audio_options_rows, k).res_name_index), 0,
+                name = pp_res_record_find_by_name((const u8 *)ARRAY_AT(res_name_text, ARRAY_AT(audio_options_rows, k).res_name_index), 0,
                                                   (s8)(lang.language - 1), 1);
-                flags = NAT_AT(audio_options_rows, k).res_name_index == 0 || NAT_AT(audio_options_rows, k).res_name_index == 1 ||
-                        NAT_AT(audio_options_rows, k).res_name_index == 2 ? 270336 : 0;
+                flags = ARRAY_AT(audio_options_rows, k).res_name_index == 0 || ARRAY_AT(audio_options_rows, k).res_name_index == 1 ||
+                        ARRAY_AT(audio_options_rows, k).res_name_index == 2 ? 270336 : 0;
                 id = scene_node_create(name, row_mat(k), -1, flags);
                 row_node_set(k, id);
                 if (id >= 0)
-                    NAT_AT(models, id).v3C = keep;
+                    ARRAY_AT(models, id).v3C = keep;
             }
         }
         pp_scene_node_tex_set((s16)audio_options_row_data[8].handle, texture_find(TEX_NAME_SELECTOR), -1);
@@ -136,11 +136,11 @@ void pp_audio_options_setup(void)
     audio_options.leave_state = 0;
     audio_options.song = options.song;
     if (audio_options.selected_row == 1 || audio_options.selected_row == 2) {
-        nat_lock_take(NAT_LOCK_SOUND);
+        mutex_take(MUTEX_SOUND);
         cmd = snd_cmd_alloc();
         cmd->kind = 1;
-        nat_lock_give(NAT_LOCK_SOUND);
-        nat_snd_cmd_send(cmd);
+        mutex_give(MUTEX_SOUND);
+        snd_cmd_send(cmd);
         pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, audio_options_music_amount, 1, 0);
         n = audio_options.song;
         if (n < 12) {

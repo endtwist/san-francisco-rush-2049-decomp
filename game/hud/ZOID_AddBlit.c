@@ -7,7 +7,7 @@
  *
  * ROM: 0x800A79F4 (240 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 s32 ZOID_AddBlit(s16 model, NlTexture *tex, void *pal, s16 x, s32 y, s32 w, s32 h)
@@ -16,7 +16,7 @@ s32 ZOID_AddBlit(s16 model, NlTexture *tex, void *pal, s16 x, s32 y, s32 w, s32 
     s32 slot;
 
     for (slot = 0; slot < count; slot++) {
-        if (ui_sprites[nat_idx(slot, 203)].hidden == 2)
+        if (ui_sprites[array_idx(slot, 203)].hidden == 2)
             break;
     }
     if (slot >= 200)

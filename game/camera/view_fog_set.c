@@ -5,13 +5,13 @@
  *
  * ROM: 0x800A7480 (136 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 void view_fog_set(s16 near_clip, s16 far_clip, s8 red, s8 green, u8 blue, u8 alpha, s32 view)
 {
     s32 color;
-    ViewDesc *v = &view_projections[NAT_IDX(view, 4)];
+    ViewDesc *v = &view_projections[ARRAY_IDX(view, 4)];
     v->near_clip = (u16)near_clip;
     v->far_clip = (u16)far_clip;
     v->red = (u8)red;

@@ -15,7 +15,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "render/car_native.h"   /* car_slot_table: the 21 scene-node slots of a car record */
 
 void pp_race_record_init(Car *car, CarData *rec);
@@ -38,7 +38,7 @@ void car_slots_clear(s32 car);
 /* the pad kind of local player `player`: the four bytes of the original's table are padkind and padkind_1 .. padkind_3 in the model */
 static s8 pad_kind(s32 player)
 {
-    switch (nat_index(player, 4, __LINE__)) {
+    switch (array_index(player, 4, __LINE__)) {
     case 0: return padkind[0];
     case 1: return (s8)padkind_1;
     case 2: return (s8)padkind_2;
@@ -70,11 +70,11 @@ static s8 part_table(s32 t, s32 row, u32 body)
         chosen = car_frame.current;
         break;
     default:
-        return NAT_AT(car_tex_index, row * PART_ROW_SIZE + (s32)body);
+        return ARRAY_AT(car_tex_index, row * PART_ROW_SIZE + (s32)body);
     }
     if (row == 0)
-        return NAT_AT_RUN(defaults, PART_ROW_SIZE, (s32)body);
-    return chosen[nat_index((row - 1) * PART_ROW_SIZE + (s32)body, 4 * PART_ROW_SIZE, __LINE__)];
+        return ARRAY_AT_RUN(defaults, PART_ROW_SIZE, (s32)body);
+    return chosen[array_index((row - 1) * PART_ROW_SIZE + (s32)body, 4 * PART_ROW_SIZE, __LINE__)];
 }
 
 static void set_options(Car *car, CarData *rec, const SlotStatus *slot)
@@ -88,9 +88,9 @@ static void set_options(Car *car, CarData *rec, const SlotStatus *slot)
 
 static void init_slot(s32 i)
 {
-    Car *car = &NAT_AT(cars, i);
-    CarData *rec = &NAT_AT(game_car, i);
-    const SlotStatus *slot = &NAT_AT(slots, i);
+    Car *car = &ARRAY_AT(cars, i);
+    CarData *rec = &ARRAY_AT(game_car, i);
+    const SlotStatus *slot = &ARRAY_AT(slots, i);
     f32 keep = car->fastin_modeltime;
     s32 grid;
     s32 n;
@@ -127,7 +127,7 @@ static void init_slot(s32 i)
         return;
 
     n = num_cars;
-    NAT_AT(cars, n).slot = (s16)i;
+    ARRAY_AT(cars, n).slot = (s16)i;
     num_cars = (s8)(n + 1);
     rec->pl_car = (s8)i;
     rec->place = (s8)slot->start_place;
@@ -135,7 +135,7 @@ static void init_slot(s32 i)
     if (car->kind == OWNER_INPUT) {
         s32 pad = pad_kind(i);
 
-        rec->pl_input = &NAT_AT(players, i);
+        rec->pl_input = &ARRAY_AT(players, i);
         if (pad == PAD_KIND_A) {
             rec->flags = INPUT_FLAGS_A;
             car->flags = INPUT_FLAGS_A;
@@ -177,7 +177,7 @@ static void init_slot(s32 i)
     }
     pp_race_record_init(car, rec);
     if (rec->pl_input == NULL && car->s7CA == 0) {
-        const bounds_t *b = &NAT_AT(bounds, car->car_type);
+        const bounds_t *b = &ARRAY_AT(bounds, car->car_type);
         f32 v;
         f32 front;
         f32 rear;
@@ -222,9 +222,9 @@ void race_init(void)
     for (i = 0; i < track_state_block.nslots; i++)
         init_slot(i);
     for (i = track_state_block.nslots; i < CARS; i++) {
-        NAT_AT(cars, i).s7CA = (s16)(NAT_AT(slots, i).kind == KIND_DRONE);
-        NAT_AT(cars, i).kind = 0;
-        NAT_AT(cars, i).in_game = 0;
+        ARRAY_AT(cars, i).s7CA = (s16)(ARRAY_AT(slots, i).kind == KIND_DRONE);
+        ARRAY_AT(cars, i).kind = 0;
+        ARRAY_AT(cars, i).in_game = 0;
     }
     if (gstate & GSTATE_ATTRACT) {
         cars[0].transmission_type = 0;

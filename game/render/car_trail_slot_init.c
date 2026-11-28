@@ -24,8 +24,8 @@ void car_vis_flag_clear(s16 car, s16 which);
 
 void pp_car_trail_slot_init(s16 slot, s16 idx)
 {
-    CarSlot *entry = &car_slot_table(slot)[nat_index(TRAIL_FIRST + idx, CAR_SLOT_COUNT, __LINE__)];
-    const Car *car = &NAT_AT(cars, slot);
+    CarSlot *entry = &car_slot_table(slot)[array_index(TRAIL_FIRST + idx, CAR_SLOT_COUNT, __LINE__)];
+    const Car *car = &ARRAY_AT(cars, slot);
     s32 type;
     s32 tex;
     f32 pos[3];
@@ -40,9 +40,9 @@ void pp_car_trail_slot_init(s16 slot, s16 idx)
     type = car->car_type;
     pos[0] = 0.0f;
     pos[2] = 0.0f;
-    pos[1] = NAT_AT(car_trail_offset, type).offset_y;
-    tex = NAT_AT(car_param_idx.v, 13 + slot * 13 + type) * 4 + idx;
-    entry->handle = (s16)scene_node_create_owned((s32)NAT_AT(texframes, 218 + tex + TRAIL_TEX_FIRST).res_id, 15, NAT_AT(car_part_slots, slot).model_nodes[0], 0, (s32)slot, -1, 1);
+    pos[1] = ARRAY_AT(car_trail_offset, type).offset_y;
+    tex = ARRAY_AT(car_param_idx.v, 13 + slot * 13 + type) * 4 + idx;
+    entry->handle = (s16)scene_node_create_owned((s32)ARRAY_AT(texframes, 218 + tex + TRAIL_TEX_FIRST).res_id, 15, ARRAY_AT(car_part_slots, slot).model_nodes[0], 0, (s32)slot, -1, 1);
     scene_node_pose_set(entry->handle, pos, NULL);
     scene_node_hide(entry->handle, 1, 15);
     car_vis_flag_clear(slot, idx);

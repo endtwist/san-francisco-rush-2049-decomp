@@ -10,7 +10,7 @@
  * ROM: 0x800B4818 (720 bytes)
  * ROM: 0x800B4738  profile_track_option_set
  */
-#include "native/nat_profile_blk.h"
+#include "native/profile_blk.h"
 #include "save/profile_options.h"
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 

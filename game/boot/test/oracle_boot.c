@@ -13,11 +13,11 @@
  *         args, as o32 passes floats when the first argument is a float).
  * Usage: oracle_boot CASEFILE [-f NAME,..] [-v] [-x] [-c covreport]
  */
-#include "../tools/native/harness/nat_ser.h"
+#include "../tools/native/harness/n64_ser.h"
 #include "../tools/native/harness/dc_iface.h"
 #include "runtime/pp_rt.h"
 #include "runtime/pp_registry.h"
-#include "native/nat_bits.h"
+#include "native/bits.h"
 #include "runtime/test/mipsi.h"
 #include <setjmp.h>
 #include <signal.h>
@@ -178,9 +178,9 @@ static void native_prepare(void)
     dc_native_prepare(g_prep_w, g_prep_n, NULL);
 }
 
-void *nat_map_host(u32 n64);
-#define HOST(w) ((w) ? nat_map_host(w) : NULL)
-static u32 N64(const void *p) { return p ? nat_map_n64(p) : 0u; }   /* a native pointer result as the N64 address the ROM returns (a function: the call is made once) */
+void *n64_map_host(u32 n64);
+#define HOST(w) ((w) ? n64_map_host(w) : NULL)
+static u32 N64(const void *p) { return p ? n64_map(p) : 0u; }   /* a native pointer result as the N64 address the ROM returns (a function: the call is made once) */
 
 void *dc_sched_task_object(const u8 *rdram, u32 n64);   /* state_native.c: a scheduler task of the image as the model's object */
 #define TASK(w) dc_sched_task_object(mipsi_mem, (w))
@@ -198,7 +198,7 @@ R(yield,         bs_yield(HOST(a[0])); return 0)
 /* words (bytes) the C run leaves in the image besides the native state's (written over the exported image, before the compare) */
 static u32 g_post_at[4], g_post_val[4]; static int g_npost;
 static u32 g_postb_at[64]; static u8 g_postb_val[64]; static int g_npostb;
-typedef struct { u16 type; u8 status, errnum; } OSContStatusO;                  /* boot_libultra.h's records (nat_platform.h OSContStatus, OSContPad) */
+typedef struct { u16 type; u8 status, errnum; } OSContStatusO;                  /* boot_libultra.h's records (platform.h OSContStatus, OSContPad) */
 typedef struct { u16 button; s8 stick_x, stick_y; u8 errnum; } OSContPadO;
 static u32 get32(u32 p);
 static u32 run_title_pos(const u32 *a);   /* below put32 / get32 */
@@ -533,12 +533,12 @@ static u32 run_title_pos(const u32 *a)
 {
     f32 node[3], gfx[12], cam[3];
     s16 xy[2];
-    for (int i = 0; i < 3; i++) node[i] = nat_bits_f32(get32((a[1] & 0x1FFFFFFFu) + 4u * (u32)i));
-    for (int i = 0; i < 12; i++) gfx[i] = nat_bits_f32(get32((a[2] & 0x1FFFFFFFu) + 4u * (u32)i));
+    for (int i = 0; i < 3; i++) node[i] = f32_from_bits(get32((a[1] & 0x1FFFFFFFu) + 4u * (u32)i));
+    for (int i = 0; i < 12; i++) gfx[i] = f32_from_bits(get32((a[2] & 0x1FFFFFFFu) + 4u * (u32)i));
     title_pos_calc((s32)a[0], node, gfx, a[3] ? cam : NULL, xy);
     g_npost = 0;
     if (a[3])
-        for (int i = 0; i < 3; i++) { g_post_at[g_npost] = (a[3] & 0x1FFFFFFFu) + 4u * (u32)i; g_post_val[g_npost++] = nat_f32_bits(cam[i]); }
+        for (int i = 0; i < 3; i++) { g_post_at[g_npost] = (a[3] & 0x1FFFFFFFu) + 4u * (u32)i; g_post_val[g_npost++] = f32_to_bits(cam[i]); }
     g_post_at[g_npost] = a[4] & 0x1FFFFFFFu; g_post_val[g_npost++] = (u32)(u16)xy[0] << 16 | (u16)xy[1];
     return 0;
 }
@@ -699,9 +699,9 @@ static u32 g_orc_unplaced;   /* pointer arguments the map could not place (logge
 u32 orc_n64(const void *p)
 {
     if (!p) return 0;
-    nat_map_peek(1);
-    u32 n = nat_map_n64(p);
-    nat_map_peek(0);
+    map_peek(1);
+    u32 n = n64_map(p);
+    map_peek(0);
     if (!n) g_orc_unplaced++;
     return n;
 }
@@ -787,9 +787,9 @@ static u32 orc_map(const void *p)
         for (const OrcFnWord *f = *t; f->fn; f++) if (f->fn == p) return f->addr;
     if ((n = dc_platform_n64(p)) != 0) return n;
     if ((uintptr_t)p >= (uintptr_t)__builtin_frame_address(0) && (uintptr_t)p < g_cstack_hi) return 0;   /* a local of the C run: no address */
-    nat_map_peek(1);
-    n = nat_map_n64(p);
-    nat_map_peek(0);
+    map_peek(1);
+    n = n64_map(p);
+    map_peek(0);
     return n;
 }
 u32 orc_arg_n64(const void *p, u32 callee, int arg, u32 w0)
@@ -806,49 +806,49 @@ u32 orc_arg_n64(const void *p, u32 callee, int arg, u32 w0)
     if (p) g_orc_unplaced++;
     return 0;
 }
-/* The native locks (game/native/nat_locks.c, the ids of native/nat_lock_ids.h): the ROM's take is osRecvMesg(queue, &cell, OS_MESG_BLOCK), its give
+/* The native locks (game/native/mutexes.c, the ids of native/mutex_ids.h): the ROM's take is osRecvMesg(queue, &cell, OS_MESG_BLOCK), its give
  * osSendMesg(queue, 0, OS_MESG_NOBLOCK), and the Controller Pak lock's creation osCreateMesgQueue(queue, slot, 1) then its give. The stubs the sources'
  * calls go to (gen_oracle_stubs.py CUSTOM) log those calls on the lock's queue and run the real lock otherwise. */
-#include "native/nat_lock_ids.h"
-void nat_lock_take(NatLockId id);
-void nat_lock_give(NatLockId id);
-void nat_lock_create(NatLockId id);
-void *nat_si_queue(void); void nat_si_queue_create(void); void *nat_heap_lock(void); void *nat_text_lock(void); void *nat_snd_lock(void); void *nat_input_lock(void);
+#include "native/mutex_ids.h"
+void mutex_take(MutexId id);
+void mutex_give(MutexId id);
+void mutex_create(MutexId id);
+void *si_mutex_queue(void); void si_mutex_queue_create(void); void *heap_mutex(void); void *text_mutex(void); void *snd_mutex(void); void *input_mutex(void);
 int orc_stub_enter(const OrcCall *c, u32 *v0);
-static void *orc_lock_queue(NatLockId id)
+static void *orc_lock_queue(MutexId id)
 {
     switch (id) {
-    case NAT_LOCK_SOUND: return nat_snd_lock();
-    case NAT_LOCK_HEAP: return nat_heap_lock();
-    case NAT_LOCK_PAK: return nat_si_queue();
-    case NAT_LOCK_FONT: return nat_text_lock();
-    case NAT_LOCK_INPUT: return nat_input_lock();
+    case MUTEX_SOUND: return snd_mutex();
+    case MUTEX_HEAP: return heap_mutex();
+    case MUTEX_PAK: return si_mutex_queue();
+    case MUTEX_FONT: return text_mutex();
+    case MUTEX_INPUT: return input_mutex();
     default: return NULL;
     }
 }
-void orc_stub_nat_lock_take(NatLockId id)
+void orc_stub_mutex_take(MutexId id)
 {
     OrcCall c; u32 v0;
     memset(&c, 0, sizeof c); c.addr = 0x80007270u;
     c.w[0] = dc_platform_n64(orc_lock_queue(id)); c.w[1] = orc_arg_n64(NULL, c.addr, 1, c.w[0]); c.w[2] = 1;
-    if (!orc_stub_enter(&c, &v0)) nat_lock_take(id);
+    if (!orc_stub_enter(&c, &v0)) mutex_take(id);
 }
-void orc_stub_nat_lock_give(NatLockId id)
+void orc_stub_mutex_give(MutexId id)
 {
     OrcCall c; u32 v0;
     memset(&c, 0, sizeof c); c.addr = 0x800075E0u;
     c.w[0] = dc_platform_n64(orc_lock_queue(id));
-    if (!orc_stub_enter(&c, &v0)) nat_lock_give(id);
+    if (!orc_stub_enter(&c, &v0)) mutex_give(id);
 }
-void orc_stub_nat_lock_create(NatLockId id)
+void orc_stub_mutex_create(MutexId id)
 {
     OrcCall c; u32 v0;
-    if (id != NAT_LOCK_PAK) { nat_lock_create(id); return; }
+    if (id != MUTEX_PAK) { mutex_create(id); return; }
     memset(&c, 0, sizeof c); c.addr = 0x80006A00u;
-    c.w[0] = dc_platform_n64(nat_si_queue()); c.w[1] = dc_kqueue_buf(c.w[0]); c.w[2] = 1;
-    if (!orc_stub_enter(&c, &v0)) nat_si_queue_create();
+    c.w[0] = dc_platform_n64(si_mutex_queue()); c.w[1] = dc_kqueue_buf(c.w[0]); c.w[2] = 1;
+    if (!orc_stub_enter(&c, &v0)) si_mutex_queue_create();
     c.addr = 0x800075E0u; c.w[1] = 0; c.w[2] = 0;
-    if (!orc_stub_enter(&c, &v0)) nat_lock_give(NAT_LOCK_PAK);   /* the creator's give of the one token */
+    if (!orc_stub_enter(&c, &v0)) mutex_give(MUTEX_PAK);   /* the creator's give of the one token */
 }
 /* text_printf natively takes its conversions as an argument list (render/rdl_text.h RdlArg: 'i' an integer, 'p' a pointer; 0 ends it); the ROM's call
  * passes them as the o32 words after the format (a3, sp+16, ..) */
@@ -872,17 +872,17 @@ s32 orc_stub_pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArgO *args)   /* t
     if (orc_stub_enter(&c, &v0)) return (s32)v0;
     return pp_text_sprintf(dst, fmt, args);
 }
-/* nat_heap_alloc_records (native/nat_heap.c): the ROM's heap_alloc(heap, count * stride); a stubbed allocation's records are the model's records at the
+/* heap_alloc_records (native/heap.c): the ROM's heap_alloc(heap, count * stride); a stubbed allocation's records are the model's records at the
  * word the stub returns (a designed block, 0x807F0400) */
-void *nat_heap_alloc_records(void *h, s32 sid, u32 count, u32 n64_stride);
-void *nat_obj_records_at(s32 sid, u32 n64, u32 count, u32 stride);
-void *orc_stub_nat_heap_alloc_records(void *h, s32 sid, u32 count, u32 n64_stride)
+void *heap_alloc_records(void *h, s32 sid, u32 count, u32 n64_stride);
+void *n64_obj_records_at(s32 sid, u32 n64, u32 count, u32 stride);
+void *orc_stub_heap_alloc_records(void *h, s32 sid, u32 count, u32 n64_stride)
 {
     OrcCall c; u32 v0;
     memset(&c, 0, sizeof c); c.addr = 0x80097470u;
     c.w[0] = orc_map(h); c.w[1] = count * n64_stride;
-    if (orc_stub_enter(&c, &v0)) return v0 >= 0x80000000u && v0 < 0x80800000u ? nat_obj_records_at(sid, v0, count, n64_stride) : NULL;
-    return nat_heap_alloc_records(h, sid, count, n64_stride);
+    if (orc_stub_enter(&c, &v0)) return v0 >= 0x80000000u && v0 < 0x80800000u ? n64_obj_records_at(sid, v0, count, n64_stride) : NULL;
+    return heap_alloc_records(h, sid, count, n64_stride);
 }
 static void orc_log(const OrcCall *c, int k)
 {
@@ -914,8 +914,8 @@ static int orc_stub_do(const OrcCall *c, int k, u32 *v0)
     if (g_stub_wa[k])
         for (int i = 0; i < g_stub_ws[k]; i++) {   /* byte by byte, through the word of the native state that holds it */
             u32 a = 0x80000000u | (g_stub_wa[k] + (u32)i), sh = 8u * (3u - (a & 3u));
-            u32 w = nat_peek_u32(a & ~3u);
-            nat_poke_u32(a & ~3u, (w & ~(0xFFu << sh)) | (u32)(u8)(g_stub_wv[k] >> (8 * (g_stub_ws[k] - 1 - i))) << sh);
+            u32 w = n64_peek_u32(a & ~3u);
+            n64_poke_u32(a & ~3u, (w & ~(0xFFu << sh)) | (u32)(u8)(g_stub_wv[k] >> (8 * (g_stub_ws[k] - 1 - i))) << sh);
         }
     u32 v = g_stub_v0[k];
     if (g_stub_nseq[k] > 1) { int i = g_stub_seqi[k]; v = g_stub_seq[k][i < g_stub_nseq[k] ? i : g_stub_nseq[k] - 1]; g_stub_seqi[k]++; }

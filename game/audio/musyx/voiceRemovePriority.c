@@ -8,7 +8,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 
 /* Takes the voice off the list of its priority level (voice_channel_head chain of voice_priority_links links); a level whose list
@@ -17,24 +17,24 @@ void voiceRemovePriority(VoiceState *state)
 {
     VoicePriorityLink *link;
     VoiceLevelLink *group;
-    link = &NAT_AT(voice_priority_links, state->identifier & 0xFF);
+    link = &ARRAY_AT(voice_priority_links, state->identifier & 0xFF);
     if (link->active == 1) {
         if (link->previous != 255) {
-            NAT_AT(voice_priority_links, link->previous).next = link->next;
+            ARRAY_AT(voice_priority_links, link->previous).next = link->next;
         } else {
-            NAT_AT(voice_channel_head, state->priority_level).voice_index = link->next;
+            ARRAY_AT(voice_channel_head, state->priority_level).voice_index = link->next;
         }
         if (link->next != 255) {
-            NAT_AT(voice_priority_links, link->next).previous = link->previous;
+            ARRAY_AT(voice_priority_links, link->next).previous = link->previous;
         } else if (link->previous == 255) {
-            group = &NAT_AT(voice_level_links, state->priority_level);
+            group = &ARRAY_AT(voice_level_links, state->priority_level);
             if (group->previous != 0xFFFF) {
-                NAT_AT(voice_level_links, group->previous).next = group->next;
+                ARRAY_AT(voice_level_links, group->previous).next = group->next;
             } else {
                 voice_group_list.head = group->next;
             }
             if (group->next != 0xFFFF) {
-                NAT_AT(voice_level_links, group->next).previous = group->previous;
+                ARRAY_AT(voice_level_links, group->next).previous = group->previous;
             }
         }
         link->active = 0;

@@ -8,7 +8,7 @@
  * ROM: 0x800F6928 (400 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void pp_ui_prim_depth_set(u16 depth);
 
 /* Sets the screen dimming from a piecewise-linear curve (x, y points of screen_dim_curve, the last point has x >= 32000): `value` is mapped
@@ -17,11 +17,11 @@ void screen_dim_curve_set(f32 value)
 {
     s32 i = 0;
 
-    while (value > NAT_AT(screen_dim_curve, i).x && NAT_AT(screen_dim_curve, i).x < 3.2e4f)
+    while (value > ARRAY_AT(screen_dim_curve, i).x && ARRAY_AT(screen_dim_curve, i).x < 3.2e4f)
         i++;
     if (i > 0) {
-        const CurvePoint *hi = &NAT_AT(screen_dim_curve, i);
-        const CurvePoint *lo = &NAT_AT(screen_dim_curve, i - 1);
+        const CurvePoint *hi = &ARRAY_AT(screen_dim_curve, i);
+        const CurvePoint *lo = &ARRAY_AT(screen_dim_curve, i - 1);
         f32 span = hi->x - lo->x;
         f32 rise = hi->y - lo->y;
         f32 into = value - lo->x;

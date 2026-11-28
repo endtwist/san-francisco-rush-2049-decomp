@@ -10,7 +10,7 @@
  */
 #include "native/types.h"
 #include "native/lang_table.h"
-#include "native/nat_lock_ids.h"
+#include "native/mutex_ids.h"
 s32 pp_text_width(const u8 *str, s16 maxlen);
 s32 pp_text_font_set(s32 selection);
 s16 pp_text_line_height(void);
@@ -32,13 +32,13 @@ void pp_audio_options_layout_measure(void)
     u8 c;
 
     memset(buf, 0, sizeof buf);
-    nat_lock_take(NAT_LOCK_FONT);
+    mutex_take(MUTEX_FONT);
     pp_text_font_set(10);
-    nat_lock_give(NAT_LOCK_FONT);
+    mutex_give(MUTEX_FONT);
     w0 = 0;
     w1 = 0;
     for (row = 0; row < AUDIO_OPTION_ROWS; row++) {
-        const u8 *label = lang_table_string(lang_text.strings, (u32)(nat_be16(lang_text.header, 78) * 4) + (u32)(row * 4));
+        const u8 *label = lang_table_string(lang_text.strings, (u32)(bytes_be16(lang_text.header, 78) * 4) + (u32)(row * 4));
 
         v = pp_text_width(label, -1);
         if (w0 < v) {
@@ -56,7 +56,7 @@ void pp_audio_options_layout_measure(void)
                 } else if (i == 12) {
                     pp_text_strcpy(buf, lang_table_string(lang_text.strs, 136));
                 } else if (i == 13) {
-                    pp_text_strcpy(buf, lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 32) * 4u));
+                    pp_text_strcpy(buf, lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, 32) * 4u));
                 }
                 for (p = buf; (c = *p) != 0; p++) {
                     if (c >= 97 && c < 123) {
@@ -71,8 +71,8 @@ void pp_audio_options_layout_measure(void)
                 }
             }
         } else if (row == 3) {
-            const u8 *first = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 80) * 4u);
-            const u8 *second = lang_table_string(lang_text.strings, (u32)(nat_be16(lang_text.header, 80) + 1) * 4u);
+            const u8 *first = lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, 80) * 4u);
+            const u8 *second = lang_table_string(lang_text.strings, (u32)(bytes_be16(lang_text.header, 80) + 1) * 4u);
 
             v = pp_text_width(first, -1);
             if (w1 < v) {

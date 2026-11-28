@@ -9,9 +9,9 @@
  * ROM: 0x8009C3F8 (452 bytes)
  */
 #include <math.h>
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 f32 asin_acos_kernel(f32 x, s32 flag);
 
@@ -40,12 +40,12 @@ f32 asin_acos_kernel(f32 x, s32 flag)
     }
     if (flag != 0) {
         if (x < 0.0f) {
-            r = (NAT_AT(asin_acos_coef, i + 2).coef + r) + NAT_AT(asin_acos_coef, i + 2).coef;
+            r = (ARRAY_AT(asin_acos_coef, i + 2).coef + r) + ARRAY_AT(asin_acos_coef, i + 2).coef;
         } else {
-            r = (NAT_AT(asin_acos_coef, i).coef - r) + NAT_AT(asin_acos_coef, i).coef;
+            r = (ARRAY_AT(asin_acos_coef, i).coef - r) + ARRAY_AT(asin_acos_coef, i).coef;
         }
     } else {
-        r = (NAT_AT(asin_acos_coef, i).coef + r) + NAT_AT(asin_acos_coef, i).coef;
+        r = (ARRAY_AT(asin_acos_coef, i).coef + r) + ARRAY_AT(asin_acos_coef, i).coef;
         if (x < 0.0f) {
             r = -r;
         }

@@ -9,7 +9,7 @@
  */
 #include "native/types.h"
 #include "native/lang_table.h"
-#include "native/nat_locks.h"
+#include "native/mutexes.h"
 #include "frontend/text_native.h"
 void pp_results_standings_race_draw(void);
 void results_standings_battle_draw(void);    /* frontend/fe10_ptend.c: the battle standings table */
@@ -25,18 +25,18 @@ void pp_results_menu_draw(void)
     pp_text_depth_set(0.0f);
     justify_v = 3;
     justify = 1;
-    nat_font_set_locked(13);
+    font_set_guarded(13);
     pp_text_color_set(1);
     x = results_menu_x;
     y = results_menu_y;
     pp_text_draw((s16)x, (s16)y, lang_table_string(lang_text.strs, 0xFC));
     y = 0x76;
-    nat_font_set_locked(10);
+    font_set_guarded(10);
     for (i = 0; i != 7; i++) {
         const u8 *str;
         if (pp_results_menu_row_enabled(i) == 0)
             continue;
-        str = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x5A) * 4u + (u32)i * 4u);
+        str = lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, 0x5A) * 4u + (u32)i * 4u);
         if (i == 0) {
             s32 m = game_mode;
             if (m != 4 && m != 6)

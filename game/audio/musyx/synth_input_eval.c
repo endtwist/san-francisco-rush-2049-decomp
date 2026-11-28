@@ -14,7 +14,7 @@
  */
 #include "native/types.h"
 #include "musyx.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 
 /* synth_input_eval: evaluates the sources of `input` in order into one 14-bit value */
@@ -26,7 +26,7 @@ u16 synth_input_eval(VoiceState *voice, const ControlInput *input)
     s32 tmp;
     s32 combined = 0;
     for (value = 0, i = 0; i < input->count; ++i) {
-        controller = NAT_AT(input->source, i).controller;
+        controller = ARRAY_AT(input->source, i).controller;
         if (controller == 128 || controller == 1 || controller == 10 || controller == 160 || controller == 161 || controller == 131 || controller == 132) {
             /* bipolar controllers: centred on 8192 */
             switch ((s32)controller) {
@@ -42,9 +42,9 @@ u16 synth_input_eval(VoiceState *voice, const ControlInput *input)
                 tmp = (u16)inpGetMidiCtrl(controller, voice->channel, voice->set) - 8192;
                 break;
             }
-            tmp = (s32)((u32)(s32)NAT_AT(input->source, i).scale * (u32)tmp) >> 8;
+            tmp = (s32)((u32)(s32)ARRAY_AT(input->source, i).scale * (u32)tmp) >> 8;
             tmp = tmp < -8192 ? -8192 : (tmp > 8191 ? 8191 : tmp);
-            switch ((s32)NAT_AT(input->source, i).combine) {
+            switch ((s32)ARRAY_AT(input->source, i).combine) {
             case 0:
                 combined = tmp;
                 break;
@@ -60,10 +60,10 @@ u16 synth_input_eval(VoiceState *voice, const ControlInput *input)
             value = (u32)(combined + 8192);
         } else {
             tmp = (u16)inpGetMidiCtrl(controller, voice->channel, voice->set);
-            tmp = (s32)((u32)(s32)NAT_AT(input->source, i).scale * (u32)tmp) >> 8;
+            tmp = (s32)((u32)(s32)ARRAY_AT(input->source, i).scale * (u32)tmp) >> 8;
             if (tmp > 16383)
                 tmp = 16383;
-            switch ((s32)NAT_AT(input->source, i).combine) {
+            switch ((s32)ARRAY_AT(input->source, i).combine) {
             case 0:
                 value = (u32)tmp;
                 break;

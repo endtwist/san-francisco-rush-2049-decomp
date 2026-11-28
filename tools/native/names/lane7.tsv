@@ -30,7 +30,7 @@ CarPartSlot.details_1C_	details	field	the name it already had without its offset
 synth_voices_t.pitch_accum_40_	pitch_accum	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
 synth_voices_t.pitch_step_reload_48_	pitch_step_reload	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
 fe_ovl_players_block_t.rows_vj_z_38_	rows_vj_z	field	the name it already had without its offset suffix (no other member of the struct has it; no macro of game/ has it)	neutral
-GhostHeader.cleared_36	cleared	field	the name it had without its offset (a halfword of the ghost header stored big-endian by nat_ghost.h, cleared to 0 by pak_ghost_compress.c)	neutral
+GhostHeader.cleared_36	cleared	field	the name it had without its offset (a halfword of the ghost header stored big-endian by ghost.h, cleared to 0 by pak_ghost_compress.c)	neutral
 heap_80097798_12864.str_idx_2a	_pad_0x2A	field	no code reads or writes it: padding for the bytes at +0x2A	neutral
 heap_80097798_12864.str_idx_2c	_pad_0x2C	field	no code reads or writes it: padding for the bytes at +0x2C	neutral
 heap_80097798_12864.str_idx_4a	_pad_0x4A	field	no code reads or writes it: padding for the bytes at +0x4A	neutral

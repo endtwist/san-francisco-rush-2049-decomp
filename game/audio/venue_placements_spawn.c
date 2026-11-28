@@ -22,8 +22,8 @@
  */
 #include "native/types.h"
 void movcoll_disable_tag(u32 id);
-#include "native/nat_stage.h"
-#include "native/nat_heap.h"
+#include "native/n64_stage.h"
+#include "native/heap.h"
 #include "native/lang_table.h"
 #include <stdlib.h>
 #include "camera/camera_native.h"
@@ -32,7 +32,7 @@ void movcoll_restore_tag(s32 arg0);
 
 s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, const f32 *pos, s8 index, s32 place, s32 other);
 void pp_venue_object_node_activate(Target *node);
-#include "native/nat_heap_alloc.h"
+#include "native/heap_alloc.h"
 void battle_pickup_setup(s32 keep_array);   /* battle/src/battle_main.c */
 
 #define GSTATE_ATTRACT 8u               /* the attract-mode bit of gstate */
@@ -76,7 +76,7 @@ void placement_objects_set(Target **objects, s32 count)
 /* the key word i of the level's key array (loader data: big-endian words of the chunk) */
 static u32 key_word(s32 i)
 {
-    return nat_be32(level.placement_keys, (u32)i * 4u);
+    return bytes_be32(level.placement_keys, (u32)i * 4u);
 }
 
 /* stores key word i big-endian, as the chunk holds it */
@@ -148,7 +148,7 @@ static void pools_allocate(void)
             venue_pool_base.p[i] = heap_alloc_payload(NULL, (u32)(venue_stride[i] * venue_pool_count[i]));
     }
     if (movcoll_body_slots)
-        movcoll_bodies = (MovcollBody *)heap_alloc_record(NULL, NAT_SID_MovcollBody, (u32)(movcoll_body_slots * BODY_N64_SIZE));
+        movcoll_bodies = (MovcollBody *)heap_alloc_record(NULL, SID_MovcollBody, (u32)(movcoll_body_slots * BODY_N64_SIZE));
     free(placement_objects);
     placement_object_count = placement_key_count;
     placement_objects = (Target **)calloc((size_t)(placement_object_count > 0 ? placement_object_count : 1), sizeof(Target *));
@@ -164,7 +164,7 @@ static void pools_allocate(void)
         }
         {   /* the key word becomes the object's address, or 0, as the original overwrites it */
             u32 origin = 0;   /* the object is a record of the level object pool (level_objects), a global block: its origin is the block's */
-            if (placement_objects[i] != NULL && !nat_root_origin(placement_objects[i], &origin))
+            if (placement_objects[i] != NULL && !n64_root_origin(placement_objects[i], &origin))
                 pp_fault("venue_placements_spawn: a placement object outside the level object pool", (u32)i);
             key_word_set(i, origin);
         }

@@ -5,7 +5,7 @@
  * entry reads the 12 floats and the 16 words into locals, gives the function those, and writes back the words the function changed through the
  * address accessors, so that the output words hold the numbers the game computed whatever width the model's members have over the matrix buffer.
  */
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_thunk.h"
 
 void scene_mtx_far(s32 view, const f32 (*obj)[3], u32 *m, f32 scale, s32 absolute);
 

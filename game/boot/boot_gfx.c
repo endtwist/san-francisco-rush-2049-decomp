@@ -2,7 +2,7 @@
  * boot_gfx — the voice manager start-up: the sound command lock, the audio start-up, the sound command thread and the source and event pools.
  *
  * voice_manager_start (the registry name; the decomp calls it hud_setup) sets up the
- * sound command lock (nat_snd_lock_create), the audio start-up (audio_init), the sound command thread (id 10,
+ * sound command lock (snd_mutex_create), the audio start-up (audio_init), the sound command thread (id 10,
  * entry sound_cmd_thread, priority 10) and the task and command pools. Its arguments are as every
  * caller passes them (game_late_init and the state change code): (32, 16, 16, 5, 64, 1.0, 200.0, 0)
  * or (8, 8, 0, 0, 0, 1.0, 200.0, 0); the first three are used as u8 and the last four go
@@ -10,13 +10,13 @@
  *
  * Native: the voice limits, the command pool, the lock flag, the list headers and the counters are the model's members; the
  * pools are heap blocks made with the game's allocator as arrays of the model's records (SndNode for a source slot,
- * EventNode for an event slot: nat_heap_alloc_records); the thread is a platform handle started from its entry function (nat_queues.h).
+ * EventNode for an event slot: heap_alloc_records); the thread is a platform handle started from its entry function (service_queues.h).
  *
  * ROM: 0x800C8B8C  voice_manager_start
  */
-#include "native/nat_queues.h"
-#include "native/nat_event.h"
-#include "native/nat_heap.h"
+#include "native/service_queues.h"
+#include "native/event.h"
+#include "native/heap.h"
 void heap_block_use_count_adjust(void *payload, s32 decrement);
 void audio_init(u32 a0, u32 a1, u32 a2);
 void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
@@ -24,7 +24,7 @@ s32 pp_highest_set_bit(s32 arg0);
 void voice_manager_shutdown(void);
 void sound_cmd_thread(void *arg);       /* audio/sound_cmd_thread.c */
 s32 snd_priority_cmp(SndPriorityNode *arg0, SndPriorityNode *arg1);   /* audio/snd_priority_cmp.c: the priority tree's comparison */
-void nat_snd_lock_create(void);   /* game/native/nat_host.c: the sound command lock (one token) */
+void snd_mutex_create(void);   /* game/native/host.c: the sound command lock (one token) */
 
 #define SOURCE_SIZE 0x44u          /* a sound source slot (SndNode) */
 #define EVENT_SIZE 0x3Cu           /* a sound event slot (EventNode) */
@@ -95,12 +95,12 @@ void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6,
         snd_cmd_pool[c].used = 0;
     if (snd_lock_created == 0) {
         snd_lock_created = 1;
-        nat_snd_lock_create();
+        snd_mutex_create();
     }
     audio_init(a0 & 0xFF, n1, n2);
     if (!was_running) {
-        osCreateThread(nat_thread(NAT_T_SND_CMD), 10, sound_cmd_thread, NULL, NULL, 10);
-        osStartThread(nat_thread(NAT_T_SND_CMD));
+        osCreateThread(service_thread(SERVICE_THREAD_SND_CMD), 10, sound_cmd_thread, NULL, NULL, 10);
+        osStartThread(service_thread(SERVICE_THREAD_SND_CMD));
     }
     s32 v1 = snd_manager_request.voice_limit;
     s32 v0 = v1 << 1;
@@ -109,14 +109,14 @@ void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6,
         s32 c = snd_sources.capacity, s = v1 + (s32)s4;
         snd_sources.capacity = s < c ? c : s;
     }
-    SndNode *pool = nat_heap_alloc_records(NULL, NAT_SID_SndNode, (u32)snd_sources.capacity, SOURCE_SIZE);
+    SndNode *pool = heap_alloc_records(NULL, SID_SndNode, (u32)snd_sources.capacity, SOURCE_SIZE);
     snd_sources.table = pool;
     heap_block_use_count_adjust(snd_sources.table, 0);
     s32 n = snd_sources.capacity;
     free_list_init();
     playing_list_init();
     wait_list_init();
-    snd_priority_tree.nodes = nat_heap_alloc_records(NULL, NAT_SID_SndPriorityNode, (u32)n, PRIORITY_NODE_SIZE);
+    snd_priority_tree.nodes = heap_alloc_records(NULL, SID_SndPriorityNode, (u32)n, PRIORITY_NODE_SIZE);
     heap_block_use_count_adjust(snd_priority_tree.nodes, 0);
     priority_tree.cmp = snd_priority_cmp;
     priority_tree.root = NULL;
@@ -129,7 +129,7 @@ void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6,
         do {
             SndNode *source = &pool[i];
             source->tag = (u32)i;
-            pp_list_insert_before((NatList *)&snd_free_list, source, snd_free_list.head);
+            pp_list_insert_before((HostList *)&snd_free_list, source, snd_free_list.head);
             i++;
             source->owner_list = &snd_free_list;
             vcount = snd_sources.capacity;
@@ -145,7 +145,7 @@ void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6,
         snd_handle.serial_shift = sh;
     }
     snd_handle.index_mask = lim - 1;
-    EventNode *pool3 = nat_heap_alloc_records(NULL, NAT_SID_EventNode, EVENT_COUNT, EVENT_SIZE);
+    EventNode *pool3 = heap_alloc_records(NULL, SID_EventNode, EVENT_COUNT, EVENT_SIZE);
     events.pool = pool3;
     heap_block_use_count_adjust(events.pool, 0);
     event_free_list_init();
@@ -155,7 +155,7 @@ void voice_manager_start(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6,
         slot->handle = (u32)i;
         slot->busy = 1;
         slot->active = 0;
-        pp_list_insert_before((NatList *)&event_free_list, slot, event_free_list.head);
+        pp_list_insert_before((HostList *)&event_free_list, slot, event_free_list.head);
     }
     pp_snd_listener_voice_pools_init(a3, s4, f5, f6, s7);
     snd_manager.running = 1;

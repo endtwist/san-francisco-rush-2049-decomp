@@ -7,7 +7,7 @@
  *
  * ROM: 0x800D0810
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 /* each vector is three consecutive floats of the car */
@@ -35,11 +35,11 @@ void init_collision(Car *p)
 
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 5; j++)
-            vec[NAT_IDX(j, 5)][NAT_IDX(i, 3)] = 0.0f;
+            vec[ARRAY_IDX(j, 5)][ARRAY_IDX(i, 3)] = 0.0f;
     }
     for (i = 0; i < 4; i++) {
-        cell[NAT_IDX(i, 4)][0] = g_grid_base;
+        cell[ARRAY_IDX(i, 4)][0] = g_grid_base;
         for (j = 0; j < 3; j++)
-            body[i][NAT_IDX(j, 3)] = 0.0f;
+            body[i][ARRAY_IDX(j, 3)] = 0.0f;
     }
 }

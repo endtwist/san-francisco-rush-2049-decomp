@@ -115,8 +115,8 @@ Blit.unk_38	spare	field	left neutral: only cleared to 0 by NewBlit, no other use
 arr_8011744C	car_effect_offset	root	per car type offset along the car matrix's second row where effects (crash puffs, effect entities) are placed	code
 unk_80156CE0_t.unk_8	radar_on	field	copy of options.radar_on set by options_defaults_init and init_state_begin, read by AnimateRadar and AnimateTraffic	code
 heap_80097798_16416	BlitTexture	type	the texture directory record a Blit points to (width, height, fmt, siz, image); InitBlit and RenameBlit cast the NlTexture entry to it	code
-NAT_SID_heap_800C84FC_320	NAT_SID_SndListener	sid	record made by snd_listener_voice_pools_init and chained in snd_listener_free_list and snd_listener_list: the sound listener record (PlayerRec.handle_44 points at one); the type is renamed with it	code
-NAT_SID_heap_800C84FC_2816	NAT_SID_VoiceEntity	sid	record chained in voice_entity_free_list and voice_entity_active_list: the voice entity (active, queued, position, volume, tag); the type is renamed with it	code
+SID_heap_800C84FC_320	SID_SndListener	sid	record made by snd_listener_voice_pools_init and chained in snd_listener_free_list and snd_listener_list: the sound listener record (PlayerRec.handle_44 points at one); the type is renamed with it	code
+SID_heap_800C84FC_2816	SID_VoiceEntity	sid	record chained in voice_entity_free_list and voice_entity_active_list: the voice entity (active, queued, position, volume, tag); the type is renamed with it	code
 arr_8013F2F8	wrong_way_active	root	AnimateWrongWay: per player 1 while the wrong-way warning timer runs, 0 when quiet	code
 unk_80116187	hud_bg_alpha	root	alpha assigned to the elapsed and speed HUD background blits	code
 unk_8013C234	ui_sprite_peak	root	ZOID_AddBlit keeps the largest sprite count seen in it	code

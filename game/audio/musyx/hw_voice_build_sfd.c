@@ -29,10 +29,10 @@
  * command's cursor pair (pp_dcache_create_dirty_range).
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx_native.h"
 #include "musyx.h"
-#include "native/nat_table.h"
+#include "native/table.h"
 
 u32 pp_dcache_create_dirty_range(u32 a0, u32 a1);
 
@@ -66,7 +66,7 @@ static s16 gain16(const AudioState *voice, s32 k)
 void hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
 {
     AudioBlock *block = audio_block(USED);
-    AudioCmd *cmd = &NAT_AT(block->cmd, block->count);
+    AudioCmd *cmd = &ARRAY_AT(block->cmd, block->count);
     const u32 base = voice->sample_data;
     u32 length_pos;                  /* n: samples of this read (the sub-frame's pitch step and 6 more) */
     u32 pos;                         /* the integer play position */

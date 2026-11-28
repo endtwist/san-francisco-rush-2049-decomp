@@ -3,11 +3,11 @@
  *
  * The entry the registry thunk was, rebuilt for the harness: the marshalling of the native parameters by hand.
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
-#include "native/nat_track_b6.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "native/track_b6.h"
 #include "dc_road.h"
 
 void road_graph_link_build(RoadView *road, const RoadPoint *route);
@@ -22,7 +22,7 @@ static PPRet dc_thunk_road_graph_link_build(const PPArg *a)
 
         dc_road_tables_load();
         road = road_view();
-        base = road.count > 0 ? nat_map_n64(road_graph.branches) : 0;
+        base = road.count > 0 ? n64_map(road_graph.branches) : 0;
         road_graph_link_build(&road, route_pts->pts);
         dc_road_tables_unload(1);     /* the links go into the image's records, as the original wrote them */
         for (i = 0; i < road.count; i++) {

@@ -13,7 +13,7 @@
  * ROM: 0x800A51E0 (680 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 void heap_free(void *payload, s32 tag);
 
 void pp_heap_compact(Heap *hint);
@@ -30,12 +30,12 @@ void pp_heap_compact(Heap *hint)
     s32 adjacent;
     u32 size;
     u32 difference;
-    nat_heap_lock_take();
-    heap = hint != NULL ? hint : nat_heap_default();
+    heap_mutex_take();
+    heap = hint != NULL ? hint : heap_default();
     block = heap->first;
     while (block != NULL) {
         if (block->used && !block->lock && block->owner == NULL && !block->tag) {
-            heap_free(nat_heap_block_payload(block), 0);
+            heap_free(heap_block_payload(block), 0);
             block = heap->first;
         }
         block = block->next;
@@ -72,11 +72,11 @@ void pp_heap_compact(Heap *hint)
                 cursor->lock = block->lock;
                 size = block->size;
                 block->owner = NULL;
-                nat_heap_payload_move(nat_heap_block_payload(cursor), nat_heap_block_payload(block), block->size);
-                ((HandleSlot *)cursor->owner)->payload = nat_heap_block_payload(cursor);   /* the handle slot names the moved payload (the original wrote the
+                heap_payload_move(heap_block_payload(cursor), heap_block_payload(block), block->size);
+                ((HandleSlot *)cursor->owner)->payload = heap_block_payload(cursor);   /* the handle slot names the moved payload (the original wrote the
                                                                                                 slot first: the moved bytes hold no record, so the slot is set after) */
                 if (adjacent || cursor->size - size >= 64) {
-                    tail = nat_heap_block_new(heap, cursor->pos + size + 32, adjacent ? after : cursor->next, cursor, 0, 0, NULL, 0);
+                    tail = heap_block_create(heap, cursor->pos + size + 32, adjacent ? after : cursor->next, cursor, 0, 0, NULL, 0);
                     if (tail->next != NULL)
                         tail->next->prev = tail;
                     else
@@ -88,18 +88,18 @@ void pp_heap_compact(Heap *hint)
                     tail->used = (s8)adjacent;
                     tail->tag = 0;
                     tail->lock = 0;
-                    tail->magic = NAT_HEAP_MAGIC;
+                    tail->magic = HEAP_MAGIC;
                     cursor->next = tail;
                     cursor->size = size;
                     if (adjacent) {
-                        nat_heap_block_drop(block);   /* its header bytes are moved payload bytes now */
+                        heap_block_drop(block);   /* its header bytes are moved payload bytes now */
                         block = tail;
                     }
                 }
                 previous = block->prev;
-                heap_free(nat_heap_block_payload(block), 0);
-                if (after == NULL || after->magic != NAT_HEAP_MAGIC) {
-                    if (block->magic != NAT_HEAP_MAGIC)
+                heap_free(heap_block_payload(block), 0);
+                if (after == NULL || after->magic != HEAP_MAGIC) {
+                    if (block->magic != HEAP_MAGIC)
                         after = previous->next;
                     else
                         after = block->next;
@@ -108,6 +108,6 @@ void pp_heap_compact(Heap *hint)
         }
         block = after;
     }
-    nat_heap_sync(heap);
-    nat_heap_lock_give();
+    heap_sync(heap);
+    heap_mutex_give();
 }

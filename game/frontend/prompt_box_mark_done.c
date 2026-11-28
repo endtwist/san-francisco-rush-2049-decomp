@@ -7,7 +7,7 @@
  * ROM: 0x800DCCE0 (112 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void pp_menu_input_sound_play(s32 arg0);
 
 void pp_prompt_box_mark_done(s32 arg1, s32 arg2)
@@ -16,7 +16,7 @@ void pp_prompt_box_mark_done(s32 arg1, s32 arg2)
     PromptBox *box;
     s32 v;
 
-    box = &NAT_AT(prompt_boxes, flat);     /* a slot outside the eight is a fault */
+    box = &ARRAY_AT(prompt_boxes, flat);     /* a slot outside the eight is a fault */
     v = box->edge;
     if ((v & 7) != 0) {
         pp_menu_input_sound_play(v);

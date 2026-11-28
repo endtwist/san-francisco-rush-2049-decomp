@@ -2,9 +2,9 @@
  * heap_block_find -- hand entry of the harness (tools/native/harness/entries/README).
  *
  * The heap argument is the record at that address; its handle tables are made records before the payload argument is read (a payload that is a handle
- * is then the slot: native/nat_heap.h), as the game's heap has them from heap_init on.
+ * is then the slot: native/heap.h), as the game's heap has them from heap_init on.
  */
-#include "native/nat_heap.h"
+#include "native/heap.h"
 
 Block *heap_block_find(Heap *heap, const void *payload, s32 tag);
 void dc_heap_tables_make(Heap *h);   /* state_native.c */
@@ -16,7 +16,7 @@ static PPRet dc_thunk_heap_block_find(const PPArg *a)
 
     memset(&r, 0, sizeof r);
     dc_begin();
-    heap = (Heap *)dc_arg_struct(NAT_SID_Heap, a[0].v.i);
+    heap = (Heap *)dc_arg_struct(SID_Heap, a[0].v.i);
     if (heap != NULL)
         dc_heap_tables_make(heap);
     r.i = dc_ret_ptr(heap_block_find(heap, dc_arg_struct(-1, a[1].v.i), (s32)a[2].v.i));

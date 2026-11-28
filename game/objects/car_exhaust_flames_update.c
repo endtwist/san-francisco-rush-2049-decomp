@@ -20,7 +20,7 @@
  * word is a local and is stored into the three models (v3C). mat3_copy and mat3_scale are direct calls on the objects' matrices.
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void mat3_copy(const f32 *src, f32 *dst);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -38,7 +38,7 @@ s32 pp_et_rand(void)
 
 static Xform *scene_obj_of(s32 handle)
 {
-    return NAT_AT(models, (s16)handle).obj;
+    return ARRAY_AT(models, (s16)handle).obj;
 }
 
 static f32 xform_pos_get(const Xform *x, s32 axis)
@@ -60,7 +60,7 @@ static void settle_scale(f32 *scale, f32 centre, f32 range, f32 low_gate, f32 fl
 
 void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
 {
-    CarPartSlot *mdl = &NAT_AT(car_part_slots, idx);
+    CarPartSlot *mdl = &ARRAY_AT(car_part_slots, idx);
     CarData *car;
     Car *st;
     Xform *src;
@@ -83,13 +83,13 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
     scene_node_show(mdl->model_nodes[3], 0, 15);
     if (game_mode == 2 && idx > 0) {
         colour = (colour & ~0xFFu) | 128u;
-    } else if (game_mode == 6 && (NAT_AT(game_car, idx).pl_flags & 1)) {
-        colour = (colour & ~0xFFu) | (u32)NAT_AT(game_car, idx).pl_armour_alpha;
+    } else if (game_mode == 6 && (ARRAY_AT(game_car, idx).pl_flags & 1)) {
+        colour = (colour & ~0xFFu) | (u32)ARRAY_AT(game_car, idx).pl_armour_alpha;
     }
-    NAT_AT(models, (s16)mdl->model_nodes[1]).v3C = colour;
-    NAT_AT(models, (s16)mdl->model_nodes[2]).v3C = colour;
-    NAT_AT(models, (s16)mdl->model_nodes[3]).v3C = colour;
-    car = &NAT_AT(game_car, idx);
+    ARRAY_AT(models, (s16)mdl->model_nodes[1]).v3C = colour;
+    ARRAY_AT(models, (s16)mdl->model_nodes[2]).v3C = colour;
+    ARRAY_AT(models, (s16)mdl->model_nodes[3]).v3C = colour;
+    car = &ARRAY_AT(game_car, idx);
     src = scene_obj_of(mdl->model_nodes[0]);
     for (j = 0; j < 3; j++)
         pos[j] = (src->m[3 + j] + src->m[3 + j]) + xform_pos_get(src, j);
@@ -113,7 +113,7 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
         car->flame_scale[1] = 0.25f - ((f32)pp_et_rand() * 0.15f) / 32768.0f;
         car->flame_scale[2] = 0.55f - ((f32)pp_et_rand() * 0.1f) / 32768.0f;
     } else {
-        st = &NAT_AT(cars, idx);
+        st = &ARRAY_AT(cars, idx);
         if (st->throttle < 0.1f) {
             settle_scale(&car->flame_scale[0], 0.25f, 0.15f, 0.28f, 0.2f);
             settle_scale(&car->flame_scale[1], 0.25f, 0.15f, 0.28f, 0.2f);
@@ -142,17 +142,17 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
         for (j = 0; j < 6; j++)
             flame[2]->m[j] = flame[2]->m[j] * car->flame_scale[2];
     }
-    if (game_mode == 6 && NAT_AT(cars, idx).respawn >= 0) {
-        NAT_AT(models, (s16)mdl->model_nodes[1]).flags |= 2147483648u;
-        NAT_AT(models, (s16)mdl->model_nodes[2]).flags |= 2147483648u;
-        NAT_AT(models, (s16)mdl->model_nodes[3]).flags |= 2147483648u;
+    if (game_mode == 6 && ARRAY_AT(cars, idx).respawn >= 0) {
+        ARRAY_AT(models, (s16)mdl->model_nodes[1]).flags |= 2147483648u;
+        ARRAY_AT(models, (s16)mdl->model_nodes[2]).flags |= 2147483648u;
+        ARRAY_AT(models, (s16)mdl->model_nodes[3]).flags |= 2147483648u;
     } else if (cheat_invisible_car != 0 || (car->flags & 8)) {
-        NAT_AT(models, (s16)mdl->model_nodes[1]).flags ^= 2147483648u;
-        NAT_AT(models, (s16)mdl->model_nodes[2]).flags ^= 2147483648u;
-        NAT_AT(models, (s16)mdl->model_nodes[3]).flags ^= 2147483648u;
+        ARRAY_AT(models, (s16)mdl->model_nodes[1]).flags ^= 2147483648u;
+        ARRAY_AT(models, (s16)mdl->model_nodes[2]).flags ^= 2147483648u;
+        ARRAY_AT(models, (s16)mdl->model_nodes[3]).flags ^= 2147483648u;
     } else {
-        NAT_AT(models, (s16)mdl->model_nodes[1]).flags &= 2147483647u;
-        NAT_AT(models, (s16)mdl->model_nodes[2]).flags &= 2147483647u;
-        NAT_AT(models, (s16)mdl->model_nodes[3]).flags &= 2147483647u;
+        ARRAY_AT(models, (s16)mdl->model_nodes[1]).flags &= 2147483647u;
+        ARRAY_AT(models, (s16)mdl->model_nodes[2]).flags &= 2147483647u;
+        ARRAY_AT(models, (s16)mdl->model_nodes[3]).flags &= 2147483647u;
     }
 }

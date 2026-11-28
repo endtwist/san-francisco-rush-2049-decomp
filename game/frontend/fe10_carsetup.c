@@ -15,9 +15,9 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_profile_view.h"
-#include "native/nat_bits.h"
+#include "native/array_bounds.h"
+#include "native/profile_view.h"
+#include "native/bits.h"
 
 /* callee ports: the native functions of their files, called directly */
 Xform *pp_xform_alloc(void);
@@ -69,19 +69,19 @@ void fe_car_rows_setup(s32 player);
 static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
 /* the car and the colour of the current mode block of the player's profile, read through the profile chain the handle leads to
- * (ProfileRef -> ProfileSlot -> ProfileData -> ProfileBlock, nat_profile_view_of) */
+ * (ProfileRef -> ProfileSlot -> ProfileData -> ProfileBlock, profile_view_of) */
 static u8 profile_car(const PlayerRec *rec)
 {
     ProfileView view;
 
-    return pp_profile_car_get(nat_profile_view_of(&view, rec->profile));
+    return pp_profile_car_get(profile_view_of(&view, rec->profile));
 }
 
 static u8 profile_colour(const PlayerRec *rec)
 {
     ProfileView view;
 
-    return pp_profile_colour_get(nat_profile_view_of(&view, rec->profile));
+    return pp_profile_colour_get(profile_view_of(&view, rec->profile));
 }
 
 static ProfileRef *profile_ref(const PlayerRec *rec)
@@ -117,7 +117,7 @@ static void unlock_fix(s8 (*unlocked)(s32 row, s32 column), s32 p, s8 *slot)
 /* entry `index` of the table of transforms the models are placed with (4 rows of 12: xform_owner; scene_node_create_owned reads it) */
 static void owner_table_set(s32 index, Xform *xf)
 {
-    xform_owner[nat_index(index, XFORMS, __LINE__) / 12].xf[index % 12] = xf;
+    xform_owner[array_index(index, XFORMS, __LINE__) / 12].xf[index % 12] = xf;
 }
 
 static u32 req(u32 id)
@@ -147,11 +147,11 @@ void fe_car_setup(void)
     if (n > 0) {
         p = 0;
         do {
-            NAT_AT(car_row_cursor, p) = 0;
-            NAT_AT(car_input_armed, p) = 1;
-            NAT_AT(car_select_top_row, p) = 1;
-            NAT_AT(car_confirmed, p) = 0;
-            NAT_AT(car_part_sound, p) = -1;
+            ARRAY_AT(car_row_cursor, p) = 0;
+            ARRAY_AT(car_input_armed, p) = 1;
+            ARRAY_AT(car_select_top_row, p) = 1;
+            ARRAY_AT(car_confirmed, p) = 0;
+            ARRAY_AT(car_part_sound, p) = -1;
             fe_car_stat_factors(p);
             n = num_humans;
             p++;
@@ -163,12 +163,12 @@ void fe_car_setup(void)
         do {
             s32 j;
 
-            NAT_AT(car_count, p) = 0;
+            ARRAY_AT(car_count, p) = 0;
             for (j = 0; j != CARS; j++) {
-                s32 v = NAT_AT(car_count, p);
+                s32 v = ARRAY_AT(car_count, p);
 
-                NAT_AT(car_list, CARS * p + v) = car_select_order[j];
-                NAT_AT(car_count, p) = (s16)(v + 1);
+                ARRAY_AT(car_list, CARS * p + v) = car_select_order[j];
+                ARRAY_AT(car_count, p) = (s16)(v + 1);
             }
             p++;
         } while (p < n);
@@ -181,7 +181,7 @@ void fe_car_setup(void)
     padkind_2 = 0;
     padkind_3 = 0;
     /* the full-screen field of view: one store to the word the decompiler spelled game_car[6].nav_seg_len (fov_and_search_clock), no car's word */
-    fov_and_search_clock.fov_bits = nat_f32_bits(CAR_SELECT_FOV);
+    fov_and_search_clock.fov_bits = f32_to_bits(CAR_SELECT_FOV);
     viewport_fullscreen_set();
     nplayers = num_humans;
     if (nplayers == 3)
@@ -217,8 +217,8 @@ void fe_car_setup(void)
     if (num_humans > 0) {
         p = 0;
         do {
-            PlayerRec *rec = &NAT_AT(players, p);
-            NameBoard *board = &NAT_AT(car_name_boards, p);
+            PlayerRec *rec = &ARRAY_AT(players, p);
+            NameBoard *board = &ARRAY_AT(car_name_boards, p);
             s8 *trans = &car_trans.current[CARS * p];
             s8 *engine = &car_engine.current[CARS * p];
             s8 *tire = &car_tire.current[CARS * p];
@@ -240,20 +240,20 @@ void fe_car_setup(void)
             /* the two arrow models: pp_sign_extend_call is scene_node_create with a 16-bit index */
             handle = pp_res_record_find_by_name(&car_select_text[0x1E4], 0, (s8)(lang.language - 1), 1);
             handle = pp_sign_extend_call(handle, &board->board[0], -1, 0x40000u);
-            NAT_AT(car_select_arrow_nodes, p).node[0] = handle;
+            ARRAY_AT(car_select_arrow_nodes, p).node[0] = handle;
             handle = pp_res_record_find_by_name(&car_select_text[0x1E4 + ARROW_NAME_SIZE], 0, (s8)(lang.language - 1), 1);
             handle = pp_sign_extend_call(handle, &board->board[1], -1, 0);
-            NAT_AT(car_select_arrow_nodes, p).node[1] = handle;
-            scene_node_hide(NAT_AT(car_select_arrow_nodes, p).node[0], 1, 15);
-            scene_node_hide(NAT_AT(car_select_arrow_nodes, p).node[1], 1, 15);
+            ARRAY_AT(car_select_arrow_nodes, p).node[1] = handle;
+            scene_node_hide(ARRAY_AT(car_select_arrow_nodes, p).node[0], 1, 15);
+            scene_node_hide(ARRAY_AT(car_select_arrow_nodes, p).node[1], 1, 15);
             if (game_mode == 2) {
-                scene_node_show(NAT_AT(car_select_arrow_nodes, p).node[0], 0, 15);
-                scene_node_show(NAT_AT(car_select_arrow_nodes, p).node[1], 0, 15);
+                scene_node_show(ARRAY_AT(car_select_arrow_nodes, p).node[0], 0, 15);
+                scene_node_show(ARRAY_AT(car_select_arrow_nodes, p).node[1], 0, 15);
             } else {
                 u32 mask = 1u << ((u32)p & 31);
 
-                scene_node_show(NAT_AT(car_select_arrow_nodes, p).node[0], 0, mask);
-                scene_node_show(NAT_AT(car_select_arrow_nodes, p).node[1], 0, mask);
+                scene_node_show(ARRAY_AT(car_select_arrow_nodes, p).node[0], 0, mask);
+                scene_node_show(ARRAY_AT(car_select_arrow_nodes, p).node[1], 0, mask);
             }
             board->board[0].pos_y = 2.0f;
             board->board[1].pos_y = 2.0f;
@@ -290,54 +290,54 @@ void fe_car_setup(void)
                 }
             }
             /* the player's car: stepped down (0 -> 12) until it is unlocked */
-            NAT_AT(car_choice, p) = (s8)profile_car(rec);
-            if (pp_unl_car_unlocked(p, (s32)NAT_AT(car_choice, p)) == 0) {
+            ARRAY_AT(car_choice, p) = (s8)profile_car(rec);
+            if (pp_unl_car_unlocked(p, (s32)ARRAY_AT(car_choice, p)) == 0) {
                 do {
-                    s32 v = NAT_AT(car_choice, p);
+                    s32 v = ARRAY_AT(car_choice, p);
 
                     if (v != 0)
-                        NAT_AT(car_choice, p) = (s8)(v - 1);
+                        ARRAY_AT(car_choice, p) = (s8)(v - 1);
                     else
-                        NAT_AT(car_choice, p) = 12;
-                } while (pp_unl_car_unlocked(p, (s32)NAT_AT(car_choice, p)) == 0);
+                        ARRAY_AT(car_choice, p) = 12;
+                } while (pp_unl_car_unlocked(p, (s32)ARRAY_AT(car_choice, p)) == 0);
             }
             /* its index in the car-order list */
             {
                 s32 index;
                 s32 count;
 
-                NAT_AT(car_list_pos, p) = 0;
-                index = NAT_AT(car_list_pos, p);
-                count = NAT_AT(car_count, p);
+                ARRAY_AT(car_list_pos, p) = 0;
+                index = ARRAY_AT(car_list_pos, p);
+                count = ARRAY_AT(car_count, p);
                 if (index < count) {
-                    s32 car = NAT_AT(car_choice, p);
+                    s32 car = ARRAY_AT(car_choice, p);
 
-                    while (car != NAT_AT(car_list, CARS * p + index)) {
-                        NAT_AT(car_list_pos, p) = (s8)(index + 1);
-                        index = NAT_AT(car_list_pos, p);
+                    while (car != ARRAY_AT(car_list, CARS * p + index)) {
+                        ARRAY_AT(car_list_pos, p) = (s8)(index + 1);
+                        index = ARRAY_AT(car_list_pos, p);
                         if (index >= count)
                             break;
                     }
                 }
                 if (index >= count) {
-                    NAT_AT(car_list_pos, p) = (s8)(p + 1);
-                    NAT_AT(car_choice, p) = NAT_AT(car_list, CARS * p + (s32)NAT_AT(car_list_pos, p));
-                    pp_profile_car_set(profile_ref(rec), (u8)NAT_AT(car_choice, p));
+                    ARRAY_AT(car_list_pos, p) = (s8)(p + 1);
+                    ARRAY_AT(car_choice, p) = ARRAY_AT(car_list, CARS * p + (s32)ARRAY_AT(car_list_pos, p));
+                    pp_profile_car_set(profile_ref(rec), (u8)ARRAY_AT(car_choice, p));
                 }
             }
-            NAT_AT(car_select_slot_car, p) = -1;
+            ARRAY_AT(car_select_slot_car, p) = -1;
             fe_car_rows_build(p);
             {
-                s32 count = NAT_AT(car_count, p);
+                s32 count = ARRAY_AT(car_count, p);
 
                 if (count > 0) {
-                    s32 distance = -NAT_AT(car_list_pos, p);
+                    s32 distance = -ARRAY_AT(car_list_pos, p);
                     s32 k = 0;
 
                     do {
                         s32 wrapped;
 
-                        CarSelectEntry *entry = &NAT_AT(car_select_entries, LIST_ENTRY_STRIDE * p + k);
+                        CarSelectEntry *entry = &ARRAY_AT(car_select_entries, LIST_ENTRY_STRIDE * p + k);
 
                         entry->offset = (s8)distance;
                         wrapped = entry->offset;
@@ -345,7 +345,7 @@ void fe_car_setup(void)
                         if (wrapped < 0)
                             entry->offset = (s8)(wrapped + count);
                         distance++;
-                        entry->car = (s8)(NAT_AT(car_list, CARS * p + k - 1) + CARS * p);
+                        entry->car = (s8)(ARRAY_AT(car_list, CARS * p + k - 1) + CARS * p);
                         entry->heading = heading;
                     } while (k < count);
                 }

@@ -8,7 +8,7 @@
  *
  * ROM: 0x800D6160 (304 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 void pp_sync_entry_register(s32 arg0, s32 arg1);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
@@ -21,7 +21,7 @@ void music_start_selected(s32 mode)
 
     if (level == 0)
         return;
-    selected = track_song_table[nat_idx(track_index, 19)];
+    selected = track_song_table[array_idx(track_index, 19)];
     if (selected == -1) {
         do {
             u32 next = (u32)seed.state * 1103515245u + 12345u;

@@ -13,7 +13,7 @@
  * ROM: 0x800D63EC (324 bytes)
  */
 #include "native/types.h"
-#include "native/nat_locks.h"
+#include "native/mutexes.h"
 #include "snd_listener.h"
 
 /* list_remove on the free list: unlinks `node` and counts it out */
@@ -65,9 +65,9 @@ ListenerNode *snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3], c
     ListenerNode *node;
     if (snd_buffers.listener == 0)
         return snd_listener_none();
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     if (snd_listener_free_list.head == NULL) {
-        nat_lock_give(NAT_LOCK_SOUND);
+        mutex_give(MUTEX_SOUND);
         return NULL;
     }
     node = snd_listener_free_list.head;
@@ -87,6 +87,6 @@ ListenerNode *snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3], c
     node->d_z = d[2];
     listener_list_push_front(node);
     node->ready = 1;
-    nat_lock_give(NAT_LOCK_SOUND);
+    mutex_give(MUTEX_SOUND);
     return node;
 }

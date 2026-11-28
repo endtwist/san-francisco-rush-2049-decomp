@@ -20,8 +20,8 @@
  */
 #include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_queues.h"
+#include "native/layout.h"
+#include "native/service_queues.h"
 #include "native/loaders/nl_samplebank.h"
 
 #define PI_MESSAGE_READ 0x0Bu   /* the request record's type for a cartridge read (libultra OS_MESG_TYPE_DMAREAD) */
@@ -42,7 +42,7 @@ s32 pp_dma_list_next(void)
         request = &pi_list.requests[index];
         pi_io_message.type = PI_MESSAGE_READ;
         pi_io_message.pri = PI_PRIORITY_HIGH;
-        pi_io_message.ret_queue = nat_queue(NAT_Q_DMA);
+        pi_io_message.ret_queue = service_queue(SERVICE_QUEUE_DMA);
         pi_io_message.dram_addr = request->dst;
         pi_io_message.dev_addr = request->src;
         pi_io_message.size = request->length;

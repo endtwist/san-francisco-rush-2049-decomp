@@ -9,7 +9,7 @@
  * ROM: 0x8002300C (164 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "musyx.h"
 
 
@@ -17,7 +17,7 @@
 u8 synth_mcmd_pitch_sweep(VoiceState *state, MacroCommand *command, s32 index)
 {
     s32 delta;
-    state->sweep_value[NAT_IDX(index, 2)] = 0;
+    state->sweep_value[ARRAY_IDX(index, 2)] = 0;
     state->sweep_reload[index] = (u8)(command->word0 >> 8);
     state->sweep_countdown[index] = state->sweep_reload[index];
     delta = (s16)(command->word0 >> 16);

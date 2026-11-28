@@ -12,16 +12,16 @@
  * 0x15000000).
  *
  * ROM: 0x800C1B60 (1188 bytes)
- * Native: the body is nat_stunt_award (native/nat_stunt.h, shared with the converted detector files and stunt_abort): stunt_scores[idx] is the
+ * Native: the body is stunt_award_apply (native/stunt.h, shared with the converted detector files and stunt_abort): stunt_scores[idx] is the
  * score record, stunt_tricks[idx] the detector record that type 11 clears. The third argument is not used. A player outside the four records, or
- * a type outside 0..9 and 11 (the original read an uninitialised slot for 10 and indexed past its tables for the rest), is a fault (NAT_AT).
+ * a type outside 0..9 and 11 (the original read an uninitialised slot for 10 and indexed past its tables for the rest), is a fault (ARRAY_AT).
  */
-#include "native/nat_stunt.h"
+#include "native/stunt.h"
 
 void pp_stunt_award(s32 idx, s32 code, s32 hits);
 
 void pp_stunt_award(s32 idx, s32 code, s32 hits)
 {
     (void)hits;
-    nat_stunt_award(idx, code);
+    stunt_award_apply(idx, code);
 }

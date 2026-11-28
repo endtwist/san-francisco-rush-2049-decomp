@@ -8,14 +8,14 @@
  * ROM: 0x800D0A34
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 f32 antispin_gain_get(const Car *car);
 
 f32 antispin_gain_get(const Car *car)
 {
-    f32 gain = NAT_AT(NAT_AT(antispin_gain, car->traction_type).gain, car->tune_type);
-    s8 body_class = NAT_AT(car_type_body_class, car->car_type).class;
+    f32 gain = ARRAY_AT(ARRAY_AT(antispin_gain, car->traction_type).gain, car->tune_type);
+    s8 body_class = ARRAY_AT(car_type_body_class, car->car_type).class;
     if (body_class == 0)
         gain = gain + k_antispin.gain_plus;
     else if (body_class == 2)

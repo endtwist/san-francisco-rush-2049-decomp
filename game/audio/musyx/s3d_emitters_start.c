@@ -17,8 +17,8 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_s3d.h"
+#include "native/array_bounds.h"
+#include "native/s3d.h"
 #include "musyx.h"
 
 
@@ -35,9 +35,9 @@ void s3d_emitters_start(void)
         lower = 0.08f;
         upper = 0.15f;
         for (i = 0; i < s3d.group_count; i++) {
-            S3dGroup *group = &NAT_AT(s3d_groups, i);
+            S3dGroup *group = &ARRAY_AT(s3d_groups, i);
             for (entry = group->large; entry != NULL; entry = entry->next) {
-                state = nat_emitter(entry->object);
+                state = emitter_of(entry->object);
                 if (group->active != NULL) {
                     difference = entry->distance - group->active->distance;
                     if (difference <= lower)

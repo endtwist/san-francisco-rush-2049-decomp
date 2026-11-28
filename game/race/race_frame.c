@@ -17,9 +17,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_ghost.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/ghost.h"
 void race_stunt_frame(void);
 
 void race_frame_players(void);
@@ -53,7 +53,7 @@ void race_frame_players(void)
     update_game_data();
     if (game_mode == 2 && num_humans >= 2) {
         for (i = 1; i < num_humans; i++) {
-            CarData *rec = &NAT_AT(game_car, i);
+            CarData *rec = &ARRAY_AT(game_car, i);
 
             scene_node_pose_set(rec->pose_node, rec->pos, &rec->dr_uvs_tilt_00);
         }
@@ -64,7 +64,7 @@ void race_frame_players(void)
 /* a replay is playing on the car's slot: its bind holds a stream record whose mode byte is not negative */
 static int replay_playing(s32 slot)
 {
-    PakEntrySlot *bind = NAT_AT(ghost_binds, slot).slot;
+    PakEntrySlot *bind = ARRAY_AT(ghost_binds, slot).slot;
 
     return bind != NULL && ghost_header(ghost_entry(bind))->loaded >= 0;
 }
@@ -92,8 +92,8 @@ void race_frame_update(void)
     race_frame_human_visibility();
 
     for (i = 0; i < num_cars; i++) {
-        Car *car = &NAT_AT(cars, i);
-        CarData *rec = &NAT_AT(game_car, i);
+        Car *car = &ARRAY_AT(cars, i);
+        CarData *rec = &ARRAY_AT(game_car, i);
         s16 slot = car->slot;
 
         if (rec->respawn_event < 0) {
@@ -103,10 +103,10 @@ void race_frame_update(void)
 
             if (!(gstate & 8)) {
                 if (slot < num_humans)
-                    NAT_AT(players, slot).count = (u16)(NAT_AT(players, slot).count + 1);   /* resets counter */
+                    ARRAY_AT(players, slot).count = (u16)(ARRAY_AT(players, slot).count + 1);   /* resets counter */
             }
             if (view >= 0) {
-                View *cam = &NAT_AT(views, view);
+                View *cam = &ARRAY_AT(views, view);
                 s8 prev = rec->render_state;
                 f32 x = cam->eye[0], y = cam->eye[1], z = cam->eye[2];
 
@@ -142,7 +142,7 @@ void race_frame_update(void)
         } else if (rec->respawn_event > 0) {
             s32 view = rec->view_slot;
 
-            NAT_AT(carflags, slot).flags &= ~0x20u;
+            ARRAY_AT(carflags, slot).flags &= ~0x20u;
             if (view >= 0) {
                 rec->render_state = rec->saved_render_state;
                 view_vec_clear((s16)view);
@@ -151,7 +151,7 @@ void race_frame_update(void)
         }
         pp_car_effects_update(slot);
         {
-            u32 kind = NAT_AT(slots, slot).kind;
+            u32 kind = ARRAY_AT(slots, slot).kind;
 
             if (kind == 0 || kind == 6) {
                 if (game_mode != 2 || slot == 0)

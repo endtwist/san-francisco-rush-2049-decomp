@@ -22,7 +22,7 @@
  * the box and multi-blit creation (ui_box_create, NewMultiBlit) and scene_node_create (through sign_extend_call). The colour words and the texture-id out words are locals.
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
 
 void pp_pak_note_image_release(ProfileRef *ref);
@@ -86,7 +86,7 @@ enum {
 #define SOUND_ROW_KINDS 0x42000u   /* the scene-node flags of the rows whose kind is one of the selectable ones */
 
 /* ---- shared pieces ------------------------------------------------------------------------------- */
-static ScreenRow *row_at(s32 i) { return &NAT_AT(records_rows, i); }
+static ScreenRow *row_at(s32 i) { return &ARRAY_AT(records_rows, i); }
 static s16 node_of(const ScreenRow *r) { return (s16)r->node; }
 
 /* the identity matrix (the ROM's c_identity: 1 0 0 / 0 1 0 / 0 0 1) */
@@ -290,8 +290,8 @@ static ProfileRef *walk_wrap(int from_last, int backwards)
 static s32 step_dir(u32 w) { return (w & 0x1000) ? -1 : (s32)(s8)((w & 0x2000) ? 1 : 0); }
 
 /* the per-kind stat index (the words of the overlay that the pak screen calls port_status) and the table of the stats a kind offers */
-static u32 *stat_index(u32 kind_value) { return &NAT_AT(fe_ovl_pak_screen, kind_value).port_status; }
-static s8 stat_enabled(u32 kind_value, s32 i) { return NAT_AT(records_stat_enabled, (s32)(kind_value * 13u) + i); }
+static u32 *stat_index(u32 kind_value) { return &ARRAY_AT(fe_ovl_pak_screen, kind_value).port_status; }
+static s8 stat_enabled(u32 kind_value, s32 i) { return ARRAY_AT(records_stat_enabled, (s32)(kind_value * 13u) + i); }
 
 /* a stat index stepped by d until the stat is offered, wrapping 0..12 (negative -> 12) */
 static void stat_cycle(u32 kind_value, s32 d)
@@ -354,7 +354,7 @@ void fe_rec_rows(void)
     records_row_enabled[1] = 1;
     records_row_visible[1] = 1;
     records_row_enabled[2] = 0;
-    count = (s32)NAT_AT(pak_port_notes, ctl).port_note_count;
+    count = (s32)ARRAY_AT(pak_port_notes, ctl).port_note_count;
     records_row_visible[2] = count < 1;
     count_m1 = (s32)((u32)count - 1);
     count_m2 = (s32)((u32)count - 2);
@@ -377,10 +377,10 @@ void fe_rec_pak_counts(void)
     s32 port;
 
     for (port = 0; port != 4; port++) {
-        u32 *count = &NAT_AT(pak_port_notes, port).port_note_count;
+        u32 *count = &ARRAY_AT(pak_port_notes, port).port_note_count;
         const ProfileRef *n;
 
-        if (NAT_AT(pads, port).connected == 0) {
+        if (ARRAY_AT(pads, port).connected == 0) {
             *count = (u32)-4;
             continue;
         }
@@ -501,7 +501,7 @@ void fe_rec_setup(void)
         if (r->node != NO_NODE)
             continue;
         identity_set(r->mat);
-        record = pp_res_record_find_by_name(NAT_AT(records_row_names, r->kind), 0, (s8)lang_index(), 1);
+        record = pp_res_record_find_by_name(ARRAY_AT(records_row_names, r->kind), 0, (s8)lang_index(), 1);
         flags = r->kind == 0 || r->kind == 1 || r->kind == 2 || r->kind == 7 || r->kind == 8 || r->kind == 9 || r->kind == 10 || r->kind == 11
                     ? SOUND_ROW_KINDS : 0;
         h = pp_sign_extend_call(record, (Xform *)r->mat, -1, flags);
@@ -565,14 +565,14 @@ static s32 row_step_back_no_move(s32 row)
             row = 10;
         }
         if (!(row < 3) && row < 11) {
-            if (NAT_AT(records_row_enabled, row) == 1) {
+            if (ARRAY_AT(records_row_enabled, row) == 1) {
                 if (walk(1) == NULL)
                     note_select(note_last());
                 break;
             }
         }
         note_select(NULL);
-    } while (NAT_AT(records_row_enabled, row) == 0);
+    } while (ARRAY_AT(records_row_enabled, row) == 0);
     return row;
 }
 
@@ -581,7 +581,7 @@ void fe_rec_records_input(void)
     s32 row = curr;
     u32 edge;
 
-    if (NAT_AT(records_row_enabled, row) == 0) {
+    if (ARRAY_AT(records_row_enabled, row) == 0) {
         records_confirm = 0;
         row = row_step_back_no_move(row);
     }
@@ -632,7 +632,7 @@ void fe_rec_records_input(void)
                 do {
                     s32 row_up;
 
-                    if (row == 3 && NAT_AT(records_row_enabled, row) == 1) {
+                    if (row == 3 && ARRAY_AT(records_row_enabled, row) == 1) {
                         if (walk(1) != NULL)
                             break;
                     }
@@ -644,14 +644,14 @@ void fe_rec_records_input(void)
                         row = 10;
                     }
                     if (!(row < 3) && row < 11) {
-                        if (NAT_AT(records_row_enabled, row) == 1) {
+                        if (ARRAY_AT(records_row_enabled, row) == 1) {
                             if (walk(1) == NULL)
                                 walk_wrap(1, 1);
                             break;
                         }
                     }
                     note_select(NULL);
-                } while (NAT_AT(records_row_enabled, row) == 0);
+                } while (ARRAY_AT(records_row_enabled, row) == 0);
             } else if (w & 0x800) {
                 menu_input_sound_updown((s32)w);
                 records_confirm = 0;
@@ -659,7 +659,7 @@ void fe_rec_records_input(void)
                 do {
                     s32 row_down;
 
-                    if (row == 10 && NAT_AT(records_row_enabled, row) == 1) {
+                    if (row == 10 && ARRAY_AT(records_row_enabled, row) == 1) {
                         if (walk(0) != NULL)
                             break;
                     }
@@ -671,14 +671,14 @@ void fe_rec_records_input(void)
                         row = 0;
                     }
                     if (!(row < 3) && row < 11) {
-                        if (NAT_AT(records_row_enabled, row) == 1) {
+                        if (ARRAY_AT(records_row_enabled, row) == 1) {
                             if (walk(0) == NULL)
                                 walk_wrap(0, 0);
                             break;
                         }
                     }
                     note_select(NULL);
-                } while (NAT_AT(records_row_enabled, row) == 0);
+                } while (ARRAY_AT(records_row_enabled, row) == 0);
             }
         }
     } while (0);
@@ -783,7 +783,7 @@ void fe_rec_screen(void)
         fe_rec_setup();
     fe_rec_pak_counts();
     fe_rec_rows();
-    if (!((s32)NAT_AT(pak_port_notes, ctl).port_note_count > 0)) {
+    if (!((s32)ARRAY_AT(pak_port_notes, ctl).port_note_count > 0)) {
         if (note != NULL)
             fe_rec_page(0);
         note_select(NULL);
@@ -829,7 +829,7 @@ void fe_rec_screen(void)
                         track = 0;
                         value = track;
                     }
-                } while (NAT_AT(records_track_enabled, value) == 0);
+                } while (ARRAY_AT(records_track_enabled, value) == 0);
                 fe_rec_page_kind();
             }
         } else {
@@ -858,7 +858,7 @@ void fe_rec_screen(void)
                     curt = 1;
                     row = 1;
                 }
-            } while (NAT_AT(records_totals_enabled, row) == 0);
+            } while (ARRAY_AT(records_totals_enabled, row) == 0);
         } else if (repeat & 0x800) {
             s32 row;
 
@@ -873,7 +873,7 @@ void fe_rec_screen(void)
                     curt = 0;
                     row = 0;
                 }
-            } while (NAT_AT(records_totals_enabled, row) == 0);
+            } while (ARRAY_AT(records_totals_enabled, row) == 0);
         }
     }
     {
@@ -882,7 +882,7 @@ void fe_rec_screen(void)
         s32 value = (s32)*index;
         s32 row = (s32)curt;
         s32 stat_ok = stat_enabled(stat_kind, value);
-        s32 totals_ok = NAT_AT(records_totals_enabled, row);
+        s32 totals_ok = ARRAY_AT(records_totals_enabled, row);
 
         if (stat_ok == 0) {
             do {
@@ -906,7 +906,7 @@ void fe_rec_screen(void)
                     curt = 1;
                     row = 1;
                 }
-            } while (NAT_AT(records_totals_enabled, row) == 0);
+            } while (ARRAY_AT(records_totals_enabled, row) == 0);
         }
     }
     {
@@ -1071,7 +1071,7 @@ void fe_rec_draw(void)
         ScreenRow *row = row_at(row_no);
         s32 cur = (s32)curt;
         int selected = row_no == cur + 11;
-        s8 shown = NAT_AT(records_totals_visible, row_no - ROW_TOTALS_FIRST);
+        s8 shown = ARRAY_AT(records_totals_visible, row_no - ROW_TOTALS_FIRST);
         f32 scale;
         void *texture;
 
@@ -1092,7 +1092,7 @@ void fe_rec_draw(void)
             /* the ROM reads this row's flag from the byte after the cursor's high bytes (the second byte of the cursor word), not from the flag table */
             value_row(&colour, row, row_at(ROW_TOTALS_VALUE_A), 100.0f, tilt, texture, (s8)((u32)curr >> 16));
         } else {
-            value_row(&colour, row, row_at(ROW_TOTALS_VALUE_B), 100.0f, tilt, texture, NAT_AT(records_totals_visible, row_no - ROW_TOTALS_FIRST));
+            value_row(&colour, row, row_at(ROW_TOTALS_VALUE_B), 100.0f, tilt, texture, ARRAY_AT(records_totals_visible, row_no - ROW_TOTALS_FIRST));
         }
         if (shown == 1)
             row_y = row_y - rowh * records_scale;
@@ -1140,7 +1140,7 @@ void fe_rec_records_draw(void)
     lim = records_row_tilt_limit;
     for (row_no = 0; row_no != ROW_PAGE_COUNT; row_no++) {
         ScreenRow *row = row_at(row_no);
-        s8 shown = NAT_AT(records_row_visible, row_no);
+        s8 shown = ARRAY_AT(records_row_visible, row_no);
         int up = row_no == curr && records_confirm == 0;
         u32 row_kind = (u32)row->kind;
         f32 scale;

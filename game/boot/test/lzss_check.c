@@ -8,7 +8,7 @@
  * the decoded output, the return value, 0x800354A0 (next window ROM
  * address) and 0x80035480 (window toggle).
  * usage: lzss_check ROM.z64 RESOURCES_DIR DUMP */
-#include "../tools/native/harness/nat_ser.h"
+#include "../tools/native/harness/n64_ser.h"
 #include "runtime/pp_rt.h"
 #include "runtime/pp_registry.h"
 #include "runtime/test/mipsi.h"
@@ -88,7 +88,7 @@ int main(int argc, char **argv)
         memcpy(mipsi_mem, snap, PP_MEM_SIZE);
         pp_sp_set_n64(PP_STACK_TOP_N64 - 0x800);
         /* the port decodes into a host buffer (the destination is a native pointer; the check has no native state of the image, where
-         * nat_map_host(DST) would be a token whose bytes are not the window the ROM decoder wrote) */
+         * n64_map_host(DST) would be a token whose bytes are not the window the ROM decoder wrote) */
         memset(out, 0, 0x2F0000u);
         u32 cv = (u32)bsp_lzss(rom, out);
         u32 b0 = gLzssSrc, b1 = (u32)gLzssToggle;

@@ -7,17 +7,17 @@
  * ROM: 0x800D6E00 (116 bytes)
  */
 #include "native/types.h"
-#include "native/nat_locks.h"
+#include "native/mutexes.h"
 SndCmdSlot * snd_cmd_alloc(void);
 
 void snd_cmd_music_fade_post(s32 arg0)
 {
     SndCmdSlot *slot;
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     slot = snd_cmd_alloc();
     slot->kind = 11;
     /* the byte argument is the high byte of the block's first payload word */
     slot->value = (slot->value & 0x00FFFFFFu) | ((u32)(u8)arg0 << 24);
-    nat_lock_give(NAT_LOCK_SOUND);
-    nat_snd_cmd_send(slot);
+    mutex_give(MUTEX_SOUND);
+    snd_cmd_send(slot);
 }

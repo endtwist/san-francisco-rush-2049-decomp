@@ -10,7 +10,7 @@
  * ROM: 0x800AB638 (212 bytes)
  */
 #include "native/types.h"
-#include "native/nat_track_b5.h"
+#include "native/track_b5.h"
 
 void road_tables_init(const u8 *road);
 

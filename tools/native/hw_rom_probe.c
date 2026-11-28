@@ -1,7 +1,7 @@
 /*
  * hw_rom_probe.c -- what the ROM's hardware-facing boot / libultra routines do, run in the MIPS interpreter (game/runtime/test/mipsi.c) on a
  * real RDRAM image: the return value, every RDRAM byte they change and every register (KSEG1 MMIO) store they make. These routines have no
- * reference port (the boot segment: native/nat_hw.c, boot/boot_sched.c), so this is the record of their observable effects that the native
+ * reference port (the boot segment: native/hw.c, boot/boot_sched.c), so this is the record of their observable effects that the native
  * platform layer is checked against (the report of coverage lane 2b compares it with the native code, function by function).
  *
  *   hw_rom_probe IMAGE.gz [FUNCTION[:a0,a1,..]] ...    FUNCTION is a ROM address in hex; a0.. its integer arguments (hex)

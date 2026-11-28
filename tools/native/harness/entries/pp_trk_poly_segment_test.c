@@ -6,11 +6,11 @@
  * polygon and the vertices its indices name (the table itself is loader data of unknown length), and writes the results back by word.
  */
 #include <stdlib.h>
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
-#include "../tools/native/harness/nat_thunk_b6.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "../tools/native/harness/n64_thunk_b6.h"
 
 typedef struct TrkVert { s16 x, y, z; u16 w; } TrkVert;
 
@@ -25,7 +25,7 @@ static PPRet dc_thunk_pp_trk_poly_segment_test(const PPArg *args)
     PPRet r; memset(&r, 0, sizeof r);
     u32 ad_p1 = args[0].v.i, ad_p2 = args[1].v.i, ad_out = args[2].v.i, ad_poly = args[3].v.i, ad_idx = args[4].v.i;
     u32 ad_vc = args[6].v.i, ad_mat = args[7].v.i;
-    u32 verts_base = nat_map_n64(g_verts);
+    u32 verts_base = n64_map(g_verts);
     f32 p1[3], p2[3], out[3], vc[3], mat[9], vc0[3];
     CollPoly poly;
     s16 out_idx;

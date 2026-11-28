@@ -8,7 +8,7 @@
  * ROM: 0x800FECA4 (352 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "frontend/text_native.h"
 
 void pp_audio_options_title_box_set(void);   /* frontend/audio_options_title_box_set.c */
@@ -21,7 +21,7 @@ s32 pp_audio_options_boxes_create_once(Blit *blit)
     if (!audio_options.boxes_created) {
         if (!(gstate & 2080636926u)) {
             pp_text_font_set_locked(13);
-            audio_options.controller_flag = (s8)!NAT_AT(pads, menu_player).connected;
+            audio_options.controller_flag = (s8)!ARRAY_AT(pads, menu_player).connected;
             pp_audio_options_title_box_set();
             h = (s16)((s16)pp_text_line_height() * 2 + 10);
             pp_text_font_set_locked(10);

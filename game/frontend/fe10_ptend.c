@@ -15,8 +15,8 @@
  * buffers are native local arrays. highscore_entry_anim is not a function of its own: its instructions are the tail of highscore_name_entry_draw, the letter grid and
  * the three keys at the end of hs_entry_draw.
  */
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
 #include "render/rdl_text.h"
 
@@ -52,9 +52,9 @@ static const u8 blank_name[] = "DRONE";                        /* the string a c
 static void font_lock_set(s32 font)
 {
 
-    nat_text_lock_take();
+    text_mutex_take();
     pp_text_font_set(font);
-    nat_text_lock_give();
+    text_mutex_give();
 }
 
 static s32 text_width_of(const u8 *s) { return pp_text_width(s, -1); }
@@ -62,7 +62,7 @@ static const u8 *lang_str(u32 off) { return lang_table_string(lang_text.strs, of
 /* entry k of the menu string list that the header's halfword at byte `header_off` starts */
 static const u8 *menu_str(u32 header_off, u32 k)
 {
-    return lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, header_off) * 4u + k * 4u);
+    return lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, header_off) * 4u + k * 4u);
 }
 static void text_at(s32 x, s32 y, const u8 *s) { pp_text_draw((s16)x, (s16)y, s); }
 
@@ -114,7 +114,7 @@ void pause_msg_box_update(void)
         } else if (state == 6) {
             w = 0;
         } else {
-            RdlArg args[] = { RDL_S(NAT_AT(players, menu_player).profile->slot->name), RDL_S(menu_str(0x70, 0)), RDL_END };
+            RdlArg args[] = { RDL_S(ARRAY_AT(players, menu_player).profile->slot->name), RDL_S(menu_str(0x70, 0)), RDL_END };
 
             pp_text_sprintf(buf, FMT_PAUSE_PLAYER, args);
             w = text_width_of(buf);
@@ -138,7 +138,7 @@ void pause_msg_box_update(void)
 
 /* ROM: 0x80104704 */
 /* the screen position of player p's name entry: the box record of the entry group (its y and x) */
-static const ResultsBox *entry_box(s32 p) { return &NAT_AT(results_player_boxes, 4 * (s32)nplayers + p - 4); }
+static const ResultsBox *entry_box(s32 p) { return &ARRAY_AT(results_player_boxes, 4 * (s32)nplayers + p - 4); }
 
 /* centred text: x - (width >> 1) */
 static void centred_text(s32 x, s32 y, const u8 *s)
@@ -179,11 +179,11 @@ void hs_entry_draw(s32 p)
     y = entry_box(p)->y;
     x = entry_box(p)->centre_x;
     pp_text_color_set(0x16);
-    centred_text(x, y + 0xF, NAT_AT(entry_names, p).chars);
+    centred_text(x, y + 0xF, ARRAY_AT(entry_names, p).chars);
     y = entry_box(p)->y + 0x1E;
     x = entry_box(p)->centre_x;
     row_y = (s16)y;
-    cursor = &NAT_AT(name_entry, p).cell;
+    cursor = &ARRAY_AT(name_entry, p).cell;
     charset = name_entry_charset.charset;
     col_x = x - 0x30;
     for (i = 0; i != 0x36; i++) {
@@ -272,8 +272,8 @@ void results_stunts_table_draw(void)
                 if (r == 0) {
                     s32 x = 0xA0 - cols * 60 / 2;
 
-                    pp_text_color_set((s32)NAT_AT(player_text_colors, c - 1));
-                    cell = NAT_AT(players, c - 1).profile->slot->name;
+                    pp_text_color_set((s32)ARRAY_AT(player_text_colors, c - 1));
+                    cell = ARRAY_AT(players, c - 1).profile->slot->name;
                     pp_text_ellipsize_to_width(name_buf, cell, 0x3C);
                     text_at(x + c * 60 + 0x1E, ys + 7, name_buf);
                 } else {
@@ -293,19 +293,19 @@ void results_stunts_table_draw(void)
                             pp_text_sprintf(num, menu_str(0x4A, (u32)(r - 3)), none);
                         }
                     } else if (r == 1) {
-                        RdlArg args[] = { RDL_I(NAT_AT(stunt_scores, c - 1).key), RDL_END };
+                        RdlArg args[] = { RDL_I(ARRAY_AT(stunt_scores, c - 1).key), RDL_END };
 
                         cell = num;
                         pp_text_color_set(1);
                         pp_text_sprintf(num, FMT_STUNT_KEY, args);
                     } else if (r == 2) {
-                        RdlArg args[] = { RDL_I(NAT_AT(stunt_scores, c - 1).best), RDL_END };
+                        RdlArg args[] = { RDL_I(ARRAY_AT(stunt_scores, c - 1).best), RDL_END };
 
                         cell = num;
                         pp_text_color_set(1);
                         pp_text_sprintf(num, FMT_STUNT_BEST, args);
                     } else {
-                        RdlArg args[] = { RDL_I((s32)NAT_AT(NAT_AT(stunt_scores, c - 1).hist, r - 3)), RDL_END };
+                        RdlArg args[] = { RDL_I((s32)ARRAY_AT(ARRAY_AT(stunt_scores, c - 1).hist, r - 3)), RDL_END };
 
                         cell = num;
                         pp_text_color_set(1);
@@ -347,7 +347,7 @@ void results_standings_battle_draw(void)
                     continue;
                 box_colour_set(col);
                 if (c > 0 && r > 0)
-                    box_colour_tint(col, NAT_AT(team_table, NAT_AT(finish_order, r - 1).player));
+                    box_colour_tint(col, ARRAY_AT(team_table, ARRAY_AT(finish_order, r - 1).player));
                 pp_results_cell_box_draw(c * 60 + 0x46, 0x3C, col, r * 14 + 0x24, 0xE);
             }
     }
@@ -370,10 +370,10 @@ void results_standings_battle_draw(void)
                 s32 v;
 
                 font_lock_set(0xB);
-                v = NAT_AT(finish_order, r - 1).player;
+                v = ARRAY_AT(finish_order, r - 1).player;
                 if (v < num_humans) {
-                    pp_text_color_set((s32)NAT_AT(player_text_colors, NAT_AT(team_table, v)));
-                    cell = NAT_AT(players, v).profile->slot->name;
+                    pp_text_color_set((s32)ARRAY_AT(player_text_colors, ARRAY_AT(team_table, v)));
+                    cell = ARRAY_AT(players, v).profile->slot->name;
                 } else {
                     cell = blank_name;
                     pp_text_color_set(4);
@@ -395,16 +395,16 @@ void results_standings_battle_draw(void)
 
                 cell = num;
                 if (c == 1) {
-                    s32 v = NAT_AT(finish_order, r - 1).player;
+                    s32 v = ARRAY_AT(finish_order, r - 1).player;
 
-                    n = game_car[NAT_AT(players, v).car_slot].pl_kills;
+                    n = game_car[ARRAY_AT(players, v).car_slot].pl_kills;
                 } else if (c == 2) {
                     if (num_humans > 0) {
                         s32 k;
-                        s32 v = NAT_AT(finish_order, r - 1).player;
+                        s32 v = ARRAY_AT(finish_order, r - 1).player;
 
                         for (k = 0; k < num_humans; k++) {
-                            s32 e = NAT_AT(score_grid, v + 4 * k);
+                            s32 e = ARRAY_AT(score_grid, v + 4 * k);
 
                             n += e < 0 ? -e : e;
                         }

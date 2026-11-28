@@ -8,7 +8,7 @@
  *
  * ROM: 0x800C7110 (240 bytes)
  */
-#include "native/nat_ghost.h"
+#include "native/ghost.h"
 #include "save/pak_note_image.h"
 void pak_note_delete(PakNoteHandle *node);
 

@@ -10,7 +10,7 @@
  * ROM: 0x800A6404 (2016 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane);
 
@@ -20,8 +20,8 @@ void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vert
 /* Registers view `slot` in the view table: the view record and its clip rectangle. */
 static void view_table_set(s32 slot, Vp16 *record, Rect16 *bounds)
 {
-    NAT_AT(view_projections, slot).first = record;
-    NAT_AT(view_projections, slot).bounds = bounds;
+    ARRAY_AT(view_projections, slot).first = record;
+    ARRAY_AT(view_projections, slot).bounds = bounds;
 }
 
 /* Builds the views of the split screen for `count` players (1: the whole screen; 2: top and bottom halves, field of view scale 127/90; 3 or 4:

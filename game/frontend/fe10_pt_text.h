@@ -11,9 +11,9 @@
 #include <string.h>
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
 #include "native/profile_types.h"
 #include "render/rdl_text.h"
@@ -48,16 +48,16 @@ static inline s32 font_locked(s32 font)
 {
     s32 v;
 
-    nat_text_lock_take();
+    text_mutex_take();
     v = pp_text_font_set(font);
-    nat_text_lock_give();
+    text_mutex_give();
     return v;
 }
 
 /* entry k of the string table at byte offset `index_off` of the language header (the table the header's halfword names) */
 static inline const u8 *lang_label(u32 index_off, u32 k)
 {
-    return lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, index_off) * 4u + k * 4u);
+    return lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, index_off) * 4u + k * 4u);
 }
 
 /* the string at byte offset `off` of the language string list */
@@ -75,7 +75,7 @@ static inline void text_centred(s32 x, s32 y, const u8 *s)
 static inline u32 float_to_u32(f32 v) { return pp_f2i_u32(v); }
 
 /* the player a PlayerRec's first byte names (the high byte of its `car` word) */
-static inline u8 player_first_byte(s32 player) { return (u8)((u32)NAT_AT(players, player).car >> 24); }
+static inline u8 player_first_byte(s32 player) { return (u8)((u32)ARRAY_AT(players, player).car >> 24); }
 
 /* sprintf (buf, "%d:%02d.%03d"-style, minutes, seconds, milliseconds) of a time: (u32)(t / 60), (u32)t % 60, (u32)(t * 1000) % 1000 */
 static inline void text_time(u8 *dst, const u8 *fmt, f32 t)

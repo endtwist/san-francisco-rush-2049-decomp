@@ -14,8 +14,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "snd_listener.h"
 ListenerNode *snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3], const f32 d[3]);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
@@ -25,15 +25,15 @@ void snd_listeners_init(void)
     s32 i;
     if (!(gstate & 8)) {
         for (i = 0; i < num_humans; i++) {
-            if (game_mode != 2 || NAT_AT(players, i).car_slot == 0) {
+            if (game_mode != 2 || ARRAY_AT(players, i).car_slot == 0) {
                 const f32 view_position[3] = { c_identity[0].pos_x, c_identity[0].pos_y, c_identity[0].pos_z };
                 const f32 view_target[3] = { c_identity[0].m[6], c_identity[0].m[7], c_identity[0].m[8] };
                 const f32 view_up[3] = { c_identity[0].m[3], c_identity[0].m[4], c_identity[0].m[5] };
                 ListenerNode *listener = snd_listener_add(view_position, view_position, view_target, view_up);
 
-                NAT_AT(players, i).listener = listener != NULL ? listener : snd_listener_none();
+                ARRAY_AT(players, i).listener = listener != NULL ? listener : snd_listener_none();
             } else {
-                NAT_AT(players, i).listener = snd_listener_none();
+                ARRAY_AT(players, i).listener = snd_listener_none();
             }
         }
         pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, listener_sfx_amount, 0, 1);

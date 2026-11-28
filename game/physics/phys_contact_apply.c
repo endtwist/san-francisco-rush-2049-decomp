@@ -13,7 +13,7 @@
  * ROM: 0x800C36A0
  */
 #include "physics/contact_native.h"   /* ContactRecord */
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 _Static_assert(offsetof(Car, roadcode_1) == offsetof(Car, roadcode_0) + 4 && offsetof(Car, roadcode_2) == offsetof(Car, roadcode_0) + 8 &&
                offsetof(Car, roadcode_3) == offsetof(Car, roadcode_0) + 12, "Car road codes are not four consecutive words");
 
@@ -48,7 +48,7 @@ void phys_contact_apply(Car *car, const ContactRecord *col)
     const f32 *mat = &car->UV_00;
 
     k = col->k;
-    idx = NAT_AT(fc_corner, col->idx);
+    idx = ARRAY_AT(fc_corner, col->idx);
     a[0] = k * col->m[3];
     a[1] = k * col->m[4];
     a[2] = col->m[5] * k;
@@ -90,7 +90,7 @@ void phys_contact_apply(Car *car, const ContactRecord *col)
     b[1] = ((-a[1] * mass_term) * car->idt) * k;
     vec3_mul_mat3(b, a, col->m);
     mat3_mul_vec3(a, b, mat);
-    if ((i == 5 || i == 6) && NAT_AT_RUN(roadcode, 4, idx) == 8 && fabsf(b[2]) < 4.0e3f && fabsf(b[1]) < 4.0e3f) {
+    if ((i == 5 || i == 6) && ARRAY_AT_RUN(roadcode, 4, idx) == 8 && fabsf(b[2]) < 4.0e3f && fabsf(b[1]) < 4.0e3f) {
         car->CENTERFORCE_z = car->CENTERFORCE_z + b[2];
         force[idx * 3 + 0] = force[idx * 3 + 0] + b[0];
     } else {

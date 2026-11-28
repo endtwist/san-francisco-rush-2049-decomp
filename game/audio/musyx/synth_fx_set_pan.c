@@ -6,7 +6,7 @@
  * ROM: 0x8001B29C (260 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
@@ -16,7 +16,7 @@ s32 synth_fx_set_pan(u32 identifier, u8 value)
     s32 result = -1;
     identifier = (u32)vidGetInternalId(identifier);
     while (identifier != 0xFFFFFFFFu) {
-        voice = &NAT_AT(synth_voice_table, identifier & 0xFF);
+        voice = &ARRAY_AT(synth_voice_table, identifier & 0xFF);
         if (voice->identifier != identifier) {
             return result;
         }

@@ -7,15 +7,15 @@
 #ifndef CAR_NATIVE_H
 #define CAR_NATIVE_H
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_callbacks.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/layout_callbacks.h"
 
 #define CAR_SLOT_COUNT 21
 #define CAR_COUNT 6
 
 /* The callback of a car slot (CarSlot.cb, NULL: none) is a CarSlotFn called with the slot and the operation (0 hides what the slot shows, 1 updates it).
- * The functions the slot initialisers store (a callback whose own signature differs from CarSlotFn is stored as its NAME_cb of nat_callbacks.h): */
+ * The functions the slot initialisers store (a callback whose own signature differs from CarSlotFn is stored as its NAME_cb of layout_callbacks.h): */
 void pp_car_spark_bottom_update(CarSlot *slot, s16 enable);
 void pp_car_spark_update_tire0(CarSlot *slot, s16 enable);
 void pp_car_spark_update_tire1(CarSlot *slot, s16 enable);
@@ -28,7 +28,7 @@ void pp_car_visuals_update(CarSlot *v, s16 op);
 void pp_car_draw_cb(CarSlot *ent, s16 alive);
 
 /* The slots of car `car`. The original's six rows of 21 slots lie one per car record (car_slots_1 - car_slots_0 apart); a car past the six names the
- * 21 slots its row address names (nat_overrun_row). */
+ * 21 slots its row address names (overrun_row). */
 static inline CarSlot *car_slot_table(s32 car)
 {
     switch (car) {
@@ -38,7 +38,7 @@ static inline CarSlot *car_slot_table(s32 car)
     case 3: return car_slots_3;
     case 4: return car_slots_4;
     case 5: return car_slots_5;
-    default: return (CarSlot *)nat_overrun_row(car_slots_0, car_slots_1, CAR_SLOT_COUNT * sizeof(CarSlot), (u32)car, __LINE__);
+    default: return (CarSlot *)overrun_row(car_slots_0, car_slots_1, CAR_SLOT_COUNT * sizeof(CarSlot), (u32)car, __LINE__);
     }
 }
 

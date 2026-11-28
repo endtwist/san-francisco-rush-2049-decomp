@@ -15,12 +15,12 @@
 #ifndef DC_ROAD_H
 #define DC_ROAD_H
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
-#include "nat_thunk_b6.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "n64_thunk_b6.h"
 #include "native/loaders/nl_gen.h"
 
-#include "native/nat_track_b6.h"
+#include "native/track_b6.h"
 #define DC_ROAD_BRANCHES ROAD_TABLE_BRANCHES
 #define DC_ROAD_POINTS ROAD_TABLE_POINTS
 #define DC_ROUTE_POINTS ROUTE_LIST_POINTS
@@ -51,10 +51,10 @@ static inline void dc_road_tables_unload(int restore)
         for (k = 0; k < 4; k++)
             routes[k].points = dc_road.route_was[k];
     }
-    nat_foreign_remove(dc_road.branches.b);
-    nat_foreign_remove(dc_road.points.pts);
+    foreign_remove(dc_road.branches.b);
+    foreign_remove(dc_road.points.pts);
     for (k = 0; k < 4; k++)
-        nat_foreign_remove(&dc_road.route[k][1]);
+        foreign_remove(&dc_road.route[k][1]);
     dc_road.loaded = 0;
 }
 
@@ -83,10 +83,10 @@ static inline void dc_road_tables_load(void)
 {
     u32 vertices = track_state_block.vertex_count;
     u32 count = road_graph.branch_count;
-    u32 points_word = nt_word(nat_map_n64(&route_pts));
-    u32 vertex_word = nt_word(nat_map_n64(&track_vertex_table));
+    u32 points_word = nt_word(n64_map(&route_pts));
+    u32 vertex_word = nt_word(n64_map(&track_vertex_table));
     u32 points_at = points_word != 0 ? points_word : vertex_word;   /* the point table: route_pts names it, track_vertex_table the same table */
-    u32 branches_at = nt_word(nat_map_n64(&road_graph.branches));
+    u32 branches_at = nt_word(n64_map(&road_graph.branches));
     u32 i;
     s32 k;
 
@@ -109,7 +109,7 @@ static inline void dc_road_tables_load(void)
             dc_road.points.pts[i].z = nt_get_s16(points_at + 6u * i + 4u);
         }
         if (points_word == points_at || vertex_word == points_at)
-            nat_foreign_add_records(points_at, vertices ? vertices : 1u, dc_road.points.pts, NAT_SID_RoadPoint, 6u, "map");
+            foreign_add_records(points_at, vertices ? vertices : 1u, dc_road.points.pts, SID_RoadPoint, 6u, "map");
         if (points_word == points_at)
             route_pts = &dc_road.points;
         if (vertex_word == points_at)
@@ -131,11 +131,11 @@ static inline void dc_road_tables_load(void)
             if (points_at != 0 && run >= points_at && (run - points_at) % 6u == 0 && (run - points_at) / 6u < DC_ROAD_POINTS)
                 b->pts = &dc_road.points.pts[(run - points_at) / 6u];   /* else no run: the word names no place in the table */
         }
-        nat_foreign_add_records(branches_at, count ? count : 1u, dc_road.branches.b, NAT_SID_RoadBranch, 16u, "map");
+        foreign_add_records(branches_at, count ? count : 1u, dc_road.branches.b, SID_RoadBranch, 16u, "map");
         road_graph.branches = &dc_road.branches;
     }
     for (k = 0; k < 4; k++) {
-        u32 at = nt_word(nat_map_n64(&routes[k].points));
+        u32 at = nt_word(n64_map(&routes[k].points));
         u32 n = routes[k].numPoints >> 16;
 
         if (at == 0)
@@ -158,7 +158,7 @@ static inline void dc_road_tables_load(void)
             p->speed = nt_get_u8(at + 8u * i + 6u);
             p->type = nt_get_u8(at + 8u * i + 7u);
         }
-        nat_foreign_add(at, (n ? n : 1u) * 8u, &dc_road.route[k][1], (n ? n : 1u) * (u32)sizeof(NlRoutePt8), 8u, (u32)sizeof(NlRoutePt8), "map");
+        foreign_add(at, (n ? n : 1u) * 8u, &dc_road.route[k][1], (n ? n : 1u) * (u32)sizeof(NlRoutePt8), 8u, (u32)sizeof(NlRoutePt8), "map");
         routes[k].points = &dc_road.route[k][1];
     }
     dc_road.loaded = 1;

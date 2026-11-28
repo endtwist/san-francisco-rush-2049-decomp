@@ -9,7 +9,7 @@
  * ROM: 0x800A3424 (228 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void pp_pak_file_active_set(PakNoteHandle *handle, s32 active)
 {
@@ -21,9 +21,9 @@ void pp_pak_file_active_set(PakNoteHandle *handle, s32 active)
         return;
     }
     note = handle->note;
-    port = &NAT_AT(paks, note->port);
-    if (active != NAT_AT(port->file_active, note->file)) {
-        NAT_AT(port->file_active, note->file) = (s8)active;
+    port = &ARRAY_AT(paks, note->port);
+    if (active != ARRAY_AT(port->file_active, note->file)) {
+        ARRAY_AT(port->file_active, note->file) = (s8)active;
         if (active) {
             port->files_active = 1;
         } else {

@@ -19,7 +19,7 @@
  * ROM: 0x80017D38 (872 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx_native.h"
 #include "musyx.h"
 
@@ -43,10 +43,10 @@ u8 seq_track_events_handle(void)
     SequenceNode *note;
     active = 0;
     for (i = 0; i < 64; i++) {
-        if (NAT_AT(CTX->track_events, i) != NULL)
+        if (ARRAY_AT(CTX->track_events, i) != NULL)
             active = 1;
-        while (NAT_AT(CTX->track_events, i) != NULL) {
-            const u8 *events = (const u8 *)NAT_AT(CTX->track_events, i);
+        while (ARRAY_AT(CTX->track_events, i) != NULL) {
+            const u8 *events = (const u8 *)ARRAY_AT(CTX->track_events, i);
             due = CTX->track_event_time[i] + mxr_be16(events);
             if ((u32)CTX->track_whole[i] + CTX->tick_half < due)
                 break;
@@ -55,7 +55,7 @@ u8 seq_track_events_handle(void)
             key = events[2];
             velocity = events[3];
             if (key == 255 && velocity == 255) {
-                NAT_AT(CTX->track_events, i) = NULL;
+                ARRAY_AT(CTX->track_events, i) = NULL;
             } else {
                 advance = 4;
                 if ((key & 0x80) == 128 && velocity == 0) {
@@ -77,8 +77,8 @@ u8 seq_track_events_handle(void)
                     number = CTX->track_number[i];
                     enabled[0] = CTX->enabled;
                     enabled[1] = CTX->enabled_hi;
-                    if (NAT_AT(enabled, pp_div_s32(number, 32)) & (1u << (number & 31 & 31))) {
-                        program = NAT_AT(CTX->programs, channel);
+                    if (ARRAY_AT(enabled, pp_div_s32(number, 32)) & (1u << (number & 31 & 31))) {
+                        program = ARRAY_AT(CTX->programs, channel);
                         if (program != 0xFFFFFFFFu) {
                             key = key + CTX->track_transpose[i];
                             key = key > 127 ? 127 : (key < 0 ? 0 : key);
@@ -86,7 +86,7 @@ u8 seq_track_events_handle(void)
                             velocity = velocity > 127 ? 127 : (velocity < 0 ? 0 : velocity);
                             note = seq_note_alloc();
                             if (note != NULL) {
-                                identifier = synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)seq.current_index, 0, (u16)number, NAT_AT(CTX->track_volume_group, number), (s16)(seq.current_fade_out_active ? -1 : 0));
+                                identifier = synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)seq.current_index, 0, (u16)number, ARRAY_AT(CTX->track_volume_group, number), (s16)(seq.current_fade_out_active ? -1 : 0));
                                 if (identifier != 0xFFFFFFFFu) {
                                     note->identifier = identifier;
                                     note->deadline = (s32)(mxr_be16(events + 4) + due);
@@ -99,7 +99,7 @@ u8 seq_track_events_handle(void)
                         }
                     }
                 }
-                NAT_AT(CTX->track_events, i) = (void *)((const u8 *)NAT_AT(CTX->track_events, i) + advance);
+                ARRAY_AT(CTX->track_events, i) = (void *)((const u8 *)ARRAY_AT(CTX->track_events, i) + advance);
             }
         }
     }

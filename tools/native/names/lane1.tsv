@@ -1,12 +1,12 @@
 old_name	new_name	kind	evidence	source
-heap_800992AC_5440	SndNode	type	typedef heap_800992AC_5440 SndNode in native/nat_sndnode.h; the 68-byte node of snd_free_list / snd_playing_list / snd_wait_list that snd_node_alloc hands out	alias
-heap_800992AC_960	SndPriorityNode	type	typedef SndPriorityNode in native/nat_snd.h: a node of the sound priority tree (child, next, sound)	alias
-NAT_SID_heap_800992AC_960	NAT_SID_SndPriorityNode	sid	follows the type heap_800992AC_960 -> SndPriorityNode	alias
-heap_800992AC_384	EventNode	type	typedef EventNode in native/nat_event.h	alias
-heap_800C84FC_2816	VoiceEntity	type	typedef VoiceEntity in native/nat_sndnode.h: the emitter record of voice_entity_free_list / voice_entity_active_list (position, range, near and far gain, sound handle)	alias
+heap_800992AC_5440	SndNode	type	typedef heap_800992AC_5440 SndNode in native/sndnode.h; the 68-byte node of snd_free_list / snd_playing_list / snd_wait_list that snd_node_alloc hands out	alias
+heap_800992AC_960	SndPriorityNode	type	typedef SndPriorityNode in native/snd.h: a node of the sound priority tree (child, next, sound)	alias
+SID_heap_800992AC_960	SID_SndPriorityNode	sid	follows the type heap_800992AC_960 -> SndPriorityNode	alias
+heap_800992AC_384	EventNode	type	typedef EventNode in native/event.h	alias
+heap_800C84FC_2816	VoiceEntity	type	typedef VoiceEntity in native/sndnode.h: the emitter record of voice_entity_free_list / voice_entity_active_list (position, range, near and far gain, sound handle)	alias
 heap_800C84FC_320	ListenerNode	type	typedef ListenerNode in audio/snd_listener.h: the node snd_listener_add takes from the free list; players[].handle_44 holds it	alias
-heap_8010FC80_1920	CodebookNode	type	typedef CodebookNode in native/nat_audio_types.h: a node of the ADPCM codebook cache (hw_codebook_*)	alias
-heap_8010FC80_6144	SampleCacheLine	type	typedef SampleCacheLine in native/nat_audio_types.h: a 0x600-byte line of the sample cache (hw_sample_cache_*)	alias
+heap_8010FC80_1920	CodebookNode	type	typedef CodebookNode in native/audio_types.h: a node of the ADPCM codebook cache (hw_codebook_*)	alias
+heap_8010FC80_6144	SampleCacheLine	type	typedef SampleCacheLine in native/audio_types.h: a 0x600-byte line of the sample cache (hw_sample_cache_*)	alias
 heap_800992AC_5440.unk_14	mode_u32	field	union view of mode (+0x14): snd_play stores node->mode = 0, voice_play_3d stores 1; sound_cmd_thread find_match compares it as an unsigned duplicate key; same bytes as mode so the unsigned view keeps its name	code
 heap_800992AC_5440.unk_18_u8	paused_u8	field	+0x18: op_pause_all sets 1 on every node of the playing and wait lists, op_resume_all and the node setup (snd_play, snd_start_cmd, voice_play_3d) store 0	code
 heap_800992AC_5440.unk_18_s8	paused_s8	field	signed view of the byte at +0x18 (paused_u8): sound_emitters_spatialize skips a node while it is nonzero, op_resume_all reads it as the paused flag	code
@@ -101,10 +101,10 @@ unk_801407F2_t.unk_7	bytes_after_branch_count	field	road_data_load: the three by
 unk_80151CF2	checkpoint_header_bytes	root	gate_table_load: the two bytes at blob + 10 and + 11 of the checkpoint header	code
 unk_80151CF2_t.unk_0	first_byte	field	gate_table_load: track_blob_u8(track_blob + 10)	code
 unk_80151CF2_t.unk_1	second_byte	field	gate_table_load: track_blob_u8(track_blob + 11)	code
-cp_hdr_t.unk_0	start_time	field	gate_table_load sets 90, road_data_load / gate_path_lengths_compute then set first section timer_a + 10 plus a share of the timer_b sum: the time allowance given at the race start; rushtherock Init_Track_Data.start_time ("amount to give at start of race"). No reader beyond nat_bridge_track_id in this tree	rr
+cp_hdr_t.unk_0	start_time	field	gate_table_load sets 90, road_data_load / gate_path_lengths_compute then set first section timer_a + 10 plus a share of the timer_b sum: the time allowance given at the race start; rushtherock Init_Track_Data.start_time ("amount to give at start of race"). No reader beyond app_track_id in this tree	rr
 Checkpoint.pos_0	pos	field	gate position (xyz) tested against the route points in gate_node_cross_find and gate_cross_indices_update; rushtherock CheckPoint.pos	rr
 Checkpoint.normal_C	normal	field	gate plane normal: gate_node_cross_find uses its x and z as the side test direction	code
-Checkpoint.raw_26	first_point_alt	field	native/nat_track_b6.h cp_first_point: path 0 reads first_point_24_, paths 1..3 read raw_26[path - 1]	code
+Checkpoint.raw_26	first_point_alt	field	native/track_b6.h cp_first_point: path 0 reads first_point_24_, paths 1..3 read raw_26[path - 1]	code
 CarPartSlot.body_10	companion_node_a	field	car_model_build creates it as a child of id_0[0] (second texframe); car_draw_cb shows it only while render_state == 1 and nplayers < 2. Its visual role is not fixed by the code, so the name stays neutral	neutral
 arr_801102B4	audio_options_row_data	root	the 64-byte row records of the audio options screen (audio_options_anim, audio_options_exit, audio_options_slide_draw): handle, angle, matrix, anchor	code
 arr_801102B4_t	AudioOptionsRowData	type	element of audio_options_row_data (members from +4 of the 64-byte row; the existing audio_options_rows covers +0)	code

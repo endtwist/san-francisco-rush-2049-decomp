@@ -13,7 +13,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void effect_node_free(EffectNode *node, s32 unlink);
 void effect_node_texture_anim_step(EffectNode *obj, s16 mode);   /* audio/effect_node_texture_anim_step.c */
 
@@ -53,7 +53,7 @@ void pp_track_prop_sound_init(EffectNode *obj, s16 mode)
         else
             i = 0;
         palette = res_palette_find(flag_palette[i], &palette_id, 0, (s8)(lang.language - 1));
-        NAT_AT(models, (s16)m->node).pal = (NlPalette *)palette;
+        ARRAY_AT(models, (s16)m->node).pal = (NlPalette *)palette;
         p = pp_strstr(name, TEXT_OFF);
         if (p != NULL)
             i = (s8)(p[4] - 48);

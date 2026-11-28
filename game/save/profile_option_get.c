@@ -9,7 +9,7 @@
  * ROM: 0x800B4B94 (528 bytes)
  * ROM: 0x800B4B00 (148 bytes)  profile_track_option_get
  */
-#include "native/nat_profile_blk.h"
+#include "native/profile_blk.h"
 #include "save/profile_options.h"
 
 s32 pp_profile_option_get(ProfileRef *owner, u8 selector)

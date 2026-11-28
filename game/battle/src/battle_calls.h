@@ -11,7 +11,7 @@
 #define BATTLE_CALLS_H
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 #include "native/ptr_placeholders.h"
 #include "native/loaders/nl_objs.h"
 #include "native/lang_table.h"
@@ -97,7 +97,7 @@ static inline void battle_node_texture_set(s32 node, const NlTexture *tex)
 /* the name text of a player's profile: the name of the slot (ProfileSlot) the player's profile handle holds; a player without a profile has no name to draw */
 static inline const u8 *battle_player_name(s32 player)
 {
-    const ProfileRef *handle = NAT_AT(players, player).profile;
+    const ProfileRef *handle = ARRAY_AT(players, player).profile;
 
     if (handle == NULL || handle->slot == NULL)
         pp_fault("battle_player_name: player without a profile", (u32)player);

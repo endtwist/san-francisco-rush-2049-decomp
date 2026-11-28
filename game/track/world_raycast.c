@@ -19,8 +19,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "native/types.h"
-#include "native/nat_track_u5.h"
-#include "native/nat_table.h"
+#include "native/track_u5.h"
+#include "native/table.h"
 #include "physics/contact_native.h"
 
 u32 heap_payload_origin(const void *payload);   /* the original's address of a heap payload */
@@ -73,7 +73,7 @@ static s16 ray_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const C
             hi = (u16)tmp[i];
     verts = (VertV *)calloc((size_t)hi + 1u, sizeof *verts);
     for (i = 0; i < n && i < RAY_IDX_MAX; i++) {
-        const CollVert *v = NAT_TABLE_RECORD(CollVert, g_verts, (u16)tmp[i], 8u);
+        const CollVert *v = TABLE_RECORD(CollVert, g_verts, (u16)tmp[i], 8u);
 
         verts[(u16)tmp[i]].x = v->pos[0];
         verts[(u16)tmp[i]].y = v->pos[1];
@@ -135,11 +135,11 @@ u32 world_raycast(const QNode *grid, s32 grid_count, const u8 *polys, s32 poly_c
         maxx = (s16)((quad & 1) ? (s32)q->x1 : (s32)mx);
         minz = (s16)((quad & 2) ? (s32)q->y0 : (s32)mz);
         maxz = (s16)((quad & 2) ? (s32)mz : (s32)q->y1);
-        off = q->child[nat_idx((s32)quad, 4)];
+        off = q->child[array_idx((s32)quad, 4)];
         if (q->mask & (16 << quad))
             off = off | 65536;
         if (off != 0) {
-            s32 n = lists[nat_idx((s32)off, U5_LIST_BYTES)];
+            s32 n = lists[array_idx((s32)off, U5_LIST_BYTES)];
 
             trk_polylist_decode(lists + off + 1, n, ids, (u32)-1);
             for (i = 0; i < n; i++) {
@@ -148,7 +148,7 @@ u32 world_raycast(const QNode *grid, s32 grid_count, const u8 *polys, s32 poly_c
                 const CollPoly *poly = &candidate;
                 u32 poly_n = polygon_origin(polys, idx);
 
-                coll_poly_decode(polys + 24 * nat_idx((s32)idx, (u32)poly_count), &candidate);
+                coll_poly_decode(polys + 24 * array_idx((s32)idx, (u32)poly_count), &candidate);
                 if ((poly->type & 15) == 15 || (poly->type & 15) == skipType)
                     continue;
                 if (ray_poly_segment_test(cur, end, hit, poly, &poly_idx, road_out, poly_mat, radius * radius) != 0) {

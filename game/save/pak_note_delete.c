@@ -10,9 +10,9 @@
  * ROM: 0x800A2680 (784 bytes)
  */
 #include "save/pak_note_cb.h"
-#include "native/nat_bounds.h"
-#include "native/nat_locks.h"
-#include "native/nat_list.h"
+#include "native/array_bounds.h"
+#include "native/mutexes.h"
+#include "native/list.h"
 #include "save/pak_pfs.h"
 void pak_note_image_drop(PakNote *note);   /* save/pak_note_image_free.c */
 s32 pp_pak_err_map(s32 error);
@@ -20,8 +20,8 @@ s32 pp_pak_err_map(s32 error);
 
 void pak_note_delete(PakNoteHandle *node);
 
-NAT_LIST_CHECK(pak_note_lists_t, head, tail);
-NAT_LIST_CHECK(pak_note_free_list_t, head, tail);
+HOST_LIST_CHECK(pak_note_lists_t, head, tail);
+HOST_LIST_CHECK(pak_note_free_list_t, head, tail);
 
 void pak_note_delete(PakNoteHandle *node)
 {
@@ -33,11 +33,11 @@ void pak_note_delete(PakNoteHandle *node)
     s32 file;
     PakNoteHandle *cur;
 
-    nat_pak_lock_take(0);
+    pak_mutex_take(0);
     req = node->note;
     port = req->port;
     file = req->file;
-    ctl = &NAT_AT(paks, port);
+    ctl = &ARRAY_AT(paks, port);
     for (;;) {
         s32 result = pak_file_delete(ctl, file);
 
@@ -45,11 +45,11 @@ void pak_note_delete(PakNoteHandle *node)
             break;
         }
         ctl->status = (u32)pp_pak_err_map(result);
-        nat_pak_lock_release();
+        pak_mutex_release();
         pak.error_port = (s8)port;
         pak_error_box_show(port, (s32)ctl->status, &retry, &quit, pak_error_poll_is_disabled);
         pak.error_port = -1;
-        for (cur = NAT_AT(pak_note_lists, port).head; cur != NULL; cur = cur->note->next) {
+        for (cur = ARRAY_AT(pak_note_lists, port).head; cur != NULL; cur = cur->note->next) {
             if (node == cur) {
                 break;
             }
@@ -57,9 +57,9 @@ void pak_note_delete(PakNoteHandle *node)
         if (cur == NULL) {
             return;
         }
-        nat_pak_lock_take(0);
+        pak_mutex_take(0);
         if (retry == 0) {
-            nat_pak_lock_release();
+            pak_mutex_release();
             return;
         }
     }
@@ -67,9 +67,9 @@ void pak_note_delete(PakNoteHandle *node)
     if (req->func != NULL) {
         req->func(node);
     }
-    NAT_AT(ctl->file_size, file) = 0;
+    ARRAY_AT(ctl->file_size, file) = 0;
     pak_note_image_drop(req);
-    pp_list_remove((NatList *)&NAT_AT(pak_note_lists, node->note->port), node);
-    pp_list_insert_before((NatList *)&pak_note_free_list, node, pak_note_free_list.head);
-    nat_pak_lock_release();
+    pp_list_remove((HostList *)&ARRAY_AT(pak_note_lists, node->note->port), node);
+    pp_list_insert_before((HostList *)&pak_note_free_list, node, pak_note_free_list.head);
+    pak_mutex_release();
 }

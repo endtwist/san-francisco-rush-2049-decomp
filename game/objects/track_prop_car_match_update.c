@@ -9,7 +9,7 @@
  * ROM: 0x8010D680 (476 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void pp_rotateuv(const f32 *angles, f32 *mat);
 void effect_node_free(EffectNode *node, s32 unlink);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -43,7 +43,7 @@ void pp_track_prop_car_match_update(EffectNode *node, s16 on)
         return;
     }
     handle = t->node;
-    flags = NAT_AT(models, (s16)handle).flags;
+    flags = ARRAY_AT(models, (s16)handle).flags;
     if (flags & 2147483648u) {
         switch ((s32)t->base_texture) {
         case 350:
@@ -76,7 +76,7 @@ void pp_track_prop_car_match_update(EffectNode *node, s16 on)
         }
         if (index != -1) {
             for (i = 0; i < num_humans; i++) {
-                if (index == NAT_AT(game_car, i).pl_weapon)
+                if (index == ARRAY_AT(game_car, i).pl_weapon)
                     on = 0;
             }
             if (on) {

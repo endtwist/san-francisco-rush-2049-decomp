@@ -8,7 +8,7 @@
  * ROM: 0x80105B74 (564 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 s32 pp_time_to_digits(f32 value, u8 *out, u8 format);
 
 s32 pp_results_order_build(Blit *blit)
@@ -22,7 +22,7 @@ s32 pp_results_order_build(Blit *blit)
 
     (void)blit;
     for (k = 0; k < 4; k++) {
-        const CarData *gc = &game_car[nat_idx(k, 6)];
+        const CarData *gc = &game_car[array_idx(k, 6)];
         /* the digits of car k (time_digits[k]) */
         pp_time_to_digits(gc->place_locked == 1 ? gc->fintime : race_clock, (u8 *)&time_digits[k], 102);
     }
@@ -33,21 +33,21 @@ s32 pp_results_order_build(Blit *blit)
     for (i = 0; i < num; i++) {
         idx = 0;
         for (j = 0; j < num; j++) {
-            idx = cars[nat_idx(j, 6)].slot;
-            if (i == game_car[nat_idx(idx, 6)].place) {
+            idx = cars[array_idx(j, 6)].slot;
+            if (i == game_car[array_idx(idx, 6)].place) {
                 break;
             }
         }
-        by_place[nat_idx(i, 6)] = idx;
+        by_place[array_idx(i, 6)] = idx;
     }
     i = 0;
     for (j = 0; j < local_player_count; j++) {
-        results_order_slots[nat_idx(num - j - 1, 6)] = (s8)players[nat_idx(j, 4)].car_slot;    /* the car slot of the player */
+        results_order_slots[array_idx(num - j - 1, 6)] = (s8)players[array_idx(j, 4)].car_slot;    /* the car slot of the player */
     }
     for (; i < num; i++) {
-        idx = by_place[nat_idx(i, 6)];
-        if (cars[nat_idx(idx, 6)].kind == 1) {
-            results_order_slots[nat_idx(num - j - 1, 6)] = (s8)idx;
+        idx = by_place[array_idx(i, 6)];
+        if (cars[array_idx(idx, 6)].kind == 1) {
+            results_order_slots[array_idx(num - j - 1, 6)] = (s8)idx;
             j++;
         }
         if (j == num) {

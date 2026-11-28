@@ -10,7 +10,7 @@
  * ROM: 0x800AC9BC (224 bytes)
  */
 #include "native/types.h"
-#include "native/nat_track_b5.h"          /* QNode, coll_grid_node */
+#include "native/track_b5.h"          /* QNode, coll_grid_node */
 
 const QNode *trk_grid_descend(const QNode *grid, s32 grid_count, const QNode *n, s16 x, s16 y, s16 *out);
 

@@ -13,8 +13,8 @@
  * profile (its circuit and race members), the standings records are gShadowTextureId[0..5]; the strings are the language resource's (lang_table_string), the format
  * strings are literals and the message buffers are locals. The text and box callees are called directly on typed pointers.
  */
-#include "native/nat_bounds.h"
-#include "native/nat_host.h"
+#include "native/array_bounds.h"
+#include "native/host.h"
 #include "native/lang_table.h"
 
 void pp_text_draw(s16 x, s16 y, const u8 *object);
@@ -68,7 +68,7 @@ static const u8 *txt(u32 off) { return lang_table_string(lang_text.strs, off); }
 /* the string k of the list the header names at +off */
 static const u8 *str_tab(u32 off, u32 k)
 {
-    return lang_table_string(lang_text.strings, 4u * nat_be16(lang_text.header, off) + 4u * k);
+    return lang_table_string(lang_text.strings, 4u * bytes_be16(lang_text.header, off) + 4u * k);
 }
 
 /* the message box width: the larger of the running width w and the line's width, calling the width function a second time when the line is not narrower
@@ -162,7 +162,7 @@ s32 fe_cir_draw(Blit *blit)
         buf[1] = 0;
         i = 0;
         do {
-            buf[0] = NAT_AT(cir_code_buffer, i);
+            buf[0] = ARRAY_AT(cir_code_buffer, i);
             draw_y = (s16)line_y;
             text_at(centre_x(buf, col_x + 4), draw_y, buf);
             i++;
@@ -252,7 +252,7 @@ s32 fe_cir_draw(Blit *blit)
                 if (progress[9] == race) {
                     s = txt(0x2C0);
                 } else {
-                    nat_sprintf((char *)buf, "%s%d", (const char *)txt(0x148), (int)(race + 1));
+                    lib_sprintf((char *)buf, "%s%d", (const char *)txt(0x148), (int)(race + 1));
                     s = buf;
                 }
                 text_at(lx, ly, s);
@@ -272,13 +272,13 @@ s32 fe_cir_draw(Blit *blit)
             mode(0, 3);
             font(0xB);
             colour(1);
-            nat_sprintf((char *)buf, "%s %s", (const char *)circuit_name(progress), (const char *)txt(0x130));
+            lib_sprintf((char *)buf, "%s %s", (const char *)circuit_name(progress), (const char *)txt(0x130));
             w = width(buf) < 0x14 ? 0x14 : (s16)width(buf);
             text_at(centre_x(buf, SCREEN_CENTRE), 0x99, buf);
             msg_y = line_h() + 0x99;
             msg_y += line_h();
             pp_text_strcpy(buf, txt(0x138));
-            pp_text_strcat(buf, lang_table_string(lang_text.strings, 4u * (u32)gShadowTextureId[0].place + 4u * nat_be16(lang_text.header, 0x6C)));
+            pp_text_strcat(buf, lang_table_string(lang_text.strings, 4u * (u32)gShadowTextureId[0].place + 4u * bytes_be16(lang_text.header, 0x6C)));
             pp_text_strcat(buf, (const u8 *)" ");
             pp_text_strcat(buf, txt(0x204));
             w = max_w(w, buf);
@@ -296,17 +296,17 @@ s32 fe_cir_draw(Blit *blit)
             mode(0, 3);
             font(0xB);
             colour(1);
-            nat_sprintf((char *)buf, "%s %s", (const char *)str_tab(0x58, cir_circuit), (const char *)txt(0xA8));
+            lib_sprintf((char *)buf, "%s %s", (const char *)str_tab(0x58, cir_circuit), (const char *)txt(0xA8));
             w = width(buf) < 0x14 ? 0x14 : (s16)width(buf);
             text_at(centre_x(buf, SCREEN_CENTRE), 0x81, buf);
             h = line_h();
             kind = cir_circuit;
-            tracks = NAT_AT(circuit_mode, kind).track_count;
+            tracks = ARRAY_AT(circuit_mode, kind).track_count;
             msg_y = h + 0x81;
             if (expansion_pak == 0 && !(tracks < 5))
                 tracks = 5;
             per_track = kind == 3 ? 4 : 2;
-            nat_sprintf((char *)buf, "%d %s", (int)(per_track * (u32)tracks), (const char *)txt(0x11C));
+            lib_sprintf((char *)buf, "%d %s", (int)(per_track * (u32)tracks), (const char *)txt(0x11C));
             w = max_w(w, buf);
             msg_y = msg_line(buf, msg_y);
             msg_box(w, 0x7D, msg_y);
@@ -326,7 +326,7 @@ s32 fe_cir_draw(Blit *blit)
                 s32 w, msg_y;
 
                 if (cir_continue_offered != 0) {
-                    nat_sprintf((char *)buf, "%s %s", (const char *)circuit_name(progress), (const char *)txt(0x10C));
+                    lib_sprintf((char *)buf, "%s %s", (const char *)circuit_name(progress), (const char *)txt(0x10C));
                     w = width(buf) < 0x14 ? 0x14 : (s16)width(buf);
                     text_at(centre_x(buf, SCREEN_CENTRE), 0x81, buf);
                     msg_y = line_h() + 0x81;
@@ -339,7 +339,7 @@ s32 fe_cir_draw(Blit *blit)
                     w = max_w(w, buf);
                     msg_y = msg_line(buf, msg_y);
                 } else {
-                    nat_sprintf((char *)buf, "%s %s", (const char *)circuit_name(progress), (const char *)txt(0x130));
+                    lib_sprintf((char *)buf, "%s %s", (const char *)circuit_name(progress), (const char *)txt(0x130));
                     w = width(buf) < 0x14 ? 0x14 : (s16)width(buf);
                     text_at(centre_x(buf, SCREEN_CENTRE), 0x81, buf);
                     msg_y = line_h() + 0x81;
@@ -379,7 +379,7 @@ void fe_cir_standings(void)
     colour(1);
     pp_text_glyph_height();
     for (k = 0; k < STANDINGS_ROWS; k++) {
-        const gShadowTextureId_t *rec = &NAT_AT(gShadowTextureId, k);
+        const gShadowTextureId_t *rec = &ARRAY_AT(gShadowTextureId, k);
         s32 race = cir_race_pick;
         s32 p, x0, x, y, x1;
         u32 pts;
@@ -387,7 +387,7 @@ void fe_cir_standings(void)
         if (progress[9] == race) {
             p = rec->place;
         } else {
-            p = NAT_AT(rec->races, race);
+            p = ARRAY_AT(rec->races, race);
             if (!(p < 6)) {
                 font(0xA);
                 colour(1);
@@ -399,20 +399,20 @@ void fe_cir_standings(void)
         x0 = p < 3 ? 0x10 : 0xA0;
         colour(k < num_humans ? 0x11 : 1);
         font(5);
-        nat_sprintf((char *)number, "%d", (int)(p + 1));
+        lib_sprintf((char *)number, "%d", (int)(p + 1));
         x = centre_x(number, x0 + 6);
         y = p % 3 * 24 + 0x81;
         text_at(x, y + 1, number);
         font(0xB);
         if (k < num_humans)
-            pp_text_strcpy(name, NAT_AT(players, k).profile->slot->name);
+            pp_text_strcpy(name, ARRAY_AT(players, k).profile->slot->name);
         else
-            pp_text_strcpy(name, NAT_AT(random_names, rec->id_vj_id).name);
+            pp_text_strcpy(name, ARRAY_AT(random_names, rec->id_vj_id).name);
         x1 = (s16)(x0 + 0xF);
         text_draw_fitted((s16)x1, (s16)(y + 2), 0x78, name);
         race = cir_race_pick;
-        pts = progress[9] == race ? rec->h2 : NAT_AT(rec->points, race);
-        nat_sprintf((char *)number, "%d ", (int)pts);
+        pts = progress[9] == race ? rec->h2 : ARRAY_AT(rec->points, race);
+        lib_sprintf((char *)number, "%d ", (int)pts);
         pp_text_strcat(number, txt(0x208));
         text_at(x1, y + 0xB, number);
     }

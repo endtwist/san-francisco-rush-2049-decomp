@@ -1,7 +1,7 @@
 /*
  * boot_pfs.h -- the Controller Pak file system and Rumble Pak code (boot_pfs.c) on typed objects, and the port it needs from the kernel.
  *
- * The entry points have the signatures of game/native/nat_platform.h (OSPfs *, OSPfsState *, typed buffers); the helpers of the
+ * The entry points have the signatures of game/native/platform.h (OSPfs *, OSPfsState *, typed buffers); the helpers of the
  * library (pfs_*) are exported under their ROM names by boot_pfs_rom.c. The kernel side of the code is five calls, the
  * "port": the SI access queue, the two PIF transfers, a wait on the message queue of the pak and the CPU count; boot_pfs_rom.c
  * implements the port on the platform.
@@ -12,7 +12,7 @@
 #define BOOT_PFS_H
 
 #include <stdint.h>
-#include "native/nat_platform.h"
+#include "native/platform.h"
 
 enum { PFS_CHANNELS = 4 };                              /* controller ports; a channel outside 0..3 answers PFS_ERR_NOPACK */
 
@@ -58,7 +58,7 @@ struct PfsInode *boot_pfs_icache_inode(void);
 int32_t *boot_pfs_icache_channel(void);
 uint8_t *boot_pfs_icache_bank(void);
 
-/* ---- libultra entry points (nat_platform.h has the others) ---- */
+/* ---- libultra entry points (platform.h has the others) ---- */
 int32_t osPfsFindFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name, int32_t *file_no);
 int32_t osPfsChecker(OSPfs *pfs);
 

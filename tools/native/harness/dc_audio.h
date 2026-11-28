@@ -4,16 +4,16 @@
  * The PI request list of the sound engine is an array of small records in the
  * heap that the model has no object for: the record type is no heap record, so its bytes are residue. A function that reads or writes the elements through the
  * typed pointer member would see the pad bytes the words fall in, in the byte order of the image (a store of a word lands byte-swapped). dc_array_view
- * makes a host array of `count` records of struct id `sid`, decoded member by member from the words of the case (nat_members: width, offset, stride; a pointer
+ * makes a host array of `count` records of struct id `sid`, decoded member by member from the words of the case (layout_members: width, offset, stride; a pointer
  * member through the address map), registers it as an array of the N64 element size (a "map" entry: a pointer to an element maps back to the address of its
  * record, and the words stay with the model's members), points the member at it, and after the call writes the members that changed back to their words
  * (dc_post_add, dc_thunk.h).
  */
 #ifndef DC_AUDIO_H
 #define DC_AUDIO_H
-#include "../tools/native/harness/nat_ser.h"
+#include "../tools/native/harness/n64_ser.h"
 #include <stdlib.h>
-#include "nat_thunk.h"
+#include "n64_thunk.h"
 #include "dc_thunk.h"
 
 #define DC_ARRAYS 16
@@ -32,22 +32,22 @@ static void dc_wr_(u32 a, u8 w, u32 v)
 
 static void dc_rec_decode_(s32 sid, u32 n64, u8 *h)
 {
-    const NatStruct *st = &nat_structs[sid];
-    const NatMember *m = &nat_members[st->first];
+    const LayoutStruct *st = &layout_structs[sid];
+    const LayoutMember *m = &layout_members[st->first];
     u32 i, k, b;
 
     for (i = 0; i < st->nmem; i++, m++) {
         u8 *d = h + m->native_off;
 
-        if (m->kind == NAT_BYTES) {
+        if (m->kind == KIND_BYTES) {
             for (b = 0; b < m->count; b++) d[b] = nt_rd8(n64 + m->n64_off + b);
             continue;
         }
         for (k = 0; k < m->count; k++) {
             u32 a = n64 + m->n64_off + k * m->es;
 
-            if (m->kind == NAT_PTR || m->kind == NAT_FN) {
-                void *p = nat_map_host(nt_rd32(a));
+            if (m->kind == KIND_PTR || m->kind == KIND_FN) {
+                void *p = n64_map_host(nt_rd32(a));
                 memcpy(d + k * sizeof p, &p, sizeof p);
             } else if (m->width == 8) {
                 u64 v = (u64)nt_rd32(a) << 32 | nt_rd32(a + 4);
@@ -62,25 +62,25 @@ static void dc_rec_decode_(s32 sid, u32 n64, u8 *h)
 
 static void dc_rec_encode_(s32 sid, u32 n64, const u8 *h, const u8 *o)
 {
-    const NatStruct *st = &nat_structs[sid];
-    const NatMember *m = &nat_members[st->first];
+    const LayoutStruct *st = &layout_structs[sid];
+    const LayoutMember *m = &layout_members[st->first];
     u32 i, k, b;
 
     for (i = 0; i < st->nmem; i++, m++) {
         const u8 *d = h + m->native_off, *od = o + m->native_off;
 
-        if (m->kind == NAT_BYTES) {
+        if (m->kind == KIND_BYTES) {
             for (b = 0; b < m->count; b++) if (d[b] != od[b]) nt_wr8(n64 + m->n64_off + b, d[b]);
             continue;
         }
         for (k = 0; k < m->count; k++) {
             u32 a = n64 + m->n64_off + k * m->es;
 
-            if (m->kind == NAT_PTR || m->kind == NAT_FN) {
+            if (m->kind == KIND_PTR || m->kind == KIND_FN) {
                 void *p, *q;
                 memcpy(&p, d + k * sizeof p, sizeof p);
                 memcpy(&q, od + k * sizeof q, sizeof q);
-                if (p != q) nt_wr32(a, nat_map_n64(p));
+                if (p != q) nt_wr32(a, n64_map(p));
             } else if (m->width == 8) {
                 if (memcmp(d + k * 8, od + k * 8, 8)) {
                     u64 v;
@@ -104,7 +104,7 @@ static void dc_arr_back_(void)
 
     for (i = 0; i < dc_narr_; i++) {
         const DcArr *r = &dc_arr_[i];
-        const NatStruct *st = &nat_structs[r->sid];
+        const LayoutStruct *st = &layout_structs[r->sid];
 
         for (e = 0; e < r->count; e++)
             dc_rec_encode_(r->sid, r->n64 + e * st->n64_size, r->host + (size_t)e * st->native_size, r->orig + (size_t)e * st->native_size);
@@ -118,20 +118,20 @@ static u32 dc_arr_hook_(const void *p)
 
     for (i = 0; i < dc_narr_; i++) {
         const DcArr *r = &dc_arr_[i];
-        const NatStruct *st = &nat_structs[r->sid];
+        const LayoutStruct *st = &layout_structs[r->sid];
         const u8 *b = (const u8 *)p;
 
         if (b >= r->host && b < r->host + (size_t)r->count * st->native_size) {
             size_t off = (size_t)(b - r->host), rem = off % st->native_size;
             u32 e = (u32)(off / st->native_size), j;
-            const NatMember *m = &nat_members[st->first];
+            const LayoutMember *m = &layout_members[st->first];
 
             for (j = 0; j < st->nmem; j++, m++) {
-                size_t hs = m->kind == NAT_BYTES ? 1 : (m->kind == NAT_PTR || m->kind == NAT_FN) ? sizeof(void *) : m->width;
-                size_t span = m->kind == NAT_BYTES ? m->count : hs * m->count;
+                size_t hs = m->kind == KIND_BYTES ? 1 : (m->kind == KIND_PTR || m->kind == KIND_FN) ? sizeof(void *) : m->width;
+                size_t span = m->kind == KIND_BYTES ? m->count : hs * m->count;
 
                 if (rem >= m->native_off && rem < m->native_off + span && (rem - m->native_off) % hs == 0)
-                    return m->n64_off + (m->kind == NAT_BYTES ? (u32)(rem - m->native_off) : (u32)((rem - m->native_off) / hs) * m->es) + r->n64 + e * st->n64_size;
+                    return m->n64_off + (m->kind == KIND_BYTES ? (u32)(rem - m->native_off) : (u32)((rem - m->native_off) / hs) * m->es) + r->n64 + e * st->n64_size;
             }
         }
     }
@@ -140,28 +140,28 @@ static u32 dc_arr_hook_(const void *p)
 
 static void dc_array_view(void **slot, s32 sid, u32 count)
 {
-    const NatStruct *st = &nat_structs[sid];
+    const LayoutStruct *st = &layout_structs[sid];
     DcArr *r;
     u32 e;
 
-    if (*slot == NULL || *slot == NAT_PTR_NONE || count == 0)
+    if (*slot == NULL || *slot == PTR_NONE || count == 0)
         return;
     if (st->heap_size != 0 || dc_narr_ == DC_ARRAYS)
         pp_fault("dc_array_view: a heap record type, or too many arrays", (u32)sid);
     r = &dc_arr_[dc_narr_++];
     r->sid = sid;
-    r->n64 = nat_map_n64(*slot);
+    r->n64 = n64_map(*slot);
     r->count = count;
     r->host = (u8 *)calloc(count, st->native_size);
     r->orig = (u8 *)calloc(count, st->native_size);
     for (e = 0; e < count; e++)
         dc_rec_decode_(sid, r->n64 + e * st->n64_size, r->host + (size_t)e * st->native_size);
     memcpy(r->orig, r->host, (size_t)count * st->native_size);
-    nat_foreign_add(r->n64, count * st->n64_size, r->host, count * st->native_size, st->n64_size, st->native_size, "map");
+    foreign_add(r->n64, count * st->n64_size, r->host, count * st->native_size, st->n64_size, st->native_size, "map");
     *slot = r->host;
     if (dc_narr_ == 1) {
         dc_post_add(dc_arr_back_);
-        nat_foreign_hook_add(dc_arr_hook_);
+        n64_foreign_hook_add(dc_arr_hook_);
     }
 }
 
@@ -170,11 +170,11 @@ static void dc_array_view(void **slot, s32 sid, u32 count)
  * Records `dc-objects: pi_requests` made already (state_native.c) stay. */
 static inline void dc_pi_requests_prepare(void)
 {
-    if (pi_requests == NULL || pi_requests == NAT_PTR_NONE || nat_obj_n64(pi_requests) != 0)
+    if (pi_requests == NULL || pi_requests == PTR_NONE || n64_obj_n64(pi_requests) != 0)
         return;
-    pi_requests = (PiRequest *)nat_obj_array_at(NAT_SID_PiRequest, nat_map_n64(pi_requests));
-    if (dcache_hint_counter != NULL && dcache_hint_counter != NAT_PTR_NONE && nat_obj_n64(dcache_hint_counter) == 0)
-        dcache_hint_counter = (PiRequest *)nat_obj_array_at(NAT_SID_PiRequest, nat_map_n64(dcache_hint_counter));
+    pi_requests = (PiRequest *)n64_obj_array_at(SID_PiRequest, n64_map(pi_requests));
+    if (dcache_hint_counter != NULL && dcache_hint_counter != PTR_NONE && n64_obj_n64(dcache_hint_counter) == 0)
+        dcache_hint_counter = (PiRequest *)n64_obj_array_at(SID_PiRequest, n64_map(dcache_hint_counter));
 }
 
 
@@ -199,17 +199,17 @@ static const u8 *dc_res_window(u32 n64)
     u32 size = 0x40000, lo = n64 & ~3u;
     u8 *buf;
     if (n64 == 0) return NULL;
-    if (nat_is_attached() && (buf = nat_residue(n64, size)) != NULL) return buf;      /* the live memory view: the residue bytes themselves, as far as a window reaches (the stores there reach the words' holders) */
+    if (n64_is_attached() && (buf = n64_residue(n64, size)) != NULL) return buf;      /* the live memory view: the residue bytes themselves, as far as a window reaches (the stores there reach the words' holders) */
     for (int i = 0; i < dc_res_nwin; i++)
         if (n64 >= dc_res_win[i].lo && n64 - dc_res_win[i].lo < dc_res_win[i].size) return dc_res_win[i].buf + (n64 - dc_res_win[i].lo);
     if ((lo & 0x1FFFFFFFu) + size > 0x800000u) size = 0x800000u - (lo & 0x1FFFFFFFu);
     buf = (u8 *)malloc(size);
     for (u32 o = 0; o < size; o += 4) {
-        u32 v = nat_peek_u32(lo + o);
+        u32 v = n64_peek_u32(lo + o);
         buf[o] = (u8)(v >> 24); buf[o + 1] = (u8)(v >> 16); buf[o + 2] = (u8)(v >> 8); buf[o + 3] = (u8)v;
     }
     if (dc_res_nwin < 32) { dc_res_win[dc_res_nwin].lo = lo; dc_res_win[dc_res_nwin].size = size; dc_res_win[dc_res_nwin].buf = buf; dc_res_nwin++; }
-    nat_foreign_hook_add(dc_res_win_n64_);
+    n64_foreign_hook_add(dc_res_win_n64_);
     return buf + (n64 - lo);
 }
 
@@ -217,9 +217,9 @@ static void dc_res_ptr_(void **slot)
 {
     void *p = *slot;
 
-    if (p == NULL || p == NAT_PTR_NONE)
+    if (p == NULL || p == PTR_NONE)
         return;
-    *slot = (void *)dc_res_window(nat_map_n64(p));
+    *slot = (void *)dc_res_window(n64_map(p));
 }
 static inline void dc_seq_resources_prepare(void)
 {

@@ -16,7 +16,7 @@ dumps both images (run.c --ram-dump-at) and prints the differing address ranges 
   tools/refactor/gram.py --sets modes,pak         only these session sets (modes, playthru, pak, features)
   -j N  sessions in parallel (default 5; each session runs its two runs one after the other)
   --selftest  identical trees pass; a copy with one behaviour byte changed is caught at the right field
-  --native-head  the G-ram adapter of the native state (game/native/native_ser.c): the HEAD runs hash the image that the native
+  --native-head  the G-ram adapter of the native state (game/native/n64_ser.c): the HEAD runs hash the image that the native
                  serializer composes from the native state (run.c --native-image) instead of the direct image, so PASS says
                  serializer path == direct path on every field; the line of each session also reports the native counters
   --scan         with --native-head: every divergence of a session in one pass, not only the first: each page of the image both lists leave
@@ -111,8 +111,8 @@ def base_tools(rev, root):
             sys.exit('gram: git show %s:tools/playable/%s: %s' % (rev, f, r.stderr.decode().strip()))
         open(dst, 'wb').write(base_runner_pak_blank(mask_base_runner(r.stdout)) if f == 'run.c' else r.stdout)
     os.chmod(os.path.join(tl, 'playable', 'run'), 0o755)
-    # run.c includes ../sbs/sbs_runner.h and the app bridge header gcb_unlock_all.h, which name headers of their own tree (native/nat_platform.h and
-    # native/nat_bridge.h exist at HEAD only): the base's copy of tools/sbs and of Rush2049-Mac/Sources/GameCoreBridge
+    # run.c includes ../sbs/sbs_runner.h and the app bridge header gcb_unlock_all.h, which name headers of their own tree (native/platform.h and
+    # native/app.h exist at HEAD only): the base's copy of tools/sbs and of Rush2049-Mac/Sources/GameCoreBridge
     export_from_rev(rev, root, 'tools/sbs')
     export_from_rev(rev, root, 'Rush2049-Mac/Sources/GameCoreBridge')
 

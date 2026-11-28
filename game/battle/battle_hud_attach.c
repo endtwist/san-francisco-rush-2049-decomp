@@ -19,7 +19,7 @@ void battle_hud_attach(s32 player)
 {
     s32 p = (s16)player;
     CarSlot *hud = &car_slot_table(p)[20];
-    CarPartSlot *slot = &NAT_AT(car_part_slots, p);
+    CarPartSlot *slot = &ARRAY_AT(car_part_slots, p);
     s32 handle;
 
     if (hud->handle >= 0)
@@ -28,8 +28,8 @@ void battle_hud_attach(s32 player)
     hud->cb = battle_player_hud_cb;
     hud->index = (s16)p;
     hud->time = timer_sec;
-    handle = scene_node_create_owned(NAT_AT(texframes, 217).res_id, 15, slot->model_nodes[0], 0x2000, p, -1, 1);
+    handle = scene_node_create_owned(ARRAY_AT(texframes, 217).res_id, 15, slot->model_nodes[0], 0x2000, p, -1, 1);
     slot->hud_node = (u32)handle;
     hud->handle = (s16)handle;
-    scene_node_pose_set(hud->handle, &NAT_AT(battle_mount[1].pos, NAT_AT(cars, p).car_type), 0);
+    scene_node_pose_set(hud->handle, &ARRAY_AT(battle_mount[1].pos, ARRAY_AT(cars, p).car_type), 0);
 }

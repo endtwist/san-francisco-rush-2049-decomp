@@ -8,7 +8,7 @@
  * ROM: 0x80094EC8 (192 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 #include "input/blit_slot.h"
 
 void blit_slot_crop_set(s32 slot, s32 arg1, s32 arg2, s32 arg3, s32 arg4);    /* input/blit_slot_crop_set.c */
@@ -17,13 +17,13 @@ void blit_slot_flip_flag_set(s32 slot, s32 flip);                             /*
 void blit_slot_callback_flag_set(s32 slot, s32 enable);                       /* input/blit_slot_callback_flag_set.c */
 
 /* Sets the model, texture (or draw function), image and the four halfwords of the draw slot of a blit, then its crop,
- * state, colour and mode, the flip flag and the callback flag (set when the name is NAT_PTR_NONE: the slot calls the blit's draw function). */
+ * state, colour and mode, the flip flag and the callback flag (set when the name is PTR_NONE: the slot calls the blit's draw function). */
 void pp_UpdateBlit(Blit *spr)
 {
     input_buffer_t *r = blit_slot_buffer((s32)spr->render_slot);   /* 0xFFFF (no slot was free): the heap bytes past the table (input/blit_slot.h) */
 
     r->model = (u16)spr->tex_index;
-    if (spr->name == NAT_PTR_NONE)
+    if (spr->name == PTR_NONE)
         r->draw = spr->draw;
     else
         r->tex = (NlTexture *)spr->info;
@@ -35,5 +35,5 @@ void pp_UpdateBlit(Blit *spr)
     blit_slot_crop_set((s32)spr->render_slot, (s32)spr->top, (s32)spr->bot, (s32)spr->left, (s32)spr->right);
     blit_slot_data_set((s32)spr->render_slot, (s32)spr->hide, (s32)spr->alpha, spr->state);
     blit_slot_flip_flag_set((s32)spr->render_slot, (s32)spr->flip);
-    blit_slot_callback_flag_set((s32)spr->render_slot, spr->name == NAT_PTR_NONE);
+    blit_slot_callback_flag_set((s32)spr->render_slot, spr->name == PTR_NONE);
 }

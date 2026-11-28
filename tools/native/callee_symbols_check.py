@@ -4,7 +4,7 @@ but the production library)
 
 Takes every callee address of tools/native/callgraph_dynamic.tsv (from-function, to-callee, calls: what the recorded sessions called), maps it to its
 C symbols with the SAME function dc.py uses (tools/native/callee_map.py: callee_symbols: the level table, the manifest, callee_interfaces.tsv, the
-`ROM: 0xADDR` headers of the tree, and the nat_ / pp_ forms), and looks the symbols up with `nm` in the production library
+`ROM: 0xADDR` headers of the tree, and the native routine / pp_ forms), and looks the symbols up with `nm` in the production library
 (make -C game/runtime lib; --lib PATH names a built one). Every callee is one of
 
   resolved    one of its symbols is defined in the library exactly once: dc.py wraps it with a trampoline and the real callee runs
@@ -28,7 +28,7 @@ import argparse, collections, json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 sys.path.insert(0, HERE)
-from callee_map import AddressIndex, callee_symbols, source_definitions, source_rank        # the mapping dc.py uses
+from callee_map import AddressIndex, callee_symbols, rom_name_of, source_definitions, source_rank        # the mapping dc.py uses
 
 TMP = os.environ.get('TMPDIR', '/tmp').rstrip('/')
 THUNK_PREFIXES = ('pp_thunk_', 'pp_info_')
@@ -84,7 +84,7 @@ def classify(idx, syms, addr, srcs=None):
     own = sorted(set(os.path.relpath(sorted(srcs[c], key=source_rank)[0], ROOT) for c in cand if srcs and c in srcs))
     if own:
         return 'source', 'not in the library; dc.py links ' + ', '.join(own)
-    bases = sorted(set(re.sub(r'^(nat_|pp_)', '', c) for c in cand))
+    bases = sorted(set(rom_name_of(c) for c in cand))
     th = [p + b for b in bases for p in THUNK_PREFIXES if p + b in syms]
     if th:
         return 'thunk-only', ', '.join(th)

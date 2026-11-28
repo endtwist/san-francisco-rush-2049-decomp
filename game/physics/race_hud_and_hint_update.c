@@ -14,8 +14,8 @@
  * ROM: 0x800F0100
  */
 #include "native/lang_table.h"
-#include "native/nat_font.h"
-#include "native/nat_lock_ids.h"
+#include "native/font.h"
+#include "native/mutex_ids.h"
 
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
 void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: viScheduleTick */
@@ -38,13 +38,13 @@ void pp_race_hud_and_hint_update(void);
 /* the width of a hint line (a string of the data segment: the bytes the hint table's pointer names) */
 static u32 width(const void *s)
 {
-    nat_font_attach();
+    font_attach();
     return (u32)pp_text_width((const u8 *)s, -1);
 }
 /* the width of the hint title (a string of the language resource: native bytes) */
 static u32 title_width(const u8 *s)
 {
-    nat_font_attach();
+    font_attach();
     return (u32)pp_text_width(s, -1);
 }
 /* the blit group of `count` descriptors from `list` */
@@ -55,7 +55,7 @@ static Blit *blit_group(const BlitDescriptor *list, s32 count)
 /* line `line` of hint `hint` (NULL past the last line) */
 static const void *hint_line(s32 hint, s32 line)
 {
-    return NAT_AT(NAT_AT(hint_texts, hint).strs, line);
+    return ARRAY_AT(ARRAY_AT(hint_texts, hint).strs, line);
 }
 
 void pp_race_hud_and_hint_update(void)
@@ -126,11 +126,11 @@ void pp_race_hud_and_hint_update(void)
         m = r * 4.0f;
         q = m / 32768.0f;
         hint_corner = pp_f2i_s32(q);
-        nat_lock_take(NAT_LOCK_FONT);
+        mutex_take(MUTEX_FONT);
         (void)pp_text_font_set(11);
-        nat_lock_give(NAT_LOCK_FONT);
+        mutex_give(MUTEX_FONT);
         hint = hint_index;
-        title = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0) * 4u + (u32)hint * 4u);
+        title = lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, 0) * 4u + (u32)hint * 4u);
         hint_width = title_width(title);
         hint_line_count = 0;
         line = hint_line(hint, 0);

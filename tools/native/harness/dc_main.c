@@ -158,11 +158,11 @@ trunc:
 }
 
 /* ---- replay state of one case (in the child) ----------------------------------------------------------------------- */
-/* Frame cells a converted function staged for a replayed call (game/native/nat_stage.h: nat_stage_hook). The words the original's callee read
+/* Frame cells a converted function staged for a replayed call (game/native/n64_stage.h: n64_stage_hook). The words the original's callee read
  * from the caller's own frame are checked only for these: a native function has no frame, so an unstaged frame word is not comparable. */
-extern void (*nat_stage_hook)(u32 n64, u32 words);
-__attribute__((weak)) void (*nat_stage_hook)(u32 n64, u32 words) = 0;
-__attribute__((weak)) int nat_harness_replay = 0;   /* game/native/nat_host.c (a tree before it: weak) */
+extern void (*n64_stage_hook)(u32 n64, u32 words);
+__attribute__((weak)) void (*n64_stage_hook)(u32 n64, u32 words) = 0;
+__attribute__((weak)) int n64_harness_replay = 0;   /* game/native/host.c (a tree before it: weak) */
 static unsigned char g_staged[PP_SCRATCH_SIZE / 4 + 1];
 static void stage_mark(u32 n64, u32 words)
 {
@@ -242,9 +242,9 @@ int dc_case_last_named_in(u32 lo, u32 words_hi, u32 values_hi, u32 stride, u32 *
     return found;
 }
 
-/* the importer's question (native_ser.c array_extent): the last record of `stride` bytes from n64 on, below hi, that the recorded call names: a word it
+/* the importer's question (n64_ser.c array_extent): the last record of `stride` bytes from n64 on, below hi, that the recorded call names: a word it
  * touched there (a node it reads by its index: snd_node_slot), or the entry or exit value of a word it touched that points to a record there (the links
- * of a pool it walks). hi ends the span before another object (native_ser.c named_span_end). */
+ * of a pool it walks). hi ends the span before another object (n64_ser.c named_span_end). */
 int dc_extent_named(u32 n64, u32 hi, u32 stride, u32 *last)
 {
     u32 plo = n64 & 0x1FFFFFFFu, phi = hi & 0x1FFFFFFFu, best = 0;
@@ -391,7 +391,7 @@ static void parse_direct(const char *s)
 static int case_calls(u32 a) { if (cur) for (u32 i = 0; i < cur->nk; i++) if (cur->kid[i].addr == a) return 1; return 0; }   /* the recorded call log of the case names the address */
 static int dc_has_stub(u32 a);
 static int is_direct(u32 a) { if (dc_has_stub(a)) return 0; for (int i = 0; i < g_ndirect; i++) if (g_direct[i] == a) return 1; return 0; }
-/* --inline-queue Q,...: queues the native code operates on through a native lock of another file (nat_locks.c): the recorded OS queue calls on them are
+/* --inline-queue Q,...: queues the native code operates on through a native lock of another file (mutexes.c): the recorded OS queue calls on them are
  * not made through a trampoline and are left out of the call comparison, as a direct callee is (dc-inline-queue in tools/native/dc_headers.tsv) */
 static u32 g_inlq[16]; static int g_ninlq;
 static void parse_inline_queue(const char *s)
@@ -469,7 +469,7 @@ static void apply_patch(const u32 *ph, const u32 *va, int n)
  * (c, j) belongs to the j-th switch point (osRecvMesg, osSendMesg, osJamMesg, osStartThread, osSetThreadPri, osStopThread, osDestroyThread, osYieldThread,
  * a busy-wait) inside direct child c. The replay applies them at the same point on both sides: with the child's recorded words when the child is
  * answered (it does not run), else when the running code passes that switch point (dc_switch_point: the harness's own OS calls and pp_spin; the native
- * kernel's through nat_switch_hook). An event the run never reaches, or reaches in another switch function, fails the case. */
+ * kernel's through switch_hook). An event the run never reaches, or reaches in another switch function, fails the case. */
 static int g_callee_depth;
 static u32 reloc_place(u32 p);          /* --relocate (reference_bugs.tsv), below parse_relocate */
 static u32 reloc_value(u32 p, u32 v);
@@ -605,8 +605,8 @@ void dc_switch_point(u32 sw)
             }
         }
         else {
-            /* a switch function the code under test also calls through a trampoline (osSendMesg of nat_snd_cmd_send, inlined into its file) reached here
-             * without one: from a helper of another file (nat_lock_give's send). A trampoline call runs at depth 1, so this one is the recorded call itself
+            /* a switch function the code under test also calls through a trampoline (osSendMesg of snd_cmd_send, inlined into its file) reached here
+             * without one: from a helper of another file (mutex_give's send). A trampoline call runs at depth 1, so this one is the recorded call itself
              * when it is the next one (after the direct callees): it is made, and the next trampoline call is checked against the call after it */
             if (!g_perturb_run && !is_direct(sw)) {
                 u32 k = next_kid;
@@ -625,9 +625,9 @@ void dc_switch_point(u32 sw)
         ev_apply(cur, e);
     }
 }
-/* the native kernel's switch points (game/native/nat_platform.c, nat_kernel_view.h NatSwitchPoint: start, stop, destroy, yield, set priority, send, jam,
+/* the native kernel's switch points (game/native/platform.c, kernel_view.h SwitchPoint: start, stop, destroy, yield, set priority, send, jam,
  * receive) and the ROM address of the OS function of each, the switch function a recorded event names */
-__attribute__((weak)) void (*nat_switch_hook)(int point);
+__attribute__((weak)) void (*switch_hook)(int point);
 static const u32 dc_switch_rom[] = { 0x80007080u, 0x8000BD90u, 0x8000FBA0u, 0x80010110u, 0x80008380u, 0x800075E0u, 0x80007440u, 0x80007270u };
 static void dc_native_switch(int point)
 {
@@ -797,14 +797,14 @@ void dc_callee_result(u64 ret)
 static int g_inl_depth;      /* > 0 while the reference of --perturb runs an inline callee: the registry calls it makes run for real */
 
 /* Callbacks: an address that a member of the state holds as a function pointer (Blit.anim_func, Sprite.draw and the like), not a call the compiled file makes by name. The original
- * called them through the registry, so the recording holds the call. The state import gives such a member a stub instead of the native function (nat_callback_override,
- * native_ser.c) when the callback is answered (dc-answer) or the recorded call log of the case names its address. A call of the stub is checked against the next recorded call like a
+ * called them through the registry, so the recording holds the call. The state import gives such a member a stub instead of the native function (n64_callback_override,
+ * n64_ser.c) when the callback is answered (dc-answer) or the recorded call log of the case names its address. A call of the stub is checked against the next recorded call like a
  * trampoline's (address and order); an answered callback gets the recorded words and result, any other runs the native function, as a trampoline runs a real callee. Called from inside
  * a real callee (depth > 0) the stub only runs the native function. Stubs pass six integer argument registers and return an integer register: the callbacks of the state take pointers
  * and integers and return int or nothing. */
 #define DC_NSTUB 128
 typedef void (*DcAnyFn)(void);
-__attribute__((weak)) void nat_callbacks_override_set(DcAnyFn (*of)(u32, DcAnyFn), u32 (*addr_of)(DcAnyFn)) { (void)of; (void)addr_of; }       /* native_ser.c's replaces it */
+__attribute__((weak)) void callbacks_override_set(DcAnyFn (*of)(u32, DcAnyFn), u32 (*addr_of)(DcAnyFn)) { (void)of; (void)addr_of; }       /* n64_ser.c's replaces it */
 static u32 g_stub_addr[DC_NSTUB]; static DcAnyFn g_stub_real[DC_NSTUB]; static int g_nstub;
 static u64 dc_stub_run(int k, u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5)
 {
@@ -882,7 +882,7 @@ static u32 dc_callback_addr_override(DcAnyFn fn)
 static void install_callback_stubs(void)
 {
     if (dc_native_identity) return;
-    nat_callbacks_override_set(dc_callback_override, dc_callback_addr_override);
+    callbacks_override_set(dc_callback_override, dc_callback_addr_override);
 }
 
 /* DC_REF_REAL_CALLEES=1 (the reference run of tools/native/targeted/seed_cases.py): every callee runs for real, from the reference ports linked into the
@@ -1131,7 +1131,7 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
             u32 p = d->in[2 * i], want = d->in[2 * i + 1];
             u32 got = peek_word(sr, ss, p);
             if (!dc_native_identity && p >= GC_RDRAM_SIZE && 0x80000000u + p < cur->entry_sp && !stage_is_marked(p)) {   /* the caller's own emulated frame (a word the native function staged is compared) */
-                /* DC_FRAME_IN=1: a frame word the native code itself wrote (it differs from the case's entry value: a slot of audio/nat_frame.h
+                /* DC_FRAME_IN=1: a frame word the native code itself wrote (it differs from the case's entry value: a slot of audio/n64_frame.h
                  * that carries an argument to a callee not converted yet), or that the original left different from its entry value, must
                  * be what the original left there; a word the native code did not change and the original did not either is skipped (the
                  * native code has no frame and the entry value is not the original's pre-call value). */
@@ -1221,21 +1221,21 @@ static int run_case(const DCase *c0)
 static int cmp_u64(const void *a, const void *b) { u64 x = *(const u64 *)a, y = *(const u64 *)b; return x < y ? -1 : x > y; }
 static int cmp_u32(const void *a, const void *b) { u32 x = *(const u32 *)a, y = *(const u32 *)b; return x < y ? -1 : x > y; }
 
-/* ---- The session words of the importer's extent authorities (native_ser.c array_extent). A record array's length comes from the count member the game
+/* ---- The session words of the importer's extent authorities (n64_ser.c array_extent). A record array's length comes from the count member the game
  * keeps and the pointer to its first record (heap_types.spec `arraycount`), or from the block header of the heap block that holds it. A recorded call
  * holds only the words the original read, and code that walks a pool by its links never reads the pool's base, count or block header. The other
  * recorded calls of the same session read them: the word's value in the epoch that holds the call (sess_value: the call order of the session's cases
  * that hold the word, logged with the epoch and its cases); a change at no known time is a gap (logged), and a word the case holds is its own. The session of a case is the directory of its file; a perturbed variant (cases/perturbed/) is its seed's, the recorded case
- * whose words it repeats (case_session). nat_ser_extent_words names the words of the rows; the next passes add the block header words (magic, next,
+ * whose words it repeats (case_session). n64_ser_extent_words names the words of the rows; the next passes add the block header words (magic, next,
  * size) in front of every pointer they hold and of the blocks the headers chain to. */
 typedef struct { u32 a, seq, in, out; } SessObs;
 typedef struct { char dir[1024]; SessObs *o; u32 n, cap; } Session;
 static Session *g_sess;
 static int g_nsess;
-/* native_ser.c's (a state module without the serializer: no rows, no log) */
-__attribute__((weak)) u32 nat_ser_extent_words(u32 *out, u32 max) { (void)out; (void)max; return 0; }
-__attribute__((weak)) void nat_ser_extent_note(const char *auth, u32 n64, u32 val, const char *detail) { (void)auth; (void)n64; (void)val; (void)detail; }
-static void dc_extent_note(const char *auth, u32 n64, u32 val, const char *detail) { nat_ser_extent_note(auth, n64, val, detail); }
+/* n64_ser.c's (a state module without the serializer: no rows, no log) */
+__attribute__((weak)) u32 n64_ser_extent_words(u32 *out, u32 max) { (void)out; (void)max; return 0; }
+__attribute__((weak)) void n64_ser_extent_note(const char *auth, u32 n64, u32 val, const char *detail) { (void)auth; (void)n64; (void)val; (void)detail; }
+static void dc_extent_note(const char *auth, u32 n64, u32 val, const char *detail) { n64_ser_extent_note(auth, n64, val, detail); }
 
 static int sess_of_dir(const char *file)
 {
@@ -1390,7 +1390,7 @@ static void sessions_prepare(void)
 {
     u32 rows[1024], nrows;
     if (getenv("DC_NO_SESSION_WORDS")) return;
-    nrows = nat_ser_extent_words(rows, 1024);
+    nrows = n64_ser_extent_words(rows, 1024);
     if (nrows == 0) return;
     for (u32 i = 0; i < nrows; i++) rows[i] &= 0x1FFFFFFCu;
     qsort(rows, nrows, 4, cmp_u32);
@@ -1433,7 +1433,7 @@ static void sessions_prepare(void)
     }
     if (getenv("DC_SESSION_SHOW")) fprintf(stderr, "session words: %u row words, %d sessions\n", nrows, g_nsess);
 }
-/* the importer's question (native_ser.c extent_bytes): the value of the word at n64 that the case does not hold, as its session holds it */
+/* the importer's question (n64_ser.c extent_bytes): the value of the word at n64 that the case does not hold, as its session holds it */
 int dc_extent_word(u32 n64, u32 *val)
 {
     u32 a = n64 & 0x1FFFFFFCu;
@@ -1521,7 +1521,7 @@ static int run_case_f(const DCase *c)
     if (!g_perturb_run && !getenv("DC_NO_CALLEE_READS")) c = case_with_callee_reads(c);
     cur = c; next_kid = 0; g_callee_depth = 0; g_real_depth = 0; g_real_top = 0; g_ref_direct_depth = 0; nwhy = 0; why[0] = 0; failed = 0;
     ev_reset(c);
-    memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
+    memset(g_staged, 0, sizeof g_staged); n64_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
     if (g_perturb_run) for (u32 i = 0; i < g_nfill; i++) poke_word(gc_rdram, pp_scratch, g_fill_a[i], g_fill_v[i]);     /* the ROM constants (--fill) */
     if (g_perturb_run) {                                    /* the constants of the overlay the case shows loaded (--fill-overlay) */
@@ -2113,7 +2113,7 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
                 int fd = open(getenv("DC_PERTURB_DEBUG") ? "/dev/stderr" : "/dev/null", 1); dup2(fd, 3);       /* DC_PERTURB_DEBUG=1: why a variant was dropped */
                 /* A variant whose reference run raises the host's Invalid Operation flag is an out-of-domain variant: the console traps there.
                  * Every thread of the game runs with the R4300 FCSR Invalid enable set (osCreateThread's 0x01000800, the game threads'
-                 * 0x01000E00: nat_platform.h), so an invalid operation (0/0, inf - inf, 0 * inf, sqrt of a negative) raises the FP exception
+                 * 0x01000E00: platform.h), so an invalid operation (0/0, inf - inf, 0 * inf, sqrt of a negative) raises the FP exception
                  * instead of producing a NaN, as does an arithmetic operand that is a NaN (the R4300 takes the Unimplemented Operation
                  * exception for a quiet NaN, always enabled, and Invalid for a signaling one), an ordered compare (c.lt, c.le, ...) with a NaN
                  * and a cvt / trunc to an integer of a NaN, an infinity or an out-of-range value (Unimplemented). The exception handler has no
@@ -2217,10 +2217,10 @@ int main(int argc, char **argv)
      * resource request): the game opens it at its first cartridge read (core/pi_map.c), the harness makes none */
     if (gc_res_open && gc_res_is_open && !gc_res_is_open() && getenv("RUSH_RESOURCES")) gc_res_open(getenv("RUSH_RESOURCES"));
     pp_spin_hook = dc_spin_hook;
-    nat_switch_hook = dc_native_switch;
+    switch_hook = dc_native_switch;
     g_prer = malloc(GC_RDRAM_SIZE); g_pres = malloc(PP_SCRATCH_SIZE);
     pp_prefer_ports = 0;          /* every call the function makes goes to dc_unported_call */
-    nat_harness_replay = 1;       /* game/native/nat_stage.h NAT_HARNESS(): the converted function replays its staged calls */
+    n64_harness_replay = 1;       /* game/native/n64_stage.h N64_HARNESS(): the converted function replays its staged calls */
     int pass = 0, fl = 0, dup = 0, ran = 0, nskip = 0;
     if (nperturb) return perturb_main(nperturb, secs, maxcases, pert_out, want);
     for (int i = 0; i < g_ncases; i++) {

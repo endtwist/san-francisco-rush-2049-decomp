@@ -19,7 +19,7 @@ CMDQ, CMDBUF, SCHED = 0x801427A8, 0x80142B70, 0x8002E8E8
 CLIENT, MSGWORD = 0x80819FF8, 0x80819FF4        # the frame of the original (0xD0 bytes below the entry sp): client record +0xC8, received message +0xC4
 # the sound command lock: a one-message queue that voice_manager_start creates with its token at boot (boot_gfx.c), free between commands. Its take
 # and give are not in the seed log: the reference runs them for real (the lock is free: the receive does not wait), the native code takes it
-# through nat_locks.c (dc-inline-queue)
+# through mutexes.c (dc-inline-queue)
 LOCKQ, LOCKBUF = 0x80142728, 0x80142768
 LOCK_CALLS = (0x80007270, 0x800075E0, 0x80007440)
 

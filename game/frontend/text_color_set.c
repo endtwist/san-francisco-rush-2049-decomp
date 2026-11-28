@@ -9,7 +9,7 @@
  */
 #include "native/types.h"
 #include "frontend/text_native.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
 void pp_frame_callback_add(FrameFn callback);   /* boot/frame_callback_add.c */
@@ -41,7 +41,7 @@ void pp_text_color_set(s32 mode)
         amount = text_pulse;
         pp_set_text_rgba(blend_byte(from, to, 0, amount), blend_byte(from, to, 1, amount), blend_byte(from, to, 2, amount), blend_byte(from, to, 3, amount));
     } else {
-        const text_colors_t *c = &NAT_AT(text_colors, mode);
+        const text_colors_t *c = &ARRAY_AT(text_colors, mode);
         pp_set_text_rgba(c->rgba[0], c->rgba[1], c->rgba[2], c->rgba[3]);
     }
 }

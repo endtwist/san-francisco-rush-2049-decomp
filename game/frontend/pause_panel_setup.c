@@ -8,10 +8,10 @@
  * ROM: 0x800B4FB0 (1472 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
-#include "native/nat_locks.h"
+#include "native/mutexes.h"
 #include "frontend/text_native.h"
 void pp_pause_panel_clear(void);
 UiBox * ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32 anim_id, s32 own);
@@ -33,7 +33,7 @@ static void panel_box(s32 x0, s32 y0, s32 x1, s32 y1, BlitFn cb)
 /* the blit of descriptor `index` of the pause panel's table */
 static Blit *sound(s32 index)
 {
-    return pp_NewMultiBlit(0, 0, &NAT_AT(pause_blits, index), 1);
+    return pp_NewMultiBlit(0, 0, &ARRAY_AT(pause_blits, index), 1);
 }
 
 static const u8 *lang_str(u32 off)
@@ -54,14 +54,14 @@ void pp_pause_panel_setup(s32 kind)
 
         if (pause_panel.blit_kind_1 == NULL) pause_panel.blit_kind_1 = sound(0);
         pause_msg_box_update();
-        nat_font_set_locked(0xD);
+        font_set_guarded(0xD);
         cx = pause_panel.anchor_x;
         h = pp_text_line_height();
         y = h * 2 + pause_panel.anchor_y;
-        nat_font_set_locked(0xA);
+        font_set_guarded(0xA);
         wmax = 0;
         for (off = 0; off != 0x20; off += 4) {
-            u32 tab = (u32)nat_be16(lang_text.header, 0x70) * 4u;
+            u32 tab = (u32)bytes_be16(lang_text.header, 0x70) * 4u;
             s32 w = str_width(lang_table_string(lang_text.strings, tab + off + 4));
 
             if (wmax < w) wmax = w;
@@ -76,7 +76,7 @@ void pp_pause_panel_setup(s32 kind)
 
         pause_menu_flip = 0;
         pause_msg_box_update();
-        nat_font_set_locked(0xA);
+        font_set_guarded(0xA);
         cx = pause_pos[1].x;
         h = pp_text_line_height();
         y = pause_pos[1].y - h / 2;
@@ -84,7 +84,7 @@ void pp_pause_panel_setup(s32 kind)
         lh = pp_text_line_height();
         half = w / 2;
         panel_box(cx - half - 8, y - 4, half + cx + 8, lh + y + 4, blit_controllers_present_update);
-        nat_font_set_locked(0xB);
+        font_set_guarded(0xB);
         wa = str_width(lang_str(0x2AC));
         wb = str_width(lang_str(0x2A8));
         if (!((u32)wb < (u32)wa)) wa = str_width(lang_str(0x2A8));
@@ -94,9 +94,9 @@ void pp_pause_panel_setup(s32 kind)
 
             half = wa / 2;
             for (i = 0; i < n; i++) {
-                s32 px = NAT_AT(pause_pos, (n - 1) * 4 + i).x;
+                s32 px = ARRAY_AT(pause_pos, (n - 1) * 4 + i).x;
                 s32 h1 = pp_text_line_height();
-                s32 py = NAT_AT(pause_pos, (num_humans - 1) * 4 + i).y - h1;
+                s32 py = ARRAY_AT(pause_pos, (num_humans - 1) * 4 + i).y - h1;
                 s32 h2 = pp_text_line_height();
 
                 panel_box(px - half - 8, py - 4, half + px + 8, h2 * 2 + py + 4, NULL);
@@ -110,11 +110,11 @@ void pp_pause_panel_setup(s32 kind)
 
         pause_menu_flip = 0;
         pause_msg_box_update();
-        nat_font_set_locked(0xD);
+        font_set_guarded(0xD);
         cx = pause_panel.anchor_x;
         h = pp_text_line_height();
         y = h * 2 + pause_panel.anchor_y;
-        nat_font_set_locked(0xA);
+        font_set_guarded(0xA);
         w = str_width(lang_str(0x360));
         lh = pp_text_line_height();
         half = w / 2;

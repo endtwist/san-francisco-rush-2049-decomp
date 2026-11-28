@@ -3,7 +3,7 @@
  *
  * Double-precision range reduction and an odd polynomial, operation order as in the ROM code; the constants are read from the RDRAM
  * mirror at the addresses the ROM's ldc1/lwc1 use, so nothing of the ROM's data is compiled in. This is the independent reference
- * that tools/native/platform_test.c holds nat_rom_sinf / nat_rom_cosf (game/native/nat_host.c) against; the game does not link it.
+ * that tools/native/platform_test.c holds lib_rom_sinf / lib_rom_cosf (game/native/host.c) against; the game does not link it.
  *
  * ROM: 0x80008730 (448 bytes)  __sinf
  * ROM: 0x800088F0 (448 bytes)  __cosf

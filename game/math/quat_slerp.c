@@ -15,10 +15,10 @@
  */
 #include <math.h>
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
-float nat_rom_sinf(float x);
-float nat_rom_cosf(float x);
+float lib_rom_sinf(float x);
+float lib_rom_cosf(float x);
 
 void pp_quat_slerp(f32 frac, const f32 *q1, const f32 *q2, f32 *qr);
 
@@ -48,12 +48,12 @@ static f32 asin_acos(f32 x, s32 flag)
     }
     if (flag != 0) {
         if (x < 0.0f) {
-            r = (NAT_AT(asin_acos_coef, i + 2).coef + r) + NAT_AT(asin_acos_coef, i + 2).coef;
+            r = (ARRAY_AT(asin_acos_coef, i + 2).coef + r) + ARRAY_AT(asin_acos_coef, i + 2).coef;
         } else {
-            r = (NAT_AT(asin_acos_coef, i).coef - r) + NAT_AT(asin_acos_coef, i).coef;
+            r = (ARRAY_AT(asin_acos_coef, i).coef - r) + ARRAY_AT(asin_acos_coef, i).coef;
         }
     } else {
-        r = (NAT_AT(asin_acos_coef, i).coef + r) + NAT_AT(asin_acos_coef, i).coef;
+        r = (ARRAY_AT(asin_acos_coef, i).coef + r) + ARRAY_AT(asin_acos_coef, i).coef;
         if (x < 0.0f)
             r = -r;
     }
@@ -89,10 +89,10 @@ void pp_quat_slerp(f32 frac, const f32 *q1, const f32 *q2, f32 *qr)
     }
     if (dp < 0.98f) {
         theta = asin_acos(dp, 1);
-        sint = nat_rom_sinf(theta);
+        sint = lib_rom_sinf(theta);
         isint = 1.0f / sint;
-        X1 = nat_rom_sinf(((f32)1 - frac) * theta) * isint;
-        X2 = nat_rom_sinf(frac * theta) * isint;
+        X1 = lib_rom_sinf(((f32)1 - frac) * theta) * isint;
+        X2 = lib_rom_sinf(frac * theta) * isint;
         for (i = 0; i < 4; i++)
             qr[i] = q1[i] * X1 + qr[i] * X2;
     } else {

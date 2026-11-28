@@ -3,17 +3,17 @@
  * (heap_types.spec: 5800 bytes, dyn_ltree / dyn_dtree / bl_tree are arrays of ct_data_s, l_desc / d_desc / bl_desc are tree_desc_s).
  * No game, no recordings:
  *
- *   cc ... game/native/native_layout.c game/native/native_ser.c tools/native/nested_test.c
+ *   cc ... game/native/native_layout.c game/native/n64_ser.c tools/native/nested_test.c
  *
- *  1. an object made by nat_obj_at from a random image has, in every element of every tree, the big-endian halfwords of the image
+ *  1. an object made by n64_obj_at from a random image has, in every element of every tree, the big-endian halfwords of the image
  *     (freq / code at +0, dad / len at +2 of the 4-byte node), the heap words, the depth bytes and bl_count;
- *  2. every leaf written natively comes back at its N64 offset after nat_export (and no other byte of the block changes);
+ *  2. every leaf written natively comes back at its N64 offset after n64_export (and no other byte of the block changes);
  *  3. a pointer to an element (tree_desc_s.dyn_tree = &s->dyn_dtree[7]) exports as the N64 address of the element, and an address of an
  *     element read from the image imports as the pointer to it.
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -38,8 +38,8 @@ int main(void)
         for (u32 j = 0; j < GC_RDRAM_SIZE; j++) img[j] = (u8)rand();
         /* the pointer words of the state: zero (null) so the import has nothing else to resolve */
         for (u32 o = 0; o < 5800; o += 4) if (o == 0 || o == 4 || o == 8 || o == 32 || o == 40 || o == 44 || o == 5756 || o == 5768 || o == 2812 || o == 2824 || o == 2836 || o == 2820 || o == 2832 || o == 2844) w32(img, S + o, 0);
-        nat_import(img);
-        internal_state *s = nat_obj_at(NAT_SID_internal_state, S);
+        n64_import(img);
+        internal_state *s = n64_obj_at(SID_internal_state, S);
         CHECK(s != NULL, "no object");
         if (!s) return 1;
         /* 1 */
@@ -64,7 +64,7 @@ int main(void)
         s->l_desc.dyn_tree = &s->dyn_ltree[0];
         s->d_desc.dyn_tree = &s->dyn_dtree[7];
         s->bl_desc.dyn_tree = &s->bl_tree[38];
-        nat_export(out);
+        n64_export(out);
         for (int k = 0; k < 573; k++) {
             CHECK(r16(out, S + 120 + 4 * k) == 0x1000 + k && r16(out, S + 120 + 4 * k + 2) == 0x2000 + k, "export dyn_ltree[%d]", k);
             CHECK(r32(out, S + 2880 + 4 * k) == 0x30000u + (u32)k, "export heap[%d]", k);
@@ -80,13 +80,13 @@ int main(void)
         for (u32 o = 16; o < 20; o++) CHECK(out[(S & 0x1FFFFFFFu) + o] == img[(S & 0x1FFFFFFFu) + o], "byte +%u changed", o);
         for (u32 o = 5753; o < 5756; o++) CHECK(out[(S & 0x1FFFFFFFu) + o] == img[(S & 0x1FFFFFFFu) + o], "byte +%u changed", o);
         /* import the exported image: the pointer words come back as pointers to the elements */
-        nat_import(out);
-        internal_state *t = nat_obj_at(NAT_SID_internal_state, S);
+        n64_import(out);
+        internal_state *t = n64_obj_at(SID_internal_state, S);
         CHECK(t->l_desc.dyn_tree == &t->dyn_ltree[0], "l_desc.dyn_tree imports as %p, want %p", (void *)t->l_desc.dyn_tree, (void *)&t->dyn_ltree[0]);
         CHECK(t->d_desc.dyn_tree == &t->dyn_dtree[7], "d_desc.dyn_tree imports as %p, want %p", (void *)t->d_desc.dyn_tree, (void *)&t->dyn_dtree[7]);
         CHECK(t->bl_desc.dyn_tree == &t->bl_tree[38], "bl_desc.dyn_tree imports as %p, want %p", (void *)t->bl_desc.dyn_tree, (void *)&t->bl_tree[38]);
         /* one more full round trip of the object: compose over a poisoned copy gives the image */
-        nat_compose(out, img);
+        n64_compose(out, img);
         CHECK(!memcmp(img + (S & 0x1FFFFFFFu), out + (S & 0x1FFFFFFFu), 5800), "compose of the block differs");
     }
     printf("%s (%d failures)\n", bad ? "FAIL" : "ok", bad);

@@ -7,7 +7,7 @@
  * ROM: 0x800BF148 (128 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 
 SndNode *snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
 s32 voice_playing_check(s32 h);      /* audio/voice_playing_check.c */
@@ -16,9 +16,9 @@ s32 voice_is_playing(s32 h)
 {
     SndNode *node;
 
-    nat_snd_lock_take();
+    snd_mutex_take();
     node = snd_handle_lookup(h);
-    nat_snd_lock_give();
+    snd_mutex_give();
     if (node == NULL)
         return 0;
     return voice_playing_check(h);

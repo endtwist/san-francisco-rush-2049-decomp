@@ -17,7 +17,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 /* the cheat bytes that the model names by their address */
 #define CHEAT_INVISIBLE_CAR cheat_invisible_car     /* menu item 7 */
@@ -51,7 +51,7 @@ s32 unl_cheat_code_step(void);
 /* the menu value of item k (items 14 to 16 are the cheat_all* words, the rest members of cheats) */
 static s16 *cheat_value(s32 k)
 {
-    switch (nat_index(k, CHEAT_COUNT, __LINE__)) {
+    switch (array_index(k, CHEAT_COUNT, __LINE__)) {
     case 0: return &cheats.tail_lock_value;
     case 1: return &cheats.cone_mines_value;
     case 2: return &cheats.car_mines_value;
@@ -203,14 +203,14 @@ void fe_cheats_screen(void)
                     cur = 0;
                 }
             }
-            cheat_seq = &NAT_AT(cheat_codes, cur);
+            cheat_seq = &ARRAY_AT(cheat_codes, cur);
             code_deadline = 0.0f;
             pad = any_edge;
             cheat_step = 0;
         }
     }
     cur = cs_sel;
-    if ((pad & (PAD_LEFT | PAD_RIGHT)) && NAT_AT(cheat_revealed, cur) != 0) {
+    if ((pad & (PAD_LEFT | PAD_RIGHT)) && ARRAY_AT(cheat_revealed, cur) != 0) {
         s32 d = (pad & PAD_LEFT) ? -1 : 1;
 
         menu_input_sound_leftright((s32)pad);
@@ -244,10 +244,10 @@ void fe_cheats_screen(void)
             }
         }
     }
-    if (NAT_AT(cheat_revealed, cur) == 0) {
+    if (ARRAY_AT(cheat_revealed, cur) == 0) {
         s32 matched = unl_cheat_code_step();
 
-        NAT_AT(cheat_revealed, cs_sel) = (s8)matched;
+        ARRAY_AT(cheat_revealed, cs_sel) = (s8)matched;
     }
     if (abort_flag != 0)
         cheats_leave(NEXT_STATE_FRONT_END);

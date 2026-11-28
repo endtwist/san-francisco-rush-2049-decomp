@@ -6,15 +6,15 @@
  * snd_free for kind 2 cars, and reset by snd_layer_reset. For kind 2 cars it also frees the three impact layers and the impact, horn and bog handles
  * (each set to -1), and clears the scrape state and scrape time of that slot.
  *
- * A slot outside a table is a fault (NAT_AT); the kind 2 tables hold the four local players. A layer state is handed over as the references
+ * A slot outside a table is a fault (ARRAY_AT); the kind 2 tables hold the four local players. A layer state is handed over as the references
  * to its members (audio/snd_layer.h).
  *
  * ROM: 0x800D5524 (628 bytes)  car_sounds_stop
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "audio/snd_layer.h"
 void snd_free(s32 h);
 void voice_release(s32 h);
@@ -37,11 +37,11 @@ void car_sounds_stop(Car *car)
     layers_t *impact;
     s32 i;
 
-    if (!NAT_AT(sfx_ready, slot))
+    if (!ARRAY_AT(sfx_ready, slot))
         return;
-    NAT_AT(sfx_ready, slot) = 0;
-    NAT_AT(car_sound_skip_next, slot) = (s8)((slot & 1) == 0);
-    set = &NAT_AT(car_sound_sets, slot);
+    ARRAY_AT(sfx_ready, slot) = 0;
+    ARRAY_AT(car_sound_skip_next, slot) = (s8)((slot & 1) == 0);
+    set = &ARRAY_AT(car_sound_sets, slot);
     positioned = car->kind != 2;
     for (i = 0; i < 2; i++) {
         if (set->handle[i] != -1)
@@ -49,18 +49,18 @@ void car_sounds_stop(Car *car)
     }
     if (set->extra_handle != -1)
         layer_stop(set->extra_handle, snd_layer_extra(set), positioned);
-    layer_stop(NAT_AT(car_wheel_layers, slot).handle, snd_layer_wheel(&NAT_AT(car_wheel_layers, slot)), positioned);
+    layer_stop(ARRAY_AT(car_wheel_layers, slot).handle, snd_layer_wheel(&ARRAY_AT(car_wheel_layers, slot)), positioned);
     if (car->kind == 2) {
-        impact = &NAT_AT(layers, slot);
+        impact = &ARRAY_AT(layers, slot);
         for (i = 0; i < 3; i++)
             layer_stop(impact->handle[i], snd_layer_impact(impact, i), 0);
-        snd_free(NAT_AT(impact_snd_handle, slot));
-        NAT_AT(impact_snd_handle, slot) = -1;
-        NAT_AT(impact_scrape_state, slot) = 0;
-        NAT_AT(impact_scrape_timers, slot).scrape_time = 0.0f;
-        snd_free(NAT_AT(horn_handle, slot));
-        NAT_AT(horn_handle, slot) = -1;
-        snd_free(NAT_AT(bog_sound_handle, slot));
-        NAT_AT(bog_sound_handle, slot) = -1;
+        snd_free(ARRAY_AT(impact_snd_handle, slot));
+        ARRAY_AT(impact_snd_handle, slot) = -1;
+        ARRAY_AT(impact_scrape_state, slot) = 0;
+        ARRAY_AT(impact_scrape_timers, slot).scrape_time = 0.0f;
+        snd_free(ARRAY_AT(horn_handle, slot));
+        ARRAY_AT(horn_handle, slot) = -1;
+        snd_free(ARRAY_AT(bog_sound_handle, slot));
+        ARRAY_AT(bog_sound_handle, slot) = -1;
     }
 }

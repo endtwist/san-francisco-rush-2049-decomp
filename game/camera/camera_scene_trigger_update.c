@@ -7,15 +7,15 @@
  *
  * ROM: 0x8010C2E4 (356 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat_level_obj.h"
+#include "native/level_obj.h"
 #include "camera_native.h"
 
 s32 camera_scene_trigger_update(AnimObj *cam, s16 player, s32 arg2, s32 arg3)
 {
     s32 idx = player;
-    const Car *car = &cars[nat_idx(idx, 6)];
+    const Car *car = &cars[array_idx(idx, 6)];
     AnimScene *sc;
     s32 id;
     u16 f0, f1, f2, f3;

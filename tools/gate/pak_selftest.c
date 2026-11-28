@@ -11,7 +11,7 @@
  * the images are checked independently afterwards by tools/gate/mpk_check.py. */
 #include "boot.h"
 #include "boot_pfs.h"
-#include "native/nat_platform.h"
+#include "native/platform.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

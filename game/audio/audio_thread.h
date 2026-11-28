@@ -5,20 +5,20 @@
  * The N64 runs the audio path on several threads; the game code is unchanged
  * and the host only delivers the messages a thread would block for (one
  * message per call, single-threaded). Queues are the platform queues of
- * native/nat_queues.h, messages are pointers:
+ * native/service_queues.h, messages are pointers:
  *
- *   audio thread  audio_thread_main (queue NAT_Q_AUDIO_CLIENT, scheduler
+ *   audio thread  audio_thread_main (queue SERVICE_QUEUE_AUDIO_CLIENT, scheduler
  *                 client): on the scheduler's retrace message it calls the
  *                 MusyX frame callback (snd_audio_frame:
  *                 sequencer, voices, SFD build, task hand-off) and advances
  *                 the clock f32 by the tick length; on the pre-NMI
  *                 message (type 4) it runs the pre-NMI wrapper.
  *                                           -> gc_audio_thread_step()
- *   AI thread     hw_ai_thread (queue NAT_Q_AI_EVENT, OS_EVENT_AI): on every AI
+ *   AI thread     hw_ai_thread (queue SERVICE_QUEUE_AI_EVENT, OS_EVENT_AI): on every AI
  *                 "buffer done" it advances the playing buffer index
  *                 and queues the next one with osAiSetNextBuffer.
  *                                           -> gc_audio_ai_step()
- *   DMA list      dma_thread_main (queue NAT_Q_DMA): on each
+ *   DMA list      dma_thread_main (queue SERVICE_QUEUE_DMA): on each
  *                 PI completion it starts the next request of the list the
  *                 engine queued with dma_list_start (sample-cache lines,
  *                 codebooks).               -> gc_dma_thread_step()
@@ -61,7 +61,7 @@ s32 gc_audio_ai_step(void);
  * one call. Returns the messages handled. */
 s32 gc_dma_thread_step(void);
 
-/* Sound-command thread sound_cmd_thread (priority 10; queue NAT_Q_SND_CMD, the sound command lock,
+/* Sound-command thread sound_cmd_thread (priority 10; queue SERVICE_QUEUE_SND_CMD, the sound command lock,
  * block pool snd_cmd_pool x 128). It is a scheduler client too: a retrace message runs
  * the per-frame sound update sound_frame_update; a command block runs under the lock and is freed.
  * gc_sound_cmd_post_retrace  post the scheduler's retrace message to the queue.
@@ -71,7 +71,7 @@ s32 gc_dma_thread_step(void);
  *                            command and the lock is taken
  *                            (it keeps the message, as the ROM thread blocked on the lock does).
  * gc_sound_cmd_drain         steps until it would block; returns the messages handled.
- * gc_sound_cmd_attach        snapshot path only (no threads): sets the hooks of nat_snd_cmd_send and
+ * gc_sound_cmd_attach        snapshot path only (no threads): sets the hooks of snd_cmd_send and
  *                            of the sound lock so that a post to the queue or a give of the lock runs the
  *                            thread right after it, as its priority (10, above every sender)
  *                            makes the N64 do. Not for boot_run (real threads). */

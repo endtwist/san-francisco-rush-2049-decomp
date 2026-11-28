@@ -99,7 +99,7 @@ race_over_t.unk_0_0	flag	field	set to 1 by the race-over handler (race_state.c:2
 Car.laps_7E8	laps	field	MODELDAT.laps: real laps before link stuff (modeldat.h); compared with total_laps by the HUD, the finish checks and the elimination logic	rushtherock
 CarData.place_EE	place	field	CAR_DATA.place: place/position in race (modeldat.h); results flow and the HUD place counter read it	rushtherock
 Car.in_game_7C8	in_game	field	MODELDAT.in_game: drone/player is in the current game (modeldat.h); set_catchup, car_models_quads_create and munge_gLink_data test and clear it	rushtherock
-CarData.distance_100	distance	field	CAR_DATA.distance: distance from start of race (modeldat.h); set_catchup ranks cars by it, nat_bridge exports it as race_dist	rushtherock
+CarData.distance_100	distance	field	CAR_DATA.distance: distance from start of race (modeldat.h); set_catchup ranks cars by it, app exports it as race_dist	rushtherock
 Car.unk_664	placement_pos_y	field	y of the 3-float placement position at +0x660 (siblings raw_660 = x, raw_668 = z): respawn place_at writes (x, y + 3, z), check_if_finished_resurrecting copies it to init_pos, update_resurrecting_car interpolates towards it	code
 Car.drone_scale_7EC	drone_scale	field	MODELDAT.drone_scale: scale drone velocity by this factor (modeldat.h); ai_drive multiplies the target speed by it, drone_catchup approaches the catch-up scale	rushtherock
 Car.state_6CC	reset_requested	field	set to 1 when the car falls below y = -190 or is forced to reset (race_car_reset_check, sim_step); respawn in elimination mode runs only when it is set and clears it; the base name state would clash with Car.state_3F8	code
@@ -153,5 +153,5 @@ unk_80124374	layer1_start_threshold	root	rf_car_surface_layers: the start sound 
 unk_801247F8	countdown_ceil_bias	root	race_countdown: seconds = (s16)(time to deadline + it); the race starts when that is 0; the bias rounds the displayed second up	code
 unk_80149790	object_tree_chunk_word	root	lookup_with_output output of the GDAT chunk lookup in race_load_venue (level.object_tree); the word is never read	neutral
 unk_801613B0	first_missing_pad	root	controller_missing_ticker: index of the first pad without a controller among the first n pads (n when none); written, never read	code
-NAT_SID_heap_80097798_16416	NAT_SID_TexEntry	sid	the type is the TXHD texture directory record: width +0x10, height +0x12, siz/fmt/palette, image +0x18, equal to NlTexture (nl_objs.h); InitBlit, RenameBlit and stat_race_update store it in Blit.info; the sid follows the type name TexEntry	code
+SID_heap_80097798_16416	SID_TexEntry	sid	the type is the TXHD texture directory record: width +0x10, height +0x12, siz/fmt/palette, image +0x18, equal to NlTexture (nl_objs.h); InitBlit, RenameBlit and stat_race_update store it in Blit.info; the sid follows the type name TexEntry	code
 heap_80097798_17056	PlacementKeyBlock	type	the only code use is the type of level.placement_keys (GTLD chunk), whose pointee venue_placements_spawn reads as 32-bit key words; the bbox / child members come from the heap trace and no code reads them, so the name only states the proven role	neutral

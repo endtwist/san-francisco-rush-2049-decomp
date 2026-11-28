@@ -14,7 +14,7 @@
  * ROM: 0x800A11E4 (96 bytes)  game_load_overlay
  */
 #include "native/types.h"
-#include "native/nat_heap.h"
+#include "native/heap.h"
 void heap_block_use_count_adjust(void *payload, s32 decrement);
 void *heap_alloc_at(void *at, u32 size);
 s32 bsp_inflate(u32 rom, void *dst, u32 alloc);   /* boot/boot_spine.c: inflate_decompress under the lock */

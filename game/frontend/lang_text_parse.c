@@ -11,7 +11,7 @@
  * ROM: 0x800A4E58 (444 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 
 void *res_slot_data(s32 index);                /* memory/res_slot_data_get.c */
 u32 pp_res_slot_data_get(s32 index);           /* memory/res_slot_data_get.c: the slot's data word, the block's origin */

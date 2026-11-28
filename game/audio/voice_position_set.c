@@ -7,14 +7,14 @@
  * ROM: 0x800BF2B8 (220 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 
 SndNode *snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
 
 void voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b)
 {
     SndNode *node;
-    nat_snd_lock_take();
+    snd_mutex_take();
     node = snd_handle_lookup(h);
     if (node != NULL) {
         VoiceEntity *c = node->camera;
@@ -27,5 +27,5 @@ void voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b)
             c->gain_near = a > 1.0f ? 1.0f : a;
         c->f36 = b;
     }
-    nat_snd_lock_give();
+    snd_mutex_give();
 }

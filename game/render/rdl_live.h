@@ -47,7 +47,7 @@ typedef struct {
 } RdlLiveFrame;
 
 /* Run the selected steps (RDL_LIVE_*) on the native state. The scene step brackets
- * render_view (ui_frame_draw records the span, nat_scene_emit.h) so emit_a/emit_b give
+ * render_view (ui_frame_draw records the span, scene_emit.h) so emit_a/emit_b give
  * the emission-identity range (rdl_emit_objmap). Returns 0 on success, -1 on fault. */
 int rdl_live_build(unsigned steps, RdlLiveFrame *out);
 

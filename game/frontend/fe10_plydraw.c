@@ -13,7 +13,7 @@
  * callees take typed pointers (the row's matrix, a local colour word), the constants of the original's data words are literals.
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -106,7 +106,7 @@ void fe_players_draw(s32 player)
     static const u8 shown_none[PANEL_ROWS] = { 0 };
     static const u8 shown_all[PANEL_ROWS] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
     s32 p = (s8)(u8)player;
-    PlayersPanel *panel = &NAT_AT(players_panels, p);
+    PlayersPanel *panel = &ARRAY_AT(players_panels, p);
     ResultsRow *rows = panel->rows;
     u32 views = 1u << p;
     u32 tint = TINT_WHITE;
@@ -119,14 +119,14 @@ void fe_players_draw(s32 player)
     f32 step;
     s32 k;
 
-    if (NAT_AT(panel_built, p) == 0)
+    if (ARRAY_AT(panel_built, p) == 0)
         return;
-    substate = NAT_AT(player_substate, p);
+    substate = ARRAY_AT(player_substate, p);
     if (substate == 1) {
         rows_show_hide(rows, views, shown_sub1);
         return;
     }
-    if (substate == 3 || (substate == 4 && (NAT_AT(dialog_open, p) == 1 || NAT_AT(name_pending, p) == 1))) {
+    if (substate == 3 || (substate == 4 && (ARRAY_AT(dialog_open, p) == 1 || ARRAY_AT(name_pending, p) == 1))) {
         rows_show_hide(rows, views, shown_sub3);
         return;
     }
@@ -137,24 +137,24 @@ void fe_players_draw(s32 player)
 
     /* the list */
     rows_show_hide(rows, views, shown_all);
-    substate = NAT_AT(player_substate, p);
+    substate = ARRAY_AT(player_substate, p);
     cnt = 0;
     if (substate == 0) {
-        s32 n = NAT_AT(cursor_row, p);
+        s32 n = ARRAY_AT(cursor_row, p);
 
         for (k = 0; k < n; k++)
-            if (NAT_AT(rows_enabled, p * LIST_ROWS + k) != 0)
+            if (ARRAY_AT(rows_enabled, p * LIST_ROWS + k) != 0)
                 cnt++;
     } else if (substate == 4) {
-        s32 n = NAT_AT(car_row, p);
+        s32 n = ARRAY_AT(car_row, p);
 
         for (k = 0; k < n; k++)
-            if (NAT_AT(rows_enabled, p * LIST_ROWS + k) != 0)
+            if (ARRAY_AT(rows_enabled, p * LIST_ROWS + k) != 0)
                 cnt++;
     }
     scale = players_layout.scale;
     pitch = players_layout.pitch;
-    span = (f32)(NAT_AT(rows_visible, p) - 1);
+    span = (f32)(ARRAY_AT(rows_visible, p) - 1);
     height = players_layout.top - players_layout.bottom;
     count_f = (f32)cnt;
     if (height < (span * pitch) * scale)
@@ -180,21 +180,21 @@ void fe_players_draw(s32 player)
             body->pos[2] = dist;
             body->pos[0] = x;
             body->pos[1] = (list_top * dist) / depth;
-            if (NAT_AT(panel_snap, p) == 0) {
+            if (ARRAY_AT(panel_snap, p) == 0) {
                 f32 target = body->pos[1];
                 f32 d = fabsf(target - panel_y_prev);
-                f32 s = NAT_AT(panel_slide_speed, p);
+                f32 s = ARRAY_AT(panel_slide_speed, p);
 
                 if (s < ((d * 60.0f) * scale) / 10.0f) {
                     s = slide_speed(s, ((d * 60.0f) * scale) / 10.0f, scale);
-                    NAT_AT(panel_slide_speed, p) = s;
+                    ARRAY_AT(panel_slide_speed, p) = s;
                 }
                 if (s * tick_dt + panel_y_prev < target)
                     body->pos[1] = s * tick_dt + panel_y_prev;
                 else if (target < panel_y_prev - s * tick_dt)
                     body->pos[1] = panel_y_prev - s * tick_dt;
                 else
-                    NAT_AT(panel_slide_speed, p) = 180.0f * scale;
+                    ARRAY_AT(panel_slide_speed, p) = 180.0f * scale;
             }
         }
         mat3_turn_z(body->ang, mat(body));
@@ -211,23 +211,23 @@ void fe_players_draw(s32 player)
 
         for (k = 0; k != LIST_ROWS; k++) {
             ResultsRow *e = &rows[k];
-            s8 enabled = NAT_AT(rows_enabled, p * LIST_ROWS + k);
+            s8 enabled = ARRAY_AT(rows_enabled, p * LIST_ROWS + k);
             int selected = 0;
             s32 ty;
             f32 h;
 
-            substate = NAT_AT(player_substate, p);
+            substate = ARRAY_AT(player_substate, p);
             if (substate == 0)
-                selected = k == NAT_AT(cursor_row, p);
+                selected = k == ARRAY_AT(cursor_row, p);
             else if (substate == 4)
-                selected = k == NAT_AT(car_row, p);
-            if (selected && NAT_AT(confirmed, p) == 0) {
+                selected = k == ARRAY_AT(car_row, p);
+            if (selected && ARRAY_AT(confirmed, p) == 0) {
                 h = e->ang;
                 if (h < max_highlight)
                     h = h + rate * tick_dt;
                 if (max_highlight < h)
                     h = max_highlight;
-                if (NAT_AT(panel_snap, p) != 0)
+                if (ARRAY_AT(panel_snap, p) != 0)
                     h = max_highlight;
                 e->ang = h;
             } else {
@@ -236,7 +236,7 @@ void fe_players_draw(s32 player)
                     h = h - rate * tick_dt;
                 if (h < zero)
                     h = zero;
-                if (NAT_AT(panel_snap, p) != 0)
+                if (ARRAY_AT(panel_snap, p) != 0)
                     h = zero;
                 e->ang = h;
             }
@@ -250,14 +250,14 @@ void fe_players_draw(s32 player)
                 e->pos[0] = -120.0f * scale + players_layout.x0;
             e->pos[1] = row_y;
             e->pos[2] = players_layout.depth;
-            if (NAT_AT(panel_snap, p) == 0) {
+            if (ARRAY_AT(panel_snap, p) == 0) {
                 f32 from = prev_pos[1], y = e->pos[1];
                 f32 d = fabsf(y - from);
-                f32 s = NAT_AT(row_slide_speed, p);
+                f32 s = ARRAY_AT(row_slide_speed, p);
 
                 if (s < (d * 60.0f) / 10.0f) {
                     s = slide_speed(s, (d * 60.0f) / 10.0f, scale);
-                    NAT_AT(row_slide_speed, p) = s;
+                    ARRAY_AT(row_slide_speed, p) = s;
                 }
                 if (s * tick_dt + from < y) {
                     settled = 0;
@@ -299,10 +299,10 @@ void fe_players_draw(s32 player)
             } else {
                 ResultsRow *marker = &rows[ROW_CURSOR_A];
                 s32 cur = 0;
-                int hidden = NAT_AT(player_substate, p) != 0;
+                int hidden = ARRAY_AT(player_substate, p) != 0;
 
                 if (!hidden) {
-                    cur = NAT_AT(cursor_row, p);
+                    cur = ARRAY_AT(cursor_row, p);
                     if (cur != 0 && (cur < 3 || !(cur < 11)))
                         hidden = 1;
                 }
@@ -314,19 +314,19 @@ void fe_players_draw(s32 player)
                     marker->pos[1] = e->pos[1];
                     marker->pos[2] = e->pos[2];
                     h = marker->ang;
-                    if (NAT_AT(confirmed, p) != 0) {
+                    if (ARRAY_AT(confirmed, p) != 0) {
                         if (h < max_highlight)
                             h = h + rate * tick_dt;
                         if (max_highlight < h)
                             h = max_highlight;
-                        if (NAT_AT(panel_snap, p) != 0)
+                        if (ARRAY_AT(panel_snap, p) != 0)
                             h = max_highlight;
                     } else {
                         if (zero < h)
                             h = h - rate * tick_dt;
                         if (h < zero)
                             h = zero;
-                        if (NAT_AT(panel_snap, p) != 0)
+                        if (ARRAY_AT(panel_snap, p) != 0)
                             h = zero;
                     }
                     marker->ang = h;
@@ -349,6 +349,6 @@ void fe_players_draw(s32 player)
         }
     }
     if (settled == 1)
-        NAT_AT(row_slide_speed, p) = 0.0f;
-    NAT_AT(panel_snap, p) = 0;
+        ARRAY_AT(row_slide_speed, p) = 0.0f;
+    ARRAY_AT(panel_snap, p) = 0;
 }

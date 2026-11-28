@@ -13,11 +13,11 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
-#include "native/nat_bounds.h"
-#include "native/nat_heap.h"
-#include "native/nat_heap_alloc.h"
-#include "native/nat_table.h"
+#include "native/array_idx.h"
+#include "native/array_bounds.h"
+#include "native/heap.h"
+#include "native/heap_alloc.h"
+#include "native/table.h"
 
 void camera_list_clear(void);
 
@@ -39,7 +39,7 @@ static void level_pool_init(LevelObjPool *p, LevelObject *mem, s32 count, s32 si
     p->active = NULL;
     p->free = mem;
     for (i = 0; i < count - 1; i++)
-        mem[NAT_IDX(i, LEVEL_OBJECTS)].next = &mem[NAT_IDX(i + 1, LEVEL_OBJECTS)];
+        mem[ARRAY_IDX(i, LEVEL_OBJECTS)].next = &mem[ARRAY_IDX(i + 1, LEVEL_OBJECTS)];
     mem[count - 1].next = NULL;
 }
 
@@ -60,9 +60,9 @@ static void node_pool_init(ObjPool *p, ObjNode *mem, s32 count, s32 size)
         return;
     node[0] = mem;
     for (i = 1; i < count; i++)
-        node[NAT_IDX(i, SMALL_POOL_NODES)] = NAT_TABLE_RECORD(ObjNode, mem, i, 8u);   /* the records of the block (the original writes only the link word) */
+        node[ARRAY_IDX(i, SMALL_POOL_NODES)] = TABLE_RECORD(ObjNode, mem, i, 8u);   /* the records of the block (the original writes only the link word) */
     for (i = 0; i < count - 1; i++)
-        node[NAT_IDX(i, SMALL_POOL_NODES)]->link = node[NAT_IDX(i + 1, SMALL_POOL_NODES)];
+        node[ARRAY_IDX(i, SMALL_POOL_NODES)]->link = node[ARRAY_IDX(i + 1, SMALL_POOL_NODES)];
     node[count - 1]->link = NULL;
 }
 
@@ -76,18 +76,18 @@ void pp_level_object_pools_init(s32 arg0)
     camera_list_clear();
     level_state_word_a = 0;
     for (i = 0; i < 8; i++)
-        NAT_AT(venue_pool_count, i) = 0;
+        ARRAY_AT(venue_pool_count, i) = 0;
     level_state_word_b = 0;
     for (i = 0; i < 4; i++) {
-        NAT_AT(bomb_slots, i).bomb[0] = NULL;
-        NAT_AT(bomb_slots, i).bomb[1] = NULL;
-        NAT_AT(bomb_slots, i).bomb[2] = NULL;
-        NAT_AT(bomb_slots, i).bomb[3] = NULL;
-        NAT_AT(bomb_slots, i).count = 0;
+        ARRAY_AT(bomb_slots, i).bomb[0] = NULL;
+        ARRAY_AT(bomb_slots, i).bomb[1] = NULL;
+        ARRAY_AT(bomb_slots, i).bomb[2] = NULL;
+        ARRAY_AT(bomb_slots, i).bomb[3] = NULL;
+        ARRAY_AT(bomb_slots, i).count = 0;
     }
     if (game_mode == 6) {
         if (level_objects_no_hud == 0) {
-            obj_pool_nodes = (ObjNode *)nat_heap_records_reuse(heap_alloc_payload(NULL, 120), NAT_SID_ObjNode, 15, 8);   /* heap_alloc(120): the node records that fill
+            obj_pool_nodes = (ObjNode *)heap_records_reuse(heap_alloc_payload(NULL, 120), SID_ObjNode, 15, 8);   /* heap_alloc(120): the node records that fill
                                                                                                                     * it, holding what the block holds (no clear) */
         }
         venue_pool_count[5] = 16;

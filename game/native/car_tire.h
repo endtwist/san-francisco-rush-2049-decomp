@@ -6,7 +6,7 @@
  */
 #ifndef NATIVE_CAR_TIRE_H
 #define NATIVE_CAR_TIRE_H
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 typedef struct CarTireRef {
@@ -25,7 +25,7 @@ static inline CarTireRef car_tire_ref(Car *m, s32 t)
 {
     const CarTireRef all[4] = { CAR_TIRE_REF(m, 0), CAR_TIRE_REF(m, 1), CAR_TIRE_REF(m, 2), CAR_TIRE_REF(m, 3) };
 
-    return all[NAT_IDX(t, 4)];
+    return all[ARRAY_IDX(t, 4)];
 }
 
 #endif

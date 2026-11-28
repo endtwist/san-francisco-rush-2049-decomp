@@ -16,8 +16,8 @@
  * mainin_brake, mainin_gear and the two button bytes) and game_car[player]. dt_out is the float the caller owns. A bind with no entry, image or block is
  * a record of zero bytes: mode 0, nothing to do. The stream buffer is the samples block of the ghost: three planes of tail bytes at rec->offset.
  */
-#include "native/nat_bounds.h"
-#include "native/nat_ghost.h"
+#include "native/array_bounds.h"
+#include "native/ghost.h"
 
 s32 race_replay_step(s32 player, f32 *dt_out);
 
@@ -65,13 +65,13 @@ s32 race_replay_step(s32 player, f32 *dt_out)
     *dt_out = tick_len;
     if (disable_flag != 0)
         return 0;
-    rec = stream_record(NAT_AT(ghost_binds, player).slot);
+    rec = stream_record(ARRAY_AT(ghost_binds, player).slot);
     if (rec == NULL)
         return 0;
     mode = rec->loaded;
     if (mode == 0)
         return 0;
-    car = &NAT_AT(cars, player);
+    car = &ARRAY_AT(cars, player);
 
     if (mode > 0) {                                   /* playback */
         f32 rate;
@@ -114,7 +114,7 @@ s32 race_replay_step(s32 player, f32 *dt_out)
         u32 brake;
         u32 gas;
 
-        if (NAT_AT(game_car, player).place_locked != 0)
+        if (ARRAY_AT(game_car, player).place_locked != 0)
             return 0;
         pos = rec->head;
         if (!(pos < rec->tail))

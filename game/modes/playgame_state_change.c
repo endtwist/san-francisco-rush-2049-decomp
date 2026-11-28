@@ -21,9 +21,9 @@
  * the sixth element of the old record table); a node holds the link to its object, whose own first word is the next node. The pak note of a player is
  * players[i].profile -> ProfileSlot (note), handed to the callee as the typed record (NULL when the player has none). */
 #include "modes/modes.h"
-#include "native/nat_host.h"
-#include "native/nat_heap.h"
-#include "native/nat_font.h"
+#include "native/host.h"
+#include "native/heap.h"
+#include "native/font.h"
 #include "boot/boot_vi.h"
 void pp_pak_note_image_release(ProfileRef *ref);
 s32 bsp_inflate(u32 rom, void *dst, u32 alloc);   /* boot/boot_spine.c */
@@ -89,9 +89,9 @@ static void pp_overlay_b_load(void)
 
 static void overlay_release(void)
 {
-    nat_heap_lock_take();
+    heap_mutex_take();
     heap_free(overlay_region(), 0);
-    nat_heap_lock_give();
+    heap_mutex_give();
 }
 
 /* ROM: 0x800C8FA4 display_enable (private copy) */
@@ -202,7 +202,7 @@ void pp_playgame_state_change(void)
                 s32 i;
 
                 for (i = 0; i < num_humans; i++) {
-                    const PlayerRec *player = &NAT_AT(players, i);
+                    const PlayerRec *player = &ARRAY_AT(players, i);
 
                     if (player->profile != NULL) {
                         pp_pak_file_active_set(player->profile->slot->note, 0);
@@ -286,15 +286,15 @@ void pp_playgame_state_change(void)
                     pp_font_size_set(3);
                     pp_font_size_set(9);
                     pp_font_size_set(8);
-                    nat_text_lock_take();
+                    text_mutex_take();
                     pp_text_font_set(5);
-                    nat_text_lock_give();
-                    nat_text_lock_take();
+                    text_mutex_give();
+                    text_mutex_take();
                     pp_text_font_set(6);
-                    nat_text_lock_give();
-                    nat_text_lock_take();
+                    text_mutex_give();
+                    text_mutex_take();
                     pp_text_font_set(7);
-                    nat_text_lock_give();
+                    text_mutex_give();
                 }
                 pp_player_mode_set(-1, 0);
                 state = (s32)gstate;

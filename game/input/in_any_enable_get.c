@@ -5,7 +5,7 @@
  *
  * ROM: 0x800DDF28 (132 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 s8 in_any_enable_get(s32 port)
@@ -19,5 +19,5 @@ s8 in_any_enable_get(s32 port)
         }
         return 1;
     }
-    return or_enable[NAT_IDX(port, 4)].enabled;
+    return or_enable[ARRAY_IDX(port, 4)].enabled;
 }

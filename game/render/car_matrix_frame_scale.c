@@ -9,7 +9,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void mat3_copy(const f32 *src, f32 *dst);
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
@@ -20,7 +20,7 @@ void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat)
 
     mat3_copy(mat, m);
     if (cheat_frame_scale != 0) {
-        f32 k = NAT_AT(cheat_frame_scale_table, cheat_frame_scale);
+        f32 k = ARRAY_AT(cheat_frame_scale_table, cheat_frame_scale);
 
         m[1] = m[1] * k;
         m[4] = m[4] * k;

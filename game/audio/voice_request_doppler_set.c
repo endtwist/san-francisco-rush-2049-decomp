@@ -20,7 +20,7 @@
  * An exhausted request pool drops the request: the original then stored through a null node, which no member of the model holds.
  */
 #include "native/types.h"
-#include "native/nat_voice.h"
+#include "native/voice.h"
 
 #define VOICE_SLOTS 256u            /* the handle's low byte selects the slot */
 

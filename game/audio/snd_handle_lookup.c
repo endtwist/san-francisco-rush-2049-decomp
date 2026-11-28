@@ -7,7 +7,7 @@
  * ROM: 0x80091BA8 (84 bytes)
  */
 #include "native/types.h"
-#include "native/nat_snd.h"
+#include "native/snd.h"
 
 /* The live node of a handle, or NULL for -1 and for a handle whose slot has been reused. */
 SndNode *snd_handle_lookup(s32 h)

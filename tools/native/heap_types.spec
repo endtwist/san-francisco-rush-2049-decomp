@@ -1,5 +1,5 @@
 # tools/native/heap_types.spec -- structures that no access table has, written by hand from the game code that builds them.
-# Read by gen_native.py: each `struct NAME SIZE` becomes a native struct (and an enum constant NAT_SID_NAME for nat_obj_at);
+# Read by gen_native.py: each `struct NAME SIZE` becomes a native struct (and an enum constant SID_NAME for n64_obj_at);
 # each member line is `name N64_OFFSET KIND [TARGET]`, KIND one of s8 u8 s16 u16 s32 u32 s64 u64 f32 f64 ptr; for ptr, TARGET
 # is a struct name (omitted: untyped). Sources are named per struct; the offsets are the ones the ported code uses.
 # A member kind may be an array: KIND[N] (N elements one width apart) or KIND[N:ES] (N elements ES bytes apart, as in a table of records).
@@ -15,17 +15,17 @@
 #
 # Line attributes (gen-reconcile): a line may end with ` | key=value` parts and with `;;TEXT`, a C comment written verbatim (leading blanks kept) after
 # the declaration the line makes. Members: src= w= (the source / weight columns of the rows), at=N (native offset), flag=NAME (the flags of the
-# nat_members row: NAT_MEMBER_INDEX, NAT_MEMBER_VALUE; `assert` on a native-only member asserts its offset), ctype=TYPE (the declared C type, e.g.
-# NatIndexUnion), alt=TYPE NAME (a C-only union alternative), padname=NAME. Structs: native=N (native size), late (struct id after every generated
+# layout_members row: MEMBER_INDEX, MEMBER_VALUE; `assert` on a native-only member asserts its offset), ctype=TYPE (the declared C type, e.g.
+# IndexUnion), alt=TYPE NAME (a C-only union alternative), padname=NAME. Structs: native=N (native size), late (struct id after every generated
 # one), alias=TYPE (types.h makes the name a typedef of TYPE), extern (a loader's C struct: types.h has no definition), span=N (the N64 span of its
-# nat_structs row). Indented `@c TEXT` lines are a C body written by hand (members then give the rows, at= their native offsets), `@assert TEXT` /
+# layout_structs row). Indented `@c TEXT` lines are a C body written by hand (members then give the rows, at= their native offsets), `@assert TEXT` /
 # `@assert+ TEXT` its layout asserts (instead of / after the generated ones).
 # Edits of the final model (after names and the prune pass; the lanes' changes to the generated files are recorded this way):
 #   structattr NAME | ...   attributes and @-lines of a generated struct        memberattr STRUCT MEMBER | ...   fn= ptr= kind= name= count= and the above
 #   addmember STRUCT NAME OFF KIND [TARGET] | ...    delmember STRUCT NAME       keepstruct BLOCK [N64SIZE]   a one-member placeholder block stays a struct
 #   addroot NAME ADDR KIND|STRUCT COUNT [STRIDE] | ...    rootattr NAME | drop (drop=type: its record type too) | count= base= struct= stride= kind= ptr= fn= src= w= tsv_target= late=N macro=PTR_ROOT|TEXT_ROOT
-#   rawdrop LO HI / rawadd LO HI   bytes that leave / join the untyped runs     rawgap ADDR N   N unused nat_raw_store bytes before the run at ADDR
-# Presentation (types.h, native_layout.c, nat_callbacks.c, native_model.md): hinclude, cinclude, htypedef, cdoc / cdoc+ / cdoc=, place, rgroup, text,
+#   rawdrop LO HI / rawadd LO HI   bytes that leave / join the untyped runs     rawgap ADDR N   N unused bytes_store bytes before the run at ADDR
+# Presentation (types.h, native_layout.c, layout_callbacks.c, native_model.md): hinclude, cinclude, htypedef, cdoc / cdoc+ / cdoc=, place, rgroup, text,
 # bssclear, ctail, mdtext, cbgroup / cbtext / cbhtext, `| adapter=hand` on a callback line: see load_presentation and parse_fn_decls in gen_native.py.
 
 # The game heap (game/memory/heap_*.c: heap_init, heap_block_alloc, heap_free, heap_alloc_at, heap_alloc_top, heap_compact)
@@ -41,7 +41,7 @@ struct Heap 36
   tbl_count   24  s32
   tbl_slots   28  ptr c:HandleSlotArray
   tbl_next    32  ptr HeapHandleTable
-  arena_note  36  native:line ;;    /* native only (no N64 member): the arena (nat_heap.h) */
+  arena_note  36  native:line ;;    /* native only (no N64 member): the arena (heap.h) */
   origin      36  native:u32 ;;          /* the original's address of the header: a value, the base of heap_payload_origin */
   arena       37  native:ptr u8 ;;           /* the heap's bytes [origin, end) */
 
@@ -56,7 +56,7 @@ struct Block 32
   used        20  s8
   tag         21  s8
   lock        22  u8
-  arena_note  32  native:line ;;    /* native only (no N64 member): the block's place in its heap's arena (nat_heap.h) */
+  arena_note  32  native:line ;;    /* native only (no N64 member): the block's place in its heap's arena (heap.h) */
   pos         32  native:u32 ;;             /* header offset from the heap's origin */
   heap        33  native:ptr Heap
 
@@ -98,13 +98,13 @@ count players 4
 global unk_80140800 0x80140800 s32
 global unk_8015698C 0x8015698C s32
 # the sound command pool (game/audio/snd_cmd_alloc.c): 128 blocks of 24 bytes; +0 marker, +2 command kind (written by the front end), +3 busy
-#   (r2-U3) the payload: +4 a word (a node address, a start value, a signed byte, or the float x of a parameter command: callers pun it with nat_bits.h),
+#   (r2-U3) the payload: +4 a word (a node address, a start value, a signed byte, or the float x of a parameter command: callers pun it with bits.h),
 #   +8 / +12 / +16 floats, +20 the node the command is about (snd_play / snd_start_cmd / snd_params_set / snd_free, read by sound_cmd_thread)
 struct SndCmdSlot 24
   id    0 s16
   kind  2 u8
   used  3 s8
-  value 4 ptr heap_800992AC_5440 | ctype=u32 | alt=SndNode * sound | flag=NAT_MEMBER_VALUE ;;   /* the payload word: a value, or the sound node of opcodes 3, 5, 6 (NAT_MEMBER_VALUE) */
+  value 4 ptr heap_800992AC_5440 | ctype=u32 | alt=SndNode * sound | flag=MEMBER_VALUE ;;   /* the payload word: a value, or the sound node of opcodes 3, 5, 6 (MEMBER_VALUE) */
   f8    8 f32
   f12  12 f32
   f16  16 f32
@@ -118,10 +118,10 @@ global unk_80156998 0x80156998 u32 4
 global unk_80146119 0x80146119 u8
 # ---- Function pointers (rest6 L01). A member of kind `fn FNTYPE` holds a native function; its N64 word is the ROM code address of that function.
 #   fntype NAME RETURN (PARAMETERS)            the function-pointer type (typedef in types.h)
-#   callback FNTYPE ADDRESS NAME [RET (PARAMS)]  the native function a ROM code address stands for: the table of game/native/nat_callbacks.c, which only
-#                                              nat_import / nat_export (the N64 word of the member) and the thunks that decode a record from the image read.
+#   callback FNTYPE ADDRESS NAME [RET (PARAMS)]  the native function a ROM code address stands for: the table of game/native/layout_callbacks.c, which only
+#                                              n64_import / n64_export (the N64 word of the member) and the thunks that decode a record from the image read.
 #                                              With a trailing prototype the function has that signature (a file whose conversion is another lane's still
-#                                              takes the N64 address of the blit, or no argument): the generated adapter passes nat_map_n64 / drops the argument.
+#                                              takes the N64 address of the blit, or no argument): the generated adapter passes n64_map / drops the argument.
 #   fnalt RECORD OFFSET NAME FNTYPE            a pointer member of RECORD that holds a function in some states: a union member NAME of that type
 # A blit callback (Blit.anim_func, BlitDescriptor.animfunc, the procedural draw function of Blit.info) is called with the blit; it returns 0 when the blit is
 # to be removed. A car slot callback (CarSlot.cb) is called with the slot and the operation (0: hide what the slot shows, 1: update).
@@ -289,7 +289,7 @@ struct Blit 64
 root blits 0x80146210 Blit 200
 #   the procedural blit (name -1) holds its draw function in the word of `info`
 fnalt Blit 8 draw BlitFn
-#   Blit.name: the texture name (a string; 0: an empty blit; NAT_PTR_NONE (-1): a procedural blit that draws itself). Blit.image: the record the blit is drawn
+#   Blit.name: the texture name (a string; 0: an empty blit; PTR_NONE (-1): a procedural blit that draws itself). Blit.image: the record the blit is drawn
 #   from, by kind: the colour (4 bytes RGBA) of an empty or filled blit, the blit itself or the record of a procedural blit
 #   the colours of the boot data that the blit callbacks callback_init, struct_callback_init and blit_hide_callback give a blit as its image
 extend unk_801146EC
@@ -385,7 +385,7 @@ root midi_ctrl_channels 0x80050D00 MidiChannelControls 160
 array midi_last_note 0x80050C60 u8 160
 #   volume gain curve of hw_volume_calc: 129 floats (0x8002CA40 .. 0x8002CC44) read from the game's data
 #   audio voices: the voice block of hw_voices_alloc (32 voices of 104 bytes, 3328 bytes, at 0x801A8540 with the Expansion Pak): a heap block of 3328
-#   bytes is an AudioVoiceBlock (nat_heap_types), the record hw_voices_alloc makes there.
+#   bytes is an AudioVoiceBlock (layout_heap_types), the record hw_voices_alloc makes there.
 #   Members are those of the heap record heap_8010FC80_3328 (same names) plus the bytes hwBreak, hwSetVolume, hw_voice_reset and
 #   hw_voices_alloc touch (decomp record AudioState: last_gain, gain_right .. gain_aux, bit_index, changed).
 struct AudioState 104
@@ -420,7 +420,7 @@ struct AudioState 104
   bit_index     96  u8
   changed       97  u8
 #   the voice records: AudioVoiceBlock (AudioState voice[32], types.h), made by hw_voices_alloc at the block it allocates for hw.voice_count voices
-#   (nat_obj_new_bytes), wherever the heap puts it: no root (0x801A8540 with 32 voices, 0x801A7F20 with 8)
+#   (n64_obj_new_bytes), wherever the heap puts it: no root (0x801A8540 with 32 voices, 0x801A7F20 with 8)
 #   node pools of hw_codebook_cache_init (count nodes of 20 bytes: 96 at 0x801ADB00 with 32 voices) and hw_sample_cache_init (count nodes of 24 bytes:
 #   256 at 0x802142E0): the records of the nodes (heap_8010FC80_1920, heap_8010FC80_6144), made one per node at the block wherever it lands (the voice
 #   count moves the blocks), no roots; the previous link of a codebook node is a pointer
@@ -2016,7 +2016,7 @@ field heap_800992AC_384 0x28 s32 arg3
 #   the list link words of an event node (+0 next, +4 prev: the free list, then the event list; written by event_alloc / list_insert_before, which are still registry calls and hold N64 addresses)
 field heap_800992AC_384 0x0 u32 link_next
 field heap_800992AC_384 0x4 u32 link_prev
-#   the prev link of an event node is a typed pointer to the previous node (the free list and the event list are doubly linked: game/native/nat_event.h)
+#   the prev link of an event node is a typed pointer to the previous node (the free list and the event list are doubly linked: game/native/event.h)
 ptrfield heap_800992AC_384 4 heap_800992AC_384
 # ---- round 2 U1-platform-handports
 #   the screen record of the projection helper (title_pos_calc): the second inverse scale at +0x20 is a float (the generated member is a u32)
@@ -2156,7 +2156,7 @@ root cam_hold 0x801106B4 CamHold 3 fixed
 extend audio_options
   blit 374 ptr Blit
 #   the level-object pool (level_object_pools_init): the header is the pool record (flag, slot count, slot size, slot memory, used list, free list;
-#   the layout of NatPool in native/nat_host.h) and the memory is 130 records of 112 bytes at 0x8014D280, chained through the first word. The
+#   the layout of HostPool in native/host.h) and the memory is 130 records of 112 bytes at 0x8014D280, chained through the first word. The
 #   record is the one the target_* functions reach as Target; its link and its other bytes are named here only as far as the pool needs.
 struct LevelObjPool 24
   doubly 0 u8
@@ -2259,7 +2259,7 @@ root standings_text 0x80143F20 StandingsText 5 fixed
 # The path-animated level objects: a level object record (112 bytes, the same records as Target, flags +4) with a control record behind +108 (the scene it
 # follows, the time, the key index, mode, the look-at point and a copy of the matrix: 72 bytes, allocated one after another), the scene (36 bytes:
 # flags +16, the key count s16 +20, the key array +28, the control record that is current +32) and the keys (68 bytes: position +0, scale +24,
-# the orientation quaternion +36). anim_path_reset moves the object to key idx; the objects are reached through a pointer and made with nat_obj_at
+# the orientation quaternion +36). anim_path_reset moves the object to key idx; the objects are reached through a pointer and made with n64_obj_at
 # at the record's address, the keys of the array through anim_key (objects/anim_path_reset.c).
 struct AnimKey 68
   pos 0 f32[3]
@@ -2757,7 +2757,7 @@ root corner 0x8011AD90 QuadCorner 4 fixed
 # ---- round 4, U2-types-model: pointer words that the state still held as u32
 #   text.bank / text.glyphs (text_t +112 / +128, 0x801497F0 / 0x80149800): the loaded font's metrics (the loader's NlFontMetrics: header, glyph records, kerning rows)
 #   and its glyph records (NlFontGlyph, the run behind the header); the loader owns the memory, the model points at it (the converted text_* functions read them
-#   through native/nat_font.h)
+#   through native/font.h)
 ptrfield text_t 112 ext:NlFontMetrics
 ptrfield text_t 128 ext:NlFontGlyph
 #   arr_80150E68[5] (0x80150E7C): the base of the venue object slots venue_placements_spawn walks, 136 bytes each (three scene-node handles at +0, the active
@@ -2815,9 +2815,9 @@ array entry_name 0x80143EF0 u8 24 fixed
 
 # ---- round 4, U5-pointers-render-physics-track: the camera list at 0x8013C300 (anim_object_start appends the scene-camera objects, camera_scene_dir_get
 # walks it) holds words that name path-animated level objects: pool records of level_objects, which a function makes as AnimObj at the word's address
-# (nat_obj_at, as anim_path_reset does); a typed pointer member of a global root would resolve to the LevelObject element instead, so the word stays a u32
+# (n64_obj_at, as anim_path_reset does); a typed pointer member of a global root would resolve to the LevelObject element instead, so the word stays a u32
 # the surface record under a car (Car.unk_648, surface_push_apply): the collision polygon the car stands on (a CollPoly of the road table, made with
-# nat_obj_at: a typed pointer member of the root Car would be a token, the polygons are loader memory); its flags word (+2) holds the push
+# n64_obj_at: a typed pointer member of the root Car would be a token, the polygons are loader memory); its flags word (+2) holds the push
 # magnitude in bits 11 to 15 and the direction (three s16 scaled by 1/16384) is the first three body words (+4)
 # ---- round 4, U5-pointers-render-physics-track (camera/tex_anim_init.c): the texture animation tables of the track data. A scroll / palette row
 # (20 bytes, the list of a track ends at the row whose name is 0): the resource name +0 (a string address), kind +9, timer +12, the resolved
@@ -2970,7 +2970,7 @@ root look_mtx 0x801613F0 Mtx4F 1 fixed
 root cull_box_flag16 0x8011EF10 VtxRec 8 fixed
 root cull_box_flag32 0x8011EF90 VtxRec 8 fixed
 #   render_view / ui_frame_draw: the vertex buffer of a frame (3200 vertices of 16 bytes, 51200 bytes at 0x80161498 and 0x8016DC98; vtx_cursor runs through the
-#   one of the frame) is output to the RSP, a native object of the display-list family (nat_gfx3d.h vtx_buffer), not a root. The colour of a slot of format 3 is
+#   one of the frame) is output to the RSP, a native object of the display-list family (gfx3d.h vtx_buffer), not a root. The colour of a slot of format 3 is
 #   the fourth byte of the table at 0x8011ED08 (ui_frame_draw writes it before the palette set; the four bytes after it are arr_8011ED0C's first entries)
 array ui_ia_color 0x8011ED08 u8 4 fixed
 # ---- round 5, U3-pak-save (blast_effect_spawn, pak_note_scan, pak_ghost_entry_add, pak_ghost_save, pak_note_check_repair, ghost_save_update)
@@ -3325,7 +3325,7 @@ ptrglobal records_box arr_80116DE4_t
 global records_node_colour 0x803B65A8 u32
 global records_rows_colour 0x803B65AC u32
 global totals_rows_colour 0x803B65B0 u32
-#   the name of each row model's record (the addresses of strings in the overlay: nat_ptr), indexed by the row kind
+#   the name of each row model's record (the addresses of strings in the overlay: n64_ptr), indexed by the row kind
 global records_row_names 0x803B5EF0 ptr 14
 ptrglobal records_row_names u8
 #   the screen's constants (the overlay's data): the perspective (view depth; the heading's z), the turn rate and wrap of the heading, the tilt and scale of its matrix, the tilt step and limit
@@ -3780,7 +3780,7 @@ struct OSScTask 128 heap
 #   The scheduler (OSSched, 0x284 bytes at 0x8002E8E8): the retrace message (type 1) and the pre-NMI message (type 4) it hands to its clients, the interrupt
 #   queue (OSMesgQueue, 24 bytes) with its 8 slots, the command queue with its 8 slots, the scheduler thread (OSThread, 432 bytes), the client list head,
 #   the audio and graphics task lists (head and tail), the tasks the RSP and RDP are running, the retrace count and the audio flag (1: an audio task is queued).
-#   rest lane L01: the scheduler's two queues and its thread are platform objects (nat_platform.h: OSMesgQueue with its slot buffer, OSThread) that bs_create_scheduler makes and the
+#   rest lane L01: the scheduler's two queues and its thread are platform objects (platform.h: OSMesgQueue with its slot buffer, OSThread) that bs_create_scheduler makes and the
 #   members point at; a client of the scheduler (OSScClient: the next client, the queue its retrace message goes to) is the caller's own record.
 struct OSScClient 8
   next   0x00 ptr OSScClient
@@ -4416,7 +4416,7 @@ root menu_loop_blit 0x801146C4 BlitDescriptor 1 fixed
 global game_state_flags 0x801146E8 ptr
 ptrglobal game_state_flags Blit
 # ---- rest4 lane L08 (battle overlay, image B): the projectile, effect and pickup state of the battle mode
-#   every pool of the overlay is a 24-byte header (the layout of nat_host.h's NatPool: doubly +0, count +4, size +8, node memory +12, newest active node +16,
+#   every pool of the overlay is a 24-byte header (the layout of host.h's HostPool: doubly +0, count +4, size +8, node memory +12, newest active node +16,
 #   free head +20) and an array of nodes whose first word is the link (the free nodes are chained through it, the active ones run newest to oldest).
 #   WeaponRec (0x68, pool 0x8039A520 over 24 records from 0x80399B60): the projectile a player fires. owner = the car index, hit_mask = the bit of every car the kind-7
 #   ring has hit, kind = the weapon (0 to 8), flags = bit 0 shield hit / bit 1 mine landed / bits 4..6 the three frames after a hit / bit 7 car hit; life counts down,
@@ -4956,7 +4956,7 @@ ptrglobal song_name_strings u8
 #   the track name strings (one pointer per track, 0x8011A8D8)
 global track_name_strings 0x8011A8D8 ptr 19
 ptrglobal track_name_strings u8
-#   the sound listener of a player record (+68): the listener node snd_listener_add made, or -1 (the pointer-only value of native/nat_none.h) when the player has none
+#   the sound listener of a player record (+68): the listener node snd_listener_add made, or -1 (the pointer-only value of native/none.h) when the player has none
 ptrfield PlayerRec 68 heap_800C84FC_320
 # ---- rest6 L14: the macro program counters of a voice (VoiceState) point at the command bytes of the loaded sound group
 ptrfield VoiceState 0 u8
@@ -4967,7 +4967,7 @@ ptrfield VoiceState 28 u8
 ptrfield VoiceState 32 u8
 ptrfield arr_8003E228_t 0 u8
 
-# (lane model-d) byte roots of the data sections: strings and byte tables that pointer words of the sections name (nat_load_data_section resolves a word
+# (lane model-d) byte roots of the data sections: strings and byte tables that pointer words of the sections name (load_data_section resolves a word
 #   into a byte root at any offset). timerlist (0x8002C3F0, the word that names __osBaseTimer) is kernel state: kernel_image writes it, the model holds no root.
 #   debug_spawn_entries: the 12 section lists debug_spawn_list_addr names (s16 sections, 8 bytes each from 0x80117370, the 11th at +0xC of its slot;
 #   an s16 array so the decoder swaps each entry: track_point_list_advance reads them as s16). The first list
@@ -5016,14 +5016,14 @@ struct HandleSlotArray 1024 | late
   @c HandleSlot slot[256];
 cdoc HandleSlotArray . The slot array of a heap handle table (heap_init, heap_handle_alloc): a heap block of tag 1 holding
 cdoc+ HandleSlotArray `count` handle slots, at most 256 (the first table: Heap.tbl_count, 50 in the game; a later one: Heap.max_handles, 10). A slot holds the payload of the block it
-cdoc+ HandleSlotArray names (0: free); a handle is a pointer to its slot. A table is made over the bytes allocated for it (nat_obj_new_bytes), so a record holds its count
+cdoc+ HandleSlotArray names (0: free); a handle is a pointer to its slot. A table is made over the bytes allocated for it (n64_obj_new_bytes), so a record holds its count
 cdoc+ HandleSlotArray slots. The member row is a pointer array (one word per slot); the native element is the slot record HandleSlot, whose one member is that pointer.
 struct AudioVoiceBlock 3328 heap | late
   voice 0 AudioState[32:104] | src=L2 voice block
   @assert _Static_assert(sizeof(AudioVoiceBlock) == 32 * sizeof(AudioState), "AudioVoiceBlock size");
   @assert _Static_assert(offsetof(AudioVoiceBlock, voice[1].active) == sizeof(AudioState), "AudioVoiceBlock.voice[1].active");
 cdoc= AudioVoiceBlock 32 voices (the AudioState records the MusyX hardware layer allocates, 104 bytes apart): the heap block hw_voices_alloc takes for
-cdoc+ AudioVoiceBlock hw.voice_count voices, made with nat_obj_new_bytes so that only voice[0 .. count) are the record's (the block lands where the heap puts it: 0x801A8540 with
+cdoc+ AudioVoiceBlock hw.voice_count voices, made with n64_obj_new_bytes so that only voice[0 .. count) are the record's (the block lands where the heap puts it: 0x801A8540 with
 cdoc+ AudioVoiceBlock 32 voices, 0x801A7F20 with the 8 voices of a console without the Expansion Pak)
 place AudioVoiceBlock after AudioState
 struct InflateWindow 4096 | late
@@ -5102,7 +5102,7 @@ memberattr ResSlot w10 | name=fixup_data | ptr=
 memberattr SampleCacheLine buffer | ptr=u8
 memberattr TexAnimRow data | ptr=const:
 memberattr TexItem resource | ptr=NlTexture ;;   /* the texture entry the item names: a record of its bank (TextureBank.first), whose image pointer tex_anim_update sets */
-memberattr TexItem output | ctype=TexFrame ;;   /* the frame the item shows: its texture's image (flipbook-image texture) or its display list's set-image word (nat_tex_frame.h) */
+memberattr TexItem output | ctype=TexFrame ;;   /* the frame the item shows: its texture's image (flipbook-image texture) or its display list's set-image word (tex_frame.h) */
 memberattr ai_buffers_t ptr | ptr=s16
 memberattr audio_and_road_data_t audio_resources | ptr=const:u8
 memberattr fx_group_table_t descriptors | ptr=u8
@@ -5138,7 +5138,7 @@ addmember drone_route_cursor_t track_map_texture_size 0xC s32 | src=access trace
 delmember grid_ofs_t _pad_0x4
 addmember grid_ofs_t y 0x4 f32 | src=respawn: the original copies f32[3] per row (cp3 0x801210E8 + row * 12) | w=1
 addmember grid_ofs_t z 0x8 f32 | src=respawn: the original copies f32[3] per row (cp3 0x801210E8 + row * 12) | w=1
-memberattr gViewportOffsetXExtra_t word1 | alt=OSViMode * mode ;;   /* element 3: the mode in force (a VI mode of nat_vi.custom[]) as .mode; element 5: the overlay ROM offsets */
+memberattr gViewportOffsetXExtra_t word1 | alt=OSViMode * mode ;;   /* element 3: the mode in force (a VI mode of vi_mode_state.custom[]) as .mode; element 5: the overlay ROM offsets */
 #   the hardware layer's OSTask (hw_task_submit writes it: 0x800382F8 .. 0x8003832F), after the last members in the native struct
 memberattr hw_t last_built_index | at=176
 memberattr hw_t frame_callback_drain | at=178
@@ -5186,7 +5186,7 @@ rootattr state_fog_green | drop
 rootattr state_fog_blue | drop
 #   __osContPifRam 0x80037AA0..0x80037ADF: the 64-byte PIF block, eight 8-byte channel frames (__OSContRequesFormat / __OSContReadFormat; the PIF status
 #   byte is the block's last). The sessions' accesses at 0x80037AB0.. are frame 2's bytes, not a queue: libultra's __osPiAccessQueue is 0x80037C78 (slots
-#   0x80037C70), made by __osPiCreateAccessQueue 0x8000DBC0, a platform object of nat_hw.c (s_pi_access_queue)
+#   0x80037C70), made by __osPiCreateAccessQueue 0x8000DBC0, a platform object of hw.c (s_pi_access_queue)
 rootattr pifram | count=8
 rootattr pi_access_queue_record | drop=type
 #   roots the lanes added, retyped, resized or removed in the generated files (applied to the final model; the untyped runs give up their bytes)
@@ -5323,19 +5323,19 @@ rawdrop 0x801ADB00 0x801AE280
 rawdrop 0x802142E0 0x80215AF8
 rawgap 0x8017A640 28
 #   presentation of types.h: the headers the model's types come from, the C types the members name, comments of the lanes
-hinclude "native/nat_index_union.h"
-hinclude "native/nat_tex_frame.h"
+hinclude "native/index_union.h"
+hinclude "native/tex_frame.h"
 hinclude "native/loaders/nl_objs.h" ;;   /* NlPalette: palette records of the state (TrackLight, CarModelSlot) */
-htypedef struct FrameDl FrameDl; ;;   /* a frame block of the 3D display list (native/nat_gfx3d.h) */
+htypedef struct FrameDl FrameDl; ;;   /* a frame block of the 3D display list (native/gfx3d.h) */
 htypedef struct GuMtx GuMtx; ;;       /* a fixed-point matrix (native/gu_types.h) */
-cdoc PickSlots ; battle_pickup_setup allocates pick_tab.count * 8 bytes and makes it with nat_obj_new_bytes, so the record holds count slots
-memberattr RankIds id | ctype=NatIndexUnion | flag=NAT_MEMBER_INDEX ;;     /* an owner record (a profile handle, a ghost node) or a name-table row (rank_id.h) */
-memberattr NameEntrySource owner | ctype=NatIndexUnion | flag=NAT_MEMBER_INDEX ;;      /* the profile the name comes from, or the name-table row (rank_id.h) */
+cdoc PickSlots ; battle_pickup_setup allocates pick_tab.count * 8 bytes and makes it with n64_obj_new_bytes, so the record holds count slots
+memberattr RankIds id | ctype=IndexUnion | flag=MEMBER_INDEX ;;     /* an owner record (a profile handle, a ghost node) or a name-table row (rank_id.h) */
+memberattr NameEntrySource owner | ctype=IndexUnion | flag=MEMBER_INDEX ;;      /* the profile the name comes from, or the name-table row (rank_id.h) */
 memberattr SeqData option_word | padname=optional08
-rgroup byte_roots after pak_entries | roots=debug_spawn_entries,venue_static_lists,random_names_chars,hint_texts_chars,race_hud_blits_chars,tex_anim_row_names,tex_anim_row_names_2,tex_anim_row_names_3,track_name_strings_chars,stunt_hud_blits_chars,battle_hud_blits_chars,row_names_chars,records_row_names_chars,after_title_blits_chars ;;/* strings and byte tables of the data sections that pointer words of the sections name (byte roots, nat_data_section.c resolves a word into them) */
+rgroup byte_roots after pak_entries | roots=debug_spawn_entries,venue_static_lists,random_names_chars,hint_texts_chars,race_hud_blits_chars,tex_anim_row_names,tex_anim_row_names_2,tex_anim_row_names_3,track_name_strings_chars,stunt_hud_blits_chars,battle_hud_blits_chars,row_names_chars,records_row_names_chars,after_title_blits_chars ;;/* strings and byte tables of the data sections that pointer words of the sections name (byte roots, data_section.c resolves a word into them) */
 text h after extern s16 language_id; ;;extern CarModelSlot car_model_slots[52];
 cinclude <string.h>
-cinclude "native/nat_heap.h" ;;   /* nat_heap_arena_clear: the bss clears zero the bytes of the overlay region block too */
+cinclude "native/heap.h" ;;   /* heap_arena_clear: the bss clears zero the bytes of the overlay region block too */
 #   native_layout.c: the overlays' bss clears (overlay loader)
 bssclear overlay_a_bss_clear 0x803B9A50 0x803BAE20 ;;/* overlay A (frontend): the bss of the overlay, [0x803B9A50, 0x803BAE20): every root and untyped run of the model inside it and the bytes the overlay region block holds there zeroed, as the overlay loader's bzero of the bss does */
 bssclear overlay_b_bss_clear 0x80394F70 0x8039B440 ;;/* overlay B (race): the bss of the overlay, [0x80394F70, 0x8039B440): every root and untyped run of the model inside it and the bytes the overlay region block holds there zeroed, as the overlay loader's bzero of the bss does */
@@ -5343,11 +5343,11 @@ ctail
 #   native_model.md: the note of lane S2B-M on the raw runs that left the model
 mdtext
 mdtext ;;## Untyped runs no native code reads (lane S2B-M)
-mdtext ;;- 1965 of the 2577 raw runs (214937 bytes) left the model: no native function reads them on any path of the live memory view over 26 of the 27 sessions (tools/native/raw_unused.tsv: one row per area, the method and the evidence); gen_native.py makes no raw run over those ranges. Raw runs left: 612 (2705388 bytes of nat_raw_store), each with its measured native readers in tools/native/raw_readers.tsv.
+mdtext ;;- 1965 of the 2577 raw runs (214937 bytes) left the model: no native function reads them on any path of the live memory view over 26 of the 27 sessions (tools/native/raw_unused.tsv: one row per area, the method and the evidence); gen_native.py makes no raw run over those ranges. Raw runs left: 612 (2705388 bytes of bytes_store), each with its measured native readers in tools/native/raw_readers.tsv.
 #   (multiview, 2b00c492d / f80e726e7) AnimScene.cur names the AnimCtl or, before anim_path_reset, the file's object id; the loader records the model
-#   names over heap payloads (nat_heap_records_attach: road tables, font metrics), whose C structs are the loaders'
-memberattr AnimScene cur | ctype=NatIndexUnion | flag=NAT_MEMBER_INDEX ;;   /* the AnimCtl the path code runs (owner), or before anim_path_reset names one the file's object id (index) / -1 */
-text c after #include "native/nat.h" ;;#include "native/loaders/nl_formats.h"   /* the loader records the model names over heap payloads: NlRoutePt8, NlFontGlyph, NlFontMetrics */
+#   names over heap payloads (heap_records_attach: road tables, font metrics), whose C structs are the loaders'
+memberattr AnimScene cur | ctype=IndexUnion | flag=MEMBER_INDEX ;;   /* the AnimCtl the path code runs (owner), or before anim_path_reset names one the file's object id (index) / -1 */
+text c after #include "native/layout.h" ;;#include "native/loaders/nl_formats.h"   /* the loader records the model names over heap payloads: NlRoutePt8, NlFontGlyph, NlFontMetrics */
 struct NlRoutePt8 8 | late | extern
   x     0 s16
   y     2 s16
@@ -5393,10 +5393,10 @@ struct NlTexture 36 | late | extern
   flags   28 u32
   spare   32 u32
 
-# ---- lane w6-arrays: the extents of the record arrays the game allocates (`arraycount TYPE BASE COUNT[*MUL][+ADD]`, nat_array_counts in native_layout.c).
+# ---- lane w6-arrays: the extents of the record arrays the game allocates (`arraycount TYPE BASE COUNT[*MUL][+ADD]`, layout_array_counts in native_layout.c).
 # The records of TYPE start at the pointer BASE and number COUNT: the count member the allocating code keeps (or the number it allocates), times MUL, plus
 # ADD. COUNT `block`: no member keeps the count, the records fill the heap block BASE names (its header's size). `ROOT[]` is every element of a global
-# array (a COUNT without `[]`: one member for every element). The importer of a recorded image (tools/native/harness/native_ser.c) takes a record array's
+# array (a COUNT without `[]`: one member for every element). The importer of a recorded image (tools/native/harness/n64_ser.c) takes a record array's
 # length from these rows, from the block header of the heap block that holds it, or reports that it has none.
 arraycount SndNode snd_sources.table snd_sources.capacity ;;   /* boot_gfx: the sound sources */
 arraycount SndPriorityNode snd_priority_tree.nodes snd_sources.capacity ;;   /* boot_gfx: one priority node per source */

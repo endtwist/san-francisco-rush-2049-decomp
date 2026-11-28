@@ -10,7 +10,7 @@
  * ROM: 0x80087110 (1780 bytes)
  */
 #include "native/types.h"
-#include "native/nat_gfx2d.h"
+#include "native/gfx2d.h"
 
 #define DRAW_FLIP_S 4u          /* ui_draw_flags: mirror horizontally */
 #define DRAW_FLIP_T 8u          /* mirror vertically */

@@ -1,7 +1,7 @@
 /*
  * audio_thread_main — body of the audio thread (id 9): one MusyX frame per scheduler retrace.
  *
- * Creates a message queue (NAT_Q_AUDIO_CLIENT), registers it as a scheduler client and clears the clock accumulator. Then it loops on
+ * Creates a message queue (SERVICE_QUEUE_AUDIO_CLIENT), registers it as a scheduler client and clears the clock accumulator. Then it loops on
  * osRecvMesg. A retrace message first waits, if the frame callback word (cb_frame) is set, until the scheduler's current task is no longer
  * the retrace task, then calls the frame callback (snd_audio_frame, the only one the game installs), then adds tick_len to clock, wrapping it at
  * 14400.0. A pre-NMI message calls snd_pre_nmi.
@@ -11,7 +11,7 @@
  * ROM: 0x8008AA40 (420 bytes)
  */
 #include "native/types.h"
-#include "native/nat_queues.h"
+#include "native/service_queues.h"
 void snd_pre_nmi(void);
 
 void snd_audio_frame(void);
@@ -22,13 +22,13 @@ void audio_thread_main(void *arg)
     OSMesg message = NULL;
 
     (void)arg;
-    nat_queue_create(NAT_Q_AUDIO_CLIENT);
-    nat_sched_add_client(&client, nat_queue(NAT_Q_AUDIO_CLIENT));
+    service_queue_create(SERVICE_QUEUE_AUDIO_CLIENT);
+    sched_add_client(&client, service_queue(SERVICE_QUEUE_AUDIO_CLIENT));
     clock = 0.0f;
     while (1) {
-        osRecvMesg(nat_queue(NAT_Q_AUDIO_CLIENT), &message, OS_MESG_BLOCK);
-        switch (((const NatSchedMsg *)message)->type) {
-        case NAT_SCHED_MSG_RETRACE:
+        osRecvMesg(service_queue(SERVICE_QUEUE_AUDIO_CLIENT), &message, OS_MESG_BLOCK);
+        switch (((const SchedMsg *)message)->type) {
+        case SCHED_MSG_RETRACE:
             if (cb_frame != 0) {
                 while (cur_aud != NULL && cur_aud == sched.rsp_task)
                     pp_spin();   /* wait while the scheduler's current task is the retrace task */
@@ -38,7 +38,7 @@ void audio_thread_main(void *arg)
             if (clock > 1.44e4f)
                 clock = clock - 1.44e4f;
             break;
-        case NAT_SCHED_MSG_PRENMI:
+        case SCHED_MSG_PRENMI:
             snd_pre_nmi();
             break;
         }

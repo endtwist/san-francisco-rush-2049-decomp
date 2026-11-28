@@ -9,32 +9,32 @@
  */
 #ifndef DC_TEX_BANKS_H
 #define DC_TEX_BANKS_H
-#include "../tools/native/harness/nat_ser.h"
+#include "../tools/native/harness/n64_ser.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "nat_thunk.h"
+#include "n64_thunk.h"
 #include "native/loaders/nl_objs.h"
 #include "../../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 #define DC_TEXTURE_ENTRY_N64 0x24u
 
 /* The pixel data a texture entry names: a pointer the display list commands map back to its N64 address. An address the model holds as bytes of a raw run
- * maps to a host pointer that nat_map_n64 does not know, so the data is a byte view of the address (nat_bytes_view); any other address is the member or object. */
+ * maps to a host pointer that n64_map does not know, so the data is a byte view of the address (n64_bytes_view); any other address is the member or object. */
 static inline int dc_in_raw(const void *q)
 {
-    return (const u8 *)q >= nat_raw_store && (const u8 *)q < nat_raw_store + sizeof nat_raw_store;
+    return (const u8 *)q >= bytes_store && (const u8 *)q < bytes_store + sizeof bytes_store;
 }
 
 static inline u8 *dc_image_ptr(u32 n64)
 {
-    u8 *p = (u8 *)nat_map_host(n64);
+    u8 *p = (u8 *)n64_map_host(n64);
 
     /* a word that is no RDRAM address (an entry of a bank past the records the case holds: 0x01000000, 0x58000000) names no pixel data; its token keeps the word */
     if (n64 < 0x80000000u || n64 - 0x80000000u >= GC_RDRAM_SIZE)
         return p;
-    if (nat_is_token(p) || dc_in_raw(p))
-        return (u8 *)nat_bytes_view(n64, 16);
+    if (is_token(p) || dc_in_raw(p))
+        return (u8 *)n64_bytes_view(n64, 16);
     return p;
 }
 
@@ -70,7 +70,7 @@ static inline NlTexture *dc_texture_array_make(u32 n64, s32 count, const char *w
         host[i].flags = nt_rd32(e + 0x1C);
         host[i].spare = nt_rd32(e + 0x20);
     }
-    nat_foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, what);
+    foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, what);
     if (nmade < 64) {
         made_n64[nmade] = n64;
         made_host[nmade++] = host;
@@ -91,11 +91,11 @@ static inline int dc_texture_object_holds(const NlTexture *first, s32 count)
 {
     u32 n64;
 
-    return count <= 1 || nat_record_n64(first + (count - 1), &n64);
+    return count <= 1 || n64_record_n64(first + (count - 1), &n64);
 }
 
 int dc_extent_word(u32 n64, u32 *val);
-void nat_ser_extent_note(const char *auth, u32 n64, u32 val, const char *detail);
+void n64_ser_extent_note(const char *auth, u32 n64, u32 val, const char *detail);
 
 int dc_case_last_named_in(u32 lo, u32 words_hi, u32 values_hi, u32 stride, u32 *last);
 
@@ -117,9 +117,9 @@ static inline u32 dc_loader_table_after(u32 n64, u32 end, unsigned slot, int any
         for (k = 0; k < 3; k++) {
             u32 on64;
 
-            if (tables[k] == NULL || tables[k] == NAT_PTR_NONE)
+            if (tables[k] == NULL || tables[k] == PTR_NONE)
                 continue;
-            on64 = nat_map_n64(tables[k]);
+            on64 = n64_map(tables[k]);
             if (on64 > n64 && on64 < end)
                 end = on64;
         }
@@ -135,15 +135,15 @@ static inline u32 dc_res_block_payload(unsigned i)
 {
     u32 data;
 
-    if (res_slots[i].data == NULL || res_slots[i].data == NAT_PTR_NONE)
+    if (res_slots[i].data == NULL || res_slots[i].data == PTR_NONE)
         return 0;
-    data = nat_map_n64(res_slots[i].data);
+    data = n64_map(res_slots[i].data);
     if (res_slots[i].sub != 0)
-        data = data >= 0x80000000u && data - 0x80000000u < GC_RDRAM_SIZE && (data & 3u) == 0 ? nat_peek_u32(data) : 0;
+        data = data >= 0x80000000u && data - 0x80000000u < GC_RDRAM_SIZE && (data & 3u) == 0 ? n64_peek_u32(data) : 0;
     return data >= 0x80000000u && data - 0x80000000u < GC_RDRAM_SIZE ? data : 0;
 }
 
-/* The bank of resource slot `slot` lies in that slot's heap block (the loader fixes texture_tabs[slot].first up into the block it loaded: nat_res_typed.c), so
+/* The bank of resource slot `slot` lies in that slot's heap block (the loader fixes texture_tabs[slot].first up into the block it loaded: res_typed.c), so
  * its records end with the block (the payload and the slot's block_size, when the case names both) and before the header of any other resource slot's block
  * that starts after n64 (heap blocks do not overlap). A font block after a font's texture bank is such a block: the glyph records a text call reads there
  * are the font's, not records of the bank. Returns `end`, or the lower bound these give. */
@@ -178,7 +178,7 @@ static inline s32 dc_texture_bank_count(unsigned slot)
     s32 count = texture_tabs[slot].count, named;
     u32 word, n64, ids_end, last;
 
-    if (count == 0 && dc_extent_word(nat_map_n64(&texture_tabs[slot].count), &word))
+    if (count == 0 && dc_extent_word(n64_map(&texture_tabs[slot].count), &word))
         count = (s32)word;
     if (count < 0)
         count = 0;
@@ -196,14 +196,14 @@ static inline s32 dc_texture_bank_count(unsigned slot)
                 count = (s32)nt_rd8(font + 11u);
         }
     }
-    n64 = nat_map_n64(texture_tabs[slot].first);
+    n64 = n64_map(texture_tabs[slot].first);
     ids_end = dc_res_block_bound(n64, n64 + DC_TEXTURE_BANK_IDS * DC_TEXTURE_ENTRY_N64, slot);
     if (!dc_case_last_named_in(n64, dc_loader_table_after(n64, ids_end, slot, 1), dc_loader_table_after(n64, ids_end, slot, 0), DC_TEXTURE_ENTRY_N64, &last))
         return count;
     named = (s32)((last - n64) / DC_TEXTURE_ENTRY_N64) + 1;
     if (named <= count)
         return count;
-    nat_ser_extent_note("case-named", n64, (u32)named, "dc texture bank: the records the call names past texture_tabs[].count (case or session)");
+    n64_ser_extent_note("case-named", n64, (u32)named, "dc texture bank: the records the call names past texture_tabs[].count (case or session)");
     return named;
 }
 
@@ -211,7 +211,7 @@ static inline s32 dc_texture_bank_count(unsigned slot)
 static inline NlTexture *dc_texture_bank_make(u32 n64, s32 count, const char *what)
 {
     if (count == 0) {
-        nat_ser_extent_note("gap", n64, 0, "dc texture bank: texture_tabs[].count is in neither the case nor its session, the call names no record");
+        n64_ser_extent_note("gap", n64, 0, "dc texture bank: texture_tabs[].count is in neither the case nor its session, the call names no record");
         return NULL;
     }
     if (n64 < 0x80000000u || n64 - 0x80000000u + (u32)count * DC_TEXTURE_ENTRY_N64 > GC_RDRAM_SIZE)
@@ -230,13 +230,13 @@ static inline void dc_texture_banks_prepare_n(const char *what)
             s32 count = dc_texture_bank_count(slot);
             NlTexture *host;
 
-            if ((nat_obj_n64(texture_tabs[slot].first) == 0 || !dc_texture_object_holds(texture_tabs[slot].first, count)) &&
-                (host = dc_texture_bank_make(nat_map_n64(texture_tabs[slot].first), count, what)) != NULL)
+            if ((n64_obj_n64(texture_tabs[slot].first) == 0 || !dc_texture_object_holds(texture_tabs[slot].first, count)) &&
+                (host = dc_texture_bank_make(n64_map(texture_tabs[slot].first), count, what)) != NULL)
                 texture_tabs[slot].first = host;
         }
         /* the bank the call loads: as many records as the count word holds at the call's exit (the loader stores both words) */
-        if (dc_case_exit_word(nat_map_n64(&texture_tabs[slot].first), &exit_first) && exit_first != 0 && exit_first != 0xFFFFFFFFu)
-            (void)dc_texture_bank_make(exit_first, dc_case_exit_word(nat_map_n64(&texture_tabs[slot].count), &exit_count) && (s32)exit_count > 0 ?
+        if (dc_case_exit_word(n64_map(&texture_tabs[slot].first), &exit_first) && exit_first != 0 && exit_first != 0xFFFFFFFFu)
+            (void)dc_texture_bank_make(exit_first, dc_case_exit_word(n64_map(&texture_tabs[slot].count), &exit_count) && (s32)exit_count > 0 ?
                                                        (s32)exit_count : dc_texture_bank_count(slot), what);
     }
 }
@@ -258,10 +258,10 @@ static inline void dc_texture_banks_map(void)
  * dc_texture_banks_prepare, any other entry (a bank whose table words the recorded call did not touch) is made here, one 0x24-byte record at its address. */
 static inline NlTexture *dc_texture_entry(u32 n64)
 {
-    NlTexture *host = (NlTexture *)nat_map_host(n64);
+    NlTexture *host = (NlTexture *)n64_map_host(n64);
     u32 k, w;
 
-    if (!nat_is_token(host) && !dc_in_raw(host))
+    if (!is_token(host) && !dc_in_raw(host))
         return host;
     host = (NlTexture *)calloc(1, sizeof *host);
     for (k = 0; k < 16; k++)
@@ -275,7 +275,7 @@ static inline NlTexture *dc_texture_entry(u32 n64)
     host->image = w != 0 ? dc_image_ptr(w) : NULL;
     host->flags = nt_rd32(n64 + 0x1C);
     host->spare = nt_rd32(n64 + 0x20);
-    nat_foreign_add(n64, DC_TEXTURE_ENTRY_N64, host, (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture entry");
+    foreign_add(n64, DC_TEXTURE_ENTRY_N64, host, (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture entry");
     return host;
 }
 
@@ -299,16 +299,16 @@ static inline void dc_blit_pool_infos_view(void)
     unsigned i;
 
     for (i = 0; i < sizeof blits / sizeof blits[0]; i++) {
-        const NatForeign *f;
+        const ForeignRun *f;
         u32 n64;
 
-        if (blits[i].info == NULL || blits[i].info == NAT_PTR_NONE)
+        if (blits[i].info == NULL || blits[i].info == PTR_NONE)
             continue;
-        n64 = nat_map_n64(blits[i].info);
-        f = nat_foreign_find(n64 & 0x1FFFFFFFu);
+        n64 = n64_map(blits[i].info);
+        f = foreign_find(n64 & 0x1FFFFFFFu);
         if (f != NULL && f->elem_n64 == DC_TEXTURE_ENTRY_N64)
             continue;                                   /* an entry of a bank made here already */
-        if (!nat_is_token(blits[i].info) && !dc_in_raw(blits[i].info)) {
+        if (!is_token(blits[i].info) && !dc_in_raw(blits[i].info)) {
             /* a record the state import made over the entry's bytes (the BlitTexture view of the directory block a heap holds): the game's info is the
              * loader's entry, decoded from the same words */
             NlTexture *host = (NlTexture *)calloc(1, sizeof *host);
@@ -324,7 +324,7 @@ static inline void dc_blit_pool_infos_view(void)
             host->image = w != 0 ? dc_image_ptr(w) : NULL;
             host->flags = nt_rd32(n64 + 0x1C);
             host->spare = nt_rd32(n64 + 0x20);
-            nat_foreign_add(n64, DC_TEXTURE_ENTRY_N64, host, (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture entry");
+            foreign_add(n64, DC_TEXTURE_ENTRY_N64, host, (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture entry");
             blits[i].info = (BlitTexture *)host;
             continue;
         }
@@ -334,16 +334,16 @@ static inline void dc_blit_pool_infos_view(void)
 
 
 /* A blit's name is the address of a string of the ROM data; the model keeps that data as words of the host's order where it has members over it, so the
- * bytes a C string read sees there are in the wrong order. The name becomes a byte view of the same N64 address (nat_bytes_view: the bytes as the game reads
+ * bytes a C string read sees there are in the wrong order. The name becomes a byte view of the same N64 address (n64_bytes_view: the bytes as the game reads
  * them, mapped back to the address on export). */
 static inline void dc_blit_name_view(Blit *blit)
 {
     u32 n64;
 
-    if (blit == NULL || blit->name == NULL || blit->name == NAT_PTR_NONE)
+    if (blit == NULL || blit->name == NULL || blit->name == PTR_NONE)
         return;
-    n64 = nat_map_n64(blit->name);
-    blit->name = (void *)nat_bytes_view(n64, 48);
+    n64 = n64_map(blit->name);
+    blit->name = (void *)n64_bytes_view(n64, 48);
 }
 
 /* the same for every blit of the pool: the names of the blits the case holds are ROM string addresses too, and the functions that update blits look their
@@ -353,8 +353,8 @@ static inline void dc_blit_pool_names_view(void)
     unsigned i;
 
     for (i = 0; i < sizeof blits / sizeof blits[0]; i++)
-        if (blits[i].name != NULL && blits[i].name != NAT_PTR_NONE && nat_is_token(blits[i].name))
-            blits[i].name = (u8 *)nat_bytes_view(nat_map_n64(blits[i].name), 48);
+        if (blits[i].name != NULL && blits[i].name != PTR_NONE && is_token(blits[i].name))
+            blits[i].name = (u8 *)n64_bytes_view(n64_map(blits[i].name), 48);
 }
 
 /* A directory entry the model keeps as the words of a member (no token: the address lies inside a native block), made a host NlTexture decoded from the
@@ -383,7 +383,7 @@ static inline NlTexture *dc_texture_entry_decode(u32 n64)
     host->image = w != 0 ? dc_image_ptr(w) : NULL;
     host->flags = nt_rd32(n64 + 0x1C);
     host->spare = nt_rd32(n64 + 0x20);
-    nat_foreign_add(n64, DC_TEXTURE_ENTRY_N64, host, (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture entry");
+    foreign_add(n64, DC_TEXTURE_ENTRY_N64, host, (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture entry");
     if (nmade < 16) {
         made_n64[nmade] = n64;
         made_host[nmade++] = host;
@@ -397,8 +397,8 @@ static inline void dc_blit_descs_view(BlitDescriptor *desc, unsigned count)
     unsigned i;
 
     for (i = 0; i < count; i++)
-        if (desc[i].texname != NULL && desc[i].texname != NAT_PTR_NONE && nat_is_token(desc[i].texname))
-            desc[i].texname = (u8 *)nat_bytes_view(nat_map_n64(desc[i].texname), 48);
+        if (desc[i].texname != NULL && desc[i].texname != PTR_NONE && is_token(desc[i].texname))
+            desc[i].texname = (u8 *)n64_bytes_view(n64_map(desc[i].texname), 48);
 }
 
 /* the glyph page textures of the text state are directory entries of the font's bank too: a token or raw run pointer (no heap holds the entry) becomes the host
@@ -410,12 +410,12 @@ static inline void dc_text_pages_view(void)
     unsigned i;
 
     for (i = 0; i < sizeof text.page_tex / sizeof text.page_tex[0]; i++) {
-        if (text.page_tex[i] == NULL || text.page_tex[i] == NAT_PTR_NONE)
+        if (text.page_tex[i] == NULL || text.page_tex[i] == PTR_NONE)
             continue;
-        if (nat_is_token(text.page_tex[i]) || dc_in_raw(text.page_tex[i]))
-            text.page_tex[i] = dc_texture_entry(nat_map_n64(text.page_tex[i]));
+        if (is_token(text.page_tex[i]) || dc_in_raw(text.page_tex[i]))
+            text.page_tex[i] = dc_texture_entry(n64_map(text.page_tex[i]));
         else
-            text.page_tex[i] = dc_texture_entry_decode(nat_map_n64(text.page_tex[i]));
+            text.page_tex[i] = dc_texture_entry_decode(n64_map(text.page_tex[i]));
     }
 }
 
@@ -430,12 +430,12 @@ static inline void dc_input_buffer_tex_view(void)
 
         if (i < sizeof ui_sprites / sizeof ui_sprites[0] && (ui_sprites[i].flags & 0x80u))
             continue;
-        if (t == NULL || t == NAT_PTR_NONE)
+        if (t == NULL || t == PTR_NONE)
             continue;
-        if (nat_is_token(t) || dc_in_raw(t))
-            input_buffer[i].tex = dc_texture_entry(nat_map_n64(t));
+        if (is_token(t) || dc_in_raw(t))
+            input_buffer[i].tex = dc_texture_entry(n64_map(t));
         else
-            input_buffer[i].tex = dc_texture_entry_decode(nat_map_n64(t));
+            input_buffer[i].tex = dc_texture_entry_decode(n64_map(t));
     }
 }
 
@@ -453,9 +453,9 @@ static inline void dc_model_banks_prepare(void)
         s32 count = model_tabs[bank].count;
         NlModel *host;
 
-        if (model_tabs[bank].ptr == NULL || count <= 0 || count > 8192 || nat_obj_n64(model_tabs[bank].ptr) != 0)
+        if (model_tabs[bank].ptr == NULL || count <= 0 || count > 8192 || n64_obj_n64(model_tabs[bank].ptr) != 0)
             continue;
-        n64 = nat_map_n64(model_tabs[bank].ptr);
+        n64 = n64_map(model_tabs[bank].ptr);
         host = (NlModel *)calloc((size_t)count, sizeof *host);
         for (i = 0; i < (u32)count; i++) {
             u32 e = n64 + i * DC_MODEL_ENTRY_N64;
@@ -471,7 +471,7 @@ static inline void dc_model_banks_prepare(void)
             host[i].spare = nt_rd16(e + 0x14);
             host[i].nlevels = (s16)nt_rd16(e + 0x16);
         }
-        nat_foreign_add(n64, (u32)count * DC_MODEL_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_MODEL_ENTRY_N64, (u32)sizeof *host, "dc model bank");
+        foreign_add(n64, (u32)count * DC_MODEL_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_MODEL_ENTRY_N64, (u32)sizeof *host, "dc model bank");
         model_tabs[bank].ptr = host;
     }
 }
@@ -496,7 +496,7 @@ static inline u8 *dc_colors_view(u32 n64)
     for (i = 0; i < nmade; i++)
         if (made_n64[i] == n64)
             return made_view[i];
-    v = (u8 *)nat_bytes_view(n64, 512);
+    v = (u8 *)n64_bytes_view(n64, 512);
     if (nmade < 256) {
         made_n64[nmade] = n64;
         made_view[nmade++] = v;
@@ -513,9 +513,9 @@ static inline void dc_palette_banks_prepare(void)
         s32 count = palette_tabs[bank].count;
         NlPalette *host;
 
-        if (palette_tabs[bank].pal == NULL || count <= 0 || count > 8192 || nat_obj_n64(palette_tabs[bank].pal) != 0)
+        if (palette_tabs[bank].pal == NULL || count <= 0 || count > 8192 || n64_obj_n64(palette_tabs[bank].pal) != 0)
             continue;
-        n64 = nat_map_n64(palette_tabs[bank].pal);
+        n64 = n64_map(palette_tabs[bank].pal);
         host = (NlPalette *)calloc((size_t)count, sizeof *host);
         for (i = 0; i < (u32)count; i++) {
             u32 e = n64 + i * DC_PALETTE_ENTRY_N64;
@@ -528,7 +528,7 @@ static inline void dc_palette_banks_prepare(void)
             host[i].spare = nt_rd16(e + 0x12);
             host[i].colors = dc_colors_view(w);
         }
-        nat_foreign_add(n64, (u32)count * DC_PALETTE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_PALETTE_ENTRY_N64, (u32)sizeof *host, "dc palette bank");
+        foreign_add(n64, (u32)count * DC_PALETTE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_PALETTE_ENTRY_N64, (u32)sizeof *host, "dc palette bank");
         palette_tabs[bank].pal = host;
     }
 }
@@ -550,7 +550,7 @@ static inline void dc_input_buffer_palettes_view(void)
 
         if (i < sizeof ui_sprites / sizeof ui_sprites[0] && (ui_sprites[i].flags & 0x80u))
             continue;
-        if (t == NULL || t == NAT_PTR_NONE || nat_is_token(t) || input_buffer[i].pal != NULL)
+        if (t == NULL || t == PTR_NONE || is_token(t) || input_buffer[i].pal != NULL)
             continue;
         bank = (unsigned)(input_buffer[i].model >> 10);
         idx = t->palette >= 0 ? t->palette : (t->fmt != 0 && t->fmt != 3 ? 0 : -1);
@@ -565,10 +565,10 @@ static inline void dc_input_buffer_palettes_view(void)
 
         if (need[bank] < 0 || palette_tabs[bank].pal == NULL)
             continue;
-        if (!(nat_is_token(palette_tabs[bank].pal) || dc_in_raw(palette_tabs[bank].pal)) && nat_record_n64(palette_tabs[bank].pal + need[bank], &at) &&
-            at == nat_map_n64(palette_tabs[bank].pal) + (u32)need[bank] * DC_PALETTE_ENTRY_N64)
+        if (!(is_token(palette_tabs[bank].pal) || dc_in_raw(palette_tabs[bank].pal)) && n64_record_n64(palette_tabs[bank].pal + need[bank], &at) &&
+            at == n64_map(palette_tabs[bank].pal) + (u32)need[bank] * DC_PALETTE_ENTRY_N64)
             continue;                                   /* the import's array holds every record the slots index */
-        n64 = nat_map_n64(palette_tabs[bank].pal);
+        n64 = n64_map(palette_tabs[bank].pal);
         n = (u32)need[bank] + 1;
         host = (NlPalette *)calloc(n, sizeof *host);
         for (i = 0; i < n; i++) {
@@ -582,12 +582,12 @@ static inline void dc_input_buffer_palettes_view(void)
             host[i].spare = nt_rd16(e + 0x12);
             host[i].colors = dc_colors_view(w);
         }
-        nat_foreign_add(n64, n * DC_PALETTE_ENTRY_N64, host, n * (u32)sizeof *host, DC_PALETTE_ENTRY_N64, (u32)sizeof *host, "dc palette bank");
+        foreign_add(n64, n * DC_PALETTE_ENTRY_N64, host, n * (u32)sizeof *host, DC_PALETTE_ENTRY_N64, (u32)sizeof *host, "dc palette bank");
         palette_tabs[bank].pal = host;
     }
     /* the image whose palette was loaded last (ui_palette_set skips a load of the same image): an address of colour data no member holds is the byte view the
      * records' colours are, so that the same address is the same pointer */
-    if (ui_palette_img != NULL && (nat_is_token(ui_palette_img) || dc_in_raw(ui_palette_img)))
-        ui_palette_img = dc_colors_view(nat_map_n64(ui_palette_img));
+    if (ui_palette_img != NULL && (is_token(ui_palette_img) || dc_in_raw(ui_palette_img)))
+        ui_palette_img = dc_colors_view(n64_map(ui_palette_img));
 }
 #endif

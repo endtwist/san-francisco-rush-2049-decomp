@@ -10,8 +10,8 @@
  *
  * ROM: 0x80096130 (264 bytes)
  */
-#include "native/nat_host.h"
-#include "native/nat_idx.h"
+#include "native/host.h"
+#include "native/array_idx.h"
 void heap_free(void *payload, s32 tag);
 
 extern void (*race_load_spin_hook)(void);
@@ -21,7 +21,7 @@ void res_slot_release(s32 i)
 {
     ResSlot *slot;
 
-    NAT_IDX(i, 64);
+    ARRAY_IDX(i, 64);
     slot = &res_slots[i];
     if (slot->data == NULL)
         return;
@@ -30,9 +30,9 @@ void res_slot_release(s32 i)
             pp_fault("race_load: gfx task count != 0 and no host spin hook (only the threaded boot can wait here)", (u32)taskcount);
         race_load_spin_hook();
     }
-    nat_heap_lock_take();
+    heap_mutex_take();
     heap_free(slot->data, 0);
-    nat_heap_lock_give();
+    heap_mutex_give();
     slot->data = NULL;
     model_tabs[i].ptr = NULL;
     model_tabs[i].count = 0;

@@ -15,8 +15,8 @@
  * ROM: 0x800BA7C4 (732 bytes)
  */
 #include "native/types.h"
-#include "native/nat_track_b6.h"
-#include "native/nat_track_u6.h"
+#include "native/track_b6.h"
+#include "native/track_u6.h"
 
 s16 gate_road_cross_find(const RoadPoint *points, s32 count, s16 gate_index);
 s16 gate_route_cross_find(const Checkpoint *gate, const NlRoutePt8 *points, s32 count);
@@ -32,7 +32,7 @@ static s16 road_cross(s16 gate)
 /* The crossing of gate `gate` on the route `path` (its route_count(path) points). */
 static s16 route_cross(s16 gate, s16 path)
 {
-    return gate_route_cross_find(&checkpoints[nat_idx(gate, 10)], routes[nat_idx(path, 4)].points, route_count(path));
+    return gate_route_cross_find(&checkpoints[array_idx(gate, 10)], routes[array_idx(path, 4)].points, route_count(path));
 }
 
 void gate_cross_indices_update(s16 mode)
@@ -62,7 +62,7 @@ void gate_cross_indices_update(s16 mode)
     lap1_end = cp_hdr.finish_checkpoint > 0 ? cp_hdr.finish_checkpoint : cp_hdr.count;
     for (k = 0; k < cp_hdr.count; k++) {
         next = (k + 1 == cp_hdr.count) ? cp_hdr.loop_checkpoint : k + 1;
-        checkpoints[nat_idx(k, 10)].seglen = race_road_length((s32)checkpoints[k].node, (s32)checkpoints[nat_idx(next, 10)].node);
+        checkpoints[array_idx(k, 10)].seglen = race_road_length((s32)checkpoints[k].node, (s32)checkpoints[array_idx(next, 10)].node);
         if (k < lap1_end)
             lap1_length = lap1_length + checkpoints[k].seglen;
         if (k >= cp_hdr.loop_checkpoint)

@@ -9,8 +9,8 @@
  *
  * ROM: 0x80087A08 (10048 bytes)
  */
-#include "native/nat_gfx2d.h"
-#include "native/nat_gbi.h"
+#include "native/gfx2d.h"
+#include "native/gbi.h"
 void pp_ui_draw_flags_set(u32 mask);
 void pp_ui_draw_mode_set(s32 mode);
 s32 pp_tex_dim_log2(s32 arg0);

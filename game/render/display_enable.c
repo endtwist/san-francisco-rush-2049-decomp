@@ -9,16 +9,16 @@
  * ROM: 0x800C8FA4 (316 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
-#include "native/nat_heap.h"
+#include "native/host.h"
+#include "native/heap.h"
 void heap_free(void *payload, s32 tag);
 void sync_maxpath_to_checkpoint(void);
 
 static void overlay_release(void)
 {
-    nat_heap_lock_take();
+    heap_mutex_take();
     heap_free(overlay_region(), 0);   /* the overlay region: loaded and released as one heap block */
-    nat_heap_lock_give();
+    heap_mutex_give();
 }
 
 void pp_display_enable(s32 on)

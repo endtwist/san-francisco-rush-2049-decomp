@@ -7,7 +7,7 @@
  * ROM: 0x8010E694 (152 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 void pp_rotateuv(const f32 *angles, f32 *mat);
 void effect_node_free(EffectNode *node, s32 unlink);
 

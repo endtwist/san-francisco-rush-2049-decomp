@@ -515,7 +515,7 @@ def global_names(rows):
         if kind == 'record-type':
             extra = [(tok + '_s', new + '_s')]
         if kind == 'model-type':
-            extra = [('NAT_SID_' + tok, 'NAT_SID_' + new)]
+            extra = [('SID_' + tok, 'SID_' + new)]
         for o, n in extra:
             glob[o] = n
         if kind in STRICT_KINDS:

@@ -11,9 +11,9 @@
  *
  * ROM: 0x800DB81C (2148 bytes)
  */
-#include "native/nat_locks.h"
-#include "native/nat_bounds.h"
-#include "native/nat_level_obj.h"
+#include "native/mutexes.h"
+#include "native/array_bounds.h"
+#include "native/level_obj.h"
 void pp_menu_input_sound_play(s32 arg0);
 void pp_pak_note_scan(u32 a0, u32 a1);
 
@@ -55,11 +55,11 @@ static void post_sound_command(u8 kind)
 {
     SndCmdSlot *msg;
 
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     msg = snd_cmd_alloc();
     msg->kind = kind;
-    nat_lock_give(NAT_LOCK_SOUND);
-    nat_snd_cmd_send(msg);
+    mutex_give(MUTEX_SOUND);
+    snd_cmd_send(msg);
 }
 
 static void reset_sequence(void)
@@ -72,7 +72,7 @@ static void reset_sequence(void)
 /* the pad edge word of the player that opened the menu */
 static u32 menu_flags(void)
 {
-    return NAT_AT(players, SELECTED_PLAYER).edge;
+    return ARRAY_AT(players, SELECTED_PLAYER).edge;
 }
 
 void pp_RaceStateMachine_Update(void)
@@ -91,17 +91,17 @@ void pp_RaceStateMachine_Update(void)
         if (n <= 0)
             return;
         for (i = 0; i < n; i++) {
-            int hit = (NAT_AT(players, i).edge & 1) != 0;
+            int hit = (ARRAY_AT(players, i).edge & 1) != 0;
 
             if (!hit)
-                hit = NAT_AT(pads, i).connected == 0;
+                hit = ARRAY_AT(pads, i).connected == 0;
             if (hit)
                 break;
         }
         if (i >= n)
             return;
         SELECTED_PLAYER = i;
-        CONTROLLER_PRESENT = (u8)(NAT_AT(pads, i).connected == 0);
+        CONTROLLER_PRESENT = (u8)(ARRAY_AT(pads, i).connected == 0);
         pp_pause_panel_setup(1);
         menurow = 0;
         gScTimeEnabled = 1;
@@ -130,7 +130,7 @@ void pp_RaceStateMachine_Update(void)
                 break;
             case 1: pp_pause_panel_setup(5); break;
             case 2:
-                NAT_AT(player_board_active, SELECTED_PLAYER) = 1;
+                ARRAY_AT(player_board_active, SELECTED_PLAYER) = 1;
                 pp_pause_panel_setup(4);
                 break;
             case 3: pp_pause_panel_setup(2); break;
@@ -240,7 +240,7 @@ void pp_RaceStateMachine_Update(void)
     }
     state = (u32)MENU_STATE;
     if (state != 0) {
-        const PadState *pad = &NAT_AT(pads, SELECTED_PLAYER);
+        const PadState *pad = &ARRAY_AT(pads, SELECTED_PLAYER);
 
         if ((u32)(pad->connected == 0) != (u32)(s32)CONTROLLER_PRESENT) {
             CONTROLLER_PRESENT = (u8)(pad->connected == 0);

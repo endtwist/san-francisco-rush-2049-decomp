@@ -9,8 +9,8 @@
  *
  * ROM: 0x800D5A04 (428 bytes)
  */
-#include "native/nat_locks.h"
-#include "native/nat_idx.h"
+#include "native/mutexes.h"
+#include "native/array_idx.h"
 s32 split_views_setup_2p_narrow(s32 players);
 SndCmdSlot * snd_cmd_alloc(void);
 void race_countdown_numbers_draw(s32 show);
@@ -36,11 +36,11 @@ static void post_sound_command(u8 kind)
 {
     SndCmdSlot *msg;
 
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     msg = snd_cmd_alloc();
     msg->kind = kind;
-    nat_lock_give(NAT_LOCK_SOUND);
-    nat_snd_cmd_send(msg);
+    mutex_give(MUTEX_SOUND);
+    snd_cmd_send(msg);
 }
 
 void race_teardown(void)
@@ -54,7 +54,7 @@ void race_teardown(void)
         players_hud_blit = NULL;
     }
     for (i = 0; i < num_cars; i++)
-        car_sound_reset(cars[NAT_IDX(i, 9)].slot);
+        car_sound_reset(cars[ARRAY_IDX(i, 9)].slot);
     pp_players_frame_update();
     snd_listeners_free();
     while (freelist != NULL)

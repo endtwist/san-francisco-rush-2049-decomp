@@ -7,14 +7,14 @@
  * sample_cache_newest) and links all nodes into the free list
  * (sample_cache_free), each pointing at its line.
  *
- * The nodes are heap records: node i is the SampleCacheLine made at the node block's address + i * 24 (nat_obj_new), wherever the block lands (the
+ * The nodes are heap records: node i is the SampleCacheLine made at the node block's address + i * 24 (n64_obj_new), wherever the block lands (the
  * voice count moves it; heap_free of the block drops them). sample_cache_lines, node 0, is the block's address (hw_sample_cache_free frees it).
  *
  * ROM: 0x800123A8 (628 bytes)
  */
 #include "musyx_hooks.h"
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 #include "musyx_native.h"
 #include "musyx.h"
 

@@ -17,7 +17,7 @@
  * ROM: 0x80093B20 (3280 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "scene_native.h"
 
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -57,11 +57,11 @@ static u32 color_byte(u32 word, s32 k)
  * the road polygon under the wheel (cnt & 0x7FF when cnt & 0x30, so field 0); update_game_data copies those words to the CarData record this reads;
  * respawn and init_road clear them. Over the polygon tables of all 19 road resources (139_road_TRACK1 .. 157_road_OBSTACLE1) the largest field
  * is 25 (tools/native/road_palette_index.py). A field of 26..31 (no road holds one) reads the words the original's address names past the
- * palette (NAT_AT_RUN). */
+ * palette (ARRAY_AT_RUN). */
 #define PALETTE_WORDS 26
 static u32 palette_pick(const u32 *palette, u16 flags)
 {
-    return NAT_AT_RUN(palette, PALETTE_WORDS, (flags & 63488) >> 11);
+    return ARRAY_AT_RUN(palette, PALETTE_WORDS, (flags & 63488) >> 11);
 }
 
 static u32 with_alpha(u32 word, u32 alpha)
@@ -95,15 +95,15 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
         return;
     }
     tex0 = SCENE_NODE(slot).id;
-    c = &NAT_AT(game_car, car);
+    c = &ARRAY_AT(game_car, car);
     hidden = (c->flags & 16) != 0;
-    mdl = &NAT_AT(car_part_slots, car);
+    mdl = &ARRAY_AT(car_part_slots, car);
     m14 = mdl->node;
     m10 = mdl->companion_node_a;
-    st = &NAT_AT(cars, car);
+    st = &ARRAY_AT(cars, car);
     if (st->car_type == 2)
         pp_car_exhaust_flames_update(car, hidden);
-    palette = (const u32 *)NAT_AT(venue_ptr_table, track_index);   /* the 26 colour words of the track's palette (venue_palettes) */
+    palette = (const u32 *)ARRAY_AT(venue_ptr_table, track_index);   /* the 26 colour words of the track's palette (venue_palettes) */
     p0 = palette_pick(palette, (u16)c->sound_flags_0);
     p3 = palette_pick(palette, (u16)c->sound_flags_3);
     p1 = palette_pick(palette, (u16)c->sound_flags_1);
@@ -116,10 +116,10 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
     if (20.0f <= f0) {
         f2 = (f0 - 20.0f) * wheel_gap_blend_scale;
         if (1.0f < f2) {
-            col_a = palette[NAT_AT(track_blend_palette_index, track_index)];
+            col_a = palette[ARRAY_AT(track_blend_palette_index, track_index)];
             sel = 1;
         } else if (0.0f < f2) {
-            u32 other = palette[NAT_AT(track_blend_palette_index, track_index)];
+            u32 other = palette[ARRAY_AT(track_blend_palette_index, track_index)];
 
             g = 1.0f - f2;
             for (k = 0; k < 3; k++)
@@ -132,8 +132,8 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
     }
     c->texture1 = c->texture0;
     c->texture0 = col_a;
-    col_b0 = NAT_AT(track_car_body_colors, track_index).first;
-    col_b1 = NAT_AT(track_car_body_colors, track_index).second;
+    col_b0 = ARRAY_AT(track_car_body_colors, track_index).first;
+    col_b1 = ARRAY_AT(track_car_body_colors, track_index).second;
     if (c->in_tunnel != 0) {
         if (c->color < 32)
             c->color = 0;
@@ -228,7 +228,7 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
         scene_node_hide(m10, 1, 15);
         return;
     }
-    t = NAT_AT(texframes, (s16)(car * 3 + 1)).res_id;
+    t = ARRAY_AT(texframes, (s16)(car * 3 + 1)).res_id;
     a3 = c->view_slot;
     {
         ModelRec *node = &SCENE_NODE((s16)m10);

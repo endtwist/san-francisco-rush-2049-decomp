@@ -15,7 +15,7 @@ static PPRet dc_thunk_fill_window(const PPArg *a)
 
     memset(&r, 0, sizeof r);
     dc_begin();
-    s = (internal_state *)dc_arg_struct(NAT_SID_internal_state, a[0].v.i);
+    s = (internal_state *)dc_arg_struct(SID_internal_state, a[0].v.i);
     DC_ZSTATE_CALL(s, a[0].v.i, fill_window(s));
     dc_end();
     return r;

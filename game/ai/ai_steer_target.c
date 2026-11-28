@@ -15,7 +15,7 @@
  * ROM: 0x800E398C
  */
 #include "ai/ai_route.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
@@ -39,11 +39,11 @@ static void clear_vec(f32 *v)
 void pp_ai_steer_target(s32 n_in)
 {
     s16 n = (s16)n_in;
-    Car *car = &NAT_AT(cars, n);
-    CarData *rec = &NAT_AT(game_car, n);
+    Car *car = &ARRAY_AT(cars, n);
+    CarData *rec = &ARRAY_AT(game_car, n);
     f32 *target = &rec->nav_target_x;
-    f32 *prev = NAT_AT(ai_prev, n).v;
-    f32 *base = NAT_AT(ai_base, n).v;
+    f32 *prev = ARRAY_AT(ai_prev, n).v;
+    f32 *base = ARRAY_AT(ai_base, n).v;
     const Car *last = car;
     f32 d[3], l[3];
     NlRoutePt8 pt;
@@ -101,13 +101,13 @@ void pp_ai_steer_target(s32 n_in)
         for (k = 0; k < 3; k++)
             mypos[k] = car->reckonRWR[k];
         for (i = 0; i < num_cars; i++) {
-            s16 o = NAT_AT(cars, i).slot;
+            s16 o = ARRAY_AT(cars, i).slot;
             const Car *oc;
             f32 qx, qz, x;
 
             if (o == n)
                 continue;
-            oc = &NAT_AT(cars, o);
+            oc = &ARRAY_AT(cars, o);
             last = oc;
             for (k = 0; k < 3; k++)
                 d[k] = oc->reckonRWR[k] - mypos[k];

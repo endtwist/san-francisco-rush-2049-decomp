@@ -8,9 +8,9 @@
  * reload (ROM text_font_tables_refresh), the slot-data lookup and an empty debug hook.
  *
  * ROM: 0x800ED7B4 (80 bytes)  text_line_spacing_set
- * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the private copies of the refresh, the slot-data lookup and the debug hook are nat_text_font_tables_refresh without its force branch (every caller passes 0) and the empty hook is dropped.
+ * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/font.h); the private copies of the refresh, the slot-data lookup and the debug hook are font_tables_refresh without its force branch (every caller passes 0) and the empty hook is dropped.
  */
-#include "native/nat_font.h"
+#include "native/font.h"
 
 void pp_text_line_spacing_set(s16 a);
 
@@ -18,7 +18,7 @@ void pp_text_line_spacing_set(s16 a);
 void pp_text_line_spacing_set(s16 a)
 {
     if (a < 0) {
-        nat_text_font_tables_refresh();
+        font_tables_refresh();
         text.line_gap = (s8)text.bank->hdr.b4;
     } else {
         text.line_gap = (s8)(u8)a;

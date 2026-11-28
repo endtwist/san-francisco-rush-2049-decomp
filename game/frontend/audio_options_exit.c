@@ -11,8 +11,8 @@
  * ROM: 0x800D6698 (296 bytes)
  *
  */
-#include "native/nat_bounds.h"
-#include "native/nat_locks.h"
+#include "native/array_bounds.h"
+#include "native/mutexes.h"
 
 SndCmdSlot *snd_cmd_alloc(void);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
@@ -26,12 +26,12 @@ void view_frame_quads_free(void);
 /* the scene-node handle of row k of the page */
 static s32 row_handle(s32 k)
 {
-    return NAT_AT(audio_options_row_data, k).handle;
+    return ARRAY_AT(audio_options_row_data, k).handle;
 }
 
 static void row_handle_clear(s32 k)
 {
-    NAT_AT(audio_options_row_data, k).handle = HANDLE_NONE;
+    ARRAY_AT(audio_options_row_data, k).handle = HANDLE_NONE;
 }
 
 void pp_audio_options_exit(void)
@@ -39,11 +39,11 @@ void pp_audio_options_exit(void)
     SndCmdSlot *cmd;
     s32 k;
 
-    nat_snd_lock_take();
+    snd_mutex_take();
     cmd = snd_cmd_alloc();
     cmd->kind = 1;
-    nat_snd_lock_release();
-    nat_snd_cmd_send(cmd);
+    snd_mutex_release();
+    snd_cmd_send(cmd);
     if (audio_options.open != 0) {
         for (k = 0; k < PAGE_ROWS; k++) {
             s32 handle = row_handle(k);

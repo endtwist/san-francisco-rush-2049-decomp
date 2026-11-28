@@ -8,18 +8,18 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 
 /* the 134 controller bytes of a channel: set s channel c is channel s * 16 + c of the table, the default set (255) follows the 8 sets; a controller
- * past the 134 bytes names the next channel's, a set past the table what follows it (NAT_AT) */
+ * past the 134 bytes names the next channel's, a set past the table what follows it (ARRAY_AT) */
 static MidiChannelControls *mx_midi_ctrl(u8 channel, u8 set)
 {
     s32 index = set != 255 ? set * 16 + channel : 128 + channel;
-    return &NAT_AT(midi_ctrl_channels, index);
+    return &ARRAY_AT(midi_ctrl_channels, index);
 }
 
 void inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value)
 {
-    NAT_AT(mx_midi_ctrl(channel, set)->ctrl, controller) = (u8)(value & 0x7F);
+    ARRAY_AT(mx_midi_ctrl(channel, set)->ctrl, controller) = (u8)(value & 0x7F);
 }

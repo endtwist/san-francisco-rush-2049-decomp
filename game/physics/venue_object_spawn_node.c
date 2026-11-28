@@ -14,9 +14,9 @@
  *
  * ROM: 0x800ABCC8
  */
-#include "native/nat_bounds.h"
-#include "native/nat_track_u6.h"
-#include "native/nat_host.h"
+#include "native/array_bounds.h"
+#include "native/track_u6.h"
+#include "native/host.h"
 #include "venue_native.h"
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);   /* render/scene_node_create.c (the hub contract: the transform the node follows) */
 s32 road_box_scene_find(const SceneBoxV *box, const f32 *position);   /* track/road_box_scene_find.c */
@@ -67,10 +67,10 @@ static s32 name_contains(const u8 *name, const char *needle)
     return found != 0;
 }
 
-_Static_assert(sizeof(LevelObjPool) == sizeof(NatPool) && offsetof(LevelObjPool, active) == offsetof(NatPool, active) && offsetof(LevelObjPool, free) == offsetof(NatPool, free) &&
-               offsetof(LevelObjPool, doubly) == offsetof(NatPool, doubly), "LevelObjPool is not a NatPool");
-_Static_assert(sizeof(ObjPool) == sizeof(NatPool) && offsetof(ObjPool, active) == offsetof(NatPool, active) && offsetof(ObjPool, free) == offsetof(NatPool, free) &&
-               offsetof(ObjPool, doubly) == offsetof(NatPool, doubly), "ObjPool is not a NatPool");
+_Static_assert(sizeof(LevelObjPool) == sizeof(HostPool) && offsetof(LevelObjPool, active) == offsetof(HostPool, active) && offsetof(LevelObjPool, free) == offsetof(HostPool, free) &&
+               offsetof(LevelObjPool, doubly) == offsetof(HostPool, doubly), "LevelObjPool is not a HostPool");
+_Static_assert(sizeof(ObjPool) == sizeof(HostPool) && offsetof(ObjPool, active) == offsetof(HostPool, active) && offsetof(ObjPool, free) == offsetof(HostPool, free) &&
+               offsetof(ObjPool, doubly) == offsetof(HostPool, doubly), "ObjPool is not a HostPool");
 
 /* Is the name prefixed by the descriptor's name? */
 static s32 name_has_prefix(const u8 *name, const u8 *prefix)
@@ -129,13 +129,13 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
             team = 0;
         if ((hhigh && team == 0) || (!hhigh && team == 1))
             return 1;
-        node = venue_object_of(nat_pool_alloc((NatPool *)&level_obj_pool));
+        node = venue_object_of(host_pool_alloc((HostPool *)&level_obj_pool));
         if (node == NULL)
             return 1;
         mflags = md->flags;
         category = md->category;
         if (mflags & DESC_POOLED)
-            venue_pool_count[nat_idx(category, VENUE_CATEGORIES)]++;
+            venue_pool_count[array_idx(category, VENUE_CATEGORIES)]++;
         if (mflags & DESC_COUNTED)
             movcoll_body_slots = movcoll_body_slots + 1;
         node->key = record_key(md->file);
@@ -198,14 +198,14 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
             if (num_humans < 2 || !(mflags & DESC_ONE_PLAYER))
                 node->node = scene_node_create(node->key, (Xform *)node->uv, (s16)res, (s32)flags);
             if ((mflags & DESC_ATTACHED) && res >= 0) {
-                const Xform *owner = NAT_AT(models, res).obj;
+                const Xform *owner = ARRAY_AT(models, res).obj;
 
                 node->soundPos[0] = node->soundPos[0] - owner->pos_x;
                 node->soundPos[1] = node->soundPos[1] - owner->pos_y;
                 node->soundPos[2] = node->soundPos[2] - owner->pos_z;
             }
             if (category == CATEGORY_SCENE && model_size(node->key) < 5.0e1f)
-                NAT_AT(models, node->node).flags |= SCENE_FLAG_DETAILED;
+                ARRAY_AT(models, node->node).flags |= SCENE_FLAG_DETAILED;
             scene_node_world_pos(node->pos, node->node);
         }
         if (md->value == -1.0f)
@@ -220,7 +220,7 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
             node->key = venue_scene_key(venue_scene(index));
         if (gstate & GSTATE_BATTLE) {
             if (game_mode == MODE_BATTLE) {
-                ObjNode *entry = (ObjNode *)nat_pool_alloc((NatPool *)&obj_pool);
+                ObjNode *entry = (ObjNode *)host_pool_alloc((HostPool *)&obj_pool);
 
                 entry->obj = node;
             }

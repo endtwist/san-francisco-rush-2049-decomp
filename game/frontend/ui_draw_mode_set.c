@@ -7,7 +7,7 @@
  * ROM: 0x80086A50 (1548 bytes)
  */
 #include "native/types.h"
-#include "native/nat_gfx2d.h"
+#include "native/gfx2d.h"
 
 void pp_ui_draw_mode_set(s32 mode)
 {

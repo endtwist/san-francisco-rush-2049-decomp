@@ -15,12 +15,12 @@
 #include "scene_native.h"
 
 /* The flags word of node a becomes its value & ~bits: read at node (s16)a, stored through a * 68 with the whole argument, as scene_node_hide does
- * (NAT_AT: node -1 names the flags word 68 bytes before models[0]) */
+ * (ARRAY_AT: node -1 names the flags word 68 bytes before models[0]) */
 static void node_flags_clear(s32 a, u32 bits)
 {
-    u32 flags = NAT_AT(models, (s16)a).flags;
+    u32 flags = ARRAY_AT(models, (s16)a).flags;
 
-    NAT_AT(models, a).flags = flags & ~bits;
+    ARRAY_AT(models, a).flags = flags & ~bits;
 }
 
 /* The inverse of scene_node_hide: clears the whole-node bit and the per-view bits (views << 8). mode 0: this node. 1: this node and the
@@ -38,7 +38,7 @@ void scene_node_show(s32 node, s32 mode, u32 views)
         s32 child;
 
         node_flags_clear(node, clear);
-        child = NAT_AT(models, node).child;
+        child = ARRAY_AT(models, node).child;
         if (child != -1)
             scene_node_show(child, 2, views);
         break;
@@ -48,10 +48,10 @@ void scene_node_show(s32 node, s32 mode, u32 views)
             s32 child;
 
             node_flags_clear(node, clear);
-            child = NAT_AT(models, node).child;
+            child = ARRAY_AT(models, node).child;
             if (child != -1)
                 scene_node_show(child, 2, views);
-            node = NAT_AT(models, node).sibling;
+            node = ARRAY_AT(models, node).sibling;
         } while (node != -1);
         break;
     }

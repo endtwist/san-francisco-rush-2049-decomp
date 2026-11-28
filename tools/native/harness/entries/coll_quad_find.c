@@ -3,11 +3,11 @@
  *
  * The entry the registry thunk was, rebuilt for the harness: the marshalling of the native parameters by hand.
  */
-#include "../tools/native/harness/nat_thunk_b6.h"
-#include "native/nat_idx.h"
+#include "../tools/native/harness/n64_thunk_b6.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_track_b5.h"
+#include "native/layout.h"
+#include "native/track_b5.h"
 #include "../tools/native/harness/dc_road_gather.h"
 #include "physics/contact_native.h"       /* coll_grid_count */
 const QNode *coll_grid_nodes(const u8 *base, s32 count);   /* physics/coll_native.c */
@@ -18,7 +18,7 @@ static PPRet dc_thunk_coll_quad_find(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     if (g_grid_base != NULL) {      /* the loaded road's grid, as the game reads it: the kept decoded view, a node past it decoded where its address names */
-        u32 base = nat_map_n64(g_grid_base);
+        u32 base = n64_map(g_grid_base);
         s32 count = coll_grid_count();
         const QNode *grid, *start, *found;
         s16 quadrant = nt_get_s16(a[3].v.i);
@@ -34,11 +34,11 @@ static PPRet dc_thunk_coll_quad_find(const PPArg *a)
     }
     {
         /* the grid root word is read only when the call starts at the root or follows a sibling link; otherwise the call's own node is the first one gathered */
-        u32 base = g_grid_base != NULL ? nat_map_n64(g_grid_base) : a[0].v.i;
+        u32 base = g_grid_base != NULL ? n64_map(g_grid_base) : a[0].v.i;
         s32 count = dc_grid_count(base);
         QNode *grid = dc_get_grid(base, QGRID_MAX);          /* trk_grid_descend follows child indices over the whole table */
         s16 quadrant = nt_get_s16(a[3].v.i);
-        const QNode *start = a[0].v.i != 0 ? &grid[nat_idx((s32)((a[0].v.i - base) / 20u), (u32)count)] : NULL;
+        const QNode *start = a[0].v.i != 0 ? &grid[array_idx((s32)((a[0].v.i - base) / 20u), (u32)count)] : NULL;
         const QNode *found = coll_quad_find(grid, count, start, (s16)a[1].v.i, (s16)a[2].v.i, &quadrant);
 
         r.i = found ? base + 20u * (u32)(found - grid) : 0;

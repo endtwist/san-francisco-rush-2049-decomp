@@ -7,15 +7,15 @@
  * profile_stats_commit for the player. Stops at once if a profile has no resource.
  *
  * The player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
- * native/nat_profile_blk.h: the 24 big-endian bytes of the entry, read into an ObstacleStat, updated and written back); the session copy is
+ * native/profile_blk.h: the 24 big-endian bytes of the entry, read into an ObstacleStat, updated and written back); the session copy is
  * obstacle_stats[] (one record). One update routine serves both. A record outside the profile's or the session's is a fault. The player's car is
  * game_car[index] (index: the first byte of the player record).
  *
  * ROM: 0x800F4B8C (520 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_profile_blk.h"
+#include "native/array_bounds.h"
+#include "native/profile_blk.h"
 
 void pp_profile_stats_commit(ProfileRef *handle, u8 mode);
 
@@ -45,11 +45,11 @@ static void stat_store(const ObstacleStat *s, u8 *b)
 
 static void stat_add(ObstacleStat *stats, s32 player, const PlayerRec *record)
 {
-    const CarData *model = &NAT_AT(game_car, (u32)record->car >> 24);
+    const CarData *model = &ARRAY_AT(game_car, (u32)record->car >> 24);
 
     stats->total = stats->total + model->fintime;
     stats->count = (u16)(stats->count + 1);
-    if (NAT_AT(lap_index, player) == 1) {
+    if (ARRAY_AT(lap_index, player) == 1) {
         stats->finished = (u16)(stats->finished + 1);
         if (stats->minimum == 0.0f || model->fintime < stats->minimum) {
             stats->minimum = model->fintime;
@@ -58,7 +58,7 @@ static void stat_add(ObstacleStat *stats, s32 player, const PlayerRec *record)
     stats->sum = (u16)(stats->sum + record->count);
     if (elimination_rule) {
         stats->enabled = (u16)(stats->enabled + 1);
-        if (NAT_AT(lap_index, player) == 1) {
+        if (ARRAY_AT(lap_index, player) == 1) {
             stats->enabled_finished = (u16)(stats->enabled_finished + 1);
         }
     }
@@ -70,13 +70,13 @@ void pp_profile_obstacle_stats_accumulate(void)
     s32 table = track_index - 18;
 
     for (player = 0; player < num_humans; player++) {
-        PlayerRec *record = &NAT_AT(players, player);
+        PlayerRec *record = &ARRAY_AT(players, player);
         ProfileSlot *slot;
         ObstacleStat stats;
         u8 *bytes;
 
         if (record->profile == NULL) {
-            record->profile = &NAT_AT(default_car, record->port);
+            record->profile = &ARRAY_AT(default_car, record->port);
         }
         slot = record->profile->slot;
         if (slot->next == NULL) {

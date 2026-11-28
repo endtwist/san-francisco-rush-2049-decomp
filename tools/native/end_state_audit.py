@@ -29,14 +29,14 @@ ROOT = None
 G = None
 PAT = {
     # core-memory accessors (gc_r*/gc_w*, the LD/ST field macros of the hand ports, the PP_FRAME_ROM frame slots) are emulated-memory access too
-    'addr': re.compile(r'\b(pp_ld_[us](8|16|32)|pp_st_[us](8|16|32)|pp_ld_f|pp_st_f|pp_p|pp_copy|pp_zero|nat_mem_\w+|fe_[rw](8|16|32)|gc_mem_ops|mipsi_mem|pp_mem\w*|gc_r(s?8|s?16|32|f32|f64)|gc_w(8|16|32|f32|f64)|gc_read|gc_write|gc_copy|gc_zero|PP_FRAME_ROM|NAT_FRAME_ADDR)\b'),
+    'addr': re.compile(r'\b(pp_ld_[us](8|16|32)|pp_st_[us](8|16|32)|pp_ld_f|pp_st_f|pp_p|pp_copy|pp_zero|n64_mem_\w+|fe_[rw](8|16|32)|gc_mem_ops|mipsi_mem|pp_mem\w*|gc_r(s?8|s?16|32|f32|f64)|gc_w(8|16|32|f32|f64)|gc_read|gc_write|gc_copy|gc_zero|PP_FRAME_ROM|N64_FRAME_ADDR)\b'),
     'cpu': re.compile(r'\b(FeCpu|mipsi_\w+|Mipsi\w*)\b|c->r\[|\bc->f\['),
     'dispatch': re.compile(r'\b(pp_call_\w+|fe_t3_call|fe_t3_enter|fe_t3_find|fe_ext|pp_unported_call|C[IV])\s*\('),
-    'bridge': re.compile(r'\b(pp_thunk_\w+|pp_info_\w+|PPArg|PPRet|nat_ptr\w*|nat_obj_at|nat_addr\w*|nat_attach\w*|nat_boot_import|pp_ai|pp_af|nat_map_n64|nat_map_host|nat_local_\w+|nat_alias_n64|nat_cell\w*|nat_win_\w+|NatWin|nb_(get|put)_\w+|nb_view\w*|lk_(load|store|free|n64)|NAT_CALL|nat_residue\w*)\b'),
+    'bridge': re.compile(r'\b(pp_thunk_\w+|pp_info_\w+|PPArg|PPRet|n64_ptr\w*|n64_obj_at|n64_addr\w*|n64_attach\w*|n64_boot_import|pp_ai|pp_af|n64_map|n64_map_host|n64_local_\w+|n64_alias_n64|n64_cell\w*|n64_win_\w+|N64Win|nb_(get|put)_\w+|nb_view\w*|lk_(load|store|free|n64)|N64_CALL|n64_residue\w*)\b'),
     'lit': re.compile(r'\b0x80[0-9A-Fa-f]{6}u?\b'),
     'name': re.compile(r'\b(unk_\w+|arr_\w+|heap_[0-9A-Fa-f]{8}\w*|rec\d+_t|[A-Za-z]\w*_[0-9A-F]{3,8})\b'),
     'goto': re.compile(r'\bgoto\s+\w+'),
-    'image': re.compile(r'\b(gc_rdram|rdram|nat_mem_snapshot|RDRAM|g_residue\w*|nat_residue\w*|pp_scratch|mirror_copy)\b'),
+    'image': re.compile(r'\b(gc_rdram|rdram|n64_mem_snapshot|RDRAM|g_residue\w*|n64_residue\w*|pp_scratch|mirror_copy)\b'),
 }
 def rom_call_macros(G):
     names = set()
@@ -92,7 +92,7 @@ def lib_sources():
     prod_objs = re.search(r'^PROD_OBJS\s*:=(.*)$', mf, re.M)
     for name in re.findall(r'\$\(BUILD\)/obj/rt/(\w+)\.o', prod_objs.group(1) if prod_objs else ''):
         s.add('game/runtime/%s.c' % name)
-    for rel in ('core/core.c', 'core/pi_map.c', 'native/nat_platform.c', 'native/nat_hw.c', 'physics/pa_flag_reset.c', 'physics/pa_input_smooth.c', 'physics/pa_pre_sub.c'):
+    for rel in ('core/core.c', 'core/pi_map.c', 'native/platform.c', 'native/hw.c', 'physics/pa_flag_reset.c', 'physics/pa_input_smooth.c', 'physics/pa_pre_sub.c'):
         s.add('game/' + rel)
     return s
 
@@ -170,7 +170,7 @@ def allowlist():
 PROD = set()
 PROD_INC = set()
 ALLOW = {}
-GENERATED = {'game/native/nat_callbacks.c', 'game/native/nat_callbacks.h', 'game/native/types.h', 'game/native/native_layout.c'}
+GENERATED = {'game/native/layout_callbacks.c', 'game/native/layout_callbacks.h', 'game/native/types.h', 'game/native/native_layout.c'}
 def init(root):
     """set ROOT / G, build the macrocall pattern from rom_calls.h and the production source set; every function below needs it"""
     global ROOT, G, PROD, PROD_INC, ALLOW

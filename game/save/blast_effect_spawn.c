@@ -13,8 +13,8 @@
  * ROM: 0x800AF06C (1200 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bits.h"
-#include "native/nat_bounds.h"
+#include "native/bits.h"
+#include "native/array_bounds.h"
 void explosion_ring_update(EffectNode *node, s16 update);         /* objects/explosion_ring_update.c */
 void pp_explosion_flipbook_update(EffectNode *node, s16 update);  /* objects/explosion_flipbook_update.c */
 s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
@@ -43,7 +43,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
     if (attach != 0)
         car = *(const s16 *)src;
     else
-        car = (s16)(nat_f32_bits(((const f32 *)src)[0]) >> 16);
+        car = (s16)(f32_to_bits(((const f32 *)src)[0]) >> 16);
     if (blast_explosion_only()) {
         pp_car_explosion_spawn((s32)car);
         return;
@@ -53,8 +53,8 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
         EffectNode *follow = effect_node_alloc();
 
         if (follow != NULL) {
-            CarEffectRec *ring = &NAT_AT(car_effect_recs, car);
-            const CarData *vehicle = &NAT_AT(game_car, car);
+            CarEffectRec *ring = &ARRAY_AT(car_effect_recs, car);
+            const CarData *vehicle = &ARRAY_AT(game_car, car);
             s32 old;
 
             follow->callback = explosion_ring_update;      /* the follow node's update */
@@ -67,11 +67,11 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
             ring->position[2] = vehicle->pos[2];
             if (old != -1)
                 scene_node_free((s32)(s16)old, 0, 0);
-            handle = scene_node_create(NAT_AT(texframes, 163).res_id, &ring->mat[0], (u32)-1, 0x42000u);
+            handle = scene_node_create(ARRAY_AT(texframes, 163).res_id, &ring->mat[0], (u32)-1, 0x42000u);
             ring->handle = handle;
             ring->alpha = 0xF0;
             ring->phase = 0;
-            NAT_AT(models, handle).v3C = saved;
+            ARRAY_AT(models, handle).v3C = saved;
             ring->delay = blast_follow_delay_init;
             follow->next = freelist;
             freelist = follow;
@@ -80,7 +80,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
     rec = effect_node_alloc();
     if (rec == NULL)
         return;
-    slot = NAT_AT(blast_effect_nodes, blast_effects.next_slot).node;
+    slot = ARRAY_AT(blast_effect_nodes, blast_effects.next_slot).node;
     if (slot == NULL)
         pp_fault("blast_effect_spawn: ring slot without a transform", 0);
     mat3_copy(identity, &slot->m[0]);
@@ -90,7 +90,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
         const CarData *vehicle;
 
         rec->state = *(const s16 *)src;
-        vehicle = &NAT_AT(game_car, rec->state);
+        vehicle = &ARRAY_AT(game_car, rec->state);
         slot->pos_x = vehicle->pos[0];
         slot->pos_y = vehicle->pos[1];
         slot->pos_z = vehicle->pos[2];
@@ -101,11 +101,11 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
         slot->pos_z = ((const f32 *)src)[2];
     }
     rec->count = 0;
-    handle = scene_node_create(NAT_AT(texframes, 164).res_id, slot, (u32)-1, 0x50000u);
+    handle = scene_node_create(ARRAY_AT(texframes, 164).res_id, slot, (u32)-1, 0x50000u);
     rec->handle = (s16)handle;
     rec->next = freelist;
     freelist = rec;
-    NAT_AT(models, rec->handle).scaleA = level;
+    ARRAY_AT(models, rec->handle).scaleA = level;
     blast_effects.next_slot = (s16)(blast_effects.next_slot + 1);
     if (blast_effects.next_slot >= 50)
         blast_effects.next_slot = 0;

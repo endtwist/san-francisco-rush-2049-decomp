@@ -6,10 +6,10 @@
  * the pool is doubly linked) and returned.
  *
  * ROM: 0x8008E3C0 (72 bytes)
- * Native: the pool is a PoolHdr (native/nat_pool.h) with pointer active and free, a node a PoolNode (prev, next); a caller whose pool header is a
+ * Native: the pool is a PoolHdr (native/pool.h) with pointer active and free, a node a PoolNode (prev, next); a caller whose pool header is a
  * model record with the member order of PoolHdr (EntityPool, SkidPool) passes it cast to PoolHdr.
  */
-#include "native/nat_pool.h"
+#include "native/pool.h"
 
 PoolNode *pp_obj_pool_alloc(PoolHdr *pool);
 

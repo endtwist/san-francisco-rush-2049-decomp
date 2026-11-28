@@ -12,8 +12,8 @@
  *
  * ROM: 0x800D348C
  */
-#include "native/nat_bounds.h"
-#include "native/nat_track_b6.h"
+#include "native/array_bounds.h"
+#include "native/track_b6.h"
 
 extern void battle_player_reset(s32 player);   /* battle/battle_player_reset.c */
 
@@ -30,13 +30,13 @@ _Static_assert(offsetof(Checkpoint, index) == offsetof(Checkpoint, second_point_
  * checkpoint_cells_tail (k = 6 to 14) */
 static s16 cp_window(s32 i, s32 k)
 {
-    const Checkpoint *c = &checkpoints[nat_idx(i, 10)];
+    const Checkpoint *c = &checkpoints[array_idx(i, 10)];
 
     if (k >= 0 && k <= 4)
         return cp_second_point(c, k);
     if (k == 5)
         return c->index;
-    return checkpoint_cells_tail[i].cell[nat_idx(k - 6, 9)];
+    return checkpoint_cells_tail[i].cell[array_idx(k - 6, 9)];
 }
 
 static f32 dist3(const RoadPoint *n, f32 x, f32 y, f32 z)
@@ -53,13 +53,13 @@ static f32 dist3(const RoadPoint *n, f32 x, f32 y, f32 z)
 
 static const RoadBranch *branch_at(s32 k)
 {
-    return &road_graph.branches->b[nat_idx(k, BRANCHES)];
+    return &road_graph.branches->b[array_idx(k, BRANCHES)];
 }
 
 /* the main path's points: the first map_net records of route_pts->pts (the block also holds the side paths' lists, which br->pts names directly) */
 static const RoadPoint *route_point(s32 i)
 {
-    return &NAT_AT(route_pts->pts, nat_idx(i, (u32)map_net));
+    return &ARRAY_AT(route_pts->pts, array_idx(i, (u32)map_net));
 }
 
 /* the node of the main path nearest to the car's respawn position, within the search distance `limit` */
@@ -129,7 +129,7 @@ static void select_nearest(const Car *car, s32 mode, f32 search_dist, s32 *path,
 
                     best = search_dist;
                     for (i = first; i <= last; i++) {
-                        f32 d = dist3(&br->pts[nat_idx(i, (u32)br->num)], x, y, z);
+                        f32 d = dist3(&br->pts[array_idx(i, (u32)br->num)], x, y, z);
 
                         if (d < best) {
                             *node = i;
@@ -148,8 +148,8 @@ static void select_nearest(const Car *car, s32 mode, f32 search_dist, s32 *path,
         }
     }
     if (*path < 0) {
-        s32 first_node = checkpoints[nat_idx(car->last_cp, 10)].node;
-        s32 end_node = car->next_cp < car->last_cp ? map_net : checkpoints[nat_idx(car->next_cp, 10)].node;
+        s32 first_node = checkpoints[array_idx(car->last_cp, 10)].node;
+        s32 end_node = car->next_cp < car->last_cp ? map_net : checkpoints[array_idx(car->next_cp, 10)].node;
 
         /* a node inside the car's section of the main path stays; otherwise take the nearest one inside it */
         if (first_node <= *node && *node < end_node)
@@ -202,7 +202,7 @@ static s32 select_battle_node(const Car *car, f32 search_dist)
             if (other_slot == car->slot)
                 continue;
             point = route_point(node);
-            other = &NAT_AT(cars, other_slot);
+            other = &ARRAY_AT(cars, other_slot);
             if (other->respawn >= 0) {
                 other_x = other->respawn_pos_x;
                 other_z = other->respawn_pos_z;

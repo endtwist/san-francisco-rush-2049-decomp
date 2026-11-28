@@ -10,7 +10,7 @@
 #ifndef SND_LOOPED_H
 #define SND_LOOPED_H
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 static inline s8 snd_looped_flag(u32 index)
 {
@@ -18,6 +18,6 @@ static inline s8 snd_looped_flag(u32 index)
 
     if (index < sizeof sound_looped_flags)
         return (s8)sound_looped_flags[index];
-    return (s8)NAT_AT(sound_name_text, (s32)sizeof sound_name_text + i);
+    return (s8)ARRAY_AT(sound_name_text, (s32)sizeof sound_name_text + i);
 }
 #endif

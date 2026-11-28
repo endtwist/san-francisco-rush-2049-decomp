@@ -12,10 +12,10 @@
  */
 #include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_text.h"
-#include "native/nat_lock_ids.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/text.h"
+#include "native/mutex_ids.h"
 void pp_text_glyphs_emit(const u8 *str, u32 length);
 void pp_text_style_defaults(u32 *rgba, f32 *amount, s16 *x, s16 *y, s8 *bank, s8 *mode, s8 *variant);
 void pp_text_line_spacing_set(s16 a);
@@ -30,7 +30,7 @@ void pp_text_cmd_queue_replay(s32 arg);
 
 static u32 q_at(s32 i)
 {
-    return NAT_AT(text_cmd_buf, i).byte;
+    return ARRAY_AT(text_cmd_buf, i).byte;
 }
 
 void pp_text_cmd_queue_replay(s32 arg)
@@ -39,9 +39,9 @@ void pp_text_cmd_queue_replay(s32 arg)
     s32 n;
     s32 p;
 
-    if (nat_text_q_on_get() == 0)
+    if (text_q_on_get() == 0)
         return;
-    nat_lock_take(NAT_LOCK_FONT);
+    mutex_take(MUTEX_FONT);
     text_replay_mode = (s8)arg;
     pp_text_style_defaults(&text.color, &text_defaults.fade_amount, &text.x, &text.y, &text.font, &text.line_gap, (s8 *)&text.char_gap);
     pp_text_font_set((s32)text.font);
@@ -100,12 +100,12 @@ void pp_text_cmd_queue_replay(s32 arg)
             s32 len = (s32)q_at(p);
 
             i++;
-            pp_text_glyphs_emit(&NAT_AT(text_cmd_buf, i), len);
+            pp_text_glyphs_emit(&ARRAY_AT(text_cmd_buf, i), len);
             n = text_cmd_count;
             i = i + len;
             break;
         }
         }
     }
-    nat_lock_give(NAT_LOCK_FONT);
+    mutex_give(MUTEX_FONT);
 }

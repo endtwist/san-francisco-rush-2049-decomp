@@ -2,7 +2,7 @@
 # tools/native/proof.sh [SCRATCH_DIR] -- the worked example of tools/native/diffcheck: three functions converted by hand
 # (tools/native/proof/: player_state_set, race_clock_preset, tree_walk) against the generated native types (game/native/types.h)
 # in a scratch copy of game/ (never in game/ itself), recorded, perturbed, checked and mutated. The state module is the generated
-# serializer (game/native/native_ser.c + native_layout.c) behind harness/state_native.c.
+# serializer (game/native/n64_ser.c + native_layout.c) behind harness/state_native.c.
 #   tools/native/proof.sh                   scratch copy in $TMPDIR/native-proof
 # Records the three functions over the 22 sessions first when $DC_CASES has none of them (about 3 minutes).
 set -e
@@ -18,7 +18,7 @@ CASES=${DC_CASES:-${TMPDIR:-/tmp}/native-cases}
 if ! ls "$CASES"/*/800C9158.dcc "$CASES"/*/800E762C.dcc "$CASES"/*/80098574.dcc >/dev/null 2>&1; then
   "$HERE/record_calls" --fn player_state_set,race_clock_preset,tree_walk --out "$CASES"
 fi
-STATE="--state $S/game/native/native_layout.c --state $S/game/native/native_ser.c --state $HERE/harness/state_native.c --tree $S/game --ref-tree $ROOT/game"
+STATE="--state $S/game/native/native_layout.c --state $S/game/native/n64_ser.c --state $HERE/harness/state_native.c --tree $S/game --ref-tree $ROOT/game"
 echo "== identity (the unconverted ports through the harness)"
 "$HERE/diffcheck" --cases "$CASES" player_state_set race_clock_preset tree_walk
 echo "== native, recorded cases (must pass)"

@@ -10,7 +10,7 @@
  *
  * Native: the fields are a local array of words that pp_code_bits_read fills, the ranking is a local array of indices. The limit table is
  * circuit_mode[].track_count, for an index of 4..7 the word the original read behind the table (modes/circuit_tables.h), the weight table place_points[],
- * the player's session record in the profile block (nat_profile_blk.h), the per-port values code_race_count[] and
+ * the player's session record in the profile block (profile_blk.h), the per-port values code_race_count[] and
  * circuit_score_rows[port].score[] (the 12-byte rows of circuit_score_rows, heap_types.spec). A field that code_bits_read could not read keeps 0 (the
  * original used whatever its frame held). race_record_begin, circuit_session_rebuild (through the profile owner view) and the bit-stream routines are
  * called directly. No session calls it: verified on seeds that the reference port records.
@@ -18,9 +18,9 @@
  * ROM: 0x800FE080 (1068 bytes)
  *
  */
-#include "native/nat_bounds.h"
-#include "native/nat_profile_blk.h"
-#include "native/nat_profile_view.h"
+#include "native/array_bounds.h"
+#include "native/profile_blk.h"
+#include "native/profile_view.h"
 #include "modes/circuit_tables.h"
 s32 pp_code_string_decode(const u8 *str);
 s32 pp_code_bits_begin(u32 a, u32 b);                         /* save/code_bits_begin.c */
@@ -87,18 +87,18 @@ s32 pp_circuit_code_apply(const u8 *code)
     if (vsum != wsum * f[F_MULT]) {
         return 0;
     }
-    data = pb_data(NAT_AT(players, current_player).profile->slot);
+    data = pb_data(ARRAY_AT(players, current_player).profile->slot);
     pp_race_record_begin((s32)f[F_INDEX]);
     *pb_at(data, 1786, 1) = 1;
     *pb_at(data, 1785, 1) = (u8)f[F_FLAG];
     *pb_at(data, 1789, 1) = (u8)f[F_MULT];
-    player = &NAT_AT(players, current_player);
-    NAT_AT(code_race_count, player->port) = (u8)f[F_MULT];
+    player = &ARRAY_AT(players, current_player);
+    ARRAY_AT(code_race_count, player->port) = (u8)f[F_MULT];
     pb_put32(pb_at(data, 1792, 4), f[F_WORD]);
     *pb_at(data, 1787, 1) = (u8)f[F_BYTE];
     for (i = 0; i < 6; i++) {
-        NAT_AT(circuit_score_rows, player->port).score[i] = (u16)(s16)f[F_VALUES + (u32)i];
+        ARRAY_AT(circuit_score_rows, player->port).score[i] = (u16)(s16)f[F_VALUES + (u32)i];
     }
-    pp_circuit_session_rebuild(current_player < 4 ? nat_profile_view_of(&view, NAT_AT(players, current_player).profile) : NULL);
+    pp_circuit_session_rebuild(current_player < 4 ? profile_view_of(&view, ARRAY_AT(players, current_player).profile) : NULL);
     return 1;
 }

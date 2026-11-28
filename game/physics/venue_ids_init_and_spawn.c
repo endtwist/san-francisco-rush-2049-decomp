@@ -10,9 +10,9 @@
  *
  * ROM: 0x800B338C
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 void venue_placements_spawn(void);   /* audio/venue_placements_spawn.c */
 
 void venue_ids_init_and_spawn(void);
@@ -25,7 +25,7 @@ enum { NAMES_SCENE = 39, NAMES_PROPS = 19, NAMES_SIGNS = 27, NAMES_TRACK = 98 };
 /* the name k of the table that starts at word `first` of venue_ptr_table (an index into the array, not an address) */
 static const u8 *name_string(s32 first, s32 k)
 {
-    return (const u8 *)venue_ptr_table[NAT_IDX(first + k, 248)];
+    return (const u8 *)venue_ptr_table[ARRAY_IDX(first + k, 248)];
 }
 
 void venue_ids_init_and_spawn(void)
@@ -33,16 +33,16 @@ void venue_ids_init_and_spawn(void)
     s32 i;
 
     for (i = 157; i < 216; i++)
-        texframes[NAT_IDX(i, 386)].res_id = (u16)pp_res_record_find_by_name(name_string(NAMES_SCENE, i - 157), 0, (s8)(lang.language - 1), 0);
+        texframes[ARRAY_IDX(i, 386)].res_id = (u16)pp_res_record_find_by_name(name_string(NAMES_SCENE, i - 157), 0, (s8)(lang.language - 1), 0);
     for (; i < 224; i++)
-        texframes[NAT_IDX(i, 386)].res_id = (u16)pp_res_record_find_by_name(name_string(NAMES_PROPS, i - 216), 0, (s8)(lang.language - 1), 0);
+        texframes[ARRAY_IDX(i, 386)].res_id = (u16)pp_res_record_find_by_name(name_string(NAMES_PROPS, i - 216), 0, (s8)(lang.language - 1), 0);
     for (; i < 236; i++)
-        texframes[NAT_IDX(i, 386)].res_id = (u16)pp_res_record_find_by_name(name_string(NAMES_SIGNS, i - 224), 0, (s8)(lang.language - 1), 0);
+        texframes[ARRAY_IDX(i, 386)].res_id = (u16)pp_res_record_find_by_name(name_string(NAMES_SIGNS, i - 224), 0, (s8)(lang.language - 1), 0);
     if (cheat_mines_abort.cone_mines || cheat_mines_abort.car_mines) {
         s32 id;
 
         id = pp_res_record_find_by_name((const u8 *)"MINEG1", 0, (s8)(lang.language - 1), 0);
-        texframes[NAT_IDX(i, 386)].res_id = (u16)id;
+        texframes[ARRAY_IDX(i, 386)].res_id = (u16)id;
         i++;
     }
     for (; i < 386; i++)

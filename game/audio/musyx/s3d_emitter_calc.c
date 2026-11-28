@@ -18,7 +18,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_s3d.h"
+#include "native/s3d.h"
 #include "musyx.h"
 
 
@@ -34,7 +34,7 @@ void s3d_emitter_calc(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py, f3
     memset(vec, 0, sizeof vec);
     *vol = 0.0f;
     *dop = 1.0f;
-    for (l = nat_s3d_listener(s3d.listeners); l != NULL; l = l->next, n++) {
+    for (l = s3d_listener(s3d.listeners); l != NULL; l = l->next, n++) {
         f32 dx = e->pos[0] - l->pos[0];
         f32 dy = e->pos[1] - l->pos[1];
         f32 dz = e->pos[2] - l->pos[2];

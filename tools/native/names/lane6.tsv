@@ -9,7 +9,7 @@ snd_manager_80146200	snd_manager_request	root	bg_gfx_init stores the voice limit
 unk_80149410	snd_manager_request_sequenced	root	second value bg_gfx_init remembers (n2, handed to sndInit as setting1 = voice_pool.sequenced_limit); compared with the new request to skip a restart	ours game/boot/boot_gfx.c
 unk_80110274	snd_lock_created	root	zero until bg_gfx_init sets it to 1 and creates the sound lock once	ours game/boot/boot_gfx.c
 unk_801461F8	main_menu_entered	root	set to 1 by fe_menu_screen when abort_flag is 0, cleared with abort_flag on first entry of the after-title screen and on every odd game state change	ours game/boot/boot_frontend.c
-arr_8002E580	res_size_table	root	indexed by resource id: byte size of the resource, rounded up and used as the heap allocation size of its slot; car_slots_shuffle_load adds 512 to the model archive entry (id 88 + model); nat_res_fill reads n bytes from the ROM	ours game/boot/boot_spine.c
+arr_8002E580	res_size_table	root	indexed by resource id: byte size of the resource, rounded up and used as the heap allocation size of its slot; car_slots_shuffle_load adds 512 to the model archive entry (id 88 + model); res_block_fill reads n bytes from the ROM	ours game/boot/boot_spine.c
 arr_8002E580_t.unk_0	size	field	the byte count of the resource (see res_size_table)	ours game/boot/boot_spine.c
 track_801527A4_t.unk_0_2A44	frame_callback_0	field	slot 0 of the ten-slot per-frame callback table (slots 1..9 are in the block unk_801551EC); holds a callback address, 0 when free	ours game/boot/frame_callback_add.c
 unk_801551EC	frame_callbacks_1_9	root	slots 1..9 of the ten-slot per-frame callback table (slot 0 is track_801527A4.unk_0_2A44)	ours game/boot/frame_callback_add.c
@@ -28,7 +28,7 @@ PadState.unk_a	unused_a	field	byte +0xA of the pad record: only ever stored as 0
 PadState.unk_b	unused_b	field	byte +0xB of the pad record: only ever stored as 0; nothing reads it	neutral
 remap_t.raw_bit	hw_button_mask	field	per logical button bit, the mask of the controller hardware button tested against the raw button word	ours game/input/pad_host_read.c
 ResSlot.unk_8	block_size	field	assigned heap_block_size of the block allocated for the slot (p0C)	ours game/boot/boot_spine.c
-NAT_SID_heap_800992AC_384	NAT_SID_SndEventSlot	sid	objects of this id are the sound event slots (typedef SndEventSlot, EVENT_SIZE 0x3C, pool events.pool); follows the type rename heap_800992AC_384 -> SndEventSlot	ours game/boot/boot_gfx.c
+SID_heap_800992AC_384	SID_SndEventSlot	sid	objects of this id are the sound event slots (typedef SndEventSlot, EVENT_SIZE 0x3C, pool events.pool); follows the type rename heap_800992AC_384 -> SndEventSlot	ours game/boot/boot_gfx.c
 ModelRec.raw_3C	red	field	byte of the colour word v3C (big-endian RGBA on the N64: +0x3C red, +0x3D green, +0x3E blue, +0x3F alpha): crash_effect writes the grey level b to +0x3C..+0x3E and alpha 0xFF	ours game/crash/crash_effect.c
 ModelRec.unk_3D	green	field	see red	ours game/crash/crash_effect.c
 ModelRec.unk_3E	blue	field	see red	ours game/crash/crash_effect.c
@@ -93,18 +93,18 @@ unk_80116488	heap_lock_created	root	zero until heap_system_init creates the heap
 arr_801234AC	res_type_has_object_tables	root	by resource type: the value stored into ResSlot.has_object_tables	ours game/memory/res_slot_type_init.c
 arr_80138670_t	palette_tab_t	type	one slot entry of the palette tables: pointer to the palettes and their count (the KEY_PLHD chunk), next to model_tabs and the texture tables	ours game/memory/res_slot_fixup.c
 heap_80097798_1194272	AnimScene	type	venue_scene_records points at the AnimScene array of the venue (venue_scene reads it with SCENE_N64_SIZE 36); the members at +0x10..+0x20 equal AnimScene (flags, count, id, keys, cur); the further members belong to other records of the same heap block; merge into AnimScene	ours game/physics/venue_native.h
-heap_800A4CB8_1536	VoiceReq	type	the voice request node (typedef VoiceReq, VOICE_REQ_N64_SIZE 32); replace the local typedef	ours game/native/nat_voice.h
-heap_800A4CB8_384	VoiceSlot	type	a slot of the voice table (typedef VoiceSlot, VOICE_SLOT_N64_SIZE 24)	ours game/native/nat_voice.h
-NAT_SID_heap_800A4CB8_1536	NAT_SID_VoiceReq	sid	follows VoiceReq	ours game/native/nat_voice.h
-NAT_SID_heap_800A4CB8_384	NAT_SID_VoiceSlot	sid	follows VoiceSlot	ours game/native/nat_voice.h
-NAT_SID_heap_800992AC_5440	NAT_SID_SndNode	sid	objects of this id are the sound nodes (typedef SndNode, SND_NODE_N64_SIZE 68); follows heap_800992AC_5440 -> SndNode	ours game/native/nat_sndnode.h
+heap_800A4CB8_1536	VoiceReq	type	the voice request node (typedef VoiceReq, VOICE_REQ_N64_SIZE 32); replace the local typedef	ours game/native/voice.h
+heap_800A4CB8_384	VoiceSlot	type	a slot of the voice table (typedef VoiceSlot, VOICE_SLOT_N64_SIZE 24)	ours game/native/voice.h
+SID_heap_800A4CB8_1536	SID_VoiceReq	sid	follows VoiceReq	ours game/native/voice.h
+SID_heap_800A4CB8_384	SID_VoiceSlot	sid	follows VoiceSlot	ours game/native/voice.h
+SID_heap_800992AC_5440	SID_SndNode	sid	objects of this id are the sound nodes (typedef SndNode, SND_NODE_N64_SIZE 68); follows heap_800992AC_5440 -> SndNode	ours game/native/sndnode.h
 arr_80151AE8	texture_tabs	root	per resource slot: first NlTexture and count (KEY_TXLD tables); a texture reference is slot << 10 | index (battle_calls, render_view, poly_record_set)	ours game/memory/res_slot_fixup.c
 arr_80138670	palette_tabs	root	per resource slot: first palette and count; a palette reference is slot << 10 | index (res_palette_find returns it)	ours game/memory/res_slot_fixup.c
-StuntScore.cnt_20	cnt	field	count of each trick code (10) in the current run; prevcnt and hist are the previous and the accumulated counts; the _20 suffix only disambiguates	ours game/native/nat_stunt.h
+StuntScore.cnt_20	cnt	field	count of each trick code (10) in the current run; prevcnt and hist are the previous and the accumulated counts; the _20 suffix only disambiguates	ours game/native/stunt.h
 Car.UV_20_304	UV_20	field	orientation matrix element 20 (MODELDAT.UV); tools/refactor/names/rec_fields.tsv names Car 772 UV_20; the suffix only disambiguates from the interior record Car+748	rushtherock game/modeldat.h
 Car.UV_02_2F4	UV_02	field	orientation matrix element 02; rec_fields.tsv names Car 756 UV_02; suffix only disambiguates	rushtherock game/modeldat.h
-arr_8011474C	text_queue_on	root	the top byte of the word is the text command queue active flag (cleared by text_style_reset, set on first use); the spec should make it a byte	ours game/native/nat_text.h
-arr_8011B5BC	res_rom_addr	root	by resource id: the ROM address of the resource, read by nat_res_fill and gc_res_cart_read	ours game/native/nat_res_fill.c
+arr_8011474C	text_queue_on	root	the top byte of the word is the text command queue active flag (cleared by text_style_reset, set on first use); the spec should make it a byte	ours game/native/text.h
+arr_8011B5BC	res_rom_addr	root	by resource id: the ROM address of the resource, read by res_block_fill and gc_res_cart_read	ours game/native/res_fill.c
 Car.unk_3A4	wheel_cell_1	field	collision grid cell of wheel 1 (cell_of[w] of coll_cell_find, reset to g_grid_base by init_collision); unk_3A0 pairs as wheel_cell_0, unk_3A8 as wheel_cell_2, unk_3AC as wheel_cell_3	ours game/physics/pa_wheel_force.c
 Car.unk_3A8	wheel_cell_2	field	collision grid cell of wheel 2	ours game/physics/pa_wheel_force.c
 GhostHeader.raw_35	name_pad	field	byte +0x23 after the 13-byte name: copied through ghost_header_encode/decode only, no game code reads it	neutral

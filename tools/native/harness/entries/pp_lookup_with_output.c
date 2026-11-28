@@ -5,9 +5,9 @@
  * The entry makes a local ResChunks (memory/res_chunks.h) over the bytes of the resource the header word names, gives the function a local for the
  * out value, writes the value back when the function changed it and answers the original's absolute word of the chunk the function returns.
  */
-#include "../tools/native/harness/nat_ser.h"
+#include "../tools/native/harness/n64_ser.h"
 #include "native/types.h"
-#include "nat_nb.h"
+#include "n64_nb.h"
 #include "memory/res_chunks.h"
 
 static PPRet dc_thunk_pp_lookup_with_output(const PPArg *a)
@@ -25,7 +25,7 @@ static PPRet dc_thunk_pp_lookup_with_output(const PPArg *a)
         /* the function reads the count and the entries words only (a recorded call holds no header word): the entries word is the base of the absolute
          * words then, the resource's bytes before and after it are those of the same block */
         table.header_addr = nb_get_u32(a[0].v.i) != 0 ? nb_get_u32(a[0].v.i) : entries;
-        table.header = (u8 *)nat_map_host(table.header_addr);
+        table.header = (u8 *)n64_map_host(table.header_addr);
         table.count = (s32)nb_get_u32(a[0].v.i + 4);
         table.entries = res_chunks_at(&table, entries);
     }

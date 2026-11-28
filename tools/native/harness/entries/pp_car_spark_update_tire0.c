@@ -3,7 +3,7 @@
  *
  * The entry the registry thunk was, rebuilt for the harness: the first argument is the address of a slot of one of the six car slot tables.
  */
-#include "native/nat.h"
+#include "native/layout.h"
 #include "render/car_native.h"
 #include "../tools/native/harness/entries/car_address.h"   /* from the game include root: the entry is pasted into a generated unit */
 

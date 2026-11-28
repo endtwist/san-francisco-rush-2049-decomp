@@ -463,7 +463,7 @@
      "what": "hw_codebook_cache_init",
      "file": "game/audio/musyx/hw_codebook_cache_init.c",
      "kind": "fail",
-     "detail": "2 of 2 crash; nat_map_n64 pointer no native object"
+     "detail": "2 of 2 crash; n64_map pointer no native object"
     },
     {
      "what": "snd_group_insert_sdir",
@@ -619,61 +619,61 @@
      "what": "dataInsertCurve",
      "file": "game/audio/musyx/<name>.c",
      "kind": "fail",
-     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+     "detail": "dc-9: recorded/perturbed failures (n64_map pointer, mx_voice asserts, state words)"
     },
     {
      "what": "hwBreak",
      "file": "game/audio/musyx/<name>.c",
      "kind": "fail",
-     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+     "detail": "dc-9: recorded/perturbed failures (n64_map pointer, mx_voice asserts, state words)"
     },
     {
      "what": "hw_sample_cache_init",
      "file": "game/audio/musyx/<name>.c",
      "kind": "fail",
-     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+     "detail": "dc-9: recorded/perturbed failures (n64_map pointer, mx_voice asserts, state words)"
     },
     {
      "what": "synthInit",
      "file": "game/audio/musyx/<name>.c",
      "kind": "fail",
-     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+     "detail": "dc-9: recorded/perturbed failures (n64_map pointer, mx_voice asserts, state words)"
     },
     {
      "what": "voiceRemovePriority",
      "file": "game/audio/musyx/<name>.c",
      "kind": "fail",
-     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+     "detail": "dc-9: recorded/perturbed failures (n64_map pointer, mx_voice asserts, state words)"
     },
     {
      "what": "hwDisableIrq",
      "file": "game/audio/musyx/<name>.c",
      "kind": "fail",
-     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+     "detail": "dc-9: recorded/perturbed failures (n64_map pointer, mx_voice asserts, state words)"
     },
     {
      "what": "sndFXKeyOff",
      "file": "game/audio/musyx/<name>.c",
      "kind": "fail",
-     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+     "detail": "dc-9: recorded/perturbed failures (n64_map pointer, mx_voice asserts, state words)"
     },
     {
      "what": "seq_pitchbend_stream_handle",
      "file": "game/audio/musyx/<name>.c",
      "kind": "fail",
-     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+     "detail": "dc-9: recorded/perturbed failures (n64_map pointer, mx_voice asserts, state words)"
     },
     {
      "what": "synth_volume_ramp_start",
      "file": "game/audio/musyx/<name>.c",
      "kind": "fail",
-     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+     "detail": "dc-9: recorded/perturbed failures (n64_map pointer, mx_voice asserts, state words)"
     },
     {
      "what": "hw_subframe_process",
      "file": "game/audio/musyx/<name>.c",
      "kind": "fail",
-     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+     "detail": "dc-9: recorded/perturbed failures (n64_map pointer, mx_voice asserts, state words)"
     },
     {
      "what": "seqPlaySong",
@@ -858,7 +858,7 @@
      "what": "text_draw_fitted",
      "file": "game/audio/text_draw_fitted.c",
      "kind": "fail",
-     "detail": "48 of 48; battle nat_map_n64 pointer no native object"
+     "detail": "48 of 48; battle n64_map pointer no native object"
     },
     {
      "what": "voice_entity_alloc",
@@ -1221,7 +1221,7 @@
      "what": "pause_confirm_draw",
      "file": "game/frontend/pause_confirm_draw.c",
      "kind": "fail",
-     "detail": "8 of 8; nat_map_n64 pointer no native object"
+     "detail": "8 of 8; n64_map pointer no native object"
     },
     {
      "what": "pak_note_link",
@@ -1245,7 +1245,7 @@
      "what": "postrace_screen_draw",
      "file": "game/frontend/postrace_screen_draw.c",
      "kind": "fail",
-     "detail": "50 of 50; nat_map_n64 pointer no native object"
+     "detail": "50 of 50; n64_map pointer no native object"
     },
     {
      "what": "validate_and_call",
@@ -1323,13 +1323,13 @@
      "what": "audio_options_slide_draw",
      "file": "game/menu/audio_options_slide_draw.c",
      "kind": "fail",
-     "detail": "11 of 11 recorded nat_map_n64 pointer no native object"
+     "detail": "11 of 11 recorded n64_map pointer no native object"
     },
     {
      "what": "audio_options_draw",
      "file": "game/menu/audio_options_draw.c",
      "kind": "fail",
-     "detail": "11 of 11 recorded nat_map_n64 pointer no native object"
+     "detail": "11 of 11 recorded n64_map pointer no native object"
     },
     {
      "what": "stunt_detect_endo",
@@ -1395,7 +1395,7 @@
      "what": "ui_frame_draw",
      "file": "game/frontend/ui_frame_draw.c",
      "kind": "fail",
-     "detail": "92 of 92; attract nat_map_n64 pointer no native object"
+     "detail": "92 of 92; attract n64_map pointer no native object"
     },
     {
      "what": "res_record_find_by_name",
@@ -1437,7 +1437,7 @@
      "what": "results_menu_draw",
      "file": "game/frontend/results_menu_draw.c",
      "kind": "fail",
-     "detail": "92 of 92; pak_ghost nat_map_n64 pointer no native object"
+     "detail": "92 of 92; pak_ghost n64_map pointer no native object"
     },
     {
      "what": "profile_car_set",
@@ -1449,7 +1449,7 @@
      "what": "options_screen_draw",
      "file": "game/frontend/options_screen_draw.c",
      "kind": "fail",
-     "detail": "15 of 15; menu_options nat_map_n64 pointer no native object"
+     "detail": "15 of 15; menu_options n64_map pointer no native object"
     },
     {
      "what": "circuit_session_rebuild",
@@ -1461,7 +1461,7 @@
      "what": "text_draw_string",
      "file": "game/frontend/text_draw_string.c",
      "kind": "fail",
-     "detail": "103 of 104; attract nat_map_n64 pointer no native object"
+     "detail": "103 of 104; attract n64_map pointer no native object"
     },
     {
      "what": "stunt_detect_wheelie",
@@ -1508,7 +1508,7 @@
      "what": "checkword",
      "file": "game/frontend/checkword.c",
      "kind": "fail",
-     "detail": "96 of 96 crash sig6 nat_map_n64 (0x800F0674; file by name)",
+     "detail": "96 of 96 crash sig6 n64_map (0x800F0674; file by name)",
      "status": "fixed"
     },
     {
@@ -1535,7 +1535,7 @@
      "what": "text_char_spacing_set",
      "file": "game/modes/text_char_spacing_set.c",
      "kind": "fail",
-     "detail": "11 of 22; attract crash sig6 nat_map_n64"
+     "detail": "11 of 22; attract crash sig6 n64_map"
     },
     {
      "what": "car_impact_feedback",
@@ -1553,7 +1553,7 @@
      "what": "options_row_draw",
      "file": "game/frontend/options_row_draw.c",
      "kind": "fail",
-     "detail": "64 of 64; menu_options nat_map_n64 pointer no native object"
+     "detail": "64 of 64; menu_options n64_map pointer no native object"
     },
     {
      "what": "stunt_award",
@@ -1571,7 +1571,7 @@
      "what": "FilterBadChars",
      "file": "game/frontend/FilterBadChars.c",
      "kind": "fail",
-     "detail": "9 of 25; pak_create crash sig6 nat_map_n64"
+     "detail": "9 of 25; pak_create crash sig6 n64_map"
     },
     {
      "what": "results_standings_stunt_draw",
@@ -1830,7 +1830,7 @@
      "what": "battle_round_text_draw",
      "file": "game/battle/battle_round_text_draw.c",
      "kind": "fail",
-     "detail": "47 of 47; nat_map_n64 pointer is no native object"
+     "detail": "47 of 47; n64_map pointer is no native object"
     },
     {
      "what": "NewMultiBlit",
@@ -1860,7 +1860,7 @@
      "what": "hud_time_remaining_clock",
      "file": "game/hud/hud_time_remaining_clock.c",
      "kind": "fail",
-     "detail": "24 of 28 recorded nat_map_n64 pointer no native object"
+     "detail": "24 of 28 recorded n64_map pointer no native object"
     },
     {
      "what": "text_center_x",
@@ -1896,7 +1896,7 @@
      "what": "AnimateSpeed",
      "file": "game/hud/AnimateSpeed.c",
      "kind": "fail",
-     "detail": "208 of 208; obstacle nat_map_n64 pointer no native object"
+     "detail": "208 of 208; obstacle n64_map pointer no native object"
     },
     {
      "what": "battle_scorch_place",
@@ -1933,7 +1933,7 @@
      "what": "text_glyphs_emit",
      "file": "game/text/text_glyphs_emit.c",
      "kind": "fail",
-     "detail": "114 of 114; nat_map_n64 pointer no native object (0x800B6788; file by name)",
+     "detail": "114 of 114; n64_map pointer no native object (0x800B6788; file by name)",
      "status": "partial"
     },
     {
@@ -1959,13 +1959,13 @@
      "what": "hud_finish_panel_anim",
      "file": "game/hud/hud_finish_panel_anim.c",
      "kind": "fail",
-     "detail": "19 of 31; battle crash sig6 nat_map_n64"
+     "detail": "19 of 31; battle crash sig6 n64_map"
     },
     {
      "what": "hud_coin_icons_draw",
      "file": "game/hud/hud_coin_icons_draw.c",
      "kind": "fail",
-     "detail": "765 of 765; pak_ghost nat_map_n64 pointer no native object"
+     "detail": "765 of 765; pak_ghost n64_map pointer no native object"
     },
     {
      "what": "race_countdown_numbers_draw",
@@ -2439,7 +2439,7 @@
      "what": "update_viewport",
      "file": "game/boot/boot_vi.c",
      "kind": "fail",
-     "detail": "6266 of 6320: nat_vi.current stays NULL or bv_mode_build output not exported; early return"
+     "detail": "6266 of 6320: vi_mode_state.current stays NULL or bv_mode_build output not exported; early return"
     }
    ],
    "count": 49
@@ -2649,7 +2649,7 @@
      "what": "car_model_build",
      "file": "game/cars/car_model_build.c",
      "kind": "fail",
-     "detail": "22 of 22; attract crash sig11 nat_map_n64"
+     "detail": "22 of 22; attract crash sig11 n64_map"
     },
     {
      "what": "car_part_slots_init",
@@ -2852,7 +2852,7 @@
      "what": "tire_constants",
      "file": "game/physics/tire_constants.c",
      "kind": "fail",
-     "detail": "60 of 60; nat_idx_check assertion"
+     "detail": "60 of 60; array_idx_check assertion"
     },
     {
      "what": "drivetrain",
@@ -2970,7 +2970,7 @@
      "what": "object_type_byte3_get",
      "file": "game/objects/object_type_byte3_get.c",
      "kind": "fail",
-     "detail": "62 of 62 crash sig6 nat_map_n64 (0x800B3F28; file by name)",
+     "detail": "62 of 62 crash sig6 n64_map (0x800B3F28; file by name)",
      "status": "fixed"
     },
     {
@@ -2997,7 +2997,7 @@
      "what": "impact_point_record",
      "file": "game/physics/impact_point_record.c",
      "kind": "fail",
-     "detail": "26 of 76 perturbed nat_idx_check assertion"
+     "detail": "26 of 76 perturbed array_idx_check assertion"
     },
     {
      "what": "autoshift",
@@ -3015,7 +3015,7 @@
      "what": "view_records_update",
      "file": "game/objects/view_records_update.c",
      "kind": "fail",
-     "detail": "73 of 111; pak_ghost nat_map_n64 pointer no native object"
+     "detail": "73 of 111; pak_ghost n64_map pointer no native object"
     },
     {
      "what": "obj_pool_alloc",
@@ -3324,7 +3324,7 @@
      "what": "finish_state_alt",
      "file": "game/race/finish_state_alt.c",
      "kind": "fail",
-     "detail": "10 of 18; pak_ghost NewMultiBlit callback word not a function of nat_callbacks"
+     "detail": "10 of 18; pak_ghost NewMultiBlit callback word not a function of layout_callbacks"
     },
     {
      "what": "road_data_load_and_ai_reset",
@@ -3385,7 +3385,7 @@
      "what": "player_coin_count",
      "file": "game/race/player_coin_count.c",
      "kind": "fail",
-     "detail": "12 of 32 perturbed nat_idx_check assertion"
+     "detail": "12 of 32 perturbed array_idx_check assertion"
     },
     {
      "what": "race_stats_commit",
@@ -3741,37 +3741,37 @@
     },
     {
      "what": "strlen",
-     "file": "game/native/nat_libc.c",
+     "file": "game/native/libc.c",
      "kind": "fail",
      "detail": "U9: recorded or perturbed variants fail"
     },
     {
      "what": "memchr",
-     "file": "game/native/nat_libc.c",
+     "file": "game/native/libc.c",
      "kind": "fail",
      "detail": "U9: recorded or perturbed variants fail"
     },
     {
      "what": "memcpy",
-     "file": "game/native/nat_libc.c",
+     "file": "game/native/libc.c",
      "kind": "fail",
      "detail": "U9: recorded or perturbed variants fail"
     },
     {
      "what": "memset",
-     "file": "game/native/nat_libc.c",
+     "file": "game/native/libc.c",
      "kind": "fail",
      "detail": "U9: recorded or perturbed variants fail"
     },
     {
      "what": "osGetThreadId",
-     "file": "game/native/nat_platform.c",
+     "file": "game/native/platform.c",
      "kind": "fail",
      "detail": "U9: seeded and perturbed cases fail"
     },
     {
      "what": "osSetEventMesg",
-     "file": "game/native/nat_platform.c",
+     "file": "game/native/platform.c",
      "kind": "fail",
      "detail": "U9: seeded and perturbed cases fail"
     },
@@ -3783,25 +3783,25 @@
     },
     {
      "what": "vsprintf",
-     "file": "game/native/nat_vsprintf.c",
+     "file": "game/native/vsprintf.c",
      "kind": "fail",
      "detail": "U9: partial last word / perturbed failures"
     },
     {
      "what": "__round_helper",
-     "file": "game/native/nat_vsprintf.c",
+     "file": "game/native/vsprintf.c",
      "kind": "fail",
      "detail": "U9: partial last word / perturbed failures"
     },
     {
      "what": "__ecvt_internal",
-     "file": "game/native/nat_vsprintf.c",
+     "file": "game/native/vsprintf.c",
      "kind": "fail",
      "detail": "U9: partial last word / perturbed failures"
     },
     {
      "what": "modf",
-     "file": "game/native/nat_libm.c",
+     "file": "game/native/libm.c",
      "kind": "fail",
      "detail": "mutation 9/12 = 75%"
     },
@@ -4129,7 +4129,7 @@
     },
     {
      "what": "U8_mutation_not_runnable",
-     "file": "game/runtime/shims/gen/*.c, game/native/nat_gu.c, nat_libm.c",
+     "file": "game/runtime/shims/gen/*.c, game/native/gu.c, libm.c",
      "kind": "mutation",
      "detail": "guMtxF2L guMtxIdent guMtxIdentF guOrtho guPerspective modff: dc.py body_span does not match nat_ prefix; guOrtho/guPerspective perturbation yields no variants"
     },
@@ -4173,7 +4173,7 @@
      "what": "core_tests",
      "file": "tools/native/core_tests.sh",
      "kind": "gate",
-     "detail": "FAIL: platform_test link lacks _nat_callbacks/_nat_ncallbacks; with a stub, platform_test.c:226 hand-off order and :199 sender state fail (nat_platform.c osRecvMesg wake/hand-off of a blocked sender)",
+     "detail": "FAIL: platform_test link lacks _layout_callbacks/_layout_ncallbacks; with a stub, platform_test.c:226 hand-off order and :199 sender state fail (platform.c osRecvMesg wake/hand-off of a blocked sender)",
      "status": "fixed-r2, re-measured r3: exit 0"
     },
     {

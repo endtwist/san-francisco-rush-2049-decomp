@@ -20,12 +20,12 @@
  */
 #include <math.h>
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_gbi.h"
-#include "native/nat_gfx3d.h"
+#include "native/array_bounds.h"
+#include "native/gbi.h"
+#include "native/gfx3d.h"
 #include "native/loaders/nl_objs.h"
 #include "render/scene_native.h"
-#include "native/nat.h"
+#include "native/layout.h"
 f32 pp_atan2f(f32 y, f32 x);
 
 
@@ -61,7 +61,7 @@ static void emit_level_list(GfxCmd **gp, const NlModelLevel *level)
 s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 flag, ModelRec *node, s32 view, const NlPalette *pal)
 {
     GfxCmd *gfx = *gp;
-    const model_tabs_t *list = &NAT_AT(model_tabs, node->id >> 10);
+    const model_tabs_t *list = &ARRAY_AT(model_tabs, node->id >> 10);
     const NlModel *set;
     const View *camera;
     s32 lod;
@@ -81,10 +81,10 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
         if (lod == 0)
             track_render.last_distance = 0.0f;
         else
-            track_render.last_distance = NAT_AT(set->level, lod - 1).dist;
-    } else if ((NAT_AT(set->level, lod).dist != 0.0f && !(node->flags & (256u << (view & 31))) && !flag) || (node->flags & NODE_MEASURE)) {
+            track_render.last_distance = ARRAY_AT(set->level, lod - 1).dist;
+    } else if ((ARRAY_AT(set->level, lod).dist != 0.0f && !(node->flags & (256u << (view & 31))) && !flag) || (node->flags & NODE_MEASURE)) {
         if (count < 2) {
-            camera = &NAT_AT(views, view);
+            camera = &ARRAY_AT(views, view);
             if (count > 0) {
                 offset[0] = xform_pos(parent->obj, 0) + xform_pos(node->obj, 0) - camera->eye[0];
                 offset[1] = xform_pos(parent->obj, 1) + xform_pos(node->obj, 1) - camera->eye[1];
@@ -102,22 +102,22 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
     }
     if (node->flags & (256u << (view & 31)))
         return 0;
-    if (NAT_AT(set->level, lod).dist != 0.0f && NAT_AT(set->level, lod).dist * node->scaleA < track_render.last_distance)
+    if (ARRAY_AT(set->level, lod).dist != 0.0f && ARRAY_AT(set->level, lod).dist * node->scaleA < track_render.last_distance)
         return 0;
     if (node->flags & NODE_LEVEL_FORCED) {
         lod = (s32)(node->flags & 3);
         if (lod >= set->nlevels)
             lod = set->nlevels - 1;
     } else if (lod > 0) {
-        while (lod != 0 && track_render.last_distance < NAT_AT(set->level, lod - 1).dist * node->scaleA)
+        while (lod != 0 && track_render.last_distance < ARRAY_AT(set->level, lod - 1).dist * node->scaleA)
             lod--;
     }
-    if (NAT_AT(set->level, lod).dl == NULL && NAT_AT(set->level, lod).raw_dl == 0)
+    if (ARRAY_AT(set->level, lod).dl == NULL && ARRAY_AT(set->level, lod).raw_dl == 0)
         return 0;
-    camera = &NAT_AT(views, view);
+    camera = &ARRAY_AT(views, view);
     if (node->flags & NODE_FACE_CAMERA) {
         FrameHead *head = (FrameHead *)gfx_frame.block;
-        GuLookAt *lights = &NAT_AT(head->la, track_render.lookat_count);
+        GuLookAt *lights = &ARRAY_AT(head->la, track_render.lookat_count);
         f32 direction[3];
         f32 yaw;
         f32 pitch;
@@ -131,8 +131,8 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
         gfx_emit(&gfx, G_GEOMETRYMODE << 24 | 0xFEFFFFu, 0);
         gfx_emit(&gfx, G_RDPPIPESYNC << 24, 0);
         gfx_emit(&gfx, G_SETOTHERMODE_H << 24 | 0xA01u, 0);
-        if (NAT_AT(node->tex, lod) != NULL) {
-            gfx_emit(&gfx, G_TEXTURE << 24 | 2, ((u32)(NAT_AT(node->tex, lod)->width << 7) & 0xFFFF) << 16 | ((u32)(NAT_AT(node->tex, lod)->height << 6) & 0xFFFF));
+        if (ARRAY_AT(node->tex, lod) != NULL) {
+            gfx_emit(&gfx, G_TEXTURE << 24 | 2, ((u32)(ARRAY_AT(node->tex, lod)->width << 7) & 0xFFFF) << 16 | ((u32)(ARRAY_AT(node->tex, lod)->height << 6) & 0xFFFF));
         }
         direction[0] = track_render.node_obj_pos[0] - camera->eye[0];
         direction[1] = track_render.node_obj_pos[1] - camera->eye[1];
@@ -146,18 +146,18 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
         clip_rect.y1 = (u16)(clip_rect.y0 + 2016);
         node->clip = &clip_rect;
     }
-    if (NAT_AT(set->level, lod).flags & LEVEL_GEOMETRY)
+    if (ARRAY_AT(set->level, lod).flags & LEVEL_GEOMETRY)
         gfx_emit(&gfx, G_GEOMETRYMODE << 24 | 0xFFFFFFu, 0x20000u);
     if (node->pal != NULL)
         tex_tlut_load(&gfx, node->pal);
-    if (NAT_AT(set->level, lod).flags & LEVEL_TEXTURE_LOAD) {
-        pals = node->pal != NULL ? NULL : NAT_AT(palette_tabs, node->id >> 10).pal;
-        if (NAT_AT(node->tex, lod) != NULL) {
-            render_display_list(&gfx, NAT_AT(node->tex, lod), node->rect, node->clip, pals);
-        } else if (NAT_AT(set->level, lod).flags & LEVEL_OWN_TEXTURE) {
-            u16 own = NAT_AT(set->level, lod).tex;
+    if (ARRAY_AT(set->level, lod).flags & LEVEL_TEXTURE_LOAD) {
+        pals = node->pal != NULL ? NULL : ARRAY_AT(palette_tabs, node->id >> 10).pal;
+        if (ARRAY_AT(node->tex, lod) != NULL) {
+            render_display_list(&gfx, ARRAY_AT(node->tex, lod), node->rect, node->clip, pals);
+        } else if (ARRAY_AT(set->level, lod).flags & LEVEL_OWN_TEXTURE) {
+            u16 own = ARRAY_AT(set->level, lod).tex;
 
-            render_display_list(&gfx, &NAT_AT(texture_tabs, own >> 10).first[own & 1023], node->rect, node->clip, pals);
+            render_display_list(&gfx, &ARRAY_AT(texture_tabs, own >> 10).first[own & 1023], node->rect, node->clip, pals);
         }
     } else if (node->clip != NULL) {
         gfx_emit(&gfx, G_SETTILESIZE << 24 | ((u32)(node->clip->x0 >> 3) & 0xFFF) << 12 | ((u32)(node->clip->y0 >> 3) & 0xFFF),
@@ -166,7 +166,7 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
         gfx_emit(&gfx, G_SETTILESIZE << 24 | ((u32)(node->rect->x0 >> 3) & 0xFFF) << 12 | ((u32)(node->rect->y0 >> 3) & 0xFFF),
                  ((u32)(node->rect->x1 >> 3) & 0xFFF) << 12 | ((u32)(node->rect->y1 >> 3) & 0xFFF));
     }
-    if ((NAT_AT(set->level, lod).flags & LEVEL_PRIM_COLOR) || (node->flags & NODE_PRIM_COLOR)) {
+    if ((ARRAY_AT(set->level, lod).flags & LEVEL_PRIM_COLOR) || (node->flags & NODE_PRIM_COLOR)) {
         alpha = node->alpha;
         if ((node->flags & NODE_FADE_OUT) && track_render.last_distance > 24.0f) {
             if (track_render.last_distance > 8.0e1f)
@@ -178,12 +178,12 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
     }
     if (node->flags & NODE_ENV_COLOR)
         gfx_emit(&gfx, G_SETENVCOLOR << 24, node->texture1);
-    emit_level_list(&gfx, &NAT_AT(set->level, lod));
+    emit_level_list(&gfx, &ARRAY_AT(set->level, lod));
     if (scene_ortho_state == 0) {
         gfx_emit(&gfx, G_SETOTHERMODE_H << 24 | 0x1001u, 0x8000u);
         scene_ortho_state = 1;
     }
-    if (NAT_AT(set->level, lod).flags & LEVEL_PALETTE_RELOAD) {
+    if (ARRAY_AT(set->level, lod).flags & LEVEL_PALETTE_RELOAD) {
         palette_cache.last_palette_table = 0;
         if (pal != NULL)
             tex_tlut_load(&gfx, pal);
@@ -197,7 +197,7 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
         gfx_emit(&gfx, G_GEOMETRYMODE << 24 | 0xFBFFFFu, 0);
         node->clip = NULL;
     }
-    if (NAT_AT(set->level, lod).flags & LEVEL_GEOMETRY)
+    if (ARRAY_AT(set->level, lod).flags & LEVEL_GEOMETRY)
         gfx_emit(&gfx, G_GEOMETRYMODE << 24 | 0xFDFFFFu, 0);
     *gp = gfx;
     return drawn;

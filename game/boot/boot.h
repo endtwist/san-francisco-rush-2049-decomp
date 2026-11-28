@@ -55,7 +55,7 @@ extern int boot_online_on;
 void boot_online_set(int on);
 void boot_online_install(void);
 
-/* ---- the boot spine (boot_spine.c: native C on the typed platform objects of game/native/nat_platform.h) ---------------------------
+/* ---- the boot spine (boot_spine.c: native C on the typed platform objects of game/native/platform.h) ---------------------------
  * The machine's first code (ROM: 0x80000400) starts the idle thread; every thread is started by a function pointer on a static OSThread,
  * every queue is a static OSMesgQueue with its own message slots. The queues other units wait on are reached through the accessors below
  * (one object each; the ROM kept them at fixed addresses of its .bss). */

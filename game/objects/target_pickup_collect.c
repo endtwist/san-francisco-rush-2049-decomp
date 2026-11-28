@@ -8,7 +8,7 @@
  * ROM: 0x8010DF90 (364 bytes)
  * Native: Target and TargetData records (the coin data the target points to); the callees take the node and car numbers.
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 void scene_node_hide(s32 node, s32 mode, u32 views);
 u32 track_coin_collected_of_player(s32 index, s32 bit);   /* track/track_coin_collected.c */
@@ -24,8 +24,8 @@ void pp_target_pickup_collect(Target *t)
 
     t->flags = (u8)(t->flags & 0xFB);
     data = t->data;
-    if (game_car[nat_idx(slot, 6)].view_slot >= 0 && track_coin_collected_of_player((s32)slot, (s32)data->coin) == 0) {
-        s32 bit = 1 << (game_car[nat_idx(t->slot, 6)].view_slot & 31);
+    if (game_car[array_idx(slot, 6)].view_slot >= 0 && track_coin_collected_of_player((s32)slot, (s32)data->coin) == 0) {
+        s32 bit = 1 << (game_car[array_idx(t->slot, 6)].view_slot & 31);
 
         pp_track_coin_mark_collected((s32)t->slot, (s32)data->coin);
         scene_node_hide((u32)t->node, 1, (u32)bit);
@@ -33,6 +33,6 @@ void pp_target_pickup_collect(Target *t)
         data->mask = (u16)(data->mask & ~bit);
         if (data->mask == 0)
             t->flags = (u8)(t->flags | 128);
-        car_sfx_play_at((u32)object_models[nat_idx(t->type, 131)].trackA, (s32)t->slot, t->soundPos, 2);
+        car_sfx_play_at((u32)object_models[array_idx(t->type, 131)].trackA, (s32)t->slot, t->soundPos, 2);
     }
 }

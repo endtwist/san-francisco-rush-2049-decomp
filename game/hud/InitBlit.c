@@ -8,7 +8,7 @@
  * ROM: 0x800B362C (216 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 #include "native/loaders/nl_objs.h"
 
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* MBOX_FindTexture_Err.c */
@@ -24,7 +24,7 @@ void InitBlit(Blit *blit)
         blit->width = 0;
         blit->height = 0;
         blit->image = BLIT_EMPTY_IMAGE;
-    } else if (blit->name == NAT_PTR_NONE) {
+    } else if (blit->name == PTR_NONE) {
         blit->tex_index = 0;
         blit->info = NULL;
         blit->width = 0;

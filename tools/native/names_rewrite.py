@@ -18,7 +18,7 @@ import argparse, collections, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 APPLIED = os.path.join(HERE, 'names', 'applied.tsv')
-GENERATED = {'game/native/types.h', 'game/native/native_layout.c', 'game/native/nat_callbacks.c', 'game/native/nat_callbacks.h'}
+GENERATED = {'game/native/types.h', 'game/native/native_layout.c', 'game/native/layout_callbacks.c', 'game/native/layout_callbacks.h'}
 # text that records history or is keyed by the old names stays as it is
 SKIP_PREFIX = ('tools/native/names/', 'tools/native/evidence/', 'tools/native/rounds/', 'tools/native/proof/', 'tools/refactor/', 'tools/native/naming_worklist', 'tools/native/prune_used',
                'tools/native/native_layout.tsv', 'tools/native/native_model.md', 'tools/native/heap_types.spec', 'tools/native/rest', 'plans/', 'tools/native/address_audit',
@@ -230,7 +230,7 @@ def comment_pass(ap_, refs_files, root_type, dry):
             continue
         path = os.path.join(ROOT, rel)
         text = open(path, errors='surrogateescape').read()
-        if rel not in refs_files and not re.search(r'#\s*include\s+"(?:native/|nat_)', text):
+        if rel not in refs_files and not re.search(r'#\s*include\s+"(?:native/|n64_)', text):
             continue
         new = rx_com.sub(fix, text)
         if new != text:

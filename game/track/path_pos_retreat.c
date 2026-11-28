@@ -12,13 +12,13 @@
  * ROM: 0x800D2CDC (240 bytes)
  */
 #include "native/types.h"
-#include "native/nat_track_b6.h"
+#include "native/track_b6.h"
 
 void path_pos_retreat(const RoadView *road, s32 segment, s32 distance, s32 amount, s32 *out_segment, s32 *out_distance);
 
 void path_pos_retreat(const RoadView *road, s32 segment, s32 distance, s32 amount, s32 *out_segment, s32 *out_distance)
 {
-    const Checkpoint *loop = &checkpoints[nat_idx(cp_hdr.loop_checkpoint, 10)];
+    const Checkpoint *loop = &checkpoints[array_idx(cp_hdr.loop_checkpoint, 10)];
 
     while (segment >= 0 && distance < amount) {
         const RoadBranch *b = road_branch(road, segment);

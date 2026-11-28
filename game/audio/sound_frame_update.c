@@ -17,11 +17,11 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_host.h"
-#include "native/nat_locks.h"
-#include "native/nat_bounds.h"
-#include "native/nat_table.h"
+#include "native/layout.h"
+#include "native/host.h"
+#include "native/mutexes.h"
+#include "native/array_bounds.h"
+#include "native/table.h"
 s32 voice_is_active(s32 id);
 void snd_node_free(SndNode *effect);
 void snd_node_requeue_state3(SndNode *n);   /* audio/snd_node_requeue_state3.c */
@@ -40,7 +40,7 @@ static void sound_tree_insert(SndNode *effect)
     SndPriorityNode *entry;
 
     effect->priority = snd_priority_calc(effect);
-    entry = NAT_TABLE_RECORD(SndPriorityNode, snd_priority_tree.nodes, priority_tree.count, 12u);
+    entry = TABLE_RECORD(SndPriorityNode, snd_priority_tree.nodes, priority_tree.count, 12u);
     entry->sound = effect;
     pp_tree_insert(&priority_tree, &priority_tree.root, entry);
 }
@@ -57,7 +57,7 @@ void sound_frame_update(void)
     if (snd_manager.running) {
         sound_emitters_spatialize();
         sound_emitter_schedule();
-        nat_snd_lock_take();
+        snd_mutex_take();
         priority_tree.root = NULL;
         priority_tree.count = 0;
         snd_cmds.stop_count = 0;
@@ -93,13 +93,13 @@ void sound_frame_update(void)
         }
         rank = 0;
         pp_tree_walk(0, priority_tree.root, &rank, snd_voice_rank_apply);
-        nat_snd_lock_give();
+        snd_mutex_give();
         for (i = 0; i < snd_cmds.stop_count; i++)
-            nat_snd_cmd_send(NAT_AT(snd_stop_queue.slots, i));
+            snd_cmd_send(ARRAY_AT(snd_stop_queue.slots, i));
         for (i = 0; i < snd_cmds.start_count; i++)
-            nat_snd_cmd_send(NAT_AT(snd_start_queue.slots, i));
+            snd_cmd_send(ARRAY_AT(snd_start_queue.slots, i));
     }
-    nat_snd_lock_take();
+    snd_mutex_take();
     pp_voices_update();
-    nat_snd_lock_give();
+    snd_mutex_give();
 }

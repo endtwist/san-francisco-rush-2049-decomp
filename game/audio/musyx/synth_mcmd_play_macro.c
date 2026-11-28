@@ -12,7 +12,7 @@
  * ROM: 0x80022160 (452 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "musyx.h"
 
 
@@ -30,14 +30,14 @@ u8 synth_mcmd_play_macro(VoiceState *state, MacroCommand *command)
     child = macStart(macro, state->allocationBA, (u8)key, (u8)(state->volume >> 16), (u8)(state->panning >> 16), state->channel, state->set, (u16)command->word1, state->volume_curve, 0, state->groupBE);
     state->activeBD = 0;
     if (child != 0xFFFFFFFFu) {
-        synth_voice_table[NAT_IDX((u8)child, 32)].parent_identifier = state->identifier;
+        synth_voice_table[ARRAY_IDX((u8)child, 32)].parent_identifier = state->identifier;
         if (state->next_identifier != 0xFFFFFFFFu) {
-            synth_voice_table[NAT_IDX((u8)child, 32)].next_identifier = state->next_identifier;
-            synth_voice_table[NAT_IDX((u8)state->next_identifier, 32)].parent_identifier = child;
+            synth_voice_table[ARRAY_IDX((u8)child, 32)].next_identifier = state->next_identifier;
+            synth_voice_table[ARRAY_IDX((u8)state->next_identifier, 32)].parent_identifier = child;
         }
         state->next_identifier = child;
         if (state->external)
-            synth_fx_ctrls_copy(&synth_voice_table[NAT_IDX((u8)child, 32)], state);
+            synth_fx_ctrls_copy(&synth_voice_table[ARRAY_IDX((u8)child, 32)], state);
     }
     return 0;
 }

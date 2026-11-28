@@ -9,7 +9,7 @@
  * ROM: 0x800B5940 (168 bytes)
  */
 #include "native/types.h"
-#include "native/nat_lib.h"
+#include "native/lib.h"
 
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 
@@ -20,8 +20,8 @@ void mat3_turn_z(f32 angle, f32 (*uv)[3])
     f32 cost;
     s32 i;
     if (angle < -0.001f || angle > 0.001f) {
-        sint = nat_sinf(angle);
-        cost = nat_cosf(angle);
+        sint = lib_sinf(angle);
+        cost = lib_cosf(angle);
         for (i = 0; i < 3; i++) {
             ut = uv[i][0] * cost - uv[i][1] * sint;
             uv[i][1] = uv[i][1] * cost + uv[i][0] * sint;

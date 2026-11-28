@@ -9,7 +9,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);
 
@@ -19,7 +19,7 @@ void pp_visual_objects_update(s32 action)
     PakNoteHandle *node;
 
     for (i = 0; i < 4; i++) {
-        for (node = NAT_AT(pak_note_lists, i).head; node != NULL; node = node->note->next) {
+        for (node = ARRAY_AT(pak_note_lists, i).head; node != NULL; node = node->note->next) {
             if (node->note->image_handle != NULL) {
                 pak_note_flush_locked(node, action);
             }

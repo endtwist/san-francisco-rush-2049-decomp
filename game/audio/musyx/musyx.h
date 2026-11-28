@@ -6,7 +6,7 @@
 #ifndef MUSYX_H
 #define MUSYX_H
 #include "native/types.h"
-#include "native/nat_seq.h"
+#include "native/seq.h"
 
 /* ---- sound data registries (data*) ---- */
 s32 dataAddSampleReference(u16 id, u8 *records);

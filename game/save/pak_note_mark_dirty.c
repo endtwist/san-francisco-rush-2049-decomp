@@ -9,7 +9,7 @@
  * ROM: 0x800A2504 (188 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "save/pak_note_image.h"
 
 /* Marks `size` bytes of the profile note image from the member of the data block `block` that `member` points at. */
@@ -56,6 +56,6 @@ void pak_note_mark_dirty_offset(PakNoteHandle *h, u32 offset, u32 size)
     }
     n = h->note;
     pak_dirty_mark(h, offset, size, 1);
-    NAT_AT(NAT_AT(paks, n->port).file_on, n->file) = 1;
-    NAT_AT(paks, n->port).active = 1;
+    ARRAY_AT(ARRAY_AT(paks, n->port).file_on, n->file) = 1;
+    ARRAY_AT(paks, n->port).active = 1;
 }

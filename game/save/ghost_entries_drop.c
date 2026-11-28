@@ -8,14 +8,14 @@
  *
  * ROM: 0x80094C28 (248 bytes)
  */
-#include "native/nat_bounds.h"
-#include "native/nat_list.h"
+#include "native/array_bounds.h"
+#include "native/list.h"
 void records_remove_owner(const void *owner);
 
 void pp_ghost_entries_drop(PakNoteHandle *note);
 
-NAT_LIST_CHECK(GhostRefHeadA, first, last);
-NAT_LIST_CHECK(GhostRefHeadB, first, last);
+HOST_LIST_CHECK(GhostRefHeadA, first, last);
+HOST_LIST_CHECK(GhostRefHeadB, first, last);
 
 /* the slot of a profile of the list (it holds the note and the link to the next profile) */
 static ProfileSlot *profile_slot(const ProfileRef *ref)
@@ -42,17 +42,17 @@ void pp_ghost_entries_drop(PakNoteHandle *note)
     for (ref = ghost_refs_a.first; ref != NULL; ref = profile_slot(ref)->link) {
         if (profile_slot(ref)->note == note) {
             for (i = 0; i < num_humans; i++) {
-                if ((const void *)NAT_AT(players, i).profile == (const void *)ref)   /* a player's profile is the list's node (boot_players.c car_set) */
-                    NAT_AT(players, i).profile = NULL;
+                if ((const void *)ARRAY_AT(players, i).profile == (const void *)ref)   /* a player's profile is the list's node (boot_players.c car_set) */
+                    ARRAY_AT(players, i).profile = NULL;
             }
             records_remove_owner(ref);
-            pp_list_remove((NatList *)&ghost_refs_a, ref);
+            pp_list_remove((HostList *)&ghost_refs_a, ref);
             return;
         }
     }
     for (slot = ghost_refs_b.first; slot != NULL; slot = ghost_list_entry(slot)->next) {
         if (ghost_list_entry(slot)->note == note) {
-            pp_list_remove((NatList *)&ghost_refs_b, slot);
+            pp_list_remove((HostList *)&ghost_refs_b, slot);
             slot->entry = NULL;
             return;
         }

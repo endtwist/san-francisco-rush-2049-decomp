@@ -1,5 +1,5 @@
 /*
- * dc_pi.h -- the PI of the platform layer (game/native/nat_hw.c) for the harness (dc-pre: dc_pi_prepare();).
+ * dc_pi.h -- the PI of the platform layer (game/native/hw.c) for the harness (dc-pre: dc_pi_prepare();).
  *
  * The PI manager's state is the case's __osPiDevMgr words (state_native.c pi_manager_prepare). The cartridge reads of osPiStartDma and osPiReadIo go to the platform's devices, which the boot sets (boot_os.c); the harness
  * serves them from the resources folder as the boot's devices do (boot_res.c: the bytes into the game's memory block, the word big-endian).
@@ -7,8 +7,8 @@
 #ifndef DC_PI_H
 #define DC_PI_H
 #include "native/types.h"
-#include "native/nat_hw.h"
-#include "native/nat_kernel_view.h"
+#include "native/hw.h"
+#include "native/kernel_view.h"
 #include "core.h"
 #include <stdlib.h>
 
@@ -28,16 +28,16 @@ static int dc_pi_cart_read(uint32_t rom, void *dst, uint32_t len) { return boot_
 
 static void dc_pi_prepare(void)
 {
-    static const NatHwDevices devices = { NULL, NULL, dc_pi_cart_read, dc_pi_cart_read_word, NULL, NULL, NULL, NULL };
+    static const HwDevices devices = { NULL, NULL, dc_pi_cart_read, dc_pi_cart_read_word, NULL, NULL, NULL, NULL };
     if (!gc_res_is_open())
         gc_res_open(getenv("RUSH_RESOURCES") != NULL ? getenv("RUSH_RESOURCES") : ".");
-    nat_hw_devices_set(&devices);
+    hw_devices_set(&devices);
     {   /* the access queue stays as the state import made it (state_native.c restores __osPiAccessQueueEnabled) */
-        NatPiView pv;
+        PiView pv;
         u32 v;
 
-        nat_hw_pi_view(&pv);
-        nat_hw_pi_restore(dc_case_entry_word(DC_PI_MANAGER_ACTIVE, &v) && v != 0, pv.access_queue_made);
+        hw_pi_view(&pv);
+        hw_pi_restore(dc_case_entry_word(DC_PI_MANAGER_ACTIVE, &v) && v != 0, pv.access_queue_made);
     }
 }
 #endif

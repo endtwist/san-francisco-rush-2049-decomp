@@ -14,7 +14,7 @@
 /* score[(s8)a][(s8)b] += c (byte add, wraps). Callers: the damage on a kill, the hit event, the scoreboard. */
 void battle_score_add(s32 a, s32 b, s32 c)
 {
-    s8 *cell = &NAT_AT(score_grid, (s8)a * 4 + (s8)b);
+    s8 *cell = &ARRAY_AT(score_grid, (s8)a * 4 + (s8)b);
 
     *cell = (s8)(*cell + c);
 }

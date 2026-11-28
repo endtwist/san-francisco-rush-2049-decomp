@@ -8,13 +8,13 @@
  *
  * ROM: 0x800A21A4 (468 bytes)
  */
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
 s32 pak_note_flush(PakNoteHandle *h, s32 mode);
 
 s32 pp_pak_port_flush(s32 index, s32 mode)
 {
-    PakState *port = &NAT_AT(paks, index);
+    PakState *port = &ARRAY_AT(paks, index);
     PakNoteHandle *node;
 
     port->result = 0;
@@ -23,17 +23,17 @@ s32 pp_pak_port_flush(s32 index, s32 mode)
     }
     if (!siq_created) {
         siq_created = 1;
-        nat_si_queue_create();
-        nat_si_lock_give();
+        si_mutex_queue_create();
+        si_mutex_give();
     }
-    nat_si_lock_take();
+    si_mutex_take();
     port->busy = 1;
-    node = NAT_AT(pak_note_lists, index).head;
+    node = ARRAY_AT(pak_note_lists, index).head;
     while (node != NULL) {
         PakNote *file = node->note;
         PakNoteHandle *next = file->next;
 
-        if (file->image_handle != NULL && NAT_AT(port->file_on, file->file) != 0) {
+        if (file->image_handle != NULL && ARRAY_AT(port->file_on, file->file) != 0) {
             if (!pak_note_flush(node, mode)) {
                 break;
             }
@@ -42,6 +42,6 @@ s32 pp_pak_port_flush(s32 index, s32 mode)
         node = next;
     }
     port->busy = 0;
-    nat_si_lock_give();
+    si_mutex_give();
     return node == NULL;
 }

@@ -16,7 +16,7 @@
  * track_blob_* readers (track_blob.h). The road tables are decoded from it once, here, into typed host tables (road_tables below): the branch
  * records (RoadBranch, with their point runs as RoadPoint pointers), the point array (the main road's map_net points, then each branch's run:
  * track_state_block.vertex_count RoadPoint records) and the four route lists (NlRoutePt8). road_graph.branches, route_pts, track_vertex_table and
- * routes[k].points name these tables; they are the records over the blob's bytes at the positions the original stored (nat_heap_records_attach:
+ * routes[k].points name these tables; they are the records over the blob's bytes at the positions the original stored (heap_records_attach:
  * each pointer word is the address the original had) until the blob's heap block is freed or the next track is decoded. The blob still gets the words the original wrote into it (each branch record's point-run address, the links that
  * road_graph_link_build found); the typed tables are what the game reads. A position in the blob is a u32 only inside this file, where the format
  * stores it. road_graph_link_build links the branch records of the table in place (a RoadView of them, with the main road's points).
@@ -31,12 +31,12 @@
 #include <string.h>
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_heap.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/heap.h"
 #include "native/loaders/nl_gen.h"
-#include "native/nat_track_b6.h"
-#include "native/nat_track_u6.h"
+#include "native/track_b6.h"
+#include "native/track_u6.h"
 #include "track_blob.h"
 void gate_cross_indices_update(s16 mode);
 void road_graph_link_build(RoadView *road, const RoadPoint *route);    /* physics/road_graph_link_build.c */
@@ -47,7 +47,7 @@ void track_bounds_compute(void);                                       /* track/
 #define POINT_RECORD 6u            /* bytes of a road point (three s16) */
 #define ROUTE_RECORD 8u            /* bytes of a route point (three s16, the speed byte, the type byte) */
 #define ROUTES 4
-#define ROUTE_POINTS_MAX ROUTE_LIST_POINTS   /* route points a list can hold (nat_track_b6.h) */
+#define ROUTE_POINTS_MAX ROUTE_LIST_POINTS   /* route points a list can hold (track_b6.h) */
 #define ROUTE_STREAM_RECORDS (ROUTES * (1 + ROUTE_POINTS_MAX))   /* the four lists, each a header record and its points */
 #define ROUTE_AFTER_RECORDS 16   /* the records past the last list a read reaches: a route index stays below route 0's count, and the route resources' route 3 is at
                                   * most 15 points shorter than their route 0 (TRACK5: 857 and 872) */
@@ -96,10 +96,10 @@ static void road_tables_unmap(void)
 
     if (road_tables.base == 0)
         return;
-    nat_heap_records_detach(road_tables.branches.b);
-    nat_heap_records_detach(road_tables.points.pts);
+    heap_records_detach(road_tables.branches.b);
+    heap_records_detach(road_tables.points.pts);
     for (k = 0; k < ROUTES; k++)
-        nat_heap_records_detach(&road_tables.stream[road_tables.first[k] + 1]);
+        heap_records_detach(&road_tables.stream[road_tables.first[k] + 1]);
     road_tables.base = 0;
 }
 
@@ -126,7 +126,7 @@ static void road_tables_decode(u32 branches_at, u32 points_at)
     s32 k;
 
     if (!hook_added) {
-        nat_heap_free_hook_add(road_tables_forget);
+        heap_free_hook_add(road_tables_forget);
         hook_added = 1;
     }
     road_tables_unmap();
@@ -185,14 +185,14 @@ static void road_tables_decode(u32 branches_at, u32 points_at)
             point->type = track_blob_u8(at + 7u);
         }
         if (points != 0)
-            nat_heap_records_attach(NAT_SID_NlRoutePt8, track_blob + run + 8u, &road_tables.stream[head + 1u], points, ROUTE_RECORD);
+            heap_records_attach(SID_NlRoutePt8, track_blob + run + 8u, &road_tables.stream[head + 1u], points, ROUTE_RECORD);
         routes[k].points = &road_tables.stream[head + 1u];
         run = run + 8u + points * ROUTE_RECORD;
     }
     if (vertices > 0)
-        nat_heap_records_attach(NAT_SID_RoadPoint, track_blob + points_at, road_tables.points.pts, vertices, POINT_RECORD);
+        heap_records_attach(SID_RoadPoint, track_blob + points_at, road_tables.points.pts, vertices, POINT_RECORD);
     if (count > 0)
-        nat_heap_records_attach(NAT_SID_RoadBranch, track_blob + branches_at, road_tables.branches.b, count, BRANCH_RECORD);
+        heap_records_attach(SID_RoadBranch, track_blob + branches_at, road_tables.branches.b, count, BRANCH_RECORD);
     road_tables.branches_at = branches_at;
     road_tables.base = track_blob_origin(branches_at);
     road_tables.end = track_blob_origin(run);
@@ -204,7 +204,7 @@ static void road_tables_decode(u32 branches_at, u32 points_at)
 /* Point i of route list `set` as the original reads it (the list's points from routes[set].points on, 8 bytes each, with no bound). An index below the
  * list's count is one of its points; an index past it runs on into the lists after it as the blob lays them out: the next list's header record, then its
  * points (road_tables.stream holds the four lists so, one after the other). Past the last list the blob ends and the bytes are the game heap's: the
- * unused tail of the blob's heap block, then the header of the next block and the start of its payload (nat_heap_bytes), read as the memory holds them at
+ * unused tail of the blob's heap block, then the header of the next block and the start of its payload (heap_bytes), read as the memory holds them at
  * the time of the read. An index reaches past its list where a function advances it on another route's count (init_camera_on_track walks route 0's
  * points but reads the car's route); it stays below route 0's count, so it reaches at most ROUTE_AFTER_RECORDS records past the last list. */
 /* the route point record at the original's address `at` (the heap's bytes there), decoded into r */
@@ -212,7 +212,7 @@ static const NlRoutePt8 *route_record_at(u32 at, NlRoutePt8 *r)
 {
     u8 bytes[ROUTE_RECORD];
 
-    nat_heap_bytes(at, bytes, ROUTE_RECORD);
+    heap_bytes(at, bytes, ROUTE_RECORD);
     r->x = (s16)((bytes[0] << 8) | bytes[1]);
     r->y = (s16)((bytes[2] << 8) | bytes[3]);
     r->z = (s16)((bytes[4] << 8) | bytes[5]);
@@ -231,7 +231,7 @@ const NlRoutePt8 *route_list_point(s32 set, s32 i)
      * the records before the list in the stream, as the original reads the bytes before its points: the list's header record, then the list before it;
      * before the first list, the bytes the original's address names there (the stream's records end at road_tables.end) */
     if (i < 0) {
-        const NlRoutePt8 *first = NAT_AT(routes, set).points;
+        const NlRoutePt8 *first = ARRAY_AT(routes, set).points;
         int in_stream = first >= road_tables.stream && first < &road_tables.stream[road_tables.records];
 
         if (in_stream && (s32)(first - road_tables.stream) + i < 0) {
@@ -242,15 +242,15 @@ const NlRoutePt8 *route_list_point(s32 set, s32 i)
             pp_fault("route_list_point: an index before a route list held outside the stream", (u32)i);
         return first + i;
     }
-    p = &NAT_AT_RUN(NAT_AT(routes, set).points, ROUTE_POINTS_MAX, i);
+    p = &ARRAY_AT_RUN(ARRAY_AT(routes, set).points, ROUTE_POINTS_MAX, i);
     const NlRoutePt8 *end = &road_tables.stream[road_tables.records];
     u32 j;
 
     /* like the original this reads no count: the point is the record i places after the list's first, in the stream the lists were decoded to */
-    if (!(p >= end && NAT_AT(routes, set).points >= road_tables.stream && NAT_AT(routes, set).points < end))
+    if (!(p >= end && ARRAY_AT(routes, set).points >= road_tables.stream && ARRAY_AT(routes, set).points < end))
         return p;
     j = (s32)(p - end);
-    return route_record_at(road_tables.end + ROUTE_RECORD * j, &NAT_AT(road_tables.after, j));
+    return route_record_at(road_tables.end + ROUTE_RECORD * j, &ARRAY_AT(road_tables.after, j));
 }
 
 /* the links and the section that road_graph_link_build found, into the blob's branch records as the original wrote them (at the address the
@@ -291,7 +291,7 @@ static void track_bounds_update(void)
 static s16 point_next(s16 point)
 {
     if (point + 1 == route_count(0))
-        return cp_first_point(&NAT_AT(checkpoints, cp_hdr.loop_checkpoint), 0);
+        return cp_first_point(&ARRAY_AT(checkpoints, cp_hdr.loop_checkpoint), 0);
     return (s16)(point + 1);
 }
 
@@ -299,8 +299,8 @@ static s16 point_next(s16 point)
  * *weight */
 static f32 segment_length(const NlRoutePt8 *points, s32 p, s32 q, f32 *weight)
 {
-    const NlRoutePt8 *from = &NAT_AT_RUN(points, ROUTE_POINTS_MAX, p);
-    const NlRoutePt8 *to = &NAT_AT_RUN(points, ROUTE_POINTS_MAX, q);
+    const NlRoutePt8 *from = &ARRAY_AT_RUN(points, ROUTE_POINTS_MAX, p);
+    const NlRoutePt8 *to = &ARRAY_AT_RUN(points, ROUTE_POINTS_MAX, q);
     f32 dx = (f32)(to->x - from->x);
     f32 dy = (f32)(to->y - from->y);
     f32 dz = (f32)(to->z - from->z);
@@ -335,9 +335,9 @@ static void gate_path_lengths_compute(void)
             if (next < section)
                 end_point = route_count(0);
             else
-                end_point = (u16)NAT_AT(checkpoints, next).first_point;
+                end_point = (u16)ARRAY_AT(checkpoints, next).first_point;
             end_point -= 1;
-            cp = &NAT_AT(checkpoints, section);
+            cp = &ARRAY_AT(checkpoints, section);
             p = cp->first_point;
             points = routes[0].points;
             while (p < end_point) {
@@ -364,7 +364,7 @@ static void gate_path_lengths_compute(void)
     do {
         s32 next = sum_section + 1;
 
-        total = total + (f32)NAT_AT(checkpoints, sum_section).timer_b;
+        total = total + (f32)ARRAY_AT(checkpoints, sum_section).timer_b;
         if (sum_section == cp_hdr.count - 1)
             next = cp_hdr.loop_checkpoint;
         sum_section = next;
@@ -373,7 +373,7 @@ static void gate_path_lengths_compute(void)
         f32 share = total / 3.0e1f;
 
         cp_hdr.start_time = (s16)pp_f2i_s32((f32)cp_hdr.start_time + share);
-        NAT_AT(checkpoints, section).timer_b = (s16)pp_f2i_s32((f32)NAT_AT(checkpoints, section).timer_b + share);
+        ARRAY_AT(checkpoints, section).timer_b = (s16)pp_f2i_s32((f32)ARRAY_AT(checkpoints, section).timer_b + share);
     }
 }
 

@@ -17,7 +17,7 @@
  * slot of a colour tag that is none of 7 / 8 / 9) are not input: the tags the screen creates are 7, 8 and 9.
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
 #include "native/loaders/nl_objs.h"
 #include "render/rdl_text.h"
@@ -42,7 +42,7 @@ extern void text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src);       
 extern s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);              /* render/rdl_text_sprintf.c */
 
 #define MAX_PLAYERS 4
-#define PAINT_BLUE(c) (NAT_AT(paint_colors, (c)).b)
+#define PAINT_BLUE(c) (ARRAY_AT(paint_colors, (c)).b)
 #define ELEMENT_ECHO_OFFSET 19     /* the echo of option row k is element k + 19 of the player's screen */
 #define ROW_COLOUR_BASE 7          /* the colour tags: 7, 8, 9 are the paint slots 0, 1, 2 */
 
@@ -101,7 +101,7 @@ static Text text_pool(u32 off)
 /* the language resource: a string of the table the header halfword hw selects, entry index n */
 static Text header_text(u32 hw, u32 n)
 {
-    return text_lang(lang_text.strings, (u32)nat_be16(lang_text.header, hw) * 4u + n * 4u);
+    return text_lang(lang_text.strings, (u32)bytes_be16(lang_text.header, hw) * 4u + n * 4u);
 }
 
 static s8 hide_set(Blit *e, s32 hide)
@@ -120,7 +120,7 @@ static void commit(Blit *e)
 /* screen position of a point (the player's view) in a local pair */
 static void project(s32 player, const f32 *node, s16 xy[2])
 {
-    title_pos_calc(player, node, NAT_AT(views, player).orientation, NULL, xy);
+    title_pos_calc(player, node, ARRAY_AT(views, player).orientation, NULL, xy);
 }
 
 static s32 half(s32 v)
@@ -178,13 +178,13 @@ static void put_text(Text s, s32 x, s32 y)
 /* element k of a player's screen: the rows, the echoes and the title pieces are consecutive 64-byte elements */
 static CarSelectElement *element(s32 player, u32 k)
 {
-    CarSelectScreen *s = &NAT_AT(car_select_screens, player);
+    CarSelectScreen *s = &ARRAY_AT(car_select_screens, player);
 
     if (k < ELEMENT_ECHO_OFFSET)
         return &s->rows[k];
     if (k < 2 * ELEMENT_ECHO_OFFSET)
         return &s->echoes[k - ELEMENT_ECHO_OFFSET];
-    return &NAT_AT(s->titles, k - 2 * ELEMENT_ECHO_OFFSET);
+    return &ARRAY_AT(s->titles, k - 2 * ELEMENT_ECHO_OFFSET);
 }
 
 /* hidden = not (low < slide && slide < high), or the element's alpha is 0 */
@@ -220,7 +220,7 @@ s32 fe_cd_colour(Blit *e)
         e->anim_func = NULL;
         return 1;
     }
-    if (NAT_AT(car_confirmed, p) != 0) {
+    if (ARRAY_AT(car_confirmed, p) != 0) {
         hide_set(e, 1);
         return 1;
     }
@@ -235,7 +235,7 @@ s32 fe_cd_colour(Blit *e)
     e->x = (s16)(xy[0] - half(e->width));
     e->y = (s16)(xy[1] - half(e->height));
     e->alpha = rec->alpha;
-    car = NAT_AT(car_choice, p);
+    car = ARRAY_AT(car_choice, p);
     if (k == ROW_COLOUR_BASE) {
         slot = 0;
         c = choice_at(&car_tex_index[136 + 13], p, car);
@@ -246,9 +246,9 @@ s32 fe_cd_colour(Blit *e)
         slot = 2;
         c = choice_at(&car_variant_idx[13], p, car);
     }
-    swatch = &NAT_AT(NAT_AT(car_select_swatches, p).slot, slot);
-    swatch->r = NAT_AT(paint_colors, c).r;
-    swatch->g = NAT_AT(paint_colors, c).g;
+    swatch = &ARRAY_AT(ARRAY_AT(car_select_swatches, p).slot, slot);
+    swatch->r = ARRAY_AT(paint_colors, c).r;
+    swatch->g = ARRAY_AT(paint_colors, c).g;
     swatch->b = PAINT_BLUE(c);
     swatch->a = e->alpha;
     e->image = swatch;
@@ -281,7 +281,7 @@ s32 fe_cd_bars(Blit *e)
         e->anim_func = NULL;
         return 1;
     }
-    if (NAT_AT(car_confirmed, p) != 0) {
+    if (ARRAY_AT(car_confirmed, p) != 0) {
         hide_set(e, 1);
         return 1;
     }
@@ -311,7 +311,7 @@ s32 fe_cd_bars(Blit *e)
     }
     if (r == 1) {
         s32 a = e->top, b = e->bot;
-        s32 car = NAT_AT(car_choice, p);
+        s32 car = ARRAY_AT(car_choice, p);
 
         e->top = (s16)(a + q);
         e->bot = (s16)(b + q);
@@ -354,10 +354,10 @@ s32 fe_cd_cells(Blit *e)
             return 1;
         }
     }
-    if (hide_set(e, NAT_AT(car_confirmed, p) == 1) != 0)
+    if (hide_set(e, ARRAY_AT(car_confirmed, p) == 1) != 0)
         return 1;
     if (j == 1) {
-        f32 f = NAT_AT(NAT_AT(car_select_stats, p).v, i) * (f32)e->width;
+        f32 f = ARRAY_AT(ARRAY_AT(car_select_stats, p).v, i) * (f32)e->width;
         s32 c;
 
         e->right = (s16)pp_f2i_s32(f - 1.0f);
@@ -391,7 +391,7 @@ s32 fe_cd_labels(Blit *e)
     for (pl = 0; pl < n; pl++) {
         u32 row;
 
-        if (NAT_AT(car_confirmed, pl) == 1)
+        if (ARRAY_AT(car_confirmed, pl) == 1)
             continue;
         for (row = 0; row != 4; row++) {
             s16 id;
@@ -442,7 +442,7 @@ static Text ghost_name(u8 *buffer, const PakEntrySlot *slot)
 
         (void)pp_text_strcpy(buffer, name);
     } else {
-        Text name = text_lang(lang_text.strings, (u32)nat_be16(lang_text.header, 0x1E) * 4u);
+        Text name = text_lang(lang_text.strings, (u32)bytes_be16(lang_text.header, 0x1E) * 4u);
 
         (void)pp_text_strcpy(buffer, name);
     }
@@ -452,13 +452,13 @@ static Text ghost_name(u8 *buffer, const PakEntrySlot *slot)
 /* the value string of stat id `stat` of the player; host NULL = none */
 static Text stat_value(u8 *buffer, u32 stat, s32 human)
 {
-    s32 car = NAT_AT(car_choice, human);
+    s32 car = ARRAY_AT(car_choice, human);
 
     if (stat >= STAT_COUNT)
         return text_none();
     switch (stat) {
     case STAT_CAR_NAME: {
-        return NAT_AT(car_name_strings, car);
+        return ARRAY_AT(car_name_strings, car);
     }
     case STAT_COLOUR:
         return header_text(8, (u32)choice_at(car_colour.current, human, car));
@@ -473,13 +473,13 @@ static Text stat_value(u8 *buffer, u32 stat, s32 human)
     case STAT_PARAM:
         return header_text(0x12, (u32)choice_at(&car_param_idx.v[13], human, car));
     case STAT_TEAM:
-        return header_text(0x18, (u32)(s32)NAT_AT(team_table, human));
+        return header_text(0x18, (u32)(s32)ARRAY_AT(team_table, human));
     case STAT_TEXTURE_A:
         return header_text(0x14, (u32)choice_at(&car_tex_index[13], human, car));
     case STAT_TEXTURE_B:
         return header_text(0x16, (u32)choice_at(&car_tex_index[68 + 13], human, car));
     case STAT_PART_TEXTURE:
-        return format_one(buffer, TEXT_NUMBER_FORMAT, NAT_AT(car_select_part_texture, human) + 1);
+        return format_one(buffer, TEXT_NUMBER_FORMAT, ARRAY_AT(car_select_part_texture, human) + 1);
     case STAT_GHOST_1:
     case STAT_GHOST_1 + 1:
     case STAT_GHOST_3:
@@ -508,10 +508,10 @@ s32 fe_cd_names(Blit *e)
         s32 text_x, text_y;
         const PlayerRec *player;
 
-        if (NAT_AT(car_select_rows_built, human) != 1)
+        if (ARRAY_AT(car_select_rows_built, human) != 1)
             continue;
         scale = car_select_row_layout[LAYOUT_CAMERA_SCALE];
-        player = &NAT_AT(players, human);
+        player = &ARRAY_AT(players, human);
         if (!(nplayers < 2))
             scale = scale * 0.5f;
         set_depth(0.0f);
@@ -523,7 +523,7 @@ s32 fe_cd_names(Blit *e)
         } else {
             set_font(0xC);
         }
-        project(human, NAT_AT(car_select_screens, human).titles[0].pos, xy);
+        project(human, ARRAY_AT(car_select_screens, human).titles[0].pos, xy);
         text_x = xy[0];
         text_y = xy[1];
         {
@@ -558,7 +558,7 @@ s32 fe_cd_names(Blit *e)
                 anchor[1] = -car_select_screens[0].titles[0].pos[1] * 0.5f;
                 anchor[2] = car_select_screens[0].titles[0].pos[2];
                 project(g, anchor, xy);
-                ghost = NAT_AT(ghost_binds, g).slot;
+                ghost = ARRAY_AT(ghost_binds, g).slot;
                 text_x = xy[0];
                 text_y = xy[1];
                 if (ghost == NULL) {
@@ -571,7 +571,7 @@ s32 fe_cd_names(Blit *e)
                     f32 seconds_f;
                     s32 sec, ms, x;
 
-                    set_colour((s32)NAT_AT(player_text_colors, g));
+                    set_colour((s32)ARRAY_AT(player_text_colors, g));
                     x = (s16)text_x;
                     put_text(name, x, text_y);
                     text_y += line_height();
@@ -597,7 +597,7 @@ s32 fe_cd_names(Blit *e)
                     break;
             }
         }
-        if (NAT_AT(car_confirmed, human) != 0) {
+        if (ARRAY_AT(car_confirmed, human) != 0) {
             /* confirmed: the waiting text */
             f32 wait[3];
             s32 d, n, x, others = 0, other = 0, o;
@@ -612,7 +612,7 @@ s32 fe_cd_names(Blit *e)
             n = num_humans;
             text_y = xy[1] - d;
             for (o = 0; o < n; o++) {
-                if (human != o && NAT_AT(car_confirmed, o) == 0) {
+                if (human != o && ARRAY_AT(car_confirmed, o) == 0) {
                     other = o;
                     others++;
                 }
@@ -629,8 +629,8 @@ s32 fe_cd_names(Blit *e)
                 put_text(line, x, text_y);
                 text_y += line_height();
                 if (others == 1) {
-                    set_colour((s32)NAT_AT(player_text_colors, other));
-                    line = text_state(NAT_AT(players, other).profile->slot->name);
+                    set_colour((s32)ARRAY_AT(player_text_colors, other));
+                    line = text_state(ARRAY_AT(players, other).profile->slot->name);
                 } else {
                     line = text_lang(lang_text.strs, 0x7C);
                 }
@@ -643,12 +643,12 @@ s32 fe_cd_names(Blit *e)
             s32 rows;
 
             set_font(nplayers == 1 ? 0xB : 0xC);
-            rows = NAT_AT(car_row_count, human);
+            rows = ARRAY_AT(car_row_count, human);
             if (rows > 0) {
                 s32 i;
 
-                for (i = 0; i < NAT_AT(car_row_count, human); i++) {
-                    u32 id = NAT_AT(NAT_AT(car_rows, human).kind, i);
+                for (i = 0; i < ARRAY_AT(car_row_count, human); i++) {
+                    u32 id = ARRAY_AT(ARRAY_AT(car_rows, human).kind, i);
                     const CarSelectElement *row = element(human, id);
                     f32 level = row->level;
                     u32 alpha;

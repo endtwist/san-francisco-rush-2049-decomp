@@ -10,13 +10,13 @@
  *
  * The first handle table is the heap header's own members (tbl_count, tbl_slots, tbl_next); later
  * tables are HeapHandleTable records (12-byte heap blocks) chained by typed pointers. A table's
- * slots are a HandleSlotArray (nat_heap.h).
+ * slots are a HandleSlotArray (heap.h).
  *
  * ROM: 0x800974EC (416 bytes)
  */
 #include "native/types.h"
-#include "native/nat_heap.h"
-#include "native/nat_lock_ids.h"
+#include "native/heap.h"
+#include "native/mutex_ids.h"
 
 void *heap_block_alloc(Heap *heap, u32 size, void *owner, s32 tag);
 Block *heap_block_take(Heap *heap, u32 size, void *owner, s32 tag);   /* heap_block_alloc.c */
@@ -42,7 +42,7 @@ static HeapHandleTable *table_next(const Heap *h, const HeapHandleTable *t)
 /* A table after the first: a 12-byte heap block of tag 1 holding the new slot array's description. */
 static HeapHandleTable *table_new(Heap *h)
 {
-    HeapHandleTable *t = (HeapHandleTable *)nat_heap_block_record(heap_block_take(h, 12, NULL, 1), NAT_SID_HeapHandleTable, 12);
+    HeapHandleTable *t = (HeapHandleTable *)heap_block_record(heap_block_take(h, 12, NULL, 1), SID_HeapHandleTable, 12);
 
     t->count = h->max_handles;
     t->slots = heap_slot_array_new(h, h->max_handles);
@@ -56,8 +56,8 @@ HandleSlot *heap_handle_alloc(Heap *heap, u32 size)
     HeapHandleTable *t = NULL;
     HandleSlot *slot = NULL;
 
-    nat_lock_take(NAT_LOCK_HEAP);
-    h = heap ? heap : nat_heap_default();
+    mutex_take(MUTEX_HEAP);
+    h = heap ? heap : heap_default();
     if (h->tbl_slots == NULL) {
         h->tbl_count = h->max_handles;
         h->tbl_slots = heap_slot_array_new(h, h->max_handles);
@@ -89,7 +89,7 @@ HandleSlot *heap_handle_alloc(Heap *heap, u32 size)
         t = table_next(h, t);
     }
     slot->payload = heap_block_alloc(h, size, slot, 0);
-    nat_heap_sync(h);
-    nat_lock_give(NAT_LOCK_HEAP);
+    heap_sync(h);
+    mutex_give(MUTEX_HEAP);
     return slot;
 }

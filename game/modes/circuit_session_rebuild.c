@@ -14,8 +14,8 @@
  * 3-bit field of a circuit code); for 4..7 the mode tables give the words the original read behind them (modes/circuit_tables.h), and a nine-track
  * mode 7 clears the byte after track_use_count.
  */
-#include "native/nat_bounds.h"
-#include "native/nat_profile_view.h"
+#include "native/array_bounds.h"
+#include "native/profile_view.h"
 #include "modes/circuit_tables.h"
 
 void pp_circuit_session_rebuild(const ProfileOwner *owner);
@@ -38,7 +38,7 @@ static s32 position_points(u32 position)
 {
     if (position < 6)
         return place_points[position];
-    return NAT_AT(circuit_mode, position - 6).track_count;
+    return ARRAY_AT(circuit_mode, position - 6).track_count;
 }
 
 /* whether one of the first `count` schedule rows has the same (track, direction, mirror) triple as `row` */
@@ -57,7 +57,7 @@ static s32 schedule_row_taken(const circuit_schedule_t *row, s32 count)
  * and no (track, direction, mirror) triple twice) */
 static void schedule_random_row(s32 i, s32 n)
 {
-    circuit_schedule_t *row = &NAT_AT(circuit_schedule, i);
+    circuit_schedule_t *row = &ARRAY_AT(circuit_schedule, i);
     s32 k;
     s32 r;
 
@@ -67,7 +67,7 @@ static void schedule_random_row(s32 i, s32 n)
     if (i == 0)
         return;
     k = 0;
-    while ((row->track == circuit_schedule[i - 1].track && k < n) || NAT_AT(track_use_count, row->track) == 4) {
+    while ((row->track == circuit_schedule[i - 1].track && k < n) || ARRAY_AT(track_use_count, row->track) == 4) {
         row->track = (u8)(row->track + 1);
         if (row->track >= n)
             row->track = 0;
@@ -112,10 +112,10 @@ void pp_circuit_session_rebuild(const ProfileOwner *owner)
         s32 duplicate;
 
         do {
-            NAT_AT(gShadowTextureId, i + num_humans).id_vj_id = (u8)irand(54);
+            ARRAY_AT(gShadowTextureId, i + num_humans).id_vj_id = (u8)irand(54);
             duplicate = 0;
             for (j = 0; j < i; j++) {
-                if (NAT_AT(gShadowTextureId, i + num_humans).id_vj_id == NAT_AT(gShadowTextureId, j + num_humans).id_vj_id) {
+                if (ARRAY_AT(gShadowTextureId, i + num_humans).id_vj_id == ARRAY_AT(gShadowTextureId, j + num_humans).id_vj_id) {
                     duplicate = 1;
                     break;
                 }
@@ -123,24 +123,24 @@ void pp_circuit_session_rebuild(const ProfileOwner *owner)
         } while (duplicate);
     }
     for (i = 0; i < cnt; i++)
-        NAT_AT(order, i) = i;
+        ARRAY_AT(order, i) = i;
     for (i = 0; i < cnt; i++) {
         do {
             k = irand((u16)(cnt - 1));
         } while (i == k);
-        t = NAT_AT(order, i);
-        NAT_AT(order, i) = NAT_AT(order, k);
-        NAT_AT(order, k) = t;
+        t = ARRAY_AT(order, i);
+        ARRAY_AT(order, i) = ARRAY_AT(order, k);
+        ARRAY_AT(order, k) = t;
     }
     for (i = 0; i < cnt; i++)
         for (k = 0; k != 12; k++)
-            NAT_AT(gShadowTextureId, NAT_AT(order, i) + num_humans).skill[k] = (s16)NAT_AT(skill_rows, i).skill[k];
+            ARRAY_AT(gShadowTextureId, ARRAY_AT(order, i) + num_humans).skill[k] = (s16)ARRAY_AT(skill_rows, i).skill[k];
     for (k = 0; k < 12; k++) {
         do {
             x = irand(11);
         } while (k == x);
         for (i = 0; i < cnt; i++) {
-            gShadowTextureId_t *racer = &NAT_AT(gShadowTextureId, NAT_AT(order, i) + num_humans);
+            gShadowTextureId_t *racer = &ARRAY_AT(gShadowTextureId, ARRAY_AT(order, i) + num_humans);
             s16 tmp = racer->skill[k];
 
             racer->skill[k] = racer->skill[x];
@@ -150,60 +150,60 @@ void pp_circuit_session_rebuild(const ProfileOwner *owner)
     for (i = 0; i <= circuit.race_index; i++) {
         if (mode == 3) {
             schedule_random_row(i, n);
-            NAT_AT(track_use_count, NAT_AT(circuit_schedule, i).track)++;
+            ARRAY_AT(track_use_count, ARRAY_AT(circuit_schedule, i).track)++;
         } else {
-            NAT_AT(circuit_schedule, i).track = (u8)pp_rem_s32(i, n);
-            NAT_AT(circuit_schedule, i).direction = (u8)(i >= n);
+            ARRAY_AT(circuit_schedule, i).track = (u8)pp_rem_s32(i, n);
+            ARRAY_AT(circuit_schedule, i).direction = (u8)(i >= n);
         }
         r = irand(circuit_fog_roll_bound((u32)mode));
-        NAT_AT(circuit_schedule, i).fog_level = (u8)(r < 4 ? 0 : (r < 7 ? 1 : (r < 9 ? 2 : 3)));
-        NAT_AT(circuit_schedule, i).wind_level = (u8)irand(circuit_wind_roll_bound((u32)mode));
+        ARRAY_AT(circuit_schedule, i).fog_level = (u8)(r < 4 ? 0 : (r < 7 ? 1 : (r < 9 ? 2 : 3)));
+        ARRAY_AT(circuit_schedule, i).wind_level = (u8)irand(circuit_wind_roll_bound((u32)mode));
     }
     m = 6 - (num_humans == 1 ? 0 : 2);
     for (i = 0; i < m; i++) {
-        gShadowTextureId_t *racer = &NAT_AT(gShadowTextureId, i);
-        s32 port = NAT_AT(players, current_player).port;
+        gShadowTextureId_t *racer = &ARRAY_AT(gShadowTextureId, i);
+        s32 port = ARRAY_AT(players, current_player).port;
 
-        racer->h2 = (u16)(info->f6 ? (s32)NAT_AT(circuit_score_rows, port).score[i] : 0);
+        racer->h2 = (u16)(info->f6 ? (s32)ARRAY_AT(circuit_score_rows, port).score[i] : 0);
         for (j = 0; j < info->b9; j++) {
-            if (info->f6 && j < NAT_AT(code_race_count, port)) {
-                NAT_AT(racer->races, j) = 6;
-                NAT_AT(racer->points, j) = 0;
+            if (info->f6 && j < ARRAY_AT(code_race_count, port)) {
+                ARRAY_AT(racer->races, j) = 6;
+                ARRAY_AT(racer->points, j) = 0;
             } else {
-                NAT_AT(racer->races, j) = 0;
+                ARRAY_AT(racer->races, j) = 0;
                 for (r = 0, x = j * 3; r < 3; r++, x++)
-                    NAT_AT(racer->races, j) = (u8)(NAT_AT(racer->races, j) | (((NAT_AT(info->bits, i * 9 + (x >> 3)) >> (x & 7)) & 1) << r));
-                NAT_AT(racer->points, j) = (u8)position_points(NAT_AT(racer->races, j));
-                racer->h2 = (u16)(racer->h2 + NAT_AT(racer->points, j));
+                    ARRAY_AT(racer->races, j) = (u8)(ARRAY_AT(racer->races, j) | (((ARRAY_AT(info->bits, i * 9 + (x >> 3)) >> (x & 7)) & 1) << r));
+                ARRAY_AT(racer->points, j) = (u8)position_points(ARRAY_AT(racer->races, j));
+                racer->h2 = (u16)(racer->h2 + ARRAY_AT(racer->points, j));
             }
         }
         for (; j < circuit_race_count; j++) {
-            NAT_AT(racer->races, j) = 6;
-            NAT_AT(racer->points, j) = 0;
+            ARRAY_AT(racer->races, j) = 6;
+            ARRAY_AT(racer->points, j) = 0;
         }
     }
     for (; i < 6; i++) {
-        gShadowTextureId_t *racer = &NAT_AT(gShadowTextureId, i);
+        gShadowTextureId_t *racer = &ARRAY_AT(gShadowTextureId, i);
 
         racer->h2 = 0;
         for (j = 0; j < circuit_race_count; j++) {
-            NAT_AT(racer->races, j) = 6;
-            NAT_AT(racer->points, j) = 0;
+            ARRAY_AT(racer->races, j) = 6;
+            ARRAY_AT(racer->points, j) = 0;
         }
     }
     for (i = 0; i < 6; i++)
-        NAT_AT(order, i) = i;
+        ARRAY_AT(order, i) = i;
     for (i = 0; i < 5; i++) {
         for (k = i + 1; k < 6; k++) {
-            if (gShadowTextureId[NAT_AT(order, i)].h2 < gShadowTextureId[NAT_AT(order, k)].h2) {
-                t = NAT_AT(order, i);
-                NAT_AT(order, i) = NAT_AT(order, k);
-                NAT_AT(order, k) = t;
+            if (gShadowTextureId[ARRAY_AT(order, i)].h2 < gShadowTextureId[ARRAY_AT(order, k)].h2) {
+                t = ARRAY_AT(order, i);
+                ARRAY_AT(order, i) = ARRAY_AT(order, k);
+                ARRAY_AT(order, k) = t;
             }
         }
     }
     for (i = 0; i < 6; i++)
-        gShadowTextureId[NAT_AT(order, i)].place = (u8)i;
+        gShadowTextureId[ARRAY_AT(order, i)].place = (u8)i;
 }
 
 /* the profile of the current player slot */
@@ -211,5 +211,5 @@ void circuit_session_rebuild(void)
 {
     ProfileView view;
 
-    pp_circuit_session_rebuild(current_player < 4 ? nat_profile_view_of(&view, players[current_player].profile) : NULL);
+    pp_circuit_session_rebuild(current_player < 4 ? profile_view_of(&view, players[current_player].profile) : NULL);
 }

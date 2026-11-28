@@ -10,8 +10,8 @@
  *
  * ROM: 0x800F43B8 (576 bytes)
  */
-#include "native/nat_bounds.h"
-#include "native/nat_profile_blk.h"
+#include "native/array_bounds.h"
+#include "native/profile_blk.h"
 
 void pp_profile_circuit_commit(ProfileRef *handle, u8 kind);
 
@@ -78,7 +78,7 @@ static void stat_add(CircuitStat *rec, f32 time)
 
 void pp_circuit_stats_add(void)
 {
-    PlayerRec *player = &NAT_AT(players, current_player);
+    PlayerRec *player = &ARRAY_AT(players, current_player);
     ProfileSlot *slot;
     ProfileBlock *data;
     CircuitStat rec;
@@ -87,7 +87,7 @@ void pp_circuit_stats_add(void)
     u8 *bytes;
 
     if (player->profile == NULL) {
-        player->profile = &NAT_AT(default_car, player->port);
+        player->profile = &ARRAY_AT(default_car, player->port);
     }
     slot = player->profile->slot;
     data = pb_data(slot);
@@ -97,6 +97,6 @@ void pp_circuit_stats_add(void)
     stat_load(&rec, bytes);
     stat_add(&rec, time);
     stat_store(&rec, bytes);
-    stat_add(&NAT_AT(circuit_stats, kind), time);
+    stat_add(&ARRAY_AT(circuit_stats, kind), time);
     pp_profile_circuit_commit((ProfileRef *)player->profile, (u8)(s8)*pb_at(data, 1788, 1));
 }

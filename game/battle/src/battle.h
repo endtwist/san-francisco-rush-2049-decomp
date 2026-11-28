@@ -13,10 +13,10 @@
 #include <string.h>
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_host.h"
-#include "native/nat_level_obj.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/host.h"
+#include "native/level_obj.h"
 #include "battle_calls.h"
 
 /* the weapon kinds of WeaponRec.kind / CarData.pl_weapon */
@@ -26,8 +26,8 @@ enum { WEAPON_NONE = 8 };
 #define BATTLE_PLAYERS (track_state_block.nslots)
 
 /* the player records are game_car[], their cars cars[]; an index outside is a fault */
-#define BATTLE_PLAYER(i) (&NAT_AT(game_car, (i)))
-#define BATTLE_CAR(i) (&NAT_AT(cars, (i)))
+#define BATTLE_PLAYER(i) (&ARRAY_AT(game_car, (i)))
+#define BATTLE_CAR(i) (&ARRAY_AT(cars, (i)))
 
 /* ---- battle_core.c */
 void battle_fx_pools_init(void);
@@ -87,7 +87,7 @@ void battle_player_hud(CarSlot *rec, s32 alive);
  * address (0 when all 200 records are in use), and tests it against 0; the native prim_alloc returns the record's index (-1: none). */
 static inline PolyRecord *battle_poly_record(s32 index)
 {
-    return index >= 0 ? &NAT_AT(poly_records, index) : NULL;
+    return index >= 0 ? &ARRAY_AT(poly_records, index) : NULL;
 }
 
 /* the index of a kept record, for poly_record_set / poly_record_free */

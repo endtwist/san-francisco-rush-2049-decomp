@@ -12,9 +12,9 @@
  *
  * ROM: 0x800A1F18 (652 bytes)
  */
-#include "native/nat_host.h"
+#include "native/host.h"
 #include "save/pak_note_cb.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "save/pak_note_image.h"
 #include "save/pak_pfs.h"
 s32 pp_pak_err_map(s32 error);
@@ -30,10 +30,10 @@ static void pak_lock_take(void)
 {
     if (siq_created == 0) {
         siq_created = 1;
-        nat_si_queue_create();
-        nat_si_lock_give();
+        si_mutex_queue_create();
+        si_mutex_give();
     }
-    nat_si_lock_take();
+    si_mutex_take();
 }
 
 s32 pak_note_flush(PakNoteHandle *h, s32 mode)
@@ -53,12 +53,12 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
     n = h->note;
     port = n->port;
     file = n->file;
-    pk = &NAT_AT(paks, port);
-    if (NAT_AT(pk->file_on, file) == 0) {
+    pk = &ARRAY_AT(paks, port);
+    if (ARRAY_AT(pk->file_on, file) == 0) {
         return 1;
     }
     if (!pak_dirty_next(h, &len, &off)) {
-        NAT_AT(pk->file_on, file) = 0;
+        ARRAY_AT(pk->file_on, file) = 0;
         pp_pak_port_dirty_refresh(port);
         return 1;
     }
@@ -84,7 +84,7 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
                 } else if (pk->enabled == 0) {
                     pk->status = 2;
                 }
-                nat_si_lock_give();
+                si_mutex_give();
                 pak.error_port = (s8)port;
                 pak_error_box_show(port, (s32)pk->status, &retry, &quit, NULL);
                 pak.error_port = -1;
@@ -94,7 +94,7 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
                 }
             }
             if (mode == 0) {
-                NAT_AT(pk->file_on, file) = 0;
+                ARRAY_AT(pk->file_on, file) = 0;
                 pp_pak_port_dirty_refresh(port);
             }
             return 0;
@@ -104,7 +104,7 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
             break;
         }
     }
-    NAT_AT(pk->file_on, file) = 0;
+    ARRAY_AT(pk->file_on, file) = 0;
     pp_pak_port_dirty_refresh(port);
     return 1;
 }

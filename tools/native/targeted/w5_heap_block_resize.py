@@ -1,7 +1,7 @@
 """Seeds for heap_block_resize (0x800CBBD4): the seeds of r5_heap_block_resize.py, with each heap's end word as the game's heaps have it. heap_init's
 caller sets the end of the default heap to the RAM's end (heap_system_init: osMemSize | 0x80000000, 0x80800000 with the Expansion Pak), and a heap's
 blocks never reach past it; r5_heap_block_resize.py ended each heap right after its last block, so a block the call carves or a size a variant grows
-had no heap bytes behind it (the native arena ends at the heap's end: nat_heap_block_new, header past the arena). Here the heap at 0x80300000 ends at
+had no heap bytes behind it (the native arena ends at the heap's end: heap_block_create, header past the arena). Here the heap at 0x80300000 ends at
 the RAM's end, or, with a second heap at 0x80310000 on its chain, where that heap starts, and the second heap ends at the RAM's end. The call reads
 the end word only through heap_find (the address must lie in [first block, end)), which every seed's address still does. Entry only; the reference
 records the result (seed_cases.py)."""

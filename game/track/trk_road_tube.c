@@ -14,7 +14,7 @@
  */
 #include <math.h>
 #include "native/types.h"
-#include "native/nat_track_b5.h"
+#include "native/track_b5.h"
 
 void trk_rot01(f32 sine, f32 cosine, f32 m[3][3]);
 void trk_rot12(f32 sine, f32 cosine, f32 m[3][3]);
@@ -36,7 +36,7 @@ void trk_road_tube(const RoadSegV *segs, s32 count, u16 idx, const f32 position[
     f32 (*mat)[3] = (f32 (*)[3])outMatrix;
     s32 i;
 
-    r0 = &segs[nat_idx(idx, (u32)count)];
+    r0 = &segs[array_idx(idx, (u32)count)];
     if (idx + 1 < count)
         r1 = r0 + 1;
     else

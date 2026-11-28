@@ -2,7 +2,7 @@
  * boot_spine — the game's own boot spine: the threads, the queues between them, the decompressor lock, the pad read and the
  * resource endpoints.
  *
- * Hand-ported from the ROM, native C on the typed platform objects of game/native/nat_platform.h: the entry (boot_main, the idle thread id 1
+ * Hand-ported from the ROM, native C on the typed platform objects of game/native/platform.h: the entry (boot_main, the idle thread id 1
  * priority 2); the VI mode index from osTvType; the idle thread (own priority 0, the main thread id 6 priority 4, then the hardware clock);
  * the main thread (queues, scheduler, game code image, loader thread id 8 priority 3, simulation thread id 5 priority 7, game_late_init, the
  * game thread id 7 priority 5, then waits for message 0xABE and runs the frame_event_dispatch loop); the game thread (game_loop forever); the
@@ -17,9 +17,9 @@
  * cartridge header read of boot_main (no native hardware to initialise), osCreatePiManager (the PI DMA is a loader call), the
  * interrupt mask around viTickStart (the platform switches threads only inside
  * its own calls), the clearing of the game .bss after the code image (the native state starts from the cleared power-on image)
- * and the dead stack slot game_loop stored for an overlay's uninitialised read. The entry's .bss clear is kept (nat_roots_clear_range):
+ * and the dead stack slot game_loop stored for an overlay's uninitialised read. The entry's .bss clear is kept (roots_clear_range):
  * it runs again on an NMI reset, over live state. The FCSR write of the main, game and simulation threads (ROM: 0x800049F0 __setfpcsr,
- * 0x01000E00) is nat_fpu_set_fcsr(NAT_FCSR_GAME) at the same place: the flush-to-zero mode of the host thread (nat_platform.h).
+ * 0x01000E00) is fpu_set_fcsr(FCSR_GAME) at the same place: the flush-to-zero mode of the host thread (platform.h).
  *
  * ROM: 0x80000400  bsp_entry
  * ROM: 0x800020F0  bsp_boot_main
@@ -38,13 +38,13 @@
 #include "boot.h"
 #include <string.h>
 #include "boot_platform.h"
-#include "native/nat_queues.h"
-#include "native/nat_kernel_view.h"
+#include "native/service_queues.h"
+#include "native/kernel_view.h"
 #include <stdbool.h>
-#include "native/nat.h"
-#include "native/nat_idx.h"
-#include "native/nat_lock_ids.h"
-#include "native/nat_data_section.h"
+#include "native/layout.h"
+#include "native/array_idx.h"
+#include "native/mutex_ids.h"
+#include "native/data_section.h"
 
 void pp_res_models_mirror_apply(s32 index);
 void pp_pak_insert_poll(void);
@@ -118,7 +118,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);
 /* ---- the platform objects of the spine ------------------------------------ */
 static OSThread idle_thread, main_thread, loader_thread, sim_thread, game_thread;
 
-/* the frame request, frame reply, loader lock, loader request and SI event queues are the platform handles of nat_queues.h (the units that
+/* the frame request, frame reply, loader lock, loader request and SI event queues are the platform handles of service_queues.h (the units that
  * post to them reach them there too) */
 static OSMesgQueue dma_queue, pi_queue, sim_queue, decomp_lock;
 static OSMesg dma_slots[SMALL_QUEUE_SLOTS];
@@ -132,7 +132,7 @@ static OSScClient frame_client, sim_client;
 static bool decomp_lock_ready;
 
 OSThread *boot_sim_thread(void) { return &sim_thread; }
-/* the spine's platform objects for a serializer (native/nat_kernel_view.h) */
+/* the spine's platform objects for a serializer (native/kernel_view.h) */
 OSThread *boot_spine_thread_object(int which)
 {
     OSThread *const t[BOOT_KT_COUNT] = { &idle_thread, &main_thread, &loader_thread, &sim_thread, &game_thread };
@@ -148,15 +148,15 @@ void boot_spine_decomp_lock_restore(int made, int32_t valid, OSMesg token)
     decomp_lock_slots[0] = token;
     decomp_lock.validCount = valid;
 }
-OSMesgQueue *boot_frame_queue(void) { return nat_queue(NAT_Q_FRAME_REQUEST); }
-OSMesgQueue *boot_event_queue(void) { return nat_queue(NAT_Q_FRAME_REPLY); }
+OSMesgQueue *boot_frame_queue(void) { return service_queue(SERVICE_QUEUE_FRAME_REQUEST); }
+OSMesgQueue *boot_event_queue(void) { return service_queue(SERVICE_QUEUE_FRAME_REPLY); }
 OSMesgQueue *boot_dma_queue(void) { return &dma_queue; }
 OSMesgQueue *boot_pi_queue(void) { return &pi_queue; }
-OSMesgQueue *boot_loader_ready_queue(void) { return nat_queue(NAT_Q_LOADER_LOCK); }
-OSMesgQueue *boot_loader_request_queue(void) { return nat_queue(NAT_Q_LOADER_REQUEST); }
+OSMesgQueue *boot_loader_ready_queue(void) { return service_queue(SERVICE_QUEUE_LOADER_LOCK); }
+OSMesgQueue *boot_loader_request_queue(void) { return service_queue(SERVICE_QUEUE_LOADER_REQUEST); }
 OSMesgQueue *boot_sim_queue(void) { return &sim_queue; }
 /* pad_init creates it (osCreateMesgQueue with its own slots); the object lives here */
-OSMesgQueue *boot_si_message_queue(void) { return nat_queue(NAT_Q_SI_EVENT); }
+OSMesgQueue *boot_si_message_queue(void) { return service_queue(SERVICE_QUEUE_SI_EVENT); }
 
 static void idle_thread_entry(void *arg);
 static void main_thread_entry(void *arg);
@@ -183,17 +183,17 @@ void hw_lock_bss_clear(void);        /* audio/musyx/hw_lock_init.c */
 void hw_dma_bss_clear(void);         /* audio/musyx/hw_dma_init.c */
 void frame_dl_bss_clear(void);       /* frontend/gfx_frame_begin.c */
 void frame_task_bss_clear(void);     /* track/frame_task_submit.c */
-void nat_hw_vi_bss_clear(void);      /* native/nat_hw.c */
+void hw_vi_bss_clear(void);      /* native/hw.c */
 /* the spine's own platform objects in the cleared range: the five threads (original's 0x80034BA0 idle, 0x80034D50 main, 0x80034690 loader, 0x80034840 simulation,
  * original's 0x800344E0 game), the two DMA completion queues and their slots (0x80035410 / 0x80035428, 0x8002F140 / 0x8002F160), the decompressor lock (0x8002F190,
  * slot original's 0x8002F1A8). Its made flag (0x8002B030) is .data, which the entry does not clear (the IPL3's copy of the boot segment sets it on a reset) */
 static void spine_bss_clear(void)
 {
     OSThread *const threads[] = { &idle_thread, &main_thread, &loader_thread, &sim_thread, &game_thread };
-    for (unsigned i = 0; i < sizeof threads / sizeof threads[0]; i++) nat_thread_zero(threads[i]);
-    nat_queue_zero(&dma_queue);
-    nat_queue_zero(&pi_queue);
-    nat_queue_zero(&decomp_lock);
+    for (unsigned i = 0; i < sizeof threads / sizeof threads[0]; i++) kernel_thread_zero(threads[i]);
+    service_queue_zero(&dma_queue);
+    service_queue_zero(&pi_queue);
+    service_queue_zero(&decomp_lock);
     memset(dma_slots, 0, sizeof dma_slots);
     memset(pi_slots, 0, sizeof pi_slots);
     memset(decomp_lock_slots, 0, sizeof decomp_lock_slots);
@@ -201,12 +201,12 @@ static void spine_bss_clear(void)
 void bsp_entry(void)
 {
     /* a cold start or an NMI reset: the state of that range starts at zero, as the ROM's clear leaves it. The model's roots there, then every platform
-     * object whose record the original keeps there, through the kernel's reset of the record (nat_thread_zero / nat_queue_zero); boot makes them again */
-    nat_roots_clear_range(BSS_START, BSS_END);
+     * object whose record the original keeps there, through the kernel's reset of the record (kernel_thread_zero / service_queue_zero); boot makes them again */
+    roots_clear_range(BSS_START, BSS_END);
     spine_bss_clear();
     bs_sched_bss_clear();
-    nat_queues_bss_clear();
-    nat_hw_vi_bss_clear();
+    service_queues_bss_clear();
+    hw_vi_bss_clear();
     pfs_rom_bss_clear();
     boot_pfs_bss_clear();
     bl_bss_clear();
@@ -246,7 +246,7 @@ static s32 inflate_rom_to(u32 rom, void *dst, u32 alloc)
     const GcResEntry *image = boot_res_code_image(rom);   /* a code image goes to its link address: dst is not used */
     long n;
 
-    outptr = image != NULL ? nat_code_image_place(image, 0) : dst;
+    outptr = image != NULL ? n64_code_image_place(image, 0) : dst;
     src = rom;
     inptr = inflate_window[0].bytes;
     inend = inflate_window[0].bytes;
@@ -256,7 +256,7 @@ static s32 inflate_rom_to(u32 rom, void *dst, u32 alloc)
     n = image != NULL ? boot_res_load_code(image) : boot_res_load_by_rom_n64(rom, dst, 0);
     if (n < 0)
         gc_fatal("boot: inflate_rom 0x%06X: no data/code_%06X.bin and no resource with that ROM offset in the resources folder", rom, rom);
-    outptr = image != NULL ? nat_code_image_place(image, (u32)n) : (u8 *)dst + n;
+    outptr = image != NULL ? n64_code_image_place(image, (u32)n) : (u8 *)dst + n;
     if (alloc)
         pp_heap_free_locked(work);
     return (s32)n;
@@ -344,17 +344,17 @@ static void main_thread_entry(void *arg)
 {
     OSMesg message;
 
-    nat_fpu_set_fcsr(NAT_FCSR_GAME);            /* ROM: 0x80002250 __setfpcsr(0x01000E00) */
+    fpu_set_fcsr(FCSR_GAME);            /* ROM: 0x80002250 __setfpcsr(0x01000E00) */
     osCreateMesgQueue(&dma_queue, dma_slots, SMALL_QUEUE_SLOTS);
     osCreateMesgQueue(&pi_queue, pi_slots, SMALL_QUEUE_SLOTS);
-    nat_queue_create(NAT_Q_FRAME_REQUEST);
-    nat_queue_create(NAT_Q_FRAME_REPLY);
+    service_queue_create(SERVICE_QUEUE_FRAME_REQUEST);
+    service_queue_create(SERVICE_QUEUE_FRAME_REPLY);
     bs_create_scheduler(&sched, 0, 12, bsp_vi_mode_index(), 1);
     inflate_rom_to(GAME_CODE_ROM, NULL, 0);
-    osScAddClient(&sched, &frame_client, nat_queue(NAT_Q_FRAME_REQUEST));
+    osScAddClient(&sched, &frame_client, service_queue(SERVICE_QUEUE_FRAME_REQUEST));
     osCreateThread(&loader_thread, LOADER_THREAD_ID, loader_thread_entry, NULL, NULL, LOADER_THREAD_PRI);
-    nat_queue_create(NAT_Q_LOADER_LOCK);
-    osSendMesg(nat_queue(NAT_Q_LOADER_LOCK), NULL, OS_MESG_BLOCK);
+    service_queue_create(SERVICE_QUEUE_LOADER_LOCK);
+    osSendMesg(service_queue(SERVICE_QUEUE_LOADER_LOCK), NULL, OS_MESG_BLOCK);
     osStartThread(&loader_thread);
     osCreateThread(&sim_thread, SIM_THREAD_ID, sim_thread_entry, NULL, NULL, SIM_THREAD_PRI);
     osStartThread(&sim_thread);
@@ -364,7 +364,7 @@ static void main_thread_entry(void *arg)
     gSyncMagic = SYNC_MAGIC_START;
     osStartThread(&game_thread);
     do {
-        osRecvMesg(nat_queue(NAT_Q_FRAME_REQUEST), &message, OS_MESG_BLOCK);
+        osRecvMesg(service_queue(SERVICE_QUEUE_FRAME_REQUEST), &message, OS_MESG_BLOCK);
     } while (*(s16 *)message != MSG_FIRST_FRAME);
     gGameStateFlag = 0;
     (void)pp_ui_dl_end();
@@ -376,7 +376,7 @@ static void main_thread_entry(void *arg)
 static void game_thread_entry(void *arg)
 {
     (void)arg;
-    nat_fpu_set_fcsr(NAT_FCSR_GAME);            /* ROM: 0x8000250C __setfpcsr(0x01000E00) */
+    fpu_set_fcsr(FCSR_GAME);            /* ROM: 0x8000250C __setfpcsr(0x01000E00) */
     for (;;)
         bsp_game_loop();
 }
@@ -465,12 +465,12 @@ s32 bsp_game_loop(void)
 static void loader_thread_entry(void *arg)
 {
     (void)arg;
-    nat_queue_create(NAT_Q_LOADER_REQUEST);
+    service_queue_create(SERVICE_QUEUE_LOADER_REQUEST);
     osSetThreadPri(&loader_thread, LOADER_THREAD_PRI);
     for (;;) {
-        osRecvMesg(nat_queue(NAT_Q_LOADER_REQUEST), NULL, OS_MESG_BLOCK);
+        osRecvMesg(service_queue(SERVICE_QUEUE_LOADER_REQUEST), NULL, OS_MESG_BLOCK);
         pp_res_load(loader_slot);
-        osSendMesg(nat_queue(NAT_Q_LOADER_LOCK), NULL, OS_MESG_BLOCK);
+        osSendMesg(service_queue(SERVICE_QUEUE_LOADER_LOCK), NULL, OS_MESG_BLOCK);
     }
 }
 
@@ -504,29 +504,29 @@ s32 bsp_pad_read(void)
 
     if (siq_created == 0) {
         siq_created = 1;
-        nat_lock_create(NAT_LOCK_PAK);   /* the Controller Pak lock of nat_host.c, made on its first use */
+        mutex_create(MUTEX_PAK);   /* the Controller Pak lock of host.c, made on its first use */
     }
-    nat_lock_take(NAT_LOCK_PAK);
-    osRecvMesg(nat_queue(NAT_Q_SI_EVENT), &message, OS_MESG_NOBLOCK);
+    mutex_take(MUTEX_PAK);
+    osRecvMesg(service_queue(SERVICE_QUEUE_SI_EVENT), &message, OS_MESG_NOBLOCK);
     requery = (u8)(requery_cnt + 1);
     requery_cnt = requery;
     if (requery == PAD_REQUERY_PERIOD) {
-        osContStartQuery(nat_queue(NAT_Q_SI_EVENT));
+        osContStartQuery(service_queue(SERVICE_QUEUE_SI_EVENT));
         requery_cnt = 0;
         do {
-            osRecvMesg(nat_queue(NAT_Q_SI_EVENT), &message, OS_MESG_BLOCK);
+            osRecvMesg(service_queue(SERVICE_QUEUE_SI_EVENT), &message, OS_MESG_BLOCK);
         } while (*(s16 *)message != SI_MSG_QUERY_DONE);
         osContGetQuery(status);
         controller_status_store(status);
         pp_pak_insert_poll();
     }
-    if (osContStartReadData(nat_queue(NAT_Q_SI_EVENT)) != 0) {
-        nat_lock_give(NAT_LOCK_PAK);
+    if (osContStartReadData(service_queue(SERVICE_QUEUE_SI_EVENT)) != 0) {
+        mutex_give(MUTEX_PAK);
         return 0;
     }
-    osRecvMesg(nat_queue(NAT_Q_SI_EVENT), &message, OS_MESG_BLOCK);
+    osRecvMesg(service_queue(SERVICE_QUEUE_SI_EVENT), &message, OS_MESG_BLOCK);
     osContGetReadData(pad);
-    nat_lock_give(NAT_LOCK_PAK);
+    mutex_give(MUTEX_PAK);
     for (port = 0; port < CONT_PORTS; port++) {
         PadState *record = &pads[port];
         OSContPad *state = &pad[port];
@@ -561,7 +561,7 @@ s32 bsp_pad_read(void)
 
 /* ---- the sim thread (ROM: 0x800E7808; id 5, pri 7) ----------------------------------------- */
 /* A scheduler client (queue of 8 slots): per retrace message it drains the queue, reads the pads and, when `running` is set,
- * runs one race simulation step. The original's steps in order: the FPU control word (nat_fpu_set_fcsr, see the file header), the
+ * runs one race simulation step. The original's steps in order: the FPU control word (fpu_set_fcsr, see the file header), the
  * queue (osCreateMesgQueue, 8 slots), pad_init, running = 0, race_clock_preset (0), osScAddClient on the scheduler (the client record is on the
  * original thread's stack, here a static), then the loop: a blocking osRecvMesg, non-blocking ones until the queue is empty (-1), pad_read
  * (0 -> wait again), running == 0 -> wait again, race_sim_step. main_thread_entry creates (id 5, priority 7) and starts it, as the original's
@@ -573,7 +573,7 @@ static void sim_thread_entry(void *arg)
     OSMesg message;
 
     (void)arg;
-    nat_fpu_set_fcsr(NAT_FCSR_GAME);            /* ROM: 0x800E7834 __setfpcsr(0x01000E00) */
+    fpu_set_fcsr(FCSR_GAME);            /* ROM: 0x800E7834 __setfpcsr(0x01000E00) */
     osCreateMesgQueue(&sim_queue, sim_slots, SMALL_QUEUE_SLOTS);
     pad_init();
     running = 0;
@@ -608,7 +608,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)
     if (reload == 0) {
         s32 found = pp_res_slot_find((s32)id, (s8)kind);
         if (found >= 0) {
-            if (res_slots[nat_idx(found, RES_SLOT_COUNT)].has_object_tables != 0)
+            if (res_slots[array_idx(found, RES_SLOT_COUNT)].has_object_tables != 0)
                 pp_res_models_mirror_apply(found);
             return found;
         }
@@ -625,7 +625,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)
         entry->mode = 0;
         entry->type = (u8)id;
         entry->sub = (s8)(u8)kind;
-        size = (res_size_table[nat_idx(id, RES_TYPE_COUNT)].size + RES_SIZE_ALIGN) & ~RES_SIZE_ALIGN;
+        size = (res_size_table[array_idx(id, RES_TYPE_COUNT)].size + RES_SIZE_ALIGN) & ~RES_SIZE_ALIGN;
         entry->data = (kind & 0xFF) != 0 ? (void *)heap_handle_alloc(arena, size) : pp_heap_alloc(arena, size);   /* the slot (a handle) or the payload */
         entry->block_size = pp_heap_block_size(entry->data);
         pp_res_slot_type_init(i);
@@ -635,9 +635,9 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)
     if (slot < 0)
         gc_fatal("boot: resource_request(%u): all 64 slots busy (the ROM returns an undefined v0 here)", id);
     if (async) {
-        osRecvMesg(nat_queue(NAT_Q_LOADER_LOCK), NULL, OS_MESG_BLOCK);
+        osRecvMesg(service_queue(SERVICE_QUEUE_LOADER_LOCK), NULL, OS_MESG_BLOCK);
         loader_slot = slot;
-        osSendMesg(nat_queue(NAT_Q_LOADER_REQUEST), NULL, OS_MESG_BLOCK);
+        osSendMesg(service_queue(SERVICE_QUEUE_LOADER_REQUEST), NULL, OS_MESG_BLOCK);
     } else {
         pp_res_load(slot);
     }

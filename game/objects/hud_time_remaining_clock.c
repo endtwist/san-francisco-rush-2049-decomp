@@ -12,8 +12,8 @@
  * drone_route_cursor.beep_countdown.
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_lock_ids.h"
+#include "native/array_bounds.h"
+#include "native/mutex_ids.h"
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 f32 viGetTimeToDeadline(void);   /* boot/boot_vi.c: (deadline - tick) * seconds per tick */
 u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
@@ -74,7 +74,7 @@ s32 pp_hud_time_remaining_clock(Blit *blit)
     } else {
         drone_route_cursor.beep_countdown = 30;
     }
-    x = NAT_AT(clock_anchor, nplayers - 1).x;
+    x = ARRAY_AT(clock_anchor, nplayers - 1).x;
     y = clock_anchor[nplayers - 1].y;
     pp_text_depth_set(0.0f);
     justify_v = 3;
@@ -82,7 +82,7 @@ s32 pp_hud_time_remaining_clock(Blit *blit)
     if (game_mode == 4) {
         n = nplayers;
         if (n >= 2) {
-            x = NAT_AT(map_origin, n - 1).x;
+            x = ARRAY_AT(map_origin, n - 1).x;
             y = map_origin[n - 1].y;
             justify_v = 1;
         }
@@ -94,9 +94,9 @@ s32 pp_hud_time_remaining_clock(Blit *blit)
     digit[4] = (u8)(s0 % 10 + '0');
     n = nplayers;
     slot = n == 1 ? 9 : n < 4 ? 8 : 5;
-    nat_lock_take(NAT_LOCK_FONT);
+    mutex_take(MUTEX_FONT);
     pp_text_font_set(slot);
-    nat_lock_give(NAT_LOCK_FONT);
+    mutex_give(MUTEX_FONT);
     wd = pp_font_char_width(0x38) + 1;
     wc = pp_font_char_width(0x3A);
     wcol = wc + 1;

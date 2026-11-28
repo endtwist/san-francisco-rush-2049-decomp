@@ -18,7 +18,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
 void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
@@ -32,13 +32,13 @@ void pp_vector_copy_scale(const f32 *src, f32 *dst);
 void View3Cam(const CarData *car, const f32 *vel)
 {
     s32 idx = car->view_slot;
-    View *view = &NAT_AT(views, idx);
-    f32 *lift = &NAT_AT(view3_lift_timer, idx);                              /* the lift timer, 0 .. 1 */
-    f32 *follow = &NAT_AT(chase_follow_timer, idx).timer;                /* the follow distance timer, 0 .. 1 */
-    s8 contacts = NAT_AT(wheel_contact_count, idx);
-    f32 average = NAT_AT(wheel_contact_avg, idx);
-    f32 back = NAT_AT(chase_cam_axis, idx).offset_axis_scale;        /* the offset behind the car */
-    f32 up = NAT_AT(chase_cam, idx).offset_dir_scale;                    /* and above it */
+    View *view = &ARRAY_AT(views, idx);
+    f32 *lift = &ARRAY_AT(view3_lift_timer, idx);                              /* the lift timer, 0 .. 1 */
+    f32 *follow = &ARRAY_AT(chase_follow_timer, idx).timer;                /* the follow distance timer, 0 .. 1 */
+    s8 contacts = ARRAY_AT(wheel_contact_count, idx);
+    f32 average = ARRAY_AT(wheel_contact_avg, idx);
+    f32 back = ARRAY_AT(chase_cam_axis, idx).offset_axis_scale;        /* the offset behind the car */
+    f32 up = ARRAY_AT(chase_cam, idx).offset_dir_scale;                    /* and above it */
     f32 reach, len, speed_gain, blend;
     f32 car_up[3];          /* the car's own up axis (negated third matrix row, then its second row) */
     f32 away[3] = { 0.0f, 0.0f, 0.0f };     /* the offset direction taken from the car's velocity, later the straight-up vector */
@@ -59,14 +59,14 @@ void View3Cam(const CarData *car, const f32 *vel)
         speed_gain = len * 0.0025f;
     reach = sqrtf(back * back + up * up) * (1.0f + speed_gain);
     back = back * (1.0f + speed_gain);
-    if (NAT_AT(view3_blend_skip, idx) != 0 || game_mode == 6) {
+    if (ARRAY_AT(view3_blend_skip, idx) != 0 || game_mode == 6) {
         blend = 0.0f;
     } else if (len < 140.0f) {
         blend = 0.8f - (len / 140.0f) * 0.6f;
     } else {
         blend = 0.2f;
     }
-    NAT_AT(view3_blend_skip, idx) = 0;
+    ARRAY_AT(view3_blend_skip, idx) = 0;
     /* the follow timer: up with the frame time while the wheels hold the ground, ten times faster below speed 30, else down */
     if (contacts >= 3 && average > 0.5f)
         *follow = *follow + tick_dt;
@@ -133,7 +133,7 @@ void View3Cam(const CarData *car, const f32 *vel)
         }
     }
     if (blend > 0.0f) {
-        ChaseOffsetDir *last = &NAT_AT(view3_last_offset_dir, idx);
+        ChaseOffsetDir *last = &ARRAY_AT(view3_last_offset_dir, idx);
 
         offset_dir[0] = offset_dir[0] * (1.0f - blend);
         offset_dir[1] = offset_dir[1] * (1.0f - blend);
@@ -152,9 +152,9 @@ void View3Cam(const CarData *car, const f32 *vel)
             offset_dir[2] = offset_dir[2] * (1.0f / len);
         }
     }
-    NAT_AT(view3_last_offset_dir, idx).x = offset_dir[0];
-    NAT_AT(view3_last_offset_dir, idx).y = offset_dir[1];
-    NAT_AT(view3_last_offset_dir, idx).z = offset_dir[2];
+    ARRAY_AT(view3_last_offset_dir, idx).x = offset_dir[0];
+    ARRAY_AT(view3_last_offset_dir, idx).y = offset_dir[1];
+    ARRAY_AT(view3_last_offset_dir, idx).z = offset_dir[2];
     /* the lift direction: from straight up (0, 1, 0) to the car's second matrix row */
     for (i = 0; i < 3; i++)
         car_up[i] = car->matrix[3 + i];
@@ -185,7 +185,7 @@ void View3Cam(const CarData *car, const f32 *vel)
         }
     }
     if (blend > 0.0f) {
-        ChaseLiftDir *last = &NAT_AT(view3_last_lift_dir, idx);
+        ChaseLiftDir *last = &ARRAY_AT(view3_last_lift_dir, idx);
 
         lift_dir[0] = lift_dir[0] * (1.0f - blend);
         lift_dir[1] = lift_dir[1] * (1.0f - blend);
@@ -204,9 +204,9 @@ void View3Cam(const CarData *car, const f32 *vel)
             lift_dir[2] = lift_dir[2] * (1.0f / len);
         }
     }
-    NAT_AT(view3_last_lift_dir, idx).x = lift_dir[0];
-    NAT_AT(view3_last_lift_dir, idx).y = lift_dir[1];
-    NAT_AT(view3_last_lift_dir, idx).z = lift_dir[2];
+    ARRAY_AT(view3_last_lift_dir, idx).x = lift_dir[0];
+    ARRAY_AT(view3_last_lift_dir, idx).y = lift_dir[1];
+    ARRAY_AT(view3_last_lift_dir, idx).z = lift_dir[2];
     /* the eye: back along the offset direction, up along the lift direction; the view's forward is that offset normalised */
     eye[0] = offset_dir[0] * back;
     eye[1] = offset_dir[1] * back;

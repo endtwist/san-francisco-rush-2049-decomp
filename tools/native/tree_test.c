@@ -1,12 +1,12 @@
 /*
  * tree_test.c -- the converted tree_walk of tools/native/proof on a synthetic tree, with no game and no recordings:
- * a heap node object graph made by nat_obj_at from an image, walked natively, exported again.
+ * a heap node object graph made by n64_obj_at from an image, walked natively, exported again.
  *
- *   cc ... game/native/native_layout.c game/native/nat_records.c tools/native/harness/native_ser.c tools/native/proof/tree_walk.c tools/native/tree_test.c
+ *   cc ... game/native/native_layout.c game/native/records.c tools/native/harness/n64_ser.c tools/native/proof/tree_walk.c tools/native/tree_test.c
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include "../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
@@ -21,7 +21,7 @@ static int g_calls;
 static u32 g_seen[16];
 static void visit(SndPriorityNode *node, s32 index)
 {
-    u32 a = nat_map_n64(node);   /* the node's original address: the test checks the order by it */
+    u32 a = n64_map(node);   /* the node's original address: the test checks the order by it */
     if (g_calls < 16) g_seen[g_calls] = a;
     printf("  callback(node 0x%08X, index %d)\n", a, (int)index);
     g_calls++;
@@ -38,15 +38,15 @@ int main(void)
     u32 A = 0x80300000u, B = 0x80300400u, C = 0x80300800u, D = 0x80300C00u;
     wr32(img, A, B); wr32(img, A + 4, C);
     wr32(img, B + 4, D);
-    nat_import(img);
-    tree_walk(0, (SndPriorityNode *)nat_obj_at(NAT_SID_SndPriorityNode, A), &count, visit);
+    n64_import(img);
+    tree_walk(0, (SndPriorityNode *)n64_obj_at(SID_SndPriorityNode, A), &count, visit);
     printf("%d callbacks\n", g_calls);
     u32 want[4] = { B, D, A, C };   /* walk(A): walk(B) { walk(0); cb B; walk(D) { cb D } } ; cb A; walk(C) { cb C } */
     int bad = g_calls != 4;
     for (int i = 0; i < 4 && i < g_calls; i++) if (g_seen[i] != want[i]) { printf("callback %d: node 0x%08X, want 0x%08X\n", i, g_seen[i], want[i]); bad = 1; }
     u8 *out = malloc(GC_RDRAM_SIZE);
     memcpy(out, img, GC_RDRAM_SIZE);
-    nat_export(out);
+    n64_export(out);
     if (memcmp(out, img, GC_RDRAM_SIZE)) { printf("export differs from the image\n"); bad = 1; }
     if (count != 4) { printf("counter %d, want 4\n", (int)count); bad = 1; }
     printf("%s\n", bad ? "FAIL" : "ok");

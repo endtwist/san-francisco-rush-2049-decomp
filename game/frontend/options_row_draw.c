@@ -9,7 +9,7 @@
  */
 #include "native/types.h"
 #include "frontend/text_native.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char *value)
 {
@@ -18,7 +18,7 @@ void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char 
 
     if (options_menu.list_mode == 1) {
         /* the slide table has 32 rows */
-        f32 angle = NAT_AT(options_nodes, index).ang;
+        f32 angle = ARRAY_AT(options_nodes, index).ang;
         TextDefaults *shadow = &text_defaults;
         text_shadow.shadow_color_a = shadow->menu_shadow_a;
         text_shadow.shadow_color_b = shadow->menu_shadow_b;

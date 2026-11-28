@@ -9,8 +9,8 @@
  * ROM: 0x800DB1E0 (1400 bytes)
  */
 #include "native/types.h"
-#include "native/nat_language.h"
-#include "native/nat_idx.h"
+#include "native/language.h"
+#include "native/array_idx.h"
 #include "modes/modes.h"
 void pp_lang_update(void);
 void pp_options_menu_leave(void);
@@ -56,8 +56,8 @@ void pp_options_menu_input(void)
         pressed = any_repeat;
     } else {
         s32 p = menu_player;
-        held = pad_edge_latched[nat_idx(p, 4)];
-        pressed = repeat[nat_idx(p, 4)].buttons;
+        held = pad_edge_latched[array_idx(p, 4)];
+        pressed = repeat[array_idx(p, 4)].buttons;
     }
     if (options_menu.built == 0) {
         pp_options_menu_setup();
@@ -73,7 +73,7 @@ void pp_options_menu_input(void)
             if (v < 0) {
                 v = 13;
             }
-        } while (options_menu_rows[nat_idx(v, 14)].enabled == 0);
+        } while (options_menu_rows[array_idx(v, 14)].enabled == 0);
         options_cursor = (s16)v;
     } else if (pressed & 0x800) {
         menu_input_sound_updown(pressed);
@@ -83,7 +83,7 @@ void pp_options_menu_input(void)
             if (v >= 14) {
                 v = 0;
             }
-        } while (options_menu_rows[nat_idx(v, 14)].enabled == 0);
+        } while (options_menu_rows[array_idx(v, 14)].enabled == 0);
         options_cursor = (s16)v;
     }
     /* scroll offset: centre the cursor in a window of `rows`, clamp to [0, 14-rows] */
@@ -114,14 +114,14 @@ void pp_options_menu_input(void)
         if (row == 0) {
             s32 x;
 
-            nat_language_set((s16)(nat_language_get() + dir));
-            x = nat_language_get();
+            language_set((s16)(language_get() + dir));
+            x = language_get();
             if (x < 0) {
-                nat_language_set(5);
-                x = nat_language_get();
+                language_set(5);
+                x = language_get();
             } else if (x >= 6) {
-                nat_language_set(0);
-                x = nat_language_get();
+                language_set(0);
+                x = language_get();
             }
             options.language = (s8)x;
             language_chosen = 1;
@@ -139,10 +139,10 @@ void pp_options_menu_input(void)
     }
     pp_options_menu_anim();
     if (gstate & 0x7C0000u) {
-        s32 none = pads[nat_idx(menu_player, 4)].connected == 0;
+        s32 none = pads[array_idx(menu_player, 4)].connected == 0;
 
         if (none != options_menu.controller_removed) {
-            options_menu.controller_removed = (s8)(pads[nat_idx(menu_player, 4)].connected == 0);
+            options_menu.controller_removed = (s8)(pads[array_idx(menu_player, 4)].connected == 0);
             pp_options_title_box_place();
         }
     }

@@ -16,7 +16,7 @@ static PPRet dc_thunk_flush_pending(const PPArg *a)
     memset(&r, 0, sizeof r);
     dc_begin();
     strm = dc_zstream_in(a[0].v.i, NULL);
-    if (strm != NULL && strm->state != NULL && strm->state != NAT_PTR_NONE) {
+    if (strm != NULL && strm->state != NULL && strm->state != PTR_NONE) {
         void *keep = strm->state->strm;
 
         strm->state->strm = strm;

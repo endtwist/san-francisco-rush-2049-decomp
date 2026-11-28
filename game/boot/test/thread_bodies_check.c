@@ -10,7 +10,7 @@
  * message cell must be passed where the ROM passes the same one), and the words of the original's state the body itself writes (`running`).
  *
  * The calls boot_spine.c drops by design (its file header: "no counterpart and nothing reads the result") are listed and left out of the ROM
- * sequence: osCreatePiManager (0x80008210). The FCSR write (0x800049F0, nat_fpu_set_fcsr on the C side) is compared with its word. Arguments that cannot match by construction are left out and named:
+ * sequence: osCreatePiManager (0x80008210). The FCSR write (0x800049F0, fpu_set_fcsr on the C side) is compared with its word. Arguments that cannot match by construction are left out and named:
  * osCreateThread's stack (a host thread has a host stack), the loader's osRecvMesg message cell (the ROM's fp + 0x44, never read again: a dead
  * store; the C passes NULL).
  * usage: thread_bodies_check DUMP */
@@ -26,7 +26,7 @@
 
 /* the C side: the bodies' callees become the stubs below (this unit only) */
 #define osSetThreadPri tb_set_pri
-#define nat_fpu_set_fcsr tb_set_fcsr
+#define fpu_set_fcsr tb_set_fcsr
 #define osCreateThread tb_create_thread
 #define osStartThread tb_start_thread
 #define boot_os_idle tb_idle
@@ -44,7 +44,7 @@
 int32_t tb_game_loop(void);
 int32_t tb_pad_read(void);
 #include "thread_bodies_spine.c"       /* boot_spine.c with the two same-file calls of the bodies as bsp_game_loop_call / bsp_pad_read_call (test.sh) */
-#include "../../native/nat_queues.c"   /* the platform queues, whose osCreateMesgQueue is the stub too */
+#include "../../native/service_queues.c"   /* the platform queues, whose osCreateMesgQueue is the stub too */
 #undef osCreateMesgQueue
 #undef osRecvMesg
 #undef osSendMesg

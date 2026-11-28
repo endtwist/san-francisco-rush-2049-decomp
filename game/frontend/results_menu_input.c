@@ -9,7 +9,7 @@
  * ROM: 0x800F87A0 (968 bytes)
  */
 #include "native/types.h"
-#include "native/nat_locks.h"
+#include "native/mutexes.h"
 void RemoveBlit(Blit *blit);
 void track_data_release(s32 arg0);
 void effect_node_free(EffectNode *node, s32 unlink);
@@ -31,11 +31,11 @@ static void post_sound_command(u8 kind)
 {
     SndCmdSlot *msg;
 
-    nat_snd_lock_take();
+    snd_mutex_take();
     msg = snd_cmd_alloc();
     msg->kind = kind;
-    nat_snd_lock_release();
-    nat_snd_cmd_send(msg);
+    snd_mutex_release();
+    snd_cmd_send(msg);
 }
 
 /* leaves the results for a new race: drops the track data and the effect nodes, resets the polygon pool and the split screen */

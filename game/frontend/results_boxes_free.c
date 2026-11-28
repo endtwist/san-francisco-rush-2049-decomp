@@ -7,7 +7,7 @@
  * ROM: 0x800F1114 (252 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "frontend/text_native.h"
 
 void pp_results_boxes_free(void)
@@ -20,21 +20,21 @@ void pp_results_boxes_free(void)
     }
     /* one box per human player; the table has room for 4 */
     for (i = 0; i < num_humans; i++) {
-        UiBox **box = &results_boxes[nat_idx(i, 4)].handle;
+        UiBox **box = &results_boxes[array_idx(i, 4)].handle;
         if (*box != NULL) {
             ui_box_release(*box);
             *box = NULL;
         }
     }
     for (i = 0; i < 2; i++) {
-        UiBox **box = &results_title_boxes[nat_idx(i, 2)].handle;
+        UiBox **box = &results_title_boxes[array_idx(i, 2)].handle;
         if (*box != NULL) {
             ui_box_release(*box);
             *box = NULL;
         }
     }
     for (i = 0; i < 3; i++) {
-        UiBox **box = &results_menu_boxes[nat_idx(i, 3)].handle;
+        UiBox **box = &results_menu_boxes[array_idx(i, 3)].handle;
         if (*box != NULL) {
             ui_box_release(*box);
             *box = NULL;

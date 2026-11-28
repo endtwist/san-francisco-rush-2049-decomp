@@ -12,7 +12,7 @@
  * index goes to port_name_index[port] and name_entry_source[player], and into the results of the rows the player won (rank_ids[records_group].id[row * 5 + place] where
  * places[row].slot[place] is the player).
  */
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/rank_id.h"
 #include "boot/boot_vi.h"
 
@@ -29,22 +29,22 @@ s16 pp_name_table_find_or_add(const u8 *name);
 static u8 name_byte(s32 player, s32 idx)
 {
     if (idx == -1)
-        return player == 0 ? entry_names_guard : NAT_AT(entry_names, player - 1).chars[NAME_LEN - 1];
-    return NAT_AT(NAT_AT(entry_names, player).chars, idx);
+        return player == 0 ? entry_names_guard : ARRAY_AT(entry_names, player - 1).chars[NAME_LEN - 1];
+    return ARRAY_AT(ARRAY_AT(entry_names, player).chars, idx);
 }
 
 /* the letter of grid cell `cell`: the charset string name_entry_charset.charset names, 54 letters */
 static u8 charset_at(s32 cell)
 {
-    return name_entry_charset.charset[nat_index(cell, CHARSET_LEN, __LINE__)];
+    return name_entry_charset.charset[array_index(cell, CHARSET_LEN, __LINE__)];
 }
 
 void pp_GetHighScoreName(s32 player)
 {
-    PlayerRec *input = &NAT_AT(players, player);
-    s16 *cell = &NAT_AT(name_entry, player).cell;
-    s16 *cursor = &NAT_AT(name_cursor, player);
-    u8 *name = NAT_AT(entry_names, player).chars;
+    PlayerRec *input = &ARRAY_AT(players, player);
+    s16 *cell = &ARRAY_AT(name_entry, player).cell;
+    s16 *cursor = &ARRAY_AT(name_cursor, player);
+    u8 *name = ARRAY_AT(entry_names, player).chars;
     s32 row, place;
 
     if (input->repeat & 1024) {
@@ -111,33 +111,33 @@ void pp_GetHighScoreName(s32 player)
         if (*cell == -2) {
             if (*cursor > 0) {
                 *cursor = (s16)(*cursor - 1);
-                NAT_AT(NAT_AT(entry_names, player).chars, *cursor) = 0;
+                ARRAY_AT(ARRAY_AT(entry_names, player).chars, *cursor) = 0;
             }
         } else if (*cell == -1) {
             s32 idx;
 
             while (name_byte(player, *cursor - 1) == 32) {
                 *cursor = (s16)(*cursor - 1);
-                NAT_AT(NAT_AT(entry_names, player).chars, *cursor) = 0;
+                ARRAY_AT(ARRAY_AT(entry_names, player).chars, *cursor) = 0;
             }
             pp_FilterBadChars(name);
-            NAT_AT(new_aux, player).flag = 0;
+            ARRAY_AT(new_aux, player).flag = 0;
             idx = (s16)pp_name_table_find_or_add(name);
-            NAT_AT(port_name_index, input->port) = idx;
-            NAT_AT(name_entry_source, player).owner = rank_id_name_row(idx);
+            ARRAY_AT(port_name_index, input->port) = idx;
+            ARRAY_AT(name_entry_source, player).owner = rank_id_name_row(idx);
             for (row = 0; row < 3; row++) {
                 for (place = 0; place < 5; place++) {
-                    if (NAT_AT(places, row).slot[place] == player)
-                        NAT_AT(rank_ids, results_records.records_group).id[row * 5 + place] = NAT_AT(name_entry_source, player).owner;
+                    if (ARRAY_AT(places, row).slot[place] == player)
+                        ARRAY_AT(rank_ids, results_records.records_group).id[row * 5 + place] = ARRAY_AT(name_entry_source, player).owner;
                 }
             }
         } else if (*cursor < 12 && (*cell != -3 || *cursor > 0)) {
             if (*cell == -3)
-                NAT_AT(NAT_AT(entry_names, player).chars, *cursor) = 32;
+                ARRAY_AT(ARRAY_AT(entry_names, player).chars, *cursor) = 32;
             else
-                NAT_AT(NAT_AT(entry_names, player).chars, *cursor) = charset_at(*cell);
+                ARRAY_AT(ARRAY_AT(entry_names, player).chars, *cursor) = charset_at(*cell);
             *cursor = (s16)(*cursor + 1);
-            NAT_AT(NAT_AT(entry_names, player).chars, *cursor) = 0;
+            ARRAY_AT(ARRAY_AT(entry_names, player).chars, *cursor) = 0;
             if (*cursor == 12)
                 *cell = -1;
         }
@@ -145,7 +145,7 @@ void pp_GetHighScoreName(s32 player)
         pp_menu_input_sound_play(input->edge);
         if (*cursor > 0) {
             *cursor = (s16)(*cursor - 1);
-            NAT_AT(NAT_AT(entry_names, player).chars, *cursor) = 0;
+            ARRAY_AT(ARRAY_AT(entry_names, player).chars, *cursor) = 0;
         }
     }
 }

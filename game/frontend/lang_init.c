@@ -6,7 +6,7 @@
  *
  * ROM: 0x800A5158 (128 bytes)
  */
-#include "native/nat_language.h"
+#include "native/language.h"
 
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);
 void pp_lang_text_parse(void);
@@ -17,7 +17,7 @@ void pp_lang_init(void)
 {
     if (lang_inited == 0) {
         lang_inited = 1;
-        nat_language_set(0);
+        language_set(0);
         loaded_language = default_language;
         lang_res_slot = bsp_resource_request((u32)default_language, 0, 0, 0, NULL);
         pp_res_slot_activate(lang_res_slot);

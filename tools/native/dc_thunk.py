@@ -12,7 +12,7 @@ Parameter kinds (tools/native/harness/dc_thunk.h has the runtime half):
   integer / enum / typedef of one    (T)a[i].v.i  (a 64-bit type: v.l)          float: v.f      double: v.d
   T *, T an integer or float type    dc_want / dc_get: the native member where there is one, else a host copy of the words the recorded call
                                      touched, written back when changed
-  T *, T a record of the model       dc_arg_struct: nat_obj_at (heap record types) / nat_ptr
+  T *, T a record of the model       dc_arg_struct: n64_obj_at (heap record types) / n64_ptr
   T **                               dc_want / dc_get with the elements as pointers
   T name[N], T (*name)[N]            as T *, with N elements (rows * columns for the second form, rows = columns)
   function pointer                   dc_arg_fn
@@ -33,7 +33,7 @@ INTS = {'u8': (1, False), 's8': (1, True), 'u16': (2, False), 's16': (2, True), 
         'int': (4, True), 'unsigned int': (4, False), 'unsigned': (4, False), 'bool': (1, False), '_Bool': (1, False), 'size_t': (4, False),
         'long long': (8, True), 'unsigned long long': (8, False),
         'uint8_t': (1, False), 'int8_t': (1, True), 'uint16_t': (2, False), 'int16_t': (2, True), 'uint32_t': (4, False), 'int32_t': (4, True),
-        'uint64_t': (8, False), 'int64_t': (8, True)}     # the <stdint.h> names of the platform layer (game/native/nat_hw.c, nat_platform.c)
+        'uint64_t': (8, False), 'int64_t': (8, True)}     # the <stdint.h> names of the platform layer (game/native/hw.c, platform.c)
 
 
 def strip_comments(s):
@@ -136,10 +136,10 @@ def _dim(x):
 
 
 def sid_names(tree):
-    """struct names of the serializer tables: NAT_SID_<name> of native/types.h"""
+    """struct names of the serializer tables: SID_<name> of native/types.h"""
     f = os.path.join(tree, 'native/types.h')
     try:
-        return set(re.findall(r'\bNAT_SID_(\w+)\s*=', open(f, errors='replace').read()))
+        return set(re.findall(r'\bSID_(\w+)\s*=', open(f, errors='replace').read()))
     except OSError:
         return set()
 
@@ -289,10 +289,10 @@ def gen(name, addr, sym, ret, params_text, sids, sig_len=None, pre_stmts='', rec
             pre.append('dc_want(%s.i, %d, %d, 0, -1);' % (v, w, cnt or 1))
             args.append('(%s)dc_get(%d)' % (p['type'], nreq)); nreq += 1
         elif stars == 0 and c['kind'] in ('void', 'rec'):
-            sid = 'NAT_SID_%s' % c['base'] if c['kind'] == 'rec' and _is_record(c['base'], sids) else '-1'
+            sid = 'SID_%s' % c['base'] if c['kind'] == 'rec' and _is_record(c['base'], sids) else '-1'
             args.append('(%s)dc_arg_struct(%s, %s.i)' % (p['type'], sid, v))
         elif stars == 1:
-            sid = 'NAT_SID_%s' % c['base'] if c['kind'] == 'rec' and _is_record(c['base'], sids) else '-1'
+            sid = 'SID_%s' % c['base'] if c['kind'] == 'rec' and _is_record(c['base'], sids) else '-1'
             pre.append('dc_want(%s.i, 4, %d, 1, %s);' % (v, cnt or 1, sid))
             args.append('(%s)dc_get(%d)' % (p['type'], nreq)); nreq += 1
         else:

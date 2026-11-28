@@ -7,8 +7,8 @@
  * ROM: 0x800DC88C (264 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_locks.h"
+#include "native/array_bounds.h"
+#include "native/mutexes.h"
 #include "frontend/text_native.h"
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
@@ -17,9 +17,9 @@ void pp_prompt_box_title_draw(s32 row, s32 col, const u8 *buf)
     const PromptBox *r;
     s32 w, h;
 
-    nat_font_set_locked(11);
+    font_set_guarded(11);
     pp_text_color_set(1);
-    r = &NAT_AT(prompt_boxes, row * 2 + col);
+    r = &ARRAY_AT(prompt_boxes, row * 2 + col);
     w = r->arg[2];
     h = r->arg[3];
     justify = 1;

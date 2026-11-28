@@ -8,7 +8,7 @@
  * ROM: 0x8001B4A4 (336 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
@@ -19,7 +19,7 @@ s32 synth_fx_set_doppler(u32 identifier, u16 value)
     u8 slot;
     identifier = vidGetInternalId(identifier);
     while (identifier != 0xFFFFFFFFu) {
-        voice = &NAT_AT(synth_voice_table, identifier & 0xFF);
+        voice = &ARRAY_AT(synth_voice_table, identifier & 0xFF);
         if (voice->identifier != identifier) {
             return result;
         }

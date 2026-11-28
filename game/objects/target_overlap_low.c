@@ -9,7 +9,7 @@
  * ROM: 0x8010C588 (320 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 s32 pp_target_overlap_low(const s16 *slotp, const f32 *pos, const f32 *radiusp, f32 *dist);
 
@@ -22,9 +22,9 @@ s32 pp_target_overlap_low(const s16 *slotp, const f32 *pos, const f32 *radiusp, 
     f32 dsq;
     f32 gap;
 
-    if (NAT_AT(cars, slot).done_a == 0)
+    if (ARRAY_AT(cars, slot).done_a == 0)
         return 0;
-    gc = &NAT_AT(game_car, slot);
+    gc = &ARRAY_AT(game_car, slot);
     delta[0] = gc->pos[0] - pos[0];
     delta[1] = gc->pos[1] - pos[1];
     delta[2] = gc->pos[2] - pos[2];

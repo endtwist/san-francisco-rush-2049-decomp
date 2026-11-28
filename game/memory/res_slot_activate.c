@@ -9,15 +9,15 @@
  * ROM: 0x8009638C (92 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 void heap_block_use_count_adjust(void *payload, s32 decrement);
 
 void pp_res_slot_activate(s32 index);
 
 void pp_res_slot_activate(s32 index)
 {
-    ResSlot *slot = &NAT_AT(res_slots, index);
+    ResSlot *slot = &ARRAY_AT(res_slots, index);
     heap_block_use_count_adjust(slot->data, 0);
     slot->active = 1;
 }

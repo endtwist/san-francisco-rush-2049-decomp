@@ -8,8 +8,8 @@
  * ROM: 0x80091C04 (160 bytes)
  */
 #include "native/types.h"
-#include "native/nat_locks.h"
-#include "native/nat_sndcmd.h"
+#include "native/mutexes.h"
+#include "native/sndcmd.h"
 
 SndNode *snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
 SndCmdSlot *snd_cmd_alloc(void);                /* audio/snd_cmd_alloc.c */
@@ -18,7 +18,7 @@ void snd_free(s32 h)
 {
     SndCmdSlot *m = NULL;
     SndNode *node;
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     node = snd_handle_lookup(h);
     if (node != NULL) {
         m = snd_cmd_alloc();
@@ -26,7 +26,7 @@ void snd_free(s32 h)
         snd_cmd_set_node(m, node);
         node->msg_count = (u8)(node->msg_count + 1);
     }
-    nat_lock_give(NAT_LOCK_SOUND);
+    mutex_give(MUTEX_SOUND);
     if (m != NULL)
-        nat_snd_cmd_send(m);
+        snd_cmd_send(m);
 }

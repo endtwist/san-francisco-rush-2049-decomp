@@ -5,8 +5,8 @@
  * caller's frame or of the image (3 floats per vertex, read through the address accessors into a local array), the colour one word. The texture banks
  * the record's parameter names are loader arrays the state import leaves as tokens: they are decoded from the words of the case first.
  */
-#include "../tools/native/harness/nat_ser.h"
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "../tools/native/harness/n64_thunk.h"
 #include "dc_tex_banks.h"
 
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);
@@ -14,7 +14,7 @@ void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter
 static PPRet dc_thunk_poly_record_set(const PPArg *a)
 {
     PPRet r;
-    s32 record = poly_record_index((const PolyRecord *)nat_map_host(a[0].v.i));   /* the record at the recorded address (a root of the pool) */
+    s32 record = poly_record_index((const PolyRecord *)n64_map_host(a[0].v.i));   /* the record at the recorded address (a root of the pool) */
     s32 count = (s32)a[1].v.i != 0 ? (s32)a[1].v.i : POLY_RECORD(record).count;
     Vec3 positions[16];
     u32 color = 0;
@@ -31,7 +31,7 @@ static PPRet dc_thunk_poly_record_set(const PPArg *a)
     if ((s32)a[6].v.i != 0)
         flags_after |= 1024;
     if (flags_after & 1024) {       /* the bank of the record's texture holds at least the entry it names (the image has no count: the call never reads it) */
-        list = &NAT_AT(texture_tabs, parameter_after >> 10);
+        list = &ARRAY_AT(texture_tabs, parameter_after >> 10);
         saved_count = list->count;
         if (list->count < (s32)(parameter_after & 1023) + 1)
             list->count = (s32)(parameter_after & 1023) + 1;

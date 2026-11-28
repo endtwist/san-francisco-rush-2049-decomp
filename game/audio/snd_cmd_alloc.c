@@ -8,7 +8,7 @@
  * ROM: 0x80091B00 (168 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 /* length of a native array (declared in game/native/types.h) */
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 
@@ -17,10 +17,10 @@ SndCmdSlot *snd_cmd_alloc(void)
 {
     s32 i;
     for (i = 0; i < MX_COUNT(snd_cmd_pool); i++) {
-        if (NAT_AT(snd_cmd_pool, i).used == 0) {
-            NAT_AT(snd_cmd_pool, i).used = 1;
-            NAT_AT(snd_cmd_pool, i).id = -1;
-            return &NAT_AT(snd_cmd_pool, i);
+        if (ARRAY_AT(snd_cmd_pool, i).used == 0) {
+            ARRAY_AT(snd_cmd_pool, i).used = 1;
+            ARRAY_AT(snd_cmd_pool, i).id = -1;
+            return &ARRAY_AT(snd_cmd_pool, i);
         }
     }
     return NULL;

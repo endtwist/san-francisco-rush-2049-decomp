@@ -9,14 +9,14 @@
  * The tables are the typed records (TexAnimRow, TexSequence, TexItem). The resource lookups are direct calls; the entries
  * they return are the loaders' records (NlTexture, NlPalette): a row's data word and an item's output are the addresses of the entry's image
  * pointer and palette colours, as the original read them from the entry. tex_dl_image_get is a direct call on the commands of the entry's
- * display list: an item's output (TexFrame, nat_tex_frame.h) is the image of a flipbook-image texture or the set-image word of the list.
+ * display list: an item's output (TexFrame, tex_frame.h) is the image of a flipbook-image texture or the set-image word of the list.
  *
  * ROM: 0x800BDAA8 (744 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 #include "native/loaders/nl_objs.h"
-#include "native/nat_gbi.h"
+#include "native/gbi.h"
 
 void *res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
@@ -73,7 +73,7 @@ void pp_tex_anim_init(void)
 
     if ((gstate & 8) && !expansion_pak)
         return;
-    rows = tex_anim_table[nat_idx(track_index, 19)].row;
+    rows = tex_anim_table[array_idx(track_index, 19)].row;
     if (rows != NULL) {
         for (k = 0; rows[k].name; k++) {
             TexAnimRow *row = &rows[k];
@@ -92,7 +92,7 @@ void pp_tex_anim_init(void)
     }
     if (no_hud)
         return;
-    sequences = tex_flipbook_table[nat_idx(track_index, 19)].sequence;
+    sequences = tex_flipbook_table[array_idx(track_index, 19)].sequence;
     if (sequences == NULL)
         return;
     for (k = 0; sequences[k].count; k++) {

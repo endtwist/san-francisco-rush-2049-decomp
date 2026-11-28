@@ -5,13 +5,13 @@
  * ROM: 0x8001C19C (60 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
 void synthSetMusicVolumeType(u8 channel, u8 value)
 {
     if (snd_engine.initialized) {
-        NAT_AT(synth_channels, channel).type = value;
+        ARRAY_AT(synth_channels, channel).type = value;
     }
 }

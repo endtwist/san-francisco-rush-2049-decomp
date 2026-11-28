@@ -11,8 +11,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "audio/snd_layer.h"
 
 void pp_impact_state_reset(s16 slot);
@@ -26,8 +26,8 @@ void car_sounds_start(Car *vehicle)
     s32 i;
     if (!sfx_enable.enabled || vehicle->enabled)
         return;
-    set = &NAT_AT(car_sound_sets, player);
-    set->definition = &NAT_AT(car_snd_defs, vehicle->category);
+    set = &ARRAY_AT(car_sound_sets, player);
+    set->definition = &ARRAY_AT(car_snd_defs, vehicle->category);
     for (i = 0; i < 2; i++) {
         s32 object;
         snd_layer_reset(snd_layer_engine(set, i));
@@ -41,14 +41,14 @@ void car_sounds_start(Car *vehicle)
         }
     }
     snd_layer_reset(snd_layer_extra(set));
-    snd_layer_reset(snd_layer_wheel(&NAT_AT(car_wheel_layers, player)));
+    snd_layer_reset(snd_layer_wheel(&ARRAY_AT(car_wheel_layers, player)));
     if (player < 4) {
         for (i = 0; i < 3; i++)
-            snd_layer_reset(snd_layer_impact(&NAT_AT(layers, player), i));
-        NAT_AT(impact_snd_handle, player) = -1;
+            snd_layer_reset(snd_layer_impact(&ARRAY_AT(layers, player), i));
+        ARRAY_AT(impact_snd_handle, player) = -1;
         pp_impact_state_reset(player);
-        NAT_AT(horn_handle, player) = -1;
-        NAT_AT(bog_sound_handle, player) = -1;
+        ARRAY_AT(horn_handle, player) = -1;
+        ARRAY_AT(bog_sound_handle, player) = -1;
     }
-    NAT_AT(sfx_ready, player) = 1;
+    ARRAY_AT(sfx_ready, player) = 1;
 }

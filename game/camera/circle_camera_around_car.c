@@ -7,8 +7,8 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_host.h"
+#include "native/array_bounds.h"
+#include "native/host.h"
 
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
 
@@ -21,17 +21,17 @@ void circle_camera_around_car(const CarData *object, const f32 *carpos, const f3
     f32 offset[3];
     f32 ang;
 
-    if (NAT_AT(finished, car).controller == 1 && NAT_AT(finish_cam, car).circle_clock + 10.0f < race_clock) {
-        NAT_AT(finish_cam, car).circle_clock = race_clock;
-        NAT_AT(finished, car).controller = 2;
+    if (ARRAY_AT(finished, car).controller == 1 && ARRAY_AT(finish_cam, car).circle_clock + 10.0f < race_clock) {
+        ARRAY_AT(finish_cam, car).circle_clock = race_clock;
+        ARRAY_AT(finished, car).controller = 2;
     }
-    if (NAT_AT(finished, car).controller == 2)
-        ang = ((f32)pp_rem_u32(pp_f2i_u32(NAT_AT(finish_cam, car).circle_clock * 1000.0f), 6000) * (1.0f / 6000.0f)) * 6.2831855f;
+    if (ARRAY_AT(finished, car).controller == 2)
+        ang = ((f32)pp_rem_u32(pp_f2i_u32(ARRAY_AT(finish_cam, car).circle_clock * 1000.0f), 6000) * (1.0f / 6000.0f)) * 6.2831855f;
     else
         ang = ((f32)pp_rem_u32(pp_f2i_u32(race_clock * 1000.0f), 6000) * (1.0f / 6000.0f)) * 6.2831855f;
-    offset[0] = nat_rom_cosf(ang) * 15.0f;
+    offset[0] = lib_rom_cosf(ang) * 15.0f;
     offset[1] = 10.0f;
-    offset[2] = nat_rom_sinf(ang) * 15.0f;
-    NAT_AT(rear_view_blend, slot).blend = 0.0f;
+    offset[2] = lib_rom_sinf(ang) * 15.0f;
+    ARRAY_AT(rear_view_blend, slot).blend = 0.0f;
     cam_view_follow(object, carpos, matrix, offset);
 }

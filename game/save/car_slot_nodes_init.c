@@ -15,15 +15,15 @@ s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s
 
 void pp_car_slot_nodes_init(s16 arg0)
 {
-    CarPartSlot *slot = &NAT_AT(car_part_slots, arg0);
-    CarData *car = &NAT_AT(game_car, arg0);
+    CarPartSlot *slot = &ARRAY_AT(car_part_slots, arg0);
+    CarData *car = &ARRAY_AT(game_car, arg0);
     CarSlot *node = &car_slot_table(arg0)[14];     /* entry 14 of the car's slot table */
 
     node->cb = pp_car_draw_cb;
     node->handle = (s16)slot->model_nodes[0];
     node->index = arg0;
     scene_node_show((s32)node->handle, 0, 15);
-    if (NAT_AT(cars, arg0).car_type == 2) {
+    if (ARRAY_AT(cars, arg0).car_type == 2) {
         slot->model_nodes[2] = scene_node_create_owned((s32)texframes[214].res_id, 15, -1, 270336, (s32)arg0, -1, 1);
         car->flame_scale[1] = 0.25f;
         slot->model_nodes[3] = scene_node_create_owned((s32)texframes[215].res_id, 15, -1, 270336, (s32)arg0, -1, 1);

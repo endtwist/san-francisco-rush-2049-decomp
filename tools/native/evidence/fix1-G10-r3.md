@@ -9,15 +9,15 @@ Branch native/fix-1-G10-r3, built on native/fix-1-G10-r2 (base 0bfd928f). Every 
 
 Kept: the harness entries (`harness/entries/pp_*`), the NOSRC hand entries, `dc.py` (symbol lookup excludes the registry thunks of runtime/shims; the mutation target of a function found by its own
 definition is its own file: neither changes what is compared), the `dc_headers.tsv` rows of r2, the regcheck allow-list cleanup, the `render_view` host hook (NULL in the headless runner: the original's
-cull), the `platform_test` expectations (they follow the preemption rule of nat_platform.c, a woken thread of higher priority runs at once), the `callbacks_stub.c` links of core_tests,
+cull), the `platform_test` expectations (they follow the preemption rule of platform.c, a woken thread of higher priority runs at once), the `callbacks_stub.c` links of core_tests,
 the equivalent_manual.tsv rows and the mutation archive of mat3_scale_rows / PointInBody / vec3_mul_mat3_signed.
 
 Reverted or rewritten:
 
-- `coin_object_update`: r2 gave the pool entry back through `nat_map_n64` / `nat_peek_u32` / `nat_poke_u32` and took the Target view with `nat_obj_at(.., nat_map_n64(link))`. That is address-indexed
+- `coin_object_update`: r2 gave the pool entry back through `n64_map` / `n64_peek_u32` / `n64_poke_u32` and took the Target view with `n64_obj_at(.., n64_map(link))`. That is address-indexed
   access to game state (end_state_audit bridge 0 -> 5 for the file). The game code is the base's again (the only change is the plain `pp_rotateuv(...)` call); the node's link is given the Target view
   the venue made (`venue_object_node_activate: animation->link = node`) by two `dc-pre` rows, and the callees whose input words the perturbed variants do not carry are answered from the recording on both sides (`dc-answer`).
-- `memcmp` / `memmove`: r2 renamed the functions `pp_memcmp` / `pp_memmove`; the audit's `pp_mem\w*` pattern counted them (addr 0 -> 2 per file). They are `nat_memcmp` / `nat_memmove` (addr stays 0).
+- `memcmp` / `memmove`: r2 renamed the functions `pp_memcmp` / `pp_memmove`; the audit's `pp_mem\w*` pattern counted them (addr 0 -> 2 per file). They are `lib_memcmp` / `lib_memmove` (addr stays 0).
 - The skip files `fix1-G10-skips.tsv` (3 rows, 83 hashes: track_coin_collected 45, trk_surface_probe 27, frame_callbacks_run 11) and `fix1-G10-r2-skips.tsv` (1 row, 22 hashes: ctrl_map_entry_valid) are deleted: 4 rows
   dropped. trk_surface_probe (27) was class B and is fixed in the harness, frame_callbacks_run (11) no longer fails, track_coin_collected and ctrl_map_entry_valid are rewritten as per-case rows
   (class C, below). Skips now: tools/native/skips_allowed/fix1-G10.tsv, 213 rows (track_coin_collected 45, ctrl_map_entry_valid 168), none of a recorded case.
@@ -34,13 +34,13 @@ Reverted or rewritten:
 | trk_surface_probe | B | the variants carry none of the grid words the real coll_cell_find reads (all-zero node: loop) | `dc-inline: 0x800ACA9C`: both sides run the callee, a variant without grid words is no case | PASS 33 (0 valid variants of 264) | 0 |
 | PhysicsObjectList_Update | B | the callbacks are table entries: the harness could not wrap them, the real callees (skid_marks_fade of G2, object_rotate_by_velocity_update of G7, ...) failed their own checks inside this one | new `dc-wrapptr` (dc.py renames the symbol, so the table holds the trampolines) and `dc-answer` for skid_marks_fade and the eleven callbacks | PASS 98 | 0 |
 | trk_poly_segment_test | B | NOSRC: 11 native parameters, 9 registry | hand entry (r2) | PASS 861 | 0 |
-| memcmp | B | no entry symbol | renamed `nat_memcmp` | PASS 91 | 0 |
+| memcmp | B | no entry symbol | renamed `lib_memcmp` | PASS 91 | 0 |
 | coin_object_update | B | `(pp_rotateuv)(..)` renamed by the wrapper; link imported as the pool root where the game has the Target; variants answered callees from the recording | plain call; `dc-pre` Target view; `dc-answer` for res_record_find_by_name, track_coin_collected, scene_node_create, scene_node_free, scene_node_hide, effect_node_free, rotateuv, pool_node_remove | PASS 598 | 0 |
 | snd_layer_state_init | B | NOSRC (record by value) | hand entry (r2) | PASS 107 | 0 |
 | event_alloc | B | event nodes are heap blocks (tokens); variants lack the list words list_remove reads | `dc-objects` (r2); `dc-inline: 0x8009211C` | PASS 11 | 0 |
 | event_post | B | NOSRC (variadic); same list words | hand entry (r2); `dc-inline: 0x800D18D8, 0x80091FBC` | PASS 4 (0 valid variants of 24) | 0 |
 | record_top_flag_set | B | the generated entry marshals halfwords as host words | hand entry (r2); seeds regenerated with seed_cases.py (23 seeds) | PASS 137 | 0 |
-| memmove | B | no entry symbol | renamed `nat_memmove` | PASS 9 | 0 |
+| memmove | B | no entry symbol | renamed `lib_memmove` | PASS 9 | 0 |
 | voice_position_set | - | passes | none | PASS 567 | 0 |
 | ctrl_map_entry_valid | C | NOSRC (hand entry r2); 168 of 379 cases hold an index no writer stores | per-case rows in skips_allowed | PASS 211 | 168 |
 | game_load_overlay | - | NOSRC (6 against 8 parameters), hand entry written (r2); no recorded call, no seed (the original is dead: playgame_state_change has its own copy) | - | NOCASES | 0 |

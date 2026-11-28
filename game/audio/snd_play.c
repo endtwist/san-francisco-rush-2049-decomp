@@ -13,10 +13,10 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "audio/snd_looped.h"
-#include "native/nat_locks.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_sndnode.h"
+#include "native/mutexes.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/sndnode.h"
 #include <string.h>
 SndCmdSlot * snd_cmd_alloc(void);
 
@@ -25,7 +25,7 @@ u32 snd_play(u32 index, u32 other, u32 value, u8 mode)
     SndCmdSlot *object;
     SndNode *node;
     u32 result;
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     object = snd_cmd_alloc();
     object->kind = 2;
     object->value = value;
@@ -43,7 +43,7 @@ u32 snd_play(u32 index, u32 other, u32 value, u8 mode)
     object->f12 = 0.0f;
     object->f16 = -2.0f;
     result = node->tag;
-    nat_lock_give(NAT_LOCK_SOUND);
-    nat_snd_cmd_send(object);
+    mutex_give(MUTEX_SOUND);
+    snd_cmd_send(object);
     return result;
 }

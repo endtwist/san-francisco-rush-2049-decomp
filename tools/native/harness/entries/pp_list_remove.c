@@ -7,14 +7,14 @@
  * shadow whose two pointers point to other shadows, the routine runs on the shadows, and the link words that changed are written back.
  */
 #include "native/types.h"
-#include "native/nat_list.h"
+#include "native/list.h"
 #include "dc_links.h"
 
 static PPRet dc_thunk_pp_list_remove(const PPArg *a)
 {
     PPRet r;
     u32 la = a[0].v.i, w0 = nb_get_u32(la);
-    NatList list;
+    HostList list;
     u32 head, tail;
     s32 count0;
     void *object;

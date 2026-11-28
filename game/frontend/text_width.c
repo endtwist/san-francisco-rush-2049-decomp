@@ -7,8 +7,8 @@
  * ROM: 0x800B3FA4 (532 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_font.h"
+#include "native/array_bounds.h"
+#include "native/font.h"
 #include "frontend/text_native.h"
 
 s32 pp_text_width(const u8 *str, s16 maxlen)
@@ -24,7 +24,7 @@ s32 pp_text_width(const u8 *str, s16 maxlen)
     const u8 *s;
 
     text_font_tables_refresh(0);
-    bank = nat_font_current();
+    bank = font_current();
     pos = 0;
     if (str[0] == 255) {
         s = str + 1;
@@ -61,7 +61,7 @@ s32 pp_text_width(const u8 *str, s16 maxlen)
                 } else {
                     width = width + (bank->glyph[ch].b8 - bank->glyph[ch].b6 + (s8)text.char_gap + 1);
                     if (prev > 0 && bank->hdr.kerning) {
-                        width = width - nat_font_kern_row(bank, &bank->glyph[ch])[prev];
+                        width = width - font_kern_row(bank, &bank->glyph[ch])[prev];
                     }
                     prev = ch;
                 }

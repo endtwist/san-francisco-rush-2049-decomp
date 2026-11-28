@@ -3,16 +3,16 @@
  *
  * The scene nodes are the ModelRec records of native/types.h (`models`, the 68-byte records, 61 of them: the
  * array ends where the next global starts). The count of nodes in use (one more than the highest used index) is `scene_node_count`; `scene.root` is the first node of the root chain. An index into the pool is tested
- * against the real length (nat_bounds.h): a node index outside the pool is a fault, not an access to the neighbouring global.
+ * against the real length (array_bounds.h): a node index outside the pool is a fault, not an access to the neighbouring global.
  */
 #ifndef SCENE_NATIVE_H
 #define SCENE_NATIVE_H
 #include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 
-#define SCENE_NODE(i) NAT_AT(models, i)
+#define SCENE_NODE(i) ARRAY_AT(models, i)
 #define SCENE_NODE_COUNT (scene_node_count)
 #define SCENE_NODE_HIDDEN (1u << 31)   /* flags bit: the node is hidden in every view (the per-view bits are 8 to 11, mask << 8) */
 

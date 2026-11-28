@@ -11,8 +11,8 @@
  */
 #include "native/types.h"
 #include <string.h>
-#include "native/nat_bounds.h"
-#include "native/nat_idx.h"
+#include "native/array_bounds.h"
+#include "native/array_idx.h"
 #include <string.h>
 #include "hud/blit_native.h"
 
@@ -47,7 +47,7 @@ static s16 in_game_word(s16 slot)
 static s32 slot_in_game(s16 slot)
 {
     if (slot >= 0 && slot < 6)
-        return NAT_AT(cars, slot).in_game != 0;
+        return ARRAY_AT(cars, slot).in_game != 0;
     return in_game_word(slot) != 0;
 }
 
@@ -82,7 +82,7 @@ s32 pp_AnimateTraffic(Blit *blt)
         return pp_Hidden(blt, 1);
     }
     slot = (s16)(blt->anim_id & 15);
-    if (pp_Hidden(blt, !scene_misc_state.radar_on || NAT_AT(game_car, view).place_locked == 1))
+    if (pp_Hidden(blt, !scene_misc_state.radar_on || ARRAY_AT(game_car, view).place_locked == 1))
         return 1;
     if (!slot_in_game(slot)) {
         blt->anim_func = NULL;
@@ -90,9 +90,9 @@ s32 pp_AnimateTraffic(Blit *blt)
     }
     if (pp_Hidden(blt, slot != view && !race_car_tracked(slot)))
         return 1;
-    m = &NAT_AT(cars, slot);
-    gc = &NAT_AT(game_car, slot);
-    view_car = &NAT_AT(game_car, view);
+    m = &ARRAY_AT(cars, slot);
+    gc = &ARRAY_AT(game_car, slot);
+    view_car = &ARRAY_AT(game_car, view);
     rel[0] = gc->pos[0] - view_car->pos[0];
     rel[1] = gc->pos[1] - view_car->pos[1];
     rel[2] = gc->pos[2] - view_car->pos[2];
@@ -109,8 +109,8 @@ s32 pp_AnimateTraffic(Blit *blt)
     blt->y = pp_cv_s16((f32)blt->y + (out[2] * -scale) * (f32)radar_h);
     if (pp_Hidden(blt, blt->x < width || blt->x > radar_w - width || blt->y < height || blt->y > radar_h - height))
         return 1;
-    anchor = &NAT_AT(radar_anchor, nplayers - 1);
-    blt->x = (s16)(blt->x + anchor->x[nat_idx(view, 4)]);
+    anchor = &ARRAY_AT(radar_anchor, nplayers - 1);
+    blt->x = (s16)(blt->x + anchor->x[array_idx(view, 4)]);
     blt->y = (s16)(blt->y + anchor->y[view]);
     if (m->kind == 2)
         stat_race_update(blt, (s32)m->slot, pp_f2i_s32((f32)(s32)blt->width * 0.125f), (s32)blt->height);

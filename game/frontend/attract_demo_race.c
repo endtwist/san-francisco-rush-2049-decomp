@@ -7,7 +7,7 @@
  * ROM: 0x800FCDF8 (532 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void camera_race_setup(void);
 void race_frame_players(void);
@@ -50,7 +50,7 @@ void pp_attract_demo_race(s32 start)
     attract_started = 0;
     attract_race_running = 0;
     for (i = 0; i < num_cars; i++)
-        car_sound_reset(NAT_AT(cars, i).slot);
+        car_sound_reset(ARRAY_AT(cars, i).slot);
     pp_players_frame_update();
     snd_listeners_free();
     race_hud_release();
@@ -61,7 +61,7 @@ void pp_attract_demo_race(s32 start)
         car_visuals_hide(i);
     /* the first four player records name the four input slots */
     for (i = 0; i < 4; i++)
-        NAT_AT(players, i).car_slot = (u8)i;
+        ARRAY_AT(players, i).car_slot = (u8)i;
     if (!(gstate & 0x2000000u))
         track_data_release(track_index);
 }

@@ -5,7 +5,7 @@
  * argument words after them (the original read them from the caller's o32 stack). The entry hands the first nargs of them over; more than four is the
  * fault of the native function (the original wrote past the four words of the node).
  */
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_thunk.h"
 
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 nargs, ...);
 

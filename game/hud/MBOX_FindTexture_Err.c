@@ -6,15 +6,15 @@
  * selects an error report that does nothing here.
  *
  * The name is a string compared directly; the bank's entries are the loader's NlTexture array (texture_tabs[i].first) searched with
- * nat_table_search. The entry is returned as a pointer into that array (callers outside this file take it as `void *`).
+ * table_search. The entry is returned as a pointer into that array (callers outside this file take it as `void *`).
  *
  * ROM: 0x800B24EC (364 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "native/loaders/nl_objs.h"
-#include "native/nat_search.h"
+#include "native/search.h"
 s8 pp_res_slot_loaded_get(s32 arg0);
 
 /* The text the string compare sees at a directory entry: the 16 bytes of NlTexture.name, and when the name has no end inside them the bytes that follow
@@ -53,8 +53,8 @@ void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err)
 
         if (!(s8)pp_res_slot_loaded_get(i))
             continue;
-        bank = &NAT_AT(texture_tabs, i);
-        found = nat_table_search(bank->first, (u32)bank->count, sizeof(NlTexture), name, texture_compare);
+        bank = &ARRAY_AT(texture_tabs, i);
+        found = table_search(bank->first, (u32)bank->count, sizeof(NlTexture), name, texture_compare);
         if (found >= 0)
             break;
     }
@@ -63,5 +63,5 @@ void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err)
         return NULL;
     }
     *out = (s16)(found | (i << 10));
-    return &NAT_AT(texture_tabs, i).first[found];
+    return &ARRAY_AT(texture_tabs, i).first[found];
 }

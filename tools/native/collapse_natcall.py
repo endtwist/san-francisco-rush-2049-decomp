@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""collapse_natcall.py FILES...: NAT_CALL(replay, direct, results...) is `direct` at the switch (NAT_HARNESS() is 0): rewrite every use."""
+"""collapse_natcall.py FILES...: N64_CALL(replay, direct, results...) is `direct` at the switch (N64_HARNESS() is 0): rewrite every use."""
 import re, sys, os
 
 
@@ -34,13 +34,13 @@ def split_args(s, i):
 
 def process(path):
     s = open(path, errors='surrogateescape').read()
-    if 'NAT_CALL(' not in s:
+    if 'N64_CALL(' not in s:
         return 0
     out = []
     pos = 0
     n = 0
     while True:
-        m = re.search(r'(?<![\w#])NAT_CALL\(', s[pos:])
+        m = re.search(r'(?<![\w#])N64_CALL\(', s[pos:])
         if not m:
             out.append(s[pos:])
             break

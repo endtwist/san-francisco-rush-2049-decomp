@@ -12,7 +12,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_event.h"
+#include "native/event.h"
 
 EventNode *pp_event_alloc(void);
 
@@ -24,7 +24,7 @@ EventNode *pp_event_alloc(void)
 
     if (node == NULL)
         pp_fault("event_alloc: the free list is empty", 0);
-    pp_list_remove((NatList *)&event_free_list, node);
+    pp_list_remove((HostList *)&event_free_list, node);
     node->busy = 0;
     node->handle = (snd_serials.event_serial << shift) | (node->handle & mask);
     if (snd_serials.event_serial >= (~mask >> ((shift + 1u) & 31u)))

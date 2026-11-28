@@ -25,7 +25,7 @@ s32 scene_mtx_axes(s32 view, const f32 (*axes)[4], const f32 *pos, u32 *out, f32
         y = pos[1];
         z = pos[2];
     } else {
-        const View *v = &NAT_AT(views, view);
+        const View *v = &ARRAY_AT(views, view);
 
         x = pos[0] - v->eye[0];
         y = pos[1] - v->eye[1];

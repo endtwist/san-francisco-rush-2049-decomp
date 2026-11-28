@@ -8,9 +8,9 @@
  * ROM: 0x800B2D20 (216 bytes)
  */
 #include "native/types.h"
-#include "native/nat_table.h"
+#include "native/table.h"
 
-/* The items, polygons and vertices are tables of records behind pointers (road data the loaders hand out), reached by index (nat_table.h). */
+/* The items, polygons and vertices are tables of records behind pointers (road data the loaders hand out), reached by index (table.h). */
 void movcoll_restore_tag(s32 arg0)
 {
     s32 i;
@@ -19,12 +19,12 @@ void movcoll_restore_tag(s32 arg0)
     CollPoly *poly;
     CollVert *vertex;
     for (i = 0; i < movcoll_item_count.count; i++) {
-        item = NAT_TABLE_RECORD(MovcollItem, movcoll_items, i, 32u);
+        item = TABLE_RECORD(MovcollItem, movcoll_items, i, 32u);
         if (arg0 == item->id) {
-            poly = NAT_TABLE_RECORD(CollPoly, g_polys, item->poly, 24u);
+            poly = TABLE_RECORD(CollPoly, g_polys, item->poly, 24u);
             for (k = 0; k < 9; k++)
                 poly->body[k] = item->poly_body[k];
-            vertex = NAT_TABLE_RECORD(CollVert, g_verts, item->vertex, 8u);
+            vertex = TABLE_RECORD(CollVert, g_verts, item->vertex, 8u);
             for (k = 0; k < 3; k++)
                 vertex->pos[k] = item->vertex_pos[k];
             vertex->frac = item->vertex_frac;

@@ -35,14 +35,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../sfd_ram.h"
-#include "native/nat_queues.h"   /* hw (the hardware layer: its OSTask words), the mixer sink of the platform */
+#include "native/service_queues.h"   /* hw (the hardware layer: its OSTask words), the mixer sink of the platform */
 
-extern long nat_calls[];
-extern const int nat_n;
-extern const char *const nat_name[];
-extern const unsigned nat_addr[];
-extern const int nat_prod[];
-const PPPortInfo *const *nat_table(void);
+extern long port_calls[];
+extern const int port_n;
+extern const char *const port_name[];
+extern const unsigned port_addr[];
+extern const int port_prod[];
+const PPPortInfo *const *port_table(void);
 
 static FILE *g_sfd, *g_w22;
 static GcMixer g_m22;
@@ -134,11 +134,11 @@ int main(int argc, char **argv)
     if (gc_rom_load(rom) != 0) fprintf(stderr, "native: no ROM image (%s): PI DMA from extracted files only\n", rom);
     pp_rt_init();
     {   /* musyx batch ports the production dispatch lacks (and a counter on every musyx call) */
-        const PPPortInfo *const *t = nat_table();
+        const PPPortInfo *const *t = port_table();
         int added = 0, wrapped = 0;
         for (int i = 0; t[i]; i++) {
             if (pp_lookup_hand(t[i]->addr)) continue;      /* a hand port wins, as in production */
-            if (!nat_prod[i]) added++; else wrapped++;
+            if (!port_prod[i]) added++; else wrapped++;
             pp_hand_add(t[i]);
         }
         fprintf(stderr, "native: %d musyx batch ports added (not in production), %d production ports counted\n", added, wrapped);
@@ -151,7 +151,7 @@ int main(int argc, char **argv)
     wav_hdr(g_w22, 22047, 0); wav_hdr(w48, 48000, 0);
     gc_mixer_init(&g_m22, 0.0, GC_MIX_INTERP_CUBIC);
     gc_audio_init(48000.0, GC_MIX_INTERP_SINC);
-    nat_audio_set_sink(task_sink, NULL);
+    audio_set_sink(task_sink, NULL);
     pp_stub_frame_mark();
     gc_audio_vi_reset();
     gc_sound_cmd_attach();   /* the sound-command thread runs as its priority makes it (sec. 12) */
@@ -224,11 +224,11 @@ int main(int argc, char **argv)
     FILE *c = fopen(p, "w");
     fprintf(c, "name\taddr\tin_production\tcalls\n");
     long untested_calls = 0; int untested_fns = 0, fns = 0;
-    for (int i = 0; i < nat_n; i++)
-        if (nat_calls[i]) {
-            fprintf(c, "%s\t0x%08X\t%d\t%ld\n", nat_name[i], nat_addr[i], nat_prod[i], nat_calls[i]);
+    for (int i = 0; i < port_n; i++)
+        if (port_calls[i]) {
+            fprintf(c, "%s\t0x%08X\t%d\t%ld\n", port_name[i], port_addr[i], port_prod[i], port_calls[i]);
             fns++;
-            if (!nat_prod[i]) { untested_fns++; untested_calls += nat_calls[i]; }
+            if (!port_prod[i]) { untested_fns++; untested_calls += port_calls[i]; }
         }
     fclose(c);
     fprintf(stderr, "native: %d musyx functions executed, %d of them outside production (%ld calls)\n", fns, untested_fns, untested_calls);

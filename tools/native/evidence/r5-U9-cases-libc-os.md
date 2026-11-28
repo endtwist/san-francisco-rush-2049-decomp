@@ -11,7 +11,7 @@ timeout) is replayed in chunks of 9,000 cases. Archive: `tools/port/data/mutatio
 
 Harness change (tools, not code under test): `tools/native/dc.py` mutation looks up the native routine `nat_<name>` (leading underscores
 dropped) when the target has no `pp_`/plain definition; without it modf, __round_helper and __ecvt_internal could not be mutated (registry thunks in
-runtime/shims/gen/vsprintf.c call nat_modf, nat_round_helper, nat_ecvt_internal).
+runtime/shims/gen/vsprintf.c call lib_modf, lib_round_helper, lib_ecvt_internal).
 
 ## Numbers (measured)
 
@@ -28,7 +28,7 @@ runtime/shims/gen/vsprintf.c call nat_modf, nat_round_helper, nat_ecvt_internal)
 | modf | 1,719 PASS | 5 chunks (8,379 + 8,347 + 8,348 + 8,430 + 4,911) all PASS | 9/12 = 75% |
 | __round_helper | 2,213 PASS | 6 chunks, 276 / 280 / 279 / 389 / 414 / 380 FAIL of ~8,600 each | 12/12 |
 | __ecvt_internal | 4,560 PASS | 6 chunks, 55 / 56 / 112 / 135 / 92 / 35 FAIL | 12/12 |
-| vsprintf | 139 of 3,343 FAIL | 6 chunks, 919 / 1,049 / 749 / 1,915 / 1,076 / 153 FAIL | no executed site in a nat_vsprintf definition the harness can name |
+| vsprintf | 139 of 3,343 FAIL | 6 chunks, 919 / 1,049 / 749 / 1,915 / 1,076 / 153 FAIL | no executed site in a lib_vsprintf definition the harness can name |
 
 Perturbed variants produced: strlen 8,040; memchr 26,410; memcpy 4,242; memset 10,291; strcat 34,512; modf 41,256; __round_helper 52,451;
 __ecvt_internal 45,809; vsprintf 45,819; osGetThreadId 3,353; osSetEventMesg 5,780. osScAddClient: no perturbation (its direct callees
@@ -41,7 +41,7 @@ __ecvt_internal 45,809; vsprintf 45,819; osGetThreadId 3,353; osSetEventMesg 5,7
   recorded thread id for these inputs.
 - osScAddClient, 119 of 120 cases: 75 `fault: dc_thunk: a record in the caller's frame`; the others differ in words of the scheduler record
   (unk_8019E03C+0x4C8 ..., a stray write of 0x8019E508 and 0x8019E50C that the original never touches).
-- osSetEventMesg: 5 recorded/seeded cases crash (signal 11); perturbed: 524 `native array index out of range`, 166 `nat_cell: not a word of the stack`,
+- osSetEventMesg: 5 recorded/seeded cases crash (signal 11); perturbed: 524 `native array index out of range`, 166 `n64_cell: not a word of the stack`,
   15 crashes.
 - memchr (perturbed): 890 variants `fault: memchr: negative count (0xFFFFFFFF)`: the reference treats the count as unsigned.
 - memcpy: 60 perturbed variants crash (signal 6). memset: 52 crash (signal 6), 37 write words of the destination that differ from the recording
@@ -49,11 +49,11 @@ __ecvt_internal 45,809; vsprintf 45,819; osGetThreadId 3,353; osSetEventMesg 5,7
 - vsprintf, 139 of 3,343 seeded cases: the byte-wise tail writes differ from the recording in the last word written (for example native has A5A5A5A5 where the
   recording has 00A5A5A5, and 01000000 where the recording has 00000001: the last partial word of the output differs); 5,861 of the
   perturbed variants fail the same way.
-- __round_helper (perturbed): 2,018 failures in the 6 chunks, 30 of them `nat_cell: not a word of the stack`, the rest word
+- __round_helper (perturbed): 2,018 failures in the 6 chunks, 30 of them `n64_cell: not a word of the stack`, the rest word
   differences; __ecvt_internal (perturbed): 485 failures, mixed return/word differences and 4 crashes (signal 5).
 - Mutation: modf's 3 survivors are lines 112 (`x > 0.0` to `>=`: only x = +0, same result), 113 (`ax >= 2^52` to `>`: at 2^52 the else branch returns
   the same), 124 (`x - t` to `x + t`: x - t == 1.0 never holds after the floor fix); the harness counts equivalents only by identical object code, so
-  the archive shows 9/12. vsprintf: no mutation possible with the harness (the body is nat_format, not nat_vsprintf).
+  the archive shows 9/12. vsprintf: no mutation possible with the harness (the body is lib_format, not lib_vsprintf).
 - Cases left out of mutant runs because they fail with unmutated code: strlen 7, memchr 55, memcpy 22, memset 15, osGetThreadId 71, osScAddClient
   2,298, osSetEventMesg 358, __round_helper 26, vsprintf 139.
 

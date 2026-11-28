@@ -11,8 +11,8 @@
  * ROM: 0x800CCEFC (348 bytes)
  */
 #include "native/types.h"
-#include "native/nat_stage.h"
-#include "native/nat_heap.h"
+#include "native/n64_stage.h"
+#include "native/heap.h"
 void pp_profile_ctrl_config_set(ProfileRef *arg0, const u8 *controls);
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 
@@ -32,7 +32,7 @@ s32 pp_profile_load(ProfileRef *h)
     if (note->image_handle == NULL) {
         return 0;
     }
-    nat_heap_handle_record(note->image_handle, NAT_SID_ProfileBlock);   /* the image read as the profile block */
+    heap_handle_record(note->image_handle, SID_ProfileBlock);   /* the image read as the profile block */
     obj->next = (ProfileData *)note->image_handle;
     if (pak_note_check_repair(h, 0) && !pak_note_check_repair(h, 1)) {
         return 0;

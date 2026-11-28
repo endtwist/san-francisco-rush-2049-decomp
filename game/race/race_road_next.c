@@ -9,8 +9,8 @@
  *
  * ROM: 0x800B9F60 (172 bytes)
  */
-#include "native/nat_idx.h"
-#include "native/nat_road_table.h"
+#include "native/array_idx.h"
+#include "native/road_table.h"
 
 void race_road_next(s32 branch, s32 idx, s32 *out_branch, s32 *out_idx);
 
@@ -19,7 +19,7 @@ void race_road_next(s32 branch, s32 idx, s32 *out_branch, s32 *out_idx)
     if (branch < 0) {
         if (idx + 1 == (s32)map_net) {
             s32 loop = cp_hdr.loop_checkpoint;
-            NAT_IDX(loop, 10);
+            ARRAY_IDX(loop, 10);
             *out_idx = checkpoints[loop].node;
         } else {
             *out_idx = idx + 1;
@@ -28,7 +28,7 @@ void race_road_next(s32 branch, s32 idx, s32 *out_branch, s32 *out_idx)
             *out_branch = -1;
     } else {
         const RoadBranch *br;
-        br = &road_graph.branches->b[nat_idx(branch, 1916)];
+        br = &road_graph.branches->b[array_idx(branch, 1916)];
         if (idx + 1 == (s32)br->num) {
             *out_idx = br->prev_pos;
             *out_branch = br->prev;

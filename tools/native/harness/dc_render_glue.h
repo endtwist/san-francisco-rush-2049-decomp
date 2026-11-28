@@ -13,47 +13,47 @@
 #include <string.h>
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
-#include "nat_view.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "n64_view.h"
 #include "native/loaders/nl_objs.h"
-#include "native/nat_gfx3d.h"
+#include "native/gfx3d.h"
 
 /* a texture record (TXHD, 36 bytes) from the words of the image at `a` */
-static inline void nat_glue_tex(NlTexture *t, u32 a)
+static inline void n64_glue_tex(NlTexture *t, u32 a)
 {
     u32 w;
 
     memset(t, 0, sizeof *t);
-    w = nat_word_get(a + 0x10);
+    w = n64_word_get(a + 0x10);
     t->width = (u16)(w >> 16);
     t->height = (u16)w;
-    w = nat_word_get(a + 0x14);
+    w = n64_word_get(a + 0x14);
     t->siz = (u8)(w >> 24);
     t->fmt = (u8)(w >> 16);
     t->palette = (s16)w;
-    t->image = (u8 *)nat_map_host(nat_word_get(a + 0x18));
-    t->flags = nat_word_get(a + 0x1C);
-    t->spare = nat_word_get(a + 0x20);
+    t->image = (u8 *)n64_map_host(n64_word_get(a + 0x18));
+    t->flags = n64_word_get(a + 0x1C);
+    t->spare = n64_word_get(a + 0x20);
 }
 
 /* a palette record (PLHD, 24 bytes) */
-static inline void nat_glue_palette(NlPalette *p, u32 a)
+static inline void n64_glue_palette(NlPalette *p, u32 a)
 {
-    u32 w = nat_word_get(a + 0x10);
+    u32 w = n64_word_get(a + 0x10);
 
     memset(p, 0, sizeof *p);
     p->first = (u8)(w >> 24);
     p->last = (u8)(w >> 16);
     p->spare = (u16)w;
-    p->colors = (u8 *)nat_map_host(nat_word_get(a + 0x14));
+    p->colors = (u8 *)n64_map_host(n64_word_get(a + 0x14));
 }
 
 /* a rectangle (four halfwords) */
-static inline void nat_glue_rect(DlRect *r, u32 a)
+static inline void n64_glue_rect(DlRect *r, u32 a)
 {
-    u32 w0 = nat_word_get(a);
-    u32 w1 = nat_word_get(a + 4);
+    u32 w0 = n64_word_get(a);
+    u32 w1 = n64_word_get(a + 4);
 
     r->x0 = (u16)(w0 >> 16);
     r->y0 = (u16)w0;
@@ -62,61 +62,61 @@ static inline void nat_glue_rect(DlRect *r, u32 a)
 }
 
 /* the commands a call appends and the one before the cursor it may overwrite: a scratch copy of the list around the cursor word */
-#define NAT_GLUE_CMDS 64
-typedef struct NatGlueList {
-    GfxCmd cmd[NAT_GLUE_CMDS + 1];      /* cmd[0] is the command before the cursor */
+#define N64_GLUE_CMDS 64
+typedef struct N64GlueList {
+    GfxCmd cmd[N64_GLUE_CMDS + 1];      /* cmd[0] is the command before the cursor */
     u32 at;                             /* N64 address of cmd[1] */
     u32 cursor_word;                    /* the word that holds the cursor */
     GfxCmd *cursor;                     /* &cmd[1] before the call, the cursor the function leaves after it */
-} NatGlueList;
+} N64GlueList;
 
-static inline void nat_glue_list_open(NatGlueList *l, u32 cursor_word)
+static inline void n64_glue_list_open(N64GlueList *l, u32 cursor_word)
 {
     u32 i;
 
     l->cursor_word = cursor_word;
-    l->at = nat_word_get(cursor_word);
-    for (i = 0; i < NAT_GLUE_CMDS + 1; i++) {
-        l->cmd[i].w0 = nat_word_get(l->at - 8 + 8 * i);
-        l->cmd[i].w1 = nat_word_get(l->at - 8 + 8 * i + 4);
+    l->at = n64_word_get(cursor_word);
+    for (i = 0; i < N64_GLUE_CMDS + 1; i++) {
+        l->cmd[i].w0 = n64_word_get(l->at - 8 + 8 * i);
+        l->cmd[i].w1 = n64_word_get(l->at - 8 + 8 * i + 4);
     }
     l->cursor = &l->cmd[1];
 }
 
 /* writes back the commands from the one before the cursor to the cursor, and the cursor word when it moved */
-static inline void nat_glue_list_close(NatGlueList *l)
+static inline void n64_glue_list_close(N64GlueList *l)
 {
     s32 n = (s32)(l->cursor - &l->cmd[1]);
     s32 i;
 
-    if (n >= NAT_GLUE_CMDS)
+    if (n >= N64_GLUE_CMDS)
         pp_fault("render chain: more commands than the thunk's scratch list", l->at);
     for (i = -1; i < n; i++) {
-        if (nat_word_get(l->at + 8 * (u32)i) != l->cmd[1 + i].w0)
-            nat_word_put(l->at + 8 * (u32)i, l->cmd[1 + i].w0);
-        if (nat_word_get(l->at + 8 * (u32)i + 4) != l->cmd[1 + i].w1)
-            nat_word_put(l->at + 8 * (u32)i + 4, l->cmd[1 + i].w1);
+        if (n64_word_get(l->at + 8 * (u32)i) != l->cmd[1 + i].w0)
+            n64_word_put(l->at + 8 * (u32)i, l->cmd[1 + i].w0);
+        if (n64_word_get(l->at + 8 * (u32)i + 4) != l->cmd[1 + i].w1)
+            n64_word_put(l->at + 8 * (u32)i + 4, l->cmd[1 + i].w1);
     }
     if (n != 0)
-        nat_word_put(l->cursor_word, l->at + 8 * (u32)n);
+        n64_word_put(l->cursor_word, l->at + 8 * (u32)n);
 }
 
 /* ---- the scene: the model lists and the node records the scene walk reaches ---- */
 
-#define NAT_SCENE_ALLOCS 4096
-#define NAT_SCENE_FIXES 8192
+#define N64_SCENE_ALLOCS 4096
+#define N64_SCENE_FIXES 8192
 
-typedef struct NatScene {
-    void *alloc[NAT_SCENE_ALLOCS];      /* host objects made for the call */
+typedef struct N64Scene {
+    void *alloc[N64_SCENE_ALLOCS];      /* host objects made for the call */
     s32 nalloc;
-    struct { void **slot; u32 n64; } fix[NAT_SCENE_FIXES];   /* pointer words of the state that went from an address token to an object */
+    struct { void **slot; u32 n64; } fix[N64_SCENE_FIXES];   /* pointer words of the state that went from an address token to an object */
     s32 nfix;
     struct { s32 *slot; s32 old; } count[256];   /* record counts of the lists the image has no count for, raised for the call and put back at close */
     s32 ncount;
-} NatScene;
+} N64Scene;
 
 /* the count word of a list the original never read is 0 in the image: the call sees as many records as it can reach and the word is put back */
-static inline void nat_scene_count(NatScene *s, s32 *slot, s32 need)
+static inline void n64_scene_count(N64Scene *s, s32 *slot, s32 need)
 {
     if (*slot >= need || s->ncount >= 256)
         return;
@@ -126,9 +126,9 @@ static inline void nat_scene_count(NatScene *s, s32 *slot, s32 need)
     *slot = need;
 }
 
-static inline void nat_scene_fix(NatScene *s, void **slot, u32 n64)
+static inline void n64_scene_fix(N64Scene *s, void **slot, u32 n64)
 {
-    if (s->nfix >= NAT_SCENE_FIXES)
+    if (s->nfix >= N64_SCENE_FIXES)
         pp_fault("render chain: too many pointer words to restore", n64);
     s->fix[s->nfix].slot = slot;
     s->fix[s->nfix].n64 = n64;
@@ -136,121 +136,121 @@ static inline void nat_scene_fix(NatScene *s, void **slot, u32 n64)
 }
 
 /* a host object for the record at the address a pointer word names, registered for the address map; the pointer word is put back at close */
-static inline void *nat_scene_obj(NatScene *s, void **slot, u32 n64_size, u32 host_size, void (*fill)(void *, u32))
+static inline void *n64_scene_obj(N64Scene *s, void **slot, u32 n64_size, u32 host_size, void (*fill)(void *, u32))
 {
-    u32 a = nat_map_n64(*slot);
+    u32 a = n64_map(*slot);
     void *h;
 
     if (a == 0)
         return NULL;
-    h = nat_foreign_host(a);            /* a record of the scene made before (the address may also be covered by a block of the model, which holds other members) */
+    h = foreign_host(a);            /* a record of the scene made before (the address may also be covered by a block of the model, which holds other members) */
     if (h != NULL) {
-        nat_scene_fix(s, slot, a);
+        n64_scene_fix(s, slot, a);
         return h;
     }
     h = calloc(1, host_size);
     fill(h, a);
-    nat_foreign_add(a, n64_size, h, host_size, 0, 0, "scene");
+    foreign_add(a, n64_size, h, host_size, 0, 0, "scene");
     s->alloc[s->nalloc++] = h;
-    nat_scene_fix(s, slot, a);
+    n64_scene_fix(s, slot, a);
     return h;
 }
 
 /* a host object for the record at address `a` of a word that is not a pointer in the model (the image and palette words of a sprite slot) */
-static inline void *nat_scene_at(NatScene *s, u32 a, u32 n64_size, u32 host_size, void (*fill)(void *, u32))
+static inline void *n64_scene_at(N64Scene *s, u32 a, u32 n64_size, u32 host_size, void (*fill)(void *, u32))
 {
     void *h;
 
     if (a == 0)
         return NULL;
-    h = nat_foreign_host(a);
+    h = foreign_host(a);
     if (h != NULL)
         return h;
     h = calloc(1, host_size);
     fill(h, a);
-    nat_foreign_add(a, n64_size, h, host_size, 0, 0, "scene");
+    foreign_add(a, n64_size, h, host_size, 0, 0, "scene");
     s->alloc[s->nalloc++] = h;
     return h;
 }
 
-static void nat_fill_tex(void *h, u32 a) { nat_glue_tex((NlTexture *)h, a); }
-static void nat_fill_palette(void *h, u32 a) { nat_glue_palette((NlPalette *)h, a); }
-static void nat_fill_rect(void *h, u32 a) { nat_glue_rect((DlRect *)h, a); }
-static void nat_fill_xform(void *h, u32 a)
+static void n64_fill_tex(void *h, u32 a) { n64_glue_tex((NlTexture *)h, a); }
+static void n64_fill_palette(void *h, u32 a) { n64_glue_palette((NlPalette *)h, a); }
+static void n64_fill_rect(void *h, u32 a) { n64_glue_rect((DlRect *)h, a); }
+static void n64_fill_xform(void *h, u32 a)
 {
     u32 w[12];
     u32 i;
 
     for (i = 0; i < 12; i++)
-        w[i] = nat_word_get(a + 4 * i);
+        w[i] = n64_word_get(a + 4 * i);
     memcpy(h, w, sizeof w);
 }
 
 /* a viewport record (Vp16: four halfwords of scale, four of translation) and a scissor rectangle (Rect16) */
-static void nat_fill_vp16(void *h, u32 a)
+static void n64_fill_vp16(void *h, u32 a)
 {
     s16 *v = (s16 *)h;
     u32 i;
 
     for (i = 0; i < 4; i++) {
-        u32 w = nat_word_get(a + 4 * i);
+        u32 w = n64_word_get(a + 4 * i);
 
         v[2 * i] = (s16)(w >> 16);
         v[2 * i + 1] = (s16)w;
     }
 }
-static void nat_fill_rect16(void *h, u32 a)
+static void n64_fill_rect16(void *h, u32 a)
 {
     s16 *v = (s16 *)h;
     u32 i;
 
     for (i = 0; i < 2; i++) {
-        u32 w = nat_word_get(a + 4 * i);
+        u32 w = n64_word_get(a + 4 * i);
 
         v[2 * i] = (s16)(w >> 16);
         v[2 * i + 1] = (s16)w;
     }
 }
 /* eight bytes as the game reads them (a colour the slot's palette word names) */
-static void nat_fill_bytes8(void *h, u32 a)
+static void n64_fill_bytes8(void *h, u32 a)
 {
     u8 *b = (u8 *)h;
     u32 i;
 
     for (i = 0; i < 8; i++)
-        b[i] = (u8)(nat_word_get(a + (i & ~3u)) >> (24 - 8 * (i & 3)));
+        b[i] = (u8)(n64_word_get(a + (i & ~3u)) >> (24 - 8 * (i & 3)));
 }
 
 /* the model of a list, from the OBHD record at `a`: the levels' texture word, flags, switch distance and display list */
-static inline void nat_glue_model(NlModel *m, u32 a)
+static inline void n64_glue_model(NlModel *m, u32 a)
 {
     u32 w;
     s32 k;
 
     memset(m, 0, sizeof *m);
     m->radius = 0;
-    w = nat_word_get(a + 0x14);
+    w = n64_word_get(a + 0x14);
     m->spare = (u16)(w >> 16);
     m->nlevels = (s16)w;
     for (k = 0; k < 4; k++) {
-        u32 tf = nat_word_get(a + 0x18 + 16u * (u32)k);
-        u32 d = nat_word_get(a + 0x1C + 16u * (u32)k);
-        u32 dl = nat_word_get(a + 0x20 + 16u * (u32)k);
-        u32 vt = nat_word_get(a + 0x24 + 16u * (u32)k);
+        u32 tf = n64_word_get(a + 0x18 + 16u * (u32)k);
+        u32 d = n64_word_get(a + 0x1C + 16u * (u32)k);
+        u32 dl = n64_word_get(a + 0x20 + 16u * (u32)k);
+        u32 vt = n64_word_get(a + 0x24 + 16u * (u32)k);
 
         m->level[k].tex = (u16)(tf >> 16);
         m->level[k].flags = (u16)tf;
         memcpy(&m->level[k].dist, &d, 4);
-        m->level[k].dl = dl != 0 ? (u8 *)nat_map_host(dl) : NULL;
+        m->level[k].dl = dl != 0 ? (u8 *)n64_map_host(dl) : NULL;
         m->level[k].raw_dl = dl;
         m->level[k].raw_vtx = vt;
     }
 }
 
 /* an array of records of a list as one foreign object (N64 stride, host stride); the pointer word is put back at close */
-static inline void *nat_scene_array(NatScene *s, void **slot, s32 count, u32 n64_stride, u32 host_stride, void (*fill)(void *, u32))
+static inline void *n64_scene_array(N64Scene *s, void **slot, s32 count, u32 n64_stride, u32 host_stride, void (*fill)(void *, u32))
 {
-    u32 base = nat_map_n64(*slot);
+    u32 base = n64_map(*slot);
     u8 *h;
     s32 i;
 
@@ -259,17 +259,17 @@ static inline void *nat_scene_array(NatScene *s, void **slot, s32 count, u32 n64
     h = (u8 *)calloc((size_t)count, host_stride);
     for (i = 0; i < count; i++)
         fill(h + (size_t)i * host_stride, base + n64_stride * (u32)i);
-    nat_foreign_add(base, n64_stride * (u32)count, h, host_stride * (u32)count, n64_stride, host_stride, "scene array");
+    foreign_add(base, n64_stride * (u32)count, h, host_stride * (u32)count, n64_stride, host_stride, "scene array");
     s->alloc[s->nalloc++] = h;
-    nat_scene_fix(s, slot, base);
+    n64_scene_fix(s, slot, base);
     *slot = h;
     return h;
 }
 
-static void nat_fill_model(void *h, u32 a) { nat_glue_model((NlModel *)h, a); }
+static void n64_fill_model(void *h, u32 a) { n64_glue_model((NlModel *)h, a); }
 
 /* a node record the image has words for: a free node has id 0xFFFF, an untouched one is all zero (the call never reads the node count word, so the pool is scanned whole) */
-static inline int nat_node_live(const ModelRec *n)
+static inline int n64_node_live(const ModelRec *n)
 {
     return n->id != 0xFFFF && !(n->id == 0 && n->flags == 0);
 }
@@ -277,11 +277,11 @@ static inline int nat_node_live(const ModelRec *n)
 /* Opens the tables and nodes of the scene: the model, texture and palette lists and the node records get host objects behind their pointers. The frame
  * blocks and the vertex buffers are the state module's (state_native.c dc_frame_outputs_import: typed, at their origins), so the cursor words gfxp,
  * dl_patch, vtx_cursor and gfx_frame.block already name their places in them. */
-static inline void nat_scene_open(NatScene *s)
+static inline void n64_scene_open(N64Scene *s)
 {
     s32 i;
 
-    memset(s, 0, offsetof(NatScene, alloc));
+    memset(s, 0, offsetof(N64Scene, alloc));
     s->nalloc = 0;
     s->nfix = 0;
     s->ncount = 0;
@@ -306,8 +306,8 @@ static inline void nat_scene_open(NatScene *s)
                 continue;
             if (input_buffer[i].pal != NULL)
                 continue;
-            w = nat_map_n64(input_buffer[i].tex);
-            hdr = nat_word_get(w + 0x14);
+            w = n64_map(input_buffer[i].tex);
+            hdr = n64_word_get(w + 0x14);
             pi = (s16)hdr;
             if (pi >= 0 && pi + 1 > need_pal[ml])
                 need_pal[ml] = pi + 1;
@@ -324,9 +324,9 @@ static inline void nat_scene_open(NatScene *s)
                 continue;
             if (ti + 1 > need_tex[tl])
                 need_tex[tl] = ti + 1;
-            tbase = texture_tabs[tl].first != NULL ? nat_map_n64(texture_tabs[tl].first) : 0;
+            tbase = texture_tabs[tl].first != NULL ? n64_map(texture_tabs[tl].first) : 0;
             if (tbase != 0) {
-                s32 pi = (s16)nat_word_get(tbase + 36u * (u32)ti + 0x14);
+                s32 pi = (s16)n64_word_get(tbase + 36u * (u32)ti + 0x14);
 
                 if (pi >= 0 && pi + 1 > need_pal[tl])
                     need_pal[tl] = pi + 1;
@@ -338,7 +338,7 @@ static inline void nat_scene_open(NatScene *s)
             s32 index;
             u32 mbase;
 
-            if (!nat_node_live(n))
+            if (!n64_node_live(n))
                 continue;
             list = n->id >> 10;
             index = n->id & 1023;
@@ -346,25 +346,25 @@ static inline void nat_scene_open(NatScene *s)
                 need_model[list] = index + 1;
             for (j = 0; j < 4; j++)                 /* the node's own textures: their palettes */
                 if (n->tex[j] != NULL) {
-                    s32 pi = (s16)nat_word_get(nat_map_n64(n->tex[j]) + 0x14);
+                    s32 pi = (s16)n64_word_get(n64_map(n->tex[j]) + 0x14);
 
                     if (pi >= 0 && pi + 1 > need_pal[list])
                         need_pal[list] = pi + 1;
                 }
-            mbase = model_tabs[list].ptr != NULL ? nat_map_n64(model_tabs[list].ptr) : 0;
+            mbase = model_tabs[list].ptr != NULL ? n64_map(model_tabs[list].ptr) : 0;
             for (j = 0; mbase != 0 && j < 4; j++) { /* the levels' own textures: their list, index and palette */
-                u32 tf = nat_word_get(mbase + 88u * (u32)index + 0x18 + 16u * (u32)j);
+                u32 tf = n64_word_get(mbase + 88u * (u32)index + 0x18 + 16u * (u32)j);
 
                 if (tf & 0x8000u) {
                     s32 own = (s32)(tf >> 16);
                     s32 tl = own >> 10 & 63;
                     s32 ti = own & 1023;
-                    u32 tbase = texture_tabs[tl].first != NULL ? nat_map_n64(texture_tabs[tl].first) : 0;
+                    u32 tbase = texture_tabs[tl].first != NULL ? n64_map(texture_tabs[tl].first) : 0;
 
                     if (ti + 1 > need_tex[tl])
                         need_tex[tl] = ti + 1;
                     if (tbase != 0) {
-                        s32 pi = (s16)nat_word_get(tbase + 36u * (u32)ti + 0x14);
+                        s32 pi = (s16)n64_word_get(tbase + 36u * (u32)ti + 0x14);
 
                         if (pi >= 0 && pi + 1 > need_pal[list])
                             need_pal[list] = pi + 1;
@@ -374,16 +374,16 @@ static inline void nat_scene_open(NatScene *s)
         }
         for (i = 0; i < 64; i++) {
             if (need_model[i] > 0 && model_tabs[i].ptr != NULL) {
-                nat_scene_count(s, &model_tabs[i].count, need_model[i]);
-                nat_scene_array(s, (void **)&model_tabs[i].ptr, need_model[i], 88, (u32)sizeof(NlModel), nat_fill_model);
+                n64_scene_count(s, &model_tabs[i].count, need_model[i]);
+                n64_scene_array(s, (void **)&model_tabs[i].ptr, need_model[i], 88, (u32)sizeof(NlModel), n64_fill_model);
             }
             if (need_pal[i] > 0 && palette_tabs[i].pal != NULL) {
-                nat_scene_count(s, &palette_tabs[i].count, need_pal[i]);
-                nat_scene_array(s, (void **)&palette_tabs[i].pal, need_pal[i], 24, (u32)sizeof(NlPalette), nat_fill_palette);
+                n64_scene_count(s, &palette_tabs[i].count, need_pal[i]);
+                n64_scene_array(s, (void **)&palette_tabs[i].pal, need_pal[i], 24, (u32)sizeof(NlPalette), n64_fill_palette);
             }
             if (need_tex[i] > 0 && texture_tabs[i].first != NULL) {
-                nat_scene_count(s, &texture_tabs[i].count, need_tex[i]);
-                nat_scene_array(s, (void **)&texture_tabs[i].first, need_tex[i], 36, (u32)sizeof(NlTexture), nat_fill_tex);
+                n64_scene_count(s, &texture_tabs[i].count, need_tex[i]);
+                n64_scene_array(s, (void **)&texture_tabs[i].first, need_tex[i], 36, (u32)sizeof(NlTexture), n64_fill_tex);
             }
         }
     }
@@ -391,44 +391,44 @@ static inline void nat_scene_open(NatScene *s)
         ViewDesc *c = &view_projections[i];
 
         if (c->first != NULL)
-            c->first = (Vp16 *)nat_scene_obj(s, (void **)&c->first, 16, (u32)sizeof(Vp16), nat_fill_vp16);
+            c->first = (Vp16 *)n64_scene_obj(s, (void **)&c->first, 16, (u32)sizeof(Vp16), n64_fill_vp16);
         if (c->bounds != NULL)
-            c->bounds = (Rect16 *)nat_scene_obj(s, (void **)&c->bounds, 8, (u32)sizeof(Rect16), nat_fill_rect16);
+            c->bounds = (Rect16 *)n64_scene_obj(s, (void **)&c->bounds, 8, (u32)sizeof(Rect16), n64_fill_rect16);
     }
     for (i = 0; i < 600; i++) {
         ModelRec *n = &models[i];
         s32 k;
 
-        if (!nat_node_live(n))
+        if (!n64_node_live(n))
             continue;
         for (k = 0; k < 4; k++)
             if (n->tex[k] != NULL)
-                n->tex[k] = (NlTexture *)nat_scene_obj(s, (void **)&n->tex[k], 36, (u32)sizeof(NlTexture), nat_fill_tex);
+                n->tex[k] = (NlTexture *)n64_scene_obj(s, (void **)&n->tex[k], 36, (u32)sizeof(NlTexture), n64_fill_tex);
         if (n->obj != NULL)
-            n->obj = (Xform *)nat_scene_obj(s, (void **)&n->obj, 48, (u32)sizeof(Xform), nat_fill_xform);
+            n->obj = (Xform *)n64_scene_obj(s, (void **)&n->obj, 48, (u32)sizeof(Xform), n64_fill_xform);
         if (n->rect != NULL)
-            n->rect = (DlRect *)nat_scene_obj(s, (void **)&n->rect, 8, (u32)sizeof(DlRect), nat_fill_rect);
+            n->rect = (DlRect *)n64_scene_obj(s, (void **)&n->rect, 8, (u32)sizeof(DlRect), n64_fill_rect);
         if (n->clip != NULL)
-            n->clip = (DlRect *)nat_scene_obj(s, (void **)&n->clip, 8, (u32)sizeof(DlRect), nat_fill_rect);
+            n->clip = (DlRect *)n64_scene_obj(s, (void **)&n->clip, 8, (u32)sizeof(DlRect), n64_fill_rect);
         if (n->pal != NULL)
-            n->pal = (NlPalette *)nat_scene_obj(s, (void **)&n->pal, 24, (u32)sizeof(NlPalette), nat_fill_palette);
+            n->pal = (NlPalette *)n64_scene_obj(s, (void **)&n->pal, 24, (u32)sizeof(NlPalette), n64_fill_palette);
     }
     /* the texture the renderer loaded last (gfx_state.last_texture): the call sets it to a record of a texture list made above, so at close it is put back
      * like the list pointers, as the record's address (the original keeps the address; close takes the address of what the word names then) */
-    nat_scene_fix(s, (void **)&gfx_state.last_texture, 0);
+    n64_scene_fix(s, (void **)&gfx_state.last_texture, 0);
 }
 
 /* Puts the frame block's changes into the image, the pointer words back to the address tokens, and frees the host objects. */
-static inline void nat_scene_close(NatScene *s)
+static inline void n64_scene_close(N64Scene *s)
 {
     s32 i;
 
     for (i = 0; i < s->nfix; i++)       /* what each pointer word names now (the cursors moved) */
-        s->fix[i].n64 = *s->fix[i].slot != NULL ? nat_map_n64(*s->fix[i].slot) : 0;
+        s->fix[i].n64 = *s->fix[i].slot != NULL ? n64_map(*s->fix[i].slot) : 0;
     for (i = 0; i < s->nalloc; i++)
-        nat_foreign_remove(s->alloc[i]);
+        foreign_remove(s->alloc[i]);
     for (i = s->nfix - 1; i >= 0; i--)
-        *s->fix[i].slot = nat_map_host(s->fix[i].n64);
+        *s->fix[i].slot = n64_map_host(s->fix[i].n64);
     for (i = 0; i < s->ncount; i++)
         *s->count[i].slot = s->count[i].old;
     for (i = 0; i < s->nalloc; i++)
@@ -436,16 +436,16 @@ static inline void nat_scene_close(NatScene *s)
 }
 
 /* The cursor word of a call: the renderer's own (gfxp, the state word) or a word of the caller's frame, as a pointer to a GfxCmd pointer. */
-static inline GfxCmd **nat_scene_cursor(u32 word, GfxCmd **local)
+static inline GfxCmd **n64_scene_cursor(u32 word, GfxCmd **local)
 {
     if (word == 0x801497C8u)
         return &gfxp;
-    *local = (GfxCmd *)nat_map_host(nat_word_get(word));
+    *local = (GfxCmd *)n64_map_host(n64_word_get(word));
     return local;
 }
 
 /* the image and palette records the sprite slots name: the texture and palette records of a textured slot, the colour of a filled one (ui_frame_draw) */
-static inline void nat_scene_sprites(NatScene *s)
+static inline void n64_scene_sprites(N64Scene *s)
 {
     s32 i;
 
@@ -455,19 +455,19 @@ static inline void nat_scene_sprites(NatScene *s)
         if ((ui_sprites[i].flags & 0x80u) || ui_sprites[i].hidden)
             continue;
         if (e->tex != NULL) {
-            nat_scene_at(s, nat_map_n64(e->tex), 36, (u32)sizeof(NlTexture), nat_fill_tex);
+            n64_scene_at(s, n64_map(e->tex), 36, (u32)sizeof(NlTexture), n64_fill_tex);
             if (e->pal != NULL)
-                nat_scene_at(s, nat_map_n64(e->pal), 24, (u32)sizeof(NlPalette), nat_fill_palette);
+                n64_scene_at(s, n64_map(e->pal), 24, (u32)sizeof(NlPalette), n64_fill_palette);
         } else if (e->pal != NULL) {
-            nat_scene_at(s, nat_map_n64(e->pal), 8, 8, nat_fill_bytes8);
+            n64_scene_at(s, n64_map(e->pal), 8, 8, n64_fill_bytes8);
         }
     }
 }
 
-static inline void nat_scene_cursor_close(u32 word, GfxCmd **local)
+static inline void n64_scene_cursor_close(u32 word, GfxCmd **local)
 {
-    if (word != 0x801497C8u && nat_word_get(word) != nat_map_n64(*local))
-        nat_word_put(word, nat_map_n64(*local));
+    if (word != 0x801497C8u && n64_word_get(word) != n64_map(*local))
+        n64_word_put(word, n64_map(*local));
 }
 
 

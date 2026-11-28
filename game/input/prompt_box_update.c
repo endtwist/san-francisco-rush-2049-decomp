@@ -11,14 +11,14 @@
  * ROM: 0x800DD4AC (2552 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
-#include "native/nat_lock_ids.h"
+#include "native/mutex_ids.h"
 
-typedef s32 (*NatPromptPollFn)(void);
+typedef s32 (*PromptPollFn)(void);
 
-int nat_sprintf(char *dst, const char *fmt, ...);   /* native/nat_host.c */
-void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromptPollFn poll);
+int lib_sprintf(char *dst, const char *fmt, ...);   /* native/host.c */
+void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, PromptPollFn poll);
 extern void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1);
 extern void pp_prompt_box_mark_done(s32 arg1, s32 arg2);
 extern void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, const u8 *buf);   /* frontend/prompt_box_title_two_options_draw.c */
@@ -26,8 +26,8 @@ extern void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, con
 #define FRAME 1768u
 
 #define STRS(off) lang_table_string(lang_text.strs, (off))
-#define MENU(idx) lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, (idx)) * 4u)
-#define MENU_NEXT(idx) lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, (idx)) * 4u + 4u)
+#define MENU(idx) lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, (idx)) * 4u)
+#define MENU_NEXT(idx) lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, (idx)) * 4u + 4u)
 
 extern u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 extern u8 *pp_text_strcat(u8 *destination, const u8 *source);
@@ -67,9 +67,9 @@ static void two_options_draw(const PromptBox *slot, s32 player, s32 idx, const u
 
 static void font_locked(s32 sel)
 {
-    nat_lock_take(NAT_LOCK_FONT);
+    mutex_take(MUTEX_FONT);
     (void)pp_text_font_set(sel);
-    nat_lock_give(NAT_LOCK_FONT);
+    mutex_give(MUTEX_FONT);
 }
 
 /* a two-part message: first string, joiner, second string */
@@ -91,7 +91,7 @@ static void players_apply(const PromptBox *slot)
     (process_inputs)();
 }
 
-void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromptPollFn poll)
+void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, PromptPollFn poll)
 {
     u8 frame[FRAME];
     PromptBox *slot = NULL;
@@ -103,7 +103,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
     }
     /* the slot in use: the last one with a mode, else the last free one (which is claimed) */
     for (;;) {
-        PromptBox *b = &NAT_AT(prompt_boxes, player * 2 + idx);
+        PromptBox *b = &ARRAY_AT(prompt_boxes, player * 2 + idx);
 
         if (b->mode != 0) {
             slot = b;
@@ -128,7 +128,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
     pp_text_color_set(1);
     font_locked(11);
     pp_text_color_set(1);
-    nat_sprintf((char *)frame, (const char *)prompt_player_fmt, player + 1);
+    lib_sprintf((char *)frame, (const char *)prompt_player_fmt, player + 1);
     w = text_extent(frame);
     text_at((s32)(s16)((u32)(s32)(s16)(slot->arg[2] / 2 + slot->arg[0]) - ((u32)w >> 1)), (s32)slot->arg[1], frame);
     switch (slot->mode) {

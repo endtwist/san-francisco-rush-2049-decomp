@@ -37,7 +37,7 @@ s16 scene_find_by_name(const char *name)
 
     for (i = 0; i < SCENE_NODE_COUNT; i++) {
         u16 id = SCENE_NODE(i).id;
-        const model_tabs_t *tab = &NAT_AT(model_tabs, id >> 10);
+        const model_tabs_t *tab = &ARRAY_AT(model_tabs, id >> 10);
         char head[21];
 
         if (tab->ptr == NULL)

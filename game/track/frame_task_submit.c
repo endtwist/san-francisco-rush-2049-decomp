@@ -17,10 +17,10 @@
  * ROM: 0x800EDACC (540 bytes)
  */
 #include <string.h>
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat_gbi.h"
-#include "native/nat_queues.h"
+#include "native/gbi.h"
+#include "native/service_queues.h"
 void pp_text_cmd_queue_replay(s32 arg);
 GfxCmd *pp_ui_dl_end(void);
 
@@ -39,7 +39,7 @@ void frame_task_submit(void);
 
 /* the RDP output size the RSP microcode leaves for the scheduler (osDpSetNextBuffer ignores it: the RDP of the platform is never busy) */
 static OSScSize rdp_output_size;
-/* the record for a serializer (native/nat_kernel_view.h): the original keeps it at 0x80084A50 */
+/* the record for a serializer (native/kernel_view.h): the original keeps it at 0x80084A50 */
 const void *frame_task_rdp_size_object(void) { return &rdp_output_size; }
 /* the entry's .bss clear on a reset (boot/boot_spine.c bsp_entry): the RDP output size record (the original's 0x80084A50) to zero */
 void frame_task_bss_clear(void) { memset(&rdp_output_size, 0, sizeof rdp_output_size); }
@@ -52,7 +52,7 @@ void frame_task_submit(void)
 
     gfx_stunt_map_misc.gfxp_at_submit = gfx_address_of(gfxp);
     gfx_stunt_map_misc.gfx2p_at_submit = gfx_address_of(gfx2p);
-    record = &taskrec[nat_idx(frameidx, 2)];
+    record = &taskrec[array_idx(frameidx, 2)];
     pp_text_cmd_queue_replay(1);
     display = gfx_address_of(pp_ui_dl_end());
     gfx_emit(&gfxp, 3724541952u, display);
@@ -79,7 +79,7 @@ void frame_task_submit(void)
     record->yield_data_size = 3072;
     record->next = NULL;
     record->flags = 99;
-    record->reply_queue = nat_queue(NAT_Q_FRAME_REQUEST);
+    record->reply_queue = service_queue(SERVICE_QUEUE_FRAME_REQUEST);
     record->reply_msg = &record->reply_kind;
     record->framebuffer = record->next_framebuffer;
     osStopThread(sched.thread);

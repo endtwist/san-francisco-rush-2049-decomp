@@ -12,7 +12,7 @@
  */
 #include "native/types.h"
 #include <string.h>
-#include "native/nat_gbi.h"
+#include "native/gbi.h"
 #include "musyx.h"
 
 

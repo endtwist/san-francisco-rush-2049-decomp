@@ -8,7 +8,7 @@
  * ROM: 0x800F8D9C (244 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void car_model_appearance_set(s16 player, u8 mode, s32 apply);
 void pp_car_effects_update(s16 player);   /* objects/car_effects_update.c */
 
@@ -17,13 +17,13 @@ void camera_race_setup(void)
     s16 i;
 
     for (i = 0; i < num_cars; i++) {
-        s16 slot = NAT_AT(cars, i).slot;
-        Car *car = &NAT_AT(cars, slot);
+        s16 slot = ARRAY_AT(cars, i).slot;
+        Car *car = &ARRAY_AT(cars, slot);
 
         if (car->data_valid != 0) {
-            if (NAT_AT(car_appearance_applied, slot) == 0)
+            if (ARRAY_AT(car_appearance_applied, slot) == 0)
                 car_model_appearance_set(slot, car->car_type, 1);
-            NAT_AT(car_appearance_applied, slot) = 1;
+            ARRAY_AT(car_appearance_applied, slot) = 1;
             pp_car_effects_update(slot);
         }
     }

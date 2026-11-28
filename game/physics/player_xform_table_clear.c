@@ -5,7 +5,7 @@
  *
  * ROM: 0x800B90F8
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 void player_xform_table_clear(void);
@@ -15,5 +15,5 @@ void player_xform_table_clear(void)
     s32 i;
 
     for (i = 0; i < nplayers; i++)
-        player_xform[NAT_IDX(i, 4)].xform = NULL;
+        player_xform[ARRAY_IDX(i, 4)].xform = NULL;
 }

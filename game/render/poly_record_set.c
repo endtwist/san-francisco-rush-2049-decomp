@@ -53,7 +53,7 @@ void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter
         POLY_RECORD(record).flags |= 1024;
     }
     if (POLY_RECORD(record).flags & 1024) {
-        const TextureBank *list = &NAT_AT(texture_tabs, POLY_RECORD(record).parameter >> 10);
+        const TextureBank *list = &ARRAY_AT(texture_tabs, POLY_RECORD(record).parameter >> 10);
 
         texture = list->first + (POLY_RECORD(record).parameter & 1023);
     }

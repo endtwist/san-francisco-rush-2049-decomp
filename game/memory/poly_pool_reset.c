@@ -8,7 +8,7 @@
  *
  * The pool header is skid_pool (typed active / free) with its count, size, node memory and flag
  * words, the nodes are effect_objs[100]. The pool functions are called directly on the header and
- * the nodes as PoolHdr and PoolNode (native/nat_pool.h; the layout of the model's records is
+ * the nodes as PoolHdr and PoolNode (native/pool.h; the layout of the model's records is
  * checked below).
  *
  * ROM: 0x800B0580 (152 bytes)
@@ -16,7 +16,7 @@
 #include <string.h>
 #include "native/types.h"
 #include <stddef.h>
-#include "native/nat_pool.h"
+#include "native/pool.h"
 #include "render/poly_native.h"
 
 void poly_record_free(s32 record);   /* game/render/poly_record_free.c */

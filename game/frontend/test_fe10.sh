@@ -30,7 +30,7 @@ NSRCS=""
 for f in save/pak_port_dirty_refresh save/pak_dirty_mark save/pak_dirty_next save/pak_note_flush save/pak_note_flush_locked frontend/pak_error_box frontend/fe_car_slots_reset save/pak_ghost_save save/pak_note_check_repair save/pak_ghost_entry_add save/pak_block_checksum; do
   [ -f "$G/$f.c" ] && NSRCS="$NSRCS $G/$f.c"
 done
-[ -n "$NSRCS" ] && NSRCS="$NSRCS $G/native/native_layout.c $G/native/native_ser.c $G/native/nat_heap.c"
+[ -n "$NSRCS" ] && NSRCS="$NSRCS $G/native/native_layout.c $G/native/n64_ser.c $G/native/heap.c"
 # the production libraries (native state, platform kernel, the boot layer the ports name)
 make -s -C "$G/runtime" lib GC_BUILD_DIR="$GCB" >/dev/null
 make -s -C "$G" lib BUILD="$GCB/lib" >/dev/null

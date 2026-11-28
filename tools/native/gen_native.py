@@ -17,7 +17,7 @@ Inputs (all in the repository, nothing ROM-derived):
 
 Outputs (generated, committed):
   game/native/types.h          native structs + extern declarations of every global state block, _Static_assert on layout
-  game/native/native_layout.c  the definitions and the layout tables the serializer (native_ser.c) reads
+  game/native/native_layout.c  the definitions and the layout tables the serializer (n64_ser.c) reads
   tools/native/native_layout.tsv   the layout table in text form: native field <-> N64 offset / width / endianness / kind
   tools/native/native_model.md     counts and the list of what is not representable (generated)
 
@@ -31,7 +31,7 @@ prune_placeholders): a placeholder member (unk_*, arr_*, heap_*, raw_*, address-
 name (tools/native/prune_used.tsv, made by placeholder_refs.py + naming_worklist.py from the AST of every source file; prune_keep.tsv by hand) is
 collapsed, with the placeholders next to it, into one `u8 _pad_0x<offset>[n]` bytes member per gap between the members that stay: the N64 layout, the
 serializer's byte coverage and one home per byte are unchanged. A placeholder global no code names (and whose struct type nobody uses) becomes a raw run
-of nat_raw_store, and placeholder struct types nothing needs are dropped (collapse_roots). Real names stay even when unused.  Every member
+of bytes_store, and placeholder struct types nothing needs are dropped (collapse_roots). Real names stay even when unused.  Every member
 has one of the kinds s8 u8 s16 u16 s32 u32 s64 u64 f32 f64 ptr bytes fn; the N64 side is always big-endian.
 Overlapping fields (the same bytes seen as different types) are resolved by the number of access sites: the best-used field
 is the member, a field of the same offset, width and shape becomes an alternative of a union with it (same-width views are
@@ -51,8 +51,8 @@ OUT_C = os.path.join(ROOT, 'game', 'native', 'native_layout.c')
 OUT_T = os.path.join(HERE, 'native_layout.tsv')
 OUT_M = os.path.join(HERE, 'native_model.md')
 OUT_R = os.path.join(HERE, 'native_raw.tsv')
-OUT_CB = os.path.join(ROOT, 'game', 'native', 'nat_callbacks.c')
-OUT_CBH = os.path.join(ROOT, 'game', 'native', 'nat_callbacks.h')
+OUT_CB = os.path.join(ROOT, 'game', 'native', 'layout_callbacks.c')
+OUT_CBH = os.path.join(ROOT, 'game', 'native', 'layout_callbacks.h')
 PRUNE_USED = os.path.join(HERE, 'prune_used.tsv')      # names of types.h that code uses (naming_worklist.py from placeholder_refs.py)
 PRUNE_KEEP = os.path.join(HERE, 'prune_keep.tsv')      # the same format, by hand: members to keep although the table above lacks them
 
@@ -172,12 +172,12 @@ class Member:
         self.innerst = None
         self.fnty = None        # ctype 'fn': the name of the function-pointer type (a `fntype` line of the spec); a ptr member with a fnalt: the type its alternative has
         self.fnalt = None       # a ptr member that holds a function of type fnty in some states (`fnalt` line): the name of the alternative member of the union
-        self.flag = None        # spec `| flag=NAT_MEMBER_...`: the flags column of its nat_members row (0 otherwise; 1 for a function pointer)
+        self.flag = None        # spec `| flag=MEMBER_...`: the flags column of its layout_members row (0 otherwise; 1 for a function pointer)
         self.cc = None          # spec `;;TEXT`: a C comment written after the declaration (TEXT verbatim, its leading blanks included)
         self.at = None          # spec `| at=N`: the native offset (a struct whose C body is written by hand, `@c` lines)
         self.cconst = False     # spec target `const:X`: the pointer is declared `const X *` (the serializer target is X's when X is a struct)
         self.padn = None        # spec `| padname=NAME`: the name the padding of its union views is called after (default: the member's)
-        self.cdt = None         # spec `| ctype=TYPE`: the declared C type of the member (NatIndexUnion: an index or a record pointer); the rows keep the kind
+        self.cdt = None         # spec `| ctype=TYPE`: the declared C type of the member (IndexUnion: an index or a record pointer); the rows keep the kind
         self.calts = []         # spec `| alt=TYPE NAME`: C-only alternatives of the member (a union with it; no row: the serializer fills the member)
 
     def ranges(self):
@@ -1011,7 +1011,7 @@ def ptype_of(target, tgt):
 ROOT_ATTRS = {}      # root name (the state-map name or the final C name) -> (attrs, C comment): `rootattr NAME | key=value ;;TEXT` lines and the
                     # attributes of global / root / array lines. src= w= (the source and weight columns of its native_layout.tsv row), kind=K (the
                     # kind of a scalar root: ptr for an address word), ctype=TYPE (the C pointee of a ptr root), fn=FNTYPE (a function-pointer
-                    # root), late (declared and defined after the others), macro=PTR_ROOT|TEXT_ROOT (its nat_roots row as that macro)
+                    # root), late (declared and defined after the others), macro=PTR_ROOT|TEXT_ROOT (its layout_roots row as that macro)
 ROOT_ADDS = []       # `addroot` lines: (name, address, kind or struct, count, stride)
 RAW_GAP = {}         # `rawgap ADDR N`: N store bytes left unused before the run at ADDR
 RAW_ADD = []         # `rawadd LO HI`: N64 bytes [LO, HI) that are untyped runs (bytes a lane gave back to the runs)
@@ -1024,12 +1024,12 @@ SPEC_TEXT_DIRECTIVES = ('mdtext', 'addmember', 'delmember', 'cbgroup', 'cbtext',
 FN_CC = {}          # the ;;comment of a fntype line
 FN_TYPES = {}       # `fntype` lines of the spec: name -> (return type, parameter list in parentheses)
 CALLBACKS = []      # `callback` lines of the spec: (fn type, ROM address, C name)
-CB_GROUPS = []      # [heading comment, nat_callbacks.c lines, nat_callbacks.h lines] per `cbgroup` (the first: the lines before any cbgroup)
+CB_GROUPS = []      # [heading comment, layout_callbacks.c lines, layout_callbacks.h lines] per `cbgroup` (the first: the lines before any cbgroup)
 CB_GROUP = {}       # callback address -> its group
 CB_ADAPTER = {}     # callback address -> 'hand' (adapter written by a cbtext) or None
 FNALTS = []         # `fnalt` lines of the spec: (record, N64 offset, alternative name, fn type)
 LATE_PTRF = []      # `ptrfield` lines whose record type is made by the placeholder pass (a struct of access-trace members): applied there
-ARRAY_COUNTS = []   # `arraycount TYPE BASE COUNT` lines of the spec: the extent of a record array the game allocates (emit_layout_c: nat_array_counts)
+ARRAY_COUNTS = []   # `arraycount TYPE BASE COUNT` lines of the spec: the extent of a record array the game allocates (emit_layout_c: layout_array_counts)
 CNT_OVERRIDE = {}   # `count BLOCK N` lines of the spec: the real element count of an array block whose trace-based count is too small
 
 
@@ -1166,7 +1166,7 @@ def load_spec(names):
         if f[0] == 'struct':
             st = Struct(names.ident(f[1], 'type'))
             st.n64_size = int(f[2], 0)
-            if len(f) > 3 and f[3] == 'heap':       # `struct NAME SIZE heap`: a heap block of SIZE bytes (nat_obj_at makes objects of it)
+            if len(f) > 3 and f[3] == 'heap':       # `struct NAME SIZE heap`: a heap block of SIZE bytes (n64_obj_at makes objects of it)
                 st.heap_size = st.n64_size
                 st.rec_type = f[1]
             st.spec = True
@@ -1213,15 +1213,15 @@ def struct_attrs(st, at, cc):
     st.late = 'late' in at
     st.ext = 'extern' in at      # extern: a record type whose C struct another header defines (a loader's): types.h declares and defines nothing for it
     st.alias = at.get('alias')
-    st.span = int(at['span'], 0) if 'span' in at else None      # span=N: the N64 bytes its nat_structs row claims (a lane's value)
+    st.span = int(at['span'], 0) if 'span' in at else None      # span=N: the N64 bytes its layout_structs row claims (a lane's value)
     st.alias_cc = cc
 
 
 def spec_member(nm, off, kind, target='', at=None, cc=None):
     """one spec member: `KIND`, `KIND[N]` (elements one width apart) or `KIND[N:ES]` (N elements ES bytes apart), or `ptr TARGET`.
-    `native:KIND [TARGET]` is a member only the native struct has (no N64 bytes, no table row: the heap arena of nat_heap.h); OFF places it
+    `native:KIND [TARGET]` is a member only the native struct has (no N64 bytes, no table row: the heap arena of heap.h); OFF places it
     among the members (after the members below OFF). Attributes (` | key=value`): src= and w= (the source and weight columns of its rows),
-    at=N (native offset), flag=NAME (the flags of its nat_members row), alt=TYPE NAME (a C-only union alternative, `;`-separated for more);
+    at=N (native offset), flag=NAME (the flags of its layout_members row), alt=TYPE NAME (a C-only union alternative, `;`-separated for more);
     `;;TEXT` a C comment after its declaration"""
     at = at or {}
     if kind == 'native:line':
@@ -1247,7 +1247,7 @@ def spec_member(nm, off, kind, target='', at=None, cc=None):
         m = Member(nm, 'ptr', off, 4, cnt, es, 20, True, 'heap_types.spec')
         m.target = target
     elif kind == 'fn':
-        # a function pointer: `NAME OFF fn FNTYPE`; the N64 word is the ROM address of the function (nat_callbacks.c maps it)
+        # a function pointer: `NAME OFF fn FNTYPE`; the N64 word is the ROM address of the function (layout_callbacks.c maps it)
         if target not in FN_TYPES:
             raise SystemExit('heap_types.spec: member %s: fn type %s is not declared by a fntype line' % (nm, target))
         m = Member(nm, 'fn', off, 4, cnt, es, 20, True, 'heap_types.spec')
@@ -1287,7 +1287,7 @@ def member_attrs(m, at, cc):
 def parse_fn_decls():
     """the function-pointer lines of the spec, read before any member is made: `fntype NAME RETURN (PARAMETERS)` (a function-pointer type:
     the typedef NAME is `RETURN (*)(PARAMETERS)`), `callback FNTYPE ROM_ADDRESS C_NAME` (the native function a ROM code address stands for: the table
-    of game/native/nat_callbacks.c, read only by the serializer and the harness to compose the N64 word of a function pointer) and
+    of game/native/layout_callbacks.c, read only by the serializer and the harness to compose the N64 word of a function pointer) and
     `fnalt RECORD OFFSET NAME FNTYPE` (the pointer member of RECORD at OFFSET holds a function of FNTYPE in some states: a union member NAME)"""
     FN_TYPES.clear()
     del CALLBACKS[:]
@@ -1299,11 +1299,11 @@ def parse_fn_decls():
             continue
         f = l.split()
         if f[0] == 'cbgroup':
-            # `cbgroup ;;HEADING`: the callbacks after it are declared in a group of their own in nat_callbacks.c (after a blank line and the heading)
+            # `cbgroup ;;HEADING`: the callbacks after it are declared in a group of their own in layout_callbacks.c (after a blank line and the heading)
             CB_GROUPS.append([cc, [], []])
             continue
         if f[0] in ('cbtext', 'cbhtext'):
-            # a line of nat_callbacks.c (after the group's declarations and adapters) / nat_callbacks.h (after the adapters): ;;TEXT verbatim
+            # a line of layout_callbacks.c (after the group's declarations and adapters) / layout_callbacks.h (after the adapters): ;;TEXT verbatim
             CB_GROUPS[-1][1 if f[0] == 'cbtext' else 2].append(cc if cc is not None else '')
             continue
         if f[0] == 'fntype':
@@ -1314,7 +1314,7 @@ def parse_fn_decls():
             FN_CC[m_.group(1)] = cc
         elif f[0] == 'callback':
             # `callback FNTYPE ROM_ADDRESS NAME [RETURN (PARAMETERS)]`: with the trailing prototype NAME has that signature, not the one of FNTYPE
-            # (a function of a file whose conversion is another lane's: nat_callbacks.c makes the adapter, which passes the N64 address of a pointer
+            # (a function of a file whose conversion is another lane's: layout_callbacks.c makes the adapter, which passes the N64 address of a pointer
             # the function still takes as an integer)
             m_ = re.match(r'callback\s+(\w+)\s+(\w+)\s+(\w+)\s*(?:(.+?)\s*(\(.*\)))?\s*$', l.strip())
             if not m_:
@@ -2391,7 +2391,7 @@ def emit_header(M):
     A(' * Native game state: ordinary C structs and globals for every state block the code touches (state_map.tsv,')
     A(' * rec_fields.tsv), with host byte order, typed pointers and compact layout. The N64 side of each field (offset, width,')
     A(' * big-endian, kind) is in tools/native/native_layout.tsv and in the tables of native_layout.c, which the serializer')
-    A(' * (native_ser.c) reads. Bytes no code reads or writes are not state and have no member. The bytes of placeholder members no code')
+    A(' * (n64_ser.c) reads. Bytes no code reads or writes are not state and have no member. The bytes of placeholder members no code')
     A(' * uses by name are `u8 _pad_0x<offset>[n]` (one per run, kind bytes: tools/native/prune_used.tsv says which names are used).')
     A(' * A struct is named after its record type (Car) or <block>_t; a global has the name of its state-map block.')
     A(' * Alternative views of the same bytes are anonymous unions: the first member is the one the serializer fills.')
@@ -2412,7 +2412,7 @@ def emit_header(M):
             A('typedef struct %s %s;' % (st.name, st.name))
     if FN_TYPES:
         A('')
-        A('/* function-pointer types of members (heap_types.spec fntype): the N64 word of such a member is the ROM address of the function, which only the serializer reads (nat_callbacks.c) */')
+        A('/* function-pointer types of members (heap_types.spec fntype): the N64 word of such a member is the ROM address of the function, which only the serializer reads (layout_callbacks.c) */')
         for n in FN_TYPES:
             A('typedef %s (*%s)%s;%s' % (FN_TYPES[n][0], n, FN_TYPES[n][1], FN_CC.get(n) or ''))
     for t, cc in PRES['htypedef']:
@@ -2422,10 +2422,10 @@ def emit_header(M):
         for n in sorted(EXT_TYPES):
             A('typedef struct %s %s;' % (n, n))
     A('')
-    A('/* struct ids of the serializer tables (nat_obj_at, nat_structs[]) */')
+    A('/* struct ids of the serializer tables (n64_obj_at, layout_structs[]) */')
     A('enum {')
     for st in M.structs:
-        A('    NAT_SID_%s = %d,' % (st.name, st.sid))
+        A('    SID_%s = %d,' % (st.name, st.sid))
     A('};')
     A('')
     # definitions: struct_order, a struct of a `place` line right after the struct it names
@@ -2457,7 +2457,7 @@ def emit_header(M):
                     A(root_decl(rby[n], True))
     A('')
     A('/* The touched bytes no member covers (untyped runs, tools/native/native_raw.tsv): one store, the runs are slices of it. */')
-    A('extern u8 nat_raw_store[%d];' % max(1, raw_store(M)[1]))
+    A('extern u8 bytes_store[%d];' % max(1, raw_store(M)[1]))
     A('')
     A('#endif')
     return text_edits('h', '\n'.join(L) + '\n')
@@ -2504,11 +2504,11 @@ def root_decl(r, ext):
 
 
 def emit_array_counts(M, A):
-    """nat_array_counts: the `arraycount` lines of the spec. BASE and COUNT are C lvalues of the layout's globals (`ROOT[]...` for every element of a
+    """layout_array_counts: the `arraycount` lines of the spec. BASE and COUNT are C lvalues of the layout's globals (`ROOT[]...` for every element of a
     global array: one row per element); COUNT may instead be a number (a count the allocating code fixes) and may end in `*MUL` and `+ADD`, or be `block`
     (the heap block at BASE: its header's size). A COUNT without `[]` on a row of a global array is one member for every element."""
     sids = {st.name: st.sid for st in M.structs}
-    A('const NatArrayCount nat_array_counts[] = {')
+    A('const LayoutArrayCount layout_array_counts[] = {')
     n = 0
     for (ty, base, count, cc) in ARRAY_COUNTS:
         if ty not in sids:
@@ -2535,12 +2535,12 @@ def emit_array_counts(M, A):
             cw, fixed, cnt = 'NULL, 0', int(count, 0), count
         else:
             cw, fixed, cnt = '&%s, sizeof %s' % (count, count), 0, count
-        A('    { NAT_SID_%s, &%s, %s, %d, %d, %d, %s, %s, %s, "%s", "%s" },%s' % (ty, base, cw, mul, add, fixed, elems, stride, cstride, base.replace('[0]', '[]'),
+        A('    { SID_%s, &%s, %s, %d, %d, %d, %s, %s, %s, "%s", "%s" },%s' % (ty, base, cw, mul, add, fixed, elems, stride, cstride, base.replace('[0]', '[]'),
                                                                      cnt.replace('[0]', '[]') + ('*%d' % mul if mul != 1 else '') + ('+%d' % add if add else ''), cc or ''))
         n += 1
     A('    { 0, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, NULL, NULL }')
     A('};')
-    A('const unsigned nat_narray_counts = %d;' % n)
+    A('const unsigned layout_narray_counts = %d;' % n)
 
 
 def emit_layout_c(M):
@@ -2550,7 +2550,7 @@ def emit_layout_c(M):
     for t, cc in PRES['cinclude']:
         A('#include %s%s' % (t, cc or ''))
     A('#include "native/types.h"')
-    A('#include "native/nat.h"')
+    A('#include "native/layout.h"')
     A('')
     roots = [r for r in M.live_roots if not getattr(r, 'raw', False)]
     late = late_roots(roots)
@@ -2563,7 +2563,7 @@ def emit_layout_c(M):
             A(root_decl(r, False))
     for n in grouped:
         A(root_decl(rby[n], False))
-    A('u8 nat_raw_store[%d];' % max(1, raw_store(M)[1]))
+    A('u8 bytes_store[%d];' % max(1, raw_store(M)[1]))
     A('')
     for st in M.structs:
         if st.ext:
@@ -2582,7 +2582,7 @@ def emit_layout_c(M):
     for r in late:
         A(root_decl(r, False))
     A('')
-    A('const NatMember nat_members[] = {')
+    A('const LayoutMember layout_members[] = {')
     first = {}
     n = 0
     for st in M.structs:
@@ -2591,25 +2591,25 @@ def emit_layout_c(M):
             tg = tgs.sid if tgs is not None else -1
             fl = lm.flag if lm.flag else (1 if (ct == 'fn' or lm.fnalt) else 0)
             A('    { %d, offsetof(%s, %s), %d, %d, %d, %d, %s, "%s", %s },' % (n64, st.name, path, cnt, es, KIND_ID[ct], w,
-                                                                          ('NAT_SID_' + tgs.name) if (tgs is not None and lm.flag == 'NAT_MEMBER_VALUE') else tg, nm, fl))
+                                                                          ('SID_' + tgs.name) if (tgs is not None and lm.flag == 'MEMBER_VALUE') else tg, nm, fl))
             n += 1
     A('    { 0, 0, 0, 0, 0, 0, 0, 0, 0 }')
     A('};')
-    A('const unsigned nat_nmembers = %d;' % n)
-    A('const NatStruct nat_structs[] = {')
+    A('const unsigned layout_nmembers = %d;' % n)
+    A('const LayoutStruct layout_structs[] = {')
     for st in M.structs:
         rows = flat_rows(st)
         span = st.span if getattr(st, 'span', None) is not None else max((n64 + ((cnt - 1) * es + w if ct != 'bytes' else cnt) for (nm, path, n64, noff, cnt, es, ct, w, tgs, lm) in rows), default=0)
         A('    { "%s", %d, sizeof(%s), %d, %d, %d, %d },' % (st.name, st.n64_size, st.name, first[st.sid], len(rows), st.heap_size or 0, span))
     A('};')
-    A('const unsigned nat_nstructs = %d;' % len(M.structs))
+    A('const unsigned layout_nstructs = %d;' % len(M.structs))
     macros = set(root_attrs(r)[0].get('macro') for r in roots)
     if 'PTR_ROOT' in macros:
         A('#define PTR_ROOT(name, b) { #name, (void *)&name, 0x##b##u, 1, 4, sizeof(void *), -1, 10, 4 }   /* a pointer word that is a root of its own: name, address */')
     if 'TEXT_ROOT' in macros:
-        A('#define TEXT_ROOT(name, b, c) { #name, (void *)name, 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* a byte (text) array that is a root of its own: name, address, bytes */')
-    A('#define RAW(o, b, c) { 0, nat_raw_store + (o), 0x##b##u, (c), 1, 1, -1, NAT_U8, 1 }   /* an untyped run: offset in the store, address, bytes */')
-    A('const NatRoot nat_roots[] = {')
+        A('#define TEXT_ROOT(name, b, c) { #name, (void *)name, 0x##b##u, (c), 1, 1, -1, KIND_U8, 1 }   /* a byte (text) array that is a root of its own: name, address, bytes */')
+    A('#define RAW(o, b, c) { 0, bytes_store + (o), 0x##b##u, (c), 1, 1, -1, KIND_U8, 1 }   /* an untyped run: offset in the store, address, bytes */')
+    A('const LayoutRoot layout_roots[] = {')
     raw_at = raw_store(M)[0]
     for r in M.live_roots:
         if getattr(r, 'raw', False):
@@ -2630,9 +2630,9 @@ def emit_layout_c(M):
             A('    { "%s", %s, 0x%08Xu, %d, %d, %s, -1, %d, %d },' % (r.cname, ('(void *)' + r.cname) if r.array else '(void *)&' + r.cname,
                                                                       base, r.count, es, ('sizeof(void *)' if r.ctype in ('ptr', 'fn') else str(w)), KIND_ID[r.ctype], w))
     A('};')
-    A('const unsigned nat_nroots = %d;' % len(M.live_roots))
+    A('const unsigned layout_nroots = %d;' % len(M.live_roots))
     # heap record types by allocation size
-    A('const NatHeapType nat_heap_types[] = {')
+    A('const LayoutHeapType layout_heap_types[] = {')
     bysize = collections.defaultdict(list)
     for st in M.structs:
         if st.heap_size:
@@ -2644,7 +2644,7 @@ def emit_layout_c(M):
         k += 1
     A('    { 0, 0 }')
     A('};')
-    A('const unsigned nat_nheap_types = %d;' % k)
+    A('const unsigned layout_nheap_types = %d;' % k)
     emit_array_counts(M, A)
     for i, (fn, lo, hi, cc) in enumerate(PRES['bssclear']):
         A('')
@@ -2656,15 +2656,15 @@ def emit_layout_c(M):
         for r in M.live_roots:
             if getattr(r, 'raw', False) and r.base < hi and r.base + r.count > lo and not (lo <= r.base and r.base + r.count <= hi):
                 a, b = max(lo, r.base), min(hi, r.base + r.count)
-                A('    memset(nat_raw_store + %d, 0, %d);   /* the first %s of the untyped run 0x%08X+, inside the bss */' % (
+                A('    memset(bytes_store + %d, 0, %d);   /* the first %s of the untyped run 0x%08X+, inside the bss */' % (
                     raw_at[id(r)] + a - r.base, b - a, 'word' if b - a == 4 else '%d bytes' % (b - a), r.base))
         for r in M.live_roots:
             if getattr(r, 'raw', False) and lo <= r.base and r.base + r.count <= hi:
-                A('    memset(nat_raw_store + %d, 0, %d);   /* the untyped run 0x%08X+%d */' % (raw_at[id(r)], r.count, r.base, r.count))
+                A('    memset(bytes_store + %d, 0, %d);   /* the untyped run 0x%08X+%d */' % (raw_at[id(r)], r.count, r.base, r.count))
         for r in M.live_roots:
             if not getattr(r, 'raw', False) and lo <= r.base < hi:
                 A('    memset(&%s, 0, sizeof %s);' % (r.cname, r.cname))
-        A('    nat_heap_arena_clear(0x%08Xu, 0x%Xu);   /* origin: the bss range; its bytes the overlay region block holds (the image is loaded into its arena) */' % (lo, hi - lo))
+        A('    heap_arena_clear(0x%08Xu, 0x%Xu);   /* origin: the bss range; its bytes the overlay region block holds (the image is loaded into its arena) */' % (lo, hi - lo))
         A('}')
     for t, cc in PRES['ctail']:
         A(t)
@@ -2700,9 +2700,9 @@ def emit_callbacks_c(want_header=False):
     A(' *')
     A(' * The callbacks that members of the native state hold as function pointers (Blit.anim_func, BlitDescriptor.animfunc, CarSlot.cb ...) and the')
     A(' * ROM code address each one has in the N64 image word of such a member. Game code never reads an address from this table: only the serializer')
-    A(' * (nat_import / nat_export) and the thunks that read a record out of the image compose and decode the word. */')
-    A('#include "native/nat.h"')
-    A('#include "native/nat_callbacks.h"')
+    A(' * (n64_import / n64_export) and the thunks that read a record out of the image compose and decode the word. */')
+    A('#include "native/layout.h"')
+    A('#include "native/layout_callbacks.h"')
     A('')
     A('/* the callbacks, by the type of the pointer that holds them; a function whose own signature differs from the type gets an adapter */')
     entry = {}
@@ -2739,7 +2739,7 @@ def emit_callbacks_c(want_header=False):
                     continue
                 ft = ftypes[i] if i < len(ftypes) else ct
                 if '*' in ft and '*' not in ct:
-                    args.append('nat_map_n64(a%d)' % i)       # the function still takes the N64 address of the object
+                    args.append('n64_map(a%d)' % i)       # the function still takes the N64 address of the object
                 else:
                     args.append('a%d' % i)
             H.append('%s %s_cb(%s);' % (ret, cn, ', '.join(formal) if formal else 'void'))
@@ -2751,18 +2751,18 @@ def emit_callbacks_c(want_header=False):
         L.extend(ctext)
         H.extend(htext)
     A('')
-    A('const NatCallback nat_callbacks[] = {')
+    A('const LayoutCallback layout_callbacks[] = {')
     for (ty, addr, cn, proto) in sorted(CALLBACKS, key=lambda c: c[1]):
-        A('    { 0x%08Xu, (NatAnyFn)%s },' % (addr, entry[addr]))
+        A('    { 0x%08Xu, (AnyFn)%s },' % (addr, entry[addr]))
     A('    { 0, 0 }')
     A('};')
-    A('const unsigned nat_ncallbacks = %d;' % len(CALLBACKS))
+    A('const unsigned layout_ncallbacks = %d;' % len(CALLBACKS))
     if want_header:
         HL = ['/* GENERATED by tools/native/gen_native.py from the `callback` lines of tools/native/heap_types.spec -- do not edit.',
               ' *',
               ' * The callbacks of a function-pointer type whose own signature is not the type\'s (the spec line gives the prototype of the function): NAME_cb is the',
               ' * function of the type that calls NAME. A callback with the signature of its type is stored by its own name. */',
-              '#ifndef NAT_CALLBACKS_H', '#define NAT_CALLBACKS_H', '#include "native/types.h"', ''] + H + ['', '#endif']
+              '#ifndef NATIVE_LAYOUT_CALLBACKS_H', '#define NATIVE_LAYOUT_CALLBACKS_H', '#include "native/types.h"', ''] + H + ['', '#endif']
         return '\n'.join(HL) + '\n'
     return '\n'.join(L) + '\n'
 
@@ -2804,7 +2804,7 @@ def emit_tsv(M):
 
 
 def emit_raw(M):
-    L = ['# GENERATED by tools/native/gen_native.py: the untyped byte runs: touched in the 22 sessions with no member covering them, or the bytes of placeholder globals no code names (prune pass): N64 address, length, offset in nat_raw_store. Each is a block with no layout: a name that code starts to use (prune_keep.tsv) or a typing in the state tables brings it back as a typed global, regenerate, and it leaves this list.',
+    L = ['# GENERATED by tools/native/gen_native.py: the untyped byte runs: touched in the 22 sessions with no member covering them, or the bytes of placeholder globals no code names (prune pass): N64 address, length, offset in bytes_store. Each is a block with no layout: a name that code starts to use (prune_keep.tsv) or a typing in the state tables brings it back as a typed global, regenerate, and it leaves this list.',
          'n64_base\tlength\tstore_offset']
     offs, size = raw_store(M)
     for r in M.live_roots:
@@ -2814,7 +2814,7 @@ def emit_raw(M):
 
 
 def raw_store(M):
-    """the offset of every untyped run in nat_raw_store and the store's size; a spec `rawgap ADDR N` leaves N unused store bytes before the run at ADDR
+    """the offset of every untyped run in bytes_store and the store's size; a spec `rawgap ADDR N` leaves N unused store bytes before the run at ADDR
     (the bytes of a run a lane removed without moving the runs after it)"""
     offs = {}
     off = 0
@@ -2837,7 +2837,7 @@ def emit_report(M):
     ptrs = sum(1 for s in M.structs for m in s.members if m.ctype == 'ptr') + sum(1 for r in M.live_roots if r.ctype == 'ptr')
     typed = sum(1 for s in M.structs for m in s.members if m.ctype == 'ptr' and m.target is not None)
     L.append('- pointer members: %d, with a typed target: %d' % (ptrs, typed))
-    L.append('- function-pointer members: %d (types: %s), pointer members that may hold a function: %d, callbacks in the table of nat_callbacks.c: %d' %
+    L.append('- function-pointer members: %d (types: %s), pointer members that may hold a function: %d, callbacks in the table of layout_callbacks.c: %d' %
              (sum(1 for s in M.structs for m in s.members if m.ctype == 'fn'), ', '.join(sorted(FN_TYPES)),
               sum(1 for s in M.structs for m in s.members if m.fnalt), len(CALLBACKS)))
     L.append('- union alternatives: %d, views kept out of the structs: %d, bytes members covering view-only bytes: %d' %
@@ -3015,7 +3015,7 @@ def drop_struct(M, st, into):
 
 def apply_names(M):
     """The naming lanes' names (names/rename.tsv, made by names_merge.py), applied to the finished model before the prune pass: members (old
-    name `OldStruct.member`), struct types (and NAT_SID_<type> with them), globals. A global that gets a name another global has is a second
+    name `OldStruct.member`), struct types (and SID_<type> with them), globals. A global that gets a name another global has is a second
     block over the same record (same address, count and stride, other members): its members move into the first one's struct. A type that gets the name
     of another type must have the same layout and is merged into it. Every other collision is an error (names/decisions.tsv). A global renamed
     from `<old>` whose struct is `<old>_t` renames the struct `<new>_t` unless the table renames it. The result (what every old name is now) is
@@ -3124,7 +3124,7 @@ def apply_names(M):
         if not same_layout(frm, into):
             raise SystemExit('apply_names: type %s -> %s: the structs differ, they cannot merge (names/decisions.tsv: give it another name)' % (frm.name, into.name))
         applied.append(('type', frm.name, into.name))
-        applied.append(('sid', 'NAT_SID_' + frm.name, 'NAT_SID_' + into.name))
+        applied.append(('sid', 'SID_' + frm.name, 'SID_' + into.name))
         drop_struct(M, frm, into)
     done_t = {frm.name for frm, _ in tmerge}
     for old, new in sorted(trn.items()):
@@ -3135,7 +3135,7 @@ def apply_names(M):
         names.used.add(new)
         st.name = new
         applied.append(('type', old, new))
-        applied.append(('sid', 'NAT_SID_' + old, 'NAT_SID_' + new))
+        applied.append(('sid', 'SID_' + old, 'SID_' + new))
     # globals
     for r, into in merges:
         if r.struct is None or into.struct is None:
@@ -3164,7 +3164,7 @@ def apply_names(M):
         applied.append(('root', r.cname, into.cname))
         if not any(x.struct is old_struct for x in M.live_roots) and not any(m.target is old_struct or m.innerst is old_struct for o in M.structs for m in o.members):
             applied.append(('type', old_struct.name, into.struct.name))
-            applied.append(('sid', 'NAT_SID_' + old_struct.name, 'NAT_SID_' + into.struct.name))
+            applied.append(('sid', 'SID_' + old_struct.name, 'SID_' + into.struct.name))
             drop_struct(M, old_struct, into.struct)
     for old, new in sorted(ren['root'].items()):
         r = by_root.get(old)
@@ -3186,7 +3186,7 @@ def apply_names(M):
 
 def emit_applied(M):
     L = ['# GENERATED by tools/native/gen_native.py (apply_names): every name the rename table (names/rename.tsv) changed, and the name it has in types.h now.',
-         '# kind: root | type | field (old = OldStruct.member: the member keeps its owner name only here; sid = NAT_SID_<type>). A merged global or type has the name of the one it merged into.',
+         '# kind: root | type | field (old = OldStruct.member: the member keeps its owner name only here; sid = SID_<type>). A merged global or type has the name of the one it merged into.',
          'kind\told\tnew']
     for k, o, n in sorted(M.report.get('applied') or [], key=lambda x: ({'type': 0, 'sid': 1, 'root': 2, 'field': 3}[x[0]], x[1])):
         L.append('%s\t%s\t%s' % (k, o, n))
@@ -3240,7 +3240,7 @@ def used_names_field(st):
 
 def type_used(st, used):
     o = getattr(st, 'orig', st.name)
-    return st.name in used['type'] or o in used['type'] or ('NAT_SID_' + st.name) in used['sid'] or ('NAT_SID_' + o) in used['sid']
+    return st.name in used['type'] or o in used['type'] or ('SID_' + st.name) in used['sid'] or ('SID_' + o) in used['sid']
 
 
 def prune_member(st, m, used, stat):
@@ -3305,7 +3305,7 @@ def raw_unused_ranges():
 
 
 def collapse_roots(M, used, stat):
-    """Placeholder globals no code names collapse into untyped byte runs (raw roots, one store: nat_raw_store): a scalar or array global
+    """Placeholder globals no code names collapse into untyped byte runs (raw roots, one store: bytes_store): a scalar or array global
     whose name nobody uses, a struct global whose struct type nobody uses and whose members are all padding. The runs are the contiguous
     bytes the collapsed globals covered, so one-home-per-byte and the byte coverage are unchanged. Structs left without a root, a pointer
     to them or a user are removed from the model. Real names and globals code uses stay."""

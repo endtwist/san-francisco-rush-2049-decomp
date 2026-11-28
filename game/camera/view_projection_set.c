@@ -6,13 +6,13 @@
  * ROM: 0x800A5744 (452 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 f32 pp_atanf(f32 arg0);
 f32 pp_tanf(f32 x);
 
 ViewDesc *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz)
 {
-    ViewDesc *v = &NAT_AT(view_projections, idx);
+    ViewDesc *v = &ARRAY_AT(view_projections, idx);
     f32 fx;
     f32 fy;
     f32 h;

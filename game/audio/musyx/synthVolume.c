@@ -10,7 +10,7 @@
  * ROM: 0x8001B9F8 (960 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
@@ -35,17 +35,17 @@ void synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
     switch ((s32)vGroup) {
     case 255:
         for (i = 0; i < 32; ++i) {
-            if (NAT_AT(synth_channels, i).type == 0 || NAT_AT(synth_channels, i).type == 1) {
-                synth_channel_fade(&NAT_AT(synth_channels, i), volume, time, ticks);
-                NAT_AT(synth_channels, i).seqId = 0xFFFFFFFFu;
+            if (ARRAY_AT(synth_channels, i).type == 0 || ARRAY_AT(synth_channels, i).type == 1) {
+                synth_channel_fade(&ARRAY_AT(synth_channels, i), volume, time, ticks);
+                ARRAY_AT(synth_channels, i).seqId = 0xFFFFFFFFu;
             }
         }
         return;
     case 252:
         for (i = 0; i < 32; ++i) {
-            if (NAT_AT(synth_channels, i).type == 2 || NAT_AT(synth_channels, i).type == 3) {
-                synth_channel_fade(&NAT_AT(synth_channels, i), volume, time, ticks);
-                NAT_AT(synth_channels, i).seqId = 0xFFFFFFFFu;
+            if (ARRAY_AT(synth_channels, i).type == 2 || ARRAY_AT(synth_channels, i).type == 3) {
+                synth_channel_fade(&ARRAY_AT(synth_channels, i), volume, time, ticks);
+                ARRAY_AT(synth_channels, i).seqId = 0xFFFFFFFFu;
             }
         }
         return;
@@ -55,17 +55,17 @@ void synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
     case 254:
         type = (u8)(vGroup == 250 ? 2 : vGroup == 251 ? 3 : vGroup == 253 ? 0 : 1);
         for (i = 0; i < 32; ++i) {
-            if (NAT_AT(synth_channels, i).type == type) {
-                synth_channel_fade(&NAT_AT(synth_channels, i), volume, time, ticks);
-                NAT_AT(synth_channels, i).seqId = 0xFFFFFFFFu;
+            if (ARRAY_AT(synth_channels, i).type == type) {
+                synth_channel_fade(&ARRAY_AT(synth_channels, i), volume, time, ticks);
+                ARRAY_AT(synth_channels, i).seqId = 0xFFFFFFFFu;
             }
         }
         return;
     default:
         i = vGroup;
-        synth_channel_fade(&NAT_AT(synth_channels, i), volume, time, ticks);
-        NAT_AT(synth_channels, i).seqMode = seqMode;
-        NAT_AT(synth_channels, i).seqId = seqId;
+        synth_channel_fade(&ARRAY_AT(synth_channels, i), volume, time, ticks);
+        ARRAY_AT(synth_channels, i).seqMode = seqMode;
+        ARRAY_AT(synth_channels, i).seqId = seqId;
         return;
     }
 }

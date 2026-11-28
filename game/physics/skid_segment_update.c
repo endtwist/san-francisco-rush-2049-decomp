@@ -6,13 +6,13 @@
  * quad corners = right edge then left edge, and sets the record from the quad. Returns without effect if no primitive can be allocated.
  *
  * The mark is a SkidMark (skid_marks[]), its effect object an EffectObj of the pool skid_pool (typed active list, nodes effect_objs[]; the pool is
- * handled as a NatPool), the camera position views[0].eye. The colour is the four bytes r, g, b, a that car_skids_update passes as a local rgba
+ * handled as a HostPool), the camera position views[0].eye. The colour is the four bytes r, g, b, a that car_skids_update passes as a local rgba
  * array; the four vertices are the twelve consecutive floats from quad.
  *
  * ROM: 0x800AFB38
  */
 #include "native/ptr_placeholders.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 #include "render/poly_native.h"
 
 void poly_record_free(s32 record);   /* render/poly_record_free.c */
@@ -21,8 +21,8 @@ s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color
 void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color);
 void skid_segment_start(SkidMark *ns, s16 slot, u32 tire, const u8 rgba[4]);
 
-_Static_assert(sizeof(SkidPool) == sizeof(NatPool) && offsetof(SkidPool, active) == offsetof(NatPool, active) && offsetof(SkidPool, free) == offsetof(NatPool, free) &&
-               offsetof(SkidPool, doubly) == offsetof(NatPool, doubly), "SkidPool is not a NatPool");
+_Static_assert(sizeof(SkidPool) == sizeof(HostPool) && offsetof(SkidPool, active) == offsetof(HostPool, active) && offsetof(SkidPool, free) == offsetof(HostPool, free) &&
+               offsetof(SkidPool, doubly) == offsetof(HostPool, doubly), "SkidPool is not a HostPool");
 _Static_assert(offsetof(SkidMark, left) == offsetof(SkidMark, quad) + 6 * sizeof(f32) && offsetof(SkidMark, right) == offsetof(SkidMark, left) + 3 * sizeof(f32),
                "the four vertices of a mark (quad, left, right) are not twelve consecutive floats");
 
@@ -38,7 +38,7 @@ static EffectObj *skid_mark_alloc(const u8 rgba[4])
     u32 colour = ((u32)rgba[0] << 24) | ((u32)rgba[1] << 16) | ((u32)rgba[2] << 8) | rgba[3];
     s32 record;
 
-    s = (EffectObj *)nat_pool_alloc((NatPool *)&skid_pool);
+    s = (EffectObj *)host_pool_alloc((HostPool *)&skid_pool);
     if (s == NULL) {
         fardsq = -1.0f;
         fars = skid_pool.active;
@@ -54,8 +54,8 @@ static EffectObj *skid_mark_alloc(const u8 rgba[4])
         }
         s = fars;
         poly_record_free(poly_record_index(s->handle));
-        nat_pool_node_remove((NatPool *)&skid_pool, s);
-        s = (EffectObj *)nat_pool_alloc((NatPool *)&skid_pool);
+        host_pool_node_remove((HostPool *)&skid_pool, s);
+        s = (EffectObj *)host_pool_alloc((HostPool *)&skid_pool);
     }
     s->enabled = 0;
     s->bytes[0] = rgba[0];
@@ -65,7 +65,7 @@ static EffectObj *skid_mark_alloc(const u8 rgba[4])
     record = prim_alloc(4, (const Vec3 *)corner, effect_texture_ids[8], &colour, ((gstate & 256) ? 1 : 15) | 4608, 1);
     s->handle = record < 0 ? NULL : &POLY_RECORD(record);
     if (s->handle == NULL) {
-        nat_pool_node_remove((NatPool *)&skid_pool, s);
+        host_pool_node_remove((HostPool *)&skid_pool, s);
         return NULL;
     }
     return s;

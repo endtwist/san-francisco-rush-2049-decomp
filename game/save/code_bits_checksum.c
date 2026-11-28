@@ -7,7 +7,7 @@
  * ROM: 0x800DC120 (140 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 s32 pp_code_bits_checksum(void)
 {
@@ -21,7 +21,7 @@ s32 pp_code_bits_checksum(void)
     i = 0;
     sum = 0;
     while (i < code_bits.data_bits) {
-        bit = (u32)(NAT_AT(code_bit_buffer.data, i >> 3) & (1 << (i & 7)));
+        bit = (u32)(ARRAY_AT(code_bit_buffer.data, i >> 3) & (1 << (i & 7)));
         i++;
         while (bit >= (u32)(1 << (code_bits.check_bits & 31))) {
             bit = bit >> (code_bits.check_bits & 31);

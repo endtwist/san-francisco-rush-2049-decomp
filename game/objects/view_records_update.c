@@ -8,7 +8,7 @@
  * ROM: 0x800B811C (256 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void pp_hud_icons_task(void);
 void mat3_copy(const f32 *src, f32 *dst);
 void race_countdown_numbers_draw(s32 show);
@@ -21,7 +21,7 @@ void pp_view_records_update(void)
     s32 i;
 
     for (i = 0; i < nplayers; i++) {
-        View *v = &NAT_AT(views, i);
+        View *v = &ARRAY_AT(views, i);
 
         v->mirror_x = v->eye[0];
         v->mirror_y = v->eye[1];

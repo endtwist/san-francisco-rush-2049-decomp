@@ -12,9 +12,9 @@
  *
  * ROM: 0x800FDF88 (248 bytes)
  */
-#include "native/nat_bounds.h"
-#include "native/nat_bits.h"
-#include "native/nat_profile_blk.h"
+#include "native/array_bounds.h"
+#include "native/bits.h"
+#include "native/profile_blk.h"
 #include "modes/circuit_tables.h"
 
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
@@ -24,14 +24,14 @@ void pp_race_record_begin(s32 arg0);
 
 void pp_race_record_begin(s32 arg0)
 {
-    ProfileSlot *slot = NAT_AT(players, current_player).profile->slot;
+    ProfileSlot *slot = ARRAY_AT(players, current_player).profile->slot;
     ProfileBlock *block = pb_data(slot);
     u8 *rec = block->rec;
 
     memset(rec, 0, RACE_RECORD_SIZE);
     pp_pak_note_mark_dirty(slot->note, rec, RACE_RECORD_SIZE);
     rec[8] = (u8)arg0;
-    pb_put32(rec + 12, nat_f32_bits(timer_sec) & 1048575u);
+    pb_put32(rec + 12, f32_to_bits(timer_sec) & 1048575u);
     rec[4] = 1;
     pb_putf(rec + 16, 0.0f);
     if (options.elimination_rule != 0)

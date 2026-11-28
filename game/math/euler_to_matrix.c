@@ -9,7 +9,7 @@
  * ROM: 0x8008D764 (268 bytes)
  */
 #include "native/types.h"
-#include "native/nat_lib.h"
+#include "native/lib.h"
 
 void euler_to_matrix(f32 (*matrix)[3], const f32 *angle);
 
@@ -22,12 +22,12 @@ void euler_to_matrix(f32 (*matrix)[3], const f32 *angle)
     f32 cz;
     f32 sz;
     f32 product;
-    cx = nat_cosf(angle[0]);
-    sx = nat_sinf(angle[0]);
-    cy = nat_cosf(angle[1]);
-    sy = nat_sinf(angle[1]);
-    cz = nat_cosf(angle[2]);
-    sz = nat_sinf(angle[2]);
+    cx = lib_cosf(angle[0]);
+    sx = lib_sinf(angle[0]);
+    cy = lib_cosf(angle[1]);
+    sy = lib_sinf(angle[1]);
+    cz = lib_cosf(angle[2]);
+    sz = lib_sinf(angle[2]);
     product = sy * sx;
     matrix[2][1] = sx;
     matrix[0][0] = cy * cz - product * sz;

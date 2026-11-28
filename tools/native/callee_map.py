@@ -6,12 +6,41 @@ nothing else maps an address to a symbol.
 
 Sources of a name: the level table (tools/coverage/data/levels.tsv), the registry manifest of the tree (runtime/manifest.tsv),
 tools/native/callee_interfaces.tsv (the function name and the symbol after the colon of `implemented_in`), and the identifiers after
-`ROM: 0xADDR` in the header of a source file of the tree. Each name gives three symbols: itself, nat_<name>, pp_<name>.
+`ROM: 0xADDR` in the header of a source file of the tree. Each name gives three symbols: itself, its native routine (native_form) and pp_<name>.
 """
 import os, re, threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
+
+_NATIVE = None
+
+
+def _native_forms():
+    """ROM name -> the C symbol of its native routine: the routines that were named nat_<ROM name> before the rename of the nat_ layer
+    (tools/native/rename_nat.tsv: lib_<name> for the boot segment's C library, libm and gu, a role name for the rest)"""
+    global _NATIVE
+    if _NATIVE is None:
+        m = {}
+        for l in open(os.path.join(HERE, 'rename_nat.tsv'), encoding='utf-8'):
+            t = l.rstrip('\n').split('\t')
+            if len(t) >= 4 and t[2] == 'symbol' and t[3] == '*' and t[0].startswith('nat_') and len(t[0]) > 4:
+                m[t[0][4:]] = t[1]
+        _NATIVE = m
+    return _NATIVE
+
+
+def native_form(name):
+    """the C symbol of the native routine of ROM function `name` (lib_<name> when the map names none)"""
+    return _native_forms().get(name, 'lib_' + name)
+
+
+def rom_name_of(sym):
+    """the ROM name a native routine or pp_ symbol stands for (the inverse of native_form; pp_<name> -> name)"""
+    inv = {v: k for k, v in _native_forms().items()}
+    if sym in inv:
+        return inv[sym]
+    return re.sub(r'^(lib_|pp_)', '', sym)
 
 _ROM_LOCK = threading.Lock()     # the harness resolves targets in threads (-j)
 
@@ -105,7 +134,7 @@ def callee_iface_symbols():
 
 def callee_symbols(idx, addrs):
     """C symbol -> ROM address for the callee addresses `addrs`: the names of an address (level table, manifest, callee_interfaces.tsv, the identifiers
-    after `ROM: 0xADDR` in the header of the file that defines it) and their nat_ / pp_ forms"""
+    after `ROM: 0xADDR` in the header of the file that defines it) and their native routine / pp_ forms"""
     ci = callee_iface_symbols()
     al = idx.rom_aliases()
     m = {}
@@ -117,7 +146,7 @@ def callee_symbols(idx, addrs):
         for n in names:
             if not re.fullmatch(r'[A-Za-z_]\w*', n):
                 continue
-            for c in (n, 'nat_' + n, 'pp_' + n):
+            for c in (n, native_form(n), 'pp_' + n):
                 m.setdefault(c, ad)
     return m
 
@@ -154,6 +183,6 @@ def source_definitions(tree):
 
 def source_rank(path):
     """several definitions of a symbol: the platform code (game/native) first, then anything but the host core (game/core), then by path"""
-    if path.endswith('/native/nat_cont.c'):      # the platform test's copy of the Controller Pak layer: production links the boot lane's (boot_libultra.c, boot_pfs*.c) under the same names
+    if path.endswith('/native/cont.c'):      # the platform test's copy of the Controller Pak layer: production links the boot lane's (boot_libultra.c, boot_pfs*.c) under the same names
         return (3, path)
     return (0 if '/native/' in path else (2 if '/core/' in path else 1), path)

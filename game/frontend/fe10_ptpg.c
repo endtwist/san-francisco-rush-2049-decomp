@@ -20,13 +20,13 @@
  *
  * Native: the pages show the record set of the selected note (the global `note`, the profile slot of the pak file; no note: the session's own records) in three shapes: the track
  * records (twelve, 96 bytes: RankWeights in the session, the bytes of the note image ProfileBlock.prog_a in a note), the stunt records (StuntStat, prog_b), the battle records (BattleStat,
- * prog_c), the obstacle record (ObstacleStat, prog_d) and the circuit records (CircuitStat, prog_e); a note's records are read from its big-endian image (native/nat_profile_blk.h) into
+ * prog_c), the obstacle record (ObstacleStat, prog_d) and the circuit records (CircuitStat, prog_e); a note's records are read from its big-endian image (native/profile_blk.h) into
  * the same structs. The rows of the screen overlay are records_rows[] (kind, phase, projected position, fade byte); the list rows are the profile slots of the pak (ProfileSlot, a tree
  * through link / left). The unlock pages recompute the unlock tables for the note (pp_unl_recompute with the note as player 0's profile). The ROM strings the overlay formats with are
  * written out as constants. The selected track is `track`, the page of a kind fe_ovl_pak_screen[kind].port_status.
  */
 #include "fe10_pt_text.h"
-#include "native/nat_profile_view.h"
+#include "native/profile_view.h"
 
 void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
 void pp_fe_records_p7(void);
@@ -77,7 +77,7 @@ static void shadow(void)
 /* title_pos_calc (0, node, the screen's matrix, 0, out): the position of a node projected on the screen */
 static void proj(const f32 *node, s16 out[2])
 {
-    title_pos_calc(0, node, NAT_AT(views, 0).orientation, NULL, out);
+    title_pos_calc(0, node, ARRAY_AT(views, 0).orientation, NULL, out);
 }
 
 /* IDO u32 -> f32: cvt.s.w, + 2^32 when negative */
@@ -123,7 +123,7 @@ static void track_record(RankWeights *w, u16 *coins)
     if (v & 1)
         t += 6;
     if (note == NULL) {
-        *w = NAT_AT(rank_weights, t);
+        *w = ARRAY_AT(rank_weights, t);
         *coins = 0;
         return;
     } else {
@@ -154,7 +154,7 @@ static void stunt_record(StuntStat *s)
     s32 i;
 
     if (note == NULL) {
-        *s = NAT_AT(stunt_stats, v - 20);
+        *s = ARRAY_AT(stunt_stats, v - 20);
     } else {
         const u8 *b = pak_range((u32)v * 64u + 0xCu, 64);
 
@@ -244,7 +244,7 @@ void pp_fe_records_counts(void)
         record.others = pb_get16(b + 8);
         record.absolute = pb_get16(b + 0xA);
     } else {
-        record = NAT_AT(battle_stats, v - 12);
+        record = ARRAY_AT(battle_stats, v - 12);
     }
     font(0xB);
     colour(1);
@@ -551,8 +551,8 @@ void pp_fe_records_list(void)
     u32 row;
 
     mode(0, 1);
-    proj(NAT_AT(records_rows, 17).pos, xy);
-    depth = NAT_AT(records_rows, 17).pos[2];
+    proj(ARRAY_AT(records_rows, 17).pos, xy);
+    depth = ARRAY_AT(records_rows, 17).pos[2];
     x = xy[0];
     y = xy[1];
     screen_dim_curve_set(depth - 10.0f);
@@ -573,7 +573,7 @@ void pp_fe_records_list(void)
     }
     value_x = x;
     for (row = 0; row != NAME_ROWS; row++) {
-        const ScreenRow *obj = &NAT_AT(records_rows, row);
+        const ScreenRow *obj = &ARRAY_AT(records_rows, row);
         f32 phase;
 
         frame_box(-0x14, 0, -0xA, 0xA);
@@ -587,21 +587,21 @@ void pp_fe_records_list(void)
             name_x = pg_scale(name_offset, xy[0]);
         y = xy[1];
         if (row == 1) {
-            proj(NAT_AT(records_rows, 14).pos, xy);
+            proj(ARRAY_AT(records_rows, 14).pos, xy);
             value_x = pg_scale(value_offset, xy[0]);
         } else {
-            proj(NAT_AT(records_rows, 13).pos, xy);
+            proj(ARRAY_AT(records_rows, 13).pos, xy);
             value_x = pg_scale(name_offset, xy[0]);
         }
         if ((s32)row >= 3 && (s32)row < 0xB && (s32)row == curr) {
-            f32 current = NAT_AT(records_rows, 13).angle;
+            f32 current = ARRAY_AT(records_rows, 13).angle;
 
             if (current < hidden_min || hidden_max < current) {
-                u8 fade = NAT_AT(records_rows, 13).alpha;
+                u8 fade = ARRAY_AT(records_rows, 13).alpha;
 
                 if (fade != 0) {
                     screen_fade_set(u2f(fade));
-                    if (NAT_AT(records_rows, 13).angle < select_phase) {
+                    if (ARRAY_AT(records_rows, 13).angle < select_phase) {
                         shadow();
                         colour(1);
                     } else {
@@ -635,11 +635,11 @@ void pp_fe_records_list(void)
             s32 ys = (s16)y;
 
             draw(name_x, ys, label(0x64, 1));
-            title = NAT_AT(ui_word_table, ctl);
+            title = ARRAY_AT(ui_word_table, ctl);
             draw(value_x, ys, title);
         } else if (row == 2) {
             static const u16 text_offset[5] = { 0x294, 0x2A4, 0x298, 0x2A0, 0x250 };
-            u32 selector = NAT_AT(pak_port_notes, ctl).port_note_count + 4u;
+            u32 selector = ARRAY_AT(pak_port_notes, ctl).port_note_count + 4u;
             s32 ys = (s16)y;
 
             if (selector < 5)
@@ -734,8 +734,8 @@ s32 pp_fe_records_page(const Blit *task)
     }
     memset(text, 0, sizeof text);
     mode(1, 1);
-    proj(NAT_AT(records_rows, 17).pos, xy);
-    depth = NAT_AT(records_rows, 17).pos[2];
+    proj(ARRAY_AT(records_rows, 17).pos, xy);
+    depth = ARRAY_AT(records_rows, 17).pos[2];
     x = xy[0];
     y = xy[1];
     screen_dim_curve_set(depth - 10.0f);
@@ -751,7 +751,7 @@ s32 pp_fe_records_page(const Blit *task)
     pp_text_line_height();
     font(0xB);
     for (column = 0; column != 2; column++) {
-        const ScreenRow *obj = &NAT_AT(records_rows, 11 + column);
+        const ScreenRow *obj = &ARRAY_AT(records_rows, 11 + column);
         s32 lx;
         s32 vx;
         s32 ys;
@@ -772,7 +772,7 @@ s32 pp_fe_records_page(const Blit *task)
         proj(obj->pos, xy);
         lx = pg_scale(35.0f, xy[0]);
         ys = xy[1];
-        proj(NAT_AT(records_rows, 15).pos, xy);
+        proj(ARRAY_AT(records_rows, 15).pos, xy);
         vx = pg_scale(55.0f, xy[0]);
         ys = (s16)ys;
         draw(lx, ys, label(0x66, column));
@@ -792,17 +792,17 @@ s32 pp_fe_records_page(const Blit *task)
                 s32 t = tv < 13 ? tv / 2 : tv - 6;
 
                 if (tv < 12 && (tv & 1)) {
-                    RdlArg args[] = { RDL_S(NAT_AT(track_name_strings, t)), RDL_S(lang_string(0x18)), RDL_END };
+                    RdlArg args[] = { RDL_S(ARRAY_AT(track_name_strings, t)), RDL_S(lang_string(0x18)), RDL_END };
 
                     pp_text_sprintf(text, FMT_TWO_STRINGS, args);
                     str = text;
                 } else {
-                    str = NAT_AT(track_name_strings, t);
+                    str = ARRAY_AT(track_name_strings, t);
                 }
             }
             draw(vx, ys, str);
         } else if (column == 1) {
-            u32 pg = NAT_AT(fe_ovl_pak_screen, kind).port_status;
+            u32 pg = ARRAY_AT(fe_ovl_pak_screen, kind).port_status;
 
             draw(vx, ys, label(0x68, pg));
         }
@@ -810,7 +810,7 @@ s32 pp_fe_records_page(const Blit *task)
     mode(0, 3);
     screen_fade_set(-1.0f);
     pp_text_depth_set(0.0f);
-    page = NAT_AT(fe_ovl_pak_screen, kind).port_status;
+    page = ARRAY_AT(fe_ovl_pak_screen, kind).port_status;
     switch (page) {
     case 0: pp_fe_records_totals(); break;
     case 1: pp_fe_records_laps(0); break;
@@ -855,7 +855,7 @@ void pp_fe_records_p7(void)
         record.count = pb_get16(b + 0xC);
         record.finished = pb_get16(b + 0xE);
     } else {
-        record = (&obstacle_stats)[nat_index(v - 24, 1, __LINE__)];
+        record = (&obstacle_stats)[array_index(v - 24, 1, __LINE__)];
     }
     font(0xB);
     colour(1);
@@ -919,7 +919,7 @@ void pp_fe_records_p8(void)
         record.bestTime = pb_getf(b + 0x14);
         record.sum = (s32)pb_get32(b + 0x18);
     } else {
-        record = NAT_AT(circuit_stats, v);
+        record = ARRAY_AT(circuit_stats, v);
     }
     font(0xB);
     colour(1);
@@ -962,16 +962,16 @@ static void note_unlocks_recompute(void)
     const ProfileOwner *owners[4] = { NULL, NULL, NULL, NULL };
     s16 humans = num_humans;
 
-    owners[0] = nat_profile_owner_of((const ProfileRef *)note);
+    owners[0] = profile_owner_build((const ProfileRef *)note);
     num_humans = 1;
     pp_unl_recompute(owners);
     num_humans = humans;
-    nat_profile_owner_release(owners[0]);
+    profile_owner_release(owners[0]);
 }
 
 /* flag k (0 .. 18) of the first player's track unlock row */
 _Static_assert(sizeof(UnlockRec) == 19, "UnlockRec is 19 flag bytes");
-static s8 track_flag(s32 k) { return (s8)((const u8 *)&NAT_AT(unlock_tracks, 0))[nat_index(k, 19, __LINE__)]; }
+static s8 track_flag(s32 k) { return (s8)((const u8 *)&ARRAY_AT(unlock_tracks, 0))[array_index(k, 19, __LINE__)]; }
 
 /* a centred list line at x: the widest-line tracking of pages 10 and 11 (a line not narrower than w, compared unsigned, replaces it; s16), the text at y, y += line height (s16) */
 static s32 wide_line(const u8 *s, s32 x, s32 w, s32 *y)
@@ -1000,9 +1000,9 @@ void pp_fe_records_p11(void)
     font(0xC);
     colour(1);
     for (k = 6; k < 0xD; k++) {
-        if (NAT_AT(unlock_cars, 0).car[k] == 0)
+        if (ARRAY_AT(unlock_cars, 0).car[k] == 0)
             continue;
-        w = wide_line(NAT_AT(car_name_strings, k), 0xA0, w, &y);
+        w = wide_line(ARRAY_AT(car_name_strings, k), 0xA0, w, &y);
     }
     if (y == 0x5A)
         w = wide_line(lang_string(0xF4), 0xA0, w, &y);
@@ -1133,7 +1133,7 @@ void pp_fe_records_p10(void)
             b = 1;
     }
     for (c = 1; c < 4; c++)
-        if (NAT_AT(unlock_circuits, 0).circuit[c] != 0)
+        if (ARRAY_AT(unlock_circuits, 0).circuit[c] != 0)
             b = 1;
     font(0xC);
     colour(1);
@@ -1147,12 +1147,12 @@ void pp_fe_records_p10(void)
         if (k <= 3 || k == 0xE || (k >= 6 && k <= 9))
             continue;
         if (track_flag(k) != 0)
-            w = wide_line(NAT_AT(track_name_strings, k), x, w, &y);
+            w = wide_line(ARRAY_AT(track_name_strings, k), x, w, &y);
         if (!(y < lowest))
             lowest = (s16)y;
     }
     for (c = 1; c < 4; c++) {
-        if (NAT_AT(unlock_circuits, 0).circuit[c] == 0)
+        if (ARRAY_AT(unlock_circuits, 0).circuit[c] == 0)
             continue;
         {
             /* the circuit's strings are looked up only for an unlocked circuit, as the original does */
@@ -1220,13 +1220,13 @@ void pp_fe_records_p12(void)
         y = (s16)(line_h() + 0x5A);
     }
     font(0xC);
-    if (!list_unlocked(NAT_AT(unlock_engines, 0).engine, 3, 9, 0xC, 0x50, &y))
+    if (!list_unlocked(ARRAY_AT(unlock_engines, 0).engine, 3, 9, 0xC, 0x50, &y))
         nothing = 0;
     y = (s16)(y + line_h());
     font(0xB);
     centred_line(label(0x44, 1), 0x50, &y);
     font(0xC);
-    if (!list_unlocked(NAT_AT(unlock_frames, 0).frame, 3, 6, 0x10, 0x50, &y))
+    if (!list_unlocked(ARRAY_AT(unlock_frames, 0).frame, 3, 6, 0x10, 0x50, &y))
         nothing = 0;
     left_bottom = (s16)(y + 4);
     font(0xB);
@@ -1237,13 +1237,13 @@ void pp_fe_records_p12(void)
         y = (s16)(line_h() + 0x5A);
     }
     font(0xC);
-    if (!list_unlocked(NAT_AT(unlock_trans, 0).trans, 2, 8, 0x8, 0xF0, &y))
+    if (!list_unlocked(ARRAY_AT(unlock_trans, 0).trans, 2, 8, 0x8, 0xF0, &y))
         nothing = 0;
     y = (s16)(y + line_h());
     font(0xB);
     centred_line(label(0x44, 3), 0xF0, &y);
     font(0xC);
-    if (!list_unlocked(NAT_AT(unlock_tires, 0).tire, 1, 5, 0xE, 0xF0, &y))
+    if (!list_unlocked(ARRAY_AT(unlock_tires, 0).tire, 1, 5, 0xE, 0xF0, &y))
         nothing = 0;
     if (nothing != 0) {
         y = (s16)(y + line_h());

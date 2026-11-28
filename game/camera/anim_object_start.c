@@ -12,9 +12,9 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_level_obj.h"
+#include "native/level_obj.h"
 #include "camera_native.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void pp_quat_to_mat3(f32 *mat, const f32 *q, s32 normal);
 void mat3_transpose(f32 (*a)[3]);
@@ -33,7 +33,7 @@ void anim_object_start(AnimObj *cam)
     EffectNode *node;
 
     cam->state = 2;
-    tbl = &NAT_AT(object_models, cam->tbl);
+    tbl = &ARRAY_AT(object_models, cam->tbl);
     ctl = anim_ctl_of(cam->ctl);
     sc = ctl->scene;
     if (!(cam->flags & 1)) {
@@ -77,7 +77,7 @@ void anim_object_start(AnimObj *cam)
                  * and the objects of flag-32 scenes are those of the spawn keys of such scenes (no model node matches a scene-category descriptor):
                  * 6/8, 10/7, 10/11, 9/5, 12/10, 11/9 (low / high detail) for TRACK1-6, 24 for OBSTACLE1, none in the arenas and stunt venues
                  * (tools/native/venue_counts.py over the venue resources 101-138). */
-                NAT_AT(camera_list_ptrs, camera_list.count).camera = cam;
+                ARRAY_AT(camera_list_ptrs, camera_list.count).camera = cam;
                 camera_list.count = camera_list.count + 1;
             }
             mx = 0.0f;
@@ -103,7 +103,7 @@ void anim_object_start(AnimObj *cam)
                 sc->flags = sc->flags & ~1048576;
                 sc->flags = sc->flags | 2098176;
                 if (!(sc->flags & 32768))
-                    NAT_AT(models, cam->slot).id = NAT_AT(texframes, 349).res_id;
+                    ARRAY_AT(models, cam->slot).id = ARRAY_AT(texframes, 349).res_id;
             }
             node = effect_node_alloc();
             if (node != NULL) {

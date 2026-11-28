@@ -8,9 +8,9 @@
  *
  * ROM: 0x80107AF4 (1000 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat_lock_ids.h"
+#include "native/mutex_ids.h"
 s32 pp_text_font_set(s32 selection);
 void pp_text_depth_set(f32 value);
 s32 pp_font_char_width(u16 id);
@@ -23,9 +23,9 @@ void pp_text_draw(s16 x, s16 y, const u8 *object);
 
 static void font(s32 n)
 {
-    nat_lock_take(NAT_LOCK_FONT);
+    mutex_take(MUTEX_FONT);
     pp_text_font_set(n);
-    nat_lock_give(NAT_LOCK_FONT);
+    mutex_give(MUTEX_FONT);
 }
 
 s32 hud_place_counter_draw(void)
@@ -49,15 +49,15 @@ s32 hud_place_counter_draw(void)
     text[1] = 47;
     text[2] = (u8)(track_state_block.nslots + 48);
     for (p = 0; p < nplayers; p++) {
-        const CarData *car = &game_car[NAT_IDX(p, 6)];
-        s32 col = NAT_IDX(p, 7);
+        const CarData *car = &game_car[ARRAY_IDX(p, 6)];
+        s32 col = ARRAY_IDX(p, 7);
 
         if (race_car_tracked((s16)p) == 0)
             continue;
         if (car->place_locked == 1)
             continue;
-        y0 = place_layout.w[NAT_IDX(nplayers * 8 + p * 2 - 8 + 1, 32)];
-        s6 = place_layout.w[NAT_IDX(nplayers * 8 + p * 2 - 8, 32)] - step;
+        y0 = place_layout.w[ARRAY_IDX(nplayers * 8 + p * 2 - 8 + 1, 32)];
+        s6 = place_layout.w[ARRAY_IDX(nplayers * 8 + p * 2 - 8, 32)] - step;
         text[0] = (u8)(car->place + 49);
         y1 = (s16)(y0 + 1);
         y0 = (s16)y0;

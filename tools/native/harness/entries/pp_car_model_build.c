@@ -6,7 +6,7 @@
  * words first (dc_tex_banks.h). The recorded call reads the bank's first word only, not its count: the count is raised for the decoding and put back,
  * so that nothing of it reaches the state.
  */
-#include "native/nat.h"
+#include "native/layout.h"
 #include "dc_tex_banks.h"
 
 void pp_car_model_build(s16 index, s16 palette, s32 mode);

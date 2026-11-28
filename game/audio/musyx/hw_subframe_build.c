@@ -16,11 +16,11 @@
  * ROM: 0x800139D4 (688 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx_native.h"
-#include "native/nat_gbi.h"
+#include "native/gbi.h"
 #include "musyx.h"
-#include "native/nat_table.h"
+#include "native/table.h"
 
 
 /* block `k` of the current command buffer (also hw_task_submit, which hands the frame's blocks on) (the blocks are 2576 bytes apart; hw.sfd_current is block 0). The buffer is a heap block outside
@@ -58,7 +58,7 @@ void hw_subframe_build(u32 output, u16 samples)
         block->cmd[0].pieces[0].len[0] = 0;
         block->cmd[0].output = output;
     } else {
-        NAT_AT(block->cmd, block->count - 1).output = output;
+        ARRAY_AT(block->cmd, block->count - 1).output = output;
     }
     block->work = gfx_address_of(hw.work_buffer);   /* the command word of the mixer work area */
     block->changed = changed;

@@ -8,7 +8,7 @@
  * ROM: 0x8001B8C4 (164 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
@@ -19,7 +19,7 @@ s32 synthSendKeyOff(u32 key)
     if (snd_engine.initialized) {
         key = (u32)vidGetInternalId(key);
         while (key != 0xFFFFFFFFu) {
-            voice = &NAT_AT(synth_voice_table, key & 0xFF);
+            voice = &ARRAY_AT(synth_voice_table, key & 0xFF);
             if (voice->identifier == key) {
                 voice->flags = voice->flags | 8;
                 result = 0;

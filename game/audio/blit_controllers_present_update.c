@@ -8,8 +8,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include <string.h>
 void pp_UpdateBlit(Blit *spr);
 
@@ -19,7 +19,7 @@ s32 blit_controllers_present_update(Blit *spr)
     s32 flag = 1;
 
     for (i = 0; i < num_humans; i++) {
-        if (NAT_AT(paks, NAT_AT(players, i).port).rumble_pak == 0)
+        if (ARRAY_AT(paks, ARRAY_AT(players, i).port).rumble_pak == 0)
             flag = 0;
     }
     if (flag != spr->hide) {

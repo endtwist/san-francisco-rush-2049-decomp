@@ -15,9 +15,9 @@
  * ROM: 0x800CC040 (896 bytes)
  */
 #include "save/pak_note_cb.h"
-#include "native/nat_bounds.h"
-#include "native/nat_list.h"
-#include "native/nat_ghost.h"
+#include "native/array_bounds.h"
+#include "native/list.h"
+#include "native/ghost.h"
 #include "save/pak_note_image.h"
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
 void pp_ghost_record_insert(const u8 *entry, const u8 *payload);   /* save/ghost_record_insert.c */
@@ -31,7 +31,7 @@ s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);
 void pp_pak_note_image_free(PakNoteHandle *h);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 
-NAT_LIST_CHECK(GhostRefHeadB, first, last);
+HOST_LIST_CHECK(GhostRefHeadB, first, last);
 s32 pak_ghost_save(s32 port, ProfileRef *profile, PakEntrySlot *slot, s32 discard);
 
 #define NOTE_NAME_BYTES 40
@@ -53,9 +53,9 @@ static GhostHeader *ghost_of(const PakEntry *entry)
 /* the payload of a heap block freed under the heap lock */
 static void free_locked(void *payload)
 {
-    nat_heap_lock_take();
+    heap_mutex_take();
     heap_free(payload, 0);
-    nat_heap_lock_give();
+    heap_mutex_give();
 }
 
 /* hands the ghost back to the record table: ghost_record_insert takes the 88 header bytes and the stream that follows them */
@@ -97,8 +97,8 @@ s32 pak_ghost_save(s32 port, ProfileRef *profile, PakEntrySlot *slot, s32 discar
                 old->ident_a == ghost->ident_a && old->ident_b == ghost->ident_b &&
                 ghost->player == old->track && ghost->mode == old->hhigh) {
                 for (i = 0; i < 4; i++) {
-                    if (NAT_AT(ghost_binds, i).slot == link) {
-                        NAT_AT(ghost_binds, i).slot = NULL;
+                    if (ARRAY_AT(ghost_binds, i).slot == link) {
+                        ARRAY_AT(ghost_binds, i).slot = NULL;
                         break;
                     }
                 }
@@ -118,7 +118,7 @@ s32 pak_ghost_save(s32 port, ProfileRef *profile, PakEntrySlot *slot, s32 discar
     if (profile == NULL || profile->slot == NULL || profile->slot->note == NULL || profile->slot->note->note == NULL)
         pp_fault("pak_ghost_save: profile without a note", 0);
     memset(note_name, 0, sizeof note_name);
-    nat_sprintf(note_name, (const char *)ghost_note_format, (const char *)&profile->slot->note->note->name[0], ghost->player + 1,
+    lib_sprintf(note_name, (const char *)ghost_note_format, (const char *)&profile->slot->note->note->name[0], ghost->player + 1,
                 ghost->mode != 0 ? (const char *)ghost_note_suffix_mode_set : (const char *)ghost_note_suffix_mode_clear);
     note_handle = pak_note_open(port, (const u8 *)note_name, ghost_note_ext, (u32)size, 0x3544u, 0x4E525545u);
     if (note_handle == NULL)
@@ -128,7 +128,7 @@ s32 pak_ghost_save(s32 port, ProfileRef *profile, PakEntrySlot *slot, s32 discar
     note->func = pp_ghost_entries_drop;
     note->func_arg = pp_ghost_ref_replace;
     image = (GhostHandle *)note->image_handle;
-    nat_heap_handle_record(note->image_handle, NAT_SID_GhostHeader);   /* the new note's image read as a ghost block */
+    heap_handle_record(note->image_handle, SID_GhostHeader);   /* the new note's image read as a ghost block */
     {
         /* the ghost block into the note image: the header members, then the stream behind them */
         GhostHeader *source = ghost_of(entry);
@@ -149,6 +149,6 @@ s32 pak_ghost_save(s32 port, ProfileRef *profile, PakEntrySlot *slot, s32 discar
         if (entry->score < entry_of(link)->score)
             break;
     }
-    pp_list_insert_before((NatList *)&ghost_refs_b, slot, link);
+    pp_list_insert_before((HostList *)&ghost_refs_b, slot, link);
     return 1;
 }

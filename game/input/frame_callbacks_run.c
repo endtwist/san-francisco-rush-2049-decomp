@@ -6,7 +6,7 @@
  *
  * ROM: 0x800C9528 (104 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 
@@ -17,7 +17,7 @@ extern void pp_frame_callbacks_init(void);   /* boot/frame_callbacks_init.c */
  * code passed (frame_callback_add); the only one ever registered is the pulsing text colour update. */
 static FrameFn frame_callback(s32 i)
 {
-    switch (NAT_IDX(i, 10)) {
+    switch (ARRAY_IDX(i, 10)) {
     case 0: return track_state_block.frame_callback_0;
     default: return frame_callbacks_1_9.slots[i - 1];
     }

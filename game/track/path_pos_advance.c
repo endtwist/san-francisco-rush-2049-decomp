@@ -12,13 +12,13 @@
  * ROM: 0x800D2928 (332 bytes)
  */
 #include "native/types.h"
-#include "native/nat_track_b6.h"
+#include "native/track_b6.h"
 
 void path_pos_advance(const RoadView *road, s32 mode, s32 segment, s32 distance, s32 increment, s32 *out_segment, s32 *out_distance);
 
 void path_pos_advance(const RoadView *road, s32 mode, s32 segment, s32 distance, s32 increment, s32 *out_segment, s32 *out_distance)
 {
-    const Checkpoint *loop = &checkpoints[nat_idx(cp_hdr.loop_checkpoint, 10)];
+    const Checkpoint *loop = &checkpoints[array_idx(cp_hdr.loop_checkpoint, 10)];
 
     if (mode == 0 || segment < 0) {
         *out_segment = segment;

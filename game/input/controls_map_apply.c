@@ -11,7 +11,7 @@
  */
 #include <stddef.h>
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 
 void pp_profile_ctrl_config_set(ProfileRef *arg0, const u8 *controls);   /* save/profile_ctrl_config_set.c: the 11 control bytes */
 
@@ -31,18 +31,18 @@ void pp_controls_map_apply(s32 mode)
     s32 p;
     s32 i;
     for (p = 0; p < n; p++) {
-        PlayerRec *player = &players[NAT_IDX(p, 4)];
+        PlayerRec *player = &players[ARRAY_IDX(p, 4)];
         u32 port = player_port(player);
-        const s8 *config = mode ? (const s8 *)default_controls : ctrl_config[NAT_IDX(port, 4)].values;
+        const s8 *config = mode ? (const s8 *)default_controls : ctrl_config[ARRAY_IDX(port, 4)].values;
         u32 *bindings = &player->gas;
-        if (port != 5 && controls_changed[NAT_IDX(port, 8)] != 0) {
+        if (port != 5 && controls_changed[ARRAY_IDX(port, 8)] != 0) {
             controls_changed[port] = 0;
             if (player->profile != NULL)
                 pp_profile_ctrl_config_set((ProfileRef *)player->profile, (const u8 *)config);
             if (player->profile == NULL || mode)
-                pp_profile_ctrl_config_set(&default_car[NAT_IDX(port, 4)], (const u8 *)config);
+                pp_profile_ctrl_config_set(&default_car[ARRAY_IDX(port, 4)], (const u8 *)config);
         }
         for (i = 0; i < 10; i++)
-            bindings[i] = ctrl_button_table[NAT_IDX(config[i], 26)].binding;
+            bindings[i] = ctrl_button_table[ARRAY_IDX(config[i], 26)].binding;
     }
 }

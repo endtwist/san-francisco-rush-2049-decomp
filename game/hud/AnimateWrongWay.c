@@ -10,7 +10,7 @@
  * ROM: 0x80108AB0 (760 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
 #include "frontend/text_native.h"
 
@@ -33,7 +33,7 @@ s32 pp_AnimateWrongWay(Blit *blit)
     justify = 1;
     justify_v = 1;
     for (i = 0; i < n; i++) {
-        const CarData *car = &NAT_AT(game_car, i);
+        const CarData *car = &ARRAY_AT(game_car, i);
         f32 angle = car->angle;
         f32 d;
         int quiet;
@@ -49,12 +49,12 @@ s32 pp_AnimateWrongWay(Blit *blit)
         else
             quiet = game_mode == 1;
         if (quiet) {
-            NAT_AT(wrong_way_active, i) = 0;
-            NAT_AT(track_state_block.wrong_way_time, i) = timer_sec;
+            ARRAY_AT(wrong_way_active, i) = 0;
+            ARRAY_AT(track_state_block.wrong_way_time, i) = timer_sec;
             continue;
         }
-        d = timer_sec - NAT_AT(track_state_block.wrong_way_time, i);
-        NAT_AT(wrong_way_active, i) = 1;
+        d = timer_sec - ARRAY_AT(track_state_block.wrong_way_time, i);
+        ARRAY_AT(wrong_way_active, i) = 1;
         if (d < 2.0f)
             continue;
         {
@@ -64,8 +64,8 @@ s32 pp_AnimateWrongWay(Blit *blit)
 
             pp_text_font_set_locked(n == 1 ? 10 : 11);
             screen_fade_set(text_pulse * 255.0f);
-            anchor = &NAT_AT(wrong_way_anchor, nplayers - 1);
-            x = NAT_AT(anchor->x, i);
+            anchor = &ARRAY_AT(wrong_way_anchor, nplayers - 1);
+            x = ARRAY_AT(anchor->x, i);
             y = anchor->y[i];
             pp_text_color_set(0);
             pp_text_draw((s16)(x + 1), (s16)(y + 1), warning_text());

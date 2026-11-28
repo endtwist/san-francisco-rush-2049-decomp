@@ -4,7 +4,7 @@
  * The function fills a buffer of size / 4 words. The entry gives it a local buffer of that length and writes every word to the state through the
  * address accessors (a window of the touched words would end where the recording ends; a freed block is poisoned in full).
  */
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_thunk.h"
 
 void pp_heap_poison(u32 *words, u32 size);
 

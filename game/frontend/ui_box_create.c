@@ -8,8 +8,8 @@
  * ROM: 0x800B3B4C (448 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "hud/blit_native.h"
 #include "frontend/text_native.h"
 
@@ -22,7 +22,7 @@ UiBox *ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32
     Blit *part[5];
 
     for (i = 0; i < 16; i++) {
-        if (!NAT_AT(ui_boxes, i).active)
+        if (!ARRAY_AT(ui_boxes, i).active)
             break;
     }
     group = ui_boxes + i;
@@ -49,13 +49,13 @@ UiBox *ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32
     group->own = (u8)own;
     group->active = 1;
     for (i = 0; i < 5; i++) {
-        NAT_AT(part, i) = pp_NewBlit(NULL, x1, y1);
-        group->parts[i] = NAT_AT(part, i);
-        NAT_AT(part, i)->alpha = (u8)style;
-        NAT_AT(part, i)->image = group->text_a;
-        NAT_AT(part, i)->anim_func = anim;
-        NAT_AT(part, i)->anim_id = (u32)anim_id;
-        NAT_AT(part, i)->user_word = 0;
+        ARRAY_AT(part, i) = pp_NewBlit(NULL, x1, y1);
+        group->parts[i] = ARRAY_AT(part, i);
+        ARRAY_AT(part, i)->alpha = (u8)style;
+        ARRAY_AT(part, i)->image = group->text_a;
+        ARRAY_AT(part, i)->anim_func = anim;
+        ARRAY_AT(part, i)->anim_id = (u32)anim_id;
+        ARRAY_AT(part, i)->user_word = 0;
     }
     part[0]->box = group;     /* the box the first blit belongs to */
     part[0]->image = group->text_b;

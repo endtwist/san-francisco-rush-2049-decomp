@@ -9,7 +9,7 @@
  * ROM: 0x800154A4 (208 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx_native.h"
 #include "musyx.h"
 
@@ -24,7 +24,7 @@ s32 sndPopGroup(void)
 {
     const u8 *group;
     if (snd_engine.initialized != 0 && snd_group_stack.count != 0) {
-        group = (const u8 *)NAT_AT(snd_group_slots, --snd_group_stack.count).group;
+        group = (const u8 *)ARRAY_AT(snd_group_slots, --snd_group_stack.count).group;
         snd_group_remove_macros(group_part(group, 0));
         snd_group_remove_sdir(group_part(group, 1));
         snd_group_remove_curves(group_part(group, 2));

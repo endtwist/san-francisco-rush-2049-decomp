@@ -9,7 +9,7 @@
  * in colour 1, while ':' and '.' are drawn once. The string is centred on the
  * per-screen position elapsed_bg_pos[screens - 1] and uses font 1 for one
  * player, font 2 otherwise. The hundredths digit is written to the buffer but
- * not drawn. It takes the font lock (NAT_LOCK_FONT) only for the font select.
+ * not drawn. It takes the font lock (MUTEX_FONT) only for the font select.
  *
  * Native: the string and the digit buffer are local arrays; the callees are
  * the native text functions, called directly.
@@ -22,8 +22,8 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_lock_ids.h"
+#include "native/array_bounds.h"
+#include "native/mutex_ids.h"
 
 #define GSTATE_DEMO 8u               /* gstate bit 3: the clock is not drawn */
 #define GSTATE_CLOCK_VISIBLE 0x400000u
@@ -78,16 +78,16 @@ s32 rdl_hud_race_clock(Blit *blit)
     justify_v = JUSTIFY_V_MIDDLE;
     justify = JUSTIFY_CENTRE;
     font = nplayers == 1 ? 1 : 2;
-    nat_lock_take(NAT_LOCK_FONT);
+    mutex_take(MUTEX_FONT);
     pp_text_font_set(font);
-    nat_lock_give(NAT_LOCK_FONT);
+    mutex_give(MUTEX_FONT);
 
     width_digit = pp_font_char_width('8') + 1;
     spacing = pp_text_spacing_set(0);
     width_colon = pp_font_char_width(':') + 1;
     pp_text_spacing_set(spacing);
 
-    y = (s16)NAT_AT(elapsed_bg_pos, nplayers - 1).y;
+    y = (s16)ARRAY_AT(elapsed_bg_pos, nplayers - 1).y;
     x = elapsed_bg_pos[nplayers - 1].x - half_s(width_digit * 5 + width_colon * 2);
     glyph[1] = 0;
     for (k = 0; k < CLOCK_CHARS; k++) {

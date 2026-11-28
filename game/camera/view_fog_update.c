@@ -9,7 +9,7 @@
  * ROM: 0x800AB18C (924 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void view_fog_update(s32 index, const f32 *pos)
 {
@@ -25,21 +25,21 @@ void view_fog_update(s32 index, const f32 *pos)
     s32 row;
 
     if (fog_level) {
-        view = &NAT_AT(view_projections, index);
+        view = &ARRAY_AT(view_projections, index);
         row = num_humans * 4 + fog_level;     /* the word of the first table; the near clip table starts 16 words on */
-        view->near_clip = (u16)NAT_AT(view_clip_tab.w, 16 + row);
+        view->near_clip = (u16)ARRAY_AT(view_clip_tab.w, 16 + row);
         view->far_clip = 1000;
-        view->fog = (f32)NAT_AT(view_clip_tab.w, row);
-        fog.value = NAT_AT(view_fog_tab.f, row);
-        region = NAT_AT(fog_region_tab.list, track_index);
+        view->fog = (f32)ARRAY_AT(view_clip_tab.w, row);
+        fog.value = ARRAY_AT(view_fog_tab.f, row);
+        region = ARRAY_AT(fog_region_tab.list, track_index);
         if (region) {
             nearest = -1;
             closest = 32767;
-            for (i = 0; NAT_AT(region->radius, i); i++) {
+            for (i = 0; ARRAY_AT(region->radius, i); i++) {
                 dx = (f32)(s32)region->x[i] - pos[0];
                 dz = (f32)(s32)region->z[i] - pos[2];
                 dist = pp_f2i_s16(sqrtf(dx * dx + dz * dz));
-                if (dist < NAT_AT(region->radius, i) && dist < closest) {
+                if (dist < ARRAY_AT(region->radius, i) && dist < closest) {
                     nearest = i;
                     closest = dist;
                 }

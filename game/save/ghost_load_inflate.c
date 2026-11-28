@@ -8,7 +8,7 @@
  *
  * ROM: 0x800CBE08 (132 bytes)
  */
-#include "native/nat_ghost.h"
+#include "native/ghost.h"
 #include "save/pak_note_image.h"
 HandleSlot *heap_handle_alloc(Heap *heap, u32 size);
 u32 boot_inflate_ram(const u8 *src, u32 len, u8 *dst, u32 dst_cap);   /* boot/boot_inflate.c; ROM: 0x8000697C inflate_ram */

@@ -25,9 +25,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
-#include "native/nat_lock_ids.h"
+#include "native/mutex_ids.h"
 
 void view_frame_quads_free(void);
 void pp_view_records_reset_all(void);
@@ -81,7 +81,7 @@ typedef struct OnlineRec {
     u32 color;
 } OnlineRec;
 static OnlineRec g_rec[NREC];
-#define REC(i)     (&NAT_AT(g_rec, (i)))
+#define REC(i)     (&ARRAY_AT(g_rec, (i)))
 enum { R_TITLE, R_BBADGE, R_BARROW, R_ABADGE, R_AARROW, R_CURSOR, R_ROW = 8, R_VAL = 24 };
 #define MAXROWS 16
 
@@ -131,9 +131,9 @@ static void gcopy(char *out, size_t n, const u8 *a)
 
 static void font(u32 f)                    /* under the font mutex, as the game does */
 {
-    nat_lock_take(NAT_LOCK_FONT);
+    mutex_take(MUTEX_FONT);
     pp_text_font_set(f);
-    nat_lock_give(NAT_LOCK_FONT);
+    mutex_give(MUTEX_FONT);
 }
 static void colour(u32 c) { pp_text_color_set(c); }
 /* text colour indices of the game's palette: 1 white, 3 grey, 5 red, 11 green,
@@ -187,11 +187,11 @@ static void obj_new(int i, u32 model)
     r->model = (s32)model;
     r->angle = 0.0f;
     ident(r);
-    s = pp_res_record_find_by_name(NAT_AT(options_row_names, model), 0, last_bank(), 1);
+    s = pp_res_record_find_by_name(ARRAY_AT(options_row_names, model), 0, last_bank(), 1);
     fl = model <= M_S2 ? 0x42000u : 0u;
     h = scene_node_create(s, &r->xf, -1, fl);
     r->handle = h;
-    NAT_AT(models, (s16)h).v3C = 0xFFFFFFFFu;
+    ARRAY_AT(models, (s16)h).v3C = 0xFFFFFFFFu;
     r->color = 0xFFFFFFFFu;
 }
 static void obj_show(int i, int on)
@@ -206,7 +206,7 @@ static void obj_alpha(int i, u32 a)
     OnlineRec *r = REC(i);
     s32 h = r->handle;
     r->color = (r->color & ~0xFFu) | (a & 0xFFu);
-    if (h != -1) NAT_AT(models, (s16)h).v3C = r->color;
+    if (h != -1) ARRAY_AT(models, (s16)h).v3C = r->color;
 }
 static void obj_pos(int i, f32 x, f32 y, f32 z)
 {
@@ -873,7 +873,7 @@ static void draw_hint(void)
     depth(0.0f);
     line_c(208, b, 3);
 }
-/* the draw function of the text layer's blit (the callback 0x807E0F00 of nat_callbacks: this screen is not in the original) */
+/* the draw function of the text layer's blit (the callback 0x807E0F00 of layout_callbacks: this screen is not in the original) */
 s32 online_draw(Blit *elem)
 {
     (void)elem;

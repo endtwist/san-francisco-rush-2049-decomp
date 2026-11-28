@@ -15,4 +15,4 @@ scene_node_color2_set	8d2892a0222e81c0	same
 scene_node_color2_set	8d28bc69bbc73777	same
 scene_node_color2_set	8d2884e2ca2eb153	same
 scene_node_color2_set	8d28bdc2b22ea1a2	same
-AnimateDot	r2-integration-AnimateDot-skips.txt (1,621 hashes)	targeted seeds outside the function's domain: 1,546 index outside a table (nat_idx / NAT_AT fault), 75 junk in a word a callee overwrites (last_notch+...); the same two classes as the 2,613 variants of evidence/r2-B6-skips.tsv
+AnimateDot	r2-integration-AnimateDot-skips.txt (1,621 hashes)	targeted seeds outside the function's domain: 1,546 index outside a table (array_idx / ARRAY_AT fault), 75 junk in a word a callee overwrites (last_notch+...); the same two classes as the 2,613 variants of evidence/r2-B6-skips.tsv

@@ -17,8 +17,8 @@
  * ROM: 0x800F7A98 (392 bytes)  track_coin_collected_of_player
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
-#include "native/nat_profile_blk.h"
+#include "native/array_idx.h"
+#include "native/profile_blk.h"
 
 #define PROFILE_TRACK_BASE 0x8Cu        /* first track block of the profile image */
 #define PROFILE_TRACK_SIZE 96u
@@ -47,9 +47,9 @@ u32 track_coin_collected_of_player(s32 index, s32 bit)
     if (selector >= 0 && selector < 6) {
         const ProfileSlot *slot;
 
-        player = &players[nat_idx(index, 4)];
+        player = &players[array_idx(index, 4)];
         if (player->profile == NULL) {
-            slot = default_car[nat_idx(player->port, 4)].slot;
+            slot = default_car[array_idx(player->port, 4)].slot;
         } else {
             slot = player->profile->slot;
             if (slot->next == NULL)
@@ -60,8 +60,8 @@ u32 track_coin_collected_of_player(s32 index, s32 bit)
     if (selector >= 14 && selector < 18) {
         const ProfileSlot *slot;
 
-        player = &players[nat_idx(index, 4)];
-        slot = player->profile == NULL ? default_car[nat_idx(player->port, 4)].slot : player->profile->slot;
+        player = &players[array_idx(index, 4)];
+        slot = player->profile == NULL ? default_car[array_idx(player->port, 4)].slot : player->profile->slot;
         return coins_at(slot, PROFILE_STUNT_BASE + (u32)(selector - 14) * PROFILE_STUNT_SIZE + PROFILE_STUNT_COINS) & mask;
     }
     return 1;

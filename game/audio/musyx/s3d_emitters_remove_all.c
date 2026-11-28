@@ -9,7 +9,7 @@
  * ROM: 0x8001D578 (72 bytes)
  */
 #include "native/types.h"
-#include "native/nat_s3d.h"
+#include "native/s3d.h"
 #include "musyx.h"
 
 
@@ -18,7 +18,7 @@ void s3d_emitters_remove_all(void)
 {
     Emitter *state;
     Emitter *next;
-    state = nat_emitter(s3d.emitter_list);
+    state = emitter_of(s3d.emitter_list);
     while (state != NULL) {
         next = state->next;
         sndRemoveEmitter(state);

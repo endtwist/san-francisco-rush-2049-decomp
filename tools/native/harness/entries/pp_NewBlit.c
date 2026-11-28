@@ -1,11 +1,11 @@
 /*
  * pp_NewBlit -- hand entry of the harness (tools/native/harness/entries/README).
  *
- * The texture name is the address of a string of the ROM data: the entry passes a byte view of that address (nat_bytes_view), which the state export maps
+ * The texture name is the address of a string of the ROM data: the entry passes a byte view of that address (n64_bytes_view), which the state export maps
  * back to the address the original stored in the blit; a host copy of the string would be no native object. NewBlit runs InitBlit, so the texture banks
  * its lookup searches are prepared like the ones of InitBlit.
  */
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_thunk.h"
 #include "dc_tex_banks.h"
 #include "hud/blit_native.h"
 
@@ -17,7 +17,7 @@ static PPRet dc_thunk_pp_NewBlit(const PPArg *a)
     memset(&r, 0, sizeof r);
     dc_begin();
     dc_texture_banks_prepare();
-    r.i = dc_ret_ptr(pp_NewBlit(name == 0 ? NULL : name == 0xFFFFFFFFu ? (const u8 *)NAT_PTR_NONE : nat_bytes_view(name, 48), (s32)a[1].v.i, (s32)a[2].v.i));
+    r.i = dc_ret_ptr(pp_NewBlit(name == 0 ? NULL : name == 0xFFFFFFFFu ? (const u8 *)PTR_NONE : n64_bytes_view(name, 48), (s32)a[1].v.i, (s32)a[2].v.i));
     dc_end();
     return r;
 }

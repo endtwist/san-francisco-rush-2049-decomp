@@ -32,7 +32,7 @@ static const PPPortInfo hri_clock = { "hud_race_clock",   0x8010761Cu, "i",   'i
 static PPRet pp_thunk_text_sprintf(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    const u8 *fmt = nat_bytes_view(a[1].v.i, 128);
+    const u8 *fmt = n64_bytes_view(a[1].v.i, 128);
     RdlArg args[RDL_MAXARGS + 1];
     u8 out[RDL_SPRINTF_MAX];
     s32 n, i;
@@ -52,7 +52,7 @@ static const PPPortInfo pp_info_text_sprintf = { "text_sprintf", 0x800B4360u, "i
 static PPRet pp_thunk_text_printf(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    const u8 *fmt = nat_bytes_view(a[2].v.i, 128);
+    const u8 *fmt = n64_bytes_view(a[2].v.i, 128);
     RdlArg args[RDL_MAXARGS + 1];
 
     rdl_args_from_pp(a, 3, fmt, args);

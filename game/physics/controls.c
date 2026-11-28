@@ -10,7 +10,7 @@
  * ROM: 0x800E3430
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void controls(Car *car);
 
@@ -22,7 +22,7 @@ void controls(Car *car)
     f32 *angvel[4]    = { &car->tire0_angvel, &car->tire1_angvel, &car->tire2_angvel, &car->tire3_angvel };
     s32 i;
 
-    data = &NAT_AT(game_car, car->slot);   /* a slot past the 6 entries names what follows them, as in the original */
+    data = &ARRAY_AT(game_car, car->slot);   /* a slot past the 6 entries names what follows them, as in the original */
     car->dt = car->fastin_modeltime;
     car->idt = 1.0f / car->dt;
     car->steerangle = car->steergain * car->steer;

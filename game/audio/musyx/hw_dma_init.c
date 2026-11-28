@@ -15,11 +15,11 @@
 #include <string.h>
 #include "musyx_hooks.h"
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 #include "musyx_native.h"
 #include "musyx.h"
-#include "native/nat_bounds.h"
-void nat_queue_zero(struct OSMesgQueue *mq);   /* native/nat_platform.c: a reset's record to zero */
+#include "native/array_bounds.h"
+void service_queue_zero(struct OSMesgQueue *mq);   /* native/platform.c: a reset's record to zero */
 
 
 OSMesgQueue hw_dma_queue;
@@ -27,7 +27,7 @@ static OSMesg hw_dma_done[1];
 /* the entry's .bss clear on a reset (boot/boot_spine.c bsp_entry): the completion queue (original's 0x800382B0) and its slot (0x800382C8) to zero */
 void hw_dma_bss_clear(void)
 {
-    nat_queue_zero(&hw_dma_queue);
+    service_queue_zero(&hw_dma_queue);
     memset(hw_dma_done, 0, sizeof hw_dma_done);
 }
 
@@ -47,5 +47,5 @@ void hw_dma_init(u16 count, u32 frequency, u8 mode)
     osCreateMesgQueue(&hw_dma_queue, hw_dma_done, 1);
     hw.dma_busy = 0;
     hw_codebook_cache_init((s32)hw.dma_slot_count);
-    hw_sample_cache_init((u16)(NAT_AT(sample_cache_lines_per_voice, mode) * count));
+    hw_sample_cache_init((u16)(ARRAY_AT(sample_cache_lines_per_voice, mode) * count));
 }

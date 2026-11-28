@@ -7,7 +7,7 @@
  * ROM: 0x80097694 (260 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 s32 pp_res_slot_find(s32 id, s8 sub_type);
 
@@ -15,7 +15,7 @@ s32 pp_res_slot_find(s32 id, s8 sub_type)
 {
     s32 i;
     for (i = 0; i < 64; i++) {
-        const ResSlot *slot = &NAT_AT(res_slots, i);
+        const ResSlot *slot = &ARRAY_AT(res_slots, i);
         if (slot->data != NULL && id == slot->type && (sub_type < 0 || sub_type == slot->sub))
             return i;
     }

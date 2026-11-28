@@ -5,9 +5,9 @@
  * the scheduler, the two words of the client); the queue is the pointer the address maps to. The words the function changed go back through the address
  * accessors: the client's two words and the scheduler's list head (the address of the client).
  */
-#include "../tools/native/harness/nat_ser.h"
+#include "../tools/native/harness/n64_ser.h"
 #include "native/types.h"
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_thunk.h"
 
 void osScAddClient(OSSched *sc, OSScClient *client, OSMesgQueue *queue);
 
@@ -24,13 +24,13 @@ static PPRet dc_thunk_osScAddClient(const PPArg *a)
     memset(&r, 0, sizeof r);
     memset(&sched, 0, sizeof sched);
     memset(&client, 0, sizeof client);
-    sched.client_list = (OSScClient *)nat_map_host(head);
-    osScAddClient(&sched, &client, (OSMesgQueue *)nat_map_host(a[2].v.i));
-    next = client.next != NULL ? nat_map_n64(client.next) : 0;
-    queue = client.queue != NULL ? nat_map_n64(client.queue) : 0;
+    sched.client_list = (OSScClient *)n64_map_host(head);
+    osScAddClient(&sched, &client, (OSMesgQueue *)n64_map_host(a[2].v.i));
+    next = client.next != NULL ? n64_map(client.next) : 0;
+    queue = client.queue != NULL ? n64_map(client.queue) : 0;
     nt_wr32(a[1].v.i, next);
     nt_wr32(a[1].v.i + 4, queue);
-    nt_wr32(a[0].v.i + DC_SCHED_CLIENT_LIST, sched.client_list == &client ? a[1].v.i : (sched.client_list != NULL ? nat_map_n64(sched.client_list) : 0));
+    nt_wr32(a[0].v.i + DC_SCHED_CLIENT_LIST, sched.client_list == &client ? a[1].v.i : (sched.client_list != NULL ? n64_map(sched.client_list) : 0));
     return r;
 }
 const PPPortInfo dc_info_osScAddClient = { "osScAddClient", 0x800005D4u, "iii", 'v', 32, dc_thunk_osScAddClient, 'g' };

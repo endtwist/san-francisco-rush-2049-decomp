@@ -11,9 +11,9 @@
  * ROM: 0x8001558C (260 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx_native.h"
-#include "native/nat_seq.h"
+#include "native/seq.h"
 #include "musyx.h"
 
 
@@ -30,7 +30,7 @@ s32 seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptions 
     s32 result;
     if (snd_engine.initialized) {
         for (i = 0; i < snd_group_stack.count; i++) {
-            resource = (const u8 *)NAT_AT(snd_group_slots, i).group;
+            resource = (const u8 *)ARRAY_AT(snd_group_slots, i).group;
             if (mxr_be16(resource + 4) == id) {
                 if (mxr_be16(resource + 6) == 0) {
                     bank_a = resource + mxr_be32(resource + 0x1C) + 8;

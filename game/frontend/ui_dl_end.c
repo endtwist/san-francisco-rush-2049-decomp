@@ -7,7 +7,7 @@
  * ROM: 0x800A48C8 (108 bytes)
  */
 #include "native/types.h"
-#include "native/nat_gfx2d.h"
+#include "native/gfx2d.h"
 
 GfxCmd *pp_ui_dl_end(void)
 {

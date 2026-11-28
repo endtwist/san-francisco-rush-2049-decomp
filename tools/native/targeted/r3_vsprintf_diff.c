@@ -2,7 +2,7 @@
  * tools/native/targeted/r3_vsprintf_diff.c -- differential test of vsprintf, modf, __ecvt_internal and __round_helper (round 3, U2-types-model).
  *
  * No session calls these four (NOCASES). The unconverted file (compiled from the reference tree with its symbols renamed to ref_*) runs on the
- * emulated memory, its callees (memcpy, strlen, memchr, __isinf, __isnan) answered by the host; the native file (nat_*) runs on plain C
+ * emulated memory, its callees (memcpy, strlen, memchr, __isinf, __isnan) answered by the host; the native file (lib_*) runs on plain C
  * buffers. Random formats (flags, width, precision, `*`, length modifiers, every conversion and some invalid ones) with random arguments (integers
  * at their boundaries, doubles of every magnitude, 0, -0, Inf, NaN, strings, a null string, %n cells), and random digit strings for __round_helper
  * and __ecvt_internal. Output text, return value, every byte of the buffers and every written cell are compared.
@@ -18,19 +18,19 @@
 #include "pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
 #endif
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
-#include "nat_nb.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "n64_nb.h"
 
-typedef struct NatVa { const u8 *bytes; u32 size; u32 pos; } NatVa;
+typedef struct LibVa { const u8 *bytes; u32 size; u32 pos; } LibVa;
 f64 ref_modf(f64 input, u32 ip);
 s32 ref_vsprintf(u32 fp, u32 fmt0, u32 ap);
 s32 ref___ecvt_internal(f64 number, s32 prec, s32 flags, u32 signp, s32 fmtch, u32 startp, u32 endp);
 u32 ref___round_helper(f64 value, u32 exponent, u32 start, u32 end, u8 nextDigit, u32 sign);
-f64 nat_modf(f64 input, f64 *ip);
-s32 nat_vsprintf(u8 *output, const u8 *fmt, NatVa *va);
-s32 nat___ecvt_internal(f64 number, s32 prec, s32 flags, u8 *signp, s32 fmtch, u8 *startp, u8 *endp);
-u8 *nat___round_helper(f64 value, s32 *exponent, u8 *start, u8 *end, u8 nextDigit, u8 *sign);
+f64 lib_modf(f64 input, f64 *ip);
+s32 lib_vsprintf(u8 *output, const u8 *fmt, LibVa *va);
+s32 lib___ecvt_internal(f64 number, s32 prec, s32 flags, u8 *signp, s32 fmtch, u8 *startp, u8 *endp);
+u8 *lib___round_helper(f64 value, s32 *exponent, u8 *start, u8 *end, u8 nextDigit, u8 *sign);
 
 PPRet pp_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args)
 {
@@ -162,8 +162,8 @@ int main(void)
         { f64 fov = 0.01, asp = 0.0001; u64 b1 = d_bits(fov), b2 = d_bits(asp);
           pp_st_u32(0x8002D6C0u, (u32)(b1 >> 32)); pp_st_u32(0x8002D6C4u, (u32)b1); pp_st_u32(0x8002D6C8u, (u32)(b2 >> 32)); pp_st_u32(0x8002D6CCu, (u32)b2); }
     }
-    nat_import(gc_rdram);
-    nat_foreign_add(NATSTR, sizeof natmem, natmem, sizeof natmem, 1, 1, "r3_vsprintf_diff");
+    n64_import(gc_rdram);
+    foreign_add(NATSTR, sizeof natmem, natmem, sizeof natmem, 1, 1, "r3_vsprintf_diff");
 
     for (i = 0; i < n_iter(); i++) {
         u8 fmt[512]; Args a; u32 cells[8]; int nc, c; u32 flen; u32 phase = rn(4) == 0 ? 4 : 0;
@@ -179,9 +179,9 @@ int main(void)
         { u32 k; for (k = 0; k < 4200; k++) pp_st_u8(REFBUF + 0x4000 + k, 0xA5); }
         rr = ref_vsprintf(REFBUF + 0x4000, fmtaddr, argbase);
         for (c = 0; c < 4200; c++) refout[c] = pp_ld_u8(REFBUF + 0x4000 + (u32)c);
-        { u8 args[544]; NatVa va; memset(args, 0, sizeof args); memcpy(args + phase, a.b, a.n); va.bytes = args; va.size = 544; va.pos = phase;
+        { u8 args[544]; LibVa va; memset(args, 0, sizeof args); memcpy(args + phase, a.b, a.n); va.bytes = args; va.size = 544; va.pos = phase;
           memset(natout, 0xA5, sizeof natout);
-          nr = nat_vsprintf(natout, fmt, &va); }
+          nr = lib_vsprintf(natout, fmt, &va); }
         snprintf(detail, sizeof detail, "fmt=\"%s\" ref=\"%.60s\" nat=\"%.60s\" ret %d/%d", fmt, (char *)refout, (char *)natout, rr, nr);
         check("vsprintf", rr == nr && memcmp(refout, natout, 4200) == 0, "output", i, detail);
         { int same = 1, k;
@@ -197,7 +197,7 @@ int main(void)
         /* modf */
         { f64 x = rd(), ipn = 0.0; u32 ipa = REFBUF + 0x100 + 8 * rn(4);
           pp_st_u32(ipa, 0xA5A5A5A5u); pp_st_u32(ipa + 4, 0xA5A5A5A5u);
-          { f64 r = ref_modf(x, ipa); f64 s = nat_modf(x, &ipn); u64 rb = (u64)pp_ld_u32(ipa) << 32 | pp_ld_u32(ipa + 4);
+          { f64 r = ref_modf(x, ipa); f64 s = lib_modf(x, &ipn); u64 rb = (u64)pp_ld_u32(ipa) << 32 | pp_ld_u32(ipa + 4);
             check("modf", d_bits(r) == d_bits(s) && rb == d_bits(ipn), "result", i, NULL); } }
         /* __round_helper: a digit string with room before it */
         { u8 buf[40], nbuf[40]; u32 len = 1 + rn(10), s0 = 8 + rn(4), e0, k; s32 expo = (s32)rn(30) - 10; u8 sign = rn(2) ? '-' : (u8)rn(3), nsign;
@@ -215,7 +215,7 @@ int main(void)
           put_bytes(REFBUF + 0x200, buf, sizeof buf); pp_st_u8(REFBUF + 0x300, sign); pp_st_u32(REFBUF + 0x310, (u32)expo);
           nsign = sign;
           { u32 rs_ = ref___round_helper(value, use_exp ? REFBUF + 0x310 : 0, REFBUF + 0x200 + s0, REFBUF + 0x200 + e0, nextDigit, REFBUF + 0x300);
-            s32 nexpo = expo; u8 *ns = nat___round_helper(value, use_exp ? &nexpo : NULL, nbuf + s0, nbuf + e0, nextDigit, &nsign);
+            s32 nexpo = expo; u8 *ns = lib___round_helper(value, use_exp ? &nexpo : NULL, nbuf + s0, nbuf + e0, nextDigit, &nsign);
             check("__round_helper", rs_ == REFBUF + 0x200 + (u32)(ns - nbuf) && same_bytes(REFBUF + 0x200, nbuf, sizeof nbuf) && pp_ld_u8(REFBUF + 0x300) == nsign && (!use_exp || (s32)pp_ld_u32(REFBUF + 0x310) == nexpo), "result", i, NULL); } }
         /* __ecvt_internal */
         { u8 buf[400], nbuf[400]; f64 x = rd(); s32 prec = (s32)rn(rn(5) == 0 ? 40 : 12), flags = rn(2) ? 8 : 0, fmtch = "feEgG"[rn(5)], k; u8 nsign = 0x55;
@@ -225,7 +225,7 @@ int main(void)
           buf[0] = nbuf[0] = 0;
           put_bytes(REFBUF + 0x400, buf, 400); pp_st_u8(REFBUF + 0x3F0, 0x55);
           { s32 r = ref___ecvt_internal(x, prec, flags, REFBUF + 0x3F0, fmtch, REFBUF + 0x400, REFBUF + 0x400 + 348);
-            s32 s = nat___ecvt_internal(x, prec, flags, &nsign, fmtch, nbuf, nbuf + 348);
+            s32 s = lib___ecvt_internal(x, prec, flags, &nsign, fmtch, nbuf, nbuf + 348);
             char d[100]; snprintf(d, sizeof d, "x=%.17g prec=%d flags=%d ch=%c", x, prec, flags, fmtch);
             check("__ecvt_internal", r == s && same_bytes(REFBUF + 0x400, nbuf, 400) && pp_ld_u8(REFBUF + 0x3F0) == nsign, "result", i, d); } }
     }

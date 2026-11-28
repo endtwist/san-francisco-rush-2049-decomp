@@ -9,7 +9,7 @@
  * ROM: 0x800B37E8 (468 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 
 Blit *pp_NewBlit(const u8 *name, s32 x, s32 y);
 void pp_UpdateBlit(Blit *spr);
@@ -49,7 +49,7 @@ Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits)
         pp_UpdateBlit(curblit);
         if (d->animfunc) {
             curblit->anim_id = d->animid & 2147483647u;
-            if (d->texname == NAT_PTR_NONE) {
+            if (d->texname == PTR_NONE) {
                 curblit->draw = d->animfunc;       /* a procedurally drawn blit: the function is its image */
                 curblit->image = curblit;
                 pp_UpdateBlit(curblit);

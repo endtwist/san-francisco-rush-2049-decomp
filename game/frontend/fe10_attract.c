@@ -13,8 +13,8 @@
  * Native: the object is an AnimObj, its control record an AnimCtl, the scene an AnimScene and the keys AnimKey records (camera_native.h); the sound, collision-body, effect-node and scene-node callees are called
  * directly. The names of the scene and key flags are proposals taken from what the code does with them. The level-object pool is a singly linked pool (level_obj_pool.doubly is 0, set by the pool's only initialiser), so the removal of an object from it is level_object_release.
  */
-#include "native/nat_bounds.h"
-#include "native/nat_level_obj.h"
+#include "native/array_bounds.h"
+#include "native/level_obj.h"
 #include "camera/camera_native.h"
 
 /* AnimScene.flags */
@@ -136,10 +136,10 @@ static int body_near(const AnimObj *e, f32 limit)
 /* the object's model takes the frame texture `frame` as its colour */
 static void colour(const AnimObj *e, s32 frame)
 {
-    u16 v = NAT_AT(texframes, frame).res_id;
+    u16 v = ARRAY_AT(texframes, frame).res_id;
     s32 slot = e->slot;
 
-    NAT_AT(models, slot).id = v;
+    ARRAY_AT(models, slot).id = v;
 }
 
 /* the control record turned around: from direction `from` to `to`, time mirrored on its key */
@@ -478,7 +478,7 @@ void anim_object_update(EffectNode *task, s32 flag)
     } else {
         sound_start_b(e);
     }
-    model = &NAT_AT(object_models, e->tbl);
+    model = &ARRAY_AT(object_models, e->tbl);
     if (model->shape != -1) {
         f32 tm = task->value - tick_dt;
         s32 c;
@@ -499,10 +499,10 @@ void anim_object_update(EffectNode *task, s32 flag)
         }
         fr = (s16)(e->frame_first + c);
         if (fr != e->frame) {
-            u16 cw = NAT_AT(texframes, fr).res_id;
+            u16 cw = ARRAY_AT(texframes, fr).res_id;
 
             if (!((u32)d->flags & SCENE_KEEP_COLOUR))
-                NAT_AT(models, e->slot).id = cw;
+                ARRAY_AT(models, e->slot).id = cw;
             e->frame = (s16)fr;
         }
     }

@@ -19,7 +19,7 @@
  * ROM: 0x800908A0 (712 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void pp_car_explosion_spawn(s16 car);
 void effect_node_free(EffectNode *node, s32 unlink);
 void battle_scorch_place(const f32 *pos, s32 car);   /* battle/battle_scorch_place.c */
@@ -31,15 +31,15 @@ void pp_explosion_flipbook_update(EffectNode *node, s16 update)
 {
     if (walk_disable)
         return;
-    if (!update || (node->state >= 0 && !NAT_AT(cars, node->state).enabled)) {
+    if (!update || (node->state >= 0 && !ARRAY_AT(cars, node->state).enabled)) {
         scene_node_free(node->handle, 0, 0);
         node->handle = -1;
         effect_node_free(node, 1);
         return;
     }
     if (node->state >= 0) {
-        const CarData *car = &NAT_AT(game_car, node->state);
-        Xform *scene_obj = NAT_AT(models, node->handle).obj;   /* the scene node's transform: the effect follows the car */
+        const CarData *car = &ARRAY_AT(game_car, node->state);
+        Xform *scene_obj = ARRAY_AT(models, node->handle).obj;   /* the scene node's transform: the effect follows the car */
 
         if (scene_obj == NULL)
             pp_fault("explosion_flipbook_update: the node's model has no scene object", (u32)node->handle);
@@ -56,11 +56,11 @@ void pp_explosion_flipbook_update(EffectNode *node, s16 update)
             effect_node_free(node, 1);
             return;
         }
-        NAT_AT(models, node->handle).id = NAT_AT(texframes, 164 + node->count).res_id;
+        ARRAY_AT(models, node->handle).id = ARRAY_AT(texframes, 164 + node->count).res_id;
         node->count = (s16)(node->count + 1);
         if (node->state >= 0) {
             if (num_humans < 4 && (expansion_pak || track_index >= 6) && node->count == 4)
-                battle_scorch_place(NAT_AT(game_car, node->state).pos, (s32)node->state);
+                battle_scorch_place(ARRAY_AT(game_car, node->state).pos, (s32)node->state);
             if (node->count == 3)
                 pp_car_explosion_spawn(node->state);
         }

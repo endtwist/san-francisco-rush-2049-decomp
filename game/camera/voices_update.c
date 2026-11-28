@@ -5,9 +5,9 @@
  * (snd_voice_start), checks and releases them (sndFXCheck, sndFXKeyOff) and pushes volume, panning, surround panning and doppler to the sound
  * driver (snd_fx_volume, snd_fx_panning, snd_fx_surround_pan, snd_fx_doppler), after voice_request_stop.
  *
- * The voice slots are VoiceSlot records and the requests VoiceReq nodes (nat_voice.h); the counts of released voices are voice_release_history[5]
+ * The voice slots are VoiceSlot records and the requests VoiceReq nodes (voice.h); the counts of released voices are voice_release_history[5]
  * and the running total snd_voices_total. The original walks the requests newest first through their back links and reads the link before it may
- * move the node, as the loops here do. The request lists are worked on the nodes (voice_req_release, nat_voice.h); snd_voice_start takes a
+ * move the node, as the loops here do. The request lists are worked on the nodes (voice_req_release, voice.h); snd_voice_start takes a
  * differently typed view of the voice slot. The voice count (16 in every session) bounds the slot table: a perturbed count past the table would
  * read the neighbouring block.
  *
@@ -15,7 +15,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_voice.h"
+#include "native/voice.h"
 void snd_set_mono(u8 value);
 s32 snd_voice_start(VoiceSlot *voice, f32 volume, f32 pan);
 

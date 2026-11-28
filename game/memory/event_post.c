@@ -13,9 +13,9 @@
  */
 #include <stdarg.h>
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_lock_ids.h"
-#include "native/nat_event.h"
+#include "native/array_bounds.h"
+#include "native/mutex_ids.h"
+#include "native/event.h"
 
 EventNode *pp_event_alloc(void);
 
@@ -29,7 +29,7 @@ u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 nargs, ...)
     u32 handle;
     va_list ap;
 
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     ev = pp_event_alloc();
     arg[0] = &ev->arg0;
     arg[1] = &ev->arg1;
@@ -44,14 +44,14 @@ u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 nargs, ...)
     ev->next_index = 0;
     va_start(ap, nargs);
     for (i = 0; i < nargs; i++)
-        *NAT_AT(arg, i) = (s32)va_arg(ap, u32);
+        *ARRAY_AT(arg, i) = (s32)va_arg(ap, u32);
     va_end(ap);
     for (; i < 4; i++)
-        *NAT_AT(arg, i) = -1;
+        *ARRAY_AT(arg, i) = -1;
     ev->link = -1;
-    pp_list_insert_before((NatList *)&event_list, ev, event_list.head);
+    pp_list_insert_before((HostList *)&event_list, ev, event_list.head);
     ev->active = 1;
     handle = ev->handle;
-    nat_lock_give(NAT_LOCK_SOUND);
+    mutex_give(MUTEX_SOUND);
     return handle;
 }

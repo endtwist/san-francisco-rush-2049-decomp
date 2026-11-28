@@ -15,14 +15,14 @@
 #ifndef GC_CIRCUIT_TABLES_H
 #define GC_CIRCUIT_TABLES_H
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 /* the track count of mode m (circuit_mode[m].track_count): for 4..7 the word of circuit_fog_roll_max[m - 4] */
 static inline s32 circuit_mode_track_count(u32 m)
 {
     if (m < 4)
         return circuit_mode[m].track_count;
-    return (s32)NAT_AT(circuit_fog_roll_max, (s32)m - 4).lo;
+    return (s32)ARRAY_AT(circuit_fog_roll_max, (s32)m - 4).lo;
 }
 
 /* the fog roll bound of mode m (the low half of circuit_fog_roll_max[m]): for 4..7 the low half of circuit_wind_roll_max[m - 4] */
@@ -30,7 +30,7 @@ static inline u16 circuit_fog_roll_bound(u32 m)
 {
     if (m < 4)
         return circuit_fog_roll_max[m].lo;
-    return NAT_AT(circuit_wind_roll_max, (s32)m - 4).lo;
+    return ARRAY_AT(circuit_wind_roll_max, (s32)m - 4).lo;
 }
 
 /* the wind roll bound of mode m (the low half of circuit_wind_roll_max[m]): for 4..7 the low half of circuit_difficulty[m - 4] */
@@ -38,7 +38,7 @@ static inline u16 circuit_wind_roll_bound(u32 m)
 {
     if (m < 4)
         return circuit_wind_roll_max[m].lo;
-    return (u16)NAT_AT(circuit_difficulty, (s32)m - 4);
+    return (u16)ARRAY_AT(circuit_difficulty, (s32)m - 4);
 }
 
 /* the difficulty of mode m (circuit_difficulty[m]): for 4..7 the first four words of skill_rows[0] */
@@ -46,7 +46,7 @@ static inline s32 circuit_mode_difficulty(u32 m)
 {
     if (m < 4)
         return circuit_difficulty[m];
-    return NAT_AT(skill_rows[0].skill, (s32)m - 4);
+    return ARRAY_AT(skill_rows[0].skill, (s32)m - 4);
 }
 
 /* clears the use count of track i, 0..8: track_use_count has 8 entries, and the original's ninth byte (a mode 7 circuit of nine tracks) is the

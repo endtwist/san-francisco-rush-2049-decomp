@@ -9,20 +9,20 @@
 #define POLY_NATIVE_H
 #include <stddef.h>
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
-#define POLY_RECORD(i) NAT_AT(poly_records, i)
+#define POLY_RECORD(i) ARRAY_AT(poly_records, i)
 
 /* vertex k of polygon record `record`: the four vertices are the record's run of 20-byte vertices, which the model keeps as four tables; a vertex
- * past the four names what the original's address names after them (nat_overrun_row: vertex 0 and 1 of the record give the vertex stride) */
+ * past the four names what the original's address names after them (overrun_row: vertex 0 and 1 of the record give the vertex stride) */
 static inline PolyVertex *poly_vertex(s32 record, s32 k)
 {
     switch (k) {
-    case 0: return &NAT_AT(poly_vertices_0, record);
-    case 1: return &NAT_AT(poly_vertices_1, record);
-    case 2: return &NAT_AT(poly_vertices_2, record);
-    case 3: return &NAT_AT(poly_vertices_3, record);
-    default: return (PolyVertex *)nat_overrun_row(&NAT_AT(poly_vertices_0, record), &NAT_AT(poly_vertices_1, record), sizeof(PolyVertex), (u32)k, __LINE__);
+    case 0: return &ARRAY_AT(poly_vertices_0, record);
+    case 1: return &ARRAY_AT(poly_vertices_1, record);
+    case 2: return &ARRAY_AT(poly_vertices_2, record);
+    case 3: return &ARRAY_AT(poly_vertices_3, record);
+    default: return (PolyVertex *)overrun_row(&ARRAY_AT(poly_vertices_0, record), &ARRAY_AT(poly_vertices_1, record), sizeof(PolyVertex), (u32)k, __LINE__);
     }
 }
 

@@ -10,9 +10,9 @@ way they are applied; the generator is the one place that applies them.
 | `extra.tsv` | names for the placeholders no code names (kernel objects, constants, heap record types): neutral and descriptive, with the reason |
 | `decisions.tsv` | the collisions of the lanes: one old name proposed twice (the better-evidenced one), two things that would share a name (qualified; a type that cannot merge gets a descriptive name) |
 | `rename.tsv` | `names_merge.py` output: kind, old, new, source, lane, evidence. The only table `gen_native.py` reads |
-| `applied.tsv` | `gen_native.py` output: every old name and the name it has now (derived struct names `<new>_t`, merged blocks and types, `NAT_SID_<type>` included) |
+| `applied.tsv` | `gen_native.py` output: every old name and the name it has now (derived struct names `<new>_t`, merged blocks and types, `SID_<type>` included) |
 
-Kinds: `root` (a global), `type` (a struct type; `NAT_SID_<type>` follows it), `field` (`OldStruct.member`: members and union alternatives).
+Kinds: `root` (a global), `type` (a struct type; `SID_<type>` follows it), `field` (`OldStruct.member`: members and union alternatives).
 Sources: `rushtherock` (a name of the arcade source, names only, where the N64 code does the same thing), `behavior` (named from what the N64 code does),
 `alias` (the name code already gave the type through a typedef), `zlib`, `state_map` (a member name an earlier lane gave), `neutral` (a descriptive name:
 the code shows no single role).

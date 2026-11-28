@@ -5,9 +5,9 @@
  * the node's first vector (the caller passes &node->a_x) and the four source vectors as float pointers: the entry makes the node object, passes the address of its
  * first vector and reads each source vector (a word of the caller's frame or of the state) into a local.
  */
-#include "../tools/native/harness/nat_ser.h"
+#include "../tools/native/harness/n64_ser.h"
 #include "native/types.h"
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_thunk.h"
 #include "audio/snd_listener.h"
 
 void pp_snd_listener_vectors_set(f32 (*node_vectors)[3], const f32 *a, const f32 *b, const f32 *c, const f32 *d);
@@ -22,7 +22,7 @@ static PPRet dc_thunk_pp_snd_listener_vectors_set(const PPArg *a)
     memset(&r, 0, sizeof r);
     memset(vec, 0, sizeof vec);
     if (a[0].v.i != 0xFFFFFFFFu) {
-        node = (ListenerNode *)nat_obj_at(NAT_SID_ListenerNode, a[0].v.i);
+        node = (ListenerNode *)n64_obj_at(SID_ListenerNode, a[0].v.i);
         for (v = 0; v < 4; v++)
             for (k = 0; k < 3; k++) {
                 u32 bits = nt_rd32(a[1 + v].v.i + 4u * k);

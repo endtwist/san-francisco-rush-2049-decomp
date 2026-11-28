@@ -6,7 +6,7 @@
  */
 #include "dc_car_tire.h"
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 
 void tire_constants(Car *m, s32 tire, f32 otw);
 

@@ -12,7 +12,7 @@
  * gViewportOffsetXExtra (a halfword pair per word); vi_mode_build (bv_mode_build) and viewport_scale are direct calls.
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 
 void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 void viewport_scale(f32 x, f32 y);   /* game/camera/viewport_scale.c */
@@ -35,14 +35,14 @@ void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h)
     }
     gViewportX = (s16)tv;
     gViewportY = (u16)mode;
-    entry = &vi_mode_table[nat_idx((s32)mode, VI_MODE_COUNT)];
+    entry = &vi_mode_table[array_idx((s32)mode, VI_MODE_COUNT)];
     gViewportStruct.mode = (OSViMode *)entry;
     gViewportLeftEdge = (s16)((entry->h_start >> 16) & VIEWPORT_EDGE_MASK);
     gViewportRightEdge = (s16)(entry->h_start & VIEWPORT_EDGE_MASK);
     gViewportTopEdge = (s16)((entry->field[0].v_start >> 16) & VIEWPORT_EDGE_MASK);
     gViewportBottomEdge = (s16)(entry->field[0].v_start & VIEWPORT_EDGE_MASK);
     if (gViewportOffsetXExtra[3].mode == NULL) {
-        const gViewportOffsetXExtra_t *row = &gViewportOffsetXExtra[nat_idx((s32)gViewportX, VIEWPORT_TV_COUNT)];
+        const gViewportOffsetXExtra_t *row = &gViewportOffsetXExtra[array_idx((s32)gViewportX, VIEWPORT_TV_COUNT)];
 
         gViewportXOverflow = (s16)(row->word0 >> 16);
         gViewportYOverflow = (s16)row->word0;

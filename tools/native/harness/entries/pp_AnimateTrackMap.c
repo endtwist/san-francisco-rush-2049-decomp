@@ -8,11 +8,11 @@
  */
 #include "rom_calls.h"
 #include "hud/blit_native.h"
-#include "nat_buf.h"
+#include "n64_buf.h"
 #include "native/loaders/nl_objs.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
 #include "dc_road.h"
 
 s32 pp_AnimateTrackMap(Blit *blt);
@@ -20,11 +20,11 @@ s32 pp_AnimateTrackMap(Blit *blt);
 static PPRet dc_thunk_pp_AnimateTrackMap(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    Blit *blt = (Blit *)nat_ptr(a[0].v.i);
+    Blit *blt = (Blit *)n64_ptr(a[0].v.i);
     s32 size = blt->width;
-    u32 data = blt->info ? nat_peek_u32(nat_map_n64(blt->info) + 24) : 0;
-    NatWin win;
-    u8 *tex = nat_win_open(&win, data, (u32)(size > 0 && size <= 128 ? size * size / 2 : 1));
+    u32 data = blt->info ? n64_peek_u32(n64_map(blt->info) + 24) : 0;
+    N64Win win;
+    u8 *tex = n64_win_open(&win, data, (u32)(size > 0 && size <= 128 ? size * size / 2 : 1));
     NlTexture view;
     BlitTexture *saved = blt->info;
 
@@ -35,7 +35,7 @@ static PPRet dc_thunk_pp_AnimateTrackMap(const PPArg *a)
     r.i = (u32)pp_AnimateTrackMap(blt);
     if (blt->info == (BlitTexture *)&view)
         blt->info = saved;
-    nat_win_close(&win);
+    n64_win_close(&win);
     return r;
 }
 const PPPortInfo dc_info_pp_AnimateTrackMap = { "AnimateTrackMap", 0x80109468u, "i", 'i', 32, dc_thunk_pp_AnimateTrackMap, 'g' };

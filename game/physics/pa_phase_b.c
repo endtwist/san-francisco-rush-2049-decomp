@@ -15,8 +15,8 @@
  * ROM: 0x800E23A4  phys_phase_b
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
-#include "native/nat_bounds.h"
+#include "native/array_idx.h"
+#include "native/array_bounds.h"
 
 _Static_assert(offsetof(Car, TIREV_3_z) - offsetof(Car, TIREV_0_x) == 11 * sizeof(f32), "Car.TIREV is not 12 consecutive floats");
 _Static_assert(offsetof(Car, TIREFORCE_3_z) - offsetof(Car, TIREFORCE_0_x) == 11 * sizeof(f32), "Car.TIREFORCE is not 12 consecutive floats");
@@ -41,7 +41,7 @@ void phys_phase_b(Car *car);
 static void wheel_frame(Car *car, s32 i, f32 steer)
 {
     const CarSpec *spec = car->tires;
-    const u32 wheel = nat_idx(i, TIRE_COUNT);
+    const u32 wheel = array_idx(i, TIRE_COUNT);
     const f32 position[3] = { spec->tire_pos_x[wheel], spec->tire_pos_y[wheel], spec->tire_positions[wheel] };   /* the wheel's x, y, z are three arrays of the parameter block */
 
     wheel_contact_frame_build(&car->V_x, &car->W_x, position, steer, &car->UV_00, &car->wheel_basis[9 * wheel],
@@ -52,8 +52,8 @@ static void wheel_frame(Car *car, s32 i, f32 steer)
 static void tire_force(Car *car, s32 i, s32 other, s32 poor)
 {
     const CarSpec *spec = car->tires;
-    const u32 wheel = nat_idx(i, TIRE_COUNT);
-    const u32 mate = nat_idx(other, TIRE_COUNT);
+    const u32 wheel = array_idx(i, TIRE_COUNT);
+    const u32 mate = array_idx(other, TIRE_COUNT);
     const f32 *torque = &car->torque_0;
     const f32 *suscomp = &car->suscomp_0;
     const f32 *tirev = &(&car->TIREV_0_x)[3 * wheel];
@@ -94,7 +94,7 @@ void phys_phase_b(Car *car)
     if (car->push_poly)
         surface_push_apply(car);
 
-    record = &NAT_AT(game_car, car->slot);
+    record = &ARRAY_AT(game_car, car->slot);
     if (!record->in_tunnel && code[0] == ROAD_AIR && code[1] == ROAD_AIR && code[2] == ROAD_AIR && code[3] == ROAD_AIR) {
         car->D_x = car->UV_00 * (f32)wind_level * (f32)wind_level * 80.0f;
         car->D_y = car->UV_10 * (f32)wind_level * (f32)wind_level * 80.0f;
@@ -120,9 +120,9 @@ void phys_phase_b(Car *car)
         car->D_z = spec->drag_const + base + k * speed * speed;
     if (car->wing_deployed) {
         s32 row = car->kind == 2 ? car->slot + 1 : 0;
-        s8 index = car_param_idx.v[nat_idx((s32)((u32)row * 13u + car->car_type), sizeof car_param_idx.v)];
+        s8 index = car_param_idx.v[array_idx((s32)((u32)row * 13u + car->car_type), sizeof car_param_idx.v)];
 
-        car->D_z = car->D_z * NAT_AT(wing_drag_scale, index);
+        car->D_z = car->D_z * ARRAY_AT(wing_drag_scale, index);
     }
     if (code[3] == 1 && code[2] == 1)
         car->D_z = car->D_z + dirt_drag_coef * (cheat_super_tires == 2 ? dirt_drag_coef_super_tires : 1.0f - car->torque_scale) * speed;

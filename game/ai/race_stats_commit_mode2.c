@@ -8,14 +8,14 @@
  * driven. Finally profile_stats_commit is called with the player's handle. The track index (track_index) is offset by 6 when the high flag (hhigh) is
  * set, and the commit argument by 19.
  *
- * The player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (native/nat_profile_blk.h: the track's
+ * The player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (native/profile_blk.h: the track's
  * record is read into a RankWeights, updated and written back; the five best times are weight[10 .. 14]). A table outside the profile's twelve records or
  * the session's is a fault. The drone cars are not assigned.
  *
  * ROM: 0x800F4FEC
  */
-#include "native/nat_bounds.h"
-#include "native/nat_profile_blk.h"
+#include "native/array_bounds.h"
+#include "native/profile_blk.h"
 #include "native/rank_id.h"
 
 void pp_profile_stats_commit(ProfileRef *handle, u8 mode);
@@ -56,12 +56,12 @@ static void stat_store(const RankWeights *s, u8 *b)
 /* the rank-holder byte number f: five bytes a row of `places` */
 static s8 *holder_byte(s32 f)
 {
-    return &NAT_AT(places, f / 5).slot[f % 5];
+    return &ARRAY_AT(places, f / 5).slot[f % 5];
 }
 
 static void stat_add(RankWeights *stats, s32 which, s32 table, s32 player, const PlayerRec *record)
 {
-    const CarData *model = &NAT_AT(game_car, (u32)record->car >> 24);
+    const CarData *model = &ARRAY_AT(game_car, (u32)record->car >> 24);
     f32 time;
     s32 i;
     s32 j;
@@ -75,14 +75,14 @@ static void stat_add(RankWeights *stats, s32 which, s32 table, s32 player, const
                     stats->weight[10 + j] = stats->weight[10 + j - 1];
                     if (which == 1) {
                         *holder_byte(10 + j) = *holder_byte(9 + j);
-                        NAT_AT(rank_ids, table).id[10 + j] = NAT_AT(rank_ids, table).id[10 + j - 1];
+                        ARRAY_AT(rank_ids, table).id[10 + j] = ARRAY_AT(rank_ids, table).id[10 + j - 1];
                     }
                 }
                 stats->weight[10 + i] = time;
                 if (which == 1) {
                     *holder_byte(10 + j) = (s8)player;
                     if (record->profile->slot->note != NULL) {
-                        NAT_AT(rank_ids, table).id[10 + i] = rank_id_owner(record->profile);
+                        ARRAY_AT(rank_ids, table).id[10 + i] = rank_id_owner(record->profile);
                     }
                 }
                 break;
@@ -92,9 +92,9 @@ static void stat_add(RankWeights *stats, s32 which, s32 table, s32 player, const
     stats->count = (u16)(stats->count + 1);
     stats->updates = (u16)(stats->updates + 1);
     stats->samples = (u16)(stats->samples + record->count);
-    stats->flagged = (u16)(stats->flagged + NAT_AT(lap_index, player));
-    for (sample = 0; sample < NAT_AT(lap_index, player); sample++) {
-        stats->sum = stats->sum + NAT_AT(lap_times, player).t[sample];
+    stats->flagged = (u16)(stats->flagged + ARRAY_AT(lap_index, player));
+    for (sample = 0; sample < ARRAY_AT(lap_index, player); sample++) {
+        stats->sum = stats->sum + ARRAY_AT(lap_times, player).t[sample];
     }
     stats->distance = pp_f2i_u32((f32)stats->distance + model->odo / 528.0f);
 }
@@ -110,13 +110,13 @@ void pp_race_stats_commit_mode2(void)
         refresh = refresh + 19;
     }
     for (player = 0; player < num_humans; player++) {
-        PlayerRec *record = &NAT_AT(players, player);
+        PlayerRec *record = &ARRAY_AT(players, player);
         ProfileSlot *slot;
         RankWeights stats;
         u8 *bytes;
 
         if (record->profile == NULL) {
-            record->profile = &NAT_AT(default_car, record->port);
+            record->profile = &ARRAY_AT(default_car, record->port);
         }
         slot = record->profile->slot;
         if (slot->next == NULL) {
@@ -126,7 +126,7 @@ void pp_race_stats_commit_mode2(void)
         stat_load(&stats, bytes);
         stat_add(&stats, 0, table, player, record);
         stat_store(&stats, bytes);
-        stat_add(&NAT_AT(rank_weights, table), 1, table, player, record);
+        stat_add(&ARRAY_AT(rank_weights, table), 1, table, player, record);
         pp_profile_stats_commit(record->profile, (u8)refresh);  /* the handle record: a default_car entry, whose one word is the slot */
     }
 }

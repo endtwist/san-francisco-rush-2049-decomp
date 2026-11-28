@@ -16,7 +16,7 @@
  * update_model=cars/update_model.c, players_race_update=race/players_race_update.c, snd_listeners_update=frontend/snd_listeners_update.c
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 
 void car_controls(void);
@@ -112,8 +112,8 @@ void race_sim_step(void)
      * (0 on entry). */
     n = 0;
     for (p = 0; p < local_player_count; p++) {
-        const PlayerRec *player = &NAT_AT(players, p);
-        Car *car = &NAT_AT(cars, player->car_slot);
+        const PlayerRec *player = &ARRAY_AT(players, p);
+        Car *car = &ARRAY_AT(cars, player->car_slot);
         s32 again = 0;
 
         for (;;) {
@@ -140,7 +140,7 @@ void race_sim_step(void)
                 if ((mode != GAME_MODE_BATTLE || car->enabled != 0)
                     && (gstate & GSTATE_RACING)
                     && car->respawn == -1) {
-                    const CarData *rec = &NAT_AT(game_car, player->car_slot);
+                    const CarData *rec = &ARRAY_AT(game_car, player->car_slot);
 
                     if (rec->place_locked == 0 && rec->pl_excluded == 0 && race_over.flag == 0) {
                         s32 go = 1;
@@ -158,7 +158,7 @@ void race_sim_step(void)
             }
 
             ci = player->car_slot;
-            if (NAT_AT(game_car, ci).pl_excluded < 2)
+            if (ARRAY_AT(game_car, ci).pl_excluded < 2)
                 car_update(ci);
             else
                 phys_phase_a_tail(car);
@@ -175,17 +175,17 @@ void race_sim_step(void)
     col = (s16)(ai_sched_col + 1);
     ai_sched_col = col;
     row = ai_sched_row;
-    if (NAT_AT(ai_schedule, row * 3 + col) == -1) {
+    if (ARRAY_AT(ai_schedule, row * 3 + col) == -1) {
         ai_sched_col = 0;
         ai_sched_row = track_state_block.sched_row;
         row = ai_sched_row;
     }
-    per_tick = NAT_AT(ai_schedule, row * 3 + ai_sched_col);
+    per_tick = ARRAY_AT(ai_schedule, row * 3 + ai_sched_col);
     if (per_tick > 0) {
         s16 k;
 
         for (k = 0; k < per_tick; k = (s16)(k + 1)) {
-            Car *car = &NAT_AT(cars, NAT_AT(ai_list, track_state_block.ai_cursor).car_index);
+            Car *car = &ARRAY_AT(cars, ARRAY_AT(ai_list, track_state_block.ai_cursor).car_index);
 
             car_timebase(car, tick_length);
             car_update(car->slot);

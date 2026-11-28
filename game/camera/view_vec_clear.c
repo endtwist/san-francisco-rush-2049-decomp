@@ -5,12 +5,12 @@
  *
  * ROM: 0x800F8E90 (56 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 void view_vec_clear(s16 view)
 {
-    vec_t *v = &vec[NAT_IDX(view, 4)];
+    vec_t *v = &vec[ARRAY_IDX(view, 4)];
     v->x = 0.0f;
     v->y = 0.0f;
     v->z = 0.0f;

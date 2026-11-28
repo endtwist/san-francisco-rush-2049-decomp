@@ -10,7 +10,7 @@
  * ROM: 0x8001DA74 (404 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
@@ -25,13 +25,13 @@ s32 s3d_starting_emitter_add(Emitter *object, f32 distance, f32 first, f32 secon
     S3dWaitingNode *next;
     S3dWaitingNode *node;
     for (i = 0; i < s3d.group_count; i++) {
-        if (NAT_AT(s3d_groups, i).identifier == object->group)
+        if (ARRAY_AT(s3d_groups, i).identifier == object->group)
             break;
     }
     if (i == s3d.group_count) {
         if (s3d.group_count == 32)
             return 0;
-        group = &NAT_AT(s3d_groups, i);
+        group = &ARRAY_AT(s3d_groups, i);
         group->large = NULL;
         group->active = NULL;
         group->identifier = object->group;
@@ -39,10 +39,10 @@ s32 s3d_starting_emitter_add(Emitter *object, f32 distance, f32 first, f32 secon
     }
     if (s3d.start_queue_count == 32)
         return 0;
-    group = &NAT_AT(s3d_groups, i);
+    group = &ARRAY_AT(s3d_groups, i);
     head = group->large;
     current = head;
-    node = &NAT_AT(s3d_waiting_nodes, s3d.start_queue_count);
+    node = &ARRAY_AT(s3d_waiting_nodes, s3d.start_queue_count);
     if (head != NULL) {
         next = current->next;
         while (next != NULL) {

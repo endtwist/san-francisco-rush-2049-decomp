@@ -9,8 +9,8 @@
  * ROM: 0x800F7448 (284 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_gbi.h"
+#include "native/array_bounds.h"
+#include "native/gbi.h"
 
 #define G_RDPPIPESYNC 0xE7u
 #define G_SETCIMG 0xFFu
@@ -33,7 +33,7 @@ void gfx_fill_screen(u16 color)
 {
     dl_emit(G_RDPPIPESYNC << 24, 0);
     dl_emit((G_SETCIMG << 24) | (0u << 21) | (2u << 19) | ((u32)(video.width - 1) & 0xFFFu),
-            gfx_physical(NAT_AT(taskrec, frameidx).next_framebuffer));
+            gfx_physical(ARRAY_AT(taskrec, frameidx).next_framebuffer));
     dl_emit(G_SETFILLCOLOR << 24, ((u32)color << 16) | color);
     dl_emit((G_FILLRECT << 24) | (((u32)(video.width - 1) & 0x3FFu) << 14) | (((u32)(video.height - 1) & 0x3FFu) << 2), 0);
     dl_emit(G_RDPPIPESYNC << 24, 0);

@@ -1,0 +1,24 @@
+/*
+ * sndnode.h -- the lists of sound nodes and voice entities, as typed records.
+ *
+ * The three sound node lists (snd_free_list, snd_playing_list, snd_wait_list: SndNodeList) hold their head and tail as SndNode pointers, a node
+ * names the list it is on in owner_list (a SndNodeList pointer), and the two voice entity lists (voice_entity_free_list,
+ * voice_entity_active_list) hold VoiceEntity pointers. Nodes and entities begin with their two link pointers (next, prev), so the game's list
+ * routines (list_insert_before / list_remove, native in game/memory) work on them directly: a list is passed as (HostList *)&list.
+ * snd_node_alloc (audio/snd_node_alloc.c, ROM) takes a node from the free list and puts it on the waiting list.
+ */
+#ifndef NATIVE_SNDNODE_H
+#define NATIVE_SNDNODE_H
+#include "native/types.h"
+#include "native/layout.h"
+#include "native/list.h"
+
+
+HOST_LIST_CHECK(SndNodeList, head, tail);
+HOST_LIST_CHECK(voice_entity_free_list_t, head, tail);
+HOST_LIST_CHECK(voice_entity_active_list_t, head, tail);
+
+/* takes a node from the free list, stamps a new generation into its handle, defaults its fields and moves it to the wait list */
+SndNode *snd_node_alloc(void);
+
+#endif

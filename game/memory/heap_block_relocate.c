@@ -16,7 +16,7 @@
  * ROM: 0x800CB9D0 (516 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 void heap_free(void *payload, s32 tag);
 Heap *pp_heap_find(const void *payload);   /* heap_find.c */
 Block *heap_block_find(Heap *heap, const void *payload, s32 tag);   /* heap_block_find.c */
@@ -35,7 +35,7 @@ void pp_heap_block_relocate(void *payload)
     u32 size;
     u32 used;
 
-    nat_heap_lock_take();
+    heap_mutex_take();
     heap = pp_heap_find(payload);
     old = heap_block_find(heap, payload, 0);
     after = old->next;
@@ -57,7 +57,7 @@ void pp_heap_block_relocate(void *payload)
         }
     }
     if (b == NULL) {
-        nat_heap_lock_give();
+        heap_mutex_give();
         return;
     }
     b->owner = old->owner;
@@ -66,17 +66,17 @@ void pp_heap_block_relocate(void *payload)
     b->lock = old->lock;
     size = old->size;
     old->owner = NULL;
-    nat_heap_payload_move(nat_heap_block_payload(b), nat_heap_block_payload(old), old->size);
+    heap_payload_move(heap_block_payload(b), heap_block_payload(old), old->size);
     if (b->owner != NULL)
-        ((HandleSlot *)b->owner)->payload = nat_heap_block_payload(b);   /* the handle slot names the moved payload (set after the move: the moved bytes hold no record) */
+        ((HandleSlot *)b->owner)->payload = heap_block_payload(b);   /* the handle slot names the moved payload (set after the move: the moved bytes hold no record) */
     if (adjacent || b->size - size >= 64) {
         Block *n_next = adjacent ? after : b->next;
 
         if (adjacent) {
-            nat_heap_block_drop(old);   /* its header bytes are payload bytes now */
+            heap_block_drop(old);   /* its header bytes are payload bytes now */
             old = NULL;
         }
-        n = nat_heap_block_new(heap, b->pos + size + 32, n_next, b, 0, 0, NULL, 0);
+        n = heap_block_create(heap, b->pos + size + 32, n_next, b, 0, 0, NULL, 0);
         if (n->next != NULL)
             n->next->prev = n;
         else
@@ -88,13 +88,13 @@ void pp_heap_block_relocate(void *payload)
         n->used = (s8)adjacent;
         n->tag = 0;
         n->lock = 0;
-        n->magic = NAT_HEAP_MAGIC;
+        n->magic = HEAP_MAGIC;
         b->next = n;
         b->size = size;
         if (adjacent)
             old = n;
     }
-    heap_free(nat_heap_block_payload(old), 0);
-    nat_heap_sync(heap);
-    nat_heap_lock_give();
+    heap_free(heap_block_payload(old), 0);
+    heap_sync(heap);
+    heap_mutex_give();
 }

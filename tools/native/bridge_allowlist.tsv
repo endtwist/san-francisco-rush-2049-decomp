@@ -1,26 +1,26 @@
 # The functions of game/ that keep address knowledge and are not on the production path (the game library as the Mac app and the runner call it
 # during play). end_state_audit.py counts an audit hit inside a listed function (scope: a function, macro or declaration name of the file; * = the
-# whole file) in the class `allowlisted` (tools/native/bridge_allowlist.py). Evidence: the callers outside game/native/native_ser.c and nat.h are the
+# whole file) in the class `allowlisted` (tools/native/bridge_allowlist.py). Evidence: the callers outside game/native/n64_ser.c and layout.h are the
 # tests (game/*/test, tools/native/*_test.c, tools/native/targeted), the diffcheck harness (tools/native/harness/state_native.c, dc_text.h) and the
-# G-ram adapter of the runner (tools/playable/run.c --native-image: nat_import, nat_compose; kernel_image.c kernel_image_compose: nat_export,
-# nat_export_foreign, nat_map_peek), which only that flag reaches; the Mac app (Rush2049-Mac/Sources) calls none of them.
+# G-ram adapter of the runner (tools/playable/run.c --native-image: n64_import, n64_compose; kernel_image.c kernel_image_compose: n64_export,
+# n64_export_foreign, map_peek), which only that flag reaches; the Mac app (Rush2049-Mac/Sources) calls none of them.
 # Whole-file rows (scope *; from S2B-R2): files that keep address knowledge and are not on the production path (runtime/Makefile `lib` and every
 # header its sources include). end_state_audit.py counts such a file in the class `harness` only when it is neither a production source nor
 # included by one; otherwise it stays in its class and the audit names it. Rows with a named scope (S2B-M) count the hits inside that function in
 # the class `allowlisted`. `make -C game/runtime prodlink` checks that the production library defines and references no registry symbol.
 file	scope	reason
-game/native/nat.h	nat_import	declaration (see native_ser.c nat_import)
-game/native/nat.h	nat_export	declaration (see native_ser.c nat_export)
-game/native/nat.h	nat_export_foreign	declaration
-game/native/nat.h	nat_compose	declaration
-game/native/nat.h	nat_each_mapped	declaration
-game/native/nat.h	nat_patch_words	declaration
-game/native/nat.h	nat_each_unhomed	declaration
-game/native/nat.h	nat_scratch_import	declaration
-game/native/nat.h	nat_scratch_export	declaration
-game/native/nat.h	nat_map_peek	declaration
-game/native/nat.h	nat_map_peek_misses	declaration
-game/native/nat.h	nat_member_bytes	declaration
+game/native/layout.h	n64_import	declaration (see n64_ser.c n64_import)
+game/native/layout.h	n64_export	declaration (see n64_ser.c n64_export)
+game/native/layout.h	n64_export_foreign	declaration
+game/native/layout.h	n64_compose	declaration
+game/native/layout.h	n64_each_mapped	declaration
+game/native/layout.h	n64_patch_words	declaration
+game/native/layout.h	n64_each_unhomed	declaration
+game/native/layout.h	n64_scratch_import	declaration
+game/native/layout.h	n64_scratch_export	declaration
+game/native/layout.h	map_peek	declaration
+game/native/layout.h	n64_map_peek_misses	declaration
+game/native/layout.h	n64_member_bytes	declaration
 game/runtime/pp_registry.c	*	call registry by ROM address: test infrastructure (libgamecore_registry.a, linked by the oracles, diffcheck and the registry checks; not by the runner or the apps)
 game/runtime/registry_prod.c	*	call registry by ROM address: test infrastructure (libgamecore_registry.a, linked by the oracles, diffcheck and the registry checks; not by the runner or the apps)
 game/runtime/hand_adapters.c	*	call registry by ROM address: test infrastructure (libgamecore_registry.a, linked by the oracles, diffcheck and the registry checks; not by the runner or the apps)
@@ -41,7 +41,7 @@ game/render/rdl_text_printf.c	pp_thunk_text_printf	registry thunk of text_printf
 game/render/rdl_text_printf.c	pp_info_text_printf	registry entry of the thunk (above)
 game/render/rdl_text.h	rdl_args_from_pp	the argument decoder of the two vararg registry thunks (rdl_text_sprintf.c, rdl_text_printf.c), its only callers
 game/audio/venue_placements_spawn.c	placement_objects_import	placement_objects_import: called only by the diffcheck harness (dc-pre rows of tools/native/dc_headers.tsv) to make the placement object table from the key words a recorded image holds
-game/audio/venue_placements_spawn.c	pools_allocate	under NAT_HARNESS() only (!pp_prefer_ports; the library sets pp_prefer_ports = 1, pp_registry.c): the key word a recorded image holds after the original's pass
+game/audio/venue_placements_spawn.c	pools_allocate	under N64_HARNESS() only (!pp_prefer_ports; the library sets pp_prefer_ports = 1, pp_registry.c): the key word a recorded image holds after the original's pass
 game/runtime/pp_registry.h	*	declarations of the call registry by ROM address (PPArg, pp_call_*, PPPortInfo): included by the registry, the shims, the hand-adapter tables, the oracles and diffcheck only
 game/runtime/pp_shadow.h	*	the N64 view of the shadow stacks (harness frames PP_FRAME / PP_FRAME_ROM, pp_sp_n64, pp_p_slow, pp_shim_bzero): test infrastructure only
 game/runtime/pp_shadow.c	*	the accessors slow path and the address-range clear of the shims: libgamecore_registry.a only

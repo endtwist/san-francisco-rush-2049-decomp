@@ -13,9 +13,9 @@
  
  *
  */
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
-#include "native/nat_locks.h"
+#include "native/mutexes.h"
 
 #define PAUSE_KIND walk_disable
 #define PAUSE_KIND_RUMBLE 6
@@ -57,31 +57,31 @@ s32 pause_rumble_status_draw(Blit *blit)
     pp_text_depth_set(0.0f);
     humans = num_humans;
     for (p = 0; p < humans; p++) {
-        if (NAT_AT(paks, NAT_AT(players, p).port).rumble_pak == 0)
+        if (ARRAY_AT(paks, ARRAY_AT(players, p).port).rumble_pak == 0)
             all_have_pak = 0;
     }
     if (!all_have_pak) {
         s32 x;
         s32 y;
 
-        nat_font_set_locked(FONT_STATUS);
+        font_set_guarded(FONT_STATUS);
         x = (s16)pause_pos[1].x;
         y = (s16)(pause_pos[1].y - pp_text_line_height() / 2);
         pp_text_color_set(0x16);
         text_draw_centred(x, y, lang_table_string(lang_text.strs, TEXT_NO_PAK_ANY));
     }
-    nat_font_set_locked(FONT_PLAYERS);
+    font_set_guarded(FONT_PLAYERS);
     pp_text_color_set(1);
     for (p = 0; p < num_humans; p++) {
-        const PausePos *at = &NAT_AT(pause_pos, 4 * (num_humans - 1) + p);
+        const PausePos *at = &ARRAY_AT(pause_pos, 4 * (num_humans - 1) + p);
         s32 x = (s16)at->x;
         s32 y = (s16)(at->y - pp_text_line_height());
         const u8 *status;
 
         pp_text_color_set((s32)PLAYER_TEXT_COLOR[p]);
-        text_draw_centred(x, y, NAT_AT(players, p).profile->slot->name);
+        text_draw_centred(x, y, ARRAY_AT(players, p).profile->slot->name);
         y = (s16)(y + pp_text_line_height());
-        status = lang_table_string(lang_text.strs, NAT_AT(paks, NAT_AT(players, p).port).rumble_pak == 0 ? TEXT_PAK_NO : TEXT_PAK_YES);
+        status = lang_table_string(lang_text.strs, ARRAY_AT(paks, ARRAY_AT(players, p).port).rumble_pak == 0 ? TEXT_PAK_NO : TEXT_PAK_YES);
         pp_text_color_set(1);
         text_draw_centred(x, y, status);
     }

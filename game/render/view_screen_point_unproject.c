@@ -8,14 +8,14 @@
  * ROM: 0x800A6094 (284 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 
 /* The view descriptor members (view_projections; the names are the model's): invx is the x scale,
  * invy the y scale, w and h the projection factors, nearz and farz the screen centre. */
 void view_screen_point_unproject(s32 view, const s16 *screen, const View *cam, f32 depth, f32 *out)
 {
-    const ViewDesc *desc = &NAT_AT(view_projections, view);
+    const ViewDesc *desc = &ARRAY_AT(view_projections, view);
     f32 x = (((f32)(s32)screen[0] - desc->nearz) * depth) / (desc->invx * desc->w);
     f32 point[3];
     f32 world[3];

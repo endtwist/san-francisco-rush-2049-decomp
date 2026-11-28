@@ -4,12 +4,12 @@
  * Draws a nine-glyph time for each player who has just finished a lap, fading it over the last 3 seconds with screen_fade_set(t * 255 / 3), and ends
  * each player's glyph loop with screen_fade_set(-1.0), which clears the fade again. The blit argument is not used. The timers are laptime_timer[],
  * the lap times split_time[], the anchors laptime_pos[]. The digits and the one-glyph string are locals. A player count outside 1..4 is a fault
- * (NAT_AT).
+ * (ARRAY_AT).
  *
  * ROM: 0x801084D4 (1500 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "frontend/text_native.h"
 s32 pp_font_char_width(u16 id);
 
@@ -43,15 +43,15 @@ s32 pp_hud_laptime_popup_anim(Blit *blit)
     pp_text_spacing_set(old_spacing);
     for (i = 0; i < nplayers; i++) {
         if (walk_disable == 0) {
-            NAT_AT(laptime_timer, i) = NAT_AT(laptime_timer, i) - tick_dt;
+            ARRAY_AT(laptime_timer, i) = ARRAY_AT(laptime_timer, i) - tick_dt;
         }
-        t = NAT_AT(laptime_timer, i);
-        if (t <= 0.0f || NAT_AT(game_car, i).place_locked == 1) {
-            NAT_AT(laptime_timer, i) = 0.0f;
+        t = ARRAY_AT(laptime_timer, i);
+        if (t <= 0.0f || ARRAY_AT(game_car, i).place_locked == 1) {
+            ARRAY_AT(laptime_timer, i) = 0.0f;
             continue;
         }
         half_width = (6 * width1 + 2 * width2) / 2;
-        ms = pp_f2i_s32(NAT_AT(split_time, i) * 1000.0f);
+        ms = pp_f2i_s32(ARRAY_AT(split_time, i) * 1000.0f);
         ms = ms < 0 ? 0 : ms;
         digits[0] = (u8)(ms / 600000 + 48);
         digits[1] = (u8)((ms / 60000) % 10 + 48);
@@ -66,7 +66,7 @@ s32 pp_hud_laptime_popup_anim(Blit *blit)
         if (t < 3.0f) {
             screen_fade_set((f32)pp_f2i_s32((t * 255.0f) / 3.0f));
         }
-        anchor = &NAT_AT(laptime_pos, (nplayers - 1) * 4 + i);
+        anchor = &ARRAY_AT(laptime_pos, (nplayers - 1) * 4 + i);
         y = (s16)anchor->y;
         px = anchor->x - half_width;
         for (j = 0; j < 9; j++) {

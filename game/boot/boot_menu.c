@@ -22,7 +22,7 @@
  */
 #include "native/types.h"
 #include "native/lang_table.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "render/rdl_text.h"
 
 #define MENU_ROWS 10        /* menu rows (the other records of menu_rows are the markers and the scenery) */
@@ -124,7 +124,7 @@ void fe_menu_enter(void)
         if (row->handle != -1)
             continue;
         xform_identity(&row->xf);
-        name = NAT_AT(menu_row_names, row->string_id);
+        name = ARRAY_AT(menu_row_names, row->string_id);
         s = pp_res_record_find_by_name(name, 0, last_bank(), 1);
         id = row->string_id;
         fl = id == 0 || id == 1 ? 0x42000u : 0u;
@@ -185,7 +185,7 @@ void fe_menu_enter(void)
     menu_action = 0;
     controller_and_player_input_clear();
     if (cheat_menu_on == 0) {
-        cheat_seq = &NAT_AT(cheat_codes, 21);
+        cheat_seq = &ARRAY_AT(cheat_codes, 21);
         code_deadline = 0.0f;
         cheat_step = 0;
     }
@@ -380,7 +380,7 @@ static void menu_pos(const f32 *node, s16 xy[2])
 const u8 *boot_online_row_label(s32 row);   /* boot_online.c: the ONLINE label of row 5 (NULL: the game's own) */
 static const u8 *row_label(s32 i)
 {
-    u32 column = nat_be16(lang_text.header, 0x28);
+    u32 column = bytes_be16(lang_text.header, 0x28);
     const u8 *online = boot_online_row_label(i);
 
     if (online != NULL)

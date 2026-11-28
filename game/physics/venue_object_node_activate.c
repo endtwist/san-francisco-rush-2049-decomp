@@ -14,7 +14,7 @@
  *
  * ROM: 0x800AB7D8
  */
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "movcoll_native.h"
 #include "venue_native.h"
 #include "race/object_hit.h"
@@ -38,7 +38,7 @@ static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
  * and for an object with a moving body the next body of the table, set to the object's shape record, still and upright. */
 static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 category)
 {
-    (void)nat_idx(category, VENUE_CATEGORIES);   /* a category outside the table is a fault */
+    (void)array_idx(category, VENUE_CATEGORIES);   /* a category outside the table is a fault */
 
     if (!(gstate & GSTATE_BATTLE)) {
         if (md->flags & 8) {
@@ -66,7 +66,7 @@ static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 cat
                 body->vel[i] = 0.0f;
                 body->pos[i] = 0.0f;
             }
-            body->record = &movcoll_recs[nat_idx(pp_f2i_s32(NAT_AT(object_models, node->type).value), 11)];
+            body->record = &movcoll_recs[array_idx(pp_f2i_s32(ARRAY_AT(object_models, node->type).value), 11)];
         }
     } else if ((md->flags & 8) && md->category == CATEGORY_PICKUP) {
         s32 index;
@@ -86,12 +86,12 @@ static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 cat
 
 void pp_venue_object_node_activate(Target *node)
 {
-    const ObjectModel *md = &NAT_AT(object_models, node->type);
+    const ObjectModel *md = &ARRAY_AT(object_models, node->type);
     s32 category = md->category;
 
     sound_node_state_assign(node, md, category);
     if (node->texture != -1)
-        NAT_AT(models, (s16)node->node).id = NAT_AT(texframes, node->texture).res_id;
+        ARRAY_AT(models, (s16)node->node).id = ARRAY_AT(texframes, node->texture).res_id;
     if (md->flags & 2) {
         EffectNode *animation = effect_node_alloc();
 

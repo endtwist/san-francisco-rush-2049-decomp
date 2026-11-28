@@ -2,7 +2,7 @@
  * dc_thunk_array.h -- arrays of records the loaders own, for the hand entries of the harness.
  *
  * Tables of the loaded resources (animation records, frames, palettes) are arrays of native records in host order that the loaders own and register
- * with nat_foreign_add (elem_n64 / elem_host: the N64 and the native record size). The state a case imports has them as the words of the image. An entry
+ * with foreign_add (elem_n64 / elem_host: the N64 and the native record size). The state a case imports has them as the words of the image. An entry
  * does what the loader does: dc_array_load reads `count` records of `n64_size` bytes at the N64 address through the address accessors, turns each into
  * the native record with `fill`, and registers the array; dc_array_store removes it after the call and writes the records back with `spill` (only the
  * words that changed).
@@ -11,7 +11,7 @@
 #define DC_THUNK_ARRAY_H
 #include <stdlib.h>
 #include <string.h>
-#include "nat_thunk.h"
+#include "n64_thunk.h"
 
 typedef struct DcBytes {
     u32 n64;
@@ -79,7 +79,7 @@ static inline void *dc_array_load(DcArray *t, u32 n64, u32 count, u32 n64_size, 
     t->host = (u8 *)calloc(count ? count : 1, host_size);
     for (i = 0; i < count; i++)
         fill(t->host + (size_t)i * host_size, t->bytes.buf + (size_t)i * n64_size);
-    nat_foreign_add(n64, count * n64_size, t->host, count * host_size, n64_size, host_size, "thunk array");
+    foreign_add(n64, count * n64_size, t->host, count * host_size, n64_size, host_size, "thunk array");
     return t->host;
 }
 
@@ -87,7 +87,7 @@ static inline void dc_array_store(DcArray *t)
 {
     u32 i;
 
-    nat_foreign_remove(t->host);
+    foreign_remove(t->host);
     for (i = 0; i < t->count; i++)
         t->spill(t->bytes.buf + (size_t)i * t->n64_size, t->host + (size_t)i * t->host_size);
     free(t->host);

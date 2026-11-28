@@ -9,9 +9,9 @@
  * ROM: 0x800DFB08 (152 bytes)  rf_layer_update
  *
  */
-#include "native/nat_locks.h"
-#include "native/nat_idx.h"
-#include "native/nat_bounds.h"
+#include "native/mutexes.h"
+#include "native/array_idx.h"
+#include "native/array_bounds.h"
 #include "audio/snd_layer.h"
 
 
@@ -42,7 +42,7 @@ static f32 nth_div(int n) { return n == 1 ? 2.0f : n == 2 ? 4.0f : 8.0f; }
 /* stops layer k of the slot's sound state: frees its voice and re-initialises the layer record */
 static void layer_stop(layers_t *l, s32 k)
 {
-    snd_free(l->handle[nat_idx(k, 3)]);
+    snd_free(l->handle[array_idx(k, 3)]);
     snd_layer_reset(snd_layer_impact(l, k));
 }
 
@@ -50,7 +50,7 @@ static void layer_stop(layers_t *l, s32 k)
    the layer record: layer k of the slot's three) */
 void rf_layer_update(layers_t *l, s32 k, f32 level, f32 style)
 {
-    k = (s32)nat_idx(k, 3);
+    k = (s32)array_idx(k, 3);
     if (level != l->level[k]) {
         l->level[k] = level;
         snd_volume_set(l->handle[k], level);
@@ -60,9 +60,9 @@ void rf_layer_update(layers_t *l, s32 k, f32 level, f32 style)
 
         l->style[k] = style;
         handle = l->handle[k];
-        nat_lock_take(NAT_LOCK_SOUND);
+        mutex_take(MUTEX_SOUND);
         snd_params_set(handle, -2.0f, -2.0f, -2.0f, style);
-        nat_lock_give(NAT_LOCK_SOUND);
+        mutex_give(MUTEX_SOUND);
     }
 }
 
@@ -102,7 +102,7 @@ void rf_car_surface_layers(Car *car)
             C += x / nth_div(nc);
         }
     }
-    l = &NAT_AT(layers, slot);
+    l = &ARRAY_AT(layers, slot);
     if (A < B && C < B) {
         f32 st;
         f32 lv;

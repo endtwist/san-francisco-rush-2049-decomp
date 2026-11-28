@@ -5,7 +5,7 @@
  * back through the accessors. When the result is the vector itself (the function reads the vector again for every column, after the earlier columns
  * were written) both are one local array.
  */
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_thunk.h"
 
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 

@@ -14,8 +14,8 @@
  */
 #include "native/types.h"
 #include "dl_bytes.h"
-#include "native/nat.h"
-#include "native/nat_gbi.h"
+#include "native/layout.h"
+#include "native/gbi.h"
 
 void dl_vtx_records_mark_at(u32 vtx, s32 flag);
 

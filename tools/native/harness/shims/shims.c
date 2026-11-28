@@ -14,8 +14,8 @@
  * ROM: none (C helper)
  */
 #include "runtime/shims/pp_shims.h"
-#include "native/nat_lib.h"
-#include "nat_nb.h"
+#include "native/lib.h"
+#include "n64_nb.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -56,13 +56,13 @@ u32 pp_shim_bcopy(u32 src, u32 dst, s32 n)
     if (dst - src < len || src - dst < len) {       /* the ranges overlap: one buffer, so the copy sees its own writes */
         u32 lo = dst < src ? dst : src, hi = (dst < src ? src : dst) + len;
         u8 *span = nb_load(lo, hi - lo, &orig);
-        nat_bcopy(span + (src - lo), span + (dst - lo), n);
+        lib_bcopy(span + (src - lo), span + (dst - lo), n);
         nb_store(lo, span, orig, hi - lo);
         nb_free(span);
     } else {
         u8 *dbuf = nb_load(dst, len, &orig);
         u8 *sbuf = nb_load(src, len, NULL);
-        nat_bcopy(sbuf, dbuf, n);
+        lib_bcopy(sbuf, dbuf, n);
         nb_store(dst, dbuf, orig, len);
         nb_free(dbuf);
         nb_free(sbuf);
@@ -79,7 +79,7 @@ s32 pp_shim_bcmp(u32 a, u32 b, s32 n)
         u32 len = (u32)n - done < 4096u ? (u32)n - done : 4096u;
         u8 *pa = nb_load(a + done, len, NULL);
         u8 *pb = nb_load(b + done, len, NULL);
-        s32 differ = nat_bcmp(pa, pb, (s32)len);
+        s32 differ = lib_bcmp(pa, pb, (s32)len);
         nb_free(pa);
         nb_free(pb);
         if (differ) return 1;
@@ -94,8 +94,8 @@ s32 pp_shim_bcmp(u32 a, u32 b, s32 n)
  *   __isinf(x) = 1 iff exp == 0x7FF and mantissa != 0   (NaN)
  *   __isnan(x) = 1 iff exp == 0x7FF and mantissa == 0   (+-Inf)
  * fcvt (gen/vsprintf.c) calls them exactly like that ("NaN" vs "Inf"). */
-s32 pp_shim_isinf(f64 x) { return nat_dbl_is_nan(x); }
-s32 pp_shim_isnan(f64 x) { return nat_dbl_is_inf(x); }
+s32 pp_shim_isinf(f64 x) { return lib_dbl_is_nan(x); }
+s32 pp_shim_isnan(f64 x) { return lib_dbl_is_inf(x); }
 
 /* sprintf 0x80004990: spills a0..a3 to its arg area and calls
  * fcvt(buf, fmt, &arg2) — the ROM's BSD vsprintf (gen/vsprintf.c). Here the
@@ -132,12 +132,12 @@ s32 pp_shim_sprintf(int n, const char *sig, const PPArg *args)
 }
 
 /* libultra __sinf 0x80008730 / __cosf 0x800088F0 -> game/physics */
-static PPRet t_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_sinf(a[0].v.f); return r; }
-static PPRet t_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_cosf(a[0].v.f); return r; }
+static PPRet t_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = lib_sinf(a[0].v.f); return r; }
+static PPRet t_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = lib_cosf(a[0].v.f); return r; }
 /* libm sqrtf 0x8000E3C0: the ROM body is `jr ra; sqrt.s f0, f12` (16 bytes incl. 2 nops), one
  * IEEE single-precision square root. Callers: s3d_emitter_calc (wave2/musyx override pp_call) and
  * inline jal sites in the game image. */
-static PPRet t_sqrtf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_sqrtf(a[0].v.f); return r; }
+static PPRet t_sqrtf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = lib_sqrtf(a[0].v.f); return r; }
 
 /* ======================================================================
  * class 'a' — scheduler / VI time (assembly of the ROM library, not byte-matched C)
@@ -376,7 +376,7 @@ static PPRet h_pfsdelete(const PPArg *a) { (void)a; return hw(0x8000A520u,
  * register. It reports SP_STATUS_HALT (1): halted, never YIELDED (0x100) or TASKDONE (0x80), as the host's
  * osSpTaskYielded assumes (tasks complete atomically). Batch 14. */
 static PPRet h_spgetstatus(const PPArg *a) { (void)a; return hw(0x8000D2A0u,
-    "__osSpGetStatus (inventory bzero_alt): SP_STATUS_REG hardware — returns SP_STATUS_HALT=1", nat_sp_status()); }
+    "__osSpGetStatus (inventory bzero_alt): SP_STATUS_REG hardware — returns SP_STATUS_HALT=1", lib_sp_status()); }
 
 #define INFO(var, nm, addr, sig, ret, fn, org) \
     static const PPPortInfo var = { nm, addr, sig, ret, 32, fn, org };

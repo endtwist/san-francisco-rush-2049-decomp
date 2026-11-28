@@ -23,7 +23,7 @@ void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   
 
 /* the 19 track flags of a player's unlock row: one byte each, in the order of the record's members */
 _Static_assert(sizeof(UnlockRec) == 19, "UnlockRec is 19 flag bytes");
-static const u8 *track_flags(s32 player) { return (const u8 *)&NAT_AT(unlock_tracks, player); }
+static const u8 *track_flags(s32 player) { return (const u8 *)&ARRAY_AT(unlock_tracks, player); }
 
 static s32 line_h(void) { return pp_text_line_height(); }
 
@@ -50,7 +50,7 @@ static void tint(u8 c[4], s32 team, u8 v)
 
 static const u8 *player_name(s32 player)
 {
-    return NAT_AT(players, player).profile->slot->name;
+    return ARRAY_AT(players, player).profile->slot->name;
 }
 
 void pp_results_kills_table_draw(void)
@@ -88,7 +88,7 @@ void pp_results_kills_table_draw(void)
             }
             box_colour(colour);
             if (c != 0 && r != 0)
-                tint(colour, NAT_AT(team_table, c - 1), c + 1 == r ? 0x40 : 0x80);
+                tint(colour, ARRAY_AT(team_table, c - 1), c + 1 == r ? 0x40 : 0x80);
             pp_results_cell_box_draw(x, 0x3C, colour, box_y, 0x10);
         }
     }
@@ -108,7 +108,7 @@ void pp_results_kills_table_draw(void)
             if (r == 0) {
                 s32 x = 0xA0 - cols * 60 / 2;
 
-                pp_text_color_set((s32)NAT_AT(player_text_colors, NAT_AT(team_table, c - 1)));
+                pp_text_color_set((s32)ARRAY_AT(player_text_colors, ARRAY_AT(team_table, c - 1)));
                 text = player_name(c - 1);
                 pp_text_ellipsize_to_width(name, text, 0x3C);
                 pp_text_draw((s16)(x + c * 60 + 0x1E), (s16)(y + 8), name);
@@ -121,20 +121,20 @@ void pp_results_kills_table_draw(void)
                 } else {
                     s32 x = 0xA0 - cols * 60 / 2;
 
-                    pp_text_color_set((s32)NAT_AT(player_text_colors, NAT_AT(team_table, r - 2)));
+                    pp_text_color_set((s32)ARRAY_AT(player_text_colors, ARRAY_AT(team_table, r - 2)));
                     text = player_name(r - 2);
                     pp_text_ellipsize_to_width(name, text, 0x3C);
                     pp_text_draw((s16)(x + 0x1E), (s16)(y + 8), name);
                     continue;
                 }
             } else if (r == 1) {
-                RdlArg args[] = { RDL_I(NAT_AT(game_car, player_first_byte(c - 1)).pl_kills), RDL_END };
+                RdlArg args[] = { RDL_I(ARRAY_AT(game_car, player_first_byte(c - 1)).pl_kills), RDL_END };
 
                 text = number;
                 pp_text_color_set(1);
                 pp_text_sprintf(number, fmt_kills_count, args);
             } else {
-                RdlArg args[] = { RDL_I(NAT_AT(score_grid, 4 * c + r - 6)), RDL_END };
+                RdlArg args[] = { RDL_I(ARRAY_AT(score_grid, 4 * c + r - 6)), RDL_END };
 
                 text = number;
                 pp_text_color_set(c + 1 == r ? 4 : 1);
@@ -188,7 +188,7 @@ static s32 unlocks_draw(const s8 *now, const s8 *before, s32 count, const u8 *fm
         if (second_offset == 0)
             second = lang_string(0xA8);
         else
-            second = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 4) * 4u + second_offset);
+            second = lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, 4) * 4u + second_offset);
         args[0].k = 'p';
         args[0].v.p = first;
         args[1].k = 'p';
@@ -219,26 +219,26 @@ void pp_unlocks_msg_draw(void)
         s32 cx;
         s32 i;
 
-        if (NAT_AT(new_flag, p).flag == 0)
+        if (ARRAY_AT(new_flag, p).flag == 0)
             continue;
         tracks_now = track_flags(p);
-        tracks_before = NAT_AT(old_unlock_tracks, p).track;
+        tracks_before = ARRAY_AT(old_unlock_tracks, p).track;
         k = 3;
         k += track_count(tracks_now, tracks_before, 19);
-        k += unlocks_count(NAT_AT(unlock_cars, p).car, NAT_AT(old_unlock_cars, p).car, 13);
-        k += unlocks_count(NAT_AT(unlock_circuits, p).circuit, NAT_AT(old_unlock_circuits, p).circuit, 4);
-        k += unlocks_count(NAT_AT(unlock_trans, p).trans, NAT_AT(old_unlock_trans, p).trans, 8);
-        k += unlocks_count(NAT_AT(unlock_engines, p).engine, NAT_AT(old_unlock_engines, p).engine, 9);
-        k += unlocks_count(NAT_AT(unlock_tires, p).tire, NAT_AT(old_unlock_tires, p).tire, 5);
-        k += unlocks_count(NAT_AT(unlock_frames, p).frame, NAT_AT(old_unlock_frames, p).frame, 6);
-        box = &NAT_AT(results_player_boxes, (nplayers - 1) * 4 + p);
+        k += unlocks_count(ARRAY_AT(unlock_cars, p).car, ARRAY_AT(old_unlock_cars, p).car, 13);
+        k += unlocks_count(ARRAY_AT(unlock_circuits, p).circuit, ARRAY_AT(old_unlock_circuits, p).circuit, 4);
+        k += unlocks_count(ARRAY_AT(unlock_trans, p).trans, ARRAY_AT(old_unlock_trans, p).trans, 8);
+        k += unlocks_count(ARRAY_AT(unlock_engines, p).engine, ARRAY_AT(old_unlock_engines, p).engine, 9);
+        k += unlocks_count(ARRAY_AT(unlock_tires, p).tire, ARRAY_AT(old_unlock_tires, p).tire, 5);
+        k += unlocks_count(ARRAY_AT(unlock_frames, p).frame, ARRAY_AT(old_unlock_frames, p).frame, 6);
+        box = &ARRAY_AT(results_player_boxes, (nplayers - 1) * 4 + p);
         x = box->centre_x;
         y = box->centre_y - (s32)((u32)line_h() * (u32)k) / 2;
-        if (NAT_AT(results_boxes, p).handle != NULL) {
+        if (ARRAY_AT(results_boxes, p).handle != NULL) {
             s32 x0 = box->x;
             s32 w = box->w;
 
-            pp_ui_box_move_record(NAT_AT(results_boxes, p).handle, x0, y - 4, w + x0, (u32)line_h() * (u32)k + (u32)y + 4);
+            pp_ui_box_move_record(ARRAY_AT(results_boxes, p).handle, x0, y - 4, w + x0, (u32)line_h() * (u32)k + (u32)y + 4);
         }
         pp_text_color_set(1);
         cx = (s16)x;
@@ -250,20 +250,20 @@ void pp_unlocks_msg_draw(void)
         for (i = 0; i < 19; i++) {
             if ((s8)tracks_now[i] == 0 || (s8)tracks_before[i] != 0)
                 continue;
-            text_centred(cx, y, NAT_AT(track_name_strings, i));
+            text_centred(cx, y, ARRAY_AT(track_name_strings, i));
             y += line_h();
         }
         for (i = 0; i < 13; i++) {
-            if (NAT_AT(unlock_cars, p).car[i] == 0 || NAT_AT(old_unlock_cars, p).car[i] != 0)
+            if (ARRAY_AT(unlock_cars, p).car[i] == 0 || ARRAY_AT(old_unlock_cars, p).car[i] != 0)
                 continue;
-            text_centred(cx, y, NAT_AT(car_name_strings, i));
+            text_centred(cx, y, ARRAY_AT(car_name_strings, i));
             y += line_h();
         }
-        y = unlocks_draw(NAT_AT(unlock_circuits, p).circuit, NAT_AT(old_unlock_circuits, p).circuit, 4, fmt_unlock_circuits, 0x58, 0, cx, y, line);
-        y = unlocks_draw(NAT_AT(unlock_trans, p).trans, NAT_AT(old_unlock_trans, p).trans, 8, fmt_unlock_trans, 8, 4, cx, y, line);
-        y = unlocks_draw(NAT_AT(unlock_engines, p).engine, NAT_AT(old_unlock_engines, p).engine, 9, fmt_unlock_engines, 0xC, 0xC, cx, y, line);
-        y = unlocks_draw(NAT_AT(unlock_tires, p).tire, NAT_AT(old_unlock_tires, p).tire, 5, fmt_unlock_tires, 0xE, 0x10, cx, y, line);
-        y = unlocks_draw(NAT_AT(unlock_frames, p).frame, NAT_AT(old_unlock_frames, p).frame, 6, fmt_unlock_frames, 0x10, 0x14, cx, y, line);
+        y = unlocks_draw(ARRAY_AT(unlock_circuits, p).circuit, ARRAY_AT(old_unlock_circuits, p).circuit, 4, fmt_unlock_circuits, 0x58, 0, cx, y, line);
+        y = unlocks_draw(ARRAY_AT(unlock_trans, p).trans, ARRAY_AT(old_unlock_trans, p).trans, 8, fmt_unlock_trans, 8, 4, cx, y, line);
+        y = unlocks_draw(ARRAY_AT(unlock_engines, p).engine, ARRAY_AT(old_unlock_engines, p).engine, 9, fmt_unlock_engines, 0xC, 0xC, cx, y, line);
+        y = unlocks_draw(ARRAY_AT(unlock_tires, p).tire, ARRAY_AT(old_unlock_tires, p).tire, 5, fmt_unlock_tires, 0xE, 0x10, cx, y, line);
+        y = unlocks_draw(ARRAY_AT(unlock_frames, p).frame, ARRAY_AT(old_unlock_frames, p).frame, 6, fmt_unlock_frames, 0x10, 0x14, cx, y, line);
     }
 }
 
@@ -302,13 +302,13 @@ static void ghost_box(s32 lines, const u8 *str)
 /* the entry a save port holds */
 static const PakEntry *port_entry(s32 port)
 {
-    return NAT_AT(pak_port_slots, port).slot->entry;
+    return ARRAY_AT(pak_port_slots, port).slot->entry;
 }
 
 /* the name of a save port */
 static const u8 *port_name(s32 port)
 {
-    return NAT_AT(ui_word_table, port);
+    return ARRAY_AT(ui_word_table, port);
 }
 
 void pp_ghost_save_draw(void)
@@ -369,7 +369,7 @@ void pp_ghost_save_draw(void)
             pp_text_color_set(i == ghost_save_row ? 0x16 : 1);
             time_text[0] = 0;
             if (i == 1) {
-                s32 state = NAT_AT(ghost_port_status, ghost.save_port);
+                s32 state = ARRAY_AT(ghost_port_status, ghost.save_port);
 
                 switch (state) {
                 case -5: text = lang_string(0x280); break;
@@ -383,7 +383,7 @@ void pp_ghost_save_draw(void)
 
                     text = entry->name;
                     ghost_time(time_text, fmt_ghost_entry_time, entry->score);
-                    state = NAT_AT(ghost_port_status, ghost.save_port);
+                    state = ARRAY_AT(ghost_port_status, ghost.save_port);
                     break;
                 }
                 default: break;
@@ -394,7 +394,7 @@ void pp_ghost_save_draw(void)
                 text = lang_label(0x5C, (u32)i);
             }
             if (i == 2) {
-                s32 state = NAT_AT(ghost_port_status, ghost.save_port);
+                s32 state = ARRAY_AT(ghost_port_status, ghost.save_port);
 
                 if (state != 0 && state != 1)
                     pp_text_color_set(4);

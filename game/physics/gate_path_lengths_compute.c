@@ -14,8 +14,8 @@
  *
  * ROM: 0x800B93A8
  */
-#include "native/nat_track_b6.h"
-#include "native/nat_bounds.h"
+#include "native/track_b6.h"
+#include "native/array_bounds.h"
 
 /* a route point with its speed byte */
 typedef struct RoutePtW { s16 x, y, z; u8 speed; } RoutePtW;
@@ -29,8 +29,8 @@ s16 path_point_next(s16 point, s16 path);
 /* the weighted length of the segment from point a to point b */
 static f32 segment_time(const RoutePtW *pts, s32 a, s32 b)
 {
-    const RoutePtW *p = &pts[nat_idx(a, ROUTE_PTS_MAX)];
-    const RoutePtW *q = &pts[nat_idx(b, ROUTE_PTS_MAX)];
+    const RoutePtW *p = &pts[array_idx(a, ROUTE_PTS_MAX)];
+    const RoutePtW *q = &pts[array_idx(b, ROUTE_PTS_MAX)];
     f32 dx = (f32)(q->x - p->x);
     f32 dy = (f32)(q->y - p->y);
     f32 dz = (f32)(q->z - p->z);
@@ -52,7 +52,7 @@ void gate_path_lengths_compute(const RoutePtW *pts)
 
         cur = pass == 0 ? cp_hdr.arming_checkpoint : finish;
         do {
-            Checkpoint *c = &NAT_AT(checkpoints, cur);
+            Checkpoint *c = &ARRAY_AT(checkpoints, cur);
             s32 stop;
             s16 i;
             f32 len = 0.0f;
@@ -66,7 +66,7 @@ void gate_path_lengths_compute(const RoutePtW *pts)
             if (next < cur)
                 stop = route_count(0);
             else
-                stop = (u16)cp_first_point(&NAT_AT(checkpoints, next), 0);
+                stop = (u16)cp_first_point(&ARRAY_AT(checkpoints, next), 0);
             stop -= 1;
             i = cp_first_point(c, 0);
             for (; i < stop; i = (s16)(i + 1))
@@ -75,10 +75,10 @@ void gate_path_lengths_compute(const RoutePtW *pts)
             n0 = (s16)path_point_next(i, 0);
             n1 = (s16)path_point_next(i, 0);
             n2 = (s16)path_point_next(i, 0);
-            p = &pts[nat_idx(i, ROUTE_PTS_MAX)];
-            dx = (f32)(pts[nat_idx(n0, ROUTE_PTS_MAX)].x - p->x);
-            dy = (f32)(pts[nat_idx(n1, ROUTE_PTS_MAX)].y - p->y);
-            dz = (f32)(pts[nat_idx(n2, ROUTE_PTS_MAX)].z - p->z);
+            p = &pts[array_idx(i, ROUTE_PTS_MAX)];
+            dx = (f32)(pts[array_idx(n0, ROUTE_PTS_MAX)].x - p->x);
+            dy = (f32)(pts[array_idx(n1, ROUTE_PTS_MAX)].y - p->y);
+            dz = (f32)(pts[array_idx(n2, ROUTE_PTS_MAX)].z - p->z);
             len += sqrtf(dz * dz + (dx * dx + dy * dy)) / ((f32)p->speed * route_speed_scale);
             *(pass == 0 ? &c->timer_a : &c->timer_b) = (s16)pp_f2i_s32(len);
             cur = next;
@@ -92,12 +92,12 @@ void gate_path_lengths_compute(const RoutePtW *pts)
     sum = 0.0f;
     do {
         next = (s16)(sum_cp + 1);
-        sum += (f32)NAT_AT(checkpoints, sum_cp).timer_b;
+        sum += (f32)ARRAY_AT(checkpoints, sum_cp).timer_b;
         if (sum_cp == cp_hdr.count - 1)
             next = cp_hdr.loop_checkpoint;
         sum_cp = next;
     } while (next != finish);
     third = sum / 30.0f;
     cp_hdr.start_time = (s16)pp_f2i_s32((f32)cp_hdr.start_time + third);
-    NAT_AT(checkpoints, finish).timer_b = (s16)pp_f2i_s32((f32)NAT_AT(checkpoints, finish).timer_b + third);
+    ARRAY_AT(checkpoints, finish).timer_b = (s16)pp_f2i_s32((f32)ARRAY_AT(checkpoints, finish).timer_b + third);
 }

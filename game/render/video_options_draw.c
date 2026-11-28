@@ -16,7 +16,7 @@
  * ROM: 0x800B59F0 (1372 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -44,8 +44,8 @@ void video_options_draw(void)
         return;
     y = 100.0f;
     for (i = 0; i < ROWS; i++) {
-        VideoNode *row = &NAT_AT(video_nodes, i);
-        VideoNode *right = &NAT_AT(video_nodes, i + ROWS);
+        VideoNode *row = &ARRAY_AT(video_nodes, i);
+        VideoNode *right = &ARRAY_AT(video_nodes, i + ROWS);
         void *name;
 
         /* the selected row turns up to pi, the others back to 0 */
@@ -83,7 +83,7 @@ void video_options_draw(void)
         name = (pp_MBOX_FindTexture_Err((const char *)(&button_names[HALF_PI_F < row->ang ? 0 : 16]), &(s16){0}, 0, (s32)(s8)(lang.language - 1), 1));
         pp_scene_node_tex_set((s16)row->node, (NlTexture *)name, -1);
         pp_scene_node_tex_set((s16)right->node, (NlTexture *)name, -1);
-        if (NAT_AT(video_options_slot_active, i).active == 0) {
+        if (ARRAY_AT(video_options_slot_active, i).active == 0) {
             scene_node_hide(row->node, 1, ALL_VIEWS);
             scene_node_hide(right->node, 1, ALL_VIEWS);
         } else {
@@ -97,18 +97,18 @@ void video_options_draw(void)
     }
 
     /* the cursor model: spins once a second, sits at the selected row's height (scaled to the depth of its own plane) and follows it */
-    memcpy(old_pos, &NAT_AT(video_nodes, 8).pos[0], sizeof old_pos);
-    NAT_AT(video_nodes, 8).ang = NAT_AT(video_nodes, 8).ang + TWO_PI_F * tick_dt;
-    if (TWO_PI_F < NAT_AT(video_nodes, 8).ang)
-        NAT_AT(video_nodes, 8).ang = NAT_AT(video_nodes, 8).ang - TWO_PI_F;
-    memcpy(&NAT_AT(video_nodes, 8).mat[0], identity, sizeof identity);
-    NAT_AT(video_nodes, 8).pos[0] = -1.6e2f;
-    NAT_AT(video_nodes, 8).pos[2] = 225.0f;
-    NAT_AT(video_nodes, 8).pos[1] = (sel_y * 225.0f) / 300.0f;
+    memcpy(old_pos, &ARRAY_AT(video_nodes, 8).pos[0], sizeof old_pos);
+    ARRAY_AT(video_nodes, 8).ang = ARRAY_AT(video_nodes, 8).ang + TWO_PI_F * tick_dt;
+    if (TWO_PI_F < ARRAY_AT(video_nodes, 8).ang)
+        ARRAY_AT(video_nodes, 8).ang = ARRAY_AT(video_nodes, 8).ang - TWO_PI_F;
+    memcpy(&ARRAY_AT(video_nodes, 8).mat[0], identity, sizeof identity);
+    ARRAY_AT(video_nodes, 8).pos[0] = -1.6e2f;
+    ARRAY_AT(video_nodes, 8).pos[2] = 225.0f;
+    ARRAY_AT(video_nodes, 8).pos[1] = (sel_y * 225.0f) / 300.0f;
     if (video_options.snap_rows == 0) {
         f32 prev_y = old_pos[1];
 
-        y = NAT_AT(video_nodes, 8).pos[1];
+        y = ARRAY_AT(video_nodes, 8).pos[1];
         if (video_selector.selector_step < (fabsf(y - prev_y) * 60.0f) / 10.0f) {
             f32 step = (fabsf(y - prev_y) * 60.0f) / 10.0f;
 
@@ -117,14 +117,14 @@ void video_options_draw(void)
             video_selector.selector_step = step;
         }
         if (prev_y + video_selector.selector_step * tick_dt < y)
-            NAT_AT(video_nodes, 8).pos[1] = prev_y + video_selector.selector_step * tick_dt;
+            ARRAY_AT(video_nodes, 8).pos[1] = prev_y + video_selector.selector_step * tick_dt;
         else if (y < prev_y - video_selector.selector_step * tick_dt)
-            NAT_AT(video_nodes, 8).pos[1] = prev_y - video_selector.selector_step * tick_dt;
+            ARRAY_AT(video_nodes, 8).pos[1] = prev_y - video_selector.selector_step * tick_dt;
         else
             video_selector.selector_step = 1.8e2f * video_options.speed_scale;
     }
-    mat3_turn_z(NAT_AT(video_nodes, 8).ang, (f32 (*)[3])(&NAT_AT(video_nodes, 8).mat[0]));
-    mat3_tilt_x(HALF_PI_F, (f32 (*)[3])(&NAT_AT(video_nodes, 8).mat[0]));
-    mat3_scale((const f32 (*)[3])(&NAT_AT(video_nodes, 8).mat[0]), (f32 (*)[3])(&NAT_AT(video_nodes, 8).mat[0]), 0.4f);
+    mat3_turn_z(ARRAY_AT(video_nodes, 8).ang, (f32 (*)[3])(&ARRAY_AT(video_nodes, 8).mat[0]));
+    mat3_tilt_x(HALF_PI_F, (f32 (*)[3])(&ARRAY_AT(video_nodes, 8).mat[0]));
+    mat3_scale((const f32 (*)[3])(&ARRAY_AT(video_nodes, 8).mat[0]), (f32 (*)[3])(&ARRAY_AT(video_nodes, 8).mat[0]), 0.4f);
     video_options.snap_rows = 0;
 }

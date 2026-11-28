@@ -11,11 +11,11 @@
 #ifndef DC_HEAP_SEED_H
 #define DC_HEAP_SEED_H
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
-#include "native/nat_heap.h"
-#include "nat_view.h"
-#include "nat_nb.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "native/heap.h"
+#include "n64_view.h"
+#include "n64_nb.h"
 #include "core.h"
 #include <stdlib.h>
 
@@ -34,10 +34,10 @@ static u32 dc_res_slot_payload(u32 slot)
 {
     u32 data;
 
-    if (slot >= 64u || res_slots[slot].data == NULL || res_slots[slot].data == NAT_PTR_NONE)
+    if (slot >= 64u || res_slots[slot].data == NULL || res_slots[slot].data == PTR_NONE)
         return 0;
-    data = nat_map_n64(res_slots[slot].data);
-    return res_slots[slot].sub != 0 ? nat_peek_u32(data) : data;
+    data = n64_map(res_slots[slot].data);
+    return res_slots[slot].sub != 0 ? n64_peek_u32(data) : data;
 }
 
 void dc_native_heaps_seeded(void);      /* state_native.c: the heaps of the seeded words */
@@ -49,12 +49,12 @@ static void dc_heap_block_seed(u32 payload, u32 size)
 {
     if (payload == 0 || payload == 0xFFFFFFFFu)
         return;
-    Heap *heap = nat_heap_default();
+    Heap *heap = heap_default();
 
     if (heap != NULL) {
-        void *place = nat_map_host(payload);
-        Block *block = nat_heap_is_place(place) ? nat_heap_block_find(heap, place, 0) : NULL;
-        if (block != NULL && block->next != NULL && !nat_is_token(block->next) && block->next->pos > block->pos + 32u
+        void *place = n64_map_host(payload);
+        Block *block = heap_is_place(place) ? heap_block_of_payload(heap, place, 0) : NULL;
+        if (block != NULL && block->next != NULL && !is_token(block->next) && block->next->pos > block->pos + 32u
             && block->next->pos - block->pos - 32u < size)
             size = block->next->pos - block->pos - 32u;              /* the case holds the next header: the blocks are contiguous, the payload ends there
                                                                       * (a longer size reached over that header and ended its Block record) */
@@ -64,7 +64,7 @@ static void dc_heap_block_seed(u32 payload, u32 size)
             return;                                               /* a recorded chain without a block for the payload: nothing to add */
         if (payload - 32u < heap->origin + 36u || payload + size > heap->end)
             return;
-        dc_seed_word(payload - 32u + 0, NAT_HEAP_MAGIC);          /* a case that read no block of the heap: the payload's block is its one block */
+        dc_seed_word(payload - 32u + 0, HEAP_MAGIC);          /* a case that read no block of the heap: the payload's block is its one block */
         dc_seed_word(payload - 32u + 4, 0);
         dc_seed_word(payload - 32u + 8, 0);
         dc_seed_word(payload - 32u + 12, size);
@@ -78,13 +78,13 @@ static void dc_heap_block_seed(u32 payload, u32 size)
     {
         u32 header = dc_heap_seed_header != 0 ? dc_heap_seed_header : 0x807F0000u, first = payload - 32u;
 
-        dc_seed_word(first + 0, NAT_HEAP_MAGIC);                  /* the block of the payload: magic, next, prev, size, owner, used / tag / lock */
+        dc_seed_word(first + 0, HEAP_MAGIC);                  /* the block of the payload: magic, next, prev, size, owner, used / tag / lock */
         dc_seed_word(first + 4, 0);
         dc_seed_word(first + 8, 0);
         dc_seed_word(first + 12, size);
         dc_seed_word(first + 16, 0);
         dc_seed_word(first + 20, 0x01000000u);
-        dc_seed_word(header + 0, NAT_HEAP_MAGIC);                 /* the heap: magic, next, first, last, end, handle table */
+        dc_seed_word(header + 0, HEAP_MAGIC);                 /* the heap: magic, next, first, last, end, handle table */
         dc_seed_word(header + 4, 0);
         dc_seed_word(header + 8, first);
         dc_seed_word(header + 12, first);
@@ -99,30 +99,30 @@ static void dc_heap_block_seed(u32 payload, u32 size)
 }
 
 /* pak_block_verify with `both` set sums the deflated stream behind the ghost header, and the native code bounds that stream by the header's heap block
- * (ghost_stream: nat_heap_block_size); the original summed `bytes` bytes behind the header without asking, so a recorded case holds no heap of the block.
+ * (ghost_stream: heap_block_size_of); the original summed `bytes` bytes behind the header without asking, so a recorded case holds no heap of the block.
  * The block is the header (88 bytes) and its stream: the payload the slot's entry names (slot->entry, entry->ghost (+0x28), handle->header), seeded
  * as the one block of a heap whose header lies right below it (the block is low in RDRAM, below the 0x807F0000 of a resource seed). */
 static void dc_ghost_block_seed(u32 slot, s32 both)
 {
     u32 entry, handle, header;
 
-    if (both == 0 || slot == 0 || (entry = nat_peek_u32(slot)) == 0 || (handle = nat_peek_u32(entry + 0x28u)) == 0 || (header = nat_peek_u32(handle)) == 0)
+    if (both == 0 || slot == 0 || (entry = n64_peek_u32(slot)) == 0 || (handle = n64_peek_u32(entry + 0x28u)) == 0 || (header = n64_peek_u32(handle)) == 0)
         return;
     dc_heap_seed_header = header - 32u - 36u;
-    dc_heap_block_seed(header, 88u + nat_peek_u32(header + 0x3Cu));
+    dc_heap_block_seed(header, 88u + n64_peek_u32(header + 0x3Cu));
     dc_heap_seed_header = 0;
 }
 
 /* The request array of the running DMA list (pi_list.requests) is a table of typed records the callers of dma_list_start own (PiRequest: the length, the
  * source word and the destination pointer); in a recorded case it is words of a heap block whose header the case does not hold. The pre-statement makes
- * the list's `count` requests the PiRequest records at the array's address (nat_obj_array_at: the model's arraycount row pi_list.requests, pi_list.count): their members are
+ * the list's `count` requests the PiRequest records at the array's address (n64_obj_array_at: the model's arraycount row pi_list.requests, pi_list.count): their members are
  * imported from the words (the destination a pointer into the live memory view), and the export writes them back. */
 static void dc_pi_requests_view(void)
 {
     u32 count = pi_list.count;
 
-    if (pi_list.requests == NULL || pi_list.requests == NAT_PTR_NONE || count == 0 || nat_obj_n64(pi_list.requests) != 0)
+    if (pi_list.requests == NULL || pi_list.requests == PTR_NONE || count == 0 || n64_obj_n64(pi_list.requests) != 0)
         return;
-    pi_list.requests = (PiRequest *)nat_obj_array_at(NAT_SID_PiRequest, nat_map_n64(pi_list.requests));
+    pi_list.requests = (PiRequest *)n64_obj_array_at(SID_PiRequest, n64_map(pi_list.requests));
 }
 #endif

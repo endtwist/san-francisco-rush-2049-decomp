@@ -9,9 +9,9 @@
  *
  * ROM: 0x800D1004
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 _Static_assert(offsetof(Car, W_z) - offsetof(Car, F_x) == 17 * sizeof(f32), "Car.F .. W is not 18 consecutive floats");
 _Static_assert(offsetof(Car, UV_22) - offsetof(Car, UV_00) == 8 * sizeof(f32), "Car.UV is one 3x3 matrix");
@@ -29,7 +29,7 @@ void initialize(Car *car)
 {
     f32 *const vectors = &car->F_x;
     f32 *const uv = &car->UV_00;
-    CarData *rec = &NAT_AT(game_car, car->slot);
+    CarData *rec = &ARRAY_AT(game_car, car->slot);
     s32 i;
 
     car->pitchangle = 0.0f;
@@ -43,7 +43,7 @@ void initialize(Car *car)
     car->thumpthreshold = car_init_thumpthreshold;
     car->thumpflag = 0;
     for (i = 0; i < 18; i++)
-        vectors[NAT_IDX(i, 18)] = 0.0f;
+        vectors[ARRAY_IDX(i, 18)] = 0.0f;
     car->engangvel = 0.0f;
     mat3_copy(identity_matrix, uv);
     if (cheat_super_speed.super_speed) {

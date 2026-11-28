@@ -11,10 +11,10 @@
  * pulse rings); the bombs of a car are bomb_slots[owner]; the scene nodes are models[]. The effect node's `link` word is the object.
  */
 #include "battle.h"
-#include "native/nat_table.h"
+#include "native/table.h"
 
 /* the scene node `h` of the models table */
-#define NODE(h) (NAT_AT(models, (h)))
+#define NODE(h) (ARRAY_AT(models, (h)))
 
 /* Dropped battle bomb. event 0 -> the entity is released and nothing else. Paused: nothing. First call (flag 1 of the object clear): the owner's table gets the bomb
  * (with 3 bombs already placed the oldest, the largest age above 0, is forced to 121 s); the ground probe at the blast point orients the object; the body object
@@ -36,10 +36,10 @@ void battle_bomb(EffectNode *entity, s32 event)
     if (walk_disable != 0)
         return;
     s3 = level_object_of(entity->link);   /* the effect node links the pool record: the root element, not the AnimObj or Target view of the same bytes */
-    s4 = NAT_RECORD_AT(BombState, s3->ctrl);   /* the control word of a bomb object is its state record */
+    s4 = RECORD_AT(BombState, s3->ctrl);   /* the control word of a bomb object is its state record */
     if (!(s3->flags & 1)) {
         s32 owner = s3->owner;
-        BombSlots *tab = &NAT_AT(bomb_slots, owner);
+        BombSlots *tab = &ARRAY_AT(bomb_slots, owner);
         f32 mat[9];
         f32 hit[3];
         u32 color;
@@ -66,13 +66,13 @@ void battle_bomb(EffectNode *entity, s32 event)
             if (oldest != -1) {
                 tab->bomb[oldest]->age = 121.0f;
                 owner = s3->owner;
-                tab = &NAT_AT(bomb_slots, owner);
+                tab = &ARRAY_AT(bomb_slots, owner);
             }
         }
         for (k = 0; k < 4; k++) {
             if (tab->bomb[k] == NULL) {
                 tab->bomb[k] = s3;
-                NAT_AT(bomb_slots, s3->owner).count = NAT_AT(bomb_slots, s3->owner).count + 1;
+                ARRAY_AT(bomb_slots, s3->owner).count = ARRAY_AT(bomb_slots, s3->owner).count + 1;
                 break;
             }
         }
@@ -89,9 +89,9 @@ void battle_bomb(EffectNode *entity, s32 event)
         s4->frame = 0;
         s4->blink = 0.0f;
         {
-            s32 team = NAT_AT(team_table, s3->owner);
+            s32 team = ARRAY_AT(team_table, s3->owner);
 
-            color = battle_color_word(NAT_AT(team_light_color, team).r, NAT_AT(team_light_color, team).g, NAT_AT(team_light_color, team).b, 0xFF);
+            color = battle_color_word(ARRAY_AT(team_light_color, team).r, ARRAY_AT(team_light_color, team).g, ARRAY_AT(team_light_color, team).b, 0xFF);
         }
         (mat3_copy)(s3->uv, s4->ring_xf[0].m);
         (mat3_copy)(s3->uv, s4->ring_xf[1].m);
@@ -130,7 +130,7 @@ void battle_bomb(EffectNode *entity, s32 event)
             battle_node_texture_set((s16)s4->body, battle_texture((u16)team_frame[4]));
         } else {
             s4->frame = 1;
-            battle_node_texture_set((s16)s4->body, battle_texture((u16)NAT_AT(team_frame, NAT_AT(team_table, s3->owner))));
+            battle_node_texture_set((s16)s4->body, battle_texture((u16)ARRAY_AT(team_frame, ARRAY_AT(team_table, s3->owner))));
         }
         s4->blink = 0.0f;
     }
@@ -202,10 +202,10 @@ void battle_bomb(EffectNode *entity, s32 event)
             ObjNode *next = node->link;
 
             if ((const void *)node->obj == (const void *)s3)
-                nat_pool_node_remove((NatPool *)&obj_pool, node);
+                host_pool_node_remove((HostPool *)&obj_pool, node);
             node = next;
         }
-        tab = &NAT_AT(bomb_slots, s3->owner);
+        tab = &ARRAY_AT(bomb_slots, s3->owner);
         for (k = 0; k != 4; k++) {
             if (tab->bomb[k] == s3) {
                 tab->bomb[k] = NULL;
@@ -225,7 +225,7 @@ void battle_bomb(EffectNode *entity, s32 event)
         s4->unused = 0;
         scene_node_free((s16)s3->node, 0, 0);
         s3->flags = 0;
-        nat_pool_node_remove((NatPool *)&level_obj_pool, s3);
+        host_pool_node_remove((HostPool *)&level_obj_pool, s3);
         effect_node_free(entity, 1);
     }
 }

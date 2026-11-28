@@ -14,7 +14,7 @@
  * ROM: 0x800CE358
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
@@ -32,7 +32,7 @@ static f32 *body_centre_force(Car *c) { return &c->CENTERFORCE_x; }
 
 static CarData *player_of(const Car *c)
 {
-    return &NAT_AT(game_car, c->slot);
+    return &ARRAY_AT(game_car, c->slot);
 }
 
 void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 *pos)
@@ -77,7 +77,7 @@ void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 
     mat3_mul_vec3(rel, local_b, body_matrix(m2));
     beside = local_b[2] < box[0 * 3 + 2] && local_b[2] > box[3 * 3 + 2];
     behind = local_b[0] < box[0 * 3 + 0] && local_b[0] > box[3 * 3 + 0];
-    if (game_mode == 6 && NAT_AT(team_table, player_of(m1)->pl_car) != NAT_AT(team_table, player_of(m2)->pl_car)) {
+    if (game_mode == 6 && ARRAY_AT(team_table, player_of(m1)->pl_car) != ARRAY_AT(team_table, player_of(m2)->pl_car)) {
         c1 = player_of(m1);
         c2 = player_of(m2);
         if (c1->pl_weapon == 5 && m2->respawn == -1 && c1->pl_refire_time <= (f32)0 && c2->clear == 0) {

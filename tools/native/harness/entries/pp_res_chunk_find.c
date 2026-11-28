@@ -5,9 +5,9 @@
  * three words header, count, entries) into a local table, registers the entry words in the address map so the entry pointer the function returns maps back to its
  * N64 address, and frees the copy.
  */
-#include "../tools/native/harness/nat_ser.h"
+#include "../tools/native/harness/n64_ser.h"
 #include "native/types.h"
-#include "nat_nb.h"
+#include "n64_nb.h"
 #include "memory/res_chunks.h"
 
 typedef struct DcResChunk { s32 key; s32 offset; s32 count_or_size; } DcResChunk;
@@ -35,7 +35,7 @@ static PPRet dc_thunk_pp_res_chunk_find(const PPArg *a)
         h = &table;
     }
     found = pp_res_chunk_find(h, (s32)a[1].v.i);
-    r.i = found != NULL ? nat_map_n64(found) : 0;
+    r.i = found != NULL ? n64_map(found) : 0;
     if (entries != NULL)
         nb_free(entries);
     return r;

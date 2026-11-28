@@ -2,7 +2,7 @@
  * audio_adapters — host versions of osAiSetNextBuffer and osYieldThread.
  *
  * Two libultra calls the audio thread of the ROM reaches: the boot oracle (oracle_boot.c) runs them
- * against the ROM. The game itself calls the platform layer (game/native/nat_platform.c).
+ * against the ROM. The game itself calls the platform layer (game/native/platform.c).
  *
  * audio_ai_set_next_buffer reproduces the visible effects of
  * osAiSetNextBuffer: byte (__osAiNeedsAlign) becomes 1 exactly when
@@ -35,12 +35,12 @@ static u32 ai_virtual_to_physical(u32 a)
 
 u32 gc_ai_dram_addr, gc_ai_len;   /* host AI registers (AI_DRAM_ADDR / AI_LEN) */
 
-/* __osAiNeedsAlign (the u8 at 0x8002C3C0) in the native state of the image (the oracle runs the C on it: nat_peek_u32 / nat_poke_u32) */
-u32 nat_peek_u32(u32 n64);
-void nat_poke_u32(u32 n64, u32 v);
+/* __osAiNeedsAlign (the u8 at 0x8002C3C0) in the native state of the image (the oracle runs the C on it: n64_peek_u32 / n64_poke_u32) */
+u32 n64_peek_u32(u32 n64);
+void n64_poke_u32(u32 n64, u32 v);
 #define AI_NEEDS_ALIGN 0x8002C3C0u
-static u8 ai_needs_align(void) { return (u8)(nat_peek_u32(AI_NEEDS_ALIGN) >> 24); }
-static void ai_needs_align_set(u8 v) { nat_poke_u32(AI_NEEDS_ALIGN, (nat_peek_u32(AI_NEEDS_ALIGN) & 0x00FFFFFFu) | (u32)v << 24); }
+static u8 ai_needs_align(void) { return (u8)(n64_peek_u32(AI_NEEDS_ALIGN) >> 24); }
+static void ai_needs_align_set(u8 v) { n64_poke_u32(AI_NEEDS_ALIGN, (n64_peek_u32(AI_NEEDS_ALIGN) & 0x00FFFFFFu) | (u32)v << 24); }
 
 s32 audio_ai_set_next_buffer(u32 vaddr, u32 len)
 {

@@ -84,7 +84,7 @@ typedef s32   OSId;
 typedef u32   OSEvent;
 typedef u64   OSTime;
 
-#ifndef NAT_PLATFORM_TYPES              /* game/native/nat_platform.h defines the same two types first when it is included first */
+#ifndef PLATFORM_TYPES              /* game/native/platform.h defines the same two types first when it is included first */
 struct OSThread;
 typedef struct OSMesgQueue {
     struct OSThread* mtqueue;   /* receivers blocked on the queue (the host layer never blocks: always NULL) */
@@ -151,7 +151,7 @@ OSTime osGetTime(void);
  *       (counted: gc_rom_image_reads, logged ROM-IMAGE; never in the app).
  * Unresolved ranges abort loudly (the range is named). Completion message is posted to mq
  * immediately (DMA is synchronous on the host). */
-#ifndef NAT_PLATFORM_TYPES
+#ifndef PLATFORM_TYPES
 typedef struct OSIoMesgHdr { u16 type; u8 pri; u8 status; OSMesgQueue* retQueue; } OSIoMesgHdr;
 typedef struct OSIoMesg {
     OSIoMesgHdr hdr;
@@ -173,7 +173,7 @@ int  gc_pi_read(u32 romOff, void* dst, u32 size);
 s32  osPiStartDma(OSIoMesg* mb, s32 pri, s32 direction, u32 devAddr,
                   void* vAddr, u32 nbytes, OSMesgQueue* mq);
 /* Cache ops are no-ops on the host. */
-#ifndef NAT_PLATFORM_H                  /* nat_platform.h has them inline */
+#ifndef NATIVE_PLATFORM_H                  /* platform.h has them inline */
 void osInvalDCache(void* p, s32 len);
 void osInvalICache(void* p, s32 len);
 void osWritebackDCache(void* p, s32 len);

@@ -12,7 +12,7 @@
  * ROM: 0x8038A408 (1220 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/ptr_placeholders.h"
 
 void battle_scorch_place(const f32 *pos, s32 car);
@@ -26,7 +26,7 @@ extern void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 pa
 /* a record by the index prim_alloc gives (-1: none) and the index of a record */
 static PolyRecord *record_pointer(s32 index)
 {
-    return index >= 0 ? &NAT_AT(poly_records, index) : NULL;
+    return index >= 0 ? &ARRAY_AT(poly_records, index) : NULL;
 }
 
 static s32 record_index(const PolyRecord *rec)
@@ -39,7 +39,7 @@ static s32 record_index(const PolyRecord *rec)
 void battle_scorch_place(const f32 *pos, s32 car)
 {
     static const u8 pairs[4][2] = { { 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 0 } };
-    const Car *c = &NAT_AT(cars, car);
+    const Car *c = &ARRAY_AT(cars, car);
     ScorchRing *ring = &scorch_ring;
     f32 corner[4][3];
     f32 hit[3];
@@ -100,7 +100,7 @@ void battle_scorch_place(const f32 *pos, s32 car)
     }
     if (ring->full != 0) {
         idx = ring->next;
-        pp_record_top_flag_set((struct FlagRecord *)NAT_AT(ring->mark, idx));
+        pp_record_top_flag_set((struct FlagRecord *)ARRAY_AT(ring->mark, idx));
         next = idx + 1;
         ring->next = (u16)next;
         if (!((u16)next < 25))
@@ -108,7 +108,7 @@ void battle_scorch_place(const f32 *pos, s32 car)
     } else {
         idx = ring->next;
         mark = record_pointer(prim_alloc(4, (const Vec3 *)scorch_vertices, ring->sprite, scorch_fade, 0x820F, 1));
-        NAT_AT(ring->mark, idx) = mark;
+        ARRAY_AT(ring->mark, idx) = mark;
         next = ring->next + 1;
         ring->next = (u16)next;
         if (!((u16)next < 25)) {
@@ -118,10 +118,10 @@ void battle_scorch_place(const f32 *pos, s32 car)
     }
     next = idx + 1;
     for (i = 1; i != 5; i++, next++) {
-        PolyRecord *fade = NAT_AT(ring->mark, next < 25 ? next : next - 25);
+        PolyRecord *fade = ARRAY_AT(ring->mark, next < 25 ? next : next - 25);
 
         if (fade != NULL)
             poly_record_set(record_index(fade), 0, NULL, 0, &scorch_fade[i], 0, 0);
     }
-    poly_record_set(record_index(NAT_AT(ring->mark, idx)), 0, (const Vec3 *)corner, 0, scorch_fade, 0x60F, 0);
+    poly_record_set(record_index(ARRAY_AT(ring->mark, idx)), 0, (const Vec3 *)corner, 0, scorch_fade, 0x60F, 0);
 }

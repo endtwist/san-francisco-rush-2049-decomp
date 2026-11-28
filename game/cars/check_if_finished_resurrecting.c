@@ -9,7 +9,7 @@
  *
  * ROM: 0x800D1248
  */
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/car_tire.h"
 
 void pp_check_if_finished_resurrecting(Car *car);
@@ -48,5 +48,5 @@ void pp_check_if_finished_resurrecting(Car *car)
         *vz = (f32)car->speed;
         *tire.angvel = *vz / *tire.tradius;
     }
-    NAT_AT(cars, car->slot).selected = 1;
+    ARRAY_AT(cars, car->slot).selected = 1;
 }

@@ -11,9 +11,9 @@
  *
  * ROM: 0x800CC50C (760 bytes)
  */
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
-#include "native/nat_ghost.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
+#include "native/ghost.h"
 #include "save/pak_note_image.h"
 void *pp_heap_alloc_top(Heap *heap, u32 size);
 void heap_free(void *payload, s32 tag);
@@ -28,14 +28,14 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1);
 /* the payload of a heap block freed under the heap lock */
 static void free_locked(void *payload)
 {
-    nat_heap_lock_take();
+    heap_mutex_take();
     heap_free(payload, 0);
-    nat_heap_lock_give();
+    heap_mutex_give();
 }
 
 PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
 {
-    s32 stride = pp_f2i_s32((f32)(NAT_AT(track_time_limit, track_index) + 1.0e1) * ticks_per_sec);
+    s32 stride = pp_f2i_s32((f32)(ARRAY_AT(track_time_limit, track_index) + 1.0e1) * ticks_per_sec);
     u32 count = arg0->tail;                         /* n: the entries of each of the three arrays */
     s32 total = (s32)count * 3;
     u32 span = count * 3u;                          /* the bytes of the sample buffer the two moves reach */

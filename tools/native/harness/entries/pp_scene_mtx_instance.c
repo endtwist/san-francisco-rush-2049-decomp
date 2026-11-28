@@ -5,7 +5,7 @@
  * floats of the record and the 16 words of the matrix into locals, gives the function those, and writes back the words the function changed through
  * the address accessors, so that the output words hold the numbers the game computed whatever width the model's members have over the matrix buffer.
  */
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_thunk.h"
 
 typedef struct DcSceneInstance { f32 m[9]; f32 pos[3]; } DcSceneInstance;
 s32 pp_scene_mtx_instance(s32 idx, const DcSceneInstance *src, GuMtx *out, f32 w, s32 absolute);

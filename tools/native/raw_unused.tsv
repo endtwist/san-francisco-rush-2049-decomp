@@ -1,7 +1,7 @@
 # tools/native/raw_unused.tsv -- the untyped runs of the model (native_raw.tsv) that no native code reads: they have no home in the native state (the
 # residue holds their bytes, as for any byte the model does not map). One row per area (the game directory of the original functions that touched the
 # bytes most, tools/refactor/data/access_trace.tsv.gz; kernel = the boot/OS segment below 0x80030000). Measurement: the runner built with a probe on
-# every access path of the live memory view (nat_mem_* reads and writes, the bulk read, nat_map_host, the residue view, the bytes an object takes when
+# every access path of the live memory view (n64_mem_* reads and writes, the bulk read, n64_map_host, the residue view, the bytes an object takes when
 # it is made, the pointer import) ran 26 of the 27 sessions of tools/refactor/gram.py (modes, playthru, pak; pak_erase dies with SIGSEGV on the base da2d56b7 as well, so it gives no measurement). A run is listed when no native function read it on
 # any path (no accessor read, no mapped pointer, no bulk or residue read): it was never touched, only written (by the resource loader or by game
 # code: a value no native reader takes), or only taken over by a heap object as its initial bytes (the residue gives the same bytes: every write of

@@ -10,8 +10,8 @@
  * ROM: 0x800F2888 (416 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_lib.h"
+#include "native/array_bounds.h"
+#include "native/lib.h"
 #include "native/rank_id.h"
 
 u8 *pp_strcpy(u8 *dest, const u8 *src);
@@ -25,39 +25,39 @@ void pp_name_entry_init(void)
     u8 *entry;
 
     for (i = 0; i < num_humans; i++) {
-        PlayerRec *player = &NAT_AT(players, i);
+        PlayerRec *player = &ARRAY_AT(players, i);
 
         profile = player->profile;
         if (profile == NULL) {
             pp_fault("name_entry_init: player has no profile handle", (u32)i);
         }
         if (profile->slot->note == NULL) {
-            NAT_AT(name_entry_source, i).owner = rank_id_name_row(NAT_AT(port_name_index, player->port));
+            ARRAY_AT(name_entry_source, i).owner = rank_id_name_row(ARRAY_AT(port_name_index, player->port));
         } else {
-            NAT_AT(name_entry_source, i).owner = rank_id_owner(profile);
+            ARRAY_AT(name_entry_source, i).owner = rank_id_owner(profile);
         }
         for (j = 0; j < 3; j++) {
             for (k = 0; k < 5; k++) {
                 if (places[j].slot[k] == i) {
-                    NAT_AT(new_aux, i).flag = 1;
+                    ARRAY_AT(new_aux, i).flag = 1;
                 }
             }
         }
-        if (NAT_AT(new_aux, i).flag == 0) {
+        if (ARRAY_AT(new_aux, i).flag == 0) {
             continue;
         }
-        entry = NAT_AT(entry_names, i).chars;
+        entry = ARRAY_AT(entry_names, i).chars;
         if (profile->slot->note == NULL) {
-            NAT_AT(new_aux, i).flag = 1;
-            NAT_AT(name_entry, i).cell = -1;
-            if (rank_id_is_none(NAT_AT(name_entry_source, i).owner)) {
+            ARRAY_AT(new_aux, i).flag = 1;
+            ARRAY_AT(name_entry, i).cell = -1;
+            if (rank_id_is_none(ARRAY_AT(name_entry_source, i).owner)) {
                 memset(entry, 0, 13);
             } else {
-                pp_strcpy(entry, NAT_AT(name_table, rank_id_name_row_below(NAT_AT(name_entry_source, i).owner, 0xFFFFFFFFu)).chars);
+                pp_strcpy(entry, ARRAY_AT(name_table, rank_id_name_row_below(ARRAY_AT(name_entry_source, i).owner, 0xFFFFFFFFu)).chars);
             }
-            NAT_AT(name_cursor, i) = (s16)nat_strlen((const char *)entry);
+            ARRAY_AT(name_cursor, i) = (s16)lib_strlen((const char *)entry);
         } else {
-            NAT_AT(new_aux, i).flag = 0;
+            ARRAY_AT(new_aux, i).flag = 0;
             pp_strcpy(entry, profile->slot->name);
         }
     }

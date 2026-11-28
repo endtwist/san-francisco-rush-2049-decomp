@@ -7,10 +7,10 @@
  * record: NULL). The entry builds the native ContactRecord from those words, runs the function and writes the record back to them; the polygon is the
  * record of the road table at its address.
  */
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_thunk.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
 #include "physics/contact_native.h"
 
 static PPRet dc_thunk_phys_face_contact(const PPArg *a)
@@ -23,16 +23,16 @@ static PPRet dc_thunk_phys_face_contact(const PPArg *a)
 
     memset(&r, 0, sizeof r);
     memset(&hit, 0, sizeof hit);
-    hit.poly = poly != 0 ? (const CollPoly *)nat_obj_at(NAT_SID_CollPoly, poly) : NULL;
+    hit.poly = poly != 0 ? (const CollPoly *)n64_obj_at(SID_CollPoly, poly) : NULL;
     for (j = 0; j < 9; j++)
         hit.m[j] = nt_rdf(c + 4 + 4 * j);
     hit.idx = (s16)nt_rd16(c + 40);
     hit.edge = (s16)nt_rd16(c + 42);
     hit.k = nt_rdf(c + 44);
     dc_begin();
-    phys_face_contact((Car *)dc_arg_struct(NAT_SID_Car, a[0].v.i), (const CollPoly *)dc_arg_struct(NAT_SID_CollPoly, a[1].v.i), &hit);
+    phys_face_contact((Car *)dc_arg_struct(SID_Car, a[0].v.i), (const CollPoly *)dc_arg_struct(SID_CollPoly, a[1].v.i), &hit);
     dc_end();
-    nt_wr32(c + 0, hit.poly != NULL ? nat_obj_n64(hit.poly) : 0);
+    nt_wr32(c + 0, hit.poly != NULL ? n64_obj_n64(hit.poly) : 0);
     for (j = 0; j < 9; j++)
         nt_wrf(c + 4 + 4 * j, hit.m[j]);
     nt_wr16(c + 40, (u16)hit.idx);

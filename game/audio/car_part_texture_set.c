@@ -10,8 +10,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -45,11 +45,11 @@ void car_part_texture_set(s16 part, s16 car, s16 tex)
         mask = 8;
         break;
     }
-    slot = &NAT_AT(car_part_slots, car * 13 + part);
+    slot = &ARRAY_AT(car_part_slots, car * 13 + part);
     if (tex == -1) {
         scene_node_hide(slot->node, 0, (s32)mask);
     } else {
-        texture = (NlTexture *)pp_MBOX_FindTexture_Err(NAT_AT(sheen_texture_names, tex), &(s16){0}, 0, (s8)(lang.language - 1), 1);
+        texture = (NlTexture *)pp_MBOX_FindTexture_Err(ARRAY_AT(sheen_texture_names, tex), &(s16){0}, 0, (s8)(lang.language - 1), 1);
         pp_scene_node_tex_set((s16)slot->node, texture, -1);
         scene_node_show(slot->node, 0, (s32)mask);
     }

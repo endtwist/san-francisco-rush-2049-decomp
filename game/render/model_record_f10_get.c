@@ -8,7 +8,7 @@
  * ROM: 0x800ABB58 (120 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/loaders/nl_objs.h"
 
 f32 model_record_f10_get(s32 arg0)
@@ -19,7 +19,7 @@ f32 model_record_f10_get(s32 arg0)
 
     if (idx >= lang.language)
         return 0.0f;
-    e = &NAT_AT(model_tabs, idx);
+    e = &ARRAY_AT(model_tabs, idx);
     sub = arg0 & 1023;
     if (sub >= e->count)
         return 0.0f;

@@ -7,7 +7,7 @@
  * ROM: 0x800BF024 (128 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 
 void snd_free(s32 h);                           /* audio/snd_free.c */
 SndNode *snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
@@ -15,12 +15,12 @@ SndNode *snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
 void voice_release(s32 h)
 {
     SndNode *node;
-    nat_snd_lock_take();
+    snd_mutex_take();
     node = snd_handle_lookup(h);
     if (node == NULL) {
-        nat_snd_lock_give();
+        snd_mutex_give();
         return;
     }
-    nat_snd_lock_give();
+    snd_mutex_give();
     snd_free(h);
 }

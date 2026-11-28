@@ -24,8 +24,8 @@ void scene_node_hide(s32 node, s32 mode, u32 views);
 void pp_car_anim_slot_init(s16 slot, s16 idx)
 {
     CarSlot *table = car_slot_table(slot);
-    CarSlot *entry = &table[nat_index(ANIM_FIRST + idx, CAR_SLOT_COUNT, __LINE__)];
-    const Car *car = &NAT_AT(cars, slot);
+    CarSlot *entry = &table[array_index(ANIM_FIRST + idx, CAR_SLOT_COUNT, __LINE__)];
+    const Car *car = &ARRAY_AT(cars, slot);
     s32 tex;
     s32 hd;
 
@@ -36,8 +36,8 @@ void pp_car_anim_slot_init(s16 slot, s16 idx)
     entry->cb = car_anim_slot_update;
     entry->index = slot;
     entry->idx = idx;
-    tex = NAT_AT(car_param_idx.v, 13 + slot * 13 + car->car_type) * 4 + idx + 226;
-    entry->handle = (s16)scene_node_create_owned((s32)NAT_AT(texframes, tex).res_id, 15, (s32)table[nat_index(TRAIL_FIRST + idx, CAR_SLOT_COUNT, __LINE__)].handle, 0, (s32)slot, -1, 1);
+    tex = ARRAY_AT(car_param_idx.v, 13 + slot * 13 + car->car_type) * 4 + idx + 226;
+    entry->handle = (s16)scene_node_create_owned((s32)ARRAY_AT(texframes, tex).res_id, 15, (s32)table[array_index(TRAIL_FIRST + idx, CAR_SLOT_COUNT, __LINE__)].handle, 0, (s32)slot, -1, 1);
     hd = entry->handle;
     *scene_node_obj_f32(hd, 40) = car_anim_node_height;
     scene_node_hide(entry->handle, 1, 15);

@@ -15,7 +15,7 @@
 #ifndef DC_LINKS_H
 #define DC_LINKS_H
 #include <stdlib.h>
-#include "nat_nb.h"
+#include "n64_nb.h"
 #include "../../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 typedef struct LkNode { void *l[2]; } LkNode;           /* the link words at +0 / +4 as pointers to other nodes (objects) */

@@ -9,7 +9,7 @@
  * ROM: 0x800C4CF8 (624 bytes)
  */
 #include "native/types.h"
-#include "native/nat_track_b6.h"
+#include "native/track_b6.h"
 s16 path_point_next(s16 point, s16 path);
 void car_route_marker_init(const Car *car, s16 point);
 
@@ -19,7 +19,7 @@ void path_nearest_point_set(Car *state, s16 selector, s16 point);
 /* the path (route set) of the car's slot: the halfword at the start of its route word */
 static s16 car_path(const Car *state)
 {
-    return (s16)(game_car[nat_idx(state->slot, 6)].route >> 16);
+    return (s16)(game_car[array_idx(state->slot, 6)].route >> 16);
 }
 
 /* the point indices [start, stop) of the car's path that are searched: from the first point of the checkpoint last_cp up to the
@@ -29,8 +29,8 @@ static void scan_range(const Car *state, s16 path, s32 *start, s32 *stop)
     if (state->next_cp < state->last_cp)
         *stop = route_count(path);
     else
-        *stop = cp_first_point(&checkpoints[nat_idx(state->next_cp, 10)], path);
-    *start = cp_first_point(&checkpoints[nat_idx(state->last_cp, 10)], path);
+        *stop = cp_first_point(&checkpoints[array_idx(state->next_cp, 10)], path);
+    *start = cp_first_point(&checkpoints[array_idx(state->last_cp, 10)], path);
 }
 
 /* the reference point: point `point` of the run of road descriptor `selector`, or of the point table when selector is negative */

@@ -7,7 +7,7 @@
  * the harness checks the call against the log and answers with the recorded result (dc_unported_call), so a variant's table words, which a perturbed case does
  * not carry, are not read. The element returned maps back to the address of its N64 record.
  */
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_thunk.h"
 #include "musyx_search.h"
 
 PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args);

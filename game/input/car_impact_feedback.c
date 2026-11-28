@@ -9,9 +9,9 @@
  *
  * ROM: 0x800DEF68 (2976 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 u32 snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
 void snd_free(s32 h);
@@ -54,12 +54,12 @@ static f32 absf(f32 v)
 void car_impact_feedback(Car *m)
 {
     s32 player = m->slot;
-    ImpactPoint *pt = &NAT_AT(impact_points, player * 5);
-    s16 *scrape_state = &NAT_AT(impact_scrape_state, player);
-    s32 *snd_handle = &NAT_AT(impact_snd_handle, player);
-    f32 *scrape_time = &NAT_AT(impact_scrape_timers, player).scrape_time;
-    f32 *hit_time = &NAT_AT(impact_hit_time, player);
-    f32 *kind_time = &NAT_AT(impact_kind_time, player);
+    ImpactPoint *pt = &ARRAY_AT(impact_points, player * 5);
+    s16 *scrape_state = &ARRAY_AT(impact_scrape_state, player);
+    s32 *snd_handle = &ARRAY_AT(impact_snd_handle, player);
+    f32 *scrape_time = &ARRAY_AT(impact_scrape_timers, player).scrape_time;
+    f32 *hit_time = &ARRAY_AT(impact_hit_time, player);
+    f32 *kind_time = &ARRAY_AT(impact_kind_time, player);
     f32 scale = k_impact_min_force;
     f32 pan_scale;
     f32 strongest = 0.0f;
@@ -80,7 +80,7 @@ void car_impact_feedback(Car *m)
         *hit_time = 0.0f;
     }
     for (k = 0; k < 4; k++) {
-        if (pt[NAT_IDX(k, 4)].flag != 0 && strongest < pt[k].force) {
+        if (pt[ARRAY_IDX(k, 4)].flag != 0 && strongest < pt[k].force) {
             strongest = pt[k].force;
         }
     }
@@ -92,7 +92,7 @@ void car_impact_feedback(Car *m)
     pan_scale = k_impact_hit_volume_scale;
     volume = (clamped * 0.00390625f) * pan_scale;
     for (k = 0; k < 4; k++) {
-        if (pt[NAT_IDX(k, 4)].flag != 0) {
+        if (pt[ARRAY_IDX(k, 4)].flag != 0) {
             if (strongest * 0.5f < pt[k].force) {
                 dir = (s16)(dir | (1 << k));
             }
@@ -102,7 +102,7 @@ void car_impact_feedback(Car *m)
     }
     if (dir != 0) {
         s32 pitch = rand_pitch();
-        snd_start(pitch, m->slot, 1u, 1u, volume, (f32)snd_dir_pan_y[NAT_IDX(dir, 16)], (f32)snd_dir_pan_z[NAT_IDX(dir, 16)]);
+        snd_start(pitch, m->slot, 1u, 1u, volume, (f32)snd_dir_pan_y[ARRAY_IDX(dir, 16)], (f32)snd_dir_pan_z[ARRAY_IDX(dir, 16)]);
         if (*hit_time == 0.0f) {
             *hit_time = timer_sec;
         } else {
@@ -145,7 +145,7 @@ void car_impact_feedback(Car *m)
         }
         if (dir != 0) {
             s32 pitch = rand_pitch();
-            snd_start(pitch, m->slot, 1u, 1u, volume, (f32)snd_dir_pan_y[NAT_IDX(dir, 16)], (f32)snd_dir_pan_z[NAT_IDX(dir, 16)]);
+            snd_start(pitch, m->slot, 1u, 1u, volume, (f32)snd_dir_pan_y[ARRAY_IDX(dir, 16)], (f32)snd_dir_pan_z[ARRAY_IDX(dir, 16)]);
         }
     }
     if (dir == 0 && m->magvel > 20.0f) {
@@ -229,13 +229,13 @@ void car_impact_feedback(Car *m)
                     s16 mask = m->collision_mask;
                     switch ((s32)m->last_collision_kind) {
                     case 1:
-                        snd_start(9, m->slot, 1u, 2u, 1.0f, (f32)snd_dir_pan_y[NAT_IDX(mask, 16)], (f32)snd_dir_pan_z[NAT_IDX(mask, 16)]);
+                        snd_start(9, m->slot, 1u, 2u, 1.0f, (f32)snd_dir_pan_y[ARRAY_IDX(mask, 16)], (f32)snd_dir_pan_z[ARRAY_IDX(mask, 16)]);
                         return;
                     case 2:
-                        snd_start(5, m->slot, 1u, 2u, 1.0f, (f32)snd_dir_pan_y[NAT_IDX(mask, 16)], (f32)snd_dir_pan_z[NAT_IDX(mask, 16)]);
+                        snd_start(5, m->slot, 1u, 2u, 1.0f, (f32)snd_dir_pan_y[ARRAY_IDX(mask, 16)], (f32)snd_dir_pan_z[ARRAY_IDX(mask, 16)]);
                         return;
                     case 3:
-                        snd_start(3, m->slot, 1u, 2u, 1.0f, (f32)snd_dir_pan_y[NAT_IDX(mask, 16)], (f32)snd_dir_pan_z[NAT_IDX(mask, 16)]);
+                        snd_start(3, m->slot, 1u, 2u, 1.0f, (f32)snd_dir_pan_y[ARRAY_IDX(mask, 16)], (f32)snd_dir_pan_z[ARRAY_IDX(mask, 16)]);
                         break;
                     }
                 }

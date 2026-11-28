@@ -8,7 +8,7 @@
  *
  * ROM: 0x800C9210 (204 bytes)
  */
-#include "native/nat_locks.h"
+#include "native/mutexes.h"
 SndCmdSlot * snd_cmd_alloc(void);
 
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
@@ -24,7 +24,7 @@ void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second)
 {
     SndCmdSlot *cmd;
 
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     cmd = snd_cmd_alloc();
     cmd->kind = 10;
     if (blend < 0.0f)
@@ -34,6 +34,6 @@ void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second)
     cmd->arg_word = f32_bits(amount < 0.0f ? 0.0f : amount);
     cmd->arg_first = (s8)first;
     cmd->arg_second = (s8)second;
-    nat_lock_give(NAT_LOCK_SOUND);
-    nat_snd_cmd_send(cmd);
+    mutex_give(MUTEX_SOUND);
+    snd_cmd_send(cmd);
 }

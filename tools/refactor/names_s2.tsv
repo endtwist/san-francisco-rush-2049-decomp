@@ -308,9 +308,9 @@ os_thread_800354F0_t	vi_mgr_thread_t	state-type	code: the OSThread that osCreate
 os_thread_800354F0	vi_mgr_thread	state-macro	code: the view macro of the VI manager thread (see vi_mgr_thread_t)
 msg_queue_800366A0_t	vi_mgr_event_queue_t	state-type	code: the OSMesgQueue osCreateViManager (0x80006A30) creates at 0x800366A0 and viMgrMain (0x80006BB0) / the idle thread receive on; state_map decomp name gViMgrMesgQueue (libultra viEventQueue)
 msg_queue_800366A0	vi_mgr_event_queue	state-macro	code: the view macro of the VI manager event queue
-msg_queue_80037A80_t	pi_cmd_queue_t	state-type	code: the command OSMesgQueue t_create_pimgr passes to osCreatePiManager (0x80008210), created at 0x80037A80; state_map decomp name __osPiDmaQueue; native nat_hw.c s_pi_cmd_queue
+msg_queue_80037A80_t	pi_cmd_queue_t	state-type	code: the command OSMesgQueue t_create_pimgr passes to osCreatePiManager (0x80008210), created at 0x80037A80; state_map decomp name __osPiDmaQueue; native hw.c s_pi_cmd_queue
 msg_queue_80037A80	pi_cmd_queue	state-macro	code: the view macro of the PI command queue
-msg_queue_80037AB0_t	pi_access_queue_t	state-type	code: the OSMesgQueue osCreatePiManager (0x80008210) creates at 0x80037AB0 and sends one message to (validCount read twice and written twice, the message slot at +0x18 = 0x80037AC8 written): the PI access queue holding its token; native nat_hw.c s_pi_access_queue
+msg_queue_80037AB0_t	pi_access_queue_t	state-type	code: the OSMesgQueue osCreatePiManager (0x80008210) creates at 0x80037AB0 and sends one message to (validCount read twice and written twice, the message slot at +0x18 = 0x80037AC8 written): the PI access queue holding its token; native hw.c s_pi_access_queue
 msg_queue_80037AB0	pi_access_queue	state-macro	code: the view macro of the PI access queue
 head_152028	ghost_refs_b_first	state-macro	table: native root ghost_refs_b (GhostRefHeadB) at 0x80152020, member first at +8; read by ghost_entries_drop, fe_car_ghost_next, fe_car_ghosts
 conf_3B9BB8	fe_pak_delete_confirm	state-macro	derived: the s8 at 0x803B9BB8 (inside fe_menu_state, no member) that fe_pak_draw_delete, fe_pak_screen and fe_pak_set_page read and write: the pak screen's delete confirmation

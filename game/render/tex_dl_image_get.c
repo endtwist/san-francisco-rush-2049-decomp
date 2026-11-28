@@ -10,8 +10,8 @@
  */
 #include "native/types.h"
 #include "dl_bytes.h"
-#include "native/nat.h"
-#include "native/nat_gbi.h"
+#include "native/layout.h"
+#include "native/gbi.h"
 
 /* The image word of a texture display list: the second word of its first 0xFD (set texture image) command, the address word as the list holds it.
  * The ROM returns the opcode 0xDF itself when the list ends before one (the register still holds it): TEX_FRAME_NO_IMAGE. Every other command,

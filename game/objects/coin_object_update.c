@@ -16,12 +16,12 @@
  * ROM: none (C helper)  resource_set_object
  * ROM: none (C helper)  resource_set_color
  *
- * Native: the node is an EffectNode whose link is the coin's entity (a Target: flags, scene node, position; its pool node is the LevelObject element, nat_pool_node_remove) and whose data is the coin record
+ * Native: the node is an EffectNode whose link is the coin's entity (a Target: flags, scene node, position; its pool node is the LevelObject element, host_pool_node_remove) and whose data is the coin record
  * (TargetData: scene node of the coin model, matrix, position, spin, missing mask, number); the two helpers are the object and colour members of
  * the scene node (ModelRec.id, .v3C), the two colour words the rodata constants. The spin step is a local handed to rotateuv.
  */
-#include "native/nat_host.h"
-#include "native/nat_level_obj.h"
+#include "native/host.h"
+#include "native/level_obj.h"
 void scene_node_hide(s32 node, s32 mode, u32 views);
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
@@ -38,13 +38,13 @@ void pp_rotateuv(const f32 *angles, f32 *mat);
 /* resource_set_object: the object field of a scene resource record */
 static void resource_set_object(s16 index, s16 object)
 {
-    models[nat_idx(index, 600)].id = (u16)object;
+    models[array_idx(index, 600)].id = (u16)object;
 }
 
 /* resource_set_color: the colour word of a scene resource record */
 static void resource_set_color(s16 index, u32 color)
 {
-    models[nat_idx(index, 600)].v3C = color;
+    models[array_idx(index, 600)].v3C = color;
 }
 
 /* the scene nodes and pool entry of a finished coin go, and its effect node */
@@ -52,7 +52,7 @@ static void coin_free(EffectNode *node, Target *entity, TargetData *coin)
 {
     scene_node_free((s16)coin->handle, 0, 0);
     scene_node_free((s16)entity->node, 0, 0);
-    nat_pool_node_remove((NatPool *)&level_obj_pool, level_object_of(entity));
+    host_pool_node_remove((HostPool *)&level_obj_pool, level_object_of(entity));
     effect_node_free(node, 1);
 }
 
@@ -114,7 +114,7 @@ void pp_coin_object_update(EffectNode *node, s16 update)
                 alone = 0;
                 coin->mask = (u16)(coin->mask | (1 << (i & 31)));
             } else {
-                s32 bit = 1 << (game_car[nat_idx(i, 6)].view_slot & 31);
+                s32 bit = 1 << (game_car[array_idx(i, 6)].view_slot & 31);
 
                 scene_node_hide((u32)entity->node, 1, (u32)bit);
                 scene_node_hide((u32)coin->handle, 1, (u32)bit);

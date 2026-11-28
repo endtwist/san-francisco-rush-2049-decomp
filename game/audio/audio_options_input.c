@@ -17,9 +17,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_locks.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/mutexes.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include <string.h>
 void pp_audio_options_exit(void);
 void pp_audio_options_title_box_set(void);
@@ -42,11 +42,11 @@ void pp_pause_panel_setup(s32 kind);
 static void sound_cmd_post_kind1(void)
 {
     SndCmdSlot *cmd;
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     cmd = snd_cmd_alloc();
     cmd->kind = 1;
-    nat_lock_give(NAT_LOCK_SOUND);
-    nat_snd_cmd_send(cmd);
+    mutex_give(MUTEX_SOUND);
+    snd_cmd_send(cmd);
 }
 
 /* Starts the selected song: a sync entry for songs 0 to 11, song 12 is the sync entry 6 with debug flags or the selected music without. */
@@ -72,7 +72,7 @@ void audio_options_input(void)
     if (gstate & AUDIO_DEBUG_MASK)
         pad = any_edge;
     else
-        pad = NAT_AT(pad_edge_latched, menu_player);
+        pad = ARRAY_AT(pad_edge_latched, menu_player);
     if (audio_options.open == 0)
         pp_audio_options_setup();
     if (pad & 5) {
@@ -144,8 +144,8 @@ void audio_options_input(void)
     }
     audio_options_anim();
     if (gstate & AUDIO_TITLE_MASK) {
-        if ((NAT_AT(pads, menu_player).connected == 0) != audio_options.controller_flag) {
-            audio_options.controller_flag = (s8)(NAT_AT(pads, menu_player).connected == 0);
+        if ((ARRAY_AT(pads, menu_player).connected == 0) != audio_options.controller_flag) {
+            audio_options.controller_flag = (s8)(ARRAY_AT(pads, menu_player).connected == 0);
             pp_audio_options_title_box_set();
         }
     }

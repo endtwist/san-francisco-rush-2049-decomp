@@ -7,7 +7,7 @@
  * ROM: 0x8008A148 (580 bytes)
  */
 #include "native/types.h"
-#include "native/nat_gfx2d.h"
+#include "native/gfx2d.h"
 #include "frontend/text_native.h"
 
 /* a 4-byte colour as the big-endian word the RDP command carries */

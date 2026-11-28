@@ -17,7 +17,7 @@
  * background are board_blits_*; the callees take typed pointers, the data words of the original are literals.
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -80,19 +80,19 @@ static const char *const KIND_OBJECT[11] = {
 
 /* The blocks of the model that are shared with converted files outside this unit and keep their generated names: the column cursor, the board-active
  * byte, the board-built word and the duplicate marks. */
-static s16 *cursor(s32 p) { return &NAT_AT(player_board_cursor, p); }
-static s8 *board_active(s32 p) { return &NAT_AT(player_board_active, p); }
-static u32 *board_built(s32 p) { return &NAT_AT(player_board_built, p); }
+static s16 *cursor(s32 p) { return &ARRAY_AT(player_board_cursor, p); }
+static s8 *board_active(s32 p) { return &ARRAY_AT(player_board_active, p); }
+static u32 *board_built(s32 p) { return &ARRAY_AT(player_board_built, p); }
 /* the duplicate mark of column c of player p: the marks are ten a player, a column past the tenth reads the next player's first marks */
 static s8 mark_get(s32 p, s32 c)
 {
     s32 flat = p * 10 + c;
 
-    return flat < 40 ? NAT_AT(player_board_marks, flat / 10).on[flat % 10] : 0;
+    return flat < 40 ? ARRAY_AT(player_board_marks, flat / 10).on[flat % 10] : 0;
 }
-static void mark_set(s32 p, s32 c, s8 v) { NAT_AT(NAT_AT(player_board_marks, p).on, c) = v; }
+static void mark_set(s32 p, s32 c, s8 v) { ARRAY_AT(ARRAY_AT(player_board_marks, p).on, c) = v; }
 
-static ResultsRow *board_row(s32 p, s32 k) { return &NAT_AT(results_rows, p * BOARD_ROWS + k); }
+static ResultsRow *board_row(s32 p, s32 k) { return &ARRAY_AT(results_rows, p * BOARD_ROWS + k); }
 static f32 (*mat(ResultsRow *row))[3] { return (f32 (*)[3])row->mat; }
 static s8 last_slot(void) { return (s8)(lang.language - 1); }
 
@@ -112,7 +112,7 @@ static NlTexture *find_texture(const char *name)
 /* the profile slot a player's bindings come from: its own, else the default slot of its port */
 static ProfileSlot *player_slot(const PlayerRec *rec)
 {
-    return rec->profile != NULL ? rec->profile->slot : NAT_AT(default_car, rec->port).slot;
+    return rec->profile != NULL ? rec->profile->slot : ARRAY_AT(default_car, rec->port).slot;
 }
 
 /* whether the cursor of player p may stand on column c: a shown column, and column 10 only with a rumble pak in the port */
@@ -120,7 +120,7 @@ static int col_ok(s32 p, s32 c)
 {
     if (mainui_column_enabled(c) == 0)
         return 0;
-    if (NAT_AT(paks, NAT_AT(players, p).port).rumble_pak != 0)
+    if (ARRAY_AT(paks, ARRAY_AT(players, p).port).rumble_pak != 0)
         return 1;
     return *cursor(p) != COLUMN_SETTING;
 }
@@ -129,7 +129,7 @@ static int col_ok(s32 p, s32 c)
 static void cursor_step(s32 p, s32 d)
 {
     for (;;) {
-        s32 marks_shown = NAT_AT(has_duplicates, p);
+        s32 marks_shown = ARRAY_AT(has_duplicates, p);
         s32 col;
 
         *cursor(p) = (s16)(*cursor(p) + d);
@@ -199,7 +199,7 @@ void fe_mainui_frame(void)
                 s32 k = 0;
 
                 do {
-                    const ResultsLayout *box_rect = &NAT_AT(results_layout, (n - 1) * 4 + k);
+                    const ResultsLayout *box_rect = &ARRAY_AT(results_layout, (n - 1) * 4 + k);
 
                     pp_ui_box_create(box_rect->box_x, box_rect->y, box_rect->width + box_rect->box_x, box_rect->height + box_rect->y, 0xB0, 0, 0, 0);
                     n = nplayers;
@@ -208,7 +208,7 @@ void fe_mainui_frame(void)
             }
             if (n < PLAYERS)
                 for (i = n; i < PLAYERS; i++)
-                    NAT_AT(shown, i) = 0;
+                    ARRAY_AT(shown, i) = 0;
         }
         pp_mainui_ncols_update();
         if (gstate & RACE_MASK)
@@ -243,7 +243,7 @@ void fe_mainui_frame(void)
     }
 
     for (i = 0; i < PLAYERS; i++) {
-        const PlayerRec *rec = &NAT_AT(players, i);
+        const PlayerRec *rec = &ARRAY_AT(players, i);
         s32 port = rec->port;
         s8 *ctrl;
         s16 *top;
@@ -262,22 +262,22 @@ void fe_mainui_frame(void)
             *board_active(i) = 1;
             continue;
         }
-        top = &NAT_AT(results_scroll, i).position;
-        if (NAT_AT(shown, i) == 0) {
+        top = &ARRAY_AT(results_scroll, i).position;
+        if (ARRAY_AT(shown, i) == 0) {
             *cursor(i) = 0;
             *top = 0;
             for (col = 0; col < 10; col++)
                 mark_set(i, col, 0);
-            NAT_AT(has_duplicates, i) = 0;
-            memcpy(NAT_AT(ctrl_config, port).values, player_slot(rec)->ctrl, 10);
+            ARRAY_AT(has_duplicates, i) = 0;
+            memcpy(ARRAY_AT(ctrl_config, port).values, player_slot(rec)->ctrl, 10);
             if (gstate & RACE_MASK)
                 fe_mainui_setup(i);
         }
         fe_mainui_board(i);
-        ctrl = NAT_AT(ctrl_config, rec->port).values;
+        ctrl = ARRAY_AT(ctrl_config, rec->port).values;
         cursor_col = *cursor(i);
         /* the cursor on a valid column */
-        if ((NAT_AT(has_duplicates, i) == 1 && mark_get(i, cursor_col) == 0 && cursor_col != COLUMN_RESET) || !col_ok(i, cursor_col))
+        if ((ARRAY_AT(has_duplicates, i) == 1 && mark_get(i, cursor_col) == 0 && cursor_col != COLUMN_RESET) || !col_ok(i, cursor_col))
             cursor_step(i, 1);
         if (rec->edge & 0x400) {
             snd_play(0x28, 0, 1, 0);
@@ -374,7 +374,7 @@ void fe_mainui_frame(void)
             }
         }
         /* duplicate bindings (8 ~ 0x15, 9 ~ 0x16; 0x13 / 0x19 never count) */
-        NAT_AT(has_duplicates, i) = 0;
+        ARRAY_AT(has_duplicates, i) = 0;
         for (col = 0; col < 10; col++)
             mark_set(i, col, 0);
         for (col = 0; col < 9; col++) {
@@ -388,7 +388,7 @@ void fe_mainui_frame(void)
                     continue;
                 mark_set(i, col, 1);
                 mark_set(i, k, 1);
-                NAT_AT(has_duplicates, i) = 1;
+                ARRAY_AT(has_duplicates, i) = 1;
             }
         }
         /* closing */
@@ -398,7 +398,7 @@ void fe_mainui_frame(void)
             if (c != NULL) {
                 const PakNoteHandle *o = c->slot->note;
 
-                if (o != NULL && NAT_AT(paks, o->note->port).enabled == 0)
+                if (o != NULL && ARRAY_AT(paks, o->note->port).enabled == 0)
                     closeq = 1;
             }
         }
@@ -422,8 +422,8 @@ void fe_mainui_frame(void)
 
                     pp_menu_input_sound_play((s32)e);
                     if (k != PORT_NONE) {
-                        if (memcmp(NAT_AT(ctrl_config, k).values, player_slot(rec)->ctrl, 10) != 0)
-                            NAT_AT(controls_changed, k) = 1;
+                        if (memcmp(ARRAY_AT(ctrl_config, k).values, player_slot(rec)->ctrl, 10) != 0)
+                            ARRAY_AT(controls_changed, k) = 1;
                     }
                     pp_controls_map_apply(0);
                     *board_active(i) = 0;
@@ -432,7 +432,7 @@ void fe_mainui_frame(void)
                 }
             }
         }
-        NAT_AT(shown, i) = (u8)*board_active(i);
+        ARRAY_AT(shown, i) = (u8)*board_active(i);
     }
     n = nplayers;
     for (i = 0; i < n; i++)
@@ -504,8 +504,8 @@ void fe_mainui_board(s32 player)
         body->pos[2] = dist;
         body->pos[0] = x_proj / depth + x_shift;
         body->pos[1] = y_proj / depth;
-        if (NAT_AT(board_snap, p) == 0) {
-            f32 *speed = &NAT_AT(board_slide_speed, p);
+        if (ARRAY_AT(board_snap, p) == 0) {
+            f32 *speed = &ARRAY_AT(board_slide_speed, p);
             f32 old_y = prev_pos[1];
             f32 new_y = body->pos[1];
             f32 distance = fabsf(new_y - old_y);
@@ -547,7 +547,7 @@ void fe_mainui_board(s32 player)
             }
             if (level_max < cur)
                 e->ang = level_max;
-            if (NAT_AT(board_snap, p) != 0)
+            if (ARRAY_AT(board_snap, p) != 0)
                 e->ang = level_max;
         } else {
             cur = e->ang;
@@ -557,7 +557,7 @@ void fe_mainui_board(s32 player)
             }
             if (cur < level_min)
                 e->ang = level_min;
-            if (NAT_AT(board_snap, p) != 0)
+            if (ARRAY_AT(board_snap, p) != 0)
                 e->ang = level_min;
         }
         memcpy(prev_pos, e->pos, sizeof prev_pos);
@@ -569,8 +569,8 @@ void fe_mainui_board(s32 player)
             e->pos[0] = e->pos[0] - 20.0f * scale;
         else if (column == COLUMN_RESET)
             e->pos[0] = e->pos[0] + 20.0f * scale;
-        if (NAT_AT(board_snap, p) == 0) {
-            f32 *speed = &NAT_AT(board_row_slide_speed, p);
+        if (ARRAY_AT(board_snap, p) == 0) {
+            f32 *speed = &ARRAY_AT(board_row_slide_speed, p);
             f32 old_y = prev_pos[1];
             f32 new_y = e->pos[1];
             f32 distance = fabsf(new_y - old_y);
@@ -600,7 +600,7 @@ void fe_mainui_board(s32 player)
             e->alpha = 0;
         obj = (u32)e->handle;
         tint = (tint & 0xFFFFFF00u) | e->alpha;
-        NAT_AT(models, (s16)obj).v3C = tint;
+        ARRAY_AT(models, (s16)obj).v3C = tint;
         if (column == COLUMN_SETTING) {
             ResultsRow *extra = board_row(p, ROW_SETTING_EXTRA);
 
@@ -611,7 +611,7 @@ void fe_mainui_board(s32 player)
             mat3_scale(identity, mat(extra), scale);
             mat3_tilt_x(e->ang - tilt, mat(extra));
             node_tex_set(extra, texture);
-            NAT_AT(models, (s16)extra->handle).v3C = tint;
+            ARRAY_AT(models, (s16)extra->handle).v3C = tint;
             obj = (u32)e->handle;
         }
         if (column == COLUMN_SPACER)
@@ -632,8 +632,8 @@ void fe_mainui_board(s32 player)
         row_y = row_y - board_layout.pitch * board_layout.scale;
     }
     if (settled == 1)
-        NAT_AT(board_row_slide_speed, p) = level_min;
-    NAT_AT(board_snap, p) = 0;
+        ARRAY_AT(board_row_slide_speed, p) = level_min;
+    ARRAY_AT(board_snap, p) = 0;
 }
 
 /* build the board objects of player p: a scene node for each row still without one, the textures and positions of the title, cursor and arrow rows */
@@ -655,12 +655,12 @@ void fe_mainui_setup(s32 player)
         if (row->handle != -1)
             continue;
         mat3_copy(&identity[0][0], row->mat);
-        s = pp_res_record_find_by_name((const u8 *)NAT_AT(KIND_OBJECT, row->kind), 0, last_slot(), 1);
+        s = pp_res_record_find_by_name((const u8 *)ARRAY_AT(KIND_OBJECT, row->kind), 0, last_slot(), 1);
         id = row->kind;
         fl = id == 0 || id == 1 || id == 2 || id == 9 || id == 10 ? 0x42000 : 0;
         h = scene_node_create(s, (Xform *)row->mat, -1, fl);
         row->handle = h;
-        NAT_AT(models, h).v3C = tint;
+        ARRAY_AT(models, h).v3C = tint;
         scene_node_hide(h, 1, 15);
         scene_node_show(row->handle, 0, m);
     }
@@ -712,7 +712,7 @@ void fe_mainui_setup(s32 player)
     arrow->pos[0] = x;
     arrow->pos[1] = y;
     *board_built(p) = 1;
-    NAT_AT(board_snap, p) = 1;
+    ARRAY_AT(board_snap, p) = 1;
     pp_view_records_reset_all();
 }
 
@@ -741,7 +741,7 @@ void fe_mainui_close(void)
 
     for (i = 0; i != PLAYERS; i++) {
         *board_active(i) = 0;
-        NAT_AT(shown, i) = 0;
+        ARRAY_AT(shown, i) = 0;
         fe_mainui_clear((s8)i);
     }
     if (mainui_blit != NULL) {

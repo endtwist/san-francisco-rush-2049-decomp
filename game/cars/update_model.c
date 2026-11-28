@@ -16,7 +16,7 @@
  * ROM: 0x800E56F8
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 
 void pp_update_model(s32 index);
@@ -43,7 +43,7 @@ static s32 f32_bits(f32 f)
  * byte is signed; the player's level is only derived when there is no slot or that byte is negative */
 static int net_slot_free(s32 slot)
 {
-    const PakEntrySlot *node = NAT_AT(ghost_binds, slot).slot;
+    const PakEntrySlot *node = ARRAY_AT(ghost_binds, slot).slot;
 
     if (node == NULL)
         return 1;
@@ -78,15 +78,15 @@ static void player_level_set(Car *car, CarData *rec, PlayerRec *pl)
         if (level < 0)
             level = 0;
     }
-    NAT_AT(paks, pl->port).request = (s8)level;
+    ARRAY_AT(paks, pl->port).request = (s8)level;
 }
 
 void pp_update_model(s32 index)
 {
     s32 i = (s32)(index);
-    CarData *rec = &NAT_AT(game_car, i);
+    CarData *rec = &ARRAY_AT(game_car, i);
     PlayerRec *pl = rec->pl_input;
-    Car *car = &NAT_AT(cars, i);
+    Car *car = &ARRAY_AT(cars, i);
 
     if (rec->pl_excluded == 1 && (car->magvel < 5.0f || car->selected == 0)) {
         rec->pl_excluded = 2;
@@ -97,7 +97,7 @@ void pp_update_model(s32 index)
         if (pl != NULL) {
             if (track_state_block.sched_row >= 7)
                 track_state_block.sched_row = (s16)(track_state_block.sched_row - 7);
-            NAT_AT(paks, pl->port).request = 0;
+            ARRAY_AT(paks, pl->port).request = 0;
             return;
         }
         {
@@ -105,7 +105,7 @@ void pp_update_model(s32 index)
             s32 last = ai_count - 1;
 
             for (; idx < last; idx++)
-                NAT_AT(ai_list, idx).car_index = NAT_AT(ai_list, idx + 1).car_index;
+                ARRAY_AT(ai_list, idx).car_index = ARRAY_AT(ai_list, idx + 1).car_index;
             ai_count = (s16)last;
             track_state_block.ai_cursor = (s16)(track_state_block.ai_cursor - 1);
             track_state_block.sched_row = (s16)(track_state_block.sched_row - 1);
@@ -129,7 +129,7 @@ void pp_update_model(s32 index)
     if (car->respawn >= 0) {
         update_resurrecting_car(car);
         if (pl != NULL && (gstate & 4194304))
-            NAT_AT(paks, pl->port).request = 0;
+            ARRAY_AT(paks, pl->port).request = 0;
         race_car_snapshot(i, f32_bits(car->clock));
     } else if (car->selected != 0) {
         if (pl != NULL) {
@@ -164,7 +164,7 @@ void pp_update_model(s32 index)
         }
         /* (game_mode != 6 || game_mode != 5) is always true */
         if ((race_over.flag != 0 || var_f0 >= 5.0f || ((game_mode == 6 || game_mode == 5) && k_car.collidable_grace_modes_5_6 < var_f0)) &&
-            ((kind = NAT_AT(slots, car->slot).kind) == 0 || kind == 6)) {
+            ((kind = ARRAY_AT(slots, car->slot).kind) == 0 || kind == 6)) {
             car->done_a = 1;
             car->done_b = 1;
             rec->collide_time = 0.0f;

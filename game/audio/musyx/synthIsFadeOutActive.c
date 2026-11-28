@@ -6,13 +6,13 @@
  * ROM: 0x8001BDB8 (92 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
 s32 synthIsFadeOutActive(u8 index)
 {
-    ChannelState *channel = &NAT_AT(synth_channels, index);
+    ChannelState *channel = &ARRAY_AT(synth_channels, index);
     if (channel->type != 4 && channel->time != 0 && channel->delta < 0) {
         return 1;
     }

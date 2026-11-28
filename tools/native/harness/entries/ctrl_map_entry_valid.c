@@ -4,7 +4,7 @@
  * The native function takes the binding rows as a parameter; the original read the player's rows from the state, and the callers (fe10_mainui) pass the
  * control configuration table. The entry hands it over the same way.
  */
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_thunk.h"
 
 typedef struct ControlRows {
     s8 b[50];

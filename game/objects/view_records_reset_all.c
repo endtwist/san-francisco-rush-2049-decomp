@@ -6,7 +6,7 @@
  *
  * ROM: 0x800B82C8 (164 bytes)
  */
-#include "native/nat.h"
+#include "native/layout.h"
 void pp_view_records_update(void);
 void pp_view_record_reset(s16 arg0);
 

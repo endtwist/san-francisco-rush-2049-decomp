@@ -7,8 +7,8 @@
  *
  * ROM: 0x800F733C (192 bytes)
  */
-#include "native/nat_idx.h"
-#include "native/nat.h"
+#include "native/array_idx.h"
+#include "native/layout.h"
 #include "hud/blit_native.h"
 
 void UpdateActiveObjects(void);
@@ -18,10 +18,10 @@ void UpdateActiveObjects(void)
     s32 i;
 
     for (i = 0; i < hud.blit_active_count; i++) {
-        Blit *blit = blit_pool[nat_idx(i, 200)].blit;
+        Blit *blit = blit_pool[array_idx(i, 200)].blit;
 
         /* the callback of the blit: blit_anim_run runs it */
-        if (blit->anim_func != NULL && blit->name != NAT_PTR_NONE && blit_anim_run(blit) == 0) {
+        if (blit->anim_func != NULL && blit->name != PTR_NONE && blit_anim_run(blit) == 0) {
             RemoveBlit(blit);
             i--;   /* the slot now holds another blit: examine the same index again */
         }

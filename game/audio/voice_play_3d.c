@@ -12,11 +12,11 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "audio/snd_looped.h"
-#include "native/nat_locks.h"
-#include "native/nat.h"
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
-#include "native/nat_sndnode.h"
+#include "native/mutexes.h"
+#include "native/layout.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
+#include "native/sndnode.h"
 #include <string.h>
 
 VoiceEntity *voice_entity_alloc(void);   /* audio/voice_entity_alloc.c */
@@ -33,10 +33,10 @@ s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 
     (void)a3;
     if (snd_buffers.voice_manager == 0)
         return -1;
-    nat_snd_lock_take();
+    snd_mutex_take();
     cam = voice_entity_alloc();
     if (cam == NULL) {
-        nat_snd_lock_give();
+        snd_mutex_give();
         return -1;
     }
     cam->x = pos[0];
@@ -64,13 +64,13 @@ s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 
     object->f16 = -2.0f;
     node->camera = cam;
     result = cam->tag = node->tag;
-    nat_snd_lock_give();
-    nat_snd_cmd_send(object);
-    nat_snd_lock_take();
+    snd_mutex_give();
+    snd_cmd_send(object);
+    snd_mutex_take();
     if (cam->active == 0) {
-        pp_list_insert_before((NatList *)&voice_entity_active_list, cam, voice_entity_active_list.head);
+        pp_list_insert_before((HostList *)&voice_entity_active_list, cam, voice_entity_active_list.head);
         cam->queued = 1;
     }
-    nat_snd_lock_give();
+    snd_mutex_give();
     return (s32)result;
 }

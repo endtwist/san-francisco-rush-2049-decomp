@@ -1,9 +1,9 @@
 /*
  * sound_cmd_thread — main loop of the game-side sound command thread.
  *
- * Creates the message queue of the thread (NAT_Q_SND_CMD) and registers it as a client of the scheduler (nat_sched_add_client). It then loops
+ * Creates the message queue of the thread (SERVICE_QUEUE_SND_CMD) and registers it as a client of the scheduler (sched_add_client). It then loops
  * forever, receiving one message at a time. A scheduler retrace message runs the per-frame sound_frame_update. Anything else is a command block
- * from snd_cmd_alloc: the thread takes the sound command lock (NAT_LOCK_SOUND), runs the handler for the opcode (SndCmdSlot.kind), clears the
+ * from snd_cmd_alloc: the thread takes the sound command lock (MUTEX_SOUND), runs the handler for the opcode (SndCmdSlot.kind), clears the
  * block's busy flag and gives the lock back.
  *
  * Opcodes (the current song is cur_song; new sounds wait in snd_wait_list and move to snd_playing_list when their voice starts):
@@ -23,7 +23,7 @@
  *
  * musyx_sound_cmd_handle runs the body for one received message, so a host driver can handle messages one at a time without running the loop.
  *
- * A command block is a SndCmdSlot of the command pool (the thread's message is a pointer to it; the scheduler's retrace message is a NatSchedMsg
+ * A command block is a SndCmdSlot of the command pool (the thread's message is a pointer to it; the scheduler's retrace message is a SchedMsg
  * whose first s16 is the kind, as the command's id is -1). A sound is a SndNode reached through the command's node member. The sound lists are
  * the typed lists of the model (snd_playing_list, snd_wait_list) and are changed with list_remove / list_insert_before; the event list is a chain
  * of EventNode records. The scheduler client record is a static of the thread function (it lives as long as the thread). The s8 operands of
@@ -32,10 +32,10 @@
  * ROM: 0x800992AC (2180 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bits.h"
-#include "native/nat_locks.h"
-#include "native/nat_sndcmd.h"
-#include "native/nat_sndnode.h"
+#include "native/bits.h"
+#include "native/mutexes.h"
+#include "native/sndcmd.h"
+#include "native/sndnode.h"
 void voice_request_stop(s32 handle);
 s32 voice_request_start(s32 resource, f32 value, f32 stream);
 void voice_request_doppler_set(s32 handle, f32 value);
@@ -63,10 +63,10 @@ void sound_cmd_thread(void *arg)
     OSMesg message = NULL;
 
     (void)arg;
-    nat_queue_create(NAT_Q_SND_CMD);
-    nat_sched_add_client(&client, nat_queue(NAT_Q_SND_CMD));
+    service_queue_create(SERVICE_QUEUE_SND_CMD);
+    sched_add_client(&client, service_queue(SERVICE_QUEUE_SND_CMD));
     for (;;) {
-        osRecvMesg(nat_queue(NAT_Q_SND_CMD), &message, OS_MESG_BLOCK);
+        osRecvMesg(service_queue(SERVICE_QUEUE_SND_CMD), &message, OS_MESG_BLOCK);
         musyx_sound_cmd_handle(message);
     }
 }
@@ -80,15 +80,15 @@ void musyx_sound_cmd_handle(OSMesg msg)
 
     if (msg == NULL)
         return;
-    if (((const NatSchedMsg *)msg)->type == NAT_SCHED_MSG_RETRACE) {
+    if (((const SchedMsg *)msg)->type == SCHED_MSG_RETRACE) {
         sound_frame_update();
         return;
     }
-    nat_lock_take(NAT_LOCK_SOUND);
+    mutex_take(MUTEX_SOUND);
     cmd = (SndCmdSlot *)msg;
     dispatch(cmd);
     cmd->used = 0;
-    nat_lock_give(NAT_LOCK_SOUND);
+    mutex_give(MUTEX_SOUND);
 }
 
 /* ---- the command handlers (dispatch and the opcode bodies) ---- */
@@ -176,8 +176,8 @@ static void op_voice_start(const SndCmdSlot *cmd)
     node->voice_handle = voice_request_start(node->sound_index, node->pos_x, node->pos_y);
     if (node->voice_handle == 0xFFFFFFFFu)
         return;
-    pp_list_remove((NatList *)node->owner_list, node);
-    pp_list_insert_before((NatList *)&snd_playing_list, node, snd_playing_list.head);
+    pp_list_remove((HostList *)node->owner_list, node);
+    pp_list_insert_before((HostList *)&snd_playing_list, node, snd_playing_list.head);
     node->owner_list = &snd_playing_list;
     f0 = node->pos_z;
     if (!(0.0f == f0))
@@ -202,7 +202,7 @@ static void op_update_sound(const SndCmdSlot *cmd)
         effect_setup(node);
         return;
     }
-    f0 = nat_bits_f32(cmd->value);
+    f0 = f32_from_bits(cmd->value);
     if (!(UNCHANGED == f0)) {
         if (state == 2)
             voice_request_volume_set(node->voice_handle, f0);
@@ -368,7 +368,7 @@ static void dispatch(const SndCmdSlot *cmd)
     case 10: {
         f32 ms = cmd->f8 * 1000.0f;
 
-        snd_master_volume_set(nat_bits_f32(cmd->value), pp_f2i_u32(ms), (s32)cmd->arg_first, (s32)cmd->arg_second);
+        snd_master_volume_set(f32_from_bits(cmd->value), pp_f2i_u32(ms), (s32)cmd->arg_first, (s32)cmd->arg_second);
         break;
     }
     case 11:

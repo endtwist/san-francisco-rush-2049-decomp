@@ -11,7 +11,7 @@
  * ROM: 0x800B9284 (136 bytes)
  */
 #include "native/types.h"
-#include "native/nat_track_b6.h"
+#include "native/track_b6.h"
 
 void track_point_list_advance(void);
 
@@ -24,7 +24,7 @@ void track_point_list_advance(void)
         index = track_index + 6;
     else
         index = track_index;
-    index = (s32)nat_idx(index, 12);
+    index = (s32)array_idx(index, 12);
     next = debug_spawn_list_cursor[index] + 1;
     if (next < 0 || next >= debug_spawn_list_len[index])
         next = 0;

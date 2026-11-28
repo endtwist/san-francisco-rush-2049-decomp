@@ -11,8 +11,8 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_profile_view.h"
-#include "native/nat_bounds.h"
+#include "native/profile_view.h"
+#include "native/array_bounds.h"
 
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
@@ -97,13 +97,13 @@ static void rear_camera_offset(const CarData *car, f32 ab, f32 AB, f32 *camoff)
         v[2] = w[2];
     }
     if (car->render_state == 8)
-        NAT_AT(rear_view_blend, pl).blend = 0.0f;
+        ARRAY_AT(rear_view_blend, pl).blend = 0.0f;
     else if (car->render_state == 4)
-        NAT_AT(rear_view_blend, pl).blend = 1.0f - magvel / 100.0f;
+        ARRAY_AT(rear_view_blend, pl).blend = 1.0f - magvel / 100.0f;
     else if (magvel < 100.0f)
-        NAT_AT(rear_view_blend, pl).blend = 1.0f - magvel * 0.01f;
+        ARRAY_AT(rear_view_blend, pl).blend = 1.0f - magvel * 0.01f;
     else
-        NAT_AT(rear_view_blend, pl).blend = 0.0f;
+        ARRAY_AT(rear_view_blend, pl).blend = 0.0f;
     camoff[0] = v[0];
     camoff[1] = v[1];
     camoff[2] = v[2];
@@ -122,43 +122,43 @@ void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const Pro
     s32 i;
 
     if (mode == 0) {
-        NAT_AT(steady_cam_pos, pl).x = pos[0];
-        NAT_AT(steady_cam_pos, pl).y = pos[1];
-        NAT_AT(steady_cam_pos, pl).z = pos[2];
+        ARRAY_AT(steady_cam_pos, pl).x = pos[0];
+        ARRAY_AT(steady_cam_pos, pl).y = pos[1];
+        ARRAY_AT(steady_cam_pos, pl).z = pos[2];
         for (i = 0; i < 3; i++)
-            NAT_AT(views, pl).eye_smoothed[i] = pos[i];
+            ARRAY_AT(views, pl).eye_smoothed[i] = pos[i];
         for (i = 0; i < 3; i++)
             pos[i] = pos[i] - car->pos[i];
-        LookInDir(pos, (f32 (*)[3])NAT_AT(views, pl).right);
-        NAT_AT(steady_cam_leg, pl) = 0;
-        NAT_AT(steady_cam_leg_time, pl) = 0.0f;
+        LookInDir(pos, (f32 (*)[3])ARRAY_AT(views, pl).right);
+        ARRAY_AT(steady_cam_leg, pl) = 0;
+        ARRAY_AT(steady_cam_leg_time, pl) = 0.0f;
         return;
     }
-    switch (NAT_AT(steady_cam_leg, pl)) {
+    switch (ARRAY_AT(steady_cam_leg, pl)) {
     case 0:
         /* the offset the call computes is not used in this phase: its effect is the rear-view blend */
-        rear_camera_offset(car, NAT_AT(chase_cam_axis, pl).offset_axis_scale, NAT_AT(chase_cam, pl).offset_dir_scale, camoff);
+        rear_camera_offset(car, ARRAY_AT(chase_cam_axis, pl).offset_axis_scale, ARRAY_AT(chase_cam, pl).offset_dir_scale, camoff);
         aim[0] = car->pos[0] - car->matrix[6] * 40.0f;
         aim[1] = car->pos[1] + 5.0f;
         aim[2] = car->pos[2] - car->matrix[8] * 40.0f;
-        step[0] = aim[0] - NAT_AT(steady_cam_pos, pl).x;
-        step[1] = aim[1] - NAT_AT(steady_cam_pos, pl).y;
-        step[2] = aim[2] - NAT_AT(steady_cam_pos, pl).z;
-        step[0] = step[0] * (NAT_AT(steady_cam_leg_time, pl) / NAT_AT(steady_cam_leg_length, NAT_AT(steady_cam_leg, pl)));
-        step[1] = step[1] * (NAT_AT(steady_cam_leg_time, pl) / NAT_AT(steady_cam_leg_length, NAT_AT(steady_cam_leg, pl)));
-        step[2] = step[2] * (NAT_AT(steady_cam_leg_time, pl) / NAT_AT(steady_cam_leg_length, NAT_AT(steady_cam_leg, pl)));
+        step[0] = aim[0] - ARRAY_AT(steady_cam_pos, pl).x;
+        step[1] = aim[1] - ARRAY_AT(steady_cam_pos, pl).y;
+        step[2] = aim[2] - ARRAY_AT(steady_cam_pos, pl).z;
+        step[0] = step[0] * (ARRAY_AT(steady_cam_leg_time, pl) / ARRAY_AT(steady_cam_leg_length, ARRAY_AT(steady_cam_leg, pl)));
+        step[1] = step[1] * (ARRAY_AT(steady_cam_leg_time, pl) / ARRAY_AT(steady_cam_leg_length, ARRAY_AT(steady_cam_leg, pl)));
+        step[2] = step[2] * (ARRAY_AT(steady_cam_leg_time, pl) / ARRAY_AT(steady_cam_leg_length, ARRAY_AT(steady_cam_leg, pl)));
         break;
     case 1:
-        rear_camera_offset(car, NAT_AT(chase_cam_axis, pl).offset_axis_scale, NAT_AT(chase_cam, pl).offset_dir_scale, camoff);
+        rear_camera_offset(car, ARRAY_AT(chase_cam_axis, pl).offset_axis_scale, ARRAY_AT(chase_cam, pl).offset_dir_scale, camoff);
         aim[0] = pos[0] + camoff[0];
         aim[1] = pos[1] + camoff[1];
         aim[2] = pos[2] + camoff[2];
-        step[0] = aim[0] - NAT_AT(steady_cam_pos, pl).x;
-        step[1] = aim[1] - NAT_AT(steady_cam_pos, pl).y;
-        step[2] = aim[2] - NAT_AT(steady_cam_pos, pl).z;
-        step[0] = step[0] * (NAT_AT(steady_cam_leg_time, pl) / NAT_AT(steady_cam_leg_length, NAT_AT(steady_cam_leg, pl)));
-        step[1] = step[1] * (NAT_AT(steady_cam_leg_time, pl) / NAT_AT(steady_cam_leg_length, NAT_AT(steady_cam_leg, pl)));
-        step[2] = step[2] * (NAT_AT(steady_cam_leg_time, pl) / NAT_AT(steady_cam_leg_length, NAT_AT(steady_cam_leg, pl)));
+        step[0] = aim[0] - ARRAY_AT(steady_cam_pos, pl).x;
+        step[1] = aim[1] - ARRAY_AT(steady_cam_pos, pl).y;
+        step[2] = aim[2] - ARRAY_AT(steady_cam_pos, pl).z;
+        step[0] = step[0] * (ARRAY_AT(steady_cam_leg_time, pl) / ARRAY_AT(steady_cam_leg_length, ARRAY_AT(steady_cam_leg, pl)));
+        step[1] = step[1] * (ARRAY_AT(steady_cam_leg_time, pl) / ARRAY_AT(steady_cam_leg_length, ARRAY_AT(steady_cam_leg, pl)));
+        step[2] = step[2] * (ARRAY_AT(steady_cam_leg_time, pl) / ARRAY_AT(steady_cam_leg_length, ARRAY_AT(steady_cam_leg, pl)));
         break;
     case 2:
         init_view3(car);
@@ -172,32 +172,32 @@ void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const Pro
             car->render_state = (s8)v;
             car->saved_render_state = (s8)v;
             if (car->render_state == 1) {
-                NAT_AT(vec, car->view_slot).x = 0.0f;
-                NAT_AT(vec, car->view_slot).y = 0.0f;
-                NAT_AT(vec, car->view_slot).z = 0.0f;
+                ARRAY_AT(vec, car->view_slot).x = 0.0f;
+                ARRAY_AT(vec, car->view_slot).y = 0.0f;
+                ARRAY_AT(vec, car->view_slot).z = 0.0f;
             }
         }
         break;
     default:
         break;
     }
-    if (NAT_AT(steady_cam_leg, pl) == 0 || NAT_AT(steady_cam_leg, pl) == 1) {
-        aim[0] = NAT_AT(steady_cam_pos, pl).x + step[0];
-        aim[1] = NAT_AT(steady_cam_pos, pl).y + step[1];
-        aim[2] = NAT_AT(steady_cam_pos, pl).z + step[2];
+    if (ARRAY_AT(steady_cam_leg, pl) == 0 || ARRAY_AT(steady_cam_leg, pl) == 1) {
+        aim[0] = ARRAY_AT(steady_cam_pos, pl).x + step[0];
+        aim[1] = ARRAY_AT(steady_cam_pos, pl).y + step[1];
+        aim[2] = ARRAY_AT(steady_cam_pos, pl).z + step[2];
         rel[0] = aim[0] - pos[0];
         rel[1] = aim[1] - pos[1];
         rel[2] = aim[2] - pos[2];
-        NAT_AT(rear_view_blend, pl).blend = 0.0f;
+        ARRAY_AT(rear_view_blend, pl).blend = 0.0f;
         cam_view_follow(car, pos, uvs, rel);
-        NAT_AT(views, pl).eye_smoothed[1] = NAT_AT(views, pl).eye_smoothed[1] + 4.0f;
-        NAT_AT(steady_cam_leg_time, pl) = NAT_AT(steady_cam_leg_time, pl) + tick_dt;
-        if (NAT_AT(steady_cam_leg_length, NAT_AT(steady_cam_leg, pl)) <= NAT_AT(steady_cam_leg_time, pl)) {
-            NAT_AT(steady_cam_leg, pl) = (s16)(NAT_AT(steady_cam_leg, pl) + 1);
-            NAT_AT(steady_cam_leg_time, pl) = 0.0f;
-            NAT_AT(steady_cam_pos, pl).x = NAT_AT(views, pl).eye_smoothed[0];
-            NAT_AT(steady_cam_pos, pl).y = NAT_AT(views, pl).eye_smoothed[1];
-            NAT_AT(steady_cam_pos, pl).z = NAT_AT(views, pl).eye_smoothed[2];
+        ARRAY_AT(views, pl).eye_smoothed[1] = ARRAY_AT(views, pl).eye_smoothed[1] + 4.0f;
+        ARRAY_AT(steady_cam_leg_time, pl) = ARRAY_AT(steady_cam_leg_time, pl) + tick_dt;
+        if (ARRAY_AT(steady_cam_leg_length, ARRAY_AT(steady_cam_leg, pl)) <= ARRAY_AT(steady_cam_leg_time, pl)) {
+            ARRAY_AT(steady_cam_leg, pl) = (s16)(ARRAY_AT(steady_cam_leg, pl) + 1);
+            ARRAY_AT(steady_cam_leg_time, pl) = 0.0f;
+            ARRAY_AT(steady_cam_pos, pl).x = ARRAY_AT(views, pl).eye_smoothed[0];
+            ARRAY_AT(steady_cam_pos, pl).y = ARRAY_AT(views, pl).eye_smoothed[1];
+            ARRAY_AT(steady_cam_pos, pl).z = ARRAY_AT(views, pl).eye_smoothed[2];
         }
     }
 }

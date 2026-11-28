@@ -510,7 +510,7 @@
   "mutants": 12,
   "sites_executed": 51,
   "sites_total": 51,
-  "src": "game/native/nat_vsprintf.c",
+  "src": "game/native/vsprintf.c",
   "src_sha": "83f5393e7a379dfba36322a67916f367f967d161111d98be6805e7877e284641",
   "via": "native-diffcheck"
  },
@@ -538,7 +538,7 @@
   "mutants": 12,
   "sites_executed": 15,
   "sites_total": 15,
-  "src": "game/native/nat_vsprintf.c",
+  "src": "game/native/vsprintf.c",
   "src_sha": "83f5393e7a379dfba36322a67916f367f967d161111d98be6805e7877e284641",
   "via": "native-diffcheck"
  },
@@ -5175,7 +5175,7 @@
   "mutants": 12,
   "sites_executed": 12,
   "sites_total": 13,
-  "src": "game/native/nat_libm.c",
+  "src": "game/native/libm.c",
   "src_sha": "5459c2c5a507c145f2e8a3badbe7627520124c2f5dd1bd8640a80bcc7b5f33dd",
   "via": "native-diffcheck"
  },
@@ -9601,7 +9601,7 @@
    "' >= ' -> ' > ' line 113: killed"
   ],
   "mutants": 12,
-  "note": "measured on the same body inlined into the function (the body is nat_stunt_award of game/native/nat_stunt.h, shared with the detectors; the mutation tool only mutates the function in the file named by the registry entry)",
+  "note": "measured on the same body inlined into the function (the body is stunt_award_apply of game/native/stunt.h, shared with the detectors; the mutation tool only mutates the function in the file named by the registry entry)",
   "sites_executed": 54,
   "sites_total": 55,
   "src": "game/modes/stunt_award.c",
@@ -12408,7 +12408,7 @@
   "mutants": 0,
   "sites_executed": 0,
   "sites_total": 0,
-  "src": "game/native/nat_vsprintf.c",
+  "src": "game/native/vsprintf.c",
   "src_sha": "83f5393e7a379dfba36322a67916f367f967d161111d98be6805e7877e284641",
   "via": "native-diffcheck"
  },

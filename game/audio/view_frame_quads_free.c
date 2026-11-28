@@ -6,7 +6,7 @@
  *
  * ROM: 0x800B557C (120 bytes)
  */
-#include "native/nat.h"
+#include "native/layout.h"
 /* length of a native array (declared in game/native/types.h) */
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 #include "hud/blit_native.h"
@@ -22,7 +22,7 @@ void view_frame_quads_free(void)
         frame_quad_blit = NULL;
     }
     for (i = 0; i < MX_COUNT(point_lists); i++) {
-        PointListSlot *slot = &NAT_AT(point_lists, i);
+        PointListSlot *slot = &ARRAY_AT(point_lists, i);
 
         if (slot->list != NULL) {
             poly_record_free(poly_record_index(slot->list));

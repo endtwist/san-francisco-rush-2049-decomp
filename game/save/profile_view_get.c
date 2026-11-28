@@ -6,7 +6,7 @@
  *
  * ROM: 0x800CDE38 (80 bytes)
  */
-#include "native/nat_profile_view.h"
+#include "native/profile_view.h"
 
 u8 pp_profile_view_get(const ProfileOwner *owner)
 {

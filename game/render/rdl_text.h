@@ -4,7 +4,7 @@
  * The ROM routines read their arguments from the caller's argument slots, by the format string. The native signatures take
  * the arguments as a typed array instead: one RdlArg per conversion of the format (an integer or a pointer for "%s"), in order, ended by an
  * entry with k == 0 (no caller passes a floating point value).
- * rdl_format hands the list to the library formatter (nat_format) through an argument reader: the n-th conversion takes the n-th entry (a
+ * rdl_format hands the list to the library formatter (lib_format) through an argument reader: the n-th conversion takes the n-th entry (a
  * "%s" takes the string pointer itself, a conversion past the end of the list reads 0, as an empty slot of the caller's frame did).
  *
  * The registry side (the caller's argument words -> that array, rdl_args_from_pp) is test infrastructure: tools/native/harness/rdl_args.h.
@@ -12,7 +12,7 @@
 #ifndef RDL_TEXT_H
 #define RDL_TEXT_H
 #include "pp_rt.h"
-#include "native/nat_vsprintf.h"
+#include "native/vsprintf.h"
 
 #define RDL_MAXARGS 14      /* conversions a call can take: every '%' and '*' of the format may consume one */
 
@@ -83,11 +83,11 @@ static inline s32 *rdl_reader_count(void *ctx)
 static inline s32 rdl_format(u8 *out, const u8 *fmt, const RdlArg *args)
 {
     RdlReader reader = { args, 0, 0 };
-    NatFormatArgs reader_ops = { &reader, rdl_reader_word, rdl_reader_double, rdl_reader_string, rdl_reader_count };
+    LibFormatArgs reader_ops = { &reader, rdl_reader_word, rdl_reader_double, rdl_reader_string, rdl_reader_count };
 
     while (args[reader.count].k)
         reader.count++;
-    return nat_format(out, fmt, &reader_ops);
+    return lib_format(out, fmt, &reader_ops);
 }
 
 /* class of the argument each conversion of a format takes: 'i' (also '*'), 'd' (floating point), 'p' ("%s"); returns the count (at most RDL_MAXARGS) */

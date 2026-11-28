@@ -15,7 +15,7 @@
  * ROM: 0x800E451C
  */
 #include "ai/ai_route.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 
 s16 path_point_next(s16 point, s16 path);
@@ -41,7 +41,7 @@ void pp_ai_path_search(s32 flag, Car *car, CarData *nav)
         nav->nav_switch_time = race_clock;
     }
     now = race_clock;
-    if (flag != 0 && now - fov_and_search_clock.last_search_time > 0.5f && (rr_idx == -1 || car->slot == NAT_AT(rr_list, rr_idx))) {
+    if (flag != 0 && now - fov_and_search_clock.last_search_time > 0.5f && (rr_idx == -1 || car->slot == ARRAY_AT(rr_list, rr_idx))) {
         s16 i;
         s16 rr_total = (s16)((u32)rr_count >> 16);
         s16 best = 0, sel = -1;
@@ -60,7 +60,7 @@ void pp_ai_path_search(s32 flag, Car *car, CarData *nav)
             rr_idx = (s16)(rr_idx + 1);
             if (rr_idx >= rr_total)
                 rr_idx = 0;
-            if (NAT_AT(cars, NAT_AT(rr_list, rr_idx)).s7CA != 0)
+            if (ARRAY_AT(cars, ARRAY_AT(rr_list, rr_idx)).s7CA != 0)
                 break;
         }
         fov_and_search_clock.last_search_time = now;

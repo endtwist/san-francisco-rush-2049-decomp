@@ -10,7 +10,7 @@
  * ROM: 0x800ACA9C (216 bytes)
  */
 #include "native/types.h"
-#include "native/nat_track_b5.h"
+#include "native/track_b5.h"
 
 
 const QNode *coll_quad_find(const QNode *grid, s32 grid_count, const QNode *n, s16 x, s16 y, s16 *out);

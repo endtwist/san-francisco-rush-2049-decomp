@@ -7,7 +7,7 @@
  * ROM: 0x8009EB10 (168 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 
 /* Rotates the three row vectors of a 3x3 matrix about the y axis (x and z components). Angles within 0.001 of zero change nothing. */
 void mat3_rows_rotate_y(f32 angle, f32 (*rows)[3])
@@ -17,8 +17,8 @@ void mat3_rows_rotate_y(f32 angle, f32 (*rows)[3])
     s32 i;
 
     if (angle < -0.001f || angle > 0.001f) {
-        sine = nat_rom_sinf(angle);
-        cosine = nat_rom_cosf(angle);
+        sine = lib_rom_sinf(angle);
+        cosine = lib_rom_cosf(angle);
         for (i = 0; i < 3; i++) {
             f32 x = rows[i][0] * cosine + rows[i][2] * sine;
 

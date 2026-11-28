@@ -5,7 +5,7 @@
  *
  * ROM: 0x800DDEA4 (132 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 s8 in_stick_dpad_get(s32 port)
@@ -19,5 +19,5 @@ s8 in_stick_dpad_get(s32 port)
         }
         return 1;
     }
-    return stick_dpad[NAT_IDX(port, 4)].enabled;
+    return stick_dpad[ARRAY_IDX(port, 4)].enabled;
 }

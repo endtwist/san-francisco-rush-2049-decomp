@@ -8,11 +8,11 @@
  * ROM: 0x800B6BEC (1280 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_text.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/text.h"
 #include "frontend/text_native.h"
-#include "native/nat_lock_ids.h"
+#include "native/mutex_ids.h"
 s32 pp_text_byte_len(const u8 *str, s16 max);
 void pp_text_glyphs_emit(const u8 *str, u32 length);
 
@@ -21,18 +21,18 @@ void pp_text_glyphs_emit(const u8 *str, u32 length);
 /* The text display lock: it serialises the text command queue. */
 void pp_text_lock_acquire(void)
 {
-    nat_lock_take(NAT_LOCK_FONT);
+    mutex_take(MUTEX_FONT);
 }
 
 void pp_text_lock_release(void)
 {
-    nat_lock_give(NAT_LOCK_FONT);
+    mutex_give(MUTEX_FONT);
 }
 
 /* stores one byte of the command queue */
 static void q_put(s32 at, u32 v)
 {
-    NAT_AT(text_cmd_buf, at).byte = (u8)v;
+    ARRAY_AT(text_cmd_buf, at).byte = (u8)v;
 }
 
 static u32 f32_bits(f32 f)
@@ -54,8 +54,8 @@ void pp_text_draw_string(const u8 *str, s16 len)
         return;
     }
     pp_text_lock_acquire();
-    if (nat_text_q_on_get() == 0) {
-        nat_text_q_on_set(1);
+    if (text_q_on_get() == 0) {
+        text_q_on_set(1);
         text_cmd_count = 0;
         track_state_block.shadow_color = 0xE6E6E6FFu;
         track_state_block.amount = -1.0f;

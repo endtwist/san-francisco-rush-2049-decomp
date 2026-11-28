@@ -8,7 +8,7 @@
  * ROM: 0x800B3704 (228 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "hud/blit_native.h"
 
 Blit *pp_NewBlit(const u8 *name, s32 x, s32 y)
@@ -17,7 +17,7 @@ Blit *pp_NewBlit(const u8 *name, s32 x, s32 y)
 
     if (hud.blit_active_count >= 200)
         return NULL;
-    object = NAT_AT(blit_pool, hud.blit_active_count++).blit;
+    object = ARRAY_AT(blit_pool, hud.blit_active_count++).blit;
     object->name = (u8 *)name;
     object->x = (s16)x;
     object->y = (s16)y;

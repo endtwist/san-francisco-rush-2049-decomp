@@ -8,7 +8,7 @@
  * ROM: 0x800D4D84 (120 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void race_car_snapshot(s32 car_index, s32 unused);
 
@@ -18,7 +18,7 @@ void race_car_snapshot(s32 car_index, s32 unused)
     f32 k;
 
     (void)unused;
-    car = &NAT_AT(cars, car_index);
+    car = &ARRAY_AT(cars, car_index);
     k = car->time_fudge;
     car->base_RWA_x = car->RWA_x;
     car->base_RWA_y = car->RWA_y;

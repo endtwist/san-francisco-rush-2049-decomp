@@ -24,7 +24,7 @@ for dp, dn, fn in os.walk('game'):
                 pm = re.search(r'^((?:const\s+)?[A-Za-z_][\w \*]*?)\s*(\*?)\s*(pp_)?%s\(([^)]*)\)\s*$' % re.escape(cname), s, re.M)
             tm = re.search(r'PPRet pp_thunk_%s\(const PPArg \*a\)\s*\{(.*?)\n\}' % re.escape(cname), s, re.S)
             body = tm.group(1) if tm else None
-            banned = re.compile(r'\b(nb_\w+|lk_\w+|nat_cell\w*|nat_local\w*|nt_\w+|nat_view\w*|nat_obj_at|nat_mem\w*|pp_ld_\w+|pp_st_\w+|gc_\w+|rom_\w+|memcpy|for|while|if|nat_str\w*|nat_buf\w*|NatBuf|nat_attach\w*)\b')
+            banned = re.compile(r'\b(nb_\w+|lk_\w+|n64_cell\w*|n64_local\w*|nt_\w+|n64_view\w*|n64_obj_at|n64_mem\w*|pp_ld_\w+|pp_st_\w+|gc_\w+|rom_\w+|memcpy|for|while|if|n64_str\w*|n64_buf\w*|N64Buf|n64_attach\w*)\b')
             if body is None or banned.search(body) or len([l for l in body.split('\n') if l.strip()]) > 12:
                 continue
             if pm:
@@ -91,10 +91,10 @@ ALIAS = {}
 def build_alias(src):
     ALIAS.clear()
     decls = collections.defaultdict(list)
-    for m in re.finditer(r'\b(?:u32|s32|const u32)\s+(\w+)\s*=\s*nat_map_n64\((\w+(?:->\w+|\.\w+|\[\w+\])*)\);', src):
+    for m in re.finditer(r'\b(?:u32|s32|const u32)\s+(\w+)\s*=\s*n64_map\((\w+(?:->\w+|\.\w+|\[\w+\])*)\);', src):
         decls[m.group(1)].append(m.group(2))
     for v, l in decls.items():
-        if len(l) == 1 and len(re.findall(r'\b(?:u32|s32|u8|s8|u16|s16|void|char|int)\s*\*?\s*%s\b' % re.escape(v), src)) == 1 and not re.search(r'\b%s\s*[-+*/|&]?=[^=]' % re.escape(v), src.replace('%s = nat_map_n64' % v, '')):
+        if len(l) == 1 and len(re.findall(r'\b(?:u32|s32|u8|s8|u16|s16|void|char|int)\s*\*?\s*%s\b' % re.escape(v), src)) == 1 and not re.search(r'\b%s\s*[-+*/|&]?=[^=]' % re.escape(v), src.replace('%s = n64_map' % v, '')):
             ALIAS[v] = l[0]
 
 
@@ -102,7 +102,7 @@ def convert_arg(a, ptype):
     isptr = '*' in ptype
     if isptr and a in ALIAS:
         return ALIAS[a]
-    m = re.fullmatch(r'(?:nat_map_n64|MX_ADDR)\((.*)\)', a, re.S)
+    m = re.fullmatch(r'(?:n64_map|MX_ADDR)\((.*)\)', a, re.S)
     if isptr:
         if a in ('0', 'NULL', '0u'):
             return 'NULL'
@@ -135,7 +135,7 @@ def rewrite(src):
         ls = src.rfind('\n', 0, m.start()) + 1
         le = src.find('\n', end)
         line = src[ls:le if le >= 0 else len(src)]
-        if 'NAT_CALL' in src[max(0, ls - 200):m.start()] and 'NAT_CALL' in line:
+        if 'N64_CALL' in src[max(0, ls - 200):m.start()] and 'N64_CALL' in line:
             out.append(src[pos:end]); pos = end; continue
         new = []
         ok = len(args) == len(params)
@@ -211,7 +211,7 @@ def process(path):
             fn, ret, params, f = table[m.group(1)]
             ls = cur.rfind('\n', 0, m.start()) + 1
             line = cur[ls:cur.find('\n', end) if cur.find('\n', end) >= 0 else len(cur)]
-            if 'NAT_CALL' in line or len(args) != len(params):
+            if 'N64_CALL' in line or len(args) != len(params):
                 pos = end; continue
             conv = [convert_arg(a, p) for a, p in zip(args, params)]
             if any(c is None for c in conv):

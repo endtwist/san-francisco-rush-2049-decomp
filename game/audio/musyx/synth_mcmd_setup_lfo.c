@@ -6,7 +6,7 @@
  * ROM: 0x80022C58 (124 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "musyx.h"
 
 
@@ -23,7 +23,7 @@ u8 synth_mcmd_setup_lfo(VoiceState *state, MacroCommand *command)
             state->lfo_0_phase = 0;
         state->lfo_0_period = period;
     } else {
-        NAT_IDX(index, 2);
+        ARRAY_IDX(index, 2);
         if (state->lfo_1_period != 0)
             state->lfo_1_phase = 0;
         state->lfo_1_period = period;

@@ -11,7 +11,7 @@
  * ROM: 0x80023754 (196 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "musyx.h"
 
 
@@ -28,7 +28,7 @@ void synth_input_select(VoiceState *state, ControlInput *control, MacroCommand *
     }
     if (control->count < 4) {
         index = control->count++;
-        control->source[NAT_IDX(index, 4)].controller = (u8)inpTranslateExCtrl((u8)(command->word0 >> 8));
+        control->source[ARRAY_IDX(index, 4)].controller = (u8)inpTranslateExCtrl((u8)(command->word0 >> 8));
         control->source[index].combine = combination;
         control->source[index].scale = (s16)pp_div_s32((s16)(command->word0 >> 16) * 256, 100);
     }

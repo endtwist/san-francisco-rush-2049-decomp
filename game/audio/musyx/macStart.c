@@ -16,7 +16,7 @@
  * ROM: 0x80024988 (616 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
@@ -37,7 +37,7 @@ u32 macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 chann
         external = (u32)(key & 0x80);
         index = voiceAllocate(priority, (u8)packed, allocation, (u8)(external ? 1 : 0));
         if (index != -1) {
-            state = &NAT_AT(synth_voice_table, index);
+            state = &ARRAY_AT(synth_voice_table, index);
             vidRemoveVoiceReferences(state);
             state->flags = (state->flags & 16) | 2;
             if ((u8)hwIsActive(index))

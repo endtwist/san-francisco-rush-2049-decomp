@@ -5,7 +5,7 @@ game/native) and group the files into lanes of whole files for the rest of the n
 Uses counted per file (comments and string literals stripped first):
   pp_ld_* / pp_st_* / pp_copy / pp_zero / pp_p / pp_call_i / pp_call_v   calls
   CI( / CV(   uses of the local wrappers over pp_call_i / pp_call_v
-  F(          uses of the local frame-address macro (#define F(off) NAT_FRAME_ADDR(...)), counted in files that define it
+  F(          uses of the local frame-address macro (#define F(off) N64_FRAME_ADDR(...)), counted in files that define it
   (A( is the argument wrapper pp_ai of a call already counted by its CI/CV/pp_call: not counted; nested test/ rftest/ fixtures/ dirs are test code: skipped)
   0x80...     #define'd state addresses (one per define line): listed per file as `defs`, not in `uses` (the names are used
               through pp_ld/pp_st calls that are already counted); a file with defs and no uses still belongs to a lane

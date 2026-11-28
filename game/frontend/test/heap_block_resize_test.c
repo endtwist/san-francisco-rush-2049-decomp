@@ -10,8 +10,8 @@
  *
  *   heap_block_resize_test [OPS [SEED [RUNS]]]      exit 0 iff every run agrees
  */
-#include "../tools/native/harness/nat_ser.h"
-#include "native/nat_heap.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "native/heap.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -131,11 +131,11 @@ static int run(int ops, unsigned seed)
             u32 ndes = (want + 31) & ~31u;
             if (ndes > bsize && !nfree) continue;
             memcpy(B, A, GC_RDRAM_SIZE);
-            nat_import(B);
+            n64_import(B);
             ref_resize(addr, want);
             pp_heap_block_resize(addr, want);
             memcpy(C, B, GC_RDRAM_SIZE);
-            nat_export(C);
+            n64_export(C);
             if (ndes <= bsize) g_cover[!nfree ? (bsize - ndes >= 64 ? 0 : 1) : (bsize - ndes >= 32 ? 2 : 3)]++;
             else g_cover[bsize + rd32(B, nxt + 12) - ndes < 32 ? 4 : 5]++;
             if (memcmp(A, C, GC_RDRAM_SIZE)) {

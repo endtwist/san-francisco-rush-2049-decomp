@@ -372,7 +372,7 @@
   "mutants": 2,
   "sites_executed": 2,
   "sites_total": 2,
-  "src": "game/native/nat_libc.c",
+  "src": "game/native/libc.c",
   "src_sha": "933dc17d1018e0d7cb37e5534125ec5fcc76cde6ca5588c012ec0f2558451fee",
   "via": "native-diffcheck"
  },
@@ -389,7 +389,7 @@
   "mutants": 1,
   "sites_executed": 1,
   "sites_total": 1,
-  "src": "game/native/nat_libc.c",
+  "src": "game/native/libc.c",
   "src_sha": "933dc17d1018e0d7cb37e5534125ec5fcc76cde6ca5588c012ec0f2558451fee",
   "via": "native-diffcheck"
  },
@@ -406,7 +406,7 @@
   "mutants": 1,
   "sites_executed": 1,
   "sites_total": 1,
-  "src": "game/native/nat_libc.c",
+  "src": "game/native/libc.c",
   "src_sha": "933dc17d1018e0d7cb37e5534125ec5fcc76cde6ca5588c012ec0f2558451fee",
   "via": "native-diffcheck"
  },
@@ -421,7 +421,7 @@
   "mutants": 0,
   "sites_executed": 0,
   "sites_total": 0,
-  "src": "game/native/nat_platform.c",
+  "src": "game/native/platform.c",
   "src_sha": "e5443e9b123017a0cdf1396cb808aafa49a3d3baea46700e5e55a5b76e831ca2",
   "via": "native-diffcheck"
  },
@@ -451,7 +451,7 @@
   "mutants": 0,
   "sites_executed": 0,
   "sites_total": 1,
-  "src": "game/native/nat_platform.c",
+  "src": "game/native/platform.c",
   "src_sha": "e5443e9b123017a0cdf1396cb808aafa49a3d3baea46700e5e55a5b76e831ca2",
   "via": "native-diffcheck"
  },
@@ -862,7 +862,7 @@
   "mutants": 1,
   "sites_executed": 2,
   "sites_total": 2,
-  "src": "game/native/nat_libc.c",
+  "src": "game/native/libc.c",
   "src_sha": "933dc17d1018e0d7cb37e5534125ec5fcc76cde6ca5588c012ec0f2558451fee",
   "via": "native-diffcheck"
  },

@@ -7,7 +7,7 @@ line tools: nothing is downloaded). For every identifier that resolves to a decl
   field    a struct member, key (struct, member)      x->unk_10, s.unk_10, offsetof(S, unk_10), { .unk_10 = 1 }
   root     a global state block, key name              unk_80156994, arr_801461C0, nat state globals
   type     a struct type or typedef, key name          arr_80116DE4_t, unk_80035470_t
-  sid      an enumerator NAT_SID_<struct>
+  sid      an enumerator SID_<struct>
 
 A use inside a macro body is recorded at the line of the macro definition (spelling location). A use in a header is recorded once.
 Files that cannot be parsed to the end (a missing include) are listed with their diagnostics and read again by tokens.
@@ -22,7 +22,7 @@ import argparse, collections, ctypes, json, multiprocessing, os, re, subprocess,
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 TYPES_H = os.path.join(ROOT, 'game', 'native', 'types.h')
-GENERATED = {'game/native/types.h', 'game/native/native_layout.c', 'game/native/nat_callbacks.c', 'game/native/nat_callbacks.h'}
+GENERATED = {'game/native/types.h', 'game/native/native_layout.c', 'game/native/layout_callbacks.c', 'game/native/layout_callbacks.h'}
 INCS = ['game', 'game/core', 'game/runtime', 'game/runtime/test', 'game/boot', 'game/native', 'game/battle/src', 'tools/native', 'tools/sbs',
         'tools/audio', 'tools/native/harness']
 
@@ -125,7 +125,7 @@ def source_files():
                         s = open(p, errors='replace').read()
                     except OSError:
                         continue
-                    if 'native/' not in s and 'nat_' not in s:
+                    if 'native/' not in s and 'n64_' not in s:
                         continue
                 out.append(rel)
     return sorted(out)

@@ -11,8 +11,8 @@
  * ROM: 0x800BF394 (200 bytes)  anim_object_sound_start_a
  * ROM: none (C helper)  camera_track_entry
  */
-#include "native/nat_bounds.h"
-#include "native/nat_level_obj.h"
+#include "native/array_bounds.h"
+#include "native/level_obj.h"
 
 void pp_anim_object_sound_start_a(LevelObject *o);
 s32 voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
@@ -35,7 +35,7 @@ void pp_anim_object_sound_start_a(LevelObject *o)
     ObjectModel *m;
 
     voice_release(o->handle);
-    m = &NAT_AT(object_models, o->model);
+    m = &ARRAY_AT(object_models, o->model);
     if (m->trackA != -1)
         o->handle = camera_track_entry(o, m->voice_volume, m->trackA, m->voice_value);
     else

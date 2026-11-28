@@ -12,8 +12,8 @@
  *
  * ROM: 0x80090FEC (2184 bytes)
  */
-#include "native/nat_track_b5.h"
-#include "native/nat_bounds.h"
+#include "native/track_b5.h"
+#include "native/array_bounds.h"
 void effect_node_free(EffectNode *node, s32 unlink);
 void mat3_rotate_x(f32 angle, f32 (*uv)[3]);
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
@@ -46,12 +46,12 @@ void car_explosion_particles_update(EffectNode *obj, s16 mode)
     if (walk_disable != 0)
         return;
     car = (s32)(obj->state);
-    pool = &NAT_AT(car_particle_pools, car);
+    pool = &ARRAY_AT(car_particle_pools, car);
     particles = car_particles_of(car);
     pool->life = pool->life - tick_dt;
-    if (pool->life <= 0.0f || NAT_AT(cars, car).respawn >= 0)
+    if (pool->life <= 0.0f || ARRAY_AT(cars, car).respawn >= 0)
         particles_free(pool);
-    if (NAT_AT(cars, car).enabled == 0) {
+    if (ARRAY_AT(cars, car).enabled == 0) {
         if (expansion_pak != 0 || track_index >= 6) {
             if (pool->handle_4 != -1)
                 scene_node_free((s16)pool->handle_4, 0, 0);
@@ -65,9 +65,9 @@ void car_explosion_particles_update(EffectNode *obj, s16 mode)
         effect_node_free(obj, 1);
         return;
     }
-    pool->pos[0] = NAT_AT(game_car, car).pos[0];
-    pool->pos[1] = NAT_AT(game_car, car).pos[1];
-    pool->pos[2] = NAT_AT(game_car, car).pos[2];
+    pool->pos[0] = ARRAY_AT(game_car, car).pos[0];
+    pool->pos[1] = ARRAY_AT(game_car, car).pos[1];
+    pool->pos[2] = ARRAY_AT(game_car, car).pos[2];
     pool->timer = pool->timer - tick_dt;
     if (pool->timer <= 0.0f) {
         if (pool->phase == 0) {
@@ -81,10 +81,10 @@ void car_explosion_particles_update(EffectNode *obj, s16 mode)
         }
         pool->phase = (u8)(pool->phase + 1);
         if (num_humans < 4 && (expansion_pak != 0 || track_index >= 6)) {
-            ModelRec *glow = &NAT_AT(models, (s16)pool->handle_4);
+            ModelRec *glow = &ARRAY_AT(models, (s16)pool->handle_4);
 
             glow->v3C = 0xFFFFFF00u | pool->alpha;               /* white with the pool's alpha */
-            glow = &NAT_AT(models, pool->handle_4);
+            glow = &ARRAY_AT(models, pool->handle_4);
             if (glow->scaleA < 1.0f)
                 glow->scaleA = glow->scaleA + 0.05f;
         }
@@ -115,9 +115,9 @@ void car_explosion_particles_update(EffectNode *obj, s16 mode)
                 dz = p->height * 0.5f;
                 break;
             }
-            p->pos[0] = NAT_AT(game_car, car).pos[0] + dx;
-            p->pos[2] = NAT_AT(game_car, car).pos[2] + dz;
-            p->pos[1] = (NAT_AT(game_car, car).pos[1] + p->height) - 3.0f;
+            p->pos[0] = ARRAY_AT(game_car, car).pos[0] + dx;
+            p->pos[2] = ARRAY_AT(game_car, car).pos[2] + dz;
+            p->pos[1] = (ARRAY_AT(game_car, car).pos[1] + p->height) - 3.0f;
             p->height = p->height + 0.2f;
             mat3_rotate_x(p->pitch, (f32 (*)[3])p->mat);
             mat3_rotate_y(p->yaw, (f32 (*)[3])p->mat);
@@ -130,7 +130,7 @@ void car_explosion_particles_update(EffectNode *obj, s16 mode)
 
                 if (p->fade < p->alpha)
                     p->alpha = (u8)(p->alpha - p->fade);
-                NAT_AT(models, (s16)handle).v3C = 0xF4CD1400u | alpha;
+                ARRAY_AT(models, (s16)handle).v3C = 0xF4CD1400u | alpha;
             }
         }
         pool->timer = 0.0333333f;

@@ -1,15 +1,15 @@
 /*
  * ser_test.c -- the serializer on its own (no game): image -> native -> image over RDRAM images from a file or random.
  *
- *   cc ... game/native/native_layout.c game/native/native_ser.c tools/native/ser_test.c -o ser_test
+ *   cc ... game/native/native_layout.c game/native/n64_ser.c tools/native/ser_test.c -o ser_test
  *   ser_test [--random N SEED] [FILE.rdram ...]
  *
- * For every image: nat_import, nat_compose (copy, poison every mapped byte, export) and a byte comparison with the original;
+ * For every image: n64_import, n64_compose (copy, poison every mapped byte, export) and a byte comparison with the original;
  * a second image is composed from the first compose (idempotence); the one-home-per-byte property (sum of member sizes ==
  * size of the merged mapped ranges); pointer statistics. Exit 0 iff every image round-trips.
  */
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,22 +25,22 @@ static u8 *g_img, *g_out;
 
 static int check(const char *name)
 {
-    nat_import(g_img);
-    NatStats st = nat_stats;
-    nat_compose(g_img, g_out);
+    n64_import(g_img);
+    N64Stats st = n64_stats;
+    n64_compose(g_img, g_out);
     u32 bad = 0, first = 0;
     for (u32 i = 0; i < GC_RDRAM_SIZE; i++) if (g_out[i] != g_img[i]) { if (!bad) first = i; bad++; }
     Acc a = { 0, 0 };
-    nat_each_mapped(acc_cb, &a);
-    u64 mb = nat_member_bytes();
+    n64_each_mapped(acc_cb, &a);
+    u64 mb = n64_member_bytes();
     printf("%-40s %s  bad_bytes=%u%s  mapped=%llu bytes in %u ranges (members %llu%s)  ptr=%u (member %u, null %u, token %u)\n", name, bad ? "FAIL" : "ok  ", bad,
            bad ? "" : "", (unsigned long long)a.bytes, a.n, (unsigned long long)mb, mb == a.bytes ? ", one home per byte" : ", OVERLAP",
            st.ptr_fields, st.ptr_member, st.ptr_null, st.ptr_token);
     if (bad) printf("  first bad byte at 0x%08X: image %02X, composed %02X\n", 0x80000000u | first, g_img[first], g_out[first]);
     /* idempotence: import the composed image, compose again */
-    nat_import(g_out);
+    n64_import(g_out);
     u8 *out2 = malloc(GC_RDRAM_SIZE);
-    nat_compose(g_out, out2);
+    n64_compose(g_out, out2);
     int same = !memcmp(out2, g_out, GC_RDRAM_SIZE);
     free(out2);
     if (!same) { printf("  second round trip differs\n"); return 1; }
@@ -52,13 +52,13 @@ int main(int argc, char **argv)
     g_img = malloc(GC_RDRAM_SIZE);
     g_out = malloc(GC_RDRAM_SIZE);
     int rc = 0;
-    {   /* a pointer into the caller's frame (nat_cell) maps back to its N64 address (text_draw passes frame strings on) */
+    {   /* a pointer into the caller's frame (n64_cell) maps back to its N64 address (text_draw passes frame strings on) */
         static u8 scr[0x40000];
-        nat_scratch_import(scr);
+        n64_scratch_import(scr);
         u32 a = 0x8081A670u;
-        u32 *c = nat_cell(a);
-        void *q = nat_ptr(a + 0);
-        if (q != (void *)c || nat_map_n64(c) != a) { printf("FAIL frame cell: map_n64 %08X, want %08X\n", nat_map_n64(c), a); rc = 1; }
+        u32 *c = n64_cell(a);
+        void *q = n64_ptr(a + 0);
+        if (q != (void *)c || n64_map(c) != a) { printf("FAIL frame cell: map_n64 %08X, want %08X\n", n64_map(c), a); rc = 1; }
         else printf("PASS frame cell round trip\n");
     }
     for (int i = 1; i < argc; i++) {

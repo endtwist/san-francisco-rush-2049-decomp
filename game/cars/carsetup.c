@@ -13,7 +13,7 @@
  * ROM: 0x800D0BA0
  */
 #include "native/car_tire.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 f32 car_mass_scale_calc(const Car *car);
 f32 tire_slip_factor_get(const Car *car);
 f32 antispin_gain_get(const Car *car);
@@ -27,7 +27,7 @@ void carsetup(Car *m);
 /* the traction-type factor: the table entry of the vehicle's traction type */
 static f32 traction_type_factor_get(const Car *m)
 {
-    return NAT_AT(traction_rolling_resistance, m->traction_type);
+    return ARRAY_AT(traction_rolling_resistance, m->traction_type);
 }
 
 void carsetup(Car *m)
@@ -55,25 +55,25 @@ void carsetup(Car *m)
     else
         mode = 0;
     type = m->car_type;
-    car = NAT_AT(car_spec_table, type).spec;
-    m->params = &NAT_AT(car_tunes, m->tune_type);
+    car = ARRAY_AT(car_spec_table, type).spec;
+    m->params = &ARRAY_AT(car_tunes, m->tune_type);
     m->tires = (CarSpec *)car;
-    m->wing_torque_gain = NAT_AT(car_param_vals.v, NAT_AT(car_param_idx.v, mode * 13 + type));
+    m->wing_torque_gain = ARRAY_AT(car_param_vals.v, ARRAY_AT(car_param_idx.v, mode * 13 + type));
     m->mass_scale = car_mass_scale_calc(m);
-    mass_delta = NAT_AT(mass_part_value, m->mass_type).value - k_car_mass.part_reference_spring;
+    mass_delta = ARRAY_AT(mass_part_value, m->mass_type).value - k_car_mass.part_reference_spring;
     type = m->car_type;
-    m->spring = NAT_AT(car_type_spring_base, type).rate + mass_delta * 1.0e3f;
-    m->crashthreshold = NAT_AT(car_type_damping_base, type).rate + mass_delta * k_car_mass.damping_per_mass_delta;
+    m->spring = ARRAY_AT(car_type_spring_base, type).rate + mass_delta * 1.0e3f;
+    m->crashthreshold = ARRAY_AT(car_type_damping_base, type).rate + mass_delta * k_car_mass.damping_per_mass_delta;
     m->mass = m->mass_scale * force_scale;
-    m->magicdif = (u8)(NAT_AT(car_type_drive_flags, type).flags & 1);
-    m->nothrusttorque = (u8)(NAT_AT(car_type_drive_flags, type).flags & 2);
+    m->magicdif = (u8)(ARRAY_AT(car_type_drive_flags, type).flags & 1);
+    m->nothrusttorque = (u8)(ARRAY_AT(car_type_drive_flags, type).flags & 2);
     m->torquecurve = &torque_curve;
     m->torque_scale = tire_slip_factor_get(m);
     resistance = antispin_gain_get(m);
     m->drag = resistance;
     m->rolling_resistance = traction_type_factor_get(m);
     m->wheelbase = car->tire_positions[0] - car->tire_positions[2];
-    size = &NAT_AT(bounds, type);
+    size = &ARRAY_AT(bounds, type);
     m->BODYR_0_x = m->BODYR_2_x = size->side;
     m->BODYR_1_x = m->BODYR_3_x = -size->side;
     m->BODYR_0_y = m->BODYR_1_y = size->height;
@@ -97,7 +97,7 @@ void carsetup(Car *m)
         *tire_velocity[i][2] = 0.0f;
     }
     for (i = 0; i < 4; i++)
-        *brake_gain[i] = (m->mass * *tire[i].cfmax) * NAT_AT(car_type_brake_gain_scale, m->car_type).scale;
+        *brake_gain[i] = (m->mass * *tire[i].cfmax) * ARRAY_AT(car_type_brake_gain_scale, m->car_type).scale;
     m->dwinvmi = *tire[2].invmi / (f32)2;
     steer_constants(m);
     m->GRW_z = 0.0f;

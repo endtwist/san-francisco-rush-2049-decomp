@@ -11,16 +11,16 @@
 #define LANG_TABLE_H
 #include "native/types.h"
 
-u32 heap_payload_origin(const void *p);     /* native/nat_heap.h: the original's address of a byte of a heap payload */
+u32 heap_payload_origin(const void *p);     /* native/heap.h: the original's address of a byte of a heap payload */
 
 /* the big-endian word / halfword at byte offset `off` of a table */
-static inline u32 nat_be32(const void *table, u32 off)
+static inline u32 bytes_be32(const void *table, u32 off)
 {
     const u8 *p = (const u8 *)table + off;
 
     return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3];
 }
-static inline u16 nat_be16(const void *table, u32 off)
+static inline u16 bytes_be16(const void *table, u32 off)
 {
     const u8 *p = (const u8 *)table + off;
 
@@ -38,6 +38,6 @@ static inline const u8 *lang_table_string(const void *table, u32 off)
 {
     const u8 *block = lang_table_block();
 
-    return block + (nat_be32(table, off) - heap_payload_origin(block));
+    return block + (bytes_be32(table, off) - heap_payload_origin(block));
 }
 #endif

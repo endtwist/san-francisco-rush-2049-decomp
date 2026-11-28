@@ -4,7 +4,7 @@
  * The original's argument is the address of the OSTask it copies into the scheduler's audio task record; it is always the hardware layer's task
  * (hw_task_submit, 0x800382F8), whose words are the members hw.task_* natively, which the function reads: the argument is not passed on.
  */
-#include "../tools/native/harness/nat_thunk.h"
+#include "../tools/native/harness/n64_thunk.h"
 
 void audio_task_submit(void);
 

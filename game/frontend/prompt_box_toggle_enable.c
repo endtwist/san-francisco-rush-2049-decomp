@@ -7,14 +7,14 @@
  * ROM: 0x800DCD58 (156 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 u32 snd_play(u32 index, u32 other, u32 value, u8 mode);
 void menu_input_sound_leftright(s32 arg0);
 
 /* prompt_boxes holds two slots per player (as in prompt_box_mark_done): arg0 * 2 + arg1 is the flat slot number, a slot outside the eight is a fault. */
 void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1)
 {
-    PromptBox *box = &NAT_AT(prompt_boxes, arg0 * 2 + arg1);
+    PromptBox *box = &ARRAY_AT(prompt_boxes, arg0 * 2 + arg1);
 
     if (box->edge & 3072) {
         menu_input_sound_leftright(box->edge);

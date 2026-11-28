@@ -7,14 +7,14 @@
  * ROM: 0x800FFDE8 (1916 bytes)
  * Native: the player is players[player] (its port, the name of the ProfileSlot its handle names), the camera record views[player], the 12 rows results_rows[player * 17 + i]
  * (the slide-in value `ang`, the screen position `pos`, whose z the dim curve takes, and the alpha) with the name and the rumble row anchored at rows 13 and 12; the prompt
- * box is results_layout[(players - 1) * 4 + player]; the strings are entries of the menu strings (lang_text.strings, nat_be16 / nat_be32) and of lang_text.strs; the name
+ * box is results_layout[(players - 1) * 4 + player]; the strings are entries of the menu strings (lang_text.strings, bytes_be16 / bytes_be32) and of lang_text.strs; the name
  * text is a local array and the screen position of title_pos_calc a local s16 pair. The scale is board_layout.scale (halved for two or more players); the three floats the
  * original reads from the ROM (the two row limits and the highlight limit) are compiled in.
  *
  */
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
-#include "native/nat_locks.h"
+#include "native/mutexes.h"
 
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
@@ -40,14 +40,14 @@ static void w2_text(s32 x, s32 y, const u8 *str)
 }
 static void w2_project(s32 player, const f32 *pos, s16 xy[2])
 {
-    const View *cam = &NAT_AT(views, player);
+    const View *cam = &ARRAY_AT(views, player);
 
     title_pos_calc(player, pos, cam->orientation, NULL, xy);
 }
 /* the entry of the menu strings table named by the header halfword at idx_off, `extra` bytes on */
 static const u8 *w2_string(u32 idx_off, u32 extra)
 {
-    return lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, idx_off) * 4u + extra);
+    return lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, idx_off) * 4u + extra);
 }
 
 /* the overlay of one player who has a port: the name, then the prompt (flag 0) or the 12-row split-time table */
@@ -56,10 +56,10 @@ static void overlay_draw(s32 player, const PlayerRec *rec, s8 flag, f32 scale, u
     const ProfileSlot *slot = rec->profile->slot;
     s32 x, y, width;
 
-    w2_project(player, NAT_AT(results_rows, player * 17 + 13).pos, out);
+    w2_project(player, ARRAY_AT(results_rows, player * 17 + 13).pos, out);
     x = out[0];
     y = out[1];
-    nat_font_set_locked(nplayers >= 2 ? 0xB : 0xD);
+    font_set_guarded(nplayers >= 2 ? 0xB : 0xD);
     w2_colour(1);
     width = nplayers == 1 ? 0x96 : 0x45;
     pp_text_ellipsize_to_width(buf, slot->name, (s16)width);
@@ -68,9 +68,9 @@ static void overlay_draw(s32 player, const PlayerRec *rec, s8 flag, f32 scale, u
     justify_v = 1;
     if (flag == 0) {
         if ((gstate & 0x7C0000u) != 0) {
-            const ResultsLayout *box = &NAT_AT(results_layout, (nplayers - 1) * 4 + player);
+            const ResultsLayout *box = &ARRAY_AT(results_layout, (nplayers - 1) * 4 + player);
 
-            nat_font_set_locked(nplayers == 1 ? 0xA : 0xB);
+            font_set_guarded(nplayers == 1 ? 0xA : 0xB);
             w2_colour(1);
             justify = 1;
             justify_v = 1;
@@ -80,12 +80,12 @@ static void overlay_draw(s32 player, const PlayerRec *rec, s8 flag, f32 scale, u
         }
         return;
     }
-    nat_font_set_locked(nplayers == 1 ? 0xB : 0xC);
+    font_set_guarded(nplayers == 1 ? 0xB : 0xC);
     {
         s32 i;
 
         for (i = 0; i != 12; i++) {
-            const ResultsRow *row = &NAT_AT(results_rows, player * 17 + i);
+            const ResultsRow *row = &ARRAY_AT(results_rows, player * 17 + i);
             f32 k, d;
             u32 n;
 
@@ -105,7 +105,7 @@ static void overlay_draw(s32 player, const PlayerRec *rec, s8 flag, f32 scale, u
             text_shadow.shadow_color_b = text_defaults.menu_shadow_b;
             if (row->ang < HIGHLIGHT_LIMIT) {
                 w2_colour(1);
-                if (NAT_AT(paks, rec->port).rumble_pak == 0 && i == 10)
+                if (ARRAY_AT(paks, rec->port).rumble_pak == 0 && i == 10)
                     w2_colour(3);
             } else {
                 w2_colour(0x16);
@@ -116,9 +116,9 @@ static void overlay_draw(s32 player, const PlayerRec *rec, s8 flag, f32 scale, u
                 s32 sel;
                 const u8 *s;
 
-                w2_project(player, NAT_AT(results_rows, player * 17 + 12).pos, out);
+                w2_project(player, ARRAY_AT(results_rows, player * 17 + 12).pos, out);
                 x = pp_f2i_s32((f32)out[0] - d2 / board_layout.depth);
-                sel = NAT_AT(paks, rec->port).rumble_pak;
+                sel = ARRAY_AT(paks, rec->port).rumble_pak;
                 y = out[1];
                 if (sel == 0)
                     s = w2_string(0x20, 0);
@@ -143,12 +143,12 @@ void pp_game_results_exit(s32 arg)
     memset(out, 0, sizeof out);
     if (nplayers >= 2)
         scale = scale * 0.5f;
-    nat_font_set_locked(0xB);
-    rec = &NAT_AT(players, player);
+    font_set_guarded(0xB);
+    rec = &ARRAY_AT(players, player);
     justify = 1;
     justify_v = 1;
     if (rec->port != 5) {
-        flag = NAT_AT(player_board_active, player);
+        flag = ARRAY_AT(player_board_active, player);
         if (flag == 1 || (gstate & 0x7C0000u) != 0)
             overlay_draw(player, rec, flag, scale, buf, out);
     }

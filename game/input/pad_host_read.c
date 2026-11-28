@@ -8,18 +8,18 @@
  *
  * ROM: none (host adapter of pad_read, ROM 0x800E73D8)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 #include "input/pad_host.h"
 
 #define PAD_BUTTON_BITS 19   /* entries of the controller mask table */
 
-void nat_pad_host_read(const NatHostPad host[4])
+void pad_host_poll(const HostPad host[4])
 {
     s32 pad;
 
     for (pad = 0; pad < 4; pad++) {
-        PadState *record = &pads[NAT_IDX(pad, 4)];
+        PadState *record = &pads[ARRAY_IDX(pad, 4)];
         u16 raw = host[pad].buttons;
         s8 x = host[pad].stick_x;
         s8 y = host[pad].stick_y;

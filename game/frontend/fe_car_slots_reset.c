@@ -6,17 +6,17 @@
  * ROM: 0x8039156C (116 bytes)  fe_car_slots_reset
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void fe_car_slots_reset(void)
 {
     s32 i;
 
     for (i = 0; i < 13; i++)
-        NAT_AT(slots, i).model = (u8)i;
+        ARRAY_AT(slots, i).model = (u8)i;
     for (i = 0; i < 16; i++) {
-        NAT_AT(car_sound_records, i).handle = 0xFFFFFFFFu;
-        NAT_AT(car_sound_records, i).car = (s8)0xFF;
-        NAT_AT(car_sound_records, i).in_use = 0;
+        ARRAY_AT(car_sound_records, i).handle = 0xFFFFFFFFu;
+        ARRAY_AT(car_sound_records, i).car = (s8)0xFF;
+        ARRAY_AT(car_sound_records, i).in_use = 0;
     }
 }

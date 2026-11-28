@@ -6,11 +6,11 @@
  * ROM: 0x800A3518 (128 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 s32 pp_pak_free_notes_count(s32 i)
 {
-    PakState *port = &NAT_AT(paks, i);
+    PakState *port = &ARRAY_AT(paks, i);
     s32 n = 0;
     s32 k;
 

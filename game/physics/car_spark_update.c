@@ -13,7 +13,7 @@
  *
  * ROM: 0x8008B69C
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "physics/car_spark.h"
 #include "render/car_native.h"
 
@@ -52,7 +52,7 @@ static f32 random_f32(f32 max)
 /* the transform of a scene node */
 static Xform *model_mat(s16 node)
 {
-    return models[nat_idx(node, 600)].obj;
+    return models[array_idx(node, 600)].obj;
 }
 
 /* orients the node: the position holds (x, y, z) while LookInDir builds the matrix from it, then it takes (nx, ny, nz) */
@@ -73,7 +73,7 @@ static void node_orient_place(s32 node, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32
 /* places the model at the car's position along (dx, dy, dz) and scales it by speed / 100 below a speed of 100 */
 static void spark_place(const CarSlot *slot, f32 dx, f32 dy, f32 dz)
 {
-    s32 car = (s32)nat_idx(slot->index, 6);
+    s32 car = (s32)array_idx(slot->index, 6);
     s16 t;
     Xform *m;
 
@@ -104,7 +104,7 @@ void pp_car_spark_update(CarSlot *slot, s32 on, s32 id, f32 dx, f32 dy, f32 dz, 
         if (slot->state >= 6)
             slot->state = 5;
         if (spark_show_set(slot->state >= 0, slot) != 0) {
-            model_part_set((s32)texframes[nat_idx(id, 386)].res_id, 0, (s32)effect_texture_ids[nat_idx(slot->state, 10)]);
+            model_part_set((s32)texframes[array_idx(id, 386)].res_id, 0, (s32)effect_texture_ids[array_idx(slot->state, 10)]);
             return;
         }
     }

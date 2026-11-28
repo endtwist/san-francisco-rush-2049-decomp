@@ -30,7 +30,7 @@
  */
 #include "native/types.h"
 #include "native/lang_table.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "render/rdl_text.h"
 #include "boot.h"
 
@@ -424,7 +424,7 @@ s32 fe_after_title_text(Blit *blit)
  * row 7 also needs the held bit 0x100 of any_cur; row 6 is the cheat menu flag. */
 s32 fe_menu_row_enabled(s32 row)
 {
-    s8 v = NAT_AT(menu_row_enabled, row);
+    s8 v = ARRAY_AT(menu_row_enabled, row);
 
     if (row == 7 && !(any_cur & 0x100)) v = 0;
     if (row == 6) v = cheat_menu_on;

@@ -9,15 +9,15 @@
  */
 #include <string.h>
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_idx.h"
-#include "native/nat_gbi.h"
-#include "native/nat_gfx3d.h"
-#include "native/nat_scene_emit.h"
+#include "native/array_bounds.h"
+#include "native/array_idx.h"
+#include "native/gbi.h"
+#include "native/gfx3d.h"
+#include "native/scene_emit.h"
 #include "native/loaders/nl_objs.h"
 #include "frontend/text_native.h"
 
-GfxCmd *scene_emit_first;   /* the span of the main display list the scenes of this frame wrote (nat_scene_emit.h) */
+GfxCmd *scene_emit_first;   /* the span of the main display list the scenes of this frame wrote (scene_emit.h) */
 GfxCmd *scene_emit_last;
 s32 scene_emit_views;
 void render_view(s32 view, const View *eye);
@@ -64,14 +64,14 @@ static void sprite_palette_set(const input_buffer_t *e, const NlTexture *tex)
         pal = (const NlPalette *)e->pal;
         pp_ui_palette_set(pal->colors, (s32)tex->fmt, (s32)tex->siz, 0);
     } else if (tex->palette >= 0) {
-        pal = &NAT_AT(palette_tabs, e->model >> 10).pal[tex->palette];
+        pal = &ARRAY_AT(palette_tabs, e->model >> 10).pal[tex->palette];
         pp_ui_palette_set(pal->colors, (s32)tex->fmt, (s32)tex->siz, 0);
     } else if (tex->fmt == TEX_FMT_IA) {
         ui_ia_color[3] = e->color;
         pp_ui_palette_set(ui_ia_color, (s32)tex->fmt, (s32)tex->siz, 0);
     } else if (tex->fmt != 0) {
-        if (NAT_AT(palette_tabs, e->model >> 10).count != 0) {
-            pal = NAT_AT(palette_tabs, e->model >> 10).pal;
+        if (ARRAY_AT(palette_tabs, e->model >> 10).count != 0) {
+            pal = ARRAY_AT(palette_tabs, e->model >> 10).pal;
             pp_ui_palette_set(pal->colors, (s32)tex->fmt, (s32)tex->siz, 0);
         }
     }
@@ -97,7 +97,7 @@ static void sprite_textured_draw(input_buffer_t *e, const ui_sprites_t *sprite, 
     sw = e->s1 - e->s0 + 1;
     th = e->t1 - e->t0 + 1;
     width = tex->width;
-    lines = NAT_AT(tile_lines_by_width, width >> ((4 - tex->siz) & 31));
+    lines = ARRAY_AT(tile_lines_by_width, width >> ((4 - tex->siz) & 31));
     if (tex->fmt == 2 || tex->fmt == 5)
         lines = lines >> 1;
     if (lines < 2 || ((15 >> (tex->siz & 31)) & width)) {
@@ -153,8 +153,8 @@ static void sprites_draw(void)
     s32 i;
 
     for (i = 0; i < ui_sprite_list.sprite_count; i++) {
-        input_buffer_t *e = &NAT_AT(input_buffer, i);
-        const ui_sprites_t *sprite = &NAT_AT(ui_sprites, i);
+        input_buffer_t *e = &ARRAY_AT(input_buffer, i);
+        const ui_sprites_t *sprite = &ARRAY_AT(ui_sprites, i);
 
         if (sprite->hidden)
             continue;
@@ -199,11 +199,11 @@ void ui_frame_draw(s32 arg0)
     gfx_geometrymode(&gfxp, 131072 | 262144, 0);
     track_render.lookat_count = 0;
     viewport_lights_emit(viewport_lights_layout);
-    vtx_cursor = vtx_buffer[NAT_IDX(frameidx, 2)];
+    vtx_cursor = vtx_buffer[ARRAY_IDX(frameidx, 2)];
     for (i = 0; i < nviews; i++) {
         if (scene_emit_views++ == 0)
             scene_emit_first = gfxp;
-        render_view(i, &NAT_AT(views, i));
+        render_view(i, &ARRAY_AT(views, i));
         scene_emit_last = gfxp;
     }
     gfx_geometrymode(&gfxp, 65536, 0);

@@ -9,14 +9,14 @@
  * for it. A clip (or, failing that, the rect) is applied as a G_SETTILESIZE (0xF2) built from its x0/y0/x1/y1 shifted down by 3, over the command
  * before the cursor. The updated cursor is written back.
  *
- * The cursor is a GfxCmd pointer (nat_gfx.h), the texture an NlTexture of the loader (nl_objs.h) and the palettes the loader's NlPalette records;
+ * The cursor is a GfxCmd pointer (gfx.h), the texture an NlTexture of the loader (nl_objs.h) and the palettes the loader's NlPalette records;
  * a texel address in a command is the image's address (gfx_emit_ptr).
  *
  * ROM: 0x80099BFC (10236 bytes)  render_display_list
  *
  */
 #include "native/types.h"
-#include "native/nat_gbi.h"
+#include "native/gbi.h"
 #include "native/loaders/nl_objs.h"
 
 s32 pp_tex_dim_log2(s32 arg0);

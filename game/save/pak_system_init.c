@@ -8,15 +8,15 @@
  *
  * ROM: 0x800A4508 (324 bytes)
  */
-#include "native/nat_list.h"
-#include "native/nat_queues.h"
+#include "native/list.h"
+#include "native/service_queues.h"
 void pp_pak_state_reset(u8 port);
 void rumble_thread_main(void *arg);   /* save/rumble_thread_main.c */
 void pp_pak_insert_poll(void);        /* save/pak_insert_poll.c */
 
 void pp_pak_system_init(PakErrorFn error_callback);
 
-NAT_LIST_CHECK(pak_note_free_list_t, head, tail);
+HOST_LIST_CHECK(pak_note_free_list_t, head, tail);
 
 void pp_pak_system_init(PakErrorFn error_callback)
 {
@@ -31,7 +31,7 @@ void pp_pak_system_init(PakErrorFn error_callback)
     pak_note_free_list.head = NULL;
     for (i = 0; i < 64; i++) {
         pak_note_handles[i].note = &pak_notes[i];
-        pp_list_insert_before((NatList *)&pak_note_free_list, &pak_note_handles[i], pak_note_free_list.head);
+        pp_list_insert_before((HostList *)&pak_note_free_list, &pak_note_handles[i], pak_note_free_list.head);
     }
     for (port = 0; port < 4; port++) {
         pak_note_lists[port].indirect = 1;
@@ -42,8 +42,8 @@ void pp_pak_system_init(PakErrorFn error_callback)
         paks[port].faulted = 0;
         pp_pak_state_reset((u8)port);
     }
-    osCreateThread(nat_thread(NAT_T_PAK), 2, rumble_thread_main, NULL, NULL, 6);
-    osStartThread(nat_thread(NAT_T_PAK));
+    osCreateThread(service_thread(SERVICE_THREAD_PAK), 2, rumble_thread_main, NULL, NULL, 6);
+    osStartThread(service_thread(SERVICE_THREAD_PAK));
     pak.active = 1;
     pp_pak_insert_poll();
 }

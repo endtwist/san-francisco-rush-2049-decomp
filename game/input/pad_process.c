@@ -10,10 +10,10 @@
  * ROM: 0x800E7134 (676 bytes)
  */
 #include <stdint.h>
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
-#include "native/nat_lock_ids.h"
-#include "native/nat_bounds.h"
+#include "native/mutex_ids.h"
+#include "native/array_bounds.h"
 
 
 void pp_input_init(void);
@@ -23,7 +23,7 @@ f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);   /* input/pad_stick_scal
 /* stores the held word of a pad (the reader is pad_buttons_cur in pad_homes.h) */
 static void pad_buttons_set(s32 pad, u32 value)
 {
-    NAT_AT(pad_cur, pad).buttons = value;
+    ARRAY_AT(pad_cur, pad).buttons = value;
 }
 
 void pp_pad_process(void)
@@ -32,7 +32,7 @@ void pp_pad_process(void)
 
     if (init_done == 0)
         pp_input_init();
-    nat_lock_take(NAT_LOCK_INPUT);
+    mutex_take(MUTEX_INPUT);
     for (pad = 0; pad < 4; pad++) {
         PadState *state = &pads[pad];
         stickb_t *raw = &stickb[pad];
@@ -78,5 +78,5 @@ void pp_pad_process(void)
         y = pp_pad_stick_scale(1.0f, (f32)calib->y, raw->y);
         pad_sticks[pad].y = y;
     }
-    nat_lock_give(NAT_LOCK_INPUT);
+    mutex_give(MUTEX_INPUT);
 }

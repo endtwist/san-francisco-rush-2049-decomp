@@ -8,7 +8,7 @@
  * ROM: 0x800B9194
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
 
@@ -33,17 +33,17 @@ void pp_effect_entity_pool_init(void)
     entity_pool.active = NULL;
     entity_pool.free = &effect_entities[0];
     for (i = 0; i < EFFECT_ENTITY_COUNT - 1; i++)
-        NAT_AT(effect_entities, i).next = &effect_entities[i + 1];
+        ARRAY_AT(effect_entities, i).next = &effect_entities[i + 1];
     effect_entities[EFFECT_ENTITY_COUNT - 1].next = NULL;
     for (i = 0; i < TEXTURE_NAME_COUNT; i++) {
-        NAT_AT(carflags, i).flags = 0;
+        ARRAY_AT(carflags, i).flags = 0;
     }
     if (expansion_pak || track_index >= 6) {
         for (i = 0; i < TEXTURE_NAME_COUNT; i++) {
             s16 id;
 
-            (void)pp_MBOX_FindTexture_Err(NAT_AT(fire_texture_names, i), &id, 0, (s8)(lang.language - 1), 1);
-            NAT_AT(crash_explosion_textures, i) = (u16)id;
+            (void)pp_MBOX_FindTexture_Err(ARRAY_AT(fire_texture_names, i), &id, 0, (s8)(lang.language - 1), 1);
+            ARRAY_AT(crash_explosion_textures, i) = (u16)id;
         }
     }
 }

@@ -17,17 +17,17 @@
  * original gives them, heap_payload_origin); the chunk records themselves (object, texture, palette
  * and path records of the resource) are big-endian words of the resource's bytes at the chunks the
  * table gives: the relocation is the addition the file format asks for, done on those words, with the
- * original's values. The three tables then name the loader's own records: nat_res_typed_attach loads
+ * original's values. The three tables then name the loader's own records: res_typed_attach loads
  * the file again from the block and model_tabs[slot].ptr / texture_tabs[slot].first /
  * palette_tabs[slot].pal point at them (the words of the block stay what the relocation made them).
  *
  * ROM: 0x80096CA8 (1204 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "memory/res_chunks.h"
-#include "native/nat_res_typed.h"
-#include "native/nat_heap.h"
+#include "native/res_typed.h"
+#include "native/heap.h"
 #include <stdlib.h>
 
 void pp_res_slot_fixup(s32 slot, s32 first);
@@ -83,10 +83,10 @@ static void *slot_fixup_word(const ResSlot *r, const ResChunks *ctx)
 
 void pp_res_slot_fixup(s32 slot, s32 first)
 {
-    ResSlot *r = &NAT_AT(res_slots, slot);
-    model_tabs_t *objs = &NAT_AT(model_tabs, slot);
-    TextureBank *texs = &NAT_AT(texture_tabs, slot);
-    palette_tab_t *pals = &NAT_AT(palette_tabs, slot);
+    ResSlot *r = &ARRAY_AT(res_slots, slot);
+    model_tabs_t *objs = &ARRAY_AT(model_tabs, slot);
+    TextureBank *texs = &ARRAY_AT(texture_tabs, slot);
+    palette_tab_t *pals = &ARRAY_AT(palette_tabs, slot);
     ResChunks ctx;
     u32 flags = 0;
     u8 *src;
@@ -118,8 +118,8 @@ void pp_res_slot_fixup(s32 slot, s32 first)
             flags = flags | 8;
         src = (u8 *)slot_block(r);
         src_addr = heap_payload_origin(src);
-        block_bytes = nat_heap_block_size(src);
-        nat_res_typed_forget(src, block_bytes);     /* objects of an earlier resource that stood on this block are gone: the words below are the block's own */
+        block_bytes = heap_block_size_of(src);
+        res_typed_forget(src, block_bytes);     /* objects of an earlier resource that stood on this block are gone: the words below are the block's own */
         if (first != 0) {
             pp_res_chunks_init(&ctx, src, src_addr);
         } else {
@@ -165,7 +165,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
         {
             /* the switch: the tables name the loader's records (NlModel, NlTexture, NlPalette), made from the file in the block with the flags above;
              * the words of the block stay what the loops above made them */
-            const NlObjs *typed = nat_res_typed_attach(slot, (s32)r->type, (s32)NAT_AT(res_type_load_method, r->type), src, block_bytes, flags,
+            const NlObjs *typed = res_typed_attach(slot, (s32)r->type, (s32)ARRAY_AT(res_type_load_method, r->type), src, block_bytes, flags,
                                                        first != 0 ? mirror_b.mirrored != 0 : r->mode != 0, first != 0);
             if (typed != NULL) {
                 if (typed->models != NULL)

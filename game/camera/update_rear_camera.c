@@ -8,7 +8,7 @@
  *
  * ROM: 0x800E92C8 (788 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 /* V_A4[1] and V_A4[2] are two consecutive words of the car record */
@@ -92,13 +92,13 @@ void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
         v[2] = w[2];
     }
     if (car->render_state == 8)
-        rear_view_blend[NAT_IDX(pl, 5)].blend = 0.0f;
+        rear_view_blend[ARRAY_IDX(pl, 5)].blend = 0.0f;
     else if (car->render_state == 4)
-        rear_view_blend[NAT_IDX(pl, 5)].blend = 1.0f - magvel / 100.0f;
+        rear_view_blend[ARRAY_IDX(pl, 5)].blend = 1.0f - magvel / 100.0f;
     else if (magvel < 100.0f)
-        rear_view_blend[NAT_IDX(pl, 5)].blend = 1.0f - magvel * 0.01f;
+        rear_view_blend[ARRAY_IDX(pl, 5)].blend = 1.0f - magvel * 0.01f;
     else
-        rear_view_blend[NAT_IDX(pl, 5)].blend = 0.0f;
+        rear_view_blend[ARRAY_IDX(pl, 5)].blend = 0.0f;
     camoff[0] = v[0];
     camoff[1] = v[1];
     camoff[2] = v[2];

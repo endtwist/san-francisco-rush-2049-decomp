@@ -8,11 +8,11 @@
  * ROM: 0x800C9BE0 (1816 bytes)
  * Native: the 21 option bytes are read through a switch over the members (byte 17 of the original's run is the global language_chosen: the model
  * keeps it apart); the circuit rows of mode 3 are circuit_schedule[race_index] (bytes 0 to 2) and circuit_schedule[race_index] (bytes 3 and 4); the
- * player's profile is the ProfileOwner chain that nat_profile_owner_of builds from players[current].profile (session bytes b5 and b7 at profile +1785
+ * player's profile is the ProfileOwner chain that profile_owner_build builds from players[current].profile (session bytes b5 and b7 at profile +1785
  * and +1787); profile_option_set is a direct call with the typed handle.
  */
-#include "native/nat_bounds.h"
-#include "native/nat_profile_view.h"
+#include "native/array_bounds.h"
+#include "native/profile_view.h"
 
 void pp_init_state_begin(const ProfileOwner *owner);
 void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
@@ -54,9 +54,9 @@ void pp_init_state_begin(const ProfileOwner *owner)
 
     if (!(gstate & 8)) {
         for (i = 0; i < num_humans; i++) {
-            if (NAT_AT(players, i).profile != 0) {
+            if (ARRAY_AT(players, i).profile != 0) {
                 for (setting = 0; setting < 21; setting++) {
-                    pp_profile_option_set(NAT_AT(players, i).profile, (u8)setting, option_byte(setting));
+                    pp_profile_option_set(ARRAY_AT(players, i).profile, (u8)setting, option_byte(setting));
                 }
             }
         }
@@ -141,11 +141,11 @@ void pp_init_state_begin(const ProfileOwner *owner)
 
             total_laps = 3;
             extra_cars = 5;
-            hhigh = (s8)NAT_AT(circuit_schedule, circuit.race_index).direction;
-            mirror_b.mirrored = (s8)NAT_AT(circuit_schedule, circuit.race_index).mirror;
+            hhigh = (s8)ARRAY_AT(circuit_schedule, circuit.race_index).direction;
+            mirror_b.mirrored = (s8)ARRAY_AT(circuit_schedule, circuit.race_index).mirror;
             mirror_c = 0;
-            fog_level = (s8)NAT_AT(circuit_schedule, circuit.race_index).fog_level;
-            wind_level = (s8)NAT_AT(circuit_schedule, circuit.race_index).wind_level;
+            fog_level = (s8)ARRAY_AT(circuit_schedule, circuit.race_index).fog_level;
+            wind_level = (s8)ARRAY_AT(circuit_schedule, circuit.race_index).wind_level;
             ai_settings.difficulty = 1;
             if (owner == NULL)
                 pp_fault("init_state_begin: no profile for the current player", 0);
@@ -228,9 +228,9 @@ void pp_init_state_begin(const ProfileOwner *owner)
 /* the profile of the current player slot */
 void init_state_begin(void)
 {
-    const ProfileOwner *owner = current_player < 4 ? nat_profile_owner_of(players[current_player].profile) : NULL;
+    const ProfileOwner *owner = current_player < 4 ? profile_owner_build(players[current_player].profile) : NULL;
 
     pp_init_state_begin(owner);
     if (owner != NULL)
-        nat_profile_owner_release(owner);
+        profile_owner_release(owner);
 }

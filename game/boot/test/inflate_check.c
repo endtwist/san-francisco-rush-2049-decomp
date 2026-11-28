@@ -23,7 +23,7 @@
 #include "runtime/test/mipsi.h"
 #include "runtime/pp_registry.h"
 #include "runtime/pp_shadow.h"
-#include "../tools/native/harness/nat_ser.h"
+#include "../tools/native/harness/n64_ser.h"
 #include "../tools/native/harness/dc_iface.h"
 #include "boot.h"
 #include <zlib.h>

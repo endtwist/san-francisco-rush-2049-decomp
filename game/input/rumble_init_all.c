@@ -7,8 +7,8 @@
  *
  * ROM: 0x800A13E8 (276 bytes)
  */
-#include "native/nat_idx.h"
-#include "native/nat_locks.h"
+#include "native/array_idx.h"
+#include "native/mutexes.h"
 #include "save/pak_pfs.h"
 
 
@@ -16,7 +16,7 @@ void pp_rumble_init_all(void);
 
 static void rumble_pak_lock(void)
 {
-    nat_pak_lock_take(0);   /* makes the Controller Pak lock on its first use */
+    pak_mutex_take(0);   /* makes the Controller Pak lock on its first use */
 }
 
 void pp_rumble_init_all(void)
@@ -26,17 +26,17 @@ void pp_rumble_init_all(void)
     rumble.enabled = 0;
     rumble_pak_lock();
     for (i = 0; i < 4; i++) {
-        PakState *pak = &paks[NAT_IDX(i, 4)];
+        PakState *pak = &paks[ARRAY_IDX(i, 4)];
         OSPfs pfs;
 
         if (!pak->rumble_pak)
             continue;
         pak->request = 0;
         pak_pfs_load(&pfs, pak);
-        osMotorInit(nat_queue(NAT_Q_SI_EVENT), &pfs, i);
+        osMotorInit(service_queue(SERVICE_QUEUE_SI_EVENT), &pfs, i);
         if (__osMotorAccess(&pfs, 0) == 0)
             pak->motorOn = 0;
         pak_pfs_store(pak, &pfs);
     }
-    nat_pak_lock_release();
+    pak_mutex_release();
 }

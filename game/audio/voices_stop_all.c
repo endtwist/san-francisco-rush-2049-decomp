@@ -7,7 +7,7 @@
  * ROM: 0x800958B8 (100 bytes)
  */
 #include "native/types.h"
-#include "native/nat_voice.h"
+#include "native/voice.h"
 
 /* Flags every active voice slot to stop and raises the stop-pending flag, which is the top byte of the word voice_handle_state.stop_pending. */
 void voices_stop_all(void)

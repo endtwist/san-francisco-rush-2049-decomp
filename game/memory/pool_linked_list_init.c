@@ -12,7 +12,7 @@
  */
 #include <stddef.h>
 #include "native/types.h"
-#include "native/nat_pool.h"
+#include "native/pool.h"
 
 void pp_pool_linked_list_init(PoolHdr *p, size_t node_stride)
 {

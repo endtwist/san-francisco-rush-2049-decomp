@@ -8,7 +8,7 @@
  *
  * ROM: 0x800AF5E0 (176 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 s32 scene_node_create(s32 id, void *object, s16 parent, s32 flags);
 Xform *pp_xform_alloc(void);   /* render/xform_alloc.c */
@@ -18,7 +18,7 @@ s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s
 /* Entry `index` of the table of owners: 4 rows of 12 transform pointers (xform_owner, filled by fe_car_setup). */
 static Xform *owner_table(s32 index)
 {
-    return xform_owner[NAT_IDX(index, 48) / 12].xf[index % 12];
+    return xform_owner[ARRAY_IDX(index, 48) / 12].xf[index % 12];
 }
 
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic)

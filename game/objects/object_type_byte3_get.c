@@ -11,9 +11,9 @@
  * ROM: 0x800B3D18  text_font_tables_refresh
  * ROM: 0x80096298  res_slot_data_get
  * ROM: 0x80096288  res_debug_hook
- * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0).
+ * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/font.h); the refresh helper of the original is font_tables_refresh without its force branch (every caller passes 0).
  */
-#include "native/nat_font.h"
+#include "native/font.h"
 void text_font_tables_refresh(s32 force);
 
 u8 pp_object_type_byte3_get(void);
@@ -21,6 +21,6 @@ u8 pp_object_type_byte3_get(void);
 /* Header byte 3 of the current font's metrics. */
 u8 pp_object_type_byte3_get(void)
 {
-    nat_text_font_tables_refresh();
+    font_tables_refresh();
     return text.bank->hdr.b3;
 }

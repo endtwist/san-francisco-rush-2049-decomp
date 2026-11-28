@@ -29,18 +29,18 @@
  *
  * Native: the scheduler, its clients and the tasks are typed records; the task lists are the records' own next links; the two task slots of a call
  * (__scSchedule's RSP and RDP task out parameters) are locals of the callers. The scheduler's two message queues and its thread are platform objects
- * (nat_platform.h) that bs_create_scheduler makes and the record points at; a message that carries a task is the task's pointer, the retrace message
+ * (platform.h) that bs_create_scheduler makes and the record points at; a message that carries a task is the task's pointer, the retrace message
  * of a client the scheduler's own pointer. The libultra calls (message queues, threads, the VI manager, the SP / DP task start, the time and the VI
- * framebuffer) are direct calls of the platform (nat_platform.h, nat_hw.h). The scheduler thread starts from a function pointer. The reply queue of a task
+ * framebuffer) are direct calls of the platform (platform.h, hw.h). The scheduler thread starts from a function pointer. The reply queue of a task
  * (OSScTask.reply_queue) is still a word its producers, the frame and audio task submission, write.
  *
  */
 #include <string.h>
 #include <stddef.h>
 #include "boot/boot_vi.h"
-#include "native/nat_bounds.h"
-#include "native/nat_hw.h"
-#include "native/nat_gbi.h"
+#include "native/array_bounds.h"
+#include "native/hw.h"
+#include "native/gbi.h"
 
 void bs_create_scheduler(OSSched *sc, void *stack, s32 pri, u32 mode, u32 fields);
 void osScAddClient(OSSched *sc, OSScClient *client, OSMesgQueue *queue);
@@ -91,11 +91,11 @@ static OSThread scheduler_thread;
  * thread record (sched + 0xB0) to zero; osCreateScheduler makes them again */
 void bs_sched_bss_clear(void)
 {
-    nat_queue_zero(&interrupt_queue);
-    nat_queue_zero(&command_queue);
+    service_queue_zero(&interrupt_queue);
+    service_queue_zero(&command_queue);
     memset(interrupt_slots, 0, sizeof interrupt_slots);
     memset(command_slots, 0, sizeof command_slots);
-    nat_thread_zero(&scheduler_thread);
+    kernel_thread_zero(&scheduler_thread);
 }
 
 /* the processors that are free */
@@ -146,7 +146,7 @@ void bs_create_scheduler(OSSched *sc, void *stack, s32 pri, u32 mode, u32 fields
     sc->prenmi_msg = 4;
     bs_sched_objects(sc);
     osCreateViManager(0xFE);
-    osViSetMode(&NAT_AT(vi_mode_table, mode & 0xFF));
+    osViSetMode(&ARRAY_AT(vi_mode_table, mode & 0xFF));
     osViBlack(1);
     osSetEventMesg(OS_EVENT_SP, sc->interrupt_queue, kind_message(MSG_SP_DONE));
     osSetEventMesg(OS_EVENT_DP, sc->interrupt_queue, kind_message(MSG_DP_DONE));

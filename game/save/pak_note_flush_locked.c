@@ -7,26 +7,26 @@
  *
  * ROM: 0x800A2378 (396 bytes)
  */
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
 s32 pak_note_flush(PakNoteHandle *h, s32 mode);
 
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode)
 {
-    PakState *pk = &NAT_AT(paks, h->note->port);
+    PakState *pk = &ARRAY_AT(paks, h->note->port);
     s32 v;
 
     if (siq_created == 0) {
         siq_created = 1;
-        nat_si_queue_create();
-        nat_si_lock_give();
+        si_mutex_queue_create();
+        si_mutex_give();
     }
-    nat_si_lock_take();
+    si_mutex_take();
     pk->busy = 1;
     pk->result = 0;
     v = pak_note_flush(h, mode);
     pk->result = (s8)v;
     pk->busy = 0;
-    nat_si_lock_give();
+    si_mutex_give();
     return pk->result;
 }

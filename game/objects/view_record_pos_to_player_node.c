@@ -6,7 +6,7 @@
  *
  * ROM: 0x800B80C8 (84 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 void view_record_pos_to_player_node(s32 player);
@@ -15,12 +15,12 @@ void view_record_pos_to_player_node(s32 player);
  * node is element 1). */
 static Xform *player_node(s32 player)
 {
-    return player_xform[nat_idx(player, 4)].xform;
+    return player_xform[array_idx(player, 4)].xform;
 }
 
 void view_record_pos_to_player_node(s32 player)
 {
-    Xform *node = player_node(nat_idx(player, 4));
+    Xform *node = player_node(array_idx(player, 4));
 
     if (node != NULL) {
         node->pos_x = views[player].eye[0];

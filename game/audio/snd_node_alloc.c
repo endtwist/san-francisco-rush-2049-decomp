@@ -9,7 +9,7 @@
  * ROM: 0x80092278 (232 bytes)
  */
 #include "native/types.h"
-#include "native/nat_sndnode.h"
+#include "native/sndnode.h"
 
 SndNode *snd_node_alloc(void)
 {
@@ -28,8 +28,8 @@ SndNode *snd_node_alloc(void)
     node->pos_z = 0.0f;
     node->start = -1.0f;
     node->pos_w = 1.0f;
-    pp_list_remove((NatList *)&snd_free_list, node);
-    pp_list_insert_before((NatList *)&snd_wait_list, node, snd_wait_list.head);
+    pp_list_remove((HostList *)&snd_free_list, node);
+    pp_list_insert_before((HostList *)&snd_wait_list, node, snd_wait_list.head);
     node->owner_list = &snd_wait_list;
     return node;
 }

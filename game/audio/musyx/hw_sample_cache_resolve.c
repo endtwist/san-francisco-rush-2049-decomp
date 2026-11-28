@@ -23,9 +23,9 @@
  * ROM: 0x80012730 (1512 bytes)
  */
 #include "native/types.h"
-#include "native/nat_heap.h"
-#include "native/nat_bounds.h"
-#include "native/nat_gbi.h"
+#include "native/heap.h"
+#include "native/array_bounds.h"
+#include "native/gbi.h"
 #include "musyx.h"
 
 u32 pp_dcache_create_dirty_range(u32 a0, u32 a1);
@@ -49,9 +49,9 @@ static void dma_request(u32 length, u32 source, void *destination)
  * the shared words exactly as the ROM does. Entry n of the frame words is addressed through these macros; the area ends where the ROM keeps its
  * saved result pointer (+0x80), so a sixth piece (RAM 5) would overwrite that pointer in the ROM and is a fault here. */
 #define PIECE_FRAME_WORDS 9
-#define PIECE_SRC(n) NAT_AT(frame, (n))
-#define PIECE_LEN(n) NAT_AT(frame, 2 + (n))
-#define PIECE_RAM(n) NAT_AT(frame, 4 + (n))
+#define PIECE_SRC(n) ARRAY_AT(frame, (n))
+#define PIECE_LEN(n) ARRAY_AT(frame, 2 + (n))
+#define PIECE_RAM(n) ARRAY_AT(frame, 4 + (n))
 
 static SampleCacheLine *take_line(u32 tag)
 {

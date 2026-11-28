@@ -27,7 +27,7 @@ static z_stream_s *dc_zstream_in(u32 at, internal_state *s)
     dc_zs.next_out = dc_arg_struct(-1, nt_rd32(at + 12));
     dc_zs.avail_out = nt_rd32(at + 16);
     dc_zs.total_out = nt_rd32(at + 20);
-    dc_zs.state = s != NULL ? s : (internal_state *)dc_arg_struct(NAT_SID_internal_state, nt_rd32(at + 24));
+    dc_zs.state = s != NULL ? s : (internal_state *)dc_arg_struct(SID_internal_state, nt_rd32(at + 24));
     dc_zs_at = at;
     return &dc_zs;
 }
@@ -51,13 +51,13 @@ static void dc_zstream_out(void)
 #define DC_ZSTATE_CALL(s_, n64_, call_)                                                     \
     do {                                                                                    \
         internal_state *zs_s = (s_);                                                       \
-        z_stream_s *zs_keep = zs_s != NULL && zs_s != NAT_PTR_NONE ? zs_s->strm : NULL;     \
-        if (zs_s != NULL && zs_s != NAT_PTR_NONE) {                                         \
+        z_stream_s *zs_keep = zs_s != NULL && zs_s != PTR_NONE ? zs_s->strm : NULL;     \
+        if (zs_s != NULL && zs_s != PTR_NONE) {                                         \
             z_stream_s *zs_m = dc_zstream_in(nt_rd32((n64_) + 0), zs_s);                    \
             if (zs_m != NULL) zs_s->strm = zs_m;                                            \
         }                                                                                   \
         call_;                                                                              \
         dc_zstream_out();                                                                   \
-        if (zs_s != NULL && zs_s != NAT_PTR_NONE) zs_s->strm = zs_keep;                     \
+        if (zs_s != NULL && zs_s != PTR_NONE) zs_s->strm = zs_keep;                     \
     } while (0)
 #endif

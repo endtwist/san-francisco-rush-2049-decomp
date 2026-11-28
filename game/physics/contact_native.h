@@ -15,9 +15,9 @@
 #define CONTACT_NATIVE_H
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 #include <string.h>
-#include "native/nat_table.h"
+#include "native/table.h"
 
 typedef struct ContactRecord {
     const CollPoly *poly;     /* the pending face, NULL when there is none */
@@ -31,14 +31,14 @@ typedef struct ContactRecord {
 void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit);
 void phys_contact_apply(Car *car, const ContactRecord *col);
 
-/* face `index` of the road's collision polygon table and vertex `index` of its vertex table (24- and 8-byte records: nat_table.h) */
+/* face `index` of the road's collision polygon table and vertex `index` of its vertex table (24- and 8-byte records: table.h) */
 static inline CollPoly *coll_face(u32 index)
 {
-    return NAT_TABLE_RECORD(CollPoly, g_polys, index, 24u);
+    return TABLE_RECORD(CollPoly, g_polys, index, 24u);
 }
 static inline CollVert *coll_vert(u32 index)
 {
-    return NAT_TABLE_RECORD(CollVert, g_verts, index, 8u);
+    return TABLE_RECORD(CollVert, g_verts, index, 8u);
 }
 
 /* a byte / big-endian halfword of the road's collision data at its place in the road block */

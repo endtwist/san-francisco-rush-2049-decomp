@@ -16,15 +16,15 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 #include "native/loaders/nl_objs.h"
 
 _Static_assert(sizeof(CarModelBuf) == 512, "CarModelBuf is the 256-colour palette");
 
-#include "native/nat_heap_alloc.h"
+#include "native/heap_alloc.h"
 void pp_heap_free_locked(void *payload);                                 /* memory/heap_free_locked.c */
 void *res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);   /* audio/res_palette_find.c */
 u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right);                  /* render/rgba5551_lerp.c */
@@ -50,7 +50,7 @@ static u16 grey_of(u16 color)
 /* Sets the ready flag of car id `index` (the 52-byte flag table car_model_slot_ready). */
 static void ready_flag_set(s32 index)
 {
-    NAT_AT(car_model_slot_ready, index) = 1;
+    ARRAY_AT(car_model_slot_ready, index) = 1;
 }
 
 /* The palette the file holds (NlPalette.colors, big-endian halfwords) is read into a local array, the colours are changed there, and the
@@ -72,12 +72,12 @@ void car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 thi
     ready_flag_set(index);
     buffer = heap_alloc_payload(NULL, 512);
     memset(name, 0, sizeof name);
-    nat_sprintf(name, palette_name_format, palette + 1);
+    lib_sprintf(name, palette_name_format, palette + 1);
     entry = (const NlPalette *)res_palette_find(name, &id, 0, (s8)(lang.language - 1));
     if (entry == NULL)
         pp_fault("car_paint_palette_build: palette not found", (u32)palette);
     for (i = 0; i < 256; i++)
-        colors[i] = nat_be16(entry->colors, 2u * (u32)i);
+        colors[i] = bytes_be16(entry->colors, 2u * (u32)i);
     if (first == 0) {
         for (i = 1; i < 32; i++)
             colors[i] = grey_of(colors[i]);
@@ -85,9 +85,9 @@ void car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 thi
         for (i = 33; i < 64; i++)
             colors[i] = grey_of(colors[i]);
     }
-    first_color = NAT_AT(paint_colors_rgba5551, first);
-    second_color = NAT_AT(paint_colors_rgba5551, second);
-    third_color = NAT_AT(paint_colors_rgba5551, third);
+    first_color = ARRAY_AT(paint_colors_rgba5551, first);
+    second_color = ARRAY_AT(paint_colors_rgba5551, second);
+    third_color = ARRAY_AT(paint_colors_rgba5551, third);
     colors[32] = (u16)first_color;
     for (ratio = 0, cursor = 33; ratio < 248; ratio = ratio + 8)
         colors[cursor++] = (u16)pp_rgba5551_lerp(ratio, first_color, 1);
@@ -97,9 +97,9 @@ void car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 thi
     colors[96] = (u16)third_color;
     for (ratio = 0, cursor = 97; ratio < 240; ratio = ratio + 8)
         colors[cursor++] = (u16)pp_rgba5551_lerp(ratio, third_color, 1);
-    slot = &NAT_AT(car_model_slots, index);
+    slot = &ARRAY_AT(car_model_slots, index);
     memcpy(colors_of(slot->data), colors, 512);
     pp_heap_free_locked(buffer);
-    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).model_nodes[0]).pal = &slot->palette;
-    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).companion_node_a).pal = &slot->palette;
+    ARRAY_AT(models, (s16)ARRAY_AT(car_part_slots, index).model_nodes[0]).pal = &slot->palette;
+    ARRAY_AT(models, (s16)ARRAY_AT(car_part_slots, index).companion_node_a).pal = &slot->palette;
 }

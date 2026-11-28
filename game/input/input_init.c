@@ -8,7 +8,7 @@
  * ROM: 0x800E7038 (252 bytes)
  */
 #include "native/types.h"
-#include "native/nat_lock_ids.h"
+#include "native/mutex_ids.h"
 void pp_player_mode_set(s32 player, s32 value);
 void pp_player_state_set(s32 player, s32 value);
 
@@ -51,7 +51,7 @@ void pp_input_init(void)
     if (mutex_made == 0) {
         pad_calib[0].y = 70;
         mutex_made = 1;
-        nat_lock_create(NAT_LOCK_INPUT);
+        mutex_create(MUTEX_INPUT);
     }
     while (bitpattern == 128)
         pp_spin();   /* another thread ends the wait */

@@ -5,7 +5,7 @@
  "common_rules": [
   "Code phase: write all the code first; the only check is that the game library, the native library and the runner link build (-j2, build dir /tmp/<branch>, deleted afterwards) and that files including native/types.h pass -fsyntax-only. No diffcheck, mutation, G-ram, run_all.sh, playthrough or other suites until the Test phase.",
   "The code must be behaviour-identical to the original: it is verified per function at the end.",
-  "End state per function: native structs, typed pointers, real locals, structured control flow; no pp_ld_* / pp_st_* / pp_p / pp_copy / pp_zero, no nat_mem_*, no registry call (pp_call_*, CI/CV, rom_* macros, fe_t3_*), no read of gc_rdram or the residue image.",
+  "End state per function: native structs, typed pointers, real locals, structured control flow; no pp_ld_* / pp_st_* / pp_p / pp_copy / pp_zero, no n64_mem_*, no registry call (pp_call_*, CI/CV, rom_* macros, fe_t3_*), no read of gc_rdram or the residue image.",
   "A callee whose interface takes or returns an N64 address gets a typed native interface in the lane that owns it and every caller in that lane changes with it (the `iface` rows with an empty typed_alternative are inside one lane with all their callers; rows with a typed_alternative are replaced by that function at each caller, and the old callee is deleted by the final lane).",
   "rushtherock is names and facts only; never commit ROM-derived data; no downloads, no push; no sub-agents; commit often; no attribution lines."
  ],
@@ -3478,7 +3478,7 @@
     ]
    },
    {
-    "file": "game/native/nat.h",
+    "file": "game/native/layout.h",
     "class": "header",
     "addr": 11,
     "cpu": 0,
@@ -3500,7 +3500,7 @@
     ]
    },
    {
-    "file": "game/native/nat_buf.h",
+    "file": "game/native/n64_buf.h",
     "class": "header",
     "addr": 0,
     "cpu": 0,
@@ -3518,7 +3518,7 @@
     ]
    },
    {
-    "file": "game/native/nat_dispatch.h",
+    "file": "game/native/n64_dispatch.h",
     "class": "header",
     "addr": 0,
     "cpu": 0,
@@ -3536,7 +3536,7 @@
     ]
    },
    {
-    "file": "game/native/nat_host.c",
+    "file": "game/native/host.c",
     "class": "prod",
     "addr": 1,
     "cpu": 0,
@@ -3546,7 +3546,7 @@
     "bridge": 0,
     "functions": [
      {
-      "function": "nat_mem_free",
+      "function": "n64_mem_free",
       "lines": [
        179,
        185
@@ -3559,7 +3559,7 @@
     ]
    },
    {
-    "file": "game/native/nat_host.h",
+    "file": "game/native/host.h",
     "class": "header",
     "addr": 4,
     "cpu": 0,
@@ -3579,7 +3579,7 @@
     ]
    },
    {
-    "file": "game/native/nat_links.h",
+    "file": "game/native/n64_links.h",
     "class": "header",
     "addr": 0,
     "cpu": 0,
@@ -3600,7 +3600,7 @@
     ]
    },
    {
-    "file": "game/native/nat_locks.h",
+    "file": "game/native/mutexes.h",
     "class": "header",
     "addr": 0,
     "cpu": 0,
@@ -3610,7 +3610,7 @@
     "bridge": 4,
     "functions": [
      {
-      "function": "nat_snd_cmd_send",
+      "function": "snd_cmd_send",
       "lines": [
        45,
        48
@@ -3623,7 +3623,7 @@
     ]
    },
    {
-    "file": "game/native/nat_res.h",
+    "file": "game/native/res.h",
     "class": "header",
     "addr": 0,
     "cpu": 0,
@@ -3641,7 +3641,7 @@
     ]
    },
    {
-    "file": "game/native/nat_res_fill.c",
+    "file": "game/native/res_fill.c",
     "class": "prod",
     "addr": 1,
     "cpu": 0,
@@ -3651,7 +3651,7 @@
     "bridge": 1,
     "functions": [
      {
-      "function": "nat_res_fill",
+      "function": "res_block_fill",
       "lines": [
        68,
        85
@@ -3664,7 +3664,7 @@
     ]
    },
    {
-    "file": "game/native/nat_stage.h",
+    "file": "game/native/n64_stage.h",
     "class": "header",
     "addr": 2,
     "cpu": 0,
@@ -3680,7 +3680,7 @@
       "code": {}
      },
      {
-      "function": "#define NAT_FRAME_ADDR",
+      "function": "#define N64_FRAME_ADDR",
       "lines": [
        32,
        32
@@ -3693,7 +3693,7 @@
     ]
    },
    {
-    "file": "game/native/nat_thunk.h",
+    "file": "game/native/n64_thunk.h",
     "class": "header",
     "addr": 0,
     "cpu": 0,
@@ -3703,7 +3703,7 @@
     "bridge": 6,
     "functions": [
      {
-      "function": "nat_bytes_view",
+      "function": "n64_bytes_view",
       "lines": [
        16,
        34
@@ -3716,7 +3716,7 @@
     ]
    },
    {
-    "file": "game/native/nat_thunk_b6.h",
+    "file": "game/native/n64_thunk_b6.h",
     "class": "header",
     "addr": 0,
     "cpu": 0,
@@ -3734,7 +3734,7 @@
     ]
    },
    {
-    "file": "game/native/native_ser.c",
+    "file": "game/native/n64_ser.c",
     "class": "prod",
     "addr": 37,
     "cpu": 0,
@@ -3754,7 +3754,7 @@
       }
      },
      {
-      "function": "nat_import",
+      "function": "n64_import",
       "lines": [
        511,
        518
@@ -3776,7 +3776,7 @@
       }
      },
      {
-      "function": "nat_export",
+      "function": "n64_export",
       "lines": [
        545,
        570
@@ -3805,7 +3805,7 @@
       "code": {}
      },
      {
-      "function": "nat_peek_u32",
+      "function": "n64_peek_u32",
       "lines": [
        982,
        990
@@ -3816,7 +3816,7 @@
       }
      },
      {
-      "function": "nat_poke_u32",
+      "function": "n64_poke_u32",
       "lines": [
        992,
        997
@@ -3838,7 +3838,7 @@
       }
      },
      {
-      "function": "nat_attach",
+      "function": "n64_attach",
       "lines": [
        1266,
        1279
@@ -3849,7 +3849,7 @@
       }
      },
      {
-      "function": "nat_attach_enable",
+      "function": "n64_attach_enable",
       "lines": [
        1315,
        1315
@@ -3860,7 +3860,7 @@
       }
      },
      {
-      "function": "nat_residue",
+      "function": "n64_residue",
       "lines": [
        1320,
        1331
@@ -3873,7 +3873,7 @@
       }
      },
      {
-      "function": "nat_mem_r16",
+      "function": "n64_mem_r16",
       "lines": [
        1407,
        1411
@@ -3884,7 +3884,7 @@
       }
      },
      {
-      "function": "nat_mem_w16",
+      "function": "n64_mem_w16",
       "lines": [
        1412,
        1417
@@ -3895,7 +3895,7 @@
       }
      },
      {
-      "function": "nat_mem_r8",
+      "function": "n64_mem_r8",
       "lines": [
        1475,
        1479
@@ -3906,7 +3906,7 @@
       }
      },
      {
-      "function": "nat_mem_w8",
+      "function": "n64_mem_w8",
       "lines": [
        1480,
        1485
@@ -3917,7 +3917,7 @@
       }
      },
      {
-      "function": "nat_mem_r32",
+      "function": "n64_mem_r32",
       "lines": [
        1486,
        1490
@@ -3928,7 +3928,7 @@
       }
      },
      {
-      "function": "nat_mem_w32",
+      "function": "n64_mem_w32",
       "lines": [
        1491,
        1496
@@ -3939,7 +3939,7 @@
       }
      },
      {
-      "function": "nat_mem_read",
+      "function": "n64_mem_read",
       "lines": [
        1498,
        1507
@@ -3950,7 +3950,7 @@
       }
      },
      {
-      "function": "nat_mem_write",
+      "function": "n64_mem_write",
       "lines": [
        1508,
        1517
@@ -3961,7 +3961,7 @@
       }
      },
      {
-      "function": "nat_mem_zero",
+      "function": "n64_mem_zero",
       "lines": [
        1518,
        1526
@@ -3972,7 +3972,7 @@
       }
      },
      {
-      "function": "nat_mem_copy",
+      "function": "n64_mem_copy",
       "lines": [
        1527,
        1534
@@ -18381,7 +18381,7 @@
     ]
    },
    {
-    "file": "game/native/nat_host.c",
+    "file": "game/native/host.c",
     "class": "prod",
     "macrocall": 2,
     "functions": [
@@ -18390,13 +18390,13 @@
       1
      ],
      [
-      "nat_pool_header_init",
+      "host_pool_header_init",
       1
      ]
     ]
    },
    {
-    "file": "game/native/nat_platform.c",
+    "file": "game/native/platform.c",
     "class": "other",
     "macrocall": 16,
     "functions": [
@@ -18467,7 +18467,7 @@
     ]
    },
    {
-    "file": "game/native/nat_platform.h",
+    "file": "game/native/platform.h",
     "class": "header",
     "macrocall": 16,
     "functions": [
@@ -18478,7 +18478,7 @@
     ]
    },
    {
-    "file": "game/native/nat_stage.h",
+    "file": "game/native/n64_stage.h",
     "class": "header",
     "macrocall": 1,
     "functions": [
@@ -18489,7 +18489,7 @@
     ]
    },
    {
-    "file": "game/native/nat_voice.h",
+    "file": "game/native/voice.h",
     "class": "header",
     "macrocall": 1,
     "functions": [
@@ -25143,13 +25143,13 @@
     "file": "game/race/race_car_object_hit_test.c",
     "line": 72,
     "call": "pp_call_i",
-    "target": "arr_80117518[nat_idx(shape"
+    "target": "arr_80117518[array_idx(shape"
    },
    {
     "file": "game/race/race_car_object_hit_test.c",
     "line": 78,
     "call": "pp_call_i",
-    "target": "arr_80117518[nat_idx(shape"
+    "target": "arr_80117518[array_idx(shape"
    },
    {
     "file": "game/race/race_car_object_hit_test.c",
@@ -25332,7 +25332,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25346,7 +25346,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25361,8 +25361,8 @@
       "game/runtime/shims/gen/guOrtho.c"
      ],
      "named_in": [
-      "game/native/nat_host.c",
-      "game/native/nat_host.h",
+      "game/native/host.c",
+      "game/native/host.h",
       "game/runtime/shims/gen/guOrtho.c"
      ],
      "disposition": "folded",
@@ -25381,8 +25381,8 @@
       "game/runtime/shims/gen/guPerspective.c"
      ],
      "named_in": [
-      "game/native/nat_host.c",
-      "game/native/nat_host.h",
+      "game/native/host.c",
+      "game/native/host.h",
       "game/runtime/shims/gen/guPerspective.c"
      ],
      "disposition": "folded",
@@ -25448,7 +25448,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25567,7 +25567,7 @@
       "game/boot/boot_os.c"
      ],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25581,7 +25581,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25616,7 +25616,7 @@
       "game/boot/boot_os.c"
      ],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25646,7 +25646,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25660,7 +25660,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25674,7 +25674,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25688,7 +25688,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25702,7 +25702,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25716,7 +25716,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25730,7 +25730,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25744,7 +25744,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25758,7 +25758,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25772,7 +25772,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25786,7 +25786,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25800,7 +25800,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25856,7 +25856,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25886,7 +25886,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25900,7 +25900,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25965,7 +25965,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -25979,7 +25979,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -26029,7 +26029,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -26043,7 +26043,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -26057,7 +26057,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -26071,7 +26071,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "static",
@@ -26085,7 +26085,7 @@
      "mentioned_in": [],
      "named_in": [],
      "disposition": "write",
-     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of nat_platform.h"
+     "note": "no C anywhere: write it in C from the ROM disassembly (tools/dc), typed over the platform state of platform.h"
     },
     {
      "image": "game",
@@ -26233,7 +26233,7 @@
   "method": "reached = rom_calls.h macros used by non-test code + literal addresses of pp_call_* / CI / CV / fe_t3_* + static targets of the computed calls (dispatch_targets.tsv, dispatch_sites.tsv) + targets observed in the 22 sessions (callgraph_dynamic.tsv); served = PPPortInfo registrations of non-test code + the shim table; no_c_definition = live functions of tools/coverage/data/functions.csv (minus dead.tsv) that no registration serves"
  },
  "iface": {
-  "method": "integer parameters used as addresses (first argument of pp_ld_*/pp_st_*/pp_p/nat_map_host/nat_mem_*/gc_r*/gc_w* and the local accessor macros built on them, or passed bare to such a parameter), integer returns of nat_map_n64 / nat_alias_n64 / nat_obj_n64 / nat_local_addr; callers = direct calls by name + the registry macro / literal call files of the ROM address",
+  "method": "integer parameters used as addresses (first argument of pp_ld_*/pp_st_*/pp_p/n64_map_host/n64_mem_*/gc_r*/gc_w* and the local accessor macros built on them, or passed bare to such a parameter), integer returns of n64_map / n64_alias_n64 / n64_obj_n64 / n64_local_addr; callers = direct calls by name + the registry macro / literal call files of the ROM address",
   "callees": [
    {
     "function": "BF32",
@@ -26930,7 +26930,7 @@
       "index": 0,
       "type": "u32",
       "name": "handle",
-      "why": "nat_ptr"
+      "why": "n64_ptr"
      }
     ],
     "returns_address": false,
@@ -26958,13 +26958,13 @@
       "index": 0,
       "type": "u32",
       "name": "addr",
-      "why": "passed to nat_poke_u32"
+      "why": "passed to n64_poke_u32"
      },
      {
       "index": 1,
       "type": "u32",
       "name": "value",
-      "why": "passed to nat_poke_u32"
+      "why": "passed to n64_poke_u32"
      }
     ],
     "returns_address": false,
@@ -26992,7 +26992,7 @@
       "index": 2,
       "type": "u32",
       "name": "owner",
-      "why": "nat_map_host"
+      "why": "n64_map_host"
      }
     ],
     "returns_address": true,
@@ -27020,7 +27020,7 @@
       "index": 1,
       "type": "u32",
       "name": "addr",
-      "why": "passed to nat_peek_u32"
+      "why": "passed to n64_peek_u32"
      }
     ],
     "returns_address": false,
@@ -27048,7 +27048,7 @@
       "index": 1,
       "type": "u32",
       "name": "addr",
-      "why": "passed to nat_peek_u32"
+      "why": "passed to n64_peek_u32"
      }
     ],
     "returns_address": false,
@@ -27076,7 +27076,7 @@
       "index": 1,
       "type": "u32",
       "name": "addr",
-      "why": "passed to nat_peek_u32"
+      "why": "passed to n64_peek_u32"
      }
     ],
     "returns_address": false,
@@ -27366,7 +27366,7 @@
       "index": 0,
       "type": "u32",
       "name": "client",
-      "why": "passed to nat_ld_u32"
+      "why": "passed to n64_ld_u32"
      }
     ],
     "returns_address": false,
@@ -27394,13 +27394,13 @@
       "index": 0,
       "type": "u32",
       "name": "key",
-      "why": "nat_ptr"
+      "why": "n64_ptr"
      },
      {
       "index": 1,
       "type": "u32",
       "name": "element",
-      "why": "nat_ptr"
+      "why": "n64_ptr"
      }
     ],
     "returns_address": false,
@@ -27488,7 +27488,7 @@
       "index": 0,
       "type": "const char *",
       "name": "name",
-      "why": "nat_ptr"
+      "why": "n64_ptr"
      }
     ],
     "returns_address": true,
@@ -27516,7 +27516,7 @@
       "index": 0,
       "type": "u32",
       "name": "name",
-      "why": "nat_ptr"
+      "why": "n64_ptr"
      }
     ],
     "returns_address": true,
@@ -27702,7 +27702,7 @@
       "index": 2,
       "type": "u32",
       "name": "owner",
-      "why": "nat_map_host"
+      "why": "n64_map_host"
      }
     ],
     "returns_address": true,
@@ -27731,7 +27731,7 @@
       "index": 1,
       "type": "u32",
       "name": "addr",
-      "why": "passed to nat_peek_u32"
+      "why": "passed to n64_peek_u32"
      }
     ],
     "returns_address": false,
@@ -27755,7 +27755,7 @@
     ],
     "typed_alternative": [
      "heap_block_find",
-     "nat_heap_block_find"
+     "heap_block_of_payload"
     ],
     "lane": "L14"
    },
@@ -27964,8 +27964,8 @@
      "game/boot/boot_gfx.c",
      "game/boot/boot_sched.c",
      "game/boot/boot_spine.c",
-     "game/native/nat_platform.c",
-     "game/native/nat_platform.h",
+     "game/native/platform.c",
+     "game/native/platform.h",
      "game/save/pak_system_init.c"
     ],
     "lines": [
@@ -28113,7 +28113,7 @@
      "game/memory/dma_thread_main.c",
      "game/modes/frame_submit_and_poll_inputs.c",
      "game/modes/playgame_state_change.c",
-     "game/native/nat_locks.h",
+     "game/native/mutexes.h",
      "game/objects/entity_hierarchy_update.c",
      "game/objects/snd_cmd_post_music_stop.c",
      "game/objects/snd_cmd_post_stop_all.c",
@@ -28232,7 +28232,7 @@
       "index": 1,
       "type": "u32",
       "name": "value",
-      "why": "passed to nat_poke_u32"
+      "why": "passed to n64_poke_u32"
      }
     ],
     "returns_address": false,
@@ -28319,7 +28319,7 @@
     ],
     "typed_alternative": [
      "list_head_init",
-     "nat_list_head_init"
+     "host_list_head_init"
     ],
     "lane": "L01"
    },
@@ -28467,7 +28467,7 @@
       "index": 0,
       "type": "u32",
       "name": "msg",
-      "why": "nat_map_host"
+      "why": "n64_map_host"
      }
     ],
     "returns_address": false,
@@ -28529,7 +28529,7 @@
       "index": 0,
       "type": "u32",
       "name": "addr",
-      "why": "passed to nat_peek_u32"
+      "why": "passed to n64_peek_u32"
      }
     ],
     "returns_address": false,
@@ -28599,7 +28599,7 @@
       "index": 1,
       "type": "u32",
       "name": "addr",
-      "why": "passed to nat_peek_u32"
+      "why": "passed to n64_peek_u32"
      }
     ],
     "returns_address": false,
@@ -28655,7 +28655,7 @@
       "index": 0,
       "type": "s32",
       "name": "id",
-      "why": "nat_map_host"
+      "why": "n64_map_host"
      }
     ],
     "returns_address": false,
@@ -28754,7 +28754,7 @@
       "index": 1,
       "type": "u32",
       "name": "value",
-      "why": "nat_map_host"
+      "why": "n64_map_host"
      }
     ],
     "returns_address": false,
@@ -28782,7 +28782,7 @@
       "index": 0,
       "type": "u32",
       "name": "n64",
-      "why": "passed to nat_peek_u32"
+      "why": "passed to n64_peek_u32"
      }
     ],
     "returns_address": false,
@@ -28815,7 +28815,7 @@
       "index": 0,
       "type": "u32",
       "name": "n64",
-      "why": "passed to nat_peek_u32"
+      "why": "passed to n64_peek_u32"
      }
     ],
     "returns_address": false,
@@ -28848,7 +28848,7 @@
       "index": 0,
       "type": "u32",
       "name": "n64",
-      "why": "passed to nat_peek_u32"
+      "why": "passed to n64_peek_u32"
      }
     ],
     "returns_address": false,
@@ -28911,8 +28911,8 @@
     "registry_sites": 3,
     "registry_files": [
      "game/frontend/fe10_ptpak.c",
-     "game/native/nat_platform.c",
-     "game/native/nat_platform.h"
+     "game/native/platform.c",
+     "game/native/platform.h"
     ],
     "lines": [
      727,
@@ -29204,8 +29204,8 @@
     },
     "registry_sites": 3,
     "registry_files": [
-     "game/native/nat_platform.c",
-     "game/native/nat_platform.h",
+     "game/native/platform.c",
+     "game/native/platform.h",
      "game/save/pak_note_delete.c"
     ],
     "lines": [
@@ -29245,8 +29245,8 @@
     "registry_sites": 4,
     "registry_files": [
      "game/frontend/fe10_ptpak.c",
-     "game/native/nat_platform.c",
-     "game/native/nat_platform.h",
+     "game/native/platform.c",
+     "game/native/platform.h",
      "game/save/pak_poll.c"
     ],
     "lines": [
@@ -29332,8 +29332,8 @@
     "registry_sites": 7,
     "registry_files": [
      "game/frontend/fe10_ptpak.c",
-     "game/native/nat_platform.c",
-     "game/native/nat_platform.h",
+     "game/native/platform.c",
+     "game/native/platform.h",
      "game/save/pak_note_delete.c",
      "game/save/pak_poll.c"
     ],
@@ -29485,8 +29485,8 @@
     },
     "registry_sites": 4,
     "registry_files": [
-     "game/native/nat_platform.c",
-     "game/native/nat_platform.h",
+     "game/native/platform.c",
+     "game/native/platform.h",
      "game/save/pak_poll.c"
     ],
     "lines": [
@@ -29520,8 +29520,8 @@
     "registry_sites": 4,
     "registry_files": [
      "game/input/rumble_init_all.c",
-     "game/native/nat_platform.c",
-     "game/native/nat_platform.h",
+     "game/native/platform.c",
+     "game/native/platform.h",
      "game/save/rumble_thread_main.c"
     ],
     "lines": [
@@ -29555,8 +29555,8 @@
     "registry_sites": 6,
     "registry_files": [
      "game/input/rumble_init_all.c",
-     "game/native/nat_platform.c",
-     "game/native/nat_platform.h",
+     "game/native/platform.c",
+     "game/native/platform.h",
      "game/save/pak_poll.c",
      "game/save/rumble_thread_main.c"
     ],
@@ -29646,8 +29646,8 @@
     },
     "registry_sites": 4,
     "registry_files": [
-     "game/native/nat_platform.c",
-     "game/native/nat_platform.h",
+     "game/native/platform.c",
+     "game/native/platform.h",
      "game/save/pak_note_flush.c",
      "game/save/pak_note_load.c"
     ],
@@ -29715,8 +29715,8 @@
     },
     "registry_sites": 3,
     "registry_files": [
-     "game/native/nat_platform.c",
-     "game/native/nat_platform.h",
+     "game/native/platform.c",
+     "game/native/platform.h",
      "game/save/pak_poll.c"
     ],
     "lines": [
@@ -29973,7 +29973,7 @@
       "index": 0,
       "type": "s32",
       "name": "arg0",
-      "why": "nat_map_host"
+      "why": "n64_map_host"
      }
     ],
     "returns_address": false,
@@ -30032,7 +30032,7 @@
       "index": 0,
       "type": "u32",
       "name": "address",
-      "why": "passed to nat_heap_block_find"
+      "why": "passed to heap_block_of_payload"
      }
     ],
     "returns_address": false,
@@ -30093,7 +30093,7 @@
       "index": 0,
       "type": "u32",
       "name": "address",
-      "why": "passed to nat_heap_block_find"
+      "why": "passed to heap_block_of_payload"
      }
     ],
     "returns_address": false,
@@ -30254,7 +30254,7 @@
       "index": 1,
       "type": "s32",
       "name": "value",
-      "why": "nat_map_host"
+      "why": "n64_map_host"
      }
     ],
     "returns_address": false,
@@ -30452,7 +30452,7 @@
       "index": 0,
       "type": "u32",
       "name": "n64",
-      "why": "passed to nat_peek_u32"
+      "why": "passed to n64_peek_u32"
      }
     ],
     "returns_address": false,
@@ -30543,7 +30543,7 @@
       "index": 0,
       "type": "u32",
       "name": "n64",
-      "why": "nat_map_host"
+      "why": "n64_map_host"
      }
     ],
     "returns_address": false,
@@ -30676,7 +30676,7 @@
       "index": 0,
       "type": "u32",
       "name": "n64",
-      "why": "nat_ptr"
+      "why": "n64_ptr"
      }
     ],
     "returns_address": false,
@@ -30833,7 +30833,7 @@
       "index": 0,
       "type": "u32",
       "name": "a",
-      "why": "passed to nat_word_get"
+      "why": "passed to n64_word_get"
      }
     ],
     "returns_address": false,
@@ -30861,7 +30861,7 @@
       "index": 0,
       "type": "u32",
       "name": "a",
-      "why": "passed to nat_word_put"
+      "why": "passed to n64_word_put"
      }
     ],
     "returns_address": false,
@@ -30889,7 +30889,7 @@
       "index": 0,
       "type": "u32",
       "name": "state",
-      "why": "nat_ptr"
+      "why": "n64_ptr"
      }
     ],
     "returns_address": false,
@@ -30918,7 +30918,7 @@
       "index": 1,
       "type": "u32",
       "name": "object",
-      "why": "nat_map_host"
+      "why": "n64_map_host"
      }
     ],
     "returns_address": false,
@@ -30992,7 +30992,7 @@
       "index": 2,
       "type": "u32",
       "name": "word",
-      "why": "nat_map_host"
+      "why": "n64_map_host"
      }
     ],
     "returns_address": false,
@@ -31063,13 +31063,13 @@
       "index": 1,
       "type": "u32",
       "name": "key",
-      "why": "nat_ptr"
+      "why": "n64_ptr"
      },
      {
       "index": 2,
       "type": "u32",
       "name": "element",
-      "why": "nat_ptr"
+      "why": "n64_ptr"
      }
     ],
     "returns_address": false,
@@ -31244,7 +31244,7 @@
       "index": 0,
       "type": "u32",
       "name": "n64",
-      "why": "passed to nat_peek_u32"
+      "why": "passed to n64_peek_u32"
      }
     ],
     "returns_address": false,
@@ -31371,7 +31371,7 @@
   "address_view_primitives": [
    {
     "function": "block_alloc",
-    "file": "game/native/nat_heap.c",
+    "file": "game/native/heap.c",
     "caller_files": 1,
     "caller_sites": 2
    },
@@ -31413,19 +31413,19 @@
    },
    {
     "function": "ghost_slot_arg",
-    "file": "game/native/nat_ghost.h",
+    "file": "game/native/ghost.h",
     "caller_files": 6,
     "caller_sites": 6
    },
    {
     "function": "import_ptr",
-    "file": "game/native/native_ser.c",
+    "file": "game/native/n64_ser.c",
     "caller_files": 1,
     "caller_sites": 4
    },
    {
     "function": "import_ptr_typed",
-    "file": "game/native/native_ser.c",
+    "file": "game/native/n64_ser.c",
     "caller_files": 1,
     "caller_sites": 2
    },
@@ -31437,265 +31437,265 @@
    },
    {
     "function": "lk_load",
-    "file": "game/native/nat_links.h",
+    "file": "game/native/n64_links.h",
     "caller_files": 5,
     "caller_sites": 15
    },
    {
     "function": "n64of",
-    "file": "game/native/nat_heap.c",
+    "file": "game/native/heap.c",
     "caller_files": 1,
     "caller_sites": 16
    },
    {
-    "function": "nat_fill_rect",
-    "file": "game/native/nat_render_glue.h",
+    "function": "n64_fill_rect",
+    "file": "game/native/n64_render_glue.h",
     "caller_files": 0,
     "caller_sites": 0
    },
    {
-    "function": "nat_glue_list_open",
-    "file": "game/native/nat_render_glue.h",
+    "function": "n64_glue_list_open",
+    "file": "game/native/n64_render_glue.h",
     "caller_files": 1,
     "caller_sites": 1
    },
    {
-    "function": "nat_glue_rect",
-    "file": "game/native/nat_render_glue.h",
+    "function": "n64_glue_rect",
+    "file": "game/native/n64_render_glue.h",
     "caller_files": 2,
     "caller_sites": 3
    },
    {
-    "function": "nat_heap_block_find",
-    "file": "game/native/nat_heap.c",
+    "function": "heap_block_of_payload",
+    "file": "game/native/heap.c",
     "caller_files": 4,
     "caller_sites": 5
    },
    {
-    "function": "nat_heap_block_size",
-    "file": "game/native/nat_heap.c",
+    "function": "heap_block_size_of",
+    "file": "game/native/heap.c",
     "caller_files": 3,
     "caller_sites": 6
    },
    {
-    "function": "nat_heap_free",
-    "file": "game/native/nat_heap.c",
+    "function": "heap_free_payload",
+    "file": "game/native/heap.c",
     "caller_files": 3,
     "caller_sites": 4
    },
    {
-    "function": "nat_ld_f32",
-    "file": "game/native/nat_args.h",
+    "function": "n64_ld_f32",
+    "file": "game/native/n64_args.h",
     "caller_files": 4,
     "caller_sites": 8
    },
    {
-    "function": "nat_ld_u32",
-    "file": "game/native/nat_args.h",
+    "function": "n64_ld_u32",
+    "file": "game/native/n64_args.h",
     "caller_files": 9,
     "caller_sites": 23
    },
    {
-    "function": "nat_map_n64",
-    "file": "game/native/native_ser.c",
+    "function": "n64_map",
+    "file": "game/native/n64_ser.c",
     "caller_files": 338,
     "caller_sites": 878
    },
    {
-    "function": "nat_mem_copy",
-    "file": "game/native/native_ser.c",
+    "function": "n64_mem_copy",
+    "file": "game/native/n64_ser.c",
     "caller_files": 1,
     "caller_sites": 1
    },
    {
-    "function": "nat_mem_free",
-    "file": "game/native/nat_host.c",
+    "function": "n64_mem_free",
+    "file": "game/native/host.c",
     "caller_files": 1,
     "caller_sites": 1
    },
    {
-    "function": "nat_mem_read",
-    "file": "game/native/native_ser.c",
+    "function": "n64_mem_read",
+    "file": "game/native/n64_ser.c",
     "caller_files": 2,
     "caller_sites": 2
    },
    {
-    "function": "nat_mem_w32",
-    "file": "game/native/native_ser.c",
+    "function": "n64_mem_w32",
+    "file": "game/native/n64_ser.c",
     "caller_files": 2,
     "caller_sites": 5
    },
    {
-    "function": "nat_mem_write",
-    "file": "game/native/native_ser.c",
+    "function": "n64_mem_write",
+    "file": "game/native/n64_ser.c",
     "caller_files": 3,
     "caller_sites": 3
    },
    {
-    "function": "nat_mem_zero",
-    "file": "game/native/native_ser.c",
+    "function": "n64_mem_zero",
+    "file": "game/native/n64_ser.c",
     "caller_files": 1,
     "caller_sites": 1
    },
    {
-    "function": "nat_obj_new",
-    "file": "game/native/native_ser.c",
+    "function": "n64_obj_new",
+    "file": "game/native/n64_ser.c",
     "caller_files": 10,
     "caller_sites": 13
    },
    {
-    "function": "nat_peek_u32",
-    "file": "game/native/native_ser.c",
+    "function": "n64_peek_u32",
+    "file": "game/native/n64_ser.c",
     "caller_files": 72,
     "caller_sites": 149
    },
    {
-    "function": "nat_poke_u32",
-    "file": "game/native/native_ser.c",
+    "function": "n64_poke_u32",
+    "file": "game/native/n64_ser.c",
     "caller_files": 27,
     "caller_sites": 39
    },
    {
-    "function": "nat_profile_owner_rw",
-    "file": "game/native/nat_profile_rw.h",
+    "function": "n64_profile_owner_rw",
+    "file": "game/native/n64_profile_rw.h",
     "caller_files": 0,
     "caller_sites": 0
    },
    {
-    "function": "nat_profile_owner_view",
-    "file": "game/native/nat_thunk.h",
+    "function": "n64_profile_owner_view",
+    "file": "game/native/n64_thunk.h",
     "caller_files": 19,
     "caller_sites": 19
    },
    {
-    "function": "nat_ptr",
-    "file": "game/native/native_ser.c",
+    "function": "n64_ptr",
+    "file": "game/native/n64_ser.c",
     "caller_files": 292,
     "caller_sites": 387
    },
    {
-    "function": "nat_scene_cursor",
-    "file": "game/native/nat_render_glue.h",
+    "function": "n64_scene_cursor",
+    "file": "game/native/n64_render_glue.h",
     "caller_files": 2,
     "caller_sites": 2
    },
    {
-    "function": "nat_scene_cursor_close",
-    "file": "game/native/nat_render_glue.h",
+    "function": "n64_scene_cursor_close",
+    "file": "game/native/n64_render_glue.h",
     "caller_files": 2,
     "caller_sites": 2
    },
    {
-    "function": "nat_seq_options_view",
-    "file": "game/native/nat_seq.h",
+    "function": "n64_seq_options_view",
+    "file": "game/native/seq.h",
     "caller_files": 3,
     "caller_sites": 3
    },
    {
-    "function": "nat_st_f32",
-    "file": "game/native/nat_args.h",
+    "function": "n64_st_f32",
+    "file": "game/native/n64_args.h",
     "caller_files": 7,
     "caller_sites": 19
    },
    {
-    "function": "nat_st_u32",
-    "file": "game/native/nat_args.h",
+    "function": "n64_st_u32",
+    "file": "game/native/n64_args.h",
     "caller_files": 6,
     "caller_sites": 9
    },
    {
-    "function": "nat_thunk_word",
-    "file": "game/native/nat_thunk_buf.h",
+    "function": "n64_thunk_word",
+    "file": "game/native/n64_thunk_buf.h",
     "caller_files": 1,
     "caller_sites": 2
    },
    {
-    "function": "nat_word_get",
-    "file": "game/native/nat_view.h",
+    "function": "n64_word_get",
+    "file": "game/native/n64_view.h",
     "caller_files": 10,
     "caller_sites": 53
    },
    {
-    "function": "nat_word_get",
-    "file": "game/native/nat_buf.h",
+    "function": "n64_word_get",
+    "file": "game/native/n64_buf.h",
     "caller_files": 10,
     "caller_sites": 53
    },
    {
-    "function": "nat_word_put",
-    "file": "game/native/nat_view.h",
+    "function": "n64_word_put",
+    "file": "game/native/n64_view.h",
     "caller_files": 6,
     "caller_sites": 15
    },
    {
-    "function": "nat_word_set",
-    "file": "game/native/nat_buf.h",
+    "function": "n64_word_set",
+    "file": "game/native/n64_buf.h",
     "caller_files": 1,
     "caller_sites": 1
    },
    {
     "function": "nb_get_f32",
-    "file": "game/native/nat_nb.h",
+    "file": "game/native/n64_nb.h",
     "caller_files": 1,
     "caller_sites": 2
    },
    {
     "function": "nb_get_u32",
-    "file": "game/native/nat_nb.h",
+    "file": "game/native/n64_nb.h",
     "caller_files": 16,
     "caller_sites": 42
    },
    {
     "function": "nb_put_f32",
-    "file": "game/native/nat_nb.h",
+    "file": "game/native/n64_nb.h",
     "caller_files": 3,
     "caller_sites": 3
    },
    {
     "function": "nb_put_u32",
-    "file": "game/native/nat_nb.h",
+    "file": "game/native/n64_nb.h",
     "caller_files": 14,
     "caller_sites": 36
    },
    {
     "function": "nt_points_addr",
-    "file": "game/native/nat_track_b6.h",
+    "file": "game/native/track_b6.h",
     "caller_files": 10,
     "caller_sites": 11
    },
    {
     "function": "nt_rd32",
-    "file": "game/native/nat_thunk.h",
+    "file": "game/native/n64_thunk.h",
     "caller_files": 12,
     "caller_sites": 31
    },
    {
     "function": "nt_rdf",
-    "file": "game/native/nat_thunk.h",
+    "file": "game/native/n64_thunk.h",
     "caller_files": 31,
     "caller_sites": 78
    },
    {
     "function": "nt_set_word",
-    "file": "game/native/nat_thunk_b6.h",
+    "file": "game/native/n64_thunk_b6.h",
     "caller_files": 7,
     "caller_sites": 14
    },
    {
     "function": "nt_wr32",
-    "file": "game/native/nat_thunk.h",
+    "file": "game/native/n64_thunk.h",
     "caller_files": 6,
     "caller_sites": 8
    },
    {
     "function": "nt_wrf",
-    "file": "game/native/nat_thunk.h",
+    "file": "game/native/n64_thunk.h",
     "caller_files": 9,
     "caller_sites": 15
    },
    {
     "function": "pb_note",
-    "file": "game/native/nat_profile_blk.h",
+    "file": "game/native/profile_blk.h",
     "caller_files": 0,
     "caller_sites": 0
    },
@@ -32019,13 +32019,13 @@
    },
    {
     "function": "raw_r32",
-    "file": "game/native/native_ser.c",
+    "file": "game/native/n64_ser.c",
     "caller_files": 1,
     "caller_sites": 5
    },
    {
     "function": "raw_w32",
-    "file": "game/native/native_ser.c",
+    "file": "game/native/n64_ser.c",
     "caller_files": 1,
     "caller_sites": 3
    },
@@ -37176,7 +37176,7 @@
     "files": 310
    },
    {
-    "member": "NAT_AT",
+    "member": "ARRAY_AT",
     "sites": 20,
     "files": 11
    },
@@ -37191,7 +37191,7 @@
     "files": 5
    },
    {
-    "member": "nat_map_n64",
+    "member": "n64_map",
     "sites": 5,
     "files": 5
    },
@@ -37206,7 +37206,7 @@
     "files": 2
    },
    {
-    "member": "nat_peek_u32",
+    "member": "n64_peek_u32",
     "sites": 4,
     "files": 4
    },
@@ -37251,7 +37251,7 @@
     "files": 1
    },
    {
-    "member": "nat_word_get",
+    "member": "n64_word_get",
     "sites": 3,
     "files": 1
    },
@@ -37311,7 +37311,7 @@
     "files": 1
    },
    {
-    "member": "(u32)NewMultiBlit(0, 0, nat_ma",
+    "member": "(u32)NewMultiBlit(0, 0, n64_ma",
     "sites": 2,
     "files": 1
    },
@@ -37361,7 +37361,7 @@
     "files": 1
    },
    {
-    "member": "NAT_FRAME_ADDR",
+    "member": "N64_FRAME_ADDR",
     "sites": 1,
     "files": 1
    },
@@ -37546,7 +37546,7 @@
     "files": 1
    },
    {
-    "member": "nat_be32",
+    "member": "bytes_be32",
     "sites": 1,
     "files": 1
    },
@@ -39822,7 +39822,7 @@
        "index": 0,
        "type": "u32",
        "name": "handle",
-       "why": "nat_ptr"
+       "why": "n64_ptr"
       }
      ],
      "returns_address": false,
@@ -39845,7 +39845,7 @@
        "index": 1,
        "type": "u32",
        "name": "addr",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -39985,7 +39985,7 @@
        "index": 0,
        "type": "u32",
        "name": "client",
-       "why": "passed to nat_ld_u32"
+       "why": "passed to n64_ld_u32"
       }
      ],
      "returns_address": false,
@@ -40031,7 +40031,7 @@
        "index": 0,
        "type": "const char *",
        "name": "name",
-       "why": "nat_ptr"
+       "why": "n64_ptr"
       }
      ],
      "returns_address": true,
@@ -40389,7 +40389,7 @@
      "rom_address": null,
      "typed_alternative": [
       "list_head_init",
-      "nat_list_head_init"
+      "host_list_head_init"
      ],
      "registry_sites": 0,
      "callers": {
@@ -40434,7 +40434,7 @@
        "index": 0,
        "type": "u32",
        "name": "msg",
-       "why": "nat_map_host"
+       "why": "n64_map_host"
       }
      ],
      "returns_address": false,
@@ -40518,7 +40518,7 @@
        "index": 0,
        "type": "s32",
        "name": "id",
-       "why": "nat_map_host"
+       "why": "n64_map_host"
       }
      ],
      "returns_address": false,
@@ -40557,7 +40557,7 @@
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -40580,7 +40580,7 @@
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -40603,7 +40603,7 @@
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -40626,7 +40626,7 @@
        "index": 0,
        "type": "s32",
        "name": "arg0",
-       "why": "nat_map_host"
+       "why": "n64_map_host"
       }
      ],
      "returns_address": false,
@@ -40675,7 +40675,7 @@
        "index": 0,
        "type": "u32",
        "name": "address",
-       "why": "passed to nat_heap_block_find"
+       "why": "passed to heap_block_of_payload"
       }
      ],
      "returns_address": false,
@@ -40726,7 +40726,7 @@
        "index": 0,
        "type": "u32",
        "name": "address",
-       "why": "passed to nat_heap_block_find"
+       "why": "passed to heap_block_of_payload"
       }
      ],
      "returns_address": false,
@@ -40836,7 +40836,7 @@
        "index": 1,
        "type": "s32",
        "name": "value",
-       "why": "nat_map_host"
+       "why": "n64_map_host"
       }
      ],
      "returns_address": false,
@@ -40986,7 +40986,7 @@
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "nat_map_host"
+       "why": "n64_map_host"
       }
      ],
      "returns_address": false,
@@ -41140,7 +41140,7 @@
        "index": 0,
        "type": "u32",
        "name": "state",
-       "why": "nat_ptr"
+       "why": "n64_ptr"
       }
      ],
      "returns_address": false,
@@ -41164,7 +41164,7 @@
        "index": 1,
        "type": "u32",
        "name": "object",
-       "why": "nat_map_host"
+       "why": "n64_map_host"
       }
      ],
      "returns_address": false,
@@ -41228,7 +41228,7 @@
        "index": 2,
        "type": "u32",
        "name": "word",
-       "why": "nat_map_host"
+       "why": "n64_map_host"
       }
      ],
      "returns_address": false,
@@ -41384,13 +41384,13 @@
     "track": 1
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 594, dispatch 45, image 15): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 594, dispatch 45, image 15): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 1139 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 2134 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 2134 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 72 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane.",
     "Hub callees (no typed alternative, many callers): heap_free, pp_heap_block_use_count_adjust, pp_scene_node_tex_set, pp_sign_extend_call, pp_text_sprintf, scene_node_create. Each gets a typed interface (pointers / records instead of N64 address words) and all its callers change in this lane.",
-    "Sound lock (0x80142728): the registry queue boot_gfx creates and the host queue of nat_host.c are two queues; all 37 files that take it (listed in `sound_lock.files`) are in this lane and use nat_lock_take / nat_lock_give(NAT_LOCK_SOUND) only; boot_gfx stops creating the registry queue.",
-    "Boot kernel files in this lane (boot_os, boot_libultra, boot_spine, boot_inflate, boot_online, boot_gfx, boot_res, boot_sched, boot_vi ...; 556 of the 742 address uses of game/boot): the queues, threads, timers and the PI device are the typed objects of nat_platform.h (osCreateThread, osSendMesg, osRecvMesg, osCreateMesgQueue, osSetTimer ...); osPiStartDma and the PI reads of inflate_io_wait.c, dma_list_next.c and boot_inflate.c are replaced by the typed resource loaders of nat_res.h (nat_res_fill / nat_res_decode); boot_os.c / core/os_shim.c are then unreferenced for the final lane to delete."
+    "Sound lock (0x80142728): the registry queue boot_gfx creates and the host queue of host.c are two queues; all 37 files that take it (listed in `sound_lock.files`) are in this lane and use mutex_take / mutex_give(MUTEX_SOUND) only; boot_gfx stops creating the registry queue.",
+    "Boot kernel files in this lane (boot_os, boot_libultra, boot_spine, boot_inflate, boot_online, boot_gfx, boot_res, boot_sched, boot_vi ...; 556 of the 742 address uses of game/boot): the queues, threads, timers and the PI device are the typed objects of platform.h (osCreateThread, osSendMesg, osRecvMesg, osCreateMesgQueue, osSetTimer ...); osPiStartDma and the PI reads of inflate_io_wait.c, dma_list_next.c and boot_inflate.c are replaced by the typed resource loaders of res.h (res_block_fill / res_decode); boot_os.c / core/os_shim.c are then unreferenced for the final lane to delete."
    ],
    "after": [],
    "title": "hub callees (typed interfaces for callees with many callers), the sound lock, the boot kernel files, and all their callers"
@@ -42360,11 +42360,11 @@
     "boot": 1
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 186, dispatch 4, image 1): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 186, dispatch 4, image 1): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 21 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 69 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 69 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 34 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane.",
-    "boot_pfs.c (186 address uses, 34 interface callees: m_copy, m_zero, pf_ram_read, pf_rw_inode ...): the Controller Pak file system works on the typed OSPfs, OSPfsState and the 32 KB pak image of nat_platform.h; every pf_* function takes OSPfs * / typed buffers; the registry entries of the osPfs* functions (pf_allocate_file, pf_delete_file, pf_file_state, pf_free_blocks, pf_init_pak, pf_motor_*, pf_read_write_file, pf_repair_id) are replaced by the typed osPfs* functions that nat_platform.c defines, and their callers (save/pak_*) switch to them."
+    "boot_pfs.c (186 address uses, 34 interface callees: m_copy, m_zero, pf_ram_read, pf_rw_inode ...): the Controller Pak file system works on the typed OSPfs, OSPfsState and the 32 KB pak image of platform.h; every pf_* function takes OSPfs * / typed buffers; the registry entries of the osPfs* functions (pf_allocate_file, pf_delete_file, pf_file_state, pf_free_blocks, pf_init_pak, pf_motor_*, pf_read_write_file, pf_repair_id) are replaced by the typed osPfs* functions that platform.c defines, and their callers (save/pak_*) switch to them."
    ],
    "after": [],
    "title": "Controller Pak file system (boot_pfs.c) onto the typed OSPfs"
@@ -42597,7 +42597,7 @@
        "index": 0,
        "type": "u32",
        "name": "a",
-       "why": "passed to nat_word_get"
+       "why": "passed to n64_word_get"
       }
      ],
      "returns_address": false,
@@ -42620,7 +42620,7 @@
        "index": 0,
        "type": "u32",
        "name": "a",
-       "why": "passed to nat_word_put"
+       "why": "passed to n64_word_put"
       }
      ],
      "returns_address": false,
@@ -42643,13 +42643,13 @@
     "race": 1
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 120, dispatch 2, image 0): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 120, dispatch 2, image 0): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 27 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 110 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 110 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 3 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane.",
-    "Write the 47 ROM functions that have no C definition (`rom.no_c_definition`, dispositions write and folded: the libultra / libgcc routines of the kernel: dispatcher, thread queues, SP / PI / SI device access, TLB, cause / status registers) in C from the ROM disassembly (tools/dc), end-state style, typed over the OSThread / OSMesgQueue / OSPiHandle state of nat_platform.h, in new files under game/libultra/; record the 4 compiler-support rows (__udivdi3, __ashldi3, __muldi3, __floatundisf: the C operator) as decisions in design_decisions.tsv.",
+    "Write the 47 ROM functions that have no C definition (`rom.no_c_definition`, dispositions write and folded: the libultra / libgcc routines of the kernel: dispatcher, thread queues, SP / PI / SI device access, TLB, cause / status registers) in C from the ROM disassembly (tools/dc), end-state style, typed over the OSThread / OSMesgQueue / OSPiHandle state of platform.h, in new files under game/libultra/; record the 4 compiler-support rows (__udivdi3, __ashldi3, __muldi3, __floatundisf: the C operator) as decisions in design_decisions.tsv.",
     "race_load.c: the loader words (setup-done byte at 0x80143A10, the ghost header and list tables) and the typed res_request get spec roots and record types in heap_types.spec; race_load, res_chunks_init and res_slot_fixup read them as native members.",
-    "audio_thread.c and sound_cmd_thread.c: the audio thread and the sound command thread run on typed OSThread / OSMesgQueue objects; the task hand-off is nat_audio_task_submit."
+    "audio_thread.c and sound_cmd_thread.c: the audio thread and the sound command thread run on typed OSThread / OSMesgQueue objects; the task hand-off is audio_task_hand_off."
    ],
    "no_c_functions": [
     "0x80004878 __write_exponent (folded)",
@@ -43349,7 +43349,7 @@
        "index": 1,
        "type": "u32",
        "name": "value",
-       "why": "nat_map_host"
+       "why": "n64_map_host"
       }
      ],
      "returns_address": false,
@@ -43371,13 +43371,13 @@
     "render": 6
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 5, dispatch 2, image 35): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 5, dispatch 2, image 35): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 85 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 300 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 300 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 2 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane.",
     "Display-list reader (rdl_live.c, rdl_interp.c, rdl_tmem.c, rdl_blend.c, rdl_driver.c, rdl*.h): reads a native display-list command array (GBI commands as native structs) instead of an RDRAM image; `Rush2049-Mac/Sources/GameCoreBridge/gcb.c` hands the renderer that array (gcb_hle_build / gcb_hle_build_ex take the array, not an 8 MB copy) and the Swift renderer (RenderHLE) reads it.",
     "Hand input and modes (input/, modes/): pad state is a native PadState; `gcb_step(GCB_STEP_INPUT)` gets a pad_read stage that injects the host pads (the host input of the Mac bridge lost it when the hand input port was removed); GCB_STEP_HANDPHYS and `useHandPhysics` (GameCore.swift, Game.swift, SelfTest.swift, GameCoreTests.swift) are removed with the hand physics ports; modes/stunt.c and modes/pak.c are not built: delete them or move them under modes/test/.",
-    "The audio sink: gcb.c registers nat_audio_set_sink so the mixer reads the native AudioBlocks that hw_task_submit hands to nat_audio_task_submit (gc_mixer_render_task of audio/mixer.c, audio_out.c is in the lane that holds those two files)."
+    "The audio sink: gcb.c registers audio_set_sink so the mixer reads the native AudioBlocks that hw_task_submit hands to audio_task_hand_off (gc_mixer_render_task of audio/mixer.c, audio_out.c is in the lane that holds those two files)."
    ],
    "extra_files": [
     "Rush2049-Mac/Sources/GameCoreBridge/gcb.c",
@@ -44728,7 +44728,7 @@
        "index": 1,
        "type": "u32",
        "name": "addr",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -44820,9 +44820,9 @@
     "hud": 16
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 0, dispatch 3, image 0): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 0, dispatch 3, image 0): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 112 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 789 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 789 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 6 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane."
    ],
    "after": [],
@@ -45752,7 +45752,7 @@
        "index": 0,
        "type": "u32",
        "name": "name",
-       "why": "nat_ptr"
+       "why": "n64_ptr"
       }
      ],
      "returns_address": true,
@@ -45774,9 +45774,9 @@
     "render": 16
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 0, dispatch 0, image 0): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 0, dispatch 0, image 0): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 198 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 536 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 536 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 1 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane."
    ],
    "after": [],
@@ -46918,7 +46918,7 @@
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -46939,9 +46939,9 @@
     "track": 24
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 0, dispatch 0, image 1): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 0, dispatch 0, image 1): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 169 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 616 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 616 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 3 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane."
    ],
    "after": [],
@@ -47772,9 +47772,9 @@
     "track": 23
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 1, dispatch 4, image 11): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 1, dispatch 4, image 11): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 193 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 471 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 471 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 0 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane."
    ],
    "after": [],
@@ -48646,9 +48646,9 @@
     "objects": 5
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 3, dispatch 4, image 0): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 3, dispatch 4, image 0): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 177 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 578 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 578 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 1 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane."
    ],
    "after": [],
@@ -49878,7 +49878,7 @@
        "index": 1,
        "type": "u32",
        "name": "addr",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -50123,9 +50123,9 @@
     "hud": 1
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 1, dispatch 9, image 8): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 1, dispatch 9, image 8): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 120 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 578 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 578 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 24 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane."
    ],
    "after": [],
@@ -51199,13 +51199,13 @@
        "index": 0,
        "type": "u32",
        "name": "addr",
-       "why": "passed to nat_poke_u32"
+       "why": "passed to n64_poke_u32"
       },
       {
        "index": 1,
        "type": "u32",
        "name": "value",
-       "why": "passed to nat_poke_u32"
+       "why": "passed to n64_poke_u32"
       }
      ],
      "returns_address": false,
@@ -51297,7 +51297,7 @@
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "nat_ptr"
+       "why": "n64_ptr"
       }
      ],
      "returns_address": false,
@@ -51332,13 +51332,13 @@
        "index": 1,
        "type": "u32",
        "name": "key",
-       "why": "nat_ptr"
+       "why": "n64_ptr"
       },
       {
        "index": 2,
        "type": "u32",
        "name": "element",
-       "why": "nat_ptr"
+       "why": "n64_ptr"
       }
      ],
      "returns_address": false,
@@ -51362,9 +51362,9 @@
     "race": 1
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 33, dispatch 3, image 3): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 33, dispatch 3, image 3): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 108 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 571 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 571 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 7 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane."
    ],
    "after": [],
@@ -53722,7 +53722,7 @@
        "index": 0,
        "type": "u32",
        "name": "addr",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -53742,9 +53742,9 @@
     "audio": 194
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 0, dispatch 0, image 1): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 0, dispatch 0, image 1): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 20 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 1245 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 1245 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 1 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane."
    ],
    "after": [],
@@ -55013,7 +55013,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/audio/nat_frame.h",
+     "file": "game/audio/n64_frame.h",
      "class": "header",
      "weight": 2.5,
      "addr": 0,
@@ -55578,7 +55578,7 @@
        "index": 1,
        "type": "u32",
        "name": "value",
-       "why": "passed to nat_poke_u32"
+       "why": "passed to n64_poke_u32"
       }
      ],
      "returns_address": false,
@@ -55598,9 +55598,9 @@
     "audio": 149
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 0, dispatch 0, image 0): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 0, dispatch 0, image 0): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 46 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 1122 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 1122 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 2 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane."
    ],
    "after": [],
@@ -56746,7 +56746,7 @@
        "index": 2,
        "type": "u32",
        "name": "owner",
-       "why": "nat_map_host"
+       "why": "n64_map_host"
       }
      ],
      "returns_address": true,
@@ -56785,7 +56785,7 @@
        "index": 2,
        "type": "u32",
        "name": "owner",
-       "why": "nat_map_host"
+       "why": "n64_map_host"
       }
      ],
      "returns_address": true,
@@ -56809,7 +56809,7 @@
        "index": 1,
        "type": "u32",
        "name": "addr",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -56818,7 +56818,7 @@
      "rom_address": "0x80095EF4",
      "typed_alternative": [
       "heap_block_find",
-      "nat_heap_block_find"
+      "heap_block_of_payload"
      ],
      "registry_sites": 5,
      "callers": {
@@ -56838,7 +56838,7 @@
        "index": 1,
        "type": "u32",
        "name": "addr",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -56921,7 +56921,7 @@
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -56974,9 +56974,9 @@
     "memory": 15
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 0, dispatch 1, image 0): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 0, dispatch 1, image 0): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 110 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 718 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 718 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 11 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane."
    ],
    "after": [],
@@ -58290,13 +58290,13 @@
        "index": 0,
        "type": "u32",
        "name": "key",
-       "why": "nat_ptr"
+       "why": "n64_ptr"
       },
       {
        "index": 1,
        "type": "u32",
        "name": "element",
-       "why": "nat_ptr"
+       "why": "n64_ptr"
       }
      ],
      "returns_address": false,
@@ -58335,9 +58335,9 @@
     "crash": 2
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 6, dispatch 1, image 0): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 6, dispatch 1, image 0): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 86 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 742 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 742 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 2 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane."
    ],
    "after": [],
@@ -58418,7 +58418,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat.h",
+     "file": "game/native/layout.h",
      "class": "header",
      "weight": 68.5,
      "addr": 11,
@@ -58430,7 +58430,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_args.h",
+     "file": "game/native/n64_args.h",
      "class": "header",
      "weight": 33.0,
      "addr": 0,
@@ -58442,7 +58442,7 @@
      "iface_callees": 4
     },
     {
-     "file": "game/native/nat_buf.h",
+     "file": "game/native/n64_buf.h",
      "class": "header",
      "weight": 36.0,
      "addr": 0,
@@ -58454,7 +58454,7 @@
      "iface_callees": 2
     },
     {
-     "file": "game/native/nat_dispatch.h",
+     "file": "game/native/n64_dispatch.h",
      "class": "header",
      "weight": 3.0,
      "addr": 0,
@@ -58466,7 +58466,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_font.h",
+     "file": "game/native/font.h",
      "class": "header",
      "weight": 0.5,
      "addr": 0,
@@ -58478,7 +58478,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_gbi.h",
+     "file": "game/native/gbi.h",
      "class": "header",
      "weight": 0.5,
      "addr": 0,
@@ -58490,7 +58490,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_ghost.h",
+     "file": "game/native/ghost.h",
      "class": "header",
      "weight": 12.5,
      "addr": 0,
@@ -58502,7 +58502,7 @@
      "iface_callees": 1
     },
     {
-     "file": "game/native/nat_heap.c",
+     "file": "game/native/heap.c",
      "class": "prod",
      "weight": 42.0,
      "addr": 0,
@@ -58514,7 +58514,7 @@
      "iface_callees": 5
     },
     {
-     "file": "game/native/nat_heap.h",
+     "file": "game/native/heap.h",
      "class": "header",
      "weight": 0.5,
      "addr": 0,
@@ -58526,7 +58526,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_host.c",
+     "file": "game/native/host.c",
      "class": "prod",
      "weight": 15.0,
      "addr": 1,
@@ -58538,7 +58538,7 @@
      "iface_callees": 1
     },
     {
-     "file": "game/native/nat_host.h",
+     "file": "game/native/host.h",
      "class": "header",
      "weight": 12.0,
      "addr": 4,
@@ -58550,7 +58550,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_links.h",
+     "file": "game/native/n64_links.h",
      "class": "header",
      "weight": 17.5,
      "addr": 0,
@@ -58562,7 +58562,7 @@
      "iface_callees": 1
     },
     {
-     "file": "game/native/nat_locks.h",
+     "file": "game/native/mutexes.h",
      "class": "header",
      "weight": 5.0,
      "addr": 0,
@@ -58574,7 +58574,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_nb.h",
+     "file": "game/native/n64_nb.h",
      "class": "header",
      "weight": 54.5,
      "addr": 0,
@@ -58586,7 +58586,7 @@
      "iface_callees": 4
     },
     {
-     "file": "game/native/nat_pireq.h",
+     "file": "game/native/n64_pireq.h",
      "class": "header",
      "weight": 0.5,
      "addr": 0,
@@ -58598,7 +58598,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_platform.c",
+     "file": "game/native/platform.c",
      "class": "other",
      "weight": 32.0,
      "addr": 0,
@@ -58610,7 +58610,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_platform.h",
+     "file": "game/native/platform.h",
      "class": "header",
      "weight": 32.0,
      "addr": 0,
@@ -58622,7 +58622,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_profile_blk.h",
+     "file": "game/native/profile_blk.h",
      "class": "header",
      "weight": 8.5,
      "addr": 0,
@@ -58634,7 +58634,7 @@
      "iface_callees": 1
     },
     {
-     "file": "game/native/nat_profile_rw.h",
+     "file": "game/native/n64_profile_rw.h",
      "class": "header",
      "weight": 8.0,
      "addr": 0,
@@ -58646,7 +58646,7 @@
      "iface_callees": 1
     },
     {
-     "file": "game/native/nat_render_glue.h",
+     "file": "game/native/n64_render_glue.h",
      "class": "header",
      "weight": 51.5,
      "addr": 0,
@@ -58658,7 +58658,7 @@
      "iface_callees": 5
     },
     {
-     "file": "game/native/nat_res.h",
+     "file": "game/native/res.h",
      "class": "header",
      "weight": 4.0,
      "addr": 0,
@@ -58670,7 +58670,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_res_fill.c",
+     "file": "game/native/res_fill.c",
      "class": "prod",
      "weight": 3.5,
      "addr": 1,
@@ -58682,7 +58682,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_res_typed.c",
+     "file": "game/native/res_typed.c",
      "class": "prod",
      "weight": 1.5,
      "addr": 0,
@@ -58694,7 +58694,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_reschunks.h",
+     "file": "game/native/n64_reschunks.h",
      "class": "header",
      "weight": 1.0,
      "addr": 0,
@@ -58706,7 +58706,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_road_table.h",
+     "file": "game/native/road_table.h",
      "class": "header",
      "weight": 2.5,
      "addr": 0,
@@ -58718,7 +58718,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_s3d.h",
+     "file": "game/native/s3d.h",
      "class": "header",
      "weight": 2.0,
      "addr": 0,
@@ -58730,7 +58730,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_seq.h",
+     "file": "game/native/seq.h",
      "class": "header",
      "weight": 8.5,
      "addr": 0,
@@ -58742,7 +58742,7 @@
      "iface_callees": 1
     },
     {
-     "file": "game/native/nat_snd.h",
+     "file": "game/native/snd.h",
      "class": "header",
      "weight": 0.5,
      "addr": 0,
@@ -58754,7 +58754,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_sndnode.h",
+     "file": "game/native/sndnode.h",
      "class": "header",
      "weight": 4.5,
      "addr": 0,
@@ -58766,7 +58766,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_stage.h",
+     "file": "game/native/n64_stage.h",
      "class": "header",
      "weight": 16.0,
      "addr": 2,
@@ -58778,7 +58778,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_str.h",
+     "file": "game/native/n64_str.h",
      "class": "header",
      "weight": 0.5,
      "addr": 0,
@@ -58790,7 +58790,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_thunk.h",
+     "file": "game/native/n64_thunk.h",
      "class": "header",
      "weight": 46.0,
      "addr": 0,
@@ -58802,7 +58802,7 @@
      "iface_callees": 5
     },
     {
-     "file": "game/native/nat_thunk_b6.h",
+     "file": "game/native/n64_thunk_b6.h",
      "class": "header",
      "weight": 12.0,
      "addr": 0,
@@ -58814,7 +58814,7 @@
      "iface_callees": 1
     },
     {
-     "file": "game/native/nat_thunk_buf.h",
+     "file": "game/native/n64_thunk_buf.h",
      "class": "header",
      "weight": 10.5,
      "addr": 0,
@@ -58826,7 +58826,7 @@
      "iface_callees": 1
     },
     {
-     "file": "game/native/nat_track_b5.h",
+     "file": "game/native/track_b5.h",
      "class": "header",
      "weight": 1.0,
      "addr": 0,
@@ -58838,7 +58838,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/nat_track_b6.h",
+     "file": "game/native/track_b6.h",
      "class": "header",
      "weight": 9.0,
      "addr": 0,
@@ -58850,7 +58850,7 @@
      "iface_callees": 1
     },
     {
-     "file": "game/native/nat_view.h",
+     "file": "game/native/n64_view.h",
      "class": "header",
      "weight": 17.5,
      "addr": 0,
@@ -58862,7 +58862,7 @@
      "iface_callees": 2
     },
     {
-     "file": "game/native/nat_voice.h",
+     "file": "game/native/voice.h",
      "class": "header",
      "weight": 4.5,
      "addr": 0,
@@ -58874,7 +58874,7 @@
      "iface_callees": 0
     },
     {
-     "file": "game/native/native_ser.c",
+     "file": "game/native/n64_ser.c",
      "class": "prod",
      "weight": 312.5,
      "addr": 37,
@@ -59225,13 +59225,13 @@
    "iface_callees": [
     {
      "function": "block_alloc",
-     "file": "game/native/nat_heap.c",
+     "file": "game/native/heap.c",
      "params": [
       {
        "index": 2,
        "type": "u32",
        "name": "owner",
-       "why": "nat_map_host"
+       "why": "n64_map_host"
       }
      ],
      "returns_address": true,
@@ -59241,7 +59241,7 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/native/nat_heap.c": 2
+      "game/native/heap.c": 2
      },
      "registry_files": 0,
      "callers_outside_lane": []
@@ -59387,13 +59387,13 @@
     },
     {
      "function": "ghost_slot_arg",
-     "file": "game/native/nat_ghost.h",
+     "file": "game/native/ghost.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "nat_map_host"
+       "why": "n64_map_host"
       }
      ],
      "returns_address": false,
@@ -59415,13 +59415,13 @@
     },
     {
      "function": "import_ptr",
-     "file": "game/native/native_ser.c",
+     "file": "game/native/n64_ser.c",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "v",
-       "why": "nat_map_host"
+       "why": "n64_map_host"
       }
      ],
      "returns_address": false,
@@ -59431,14 +59431,14 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/native/native_ser.c": 4
+      "game/native/n64_ser.c": 4
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
      "function": "import_ptr_typed",
-     "file": "game/native/native_ser.c",
+     "file": "game/native/n64_ser.c",
      "params": [
       {
        "index": 0,
@@ -59454,7 +59454,7 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/native/native_ser.c": 2
+      "game/native/n64_ser.c": 2
      },
      "registry_files": 0,
      "callers_outside_lane": []
@@ -59484,7 +59484,7 @@
     },
     {
      "function": "lk_load",
-     "file": "game/native/nat_links.h",
+     "file": "game/native/n64_links.h",
      "params": [
       {
        "index": 0,
@@ -59503,7 +59503,7 @@
       "game/memory/list_remove.c": 3,
       "game/memory/list_insert_before.c": 4,
       "game/memory/pool_node_remove.c": 3,
-      "game/native/nat_links.h": 3,
+      "game/native/n64_links.h": 3,
       "game/objects/obj_pool_alloc.c": 2
      },
      "registry_files": 10,
@@ -59511,7 +59511,7 @@
     },
     {
      "function": "n64of",
-     "file": "game/native/nat_heap.c",
+     "file": "game/native/heap.c",
      "params": [],
      "returns_address": true,
      "ret": "u32",
@@ -59520,20 +59520,20 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/native/nat_heap.c": 16
+      "game/native/heap.c": 16
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
-     "function": "nat_fill_rect",
-     "file": "game/native/nat_render_glue.h",
+     "function": "n64_fill_rect",
+     "file": "game/native/n64_render_glue.h",
      "params": [
       {
        "index": 1,
        "type": "u32",
        "name": "a",
-       "why": "passed to nat_glue_rect"
+       "why": "passed to n64_glue_rect"
       }
      ],
      "returns_address": false,
@@ -59542,7 +59542,7 @@
      "rom_address": null,
      "typed_alternative": [
       "fill_rect",
-      "nat_fill_rect"
+      "n64_fill_rect"
      ],
      "registry_sites": 0,
      "callers": {},
@@ -59550,14 +59550,14 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_glue_list_open",
-     "file": "game/native/nat_render_glue.h",
+     "function": "n64_glue_list_open",
+     "file": "game/native/n64_render_glue.h",
      "params": [
       {
        "index": 1,
        "type": "u32",
        "name": "cursor_word",
-       "why": "passed to nat_word_get"
+       "why": "passed to n64_word_get"
       }
      ],
      "returns_address": false,
@@ -59566,7 +59566,7 @@
      "rom_address": "0x80099BFC",
      "typed_alternative": [
       "glue_list_open",
-      "nat_glue_list_open"
+      "n64_glue_list_open"
      ],
      "registry_sites": 0,
      "callers": {
@@ -59576,14 +59576,14 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_glue_rect",
-     "file": "game/native/nat_render_glue.h",
+     "function": "n64_glue_rect",
+     "file": "game/native/n64_render_glue.h",
      "params": [
       {
        "index": 1,
        "type": "u32",
        "name": "a",
-       "why": "passed to nat_word_get"
+       "why": "passed to n64_word_get"
       }
      ],
      "returns_address": false,
@@ -59592,25 +59592,25 @@
      "rom_address": "0x80099BFC",
      "typed_alternative": [
       "glue_rect",
-      "nat_glue_rect"
+      "n64_glue_rect"
      ],
      "registry_sites": 0,
      "callers": {
-      "game/native/nat_render_glue.h": 1,
+      "game/native/n64_render_glue.h": 1,
       "game/render/render_display_list.c": 2
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
-     "function": "nat_heap_block_find",
-     "file": "game/native/nat_heap.c",
+     "function": "heap_block_of_payload",
+     "file": "game/native/heap.c",
      "params": [
       {
        "index": 1,
        "type": "u32",
        "name": "addr",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -59619,27 +59619,27 @@
      "rom_address": null,
      "typed_alternative": [
       "heap_block_find",
-      "nat_heap_block_find"
+      "heap_block_of_payload"
      ],
      "registry_sites": 0,
      "callers": {
       "game/frontend/heap_block_resize.c": 1,
-      "game/native/nat_heap.c": 2,
-      "game/native/nat_heap.h": 1,
+      "game/native/heap.c": 2,
+      "game/native/heap.h": 1,
       "game/audio/heap_block_use_count_adjust.c": 1
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
-     "function": "nat_heap_block_size",
-     "file": "game/native/nat_heap.c",
+     "function": "heap_block_size_of",
+     "file": "game/native/heap.c",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "addr",
-       "why": "passed to nat_heap_block_find"
+       "why": "passed to heap_block_of_payload"
       }
      ],
      "returns_address": false,
@@ -59651,20 +59651,20 @@
      "callers": {
       "game/memory/res_load.c": 3,
       "game/memory/res_slot_fixup.c": 2,
-      "game/native/nat_heap.h": 1
+      "game/native/heap.h": 1
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
-     "function": "nat_heap_free",
-     "file": "game/native/nat_heap.c",
+     "function": "heap_free_payload",
+     "file": "game/native/heap.c",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "addr",
-       "why": "passed to nat_heap_block_find"
+       "why": "passed to heap_block_of_payload"
       }
      ],
      "returns_address": false,
@@ -59674,22 +59674,22 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/native/nat_heap.h": 1,
-      "game/native/nat_res.c": 2,
-      "game/native/nat_host.c": 1
+      "game/native/heap.h": 1,
+      "game/native/res.c": 2,
+      "game/native/host.c": 1
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
-     "function": "nat_ld_f32",
-     "file": "game/native/nat_args.h",
+     "function": "n64_ld_f32",
+     "file": "game/native/n64_args.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "passed to nat_ld_u32"
+       "why": "passed to n64_ld_u32"
       }
      ],
      "returns_address": false,
@@ -59698,12 +59698,12 @@
      "rom_address": "0x800C3AD0",
      "typed_alternative": [
       "ld_f32",
-      "nat_ld_f32"
+      "n64_ld_f32"
      ],
      "registry_sites": 9,
      "callers": {
       "game/track/trk_poly_test.c": 1,
-      "game/native/nat_args.h": 1,
+      "game/native/n64_args.h": 1,
       "game/camera/trk_surface_probe.c": 4,
       "game/physics/pa_face_contact.c": 2
      },
@@ -59711,14 +59711,14 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_ld_u32",
-     "file": "game/native/nat_args.h",
+     "function": "n64_ld_u32",
+     "file": "game/native/n64_args.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -59730,8 +59730,8 @@
      "callers": {
       "game/track/frame_event_dispatch.c": 1,
       "game/boot/boot_sched.c": 8,
-      "game/native/nat_track_b5.h": 1,
-      "game/native/nat_args.h": 1,
+      "game/native/track_b5.h": 1,
+      "game/native/n64_args.h": 1,
       "game/objects/view_frame_quads_create.c": 1,
       "game/physics/pa_wheel_pre_pass.c": 2,
       "game/physics/contact_native.h": 2,
@@ -59742,8 +59742,8 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_map_n64",
-     "file": "game/native/native_ser.c",
+     "function": "n64_map",
+     "file": "game/native/n64_ser.c",
      "params": [],
      "returns_address": true,
      "ret": "u32",
@@ -59751,7 +59751,7 @@
      "rom_address": "0x800AA708",
      "typed_alternative": [
       "map_n64",
-      "nat_map_n64"
+      "n64_map"
      ],
      "registry_sites": 0,
      "callers": {
@@ -59762,20 +59762,20 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_mem_copy",
-     "file": "game/native/native_ser.c",
+     "function": "n64_mem_copy",
+     "file": "game/native/n64_ser.c",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "d",
-       "why": "nat_mem_write"
+       "why": "n64_mem_write"
       },
       {
        "index": 1,
        "type": "u32",
        "name": "s",
-       "why": "nat_mem_read"
+       "why": "n64_mem_read"
       }
      ],
      "returns_address": false,
@@ -59785,20 +59785,20 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/native/nat.h": 1
+      "game/native/layout.h": 1
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
-     "function": "nat_mem_free",
-     "file": "game/native/nat_host.c",
+     "function": "n64_mem_free",
+     "file": "game/native/host.c",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "addr",
-       "why": "passed to nat_heap_free"
+       "why": "passed to heap_free_payload"
       }
      ],
      "returns_address": false,
@@ -59808,20 +59808,20 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/native/nat_host.h": 1
+      "game/native/host.h": 1
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
-     "function": "nat_mem_read",
-     "file": "game/native/native_ser.c",
+     "function": "n64_mem_read",
+     "file": "game/native/n64_ser.c",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "a",
-       "why": "nat_mem_r8"
+       "why": "n64_mem_r8"
       }
      ],
      "returns_address": false,
@@ -59830,19 +59830,19 @@
      "rom_address": null,
      "typed_alternative": [
       "mem_read",
-      "nat_mem_read"
+      "n64_mem_read"
      ],
      "registry_sites": 0,
      "callers": {
-      "game/native/nat.h": 1,
-      "game/native/native_ser.c": 1
+      "game/native/layout.h": 1,
+      "game/native/n64_ser.c": 1
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
-     "function": "nat_mem_w32",
-     "file": "game/native/native_ser.c",
+     "function": "n64_mem_w32",
+     "file": "game/native/n64_ser.c",
      "params": [
       {
        "index": 1,
@@ -59858,21 +59858,21 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/native/nat.h": 1,
-      "game/native/native_ser.c": 4
+      "game/native/layout.h": 1,
+      "game/native/n64_ser.c": 4
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
-     "function": "nat_mem_write",
-     "file": "game/native/native_ser.c",
+     "function": "n64_mem_write",
+     "file": "game/native/n64_ser.c",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "a",
-       "why": "nat_mem_w8"
+       "why": "n64_mem_w8"
       }
      ],
      "returns_address": false,
@@ -59881,26 +59881,26 @@
      "rom_address": null,
      "typed_alternative": [
       "mem_write",
-      "nat_mem_write"
+      "n64_mem_write"
      ],
      "registry_sites": 0,
      "callers": {
-      "game/native/nat.h": 1,
-      "game/native/nat_res_fill.c": 1,
-      "game/native/native_ser.c": 1
+      "game/native/layout.h": 1,
+      "game/native/res_fill.c": 1,
+      "game/native/n64_ser.c": 1
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
-     "function": "nat_mem_zero",
-     "file": "game/native/native_ser.c",
+     "function": "n64_mem_zero",
+     "file": "game/native/n64_ser.c",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "a",
-       "why": "nat_mem_w8"
+       "why": "n64_mem_w8"
       }
      ],
      "returns_address": false,
@@ -59910,20 +59910,20 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/native/nat.h": 1
+      "game/native/layout.h": 1
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
-     "function": "nat_obj_new",
-     "file": "game/native/native_ser.c",
+     "function": "n64_obj_new",
+     "file": "game/native/n64_ser.c",
      "params": [
       {
        "index": 0,
        "type": "s32",
        "name": "sid",
-       "why": "nat_obj_at"
+       "why": "n64_obj_at"
       }
      ],
      "returns_address": false,
@@ -59940,22 +59940,22 @@
       "game/memory/heap_block_alloc.c": 1,
       "game/frontend/profile_slots_init.c": 2,
       "game/frontend/heap_block_resize.c": 1,
-      "game/native/nat_heap.c": 2,
-      "game/native/nat.h": 1,
+      "game/native/heap.c": 2,
+      "game/native/layout.h": 1,
       "game/camera/level_object_pools_init.c": 2
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
-     "function": "nat_peek_u32",
-     "file": "game/native/native_ser.c",
+     "function": "n64_peek_u32",
+     "file": "game/native/n64_ser.c",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "nat_mem_r32"
+       "why": "n64_mem_r32"
       }
      ],
      "returns_address": false,
@@ -59963,7 +59963,7 @@
      "rom_name": "road_tables_init",
      "rom_address": "0x800AB638",
      "typed_alternative": [
-      "nat_peek_u32",
+      "n64_peek_u32",
       "peek_u32"
      ],
      "registry_sites": 4,
@@ -59975,20 +59975,20 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_poke_u32",
-     "file": "game/native/native_ser.c",
+     "function": "n64_poke_u32",
+     "file": "game/native/n64_ser.c",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "nat_mem_w32"
+       "why": "n64_mem_w32"
       },
       {
        "index": 1,
        "type": "u32",
        "name": "v",
-       "why": "passed to nat_mem_w32"
+       "why": "passed to n64_mem_w32"
       }
      ],
      "returns_address": false,
@@ -59996,7 +59996,7 @@
      "rom_name": "gfx_frame_begin",
      "rom_address": "0x800EDDC0",
      "typed_alternative": [
-      "nat_poke_u32",
+      "n64_poke_u32",
       "poke_u32"
      ],
      "registry_sites": 2,
@@ -60007,23 +60007,23 @@
       "game/memory/heap_free.c": 1,
       "game/frontend/gfx_frame_begin.c": 2,
       "game/frontend/ghost_entry_images_release.c": 2,
-      "game/native/nat_thunk_b6.h": 1,
-      "game/native/nat_heap.c": 2,
-      "game/native/nat_thunk_buf.h": 2,
-      "game/native/nat_thunk.h": 2,
-      "game/native/nat.h": 1,
-      "game/native/nat_nb.h": 1,
-      "game/native/nat_view.h": 1,
-      "game/native/nat_args.h": 1,
-      "game/native/nat_buf.h": 1,
-      "game/native/nat_font.h": 1,
+      "game/native/n64_thunk_b6.h": 1,
+      "game/native/heap.c": 2,
+      "game/native/n64_thunk_buf.h": 2,
+      "game/native/n64_thunk.h": 2,
+      "game/native/layout.h": 1,
+      "game/native/n64_nb.h": 1,
+      "game/native/n64_view.h": 1,
+      "game/native/n64_args.h": 1,
+      "game/native/n64_buf.h": 1,
+      "game/native/font.h": 1,
       "game/render/thunk_words.h": 2,
       "game/render/tex_dl_set_image.c": 1,
       "game/render/tex_tlut_load.c": 3,
       "game/audio/venue_placements_spawn.c": 1,
       "game/audio/road_data_load.c": 1,
       "game/audio/profile_track_option_set.c": 1,
-      "game/audio/nat_frame.h": 1,
+      "game/audio/n64_frame.h": 1,
       "game/race/replay.c": 1,
       "game/race/stat_race_end.c": 1,
       "game/save/pak_note_image_free.c": 1,
@@ -60033,14 +60033,14 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_profile_owner_rw",
-     "file": "game/native/nat_profile_rw.h",
+     "function": "n64_profile_owner_rw",
+     "file": "game/native/n64_profile_rw.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "slot",
-       "why": "passed to nat_word_get"
+       "why": "passed to n64_word_get"
       }
      ],
      "returns_address": false,
@@ -60054,14 +60054,14 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_profile_owner_view",
-     "file": "game/native/nat_thunk.h",
+     "function": "n64_profile_owner_view",
+     "file": "game/native/n64_thunk.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "slot",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -60095,14 +60095,14 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_ptr",
-     "file": "game/native/native_ser.c",
+     "function": "n64_ptr",
+     "file": "game/native/n64_ser.c",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "nat_map_host"
+       "why": "n64_map_host"
       }
      ],
      "returns_address": false,
@@ -60119,14 +60119,14 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_scene_cursor",
-     "file": "game/native/nat_render_glue.h",
+     "function": "n64_scene_cursor",
+     "file": "game/native/n64_render_glue.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "word",
-       "why": "passed to nat_word_get"
+       "why": "passed to n64_word_get"
       }
      ],
      "returns_address": false,
@@ -60134,7 +60134,7 @@
      "rom_name": "scene_node_model_draw",
      "rom_address": "0x8009C8F0",
      "typed_alternative": [
-      "nat_scene_cursor",
+      "n64_scene_cursor",
       "scene_cursor"
      ],
      "registry_sites": 0,
@@ -60146,14 +60146,14 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_scene_cursor_close",
-     "file": "game/native/nat_render_glue.h",
+     "function": "n64_scene_cursor_close",
+     "file": "game/native/n64_render_glue.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "word",
-       "why": "passed to nat_word_get"
+       "why": "passed to n64_word_get"
       }
      ],
      "returns_address": false,
@@ -60161,7 +60161,7 @@
      "rom_name": "scene_node_model_draw",
      "rom_address": "0x8009C8F0",
      "typed_alternative": [
-      "nat_scene_cursor_close",
+      "n64_scene_cursor_close",
       "scene_cursor_close"
      ],
      "registry_sites": 0,
@@ -60173,8 +60173,8 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_seq_options_view",
-     "file": "game/native/nat_seq.h",
+     "function": "n64_seq_options_view",
+     "file": "game/native/seq.h",
      "params": [
       {
        "index": 0,
@@ -60198,14 +60198,14 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_st_f32",
-     "file": "game/native/nat_args.h",
+     "function": "n64_st_f32",
+     "file": "game/native/n64_args.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "passed to nat_st_u32"
+       "why": "passed to n64_st_u32"
       }
      ],
      "returns_address": false,
@@ -60213,13 +60213,13 @@
      "rom_name": "trk_poly_test",
      "rom_address": "0x800C3AD0",
      "typed_alternative": [
-      "nat_st_f32",
+      "n64_st_f32",
       "st_f32"
      ],
      "registry_sites": 9,
      "callers": {
       "game/track/trk_poly_test.c": 1,
-      "game/native/nat_args.h": 1,
+      "game/native/n64_args.h": 1,
       "game/camera/trk_surface_probe.c": 1,
       "game/objects/view_frame_quads_create.c": 12,
       "game/physics/pa_wheel_pre_pass.c": 1,
@@ -60230,20 +60230,20 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_st_u32",
-     "file": "game/native/nat_args.h",
+     "function": "n64_st_u32",
+     "file": "game/native/n64_args.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "passed to nat_poke_u32"
+       "why": "passed to n64_poke_u32"
       },
       {
        "index": 1,
        "type": "u32",
        "name": "w",
-       "why": "passed to nat_poke_u32"
+       "why": "passed to n64_poke_u32"
       }
      ],
      "returns_address": false,
@@ -60255,7 +60255,7 @@
      "callers": {
       "game/track/frame_event_dispatch.c": 1,
       "game/boot/boot_sched.c": 2,
-      "game/native/nat_args.h": 1,
+      "game/native/n64_args.h": 1,
       "game/objects/view_frame_quads_create.c": 1,
       "game/race/race_road_next.c": 2,
       "game/physics/pa_face_contact.c": 2
@@ -60264,14 +60264,14 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_thunk_word",
-     "file": "game/native/nat_thunk_buf.h",
+     "function": "n64_thunk_word",
+     "file": "game/native/n64_thunk_buf.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -60281,20 +60281,20 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/native/nat_thunk_buf.h": 2
+      "game/native/n64_thunk_buf.h": 2
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
-     "function": "nat_word_get",
-     "file": "game/native/nat_view.h",
+     "function": "n64_word_get",
+     "file": "game/native/n64_view.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -60302,7 +60302,7 @@
      "rom_name": "view_screen_point_unproject",
      "rom_address": "0x800A6094",
      "typed_alternative": [
-      "nat_word_get",
+      "n64_word_get",
       "word_get"
      ],
      "registry_sites": 4,
@@ -60310,11 +60310,11 @@
       "game/libc/strstr.c": 1,
       "game/memory/res_load.c": 1,
       "game/memory/res_slot_fixup.c": 3,
-      "game/native/nat_render_glue.h": 32,
-      "game/native/nat_view.h": 4,
-      "game/native/nat_profile_rw.h": 4,
-      "game/native/nat_buf.h": 3,
-      "game/native/nat_pireq.h": 1,
+      "game/native/n64_render_glue.h": 32,
+      "game/native/n64_view.h": 4,
+      "game/native/n64_profile_rw.h": 4,
+      "game/native/n64_buf.h": 3,
+      "game/native/n64_pireq.h": 1,
       "game/render/view_screen_point_unproject.c": 1,
       "game/audio/musyx/hw_sample_cache_resolve.c": 3
      },
@@ -60322,14 +60322,14 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_word_get",
-     "file": "game/native/nat_buf.h",
+     "function": "n64_word_get",
+     "file": "game/native/n64_buf.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -60337,7 +60337,7 @@
      "rom_name": "view_screen_point_unproject",
      "rom_address": "0x800A6094",
      "typed_alternative": [
-      "nat_word_get",
+      "n64_word_get",
       "word_get"
      ],
      "registry_sites": 4,
@@ -60345,11 +60345,11 @@
       "game/libc/strstr.c": 1,
       "game/memory/res_load.c": 1,
       "game/memory/res_slot_fixup.c": 3,
-      "game/native/nat_render_glue.h": 32,
-      "game/native/nat_view.h": 5,
-      "game/native/nat_profile_rw.h": 4,
-      "game/native/nat_buf.h": 2,
-      "game/native/nat_pireq.h": 1,
+      "game/native/n64_render_glue.h": 32,
+      "game/native/n64_view.h": 5,
+      "game/native/n64_profile_rw.h": 4,
+      "game/native/n64_buf.h": 2,
+      "game/native/n64_pireq.h": 1,
       "game/render/view_screen_point_unproject.c": 1,
       "game/audio/musyx/hw_sample_cache_resolve.c": 3
      },
@@ -60357,20 +60357,20 @@
      "callers_outside_lane": []
     },
     {
-     "function": "nat_word_put",
-     "file": "game/native/nat_view.h",
+     "function": "n64_word_put",
+     "file": "game/native/n64_view.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "passed to nat_poke_u32"
+       "why": "passed to n64_poke_u32"
       },
       {
        "index": 1,
        "type": "u32",
        "name": "v",
-       "why": "passed to nat_poke_u32"
+       "why": "passed to n64_poke_u32"
       }
      ],
      "returns_address": false,
@@ -60378,36 +60378,36 @@
      "rom_name": "hw_sample_cache_resolve",
      "rom_address": "0x80012730",
      "typed_alternative": [
-      "nat_word_put",
+      "n64_word_put",
       "word_put"
      ],
      "registry_sites": 0,
      "callers": {
       "game/memory/res_slot_fixup.c": 1,
-      "game/native/nat_render_glue.h": 6,
-      "game/native/nat_view.h": 3,
-      "game/native/nat_profile_rw.h": 1,
-      "game/native/nat_pireq.h": 1,
+      "game/native/n64_render_glue.h": 6,
+      "game/native/n64_view.h": 3,
+      "game/native/n64_profile_rw.h": 1,
+      "game/native/n64_pireq.h": 1,
       "game/audio/musyx/hw_sample_cache_resolve.c": 3
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
-     "function": "nat_word_set",
-     "file": "game/native/nat_buf.h",
+     "function": "n64_word_set",
+     "file": "game/native/n64_buf.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "n64",
-       "why": "passed to nat_poke_u32"
+       "why": "passed to n64_poke_u32"
       },
       {
        "index": 1,
        "type": "u32",
        "name": "v",
-       "why": "passed to nat_poke_u32"
+       "why": "passed to n64_poke_u32"
       }
      ],
      "returns_address": false,
@@ -60417,14 +60417,14 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/native/nat_buf.h": 1
+      "game/native/n64_buf.h": 1
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
      "function": "nb_get_f32",
-     "file": "game/native/nat_nb.h",
+     "file": "game/native/n64_nb.h",
      "params": [
       {
        "index": 0,
@@ -60447,13 +60447,13 @@
     },
     {
      "function": "nb_get_u32",
-     "file": "game/native/nat_nb.h",
+     "file": "game/native/n64_nb.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "a",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -60474,8 +60474,8 @@
       "game/memory/list_insert_before.c": 4,
       "game/memory/lookup_with_output.c": 2,
       "game/memory/pool_node_remove.c": 3,
-      "game/native/nat_nb.h": 3,
-      "game/native/nat_links.h": 2,
+      "game/native/n64_nb.h": 3,
+      "game/native/n64_links.h": 2,
       "game/runtime/shims/gen/osScAddClient.c": 3,
       "game/runtime/shims/gen/vsprintf.c": 1,
       "game/runtime/shims/gen/osGetThreadId.c": 1,
@@ -60487,7 +60487,7 @@
     },
     {
      "function": "nb_put_f32",
-     "file": "game/native/nat_nb.h",
+     "file": "game/native/n64_nb.h",
      "params": [
       {
        "index": 0,
@@ -60512,19 +60512,19 @@
     },
     {
      "function": "nb_put_u32",
-     "file": "game/native/nat_nb.h",
+     "file": "game/native/n64_nb.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "a",
-       "why": "passed to nat_poke_u32"
+       "why": "passed to n64_poke_u32"
       },
       {
        "index": 1,
        "type": "u32",
        "name": "w",
-       "why": "passed to nat_poke_u32"
+       "why": "passed to n64_poke_u32"
       }
      ],
      "returns_address": false,
@@ -60544,8 +60544,8 @@
       "game/memory/list_insert_before.c": 3,
       "game/memory/pool_node_remove.c": 2,
       "game/memory/heap_poison.c": 1,
-      "game/native/nat_nb.h": 3,
-      "game/native/nat_links.h": 1,
+      "game/native/n64_nb.h": 3,
+      "game/native/n64_links.h": 1,
       "game/runtime/shims/gen/osScAddClient.c": 3,
       "game/runtime/shims/gen/vsprintf.c": 3,
       "game/runtime/shims/gen/update_viewport.c": 4,
@@ -60556,7 +60556,7 @@
     },
     {
      "function": "nt_points_addr",
-     "file": "game/native/nat_track_b6.h",
+     "file": "game/native/track_b6.h",
      "params": [],
      "returns_address": true,
      "ret": "u32",
@@ -60583,13 +60583,13 @@
     },
     {
      "function": "nt_rd32",
-     "file": "game/native/nat_thunk.h",
+     "file": "game/native/n64_thunk.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "a",
-       "why": "passed to nat_peek_u32"
+       "why": "passed to n64_peek_u32"
       }
      ],
      "returns_address": false,
@@ -60600,8 +60600,8 @@
      "registry_sites": 0,
      "callers": {
       "game/inflate/deflate_thunk.h": 2,
-      "game/native/nat_thunk.h": 5,
-      "game/native/nat_seq.h": 11,
+      "game/native/n64_thunk.h": 5,
+      "game/native/seq.h": 11,
       "game/render/scene_node_color2_set.c": 1,
       "game/render/scene_mtx_instance.c": 1,
       "game/objects/pak_note_image_release.c": 1,
@@ -60617,7 +60617,7 @@
     },
     {
      "function": "nt_rdf",
-     "file": "game/native/nat_thunk.h",
+     "file": "game/native/n64_thunk.h",
      "params": [
       {
        "index": 0,
@@ -60670,13 +60670,13 @@
     },
     {
      "function": "nt_set_word",
-     "file": "game/native/nat_thunk_b6.h",
+     "file": "game/native/n64_thunk_b6.h",
      "params": [
       {
        "index": 1,
        "type": "u32",
        "name": "v",
-       "why": "passed to nat_poke_u32"
+       "why": "passed to n64_poke_u32"
       }
      ],
      "returns_address": false,
@@ -60691,7 +60691,7 @@
       "game/track/path_walk_prev.c": 3,
       "game/track/road_graph_nearest.c": 2,
       "game/track/path_walk_next.c": 2,
-      "game/native/nat_thunk_b6.h": 2,
+      "game/native/n64_thunk_b6.h": 2,
       "game/objects/dl_image_addrs_rebase.c": 1
      },
      "registry_files": 0,
@@ -60699,19 +60699,19 @@
     },
     {
      "function": "nt_wr32",
-     "file": "game/native/nat_thunk.h",
+     "file": "game/native/n64_thunk.h",
      "params": [
       {
        "index": 0,
        "type": "u32",
        "name": "a",
-       "why": "passed to nat_poke_u32"
+       "why": "passed to n64_poke_u32"
       },
       {
        "index": 1,
        "type": "u32",
        "name": "v",
-       "why": "passed to nat_poke_u32"
+       "why": "passed to n64_poke_u32"
       }
      ],
      "returns_address": false,
@@ -60721,7 +60721,7 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/native/nat_thunk.h": 3,
+      "game/native/n64_thunk.h": 3,
       "game/render/scene_mtx_instance.c": 1,
       "game/audio/musyx/seqCrossFade.c": 1,
       "game/audio/musyx/sndConvertMs.c": 1,
@@ -60733,7 +60733,7 @@
     },
     {
      "function": "nt_wrf",
-     "file": "game/native/nat_thunk.h",
+     "file": "game/native/n64_thunk.h",
      "params": [
       {
        "index": 0,
@@ -60764,7 +60764,7 @@
     },
     {
      "function": "pb_note",
-     "file": "game/native/nat_profile_blk.h",
+     "file": "game/native/profile_blk.h",
      "params": [],
      "returns_address": true,
      "ret": "u32",
@@ -60801,7 +60801,7 @@
      "rom_address": null,
      "typed_alternative": [
       "copy",
-      "nat_copy"
+      "host_copy"
      ],
      "registry_sites": 0,
      "callers": {
@@ -60828,7 +60828,7 @@
      "rom_address": null,
      "typed_alternative": [
       "ld_f32",
-      "nat_ld_f32"
+      "n64_ld_f32"
      ],
      "registry_sites": 0,
      "callers": {
@@ -61431,7 +61431,7 @@
      "rom_address": "0x80008590",
      "typed_alternative": [
       "bzero",
-      "nat_bzero"
+      "lib_bzero"
      ],
      "registry_sites": 5,
      "callers": {
@@ -61604,7 +61604,7 @@
      "rom_name": null,
      "rom_address": null,
      "typed_alternative": [
-      "nat_st_f32",
+      "n64_st_f32",
       "st_f32"
      ],
      "registry_sites": 0,
@@ -62177,7 +62177,7 @@
     },
     {
      "function": "raw_r32",
-     "file": "game/native/native_ser.c",
+     "file": "game/native/n64_ser.c",
      "params": [],
      "returns_address": true,
      "ret": "u32",
@@ -62186,20 +62186,20 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/native/native_ser.c": 5
+      "game/native/n64_ser.c": 5
      },
      "registry_files": 0,
      "callers_outside_lane": []
     },
     {
      "function": "raw_w32",
-     "file": "game/native/native_ser.c",
+     "file": "game/native/n64_ser.c",
      "params": [
       {
        "index": 1,
        "type": "u32",
        "name": "v",
-       "why": "nat_map_host"
+       "why": "n64_map_host"
       }
      ],
      "returns_address": false,
@@ -62209,7 +62209,7 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/native/native_ser.c": 3
+      "game/native/n64_ser.c": 3
      },
      "registry_files": 0,
      "callers_outside_lane": []
@@ -62267,13 +62267,13 @@
     "core": 3
    },
    "tasks": [
-    "Convert every function of `hits.by_file` in these files (addr 388, dispatch 731, image 130): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no nat_mem_*, no read of the residue image.",
+    "Convert every function of `hits.by_file` in these files (addr 388, dispatch 731, image 130): native structs, typed pointers, real locals; no pp_ld_/pp_st_/pp_copy/pp_zero/pp_p, no n64_mem_*, no read of the residue image.",
     "Replace the 760 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
-    "Retype the u32 link words behind the 4148 bridge sites (nat_map_host / nat_map_n64 / nat_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
+    "Retype the u32 link words behind the 4148 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 112 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane.",
     "Rebuild the oracle registries against the final signatures (`extra_files`: game/tests/*/registry*.c and their drivers, game/physics/test/oracle_physai.c with its phys_phase_* signatures, game/runtime/test/oracle.c) and tools/objects/mutants.sh; they are test-class and are not part of the audit.",
-    "Runs after every other lane is merged. Delete the address view (core/core.c accessors, runtime/pp_rt.h pp_ld_/pp_st_/pp_p/pp_copy/pp_zero, native/native_ser.c nat_mem_* / nat_attach / nat_boot_import as address space / the residue / gc_mem_ops), the registry (runtime/rom_calls.h, records.h, state.h, registry_prod.c, pp_registry.c, hand_adapters.c, hand_discovered.c, pp_fallback_stub.c, the adapter lanes), core/os_shim.c and runtime/shims (link nat_platform.c in the game library), and every bridge helper no caller uses any more (nat_map_*, nat_local_*, nb_*, lk_*).",
-    "Image consumers in core and the runtime (core/core.c gc_mixer_render_task, os_shim.c, pp_registry.c, native_ser.c residue): the mixer reads the native AudioBlocks that hw_task_submit hands to nat_audio_task_submit (the sink is registered by gcb.c in L04)."
+    "Runs after every other lane is merged. Delete the address view (core/core.c accessors, runtime/pp_rt.h pp_ld_/pp_st_/pp_p/pp_copy/pp_zero, native/n64_ser.c n64_mem_* / n64_attach / n64_boot_import as address space / the residue / gc_mem_ops), the registry (runtime/rom_calls.h, records.h, state.h, registry_prod.c, pp_registry.c, hand_adapters.c, hand_discovered.c, pp_fallback_stub.c, the adapter lanes), core/os_shim.c and runtime/shims (link platform.c in the game library), and every bridge helper no caller uses any more (n64_map_*, n64_local_*, nb_*, lk_*).",
+    "Image consumers in core and the runtime (core/core.c gc_mixer_render_task, os_shim.c, pp_registry.c, n64_ser.c residue): the mixer reads the native AudioBlocks that hw_task_submit hands to audio_task_hand_off (the sink is registered by gcb.c in L04)."
    ],
    "after": [
     "L01",
@@ -62303,28 +62303,28 @@
  ],
  "left_items": [
   {
-   "item": "addr outside the test class that is game/boot (boot_pfs, boot_inflate, boot_spine, boot_os, boot_libultra, boot_online): the kernel, boot spine, PFS and inflate emulation on kernel objects at fixed addresses; nat_platform.c defines the same names as core/os_shim.c and is not linked",
-   "plan": "L01 holds boot_os, boot_libultra, boot_spine, boot_inflate, boot_online, boot_gfx, boot_res, boot_sched (typed OSMesgQueue / OSThread / OSPiHandle objects of nat_platform.h, typed spec roots for the kernel objects); L02 boot_pfs.c; L03 the ROM functions that have no C definition (game/libultra); L16 deletes core/os_shim.c and runtime/shims and links nat_platform.c"
+   "item": "addr outside the test class that is game/boot (boot_pfs, boot_inflate, boot_spine, boot_os, boot_libultra, boot_online): the kernel, boot spine, PFS and inflate emulation on kernel objects at fixed addresses; platform.c defines the same names as core/os_shim.c and is not linked",
+   "plan": "L01 holds boot_os, boot_libultra, boot_spine, boot_inflate, boot_online, boot_gfx, boot_res, boot_sched (typed OSMesgQueue / OSThread / OSPiHandle objects of platform.h, typed spec roots for the kernel objects); L02 boot_pfs.c; L03 the ROM functions that have no C definition (game/libultra); L16 deletes core/os_shim.c and runtime/shims and links platform.c"
   },
   {
    "item": "addr in race_load.c: the loader words (setup-done byte 0x80143A10, ghost header and list tables) have no spec root or record type, and no typed res_request",
    "plan": "L03 (race_load.c with res_chunks_init.c and res_slot_fixup.c): spec roots and record types, then native members"
   },
   {
-   "item": "addr that is the view itself (pp_rt.h, shims.c, core.c, native_ser.c, state.h, records.h, about 40 files with a few hits)",
-   "plan": "every lane removes its own uses; L16 deletes the view after every other lane (core/core.c, runtime/pp_rt.h, native/native_ser.c address functions, state.h, records.h, shims.c, the residue, gc_mem_ops, nat_attach / nat_boot_import as address space)"
+   "item": "addr that is the view itself (pp_rt.h, shims.c, core.c, n64_ser.c, state.h, records.h, about 40 files with a few hits)",
+   "plan": "every lane removes its own uses; L16 deletes the view after every other lane (core/core.c, runtime/pp_rt.h, native/n64_ser.c address functions, state.h, records.h, shims.c, the residue, gc_mem_ops, n64_attach / n64_boot_import as address space)"
   },
   {
    "item": "dispatch: 709 of the 809 are the macro definitions of rom_calls.h; 866+ files include rom_calls.h",
    "plan": "each lane replaces the registry macro sites and literal pp_call sites of its files by direct calls (hits.macro_sites_by_file); L16 deletes rom_calls.h, records.h, state.h, registry_prod.c, pp_registry.c, hand_*.c, pp_call_*"
   },
   {
-   "item": "image: the display-list reader (rdl*.h, rdl_live.c, rdl_interp.c) needs a native display-list input and a change to gcb.c and the Swift renderer; the rest is core, native_ser.c, pp_registry.c and the battle / track memory mirrors",
-   "plan": "L04 (rdl_*, gcb.c, GameCore / Game / SelfTest / GameCoreTests.swift, RenderHLE); the battle / track mirrors are in the directory lanes that hold battle/ and track/; core, native_ser.c, pp_registry.c in L16"
+   "item": "image: the display-list reader (rdl*.h, rdl_live.c, rdl_interp.c) needs a native display-list input and a change to gcb.c and the Swift renderer; the rest is core, n64_ser.c, pp_registry.c and the battle / track memory mirrors",
+   "plan": "L04 (rdl_*, gcb.c, GameCore / Game / SelfTest / GameCoreTests.swift, RenderHLE); the battle / track mirrors are in the directory lanes that hold battle/ and track/; core, n64_ser.c, pp_registry.c in L16"
   },
   {
-   "item": "The sound lock (0x80142728) is split across two queues: the registry queue boot_gfx creates and the host queue of the audio files and NAT_LOCK_SOUND",
-   "plan": "L01 holds every non-final file that takes the lock (`sound_lock.files`); they use NAT_LOCK_SOUND only and boot_gfx stops creating the registry queue"
+   "item": "The sound lock (0x80142728) is split across two queues: the registry queue boot_gfx creates and the host queue of the audio files and MUTEX_SOUND",
+   "plan": "L01 holds every non-final file that takes the lock (`sound_lock.files`); they use MUTEX_SOUND only and boot_gfx stops creating the registry queue"
   },
   {
    "item": "converted.tsv, callee_interfaces.tsv, schedule.* (they depend on the Test phase; the tools give nonsense at this state)",

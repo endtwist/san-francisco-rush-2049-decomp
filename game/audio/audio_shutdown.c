@@ -6,7 +6,7 @@
  * ROM: 0x800A4C54 (84 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 
 void voices_shutdown(void);
 void music_stop(void);

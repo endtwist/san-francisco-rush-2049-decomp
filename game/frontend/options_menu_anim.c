@@ -8,8 +8,8 @@
  * ROM: 0x800DA2C0 (2316 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -41,7 +41,7 @@ void pp_options_menu_anim(void)
         return;
     n = 0;
     for (j = 0; j < options_cursor; j++) {
-        if (NAT_AT(options_menu_rows, j).enabled != 0)
+        if (ARRAY_AT(options_menu_rows, j).enabled != 0)
             n++;
     }
     old_y = sel->pos[1];
@@ -78,7 +78,7 @@ void pp_options_menu_anim(void)
     mat3_scale((const f32 (*)[3])(sel->mat), (f32 (*)[3])(sel->mat), 0.4f);
     yi = pp_f2i_s32(sel_y * 1.33f + (f32)(n * 40));
     for (i = 0; i < 14; i++) {
-        OptionsNode *row = &NAT_AT(options_nodes, i);
+        OptionsNode *row = &ARRAY_AT(options_nodes, i);
         OptionsNode *row2 = &options_nodes[i + 14];
 
         if (i == options_cursor) {
@@ -140,9 +140,9 @@ void pp_options_menu_anim(void)
             row->alpha = 255;
         color = (color & ~0xFFu) | row->alpha;
         row2->alpha = (u8)(color & 0xFFu);
-        NAT_AT(models, (s16)row->handle).v3C = color;
-        NAT_AT(models, (s16)row2->handle).v3C = color;
-        if (NAT_AT(options_menu_rows, i).enabled == 0) {
+        ARRAY_AT(models, (s16)row->handle).v3C = color;
+        ARRAY_AT(models, (s16)row2->handle).v3C = color;
+        if (ARRAY_AT(options_menu_rows, i).enabled == 0) {
             scene_node_hide(row->handle, 0, 15);
             scene_node_hide(row2->handle, 0, 15);
             row->alpha = 0;

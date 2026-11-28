@@ -14,7 +14,7 @@
  */
 #include <stdlib.h>
 #include <string.h>
-#include "native/nat_track_b5.h"
+#include "native/track_b5.h"
 #include "physics/contact_native.h"
 
 const QNode *coll_quad_find(const QNode *grid, s32 grid_count, const QNode *n, s16 x, s16 y, s16 *out);
@@ -148,7 +148,7 @@ const QNode *coll_grid_node(const QNode *grid, s32 count, s32 k)
         return &grid[k];
     if (grid != grid_view.nodes || k < -GRID_BELOW || k >= GRID_SLOTS - GRID_BELOW)
         pp_fault("coll_grid_node: a node index of no kept grid", (u32)k);
-    nat_original_bytes(grid_view.base, (u32)(k * GRID_NODE_BYTES), bytes, sizeof bytes, __LINE__);
+    original_bytes(grid_view.base, (u32)(k * GRID_NODE_BYTES), bytes, sizeof bytes, __LINE__);
     node_decode(bytes, &grid_view.nodes[k]);
     return &grid[k];
 }

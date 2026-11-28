@@ -13,7 +13,7 @@
  * ROM: 0x800CF06C
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 
 #define RUN(first, last, n) (offsetof(Car, last) == offsetof(Car, first) + sizeof(f32) * ((n) - 1))
 _Static_assert(RUN(BODYFORCE_0_x, BODYFORCE_3_z, 12), "the body forces are not twelve consecutive floats");
@@ -49,7 +49,7 @@ void road(Car *car)
         f32 point[3] = { 0.0f, 0.0f, 0.0f };   /* the road point under the wheel */
         f32 road_y;
         f32 c;
-        f32 *basis = &car->wheel_basis[9 * nat_idx(i, 4)];
+        f32 *basis = &car->wheel_basis[9 * array_idx(i, 4)];
 
         phys_wheel_force(car, &tire[3 * i], point, &code[i], basis, i);
         road_y = point[1];

@@ -6,12 +6,12 @@
  *
  * ROM: 0x800FEE04 (1172 bytes)
  * Native: the rows are audio_options_row_data[] (the angle and the anchor vector; the value anchors are the rows four on), the title anchor is
- * audio_options_row_data[11].anchor_pos, the strings are the language tables (nat_be32 of the entries), the value buffer is a local array and the screen position of
+ * audio_options_row_data[11].anchor_pos, the strings are the language tables (bytes_be32 of the entries), the value buffer is a local array and the screen position of
  * title_pos_calc is a local s16 pair. The limits are slide_dim_hi ... slide_select_angle.
  *
  */
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
 #include "render/rdl_text.h"
 
@@ -30,9 +30,9 @@ _Static_assert(offsetof(View, eye) == offsetof(View, orientation) + 9 * sizeof(f
 
 static void w2_lock_setup(s32 v)
 {
-    nat_text_lock_take();
+    text_mutex_take();
     pp_text_font_set(v);
-    nat_text_lock_give();
+    text_mutex_give();
 }
 static void w2_pos(const f32 *node, s16 xy[2])
 {
@@ -95,7 +95,7 @@ void pp_audio_options_slide_draw(void)
         w2_pos(row->anchor_pos, out);
         x = out[0] - 0x37;
         y = out[1];
-        lab = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x4E) * 4u + (u32)i * 4u);
+        lab = lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, 0x4E) * 4u + (u32)i * 4u);
         w2_text(x, y, lab);
         switch (i) {
         case 0:
@@ -118,14 +118,14 @@ void pp_audio_options_slide_draw(void)
             if (m == 12)
                 str = lang_table_string(lang_text.strs, 0x88);
             else if (m == 13)
-                str = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x20) * 4u);
+                str = lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, 0x20) * 4u);
             else
-                str = NAT_AT(song_name_strings, m);
+                str = ARRAY_AT(song_name_strings, m);
             pp_text_strcpy(buf, str);
             break;
         }
         default: {
-            const u8 *str = lang_table_string(lang_text.strings, (u32)(options.music_mode * 4) + (u32)nat_be16(lang_text.header, 0x50) * 4u);
+            const u8 *str = lang_table_string(lang_text.strings, (u32)(options.music_mode * 4) + (u32)bytes_be16(lang_text.header, 0x50) * 4u);
             pp_text_strcpy(buf, str);
             break;
         }

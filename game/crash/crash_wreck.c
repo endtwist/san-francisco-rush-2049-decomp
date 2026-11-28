@@ -13,7 +13,7 @@
  * ROM: 0x800D138C (360 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 
 void car_place_on_path(s16 mode, Car *state, s32 callbackFlag);
 
@@ -23,7 +23,7 @@ void crash_wreck_timer(s32 index_w)
     CarData *rec;
     Car *car;
 
-    NAT_IDX(i, 6);
+    ARRAY_IDX(i, 6);
     rec = &game_car[i];
     car = &cars[i];
     if (rec->clear == 0) {

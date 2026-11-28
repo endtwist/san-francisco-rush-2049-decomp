@@ -12,35 +12,35 @@
  * ROM: 0x800BEAA0 (908 bytes)
  * Native: the car is game_car[player], the pool is obj_pool (typed active list of ObjNode, each holding its level object as a Target record), the
  * object types are object_models[] (shape = kind, onHit = callback), the objects of a leaf are Target records. The tree nodes are a loader-owned
- * table of ObjTreeNode records behind level.object_tree (tree_node: record by index, nat_table.h); the objects of a leaf are the entries of
+ * table of ObjTreeNode records behind level.object_tree (tree_node: record by index, table.h); the objects of a leaf are the entries of
  * placement_object (venue_placements_spawn.c), a table of Target pointers. The battle handlers take the pool record as its LevelObject element
- * (level_object_of). An object type past object_models names what the original's address names (NAT_AT); a shape past the shape test table in
+ * (level_object_of). An object type past object_models names what the original's address names (ARRAY_AT); a shape past the shape test table in
  * the battle pool walk (the original calls the word there) is a fault.
  *
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_pool.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_stage.h"
+#include "native/pool.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/n64_stage.h"
 #include "race/object_hit.h"
-#include "native/nat_level_obj.h"
+#include "native/level_obj.h"
 #include "physics/venue_native.h"
-#include "native/nat_table.h"
+#include "native/table.h"
 
 void pp_race_car_object_hit_test(s16 player);
 
 #define TREE_NODE_SIZE 28u
 
 /* One node of the object tree (28 bytes in the loaded data: flags, the x and z bounds, count, first, child2 and child3): record `idx` of the
- * tree's node table (nat_table.h), as a copy. */
+ * tree's node table (table.h), as a copy. */
 static ObjTreeNode tree_node(const ObjTreeNode *tree, u32 idx)
 {
-    return *NAT_TABLE_RECORD(ObjTreeNode, tree, idx, TREE_NODE_SIZE);
+    return *TABLE_RECORD(ObjTreeNode, tree, idx, TREE_NODE_SIZE);
 }
 
-/* pp_pool_node_remove (memory/pool_node_remove.c) takes the pool as its PoolHdr (native/nat_pool.h): obj_pool has that member order (doubly, count,
+/* pp_pool_node_remove (memory/pool_node_remove.c) takes the pool as its PoolHdr (native/pool.h): obj_pool has that member order (doubly, count,
  * size, node memory, active, free), an ObjNode's first two members are the two links of a PoolNode */
 void pp_pool_node_remove(PoolHdr *pool, PoolNode *node);
 _Static_assert(offsetof(ObjPool, active) == offsetof(PoolHdr, active) && offsetof(ObjPool, free) == offsetof(PoolHdr, free) &&
@@ -140,7 +140,7 @@ void pp_race_car_object_hit_test(s16 player)
     if (game_mode == 6) {
         for (node = obj_pool.active; node != NULL; node = next) {
             Target *obj = node->obj;
-            const ObjectModel *type = &NAT_AT(object_models, obj->type);
+            const ObjectModel *type = &ARRAY_AT(object_models, obj->type);
 
             next = node->link;
             if (shape_test_pos(type->kind, obj, player)) {
@@ -149,7 +149,7 @@ void pp_race_car_object_hit_test(s16 player)
             }
         }
     }
-    car = &NAT_AT(game_car, player);
+    car = &ARRAY_AT(game_car, player);
     pos[0] = car->pos[0];
     pos[1] = car->pos[1];
     pos[2] = car->pos[2];
@@ -177,7 +177,7 @@ void pp_race_car_object_hit_test(s16 player)
         Target *obj = placement_object((u32)tree.first + i);
 
         if (obj != NULL && (obj->flags & 2) && (obj->flags & 8)) {
-            const ObjectModel *type = &NAT_AT(object_models, obj->type);
+            const ObjectModel *type = &ARRAY_AT(object_models, obj->type);
             s32 shape = type->kind;
 
             if (shape < 0 || shape > 5)

@@ -19,7 +19,7 @@ void records_remove_owner(const void *owner)
     s32 index;
     for (group = 0; group < 12; group++) {
         for (list = 0; list < 3; list++) {
-            NatIndexUnion *ids = &rank_ids[group].id[list * 5];
+            IndexUnion *ids = &rank_ids[group].id[list * 5];
             f32 *weights = &rank_weights[group].weight[list * 5];
             slot = 0;
             while (slot < 5) {

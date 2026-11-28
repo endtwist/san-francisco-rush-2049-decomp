@@ -13,7 +13,7 @@
  * ROM: 0x800F7C20 (528 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/loaders/nl_core.h"
 
 void pp_profile_coins_commit(ProfileRef *handle, u8 mode);
@@ -30,7 +30,7 @@ static void coins_or(u8 *coins, u32 mask)
 
 void pp_track_coin_mark_collected(s32 index, s32 bit)
 {
-    const PlayerRec *player = &players[NAT_IDX(index, 4)];
+    const PlayerRec *player = &players[ARRAY_IDX(index, 4)];
     s32 mode = track_index;
     u32 mask;
     ProfileBlock *profile;
@@ -39,7 +39,7 @@ void pp_track_coin_mark_collected(s32 index, s32 bit)
     if (mode >= 0 && mode < 6) {
         mask = 1u << (bit & 31);
         if (player->profile == NULL) {
-            profile = default_car[NAT_IDX(player->port, 4)].slot->next->data;
+            profile = default_car[ARRAY_IDX(player->port, 4)].slot->next->data;
             coins_or(&profile->prog_a[TRACK_ROW_BYTES * (u32)mode + TRACK_COINS], mask);
             coins_or(&profile->prog_a[TRACK_ROW_BYTES * (u32)(mode + 6) + TRACK_COINS], mask);
         } else if (player->profile->slot->next != NULL) {
@@ -51,7 +51,7 @@ void pp_track_coin_mark_collected(s32 index, s32 bit)
     } else if (mode >= 14 && mode < 18) {
         mask = 1u << (bit & 31);
         if (player->profile == NULL) {
-            profile = default_car[NAT_IDX(player->port, 4)].slot->next->data;
+            profile = default_car[ARRAY_IDX(player->port, 4)].slot->next->data;
             coins_or(&profile->prog_b[STUNT_ROW_BYTES * (u32)(mode - 14) + STUNT_COINS], mask);
         } else {
             profile = player->profile->slot->next->data;

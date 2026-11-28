@@ -1,6 +1,6 @@
 # seed spec (tools/native/targeted/seed_cases.py --fn voice_request_doppler_set): a handle whose low byte names a slot past the voice table (16 slots at
 # 0x80215B00 in the pak_hotplug recording) and whose handle word there (slots 18, 19, 20: the word +8) equals the handle. The original reads on into the
-# heap bytes after the table; the native code takes the VoiceSlot view at that place (nat_voice.h voice_slot_any). Seeds from SRC, record 0.
+# heap bytes after the table; the native code takes the VoiceSlot view at that place (voice.h voice_slot_any). Seeds from SRC, record 0.
 import sys
 sys.path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..'))
 import dcc_lib

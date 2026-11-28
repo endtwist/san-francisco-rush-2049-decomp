@@ -7,15 +7,15 @@
  * ROM: 0x8008A704 (112 bytes)  pak_lock
  * ROM: 0x8008A6FC  pak_lock_init
  */
-#include "native/nat_host.h"
+#include "native/host.h"
 
 void pp_pak_lock(void);
 
 static void pp_pak_lock_init(void)
 {
     siq_created = 1;
-    nat_si_queue_create();
-    nat_si_lock_give();
+    si_mutex_queue_create();
+    si_mutex_give();
 }
 
 void pp_pak_lock(void)
@@ -23,5 +23,5 @@ void pp_pak_lock(void)
     if (!siq_created) {
         pp_pak_lock_init();
     }
-    nat_si_lock_take();
+    si_mutex_take();
 }

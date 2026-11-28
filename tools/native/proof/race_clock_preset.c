@@ -11,7 +11,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 
 void race_clock_preset(s32 t);
 

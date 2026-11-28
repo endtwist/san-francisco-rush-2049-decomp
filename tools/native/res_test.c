@@ -1,17 +1,17 @@
 /*
- * res_test.c -- the native loaders on the native heap and in the address map (game/native/nat_res.c).
+ * res_test.c -- the native loaders on the native heap and in the address map (game/native/res.c).
  *
  *   res_test [RESOURCES_DIR]        (default Rush2049-Mac/Resources; needs the resources folder, which is ROM-derived)
  *
- * A native heap of 6 MB is made in an empty image. Every resource file of data/res is loaded with nat_res_load (the heap gives the
+ * A native heap of 6 MB is made in an empty image. Every resource file of data/res is loaded with loader_res_load (the heap gives the
  * block, whose original address is the loader's base), and for every entry of the loader's own address map the test checks that
- *   - nat_map_host(n64) is the entry's host pointer and nat_map_n64(host) is the N64 address, for the first and the last element;
+ *   - n64_map_host(n64) is the entry's host pointer and n64_map(host) is the N64 address, for the first and the last element;
  *   - the block the heap handed out is the size of the file rounded to 32;
  * then the resource is released and the heap must be one free block of the original size again (coalescing).
  * Then all resources are loaded at once, released in reverse and in shuffled order. Exit 0 iff everything holds.
  */
-#include "../tools/native/harness/nat_ser.h"
-#include "native/nat_res.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "native/res.h"
 #include <dirent.h>
 #include <stdio.h>
 void heap_init(Heap *heap, u16 count, u16 a);   /* game/memory/heap_init.c */
@@ -24,12 +24,12 @@ u8 *pp_scratch;
 u8 *pp_sp;
 u8 *pp_p_slow(u32 a, u32 n) { fprintf(stderr, "pp_p_slow 0x%08X +%u\n", a, n); abort(); }
 void pp_fault(const char *what, u32 addr) { fprintf(stderr, "FAULT %s 0x%08X\n", what, addr); abort(); }
-#include "native/nat_lock_ids.h"
-void nat_lock_take(NatLockId id) { (void)id; }   /* one thread: the heap lock of game/memory/heap_alloc*.c has nothing to wait for */
-void nat_lock_give(NatLockId id) { (void)id; }
+#include "native/mutex_ids.h"
+void mutex_take(MutexId id) { (void)id; }   /* one thread: the heap lock of game/memory/heap_alloc*.c has nothing to wait for */
+void mutex_give(MutexId id) { (void)id; }
 
 /* the heap starts above the word that names it (g_heap.default_heap, 0x801527C8): a loaded block over that word would serve the
- * resource file's bytes for it since the switch (peek_byte reads the resource run), and nat_heap_default would read them */
+ * resource file's bytes for it since the switch (peek_byte reads the resource run), and heap_default would read them */
 #define HEAP 0x80158000u
 #define HEAP_END 0x80758000u
 
@@ -56,20 +56,20 @@ static int one_chain(Heap *h, u32 *free_size)
     return n;
 }
 
-static int check_entries(const NatRes *r, const char *name)
+static int check_entries(const LoaderRes *r, const char *name)
 {
     /* the address map must agree with the loader's own map: same host pointer for an address, same address for the host pointer */
     int bad = 0;
-    const NlAddrMap *m = nl_res_map(nat_res_get(r));
+    const NlAddrMap *m = nl_res_map(loader_res_get(r));
     for (int i = 0; i < m->n; i++) {
         const NlMapEnt *e = &m->e[i];
         u32 probes[3] = { e->n64, e->n64 + e->size / 2, e->size ? e->n64 + e->size - 1 : e->n64 };
         for (int k = 0; k < 3; k++) {
             void *want = nl_map_host(m, probes[k]);
             if (!want) continue;                              /* not on a record boundary: the loader's own map has no pointer either */
-            void *have = nat_map_host(probes[k]);
+            void *have = n64_map_host(probes[k]);
             if (have != want) { printf("  %s: entry %d (%s) 0x%08X -> %p, loader map %p\n", name, i, e->what, probes[k], have, want); bad++; continue; }
-            u32 back = nat_map_n64(have), wback = nl_map_n64(m, want);
+            u32 back = n64_map(have), wback = nl_map_n64(m, want);
             if (back != wback) { printf("  %s: entry %d (%s) %p -> 0x%08X, loader map 0x%08X\n", name, i, e->what, have, back, wback); bad++; }
         }
     }
@@ -81,8 +81,8 @@ int main(int argc, char **argv)
     const char *root = argc > 1 ? argv[1] : "Rush2049-Mac/Resources";
     char dir[1024], path[1200];
     gc_rdram = calloc(1, GC_RDRAM_SIZE);
-    nat_import(gc_rdram);
-    Heap *h = nat_heap_create(HEAP, HEAP_END);   /* the arena; heap_init (game/memory/heap_init.c) writes the header and its free block */
+    n64_import(gc_rdram);
+    Heap *h = heap_create(HEAP, HEAP_END);   /* the arena; heap_init (game/memory/heap_init.c) writes the header and its free block */
     heap_init(h, 0, 0);
     heap.default_heap = h;
     u32 initial = 0;
@@ -93,7 +93,7 @@ int main(int argc, char **argv)
     if (!d) { fprintf(stderr, "no %s\n", dir); return 2; }
     struct dirent *e;
     int bad = 0, loaded = 0, entries = 0;
-    struct { NatRes *r; } keep[200]; int nkeep = 0;
+    struct { LoaderRes *r; } keep[200]; int nkeep = 0;
     unsigned char *files[200]; size_t sizes[200]; int ids[200]; char names[200][64]; int nf = 0;
     while ((e = readdir(d)) != NULL) {
         int id;
@@ -108,14 +108,14 @@ int main(int argc, char **argv)
     closedir(d);
     for (int i = 0; i < nf; i++) {                         /* one at a time */
         const char *err = NULL;
-        NatRes *r = nat_res_load(h, ids[i], files[i], sizes[i], 10, 0, &err);
+        LoaderRes *r = loader_res_load(h, ids[i], files[i], sizes[i], 10, 0, &err);
         if (!r) { printf("%s: load failed (%s)\n", names[i], err ? err : "?"); bad++; continue; }
-        void *block = nat_res_block(r);
+        void *block = loader_res_block(r);
         u32 want = (u32)((sizes[i] + 31) & ~(size_t)31);
-        if (nat_heap_block_size(block) != want) { printf("%s: block size %u, want %u\n", names[i], nat_heap_block_size(block), want); bad++; }
+        if (heap_block_size_of(block) != want) { printf("%s: block size %u, want %u\n", names[i], heap_block_size_of(block), want); bad++; }
         bad += check_entries(r, names[i]);
-        entries += nl_res_map(nat_res_get(r))->n;
-        nat_res_release(r);
+        entries += nl_res_map(loader_res_get(r))->n;
+        loader_res_release(r);
         loaded++;
         u32 fs = 0;
         if (one_chain(h, &fs) != 1 || fs != initial) { printf("%s: heap not whole after release (%d blocks, free %u, want %u)\n", names[i], one_chain(h, &fs), fs, initial); bad++; }
@@ -127,13 +127,13 @@ int main(int argc, char **argv)
         u32 fs = 0;
         one_chain(h, &fs);
         if (fs < sizes[i] + 4096) continue;                /* the heap is full: skip the big ones */
-        NatRes *r = nat_res_load(h, ids[i], files[i], sizes[i], 10, 0, &err);
+        LoaderRes *r = loader_res_load(h, ids[i], files[i], sizes[i], 10, 0, &err);
         if (r) keep[nkeep++].r = r;
     }
     for (int i = 0; i < nkeep; i++) bad += check_entries(keep[i].r, "(all loaded)");
     srand(7);
-    for (int i = nkeep - 1; i > 0; i--) { int j = rand() % (i + 1); NatRes *t = keep[i].r; keep[i].r = keep[j].r; keep[j].r = t; }
-    for (int i = 0; i < nkeep; i++) nat_res_release(keep[i].r);
+    for (int i = nkeep - 1; i > 0; i--) { int j = rand() % (i + 1); LoaderRes *t = keep[i].r; keep[i].r = keep[j].r; keep[j].r = t; }
+    for (int i = 0; i < nkeep; i++) loader_res_release(keep[i].r);
     u32 fs = 0;
     int nb = one_chain(h, &fs);
     if (nb != 1 || fs != initial) { printf("heap not whole after the shuffled release (%d blocks, free %u, want %u)\n", nb, fs, initial); bad++; }

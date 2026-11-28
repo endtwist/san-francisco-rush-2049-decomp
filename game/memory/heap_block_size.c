@@ -8,7 +8,7 @@
  * ROM: 0x8009731C (104 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 
 u32 pp_heap_block_size(const void *payload);
 Heap *pp_heap_find(const void *payload);   /* heap_find.c */
@@ -20,10 +20,10 @@ u32 pp_heap_block_size(const void *payload)
     Block *block;
     u32 result;
 
-    nat_heap_lock_take();
+    heap_mutex_take();
     heap = pp_heap_find(payload);
     block = heap_block_find(heap, payload, 0);
     result = block->size;
-    nat_heap_lock_give();
+    heap_mutex_give();
     return result;
 }

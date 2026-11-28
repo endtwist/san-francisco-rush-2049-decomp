@@ -7,8 +7,8 @@
  *
  * ROM: 0x800A25C0 (176 bytes)  pak_note_image_free
  */
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
 
 void pp_pak_note_image_free(PakNoteHandle *h);
 void pak_note_image_drop(PakNote *note);
@@ -18,9 +18,9 @@ void heap_free(void *payload, s32 tag);   /* memory/heap_free.c */
 void pak_note_image_drop(PakNote *note)
 {
     if (note->image_handle != NULL) {
-        nat_heap_lock_take();
+        heap_mutex_take();
         heap_free(note->image_handle, 0);
-        nat_heap_lock_give();
+        heap_mutex_give();
         note->image_handle = NULL;
     }
 }
@@ -31,6 +31,6 @@ void pp_pak_note_image_free(PakNoteHandle *h)
 
     if (s->image_handle != NULL) {
         pak_note_image_drop(s);
-        NAT_AT(NAT_AT(paks, s->port).file_busy, s->file) = 0;
+        ARRAY_AT(ARRAY_AT(paks, s->port).file_busy, s->file) = 0;
     }
 }

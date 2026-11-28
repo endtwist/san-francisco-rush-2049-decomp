@@ -9,7 +9,7 @@
  * ROM: 0x80013964 (112 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "musyx_native.h"
 #include "musyx.h"
 
@@ -22,7 +22,7 @@ void hw_frame_begin(void)
     u8 index = hw.sfd_buffer_index;
     u16 *used = index == 0 ? &hw.sfd_used0 : &hw.sfd_used1;
     AudioBlock *buffer = index == 0 ? hw.sfd_buffer0 : hw.sfd_buffer1;
-    (void)NAT_IDX(index, 2);
+    (void)ARRAY_IDX(index, 2);
     hw.sfd_used_ptr = used;
     hw.sfd_current = buffer;
     hw.cmd_cursor = &hw.sfd_current->cmd[0];

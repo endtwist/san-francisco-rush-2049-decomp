@@ -15,9 +15,9 @@
  *
  * ROM: 0x800E847C
  */
-#include "native/nat_track_b5.h"
-#include "native/nat_platform.h"
-#include "native/nat_bounds.h"
+#include "native/track_b5.h"
+#include "native/platform.h"
+#include "native/array_bounds.h"
 
 OSThread *boot_sim_thread(void);    /* boot/boot_spine.c: the sim thread */
 void wheel_surface_flags_update(s16 index);
@@ -43,8 +43,8 @@ void update_game_data(void)
     osStopThread(boot_sim_thread());
     game_reckon_all(race_clock);
     for (i = 0; i < 6; i++) {
-        Car *m = &NAT_AT(cars, i);                 /* the six cars (the table has more elements: they are not cars) */
-        CarData *gc = &NAT_AT(game_car, i);
+        Car *m = &ARRAY_AT(cars, i);                 /* the six cars (the table has more elements: they are not cars) */
+        CarData *gc = &ARRAY_AT(game_car, i);
         const BodyCurve *curve;
         const f32 *force;
         f32 sum[3];
@@ -75,7 +75,7 @@ void update_game_data(void)
         sum[0] = sum[0] + force[9];
         sum[1] = sum[1] + force[10];
         sum[2] = sum[2] + force[11];
-        curve = NAT_AT(body_force_curve, NAT_AT(car_type_body_class, m->car_type).class).curve;
+        curve = ARRAY_AT(body_force_curve, ARRAY_AT(car_type_body_class, m->car_type).class).curve;
         value = sum[2] - curve->v[0];
         if (value > 0.0f) {
             bound = curve->v[2];
@@ -126,9 +126,9 @@ void update_game_data(void)
                 { &gc->TIRER_3_TIRER[0], &gc->TIRER_3_TIRER[1], &gc->TIRER_3_TIRER[2] },
             };
 
-            *NAT_AT(dst, j)[0] = spec->tire_pos_x[j];
-            *NAT_AT(dst, j)[1] = spec->tire_pos_y[j];
-            *NAT_AT(dst, j)[2] = spec->tire_positions[j];
+            *ARRAY_AT(dst, j)[0] = spec->tire_pos_x[j];
+            *ARRAY_AT(dst, j)[1] = spec->tire_pos_y[j];
+            *ARRAY_AT(dst, j)[2] = spec->tire_positions[j];
             car_tirepos(gc, j, tp);
             {
                 f32 tire_pos[3], world[3];     /* the tire's position in the car (a vector in the car spec: three members) and in the world */
@@ -148,7 +148,7 @@ void update_game_data(void)
         gc->dr_vel_x = m->reckon_RWV_x;
         gc->dr_vel_y = m->reckon_RWV_y;
         gc->dr_vel_z = m->reckon_RWV_z;
-        if (NAT_AT(slots, i).kind == 0 || NAT_AT(slots, i).kind == 6) {
+        if (ARRAY_AT(slots, i).kind == 0 || ARRAY_AT(slots, i).kind == 6) {
             u16 sf[4];
             u16 sv[4];
             s16 cnt[4];

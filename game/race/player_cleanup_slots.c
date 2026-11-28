@@ -5,7 +5,7 @@
  *
  * ROM: 0x800C90E0 (112 bytes)
  */
-#include "native/nat.h"
+#include "native/layout.h"
 void pp_slot_deactivate(s32 index);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 

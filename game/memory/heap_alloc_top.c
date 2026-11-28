@@ -11,8 +11,8 @@
  * ROM: 0x800CC3C0 (332 bytes)
  */
 #include "native/types.h"
-#include "native/nat_heap.h"
-#include "native/nat_lock_ids.h"
+#include "native/heap.h"
+#include "native/mutex_ids.h"
 
 void *pp_heap_alloc_top(Heap *heap, u32 size);
 Block *heap_block_new(Heap *heap, u32 pos, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);   /* heap_block_alloc.c */
@@ -50,10 +50,10 @@ void *pp_heap_alloc_top(Heap *heap, u32 size)
 {
     void *payload;
 
-    nat_lock_take(NAT_LOCK_HEAP);
-    heap = heap != NULL ? heap : nat_heap_default();
-    payload = nat_heap_block_payload(block_take_top(heap, size));
-    nat_heap_sync(heap);
-    nat_lock_give(NAT_LOCK_HEAP);
+    mutex_take(MUTEX_HEAP);
+    heap = heap != NULL ? heap : heap_default();
+    payload = heap_block_payload(block_take_top(heap, size));
+    heap_sync(heap);
+    mutex_give(MUTEX_HEAP);
     return payload;
 }

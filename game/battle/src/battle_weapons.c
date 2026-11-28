@@ -18,12 +18,12 @@
  * ROM: 0x8038F938 (928 bytes)  battle_status_fx
  * ROM: 0x8038CB20 (1332 bytes)  battle_smoke_trails
  *
- * Native: the records are the typed members of the model; the pools are NatPool headers (battle_core.c). Constants the ROM loads from image-B data are the
+ * Native: the records are the typed members of the model; the pools are HostPool headers (battle_core.c). Constants the ROM loads from image-B data are the
  * floats written out.
  */
 #include "battle.h"
 
-#define NAT_POOL(p) ((NatPool *)&(p))
+#define HOST_POOL(p) ((HostPool *)&(p))
 
 /* the 3x3 identity the ROM keeps at c_identity */
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
@@ -32,7 +32,7 @@ static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
  * life 0). Returns the node or NULL. A type above 3 reads a stack word nothing in the function writes; its only caller passes 0, 1 or 2, so the path stops. */
 Particle *battle_spawn_particle(s32 type, const f32 *pos)
 {
-    Particle *n = nat_pool_alloc(NAT_POOL(particle_pool));
+    Particle *n = host_pool_alloc(HOST_POOL(particle_pool));
     f32 rise = 0.0f;
 
     if (n == NULL)
@@ -111,7 +111,7 @@ void battle_sonic_ring(WeaponRec *rec)
 {
     CarData *src = BATTLE_PLAYER(rec->owner);
     FxNode *obj = rec->fx_a;
-    f32 r = NAT_AT(models, obj->handle).scaleA;
+    f32 r = ARRAY_AT(models, obj->handle).scaleA;
     f32 tier;
     s32 dmg;
     f32 cx, cy, cz;
@@ -137,7 +137,7 @@ void battle_sonic_ring(WeaponRec *rec)
         CarData *t = BATTLE_PLAYER(i);
         s32 car = t->pl_car;
 
-        if (car != rec->owner && NAT_AT(cars, i).respawn == -1 && t->pl_active != 0 && (rec->hit_mask & (1 << car)) == 0) {
+        if (car != rec->owner && ARRAY_AT(cars, i).respawn == -1 && t->pl_active != 0 && (rec->hit_mask & (1 << car)) == 0) {
             f32 dx = t->pos[0] - cx;
             f32 dy = t->pos[1] - cy;
             f32 dz = t->pos[2] - cz;
@@ -201,7 +201,7 @@ CarData *battle_sweep_hit(WeaponRec *rec, const f32 *prev)
     for (;;) {
         CarData *t = BATTLE_PLAYER(i);
 
-        if (t->pl_car != rec->owner && NAT_AT(cars, i).respawn == -1 && t->pl_active != 0 && NAT_AT(cars, i).enabled == 0) {
+        if (t->pl_car != rec->owner && ARRAY_AT(cars, i).respawn == -1 && t->pl_active != 0 && ARRAY_AT(cars, i).enabled == 0) {
             f32 ex = t->pos[0] - prev[0];
             f32 ey = t->pos[1] - prev[1];
             f32 ez = t->pos[2] - prev[2];
@@ -264,7 +264,7 @@ void battle_homing_steer(WeaponRec *rec)
             s32 car = t->pl_car;
             s32 own = rec->owner;
 
-            if (car != own && NAT_AT(team_table, own) != NAT_AT(team_table, car) && BATTLE_CAR(car)->enabled == 0 && t->pl_active != 0 &&
+            if (car != own && ARRAY_AT(team_table, own) != ARRAY_AT(team_table, car) && BATTLE_CAR(car)->enabled == 0 && t->pl_active != 0 &&
                 t->pl_excluded == 0) {
                 f32 v[3];
                 f32 o[3];
@@ -319,7 +319,7 @@ void battle_auto_aim(CarData *pl)
             s32 car = t->pl_car;
             s32 own = pl->pl_car;
 
-            if (car != own && NAT_AT(team_table, own) != NAT_AT(team_table, car) && BATTLE_CAR(car)->enabled == 0 && t->pl_active != 0 &&
+            if (car != own && ARRAY_AT(team_table, own) != ARRAY_AT(team_table, car) && BATTLE_CAR(car)->enabled == 0 && t->pl_active != 0 &&
                 t->pl_excluded == 0) {
                 f32 v[3];
                 f32 o[3];
@@ -331,12 +331,12 @@ void battle_auto_aim(CarData *pl)
 
                 if (w < 8) {
                     u32 model = BATTLE_CAR(pl->pl_car)->car_type;
-                    f32 a = NAT_AT(NAT_AT(battle_mount, w).pos, model).v[1];
-                    f32 b = NAT_AT(weapon_offset, w).v[1];
+                    f32 a = ARRAY_AT(ARRAY_AT(battle_mount, w).pos, model).v[1];
+                    f32 b = ARRAY_AT(weapon_offset, w).v[1];
 
                     lead = (a + b) * -1.0f;
                 } else {
-                    lead = NAT_AT(weapon_offset, w).v[1] * -1.0f;
+                    lead = ARRAY_AT(weapon_offset, w).v[1] * -1.0f;
                 }
                 v[0] = pl->matrix[3] * lead + rx;
                 v[1] = pl->matrix[4] * lead + ry;
@@ -414,7 +414,7 @@ void battle_status_fx(CarData *pl, Car *car, s32 car_index)
     flags = pl->pl_flags;
     if (!(flags & 2u))
         return;
-    bubble = &NAT_AT(shield_bubble, car_index);
+    bubble = &ARRAY_AT(shield_bubble, car_index);
     if (car->enabled != 0) {
         shield_end(pl, bubble);
         return;
@@ -430,7 +430,7 @@ void battle_status_fx(CarData *pl, Car *car, s32 car_index)
         flags = pl->pl_flags;
         if (flags & 8u) {
             f32 f0 = pl->pl_shield_scale;
-            f32 f2 = NAT_AT(battle_ovl_shield_max_scale, car->car_type).scale;
+            f32 f2 = ARRAY_AT(battle_ovl_shield_max_scale, car->car_type).scale;
 
             if (f2 <= f0) {
                 u32 w = flags & ~8u;
@@ -441,7 +441,7 @@ void battle_status_fx(CarData *pl, Car *car, s32 car_index)
                 pl->pl_shield_phase_time = 30.0f;
             } else {
                 pl->pl_shield_scale = f0 + 0.05f;
-                f2 = NAT_AT(battle_ovl_shield_max_scale, car->car_type).scale;
+                f2 = ARRAY_AT(battle_ovl_shield_max_scale, car->car_type).scale;
                 if (f2 < pl->pl_shield_scale)
                     pl->pl_shield_scale = f2;
                 pl->pl_shield_phase_time = 0.0333333f;
@@ -525,7 +525,7 @@ void battle_smoke_trails(void)
         }
         if (dead) {
             poly_record_free(battle_poly_index(seg->prim, "trail segment without a polygon record"));
-            nat_pool_node_remove(NAT_POOL(trail_pool), seg);
+            host_pool_node_remove(HOST_POOL(trail_pool), seg);
         }
         seg = next;
     }
@@ -538,7 +538,7 @@ void battle_smoke_trails(void)
 
         if (flags & 0x1000u) {
             p->flags = flags & ~0x1000u;
-            nat_pool_node_remove(NAT_POOL(particle_pool), p);
+            host_pool_node_remove(HOST_POOL(particle_pool), p);
             p = next;
             continue;
         }
@@ -582,7 +582,7 @@ void battle_smoke_trails(void)
             p->life = 0.1f;
         p->flags = p->flags & 0xFFFFFFEFu;
         {
-            TrailSeg *s = nat_pool_alloc(NAT_POOL(trail_pool));
+            TrailSeg *s = host_pool_alloc(HOST_POOL(trail_pool));
             f32 q[12];
             f32 size;
             s32 row;
@@ -610,8 +610,8 @@ void battle_smoke_trails(void)
                 size = 0.025f;
                 row = 3;
             }
-            s->color = battle_color_word(NAT_AT(battle_ovl_trail_colour, row).r, NAT_AT(battle_ovl_trail_colour, row).g,
-                                         NAT_AT(battle_ovl_trail_colour, row).b, NAT_AT(battle_ovl_trail_colour, row).a);
+            s->color = battle_color_word(ARRAY_AT(battle_ovl_trail_colour, row).r, ARRAY_AT(battle_ovl_trail_colour, row).g,
+                                         ARRAY_AT(battle_ovl_trail_colour, row).b, ARRAY_AT(battle_ovl_trail_colour, row).a);
             if (!(num_humans < 3))
                 s->life = s->life * 0.5f;
             if (p->flags & 8u)
@@ -636,7 +636,7 @@ void battle_smoke_trails(void)
                 p->last[2] = p->pos[2];
                 p->quad_a[2] = q[11];
             } else {
-                nat_pool_node_remove(NAT_POOL(trail_pool), s);
+                host_pool_node_remove(HOST_POOL(trail_pool), s);
             }
         }
         p = next;

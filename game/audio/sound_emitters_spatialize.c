@@ -13,9 +13,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
 #include <string.h>
 s32 voice_is_active(s32 id);
 
@@ -30,7 +30,7 @@ void sound_emitters_spatialize(void)
 {
     const f32 zero = 0.0f, one = 1.0f;
     VoiceEntity *emitter;
-    nat_snd_lock_take();
+    snd_mutex_take();
     emitter = voice_entity_active_list.head;
     while (emitter != NULL) {
         VoiceEntity *next = emitter->next;
@@ -68,21 +68,21 @@ void sound_emitters_spatialize(void)
                 dx = d[0]; dy = d[1]; dz = d[2];
                 P = dz * cz + (cx * dx + cy * dy);
                 R = dz * m0z + (m0x * dx + m0y * dy);
-                NAT_AT(slots, 10 + k) = P;
-                NAT_AT(slots, 5 + k) = R;
+                ARRAY_AT(slots, 10 + k) = P;
+                ARRAY_AT(slots, 5 + k) = R;
                 f14 = emitter->volume;
                 if (zero < f14) {
                     f32 f4 = dist / f14;
                     f32 f12 = emitter->gain_near;
-                    NAT_AT(slots, k) = f12 - (f12 - emitter->gain_far) * f4;
-                    f2 = NAT_AT(slots, k);
+                    ARRAY_AT(slots, k) = f12 - (f12 - emitter->gain_far) * f4;
+                    f2 = ARRAY_AT(slots, k);
                     if (f2 < zero) {
-                        NAT_AT(slots, k) = zero;
-                        f2 = NAT_AT(slots, k);
+                        ARRAY_AT(slots, k) = zero;
+                        f2 = ARRAY_AT(slots, k);
                     }
                 } else {
-                    NAT_AT(slots, k) = emitter->gain_near;
-                    f2 = NAT_AT(slots, k);
+                    ARRAY_AT(slots, k) = emitter->gain_near;
+                    f2 = ARRAY_AT(slots, k);
                 }
                 f0 = slots[10 + k];
                 f20 = f20 + f2;
@@ -97,7 +97,7 @@ void sound_emitters_spatialize(void)
                 f32 f0;
                 if (f20 == zero)
                     continue;
-                f0 = NAT_AT(slots, i) / f20;
+                f0 = ARRAY_AT(slots, i) / f20;
                 f22 = f22 + slots[10 + i] * f0;
                 f24 = f24 + slots[5 + i] * f0;
             }
@@ -113,5 +113,5 @@ void sound_emitters_spatialize(void)
         }
         emitter = next;
     }
-    nat_snd_lock_give();
+    snd_mutex_give();
 }

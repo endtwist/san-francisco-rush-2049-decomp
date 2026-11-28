@@ -19,7 +19,7 @@
  */
 #include <string.h>
 #include "native/types.h"
-#include "native/nat_track_b5.h"
+#include "native/track_b5.h"
 
 s16 trk_poly_test(const CollPoly *poly, const VertV *verts, s32 vert_count, const u8 *vidx, const f32 wp[3], const f32 *q, f32 pt[3],
                   f32 *bound, s16 *outIdx, f32 mat[9], f32 zmin);
@@ -31,7 +31,7 @@ void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);        /* math/mat
 /* the polygon's vertex number k, from the decoded index words */
 static void poly_vert(const VertV *verts, s32 vert_count, const s16 *decoded, u32 k, f32 out[3])
 {
-    vert_pos(&verts[nat_idx((s32)(u16)decoded[k], (u32)vert_count)], out);
+    vert_pos(&verts[array_idx((s32)(u16)decoded[k], (u32)vert_count)], out);
 }
 
 s16 trk_poly_test(const CollPoly *poly, const VertV *verts, s32 vert_count, const u8 *vidx, const f32 wp[3], const f32 *q, f32 pt[3],
@@ -57,7 +57,7 @@ s16 trk_poly_test(const CollPoly *poly, const VertV *verts, s32 vert_count, cons
     mat3_mul_vec3(d, pt, mat);
     if (pt[1] <= zmin || *bound < pt[1])
         return 0;
-    poly_vert(verts, vert_count, decoded, nat_idx((s32)n - 1, 15), v);
+    poly_vert(verts, vert_count, decoded, array_idx((s32)n - 1, 15), v);
     c = (v[2] - pt[2]) * v[0] - (v[0] - pt[0]) * v[2];
     if (c < (f32)0) {
         if (trk_edge_near(v, pt, tmp, poly_edge_tol_last) == 0)

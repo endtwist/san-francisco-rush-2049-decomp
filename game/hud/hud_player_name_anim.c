@@ -10,7 +10,7 @@
  * ROM: 0x80106B3C (600 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
@@ -51,10 +51,10 @@ s32 pp_hud_player_name_anim(Blit *blt)
 
         if (!(gstate & 0x200000u)) continue;
         if (walk_disable != 0) continue;
-        port = (s32)(((u32)NAT_AT(players, i).car >> 16) & 0xFF);
-        if (NAT_AT(paks, port).rumble_pak != 0) continue;
-        at = &NAT_AT(hud_name_pos, n * 4 + i - 4);
-        pp_text_color_set(NAT_AT(player_text_colors, i));
+        port = (s32)(((u32)ARRAY_AT(players, i).car >> 16) & 0xFF);
+        if (ARRAY_AT(paks, port).rumble_pak != 0) continue;
+        at = &ARRAY_AT(hud_name_pos, n * 4 + i - 4);
+        pp_text_color_set(ARRAY_AT(player_text_colors, i));
         pp_text_draw((s16)at->x, (s16)at->y, name);
         n = nplayers;
     }

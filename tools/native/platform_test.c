@@ -1,5 +1,5 @@
 /*
- * platform_test.c -- the platform layer (game/native/nat_platform.c) and the host-callee interfaces (game/native/nat_host.c) as
+ * platform_test.c -- the platform layer (game/native/platform.c) and the host-callee interfaces (game/native/host.c) as
  * standalone programs: no game runtime is linked, nothing is recorded. Built with AddressSanitizer and UBSan by core_tests.sh.
  *
  *   threads      the hand-off order of a scripted audio / game / frame style scenario (priorities, preemption by osStartThread,
@@ -10,20 +10,20 @@
  *   Controller Pak  create / write / read / state / delete round trips on a host pak image, error codes, a host file round trip,
  *                random operations against an independent model of the file system; rumble call sequence; osContInit
  *   osAiSetFrequency  against game/libultra/osAiSetFrequency.c (the registers and the answer)
- *   lists, pools  nat_list_* against the list helpers of voices_init.c / profile_slots_init.c, nat_pool_* against
+ *   lists, pools  host_list_* against the list helpers of voices_init.c / profile_slots_init.c, host_pool_* against
  *                game/memory/pool_header_init.c, pool_linked_list_init.c, objects/obj_pool_alloc.c, memory/pool_node_remove.c over
  *                random alloc / remove sequences (first-free scan, ascending free list, LIFO after remove): every returned slot and
  *                the whole active and free chains agree after every operation
- *   gu, math     guOrthoF / guPerspectiveF against the merge base's runtime/shims/gen/guOrtho.c / guPerspective.c (bit for bit), nat_rom_sinf /
- *                nat_rom_cosf against tools/native/trig_ref.c
- *   heap         nat_mem_free against pp_heap_free (the heap chains after random frees) and the heap lock queue
+ *   gu, math     guOrthoF / guPerspectiveF against the merge base's runtime/shims/gen/guOrtho.c / guPerspective.c (bit for bit), lib_rom_sinf /
+ *                lib_rom_cosf against tools/native/trig_ref.c
+ *   heap         n64_mem_free against pp_heap_free (the heap chains after random frees) and the heap lock queue
  *   decompress   raw DEFLATE round trips and error cases; LZSS round trips (an encoder in this file) and error cases
  *
  *   platform_test [SEED]       exit 0 iff every check passes
  */
-#include "../tools/native/harness/nat_ser.h"
-#include "native/nat_host.h"
-#include "native/nat_lib.h"
+#include "../tools/native/harness/n64_ser.h"
+#include "native/host.h"
+#include "native/lib.h"
 #include "heap_image.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -358,11 +358,11 @@ static int test_mesg(unsigned seed)
         osViSetEvent(&n, (OSMesg)5, 3); ref_osViSetEvent(&r, (OSMesg)5, 3);
         osSetEventMesg(OS_EVENT_VI, &ne, (OSMesg)9); ref_osSetEventMesg(OS_EVENT_VI, &re, (OSMesg)9);
         for (int i = 0; i < 100; i++) {
-            nat_vi_retrace(); ref_gc_vi_retrace(); ev++;
+            video_retrace(); ref_gc_vi_retrace(); ev++;
             CHECK(n.validCount == r.validCount && ne.validCount == re.validCount, "retrace %d: vi %d/%d event %d/%d", i, n.validCount, r.validCount, ne.validCount, re.validCount);
             if (i % 7 == 0) { osRecvMesg(&n, NULL, 0); ref_osRecvMesg(&r, NULL, 0); osRecvMesg(&ne, NULL, 0); ref_osRecvMesg(&re, NULL, 0); }
         }
-        CHECK(nat_vi_count() == ref_gc_vi_count() && osGetCount() == ref_osGetCount() && osGetTime() == ref_osGetTime(), "clock");
+        CHECK(video_count() == ref_gc_vi_count() && osGetCount() == ref_osGetCount() && osGetTime() == ref_osGetTime(), "clock");
         printf("  %ld retraces: VI queue, event queue and clock (count %u) agree with os_shim\n", ev, osGetCount());
     }
     return 0;
@@ -382,7 +382,7 @@ static void test_pak(unsigned seed)
     printf("== Controller Pak\n");
     osCreateMesgQueue(&mq, mb, 2);
     CHECK(osPfsInitPak(&mq, &pfs, 0) == PFS_ERR_NOPACK, "no pak attached: PFS_ERR_NOPACK");
-    CHECK(nat_pak_attach(0, 1) == 0, "attach");
+    CHECK(pak_attach(0, 1) == 0, "attach");
     CHECK(osPfsInitPak(&mq, &pfs, 0) == 0, "init formats a new pak");
     CHECK(osPfsFreeBlocks(&pfs, &bytes) == 0 && bytes == 123 * 256, "free %d", bytes);
     tn((char *)gn, "RUSH2049 SAVE", 16); tn((char *)ex, "DAT", 4);
@@ -400,14 +400,14 @@ static void test_pak(unsigned seed)
     CHECK(osPfsReadWriteFile(&pfs, 0, PFS_READ, 1024, 32, rbuf) == PFS_ERR_INVALID, "read past the end");
     CHECK(osPfsReadWriteFile(&pfs, 1, PFS_READ, 0, 32, rbuf) == PFS_ERR_INVALID, "unused file number");
     /* the host file round trip: another channel gets the same image */
-    CHECK(nat_pak_save(0, "/tmp/nat_platform_test.pak") == 0, "save");
-    CHECK(nat_pak_load(1, "/tmp/nat_platform_test.pak") == 0, "load into channel 1");
+    CHECK(pak_image_save(0, "/tmp/n64_platform_test.pak") == 0, "save");
+    CHECK(pak_image_load(1, "/tmp/n64_platform_test.pak") == 0, "load into channel 1");
     OSPfs pfs1;
     CHECK(osPfsInitPak(&mq, &pfs1, 1) == 0, "init of the loaded pak (a formatted image is kept)");
     memset(rbuf, 0, sizeof rbuf);
     CHECK(osPfsReadWriteFile(&pfs1, 0, PFS_READ, 0, 1024, rbuf) == 0 && memcmp(wbuf, rbuf, 1024) == 0, "the file is in the loaded pak");
-    remove("/tmp/nat_platform_test.pak");
-    nat_pak_attach(1, 0);
+    remove("/tmp/n64_platform_test.pak");
+    pak_attach(1, 0);
     CHECK(osPfsDeleteFile(&pfs, 0x4D53, 0x4E533245, gn, ex) == 0, "delete");
     CHECK(osPfsFreeBlocks(&pfs, &bytes) == 0 && bytes == 123 * 256, "all pages free again: %d", bytes);
     CHECK(osPfsFileState(&pfs, 0, &st) == PFS_ERR_INVALID, "state of a deleted file");
@@ -433,7 +433,7 @@ static void test_pak(unsigned seed)
         long nops = 0;
         memset(M, 0, sizeof M);
         srand(seed + 17);
-        nat_pak_attach(2, 1);
+        pak_attach(2, 1);
         OSPfs p2;
         osPfsInitPak(&mq, &p2, 2);
         for (int op = 0; op < 6000; op++) {
@@ -477,21 +477,21 @@ static void test_pak(unsigned seed)
             if (op % 25 == 0) { int32_t fb; CHECK(osPfsFreeBlocks(&p2, &fb) == 0 && fb == freep * 256, "op %d free blocks %d expected %d", op, fb, freep * 256); }
         }
         printf("  %ld random operations (allocate, write, read, delete) agree with an independent model\n", nops);
-        nat_pak_attach(2, 0);
+        pak_attach(2, 0);
     }
     /* a damaged id page: init refuses, repair rebuilds it and keeps the files */
     {
         OSPfs p3;
-        nat_pak_attach(3, 1);
+        pak_attach(3, 1);
         osPfsInitPak(&mq, &p3, 3);
         osPfsAllocateFile(&p3, 0x4D53, 0x4E533245, gn, ex, 256, &fno);
-        ((uint8_t *)nat_pak_image(3))[0] ^= 0xFF;
+        ((uint8_t *)pak_image(3))[0] ^= 0xFF;
         OSPfs p4;
         CHECK(osPfsInitPak(&mq, &p4, 3) == PFS_ERR_INCONSISTENT && (p4.status & PFS_ID_BROKEN), "damaged id: INCONSISTENT");
         CHECK(osPfsRepairId(&p4) == 0 && osPfsFileState(&p4, 0, &st) == 0 && st.file_size == 256, "repair keeps the file");
-        nat_pak_attach(3, 0);
+        pak_attach(3, 0);
     }
-    nat_pak_attach(0, 0);
+    pak_attach(0, 0);
     CHECK(osPfsInitPak(&mq, &pfs, 0) == PFS_ERR_NOPACK, "detached");
 }
 
@@ -503,12 +503,12 @@ static void test_cont(void)
     OSMesgQueue mq; OSMesg mb[1]; OSPfs pfs; OSContStatus st[MAXCONTROLLERS]; uint8_t bits = 0xFF;
     printf("== controllers and rumble\n");
     osCreateMesgQueue(&mq, mb, 1);
-    for (int i = 0; i < MAXCONTROLLERS; i++) nat_cont_attach(i, 0, 0, 0);
+    for (int i = 0; i < MAXCONTROLLERS; i++) cont_attach(i, 0, 0, 0);
     CHECK(osContInit(&mq, &bits, st) == 0 && bits == 0, "none attached");
     CHECK(st[0].errnum == CONT_NO_RESPONSE_ERROR && st[0].type == 0, "no response");
-    nat_cont_attach(0, 1, 0, 1);               /* player 1: rumble pak */
-    nat_cont_attach(1, 1, 1, 0);               /* player 2: memory pak */
-    nat_cont_attach(2, 1, 0, 0);               /* player 3: nothing in the slot */
+    cont_attach(0, 1, 0, 1);               /* player 1: rumble pak */
+    cont_attach(1, 1, 1, 0);               /* player 2: memory pak */
+    cont_attach(2, 1, 0, 0);               /* player 3: nothing in the slot */
     CHECK(osContInit(&mq, &bits, st) == 0 && bits == 7, "bitpattern %02X", bits);
     CHECK(st[0].type == CONT_TYPE_NORMAL && (st[0].status & CONT_CARD_ON) && st[0].errnum == 0, "player 1 status");
     CHECK(st[2].type == CONT_TYPE_NORMAL && !(st[2].status & CONT_CARD_ON), "player 3 has no pak");
@@ -519,17 +519,17 @@ static void test_cont(void)
     CHECK(osMotorInit(&mq, &pfs, 2) == PFS_ERR_NOPACK, "nothing in the slot: NOPACK");
     CHECK(osMotorInit(&mq, &pfs, 3) == PFS_ERR_NOPACK, "no controller: NOPACK");
     CHECK(osMotorInit(&mq, &pfs, 0) == 0 && (pfs.status & PFS_MOTOR_INITIALIZED) && pfs.channel == 0, "player 1 rumble");
-    nat_rumble_clear();
-    nat_rumble_set_sink(sink, NULL);
+    rumble_clear();
+    rumble_set_sink(sink, NULL);
     g_sink_n = 0;
     static const int seq[] = { 1, 0, 1, 1, 0, 0, 1, 0 };
     for (unsigned i = 0; i < sizeof seq / sizeof *seq; i++) CHECK(__osMotorAccess(&pfs, seq[i]) == 0, "motor %d", seq[i]);
-    NatRumbleEvent ev[NAT_RUMBLE_LOG];
-    int n = nat_rumble_log(ev, NAT_RUMBLE_LOG);
+    RumbleEvent ev[RUMBLE_LOG];
+    int n = rumble_log(ev, RUMBLE_LOG);
     CHECK(n == 8 && g_sink_n == 8, "8 calls logged and delivered (%d, %d)", n, g_sink_n);
     for (int i = 0; i < n && i < 8; i++) CHECK(ev[i].flag == seq[i] && ev[i].channel == 0 && g_sink_on[i] == seq[i] && g_sink_ch[i] == 0, "call %d", i);
-    nat_rumble_set_sink(NULL, NULL);
-    for (int i = 0; i < MAXCONTROLLERS; i++) nat_cont_attach(i, 0, 0, 0);
+    rumble_set_sink(NULL, NULL);
+    for (int i = 0; i < MAXCONTROLLERS; i++) cont_attach(i, 0, 0, 0);
     printf("  osContInit bitpattern/status for 4 slot configurations; rumble: %d calls in order at the sink\n", n);
 }
 
@@ -539,28 +539,28 @@ static void asink(const AudioTask *t, void *ud) { (void)ud; if (g_asink_n < 8) {
 
 static void test_audio_task(void)
 {
-    static uint8_t cmds[3 * NAT_AUDIO_BLOCK_BYTES];
-    AudioTask t, out[NAT_AUDIO_LOG];
+    static uint8_t cmds[3 * AUDIO_BLOCK_BYTES];
+    AudioTask t, out[AUDIO_LOG];
     printf("== audio task hand-off\n");
-    nat_audio_task_clear();
-    nat_audio_set_sink(asink, NULL);
+    audio_task_clear();
+    audio_set_sink(asink, NULL);
     g_asink_n = 0;
     t.commands = (const AudioBlock *)cmds; t.blocks = 0;
-    CHECK(nat_audio_task_submit(&t) == 0 && g_asink_n == 0 && nat_audio_task_total() == 0, "an empty task posts nothing");
-    CHECK(nat_audio_task_submit(NULL) == 0, "NULL posts nothing");
+    CHECK(audio_task_hand_off(&t) == 0 && g_asink_n == 0 && audio_task_total() == 0, "an empty task posts nothing");
+    CHECK(audio_task_hand_off(NULL) == 0, "NULL posts nothing");
     t.commands = NULL; t.blocks = 2;
-    CHECK(nat_audio_task_submit(&t) == 0 && g_asink_n == 0, "no command list posts nothing");
+    CHECK(audio_task_hand_off(&t) == 0 && g_asink_n == 0, "no command list posts nothing");
     t.commands = (const AudioBlock *)cmds; t.blocks = 1;
-    CHECK(nat_audio_task_submit(&t) == 1 && g_asink_n == 1 && g_asink_blocks[0] == 1 && g_asink_cmd[0] == t.commands, "one block");
+    CHECK(audio_task_hand_off(&t) == 1 && g_asink_n == 1 && g_asink_blocks[0] == 1 && g_asink_cmd[0] == t.commands, "one block");
     t.blocks = 3;
-    CHECK(nat_audio_task_submit(&t) == 1 && g_asink_n == 2 && g_asink_blocks[1] == 3, "three blocks");
-    CHECK(nat_audio_task_log(out, NAT_AUDIO_LOG) == 2 && out[0].blocks == 1 && out[1].blocks == 3 && nat_audio_task_total() == 2, "log in order");
-    for (int i = 0; i < NAT_AUDIO_LOG + 5; i++) nat_audio_task_submit(&t);
-    CHECK(nat_audio_task_log(out, NAT_AUDIO_LOG) == NAT_AUDIO_LOG && nat_audio_task_total() == (unsigned)(NAT_AUDIO_LOG + 7), "log keeps %d, total counts all", NAT_AUDIO_LOG);
-    nat_audio_set_sink(NULL, NULL);
-    CHECK(nat_audio_task_submit(&t) == 1, "no sink: still logged");
-    nat_audio_task_clear();
-    CHECK(nat_audio_task_total() == 0 && nat_audio_task_log(out, NAT_AUDIO_LOG) == 0, "clear");
+    CHECK(audio_task_hand_off(&t) == 1 && g_asink_n == 2 && g_asink_blocks[1] == 3, "three blocks");
+    CHECK(audio_task_log(out, AUDIO_LOG) == 2 && out[0].blocks == 1 && out[1].blocks == 3 && audio_task_total() == 2, "log in order");
+    for (int i = 0; i < AUDIO_LOG + 5; i++) audio_task_hand_off(&t);
+    CHECK(audio_task_log(out, AUDIO_LOG) == AUDIO_LOG && audio_task_total() == (unsigned)(AUDIO_LOG + 7), "log keeps %d, total counts all", AUDIO_LOG);
+    audio_set_sink(NULL, NULL);
+    CHECK(audio_task_hand_off(&t) == 1, "no sink: still logged");
+    audio_task_clear();
+    CHECK(audio_task_total() == 0 && audio_task_log(out, AUDIO_LOG) == 0, "clear");
 }
 
 /* ======================================================================== osAiSetFrequency */
@@ -570,7 +570,7 @@ static void test_ai(void)
     printf("== osAiSetFrequency (reference: game/libultra/osAiSetFrequency.c)\n");
     int32_t clocks[] = { 48681812, 49656530, 48628316 };
     for (unsigned c = 0; c < 3; c++) {
-        nat_vi_clock = clocks[c];
+        video_clock = clocks[c];
         pp_st_s32(0x8002C368u, clocks[c]);
         gAudioDmaBufferPtr = clocks[c];     /* the converted pp_osAiSetFrequency reads the clock from the native state */
         uint32_t freqs[] = { 0, 1, 1000, 4000, 8000, 11025, 16000, 22050, 32000, 44100, 48000, 96000, 200000, 368000, 380000, 400000, 0x80000000u, 0xFFFFFFFFu };
@@ -578,17 +578,17 @@ static void test_ai(void)
             uint32_t f = i < sizeof freqs / sizeof *freqs ? freqs[i] : 3000 + (uint32_t)(rnd() % 400000);
             if (f == 0) continue;               /* the ROM divides by zero: float infinity -> a fault */
             if (clocks[c] / (double)(f ? f : 1) + 0.5 >= 2147483648.0) continue;
-            nat_ai_dacrate = nat_ai_bitrate = 0;
+            audio_if_dacrate = audio_if_bitrate = 0;
             int32_t a = osAiSetFrequency(f);
             int32_t b = pp_osAiSetFrequency(f);
             n++;
             if (a != b) {
                 bad++;
-                if (bad < 5) printf("  freq %u clock %d: osAiSetFrequency %d/%u/%u, pp_osAiSetFrequency %d\n", f, clocks[c], a, nat_ai_dacrate, nat_ai_bitrate, b);
+                if (bad < 5) printf("  freq %u clock %d: osAiSetFrequency %d/%u/%u, pp_osAiSetFrequency %d\n", f, clocks[c], a, audio_if_dacrate, audio_if_bitrate, b);
             }
         }
     }
-    nat_vi_clock = 48681812;
+    video_clock = 48681812;
     CHECK(bad == 0, "%ld osAiSetFrequency differences", bad);
     printf("  %ld frequencies x 3 clocks: answer and both registers equal (%ld differ)\n", n, bad);
 }
@@ -602,13 +602,13 @@ static void test_lists(void)
     printf("== lists and pools\n");
     for (int ind = -2; ind <= 3; ind++)
         for (int dbl = -1; dbl <= 2; dbl++) {
-            NatList l;
+            HostList l;
             const u32 A = 0x80146160u;
             /* voices_init.c / snd_listener_voice_pools_init.c: list_init(list, indirect, doubly) */
             memset(gc_rdram + (A & 0x1FFFFFFF), 0xAA, 32);
             refw_list_init(A, (s8)ind, (s8)dbl);
             memset(&l, 0xAA, sizeof l);
-            nat_list_init(&l, (int8_t)ind, (int8_t)dbl);
+            host_list_init(&l, (int8_t)ind, (int8_t)dbl);
             n++;
             CHECK(l.indirect == gc_rdram[(A & 0x1FFFFFFF) + 0] && l.doubly == gc_rdram[(A & 0x1FFFFFFF) + 1] && l.count == (int32_t)rd32(gc_rdram, A + 4)
                   && l.head == NULL && rd32(gc_rdram, A + 8) == 0 && l.tail == NULL && rd32(gc_rdram, A + 12) == 0, "list_init %d %d", ind, dbl);
@@ -616,7 +616,7 @@ static void test_lists(void)
             memset(gc_rdram + (A & 0x1FFFFFFF), 0xAA, 32);
             refw_list_head_init(A, (s8)ind, (s8)dbl);
             memset(&l, 0xAA, sizeof l);
-            nat_list_head_init(&l, (int8_t)ind, (int8_t)dbl);
+            host_list_head_init(&l, (int8_t)ind, (int8_t)dbl);
             n++;
             CHECK(l.indirect == gc_rdram[(A & 0x1FFFFFFF) + 0] && l.doubly == gc_rdram[(A & 0x1FFFFFFF) + 1] && l.count == (int32_t)rd32(gc_rdram, A + 4)
                   && rd32(gc_rdram, A + 8) == 0 && rd32(gc_rdram, A + 12) == 0, "list_head_init %d %d", ind, dbl);
@@ -624,7 +624,7 @@ static void test_lists(void)
             memset(gc_rdram + (A & 0x1FFFFFFF), 0xAA, 32);
             refw_list_head_clear(A);
             memset(&l, 0xAA, sizeof l);
-            nat_list_head_clear(&l);
+            host_list_head_clear(&l);
             n++;
             CHECK(l.indirect == 0xAA && gc_rdram[(A & 0x1FFFFFFF)] == 0xAA && l.count == 0 && rd32(gc_rdram, A + 4) == 0, "head_clear");
         }
@@ -648,14 +648,14 @@ static void game_chains(u32 P, u32 mem, u32 size, int count, int dbl, Chains *c,
     }
     (void)dbl;
 }
-static void nat_chains(NatPool *p, char *slots, int size, int count, Chains *c, int *bad)
+static void n64_chains(HostPool *p, char *slots, int size, int count, Chains *c, int *bad)
 {
     c->nact = c->nfree = 0;
-    for (NatPoolNode *a = p->active; a; a = a->prev) {
+    for (HostPoolNode *a = p->active; a; a = a->prev) {
         if (c->nact > count) { *bad = 1; return; }
         c->active[c->nact++] = (int)(((char *)a - slots) / size);
     }
-    for (NatPoolNode *a = p->free; a; a = a->prev) {
+    for (HostPoolNode *a = p->free; a; a = a->prev) {
         if (c->nfree > count) { *bad = 1; return; }
         c->freel[c->nfree++] = (int)(((char *)a - slots) / size);
     }
@@ -671,35 +671,35 @@ static void test_pools(unsigned seed)
         for (int run = 0; run < 12; run++) {
             const u32 P = 0x80143FC8u, MEM = 0x8014D280u;
             char *slots = (char *)calloc((size_t)count, (size_t)size);
-            NatPool np;
+            HostPool np;
             int live[130], nlive = 0, bad = 0;
             memset(gc_rdram + (P & 0x1FFFFFFF), 0, 24);
             /* the two entry points: header_init(doubly) and the in-file pool_init (singly) */
-            if (dbl || run % 2) pp_pool_header_init(P, (s32)MEM, size, count, (u8)dbl), nat_pool_header_init(&np, slots, size, count, (uint8_t)dbl);
-            else refw_pool_init(P, MEM, count, size), nat_pool_init(&np, slots, count, size);
+            if (dbl || run % 2) pp_pool_header_init(P, (s32)MEM, size, count, (u8)dbl), host_pool_header_init(&np, slots, size, count, (uint8_t)dbl);
+            else refw_pool_init(P, MEM, count, size), host_pool_init(&np, slots, count, size);
             if (cfg == 2 && sizeof(void *) != 8) { free(slots); continue; }
             runs++;
             for (int op = 0; op < 1500 && !bad; op++) {
                 u32 ga; void *na;
                 if (rnd() % 3 != 0 || nlive == 0) {
                     ga = pp_obj_pool_alloc(P);
-                    na = nat_pool_alloc(&np);
+                    na = host_pool_alloc(&np);
                     CHECK(idx_of(ga, MEM, (u32)size) == (na ? (int)(((char *)na - slots) / size) : -1), "run %d op %d alloc: game slot %d native %d", run, op, idx_of(ga, MEM, (u32)size), na ? (int)(((char *)na - slots) / size) : -1);
                     if (na && nlive < POOL_MAX) live[nlive++] = (int)(((char *)na - slots) / size);
                 } else {
                     int k = (int)(rnd() % (unsigned)nlive), i = live[k];
                     live[k] = live[--nlive];
                     pp_pool_node_remove(P, MEM + (u32)i * (u32)size);
-                    nat_pool_node_remove(&np, slots + (size_t)i * (size_t)size);
+                    host_pool_node_remove(&np, slots + (size_t)i * (size_t)size);
                 }
                 ops++;
                 Chains g, nn;
                 game_chains(P, MEM, (u32)size, count, dbl, &g, &bad);
-                nat_chains(&np, slots, size, count, &nn, &bad);
+                n64_chains(&np, slots, size, count, &nn, &bad);
                 if (g.nact != nn.nact || g.nfree != nn.nfree || memcmp(g.active, nn.active, sizeof(int) * (size_t)g.nact) || memcmp(g.freel, nn.freel, sizeof(int) * (size_t)g.nfree)) bad = 1;
                 if (dbl && !bad) {                          /* the forward links of the active list */
                     for (u32 a = rd32(gc_rdram, P + 16); a; a = rd32(gc_rdram, a)) {
-                        NatPoolNode *x = (NatPoolNode *)(slots + (size_t)idx_of(a, MEM, (u32)size) * (size_t)size);
+                        HostPoolNode *x = (HostPoolNode *)(slots + (size_t)idx_of(a, MEM, (u32)size) * (size_t)size);
                         if (idx_of(rd32(gc_rdram, a + 4), MEM, (u32)size) != (x->next ? (int)(((char *)x->next - slots) / size) : -1)) bad = 1;
                     }
                 }
@@ -710,15 +710,15 @@ static void test_pools(unsigned seed)
     }
     /* the first allocations come out ascending (the free list starts ascending) and a removed slot is the next one out (LIFO) */
     {
-        char slots[8][16]; NatPool np; void *a[8];
+        char slots[8][16]; HostPool np; void *a[8];
         memset(slots, 0, sizeof slots);
-        nat_pool_header_init(&np, slots, 16, 8, 0);
-        for (int i = 0; i < 8; i++) a[i] = nat_pool_alloc(&np);
+        host_pool_header_init(&np, slots, 16, 8, 0);
+        for (int i = 0; i < 8; i++) a[i] = host_pool_alloc(&np);
         for (int i = 0; i < 8; i++) CHECK(a[i] == slots[i], "ascending first-free order at %d", i);
-        CHECK(nat_pool_alloc(&np) == NULL, "exhausted pool answers NULL");
-        nat_pool_node_remove(&np, a[3]); nat_pool_node_remove(&np, a[6]);
-        CHECK(nat_pool_alloc(&np) == a[6] && nat_pool_alloc(&np) == a[3], "LIFO after remove");
-        nat_pool_node_remove(&np, NULL);
+        CHECK(host_pool_alloc(&np) == NULL, "exhausted pool answers NULL");
+        host_pool_node_remove(&np, a[3]); host_pool_node_remove(&np, a[6]);
+        CHECK(host_pool_alloc(&np) == a[6] && host_pool_alloc(&np) == a[3], "LIFO after remove");
+        host_pool_node_remove(&np, NULL);
     }
     printf("  pools: %ld random alloc / remove operations in %ld runs (130 x 112 singly, 130 x 16 doubly, 15 x 8 singly): slots and both chains agree after every operation\n", ops, runs);
 }
@@ -746,24 +746,24 @@ static void test_gu(void)
     for (int i = 0; i < 400000; i++) {
         float x;
         switch (i % 4) { case 0: x = rndf(-10.0f, 10.0f); break; case 1: x = rndf(-4000.0f, 4000.0f); break; case 2: { u32 b = (u32)rnd() << 16 ^ (u32)rnd(); memcpy(&x, &b, 4); break; } default: x = rndf(-1e-3f, 1e-3f); }
-        float s0 = gc_rom_sinf(x), s1 = nat_rom_sinf(x), c0 = gc_rom_cosf(x), c1 = nat_rom_cosf(x);
+        float s0 = gc_rom_sinf(x), s1 = lib_rom_sinf(x), c0 = gc_rom_cosf(x), c1 = lib_rom_cosf(x);
         n += 2;
         if (fbits(s0) != fbits(s1) && !(s0 != s0 && s1 != s1)) mism++;
         if (fbits(c0) != fbits(c1) && !(c0 != c0 && c1 != c1)) mism++;
     }
     CHECK(mism == 0, "%ld sin/cos results differ", mism);
-    printf("  nat_rom_sinf / nat_rom_cosf vs tools/native/trig_ref.c: %ld results, %ld differ\n", n, mism);
+    printf("  lib_rom_sinf / lib_rom_cosf vs tools/native/trig_ref.c: %ld results, %ld differ\n", n, mism);
 
     long m = 0, bad = 0;
     for (int i = 0; i < 20000; i++) {
         float l = rndf(-400, 0), r = rndf(1, 400), b = rndf(-300, 0), t = rndf(1, 300), nr = rndf(-10, 10), f = rndf(11, 5000), sc = rndf(0.5f, 70000.0f);
         float mf[4][4];
-        nat_guOrthoF(mf, l, r, b, t, nr, f, sc);
+        lib_guOrthoF(mf, l, r, b, t, nr, f, sc);
         refw_guOrthoF(0x80300000u, l, r, b, t, nr, f, sc);
         for (int a = 0; a < 4; a++) for (int c = 0; c < 4; c++) { m++; u32 g = pp_ld_u32(0x80300000u + (u32)a * 16u + (u32)c * 4u); if (g != fbits(mf[a][c])) bad++; }
         float fov = rndf(20, 120), asp = rndf(0.5f, 2.5f), nr2 = rndf(0.1f, 100), far2 = rndf(101, 20000);
         uint16_t pn = 0x5555;
-        nat_guPerspectiveF(mf, i % 3 ? &pn : NULL, fov, asp, nr2, far2, sc);
+        lib_guPerspectiveF(mf, i % 3 ? &pn : NULL, fov, asp, nr2, far2, sc);
         pp_st_u16(0x80300100u, 0x5555);
         refw_guPerspectiveF(0x80300000u, i % 3 ? 0x80300100u : 0u, fov, asp, nr2, far2, sc);
         for (int a = 0; a < 4; a++) for (int c = 0; c < 4; c++) { m++; u32 g = pp_ld_u32(0x80300000u + (u32)a * 16u + (u32)c * 4u); if (g != fbits(mf[a][c])) bad++; }
@@ -772,7 +772,7 @@ static void test_gu(void)
     /* near + far <= 2: the norm is 65535 */
     {
         float mf[4][4]; uint16_t pn = 0;
-        nat_guPerspectiveF(mf, &pn, 60.0f, 1.33f, 0.5f, 1.0f, 1.0f);
+        lib_guPerspectiveF(mf, &pn, 60.0f, 1.33f, 0.5f, 1.0f, 1.0f);
         pp_st_u16(0x80300100u, 0);
         refw_guPerspectiveF(0x80300000u, 0x80300100u, 60.0f, 1.33f, 0.5f, 1.0f, 1.0f);
         m++; if (pp_ld_u16(0x80300100u) != pn || pn != 65535) bad++;
@@ -783,7 +783,7 @@ static void test_gu(void)
 
 static void test_heap(unsigned seed)
 {
-    printf("== nat_heap_free_locked\n");
+    printf("== heap_free_payload_locked\n");
     u8 *A = calloc(1, GC_RDRAM_SIZE), *B = calloc(1, GC_RDRAM_SIZE);
     u8 *keep = gc_rdram;
     const u32 H = 0x80300000u, HE = 0x80340000u;
@@ -799,7 +799,7 @@ static void test_heap(unsigned seed)
     for (int op = 0; op < 1500 && !bad; op++) {
         if (nlive < 400 && (rnd() % 3 != 0 || nlive == 0)) {
             u32 sz = 1 + rnd() % 900;
-            u32 ga = pp_heap_alloc(H, sz), na = nat_heap_alloc(nh, sz);
+            u32 ga = pp_heap_alloc(H, sz), na = heap_alloc_addr(nh, sz);
             CHECK(ga == na, "alloc game %08X native %08X", ga, na);
             if (ga != na) bad = 1;
             live[nlive++] = ga;
@@ -807,10 +807,10 @@ static void test_heap(unsigned seed)
             int k = (int)(rnd() % (unsigned)nlive);
             u32 a = live[k]; live[k] = live[--nlive];
             pp_heap_free(a, 0);
-            nat_heap_free_locked(heap_image_place(a));
+            heap_free_payload_locked(heap_image_place(a));
             freed++;
         }
-        CHECK(nat_heap_lock()->validCount == 1, "the heap lock is back after the free");
+        CHECK(heap_mutex()->validCount == 1, "the heap lock is back after the free");
     }
     u8 *C = malloc(GC_RDRAM_SIZE);
     memcpy(C, A, GC_RDRAM_SIZE);
@@ -821,17 +821,17 @@ static void test_heap(unsigned seed)
     }
     CHECK(diff == 0, "%d block headers differ after random frees", diff);
     {
-        Heap *d = nat_heap_default();
-        CHECK(d != NULL && nat_heap_resolve_arg(NULL) == d && nat_heap_resolve_arg_compact(NULL) == d && nat_heap_or_default(NULL) == d, "default heap");
-        CHECK(nat_heap_resolve_arg(d + 1) == d + 1 && nat_heap_resolve_arg_compact(d + 1) == d + 1 && nat_heap_or_default(d + 1) == d + 1, "explicit heap");
+        Heap *d = heap_default();
+        CHECK(d != NULL && host_heap_resolve_arg(NULL) == d && host_heap_resolve_arg_compact(NULL) == d && host_heap_or_default(NULL) == d, "default heap");
+        CHECK(host_heap_resolve_arg(d + 1) == d + 1 && host_heap_resolve_arg_compact(d + 1) == d + 1 && host_heap_or_default(d + 1) == d + 1, "explicit heap");
         const char *err = NULL;
         unsigned char junk[16] = { 1, 2, 3 };
-        NatRes *r = nat_res_request(NULL, 0, junk, sizeof junk, 0, 0, &err);
+        LoaderRes *r = host_res_request(NULL, 0, junk, sizeof junk, 0, 0, &err);
         CHECK(r == NULL && err != NULL, "res_request of a file that is no resource: an error (%s)", err ? err : "none");
     }
-    printf("  %d frees through nat_heap_free_locked (heap lock taken and given each time): block chain equals pp_heap_free's (%d headers differ)\n", freed, diff);
+    printf("  %d frees through heap_free_payload_locked (heap lock taken and given each time): block chain equals pp_heap_free's (%d headers differ)\n", freed, diff);
     free(A); free(B); free(C);
-    nat_reset();
+    n64_reset();
     gc_rdram = keep;
 }
 
@@ -847,10 +847,10 @@ static void test_misc(void)
         for (int i = 0; i < 200000; i++) {
             if (i % 3 == 2) {
                 uint16_t mx = (uint16_t)(rnd() % 60000);
-                uint16_t a = nat_irand(&seed, mx), b = refw_irand(0x80154658u, mx);
+                uint16_t a = lib_irand(&seed, mx), b = refw_irand(0x80154658u, mx);
                 n++; CHECK(a == b && seed == pp_ld_u32(0x80154658u), "irand %u vs %u", a, b);
             } else {
-                int32_t a = nat_rand_r(&seed), b = refw_rand_r(0x80154658u);
+                int32_t a = lib_rand_r(&seed), b = refw_rand_r(0x80154658u);
                 n++; CHECK(a == b && seed == pp_ld_u32(0x80154658u), "rand_r %d vs %d", a, b);
             }
         }
@@ -863,15 +863,15 @@ static void test_misc(void)
             u32 len = rnd() % 200, from = rnd() % 200, to = rnd() % 200;
             for (int i = 0; i < 600; i++) { host[i] = (uint8_t)rnd(); pp_st_u8(base + (u32)i, host[i]); }
             pp_copy(base + to, base + from, len);
-            if (run % 2) nat_copy(host + to, host + from, len); else nat_copy_block(host + to, host + from, len);
+            if (run % 2) host_copy(host + to, host + from, len); else host_copy_block(host + to, host + from, len);
             n++;
             int ok = 1;
             for (int i = 0; i < 600; i++) if (host[i] != pp_ld_u8(base + (u32)i)) ok = 0;
             CHECK(ok, "copy %u bytes %u -> %u", len, from, to);
         }
         char d[16]; memset(d, 'x', sizeof d);
-        nat_strcpy(d, "abc");
-        CHECK(!strcmp(d, "abc") && d[4] == 'x', "nat_strcpy");
+        lib_strcpy(d, "abc");
+        CHECK(!strcmp(d, "abc") && d[4] == 'x', "lib_strcpy");
     }
     uint8_t cb[16]; memset(cb, 5, sizeof cb);
     osInvalDCache(cb, 16); osInvalICache(cb, 16); osWritebackDCache(cb, 16);
@@ -935,11 +935,11 @@ static void test_decompress(void)
             deflate(&z, Z_FINISH);
             size_t cn = z.total_out;
             deflateEnd(&z);
-            int32_t r = nat_inflate_decompress(c, cn, out, n);
+            int32_t r = host_inflate_decompress(c, cn, out, n);
             CHECK(r == (int32_t)n && memcmp(in, out, n) == 0, "inflate round trip %zu", n);
-            CHECK(nat_inflate_ram(c, cn, out, n) == (int32_t)n, "inflate_ram");
-            CHECK(nat_inflate_decompress(c, cn, out, n - 1) == -1, "output too small");
-            if (cn > 4) CHECK(nat_inflate_decompress(c, cn / 2, out, n) == -1, "truncated stream");
+            CHECK(host_inflate_ram(c, cn, out, n) == (int32_t)n, "inflate_ram");
+            CHECK(host_inflate_decompress(c, cn, out, n - 1) == -1, "output too small");
+            if (cn > 4) CHECK(host_inflate_decompress(c, cn / 2, out, n) == -1, "truncated stream");
             nz++;
             free(c);
         }
@@ -947,25 +947,25 @@ static void test_decompress(void)
         {
             uint8_t *c = malloc(n * 2 + 64);
             size_t cn = lzss_encode(in, n, c);
-            int32_t r = nat_lzss_decompress(c, cn, out, n);
+            int32_t r = host_lzss_decompress(c, cn, out, n);
             CHECK(r == (int32_t)n && memcmp(in, out, n) == 0, "lzss round trip %zu (mode %d)", n, mode);
-            CHECK(nat_lzss_decompress(c, cn, out, n - 1) == -1, "lzss output too small");
-            CHECK(nat_lzss_decompress(c, cn - 1, out, n) == -1, "lzss truncated");
+            CHECK(host_lzss_decompress(c, cn, out, n - 1) == -1, "lzss output too small");
+            CHECK(host_lzss_decompress(c, cn - 1, out, n) == -1, "lzss truncated");
             nl++;
             free(c);
         }
         free(in); free(out);
     }
     uint8_t bad[3] = { 0x00, 0x10, 0x05 }, o[16];
-    CHECK(nat_lzss_decompress(bad, 3, o, 16) == -1, "a pair before any output");
+    CHECK(host_lzss_decompress(bad, 3, o, 16) == -1, "a pair before any output");
     uint8_t zero[3] = { 0x00, 0x00, 0x00 };
-    CHECK(nat_lzss_decompress(zero, 3, o, 16) == 0, "the end marker alone: 0 bytes");
+    CHECK(host_lzss_decompress(zero, 3, o, 16) == 0, "the end marker alone: 0 bytes");
     printf("  raw DEFLATE: %ld round trips (+ short output, truncation); LZSS: %ld round trips (+ short output, truncation, bad pair)\n", nz, nl);
     uint8_t buf[64];
-    nat_sprintf((char *)buf, "%s-%02d-%x", "slot", 7, 255);
-    CHECK(strcmp((char *)buf, "slot-07-ff") == 0, "nat_sprintf");
-    memset(buf, 7, sizeof buf); nat_bzero(buf, 33);
-    CHECK(buf[32] == 0 && buf[33] == 7, "nat_bzero");
+    lib_sprintf((char *)buf, "%s-%02d-%x", "slot", 7, 255);
+    CHECK(strcmp((char *)buf, "slot-07-ff") == 0, "lib_sprintf");
+    memset(buf, 7, sizeof buf); lib_bzero(buf, 33);
+    CHECK(buf[32] == 0 && buf[33] == 7, "lib_bzero");
 }
 
 /* ======================================================================== every path of the platform calls the thread mains and the pak units reach
@@ -983,7 +983,7 @@ static void test_cont_all(void)
         int kind[MAXCONTROLLERS], exp_bits = 0;
         for (int i = 0; i < MAXCONTROLLERS; i++) {
             kind[i] = (cfg >> (2 * i)) & 3;                     /* 0 absent, 1 controller only, 2 memory pak, 3 rumble pak */
-            nat_cont_attach(i, kind[i] != 0, kind[i] == 2, kind[i] == 3);
+            cont_attach(i, kind[i] != 0, kind[i] == 2, kind[i] == 3);
             if (kind[i]) exp_bits |= 1 << i;
         }
         memset(st, 0xEE, sizeof st); bits = 0xAA;
@@ -998,14 +998,14 @@ static void test_cont_all(void)
         CHECK(osContInit(&mq, NULL, st) == 0 && bits == 0x55, "cfg %d: no bitpattern pointer", cfg);
         configs++;
     }
-    /* nat_cont_attach: out of range channels change nothing; a device cannot be both; removing the controller removes the device */
-    for (int i = 0; i < MAXCONTROLLERS; i++) nat_cont_attach(i, 1, 0, 1);
-    nat_cont_attach(-1, 1, 1, 0); nat_cont_attach(MAXCONTROLLERS, 0, 0, 0); nat_cont_attach(100, 0, 0, 0);
+    /* cont_attach: out of range channels change nothing; a device cannot be both; removing the controller removes the device */
+    for (int i = 0; i < MAXCONTROLLERS; i++) cont_attach(i, 1, 0, 1);
+    cont_attach(-1, 1, 1, 0); cont_attach(MAXCONTROLLERS, 0, 0, 0); cont_attach(100, 0, 0, 0);
     CHECK(osContInit(&mq, &bits, st) == 0 && bits == 15 && st[0].status == CONT_CARD_ON, "out of range attach: no change");
-    nat_cont_attach(2, 1, 1, 1);
+    cont_attach(2, 1, 1, 1);
     OSPfs pfs; memset(&pfs, 0, sizeof pfs);
     CHECK(osMotorInit(&mq, &pfs, 2) == 0, "pak and rumble requested together: the rumble pak");
-    nat_cont_attach(2, 0, 1, 1);
+    cont_attach(2, 0, 1, 1);
     CHECK(osContInit(&mq, &bits, st) == 0 && bits == 11 && st[2].status == 0 && st[2].errnum == CONT_NO_RESPONSE_ERROR, "controller removed: no device");
     CHECK(osMotorInit(&mq, &pfs, 2) == PFS_ERR_NOPACK, "removed controller: NOPACK");
 
@@ -1013,7 +1013,7 @@ static void test_cont_all(void)
     long inits = 0;
     for (int ch = -1; ch <= MAXCONTROLLERS; ch++) {
         for (int k = 0; k < 4; k++) {
-            for (int i = 0; i < MAXCONTROLLERS; i++) nat_cont_attach(i, k != 0, k == 2, k == 3);
+            for (int i = 0; i < MAXCONTROLLERS; i++) cont_attach(i, k != 0, k == 2, k == 3);
             OSPfs p; memset(&p, 0x5A, sizeof p); p.status = 0x20 | PFS_INITIALIZED; p.queue = (OSMesgQueue *)(intptr_t)0x1234; p.channel = 77;
             OSPfs before = p;
             int32_t rc = osMotorInit(&mq, &p, ch);
@@ -1027,54 +1027,54 @@ static void test_cont_all(void)
     }
 
     /* __osMotorAccess: not initialised (also with a rumble pak in the slot), channel out of range, device gone after the init, the flags, no sink, the log */
-    for (int i = 0; i < MAXCONTROLLERS; i++) nat_cont_attach(i, 1, 0, 1);
-    nat_rumble_clear();
-    nat_rumble_set_sink(NULL, NULL);
+    for (int i = 0; i < MAXCONTROLLERS; i++) cont_attach(i, 1, 0, 1);
+    rumble_clear();
+    rumble_set_sink(NULL, NULL);
     memset(&pfs, 0, sizeof pfs);
     pfs.channel = 0;
     CHECK(__osMotorAccess(&pfs, MOTOR_START) == PFS_ERR_INVALID, "not initialised: INVALID");
     pfs.status = PFS_INITIALIZED;
     CHECK(__osMotorAccess(&pfs, MOTOR_START) == PFS_ERR_INVALID, "memory pak flag only: INVALID");
-    NatRumbleEvent ev[NAT_RUMBLE_LOG];
-    CHECK(nat_rumble_log(ev, NAT_RUMBLE_LOG) == 0, "failed accesses are not logged");
+    RumbleEvent ev[RUMBLE_LOG];
+    CHECK(rumble_log(ev, RUMBLE_LOG) == 0, "failed accesses are not logged");
     for (int ch = -3; ch <= 6; ch++) {
         if (ch >= 0 && ch < MAXCONTROLLERS) continue;
         pfs.status = PFS_MOTOR_INITIALIZED; pfs.channel = ch;
         CHECK(__osMotorAccess(&pfs, MOTOR_START) == PFS_ERR_NOPACK, "channel %d out of range: NOPACK", ch);
     }
-    CHECK(nat_rumble_log(ev, NAT_RUMBLE_LOG) == 0, "out of range accesses are not logged");
+    CHECK(rumble_log(ev, RUMBLE_LOG) == 0, "out of range accesses are not logged");
     for (int ch = 0; ch < MAXCONTROLLERS; ch++) {
         OSPfs p; memset(&p, 0, sizeof p);
         CHECK(osMotorInit(&mq, &p, ch) == 0, "init %d", ch);
-        nat_cont_attach(ch, 1, 1, 0);                       /* the rumble pak was pulled and a memory pak put in */
+        cont_attach(ch, 1, 1, 0);                       /* the rumble pak was pulled and a memory pak put in */
         CHECK(__osMotorAccess(&p, MOTOR_START) == PFS_ERR_NOPACK, "device replaced: NOPACK");
-        nat_cont_attach(ch, 0, 0, 0);
+        cont_attach(ch, 0, 0, 0);
         CHECK(__osMotorAccess(&p, MOTOR_STOP) == PFS_ERR_NOPACK, "controller removed: NOPACK");
-        nat_cont_attach(ch, 1, 0, 1);
+        cont_attach(ch, 1, 0, 1);
         CHECK(__osMotorAccess(&p, MOTOR_STOP) == 0, "rumble pak back: accepted");
     }
-    CHECK(nat_rumble_log(ev, NAT_RUMBLE_LOG) == MAXCONTROLLERS, "the four accepted calls are logged (and no refused one)");
-    nat_rumble_clear();
+    CHECK(rumble_log(ev, RUMBLE_LOG) == MAXCONTROLLERS, "the four accepted calls are logged (and no refused one)");
+    rumble_clear();
     memset(&pfs, 0, sizeof pfs);
     CHECK(osMotorInit(&mq, &pfs, 3) == 0, "init 3");
     static const int32_t flags[] = { 0, 1, 2, -1, 0x7FFFFFFF, (int32_t)0x80000000, 255 };
     g_sink_n = 0;
     for (unsigned i = 0; i < sizeof flags / sizeof *flags; i++) CHECK(__osMotorAccess(&pfs, flags[i]) == 0, "flag %d, no sink", flags[i]);
     CHECK(g_sink_n == 0, "no sink installed: nothing delivered");
-    CHECK(nat_rumble_log(ev, NAT_RUMBLE_LOG) == 7 && ev[3].flag == -1 && ev[3].channel == 3 && ev[5].flag == (int32_t)0x80000000, "flags are logged as given");
-    nat_rumble_set_sink(sink, NULL);
+    CHECK(rumble_log(ev, RUMBLE_LOG) == 7 && ev[3].flag == -1 && ev[3].channel == 3 && ev[5].flag == (int32_t)0x80000000, "flags are logged as given");
+    rumble_set_sink(sink, NULL);
     g_sink_n = 0;
     for (unsigned i = 0; i < sizeof flags / sizeof *flags; i++) __osMotorAccess(&pfs, flags[i]);
     CHECK(g_sink_n == 7 && g_sink_on[0] == 0 && g_sink_on[1] == 1 && g_sink_on[2] == 1 && g_sink_on[3] == 1 && g_sink_on[5] == 1 && g_sink_ch[4] == 3, "the sink is told on = (flag != 0) for every flag");
-    /* the log keeps the first NAT_RUMBLE_LOG, the total keeps counting; a small buffer gets the oldest; clear starts over */
-    nat_rumble_clear(); nat_rumble_set_sink(NULL, NULL);
-    for (int i = 0; i < NAT_RUMBLE_LOG + 40; i++) __osMotorAccess(&pfs, i & 1);
-    CHECK(nat_rumble_log(ev, NAT_RUMBLE_LOG + 100) == NAT_RUMBLE_LOG, "the log holds %d events", NAT_RUMBLE_LOG);
-    CHECK(ev[0].flag == 0 && ev[1].flag == 1 && ev[NAT_RUMBLE_LOG - 1].flag == (NAT_RUMBLE_LOG - 1) % 2, "the first events are kept, oldest first");
-    CHECK(nat_rumble_log(ev, 3) == 3 && nat_rumble_log(ev, 0) == 0, "a small buffer gets the oldest events");
-    nat_rumble_clear();
-    CHECK(nat_rumble_log(ev, NAT_RUMBLE_LOG) == 0, "clear");
-    for (int i = 0; i < MAXCONTROLLERS; i++) nat_cont_attach(i, 0, 0, 0);
+    /* the log keeps the first RUMBLE_LOG, the total keeps counting; a small buffer gets the oldest; clear starts over */
+    rumble_clear(); rumble_set_sink(NULL, NULL);
+    for (int i = 0; i < RUMBLE_LOG + 40; i++) __osMotorAccess(&pfs, i & 1);
+    CHECK(rumble_log(ev, RUMBLE_LOG + 100) == RUMBLE_LOG, "the log holds %d events", RUMBLE_LOG);
+    CHECK(ev[0].flag == 0 && ev[1].flag == 1 && ev[RUMBLE_LOG - 1].flag == (RUMBLE_LOG - 1) % 2, "the first events are kept, oldest first");
+    CHECK(rumble_log(ev, 3) == 3 && rumble_log(ev, 0) == 0, "a small buffer gets the oldest events");
+    rumble_clear();
+    CHECK(rumble_log(ev, RUMBLE_LOG) == 0, "clear");
+    for (int i = 0; i < MAXCONTROLLERS; i++) cont_attach(i, 0, 0, 0);
     printf("  osContInit %ld slot configurations, osMotorInit %ld channel/kind pairs, __osMotorAccess every refusal and %zu flag values\n", configs, inits, sizeof flags / sizeof *flags);
 }
 
@@ -1100,10 +1100,10 @@ static void test_repair_alloc(void)
     uint8_t gn[16], gn2[16], ex[4], ex2[4];
     long nrep = 0, nalloc = 0;
     osCreateMesgQueue(&mq, mb, 1);
-    for (int i = 0; i < MAXCONTROLLERS; i++) { nat_cont_attach(i, 1, 0, 0); nat_pak_attach(i, 0); }
-    nat_pak_attach(0, 1);
+    for (int i = 0; i < MAXCONTROLLERS; i++) { cont_attach(i, 1, 0, 0); pak_attach(i, 0); }
+    pak_attach(0, 1);
     osPfsInitPak(&mq, &pfs, 0);
-    memcpy(g_magic, nat_pak_image(0), 4);
+    memcpy(g_magic, pak_image(0), 4);
     tn((char *)gn, "SAVE", 16); tn((char *)ex, "DAT", 4); tn((char *)gn2, "OTHER", 16); tn((char *)ex2, "BIN", 4);
 
     /* ---- osPfsRepairId */
@@ -1120,16 +1120,16 @@ static void test_repair_alloc(void)
     {
         uint8_t keep[PFS_PAGES * PFS_PAGE_SIZE];
         osPfsAllocateFile(&pfs, 0x4D53, 0x4E533245, gn, ex, 700, &fno);
-        memcpy(keep, nat_pak_image(0), sizeof keep);
+        memcpy(keep, pak_image(0), sizeof keep);
         memset(&p2, 0, sizeof p2); p2.channel = 0; p2.status = PFS_ID_BROKEN | PFS_MOTOR_INITIALIZED;
-        CHECK(osPfsRepairId(&p2) == 0 && memcmp(keep, nat_pak_image(0), sizeof keep) == 0, "a valid id: the image is unchanged");
+        CHECK(osPfsRepairId(&p2) == 0 && memcmp(keep, pak_image(0), sizeof keep) == 0, "a valid id: the image is unchanged");
         CHECK(p2.status == (PFS_MOTOR_INITIALIZED | PFS_INITIALIZED) && memcmp(p2.id, keep, 32) == 0, "record: broken flag cleared, initialised, id copied, motor flag kept (status %X)", p2.status);
         nrep++;
     }
     /* a damaged id (every byte of the checksummed part, the checksum and its complement): rebuilt valid, every later page kept as it was */
     for (int pos = 0; pos < 10; pos++) {
         uint8_t keep[PFS_PAGES * PFS_PAGE_SIZE];
-        uint8_t *img = (uint8_t *)nat_pak_image(0);
+        uint8_t *img = (uint8_t *)pak_image(0);
         memcpy(keep, img, sizeof keep);
         img[pos] ^= 0x40;
         int broke = !img_id_ok(img);
@@ -1143,10 +1143,10 @@ static void test_repair_alloc(void)
     }
     CHECK(osPfsRepairId(&p2) == 0 && osPfsRepairId(&p2) == 0, "repair twice");
     /* a pak that was never formatted (all zero): the id is made, pages 1.. stay zero */
-    nat_pak_attach(2, 1);
+    pak_attach(2, 1);
     memset(&p2, 0, sizeof p2); p2.channel = 2;
-    CHECK(osPfsRepairId(&p2) == 0 && img_id_ok(nat_pak_image(2)), "a blank pak: id made");
-    nat_pak_attach(2, 0);
+    CHECK(osPfsRepairId(&p2) == 0 && img_id_ok(pak_image(2)), "a blank pak: id made");
+    pak_attach(2, 0);
 
     /* ---- osPfsAllocateFile: the refusals, in the order the call checks them */
     memset(&p2, 0, sizeof p2); p2.channel = 0;
@@ -1161,11 +1161,11 @@ static void test_repair_alloc(void)
     p2.status = PFS_ID_BROKEN | PFS_MOTOR_INITIALIZED;
     CHECK(osPfsAllocateFile(&p2, 0x4D53, 1, gn, ex, 256, &fno) == PFS_ERR_INVALID, "initialised flag missing: INVALID");
     /* a fresh pak for the rest */
-    nat_pak_attach(0, 1);
+    pak_attach(0, 1);
     osPfsInitPak(&mq, &pfs, 0);
     {
         uint8_t keep[PFS_PAGES * PFS_PAGE_SIZE];
-        memcpy(keep, nat_pak_image(0), sizeof keep);
+        memcpy(keep, pak_image(0), sizeof keep);
         fno = -77;
         CHECK(osPfsAllocateFile(&pfs, 0, 0x4E533245, gn, ex, 256, &fno) == PFS_ERR_INVALID && fno == -77, "company 0: INVALID");
         CHECK(osPfsAllocateFile(&pfs, 0x4D53, 0, gn, ex, 256, &fno) == PFS_ERR_INVALID && fno == -77, "game code 0: INVALID");
@@ -1175,7 +1175,7 @@ static void test_repair_alloc(void)
         CHECK(osPfsAllocateFile(&pfs, 0x4D53, 1, gn, ex, 123 * 256 + 1, &fno) == PFS_DATA_FULL && fno == -77, "one byte more than the free pages: DATA_FULL");
         CHECK(osPfsAllocateFile(&pfs, 0x4D53, 1, gn, ex, 0x7FFFFFFF, &fno) == PFS_DATA_FULL, "INT_MAX bytes: DATA_FULL");
         CHECK(osPfsAllocateFile(&pfs, 0x4D53, 1, gn, ex, 0x7FFFFF00, &fno) == PFS_DATA_FULL, "INT_MAX - 255 bytes: DATA_FULL");
-        CHECK(memcmp(keep, nat_pak_image(0), sizeof keep) == 0, "no refusal changed the image");
+        CHECK(memcmp(keep, pak_image(0), sizeof keep) == 0, "no refusal changed the image");
         nalloc += 11;
     }
     /* sizes: the pages a size takes */
@@ -1193,7 +1193,7 @@ static void test_repair_alloc(void)
     }
     /* the directory entry byte for byte, names and extension stored whole; NULL names store zeros */
     {
-        const uint8_t *img = nat_pak_image(0);
+        const uint8_t *img = pak_image(0);
         const uint8_t *d = img + 3 * PFS_PAGE_SIZE;
         uint8_t nm[16], e4[4];
         for (int i = 0; i < 16; i++) nm[i] = (uint8_t)(0xA0 + i);
@@ -1226,7 +1226,7 @@ static void test_repair_alloc(void)
     }
     /* first free directory slot, first free pages (a fragmented pak), pages zeroed on allocation, only the new entry and pages change */
     {
-        uint8_t *img = (uint8_t *)nat_pak_image(0);
+        uint8_t *img = (uint8_t *)pak_image(0);
         uint8_t nm[16];
         for (int i = 0; i < 6; i++) { char s[16]; snprintf(s, sizeof s, "F%d", i); tn((char *)nm, s, 16); fno = -1; CHECK(osPfsAllocateFile(&pfs, 0x4D53, 0x4E533245, nm, ex, 256, &fno) == 0 && fno == i, "file %d", i); }
         uint8_t buf[256]; memset(buf, 0xC3, sizeof buf);
@@ -1266,14 +1266,14 @@ static void test_repair_alloc(void)
         CHECK(osPfsAllocateFile(&pfs, 0x4D53, 0x4E533245, nm, ex, 256, &fno) == 0 && fno == 3, "the freed slot is the next one");
         nalloc += 20;
     }
-    nat_pak_attach(0, 0);
+    pak_attach(0, 0);
     printf("  osPfsRepairId %ld cases (every id byte damaged), osPfsAllocateFile %ld cases (refusals in order, sizes, entry bytes, identity, holes, zeroed pages)\n", nrep, nalloc);
 }
 
 /* ---- the thread calls the first tests do not reach */
 static int g_runs, g_seq_n; static char g_seq_log[64]; static OSThread *g_seen;
 static OSThread tT[4];
-static void entRC(void *arg) { g_runs += (int)(intptr_t)arg; g_seen = nat_thread_current(); }
+static void entRC(void *arg) { g_runs += (int)(intptr_t)arg; g_seen = kernel_thread_current(); }
 static void entSelfDestroy(void *arg) { (void)arg; g_runs += 100; osDestroyThread(NULL); g_runs += 1000; }
 static void entYielder(void *arg) { int id = (int)(intptr_t)arg; for (int i = 1; i <= 3; i++) { if (g_seq_n < 60) { g_seq_log[g_seq_n++] = (char)('A' + id); g_seq_log[g_seq_n++] = (char)('0' + i); } osYieldThread(); } }
 static OSMesgQueue pq2; static OSMesg pq2buf[4]; static int g_order[4], g_norder;
@@ -1289,7 +1289,7 @@ static void test_thread_calls(void)
     CHECK(tT[0].state == OS_STATE_STOPPED && tT[0].id == 21 && tT[0].priority == 5 && tT[0].entry == entRC && tT[0].queue == NULL && tT[0].flags == 0, "created stopped with its fields");
     CHECK(osGetThreadId(&tT[0]) == 21 && osGetThreadPri(&tT[0]) == 5, "osGetThreadId / osGetThreadPri of a named thread");
     osStartThread(&tT[0]);
-    CHECK(g_runs == 1 && g_seen == &tT[0] && (tT[0].flags & OS_FLAG_EXITED) && tT[0].state == OS_STATE_STOPPED, "ran at the start (it outranks the caller), nat_thread_current was the thread");
+    CHECK(g_runs == 1 && g_seen == &tT[0] && (tT[0].flags & OS_FLAG_EXITED) && tT[0].state == OS_STATE_STOPPED, "ran at the start (it outranks the caller), kernel_thread_current was the thread");
     osCreateThread(&tT[0], 22, entRC, (void *)(intptr_t)10, NULL, 6);
     CHECK(tT[0].flags == 0 && tT[0].id == 22 && tT[0].priority == 6 && tT[0].state == OS_STATE_STOPPED, "re-created: flags cleared, new id and priority");
     osStartThread(&tT[0]);
@@ -1362,19 +1362,19 @@ static void test_thread_calls(void)
         OSMesgQueue q[OS_NUM_EVENTS]; OSMesg b[OS_NUM_EVENTS][2];
         for (unsigned e = 0; e < OS_NUM_EVENTS; e++) { osCreateMesgQueue(&q[e], b[e], 2); osSetEventMesg(e, &q[e], (OSMesg)(intptr_t)(1000 + e)); }
         for (unsigned e = 0; e < OS_NUM_EVENTS; e++) {
-            nat_post_event(e);
+            kernel_post_event(e);
             for (unsigned o = 0; o < OS_NUM_EVENTS; o++) CHECK(MQ_GET_COUNT(&q[o]) == (o == e ? 1 : 0), "event %u posts to its own queue only (queue %u has %d)", e, o, MQ_GET_COUNT(&q[o]));
             OSMesg m = NULL;
             CHECK(osRecvMesg(&q[e], &m, OS_MESG_NOBLOCK) == 0 && m == (OSMesg)(intptr_t)(1000 + e), "event %u message", e);
         }
-        nat_post_event(OS_EVENT_PRENMI); nat_post_event(OS_EVENT_PRENMI); nat_post_event(OS_EVENT_PRENMI);
+        kernel_post_event(OS_EVENT_PRENMI); kernel_post_event(OS_EVENT_PRENMI); kernel_post_event(OS_EVENT_PRENMI);
         CHECK(MQ_GET_COUNT(&q[OS_EVENT_PRENMI]) == 2, "the third post to a queue of two is dropped, not blocked");
         osSetEventMesg(OS_EVENT_PRENMI, NULL, NULL);
         osRecvMesg(&q[OS_EVENT_PRENMI], NULL, OS_MESG_NOBLOCK);
-        nat_post_event(OS_EVENT_PRENMI);
+        kernel_post_event(OS_EVENT_PRENMI);
         CHECK(MQ_GET_COUNT(&q[OS_EVENT_PRENMI]) == 1, "unregistered: no post");
         osSetEventMesg(OS_EVENT_PRENMI, &q[OS_EVENT_AI], (OSMesg)77);
-        nat_post_event(OS_EVENT_PRENMI);
+        kernel_post_event(OS_EVENT_PRENMI);
         OSMesg m = NULL;
         CHECK(MQ_GET_COUNT(&q[OS_EVENT_AI]) == 1 && osRecvMesg(&q[OS_EVENT_AI], &m, OS_MESG_NOBLOCK) == 0 && m == (OSMesg)77, "re-registered to another queue and message");
         for (unsigned e = 0; e < OS_NUM_EVENTS; e++) osSetEventMesg(e, NULL, NULL);
@@ -1385,7 +1385,7 @@ static void test_thread_calls(void)
         osCreateMesgQueue(&eq, eb, 2);
         osSetEventMesg(OS_EVENT_PRENMI, &eq, (OSMesg)4);
         osSendMesg(&eq, (OSMesg)3, OS_MESG_NOBLOCK);
-        nat_post_event(OS_EVENT_PRENMI);
+        kernel_post_event(OS_EVENT_PRENMI);
         OSMesg a = NULL, b = NULL;
         CHECK(osRecvMesg(&eq, &a, OS_MESG_NOBLOCK) == 0 && a == (OSMesg)3 && osRecvMesg(&eq, &b, OS_MESG_NOBLOCK) == 0 && b == (OSMesg)4, "posted messages arrive in order behind a queued one");
         osSetEventMesg(OS_EVENT_PRENMI, NULL, NULL);

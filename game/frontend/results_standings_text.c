@@ -7,9 +7,9 @@
  * ROM: 0x800F0914 (1584 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
-#include "native/nat_idx.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
+#include "native/array_idx.h"
 #include "native/lang_table.h"
 #include "native/rank_id.h"
 #include "render/rdl_text.h"
@@ -34,7 +34,7 @@ void pp_results_standings_text(void)
     results_records.records_group = (s16)((mirror ? 6 : 0) + track);
     kind = results.record_kind;
     row = results_records.records_group;
-    t = NAT_AT(record_base_times, (mirror ? 0x13 : 0) + track);
+    t = ARRAY_AT(record_base_times, (mirror ? 0x13 : 0) + track);
     seed = f32_to_u32(t * record_seed_scale);
     if (kind == 1) {
         s32 m;
@@ -44,14 +44,14 @@ void pp_results_standings_text(void)
         t = t + (1.0f + (f32)m / 1000.0f);
     }
     for (i = 0; i < 5; i++) {
-        NatIndexUnion e = NAT_AT(rank_ids[NAT_IDX(row, 12)].id, kind * 5 + i);
+        IndexUnion e = ARRAY_AT(rank_ids[ARRAY_IDX(row, 12)].id, kind * 5 + i);
         s32 name_row;
         u32 secs, ms;
         const u8 *fmt;
 
         if (rank_id_is_none(e)) {
             seed = rand_next(seed);
-            NAT_AT(standings_names, i).name = NAT_AT(random_names, (s32)((seed >> 16) & 0x7FFF) % 55).name;
+            ARRAY_AT(standings_names, i).name = ARRAY_AT(random_names, (s32)((seed >> 16) & 0x7FFF) % 55).name;
             seed = rand_next(seed);
             t = t + (f32)((s32)((seed >> 16) & 0x7FFF) % 1000) / 1000.0f;
             secs = f32_to_u32(t);
@@ -60,10 +60,10 @@ void pp_results_standings_text(void)
         } else {
             name_row = rank_id_name_row_below(e, 0x15);
             if (name_row >= 0)
-                NAT_AT(standings_names, i).name = NAT_AT(name_table, name_row).chars;
+                ARRAY_AT(standings_names, i).name = ARRAY_AT(name_table, name_row).chars;
             else
-                NAT_AT(standings_names, i).name = ((const ProfileRef *)rank_id_record(e))->slot->name;      /* the slot a player handle names: the name inside its profile slot */
-            t = NAT_AT(rank_weights[NAT_IDX(row, 12)].weight, kind * 5 + i);
+                ARRAY_AT(standings_names, i).name = ((const ProfileRef *)rank_id_record(e))->slot->name;      /* the slot a player handle names: the name inside its profile slot */
+            t = ARRAY_AT(rank_weights[ARRAY_IDX(row, 12)].weight, kind * 5 + i);
             secs = f32_to_u32(t);
             seed = secs;
             ms = f32_to_u32(t * 1000.0f) % 1000u;
@@ -72,16 +72,16 @@ void pp_results_standings_text(void)
         {
             const RdlArg args[] = { { 'i', { .i = (s32)(secs / 60u) } }, { 'i', { .i = (s32)(secs % 60u) } }, { 'i', { .i = (s32)ms } }, { 0, { 0 } } };
 
-            pp_text_sprintf((u8 *)&NAT_AT(standings_text, i), fmt, args);
+            pp_text_sprintf((u8 *)&ARRAY_AT(standings_text, i), fmt, args);
         }
     }
     if (results_title_boxes[0].handle == NULL)
         return;
-    nat_text_lock_take();
+    text_mutex_take();
     pp_text_font_set(0xDu);
-    nat_text_lock_give();
+    text_mutex_give();
     {
-        const u8 *obj = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
+        const u8 *obj = lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
         s32 width = pp_text_width(obj, -1);
         s32 sum = pp_text_line_height();
         s32 half = width / 2;

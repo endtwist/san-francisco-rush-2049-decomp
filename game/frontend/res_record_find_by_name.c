@@ -8,10 +8,10 @@
  * ROM: 0x80092E2C (436 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "native/loaders/nl_objs.h"
-#include "native/nat_search.h"
+#include "native/search.h"
 u8 *pp_strncpy(u8 *dest, const u8 *src, u32 n);
 s8 pp_res_slot_loaded_get(s32 arg0);
 
@@ -63,11 +63,11 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain)
         if ((s8)pp_res_slot_loaded_get(i) == 0) {
             continue;
         }
-        bank = &NAT_AT(model_tabs, i);
+        bank = &ARRAY_AT(model_tabs, i);
         if (bank->ptr == NULL) {
             continue;
         }
-        found = nat_table_search(bank->ptr, (u32)bank->count, sizeof(NlModel), key, model_compare);
+        found = table_search(bank->ptr, (u32)bank->count, sizeof(NlModel), key, model_compare);
         if (found >= 0) {
             break;
         }

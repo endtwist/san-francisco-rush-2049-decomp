@@ -11,7 +11,7 @@
  * ROM: 0x800F1930 (980 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void pp_results_screen_mode_set(s32 mode);
 void pp_ghost_record_match(s32 idx);
 
@@ -27,7 +27,7 @@ static s32 save_selected(s32 discard)
 /* rows 1, and 2 on a slot that is neither empty nor used, are not selectable */
 static int row_skipped(void)
 {
-    return ghost_save_row == 1 || (ghost_save_row == 2 && NAT_AT(ghost_port_status, ghost.save_port) != 0 && NAT_AT(ghost_port_status, ghost.save_port) != 1);
+    return ghost_save_row == 1 || (ghost_save_row == 2 && ARRAY_AT(ghost_port_status, ghost.save_port) != 0 && ARRAY_AT(ghost_port_status, ghost.save_port) != 1);
 }
 
 void pp_ghost_save_update(void)
@@ -80,7 +80,7 @@ void pp_ghost_save_update(void)
             ghost_save.notice_port_open = 0;
             finished = 1;
         } else if ((any_edge & 2) && ghost_save_row == 2) {
-            s32 status = NAT_AT(ghost_port_status, ghost.save_port);
+            s32 status = ARRAY_AT(ghost_port_status, ghost.save_port);
 
             if (status == 0) {
                 if (save_selected(0))

@@ -13,8 +13,8 @@
  * MBOX_FindTexture_Err and prim_alloc are called directly: the four corners are a local Vec3 array, the texture id the first one writes and the colour word
  * (frame_quad_param, from frame_quad_param) are locals. The multi-blit lists are frame_quad_blits (the default list, and the one HUD flag 128 chooses); the handle frame_quad_blit is a Blit pointer.
  */
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include "native/ptr_placeholders.h"
 #include "render/poly_native.h"
 #include "hud/blit_native.h"
@@ -51,7 +51,7 @@ void pp_view_frame_quads_create(void)
         color = frame_quad_param;
         point_scroll_dims.dims = (ScreenDims *)pp_MBOX_FindTexture_Err(QUAD_TEXTURE_NAME, &texture_id, 0, (s8)(lang.language - 1), 1);
         scale = (f32)frame_quad_scale;
-        row = &NAT_AT(scroll_points, (nplayers - 1) * 4 + i);
+        row = &ARRAY_AT(scroll_points, (nplayers - 1) * 4 + i);
         right = row->rect[1] * scale;
         bottom = row->rect[3] * scale;
         left = row->rect[0] * scale;
@@ -60,14 +60,14 @@ void pp_view_frame_quads_create(void)
         corner[1][0] = left;  corner[1][1] = bottom;  corner[1][2] = scale;
         corner[2][0] = left;  corner[2][1] = top;  corner[2][2] = scale;
         corner[3][0] = right;  corner[3][1] = top;  corner[3][2] = scale;
-        record = prim_alloc(4, (const Vec3 *)corner, (u16)texture_id, &color, NAT_AT(frame_quad_flags, (nplayers - 1) * 4 + i) | 4624, 1);
+        record = prim_alloc(4, (const Vec3 *)corner, (u16)texture_id, &color, ARRAY_AT(frame_quad_flags, (nplayers - 1) * 4 + i) | 4624, 1);
         list = &POLY_RECORD(record);
         point_lists[i].list = list;
         list->flags = (u16)(list->flags & 32767);
-        if (NAT_AT(scroll_done, nplayers - 1) == 1) {
+        if (ARRAY_AT(scroll_done, nplayers - 1) == 1) {
             for (k = 0; k < list->count; k++) {
-                poly_vertex(record, k)->s = pp_f2i_s16(NAT_AT(row->xs, k));
-                poly_vertex(record, k)->t = pp_f2i_s16(NAT_AT(row->ys, k));
+                poly_vertex(record, k)->s = pp_f2i_s16(ARRAY_AT(row->xs, k));
+                poly_vertex(record, k)->t = pp_f2i_s16(ARRAY_AT(row->ys, k));
             }
         }
     }

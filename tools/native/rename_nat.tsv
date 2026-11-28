@@ -1,0 +1,2105 @@
+# tools/native/rename_nat.tsv -- the rename map of the nat_ layer (owner decision 2026-11-26), applied by tools/native/rename_nat.py.
+# Harness, serializer and address/origin code -> n64_; production support code -> role names with no layer prefix; the boot segment's C library,
+# libm and gu routines -> lib_<ROM name> (dc.py finds a registry thunk's routine as lib_<name>); file names follow their symbols.
+# No new name is a name the tree or the macOS SDK headers already had (checked); the rows noted `collision:` are the names picked instead.
+old	new	kind	scope	note
+NATIVE_SER_INTERNAL_H	N64_SER_INTERNAL_H	guard	*	include guard of the renamed header
+NAT_ALIAS_MAX	N64_ALIAS_MAX	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_ARENA_SIZE	N64_ARENA_SIZE	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_AT	ARRAY_AT	symbol	*	production role name; explicit
+NAT_AT_RUN	ARRAY_AT_RUN	symbol	*	production role name; explicit
+NAT_AUDIO_BLOCK_BYTES	AUDIO_BLOCK_BYTES	symbol	*	production role name; role
+NAT_AUDIO_FRAME_TARGETS	N64_AUDIO_FRAME_TARGETS	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_AUDIO_LOG	AUDIO_LOG	symbol	*	production role name; role
+NAT_AUDIO_TYPES_H	NATIVE_AUDIO_TYPES_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_BITS_H	NATIVE_BITS_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_BOUNDS_H	NATIVE_ARRAY_BOUNDS_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_BRIDGE_CAR_STATE_MAX	APP_CAR_STATE_MAX	symbol	*	production role name; role
+NAT_BRIDGE_H	NATIVE_APP_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_BUF_H	N64_BUF_H	guard	*	include guard of the renamed header
+NAT_BUF_SIZE	HUD_TEXT_BUF_SIZE	symbol	*	production role name; explicit; collision: COUNT / BUF_SIZE / POOL are common macro names
+NAT_BYTES	KIND_BYTES	symbol	*	production role name; explicit; collision: PTR / U8 / ... exist: the member kinds are KIND_
+NAT_CALL	N64_CALL	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_CALLBACKS_H	NATIVE_LAYOUT_CALLBACKS_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_COUNT	HIER_COUNT	symbol	*	production role name; explicit; collision: COUNT / BUF_SIZE / POOL are common macro names
+NAT_COUNT_HZ	COUNT_HZ	symbol	*	production role name; role
+NAT_DATA_SECTION_H	NATIVE_DATA_SECTION_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_EVENT_H	NATIVE_EVENT_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_FCSR_GAME	FCSR_GAME	symbol	*	production role name; role
+NAT_FCSR_THREAD_START	FCSR_THREAD_START	symbol	*	production role name; role
+NAT_FLOAT32	KIND_FLOAT32	symbol	*	production role name; explicit; collision: PTR / U8 / ... exist: the member kinds are KIND_
+NAT_FLOAT64	KIND_FLOAT64	symbol	*	production role name; explicit; collision: PTR / U8 / ... exist: the member kinds are KIND_
+NAT_FN	KIND_FN	symbol	*	production role name; explicit; collision: PTR / U8 / ... exist: the member kinds are KIND_
+NAT_FONT_H	NATIVE_FONT_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_FONT_MAX	FONT_MAX	symbol	*	production role name; role
+NAT_FORMAT_STR_MAX	LIB_FORMAT_STR_MAX	symbol	*	boot-segment library routine (lib_<ROM name>); explicit
+NAT_FRAME_	N64_FRAME_	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_FRAME_ADDR	N64_FRAME_ADDR	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_FRAME_MSG_REQUEST	FRAME_MSG_REQUEST	symbol	*	production role name; role
+NAT_FRAME_SLOT	N64_FRAME_SLOT	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_GBI_H	NATIVE_GBI_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_GFX2D_H	NATIVE_GFX2D_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_GFX3D_H	NATIVE_GFX3D_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_GFX_H	NATIVE_GFX_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_GFX_SPAN	GFX_SPAN	symbol	*	production role name; role
+NAT_GHOST_H	NATIVE_GHOST_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_GLUE_CMDS	N64_GLUE_CMDS	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_H	NATIVE_LAYOUT_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_HARNESS	N64_HARNESS	symbol	*	harness / serializer / address (n64_); explicit
+NAT_HEAP_ALLOC_H	NATIVE_HEAP_ALLOC_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_HEAP_H	NATIVE_HEAP_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_HEAP_HEADER_BYTES	HEAP_HEADER_BYTES	symbol	*	production role name; role
+NAT_HEAP_MAGIC	HEAP_MAGIC	symbol	*	production role name; role
+NAT_HEAP_MAGIC_WORD	N64_HEAP_MAGIC_WORD	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_HL_COUNT	HOST_LOCK_COUNT	symbol	*	production role name; family
+NAT_HL_HEAP	HOST_LOCK_HEAP	symbol	*	production role name; family
+NAT_HL_INPUT	HOST_LOCK_INPUT	symbol	*	production role name; family
+NAT_HL_SI	HOST_LOCK_SI	symbol	*	production role name; family
+NAT_HL_SND	HOST_LOCK_SND	symbol	*	production role name; family
+NAT_HL_TEXT	HOST_LOCK_TEXT	symbol	*	production role name; family
+NAT_HOOKS	N64_HOOKS	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_HOST_H	NATIVE_HOST_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_HW_H	NATIVE_HW_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_IDX	ARRAY_IDX	symbol	*	production role name; explicit
+NAT_IDX_H	NATIVE_ARRAY_IDX_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_INDEX_UNION_H	NATIVE_INDEX_UNION_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_INDEX_WORDS	INDEX_WORDS	symbol	*	production role name; role
+NAT_KERNEL_VIEW_H	NATIVE_KERNEL_VIEW_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_LANGUAGE_H	NATIVE_LANGUAGE_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_LEVEL_OBJ_H	NATIVE_LEVEL_OBJ_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_LIB_H	NATIVE_LIB_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_LINK	N64_LINK	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_LIST_CHECK	HOST_LIST_CHECK	symbol	*	production role name; explicit
+NAT_LIST_H	NATIVE_LIST_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_LOAD_BYTES	N64_LOAD_BYTES	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_LOCKS_H	NATIVE_MUTEXES_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_LOCK_COUNT	MUTEX_COUNT	symbol	*	production role name; family
+NAT_LOCK_FONT	MUTEX_FONT	symbol	*	production role name; family
+NAT_LOCK_HEAP	MUTEX_HEAP	symbol	*	production role name; family
+NAT_LOCK_IDS_H	NATIVE_MUTEX_IDS_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_LOCK_INPUT	MUTEX_INPUT	symbol	*	production role name; family
+NAT_LOCK_PAK	MUTEX_PAK	symbol	*	production role name; family
+NAT_LOCK_SOUND	MUTEX_SOUND	symbol	*	production role name; family
+NAT_MAX_CELLS	N64_MAX_CELLS	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_MAX_HOOKS	N64_MAX_HOOKS	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_MEMBER_	MEMBER_	symbol	*	production role name; explicit
+NAT_MEMBER_FN	MEMBER_FN	symbol	*	production role name; role
+NAT_MEMBER_INDEX	MEMBER_INDEX	symbol	*	production role name; role
+NAT_MEMBER_VALUE	MEMBER_VALUE	symbol	*	production role name; role
+NAT_NB_H	N64_NB_H	guard	*	include guard of the renamed header
+NAT_NONE_H	NATIVE_NONE_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_OH_BATTLE_MINE_TRIGGER	N64_OH_BATTLE_MINE_TRIGGER	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_OH_BATTLE_PICKUP_HANDLER	N64_OH_BATTLE_PICKUP_HANDLER	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_OH_ROM_8010D3C0	N64_OH_ROM_8010D3C0	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_OVERRUN_H	NATIVE_OVERRUN_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_PAK_IMAGE_H	NATIVE_PAK_IMAGE_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_PLATFORM_H	NATIVE_PLATFORM_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_PLATFORM_TYPES	PLATFORM_TYPES	symbol	*	production role name; role
+NAT_POOL	HOST_POOL	symbol	*	production role name; explicit; collision: COUNT / BUF_SIZE / POOL are common macro names
+NAT_POOL_CHECK	HOST_POOL_CHECK	symbol	*	production role name; explicit; collision: COUNT / BUF_SIZE / POOL are common macro names
+NAT_POOL_H	NATIVE_POOL_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_PROFILE_BLK_H	NATIVE_PROFILE_BLK_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_PROFILE_VIEW_H	NATIVE_PROFILE_VIEW_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_PTR	KIND_PTR	symbol	*	production role name; explicit; collision: PTR / U8 / ... exist: the member kinds are KIND_
+NAT_PTR_NONE	PTR_NONE	symbol	*	production role name; role
+NAT_QUEUES_H	NATIVE_SERVICE_QUEUES_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_Q_	QUEUE_	symbol	*	production role name; explicit
+NAT_Q_AI_EVENT	SERVICE_QUEUE_AI_EVENT	symbol	*	production role name; family
+NAT_Q_AUDIO_CLIENT	SERVICE_QUEUE_AUDIO_CLIENT	symbol	*	production role name; family
+NAT_Q_AUDIO_REPLY	SERVICE_QUEUE_AUDIO_REPLY	symbol	*	production role name; family
+NAT_Q_COUNT	SERVICE_QUEUE_COUNT	symbol	*	production role name; family; collision: QUEUE_COUNT / THREAD_AUDIO / THREAD_DMA exist in tools: the family is SERVICE_QUEUE_ / SERVICE_THREAD_
+NAT_Q_DMA	SERVICE_QUEUE_DMA	symbol	*	production role name; family
+NAT_Q_FRAME_REPLY	SERVICE_QUEUE_FRAME_REPLY	symbol	*	production role name; family
+NAT_Q_FRAME_REQUEST	SERVICE_QUEUE_FRAME_REQUEST	symbol	*	production role name; family
+NAT_Q_LOADER_LOCK	SERVICE_QUEUE_LOADER_LOCK	symbol	*	production role name; family
+NAT_Q_LOADER_REQUEST	SERVICE_QUEUE_LOADER_REQUEST	symbol	*	production role name; family
+NAT_Q_RUMBLE	SERVICE_QUEUE_RUMBLE	symbol	*	production role name; family
+NAT_Q_SI_EVENT	SERVICE_QUEUE_SI_EVENT	symbol	*	production role name; family
+NAT_Q_SND_CMD	SERVICE_QUEUE_SND_CMD	symbol	*	production role name; family
+NAT_RDRAM_BYTES	RDRAM_BYTES	symbol	*	production role name; role
+NAT_RECORD_AT	RECORD_AT	symbol	*	production role name; role
+NAT_RECORD_REUSE	RECORD_REUSE	symbol	*	production role name; role
+NAT_RESIDUE_VIEWS	N64_RESIDUE_VIEWS	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_RES_H	NATIVE_RES_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_RES_LANGS	RES_LANGS	symbol	*	production role name; role
+NAT_RES_LANG_FIRST	RES_LANG_FIRST	symbol	*	production role name; role
+NAT_RES_SAMPLE_RECORDS	RES_SAMPLE_RECORDS	symbol	*	production role name; role
+NAT_RES_SONGS	RES_SONGS	symbol	*	production role name; role
+NAT_RES_SONG_FIRST	RES_SONG_FIRST	symbol	*	production role name; role
+NAT_RES_SOUND_GROUPS	RES_SOUND_GROUPS	symbol	*	production role name; role
+NAT_RES_SOUND_POOL	RES_SOUND_POOL	symbol	*	production role name; role
+NAT_RES_STORE_MAX	RES_STORE_MAX	symbol	*	production role name; role
+NAT_RES_TYPED_H	NATIVE_RES_TYPED_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_ROAD_TABLE_H	NATIVE_ROAD_TABLE_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_RUMBLE_LOG	RUMBLE_LOG	symbol	*	production role name; role
+NAT_S16	KIND_S16	symbol	*	production role name; explicit; collision: PTR / U8 / ... exist: the member kinds are KIND_
+NAT_S32	KIND_S32	symbol	*	production role name; explicit; collision: PTR / U8 / ... exist: the member kinds are KIND_
+NAT_S3D_H	NATIVE_S3D_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_S64	KIND_S64	symbol	*	production role name; explicit; collision: PTR / U8 / ... exist: the member kinds are KIND_
+NAT_S8	KIND_S8	symbol	*	production role name; explicit; collision: PTR / U8 / ... exist: the member kinds are KIND_
+NAT_SCENE_ALLOCS	N64_SCENE_ALLOCS	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_SCENE_EMIT_H	NATIVE_SCENE_EMIT_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_SCENE_FIXES	N64_SCENE_FIXES	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_SCHED_MSG_PRENMI	SCHED_MSG_PRENMI	symbol	*	production role name; role
+NAT_SCHED_MSG_RETRACE	SCHED_MSG_RETRACE	symbol	*	production role name; role
+NAT_SEARCH_H	NATIVE_SEARCH_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_SEQ_H	NATIVE_SEQ_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_SER_H	N64_SER_H	guard	*	include guard of the renamed header
+NAT_SID_	SID_	symbol	*	production role name; explicit
+NAT_SID_AiVec3	SID_AiVec3	symbol	*	production role name; struct id
+NAT_SID_AngleVec	SID_AngleVec	symbol	*	production role name; struct id
+NAT_SID_AnimCamControls	SID_AnimCamControls	symbol	*	production role name; struct id
+NAT_SID_AnimCtl	SID_AnimCtl	symbol	*	production role name; struct id
+NAT_SID_AnimKey	SID_AnimKey	symbol	*	production role name; struct id
+NAT_SID_AnimObj	SID_AnimObj	symbol	*	production role name; struct id
+NAT_SID_AnimScene	SID_AnimScene	symbol	*	production role name; struct id
+NAT_SID_AntispinRow	SID_AntispinRow	symbol	*	production role name; struct id
+NAT_SID_ArrowPos	SID_ArrowPos	symbol	*	production role name; struct id
+NAT_SID_AudioBlock	SID_AudioBlock	symbol	*	production role name; struct id
+NAT_SID_AudioCmd	SID_AudioCmd	symbol	*	production role name; struct id
+NAT_SID_AudioConfiguration	SID_AudioConfiguration	symbol	*	production role name; struct id
+NAT_SID_AudioLoop	SID_AudioLoop	symbol	*	production role name; struct id
+NAT_SID_AudioOptionsRowData	SID_AudioOptionsRowData	symbol	*	production role name; struct id
+NAT_SID_AudioPieces	SID_AudioPieces	symbol	*	production role name; struct id
+NAT_SID_AudioState	SID_AudioState	symbol	*	production role name; struct id
+NAT_SID_AudioVoiceBlock	SID_AudioVoiceBlock	symbol	*	production role name; struct id
+NAT_SID_BadWordTable	SID_BadWordTable	symbol	*	production role name; struct id
+NAT_SID_BattleHud	SID_BattleHud	symbol	*	production role name; struct id
+NAT_SID_BattleLock	SID_BattleLock	symbol	*	production role name; struct id
+NAT_SID_BattleStat	SID_BattleStat	symbol	*	production role name; struct id
+NAT_SID_BboxVertex	SID_BboxVertex	symbol	*	production role name; struct id
+NAT_SID_Blit	SID_Blit	symbol	*	production role name; struct id
+NAT_SID_BlitDesc	SID_BlitDesc	symbol	*	production role name; struct id
+NAT_SID_BlitDescriptor	SID_BlitDescriptor	symbol	*	production role name; struct id
+NAT_SID_BlitTexture	SID_BlitTexture	symbol	*	production role name; struct id
+NAT_SID_Block	SID_Block	symbol	*	production role name; struct id
+NAT_SID_BodyCurve	SID_BodyCurve	symbol	*	production role name; struct id
+NAT_SID_BombSlots	SID_BombSlots	symbol	*	production role name; struct id
+NAT_SID_BombState	SID_BombState	symbol	*	production role name; struct id
+NAT_SID_BoxSlot	SID_BoxSlot	symbol	*	production role name; struct id
+NAT_SID_BoxWords	SID_BoxWords	symbol	*	production role name; struct id
+NAT_SID_CamHold	SID_CamHold	symbol	*	production role name; struct id
+NAT_SID_Car	SID_Car	symbol	*	production role name; struct id
+NAT_SID_CarBox	SID_CarBox	symbol	*	production role name; struct id
+NAT_SID_CarData	SID_CarData	symbol	*	production role name; struct id
+NAT_SID_CarEffectRec	SID_CarEffectRec	symbol	*	production role name; struct id
+NAT_SID_CarModelBuf	SID_CarModelBuf	symbol	*	production role name; struct id
+NAT_SID_CarModelSlot	SID_CarModelSlot	symbol	*	production role name; struct id
+NAT_SID_CarParamIdx	SID_CarParamIdx	symbol	*	production role name; struct id
+NAT_SID_CarParamVals	SID_CarParamVals	symbol	*	production role name; struct id
+NAT_SID_CarPartSlot	SID_CarPartSlot	symbol	*	production role name; struct id
+NAT_SID_CarParticle	SID_CarParticle	symbol	*	production role name; struct id
+NAT_SID_CarParticlePool	SID_CarParticlePool	symbol	*	production role name; struct id
+NAT_SID_CarRows	SID_CarRows	symbol	*	production role name; struct id
+NAT_SID_CarSelectArrowNodes	SID_CarSelectArrowNodes	symbol	*	production role name; struct id
+NAT_SID_CarSelectArrowNodes_1	SID_CarSelectArrowNodes_1	symbol	*	production role name; struct id
+NAT_SID_CarSelectBox	SID_CarSelectBox	symbol	*	production role name; struct id
+NAT_SID_CarSelectElement	SID_CarSelectElement	symbol	*	production role name; struct id
+NAT_SID_CarSelectEntry	SID_CarSelectEntry	symbol	*	production role name; struct id
+NAT_SID_CarSelectEntry_1	SID_CarSelectEntry_1	symbol	*	production role name; struct id
+NAT_SID_CarSelectFactors	SID_CarSelectFactors	symbol	*	production role name; struct id
+NAT_SID_CarSelectFactors_1	SID_CarSelectFactors_1	symbol	*	production role name; struct id
+NAT_SID_CarSelectModel	SID_CarSelectModel	symbol	*	production role name; struct id
+NAT_SID_CarSelectRowKinds	SID_CarSelectRowKinds	symbol	*	production role name; struct id
+NAT_SID_CarSelectRows	SID_CarSelectRows	symbol	*	production role name; struct id
+NAT_SID_CarSelectScreen	SID_CarSelectScreen	symbol	*	production role name; struct id
+NAT_SID_CarSelectSwatches	SID_CarSelectSwatches	symbol	*	production role name; struct id
+NAT_SID_CarSlot	SID_CarSlot	symbol	*	production role name; struct id
+NAT_SID_CarSndDef	SID_CarSndDef	symbol	*	production role name; struct id
+NAT_SID_CarSoundRecord	SID_CarSoundRecord	symbol	*	production role name; struct id
+NAT_SID_CarSoundSet	SID_CarSoundSet	symbol	*	production role name; struct id
+NAT_SID_CarSpec	SID_CarSpec	symbol	*	production role name; struct id
+NAT_SID_CarSpecPtr	SID_CarSpecPtr	symbol	*	production role name; struct id
+NAT_SID_CarTuning	SID_CarTuning	symbol	*	production role name; struct id
+NAT_SID_CarWheelLayer	SID_CarWheelLayer	symbol	*	production role name; struct id
+NAT_SID_Casing	SID_Casing	symbol	*	production role name; struct id
+NAT_SID_CasingPool	SID_CasingPool	symbol	*	production role name; struct id
+NAT_SID_ChannelLink	SID_ChannelLink	symbol	*	production role name; struct id
+NAT_SID_ChannelState	SID_ChannelState	symbol	*	production role name; struct id
+NAT_SID_ChaseLiftDir	SID_ChaseLiftDir	symbol	*	production role name; struct id
+NAT_SID_ChaseOffsetDir	SID_ChaseOffsetDir	symbol	*	production role name; struct id
+NAT_SID_CheatCode	SID_CheatCode	symbol	*	production role name; struct id
+NAT_SID_Checkpoint	SID_Checkpoint	symbol	*	production role name; struct id
+NAT_SID_CheckpointCellsTail	SID_CheckpointCellsTail	symbol	*	production role name; struct id
+NAT_SID_CirConsts	SID_CirConsts	symbol	*	production role name; struct id
+NAT_SID_CirModel	SID_CirModel	symbol	*	production role name; struct id
+NAT_SID_CircuitScoreRow	SID_CircuitScoreRow	symbol	*	production role name; struct id
+NAT_SID_CircuitStat	SID_CircuitStat	symbol	*	production role name; struct id
+NAT_SID_CodebookNode	SID_CodebookNode	symbol	*	production role name; struct id
+NAT_SID_CoinIcon	SID_CoinIcon	symbol	*	production role name; struct id
+NAT_SID_CoinIconName	SID_CoinIconName	symbol	*	production role name; struct id
+NAT_SID_CoinObjects	SID_CoinObjects	symbol	*	production role name; struct id
+NAT_SID_CollPoly	SID_CollPoly	symbol	*	production role name; struct id
+NAT_SID_CollVert	SID_CollVert	symbol	*	production role name; struct id
+NAT_SID_ControlInput	SID_ControlInput	symbol	*	production role name; struct id
+NAT_SID_ControlSource	SID_ControlSource	symbol	*	production role name; struct id
+NAT_SID_CurveEntry	SID_CurveEntry	symbol	*	production role name; struct id
+NAT_SID_CurvePoint	SID_CurvePoint	symbol	*	production role name; struct id
+NAT_SID_DecalNode	SID_DecalNode	symbol	*	production role name; struct id
+NAT_SID_DecalPool	SID_DecalPool	symbol	*	production role name; struct id
+NAT_SID_DlRect	SID_DlRect	symbol	*	production role name; struct id
+NAT_SID_EffectEntity	SID_EffectEntity	symbol	*	production role name; struct id
+NAT_SID_EffectNode	SID_EffectNode	symbol	*	production role name; struct id
+NAT_SID_EffectObj	SID_EffectObj	symbol	*	production role name; struct id
+NAT_SID_Emitter	SID_Emitter	symbol	*	production role name; struct id
+NAT_SID_EntityPool	SID_EntityPool	symbol	*	production role name; struct id
+NAT_SID_EventList	SID_EventList	symbol	*	production role name; struct id
+NAT_SID_EventNode	SID_EventNode	symbol	*	production role name; struct id
+NAT_SID_FePakList	SID_FePakList	symbol	*	production role name; struct id
+NAT_SID_FePakOverlay	SID_FePakOverlay	symbol	*	production role name; struct id
+NAT_SID_FePakPage	SID_FePakPage	symbol	*	production role name; struct id
+NAT_SID_FixedCamRecord	SID_FixedCamRecord	symbol	*	production role name; struct id
+NAT_SID_FogColor	SID_FogColor	symbol	*	production role name; struct id
+NAT_SID_FogRegionList	SID_FogRegionList	symbol	*	production role name; struct id
+NAT_SID_FogRegionTab	SID_FogRegionTab	symbol	*	production role name; struct id
+NAT_SID_FontGlyphs	SID_FontGlyphs	symbol	*	production role name; struct id
+NAT_SID_FontRecord	SID_FontRecord	symbol	*	production role name; struct id
+NAT_SID_FxDescriptor	SID_FxDescriptor	symbol	*	production role name; struct id
+NAT_SID_FxNode	SID_FxNode	symbol	*	production role name; struct id
+NAT_SID_FxPool	SID_FxPool	symbol	*	production role name; struct id
+NAT_SID_GateNodes	SID_GateNodes	symbol	*	production role name; struct id
+NAT_SID_GearRatios	SID_GearRatios	symbol	*	production role name; struct id
+NAT_SID_GearScaleRow	SID_GearScaleRow	symbol	*	production role name; struct id
+NAT_SID_GfxCmd	SID_GfxCmd	symbol	*	production role name; struct id
+NAT_SID_GfxCommandRecord	SID_GfxCommandRecord	symbol	*	production role name; struct id
+NAT_SID_GhostBind	SID_GhostBind	symbol	*	production role name; struct id
+NAT_SID_GhostDataHandle	SID_GhostDataHandle	symbol	*	production role name; struct id
+NAT_SID_GhostHandle	SID_GhostHandle	symbol	*	production role name; struct id
+NAT_SID_GhostHeader	SID_GhostHeader	symbol	*	production role name; struct id
+NAT_SID_GhostRecord	SID_GhostRecord	symbol	*	production role name; struct id
+NAT_SID_GhostRefA	SID_GhostRefA	symbol	*	production role name; struct id
+NAT_SID_GhostRefB	SID_GhostRefB	symbol	*	production role name; struct id
+NAT_SID_GhostRefHeadA	SID_GhostRefHeadA	symbol	*	production role name; struct id
+NAT_SID_GhostRefHeadB	SID_GhostRefHeadB	symbol	*	production role name; struct id
+NAT_SID_GhostSlotTable	SID_GhostSlotTable	symbol	*	production role name; struct id
+NAT_SID_HandleSlot	SID_HandleSlot	symbol	*	production role name; struct id
+NAT_SID_HandleSlotArray	SID_HandleSlotArray	symbol	*	production role name; struct id
+NAT_SID_HealthBar	SID_HealthBar	symbol	*	production role name; struct id
+NAT_SID_HealthColor	SID_HealthColor	symbol	*	production role name; struct id
+NAT_SID_Heap	SID_Heap	symbol	*	production role name; struct id
+NAT_SID_HeapBlockHeader	SID_HeapBlockHeader	symbol	*	production role name; struct id
+NAT_SID_HeapHandleTable	SID_HeapHandleTable	symbol	*	production role name; struct id
+NAT_SID_HeapPoisonBlock	SID_HeapPoisonBlock	symbol	*	production role name; struct id
+NAT_SID_HighName	SID_HighName	symbol	*	production role name; struct id
+NAT_SID_HudAnchorRow	SID_HudAnchorRow	symbol	*	production role name; struct id
+NAT_SID_HudIcon	SID_HudIcon	symbol	*	production role name; struct id
+NAT_SID_HudNameSlot	SID_HudNameSlot	symbol	*	production role name; struct id
+NAT_SID_HudShifterSlot	SID_HudShifterSlot	symbol	*	production role name; struct id
+NAT_SID_HudXY	SID_HudXY	symbol	*	production role name; struct id
+NAT_SID_HwVoiceBlock	SID_HwVoiceBlock	symbol	*	production role name; struct id
+NAT_SID_HwVoiceSlots	SID_HwVoiceSlots	symbol	*	production role name; struct id
+NAT_SID_ImpactPoint	SID_ImpactPoint	symbol	*	production role name; struct id
+NAT_SID_InflateWindow	SID_InflateWindow	symbol	*	production role name; struct id
+NAT_SID_KeymapEntry	SID_KeymapEntry	symbol	*	production role name; struct id
+NAT_SID_LangStringTable	SID_LangStringTable	symbol	*	production role name; struct id
+NAT_SID_LangText	SID_LangText	symbol	*	production role name; struct id
+NAT_SID_LanguageName	SID_LanguageName	symbol	*	production role name; struct id
+NAT_SID_LapColor	SID_LapColor	symbol	*	production role name; struct id
+NAT_SID_LayerEntry	SID_LayerEntry	symbol	*	production role name; struct id
+NAT_SID_LevelObjPool	SID_LevelObjPool	symbol	*	production role name; struct id
+NAT_SID_LevelObject	SID_LevelObject	symbol	*	production role name; struct id
+NAT_SID_LightDef	SID_LightDef	symbol	*	production role name; struct id
+NAT_SID_ListenerNode	SID_ListenerNode	symbol	*	production role name; struct id
+NAT_SID_MacroCommand	SID_MacroCommand	symbol	*	production role name; struct id
+NAT_SID_MacroEntry	SID_MacroEntry	symbol	*	production role name; struct id
+NAT_SID_Mat3x3	SID_Mat3x3	symbol	*	production role name; struct id
+NAT_SID_MenuConsts	SID_MenuConsts	symbol	*	production role name; struct id
+NAT_SID_MenuFade	SID_MenuFade	symbol	*	production role name; struct id
+NAT_SID_MenuLayout	SID_MenuLayout	symbol	*	production role name; struct id
+NAT_SID_MenuNames	SID_MenuNames	symbol	*	production role name; struct id
+NAT_SID_MenuRow	SID_MenuRow	symbol	*	production role name; struct id
+NAT_SID_MidiChannelControls	SID_MidiChannelControls	symbol	*	production role name; struct id
+NAT_SID_ModeConsts	SID_ModeConsts	symbol	*	production role name; struct id
+NAT_SID_ModeNames	SID_ModeNames	symbol	*	production role name; struct id
+NAT_SID_ModeRecord	SID_ModeRecord	symbol	*	production role name; struct id
+NAT_SID_ModeRecord_1	SID_ModeRecord_1	symbol	*	production role name; struct id
+NAT_SID_ModelLevelSave	SID_ModelLevelSave	symbol	*	production role name; struct id
+NAT_SID_ModelNode	SID_ModelNode	symbol	*	production role name; struct id
+NAT_SID_ModelRec	SID_ModelRec	symbol	*	production role name; struct id
+NAT_SID_MountRow	SID_MountRow	symbol	*	production role name; struct id
+NAT_SID_MountVec	SID_MountVec	symbol	*	production role name; struct id
+NAT_SID_MovcollBody	SID_MovcollBody	symbol	*	production role name; struct id
+NAT_SID_MovcollItem	SID_MovcollItem	symbol	*	production role name; struct id
+NAT_SID_MovcollRec	SID_MovcollRec	symbol	*	production role name; struct id
+NAT_SID_MovingCollisionItems	SID_MovingCollisionItems	symbol	*	production role name; struct id
+NAT_SID_Mtx4F	SID_Mtx4F	symbol	*	production role name; struct id
+NAT_SID_MusicState	SID_MusicState	symbol	*	production role name; struct id
+NAT_SID_NAME	SID_NAME	symbol	*	production role name; struct id
+NAT_SID_NameBoard	SID_NameBoard	symbol	*	production role name; struct id
+NAT_SID_NameBoard_1	SID_NameBoard_1	symbol	*	production role name; struct id
+NAT_SID_NameBuffer	SID_NameBuffer	symbol	*	production role name; struct id
+NAT_SID_NameEntrySource	SID_NameEntrySource	symbol	*	production role name; struct id
+NAT_SID_NavRecords	SID_NavRecords	symbol	*	production role name; struct id
+NAT_SID_NlFontGlyph	SID_NlFontGlyph	symbol	*	production role name; struct id
+NAT_SID_NlFontMetrics	SID_NlFontMetrics	symbol	*	production role name; struct id
+NAT_SID_NlModel	SID_NlModel	symbol	*	production role name; struct id
+NAT_SID_NlModelLevel	SID_NlModelLevel	symbol	*	production role name; struct id
+NAT_SID_NlPalette	SID_NlPalette	symbol	*	production role name; struct id
+NAT_SID_NlRoutePt8	SID_NlRoutePt8	symbol	*	production role name; struct id
+NAT_SID_NlTexture	SID_NlTexture	symbol	*	production role name; struct id
+NAT_SID_NodeLights	SID_NodeLights	symbol	*	production role name; struct id
+NAT_SID_OSScClient	SID_OSScClient	symbol	*	production role name; struct id
+NAT_SID_OSScSize	SID_OSScSize	symbol	*	production role name; struct id
+NAT_SID_OSScTask	SID_OSScTask	symbol	*	production role name; struct id
+NAT_SID_OSSched	SID_OSSched	symbol	*	production role name; struct id
+NAT_SID_OSViFieldRegs	SID_OSViFieldRegs	symbol	*	production role name; struct id
+NAT_SID_OSViMode	SID_OSViMode	symbol	*	production role name; struct id
+NAT_SID_ObjNode	SID_ObjNode	symbol	*	production role name; struct id
+NAT_SID_ObjPool	SID_ObjPool	symbol	*	production role name; struct id
+NAT_SID_ObjTreeNode	SID_ObjTreeNode	symbol	*	production role name; struct id
+NAT_SID_ObjectModel	SID_ObjectModel	symbol	*	production role name; struct id
+NAT_SID_ObstacleStat	SID_ObstacleStat	symbol	*	production role name; struct id
+NAT_SID_OptionsNode	SID_OptionsNode	symbol	*	production role name; struct id
+NAT_SID_PadAxis	SID_PadAxis	symbol	*	production role name; struct id
+NAT_SID_PadCalib	SID_PadCalib	symbol	*	production role name; struct id
+NAT_SID_PadRepeatTs	SID_PadRepeatTs	symbol	*	production role name; struct id
+NAT_SID_PadState	SID_PadState	symbol	*	production role name; struct id
+NAT_SID_PadStick	SID_PadStick	symbol	*	production role name; struct id
+NAT_SID_PadWord	SID_PadWord	symbol	*	production role name; struct id
+NAT_SID_PakEntry	SID_PakEntry	symbol	*	production role name; struct id
+NAT_SID_PakEntrySlot	SID_PakEntrySlot	symbol	*	production role name; struct id
+NAT_SID_PakFileText	SID_PakFileText	symbol	*	production role name; struct id
+NAT_SID_PakImageObj	SID_PakImageObj	symbol	*	production role name; struct id
+NAT_SID_PakNote	SID_PakNote	symbol	*	production role name; struct id
+NAT_SID_PakNoteBlock	SID_PakNoteBlock	symbol	*	production role name; struct id
+NAT_SID_PakNoteHandle	SID_PakNoteHandle	symbol	*	production role name; struct id
+NAT_SID_PakPortSlot	SID_PakPortSlot	symbol	*	production role name; struct id
+NAT_SID_PakState	SID_PakState	symbol	*	production role name; struct id
+NAT_SID_Particle	SID_Particle	symbol	*	production role name; struct id
+NAT_SID_ParticlePool	SID_ParticlePool	symbol	*	production role name; struct id
+NAT_SID_PausePos	SID_PausePos	symbol	*	production role name; struct id
+NAT_SID_PiList	SID_PiList	symbol	*	production role name; struct id
+NAT_SID_PiRequest	SID_PiRequest	symbol	*	production role name; struct id
+NAT_SID_PickSlot	SID_PickSlot	symbol	*	production role name; struct id
+NAT_SID_PickSlots	SID_PickSlots	symbol	*	production role name; struct id
+NAT_SID_PickTab	SID_PickTab	symbol	*	production role name; struct id
+NAT_SID_PlaceLayout	SID_PlaceLayout	symbol	*	production role name; struct id
+NAT_SID_PlaceRow	SID_PlaceRow	symbol	*	production role name; struct id
+NAT_SID_PlacementKeyBlock	SID_PlacementKeyBlock	symbol	*	production role name; struct id
+NAT_SID_PlayerRec	SID_PlayerRec	symbol	*	production role name; struct id
+NAT_SID_PlayersConsts	SID_PlayersConsts	symbol	*	production role name; struct id
+NAT_SID_PlayersLayout	SID_PlayersLayout	symbol	*	production role name; struct id
+NAT_SID_PlayersNames	SID_PlayersNames	symbol	*	production role name; struct id
+NAT_SID_PlayersPanel	SID_PlayersPanel	symbol	*	production role name; struct id
+NAT_SID_PlaygameState	SID_PlaygameState	symbol	*	production role name; struct id
+NAT_SID_PointList	SID_PointList	symbol	*	production role name; struct id
+NAT_SID_PointListSlot	SID_PointListSlot	symbol	*	production role name; struct id
+NAT_SID_PolyRecord	SID_PolyRecord	symbol	*	production role name; struct id
+NAT_SID_PolyVertex	SID_PolyVertex	symbol	*	production role name; struct id
+NAT_SID_PoolPtrs	SID_PoolPtrs	symbol	*	production role name; struct id
+NAT_SID_PosRow16	SID_PosRow16	symbol	*	production role name; struct id
+NAT_SID_ProfileBlock	SID_ProfileBlock	symbol	*	production role name; struct id
+NAT_SID_ProfileCursor	SID_ProfileCursor	symbol	*	production role name; struct id
+NAT_SID_ProfileData	SID_ProfileData	symbol	*	production role name; struct id
+NAT_SID_ProfileGhostBlock	SID_ProfileGhostBlock	symbol	*	production role name; struct id
+NAT_SID_ProfileRef	SID_ProfileRef	symbol	*	production role name; struct id
+NAT_SID_ProfileSelection	SID_ProfileSelection	symbol	*	production role name; struct id
+NAT_SID_ProfileSlot	SID_ProfileSlot	symbol	*	production role name; struct id
+NAT_SID_ProfileSlotBlock	SID_ProfileSlotBlock	symbol	*	production role name; struct id
+NAT_SID_PromptBox	SID_PromptBox	symbol	*	production role name; struct id
+NAT_SID_QuadCorner	SID_QuadCorner	symbol	*	production role name; struct id
+NAT_SID_RandomName	SID_RandomName	symbol	*	production role name; struct id
+NAT_SID_RankIds	SID_RankIds	symbol	*	production role name; struct id
+NAT_SID_RankWeights	SID_RankWeights	symbol	*	production role name; struct id
+NAT_SID_Rect16	SID_Rect16	symbol	*	production role name; struct id
+NAT_SID_ResSlot	SID_ResSlot	symbol	*	production role name; struct id
+NAT_SID_ResourceRange	SID_ResourceRange	symbol	*	production role name; struct id
+NAT_SID_ResultsBox	SID_ResultsBox	symbol	*	production role name; struct id
+NAT_SID_ResultsLayout	SID_ResultsLayout	symbol	*	production role name; struct id
+NAT_SID_ResultsRow	SID_ResultsRow	symbol	*	production role name; struct id
+NAT_SID_Rgba8	SID_Rgba8	symbol	*	production role name; struct id
+NAT_SID_RoadBranch	SID_RoadBranch	symbol	*	production role name; struct id
+NAT_SID_RoadBranchTable	SID_RoadBranchTable	symbol	*	production role name; struct id
+NAT_SID_RoadHeader	SID_RoadHeader	symbol	*	production role name; struct id
+NAT_SID_RoadPoint	SID_RoadPoint	symbol	*	production role name; struct id
+NAT_SID_RoadResource	SID_RoadResource	symbol	*	production role name; struct id
+NAT_SID_Route	SID_Route	symbol	*	production role name; struct id
+NAT_SID_RoutePoints	SID_RoutePoints	symbol	*	production role name; struct id
+NAT_SID_RoutePtsBlock	SID_RoutePtsBlock	symbol	*	production role name; struct id
+NAT_SID_RumbleBoxSlot	SID_RumbleBoxSlot	symbol	*	production role name; struct id
+NAT_SID_S3dGroup	SID_S3dGroup	symbol	*	production role name; struct id
+NAT_SID_S3dListener	SID_S3dListener	symbol	*	production role name; struct id
+NAT_SID_S3dRunningNode	SID_S3dRunningNode	symbol	*	production role name; struct id
+NAT_SID_S3dWaitingNode	SID_S3dWaitingNode	symbol	*	production role name; struct id
+NAT_SID_STRUCT	SID_STRUCT	symbol	*	production role name; struct id
+NAT_SID_SampleBank	SID_SampleBank	symbol	*	production role name; struct id
+NAT_SID_SampleCacheLine	SID_SampleCacheLine	symbol	*	production role name; struct id
+NAT_SID_SampleInfo	SID_SampleInfo	symbol	*	production role name; struct id
+NAT_SID_SampleRecord	SID_SampleRecord	symbol	*	production role name; struct id
+NAT_SID_SampleRecords	SID_SampleRecords	symbol	*	production role name; struct id
+NAT_SID_SampleSource	SID_SampleSource	symbol	*	production role name; struct id
+NAT_SID_SceneObj	SID_SceneObj	symbol	*	production role name; struct id
+NAT_SID_ScorchRing	SID_ScorchRing	symbol	*	production role name; struct id
+NAT_SID_ScreenDims	SID_ScreenDims	symbol	*	production role name; struct id
+NAT_SID_ScreenDimsRef	SID_ScreenDimsRef	symbol	*	production role name; struct id
+NAT_SID_ScreenObject	SID_ScreenObject	symbol	*	production role name; struct id
+NAT_SID_ScreenRow	SID_ScreenRow	symbol	*	production role name; struct id
+NAT_SID_ScreenRow_1	SID_ScreenRow_1	symbol	*	production role name; struct id
+NAT_SID_ScrollPoint	SID_ScrollPoint	symbol	*	production role name; struct id
+NAT_SID_SeqData	SID_SeqData	symbol	*	production role name; struct id
+NAT_SID_SequenceContext	SID_SequenceContext	symbol	*	production role name; struct id
+NAT_SID_SequenceNode	SID_SequenceNode	symbol	*	production role name; struct id
+NAT_SID_SequenceRequest	SID_SequenceRequest	symbol	*	production role name; struct id
+NAT_SID_ShieldBubble	SID_ShieldBubble	symbol	*	production role name; struct id
+NAT_SID_SkidMark	SID_SkidMark	symbol	*	production role name; struct id
+NAT_SID_SkidPool	SID_SkidPool	symbol	*	production role name; struct id
+NAT_SID_SkillRow	SID_SkillRow	symbol	*	production role name; struct id
+NAT_SID_SlotQuadColor	SID_SlotQuadColor	symbol	*	production role name; struct id
+NAT_SID_SlotStatus	SID_SlotStatus	symbol	*	production role name; struct id
+NAT_SID_SndCmdQueue	SID_SndCmdQueue	symbol	*	production role name; struct id
+NAT_SID_SndCmdSlot	SID_SndCmdSlot	symbol	*	production role name; struct id
+NAT_SID_SndEventSlot	SID_SndEventSlot	symbol	*	production role name; struct id
+NAT_SID_SndFxResource	SID_SndFxResource	symbol	*	production role name; struct id
+NAT_SID_SndGroupBlock	SID_SndGroupBlock	symbol	*	production role name; struct id
+NAT_SID_SndGroupSlot	SID_SndGroupSlot	symbol	*	production role name; struct id
+NAT_SID_SndListener	SID_SndListener	symbol	*	production role name; struct id
+NAT_SID_SndNode	SID_SndNode	symbol	*	production role name; struct id
+NAT_SID_SndNodeList	SID_SndNodeList	symbol	*	production role name; struct id
+NAT_SID_SndPriorityNode	SID_SndPriorityNode	symbol	*	production role name; struct id
+NAT_SID_SndPriorityTree	SID_SndPriorityTree	symbol	*	production role name; struct id
+NAT_SID_SongRow	SID_SongRow	symbol	*	production role name; struct id
+NAT_SID_SpeedoSlot	SID_SpeedoSlot	symbol	*	production role name; struct id
+NAT_SID_StandingsName	SID_StandingsName	symbol	*	production role name; struct id
+NAT_SID_StandingsText	SID_StandingsText	symbol	*	production role name; struct id
+NAT_SID_StatBar	SID_StatBar	symbol	*	production role name; struct id
+NAT_SID_StaticPtrs	SID_StaticPtrs	symbol	*	production role name; struct id
+NAT_SID_StuntIcon	SID_StuntIcon	symbol	*	production role name; struct id
+NAT_SID_StuntIconRing	SID_StuntIconRing	symbol	*	production role name; struct id
+NAT_SID_StuntScore	SID_StuntScore	symbol	*	production role name; struct id
+NAT_SID_StuntStat	SID_StuntStat	symbol	*	production role name; struct id
+NAT_SID_StuntTrick	SID_StuntTrick	symbol	*	production role name; struct id
+NAT_SID_SurfaceCurve	SID_SurfaceCurve	symbol	*	production role name; struct id
+NAT_SID_SurfacePushTable	SID_SurfacePushTable	symbol	*	production role name; struct id
+NAT_SID_T	SID_T	symbol	*	production role name; struct id
+NAT_SID_Target	SID_Target	symbol	*	production role name; struct id
+NAT_SID_TargetData	SID_TargetData	symbol	*	production role name; struct id
+NAT_SID_TexAnimModel	SID_TexAnimModel	symbol	*	production role name; struct id
+NAT_SID_TexAnimResource	SID_TexAnimResource	symbol	*	production role name; struct id
+NAT_SID_TexAnimRow	SID_TexAnimRow	symbol	*	production role name; struct id
+NAT_SID_TexDefRef	SID_TexDefRef	symbol	*	production role name; struct id
+NAT_SID_TexEntry	SID_TexEntry	symbol	*	production role name; struct id
+NAT_SID_TexItem	SID_TexItem	symbol	*	production role name; struct id
+NAT_SID_TexSequence	SID_TexSequence	symbol	*	production role name; struct id
+NAT_SID_TextBank	SID_TextBank	symbol	*	production role name; struct id
+NAT_SID_TextDefaults	SID_TextDefaults	symbol	*	production role name; struct id
+NAT_SID_TextFontTables	SID_TextFontTables	symbol	*	production role name; struct id
+NAT_SID_Texture36	SID_Texture36	symbol	*	production role name; struct id
+NAT_SID_TextureBank	SID_TextureBank	symbol	*	production role name; struct id
+NAT_SID_TextureNameTable	SID_TextureNameTable	symbol	*	production role name; struct id
+NAT_SID_TextureRecords	SID_TextureRecords	symbol	*	production role name; struct id
+NAT_SID_TimeDigitRow	SID_TimeDigitRow	symbol	*	production role name; struct id
+NAT_SID_TireDesc	SID_TireDesc	symbol	*	production role name; struct id
+NAT_SID_TireScaleRow	SID_TireScaleRow	symbol	*	production role name; struct id
+NAT_SID_TorqueCurve	SID_TorqueCurve	symbol	*	production role name; struct id
+NAT_SID_TorqueFactorRow	SID_TorqueFactorRow	symbol	*	production role name; struct id
+NAT_SID_TrackGeomCells	SID_TrackGeomCells	symbol	*	production role name; struct id
+NAT_SID_TrackLight	SID_TrackLight	symbol	*	production role name; struct id
+NAT_SID_TrackRowDefaults	SID_TrackRowDefaults	symbol	*	production role name; struct id
+NAT_SID_TrackVenueCopy	SID_TrackVenueCopy	symbol	*	production role name; struct id
+NAT_SID_TrackVenueDl	SID_TrackVenueDl	symbol	*	production role name; struct id
+NAT_SID_TrailPool	SID_TrailPool	symbol	*	production role name; struct id
+NAT_SID_TrailSeg	SID_TrailSeg	symbol	*	production role name; struct id
+NAT_SID_UiBox	SID_UiBox	symbol	*	production role name; struct id
+NAT_SID_UiBoxRef	SID_UiBoxRef	symbol	*	production role name; struct id
+NAT_SID_UnlockCarRow	SID_UnlockCarRow	symbol	*	production role name; struct id
+NAT_SID_UnlockCircuitRow	SID_UnlockCircuitRow	symbol	*	production role name; struct id
+NAT_SID_UnlockEngineRow	SID_UnlockEngineRow	symbol	*	production role name; struct id
+NAT_SID_UnlockFrameRow	SID_UnlockFrameRow	symbol	*	production role name; struct id
+NAT_SID_UnlockRec	SID_UnlockRec	symbol	*	production role name; struct id
+NAT_SID_UnlockRec_1	SID_UnlockRec_1	symbol	*	production role name; struct id
+NAT_SID_UnlockTireRow	SID_UnlockTireRow	symbol	*	production role name; struct id
+NAT_SID_UnlockTrackRow	SID_UnlockTrackRow	symbol	*	production role name; struct id
+NAT_SID_UnlockTransRow	SID_UnlockTransRow	symbol	*	production role name; struct id
+NAT_SID_VenueNode	SID_VenueNode	symbol	*	production role name; struct id
+NAT_SID_VenuePlacements	SID_VenuePlacements	symbol	*	production role name; struct id
+NAT_SID_VenueRibbon	SID_VenueRibbon	symbol	*	production role name; struct id
+NAT_SID_VenueSceneBlock	SID_VenueSceneBlock	symbol	*	production role name; struct id
+NAT_SID_VenueSceneRef	SID_VenueSceneRef	symbol	*	production role name; struct id
+NAT_SID_VenueSlot	SID_VenueSlot	symbol	*	production role name; struct id
+NAT_SID_VidNode	SID_VidNode	symbol	*	production role name; struct id
+NAT_SID_VideoNode	SID_VideoNode	symbol	*	production role name; struct id
+NAT_SID_View	SID_View	symbol	*	production role name; struct id
+NAT_SID_ViewClipTab	SID_ViewClipTab	symbol	*	production role name; struct id
+NAT_SID_ViewDesc	SID_ViewDesc	symbol	*	production role name; struct id
+NAT_SID_ViewFogTab	SID_ViewFogTab	symbol	*	production role name; struct id
+NAT_SID_ViewRecord	SID_ViewRecord	symbol	*	production role name; struct id
+NAT_SID_VoiceEntity	SID_VoiceEntity	symbol	*	production role name; struct id
+NAT_SID_VoiceHandleState	SID_VoiceHandleState	symbol	*	production role name; struct id
+NAT_SID_VoiceLevelLink	SID_VoiceLevelLink	symbol	*	production role name; struct id
+NAT_SID_VoicePriorityLink	SID_VoicePriorityLink	symbol	*	production role name; struct id
+NAT_SID_VoiceReq	SID_VoiceReq	symbol	*	production role name; struct id
+NAT_SID_VoiceReqFreeList	SID_VoiceReqFreeList	symbol	*	production role name; struct id
+NAT_SID_VoiceSlot	SID_VoiceSlot	symbol	*	production role name; struct id
+NAT_SID_VoiceSlotView	SID_VoiceSlotView	symbol	*	production role name; struct id
+NAT_SID_VoiceState	SID_VoiceState	symbol	*	production role name; struct id
+NAT_SID_Vp16	SID_Vp16	symbol	*	production role name; struct id
+NAT_SID_VtxRec	SID_VtxRec	symbol	*	production role name; struct id
+NAT_SID_WeaponPool	SID_WeaponPool	symbol	*	production role name; struct id
+NAT_SID_WeaponRec	SID_WeaponRec	symbol	*	production role name; struct id
+NAT_SID_WheelLimits	SID_WheelLimits	symbol	*	production role name; struct id
+NAT_SID_WheelLimitsRear	SID_WheelLimitsRear	symbol	*	production role name; struct id
+NAT_SID_WorldHdr	SID_WorldHdr	symbol	*	production role name; struct id
+NAT_SID_WorldHdrEntry	SID_WorldHdrEntry	symbol	*	production role name; struct id
+NAT_SID_Xform	SID_Xform	symbol	*	production role name; struct id
+NAT_SID_XformOwnerRow	SID_XformOwnerRow	symbol	*	production role name; struct id
+NAT_SID_XformSlot	SID_XformSlot	symbol	*	production role name; struct id
+NAT_SID_after_title_visits_t	SID_after_title_visits_t	symbol	*	production role name; struct id
+NAT_SID_ai_base_t	SID_ai_base_t	symbol	*	production role name; struct id
+NAT_SID_ai_buffers_t	SID_ai_buffers_t	symbol	*	production role name; struct id
+NAT_SID_ai_list_t	SID_ai_list_t	symbol	*	production role name; struct id
+NAT_SID_ai_prev_t	SID_ai_prev_t	symbol	*	production role name; struct id
+NAT_SID_ai_settings_t	SID_ai_settings_t	symbol	*	production role name; struct id
+NAT_SID_antispin_gain_t	SID_antispin_gain_t	symbol	*	production role name; struct id
+NAT_SID_arena_start_speed_scale_t	SID_arena_start_speed_scale_t	symbol	*	production role name; struct id
+NAT_SID_arr_8002E580_t	SID_arr_8002E580_t	symbol	*	production role name; struct id
+NAT_SID_arr_80037FA8_t	SID_arr_80037FA8_t	symbol	*	production role name; struct id
+NAT_SID_arr_800385A8_t	SID_arr_800385A8_t	symbol	*	production role name; struct id
+NAT_SID_arr_8003C618_t	SID_arr_8003C618_t	symbol	*	production role name; struct id
+NAT_SID_arr_8003CE20_t	SID_arr_8003CE20_t	symbol	*	production role name; struct id
+NAT_SID_arr_8003E228_t	SID_arr_8003E228_t	symbol	*	production role name; struct id
+NAT_SID_arr_80042230_t	SID_arr_80042230_t	symbol	*	production role name; struct id
+NAT_SID_arr_8004FA50_t	SID_arr_8004FA50_t	symbol	*	production role name; struct id
+NAT_SID_arr_8004FDA0_t	SID_arr_8004FDA0_t	symbol	*	production role name; struct id
+NAT_SID_arr_8004FF28_t	SID_arr_8004FF28_t	symbol	*	production role name; struct id
+NAT_SID_arr_800502B0_t	SID_arr_800502B0_t	symbol	*	production role name; struct id
+NAT_SID_arr_80050648_t	SID_arr_80050648_t	symbol	*	production role name; struct id
+NAT_SID_arr_80056230_t	SID_arr_80056230_t	symbol	*	production role name; struct id
+NAT_SID_arr_801102B4_t	SID_arr_801102B4_t	symbol	*	production role name; struct id
+NAT_SID_arr_80111794_t	SID_arr_80111794_t	symbol	*	production role name; struct id
+NAT_SID_arr_801117A4_t	SID_arr_801117A4_t	symbol	*	production role name; struct id
+NAT_SID_arr_801140F8_t	SID_arr_801140F8_t	symbol	*	production role name; struct id
+NAT_SID_arr_80114190_t	SID_arr_80114190_t	symbol	*	production role name; struct id
+NAT_SID_arr_80114194_t	SID_arr_80114194_t	symbol	*	production role name; struct id
+NAT_SID_arr_80114198_t	SID_arr_80114198_t	symbol	*	production role name; struct id
+NAT_SID_arr_8011419C_t	SID_arr_8011419C_t	symbol	*	production role name; struct id
+NAT_SID_arr_80114750_t	SID_arr_80114750_t	symbol	*	production role name; struct id
+NAT_SID_arr_80114A0C_t	SID_arr_80114A0C_t	symbol	*	production role name; struct id
+NAT_SID_arr_80115D88_t	SID_arr_80115D88_t	symbol	*	production role name; struct id
+NAT_SID_arr_80116148_t	SID_arr_80116148_t	symbol	*	production role name; struct id
+NAT_SID_arr_80116168_t	SID_arr_80116168_t	symbol	*	production role name; struct id
+NAT_SID_arr_80116198_t	SID_arr_80116198_t	symbol	*	production role name; struct id
+NAT_SID_arr_8011650C_t	SID_arr_8011650C_t	symbol	*	production role name; struct id
+NAT_SID_arr_80116DE4_t	SID_arr_80116DE4_t	symbol	*	production role name; struct id
+NAT_SID_arr_80118E34_t	SID_arr_80118E34_t	symbol	*	production role name; struct id
+NAT_SID_arr_8011ADC0_t	SID_arr_8011ADC0_t	symbol	*	production role name; struct id
+NAT_SID_arr_8011B4B4_t	SID_arr_8011B4B4_t	symbol	*	production role name; struct id
+NAT_SID_arr_8011B558_t	SID_arr_8011B558_t	symbol	*	production role name; struct id
+NAT_SID_arr_8011E838_t	SID_arr_8011E838_t	symbol	*	production role name; struct id
+NAT_SID_arr_8011F914_t	SID_arr_8011F914_t	symbol	*	production role name; struct id
+NAT_SID_arr_80121D54_t	SID_arr_80121D54_t	symbol	*	production role name; struct id
+NAT_SID_arr_8012E690_t	SID_arr_8012E690_t	symbol	*	production role name; struct id
+NAT_SID_arr_80138670_t	SID_arr_80138670_t	symbol	*	production role name; struct id
+NAT_SID_arr_8013C098_t	SID_arr_8013C098_t	symbol	*	production role name; struct id
+NAT_SID_arr_80140420_t	SID_arr_80140420_t	symbol	*	production role name; struct id
+NAT_SID_arr_80140640_t	SID_arr_80140640_t	symbol	*	production role name; struct id
+NAT_SID_arr_80149DA8_t	SID_arr_80149DA8_t	symbol	*	production role name; struct id
+NAT_SID_arr_80150F88_t	SID_arr_80150F88_t	symbol	*	production role name; struct id
+NAT_SID_arr_80151410_t	SID_arr_80151410_t	symbol	*	production role name; struct id
+NAT_SID_arr_80151AE8_t	SID_arr_80151AE8_t	symbol	*	production role name; struct id
+NAT_SID_arr_801543D8_t	SID_arr_801543D8_t	symbol	*	production role name; struct id
+NAT_SID_arr_80155178_t	SID_arr_80155178_t	symbol	*	production role name; struct id
+NAT_SID_arr_801551A8_t	SID_arr_801551A8_t	symbol	*	production role name; struct id
+NAT_SID_arr_80157248_t	SID_arr_80157248_t	symbol	*	production role name; struct id
+NAT_SID_arr_8017A510_t	SID_arr_8017A510_t	symbol	*	production role name; struct id
+NAT_SID_asin_acos_coef_t	SID_asin_acos_coef_t	symbol	*	production role name; struct id
+NAT_SID_atanf_coef_t	SID_atanf_coef_t	symbol	*	production role name; struct id
+NAT_SID_atanf_range_t	SID_atanf_range_t	symbol	*	production role name; struct id
+NAT_SID_attract_run_state_t	SID_attract_run_state_t	symbol	*	production role name; struct id
+NAT_SID_attract_start_speed_scale_t	SID_attract_start_speed_scale_t	symbol	*	production role name; struct id
+NAT_SID_audio_and_road_data_t	SID_audio_and_road_data_t	symbol	*	production role name; struct id
+NAT_SID_audio_options_hi_t	SID_audio_options_hi_t	symbol	*	production role name; struct id
+NAT_SID_audio_options_records_t	SID_audio_options_records_t	symbol	*	production role name; struct id
+NAT_SID_audio_options_res_names_t	SID_audio_options_res_names_t	symbol	*	production role name; struct id
+NAT_SID_audio_options_rows_t	SID_audio_options_rows_t	symbol	*	production role name; struct id
+NAT_SID_audio_options_strings_t	SID_audio_options_strings_t	symbol	*	production role name; struct id
+NAT_SID_audio_options_t	SID_audio_options_t	symbol	*	production role name; struct id
+NAT_SID_audio_stream_slots_t	SID_audio_stream_slots_t	symbol	*	production role name; struct id
+NAT_SID_audio_t	SID_audio_t	symbol	*	production role name; struct id
+NAT_SID_audio_thread_record_t	SID_audio_thread_record_t	symbol	*	production role name; struct id
+NAT_SID_battle_default_refire_t	SID_battle_default_refire_t	symbol	*	production role name; struct id
+NAT_SID_battle_kill_rules_t	SID_battle_kill_rules_t	symbol	*	production role name; struct id
+NAT_SID_battle_ovl_80394EB8_t	SID_battle_ovl_80394EB8_t	symbol	*	production role name; struct id
+NAT_SID_battle_ovl_health_colour_t	SID_battle_ovl_health_colour_t	symbol	*	production role name; struct id
+NAT_SID_battle_ovl_hit_event_t	SID_battle_ovl_hit_event_t	symbol	*	production role name; struct id
+NAT_SID_battle_ovl_hud_marker_state_t	SID_battle_ovl_hud_marker_state_t	symbol	*	production role name; struct id
+NAT_SID_battle_ovl_lock0_t	SID_battle_ovl_lock0_t	symbol	*	production role name; struct id
+NAT_SID_battle_ovl_lock1_t	SID_battle_ovl_lock1_t	symbol	*	production role name; struct id
+NAT_SID_battle_ovl_shield_max_scale_t	SID_battle_ovl_shield_max_scale_t	symbol	*	production role name; struct id
+NAT_SID_battle_ovl_status_icon_t	SID_battle_ovl_status_icon_t	symbol	*	production role name; struct id
+NAT_SID_battle_ovl_t	SID_battle_ovl_t	symbol	*	production role name; struct id
+NAT_SID_battle_ovl_team_coin_t	SID_battle_ovl_team_coin_t	symbol	*	production role name; struct id
+NAT_SID_battle_ovl_trail_colour_t	SID_battle_ovl_trail_colour_t	symbol	*	production role name; struct id
+NAT_SID_battle_ovl_view_mask_t	SID_battle_ovl_view_mask_t	symbol	*	production role name; struct id
+NAT_SID_battle_ovl_weapon_icon_t	SID_battle_ovl_weapon_icon_t	symbol	*	production role name; struct id
+NAT_SID_battle_pickup_t	SID_battle_pickup_t	symbol	*	production role name; struct id
+NAT_SID_battle_rules_80142510_t	SID_battle_rules_80142510_t	symbol	*	production role name; struct id
+NAT_SID_battle_rules_t	SID_battle_rules_t	symbol	*	production role name; struct id
+NAT_SID_battle_state_t	SID_battle_state_t	symbol	*	production role name; struct id
+NAT_SID_blast_effect_nodes_t	SID_blast_effect_nodes_t	symbol	*	production role name; struct id
+NAT_SID_blast_effects_8013C238_t	SID_blast_effects_8013C238_t	symbol	*	production role name; struct id
+NAT_SID_blast_effects_t	SID_blast_effects_t	symbol	*	production role name; struct id
+NAT_SID_blit_pool_t	SID_blit_pool_t	symbol	*	production role name; struct id
+NAT_SID_body_force_curve_t	SID_body_force_curve_t	symbol	*	production role name; struct id
+NAT_SID_bounds_t	SID_bounds_t	symbol	*	production role name; struct id
+NAT_SID_c_identity_t	SID_c_identity_t	symbol	*	production role name; struct id
+NAT_SID_calib_t	SID_calib_t	symbol	*	production role name; struct id
+NAT_SID_cam_hold_t	SID_cam_hold_t	symbol	*	production role name; struct id
+NAT_SID_cam_y_damp_misc_t	SID_cam_y_damp_misc_t	symbol	*	production role name; struct id
+NAT_SID_camera_list_8013C300_t	SID_camera_list_8013C300_t	symbol	*	production role name; struct id
+NAT_SID_camera_list_ptrs_t	SID_camera_list_ptrs_t	symbol	*	production role name; struct id
+NAT_SID_camera_list_t	SID_camera_list_t	symbol	*	production role name; struct id
+NAT_SID_cameras_t	SID_cameras_t	symbol	*	production role name; struct id
+NAT_SID_car_base_t	SID_car_base_t	symbol	*	production role name; struct id
+NAT_SID_car_colour_t	SID_car_colour_t	symbol	*	production role name; struct id
+NAT_SID_car_engine_t	SID_car_engine_t	symbol	*	production role name; struct id
+NAT_SID_car_frame_t	SID_car_frame_t	symbol	*	production role name; struct id
+NAT_SID_car_model_type_t	SID_car_model_type_t	symbol	*	production role name; struct id
+NAT_SID_car_models_t	SID_car_models_t	symbol	*	production role name; struct id
+NAT_SID_car_part4_t	SID_car_part4_t	symbol	*	production role name; struct id
+NAT_SID_car_part8_t	SID_car_part8_t	symbol	*	production role name; struct id
+NAT_SID_car_part9_t	SID_car_part9_t	symbol	*	production role name; struct id
+NAT_SID_car_shadow_stretch_t	SID_car_shadow_stretch_t	symbol	*	production role name; struct id
+NAT_SID_car_tire_t	SID_car_tire_t	symbol	*	production role name; struct id
+NAT_SID_car_trail_offset_t	SID_car_trail_offset_t	symbol	*	production role name; struct id
+NAT_SID_car_trans_t	SID_car_trans_t	symbol	*	production role name; struct id
+NAT_SID_car_type_base_mass_t	SID_car_type_base_mass_t	symbol	*	production role name; struct id
+NAT_SID_car_type_body_class_t	SID_car_type_body_class_t	symbol	*	production role name; struct id
+NAT_SID_car_type_brake_gain_scale_t	SID_car_type_brake_gain_scale_t	symbol	*	production role name; struct id
+NAT_SID_car_type_damping_base_t	SID_car_type_damping_base_t	symbol	*	production role name; struct id
+NAT_SID_car_type_drive_flags_t	SID_car_type_drive_flags_t	symbol	*	production role name; struct id
+NAT_SID_car_type_spring_base_t	SID_car_type_spring_base_t	symbol	*	production role name; struct id
+NAT_SID_car_variant_tex_t	SID_car_variant_tex_t	symbol	*	production role name; struct id
+NAT_SID_car_wheel_scale_front_t	SID_car_wheel_scale_front_t	symbol	*	production role name; struct id
+NAT_SID_car_wheel_scale_rear_t	SID_car_wheel_scale_rear_t	symbol	*	production role name; struct id
+NAT_SID_carflags_t	SID_carflags_t	symbol	*	production role name; struct id
+NAT_SID_catchup_setting_t	SID_catchup_setting_t	symbol	*	production role name; struct id
+NAT_SID_chase_cam_801526F8_t	SID_chase_cam_801526F8_t	symbol	*	production role name; struct id
+NAT_SID_chase_cam_axis_t	SID_chase_cam_axis_t	symbol	*	production role name; struct id
+NAT_SID_chase_cam_t	SID_chase_cam_t	symbol	*	production role name; struct id
+NAT_SID_chase_follow_timer_t	SID_chase_follow_timer_t	symbol	*	production role name; struct id
+NAT_SID_cheat_mass_t	SID_cheat_mass_t	symbol	*	production role name; struct id
+NAT_SID_cheat_mines_abort_t	SID_cheat_mines_abort_t	symbol	*	production role name; struct id
+NAT_SID_cheat_super_speed_t	SID_cheat_super_speed_t	symbol	*	production role name; struct id
+NAT_SID_cheats_8013FECC_t	SID_cheats_8013FECC_t	symbol	*	production role name; struct id
+NAT_SID_cheats_801427A1_t	SID_cheats_801427A1_t	symbol	*	production role name; struct id
+NAT_SID_cheats_80143F1C_t	SID_cheats_80143F1C_t	symbol	*	production role name; struct id
+NAT_SID_cheats_t	SID_cheats_t	symbol	*	production role name; struct id
+NAT_SID_checkpoint_header_bytes_t	SID_checkpoint_header_bytes_t	symbol	*	production role name; struct id
+NAT_SID_circuit_code_t	SID_circuit_code_t	symbol	*	production role name; struct id
+NAT_SID_circuit_fog_roll_max_t	SID_circuit_fog_roll_max_t	symbol	*	production role name; struct id
+NAT_SID_circuit_mode_t	SID_circuit_mode_t	symbol	*	production role name; struct id
+NAT_SID_circuit_placed_t	SID_circuit_placed_t	symbol	*	production role name; struct id
+NAT_SID_circuit_schedule_t	SID_circuit_schedule_t	symbol	*	production role name; struct id
+NAT_SID_circuit_t	SID_circuit_t	symbol	*	production role name; struct id
+NAT_SID_circuit_wind_roll_max_t	SID_circuit_wind_roll_max_t	symbol	*	production role name; struct id
+NAT_SID_clear_fill_t	SID_clear_fill_t	symbol	*	production role name; struct id
+NAT_SID_clock_pos_t	SID_clock_pos_t	symbol	*	production role name; struct id
+NAT_SID_cmd_t	SID_cmd_t	symbol	*	production role name; struct id
+NAT_SID_code_bit_buffer_t	SID_code_bit_buffer_t	symbol	*	production role name; struct id
+NAT_SID_code_bits_8012E618_t	SID_code_bits_8012E618_t	symbol	*	production role name; struct id
+NAT_SID_code_bits_t	SID_code_bits_t	symbol	*	production role name; struct id
+NAT_SID_code_symbols_inverse_t	SID_code_symbols_inverse_t	symbol	*	production role name; struct id
+NAT_SID_code_symbols_t	SID_code_symbols_t	symbol	*	production role name; struct id
+NAT_SID_code_table_t	SID_code_table_t	symbol	*	production role name; struct id
+NAT_SID_coin_icons_t	SID_coin_icons_t	symbol	*	production role name; struct id
+NAT_SID_coin_record_names_t	SID_coin_record_names_t	symbol	*	production role name; struct id
+NAT_SID_coins_t	SID_coins_t	symbol	*	production role name; struct id
+NAT_SID_configuration_table_t	SID_configuration_table_t	symbol	*	production role name; struct id
+NAT_SID_const_f32_0_t	SID_const_f32_0_t	symbol	*	production role name; struct id
+NAT_SID_const_f32_1_t	SID_const_f32_1_t	symbol	*	production role name; struct id
+NAT_SID_cont_status_t	SID_cont_status_t	symbol	*	production role name; struct id
+NAT_SID_copy_table_t	SID_copy_table_t	symbol	*	production role name; struct id
+NAT_SID_corner_t	SID_corner_t	symbol	*	production role name; struct id
+NAT_SID_countdown_corners_t	SID_countdown_corners_t	symbol	*	production role name; struct id
+NAT_SID_countdown_texture_names_t	SID_countdown_texture_names_t	symbol	*	production role name; struct id
+NAT_SID_cp_hdr_t	SID_cp_hdr_t	symbol	*	production role name; struct id
+NAT_SID_crash_trail_points_t	SID_crash_trail_points_t	symbol	*	production role name; struct id
+NAT_SID_ct_data_s	SID_ct_data_s	symbol	*	production role name; struct id
+NAT_SID_ctrl_button_table_t	SID_ctrl_button_table_t	symbol	*	production role name; struct id
+NAT_SID_ctrl_config_t	SID_ctrl_config_t	symbol	*	production role name; struct id
+NAT_SID_cur_t	SID_cur_t	symbol	*	production role name; struct id
+NAT_SID_curve_search_key_t	SID_curve_search_key_t	symbol	*	production role name; struct id
+NAT_SID_data_fx_registry_t	SID_data_fx_registry_t	symbol	*	production role name; struct id
+NAT_SID_data_lookup_t	SID_data_lookup_t	symbol	*	production role name; struct id
+NAT_SID_data_registry_800385A0_t	SID_data_registry_800385A0_t	symbol	*	production role name; struct id
+NAT_SID_data_registry_80042228_t	SID_data_registry_80042228_t	symbol	*	production role name; struct id
+NAT_SID_data_registry_t	SID_data_registry_t	symbol	*	production role name; struct id
+NAT_SID_data_sample_registry_t	SID_data_sample_registry_t	symbol	*	production role name; struct id
+NAT_SID_decompress_lock_queue_t	SID_decompress_lock_queue_t	symbol	*	production role name; struct id
+NAT_SID_default_car_t	SID_default_car_t	symbol	*	production role name; struct id
+NAT_SID_default_view_pos_t	SID_default_view_pos_t	symbol	*	production role name; struct id
+NAT_SID_default_view_target_t	SID_default_view_target_t	symbol	*	production role name; struct id
+NAT_SID_default_view_up_x_t	SID_default_view_up_x_t	symbol	*	production role name; struct id
+NAT_SID_default_view_up_y_t	SID_default_view_up_y_t	symbol	*	production role name; struct id
+NAT_SID_default_view_up_z_t	SID_default_view_up_z_t	symbol	*	production role name; struct id
+NAT_SID_display_t	SID_display_t	symbol	*	production role name; struct id
+NAT_SID_dma_queue_record_t	SID_dma_queue_record_t	symbol	*	production role name; struct id
+NAT_SID_dma_thread_record_t	SID_dma_thread_record_t	symbol	*	production role name; struct id
+NAT_SID_drone_route_cursor_t	SID_drone_route_cursor_t	symbol	*	production role name; struct id
+NAT_SID_edge_t	SID_edge_t	symbol	*	production role name; struct id
+NAT_SID_effect_nodes_t	SID_effect_nodes_t	symbol	*	production role name; struct id
+NAT_SID_elimination_timer_t	SID_elimination_timer_t	symbol	*	production role name; struct id
+NAT_SID_engine_torque_scale_t	SID_engine_torque_scale_t	symbol	*	production role name; struct id
+NAT_SID_event_free_list_t	SID_event_free_list_t	symbol	*	production role name; struct id
+NAT_SID_event_list_t	SID_event_list_t	symbol	*	production role name; struct id
+NAT_SID_event_queue_record_t	SID_event_queue_record_t	symbol	*	production role name; struct id
+NAT_SID_events_t	SID_events_t	symbol	*	production role name; struct id
+NAT_SID_fc_edges_t	SID_fc_edges_t	symbol	*	production role name; struct id
+NAT_SID_fe_menu_state_t	SID_fe_menu_state_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_803B4638_t	SID_fe_ovl_803B4638_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_803B9A84_t	SID_fe_ovl_803B9A84_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_car_select_t	SID_fe_ovl_car_select_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_cir_models_t	SID_fe_ovl_cir_models_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_mode_items_t	SID_fe_ovl_mode_items_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_pads_t	SID_fe_ovl_pads_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_pak_screen_803BA830_t	SID_fe_ovl_pak_screen_803BA830_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_pak_screen_t	SID_fe_ovl_pak_screen_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_players_block_t	SID_fe_ovl_players_block_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_players_t	SID_fe_ovl_players_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_records_screen_t	SID_fe_ovl_records_screen_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_t	SID_fe_ovl_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_track_carousel_t	SID_fe_ovl_track_carousel_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_track_rows_t	SID_fe_ovl_track_rows_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_track_select_t	SID_fe_ovl_track_select_t	symbol	*	production role name; struct id
+NAT_SID_fe_ovl_track_venues_t	SID_fe_ovl_track_venues_t	symbol	*	production role name; struct id
+NAT_SID_finish_cam_t	SID_finish_cam_t	symbol	*	production role name; struct id
+NAT_SID_finish_order_t	SID_finish_order_t	symbol	*	production role name; struct id
+NAT_SID_finish_panel_colors_t	SID_finish_panel_colors_t	symbol	*	production role name; struct id
+NAT_SID_finished_t	SID_finished_t	symbol	*	production role name; struct id
+NAT_SID_fixed_camera_pos_t	SID_fixed_camera_pos_t	symbol	*	production role name; struct id
+NAT_SID_fog_t	SID_fog_t	symbol	*	production role name; struct id
+NAT_SID_fov_and_search_clock_t	SID_fov_and_search_clock_t	symbol	*	production role name; struct id
+NAT_SID_frame_begun_t	SID_frame_begun_t	symbol	*	production role name; struct id
+NAT_SID_frame_callbacks_1_9_t	SID_frame_callbacks_1_9_t	symbol	*	production role name; struct id
+NAT_SID_frame_callbacks_t	SID_frame_callbacks_t	symbol	*	production role name; struct id
+NAT_SID_frame_loop_state_t	SID_frame_loop_state_t	symbol	*	production role name; struct id
+NAT_SID_fstick_t	SID_fstick_t	symbol	*	production role name; struct id
+NAT_SID_fx_group_table_t	SID_fx_group_table_t	symbol	*	production role name; struct id
+NAT_SID_fx_search_key_t	SID_fx_search_key_t	symbol	*	production role name; struct id
+NAT_SID_gBssStart_t	SID_gBssStart_t	symbol	*	production role name; struct id
+NAT_SID_gShadowTextureId_t	SID_gShadowTextureId_t	symbol	*	production role name; struct id
+NAT_SID_gViewportBoundsTable_t	SID_gViewportBoundsTable_t	symbol	*	production role name; struct id
+NAT_SID_gViewportOffsetXExtra_t	SID_gViewportOffsetXExtra_t	symbol	*	production role name; struct id
+NAT_SID_gViewportStruct_t	SID_gViewportStruct_t	symbol	*	production role name; struct id
+NAT_SID_g_segs_t	SID_g_segs_t	symbol	*	production role name; struct id
+NAT_SID_game_loop_thread_record_t	SID_game_loop_thread_record_t	symbol	*	production role name; struct id
+NAT_SID_game_update_active_t	SID_game_update_active_t	symbol	*	production role name; struct id
+NAT_SID_gc_aud_sched_t	SID_gc_aud_sched_t	symbol	*	production role name; struct id
+NAT_SID_gc_aud_sctask_t	SID_gc_aud_sctask_t	symbol	*	production role name; struct id
+NAT_SID_gear_ratio_t	SID_gear_ratio_t	symbol	*	production role name; struct id
+NAT_SID_gfx_80124FC8_t	SID_gfx_80124FC8_t	symbol	*	production role name; struct id
+NAT_SID_gfx_frame_t	SID_gfx_frame_t	symbol	*	production role name; struct id
+NAT_SID_gfx_state_t	SID_gfx_state_t	symbol	*	production role name; struct id
+NAT_SID_gfx_stunt_map_misc_t	SID_gfx_stunt_map_misc_t	symbol	*	production role name; struct id
+NAT_SID_gfx_t	SID_gfx_t	symbol	*	production role name; struct id
+NAT_SID_ghost_8012E6F8_t	SID_ghost_8012E6F8_t	symbol	*	production role name; struct id
+NAT_SID_ghost_save_t	SID_ghost_save_t	symbol	*	production role name; struct id
+NAT_SID_ghost_slots_t	SID_ghost_slots_t	symbol	*	production role name; struct id
+NAT_SID_ghost_t	SID_ghost_t	symbol	*	production role name; struct id
+NAT_SID_grid_ofs_t	SID_grid_ofs_t	symbol	*	production role name; struct id
+NAT_SID_heap_80006814_12000	SID_heap_80006814_12000	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_1088	SID_heap_80097798_1088	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_1194272	SID_heap_80097798_1194272	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_1248	SID_heap_80097798_1248	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_12544	SID_heap_80097798_12544	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_12864	SID_heap_80097798_12864	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_157728	SID_heap_80097798_157728	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_160512	SID_heap_80097798_160512	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_16416	SID_heap_80097798_16416	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_17056	SID_heap_80097798_17056	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_17952	SID_heap_80097798_17952	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_19072	SID_heap_80097798_19072	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_192	SID_heap_80097798_192	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_219296	SID_heap_80097798_219296	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_285280	SID_heap_80097798_285280	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_30656	SID_heap_80097798_30656	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_351456	SID_heap_80097798_351456	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_40128	SID_heap_80097798_40128	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_45696	SID_heap_80097798_45696	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_5472	SID_heap_80097798_5472	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_6880	SID_heap_80097798_6880	symbol	*	production role name; struct id
+NAT_SID_heap_80097798_93312	SID_heap_80097798_93312	symbol	*	production role name; struct id
+NAT_SID_heap_800992AC_384	SID_heap_800992AC_384	symbol	*	production role name; struct id
+NAT_SID_heap_800992AC_5440	SID_heap_800992AC_5440	symbol	*	production role name; struct id
+NAT_SID_heap_800992AC_960	SID_heap_800992AC_960	symbol	*	production role name; struct id
+NAT_SID_heap_800A4CB8_1536	SID_heap_800A4CB8_1536	symbol	*	production role name; struct id
+NAT_SID_heap_800A4CB8_384	SID_heap_800A4CB8_384	symbol	*	production role name; struct id
+NAT_SID_heap_800B2DF8_1216	SID_heap_800B2DF8_1216	symbol	*	production role name; struct id
+NAT_SID_heap_800B2DF8_1536	SID_heap_800B2DF8_1536	symbol	*	production role name; struct id
+NAT_SID_heap_800B2DF8_832	SID_heap_800B2DF8_832	symbol	*	production role name; struct id
+NAT_SID_heap_800C84FC_2816	SID_heap_800C84FC_2816	symbol	*	production role name; struct id
+NAT_SID_heap_800C84FC_320	SID_heap_800C84FC_320	symbol	*	production role name; struct id
+NAT_SID_heap_800CA3B4_200576	SID_heap_800CA3B4_200576	symbol	*	production role name; struct id
+NAT_SID_heap_800CA3B4_384	SID_heap_800CA3B4_384	symbol	*	production role name; struct id
+NAT_SID_heap_800CA3B4_390080	SID_heap_800CA3B4_390080	symbol	*	production role name; struct id
+NAT_SID_heap_800CA3B4_89056	SID_heap_800CA3B4_89056	symbol	*	production role name; struct id
+NAT_SID_heap_800CD104_2336	SID_heap_800CD104_2336	symbol	*	production role name; struct id
+NAT_SID_heap_800CDEEC_160	SID_heap_800CDEEC_160	symbol	*	production role name; struct id
+NAT_SID_heap_800CDEEC_1600	SID_heap_800CDEEC_1600	symbol	*	production role name; struct id
+NAT_SID_heap_8010FC80_1920	SID_heap_8010FC80_1920	symbol	*	production role name; struct id
+NAT_SID_heap_8010FC80_3328	SID_heap_8010FC80_3328	symbol	*	production role name; struct id
+NAT_SID_heap_8010FC80_6144	SID_heap_8010FC80_6144	symbol	*	production role name; struct id
+NAT_SID_heap_8010FC80_7744	SID_heap_8010FC80_7744	symbol	*	production role name; struct id
+NAT_SID_heap_8038CD14_4064	SID_heap_8038CD14_4064	symbol	*	production role name; struct id
+NAT_SID_heap_8038CD14_6496	SID_heap_8038CD14_6496	symbol	*	production role name; struct id
+NAT_SID_heap_t	SID_heap_t	symbol	*	production role name; struct id
+NAT_SID_hint_texts_t	SID_hint_texts_t	symbol	*	production role name; struct id
+NAT_SID_hud_801407B8_t	SID_hud_801407B8_t	symbol	*	production role name; struct id
+NAT_SID_hud_8015B25C_t	SID_hud_8015B25C_t	symbol	*	production role name; struct id
+NAT_SID_hud_8015F734_t	SID_hud_8015F734_t	symbol	*	production role name; struct id
+NAT_SID_hud_80161394_t	SID_hud_80161394_t	symbol	*	production role name; struct id
+NAT_SID_hud_clock_t	SID_hud_clock_t	symbol	*	production role name; struct id
+NAT_SID_hud_icons_t	SID_hud_icons_t	symbol	*	production role name; struct id
+NAT_SID_hud_odometer_t	SID_hud_odometer_t	symbol	*	production role name; struct id
+NAT_SID_hud_options_8015B24C_t	SID_hud_options_8015B24C_t	symbol	*	production role name; struct id
+NAT_SID_hud_options_t	SID_hud_options_t	symbol	*	production role name; struct id
+NAT_SID_hud_shifter_wrong_way_t	SID_hud_shifter_wrong_way_t	symbol	*	production role name; struct id
+NAT_SID_hud_t	SID_hud_t	symbol	*	production role name; struct id
+NAT_SID_hud_tach_t	SID_hud_tach_t	symbol	*	production role name; struct id
+NAT_SID_hud_word_table_t	SID_hud_word_table_t	symbol	*	production role name; struct id
+NAT_SID_hw_8002C5DC_t	SID_hw_8002C5DC_t	symbol	*	production role name; struct id
+NAT_SID_hw_engine_lock_t	SID_hw_engine_lock_t	symbol	*	production role name; struct id
+NAT_SID_hw_t	SID_hw_t	symbol	*	production role name; struct id
+NAT_SID_idle_thread_record_t	SID_idle_thread_record_t	symbol	*	production role name; struct id
+NAT_SID_impact_scrape_timers_t	SID_impact_scrape_timers_t	symbol	*	production role name; struct id
+NAT_SID_impact_state_80140B10_t	SID_impact_state_80140B10_t	symbol	*	production role name; struct id
+NAT_SID_impact_state_t	SID_impact_state_t	symbol	*	production role name; struct id
+NAT_SID_inflate_queue_record_t	SID_inflate_queue_record_t	symbol	*	production role name; struct id
+NAT_SID_input_buffer_t	SID_input_buffer_t	symbol	*	production role name; struct id
+NAT_SID_internal_state	SID_internal_state	symbol	*	production role name; struct id
+NAT_SID_k_antispin_t	SID_k_antispin_t	symbol	*	production role name; struct id
+NAT_SID_k_auto_clutch_t	SID_k_auto_clutch_t	symbol	*	production role name; struct id
+NAT_SID_k_car_mass_t	SID_k_car_mass_t	symbol	*	production role name; struct id
+NAT_SID_k_car_push_t	SID_k_car_push_t	symbol	*	production role name; struct id
+NAT_SID_k_car_t	SID_k_car_t	symbol	*	production role name; struct id
+NAT_SID_k_contact_t	SID_k_contact_t	symbol	*	production role name; struct id
+NAT_SID_k_engine_t	SID_k_engine_t	symbol	*	production role name; struct id
+NAT_SID_k_force_apart_t	SID_k_force_apart_t	symbol	*	production role name; struct id
+NAT_SID_k_impact_t	SID_k_impact_t	symbol	*	production role name; struct id
+NAT_SID_k_rot_t	SID_k_rot_t	symbol	*	production role name; struct id
+NAT_SID_k_skid_t	SID_k_skid_t	symbol	*	production role name; struct id
+NAT_SID_k_spark_t	SID_k_spark_t	symbol	*	production role name; struct id
+NAT_SID_k_split_views_t	SID_k_split_views_t	symbol	*	production role name; struct id
+NAT_SID_k_steer_t	SID_k_steer_t	symbol	*	production role name; struct id
+NAT_SID_lang_t	SID_lang_t	symbol	*	production role name; struct id
+NAT_SID_language_t	SID_language_t	symbol	*	production role name; struct id
+NAT_SID_lap_times_t	SID_lap_times_t	symbol	*	production role name; struct id
+NAT_SID_last_cam_change_t	SID_last_cam_change_t	symbol	*	production role name; struct id
+NAT_SID_last_started_t	SID_last_started_t	symbol	*	production role name; struct id
+NAT_SID_latch_t	SID_latch_t	symbol	*	production role name; struct id
+NAT_SID_layers_t	SID_layers_t	symbol	*	production role name; struct id
+NAT_SID_level_t	SID_level_t	symbol	*	production role name; struct id
+NAT_SID_loader_idle_queue_t	SID_loader_idle_queue_t	symbol	*	production role name; struct id
+NAT_SID_loader_thread_record_t	SID_loader_thread_record_t	symbol	*	production role name; struct id
+NAT_SID_lock0_t	SID_lock0_t	symbol	*	production role name; struct id
+NAT_SID_lock1_t	SID_lock1_t	symbol	*	production role name; struct id
+NAT_SID_macro_search_key_t	SID_macro_search_key_t	symbol	*	production role name; struct id
+NAT_SID_main_thread_record_t	SID_main_thread_record_t	symbol	*	production role name; struct id
+NAT_SID_mainui_t	SID_mainui_t	symbol	*	production role name; struct id
+NAT_SID_map_pos_t	SID_map_pos_t	symbol	*	production role name; struct id
+NAT_SID_map_z_bounds_t	SID_map_z_bounds_t	symbol	*	production role name; struct id
+NAT_SID_mass_part_value_t	SID_mass_part_value_t	symbol	*	production role name; struct id
+NAT_SID_math_t	SID_math_t	symbol	*	production role name; struct id
+NAT_SID_menu_assets_t	SID_menu_assets_t	symbol	*	production role name; struct id
+NAT_SID_menu_rec_t	SID_menu_rec_t	symbol	*	production role name; struct id
+NAT_SID_midi_ctrl_block_t	SID_midi_ctrl_block_t	symbol	*	production role name; struct id
+NAT_SID_mirror_b_t	SID_mirror_b_t	symbol	*	production role name; struct id
+NAT_SID_mode_select_anim_t	SID_mode_select_anim_t	symbol	*	production role name; struct id
+NAT_SID_model_tabs_t	SID_model_tabs_t	symbol	*	production role name; struct id
+NAT_SID_motorbuf_t	SID_motorbuf_t	symbol	*	production role name; struct id
+NAT_SID_mount_tab_t	SID_mount_tab_t	symbol	*	production role name; struct id
+NAT_SID_movcoll_item_count_t	SID_movcoll_item_count_t	symbol	*	production role name; struct id
+NAT_SID_msg_queue_8002ECC0_t	SID_msg_queue_8002ECC0_t	symbol	*	production role name; struct id
+NAT_SID_msg_queue_8002ECF8_t	SID_msg_queue_8002ECF8_t	symbol	*	production role name; struct id
+NAT_SID_msg_queue_8002F190_t	SID_msg_queue_8002F190_t	symbol	*	production role name; struct id
+NAT_SID_msg_queue_80035410_t	SID_msg_queue_80035410_t	symbol	*	production role name; struct id
+NAT_SID_msg_queue_80035428_t	SID_msg_queue_80035428_t	symbol	*	production role name; struct id
+NAT_SID_msg_queue_80035440_t	SID_msg_queue_80035440_t	symbol	*	production role name; struct id
+NAT_SID_msg_queue_800366A0_t	SID_msg_queue_800366A0_t	symbol	*	production role name; struct id
+NAT_SID_msg_queue_80037A80_t	SID_msg_queue_80037A80_t	symbol	*	production role name; struct id
+NAT_SID_msg_queue_80037AB0_t	SID_msg_queue_80037AB0_t	symbol	*	production role name; struct id
+NAT_SID_music_t	SID_music_t	symbol	*	production role name; struct id
+NAT_SID_name_entry_80117420_t	SID_name_entry_80117420_t	symbol	*	production role name; struct id
+NAT_SID_name_entry_charset_t	SID_name_entry_charset_t	symbol	*	production role name; struct id
+NAT_SID_name_entry_t	SID_name_entry_t	symbol	*	production role name; struct id
+NAT_SID_names_t	SID_names_t	symbol	*	production role name; struct id
+NAT_SID_new_aux_t	SID_new_aux_t	symbol	*	production role name; struct id
+NAT_SID_new_flag_t	SID_new_flag_t	symbol	*	production role name; struct id
+NAT_SID_obj_t	SID_obj_t	symbol	*	production role name; struct id
+NAT_SID_object_pool_t	SID_object_pool_t	symbol	*	production role name; struct id
+NAT_SID_object_tree_chunk_word_t	SID_object_tree_chunk_word_t	symbol	*	production role name; struct id
+NAT_SID_old_cars_t	SID_old_cars_t	symbol	*	production role name; struct id
+NAT_SID_old_tracks_t	SID_old_tracks_t	symbol	*	production role name; struct id
+NAT_SID_old_trans_t	SID_old_trans_t	symbol	*	production role name; struct id
+NAT_SID_opt_t	SID_opt_t	symbol	*	production role name; struct id
+NAT_SID_options_80117428_t	SID_options_80117428_t	symbol	*	production role name; struct id
+NAT_SID_options_list_t	SID_options_list_t	symbol	*	production role name; struct id
+NAT_SID_options_menu_80149B84_t	SID_options_menu_80149B84_t	symbol	*	production role name; struct id
+NAT_SID_options_menu_8015273C_t	SID_options_menu_8015273C_t	symbol	*	production role name; struct id
+NAT_SID_options_menu_rows_t	SID_options_menu_rows_t	symbol	*	production role name; struct id
+NAT_SID_options_menu_t	SID_options_menu_t	symbol	*	production role name; struct id
+NAT_SID_options_row_motion_t	SID_options_row_motion_t	symbol	*	production role name; struct id
+NAT_SID_options_sync_t	SID_options_sync_t	symbol	*	production role name; struct id
+NAT_SID_options_t	SID_options_t	symbol	*	production role name; struct id
+NAT_SID_or_enable_t	SID_or_enable_t	symbol	*	production role name; struct id
+NAT_SID_osEventStateTab_t	SID_osEventStateTab_t	symbol	*	production role name; struct id
+NAT_SID_os_thread_800344E0_t	SID_os_thread_800344E0_t	symbol	*	production role name; struct id
+NAT_SID_os_thread_80034690_t	SID_os_thread_80034690_t	symbol	*	production role name; struct id
+NAT_SID_os_thread_80034840_t	SID_os_thread_80034840_t	symbol	*	production role name; struct id
+NAT_SID_os_thread_800349F0_t	SID_os_thread_800349F0_t	symbol	*	production role name; struct id
+NAT_SID_os_thread_80034BA0_t	SID_os_thread_80034BA0_t	symbol	*	production role name; struct id
+NAT_SID_os_thread_80034D50_t	SID_os_thread_80034D50_t	symbol	*	production role name; struct id
+NAT_SID_os_thread_80034F00_t	SID_os_thread_80034F00_t	symbol	*	production role name; struct id
+NAT_SID_os_thread_800350B0_t	SID_os_thread_800350B0_t	symbol	*	production role name; struct id
+NAT_SID_os_thread_80035260_t	SID_os_thread_80035260_t	symbol	*	production role name; struct id
+NAT_SID_os_thread_800354F0_t	SID_os_thread_800354F0_t	symbol	*	production role name; struct id
+NAT_SID_os_vi_context_curr_t	SID_os_vi_context_curr_t	symbol	*	production role name; struct id
+NAT_SID_os_vi_context_next_t	SID_os_vi_context_next_t	symbol	*	production role name; struct id
+NAT_SID_overlay_magic_0_t	SID_overlay_magic_0_t	symbol	*	production role name; struct id
+NAT_SID_overlay_magic_1_t	SID_overlay_magic_1_t	symbol	*	production role name; struct id
+NAT_SID_p1_cur_t	SID_p1_cur_t	symbol	*	production role name; struct id
+NAT_SID_paint_colors_t	SID_paint_colors_t	symbol	*	production role name; struct id
+NAT_SID_pak_80144008_t	SID_pak_80144008_t	symbol	*	production role name; struct id
+NAT_SID_pak_801460E0_t	SID_pak_801460E0_t	symbol	*	production role name; struct id
+NAT_SID_pak_error_hook_t	SID_pak_error_hook_t	symbol	*	production role name; struct id
+NAT_SID_pak_note_free_list_t	SID_pak_note_free_list_t	symbol	*	production role name; struct id
+NAT_SID_pak_note_lists_t	SID_pak_note_lists_t	symbol	*	production role name; struct id
+NAT_SID_pak_port_notes_t	SID_pak_port_notes_t	symbol	*	production role name; struct id
+NAT_SID_pak_scan_t	SID_pak_scan_t	symbol	*	production role name; struct id
+NAT_SID_pak_t	SID_pak_t	symbol	*	production role name; struct id
+NAT_SID_pak_thread_record_t	SID_pak_thread_record_t	symbol	*	production role name; struct id
+NAT_SID_palette_cache_t	SID_palette_cache_t	symbol	*	production role name; struct id
+NAT_SID_palette_tab_t	SID_palette_tab_t	symbol	*	production role name; struct id
+NAT_SID_pause_panel_t	SID_pause_panel_t	symbol	*	production role name; struct id
+NAT_SID_pfsbuf_t	SID_pfsbuf_t	symbol	*	production role name; struct id
+NAT_SID_pi_access_queue_record_t	SID_pi_access_queue_record_t	symbol	*	production role name; struct id
+NAT_SID_pi_cmd_queue_record_t	SID_pi_cmd_queue_record_t	symbol	*	production role name; struct id
+NAT_SID_pi_io_message_t	SID_pi_io_message_t	symbol	*	production role name; struct id
+NAT_SID_pi_mgr_t	SID_pi_mgr_t	symbol	*	production role name; struct id
+NAT_SID_pifram_t	SID_pifram_t	symbol	*	production role name; struct id
+NAT_SID_place_counter_color_t	SID_place_counter_color_t	symbol	*	production role name; struct id
+NAT_SID_places_t	SID_places_t	symbol	*	production role name; struct id
+NAT_SID_player_board_marks_t	SID_player_board_marks_t	symbol	*	production role name; struct id
+NAT_SID_pool_13F1E0_t	SID_pool_13F1E0_t	symbol	*	production role name; struct id
+NAT_SID_prev_pos_t	SID_prev_pos_t	symbol	*	production role name; struct id
+NAT_SID_prev_t	SID_prev_t	symbol	*	production role name; struct id
+NAT_SID_prim_pool_t	SID_prim_pool_t	symbol	*	production role name; struct id
+NAT_SID_race_hud_t	SID_race_hud_t	symbol	*	production role name; struct id
+NAT_SID_race_over_t	SID_race_over_t	symbol	*	production role name; struct id
+NAT_SID_race_state_t	SID_race_state_t	symbol	*	production role name; struct id
+NAT_SID_rates_t	SID_rates_t	symbol	*	production role name; struct id
+NAT_SID_rdram_base_t	SID_rdram_base_t	symbol	*	production role name; struct id
+NAT_SID_rear_view_blend_t	SID_rear_view_blend_t	symbol	*	production role name; struct id
+NAT_SID_rec57_t	SID_rec57_t	symbol	*	production role name; struct id
+NAT_SID_remap_t	SID_remap_t	symbol	*	production role name; struct id
+NAT_SID_repeat_t	SID_repeat_t	symbol	*	production role name; struct id
+NAT_SID_repeat_ts_t	SID_repeat_ts_t	symbol	*	production role name; struct id
+NAT_SID_res_size_table_t	SID_res_size_table_t	symbol	*	production role name; struct id
+NAT_SID_respawn_dist_scale_collidable_t	SID_respawn_dist_scale_collidable_t	symbol	*	production role name; struct id
+NAT_SID_respawn_settle_time_race_t	SID_respawn_settle_time_race_t	symbol	*	production role name; struct id
+NAT_SID_results_80142528_t	SID_results_80142528_t	symbol	*	production role name; struct id
+NAT_SID_results_80143CE8_t	SID_results_80143CE8_t	symbol	*	production role name; struct id
+NAT_SID_results_80146208_t	SID_results_80146208_t	symbol	*	production role name; struct id
+NAT_SID_results_boxes_t	SID_results_boxes_t	symbol	*	production role name; struct id
+NAT_SID_results_menu_80114728_t	SID_results_menu_80114728_t	symbol	*	production role name; struct id
+NAT_SID_results_menu_boxes_t	SID_results_menu_boxes_t	symbol	*	production role name; struct id
+NAT_SID_results_menu_state_t	SID_results_menu_state_t	symbol	*	production role name; struct id
+NAT_SID_results_menu_t	SID_results_menu_t	symbol	*	production role name; struct id
+NAT_SID_results_records_t	SID_results_records_t	symbol	*	production role name; struct id
+NAT_SID_results_scroll_t	SID_results_scroll_t	symbol	*	production role name; struct id
+NAT_SID_results_sound_box_t	SID_results_sound_box_t	symbol	*	production role name; struct id
+NAT_SID_results_t	SID_results_t	symbol	*	production role name; struct id
+NAT_SID_results_title_boxes_t	SID_results_title_boxes_t	symbol	*	production role name; struct id
+NAT_SID_resurrect_nodes_t	SID_resurrect_nodes_t	symbol	*	production role name; struct id
+NAT_SID_retrace_queue_record_t	SID_retrace_queue_record_t	symbol	*	production role name; struct id
+NAT_SID_road_graph_t	SID_road_graph_t	symbol	*	production role name; struct id
+NAT_SID_road_header_extra_t	SID_road_header_extra_t	symbol	*	production role name; struct id
+NAT_SID_route_start_speed_scale_t	SID_route_start_speed_scale_t	symbol	*	production role name; struct id
+NAT_SID_rowsa_t	SID_rowsa_t	symbol	*	production role name; struct id
+NAT_SID_rowsb_t	SID_rowsb_t	symbol	*	production role name; struct id
+NAT_SID_rumble_t	SID_rumble_t	symbol	*	production role name; struct id
+NAT_SID_s32_pair_table_t	SID_s32_pair_table_t	symbol	*	production role name; struct id
+NAT_SID_s3d_t	SID_s3d_t	symbol	*	production role name; struct id
+NAT_SID_sample_dir_table_t	SID_sample_dir_table_t	symbol	*	production role name; struct id
+NAT_SID_sample_search_key_t	SID_sample_search_key_t	symbol	*	production role name; struct id
+NAT_SID_scene_801613B8_t	SID_scene_801613B8_t	symbol	*	production role name; struct id
+NAT_SID_scene_extra_t	SID_scene_extra_t	symbol	*	production role name; struct id
+NAT_SID_scene_misc_state_t	SID_scene_misc_state_t	symbol	*	production role name; struct id
+NAT_SID_scene_scale_t	SID_scene_scale_t	symbol	*	production role name; struct id
+NAT_SID_scene_t	SID_scene_t	symbol	*	production role name; struct id
+NAT_SID_scenery_off_t	SID_scenery_off_t	symbol	*	production role name; struct id
+NAT_SID_sched_tab_t	SID_sched_tab_t	symbol	*	production role name; struct id
+NAT_SID_scr_t	SID_scr_t	symbol	*	production role name; struct id
+NAT_SID_screen_t	SID_screen_t	symbol	*	production role name; struct id
+NAT_SID_seed_t	SID_seed_t	symbol	*	production role name; struct id
+NAT_SID_seq_80043EB0_t	SID_seq_80043EB0_t	symbol	*	production role name; struct id
+NAT_SID_seq_free_notes_t	SID_seq_free_notes_t	symbol	*	production role name; struct id
+NAT_SID_seq_t	SID_seq_t	symbol	*	production role name; struct id
+NAT_SID_sfx_enable_t	SID_sfx_enable_t	symbol	*	production role name; struct id
+NAT_SID_shadow_color_and_boxes_t	SID_shadow_color_and_boxes_t	symbol	*	production role name; struct id
+NAT_SID_sim_thread_record_t	SID_sim_thread_record_t	symbol	*	production role name; struct id
+NAT_SID_slot_table_t	SID_slot_table_t	symbol	*	production role name; struct id
+NAT_SID_slots_80143F54_s1_t	SID_slots_80143F54_s1_t	symbol	*	production role name; struct id
+NAT_SID_snd_buffers_t	SID_snd_buffers_t	symbol	*	production role name; struct id
+NAT_SID_snd_cmds_t	SID_snd_cmds_t	symbol	*	production role name; struct id
+NAT_SID_snd_engine_8004FA18_t	SID_snd_engine_8004FA18_t	symbol	*	production role name; struct id
+NAT_SID_snd_engine_t	SID_snd_engine_t	symbol	*	production role name; struct id
+NAT_SID_snd_free_list_t	SID_snd_free_list_t	symbol	*	production role name; struct id
+NAT_SID_snd_group_stack_t	SID_snd_group_stack_t	symbol	*	production role name; struct id
+NAT_SID_snd_handle_80110254_t	SID_snd_handle_80110254_t	symbol	*	production role name; struct id
+NAT_SID_snd_handle_t	SID_snd_handle_t	symbol	*	production role name; struct id
+NAT_SID_snd_listener_free_list_t	SID_snd_listener_free_list_t	symbol	*	production role name; struct id
+NAT_SID_snd_listener_list_t	SID_snd_listener_list_t	symbol	*	production role name; struct id
+NAT_SID_snd_manager_80146200_t	SID_snd_manager_80146200_t	symbol	*	production role name; struct id
+NAT_SID_snd_manager_request_t	SID_snd_manager_request_t	symbol	*	production role name; struct id
+NAT_SID_snd_manager_t	SID_snd_manager_t	symbol	*	production role name; struct id
+NAT_SID_snd_playing_list_t	SID_snd_playing_list_t	symbol	*	production role name; struct id
+NAT_SID_snd_priority_tree_t	SID_snd_priority_tree_t	symbol	*	production role name; struct id
+NAT_SID_snd_rand_t	SID_snd_rand_t	symbol	*	production role name; struct id
+NAT_SID_snd_serials_t	SID_snd_serials_t	symbol	*	production role name; struct id
+NAT_SID_snd_sources_t	SID_snd_sources_t	symbol	*	production role name; struct id
+NAT_SID_snd_stats_t	SID_snd_stats_t	symbol	*	production role name; struct id
+NAT_SID_snd_voice_config_t	SID_snd_voice_config_t	symbol	*	production role name; struct id
+NAT_SID_snd_voice_slot_count_t	SID_snd_voice_slot_count_t	symbol	*	production role name; struct id
+NAT_SID_snd_voices_801460F4_t	SID_snd_voices_801460F4_t	symbol	*	production role name; struct id
+NAT_SID_snd_voices_t	SID_snd_voices_t	symbol	*	production role name; struct id
+NAT_SID_snd_wait_list_t	SID_snd_wait_list_t	symbol	*	production role name; struct id
+NAT_SID_sound_cmd_thread_record_t	SID_sound_cmd_thread_record_t	symbol	*	production role name; struct id
+NAT_SID_speedo_pos_t	SID_speedo_pos_t	symbol	*	production role name; struct id
+NAT_SID_split_view_bounds_t	SID_split_view_bounds_t	symbol	*	production role name; struct id
+NAT_SID_static_tree_desc_s	SID_static_tree_desc_s	symbol	*	production role name; struct id
+NAT_SID_steady_cam_pos_t	SID_steady_cam_pos_t	symbol	*	production role name; struct id
+NAT_SID_steer_k_t	SID_steer_k_t	symbol	*	production role name; struct id
+NAT_SID_stick_dpad_t	SID_stick_dpad_t	symbol	*	production role name; struct id
+NAT_SID_stick_t	SID_stick_t	symbol	*	production role name; struct id
+NAT_SID_stickb_t	SID_stickb_t	symbol	*	production role name; struct id
+NAT_SID_stream_slots_t	SID_stream_slots_t	symbol	*	production role name; struct id
+NAT_SID_stunt_flip_t	SID_stunt_flip_t	symbol	*	production role name; struct id
+NAT_SID_stunt_roll_t	SID_stunt_roll_t	symbol	*	production role name; struct id
+NAT_SID_stunt_rules_t	SID_stunt_rules_t	symbol	*	production role name; struct id
+NAT_SID_stunt_spin_t	SID_stunt_spin_t	symbol	*	production role name; struct id
+NAT_SID_synth_t	SID_synth_t	symbol	*	production role name; struct id
+NAT_SID_synth_tick_rate_t	SID_synth_tick_rate_t	symbol	*	production role name; struct id
+NAT_SID_synth_voices_t	SID_synth_voices_t	symbol	*	production role name; struct id
+NAT_SID_t_dbits_t	SID_t_dbits_t	symbol	*	production role name; struct id
+NAT_SID_t_mask_t	SID_t_mask_t	symbol	*	production role name; struct id
+NAT_SID_taskrec_t	SID_taskrec_t	symbol	*	production role name; struct id
+NAT_SID_team_kills_t	SID_team_kills_t	symbol	*	production role name; struct id
+NAT_SID_team_light_color_t	SID_team_light_color_t	symbol	*	production role name; struct id
+NAT_SID_tex_anim_table_t	SID_tex_anim_table_t	symbol	*	production role name; struct id
+NAT_SID_tex_flipbook_table_t	SID_tex_flipbook_table_t	symbol	*	production role name; struct id
+NAT_SID_texframes_t	SID_texframes_t	symbol	*	production role name; struct id
+NAT_SID_text_801146BC_t	SID_text_801146BC_t	symbol	*	production role name; struct id
+NAT_SID_text_80118E28_t	SID_text_80118E28_t	symbol	*	production role name; struct id
+NAT_SID_text_cmd_buf_t	SID_text_cmd_buf_t	symbol	*	production role name; struct id
+NAT_SID_text_colors_t	SID_text_colors_t	symbol	*	production role name; struct id
+NAT_SID_text_depth_t	SID_text_depth_t	symbol	*	production role name; struct id
+NAT_SID_text_shadow_t	SID_text_shadow_t	symbol	*	production role name; struct id
+NAT_SID_text_t	SID_text_t	symbol	*	production role name; struct id
+NAT_SID_texttab_t	SID_texttab_t	symbol	*	production role name; struct id
+NAT_SID_tlut_scratch_t	SID_tlut_scratch_t	symbol	*	production role name; struct id
+NAT_SID_track_801527A4_t	SID_track_801527A4_t	symbol	*	production role name; struct id
+NAT_SID_track_bounds_t	SID_track_bounds_t	symbol	*	production role name; struct id
+NAT_SID_track_car_body_colors_t	SID_track_car_body_colors_t	symbol	*	production role name; struct id
+NAT_SID_track_render_8017A4B0_t	SID_track_render_8017A4B0_t	symbol	*	production role name; struct id
+NAT_SID_track_render_t	SID_track_render_t	symbol	*	production role name; struct id
+NAT_SID_track_res_slots_t	SID_track_res_slots_t	symbol	*	production role name; struct id
+NAT_SID_track_state_block_t	SID_track_state_block_t	symbol	*	production role name; struct id
+NAT_SID_tree_desc_s	SID_tree_desc_s	symbol	*	production role name; struct id
+NAT_SID_tune_table_t	SID_tune_table_t	symbol	*	production role name; struct id
+NAT_SID_ui_8011EACF_t	SID_ui_8011EACF_t	symbol	*	production role name; struct id
+NAT_SID_ui_801613AC_t	SID_ui_801613AC_t	symbol	*	production role name; struct id
+NAT_SID_ui_fill_alpha_t	SID_ui_fill_alpha_t	symbol	*	production role name; struct id
+NAT_SID_ui_sprite_list_t	SID_ui_sprite_list_t	symbol	*	production role name; struct id
+NAT_SID_ui_sprites_t	SID_ui_sprites_t	symbol	*	production role name; struct id
+NAT_SID_ui_t	SID_ui_t	symbol	*	production role name; struct id
+NAT_SID_unk_80035470_t	SID_unk_80035470_t	symbol	*	production role name; struct id
+NAT_SID_unk_80035471_t	SID_unk_80035471_t	symbol	*	production role name; struct id
+NAT_SID_unk_80042638_t	SID_unk_80042638_t	symbol	*	production role name; struct id
+NAT_SID_unk_80042648_t	SID_unk_80042648_t	symbol	*	production role name; struct id
+NAT_SID_unk_80042670_t	SID_unk_80042670_t	symbol	*	production role name; struct id
+NAT_SID_unk_800426A0_t	SID_unk_800426A0_t	symbol	*	production role name; struct id
+NAT_SID_unk_80056208_t	SID_unk_80056208_t	symbol	*	production role name; struct id
+NAT_SID_unk_801104B8_t	SID_unk_801104B8_t	symbol	*	production role name; struct id
+NAT_SID_unk_801106A0_t	SID_unk_801106A0_t	symbol	*	production role name; struct id
+NAT_SID_unk_801140F4_t	SID_unk_801140F4_t	symbol	*	production role name; struct id
+NAT_SID_unk_801141A0_t	SID_unk_801141A0_t	symbol	*	production role name; struct id
+NAT_SID_unk_801141A4_t	SID_unk_801141A4_t	symbol	*	production role name; struct id
+NAT_SID_unk_801141B0_t	SID_unk_801141B0_t	symbol	*	production role name; struct id
+NAT_SID_unk_801146EC_t	SID_unk_801146EC_t	symbol	*	production role name; struct id
+NAT_SID_unk_80114744_t	SID_unk_80114744_t	symbol	*	production role name; struct id
+NAT_SID_unk_801161B8_t	SID_unk_801161B8_t	symbol	*	production role name; struct id
+NAT_SID_unk_8011AD60_t	SID_unk_8011AD60_t	symbol	*	production role name; struct id
+NAT_SID_unk_8011F6E4_t	SID_unk_8011F6E4_t	symbol	*	production role name; struct id
+NAT_SID_unk_80120288_t	SID_unk_80120288_t	symbol	*	production role name; struct id
+NAT_SID_unk_80121DB0_t	SID_unk_80121DB0_t	symbol	*	production role name; struct id
+NAT_SID_unk_80124184_t	SID_unk_80124184_t	symbol	*	production role name; struct id
+NAT_SID_unk_80124188_t	SID_unk_80124188_t	symbol	*	production role name; struct id
+NAT_SID_unk_80124194_t	SID_unk_80124194_t	symbol	*	production role name; struct id
+NAT_SID_unk_80124198_t	SID_unk_80124198_t	symbol	*	production role name; struct id
+NAT_SID_unk_8012419C_t	SID_unk_8012419C_t	symbol	*	production role name; struct id
+NAT_SID_unk_801392D4_t	SID_unk_801392D4_t	symbol	*	production role name; struct id
+NAT_SID_unk_801407F2_t	SID_unk_801407F2_t	symbol	*	production role name; struct id
+NAT_SID_unk_80149774_t	SID_unk_80149774_t	symbol	*	production role name; struct id
+NAT_SID_unk_80149790_t	SID_unk_80149790_t	symbol	*	production role name; struct id
+NAT_SID_unk_80150EFC_t	SID_unk_80150EFC_t	symbol	*	production role name; struct id
+NAT_SID_unk_80151CF2_t	SID_unk_80151CF2_t	symbol	*	production role name; struct id
+NAT_SID_unk_801526D8_t	SID_unk_801526D8_t	symbol	*	production role name; struct id
+NAT_SID_unk_80154188_t	SID_unk_80154188_t	symbol	*	production role name; struct id
+NAT_SID_unk_8015439C_t	SID_unk_8015439C_t	symbol	*	production role name; struct id
+NAT_SID_unk_801551EC_t	SID_unk_801551EC_t	symbol	*	production role name; struct id
+NAT_SID_unk_80156B88_t	SID_unk_80156B88_t	symbol	*	production role name; struct id
+NAT_SID_unk_80156CE0_t	SID_unk_80156CE0_t	symbol	*	production role name; struct id
+NAT_SID_unk_80161438_t	SID_unk_80161438_t	symbol	*	production role name; struct id
+NAT_SID_unk_8038A3E0_t	SID_unk_8038A3E0_t	symbol	*	production role name; struct id
+NAT_SID_unk_807B8480_t	SID_unk_807B8480_t	symbol	*	production role name; struct id
+NAT_SID_unlock_cars_t	SID_unlock_cars_t	symbol	*	production role name; struct id
+NAT_SID_unlock_circuits_t	SID_unlock_circuits_t	symbol	*	production role name; struct id
+NAT_SID_unlock_engines_t	SID_unlock_engines_t	symbol	*	production role name; struct id
+NAT_SID_unlock_frames_t	SID_unlock_frames_t	symbol	*	production role name; struct id
+NAT_SID_unlock_tires_t	SID_unlock_tires_t	symbol	*	production role name; struct id
+NAT_SID_unlock_trans_t	SID_unlock_trans_t	symbol	*	production role name; struct id
+NAT_SID_unlocks_t	SID_unlocks_t	symbol	*	production role name; struct id
+NAT_SID_vec3_inv_len_t	SID_vec3_inv_len_t	symbol	*	production role name; struct id
+NAT_SID_vec_t	SID_vec_t	symbol	*	production role name; struct id
+NAT_SID_venue_ids_t	SID_venue_ids_t	symbol	*	production role name; struct id
+NAT_SID_venue_load_t	SID_venue_load_t	symbol	*	production role name; struct id
+NAT_SID_venue_scene_count_t	SID_venue_scene_count_t	symbol	*	production role name; struct id
+NAT_SID_vi_counter_msg_t	SID_vi_counter_msg_t	symbol	*	production role name; struct id
+NAT_SID_vi_mgr_event_queue_record_t	SID_vi_mgr_event_queue_record_t	symbol	*	production role name; struct id
+NAT_SID_vi_mgr_t	SID_vi_mgr_t	symbol	*	production role name; struct id
+NAT_SID_vi_mgr_thread_record_t	SID_vi_mgr_thread_record_t	symbol	*	production role name; struct id
+NAT_SID_vi_retrace_msg_t	SID_vi_retrace_msg_t	symbol	*	production role name; struct id
+NAT_SID_vid_list_t	SID_vid_list_t	symbol	*	production role name; struct id
+NAT_SID_video_options_80152678_t	SID_video_options_80152678_t	symbol	*	production role name; struct id
+NAT_SID_video_options_records_t	SID_video_options_records_t	symbol	*	production role name; struct id
+NAT_SID_video_options_slot_active_t	SID_video_options_slot_active_t	symbol	*	production role name; struct id
+NAT_SID_video_options_t	SID_video_options_t	symbol	*	production role name; struct id
+NAT_SID_video_selector_t	SID_video_selector_t	symbol	*	production role name; struct id
+NAT_SID_video_t	SID_video_t	symbol	*	production role name; struct id
+NAT_SID_viewport_t	SID_viewport_t	symbol	*	production role name; struct id
+NAT_SID_voice_alloc_lock_t	SID_voice_alloc_lock_t	symbol	*	production role name; struct id
+NAT_SID_voice_channel_head_t	SID_voice_channel_head_t	symbol	*	production role name; struct id
+NAT_SID_voice_entity_active_list_t	SID_voice_entity_active_list_t	symbol	*	production role name; struct id
+NAT_SID_voice_entity_free_list_t	SID_voice_entity_free_list_t	symbol	*	production role name; struct id
+NAT_SID_voice_group_list_t	SID_voice_group_list_t	symbol	*	production role name; struct id
+NAT_SID_voice_pool_8004BE94_t	SID_voice_pool_8004BE94_t	symbol	*	production role name; struct id
+NAT_SID_voice_pool_t	SID_voice_pool_t	symbol	*	production role name; struct id
+NAT_SID_voice_req_active_list_t	SID_voice_req_active_list_t	symbol	*	production role name; struct id
+NAT_SID_voice_req_free_list_t	SID_voice_req_free_list_t	symbol	*	production role name; struct id
+NAT_SID_voice_req_t	SID_voice_req_t	symbol	*	production role name; struct id
+NAT_SID_wrong_way_t	SID_wrong_way_t	symbol	*	production role name; struct id
+NAT_SID_z_stream_s	SID_z_stream_s	symbol	*	production role name; struct id
+NAT_SID_zlib_bl_order_t	SID_zlib_bl_order_t	symbol	*	production role name; struct id
+NAT_SID_zlib_dist_code_t	SID_zlib_dist_code_t	symbol	*	production role name; struct id
+NAT_SID_zlib_length_code_t	SID_zlib_length_code_t	symbol	*	production role name; struct id
+NAT_SNDCMD_H	NATIVE_SNDCMD_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_SNDNODE_H	NATIVE_SNDNODE_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_SND_H	NATIVE_SND_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_SND_QUEUE	N64_SND_QUEUE	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_STAGE_BYTES	N64_STAGE_BYTES	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_STAGE_F32V	N64_STAGE_F32V	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_STAGE_H	N64_STAGE_H	guard	*	include guard of the renamed header
+NAT_STAGE_U32V	N64_STAGE_U32V	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_STAT_AUDIO_TASK	HW_STAT_AUDIO_TASK	symbol	*	production role name; family
+NAT_STAT_GFX_TASK	HW_STAT_GFX_TASK	symbol	*	production role name; family
+NAT_STAT_PI_DMA	HW_STAT_PI_DMA	symbol	*	production role name; family
+NAT_STAT_SWAP	HW_STAT_SWAP	symbol	*	production role name; family
+NAT_STUNT_H	NATIVE_STUNT_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_SW_COUNT	SWITCH_COUNT	symbol	*	production role name; family
+NAT_SW_DESTROY_THREAD	SWITCH_DESTROY_THREAD	symbol	*	production role name; family
+NAT_SW_JAM_MESG	SWITCH_JAM_MESG	symbol	*	production role name; family
+NAT_SW_RECV_MESG	SWITCH_RECV_MESG	symbol	*	production role name; family
+NAT_SW_SEND_MESG	SWITCH_SEND_MESG	symbol	*	production role name; family
+NAT_SW_SET_THREAD_PRI	SWITCH_SET_THREAD_PRI	symbol	*	production role name; family
+NAT_SW_START_THREAD	SWITCH_START_THREAD	symbol	*	production role name; family
+NAT_SW_STOP_THREAD	SWITCH_STOP_THREAD	symbol	*	production role name; family
+NAT_SW_YIELD_THREAD	SWITCH_YIELD_THREAD	symbol	*	production role name; family
+NAT_TABLE_H	NATIVE_TABLE_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_TABLE_NEW	TABLE_NEW	symbol	*	production role name; role
+NAT_TABLE_RECORD	TABLE_RECORD	symbol	*	production role name; role
+NAT_TEXT_H	NATIVE_TEXT_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_TEX_FRAME_H	NATIVE_TEX_FRAME_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_THUNK_B6_H	N64_THUNK_B6_H	guard	*	include guard of the renamed header
+NAT_THUNK_BUF_H	N64_THUNK_BUF_H	guard	*	include guard of the renamed header
+NAT_THUNK_BUF_WORDS	N64_THUNK_BUF_WORDS	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_THUNK_H	N64_THUNK_H	guard	*	include guard of the renamed header
+NAT_TRACK_B5_H	NATIVE_TRACK_B5_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_TRACK_B6_H	NATIVE_TRACK_B6_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_TRACK_U5_H	NATIVE_TRACK_U5_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_TRACK_U6_H	NATIVE_TRACK_U6_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_T_	THREAD_	symbol	*	production role name; explicit
+NAT_T_AI	SERVICE_THREAD_AI	symbol	*	production role name; family
+NAT_T_AUDIO	SERVICE_THREAD_AUDIO	symbol	*	production role name; family; collision: QUEUE_COUNT / THREAD_AUDIO / THREAD_DMA exist in tools: the family is SERVICE_QUEUE_ / SERVICE_THREAD_
+NAT_T_COUNT	SERVICE_THREAD_COUNT	symbol	*	production role name; family
+NAT_T_DMA	SERVICE_THREAD_DMA	symbol	*	production role name; family; collision: QUEUE_COUNT / THREAD_AUDIO / THREAD_DMA exist in tools: the family is SERVICE_QUEUE_ / SERVICE_THREAD_
+NAT_T_PAK	SERVICE_THREAD_PAK	symbol	*	production role name; family
+NAT_T_SND_CMD	SERVICE_THREAD_SND_CMD	symbol	*	production role name; family
+NAT_U16	KIND_U16	symbol	*	production role name; explicit; collision: PTR / U8 / ... exist: the member kinds are KIND_
+NAT_U32	KIND_U32	symbol	*	production role name; explicit; collision: PTR / U8 / ... exist: the member kinds are KIND_
+NAT_U64	KIND_U64	symbol	*	production role name; explicit; collision: PTR / U8 / ... exist: the member kinds are KIND_
+NAT_U8	KIND_U8	symbol	*	production role name; explicit; collision: PTR / U8 / ... exist: the member kinds are KIND_
+NAT_VIEW_H	N64_VIEW_H	guard	*	include guard of the renamed header
+NAT_VI_HZ	VI_HZ	symbol	*	production role name; role
+NAT_VOICE_H	NATIVE_VOICE_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_VSPRINTF_H	NATIVE_VSPRINTF_H	guard	*	include guard of the renamed header; collision: POOL_H (and the like) exist: game/native guards are NATIVE_<STEM>_H, as types.h / car_tire.h have
+NAT_WIN	N64_WIN	symbol	*	harness / serializer / address (n64_); harness/serializer
+NAT_WIN_PAD	N64_WIN_PAD	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatAlias	N64Alias	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatAlloc	N64Alloc	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatAllocFn	N64AllocFn	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatAnyFn	AnyFn	symbol	*	production role name; explicit
+NatArena	N64Arena	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatArrayCount	LayoutArrayCount	symbol	*	production role name; explicit
+NatAudioFrame	N64AudioFrame	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatAudioFrameFn	N64AudioFrameFn	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatAudioSink	AudioSink	symbol	*	production role name; role
+NatBridgeCar	AppCar	symbol	*	production role name; explicit
+NatBridgeWreck	AppWreck	symbol	*	production role name; explicit
+NatBuf	N64Buf	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatCallback	LayoutCallback	symbol	*	production role name; explicit
+NatCartBus	N64CartBus	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatDorm	N64Dorm	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatFontEnt	FontEnt	symbol	*	production role name; role
+NatFontSlotData	N64FontSlotData	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatForeign	ForeignRun	symbol	*	production role name; explicit
+NatFormatArgs	LibFormatArgs	symbol	*	boot-segment library routine (lib_<ROM name>); explicit
+NatFrameMsg	FrameMsg	symbol	*	production role name; role
+NatFreed	N64Freed	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatGlueList	N64GlueList	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatH	N64H	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatHeapRecord	HeapRecordEntry	symbol	*	production role name; explicit; collision: HeapRecord is a ledger name
+NatHeapType	LayoutHeapType	symbol	*	production role name; explicit
+NatHome	N64Home	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatHostPad	HostPad	symbol	*	production role name; explicit
+NatHwDevices	HwDevices	symbol	*	production role name; role
+NatHwHost	HwHost	symbol	*	production role name; role
+NatHwReg	N64HwReg	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatHwStat	HwStat	symbol	*	production role name; role
+NatIndexUnion	IndexUnion	symbol	*	production role name; role
+NatKernelHooks	KernelHooks	symbol	*	production role name; role
+NatList	HostList	symbol	*	production role name; explicit; collision: List is a macOS SDK name and a tree token
+NatLockId	MutexId	symbol	*	production role name; explicit
+NatMember	LayoutMember	symbol	*	production role name; explicit
+NatObj	N64Obj	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatObjectHit	N64ObjectHit	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatObjectHitFn	N64ObjectHitFn	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatPakError	N64PakError	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatPakErrorFn	N64PakErrorFn	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatPakNote	N64PakNote	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatPakNoteFn	N64PakNoteFn	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatPiView	PiView	symbol	*	production role name; role
+NatPool	HostPool	symbol	*	production role name; explicit; collision: Pool / PoolNode are game record types
+NatPoolNode	HostPoolNode	symbol	*	production role name; explicit; collision: Pool / PoolNode are game record types
+NatProfileChain	ProfileChain	symbol	*	production role name; role
+NatPromptPollFn	PromptPollFn	symbol	*	production role name; role
+NatQueueId	ServiceQueueId	symbol	*	production role name; explicit
+NatRangeFn	N64RangeFn	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatRes	LoaderRes	symbol	*	production role name; explicit; collision: Res is a tools/render type
+NatRoot	LayoutRoot	symbol	*	production role name; explicit
+NatRspTask	RspTask	symbol	*	production role name; role
+NatRumbleEvent	RumbleEvent	symbol	*	production role name; role
+NatRumbleSink	RumbleSink	symbol	*	production role name; role
+NatScene	N64Scene	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatSchedMsg	SchedMsg	symbol	*	production role name; role
+NatSerHooks	N64SerHooks	symbol	*	harness / serializer / address (n64_); explicit
+NatSerLive	N64SerLive	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatShape	N64Shape	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatShapeTestFn	N64ShapeTestFn	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatStats	N64Stats	symbol	*	harness / serializer / address (n64_); harness/serializer
+NatStruct	LayoutStruct	symbol	*	production role name; explicit
+NatSwitchPoint	SwitchPoint	symbol	*	production role name; role
+NatTableCompare	LibTableCompare	symbol	*	boot-segment library routine (lib_<ROM name>); explicit
+NatThreadId	ServiceThreadId	symbol	*	production role name; explicit
+NatVa	LibVa	symbol	*	boot-segment library routine (lib_<ROM name>); explicit
+NatViView	ViView	symbol	*	production role name; role
+NatWin	N64Win	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat___ecvt_internal	lib___ecvt_internal	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: __ecvt_internal is a libc / libultra / ROM name
+nat___round_helper	lib___round_helper	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: __round_helper is a libc / libultra / ROM name
+nat_addr	n64_addr	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ai_bitrate	audio_if_bitrate	symbol	*	production role name; family; collision: ai_len_hook (boot_os.c) and ai_needs_align (audio_adapters.c) exist; the family is audio_if_
+nat_ai_dacrate	audio_if_dacrate	symbol	*	production role name; family; collision: ai_len_hook (boot_os.c) and ai_needs_align (audio_adapters.c) exist; the family is audio_if_
+nat_ai_device_busy	audio_if_device_busy	symbol	*	production role name; family; collision: ai_len_hook (boot_os.c) and ai_needs_align (audio_adapters.c) exist; the family is audio_if_
+nat_ai_len_hook	audio_if_len_hook	symbol	*	production role name; family; collision: ai_len_hook (boot_os.c) and ai_needs_align (audio_adapters.c) exist; the family is audio_if_
+nat_ai_needs_align	audio_if_needs_align	symbol	*	production role name; family; collision: ai_len_hook (boot_os.c) and ai_needs_align (audio_adapters.c) exist; the family is audio_if_
+nat_alias	n64_alias	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_alias_add	n64_alias_add	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_alias_end	n64_alias_end	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_alias_flush	n64_alias_flush	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_alias_hook	n64_alias_hook	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_alias_n	n64_alias_n	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_alias_n64	n64_alias_n64	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_alias_peek	n64_alias_peek	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_alias_prev	n64_alias_prev	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_alias_refresh	n64_alias_refresh	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_alias_tab	n64_alias_tab	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_arena_add	arena_register	symbol	*	production role name; explicit; collision: arena_add / record_add / records_read / roots_poison are members of the serializer hooks (and record_add a static of nat_heap.c)
+nat_arena_remove	arena_unregister	symbol	*	production role name; explicit; collision: arena_add / record_add / records_read / roots_poison are members of the serializer hooks (and record_add a static of nat_heap.c)
+nat_args	n64_args	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_array_counts	layout_array_counts	symbol	*	production role name; explicit
+nat_at_first_	array_at_first_	symbol	*	production role name; explicit
+nat_at_index_	array_at_index_	symbol	*	production role name; explicit
+nat_attach	n64_attach	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_attach_enable	n64_attach_enable	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_audio_set_sink	audio_set_sink	symbol	*	production role name; role
+nat_audio_set_stat_hook	audio_set_stat_hook	symbol	*	production role name; role
+nat_audio_task	audio_task	module	*	file stem
+nat_audio_task_clear	audio_task_clear	symbol	*	production role name; role
+nat_audio_task_log	audio_task_log	symbol	*	production role name; role
+nat_audio_task_submit	audio_task_hand_off	symbol	*	production role name; explicit; collision: audio_task_submit is the game function
+nat_audio_task_total	audio_task_total	symbol	*	production role name; role
+nat_audio_types	audio_types	module	*	file stem
+nat_bcmp	lib_bcmp	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: bcmp is a libc / libultra / ROM name
+nat_bcopy	lib_bcopy	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: bcopy is a libc / libultra / ROM name
+nat_be16	bytes_be16	symbol	*	production role name; explicit; collision: be16 / be32 / read_be16 / read_be32 exist
+nat_be32	bytes_be32	symbol	*	production role name; explicit; collision: be16 / be32 / read_be16 / read_be32 exist
+nat_bits	bits	module	*	file stem
+nat_bits_f32	f32_from_bits	symbol	*	production role name; explicit; collision: bits_f32 / f32_bits exist (game locals, ledgers)
+nat_boot_import	n64_boot_import	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_bounds	array_bounds	module	*	file stem
+nat_bridge	app	module	*	file stem
+nat_bridge_car	app_car	symbol	*	production role name; role
+nat_bridge_car_body	app_car_body	symbol	*	production role name; role
+nat_bridge_car_kind	app_car_kind	symbol	*	production role name; role
+nat_bridge_car_state_restore	app_car_state_restore	symbol	*	production role name; role
+nat_bridge_car_state_save	app_car_state_save	symbol	*	production role name; role
+nat_bridge_car_state_size	app_car_state_size	symbol	*	production role name; role
+nat_bridge_cheat_code	app_cheat_code	symbol	*	production role name; role
+nat_bridge_checkpoint	app_checkpoint	symbol	*	production role name; role
+nat_bridge_frame_bytes	gfx_frame_bytes	symbol	*	production role name; explicit
+nat_bridge_game_frames	app_game_frames	symbol	*	production role name; role
+nat_bridge_game_state	app_game_state	symbol	*	production role name; role
+nat_bridge_laps_to_win	app_laps_to_win	symbol	*	production role name; role
+nat_bridge_menu_row_enable	app_menu_row_enable	symbol	*	production role name; role
+nat_bridge_menu_selected	app_menu_selected	symbol	*	production role name; role
+nat_bridge_num_cars	app_num_cars	symbol	*	production role name; role
+nat_bridge_num_checkpoints	app_num_checkpoints	symbol	*	production role name; role
+nat_bridge_place_car	app_place_car	symbol	*	production role name; role
+nat_bridge_player_car	app_player_car	symbol	*	production role name; role
+nat_bridge_race_panel	app_race_panel	symbol	*	production role name; role
+nat_bridge_race_time	app_race_time	symbol	*	production role name; role
+nat_bridge_road_clear_caches	app_road_clear_caches	symbol	*	production role name; role
+nat_bridge_road_header	app_road_header	symbol	*	production role name; role
+nat_bridge_road_point	app_road_point	symbol	*	production role name; role
+nat_bridge_road_points	app_road_points	symbol	*	production role name; role
+nat_bridge_road_swap	app_road_swap	symbol	*	production role name; role
+nat_bridge_rsp_task_word	gfx_rsp_task_word	symbol	*	production role name; explicit
+nat_bridge_sched_task_address	gfx_sched_task_address	symbol	*	production role name; explicit
+nat_bridge_set_laps_to_win	app_set_laps_to_win	symbol	*	production role name; role
+nat_bridge_track_id	app_track_id	symbol	*	production role name; role
+nat_bridge_unlock_players_ready	app_unlock_players_ready	symbol	*	production role name; role
+nat_bridge_unlock_recompute	app_unlock_recompute	symbol	*	production role name; role
+nat_bridge_unlock_switches_apply	app_unlock_switches_apply	symbol	*	production role name; role
+nat_bridge_wreck	app_wreck	symbol	*	production role name; role
+nat_bsearch	lib_bsearch	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: bsearch is a libc / libultra / ROM name
+nat_bsearch_cmp	lib_bsearch_cmp	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: bsearch_cmp is a libc / libultra / ROM name
+nat_bss_clear_hook	bss_clear_hook	symbol	*	production role name; role
+nat_buf	n64_buf	module	*	file stem
+nat_bytes_get	n64_bytes_get	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_bytes_in	n64_bytes_in	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_bytes_out	n64_bytes_out	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_bytes_put	n64_bytes_put	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_bytes_view	n64_bytes_view	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_bzero	lib_bzero	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: bzero is a libc / libultra / ROM name
+nat_bzero_c	n64_bzero_c	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_callback_addr	n64_callback_addr	symbol	*	harness / serializer / address (n64_); address/origin helper
+nat_callback_of	callback_of	symbol	*	production role name; role
+nat_callback_override	n64_callback_override	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_callbacks	layout_callbacks	symbol	*	production role name; explicit
+nat_callbacks_override_set	callbacks_override_set	symbol	*	production role name; role
+nat_calls	n64_calls	symbol	*	harness / serializer / address (n64_); tools only
+nat_cell	n64_cell	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_cells_flush	n64_cells_flush	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_cells_mark	n64_cells_mark	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_chains	n64_chains	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_clampf	lib_clampf	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: clampf is a libc / libultra / ROM name
+nat_clear_code_section	clear_code_section	symbol	*	production role name; role
+nat_clock_set_origin	clock_set_origin	symbol	*	production role name; role
+nat_code_image_hook	code_image_hook	symbol	*	production role name; role
+nat_code_image_place	n64_code_image_place	symbol	*	harness / serializer / address (n64_); address/origin helper
+nat_compose	n64_compose	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_cont	cont	module	*	file stem
+nat_cont_attach	cont_attach	symbol	*	production role name; role
+nat_copy	host_copy	symbol	*	production role name; explicit; collision: copy / copy_block are ROM routine names
+nat_copy_block	host_copy_block	symbol	*	production role name; explicit; collision: copy / copy_block are ROM routine names
+nat_cosf	lib_cosf	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: cosf is a libc / libultra / ROM name
+nat_data_section	data_section	module	*	file stem
+nat_data_section_unplaced	data_section_unplaced	symbol	*	production role name; role
+nat_dbl_is_inf	lib_dbl_is_inf	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: dbl_is_inf is a libc / libultra / ROM name
+nat_dbl_is_nan	lib_dbl_is_nan	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: dbl_is_nan is a libc / libultra / ROM name
+nat_dispatch	n64_dispatch	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_dispatch_id	n64_dispatch_id	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_dispatch_rom	n64_dispatch_rom	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_each_mapped	n64_each_mapped	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_each_unhomed	n64_each_unhomed	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ecvt_internal	lib_ecvt_internal	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: ecvt_internal is a libc / libultra / ROM name
+nat_emitter	emitter_of	symbol	*	production role name; explicit; collision: emitter is a local and a record member
+nat_event	event	module	*	file stem
+nat_exclude_roots	n64_exclude_roots	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_export	n64_export	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_export_foreign	n64_export_foreign	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_f32_bits	f32_to_bits	symbol	*	production role name; explicit; collision: bits_f32 / f32_bits exist (game locals, ledgers)
+nat_f32_in	n64_f32_in	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_f32_out	n64_f32_out	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_fill_bytes8	n64_fill_bytes8	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_fill_model	n64_fill_model	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_fill_palette	n64_fill_palette	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_fill_rect	n64_fill_rect	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_fill_rect16	n64_fill_rect16	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_fill_tex	n64_fill_tex	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_fill_vp16	n64_fill_vp16	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_fill_xform	n64_fill_xform	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_font	font	module	*	file stem
+nat_font_	font_	symbol	*	production role name; role
+nat_font_attach	font_attach	symbol	*	production role name; role
+nat_font_bank	font_bank_metrics	symbol	*	production role name; explicit; collision: font_bank is a record field name
+nat_font_bank_origin	n64_font_bank_origin	symbol	*	harness / serializer / address (n64_); address/origin helper
+nat_font_current	font_current	symbol	*	production role name; role
+nat_font_forget	font_forget	symbol	*	production role name; role
+nat_font_header_store	font_header_store	symbol	*	production role name; role
+nat_font_install	font_install	symbol	*	production role name; role
+nat_font_kern_row	font_kern_row	symbol	*	production role name; role
+nat_font_lock_release	font_mutex_release	symbol	*	production role name; family
+nat_font_lock_take	font_mutex_take	symbol	*	production role name; family
+nat_font_reset	font_reset	symbol	*	production role name; role
+nat_font_set_locked	font_set_guarded	symbol	*	production role name; explicit; collision: font_set_locked is a ledger name
+nat_font_slot_block	font_slot_block	symbol	*	production role name; role
+nat_foreign_add	foreign_add	symbol	*	production role name; role
+nat_foreign_add_records	foreign_add_records	symbol	*	production role name; role
+nat_foreign_data_idx	foreign_data_idx	symbol	*	production role name; role
+nat_foreign_data_overlaps	foreign_data_overlaps	symbol	*	production role name; role
+nat_foreign_find	foreign_find	symbol	*	production role name; role
+nat_foreign_find_data	foreign_find_data	symbol	*	production role name; role
+nat_foreign_hook_add	n64_foreign_hook_add	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_foreign_host	foreign_host	symbol	*	production role name; role
+nat_foreign_n64	n64_foreign_n64	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_foreign_ndata	foreign_ndata	symbol	*	production role name; role
+nat_foreign_nruns	foreign_nruns	symbol	*	production role name; role
+nat_foreign_origin	n64_foreign_origin	symbol	*	harness / serializer / address (n64_); address/origin helper
+nat_foreign_remove	foreign_remove	symbol	*	production role name; role
+nat_foreign_runs	foreign_runs	symbol	*	production role name; role
+nat_format	lib_format	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: format is a libc / libultra / ROM name
+nat_fpu_set_fcsr	fpu_set_fcsr	symbol	*	production role name; role
+nat_frame	n64_frame	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_frame_local	n64_frame_local	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_frame_request	frame_request_msg	symbol	*	production role name; explicit; collision: frame_request is a static of nat_queues.c
+nat_gbi	gbi	module	*	file stem
+nat_gfx	gfx	module	*	file stem
+nat_gfx2d	gfx2d	module	*	file stem
+nat_gfx3d	gfx3d	module	*	file stem
+nat_ghost	ghost	module	*	file stem
+nat_glue_list_close	n64_glue_list_close	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_glue_list_open	n64_glue_list_open	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_glue_model	n64_glue_model	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_glue_palette	n64_glue_palette	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_glue_rect	n64_glue_rect	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_glue_tex	n64_glue_tex	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_gu	gu	module	*	file stem
+nat_guLookAtF	lib_guLookAtF	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: guLookAtF is a libc / libultra / ROM name
+nat_guMtxF2L	lib_guMtxF2L	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: guMtxF2L is a libc / libultra / ROM name
+nat_guMtxIdent	lib_guMtxIdent	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: guMtxIdent is a libc / libultra / ROM name
+nat_guMtxIdentF	lib_guMtxIdentF	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: guMtxIdentF is a libc / libultra / ROM name
+nat_guOrtho	lib_guOrtho	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: guOrtho is a libc / libultra / ROM name
+nat_guOrthoF	lib_guOrthoF	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: guOrthoF is a libc / libultra / ROM name
+nat_guPerspective	lib_guPerspective	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: guPerspective is a libc / libultra / ROM name
+nat_guPerspectiveF	lib_guPerspectiveF	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: guPerspectiveF is a libc / libultra / ROM name
+nat_harness_replay	n64_harness_replay	symbol	*	harness / serializer / address (n64_); explicit
+nat_heap	heap	module	*	file stem
+nat_heap_	heap_	symbol	*	production role name; role
+nat_heap_adopt	heap_adopt	symbol	*	production role name; role
+nat_heap_adopt_record	heap_adopt_record	symbol	*	production role name; role
+nat_heap_alloc	heap_alloc_addr	symbol	*	production role name; explicit; collision: heap_<name> is the game's own function of game/memory/heap_*.c (same signature)
+nat_heap_alloc_at	heap_alloc_at_place	symbol	*	production role name; explicit; collision: heap_<name> is the game's own function of game/memory/heap_*.c (same signature)
+nat_heap_alloc_bytes	heap_alloc_bytes	symbol	*	production role name; role
+nat_heap_alloc_records	heap_alloc_records	symbol	*	production role name; role
+nat_heap_alloc_table	heap_alloc_table	symbol	*	production role name; role
+nat_heap_alloc_top	heap_alloc_top_addr	symbol	*	production role name; explicit; collision: heap_<name> is the game's own function of game/memory/heap_*.c (same signature)
+nat_heap_alloc_top_bytes	heap_alloc_top_bytes	symbol	*	production role name; role
+nat_heap_arena_clear	heap_arena_clear	symbol	*	production role name; role
+nat_heap_arena_fill	heap_arena_fill	symbol	*	production role name; role
+nat_heap_arena_place	heap_arena_place	symbol	*	production role name; role
+nat_heap_at	n64_heap_at	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_heap_block_drop	heap_block_drop	symbol	*	production role name; role
+nat_heap_block_find	heap_block_of_payload	symbol	*	production role name; explicit; collision: heap_<name> is the game's own function of game/memory/heap_*.c (same signature)
+nat_heap_block_holding	heap_block_holding	symbol	*	production role name; role
+nat_heap_block_new	heap_block_create	symbol	*	production role name; explicit; collision: heap_<name> is the game's own function of game/memory/heap_*.c (same signature)
+nat_heap_block_payload	heap_block_payload	symbol	*	production role name; role
+nat_heap_block_pos	heap_block_pos	symbol	*	production role name; role
+nat_heap_block_record	heap_block_record	symbol	*	production role name; role
+nat_heap_block_release	heap_block_release	symbol	*	production role name; role
+nat_heap_block_size	heap_block_size_of	symbol	*	production role name; explicit; collision: heap_<name> is the game's own function of game/memory/heap_*.c (same signature)
+nat_heap_block_sync	heap_block_sync	symbol	*	production role name; role
+nat_heap_bytes	heap_bytes	symbol	*	production role name; role
+nat_heap_create	heap_create	symbol	*	production role name; role
+nat_heap_default	heap_default	symbol	*	production role name; role
+nat_heap_end_pos	heap_end_pos	symbol	*	production role name; role
+nat_heap_find	heap_of_payload	symbol	*	production role name; explicit; collision: heap_<name> is the game's own function of game/memory/heap_*.c (same signature)
+nat_heap_free	heap_free_payload	symbol	*	production role name; explicit; collision: heap_<name> is the game's own function of game/memory/heap_*.c (same signature)
+nat_heap_free_hook	heap_free_payload_hook	symbol	*	production role name; explicit; collision: heap_<name> is the game's own function of game/memory/heap_*.c (same signature)
+nat_heap_free_hook_add	heap_free_hook_add	symbol	*	production role name; role
+nat_heap_free_locked	heap_free_payload_locked	symbol	*	production role name; explicit; collision: heap_<name> is the game's own function of game/memory/heap_*.c (same signature)
+nat_heap_handle_of	heap_handle_of	symbol	*	production role name; role
+nat_heap_handle_record	heap_handle_record	symbol	*	production role name; role
+nat_heap_init	heap_setup	symbol	*	production role name; explicit; collision: heap_<name> is the game's own function of game/memory/heap_*.c (same signature)
+nat_heap_is_place	heap_is_place	symbol	*	production role name; role
+nat_heap_lock	heap_mutex	symbol	*	production role name; family; collision: heap_lock_take is a ROM name; the lock family is *_mutex
+nat_heap_lock_create	heap_mutex_create	symbol	*	production role name; family; collision: heap_lock_take is a ROM name; the lock family is *_mutex
+nat_heap_lock_give	heap_mutex_give	symbol	*	production role name; family; collision: heap_lock_take is a ROM name; the lock family is *_mutex
+nat_heap_lock_storage	heap_mutex_storage	symbol	*	production role name; family; collision: heap_lock_take is a ROM name; the lock family is *_mutex
+nat_heap_lock_take	heap_mutex_take	symbol	*	production role name; family; collision: heap_lock_take is a ROM name; the lock family is *_mutex
+nat_heap_n64	n64_heap_n64	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_heap_nth	heap_nth	symbol	*	production role name; role
+nat_heap_of_block	heap_of_block	symbol	*	production role name; role
+nat_heap_or_default	host_heap_or_default	symbol	*	production role name; explicit; collision: ROM routine names (nat_host.h callees: host_)
+nat_heap_payload_move	heap_payload_move	symbol	*	production role name; role
+nat_heap_payload_n64	n64_heap_payload_n64	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_heap_payload_release	heap_payload_release	symbol	*	production role name; role
+nat_heap_place	heap_place	symbol	*	production role name; role
+nat_heap_place_at	heap_place_at	symbol	*	production role name; role
+nat_heap_place_offset	heap_place_offset	symbol	*	production role name; role
+nat_heap_pos_of	heap_pos_of	symbol	*	production role name; role
+nat_heap_read	heap_read	symbol	*	production role name; role
+nat_heap_record_nth	heap_record_nth	symbol	*	production role name; role
+nat_heap_record_reuse	heap_record_reuse	symbol	*	production role name; role
+nat_heap_records_attach	heap_records_attach	symbol	*	production role name; role
+nat_heap_records_detach	heap_records_detach	symbol	*	production role name; role
+nat_heap_records_over	heap_records_over_range	symbol	*	production role name; explicit; collision: heap_records_over is a static of nat_res_typed.c
+nat_heap_records_reuse	heap_records_reuse	symbol	*	production role name; role
+nat_heap_resolve_arg	host_heap_resolve_arg	symbol	*	production role name; explicit; collision: ROM routine names (nat_host.h callees: host_)
+nat_heap_resolve_arg_compact	host_heap_resolve_arg_compact	symbol	*	production role name; explicit; collision: ROM routine names (nat_host.h callees: host_)
+nat_heap_stale_origin	n64_heap_stale_origin	symbol	*	harness / serializer / address (n64_); address/origin helper
+nat_heap_stale_place	heap_stale_place	symbol	*	production role name; role
+nat_heap_sync	heap_sync	symbol	*	production role name; role
+nat_heap_table_at	heap_table_at	symbol	*	production role name; role
+nat_heap_types	layout_heap_types	symbol	*	production role name; explicit
+nat_heap_view	heap_view	symbol	*	production role name; role
+nat_heap_view_new	heap_view_new	symbol	*	production role name; role
+nat_heap_write	heap_write	symbol	*	production role name; role
+nat_host	host	module	*	file stem
+nat_host_lock_object	host_lock_object	symbol	*	production role name; role
+nat_hw	hw	module	*	file stem
+nat_hw_ai_events	hw_ai_events	symbol	*	production role name; role
+nat_hw_devices_set	hw_devices_set	symbol	*	production role name; role
+nat_hw_host_set	hw_host_set	symbol	*	production role name; role
+nat_hw_idle	hw_idle	symbol	*	production role name; role
+nat_hw_pi_restore	hw_pi_restore	symbol	*	production role name; role
+nat_hw_pi_started	hw_pi_started	symbol	*	production role name; role
+nat_hw_pi_view	hw_pi_view	symbol	*	production role name; role
+nat_hw_read	n64_hw_read	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_hw_rsp_task	hw_rsp_task	symbol	*	production role name; role
+nat_hw_set_compare	hw_set_compare	symbol	*	production role name; role
+nat_hw_si_started	hw_si_started	symbol	*	production role name; role
+nat_hw_sp_started	hw_sp_started	symbol	*	production role name; role
+nat_hw_step	hw_tick	symbol	*	production role name; explicit; collision: hw_step is a ledger / recorder name
+nat_hw_step_in_field	hw_tick_in_field	symbol	*	production role name; explicit; collision: hw_step is a ledger / recorder name
+nat_hw_vi_bss_clear	hw_vi_bss_clear	symbol	*	production role name; role
+nat_hw_vi_context	hw_vi_context	symbol	*	production role name; role
+nat_hw_vi_context_restore	hw_vi_context_restore	symbol	*	production role name; role
+nat_hw_vi_current_restore	hw_vi_current_restore	symbol	*	production role name; role
+nat_hw_vi_view	hw_vi_view	symbol	*	production role name; role
+nat_hw_write	n64_hw_write	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_idx	array_idx	symbol	*	production role name; explicit
+nat_idx_check	array_idx_check	symbol	*	production role name; explicit
+nat_import	n64_import	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_index	array_index	symbol	*	production role name; explicit; collision: index is a libc function
+nat_index_union	index_union	module	*	file stem
+nat_index_union_is_index	index_union_is_index	symbol	*	production role name; role
+nat_inflate_decompress	host_inflate_decompress	symbol	*	production role name; explicit; collision: ROM routine names (nat_host.h callees: host_)
+nat_inflate_ram	host_inflate_ram	symbol	*	production role name; explicit; collision: ROM routine names (nat_host.h callees: host_)
+nat_info_	n64_info_	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_input_lock	input_mutex	symbol	*	production role name; family
+nat_input_lock_create	input_mutex_create	symbol	*	production role name; family
+nat_input_lock_give	input_mutex_give	symbol	*	production role name; family
+nat_input_lock_take	input_mutex_take	symbol	*	production role name; family
+nat_irand	lib_irand	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: irand is a libc / libultra / ROM name
+nat_is_attached	n64_is_attached	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_is_none_ptr	is_none_ptr	symbol	*	production role name; role
+nat_is_stack	n64_is_stack	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_is_token	is_token	symbol	*	production role name; role
+nat_kernel_dump	kernel_dump	symbol	*	production role name; role
+nat_kernel_event	kernel_event	symbol	*	production role name; role
+nat_kernel_halt	kernel_halt	symbol	*	production role name; role
+nat_kernel_on_stack	kernel_on_stack	symbol	*	production role name; role
+nat_kernel_park_record	kernel_park_record	symbol	*	production role name; role
+nat_kernel_preempt	kernel_preempt	symbol	*	production role name; role
+nat_kernel_queues	kernel_queues	symbol	*	production role name; role
+nat_kernel_records_only	kernel_records_only	symbol	*	production role name; role
+nat_kernel_run	kernel_run	symbol	*	production role name; role
+nat_kernel_running	kernel_running	symbol	*	production role name; role
+nat_kernel_running_id	kernel_running_id	symbol	*	production role name; role
+nat_kernel_set_hooks	kernel_set_hooks	symbol	*	production role name; role
+nat_kernel_threads	kernel_threads	symbol	*	production role name; role
+nat_kernel_view	kernel_view	module	*	file stem
+nat_language	language	module	*	file stem
+nat_language_get	language_get	symbol	*	production role name; role
+nat_language_set	language_set	symbol	*	production role name; role
+nat_ld_	n64_ld_	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ld_f32	n64_ld_f32	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ld_f32v	n64_ld_f32v	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ld_u32	n64_ld_u32	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_level_obj	level_obj	module	*	file stem
+nat_lib	lib	module	*	file stem
+nat_libc	libc	module	*	file stem
+nat_libm	libm	module	*	file stem
+nat_links	n64_links	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_list	list	module	*	file stem
+nat_list_	host_list_	symbol	*	production role name; family
+nat_list_head_clear	host_list_head_clear	symbol	*	production role name; family; collision: ROM routine names (nat_host.h callees: host_)
+nat_list_head_init	host_list_head_init	symbol	*	production role name; family; collision: ROM routine names (nat_host.h callees: host_)
+nat_list_init	host_list_init	symbol	*	production role name; family; collision: ROM routine names (nat_host.h callees: host_)
+nat_live_view	n64_live_view	module	*	file stem
+nat_load_data_section	load_data_section	symbol	*	production role name; role
+nat_local	n64_local	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_local_	n64_local_	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_local_addr	n64_local_addr	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_local_bytes	n64_local_bytes	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_local_f32	n64_local_f32	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_local_f32v	n64_local_f32v	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_local_release	n64_local_release	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_local_slot	n64_local_slot	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_lock_	mutex_	symbol	*	production role name; explicit
+nat_lock_create	mutex_create	symbol	*	production role name; explicit; collision: lock_take / lock_give are ROM names; the lock family is *_mutex
+nat_lock_give	mutex_give	symbol	*	production role name; explicit; collision: lock_take / lock_give are ROM names; the lock family is *_mutex
+nat_lock_ids	mutex_ids	module	*	file stem
+nat_lock_take	mutex_take	symbol	*	production role name; explicit; collision: lock_take / lock_give are ROM names; the lock family is *_mutex
+nat_locks	mutexes	module	*	file stem
+nat_loose_bytes_load	loose_bytes_load	symbol	*	production role name; role
+nat_lzss_decompress	host_lzss_decompress	symbol	*	production role name; explicit; collision: ROM routine names (nat_host.h callees: host_)
+nat_ma	n64_ma	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_map_	n64_map_	symbol	*	harness / serializer / address (n64_); explicit
+nat_map_host	n64_map_host	symbol	*	harness / serializer / address (n64_); explicit
+nat_map_n64	n64_map	symbol	*	harness / serializer / address (n64_); explicit
+nat_map_peek	map_peek	symbol	*	production role name; role
+nat_map_peek_misses	n64_map_peek_misses	symbol	*	harness / serializer / address (n64_); tools only
+nat_mem	n64_mem	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_mem_	n64_mem_	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_mem_copy	n64_mem_copy	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_mem_free	n64_mem_free	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_mem_r16	n64_mem_r16	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_mem_r32	n64_mem_r32	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_mem_r8	n64_mem_r8	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_mem_read	n64_mem_read	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_mem_snapshot	n64_mem_snapshot	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_mem_w16	n64_mem_w16	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_mem_w32	n64_mem_w32	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_mem_w8	n64_mem_w8	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_mem_write	n64_mem_write	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_mem_zero	n64_mem_zero	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_member_bytes	n64_member_bytes	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_members	layout_members	symbol	*	production role name; explicit
+nat_memchr	lib_memchr	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: memchr is a libc / libultra / ROM name
+nat_memcmp	lib_memcmp	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: memcmp is a libc / libultra / ROM name
+nat_memcpy	lib_memcpy	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: memcpy is a libc / libultra / ROM name
+nat_memmove	lib_memmove	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: memmove is a libc / libultra / ROM name
+nat_memset	lib_memset	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: memset is a libc / libultra / ROM name
+nat_mk	n64_mk	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_modf	lib_modf	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: modf is a libc / libultra / ROM name
+nat_modff	lib_modff	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: modff is a libc / libultra / ROM name
+nat_movcoll	n64_movcoll	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_n	n64_n	symbol	*	harness / serializer / address (n64_); tools only
+nat_name	n64_name	symbol	*	harness / serializer / address (n64_); tools only
+nat_narray_counts	layout_narray_counts	symbol	*	production role name; explicit
+nat_nb	n64_nb	module	*	file stem
+nat_ncallbacks	layout_ncallbacks	symbol	*	production role name; explicit
+nat_nheap_types	layout_nheap_types	symbol	*	production role name; explicit
+nat_nmembers	layout_nmembers	symbol	*	production role name; explicit
+nat_node_live	n64_node_live	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_none	none	module	*	file stem
+nat_none_ptr	none_ptr	symbol	*	production role name; role
+nat_nroots	layout_nroots	symbol	*	production role name; explicit
+nat_nstructs	layout_nstructs	symbol	*	production role name; explicit
+nat_obj_array_at	n64_obj_array_at	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_obj_at	n64_obj_at	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_obj_free	n64_obj_free	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_obj_free_range	n64_obj_free_range	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_obj_n64	n64_obj_n64	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_obj_new	n64_obj_new	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_obj_new_bytes	n64_obj_new_bytes	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_obj_records_at	n64_obj_records_at	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_obj_reuse_bytes	n64_obj_reuse_bytes	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_original_bytes	original_bytes	symbol	*	production role name; role
+nat_original_bytes_write	original_bytes_write	symbol	*	production role name; role
+nat_osSetEventMesg	lib_osSetEventMesg	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: osSetEventMesg is a libc / libultra / ROM name
+nat_os_clock_rate	os_clock_rate	symbol	*	production role name; role
+nat_overrun	overrun	module	*	file stem
+nat_overrun_at	overrun_at	symbol	*	production role name; role
+nat_overrun_flush	overrun_flush	symbol	*	production role name; role
+nat_overrun_origin	n64_overrun_origin	symbol	*	harness / serializer / address (n64_); address/origin helper
+nat_overrun_row	overrun_row	symbol	*	production role name; role
+nat_overrun_stale	overrun_stale	symbol	*	production role name; role
+nat_pad_host_read	pad_host_poll	symbol	*	production role name; explicit; collision: pad_host_read is the game function of game/input/pad_host_read.c
+nat_page	page	module	*	file stem
+nat_pak_attach	pak_attach	symbol	*	production role name; role
+nat_pak_image	pak_image	module	*	file stem
+nat_pak_load	pak_image_load	symbol	*	production role name; explicit; collision: pak_save is a ROM name
+nat_pak_lock_release	pak_mutex_release	symbol	*	production role name; family; collision: pak_lock_release / snd_lock / text_lock / si_queue exist (ROM names, a tool, record fields)
+nat_pak_lock_take	pak_mutex_take	symbol	*	production role name; family; collision: pak_lock_release / snd_lock / text_lock / si_queue exist (ROM names, a tool, record fields)
+nat_pak_save	pak_image_save	symbol	*	production role name; explicit; collision: pak_save is a ROM name
+nat_patch_words	n64_patch_words	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_peek	n64_peek	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_peek_u32	n64_peek_u32	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_pfs	n64_pfs	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_pireq	n64_pireq	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_place_of	n64_place_of	symbol	*	harness / serializer / address (n64_); address/origin helper
+nat_platform	platform	module	*	file stem
+nat_platform_test	n64_platform_test	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_poke	n64_poke	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_poke_u32	n64_poke_u32	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_pool	pool	module	*	file stem
+nat_pool_	host_pool_	symbol	*	production role name; family
+nat_pool_alloc	host_pool_alloc	symbol	*	production role name; family; collision: ROM routine names (nat_host.h callees: host_)
+nat_pool_header_init	host_pool_header_init	symbol	*	production role name; family; collision: ROM routine names (nat_host.h callees: host_)
+nat_pool_init	host_pool_init	symbol	*	production role name; family; collision: ROM routine names (nat_host.h callees: host_)
+nat_pool_node_remove	host_pool_node_remove	symbol	*	production role name; family; collision: ROM routine names (nat_host.h callees: host_)
+nat_post_event	kernel_post_event	symbol	*	production role name; explicit; collision: post_event is a ROM name
+nat_prod	n64_prod	symbol	*	harness / serializer / address (n64_); tools only
+nat_profile_blk	profile_blk	module	*	file stem
+nat_profile_block_image	profile_block_image	symbol	*	production role name; role
+nat_profile_owner_of	profile_owner_build	symbol	*	production role name; explicit; collision: profile_owner_of is the game function
+nat_profile_owner_release	profile_owner_release	symbol	*	production role name; role
+nat_profile_owner_rw	n64_profile_owner_rw	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_profile_owner_view	n64_profile_owner_view	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_profile_rw	n64_profile_rw	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_profile_store	n64_profile_store	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_profile_view	profile_view	module	*	file stem
+nat_profile_view_of	profile_view_of	symbol	*	production role name; role
+nat_ptr	n64_ptr	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_queue	service_queue	symbol	*	production role name; explicit; collision: queue / thread are everywhere
+nat_queue_create	service_queue_create	symbol	*	production role name; explicit
+nat_queue_zero	service_queue_zero	symbol	*	production role name; explicit
+nat_queues	service_queues	module	*	file stem
+nat_queues_bss_clear	service_queues_bss_clear	symbol	*	production role name; explicit
+nat_rand_r	lib_rand_r	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: rand_r is a libc / libultra / ROM name
+nat_raw_store	bytes_store	symbol	*	production role name; explicit; collision: raw_store is a function of gen_native.py, and raw_* is a placeholder prefix (placeholder_names.py)
+nat_record_add	record_register	symbol	*	production role name; explicit; collision: arena_add / record_add / records_read / roots_poison are members of the serializer hooks (and record_add a static of nat_heap.c)
+nat_record_n64	n64_record_n64	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_record_remove	record_unregister	symbol	*	production role name; explicit; collision: arena_add / record_add / records_read / roots_poison are members of the serializer hooks (and record_add a static of nat_heap.c)
+nat_records	records	module	*	file stem
+nat_records_end_range	records_end_range	symbol	*	production role name; role
+nat_records_flush	n64_records_flush	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_records_read	records_decode	symbol	*	production role name; explicit; collision: arena_add / record_add / records_read / roots_poison are members of the serializer hooks (and record_add a static of nat_heap.c)
+nat_records_reload	n64_records_reload	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_records_write	records_encode	symbol	*	production role name; explicit; collision: arena_add / record_add / records_read / roots_poison are members of the serializer hooks (and record_add a static of nat_heap.c)
+nat_render_glue	n64_render_glue	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_res	res	module	*	file stem
+nat_res_bank_hook	res_bank_hook	symbol	*	production role name; role
+nat_res_block	loader_res_block	symbol	*	production role name; explicit; collision: res_load is the game function (and a macOS SDK name), res_release a ledger name: the loader handle family is loader_res_
+nat_res_bytes	res_bytes	symbol	*	production role name; role
+nat_res_bytes_adopt	res_bytes_adopt	symbol	*	production role name; role
+nat_res_bytes_attach	res_bytes_attach	symbol	*	production role name; role
+nat_res_decode	res_decode	symbol	*	production role name; role
+nat_res_decoded_size	res_decoded_size	symbol	*	production role name; role
+nat_res_fill	res_block_fill	symbol	*	production role name; explicit; collision: res_fill is a ledger name
+nat_res_get	loader_res_get	symbol	*	production role name; explicit; collision: res_load is the game function (and a macOS SDK name), res_release a ledger name: the loader handle family is loader_res_
+nat_res_is_bytes	res_is_bytes	symbol	*	production role name; role
+nat_res_load	loader_res_load	symbol	*	production role name; explicit; collision: res_load is the game function (and a macOS SDK name), res_release a ledger name: the loader handle family is loader_res_
+nat_res_log_addr	n64_res_log_addr	symbol	*	harness / serializer / address (n64_); address/origin helper
+nat_res_log_addr_of	n64_res_log_addr_of	symbol	*	harness / serializer / address (n64_); address/origin helper
+nat_res_offline_sink	res_offline_sink	symbol	*	production role name; role
+nat_res_release	loader_res_release	symbol	*	production role name; explicit; collision: res_load is the game function (and a macOS SDK name), res_release a ledger name: the loader handle family is loader_res_
+nat_res_request	host_res_request	symbol	*	production role name; explicit; collision: res_request is a ROM name
+nat_res_store_set	res_store_set	symbol	*	production role name; role
+nat_res_typed	res_typed	module	*	file stem
+nat_res_typed_attach	res_typed_attach	symbol	*	production role name; role
+nat_res_typed_drop	res_typed_drop	symbol	*	production role name; role
+nat_res_typed_forget	res_typed_forget	symbol	*	production role name; role
+nat_res_typed_image	res_typed_image	symbol	*	production role name; role
+nat_res_typed_map_hook	res_typed_map_hook	symbol	*	production role name; role
+nat_res_typed_reset	res_typed_reset	symbol	*	production role name; role
+nat_res_typed_unmap_hook	res_typed_unmap_hook	symbol	*	production role name; role
+nat_res_write	res_write	symbol	*	production role name; role
+nat_reschunks	n64_reschunks	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_reset	n64_reset	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_residue	n64_residue	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_residue_flush	n64_residue_flush	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_road_table	road_table	module	*	file stem
+nat_rom_	lib_rom_	symbol	*	boot-segment library routine (lib_<ROM name>); explicit
+nat_rom_cosf	lib_rom_cosf	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: rom_sinf / rom_cosf exist (game/runtime/rom_calls.h)
+nat_rom_sinf	lib_rom_sinf	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: rom_sinf / rom_cosf exist (game/runtime/rom_calls.h)
+nat_root_elem_place	root_elem_place	symbol	*	production role name; role
+nat_root_elem_read_view	root_elem_read_view	symbol	*	production role name; role
+nat_root_elem_write	root_elem_write	symbol	*	production role name; role
+nat_root_origin	n64_root_origin	symbol	*	harness / serializer / address (n64_); address/origin helper
+nat_root_place	root_place	symbol	*	production role name; role
+nat_roots	layout_roots	symbol	*	production role name; explicit
+nat_roots_by_host	roots_by_host	symbol	*	production role name; role
+nat_roots_clear_range	roots_clear_range	symbol	*	production role name; role
+nat_roots_count_in_ram	roots_count_in_ram	symbol	*	production role name; role
+nat_roots_end	roots_end	symbol	*	production role name; role
+nat_roots_end_prefix	roots_end_prefix	symbol	*	production role name; role
+nat_roots_init	roots_init	symbol	*	production role name; role
+nat_roots_poison	roots_poison_words	symbol	*	production role name; explicit; collision: arena_add / record_add / records_read / roots_poison are members of the serializer hooks (and record_add a static of nat_heap.c)
+nat_roots_power_on	roots_power_on	symbol	*	production role name; role
+nat_round_helper	lib_round_helper	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: round_helper is a libc / libultra / ROM name
+nat_route_pts	route_pts_block	symbol	*	production role name; explicit; collision: route_pts is the game global
+nat_rumble_clear	rumble_clear	symbol	*	production role name; role
+nat_rumble_log	rumble_log	symbol	*	production role name; role
+nat_rumble_set_sink	rumble_set_sink	symbol	*	production role name; role
+nat_run_first_	array_run_first_	symbol	*	production role name; explicit
+nat_run_index_	array_run_index_	symbol	*	production role name; explicit
+nat_s3d	s3d	module	*	file stem
+nat_s3d_listener	s3d_listener	symbol	*	production role name; role
+nat_scene_array	n64_scene_array	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_scene_at	n64_scene_at	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_scene_close	n64_scene_close	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_scene_count	n64_scene_count	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_scene_cursor	n64_scene_cursor	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_scene_cursor_close	n64_scene_cursor_close	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_scene_emit	scene_emit	module	*	file stem
+nat_scene_fix	n64_scene_fix	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_scene_obj	n64_scene_obj	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_scene_open	n64_scene_open	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_scene_sprites	n64_scene_sprites	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_sched_add_client	sched_add_client	symbol	*	production role name; role
+nat_sched_clients	sched_clients	symbol	*	production role name; role
+nat_scratch_export	n64_scratch_export	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_scratch_import	n64_scratch_import	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_search	search	module	*	file stem
+nat_section_hook	section_hook	symbol	*	production role name; role
+nat_seq	seq	module	*	file stem
+nat_seq_options_view	n64_seq_options_view	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser	n64_ser	module	*	file stem; collision: nat_ser.h and native_ser.c are one module: n64_ser.h / n64_ser.c
+nat_ser_arenas_own_mark	n64_ser_arenas_own_mark	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_attached	n64_ser_attached	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_block_hook	n64_ser_block_hook	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_each_arena	n64_ser_each_arena	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_export_word	n64_ser_export_word	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_extent_note	n64_ser_extent_note	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_extent_words	n64_ser_extent_words	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_find_home	n64_ser_find_home	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_hooks	n64_ser_hooks	symbol	*	harness / serializer / address (n64_); explicit
+nat_ser_import_ptr_typed	n64_ser_import_ptr_typed	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_import_roots	n64_ser_import_roots	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_import_word	n64_ser_import_word	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_init_tables	n64_ser_init_tables	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_live	n64_ser_live	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_nobj	n64_ser_nobj	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_obj	n64_ser_obj	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_patch_byte	n64_ser_patch_byte	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_peek_byte	n64_ser_peek_byte	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_peek_misses	n64_ser_peek_misses	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_ser_snap	n64_ser_snap	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_shape_tests	n64_shape_tests	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_si_lock_give	si_mutex_give	symbol	*	production role name; family
+nat_si_lock_take	si_mutex_take	symbol	*	production role name; family
+nat_si_queue	si_mutex_queue	symbol	*	production role name; explicit; collision: pak_lock_release / snd_lock / text_lock / si_queue exist (ROM names, a tool, record fields)
+nat_si_queue_create	si_mutex_queue_create	symbol	*	production role name; explicit
+nat_sinf	lib_sinf	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: sinf is a libc / libultra / ROM name
+nat_snd	snd	module	*	file stem
+nat_snd_cmd_posted_hook	snd_cmd_posted_hook	symbol	*	production role name; role
+nat_snd_cmd_queue	n64_snd_cmd_queue	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_snd_cmd_send	snd_cmd_send	symbol	*	production role name; role
+nat_snd_lock	snd_mutex	symbol	*	production role name; family; collision: pak_lock_release / snd_lock / text_lock / si_queue exist (ROM names, a tool, record fields)
+nat_snd_lock_	snd_mutex_	symbol	*	production role name; family
+nat_snd_lock_create	snd_mutex_create	symbol	*	production role name; family
+nat_snd_lock_give	snd_mutex_give	symbol	*	production role name; family
+nat_snd_lock_given_hook	snd_mutex_given_hook	symbol	*	production role name; family
+nat_snd_lock_is_free	snd_mutex_is_free	symbol	*	production role name; family
+nat_snd_lock_release	snd_mutex_release	symbol	*	production role name; family
+nat_snd_lock_take	snd_mutex_take	symbol	*	production role name; family
+nat_sndcmd	sndcmd	module	*	file stem
+nat_sndnode	sndnode	module	*	file stem
+nat_sp_status	lib_sp_status	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: sp_status is a libc / libultra / ROM name
+nat_sprintf	lib_sprintf	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: sprintf is a libc / libultra / ROM name
+nat_sqrtf	lib_sqrtf	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: sqrtf is a libc / libultra / ROM name
+nat_st_f32	n64_st_f32	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_st_f32v	n64_st_f32v	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_st_u32	n64_st_u32	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_stage	n64_stage	module	*	file stem
+nat_stage_bytes	n64_stage_bytes	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_stage_f32v	n64_stage_f32v	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_stage_hook	n64_stage_hook	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_stage_u32v	n64_stage_u32v	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_state_from_image	n64_state_from_image	symbol	*	harness / serializer / address (n64_); explicit
+nat_stats	n64_stats	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_store_u16	n64_store_u16	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_str	n64_str	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_str_entry	n64_str_entry	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_strcat	lib_strcat	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: strcat is a libc / libultra / ROM name
+nat_strcpy	lib_strcpy	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: strcpy is a libc / libultra / ROM name
+nat_strlen	lib_strlen	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: strlen is a libc / libultra / ROM name
+nat_struct_origin_off	n64_struct_origin_off	symbol	*	harness / serializer / address (n64_); address/origin helper
+nat_struct_place	struct_place	symbol	*	production role name; role
+nat_structs	layout_structs	symbol	*	production role name; explicit
+nat_stunt	stunt	module	*	file stem
+nat_stunt_award	stunt_award_apply	symbol	*	production role name; explicit; collision: stunt_award is the game function
+nat_switch_hook	switch_hook	symbol	*	production role name; role
+nat_switch_queue	switch_queue	symbol	*	production role name; role
+nat_table	table	module	*	file stem
+nat_table_index	table_index	symbol	*	production role name; role
+nat_table_place	table_place	symbol	*	production role name; role
+nat_table_record	table_record	symbol	*	production role name; role
+nat_table_search	table_search	symbol	*	production role name; role
+nat_tex_frame	tex_frame	module	*	file stem
+nat_text	text	module	*	file stem
+nat_text_font_tables_refresh	font_tables_refresh	symbol	*	production role name; explicit; collision: text_font_tables_refresh is the game function
+nat_text_lock	text_mutex	symbol	*	production role name; family; collision: pak_lock_release / snd_lock / text_lock / si_queue exist (ROM names, a tool, record fields)
+nat_text_lock_	text_mutex_	symbol	*	production role name; family
+nat_text_lock_give	text_mutex_give	symbol	*	production role name; family
+nat_text_lock_take	text_mutex_take	symbol	*	production role name; family
+nat_text_q_on_get	text_q_on_get	symbol	*	production role name; role
+nat_text_q_on_set	text_q_on_set	symbol	*	production role name; role
+nat_thread	service_thread	symbol	*	production role name; explicit; collision: queue / thread are everywhere
+nat_thread_count	kernel_thread_count	symbol	*	production role name; family; collision: thread_count / thread_name are macOS SDK names
+nat_thread_current	kernel_thread_current	symbol	*	production role name; family; collision: thread_count / thread_name are macOS SDK names
+nat_thread_name	kernel_thread_name	symbol	*	production role name; family; collision: thread_count / thread_name are macOS SDK names
+nat_thread_zero	kernel_thread_zero	symbol	*	production role name; family; collision: thread_count / thread_name are macOS SDK names
+nat_thunk	n64_thunk	module	*	file stem
+nat_thunk_	n64_thunk_	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_thunk_b6	n64_thunk_b6	module	*	file stem
+nat_thunk_buf	n64_thunk_buf	module	*	file stem
+nat_thunk_is_stack	n64_thunk_is_stack	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_thunk_osGetThreadId	n64_thunk_osGetThreadId	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_thunk_osScAddClient	n64_thunk_osScAddClient	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_thunk_res_models_mirror_apply	n64_thunk_res_models_mirror_apply	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_thunk_update_viewport	n64_thunk_update_viewport	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_thunk_word	n64_thunk_word	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_token_of	token_of	symbol	*	production role name; role
+nat_token_word	token_word	symbol	*	production role name; role
+nat_tokens_reset	tokens_reset	symbol	*	production role name; role
+nat_track_b5	track_b5	module	*	file stem
+nat_track_b6	track_b6	module	*	file stem
+nat_track_u5	track_u5	module	*	file stem
+nat_track_u6	track_u6	module	*	file stem
+nat_u32_in	n64_u32_in	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_u32_out	n64_u32_out	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_vec3_length	lib_vec3_length	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: vec3_length is a libc / libultra / ROM name
+nat_vi	vi_mode_state	symbol	*	production role name; explicit; collision: vi is everywhere
+nat_vi_clock	video_clock	symbol	*	production role name; family; collision: vi_clock (sbs_runner.h) / vi_retrace exist
+nat_vi_count	video_count	symbol	*	production role name; family; collision: vi_clock (sbs_runner.h) / vi_retrace exist
+nat_vi_event	video_event	symbol	*	production role name; family; collision: vi_clock (sbs_runner.h) / vi_retrace exist
+nat_vi_retrace	video_retrace	symbol	*	production role name; family; collision: vi_clock (sbs_runner.h) / vi_retrace exist
+nat_vi_set_event_hook	video_set_event_hook	symbol	*	production role name; family; collision: vi_clock (sbs_runner.h) / vi_retrace exist
+nat_view	n64_view	module	*	file stem
+nat_view_is_stack	n64_view_is_stack	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_voice	voice	module	*	file stem
+nat_vsprintf	lib_vsprintf	symbol	*	boot-segment library routine (lib_<ROM name>); explicit; collision: vsprintf is a libc / libultra / ROM name
+nat_win_	n64_win_	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_win_close	n64_win_close	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_win_map	n64_win_map	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_win_open	n64_win_open	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_word_get	n64_word_get	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_word_of	n64_word_of	symbol	*	harness / serializer / address (n64_); address/origin helper
+nat_word_put	n64_word_put	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_word_set	n64_word_set	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_words_get	n64_words_get	symbol	*	harness / serializer / address (n64_); harness/serializer
+nat_words_put	n64_words_put	symbol	*	harness / serializer / address (n64_); harness/serializer
+native_ser	n64_ser	module	*	file stem; collision: nat_ser.h and native_ser.c are one module: n64_ser.h / n64_ser.c
+native_ser_internal	n64_ser_internal	module	*	file stem
+nat	layout	stem	*	file stem
+nat_heap_alloc	heap_alloc	module	*	file stem (the symbol of the same name is the row above; a stem is the token before .h / .c / .o)
+nat_res_fill	res_fill	module	*	file stem (the symbol of the same name is the row above; a stem is the token before .h / .c / .o)
+nat_vsprintf	vsprintf	module	*	file stem (the symbol of the same name is the row above; a stem is the token before .h / .c / .o)
+_nat_callbacks	_layout_callbacks	compound	*	generated name _<symbol>
+_nat_ncallbacks	_layout_ncallbacks	compound	*	generated name _<symbol>
+dc_info_nat_bsearch	dc_info_lib_bsearch	compound	*	generated name dc_info_<symbol>
+dc_info_nat_memcpy	dc_info_lib_memcpy	compound	*	generated name dc_info_<symbol>
+dc_info_nat_memset	dc_info_lib_memset	compound	*	generated name dc_info_<symbol>
+dc_info_nat_strlen	dc_info_lib_strlen	compound	*	generated name dc_info_<symbol>
+dc_thunk_nat_bsearch	dc_thunk_lib_bsearch	compound	*	generated name dc_thunk_<symbol>
+dc_thunk_nat_memcpy	dc_thunk_lib_memcpy	compound	*	generated name dc_thunk_<symbol>
+dc_thunk_nat_memset	dc_thunk_lib_memset	compound	*	generated name dc_thunk_<symbol>
+dc_thunk_nat_strlen	dc_thunk_lib_strlen	compound	*	generated name dc_thunk_<symbol>
+orc_stub_nat_heap_alloc_records	orc_stub_heap_alloc_records	compound	*	generated name orc_stub_<symbol>
+orc_stub_nat_lock_	orc_stub_mutex_	compound	*	generated name orc_stub_<symbol>
+orc_stub_nat_lock_create	orc_stub_mutex_create	compound	*	generated name orc_stub_<symbol>
+orc_stub_nat_lock_give	orc_stub_mutex_give	compound	*	generated name orc_stub_<symbol>
+orc_stub_nat_lock_take	orc_stub_mutex_take	compound	*	generated name orc_stub_<symbol>
+nat_table	port_table	symbol	tools/audio/native/	the audio tool's own port table (tools/audio/native): its names drop the nat_ prefix too
+nat_calls	port_calls	symbol	tools/audio/native/	the audio tool's own port table (tools/audio/native): its names drop the nat_ prefix too
+nat_n	port_n	symbol	tools/audio/native/	the audio tool's own port table (tools/audio/native): its names drop the nat_ prefix too
+nat_name	port_name	symbol	tools/audio/native/	the audio tool's own port table (tools/audio/native): its names drop the nat_ prefix too
+nat_addr	port_addr	symbol	tools/audio/native/	the audio tool's own port table (tools/audio/native): its names drop the nat_ prefix too
+nat_prod	port_prod	symbol	tools/audio/native/	the audio tool's own port table (tools/audio/native): its names drop the nat_ prefix too
+game/native/nat.h	game/native/layout.h	file	*	follows its symbols
+game/native/nat_audio_task.c	game/native/audio_task.c	file	*	follows its symbols
+game/native/nat_audio_types.h	game/native/audio_types.h	file	*	follows its symbols
+game/native/nat_bits.h	game/native/bits.h	file	*	follows its symbols
+game/native/nat_bounds.h	game/native/array_bounds.h	file	*	follows its symbols
+game/native/nat_bridge.c	game/native/app.c	file	*	follows its symbols
+game/native/nat_bridge.h	game/native/app.h	file	*	follows its symbols
+game/native/nat_callbacks.c	game/native/layout_callbacks.c	file	*	follows its symbols
+game/native/nat_callbacks.h	game/native/layout_callbacks.h	file	*	follows its symbols
+game/native/nat_cont.c	game/native/cont.c	file	*	follows its symbols
+game/native/nat_data_section.c	game/native/data_section.c	file	*	follows its symbols
+game/native/nat_data_section.h	game/native/data_section.h	file	*	follows its symbols
+game/native/nat_event.h	game/native/event.h	file	*	follows its symbols
+game/native/nat_font.c	game/native/font.c	file	*	follows its symbols
+game/native/nat_font.h	game/native/font.h	file	*	follows its symbols
+game/native/nat_gbi.h	game/native/gbi.h	file	*	follows its symbols
+game/native/nat_gfx.h	game/native/gfx.h	file	*	follows its symbols
+game/native/nat_gfx2d.h	game/native/gfx2d.h	file	*	follows its symbols
+game/native/nat_gfx3d.h	game/native/gfx3d.h	file	*	follows its symbols
+game/native/nat_ghost.h	game/native/ghost.h	file	*	follows its symbols
+game/native/nat_gu.c	game/native/gu.c	file	*	follows its symbols
+game/native/nat_heap.c	game/native/heap.c	file	*	follows its symbols
+game/native/nat_heap.h	game/native/heap.h	file	*	follows its symbols
+game/native/nat_heap_alloc.h	game/native/heap_alloc.h	file	*	follows its symbols
+game/native/nat_host.c	game/native/host.c	file	*	follows its symbols
+game/native/nat_host.h	game/native/host.h	file	*	follows its symbols
+game/native/nat_hw.c	game/native/hw.c	file	*	follows its symbols
+game/native/nat_hw.h	game/native/hw.h	file	*	follows its symbols
+game/native/nat_idx.h	game/native/array_idx.h	file	*	follows its symbols
+game/native/nat_index_union.h	game/native/index_union.h	file	*	follows its symbols
+game/native/nat_kernel_view.h	game/native/kernel_view.h	file	*	follows its symbols
+game/native/nat_language.h	game/native/language.h	file	*	follows its symbols
+game/native/nat_level_obj.h	game/native/level_obj.h	file	*	follows its symbols
+game/native/nat_lib.h	game/native/lib.h	file	*	follows its symbols
+game/native/nat_libc.c	game/native/libc.c	file	*	follows its symbols
+game/native/nat_libm.c	game/native/libm.c	file	*	follows its symbols
+game/native/nat_list.h	game/native/list.h	file	*	follows its symbols
+game/native/nat_lock_ids.h	game/native/mutex_ids.h	file	*	follows its symbols
+game/native/nat_locks.c	game/native/mutexes.c	file	*	follows its symbols
+game/native/nat_locks.h	game/native/mutexes.h	file	*	follows its symbols
+game/native/nat_none.h	game/native/none.h	file	*	follows its symbols
+game/native/nat_overrun.h	game/native/overrun.h	file	*	follows its symbols
+game/native/nat_page.c	game/native/page.c	file	*	follows its symbols
+game/native/nat_pak_image.h	game/native/pak_image.h	file	*	follows its symbols
+game/native/nat_platform.c	game/native/platform.c	file	*	follows its symbols
+game/native/nat_platform.h	game/native/platform.h	file	*	follows its symbols
+game/native/nat_pool.h	game/native/pool.h	file	*	follows its symbols
+game/native/nat_profile_blk.h	game/native/profile_blk.h	file	*	follows its symbols
+game/native/nat_profile_view.h	game/native/profile_view.h	file	*	follows its symbols
+game/native/nat_queues.c	game/native/service_queues.c	file	*	follows its symbols
+game/native/nat_queues.h	game/native/service_queues.h	file	*	follows its symbols
+game/native/nat_records.c	game/native/records.c	file	*	follows its symbols
+game/native/nat_res.c	game/native/res.c	file	*	follows its symbols
+game/native/nat_res.h	game/native/res.h	file	*	follows its symbols
+game/native/nat_res_fill.c	game/native/res_fill.c	file	*	follows its symbols
+game/native/nat_res_typed.c	game/native/res_typed.c	file	*	follows its symbols
+game/native/nat_res_typed.h	game/native/res_typed.h	file	*	follows its symbols
+game/native/nat_road_table.h	game/native/road_table.h	file	*	follows its symbols
+game/native/nat_s3d.h	game/native/s3d.h	file	*	follows its symbols
+game/native/nat_scene_emit.h	game/native/scene_emit.h	file	*	follows its symbols
+game/native/nat_search.h	game/native/search.h	file	*	follows its symbols
+game/native/nat_seq.h	game/native/seq.h	file	*	follows its symbols
+game/native/nat_snd.h	game/native/snd.h	file	*	follows its symbols
+game/native/nat_sndcmd.h	game/native/sndcmd.h	file	*	follows its symbols
+game/native/nat_sndnode.h	game/native/sndnode.h	file	*	follows its symbols
+game/native/nat_stage.h	game/native/n64_stage.h	file	*	follows its symbols
+game/native/nat_stunt.h	game/native/stunt.h	file	*	follows its symbols
+game/native/nat_table.h	game/native/table.h	file	*	follows its symbols
+game/native/nat_tex_frame.h	game/native/tex_frame.h	file	*	follows its symbols
+game/native/nat_text.h	game/native/text.h	file	*	follows its symbols
+game/native/nat_track_b5.h	game/native/track_b5.h	file	*	follows its symbols
+game/native/nat_track_b6.h	game/native/track_b6.h	file	*	follows its symbols
+game/native/nat_track_u5.h	game/native/track_u5.h	file	*	follows its symbols
+game/native/nat_track_u6.h	game/native/track_u6.h	file	*	follows its symbols
+game/native/nat_voice.h	game/native/voice.h	file	*	follows its symbols
+game/native/nat_vsprintf.c	game/native/vsprintf.c	file	*	follows its symbols
+game/native/nat_vsprintf.h	game/native/vsprintf.h	file	*	follows its symbols
+tools/native/harness/entries/nat_bsearch.c	tools/native/harness/entries/lib_bsearch.c	file	*	follows its symbols
+tools/native/harness/entries/nat_bsearch_cmp.c	tools/native/harness/entries/lib_bsearch_cmp.c	file	*	follows its symbols
+tools/native/harness/entries/nat_memcpy.c	tools/native/harness/entries/lib_memcpy.c	file	*	follows its symbols
+tools/native/harness/entries/nat_memset.c	tools/native/harness/entries/lib_memset.c	file	*	follows its symbols
+tools/native/harness/entries/nat_strlen.c	tools/native/harness/entries/lib_strlen.c	file	*	follows its symbols
+tools/native/harness/nat_buf.h	tools/native/harness/n64_buf.h	file	*	follows its symbols
+tools/native/harness/nat_live_view.c	tools/native/harness/n64_live_view.c	file	*	follows its symbols
+tools/native/harness/nat_nb.h	tools/native/harness/n64_nb.h	file	*	follows its symbols
+tools/native/harness/nat_ser.h	tools/native/harness/n64_ser.h	file	*	follows its symbols
+tools/native/harness/nat_thunk.h	tools/native/harness/n64_thunk.h	file	*	follows its symbols
+tools/native/harness/nat_thunk_b6.h	tools/native/harness/n64_thunk_b6.h	file	*	follows its symbols
+tools/native/harness/nat_thunk_buf.h	tools/native/harness/n64_thunk_buf.h	file	*	follows its symbols
+tools/native/harness/nat_view.h	tools/native/harness/n64_view.h	file	*	follows its symbols
+tools/native/harness/native_ser.c	tools/native/harness/n64_ser.c	file	*	follows its symbols
+tools/native/harness/native_ser_internal.h	tools/native/harness/n64_ser_internal.h	file	*	follows its symbols

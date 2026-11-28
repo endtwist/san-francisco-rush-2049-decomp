@@ -10,13 +10,13 @@
  * First it takes the previous transfer's completion message from the PI queue (boot_pi_queue, the
  * original's 0x80035428), retrying the no-block receive until one is there; the request record of
  * the transfer is the decoder's own (lzss_request, the original's 0x80035488). The platform's
- * osPiStartDma (native/nat_hw.c) reads the cartridge at once and posts the completion message.
+ * osPiStartDma (native/hw.c) reads the cartridge at once and posts the completion message.
  *
  * ROM: 0x80004A10 (236 bytes)
  */
 #include "native/types.h"
-#include "native/nat_platform.h"
-#include "native/nat_hw.h"
+#include "native/platform.h"
+#include "native/hw.h"
 
 OSMesgQueue *boot_pi_queue(void);   /* boot/boot_spine.c: the inflate input window DMA completion queue (ROM: 0x80035428) */
 

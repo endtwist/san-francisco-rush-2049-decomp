@@ -11,9 +11,9 @@
  * ROM: 0x800C813C (900 bytes)
  */
 #include "save/pak_note_cb.h"
-#include "native/nat_bounds.h"
-#include "native/nat_list.h"
-#include "native/nat_heap.h"
+#include "native/array_bounds.h"
+#include "native/list.h"
+#include "native/heap.h"
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 PakEntrySlot *pp_pak_entry_alloc(void);
 s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both);
@@ -38,7 +38,7 @@ static PakEntry *entry_of(PakEntrySlot *link)
 }
 
 /* the summary of a note that holds a ghost: a new entry in the list, ascending by best time */
-NAT_LIST_CHECK(GhostRefHeadB, first, last);
+HOST_LIST_CHECK(GhostRefHeadB, first, last);
 
 static void entry_add(PakNoteHandle *handle, PakNote *note)
 {
@@ -60,7 +60,7 @@ static void entry_add(PakNoteHandle *handle, PakNote *note)
     note_of(entry->note)->func_arg = pp_ghost_ref_replace;
     entry->samples = NULL;
     entry->image = (GhostHandle *)note->image_handle;
-    header = (GhostHeader *)nat_heap_handle_record(note->image_handle, NAT_SID_GhostHeader);   /* the image read as the ghost block's header */
+    header = (GhostHeader *)heap_handle_record(note->image_handle, SID_GhostHeader);   /* the image read as the ghost block's header */
     header->offset = 0;
     if (pp_pak_block_verify(slot, 0, 0) != 0 && pp_pak_block_verify(slot, 1, 0) == 0) {
         slot->entry = NULL;
@@ -78,7 +78,7 @@ static void entry_add(PakNoteHandle *handle, PakNote *note)
         if (entry->score < entry_of(before)->score)
             break;
     }
-    pp_list_insert_before((NatList *)&ghost_refs_b, slot, before);
+    pp_list_insert_before((HostList *)&ghost_refs_b, slot, before);
 }
 
 void pp_pak_note_scan(u32 a0, u32 a1)
@@ -93,8 +93,8 @@ void pp_pak_note_scan(u32 a0, u32 a1)
     }
     current = pak_scan.port;
     for (port = 0; port < 4; port++) {
-        PakState *pak = &NAT_AT(paks, port);
-        s8 *scanned = &NAT_AT(pak_ports_scanned, port);
+        PakState *pak = &ARRAY_AT(paks, port);
+        s8 *scanned = &ARRAY_AT(pak_ports_scanned, port);
         PakNoteHandle *handle;
 
         if (!(pak_scan.wait_frames != 0 || *scanned != 0 || (pak->has_pak != 0 && pak->enabled != 0 && pak->rumble_pak == 0)))
@@ -102,7 +102,7 @@ void pp_pak_note_scan(u32 a0, u32 a1)
         *scanned = 1;
         if (current == port)
             continue;
-        handle = NAT_AT(pak_note_lists, port).head;
+        handle = ARRAY_AT(pak_note_lists, port).head;
         if (handle != NULL) {
             pak_scan.port = (s8)port;
             while (handle != NULL && pak->enabled != 0) {

@@ -7,7 +7,7 @@
  * ROM: 0x800BF780 (184 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 
 void mat3_mul(const f32 (*m)[3], const f32 (*in)[3], f32 (*out)[3]);
 
@@ -15,7 +15,7 @@ void mat3_mul(const f32 (*m)[3], const f32 (*in)[3], f32 (*out)[3])
 {
     s32 i;
     for (i = 0; i < 3; i++) {
-        const f32 *row = in[NAT_IDX(i, 3)];
+        const f32 *row = in[ARRAY_IDX(i, 3)];
         f32 *dst = out[i];
         dst[0] = (row[0] * m[0][0] + row[1] * m[1][0]) + row[2] * m[2][0];
         dst[1] = (row[0] * m[0][1] + row[1] * m[1][1]) + row[2] * m[2][1];

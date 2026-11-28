@@ -1,9 +1,9 @@
 /*
  * boot_libultra.h -- the controller (SI) and timer functions of boot_libultra.c on typed objects.
  *
- * The records are the libultra ones: OSContStatus (nat_platform.h) and OSContPad, one per controller; OSTimer with host pointers. The callers
+ * The records are the libultra ones: OSContStatus (platform.h) and OSContPad, one per controller; OSTimer with host pointers. The callers
  * (the controller thread of boot_spine.c, the pad and pak code) pass pointers to such records and OSMesgQueue objects of the platform
- * (nat_queue).
+ * (service_queue).
  *
  * ROM: none (C helper)
  */

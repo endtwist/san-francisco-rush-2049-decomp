@@ -7,7 +7,7 @@
  * ROM: 0x8008D870 (104 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word)
 {
@@ -25,12 +25,12 @@ void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word)
     if (node_index == -1)
         pp_fault("scene_node_tex_set: node -1, the original's battle HUD stray write (resurrect-in-place cheat only; it froze the "
                  "original console on the next PLAYERS screen)", (u32)word);
-    node = &NAT_AT(models, node_index);
+    node = &ARRAY_AT(models, node_index);
 
     if (word < 0) {
         for (i = 0; i < 4; i++)
             node->tex[i] = tex;
         return;
     }
-    NAT_AT(node->tex, word) = tex;
+    ARRAY_AT(node->tex, word) = tex;
 }

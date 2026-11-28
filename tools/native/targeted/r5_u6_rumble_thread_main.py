@@ -55,7 +55,7 @@ def model(ports, enabled, siq, nmsgs, access, init, table):
     for _ in range(nmsgs):
         kids.append(D_.kid(RECV, [TICKQ, STACK, 1], 0))
         # the pak lock: its take and give are not in the seed log: the reference runs those queue calls for real (the lock is free: the receive
-        # does not wait) and records them; the native code takes the lock through nat_locks.c (dc-inline-queue). Its creation on first use is
+        # does not wait) and records them; the native code takes the lock through mutexes.c (dc-inline-queue). Its creation on first use is
         # (osCreateMesgQueue has no reference port: the log answers it)
         if not siq:
             kids.append(D_.kid(CREATE_Q, [LOCKQ, LOCKBUF, 1]))

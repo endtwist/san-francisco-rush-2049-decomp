@@ -15,7 +15,7 @@
  * ROM: 0x800A25C0  pak_note_image_free
  * ROM: 0x800CBE8C  ghost_entry_images_release
  */
-#include "native/nat_ghost.h"
+#include "native/ghost.h"
 void pp_ghost_load_inflate(PakEntrySlot *h);
 void pp_heap_block_relocate(void *payload);
 s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both);

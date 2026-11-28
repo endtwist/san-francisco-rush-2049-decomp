@@ -5,15 +5,15 @@
  * rasterises the street network (map_net points, bounds map_max / map_min) into the blit's 64x64 4-bit texture, scaled to the map size.
  *
  * The blit is a Blit record, the texture its info record's image (a 4-bit buffer of size * size / 2 bytes), the route points RoadPoint
- * (nat_track_b6.h, the first map_net of the track's point list). The original's search of the road descriptors for the list that holds point i sat
+ * (track_b6.h, the first map_net of the track's point list). The original's search of the road descriptors for the list that holds point i sat
  * under `i >= map_net` inside a loop that runs while `i < map_net`: it never ran and is not carried over. The map size is kept in the HUD word the
  * original wrote (drone_route_cursor.track_map_texture_size), which the callees read.
  *
  * ROM: 0x80109468 (1528 bytes)
  */
 #include "hud/blit_native.h"
-#include "native/nat_track_b6.h"
-#include "native/nat_road_table.h"
+#include "native/track_b6.h"
+#include "native/road_table.h"
 #include "native/loaders/nl_objs.h"
 #include "native/types.h"
 
@@ -23,13 +23,13 @@
 /* a texel byte of the window: a bound on the buffer the size of the map names */
 static u8 *texel(u8 *tex, s32 size, s32 index)
 {
-    return &tex[nat_idx(index, (u32)(size * size / 2 > 0 ? size * size / 2 : 1))];
+    return &tex[array_idx(index, (u32)(size * size / 2 > 0 ? size * size / 2 : 1))];
 }
 
 s32 pp_AnimateTrackMap(Blit *blt)
 {
     static const RoadPoint no_points[ROUTE_PTS_N];     /* the route block is not loaded: every point reads as zero */
-    const RoutePtsBlock *block = nat_route_pts();
+    const RoutePtsBlock *block = route_pts_block();
     const RoadPoint *route_pts = block != NULL ? block->pts : no_points;
     u8 *texels;
     s32 dx;
@@ -66,8 +66,8 @@ s32 pp_AnimateTrackMap(Blit *blt)
     drone_route_cursor.track_map_texture_size = size;
     if (blt->anim_id & 16) {
         blt->anim_id = blt->anim_id & 15;
-        blt->x = (s16)(map_origin[nat_idx(nplayers - 1, 4)].x - pp_div_s32(size, 2));
-        blt->y = (s16)(map_origin[nat_idx(nplayers - 1, 4)].y - pp_div_s32(size, 2));
+        blt->x = (s16)(map_origin[array_idx(nplayers - 1, 4)].x - pp_div_s32(size, 2));
+        blt->y = (s16)(map_origin[array_idx(nplayers - 1, 4)].y - pp_div_s32(size, 2));
         pp_UpdateBlit(blt);
     }
     dx = map_max - map_min;
@@ -87,7 +87,7 @@ s32 pp_AnimateTrackMap(Blit *blt)
         for (px = 0; px < pp_div_s32(size, 2); px++)
             *texel(texels, size, pp_div_s32(pz * size, 2) + px) = 0;
     for (i = 0; i < map_net; i++) {
-        const RoadPoint *p = &route_pts[nat_idx(i, ROUTE_PTS_N)];
+        const RoadPoint *p = &route_pts[array_idx(i, ROUTE_PTS_N)];
 
         px = pp_div_s32(((s32)p->x - map_min) * w, dx) + offx;
         pz = pp_div_s32(((s32)p->z - map_min_z) * h, dz) + offz;

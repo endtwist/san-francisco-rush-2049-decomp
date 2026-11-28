@@ -36,7 +36,7 @@ void dc_native_export_final(u8 *rdram, u8 *scratch);
 void dc_native_patch(const u32 *phys, const u32 *val, int n);
 /* the native pointer a recorded result word of an answered callee stands for: a pointer to a record of type `type` (a struct name of the model) */
 u64 dc_native_answer_ptr(const char *type, u32 w);
-/* a word a callee wrote into a local of the converted function (the function passed the local's pseudo address; nat_local_addr): the word at the
+/* a word a callee wrote into a local of the converted function (the function passed the local's pseudo address; n64_local_addr): the word at the
  * pseudo address n64 becomes val (the bits of the original's word) */
 void dc_native_poke_local(u32 n64, u32 val);
 /* the words the recorded call of the real callee now running as a direct child changed (physical address, value pairs), when no switch event of that call
@@ -73,7 +73,7 @@ void *dc_native_ptr(u32 n64);       /* the native pointer of the object at an N6
 /* Optional, strong definition in a module that has a step to take between the import and the call. `w` holds the recorded case's touched words as
  * triples (physical address, entry value, exit value), `n` triples; `objects` is the `--objects` list of the function (dc-objects in
  * tools/native/dc_headers.tsv: names of pointer variables and ROOT.MEMBER pointer members). state_native.c makes the heap objects those pointer
- * words stand for (after the import a pointer to a record the loaders make is a token of the address map until nat_obj_at makes the record). */
+ * words stand for (after the import a pointer to a record the loaders make is a token of the address map until n64_obj_at makes the record). */
 void dc_native_prepare(const u32 *w, u32 n, const char *objects);
 /* a pointer variable of the global state whose target is a record of the model (generated per tree by dc.py from native_layout.c) */
 typedef struct { const char *name; void **slot; u32 n64; s32 sid; } DcPtrRoot;

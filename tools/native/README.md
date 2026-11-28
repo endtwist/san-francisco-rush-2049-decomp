@@ -54,7 +54,7 @@ A converted function calls its callees by their C names. The harness does not re
 
 1. takes the callee addresses of the recorded call log (the ROM address is the recording key),
 2. maps each to its C symbol (`callee_interfaces.tsv`, the level table `tools/coverage/data/levels.tsv`, `runtime/manifest.tsv`, the
-   identifiers after `ROM: 0xADDR` in the header of the defining file, and their `nat_` / `pp_` forms), keeps the symbols the
+   identifiers after `ROM: 0xADDR` in the header of the defining file, and their `lib_` / `pp_` forms), keeps the symbols the
    compiled source references (`nm -u`), and compiles that source with each of them renamed (`-Dsym(...)=dc_wrap_sym(__VA_ARGS__)`);
 3. generates the trampolines `dc_wrap_<sym>` (arm64 and x86-64): each reports the call (`dc_callee_enter(rom address)`, harness/dc_main.c),
    runs the real callee from the linked production library with the same arguments and result, and reports the return;
@@ -100,7 +100,7 @@ function, or a name the mapping does not know). Per recorded function it lists t
 counts (a fifth class, `source`, is a callee the library lacks that a source file of the tree defines: the link of `dc.py` adds the file by the same
 `source_definitions()` index). Measured at the start of rest round 6 (library of 8c46e8a5 plus this tool): 760 recorded functions, 1194 callee
 addresses: 1079 in the library, 54 in a source dc.py links, 5 thunk-only (`memcmp`, `memmove`, `ui_box_move`, `trk_surface_probe`,
-`track_coin_collected`), 0 duplicate, 56 missing (the libultra and scheduler internals that `nat_platform` replaces, thread mains, the
+`track_coin_collected`), 0 duplicate, 56 missing (the libultra and scheduler internals that `platform` replaces, thread mains, the
 `__scExec` family, `fe_*` frontend functions, `forces1`/`forces2`/`torques`/`velocities`/`accelerations`/`antispin`/`wheel_pre_pass`); 74 recorded
 functions have a callee that is neither. It runs nothing and compiles only the library. It tells the Test phase which recorded calls the trampolines cannot answer before any
 case runs.
@@ -112,10 +112,10 @@ taking the recorded `PPArg` arguments; `harness/dc_main.c` reads `g_info->name`,
 entry any more (the cleanup removed the thunks), so the harness builds one from the function's own C definition. `dc.py` names the entry in one
 place, `entry_symbol(target)`, and `Build.glue()` writes it into the glue unit (the `dc_find` table).
 
-For a target in the switched tree (`game/native/native_ser.c` exists) `Index.direct_target()`:
+For a target in the switched tree (`game/native/n64_ser.c` exists) `Index.direct_target()`:
 
 1. finds the file by the ROM address (the `ROM: 0xADDR` line of a source header, then the manifest's file) and the C symbol in it: the name of the address
-   (registry manifest, level table, the identifiers after `ROM:`) as it is, `pp_<name>` or `nat_<name>`, a non-static definition. A function renamed by
+   (registry manifest, level table, the identifiers after `ROM:`) as it is, `pp_<name>` or `lib_<name>`, a non-static definition. A function renamed by
    the cleanup is found by its address. A function that has an address-taking variant `<symbol>_at(u32 ...)` (`thunk_words.h`, the helper the old thunk
    called) runs that variant;
 2. reads the parameters and the return type from the definition (`tools/native/dc_thunk.py`) and checks their number against the registry signature of the
@@ -123,8 +123,8 @@ For a target in the switched tree (`game/native/native_ser.c` exists) `Index.dir
 3. generates `dc_thunk_<symbol>` and `dc_info_<symbol>` into the glue unit, after the `#include` lines of the function's own file. The arguments are unpacked
    by the declared parameter types: numbers cast, `T *` to numbers as a native member where there is one or a host copy of the words the recorded call touched
    (written back element by element when the function changed it; two arguments that overlap share the copy; a pointer into a copy that the function stores
-   in the state maps back to the N64 address), `T *` to a record of the model as the member or element of a global block (`nat_ptr`) or, for a heap record
-   type, the object (`nat_obj_at`), `T **` the same with pointer elements, function pointers through `nat_callback_of`. A type declared inside the function's own file is not
+   in the state maps back to the N64 address), `T *` to a record of the model as the member or element of a global block (`n64_ptr`) or, for a heap record
+   type, the object (`n64_obj_at`), `T **` the same with pointer elements, function pointers through `callback_of`. A type declared inside the function's own file is not
    visible in the glue unit: `Build.checked_thunk` compiles the entry once (`-fsyntax-only`) and generates it again with such parameters as `void *` / `s32`. `harness/dc_thunk.h` is the runtime
    half; `DC_THUNK_TRACE=1` in the environment prints what each pointer argument became.
 
@@ -134,9 +134,9 @@ What the generator cannot know is given by hand:
   the original read from the state, vectors the original had as addresses). 31 functions have one: `player_coin_count` and `steady_move_cam`, and 29 of the
   track, road, path, pool and camera functions whose native interface takes more than the registry arguments, rebuilt from the removed registry thunks
   (`git show 9873a4e2:game/<file>` holds those; the entries carry the source file's own macros, types and static helpers where the entry needs them).
-- `dc_headers.tsv`: `dc-pre: STATEMENT;` runs before the call (`nat_font_attach();`) with `dc-include: "header.h"`, and `dc-objects: NAME, ROOT.MEMBER` makes the
+- `dc_headers.tsv`: `dc-pre: STATEMENT;` runs before the call (`font_attach();`) with `dc-include: "header.h"`, and `dc-objects: NAME, ROOT.MEMBER` makes the
   heap objects behind pointers of the global state the function reads through typed pointers (`road_graph.branches`, `route_pts`): the import leaves tokens,
-  and `harness/state_native.c` `dc_native_prepare` calls `nat_obj_at` for the ones named whose word the recorded call touched. Not done for every pointer: a function that
+  and `harness/state_native.c` `dc_native_prepare` calls `n64_obj_at` for the ones named whose word the recorded call touched. Not done for every pointer: a function that
   makes its objects itself sees the spans of the objects made here overlap its own.
 - `dc_headers.tsv`: `dc-answer: ADDR, ...` names callees that are not run: the recorded words of the call are applied to the state and the recorded result is returned (a
   perturbed case carries none of the words a callee reads, because its reference answered the callee from the recording; a platform queue or the heap is not reproduced
@@ -144,7 +144,7 @@ What the generator cannot know is given by hand:
   pointer the address map has for it (`dc_native_host`).
 - `harness/dc_audio.h` (`dc-include: "dc_audio.h"`, `dc-pre: dc_pi_requests_prepare();` / `dc_fx_tables_prepare();` / `dc_sample_dirs_prepare();`): tables of the sound
   engine that are arrays of small records behind a typed pointer member, with no heap record type in the model (the bytes are residue, and a word stored through the
-  typed pointer would reach the image in the host's byte order). `dc_array_view` makes a host array decoded from the words of the case (members from `nat_members`),
+  typed pointer would reach the image in the host's byte order). `dc_array_view` makes a host array decoded from the words of the case (members from `layout_members`),
   registers it in the address map, points the member at it, and writes the members that changed back after the call (`dc_post_add`, `dc_thunk.h`: a step the entry
   leaves for `dc_end`).
 - `dc_thunk.h`: the host copy of a pointer argument stays until the next call (a pointer into it that the function stored in the state maps back when the state is
@@ -164,16 +164,16 @@ paths taken from the reference revision), and `record_calls.py` builds the runne
 ## The native state module (`harness/dc_iface.h`)
 
 The one thing a lane supplies, and since Stage 1's S1-core it is generated: `game/native/native_layout.c` (tables written by
-`tools/native/gen_native.py`) + `game/native/native_ser.c` (the serializer) + `harness/state_native.c` (this contract on top of it).
+`tools/native/gen_native.py`) + `game/native/n64_ser.c` (the serializer) + `harness/state_native.c` (this contract on top of it).
 `dc_native_import(rdram, scratch)` builds the native state (the structs and globals of `game/native/types.h`) from the image,
 `dc_native_export(rdram, scratch)` writes it back over the image as it was before the call (only the bytes the model maps change),
 `dc_native_patch` applies a callee's effect to the members without a round trip:
 
-    tools/native/diffcheck --state game/native/native_layout.c --state game/native/native_ser.c \
+    tools/native/diffcheck --state game/native/native_layout.c --state game/native/n64_ser.c \
         --state tools/native/harness/state_native.c --tree TREE FUNCTION
 
-Heap records are made in the thunk with `nat_obj_at(NAT_SID_<type>, addr)`, a word of the caller's emulated frame with
-`nat_ptr(addr)`. Without `--state`, `state_identity.c` runs the existing ports: the native state is the image itself, which is how the
+Heap records are made in the thunk with `n64_obj_at(SID_<type>, addr)`, a word of the caller's emulated frame with
+`n64_ptr(addr)`. Without `--state`, `state_identity.c` runs the existing ports: the native state is the image itself, which is how the
 harness itself is proven (below). `DC_NOFORK=1` (or `=<case hash>`) runs the (selected) case in the harness process instead of a
 forked child, for a debugger.
 
@@ -223,7 +223,7 @@ A converted file steers the variants with directive lines (`dc-keep`, `dc-const`
   group, one variant with those entry words set, run on the reference like any other. For a boundary a pair of words has to hit exactly
   (a float difference equal to its limit), which +-1 and random changes never reach.
 
-- `dc-objects: attach` -- the case runs on the live memory view (`nat_attach`, harness/state_native.c), as the game does after the switch: bytes no member or object
+- `dc-objects: attach` -- the case runs on the live memory view (`n64_attach`, harness/state_native.c), as the game does after the switch: bytes no member or object
   holds (the payload of a resource block, a DMA destination, a freed block) are the residue, which the export leaves in the image. A store to such bytes goes
   nowhere without it. `harness/dc_heap_seed.h` (`dc-include`, `dc-pre`) adds what a native function reads and the original never did: `dc_resources_open()` opens
   the resources folder the loaders read, `dc_heap_block_seed(payload, size)` gives the heap of the model a block of that size where the recording has none
@@ -242,7 +242,7 @@ A converted file steers the variants with directive lines (`dc-keep`, `dc-const`
   answers with a message (its recorded words hold the message word, changed or read) is answered; the last recorded receive of a session's recording, the one
   the thread waited in when the session ended, parks. The seeds hold the queue headers osCreateMesgQueue writes (`dcc_lib.queue_created`: the reference's
   create is a host shim that writes no word), and `dc-keep` keeps the variants off them. `dc-inline-queue: Q,...`: a queue the native code takes and gives
-  through a native lock of another file (nat_locks.c: the pak lock, the sound command lock); the recorded queue calls on it are no trampoline calls and are
+  through a native lock of another file (mutexes.c: the pak lock, the sound command lock); the recorded queue calls on it are no trampoline calls and are
   left out of the call comparison, the queue's words are compared at the end. `harness/dc_sched_client.h`: the thread's scheduler client record is a
   static of its file; the scheduler's client list exports as the record the recorded osScAddClient named.
 
@@ -297,16 +297,16 @@ inside a mapped block when the function writes.
 A callback that a record of the model holds (`Blit.anim_func`, `BlitDescriptor.animfunc`, the draw function in the word of `Blit.info` and of the sprite slot's
 `tex`, `CarSlot.cb`) is a typed function pointer of the native structs, stored and called by its C name. The spec says so with `fntype NAME RETURN (PARAMS)`, a member
 of kind `fn NAME`, `fnalt RECORD OFFSET ALT NAME` (a pointer member that holds a function in some states: a union) and `callback NAME ADDRESS FUNCTION [PROTOTYPE]`
-(the ROM code address the function has in the N64 image word). gen_native.py writes `game/native/nat_callbacks.c` from the `callback` lines: the table that
-`nat_import` / `nat_export` and the thunks that decode a record from the image use (`nat_callback_of`, `nat_callback_addr`); no game code reads it. A function whose
+(the ROM code address the function has in the N64 image word). gen_native.py writes `game/native/layout_callbacks.c` from the `callback` lines: the table that
+`n64_import` / `n64_export` and the thunks that decode a record from the image use (`callback_of`, `n64_callback_addr`); no game code reads it. A function whose
 own signature is not the type's (a file whose conversion is another lane's still takes the N64 address of the blit, or no argument) gets the adapter `NAME_cb`
-(declared in `nat_callbacks.h`). A word the table does not list becomes a token that is never called (`NewMultiBlit` faults on it). The standalone tests that link
-`native_ser.c` without the game's functions link `tools/native/callbacks_stub.c` (an empty table). Adding a callback: one `callback` line, regenerate.
+(declared in `layout_callbacks.h`). A word the table does not list becomes a token that is never called (`NewMultiBlit` faults on it). The standalone tests that link
+`n64_ser.c` without the game's functions link `tools/native/callbacks_stub.c` (an empty table). Adding a callback: one `callback` line, regenerate.
 
-`game/native/nat_thunk.h` holds what a thunk needs for pointer arguments that the function only reads or writes through: `nt_rd32 /
+`game/native/n64_thunk.h` holds what a thunk needs for pointer arguments that the function only reads or writes through: `nt_rd32 /
 nt_rd16 / nt_rd8 / nt_rdf` and `nt_wr32 / nt_wr16 / nt_wr8 / nt_wrf` (a word of the caller's frame is a cell, anything else the native
-state; sub-word values as the game reads them), `nat_bytes_view` (a read-only foreign byte run, for a byte string the function reads
-and whose address it hands on) and `nat_profile_owner_view` (the profile chain of `native/profile_types.h`). The thunk reads the value
+state; sub-word values as the game reads them), `n64_bytes_view` (a read-only foreign byte run, for a byte string the function reads
+and whose address it hands on) and `n64_profile_owner_view` (the profile chain of `native/profile_types.h`). The thunk reads the value
 into a local, passes the local, and writes the result back; the converted function itself sees plain typed values and pointers.
 Note: diffcheck keys its build directory on the source files only, so delete the build directory after changing a header.
 
@@ -367,7 +367,7 @@ and `nocases` (272: no recorded calls). After step 5, for each function:
   types decided by hand from the code; `sample_test.c` -- SampleSource / SampleBank (game/native/loaders/nl_samplebank.h).
 - `placeholder_refs.py`, `naming_worklist.py`, `placeholder_names.py`, `prune_used.tsv`, `prune_keep.tsv`, `naming_worklist.tsv` -- the prune pass of the generator
   (Cleanup step 0). `placeholder_refs.py` reads the AST (libclang of Xcode, nothing downloaded) of every source file that can see `native/types.h` and records, for
-  every member, global, type and `NAT_SID_*` of types.h, each file:line that uses it (a use inside a macro body is at the line of the macro definition).
+  every member, global, type and `SID_*` of types.h, each file:line that uses it (a use inside a macro body is at the line of the macro definition).
   `naming_worklist.py` turns that into `prune_used.tsv` (every used name: the input of the generator) and `naming_worklist.tsv` (every placeholder name still
   used: `unk_*`, `arr_*`, `heap_*`, `rec*`, `raw_*`, address-named types and globals, offset-suffixed names, with all its file:line, grouped by the subsystem that uses
   it most; the naming lane works it from the top). `gen_native.py` collapses every placeholder member that is not in `prune_used.tsv` (or in `prune_keep.tsv`,
@@ -375,7 +375,7 @@ and `nocases` (272: no recorded calls). After step 5, for each function:
   unchanged. Refresh after code changes: `python3 tools/native/placeholder_refs.py --out R.json -j 2 && python3 tools/native/naming_worklist.py R.json &&
   python3 tools/native/gen_native.py`. A build error "no member named X" after new code means X was padded: add `field<TAB>STRUCT<TAB>X` to `prune_keep.tsv` and
   regenerate. The same pass collapses a placeholder global (`unk_80...`, `arr_80...`, address-named) that no code names, and whose struct type nobody uses, into raw runs of
-  `nat_raw_store` (contiguous bytes, `native_raw.tsv`), and drops the placeholder struct types nothing needs. `prune_check.py` proves the pass layout-neutral (no byte
+  `bytes_store` (contiguous bytes, `native_raw.tsv`), and drops the placeholder struct types nothing needs. `prune_check.py` proves the pass layout-neutral (no byte
   loses its home, none gets two). Limit of "no code names it": a pointer the address map resolves into a collapsed global or a pad is a token or a byte home, not a typed
   object; code that dereferences such a pointer without ever naming the storage is found by the Test phase (add the name to `prune_keep.tsv`).
 - `harness/dc_main.c` -- the replay engine; `harness/dc_iface.h` -- the state module contract;
@@ -389,6 +389,6 @@ Build directory: `$DC_BUILD` (default `$TMPDIR/native-diffcheck-build`).
 `python3 tools/native/readability_gate.py . [--list N]` counts over every `.c` and `.h` under `game/` (all directories, tests and the generated
 `game/native` files included) four things: placeholder identifiers (`unk_*`, address names, `rec<N>`, hex-suffixed names, members named after
 their own offset in `native_layout.c` or with an offset-shaped suffix in `types.h`; `_pad_0x<offset>` is the one allowed form), transition bridging
-(`pp_thunk_*`, `pp_info_*`, `PPArg`/`PPRet`, `nat_ptr*`, `pp_ld_*`/`pp_st_*`), comments that give raw offsets or ROM addresses (a `ROM: 0x........`
+(`pp_thunk_*`, `pp_info_*`, `PPArg`/`PPRet`, `n64_ptr*`, `pp_ld_*`/`pp_st_*`), comments that give raw offsets or ROM addresses (a `ROM: 0x........`
 origin line is allowed), and `goto`. It prints the counts per file class (the classes of `end_state_audit.py`) and, with `--list`, the files with
 most hits. `end_state_audit.py` stays the gate for address, cpu, dispatch, lit and image.

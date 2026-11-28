@@ -6,14 +6,14 @@
  * routine on the shadows and writes back the link words that changed (see pp_list_remove).
  */
 #include "native/types.h"
-#include "native/nat_list.h"
+#include "native/list.h"
 #include "dc_links.h"
 
 static PPRet dc_thunk_pp_list_insert_before(const PPArg *a)
 {
     PPRet r;
     u32 la = a[0].v.i, w0 = nb_get_u32(la);
-    NatList list;
+    HostList list;
     u32 head, tail;
     s32 count0;
     void *object, *before;

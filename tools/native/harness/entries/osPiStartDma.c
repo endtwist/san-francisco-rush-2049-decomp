@@ -1,7 +1,7 @@
 /*
  * osPiStartDma -- hand entry of the harness (tools/native/harness/entries/README).
  *
- * The platform's osPiStartDma (game/native/nat_hw.c) takes host records: the request (OSIoMesg), the destination bytes and the completion queue. In the
+ * The platform's osPiStartDma (game/native/hw.c) takes host records: the request (OSIoMesg), the destination bytes and the completion queue. In the
  * original the caller's records are N64 words: the request at a0 (libultra OSIoMesg, 24 bytes: type u16, pri u8, status u8, retQueue, dramAddr, devAddr,
  * size, piHandle), the destination at a4, the queue at a6 (OSMesgQueue, 24 bytes: mtqueue, fullqueue, validCount, first, msgCount, msg). The entry gives
  * the function host records holding those words, a byte window over the destination, and the cartridge of the resources folder ($RUSH_RESOURCES, which
@@ -9,11 +9,11 @@
  * the address accessors at the switch point of the completion message's send (where the recording's DMA thread takes the message and starts the next
  * request through the same request record) and when the call returns.
  */
-#include "native/nat.h"
-#include "native/nat_hw.h"
-#include "native/nat_kernel_view.h"
-#include "nat_buf.h"
-#include "../tools/native/harness/nat_thunk.h"
+#include "native/layout.h"
+#include "native/hw.h"
+#include "native/kernel_view.h"
+#include "n64_buf.h"
+#include "../tools/native/harness/n64_thunk.h"
 
 int gc_res_cart_read(u32 rom, void *dst, u32 len);   /* game/core/core.c: the manifest's cartridge bytes */
 
@@ -27,9 +27,9 @@ static struct {
     OSIoMesg mesg, mesg0;
     OSMesgQueue queue, queue0;
     OSMesg slots[DC_PI_SLOTS], slots0[DC_PI_SLOTS];
-    NatWin win;
+    N64Win win;
     u8 *bytes;
-    void (*next_hook)(NatSwitchPoint point);
+    void (*next_hook)(SwitchPoint point);
 } dc_pi;
 
 /* the words the call changed since the last write: the destination bytes, the request's fields, the queue's count, first index and slots (a message that
@@ -66,7 +66,7 @@ static void dc_pi_write_back(void)
 }
 
 /* a switch point of the call: what the call did so far is in memory before the recording's other threads act there */
-static void dc_pi_switch(NatSwitchPoint point)
+static void dc_pi_switch(SwitchPoint point)
 {
     dc_pi_write_back();
     if (dc_pi.next_hook) dc_pi.next_hook(point);
@@ -74,7 +74,7 @@ static void dc_pi_switch(NatSwitchPoint point)
 
 static PPRet dc_thunk_osPiStartDma(const PPArg *a)
 {
-    static const NatHwDevices devices = { NULL, NULL, dc_pi_cart_read, NULL, NULL, NULL, NULL, NULL };
+    static const HwDevices devices = { NULL, NULL, dc_pi_cart_read, NULL, NULL, NULL, NULL, NULL };
     u32 nbytes = a[5].v.i, w;
     PPRet r;
 
@@ -83,7 +83,7 @@ static PPRet dc_thunk_osPiStartDma(const PPArg *a)
     dc_pi.mb = a[0].v.i;
     dc_pi.dram = a[4].v.i;
     dc_pi.mq = a[6].v.i;
-    nat_hw_devices_set(&devices);
+    hw_devices_set(&devices);
     if (dc_pi.mb != 0) {
         w = nt_rd32(dc_pi.mb);
         dc_pi.mesg.hdr.type = (u16)(w >> 16);
@@ -108,12 +108,12 @@ static PPRet dc_thunk_osPiStartDma(const PPArg *a)
     dc_pi.mesg0 = dc_pi.mesg;
     dc_pi.queue0 = dc_pi.queue;
     memcpy(dc_pi.slots0, dc_pi.slots, sizeof dc_pi.slots);
-    if (dc_pi.dram != 0) dc_pi.bytes = nat_win_open(&dc_pi.win, dc_pi.dram, nbytes);
-    dc_pi.next_hook = nat_switch_hook;
-    nat_switch_hook = dc_pi_switch;
+    if (dc_pi.dram != 0) dc_pi.bytes = n64_win_open(&dc_pi.win, dc_pi.dram, nbytes);
+    dc_pi.next_hook = switch_hook;
+    switch_hook = dc_pi_switch;
     r.i = (u32)osPiStartDma(dc_pi.mb != 0 ? &dc_pi.mesg : NULL, (int32_t)a[1].v.i, (int32_t)a[2].v.i, a[3].v.i, dc_pi.bytes, nbytes,
                             dc_pi.mq != 0 ? &dc_pi.queue : NULL);
-    nat_switch_hook = dc_pi.next_hook;
+    switch_hook = dc_pi.next_hook;
     dc_pi_write_back();
     if (dc_pi.bytes != NULL) {
         free(dc_pi.win.p);

@@ -11,7 +11,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 
 void seqContinue(u32 identifier)
@@ -22,7 +22,7 @@ void seqContinue(u32 identifier)
         if ((index & (1u << 31)) == 0) {
             seq_contexts[index].playing = 1;
         } else {
-            NAT_AT(seq_contexts, index & 0x7FFFFFFFu).request.flags = (u8)(NAT_AT(seq_contexts, index & 0x7FFFFFFFu).request.flags & ~8);
+            ARRAY_AT(seq_contexts, index & 0x7FFFFFFFu).request.flags = (u8)(ARRAY_AT(seq_contexts, index & 0x7FFFFFFFu).request.flags & ~8);
         }
     }
 }

@@ -11,8 +11,8 @@
  * Native: the road descriptors are a typed RoadView, the checkpoint rows checkpoints[] with their tail cells, the section count cp_hdr.count.
  */
 #include "native/types.h"
-#include "native/nat_track_b6.h"
-#include "native/nat_bounds.h"
+#include "native/track_b6.h"
+#include "native/array_bounds.h"
 
 s32 road_node_section_find(const RoadView *road, s32 node, s32 pos, s32 *out, s32 depth);
 
@@ -20,13 +20,13 @@ s32 road_node_section_find(const RoadView *road, s32 node, s32 pos, s32 *out, s3
  * at most 9 */
 static s16 section_window(s32 checkpoint, s32 node)
 {
-    const Checkpoint *c = &NAT_AT(checkpoints, checkpoint);
+    const Checkpoint *c = &ARRAY_AT(checkpoints, checkpoint);
 
     if (node >= 0 && node <= 4)
         return cp_second_point(c, node);
     if (node == 5)
         return c->index;
-    return NAT_AT(NAT_AT(checkpoint_cells_tail, checkpoint).cell, node - 6);
+    return ARRAY_AT(ARRAY_AT(checkpoint_cells_tail, checkpoint).cell, node - 6);
 }
 
 s32 road_node_section_find(const RoadView *road, s32 node, s32 pos, s32 *out, s32 depth)
@@ -38,7 +38,7 @@ s32 road_node_section_find(const RoadView *road, s32 node, s32 pos, s32 *out, s3
         return 0;
     if (node < 0) {
         for (i = 1; i < cp_hdr.count; i++) {
-            if (pos < NAT_AT(checkpoints, i).node)
+            if (pos < ARRAY_AT(checkpoints, i).node)
                 break;
         }
         *out = i - 1;

@@ -3,9 +3,9 @@
  */
 #ifndef DC_MODELS_H
 #define DC_MODELS_H
-#include "../tools/native/harness/nat_ser.h"
+#include "../tools/native/harness/n64_ser.h"
 #include <stdlib.h>
-#include "nat_thunk.h"
+#include "n64_thunk.h"
 #include "native/loaders/nl_objs.h"
 #include "dc_tex_banks.h"
 
@@ -22,9 +22,9 @@ static inline void dc_model_tabs_prepare(void)
         s32 count = model_tabs[slot].count;
         NlModel *host;
 
-        if (model_tabs[slot].ptr == NULL || count <= 0 || count > 4096 || !(nat_is_token(model_tabs[slot].ptr) || dc_in_raw(model_tabs[slot].ptr) || nat_obj_n64(model_tabs[slot].ptr) == 0))
+        if (model_tabs[slot].ptr == NULL || count <= 0 || count > 4096 || !(is_token(model_tabs[slot].ptr) || dc_in_raw(model_tabs[slot].ptr) || n64_obj_n64(model_tabs[slot].ptr) == 0))
             continue;
-        n64 = nat_map_n64(model_tabs[slot].ptr);
+        n64 = n64_map(model_tabs[slot].ptr);
         host = (NlModel *)calloc((size_t)count, sizeof *host);
         for (i = 0; i < (u32)count; i++) {
             u32 e = n64 + i * DC_MODEL_ENTRY_N64;
@@ -35,7 +35,7 @@ static inline void dc_model_tabs_prepare(void)
             host[i].spare = nt_rd16(e + 0x14);
             host[i].nlevels = (s16)nt_rd16(e + 0x16);
         }
-        nat_foreign_add(n64, (u32)count * DC_MODEL_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_MODEL_ENTRY_N64, (u32)sizeof *host, "dc model bank");
+        foreign_add(n64, (u32)count * DC_MODEL_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_MODEL_ENTRY_N64, (u32)sizeof *host, "dc model bank");
         model_tabs[slot].ptr = host;
     }
 }

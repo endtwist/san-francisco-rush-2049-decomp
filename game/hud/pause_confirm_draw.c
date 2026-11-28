@@ -47,7 +47,7 @@ s32 pp_pause_confirm_draw(Blit *blt)
     draw_centred(x, y, heading);
     y += pp_text_line_height();
     w = (s32)pp_text_width(heading, -1);
-    choices = (const u8 *)lang_text.strings + (u32)nat_be16(lang_text.header, 0x30) * 4;
+    choices = (const u8 *)lang_text.strings + (u32)bytes_be16(lang_text.header, 0x30) * 4;
     x = pause_panel.anchor_x - w / 4;
     pp_text_color_set(pause_menu_flip ? 0x16 : 1);
     draw_centred(x, y, lang_table_string(choices, 0));

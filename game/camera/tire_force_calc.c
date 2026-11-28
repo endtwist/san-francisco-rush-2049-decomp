@@ -28,7 +28,7 @@ static f32 *tire_result(Car *m, s32 t, s32 n)
     f32 *const all[4][2] = { { &m->tire0_sideforce, &m->tire0_traction }, { &m->tire1_sideforce, &m->tire1_traction },
                              { &m->tire2_sideforce, &m->tire2_traction }, { &m->tire3_sideforce, &m->tire3_traction } };
 
-    return all[NAT_IDX(t, 4)][n];
+    return all[ARRAY_IDX(t, 4)][n];
 }
 
 /* The original reads tire_gear_scale's floats flat at transmission_type * 6 + gear, so reverse (gear -1) reads the last float of the row
@@ -40,7 +40,7 @@ static f32 tire_gear_scale_at(s32 transmission_type, s32 gear)
 
     if (index == -1)
         return gear_ratios.v[47];
-    return tire_gear_scale[NAT_IDX(index / 6, 7)].k[index % 6];
+    return tire_gear_scale[ARRAY_IDX(index / 6, 7)].k[index % 6];
 }
 
 void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_index, f32 torque, f32 *forcevec, f32 suscomp, f32 otsuscomp,
@@ -81,7 +81,7 @@ void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_inde
     }
     tire_friction_circle(m, tirev, normal, torque, tire_index, &sideforce, &traction);
     if (tire_index == 2 || tire_index == 3) {
-        traction = traction * tire_scale[nat_idx(m->category, 6)].k[nat_idx(m->tune_type, 3)];
+        traction = traction * tire_scale[array_idx(m->category, 6)].k[array_idx(m->tune_type, 3)];
         traction = traction * (1.0f + (tire_gear_scale_at(m->transmission_type, m->gear) - 1.0f) * (1.0f - fabsf(m->steer)));
         traction = traction * m->params->rear_traction_mul;
         sideforce = sideforce * (m->rolling_resistance * (1.0f - m->params->rear_sideforce_cut * rear_sideforce_cut_scale));

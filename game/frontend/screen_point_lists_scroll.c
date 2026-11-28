@@ -11,14 +11,14 @@
  * ROM: 0x800FC9F8 (1016 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/loaders/nl_objs.h"
 #include "render/poly_native.h"
 
 /* The four point lists of the screen background (point_lists[slot].list: a count and points with x and y), the screen size record
  * (point_scroll_dims.dims), the per-player-count velocity rows (scroll_points: 4 rows per player count, dx / dy and the point copies xs / ys) and
  * the per-player-count done flag (scroll_done). The points are in 1/32 pixel (size << 5). More than 4 points in a list or a player count outside
- * 1..4 is a fault (NAT_AT): the original wrote the copies past the row. */
+ * 1..4 is a fault (ARRAY_AT): the original wrote the copies past the row. */
 /* The point i of the list in record: the s and t of the record's vertex i (more than four points is a fault). */
 #define POINT_X(record, i) (poly_vertex(record, i)->s)
 #define POINT_Y(record, i) (poly_vertex(record, i)->t)
@@ -41,7 +41,7 @@ void pp_screen_point_lists_scroll(void)
             record = (s32)(list - poly_records);
             dims = (const NlTexture *)point_scroll_dims.dims;   /* the texture directory entry view_frame_quads_create found (width and height at +0x10) */
             count = list->count;
-            ScrollPoint *row = &NAT_AT(scroll_points, (nplayers - 1) * 4 + slot);
+            ScrollPoint *row = &ARRAY_AT(scroll_points, (nplayers - 1) * 4 + slot);
 
             w = dims->width << 5;
             h = dims->height << 5;
@@ -82,10 +82,10 @@ void pp_screen_point_lists_scroll(void)
             for (i = 0; i < count; i++) {
                 POINT_X(record, i) = pp_cv_s16((f32)POINT_X(record, i) + shift[0]);
                 POINT_Y(record, i) = pp_cv_s16((f32)POINT_Y(record, i) + shift[1]);
-                NAT_AT(row->xs, i) = (f32)POINT_X(record, i);
-                NAT_AT(row->ys, i) = (f32)POINT_Y(record, i);
+                ARRAY_AT(row->xs, i) = (f32)POINT_X(record, i);
+                ARRAY_AT(row->ys, i) = (f32)POINT_Y(record, i);
             }
-            NAT_AT(scroll_done, nplayers - 1) = 1;
+            ARRAY_AT(scroll_done, nplayers - 1) = 1;
         }
     }
 }

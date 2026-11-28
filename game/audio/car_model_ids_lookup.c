@@ -8,9 +8,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_host.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/host.h"
 
 /* the names of the car texture sets of the data segment (the table the original indexes by car) and the three suffixes of a car slot's
  * texture ids; the lookup formats "<car name><suffix>" */
@@ -28,12 +28,12 @@ void car_model_ids_lookup(s16 slot, s16 car, s8 model)
     u8 name[64];
     s32 j;
     s32 k;
-    const char *car_name = NAT_AT(car_names, car);
+    const char *car_name = ARRAY_AT(car_names, car);
 
     memset(name, 0, sizeof name);
     k = slot * 3;
     for (j = 0; j < 3; ++j, ++k) {
-        nat_sprintf((char *)name, "%s%s", car_name, model_suffixes[j]);
-        NAT_AT(texframes, k).res_id = (u16)pp_res_record_find_by_name(name, model, model, 1);
+        lib_sprintf((char *)name, "%s%s", car_name, model_suffixes[j]);
+        ARRAY_AT(texframes, k).res_id = (u16)pp_res_record_find_by_name(name, model, model, 1);
     }
 }

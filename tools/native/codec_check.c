@@ -1,12 +1,12 @@
 /*
- * codec_check.c -- nat_inflate_decompress and nat_lzss_decompress (game/native/nat_host.c) against the game's own compressed data:
+ * codec_check.c -- host_inflate_decompress and host_lzss_decompress (game/native/host.c) against the game's own compressed data:
  * for every deflate / lzss resource of the resources MANIFEST, the stream in the ROM image is decoded and must equal the resource
  * file the extractor wrote (which the game's decoders produced). Development tool: reads the ROM and the resources folder given on
  * the command line, writes nothing, commits nothing.
  *
  *   codec_check ROM.z64 RESOURCES_DIR
  */
-#include "native/nat_host.h"
+#include "native/host.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -68,7 +68,7 @@ int main(int argc, char **argv)
         if (!want) { printf("cannot read %s\n", path); bad++; continue; }
         unsigned char *out = (unsigned char *)malloc(fn + 64);
         size_t avail = romoff < romn ? romn - romoff : 0, srclen = sz2 + 0x40 < avail ? sz2 + 0x40 : avail;
-        int32_t n = is_d ? nat_inflate_decompress(rom + romoff, srclen, out, fn + 64) : nat_lzss_decompress(rom + romoff, srclen, out, fn + 64);
+        int32_t n = is_d ? host_inflate_decompress(rom + romoff, srclen, out, fn + 64) : host_lzss_decompress(rom + romoff, srclen, out, fn + 64);
         int ok = n == (int32_t)fn && memcmp(out, want, fn) == 0;
         (void)size;
         if (is_d) { nd++; okd += ok; } else { nl++; okl += ok; }

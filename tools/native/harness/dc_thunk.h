@@ -5,26 +5,26 @@
  * native function takes native pointers. The generated entry converts each argument by the declared parameter type with these helpers and calls the
  * symbol; nothing here is used by the game code.
  *
- *   dc_arg_struct   a pointer to a record the model knows (struct id of native/types.h): the object of a heap record type (nat_obj_at), the member
- *                   or element of a global block (nat_ptr) otherwise
+ *   dc_arg_struct   a pointer to a record the model knows (struct id of native/types.h): the object of a heap record type (n64_obj_at), the member
+ *                   or element of a global block (n64_ptr) otherwise
  *   dc_want / dc_commit / dc_get   a pointer to numbers (u8 ... s64, f32, f64) or to pointers (an out parameter, a table of records): the native
  *                   member where one exists and the element is a word or wider, else a host copy of the words the recorded call touched from there
  *                   on, read through the address accessors (a word of the caller's frame is a cell, any other word the member or the image copy)
  *                   and written back element by element when the function changed it (dc_end)
- *   dc_arg_fn       a function pointer: the native function listed for the ROM code address (nat_callback_of)
- *   dc_ret_ptr      a returned pointer as the N64 address of the native object (nat_map_n64)
+ *   dc_arg_fn       a function pointer: the native function listed for the ROM code address (callback_of)
+ *   dc_ret_ptr      a returned pointer as the N64 address of the native object (n64_map)
  */
 #ifndef DC_THUNK_H
 #define DC_THUNK_H
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "native/nat.h"
-#include "native/nat_heap.h"       /* an argument that is an arena byte (dc_ptr_in_) */
-#include "../tools/native/harness/nat_ser.h"
+#include "native/layout.h"
+#include "native/heap.h"       /* an argument that is an arena byte (dc_ptr_in_) */
+#include "../tools/native/harness/n64_ser.h"
 #include "runtime/pp_registry.h"   /* PPArg / PPRet / PPPortInfo: the entry records (they left pp_rt.h) */
 #include "runtime/pp_shadow.h"     /* the shadow stacks (PP_SCRATCH_SIZE, pp_sp) */
-#include "nat_thunk.h"
+#include "n64_thunk.h"
 #include "../../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 
 /* the span in bytes, from n64, that the recorded call touched within `limit` bytes (dc_main.c): the size of a host copy */
@@ -59,12 +59,12 @@ static void dc_post_add(void (*fn)(void))
 static void dc_begin(void) { dc_free_(); dc_npost_ = 0; }
 
 /* the element of a global array of records of type sid that starts at w (a slot table: the record's first bytes are no member, so the address is no member
- * boundary of nat_map_host; the pointer names the element, as the game's own address lookups do), else NULL */
+ * boundary of n64_map_host; the pointer names the element, as the game's own address lookups do), else NULL */
 static void *dc_root_elem_(s32 sid, u32 w)
 {
     u32 phys = dc_phys_(w);
-    for (unsigned i = 0; i < nat_nroots; i++) {
-        const NatRoot *r = &nat_roots[i];
+    for (unsigned i = 0; i < layout_nroots; i++) {
+        const LayoutRoot *r = &layout_roots[i];
         u32 base = dc_phys_(r->n64_base);
         if (r->sid == sid && r->n64_stride && phys >= base && (phys - base) % r->n64_stride == 0 && (phys - base) / r->n64_stride < r->count)
             return (u8 *)r->ptr + (size_t)((phys - base) / r->n64_stride) * r->native_stride;
@@ -75,8 +75,8 @@ static void *dc_root_elem_(s32 sid, u32 w)
 /* the global block (root of the model) that covers physical address phys, or -1 */
 static int dc_root_index_(u32 phys)
 {
-    for (unsigned i = 0; i < nat_nroots; i++) {
-        const NatRoot *r = &nat_roots[i];
+    for (unsigned i = 0; i < layout_nroots; i++) {
+        const LayoutRoot *r = &layout_roots[i];
         u32 base = dc_phys_(r->n64_base);
         if (phys >= base && phys - base < r->count * r->n64_stride)
             return (int)i;
@@ -89,16 +89,16 @@ static void *dc_ptr_in_(s32 sid, u32 w)
 {
     void *e;
     if (w == 0) return NULL;
-    if (w == 0xFFFFFFFFu) return NAT_PTR_NONE;
-    if (dc_phys_(w) >= GC_RDRAM_SIZE) return nat_cell(w);                       /* a frame word: its cell */
+    if (w == 0xFFFFFFFFu) return PTR_NONE;
+    if (dc_phys_(w) >= GC_RDRAM_SIZE) return n64_cell(w);                       /* a frame word: its cell */
     if (sid >= 0 && (e = dc_root_elem_(sid, w)) != NULL) return e;
-    if (sid >= 0 && nat_structs[sid].heap_size) return nat_obj_at(sid, w);
+    if (sid >= 0 && layout_structs[sid].heap_size) return n64_obj_at(sid, w);
     {
-        void *p = nat_map_host(w);
+        void *p = n64_map_host(w);
 
         /* a record of a type that only global blocks hold, at an address no block covers, bytes of a raw run included (a seed puts the profile handle in the heap): made as an object */
-        if (sid >= 0 && (nat_is_token(p) || ((const u8 *)p >= nat_raw_store && (const u8 *)p < nat_raw_store + sizeof nat_raw_store)
-                         || (nat_heap_is_place(p) && nat_heap_arena_place(p) == (u8 *)p))) return nat_obj_at(sid, w);   /* an arena byte too: the record there */
+        if (sid >= 0 && (is_token(p) || ((const u8 *)p >= bytes_store && (const u8 *)p < bytes_store + sizeof bytes_store)
+                         || (heap_is_place(p) && heap_arena_place(p) == (u8 *)p))) return n64_obj_at(sid, w);   /* an arena byte too: the record there */
         return p;
     }
 }
@@ -106,8 +106,8 @@ static void *dc_ptr_in_(s32 sid, u32 w)
 static u32 dc_ret_ptr(const void *p)
 {
     if (p == NULL) return 0;
-    if (p == NAT_PTR_NONE) return 0xFFFFFFFFu;
-    return nat_map_n64(p);
+    if (p == PTR_NONE) return 0xFFFFFFFFu;
+    return n64_map(p);
 }
 
 /* A pointer argument that points at numbers (or at pointers): dc_want records it, dc_commit makes the host copies, dc_get gives the pointer.
@@ -148,13 +148,13 @@ static void dc_want(u32 n64, u32 width, u32 count, u8 kind, s32 sid)
     if (phys + width > end) pp_fault("dc_thunk: pointer argument outside the image", n64);
     if (q->count > (end - phys) / width) q->count = (end - phys) / width;
     if (phys < GC_RDRAM_SIZE && (kind || width >= 4)) {
-        void *p = nat_map_host(n64);
-        if (!nat_is_token(p) && (kind || dc_linear_(p, n64, width, q->count))) { q->mode = 2; q->p = p; return; }
+        void *p = n64_map_host(n64);
+        if (!is_token(p) && (kind || dc_linear_(p, n64, width, q->count))) { q->mode = 2; q->p = p; return; }
     }
     q->mode = 3;
 }
 
-/* a pointer into a host copy that the function (or a callee) stored in the state maps back to the N64 address of its element (nat_map_n64 asks the hook for
+/* a pointer into a host copy that the function (or a callee) stored in the state maps back to the N64 address of its element (n64_map asks the hook for
  * a pointer it does not know), so the export writes the address the original stored */
 /* the bytes of a window that a pointer into it can name: a byte window stands for resource data, whose records the function addresses by offsets from the
  * first byte (a pointer it stores may point beyond the words the call touched): 256 KB, as the window of dc_res_window (dc_audio.h); any other window ends where its words end */
@@ -196,7 +196,7 @@ static void dc_win_fill_(DcWin *w)
     }
     memcpy(w->orig, w->buf, (size_t)n * es);
     /* a byte copy stands for the bytes at its address while the call runs: a command the function emits with its address (a palette's or an image's load,
-     * gfx_address_of) names the original's address of the byte, as the address map does for the loaders' byte runs (nat_foreign_origin); dc_end removes it */
+     * gfx_address_of) names the original's address of the byte, as the address map does for the loaders' byte runs (n64_foreign_origin); dc_end removes it */
     if (!w->kind && w->width == 1) {
         /* a copy of the bytes of a global block (osContInit's bitpattern: one byte of the block `bitpattern`) stands for that block's bytes only: the
          * places past it are other blocks of the model (cont_status, which the call fills through its own pointer argument), not the copy's */
@@ -204,10 +204,10 @@ static void dc_win_fill_(DcWin *w)
         u32 run = n;
 
         if (ri >= 0) {
-            u32 end = dc_phys_(nat_roots[ri].n64_base) + nat_roots[ri].count * nat_roots[ri].n64_stride;
+            u32 end = dc_phys_(layout_roots[ri].n64_base) + layout_roots[ri].count * layout_roots[ri].n64_stride;
             if (end - w->lo < run) run = end - w->lo;
         }
-        nat_foreign_add(base, run, w->buf, run < n ? run : dc_reach_(w), 0, 0, "thunk");
+        foreign_add(base, run, w->buf, run < n ? run : dc_reach_(w), 0, 0, "thunk");
     }
 }
 
@@ -216,9 +216,9 @@ static void dc_slot_to_window_(void **slot)
 {
     u32 a;
 
-    if (*slot == NULL || *slot == NAT_PTR_NONE)
+    if (*slot == NULL || *slot == PTR_NONE)
         return;
-    a = dc_phys_(nat_map_n64(*slot));
+    a = dc_phys_(n64_map(*slot));
     for (int k = 0; k < dc_nwin_; k++) {
         const DcWin *w = &dc_win_[k];
         size_t es = w->kind ? sizeof(void *) : w->width;
@@ -288,21 +288,21 @@ static void dc_commit(void)
             }
     }
     for (int k = 0; k < dc_nwin_; k++) dc_win_fill_(&dc_win_[k]);
-    nat_foreign_hook_add(dc_hook_);
+    n64_foreign_hook_add(dc_hook_);
     /* a pointer variable of the state that holds a token or a member for an address inside a host copy is the same object the argument is (the game keeps one object: a cached
      * image the function compares its argument with): the variable points into the copy. A byte copy reaches as far as the words the call touched (up to 256 KB),
      * so it can cover other global blocks too (the display list the call appends to, after a colour argument in the globals): a variable that points into a
      * global block other than the one the argument starts in points at that block's own object, not at the argument, and keeps it */
-    for (unsigned r = 0; r < nat_nroots; r++) {
-        const NatRoot *rt = &nat_roots[r];
+    for (unsigned r = 0; r < layout_nroots; r++) {
+        const LayoutRoot *rt = &layout_roots[r];
 
         if (rt->sid >= 0) {
             /* the same for an untyped pointer member of a global record (a table entry that names resource bytes: sample_dir_table.records) */
-            const NatStruct *st = &nat_structs[rt->sid];
-            const NatMember *m = &nat_members[st->first];
+            const LayoutStruct *st = &layout_structs[rt->sid];
+            const LayoutMember *m = &layout_members[st->first];
 
             for (u32 mi = 0; mi < st->nmem; mi++, m++) {
-                if (m->kind != NAT_PTR || m->target >= 0 || m->fn)
+                if (m->kind != KIND_PTR || m->target >= 0 || m->fn)
                     continue;
                 for (u32 e = 0; e < rt->count; e++)
                     for (u32 k = 0; k < m->count; k++)
@@ -310,7 +310,7 @@ static void dc_commit(void)
             }
             continue;
         }
-        if (rt->kind != NAT_PTR)
+        if (rt->kind != KIND_PTR)
             continue;
         for (u32 e = 0; e < rt->count; e++)
             dc_slot_to_window_((void **)((u8 *)rt->ptr + (size_t)e * rt->native_stride));
@@ -329,7 +329,7 @@ static void *dc_get(int i)
     u32 phys = dc_phys_(q->n64);
     switch (q->mode) {
     case 0: return NULL;
-    case 1: return NAT_PTR_NONE;
+    case 1: return PTR_NONE;
     case 2: return q->p;
     }
     for (int k = 0; k < dc_nwin_; k++) {
@@ -346,7 +346,7 @@ static void dc_end(void)
 {
     /* the byte runs of the call end first: the words a copy (or a post step) goes back to are the state's, not the copy's own bytes */
     for (int k = 0; k < dc_nwin_; k++)
-        if (!dc_win_[k].kind && dc_win_[k].width == 1) nat_foreign_remove(dc_win_[k].buf);
+        if (!dc_win_[k].kind && dc_win_[k].width == 1) foreign_remove(dc_win_[k].buf);
     for (int i = 0; i < dc_npost_; i++) dc_post_[i]();
     dc_npost_ = 0;
     for (int k = 0; k < dc_nwin_; k++) {
@@ -379,18 +379,18 @@ static void dc_end(void)
 static void *dc_arg_struct(s32 sid, u32 n64)
 {
     if (n64 == 0) return NULL;
-    if (n64 == 0xFFFFFFFFu) return NAT_PTR_NONE;
-    /* a `void *` word below NAT_INDEX_WORDS is no address (no record lies in the first 64 KB, and an address is KSEG0): the small index of an id that holds a
-     * record pointer or a row (NatIndexUnion: records_remove_owner's owner, as rank_ids holds it), passed as the integer itself */
-    if (sid < 0 && n64 < NAT_INDEX_WORDS) return (void *)(uintptr_t)n64;
+    if (n64 == 0xFFFFFFFFu) return PTR_NONE;
+    /* a `void *` word below INDEX_WORDS is no address (no record lies in the first 64 KB, and an address is KSEG0): the small index of an id that holds a
+     * record pointer or a row (IndexUnion: records_remove_owner's owner, as rank_ids holds it), passed as the integer itself */
+    if (sid < 0 && n64 < INDEX_WORDS) return (void *)(uintptr_t)n64;
     if (sid < 0) {                                       /* a platform record of the libraries (a PIF block, osContGetReadData's pads in the caller's frame: dc_iface.h) */
         void *pb = dc_native_platform_block(n64);
         if (pb != NULL) return pb;
     }
     if (dc_phys_(n64) >= GC_RDRAM_SIZE && sid < 0) return NULL;       /* a `void *` of unknown record type: the function cannot read it, whatever number the case gives (an unused argument) */
-    if (dc_phys_(n64) >= GC_RDRAM_SIZE + PP_SCRATCH_SIZE) return nat_map_host(n64);   /* a word that names no byte of the image or of the frame (a variant's wild pointer): an opaque token, as the reference gets the bare word */
+    if (dc_phys_(n64) >= GC_RDRAM_SIZE + PP_SCRATCH_SIZE) return n64_map_host(n64);   /* a word that names no byte of the image or of the frame (a variant's wild pointer): an opaque token, as the reference gets the bare word */
     if (dc_phys_(n64) >= GC_RDRAM_SIZE) pp_fault("dc_thunk: a record in the caller's frame", n64);
-    if (sid == NAT_SID_Heap) dc_native_heap_arg(n64);   /* a heap header: the words its arena needs (dc_iface.h) */
+    if (sid == SID_Heap) dc_native_heap_arg(n64);   /* a heap header: the words its arena needs (dc_iface.h) */
     if (sid < 0) {                                       /* the payload of a heap block whose header the case holds: the arena place (dc_iface.h) */
         void *pl = dc_native_payload_arg(n64);
         if (pl != NULL) return pl;
@@ -404,28 +404,28 @@ static void dc_obj_member(void *member, s32 sid)
 {
     void **m = (void **)member;
     u32 n64;
-    if (*m == NULL || *m == NAT_PTR_NONE) return;
-    n64 = nat_map_n64(*m);
+    if (*m == NULL || *m == PTR_NONE) return;
+    n64 = n64_map(*m);
     if (n64 == 0 || dc_phys_(n64) >= GC_RDRAM_SIZE) return;
-    *m = nat_obj_at(sid, n64);
+    *m = n64_obj_at(sid, n64);
 }
 
 /* A pointer member that the state import left as a token although it names an element of a global array of records of type sid (a pool header's list heads: the
- * element's first bytes are the list links, no member boundary of nat_map_host): the member names the element, as the game's own address lookups do. Anything else
+ * element's first bytes are the list links, no member boundary of n64_map_host): the member names the element, as the game's own address lookups do. Anything else
  * stays as it is. */
 static void dc_root_member(void *member, s32 sid)
 {
     void **m = (void **)member;
     void *e;
-    if (*m == NULL || *m == NAT_PTR_NONE || !nat_is_token(*m)) return;
-    e = dc_root_elem_(sid, nat_map_n64(*m));
+    if (*m == NULL || *m == PTR_NONE || !is_token(*m)) return;
+    e = dc_root_elem_(sid, n64_map(*m));
     if (e != NULL) *m = e;
 }
 
 /* the same for a pointer member (at byte offset `off` of the native record) of the record that `rec` points to; a null or none `rec` is left alone */
 static void dc_obj_member_in(void *rec, size_t off, s32 sid)
 {
-    if (rec == NULL || rec == NAT_PTR_NONE) return;
+    if (rec == NULL || rec == PTR_NONE) return;
     dc_obj_member((u8 *)rec + off, sid);
 }
 
@@ -434,15 +434,15 @@ static void dc_obj_member_in(void *rec, size_t off, s32 sid)
 static void dc_obj_member_word(void *rec, size_t off, u32 word_off, s32 sid)
 {
     u32 w;
-    if (rec == NULL || rec == NAT_PTR_NONE) return;
-    w = nt_rd32(nat_map_n64(rec) + word_off);
+    if (rec == NULL || rec == PTR_NONE) return;
+    w = nt_rd32(n64_map(rec) + word_off);
     if (w == 0 || w == 0xFFFFFFFFu || dc_phys_(w) >= GC_RDRAM_SIZE) return;
-    *(void **)((u8 *)rec + off) = nat_obj_at(sid, w);
+    *(void **)((u8 *)rec + off) = n64_obj_at(sid, w);
 }
 
 static void *dc_arg_fn(u32 n64)
 {
-    return n64 ? (void *)nat_callback_of(n64) : NULL;
+    return n64 ? (void *)callback_of(n64) : NULL;
 }
 
 #endif

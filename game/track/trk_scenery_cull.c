@@ -18,9 +18,9 @@
  */
 #include <math.h>
 #include "native/types.h"
-#include "native/nat_table.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/table.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 
 #define SCENERY_TRACKS 19                   /* the tracks that have a mask table */
 #define SCENERY_NODE_HIDDEN (1u << 31)     /* flag word of a node: not drawn by the scenery mask */
@@ -36,7 +36,7 @@ static const u16 mask_first_row[SCENERY_TRACKS] = {
 /* the road box `index` of the chain behind scene_boxes, as a ModelNode record */
 static ModelNode *box_at(s32 index)
 {
-    return NAT_TABLE_RECORD(ModelNode, scene_boxes, index, 104u);
+    return TABLE_RECORD(ModelNode, scene_boxes, index, 104u);
 }
 
 /* the box that holds the position closest to it: its ordinal in the chain, -1 when none does */
@@ -88,23 +88,23 @@ s32 trk_scenery_cull(s32 vp, const f32 *pos, s32 force_all)
     if (best >= 0) {
         if (track < 0 || track >= SCENERY_TRACKS)
             return best;
-        first_row = NAT_AT(mask_first_row, track) + best;
+        first_row = ARRAY_AT(mask_first_row, track) + best;
     } else {
         first_row = -1;
     }
-    count = NAT_AT(scenery_node_count, track);
+    count = ARRAY_AT(scenery_node_count, track);
     if (count <= 0)
         return best;
     for (i = 0; i < count; i++) {
-        ModelRec *node = &NAT_AT(models, scenery_first + i);
+        ModelRec *node = &ARRAY_AT(models, scenery_first + i);
         u32 word;
 
         if (i != 0 && (i & 0x1F) == 0)
             bits = 1;
         if (first_row < 0)
-            word = NAT_AT(scenery_mask_none, i >> 5);
+            word = ARRAY_AT(scenery_mask_none, i >> 5);
         else
-            word = NAT_AT(scenery_masks, first_row * SCENERY_ROW_WORDS + (i >> 5));
+            word = ARRAY_AT(scenery_masks, first_row * SCENERY_ROW_WORDS + (i >> 5));
         if (((word & bits) || force_all) && scenery_off.scenery_disabled == 0)
             node->flags &= ~SCENERY_NODE_HIDDEN;
         else

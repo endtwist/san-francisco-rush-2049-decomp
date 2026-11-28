@@ -10,7 +10,7 @@
  * ROM: 0x8001E50C (380 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx.h"
 
 
@@ -25,9 +25,9 @@ u32 sndGetPitch(u8 note, u32 encoded_value)
     reference = (u8)(encoded_value >> 24);
     if (reference != note) {
         if (reference < note) {
-            factor = NAT_AT(snd_pitch_ratio, note - reference);
+            factor = ARRAY_AT(snd_pitch_ratio, note - reference);
         } else {
-            factor = NAT_AT(snd_pitch_ratio, 128 + (reference - note));
+            factor = ARRAY_AT(snd_pitch_ratio, 128 + (reference - note));
         }
         value = factor * (f32)(encoded_value & 0xFFFFFFu);
     } else {

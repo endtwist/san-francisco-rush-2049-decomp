@@ -8,7 +8,7 @@
  * ROM: 0x800B4E68 (328 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void RemoveBlit(Blit *blit);
 void pp_profile_options_sync(ProfileRef *handle);
 void ui_boxes_release_all(s32 arg0);
@@ -24,7 +24,7 @@ void pp_pause_panel_clear(void)
             pause_panel.blit_kind_1 = NULL;
         }
         for (i = 0; i < num_humans; i++) {
-            ProfileRef *handle = NAT_AT(players, i).profile;
+            ProfileRef *handle = ARRAY_AT(players, i).profile;
 
             if (handle != NULL && handle->slot->next != NULL) {
                 pp_profile_options_sync((ProfileRef *)handle);

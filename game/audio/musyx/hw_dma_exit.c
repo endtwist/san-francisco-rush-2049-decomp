@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include "musyx_hooks.h"
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 #include "musyx.h"
 
 

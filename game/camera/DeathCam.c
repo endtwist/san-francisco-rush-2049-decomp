@@ -10,7 +10,7 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
@@ -23,8 +23,8 @@ void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *
 void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
 {
     s32 slot = car->view_slot;
-    View *view = &NAT_AT(views, slot);
-    f32 *lag = &NAT_AT(view_follow_lag, slot);
+    View *view = &ARRAY_AT(views, slot);
+    f32 *lag = &ARRAY_AT(view_follow_lag, slot);
     f32 camoff[3];
     f32 dir[3];
     f32 ab = 30.0f;       /* the offset behind the car */
@@ -97,13 +97,13 @@ void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
         moving[2] = at_rest[2];
     }
     if (car->render_state == 8)
-        NAT_AT(rear_view_blend, slot).blend = 0.0f;
+        ARRAY_AT(rear_view_blend, slot).blend = 0.0f;
     else if (car->render_state == 4)
-        NAT_AT(rear_view_blend, slot).blend = 1.0f - magvel / 100.0f;
+        ARRAY_AT(rear_view_blend, slot).blend = 1.0f - magvel / 100.0f;
     else if (magvel < 100.0f)
-        NAT_AT(rear_view_blend, slot).blend = 1.0f - magvel * 0.01f;
+        ARRAY_AT(rear_view_blend, slot).blend = 1.0f - magvel * 0.01f;
     else
-        NAT_AT(rear_view_blend, slot).blend = 0.0f;
+        ARRAY_AT(rear_view_blend, slot).blend = 0.0f;
     camoff[0] = moving[0];
     camoff[1] = moving[1];
     camoff[2] = moving[2];

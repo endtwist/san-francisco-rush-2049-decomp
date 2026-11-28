@@ -10,8 +10,8 @@
  * ROM: 0x80013D70 (124 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_gbi.h"
+#include "native/array_bounds.h"
+#include "native/gbi.h"
 #include "musyx.h"
 
 
@@ -27,6 +27,6 @@ s32 hw_subframe_process(u16 index, u16 count)
             synth_update();
         }
     }
-    hw_subframe_build(gfx_address_of(NAT_AT(ai_buffers, index).ptr), count);   /* the output word of the commands: the AI ring buffer */
+    hw_subframe_build(gfx_address_of(ARRAY_AT(ai_buffers, index).ptr), count);   /* the output word of the commands: the AI ring buffer */
     return 1;
 }

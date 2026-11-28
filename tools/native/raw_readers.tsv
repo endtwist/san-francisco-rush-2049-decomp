@@ -1,12 +1,12 @@
 # tools/native/raw_readers.tsv -- the untyped runs of the model (native_raw.tsv) that native code still reads, measured by the probed runner over 26 of the 27
-# sessions of tools/refactor/gram.py (see raw_unused.tsv for the method). Bytes: per access path, the bytes of the run it reached (R = nat_mem_* read,
-# W = write, obj = taken by a heap object when it was made, map = a pointer into the run made by nat_map_host or the pointer import). Readers: the native
+# sessions of tools/refactor/gram.py (see raw_unused.tsv for the method). Bytes: per access path, the bytes of the run it reached (R = n64_mem_* read,
+# W = write, obj = taken by a heap object when it was made, map = a pointer into the run made by n64_map_host or the pointer import). Readers: the native
 # functions on those paths (first frame outside the memory view), most first. These runs are the work left: each becomes a typed root, a loader record
 # or a byte resource of the owner the readers name.
 n64_base	bytes	paths	readers
 0x8011AE5C	95	R=43 W=95	W:load_sections R:pp_car_draw_cb
 0x8011AF28	83	R=23 W=83	W:load_sections R:pp_car_draw_cb R:pp_car_model_build
-0x8012035C	189	W=189 resid=100	W:load_sections resid:nat_residue
+0x8012035C	189	W=189 resid=100	W:load_sections resid:n64_residue
 0x80122230	22	W=22 map=2	W:load_sections map:imp_struct
 0x80122300	18	W=18 map=2	W:load_sections map:imp_struct
 0x80122358	10	W=10 map=1	W:load_sections map:imp_struct
@@ -19,7 +19,7 @@ n64_base	bytes	paths	readers
 0x801A9260	2	map=1 obj=2	map:pp_resource_alloc_init obj:pp_hw_frame_begin
 0x801AB0C0	2	map=1 obj=2	obj:pp_snd_audio_frame map:pp_resource_alloc_init
 0x801AD1C0	296	map=1	map:pp_resource_alloc_init
-0x80217BE0	1498976	R=1423564 W=1495328 map=890 obj=161008	W:boot_res_load_by_rom_n64 R:dl_vtx_records_mark_at R:pp_res_slot_fixup R:coll_grid_view R:pp_road_data_load R:nat_font_bank R:world_raycast_at obj:pp_model_node_tree_create W:heap_poison_range R:coll_segments_view R:pp_res_chunks_init obj:car_model_slot_init obj:pp_venue_placements_spawn obj:venue_record obj:phys_wheel_pre_pass R:pp_gate_table_load obj:imp_struct map:pp_res_slot_fixup map:heap_free obj:phys_face_contact map:bsp_resource_request map:inflate_rom_to obj:pp_venue_object_node_activate map:venue_pool_cursor_advance
+0x80217BE0	1498976	R=1423564 W=1495328 map=890 obj=161008	W:boot_res_load_by_rom_n64 R:dl_vtx_records_mark_at R:pp_res_slot_fixup R:coll_grid_view R:pp_road_data_load R:font_bank_metrics R:world_raycast_at obj:pp_model_node_tree_create W:heap_poison_range R:coll_segments_view R:pp_res_chunks_init obj:car_model_slot_init obj:pp_venue_placements_spawn obj:venue_record obj:phys_wheel_pre_pass R:pp_gate_table_load obj:imp_struct map:pp_res_slot_fixup map:heap_free obj:phys_face_contact map:bsp_resource_request map:inflate_rom_to obj:pp_venue_object_node_activate map:venue_pool_cursor_advance
 0x80387D50	100	R=100 W=100	R:pp_res_slot_fixup W:boot_res_load_by_rom_n64
 0x80387DB8	4	R=4 W=4	
 0x80387DC0	4	R=4 W=4	

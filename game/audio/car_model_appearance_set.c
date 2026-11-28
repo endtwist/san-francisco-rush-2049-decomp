@@ -12,10 +12,10 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
 #include <string.h>
-#include "native/nat_platform.h"
+#include "native/platform.h"
 
 OSThread *boot_sim_thread(void);    /* boot/boot_spine.c: the sim thread */
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -28,7 +28,7 @@ void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 
 static s8 pad_kind(s32 player)
 {
-    switch (nat_index(player, 4, __LINE__)) {
+    switch (array_index(player, 4, __LINE__)) {
     case 0: return padkind[0];
     case 1: return (s8)padkind_1;
     case 2: return (s8)padkind_2;
@@ -38,14 +38,14 @@ static s8 pad_kind(s32 player)
 
 static void resource_set_object(s16 index, u16 object)
 {
-    NAT_AT(models, index).id = object;
+    ARRAY_AT(models, index).id = object;
 }
 
 void car_model_appearance_set(s16 player, u8 mode, s32 apply)
 {
-    CarData *model = &NAT_AT(game_car, player);
-    Car *car = &NAT_AT(cars, player);
-    CarPartSlot *slot = &NAT_AT(car_part_slots, player);
+    CarData *model = &ARRAY_AT(game_car, player);
+    Car *car = &ARRAY_AT(cars, player);
+    CarPartSlot *slot = &ARRAY_AT(car_part_slots, player);
     s32 mask;
     u16 color;
     s16 i;
@@ -53,7 +53,7 @@ void car_model_appearance_set(s16 player, u8 mode, s32 apply)
     if (apply && mode != 13) {
         if (model->flags & 16) {
             osStopThread(SIM_THREAD);
-            if (NAT_AT(slots, player).kind != 6 || pad_kind(player) == 0)
+            if (ARRAY_AT(slots, player).kind != 6 || pad_kind(player) == 0)
                 mask = ~16;
             else if (pad_kind(player) == 2)
                 mask = ~96;
@@ -67,11 +67,11 @@ void car_model_appearance_set(s16 player, u8 mode, s32 apply)
     color = (u16)car_model_texture_get(player, mode);
     resource_set_object((s16)slot->model_nodes[0], color);
     model->objnum = slot->model_nodes[0];
-    resource_set_object((s16)slot->companion_node_a, NAT_AT(texframes, (s16)(player * 3) + 1).res_id);
+    resource_set_object((s16)slot->companion_node_a, ARRAY_AT(texframes, (s16)(player * 3) + 1).res_id);
     for (i = 0; i < 4; i++)
         resource_set_object((s16)slot->details[i], CAR_DETAIL_MODEL_ID);
     if (expansion_pak || track_index >= 6)
-        pp_scene_node_tex_set((s16)slot->details[0], NAT_AT(texdef_ref, 3 + car->body_type).def, -1);
+        pp_scene_node_tex_set((s16)slot->details[0], ARRAY_AT(texdef_ref, 3 + car->body_type).def, -1);
     else
         pp_scene_node_tex_set((s16)slot->details[0], texdef_ref[16].def, -1);
     scene_node_show(slot->model_nodes[0], 1, 15);

@@ -9,7 +9,7 @@
  * ROM: 0x800D2C10 (196 bytes)
  */
 #include "native/types.h"
-#include "native/nat_track_b6.h"
+#include "native/track_b6.h"
 
 s16 path_nearest_point(const RoadPoint *pos, s16 set);
 

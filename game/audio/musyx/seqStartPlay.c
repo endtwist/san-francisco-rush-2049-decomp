@@ -17,9 +17,9 @@
  * ROM: 0x800178B0 (1160 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "musyx_native.h"
-#include "native/nat_seq.h"
+#include "native/seq.h"
 #include "musyx.h"
 
 
@@ -69,7 +69,7 @@ u32 seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const u8
             context->speed = 256;
         if (options->flags & 8) {
             for (i = 0; i < options->map_count; i++) {
-                NAT_AT(context->track_volume_group, options->map[i * 2 + 0]) = options->map[i * 2 + 1];
+                ARRAY_AT(context->track_volume_group, options->map[i * 2 + 0]) = options->map[i * 2 + 1];
                 synthSetMusicVolumeType(options->map[i * 2 + 1], 0);
             }
         }
@@ -90,7 +90,7 @@ u32 seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const u8
     context->state = 0;
     offsets = data + mxr_be32(data + 0);
     for (i = 0; i < 64; i++) {
-        NAT_AT(track_volume_scale, i) = 127;
+        ARRAY_AT(track_volume_scale, i) = 127;
         context->list_fraction[i] = context->list_time[i] = 0;
         context->track_events[i] = context->track_pitch_stream[i] = context->track_mod_stream[i] = NULL;
         offset = mxr_be32(offsets + i * 4u);
@@ -110,7 +110,7 @@ u32 seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const u8
         for (i = 0; i < 128; i++) {
             index = map[i];
             if (index != 255 && bank[index * 8u + 4] != 255) {
-                NAT_AT(context->programs, bank[index * 8u + 4]) = ((((u32)bank[index * 8u + 0] << 8) | bank[index * 8u + 1]) << 16) | bank[index * 8u + 3] | (u32)(bank[index * 8u + 2] << 8);
+                ARRAY_AT(context->programs, bank[index * 8u + 4]) = ((((u32)bank[index * 8u + 0] << 8) | bank[index * 8u + 1]) << 16) | bank[index * 8u + 3] | (u32)(bank[index * 8u + 2] << 8);
             }
         }
         bank = (const u8 *)context->bank_b;

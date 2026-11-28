@@ -4,7 +4,7 @@
   r3_vsprintf_mutate.py BUILD_DIR [--per N] [--archive]
 
 The four functions (vsprintf, modf, __ecvt_internal, __round_helper) are mutated one site at a time with the operators of tools/port/mutate.py; the
-mutant replaces nat_vsprintf.o of an already built r3_vsprintf_diff (run r3_vsprintf_diff.sh once first, same BUILD_DIR), the test runs with R3_N
+mutant replaces vsprintf.o of an already built r3_vsprintf_diff (run r3_vsprintf_diff.sh once first, same BUILD_DIR), the test runs with R3_N
 iterations and a mutant is killed when the test fails, crashes or times out. Every line of these functions is reached by the test (a differential
 fuzz of every branch). With --archive the result is merged into tools/port/data/mutation/wave1.json as `via: native-diffcheck`.
 """
@@ -47,8 +47,8 @@ def main():
     inc = ['-I', ROOT + '/game/runtime', '-I', ROOT + '/game/core', '-I', ROOT + '/game']
     ren = []
     for n in FUNCS:
-        ren += ['-Dpp_%s=nat_%s' % (n, n), '-Dpp_thunk_%s=nat_thunk_%s' % (n, n), '-Dpp_info_%s=nat_info_%s' % (n, n)]
-    objs = [build + '/' + o for o in ('test.o', 'ref_vsprintf.o', 'memcpy.o', 'strlen.o', 'memchr.o', 'native_layout.o', 'native_ser.o', 'glue.o', 'pp_registry.o', 'core.o')]
+        ren += ['-Dpp_%s=lib_%s' % (n, n), '-Dpp_thunk_%s=n64_thunk_%s' % (n, n), '-Dpp_info_%s=n64_info_%s' % (n, n)]
+    objs = [build + '/' + o for o in ('test.o', 'ref_vsprintf.o', 'memcpy.o', 'strlen.o', 'memchr.o', 'native_layout.o', 'n64_ser.o', 'glue.o', 'pp_registry.o', 'core.o')]
     for name, head in FUNCS.items():
         i, j = span(lines, head)
         sites = []

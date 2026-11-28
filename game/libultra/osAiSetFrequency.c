@@ -6,17 +6,17 @@
  * without writing anything when dacRate is below 0x84. Otherwise bitRate is dacRate / 66
  * capped at 16; AI_DACRATE (0xA4500010) is set to dacRate - 1 and AI_BITRATE
  * (0xA4500014) to bitRate - 1, and it returns osViClock / dacRate, the actual rate.
- * In the port the two registers are the host variables nat_ai_dacrate and nat_ai_bitrate of the platform (game/native/nat_platform.c), and
- * osViClock is the platform's nat_vi_clock (osInitialize sets it by the TV standard).
+ * In the port the two registers are the host variables audio_if_dacrate and audio_if_bitrate of the platform (game/native/platform.c), and
+ * osViClock is the platform's video_clock (osInitialize sets it by the TV standard).
  *
  * ROM: 0x8000BF00 (324 bytes)
  * Native: the clock and the two AI registers are variables of the platform layer, outside the model. A program that does not link the
  * platform (the oracle tests, which link game/core/os_shim.c) gets the weak definitions below.
  */
-#include "native/nat.h"
+#include "native/layout.h"
 
-__attribute__((weak)) int32_t nat_vi_clock = 48681812;                      /* osViClock (NTSC) */
-__attribute__((weak)) uint32_t nat_ai_dacrate = 0, nat_ai_bitrate = 0;      /* host AI_DACRATE / AI_BITRATE */
+__attribute__((weak)) int32_t video_clock = 48681812;                      /* osViClock (NTSC) */
+__attribute__((weak)) uint32_t audio_if_dacrate = 0, audio_if_bitrate = 0;      /* host AI_DACRATE / AI_BITRATE */
 
 /* Reports the two AI register stores to the validation oracle's MMIO log (oracle.c
  * defines the real function); a no-op in every other build. */
@@ -25,7 +25,7 @@ __attribute__((weak)) void pp_mmio_note(u32 vaddr, u32 v) { (void)vaddr; (void)v
 /* Programs the audio sample rate: the DAC rate is round(clock / frequency) (single precision, frequency read as unsigned); below 0x84 nothing is set and -1 is returned. */
 s32 osAiSetFrequency(u32 frequency)
 {
-    s32 clock = nat_vi_clock;
+    s32 clock = video_clock;
     f32 ff = (f32)(s32)frequency, f, q;
     u32 dac, bit;
     if ((s32)frequency < 0)
@@ -38,10 +38,10 @@ s32 osAiSetFrequency(u32 frequency)
     bit = (dac / 66) & 0xFF;
     if ((s32)bit > 16)
         bit = 16;
-    nat_ai_dacrate = dac - 1;
-    pp_mmio_note(0xA4500010u, nat_ai_dacrate);   /* AI_DACRATE */
-    nat_ai_bitrate = bit - 1;
-    pp_mmio_note(0xA4500014u, nat_ai_bitrate);   /* AI_BITRATE */
+    audio_if_dacrate = dac - 1;
+    pp_mmio_note(0xA4500010u, audio_if_dacrate);   /* AI_DACRATE */
+    audio_if_bitrate = bit - 1;
+    pp_mmio_note(0xA4500014u, audio_if_bitrate);   /* AI_BITRATE */
     return clock / (s32)dac;
 }
 

@@ -10,8 +10,8 @@
  * ROM: 0x800A2990 (852 bytes)
  */
 #include "save/pak_note_cb.h"
-#include "native/nat_bounds.h"
-#include "native/nat_locks.h"
+#include "native/array_bounds.h"
+#include "native/mutexes.h"
 #include "save/pak_note_image.h"
 #include "save/pak_pfs.h"
 void pak_note_image_drop(PakNote *note);   /* save/pak_note_image_free.c */
@@ -37,10 +37,10 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
     if (req->image_handle != NULL) {
         return;
     }
-    ctl = &NAT_AT(paks, port);
-    req->image_handle = heap_handle_alloc(NULL, (u32)NAT_AT(ctl->file_bitmap, index) + req->length);
-    memset(pak_note_dirty_bitmap(req), 0, NAT_AT(ctl->file_bitmap, index));   /* the dirty bitmap follows the image */
-    nat_pak_lock_take(0);
+    ctl = &ARRAY_AT(paks, port);
+    req->image_handle = heap_handle_alloc(NULL, (u32)ARRAY_AT(ctl->file_bitmap, index) + req->length);
+    memset(pak_note_dirty_bitmap(req), 0, ARRAY_AT(ctl->file_bitmap, index));   /* the dirty bitmap follows the image */
+    pak_mutex_take(0);
     rounded = (((u32)size + 31u) >> 5) << 5;
     for (;;) {
         s32 result;
@@ -52,30 +52,30 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
         result = pak_file_transfer(ctl, index, PFS_READ, offset, (s32)rounded, read_bytes);
         pak_note_image_put(req, 0, read_bytes, rounded);   /* into the payload the handle names now */
         if (result == 0) {
-            nat_pak_lock_release();
-            NAT_AT(ctl->file_busy, index) = (s8)((u32)size != req->length);
+            pak_mutex_release();
+            ARRAY_AT(ctl->file_busy, index) = (s8)((u32)size != req->length);
             return;
         }
         ctl->status = (u32)pp_pak_err_map(result);
         if ((s32)ctl->status == 9) {
-            nat_pak_lock_release();
+            pak_mutex_release();
             pak_note_delete(node);
             return;
         }
-        nat_pak_lock_release();
+        pak_mutex_release();
         pak.error_port = (s8)port;
         pak_error_box_show(port, (s32)ctl->status, &retry, &quit, pak_error_poll_is_disabled);
         pak.error_port = -1;
-        nat_pak_lock_take(0);
+        pak_mutex_take(0);
         if (retry == 0) {
             break;
         }
     }
-    for (cur = NAT_AT(pak_note_lists, port).head; cur != NULL; cur = cur->note->next) {
+    for (cur = ARRAY_AT(pak_note_lists, port).head; cur != NULL; cur = cur->note->next) {
         if (node == cur) {
             pak_note_image_drop(req);
             break;
         }
     }
-    nat_pak_lock_release();
+    pak_mutex_release();
 }

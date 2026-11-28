@@ -18,8 +18,8 @@
  *
  */
 #include "native/types.h"
-#include "native/nat_gbi.h"
-#include "native/nat_gfx3d.h"
+#include "native/gbi.h"
+#include "native/gfx3d.h"
 #include "native/loaders/nl_objs.h"
 #include "scene_native.h"
 
@@ -96,7 +96,7 @@ static void node_lights(GfxCmd **gfx, const ModelRec *node)
 static ModelRec *next_sibling(ModelRec *node)
 {
     while (node->sibling >= 0) {
-        node = &NAT_AT(models, node->sibling);
+        node = &ARRAY_AT(models, node->sibling);
         if (scene_extra.root_a_filter != 0 && !(node->flags & NODE_FILTER_A))
             continue;
         if (scene_extra.root_b_filter != 0 && !(node->flags & NODE_FILTER_B))
@@ -137,7 +137,7 @@ s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s3
                 s32 fog_culled = 0;
 
                 if (node->flags & NODE_LIGHT_VERTEX)
-                    gfx_emit_ptr(&gfx, G_VTX << 24 | 0x1012u, &NAT_AT(head->vtx, view));
+                    gfx_emit_ptr(&gfx, G_VTX << 24 | 0x1012u, &ARRAY_AT(head->vtx, view));
                 if (node->flags & NODE_NO_MATRIX) {
                     more = 0;
                 } else {
@@ -163,10 +163,10 @@ s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s3
                     gfx_emit(&gfx, G_CULLDL << 24, 7 * 2);
                 } else if (node->lights & 7) {
                     s32 n = (s32)(node->lights & 7);
-                    const BboxVertex *corners = &NAT_AT(bbox_vertices, (node->lights & 8184) >> 3);
+                    const BboxVertex *corners = &ARRAY_AT(bbox_vertices, (node->lights & 8184) >> 3);
 
                     if (!(node->flags & NODE_FAR) && fog.value < 2000.0f) {
-                        const View *camera = &NAT_AT(views, view);
+                        const View *camera = &ARRAY_AT(views, view);
                         f32 x = (f32)(corners[0].pos16[0] < corners[7].pos16[0] ? (s32)corners[7].pos16[0] : (s32)corners[0].pos16[0]);
                         f32 z = (f32)(corners[0].pos16[2] < corners[7].pos16[2] ? (s32)corners[7].pos16[2] : (s32)corners[0].pos16[2]);
                         f32 radius = sqrtf(x * x + z * z) * 0.0625f;
@@ -195,7 +195,7 @@ s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s3
                 more = 0;
             }
             if (node->child >= 0)
-                total = total + scene_walk(&gfx, node, &NAT_AT(models, node->child), view, more == 1 ? count + 1 : count, node->sibling >= 0,
+                total = total + scene_walk(&gfx, node, &ARRAY_AT(models, node->child), view, more == 1 ? count + 1 : count, node->sibling >= 0,
                                            (s32)((node->flags & NODE_MEASURE) | (u32)flags6), node->pal != NULL ? node->pal : pal);
             if (pushed) {
                 pushed = 0;

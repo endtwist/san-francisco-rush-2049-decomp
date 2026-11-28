@@ -15,7 +15,7 @@
  * ROM: 0x800F8B70 (556 bytes)
  * Native: the results menu, the blit handles and the queue are the native globals; the effect nodes are the typed freelist.
  */
-#include "native/nat_locks.h"
+#include "native/mutexes.h"
 void RemoveBlit(Blit *blit);
 s32 split_views_setup_2p_narrow(s32 players);
 void pp_results_menu_boxes_set(s32 mode);
@@ -60,11 +60,11 @@ void pp_finish_state_alt(void)
     if (abort_flag != 0) {
         SndCmdSlot *msg;
 
-        nat_lock_take(NAT_LOCK_SOUND);
+        mutex_take(MUTEX_SOUND);
         msg = snd_cmd_alloc();
         msg->kind = 1;
-        nat_lock_give(NAT_LOCK_SOUND);
-        nat_snd_cmd_send(msg);
+        mutex_give(MUTEX_SOUND);
+        snd_cmd_send(msg);
         track_data_release((s32)track_index);
         while (freelist != NULL)
             effect_node_free(freelist, 1);

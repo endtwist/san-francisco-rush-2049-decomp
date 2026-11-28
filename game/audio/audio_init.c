@@ -9,17 +9,17 @@
  * and restarts it with snd_reinit, or initialises it with sndInit and sets audio.initialized. Finally it pushes the four sample groups named
  * by rows 12..15 of song_table, sets the volumes and initialises the voices.
  *
- * The threads and the queue are platform objects (NAT_T_DMA, NAT_T_AUDIO, NAT_Q_AUDIO_REPLY); the resource request is bsp_resource_request of
- * the boot spine. The three resources are byte resources (nat_res_typed.h): the slot's block is the decoded file, which the sound API walks by
+ * The threads and the queue are platform objects (SERVICE_THREAD_DMA, SERVICE_THREAD_AUDIO, SERVICE_QUEUE_AUDIO_REPLY); the resource request is bsp_resource_request of
+ * the boot spine. The three resources are byte resources (res_typed.h): the slot's block is the decoded file, which the sound API walks by
  * offsets; the callback table is the data segment's snd_service_hooks.
  *
  * ROM: 0x800A5D34 (352 bytes)
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_queues.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/service_queues.h"
 s32 sndInit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
 s32 snd_reinit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
 void sndVolume(u8 channel, u16 duration, u8 mode);
@@ -57,11 +57,11 @@ void audio_init(u32 a0, u32 a1, u32 a2)
         destination[0] = &audio_groups_data;
         destination[1] = &audio_and_road_data.audio_resources;
         destination[2] = &audio_records_data;
-        nat_queue_create(NAT_Q_AUDIO_REPLY);
-        osCreateThread(nat_thread(NAT_T_DMA), 3, pp_dma_thread_main, NULL, NULL, 10);
-        osStartThread(nat_thread(NAT_T_DMA));
-        osCreateThread(nat_thread(NAT_T_AUDIO), 9, audio_thread_main, NULL, NULL, 9);
-        osStartThread(nat_thread(NAT_T_AUDIO));
+        service_queue_create(SERVICE_QUEUE_AUDIO_REPLY);
+        osCreateThread(service_thread(SERVICE_THREAD_DMA), 3, pp_dma_thread_main, NULL, NULL, 10);
+        osStartThread(service_thread(SERVICE_THREAD_DMA));
+        osCreateThread(service_thread(SERVICE_THREAD_AUDIO), 9, audio_thread_main, NULL, NULL, 9);
+        osStartThread(service_thread(SERVICE_THREAD_AUDIO));
         race_load_slots_reset();
         for (k = 0; k < 3; k++) {
             s32 slot = bsp_resource_request(6 + k, 0, 0, 0, NULL);

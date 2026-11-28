@@ -7,15 +7,15 @@
  * free it is absorbed (its header is poisoned too); the block is then marked free
  * (used, tag and lock cleared) and, if the previous block is free, merged
  * into it. It does not take the heap lock; heap_free_locked does. Before the poison fill the payload
- * is released (nat_heap_payload_release: the free hooks run and the records made over the
+ * is released (heap_payload_release: the free hooks run and the records made over the
  * payload's bytes end), so the poison is written to the arena bytes, as the original writes it, and a
- * record made there later is a new one. The headers are written into the arena at the end (nat_heap_sync). The file includes private copies of heap_find and
+ * record made there later is a new one. The headers are written into the arena at the end (heap_sync). The file includes private copies of heap_find and
  * heap_block_find.
  *
  * ROM: 0x80095FD8 (244 bytes)
  */
 #include "native/types.h"
-#include "native/nat_heap.h"
+#include "native/heap.h"
 
 void heap_free(void *payload, s32 tag);
 
@@ -29,7 +29,7 @@ void heap_free(void *payload, s32 tag)
     Block *block = heap_block_find(heap, payload, tag);
     Block *next;
     Block *prev;
-    nat_heap_block_release(block);   /* the records made over the payload end with the block */
+    heap_block_release(block);   /* the records made over the payload end with the block */
     heap_poison_range(heap, block->pos + 32, block->size);
     if (block->owner != NULL)
         ((HandleSlot *)block->owner)->payload = NULL;   /* the handle slot that held the payload */
@@ -42,7 +42,7 @@ void heap_free(void *payload, s32 tag)
             heap->last = block;
         block->size += next->size + 32;
         heap_poison_range(heap, next->pos, 32);   /* the header merged away: its bytes are payload bytes now */
-        nat_heap_block_drop(next);
+        heap_block_drop(next);
     }
     prev = block->prev;
     block->owner = NULL;
@@ -57,7 +57,7 @@ void heap_free(void *payload, s32 tag)
             heap->last = prev;
         prev->size += block->size + 32;
         heap_poison_range(heap, block->pos, 32);
-        nat_heap_block_drop(block);
+        heap_block_drop(block);
     }
-    nat_heap_sync(heap);
+    heap_sync(heap);
 }

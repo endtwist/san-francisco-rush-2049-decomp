@@ -23,7 +23,7 @@
  *         there: scene_node_create_for_views 0x800AB70C, references/race-rules.md).
  * Usage: oracle_boot CASEFILE [-f NAME,..] [-v] [-x] [-c covreport]
  */
-#include "../tools/native/harness/nat_ser.h"
+#include "../tools/native/harness/n64_ser.h"
 #include "runtime/pp_rt.h"
 #include "runtime/test/mipsi.h"
 #include <setjmp.h>
@@ -76,8 +76,8 @@ typedef struct {
 
 /* the fe10 hand ports under test (game/frontend/fe10_*.c) */
 /* the native objects of the typed ports: the N64 words of a case become host pointers */
-void *nat_ptr(u32 n64);
-void *nat_map_host(u32 n64);
+void *n64_ptr(u32 n64);
+void *n64_map_host(u32 n64);
 #include "fe10_targets.inc"
 static f32 F(u32 w) { f32 f; memcpy(&f, &w, 4); return f; }
 #define NT (int)(sizeof T / sizeof T[0])

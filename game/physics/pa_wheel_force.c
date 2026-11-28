@@ -15,7 +15,7 @@
  *
  * ROM: 0x800C6AA0
  */
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "physics/contact_native.h"
 
 _Static_assert(offsetof(Car, wheel_cell_3) - offsetof(Car, wheel_cell_0) == 3 * sizeof(const u8 *), "the four grid cells of the car are not consecutive");
@@ -83,12 +83,12 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
     f32 x = coll_floor(pos[0]);
     f32 z = coll_floor(pos[2]);
 
-    cell = coll_cell_find(NAT_AT_RUN(cell_of, WHEELS, w), (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), &slot);
+    cell = coll_cell_find(ARRAY_AT_RUN(cell_of, WHEELS, w), (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), &slot);
     if (cell == NULL) {
         no_road(pos, out, code, basis, visual, boost, attributes, (s32)w);
         return;
     }
-    NAT_AT_RUN(cell_of, WHEELS, w) = cell;
+    ARRAY_AT_RUN(cell_of, WHEELS, w) = cell;
     t = coll_u16(cell + 12 + 2 * slot);
     if (coll_u8(cell + 3) & (16u << (slot & 31)))
         t |= 0x10000u;
@@ -100,7 +100,7 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
     n = coll_u8(src);
     if (n > FRAME_LIST_ENTRIES)
         pp_fault("phys_wheel_force: a cell's face list is longer than the frame's list", n);
-    coll_list_decode(src + 1, (s32)n, list, NAT_AT_RUN(hint, WHEELS, w));
+    coll_list_decode(src + 1, (s32)n, list, ARRAY_AT_RUN(hint, WHEELS, w));
     for (i = 0; i < n; i++) {
         CollPoly *face;
         u32 kind;
@@ -122,7 +122,7 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
             out[1] = point[1];
             out[2] = point[2];
             mat3_copy(candidate, basis);
-            NAT_AT_RUN(hint, WHEELS, w) = list[i];
+            ARRAY_AT_RUN(hint, WHEELS, w) = list[i];
         }
     }
     if (deepest == START_DEPTH) {
@@ -153,19 +153,19 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
         out[2] = tube[2];
     }
     *code = best->type & 15;
-    NAT_AT_RUN(visual, WHEELS, w) = (u16)((best->type & 0xF0) >> 4);
-    NAT_AT_RUN(boost, WHEELS, w) = (s16)((best->type & 0xF00) >> 8);
+    ARRAY_AT_RUN(visual, WHEELS, w) = (u16)((best->type & 0xF0) >> 4);
+    ARRAY_AT_RUN(boost, WHEELS, w) = (s16)((best->type & 0xF00) >> 8);
     if (best->type & FACE_SLOPE_NEGATIVE)
-        NAT_AT_RUN(boost, WHEELS, w) = (s16)-NAT_AT_RUN(boost, WHEELS, w);
-    NAT_AT_RUN(attributes, WHEELS, w) = (s16)best->cnt;
+        ARRAY_AT_RUN(boost, WHEELS, w) = (s16)-ARRAY_AT_RUN(boost, WHEELS, w);
+    ARRAY_AT_RUN(attributes, WHEELS, w) = (s16)best->cnt;
     if (best->cnt & 0x30)
-        NAT_AT_RUN(attributes, WHEELS, w) = (s16)(best->cnt & 0x7FF);
+        ARRAY_AT_RUN(attributes, WHEELS, w) = (s16)(best->cnt & 0x7FF);
     {
         s32 kind = *code;
 
         if ((kind == 3 || kind == 4 || kind == 7) && out[1] < TRIGGER_DEPTH) {
             s32 player = car->slot;
-            const CarData *record = &NAT_AT(game_car, player);
+            const CarData *record = &ARRAY_AT(game_car, player);
 
             if (record->pl_excluded != 0 || record->clear != 0 || car->respawn != -1)
                 return;

@@ -10,7 +10,7 @@
  * ROM: 0x800DDFAC (608 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 s8 in_any_enable_get(s32 port);
 s8 in_stick_dpad_get(s32 port);
@@ -39,10 +39,10 @@ void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg
         prompt_boxes_inited = 1;
     }
     for (j = 0; j < 2; j++) {
-        if (NAT_AT(prompt_boxes, player * 2 + j).mode == 0)
+        if (ARRAY_AT(prompt_boxes, player * 2 + j).mode == 0)
             break;
     }
-    box = &NAT_AT(prompt_boxes, player * 2 + j);
+    box = &ARRAY_AT(prompt_boxes, player * 2 + j);
     box->busy = 0;
     box->deadline = (u32)pp_f2i_s32(3.0f * ticks_per_sec) + (u32)sched.retrace_count;
     box->enabled = 1;
@@ -69,7 +69,7 @@ void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg
         }
     }
     box->arg[0] = (s16)arg2;
-    box->present = NAT_AT(paks, player).rumble_pak;
+    box->present = ARRAY_AT(paks, player).rumble_pak;
     box->arg[1] = (s16)arg3;
     box->arg[2] = (s16)arg4;
     box->arg[3] = (s16)arg5;

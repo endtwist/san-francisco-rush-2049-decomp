@@ -8,8 +8,8 @@
  * ROM: 0x800B6788 (1124 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_font.h"
+#include "native/array_bounds.h"
+#include "native/font.h"
 #include "frontend/text_native.h"
 #include "frontend/float_convert.h"
 void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
@@ -32,7 +32,7 @@ void pp_text_glyphs_emit(const u8 *str, u32 length)
     s32 count, x, y, pos, prev, step, wide, ch, cur_page;
 
     text_font_tables_refresh(0);
-    bank = nat_font_current();
+    bank = font_current();
     pp_ui_clip_rect_set(0, 0, (u32)video.width - 1, (u32)video.height - 1);
     pp_ui_draw_flags_set(text.flags);
     pp_ui_draw_flags_clear(~text.flags);
@@ -61,16 +61,16 @@ void pp_text_glyphs_emit(const u8 *str, u32 length)
             if (bank->hdr.monospace == 0) x += bank->hdr.space_width;
             else                          x += bank->hdr.fixed_width + (s8)text.char_gap;
         } else {
-            const NlFontGlyph *g = &NAT_AT_RUN(bank->glyph, 255, ch);
+            const NlFontGlyph *g = &ARRAY_AT_RUN(bank->glyph, 255, ch);
             s32 off = 0, adv;
 
             if (prev > 0) {
                 if (bank->hdr.kerning != 0 && bank->hdr.monospace == 0)
-                    x -= nat_font_kern_row(bank, g)[prev];
+                    x -= font_kern_row(bank, g)[prev];
             }
             if (cur_page != g->b5) {
                 cur_page = g->b5;
-                page_setup(NAT_AT(text.page_tex, g->b5));
+                page_setup(ARRAY_AT(text.page_tex, g->b5));
             }
             if (bank->hdr.monospace != 0)
                 off = (bank->hdr.fixed_width - (s32)g->b8 + (s32)g->b6 - 1) / 2;

@@ -10,7 +10,7 @@
  *
  * ROM: 0x800FAF6C (712 bytes)
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 
 static s32 rand_next(void)
@@ -44,10 +44,10 @@ void race_slot_configs_assign(void)
     track_state_block.nslots = (s16)(num_humans + extra);
 
     for (slot = 0; slot < 6; slot++) {
-        SlotStatus *config = &slots[NAT_IDX(slot, 14)];
+        SlotStatus *config = &slots[ARRAY_IDX(slot, 14)];
 
         if (game_mode == 3 && slot < track_state_block.nslots && circuit.race_index > 0) {
-            config->start_place = gShadowTextureId[NAT_IDX(slot == 0 ? (s32)current_player : (slot == 1 ? current_player ^ 1 : slot), 6)].place;
+            config->start_place = gShadowTextureId[ARRAY_IDX(slot == 0 ? (s32)current_player : (slot == 1 ? current_player ^ 1 : slot), 6)].place;
             config->flags_6_ = 176;
             if (slot < num_humans)
                 config->kind = 6;

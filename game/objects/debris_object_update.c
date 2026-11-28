@@ -14,9 +14,9 @@
  * Native: the node's link is the level object (Target: scene node, kind, matrix uv, position soundPos, the data word); the data word points
  * at the physics record, two AngleVec (the angular velocity, and the velocity 12 bytes on). rotateuv takes the scaled angles as a local array.
  */
-#include "native/nat_bounds.h"
-#include "native/nat_host.h"
-#include "native/nat_level_obj.h"
+#include "native/array_bounds.h"
+#include "native/host.h"
+#include "native/level_obj.h"
 #include "physics/venue_native.h"
 void pp_rotateuv(const f32 *angles, f32 *mat);
 void effect_node_free(EffectNode *node, s32 unlink);
@@ -29,7 +29,7 @@ static void pp_debris_remove(EffectNode *obj, Target *m, const ObjectModel *k)
 {
     if (k->flags & 8192)
         scene_node_free((s16)m->node, 0, 0);
-    nat_pool_node_remove((NatPool *)&level_obj_pool, level_object_of(m));
+    host_pool_node_remove((HostPool *)&level_obj_pool, level_object_of(m));
     effect_node_free(obj, 1);
 }
 
@@ -61,5 +61,5 @@ void pp_debris_object_update(EffectNode *obj, s16 mode)
     pp_rotateuv(angles, &m->uv[0]);
     obj->value = obj->value - tick_dt;
     if (obj->value <= 0.0f)
-        pp_debris_remove(obj, m, &NAT_AT(object_models, m->type));
+        pp_debris_remove(obj, m, &ARRAY_AT(object_models, m->type));
 }

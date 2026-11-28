@@ -10,10 +10,10 @@
  * ROM: 0x80100564 (1576 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
-#include "native/nat_stage.h"
+#include "native/n64_stage.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
@@ -33,12 +33,12 @@ static void set_colour(s32 c) { pp_text_color_set(c); }
 static u32 text_width_px(const u8 *s) { return (u32)pp_text_width(s, -1); }
 static const ResultsLayout *layout_of(s32 i)
 {
-    return &NAT_AT(results_layout, (nplayers - 1) * 4 + i);
+    return &ARRAY_AT(results_layout, (nplayers - 1) * 4 + i);
 }
 /* the entry of the menu strings table named by the header halfword at idx_off, entry k */
 static const u8 *menu_string(u32 idx_off, s32 k)
 {
-    return (lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, idx_off) * 4u + (u32)(k * 4)));
+    return (lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, idx_off) * 4u + (u32)(k * 4)));
 }
 
 s32 pp_results_player_panel_anim(Blit *blt)
@@ -57,25 +57,25 @@ s32 pp_results_player_panel_anim(Blit *blt)
         s32 x, y, rx, ry, drawn, j;
         u32 w;
 
-        if (NAT_AT(player_board_built, i) == 1) {
+        if (ARRAY_AT(player_board_built, i) == 1) {
             pp_game_results_exit(i);
             continue;
         }
-        rec = &NAT_AT(players, i);
-        nat_text_lock_take();
+        rec = &ARRAY_AT(players, i);
+        text_mutex_take();
         pp_text_font_set(0xB);
-        nat_text_lock_give();
+        text_mutex_give();
         if (rec->port == 5)
             continue;
-        joined = NAT_AT(player_board_active, i);
+        joined = ARRAY_AT(player_board_active, i);
         if (joined != 1 && !(gstate & 0x7C0000u))
             continue;
         lay = layout_of(i);
         y = lay->y;
         x = lay->x;
-        set_colour((s32)NAT_AT(player_text_colors, i));
+        set_colour((s32)ARRAY_AT(player_text_colors, i));
         y += 10;
-        if (NAT_AT(pads, i).connected == 0) {
+        if (ARRAY_AT(pads, i).connected == 0) {
             const RdlArg args[] = { { 'i', { .i = i + 1 } }, { 'p', { .p = lang_table_string(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
 
             pp_text_sprintf(txt, fmt_results_pad, args);
@@ -111,14 +111,14 @@ s32 pp_results_player_panel_anim(Blit *blt)
             const u8 *s;
             s32 ty;
 
-            if (j < NAT_AT(results_scroll, i).position)
+            if (j < ARRAY_AT(results_scroll, i).position)
                 continue;
             if (j == 8)
                 continue;
-            if (NAT_AT(paks, rec->port).rumble_pak == 0 && j == 10)
+            if (ARRAY_AT(paks, rec->port).rumble_pak == 0 && j == 10)
                 set_colour(3);
             else
-                set_colour(j == NAT_AT(player_board_cursor, i) ? 0x16 : 1);
+                set_colour(j == ARRAY_AT(player_board_cursor, i) ? 0x16 : 1);
             s = menu_string(0x26, j);
             if (j == 11) {
                 s32 cx = (s16)layout_of(i)->x;
@@ -134,7 +134,7 @@ s32 pp_results_player_panel_anim(Blit *blt)
                 draw_text(lx - (s32)w, ty, s);
             }
             if (j == 10) {
-                if (NAT_AT(paks, rec->port).rumble_pak == 0)
+                if (ARRAY_AT(paks, rec->port).rumble_pak == 0)
                     s = menu_string(0x20, 0);
                 else
                     s = menu_string(0x22, (s8)rec->profile->slot->ctrl[10]);

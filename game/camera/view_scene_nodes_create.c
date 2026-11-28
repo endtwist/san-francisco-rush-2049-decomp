@@ -8,7 +8,7 @@
  * ROM: 0x800BB69C (344 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);   /* render/scene_node_create.c (typed interface of the hub contract) */
@@ -35,7 +35,7 @@ void pp_view_scene_nodes_create(void)
 
         handle = pp_res_record_find_by_name((const u8 *)(&res_name_strings[0x14]), 0, (s8)(lang.language - 1), 1);
         xform = pp_xform_alloc();
-        NAT_AT(player_xform, i).xform = xform;
+        ARRAY_AT(player_xform, i).xform = xform;
         scene_node_create(handle, xform, -1, ((s16)(1 << (i & 31)) << 8) ^ 3840);
     }
 }

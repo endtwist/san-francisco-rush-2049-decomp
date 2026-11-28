@@ -7,14 +7,14 @@
  *
  * The blit is a Blit record; the timer is a native f32. The original tests the timer through its first byte (the high byte of the word: sign and
  * exponent bits) read as an unsigned byte, so the box hides when the timer's bits are below 0x01000000 (zero, tiny positive); that byte is the top 8
- * bits of nat_f32_bits. The blit's image word holds the address of the player's fade colour record (laptime_color[player]) and the record's alpha is
- * what the blit takes. The anchor is laptime_pos[(players - 1) * 4 + player]. A player index outside the tables is a fault (NAT_AT).
+ * bits of f32_to_bits. The blit's image word holds the address of the player's fade colour record (laptime_color[player]) and the record's alpha is
+ * what the blit takes. The anchor is laptime_pos[(players - 1) * 4 + player]. A player index outside the tables is a fault (ARRAY_AT).
  *
  * ROM: 0x80108154 (896 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bits.h"
-#include "native/nat_bounds.h"
+#include "native/bits.h"
+#include "native/array_bounds.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
 s32 pp_font_char_width(u16 id);
@@ -44,9 +44,9 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
     if (!hide) {
         hide = clock_on == 0;
         if (!hide) {
-            hide = (nat_f32_bits(NAT_AT(laptime_timer, player)) >> 24) == 0;
+            hide = (f32_to_bits(ARRAY_AT(laptime_timer, player)) >> 24) == 0;
             if (!hide) {
-                hide = NAT_AT(game_car, player).place_locked == 1;
+                hide = ARRAY_AT(game_car, player).place_locked == 1;
             }
         }
     }
@@ -62,8 +62,8 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
     old_spacing = (s8)pp_text_spacing_set(0);
     colon_width = pp_font_char_width(58) + 1;
     pp_text_spacing_set(old_spacing);
-    timer = NAT_AT(laptime_timer, player);
-    color = &NAT_AT(laptime_color, player);
+    timer = ARRAY_AT(laptime_timer, player);
+    color = &ARRAY_AT(laptime_color, player);
     if (timer < 3.0f) {
         f32 scaled = (timer * 192.0f) / 3.0f;
 
@@ -75,7 +75,7 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
     } else {
         color->alpha = 192;
     }
-    anchor = &NAT_AT(laptime_pos, (nplayers - 1) * 4 + player);
+    anchor = &ARRAY_AT(laptime_pos, (nplayers - 1) * 4 + player);
     text_width = (s16)(digit_width * 7 + colon_width * 2);
     blit->x = (s16)(anchor->x - text_width / 2);
     blit->width = text_width;

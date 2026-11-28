@@ -17,7 +17,7 @@
  */
 #include <stdlib.h>
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 /* one vertex of the collision data: three s16 and the u16 that holds the low five bits of each coordinate */
 typedef struct TrkVert { s16 x, y, z; u16 w; } TrkVert;
@@ -86,7 +86,7 @@ s16 pp_trk_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollP
         a[1] = a[1] - rel[1] * t;
         a[2] = a[2] - rel[2] * t;
     }
-    vert_pos(&verts[(u16)NAT_AT(idx, (long long)n - 1)], vert);
+    vert_pos(&verts[(u16)ARRAY_AT(idx, (long long)n - 1)], vert);
     c = (vert[2] - a[2]) * vert[0] - (vert[0] - a[0]) * vert[2];
     if (c < (f32)0) {
         if (flag > 0)
@@ -107,7 +107,7 @@ s16 pp_trk_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollP
             for (k = 2; (u32)k < n && res == 1; k++) {
                 prev[0] = vert[0];
                 prev[2] = vert[2];
-                vert_pos(&verts[(u16)NAT_AT(idx, k)], vert);
+                vert_pos(&verts[(u16)ARRAY_AT(idx, k)], vert);
                 rel[0] = vert[0] - prev[0];
                 rel[1] = 0.0f;
                 rel[2] = vert[2] - prev[2];

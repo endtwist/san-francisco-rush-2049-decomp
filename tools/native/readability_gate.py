@@ -9,7 +9,7 @@
                model types and globals named by size or serial number (HeapRecord12864, queue_record_6: placeholder_names.SIZED_RX),
              and, from game/native/native_layout.c, every struct member whose name ends in its own N64 offset in hex (either case).
              `_pad_<offset>` members (bytes no code touches) are the one allowed form and are not counted.
-  2 bridge   transition glue: pp_thunk_*, pp_info_*, PPArg, PPRet, nat_ptr*, pp_ld_* / pp_st_* (game state accessors by address)
+  2 bridge   transition glue: pp_thunk_*, pp_info_*, PPArg, PPRet, n64_ptr*, pp_ld_* / pp_st_* (game state accessors by address)
   3 comments comment text that describes raw offsets or ROM addresses instead of fields: `+0x..`, `0x8........`, `offset 0x..`;
              a ` * ROM: 0x........ (N bytes)` origin line (one per function) is allowed and not counted
   4 goto     goto statements (every one is listed by --list; whether a loop or an if expresses it is a reading, not a count)
@@ -24,7 +24,7 @@ import placeholder_names as P
 
 NAME_RX = re.compile(r'\b(unk_\w+|arr_8[0-9A-Fa-f]{7}\w*|heap_8[0-9A-Fa-f]{7}\w*|rec\d+(?:_t)?|\w*(?<![0-9A-Za-z])8[0-9A-F]{7}\w*|[A-Za-z]\w*_[0-9A-F]{3,8})\b')
 NAME_ADDR_RX = re.compile(r'(?:^|_)8[0-9A-F]{7}(?:_|$)')
-BRIDGE_RX = re.compile(r'\b(pp_thunk_\w+|pp_info_\w+|PPArg|PPRet|nat_ptr\w*|pp_ld_\w+|pp_st_\w+)\b')
+BRIDGE_RX = re.compile(r'\b(pp_thunk_\w+|pp_info_\w+|PPArg|PPRet|n64_ptr\w*|pp_ld_\w+|pp_st_\w+)\b')
 COMMENT_RX = re.compile(r'\+0x[0-9A-Fa-f]+|\b0x8[0-9A-Fa-f]{7}\b|\boffsets? 0x[0-9A-Fa-f]+', re.I)
 ROM_LINE_RX = re.compile(r'^\s*(/\*+|\*|//)?\s*ROM:\s*0x8[0-9A-Fa-f]{7}')
 GOTO_RX = re.compile(r'\bgoto\s+\w+')

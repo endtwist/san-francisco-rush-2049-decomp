@@ -5,16 +5,16 @@
  *
  * ROM: 0x800C26C4 (640 bytes)  stunt_detect_spin
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
- * Native: the stunt award of the private copy is nat_stunt_award (native/nat_stunt.h, shared by the converted detector files); the word read as the member behind stunt_tricks[4] is gfx_stunt_map_misc.y_rate_reversed.
+ * Native: the stunt award of the private copy is stunt_award_apply (native/stunt.h, shared by the converted detector files); the word read as the member behind stunt_tricks[4] is gfx_stunt_map_misc.y_rate_reversed.
  */
-#include "native/nat_stunt.h"
+#include "native/stunt.h"
 
 void pp_stunt_detect_spin(s32 idx);
 
 void pp_stunt_detect_spin(s32 idx)
 {
-    StuntTrick *p = &NAT_AT(stunt_tricks, idx);
-    CarData *c = &NAT_AT(game_car, idx);
+    StuntTrick *p = &ARRAY_AT(stunt_tricks, idx);
+    CarData *c = &ARRAY_AT(game_car, idx);
     s32 fl = p->flags;
     f32 axis[3];
 
@@ -38,7 +38,7 @@ void pp_stunt_detect_spin(s32 idx)
             f32 d;
 
             p->flags = p->flags & ~128;
-            nat_stunt_award(idx, 4);
+            stunt_award_apply(idx, 4);
             d = p->spin_acc_y > 0.0f ? stunt_spin.turn_adjust_pos : stunt_spin.turn_adjust_neg;
             p->spin_acc_z = 0.0f;
             p->spin_acc_x = 0.0f;

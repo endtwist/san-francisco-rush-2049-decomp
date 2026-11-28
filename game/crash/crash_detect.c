@@ -18,7 +18,7 @@
  * ROM: 0x800E0B20 (1580 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 f32 pp_vec3_length(const f32 *v);
 void battle_hit_event(s32 a, s32 b, s32 c);   /* battle overlay (battle/src/battle_core.c) */
@@ -48,7 +48,7 @@ void crash_detect(Car *car)
     int hit = 0;
     f32 roof = 0.0f;
 
-    rec = &NAT_AT(game_car, car->slot);
+    rec = &ARRAY_AT(game_car, car->slot);
     if (rec->pl_excluded != 0)
         return;
 

@@ -4,7 +4,7 @@
  * pending (pending_fb 0x8002AFA4), at least two retraces have passed since the last swap (sc->retrace_count at sched + 0x27C, lastswap
  * 0x8002AFA8); else NULL. The ROM reads the frame buffers through osViGetCurrentFramebuffer / osViGetNextFramebuffer (the framep of the
  * contexts __osViCurr 0x8002C460 / __osViNext 0x8002C464 name); the native one through the platform layer's VI contexts
- * (native/nat_hw.c, written here through nat_hw_vi_view). Both sides get the same inputs; the return value is compared (t, NULL).
+ * (native/hw.c, written here through hw_vi_view). Both sides get the same inputs; the return value is compared (t, NULL).
  * Inputs: current / next frame buffer equal or not (both the boot value 0x80000000 and frame buffer addresses), pending_fb NULL or not,
  * retrace_count - lastswap over 0, 1, 2, 3, large and wrapping (unsigned), t NULL or not.
  *   task_ready_check IMAGE.gz     (a big-endian 8 MB image: dumps/fA/caps/fA_ghost2_f8000697C_0.bin.gz); exit 0 iff every case agrees.
@@ -14,7 +14,7 @@
 #include "runtime/test/mipsi.h"
 #include "runtime/pp_registry.h"
 #include "native/types.h"
-#include "native/nat_kernel_view.h"
+#include "native/kernel_view.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -63,8 +63,8 @@ int main(int argc, char **argv)
     if (!z || gzread(z, mipsi_mem, MIPSI_RAM_SIZE) != (int)MIPSI_RAM_SIZE) { fprintf(stderr, "image %s\n", argv[1]); return 2; }
     gzclose(z);
     memcpy(base, mipsi_mem, MIPSI_MEM_SIZE);
-    NatViView vv;
-    nat_hw_vi_view(&vv);
+    ViView vv;
+    hw_vi_view(&vv);
     static OSSched sc_native;
     static OSScTask task_native;
     static u16 frame_native[4];

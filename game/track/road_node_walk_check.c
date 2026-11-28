@@ -10,8 +10,8 @@
  * ROM: 0x800B98D8 (308 bytes)
  */
 #include "native/types.h"
-#include "native/nat_track_b6.h"
-#include "native/nat_bounds.h"
+#include "native/track_b6.h"
+#include "native/array_bounds.h"
 
 s32 road_node_walk_check(const RoadView *road, s32 node, s32 depth);
 
@@ -25,9 +25,9 @@ s32 road_node_walk_check(const RoadView *road, s32 node, s32 depth)
         if ((b->next >= 0 && road_branch(road, b->next)->type == 0) || (b->prev >= 0 && road_branch(road, b->prev)->type == 0))
             return 0;
     }
-    NAT_AT(road_walk_nodes, depth) = node;
+    ARRAY_AT(road_walk_nodes, depth) = node;
     for (i = 0; i < depth; i++) {
-        if (node == NAT_AT(road_walk_nodes, i))
+        if (node == ARRAY_AT(road_walk_nodes, i))
             return 0;
     }
     return 1;

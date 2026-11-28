@@ -13,8 +13,8 @@
  * ROM: 0x800CADA4 (2420 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_pool.h"
+#include "native/array_bounds.h"
+#include "native/pool.h"
 
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);   /* render/scene_node_free.c */
 void scene_node_hide(s32 node, s32 mode, u32 views);                     /* render/scene_node_hide.c */
@@ -48,7 +48,7 @@ static f32 pp_rand_float_max(f32 max)
 
 static void pp_resource_set_frame(s16 index, u16 frame)
 {
-    NAT_AT(models, index).id = frame;
+    ARRAY_AT(models, index).id = frame;
 }
 
 /* the scene-node handle word of a puff: `handle_hi` is its high half and `index` the low half */
@@ -86,7 +86,7 @@ void pp_car_effect_entities_update(void)
             f32 mat[3][3];
             u32 *flags;
 
-            player = &NAT_AT(game_car, car);
+            player = &ARRAY_AT(game_car, car);
             /* the speed is the upper half of the word the model holds as mph_F8 */
             speed = (s16)((s16)((u32)player->mph_branch >> 16) >> 2);
             aspeed = pp_f2i_s16(fabsf((f32)speed));
@@ -94,8 +94,8 @@ void pp_car_effect_entities_update(void)
                 scene_node_hide(puff_handle(puff), 1, 1 << (player->view_slot & 31));
             else
                 scene_node_show(puff_handle(puff), 0, 1 << (player->view_slot & 31));
-            flags = &NAT_AT(carflags, car).flags;
-            if (NAT_AT_RUN(&NAT_AT(cars, car).sviscode[0], 4, type) != 2 || aspeed < 10) {
+            flags = &ARRAY_AT(carflags, car).flags;
+            if (ARRAY_AT_RUN(&ARRAY_AT(cars, car).sviscode[0], 4, type) != 2 || aspeed < 10) {
                 switch ((s32)type) {
                 case 0:
                     *flags = *flags & (u32)~256;
@@ -131,7 +131,7 @@ void pp_car_effect_entities_update(void)
             }
             {
                 const f32 *wheel = player->dr_tirepos_0_dr_tirepos;
-                const f32 *w = &NAT_AT_RUN(wheel, 12, type * 3);
+                const f32 *w = &ARRAY_AT_RUN(wheel, 12, type * 3);
 
                 puff->position[0] = w[0];
                 puff->position[1] = w[1];
@@ -143,7 +143,7 @@ void pp_car_effect_entities_update(void)
             puff->position[1] = puff->position[1] + 1.25f;
             puff->timer = puff->timer - tick_dt;
             if (puff->timer <= 0.0f) {
-                pp_resource_set_frame(puff->index, NAT_AT(texframes, 196 + 9 + puff->frame).res_id);
+                pp_resource_set_frame(puff->index, ARRAY_AT(texframes, 196 + 9 + puff->frame).res_id);
                 puff->frame = (s16)(puff->frame + 1);
                 if (puff->frame >= 8)
                     puff->frame = 0;
@@ -153,11 +153,11 @@ void pp_car_effect_entities_update(void)
             f32 at[3];
             ModelRec *node;
 
-            if (!NAT_AT(cars, car).enabled) {
+            if (!ARRAY_AT(cars, car).enabled) {
                 puff_remove(puff);
                 continue;
             }
-            node = &NAT_AT(models, puff_handle(puff));
+            node = &ARRAY_AT(models, puff_handle(puff));
             if (puff->frame == -1) {
                 if (node->scaleA < puff->life)
                     node->scaleA = node->scaleA + 0.04f;
@@ -173,7 +173,7 @@ void pp_car_effect_entities_update(void)
                 else
                     puff->frame = (s16)(puff->frame + 1);
             }
-            player = &NAT_AT(game_car, car);
+            player = &ARRAY_AT(game_car, car);
             at[0] = player->pos[0];
             at[1] = player->pos[1];
             at[2] = player->pos[2];
@@ -183,9 +183,9 @@ void pp_car_effect_entities_update(void)
             at[0] = at[0] + player->matrix[2 * 3 + 0] * puff->velocity[2];
             at[1] = at[1] + player->matrix[2 * 3 + 1] * puff->velocity[2];
             at[2] = at[2] + player->matrix[2 * 3 + 2] * puff->velocity[2];
-            at[0] = at[0] + player->matrix[1 * 3 + 0] * NAT_AT(car_effect_offset, NAT_AT(cars, car).car_type);
-            at[1] = at[1] + player->matrix[1 * 3 + 1] * car_effect_offset[NAT_AT(cars, car).car_type];
-            at[2] = at[2] + player->matrix[1 * 3 + 2] * car_effect_offset[NAT_AT(cars, car).car_type];
+            at[0] = at[0] + player->matrix[1 * 3 + 0] * ARRAY_AT(car_effect_offset, ARRAY_AT(cars, car).car_type);
+            at[1] = at[1] + player->matrix[1 * 3 + 1] * car_effect_offset[ARRAY_AT(cars, car).car_type];
+            at[2] = at[2] + player->matrix[1 * 3 + 2] * car_effect_offset[ARRAY_AT(cars, car).car_type];
             puff->position[0] = at[0];
             puff->position[1] = at[1];
             puff->position[2] = at[2];
@@ -197,7 +197,7 @@ void pp_car_effect_entities_update(void)
                 puff_remove(puff);
                 continue;
             }
-            node = &NAT_AT(models, puff_handle(puff));
+            node = &ARRAY_AT(models, puff_handle(puff));
             if (puff->life < 1.0f) {
                 if (node->alpha >= 9)
                     node->alpha = (u8)(node->alpha - 9);
@@ -211,7 +211,7 @@ void pp_car_effect_entities_update(void)
             puff->timer = puff->timer - tick_dt;
             if (puff->timer <= 0.0f) {
                 if (expansion_pak || track_index >= 6) {
-                    pp_resource_set_frame(puff->index, NAT_AT(texframes, 196 + puff->frame).res_id);
+                    pp_resource_set_frame(puff->index, ARRAY_AT(texframes, 196 + puff->frame).res_id);
                     if (puff->flags & 1) {
                         puff->frame = (s16)(puff->frame + 1);
                         if (puff->frame >= 8)

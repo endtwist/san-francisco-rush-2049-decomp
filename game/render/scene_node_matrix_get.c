@@ -6,10 +6,10 @@
  * ROM: 0x8008B3A0 (40 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 
 /* The node's transform: models.obj. */
 Xform *scene_node_matrix_get(s16 index)
 {
-    return NAT_AT(models, index).obj;
+    return ARRAY_AT(models, index).obj;
 }

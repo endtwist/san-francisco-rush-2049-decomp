@@ -16,7 +16,7 @@
  */
 #include <stdio.h>
 #include "native/types.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
 #include "render/rdl_text.h"
 
@@ -56,7 +56,7 @@ static const u8 *lang_str(u32 off)
 /* string `k` of the menu table whose first index is the halfword at byte offset idx of the language header */
 static const u8 *menu_str(u32 idx, s32 k)
 {
-    return lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, idx) * 4u + (u32)k * 4u);
+    return lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, idx) * 4u + (u32)k * 4u);
 }
 
 /* the string of the on / off pair (index byte offset off, `on` 0 or 1) */
@@ -75,7 +75,7 @@ u32 fe_td_venue_box(Blit *e)
     u32 v = e->anim_id;
     u32 kind = v >> 16;
     u32 part = v & 0xF;
-    fe_ovl_track_rows_t *row = &NAT_AT(fe_ovl_track_rows, kind + VALUE_ROW_BASE);
+    fe_ovl_track_rows_t *row = &ARRAY_AT(fe_ovl_track_rows, kind + VALUE_ROW_BASE);
     f32 angle = row->highlight;
     s16 xy[2];
     s32 w, h, hq;
@@ -150,20 +150,20 @@ u32 fe_td_arrow(Blit *e)
     selected = track_arrow_selected != 0;
     if (selected == 0)
         selected = !(arrow < 2);
-    pp_RenameBlit(e, NAT_AT(track_arrow_blit_name, kind * 2 + (s32)(s16)selected), 1);
+    pp_RenameBlit(e, ARRAY_AT(track_arrow_blit_name, kind * 2 + (s32)(s16)selected), 1);
     if (part != 0) {
         f32 scale = pp_text_scale_get();
 
         e->alpha = pp_f2i_u8(scale * 255.0f);
     }
     slot_arrow = (u32)arrow << 2;
-    pos = &NAT_AT(track_arrow_pos, group * 4 + arrow);
+    pos = &ARRAY_AT(track_arrow_pos, group * 4 + arrow);
     e->x = (s16)(pos->x - e->width / 2);
     e->y = (s16)(pos->y - e->height / 2);
     if (group == 0) {
         pp_font_size_set(0xB);
         if (slot_arrow == 0) {
-            const u8 *label = menu_str(2, NAT_AT(fe_ovl_track_select, track_row_cursor).row_kind);
+            const u8 *label = menu_str(2, ARRAY_AT(fe_ovl_track_select, track_row_cursor).row_kind);
             s32 wd = pp_text_width(label, -1);
 
             e->x = (s16)(e->x - wd);
@@ -177,7 +177,7 @@ u32 fe_td_arrow(Blit *e)
     if (slot_arrow == 4)
         e->flip = 1;
     else if (slot_arrow == 0xC)
-        NAT_AT(ui_sprites, e->render_slot).flags = (u8)(NAT_AT(ui_sprites, e->render_slot).flags | 8);
+        ARRAY_AT(ui_sprites, e->render_slot).flags = (u8)(ARRAY_AT(ui_sprites, e->render_slot).flags | 8);
     pp_UpdateBlit(e);
     return 1;
 }
@@ -220,7 +220,7 @@ static void row_value(u8 *buf, s32 kind, s32 x, s32 y)
     switch (kind) {
     case 0:
         /* the track name: a word of ROM data (the address of its string) */
-        pp_text_draw((s16)x, (s16)y, NAT_AT(track_name_strings, (s32)track_index));
+        pp_text_draw((s16)x, (s16)y, ARRAY_AT(track_name_strings, (s32)track_index));
         break;
     case 1:
         put(x, y, menu_str(0x46, old_track_flag));
@@ -255,7 +255,7 @@ static void row_value(u8 *buf, s32 kind, s32 x, s32 y)
         if (game_mode == 3) {
             s32 p = circuit.race_index;
 
-            put(x, y, onoff(0x20, NAT_AT(circuit_schedule, p).mirror != 0));
+            put(x, y, onoff(0x20, ARRAY_AT(circuit_schedule, p).mirror != 0));
         } else {
             s32 b = options.mirror_mode;
 
@@ -309,9 +309,9 @@ u32 fe_td_text(Blit *e)
     }
     pp_font_size_set(0xB);
     for (i = 0; i < track_row_count; i++) {
-        s32 kind = NAT_AT(fe_ovl_track_select, i).row_kind;
-        const fe_ovl_track_rows_t *label = &NAT_AT(fe_ovl_track_rows, kind);
-        const fe_ovl_track_rows_t *value = &NAT_AT(fe_ovl_track_rows, kind + VALUE_ROW_BASE);
+        s32 kind = ARRAY_AT(fe_ovl_track_select, i).row_kind;
+        const fe_ovl_track_rows_t *label = &ARRAY_AT(fe_ovl_track_rows, kind);
+        const fe_ovl_track_rows_t *value = &ARRAY_AT(fe_ovl_track_rows, kind + VALUE_ROW_BASE);
         f32 angle = label->highlight;
 
         if (angle <= ROW_WINDOW_NEAR || ROW_WINDOW_FAR <= angle) {
@@ -319,7 +319,7 @@ u32 fe_td_text(Blit *e)
 
             if (alpha != 0) {
                 text_row(label, alpha, &x, &y);
-                put(x, y, menu_str(2, NAT_AT(fe_ovl_track_select, i).row_kind));
+                put(x, y, menu_str(2, ARRAY_AT(fe_ovl_track_select, i).row_kind));
             }
         }
         angle = value->highlight;

@@ -12,7 +12,7 @@
  *
  * ROM: none (C helper)
  */
-#include "../tools/native/harness/nat_ser.h"
+#include "../tools/native/harness/n64_ser.h"
 #include "state.h"
 #include <setjmp.h>
 #include <stdarg.h>
@@ -85,10 +85,10 @@ static void pp_cr_leave(int pushed, const PPRet *r);
 static int pp_cr_enter_stub(u32 addr, int nargs, const PPArg *args);
 static void pp_cr_reset(void);
 #endif
-/* the native state's cells of the emulated stack (game/native/native_ser.c nat_cell): a converted function that was handed a pointer into a caller's
+/* the native state's cells of the emulated stack (game/native/n64_ser.c n64_cell): a converted function that was handed a pointer into a caller's
  * frame wrote a cell; they reach the live scratch when the call returns. Weak: a program without the native state has none. */
-__attribute__((weak)) u64 nat_cells_mark(void);
-__attribute__((weak)) void nat_cells_flush(u64 mark);
+__attribute__((weak)) u64 n64_cells_mark(void);
+__attribute__((weak)) void n64_cells_flush(u64 mark);
 PPRet pp_run_port(const PPPortInfo *p, const PPArg *args)
 {
     if (pp_port_reach_hook) pp_port_reach_hook(p);
@@ -109,10 +109,10 @@ PPRet pp_run_port(const PPPortInfo *p, const PPArg *args)
 #ifdef PP_CALLREC
     int cr_pushed = pp_cr_enter(p, args, pp_cur_nargs);
 #endif
-    u64 cell_mark = (gc_mem_ops && nat_cells_mark) ? nat_cells_mark() : 0;
+    u64 cell_mark = (gc_mem_ops && n64_cells_mark) ? n64_cells_mark() : 0;
     if (!p->fn) pp_fault(p->name ? p->name : "port without a function", p->addr);
     PPRet r = p->fn(args);
-    if (gc_mem_ops && nat_cells_flush) nat_cells_flush(cell_mark);
+    if (gc_mem_ops && n64_cells_flush) n64_cells_flush(cell_mark);
 #ifdef PP_CALLREC
     pp_cr_leave(cr_pushed, &r);
 #endif

@@ -14,7 +14,7 @@
  * ROM: 0x800B9740 (408 bytes)
  */
 #include "native/types.h"
-#include "native/nat_track_b6.h"
+#include "native/track_b6.h"
 
 void track_bounds_compute(void);
 
@@ -47,7 +47,7 @@ void track_bounds_compute(void)
         if (!(i < map_net || in_kind1_run(&road, i)))
             continue;
         for (axis = 0; axis < 3; axis++) {
-            s16 v = track_vertex_table[nat_idx(3 * i + axis, 3u * ROAD_TABLE_POINTS)];
+            s16 v = track_vertex_table[array_idx(3 * i + axis, 3u * ROAD_TABLE_POINTS)];
 
             bounds_min[axis] = bounds_min[axis] < v ? bounds_min[axis] : v;
             bounds_max[axis] = v < bounds_max[axis] ? bounds_max[axis] : v;

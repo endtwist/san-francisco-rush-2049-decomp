@@ -4,14 +4,14 @@
  * Nodes are linked backwards through their first link (prev) and, for a doubly-linked pool, forwards
  * through the second (next); the active list pointer of the pool refers to the last node. The node
  * is unlinked from the active list (a singly-linked pool is scanned from the active pointer), then
- * pushed on the free list. A null node is ignored. The pool is a PoolHdr (native/nat_pool.h) with
+ * pushed on the free list. A null node is ignored. The pool is a PoolHdr (native/pool.h) with
  * pointer active and free, a node a PoolNode (prev, next). The nodes of the game's pools are
  * records of many types (the level objects, the effect nodes, ...).
  *
  * ROM: 0x800AFA84 (164 bytes)
  */
 #include "native/types.h"
-#include "native/nat_pool.h"
+#include "native/pool.h"
 
 /* Unlinks `node` from the pool's active chain and pushes it on the free chain (node->prev = old free head, free = node). */
 void pp_pool_node_remove(PoolHdr *pool, PoolNode *node)

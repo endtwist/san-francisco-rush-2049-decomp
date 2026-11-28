@@ -7,11 +7,11 @@
  * special names) and the music mode. Ends with screen_fade_set(-1) and resets the text shadow colours to the menu defaults.
  *
  * ROM: 0x800FF298 (1164 bytes)
- * Native: the strings are entries of the language tables (lang_text.strs, and lang_text.strings indexed through the halfwords of lang_text.header), read with nat_be32 /
- * nat_be16 (native/lang_table.h); the value text is a local array.
+ * Native: the strings are entries of the language tables (lang_text.strs, and lang_text.strings indexed through the halfwords of lang_text.header), read with bytes_be32 /
+ * bytes_be16 (native/lang_table.h); the value text is a local array.
  */
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
 #include "native/lang_table.h"
 #include "render/rdl_text.h"
 
@@ -34,15 +34,15 @@ s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 static void font_lock_set(s32 v)
 {
-    nat_text_lock_take();
+    text_mutex_take();
     pp_text_font_set(v);
-    nat_text_lock_give();
+    text_mutex_give();
 }
 static u32 width(const u8 *s) { return (u32)pp_text_width(s, -1); }
 static const u8 *str(u32 off) { return lang_table_string(lang_text.strs, off); }
 static const u8 *tbl(u32 idxoff, u32 k)
 {
-    return lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, idxoff) * 4u + k * 4u);
+    return lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, idxoff) * 4u + k * 4u);
 }
 
 s32 pp_audio_options_draw(Blit *blt)
@@ -106,7 +106,7 @@ s32 pp_audio_options_draw(Blit *blt)
             else if (v == 13)
                 s = tbl(0x20, 0);
             else
-                s = NAT_AT(song_name_strings, v);
+                s = ARRAY_AT(song_name_strings, v);
             pp_text_strcpy(buf, s);
             break;
         }

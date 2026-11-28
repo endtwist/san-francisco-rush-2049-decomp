@@ -22,7 +22,7 @@ void car_part_slots_init(s16 idx)
     if (gstate & 8)
         return;
     slots = car_slot_table(idx);
-    rec = &NAT_AT(car_part_slots, idx);
+    rec = &ARRAY_AT(car_part_slots, idx);
     for (k = 0; k < 5; k++) {
         slots[1 + k].cb = callbacks[k];
         slots[1 + k].state = -1;

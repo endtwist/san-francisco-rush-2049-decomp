@@ -6,7 +6,7 @@
  * into snd_listener_free_list and voice_entity_free_list, and stores the counts, 1100 * arg2 (snd_pool_param_a), arg3 (snd_pool_param_b) and the byte
  * arg4 (snd_pool_param_c).
  *
- * The records are the contiguous records of the block heap_alloc returns (nat_heap_alloc_records, record i at [i]). The use-count lock
+ * The records are the contiguous records of the block heap_alloc returns (heap_alloc_records, record i at [i]). The use-count lock
  * (heap_block_use_count_adjust) names the heap block by its payload. The listener records are chained with the native list routine
  * (pp_list_insert_before: each goes before the current head). The voice list keeps its head, tail and the records' prev link as u32 address words in
  * the model (audio/voice_entity_alloc.c, voice_play_3d.c, snd_node_free.c read them), so its records are chained here with the same steps the list
@@ -16,11 +16,11 @@
  * ROM: 0x800C84FC (572 bytes)
  */
 #include "native/types.h"
-#include "native/nat_list.h"
-#include "native/nat_heap.h"
+#include "native/list.h"
+#include "native/heap.h"
 void heap_block_use_count_adjust(void *payload, s32 decrement);
 
-NAT_LIST_CHECK(snd_listener_free_list_t, head, tail);
+HOST_LIST_CHECK(snd_listener_free_list_t, head, tail);
 
 #define LIST_INIT(l) do { (l).indirect = 0; (l).doubly = 1; (l).head = 0; (l).tail = 0; (l).count = 0; } while (0)
 
@@ -40,7 +40,7 @@ void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s3
         VoiceEntity *voice;
 
         snd_buffers.listener_count = numA;
-        listener = (ListenerNode *)nat_heap_alloc_records(NULL, NAT_SID_ListenerNode, (u32)snd_buffers.listener_count, LISTENER_SIZE);
+        listener = (ListenerNode *)heap_alloc_records(NULL, SID_ListenerNode, (u32)snd_buffers.listener_count, LISTENER_SIZE);
         snd_buffers.listener = listener;
         heap_block_use_count_adjust(listener, 0);
         for (i = 0; i < snd_buffers.listener_count; i++) {
@@ -48,10 +48,10 @@ void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s3
 
             rec->type = 1;
             rec->ready = 0;
-            pp_list_insert_before((NatList *)&snd_listener_free_list, rec, snd_listener_free_list.head);
+            pp_list_insert_before((HostList *)&snd_listener_free_list, rec, snd_listener_free_list.head);
         }
         snd_buffers.voice_manager_count = numB;
-        voice = (VoiceEntity *)nat_heap_alloc_records(NULL, NAT_SID_VoiceEntity, (u32)snd_buffers.voice_manager_count, VOICE_SIZE);
+        voice = (VoiceEntity *)heap_alloc_records(NULL, SID_VoiceEntity, (u32)snd_buffers.voice_manager_count, VOICE_SIZE);
         snd_buffers.voice_manager = voice;
         heap_block_use_count_adjust(voice, 0);
         for (i = 0; i < snd_buffers.voice_manager_count; i++) {
@@ -59,7 +59,7 @@ void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s3
 
             rec->active = 1;
             rec->queued = 0;
-            pp_list_insert_before((NatList *)&voice_entity_free_list, rec, voice_entity_free_list.head);
+            pp_list_insert_before((HostList *)&voice_entity_free_list, rec, voice_entity_free_list.head);
         }
         snd_pool_param_a = 1.1e3f * arg2;
         snd_pool_param_b = arg3;

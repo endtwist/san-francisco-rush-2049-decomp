@@ -2,8 +2,8 @@
  * boot_os -- power on, and the host side of the machine's devices.
  *
  * The N64's CPU and RCP are native platform code: the threads, message queues, events, the clock and the hardware time are
- * game/native/nat_platform.c, the video interface and its manager, the RSP task interface, the PI manager and its DMA, the interrupt
- * and COMPARE registers and osInitialize are game/native/nat_hw.c. Every thread the game creates (osCreateThread) has a host
+ * game/native/platform.c, the video interface and its manager, the RSP task interface, the PI manager and its DMA, the interrupt
+ * and COMPARE registers and osInitialize are game/native/hw.c. Every thread the game creates (osCreateThread) has a host
  * pthread that runs its function; exactly one runs at a time (a baton), and the baton moves only where libultra's
  * __osDispatchThread would run: a blocking osRecvMesg / osSendMesg, osStartThread / osSetThreadPri / osYieldThread / osStopThread /
  * osDestroyThread, a message that wakes a higher-priority thread, or a hardware event for a waiting higher-priority thread.
@@ -19,9 +19,9 @@
  */
 #define _XOPEN_SOURCE 700
 #include "boot.h"
-#include "native/nat.h"
-#include "native/nat_hw.h"
-#include "native/nat_kernel_view.h"
+#include "native/layout.h"
+#include "native/hw.h"
+#include "native/kernel_view.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -29,16 +29,16 @@ BootStats boot_stats;
 
 /* ---- threads ---------------------------------------------------------------- */
 static OSThread g_boot_thread;         /* the power-on context: priority -1, the code the IPL3 jumps to */
-const OSThread *boot_os_power_on_thread(void) { return &g_boot_thread; }   /* native/nat_kernel_view.h */
+const OSThread *boot_os_power_on_thread(void) { return &g_boot_thread; }   /* native/kernel_view.h */
 
 /* ---- the kernel API the hand ports and the host tools use ------------------ */
-const char *boot_os_current_name(void) { return nat_thread_name(nat_thread_current()); }
-void boot_os_dump(FILE *f) { nat_kernel_dump(f); }
-u32 boot_os_field(void) { return nat_vi_count(); }
-int boot_os_thread_count(void) { return nat_thread_count() - 1; }      /* not the power-on context */
-void boot_os_spin(void) { nat_hw_step(); }
-int boot_os_spin_in_field(void) { return nat_hw_step_in_field(); }
-void boot_os_idle(void) { nat_hw_idle(); }
+const char *boot_os_current_name(void) { return kernel_thread_name(kernel_thread_current()); }
+void boot_os_dump(FILE *f) { kernel_dump(f); }
+u32 boot_os_field(void) { return video_count(); }
+int boot_os_thread_count(void) { return kernel_thread_count() - 1; }      /* not the power-on context */
+void boot_os_spin(void) { hw_tick(); }
+int boot_os_spin_in_field(void) { return hw_tick_in_field(); }
+void boot_os_idle(void) { hw_idle(); }
 /* tools/sbs: the scheduling priority of thread t (NULL: the running one) */
 void boot_os_set_host_pri(OSThread *t, s32 pri) { osSetThreadPri(t, pri); }
 
@@ -113,7 +113,7 @@ s32 __osSiRawStartDma(s32 direction, void *buffer)
         memcpy(block, g_pif, 64);
         boot_stats.si_reads++;
     }
-    nat_hw_si_started();
+    hw_si_started();
     return 0;
 }
 
@@ -141,19 +141,19 @@ static int cart_read_word_hook(u32 rom, u32 *word)
     *word = (u32)bytes[0] << 24 | (u32)bytes[1] << 16 | (u32)bytes[2] << 8 | bytes[3];
     return 0;
 }
-static void stat_hook(NatHwStat what)
+static void stat_hook(HwStat what)
 {
     switch (what) {
-    case NAT_STAT_GFX_TASK: boot_stats.gfx_tasks++; break;
-    case NAT_STAT_AUDIO_TASK: boot_stats.audio_tasks++; break;
-    case NAT_STAT_SWAP: boot_stats.swaps++; break;
-    case NAT_STAT_PI_DMA: boot_stats.pi_dmas++; break;
+    case HW_STAT_GFX_TASK: boot_stats.gfx_tasks++; break;
+    case HW_STAT_AUDIO_TASK: boot_stats.audio_tasks++; break;
+    case HW_STAT_SWAP: boot_stats.swaps++; break;
+    case HW_STAT_PI_DMA: boot_stats.pi_dmas++; break;
     }
 }
 static int retrace_hook(void *user, u32 field)
 {
     (void)user;
-    boot_stats.ai_events = nat_hw_ai_events();
+    boot_stats.ai_events = hw_ai_events();
     return g_cfg && g_cfg->hooks.retrace && g_cfg->hooks.retrace(g_cfg->hooks.user, field);
 }
 static void audio_hook(void *user, const void *buffer, u32 length)
@@ -170,7 +170,7 @@ static void power_on_entry(void *arg)
     (void)arg;
     bsp_entry();
     /* a thread function that returns: libultra's __osCleanupThread -> osDestroyThread(NULL) */
-    fprintf(stderr, "[boot] %s: entry returned (thread destroyed)\n", nat_thread_name(&g_boot_thread));
+    fprintf(stderr, "[boot] %s: entry returned (thread destroyed)\n", kernel_thread_name(&g_boot_thread));
 }
 
 void boot_os_config_set(const BootConfig *cfg)
@@ -180,9 +180,9 @@ void boot_os_config_set(const BootConfig *cfg)
 
 int boot_run(const BootConfig *cfg)
 {
-    static const NatHwDevices devices = { present_hook, sp_task_hook, cart_read_hook, cart_read_word_hook, bl_timer_interrupt, bl_timers_reset,
+    static const HwDevices devices = { present_hook, sp_task_hook, cart_read_hook, cart_read_word_hook, bl_timer_interrupt, bl_timers_reset,
                                           stat_hook, NULL };
-    static const NatHwHost host = { retrace_hook, audio_hook, NULL };
+    static const HwHost host = { retrace_hook, audio_hook, NULL };
 
     g_cfg = cfg;
     boot_res_thread_name = boot_os_current_name;     /* names the thread in the cartridge log */
@@ -191,13 +191,13 @@ int boot_run(const BootConfig *cfg)
     boot_install();
     if (boot_res_power_on() != 0) return -1;
     boot_pak_power_on();                             /* accessories inserted before power-on are no "change" */
-    nat_hw_devices_set(&devices);
-    nat_hw_host_set(&host);
-    nat_ai_len_hook = ai_len_hook;
-    nat_clock_set_origin(BOOT_COUNT0);
+    hw_devices_set(&devices);
+    hw_host_set(&host);
+    audio_if_len_hook = ai_len_hook;
+    clock_set_origin(BOOT_COUNT0);
     /* the CPU starts (the IPL3 jumps there); the power-on context is a thread of priority -1 that never runs again once
      * the boot code starts the idle thread (osStartThread preempts it); this caller waits for the machine to halt */
     osCreateThread(&g_boot_thread, 0, power_on_entry, NULL, NULL, -1);
     osStartThread(&g_boot_thread);
-    return nat_kernel_run() == 0 ? 0 : -1;
+    return kernel_run() == 0 ? 0 : -1;
 }

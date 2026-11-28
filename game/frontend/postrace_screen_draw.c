@@ -9,11 +9,11 @@
  * ROM: 0x80105480 (1780 bytes)
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_host.h"
+#include "native/layout.h"
+#include "native/array_bounds.h"
+#include "native/host.h"
 #include "native/lang_table.h"
-#include "native/nat_locks.h"
+#include "native/mutexes.h"
 #include "frontend/text_native.h"
 void pp_unlocks_msg_draw(void);
 s32 pp_text_char_count(const u8 *string);
@@ -29,9 +29,9 @@ static u32 string_width_px(const u8 *s) { return (u32)pp_text_width(s, -1); }
 /* the team colour of a row of the table of the current record kind (1 when the slot is empty) */
 static void team_color(s32 row)
 {
-    s32 v = NAT_AT(NAT_AT(places, results.record_kind).slot, row);
+    s32 v = ARRAY_AT(ARRAY_AT(places, results.record_kind).slot, row);
 
-    COLOR(v == -1 ? 1u : NAT_AT(player_text_colors, v));
+    COLOR(v == -1 ? 1u : ARRAY_AT(player_text_colors, v));
 }
 
 s32 pp_postrace_screen_draw(Blit *blit)
@@ -50,7 +50,7 @@ s32 pp_postrace_screen_draw(Blit *blit)
         u32 len;
         s32 n, per, x0, x, y;
 
-        nat_font_set_locked(11);
+        font_set_guarded(11);
         COLOR(1);
         DRAW(0xA0 - (string_width_px(lang_table_string(lang_text.strs, 0x100)) >> 1), 0x50, lang_table_string(lang_text.strs, 0x100));
         DRAW(0xA0 - (string_width_px(lang_table_string(lang_text.strs, 0x104)) >> 1), 0x78, lang_table_string(lang_text.strs, 0x104));
@@ -68,7 +68,7 @@ s32 pp_postrace_screen_draw(Blit *blit)
             do {
                 u32 w;
 
-                glyph[0] = entry_name[nat_index(p, sizeof entry_name, __LINE__)];
+                glyph[0] = entry_name[array_index(p, sizeof entry_name, __LINE__)];
                 w = string_width_px(glyph);
                 DRAW((u32)(x + 5) - (w >> 1), y, glyph);
                 k++;
@@ -84,7 +84,7 @@ s32 pp_postrace_screen_draw(Blit *blit)
         s32 i;
 
         for (i = 0; i < np; i++) {
-            if (NAT_AT(new_aux, i).flag == 1) {
+            if (ARRAY_AT(new_aux, i).flag == 1) {
                 hs_entry_draw(i);
                 np = num_humans;
             }
@@ -100,32 +100,32 @@ s32 pp_postrace_screen_draw(Blit *blit)
         s32 r;
         const u8 *title;
 
-        nat_font_set_locked(13);
+        font_set_guarded(13);
         COLOR(1);
-        title = lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
+        title = lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
         w = string_width_px(title);
         DRAW(0xA0 - (w >> 1), 10, title);
         for (r = 0; r < 5; r++, y += 0x18) {
             u32 wr;
 
-            nat_sprintf((char *)rank, (const char *)fmt_place, r + 1);
-            nat_font_set_locked(5);
+            lib_sprintf((char *)rank, (const char *)fmt_place, r + 1);
+            font_set_guarded(5);
             team_color(r);
             wr = string_width_px(rank);
             DRAW(0x10, y, rank);
-            nat_font_set_locked(11);
-            DRAW(wr + 0x10, y + 2, lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, 0x6E) * 4u + (u32)r * 4u));
+            font_set_guarded(11);
+            DRAW(wr + 0x10, y + 2, lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, 0x6E) * 4u + (u32)r * 4u));
         }
         for (r = 0; r < 5; r++) {
-            nat_font_set_locked(10);
+            font_set_guarded(10);
             team_color(r);
-            pp_text_ellipsize_to_width(name, NAT_AT(standings_names, r).name, 0xA0);
+            pp_text_ellipsize_to_width(name, ARRAY_AT(standings_names, r).name, 0xA0);
             DRAW(0x45, 0x50 + r * 0x18, name);
         }
         for (r = 0; r < 5; r++) {
-            const u8 *nm = NAT_AT(standings_text, r).text;
+            const u8 *nm = ARRAY_AT(standings_text, r).text;
 
-            nat_font_set_locked(2);
+            font_set_guarded(2);
             team_color(r);
             DRAW(0x130 - string_width_px(nm), 0x50 + r * 0x18, nm);
         }

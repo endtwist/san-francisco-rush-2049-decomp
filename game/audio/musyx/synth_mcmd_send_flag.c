@@ -5,12 +5,12 @@
  * ROM: 0x800225AC (48 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "musyx.h"
 
 
 u8 synth_mcmd_send_flag(VoiceState *state, MacroCommand *command)
 {
-    synth_global_variables[NAT_IDX((u8)(command->word0 >> 8), 16)] = (s16)(u8)(command->word0 >> 16);
+    synth_global_variables[ARRAY_IDX((u8)(command->word0 >> 8), 16)] = (s16)(u8)(command->word0 >> 16);
     return 0;
 }

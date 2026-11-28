@@ -16,12 +16,12 @@
 
 /* The flags word of node a becomes its value | bits. The original reads it at node (s16)a and stores it through a * 68 with the whole argument (an
  * argument whose upper half is not the sign of its low half stores into another place than it read); node -1, the "no node" handle, names the
- * flags word 68 bytes before models[0] like any index the original's address arithmetic forms (NAT_AT). */
+ * flags word 68 bytes before models[0] like any index the original's address arithmetic forms (ARRAY_AT). */
 static void node_flags_or(s32 a, u32 bits)
 {
-    u32 flags = NAT_AT(models, (s16)a).flags;
+    u32 flags = ARRAY_AT(models, (s16)a).flags;
 
-    NAT_AT(models, a).flags = flags | bits;
+    ARRAY_AT(models, a).flags = flags | bits;
 }
 
 /* Hides a node. mode 0: the whole-node bit (flags bit 31). 1: the per-view bits (views << 8) of this node. 2: those bits on this node
@@ -40,7 +40,7 @@ void scene_node_hide(s32 node, s32 mode, u32 views)
         s32 child;
 
         node_flags_or(node, views << 8);
-        child = NAT_AT(models, node).child;
+        child = ARRAY_AT(models, node).child;
         if (child != -1)
             scene_node_hide(child, 3, views);
         break;
@@ -50,10 +50,10 @@ void scene_node_hide(s32 node, s32 mode, u32 views)
             s32 child;
 
             node_flags_or(node, views << 8);
-            child = NAT_AT(models, node).child;
+            child = ARRAY_AT(models, node).child;
             if (child != -1)
                 scene_node_hide(child, 3, views);
-            node = NAT_AT(models, node).sibling;
+            node = ARRAY_AT(models, node).sibling;
         } while (node != -1);
         break;
     }

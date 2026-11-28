@@ -50,8 +50,8 @@ static u32 colour_byte_get(u32 colour, s32 byte)
 static void car_quad(const CarSlot *task)
 {
     s32 index = task->index;
-    const CarData *rec = &NAT_AT(game_car, index);
-    const Car *car = &NAT_AT(cars, index);
+    const CarData *rec = &ARRAY_AT(game_car, index);
+    const Car *car = &ARRAY_AT(cars, index);
     s32 view_index = task->state;
     const View *view;
     u32 colour = quad_base_colour;
@@ -68,7 +68,7 @@ static void car_quad(const CarSlot *task)
     else
         hide = game_mode == BATTLE;
     if (hide) {
-        PolyRecord *poly = &NAT_AT(poly_records, task->handle);
+        PolyRecord *poly = &ARRAY_AT(poly_records, task->handle);
 
         poly->flags = (u16)(poly->flags | POLY_HIDDEN);
         return;
@@ -81,7 +81,7 @@ static void car_quad(const CarSlot *task)
         if (phase == 1 || phase == 2)
             alpha = rec->pl_armour_alpha;
         else
-            alpha = NAT_AT(quad_battle_alpha, (s32)(s8)rec->pl_fire_flash);
+            alpha = ARRAY_AT(quad_battle_alpha, (s32)(s8)rec->pl_fire_flash);
         colour = colour_byte_set(colour, 3, alpha);
         if (colour_byte_get(colour, 3) < 0x20)
             colour = colour_byte_set(colour, 3, 0x20);
@@ -91,12 +91,12 @@ static void car_quad(const CarSlot *task)
         const SlotQuadColor *row;
 
         if (mode == BATTLE)
-            team = NAT_AT(team_table, team);
-        row = &NAT_AT(slot_quad_colors, team);
+            team = ARRAY_AT(team_table, team);
+        row = &ARRAY_AT(slot_quad_colors, team);
         colour = colour_byte_set(colour, 0, row->r);
         colour = colour_byte_set(colour, 1, row->g);
         colour = colour_byte_set(colour, 2, row->b);
-        if (NAT_AT(los, car->slot * 4 + view_index) != 0 && !(colour_byte_get(colour, 3) < 0x71))
+        if (ARRAY_AT(los, car->slot * 4 + view_index) != 0 && !(colour_byte_get(colour, 3) < 0x71))
             colour = colour_byte_set(colour, 3, 0x70);
         if (mode == 2 && task->index > 0)
             colour = colour_byte_set(colour, 3, 0x80);
@@ -105,12 +105,12 @@ static void car_quad(const CarSlot *task)
         colour = colour_byte_set(colour, 1, quad_neutral_rgb[1]);
         colour = colour_byte_set(colour, 2, quad_neutral_rgb[2]);
     }
-    view = &NAT_AT(views, view_index);
+    view = &ARRAY_AT(views, view_index);
     delta[0] = rec->pos[0] - view->eye[0];
     delta[1] = rec->pos[1] - view->eye[1];
     delta[2] = rec->pos[2] - view->eye[2];
     if (mode == BATTLE) {
-        const ViewDesc *viewport = &NAT_AT(view_projections, view_index);
+        const ViewDesc *viewport = &ARRAY_AT(view_projections, view_index);
         f32 angle;
         f32 fovx = viewport->fovx;
         f32 fovy = viewport->fovy;

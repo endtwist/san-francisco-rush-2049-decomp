@@ -8,8 +8,8 @@
  * second) and bv_deadline_add, and an empty function.
  *
  * Native: the VI modes are OSViMode records of the model (native/types.h, the libultra layout): the two buffers a viewport mode is
- * built in are `nat_vi.custom[2]` (boot/boot_vi.h), the mode in force the pointer gViewportOffsetXExtra[3].mode (NULL before the video is
- * set up; a loaded state whose mode is neither buffer names `nat_vi.foreign`). The base mode
+ * built in are `vi_mode_state.custom[2]` (boot/boot_vi.h), the mode in force the pointer gViewportOffsetXExtra[3].mode (NULL before the video is
+ * set up; a loaded state whose mode is neither buffer names `vi_mode_state.foreign`). The base mode
  * the game selected is the entry of the mode table (vi_mode_table) that the mode index of viewport_setup picks
  * (gViewportStruct.mode names it); the pending-change counter (the high halfword of gViewportOffsetXExtra[3].word0) and the mode in force
  * (gViewportOffsetXExtra[3].mode, non-NULL once a mode was built) are what viewport_setup and vi_mode_tick read. The screen edges, offsets,
@@ -24,7 +24,7 @@
  * ROM: 0x8000153C  bv_deadline_add
  */
 #include "boot/boot_vi.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 
 
@@ -36,7 +36,7 @@ const OSViMode *bv_base_mode(void)
 }
 
 /* the mode in force: the buffer the last build left in force; NULL means the video is not set up. A mode that is neither buffer (a loaded state
- * this game did not make: nat_vi.foreign) makes the next build take the first buffer. */
+ * this game did not make: vi_mode_state.foreign) makes the next build take the first buffer. */
 OSViMode *bv_mode_in_force(void)
 {
     return gViewportOffsetXExtra[3].mode;
@@ -59,7 +59,7 @@ void bv_mode_build(void)
     bottom = gViewportBottomEdge + gViewportScaleY + gViewportYOverflow;
     x_ratio = (f32)(gViewportRightEdge - gViewportLeftEdge) / (f32)(right - left);
     y_ratio = (f32)(gViewportBottomEdge - gViewportTopEdge) / (f32)(bottom - top);
-    mode = bv_mode_in_force() == &nat_vi.custom[0] ? &nat_vi.custom[1] : &nat_vi.custom[0];
+    mode = bv_mode_in_force() == &vi_mode_state.custom[0] ? &vi_mode_state.custom[1] : &vi_mode_state.custom[0];
     *mode = *source;
     left = pp_f2i_s32((f32)left - (1.0f - (f32)mode->x_scale / (f32)source->x_scale) * 5.0f);
     mode->h_start = ((u32)left << 16) | (u32)right;
@@ -97,8 +97,8 @@ void update_viewport(s32 x, s32 y)
     const gViewportOffsetXExtra_t *offset;
 
     if (bv_mode_in_force() == NULL) return;
-    limit = &NAT_AT(gViewportBoundsTable, gViewportX);
-    offset = &NAT_AT(gViewportOffsetXExtra, gViewportX);
+    limit = &ARRAY_AT(gViewportBoundsTable, gViewportX);
+    offset = &ARRAY_AT(gViewportOffsetXExtra, gViewportX);
     left = gViewportLeftEdge + x;
     top = gViewportTopEdge + y;
     right = gViewportRightEdge + x + gViewportXOverflow;

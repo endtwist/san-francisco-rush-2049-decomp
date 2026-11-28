@@ -11,7 +11,7 @@
  * ROM: 0x800E7D0C (196 bytes)
  */
 #include "native/types.h"
-#include "native/nat_host.h"
+#include "native/host.h"
 
 void heap_init(Heap *heap, u16 count, u16 a);
 void pp_heap_system_init(u16 count, u16 a);
@@ -26,7 +26,7 @@ static Heap *heap_region_init(void)
 {
     u32 header = (HEAP_REGION_START + 31) & ~31u;
     u32 end = osMemSize | KSEG0_BASE;
-    Heap *h = nat_heap_create(header, end);              /* the arena [header, end); heap_init writes every other member */
+    Heap *h = heap_create(header, end);              /* the arena [header, end); heap_init writes every other member */
 
     heap.default_heap = h;
     if ((h->end & ~KSEG0_BASE) > STANDARD_RAM_BYTES)      /* more than 4 MB of RAM */
@@ -38,7 +38,7 @@ void pp_heap_system_init(u16 count, u16 a)
 {
     if (heap_lock_created == 0) {
         heap_lock_created = 1;
-        nat_heap_lock_create();
+        heap_mutex_create();
     }
     heap_init(heap_region_init(), count, a);
 }

@@ -9,7 +9,7 @@
  * ROM: 0x80011894 (44 bytes)
  */
 #include "native/types.h"
-#include "native/nat_heap.h"
+#include "native/heap.h"
 #include "musyx.h"
 
 

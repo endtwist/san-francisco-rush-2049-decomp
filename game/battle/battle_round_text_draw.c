@@ -8,8 +8,8 @@
  *
  * ROM: 0x8010B5D0 (556 bytes)
  */
-#include "native/nat_host.h"
-#include "native/nat_bounds.h"
+#include "native/host.h"
+#include "native/array_bounds.h"
 #include "battle/src/battle_calls.h"
 
 extern s32 pp_text_font_set(s32 selection);                /* frontend/text_font_set.c */
@@ -31,9 +31,9 @@ s32 pp_battle_round_text_draw(Blit *rec)
     }
     memset(buf, 0, sizeof buf);
     pp_text_depth_set(0.0f);
-    nat_text_lock_take();
+    text_mutex_take();
     (void)pp_text_font_set(13);
-    nat_text_lock_give();
+    text_mutex_give();
     x = pause_panel.anchor_x;
     y = pause_panel.anchor_y;
     str = buf;
@@ -46,7 +46,7 @@ s32 pp_battle_round_text_draw(Blit *rec)
         s32 st = walk_disable;
 
         if (st == 7 || st == 8) {
-            u32 idx = nat_be16(lang_text.header, 0x70);
+            u32 idx = bytes_be16(lang_text.header, 0x70);
 
             str = lang_table_string(lang_text.strings, idx * 4u + (u32)st * 4u);
             pp_text_color_set(1);
@@ -54,11 +54,11 @@ s32 pp_battle_round_text_draw(Blit *rec)
             buf[0] = 0;
         } else {
             u32 t = (u32)menu_player;
-            u32 idx = nat_be16(lang_text.header, 0x70);
+            u32 idx = bytes_be16(lang_text.header, 0x70);
             const RdlArg args[] = { RDL_S(battle_player_name((s32)t)), RDL_S(lang_table_string(lang_text.strings, idx * 4u)), RDL_END };
 
             pp_text_sprintf(buf, (const u8 *)"%s %s", args);
-            pp_text_color_set(NAT_AT(player_text_colors, t));
+            pp_text_color_set(ARRAY_AT(player_text_colors, t));
         }
     }
     w = (u32)pp_text_width(str, -1);

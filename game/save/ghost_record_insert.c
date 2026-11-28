@@ -11,10 +11,10 @@
  *
  * ROM: 0x800CB748 (600 bytes)
  */
-#include "native/nat_host.h"
-#include "native/nat_bits.h"
-#include "native/nat_bounds.h"
-#include "native/nat_ghost.h"
+#include "native/host.h"
+#include "native/bits.h"
+#include "native/array_bounds.h"
+#include "native/ghost.h"
 #include "save/pak_note_image.h"
 void heap_free(void *payload, s32 tag);
 HandleSlot *heap_handle_alloc(Heap *heap, u32 size);
@@ -24,9 +24,9 @@ void pp_ghost_record_insert(const u8 *entry, const u8 *payload);
 /* frees a ghost block under the heap lock */
 static void pp_release_handle(GhostHandle *handle)
 {
-    nat_heap_lock_take();
+    heap_mutex_take();
     heap_free(handle, 0);
-    nat_heap_lock_give();
+    heap_mutex_give();
 }
 
 /* the file's header fields, as the game reads them (big-endian) */
@@ -44,7 +44,7 @@ static GhostHeader *header_of(GhostHandle *handle)
 /* the record of slot `index` of the table (the original dereferenced the pointer: a missing record is a fault) */
 static PakEntry *record_at(s32 index)
 {
-    PakEntry *record = NAT_AT(ghost_slots.slot_table->recs, index).entry;
+    PakEntry *record = ARRAY_AT(ghost_slots.slot_table->recs, index).entry;
 
     if (record == NULL) {
         pp_fault("ghost slot without a record", 0);
@@ -56,7 +56,7 @@ void pp_ghost_record_insert(const u8 *entry, const u8 *payload)
 {
     s8 player = (s8)entry[6];
     u8 mode = entry[7];
-    f32 score = nat_bits_f32(be32(entry + 56));
+    f32 score = f32_from_bits(be32(entry + 56));
     u32 bytes = be32(entry + 60);
     s32 i;
     s32 j;
@@ -96,7 +96,7 @@ void pp_ghost_record_insert(const u8 *entry, const u8 *payload)
     record->score = score;
     handle = heap_handle_alloc(NULL, bytes + 88u);
     record->image = (GhostHandle *)handle;
-    block = (GhostHeader *)nat_heap_handle_record(handle, NAT_SID_GhostHeader);   /* the new block's header (every member is written below) */
+    block = (GhostHeader *)heap_handle_record(handle, SID_GhostHeader);   /* the new block's header (every member is written below) */
     ghost_header_decode(block, entry);
     memcpy(ghost_stream(block), payload, bytes);   /* the stream behind the header */
     block->offset = 0;

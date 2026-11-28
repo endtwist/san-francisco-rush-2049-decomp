@@ -9,7 +9,7 @@
  * ROM: 0x8010D9CC (300 bytes)
  * Native: Target and EffectNode records; the direction handed to LookInDir is a local with a pseudo address.
  */
-#include "native/nat_idx.h"
+#include "native/array_idx.h"
 #include "native/types.h"
 EffectNode *effect_node_alloc(void);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
@@ -19,7 +19,7 @@ void pp_target_knockdown_start(Target *t);
 
 void pp_target_knockdown_start(Target *t)
 {
-    const ObjectModel *info = &object_models[nat_idx(t->type, 131)];
+    const ObjectModel *info = &object_models[array_idx(t->type, 131)];
     EffectNode *node;
 
     t->state = 7;
@@ -32,7 +32,7 @@ void pp_target_knockdown_start(Target *t)
         node->callback = info->animation;
         node->link = t;
         node->value = target_knockdown_time;
-        car = &game_car[nat_idx(t->slot, 6)];
+        car = &game_car[array_idx(t->slot, 6)];
         dir[0] = car->vel[0] * 0.125f;
         dir[1] = car->vel[1] * 0.125f;
         dir[2] = car->vel[2] * 0.125f;

@@ -15,8 +15,8 @@
  * ROM: 0x80109F54 (1504 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_idx.h"
+#include "native/array_bounds.h"
+#include "native/array_idx.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
 #include "render/rdl_text.h"
@@ -67,11 +67,11 @@ s32 pp_AnimateFlag(Blit *blt)
         map_h = tex;
         map_w = pp_div_s32((s32)((u32)world_w * (u32)tex), world_h);
     }
-    origin = &NAT_AT(map_origin, nplayers - 1);
+    origin = &ARRAY_AT(map_origin, nplayers - 1);
     centre = pp_div_s32(MAP_TEXTURE_SIZE, 2);
     x = origin->x + (pp_div_s32(MAP_TEXTURE_SIZE - map_w - 8, 2) + 4) - centre;
     y = origin->y + (pp_div_s32(MAP_TEXTURE_SIZE - map_h - 8, 2) + 4) - centre;
-    finish = &checkpoints[nat_idx(cp_hdr.finish_checkpoint, 10)];
+    finish = &checkpoints[array_idx(cp_hdr.finish_checkpoint, 10)];
     if (mirror_b.mirrored != 0)
         x = pp_f2i_s32((f32)x + ((finish->pos[0] - (f32)map_min) * (f32)map_w) / (f32)world_w);
     else

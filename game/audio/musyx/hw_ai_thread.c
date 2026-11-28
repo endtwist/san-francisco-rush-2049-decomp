@@ -13,7 +13,7 @@
  */
 #include "musyx_hooks.h"
 #include "native/types.h"
-#include "native/nat_queues.h"
+#include "native/service_queues.h"
 #include "musyx_native.h"
 #include "musyx.h"
 
@@ -53,7 +53,7 @@ void hw_ai_thread(void *argument)
     hw.ai_playing_index = 0;
     osAiSetNextBuffer(ai_ring_buffer(0), AI_BUFFER_BYTES);
     for (;;) {
-        osRecvMesg(nat_queue(NAT_Q_AI_EVENT), &message, OS_MESG_BLOCK);
+        osRecvMesg(service_queue(SERVICE_QUEUE_AI_EVENT), &message, OS_MESG_BLOCK);
         if (hw.ai_paused == 0) {
             event = (const u8 *)message;
             switch ((s32)*event) {

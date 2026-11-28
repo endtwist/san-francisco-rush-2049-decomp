@@ -11,7 +11,7 @@
  * handed on to rotateuv. As in the original, a node with arg1 == 0 is freed and then goes on to the counter test.
  */
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 #include "physics/venue_native.h"
 void pp_rotateuv(const f32 *angles, f32 *mat);
 void effect_node_free(EffectNode *node, s32 unlink);

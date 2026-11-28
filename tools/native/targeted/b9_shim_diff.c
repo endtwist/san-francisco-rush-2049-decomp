@@ -4,14 +4,14 @@
  * The libc / libultra functions of tools/native/harness/shims/gen/ (strlen, strcat, memchr, memcpy, memset, modff, guMtxF2L, guMtxIdentF, guMtxIdent,
  * guOrtho, guPerspective, osSetEventMesg) and the vec3_length hand port run in production through a built-in table that has no registry entry, so
  * the recorder never sees them and diffcheck reports NOSRC. This program replaces the recording: the unconverted file (compiled from the reference
- * tree with its three symbols renamed to ref_*) and the native file (renamed to nat_*) run on the same random and boundary inputs; the reference on
+ * tree with its three symbols renamed to ref_*) and the native file (renamed to lib_*) run on the same random and boundary inputs; the reference on
  * the emulated memory with its callees (sinf, cosf, __osDisableInt, ...) executed for real by the production library, the native one on plain C
  * arrays and the native globals. Return value, every byte or word written and every byte or word left alone are compared (floats by their bits).
  * tools/native/targeted/b9_shim_diff.sh builds and runs it.
  *
  * osGetThreadId, osScAddClient and update_viewport work on platform objects (thread record, scheduler, VI mode) whose words the model keeps as plain
- * members: for these the random state is written into the emulated memory, nat_import turns it into the native state, the reference port runs on the
- * memory, the native thunk on the native state, and every word the routine can touch is compared through nat_peek_u32 (all of them, written or not).
+ * members: for these the random state is written into the emulated memory, n64_import turns it into the native state, the reference port runs on the
+ * memory, the native thunk on the native state, and every word the routine can touch is compared through n64_peek_u32 (all of them, written or not).
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,8 +22,8 @@
 #include "pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
 #endif
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
 
 /* reference side (the unconverted ports), mirror addresses */
 u32 ref_strlen(u32 str);
@@ -44,23 +44,23 @@ void ref_osScAddClient(u32 scheduler, u32 client, u32 queue);
 void ref_update_viewport(s32 x, s32 y);
 void ref_res_models_mirror_apply(s32 index);
 /* native side */
-u32 nat_strlen(const u8 *str);
-u8 *nat_strcat(u8 *dest, const u8 *src);
-const u8 *nat_memchr(const u8 *src, u32 c, s32 count);
-u8 *nat_memcpy(u8 *s1, const u8 *s2, u32 n);
-u8 *nat_memset(u8 *dest, s32 c, u32 n);
-f32 nat_modff(f32 input, f32 *ip);
-void nat_guMtxF2L(const f32 mf[4][4], u32 m[16]);
-void nat_guMtxIdentF(f32 mf[4][4]);
-void nat_guMtxIdent(u32 m[16]);
-void nat_guOrtho(u32 m[16], f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale);
-void nat_guPerspective(u32 m[16], u16 *perspNorm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale);
-void nat_osSetEventMesg(u32 event, struct OSMesgQueue *mq, u32 msg);
-f32 nat_vec3_length(const f32 *v);
-PPRet nat_thunk_osGetThreadId(const PPArg *a);
-PPRet nat_thunk_osScAddClient(const PPArg *a);
-PPRet nat_thunk_update_viewport(const PPArg *a);
-PPRet nat_thunk_res_models_mirror_apply(const PPArg *a);
+u32 lib_strlen(const u8 *str);
+u8 *lib_strcat(u8 *dest, const u8 *src);
+const u8 *lib_memchr(const u8 *src, u32 c, s32 count);
+u8 *lib_memcpy(u8 *s1, const u8 *s2, u32 n);
+u8 *lib_memset(u8 *dest, s32 c, u32 n);
+f32 lib_modff(f32 input, f32 *ip);
+void lib_guMtxF2L(const f32 mf[4][4], u32 m[16]);
+void lib_guMtxIdentF(f32 mf[4][4]);
+void lib_guMtxIdent(u32 m[16]);
+void lib_guOrtho(u32 m[16], f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale);
+void lib_guPerspective(u32 m[16], u16 *perspNorm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale);
+void lib_osSetEventMesg(u32 event, struct OSMesgQueue *mq, u32 msg);
+f32 lib_vec3_length(const f32 *v);
+PPRet n64_thunk_osGetThreadId(const PPArg *a);
+PPRet n64_thunk_osScAddClient(const PPArg *a);
+PPRet n64_thunk_update_viewport(const PPArg *a);
+PPRet n64_thunk_res_models_mirror_apply(const PPArg *a);
 
 /* the callees of the reference ports, run for real: the host's sinf / cosf and an interrupt mask that is always 1 (every call the two sides make is a scalar one) */
 #include <math.h>
@@ -151,7 +151,7 @@ int main(void)
         f64 k = 0.017453292519943295; u64 kb; memcpy(&kb, &k, 8);
         pp_st_u32(0x8002D7F0u, (u32)(kb >> 32)); pp_st_u32(0x8002D7F4u, (u32)kb);
     }
-    nat_import(gc_rdram);
+    n64_import(gc_rdram);
     for (i = 0; i < N; i++) {
         u8 a[96], b[96], ra[96], rb[96];
         u32 n, off1, off2;
@@ -159,53 +159,53 @@ int main(void)
         /* strlen */
         fill_bytes(a, 64, 1); a[63] = 0; off1 = rn(8);
         put_bytes(BUF + off1, a, 64);
-        check("strlen", ref_strlen(BUF + off1) == nat_strlen(a), "length", i);
+        check("strlen", ref_strlen(BUF + off1) == lib_strlen(a), "length", i);
         /* strcat */
         fill_bytes(a, 40, 1); a[39] = 0; fill_bytes(b, 40, 1); b[39] = 0;
         memcpy(ra, a, 40); memset(ra + 40, 0x55, 40); memcpy(rb, b, 40);
         off1 = rn(8); off2 = 128 + rn(8);
         put_bytes(BUF + off1, ra, 80); put_bytes(BUF + off2, rb, 40);
-        { u32 r = ref_strcat(BUF + off1, BUF + off2); u8 *d = nat_strcat(ra, rb);
+        { u32 r = ref_strcat(BUF + off1, BUF + off2); u8 *d = lib_strcat(ra, rb);
           check("strcat", r == BUF + off1 && d == ra && same_bytes(BUF + off1, ra, 80), "result", i); }
         /* memchr */
         fill_bytes(a, 64, 0); n = rn(70); off1 = rn(8);
         put_bytes(BUF + off1, a, 64);
         { u32 c = rn(4) == 0 ? 256 + rn(300) : (rn(2) ? a[rn(64)] : rn(256)); n = n > 64 ? 64 : n;
-          u32 r = ref_memchr(BUF + off1, c, (s32)n); const u8 *p = nat_memchr(a, c, (s32)n);
+          u32 r = ref_memchr(BUF + off1, c, (s32)n); const u8 *p = lib_memchr(a, c, (s32)n);
           check("memchr", r == (p ? BUF + off1 + (u32)(p - a) : 0), "found", i); }
         /* memcpy: separate and overlapping ranges, forward byte copy */
         fill_bytes(a, 96, 0); n = rn(48); off1 = rn(40); off2 = rn(40);
         memcpy(b, a, 96);
         put_bytes(BUF, a, 96);
-        { u32 r = ref_memcpy(BUF + off1, BUF + off2, n); u8 *p = nat_memcpy(b + off1, b + off2, n);
+        { u32 r = ref_memcpy(BUF + off1, BUF + off2, n); u8 *p = lib_memcpy(b + off1, b + off2, n);
           check("memcpy", r == BUF + off1 && p == b + off1 && same_bytes(BUF, b, 96), "bytes", i); }
         /* memset */
         fill_bytes(a, 96, 0); n = rn(60); off1 = rn(20);
         memcpy(b, a, 96); put_bytes(BUF, a, 96);
         { s32 c = (s32)rnd(); if (rn(3) == 0) c = 0;
-          u32 r = ref_memset(BUF + off1, c, n); u8 *p = nat_memset(b + off1, c, n);
+          u32 r = ref_memset(BUF + off1, c, n); u8 *p = lib_memset(b + off1, c, n);
           check("memset", r == BUF + off1 && p == b + off1 && same_bytes(BUF, b, 96), "bytes", i); }
         /* modff */
         { f32 x = rf(), ipn = 0.0f; u32 ipa = (rn(2) ? 0x8081A600u : BUF) + 4 * rn(8);
           pp_st_u32(ipa, 0xA5A5A5A5u);
-          f32 r = ref_modff(x, ipa); f32 s = nat_modff(x, &ipn);
+          f32 r = ref_modff(x, ipa); f32 s = lib_modff(x, &ipn);
           check("modff", f_bits(r) == f_bits(s) && pp_ld_u32(ipa) == f_bits(ipn), "result", i); }
         /* guMtxF2L */
         { f32 mf[4][4]; u32 m[16], mm[16]; u32 j;
           for (j = 0; j < 16; j++) { mf[j / 4][j % 4] = rf_sane(); m[j] = rnd(); mm[j] = m[j]; }
           for (j = 0; j < 16; j++) pp_st_f32(BUF + 4 * j, mf[j / 4][j % 4]);
           put_words(BUF + 256, m, 16);
-          ref_guMtxF2L(BUF, BUF + 256); nat_guMtxF2L((const f32 (*)[4])mf, mm);
+          ref_guMtxF2L(BUF, BUF + 256); lib_guMtxF2L((const f32 (*)[4])mf, mm);
           check("guMtxF2L", same_words(BUF + 256, mm, 16), "words", i); }
         /* guMtxIdentF */
         { f32 mf[4][4]; u32 j; for (j = 0; j < 16; j++) { mf[j / 4][j % 4] = rf(); pp_st_f32(BUF + 4 * j, mf[j / 4][j % 4]); }
-          ref_guMtxIdentF(BUF); nat_guMtxIdentF(mf);
+          ref_guMtxIdentF(BUF); lib_guMtxIdentF(mf);
           for (j = 0; j < 16; j++) if (pp_ld_u32(BUF + 4 * j) != f_bits(mf[j / 4][j % 4])) break;
           check("guMtxIdentF", j == 16, "words", i); }
         /* guMtxIdent */
         { u32 m[16], j; for (j = 0; j < 16; j++) m[j] = rnd();
           put_words(BUF + 256, m, 16);
-          ref_guMtxIdent(BUF + 256); nat_guMtxIdent(m);
+          ref_guMtxIdent(BUF + 256); lib_guMtxIdent(m);
           check("guMtxIdent", same_words(BUF + 256, m, 16), "words", i); }
         /* guOrtho */
         { u32 m[16], j; f32 l = (f32)((s32)rn(2000) - 1000) / 4.0f, bt = (f32)((s32)rn(2000) - 1000) / 4.0f, nr = (f32)((s32)rn(2000) - 1000) / 4.0f;
@@ -213,7 +213,7 @@ int main(void)
           if (rn(4) == 0) { r = l - (f32)(8 + rn(1000)) / 8.0f; f = nr - (f32)(8 + rn(1000)) / 8.0f; }
           for (j = 0; j < 16; j++) m[j] = rnd();
           put_words(BUF + 256, m, 16);
-          ref_guOrtho(BUF + 256, l, r, bt, t, nr, f, sc); nat_guOrtho(m, l, r, bt, t, nr, f, sc);
+          ref_guOrtho(BUF + 256, l, r, bt, t, nr, f, sc); lib_guOrtho(m, l, r, bt, t, nr, f, sc);
           check("guOrtho", same_words(BUF + 256, m, 16), "words", i); }
         /* guPerspective */
         { u32 m[16], j; u16 pn = 0x1234; int use_pn = rn(4) != 0;
@@ -224,11 +224,11 @@ int main(void)
           for (j = 0; j < 16; j++) m[j] = rnd();
           put_words(BUF + 256, m, 16); pp_st_u16(BUF + 400, 0x1234);
           ref_guPerspective(BUF + 256, use_pn ? BUF + 400 : 0, fovy, aspect, nr, fr, sc);
-          nat_guPerspective(m, use_pn ? &pn : NULL, fovy, aspect, nr, fr, sc);
+          lib_guPerspective(m, use_pn ? &pn : NULL, fovy, aspect, nr, fr, sc);
           check("guPerspective", same_words(BUF + 256, m, 16) && pp_ld_u16(BUF + 400) == pn, "words", i); }
         /* vec3_length */
         { f32 v[3]; u32 j; for (j = 0; j < 3; j++) { v[j] = rf(); pp_st_f32(BUF + 4 * j, v[j]); }
-          f32 r = ref_vec3_length(BUF), s = nat_vec3_length(v);
+          f32 r = ref_vec3_length(BUF), s = lib_vec3_length(v);
           check("vec3_length", f_bits(r) == f_bits(s) || (r != r && s != s), "length", i); }
         /* osSetEventMesg: the event table and flags; event 14 with the shutdown flag and the event flag set takes no send */
         if (i % 4 == 0) {
@@ -238,7 +238,7 @@ int main(void)
             __osShutdown = shut; gEventTypeFlag = flag;
             pp_st_u32(0x80036710u + ev * 8, 0); pp_st_u32(0x80036714u + ev * 8, 0);
             osEventStateTab[ev].messageQueue = 0; osEventStateTab[ev].message = 0;
-            ref_osSetEventMesg(ev, mq, msg); nat_osSetEventMesg(ev, (struct OSMesgQueue *)nat_map_host(mq), msg);
+            ref_osSetEventMesg(ev, mq, msg); lib_osSetEventMesg(ev, (struct OSMesgQueue *)n64_map_host(mq), msg);
             check("osSetEventMesg", pp_ld_u32(0x80036710u + ev * 8) == osEventStateTab[ev].messageQueue && pp_ld_u32(0x80036714u + ev * 8) == osEventStateTab[ev].message
                   && pp_ld_u32(0x8002C350u) == gEventTypeFlag, "table", i);
         }
@@ -250,19 +250,19 @@ int main(void)
             { u32 ta = 0x80700000u + 0x40u * rn(4), tb = 0x80700000u + 0x40u * rn(4);
               for (j = 0; j < 4; j++) { pp_st_u32(0x80700000u + 0x40u * j + 20, rnd()); }
               pp_st_u32(0x8002C3E0u, ta);
-              nat_import(gc_rdram);
+              n64_import(gc_rdram);
               { u32 arg = rn(3) == 0 ? 0 : tb; PPArg pa = pp_ai(arg);
-                s32 r = ref_osGetThreadId(arg); PPRet q = nat_thunk_osGetThreadId(&pa);
+                s32 r = ref_osGetThreadId(arg); PPRet q = n64_thunk_osGetThreadId(&pa);
                 check("osGetThreadId", (u32)r == q.i, "id", i); } }
             /* osScAddClient */
             { u32 sc = 0x80700400u, ca = 0x80700800u + 8u * rn(8), qa = 0x80700C00u + 0x20u * rn(4);
               u32 w[4], k;
               for (k = 0; k < 4; k++) w[k] = rn(3) == 0 ? 0 : 0x80700800u + 8u * rn(8);
               pp_st_u32(sc + 608u, w[0]); pp_st_u32(ca, w[1]); pp_st_u32(ca + 4, w[2]);
-              nat_import(gc_rdram);
+              n64_import(gc_rdram);
               { PPArg pa[3]; pa[0] = pp_ai(sc); pa[1] = pp_ai(ca); pa[2] = pp_ai(qa);
-                ref_osScAddClient(sc, ca, qa); nat_thunk_osScAddClient(pa);
-                check("osScAddClient", pp_ld_u32(sc + 608u) == nat_peek_u32(sc + 608u) && pp_ld_u32(ca) == nat_peek_u32(ca) && pp_ld_u32(ca + 4) == nat_peek_u32(ca + 4), "words", i); } }
+                ref_osScAddClient(sc, ca, qa); n64_thunk_osScAddClient(pa);
+                check("osScAddClient", pp_ld_u32(sc + 608u) == n64_peek_u32(sc + 608u) && pp_ld_u32(ca) == n64_peek_u32(ca) && pp_ld_u32(ca + 4) == n64_peek_u32(ca + 4), "words", i); } }
             /* update_viewport */
             { u32 k, bad = 0;
               s16 le = (s16)(rn(200) - 20), te = (s16)(rn(100) - 10), xo = (s16)rn(8), yo = (s16)rn(8);
@@ -283,11 +283,11 @@ int main(void)
               if (rn(2)) pp_st_u32(srcw + 40 + 0 * 20, pp_ld_u32(srcw + 40 + 1 * 20));   /* equal field origins: the other branch */
               for (k = 0; k < 40; k++) pp_st_u32(0x8002EC00u + 4 * k, rnd());
               pp_st_u32(0x8002B010u, rnd()); pp_st_u32(0x8002B014u, cur_sel == 0 ? 0 : cur_sel == 1 ? 0x8002EC00u : cur_sel == 2 ? 0x8002EC50u : 0x80700200u);
-              nat_import(gc_rdram);
+              n64_import(gc_rdram);
               { PPArg pa[2]; pa[0] = pp_ai((u32)xs); pa[1] = pp_ai((u32)ys);
-                ref_update_viewport(xs, ys); nat_thunk_update_viewport(pa); }
-              for (k = 0x8002EC00u; k < 0x8002ECB4u; k += 4) if (pp_ld_u32(k) != nat_peek_u32(k)) bad++;
-              if (pp_ld_u32(0x8002B010u) != nat_peek_u32(0x8002B010u) || pp_ld_u32(0x8002B014u) != nat_peek_u32(0x8002B014u)) bad++;
+                ref_update_viewport(xs, ys); n64_thunk_update_viewport(pa); }
+              for (k = 0x8002EC00u; k < 0x8002ECB4u; k += 4) if (pp_ld_u32(k) != n64_peek_u32(k)) bad++;
+              if (pp_ld_u32(0x8002B010u) != n64_peek_u32(0x8002B010u) || pp_ld_u32(0x8002B014u) != n64_peek_u32(0x8002B014u)) bad++;
               check("update_viewport", bad == 0, "words", i); }
         }
 
@@ -300,13 +300,13 @@ int main(void)
             pp_st_u8(0x80140A04u, (u8)flag);
             pp_st_u32(0x801161F4u + 8u * idx, mt); pp_st_u32(0x801161F4u + 8u * idx + 4, cnt);
             for (k = 0; k < cnt * 22; k++) pp_st_u32(mt + 4 * k, rn(3) == 0 ? 0 : 0x80600000u + 16u * rn(1000));
-            nat_import(gc_rdram);
+            n64_import(gc_rdram);
             { PPArg pa = pp_ai(idx);
               n_dl = 0; ref_res_models_mirror_apply((s32)idx); n_ref = (u32)n_dl; u32 saved[64][5]; memcpy(saved, dl_log, sizeof saved);
-              n_dl = 0; nat_thunk_res_models_mirror_apply(&pa);
+              n_dl = 0; n64_thunk_res_models_mirror_apply(&pa);
               if ((u32)n_dl != n_ref) bad++;
               for (k = 0; k < n_ref && k < 64; k++) if (memcmp(saved[k], dl_log[k], sizeof saved[k])) bad++;
-              if (pp_ld_u8(slot + 4) != (u8)(nat_peek_u32(slot + 4) >> 24)) bad++;
+              if (pp_ld_u8(slot + 4) != (u8)(n64_peek_u32(slot + 4) >> 24)) bad++;
               check("res_models_mirror_apply", bad == 0, "calls", i); }
         }
     }

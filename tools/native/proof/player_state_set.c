@@ -8,7 +8,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
+#include "native/layout.h"
 
 void player_state_set(s32 player, s32 value);
 

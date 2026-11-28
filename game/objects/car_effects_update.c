@@ -15,7 +15,7 @@
  */
 #include "render/car_native.h"
 #include "crash/crash.h"
-#include "native/nat_bounds.h"
+#include "native/array_bounds.h"
 void car_skids_update(s32 slot);
 
 void pp_car_effects_update(s16 player);
@@ -27,8 +27,8 @@ _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof
 void pp_car_effects_update(s16 player_w)
 {
     s32 player = (s32)(player_w);
-    const CarData *car = &NAT_AT(game_car, player);
-    const Car *model = &NAT_AT(cars, player);
+    const CarData *car = &ARRAY_AT(game_car, player);
+    const Car *model = &ARRAY_AT(cars, player);
     const u16 *effects = &model->sviscode[0];
     CarSlot *callback = car_slot_table(player);
     f32 elapsed;

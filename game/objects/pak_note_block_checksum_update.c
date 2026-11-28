@@ -9,11 +9,11 @@
  * ROM: 0x800B466C  pak_block_checksum
  *
  * Native: the handle is the ProfileRef of the profile (ProfileRef -> ProfileSlot -> ProfileData -> ProfileBlock, the note image:
- * native/nat_profile_blk.h); the block is the 76 bytes of the note image and its checksum word the first four (big-endian); the fold is
+ * native/profile_blk.h); the block is the 76 bytes of the note image and its checksum word the first four (big-endian); the fold is
  * pp_pak_block_checksum (save/pak_block_checksum.c). The slot's note (ProfileSlot.note, none for a profile without a pak note) is marked dirty over
  * the block by pp_pak_note_mark_dirty.
  */
-#include "native/nat_profile_blk.h"
+#include "native/profile_blk.h"
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
 

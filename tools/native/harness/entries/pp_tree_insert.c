@@ -6,8 +6,8 @@
  * (the nodes of the tree are made through priority_tree.root, dc-objects in tools/native/dc_headers.tsv).
  */
 #include "native/types.h"
-#include "native/nat.h"
-#include "../tools/native/harness/nat_ser.h"
+#include "native/layout.h"
+#include "../tools/native/harness/n64_ser.h"
 
 void pp_tree_insert(SndPriorityTree *t, SndPriorityNode **pp, SndPriorityNode *n);
 
@@ -16,8 +16,8 @@ static PPRet dc_thunk_pp_tree_insert(const PPArg *a)
     PPRet r;
 
     memset(&r, 0, sizeof r);
-    pp_tree_insert((SndPriorityTree *)nat_map_host(a[0].v.i), (SndPriorityNode **)nat_map_host(a[1].v.i),
-                   a[2].v.i ? (SndPriorityNode *)nat_obj_at(NAT_SID_SndPriorityNode, a[2].v.i) : NULL);
+    pp_tree_insert((SndPriorityTree *)n64_map_host(a[0].v.i), (SndPriorityNode **)n64_map_host(a[1].v.i),
+                   a[2].v.i ? (SndPriorityNode *)n64_obj_at(SID_SndPriorityNode, a[2].v.i) : NULL);
     return r;
 }
 const PPPortInfo dc_info_pp_tree_insert = { "tree_insert", 0x80098620u, "iii", 'v', 32, dc_thunk_pp_tree_insert, 'g' };

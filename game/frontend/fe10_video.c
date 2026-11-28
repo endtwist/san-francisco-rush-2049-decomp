@@ -15,8 +15,8 @@
  * and their text widths in video_adjust_box_width; their on-flags are video_options.countdown_box_on and confirm_box_on_flags[1]. The angle limits
  * of the name rows (hidden from 40 to 140 degrees, faded from 20 to 160, highlighted below 90) are the ROM's float constants.
  */
-#include "native/nat_host.h"
-#include "native/nat_gfx2d.h"
+#include "native/host.h"
+#include "native/gfx2d.h"
 #include "native/lang_table.h"
 #include "render/rdl_text.h"
 
@@ -77,9 +77,9 @@ static void rect(u32 x1, u32 y1, u32 x0, u32 y0)
 static void font_select(s32 font)
 {
 
-    nat_text_lock_take();
+    text_mutex_take();
     pp_text_font_set(font);
-    nat_text_lock_give();
+    text_mutex_give();
 }
 
 /* the string at byte offset off of the language string table */
@@ -91,7 +91,7 @@ static const u8 *lang_str(u32 off)
 /* string k of the menu table whose first index is the halfword at byte offset idx of the language header */
 static const u8 *menu_str(u32 idx, u32 k)
 {
-    return lang_table_string(lang_text.strings, (u32)nat_be16(lang_text.header, idx) * 4u + k * 4u);
+    return lang_table_string(lang_text.strings, (u32)bytes_be16(lang_text.header, idx) * 4u + k * 4u);
 }
 
 /* the string s centred on x 0xA0 at y 10 */
