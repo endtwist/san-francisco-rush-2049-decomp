@@ -1207,6 +1207,36 @@ static DCase *case_with_callee_reads(const DCase *c)
 }
 
 static u32 *g_fill_a, *g_fill_v; static u32 g_nfill;     /* --fill: the ROM constants of the image (parse_fill) */
+/* --fill-overlay FILE (repeatable; `ADDR VALUE` lines, hex, in address order): the .data / .rodata words of one code overlay that no function writes
+ * (tools/native/dc.py overlay_constants). The front end's overlay and the battle HUD's load at the same address (0x8038A400) and one's data lies over
+ * the other's code or .bss, so a case gets an overlay's words only when it shows that overlay loaded: it holds at least one nonzero word of the
+ * overlay with the overlay's value and none with another value (ovl_loaded). */
+#define DC_NOVL 4
+static struct { u32 *a, *v, n; } g_ovl[DC_NOVL];
+static u32 g_novl;
+static int ovl_find(u32 k, u32 phys, u32 *val)
+{
+    u32 lo = 0, hi = g_ovl[k].n;
+    while (lo < hi) { u32 m = (lo + hi) / 2; if (g_ovl[k].a[m] < phys) lo = m + 1; else hi = m; }
+    if (lo >= g_ovl[k].n || g_ovl[k].a[lo] != phys) return 0;
+    if (val) *val = g_ovl[k].v[lo];
+    return 1;
+}
+/* the overlays case c shows loaded, a bit per --fill-overlay file */
+static u32 ovl_loaded(const DCase *c)
+{
+    u32 mask = 0;
+    for (u32 k = 0; k < g_novl; k++) {
+        u32 same = 0, other = 0, v;
+        for (u32 i = 0; i < c->nw; i++)
+            if (ovl_find(k, c->w[3 * i] & ~3u, &v)) {
+                if (c->w[3 * i + 1] != v) other++;
+                else if (v) same++;
+            }
+        if (same && !other) mask |= 1u << k;
+    }
+    return mask;
+}
 static int run_case_f(const DCase *c)
 {
     if (!g_perturb_run && !getenv("DC_NO_CALLEE_READS")) c = case_with_callee_reads(c);
@@ -1215,6 +1245,11 @@ static int run_case_f(const DCase *c)
     memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
     if (g_perturb_run) for (u32 i = 0; i < g_nfill; i++) poke_word(gc_rdram, pp_scratch, g_fill_a[i], g_fill_v[i]);     /* the ROM constants (--fill) */
+    if (g_perturb_run) {                                    /* the constants of the overlay the case shows loaded (--fill-overlay) */
+        u32 loaded = ovl_loaded(c);
+        for (u32 k = 0; k < g_novl; k++)
+            if (loaded & (1u << k)) for (u32 i = 0; i < g_ovl[k].n; i++) poke_word(gc_rdram, pp_scratch, g_ovl[k].a[i], g_ovl[k].v[i]);
+    }
     for (u32 i = 0; i < c->nw; i++) poke_word(gc_rdram, pp_scratch, c->w[3 * i], c->w[3 * i + 1]);
     /* The stack arguments (the fifth on): the ROM's caller stores them in its outgoing argument area at sp + 0x10 before the call, and a callee
      * without a frame of its own may spill its argument registers there again (ai_path_nearest writes a_cur to sp + 0x10). The reference port takes
@@ -1438,10 +1473,26 @@ static int filled(u32 phys)
     while (lo < hi) { u32 m = (lo + hi) / 2; if (g_fill_a[m] < phys) lo = m + 1; else hi = m; }
     return lo < g_nfill && g_fill_a[lo] == (phys & ~3u);
 }
-static int kept(u32 phys)
+/* --fill-overlay FILE: the words of one overlay (g_ovl) */
+static void parse_fill_overlay(const char *path)
+{
+    FILE *f = fopen(path, "r");
+    unsigned a, v; u32 cap = 0;
+    if (!f) { fprintf(stderr, "dc: --fill-overlay %s: cannot open\n", path); exit(2); }
+    if (g_novl == DC_NOVL) { fprintf(stderr, "dc: more than %d --fill-overlay files\n", DC_NOVL); exit(2); }
+    while (fscanf(f, "%x %x", &a, &v) == 2) {
+        if (g_ovl[g_novl].n == cap) { cap = cap ? 2 * cap : 1024; g_ovl[g_novl].a = realloc(g_ovl[g_novl].a, cap * 4); g_ovl[g_novl].v = realloc(g_ovl[g_novl].v, cap * 4); }
+        g_ovl[g_novl].a[g_ovl[g_novl].n] = a & 0x1FFFFFFFu; g_ovl[g_novl].v[g_ovl[g_novl].n] = v; g_ovl[g_novl].n++;
+    }
+    fclose(f);
+    g_novl++;
+}
+/* a word the variants leave alone: a ROM constant (--fill, the words of an overlay the seed shows loaded: `loaded`, ovl_loaded), a dc-keep or dc-const word */
+static int kept(u32 phys, u32 loaded)
 {
     u32 a = 0x80000000u | phys;
     if (filled(phys)) return 1;
+    for (u32 k = 0; k < g_novl; k++) if ((loaded & (1u << k)) && ovl_find(k, phys & ~3u, NULL)) return 1;
     for (int i = 0; i < g_nkeep; i++) if (a >= g_keep_lo[i] && a <= g_keep_hi[i]) return 1;
     for (int i = 0; i < g_nconst; i++) if (a == g_const_a[i]) return 1;
     return 0;
@@ -1538,6 +1589,7 @@ static int perturb(const DCase *c, DCase *v, u64 seed, int n)
     }
     /* then random variants of one to three changes (an argument or an entry word each) */
     int nch = 1 + (int)(lcg(&s) % 3), changed = 0;
+    u32 loaded = ovl_loaded(c);
     for (int ch = 0; ch < nch; ch++) {
         int byarg = nargcand && (c->nw == 0 || lcg(&s) % 3 == 0);
         if (byarg) {
@@ -1548,7 +1600,7 @@ static int perturb(const DCase *c, DCase *v, u64 seed, int n)
         }
         for (u32 tries = 0; c->nw && tries < 16; tries++) {
             u32 j = lcg(&s) % c->nw;
-            if (ptr_like(v->w[3 * j + 1]) || kept(v->w[3 * j])) continue;
+            if (ptr_like(v->w[3 * j + 1]) || kept(v->w[3 * j], loaded)) continue;
             u32 nv = vary(v->w[3 * j + 1], &s);
             if (nv == v->w[3 * j + 1]) continue;
             v->w[3 * j + 1] = nv; changed = 1;
@@ -1860,6 +1912,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--relocate-ptrs") && i + 1 < argc) parse_relocate_ptrs(argv[++i]);
         else if (!strcmp(argv[i], "--const") && i + 1 < argc) parse_const(argv[++i]);
         else if (!strcmp(argv[i], "--fill") && i + 1 < argc) parse_fill(argv[++i]);
+        else if (!strcmp(argv[i], "--fill-overlay") && i + 1 < argc) parse_fill_overlay(argv[++i]);
         else if (!strcmp(argv[i], "--inline") && i + 1 < argc) parse_inline(argv[++i]);
         else if (!strcmp(argv[i], "--inline-queue") && i + 1 < argc) parse_inline_queue(argv[++i]);
         else if (!strcmp(argv[i], "--objects") && i + 1 < argc) g_objects = argv[++i];

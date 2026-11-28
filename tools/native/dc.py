@@ -1489,8 +1489,10 @@ def perturb(a, t, tree):
             env['LLVM_PROFILE_FILE'] = os.path.join(b.dir, 'ref_cov_%d.profraw' % os.getpid())
             if os.path.exists(cov):
                 os.unlink(cov)
-        romc = rom_constants(a.build or os.environ.get('DC_BUILD') or os.path.join(TMP, 'native-diffcheck-build'))
-        cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(min(a.t, 5)), '--perturb', str(a.perturb), '--perturb-out', out] + (['--fill', romc] if romc else []) + HDR.get(t.addr, []) + files
+        bdir = a.build or os.environ.get('DC_BUILD') or os.path.join(TMP, 'native-diffcheck-build')
+        romc = rom_constants(bdir)
+        ovlc = [x for p in overlay_constants(bdir) for x in ('--fill-overlay', p)]
+        cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(min(a.t, 5)), '--perturb', str(a.perturb), '--perturb-out', out] + (['--fill', romc] if romc else []) + ovlc + HDR.get(t.addr, []) + files
         r = subprocess.run(cmd, capture_output=True, text=True, env=env)
         if os.environ.get('DC_PERTURB_DEBUG'):
             print((r.stdout + r.stderr)[-3000:])
@@ -1563,6 +1565,52 @@ def rom_constants(build):
     os.replace(path + '.tmp', path)
     _ROMC[build] = path
     return path
+
+
+HEAP_POISON = 0x80095EC0      # heap_poison (game/memory/heap_poison.c): fills the free heap bytes, the place an overlay is loaded into later
+
+
+def overlay_constants(build):
+    """the constants of the code overlays, for the reference of --perturb (harness/dc_main.c --fill-overlay, a file per overlay): every word of an
+    overlay's .data / .rodata ($RUSH_RESOURCES/data/code/ovl_*/data_*.bin, named by its load address) that no function writes in the 22 recorded
+    sessions (tools/refactor/data/access_trace.tsv.gz). heap_poison's writes do not count: it fills the free heap before the overlay's load, a
+    DMA the trace does not hold, lands over the bytes. The overlays share their load address, so the harness gives a case the words of the overlay
+    the case shows loaded. A list of paths, written once per build directory ([] when the segments or the trace are missing)."""
+    key = (build, 'ovl')
+    if key in _ROMC:
+        return _ROMC[key]
+    import gzip
+    res = os.environ.get('RUSH_RESOURCES') or os.path.join(ROOT, 'Rush2049-Mac', 'Resources')
+    trace = os.path.join(ROOT, 'tools', 'refactor', 'data', 'access_trace.tsv.gz')
+    segs = []
+    for f in sorted(glob.glob(os.path.join(res, 'data', 'code', 'ovl_*', 'data_*.bin'))):
+        m = re.search(r'_([0-9A-Fa-f]{8})\.bin$', f)
+        if m:
+            segs.append((os.path.basename(os.path.dirname(f)), int(m.group(1), 16), open(f, 'rb').read()))
+    if not segs or not os.path.exists(trace):
+        _ROMC[key] = []
+        return []
+    written = set()
+    with gzip.open(trace, 'rt') as g:
+        next(g)
+        for l in g:
+            p = l.split('\t')
+            if len(p) > 4 and p[4] == 'W' and int(p[0], 16) != HEAP_POISON:
+                a, w = int(p[1], 16), int(p[2])
+                for x in range(a & ~3, a + w, 4):
+                    written.add(x)
+    paths = []
+    os.makedirs(build, exist_ok=True)
+    for name, base, data in segs:
+        out = ['%08X %08X' % (base + o, int.from_bytes(data[o:o + 4], 'big')) for o in range(0, len(data) & ~3, 4)
+               if not (base + o) & 3 and base + o not in written]
+        path = os.path.join(build, 'overlay_constants_%s.txt' % name)
+        with open(path + '.tmp', 'w') as f:
+            f.write('\n'.join(out) + '\n')
+        os.replace(path + '.tmp', path)
+        paths.append(path)
+    _ROMC[key] = paths
+    return paths
 
 
 def add_real_callee(ridx, addr, rtgt, calls, logans, have):
