@@ -50,6 +50,12 @@ uint32_t osViGetNextFramebuffer(void);
 void osViSetSpecialFeatures(uint32_t func);
 
 /* ---- the RSP and the RDP */
+/* the RSP's copy of the task osSpTaskLoad gives it (the original's tmp_task at 0x80036790): the sixteen words of the OSTask, its addresses physical */
+typedef struct NatRspTask {
+    uint32_t type, flags, ucode_boot, ucode_boot_size, ucode, ucode_size, ucode_data, ucode_data_size;
+    uint32_t dram_stack, dram_stack_size, output_buff, output_buff_size, data_ptr, data_size, yield_data_ptr, yield_data_size;
+} NatRspTask;
+NatRspTask *nat_hw_rsp_task(void);
 void osSpTaskLoad(OSScTask *task);
 void osSpTaskStartGo(OSScTask *task);
 int32_t osSpTaskYielded(OSScTask *task);

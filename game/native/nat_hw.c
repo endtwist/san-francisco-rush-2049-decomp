@@ -35,6 +35,7 @@
 #include "native/types.h"
 #include "native/nat_hw.h"
 #include "native/nat_kernel_view.h"
+#include "native/nat_gbi.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -284,12 +285,57 @@ void osViSetSpecialFeatures(uint32_t func)
 }
 
 /* ======================================================================== the RSP and the RDP */
-/* osSpTaskLoad copies the task into the RSP's own record with its pointers made physical and DMAs the microcode and its data
- * into IMEM / DMEM; a yielded task resumes from its yield buffer. The RSP is the host's and tasks complete atomically
- * (osSpTaskYielded answers 0), so there is nothing to load here. */
+/* osSpTaskLoad (_VirtualToPhysicalTask) copies the task's OSTask into the RSP's own record, its address words made physical as
+ * osVirtualToPhysical makes them (KSEG0 / KSEG1 masked to the physical address; any other address would need a TLB entry, and the game maps
+ * none: 0xFFFFFFFF), a zero word left zero. A yielded task resumes from its yield buffer: its data is the yield buffer, the task's yielded flag
+ * is cleared, and a loadable microcode is the word the yield saved at the end of the buffer. The record then goes to DMEM and the boot microcode to
+ * IMEM, which is the host RSP's part (osSpTaskStartGo). The host RSP never yields a task (tasks complete atomically, osSpTaskYielded answers 0), so
+ * the yield buffer keeps its .bss zero and the saved microcode word reads 0. */
+#define OS_TASK_YIELDED 0x1u
+#define OS_TASK_LOADABLE 0x4u
+static NatRspTask s_rsp_task;
+
+NatRspTask *nat_hw_rsp_task(void)
+{
+    return &s_rsp_task;
+}
+
+static uint32_t task_physical(uint32_t address)
+{
+    if (address == 0)
+        return 0;
+    if (address >> 30 == 2)         /* KSEG0 or KSEG1, the unmapped segments */
+        return address & 0x1FFFFFFFu;
+    return 0xFFFFFFFFu;
+}
+
 void osSpTaskLoad(OSScTask *task)
 {
-    (void)task;
+    NatRspTask *t = &s_rsp_task;
+
+    t->type = task->task_type;
+    t->flags = task->task_flags;
+    t->ucode_boot = task->ucode_boot;
+    t->ucode_boot_size = task->ucode_boot_size;
+    t->ucode = task_physical(task->ucode);
+    t->ucode_size = task->ucode_size;
+    t->ucode_data = task_physical(task->ucode_data);
+    t->ucode_data_size = task->ucode_data_size;
+    t->dram_stack = task_physical(task->dram_stack);
+    t->dram_stack_size = task->dram_stack_size;
+    t->output_buff = task_physical(task->rdp_buffer);
+    t->output_buff_size = task_physical(gfx_address_of(task->rdp_size));
+    t->data_ptr = task_physical(task->data_ptr);
+    t->data_size = task->data_size;
+    t->yield_data_ptr = task_physical(task->yield_data_ptr);
+    t->yield_data_size = task->yield_data_size;
+    if (t->flags & OS_TASK_YIELDED) {
+        t->ucode_data = t->yield_data_ptr;
+        t->ucode_data_size = t->yield_data_size;
+        task->task_flags &= ~OS_TASK_YIELDED;
+        if (t->flags & OS_TASK_LOADABLE)
+            t->ucode = 0;           /* the yield buffer's last word: never written (see above) */
+    }
 }
 
 /* osSpTaskStartGo: a graphics task goes to the host (the sp_task hook); an audio task is the host mixer's: the RSP part of the hardware layer
