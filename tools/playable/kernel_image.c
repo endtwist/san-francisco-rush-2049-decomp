@@ -518,7 +518,7 @@ static void kernel_image_compose(u8 *img)
         }
         for (unsigned i = 0; (r = nat_heap_record_nth(i)) != NULL; i++) {
             u32 lo = (r->heap->origin + r->pos) & 0x1FFFFFFFu, n = r->count > 1 ? r->count * r->stride : (r->bytes ? r->bytes : nat_structs[r->sid].n64_size);
-            if (lo <= a && a < lo + n) fprintf(stderr, "kernel_image: 0x%08X: heap record %s at 0x%08X count %u stride %u bytes %u active %d\n", a, nat_structs[r->sid].name, lo, r->count, r->stride, r->bytes, r->active);
+            if (lo <= a && a < lo + n) fprintf(stderr, "kernel_image: 0x%08X: heap record %s at 0x%08X count %u stride %u bytes %u active %d host %p\n", a, nat_structs[r->sid].name, lo, r->count, r->stride, r->bytes, r->active, r->host);
         }
         fprintf(stderr, "kernel_image: 0x%08X: page %02x%02x%02x%02x\n", a, img[a], img[a + 1], img[a + 2], img[a + 3]);
     }
