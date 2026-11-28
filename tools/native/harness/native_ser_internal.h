@@ -38,6 +38,7 @@ extern u8 *nat_ser_snap;
 typedef struct { u8 *host; const NatMember *m; u32 start; u8 kind, width; u32 count; } NatHome;
 int nat_ser_find_home(u32 pa, NatHome *h);
 u8 nat_ser_peek_byte(u32 pa);
+void nat_ser_each_arena(void (*fn)(u32 phys, u32 len));   /* the heap arenas' ranges in RDRAM */
 void nat_ser_patch_byte(u32 pa, u8 val);
 
 /* the host pointer of a pointer-like member's N64 word and back */
@@ -49,6 +50,7 @@ void nat_ser_import_roots(const u8 *img);
  * pointer to struct sid; the hook adds those of the typed pointer variables the module knows (diffcheck: dc_ptr_roots) */
 void nat_ser_array_bound_add(u32 v, s32 sid);
 void nat_ser_array_end_add(u32 v);    /* a place no record array of the import runs over */
+void nat_ser_array_end_insert(u32 v); /* the same after the import (a patch of a bank's words) */
 extern void (*nat_ser_bounds_hook)(const u8 *img);
 extern u32 nat_ser_peek_misses;     /* nat_map_peek: pointers that had no address */
 

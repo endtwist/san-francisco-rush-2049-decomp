@@ -195,6 +195,10 @@ static void dc_win_fill_(DcWin *w)
         }
     }
     memcpy(w->orig, w->buf, (size_t)n * es);
+    /* a byte copy stands for the bytes at its address while the call runs: a command the function emits with its address (a palette's or an image's load,
+     * gfx_address_of) names the original's address of the byte, as the address map does for the loaders' byte runs (nat_foreign_origin); dc_end removes it */
+    if (!w->kind && w->width == 1)
+        nat_foreign_add(base, n, w->buf, dc_reach_(w), 0, 0, "thunk");
 }
 
 /* a pointer variable of the state whose address lies in a host copy points into the copy (dc_commit) */
@@ -330,6 +334,9 @@ static void *dc_get(int i)
 /* the host copies go back: an element the function changed is written to its words, an unchanged one is not touched */
 static void dc_end(void)
 {
+    /* the byte runs of the call end first: the words a copy (or a post step) goes back to are the state's, not the copy's own bytes */
+    for (int k = 0; k < dc_nwin_; k++)
+        if (!dc_win_[k].kind && dc_win_[k].width == 1) nat_foreign_remove(dc_win_[k].buf);
     for (int i = 0; i < dc_npost_; i++) dc_post_[i]();
     dc_npost_ = 0;
     for (int k = 0; k < dc_nwin_; k++) {

@@ -193,6 +193,10 @@ void nat_scratch_export(u8 *scratch)
  * holds (kernel objects, hardware words, heap payload bytes that are no record, display lists). An address is read from the member / object /
  * run that holds it, else from the residue; a store goes the same way. Code that still thinks in addresses (the hand ports of game/boot,
  * game/frontend, ...) goes through nat_mem_*; converted code uses the members directly. */
+/* the residue views (nat_residue): the range and the bytes it was made with */
+#define NAT_RESIDUE_VIEWS 64
+static struct { u32 pa, len; u8 *made; } g_view[NAT_RESIDUE_VIEWS];
+static u32 g_nview;
 static u8 *g_own;                   /* one bit per word: the word may belong to a member or an object (a superset; never cleared) */
 #define OWN_BYTES (RDRAM_MAX >> 5)
 static void own_mark(u32 phys, u32 len)
@@ -245,6 +249,8 @@ void nat_attach(u8 *rdram, u8 *scratch)
     nat_code_image_hook = live_code_image;
     frame_blocks_place();
     nat_ser_snap = rdram;
+    for (u32 k = 0; k < g_nview; k++) free(g_view[k].made);
+    g_nview = 0;
     g_scr = scratch;
     g_scr0 = NULL;
     g_ncell = 0;
@@ -253,7 +259,11 @@ void nat_attach(u8 *rdram, u8 *scratch)
         u32 lo = PHYS(nat_roots[i].n64_base), hi = PHYS(nat_roots_end(i));
         if (hi > lo) own_mark(lo, hi - lo);
     }
-    nat_ser_arenas_own_mark();
+    /* the heap arenas and the objects the import made: their words are held as well (a store to an arena byte goes to the arena, which the export writes
+     * over the residue; to the residue alone it would be lost) */
+    nat_ser_each_arena(own_mark);
+    for (u32 k = 0; k < nat_ser_nobj; k++)
+        if (PHYS(nat_ser_obj[k].n64) < RDRAM_MAX) own_mark(PHYS(nat_ser_obj[k].n64), nat_ser_obj[k].size);
 }
 void nat_exclude_roots(u32 n64, u32 len)
 {
@@ -293,18 +303,56 @@ int nat_is_attached(void) { return nat_ser_attached; }
 void nat_attach_enable(void) { gc_mem_ops = &g_mem_ops; }
 
 /* The bytes [n64, n64 + len) as a host pointer into the residue (big-endian bytes, as the game reads them one by one): the zero-copy form of a byte view
- * of resource data. The words of the range that a member or object holds (the access trace made parts of resource blocks into untyped runs) are
- * written into the residue first, so the view is current when it is made; it is a read view (a store through it does not reach a member). */
+ * of resource data. The words of the range that a member, object, run or heap arena holds are written into the residue first, so the view is current
+ * when it is made. A store through the view to such a word reaches its holder when the views are flushed (nat_residue_flush: before the next view is
+ * made, which refreshes its words from the holders, and before the export): each view keeps the bytes it was made with, and a held byte that differs
+ * from them is written to the holder. */
+
+void nat_residue_flush(void)
+{
+    for (u32 k = 0; k < g_nview; k++) {
+        u32 pa = g_view[k].pa;
+        for (u32 i = 0; i < g_view[k].len; i++) {
+            u8 v = nat_ser_snap[pa + i];
+            if (v == g_view[k].made[i] || !own_word(pa + i)) continue;
+            nat_ser_patch_byte(pa + i, v);
+            g_view[k].made[i] = v;
+        }
+    }
+}
+
+static void residue_view_add(u32 pa, u32 len)
+{
+    u32 k;
+    for (k = 0; k < g_nview; k++)
+        if (g_view[k].pa == pa && g_view[k].len == len) break;
+    if (k == g_nview) {
+        if (g_nview == NAT_RESIDUE_VIEWS) {          /* the oldest view goes (flushed above) */
+            free(g_view[0].made);
+            memmove(&g_view[0], &g_view[1], (NAT_RESIDUE_VIEWS - 1) * sizeof g_view[0]);
+            g_nview--;
+            k = g_nview;
+        }
+        g_view[k].pa = pa;
+        g_view[k].len = len;
+        g_view[k].made = malloc(len ? len : 1);
+        g_nview++;
+    }
+    memcpy(g_view[k].made, nat_ser_snap + pa, len);
+}
+
 u8 *nat_residue(u32 n64, u32 len)
 {
     u32 pa = PHYS(n64);
     if (!nat_ser_attached || n64 < 0x80000000u || pa >= RDRAM_MAX) return NULL;
     if (len > RDRAM_MAX - pa) len = RDRAM_MAX - pa;
+    nat_residue_flush();
     {
         u32 w1 = (pa + (len ? len : 1) - 1) >> 2;
         for (u32 w = pa >> 2; w <= w1; w++)
             if ((g_own[w >> 3] >> (w & 7)) & 1) pb32(nat_ser_snap + (w << 2), nat_mem_r32(0x80000000u | (w << 2)));
     }
+    residue_view_add(pa, len);
     return nat_ser_snap + pa;
 }
 

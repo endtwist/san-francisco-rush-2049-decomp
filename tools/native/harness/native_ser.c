@@ -21,6 +21,7 @@
 #include "nat_ser.h"
 #include "native_ser_internal.h"
 #include "native/nat_heap.h"
+#include "native/nat_overrun.h"
 #include "boot/boot_vi.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -109,12 +110,21 @@ static void ser_arena_add(u32 n64, u32 size, u8 *bytes, void *owner)
     if (g_narenas == g_arenascap) { g_arenascap = g_arenascap ? g_arenascap * 2 : 8; g_arenas = realloc(g_arenas, g_arenascap * sizeof *g_arenas); }
     g_arenas[g_narenas].n64 = n64; g_arenas[g_narenas].size = size; g_arenas[g_narenas].bytes = bytes; g_arenas[g_narenas].owner = owner; g_arenas[g_narenas].imported = 0;
     g_narenas++;
-    if (nat_ser_live) nat_ser_live->own_mark(PHYS(n64), size);    /* the live view reads and writes the arena's bytes, which the export writes */
+    if (nat_ser_live && PHYS(n64) < RDRAM_MAX) nat_ser_live->own_mark(PHYS(n64), size < RDRAM_MAX - PHYS(n64) ? size : RDRAM_MAX - PHYS(n64));   /* the live view reads and writes its bytes through the arena */
 }
-/* the live view (nat_attach) marks the bytes of every arena made before it as held: an address access of a heap byte goes to the arena, not the residue */
+/* the heap arenas' ranges below RDRAM_MAX (the live view: their words are held, the export writes the arena over the residue) */
+void nat_ser_each_arena(void (*fn)(u32 phys, u32 len))
+{
+    for (u32 i = 0; i < g_narenas; i++) {
+        u32 lo = PHYS(g_arenas[i].n64), n = g_arenas[i].size;
+        if (lo >= RDRAM_MAX) continue;
+        fn(lo, n < RDRAM_MAX - lo ? n : RDRAM_MAX - lo);
+    }
+}
+/* the live view (nat_attach) marks the bytes of every arena made before it as held (w6-heap; nat_attach now marks them through nat_ser_each_arena) */
 void nat_ser_arenas_own_mark(void)
 {
-    if (nat_ser_live) for (u32 i = 0; i < g_narenas; i++) nat_ser_live->own_mark(PHYS(g_arenas[i].n64), g_arenas[i].size);
+    if (nat_ser_live) nat_ser_each_arena(nat_ser_live->own_mark);
 }
 static void ser_arena_remove(const u8 *bytes)
 {
@@ -743,6 +753,20 @@ void nat_ser_array_end_add(u32 v)
     if (g_nbnd == g_bndcap) { g_bndcap = g_bndcap ? 2 * g_bndcap : 64; g_bnd = realloc(g_bnd, g_bndcap * sizeof *g_bnd); }
     g_bnd[g_nbnd].phys = PHYS(v); g_bnd[g_nbnd].sid = -1; g_nbnd++;
 }
+/* the same after the import (a bank another thread's switch event loads: its words come in a patch): the place goes in at its sorted position */
+void nat_ser_array_end_insert(u32 v)
+{
+    u32 n = g_nbnd, k;
+
+    nat_ser_array_end_add(v);
+    if (g_nbnd == n) return;
+    for (k = n; k > 0 && g_bnd[k - 1].phys > g_bnd[n].phys; k--) {}
+    if (k != n) {
+        ArrBound b = g_bnd[n];
+        memmove(&g_bnd[k + 1], &g_bnd[k], (size_t)(n - k) * sizeof *g_bnd);
+        g_bnd[k] = b;
+    }
+}
 static void array_bounds_build(const u8 *img)
 {
     g_nbnd = 0;
@@ -1121,6 +1145,7 @@ void nat_ser_import_roots(const u8 *rdram)
 void nat_export(u8 *rdram)
 {
     nat_ser_init_tables();
+    nat_overrun_flush();      /* the bytes the code changed in an overrun view (an index past a native array) are in their homes first */
     u32 order[64], norder = 0;
     for (u32 k = 0; k < g_narenas && norder < 64; k++) {   /* largest first: a heap inside a block of another writes its bytes over the outer's copy */
         u32 j = norder++;
@@ -1838,10 +1863,43 @@ void nat_obj_free_range(u32 n64, u32 len)
 
 /* ------------------------------------------------------------------------------------------------- patching */
 
+/* the end (N64 offset past its last byte) of the members of each record type, as a running maximum over the members of the type in offset order:
+ * member_end_max[first + i] is the furthest end of members 0..i of the type. home_in_struct finds the members that can hold a byte with it instead of
+ * testing every member (a record type of thousands of members made a lookup per byte a walk of all of them) */
+static u32 *member_end_max;
+static void member_end_max_init(void)
+{
+    member_end_max = malloc((size_t)(nat_nmembers ? nat_nmembers : 1) * sizeof *member_end_max);
+    for (u32 sid = 0; sid < nat_nstructs; sid++) {
+        const NatStruct *s = &nat_structs[sid];
+        u32 mx = 0;
+        for (u32 i = 0; i < s->nmem; i++) {
+            const NatMember *m = &nat_members[s->first + i];
+            u32 end = m->n64_off + (m->kind == NAT_BYTES ? m->count : m->count ? (m->count - 1) * m->es + m->width : 0);
+            if (end > mx) mx = end;
+            member_end_max[s->first + i] = mx;
+        }
+    }
+}
+
+/* the member of record type s (element at elem_phys, native element eh) that holds byte pa: the first one in member order that does */
 static int home_in_struct(const NatStruct *s, u8 *eh, u32 elem_phys, u32 pa, NatHome *h)
 {
-    const NatMember *m = &nat_members[s->first];
-    for (u32 i = 0; i < s->nmem; i++, m++) {
+    const NatMember *m;
+    u32 off = pa - elem_phys, lo = 0, hi = s->nmem, first = s->nmem;
+
+    if (!member_end_max) member_end_max_init();
+    if (pa < elem_phys) return 0;
+    while (lo < hi) {                       /* members 0..lo-1 start at or before off: only they can hold the byte */
+        u32 mid = (lo + hi) / 2;
+        if (nat_members[s->first + mid].n64_off <= off) lo = mid + 1; else hi = mid;
+    }
+    for (u32 i = lo; i-- > 0;) {            /* back while a member at or before i reaches past off; the lowest one that holds the byte is the home */
+        if (member_end_max[s->first + i] <= off) break;
+        first = i;
+    }
+    m = &nat_members[s->first + (first < s->nmem ? first : 0)];
+    for (u32 i = first; i < lo; i++, m++) {
         if (m->kind == NAT_BYTES) {
             u32 st = elem_phys + m->n64_off;
             if (pa >= st && pa < st + m->count) { h->host = eh + m->native_off; h->m = m; h->start = st; h->kind = NAT_BYTES; h->width = 1; h->count = m->count; return 1; }
@@ -2134,9 +2192,21 @@ void nat_compose(const u8 *src, u8 *dst)
 
 /* ------------------------------------------------------------------------------------------------- the hooks (native/nat.h nat_ser_hooks) */
 static int ser_state_from_image(void) { return !nat_ser_attached; }
+/* the bytes an index past a native array names (game/native/nat_overrun.h): through the homes of the address map, the residue included */
+static void ser_bytes_read(u32 n64, u8 *dst, u32 n)
+{
+    nat_ser_init_tables();
+    for (u32 i = 0; i < n; i++) dst[i] = nat_ser_peek_byte(PHYS(n64) + i);
+}
+static void ser_bytes_write(u32 n64, const u8 *src, u32 n)
+{
+    nat_ser_init_tables();
+    for (u32 i = 0; i < n; i++) nat_ser_patch_byte(PHYS(n64) + i, src[i]);
+}
 static const NatSerHooks ser_hooks = {
     ser_record_add, ser_record_remove, ser_arena_add, ser_arena_remove, nat_obj_free_range,
     ser_records_read, ser_records_write, ser_roots_poison, ser_state_from_image,
+    ser_bytes_read, ser_bytes_write,
 };
 /* linking the serializer routes the game's registrations to its object table */
 __attribute__((constructor)) static void ser_hooks_install(void) { nat_ser_hooks = &ser_hooks; }

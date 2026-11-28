@@ -249,7 +249,7 @@ static void row_value(u8 *buf, s32 kind, s32 x, s32 y)
         break;
     case 9: print_int(buf, x, y, options.battle_kill_limit); break;
     case 10: print_int(buf, x, y, options.battle_time_limit_minutes); break;
-    case 11: put(x, y, onoff(0x20, options.value != 0)); break;
+    case 11: put(x, y, onoff(0x20, options.battle_penalty_option != 0)); break;   /* NEG POINTS: the option byte +0x28 */
     case 12: put(x, y, onoff(0x20, hhigh != 0)); break;
     case 13:
         if (game_mode == 3) {
