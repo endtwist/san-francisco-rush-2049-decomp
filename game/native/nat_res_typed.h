@@ -45,7 +45,8 @@ void nat_res_typed_drop(int slot);                       /* the slot's objects g
 void nat_res_typed_forget(const void *block, u32 size);  /* the block (size bytes) is freed or loaded again: the objects made inside it go */
 void nat_res_typed_reset(void);                          /* every slot's objects go (a new test state) */
 /* the export tools (the G-ram image, tools/playable/kernel_image.c): every slot's resource serialized at its block (nl_res_serialize: the bytes the
- * original's loader leaves there, its typed records with their pointers as addresses) over an image of the console memory of `size` bytes */
+ * original's loader leaves there, its typed records with their pointers as addresses) over an image of the console memory of `size` bytes, and over
+ * that the game's records over the block's bytes (the views the game reads and writes them through after the load) */
 void nat_res_typed_image(u8 *img, u32 size);
 /* The test harness's view of the loader objects at their original places (the address map of an attached state): called with each record array and chunk
  * of a slot as it is made (origin, the original's bytes, the host object) and with each host object as its slot is dropped; NULL in the game. */

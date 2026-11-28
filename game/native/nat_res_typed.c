@@ -417,11 +417,46 @@ void gfx_resource_bytes(u32 phys, u8 *dst, u32 n)
     }
 }
 
+/* the active records over heap payloads (nat_heap.h views) that lie in [lo, lo + n) of the image: the game's records over a resource's bytes (a
+ * venue's animation keys and placement scenes) hold what the game wrote there after the load */
+static void heap_records_over(u8 *img, u32 size, u32 lo, u32 n)
+{
+    static u8 *tmp;
+    static size_t tmp_size;
+    const NatHeapRecord *r;
+    unsigned i;
+
+    for (i = 0; (r = nat_heap_record_nth(i)) != NULL; i++) {
+        u32 rlo = (r->heap->origin + r->pos) & 0x1FFFFFFFu;
+        u32 rn = r->count > 1 ? r->count * r->stride : (r->bytes ? r->bytes : nat_structs[r->sid].n64_size);
+
+        if (!r->active || rlo < lo || rlo + rn > lo + n || rlo + rn > size)
+            continue;
+        if (rn > tmp_size) {
+            tmp_size = rn;
+            tmp = realloc(tmp, tmp_size);
+            if (tmp == NULL) pp_fault("nat_res_typed_image: out of host memory", rn);
+        }
+        nat_heap_read(nat_heap_place(r->heap, r->pos), tmp, rn);
+        memcpy(img + rlo, tmp, rn);
+    }
+}
+
+/* a place a resource's record names outside the resources' objects (nl_outside_n64): its origin (a heap block, a frame block, a root) */
+static u32 outside_word(const void *p)
+{
+    u32 word;
+
+    return gfx_origin_of(p, &word) ? word : 0;
+}
+
 void nat_res_typed_image(u8 *img, u32 size)
 {
     static u8 *buf;
     static size_t cap;
     int i;
+
+    nl_outside_n64 = outside_word;
 
     for (i = 0; i < TYPED_SLOTS; i++) {
         const TypedSlot *t = &typed[i];
@@ -439,6 +474,7 @@ void nat_res_typed_image(u8 *img, u32 size)
         if (nl_res_serialize(t->res, buf, n) != n || at >= size)
             continue;
         memcpy(img + at, buf, n < size - at ? n : size - at);
+        heap_records_over(img, size, at, (u32)n);
     }
 }
 
