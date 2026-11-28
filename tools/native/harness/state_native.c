@@ -30,6 +30,7 @@
 #include "../../../game/boot/boot.h"
 #include "../../../game/boot/boot_libultra.h"   /* OSTimer: the timer list sentinel (bl_timer_sentinel) */
 #include "native/nat_gfx3d.h"         /* frame_dl, vtx_buffer: the frame outputs at their typed origins */
+#include "dc_frame_words.h"
 #include "native/nat_data_section.h"  /* nat_code_image_hook: the decoder's output places of a code image */
 #include "runtime/pp_shadow.h"
 #define DC_PI_REQUESTS_EXTRA 32u           /* PI requests past pi_request_count a call may append (dc-objects: pi_requests) */
@@ -118,17 +119,6 @@ static void snd_queue_export(u8 *rdram)
 #define PATCHED_MAX 8192
 static u32 patched[PATCHED_MAX];
 static unsigned npatched;
-
-/* the words (physical addresses) an answered callee's recorded effect was applied to, for an export step that tells them from the words the native code wrote
- * (dc_g3.h dc_fb_export_) */
-unsigned dc_native_patched_words(const u32 **words)
-{
-    *words = patched;
-    return npatched;
-}
-
-/* a function's step after the native state is written back into the image (dc-pre statements set it: dc_g3.h dc_frame_blocks) */
-void (*dc_export_hook)(u8 *rdram);
 
 /* ---- the host locks ------------------------------------------------------------------------------------------------------------------------
  * The input lock, the serial interface lock (Controller Pak, controllers, rumble), the sound command lock and the font mutex (0x801461D0, nat_text_lock) are host queues (nat_host.c), not members of the native state; the original kept
@@ -960,13 +950,18 @@ static void dc_level_ctrl_import(const u8 *img);   /* below: the control words o
  * segment's .bss places of the original, 0x800586D0 / 0x8006A090 for the blocks, 0x80161498 + 51200 * frame for the vertices), so gfx_address_of of a place in
  * them is that word and gfx_object_at of the word is the place. The import gives the case's words the same places: the blocks and buffers are entered in the
  * address map at those origins before the state is imported (so a cursor word, gfxp or gfx_frame.block, names its place in the block, not a token), as
- * pointer-only runs (element runs: the export does not copy their host bytes), and the command area of each block starts as the case's words; the export
- * writes the command words the call changed, in the image's byte order. */
+ * element runs (the export does not copy their host bytes), and every word of them starts as the case's word, converted to its typed members
+ * (dc_frame_words.h: the head's halfwords, bytes and matrix words, the commands, the vertices). This is the one place the frame outputs enter and leave the
+ * state: the export writes each word the call changed, as its members make it, in the image's byte order (a word a callee's recorded effect wrote stays as
+ * applied). */
 #define DC_FRAME_BLOCK_A 0x800586D0u          /* nat_res_typed.c FRAME_BLOCK_ORIGIN_A */
 #define DC_FRAME_BLOCK_B 0x8006A090u          /* FRAME_BLOCK_ORIGIN_B */
 #define DC_VTX_BUFFER 0x80161498u             /* VTX_BUFFER_ORIGIN */
+#define DC_FRAME_WORDS ((u32)sizeof(FrameDl) / 4u)
+#define DC_VTX_WORDS (GFX3D_VTX_BYTES / 4u)
 static const u32 dc_frame_origin[2] = { DC_FRAME_BLOCK_A, DC_FRAME_BLOCK_B };
-static GfxCmd dc_frame_entry[2][GFX3D_CMDS];
+static u32 dc_frame_entry[2][DC_FRAME_WORDS];
+static u32 dc_vtx_entry[2][DC_VTX_WORDS];
 static void dc_frame_outputs_import(const u8 *rdram)
 {
     static int mapped;
@@ -980,24 +975,34 @@ static void dc_frame_outputs_import(const u8 *rdram)
         mapped = 1;
     }
     for (f = 0; f < 2; f++) {
-        for (i = 0; i < GFX3D_CMDS; i++) {
-            frame_dl[f].cmds[i].w0 = img_word(rdram, dc_frame_origin[f] + GFX3D_CMD_OFFSET + 8 * i);
-            frame_dl[f].cmds[i].w1 = img_word(rdram, dc_frame_origin[f] + GFX3D_CMD_OFFSET + 8 * i + 4);
+        for (i = 0; i < DC_FRAME_WORDS; i++) {
+            dc_frame_entry[f][i] = img_word(rdram, dc_frame_origin[f] + 4 * i);
+            dc_frame_word_set(&frame_dl[f], 4 * i, dc_frame_entry[f][i]);
         }
-        memcpy(dc_frame_entry[f], frame_dl[f].cmds, sizeof dc_frame_entry[f]);
+        for (i = 0; i < DC_VTX_WORDS; i++) {
+            dc_vtx_entry[f][i] = img_word(rdram, DC_VTX_BUFFER + GFX3D_VTX_BYTES * f + 4 * i);
+            dc_vtx_word_set(&vtx_buffer[f][i / 4], i % 4, dc_vtx_entry[f][i]);
+        }
     }
 }
 static void dc_frame_outputs_export(u8 *rdram)
 {
     unsigned f, i;
 
-    for (f = 0; f < 2; f++)
-        for (i = 0; i < GFX3D_CMDS; i++) {
-            u32 a = dc_frame_origin[f] + GFX3D_CMD_OFFSET + 8 * i;
+    for (f = 0; f < 2; f++) {
+        for (i = 0; i < DC_FRAME_WORDS; i++) {
+            u32 a = dc_frame_origin[f] + 4 * i;
+            u32 w = dc_frame_word_get(&frame_dl[f], 4 * i);
 
-            if (frame_dl[f].cmds[i].w0 != dc_frame_entry[f][i].w0 && !was_patched(a)) img_put(rdram, a, frame_dl[f].cmds[i].w0);
-            if (frame_dl[f].cmds[i].w1 != dc_frame_entry[f][i].w1 && !was_patched(a + 4)) img_put(rdram, a + 4, frame_dl[f].cmds[i].w1);
+            if (w != dc_frame_entry[f][i] && !was_patched(a)) img_put(rdram, a, w);
         }
+        for (i = 0; i < DC_VTX_WORDS; i++) {
+            u32 a = DC_VTX_BUFFER + GFX3D_VTX_BYTES * f + 4 * i;
+            u32 w = dc_vtx_word_get(&vtx_buffer[f][i / 4], i % 4);
+
+            if (w != dc_vtx_entry[f][i] && !was_patched(a)) img_put(rdram, a, w);
+        }
+    }
 }
 
 /* The decoder's output word of a code image (boot_spine.c inflate_rom_to: outptr, the overlay loads) is a place of the run nat_code_image_place makes for
@@ -1107,7 +1112,6 @@ void dc_native_export(u8 *rdram, u8 *scratch)
     export_made(rdram);
     if (dc_made_ready) { pif_export(rdram); pfs_export(rdram); }
     if (dc_made_ready) vi_clock_export(rdram);
-    if (dc_export_hook) dc_export_hook(rdram);
 }
 
 /* a word of an original queue record whose queue is a host queue natively (the table of export_made): an answered callee or another thread of the recording

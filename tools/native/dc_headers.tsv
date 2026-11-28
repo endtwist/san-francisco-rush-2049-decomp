@@ -542,8 +542,6 @@ game/frontend/results_order_build.c	dc-direct: 0x800D2128=hud/time_to_digits.c  
 game/frontend/pause_panel_clear.c	dc-direct: 0x800B358C=hud/RemoveBlit.c, 0x800B45BC=audio/ui_boxes_release_all.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
 game/audio/results_menu_close.c	dc-direct: 0x800B358C=hud/RemoveBlit.c, 0x800B45BC=audio/ui_boxes_release_all.c, 0x800F857C=frontend/results_menu_boxes_set.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
 game/audio/audio_options_anim.c	dc-direct: 0x8008B0D8=render/scene_node_show.c, 0x8008B32C=math/mat3_scale.c, 0x8008D870=render/scene_node_tex_set.c, 0x800B24EC=hud/MBOX_FindTexture_Err.c, 0x800B5898=math/mat3_tilt_x.c, 0x800B5940=math/mat3_turn_z.c   (the converted callees run for real in both builds, so a perturbed variant reaches the same callee words)
-game/frontend/gfx_frame_begin.c	dc-include: "dc_g3.h"
-game/frontend/gfx_frame_begin.c	dc-pre: dc_frame_blocks();   (the frame display-list blocks are native objects: registered at the addresses taskrec[i].commands holds, the appended commands written back into the image: dc_g3.h)
 game/frontend/res_record_find_by_name.c	dc-inline: 0x80092C58, 0x80092DCC   (bsearch and strncpy: the native code searches and copies the name itself, so the reference of a perturbed variant runs them for real too)
 game/frontend/options_menu_setup.c	dc-inline: 0x80007C68   (memcpy: the native code copies directly, so the reference of a perturbed variant runs it for real too)
 game/render/video_options_draw.c	dc-inline: 0x80007C68   (memcpy: the native code copies directly, so the reference of a perturbed variant runs it for real too)
@@ -1050,8 +1048,6 @@ game/save/lang_res_swap.c	dc-pre: dc_heap_block_seed(dc_res_slot_payload((u32)la
 game/boot/boot_gfx.c	dc-include: "dc_text.h"
 game/boot/boot_gfx.c	dc-pre: dc_text_resources_open();   (audio_init runs for real inside it: the resource requests of the audio resources read the resources folder, their bytes reach the state through dc_res_offline_sink, dc_text.h)
 game/boot/game_late_init.c	dc-include: "dc_text.h"
-game/boot/game_late_init.c	dc-include: "dc_g3.h"
-game/boot/game_late_init.c	dc-pre: dc_frame_blocks();   (the frame display-list blocks are native objects registered at the original's addresses (0x800586D0, 0x8006A090): game_late_init points taskrec, gfx_frame and gfxp into them, and the export maps those pointers back, dc_g3.h)
 game/boot/game_late_init.c	dc-pre: dc_text_resources_open();   (audio_init runs for real inside it: the resource requests of the audio resources read the resources folder, their bytes reach the state through dc_res_offline_sink, dc_text.h)
 game/boot/game_late_init.c	dc-inline: 0x80006A00, 0x800075E0   (osCreateMesgQueue and the post of the token: the font lock is a host queue the native code makes through nat_text_lock, a native queue operation, not a registry call)
 game/boot/boot_spine.c	dc-inline: 0x80007270, 0x800075E0   (osRecvMesg / osSendMesg: the Controller Pak lock and the SI event queue are native queue operations of bsp_pad_read, not registry calls; their switch points are matched to the recorded calls)
