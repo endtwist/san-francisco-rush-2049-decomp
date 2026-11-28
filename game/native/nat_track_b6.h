@@ -14,6 +14,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/loaders/nl_gen.h"
+#include "native/nat_bounds.h"
 
 /* The road tables road_data_load decodes (game/audio/road_data_load.c), read in place: the branch records road_graph.branches->b
  * (road_graph.branch_count of them, each with the run of its points), the point table route_pts->pts (track_state_block.vertex_count points: the
@@ -40,20 +41,20 @@ static inline RoadView road_view(void)
 
 static inline const RoadBranch *road_branch(const RoadView *v, s32 i)
 {
-    return &v->branch[nat_idx(i, ROAD_TABLE_BRANCHES)];
+    return &NAT_AT_RUN(v->branch, ROAD_TABLE_BRANCHES, i);
 }
 
 /* point `i` of a branch's run (the runs lie in the point table, one after the other: a point past the run is a point of the next; the index
  * is at most the table's capacity) */
 static inline const RoadPoint *branch_point(const RoadBranch *b, s32 i)
 {
-    return &b->pts[nat_idx(i, ROAD_TABLE_POINTS)];
+    return &NAT_AT_RUN(b->pts, ROAD_TABLE_POINTS, i);
 }
 
 /* point `i` of the point table */
 static inline const RoadPoint *road_point(s32 i)
 {
-    return &route_pts->pts[nat_idx(i, ROAD_TABLE_POINTS)];
+    return &NAT_AT(route_pts->pts, i);
 }
 
 static inline s16 cp_first_point(const Checkpoint *c, s32 path)
@@ -89,7 +90,7 @@ _Static_assert(offsetof(Checkpoint, index) == offsetof(Checkpoint, second_point_
                "the section window halfwords of a checkpoint row are not consecutive");
 static inline s16 cp_node_window(s32 i, s32 node)
 {
-    const Checkpoint *c = &checkpoints[nat_idx(i, 10)];
+    const Checkpoint *c = &NAT_AT(checkpoints, i);
 
     switch (nat_idx(node, 15)) {
     case 0: return c->second_point;

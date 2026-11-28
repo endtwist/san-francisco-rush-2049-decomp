@@ -11,7 +11,6 @@
  * Native: the road descriptors are a typed RoadView, the checkpoint rows checkpoints[] with their tail cells, the section count cp_hdr.count.
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
 #include "native/nat_track_b6.h"
 #include "native/nat_bounds.h"
 
@@ -27,7 +26,7 @@ static s16 section_window(s32 checkpoint, s32 node)
         return cp_second_point(c, node);
     if (node == 5)
         return c->index;
-    return checkpoint_cells_tail[checkpoint].cell[NAT_IDX(node - 6, 4)];
+    return NAT_AT(NAT_AT(checkpoint_cells_tail, checkpoint).cell, node - 6);
 }
 
 s32 road_node_section_find(const RoadView *road, s32 node, s32 pos, s32 *out, s32 depth)

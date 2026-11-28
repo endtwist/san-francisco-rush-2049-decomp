@@ -58,7 +58,7 @@ void carsetup(Car *m)
     car = NAT_AT(car_spec_table, type).spec;
     m->params = &NAT_AT(car_tunes, m->tune_type);
     m->tires = (CarSpec *)car;
-    m->wing_torque_gain = NAT_AT(car_param_vals.v, car_param_idx.v[NAT_IDX(mode * 13 + type, 68)]);
+    m->wing_torque_gain = NAT_AT(car_param_vals.v, NAT_AT(car_param_idx.v, mode * 13 + type));
     m->mass_scale = car_mass_scale_calc(m);
     mass_delta = NAT_AT(mass_part_value, m->mass_type).value - k_car_mass.part_reference_spring;
     type = m->car_type;

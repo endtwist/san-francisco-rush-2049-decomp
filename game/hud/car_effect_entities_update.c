@@ -14,7 +14,6 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
 #include "native/nat_pool.h"
 
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);   /* render/scene_node_free.c */
@@ -96,7 +95,7 @@ void pp_car_effect_entities_update(void)
             else
                 scene_node_show(puff_handle(puff), 0, 1 << (player->view_slot & 31));
             flags = &NAT_AT(carflags, car).flags;
-            if ((&NAT_AT(cars, car).sviscode[0])[nat_idx(type, 4)] != 2 || aspeed < 10) {
+            if (NAT_AT_RUN(&NAT_AT(cars, car).sviscode[0], 4, type) != 2 || aspeed < 10) {
                 switch ((s32)type) {
                 case 0:
                     *flags = *flags & (u32)~256;
@@ -132,7 +131,7 @@ void pp_car_effect_entities_update(void)
             }
             {
                 const f32 *wheel = player->dr_tirepos_0_dr_tirepos;
-                const f32 *w = wheel + nat_idx(type, 4) * 3;
+                const f32 *w = &NAT_AT_RUN(wheel, 12, type * 3);
 
                 puff->position[0] = w[0];
                 puff->position[1] = w[1];
@@ -144,7 +143,7 @@ void pp_car_effect_entities_update(void)
             puff->position[1] = puff->position[1] + 1.25f;
             puff->timer = puff->timer - tick_dt;
             if (puff->timer <= 0.0f) {
-                pp_resource_set_frame(puff->index, NAT_AT(texframes, 196 + 9 + nat_idx(puff->frame, 9)).res_id);
+                pp_resource_set_frame(puff->index, NAT_AT(texframes, 196 + 9 + puff->frame).res_id);
                 puff->frame = (s16)(puff->frame + 1);
                 if (puff->frame >= 8)
                     puff->frame = 0;
@@ -212,7 +211,7 @@ void pp_car_effect_entities_update(void)
             puff->timer = puff->timer - tick_dt;
             if (puff->timer <= 0.0f) {
                 if (expansion_pak || track_index >= 6) {
-                    pp_resource_set_frame(puff->index, NAT_AT(texframes, 196 + nat_idx(puff->frame, 9)).res_id);
+                    pp_resource_set_frame(puff->index, NAT_AT(texframes, 196 + puff->frame).res_id);
                     if (puff->flags & 1) {
                         puff->frame = (s16)(puff->frame + 1);
                         if (puff->frame >= 8)

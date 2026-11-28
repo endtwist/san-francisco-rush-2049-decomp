@@ -13,7 +13,6 @@
  *
  * ROM: 0x800AFD5C
  */
-#include "native/nat_idx.h"
 #include "camera/camera_native.h"
 #include "native/nat_bounds.h"
 
@@ -45,7 +44,7 @@ static void skid_tire_update(SkidMark *ns, s16 slot, u32 tire, const u8 rgba[4])
 
     skid_quad_init(ns, slot, tire, rgba);
     for (i = 0; i < 3; i++)
-        a[i] = wheel_pos[NAT_IDX(tire * 3 + i, 12)] - ns->start[i];
+        a[i] = NAT_AT_RUN(wheel_pos, 12, tire * 3 + i) - ns->start[i];
     lensq = (a[0] * a[0] + a[1] * a[1]) + a[2] * a[2];
     if (ns->len_sq > 0.0f) {
         len = sqrtf(lensq);

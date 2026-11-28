@@ -6,8 +6,8 @@
  *
  * ROM: 0x800B358C (160 bytes)
  */
-#include "native/nat_idx.h"
 #include "native/types.h"
+#include "native/nat_bounds.h"
 
 void RemoveBlit(Blit *blit)
 {
@@ -15,13 +15,13 @@ void RemoveBlit(Blit *blit)
 
     while (blit != NULL) {
         for (i = 0; i < hud.blit_active_count; i++) {
-            if (blit == blit_pool[nat_idx(i, 200)].blit)
+            if (blit == NAT_AT(blit_pool, i).blit)
                 break;
         }
-        ui_sprites[nat_idx(blit->render_slot, 203)].hidden = 2;
+        NAT_AT(ui_sprites, blit->render_slot).hidden = 2;
         hud.blit_active_count = hud.blit_active_count - 1;
-        blit_pool[nat_idx(i, 200)].blit = blit_pool[nat_idx(hud.blit_active_count, 200)].blit;
-        blit_pool[nat_idx(hud.blit_active_count, 200)].blit = blit;
+        NAT_AT(blit_pool, i).blit = NAT_AT(blit_pool, hud.blit_active_count).blit;
+        NAT_AT(blit_pool, hud.blit_active_count).blit = blit;
         blit = blit->child;
     }
 }

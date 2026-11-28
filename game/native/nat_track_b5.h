@@ -7,6 +7,7 @@
 #define NAT_TRACK_B5_H
 #include "native/nat_idx.h"
 #include "native/types.h"
+#include "native/nat_bounds.h"
 
 /* a node of the collision grid (20 bytes in the resource): next sibling index (-1 ends the chain), quadrant mask, rectangle
  * (upper bounds exclusive) and the four child indices */
@@ -60,7 +61,7 @@ static inline CarParticle *car_particles_of(s32 car)
 {
     CarParticle *const all[6] = { car_particles_0, car_particles_1, car_particles_2, car_particles_3, car_particles_4, car_particles_5 };
 
-    return all[nat_idx(car, 6)];
+    return NAT_AT(all, car);
 }
 
 static inline s32 *car_particle_handle(CarParticlePool *pool, s32 piece)

@@ -18,7 +18,6 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
 
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -93,7 +92,7 @@ static s8 mark_get(s32 p, s32 c)
 }
 static void mark_set(s32 p, s32 c, s8 v) { NAT_AT(NAT_AT(player_board_marks, p).on, c) = v; }
 
-static ResultsRow *board_row(s32 p, s32 k) { return &NAT_AT(results_rows, NAT_IDX(p, PLAYERS) * BOARD_ROWS + NAT_IDX(k, BOARD_ROWS)); }
+static ResultsRow *board_row(s32 p, s32 k) { return &NAT_AT(results_rows, p * BOARD_ROWS + k); }
 static f32 (*mat(ResultsRow *row))[3] { return (f32 (*)[3])row->mat; }
 static s8 last_slot(void) { return (s8)(lang.language - 1); }
 

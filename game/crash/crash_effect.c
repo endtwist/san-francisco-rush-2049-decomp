@@ -22,7 +22,6 @@
 #include <stddef.h>
 #include "native/nat_bounds.h"
 #include "native/nat_bits.h"
-#include "native/nat_idx.h"
 #include "native/nat_pool.h"
 #include "native/loaders/nl_objs.h"
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -116,11 +115,7 @@ static void flag_toggle(s32 slot, u32 bit, EffectEntity *ent)
 /* the byte of the per-slot colour-choice table (13 bytes per slot from the second row of car_param_idx) */
 static s32 color_choice(s32 slot, u32 car_type)
 {
-    u32 k = 13u + (u32)nat_idx(slot, 6) * 13u + car_type;
-
-    if (k >= sizeof car_param_idx.v)
-        pp_fault("colour choice outside car_param_idx", k);
-    return car_param_idx.v[k];
+    return NAT_AT(car_param_idx.v, 13u + (u32)slot * 13u + car_type);
 }
 
 void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
@@ -146,7 +141,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
     car = &NAT_AT(cars, slot);
     rec = &NAT_AT(game_car, slot);
     states = &car->sviscode[0];
-    sub = (s16)states[nat_idx((s32)type, 8)];
+    sub = (s16)NAT_AT_RUN(states, 8, type);   /* the four wheel codes and the four boosts after them (asserted consecutive) */
     for (k = 0; k < 6; k++)
         col[k] = crash_effect_colors[k];
     if (crash_effect_early == 0 && type < 4 && alt == 0)
@@ -377,7 +372,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
             u32 r3 = rng();
             u32 r4 = rng();
             f32 dz;
-            const f32 *wheel = &rec->dr_tirepos_0_dr_tirepos[0] + 3 * nat_idx((s32)type, 4);
+            const f32 *wheel = &NAT_AT_RUN(&rec->dr_tirepos_0_dr_tirepos[0], 12, 3 * type);
 
             x = rec->matrix[6] * f0;
             y = rec->matrix[7] * f0;
