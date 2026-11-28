@@ -9,7 +9,7 @@
  * ROM: 0x800E3724
  */
 #include "native/types.h"
-#include <assert.h>
+#include "native/nat_bounds.h"
 
 void controls(Car *car);
 void sym(Car *car);
@@ -35,8 +35,7 @@ void sym(Car *car)
     s32 j;
 
     controls(car);
-    assert(car->slot >= 0 && car->slot < 6);   /* game_car has 6 entries (audit rule R6) */
-    if (car->enabled || game_car[car->slot].pl_excluded) {
+    if (car->enabled || NAT_AT(game_car, car->slot).pl_excluded) {
         car->steerangle = 0.0f;
         car->clutch = 0.0f;
         car->brake = 0.0f;

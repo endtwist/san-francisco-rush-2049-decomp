@@ -14,7 +14,6 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
 
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -120,7 +119,7 @@ void fe_players_draw(s32 player)
     f32 step;
     s32 k;
 
-    if (panel_built[NAT_IDX(p, 4)] == 0)
+    if (NAT_AT(panel_built, p) == 0)
         return;
     substate = player_substate[p];
     if (substate == 1) {

@@ -11,6 +11,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 void seqContinue(u32 identifier)
@@ -18,11 +19,10 @@ void seqContinue(u32 identifier)
     u32 index;
     index = mx_seq_private_id(identifier);
     if (index != 0xFFFFFFFFu) {
-        MX_CHECK(index & 0x7FFFFFFFu, seq_contexts);
         if ((index & (1u << 31)) == 0) {
             seq_contexts[index].playing = 1;
         } else {
-            seq_contexts[index & 0x7FFFFFFFu].request.flags = (u8)(seq_contexts[index & 0x7FFFFFFFu].request.flags & ~8);
+            NAT_AT(seq_contexts, index & 0x7FFFFFFFu).request.flags = (u8)(NAT_AT(seq_contexts, index & 0x7FFFFFFFu).request.flags & ~8);
         }
     }
 }

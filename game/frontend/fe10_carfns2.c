@@ -21,6 +21,7 @@
 #include "native/nat_idx.h"
 #include "native/nat_host.h"
 #include "render/scene_native.h"
+#include "native/nat_bounds.h"
 
 s32 scene_node_create_for_views(s32 parent, Xform *model, s16 view, s32 mask, s32 flags);
 s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);
@@ -77,7 +78,7 @@ static const GhostHeader *slot_ghost(s32 k)
 void fe_car_wheels(s16 car, s16 slot)
 {
     s32 model = car % CARS_PER_PLAYER;
-    const CarSpec *spec = car_spec_table[NAT_IDX(model, CARS_PER_PLAYER)].spec;
+    const CarSpec *spec = NAT_AT(car_spec_table, model).spec;
     s32 i;
 
     for (i = 0; i < 4; i++) {

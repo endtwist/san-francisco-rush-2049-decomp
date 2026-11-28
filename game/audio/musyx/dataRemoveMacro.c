@@ -12,6 +12,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 s32 dataRemoveMacro(u16 id)
@@ -23,8 +24,7 @@ s32 dataRemoveMacro(u16 id)
     s32 j;
     MX_CHECK_COUNT(data_registry.macro_count, macro_table);
     hwDisableIrq();
-    MX_CHECK(id >> 6, macro_ranges);
-    range = &macro_ranges[id >> 6];
+    range = &NAT_AT(macro_ranges, id >> 6);
     if (range->count != 0) {
         first = range->first;
         for (i = 0; i < range->count && macro_table[first + i].id != id; ++i) {}

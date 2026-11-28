@@ -10,6 +10,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 /* Puts the voice at the head of the list of priority level `channel` (voice_channel_head, voice_priority_links links) and, when the
@@ -21,8 +22,7 @@ void voiceSetPriority(VoiceState *state, u8 channel)
     u16 current;
     u16 previous;
     index = (u8)state->identifier;
-    MX_CHECK(index, voice_priority_links);
-    link = &voice_priority_links[index];
+    link = &NAT_AT(voice_priority_links, index);
     if (link->active == 1) {
         if (channel == state->priority_level)
             return;
@@ -32,8 +32,7 @@ void voiceSetPriority(VoiceState *state, u8 channel)
     link->previous = 255;
     link->next = voice_channel_head[channel].voice_index;
     if (voice_channel_head[channel].voice_index != 255) {
-        MX_CHECK(voice_channel_head[channel].voice_index, voice_priority_links);
-        voice_priority_links[voice_channel_head[channel].voice_index].previous = index;
+        NAT_AT(voice_priority_links, voice_channel_head[channel].voice_index).previous = index;
     } else {
         if (voice_group_list.head != 0xFFFF) {
             if (channel >= voice_group_list.head) {

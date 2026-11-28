@@ -13,6 +13,7 @@
 #include "native/types.h"
 #include "native/nat_idx.h"
 #include "native/nat_track_b6.h"
+#include "native/nat_bounds.h"
 
 s32 road_node_section_find(const RoadView *road, s32 node, s32 pos, s32 *out, s32 depth);
 
@@ -20,7 +21,7 @@ s32 road_node_section_find(const RoadView *road, s32 node, s32 pos, s32 *out, s3
  * at most 9 */
 static s16 section_window(s32 checkpoint, s32 node)
 {
-    const Checkpoint *c = &checkpoints[NAT_IDX(checkpoint, 10)];
+    const Checkpoint *c = &NAT_AT(checkpoints, checkpoint);
 
     if (node >= 0 && node <= 4)
         return cp_second_point(c, node);
@@ -38,7 +39,7 @@ s32 road_node_section_find(const RoadView *road, s32 node, s32 pos, s32 *out, s3
         return 0;
     if (node < 0) {
         for (i = 1; i < cp_hdr.count; i++) {
-            if (pos < checkpoints[NAT_IDX(i, 10)].node)
+            if (pos < NAT_AT(checkpoints, i).node)
                 break;
         }
         *out = i - 1;

@@ -11,8 +11,8 @@
  * ROM: 0x800E114C  phys_phase_g
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
 #include "physics/physai.h"
+#include "native/nat_bounds.h"
 
 void phys_phase_g(Car *car);
 
@@ -45,7 +45,7 @@ void phys_phase_g(Car *car)
         if (fabsf(v[2]) < eps)
             v[2] = 0.0f;
     }
-    if (game_car[NAT_IDX(car->slot, 6)].pl_excluded != 2)
+    if (NAT_AT(game_car, car->slot).pl_excluded != 2)
         car->magvel = phys_ground_speed(v);
     speed = car->magvel;
     if (speed > 300.0f) {

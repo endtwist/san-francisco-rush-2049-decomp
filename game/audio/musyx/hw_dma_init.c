@@ -18,6 +18,7 @@
 #include "native/nat.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 void nat_queue_zero(struct OSMesgQueue *mq);   /* native/nat_platform.c: a reset's record to zero */
 
 
@@ -46,6 +47,5 @@ void hw_dma_init(u16 count, u32 frequency, u8 mode)
     osCreateMesgQueue(&hw_dma_queue, hw_dma_done, 1);
     hw.dma_busy = 0;
     hw_codebook_cache_init((s32)hw.dma_slot_count);
-    MX_CHECK(mode, sample_cache_lines_per_voice);
-    hw_sample_cache_init((u16)(sample_cache_lines_per_voice[mode] * count));
+    hw_sample_cache_init((u16)(NAT_AT(sample_cache_lines_per_voice, mode) * count));
 }

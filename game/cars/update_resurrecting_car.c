@@ -11,8 +11,8 @@
  *
  * ROM: 0x800D000C
  */
-#include "native/nat_idx.h"
 #include "native/types.h"
+#include "native/nat_bounds.h"
 
 void update_resurrecting_car(Car *m);
 void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
@@ -37,7 +37,7 @@ void update_resurrecting_car(Car *m)
     f32 *rwv[3];
     s16 i;
     s16 node = m->slot;
-    f32 *waypoint = resurrect_nodes[nat_idx(node, 34)].pos;
+    f32 *waypoint = NAT_AT(resurrect_nodes, node).pos;
     f32 *respawn_pos = &m->respawn_pos_x;
 
     rwv[0] = &m->RWV_x;
@@ -62,7 +62,7 @@ void update_resurrecting_car(Car *m)
         if ((s32)m->flags & 16)
             m->flags = (u32)((s32)m->flags & ~16);
         m->respawn = -2;
-        if (slots[nat_idx(node, 14)].kind == 6 || m->s7CA)
+        if (NAT_AT(slots, node).kind == 6 || m->s7CA)
             m->hide_car = 0;
     } else {
         if ((s32)m->flags & 16)
@@ -73,7 +73,7 @@ void update_resurrecting_car(Car *m)
             interpolate(m->quat_start, m->quat_end, 4, (f32)0.0, respawn_settle_time / (f32)2, scale, quat);
             make_uvs_from_quat(quat, uvs);
             scale = (f32)1 - ((f32)2 * scale) / respawn_settle_time;
-            if (slots[nat_idx(node, 14)].kind == 6) {
+            if (NAT_AT(slots, node).kind == 6) {
                 for (i = 0; i < 3; i++) {
                     *rwv[i] = *rwv[i] * scale;
                     if (fabsf(*rwv[i]) < 0.01f)

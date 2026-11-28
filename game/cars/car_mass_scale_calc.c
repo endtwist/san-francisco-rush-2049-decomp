@@ -6,14 +6,14 @@
  *
  * ROM: 0x800D0B14
  */
-#include "native/nat_idx.h"
 #include "native/types.h"
+#include "native/nat_bounds.h"
 
 f32 car_mass_scale_calc(const Car *car);
 
 f32 car_mass_scale_calc(const Car *car)
 {
-    f32 d = mass_part_value[NAT_IDX(car->mass_type, 6)].value - k_car_mass.part_reference;
-    return ((car_type_base_mass[NAT_IDX(car->car_type, 13)].mass + d * k_car_mass.scale_per_unit) + (f32)cheat_mass.mass * k_car_mass.scale_per_unit) *
-           tune_table[NAT_IDX(car->tune_type, 3)].mass_factor;
+    f32 d = NAT_AT(mass_part_value, car->mass_type).value - k_car_mass.part_reference;
+    return ((NAT_AT(car_type_base_mass, car->car_type).mass + d * k_car_mass.scale_per_unit) + (f32)cheat_mass.mass * k_car_mass.scale_per_unit) *
+           NAT_AT(tune_table, car->tune_type).mass_factor;
 }

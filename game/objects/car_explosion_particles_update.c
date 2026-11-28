@@ -13,6 +13,7 @@
  * ROM: 0x80090FEC (2184 bytes)
  */
 #include "native/nat_track_b5.h"
+#include "native/nat_bounds.h"
 void effect_node_free(EffectNode *node, s32 unlink);
 void mat3_rotate_x(f32 angle, f32 (*uv)[3]);
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
@@ -80,10 +81,10 @@ void car_explosion_particles_update(EffectNode *obj, s16 mode)
         }
         pool->phase = (u8)(pool->phase + 1);
         if (num_humans < 4 && (expansion_pak != 0 || track_index >= 6)) {
-            ModelRec *glow = &models[nat_idx((s16)pool->handle_4, 600)];
+            ModelRec *glow = &NAT_AT(models, (s16)pool->handle_4);
 
             glow->v3C = 0xFFFFFF00u | pool->alpha;               /* white with the pool's alpha */
-            glow = &models[nat_idx(pool->handle_4, 600)];
+            glow = &NAT_AT(models, pool->handle_4);
             if (glow->scaleA < 1.0f)
                 glow->scaleA = glow->scaleA + 0.05f;
         }
@@ -129,7 +130,7 @@ void car_explosion_particles_update(EffectNode *obj, s16 mode)
 
                 if (p->fade < p->alpha)
                     p->alpha = (u8)(p->alpha - p->fade);
-                models[nat_idx((s16)handle, 600)].v3C = 0xF4CD1400u | alpha;
+                NAT_AT(models, (s16)handle).v3C = 0xF4CD1400u | alpha;
             }
         }
         pool->timer = 0.0333333f;

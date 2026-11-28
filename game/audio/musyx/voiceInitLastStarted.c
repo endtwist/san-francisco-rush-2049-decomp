@@ -8,17 +8,16 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 void voiceInitLastStarted(void)
 {
     s32 i;
     for (i = 0; i < MX_COUNT(last_started_sets); i++) {
-        MX_CHECK(i, last_started_sets);
-        last_started_sets[i] = 255;
+        NAT_AT(last_started_sets, i) = 255;
     }
     for (i = 0; i < MX_COUNT(last_started); i++) {
-        MX_CHECK(i, last_started);
-        last_started[i].voice_index = 255;
+        NAT_AT(last_started, i).voice_index = 255;
     }
 }

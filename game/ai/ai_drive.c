@@ -136,9 +136,9 @@ void ai_drive(Car *car)
     s = nav->nav_target_speed;
     dif = ai_settings.difficulty;
     if (vy < 0.0f) {
-        s = s * spd_mul[nat_idx(dif, 4)];
+        s = s * NAT_AT(spd_mul, dif);
     } else {
-        f32 fl = spd_floor[nat_idx(dif, 4)];
+        f32 fl = NAT_AT(spd_floor, dif);
 
         if (s < fl)
             s = fl;

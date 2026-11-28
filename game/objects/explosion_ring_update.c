@@ -12,6 +12,7 @@
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
+#include "native/nat_bounds.h"
 void effect_node_free(EffectNode *node, s32 unlink);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
@@ -60,7 +61,7 @@ void explosion_ring_update(EffectNode *node, s16 update)
         }
         if (phase >= 7) {
             /* white (255, 255, 255) with the effect's alpha in the low byte: the scene node's colour word */
-            models[nat_idx((s16)rec->handle, 600)].v3C = 0xFFFFFF00u | rec->alpha;
+            NAT_AT(models, (s16)rec->handle).v3C = 0xFFFFFF00u | rec->alpha;
             if (rec->alpha >= 25)
                 rec->alpha = (u8)(rec->alpha - 24);
         }

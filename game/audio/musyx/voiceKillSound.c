@@ -11,6 +11,7 @@
 #include "musyx_native.h"
 #include "musyx_voice.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 /* Kills every voice of the public sound id `key` (the chain starts at the voice the id node names) and keys off its hardware
@@ -25,12 +26,11 @@ s32 voiceKillSound(u32 key)
         key = (u32)vidGetInternalId(key);
         while (key != 0xFFFFFFFFu) {
             index = key & 0xFF;
-            MX_CHECK(index, synth_voice_table);
-            next = synth_voice_table[index].next_identifier;
-            if (key == synth_voice_table[index].identifier) {
+            next = NAT_AT(synth_voice_table, index).next_identifier;
+            if (key == NAT_AT(synth_voice_table, index).identifier) {
                 result = 0;
-                if (synth_voice_table[index].macro_start != NULL)
-                    voiceKill(&synth_voice_table[index]);
+                if (NAT_AT(synth_voice_table, index).macro_start != NULL)
+                    voiceKill(&NAT_AT(synth_voice_table, index));
                 hwKeyOff((s32)index);
             }
             key = next;

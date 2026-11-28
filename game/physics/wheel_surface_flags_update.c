@@ -11,8 +11,8 @@
  *
  * ROM: 0x800E7FA0
  */
-#include "native/nat_idx.h"
 #include "native/types.h"
+#include "native/nat_bounds.h"
 
 /* the four wheel codes (u16) and the four level floats of a car are consecutive members */
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 6, "the wheel codes are not four consecutive u16");
@@ -23,7 +23,7 @@ void wheel_surface_flags_update(s16 index);
 
 void wheel_surface_flags_update(s16 index)
 {
-    Car *car = &cars[NAT_IDX(index, 6)];
+    Car *car = &NAT_AT(cars, index);
     const u16 *wheel = car->sviscode;       /* four codes, the fourth is sviscode_3 */
     f32 *level = &car->level_vj_level;      /* four levels */
     s32 blocked;
@@ -84,7 +84,7 @@ void wheel_surface_flags_update(s16 index)
                 if (curve->level[4] < sample)
                     sample = curve->level[4];
                 for (segment = 0; segment < 4; segment++) {
-                    if (curve->level[NAT_IDX(segment + 1, 5)] >= sample)
+                    if (NAT_AT(curve->level, segment + 1) >= sample)
                         break;
                 }
                 f = ((f32)(sample - curve->level[segment]) / (f32)(curve->level[segment + 1] - curve->level[segment]) + (f32)segment) * 0.25f;

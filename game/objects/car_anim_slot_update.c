@@ -15,6 +15,7 @@
  */
 #include "native/nat_idx.h"
 #include "render/car_native.h"
+#include "native/nat_bounds.h"
 s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
 s32 pp_visual_show_set(s32 flag, const s16 *object);
 void (mat3_copy)(const f32 *src, f32 *dst);
@@ -51,7 +52,7 @@ void car_anim_slot_update(CarSlot *record, s16 mode)
     side_slot = &car_slot_table(car)[16 + side];
     if (side_slot->flags & 16) {
         scene_node_show(record->handle, 0, 15);
-        pose = models[nat_idx(record->handle, 600)].obj;      /* the node's transform: an Xform of the pool */
+        pose = NAT_AT(models, record->handle).obj;      /* the node's transform: an Xform of the pool */
         (mat3_copy)(identity, pose->m);
         if (side)
             scale = player->pl_input->sx * 8.0f;
@@ -68,8 +69,8 @@ void car_anim_slot_update(CarSlot *record, s16 mode)
     if (pp_visual_show_set(enabled, &record->handle)) {
         visual_part_show_set(&record->handle, player->render_state >= 2, (s32)player->view_slot);
         if (view)
-            models[nat_idx(record->handle, 600)].flags ^= 2147483648u;
+            NAT_AT(models, record->handle).flags ^= 2147483648u;
         else
-            models[nat_idx(record->handle, 600)].flags &= 2147483647u;
+            NAT_AT(models, record->handle).flags &= 2147483647u;
     }
 }

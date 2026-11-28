@@ -17,7 +17,6 @@
 #include "native/types.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
 #include "native/lang_table.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
@@ -144,7 +143,7 @@ s32 pp_hud_finish_panel_anim(Blit *blit)
         if (NAT_AT(game_car, NAT_AT(cars, i).slot).place_locked != 1)
             continue;
         anchor = &NAT_AT(wrong_way_anchor, n - 1);
-        x = anchor->x[nat_idx(i, 4)];
+        x = NAT_AT(anchor->x, i);
         y = anchor->y[i];
         if (n == 4 && i >= 2)
             y += 12;

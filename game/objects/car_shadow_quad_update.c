@@ -15,6 +15,7 @@
  */
 #include "native/nat_track_b5.h"
 #include "native/ptr_placeholders.h"
+#include "native/nat_bounds.h"
 void poly_record_free(s32 record);
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);
 
@@ -49,7 +50,7 @@ void car_shadow_quad_update(CarSlot *v, s16 op)
     car = (s32)nat_idx(v->index, 6);
     gc = &game_car[car];
     m = &cars[car];
-    poly = &poly_records[nat_idx(v->handle, 200)];
+    poly = &NAT_AT(poly_records, v->handle);
     d1 = m->airdist[3] - m->airdist[1];
     offset = m->airdist[2] - m->airdist[0];
     fscale = m->airdist[1] - m->airdist[0];
@@ -80,7 +81,7 @@ void car_shadow_quad_update(CarSlot *v, s16 op)
         body = 13;
     else
         body = m->car_type;
-    scale = &car_shadow_stretch[nat_idx(body, 14)];
+    scale = &NAT_AT(car_shadow_stretch, body);
     fscale = scale->front_width_scale;
     bscale = scale->rear_width_scale;
     for (i = 0; i < 3; i++) {

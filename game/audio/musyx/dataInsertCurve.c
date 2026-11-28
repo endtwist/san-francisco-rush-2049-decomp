@@ -13,6 +13,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 s32 dataInsertCurve(u16 id, const u8 *payload)
@@ -41,8 +42,7 @@ s32 dataInsertCurve(u16 id, const u8 *payload)
             return 0;
         }
     } else if (data_sample_registry.curve_count < 2048) {
-        MX_CHECK(i, curve_table);
-        entry = &curve_table[i];
+        entry = &NAT_AT(curve_table, i);
         data_sample_registry.curve_count = data_sample_registry.curve_count + 1;
     } else {
         hwEnableIrq();

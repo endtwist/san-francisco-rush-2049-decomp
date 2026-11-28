@@ -215,7 +215,7 @@ const NlRoutePt8 *route_list_point(s32 set, s32 i)
     /* an index below the list's first point (a route that does not cross a gate has -1 as that gate's first point, and the point index takes it):
      * the records before the list in the stream, as the original reads the bytes before its points: the list's header record, then the list before it */
     if (i < 0) {
-        const NlRoutePt8 *first = routes[nat_idx(set, ROUTES)].points;
+        const NlRoutePt8 *first = NAT_AT(routes, set).points;
         int in_stream = first >= road_tables.stream && first < &road_tables.stream[road_tables.records];
 
         p = first + i;
@@ -281,7 +281,7 @@ static void track_bounds_update(void)
 static s16 point_next(s16 point)
 {
     if (point + 1 == route_count(0))
-        return cp_first_point(&checkpoints[nat_idx(cp_hdr.loop_checkpoint, 10)], 0);
+        return cp_first_point(&NAT_AT(checkpoints, cp_hdr.loop_checkpoint), 0);
     return (s16)(point + 1);
 }
 

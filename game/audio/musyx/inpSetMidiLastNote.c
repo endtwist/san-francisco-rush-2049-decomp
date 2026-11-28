@@ -8,14 +8,14 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 /* the last note of a channel: set s channel c is byte s * 16 + c of the table, the default set (255) follows the 8 sets */
 static u8 *mx_midi_last_note(u8 channel, u8 set)
 {
     s32 index = set != 255 ? set * 16 + channel : 128 + channel;
-    MX_CHECK(index, midi_last_note);
-    return &midi_last_note[index];
+    return &NAT_AT(midi_last_note, index);
 }
 
 void inpSetMidiLastNote(u8 channel, u8 set, u8 value)

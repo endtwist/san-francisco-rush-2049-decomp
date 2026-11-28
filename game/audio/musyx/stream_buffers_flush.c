@@ -11,6 +11,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 void stream_buffers_flush(void)
@@ -18,9 +19,8 @@ void stream_buffers_flush(void)
     s32 i;
     assert(snd_voice_config.voice_count <= MX_COUNT(stream_slots));
     for (i = 0; i < snd_voice_config.voice_count; i++) {
-        MX_CHECK(i, stream_slots);
-        if (stream_slots[i].mode == 1) {
-            hw_stream_loop_pad(stream_slots[i].buffer, stream_slots[i].samples);
+        if (NAT_AT(stream_slots, i).mode == 1) {
+            hw_stream_loop_pad(NAT_AT(stream_slots, i).buffer, NAT_AT(stream_slots, i).samples);
         }
     }
 }

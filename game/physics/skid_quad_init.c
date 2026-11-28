@@ -14,6 +14,7 @@
 #include "native/nat_idx.h"
 #include "native/ptr_placeholders.h"
 #include "render/poly_native.h"
+#include "native/nat_bounds.h"
 
 /* the twelve wheel-position floats of a car record are consecutive members */
 #define WHEELPOS_AT(k, m) (offsetof(CarData, m) == offsetof(CarData, dr_tirepos_0_dr_tirepos) + 4 * (k))
@@ -30,8 +31,8 @@ _Static_assert(offsetof(SkidMark, left) == offsetof(SkidMark, quad) + 6 * sizeof
 
 void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color)
 {
-    const Car *m = &cars[NAT_IDX(player, 6)];
-    const f32 *wheel_pos = game_car[NAT_IDX(player, 6)].dr_tirepos_0_dr_tirepos;
+    const Car *m = &NAT_AT(cars, player);
+    const f32 *wheel_pos = NAT_AT(game_car, player).dr_tirepos_0_dr_tirepos;
     const f32 wheel_height[4] = { m->wheelHeight_vj_wheelHeight, m->wheelHeight_1, m->wheelHeight_2, m->wheelHeight_3 };
     EffectObj *obj = slot->obj;
     f32 axle[3];
@@ -43,7 +44,7 @@ void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color)
 
     for (i = 0; i < 3; i++)
         axle[i] = wheel_pos[NAT_IDX((wheel | 1) * 3 + i, 12)] - wheel_pos[NAT_IDX((wheel & 2) * 3 + i, 12)];
-    axle[1] = axle[1] + (wheel_height[NAT_IDX(wheel | 1, 4)] - wheel_height[NAT_IDX(wheel & 2, 4)]);
+    axle[1] = axle[1] + (NAT_AT(wheel_height, wheel | 1) - NAT_AT(wheel_height, wheel & 2));
     pp_vector_copy_scale(axle, unit);
     for (i = 0; i < 3; i++) {
         wid = unit[i] * 0.75f;

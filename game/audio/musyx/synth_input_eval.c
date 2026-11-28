@@ -13,8 +13,8 @@
  * ROM: 0x80021150 (728 bytes)
  */
 #include "native/types.h"
-#include "native/nat_idx.h"
 #include "musyx.h"
+#include "native/nat_bounds.h"
 
 
 /* synth_input_eval: evaluates the sources of `input` in order into one 14-bit value */
@@ -26,7 +26,7 @@ u16 synth_input_eval(VoiceState *voice, const ControlInput *input)
     s32 tmp;
     s32 combined = 0;
     for (value = 0, i = 0; i < input->count; ++i) {
-        controller = input->source[NAT_IDX(i, 4)].controller;
+        controller = NAT_AT(input->source, i).controller;
         if (controller == 128 || controller == 1 || controller == 10 || controller == 160 || controller == 161 || controller == 131 || controller == 132) {
             /* bipolar controllers: centred on 8192 */
             switch ((s32)controller) {
