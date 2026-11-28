@@ -1554,8 +1554,10 @@ static int append_merged(FILE *of, const char *rf, const DCase *v)
         if (wend + 4 > n) break;
         long r = wend;
         memcpy(&nk, b + r, 4); r += 4;
+        u32 *kid_addr = malloc(((size_t)nk + 1) * 4);         /* the reference's own calls, in its order */
         for (u32 k2 = 0; k2 < nk && r + 8 <= n; k2++) {
             u32 na, nc, ni;
+            memcpy(&kid_addr[k2], b + r, 4);
             memcpy(&na, b + r + 4, 4); r += 8 + (long)na * 12 + 20;
             if (r + 4 > n) { r = n + 1; break; }
             memcpy(&nc, b + r, 4); r += 4 + (long)nc * 8;
@@ -1567,7 +1569,7 @@ static int append_merged(FILE *of, const char *rf, const DCase *v)
             memcpy(&nev, b + r, 4); r += 4;
             for (u32 e = 0; e < nev && r + 16 <= n; e++) { memcpy(&ne, b + r + 12, 4); r += 16 + (long)ne * 8; }
         }
-        if (r > n) break;
+        if (r > n) { free(kid_addr); break; }
         u32 *have = malloc(((size_t)nw + 1) * 4);
         for (u32 i = 0; i < nw; i++) memcpy(&have[i], b + wpos + (long)i * 12, 4);
         qsort(have, nw, 4, cmp_u32);
@@ -1593,9 +1595,27 @@ static int append_merged(FILE *of, const char *rf, const DCase *v)
         }
         fwrite(b + wend, 1, (size_t)(r - wend), of);
         if (add_ev) {
+            /* the events name the seed's calls; the variant's calls are the reference's, which may make calls the seed did not (a ping that comes due)
+             * or leave some out. The reference took the events of seed call k inside its own call that ref_real_call matched to k (the first of k's
+             * address not yet passed): the same match maps each event to the variant's call. An event after the last call (child = the call count)
+             * stays after the last call. */
+            u32 *to_variant = malloc(((size_t)v->nk + 1) * 4);
+            u32 next = 0;
+            for (u32 k = 0; k < v->nk; k++) to_variant[k] = 0xFFFFFFFFu;
+            for (u32 k2 = 0; k2 < nk; k2++) {
+                u32 k = next;
+                while (k < v->nk && v->kid[k].addr != kid_addr[k2]) k++;
+                if (k < v->nk) { to_variant[k] = k2; next = k + 1; }
+            }
             fwrite(&v->nev, 4, 1, of);
-            for (u32 e = 0; e < v->nev; e++) { const DEvent *x = &v->ev[e]; fwrite(&x->child, 4, 1, of); fwrite(&x->ordinal, 4, 1, of); fwrite(&x->sw, 4, 1, of); fwrite(&x->n, 4, 1, of); fwrite(x->w, 8, x->n, of); }
+            for (u32 e = 0; e < v->nev; e++) {
+                const DEvent *x = &v->ev[e];
+                u32 child = x->child >= v->nk ? nk + (x->child - v->nk) : to_variant[x->child] != 0xFFFFFFFFu ? to_variant[x->child] : x->child;
+                fwrite(&child, 4, 1, of); fwrite(&x->ordinal, 4, 1, of); fwrite(&x->sw, 4, 1, of); fwrite(&x->n, 4, 1, of); fwrite(x->w, 8, x->n, of);
+            }
+            free(to_variant);
         }
+        free(kid_addr);
         free(have);
         p = r; recs++;
     }
