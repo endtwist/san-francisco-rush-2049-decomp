@@ -1184,9 +1184,10 @@ typedef struct { u32 a, seq, in, out; } SessObs;
 typedef struct { char dir[1024]; SessObs *o; u32 n, cap; } Session;
 static Session *g_sess;
 static int g_nsess;
-__attribute__((weak)) u32 nat_ser_extent_words(u32 *out, u32 max);
-__attribute__((weak)) void nat_ser_extent_note(const char *auth, u32 n64, u32 val, const char *detail);   /* native_ser.c: a line of the extent log */
-static void dc_extent_note(const char *auth, u32 n64, u32 val, const char *detail) { if (nat_ser_extent_note) nat_ser_extent_note(auth, n64, val, detail); }
+/* native_ser.c's (a state module without the serializer: no rows, no log) */
+__attribute__((weak)) u32 nat_ser_extent_words(u32 *out, u32 max) { (void)out; (void)max; return 0; }
+__attribute__((weak)) void nat_ser_extent_note(const char *auth, u32 n64, u32 val, const char *detail) { (void)auth; (void)n64; (void)val; (void)detail; }
+static void dc_extent_note(const char *auth, u32 n64, u32 val, const char *detail) { nat_ser_extent_note(auth, n64, val, detail); }
 
 static int sess_of_dir(const char *file)
 {
@@ -1317,8 +1318,9 @@ static int sess_value(const Session *s, u32 a, u32 seq, u32 *val, u32 *from, u32
 static void sessions_prepare(void)
 {
     u32 rows[1024], nrows;
-    if (!nat_ser_extent_words || getenv("DC_NO_SESSION_WORDS")) return;
+    if (getenv("DC_NO_SESSION_WORDS")) return;
     nrows = nat_ser_extent_words(rows, 1024);
+    if (nrows == 0) return;
     for (u32 i = 0; i < nrows; i++) rows[i] &= 0x1FFFFFFCu;
     qsort(rows, nrows, 4, cmp_u32);
     for (int i = 0; i < g_ncases; i++) g_cases[i].sess = case_session(&g_cases[i]) + 1;

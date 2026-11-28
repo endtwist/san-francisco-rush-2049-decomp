@@ -743,7 +743,7 @@ void nat_ser_extent_note(const char *auth, u32 n64, u32 val, const char *detail)
 
 /* The value of the word at n64 that the case does not hold, as the other recorded calls of its session hold it (dc_main.c: one value in every case of
  * the session that holds the word); 0 where no harness answers (the game, the export tools) */
-int dc_extent_word(u32 n64, u32 *val) __attribute__((weak));
+__attribute__((weak)) int dc_extent_word(u32 n64, u32 *val) { (void)n64; (void)val; return 0; }   /* dc_main.c's replaces it */
 static int g_extent_session;      /* the extent being resolved read a word from the session (the log says so) */
 
 /* `width` bytes big-endian at physical address pa: the image's, or the session's where the case does not hold the word (an image word of 0) */
@@ -752,7 +752,7 @@ static u32 extent_bytes(u32 pa, u32 width)
     u32 v = 0, w;
     if (pa + width > RDRAM_MAX) return 0;
     for (u32 i = 0; i < width; i++) v = v << 8 | nat_ser_snap[pa + i];
-    if (v == 0 && dc_extent_word && (pa & 3u) + width <= 4u && dc_extent_word(0x80000000u | (pa & ~3u), &w) && w != 0) {
+    if (v == 0 && (pa & 3u) + width <= 4u && dc_extent_word(0x80000000u | (pa & ~3u), &w) && w != 0) {
         v = (w << (8u * (pa & 3u))) >> (32u - 8u * width);
         g_extent_session = 1;
     }
@@ -843,15 +843,15 @@ static int array_extent(s32 sid, u32 phys, u32 stride, u32 *base, u32 *count)
             return 1;
         }
         if (h < 0) return -1;
-        if (dc_extent_word)       /* a header the case does not hold, whose next word its session holds (dc_main.c: the heap chain from the rows' blocks) */
-            for (u32 k = 0; k < ARRAY_LOOKBACK && phys >= 32u + k * stride; k++) {
-                u32 a = phys - k * stride, next;
-                if (!dc_extent_word(0x80000000u | (a - 28u), &next) || (next & 0xE0000000u) != 0x80000000u || PHYS(next) <= phys || PHYS(next) - a > 0x100000u) continue;
-                *base = a;
-                *count = (PHYS(next) - a) / stride;
-                extent_log("header-session", sid, phys, *base, *count, NULL);
-                return 1;
-            }
+        /* a header the case does not hold, whose next word its session holds (dc_main.c: the heap chain from the rows' blocks) */
+        for (u32 k = 0; k < ARRAY_LOOKBACK && phys >= 32u + k * stride; k++) {
+            u32 a = phys - k * stride, next;
+            if (!dc_extent_word(0x80000000u | (a - 28u), &next) || (next & 0xE0000000u) != 0x80000000u || PHYS(next) <= phys || PHYS(next) - a > 0x100000u) continue;
+            *base = a;
+            *count = (PHYS(next) - a) / stride;
+            extent_log("header-session", sid, phys, *base, *count, NULL);
+            return 1;
+        }
     }
     extent_log("gap", sid, phys, phys, 0, used ? gap : "no arraycount row holds it, no block header");
     return 0;
