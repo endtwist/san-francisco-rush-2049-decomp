@@ -11,8 +11,9 @@
  *   - otherwise an overrun view: an element decoded from the original's bytes at the address, each byte from the home the model gives it (a root
  *     member through the record codec, an arena byte, a foreign run byte, else a loose byte: one the model holds nowhere). The bytes the code changes
  *     in a view go back to their homes (only those bytes) before the next overrun element is handed out and at nat_overrun_flush (the export of the
- *     test programs, the game's frame end); the view is then read again from its homes. A byte that the view and another path both changed is a
- *     conflict (pp_fault); a byte only another path changed under a live view is counted (nat_overrun_stale).
+ *     test programs); the other live views over those bytes read them again, and a view handed out again is read again. A view the code did not
+ *     change costs its encoding only. A byte that the view and another path both changed is a conflict (pp_fault); a write back over a view
+ *     that holds changes of its own is counted (nat_overrun_stale).
  * An array with no place in the original (a host-only table, a local) keeps the fault "native array index out of range".
  *
  *   nat_overrun_at(first, elem_size, index, line)   element `index` (as the original's 32-bit index arithmetic forms it) of the array whose element 0

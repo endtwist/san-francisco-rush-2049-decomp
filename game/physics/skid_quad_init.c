@@ -11,7 +11,6 @@
  *
  * ROM: 0x800AF8C0
  */
-#include "native/nat_idx.h"
 #include "native/ptr_placeholders.h"
 #include "render/poly_native.h"
 #include "native/nat_bounds.h"
@@ -43,12 +42,12 @@ void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color)
     u32 colour;      /* the colour word the record takes: the effect object's four bytes */
 
     for (i = 0; i < 3; i++)
-        axle[i] = wheel_pos[NAT_IDX((wheel | 1) * 3 + i, 12)] - wheel_pos[NAT_IDX((wheel & 2) * 3 + i, 12)];
+        axle[i] = NAT_AT_RUN(wheel_pos, 12, (wheel | 1) * 3 + i) - NAT_AT_RUN(wheel_pos, 12, (wheel & 2) * 3 + i);
     axle[1] = axle[1] + (NAT_AT(wheel_height, wheel | 1) - NAT_AT(wheel_height, wheel & 2));
     pp_vector_copy_scale(axle, unit);
     for (i = 0; i < 3; i++) {
         wid = unit[i] * 0.75f;
-        slot->pos[i] = wheel_pos[NAT_IDX(wheel * 3 + i, 12)];
+        slot->pos[i] = NAT_AT_RUN(wheel_pos, 12, wheel * 3 + i);
         slot->left[i] = slot->pos[i] - wid;
         slot->right[i] = slot->pos[i] + wid;
     }

@@ -35,7 +35,6 @@
 #include "native/nat_bounds.h"
 #include "native/nat_heap.h"
 #include "native/loaders/nl_gen.h"
-#include "native/nat_idx.h"
 #include "native/nat_track_b6.h"
 #include "native/nat_track_u6.h"
 #include "track_blob.h"
@@ -223,7 +222,7 @@ const NlRoutePt8 *route_list_point(s32 set, s32 i)
             pp_fault("route_list_point: an index before the first route list", (u32)i);
         return p;
     }
-    p = &routes[nat_idx(set, ROUTES)].points[nat_idx(i, ROUTE_POINTS_MAX)];
+    p = &NAT_AT_RUN(NAT_AT(routes, set).points, ROUTE_POINTS_MAX, i);
     const NlRoutePt8 *end = &road_tables.stream[road_tables.records];
     u32 j;
     u8 bytes[ROUTE_RECORD];
@@ -289,8 +288,8 @@ static s16 point_next(s16 point)
  * *weight */
 static f32 segment_length(const NlRoutePt8 *points, s32 p, s32 q, f32 *weight)
 {
-    const NlRoutePt8 *from = &points[nat_idx(p, ROUTE_POINTS_MAX)];
-    const NlRoutePt8 *to = &points[nat_idx(q, ROUTE_POINTS_MAX)];
+    const NlRoutePt8 *from = &NAT_AT_RUN(points, ROUTE_POINTS_MAX, p);
+    const NlRoutePt8 *to = &NAT_AT_RUN(points, ROUTE_POINTS_MAX, q);
     f32 dx = (f32)(to->x - from->x);
     f32 dy = (f32)(to->y - from->y);
     f32 dz = (f32)(to->z - from->z);

@@ -8,7 +8,6 @@
  *
  * ROM: 0x800D8078 (220 bytes)
  */
-#include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
@@ -21,8 +20,8 @@ s32 ctrl_map_entry_valid(s8 car, const ControlRows *rows)
 {
     s32 base = NAT_AT(players, car).port * 10;
     s16 idx = NAT_AT(player_board_cursor, car);
-    const s8 *row = &rows->b[NAT_IDX(base, 50)];
-    s32 kind = rows->b[NAT_IDX(base + idx, 50)];
+    const s8 *row = &NAT_AT(rows->b, base);
+    s32 kind = NAT_AT(rows->b, base + idx);
     return kind != 23 && NAT_AT(ctrl_kind_bindable, kind) == 1 && (idx != 2 || row[2] == 25 || row[2] == 19) &&
            (idx < 3 || (kind != 19 && kind != 25));
 }

@@ -10,6 +10,7 @@
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
+#include "native/nat_bounds.h"
 
 static s16 interp(s32 a, s32 b, s32 rem, s32 total);
 s16 enginetorque(const Car *m, s16 rpm, s16 throttle, const TorqueCurve *torquecurve);
@@ -42,9 +43,9 @@ s16 enginetorque(const Car *m, s16 rpm, s16 throttle, const TorqueCurve *torquec
         tindex = 8;
         trem = 13;
     }
-    left = interp(torquecurve->v[NAT_IDX(tindex * 12 + rindex, 120)], torquecurve->v[NAT_IDX(tindex * 12 + rindex + 1, 120)], rrem, 1150 - 1);
-    right = interp(torquecurve->v[NAT_IDX((tindex + 1) * 12 + rindex, 120)], torquecurve->v[NAT_IDX((tindex + 1) * 12 + rindex + 1, 120)], rrem, 1150 - 1);
+    left = interp(NAT_AT(torquecurve->v, tindex * 12 + rindex), NAT_AT(torquecurve->v, tindex * 12 + rindex + 1), rrem, 1150 - 1);
+    right = interp(NAT_AT(torquecurve->v, (tindex + 1) * 12 + rindex), NAT_AT(torquecurve->v, (tindex + 1) * 12 + rindex + 1), rrem, 1150 - 1);
     right = interp(left, right, trem, 14);
-    right = (s16)((f32)right * (m->params->torque_gain * torque_factors[NAT_IDX(m->category, 9)].factor[NAT_IDX(m->tune_type, 3)]));
+    right = (s16)((f32)right * (m->params->torque_gain * NAT_AT(torque_factors[NAT_IDX(m->category, 9)].factor, m->tune_type)));
     return right;
 }

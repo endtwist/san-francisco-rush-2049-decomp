@@ -15,6 +15,7 @@
  * ROM: 0x800B93A8
  */
 #include "native/nat_track_b6.h"
+#include "native/nat_bounds.h"
 
 /* a route point with its speed byte */
 typedef struct RoutePtW { s16 x, y, z; u8 speed; } RoutePtW;
@@ -51,7 +52,7 @@ void gate_path_lengths_compute(const RoutePtW *pts)
 
         cur = pass == 0 ? cp_hdr.arming_checkpoint : finish;
         do {
-            Checkpoint *c = &checkpoints[nat_idx(cur, 10)];
+            Checkpoint *c = &NAT_AT(checkpoints, cur);
             s32 stop;
             s16 i;
             f32 len = 0.0f;
@@ -65,7 +66,7 @@ void gate_path_lengths_compute(const RoutePtW *pts)
             if (next < cur)
                 stop = route_count(0);
             else
-                stop = (u16)cp_first_point(&checkpoints[nat_idx(next, 10)], 0);
+                stop = (u16)cp_first_point(&NAT_AT(checkpoints, next), 0);
             stop -= 1;
             i = cp_first_point(c, 0);
             for (; i < stop; i = (s16)(i + 1))
@@ -91,12 +92,12 @@ void gate_path_lengths_compute(const RoutePtW *pts)
     sum = 0.0f;
     do {
         next = (s16)(sum_cp + 1);
-        sum += (f32)checkpoints[nat_idx(sum_cp, 10)].timer_b;
+        sum += (f32)NAT_AT(checkpoints, sum_cp).timer_b;
         if (sum_cp == cp_hdr.count - 1)
             next = cp_hdr.loop_checkpoint;
         sum_cp = next;
     } while (next != finish);
     third = sum / 30.0f;
     cp_hdr.start_time = (s16)pp_f2i_s32((f32)cp_hdr.start_time + third);
-    checkpoints[nat_idx(finish, 10)].timer_b = (s16)pp_f2i_s32((f32)checkpoints[nat_idx(finish, 10)].timer_b + third);
+    NAT_AT(checkpoints, finish).timer_b = (s16)pp_f2i_s32((f32)NAT_AT(checkpoints, finish).timer_b + third);
 }

@@ -11,6 +11,7 @@
 #include <math.h>
 #include "native/nat_idx.h"
 #include "native/types.h"
+#include "native/nat_bounds.h"
 
 f32 asin_acos_kernel(f32 x, s32 flag);
 
@@ -39,12 +40,12 @@ f32 asin_acos_kernel(f32 x, s32 flag)
     }
     if (flag != 0) {
         if (x < 0.0f) {
-            r = (asin_acos_coef[NAT_IDX(i + 2, 4)].coef + r) + asin_acos_coef[NAT_IDX(i + 2, 4)].coef;
+            r = (NAT_AT(asin_acos_coef, i + 2).coef + r) + NAT_AT(asin_acos_coef, i + 2).coef;
         } else {
-            r = (asin_acos_coef[NAT_IDX(i, 4)].coef - r) + asin_acos_coef[NAT_IDX(i, 4)].coef;
+            r = (NAT_AT(asin_acos_coef, i).coef - r) + NAT_AT(asin_acos_coef, i).coef;
         }
     } else {
-        r = (asin_acos_coef[NAT_IDX(i, 4)].coef + r) + asin_acos_coef[NAT_IDX(i, 4)].coef;
+        r = (NAT_AT(asin_acos_coef, i).coef + r) + NAT_AT(asin_acos_coef, i).coef;
         if (x < 0.0f) {
             r = -r;
         }

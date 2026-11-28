@@ -271,7 +271,7 @@ static void data_rebuild(void)
 
 void nat_foreign_add(u32 n64, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what)
 {
-    NatForeign f = { n64, size, host, host_size, elem_n64, elem_host, what, 0, 0 };
+    NatForeign f = { n64, size, host, host_size, elem_n64, elem_host, what, 0, 0, -1 };
 
     if (nat_foreign_nruns == runs_cap) {
         runs_cap = runs_cap ? runs_cap * 2 : 64;
@@ -282,6 +282,12 @@ void nat_foreign_add(u32 n64, u32 size, void *host, u32 host_size, u32 elem_n64,
     f.local = what != NULL && !strcmp(what, "local");
     nat_foreign_runs[nat_foreign_nruns++] = f;
     data_rebuild();
+}
+
+void nat_foreign_add_records(u32 n64, u32 count, void *host, s32 sid, u32 stride, const char *what)
+{
+    nat_foreign_add(n64, count * stride, host, count * nat_structs[sid].native_size, stride, nat_structs[sid].native_size, what);
+    nat_foreign_runs[nat_foreign_nruns - 1].sid = sid;
 }
 
 void nat_foreign_remove(const void *host)
@@ -964,6 +970,13 @@ static int array_elem_of(const void *first, size_t elem_size, ArrayElem *e)
         }
     }
     if (overrun_view_elem(first, elem_size, e)) return 1;
+    for (u32 i = 0; i < nat_foreign_nruns; i++) {    /* a typed run of host records that stand for the original's (nat_foreign_add_records) */
+        const NatForeign *f = &nat_foreign_runs[i];
+        size_t d;
+        if (f->sid < 0 || (const u8 *)first < (const u8 *)f->host || (const u8 *)first >= (const u8 *)f->host + f->host_size) continue;
+        d = (size_t)((const u8 *)first - (const u8 *)f->host) / f->elem_host;
+        return elem_in_record(f->sid, (const u8 *)f->host + d * f->elem_host, f->n64 + (u32)d * f->elem_n64, f->elem_n64, first, elem_size, e);
+    }
     for (unsigned i = 0; (hr = nat_heap_record_nth(i)) != NULL; i++) {
         size_t ns = nat_structs[hr->sid].native_size, d;
         u32 count = hr->count ? hr->count : 1, stride = hr->stride ? hr->stride : nat_structs[hr->sid].n64_size;
@@ -1213,10 +1226,22 @@ static void view_encode(const OverrunView *v, u8 *out)
     }
 }
 
-/* the bytes the code changed in the view into their homes (a byte another path changed meanwhile as well, to another value, is a conflict), then the
- * view read again from them */
+/* the view holds a change the code made since it was last read or written back */
+static u8 *changed_image;
+static size_t changed_image_cap;
+
+static int view_changed_bytes(const OverrunView *v)
+{
+    u8 *mine = grown(&changed_image, &changed_image_cap, v->bytes);
+    view_encode(v, mine);
+    return memcmp(mine, v->snap, v->bytes) != 0;
+}
+
+/* the bytes the code changed in the view into their homes (a byte another path changed meanwhile as well, to another value, is a conflict); a live
+ * view whose bytes they overlap reads them again. A view the code did not change costs its encoding only: nothing is read. */
 static u8 *flush_mine, *flush_now;
 static size_t flush_mine_cap, flush_now_cap;
+static void views_reread_over(const OverrunView *writer, u32 at, u32 n);
 
 static void view_flush(OverrunView *v)
 {
@@ -1224,20 +1249,21 @@ static void view_flush(OverrunView *v)
     u32 j = 0;
 
     view_encode(v, mine);
-    model_bytes_read(v->at, now, v->bytes);
     while (j < v->bytes) {
-        u32 run;
+        u32 run, k;
         if (mine[j] == v->snap[j]) {
-            if (now[j] != v->snap[j]) overrun_stale_bytes++;
             j++;
             continue;
         }
-        for (run = j; run < v->bytes && mine[run] != v->snap[run]; run++)
-            if (now[run] != v->snap[run] && now[run] != mine[run]) pp_fault("nat_overrun: a byte of an overrun view changed under it", v->at + run);
+        for (run = j; run < v->bytes && mine[run] != v->snap[run]; run++) {}
+        model_bytes_read(v->at + j, now + j, run - j);
+        for (k = j; k < run; k++)
+            if (now[k] != v->snap[k] && now[k] != mine[k]) pp_fault("nat_overrun: a byte of an overrun view changed under it", v->at + k);
         model_bytes_write(v->at + j, mine + j, run - j);
+        memcpy(v->snap + j, mine + j, run - j);
+        views_reread_over(v, v->at + j, run - j);
         j = run;
     }
-    view_decode(v);
 }
 
 void nat_overrun_flush(void)
@@ -1291,6 +1317,20 @@ static int overrun_view_origin(const void *p, u32 *word)
     return 1;
 }
 
+/* every live view but `writer` over any of the original's bytes [at, at + n) reads its bytes again (they were just written into their homes) */
+static void views_reread_over(const OverrunView *writer, u32 at, u32 n)
+{
+    for (u32 i = 0; i < OVERRUN_VIEWS; i++) {
+        OverrunView *o = &overrun_views[i];
+        if (o == writer || !o->live || o->at >= at + n || o->at + o->bytes <= at) continue;
+        if (view_changed_bytes(o)) {        /* it holds changes of its own: its flush compares them with what the homes hold now (a conflict faults) */
+            overrun_stale_bytes++;
+            continue;
+        }
+        view_decode(o);
+    }
+}
+
 static int same_elem(const ArrayElem *a, const ArrayElem *b)
 {
     return a->sid == b->sid && a->kind == b->kind && a->width == b->width && a->parts == b->parts && a->part_stride == b->part_stride && a->m == b->m;
@@ -1304,7 +1344,10 @@ static void *overrun_view(u32 at, const ArrayElem *e)
     u32 bytes = elem_bytes(e);
 
     for (u32 i = 0; i < OVERRUN_VIEWS; i++)
-        if (overrun_views[i].live && overrun_views[i].at == at && same_elem(&overrun_views[i].e, e)) return overrun_views[i].host;
+        if (overrun_views[i].live && overrun_views[i].at == at && same_elem(&overrun_views[i].e, e)) {
+            view_decode(&overrun_views[i]);     /* written back above; read again: another path may have changed its bytes */
+            return overrun_views[i].host;
+        }
     v = &overrun_views[overrun_next++ % OVERRUN_VIEWS];
     grown(&v->host, &v->host_cap, host);
     grown(&v->snap, &v->snap_cap, bytes);
