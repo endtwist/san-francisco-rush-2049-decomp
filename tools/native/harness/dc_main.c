@@ -71,6 +71,7 @@ typedef struct {
     u32 nw; u32 *w; u32 nk; DChild *kid; const char *file; int idx; u64 hash, xhash;   /* xhash: hash with the exit words (duplicates) */
     u32 nev; DEvent *ev;
     int sess;      /* its recording session + 1 (sessions_prepare; 0: none) */
+    u32 sess_seq;  /* its call sequence number in the session (a perturbed variant's record has 0: its seed's) */
 } DCase;
 
 static DCase *g_cases; static int g_ncases, g_capcases;
@@ -1192,6 +1193,7 @@ static int run_case(const DCase *c0)
     return r;
 }
 
+static int cmp_u64(const void *a, const void *b) { u64 x = *(const u64 *)a, y = *(const u64 *)b; return x < y ? -1 : x > y; }
 static int cmp_u32(const void *a, const void *b) { u32 x = *(const u32 *)a, y = *(const u32 *)b; return x < y ? -1 : x > y; }
 
 /* ---- The session words of the importer's extent authorities (native_ser.c array_extent). A record array's length comes from the count member the game
@@ -1228,21 +1230,44 @@ static int in_perturbed_dir(const char *file)
     const char *sl = strrchr(file, '/');
     return sl && sl - file >= 10 && !strncmp(sl - 10, "/perturbed", 10);
 }
-/* the session of a perturbed variant: the recorded case its record repeats (the seed's words in the seed's order, at most a few values changed) */
-static int case_session(const DCase *c)
+/* the words of a case as sorted (address, entry value) pairs */
+static u64 *case_entry_pairs(const DCase *c)
 {
+    u64 *p = malloc(((size_t)c->nw + 1) * sizeof *p);
+    for (u32 k = 0; k < c->nw; k++) p[k] = (u64)c->w[3 * k] << 32 | c->w[3 * k + 1];
+    qsort(p, c->nw, sizeof *p, cmp_u64);
+    return p;
+}
+/* The session of a case, and its call sequence number there (*seq). A perturbed variant's are its seed's: the recorded call of the same function whose
+ * entry words it shares most (the variant changes one argument or entry word of the seed; the reference's record of it lists the words the reference
+ * read or wrote, in its own order, and keeps no sequence number). The seed must share at least half of its words with the variant. */
+static int case_session(const DCase *c, u32 *seq)
+{
+    u64 *cv;
+    int best = -1;
+    u32 best_n = 0;
+
+    *seq = c->seq;
     if (!in_perturbed_dir(c->file)) return sess_of_dir(c->file);
+    cv = case_entry_pairs(c);
     for (int i = 0; i < g_ncases; i++) {
         const DCase *s = &g_cases[i];
-        u32 diff = 0, k;
-        if (in_perturbed_dir(s->file) || s->seq != c->seq || s->nw > c->nw || s->nw == 0) continue;
-        for (k = 0; k < s->nw && diff <= 2; k++) {
-            if (s->w[3 * k] != c->w[3 * k]) break;
-            diff += s->w[3 * k + 1] != c->w[3 * k + 1];
+        u64 *sv;
+        u32 n = 0, x = 0, y = 0;
+        if (in_perturbed_dir(s->file) || s->addr != c->addr || s->nw == 0) continue;
+        sv = case_entry_pairs(s);
+        while (x < s->nw && y < c->nw) {
+            if (sv[x] == cv[y]) { n++; x++; y++; }
+            else if (sv[x] < cv[y]) x++;
+            else y++;
         }
-        if (k == s->nw && diff <= 2) return sess_of_dir(s->file);
+        free(sv);
+        if (2 * n >= s->nw && n > best_n) { best_n = n; best = i; }
     }
-    return -1;
+    free(cv);
+    if (best < 0) return -1;
+    *seq = g_cases[best].seq;
+    return sess_of_dir(g_cases[best].file);
 }
 static int cmp_obs(const void *a, const void *b)
 {
@@ -1344,7 +1369,7 @@ static void sessions_prepare(void)
     if (nrows == 0) return;
     for (u32 i = 0; i < nrows; i++) rows[i] &= 0x1FFFFFFCu;
     qsort(rows, nrows, 4, cmp_u32);
-    for (int i = 0; i < g_ncases; i++) g_cases[i].sess = case_session(&g_cases[i]) + 1;
+    for (int i = 0; i < g_ncases; i++) g_cases[i].sess = case_session(&g_cases[i], &g_cases[i].sess_seq) + 1;
     for (int si = 0; si < g_nsess; si++) {
         Session *s = &g_sess[si];
         u32 *nxt = NULL, nn = 0, done = 0;
@@ -1392,9 +1417,9 @@ int dc_extent_word(u32 n64, u32 *val)
     const Session *s = &g_sess[cur->sess - 1];
     u32 from = 0, n = 0;
     char d[1300];
-    int r = sess_value(s, a, cur->seq, val, &from, &n);
+    int r = sess_value(s, a, cur->sess_seq, val, &from, &n);
     if (r < 0) {             /* the word changed between the cases on either side of the call: a gap, no value */
-        snprintf(d, sizeof d, "%s: call %u lies between two epochs", s->dir, cur->seq);
+        snprintf(d, sizeof d, "%s: call %u lies between two epochs", s->dir, cur->sess_seq);
         dc_extent_note("session-gap", 0x80000000u | a, 0, d);
     }
     if (r <= 0) return 0;
