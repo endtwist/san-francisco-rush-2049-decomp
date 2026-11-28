@@ -704,7 +704,9 @@ struct RankWeights 96
   flag_count 80 u16
   flag_all_samples_count 82 u16
   updates  84 u16
+  align_after_updates 86 bytes[2] ;;   /* the halfword the alignment of distance leaves: records_tables_clear zeroes it with the record */
   distance 88 u32
+  align_after_flags 94 bytes[2] ;;   /* the halfword after flags (+92) that ends the 96-byte record: cleared with it */
 root rank_weights 0x80150F88 RankWeights 12
 #   the part of a checkpoint section (80 bytes, checkpoints[]) that gate_table_load clears and the state map holds as separate
 #   half-words of one flat block: s16 cells at +56 .. +73 (the cells before it, +34 .. +55, are members of Checkpoint)
