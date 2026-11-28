@@ -13,10 +13,10 @@ of the original compiled code.
 
 ## The code
 
-`game/` is the decompilation of the original game: C that behaves exactly like the cartridge code, one
-directory per part of the game (physics, race, track, audio, render, frontend and so on). It is being
-rewritten for readability, with named data structures instead of raw memory addresses, without changing
-what the game does.
+`game/` is the decompilation of the original game, one directory per part of the game (physics, race,
+track, audio, render, frontend and so on). It is ordinary native C: the game's data lives in named C
+structures and heap records, and no game code works with raw N64 addresses. It behaves exactly like the
+cartridge code; [How it works](#how-it-works) explains how that is checked.
 
 ## Building
 
@@ -32,7 +32,8 @@ cd Rush2049-Mac
 ### Windows
 
 The Windows app is written in C with SDL2 and OpenGL 3.3. It can be cross-compiled from macOS with
-llvm-mingw. See [Rush2049-Win/README.md](Rush2049-Win/README.md) for the toolchain and build steps.
+llvm-mingw. See [Rush2049-Win/README.md](Rush2049-Win/README.md) for the toolchain and build steps. The
+current version builds, but it has not yet been run on Windows.
 
 ## Playing
 
@@ -75,8 +76,10 @@ These are off by default because they aren't part of the original game:
 
 ## How it works
 
-The decompiled C runs on a copy of the N64's 8 MB of memory, laid out exactly as on the console, so the
-game's data stays where the original code expects it. The apps provide the hardware around it: the
+The game runs as native C. Its data lives in typed structures, and the game's heaps hold typed records
+that keep the original's layout and sizes, so the game allocates, frees and fills them exactly as on the
+console. Where the original reads past the end of an array, the native code reads the same bytes the
+console would, through one mechanism (`ARRAY_AT`). The apps provide the hardware around the game: the
 controller ports, the Controller Pak, the timers and threads, and the cartridge reads, which are served
 from the extracted data files.
 
@@ -84,11 +87,27 @@ Graphics come from the display lists the game builds for the N64's graphics chip
 that chip, the apps draw the display lists directly with Metal on macOS and OpenGL on Windows. Sound comes
 from the game's own MusyX audio engine, decompiled along with everything else.
 
-Each function was verified by running the original MIPS code in an interpreter and the C version from
-the same starting state, then comparing all of memory and the return value. The starting states are
-memory snapshots captured from the running game, plus variations that push the code down paths the game
-rarely takes. Coverage and mutation testing (planting bugs in the C and confirming the comparison catches
-them) were used to make sure each function was tested thoroughly.
+### How it is checked
+
+The decompilation was first verified function by function: the original MIPS code ran in an interpreter
+and the C version from the same starting state, and all of memory and the return value were compared.
+The starting states are memory snapshots captured from the running game, plus variations that push the
+code down paths the game rarely takes.
+
+The native version is checked against that verified decompilation:
+
+- **Scripted sessions.** 45 sessions (the menus, races, circuits, stunt, obstacle, battle, Controller Pak
+  screens and more) play on both builds, and the watched game state matches field by field, every frame.
+- **Whole state.** In 27 sessions the whole game state is compared every frame, word by word.
+- **Graphics and sound.** Rendered frames are pixel-identical, and the audio is bit-exact.
+- **Boot code.** The boot, scheduler and thread code is compared against the original ROM code, along
+  with the decompressors and the C library routines.
+- **Per function.** Each function is compared against the decompilation on recorded calls and on
+  variations of them, with a written proof for any variation the game can never produce.
+
+The native build follows the console where the earlier decompilation did not: the FPU flushes tiny
+(denormal) results to zero, as the N64 does when the game sets that mode, and the PI access queue sits
+where the ROM places it. These differences are listed in `tools/native/design_decisions.tsv`.
 
 ## Building an N64 ROM
 
@@ -96,9 +115,10 @@ Not possible yet. The C is kept compatible with the N64 (struct layouts match th
 byte-order assumptions, and pointers are 32-bit on the N64), but a working ROM needs three more pieces:
 
 - **The N64 platform layer.** The apps run the game on a host layer: the operating-system functions on PC threads,
-  a high-level renderer and an audio mixer. About 140 functions from Nintendo's libultra and the C runtime are
-  replaced by host versions rather than ported. An N64 build needs real versions back, either the original
-  library code from the cartridge or an open library such as libdragon, behind an adapter.
+  a high-level renderer and an audio mixer. 47 functions from Nintendo's libultra (threads, message queues,
+  timers, the video and controller managers) are replaced by host versions rather than ported; they are listed
+  in `tools/native/nosrc_accounting.tsv`. An N64 build needs real versions back, either the original library
+  code from the cartridge or an open library such as libdragon, behind an adapter.
 - **The RSP microcode.** The N64's graphics and audio co-processor runs Nintendo's graphics microcode and the
   MusyX audio microcode. These are binary code from the original cartridge, not part of this repository; a build
   would take them from your own ROM.
