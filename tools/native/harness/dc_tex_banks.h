@@ -81,7 +81,7 @@ static inline NlTexture *dc_texture_array_make(u32 n64, s32 count, const char *w
 /* The banks: the array a bank names now (the state import left a token) and the one the call makes it name (a loader the replay answers from its recorded words
  * changes the word: the pointer then lands in the array made here). A bank's length is its count word, texture_tabs[slot].count (the loader's TXHD count: the
  * model's arraycount row NlTexture texture_tabs[].first texture_tabs[].count): the case's value, or, where the recorded call did not read it, the value the
- * other recorded calls of the session hold (dc_extent_word); without either, the records the recorded call touched (dc_texture_bank_count). A bank with
+ * other recorded calls of the session hold (dc_extent_word), extended over the records the recorded call names (dc_texture_bank_count). A bank with
  * none of these is a gap: no array is made, and the extent log (DC_ARRAY_LOG) says so.
  * Entries the call did not read are zero. `what` is the label of the host array in the address map ("map": the bank only maps pointers, the entries' bytes
  * stay the image's words, which a function that reads them from the image sees). */
@@ -97,22 +97,26 @@ static inline int dc_texture_object_holds(const NlTexture *first, s32 count)
 int dc_extent_word(u32 n64, u32 *val);
 void nat_ser_extent_note(const char *auth, u32 n64, u32 val, const char *detail);
 
-int dc_case_last_word_in(u32 lo, u32 hi, u32 *last);
+int dc_case_last_named_in(u32 lo, u32 hi, u32 *last);
 
 #define DC_TEXTURE_BANK_IDS 1024u      /* a texture id is bank << 10 | record: a bank's records an id can name */
 
-/* the records of bank `slot`: its count word as the case holds it, else as its session holds it. Without either (the call names records by a pointer
- * into the bank or by an id and never reads the count): the records the recorded call touched, from the first to the last record holding a word it
- * read or wrote, within the 1024 an id can name and before the next bank starts (banks do not overlap). 0: none of these (a gap), or a negative count. */
+/* the records of bank `slot`: its count word as the case holds it, else as its session holds it (0: neither holds it), and at least as many as the
+ * recorded call names: a call that names records by a pointer into the bank or by an id reads (or stores the address of) records the count word may not
+ * cover, and the original reads on there (scene_node_model_draw, poly_record_set index the bank with no test of its count). The records named are the ones
+ * from the first to the last that holds a word the call touched or a place a word of the call points to (dc_case_last_named_in), within the 1024 an id
+ * can name and before the next bank starts (banks do not overlap). 0: none of these (a gap). */
 static inline s32 dc_texture_bank_count(unsigned slot)
 {
-    s32 count = texture_tabs[slot].count;
+    s32 count = texture_tabs[slot].count, named;
     u32 word, n64, end, other, last;
 
     if (count == 0 && dc_extent_word(nat_map_n64(&texture_tabs[slot].count), &word))
         count = (s32)word;
-    if (count != 0 || texture_tabs[slot].first == NULL)
-        return count > 0 ? count : 0;
+    if (count < 0)
+        count = 0;
+    if (texture_tabs[slot].first == NULL)
+        return count;
     n64 = nat_map_n64(texture_tabs[slot].first);
     end = n64 + DC_TEXTURE_BANK_IDS * DC_TEXTURE_ENTRY_N64;
     for (other = 0; other < sizeof texture_tabs / sizeof texture_tabs[0]; other++) {
@@ -124,18 +128,20 @@ static inline s32 dc_texture_bank_count(unsigned slot)
         if (on64 > n64 && on64 < end)
             end = on64;
     }
-    if (!dc_case_last_word_in(n64, end, &last))
-        return 0;
-    count = (s32)((last - n64) / DC_TEXTURE_ENTRY_N64) + 1;
-    nat_ser_extent_note("case-words", n64, (u32)count, "dc texture bank: the records the call touched (texture_tabs[].count is in neither the case nor its session)");
-    return count;
+    if (!dc_case_last_named_in(n64, end, &last))
+        return count;
+    named = (s32)((last - n64) / DC_TEXTURE_ENTRY_N64) + 1;
+    if (named <= count)
+        return count;
+    nat_ser_extent_note("case-named", n64, (u32)named, "dc texture bank: the records the call names past texture_tabs[].count (case or session)");
+    return named;
 }
 
 /* the host array of `count` records at the bank address n64, when they lie in RDRAM; a count of 0 is a gap (logged) */
 static inline NlTexture *dc_texture_bank_make(u32 n64, s32 count, const char *what)
 {
     if (count == 0) {
-        nat_ser_extent_note("gap", n64, 0, "dc texture bank: texture_tabs[].count is in neither the case nor its session, the call touches no record");
+        nat_ser_extent_note("gap", n64, 0, "dc texture bank: texture_tabs[].count is in neither the case nor its session, the call names no record");
         return NULL;
     }
     if (n64 < 0x80000000u || n64 - 0x80000000u + (u32)count * DC_TEXTURE_ENTRY_N64 > GC_RDRAM_SIZE)
