@@ -31,6 +31,7 @@
 #include "../../../game/boot/boot_libultra.h"   /* OSTimer: the timer list sentinel (bl_timer_sentinel) */
 #include "native/nat_gfx3d.h"         /* frame_dl, vtx_buffer: the frame outputs at their typed origins */
 #include "dc_frame_words.h"
+#include "native/nat_hw.h"             /* nat_hw_rsp_task: the RSP's copy of the task */
 #include "native/nat_data_section.h"  /* nat_code_image_hook: the decoder's output places of a code image */
 #include "runtime/pp_shadow.h"
 #define DC_PI_REQUESTS_EXTRA 32u           /* PI requests past pi_request_count a call may append (dc-objects: pi_requests) */
@@ -1005,6 +1006,28 @@ static void dc_frame_outputs_export(u8 *rdram)
     }
 }
 
+/* The RSP's copy of the task (nat_hw_rsp_task: osSpTaskLoad's record, the original's tmp_task at 0x80036790, sixteen words) is a platform object at a
+ * fixed address: the import gives it the case's words, the export writes the words the call changed. */
+#define DC_RSP_TASK 0x80036790u
+#define DC_RSP_TASK_WORDS ((u32)sizeof(NatRspTask) / 4u)
+static u32 dc_rsp_task_entry[DC_RSP_TASK_WORDS];
+static void dc_rsp_task_import(const u8 *rdram)
+{
+    u32 *w = (u32 *)nat_hw_rsp_task();
+    unsigned i;
+
+    for (i = 0; i < DC_RSP_TASK_WORDS; i++)
+        w[i] = dc_rsp_task_entry[i] = img_word(rdram, DC_RSP_TASK + 4 * i);
+}
+static void dc_rsp_task_export(u8 *rdram)
+{
+    const u32 *w = (const u32 *)nat_hw_rsp_task();
+    unsigned i;
+
+    for (i = 0; i < DC_RSP_TASK_WORDS; i++)
+        if (w[i] != dc_rsp_task_entry[i] && !was_patched(DC_RSP_TASK + 4 * i)) img_put(rdram, DC_RSP_TASK + 4 * i, w[i]);
+}
+
 /* The decoder's output word of a code image (boot_spine.c inflate_rom_to: outptr, the overlay loads) is a place of the run nat_code_image_place makes for
  * the image; the original's word is the image's link address plus the offset. The run is entered in the address map at the image's range, pointer-only
  * (the image's bytes are no state), as the live view does (nat_live_view.c live_code_image): the export gives outptr back as that word. */
@@ -1036,6 +1059,7 @@ void dc_native_import(const u8 *rdram, const u8 *scratch)
     g_np = 0;
     dc_made_ready = 0;
     dc_frame_outputs_import(rdram);
+    dc_rsp_task_import(rdram);
     if (nat_code_image_hook == NULL) nat_code_image_hook = dc_code_image;
     nat_import(rdram);
     dc_heaps_import(rdram);
@@ -1080,6 +1104,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
                                                  * resource the call loaded, whose bytes the loader's sink left as unhomed bytes before the run became their home): after the
                                                  * unhomed bytes, which are older than the run's own stores */
     dc_frame_outputs_export(rdram);
+    dc_rsp_task_export(rdram);
     nat_scratch_export(scratch);
     snd_queue_export(rdram);
     for (unsigned i = 0; i < npatched; i++) {
