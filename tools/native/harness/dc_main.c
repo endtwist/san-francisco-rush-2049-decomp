@@ -1404,7 +1404,7 @@ static void parse_keep(const char *s)
 /* --const ADDR=VAL[,ADDR=VAL...] (hex words): the ROM constants a converted function has compiled in. The recorded case holds the words
  * the original read; a variant can make it read one the recording never read, which the replayed image holds as 0. Every case
  * gets these words (entry = exit = VAL) unless it has them, and the variants leave them alone. */
-#define DC_NCONST 64
+#define DC_NCONST 160
 static u32 g_const_a[DC_NCONST], g_const_v[DC_NCONST]; static int g_nconst;
 static void parse_const(const char *s)
 {
