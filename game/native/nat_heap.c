@@ -214,15 +214,6 @@ void nat_heap_adopt_record(Heap *h, u32 pos, s32 sid, u32 count, u32 stride, voi
     record_entry(h, pos, sid, count, stride, count * stride, host);   /* the importer's record: registered and freed by the serializer */
 }
 
-void nat_heap_record_trim(const void *host, u32 count)
-{
-    for (Rec *e = by_host[host_hash(host)]; e != NULL; e = e->host_next)
-        if (e->r.host == host && !e->r.owned && count != 0 && count < e->r.count) {
-            e->r.count = count;
-            e->r.bytes = count * e->r.stride;
-        }
-}
-
 /* the original's offset, in record r, of the member that host byte p (inside r's hosts) names */
 static u32 record_member_off(const NatHeapRecord *r, const void *p)
 {

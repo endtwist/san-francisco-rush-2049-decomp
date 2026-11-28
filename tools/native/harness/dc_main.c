@@ -35,6 +35,7 @@
 #include <fcntl.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <dirent.h>
 #include "../../../game/core/test/rdram_mirror.h"   /* the memory image of the test and export tools (gc_r* / gc_w*, dumps, fixtures) */
 #if __has_include("runtime/pp_mem.h")
 #include "runtime/pp_mem.h"   /* the address accessors (a tree before game/runtime/pp_mem.h has them in pp_rt.h) */
@@ -69,6 +70,7 @@ typedef struct {
     u32 addr, seq, entry_sp, nargs, retk; DArg a[PP_MAXARGS]; u32 ri, ri2, rf; u64 rd;
     u32 nw; u32 *w; u32 nk; DChild *kid; const char *file; int idx; u64 hash, xhash;   /* xhash: hash with the exit words (duplicates) */
     u32 nev; DEvent *ev;
+    int sess;      /* its recording session + 1 (sessions_prepare; 0: none) */
 } DCase;
 
 static DCase *g_cases; static int g_ncases, g_capcases;
@@ -1171,6 +1173,213 @@ static int run_case(const DCase *c0)
 
 static int cmp_u32(const void *a, const void *b) { u32 x = *(const u32 *)a, y = *(const u32 *)b; return x < y ? -1 : x > y; }
 
+/* ---- The session words of the importer's extent authorities (native_ser.c array_extent). A record array's length comes from the count member the game
+ * keeps and the pointer to its first record (heap_types.spec `arraycount`), or from the block header of the heap block that holds it. A recorded call
+ * holds only the words the original read, and code that walks a pool by its links never reads the pool's base, count or block header. The other
+ * recorded calls of the same session read them: the word's value in the epoch that holds the call (sess_value: the call order of the session's cases
+ * that hold the word, logged with the epoch and its cases); a change at no known time is a gap (logged), and a word the case holds is its own. The session of a case is the directory of its file; a perturbed variant (cases/perturbed/) is its seed's, the recorded case
+ * whose words it repeats (case_session). nat_ser_extent_words names the words of the rows; the next passes add the block header words (magic, next,
+ * size) in front of every pointer they hold and of the blocks the headers chain to. */
+typedef struct { u32 a, seq, in, out; } SessObs;
+typedef struct { char dir[1024]; SessObs *o; u32 n, cap; } Session;
+static Session *g_sess;
+static int g_nsess;
+__attribute__((weak)) u32 nat_ser_extent_words(u32 *out, u32 max);
+__attribute__((weak)) void nat_ser_extent_note(const char *auth, u32 n64, u32 val, const char *detail);   /* native_ser.c: a line of the extent log */
+static void dc_extent_note(const char *auth, u32 n64, u32 val, const char *detail) { if (nat_ser_extent_note) nat_ser_extent_note(auth, n64, val, detail); }
+
+static int sess_of_dir(const char *file)
+{
+    char d[1024];
+    const char *sl = strrchr(file, '/');
+    size_t n = sl ? (size_t)(sl - file) : 0;
+    if (n >= sizeof d) n = sizeof d - 1;
+    memcpy(d, file, n); d[n] = 0;
+    for (int i = 0; i < g_nsess; i++) if (!strcmp(g_sess[i].dir, d)) return i;
+    g_sess = realloc(g_sess, (size_t)(g_nsess + 1) * sizeof *g_sess);
+    memset(&g_sess[g_nsess], 0, sizeof *g_sess);
+    strcpy(g_sess[g_nsess].dir, d);
+    return g_nsess++;
+}
+static int in_perturbed_dir(const char *file)
+{
+    const char *sl = strrchr(file, '/');
+    return sl && sl - file >= 10 && !strncmp(sl - 10, "/perturbed", 10);
+}
+/* the session of a perturbed variant: the recorded case its record repeats (the seed's words in the seed's order, at most a few values changed) */
+static int case_session(const DCase *c)
+{
+    if (!in_perturbed_dir(c->file)) return sess_of_dir(c->file);
+    for (int i = 0; i < g_ncases; i++) {
+        const DCase *s = &g_cases[i];
+        u32 diff = 0, k;
+        if (in_perturbed_dir(s->file) || s->seq != c->seq || s->nw > c->nw || s->nw == 0) continue;
+        for (k = 0; k < s->nw && diff <= 2; k++) {
+            if (s->w[3 * k] != c->w[3 * k]) break;
+            diff += s->w[3 * k + 1] != c->w[3 * k + 1];
+        }
+        if (k == s->nw && diff <= 2) return sess_of_dir(s->file);
+    }
+    return -1;
+}
+static int cmp_obs(const void *a, const void *b)
+{
+    const SessObs *x = a, *y = b;
+    return x->a != y->a ? (x->a < y->a ? -1 : 1) : x->seq != y->seq ? (x->seq < y->seq ? -1 : 1) : 0;
+}
+static int sess_has(const Session *s, u32 n, u32 a)        /* among its first n (sorted) observations */
+{
+    u32 lo = 0, hi = n;
+    while (lo < hi) { u32 mid = (lo + hi) / 2; if (s->o[mid].a < a) lo = mid + 1; else hi = mid; }
+    return lo < n && s->o[lo].a == a;
+}
+/* the entry and exit values the case files of the session's directory hold for the words of `want` (sorted physical addresses) the session has none of yet */
+static u32 sess_scan(Session *s, const u32 *want, u32 nwant)
+{
+    DIR *d = opendir(s->dir);
+    struct dirent *e;
+    u32 n0 = s->n;
+    if (!d || nwant == 0) { if (d) closedir(d); return 0; }
+    while ((e = readdir(d)) != NULL) {
+        size_t ln = strlen(e->d_name);
+        char path[1300];
+        if (ln < 4 || strcmp(e->d_name + ln - 4, ".dcc")) continue;
+        snprintf(path, sizeof path, "%s/%s", s->dir, e->d_name);
+        FILE *f = fopen(path, "rb");
+        if (!f) continue;
+        fseek(f, 0, SEEK_END);
+        long sz = ftell(f);
+        fseek(f, 0, SEEK_SET);
+        u8 *b = malloc((size_t)sz + 1);
+        if (fread(b, 1, (size_t)sz, f) != (size_t)sz) sz = 0;
+        fclose(f);
+        long p = 0;
+#define SESS_U32(o) (p + (long)(o) + 4 <= sz ? *(const u32 *)(b + p + (o)) : 0u)
+        while (p + 20 <= sz) {
+            u32 magic = SESS_U32(0), seq = SESS_U32(8), nargs = SESS_U32(16), sl, nw, nk;
+            if (magic != 0x31434344u && magic != 0x32434344u) break;
+            p += 20;
+            sl = SESS_U32(4);
+            p += 8 + ((sl + 3) & ~3u) + (long)nargs * 12 + 20;
+            nw = SESS_U32(0); p += 4;
+            if (p + (long)nw * 12 > sz) break;
+            for (u32 i = 0; i < nw; i++) {
+                const u32 *w = (const u32 *)(b + p + 12 * i);
+                if (!bsearch(&w[0], want, nwant, 4, cmp_u32) || (n0 && sess_has(s, n0, w[0]))) continue;
+                if (s->n == s->cap) { s->cap = s->cap ? 2 * s->cap : 256; s->o = realloc(s->o, s->cap * sizeof *s->o); }
+                s->o[s->n].a = w[0]; s->o[s->n].seq = seq; s->o[s->n].in = w[1]; s->o[s->n].out = w[2]; s->n++;
+            }
+            p += (long)nw * 12;
+            nk = SESS_U32(0); p += 4;
+            for (u32 k = 0; k < nk && p < sz; k++) {
+                u32 na = SESS_U32(4), nchg, nin;
+                p += 8 + (long)na * 12 + 20;
+                nchg = SESS_U32(0); p += 4 + (long)nchg * 8;
+                nin = SESS_U32(0); p += 4 + (long)nin * 8;
+            }
+            if (magic == 0x32434344u) {
+                u32 nev = SESS_U32(0); p += 4;
+                for (u32 k = 0; k < nev && p < sz; k++) { u32 n = SESS_U32(12); p += 16 + (long)n * 8; }
+            }
+        }
+#undef SESS_U32
+        free(b);
+    }
+    closedir(d);
+    qsort(s->o, s->n, sizeof *s->o, cmp_obs);
+    return s->n - n0;
+}
+/* The value of the session's word at physical address a when call `seq` began, from the word's epoch that holds the call. The observations (entry and
+ * exit values of the cases that hold the word, in call order) change the word where a case's entry differs from the exit before it, or a case writes
+ * it; an epoch runs from one change to the next. The value is the exit of the nearest case before the call when the nearest case after it (if any)
+ * enters with the same value; a change between the two is at no known time (a gap). A call before every case that holds the word gets no value.
+ * *from / *n: the call that began the epoch and the cases in it. Returns 1 (a value), 0 (none), -1 (a change at no known time). */
+static int sess_value(const Session *s, u32 a, u32 seq, u32 *val, u32 *from, u32 *n)
+{
+    u32 lo = 0, hi = s->n, j = ~0u, k = ~0u, e0, e1;
+    while (lo < hi) { u32 mid = (lo + hi) / 2; if (s->o[mid].a < a) lo = mid + 1; else hi = mid; }
+    for (u32 i = lo; i < s->n && s->o[i].a == a; i++) {
+        if (s->o[i].seq < seq) j = i;
+        else if (s->o[i].seq > seq && k == ~0u) k = i;
+    }
+    if (j == ~0u) return 0;
+    if (k != ~0u && s->o[k].in != s->o[j].out) return -1;
+    e0 = j;
+    while (e0 > lo && s->o[e0].in == s->o[e0].out && s->o[e0 - 1].out == s->o[e0].in) e0--;     /* back to the case that changed it (or the first) */
+    e1 = j;
+    while (e1 + 1 < s->n && s->o[e1 + 1].a == a && s->o[e1 + 1].in == s->o[j].out && s->o[e1 + 1].out == s->o[j].out) e1++;
+    *val = s->o[j].out;
+    *from = s->o[e0].seq;
+    *n = e1 - e0 + 1;
+    return 1;
+}
+/* the session of every case, and the session words of the extent authorities */
+static void sessions_prepare(void)
+{
+    u32 rows[1024], nrows;
+    if (!nat_ser_extent_words || getenv("DC_NO_SESSION_WORDS")) return;
+    nrows = nat_ser_extent_words(rows, 1024);
+    for (u32 i = 0; i < nrows; i++) rows[i] &= 0x1FFFFFFCu;
+    qsort(rows, nrows, 4, cmp_u32);
+    for (int i = 0; i < g_ncases; i++) g_cases[i].sess = case_session(&g_cases[i]) + 1;
+    for (int si = 0; si < g_nsess; si++) {
+        Session *s = &g_sess[si];
+        u32 *nxt = NULL, nn = 0, done = 0;
+        if (in_perturbed_dir(s->dir) || !strcmp(s->dir + (strlen(s->dir) >= 10 ? strlen(s->dir) - 10 : 0), "/perturbed")) continue;
+        sess_scan(s, rows, nrows);
+        /* the block headers: in front of every pointer a row word holds (magic, next and size of the payload's header), then along the heap's chain, the
+         * header each found next word names (the next block: the pools a boot allocation made one after another), a few blocks on */
+        for (int pass = 0; pass < 4; pass++) {
+            u32 nh = 0;
+            u32 *hdr = malloc(((size_t)(s->n - done) * 3 + 1) * 4);
+            for (u32 i = done; i < s->n; i++) {
+                u32 v = s->o[i].in, b = v & 0x1FFFFFFFu;
+                if ((v & 0xE0000003u) != 0x80000000u || b < 32u || b + 32u >= GC_RDRAM_SIZE || (i > done && s->o[i - 1].a == s->o[i].a && s->o[i - 1].in == v)) continue;
+                if (bsearch(&s->o[i].a, rows, nrows, 4, cmp_u32)) {        /* a row's pointer: its payload's header */
+                    hdr[nh++] = b - 32u; hdr[nh++] = b - 28u; hdr[nh++] = b - 20u;
+                    nxt = realloc(nxt, (nn + 1) * 4); nxt[nn++] = b - 28u;
+                } else {
+                    int is_next = 0;
+                    for (u32 j = 0; j < nn && !is_next; j++) is_next = nxt[j] == s->o[i].a;
+                    if (is_next && b > s->o[i].a) {                            /* a header's next word: the next header */
+                        hdr[nh++] = b; hdr[nh++] = b + 4u; hdr[nh++] = b + 12u;
+                        nxt = realloc(nxt, (nn + 1) * 4); nxt[nn++] = b + 4u;
+                    }
+                }
+            }
+            done = s->n;
+            qsort(hdr, nh, 4, cmp_u32);
+            u32 fresh = sess_scan(s, hdr, nh);
+            free(hdr);
+            if (!fresh) break;
+            done = 0;           /* (the sort moved the new words among the old: the next pass looks at all of them, the old ones add nothing new) */
+        }
+        free(nxt);
+        if (getenv("DC_SESSION_SHOW"))      /* DC_SESSION_SHOW=1: the session words found (debugging an extent gap) */
+            for (u32 i = 0; i < s->n; i++) fprintf(stderr, "session %s: %08X seq %u = %08X -> %08X\n", s->dir, 0x80000000u | s->o[i].a, s->o[i].seq, s->o[i].in, s->o[i].out);
+    }
+    if (getenv("DC_SESSION_SHOW")) fprintf(stderr, "session words: %u row words, %d sessions\n", nrows, g_nsess);
+}
+/* the importer's question (native_ser.c extent_bytes): the value of the word at n64 that the case does not hold, as its session holds it */
+int dc_extent_word(u32 n64, u32 *val)
+{
+    u32 a = n64 & 0x1FFFFFFCu;
+    if (!cur || cur->sess <= 0 || cur->sess > g_nsess) return 0;
+    for (u32 i = 0; i < cur->nw; i++) if (cur->w[3 * i] == a) return 0;      /* the case holds it: its own value is the image's */
+    const Session *s = &g_sess[cur->sess - 1];
+    u32 from = 0, n = 0;
+    char d[1300];
+    int r = sess_value(s, a, cur->seq, val, &from, &n);
+    if (r < 0) {             /* the word changed between the cases on either side of the call: a gap, no value */
+        snprintf(d, sizeof d, "%s: call %u lies between two epochs", s->dir, cur->seq);
+        dc_extent_note("session-gap", 0x80000000u | a, 0, d);
+    }
+    if (r <= 0) return 0;
+    snprintf(d, sizeof d, "%s: epoch from call %u, %u cases", s->dir, from, n);
+    dc_extent_note("session-word", 0x80000000u | a, *val, d);
+    return 1;
+}
+
 /* The words the callees of the call read (the `in` lists of the recorded calls) that the case does not hold: a perturbed variant's record lists the words the
  * reference itself read or wrote, and the reference answered its callees from the recording, so what they read is not among them. The native code runs
  * those callees for real (or reads the words itself where the original handed a string or table to a callee), so the entry image gets the recorded
@@ -1787,6 +1996,7 @@ int main(int argc, char **argv)
     g_info = dc_find(want);
     if (!g_info) { fprintf(stderr, "dc: no registry entry for 0x%08X in this build\n", want); return 2; }
     for (int i = 0; i < nfiles; i++) if (load_file(files[i], want) < 0) return 2;
+    sessions_prepare();
     gc_rdram_init(); pp_rt_init();
     /* the resources folder ($RUSH_RESOURCES) that the loaders of a callee running for real read (the language strings race_load_slots_reset loads, a
      * resource request): the game opens it at its first cartridge read (core/pi_map.c), the harness makes none */
