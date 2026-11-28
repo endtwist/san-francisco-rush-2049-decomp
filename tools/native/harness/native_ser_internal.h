@@ -38,6 +38,7 @@ extern u8 *nat_ser_snap;
 typedef struct { u8 *host; const NatMember *m; u32 start; u8 kind, width; u32 count; } NatHome;
 int nat_ser_find_home(u32 pa, NatHome *h);
 u8 nat_ser_peek_byte(u32 pa);
+void nat_ser_each_arena(void (*fn)(u32 phys, u32 len));   /* the heap arenas' ranges in RDRAM */
 void nat_ser_patch_byte(u32 pa, u8 val);
 
 /* the host pointer of a pointer-like member's N64 word and back */

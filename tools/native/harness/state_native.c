@@ -1124,6 +1124,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
             rdram[p] = (u8)(g_pv[i] >> 24); rdram[p + 1] = (u8)(g_pv[i] >> 16); rdram[p + 2] = (u8)(g_pv[i] >> 8); rdram[p + 3] = (u8)g_pv[i];
         }
     }
+    if (nat_is_attached()) nat_residue_flush();  /* the stores through a residue view (resource bytes of the live view: dc_res_window) reach the words' holders */
     nat_export(rdram);
     nat_each_unhomed(put_unhomed, rdram);       /* the bytes of an answered callee's effect that the model has no member for (padding) */
     nat_export_foreign(rdram);                  /* the byte-holding foreign runs (a block of the native heap the venue code registered: its display list, vertices; a byte
