@@ -706,9 +706,15 @@ static int array_block_at(u32 phys, u32 stride, u32 *base, u32 *count)
     for (u32 k = 0; k < ARRAY_LOOKBACK && phys >= 32u + k * stride; k++) {
         u32 a = phys - k * stride;
         const u8 *h = nat_ser_snap + a - 32u;
-        if (be32(h) == NAT_HEAP_MAGIC_WORD) {
-            u32 size = be32(h + 12);
-            if (h[20] == 0 && k * stride < size) return -1;     /* a free block (BH_USED clear) holds the record: the pointer is stale (its records were freed), no record array of it */
+        u32 magic = be32(h), size = be32(h + 12), next = be32(h + 4);
+        /* a header whose magic word the case does not hold is one when its next word names a header past the payload, at the end the size word gives
+         * where the case holds it: the payload runs up to it (block_records' rule; ghost_record_insert walks the heap chain to the pak entry block of
+         * profile_slots_init by the next words, it reads no magic or size word) */
+        int unread_magic = magic == 0 && (next & 0xE0000000u) == 0x80000000u && PHYS(next) > a && PHYS(next) - a <= 0x100000u && (PHYS(next) - a) % 32u == 0 &&
+                           (size == 0 || PHYS(next) == a + size);
+        if (unread_magic) size = PHYS(next) - a;
+        if (magic == NAT_HEAP_MAGIC_WORD || unread_magic) {
+            if (magic == NAT_HEAP_MAGIC_WORD && h[20] == 0 && k * stride < size) return -1;     /* a free block (BH_USED clear) holds the record: the pointer is stale (its records were freed), no record array of it */
             if (k * stride >= size || size / stride < 2u) return 0;
             *base = a; *count = size / stride;
             return 1;
