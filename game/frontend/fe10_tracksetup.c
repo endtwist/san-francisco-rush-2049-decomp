@@ -11,14 +11,13 @@
  * ROM: 0x8038C93C (936 bytes)  fe_track_screen_objects
  *
  * Native: the rows and venue records are fe_ovl_track_rows and fe_ovl_track_venues (record 19 of the venues is the heading), the carousel fe_ovl_track_carousel, the screen's words the track_* globals of the
- * spec; the scene-node, matrix, resource, road and profile callees are called directly on typed pointers. A venue model's display list and vertex block are host buffers (block_new) registered at the N64 address the game heap handed out, for as long as the heap block lives; the model level (the loader's NlModel level 0) is
+ * spec; the scene-node, matrix, resource, road and profile callees are called directly on typed pointers. A venue model's display list and vertex block are records (GfxCmd, VtxRec) over the payload of the block the game heap handed out (heap_block), from its 8-byte boundary on; the model level (the loader's NlModel level 0) is
  * saved to track_level_saves and replaced by track_venue_dl[venue] (tex, flags and distance cleared, the new display list and vertex block). The outline of a track is a ribbon of one quad per path
  * segment (build_ribbon): the corner arithmetic keeps the float operations and their order of the original. The names of the overlay's tuning values (track_setup_values) are proposals.
  *  */
 #include <stdlib.h>
 #include "native/nat_bounds.h"
 #include "native/nat_heap.h"
-#include "native/nat_bridge.h"
 #include "native/nat_profile_blk.h"
 #include "native/nat_track_b6.h"
 #include "native/loaders/nl_objs.h"
@@ -320,63 +319,18 @@ void fe_track_screen_objects(void)
     pp_view_records_reset_all();
 }
 
-/* The venue blocks that are live: a host buffer for each block the game heap handed out (the display list and vertex data are output, not state: the
- * buffer is registered at the block's N64 address). A buffer lives as long as its block: when the heap frees the block (fe_track_cleanup frees them with
- * heap_free_locked) the entry leaves the address map and the buffer is released. Six venues and the heading have two blocks each. The display list
- * (GfxCmd) and the vertices (VtxRec) are typed: the renderer reads them as the RSP would, big-endian, through nat_bridge_out_add. */
-#define VENUE_BLOCKS 14
-static struct {
-    u32 n64;
-    u8 *host;
-} venue_blocks[VENUE_BLOCKS];
-
-/* the heap releases the payload [payload, payload + size): the venue blocks in it end */
-static void venue_blocks_forget(void *payload, u32 size)
+/* a block of `size` bytes (and 7 to align) from the game heap: the payload, and from the next 8-byte boundary of its original address on the records of
+ * type sid (GfxCmd: the display list, VtxRec: the vertices; at the original's stride) over the payload that fill the size, made from the
+ * bytes the block holds (the original does not clear it; the ribbon need not fill it). The records end with the block
+ * (fe_track_cleanup frees it with heap_free_locked); what reads the payload's bytes (the renderer's page, a copy of the block) sees the records' bytes. */
+static u8 *heap_block(u32 size, void **records, s32 sid)
 {
-    u32 addr = heap_payload_origin(payload);
-    s32 i;
+    u32 stride = nat_structs[sid].n64_size;
+    u8 *payload = (u8 *)pp_heap_alloc(NULL, size + 7);
+    u8 *aligned = (u8 *)heap_payload_align(payload, 7, 7);
 
-    for (i = 0; i < VENUE_BLOCKS; i++) {
-        if (venue_blocks[i].host != NULL && venue_blocks[i].n64 >= addr && venue_blocks[i].n64 - addr < size) {
-            nat_bridge_out_remove(venue_blocks[i].host);
-            venue_blocks[i].host = NULL;
-        }
-    }
-}
-
-/* the block the game heap handed out (its payload `host`, the original's address n64) as an output block of the frame until it is freed: from byte
- * rec_off on it holds records of `kind` (NAT_BRIDGE_OUT_CMDS or NAT_BRIDGE_OUT_VTX) */
-static u8 *block_new(u8 *host, u32 n64, u32 size, u32 rec_off, s32 kind)
-{
-    static int hook_added;
-    s32 i;
-
-    if (!hook_added) {
-        nat_heap_free_hook_add(venue_blocks_forget);
-        hook_added = 1;
-    }
-    for (i = 0; i < VENUE_BLOCKS && venue_blocks[i].host != NULL; i++)
-        ;
-    if (i == VENUE_BLOCKS)
-        pp_fault("fe_track_venue_models: more live venue blocks than the venues have", n64);
-    venue_blocks[i].n64 = n64;
-    venue_blocks[i].host = host;
-    nat_bridge_out_add(n64, host, size, rec_off, kind);
-    return host;
-}
-
-/* a block of `size` bytes (and 7 to align) from the game heap: the payload, and the place at the next 8-byte boundary of its original address */
-static u8 *heap_block(u32 size, u8 **aligned, s32 kind)
-{
-    u32 n64, rec_off;
-    u8 *host;
-
-    host = (u8 *)pp_heap_alloc(NULL, size + 7);
-    n64 = heap_payload_origin(host);   /* the block's address in the original: the alignment below is of that address */
-    rec_off = ((n64 + 7u) & ~7u) - n64;
-    host = block_new(host, n64, size + 7, rec_off, kind);
-    *aligned = host + rec_off;
-    return host;
+    *records = nat_heap_records_reuse(aligned, sid, size / stride, stride);
+    return payload;
 }
 
 /* the model level a string record names: level 0 of the model (the loader's record) in the bank table */
@@ -411,7 +365,6 @@ static void venue_object_make(s32 v, s32 record, f32 scale, f32 tilt, const f32 
     rec->handle = (s32)node_make(record, rec->matrix, 0);
     m_scale(identity_matrix, rec->matrix, scale);
     m_tilt_x(tilt, rec->matrix);
-    rec = &NAT_AT(fe_ovl_track_venues, track_index);
     rec->pos_x = pos[0];
     rec->pos_y = pos[1];
     rec->pos_z = pos[2];
@@ -648,7 +601,8 @@ void fe_track_venue_models(void)
                     s32 map_max_x, map_min_x, map_max_z_value, map_min_z_value, y_max, y_min;
                     f32 center_x, center_z, center_y;
                     s32 extent;
-                    u8 *raw, *aligned;
+                    u8 *raw;
+                    void *records;
                     u32 size;
                     GfxCmd *dl;
                     VtxRec *vertices;
@@ -685,16 +639,16 @@ void fe_track_venue_models(void)
                     level = model_level(record);
                     level_save(&NAT_AT(track_level_saves, track_index), level);
                     size = ((u32)fe_ovl.track_select_vertex_rows << 6) + 0x40;
-                    raw = heap_block(size, &aligned, NAT_BRIDGE_OUT_VTX);
+                    raw = heap_block(size, &records, NAT_SID_VtxRec);
                     v = track_index;
                     NAT_AT(track_vertex_src, v) = raw;
-                    NAT_AT(track_venue_dl, v).verts = (VtxRec *)aligned;
-                    vertices = (VtxRec *)aligned;
+                    vertices = (VtxRec *)records;
+                    NAT_AT(track_venue_dl, v).verts = vertices;
                     size = (u32)fe_ovl.track_select_vertex_rows * 40u + 0x38;
-                    raw = heap_block(size, &aligned, NAT_BRIDGE_OUT_CMDS);
+                    raw = heap_block(size, &records, NAT_SID_GfxCmd);
                     v = track_index;
                     NAT_AT(track_dl_src, v) = raw;
-                    dl = (GfxCmd *)aligned;
+                    dl = (GfxCmd *)records;
                     NAT_AT(track_venue_dl, v).dl = dl;
                     dl[0].w0 = 0xD7000000u;
                     dl[0].w1 = 0xFFFFFFFFu;
@@ -733,15 +687,13 @@ void fe_track_venue_models(void)
         level = model_level(record);
         level_save(&NAT_AT(track_level_saves, STATE_HEADING), level);
         {
-            u8 *raw, *aligned;
+            void *records;
             u32 rows = (u32)fe_ovl.track_select_vertex_rows;
 
-            raw = heap_block((rows << 6) + 0x40, &aligned, NAT_BRIDGE_OUT_VTX);
-            track_vertex_block = (VtxRec *)raw;
-            NAT_AT(track_venue_dl, STATE_HEADING).verts = (VtxRec *)aligned;
-            raw = heap_block(rows * 5u * 8u + 0x38, &aligned, NAT_BRIDGE_OUT_CMDS);
-            track_dl_block = raw;
-            NAT_AT(track_venue_dl, STATE_HEADING).dl = (GfxCmd *)aligned;
+            track_vertex_block = heap_block((rows << 6) + 0x40, &records, NAT_SID_VtxRec);
+            NAT_AT(track_venue_dl, STATE_HEADING).verts = (VtxRec *)records;
+            track_dl_block = heap_block(rows * 5u * 8u + 0x38, &records, NAT_SID_GfxCmd);
+            NAT_AT(track_venue_dl, STATE_HEADING).dl = (GfxCmd *)records;
         }
         dl_rec = &NAT_AT(track_venue_dl, STATE_HEADING);
         dl_rec->flags = 0;

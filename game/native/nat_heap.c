@@ -923,6 +923,18 @@ void *nat_heap_records_over(void *payload, s32 sid, u32 count, u32 n64_stride)
     return record_add(at, pos, sid, count, n64_stride, count * n64_stride);
 }
 
+void *nat_heap_records_reuse(void *payload, s32 sid, u32 count, u32 n64_stride)
+{
+    u32 pos;
+    Heap *at = place_of(payload, &pos);
+    void *host;
+
+    if (at == NULL || pos + count * n64_stride > nat_heap_end_pos(at)) pp_fault("nat_heap_records_reuse: not bytes of a heap", count * n64_stride);
+    host = record_add(at, pos, sid, count, n64_stride, count * n64_stride);
+    nat_records_read(sid, at->arena + pos, host, count, n64_stride, at->origin + pos);
+    return host;
+}
+
 void *nat_heap_alloc_records(Heap *h, s32 sid, u32 count, u32 n64_stride) { return nat_heap_records_over(pp_heap_alloc(h, count * n64_stride), sid, count, n64_stride); }
 
 void *nat_heap_table_at(void *payload, s32 sid, u32 size)

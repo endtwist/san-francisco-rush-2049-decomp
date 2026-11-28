@@ -15,14 +15,16 @@
  * ROM: 0x8038A634 (492 bytes)  fe_track_light
  *
  * Native: the rows are fe_ovl_track_rows (a row's second text is record 21 + k), the venues fe_ovl_track_venues (record 19 is the heading: its matrix and position are the venue-copy model's transform), the
- * carousel fe_ovl_track_carousel, the transforms Xform records and the display list and vertex blocks of the venue models typed pointers (track_venue_dl, track_vertex_block, track_dl_block: one block each, written by
- * element address). The matrix, blit, scene-node and resource callees are called directly on typed pointers; the matrix operations are `static` wrappers over them. The names of the overlay's tuning values (track_* globals) are proposals taken from what the code does with them.
+ * carousel fe_ovl_track_carousel, the transforms Xform records. A venue model's display list and vertices are GfxCmd and VtxRec records over its heap blocks (track_venue_dl; fe10_tracksetup.c heap_block);
+ * the venue copy takes the bytes of the whole blocks (track_vertex_src / track_dl_src to track_vertex_block / track_dl_block, payload to payload) as the original's memcpy does. The matrix, blit, scene-node and resource callees are called directly on typed pointers; the matrix operations are `static` wrappers over them. The names of the overlay's tuning values (track_* globals) are proposals taken from what the code does with them.
  * The colour word of the rows' vertices keeps its fourth byte from row to row; the byte starts as 0.
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "native/nat_gbi.h"
+#include "native/nat_heap.h"
+#include <stdlib.h>
 
 /* the gfx-task busy-wait: the host hands hardware time on through the race-load hook (as fe10_track.c gfx_wait) */
 extern void (*race_load_spin_hook)(void);
@@ -218,6 +220,16 @@ void fe_track_light(s32 snap)
     }
 }
 
+/* the original's memcpy of n bytes between two heap payloads: the bytes of the records over the source, into the records over the destination */
+static void heap_bytes_copy(u8 *dst, const u8 *src, u32 n)
+{
+    u8 *bytes = malloc(n);
+
+    nat_heap_read(src, bytes, n);
+    nat_heap_write(dst, bytes, n);
+    free(bytes);
+}
+
 /* the display list of the heading / venue model that is drawn with a mirrored view: texture setup, other modes, combine, then per vertex row n a vertex load and four double triangles, end of list */
 static void venue_dl_write(GfxCmd *dl)
 {
@@ -286,10 +298,10 @@ void fe_track_venue_load(void)
                 s32 mode;
                 int emit;
 
-                memcpy(track_vertex_block, src, n * 64u + 0x40u);
+                heap_bytes_copy(track_vertex_block, src, n * 64u + 0x40u);
                 n = (u32)fe_ovl.track_select_vertex_rows;
                 src = NAT_AT(track_dl_src, track_select_target_venue);
-                memcpy(track_dl_block, src, n * 5u * 8u + 0x38u);
+                heap_bytes_copy(track_dl_block, src, n * 5u * 8u + 0x38u);
                 mode = game_mode;
                 if (mode == 3)
                     emit = NAT_AT(circuit_schedule, circuit.race_index).mirror == 1;
