@@ -73,7 +73,7 @@ void carsetup(Car *m)
     m->drag = resistance;
     m->rolling_resistance = traction_type_factor_get(m);
     m->wheelbase = car->tire_positions[0] - car->tire_positions[2];
-    size = &bounds[type];
+    size = &NAT_AT(bounds, type);
     m->BODYR_0_x = m->BODYR_2_x = size->side;
     m->BODYR_1_x = m->BODYR_3_x = -size->side;
     m->BODYR_0_y = m->BODYR_1_y = size->height;

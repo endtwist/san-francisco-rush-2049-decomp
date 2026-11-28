@@ -47,7 +47,7 @@ s32 pp_hud_laptime_popup_anim(Blit *blit)
         }
         t = NAT_AT(laptime_timer, i);
         if (t <= 0.0f || NAT_AT(game_car, i).place_locked == 1) {
-            laptime_timer[i] = 0.0f;
+            NAT_AT(laptime_timer, i) = 0.0f;
             continue;
         }
         half_width = (6 * width1 + 2 * width2) / 2;

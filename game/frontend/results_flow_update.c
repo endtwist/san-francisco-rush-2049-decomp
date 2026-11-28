@@ -84,7 +84,7 @@ void pp_results_flow_update(void)
             f32 time = car->fintime;
 
             for (i = 0; i < 6; i++)
-                places[i] = (u8)NAT_AT(game_car, i).place;
+                NAT_AT(places, i) = (u8)NAT_AT(game_car, i).place;
             keep = circuit.race_index;
             pp_circuit_code_pack(places, time);
             circuit.race_index = keep;
@@ -102,7 +102,7 @@ void pp_results_flow_update(void)
     unl_recompute();
     for (i = 0; i < num_humans; i++) {
         new_flag[NAT_IDX(i, 5)].flag = (s8)unlocks_differ(i);
-        if (new_flag[i].flag != 0)
+        if (NAT_AT(new_flag, i).flag != 0)
             changed = 1;
         new_aux[NAT_IDX(i, 4)].flag = 0;
     }

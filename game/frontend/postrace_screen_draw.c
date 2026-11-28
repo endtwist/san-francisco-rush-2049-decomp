@@ -29,7 +29,7 @@ static u32 string_width_px(const u8 *s) { return (u32)pp_text_width(s, -1); }
 /* the team colour of a row of the table of the current record kind (1 when the slot is empty) */
 static void team_color(s32 row)
 {
-    s32 v = NAT_AT(places, results.record_kind).slot[nat_index(row, 5, __LINE__)];
+    s32 v = NAT_AT(NAT_AT(places, results.record_kind).slot, row);
 
     COLOR(v == -1 ? 1u : NAT_AT(player_text_colors, v));
 }

@@ -37,8 +37,8 @@ void hw_init_common(const u32 *frequency, u16 count, u16 size, u8 mode)
     audio_configuration.frequency = *frequency;
     audio_configuration.sample_bits = 16;
     audio_configuration.mode = 1;
-    for (i = 0; audio_text_probe[i] != 0; i++) {
-        NAT_AT(audio_configuration.text, i) = audio_text[i];
+    for (i = 0; NAT_AT(audio_text_probe, i) != 0; i++) {
+        NAT_AT(audio_configuration.text, i) = NAT_AT(audio_text, i);
     }
     MX_CHECK(i, audio_configuration.text);
     NAT_AT(audio_configuration.text, i) = 0;

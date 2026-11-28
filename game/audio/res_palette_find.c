@@ -52,7 +52,7 @@ void *res_palette_find(const char *name, u16 *out, s8 lo, s8 hi)
     for (i = lo; i <= hi; i++) {
         if ((s8)pp_res_slot_loaded_get(i) == 0)
             continue;
-        found = (NlPalette *)nat_bsearch(key, NAT_AT(palette_tabs, i).pal, (u32)palette_tabs[i].count, sizeof(NlPalette), palette_compare);
+        found = (NlPalette *)nat_bsearch(key, NAT_AT(palette_tabs, i).pal, (u32)NAT_AT(palette_tabs, i).count, sizeof(NlPalette), palette_compare);
         if (found != NULL)
             break;
     }
@@ -60,6 +60,6 @@ void *res_palette_find(const char *name, u16 *out, s8 lo, s8 hi)
         *out = 0;
         return NULL;
     }
-    *out = (u16)((s32)(found - palette_tabs[i].pal) | (i << 10));
+    *out = (u16)((s32)(found - NAT_AT(palette_tabs, i).pal) | (i << 10));
     return found;
 }

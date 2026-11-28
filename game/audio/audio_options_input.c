@@ -145,7 +145,7 @@ void audio_options_input(void)
     audio_options_anim();
     if (gstate & AUDIO_TITLE_MASK) {
         if ((NAT_AT(pads, menu_player).connected == 0) != audio_options.controller_flag) {
-            audio_options.controller_flag = (s8)(pads[menu_player].connected == 0);
+            audio_options.controller_flag = (s8)(NAT_AT(pads, menu_player).connected == 0);
             pp_audio_options_title_box_set();
         }
     }

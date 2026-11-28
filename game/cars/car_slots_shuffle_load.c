@@ -129,7 +129,7 @@ void pp_car_slots_shuffle_load(s32 force)
                 }
                 if (sel->model >= MODEL_COUNT) {
                     sel->model = slots[0].model;
-                    car_model_slot[i] = car_model_slot[0];
+                    NAT_AT(car_model_slot, i) = car_model_slot[0];
                     car_model_slot_init(i, (s32)sel->model, 0);
                     continue;
                 }
@@ -138,7 +138,7 @@ void pp_car_slots_shuffle_load(s32 force)
             car_model_slot_init(i, (s32)sel->model, 0);
         } else {
             sel->model = slots[0].model;
-            car_model_slot[i] = car_model_slot[0];
+            NAT_AT(car_model_slot, i) = car_model_slot[0];
         }
     }
 }

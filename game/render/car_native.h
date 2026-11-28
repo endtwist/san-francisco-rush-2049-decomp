@@ -27,15 +27,18 @@ void car_anim_slot_update(CarSlot *record, s16 mode);
 void pp_car_visuals_update(CarSlot *v, s16 op);
 void pp_car_draw_cb(CarSlot *ent, s16 alive);
 
+/* The slots of car `car`. The original's six rows of 21 slots lie one per car record (car_slots_1 - car_slots_0 apart); a car past the six names the
+ * 21 slots its row address names (nat_overrun_row). */
 static inline CarSlot *car_slot_table(s32 car)
 {
-    switch (nat_index(car, CAR_COUNT, __LINE__)) {
+    switch (car) {
     case 0: return car_slots_0;
     case 1: return car_slots_1;
     case 2: return car_slots_2;
     case 3: return car_slots_3;
     case 4: return car_slots_4;
-    default: return car_slots_5;
+    case 5: return car_slots_5;
+    default: return (CarSlot *)nat_overrun_row(car_slots_0, car_slots_1, CAR_SLOT_COUNT * sizeof(CarSlot), (u32)car, __LINE__);
     }
 }
 

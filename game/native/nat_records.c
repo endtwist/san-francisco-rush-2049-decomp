@@ -1360,15 +1360,14 @@ static void *overrun_view(u32 at, const ArrayElem *e)
     return v->host;
 }
 
-void *nat_overrun_at(const void *first, size_t elem_size, u32 index, unsigned line)
+/* the element of type e at the original's address at */
+static void *overrun_element(u32 at, const ArrayElem *ep, unsigned line)
 {
-    ArrayElem e;
-    u32 at, phys, bytes, pos;
+    ArrayElem e = *ep;
+    u32 phys, bytes, pos;
     Heap *h;
     void *p;
 
-    if (!array_elem_of(first, elem_size, &e)) pp_fault("native array index out of range", line);
-    at = e.origin + index * e.stride;           /* the original's 32-bit address arithmetic */
     bytes = elem_bytes(&e);
     phys = PHYS(at);
     if (at < KSEG0 || at >= 0xC0000000u || phys + bytes > NAT_RDRAM_BYTES) pp_fault("native array index out of range", line);
@@ -1379,4 +1378,20 @@ void *nat_overrun_at(const void *first, size_t elem_size, u32 index, unsigned li
     }
     if (e.parts == 1 && e.sid < 0 && (p = scalar_home_at(phys, e.kind, e.width)) != NULL) return p;
     return overrun_view(at, &e);
+}
+
+void *nat_overrun_at(const void *first, size_t elem_size, u32 index, unsigned line)
+{
+    ArrayElem e;
+
+    if (!array_elem_of(first, elem_size, &e)) pp_fault("native array index out of range", line);
+    return overrun_element(e.origin + index * e.stride, &e, line);   /* the original's 32-bit address arithmetic */
+}
+
+void *nat_overrun_row(const void *row0, const void *row1, size_t row_size, u32 index, unsigned line)
+{
+    ArrayElem e, e1;
+
+    if (!array_elem_of(row0, row_size, &e) || !array_elem_of(row1, row_size, &e1)) pp_fault("native array index out of range", line);
+    return overrun_element(e.origin + index * (e1.origin - e.origin), &e, line);
 }

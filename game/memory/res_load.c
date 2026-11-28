@@ -45,9 +45,9 @@ void pp_res_load(s32 index)
             if (type >= 6 && type <= 8 && nat_res_bank_hook != NULL)
                 nat_res_bank_hook(block, (u32)nat_res_decoded_size((int)type, method));   /* the MusyX banks: byte data of the sound code; the recorded session's members over their words leave the model */
             if (method == 1)
-                (void)bsp_lzss((u32)res_rom_addr[type], block);
+                (void)bsp_lzss((u32)NAT_AT(res_rom_addr, type), block);
             else
-                (void)bsp_inflate((u32)res_rom_addr[type], block, 1);
+                (void)bsp_inflate((u32)NAT_AT(res_rom_addr, type), block, 1);
         }
         /* the block holds new bytes: the records and views over them end (and the free hooks run: a font's metrics, the road tables are made again) */
         nat_heap_payload_release(block, nat_heap_block_size(block));

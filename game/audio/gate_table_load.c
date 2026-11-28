@@ -63,7 +63,7 @@ static void checkpoint_cells_clear(s32 i)
         c->second_point_rest[j] = 0;
     c->index = 0;
     for (j = 0; j < 9; j++)
-        checkpoint_cells_tail[i].cell[j] = 0;
+        NAT_AT(checkpoint_cells_tail, i).cell[j] = 0;
 }
 
 void gate_table_load(void)

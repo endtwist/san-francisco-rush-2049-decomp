@@ -17,7 +17,7 @@ void pp_pak_port_dirty_refresh(s32 index)
     PakNoteHandle *next;
 
     if (port->active != 0) {
-        p = pak_note_lists[index].head;
+        p = NAT_AT(pak_note_lists, index).head;
         while (p != NULL) {
             data = p->note;
             next = data->next;

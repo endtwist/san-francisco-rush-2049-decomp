@@ -78,7 +78,7 @@ void pp_options_menu_anim(void)
     mat3_scale((const f32 (*)[3])(sel->mat), (f32 (*)[3])(sel->mat), 0.4f);
     yi = pp_f2i_s32(sel_y * 1.33f + (f32)(n * 40));
     for (i = 0; i < 14; i++) {
-        OptionsNode *row = &options_nodes[i];
+        OptionsNode *row = &NAT_AT(options_nodes, i);
         OptionsNode *row2 = &options_nodes[i + 14];
 
         if (i == options_cursor) {

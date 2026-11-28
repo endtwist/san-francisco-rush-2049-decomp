@@ -243,7 +243,7 @@ void fe_mainui_frame(void)
     }
 
     for (i = 0; i < PLAYERS; i++) {
-        const PlayerRec *rec = &players[i];
+        const PlayerRec *rec = &NAT_AT(players, i);
         s32 port = rec->port;
         s8 *ctrl;
         s16 *top;

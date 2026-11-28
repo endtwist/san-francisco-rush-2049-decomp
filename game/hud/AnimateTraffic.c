@@ -92,7 +92,7 @@ s32 pp_AnimateTraffic(Blit *blt)
         return 1;
     m = &NAT_AT(cars, slot);
     gc = &NAT_AT(game_car, slot);
-    view_car = &game_car[view];
+    view_car = &NAT_AT(game_car, view);
     rel[0] = gc->pos[0] - view_car->pos[0];
     rel[1] = gc->pos[1] - view_car->pos[1];
     rel[2] = gc->pos[2] - view_car->pos[2];

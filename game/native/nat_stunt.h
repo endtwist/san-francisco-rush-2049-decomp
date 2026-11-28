@@ -123,7 +123,7 @@ static inline void nat_stunt_award(s32 idx, s32 code)
         p->cur = 0;
         p->wing = 0.0f;
         memset(&NAT_AT(stunt_tricks, idx), 0, sizeof NAT_AT(stunt_tricks, idx));   /* the N64 record is 124 bytes; its one unused word has no member */
-        stunt_tricks[idx].flags = stunt_tricks[idx].flags | 352321536;
+        NAT_AT(stunt_tricks, idx).flags = NAT_AT(stunt_tricks, idx).flags | 352321536;
     }
 }
 

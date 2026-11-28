@@ -15,8 +15,8 @@ void fe_car_slots_reset(void)
     for (i = 0; i < 13; i++)
         NAT_AT(slots, i).model = (u8)i;
     for (i = 0; i < 16; i++) {
-        car_sound_records[i].handle = 0xFFFFFFFFu;
-        car_sound_records[i].car = (s8)0xFF;
-        car_sound_records[i].in_use = 0;
+        NAT_AT(car_sound_records, i).handle = 0xFFFFFFFFu;
+        NAT_AT(car_sound_records, i).car = (s8)0xFF;
+        NAT_AT(car_sound_records, i).in_use = 0;
     }
 }

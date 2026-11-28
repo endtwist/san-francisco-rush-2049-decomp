@@ -28,6 +28,9 @@
 #include "pp_rt.h"
 
 void *nat_overrun_at(const void *first, size_t elem_size, u32 index, unsigned line);
+/* row `index` of a table whose rows the model keeps as separate roots (row 0 and row 1 name the original's row stride): the element of row_size host
+ * bytes the original's row address names */
+void *nat_overrun_row(const void *row0, const void *row1, size_t row_size, u32 index, unsigned line);
 void nat_overrun_flush(void);
 u32 nat_overrun_stale(void);
 void nat_loose_bytes_load(u32 at, const u8 *bytes, u32 n);

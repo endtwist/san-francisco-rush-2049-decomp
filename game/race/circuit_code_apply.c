@@ -99,6 +99,6 @@ s32 pp_circuit_code_apply(const u8 *code)
     for (i = 0; i < 6; i++) {
         NAT_AT(circuit_score_rows, player->port).score[i] = (u16)(s16)f[F_VALUES + (u32)i];
     }
-    pp_circuit_session_rebuild(current_player < 4 ? nat_profile_view_of(&view, players[current_player].profile) : NULL);
+    pp_circuit_session_rebuild(current_player < 4 ? nat_profile_view_of(&view, NAT_AT(players, current_player).profile) : NULL);
     return 1;
 }

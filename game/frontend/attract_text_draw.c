@@ -48,6 +48,6 @@ s32 pp_attract_text_draw(Blit *blt)
     pp_text_color_set(1);
     y += 15;
     for (i = 0; i < (s32)hint_line_count; i++, y += 10)
-        text_at(x, y, (const u8 *)NAT_AT(hint_texts, hint_index).strs[nat_index(i, 11, __LINE__)]);
+        text_at(x, y, (const u8 *)NAT_AT(NAT_AT(hint_texts, hint_index).strs, i));
     return 1;
 }

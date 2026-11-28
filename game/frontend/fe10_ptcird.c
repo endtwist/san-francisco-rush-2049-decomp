@@ -379,7 +379,7 @@ void fe_cir_standings(void)
     colour(1);
     pp_text_glyph_height();
     for (k = 0; k < STANDINGS_ROWS; k++) {
-        const gShadowTextureId_t *rec = &gShadowTextureId[k];
+        const gShadowTextureId_t *rec = &NAT_AT(gShadowTextureId, k);
         s32 race = cir_race_pick;
         s32 p, x0, x, y, x1;
         u32 pts;

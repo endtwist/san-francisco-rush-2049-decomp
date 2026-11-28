@@ -96,10 +96,10 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                 xy[0] = (s16)(u16)slot->x;
                 xy[1] = (s16)(u16)((u32)step_y(nplayers) * (u32)k + (u32)slot->y);
                 view_screen_point_unproject(p, xy, view, 2.0f, &icon->xf.pos_x);
-                if (options.coin_display != 0 && game_car[p].place_locked != 1) {
+                if (options.coin_display != 0 && NAT_AT(game_car, p).place_locked != 1) {
                     s32 x, y;
 
-                    scene_node_show((u32)(s32)icon->handle, 0, player_view_mask[p]);
+                    scene_node_show((u32)(s32)icon->handle, 0, NAT_AT(player_view_mask, p));
                     slot = anchor_of(nplayers, p);
                     x = (s16)((nplayers == 1 ? 12 : 8) + slot->x);
                     y = (s16)((u32)step_y(nplayers) * (u32)k + (u32)slot->y);

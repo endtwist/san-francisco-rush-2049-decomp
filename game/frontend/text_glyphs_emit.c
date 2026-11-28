@@ -70,7 +70,7 @@ void pp_text_glyphs_emit(const u8 *str, u32 length)
             }
             if (cur_page != g->b5) {
                 cur_page = g->b5;
-                page_setup(text.page_tex[nat_index(g->b5, 4, __LINE__)]);
+                page_setup(NAT_AT(text.page_tex, g->b5));
             }
             if (bank->hdr.monospace != 0)
                 off = (bank->hdr.fixed_width - (s32)g->b8 + (s32)g->b6 - 1) / 2;

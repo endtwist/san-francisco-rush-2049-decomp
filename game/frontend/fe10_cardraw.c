@@ -508,10 +508,10 @@ s32 fe_cd_names(Blit *e)
         s32 text_x, text_y;
         const PlayerRec *player;
 
-        if (car_select_rows_built[human] != 1)
+        if (NAT_AT(car_select_rows_built, human) != 1)
             continue;
         scale = car_select_row_layout[LAYOUT_CAMERA_SCALE];
-        player = &players[human];
+        player = &NAT_AT(players, human);
         if (!(nplayers < 2))
             scale = scale * 0.5f;
         set_depth(0.0f);
@@ -523,7 +523,7 @@ s32 fe_cd_names(Blit *e)
         } else {
             set_font(0xC);
         }
-        project(human, car_select_screens[human].titles[0].pos, xy);
+        project(human, NAT_AT(car_select_screens, human).titles[0].pos, xy);
         text_x = xy[0];
         text_y = xy[1];
         {
@@ -643,12 +643,12 @@ s32 fe_cd_names(Blit *e)
             s32 rows;
 
             set_font(nplayers == 1 ? 0xB : 0xC);
-            rows = car_row_count[human];
+            rows = NAT_AT(car_row_count, human);
             if (rows > 0) {
                 s32 i;
 
-                for (i = 0; i < car_row_count[human]; i++) {
-                    u32 id = NAT_AT(car_rows[human].kind, i);
+                for (i = 0; i < NAT_AT(car_row_count, human); i++) {
+                    u32 id = NAT_AT(NAT_AT(car_rows, human).kind, i);
                     const CarSelectElement *row = element(human, id);
                     f32 level = row->level;
                     u32 alpha;

@@ -75,14 +75,14 @@ void sound_emitters_spatialize(void)
                     f32 f4 = dist / f14;
                     f32 f12 = emitter->gain_near;
                     NAT_AT(slots, k) = f12 - (f12 - emitter->gain_far) * f4;
-                    f2 = slots[k];
+                    f2 = NAT_AT(slots, k);
                     if (f2 < zero) {
-                        slots[k] = zero;
-                        f2 = slots[k];
+                        NAT_AT(slots, k) = zero;
+                        f2 = NAT_AT(slots, k);
                     }
                 } else {
                     NAT_AT(slots, k) = emitter->gain_near;
-                    f2 = slots[k];
+                    f2 = NAT_AT(slots, k);
                 }
                 f0 = slots[10 + k];
                 f20 = f20 + f2;

@@ -44,7 +44,7 @@ s16 pp_name_table_find_or_add(const u8 *name)
         }
     }
     for (i = 0; i < 20; i++) {
-        uses[i] = 0;
+        NAT_AT(uses, i) = 0;
     }
     for (j = 0; j < 12; j++) {
         for (k = 0; k < 15; k++) {
@@ -55,7 +55,7 @@ s16 pp_name_table_find_or_add(const u8 *name)
         }
     }
     for (i = 0; i < 20; i++) {
-        if (uses[i] == 0) {
+        if (NAT_AT(uses, i) == 0) {
             pp_strcpy(NAT_AT(name_table, i).chars, name);
             NAT_AT(name_table_ages, i) = 0;
             return i;

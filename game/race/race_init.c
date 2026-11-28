@@ -73,7 +73,7 @@ static s8 part_table(s32 t, s32 row, u32 body)
         return NAT_AT(car_tex_index, row * PART_ROW_SIZE + (s32)body);
     }
     if (row == 0)
-        return defaults[nat_index((s32)body, PART_ROW_SIZE, __LINE__)];
+        return NAT_AT_RUN(defaults, PART_ROW_SIZE, (s32)body);
     return chosen[nat_index((row - 1) * PART_ROW_SIZE + (s32)body, 4 * PART_ROW_SIZE, __LINE__)];
 }
 

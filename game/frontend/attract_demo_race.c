@@ -61,7 +61,7 @@ void pp_attract_demo_race(s32 start)
         car_visuals_hide(i);
     /* the first four player records name the four input slots */
     for (i = 0; i < 4; i++)
-        players[i].car_slot = (u8)i;
+        NAT_AT(players, i).car_slot = (u8)i;
     if (!(gstate & 0x2000000u))
         track_data_release(track_index);
 }

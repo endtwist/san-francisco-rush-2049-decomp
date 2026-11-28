@@ -18,9 +18,9 @@ SndCmdSlot *snd_cmd_alloc(void)
     s32 i;
     for (i = 0; i < MX_COUNT(snd_cmd_pool); i++) {
         if (NAT_AT(snd_cmd_pool, i).used == 0) {
-            snd_cmd_pool[i].used = 1;
-            snd_cmd_pool[i].id = -1;
-            return &snd_cmd_pool[i];
+            NAT_AT(snd_cmd_pool, i).used = 1;
+            NAT_AT(snd_cmd_pool, i).id = -1;
+            return &NAT_AT(snd_cmd_pool, i);
         }
     }
     return NULL;

@@ -172,13 +172,13 @@ static void battle_end(void)
         }
         return;
     }
-    for (i = 0; i < 4; i++) team_kills[i].kills = 0;
+    for (i = 0; i < 4; i++) NAT_AT(team_kills, i).kills = 0;
     for (i = 0; i < num_humans; i++) {
         team_kills_t *t = &NAT_AT(team_kills, (s32)NAT_AT(team_table, i));
         t->kills = (s8)(t->kills + NAT_AT(game_car, i).pl_kills);
     }
     for (i = 0; i < 4; i++) {
-        team_kills_t *t = &team_kills[i];
+        team_kills_t *t = &NAT_AT(team_kills, i);
         if (battle_state.match_point_sfx_played == 0 && battle_kill_rules.kill_limit == t->kills + 1) {
             battle_state.match_point_sfx_played = 1;
             sfx(2, 2);

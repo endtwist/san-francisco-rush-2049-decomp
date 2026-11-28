@@ -121,12 +121,12 @@ void fe_players_draw(s32 player)
 
     if (NAT_AT(panel_built, p) == 0)
         return;
-    substate = player_substate[p];
+    substate = NAT_AT(player_substate, p);
     if (substate == 1) {
         rows_show_hide(rows, views, shown_sub1);
         return;
     }
-    if (substate == 3 || (substate == 4 && (dialog_open[p] == 1 || name_pending[p] == 1))) {
+    if (substate == 3 || (substate == 4 && (NAT_AT(dialog_open, p) == 1 || NAT_AT(name_pending, p) == 1))) {
         rows_show_hide(rows, views, shown_sub3);
         return;
     }
@@ -137,16 +137,16 @@ void fe_players_draw(s32 player)
 
     /* the list */
     rows_show_hide(rows, views, shown_all);
-    substate = player_substate[p];
+    substate = NAT_AT(player_substate, p);
     cnt = 0;
     if (substate == 0) {
-        s32 n = cursor_row[p];
+        s32 n = NAT_AT(cursor_row, p);
 
         for (k = 0; k < n; k++)
             if (NAT_AT(rows_enabled, p * LIST_ROWS + k) != 0)
                 cnt++;
     } else if (substate == 4) {
-        s32 n = car_row[p];
+        s32 n = NAT_AT(car_row, p);
 
         for (k = 0; k < n; k++)
             if (NAT_AT(rows_enabled, p * LIST_ROWS + k) != 0)
@@ -154,7 +154,7 @@ void fe_players_draw(s32 player)
     }
     scale = players_layout.scale;
     pitch = players_layout.pitch;
-    span = (f32)(rows_visible[p] - 1);
+    span = (f32)(NAT_AT(rows_visible, p) - 1);
     height = players_layout.top - players_layout.bottom;
     count_f = (f32)cnt;
     if (height < (span * pitch) * scale)
@@ -180,21 +180,21 @@ void fe_players_draw(s32 player)
             body->pos[2] = dist;
             body->pos[0] = x;
             body->pos[1] = (list_top * dist) / depth;
-            if (panel_snap[p] == 0) {
+            if (NAT_AT(panel_snap, p) == 0) {
                 f32 target = body->pos[1];
                 f32 d = fabsf(target - panel_y_prev);
-                f32 s = panel_slide_speed[p];
+                f32 s = NAT_AT(panel_slide_speed, p);
 
                 if (s < ((d * 60.0f) * scale) / 10.0f) {
                     s = slide_speed(s, ((d * 60.0f) * scale) / 10.0f, scale);
-                    panel_slide_speed[p] = s;
+                    NAT_AT(panel_slide_speed, p) = s;
                 }
                 if (s * tick_dt + panel_y_prev < target)
                     body->pos[1] = s * tick_dt + panel_y_prev;
                 else if (target < panel_y_prev - s * tick_dt)
                     body->pos[1] = panel_y_prev - s * tick_dt;
                 else
-                    panel_slide_speed[p] = 180.0f * scale;
+                    NAT_AT(panel_slide_speed, p) = 180.0f * scale;
             }
         }
         mat3_turn_z(body->ang, mat(body));
@@ -216,18 +216,18 @@ void fe_players_draw(s32 player)
             s32 ty;
             f32 h;
 
-            substate = player_substate[p];
+            substate = NAT_AT(player_substate, p);
             if (substate == 0)
-                selected = k == cursor_row[p];
+                selected = k == NAT_AT(cursor_row, p);
             else if (substate == 4)
-                selected = k == car_row[p];
-            if (selected && confirmed[p] == 0) {
+                selected = k == NAT_AT(car_row, p);
+            if (selected && NAT_AT(confirmed, p) == 0) {
                 h = e->ang;
                 if (h < max_highlight)
                     h = h + rate * tick_dt;
                 if (max_highlight < h)
                     h = max_highlight;
-                if (panel_snap[p] != 0)
+                if (NAT_AT(panel_snap, p) != 0)
                     h = max_highlight;
                 e->ang = h;
             } else {
@@ -236,7 +236,7 @@ void fe_players_draw(s32 player)
                     h = h - rate * tick_dt;
                 if (h < zero)
                     h = zero;
-                if (panel_snap[p] != 0)
+                if (NAT_AT(panel_snap, p) != 0)
                     h = zero;
                 e->ang = h;
             }
@@ -250,14 +250,14 @@ void fe_players_draw(s32 player)
                 e->pos[0] = -120.0f * scale + players_layout.x0;
             e->pos[1] = row_y;
             e->pos[2] = players_layout.depth;
-            if (panel_snap[p] == 0) {
+            if (NAT_AT(panel_snap, p) == 0) {
                 f32 from = prev_pos[1], y = e->pos[1];
                 f32 d = fabsf(y - from);
-                f32 s = row_slide_speed[p];
+                f32 s = NAT_AT(row_slide_speed, p);
 
                 if (s < (d * 60.0f) / 10.0f) {
                     s = slide_speed(s, (d * 60.0f) / 10.0f, scale);
-                    row_slide_speed[p] = s;
+                    NAT_AT(row_slide_speed, p) = s;
                 }
                 if (s * tick_dt + from < y) {
                     settled = 0;
@@ -299,10 +299,10 @@ void fe_players_draw(s32 player)
             } else {
                 ResultsRow *marker = &rows[ROW_CURSOR_A];
                 s32 cur = 0;
-                int hidden = player_substate[p] != 0;
+                int hidden = NAT_AT(player_substate, p) != 0;
 
                 if (!hidden) {
-                    cur = cursor_row[p];
+                    cur = NAT_AT(cursor_row, p);
                     if (cur != 0 && (cur < 3 || !(cur < 11)))
                         hidden = 1;
                 }
@@ -314,19 +314,19 @@ void fe_players_draw(s32 player)
                     marker->pos[1] = e->pos[1];
                     marker->pos[2] = e->pos[2];
                     h = marker->ang;
-                    if (confirmed[p] != 0) {
+                    if (NAT_AT(confirmed, p) != 0) {
                         if (h < max_highlight)
                             h = h + rate * tick_dt;
                         if (max_highlight < h)
                             h = max_highlight;
-                        if (panel_snap[p] != 0)
+                        if (NAT_AT(panel_snap, p) != 0)
                             h = max_highlight;
                     } else {
                         if (zero < h)
                             h = h - rate * tick_dt;
                         if (h < zero)
                             h = zero;
-                        if (panel_snap[p] != 0)
+                        if (NAT_AT(panel_snap, p) != 0)
                             h = zero;
                     }
                     marker->ang = h;
@@ -349,6 +349,6 @@ void fe_players_draw(s32 player)
         }
     }
     if (settled == 1)
-        row_slide_speed[p] = 0.0f;
-    panel_snap[p] = 0;
+        NAT_AT(row_slide_speed, p) = 0.0f;
+    NAT_AT(panel_snap, p) = 0;
 }
