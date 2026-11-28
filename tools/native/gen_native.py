@@ -3439,7 +3439,24 @@ def apply_root_attrs(M):
     """`rootattr` kinds and pointees, on the final names: kind=K (a scalar root's kind), ptr=TARGET (a pointer root's pointee, as ptrglobal), fn=FNTYPE"""
     typed = {st.name: st for st in M.structs}
     # drop (a root another root's elements replaced: its bytes are theirs) and count=N (the element count a lane gave it)
+    dropped = [r for r in M.live_roots if not getattr(r, 'raw', False) and root_attrs(r)[0].get('drop') == 'type']
     M.live_roots = [r for r in M.live_roots if getattr(r, 'raw', False) or 'drop' not in root_attrs(r)[0]]
+    # drop=type: the record type of the dropped root goes with it when nothing else has it (no root, member, spec struct, addroot or code): its bytes
+    # were never that record
+    refd = set(id(r.struct) for r in M.live_roots if r.struct is not None)
+    for st in M.structs:
+        for m in st.members:
+            if m.ctype == 'nested' and m.innerst is not None:
+                refd.add(id(m.innerst))
+            if m.target is not None and not isinstance(m.target, str):
+                refd.add(id(m.target))
+    spec, added, used = set(id(x) for x in SPEC_STRUCTS.values()), set(a[2] for a in ROOT_ADDS), load_prune_used()
+    gone = set(id(r.struct) for r in dropped if r.struct is not None and id(r.struct) not in refd | spec and r.struct.name not in added and not type_used(r.struct, used))
+    if gone:
+        M.structs = [st for st in M.structs if id(st) not in gone]
+        typed = {st.name: st for st in M.structs}
+        for i, st in enumerate(M.structs):
+            st.sid = i
     for (name, addr, what, count, stride) in ROOT_ADDS:
         # `addroot NAME ADDR KIND|STRUCT COUNT [STRIDE] | ... ;;TEXT`: a root a lane added (its bytes leave the untyped runs, recut_raws)
         r = Root(name)

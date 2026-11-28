@@ -152,8 +152,7 @@ root	gViModePtr6		0x800367C8	0	4	1	4	be	u32				1
 root	gSpTaskState		0x800367D0	0	4	1	4	be	u32				1
 root	__osPiDmaQueue		0x80037A80	0	4	1	4	be	u32				1
 root	pi_cmd_queue_record		0x80037A84	0	20	1	20	be	struct	pi_cmd_queue_record_t			
-root	pifram		0x80037AA0	0	8	2	8	be	struct	pifram_t			
-root	pi_access_queue_record		0x80037AB0	0	20	1	20	be	struct	pi_access_queue_record_t			
+root	pifram		0x80037AA0	0	8	8	8	be	struct	pifram_t			
 root	lastcmd		0x80037AE0	0	1	1	1	be	u8				13
 root	maxcont		0x80037AE1	0	1	1	1	be	u8				5
 root	motorbuf		0x80037B30	0	64	1	64	be	struct	motorbuf_t			
@@ -2043,12 +2042,6 @@ member	pi_cmd_queue_record_t	msg_count	0xC	12	4	1	4	be	s32			N4.tsv	1
 member	pi_cmd_queue_record_t	msg	0x10	16	4	1	4	be	u32			N4.tsv	1
 member	pifram_t	rxsize	0x2	0	1	1	1	be	u8			N4.tsv	2
 member	pifram_t	mq_fullq	0x4	4	4	1	4	be	u32		stick_y:s8@0,status:u8@1,typel:u8@2	ours ported/shims/shims.c:157 (MQ_FULLQ)	7
-member	pi_access_queue_record_t	mtqueue	0x0	0	4	1	4	be	u32			N4.tsv	1
-member	pi_access_queue_record_t	_pad_0x4	0x4	4	2	1	2	be	u16		rx_word_hi:u8@0,rx_word:u8@1	rec H5+review-unclear	3
-member	pi_access_queue_record_t	stick_x	0x6	6	1	1	1	be	s8		status_byte:u8	rec H5	13
-member	pi_access_queue_record_t	stick_y	0x7	7	1	1	1	be	s8			rec H5	13
-member	pi_access_queue_record_t	valid_count	0x8	8	4	1	4	be	s32			N4.tsv	1
-member	pi_access_queue_record_t	msg_count	0x10	12	4	1	4	be	s32			N4.tsv	1
 member	motorbuf_t	pifstatus	0x3C	0	4	1	4	be	u32			N4.tsv	1
 member	pfsbuf_t	_pad_0x0	0x0	0	1	1	1	be	bytes			prune	0
 member	copy_table_t	destination	0x0	0	4	1	4	be	u32			decomp struct field TransferRequest.destination (port generator comment)	1
