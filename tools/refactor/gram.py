@@ -109,7 +109,7 @@ def base_tools(rev, root):
         r = subprocess.run(['git', '-C', ROOT, 'show', '%s:tools/playable/%s' % (rev, f)], capture_output=True)
         if r.returncode:
             sys.exit('gram: git show %s:tools/playable/%s: %s' % (rev, f, r.stderr.decode().strip()))
-        open(dst, 'wb').write(mask_base_runner(r.stdout) if f == 'run.c' else r.stdout)
+        open(dst, 'wb').write(base_runner_pak_blank(mask_base_runner(r.stdout)) if f == 'run.c' else r.stdout)
     os.chmod(os.path.join(tl, 'playable', 'run'), 0o755)
     # run.c includes ../sbs/sbs_runner.h and the app bridge header gcb_unlock_all.h, which name headers of their own tree (native/nat_platform.h and
     # native/nat_bridge.h exist at HEAD only): the base's copy of tools/sbs and of Rush2049-Mac/Sources/GameCoreBridge
@@ -144,6 +144,37 @@ def mask_base_runner(src):
             sys.exit('gram: the base run.c\'s ram_gate has %d copies of %r (the exclusion list cannot be applied to its hashes)' % (s.count(old), old))
         s = s.replace(old, new)
     return (head + s + tail).encode()
+
+
+BASE_PAK_CMD = '''            int port = atoi(a) & 3, k = pak_kind_of(b);
+            boot_pak_insert(port, k, k == BOOT_PAK_MEM ? g_pak_file[port] : NULL);
+            out("PAKSET field=%u port=%d kind=%s\\n", field, port + 1, pak_kind_name(k));
+'''
+BASE_PAK_BLANK = '''            int port = atoi(a) & 3, k = pak_kind_of(b);
+            if (!strcmp(b, "blank")) {      /* gram.py: the head runner's `pak P blank` (an unformatted pak, every byte 0), which this revision lacks */
+                static char path[4][512];
+                static u8 zero[32768];
+                const char *t = getenv("TMPDIR");
+                FILE *z;
+                snprintf(path[port], sizeof path[port], "%s/rush-blank-pak-%d-%d.mpk", t && *t ? t : "/tmp", (int)getpid(), port);
+                if ((z = fopen(path[port], "wb")) != NULL) { fwrite(zero, 1, sizeof zero, z); fclose(z); }
+                boot_pak_insert(port, BOOT_PAK_MEM, z ? path[port] : NULL);
+                out("PAKSET field=%u port=%d kind=blank\\n", field, port + 1);
+            } else {
+                boot_pak_insert(port, k, k == BOOT_PAK_MEM ? g_pak_file[port] : NULL);
+                out("PAKSET field=%u port=%d kind=%s\\n", field, port + 1, pak_kind_name(k));
+            }
+'''
+
+
+def base_runner_pak_blank(src):
+    """the base revision's run.c with the session command `pak P blank` the pak sessions use (pakerr): a revision without it reads "blank" as
+    "none" (the pak pulled), so its session is another one than the head's. A run.c that has the command, or whose pak handler does not read
+    as expected, is left as it is."""
+    s = src.decode()
+    if 'kind=blank' in s or s.count(BASE_PAK_CMD) != 1:
+        return src
+    return s.replace(BASE_PAK_CMD, BASE_PAK_BLANK).encode()
 
 
 def export_from_rev(rev, root, rel):
