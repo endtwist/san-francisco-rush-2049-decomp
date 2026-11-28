@@ -1177,6 +1177,8 @@ static void vi_contexts_prepare(const u32 *w, u32 n)
     nat_hw_vi_view(&v);
     if (entry_word(w, n, DC_VI_CURR, &c) && (c == DC_VI_CONTEXT || c == DC_VI_CONTEXT + 0x30u))
         nat_hw_vi_current_restore(c == DC_VI_CONTEXT + 0x30u);
+    else if (entry_word(w, n, DC_VI_CURR + 4u, &c) && (c == DC_VI_CONTEXT || c == DC_VI_CONTEXT + 0x30u))   /* only __osViNext: the pending context, the other is current */
+        nat_hw_vi_current_restore(c == DC_VI_CONTEXT);
     for (int k = 0; k < 2; k++) {
         u16 state, retrace_count;
         u32 framep, control, a = DC_VI_CONTEXT + 0x30u * (u32)k;
