@@ -755,8 +755,8 @@ void nat_ser_extent_note(const char *auth, u32 n64, u32 val, const char *detail)
 /* The value of the word at n64 that the case does not hold, as the other recorded calls of its session hold it (dc_main.c: one value in every case of
  * the session that holds the word); 0 where no harness answers (the game, the export tools) */
 __attribute__((weak)) int dc_extent_word(u32 n64, u32 *val) { (void)n64; (void)val; return 0; }   /* dc_main.c's replaces it */
-/* The last record of `stride` bytes from n64 on, below hi, that the recorded call names (a word it touched, or a word's entry or exit value that points
- * to a record there: the links of a pool it walks); 0 where no harness answers */
+/* The last record of `stride` bytes from n64 on, below hi, that the recorded call names (a touched word's entry or exit value that points to a record
+ * there: the links of a pool it walks); 0 where no harness answers */
 __attribute__((weak)) int dc_extent_named(u32 n64, u32 hi, u32 stride, u32 *last) { (void)n64; (void)hi; (void)stride; (void)last; return 0; }
 static int g_extent_session;      /* the extent being resolved read a word from the session (the log says so) */
 
