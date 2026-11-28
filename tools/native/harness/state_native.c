@@ -1155,7 +1155,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
     }
     nat_export(rdram);
     nat_each_unhomed(put_unhomed, rdram);       /* the bytes of an answered callee's effect that the model has no member for (padding) */
-    nat_export_foreign(rdram);                  /* the byte-holding foreign runs (a block of the native heap the venue code registered: its display list, vertices; a byte
+    nat_export_foreign(rdram);                  /* the byte-holding foreign runs (a byte
                                                  * resource the call loaded, whose bytes the loader's sink left as unhomed bytes before the run became their home): after the
                                                  * unhomed bytes, which are older than the run's own stores */
     dc_frame_outputs_export(rdram);

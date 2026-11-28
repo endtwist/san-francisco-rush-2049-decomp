@@ -36,12 +36,6 @@ uint32_t nat_bridge_rsp_task_word(const struct OSScTask *task);
 void nat_bridge_frame_bytes(uint32_t phys, uint8_t *dst, uint32_t n);
 /* the original's bytes of physical [phys, phys + n) composed from the typed state (game/native/nat_records.c; nat_gbi.h): the renderer's page source */
 void gfx_page_read(uint32_t phys, uint8_t *dst, uint32_t n);
-/* Other typed output blocks a display list reads (the SELECT TRACK venue models' display lists and vertex blocks, game/frontend/fe10_tracksetup.c):
- * the block at n64 (size bytes) holds, from byte rec_off on, display-list commands (GfxCmd) or vertices (VtxRec) in the host's order;
- * nat_bridge_frame_bytes writes them as the big-endian words the RSP reads. An entry lives until nat_bridge_out_remove(host). */
-enum { NAT_BRIDGE_OUT_CMDS = 1, NAT_BRIDGE_OUT_VTX = 2 };
-void nat_bridge_out_add(uint32_t n64, const void *host, uint32_t size, uint32_t rec_off, int kind);
-void nat_bridge_out_remove(const void *host);
 int nat_bridge_num_cars(void);                          /* cars in the race, 0..8 */
 int nat_bridge_player_car(void);                        /* car index of the first local player */
 void nat_bridge_car(int i, NatBridgeCar *o);

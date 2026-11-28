@@ -1,9 +1,9 @@
 {
  "test": {
-  "lit": 1093,
-  "image": 259,
-  "addr": 1278,
-  "cpu": 1479,
+  "lit": 1103,
+  "image": 262,
+  "addr": 1280,
+  "cpu": 1481,
   "goto": 13,
   "name": 21,
   "bridge": 507,
@@ -11,7 +11,7 @@
   "macrocall": 6
  },
  "generated": {
-  "lit": 2025,
+  "lit": 2029,
   "bridge": 1
  },
  "harness": {

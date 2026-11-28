@@ -4051,7 +4051,7 @@ struct TrackVenueDl 16
   dl 8 ptr GfxCmd
   verts 12 ptr VtxRec
 global track_vertex_block 0x803BAC00 ptr
-ptrglobal track_vertex_block VtxRec
+ptrglobal track_vertex_block u8
 global track_dl_block 0x803BABE0 ptr
 ptrglobal track_dl_block u8
 global track_vertex_src 0x803BABE8 ptr 6

@@ -242,7 +242,7 @@ void fe_cir_build(void)
         m->pos[2] = hundred;
         m->pos[0] = x;
     }
-    set_texture((s16)cir_models[9].node, texture(TEXT_TEX_TROPHY_C));
+    set_texture((s16)cir_models[10].node, texture(TEXT_TEX_TROPHY_C));
     m = &cir_models[10];
     memcpy(m->xform, identity_matrix, sizeof m->xform);
     mat3_tilt_x(tilt, matrix_rows(m->xform));
