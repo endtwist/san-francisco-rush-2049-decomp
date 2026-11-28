@@ -199,6 +199,9 @@ game/audio/musyx/inpGetExCtrl.c	dc-direct: 0x80021548=audio/musyx/inpTranslateEx
 game/objects/snd_cmd_post_music_stop.c	dc-inline: 0x800075E0   (osSendMesg: the post of the command to the sound queue is nat_snd_cmd_send, a native queue operation, not a registry call)
 game/audio/musyx/hw_delay_exit.c	dc-direct: 0x8010FCC0=render/heap_free_locked_tail.c, 0x80095EC0=memory/heap_poison.c, 0x80011074=audio/musyx/hw_delay_release.c
 game/memory/res_ensure_active.c	dc-direct: 0x80097694=memory/res_slot_find.c   (U12 seeds: the slot search runs for real in both builds, so the seed need not declare the slot words it reads)
+game/memory/res_ensure_active.c	dc-objects: attach   (the resource request that runs for real loads the resource into a heap block and points the slot's banks at the loader's records: the live memory view holds the block's bytes and maps the records)
+game/memory/res_ensure_active.c	dc-include: "dc_heap_seed.h"
+game/memory/res_ensure_active.c	dc-pre: dc_resources_open();   (the loader reads the extracted files of the resources folder)
 game/cars/car_respawn_start.c	dc-direct: 0x800C3578=modes/stunt_abort.c, 0x800C4F68=cars/car_place_on_path.c   (U12 seeds: the two callees run for real in both builds; the battle overlay reset is declared by the seed)
 game/physics/ForceApart.c	dc-direct: 0x800A61B0=math/mat3_mul_vec3.c   (U12 seeds: the matrix product runs for real in both builds)
 game/physics/gate_path_lengths_compute.c	dc-inline: 0x800B9338   (path_point_next: the dir__ sessions recorded the function through its direct entry: its path_point_next calls are not in their logs. The closing segment's points are in the timers)
