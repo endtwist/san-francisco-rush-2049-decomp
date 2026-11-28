@@ -204,6 +204,7 @@ s32 coll_vertex_indices(const CollPoly *face, u16 *index)
 s16 coll_poly_test(const CollPoly *face, const f32 wp[3], const f32 *last, f32 point[3], f32 *depth, s16 *vertex, f32 basis[9], f32 limit)
 {
     u32 names = (u32)(face->cnt & 15);
+    u32 read = names > 2 ? names : 2;    /* trk_poly_test reads the first two decoded indices whatever the face's count (0 when the face names none) */
     u8 stream[15 * 3 + INDEX_STREAM_PAD];
     s16 decoded[DECODED_MAX];
     VertV *verts;
@@ -214,12 +215,12 @@ s16 coll_poly_test(const CollPoly *face, const f32 wp[3], const f32 *last, f32 p
     memcpy(stream, g_vidx + (u16)face->off, names * 3u + INDEX_STREAM_PAD);
     memset(decoded, 0, sizeof decoded);
     trk_vidx_decode(stream, (s32)names, decoded);
-    for (k = 0; k < names; k++) {
+    for (k = 0; k < read; k++) {
         if ((s32)(u16)decoded[k] + 1 > vert_count)
             vert_count = (s32)(u16)decoded[k] + 1;
     }
-    verts = (VertV *)calloc((size_t)vert_count, sizeof *verts);       /* only the vertices the face names are filled in */
-    for (k = 0; k < names; k++) {
+    verts = (VertV *)calloc((size_t)vert_count, sizeof *verts);       /* the vertices trk_poly_test reads are filled in from the table */
+    for (k = 0; k < read; k++) {
         const CollVert *v = coll_vert((u16)decoded[k]);
 
         verts[(u16)decoded[k]].x = v->pos[0];
