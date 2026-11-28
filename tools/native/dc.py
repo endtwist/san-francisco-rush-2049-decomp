@@ -1509,7 +1509,9 @@ def perturb(a, t, tree):
     if not m:
         print('PERT  %-34s 0x%08X  no variants (%s)' % (t.name, t.addr, (r.stdout + r.stderr).strip()[-300:]))
         return
-    print('PERT  %-34s 0x%08X  %s valid variants of %s tried, from %s recorded cases (reference: %s)' % (t.name, t.addr, m.group(2), m.group(1), m.group(3), rt), flush=True)
+    fpe = re.search(r'fpe_invalid=(\d+)', r.stdout)
+    print('PERT  %-34s 0x%08X  %s valid variants of %s tried, from %s recorded cases, %s dropped for an R4300 FP trap (reference: %s)' % (
+        t.name, t.addr, m.group(2), m.group(1), m.group(3), fpe.group(1) if fpe else '?', rt), flush=True)
 
 
 _ROMC = {}

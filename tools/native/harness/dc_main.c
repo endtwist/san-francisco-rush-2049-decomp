@@ -25,6 +25,7 @@
  *   dc_bin --perturb K --perturb-out DIR --fn 0xADDR FILE.dcc ...      (the reference build, diffcheck --perturb)
  */
 #include "dc_iface.h"
+#include <fenv.h>
 #include <setjmp.h>
 #include <stdarg.h>
 #include <signal.h>
@@ -1657,7 +1658,7 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
         if (*e != ',') break;
         s = e + 1;
     }
-    int made = 0, tried = 0, ran = 0;
+    int made = 0, tried = 0, ran = 0, fpe_dropped = 0;
     for (int i = 0; i < g_ncases; i++) {
         DCase *c = &g_cases[i];
         int isdup = 0;
@@ -1703,7 +1704,19 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
             if (pid == 0) {
                 signal(SIGALRM, on_alarm); alarm((unsigned)secs);
                 int fd = open(getenv("DC_PERTURB_DEBUG") ? "/dev/stderr" : "/dev/null", 1); dup2(fd, 3);       /* DC_PERTURB_DEBUG=1: why a variant was dropped */
+                /* A variant whose reference run raises the host's Invalid Operation flag is an out-of-domain variant: the console traps there.
+                 * Every thread of the game runs with the R4300 FCSR Invalid enable set (osCreateThread's 0x01000800, the game threads'
+                 * 0x01000E00: nat_platform.h), so an invalid operation (0/0, inf - inf, 0 * inf, sqrt of a negative) raises the FP exception
+                 * instead of producing a NaN, as does an arithmetic operand that is a NaN (the R4300 takes the Unimplemented Operation
+                 * exception for a quiet NaN, always enabled, and Invalid for a signaling one), an ordered compare (c.lt, c.le, ...) with a NaN
+                 * and a cvt / trunc to an integer of a NaN, an infinity or an out-of-range value (Unimplemented). The exception handler has no
+                 * FPU emulation: the thread faults and the game stops. Each host source of FE_INVALID (an invalid operation, a host-signaling
+                 * NaN operand = a MIPS-quiet one, an ordered compare with a NaN, a float to integer conversion out of range) is one of those
+                 * traps. The console never computes a NaN, so the reference's NaN results (their sign and payload follow the host compiler's
+                 * operand order) are no behaviour of the original. DC_FPE_KEEP=1 keeps such variants. */
+                feclearexcept(FE_ALL_EXCEPT);
                 int bad = run_case(&v);
+                if (!bad && fetestexcept(FE_INVALID) && !getenv("DC_FPE_KEEP")) bad = 5;
                 cov_record(c, bad);
                 if (bad && getenv("DC_PERTURB_DEBUG")) fprintf(stderr, "DROP variant %d of case %d: %s\n", n, i, why);
                 if (bad && getenv("DC_PERTURB_WHY")) fprintf(stderr, "variant %d bad=%d: %s\n", n, bad, why);   /* why a variant was dropped (debugging a function with no valid variants) */
@@ -1719,6 +1732,7 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
                 _exit(bad);
             }
             int st; waitpid(pid, &st, 0);
+            if (WIFEXITED(st) && WEXITSTATUS(st) == 5) fpe_dropped++;
             char rf[1200]; snprintf(rf, sizeof rf, "%s/%08X.dcc", tmp, want);
             if (getenv("DC_PERTURB_WHY")) {     /* the variant's run as the parent sees it: a signal, an exit status, the record the reference wrote or not */
                 struct stat rs;
@@ -1739,7 +1753,7 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
     }
     fclose(of);
     snprintf(cmd, sizeof cmd, "rm -rf '%s'", tmp); (void)!system(cmd);
-    printf("PERTURB 0x%08X %s variants=%d valid=%d from %d cases\n", want, g_info->name, tried, made, ran);
+    printf("PERTURB 0x%08X %s variants=%d valid=%d from %d cases fpe_invalid=%d\n", want, g_info->name, tried, made, ran, fpe_dropped);
     return made ? 0 : 3;
 }
 
