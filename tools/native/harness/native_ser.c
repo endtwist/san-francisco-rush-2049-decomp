@@ -699,6 +699,7 @@ static int array_block(s32 sid)
 }
 #define NAT_HEAP_MAGIC_WORD 0xFEDCBA98u   /* the magic word of a heap header and a block header (nat_heap.h NAT_HEAP_MAGIC) */
 #define ARRAY_LOOKBACK 4096u        /* the records an array of the import may have in front of the one a pointer names */
+#define ARRAY_NAMED_SPAN 0x100000u   /* the bytes a heap block can hold (block_records' limit): the span the named records of a block's array lie in */
 /* the heap block of the image whose payload holds the record at phys of an array of `stride`: its payload address and record count */
 static int array_block_at(u32 phys, u32 stride, u32 *base, u32 *count)
 {
@@ -754,6 +755,9 @@ void nat_ser_extent_note(const char *auth, u32 n64, u32 val, const char *detail)
 /* The value of the word at n64 that the case does not hold, as the other recorded calls of its session hold it (dc_main.c: one value in every case of
  * the session that holds the word); 0 where no harness answers (the game, the export tools) */
 __attribute__((weak)) int dc_extent_word(u32 n64, u32 *val) { (void)n64; (void)val; return 0; }   /* dc_main.c's replaces it */
+/* The last record of `stride` bytes from n64 on, below hi, that the recorded call names (a word it touched, or a word's entry or exit value that points
+ * to a record there: the links of a pool it walks); 0 where no harness answers */
+__attribute__((weak)) int dc_extent_named(u32 n64, u32 hi, u32 stride, u32 *last) { (void)n64; (void)hi; (void)stride; (void)last; return 0; }
 static int g_extent_session;      /* the extent being resolved read a word from the session (the log says so) */
 
 /* `width` bytes big-endian at physical address pa: the image's, or the session's where the case does not hold the word (an image word of 0) */
@@ -829,6 +833,16 @@ static int array_extent(s32 sid, u32 phys, u32 stride, u32 *base, u32 *count)
             if (c != 0) c = c * r->mul + r->add;           /* (a count word of 0: the case does not hold it, so no `add` records either) */
             if (c == 0 && array_block(sid) && b >= 0x80000000u && PHYS(b) < RDRAM_MAX && !(b & 3u) && (c = block_records(PHYS(b), stride)) != 0)
                 by = " (count: the block header)";       /* the case holds the base, not the count: the block the records fill */
+            if (c == 0 && array_block(sid) && b >= 0x80000000u && PHYS(b) < RDRAM_MAX && !(b & 3u) && phys >= PHYS(b) && (phys - PHYS(b)) % stride == 0 &&
+                phys - PHYS(b) < ARRAY_NAMED_SPAN) {
+                /* neither the case nor its session holds the count or the block header: the records the recorded call names (the original reads them
+                 * there, so they are records of the array), from the base the case holds to the last one named */
+                u32 last;
+                if (dc_extent_named(b, b + ARRAY_NAMED_SPAN, stride, &last) && PHYS(last) >= phys) {
+                    c = (PHYS(last) - PHYS(b)) / stride + 1;
+                    by = " (count: the records the call names)";
+                }
+            }
             if (b < 0x80000000u || PHYS(b) >= RDRAM_MAX || (b & 3u) || c == 0) {
                 if (r->elems == 1 && used + 1 < sizeof gap)
                     used += (size_t)snprintf(gap + used, sizeof gap - used, "%s%s=%08X %s=%u", used ? "; " : "", r->base_name, b, r->count_name, c);

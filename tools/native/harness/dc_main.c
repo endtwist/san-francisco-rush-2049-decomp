@@ -241,6 +241,27 @@ int dc_case_last_named_in(u32 lo, u32 words_hi, u32 values_hi, u32 stride, u32 *
     return found;
 }
 
+/* the importer's question (native_ser.c array_extent): the last record of `stride` bytes from n64 on, below hi, that the recorded call names: a word it
+ * touched there, or the entry or exit value of a word it touched that points to a record there */
+int dc_extent_named(u32 n64, u32 hi, u32 stride, u32 *last)
+{
+    u32 plo = n64 & 0x1FFFFFFFu, phi = hi & 0x1FFFFFFFu, best = 0;
+    int found = 0;
+
+    if (!cur || stride == 0) return 0;
+    for (u32 i = 0; i < cur->nw; i++)
+        for (u32 k = 0; k < 3; k++) {
+            u32 v = cur->w[3 * i + k];
+            if (k > 0 && (v & 0xE0000000u) != 0x80000000u) continue;
+            v &= 0x1FFFFFFFu;
+            if (v < plo || v >= phi || (k > 0 && (v - plo) % stride != 0)) continue;
+            v = plo + (v - plo) / stride * stride;
+            if (!found || v > best) { best = v; found = 1; }
+        }
+    if (found) *last = 0x80000000u | best;
+    return found;
+}
+
 /* the ROM address of the function the case calls (0: no case): for a dc-pre statement of a file that holds several functions */
 u32 dc_case_addr(void)
 {
