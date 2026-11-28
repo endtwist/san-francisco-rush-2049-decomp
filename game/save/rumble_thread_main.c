@@ -15,12 +15,14 @@
  */
 #include "native/nat_idx.h"
 #include "native/nat_locks.h"
+#include "save/pak_pfs.h"
 
 
 static void rumble_pak_queue_init(void);
 static void rumble_pak_lock(void);
 static void rumble_pak_unlock(void);
-static OSPfs *pfs_of(s32 port);
+static s32 motor_access(s32 port, s32 on);
+static s32 motor_init(s32 port);
 static void motor_set(s32 port, s32 on);
 void rumble_thread_main(void *arg);
 
@@ -46,10 +48,30 @@ static void rumble_pak_unlock(void)
     nat_lock_give(NAT_LOCK_PAK);
 }
 
-/* the pak file system record of a port (an OSPfs, platform state) */
-static OSPfs *pfs_of(s32 port)
+/* The motor calls work on the OSPfs of the port record (paks[port] from byte 12 on, pak_pfs.h): the original passes the record's own
+ * OSPfs, so what osMotorInit writes there (status, queue, channel, active bank) stays in the record. */
+static s32 motor_access(s32 port, s32 on)
 {
-    return nat_pfs(port);
+    PakState *pak = &paks[NAT_IDX(port, 4)];
+    OSPfs pfs;
+    s32 result;
+
+    pak_pfs_load(&pfs, pak);
+    result = __osMotorAccess(&pfs, on);
+    pak_pfs_store(pak, &pfs);
+    return result;
+}
+
+static s32 motor_init(s32 port)
+{
+    PakState *pak = &paks[NAT_IDX(port, 4)];
+    OSPfs pfs;
+    s32 result;
+
+    pak_pfs_load(&pfs, pak);
+    result = osMotorInit(nat_queue(NAT_Q_SI_EVENT), &pfs, port);
+    pak_pfs_store(pak, &pfs);
+    return result;
 }
 
 /* switches the motor of a port on or off through __osMotorAccess; after a failure the motor is initialised once and the access
@@ -58,14 +80,14 @@ static void motor_set(s32 port, s32 on)
 {
     s32 retried = 0;
     while (1) {
-        if (__osMotorAccess(pfs_of(port), on) == 0) {
+        if (motor_access(port, on) == 0) {
             paks[port].motorOn = (s8)on;
             break;
         }
         if (retried) {
             break;
         }
-        if (osMotorInit(nat_queue(NAT_Q_SI_EVENT), pfs_of(port), port) != 0) {
+        if (motor_init(port) != 0) {
             break;
         }
         retried = 1;
@@ -115,7 +137,7 @@ void rumble_thread_main(void *arg)
                 }
             } else if (pak->motorOn) {
                 if (!rumble.enabled) {
-                    osMotorInit(nat_queue(NAT_Q_SI_EVENT), pfs_of(port), port);
+                    motor_init(port);
                 }
                 motor_set(port, 0);
             }

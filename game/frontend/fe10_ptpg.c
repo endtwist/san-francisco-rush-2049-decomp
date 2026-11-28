@@ -428,7 +428,8 @@ void pp_fe_records_totals(void)
 }
 
 /* ---- ROM: 0x803AA3D8 ---------------------------------------------------------------------------------------- */
-/* the two dialog boxes of fe_records_list (dlg_a / dlg_c == 1): text formatted with the pak's name (note present) or fixed text; `extra` rows more for the first box */
+/* the two dialog boxes of fe_records_list (dlg_a / dlg_c == 1): text formatted with the selected note's name (records_dialog_text, which
+ * fe_rec_records_input fills: the address the original passes) when a note is present, or fixed text; `extra` rows more for the first box */
 static void list_box(s32 x, s32 *py, u32 fmt, u32 alt, s32 extra, int second)
 {
     u8 text[96];
@@ -442,7 +443,7 @@ static void list_box(s32 x, s32 *py, u32 fmt, u32 alt, s32 extra, int second)
     pp_text_depth_set(0.0f);
     *py += line_h();
     if (note != NULL) {
-        RdlArg args[] = { RDL_S((const void *)&pak_port_notes[4]), RDL_END };
+        RdlArg args[] = { RDL_S(records_dialog_text), RDL_END };
 
         pp_text_sprintf(text, lang_string(fmt), args);
         message = text;

@@ -14,7 +14,8 @@
  * address, the items of a sequence (TexItem) and the textures they name (NlTexture, the loader's bank entry). A row's palette is the 16-bit
  * big-endian colours of a texture image at the address of its data word (the renderer reads them there); a row of kind 9 or 10 names a display
  * list, which tex_dl_scroll changes in place. A texture whose flags have bit 27 shows the sequence's frame through its image pointer;
- * any other has its display list's image command set to the frame's word (tex_dl_set_image): the item's TexFrame (nat_tex_frame.h).
+ * any other has its display list's image command set to the frame's word (tex_dl_set_image): the item's TexFrame (nat_tex_frame.h) as the original's one
+ * word, the image's address for a frame of a flipbook-image item.
  *
  * ROM: 0x800BD2C8 (1884 bytes)
  */
@@ -22,6 +23,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat.h"
 #include "native/loaders/nl_objs.h"
+#include "native/nat_gbi.h"
 
 void tex_dl_scroll(u8 *commands, s32 x, s32 y, s32 right, s32 bottom);   /* render/tex_dl_scroll.c */
 void tex_dl_set_image(u8 *dl, u32 value);                                  /* render/tex_dl_set_image.c */
@@ -32,6 +34,14 @@ void tex_dl_set_image(u8 *dl, u32 value);                                  /* re
 static inline TexItem *tex_sequence_item(const TexSequence *seq, s32 i)
 {
     return &seq->items[i];
+}
+
+/* The original's one-word frame (nat_tex_frame.h): .word when it is set, else the address of the image. A sequence can mix the two kinds: the texture it
+ * animates draws through its display list while its items are flipbook-image textures (the battle arenas and the obstacle course), and the
+ * original then stores the item image's address in the list's first set-image command, the palette's G_SETTIMG. */
+static u32 tex_frame_word(TexFrame frame)
+{
+    return frame.word != 0 || frame.image == NULL ? frame.word : gfx_address_of(frame.image);
 }
 
 #define STATIC_FRAMES static_flipbook_frames   /* the static frame table the first six tracks use (a sequence's items can be it) */
@@ -198,7 +208,7 @@ void tex_anim_update(void)
                     if (texture->flags & TEX_FRAME_IMAGE_FLAG)
                         texture->image = (u8 *)frame.image;
                     else
-                        tex_dl_set_image(texture->image, frame.word);   /* the set-image word the frame texture's list held */
+                        tex_dl_set_image(texture->image, tex_frame_word(frame));
                 }
             }
             k++;

@@ -254,11 +254,12 @@ static u32 record_member_off(const NatHeapRecord *r, const void *p)
  * into one is the address the record had, as the original's word keeps the address of the freed bytes (route_pts after the track select released
  * the track blob it decoded, a car model slot's buffer after its block went). A caller's host stays the caller's; a host made here is kept (not
  * freed) while its entry lasts, so no new record takes its memory and the pointer keeps naming the old place. An entry lasts until its host bytes
- * are attached again, or until STALE_MAX later records went (the oldest goes first, its host freed when it was made here). */
-#define STALE_MAX 1024
-static struct { NatHeapRecord r; u32 origin; u32 seq; } stale[STALE_MAX];
-static unsigned nstale;
-static u32 stale_seq;
+ * are attached again: the original's word keeps the freed address for as long as the game holds it, and a heap reset ends every record at once
+ * (pt_race_end 16370: the models' obj words, venue_whdr and car_model_slots name records of the freed race heap; about 6000 entries by the end
+ * of that session), so no count bounds the list. */
+typedef struct StaleRecord { NatHeapRecord r; u32 origin; } StaleRecord;
+static StaleRecord *stale;
+static unsigned nstale, stale_cap;
 
 static void stale_remove(unsigned i)
 {
@@ -279,15 +280,16 @@ static void stale_forget(const void *host, size_t bytes)
 static void stale_keep(const NatHeapRecord *r)
 {
     stale_forget(r->host, host_bytes(r));
-    if (nstale == STALE_MAX) {
-        unsigned oldest = 0;
-        for (unsigned i = 1; i < nstale; i++)
-            if (stale[i].seq < stale[oldest].seq) oldest = i;
-        stale_remove(oldest);
+    if (nstale == stale_cap) {
+        unsigned cap = stale_cap ? 2 * stale_cap : 1024;
+        StaleRecord *grown = (StaleRecord *)realloc(stale, (size_t)cap * sizeof *grown);
+
+        if (grown == NULL) pp_fault("stale_keep: out of memory", cap);
+        stale = grown;
+        stale_cap = cap;
     }
     stale[nstale].r = *r;
     stale[nstale].origin = r->heap->origin + r->pos;
-    stale[nstale].seq = stale_seq++;
     nstale++;
 }
 
