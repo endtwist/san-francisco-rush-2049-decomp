@@ -21,6 +21,7 @@
 #include "nat_ser.h"
 #include "native_ser_internal.h"
 #include "native/nat_heap.h"
+#include "native/nat_overrun.h"
 #include "boot/boot_vi.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -1109,6 +1110,7 @@ void nat_ser_import_roots(const u8 *rdram)
 void nat_export(u8 *rdram)
 {
     nat_ser_init_tables();
+    nat_overrun_flush();      /* the bytes the code changed in an overrun view (an index past a native array) are in their homes first */
     u32 order[64], norder = 0;
     for (u32 k = 0; k < g_narenas && norder < 64; k++) {   /* largest first: a heap inside a block of another writes its bytes over the outer's copy */
         u32 j = norder++;
@@ -2117,9 +2119,21 @@ void nat_compose(const u8 *src, u8 *dst)
 
 /* ------------------------------------------------------------------------------------------------- the hooks (native/nat.h nat_ser_hooks) */
 static int ser_state_from_image(void) { return !nat_ser_attached; }
+/* the bytes an index past a native array names (game/native/nat_overrun.h): through the homes of the address map, the residue included */
+static void ser_bytes_read(u32 n64, u8 *dst, u32 n)
+{
+    nat_ser_init_tables();
+    for (u32 i = 0; i < n; i++) dst[i] = nat_ser_peek_byte(PHYS(n64) + i);
+}
+static void ser_bytes_write(u32 n64, const u8 *src, u32 n)
+{
+    nat_ser_init_tables();
+    for (u32 i = 0; i < n; i++) nat_ser_patch_byte(PHYS(n64) + i, src[i]);
+}
 static const NatSerHooks ser_hooks = {
     ser_record_add, ser_record_remove, ser_arena_add, ser_arena_remove, nat_obj_free_range,
     ser_records_read, ser_records_write, ser_roots_poison, ser_state_from_image,
+    ser_bytes_read, ser_bytes_write,
 };
 /* linking the serializer routes the game's registrations to its object table */
 __attribute__((constructor)) static void ser_hooks_install(void) { nat_ser_hooks = &ser_hooks; }

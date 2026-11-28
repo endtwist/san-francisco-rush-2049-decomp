@@ -1,0 +1,34 @@
+/*
+ * nat_overrun.h -- the element an index past the end of a native array names: what the original's address names there.
+ *
+ * The original forms base + index * stride with no bound, so an index past its table reads and writes the bytes that lie there: the next global, a
+ * member of a record further on, heap bytes, bytes the model gives no member. NAT_AT (nat_bounds.h) hands such an index to nat_overrun_at, which
+ * finds the array's place in the original (a root of the layout table, an array member of a root element or of a record over a heap payload), the
+ * address the index names, and the element of the array's type there:
+ *   - the native object itself when one of that type starts there (a root element or heap record of the record type, a scalar member of the same
+ *     width: reads and writes are the object's);
+ *   - for a record over heap bytes, the heap's view of that type at the place (nat_heap_view);
+ *   - otherwise an overrun view: an element decoded from the original's bytes at the address, each byte from the home the model gives it (a root
+ *     member through the record codec, an arena byte, a foreign run byte, else a loose byte: one the model holds nowhere). The bytes the code changes
+ *     in a view go back to their homes (only those bytes) before the next overrun element is handed out and at nat_overrun_flush (the export of the
+ *     test programs, the game's frame end); the view is then read again from its homes. A byte that the view and another path both changed is a
+ *     conflict (pp_fault); a byte only another path changed under a live view is counted (nat_overrun_stale).
+ * An array with no place in the original (a host-only table, a local) keeps the fault "native array index out of range".
+ *
+ *   nat_overrun_at(first, elem_size, index, line)   element `index` (as the original's 32-bit index arithmetic forms it) of the array whose element 0
+ *                                                   is `first`, elements of elem_size host bytes
+ *   nat_overrun_flush()                             the overrun views' changed bytes into their homes; the views read again
+ *   nat_overrun_stale()                             bytes another path changed under a live view since the start (a measure for the harness)
+ *   nat_loose_bytes_load(at, bytes, n)              a load put bytes (NULL: zeros) at the original's [at, at + n): what a loose byte there holds
+ */
+#ifndef NAT_OVERRUN_H
+#define NAT_OVERRUN_H
+#include <stddef.h>
+#include "pp_rt.h"
+
+void *nat_overrun_at(const void *first, size_t elem_size, u32 index, unsigned line);
+void nat_overrun_flush(void);
+u32 nat_overrun_stale(void);
+void nat_loose_bytes_load(u32 at, const u8 *bytes, u32 n);
+
+#endif
