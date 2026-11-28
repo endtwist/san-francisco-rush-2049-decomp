@@ -5388,12 +5388,11 @@ struct NlTexture 36 | late | extern
   flags   28 u32
   spare   32 u32
 
-# ---- lane w6-arrays: the extents of the record arrays the game allocates (`arraycount TYPE BASE COUNT[*MUL]`, nat_array_counts in native_layout.c).
-# The records of TYPE start at the pointer BASE and number COUNT: the count member the allocating code keeps (or the number it allocates), times MUL.
-# `ROOT[]` is every element of a global array. The importer of a recorded image (tools/native/harness/native_ser.c) takes a record array's length from
-# these rows, from the block header of the heap block that holds it, or reports that it has none. Record arrays no row covers: SampleCacheLine
-# (hw_sample_cache_init: sample_cache_lines_per_voice[mode] * voices records, a count no member keeps), PakEntry (profile_slots_init:
-# (expansion_pak ? 12 : 1) * 3 records), GfxCmd / VtxRec (fe10_tracksetup.c heap_block: the records that fill the block): their block header.
+# ---- lane w6-arrays: the extents of the record arrays the game allocates (`arraycount TYPE BASE COUNT[*MUL][+ADD]`, nat_array_counts in native_layout.c).
+# The records of TYPE start at the pointer BASE and number COUNT: the count member the allocating code keeps (or the number it allocates), times MUL, plus
+# ADD. COUNT `block`: no member keeps the count, the records fill the heap block BASE names (its header's size). `ROOT[]` is every element of a global
+# array (a COUNT without `[]`: one member for every element). The importer of a recorded image (tools/native/harness/native_ser.c) takes a record array's
+# length from these rows, from the block header of the heap block that holds it, or reports that it has none.
 arraycount SndNode snd_sources.table snd_sources.capacity ;;   /* boot_gfx: the sound sources */
 arraycount SndPriorityNode snd_priority_tree.nodes snd_sources.capacity ;;   /* boot_gfx: one priority node per source */
 arraycount EventNode events.pool 6 ;;   /* boot_gfx: EVENT_COUNT event nodes */
@@ -5411,3 +5410,7 @@ arraycount ObjNode obj_pool_nodes 15 ;;   /* level_object_pools_init: SMALL_POOL
 arraycount NlTexture texture_tabs[].first texture_tabs[].count ;;   /* the loader's TXHD records of a texture bank */
 arraycount NlPalette palette_tabs[].pal palette_tabs[].count ;;   /* the PLHD records of a palette bank */
 arraycount NlModel model_tabs[].ptr model_tabs[].count ;;   /* the OBHD records of a model bank */
+arraycount SampleCacheLine sample_cache_lines block ;;   /* hw_sample_cache_init: sample_cache_lines_per_voice[mode] * voices records (hw_dma_init), a product no member keeps */
+arraycount PakEntry profile_slot_records block ;;   /* profile_slots_init: (expansion_pak ? 12 : 1) * 3 records, a count no member keeps */
+arraycount VtxRec track_venue_dl[].verts fe_ovl.track_select_vertex_rows*4+4 ;;   /* fe10_tracksetup.c: heap_block(rows * 64 + 0x40) of 16-byte vertices */
+arraycount GfxCmd track_venue_dl[].dl fe_ovl.track_select_vertex_rows*5+7 ;;   /* fe10_tracksetup.c: heap_block(rows * 40 + 0x38) of 8-byte commands */

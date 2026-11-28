@@ -783,7 +783,7 @@ u32 nat_ser_extent_words(u32 *out, u32 max)
         const NatArrayCount *r = &nat_array_counts[i];
         for (u32 e = 0; e < r->elems; e++) {
             if (n < max && nat_root_origin((const u8 *)r->base + (size_t)e * r->stride, &at)) out[n++] = at;
-            if (n < max && r->count && nat_root_origin((const u8 *)r->count + (size_t)e * r->stride, &at)) out[n++] = at;
+            if (n < max && r->count && nat_root_origin((const u8 *)r->count + (size_t)e * r->count_stride, &at)) out[n++] = at;
         }
     }
     return n;
@@ -805,7 +805,8 @@ static u32 block_records(u32 phys, u32 stride)
 
 /* The extent of the record array of struct sid (`stride` N64 bytes a record) that holds the record at phys, from an authority:
  *   1. a row of the model (nat_array_counts, heap_types.spec `arraycount`): the pointer the game keeps to the array's first record and the count member
- *      it allocated the records by, as the case holds them (a count of 0: the case does not hold the word, or the array is empty: no extent);
+ *      it allocated the records by, as the case holds them (a count of 0: the case does not hold the word, or the array is empty: no extent); a row
+ *      with no count member (`block`), or whose count word the case does not hold, takes the count from the header of the block at the pointer;
  *   2. the header of the heap block whose payload the records fill (array_block_at), for the record types the game allocates as a whole block
  *      (array_types[].block: not a loader's directory inside a resource block).
  * Returns 1 with the array's first record and count, -1 when the record lies in a free block (the pointer is stale), 0 when no authority gives one:
@@ -823,9 +824,9 @@ static int array_extent(s32 sid, u32 phys, u32 stride, u32 *base, u32 *count)
             const char *by = "";
             g_extent_session = 0;
             u32 b = member_word((const u8 *)r->base + (size_t)e * r->stride, 4u);
-            u32 c = r->count ? member_word((const u8 *)r->count + (size_t)e * r->stride, r->count_width) : r->fixed;
+            u32 c = r->count ? member_word((const u8 *)r->count + (size_t)e * r->count_stride, r->count_width) : r->fixed;
             if (r->count && (c >> (8u * r->count_width - 1u)) & 1u) c = 0;      /* a negative count: no records */
-            c *= r->mul;
+            if (c != 0) c = c * r->mul + r->add;           /* (a count word of 0: the case does not hold it, so no `add` records either) */
             if (c == 0 && array_block(sid) && b >= 0x80000000u && PHYS(b) < RDRAM_MAX && !(b & 3u) && (c = block_records(PHYS(b), stride)) != 0)
                 by = " (count: the block header)";       /* the case holds the base, not the count: the block the records fill */
             if (b < 0x80000000u || PHYS(b) >= RDRAM_MAX || (b & 3u) || c == 0) {

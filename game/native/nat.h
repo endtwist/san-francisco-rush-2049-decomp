@@ -62,14 +62,15 @@ typedef struct NatRoot {
 
 typedef struct NatHeapType { u32 size; s32 sid; } NatHeapType;
 /* The extent of a record array the game allocates (heap_types.spec `arraycount`): the records of struct sid start at the pointer `base` and number the
- * value of the count member `count` (count_width bytes; NULL: the number `fixed` the allocating code uses) times `mul`. A row of a global array (`elems`
- * elements, `stride` host bytes apart) holds for every element. The importer of a recorded image (tools/native/harness/native_ser.c) takes an array's
- * length from it; the names are the members as the spec gives them. */
+ * value of the count member `count` (count_width bytes; NULL: the number `fixed` the allocating code uses) times `mul` plus `add`. NULL with `fixed` 0: the
+ * count is the size of the heap block the records fill (its header in front of `base`). A row of a global array (`elems` elements, `stride` host bytes
+ * apart) holds for every element; the count member is that element's (`count_stride` = `stride`) or one member for all of them (`count_stride` 0). The
+ * importer of a recorded image (tools/native/harness/native_ser.c) takes an array's length from it; the names are the members as the spec gives them. */
 typedef struct NatArrayCount {
     s32 sid;
     const void *base;
     const void *count;
-    u32 count_width, mul, fixed, elems, stride;
+    u32 count_width, mul, add, fixed, elems, stride, count_stride;
     const char *base_name, *count_name;
 } NatArrayCount;
 
