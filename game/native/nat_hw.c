@@ -428,6 +428,9 @@ void nat_hw_pi_restore(int started, int access_queue_made)
     s_pi_access_queue_made = access_queue_made;
 }
 
+/* whether the PI manager runs (the differential harness: dc_pi.h) */
+int nat_hw_pi_started(void) { return s_pi_manager_started; }
+
 /* osPiStartDma: the request record as libultra fills it, the transfer from the cartridge at once, the completion message to mq.
  * The PI manager's DMA routine writes PI_CART_ADDR = (handle base 0xB0000000 | devAddr) & 0x1FFFFFFF: the cartridge offset is
  * devAddr & 0x0FFFFFFF for a plain offset and for the KSEG1 address MusyX's sample streaming builds; the message keeps the

@@ -29,5 +29,10 @@ static void dc_pi_prepare(void)
     if (!gc_res_is_open())
         gc_res_open(getenv("RUSH_RESOURCES") != NULL ? getenv("RUSH_RESOURCES") : ".");
     nat_hw_devices_set(&devices);
+    {   /* the access queue stays as the state import made it (state_native.c restores __osPiAccessQueueEnabled) */
+        NatPiView pv;
+        nat_hw_pi_view(&pv);
+        nat_hw_pi_restore(dc_case_entry_word(DC_PI_MANAGER_ACTIVE, &v) && v != 0, pv.access_queue_made);
+    }
 }
 #endif

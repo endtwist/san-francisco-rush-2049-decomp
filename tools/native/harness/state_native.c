@@ -874,17 +874,23 @@ static void export_vi_manager(u8 *rdram)
 #define DC_PI_ACCESS_ENABLED 0x8002C4A0u
 #define DC_PI_RAW_START_DMA 0x8000DCD0u
 #define DC_PI_E_RAW_START_DMA 0x8000DDA0u
-static int dc_pi_started0, dc_pi_access_made0;
+static int dc_pi_started0, dc_pi_access_made0, dc_pi_access_restored;
 static void pi_manager_prepare(const u32 *w, u32 n)
 {
     NatPiView v;
     u32 x;
+    int made_before;
 
     nat_hw_pi_view(&v);
+    made_before = v.access_queue_made;
     nat_hw_pi_restore(entry_word(w, n, DC_PI_MGR, &x) ? x != 0 : v.started, entry_word(w, n, DC_PI_ACCESS_ENABLED, &x) ? x != 0 : v.access_queue_made);
     nat_hw_pi_view(&v);
     dc_pi_started0 = v.started;
     dc_pi_access_made0 = v.access_queue_made;
+    /* an access queue the entry words say exists (__osPiAccessQueueEnabled) is made here, after prepare_made: it is the case's queue, not one the call made,
+     * so export_made leaves its words as the case has them (a designed case's queue words need not be a queue's: the original's take and give of the lock
+     * leave them as they were) */
+    dc_pi_access_restored = v.access_queue_made && !made_before;
 }
 static void export_pi_manager(u8 *rdram)
 {
@@ -915,6 +921,7 @@ static void export_made(u8 *rdram)
         u32 buf, a = kq_addr(q, &buf);
         if (!a) continue;
         if (q == nat_host_lock_object(NAT_HL_SND) && !(dc_snd_lock_made0 == 0 && snd_lock_created != 0)) continue;     /* made by the getter, not by the call */
+        if (q == kq_pi_access() && dc_pi_access_restored) continue;                                                   /* the case's own queue (pi_manager_prepare) */
         kput(rdram, a + 0x00, K_THREAD_TAIL);
         kput(rdram, a + 0x04, K_THREAD_TAIL);
         kput(rdram, a + 0x08, (u32)q->validCount);
@@ -1156,6 +1163,7 @@ void dc_native_export(u8 *rdram, u8 *scratch)
             rdram[p] = (u8)(g_pv[i] >> 24); rdram[p + 1] = (u8)(g_pv[i] >> 16); rdram[p + 2] = (u8)(g_pv[i] >> 8); rdram[p + 3] = (u8)g_pv[i];
         }
     }
+    if (nat_is_attached()) nat_residue_flush();  /* the stores through a residue view (resource bytes of the live view: dc_res_window) reach the words' holders */
     nat_export(rdram);
     nat_each_unhomed(put_unhomed, rdram);       /* the bytes of an answered callee's effect that the model has no member for (padding) */
     nat_export_foreign(rdram);                  /* the byte-holding foreign runs (a byte
@@ -1477,6 +1485,35 @@ static void kqueue_patch(u32 phys, u32 v)
 
 static int dc_in_heap_arena(u32 phys);    /* below: the heaps of the case */
 static void dc_heap_words_patched(void);
+/* A patch that writes a bank's first-record word (another thread's resource load, a switch event of the case): the bank's records end with its count, as
+ * dc_ptr_roots_bounds bounds the banks of the import. Without the bound the typed pointer's array ran over the whole resource block (a car model's OBHD
+ * records over its display lists and vertices), and the level pointers the same patch brings in landed inside those records. */
+static u32 dc_member_origin(const void *member);
+static void dc_patched_bank_bounds(const u32 *phys, const u32 *val, int n)
+{
+    static const struct { const void *member; size_t bank_size; unsigned nbanks; u32 stride, max; } banks[] = {
+        { &texture_tabs[0].first, sizeof texture_tabs[0], sizeof texture_tabs / sizeof texture_tabs[0], 36u, 8192u },
+        { &palette_tabs[0].pal, sizeof palette_tabs[0], sizeof palette_tabs / sizeof palette_tabs[0], 24u, 8192u },
+        { &model_tabs[0].ptr, sizeof model_tabs[0], sizeof model_tabs / sizeof model_tabs[0], 88u, 4096u },
+    };
+
+    for (unsigned b = 0; b < sizeof banks / sizeof banks[0]; b++)
+        for (unsigned slot = 0; slot < banks[b].nbanks; slot++) {
+            u32 at = dc_member_origin((const u8 *)banks[b].member + slot * banks[b].bank_size) & 0x1FFFFFFFu, first = 0, count = 0;
+            int has_first = 0, has_count = 0;
+
+            if (at == 0) continue;
+            for (int i = 0; i < n; i++) {
+                if ((phys[i] & 0x1FFFFFFFu) == at) { first = val[i]; has_first = 1; }
+                if ((phys[i] & 0x1FFFFFFFu) == at + 4u) { count = val[i]; has_count = 1; }
+            }
+            if (!has_first || first == 0) continue;
+            if (!has_count) count = nat_peek_u32(0x80000000u | (at + 4u));
+            if (count != 0 && count <= banks[b].max) nat_ser_array_end_insert(first + count * banks[b].stride);
+            nat_ser_array_end_insert(first);
+        }
+}
+
 void dc_native_patch(const u32 *phys, const u32 *val, int n)
 {
     int queue = 0;
@@ -1494,6 +1531,7 @@ void dc_native_patch(const u32 *phys, const u32 *val, int n)
 
     for (int i = 0; i < n; i++)
         if ((phys[i] & 0x1FFFFFFFu) < 0x800000u && npatched < PATCHED_MAX) patched[npatched++] = phys[i] & 0x1FFFFFFFu;
+    dc_patched_bank_bounds(phys, val, n);
     nat_patch_words(phys, val, n);
     for (int i = 0; i < n; i++)
         if (dc_in_heap_arena(phys[i])) { dc_heap_words_patched(); break; }   /* a header word: the Block records of the places it names */
@@ -1565,17 +1603,6 @@ static void dc_ptr_roots_bounds(const u8 *img)
         u32 at = dc_member_origin(&text.bank);
         if (at != 0) nat_ser_array_end_add(dc_img_be32(img, at));
     }
-    {   /* the request array of the running DMA list (pi_list.requests, 12-byte PiRequest records) ends after the list's count of requests, and no record array
-         * runs over a request's destination buffer (the sample cache lines the requests fill lie in the block after the request work area) */
-        u32 at = dc_member_origin(&pi_list.requests), list = dc_member_origin(&pi_list.active);
-        if (at != 0 && list != 0) {
-            u32 first = dc_img_be32(img, at), count = dc_img_be32(img, list) & 0xFFFFu;
-            if (first != 0) {
-                nat_ser_array_end_add(first + count * 12u);
-                for (u32 k = 0; k < count && k < 256u && (first & 0x1FFFFFFFu) + 12u * k + 12u <= RDRAM_MAX; k++) nat_ser_array_end_add(dc_img_be32(img, first + 12u * k + 8u));
-            }
-        }
-    }
     {
         /* the loaded road block (road_tables_init: the header, then the segments, the collision grid, the polygons, the vertices, the moving collision
          * items and the index lists back to back) is loader bytes, no record array runs into it: a texture bank whose count word is not in the case ran its
@@ -1587,6 +1614,17 @@ static void dc_ptr_roots_bounds(const u8 *img)
             if (w >= 0x80000000u && w < 0x80800000u) nat_ser_array_end_add(w);
         }
     }
+    {   /* the request array of the running DMA list (pi_list.requests, 12-byte PiRequest records) ends after the list's count of requests, and no record array
+         * runs over a request's destination buffer (the sample cache lines the requests fill lie in the block after the request work area) */
+        u32 at = dc_member_origin(&pi_list.requests), list = dc_member_origin(&pi_list.active);
+        if (at != 0 && list != 0) {
+            u32 first = dc_img_be32(img, at), count = dc_img_be32(img, list) & 0xFFFFu;
+            if (first != 0) {
+                nat_ser_array_end_add(first + count * 12u);
+                for (u32 k = 0; k < count && k < 256u && (first & 0x1FFFFFFFu) + 12u * k + 12u <= RDRAM_MAX; k++) nat_ser_array_end_add(dc_img_be32(img, first + 12u * k + 8u));
+            }
+        }
+    }
     if (&dc_ptr_roots[0] && &dc_nptr_roots)
         for (unsigned i = 0; i < dc_nptr_roots; i++)
             if ((dc_ptr_roots[i].n64 & 0x1FFFFFFFu) + 4u <= RDRAM_MAX) {
@@ -1595,6 +1633,14 @@ static void dc_ptr_roots_bounds(const u8 *img)
             }
 }
 __attribute__((constructor)) static void dc_ptr_roots_bounds_hook(void) { nat_ser_bounds_hook = dc_ptr_roots_bounds; }
+/* the loader's own records of a resource a call loads (res_slot_fixup -> nat_res_typed_attach: the model, texture and palette arrays a bank's pointer then
+ * names) are in the address map, so the export writes the addresses of the resource's records the original's words hold (the text dc-pre did this only
+ * for the screens that load a font; fe_car_setup loads a car's art the same way) */
+__attribute__((constructor)) static void dc_res_typed_map_hooks(void)
+{
+    nat_res_typed_map_hook = nat_foreign_add;
+    nat_res_typed_unmap_hook = nat_foreign_remove;
+}
 
 static int cmp_u32(const void *a, const void *b) { u32 x = *(const u32 *)a, y = *(const u32 *)b; return x < y ? -1 : x > y; }
 static const u32 *g_touch; static u32 g_ntouch;

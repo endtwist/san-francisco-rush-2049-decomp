@@ -15,6 +15,7 @@
  */
 #include "native/nat.h"
 #include "native/nat_heap.h"
+#include "native/nat_overrun.h"
 #include "native/nat_gbi.h"
 #include "boot/boot_vi.h"
 #include <stdlib.h>
@@ -420,11 +421,16 @@ static int heap_arena_holds(const void *p)
     return 0;
 }
 
-/* the original's address of a place: a heap place, a place of the layout table, a foreign run, an output block of the frame (gfx_origin_of) */
+static int overrun_view_origin(const void *p, u32 *word);
+
+/* the original's address of a place: a heap place, a place of the layout table, a foreign run, an output block of the frame (gfx_origin_of), a
+ * member of an overrun view (nat_overrun.h) */
 static int place_origin(const void *p, u32 *word)
 {
     u32 off;
     const NatHeapRecord *r;
+
+    if (overrun_view_origin(p, word)) return 1;
 
     if (heap_arena_holds(p)) {
         *word = heap_payload_origin(p);
@@ -440,7 +446,8 @@ static int place_origin(const void *p, u32 *word)
         *word = r->heap->origin + r->pos + off;
         return 1;
     }
-    return gfx_origin_of(p, word);
+    if (gfx_origin_of(p, word)) return 1;
+    return nat_heap_stale_origin(p, word);   /* a caller's records whose bytes went: the address they had */
 }
 
 /* the heap that holds the original's address word, and the position there */
@@ -856,3 +863,477 @@ void nat_roots_poison(u32 n64, u32 len, u32 word)
     free(tmp);
 }
 
+
+/* ------------------------------------------------------------------------------------------------- an index past a native array (nat_overrun.h) */
+/* The element type of a native array whose place the model knows, and that place in the original. An element is `parts` native elements of the
+ * base type (more than one: a row of a 2-D array), `part_stride` original bytes apart. */
+typedef struct ArrayElem {
+    u32 origin;          /* the original's address of element 0 */
+    u32 stride;          /* original bytes from one element to the next */
+    u32 parts, part_stride, part_bytes;
+    size_t part_host;    /* host bytes of one part */
+    s32 sid;             /* record parts: the struct id; -1: scalar, pointer or byte parts */
+    u8 kind, width;
+    const NatMember *m;  /* parts of a member array: the member (the pointer codec's flags and target) */
+} ArrayElem;
+
+/* the member of struct s whose host bytes hold native offset rem, and the index of the element there (NULL: none, or not at an element's start) */
+static const NatMember *member_at_host(const NatStruct *s, size_t rem, u32 *k)
+{
+    const NatMember *m = &nat_members[s->first];
+    for (u32 j = 0; j < s->nmem; j++, m++) {
+        size_t esz = member_host_size(m), sz = m->kind == NAT_BYTES ? m->count : esz * m->count;
+        if (rem < m->native_off || rem >= m->native_off + sz) continue;
+        if ((rem - m->native_off) % esz) return NULL;
+        *k = (u32)((rem - m->native_off) / esz);
+        return m;
+    }
+    return NULL;
+}
+
+/* the parts of an element of elem_size host bytes over a base type of part_host bytes */
+static int elem_parts(ArrayElem *e, size_t elem_size)
+{
+    if (e->part_host == 0 || elem_size % e->part_host) return 0;
+    e->parts = (u32)(elem_size / e->part_host);
+    e->stride = e->parts * e->part_stride;
+    return 1;
+}
+
+/* the array whose element 0 is the host place `first`, inside a record of struct sid at host `rec` whose original address is `rec_origin`: the record
+ * array itself (rem 0, whole records) or an array member of the record */
+static int elem_in_record(s32 sid, const u8 *rec, u32 rec_origin, u32 rec_stride, const void *first, size_t elem_size, ArrayElem *e)
+{
+    const NatStruct *st = &nat_structs[sid];
+    size_t rem = (size_t)((const u8 *)first - rec);
+    u32 k;
+    const NatMember *m;
+
+    if (rem == 0 && elem_size % st->native_size == 0) {
+        e->origin = rec_origin;
+        e->sid = sid;
+        e->part_stride = rec_stride;
+        e->part_bytes = st->n64_size;
+        e->part_host = st->native_size;
+        return elem_parts(e, elem_size);
+    }
+    if ((m = member_at_host(st, rem, &k)) == NULL) return 0;
+    e->origin = rec_origin + m->n64_off + k * (m->kind == NAT_BYTES ? 1u : m->es);
+    e->sid = -1;
+    e->kind = m->kind;
+    e->width = m->kind == NAT_BYTES ? 1 : m->width;
+    e->m = m;
+    e->part_stride = m->kind == NAT_BYTES ? 1 : m->es;
+    e->part_bytes = e->width;
+    e->part_host = member_host_size(m);
+    return elem_parts(e, elem_size);
+}
+
+static int overrun_view_elem(const void *first, size_t elem_size, ArrayElem *e);
+
+/* the element type and the original's place of the native array whose element 0 is `first`: a root of the layout table, an array member of a root
+ * element, of a record over a heap payload or of an overrun view */
+static int array_elem_of(const void *first, size_t elem_size, ArrayElem *e)
+{
+    unsigned lo = 0, hi = nat_nroots;
+    const NatHeapRecord *hr;
+
+    memset(e, 0, sizeof *e);
+    nat_roots_init();
+    while (lo < hi) {
+        unsigned mid = (lo + hi) / 2;
+        if ((const char *)nat_roots[nat_roots_by_host[mid]].ptr <= (const char *)first) lo = mid + 1; else hi = mid;
+    }
+    if (lo) {
+        const NatRoot *r = &nat_roots[nat_roots_by_host[lo - 1]];
+        size_t off = (size_t)((const char *)first - (const char *)r->ptr);
+        size_t idx = off / r->native_stride;
+        if (idx < r->count) {
+            const u8 *elem = (const u8 *)r->ptr + idx * r->native_stride;
+            u32 origin = r->n64_base + (u32)idx * r->n64_stride;
+            if (r->sid >= 0) return elem_in_record(r->sid, elem, origin, r->n64_stride, first, elem_size, e);
+            if (off % r->native_stride) return 0;
+            e->origin = origin;
+            e->sid = -1;
+            e->kind = r->kind;
+            e->width = r->width;
+            e->part_stride = r->n64_stride;
+            e->part_bytes = r->width;
+            e->part_host = r->native_stride;
+            return elem_parts(e, elem_size);
+        }
+    }
+    if (overrun_view_elem(first, elem_size, e)) return 1;
+    for (unsigned i = 0; (hr = nat_heap_record_nth(i)) != NULL; i++) {
+        size_t ns = nat_structs[hr->sid].native_size, d;
+        u32 count = hr->count ? hr->count : 1, stride = hr->stride ? hr->stride : nat_structs[hr->sid].n64_size;
+        if ((const u8 *)first < (const u8 *)hr->host || (const u8 *)first >= (const u8 *)hr->host + count * ns) continue;
+        d = (size_t)((const u8 *)first - (const u8 *)hr->host) / ns;
+        return elem_in_record(hr->sid, (const u8 *)hr->host + d * ns, hr->heap->origin + hr->pos + (u32)d * stride, stride, first, elem_size, e);
+    }
+    return 0;
+}
+
+/* the original's bytes of an element: from the first byte of its first part to the last byte of its last */
+static u32 elem_bytes(const ArrayElem *e) { return (e->parts - 1) * e->part_stride + e->part_bytes; }
+
+/* ---- the original's bytes at an address, from their homes
+ * A byte's home is a member of a root element (the record codec writes the element out and reads back only the members a write covers), else an
+ * arena byte of a heap, else a byte of a foreign byte run, else a loose byte: a byte the model holds nowhere (an unmodelled range), kept here as the
+ * loads put it and the overrun views write it. The harness's serializer knows every home itself (NatSerHooks.bytes_read / bytes_write). */
+#define LOOSE_PAGE 4096u
+static u8 *loose_pages[NAT_RDRAM_BYTES / LOOSE_PAGE];
+
+static u8 loose_byte(u32 phys) { const u8 *p = loose_pages[phys / LOOSE_PAGE]; return p ? p[phys % LOOSE_PAGE] : 0; }
+static void loose_byte_set(u32 phys, u8 v)
+{
+    u8 **p = &loose_pages[phys / LOOSE_PAGE];
+    if (*p == NULL && v == 0) return;
+    if (*p == NULL && (*p = calloc(LOOSE_PAGE, 1)) == NULL) pp_fault("nat_overrun: out of host memory", phys);
+    (*p)[phys % LOOSE_PAGE] = v;
+}
+
+void nat_loose_bytes_load(u32 at, const u8 *bytes, u32 n)
+{
+    u32 phys = PHYS(at);
+    for (u32 i = 0; i < n && phys + i < NAT_RDRAM_BYTES; i++) loose_byte_set(phys + i, bytes ? bytes[i] : 0);
+}
+
+/* the member of a record of struct s that covers byte rem (NULL: padding) */
+static const NatMember *member_covering(const NatStruct *s, u32 rem)
+{
+    const NatMember *m = &nat_members[s->first];
+    for (u32 i = 0; i < s->nmem; i++, m++) {
+        if (rem < m->n64_off) continue;
+        u32 d = rem - m->n64_off;
+        if (m->kind == NAT_BYTES ? d < m->count : (d / m->es < m->count && d % m->es < m->width)) return m;
+    }
+    return NULL;
+}
+
+/* the root and element whose member (or scalar) holds the byte phys */
+static int root_byte_home(u32 phys, unsigned *ri, u32 *ei)
+{
+    unsigned lo = 0, hi = nat_nroots;
+    nat_roots_init();
+    while (lo < hi) {
+        unsigned mid = (lo + hi) / 2;
+        if (PHYS(nat_roots[mid].n64_base) <= phys) lo = mid + 1; else hi = mid;
+    }
+    for (unsigned i = lo; i-- > 0;) {
+        const NatRoot *r = &nat_roots[i];
+        u32 base = PHYS(r->n64_base), w = r->sid >= 0 ? nat_structs[r->sid].n64_size : r->width, e, rem;
+        if (PHYS(nat_roots_end_prefix[i]) <= phys) break;
+        if (phys >= PHYS(nat_roots_end(i)) || !r->n64_stride) continue;
+        e = (phys - base) / r->n64_stride;
+        rem = phys - base - e * r->n64_stride;
+        if (e >= nat_roots_count_in_ram[i] || rem >= w) continue;
+        if (r->sid >= 0 && member_covering(&nat_structs[r->sid], rem) == NULL) continue;
+        *ri = i;
+        *ei = e;
+        return 1;
+    }
+    return 0;
+}
+
+static Heap *heap_holding(u32 phys, u32 *pos) { return heap_of_word(KSEG0 | phys, pos); }
+
+static const NatForeign *foreign_byte_run(u32 phys)
+{
+    const NatForeign *f = nat_foreign_nruns ? nat_foreign_find_data(phys) : NULL;
+    return f && !f->elem_n64 && f->host_size && phys - PHYS(f->n64) < f->host_size ? f : NULL;
+}
+
+/* a host buffer of at least n bytes that grows as asked (*buf, *cap: the caller's own pair) */
+static u8 *grown(u8 **buf, size_t *cap, size_t n)
+{
+    if (*cap < n) {
+        free(*buf);
+        if ((*buf = malloc(n)) == NULL) pp_fault("nat_overrun: out of host memory", (u32)n);
+        *cap = n;
+    }
+    return *buf;
+}
+
+static u8 *elem_image;          /* one root element in the original's bytes (model_bytes_read / model_bytes_write) */
+static size_t elem_image_cap;
+
+static void model_bytes_read(u32 at, u8 *dst, u32 n)
+{
+    u8 *tmp = NULL;
+    unsigned cri = ~0u;
+    u32 cei = 0;
+
+    if (nat_ser_hooks && nat_ser_hooks->bytes_read) { nat_ser_hooks->bytes_read(at, dst, n); return; }
+    for (u32 i = 0; i < n; i++) {
+        u32 phys = PHYS(at + i), pos, ei;
+        unsigned ri;
+        const NatForeign *f;
+        if (root_byte_home(phys, &ri, &ei)) {
+            const NatRoot *r = &nat_roots[ri];
+            if (ri != cri || ei != cei) {
+                tmp = grown(&elem_image, &elem_image_cap, r->sid >= 0 ? nat_structs[r->sid].n64_size : r->width);
+                nat_root_elem_read_view(r, ei, tmp);
+                cri = ri;
+                cei = ei;
+            }
+            dst[i] = tmp[phys - PHYS(r->n64_base) - ei * r->n64_stride];
+        } else if (heap_holding(phys, &pos) != NULL) {
+            nat_heap_bytes(KSEG0 | phys, &dst[i], 1);
+        } else if ((f = foreign_byte_run(phys)) != NULL) {
+            dst[i] = ((const u8 *)f->host)[phys - PHYS(f->n64)];
+        } else {
+            dst[i] = loose_byte(phys);
+        }
+    }
+}
+
+static void model_bytes_write(u32 at, const u8 *src, u32 n)
+{
+
+    if (nat_ser_hooks && nat_ser_hooks->bytes_write) { nat_ser_hooks->bytes_write(at, src, n); return; }
+    codec_init();
+    for (u32 i = 0; i < n; i++) {
+        u32 phys = PHYS(at + i), pos, ei;
+        unsigned ri;
+        Heap *h;
+        const NatForeign *f;
+        if (root_byte_home(phys, &ri, &ei)) {
+            const NatRoot *r = &nat_roots[ri];
+            u32 rem = phys - PHYS(r->n64_base) - ei * r->n64_stride;
+            u8 *d = (u8 *)r->ptr + (size_t)ei * r->native_stride;
+            u8 *tmp = grown(&elem_image, &elem_image_cap, r->sid >= 0 ? nat_structs[r->sid].n64_size : r->width);
+            nat_root_elem_read_view(r, ei, tmp);
+            tmp[rem] = src[i];
+            if (r->sid >= 0) record_in(r->sid, tmp, d, 0, rem, rem + 1);
+            else if (r->kind == NAT_PTR || r->kind == NAT_FN) { void *q = place_of_word(rd32(tmp)); memcpy(d, &q, sizeof q); }
+            else scalar_in(r->width, tmp, d);
+        } else if ((h = heap_holding(phys, &pos)) != NULL) {
+            nat_heap_write(nat_heap_place(h, pos), &src[i], 1);
+        } else if ((f = foreign_byte_run(phys)) != NULL) {
+            ((u8 *)f->host)[phys - PHYS(f->n64)] = src[i];
+        } else {
+            loose_byte_set(phys, src[i]);
+        }
+    }
+}
+
+/* ---- homes of the element's own type */
+/* the same class of value: a pointer, a function, a byte of a byte run, or any other scalar (a scalar's host bits are its N64 value of that width,
+ * whatever its kind) */
+static int same_class(u8 a, u8 b)
+{
+    if (ptr_kind(a) || ptr_kind(b)) return a == b;
+    return (a == NAT_BYTES) == (b == NAT_BYTES);
+}
+
+/* the scalar, pointer or byte member (or scalar root element) of width `width` and kind's class that starts at phys, else NULL */
+static void *scalar_home_at(u32 phys, u8 kind, u8 width)
+{
+    unsigned ri;
+    u32 ei;
+    const NatRoot *r;
+    u32 rem, d;
+    u8 *elem;
+    const NatMember *m;
+
+    if (!root_byte_home(phys, &ri, &ei)) return NULL;
+    r = &nat_roots[ri];
+    rem = phys - PHYS(r->n64_base) - ei * r->n64_stride;
+    elem = (u8 *)r->ptr + (size_t)ei * r->native_stride;
+    if (r->sid < 0) return rem == 0 && r->width == width && same_class(r->kind, kind) ? elem : NULL;
+    m = member_covering(&nat_structs[r->sid], rem);
+    d = rem - m->n64_off;
+    if (m->kind == NAT_BYTES) return width == 1 && kind == NAT_BYTES ? elem + m->native_off + d : NULL;
+    if (d % m->es || m->width != width || !same_class(m->kind, kind)) return NULL;
+    return elem + m->native_off + (size_t)(d / m->es) * member_host_size(m);
+}
+
+/* ---- overrun views */
+typedef struct OverrunView {
+    u32 at, bytes;
+    ArrayElem e;
+    u8 *host, *snap;        /* the element (host bytes), the original's bytes it was last read from */
+    size_t host_cap, snap_cap;
+    int live;
+} OverrunView;
+#define OVERRUN_VIEWS 64u
+static OverrunView overrun_views[OVERRUN_VIEWS];
+static u32 overrun_next, overrun_stale_bytes;
+
+u32 nat_overrun_stale(void) { return overrun_stale_bytes; }
+
+static void view_decode(OverrunView *v)
+{
+    const ArrayElem *e = &v->e;
+    model_bytes_read(v->at, v->snap, v->bytes);
+    codec_init();
+    for (u32 k = 0; k < e->parts; k++) {
+        const u8 *s = v->snap + k * e->part_stride;
+        u8 *d = v->host + k * e->part_host;
+        if (e->sid >= 0) {
+            nat_records_read(e->sid, s, d, 1, e->part_bytes, v->at + k * e->part_stride);
+        } else if (e->kind == NAT_BYTES) {
+            *d = *s;
+        } else if (ptr_kind(e->kind)) {
+            void *p = e->m ? nat_place_of(e->m, rd32(s), e->kind == NAT_PTR ? e->m->target : -1) : place_of_word(rd32(s));
+            if (!e->m && e->kind == NAT_FN) {   /* a function pointer variable: the callback of its ROM code address */
+                NatAnyFn fn = nat_callback_of(rd32(s));
+                if (fn) memcpy(&p, &fn, sizeof p);
+            }
+            memcpy(d, &p, sizeof p);
+        } else {
+            scalar_in(e->width, s, d);
+        }
+    }
+}
+
+static void view_encode(const OverrunView *v, u8 *out)
+{
+    const ArrayElem *e = &v->e;
+    memcpy(out, v->snap, v->bytes);       /* the bytes no member of the element covers stay as read */
+    codec_init();
+    for (u32 k = 0; k < e->parts; k++) {
+        u8 *d = out + k * e->part_stride;
+        const u8 *s = v->host + k * e->part_host;
+        if (e->sid >= 0) {
+            nat_records_write(e->sid, s, 1, e->part_bytes, v->at + k * e->part_stride, d);
+        } else if (e->kind == NAT_BYTES) {
+            *d = *s;
+        } else if (ptr_kind(e->kind)) {
+            void *p;
+            NatAnyFn fn;
+            u32 w;
+            memcpy(&p, s, sizeof p);
+            memcpy(&fn, s, sizeof fn);
+            wr32(d, !e->m && e->kind == NAT_FN && fn && (w = nat_callback_addr(fn)) != 0 ? w : nat_word_of(e->m, p));
+        } else {
+            scalar_out(e->width, s, d);
+        }
+    }
+}
+
+/* the bytes the code changed in the view into their homes (a byte another path changed meanwhile as well, to another value, is a conflict), then the
+ * view read again from them */
+static u8 *flush_mine, *flush_now;
+static size_t flush_mine_cap, flush_now_cap;
+
+static void view_flush(OverrunView *v)
+{
+    u8 *mine = grown(&flush_mine, &flush_mine_cap, v->bytes), *now = grown(&flush_now, &flush_now_cap, v->bytes);
+    u32 j = 0;
+
+    view_encode(v, mine);
+    model_bytes_read(v->at, now, v->bytes);
+    while (j < v->bytes) {
+        u32 run;
+        if (mine[j] == v->snap[j]) {
+            if (now[j] != v->snap[j]) overrun_stale_bytes++;
+            j++;
+            continue;
+        }
+        for (run = j; run < v->bytes && mine[run] != v->snap[run]; run++)
+            if (now[run] != v->snap[run] && now[run] != mine[run]) pp_fault("nat_overrun: a byte of an overrun view changed under it", v->at + run);
+        model_bytes_write(v->at + j, mine + j, run - j);
+        j = run;
+    }
+    view_decode(v);
+}
+
+void nat_overrun_flush(void)
+{
+    for (u32 i = 0; i < OVERRUN_VIEWS; i++)
+        if (overrun_views[i].live) view_flush(&overrun_views[i]);
+}
+
+/* the overrun view whose host holds p, and the part k there */
+static const OverrunView *view_holding(const void *p, u32 *k)
+{
+    for (u32 i = 0; i < OVERRUN_VIEWS; i++) {
+        const OverrunView *v = &overrun_views[i];
+        size_t host = (size_t)v->e.parts * v->e.part_host;
+        if (!v->live || (const u8 *)p < v->host || (const u8 *)p >= v->host + host) continue;
+        *k = (u32)((size_t)((const u8 *)p - v->host) / v->e.part_host);
+        return v;
+    }
+    return NULL;
+}
+
+/* an array inside an overrun view of records (an array member of the record there, or the records themselves) */
+static int overrun_view_elem(const void *first, size_t elem_size, ArrayElem *e)
+{
+    u32 k;
+    const OverrunView *v = view_holding(first, &k);
+    if (v == NULL) return 0;
+    if (v->e.sid < 0) {        /* a view of scalars: the array of its parts */
+        *e = v->e;
+        e->origin = v->at + k * v->e.part_stride;
+        return elem_parts(e, elem_size);
+    }
+    return elem_in_record(v->e.sid, v->host + k * v->e.part_host, v->at + k * v->e.part_stride, v->e.part_stride, first, elem_size, e);
+}
+
+/* the original's address of a member of an overrun view */
+static int overrun_view_origin(const void *p, u32 *word)
+{
+    u32 k, o;
+    const OverrunView *v = view_holding(p, &k);
+    size_t rem;
+    if (v == NULL) return 0;
+    rem = (size_t)((const u8 *)p - v->host) - (size_t)k * v->e.part_host;
+    if (v->e.sid < 0) {
+        if (rem) return 0;
+        o = 0;
+    } else if ((o = nat_struct_origin_off(&nat_structs[v->e.sid], rem)) == ~0u) {
+        return 0;
+    }
+    *word = v->at + k * v->e.part_stride + o;
+    return 1;
+}
+
+static int same_elem(const ArrayElem *a, const ArrayElem *b)
+{
+    return a->sid == b->sid && a->kind == b->kind && a->width == b->width && a->parts == b->parts && a->part_stride == b->part_stride && a->m == b->m;
+}
+
+/* the overrun view of element type e at the original's address at (the live one when there is one: it was just read again) */
+static void *overrun_view(u32 at, const ArrayElem *e)
+{
+    OverrunView *v;
+    size_t host = (size_t)e->parts * e->part_host;
+    u32 bytes = elem_bytes(e);
+
+    for (u32 i = 0; i < OVERRUN_VIEWS; i++)
+        if (overrun_views[i].live && overrun_views[i].at == at && same_elem(&overrun_views[i].e, e)) return overrun_views[i].host;
+    v = &overrun_views[overrun_next++ % OVERRUN_VIEWS];
+    grown(&v->host, &v->host_cap, host);
+    grown(&v->snap, &v->snap_cap, bytes);
+    memset(v->host, 0, host);
+    v->at = at;
+    v->bytes = bytes;
+    v->e = *e;
+    v->live = 1;
+    view_decode(v);
+    return v->host;
+}
+
+void *nat_overrun_at(const void *first, size_t elem_size, u32 index, unsigned line)
+{
+    ArrayElem e;
+    u32 at, phys, bytes, pos;
+    Heap *h;
+    void *p;
+
+    if (!array_elem_of(first, elem_size, &e)) pp_fault("native array index out of range", line);
+    at = e.origin + index * e.stride;           /* the original's 32-bit address arithmetic */
+    bytes = elem_bytes(&e);
+    phys = PHYS(at);
+    if (at < KSEG0 || at >= 0xC0000000u || phys + bytes > NAT_RDRAM_BYTES) pp_fault("native array index out of range", line);
+    nat_overrun_flush();                        /* the overrun accesses before this one are in their homes: this one reads what they wrote */
+    if (e.parts == 1 && e.sid >= 0) {
+        if ((p = root_record_at(pool_record_sid(e.sid), phys)) != NULL) return p;
+        if ((h = heap_holding(phys, &pos)) != NULL && pos + bytes <= nat_heap_end_pos(h)) return nat_heap_view(e.sid, nat_heap_place(h, pos), 0);
+    }
+    if (e.parts == 1 && e.sid < 0 && (p = scalar_home_at(phys, e.kind, e.width)) != NULL) return p;
+    return overrun_view(at, &e);
+}
