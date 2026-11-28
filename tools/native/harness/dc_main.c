@@ -217,6 +217,18 @@ int dc_case_exit_word(u32 n64, u32 *val)
     return 0;
 }
 
+/* The entry value of a word the recorded call touched (1 when the call touched it, *val = its value before the call; 0 otherwise): platform state the
+ * native code keeps outside the model (harness/dc_pi.h). */
+int dc_case_entry_word(u32 n64, u32 *val)
+{
+    u32 phys = n64 & 0x1FFFFFFFu;
+
+    if (!cur) return 0;
+    for (u32 i = 0; i < cur->nw; i++)
+        if (cur->w[3 * i] == phys) { *val = cur->w[3 * i + 1]; return 1; }
+    return 0;
+}
+
 /* The result of the n-th recorded call of the callee at `addr` (1 when the case recorded such a call): for dc-pre statements that make the object an answered
  * callee returns a pointer to. */
 int dc_case_kid_result(u32 addr, u32 n, u32 *ret)

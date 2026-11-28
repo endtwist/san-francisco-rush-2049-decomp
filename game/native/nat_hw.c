@@ -360,6 +360,10 @@ void osCreatePiManager(OSPri pri, OSMesgQueue *cmd_queue, OSMesg *cmd_buffer, in
     s_pi_cmd_queue = cmd_queue;
 }
 
+/* the differential harness (nat_kernel_view.h): whether the PI manager runs, as a recorded state's __osPiDevMgr.active holds it */
+int nat_hw_pi_started(void) { return s_pi_manager_started; }
+void nat_hw_pi_restore(int started) { s_pi_manager_started = started != 0; }
+
 /* osPiStartDma: the request record as libultra fills it, the transfer from the cartridge at once, the completion message to mq.
  * The PI manager's DMA routine writes PI_CART_ADDR = (handle base 0xB0000000 | devAddr) & 0x1FFFFFFF: the cartridge offset is
  * devAddr & 0x0FFFFFFF for a plain offset and for the KSEG1 address MusyX's sample streaming builds; the message keeps the

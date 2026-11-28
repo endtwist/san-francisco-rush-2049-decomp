@@ -1834,6 +1834,8 @@ static int dc_heap_past_slots(Heap *h, u32 at)
 #define DC_OVERLAY_REGION 0x8038A400u    /* the payload of the overlay region block in the original (nat_heap.c OVERLAY_REGION_ORIGIN) */
 void *dc_native_payload_arg(u32 at)
 {
+    for (unsigned i = 0; i < DC_NKQUEUES; i++)       /* the record of a platform queue (osPiStartDma's completion queue): the host queue, as the game passes it */
+        if (dc_kqueues[i].n64 == at) return dc_kqueues[i].get();
     for (u32 i = 0; i < dc_nheaps; i++) {
         HandleSlot *s;
         if (at < dc_heaps[i]->origin || at >= dc_heaps[i]->end) continue;
