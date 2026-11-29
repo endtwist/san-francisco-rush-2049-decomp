@@ -11,7 +11,28 @@ Reads tools/refactor/state_map.tsv (names, paths, types) joined with tools/refac
   tools/refactor/data/field_table.tsv  one row per inventory field: the template the rewriter pass (rush-rewrite
                                        --passes=fieldrw) turns a pp_ld_* / pp_st_* call into, or why the field stays raw
 
-  python3 tools/refactor/gen_state_h.py [--check]
+  python3 tools/refactor/gen_state_h.py --check               the frozen header against its inputs (below); exit 0 iff it holds
+  python3 tools/refactor/gen_state_h.py --check-regenerate    the files equal what the generator writes from the working tree
+  python3 tools/refactor/gen_state_h.py --regenerate          write the three files from the working tree
+
+Since the native conversion state.h, field_table.tsv and state_macros.tsv are frozen: the generator does not reproduce them,
+and --regenerate would make them worse. No game unit includes state.h any more: it is the address view of the reference
+layout for the call registry, the oracles and the recording and test builds (game/runtime/pp_registry.c, shims/shim_oracle.c,
+shims/test_shims_prod.c, game/boot/test/audio_adapters.c, tools/render/rdl_live_check.c), and field_table.tsv is the template
+of the fieldrw rewrite of pp_ld_* / pp_st_* calls, which the game no longer has. The generator's output stopped matching for
+two reasons:
+  - one of its inputs is every identifier and macro of game/ (the name clash check), and the native conversion rewrote game/.
+    At the merge of native/rest2-L03 (83cfc90a1) the macro `flags` of game/physics/car_physics.h went, so a regenerate adds
+    the `flags` members the check had kept raw (vi_mgr_thread_t grows from 0xC to 0x10 bytes); later native names give
+    names like frame_ticks a g_ prefix;
+  - the header was then renamed in place (e2fbda4ce, 6b02d8a8b, c503d32d0, 65faa55d7, d1369059a) and given pp_mem.h by hand
+    (ed0812185), with names that are not all in state_map.tsv or names_s2.tsv: a regenerate brings back about 35 placeholder
+    names (pool_0354C4, pl_3a0, page_3BA804, ...) that the readability gate counts.
+--check checks what has to hold for the frozen header: every typed macro and every member of state.h has a row in
+state_map.tsv at its address with its type (an array member: at one of its elements), and state.h compiles on its own with
+its _Static_asserts. field_table.tsv is not checked: the in-place renames went into state.h only, so its templates still
+carry the older names (ticks_02EB98, pool_0354C4), and it has no consumer left. --check-regenerate last passed on main at
+73e5d9219 (and at the reference build c6757b7a8).
 
 Only fields with a real name (no unk_ in the path or name) become members. A field the C struct cannot hold
 (overlap with a better-used member, a second width, a stride that does not fit, a name that clashes with a macro or
@@ -353,8 +374,65 @@ def emit_members(node, base, ind, lines, names, pathpre):
     return pos
 
 
+def state_map_types():
+    """{address: the C types state_map.tsv gives the field there (its c_type and every access width it saw)}"""
+    out = collections.defaultdict(set)
+    for c in rows_of(os.path.join(HERE, 'state_map.tsv')):
+        addr = sum(int(x, 16) for x in c[0].split('+'))
+        out[addr].add(c[2])
+        out[addr].update(t.split(':')[0] for t in c[3].split('/') if ':' in t)
+    return out
+
+
+def header_fields(h):
+    """the typed macros and struct members of state.h: [(name, C type, address, element count, element size)]"""
+    fields = []
+    for m in re.finditer(r'^#define (\w+) \(\*\((\w+) \*\)0x([0-9A-F]+)u\)', h, re.M):
+        if not m.group(2).endswith('_t'):
+            fields.append((m.group(1), m.group(2), int(m.group(3), 16), 1, SIZE.get(m.group(2), 0)))
+    for m in re.finditer(r'typedef struct \{\n(.*?)\n\} (\w+);\n(.*?)\n#define (\w+) (?:\(\*\(\w+ \*\)0x([0-9A-F]+)u\)|0x([0-9A-F]+)u)',
+                         h, re.S):
+        body, ty, asserts = m.group(1), m.group(2), m.group(3)
+        base = int(m.group(5) or m.group(6), 16)
+        decl = {}
+        for d in re.finditer(r'^    (\w+) (\w+)((?:\[\w+\])*);', body, re.M):
+            n = 1
+            for dim in re.findall(r'\[(\w+)\]', d.group(3)):
+                n *= int(dim, 0)
+            decl[d.group(2)] = (d.group(1), n)
+        offs = {a.group(1): int(a.group(2), 16) for a in re.finditer(r'offsetof\(%s, ([\w.]+)\) == 0x([0-9A-F]+)' % ty, asserts)}
+        for path, off in offs.items():
+            if path in decl and decl[path][0] in SIZE:
+                t, n = decl[path]
+                fields.append(('%s.%s' % (ty, path), t, base + off, n, SIZE[t]))
+    return fields
+
+
+def frozen_check():
+    """--check: the frozen state.h against state_map.tsv, and compiled on its own"""
+    sm = state_map_types()
+    fields = header_fields(open(OUT_H).read())
+    bad = []
+    for name, t, addr, n, es in fields:
+        if not any(t in sm.get(addr + k * es, ()) for k in range(n)):
+            bad.append('state.h %s (%s at 0x%08X): no state_map.tsv row of that type there' % (name, t, addr))
+    inc = ['-I' + os.path.join(REPO, 'game', 'runtime'), '-I' + os.path.join(REPO, 'game', 'core'), '-I' + os.path.join(REPO, 'game')]
+    cc = subprocess.run(['cc', '-std=gnu11', '-fsyntax-only', '-x', 'c', '-'] + inc, input='#include "state.h"\n', capture_output=True, text=True)
+    if cc.returncode:
+        bad.append('state.h does not compile on its own:\n' + cc.stderr[-2000:])
+    for b in bad[:40]:
+        print(b)
+    print('state.h (frozen): %d typed fields checked against state_map.tsv, compiled on its own with its _Static_asserts: %s'
+          % (len(fields), 'OK' if not bad else '%d problems' % len(bad)))
+    sys.exit(1 if bad else 0)
+
+
 def main():
-    check = '--check' in sys.argv
+    if '--check' in sys.argv:
+        frozen_check()
+    if '--check-regenerate' not in sys.argv and '--regenerate' not in sys.argv:
+        sys.exit('gen_state_h.py: --check, --check-regenerate or --regenerate (the files are frozen since the native conversion: see the top of the file)')
+    check = '--check-regenerate' in sys.argv
     rows = load()
     for w in rows:
         classify(w)
@@ -586,7 +664,8 @@ def main():
     ts = apply_names_s2.rename_text(ts)
     if check:
         ok = open(OUT_H).read() == hs and open(OUT_T).read() == ts
-        print('state.h / field_table.tsv up to date' if ok else 'state.h / field_table.tsv are stale: run gen_state_h.py')
+        print('state.h / field_table.tsv up to date' if ok else 'state.h / field_table.tsv differ from what the generator writes from this tree '
+              '(as they have since the native conversion: see the top of gen_state_h.py)')
         sys.exit(0 if ok else 1)
     open(keep_path, 'w').write(apply_names_s2.rename_text(''.join('%s\t%s\n' % kv for kv in sorted(mac_of.items()))))
     open(OUT_H, 'w').write(hs)
