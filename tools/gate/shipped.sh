@@ -4,8 +4,8 @@
 # Every live function the coverage report counts as done (tools/coverage/data/levels.tsv: V3 / NOMUT / NOOUT /
 # EMPTY / REPLACED) must have its credited code run in production. This script asks the production programs
 # themselves what they dispatch, then compares:
-#   1. tools/playable/run --list-ports   the headless runner (the apps' boot path: boot_run -> boot_install)
-#   2. tools/gate/standalone_app.sh --list-ports   the Mac app's GameCoreBridge (gcb_init + boot_install,
+#   1. tools/playable/run --list-ports   the headless runner (the apps' boot path: boot_run)
+#   2. tools/gate/standalone_app.sh --list-ports   the Mac app's GameCoreBridge (gcb_init,
 #                                                    RUSH_BOOT=1 as GameCore.swift sets it); skip with --no-app
 #   3. tools/coverage/shipped.py   -> tools/coverage/data/shipped.tsv (findings) + shipped_ports.tsv (the table)
 # Exit 0 when every finding is REVIEWED_* (tools/coverage/data/shipped_review.tsv), else 1.
@@ -29,7 +29,7 @@ while [ $# -gt 0 ]; do
 done
 OUT="$GC_BUILD_DIR/shipped"; mkdir -p "$OUT"
 RARGS=(); [ -n "$RES" ] && RARGS=(--resources "$RES")
-# the runner: 60 fields is enough (boot_install has run; the table is listed after the run ends)
+# the runner: 60 fields is enough (the boot has run; the table is listed after the run ends)
 "$ROOT/tools/playable/run" "${RARGS[@]}" --fields 60 --name shipped --list-ports "$OUT/ports_run.tsv" >"$OUT/run.log" 2>"$OUT/run.err" \
   || { tail -20 "$OUT/run.err"; echo "shipped.sh: runner failed" >&2; exit 1; }
 grep '^LISTPORTS' "$OUT/run.log"

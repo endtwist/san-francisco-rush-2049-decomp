@@ -358,7 +358,7 @@ def _ev_class(f, by_addr, by_name, lane, attrib=None):
     r = None
     rpb = REPLACED.get((f['image'], f['start']))
     if rpb and rpb['how'] == 'boot':
-        #  (owner decision 2026-11-15): production (boot_install) runs a boot-layer OS / libultra /
+        #  (owner decision 2026-11-15): production (boot_run) runs a boot-layer OS / libultra /
         # pak replacement at this address in front of the credited shim or registry port, so neither is the code
         # that runs; the  REPLACED rule applies (replaced.tsv names the replacement and its gate)
         return 'REPLACED', 'replaced.tsv: %s (boot); gate %s' % (rpb['replacement'], rpb['gate']), None

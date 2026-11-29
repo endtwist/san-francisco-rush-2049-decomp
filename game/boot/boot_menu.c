@@ -377,14 +377,9 @@ static void menu_pos(const f32 *node, s16 xy[2])
 
 /* the row's label: string table (lang_text.strings) indexed by the language column (the u16 at +0x28 of the table
  * header lang_text.header) and the row */
-const u8 *boot_online_row_label(s32 row);   /* boot_online.c: the ONLINE label of row 5 (NULL: the game's own) */
 static const u8 *row_label(s32 i)
 {
     u32 column = bytes_be16(lang_text.header, 0x28);
-    const u8 *online = boot_online_row_label(i);
-
-    if (online != NULL)
-        return online;
 
     return lang_table_string(lang_text.strings, (column + (u32)i) * 4u);
 }

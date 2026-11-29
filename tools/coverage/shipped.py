@@ -6,9 +6,9 @@ credited. The done count (reachmap.py report -> data/levels.tsv) credits ports f
 docs; this tool checks every LIVE function the report counts as done against what production actually
 dispatches, read from the running programs themselves (not from source tables):
 
-  ports lists  `tools/playable/run --list-ports FILE` (the headless runner: the apps' boot path, boot_install)
-               and `tools/gate/standalone_app.sh --list-ports FILE` (the Mac app's GameCoreBridge: gcb_init +
-               boot_install, RUSH_BOOT=1 as GameCore.swift sets it). Both are boot_list_ports() output
+  ports lists  `tools/playable/run --list-ports FILE` (the headless runner: the apps' boot path, boot_run)
+               and `tools/gate/standalone_app.sh --list-ports FILE` (the Mac app's GameCoreBridge: gcb_init,
+               RUSH_BOOT=1 as GameCore.swift sets it). Both are boot_list_ports() output
                (game/boot/boot_overlay.c): every ROM address pp_call resolves to C code (hand table >
                merged registry > shim table of the production fallback), overlay addresses per image
                (A front end = inventory ovl1, B battle = ovl2), with the registration source.

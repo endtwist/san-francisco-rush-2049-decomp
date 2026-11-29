@@ -9,7 +9,7 @@
  * usage: run [--resources DIR] [--fields N] [--script FILE] [--name NAME]
  *            [--report FILE] [--list-ports FILE] [--trace] [--verbose] [--stop-at-stub] [--dump-on-die FILE]
  *            [--dump-first STATE_HEX FILE] [--timeout SECONDS]
- *            [--dump-at FIELD FILE] [--poke-at FIELD ADDR_HEX BYTES_HEX]...   (development: plans/online.md mockups)
+ *            [--dump-at FIELD FILE] [--poke-at FIELD ADDR_HEX BYTES_HEX]...   (development)
  *            [--ram-hash FILE] [--ram-dump-at FIELD PREFIX]   (G-ram, : per-field RDRAM + scratch hashes)
  *            [--frame-dump-at FIELD FILE]   (needs -DGC_NATIVE: at FIELD, the 8 MB image the app's renderer reads, page by page as gcb.c
  *                         fill_live: the native state's page source (gfx_page_read: typed state, frame blocks and vertex buffers);
@@ -17,7 +17,6 @@
  *            [--native-image]   (G-ram adapter, needs -DGC_NATIVE: the RDRAM hash / dump of every field is taken from the image the
  *                         native serializer composes (game/native/n64_ser.c n64_compose), and the run says at the end whether
  *                         that image equalled the direct one on every field: "NATIVE-IMAGE name fields=.. mismatches=..")
- *            [--online]   the ONLINE screens (NEW, not original behaviour; references/front-end-screens.md)
  *            [--unlock-all]   "Unlock all" (NEW, not original behaviour; references/unlocks-and-cheats.md): the app option RUSH_UNLOCK_ALL,
  *                         same code (Rush2049-Mac/Sources/GameCoreBridge/gcb_unlock_all.h); at the end a line
  *                         "UNLOCKALL name applied=.. recomputes=.."
@@ -734,7 +733,6 @@ int main(int argc, char **argv)
             g_pokes[g_npokes].field = (u32)strtoul(argv[++i], 0, 0); g_pokes[g_npokes].addr = (u32)strtoul(argv[++i], 0, 16);
             snprintf(g_pokes[g_npokes].hex, sizeof g_pokes[g_npokes].hex, "%s", argv[++i]); g_npokes++;
         }
-        else if (!strcmp(argv[i], "--online")) boot_online_set(1);   /* the ONLINE screens (NEW, references/front-end-screens.md) */
         else if (!strcmp(argv[i], "--unlock-all")) gcb_ua_on = 1;   /* "Unlock all" (NEW, references/unlocks-and-cheats.md) */
         else if (!strcmp(argv[i], "--dump-first") && i + 2 < argc) { g_dump_state = (u32)strtoul(argv[++i], 0, 16); g_dump_first = argv[++i]; }
         else if ((sbs_k = sbs_arg(argc, argv, i)) != 0) i += sbs_k;

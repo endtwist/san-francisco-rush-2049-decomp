@@ -248,8 +248,6 @@ static UIState ui;
  * "Show EXIT GAME" enables the MAIN MENU's hidden row 9 on the boot path;
  * selecting it quits to the desktop. RUSH_SHOW_EXIT_GAME=1. */
 static int show_exit_game(void) { return env_is("RUSH_SHOW_EXIT_GAME", "1"); }
-/* NEW, NOT original behaviour: the ONLINE screens (MAIN MENU row 5). RUSH_ONLINE=1. */
-static int online_screens(void) { return env_is("RUSH_ONLINE", "1"); }
 /* NEW, NOT original behaviour: "Unlock all": every track, arena, car and car part available
  * (the game's own ALL CARS / ALL TRACKS / ALL PARTS switches); nothing of it is saved. RUSH_UNLOCK_ALL=1. */
 static int unlock_all(void) { return env_is("RUSH_UNLOCK_ALL", "1"); }
@@ -298,10 +296,6 @@ static void start_boot(void)
     if (show_exit_game()) {
         gcb_set_exit_game_option(1);
         fprintf(stderr, "[boot] option Show EXIT GAME on (not original behaviour): MAIN MENU row 9 enabled, it quits to the desktop\n");
-    }
-    if (online_screens()) {
-        gcb_set_online_option(1);
-        fprintf(stderr, "[boot] option Online on (NEW, not original behaviour): MAIN MENU row 5 ONLINE opens the online screens (demo data)\n");
     }
     if (unlock_all()) {
         gcb_set_unlock_all_option(1);

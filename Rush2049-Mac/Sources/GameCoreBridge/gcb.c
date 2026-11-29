@@ -242,8 +242,6 @@ static void exit_game_called(void)
 }
 void gcb_set_exit_game_option(int on) { g_exit_game_opt = on != 0; }
 int  gcb_exit_game_requested(void) { return g_exit_game_req; }
-/* the ONLINE screens (NEW, opt-in; game/boot/boot_online.c, references/front-end-screens.md) */
-void gcb_set_online_option(int on) { boot_online_set(on); }
 
 /* RUSH_MEM=4: a console without the Expansion Pak (the RAM size the IPL3 reports, osMemSize, is 4 MB: the game's heap ends at 0x80400000, expansion_pak is
  * 0 and the game takes its smaller-memory paths), as the headless runner's --mem 4 / script line "# mem 4" (tools/playable/run.c). Default 8 MB. */
@@ -469,7 +467,6 @@ void gcb_boot_quickstart(int venue, int car)
 int gcb_list_ports(const char *path)
 {
     gcb_init();
-    boot_install();
     FILE *f = fopen(path, "w");
     if (!f) return -1;
     fprintf(f, "# the ROM addresses production dispatches to C code: none (the game library has no call registry; game code calls its functions directly)\n");

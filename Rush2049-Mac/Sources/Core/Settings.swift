@@ -17,12 +17,6 @@ enum AppSettings {
     /// RUSH_SHOW_EXIT_GAME=1, or the user default ShowExitGame.
     static var showExitGame: Bool { flag(env: "RUSH_SHOW_EXIT_GAME", key: "ShowExitGame") }
 
-    /// "Online" (NEW, NOT original behaviour; references/front-end-screens.md): the MAIN MENU's hidden row 5 becomes
-    /// ONLINE and opens the online screens (ONLINE / BROWSE ROOMS / CREATE ROOM / ROOM LOBBY /
-    /// RACE RESULTS), drawn by the game's own menu code; demo data only, no networking yet.
-    /// Boot path only. RUSH_ONLINE=1, or the user default Online.
-    static var online: Bool { flag(env: "RUSH_ONLINE", key: "Online") }
-
     /// "Unlock all" (NEW, NOT original behaviour; references/unlocks-and-cheats.md): every track, stunt arena, OBSTACLE, battle
     /// arena, car, circuit and car part is available from the start, through the game's own ALL CARS /
     /// ALL TRACKS / ALL PARTS cheat switches (gcb_set_unlock_all_option). Nothing of it is saved on the

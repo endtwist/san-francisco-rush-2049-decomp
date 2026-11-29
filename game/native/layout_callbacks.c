@@ -8,7 +8,6 @@
 
 /* the callbacks, by the type of the pointer that holds them; a function whose own signature differs from the type gets an adapter */
 s32 blit_controllers_present_update(Blit *blit);
-s32 online_draw(Blit *blit);
 s32 pp_AnimateTach(Blit *blit);
 s32 pp_hud_speed_bg_anim(Blit *blit);
 s32 pp_audio_options_draw(Blit *blit);
@@ -282,7 +281,6 @@ const LayoutCallback layout_callbacks[] = {
     { 0x803AE940u, (AnyFn)fe_td_arrow_cb },
     { 0x803AECE4u, (AnyFn)fe_td_text_cb },
     { 0x803AF744u, (AnyFn)fe_pak_check_text },
-    { 0x807E0F00u, (AnyFn)online_draw },
     { 0, 0 }
 };
-const unsigned layout_ncallbacks = 106;
+const unsigned layout_ncallbacks = 105;

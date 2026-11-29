@@ -137,7 +137,6 @@ fntype PakErrorFn void (s32 port, s32 mode, s8 *retry, s8 *abort, PakPollFn poll
 fntype FrameFn void (void) ;;                                           /* the frame callback table (frame_callbacks_1_9.slots, track_state_block.frame_callback_0) */
 fntype AudioFrameFn void (void) ;;                                      /* cb_frame: the audio frame callback (snd_audio_frame) */
 callback BlitFn 0x80094FE8 blit_controllers_present_update
-callback BlitFn 0x807E0F00 online_draw
 callback BlitFn 0x800EF62C pp_AnimateTach
 callback BlitFn 0x800EFEA8 pp_hud_speed_bg_anim
 callback BlitFn 0x800FF298 pp_audio_options_draw

@@ -5,8 +5,7 @@
  * after-title screen, 0x8 attract mode, 0x10 menu screen (first clears the mirror flag mirror_b and applies model mirroring to the
  * resource slot of resource 54), 0x2000 records screen, 0x20 player select, 0x40 mode select, 0x4000 circuit screen, 0x80 track
  * select, 0x100 car select, 0x200 options menu input, 0x400 main UI, 0x800 audio options, 0x1000 video options, 0x4000000 Controller
- * Pak manager, 0x8000000 cheats. It then scrolls the screen point lists and runs pak_note_scan(0, 0). The online screens (opt-in)
- * can run the frame instead through the two hooks below.
+ * Pak manager, 0x8000000 cheats. It then scrolls the screen point lists and runs pak_note_scan(0, 0).
  *
  * ROM: 0x800FD238 (484 bytes)
  */
@@ -14,11 +13,6 @@
 
 void fe_screen_dispatch(void);
 
-/* The online screens (boot_online.c, opt-in, not original behaviour) install these two hooks when the online option is on; with them NULL
- * this is the original dispatcher. pre runs first: it returns nonzero when the online screens ran the frame (state bit 0x10000000), and
- * sets *menu when the main menu is on screen; post runs after the handler with that flag. */
-int (*fe_online_frame_pre)(int *menu);
-void (*fe_online_frame_post)(int menu);
 extern void (attract_state_run)(void);             /* physics/attract_state_run.c */
 extern void pp_options_menu_input(void);           /* frontend/options_menu_input.c */
 extern void (fe_mainui_frame)(void);               /* frontend/fe10_mainui.c */
@@ -45,9 +39,6 @@ void fe_screen_dispatch(void)
 {
     s32 state;
     s32 slot;
-    int online_menu = 0;
-    if (fe_online_frame_pre != NULL && fe_online_frame_pre(&online_menu))
-        return;
     state = (s32)gstate;
     if (state & 2) {
         fe_startup_screen();
@@ -89,6 +80,4 @@ void fe_screen_dispatch(void)
     }
     pp_screen_point_lists_scroll();
     pp_pak_note_scan(0, 0);
-    if (fe_online_frame_post != NULL)
-        fe_online_frame_post(online_menu);
 }

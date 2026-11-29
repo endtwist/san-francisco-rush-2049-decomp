@@ -84,7 +84,7 @@ def others(src):
     rt = GC + "/runtime/"
     lb = os.environ.get("GC_BUILD_DIR", "/tmp/boot-build6-game")
     hand = [os.path.join(BOOT, f) for f in FUNCS if f not in PATHS and f != "boot_spine.c"]
-    hand += [os.path.join(BOOT, f) for f in ("boot_adapters.c", "boot_pfs.c", "boot_pfs_rom.c")]
+    hand += [os.path.join(BOOT, f) for f in ("boot_pfs.c", "boot_pfs_rom.c")]
     hand = [h for h in hand if os.path.abspath(h) != os.path.abspath(src)]
     spine = [] if os.path.basename(src) == "boot_spine.c" else [HERE + "/oracle_spine.c"]   # the mutated spine is built as its own oracle_spine unit (build)
     return [HERE + "/oracle_boot.c", HERE + "/oracle_stubs.c", HERE + "/host_stubs.c", rt + "pp_registry.c", rt + "test/pp_fallback_rom.c", rt + "test/mipsi.c",

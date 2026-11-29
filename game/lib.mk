@@ -13,7 +13,6 @@ LIB_SRCS := \
   audio/musyx_adpcm.c \
   audio/musyx_data.c \
   audio/rush_lz.c \
-  boot/boot_adapters.c \
   boot/boot_frontend.c \
   boot/boot_gfx.c \
   boot/boot_inflate.c \
@@ -22,7 +21,6 @@ LIB_SRCS := \
   boot/title_pos_calc.c \
   boot/viewport_setup.c \
   boot/boot_mode.c \
-  boot/boot_online.c \
   boot/boot_os.c \
   boot/boot_pak.c \
   boot/boot_pfs.c \

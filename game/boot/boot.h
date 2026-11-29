@@ -10,7 +10,7 @@
  * task goes to a hook and osViSwapBuffer goes to the present hook. Everything else (the
  * boot, idle and main threads, the scheduler, the loader, sim and game threads, the game loop
  * and what it calls) is game code, called directly. The spine is boot_spine.c, the scheduler
- * boot_sched.c; boot_adapters.c installs the remaining hand tables.
+ * boot_sched.c.
  *
  * ROM: none (C helper)
  */
@@ -47,13 +47,6 @@ typedef struct {
 /* Power on and run until a hook asks to stop (or every thread is dead).
  * Returns 0 on a clean stop, -1 on a resource error. */
 int  boot_run(const BootConfig *cfg);
-/* the boot start-up of the runtime and the opt-in screens (also done by boot_run) */
-void boot_install(void);
-/* the ONLINE screens (boot_online.c; NEW, not original behaviour): off unless
- * boot_online_set(1) is called before boot_run; boot_install() runs boot_online_install() */
-extern int boot_online_on;
-void boot_online_set(int on);
-void boot_online_install(void);
 
 /* ---- the boot spine (boot_spine.c: native C on the typed platform objects of game/native/platform.h) ---------------------------
  * The machine's first code (ROM: 0x80000400) starts the idle thread; every thread is started by a function pointer on a static OSThread,

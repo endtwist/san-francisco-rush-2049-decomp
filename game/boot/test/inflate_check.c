@@ -1,6 +1,5 @@
 /* game/boot/test/inflate_check.c — gate of the ported DEFLATE decoder (game/boot/boot_inflate.c, references/audio-musyx.md)
- * on real game data, every function of the decoder running as C (the 11 ports installed as hand entries, as
- * boot_install() does in production; their callees memset / memcpy / heap alloc / free run as ROM code in mipsi):
+ * on real game data, every function of the decoder running as C (the 11 ports installed as hand entries; their callees memset / memcpy / heap alloc / free run as ROM code in mipsi):
  *
  *   1. every DEFLATE resource of the game's resource table (method 2): its compressed stream (read from the ROM:
  *      a development input, never shipped) is copied into RDRAM and inflated through inflate_ram 0x8000697C, the

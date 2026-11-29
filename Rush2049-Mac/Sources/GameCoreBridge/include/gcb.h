@@ -162,11 +162,6 @@ void gcb_boot_info(GcbBootInfo *out);
  * gcb_boot_start; poll gcb_exit_game_requested and quit when it is 1. */
 void gcb_set_exit_game_option(int on);
 int  gcb_exit_game_requested(void);
-/* NEW, NOT original behaviour (off by default; references/front-end-screens.md): the ONLINE screens. MAIN
- * MENU row 5 becomes ONLINE and leads to the online screens (state 0x10000000),
- * built on the game's own menu machinery, driven by demo data (no networking yet).
- * Set before gcb_boot_start (boot path only). */
-void gcb_set_online_option(int on);
 /* NEW, NOT original behaviour (off by default; references/unlocks-and-cheats.md): "Unlock all". Every track (TRACK 1-6), stunt
  * arena (STUNT 1-4), OBSTACLE, battle arena (BATTLE 1-8), car, circuit and car part is available, as with
  * the CHEATS screen's ALL CARS / ALL TRACKS / ALL PARTS: the game's own switches (s16 0x801164C0/C2/C4)
