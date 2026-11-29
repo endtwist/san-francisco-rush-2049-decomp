@@ -247,18 +247,19 @@ functions off the production path that may keep address knowledge, with the evid
 ## How the native build is checked
 
 The comparing gates take a reference build: the decompilation before the native conversion, which was
-itself verified function by function against the ROM. `gram.py --base-rev`, `diffcheck --ref-rev` /
-`--ref-tree` and `features_cmp.py --ref` name it. Their default, the merge base of HEAD with `main`, is
-native code itself now that `main` is native, so the reference has to be named. `core_tests.sh` takes the
-reference files of `heap_test` and `platform_test` from that merge base with no option, so those two do not
-build on a branch of the current `main`.
+itself verified function by function against the ROM: `main` at c6757b7a8, the commit the native
+conversion branched from. `gram.py --native-head`, `diffcheck --perturb` and `core_tests.sh` use it by
+default (`REFERENCE_REV` in `tools/refactor/gobj.py` and `tools/native/dc.py`, `CORE_TESTS_REF` in
+`core_tests.sh`); `gram.py --base-rev`, `diffcheck --ref-rev` / `--ref-tree` and `CORE_TESTS_REF=REV` name
+another. It is a fixed commit, not the merge base of HEAD with `main`: that merge base is native code itself
+now that `main` is native. `features_cmp.py --ref` takes the reference runner binary.
 
 | check | command | what it shows |
 |---|---|---|
 | generated files | `python3 tools/native/gen_native.py --check` | the model is what its inputs give |
 | standalone tests | `sh tools/native/core_tests.sh [DIR]` (`BUILD_ONLY=1` builds only) | serializer round trips and one home per byte, the native heap against the game's heap functions, the record codec, the 183 resources through the loaders, the platform layer against the reference OS code; ASan and UBSan |
 | per function | `tools/native/record_calls`, then `tools/native/diffcheck F`, `--perturb K`, `--mutate` | each function against the reference on recorded calls and varied ones; mutation kill rate of at least 80% (V3); `tools/native/README.md` |
-| whole state | `tools/refactor/gram.py --native-head --base-rev REV` | the whole state composed into the original's layout equals the reference build's memory at every field of every session |
+| whole state | `tools/refactor/gram.py --native-head` (`--base-rev REV` for another reference) | the whole state composed into the original's layout equals the reference build's memory at every field of every session |
 | watched state | `tools/playable/features_cmp.py --ref BIN --ref-other FILE --head BIN` | the feature sessions, with a watch list of game words compared every field |
 | sessions | `tools/playable/run --modes`, `tools/playable/playthru_gate.sh`, `tools/gate/pak.sh`, `tools/gate/playable_keys.sh` | the modes, playthroughs and Controller Pak scripts play to their end |
 | no ROM | `tools/gate/no_rom.sh --strict` | the game runs from the resources folder alone |

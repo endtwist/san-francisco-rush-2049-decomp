@@ -7,7 +7,8 @@ stacks) at every VI field (run.c --ram-hash). On the first mismatch it replays b
 dumps both images (run.c --ram-dump-at) and prints the differing address ranges with the names it can attach.
 
   tools/refactor/gram.py                          base = game/ at the merge base of HEAD and main, head = game/ (the working
-                                                  tree), every session
+                                                  tree), every session; with --native-head the base is the reference build,
+                                                  game/ at gobj.REFERENCE_REV (c6757b7a8, the port before the native conversion)
   tools/refactor/gram.py --base-rev REV           base = game/ at that git revision
   tools/refactor/gram.py --determinism            the HEAD tree against itself (two runs of one runner)
   tools/refactor/gram.py --base X --head Y        trees: names under the repo root or paths (a scratch tree
@@ -371,7 +372,8 @@ def explain(names, kind, field, pa, pb, limit=40):
 def main():
     ap = argparse.ArgumentParser(description='G-ram: identical RDRAM every field between two trees')
     ap.add_argument('--base', default=None, help='base tree (a directory) instead of a revision')
-    ap.add_argument('--base-rev', help='base = game/ at this git revision (default: the merge base of HEAD and main)')
+    ap.add_argument('--base-rev', help='base = game/ at this git revision (default: the merge base of HEAD and main; with --native-head the reference build, '
+                    'gobj.REFERENCE_REV: the merge base is native code itself on main)')
     ap.add_argument('--head', default='game')
     ap.add_argument('--determinism', action='store_true', help='HEAD against itself (two runs)')
     ap.add_argument('--sets', default='modes,playthru,pak')
@@ -406,7 +408,7 @@ def gate(a):
     else:
         sys.path.insert(0, HERE)
         import gobj
-        rev = a.base_rev or gobj.merge_base()
+        rev = a.base_rev or (gobj.REFERENCE_REV if a.native_head else gobj.merge_base())
         scratch = tempfile.mkdtemp(prefix='gram-base.', dir=os.environ.get('TMPDIR'))
         print('G-ram: base = %s at %s' % (os.path.relpath(head, ROOT), rev), flush=True)
         base = gobj.export_rev(rev, os.path.relpath(head, ROOT), scratch)

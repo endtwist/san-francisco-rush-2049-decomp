@@ -61,6 +61,13 @@ def shadow_root(tmp, tree_name, src_tree):
     return dst
 
 
+# The reference build of the comparing gates that measure the native code against the code before it (gram.py --native-head, dc.py
+# --perturb, tools/native/core_tests.sh): the emulated-memory port, verified function by function against the ROM. It is main at
+# c6757b7a8, the commit the native conversion (native/base) branched from. It is named, not the merge base of HEAD and main: main is
+# native now, so on main or a branch of it the merge base is native code too and has none of the unconverted files.
+REFERENCE_REV = 'c6757b7a8cd695aaaae0ede99a3fc3b219c7ab35'
+
+
 def merge_base(ref='main'):
     """the revision a lane's changes are measured against: the merge base of HEAD and main"""
     r = subprocess.run(['git', '-C', ROOT, 'merge-base', 'HEAD', ref], capture_output=True, text=True)

@@ -15,7 +15,14 @@
 #               own code (game/core/os_shim.c, game/memory/pool_*.c, tools/native/harness/shims/gen/*, ...); see the header of platform_test.c
 # BUILD_ONLY=1 sh tools/native/core_tests.sh  builds every program without running it. Compiler and linker output is shown when a build fails.
 # The whole-game acceptance is G-ram with the adapter: tools/refactor/gram.py --native-head (references/native-design.md).
+# CORE_TESTS_REF  the reference commit heap_test and platform_test take their reference files from (default below).
 set -e
+# The reference is the emulated-memory port before the native conversion (main at c6757b7a8, verified function by function against
+# the ROM): its game/memory, game/objects and runtime headers are the unconverted code heap_test and platform_test compare against.
+# It is a fixed commit, not the merge base of HEAD and main: main is native now, so on main (or a branch of it) the merge base no longer
+# has those files (game/runtime/shims/gen/guOrtho.c and the others platform_ref.c includes). Every core test passes against it.
+# The same commit is REFERENCE_REV of tools/refactor/gobj.py (gram.py --native-head) and tools/native/dc.py (--perturb).
+BASE=${CORE_TESTS_REF:-c6757b7a8cd695aaaae0ede99a3fc3b219c7ab35}
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 B=${1:-${TMPDIR:-/tmp}/native-core-tests}
@@ -51,25 +58,24 @@ run "$B/tree_test"
 echo "== records_test (the game's typed record codec and page source, no serializer linked)"
 cc_q $CF "$G/native/native_layout.c" "$G/native/records.c" "$G/native/page.c" $HEAP "$HERE/gfx_origins_stub.c" "$HERE/callbacks_stub.c" "$HERE/records_test.c" -lm -o "$B/records_test"
 run "$B/records_test"
-echo "== heap_test (the game's heap functions as reference: the unconverted files of the merge base with main)"
+echo "== heap_test (the game's heap functions as reference: the unconverted files of the reference commit $BASE)"
 REFD="$B/heapref"; rm -rf "$REFD"; mkdir -p "$REFD"
-BASE=$(git -C "$ROOT" merge-base HEAD main)
 for f in heap_init heap_alloc heap_alloc_top heap_alloc_at heap_free heap_block_size heap_find heap_block_find heap_poison pool_header_init pool_linked_list_init pool_node_remove; do
   git -C "$ROOT" show "$BASE:game/memory/$f.c" > "$REFD/$f.c"
 done
 git -C "$ROOT" show "$BASE:game/objects/obj_pool_alloc.c" > "$REFD/obj_pool_alloc.c"
-# the reference files call the callees that the merge base declares as registry macros (runtime/rom_calls.h); the converted tree's
-# rom_calls.h has dropped the macros of the callees that became direct calls, so every reference build gets the merge base's copy
+# the reference files call the callees that the reference commit declares as registry macros (runtime/rom_calls.h); the converted tree's
+# rom_calls.h has dropped the macros of the callees that became direct calls, so every reference build gets the reference commit's copy
 mkdir -p "$REFD/refinc"
 git -C "$ROOT" show "$BASE:game/runtime/rom_calls.h" > "$REFD/refinc/rom_calls.h"
-# the same for the address-view headers: the reference files name state objects and record types as the merge base's state.h and
+# the same for the address-view headers: the reference files name state objects and record types as the reference commit's state.h and
 # records.h do (LD(arr_801391F8, ...), STR(unk_8038A3E0, ...)); the converted tree's copies carry the names of tools/refactor/names_s2.tsv
 git -C "$ROOT" show "$BASE:game/runtime/state.h" > "$REFD/refinc/state.h"
 git -C "$ROOT" show "$BASE:game/runtime/records.h" > "$REFD/refinc/records.h"
 # the reference files read and write the state by N64 address (pp_ld_* / pp_st_*): the converted tree has those accessors in their own header,
 # which no game unit includes (game/runtime/pp_mem.h); the reference builds get it in front of every file
 REFMEM="-include $G/runtime/pp_mem.h"
-# the game files platform_ref.c includes as its reference are the merge base's too (they become native on this branch)
+# the game files platform_ref.c includes as its reference are the reference commit's too (they are native in this tree)
 for f in $(sed -n 's/^#include "\(.*\.c\)"/\1/p' "$HERE/platform_ref.c"); do
   mkdir -p "$REFD/src/$(dirname "$f")"
   git -C "$ROOT" show "$BASE:game/$f" > "$REFD/src/$f"
@@ -87,8 +93,8 @@ else
 fi
 echo "== platform_test (platform layer and host callees against the game's own code)"
 # the message queue reference is game/core/os_shim.c under ref_ names (the program also links platform.c)
-# the reference files call the callees that the merge base declares as registry macros (runtime/rom_calls.h); the converted tree's
-# rom_calls.h has dropped the macros of the callees that became direct calls, so the reference gets the merge base's copy
+# the reference files call the callees that the reference commit declares as registry macros (runtime/rom_calls.h); the converted tree's
+# rom_calls.h has dropped the macros of the callees that became direct calls, so the reference gets the reference commit's copy
 cc_q $CF -DosCreateMesgQueue=ref_osCreateMesgQueue -DosSendMesg=ref_osSendMesg -DosJamMesg=ref_osJamMesg -DosRecvMesg=ref_osRecvMesg \
    -DosSetEventMesg=ref_osSetEventMesg -Dgc_post_event=ref_gc_post_event -DosViSetEvent=ref_osViSetEvent -Dgc_vi_retrace=ref_gc_vi_retrace \
    -Dgc_vi_count=ref_gc_vi_count -DosGetCount=ref_osGetCount -DosGetTime=ref_osGetTime -DosYieldThread=ref_osYieldThread -c "$G/core/os_shim.c" -o "$B/os_shim_ref.o"
@@ -100,7 +106,11 @@ cc_q -I"$REFD/src" -I"$REFD/refinc" $REFMEM $CF $NAT "$G/native/heap.c" "$G/nati
 if run "$B/platform_test" 1 > "$B/platform_test.log" 2>&1; then rc=0; else rc=1; fi
 grep -v "^platform: \|^gamecore os_shim: " "$B/platform_test.log" || true
 [ $rc = 0 ] || exit 1
+# the ROM image is read in place: $ROM_IMAGE, else at the repo root, else at the root of the main checkout (a git worktree has none of its own)
 ROM=${ROM_IMAGE:-"$ROOT/San Francisco Rush 2049 (USA).z64"}
+if [ -z "$ROM_IMAGE" ] && [ ! -f "$ROM" ]; then
+  MAIN=$(cd "$ROOT" && cd "$(git rev-parse --git-common-dir)/.." 2>/dev/null && pwd) && ROM="$MAIN/San Francisco Rush 2049 (USA).z64"
+fi
 echo "== codec_check (host_inflate_decompress / host_lzss_decompress on the game's compressed resources; the run needs the ROM image)"
 cc_q $CF $NAT $HEAP "$G/native/platform.c" "$G/native/audio_task.c" "$G/native/host.c" "$G/native/libc.c" "$G/native/libm.c" "$G/native/gu.c" "$G/native/vsprintf.c" "$G/core/core.c" "$G/core/test/rdram_mirror.c" "$G/core/pi_map.c" "$HERE/callbacks_stub.c" "$HERE/codec_check.c" -lz -lm -lpthread -o "$B/codec_check"
 if [ -f "$ROM" ] && [ -d "$RES/data/res" ]; then

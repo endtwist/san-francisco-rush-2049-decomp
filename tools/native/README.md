@@ -71,7 +71,8 @@ Link: no flag is given by hand. The harness links the production library (`--lib
 the link, the file of the tree that defines it (functions, registry entries `PPPortInfo`, globals; game/native first, game/core last), and
 caches the set per target in `<build>/<tag>/linkneeds.json`. `--extra FILE` still adds a file.
 
-Reference tree (`--perturb`): the merge base with `main` (`--ref-rev REV`, default), or `--ref-tree DIR`. The merge base has no recorder: the
+Reference tree (`--perturb`): `REFERENCE_REV` in dc.py, c6757b7a8, the port before the native conversion (`--ref-rev REV` names another),
+or `--ref-tree DIR`. The reference has no recorder: the
 export gets the recorder commits (`RECORDER_COMMITS` in dc.py: `game/runtime`) applied. Unconverted hand ports that a built-in table
 registers (`pak_dirty_next`, `pak_note_flush`, ...) keep their entry in `static const PPPortInfo e_x` of their file: the harness includes
 that file into its glue unit and reaches the entry by symbol. `tools/playable/run` links `physics_host.c` and `physics/helpers.c` for a
@@ -81,8 +82,8 @@ domain and the native code cannot write through a null pointer. `-t SEC` is the 
 in parallel.
 
 `core_tests.sh` builds and runs ser_test, nested_test, tree_test, heap_test, res_test, platform_test, codec_check and sample_test; the compiler and
-linker output is shown on a failure; `BUILD_ONLY=1` builds them without running. The reference files of heap_test / platform_test are the merge
-base's, with the merge base's `rom_calls.h`.
+linker output is shown on a failure; `BUILD_ONLY=1` builds them without running. The reference files of heap_test / platform_test are those of
+the reference commit (`CORE_TESTS_REF`, default c6757b7a8), with its `rom_calls.h`, `state.h` and `records.h`.
 
 ### Where the callee mapping lives, and the static check
 
@@ -157,7 +158,7 @@ What the generator cannot know is given by hand:
 A target whose file still holds a registry entry (`PPPortInfo` row, the adapter lanes `render_adapters.c`, `audio_adapters.c`) is started through it as before,
 and the reference tree (`--perturb`, `record_calls`) is not switched: it has its registry entries and runs as before.
 
-The reference runner: the merge base has its own `tools/playable/run`, `run.c`, `tools/sbs` and `Rush2049-Mac/Sources/GameCoreBridge` (they name the files and headers of
+The reference runner: the reference revision has its own `tools/playable/run`, `run.c`, `tools/sbs` and `Rush2049-Mac/Sources/GameCoreBridge` (they name the files and headers of
 that tree); `dc.py ref_tree()` exports the tree and builds a stand-in root (`gram.base_tools` / `gram.export_from_rev`: this checkout's `tools/` with those
 paths taken from the reference revision), and `record_calls.py` builds the runner with the stand-in root's `run`.
 
@@ -202,7 +203,7 @@ The calls the 22 sessions make rarely pin every branch (a boundary `player < 4` 
 varies every recorded call K ways (one argument or one entry word changed: +-1, zero, a flipped bit, a byte or halfword
 lane, a sign flip, ...), runs the **reference** on it, and keeps the variant as a new case under `<cases>/perturbed/`
 when the callee calls it makes are the recorded ones (otherwise what the callees would have done is unknown). The
-reference is the unconverted port: `--ref-tree DIR`, or `--ref-rev REV` (default: the merge base of HEAD and main,
+reference is the unconverted port: `--ref-tree DIR`, or `--ref-rev REV` (default: `REFERENCE_REV`, c6757b7a8,
 exported once with `git archive`). The reference is a `PP_CALLREC` build in identity mode, so the variant is recorded by
 the same recorder. `--recorded-only` leaves the perturbed cases out. A perturbed case can lie outside the function's domain (a player
 index of -65536 makes the original write 64 KB below its table; native code cannot): it fails, the report says so
@@ -322,7 +323,7 @@ keeps its output: a number from a run, never an estimate):
    for res_test, codec_check and the sample bank part of sample_test; those are not committed). heap_test and platform_test run for the first time here.
 3. `tools/native/callee_symbols_check.py --json DIR/callees.json`: the `thunk-only`, `duplicate` and `missing` callees of recorded functions.
    A recorded function with such a callee cannot pass the callee sequence check: fix the symbol (the lane that owns the callee) before step 4.
-4. Record (`tools/native/record_calls.py`, 22 sessions) once for the tree; the reference tree is the merge base plus the recorder
+4. Record (`tools/native/record_calls.py`, 22 sessions) once for the tree; the reference tree is the reference revision plus the recorder
    (`--ref-rev`), not the converted tree.
 5. `tools/native/diffcheck --json DIR/all.json` over every converted function (one command per file, `-j2`), `--perturb K` for the functions with
    a reference, then `--mutate` per function (V3 needs the 80% kill rate). Archive with `--archive`; regenerate `converted.tsv` with

@@ -30,8 +30,8 @@ passed every case.
 
 Perturbed cases (the recorded calls alone rarely pin every branch):
   --perturb K     before checking, make K variants of every recorded call (one argument or entry word changed), run the
-                  REFERENCE on them (the unconverted port: --ref-tree DIR, or --ref-rev REV, default the merge base of
-                  HEAD and main) and keep each variant whose callee calls match the recording as a new case under
+                  REFERENCE on them (the unconverted port: --ref-tree DIR, or --ref-rev REV, default REFERENCE_REV
+                  c6757b7a8) and keep each variant whose callee calls match the recording as a new case under
                   <cases>/perturbed/. The native code is then checked against recorded and perturbed cases alike.
   --recorded-only leave the perturbed cases out
   --skip H,H..    leave out cases by their hash (printed on every CASE line), e.g. a perturbed case outside the function's domain
@@ -1274,10 +1274,15 @@ def case_origin(files):
 _REF_LOCK = threading.Lock()
 
 
+# The reference build of --perturb: the emulated-memory port before the native conversion (main at c6757b7a8, the commit native/base
+# branched from; verified function by function against the ROM). It is named, not the merge base of HEAD and main: main is native now,
+# so on main or a branch of it the merge base is native code too. The same commit is gobj.REFERENCE_REV and core_tests.sh's CORE_TESTS_REF.
+REFERENCE_REV = 'c6757b7a8cd695aaaae0ede99a3fc3b219c7ab35'
+
+
 def ref_tree(a):
-    """the reference for --perturb: the unconverted ports. --ref-tree DIR, else `game` at --ref-rev (default: the merge base
-    of HEAD and main), exported once into the build directory. The export runs under a lock (the threads of -j and other diffcheck processes
-    on the same build directory): a second caller waits for it and finds it complete."""
+    """the reference for --perturb: the unconverted ports. --ref-tree DIR, else `game` at --ref-rev (default: REFERENCE_REV), exported once into the build
+    directory. The export runs under a lock (the threads of -j and other diffcheck processes on the same build directory): a second caller waits for it and finds it complete."""
     if a.ref_tree:
         return tree_path(a.ref_tree)
     with _REF_LOCK:
@@ -1285,10 +1290,7 @@ def ref_tree(a):
 
 
 def _ref_tree_locked(a):
-    rev = a.ref_rev
-    if not rev:
-        r = sh(['git', '-C', ROOT, 'merge-base', 'HEAD', 'main'])
-        rev = r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else 'HEAD'
+    rev = a.ref_rev or REFERENCE_REV
     full = sh(['git', '-C', ROOT, 'rev-parse', '--verify', rev]).stdout.strip() or die('unknown revision %s' % rev)
     base = os.path.abspath(a.build or os.environ.get('DC_BUILD') or os.path.join(TMP, 'native-diffcheck-build'))
     d = os.path.join(base, 'ref-' + full[:10])
@@ -1345,8 +1347,8 @@ def runner_callrec(run):
     die('runner_callrec: no CF= line in %s' % run)
 
 
-# The commits that built the PP_CALLREC recorder (game/runtime: pp_registry.c, pp_rt.h, Makefile) and its thread-main park hook. The merge base with
-# main has no recorder, so an exported reference tree gets these two changes applied (the files are the same in the merge base as before the first
+# The commits that built the PP_CALLREC recorder (game/runtime: pp_registry.c, pp_rt.h, Makefile) and its thread-main park hook. The reference
+# (REFERENCE_REV) has no recorder, so an exported reference tree gets these changes applied (the files are the same in the reference as before the first
 # commit, and the changes apply without conflicts). --ref-tree DIR names a tree that has a recorder already.
 # e1d1db87: the gc_* accessors of game/core/core.c report the words they touch to the recorder (a hand port that reads RDRAM through gc_r* has no other
 # record of its entry words: its recorded calls carried none, and a native replay of them read an empty state).
@@ -1370,8 +1372,9 @@ def recorder_patches_id():
 
 
 def recorder_patch_is_runner(f):
-    """a recorder patch of the reference's runner (tools/playable/run.c: a session command the recording needs, e.g. `pak P blank`): it applies to the
-    stand-in root's own copy of run.c, which exists once gram.base_tools has made it"""
+    """a recorder patch of the reference's runner (tools/playable/run.c: a session command the recording needs): it applies to the stand-in root's
+    own copy of run.c, which exists once gram.base_tools has made it. `pak P blank` is not one: gram.base_tools gives the base runner that command
+    itself (base_runner_pak_blank), so a patch adding it again no longer applies"""
     return any(l.startswith('+++ b/tools/') for l in open(f, errors='replace'))
 
 
