@@ -127,8 +127,11 @@ where the ROM places it. These differences are listed in `tools/native/design_de
 
 ## Building an N64 ROM
 
-Not possible yet. The C is kept compatible with the N64 (struct layouts match the original, there are no
-byte-order assumptions, and pointers are 32-bit on the N64), but a working ROM needs three more pieces:
+Not possible yet. The C is written to stay portable to the N64: every structure's original layout is recorded
+in a layout table, array sizes are the original's, and resource data is converted to host byte order when it is
+loaded. On a 64-bit PC the native structs are laid out differently (pointers are 8 bytes), and a few generated
+views assume a little-endian host; [references/code-conventions.md](references/code-conventions.md) lists these
+exceptions. Beyond that, a working ROM needs three more pieces:
 
 - **The N64 platform layer.** The apps run the game on a host layer: the operating-system functions on PC threads,
   a high-level renderer and an audio mixer. 47 functions from Nintendo's libultra (threads, message queues,
