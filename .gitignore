@@ -71,11 +71,6 @@ assets/models/zxside.png
 **/*emulator*.png
 **/*_emu*.png
 
-# Online backend (online/): npm dependencies and local Vercel link/build output
-/online/node_modules/
-/online/.vercel/
-/online/.env*.local
-
 # rush-rewrite build output (tools/refactor/build.sh)
 tools/refactor/build/
 # the plain access trace (tools/refactor/record_access.sh) is 80+ MB; the .gz beside it is the committed copy
