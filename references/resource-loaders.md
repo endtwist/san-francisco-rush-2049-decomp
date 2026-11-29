@@ -118,7 +118,17 @@ The block then gets its native form:
 objects at their N64 addresses in one call; the standalone test `res_test` of `tools/native/core_tests.sh`
 uses it to load all 183 resources and compare the address map with the loaders' own.
 
-## How the loaders were accepted
+## How the loaders are checked
+
+`bash tools/loaders/test_standalone.sh [RESOURCES_DIR]` (default `Rush2049-Mac/Resources`) builds the loaders
+with this test alone (`tools/loaders/test_standalone.c`: strict warnings as errors, AddressSanitizer and UBSan,
+nothing of the game runtime linked) and loads every resource file. Every file must load; the formats the game
+only copies must equal the file byte for byte at any base address; no pointer field or display-list address may
+fail to resolve; an OBJS container must serialize to its file's size with every typed pointer inside the
+block; and one resource loaded at two base addresses must serialize to streams that differ only in address
+words. It prints one line per resource and ends with
+`183 resources loaded and checked, 0 failures`; exit 0 iff all pass. `NL_TEST_DIR` names the build directory
+(default a new `/tmp/nl-standalone.*`).
 
 When the loaders were written they were compared with the decompiled game's own loaders, before the native
 conversion: `tools/loaders/run_sessions.py` played the gate sessions with a hook (`tools/loaders/capture.c`)

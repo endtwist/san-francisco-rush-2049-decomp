@@ -7,6 +7,6 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 OUT="${NL_TEST_DIR:-$(mktemp -d /tmp/nl-standalone.XXXXXX)}"
 mkdir -p "$OUT"
-cc -std=c11 -O1 -g -Wall -Wextra -Wno-unused-parameter -Werror -fsanitize=address,undefined -fno-sanitize-recover=undefined \
+cc -std=c11 -I "$ROOT/game" -O1 -g -Wall -Wextra -Wno-unused-parameter -Werror -fsanitize=address,undefined -fno-sanitize-recover=undefined \
    -o "$OUT/test_standalone" "$HERE/test_standalone.c" "$ROOT"/game/native/loaders/*.c -lz
 "$OUT/test_standalone" "${1:-$ROOT/Rush2049-Mac/Resources}"
