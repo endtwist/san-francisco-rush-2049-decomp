@@ -135,7 +135,7 @@ out.append("Class mapping from the slices: A uses the common names. B: PUN=PUNNI
            "stack-*=EMU_FRAME, alloc-order=ALLOC_ORDER, sync-lock=SYNC_LOCK. D: AV=ADDR_VALUE, PA=PTR_ARITH, OR=OUT_OF_RECORD, TP=PUNNING, "
            "DM=DMA_CACHE_SEG, PC1/PC3=PRIOR_MEM, PC5=ALLOC_ORDER, PC7=EMU_FRAME.\n")
 out.append("The four slices wrote their own findings and rules. They are reproduced below, one part per slice, headings demoted one level. "
-           "Where parts differ on a point, the stricter rule applies; `plans/native-conversion.md` lists the common rules.\n")
+           "Where parts differ on a point, the stricter rule applies; `references/native-design.md` (\"Rules the native code follows\") lists the common rules.\n")
 names = {"a": "A: game/frontend and game/hud", "b": "B: game/audio", "c": "C: physics, cars, ai, camera, render, track",
          "d": "D: race, modes, battle, unlocks, objects, save, input, boot, crash, debugmenu, core, libultra, memory, inflate, math, libc, runtime"}
 for s in "abcd":

@@ -1,6 +1,6 @@
 /*
  * player_state_set -- sets the enable flag of one player, or of all four with -1 (native version; the worked example of
- * plans/native-conversion.md and a scratch proof of tools/native/diffcheck, never part of game/).
+ * tools/native/proof.sh and a scratch proof of tools/native/diffcheck, never part of game/).
  *
  * Native types: or_enable[] is the array of four flag bytes of game/native/types.h.
  *

@@ -1,7 +1,7 @@
 # game/native/loaders
 
 Native resource loaders: every ROM resource format as ordinary C structs with real pointers and an address map, no
-emulated memory. Design, formats, acceptance results and coverage: `plans/native-loaders.md`.
+emulated memory. Design, formats and how the game uses them: `references/resource-loaders.md`.
 
 ```c
 #include "nl_core.h"

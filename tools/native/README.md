@@ -280,7 +280,7 @@ of a `*_adapters.c` with a `hand_<key>_register`. Host-implemented functions (bo
 `tools/native/proof.sh` takes a scratch copy of `game/`, converts `player_state_set`, `race_clock_preset` and `tree_walk`
 in it by hand against the generated native types (`tools/native/proof/`: the three native files; the state module is the
 generated serializer), records, perturbs, checks and mutates them, and checks that a deliberately broken `tree_walk` fails.
-Nothing goes into `game/`. The walk-through with the numbers is in `plans/native-conversion.md`.
+Nothing goes into `game/`.
 
 ## Targeted cases whose result comes from the reference
 
@@ -362,7 +362,7 @@ and `nocases` (272: no recorded calls). After step 5, for each function:
 - `core_tests.sh`, `ser_test.c`, `heap_test.c`, `res_test.c`, `tree_test.c`, `nested_test.c` (nested struct arrays on `internal_state`) -- standalone tests of the native state (no game,
   ASan + UBSan); the whole-game acceptance is `tools/refactor/gram.py --native-head`.
 - `schedule.py`, `unblock.sh`, `callee_interfaces.py`, `opaque_rules.py`, `pointer_typing.py`, `design_decisions.tsv` -- the conversion schedule and
-  the tables it reads (plans/native-conversion.md, "Unblock tables"); `unblock.sh` regenerates them in order.
+  the tables it reads; `unblock.sh` regenerates them in order.
 - `shape_check.py` (+ `shape_check.tsv`, `game/native/shape_check.c`) -- every interior-base shape struct checked against the native storage; `pointer_decided.tsv` -- pointer
   types decided by hand from the code; `sample_test.c` -- SampleSource / SampleBank (game/native/loaders/nl_samplebank.h).
 - `placeholder_refs.py`, `naming_worklist.py`, `placeholder_names.py`, `prune_used.tsv`, `prune_keep.tsv`, `naming_worklist.tsv` -- the prune pass of the generator

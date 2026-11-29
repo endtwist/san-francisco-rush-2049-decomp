@@ -1,6 +1,6 @@
 /*
  * race_clock_preset -- sets the race clock and the per-car clocks from a tick count (native version; the worked example of
- * plans/native-conversion.md and a scratch proof of tools/native/diffcheck, never part of game/).
+ * tools/native/proof.sh and a scratch proof of tools/native/diffcheck, never part of game/).
  *
  * The clock starts at -t ticks. The shared tick counter and the race clock take -t and -t * tick_len; each car
  * gets the same values, except in game mode 2 where cars 1.. with a non-zero scale keep their scale and get their own tick

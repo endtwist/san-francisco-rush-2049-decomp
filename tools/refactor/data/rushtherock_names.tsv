@@ -1,5 +1,5 @@
 # tools/refactor/data/rushtherock_names.tsv -- names taken from the arcade source rushtherock
-# (../rush-2149-reference/rushtherock, plans/refactor.md): NAMES ONLY, no code or comments.
+# (../rush-2149-reference/rushtherock, references/code-conventions.md): NAMES ONLY, no code or comments.
 # A row is here only where our code show the N64 field does what the arcade field does.
 # statemap.py checks each row against the access widths of the inventory and flags any mismatch.
 #   array       the curated array base (data/arrays.tsv)

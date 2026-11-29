@@ -27,7 +27,7 @@ SLICE_DIRS = ('frontend', 'hud')
 HARNESS = {'fe_draw_main_menu.c', 'fe_draw_mode_select.c', 'fe_ext.c', 'fe_frontend.c', 'fe_mode_select.c',
            'fe_ram.c', 'fe_registry.c', 'fe_state.c', 'fe_t3.c', 'fe_t3_gen.c', 'fe_ui_core.c'}
 HEAP_START = 0x80200000
-OVL_LO, OVL_HI = 0x8038A400, 0x803BB380      # overlay range (plans/refactor.md phase 2)
+OVL_LO, OVL_HI = 0x8038A400, 0x803BB380      # overlay range
 
 
 def rel(p):

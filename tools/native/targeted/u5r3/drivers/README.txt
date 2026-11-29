@@ -6,4 +6,4 @@ Drivers of the round 3 U5 evidence runs. The paths are the ones of that run: /tm
   dc.sh                the diffcheck command line with the native state modules
   mkskips.py FN        the classification rules: fault, oob, overlay, len15, bits, negmax, treeidx, window, uninit_heading (reasons in the script)
   gram_run.py          the G-ram native-head run: the merge base's game/ with this branch's game/native as head, the merge base as base
-  mkrows.py, summ.py   the tables of plans/native-conversion.md and tools/native/converted.tsv from the fin_*.txt outputs
+  mkrows.py, summ.py   the tables of the lane report and tools/native/converted.tsv from the fin_*.txt outputs

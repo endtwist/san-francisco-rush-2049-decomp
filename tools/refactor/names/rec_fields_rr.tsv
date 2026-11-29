@@ -1,4 +1,4 @@
-# names/rec_fields_rr.tsv -- record field names taken from the arcade source rushtherock (names and facts only, plans/refactor.md) or named from the N64 behaviour where no arcade field exists. Merged by rec_fields.py with precedence over the drafted names.
+# names/rec_fields_rr.tsv -- record field names taken from the arcade source rushtherock (names and facts only, references/code-conventions.md) or named from the N64 behaviour where no arcade field exists. Merged by rec_fields.py with precedence over the drafted names.
 # A rushtherock name is used only where the N64 field does the same thing (checked against the N64 code); the ROM decides. source = rushtherock <file> | ours <file>. Array and vector elements: <name>_x/_y/_z, <name>_<i>, <name>_<row><col>; tires tire<i>_<tiredes field>.
 type	offset	width_kind	struct_name	field_name	c_type	confidence	source	evidence
 Car	10	1:s	cars	autotrans	s8	high	rushtherock game/modeldat.h	drivetrain runs autoshift when set; MODELDAT.autotrans

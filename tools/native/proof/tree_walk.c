@@ -1,5 +1,5 @@
 /*
- * tree_walk -- in-order traversal of a binary tree, converted to native C (the worked example of plans/native-conversion.md;
+ * tree_walk -- in-order traversal of a binary tree, converted to native C (the worked example of tools/native/proof.sh;
  * a scratch proof of tools/native/diffcheck, never part of game/).
  *
  * Recurses into the node's first child, calls fn(node, index), increments the counter pointed to by count, then

@@ -21,7 +21,7 @@ Rows by trace evidence: func 2747, host 40, line 2228, n/a 296, no 1329. Rows wi
 
 Class mapping from the slices: A uses the common names. B: PUN=PUNNING, OOB=OUT_OF_RECORD, DMA_SEG=DMA_CACHE_SEG, PRIOR=PRIOR_MEM. C: addr-*=ADDR_VALUE, ptr-*=PTR_ARITH, oor=OUT_OF_RECORD, pun-*=PUNNING, prior-*=PRIOR_MEM, dma-*/seg-*/gfx-task=DMA_CACHE_SEG, stack-*=EMU_FRAME, alloc-order=ALLOC_ORDER, sync-lock=SYNC_LOCK. D: AV=ADDR_VALUE, PA=PTR_ARITH, OR=OUT_OF_RECORD, TP=PUNNING, DM=DMA_CACHE_SEG, PC1/PC3=PRIOR_MEM, PC5=ALLOC_ORDER, PC7=EMU_FRAME.
 
-The four slices wrote their own findings and rules. They are reproduced below, one part per slice, headings demoted one level. Where parts differ on a point, the stricter rule applies; `plans/native-conversion.md` lists the common rules.
+The four slices wrote their own findings and rules. They are reproduced below, one part per slice, headings demoted one level. Where parts differ on a point, the stricter rule applies; `references/native-design.md` ("Rules the native code follows") lists the common rules.
 
 
 ---

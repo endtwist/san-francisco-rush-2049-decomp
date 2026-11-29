@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/refactor/record_names.py -- link the proposed record types to the named structs of the state map, and the
-work lists for naming the rest (plans/refactor.md, "Recorder v2 and pointer types").
+work lists for naming the rest.
 
 Input:  data/record_layouts_sites.tsv.gz (pointer_types.py: record type, offset, width/kind, every site),
         data/pointer_types.tsv, data/site_trace.tsv.gz, data/arrays.tsv, state_map.tsv, the static scan (scan.py).

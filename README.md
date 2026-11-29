@@ -99,6 +99,10 @@ Graphics come from the display lists the game builds for the N64's graphics chip
 that chip, the apps draw the display lists directly with Metal on macOS and OpenGL on Windows. Sound comes
 from the game's own MusyX audio engine, decompiled along with everything else.
 
+[references/native-design.md](references/native-design.md) describes the native state, the heap records, the
+platform layer and the checks in detail; [references/code-conventions.md](references/code-conventions.md) has the
+naming and N64-portability rules.
+
 ### How it is checked
 
 The decompilation was first verified function by function: the original MIPS code ran in an interpreter
@@ -149,8 +153,7 @@ compiled with a modern compiler instead of the original one, so its machine code
 | `Rush2049-Win/` | The Windows app (C, SDL2, OpenGL). |
 | `tools/` | Data extraction, the decompilation and test tooling, and the refactoring tools. |
 | `assets/` | Extracted models, textures and audio, including content cut from the final game and two unreleased courses from the arcade disks. |
-| `references/` | What the game does and how its data is laid out: file and track formats, physics, AI, audio, unlocks, saves, cut content and the arcade and Dreamcast versions. |
-| `plans/` | Current plans for the remaining work. |
+| `references/` | What the game does and how its data is laid out: file and track formats, physics, AI, audio, unlocks, saves, cut content and the arcade and Dreamcast versions. Also how the native C is built and checked, the resource loaders, and the code conventions. |
 
 ## Running the tests
 

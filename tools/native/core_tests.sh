@@ -14,7 +14,7 @@
 #               osAiSetFrequency) and the host callees (game/native/host.c: lists, pools, gu, decompressors, ...) against the game's
 #               own code (game/core/os_shim.c, game/memory/pool_*.c, tools/native/harness/shims/gen/*, ...); see the header of platform_test.c
 # BUILD_ONLY=1 sh tools/native/core_tests.sh  builds every program without running it. Compiler and linker output is shown when a build fails.
-# The whole-game acceptance is G-ram with the adapter: tools/refactor/gram.py --native-head (plans/native-conversion.md).
+# The whole-game acceptance is G-ram with the adapter: tools/refactor/gram.py --native-head (references/native-design.md).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)

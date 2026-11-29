@@ -1,6 +1,6 @@
 #!/bin/sh
-# tools/refactor/gate.sh — the refactor gate a phase-1 / phase-2 lane runs before it merges (plans/refactor.md,
-# ). Run it from the lane's worktree, on the lane's branch, with the work committed or not.
+# tools/refactor/gate.sh — the refactor gate a phase-1 / phase-2 lane runs before it merges.
+# Run it from the lane's worktree, on the lane's branch, with the work committed or not.
 #
 #   tools/refactor/gate.sh [--phase 1|2] [--base-rev REV] [-j N] [--quick]
 #
@@ -13,7 +13,7 @@
 #             at every field. Required in both phases.
 #   --quick   G-ram on the modes sessions only (a few minutes; for iterating, never for a merge)
 # Env: GRAM_WORK (default $TMPDIR/gram-gate), GOBJ_ARGS / GRAM_ARGS (extra arguments).
-# Exit 0 iff the required gates pass. The ROM oracles and the whole-game gates (game/run_all.sh, plans/refactor.md)
+# Exit 0 iff the required gates pass. The ROM oracles and the whole-game gates (game/run_all.sh)
 # are run in addition, as before every merge.
 # Run time (; measured 2026-11-15 on the owner's Mac, -j 5, shared with other lanes): G-obj a few
 # seconds for a handful of files, 46-62 s for every unit; G-ram 164 s (87 s building the two runners side by side,

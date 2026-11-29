@@ -24,8 +24,8 @@ Checks (a `todo` unit is convertible only when all pass; the first failing reaso
              loaded from a global word is a typed pointer member
   opaque     no access with a non-linear address expression that is not a mechanical class (opaque_rules.py: the row becomes the
              pointer check of its base: variable, global pointer word, record pointer field, literal table)
-  escape     no literal N64 address (or pointer variable) passed to a callee that cannot take a native pointer. Coexistence rule
-             (plans/native-conversion.md): the native branch holds end-state code and a callee changes signature in the same
+  escape     no literal N64 address (or pointer variable) passed to a callee that cannot take a native pointer. Coexistence rule:
+             the native branch holds end-state code and a callee changes signature in the same
              branch, so a callee that is native, memory-free, or a convertible unit of an earlier-or-same wave is fine; a callee that
              is itself blocked blocks the caller (fixed point). Host / runtime / ROM-only callees: callee_interfaces.tsv (native,
              platform, scalar clear it; dispatch clears it when every observed target is convertible). State macros LD()/ST()
@@ -431,7 +431,7 @@ def analyze():
             why.setdefault('design' if not s.startswith('audit ' + '$') and 'no native replacement' not in s else 'audit', ('design: ' + s) if 'no native replacement' not in s else s)
         reasons[a] = why
     # ---- escape check. A literal address (or pointer variable) passed to a callee is an escape unless the callee takes a native
-    # pointer. Coexistence rule (plans/native-conversion.md): the native branch holds end-state code and every callee changes
+    # pointer. Coexistence rule: the native branch holds end-state code and every callee changes
     # signature in the same branch, so a callee that is native, memory-free, or convertible in the same or an earlier wave is fine;
     # the callee's own verdict is what counts (fixed point below). Host / runtime / ROM-only callees are looked up in
     # tools/native/callee_interfaces.tsv (callee_interfaces.py): a disposition that gives them a native-pointer interface

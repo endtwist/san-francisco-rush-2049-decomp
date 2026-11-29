@@ -21,7 +21,7 @@ APPLIED = os.path.join(HERE, 'names', 'applied.tsv')
 GENERATED = {'game/native/types.h', 'game/native/native_layout.c', 'game/native/layout_callbacks.c', 'game/native/layout_callbacks.h'}
 # text that records history or is keyed by the old names stays as it is
 SKIP_PREFIX = ('tools/native/names/', 'tools/native/evidence/', 'tools/native/rounds/', 'tools/native/proof/', 'tools/refactor/', 'tools/native/naming_worklist', 'tools/native/prune_used',
-               'tools/native/native_layout.tsv', 'tools/native/native_model.md', 'tools/native/heap_types.spec', 'tools/native/rest', 'plans/', 'tools/native/address_audit',
+               'tools/native/native_layout.tsv', 'tools/native/native_model.md', 'tools/native/heap_types.spec', 'tools/native/rest', 'tools/native/address_audit',
                'tools/native/names_rewrite.py', 'tools/native/names_merge.py', 'tools/native/gen_native.py', 'tools/native/placeholder_')
 TEXT_EXT = ('.c', '.h', '.inc', '.md', '.tsv', '.py', '.sh', '.txt', '.mk', '.json', '.swift', '.spec')
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tools/native/rest6_plan.py -- plan of the sixth round of the rest of the native conversion (code only).
 
-    python3 tools/native/rest6_plan.py [--doc]   (from anywhere in the repo; writes tools/native/rest6_plan.json, --doc appends the plan section to plans/native-conversion.md)
+    python3 tools/native/rest6_plan.py          (from anywhere in the repo; writes tools/native/rest6_plan.json)
 
 Reuses the measurement of tools/native/rest5_plan.py / rest4_plan.py / rest3_plan.py (same audit patterns, same raw-line counting, so the
 totals reconcile with tools/native/end_state_audit.py) and reports, for the state after the merge of rest round 5 (native/rest5):
@@ -771,8 +771,6 @@ def main():
         'left_items': left_items(exceptions, out_lanes, early, no_c_total),
     }
     json.dump(plan, open(OUT, 'w'), indent=1)
-    if '--doc' in sys.argv:
-        doc_section(plan, audit_text)
     print(audit_text)
     print('rom: served %d reached %d live %d; no C definition %d (inventory without named C %d: %s); reached-unserved %d (C by name %d, under another name %d, none %d); typed C unconnected %d; only C in removed glue %d; stub prints %d' % (
         len(rom_all['served']), len(rom_all['reached']), rom_all['live'], len(still_none), no_c_total, ', '.join(r['name'] for r in noc_rows),
@@ -784,79 +782,6 @@ def main():
         print(l['id'], l['key'], l['file_count'], 'hits', l['audit_hits'], 'macro', l['totals']['macrocall'], 'weight', l['weight'], 'early', len(l['early_test_fixes']), l['title'][:60])
     print('exceptions', exceptions)
     print('files in lanes', len(lane_of), 'unassigned scope hits:', sorted(p for p in meas if (hits(meas[p]['tot']) or meas[p]['tot']['macrocall']) and not INTEG.match(p) and p not in lane_of))
-
-
-def doc_section(plan, audit_text):
-    """append the plan section to plans/native-conversion.md (once)"""
-    path = 'plans/native-conversion.md'
-    text = open(path).read()
-    head = '## Rest round 6, plan (branch `native/rest6-plan`'
-    if head in text:
-        return
-    L = []
-    w = L.append
-    w('')
-    w(head + ', from `native/rest5` daae55d8; code only, nothing run)')
-    w('')
-    w('`python3 tools/native/rest6_plan.py --doc` (from `rest5_plan.py`, `rest4_plan.py`, `rest3_plan.py`; writes `tools/native/rest6_plan.json`) measured the tree exactly as `native/rest5` leaves it. The generated files and `heap_types.spec` are unchanged by it.')
-    w('')
-    w('**Audit** (`end_state_audit.py`):')
-    w('')
-    w('```')
-    w(audit_text.split('\n\n')[0])
-    w('```')
-    w('')
-    nonint = [f for f in plan['hits']['by_file'] if f['class'] != 'test']
-    lane_by_file = {q['file']: l['id'] for l in plan['lanes'] for q in l['files']}
-    w('Outside the test class: addr %d, cpu %d, dispatch %d, image %d in %d files (`hits.by_file` has each by file and function). Files that lanes own (function addr/dispatch/image):' % (
-        sum(f['addr'] for f in nonint), sum(f['cpu'] for f in nonint), sum(f['dispatch'] for f in nonint), sum(f['image'] for f in nonint), len(nonint)))
-    w('')
-    for f in nonint:
-        if lane_by_file.get(f['file']) is None:
-            continue
-        fn = ['%s %s' % (x['function'], '/'.join(str(x.get(k, 0)) for k in ('addr', 'dispatch', 'image'))) for x in f['functions']]
-        w('- `%s` (%s): %s' % (f['file'], lane_by_file.get(f['file']), '; '.join(fn[:14]) + (' ...' if len(fn) > 14 else '')))
-    w('')
-    integ = [f for f in nonint if lane_by_file.get(f['file']) is None]
-    w('The other %d files (addr %d, dispatch %d, image %d) are the address view, the registry and the thunk machinery themselves and belong to the integrator, which deletes them after the lanes and the Test phase: %s.' % (
-        len(integ), sum(f['addr'] for f in integ), sum(f['dispatch'] for f in integ), sum(f['image'] for f in integ), ', '.join('`%s`' % f['file'].replace('game/', '') for f in integ if not f['file'].startswith('game/runtime/shims/gen/')) + ', `runtime/shims/gen/*.c` (%d files)' % sum(1 for f in integ if f['file'].startswith('game/runtime/shims/gen/'))))
-    w('')
-    r = plan['rom']
-    nc = r['no_c_definition']
-    inv = nc['inventory_without_named_c']
-    ru = r['reached_unserved_addresses']
-    w('**ROM / overlay functions with no C definition anywhere in game/** (`rom.no_c_definition`): %d that game code reaches. The wider inventory of live functions with no function of their name has %d entries (%s), %d of them reached by anything; none needs C: %s' % (
-        nc['count'], inv['count'], ', '.join('%s %d' % kv for kv in sorted(inv['by_disposition'].items())), inv['reached_by_game_code'], nc['why_no_lane']))
-    w('')
-    w('Of the %d addresses that game code reaches and no registration serves, %d have a function of the ROM name, %d have their C under another name (boot spine, VI manager, SI / timer routines), %d have none. %d functions have only registry glue as C (`rom.only_c_in_removed_glue`): the lane of their file writes the end-state definition under the ROM name (`lanes[].glue_functions`).' % (
-        ru['count'], ru['c_by_name'], ru['c_under_other_name'], ru['no_c_anywhere'], len(r['only_c_in_removed_glue']['functions'])))
-    w('')
-    ic = plan['iface']['callees']
-    av = plan['address_view_users']
-    bf = av['by_function']
-    w('**Callees with an N64-address interface** (`iface`): %d callees outside the address view (%d are contracts), %d primitives inside it. **Address words in real code** (`address_view_users`): %d uses in %d files outside a registry thunk (`n64_map` %d, `n64_map_host` %d, `n64_obj_at` %d, `n64_ptr*` %d); %d more inside the registry thunks of %d files. **Registry call sites**: %d macros defined, %d sites, %d literal sites, %d callees.' % (
-        len(ic), sum(1 for c in ic if c['contract']), len(plan['iface']['address_view_primitives']), av['uses'], av['files'], bf.get('n64_map', 0), bf.get('n64_map_host', 0),
-        bf.get('n64_obj_at', 0), sum(v for k, v in bf.items() if k.startswith('n64_ptr')), av['uses_inside_registry_thunks'], av['thunk_files']['count'],
-        plan['registry']['macros_defined'], plan['registry']['macro_sites'], plan['registry']['literal_sites'], plan['registry']['callees']))
-    w('')
-    w('**Member families** (`member_families`: u32 address-word members that become typed pointers or function pointers, edited by one lane across files): %s.' % '; '.join(
-        '%s (owner %s, %d files)' % (f['family'], f['owner_lane'], len(f['files'])) for f in plan['member_families']))
-    w('')
-    e = plan['early_test']
-    w('**Early test pass** (`tools/native/early_test.json`, branch `native/early-test`, pass on `fb8e0cac`): failing functions mapped to files by ROM address: %s. Files of the categories fault, value, overrun, music and perturbed (%d fix rows) are lane files and each lane lists its rows (`lanes[].early_test_fixes`); the callee-replay, link, no-source and call-sequence failures were the harness work of rest5 and are the Test phase\'s to re-triage (`early_test.recheck_after_harness`).' % (
-        ', '.join('%s %d' % kv for kv in sorted(e['failing_functions'].items())), len(e['fix_rows'])))
-    w('')
-    w('**Lanes** (%d of at most %d; no lane over %d files or %d audit hits (addr + cpu + dispatch + image)):' % (len(plan['lanes']), MAX_LANES, MAX_FILES, MAX_HITS))
-    w('')
-    w('| lane | key | content | files | hits | macrocall | iface | address words | early fixes | glue functions |')
-    w('|---|---|---|---:|---:|---:|---:|---:|---:|---:|')
-    for l in plan['lanes']:
-        w('| %s | %s | %s | %d | %d | %d | %d | %d | %d | %d |' % (l['id'], l['key'], l['title'][:150].replace('|', '/'), l['file_count'], l['audit_hits'], l['totals']['macrocall'], len(l['iface_callees']),
-                                                                    sum(sum(v.values()) for v in l['address_word_users'].values()), len(l['early_test_fixes']), len(l['glue_functions'])))
-    w('')
-    t = plan['integrator']['totals']
-    w('The integrator (not a lane) runs last: it deletes the address view, the registry, the thunks and `core/os_shim.c` after the Test phase (`integrator.job`; `integrator.files` has its files with their hits: addr %d, dispatch %d, image %d).' % (t['addr'], t['dispatch'], t['image']))
-    open(path, 'a').write('\n'.join(L) + '\n')
 
 
 def left_items(exceptions, lanes, early, n_inventory):

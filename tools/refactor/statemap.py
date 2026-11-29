@@ -655,7 +655,7 @@ def build(scan_path, defs_path, tree, outdir, mapout):
         for c_ in sorted(set(conflicts)):
             o.write('\t'.join(c_) + '\n')
     with open(mapout, 'w') as o:
-        o.write('# tools/refactor/state_map.tsv -- state-map SEED (plans/refactor.md phase 0). GENERATED '
+        o.write('# tools/refactor/state_map.tsv -- state-map SEED. GENERATED '
                 'by tools/refactor/statemap.py from the libclang access scan; curated inputs in tools/refactor/data/.\n')
         o.write('# addr: scalar address, or array base+offset (record 0). size/c_type from the widths the code uses '
                 '(types = every accessor with its site count). confidence: high = name from rushtherock with doc '

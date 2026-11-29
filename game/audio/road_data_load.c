@@ -12,7 +12,7 @@
  * timer_b of each section; it then sets cp_hdr.start_time to the first section's timer_a plus 10 and adds a share (the timer_b values summed,
  * divided by 30) to it and to the finish section's timer_b. point_next returns the point after one, or the first point of the loop section at the end.
  *
- * The track blob is a loader-owned byte run (plans/native-loaders.md) that keeps its own position words: reads of it go through the
+ * The track blob is a loader-owned byte run (references/resource-loaders.md) that keeps its own position words: reads of it go through the
  * track_blob_* readers (track_blob.h). The road tables are decoded from it once, here, into typed host tables (road_tables below): the branch
  * records (RoadBranch, with their point runs as RoadPoint pointers), the point array (the main road's map_net points, then each branch's run:
  * track_state_block.vertex_count RoadPoint records) and the four route lists (NlRoutePt8). road_graph.branches, route_pts, track_vertex_table and

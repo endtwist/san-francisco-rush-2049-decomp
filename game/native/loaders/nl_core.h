@@ -5,7 +5,7 @@
  * ordinary C structs with real pointers, and register the N64 address every object had in the original
  * game's memory in an address map. Nothing here reads or writes an emulated memory image.
  *
- * Rules (plans/refactor.md "Stay N64-portable"):
+ * Rules (references/code-conventions.md, "Staying N64-portable"):
  *  - the resource files are big-endian; every field is converted when it is read (nl_be*), never by
  *    reinterpreting bytes;
  *  - structs hold host pointers; the N64 address of an object is its registered base plus its offset,
