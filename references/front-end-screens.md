@@ -3,9 +3,7 @@
 This file describes how Rush 2049's menus work: the bitmask game-state machine and its dispatcher, the
 front-end code overlay, the input words and text system the menus use, and each screen from power-on
 to the race and back (title, main menu, players, mode, circuit, track and car select, options, audio,
-video, records, pause, results, high-score entry). The last section covers the ONLINE screens, which
-are an addition of this project's apps built on the game's menu machinery and not part of the original
-game.
+video, records, pause, results, high-score entry).
 
 Code: `game/frontend/` (screen handlers, draw callbacks, text system), `game/boot/boot_menu.c`,
 `boot_mode.c`, `boot_players.c` and `boot_frontend.c` (main menu, SELECT MODE, players screen, title
@@ -537,43 +535,3 @@ slot for the ghost save), 5 prints the standings text. It ends by creating a mul
 - `results_boxes_free` (0x800F1114) releases the boxes and sets the next state.
 
 No main-menu row leads to a credits screen.
-
-## Addition of the apps: the ONLINE screens
-
-The ONLINE screens are not part of the original game. They are new screens of this project's apps,
-off by default (`RUSH_ONLINE=1`, or the Mac user default `Online`), built entirely on the game's own
-menu machinery. With the option off nothing of it runs. The code is `game/boot/boot_online.c`. The data
-is demo data; there is no networking yet.
-
-How they are wired in:
-
-- MAIN MENU row 5, the ROM's hidden WEB SITE row, is enabled (byte 0x803B65E4 + 5 set while the
-  overlay is resident) and its label is pointed at a host string ONLINE.
-- A on it runs the ROM's empty case: the menu tears itself down and stays in state 0x10. The host then
-  requests state 0x10000000, the unused DEBUG state, which has no handler in the ROM.
-- An extra branch at the dispatcher `fe_screen_dispatch` runs the ONLINE screens for that state, then
-  the dispatcher's two trailing calls (`screen_point_lists_scroll` 0x800FC9F8 and `pak_note_scan(0, 0)`
-  0x800C813C); every
-  other state runs the game's dispatcher unchanged.
-- B on ONLINE frees the screen and requests 0x10; the game's main menu rebuilds itself.
-- Host data lives in the unused page 0x807E0000: the UI descriptor, 40 pill records in the OPTIONS
-  layout and a per-frame string pool.
-
-The screens:
-
-| Screen | Contents |
-|---|---|
-| ONLINE | rows BROWSE ROOMS, CREATE ROOM, JOIN BY CODE, QUICK MATCH, NAME with a value pill; a status line |
-| CREATE ROOM | label / value rows like OPTIONS: ROOM NAME, VISIBILITY, MAX PLAYERS (2-16), MODE (RACE / CIRCUIT / BATTLE / STUNT), TRACK, LAPS, AI FILL, AI LEVEL, CATCH UP, then CREATE ROOM; scrolls with the OPTIONS fade past 7 rows |
-| BROWSE ROOMS | MODE and REGION filters, a table of rooms (ROOM, MODE, TRACK, PLAYERS n/16, PING, STATUS) in the results-table cell style, 8 rows visible |
-| ROOM LOBBY | room title, an info line, 16 seats in two columns of 8 (number, handle, car, HOST / READY / WAIT; AI DRIVER, OPEN or CLOSED for empty seats), rows READY, CHANGE CAR, LEAVE ROOM |
-| ONLINE RESULTS | 16 places in two columns of 8 with the game's PLACE / TIME headers and 1ST .. 6TH strings; rows NEXT RACE, CHANGE CAR, LEAVE ROOM |
-
-Game pieces reused: the OPTIONS pill models, textures (BUTTON, BUTTON_SELECT, BUTTON_TITLE, B1, CURSOR,
-and the main menu's A1 badge), the OPTIONS row flip, scroll limiter, edge fade and cursor; the UI
-element made from a copy of the OPTIONS descriptor 0x80116D4C with a host draw callback; the text
-routines and fonts (13 title, 11 rows, 12 tables) under the font lock; `results_cell_box_draw` for
-tables; the menu sounds; the edge and repeat words for input. Game strings are used where they exist
-(TRACK, LAPS, OFF / ON, NORMAL / ADVANCED / EXTREME, BEGINNER .. EXTREME, NEXT RACE, RACE RESULTS,
-1ST .. 6TH, PLACE, TIME); new text is drawn with the ROM font from a host string table. Network play
-itself is described in `online-play.md`.

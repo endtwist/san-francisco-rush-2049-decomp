@@ -544,7 +544,7 @@ and hasn't been done yet. It can be done next to any of the steps above.
 
 `game-online/` is copied from `game/`. Then 16 players (the owner's decision: grow the per-player arrays inside
 the state block), then online play. Phase 2's struct map is what makes the 16-player widening a series of
-reviewable edits instead of address arithmetic. See `references/online-play.md` for the online side.
+reviewable edits instead of address arithmetic.
 
 ## Order of work
 

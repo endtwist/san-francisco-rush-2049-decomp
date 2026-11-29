@@ -21,9 +21,7 @@ host is the same as in the Mac app.
 - **Audio:** the booted game's RSP audio tasks go to the bridge's high-level mixer
   (`gcb_audio_render`), pulled by SDL audio.
 - **Optional extras, off by default:** `RUSH_SHOW_EXIT_GAME=1` enables the hidden MAIN MENU
-  row EXIT GAME; selecting it quits the app (not original behaviour). `RUSH_ONLINE=1` turns
-  MAIN MENU row 5 into ONLINE: the planned online screens, drawn by the game's own menu code,
-  with demo data (NEW, no networking yet; references/front-end-screens.md). `RUSH_UNLOCK_ALL=1`
+  row EXIT GAME; selecting it quits the app (not original behaviour). `RUSH_UNLOCK_ALL=1`
   makes every track, stunt arena, OBSTACLE, battle arena, car, circuit and car part available
   through the game's own ALL CARS / ALL TRACKS / ALL PARTS cheat switches; nothing of it is
   saved on the Controller Pak (NEW; references/unlocks-and-cheats.md).
@@ -85,7 +83,6 @@ objects of one tree only (`tools/refactor/tree.sh`), so use a fresh one for a ne
 ```sh
 build-game/Rush2049.exe                                   # the game's own boot and menus
 RUSH_SHOW_EXIT_GAME=1 build-game/Rush2049.exe             # + the MAIN MENU's EXIT GAME row (not original)
-RUSH_ONLINE=1 build-game/Rush2049.exe                     # + MAIN MENU row ONLINE: the online screens, demo data (NEW)
 RUSH_UNLOCK_ALL=1 build-game/Rush2049.exe                 # + everything available, not saved (NEW)
 RUSH_VENUE=track2 build-game/Rush2049.exe                 # quick start (track1..6, battle1..8, stunt1..4, obstacle1, or 0..18)
 RUSH_VENUE=track1 RUSH_CAR=5 RUSH_AUTOPILOT=1 build-game/Rush2049.exe   # test driver
@@ -130,5 +127,5 @@ The Rumble Pak's motor drives the first game controller's rumble.
   `pthread_get_stackaddr_np` on Windows.
 - HLE renderer: one GLSL uber combiner (the Mac app also precompiles specialised combiner
   functions, a speed-up only); GLB model substitution (`RHLEModels.swift`) is not ported.
-- Not ported: the XCTest suite and the `ShowExitGame` / `Online` / `UnlockAll` user
+- Not ported: the XCTest suite and the `ShowExitGame` / `UnlockAll` user
   defaults (environment variables only).

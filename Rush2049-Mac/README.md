@@ -23,9 +23,7 @@ reads state and draws.
 - Optional extras, NOT original behaviour, off by default:
   `RUSH_SHOW_EXIT_GAME=1` (or `defaults write Rush2049 ShowExitGame -bool YES`)
   enables the hidden MAIN MENU row EXIT GAME on the boot path, which quits to
-  the desktop. `RUSH_ONLINE=1` (or `defaults write Rush2049 Online -bool YES`)
-  turns MAIN MENU row 5 into ONLINE, which opens the planned online screens built on
-  the game's own menu code (demo data, no networking yet; NEW, references/front-end-screens.md).
+  the desktop.
   `RUSH_UNLOCK_ALL=1` (or `defaults write Rush2049 UnlockAll -bool YES`) makes
   everything available: every track, stunt arena, OBSTACLE, battle arena, car,
   circuit and car part, through the game's own ALL CARS / ALL TRACKS / ALL PARTS

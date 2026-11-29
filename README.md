@@ -82,7 +82,6 @@ It uses the same format as mupen64plus `.mpk` files, so saves can be copied to a
 These are off by default because they aren't part of the original game:
 
 - `RUSH_SHOW_EXIT_GAME=1` shows a hidden EXIT GAME item in the main menu.
-- `RUSH_ONLINE=1` adds an ONLINE item to the main menu. The screens work, but there is no networking yet.
 - `RUSH_UNLOCK_ALL=1` unlocks everything: all tracks, stunt arenas, OBSTACLE, battle arenas, cars and car
   parts. It switches on the game's own ALL CARS, ALL TRACKS and ALL PARTS cheats, and none of it is saved
   to the Controller Pak, so turning it off brings back your real progress.
@@ -148,7 +147,6 @@ compiled with a modern compiler instead of the original one, so its machine code
 | `game/` | The decompilation, one directory per part of the game (physics, race, track, audio, render, frontend and so on), with its tests under `game/tests/`. |
 | `Rush2049-Mac/` | The macOS app (Swift, Metal). `Resources/` holds the game data both apps read. |
 | `Rush2049-Win/` | The Windows app (C, SDL2, OpenGL). |
-| `online/` | The lobby server for online play (TypeScript), not yet in use. |
 | `tools/` | Data extraction, the decompilation and test tooling, and the refactoring tools. |
 | `assets/` | Extracted models, textures and audio, including content cut from the final game and two unreleased courses from the arcade disks. |
 | `references/` | What the game does and how its data is laid out: file and track formats, physics, AI, audio, unlocks, saves, cut content and the arcade and Dreamcast versions. |

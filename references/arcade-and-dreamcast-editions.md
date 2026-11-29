@@ -3,8 +3,7 @@
 San Francisco Rush 2049 also came out in the arcade (the original release, the Special Edition and
 the Tournament Edition) and on the Dreamcast. This file describes how their data relates to the N64
 cartridge: the file formats, which tracks and arenas map to N64 levels, and the content that exists
-only on those editions. Cut and hidden N64 content is in hidden-and-cut-content.md; the arcade
-Tournament Edition's network play is in online-play.md.
+only on those editions. Cut and hidden N64 content is in hidden-and-cut-content.md.
 
 ## Dreamcast
 
@@ -481,7 +480,7 @@ older Jan 30 2001 build kept beside it), the `/rw/mpn/` working area of the tour
 snapshots), new attract movies, and new art in `/SELECT/textures.rom` (`MTNLOGO`, `MTN128`,
 `MTN128GLO`, `TROPHY`, `TROPHY256`, the MTN-badged track-select panels `TRKTE_SEL_01`..`12`) and an
 `MTN` logo in `/HISCORE/textures.rom`. The Linux partitions (shared with the SE disk image) hold the
-tournament client in `/mpn/bin`. All of this is described in online-play.md.
+tournament client in `/mpn/bin`.
 
 ## Extracted material in this repository
 
