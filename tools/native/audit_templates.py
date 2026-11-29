@@ -10,7 +10,7 @@ T = {
  'AV3': ('Direct call of a ROM function by its address through the registry (pp_call*/ext_call*/hand wrappers). Not a dependence on memory contents; the address is the link name.',
          'Direct C call with a real prototype (phase 4); the registry lookup and the argument marshalling go away. No state changes.'),
  'AV4': ('The address of a global, array element or static record is stored into a field of another record (a pointer member initialised with an N64 address).',
-         'A real typed pointer member (T *p = &obj / &arr[i]); for the state block use the pointer-to-offset serializer (plans/online.md, desync section). If the field is also compared or indexed as an integer, split it into pointer + index.'),
+         'A real typed pointer member (T *p = &obj / &arr[i]); for the state block use the pointer-to-offset serializer. If the field is also compared or indexed as an integer, split it into pointer + index.'),
  'AV5': ('The address of a static object (global, array, record) is passed to a callee as a pointer argument.',
          '&object / array name (typed). Mechanical, but the callee parameter must be typed in the same step.'),
  'AV6': ('Static array or record base address (a literal 0x80xxxxxx) combined with an index and a stride to reach an element: address arithmetic standing for arr[i].',

@@ -775,251 +775,6 @@
     ]
    },
    {
-    "file": "game/boot/boot_online.c",
-    "class": "prod",
-    "addr": 37,
-    "cpu": 0,
-    "dispatch": 6,
-    "image": 0,
-    "macrocall": 13,
-    "bridge": 8,
-    "functions": [
-     {
-      "function": "#define CI",
-      "lines": [
-       55,
-       55
-      ],
-      "dispatch": 2,
-      "code": {
-       "dispatch": 2
-      }
-     },
-     {
-      "function": "#define CV",
-      "lines": [
-       56,
-       56
-      ],
-      "dispatch": 2,
-      "code": {
-       "dispatch": 2
-      }
-     },
-     {
-      "function": "hstr",
-      "lines": [
-       97,
-       105
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "hfix",
-      "lines": [
-       106,
-       112
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "gstr",
-      "lines": [
-       114,
-       114
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "gcopy",
-      "lines": [
-       115,
-       120
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "cell",
-      "lines": [
-       144,
-       148
-      ],
-      "addr": 4,
-      "code": {
-       "addr": 4
-      }
-     },
-     {
-      "function": "proj",
-      "lines": [
-       150,
-       156
-      ],
-      "addr": 4,
-      "code": {
-       "addr": 4
-      }
-     },
-     {
-      "function": "snd_side",
-      "lines": [
-       159,
-       159
-      ],
-      "dispatch": 1,
-      "code": {
-       "dispatch": 1
-      }
-     },
-     {
-      "function": "texture",
-      "lines": [
-       163,
-       169
-      ],
-      "addr": 3,
-      "code": {
-       "addr": 3
-      }
-     },
-     {
-      "function": "obj_new",
-      "lines": [
-       170,
-       182
-      ],
-      "addr": 4,
-      "code": {
-       "addr": 4
-      }
-     },
-     {
-      "function": "obj_show",
-      "lines": [
-       183,
-       189
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "obj_alpha",
-      "lines": [
-       190,
-       196
-      ],
-      "addr": 3,
-      "code": {
-       "addr": 3
-      }
-     },
-     {
-      "function": "obj_free_all",
-      "lines": [
-       214,
-       222
-      ],
-      "addr": 2,
-      "code": {
-       "addr": 2
-      }
-     },
-     {
-      "function": "screen_build",
-      "lines": [
-       351,
-       384
-      ],
-      "addr": 2,
-      "dispatch": 1,
-      "code": {
-       "addr": 2,
-       "dispatch": 1
-      }
-     },
-     {
-      "function": "row_pill",
-      "lines": [
-       411,
-       420
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "online_frame",
-      "lines": [
-       633,
-       647
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "draw_results",
-      "lines": [
-       809,
-       850
-      ],
-      "addr": 2,
-      "code": {
-       "addr": 2
-      }
-     },
-     {
-      "function": "main_menu_row5",
-      "lines": [
-       881,
-       887
-      ],
-      "addr": 3,
-      "code": {
-       "addr": 3
-      }
-     },
-     {
-      "function": "host_init",
-      "lines": [
-       889,
-       896
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "t_dispatch",
-      "lines": [
-       897,
-       919
-      ],
-      "addr": 2,
-      "code": {
-       "addr": 2
-      }
-     }
-    ]
-   },
-   {
     "file": "game/boot/boot_os.c",
     "class": "prod",
     "addr": 110,
@@ -7942,53 +7697,6 @@
      ],
      [
       "mode_exit",
-      1
-     ]
-    ]
-   },
-   {
-    "file": "game/boot/boot_online.c",
-    "class": "prod",
-    "macrocall": 13,
-    "functions": [
-     [
-      "obj_orient2",
-      4
-     ],
-     [
-      "text_at",
-      1
-     ],
-     [
-      "text_w",
-      1
-     ],
-     [
-      "cell",
-      1
-     ],
-     [
-      "proj",
-      1
-     ],
-     [
-      "ident",
-      1
-     ],
-     [
-      "texture",
-      1
-     ],
-     [
-      "obj_new",
-      1
-     ],
-     [
-      "screen_free",
-      1
-     ],
-     [
-      "screen_build",
       1
      ]
     ]
@@ -16066,28 +15774,6 @@
     "contract": false
    },
    {
-    "function": "follow",
-    "file": "game/boot/boot_online.c",
-    "params": [
-     {
-      "index": 0,
-      "type": "u32",
-      "name": "spd",
-      "why": "passed to pp_ld_f32"
-     }
-    ],
-    "returns_address": false,
-    "ret": "f32",
-    "rom_name": null,
-    "rom_address": null,
-    "typed_alternative": [],
-    "registry_sites": 0,
-    "caller_files": 1,
-    "lane": "L03",
-    "hub": false,
-    "contract": false
-   },
-   {
     "function": "frame_n64",
     "file": "game/save/pak_poll.c",
     "params": [],
@@ -16142,28 +15828,6 @@
     "typed_alternative": [],
     "registry_sites": 0,
     "caller_files": 2,
-    "lane": "L03",
-    "hub": false,
-    "contract": false
-   },
-   {
-    "function": "gcopy",
-    "file": "game/boot/boot_online.c",
-    "params": [
-     {
-      "index": 2,
-      "type": "u32",
-      "name": "a",
-      "why": "pp_ld_u8"
-     }
-    ],
-    "returns_address": false,
-    "ret": "void",
-    "rom_name": null,
-    "rom_address": null,
-    "typed_alternative": [],
-    "registry_sites": 0,
-    "caller_files": 1,
     "lane": "L03",
     "hub": false,
     "contract": false
@@ -18031,28 +17695,6 @@
     "lane": "L07",
     "hub": true,
     "contract": true
-   },
-   {
-    "function": "texture",
-    "file": "game/boot/boot_online.c",
-    "params": [
-     {
-      "index": 0,
-      "type": "u32",
-      "name": "r",
-      "why": "pp_ld_s32"
-     }
-    ],
-    "returns_address": false,
-    "ret": "void",
-    "rom_name": null,
-    "rom_address": null,
-    "typed_alternative": [],
-    "registry_sites": 0,
-    "caller_files": 1,
-    "lane": "L03",
-    "hub": false,
-    "contract": false
    },
    {
     "function": "texture",
@@ -25522,7 +25164,7 @@
    "id": "L03",
    "key": "queues",
    "kind": "dedicated",
-   "title": "queues and threads that converted units name by literal address (audio, sound command, pad, DMA, rumble, pak, input frame) and the sound / online boot files",
+   "title": "queues and threads that converted units name by literal address (audio, sound command, pad, DMA, rumble, pak, input frame) and the sound boot files",
    "file_count": 17,
    "audit_hits": 98,
    "totals": {
@@ -25653,19 +25295,6 @@
      "iface_callees": 1
     },
     {
-     "file": "game/boot/boot_online.c",
-     "class": "prod",
-     "audit_hits": 43,
-     "addr": 37,
-     "cpu": 0,
-     "dispatch": 6,
-     "image": 0,
-     "macrocall": 13,
-     "bridge": 8,
-     "weight": 156,
-     "iface_callees": 3
-    },
-    {
      "file": "game/input/pad_init.c",
      "class": "prod",
      "audit_hits": 0,
@@ -25781,28 +25410,6 @@
      "callers_outside_lane": []
     },
     {
-     "function": "follow",
-     "file": "game/boot/boot_online.c",
-     "params": [
-      {
-       "index": 0,
-       "type": "u32",
-       "name": "spd",
-       "why": "passed to pp_ld_f32"
-      }
-     ],
-     "returns_address": false,
-     "ret": "f32",
-     "rom_name": null,
-     "rom_address": null,
-     "hub": false,
-     "contract": false,
-     "typed_alternative": [],
-     "caller_files": 1,
-     "callers_in_lane": 1,
-     "callers_outside_lane": []
-    },
-    {
      "function": "gc_audio_sp_task_start",
      "file": "game/audio/audio_thread.c",
      "params": [
@@ -25822,28 +25429,6 @@
      "typed_alternative": [],
      "caller_files": 2,
      "callers_in_lane": 2,
-     "callers_outside_lane": []
-    },
-    {
-     "function": "gcopy",
-     "file": "game/boot/boot_online.c",
-     "params": [
-      {
-       "index": 2,
-       "type": "u32",
-       "name": "a",
-       "why": "pp_ld_u8"
-      }
-     ],
-     "returns_address": false,
-     "ret": "void",
-     "rom_name": null,
-     "rom_address": null,
-     "hub": false,
-     "contract": false,
-     "typed_alternative": [],
-     "caller_files": 1,
-     "callers_in_lane": 1,
      "callers_outside_lane": []
     },
     {
@@ -25907,28 +25492,6 @@
      "caller_files": 1,
      "callers_in_lane": 1,
      "callers_outside_lane": []
-    },
-    {
-     "function": "texture",
-     "file": "game/boot/boot_online.c",
-     "params": [
-      {
-       "index": 0,
-       "type": "u32",
-       "name": "r",
-       "why": "pp_ld_s32"
-      }
-     ],
-     "returns_address": false,
-     "ret": "void",
-     "rom_name": null,
-     "rom_address": null,
-     "hub": false,
-     "contract": false,
-     "typed_alternative": [],
-     "caller_files": 1,
-     "callers_in_lane": 1,
-     "callers_outside_lane": []
     }
    ],
    "glue_functions": [],
@@ -25969,7 +25532,7 @@
     "Replace the 80 registry macro sites (rom_calls.h macros, `hits.macro_sites_by_file`) and every literal or computed pp_call_* / CI / CV / fe_t3_* site in these files by direct calls with typed arguments (`registry.by_callee` gives the direct function and the lane that defines it; a callee whose only definition is registry glue is defined in the lane named in `rom.only_c_in_removed_glue`).",
     "The 8 address-interface callees in `iface_callees` get typed interfaces and all their callers in this lane change with them; hub callees follow `iface.contracts` (contracts owned: 0, used: 7).",
     "The converted units that name a queue or thread by literal address (audio_thread, audio_thread_main, audio_init, hw_ai_init, hw_ai_thread, sound_cmd_thread, audio_task_submit, pad_init, dma_thread_main, rumble_thread_main, pak_system_init, frame_submit_and_poll_inputs, playgame_state_change: osCreateMesgQueue / osSendMesg / osRecvMesg / osCreateThread / osStartThread on 0x80xxxxxx) hold typed queue and thread handles of platform.h (names from the kernel lane: create them in one platform init function and pass them by pointer).",
-    "boot_gfx.c (26 addr, 4 dispatch) and boot_online.c (37 addr, 6 dispatch) become native platform and network code; the sound lock queue that boot_gfx creates is the MUTEX_SOUND lock only."
+    "boot_gfx.c (26 addr, 4 dispatch) becomes native platform code; the sound lock queue that boot_gfx creates is the MUTEX_SOUND lock only."
    ]
   },
   {
@@ -28635,10 +28198,6 @@
        "lane": "L14"
       },
       {
-       "file": "game/boot/boot_online.c",
-       "lane": "L03"
-      },
-      {
        "file": "game/boot/boot_players.c",
        "lane": "L14"
       },
@@ -28791,10 +28350,6 @@
       {
        "file": "game/ai/audio_options_setup.c",
        "lane": "L22"
-      },
-      {
-       "file": "game/boot/boot_online.c",
-       "lane": "L03"
       },
       {
        "file": "game/camera/view_scene_nodes_create.c",

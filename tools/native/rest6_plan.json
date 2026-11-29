@@ -8088,21 +8088,6 @@
      "early_failures": 0
     },
     {
-     "file": "game/boot/boot_online.c",
-     "class": "prod",
-     "audit_hits": 0,
-     "addr": 0,
-     "cpu": 0,
-     "dispatch": 0,
-     "image": 0,
-     "macrocall": 0,
-     "bridge": 3,
-     "weight": 1,
-     "iface_callees": 0,
-     "address_words": 0,
-     "early_failures": 0
-    },
-    {
      "file": "game/boot/boot_overlay.c",
      "class": "prod",
      "audit_hits": 1,
@@ -10148,7 +10133,7 @@
    "key": "paka",
    "dedicated": "pak",
    "kind": "dedicated",
-   "title": "Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system threads, and the online host page (boot_online) (part 1 of 2)",
+   "title": "Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system threads (part 1 of 2)",
    "file_count": 23,
    "audit_hits": 1,
    "totals": {
@@ -10677,7 +10662,6 @@
     "Fix the 2 failures of the early test pass listed in `early_test_fixes` (function, ROM address, category fault / value / overrun / music / perturbed, first words of the evidence; the source is tools/native/early_test.json of branch native/early-test): find the cause by reading the code against the ROM and fix it in the function (an out-of-domain input of a perturbed variant is fixed only when the ROM function behaves differently on it; a recorded-case fault is a bug of the code). The Test phase re-runs every listed function.",
     "This lane is one part of the dedicated job `pak` (see its title): of the items below do those whose files are in `files` of this lane; the other part has the rest and no file is in both.",
     "Controller Pak / SI / PIF on typed platform objects: boot_libultra.c, boot_pfs_rom.c, boot_pfs.c, boot_pak.c are the native pak model after rest5 (0 addr hits); what is left is the address words their callers hold: `ghost_slot_arg(u32 n64)` (native/ghost.h, 6 caller files), `block_find` / `heap_free_here(u32 address)` (frontend/ghost_entry_images_release.c), `note_in_port(s32 id)`, the `note_n64` word of the PakNoteHandle (audio/profile_track_option_set.c), `N64_FRAME_ADDR` in fe10_carfns1.c `t_ff04`, the macro sites of pak_ghost_compress.c / pak_ghost_save.c and the ghost stream words: give the note image, the ghost stream and the pak handles typed members and byte buffers (records in tools/native/heap_types.spec) and pass pointers.",
-    "boot_online.c is in the function-pointer lane (its draw callback); its pak and byte-buffer address words are converted there.",
     "rumble_thread_main.c and pak_system_init.c: the early pass found Controller Pak sessions never leaving state 2 with rumble_thread_main blocked in a single-threaded osRecvMesg: every wait of the rumble, pak and SI path waits on the typed platform queue the matching sender uses."
    ]
   },
@@ -10686,7 +10670,7 @@
    "key": "pakb",
    "dedicated": "pak",
    "kind": "dedicated",
-   "title": "Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system threads, and the online host page (boot_online) (part 2 of 2)",
+   "title": "Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system threads (part 2 of 2)",
    "file_count": 22,
    "audit_hits": 0,
    "totals": {
@@ -11175,7 +11159,6 @@
     "Member family `rank_ids` is owned by lane L12: leave the lines of these files that name its members (save/records_merge_player.c) to that lane; every other line of the files is this lane's.",
     "This lane is one part of the dedicated job `pak` (see its title): of the items below do those whose files are in `files` of this lane; the other part has the rest and no file is in both.",
     "Controller Pak / SI / PIF on typed platform objects: boot_libultra.c, boot_pfs_rom.c, boot_pfs.c, boot_pak.c are the native pak model after rest5 (0 addr hits); what is left is the address words their callers hold: `ghost_slot_arg(u32 n64)` (native/ghost.h, 6 caller files), `block_find` / `heap_free_here(u32 address)` (frontend/ghost_entry_images_release.c), `note_in_port(s32 id)`, the `note_n64` word of the PakNoteHandle (audio/profile_track_option_set.c), `N64_FRAME_ADDR` in fe10_carfns1.c `t_ff04`, the macro sites of pak_ghost_compress.c / pak_ghost_save.c and the ghost stream words: give the note image, the ghost stream and the pak handles typed members and byte buffers (records in tools/native/heap_types.spec) and pass pointers.",
-    "boot_online.c is in the function-pointer lane (its draw callback); its pak and byte-buffer address words are converted there.",
     "rumble_thread_main.c and pak_system_init.c: the early pass found Controller Pak sessions never leaving state 2 with rumble_thread_main blocked in a single-threaded osRecvMesg: every wait of the rumble, pak and SI path waits on the typed platform queue the matching sender uses."
    ]
   },

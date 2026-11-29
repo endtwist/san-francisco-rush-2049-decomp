@@ -273,7 +273,7 @@ overlap	0x803BAD00+0x2	starts inside the field before it	fe_players_rows@boot/bo
 overlap	0x803BAD00+0x3	starts inside the field before it	fe_players_choose@boot/boot_players.c
 overlap	0x803BAD00+0x3	starts inside the field before it	fe_players_rows@boot/boot_players.c
 overlap	0x803BAD40+0x0	starts inside the field before it	fe_players_draw@0x80394DD8;fe_players_rows@boot/boot_players.c
-overlap	0x807E0000+0x13F	starts inside the field before it	obj_alpha@boot/boot_online.c
+overlap	0x807E0000+0x13F	starts inside the field before it	
 width	0x8002AFB4	f32:14/u32:1	bv_deadline_add@0x8000153C;bv_deadline_set@0x800014F0;bv_viewport_setup@0x80001B44;controller_poll@0x800C95DC;race_state_update@0x800FBF88;car_effects_update@0x800B0180
 width	0x8002AFF8+0x0	s16:3/s32:1/s8:2/u16:3/u32:2/u8:1	boot_res_load_code@boot/boot_res.c;bs_vi_mode_tick@0x80001D60;bsp_lock_init@0x80002540;bsp_lock_take@0x80002598;bsp_main@boot/boot_spine.c;bv_mode_build@0x800015F0
 width	0x8002AFF8+0x4	s16:1/s32:1/u16:1/u32:43	overlay_b_load@0x800A1244;boot_res_load_code@boot/boot_res.c;bs_vi_mode_tick@0x80001D60;bv_mode_build@0x800015F0;bv_viewport_setup@0x80001B44;vi_mode_build@0x800015F0
@@ -288,8 +288,8 @@ width	0x801140F8+0x8	f32:1/s8:6	race_countdown_numbers_draw@0x800B61FC;attract_s
 width	0x80114748+0x0	f32:6/u32:1	text_glyphs_emit@0x800B6788;screen_fade_set@0x800ED66C;screen_dim_curve_set@0x800F6928;text_draw_string@0x800B6BEC;text_style_reset@0x800EDCE8;text_cmd_queue_replay@0x800ED804
 width	0x8011474C+0x0	f32:2/s8:4	screen_dim_curve_set@0x800F6928;text_draw_string@0x800B6BEC;text_style_reset@0x800EDCE8;text_cmd_queue_replay@0x800ED804
 width	0x80116148+0x0	f32:5/s32:3	b_80391650_status_icons@battle/src/battle_hud2.c;b_80391864_weapon_icons@battle/src/battle_hud2.c;hud_icons_task@0x800B7FF8;hud_finish_panel_anim@0x80105EA8;AnimateRadar@0x80108DA8;AnimateTraffic@0x80108F40
-width	0x80118E28	u32:7/u8:1	colour_words@frontend/fe10_video.c;text_color_set@0x800B74A0;draw_rows@boot/boot_online.c;fe_video_draw@0x8010F218;options_row_draw@0x8010A7A4;game_results_exit@0x800FFDE8
-width	0x80118E2C	u32:7/u8:1	colour_words@frontend/fe10_video.c;text_color_set@0x800B74A0;draw_rows@boot/boot_online.c;fe_video_draw@0x8010F218;options_row_draw@0x8010A7A4;game_results_exit@0x800FFDE8
+width	0x80118E28	u32:7/u8:1	colour_words@frontend/fe10_video.c;text_color_set@0x800B74A0;fe_video_draw@0x8010F218;options_row_draw@0x8010A7A4;game_results_exit@0x800FFDE8
+width	0x80118E2C	u32:7/u8:1	colour_words@frontend/fe10_video.c;text_color_set@0x800B74A0;fe_video_draw@0x8010F218;options_row_draw@0x8010A7A4;game_results_exit@0x800FFDE8
 width	0x80123F94	f32:4/u32:1	controller_poll@0x800C95DC;in_controller_poll@input/input.c;in_seed_rdram@input/input.c
 width	0x8012E5E8+0x0	s32:21/u16:30/u32:23	ai_path_nearest@0x800E4300;road_data_load@0x800BAAA0;car_orient_on_path@0x800C46D0;path_dist_to_section@0x800D2A74;ui_draw_mode_set@0x80086A50;ui_draw_flags_clear@0x8008705C
 width	0x8012E638+0x0	f32:3/s32:25	draw_tex_rect@0x80087110;ui_clip_rect_set@0x8008A3E4;ui_fill_rect@0x8008A46C;fix_camera_in_space@0x800E9C70;tex_image_load_emit@0x80087A08;ui_dl_begin@0x800A4934

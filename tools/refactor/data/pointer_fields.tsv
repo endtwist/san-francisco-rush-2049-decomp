@@ -337,7 +337,7 @@ via	offset	acc	sites	hints	functions
 *[0x8017A4E4]	76	u32	2	4:MenuAssets.labels	options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC
 *[0x8017A4E4]	80	u32	2	4:MenuAssets.labels	options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC
 *[0x8017A4E4]	84	u32	2	4:MenuAssets.labels	options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC
-*[0x8017A4E4]	88	u32	4	4:MenuAssets.labels	draw_results@boot/boot_online.c;options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC;rs_race_draw@0x80100E58
+*[0x8017A4E4]	88	u32	4	4:MenuAssets.labels	options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC;rs_race_draw@0x80100E58
 *[0x8017A4E4]	92	u32	2	4:MenuAssets.labels	options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC
 *[0x8017A4E4]	96	u32	2	4:MenuAssets.labels	options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC
 *[0x8017A4E4]	100	u32	2	4:MenuAssets.labels	options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC
@@ -432,7 +432,7 @@ via	offset	acc	sites	hints	functions
 *[0x8017A4E4]	816	u32	4		AnimateShifter@0x800EF288
 *[0x8017A4E4]	820	u32	1		lap_table@0x80102F30
 *[0x8017A4E4]	824	s32	2	4:.song,824:.tempo	hud_lap_counter_anim@0x80107EDC
-*[0x8017A4E4]	832	u32	5		draw_results@boot/boot_online.c;lap_table@0x80102F30;row_value@frontend/fe10_trackdraw.c;rs_race_draw@0x80100E58
+*[0x8017A4E4]	832	u32	5		lap_table@0x80102F30;row_value@frontend/fe10_trackdraw.c;rs_race_draw@0x80100E58
 *[0x8017A4E4]	840	u32	2		lap_table@0x80102F30;rs_race_draw@0x80100E58
 *[0x8017A4E4]	852	u32	2		results_standings_stunt_draw@0x80101D84;stunt_results_draw@frontend/fe10_ptend.c
 *[0x8017A4E4]	860	u32	3		lap_table@0x80102F30;rs_race_draw@0x80100E58
@@ -459,7 +459,7 @@ via	offset	acc	sites	hints	functions
 *[0x8017A4EC]	30	u16	1		ghost_name@0x800BE6A4
 *[0x8017A4EC]	32	u16	28	12:MenuAssets.header,32:ResourceHeader.string_offset	audio_options_layout_measure@0x800D6E7C;options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC;audio_options_slide_draw@0x800FEE04
 *[0x8017A4EC]	36	u16	1		row_value@frontend/fe10_trackdraw.c
-*[0x8017A4EC]	40	u16	3		fe_md_mode_draw@0x803A6B50;main_menu_row5@boot/boot_online.c;row_label@boot/boot_menu.c
+*[0x8017A4EC]	40	u16	3		fe_md_mode_draw@0x803A6B50;row_label@boot/boot_menu.c
 *[0x8017A4EC]	42	u16	2		fe_md_9088@0x803A9088;fe_md_panel@0x803A7B58
 *[0x8017A4EC]	44	u16	1		fe_md_mode_draw@0x803A6B50
 *[0x8017A4EC]	48	u16	13	12:.unkC	box@frontend/fe10_video.c;prompt_box_update@0x800DD4AC;fe_md_9088@0x803A9088;fe_pak_draw_delete@0x803A6F2C;pause_confirm_draw@0x8010B9C8;ghost_save_draw@frontend/fe10_ptu.c
@@ -494,7 +494,7 @@ via	offset	acc	sites	hints	functions
 *[0x8017A4F0]	4	u32	11		box@frontend/fe10_video.c;audio_options_layout_measure@0x800D6E7C;fe_md_9088@0x803A9088;fe_pak_draw_delete@0x803A6F2C;fe_pak_draw_notes@0x803A7180;pause_confirm_draw@0x8010B9C8;ghost_save_draw@frontend/fe10_ptu.c;video_options_names_layout@0x800B8650
 *[0x8017A4F0]	8	u32	1		row_value@frontend/fe10_trackdraw.c
 *[0x8017A4F0]	12	u32	1		fe_md_panel@0x803A7B58
-*[0x8017A4F0]	20	u32	1		main_menu_row5@boot/boot_online.c
+*[0x8017A4F0]	20	u32	1		
 *[0x8017A4F0]	56	u32	1		fe_records_totals@0x803AD0D4
 *[0x8017A4FC]	0	u16	2		fe_md_cheats_draw@0x803A5358
 *[0x8017A500]	0	u16	2		fe_md_cheats_draw@0x803A5358

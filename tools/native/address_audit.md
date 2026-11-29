@@ -6,18 +6,18 @@ Source of truth for Stage 2 conversion lanes. The table is `tools/native/address
 
 | class | A frontend+hud | B audio | C physics..track | D rest | total |
 |---|---:|---:|---:|---:|---:|
-| ADDR_VALUE | 1543 | 129 | 288 | 772 | 2732 |
-| PTR_ARITH | 714 | 87 | 146 | 121 | 1068 |
+| ADDR_VALUE | 1543 | 129 | 288 | 764 | 2724 |
+| PTR_ARITH | 714 | 87 | 146 | 119 | 1066 |
 | OUT_OF_RECORD | 200 | 50 | 8 | 42 | 300 |
-| PUNNING | 213 | 81 | 50 | 395 | 739 |
+| PUNNING | 213 | 81 | 50 | 387 | 731 |
 | PRIOR_MEM | 630 | 24 | 102 | 187 | 943 |
 | DMA_CACHE_SEG | 81 | 30 | 31 | 50 | 192 |
-| EMU_FRAME | 295 | 0 | 89 | 207 | 591 |
+| EMU_FRAME | 295 | 0 | 89 | 204 | 588 |
 | ALLOC_ORDER | 0 | 0 | 19 | 65 | 84 |
 | SYNC_LOCK | 0 | 0 | 12 | 0 | 12 |
-| total | 3676 | 401 | 745 | 1839 | 6661 |
+| total | 3676 | 401 | 745 | 1818 | 6640 |
 
-Rows by trace evidence: func 2747, host 40, line 2228, n/a 296, no 1350. Rows with `production=no` (slice A harness cluster, slice D oracle-only files): 278.
+Rows by trace evidence: func 2747, host 40, line 2228, n/a 296, no 1329. Rows with `production=no` (slice A harness cluster, slice D oracle-only files): 278.
 
 Class mapping from the slices: A uses the common names. B: PUN=PUNNING, OOB=OUT_OF_RECORD, DMA_SEG=DMA_CACHE_SEG, PRIOR=PRIOR_MEM. C: addr-*=ADDR_VALUE, ptr-*=PTR_ARITH, oor=OUT_OF_RECORD, pun-*=PUNNING, prior-*=PRIOR_MEM, dma-*/seg-*/gfx-task=DMA_CACHE_SEG, stack-*=EMU_FRAME, alloc-order=ALLOC_ORDER, sync-lock=SYNC_LOCK. D: AV=ADDR_VALUE, PA=PTR_ARITH, OR=OUT_OF_RECORD, TP=PUNNING, DM=DMA_CACHE_SEG, PC1/PC3=PRIOR_MEM, PC5=ALLOC_ORDER, PC7=EMU_FRAME.
 
@@ -153,7 +153,7 @@ From `site_trace_raw` every recorded address carries the heap allocation it fell
 
 ### Rules for the conversion lanes
 
-- **R1 Pointers.** No `u32` holds an address in converted code. Every field or local that holds an address becomes a typed pointer (`T *`). Stored pointers are written by the generated serialiser and hash as offsets from the state block start (plans/online.md); a pointer into a heap record has no meaning outside that run.
+- **R1 Pointers.** No `u32` holds an address in converted code. Every field or local that holds an address becomes a typed pointer (`T *`). Stored pointers are written by the generated serialiser and hash as offsets from the state block start; a pointer into a heap record has no meaning outside that run.
 - **R2 Comparisons, differences, masks.** `ptr_order`, `ptr_diff`, `align_mask` and `seg_mask` rows are replaced by an index compare, an index difference, or removal. Equality on pointers is allowed only between pointers to game objects that live in the same array or pool (`RemoveBlit`, ghost list nodes) and never on a pointer that stands for a freed-and-reallocated thing (`ui_palette_set` image cache: key it on an image id).
 - **R3 Callbacks.** A ROM function address stored, passed or called becomes a function pointer. In state that is hashed, serialised or rolled back it becomes an enum id with a static id-to-function table; function pointers stay out of the sim state block. `opt_check` / `unlock_fix` style parameters become function-pointer parameters.
 - **R4 Static tables.** `literal + i * stride` and `LD(arr, i, f)` become `arr[i].f` over a declared array of the record type with its real length. Loops that walk a static table by address with an end address (`for (a = 0x...; a != 0x...; a += 4)`) become index loops. Indices stay unchecked in the ROM; assert in range in debug builds and report the 34 arrays of `array_real_counts.tsv` that need a bound.
@@ -778,7 +778,7 @@ The first-touch run covers every accessor of the game, not only this slice. Dist
 ### Rules for the conversion lanes
 
 1. No N64 address, no `u32` pointer, no `0x80xxxxxx` literal survives in converted code. Every AV4/AV5/AV6/AV7/PA6 row becomes a typed object reference or an index with a bound from a named count constant (6 cars / 4 humans faithful, 16 online); end-address sentinels never survive.
-2. Pointers stored in game state are typed pointers or indices; code addresses (AV1/AV2) are function pointers or an enum plus one dispatch table, initialised with function names. The state hash and the rollback serializer write indices/offsets, never an address (plans/online.md, desync detection).
+2. Pointers stored in game state are typed pointers or indices; code addresses (AV1/AV2) are function pointers or an enum plus one dispatch table, initialised with function names. The state hash and the rollback serializer write indices/offsets, never an address.
 3. Handles (AV10) are an opaque type whose payload pointer is read through it. The overloaded "payload address or handle" argument of the heap functions is split into two functions. Thread and message-queue identity by address is replaced by real object references.
 4. The heap is replaced as a unit (PC5 rows): same call shapes, tags, lock counts and owner slots, explicit reclamation at the points where `heap_compact` ran, no relocation, no exposure of payload addresses, a checked allocation result. Frame buffers and inflate/deflate scratch become dedicated arenas.
 5. Every object named by a PC1 row is zero-initialised at creation (static storage, calloc, or an explicit init function): the zero came from a zeroed RDRAM at power-on. The 22 sessions showed no read of a never-written heap byte, but `heap_alloc` does not clear its payload, so keep calloc semantics wherever an object can be read before all of its fields are written; `malloc` without clearing is a behaviour change there.

@@ -1082,251 +1082,6 @@
     ]
    },
    {
-    "file": "game/boot/boot_online.c",
-    "class": "prod",
-    "addr": 37,
-    "cpu": 0,
-    "dispatch": 6,
-    "image": 0,
-    "macrocall": 33,
-    "bridge": 8,
-    "functions": [
-     {
-      "function": "#define CI",
-      "lines": [
-       32,
-       32
-      ],
-      "dispatch": 2,
-      "code": {
-       "dispatch": 2
-      }
-     },
-     {
-      "function": "#define CV",
-      "lines": [
-       33,
-       33
-      ],
-      "dispatch": 2,
-      "code": {
-       "dispatch": 2
-      }
-     },
-     {
-      "function": "hstr",
-      "lines": [
-       74,
-       82
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "hfix",
-      "lines": [
-       83,
-       89
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "gstr",
-      "lines": [
-       91,
-       91
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "gcopy",
-      "lines": [
-       92,
-       97
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "cell",
-      "lines": [
-       121,
-       125
-      ],
-      "addr": 4,
-      "code": {
-       "addr": 4
-      }
-     },
-     {
-      "function": "proj",
-      "lines": [
-       127,
-       133
-      ],
-      "addr": 4,
-      "code": {
-       "addr": 4
-      }
-     },
-     {
-      "function": "snd_side",
-      "lines": [
-       136,
-       136
-      ],
-      "dispatch": 1,
-      "code": {
-       "dispatch": 1
-      }
-     },
-     {
-      "function": "texture",
-      "lines": [
-       140,
-       146
-      ],
-      "addr": 3,
-      "code": {
-       "addr": 3
-      }
-     },
-     {
-      "function": "obj_new",
-      "lines": [
-       147,
-       159
-      ],
-      "addr": 4,
-      "code": {
-       "addr": 4
-      }
-     },
-     {
-      "function": "obj_show",
-      "lines": [
-       160,
-       166
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "obj_alpha",
-      "lines": [
-       167,
-       173
-      ],
-      "addr": 3,
-      "code": {
-       "addr": 3
-      }
-     },
-     {
-      "function": "obj_free_all",
-      "lines": [
-       191,
-       199
-      ],
-      "addr": 2,
-      "code": {
-       "addr": 2
-      }
-     },
-     {
-      "function": "screen_build",
-      "lines": [
-       328,
-       361
-      ],
-      "addr": 2,
-      "dispatch": 1,
-      "code": {
-       "addr": 2,
-       "dispatch": 1
-      }
-     },
-     {
-      "function": "row_pill",
-      "lines": [
-       388,
-       397
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "online_frame",
-      "lines": [
-       610,
-       624
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "draw_results",
-      "lines": [
-       786,
-       827
-      ],
-      "addr": 2,
-      "code": {
-       "addr": 2
-      }
-     },
-     {
-      "function": "main_menu_row5",
-      "lines": [
-       858,
-       864
-      ],
-      "addr": 3,
-      "code": {
-       "addr": 3
-      }
-     },
-     {
-      "function": "host_init",
-      "lines": [
-       866,
-       873
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "t_dispatch",
-      "lines": [
-       874,
-       896
-      ],
-      "addr": 2,
-      "code": {
-       "addr": 2
-      }
-     }
-    ]
-   },
-   {
     "file": "game/boot/boot_os.c",
     "class": "prod",
     "addr": 110,
@@ -24731,97 +24486,6 @@
     ]
    },
    {
-    "file": "game/boot/boot_online.c",
-    "class": "prod",
-    "macrocall": 33,
-    "functions": [
-     [
-      "obj_orient2",
-      4
-     ],
-     [
-      "font",
-      3
-     ],
-     [
-      "screen_build",
-      3
-     ],
-     [
-      "t_dispatch",
-      3
-     ],
-     [
-      "obj_new",
-      2
-     ],
-     [
-      "obj_show",
-      2
-     ],
-     [
-      "screen_free",
-      2
-     ],
-     [
-      "colour",
-      1
-     ],
-     [
-      "rgba",
-      1
-     ],
-     [
-      "text_at",
-      1
-     ],
-     [
-      "text_w",
-      1
-     ],
-     [
-      "fade",
-      1
-     ],
-     [
-      "depth",
-      1
-     ],
-     [
-      "cell",
-      1
-     ],
-     [
-      "proj",
-      1
-     ],
-     [
-      "snd_ok",
-      1
-     ],
-     [
-      "snd_move",
-      1
-     ],
-     [
-      "ident",
-      1
-     ],
-     [
-      "texture",
-      1
-     ],
-     [
-      "obj_free_all",
-      1
-     ],
-     [
-      "input",
-      1
-     ]
-    ]
-   },
-   {
     "file": "game/boot/boot_pfs.c",
     "class": "prod",
     "macrocall": 21,
@@ -42702,34 +42366,6 @@
     "lane": "L10"
    },
    {
-    "function": "follow",
-    "file": "game/boot/boot_online.c",
-    "class": "prod",
-    "ret": "f32",
-    "params": [
-     {
-      "index": 0,
-      "type": "u32",
-      "name": "spd",
-      "why": "passed to pp_ld_f32"
-     }
-    ],
-    "returns_address": false,
-    "rom_name": null,
-    "rom_address": null,
-    "callers": {
-     "game/boot/boot_online.c": 3
-    },
-    "registry_sites": 0,
-    "registry_files": [],
-    "lines": [
-     369,
-     379
-    ],
-    "typed_alternative": [],
-    "lane": "L01"
-   },
-   {
     "function": "frame_n64",
     "file": "game/frontend/pak_error_box.c",
     "class": "prod",
@@ -42829,34 +42465,6 @@
     ],
     "typed_alternative": [],
     "lane": "L02"
-   },
-   {
-    "function": "gcopy",
-    "file": "game/boot/boot_online.c",
-    "class": "prod",
-    "ret": "void",
-    "params": [
-     {
-      "index": 2,
-      "type": "u32",
-      "name": "a",
-      "why": "pp_ld_u8"
-     }
-    ],
-    "returns_address": false,
-    "rom_name": null,
-    "rom_address": null,
-    "callers": {
-     "game/boot/boot_online.c": 3
-    },
-    "registry_sites": 0,
-    "registry_files": [],
-    "lines": [
-     92,
-     97
-    ],
-    "typed_alternative": [],
-    "lane": "L01"
    },
    {
     "function": "ghost_frame",
@@ -43405,7 +43013,6 @@
      "game/battle/battle_round_text_draw.c",
      "game/boot/boot_inflate.c",
      "game/boot/boot_libultra.c",
-     "game/boot/boot_online.c",
      "game/boot/boot_pfs.c",
      "game/boot/boot_sched.c",
      "game/boot/boot_spine.c",
@@ -43585,7 +43192,6 @@
      "game/battle/battle_round_text_draw.c",
      "game/boot/boot_gfx.c",
      "game/boot/boot_libultra.c",
-     "game/boot/boot_online.c",
      "game/boot/boot_sched.c",
      "game/boot/boot_spine.c",
      "game/boot/game_late_init.c",
@@ -46091,7 +45697,6 @@
      "game/boot/boot_players.c": 2,
      "game/boot/boot_mode.c": 2,
      "game/boot/boot_menu.c": 2,
-     "game/boot/boot_online.c": 2,
      "game/frontend/fe10_trackframe.c": 2,
      "game/frontend/fe10_mainui.c": 2,
      "game/frontend/fe10_ptrec.c": 2,
@@ -47012,7 +46617,6 @@
     "rom_name": "scene_node_create",
     "rom_address": "0x8008E26C",
     "callers": {
-     "game/boot/boot_online.c": 1,
      "game/frontend/fe10_mainui.c": 2,
      "game/frontend/options_menu_setup.c": 1,
      "game/camera/view_scene_nodes_create.c": 1,
@@ -47035,7 +46639,6 @@
     "registry_sites": 27,
     "registry_files": [
      "game/ai/audio_options_setup.c",
-     "game/boot/boot_online.c",
      "game/camera/view_scene_nodes_create.c",
      "game/crash/crash_effect.c",
      "game/frontend/fe10_mainui.c",
@@ -47437,35 +47040,6 @@
    },
    {
     "function": "texture",
-    "file": "game/boot/boot_online.c",
-    "class": "prod",
-    "ret": "void",
-    "params": [
-     {
-      "index": 0,
-      "type": "u32",
-      "name": "r",
-      "why": "pp_ld_s32"
-     }
-    ],
-    "returns_address": false,
-    "rom_name": null,
-    "rom_address": null,
-    "callers": {
-     "game/boot/boot_online.c": 5,
-     "game/frontend/fe10_ptcir.c": 8
-    },
-    "registry_sites": 0,
-    "registry_files": [],
-    "lines": [
-     140,
-     146
-    ],
-    "typed_alternative": [],
-    "lane": "L01"
-   },
-   {
-    "function": "texture",
     "file": "game/frontend/fe10_ptcir.c",
     "class": "prod",
     "ret": "const void *",
@@ -47481,7 +47055,6 @@
     "rom_name": null,
     "rom_address": null,
     "callers": {
-     "game/boot/boot_online.c": 6,
      "game/frontend/fe10_ptcir.c": 7
     },
     "registry_sites": 0,
@@ -59570,7 +59143,6 @@
     "literal_sites": 0,
     "caller_files": 2,
     "served_by": [
-     "game/boot/boot_online.c",
      "game/input/fe_screen_dispatch.c"
     ],
     "callee_interface": "typed-or-unclassified"
@@ -60886,18 +60458,6 @@
      "macrocall": 30,
      "bridge": 15,
      "iface_callees": 0
-    },
-    {
-     "file": "game/boot/boot_online.c",
-     "class": "prod",
-     "weight": 223.0,
-     "addr": 37,
-     "cpu": 0,
-     "dispatch": 6,
-     "image": 0,
-     "macrocall": 33,
-     "bridge": 8,
-     "iface_callees": 3
     },
     {
      "file": "game/boot/boot_os.c",
@@ -62482,29 +62042,6 @@
      "callers_outside_lane": []
     },
     {
-     "function": "follow",
-     "file": "game/boot/boot_online.c",
-     "params": [
-      {
-       "index": 0,
-       "type": "u32",
-       "name": "spd",
-       "why": "passed to pp_ld_f32"
-      }
-     ],
-     "returns_address": false,
-     "ret": "f32",
-     "rom_name": null,
-     "rom_address": null,
-     "typed_alternative": [],
-     "registry_sites": 0,
-     "callers": {
-      "game/boot/boot_online.c": 3
-     },
-     "registry_files": 0,
-     "callers_outside_lane": []
-    },
-    {
      "function": "free_locked",
      "file": "game/save/pak_ghost_save.c",
      "params": [
@@ -62523,29 +62060,6 @@
      "registry_sites": 0,
      "callers": {
       "game/save/pak_ghost_save.c": 2
-     },
-     "registry_files": 0,
-     "callers_outside_lane": []
-    },
-    {
-     "function": "gcopy",
-     "file": "game/boot/boot_online.c",
-     "params": [
-      {
-       "index": 2,
-       "type": "u32",
-       "name": "a",
-       "why": "pp_ld_u8"
-      }
-     ],
-     "returns_address": false,
-     "ret": "void",
-     "rom_name": null,
-     "rom_address": null,
-     "typed_alternative": [],
-     "registry_sites": 0,
-     "callers": {
-      "game/boot/boot_online.c": 3
      },
      "registry_files": 0,
      "callers_outside_lane": []
@@ -63308,7 +62822,6 @@
       "game/boot/boot_players.c": 2,
       "game/boot/boot_mode.c": 2,
       "game/boot/boot_menu.c": 2,
-      "game/boot/boot_online.c": 2,
       "game/frontend/fe10_trackframe.c": 2,
       "game/frontend/fe10_mainui.c": 2,
       "game/frontend/fe10_ptrec.c": 2,
@@ -63691,7 +63204,6 @@
      "typed_alternative": [],
      "registry_sites": 27,
      "callers": {
-      "game/boot/boot_online.c": 1,
       "game/frontend/fe10_mainui.c": 2,
       "game/frontend/options_menu_setup.c": 1,
       "game/camera/view_scene_nodes_create.c": 1,
@@ -63837,30 +63349,6 @@
     },
     {
      "function": "texture",
-     "file": "game/boot/boot_online.c",
-     "params": [
-      {
-       "index": 0,
-       "type": "u32",
-       "name": "r",
-       "why": "pp_ld_s32"
-      }
-     ],
-     "returns_address": false,
-     "ret": "void",
-     "rom_name": null,
-     "rom_address": null,
-     "typed_alternative": [],
-     "registry_sites": 0,
-     "callers": {
-      "game/boot/boot_online.c": 5,
-      "game/frontend/fe10_ptcir.c": 8
-     },
-     "registry_files": 0,
-     "callers_outside_lane": []
-    },
-    {
-     "function": "texture",
      "file": "game/frontend/fe10_ptcir.c",
      "params": [
       {
@@ -63877,7 +63365,6 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/boot/boot_online.c": 6,
       "game/frontend/fe10_ptcir.c": 7
      },
      "registry_files": 0,
@@ -65293,7 +64780,7 @@
     "Replace the 94 registry macro sites (rom_calls.h macros) and every literal pp_call_* / CI / CV site in these files by direct calls with typed arguments.",
     "Retype the u32 link words behind the 209 bridge sites (n64_map_host / n64_map / n64_local_* / nb_* / lk_*): the members of `link_words` used in these files become typed pointers in heap_types.spec; the sites vanish.",
     "The 40 address-interface callees listed in `iface_callees` get typed interfaces; the callers of those without a typed alternative are all in this lane.",
-    "Move the hand kernel and boot code (boot_os, boot_libultra, boot_spine, boot_pfs, boot_inflate, boot_online, boot_gfx, boot_res, audio_thread, race_load) off emulated kernel objects: queues, threads, timers, pak and controllers are the typed objects of platform.h (OSMesgQueue, OSThread, OSPfs ...), the loaders are the typed loaders of res.h; the rom_osSendMesg / rom_osRecvMesg sites of every other lane call osSendMesg / osRecvMesg with `&queue`.",
+    "Move the hand kernel and boot code (boot_os, boot_libultra, boot_spine, boot_pfs, boot_inflate, boot_gfx, boot_res, audio_thread, race_load) off emulated kernel objects: queues, threads, timers, pak and controllers are the typed objects of platform.h (OSMesgQueue, OSThread, OSPfs ...), the loaders are the typed loaders of res.h; the rom_osSendMesg / rom_osRecvMesg sites of every other lane call osSendMesg / osRecvMesg with `&queue`.",
     "Write the 47 ROM functions that have no C definition (`rom.no_c_definition`, dispositions write / folded) in C from the ROM disassembly (tools/dc), end-state style, typed over platform.h state, in game/libultra/; record the 4 c-operator rows as decisions in design_decisions.tsv."
    ],
    "no_c_functions": [
@@ -84804,8 +84291,7 @@
      ],
      "registry_sites": 0,
      "callers": {
-      "game/boot/boot_os.c": 2,
-      "game/boot/boot_online.c": 2
+      "game/boot/boot_os.c": 2
      },
      "registry_files": 0,
      "callers_outside_lane": []
@@ -84828,7 +84314,6 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/boot/boot_online.c": 9,
       "game/runtime/hand_adapters.c": 3,
       "game/runtime/pp_rt.h": 1,
       "game/runtime/shims/shims.c": 3,
@@ -84927,7 +84412,6 @@
      "registry_sites": 0,
      "callers": {
       "game/boot/boot_spine.c": 2,
-      "game/boot/boot_online.c": 2,
       "game/runtime/pp_rt.h": 1,
       "game/audio/audio_thread.c": 2,
       "game/race/race_load.c": 1,
@@ -84981,7 +84465,6 @@
       "game/boot/boot_os.c": 5,
       "game/boot/boot_pfs.c": 13,
       "game/boot/boot_libultra.c": 3,
-      "game/boot/boot_online.c": 5,
       "game/runtime/pp_rt.h": 1,
       "game/runtime/shims/shims.c": 30,
       "game/audio/audio_thread.c": 1,
@@ -85134,7 +84617,6 @@
       "game/boot/boot_os.c": 7,
       "game/boot/boot_pfs.c": 29,
       "game/boot/boot_libultra.c": 1,
-      "game/boot/boot_online.c": 1,
       "game/runtime/pp_rt.h": 2,
       "game/race/race_load.c": 1,
       "game/physics/physai.h": 1
@@ -85190,7 +84672,6 @@
       "game/boot/boot_gfx.c": 3,
       "game/boot/boot_res.c": 2,
       "game/boot/boot_libultra.c": 16,
-      "game/boot/boot_online.c": 6,
       "game/runtime/pp_rt.h": 5,
       "game/runtime/shims/shims.c": 11,
       "game/render/rdl_live.c": 4,
@@ -85318,7 +84799,6 @@
       "game/boot/boot_os.c": 2,
       "game/boot/boot_pfs.c": 44,
       "game/boot/boot_libultra.c": 5,
-      "game/boot/boot_online.c": 1,
       "game/runtime/pp_rt.h": 2,
       "game/runtime/shims/shims.c": 4,
       "game/audio/audio_thread.c": 1,
@@ -85607,7 +85087,6 @@
      "typed_alternative": [],
      "registry_sites": 0,
      "callers": {
-      "game/boot/boot_online.c": 12,
       "game/runtime/hand_adapters.c": 3,
       "game/runtime/pp_rt.h": 1,
       "game/runtime/shims/shims.c": 2,
@@ -85757,7 +85236,6 @@
       "game/boot/boot_pfs.c": 16,
       "game/boot/boot_gfx.c": 2,
       "game/boot/boot_libultra.c": 3,
-      "game/boot/boot_online.c": 3,
       "game/runtime/pp_rt.h": 1,
       "game/runtime/shims/shims.c": 13,
       "game/physics/physai.h": 1
@@ -85966,7 +85444,6 @@
       "game/boot/boot_gfx.c": 12,
       "game/boot/boot_res.c": 1,
       "game/boot/boot_libultra.c": 21,
-      "game/boot/boot_online.c": 6,
       "game/runtime/pp_rt.h": 5,
       "game/runtime/shims/shims.c": 14,
       "game/render/rdl_live.c": 1,
@@ -86095,7 +85572,6 @@
       "game/boot/boot_pfs.c": 49,
       "game/boot/boot_gfx.c": 7,
       "game/boot/boot_libultra.c": 8,
-      "game/boot/boot_online.c": 8,
       "game/runtime/pp_rt.h": 2,
       "game/runtime/shims/shims.c": 3,
       "game/race/race_load.c": 34
@@ -86302,7 +85778,7 @@
    "plan": "every lane removes its own uses; L16 (final) deletes the view: core/core.c, runtime/pp_rt.h, native/n64_ser.c address functions, the residue, gc_mem_ops, n64_attach / n64_boot_import as address space"
   },
   {
-   "item": "Hand-written kernel and boot code on emulated kernel objects (boot_os, boot_libultra, boot_spine, boot_pfs, boot_inflate, boot_online, boot_gfx, boot_res, audio_thread, race_load, core.c, os_shim.c, shims.c, pp_registry.c)",
+   "item": "Hand-written kernel and boot code on emulated kernel objects (boot_os, boot_libultra, boot_spine, boot_pfs, boot_inflate, boot_gfx, boot_res, audio_thread, race_load, core.c, os_shim.c, shims.c, pp_registry.c)",
    "plan": "kernel lane (boot, audio_thread, race_load onto typed queues / threads / pak of platform.h; the 51 libultra / libgcc functions that have no C definition); the hub lane holds the boot files that call the hub callees; the final lane removes core/os_shim.c and runtime/shims and links platform.c"
   },
   {

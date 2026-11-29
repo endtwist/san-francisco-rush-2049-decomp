@@ -39,7 +39,7 @@ def L(*pats):
 SEEDS = [
     ('fnptr', 'function-pointer members: the callbacks held as ROM address words (Blit.anim_func and the procedural-blit function of Blit.info, the sprite callback of ui_frame_draw.c, the overlay wrapper, CarSlot.cb) become typed function pointers, with every file that stores, compares or calls one', L(
         'game/hud/NewMultiBlit.c', 'game/hud/blit_native.h', 'game/boot/boot_overlay.c', 'game/boot/blit_hide_callback.c', 'game/boot/struct_callback_init.c',
-        'game/boot/callback_init.c', 'game/boot/boot_online.c', 'game/frontend/fe10_ptpak.c', 'game/frontend/ui_box_create.c', 'game/frontend/ui_frame_draw.c',
+        'game/boot/callback_init.c', 'game/frontend/fe10_ptpak.c', 'game/frontend/ui_box_create.c', 'game/frontend/ui_frame_draw.c',
         'game/frontend/fe10_cardraw.c', 'game/race/finish_state_alt.c', 'game/battle/battle_hud_attach.c',
         'game/render/car_trail_slot_init.c', 'game/render/car_visuals_hide.c', 'game/render/car_anim_slot_init.c', 'game/render/car_part_slots_init.c',
         'game/render/car_native.h', 'game/objects/car_effects_update.c', 'game/objects/car_anim_slot_update.c',
@@ -60,8 +60,8 @@ SEEDS = [
         'game/memory/dma_list_start.c', 'game/input/pad_init.c', 'game/track/frame_task_submit.c', 'game/track/frame_event_dispatch.c',
         'game/race/race_load_slots_reset.c', 'game/frontend/sync_acquire_menu.c', 'game/cars/update_game_data.c',
         'game/audio/car_model_appearance_set.c')),
-    ('pak', 'Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system threads, and the online host page (boot_online)', L(
-        'game/boot/boot_libultra.*', 'game/boot/boot_pfs_rom.c', 'game/boot/boot_pfs.*', 'game/boot/boot_pak.c', 'game/boot/boot_online.c',
+    ('pak', 'Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system threads', L(
+        'game/boot/boot_libultra.*', 'game/boot/boot_pfs_rom.c', 'game/boot/boot_pfs.*', 'game/boot/boot_pak.c',
         'game/save/rumble_thread_main.c',
         'game/save/pak_*', 'game/save/ghost_*', 'game/save/circuit_*', 'game/save/code_bits_*', 'game/frontend/ghost_*', 'game/native/ghost.h', 'game/save/profile_*', 'game/save/records_*', 'game/save/option_default_get.c',
         'game/frontend/pak_*', 'game/frontend/profile_*', 'game/frontend/fe10_ptpak.c', 'game/frontend/fe10_ptrum.c', 'game/frontend/fe10_ptu.c',
@@ -94,7 +94,7 @@ ALWAYS = ('fnptr', 'feports', 'kernel', 'music302', 'image', 'crash')
 ALWAYS_FILES = ('game/boot/boot_spine.c', 'game/boot/boot_adapters.c', 'game/boot/boot.h', 'game/boot/boot_overlay.c')
 EXPLICIT = ('game/race/race_load.c', 'game/boot/boot_res.c', 'game/memory/res_slot_fixup.c', 'game/memory/res_chunks_init.c',
             'game/native/res_fill.c', 'game/boot/boot_libultra.c', 'game/boot/boot_pfs_rom.c', 'game/boot/boot_pfs.c', 'game/boot/boot_pak.c',
-            'game/boot/boot_online.c', 'game/save/rumble_thread_main.c')
+            'game/save/rumble_thread_main.c')
 
 # subsystem lanes for every file no seed takes: (key, title, directories, explicit files)
 SUBSYSTEMS = [
@@ -406,7 +406,6 @@ SPECIFIC = {
         'The two ROM functions that have no name in the inventory (func_80395E8C 2604 bytes and func_803968C0 1560 bytes of the players screen) are named after what the code does (tools/refactor/names conventions; rushtherock for names and facts only) while keeping the ROM name in the `ROM:` comment.'],
     'pak': [
         'Controller Pak / SI / PIF on typed platform objects: boot_libultra.c, boot_pfs_rom.c, boot_pfs.c, boot_pak.c are the native pak model after rest5 (0 addr hits); what is left is the address words their callers hold: `ghost_slot_arg(u32 n64)` (native/ghost.h, 6 caller files), `block_find` / `heap_free_here(u32 address)` (frontend/ghost_entry_images_release.c), `note_in_port(s32 id)`, the `note_n64` word of the PakNoteHandle (audio/profile_track_option_set.c), `N64_FRAME_ADDR` in fe10_carfns1.c `t_ff04`, the macro sites of pak_ghost_compress.c / pak_ghost_save.c and the ghost stream words: give the note image, the ghost stream and the pak handles typed members and byte buffers (records in tools/native/heap_types.spec) and pass pointers.',
-        'boot_online.c is in the function-pointer lane (its draw callback); its pak and byte-buffer address words are converted there.',
         'rumble_thread_main.c and pak_system_init.c: the early pass found Controller Pak sessions never leaving state 2 with rumble_thread_main blocked in a single-threaded osRecvMesg: every wait of the rumble, pak and SI path waits on the typed platform queue the matching sender uses.'],
     'resources': [
         'boot_res.c (`put_res_boot(…, u32 at)` writes a resource by N64 address; `load_sections`, `boot_res_power_on`, `boot_res_load_code(u32 rom, u32 dst)` fill the memory image that `n64_boot_import` reads; `boot_res_pi_read_n64` / `boot_res_load_by_rom_n64` take a host destination under an N64-named wrapper): loader output goes straight into the native heap / typed records (game/native/loaders), nothing is written into an image that is imported afterwards; the start-image loader that the snapshot path of the bridge used is removed with it.',

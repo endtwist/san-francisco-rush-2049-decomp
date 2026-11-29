@@ -925,8 +925,8 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801146A8+0x0	4	u32	u32:2	R	arr_801146A8[i].unk_0	unk_0			lap_table@0x80102F30;stunt_results_draw@frontend/fe10_ptend.c | array 0x801146A8 stride 0x4	
 0x801146AC+0x0	4	u32	u32:2	R	arr_801146AC[i].unk_0	unk_0			fe_cd_names@0x803A44FC;fe_md_players_draw@0x803A9EEC | array 0x801146AC stride 0x1	
 0x801146AC+0x0	4	u32	u32:16	R	arr_801146AC[i].unk_0	unk_0			b_803936A8_scoreboard_hud@battle/src/battle_hud.c;battle_results_draw@frontend/fe10_ptend.c;fe_cd_names@0x803A44FC;fe_md_9088@0x803A9088;fe_md_panel@0x803A7B58 (+9 more) | array 0x801146AC stride 0x4	
-0x801146BC	4	u32	u32:17	R	text	menu_shadow_a	N3.tsv	medium	lane: default shadow colour word the menu screens copy into 0x80118E28 via text_shadow_set | colour@frontend/fe10_trackdraw.c;colour_words@frontend/fe10_video.c;draw_rows@boot/boot_online.c;fe_cd_names@0x803A44FC;fe_cir_draw@0x803A5948 (+13 more)	
-0x801146C0	4	u32	u32:17	R	text	menu_shadow_b	N3.tsv	medium	lane: default shadow colour word the menu screens copy into 0x80118E2C via text_shadow_set | colour@frontend/fe10_trackdraw.c;colour_words@frontend/fe10_video.c;draw_rows@boot/boot_online.c;fe_cd_names@0x803A44FC;fe_cir_draw@0x803A5948 (+13 more)	
+0x801146BC	4	u32	u32:17	R	text	menu_shadow_a	N3.tsv	medium	lane: default shadow colour word the menu screens copy into 0x80118E28 via text_shadow_set | colour@frontend/fe10_trackdraw.c;colour_words@frontend/fe10_video.c;fe_cd_names@0x803A44FC;fe_cir_draw@0x803A5948 (+13 more)	
+0x801146C0	4	u32	u32:17	R	text	menu_shadow_b	N3.tsv	medium	lane: default shadow colour word the menu screens copy into 0x80118E2C via text_shadow_set | colour@frontend/fe10_trackdraw.c;colour_words@frontend/fe10_video.c;fe_cd_names@0x803A44FC;fe_cir_draw@0x803A5948 (+13 more)	
 0x801146E8	4	u32	s32:1/u32:5	RW	game_state_flags	game_state_flags	decomp include/game_globals.h	low	bsp_game_loop@boot/boot_spine.c;hud_obj_pool_init@0x800A5488 | decomp: s32	
 0x801146F0	1	s8	s8:6	RW	first	first	ours race/race_state.c:66 (G_FIRST)	medium	race_state_update@0x800FBF88;pre_go@race/race_state.c;race_state_update@0x800FBF88	
 0x801146F4	1	u8	s8:1/u8:4	RW	unk_801146F4	unk_801146F4			race_prepare_step@0x800FB2C8	
@@ -1045,7 +1045,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801164CA	2	s16	s16:1/u16:2	W	cheats	tire_scaling_value	N3.tsv	medium	lane: cheat_value[19] (menu mirror, s16 at 0x801164A4+2*i) of the TIRE SCALING cheat; cheats.c comment table, fe10_cheats VAL(19) | fe_cheats_screen@0x8039C910;toggle_byte@unlocks/cheats.c;unl_cheats_screen@unlocks/cheats.c | via param-extra mirror	
 0x801164CC	2	s16	s16:6/u16:4	RW	cheats	fog_color_value	N3.tsv	medium	lane: cheat_value[20] (menu mirror, s16 at 0x801164A4+2*i) of the FOG COLOR cheat; cheats.c comment table, fe10_cheats VAL(20) | fe_cheats_screen@0x8039C910;unl_cheats_screen@unlocks/cheats.c	
 0x801164D0+0x0	4	u32	u32:2	R	arr_801164D0[i].unk_0	unk_0			options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC | array 0x801164D0 stride 0x4	
-0x801164E8+0x0	4	u32	s32:1/u32:1	R	arr_801164E8[i].unk_0	unk_0			obj_new@boot/boot_online.c;options_menu_setup@0x800DABDC | array 0x801164E8 stride 0x4	
+0x801164E8+0x0	4	u32	s32:1/u32:1	R	arr_801164E8[i].unk_0	unk_0			options_menu_setup@0x800DABDC | array 0x801164E8 stride 0x4	
 0x8011650C+0x4	4	s32	s32:5	R	arr_8011650C[i].handle	handle	decomp struct field .handle (port generator comment)	low	options_menu_anim@0x800DA2C0 | array 0x8011650C stride 0x40	
 0x8011650C+0x8	4	f32	f32:18	RW	arr_8011650C[i].ang	ang	decomp struct field .ang (port generator comment)	low	options_menu_anim@0x800DA2C0;options_row_draw@0x8010A7A4;options_hud_list_draw@0x8010A8D0 | array 0x8011650C stride 0x40 | other decomp names OptionRow.angle	
 0x8011650C+0xC	0	(address passed)			arr_8011650C[i].unk_C	unk_C			options_menu_anim@0x800DA2C0 | array 0x8011650C stride 0x40	
@@ -1186,11 +1186,11 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80118E1C	1	s8	s8:3	RW	unk_80118E1C	unk_80118E1C			text_color_set@0x800B74A0	
 0x80118E20	4	u32	s32:27/u32:47	RW	justify	justify	ours hud/hud.h:28 (HUD_A_JUSTIFY)	high	prompt_box_title_three_options_draw@0x800DC99C;prompt_box_title_draw@0x800DC88C;prompt_box_title_two_options_draw@0x800DCDF4;battle_results_draw@frontend/fe10_ptend.c;text_draw_wrapped@0x800BE078 (+31 more) | "s32 text justification (1 = centre)" | also named A_JUSTIFY	
 0x80118E24	4	u32	s32:31/u32:48	RW	justify_v	justify_v	ours hud/hud.h:29 (HUD_A_JUSTIFY_V)	high	prompt_box_title_three_options_draw@0x800DC99C;prompt_box_title_draw@0x800DC88C;prompt_box_title_two_options_draw@0x800DCDF4;battle_results_draw@frontend/fe10_ptend.c;text_draw_wrapped@0x800BE078 (+32 more) | "s32" | also named A_JUSTIFY_V	
-0x80118E28	4	u32	u32:7/u8:1	RW	text	shadow_color_a	N3.tsv	high	lane: text_shadow_set copies its first colour here; text_color_set mode 22 blends it with shadow_color_b by the pulse amount | colour_words@frontend/fe10_video.c;text_color_set@0x800B74A0;draw_rows@boot/boot_online.c;fe_video_draw@0x8010F218;options_row_draw@0x8010A7A4 (+3 more)	union? u32/u8
+0x80118E28	4	u32	u32:7/u8:1	RW	text	shadow_color_a	N3.tsv	high	lane: text_shadow_set copies its first colour here; text_color_set mode 22 blends it with shadow_color_b by the pulse amount | colour_words@frontend/fe10_video.c;text_color_set@0x800B74A0;fe_video_draw@0x8010F218;options_row_draw@0x8010A7A4 (+3 more)	union? u32/u8
 0x80118E29	1	u8	u8:1	R	unk_80118E29	unk_80118E29			text_color_set@0x800B74A0	
 0x80118E2A	1	u8	u8:1	R	unk_80118E2A	unk_80118E2A			text_color_set@0x800B74A0	
 0x80118E2B	1	u8	u8:1	R	unk_80118E2B	unk_80118E2B			text_color_set@0x800B74A0	
-0x80118E2C	4	u32	u32:7/u8:1	RW	text	shadow_color_b	N3.tsv	high	lane: text_shadow_set copies its second colour here (see shadow_color_a) | colour_words@frontend/fe10_video.c;text_color_set@0x800B74A0;draw_rows@boot/boot_online.c;fe_video_draw@0x8010F218;options_row_draw@0x8010A7A4 (+3 more)	union? u32/u8
+0x80118E2C	4	u32	u32:7/u8:1	RW	text	shadow_color_b	N3.tsv	high	lane: text_shadow_set copies its second colour here (see shadow_color_a) | colour_words@frontend/fe10_video.c;text_color_set@0x800B74A0;fe_video_draw@0x8010F218;options_row_draw@0x8010A7A4 (+3 more)	union? u32/u8
 0x80118E2D	1	u8	u8:1	R	unk_80118E2D	unk_80118E2D			text_color_set@0x800B74A0	
 0x80118E2E	1	u8	u8:1	R	unk_80118E2E	unk_80118E2E			text_color_set@0x800B74A0	
 0x80118E2F	1	u8	u8:1	R	unk_80118E2F	unk_80118E2F			text_color_set@0x800B74A0	
@@ -1453,11 +1453,11 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80120EEC+0x18	4	f32	f32:2	R	arr_80120EEC[i].second	second	decomp struct field Curve.second (port generator comment)	low	wheel_surface_flags_update@0x800E7FA0 | array 0x80120EEC stride 0x1C	
 0x80121004	0	(address passed)			unk_80121004	unk_80121004			options_title_box_place@0x800DA174	
 0x80121018	0	(address passed)			unk_80121018	unk_80121018			options_screen_draw@0x8010AEAC	
-0x8012102C	0	(address passed)			s_cursor	s_cursor	ours boot/boot_online.c:78 (S_CURSOR)	medium	options_menu_setup@0x800DABDC;screen_build@boot/boot_online.c	
-0x80121034	0	(address passed)			s_b1	s_b1	ours boot/boot_online.c:79 (S_B1)	medium	options_menu_setup@0x800DABDC;screen_build@boot/boot_online.c	
-0x80121038	0	(address passed)			s_button_title	s_button_title	ours boot/boot_online.c:80 (S_BUTTON_TITLE)	medium	options_menu_setup@0x800DABDC;screen_build@boot/boot_online.c	
-0x80121048	0	(address passed)			s_button_select	s_button_select	ours boot/boot_online.c:81 (S_BUTTON_SELECT)	medium	options_menu_anim@0x800DA2C0	
-0x80121058	0	(address passed)			s_button	s_button	ours boot/boot_online.c:82 (S_BUTTON)	medium	options_menu_anim@0x800DA2C0	
+0x8012102C	0	(address passed)			s_cursor	s_cursor		medium	options_menu_setup@0x800DABDC	
+0x80121034	0	(address passed)			s_b1	s_b1		medium	options_menu_setup@0x800DABDC	
+0x80121038	0	(address passed)			s_button_title	s_button_title		medium	options_menu_setup@0x800DABDC	
+0x80121048	0	(address passed)			s_button_select	s_button_select		medium	options_menu_anim@0x800DA2C0	
+0x80121058	0	(address passed)			s_button	s_button		medium	options_menu_anim@0x800DA2C0	
 0x80121060	0	(address passed)			unk_80121060	unk_80121060			prompt_box_update@0x800DD4AC	
 0x80121070	0	(address passed)			unk_80121070	unk_80121070			prompt_box_update@0x800DD4AC	
 0x80121074	0	(address passed)			unk_80121074	unk_80121074			prompt_box_update@0x800DD4AC	
@@ -4340,10 +4340,10 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x803B65B0	4	u32	u32:1	R	unk_803B65B0	unk_803B65B0			fe_rec_draw@0x803923B0	overlay range (image A and B share it)
 0x803B65B4	4	u32	u32:1	R	unk_803B65B4	unk_803B65B4			fe_car_model@0x80390DCC	overlay range (image A and B share it)
 0x803B65B8	0	(address passed)			unk_803B65B8	unk_803B65B8			fe_menu_enter@boot/boot_menu.c	overlay range (image A and B share it)
-0x803B65DC	1	u8	s8:2/u8:6	RW	menu_ready	menu_ready	ours debugmenu/debugmenu.h:41 (DM_MENU_READY)	high	dm_main_menu_handler@debugmenu/debugmenu.c;fe_main_menu@boot/boot_frontend.c;fe_menu_enter@boot/boot_menu.c;t_dispatch@boot/boot_online.c | "s8 setup done"	overlay range (image A and B share it)
+0x803B65DC	1	u8	s8:2/u8:6	RW	menu_ready	menu_ready	ours debugmenu/debugmenu.h:41 (DM_MENU_READY)	high	dm_main_menu_handler@debugmenu/debugmenu.c;fe_main_menu@boot/boot_frontend.c;fe_menu_enter@boot/boot_menu.c	overlay range (image A and B share it)
 0x803B65E0	4	u32	u32:6	RW	menu_obj	menu_obj	ours debugmenu/debugmenu.h:42 (DM_MENU_OBJ)	high	fe_menu_enter@boot/boot_menu.c;menu_sounds_off@boot/boot_frontend.c;menu_teardown@debugmenu/debugmenu.c | "u32 extra UI object (freed on exit)"	overlay range (image A and B share it)
 0x803B65E4+0x0	1	s8	s8:2	R	item_table[i].unk_0	unk_0			dm_main_item_active@debugmenu/debugmenu.c;fe_main_item_active_8038F744@frontend/fe_draw_main_menu.c;fe_menu_row_enabled@0x8038F744 | array 0x803B65E4 stride 0x1 (ours debugmenu/debugmenu.h:35 (DM_ITEM_TABLE))	overlay range (image A and B share it)
-0x803B65E9	1	u8	u8:1	W	unk_803B65E9	unk_803B65E9			main_menu_row5@boot/boot_online.c	overlay range (image A and B share it)
+0x803B65E9	1	u8	u8:1	W	unk_803B65E9	unk_803B65E9				overlay range (image A and B share it)
 0x803B65F0+0x0	4	u32	u32:1	R	arr_803B65F0[i].unk_0	unk_0			fe_menu_enter@boot/boot_menu.c | array 0x803B65F0 stride 0x4	overlay range (image A and B share it)
 0x803B6610+0x0	4	u32	u32:2	R	menu_rec[i]	string_id	N4.tsv	medium	lane: fe_menu_enter indexes the string pointer table 0x803B65F0 with it (boot_menu.c) | fe_menu_enter@boot/boot_menu.c | array 0x803B6610 stride 0x3C (ours debugmenu/debugmenu.h:36 (DM_MENU_REC))	overlay range (image A and B share it)
 0x803B6610+0x4	4	s32	s32:3/u32:5	RW	menu_rec[i]	object_handle	N4.tsv	medium	lane: fe_menu_enter fills it when -1 with the scene object handle (boot_menu.c) | fe_menu_enter@boot/boot_menu.c;fe_menu_update@boot/boot_menu.c;menu_sounds_off@boot/boot_frontend.c;menu_teardown@debugmenu/debugmenu.c | array 0x803B6610 stride 0x3C (ours debugmenu/debugmenu.h:36 (DM_MENU_REC))	overlay range (image A and B share it)
@@ -5138,40 +5138,40 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x803BAE10	4	f32	f32:1	W	unk_803BAE10	unk_803BAE10			fe_track_setup@0x8038DFEC	overlay range (image A and B share it)
 0x803BAE14	4	f32	f32:1	W	unk_803BAE14	unk_803BAE14			fe_track_setup@0x8038DFEC	overlay range (image A and B share it)
 0x803BAE18	4	f32	f32:1	W	unk_803BAE18	unk_803BAE18			fe_track_setup@0x8038DFEC	overlay range (image A and B share it)
-0x807E0000	0	(address passed)			tlut_scratch	tlut_scratch	ours objects/test_oracle.c:430 (TLUT_SCRATCH)	high	screen_build@boot/boot_online.c | "synthetic TLUTs for palette types 0-8" | also named HR,SCR,T_BUF	
-0x807E0000+0x100	4	u32	u32:1	W	tlut_scratch[i].unk_100	unk_100			obj_new@boot/boot_online.c;obj_orient2@boot/boot_online.c;row_pill@boot/boot_online.c | array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
-0x807E0000+0x104	4	s32	s32:8	RW	tlut_scratch[i].unk_104	unk_104			host_init@boot/boot_online.c;obj_alpha@boot/boot_online.c;obj_free_all@boot/boot_online.c;obj_new@boot/boot_online.c;obj_show@boot/boot_online.c (+2 more) | array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH)) | via param-extra r	
-0x807E0000+0x108	4	f32	f32:4	RW	tlut_scratch[i].unk_108	unk_108			ease_flip@boot/boot_online.c;obj_new@boot/boot_online.c;row_pill@boot/boot_online.c | array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
-0x807E0000+0x10C	0	(address passed)			tlut_scratch[i].unk_10C	unk_10C			obj_new@boot/boot_online.c;obj_orient2@boot/boot_online.c | array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
-0x807E0000+0x130	4	f32	f32:1	W	tlut_scratch[i].unk_130	unk_130			obj_pos@boot/boot_online.c | array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
-0x807E0000+0x134	4	f32	f32:1	W	tlut_scratch[i].unk_134	unk_134			obj_pos@boot/boot_online.c | array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
-0x807E0000+0x138	4	f32	f32:1	W	tlut_scratch[i].unk_138	unk_138			obj_pos@boot/boot_online.c | array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
-0x807E0000+0x13C	4	u32	u32:1	W	tlut_scratch[i].unk_13C	unk_13C			obj_new@boot/boot_online.c | array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
-0x807E0000+0x13F	1	u8	u8:1	W	tlut_scratch[i].unk_13F	unk_13F			obj_alpha@boot/boot_online.c | array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	overlaps previous field
-0x807E0000+0x308	4	f32	f32:3	R	tlut_scratch[i].unk_308	unk_308			draw_rows@boot/boot_online.c;update_pills@boot/boot_online.c | array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
-0x807E0000+0x330	0	(address passed)			tlut_scratch[i].unk_330	unk_330			draw_rows@boot/boot_online.c | array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
-0x807E0000+0x334	4	f32	f32:1	R	tlut_scratch[i].unk_334	unk_334			update_pills@boot/boot_online.c | array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
-0x807E0000+0x708	4	f32	f32:1	W	tlut_scratch[i].unk_708	unk_708			update_pills@boot/boot_online.c | array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
-0x807E001C	4	u32	u32:1	W	unk_807E001C	unk_807E001C			screen_build@boot/boot_online.c	
-0x807E0090	1	u8	u8:1	W	unk_807E0090	unk_807E0090			cell@boot/boot_online.c	
-0x807E0091	1	u8	u8:1	W	unk_807E0091	unk_807E0091			cell@boot/boot_online.c	
-0x807E0092	1	u8	u8:1	W	unk_807E0092	unk_807E0092			cell@boot/boot_online.c	
-0x807E0093	1	u8	u8:1	W	unk_807E0093	unk_807E0093			cell@boot/boot_online.c	
-0x807E00A0	2	s16	s16:1	R	unk_807E00A0	unk_807E00A0			proj@boot/boot_online.c	
-0x807E00A2	2	s16	s16:1	R	unk_807E00A2	unk_807E00A2			proj@boot/boot_online.c	
-0x807E00B0	4	f32	f32:4	RW	unk_807E00B0	unk_807E00B0			follow@boot/boot_online.c;screen_build@boot/boot_online.c;update_pills@boot/boot_online.c | via param spd	
-0x807E00B4	4	f32	f32:3	RW	unk_807E00B4	unk_807E00B4			follow@boot/boot_online.c;screen_build@boot/boot_online.c;update_pills@boot/boot_online.c | via param-extra spd	
-0x807E0100	0	(address passed)			unk_807E0100	unk_807E0100			screen_build@boot/boot_online.c	
-0x807E0104	4	s32	s32:1	R	unk_807E0104	unk_807E0104			texture@boot/boot_online.c | via param r	
-0x807E0130	0	(address passed)			unk_807E0130	unk_807E0130			draw_title@boot/boot_online.c	
-0x807E0140	0	(address passed)			unk_807E0140	unk_807E0140			screen_build@boot/boot_online.c	
-0x807E0144	4	s32	s32:1	R	unk_807E0144	unk_807E0144			texture@boot/boot_online.c | via param-extra r	
-0x807E01C0	0	(address passed)			unk_807E01C0	unk_807E01C0			screen_build@boot/boot_online.c	
-0x807E01C4	4	s32	s32:1	R	unk_807E01C4	unk_807E01C4			texture@boot/boot_online.c | via param-extra r	
-0x807E0240	0	(address passed)			unk_807E0240	unk_807E0240			screen_build@boot/boot_online.c	
-0x807E0244	4	s32	s32:1	R	unk_807E0244	unk_807E0244			texture@boot/boot_online.c | via param-extra r	
-0x807E0248	4	f32	f32:2	RW	unk_807E0248	unk_807E0248			update_pills@boot/boot_online.c	
-0x807E0274	4	f32	f32:2	R	unk_807E0274	unk_807E0274			update_pills@boot/boot_online.c	
+0x807E0000	0	(address passed)			tlut_scratch	tlut_scratch	ours objects/test_oracle.c:430 (TLUT_SCRATCH)	high	"synthetic TLUTs for palette types 0-8" | also named HR,SCR,T_BUF	
+0x807E0000+0x100	4	u32	u32:1	W	tlut_scratch[i].unk_100	unk_100			array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
+0x807E0000+0x104	4	s32	s32:8	RW	tlut_scratch[i].unk_104	unk_104			array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH)) | via param-extra r	
+0x807E0000+0x108	4	f32	f32:4	RW	tlut_scratch[i].unk_108	unk_108			array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
+0x807E0000+0x10C	0	(address passed)			tlut_scratch[i].unk_10C	unk_10C			array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
+0x807E0000+0x130	4	f32	f32:1	W	tlut_scratch[i].unk_130	unk_130			array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
+0x807E0000+0x134	4	f32	f32:1	W	tlut_scratch[i].unk_134	unk_134			array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
+0x807E0000+0x138	4	f32	f32:1	W	tlut_scratch[i].unk_138	unk_138			array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
+0x807E0000+0x13C	4	u32	u32:1	W	tlut_scratch[i].unk_13C	unk_13C			array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
+0x807E0000+0x13F	1	u8	u8:1	W	tlut_scratch[i].unk_13F	unk_13F			array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	overlaps previous field
+0x807E0000+0x308	4	f32	f32:3	R	tlut_scratch[i].unk_308	unk_308			array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
+0x807E0000+0x330	0	(address passed)			tlut_scratch[i].unk_330	unk_330			array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
+0x807E0000+0x334	4	f32	f32:1	R	tlut_scratch[i].unk_334	unk_334			array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
+0x807E0000+0x708	4	f32	f32:1	W	tlut_scratch[i].unk_708	unk_708			array 0x807E0000 stride 0x40 (ours objects/test_oracle.c:430 (TLUT_SCRATCH))	
+0x807E001C	4	u32	u32:1	W	unk_807E001C	unk_807E001C				
+0x807E0090	1	u8	u8:1	W	unk_807E0090	unk_807E0090				
+0x807E0091	1	u8	u8:1	W	unk_807E0091	unk_807E0091				
+0x807E0092	1	u8	u8:1	W	unk_807E0092	unk_807E0092				
+0x807E0093	1	u8	u8:1	W	unk_807E0093	unk_807E0093				
+0x807E00A0	2	s16	s16:1	R	unk_807E00A0	unk_807E00A0				
+0x807E00A2	2	s16	s16:1	R	unk_807E00A2	unk_807E00A2				
+0x807E00B0	4	f32	f32:4	RW	unk_807E00B0	unk_807E00B0			via param spd	
+0x807E00B4	4	f32	f32:3	RW	unk_807E00B4	unk_807E00B4			via param-extra spd	
+0x807E0100	0	(address passed)			unk_807E0100	unk_807E0100				
+0x807E0104	4	s32	s32:1	R	unk_807E0104	unk_807E0104			via param r	
+0x807E0130	0	(address passed)			unk_807E0130	unk_807E0130				
+0x807E0140	0	(address passed)			unk_807E0140	unk_807E0140				
+0x807E0144	4	s32	s32:1	R	unk_807E0144	unk_807E0144			via param-extra r	
+0x807E01C0	0	(address passed)			unk_807E01C0	unk_807E01C0				
+0x807E01C4	4	s32	s32:1	R	unk_807E01C4	unk_807E01C4			via param-extra r	
+0x807E0240	0	(address passed)			unk_807E0240	unk_807E0240				
+0x807E0244	4	s32	s32:1	R	unk_807E0244	unk_807E0244			via param-extra r	
+0x807E0248	4	f32	f32:2	RW	unk_807E0248	unk_807E0248				
+0x807E0274	4	f32	f32:2	R	unk_807E0274	unk_807E0274				
 0x80000084+0x0	4	u32	u32:3	W	unk_80000084[i]	unk_80000084	trace		1 ports (0x80007E80) | array stride 0x4 x3 from trace	trace flat buffer
 0x80000104+0x0	4	u32	u32:3	W	unk_80000104[i]	unk_80000104	trace		1 ports (0x80007E80) | array stride 0x4 x3 from trace	trace flat buffer
 0x80000184+0x0	4	u32	u32:3	W	unk_80000184[i]	unk_80000184	trace		1 ports (0x80007E80) | array stride 0x4 x3 from trace	trace flat buffer

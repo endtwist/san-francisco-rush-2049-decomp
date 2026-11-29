@@ -53,8 +53,8 @@ SEEDS = [
         'game/memory/dma_list_start.c', 'game/input/pad_init.c', 'game/track/frame_task_submit.c', 'game/track/frame_event_dispatch.c',
         'game/race/race_load_slots_reset.c', 'game/frontend/sync_acquire_menu.c', 'game/cars/update_game_data.c',
         'game/audio/car_model_appearance_set.c')),
-    ('pak', 'Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system threads, and the online host page (boot_online)', L(
-        'game/boot/boot_libultra.*', 'game/boot/boot_pfs_rom.c', 'game/boot/boot_pfs.*', 'game/boot/boot_pak.c', 'game/boot/boot_online.c',
+    ('pak', 'Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system threads', L(
+        'game/boot/boot_libultra.*', 'game/boot/boot_pfs_rom.c', 'game/boot/boot_pfs.*', 'game/boot/boot_pak.c',
         'game/save/rumble_thread_main.c',
         'game/save/pak_*', 'game/save/ghost_*', 'game/save/circuit_*', 'game/save/code_bits_*', 'game/frontend/ghost_*', 'game/native/ghost.h', 'game/save/profile_*', 'game/save/records_*', 'game/save/option_default_get.c',
         'game/frontend/pak_*', 'game/frontend/profile_*', 'game/frontend/fe10_ptpak.c', 'game/frontend/fe10_ptrum.c', 'game/frontend/fe10_ptu.c',
@@ -89,7 +89,7 @@ ALWAYS = ('kernel', 'music302', 'image', 'crash')
 ALWAYS_FILES = ('game/boot/boot_spine.c', 'game/boot/boot_adapters.c', 'game/boot/boot.h', 'game/boot/boot_overlay.c')
 EXPLICIT = ('game/race/race_load.c', 'game/boot/boot_res.c', 'game/memory/res_slot_fixup.c', 'game/memory/res_chunks_init.c',
             'game/native/res_fill.c', 'game/boot/boot_libultra.c', 'game/boot/boot_pfs_rom.c', 'game/boot/boot_pfs.c', 'game/boot/boot_pak.c',
-            'game/boot/boot_online.c', 'game/save/rumble_thread_main.c')
+            'game/save/rumble_thread_main.c')
 
 # subsystem lanes for every file no seed takes: (key, title, directories, explicit files)
 SUBSYSTEMS = [
@@ -384,8 +384,7 @@ SPECIFIC = {
         'Unverified by the code phase, for the Test phase: taskrec as OSScTask (rdp_size points at a zero OSScSize), the audio path with no scheduler task, osAiSetNextBuffer taking a host pointer, the controller power-on wait on a local queue.'],
     'pak': [
         'boot_libultra.c (16 addr: `status_load`, `status_store`, `t_cont_init`, `t_get_rd` read and write the PIF RAM and the status words by address) and boot_pfs_rom.c (52 addr + 1 image: `ld_bytes`, `st_bytes`, `st_bytes_changed`, `pfs_open`, `pfs_close`, `cache_open`, `cache_close`, `inode_open`, `inode_close` take u32 addresses of the OSPfs / OSPfsState records and the 32 KB pak image) become native platform code on typed OSPfs / OSPfsState / OSContStatus / OSContPad and a typed pak image (byte arrays) of platform.h; the ROM-address entries that only tools/gate/pak_selftest.c and the diffcheck harness call (the __osPfs*, __osCont*Ram*, __osRepairPackId, __osGetId, __osSumcalc, osPfsChecker, corrupted, corrupted_init functions of `glue_functions`) get typed end-state definitions under the ROM name, and pak_selftest.c calls them directly. SI, PIF and pak access are host calls, not emulated PIF RAM at an address.',
-        'The registry macro sites of the note image and the ghost stream (pak_ghost_compress.c 7, pak_ghost_save.c 4 with N64_FRAME_ADDR, boot_online.c 13, and the pak_* callers): the callees (pak_block_checksum, pak_entry_alloc, pak_note_image_release, records_merge_player, ghost_record_insert, deflate_mem, pak_insert_poll) are typed C already, the call sites pass N64 buffer addresses because there are no typed byte arrays: give the note image and the ghost stream typed byte buffers (a record or array in tools/native/heap_types.spec) and pass pointers.',
-        'boot_online.c (36 addr, 13 macro sites, the online host page: a new feature, not original code) is plain host code on typed records and buffers after this lane.',
+        'The registry macro sites of the note image and the ghost stream (pak_ghost_compress.c 7, pak_ghost_save.c 4 with N64_FRAME_ADDR, and the pak_* callers): the callees (pak_block_checksum, pak_entry_alloc, pak_note_image_release, records_merge_player, ghost_record_insert, deflate_mem, pak_insert_poll) are typed C already, the call sites pass N64 buffer addresses because there are no typed byte arrays: give the note image and the ghost stream typed byte buffers (a record or array in tools/native/heap_types.spec) and pass pointers.',
         'rumble_thread_main.c and pak_system_init.c: the early pass found Controller Pak sessions never leaving state 2 with rumble_thread_main blocked in a single-threaded osRecvMesg (OS_MESG_BLOCK would block forever); make every wait of the rumble, pak and SI path a wait on the typed platform queue the matching sender uses (host lock rule of common_rules) and name the queue handles from platform.h.'],
     'resources': [
         'race_load.c (setup-done byte 0x80143A10, the ghost header and list tables, `heap_alloc_at(n64_map_host(OVL_A_START))`), boot_res.c (13 addr + 4 image: `put_res`, `load_sections`, `boot_res_power_on`, `boot_res_load_code`, `boot_res_pi_read_n64`, `boot_res_load_by_rom_n64`: the power-on image that n64_boot_import reads and the u32 destination addresses), res_slot_fixup.c, res_chunks_init.c (`pp_res_chunks_init(…u32 header)`), res_fill.c (1 addr: the loader block bytes) read typed records of game/native/loaders (nl_res.c, nl_objs.c, nl_dl.c ...) and res.h: spec roots and record types in tools/native/heap_types.spec where a loader word has none; a typed buffer or record instead of a destination address; the start-image loader that the snapshot path of the Mac bridge uses leaves with the image lane (its file list is `image.extra_files`).'],

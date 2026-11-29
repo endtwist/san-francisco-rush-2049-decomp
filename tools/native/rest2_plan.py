@@ -715,7 +715,7 @@ COMMON_RULES = [
 LEFT_MAP = [
     ('The address view itself (n64_mem_*, residue image, gc_mem_ops routing, n64_attach / n64_boot_import as an address space, pp_ld_/pp_st_ for game state)',
      'every lane removes its own uses; L16 (final) deletes the view: core/core.c, runtime/pp_rt.h, native/n64_ser.c address functions, the residue, gc_mem_ops, n64_attach / n64_boot_import as address space'),
-    ('Hand-written kernel and boot code on emulated kernel objects (boot_os, boot_libultra, boot_spine, boot_pfs, boot_inflate, boot_online, boot_gfx, boot_res, audio_thread, race_load, core.c, os_shim.c, shims.c, pp_registry.c)',
+    ('Hand-written kernel and boot code on emulated kernel objects (boot_os, boot_libultra, boot_spine, boot_pfs, boot_inflate, boot_gfx, boot_res, audio_thread, race_load, core.c, os_shim.c, shims.c, pp_registry.c)',
      'kernel lane (boot, audio_thread, race_load onto typed queues / threads / pak of platform.h; the 51 libultra / libgcc functions that have no C definition); the hub lane holds the boot files that call the hub callees; the final lane removes core/os_shim.c and runtime/shims and links platform.c'),
     ('Core-memory hand ports (input.c, debugmenu.c, ghost.c, texanim.c, physics/helpers.c, physics_host.c, ai_driver.c, anim_path.c; stunt.c and pak.c out of lib.mk)',
      'handports lane (the files are converted to the model; modes/stunt.c and modes/pak.c are not built: delete them or move them under modes/test/)'),
@@ -788,7 +788,7 @@ def build(args):
     kernel = [ln for ln in out_lanes if ln['theme'] == 'kernel'][0]
     kernel['no_c_functions'] = [r['addr'] + ' ' + r['name'] for r in nodef if r['disposition'] in ('write', 'folded')]
     kernel['tasks'] += [
-        'Move the hand kernel and boot code (boot_os, boot_libultra, boot_spine, boot_pfs, boot_inflate, boot_online, boot_gfx, boot_res, audio_thread, race_load) off emulated kernel objects: queues, threads, timers, pak and controllers are the typed objects of platform.h (OSMesgQueue, OSThread, OSPfs ...), the loaders are the typed loaders of res.h; the rom_osSendMesg / rom_osRecvMesg sites of every other lane call osSendMesg / osRecvMesg with `&queue`.',
+        'Move the hand kernel and boot code (boot_os, boot_libultra, boot_spine, boot_pfs, boot_inflate, boot_gfx, boot_res, audio_thread, race_load) off emulated kernel objects: queues, threads, timers, pak and controllers are the typed objects of platform.h (OSMesgQueue, OSThread, OSPfs ...), the loaders are the typed loaders of res.h; the rom_osSendMesg / rom_osRecvMesg sites of every other lane call osSendMesg / osRecvMesg with `&queue`.',
         'Write the %d ROM functions that have no C definition (`rom.no_c_definition`, dispositions write / folded) in C from the ROM disassembly (tools/dc), end-state style, typed over platform.h state, in game/libultra/; record the %d c-operator rows as decisions in design_decisions.tsv.' % (sum(1 for r in nodef if r['disposition'] in ('write', 'folded')), sum(1 for r in nodef if r['disposition'] == 'c-operator')),
     ]
     hand = [ln for ln in out_lanes if ln['theme'] == 'handports'][0]

@@ -16,7 +16,7 @@ f of car k" (game_car[i] with audio-options and split-view addresses inside it).
   B. mixed lanes (listed). An array whose fields' accessing functions (fieldlib.lane_of) fall into two or more lanes,
      the second owning >= 25% of the fields: members of different things share one base.
   C. name source mismatch (listed). The array's name came from our own code (name_source 'ours <file>:..') but no
-     accessor of any field lies in that file's lane (tlut_scratch: named from test_oracle.c, used by boot_online.c).
+     accessor of any field lies in that file's lane (for example tlut_scratch, named from test_oracle.c).
 Output: data/field_splits.tsv, data/array_real_counts.tsv, data/field_grouping_flags.tsv, state_map.tsv (split rows
 replace those of an earlier run).
 

@@ -154,216 +154,6 @@
     ]
    },
    {
-    "file": "game/boot/boot_online.c",
-    "class": "prod",
-    "addr": 36,
-    "cpu": 0,
-    "dispatch": 0,
-    "image": 0,
-    "macrocall": 13,
-    "bridge": 6,
-    "functions": [
-     {
-      "function": "hstr",
-      "lines": [
-       99,
-       107
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "hfix",
-      "lines": [
-       108,
-       114
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "gstr",
-      "lines": [
-       116,
-       116
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "gcopy",
-      "lines": [
-       117,
-       122
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "cell",
-      "lines": [
-       146,
-       150
-      ],
-      "addr": 4,
-      "code": {
-       "addr": 4
-      }
-     },
-     {
-      "function": "proj",
-      "lines": [
-       152,
-       158
-      ],
-      "addr": 4,
-      "code": {
-       "addr": 4
-      }
-     },
-     {
-      "function": "texture",
-      "lines": [
-       165,
-       171
-      ],
-      "addr": 3,
-      "code": {
-       "addr": 3
-      }
-     },
-     {
-      "function": "obj_new",
-      "lines": [
-       172,
-       184
-      ],
-      "addr": 4,
-      "code": {
-       "addr": 4
-      }
-     },
-     {
-      "function": "obj_show",
-      "lines": [
-       185,
-       191
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "obj_alpha",
-      "lines": [
-       192,
-       198
-      ],
-      "addr": 3,
-      "code": {
-       "addr": 3
-      }
-     },
-     {
-      "function": "obj_free_all",
-      "lines": [
-       216,
-       224
-      ],
-      "addr": 2,
-      "code": {
-       "addr": 2
-      }
-     },
-     {
-      "function": "screen_build",
-      "lines": [
-       353,
-       386
-      ],
-      "addr": 2,
-      "code": {
-       "addr": 2
-      }
-     },
-     {
-      "function": "row_pill",
-      "lines": [
-       413,
-       422
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "online_frame",
-      "lines": [
-       635,
-       649
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "draw_results",
-      "lines": [
-       811,
-       852
-      ],
-      "addr": 2,
-      "code": {
-       "addr": 2
-      }
-     },
-     {
-      "function": "main_menu_row5",
-      "lines": [
-       882,
-       888
-      ],
-      "addr": 3,
-      "code": {
-       "addr": 3
-      }
-     },
-     {
-      "function": "host_init",
-      "lines": [
-       890,
-       897
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     },
-     {
-      "function": "online_frame_post",
-      "lines": [
-       915,
-       922
-      ],
-      "addr": 1,
-      "code": {
-       "addr": 1
-      }
-     }
-    ]
-   },
-   {
     "file": "game/boot/boot_os.c",
     "class": "prod",
     "addr": 11,
@@ -3861,53 +3651,6 @@
      ],
      [
       "mode_exit",
-      1
-     ]
-    ]
-   },
-   {
-    "file": "game/boot/boot_online.c",
-    "class": "prod",
-    "macrocall": 13,
-    "functions": [
-     [
-      "obj_orient2",
-      4
-     ],
-     [
-      "text_at",
-      1
-     ],
-     [
-      "text_w",
-      1
-     ],
-     [
-      "cell",
-      1
-     ],
-     [
-      "proj",
-      1
-     ],
-     [
-      "ident",
-      1
-     ],
-     [
-      "texture",
-      1
-     ],
-     [
-      "obj_new",
-      1
-     ],
-     [
-      "screen_free",
-      1
-     ],
-     [
-      "screen_build",
       1
      ]
     ]
@@ -8388,27 +8131,6 @@
     "contract": false
    },
    {
-    "function": "gcopy",
-    "file": "game/boot/boot_online.c",
-    "params": [
-     {
-      "index": 2,
-      "type": "u32",
-      "name": "a",
-      "why": "pp_ld_u8"
-     }
-    ],
-    "returns_address": false,
-    "ret": "void",
-    "rom_name": null,
-    "rom_address": null,
-    "typed_alternative": [],
-    "registry_sites": 0,
-    "caller_files": 1,
-    "lane": "L03",
-    "contract": false
-   },
-   {
     "function": "ghost_slot_arg",
     "file": "game/native/ghost.h",
     "params": [
@@ -9233,27 +8955,6 @@
     "registry_sites": 0,
     "caller_files": 1,
     "lane": "L21",
-    "contract": false
-   },
-   {
-    "function": "texture",
-    "file": "game/boot/boot_online.c",
-    "params": [
-     {
-      "index": 0,
-      "type": "u32",
-      "name": "r",
-      "why": "pp_ld_s32"
-     }
-    ],
-    "returns_address": false,
-    "ret": "void",
-    "rom_name": null,
-    "rom_address": null,
-    "typed_alternative": [],
-    "registry_sites": 0,
-    "caller_files": 1,
-    "lane": "L03",
     "contract": false
    },
    {
@@ -10640,14 +10341,6 @@
     "lane": "L21",
     "uses": {
      "nb_get_u32": 3
-    },
-    "total": 3
-   },
-   {
-    "file": "game/boot/boot_online.c",
-    "lane": "L03",
-    "uses": {
-     "n64_map_host": 3
     },
     "total": 3
    },
@@ -15057,7 +14750,7 @@
    "key": "paka",
    "dedicated": "pak",
    "kind": "dedicated",
-   "title": "Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system threads, and the online host page (boot_online) (part 1 of 2)",
+   "title": "Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system threads (part 1 of 2)",
    "file_count": 25,
    "audit_hits": 106,
    "totals": {
@@ -15098,21 +14791,6 @@
      "weight": 49,
      "iface_callees": 0,
      "address_words": 0,
-     "early_failures": 0
-    },
-    {
-     "file": "game/boot/boot_online.c",
-     "class": "prod",
-     "audit_hits": 36,
-     "addr": 36,
-     "cpu": 0,
-     "dispatch": 0,
-     "image": 0,
-     "macrocall": 13,
-     "bridge": 6,
-     "weight": 138,
-     "iface_callees": 2,
-     "address_words": 3,
      "early_failures": 0
     },
     {
@@ -15520,30 +15198,6 @@
      "callers_outside_lane": []
     },
     {
-     "function": "gcopy",
-     "file": "game/boot/boot_online.c",
-     "typed_interface": [
-      "parameter 2 `a` (u32, pp_ld_u8): the typed pointer of the model object it addresses (a byte buffer for a block of bytes), not an N64 address"
-     ],
-     "params": [
-      {
-       "index": 2,
-       "type": "u32",
-       "name": "a",
-       "why": "pp_ld_u8"
-      }
-     ],
-     "returns_address": false,
-     "ret": "void",
-     "rom_name": null,
-     "rom_address": null,
-     "contract": false,
-     "typed_alternative": [],
-     "caller_files": 1,
-     "callers_in_lane": 1,
-     "callers_outside_lane": []
-    },
-    {
      "function": "ghost_slot_arg",
      "file": "game/native/ghost.h",
      "typed_interface": [
@@ -15757,30 +15411,6 @@
      "ret": "void",
      "rom_name": "_MakeMotorData",
      "rom_address": "0x8000A088",
-     "contract": false,
-     "typed_alternative": [],
-     "caller_files": 1,
-     "callers_in_lane": 1,
-     "callers_outside_lane": []
-    },
-    {
-     "function": "texture",
-     "file": "game/boot/boot_online.c",
-     "typed_interface": [
-      "parameter 0 `r` (u32, pp_ld_s32): the typed pointer of the model object it addresses (a byte buffer for a block of bytes), not an N64 address"
-     ],
-     "params": [
-      {
-       "index": 0,
-       "type": "u32",
-       "name": "r",
-       "why": "pp_ld_s32"
-      }
-     ],
-     "returns_address": false,
-     "ret": "void",
-     "rom_name": null,
-     "rom_address": null,
      "contract": false,
      "typed_alternative": [],
      "caller_files": 1,
@@ -16199,9 +15829,6 @@
     "game/audio/profile_track_option_set.c": {
      "n64_obj_at": 1
     },
-    "game/boot/boot_online.c": {
-     "n64_map_host": 3
-    },
     "game/frontend/fe10_carfns1.c": {
      "n64_map": 2,
      "n64_map_host": 4
@@ -16279,8 +15906,7 @@
     "Address words in real code (`address_word_users`: 84 uses in 19 files of this lane outside a registry thunk of n64_map / n64_map_host / n64_ptr / n64_obj_at / n64_cell / n64_win_* / nb_*): the object is held by a typed pointer of its model type and passed as one; no N64 address is built or read back.",
     "Fix the 1 failures of the early test pass listed in `early_test_fixes` (function, ROM address, category fault / value / overrun / music / perturbed, first words of the evidence; the source is tools/native/early_test.json of branch native/early-test): find the cause by reading the code against the ROM and fix it in the function (an out-of-domain input of a perturbed variant is fixed only when the ROM function behaves differently on it; a recorded-case fault is a bug of the code). The Test phase re-runs every listed function.",
     "boot_libultra.c (16 addr: `status_load`, `status_store`, `t_cont_init`, `t_get_rd` read and write the PIF RAM and the status words by address) and boot_pfs_rom.c (52 addr + 1 image: `ld_bytes`, `st_bytes`, `st_bytes_changed`, `pfs_open`, `pfs_close`, `cache_open`, `cache_close`, `inode_open`, `inode_close` take u32 addresses of the OSPfs / OSPfsState records and the 32 KB pak image) become native platform code on typed OSPfs / OSPfsState / OSContStatus / OSContPad and a typed pak image (byte arrays) of platform.h; the ROM-address entries that only tools/gate/pak_selftest.c and the diffcheck harness call (the __osPfs*, __osCont*Ram*, __osRepairPackId, __osGetId, __osSumcalc, osPfsChecker, corrupted, corrupted_init functions of `glue_functions`) get typed end-state definitions under the ROM name, and pak_selftest.c calls them directly. SI, PIF and pak access are host calls, not emulated PIF RAM at an address.",
-    "The registry macro sites of the note image and the ghost stream (pak_ghost_compress.c 7, pak_ghost_save.c 4 with N64_FRAME_ADDR, boot_online.c 13, and the pak_* callers): the callees (pak_block_checksum, pak_entry_alloc, pak_note_image_release, records_merge_player, ghost_record_insert, deflate_mem, pak_insert_poll) are typed C already, the call sites pass N64 buffer addresses because there are no typed byte arrays: give the note image and the ghost stream typed byte buffers (a record or array in tools/native/heap_types.spec) and pass pointers.",
-    "boot_online.c (36 addr, 13 macro sites, the online host page: a new feature, not original code) is plain host code on typed records and buffers after this lane.",
+    "The registry macro sites of the note image and the ghost stream (pak_ghost_compress.c 7, pak_ghost_save.c 4 with N64_FRAME_ADDR, and the pak_* callers): the callees (pak_block_checksum, pak_entry_alloc, pak_note_image_release, records_merge_player, ghost_record_insert, deflate_mem, pak_insert_poll) are typed C already, the call sites pass N64 buffer addresses because there are no typed byte arrays: give the note image and the ghost stream typed byte buffers (a record or array in tools/native/heap_types.spec) and pass pointers.",
     "rumble_thread_main.c and pak_system_init.c: the early pass found Controller Pak sessions never leaving state 2 with rumble_thread_main blocked in a single-threaded osRecvMesg (OS_MESG_BLOCK would block forever); make every wait of the rumble, pak and SI path a wait on the typed platform queue the matching sender uses (host lock rule of common_rules) and name the queue handles from platform.h."
    ]
   },
@@ -16289,7 +15915,7 @@
    "key": "pakb",
    "dedicated": "pak",
    "kind": "dedicated",
-   "title": "Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system threads, and the online host page (boot_online) (part 2 of 2)",
+   "title": "Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system threads (part 2 of 2)",
    "file_count": 25,
    "audit_hits": 1,
    "totals": {
@@ -16856,8 +16482,7 @@
     "Address words in real code (`address_word_users`: 42 uses in 13 files of this lane outside a registry thunk of n64_map / n64_map_host / n64_ptr / n64_obj_at / n64_cell / n64_win_* / nb_*): the object is held by a typed pointer of its model type and passed as one; no N64 address is built or read back.",
     "Fix the 11 failures of the early test pass listed in `early_test_fixes` (function, ROM address, category fault / value / overrun / music / perturbed, first words of the evidence; the source is tools/native/early_test.json of branch native/early-test): find the cause by reading the code against the ROM and fix it in the function (an out-of-domain input of a perturbed variant is fixed only when the ROM function behaves differently on it; a recorded-case fault is a bug of the code). The Test phase re-runs every listed function.",
     "boot_libultra.c (16 addr: `status_load`, `status_store`, `t_cont_init`, `t_get_rd` read and write the PIF RAM and the status words by address) and boot_pfs_rom.c (52 addr + 1 image: `ld_bytes`, `st_bytes`, `st_bytes_changed`, `pfs_open`, `pfs_close`, `cache_open`, `cache_close`, `inode_open`, `inode_close` take u32 addresses of the OSPfs / OSPfsState records and the 32 KB pak image) become native platform code on typed OSPfs / OSPfsState / OSContStatus / OSContPad and a typed pak image (byte arrays) of platform.h; the ROM-address entries that only tools/gate/pak_selftest.c and the diffcheck harness call (the __osPfs*, __osCont*Ram*, __osRepairPackId, __osGetId, __osSumcalc, osPfsChecker, corrupted, corrupted_init functions of `glue_functions`) get typed end-state definitions under the ROM name, and pak_selftest.c calls them directly. SI, PIF and pak access are host calls, not emulated PIF RAM at an address.",
-    "The registry macro sites of the note image and the ghost stream (pak_ghost_compress.c 7, pak_ghost_save.c 4 with N64_FRAME_ADDR, boot_online.c 13, and the pak_* callers): the callees (pak_block_checksum, pak_entry_alloc, pak_note_image_release, records_merge_player, ghost_record_insert, deflate_mem, pak_insert_poll) are typed C already, the call sites pass N64 buffer addresses because there are no typed byte arrays: give the note image and the ghost stream typed byte buffers (a record or array in tools/native/heap_types.spec) and pass pointers.",
-    "boot_online.c (36 addr, 13 macro sites, the online host page: a new feature, not original code) is plain host code on typed records and buffers after this lane.",
+    "The registry macro sites of the note image and the ghost stream (pak_ghost_compress.c 7, pak_ghost_save.c 4 with N64_FRAME_ADDR, and the pak_* callers): the callees (pak_block_checksum, pak_entry_alloc, pak_note_image_release, records_merge_player, ghost_record_insert, deflate_mem, pak_insert_poll) are typed C already, the call sites pass N64 buffer addresses because there are no typed byte arrays: give the note image and the ghost stream typed byte buffers (a record or array in tools/native/heap_types.spec) and pass pointers.",
     "rumble_thread_main.c and pak_system_init.c: the early pass found Controller Pak sessions never leaving state 2 with rumble_thread_main blocked in a single-threaded osRecvMesg (OS_MESG_BLOCK would block forever); make every wait of the rumble, pak and SI path a wait on the typed platform queue the matching sender uses (host lock rule of common_rules) and name the queue handles from platform.h."
    ]
   },

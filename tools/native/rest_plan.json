@@ -916,19 +916,6 @@
      "scheduled": false
     },
     {
-     "file": "game/boot/boot_online.c",
-     "uses": 57,
-     "defs": 6,
-     "kinds": {
-      "defs": 6,
-      "pp_st": 29,
-      "pp_ld": 24,
-      "CV": 2,
-      "pp_copy": 2
-     },
-     "scheduled": false
-    },
-    {
      "file": "game/boot/boot_sched.c",
      "uses": 129,
      "defs": 8,

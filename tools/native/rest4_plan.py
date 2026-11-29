@@ -54,12 +54,12 @@ SEEDS = [
         'game/boot/viewport_setup.c', 'game/boot/title_pos_calc.c', 'game/boot/frame_callback_add.c', 'game/boot/frame_callbacks_init.c',
         'game/boot/callback_init.c', 'game/boot/callback_return_true.c', 'game/boot/struct_callback_init.c', 'game/boot/blit_hide_callback.c',
         'game/boot/sfx_flag_set_effects_volume.c')),
-    ('queues', 'queues and threads that converted units name by literal address (audio, sound command, pad, DMA, rumble, pak, input frame) and the sound / online boot files', L(
+    ('queues', 'queues and threads that converted units name by literal address (audio, sound command, pad, DMA, rumble, pak, input frame) and the sound boot files', L(
         'game/audio/audio_thread.c', 'game/audio/audio_thread.h', 'game/audio/audio_thread_main.c', 'game/audio/sound_cmd_thread.c',
         'game/audio/audio_init.c', 'game/audio/audio_task_submit.c', 'game/audio/musyx/hw_ai_init.c', 'game/audio/musyx/hw_ai_thread.c',
         'game/modes/frame_submit_and_poll_inputs.c', 'game/modes/playgame_state_change.c', 'game/save/rumble_thread_main.c',
         'game/save/pak_system_init.c', 'game/memory/dma_thread_main.c', 'game/memory/dma_list_start.c', 'game/memory/dma_list_next.c',
-        'game/input/pad_init.c', 'game/boot/boot_gfx.c', 'game/boot/boot_online.c')),
+        'game/input/pad_init.c', 'game/boot/boot_gfx.c')),
     ('pak', 'Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs, boot_pak) and the pak callers', L(
         'game/boot/boot_libultra.c', 'game/boot/boot_pfs_rom.c', 'game/boot/boot_pfs.c', 'game/boot/boot_pfs.h', 'game/boot/boot_pak.c',
         'game/save/pak_*', 'game/save/ghost_*', 'game/save/circuit_*', 'game/save/code_bits_*')),
@@ -398,7 +398,7 @@ SPECIFIC = {
         'boot.h is owned by this lane only; the kernel lane and the queues lane ask for changes in their notes and do not edit it.'],
     'queues': [
         'The converted units that name a queue or thread by literal address (audio_thread, audio_thread_main, audio_init, hw_ai_init, hw_ai_thread, sound_cmd_thread, audio_task_submit, pad_init, dma_thread_main, rumble_thread_main, pak_system_init, frame_submit_and_poll_inputs, playgame_state_change: osCreateMesgQueue / osSendMesg / osRecvMesg / osCreateThread / osStartThread on 0x80xxxxxx) hold typed queue and thread handles of platform.h (names from the kernel lane: create them in one platform init function and pass them by pointer).',
-        'boot_gfx.c (26 addr, 4 dispatch) and boot_online.c (37 addr, 6 dispatch) become native platform and network code; the sound lock queue that boot_gfx creates is the MUTEX_SOUND lock only.'],
+        'boot_gfx.c (26 addr, 4 dispatch) becomes native platform code; the sound lock queue that boot_gfx creates is the MUTEX_SOUND lock only.'],
     'pak': [
         'boot_libultra.c (controller and SI: __osContGetInitData, osContStartReadData, __osPackRequestData, __osSi*, and the timers osSetTimer, __osInsertTimer, __osTimerInterrupt), boot_pfs_rom.c (the PFS routines: __osPfs*, __osCont*Ram*, __osRepairPackId, __osGetId, __osSumcalc), boot_pfs.c / boot_pfs.h and boot_pak.c as native platform code on typed OSPfs / OSPfsState / OSContStatus / OSContPad and the 32 KB pak image of platform.h. SI, PIF and pak access are host calls, not emulated PIF RAM at an address.',
         'The pak callers (save/pak_*, ghost_*, circuit_*, code_bits_* and the frontend ghost files of this lane) call the typed osPfs* functions of platform.c; the pf_* registry entries are deleted by the integrator after this lane.'],

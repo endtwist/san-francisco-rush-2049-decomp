@@ -743,8 +743,8 @@ COMMON_RULES = [
 ]
 
 LEFT_MAP = [
-    ('addr outside the test class that is game/boot (boot_pfs, boot_inflate, boot_spine, boot_os, boot_libultra, boot_online): the kernel, boot spine, PFS and inflate emulation on kernel objects at fixed addresses; platform.c defines the same names as core/os_shim.c and is not linked',
-     'L01 holds boot_os, boot_libultra, boot_spine, boot_inflate, boot_online, boot_gfx, boot_res, boot_sched (typed OSMesgQueue / OSThread / OSPiHandle objects of platform.h, typed spec roots for the kernel objects); L02 boot_pfs.c; L03 the ROM functions that have no C definition (game/libultra); L16 deletes core/os_shim.c and runtime/shims and links platform.c'),
+    ('addr outside the test class that is game/boot (boot_pfs, boot_inflate, boot_spine, boot_os, boot_libultra): the kernel, boot spine, PFS and inflate emulation on kernel objects at fixed addresses; platform.c defines the same names as core/os_shim.c and is not linked',
+     'L01 holds boot_os, boot_libultra, boot_spine, boot_inflate, boot_gfx, boot_res, boot_sched (typed OSMesgQueue / OSThread / OSPiHandle objects of platform.h, typed spec roots for the kernel objects); L02 boot_pfs.c; L03 the ROM functions that have no C definition (game/libultra); L16 deletes core/os_shim.c and runtime/shims and links platform.c'),
     ('addr in race_load.c: the loader words (setup-done byte 0x80143A10, ghost header and list tables) have no spec root or record type, and no typed res_request',
      'L03 (race_load.c with res_chunks_init.c and res_slot_fixup.c): spec roots and record types, then native members'),
     ('addr that is the view itself (pp_rt.h, shims.c, core.c, n64_ser.c, state.h, records.h, about 40 files with a few hits)',
@@ -905,7 +905,7 @@ def build(args):
     for ln in hub:
         ln['tasks'] += ['Hub callees (no typed alternative, many callers): %s. Each gets a typed interface (pointers / records instead of N64 address words) and all its callers change in this lane.' % ', '.join(sorted({x['function'] for x in ln['iface_callees'] if (x['callers']['files'] if 'sites' in x['callers'] and 'files' in x['callers'] else len(x['callers'])) > 8})),
                          'Sound lock (0x80142728): the registry queue boot_gfx creates and the host queue of host.c are two queues; all %d files that take it (listed in `sound_lock.files`) are in this lane and use mutex_take / mutex_give(MUTEX_SOUND) only; boot_gfx stops creating the registry queue.' % len(sound_lock_files),
-                         'Boot kernel files in this lane (boot_os, boot_libultra, boot_spine, boot_inflate, boot_online, boot_gfx, boot_res, boot_sched, boot_vi ...; %d of the %d address uses of game/boot): the queues, threads, timers and the PI device are the typed objects of platform.h (osCreateThread, osSendMesg, osRecvMesg, osCreateMesgQueue, osSetTimer ...); osPiStartDma and the PI reads of inflate_io_wait.c, dma_list_next.c and boot_inflate.c are replaced by the typed resource loaders of res.h (res_block_fill / res_decode); boot_os.c / core/os_shim.c are then unreferenced for the final lane to delete.' % (boot_hub, boot_all)]
+                         'Boot kernel files in this lane (boot_os, boot_libultra, boot_spine, boot_inflate, boot_gfx, boot_res, boot_sched, boot_vi ...; %d of the %d address uses of game/boot): the queues, threads, timers and the PI device are the typed objects of platform.h (osCreateThread, osSendMesg, osRecvMesg, osCreateMesgQueue, osSetTimer ...); osPiStartDma and the PI reads of inflate_io_wait.c, dma_list_next.c and boot_inflate.c are replaced by the typed resource loaders of res.h (res_block_fill / res_decode); boot_os.c / core/os_shim.c are then unreferenced for the final lane to delete.' % (boot_hub, boot_all)]
     final = [ln for ln in out_lanes if ln['theme'] == 'final'][0]
     final['after'] = [ln['id'] for ln in out_lanes if ln is not final]
     final['extra_files'] = EXTRA_FILES['final']
