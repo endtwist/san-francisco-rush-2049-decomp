@@ -14,9 +14,37 @@ _Static_assert(offsetof(...)) on every field. Left out:
   - a field whose name is a macro of game/ (it would be expanded inside the struct)
 Also writes data/record_table.tsv (type, struct, field, offset, width_kind, c_type, status) which rewrite_records.py reads.
 
-  python3 tools/refactor/gen_records_h.py [--check]
+  python3 tools/refactor/gen_records_h.py --check               the frozen header against its inputs (below); exit 0 iff it holds
+  python3 tools/refactor/gen_records_h.py --check-regenerate    the files equal what the generator writes from the working tree
+  python3 tools/refactor/gen_records_h.py --regenerate          write records.h, record_table.tsv and record_strides.tsv
+
+records.h, data/record_table.tsv and data/record_strides.tsv are frozen: the generator does not reproduce them, and
+--regenerate would make them worse. No game unit includes records.h any more (the native conversion replaced every LDR / STR
+site with native records); core_tests.sh builds its reference files with the reference commit's copy, and record_table.tsv is read by
+apply_names_s2.py and rewrite_records.py. The generator's output stopped matching for three reasons:
+  - 88a1d38b6 merged the rushtherock names (rec_fields_rr.tsv: Car from MODELDAT, CarData from CAR_DATA, SlotStatus,
+    StuntTrick) into names/rec_fields.tsv and did not regenerate. --check passed last at its parent 3e515ab46 and has failed
+    on main at every commit since (the rename commits below are on merged branches, not on main's first-parent line). A
+    regenerate now declares those fields (rec_Car grows from 43 members to 374, F_x .. TIRERWR_3_z), and their
+    struct names come back as key-derived placeholders (rec_Car_100, rec_CarData_232, ...: 146 placeholder names that the
+    readability gate counts, against 0 in the frozen header);
+  - one of its inputs is every macro of game/ (a field named after a macro is kept out), and the native conversion rewrote
+    game/: the macro `flags` of game/physics/car_physics.h went at the merge of native/rest2-L03 (83cfc90a1), so a
+    regenerate adds the 17 `flags` members the check had kept out;
+  - the header was then renamed in place with names_s2.tsv (c503d32d0, 65faa55d7) and given pp_mem.h by hand (ed0812185),
+    which a regenerate drops.
+--check checks what has to hold for the frozen header:
+  - every member of records.h has an offsetof _Static_assert, and the members and asserts of records.h are exactly the
+    `ok` rows of record_table.tsv (struct, field, offset, C type);
+  - every such row has a row of names/rec_fields.tsv (the authoritative field table) for its record type at its offset
+    with its width and C type; the type key is the one record_table.tsv gives, or the key names_s2.tsv renamed to it;
+  - every sizeof _Static_assert is the record_strides.tsv stride of its type and the data/arrays.tsv stride of its
+    element struct, and every record_strides.tsv row has one;
+  - records.h compiles on its own with its _Static_asserts (which tie the padding to the asserted offsets).
+The member names are not checked against rec_fields.tsv: the in-place renames went into records.h and record_table.tsv only.
+--check-regenerate last passed on main at 3e515ab46.
 """
-import argparse, collections, csv, os, re, sys
+import argparse, collections, csv, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -117,10 +145,127 @@ def build():
     return out
 
 
+def header_structs(h):
+    """the structs of records.h: {struct: {'members': [(field, C type, offset from the padding)], 'asserts': {field: offset},
+    'sizeof': asserted size or None}}"""
+    out = {}
+    for m in re.finditer(r'^typedef struct __attribute__\(\(packed\)\) (\w+)_s \{\n(.*?)\n\} \1;\n((?:_Static_assert\([^\n]*\n)*)', h, re.M | re.S):
+        st, body, asserts = m.group(1), m.group(2), m.group(3)
+        members, pos = [], 0
+        for d in body.split('\n'):
+            pad = re.match(r'^    u8 _pad[0-9A-F]+\[0x([0-9A-F]+)\];$', d)
+            mem = re.match(r'^    (\w+) (\w+);$', d)
+            if pad:
+                pos += int(pad.group(1), 16)
+            elif mem and mem.group(1) in CT:
+                members.append((mem.group(2), mem.group(1), pos))
+                pos += int(re.search(r'\d+', mem.group(1)).group()) // 8
+            else:
+                members.append((d.strip(), '?', pos))
+        offs = {a.group(1): int(a.group(2), 16) for a in re.finditer(r'offsetof\(%s, (\w+)\) == 0x([0-9A-F]+),' % st, asserts)}
+        sz = re.search(r'sizeof\(%s\) == 0x([0-9A-F]+),' % st, asserts)
+        out[st] = {'members': members, 'asserts': offs, 'sizeof': int(sz.group(1), 16) if sz else None}
+    return out
+
+
+def frozen_check():
+    """--check: the frozen records.h against record_table.tsv, record_strides.tsv, rec_fields.tsv and arrays.tsv, and compiled on its own"""
+    h = open(OUT_H).read()
+    structs = header_structs(h)
+    bad = []
+    if len(structs) != h.count('typedef struct'):
+        bad.append('records.h: %d typedef structs, %d of the form the check reads' % (h.count('typedef struct'), len(structs)))
+    table = [r for r in csv.DictReader(open(OUT_T), delimiter='\t') if r['status'] == 'ok']
+    rows = {(r['struct'], r['field']): r for r in table}
+    if len(rows) != len(table):
+        bad.append('record_table.tsv: %d ok rows, %d distinct (struct, field)' % (len(table), len(rows)))
+    type_of = {}
+    for r in table:
+        type_of.setdefault(r['struct'], set()).add(r['type'])
+    nm = 0
+    for st, s in sorted(structs.items()):
+        for f, t, pos in s['members']:
+            nm += 1
+            r = rows.get((st, f))
+            if t == '?':
+                bad.append('records.h %s: member line `%s` is not a C scalar member or a _pad' % (st, f))
+            elif f not in s['asserts']:
+                bad.append('records.h %s.%s: no offsetof _Static_assert' % (st, f))
+            elif s['asserts'][f] != pos:
+                bad.append('records.h %s.%s: the padding puts it at 0x%X, its _Static_assert says 0x%X' % (st, f, pos, s['asserts'][f]))
+            elif r is None:
+                bad.append('records.h %s.%s: no ok row in record_table.tsv' % (st, f))
+            elif (int(r['offset']), r['c_type']) != (s['asserts'][f], t):
+                bad.append('records.h %s.%s (%s at 0x%X): record_table.tsv has %s at 0x%X' % (st, f, t, s['asserts'][f], r['c_type'], int(r['offset'])))
+        for f in set(s['asserts']) - {m[0] for m in s['members']}:
+            bad.append('records.h %s: _Static_assert of %s, which is not a member' % (st, f))
+    for (st, f) in sorted(set(rows) - {(st, m[0]) for st, s in structs.items() for m in s['members']}):
+        bad.append('record_table.tsv %s.%s: ok row with no records.h member' % (st, f))
+    # the layout of every member: a rec_fields.tsv row of its record type at its offset with its width and C type
+    old_of = collections.defaultdict(set)
+    for l in open(os.path.join(HERE, 'names_s2.tsv')):
+        c = l.rstrip('\n').split('\t')
+        if len(c) > 2 and not l.startswith(('#', 'old\t')):
+            old_of[c[1]].add(c[0])
+    at = collections.defaultdict(set)
+    for r in load_fields():
+        at[(r['type'], int(r['offset']))].add((r['width_kind'], r['c_type']))
+    known = {k[0] for k in at}
+
+    def keys(t):
+        base, sep, rest = t.partition('+')
+        return [t] + [o + sep + rest for o in sorted(old_of.get(base, ())) if o + sep + rest in known]
+    for r in table:
+        ks = [k for k in keys(r['type']) if k in known]
+        if not ks:
+            bad.append('record_table.tsv %s.%s: record type %s has no rows in rec_fields.tsv' % (r['struct'], r['field'], r['type']))
+        elif not any((r['width_kind'], r['c_type']) in at[(k, int(r['offset']))] for k in ks):
+            bad.append('record_table.tsv %s.%s (%s %s at 0x%X): no rec_fields.tsv row of that width and type there for %s'
+                       % (r['struct'], r['field'], r['width_kind'], r['c_type'], int(r['offset']), '/'.join(ks)))
+    # strides: sizeof asserts against record_strides.tsv and arrays.tsv
+    strides = {}
+    for l in open(OUT_S).read().split('\n')[1:]:
+        if l:
+            t, n = l.split('\t')
+            strides[t] = int(n)
+    arr = array_strides()
+    sized = set()
+    for st, s in sorted(structs.items()):
+        ts = type_of.get(st, set())
+        if s['sizeof'] is None:
+            for t in ts & set(strides):
+                bad.append('records.h %s: record_strides.tsv gives %s stride %d, no sizeof _Static_assert' % (st, t, strides[t]))
+            continue
+        for t in ts:
+            sized.add(t)
+            ok = strides.get(t) == s['sizeof'] and any(arr.get(k.split('+')[0]) == s['sizeof'] for k in keys(t))
+            if not ok:
+                bad.append('records.h %s: sizeof asserted 0x%X; record_strides.tsv %s: %s, arrays.tsv %s: %s' % (
+                    st, s['sizeof'], t, strides.get(t), t.split('+')[0], arr.get(t.split('+')[0])))
+    for t in sorted(set(strides) - sized):
+        bad.append('record_strides.tsv %s: no records.h struct with a sizeof _Static_assert' % t)
+    inc = ['-I' + os.path.join(ROOT, 'game', 'runtime'), '-I' + os.path.join(ROOT, 'game', 'core'), '-I' + os.path.join(ROOT, 'game')]
+    cc = subprocess.run(['cc', '-std=gnu11', '-fsyntax-only', '-x', 'c', '-'] + inc, input='#include "records.h"\n',
+                        capture_output=True, text=True, timeout=120)
+    if cc.returncode:
+        bad.append('records.h does not compile on its own:\n' + cc.stderr[-2000:])
+    for b in bad[:40]:
+        print(b)
+    print('records.h (frozen): %d structs, %d members checked against record_table.tsv and rec_fields.tsv, %d strides against '
+          'record_strides.tsv and arrays.tsv, compiled on its own with its _Static_asserts: %s'
+          % (len(structs), nm, len(sized), 'OK' if not bad else '%d problems' % len(bad)))
+    return 1 if bad else 0
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--check', action='store_true')
+    ap = argparse.ArgumentParser(description='records.h is frozen since the native conversion: see the top of the file')
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument('--check', action='store_true', help='check the frozen records.h against its tables, and compile it')
+    g.add_argument('--check-regenerate', action='store_true', help='compare the files with what the generator writes from this tree')
+    g.add_argument('--regenerate', action='store_true', help='write the three files from this tree')
     a = ap.parse_args()
+    if a.check:
+        return frozen_check()
     types = build()
     L = ['/* GENERATED by tools/refactor/gen_records_h.py from tools/refactor/names/rec_fields.tsv -- do not edit.',
          ' *',
@@ -186,9 +331,10 @@ def main():
     txt = apply_names_s2.rename_text(txt, records_h=True)
     ttxt = apply_names_s2.rename_text(ttxt)
     stxt = '\n'.join(S) + '\n'
-    if a.check:
+    if a.check_regenerate:
         ok = open(OUT_H).read() == txt and open(OUT_T).read() == ttxt and open(OUT_S).read() == stxt
-        print('records.h up to date' if ok else 'records.h STALE')
+        print('records.h / record_table.tsv / record_strides.tsv up to date' if ok else 'records.h / record_table.tsv / record_strides.tsv '
+              'differ from what the generator writes from this tree (as they have since 88a1d38b6: see the top of gen_records_h.py)')
         return 0 if ok else 1
     open(OUT_H, 'w').write(txt)
     open(OUT_T, 'w').write(ttxt)
