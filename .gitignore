@@ -1,9 +1,45 @@
 # ---------------------------------------------------------------------------
-# Publishing policy (owner decision 2026-11-08): this public repo carries code,
-# tools, references and EXTRACTED ASSETS. It never carries ROMs, disc images, RAM
-# dumps (incl. memory-excerpt test fixtures and app memory snapshots) or game
-# screenshots. Bring your own ROM; tests that need dumps SKIP.
+# Publishing policy (owner decision): this public repo carries code, tools and references. It carries
+# no data derived from the cartridge or from other game discs: no ROMs, disc images, RAM dumps (incl.
+# memory-excerpt test fixtures and app memory snapshots), extracted game data or exported assets.
+# ./extract.sh writes the game data from your own ROM into the ignored paths below. Tests that need
+# dumps SKIP.
 # ---------------------------------------------------------------------------
+
+# Extracted from your ROM by ./extract.sh (tools/extract/extract_rom.py)
+/Rush2049-Mac/Resources/data/
+/Rush2049-Mac/Resources/ui/
+/assets/audio/*
+!/assets/audio/README.md
+/assets/cut/
+# Optional texture packs and models (Rush2049-Mac/Resources/README.md)
+/Rush2049-Mac/Resources/textures/
+/Rush2049-Mac/Resources/models/
+# Exported from emulator captures, Dreamcast GD-ROMs and arcade disk images (assets/README.md)
+/assets/tracks/
+/assets/cars/
+/assets/png/
+/assets/models/
+/assets/dc_cut/*
+!/assets/dc_cut/raw/
+/assets/dc_cut/raw/*
+!/assets/dc_cut/raw/hashes.json
+!/assets/dc_cut/raw/hashes.md
+/assets/arcade_cut/*/*
+!/assets/arcade_cut/*/README.md
+/tools/content/meshes/
+# Test fixtures cut from emulator RAM or from the ROM
+game/race/fixtures/*.fix
+tools/track/mirror/fixtures/*.pages
+tools/track/mirror/fixtures/*.pages.start
+game/hud/fixtures/*.hifx
+game/audio/fixtures/*.lz
+game/audio/fixtures/*.s16
+tools/content/fixtures/rice_*
+tools/content/fixtures/t1_texture_slices.json
+game/objects/assets/*_anim_paths.json
+game/physics/upstream/*_disasm.txt
+tools/objects/disasm/dis_*.txt
 
 # ROMs and boot ROMs
 *.z64
