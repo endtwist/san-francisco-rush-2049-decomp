@@ -14,8 +14,10 @@ Each replacement page is the N64 page at 2x with every N64 glyph box filled by t
 character code (repack): the Dreamcast boxes are not 2x the N64 boxes (different packing, +-1-3 texels), so the
 glyph's ink is placed in its 2x box horizontally centred on the N64 glyph's ink and vertically on the font's
 baseline (font_fit), inside a one-texel empty gutter where another box touches (gutters), resampled to fit where it
-is wider. MENULG's capitals are 18 texels where 2x the N64's are 22, so that font is stretched to match; glyphs
-drawn at another height (MENUMD's low colon) keep the N64 glyph, enlarged. The N64 metrics (advances, kerning)
+is wider. The glyphs keep their own size: MENULG's capitals are 18 texels where 2x the N64's are 22, and they stand on
+the N64 baseline (the owner's choice over stretching them to 22). Glyphs
+drawn at another height (the low colons of MENULG and MENUMD) are realigned: their ink centred vertically on 2x the N64
+glyph's ink. Only a code the Dreamcast font lacks keeps the N64 glyph, enlarged. The N64 metrics (advances, kerning)
 stay the game's, so text lands where the game puts it. Alpha is scaled by 13/15: the N64 I4 fonts top out at 13,
 the Dreamcast ones at 15.
 
@@ -53,11 +55,12 @@ SLOTS = [
 ]
 SCALE = 2
 ALPHA_SCALE = 13 / 15
+MIN_ROOM = 2         # 2x texels a glyph box keeps for ink between its gutters (kept_gutters)
 GUTTER = 1           # empty 2x texels on each side of every glyph box (repack)
-MAX_SQUEEZE = 0.25   # the most (a fraction) a glyph's ink is resampled narrower (shorter) to keep its gutters
-SIZE_TOLERANCE = 0.10  # a font is rescaled when its glyphs are more than this far from 2x the N64's
-SHAPE_TOLERANCE = 3    # 2x texels a glyph's ink top or bottom may sit from 2x the N64's before the N64 glyph is kept
+SIZE_TOLERANCE = 0.10  # a font whose glyphs are more than this far from 2x the N64's height is of another height
+SHAPE_TOLERANCE = 3    # 2x texels a glyph's ink top or bottom may sit from 2x the N64's before it is realigned on the N64's
 INK = 0.25           # coverage that counts as ink when measuring a font's size and baseline
+SOLID = 0.99         # coverage of a texel whose grey is the ink's (page_rgba)
 COVERED = 1 / 32     # coverage that counts when cutting out, centring and checking a glyph (its faint edges too)
 KEY_MAGIC = b'R2049TEX1'
 TEX_TYPE_I, TEX_TYPE_IA = 4, 3
@@ -183,10 +186,10 @@ def ink_box(alpha, glyph):
 
 
 def font_fit(n64_page_alpha, n64_glyphs, dc_alpha, dc_glyphs):
-    """(scale_x, scale_y, baseline offset) that take the Dreamcast glyphs to 2x the N64 ones: the scales are 1 unless the
-    median ink width (height) of the reference glyphs differs from 2x the N64's by more than SIZE_TOLERANCE (MENULG's
-    capitals are 18 texels tall where 2x the N64's are 22); the offset (rows, after scaling about the box top) is the
-    median of 2x the N64 ink bottom minus the Dreamcast ink bottom."""
+    """(same height, baseline offset) of the Dreamcast glyphs against 2x the N64 ones. The glyphs keep their own size:
+    `same height` is whether the median ink height of the reference glyphs is within SIZE_TOLERANCE of 2x the N64's
+    (MENULG's capitals are 18 texels tall where 2x the N64's are 22: not the same); the offset (rows) is the median of 2x
+    the N64 ink bottom minus the Dreamcast ink bottom, which puts the Dreamcast glyphs on the N64 baseline."""
     pairs = []
     for code in REFERENCE_CODES:
         if code in n64_glyphs and code in dc_glyphs:
@@ -195,14 +198,10 @@ def font_fit(n64_page_alpha, n64_glyphs, dc_alpha, dc_glyphs):
             if n and d:
                 pairs.append((n, d))
     if not pairs:
-        return 1.0, 1.0, 0
-
-    def ratio(axis):
-        r = float(np.median([SCALE * (n[axis][1] - n[axis][0]) / (d[axis][1] - d[axis][0]) for n, d in pairs]))
-        return r if abs(r - 1) > SIZE_TOLERANCE else 1.0
-    sx, sy = ratio(0), ratio(1)
-    dy = int(np.round(np.median([SCALE * n[1][1] - d[1][1] * sy for n, d in pairs])))
-    return sx, sy, dy
+        return True, 0
+    height_ratio = float(np.median([SCALE * (n[1][1] - n[1][0]) / (d[1][1] - d[1][0]) for n, d in pairs]))
+    dy = int(np.round(np.median([SCALE * n[1][1] - d[1][1] for n, d in pairs])))
+    return abs(height_ratio - 1) <= SIZE_TOLERANCE, dy
 
 
 def resampled(g, width, height):
@@ -250,16 +249,39 @@ def trim_faint(ink, axis, limit):
 
 
 def kept_gutters(glyphs, code, ink_width, ink_height):
-    """gutters() of the glyph, less those that would squeeze ink of this size by more than MAX_SQUEEZE (a narrow '1'
-    to a hairline): those are left out, per axis."""
+    """The glyph's gutters(), on every side another box touches, however narrow its ink: the renderer's texture rectangles
+    filter half a texel past their box, so ink in a box's edge row or column shows beside the glyph that touches it (a
+    ';' let into its edge drew a tick beside the '1' of LAP 1/3). Ink wider than the room is resampled to fit; only a box
+    too small to keep MIN_ROOM texels between its gutters goes without them on that axis."""
     _, x0, y0, x1, y1 = glyphs[code]
     bw, bh = (x1 - x0 + 1) * SCALE, (y1 - y0 + 1) * SCALE
     gl, gr, gt, gb = gutters(glyphs, code)
-    if ink_width - (bw - gl - gr) > MAX_SQUEEZE * ink_width:
+    if bw - gl - gr < MIN_ROOM:
         gl = gr = 0
-    if ink_height - (bh - gt - gb) > MAX_SQUEEZE * ink_height:
+    if bh - gt - gb < MIN_ROOM:
         gt = gb = 0
     return gl, gr, gt, gb
+
+
+def baseline_raise(n64_glyphs, dc_alpha, dc_glyphs, dy):
+    """2x texels the shared baseline goes up from the N64's so that every reference glyph's ink (faint edges included)
+    stays clear of its box's bottom gutter (kept_gutters); at most SHAPE_TOLERANCE."""
+    need = 0
+    for code in REFERENCE_CODES:
+        if code not in n64_glyphs or code not in dc_glyphs:
+            continue
+        _, dx0, dy0, dx1, dy1 = dc_glyphs[code]
+        g = dc_alpha[dy0:dy1 + 1, dx0:dx1 + 1]
+        cols, rows = ink_extent(g, 0, COVERED), ink_extent(g, 1, COVERED)
+        solid_cols, solid_rows = ink_extent(g, 0), ink_extent(g, 1)
+        if not (cols and rows and solid_cols and solid_rows):
+            continue
+        _, x0, y0, x1, y1 = n64_glyphs[code]
+        bh = (y1 - y0 + 1) * SCALE
+        _, _, gt, gb = kept_gutters(n64_glyphs, code, solid_cols[1] - solid_cols[0], solid_rows[1] - solid_rows[0])
+        if rows[1] - rows[0] <= bh - gt - gb:
+            need = max(need, rows[1] + dy - (bh - gb))
+    return min(need, SHAPE_TOLERANCE)
 
 
 def repack(stem, pages, n64_glyphs, dc_alpha, dc_glyphs):
@@ -269,9 +291,13 @@ def repack(stem, pages, n64_glyphs, dc_alpha, dc_glyphs):
     vertically by the font's baseline offset. Where that ink rectangle runs past the box inside its gutters (gutters()),
     it is resampled to fit (the Dreamcast boxes are not exactly 2x the N64 ones: a texel or two either way)."""
     page_alpha = [p.alpha for p in pages]
-    sx, sy, dy = font_fit(page_alpha, n64_glyphs, dc_alpha, dc_glyphs)
+    same_height, n64_dy = font_fit(page_alpha, n64_glyphs, dc_alpha, dc_glyphs)
+    # one vertical offset for every glyph, so all letters share one baseline: the N64 baseline, raised as far as the
+    # flat-bottomed glyphs need to clear their bottom gutters (a glyph slid on its own would sit off the line)
+    dy = n64_dy - baseline_raise(n64_glyphs, dc_alpha, dc_glyphs, n64_dy)
     out = [np.zeros((p.height * SCALE, p.width * SCALE)) for p in pages]
-    notes = {'scale': [round(sx, 3), round(sy, 3)], 'baseline_offset': dy, 'missing': [], 'n64_kept': [], 'faint_trimmed': {}, 'fitted': {}}
+    notes = {'same_height': same_height, 'baseline_offset': dy, 'missing': [], 'realigned': [], 'faint_trimmed': {}, 'fitted': {},
+             'slid': []}
     for code, (b, x0, y0, x1, y1) in sorted(n64_glyphs.items()):
         if b >= len(pages):
             continue
@@ -286,17 +312,20 @@ def repack(stem, pages, n64_glyphs, dc_alpha, dc_glyphs):
         ink = top = None
         if cols:
             ink = g[rows[0]:rows[1], cols[0]:cols[1]]
-            if (sx, sy) != (1.0, 1.0):
-                ink = resampled(ink, max(1, round(ink.shape[1] * sx)), max(1, round(ink.shape[0] * sy)))
-            top = int(np.round(rows[0] * sy)) + dy
+            top = rows[0] + dy
             # the solid ink's top and bottom (faint edges aside) against 2x the N64's
             n_solid, d_solid = ink_extent(n64_box, 1), ink_extent(g, 1)
-            if n_solid and d_solid and max(abs(int(np.round(d_solid[0] * sy)) + dy - SCALE * n_solid[0]),
-                                           abs(int(np.round(d_solid[1] * sy)) + dy - SCALE * n_solid[1])) > SHAPE_TOLERANCE:
-                ink = None   # drawn differently (MENUMD's colon sits low): the N64 glyph reads as the game meant it
-                notes['n64_kept'].append(code)
+            # (a font of another height is judged by the bottom only: its tops differ by the size)
+            if n_solid and d_solid and max(abs(d_solid[0] + dy - SCALE * n_solid[0]) if same_height else 0,
+                                           abs(d_solid[1] + dy - SCALE * n_solid[1])) > SHAPE_TOLERANCE:
+                # placed differently (MENULG's and MENUMD's colons sit low): the Dreamcast glyph realigned, its solid ink
+                # centred vertically on 2x the N64 glyph's solid ink (horizontally it is centred on the N64 ink below)
+                solid_top = d_solid[0] - rows[0]
+                solid_height = d_solid[1] - d_solid[0]
+                top = int(np.floor(SCALE * (n_solid[0] + n_solid[1]) / 2 - solid_height / 2 - solid_top + 0.5)) + dy - n64_dy
+                notes['realigned'].append(code)
         if ink is None:
-            # no Dreamcast glyph (or an empty or differently drawn one): the N64 glyph, enlarged
+            # no Dreamcast glyph (or an empty one): the N64 glyph, enlarged
             box[:] = np.kron(n64_box, np.ones((SCALE, SCALE)))
             if g is None:
                 notes['missing'].append(code)
@@ -317,8 +346,14 @@ def repack(stem, pages, n64_glyphs, dc_alpha, dc_glyphs):
             w, h = ink.shape[1], ink.shape[0]
             # the ink rectangle, slid inside [gl, bw - gr) when it fits, else trimmed to it (and the ink resampled)
             left = min(max(left, gl), bw - gr - w) if w <= bw - gl - gr else gl
-            top = min(max(top, gt), bh - gb - h) if h <= bh - gt - gb else gt
-            right, bottom = min(left + w, bw - gr), min(top + h, bh - gb)
+            # vertically the ink keeps the shared baseline: ink that runs into the top gutter is resampled shorter from
+            # the top down; only ink that runs past the bottom gutter is slid up (off the baseline: descenders, marks)
+            bottom = top + h
+            if bottom > bh - gb:
+                bottom = bh - gb
+                notes['slid'].append(code)
+            top = max(min(bottom - h, bottom - 1), gt) if bottom - h >= gt else gt
+            right = min(left + w, bw - gr)
             if (right - left, bottom - top) != (w, h):
                 notes['fitted'][code] = max(w - (right - left), h - (bottom - top))
                 ink = resampled(ink, right - left, bottom - top)
@@ -328,14 +363,29 @@ def repack(stem, pages, n64_glyphs, dc_alpha, dc_glyphs):
 
 
 def page_rgba(page, coverage):
-    """The replacement texels as the renderer takes them (RGBA8, like the decode of the page's format):
-    I4: r = g = b = a = intensity; IA8: grey and alpha, the grey following the coverage as the N64 fonts' do."""
+    """The replacement texels as the renderer takes them (RGBA8, like the decode of the page's format): I4: r = g = b =
+    a = intensity; IA8: grey and alpha, the grey following the coverage as the N64 fonts' do. The game's combiner
+    multiplies the texel grey by its text colour and blends by the alpha (non-premultiplied), so a partly covered texel
+    draws darker: that is the letters' contrast on a button of their own colour (the highlighted row's yellow on yellow),
+    and it is kept. Only the empty texels (alpha 0) take the grey of the nearest solid ink texel (bleed_grey): at 2x the
+    bilinear filter samples them beside every glyph edge, and black there drew a dark stripe beside a narrow 'I'."""
     a = np.clip(coverage * ALPHA_SCALE, 0, 1)
     v = np.round(a * 255).astype(np.uint8)
+    grey = np.where(coverage > 0, v, bleed_grey(v, coverage))
     if page.tex_type == TEX_TYPE_I:
-        return np.stack([v, v, v, v], -1)
+        return np.stack([grey, grey, grey, v], -1)
     alpha = np.round(np.clip(coverage, 0, 1) * 255).astype(np.uint8)
-    return np.stack([v, v, v, alpha], -1)
+    return np.stack([grey, grey, grey, alpha], -1)
+
+
+def bleed_grey(grey, coverage):
+    """grey with every texel given the grey of the nearest fully covered texel (SOLID)."""
+    from scipy import ndimage
+    solid = coverage >= SOLID
+    if not solid.any():
+        return grey
+    _, (iy, ix) = ndimage.distance_transform_edt(~solid, return_indices=True)
+    return grey[iy, ix]
 
 
 def review_sheet(path, rows):
@@ -380,10 +430,11 @@ def main():
             review_sheet(os.path.join(args.review, 'font_%s.png' % dc_stem),
                          [(p.key, p.alpha, c) for p, c in zip(pages, covs)])
         report[font_res] = dict(dreamcast=dc_stem, keys=keys, **notes)
-        print('[fonts] %s <- %s: %d page(s) %s, scale %.3f x %.3f, baseline %+d, %d glyph(s) resampled to fit (by at most %d texel(s)), N64 glyph kept for %s%s' % (
-            font_res, dc_stem, len(pages), ' '.join(keys), notes['scale'][0], notes['scale'][1], notes['baseline_offset'],
+        print('[fonts] %s <- %s: %d page(s) %s, %s, baseline %+d, %d glyph(s) resampled to fit (by at most %d texel(s)), realigned on the N64 ink: %s%s' % (
+            font_res, dc_stem, len(pages), ' '.join(keys), 'same height' if notes['same_height'] else 'another height',
+            notes['baseline_offset'],
             len(notes['fitted']), max(notes['fitted'].values(), default=0),
-            ''.join(chr(c) if c < 128 else bytes([c]).decode('mac_roman') for c in notes['n64_kept']) or 'none',
+            ''.join(chr(c) if c < 128 else bytes([c]).decode('mac_roman') for c in notes['realigned']) or 'none',
             (', no Dreamcast glyph for %s' % notes['missing']) if notes['missing'] else ''), flush=True)
     with open(os.path.join(args.out, 'fonts.json'), 'w') as f:
         json.dump(report, f, indent=1, sort_keys=True)
