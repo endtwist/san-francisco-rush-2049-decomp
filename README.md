@@ -148,7 +148,8 @@ shared.
    Or set it once with `defaults write Rush2049 Pack <folder>`; `RUSH_PACK=0` turns it off for a run. The
    Windows app reads the pack's textures with `RUSH_PACK` too, but not its car bodies.
 
-What you get: about a third of each race track's textures at a higher resolution, and the Dreamcast bodies of
+What you get: about a third of each race track's textures at a higher resolution, the menu and HUD fonts redrawn
+at twice the resolution from the Dreamcast fonts (with `--dc`), and the Dreamcast bodies of
 eight cars (FORMULA 1, 8-BALL, ROCKET ZX, SUPER GT, BRUISER, LOCUST LX, GX-2, MINI XS), recoloured to whatever
 N64 paint the car has. The other five keep their N64 bodies. `references/remaster-car-models.md` explains how the
 bodies are made and drawn.
