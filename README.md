@@ -7,9 +7,8 @@ Every function the game runs has been decompiled, 1,664 in all, and each one has
 the original machine code. The apps boot the game from power-on and play all of it: the menus, single
 race, practice, ghost races, circuits, stunt, obstacle courses and battle.
 
-The repository includes the game data extracted from the cartridge (textures, models, audio and the
-game's data files), so you don't need a ROM to build or play. It does not include the ROM itself or any
-of the original compiled code.
+The repository holds no game data and none of the original compiled code. You need your own copy of the
+San Francisco Rush 2049 (USA) cartridge as a ROM file; one command extracts the game data from it.
 
 ## Screenshots
 
@@ -33,6 +32,20 @@ cartridge code; [How it works](#how-it-works) explains how that is checked.
 
 ## Building
 
+You need your own San Francisco Rush 2049 (USA) ROM (`.z64`, `.n64` or `.v64`) and Python 3.
+
+1. Clone the repository.
+2. Extract the game data from your ROM:
+
+   ```sh
+   ./extract.sh path/to/rom.z64
+   ```
+
+   Without a path it looks for the ROM in the repository folder, then in `~/Downloads`. It checks that
+   the ROM is the USA release and writes the game data to `Rush2049-Mac/Resources`, which both apps read.
+   Running it again rewrites the same files.
+3. Build.
+
 ### macOS
 
 You need macOS 13 or later and the Xcode command line tools.
@@ -41,6 +54,9 @@ You need macOS 13 or later and the Xcode command line tools.
 cd Rush2049-Mac
 ./build.sh
 ```
+
+`build.sh` runs the extraction itself if the data is missing and it finds a ROM. An app started without
+the data asks for the ROM and extracts it into `~/Library/Application Support/Rush2049/Resources`.
 
 ### Windows
 
@@ -152,10 +168,10 @@ compiled with a modern compiler instead of the original one, so its machine code
 | Path | Contents |
 |---|---|
 | `game/` | The decompilation, one directory per part of the game (physics, race, track, audio, render, frontend and so on), with its tests under `game/tests/`. |
-| `Rush2049-Mac/` | The macOS app (Swift, Metal). `Resources/` holds the game data both apps read. |
+| `Rush2049-Mac/` | The macOS app (Swift, Metal). `./extract.sh` writes the game data both apps read into `Resources/`. |
 | `Rush2049-Win/` | The Windows app (C, SDL2, OpenGL). |
-| `tools/` | Data extraction, the decompilation and test tooling, and the refactoring tools. |
-| `assets/` | Extracted models, textures and audio, including content cut from the final game and two unreleased courses from the arcade disks. |
+| `tools/` | Data extraction (`tools/extract`), the decompilation and test tooling, and the refactoring tools. |
+| `assets/` | Empty in a clone. `./extract.sh` writes the audio and the content cut from the final game here; the other exporters need emulator captures or the Dreamcast and arcade disk images ([assets/README.md](assets/README.md)). |
 | `references/` | What the game does and how its data is laid out: file and track formats, physics, AI, audio, unlocks, saves, cut content and the arcade and Dreamcast versions. Also how the native C is built and checked, the resource loaders, and the code conventions. |
 
 ## Running the tests

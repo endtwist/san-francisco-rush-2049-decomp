@@ -29,9 +29,9 @@ reads state and draws.
   circuit and car part, through the game's own ALL CARS / ALL TRACKS / ALL PARTS
   cheat switches; nothing of it is saved on the Controller Pak (NEW, references/unlocks-and-cheats.md). The Controller Pak manager (hold START from power-on) is the
   ROM's own but not reached by the port yet.
-- One resources folder: `Resources/` (README there). No ROM step at run time;
-  `Resources/data` (cartridge data + code images, never committed) is written
-  once by `tools/playable/make_resources.py Rush2049-Mac/Resources`.
+- One resources folder: `Resources/` (README there), written from your own ROM by `../extract.sh`
+  (`build.sh` runs it when the data is missing). An app started without the data asks for the ROM and
+  extracts it into `~/Library/Application Support/Rush2049/Resources`. No ROM is read at run time.
 - Venue starts: the game's own boot, menus and race load; no RAM snapshots, no start images.
 
 ```

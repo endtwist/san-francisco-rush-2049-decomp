@@ -1,24 +1,18 @@
 # Rush2049-Mac/Resources — the single resources folder
 
- ("one resources folder, no ROM step, no override layer"),
- The app reads every asset from this folder and nothing else:
-no first-launch ROM unpacking, no SwiftPM resource bundle for game data, no
-separate override folder. To swap an asset, replace its file here.
+Both apps and the test tools read the game data from one folder. The repository ships none of it:
+`./extract.sh` at the repository root writes it from your own San Francisco Rush 2049 (USA) ROM
+(`tools/extract/extract_rom.py`). These paths are in `.gitignore`.
 
-Location at run time (first that exists): `$RUSH_RESOURCES`,
-`<executable dir>/Resources`, `<app bundle>/Contents/Resources/Resources`,
-this folder in the dev tree (`Sources/Core/ResourceFolder.swift`).
+Location at run time (first that holds `data/MANIFEST.txt`): `$RUSH_RESOURCES`,
+`<executable dir>/Resources`, `<app bundle>/Contents/Resources/Resources`, this folder in the dev tree,
+`~/Library/Application Support/Rush2049/Resources` (`Sources/Core/ResourceFolder.swift`). When none has
+the data, the Mac app asks for the ROM and extracts it into the Application Support folder.
 
-| path | what | read by | status |
+| path | what | read by | written by |
 |---|---|---|---|
-| `textures/<KEY>.png` | every extracted venue/car texture, named by its references/display-lists-and-textures.md key (16 hex digits); any resolution (UVs stay in the original texel space) | RenderHLE (`resources/textures/<KEY>.png` replaces the decoded texture with that key) | 1,323 files |
-| `models/<OBJ>[_LOD<n>].glb` | per-object meshes keyed by OBJS name + LOD | RenderHLE model library | empty |
-| *(no `meshes/`)* | moved to `tools/content/meshes/` (batch 12,  "App cleanup"): the extracted whole-venue / whole-car meshes, their texture tables (`png` = `textures/<KEY>.png` in this folder) and the animated-texture aliases (`textures/aliases.json` here is their merge, references/display-lists-and-textures.md) are content-tool data, not read by the app since the extracted-mesh view was removed | `tools/content`, `test_content.py` | |
-| *(no `start/`, no `frontend/`)* | removed: no RAM snapshot is read at run time. Every venue / car starts from the game's own code (power-on boot from this folder, the game's menus, the game's race load: `gcb_standalone_start`); the menus' music state is the game's own main menu; the front-end RAM slices come from the game's own SELECT MODE state (`gcb_standalone_read`); car names from the game's data section (`gcb_resource_ram_read`). The old images are development test fixtures under `dumps/standalone/fixtures/` | | |
-| `ui/` | ROM font sheets + metrics | ROMFont, MenuOverlay | |
-| `dev/decomp_trajectory.json` | the old RushPhysics trajectory (self-test comparison column) | SelfTest | dev only |
-| `data/` | cartridge-derived game data written once by `tools/playable/make_resources.py Rush2049-Mac/Resources`: `boot.bin` (IPL3 copy), `code_XXXXXX.bin` (code images), `NNN.bin` (resource id NNN as the loader leaves it), `MANIFEST.txt`. Committed since batch 9 (the extracted game data: data sections and resources, no code images). | gcb_resources_init (PI reads: boot.bin + raw resources, e.g. the MusyX sample bank 009.bin), gcb_boot_start (RUSH_BOOT=1: everything) | 187 files |
-
-Moved here from `Sources/Resources` by `scripts/migrate_resources.py`
-(`.rgba` + manifest -> keyed PNG). The files only the removed legacy renderer
-used (`../Legacy/`) were deleted in batch 12 ( "App cleanup").
+| `data/` | every cartridge read the game makes: `res/NNN_<label>.bin` (resource NNN as the loader leaves it, all 183), `code/<image>/<name>_<vram>.bin` (the data sections of the code images; no code is extracted), `MANIFEST.txt` (format: references/rom-and-resources.md) | gcb_resources_init, gcb_boot_start, the test runners | `./extract.sh` (tools/standalone/extract.py) |
+| `ui/` | the two menu fonts as sheets (`font_big0/1.png`, `font_small0/1.png`) and their glyph boxes (`font_metrics.json`), from font resources 35 / 32 and metrics 51 / 48 | ROMFont (the debug overlay), Rush2049-Win overlay.c | `./extract.sh` |
+| `textures/<KEY>.png`, `textures/aliases.json` | optional replacement textures, keyed by the references/display-lists-and-textures.md texture key, any resolution (UVs stay in the original texel space). Without them the renderer draws the texels the game loads. | RenderHLE | you (a texture pack) |
+| `models/<OBJ>[_LOD<n>].glb` | optional per-object meshes keyed by OBJS name + LOD | RenderHLE model library | you |
+| `dev/decomp_trajectory.json` | the old RushPhysics trajectory (self-test comparison column) | SelfTest | committed |

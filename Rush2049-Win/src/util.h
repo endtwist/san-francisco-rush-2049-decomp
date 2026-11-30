@@ -6,7 +6,7 @@
 #include <stdint.h>
 
 /* ---- the single resources folder (Rush2049-Mac/Resources/README.md) ----
- * First that has a textures/ subfolder: $RUSH_RESOURCES, <exe dir>/Resources,
+ * First that has data/MANIFEST.txt (./extract.sh): $RUSH_RESOURCES, <exe dir>/Resources,
  * <exe dir>/../../Rush2049-Mac/Resources (dev tree: Rush2049-Win/build/x.exe).
  * Forward slashes, no trailing slash. */
 const char *res_dir(void);

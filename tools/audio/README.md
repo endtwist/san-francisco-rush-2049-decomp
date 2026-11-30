@@ -6,7 +6,7 @@
 | `musyx.py` | sdir parser, MusyX ADPCM decoder, WAV writer |
 | `musyx_proj.py` | proj (groups, pages, SFX tables) and pool (macros/tables) parsers |
 | `musyx_song.py` | MusyX song parser (tracks, regions, events) |
-| `extract_audio.py` | writes `assets/audio/` (195 WAVs, songs, SFX map, JSON) — ROM only |
+| `extract_audio.py` | writes `assets/audio/` (195 WAVs, songs, SFX map, JSON) — ROM only; `./extract.sh` runs it |
 | `trace_rsp_task.py` | RDRAM dumps: RSP voices → codebooks/sample bytes → ROM samples |
 | `make_seq_fixture.py` | RDRAM dumps → `fixtures/seq_snapshots.bin` (game sequencer per-track slots @0x80044450, ground truth for the song parser) |
 | `make_fixtures.py` | regenerates `game/audio/fixtures/` (needs /tmp dumps, oracle, captures) |

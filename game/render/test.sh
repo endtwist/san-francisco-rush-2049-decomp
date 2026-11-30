@@ -140,7 +140,7 @@ while read -r name dir draws tris rects man maemax edgemin; do
     "$R" "$OUT/$name" "$OUT/$name/render.png" --size 640x476 --stats-json "$OUT/$name/stats.json" >/dev/null
     "$R" "$OUT/$name" "$OUT/$name/uber.png" --size 640x476 --uber >/dev/null
     margs=""
-    [ "$man" != "-" ] && margs="--manifest $ROOT/assets/tracks/$man/${man}_textures.json"
+    [ "$man" != "-" ] && [ -f "$ROOT/assets/tracks/$man/${man}_textures.json" ] && margs="--manifest $ROOT/assets/tracks/$man/${man}_textures.json"
     "$PY3" "$ROOT/tools/render/compare.py" "$OUT/$name" "$ROOT/$dir/$name.png" "$dump" \
         --nocull "$OUT/${name}_nocull" $margs >/dev/null
     "$PY3" -c "$CHECK_PY" "$OUT/$name/compare.json" "$name" "$maemax" "$edgemin" || fail=1

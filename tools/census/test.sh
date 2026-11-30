@@ -33,10 +33,14 @@ echo "== 4. emulator PI-DMA attribution"
 python3 analyze.py --check
 echo "== 5. cut-content extraction reproducible"
 python3 extract_cut.py --out "$TMP/cut" >/dev/null
+if [ -f "$ROOT/assets/cut/manifest.json" ]; then
 python3 - "$TMP/cut/manifest.json" "$ROOT/assets/cut/manifest.json" <<'EOF'
 import json, sys
 a, b = (json.load(open(p)) for p in sys.argv[1:])
 assert a == b, 'assets/cut/manifest.json differs from a fresh extraction'
 print('ok: %d cut items, manifest identical' % len(a['items']))
 EOF
+else
+echo "SKIP: assets/cut not extracted (./extract.sh writes it)"
+fi
 echo "ALL CENSUS TESTS PASSED"

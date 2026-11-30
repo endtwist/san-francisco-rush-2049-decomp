@@ -13,6 +13,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NSLog("Rush2049: didFinishLaunching")
         NSApp.setActivationPolicy(.regular)
         NSApp.mainMenu = AppDelegate.makeMainMenu()
+
+        // No game data yet: ask for the user's ROM and extract it (ResourceFolder.locate)
+        if !ResourceFolder.found && !ResourceFolder.locate() {
+            NSApp.terminate(nil)
+            return
+        }
         
         // Create window
         let screen = NSScreen.main!

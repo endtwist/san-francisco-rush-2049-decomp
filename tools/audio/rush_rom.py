@@ -24,10 +24,12 @@ rush LZ (func_80004AFC, decompiled 1:1 in game/audio/rush_lz.c):
   RDRAM (pool byte-exact; proj/sdir differ only in fields the driver patches
   at load time) -- see references/audio-musyx.md.
 """
+import os
 import struct
 import zlib
 
-DEFAULT_ROM = "/Users/joshuagross/Source/rush-2149/San Francisco Rush 2049 (USA).z64"
+DEFAULT_ROM = os.environ.get("GC_ROM", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                                                   "San Francisco Rush 2049 (USA).z64"))
 
 MAIN_ROM = 0xB0CB10
 MAIN_VRAM = 0x80086A50
@@ -78,8 +80,9 @@ def rush_lz_decompress(src, expected_size=None):
 
 
 class RushROM:
-    def __init__(self, path=DEFAULT_ROM):
-        self.rom = open(path, "rb").read()
+    def __init__(self, path=DEFAULT_ROM, data=None):
+        """data: the cartridge bytes in big-endian (.z64) order, read from path when None."""
+        self.rom = data if data is not None else open(path, "rb").read()
         if len(self.rom) != 0xC00000:
             raise ValueError("unexpected ROM size %#x" % len(self.rom))
         z = zlib.decompressobj(-15)

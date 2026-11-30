@@ -220,7 +220,10 @@ def t_wheel_synthetic():
 def t_texture_fixtures():
     """Rice-dump fixture slices (T1): the program + texel/TLUT bytes, run through
     the TMEM model, decode pixel-identical to the Rice dump."""
-    picks = json.load(open(os.path.join(HERE, 'fixtures', 't1_texture_slices.json')))
+    fx = os.path.join(HERE, 'fixtures', 't1_texture_slices.json')
+    if not os.path.exists(fx):   # RDRAM / Rice-dump bytes: not in the repository, like the dumps
+        return skip('texture fixture slices (fixtures/t1_texture_slices.json, rice_*) not present')
+    picks = json.load(open(fx))
     for p in picks:
         ram = FillRAM([(a, base64.b64decode(b)) for a, b in p['segments']])
         st = rdp.RDPState(ram)

@@ -88,10 +88,10 @@ const char *res_dir(void)
         normalize(cand[i]);
         size_t L = strlen(cand[i]);
         while (L > 1 && cand[i][L - 1] == '/') cand[i][--L] = 0;
-        snprintf(t, sizeof t, "%s/textures", cand[i]);
-        if (is_dir(t)) { snprintf(dir, sizeof dir, "%s", cand[i]); return dir; }
+        snprintf(t, sizeof t, "%s/data/MANIFEST.txt", cand[i]);
+        if (file_exists(t)) { snprintf(dir, sizeof dir, "%s", cand[i]); return dir; }
     }
-    fprintf(stderr, "[resources] no resources folder found (set RUSH_RESOURCES)\n");
+    fprintf(stderr, "[resources] no game data found: run ./extract.sh with your ROM (or set RUSH_RESOURCES)\n");
     snprintf(dir, sizeof dir, "%s", n ? cand[n - 1] : "Resources");
     return dir;
 }

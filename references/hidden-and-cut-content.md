@@ -52,7 +52,7 @@ the options language toggle swaps them in, through `lang_res_swap` 0x800A501C), 
 font 14, the trophies (resource 57), the 2/3-player logo (65), the split-screen gauges (66), the
 4 MB flag pack (79) and the backward routes of four levels.
 
-The extracted cut items are in `assets/cut/`, listed in `assets/cut/manifest.json`. The scanner and
+`./extract.sh` writes the cut items from your ROM to `assets/cut/`, listed in `assets/cut/manifest.json`. The scanner and
 extractor are in `tools/census/` (`extract_cut.py`, `check_map.py`, `rom_map.json`).
 
 ## Leftover main-menu entries and the build stamp

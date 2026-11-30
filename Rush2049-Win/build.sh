@@ -49,6 +49,15 @@ echo "clang:  $($CC --version | head -1)"
 echo "SDL2:   $SDL2_DIR"
 echo "zlib:   $ZLIB_DIR"
 
+# The game data, extracted from your own ROM (../extract.sh)
+if [ ! -f "$ROOT/Rush2049-Mac/Resources/data/MANIFEST.txt" ]; then
+  if "$ROOT/extract.sh" --find >/dev/null 2>&1; then
+    echo "Extracting the game data from your ROM..."; "$ROOT/extract.sh"
+  else
+    echo "No game data and no ROM found: put your San Francisco Rush 2049 (USA) ROM in the repository folder or ~/Downloads and run ./build.sh again, or run ../extract.sh path/to/rom."; exit 1
+  fi
+fi
+
 if [ "${1:-}" = "clean" ] || [ "${2:-}" = "clean" ]; then
   echo "Cleaning..."; rm -rf "$BD" "$(gc_tree_default .gcbuild)" "$GCLIB"
 fi

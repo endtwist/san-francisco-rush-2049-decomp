@@ -108,10 +108,13 @@ def objfile(path, verts, tris):
         for v in verts: f.write('v %d %d %d\n' % v[:3])
         for t in tris: f.write('f %d %d %d\n' % tuple(i + 1 for i in t))
 
-def main():
-    out = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else os.path.join(ROOT, 'assets', 'cut')
+def main(out=None, rom=None, quiet=False):
+    """rom: the cartridge bytes in big-endian (.z64) order; read from $GC_ROM / the repo's .z64 when None."""
+    if out is None:
+        out = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else os.path.join(ROOT, 'assets', 'cut')
     os.makedirs(out, exist_ok=True)
-    img, res = restable.load(); r = img.r
+    import romimg
+    img, res = restable.load(romimg.Image(rom) if rom is not None else None); r = img.r
     manifest = dict(generator='tools/census/extract_cut.py', rom_sha1=hashlib.sha1(r).hexdigest(), items=[])
     def dec(i):
         d, used = restable.decode(r, res[i])
@@ -168,8 +171,10 @@ def main():
     gap = r[0x36BCA8:0x36BCB0]
     manifest['items'].append(dict(rom='0x36BCA8', size=8, bytes=gap.hex(), kind='inter-resource gap (not a stream)',
         reachability='UNREACHABLE: between res059 end and res060 start'))
-    json.dump(manifest, open(os.path.join(out, 'manifest.json'), 'w'), indent=1)
-    print('wrote', out, len(manifest['items']), 'items; TRK_S5G1 duplicate_of', dup)
+    json.dump(manifest, open(os.path.join(out, 'manifest.json'), 'w', newline='\n'), indent=1)
+    if not quiet:
+        print('wrote', out, len(manifest['items']), 'items; TRK_S5G1 duplicate_of', dup)
+    return sum(len(fs) for _, _, fs in os.walk(out))
 
 if __name__ == '__main__':
     main()

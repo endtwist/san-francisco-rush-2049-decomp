@@ -14,6 +14,9 @@ echo "== track: build"
 $CC $CFLAGS -o "$OUT/test_collision" "$HERE/test_collision.c" "$HERE/track_collision.c" "$HERE/track_mem.c" -lm
 $CC $CFLAGS -o "$OUT/test_render" "$HERE/test_render.c" "$HERE/track_render.c" "$HERE/track_mem.c" -lm
 
+# The .pages fixtures are RDRAM pages cut from emulator race dumps (track_mem.c): not in the repository,
+# like the dumps; the checks SKIP without them.
+if [ -f "$HERE/fixtures/coll_b0b1.pages" ]; then
 echo "== track: wheel ground query 0x800C6AA0 (fixtures cut from consecutive-frame race dumps)"
 for fx in coll_b0b1 coll_c4c5; do
     "$OUT/test_collision" fixture "$HERE/fixtures/$fx.pages" "$HERE/fixtures/$fx.txt"
@@ -21,6 +24,9 @@ done
 
 echo "== track: render-side functions (fixtures)"
 "$OUT/test_render" fixture "$HERE/fixtures"
+else
+    echo "SKIP: fixtures/*.pages (emulator RDRAM captures) not present"
+fi
 
 # Optional full re-validation against the raw burst dumps (big, not in repo).
 B=/tmp/m64-track/b1

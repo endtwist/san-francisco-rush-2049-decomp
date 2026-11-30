@@ -45,11 +45,11 @@ final class GameCore {
     private init() {
         gcb_init()
         // cartridge (PI) reads of the decompiled code -> <resources>/data (MANIFEST.txt;
-        // written once by tools/playable/make_resources.py): no ROM image is opened
+        // written by ./extract.sh from the user's ROM): no ROM image is opened
         let nres = gcb_resources_init(ResourceFolder.url.path)
         FileHandle.standardError.write(Data((nres >= 0
             ? "[resources] data/: \(nres) cartridge ranges mapped (boot.bin + raw resources)\n"
-            : "[resources] data/MANIFEST.txt missing: run tools/playable/make_resources.py \(ResourceFolder.url.path)\n").utf8))
+            : "[resources] data/MANIFEST.txt missing: \(ResourceFolder.url.path): run ./extract.sh in the repository\n").utf8))
     }
 
     func log(_ s: String) { FileHandle.standardError.write(Data((s + "\n").utf8)) }

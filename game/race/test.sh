@@ -39,8 +39,12 @@ set +e
 # two base states: Track 1 player race (oracle_base.fix)
 # and Track 2 (oracle_track2.fix, cut by `oracle_race --make` from
 # dumps/m64-content/track2_race.bin); ROM branch coverage is printed per run
-run_prog "$B.orc" "$D/fixtures/oracle_base.fix"; rc2=$?
-run_prog "$B.orc" "$D/fixtures/oracle_track2.fix" || rc2=1
+# (RDRAM pages of emulator captures: not in the repository, like the dumps; SKIP without them)
+rc2=0
+for fx in oracle_base oracle_track2; do
+  if [ -f "$D/fixtures/$fx.fix" ]; then run_prog "$B.orc" "$D/fixtures/$fx.fix" || rc2=1
+  else echo "SKIP: oracle_race $fx (fixtures/$fx.fix is an emulator capture, not in the repository)"; fi
+done
 rm -f "$B.orc"
 # references/car-physics.md: ROM-vs-C oracle of the racebattle hand ports with no generated twin
 # (sim step 0x800E6AF8, ...): real emulator states from dumps/ + designed

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""tools/standalone/extract.py RESDIR [--rom ROM] — DEVELOPMENT-ONLY extractor that
-builds the game-data part of the single resources folder (references/rom-and-resources.md, :
+"""tools/standalone/extract.py RESDIR [--rom ROM] — the extractor that builds the game-data part of
+the single resources folder (references/rom-and-resources.md, :
 "standalone, no ROM, no snapshots") from the cartridge image.
 
 At run time the decompiled game needs no ROM: every cartridge read it makes is served
@@ -94,12 +94,20 @@ def main(argv):
     if len(argv) < 2 or argv[1].startswith('-'):
         print(__doc__)
         return 2
-    resdir = argv[1]
     if '--rom' in argv:
         os.environ['GC_ROM'] = argv[argv.index('--rom') + 1]
+    import romimg
+    stats = write(argv[1], romimg.rom())
+    print('extract: %d files, %d bytes -> %s (code not shipped: %d bytes)' %
+          (stats['files'], stats['bytes'], stats['dir'], stats['code_dropped']))
+    return 0
+
+
+def write(resdir, r):
+    """Writes RESDIR/data from the cartridge bytes r (big-endian .z64 order); returns the counts
+    {files, bytes, code_dropped, dir}."""
     import romimg, restable
     from labels import label_for
-    r = romimg.rom()
     assert len(r) == 0xC00000 and r[0x20:0x29] == b'Rush 2049', 'not the Rush 2049 (USA) ROM'
     img, res = restable.load(romimg.Image(r))
     out = os.path.join(resdir, 'data')
@@ -184,10 +192,9 @@ def main(argv):
         kind = restable.METHODS[e['method']]
         line(rel, str(e['id']), e['rom'], kind, len(d), put(rel, d), 0, '-',
              '%s; %s' % (lab['group'], lab['format']), used if e['method'] else 0)
-    open(os.path.join(out, 'MANIFEST.txt'), 'w').write('\n'.join(man) + '\n')
-    print('extract: %d files, %d bytes -> %s (code not shipped: %d bytes)' %
-          (stats['files'], stats['bytes'], out, stats['code_dropped']))
-    return 0
+    open(os.path.join(out, 'MANIFEST.txt'), 'w', newline='\n').write('\n'.join(man) + '\n')
+    stats['dir'] = out
+    return stats
 
 
 if __name__ == '__main__':

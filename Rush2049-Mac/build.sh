@@ -36,6 +36,17 @@ echo -e "${GREEN}✓${NC} Xcode SDK found: $(xcrun --show-sdk-path)"
 # Navigate to project directory
 cd "$(dirname "$0")"
 
+# The game data, extracted from your own ROM (../extract.sh)
+if [ ! -f Resources/data/MANIFEST.txt ]; then
+    if ../extract.sh --find > /dev/null 2>&1; then
+        echo "Extracting the game data from your ROM..."
+        ../extract.sh
+    else
+        echo -e "${YELLOW}No game data and no ROM found:${NC} put your San Francisco Rush 2049 (USA) ROM in the repository folder or ~/Downloads and run ./build.sh again, or run ../extract.sh path/to/rom (the app also asks for the ROM when it starts)."
+        exit 1
+    fi
+fi
+
 # the game code (../game, compiled in place; )
 echo ""
 echo "Building gamecore -> .gamecore/libgamecore_app.a ..."

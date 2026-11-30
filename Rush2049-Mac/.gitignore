@@ -1,6 +1,4 @@
-# Rush2049-Mac/.gitignore — publishing policy (owner decision):
-# the extracted game DATA in Resources/data is published so a clone runs as is;
-# no code is shipped (MANIFEST.txt marks text/ucode as not shipped; the 16-byte
-# exception-vector preamble is synthesised by the host since batch 10, references/race-rules.md).
+# Rush2049-Mac/.gitignore. The game data in Resources/ (data/, ui/, textures/) is extracted from your own
+# ROM by ../extract.sh and is ignored by the repository's .gitignore.
 .gamecore/
 .gamecore-*/

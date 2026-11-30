@@ -1,7 +1,8 @@
 # assets/audio — decoded from the ROM by tools/audio/extract_audio.py
 
 Source: San Francisco Rush 2049 (USA) ROM only (files 6–21 of the ROM file
-table; see references/audio-musyx.md). No emulator captures are stored here.
+table; see references/audio-musyx.md). `./extract.sh` writes this folder from your ROM; the
+repository holds only this README.
 
 - `samples/sNNN.wav` — 195 MusyX samples, 16-bit mono PCM at the sdir rate;
   loop points (if any) in the RIFF `smpl` chunk. Bit-exact decode.
