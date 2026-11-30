@@ -1200,10 +1200,10 @@ index 0943cee68..2ee29f466 100644
  }
 diff --git a/Rush2049-Mac/Sources/RenderHLE/RHLEMipChain.swift b/Rush2049-Mac/Sources/RenderHLE/RHLEMipChain.swift
 new file mode 100644
-index 000000000..9b49cdc81
+index 000000000..54b7c147a
 --- /dev/null
 +++ b/Rush2049-Mac/Sources/RenderHLE/RHLEMipChain.swift
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,96 @@
 +// RenderHLE — mip chains built on the CPU for the high-quality setting (RHLEConfig.highQuality).
 +//
 +// Each level is a 2x2 box of the level above. Colour is weighted by alpha, so the transparent texels round a cut-out
@@ -1284,9 +1284,12 @@ index 000000000..9b49cdc81
 +        return Float(pass) / Float(n)
 +    }
 +
-+    /// Scale the level's alpha so its alpha-test coverage comes closest to `target` (bisection on the scale).
++    /// Raise the level's alpha so its alpha-test coverage comes closest to `target` (bisection on the scale). Never below the
++    /// box average (scale >= 1): a mostly opaque texture's few clear texels average to 0.75 one level down, coverage rises above
++    /// level 0's, and a scale below 1 then pushed some of them under the threshold (new holes: dark specks on the road).
 +    static func preserveCoverage(_ rgba: [UInt8], target: Float) -> [UInt8] {
-+        var lo: Float = 0.25, hi: Float = 8
++        if alphaTestCoverage(rgba, scale: 1) >= target { return rgba }
++        var lo: Float = 1, hi: Float = 8
 +        for _ in 0..<12 {
 +            let mid = (lo + hi) / 2
 +            if alphaTestCoverage(rgba, scale: mid) < target { lo = mid } else { hi = mid }
@@ -1298,7 +1301,7 @@ index 000000000..9b49cdc81
 +    }
 +}
 diff --git a/Rush2049-Mac/Sources/RenderHLE/RHLERenderer.swift b/Rush2049-Mac/Sources/RenderHLE/RHLERenderer.swift
-index df64a9119..e0df116fe 100644
+index df64a9119..9e63dd785 100644
 --- a/Rush2049-Mac/Sources/RenderHLE/RHLERenderer.swift
 +++ b/Rush2049-Mac/Sources/RenderHLE/RHLERenderer.swift
 @@ -66,6 +66,14 @@ public struct RHLEConfig {
@@ -1334,7 +1337,7 @@ index df64a9119..e0df116fe 100644
      var pipelines: [String: MTLRenderPipelineState] = [:]
      var depthStates: [String: MTLDepthStencilState] = [:]
      var samplers: [String: MTLSamplerState] = [:]
-@@ -134,20 +151,26 @@ public final class RHLERenderer {
+@@ -134,28 +151,44 @@ public final class RHLERenderer {
  
      /// Create every pipeline the census lists (generated functions x blend
      /// kind), plus the uber fallback and the GLB-substitute variants, so
@@ -1344,29 +1347,41 @@ index df64a9119..e0df116fe 100644
      @discardableResult
      public func precompile() -> (pipelines: Int, ms: Double) {
          let t0 = Date()
-+        let coverage = sampleCount > 1 ? [false, true] : [false]
++        let multisampled = sampleCount > 1
++        let coverage = multisampled ? [false, true] : [false]
++        let depthOutputs = multisampled ? [true, false] : [true]
          for (fn, bk) in RHLECombinersGen.pipelines {
 -            _ = pipeline(fragment: fn, blend: BlendKind(rawValue: bk) ?? .opaque, glb: false)
 -            _ = pipeline(fragment: fn, blend: BlendKind(rawValue: bk) ?? .opaque, glb: true)
 +            let blend = BlendKind(rawValue: bk) ?? .opaque
 +            for a2c in coverage where !a2c || blend == .opaque {
-+                _ = pipeline(fragment: fn, blend: blend, glb: false, alphaToCoverage: a2c)
-+                _ = pipeline(fragment: fn, blend: blend, glb: true, alphaToCoverage: a2c)
++                for wd in depthOutputs {
++                    _ = pipeline(fragment: fn, blend: blend, glb: false, alphaToCoverage: a2c, writesDepth: wd)
++                    _ = pipeline(fragment: fn, blend: blend, glb: true, alphaToCoverage: a2c, writesDepth: wd)
++                }
 +            }
++        }
++        for bk in [BlendKind.opaque, .alpha, .additive, .mulDst] {
++            for wd in depthOutputs { _ = pipeline(fragment: "rhle_fs", blend: bk, glb: false, writesDepth: wd) }
          }
-         for bk in [BlendKind.opaque, .alpha, .additive, .mulDst] { _ = pipeline(fragment: "rhle_fs", blend: bk, glb: false) }
-+        if sampleCount > 1 { _ = pipeline(fragment: "rhle_fs", blend: .opaque, glb: false, alphaToCoverage: true) }
+-        for bk in [BlendKind.opaque, .alpha, .additive, .mulDst] { _ = pipeline(fragment: "rhle_fs", blend: bk, glb: false) }
++        if multisampled { for wd in depthOutputs { _ = pipeline(fragment: "rhle_fs", blend: .opaque, glb: false, alphaToCoverage: true, writesDepth: wd) } }
          return (pipelines.count, Date().timeIntervalSince(t0) * 1000)
      }
  
 -    func pipeline(fragment: String, blend: BlendKind, glb: Bool) -> MTLRenderPipelineState? {
 -        let key = "\(fragment)|\(blend.rawValue)|\(glb ? 1 : 0)"
-+    func pipeline(fragment: String, blend: BlendKind, glb: Bool, alphaToCoverage: Bool = false) -> MTLRenderPipelineState? {
-+        let key = "\(fragment)|\(blend.rawValue)|\(glb ? 1 : 0)\(alphaToCoverage ? "|a2c" : "")"
++    func pipeline(fragment: String, blend: BlendKind, glb: Bool, alphaToCoverage: Bool = false, writesDepth: Bool = true) -> MTLRenderPipelineState? {
++        let key = "\(fragment)|\(blend.rawValue)|\(glb ? 1 : 0)\(alphaToCoverage ? "|a2c" : "")\(writesDepth ? "" : "|nd")"
          if let p = pipelines[key] { return p }
-         guard let ff = library.makeFunction(name: fragment) else { return nil }
+-        guard let ff = library.makeFunction(name: fragment) else { return nil }
++        let constants = MTLFunctionConstantValues()
++        var wd = writesDepth
++        constants.setConstantValue(&wd, type: .bool, index: 0)
++        guard let ff = try? library.makeFunction(name: fragment, constantValues: constants) else { return nil }
          let d = MTLRenderPipelineDescriptor()
-@@ -156,6 +179,7 @@ public final class RHLERenderer {
+         d.vertexFunction = library.makeFunction(name: glb ? "rhle_vs_glb" : "rhle_vs")
+         d.fragmentFunction = ff
          d.colorAttachments[0].pixelFormat = colorFormat
          d.depthAttachmentPixelFormat = depthFormat
          d.rasterSampleCount = sampleCount
@@ -1374,7 +1389,7 @@ index df64a9119..e0df116fe 100644
          let ca = d.colorAttachments[0]!
          switch blend {
          case .opaque: ca.isBlendingEnabled = false
-@@ -192,21 +216,31 @@ public final class RHLERenderer {
+@@ -192,21 +225,31 @@ public final class RHLERenderer {
      /// Address modes follow the references/display-lists-and-textures.md effective mode of the decoded image:
      /// a clamped axis was decoded at tile size (mask repeats inside baked in),
      /// a wrapped/mirrored axis at its 2^mask period.
@@ -1408,15 +1423,24 @@ index df64a9119..e0df116fe 100644
      static func shiftFactor(_ sh: Int) -> Float {
          if sh == 0 { return 1 }
          if sh <= 10 { return 1 / Float(1 << sh) }
-@@ -258,6 +292,7 @@ public final class RHLERenderer {
+@@ -258,6 +301,8 @@ public final class RHLERenderer {
          var blend = BlendKind.opaque
          var zcmp = false, zupd = false, decal = false
          var linear = false
 +        var alphaToCoverage = false
++        var writesDepth = true      // false: the rasterised per-sample depth (multisampled, no prim depth; RHLEShaders FOut)
      }
  
      func drawState(_ d: RHLEDraw, sx: Float) -> DrawState {
-@@ -294,6 +329,11 @@ public final class RHLERenderer {
+@@ -284,6 +329,7 @@ public final class RHLERenderer {
+         if bk.cyc0InShader { s.u.mode.w = 1 }
+         s.blend = bk.0
+         s.u.misc = SIMD4(Float(d.primLod) / 255, (omL & 4) != 0 ? Float(d.primZ) / 32767 : -1, bk.finalInShader ? 1 : 0, sx)
++        s.writesDepth = sampleCount == 1 || (omL & 4) != 0
+         s.zcmp = (omL >> 4) & 1 == 1 && d.geomBits & 1 == 1 || ((omL >> 4) & 1 == 1 && d.kind != 0)
+         s.zupd = (omL >> 5) & 1 == 1
+         s.decal = (omL >> 10) & 3 == 3
+@@ -294,6 +340,11 @@ public final class RHLERenderer {
              s.fragment = fn; s.generated = true
          }
          if !config.useGenerated { s.fragment = "rhle_fs"; s.generated = false }
@@ -1428,7 +1452,7 @@ index df64a9119..e0df116fe 100644
          return s
      }
  
-@@ -338,7 +378,10 @@ public final class RHLERenderer {
+@@ -338,7 +389,10 @@ public final class RHLERenderer {
                  if name.hasPrefix("CAR") { paint.colors = (c.paintColor, c.paintColor2, c.paintColor3) }
                  if name.hasPrefix("CAR"), let r = name.range(of: "FRAME1") { bodyPaint[name[..<r.lowerBound]] = paint }
                  else if name.hasPrefix("CAR"), name.hasSuffix("SHEEN") { paint = bodyPaint[name.dropLast(5)] ?? (nil, nil, nil) }
@@ -1440,7 +1464,15 @@ index df64a9119..e0df116fe 100644
              }
          }
          if traceModels {   // RUSH_HLE_TRACE=models: which car objects the frame calls and how many calls have a substitute
-@@ -374,6 +417,8 @@ public final class RHLERenderer {
+@@ -367,13 +421,15 @@ public final class RHLERenderer {
+                 if i == c.firstDraw { drawModel(m, call: c, frame: frame, enc: enc, width: width, height: height, sx: sx, sy: sy, squeeze: squeeze) }
+                 continue
+             }
++            var s = drawState(d, sx: sx)
+             var xform = SIMD4<Float>(squeeze, 0, 0, 0)
+             enc.setVertexBytes(&xform, length: MemoryLayout<SIMD4<Float>>.stride, index: 1)
+-            var s = drawState(d, sx: sx)
+             if (d.omH >> 17) & 3 != 0 && (d.omH >> 20) & 3 == 1 && d.omH & 0x10000 != 0 { stats.unmodelled += 1 }
              let cyc = Int((d.omH >> 20) & 3)
              var tiles = [SIMD4<Float>](repeating: .zero, count: 8), tsizes = [SIMD4<Float>](repeating: .zero, count: 8)
              let lodOn = cyc == 1 && (d.omH & 0x10000) != 0 && d.kind == 0
@@ -1449,7 +1481,7 @@ index df64a9119..e0df116fe 100644
              for k in 0..<8 {
                  guard k < d.tiles.count else {
                      enc.setFragmentTexture(dummy, index: k)
-@@ -387,24 +432,33 @@ public final class RHLERenderer {
+@@ -387,24 +443,37 @@ public final class RHLERenderer {
                  var tsize = SIMD4<Float>(1, 1, s.linear ? 1 : 0, 0)
                  var tex: MTLTexture = dummy
                  var modeS = (t.cms & 2 != 0 || t.masks == 0) ? 2 : (t.cms & 1), modeT = (t.cmt & 2 != 0 || t.maskt == 0) ? 2 : (t.cmt & 1)
@@ -1458,8 +1490,12 @@ index df64a9119..e0df116fe 100644
                  if k < d.tex.count, d.tex[k] >= 0, let e = textures.texture(d.tex[k], of: frame) {
                      tex = e.texture
 -                    mip = e.mipmapped
-+                    // high quality: the game's own textures are mipmapped for 3D surfaces only (2D stays the game's texels)
-+                    mip = e.mipmapped && (!hq || e.substituted || d.kind == 0)
++                    // high quality: the game's own textures (the resources folder's same-size PNGs too) are mipmapped for 3D surfaces
++                    // only (2D stays the game's texels), and not in TEXLOD draws, whose tiles are the game's own mip levels already
++                    // blended by the LOD fraction: a hardware chain inside each level averaged the road's alpha-0 texels into their
++                    // neighbours, and its alpha test (ALPHA_CVG_SEL) let the black clear through as dark specks. A larger
++                    // replacement samples its own shared chain from the tile's level (minLevel below).
++                    mip = e.mipmapped && (!hq || e.upscaled || (d.kind == 0 && !lodOn))
                      stats.texturesBound += 1
                      if e.substituted { stats.texturesSubstituted += 1 }
                      // sample in the ORIGINAL texel space even when substituted
@@ -1467,7 +1503,7 @@ index df64a9119..e0df116fe 100644
                      tsize = SIMD4(Float(info.w), Float(info.h), s.linear ? 1 : 0, 1)
                      modeS = info.modeS; modeT = info.modeT
 +                    // TEXLOD with N64 mip keys sharing one replacement: tile k is N64 level log2(tile 0 size / tile k size)
-+                    if lodOn, let f = e.sharedFile {
++                    if lodOn, e.upscaled, let f = e.sharedFile {
 +                        if k == 0 { tile0 = (f, info.w, info.h) }
 +                        else if let t0 = tile0, t0.file == f, info.w > 0, info.h > 0 {
 +                            minLevel = RHLERenderer.mipLevel(baseW: t0.w, baseH: t0.h, w: info.w, h: info.h)
@@ -1487,16 +1523,17 @@ index df64a9119..e0df116fe 100644
              guard setState(s, d: d, enc: enc, width: width, height: height, sx: sx, sy: sy, squeeze: squeeze, glb: false) else { continue }
              enc.setFragmentBytes(&s.u, length: MemoryLayout<RHLEDrawU>.stride, index: 0)
              enc.drawPrimitives(type: .triangle, vertexStart: d.first, vertexCount: d.n)
-@@ -421,7 +475,7 @@ public final class RHLERenderer {
+@@ -421,7 +490,8 @@ public final class RHLERenderer {
      /// Pipeline, depth, bias, scissor. false = nothing visible (skip).
      func setState(_ s: DrawState, d: RHLEDraw, enc: MTLRenderCommandEncoder, width: Int, height: Int, sx: Float, sy: Float,
                    squeeze: Float, glb: Bool) -> Bool {
 -        guard let ps = pipeline(fragment: s.fragment, blend: s.blend, glb: glb) else { return false }
-+        guard let ps = pipeline(fragment: s.fragment, blend: s.blend, glb: glb, alphaToCoverage: s.alphaToCoverage) else { return false }
++        guard let ps = pipeline(fragment: s.fragment, blend: s.blend, glb: glb, alphaToCoverage: s.alphaToCoverage,
++                                writesDepth: s.writesDepth) else { return false }
          enc.setRenderPipelineState(ps)
          enc.setDepthStencilState(depthState(compare: s.zcmp, update: s.zupd))
          if s.decal { enc.setDepthBias(-4, slopeScale: -1, clamp: 0) } else { enc.setDepthBias(0, slopeScale: 0, clamp: 0) }
-@@ -469,7 +523,7 @@ public final class RHLERenderer {
+@@ -469,7 +539,7 @@ public final class RHLERenderer {
              let tile = SIMD4<Float>(tw, th, 0.5 * lin, 0.5 * lin), tsize = SIMD4<Float>(tw, th, lin, 1)
              s.u.tile = (tile, tile, .zero, .zero, .zero, .zero, .zero, .zero)
              s.u.tsize = (tsize, tsize, .zero, .zero, .zero, .zero, .zero, .zero)
@@ -1505,7 +1542,7 @@ index df64a9119..e0df116fe 100644
              let tex = p.texture ?? dummy
              for k in 0..<8 {
                  enc.setFragmentTexture(k < 2 ? tex : dummy, index: k)
-@@ -502,6 +556,7 @@ public final class RHLERenderer {
+@@ -502,6 +572,7 @@ public final class RHLERenderer {
          let dd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: depthFormat, width: width, height: height, mipmapped: false)
          dd.usage = .renderTarget
          dd.storageMode = .private
@@ -1513,7 +1550,7 @@ index df64a9119..e0df116fe 100644
          guard let color = device.makeTexture(descriptor: cd), let depth = device.makeTexture(descriptor: dd),
                let cb = queue.makeCommandBuffer() else { return nil }
          let rp = MTLRenderPassDescriptor()
-@@ -509,6 +564,15 @@ public final class RHLERenderer {
+@@ -509,6 +580,15 @@ public final class RHLERenderer {
          rp.colorAttachments[0].loadAction = .clear
          rp.colorAttachments[0].clearColor = MTLClearColor(red: clear.x, green: clear.y, blue: clear.z, alpha: clear.w)
          rp.colorAttachments[0].storeAction = .store
@@ -1530,10 +1567,10 @@ index df64a9119..e0df116fe 100644
          rp.depthAttachment.loadAction = .clear
          rp.depthAttachment.clearDepth = 1.0
 diff --git a/Rush2049-Mac/Sources/RenderHLE/RHLEShaders.swift b/Rush2049-Mac/Sources/RenderHLE/RHLEShaders.swift
-index c8bb29b97..e15245174 100644
+index c8bb29b97..6e687bda1 100644
 --- a/Rush2049-Mac/Sources/RenderHLE/RHLEShaders.swift
 +++ b/Rush2049-Mac/Sources/RenderHLE/RHLEShaders.swift
-@@ -36,7 +36,7 @@ enum RHLEShaders {
+@@ -36,17 +36,25 @@ enum RHLEShaders {
          int4 mode;            // cycle type, kind, alpha compare, cycle-0 blender in shader
          int4 bl0;             // blender cycle 0: P, A, M, B
          int4 bl1;             // final blender:   P, A, M, B
@@ -1542,9 +1579,33 @@ index c8bb29b97..e15245174 100644
          float4 misc;          // prim lod frac, prim depth (<0: none), final blend in shader, target px per fb px
      };
  
-@@ -132,8 +132,17 @@ enum RHLEShaders {
++    // st and shade are interpolated at the centroid of the covered samples. On a multisampled target a pixel on a triangle's
++    // edge is shaded once for the samples it covers, and its centre may lie outside the triangle: interpolated there, st runs
++    // past the edge (a clamped texture's transparent border) and shade past its range, and blended edges came out as dark
++    // specks. On a single-sample target the centroid is the pixel centre, as before.
+     struct VOut {
+         float4 pos [[position]];
+-        float2 st;
+-        float4 shade;
++        float2 st [[centroid_perspective]];
++        float4 shade [[centroid_perspective]];
+     };
+ 
+-    struct FOut { float4 color [[color(0)]]; float depth [[depth(any)]]; };
++    // rhle_writes_depth (function constant 0): the fragment writes its depth (prim depth, or its own at the pixel centre).
++    // Multisampled targets turn it off for draws without prim depth: a written depth is one value for every covered sample,
++    // and at an edge pixel whose centre lies outside the triangle it is extrapolated, so a surface behind wins some samples.
++    constant bool rhle_writes_depth [[function_constant(0)]];
++    struct FOut { float4 color [[color(0)]]; float depth [[depth(any), function_constant(rhle_writes_depth)]]; };
+ 
+     static float4 sample_tile(texture2d<float> t, sampler s, float2 st, float4 tile, float4 tsize) {
+         if (tsize.w < 0.5) return float4(0.0);
+@@ -130,10 +138,19 @@ enum RHLEShaders {
+     // Alpha compare, blender cycle 0 (two-cycle fog), final blender.
+     static FOut rhle_finish(float4 cmb, float4 shade, float zpos, constant RHLEDrawU &u) {
          FOut o;
-         o.depth = (u.misc.y >= 0.0) ? u.misc.y : zpos;
+-        o.depth = (u.misc.y >= 0.0) ? u.misc.y : zpos;
++        if (rhle_writes_depth) o.depth = (u.misc.y >= 0.0) ? u.misc.y : zpos;
          // alpha compare: 1 = threshold vs blend alpha, 2 = coverage-from-alpha (tex edge)
 -        if (u.mode.z == 1 && cmb.a < max(u.blendc.a, 1.0 / 255.0)) discard_fragment();
 -        if (u.mode.z == 2 && cmb.a < 0.5) discard_fragment();
@@ -1562,7 +1623,7 @@ index c8bb29b97..e15245174 100644
          if (u.mode.x == 2 && cmb.a < 0.5) discard_fragment();
          float4 inc = cmb;
          if (u.mode.w == 1) {
-@@ -144,7 +153,7 @@ enum RHLEShaders {
+@@ -144,7 +161,7 @@ enum RHLEShaders {
          if (u.misc.z > 0.5) {                                   // final blend fully in shader
              float a = bl_a(u.bl1.y, inc, shade, u);
              float b = bl_b(u.bl1.w, a);
@@ -1571,8 +1632,26 @@ index c8bb29b97..e15245174 100644
          } else {
              // P*A + MEM*B via fixed-function blending: rgb = P, alpha = A
              o.color = float4(bl_pm(u.bl1.x, inc, u), bl_a(u.bl1.y, inc, shade, u));
+@@ -154,7 +171,7 @@ enum RHLEShaders {
+ 
+     // fill / copy modes need no combiner
+     fragment FOut rhle_fs_fill(VOut in [[stage_in]], constant RHLEDrawU &u [[buffer(0)]]) {
+-        FOut o; o.color = u.fill; o.depth = (u.misc.y >= 0.0) ? u.misc.y : in.pos.z; return o;
++        FOut o; o.color = u.fill; if (rhle_writes_depth) o.depth = (u.misc.y >= 0.0) ? u.misc.y : in.pos.z; return o;
+     }
+     fragment FOut rhle_fs_copy(VOut in [[stage_in]], constant RHLEDrawU &u [[buffer(0)]], RHLE_TEX_PARAMS) {
+         float4 t0, t1; float lf;
+@@ -287,7 +304,7 @@ enum RHLEShaders {
+     // census never saw).
+     fragment FOut rhle_fs(VOut in [[stage_in]], constant RHLEDrawU &u [[buffer(0)]], RHLE_TEX_PARAMS) {
+         int cyc = u.mode.x;
+-        if (cyc == 3) { FOut o; o.color = u.fill; o.depth = (u.misc.y >= 0.0) ? u.misc.y : in.pos.z; return o; }
++        if (cyc == 3) { FOut o; o.color = u.fill; if (rhle_writes_depth) o.depth = (u.misc.y >= 0.0) ? u.misc.y : in.pos.z; return o; }
+         float4 t0, t1; float lodfrac;
+         rhle_texels(in.st, u, RHLE_TEX_PASS, t0, t1, lodfrac, true, true);
+         float4 shade = in.shade;
 diff --git a/Rush2049-Mac/Sources/RenderHLE/RHLETextureCache.swift b/Rush2049-Mac/Sources/RenderHLE/RHLETextureCache.swift
-index f17262568..9c7d007a2 100644
+index f17262568..97fb78bd0 100644
 --- a/Rush2049-Mac/Sources/RenderHLE/RHLETextureCache.swift
 +++ b/Rush2049-Mac/Sources/RenderHLE/RHLETextureCache.swift
 @@ -18,6 +18,12 @@
@@ -1588,16 +1667,19 @@ index f17262568..9c7d007a2 100644
  
  import Foundation
  import Metal
-@@ -74,6 +80,8 @@ public final class RHLETextureCache {
+@@ -74,6 +80,11 @@ public final class RHLETextureCache {
          public let substituted: Bool
          public let mipmapped: Bool
          var lastFrame: UInt64
 +        /// High quality: the replacement file this key shares its texture with (nil: an image of its own).
 +        public var sharedFile: String? = nil
++        /// The replacement is larger than the N64 texture (a high-resolution pack), not the game's own texels at their own size
++        /// (the resources folder holds every extracted texture as a same-size PNG).
++        public var upscaled = false
      }
  
      let device: MTLDevice
-@@ -83,6 +91,17 @@ public final class RHLETextureCache {
+@@ -83,6 +94,17 @@ public final class RHLETextureCache {
      var packFolder: RHLETextureFolder?
      var resourceFolder: RHLETextureFolder?
      var entries: [UInt64: Entry] = [:]
@@ -1615,7 +1697,7 @@ index f17262568..9c7d007a2 100644
      public var maxResident = 4096          // textures kept (LRU beyond this)
      /// Keys not seen for this many frames are dropped at endFrame() (animated water/ticker frames are distinct keys,
      /// references/display-lists-and-textures.md; maxResident bounds them too). Ten minutes: at 10 s a lap's track sections were
-@@ -103,6 +122,7 @@ public final class RHLETextureCache {
+@@ -103,6 +125,7 @@ public final class RHLETextureCache {
          resources = url
          resourceFolder = url.map { RHLETextureFolder(root: $0) }
          entries.removeAll()
@@ -1623,7 +1705,7 @@ index f17262568..9c7d007a2 100644
          decodeInBackground()
      }
  
-@@ -111,6 +131,7 @@ public final class RHLETextureCache {
+@@ -111,6 +134,7 @@ public final class RHLETextureCache {
          texturePack = url
          packFolder = url.map { RHLETextureFolder(root: $0) }
          entries.removeAll()
@@ -1631,7 +1713,7 @@ index f17262568..9c7d007a2 100644
          decodeInBackground()
      }
  
-@@ -125,17 +146,21 @@ public final class RHLETextureCache {
+@@ -125,17 +149,21 @@ public final class RHLETextureCache {
                  .sorted { $0.path < $1.path }
          }
          guard !files.isEmpty else { return }
@@ -1656,7 +1738,7 @@ index f17262568..9c7d007a2 100644
      let decodeGeneration = RHLELocked<Int>(0)
  
      /// Keys the texture pack replaces (its PNGs and its aliases).
-@@ -168,6 +193,10 @@ public final class RHLETextureCache {
+@@ -168,6 +196,10 @@ public final class RHLETextureCache {
              }
              for k in drop { entries.removeValue(forKey: k) }
              stats.evicted += drop.count
@@ -1667,7 +1749,7 @@ index f17262568..9c7d007a2 100644
          }
          stats.resident = entries.count
      }
-@@ -192,9 +221,15 @@ public final class RHLETextureCache {
+@@ -192,9 +224,16 @@ public final class RHLETextureCache {
          }
          stats.misses += 1
          var made: Entry?
@@ -1676,7 +1758,8 @@ index f17262568..9c7d007a2 100644
              let t0 = CFAbsoluteTimeGetCurrent()
 -            if let img = decoded.withLock({ $0[f.path] }) ?? RHLEImage.loadPNG(f) {
 +            if let t = sharedTexture(f) {
-+                made = Entry(texture: t, substituted: true, mipmapped: true, lastFrame: self.frame, sharedFile: f.path)
++                made = Entry(texture: t, substituted: true, mipmapped: true, lastFrame: self.frame, sharedFile: f.path,
++                             upscaled: t.width > info.w || t.height > info.h)
 +            }
 +            stats.substituteMs += (CFAbsoluteTimeGetCurrent() - t0) * 1000
 +        } else if let f = replacementFile(info.key) {
@@ -1685,7 +1768,7 @@ index f17262568..9c7d007a2 100644
                  let big = img.w > info.w || img.h > info.h
                  if let t = upload(w: img.w, h: img.h, bytes: img.rgba, mipmapped: big) {
                      made = Entry(texture: t, substituted: true, mipmapped: big, lastFrame: self.frame)
-@@ -206,7 +241,11 @@ public final class RHLETextureCache {
+@@ -206,7 +245,11 @@ public final class RHLETextureCache {
          }
          if made == nil, let px = frame.decodedPixels(i), info.w > 0, info.h > 0 {
              let bytes = [UInt8](px)
@@ -1698,7 +1781,7 @@ index f17262568..9c7d007a2 100644
                  made = Entry(texture: t, substituted: false, mipmapped: false, lastFrame: self.frame)
              }
          }
-@@ -214,6 +253,31 @@ public final class RHLETextureCache {
+@@ -214,6 +257,31 @@ public final class RHLETextureCache {
          return made
      }
  
