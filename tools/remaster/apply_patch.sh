@@ -12,7 +12,10 @@
 #   - the pack's and the resources folder's PNGs decoded on a background queue, idle textures kept 10 minutes, one command buffer for a
 #     refresh's mipmaps (no stalls as track sections come back into view);
 #   - the car bodies: the host names the object map's records and reads each car body's paint (TLUT entries 32, 64, 96) from the frame
-#     (GameCoreBridge/gcb.c, gcb_remaster.c); RHLEModels repaints a repaintable <OBJ>@paint.glb in the car's colours on a background queue.
+#     (GameCoreBridge/gcb.c, gcb_remaster.c); RHLEModels repaints a repaintable <OBJ>@paint.glb in the car's colours on a background queue;
+#   - high quality (Mac; its own set of hunks, after the pack's): 4x MSAA, 16x anisotropic trilinear filtering, CPU mip chains, alpha-to-
+#     coverage cut-outs, the replaced car bodies one level of detail finer. RUSH_HQ=1/0, else the user default HighQuality (View > High
+#     Quality, Cmd-Shift-H), else on when a pack is loaded. Off draws the same frames as without the patch.
 # The pack itself is built by tools/remaster/build_pack.sh from your own discs.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)

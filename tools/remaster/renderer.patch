@@ -1,3 +1,11 @@
+tools/remaster/renderer.patch: the renderer side of the remaster pack (apply it with tools/remaster/apply_patch.sh).
+Hosts and renderer only (Rush2049-Mac/Sources, Rush2049-Win/src, tools/render), never game/. Two sets, in this order:
+  1. the pack: RUSH_PACK textures and models, background texture decoding, the car bodies (record names, paint, recolouring)
+  2. high quality (RUSH_HQ=1/0, else the user default HighQuality / View > High Quality, else on when a pack is loaded): 4x MSAA,
+     16x anisotropic trilinear filtering, CPU mip chains for the replacements and the game's own textures, alpha-to-coverage
+     cut-outs, the replaced car bodies one level of detail finer. Off draws main's frames exactly.
+
+=== 1. pack ===
 diff --git a/Rush2049-Mac/Sources/Core/Settings.swift b/Rush2049-Mac/Sources/Core/Settings.swift
 index a75457fa2..0943cee68 100644
 --- a/Rush2049-Mac/Sources/Core/Settings.swift
@@ -1169,3 +1177,637 @@ index 2c3a97dd5..a113e1835 100644
      let initMs = Date().timeIntervalSince(ti) * 1000
      r.config.hiddenObjects = hide
      r.config.aspect = aspect
+
+=== 2. high quality ===
+diff --git a/Rush2049-Mac/Sources/Core/Settings.swift b/Rush2049-Mac/Sources/Core/Settings.swift
+index 0943cee68..2ee29f466 100644
+--- a/Rush2049-Mac/Sources/Core/Settings.swift
++++ b/Rush2049-Mac/Sources/Core/Settings.swift
+@@ -39,4 +39,14 @@ enum AppSettings {
+         }
+         return url
+     }
++
++    /// "High quality" (NOT original look; view only): 4x MSAA, trilinear + 16x anisotropic filtering, CPU-built mip chains for every
++    /// texture (a pack's N64 mip keys each sample their own level of the replacement), alpha-to-coverage cut-outs (RHLEConfig.highQuality),
++    /// and the replaced car bodies one level of detail finer (RHLEConfig.modelLodBias). Off reproduces the original output exactly.
++    /// RUSH_HQ=1/0, else the user default HighQuality (View > High Quality), else on when a texture pack is loaded.
++    static var highQuality: Bool {
++        if let e = ProcessInfo.processInfo.environment["RUSH_HQ"] { return e == "1" }
++        if UserDefaults.standard.object(forKey: "HighQuality") != nil { return UserDefaults.standard.bool(forKey: "HighQuality") }
++        return pack != nil
++    }
+ }
+diff --git a/Rush2049-Mac/Sources/RenderHLE/RHLEMipChain.swift b/Rush2049-Mac/Sources/RenderHLE/RHLEMipChain.swift
+new file mode 100644
+index 000000000..9b49cdc81
+--- /dev/null
++++ b/Rush2049-Mac/Sources/RenderHLE/RHLEMipChain.swift
+@@ -0,0 +1,93 @@
++// RenderHLE — mip chains built on the CPU for the high-quality setting (RHLEConfig.highQuality).
++//
++// Each level is a 2x2 box of the level above. Colour is weighted by alpha, so the transparent texels round a cut-out
++// (whose colour is arbitrary, often black) do not darken its edge at a distance. When the image's alpha is a cut-out mask
++// (almost every texel fully clear or fully opaque: foliage, fences, signs), each level's alpha is scaled so that the share of
++// texels at or above the 0.5 alpha-test threshold stays that of level 0: averaged alpha alone falls below the threshold as the
++// level shrinks and distant cut-outs thin out and vanish.
++// Mirrored by Rush2049-Win/src/hle_mip.c (hle_mip_chain).
++
++enum RHLEMipChain {
++    struct Level {
++        let w: Int, h: Int
++        let rgba: [UInt8]
++    }
++
++    /// Level 0 (the image itself) down to 1x1.
++    static func build(w: Int, h: Int, rgba: [UInt8]) -> [Level] {
++        var levels = [Level(w: w, h: h, rgba: rgba)]
++        guard w > 0, h > 0, rgba.count >= w * h * 4 else { return levels }
++        let cutout = isCutoutMask(rgba)
++        let coverage0 = cutout ? alphaTestCoverage(rgba, scale: 1) : 0
++        var cur = levels[0]
++        while cur.w > 1 || cur.h > 1 {
++            var next = boxHalve(cur)
++            if cutout { next = Level(w: next.w, h: next.h, rgba: preserveCoverage(next.rgba, target: coverage0)) }
++            levels.append(next)
++            cur = next
++        }
++        return levels
++    }
++
++    /// Alpha-weighted 2x2 box (an odd last row / column is folded into the box before it).
++    static func boxHalve(_ src: Level) -> Level {
++        let nw = max(1, src.w / 2), nh = max(1, src.h / 2)
++        var out = [UInt8](repeating: 0, count: nw * nh * 4)
++        src.rgba.withUnsafeBufferPointer { s in
++            for y in 0..<nh {
++                let y0 = min(2 * y, src.h - 1), y1 = min(2 * y + 1, src.h - 1)
++                for x in 0..<nw {
++                    let x0 = min(2 * x, src.w - 1), x1 = min(2 * x + 1, src.w - 1)
++                    var r = 0, g = 0, b = 0, a = 0, rp = 0, gp = 0, bp = 0
++                    for i in [(y0 * src.w + x0) * 4, (y0 * src.w + x1) * 4, (y1 * src.w + x0) * 4, (y1 * src.w + x1) * 4] {
++                        let ta = Int(s[i + 3])
++                        r += Int(s[i]); g += Int(s[i + 1]); b += Int(s[i + 2]); a += ta
++                        rp += Int(s[i]) * ta; gp += Int(s[i + 1]) * ta; bp += Int(s[i + 2]) * ta
++                    }
++                    let o = (y * nw + x) * 4
++                    if a > 0 {
++                        out[o] = UInt8((rp + a / 2) / a); out[o + 1] = UInt8((gp + a / 2) / a); out[o + 2] = UInt8((bp + a / 2) / a)
++                    } else {
++                        out[o] = UInt8((r + 2) / 4); out[o + 1] = UInt8((g + 2) / 4); out[o + 2] = UInt8((b + 2) / 4)
++                    }
++                    out[o + 3] = UInt8((a + 2) / 4)
++                }
++            }
++        }
++        return Level(w: nw, h: nh, rgba: out)
++    }
++
++    /// A cut-out mask: some texels below the 0.5 threshold, and at most 5% of all texels partly transparent.
++    static func isCutoutMask(_ rgba: [UInt8]) -> Bool {
++        var below = 0, partial = 0
++        let n = rgba.count / 4
++        for i in 0..<n {
++            let a = rgba[i * 4 + 3]
++            if a < 128 { below += 1 }
++            if a > 8 && a < 247 { partial += 1 }
++        }
++        return below > 0 && partial * 20 <= n
++    }
++
++    /// The share of texels whose alpha, times `scale`, passes the 0.5 alpha test.
++    static func alphaTestCoverage(_ rgba: [UInt8], scale: Float) -> Float {
++        let n = rgba.count / 4
++        guard n > 0 else { return 0 }
++        var pass = 0
++        for i in 0..<n where Float(rgba[i * 4 + 3]) * scale >= 127.5 { pass += 1 }
++        return Float(pass) / Float(n)
++    }
++
++    /// Scale the level's alpha so its alpha-test coverage comes closest to `target` (bisection on the scale).
++    static func preserveCoverage(_ rgba: [UInt8], target: Float) -> [UInt8] {
++        var lo: Float = 0.25, hi: Float = 8
++        for _ in 0..<12 {
++            let mid = (lo + hi) / 2
++            if alphaTestCoverage(rgba, scale: mid) < target { lo = mid } else { hi = mid }
++        }
++        let scale = hi
++        var out = rgba
++        for i in stride(from: 3, to: out.count, by: 4) { out[i] = UInt8(min(255, (Float(out[i]) * scale).rounded())) }
++        return out
++    }
++}
+diff --git a/Rush2049-Mac/Sources/RenderHLE/RHLERenderer.swift b/Rush2049-Mac/Sources/RenderHLE/RHLERenderer.swift
+index df64a9119..e0df116fe 100644
+--- a/Rush2049-Mac/Sources/RenderHLE/RHLERenderer.swift
++++ b/Rush2049-Mac/Sources/RenderHLE/RHLERenderer.swift
+@@ -66,6 +66,14 @@ public struct RHLEConfig {
+     public var substituteModels = true
+     /// Validation: false forces the uber combiner for every draw.
+     public var useGenerated = true
++    /// High quality (NOT the N64's look; off = today's output exactly): every texture with a mip chain (RHLETextureCache.highQuality),
++    /// trilinear + 16x anisotropic filtering on 3D surfaces, replacement mip keys sampled from their own level of the shared chain,
++    /// and alpha-to-coverage for alpha-tested cut-outs when the target is multisampled (sampleCount > 1). The app pairs it with 4x MSAA.
++    public var highQuality = false
++    /// Host-only level-of-detail bias for GLB-substituted objects: a call the game drew at level n is drawn with the
++    /// substitute of level max(0, n - bias) when there is one. 0 here: this repo scales the game's own switch distances
++    /// in the view pass (gcb_set_view_detail); a build that cannot change the game code can set 1 with high quality.
++    public var modelLodBias = 0
+     public init() {}
+ }
+ 
+@@ -75,7 +83,16 @@ public final class RHLERenderer {
+     let library: MTLLibrary
+     public let colorFormat: MTLPixelFormat
+     public let depthFormat: MTLPixelFormat
+-    public let sampleCount: Int
++    /// Samples per pixel of the target the encoder draws into (1, or 4 with high quality). Changing it rebuilds the pipelines.
++    public var sampleCount: Int {
++        didSet {
++            guard sampleCount != oldValue else { return }
++            pipelines.removeAll()
++            _ = precompile()
++        }
++    }
++    /// The largest anisotropy the high-quality samplers use (Metal: 1...16).
++    public static let maxAnisotropy = 16
+     var pipelines: [String: MTLRenderPipelineState] = [:]
+     var depthStates: [String: MTLDepthStencilState] = [:]
+     var samplers: [String: MTLSamplerState] = [:]
+@@ -134,20 +151,26 @@ public final class RHLERenderer {
+ 
+     /// Create every pipeline the census lists (generated functions x blend
+     /// kind), plus the uber fallback and the GLB-substitute variants, so
+-    /// nothing is compiled while the game runs. Returns (count, ms).
++    /// nothing is compiled while the game runs. Multisampled: the opaque ones
++    /// with alpha-to-coverage too (high-quality cut-outs). Returns (count, ms).
+     @discardableResult
+     public func precompile() -> (pipelines: Int, ms: Double) {
+         let t0 = Date()
++        let coverage = sampleCount > 1 ? [false, true] : [false]
+         for (fn, bk) in RHLECombinersGen.pipelines {
+-            _ = pipeline(fragment: fn, blend: BlendKind(rawValue: bk) ?? .opaque, glb: false)
+-            _ = pipeline(fragment: fn, blend: BlendKind(rawValue: bk) ?? .opaque, glb: true)
++            let blend = BlendKind(rawValue: bk) ?? .opaque
++            for a2c in coverage where !a2c || blend == .opaque {
++                _ = pipeline(fragment: fn, blend: blend, glb: false, alphaToCoverage: a2c)
++                _ = pipeline(fragment: fn, blend: blend, glb: true, alphaToCoverage: a2c)
++            }
+         }
+         for bk in [BlendKind.opaque, .alpha, .additive, .mulDst] { _ = pipeline(fragment: "rhle_fs", blend: bk, glb: false) }
++        if sampleCount > 1 { _ = pipeline(fragment: "rhle_fs", blend: .opaque, glb: false, alphaToCoverage: true) }
+         return (pipelines.count, Date().timeIntervalSince(t0) * 1000)
+     }
+ 
+-    func pipeline(fragment: String, blend: BlendKind, glb: Bool) -> MTLRenderPipelineState? {
+-        let key = "\(fragment)|\(blend.rawValue)|\(glb ? 1 : 0)"
++    func pipeline(fragment: String, blend: BlendKind, glb: Bool, alphaToCoverage: Bool = false) -> MTLRenderPipelineState? {
++        let key = "\(fragment)|\(blend.rawValue)|\(glb ? 1 : 0)\(alphaToCoverage ? "|a2c" : "")"
+         if let p = pipelines[key] { return p }
+         guard let ff = library.makeFunction(name: fragment) else { return nil }
+         let d = MTLRenderPipelineDescriptor()
+@@ -156,6 +179,7 @@ public final class RHLERenderer {
+         d.colorAttachments[0].pixelFormat = colorFormat
+         d.depthAttachmentPixelFormat = depthFormat
+         d.rasterSampleCount = sampleCount
++        d.isAlphaToCoverageEnabled = alphaToCoverage
+         let ca = d.colorAttachments[0]!
+         switch blend {
+         case .opaque: ca.isBlendingEnabled = false
+@@ -192,21 +216,31 @@ public final class RHLERenderer {
+     /// Address modes follow the references/display-lists-and-textures.md effective mode of the decoded image:
+     /// a clamped axis was decoded at tile size (mask repeats inside baked in),
+     /// a wrapped/mirrored axis at its 2^mask period.
+-    func sampler(modeS: Int, modeT: Int, linear: Bool, mip: Bool = false) -> MTLSamplerState? {
++    /// High quality: `anisotropic` (16x) on mipmapped 3D surfaces; `minLevel` > 0 keeps the sample at or below mip
++    /// level `minLevel` (the N64 mip key of that level sampling a shared replacement chain).
++    func sampler(modeS: Int, modeT: Int, linear: Bool, mip: Bool = false, anisotropic: Bool = false, minLevel: Int = 0) -> MTLSamplerState? {
+         func mode(_ m: Int) -> MTLSamplerAddressMode { m == 2 ? .clampToEdge : (m == 1 ? .mirrorRepeat : .repeat) }
+-        let key = "\(modeS)\(modeT)\(linear)\(mip)"
++        let key = "\(modeS)\(modeT)\(linear)\(mip)" + (anisotropic || minLevel > 0 ? "a\(anisotropic ? 1 : 0)l\(minLevel)" : "")
+         if let s = samplers[key] { return s }
+         let d = MTLSamplerDescriptor()
+         d.sAddressMode = mode(modeS); d.tAddressMode = mode(modeT)
+         d.minFilter = linear ? .linear : .nearest
+         d.magFilter = linear ? .linear : .nearest
+         if mip { d.mipFilter = .linear }
++        if mip && anisotropic { d.maxAnisotropy = RHLERenderer.maxAnisotropy }
++        if mip && minLevel > 0 { d.lodMinClamp = Float(minLevel) }
+         d.normalizedCoordinates = true
+         let s = device.makeSamplerState(descriptor: d)
+         samplers[key] = s
+         return s
+     }
+ 
++    /// The N64 mip level of a w x h tile in a chain whose level 0 is baseW x baseH (0...15).
++    static func mipLevel(baseW: Int, baseH: Int, w: Int, h: Int) -> Int {
++        let ratio = max(Float(baseW) / Float(max(1, w)), Float(baseH) / Float(max(1, h)))
++        return min(15, max(0, Int(log2(ratio).rounded())))
++    }
++
+     static func shiftFactor(_ sh: Int) -> Float {
+         if sh == 0 { return 1 }
+         if sh <= 10 { return 1 / Float(1 << sh) }
+@@ -258,6 +292,7 @@ public final class RHLERenderer {
+         var blend = BlendKind.opaque
+         var zcmp = false, zupd = false, decal = false
+         var linear = false
++        var alphaToCoverage = false
+     }
+ 
+     func drawState(_ d: RHLEDraw, sx: Float) -> DrawState {
+@@ -294,6 +329,11 @@ public final class RHLERenderer {
+             s.fragment = fn; s.generated = true
+         }
+         if !config.useGenerated { s.fragment = "rhle_fs"; s.generated = false }
++        // high quality, multisampled: an opaque alpha-tested cut-out writes its coverage from alpha instead of discarding
++        if config.highQuality && sampleCount > 1 && s.blend == .opaque && (ac == 1 || ac == 2) && cyc <= 1 {
++            s.alphaToCoverage = true
++            s.u.lod.z = 1
++        }
+         return s
+     }
+ 
+@@ -338,7 +378,10 @@ public final class RHLERenderer {
+                 if name.hasPrefix("CAR") { paint.colors = (c.paintColor, c.paintColor2, c.paintColor3) }
+                 if name.hasPrefix("CAR"), let r = name.range(of: "FRAME1") { bodyPaint[name[..<r.lowerBound]] = paint }
+                 else if name.hasPrefix("CAR"), name.hasSuffix("SHEEN") { paint = bodyPaint[name.dropLast(5)] ?? (nil, nil, nil) }
+-                if let m = models.model(name: name, lod: c.lod, paint: paint.primary, trim: paint.trim, colors: paint.colors) { subst[ci] = m }
++                let biased = max(0, c.lod - config.modelLodBias)
++                if biased != c.lod, let m = models.model(name: name, lod: biased, paint: paint.primary, trim: paint.trim, colors: paint.colors) {
++                    subst[ci] = m
++                } else if let m = models.model(name: name, lod: c.lod, paint: paint.primary, trim: paint.trim, colors: paint.colors) { subst[ci] = m }
+             }
+         }
+         if traceModels {   // RUSH_HLE_TRACE=models: which car objects the frame calls and how many calls have a substitute
+@@ -374,6 +417,8 @@ public final class RHLERenderer {
+             let cyc = Int((d.omH >> 20) & 3)
+             var tiles = [SIMD4<Float>](repeating: .zero, count: 8), tsizes = [SIMD4<Float>](repeating: .zero, count: 8)
+             let lodOn = cyc == 1 && (d.omH & 0x10000) != 0 && d.kind == 0
++            let hq = config.highQuality
++            var tile0: (file: String, w: Int, h: Int)?   // high quality: tile 0's shared replacement file and N64 size
+             for k in 0..<8 {
+                 guard k < d.tiles.count else {
+                     enc.setFragmentTexture(dummy, index: k)
+@@ -387,24 +432,33 @@ public final class RHLERenderer {
+                 var tsize = SIMD4<Float>(1, 1, s.linear ? 1 : 0, 0)
+                 var tex: MTLTexture = dummy
+                 var modeS = (t.cms & 2 != 0 || t.masks == 0) ? 2 : (t.cms & 1), modeT = (t.cmt & 2 != 0 || t.maskt == 0) ? 2 : (t.cmt & 1)
+-                var mip = false
++                var mip = false, minLevel = 0
+                 if k < d.tex.count, d.tex[k] >= 0, let e = textures.texture(d.tex[k], of: frame) {
+                     tex = e.texture
+-                    mip = e.mipmapped
++                    // high quality: the game's own textures are mipmapped for 3D surfaces only (2D stays the game's texels)
++                    mip = e.mipmapped && (!hq || e.substituted || d.kind == 0)
+                     stats.texturesBound += 1
+                     if e.substituted { stats.texturesSubstituted += 1 }
+                     // sample in the ORIGINAL texel space even when substituted
+                     let info = frame.textures[d.tex[k]]
+                     tsize = SIMD4(Float(info.w), Float(info.h), s.linear ? 1 : 0, 1)
+                     modeS = info.modeS; modeT = info.modeT
++                    // TEXLOD with N64 mip keys sharing one replacement: tile k is N64 level log2(tile 0 size / tile k size)
++                    if lodOn, let f = e.sharedFile {
++                        if k == 0 { tile0 = (f, info.w, info.h) }
++                        else if let t0 = tile0, t0.file == f, info.w > 0, info.h > 0 {
++                            minLevel = RHLERenderer.mipLevel(baseW: t0.w, baseH: t0.h, w: info.w, h: info.h)
++                        }
++                    }
+                 }
+                 tiles[k] = tile; tsizes[k] = tsize
+                 enc.setFragmentTexture(tex, index: k)
+-                enc.setFragmentSamplerState(sampler(modeS: modeS, modeT: modeT, linear: s.linear || mip, mip: mip), index: k)
++                enc.setFragmentSamplerState(sampler(modeS: modeS, modeT: modeT, linear: s.linear || mip, mip: mip,
++                                                    anisotropic: hq && mip && d.kind == 0, minLevel: minLevel), index: k)
+             }
+             s.u.tile = (tiles[0], tiles[1], tiles[2], tiles[3], tiles[4], tiles[5], tiles[6], tiles[7])
+             s.u.tsize = (tsizes[0], tsizes[1], tsizes[2], tsizes[3], tsizes[4], tsizes[5], tsizes[6], tsizes[7])
+-            s.u.lod = SIMD4(lodOn ? 1 : 0, Int32(max(0, d.tiles.count - 1)), 0, 0)
++            s.u.lod = SIMD4(lodOn ? 1 : 0, Int32(max(0, d.tiles.count - 1)), s.u.lod.z, 0)
+             guard setState(s, d: d, enc: enc, width: width, height: height, sx: sx, sy: sy, squeeze: squeeze, glb: false) else { continue }
+             enc.setFragmentBytes(&s.u, length: MemoryLayout<RHLEDrawU>.stride, index: 0)
+             enc.drawPrimitives(type: .triangle, vertexStart: d.first, vertexCount: d.n)
+@@ -421,7 +475,7 @@ public final class RHLERenderer {
+     /// Pipeline, depth, bias, scissor. false = nothing visible (skip).
+     func setState(_ s: DrawState, d: RHLEDraw, enc: MTLRenderCommandEncoder, width: Int, height: Int, sx: Float, sy: Float,
+                   squeeze: Float, glb: Bool) -> Bool {
+-        guard let ps = pipeline(fragment: s.fragment, blend: s.blend, glb: glb) else { return false }
++        guard let ps = pipeline(fragment: s.fragment, blend: s.blend, glb: glb, alphaToCoverage: s.alphaToCoverage) else { return false }
+         enc.setRenderPipelineState(ps)
+         enc.setDepthStencilState(depthState(compare: s.zcmp, update: s.zupd))
+         if s.decal { enc.setDepthBias(-4, slopeScale: -1, clamp: 0) } else { enc.setDepthBias(0, slopeScale: 0, clamp: 0) }
+@@ -469,7 +523,7 @@ public final class RHLERenderer {
+             let tile = SIMD4<Float>(tw, th, 0.5 * lin, 0.5 * lin), tsize = SIMD4<Float>(tw, th, lin, 1)
+             s.u.tile = (tile, tile, .zero, .zero, .zero, .zero, .zero, .zero)
+             s.u.tsize = (tsize, tsize, .zero, .zero, .zero, .zero, .zero, .zero)
+-            s.u.lod = .zero
++            s.u.lod = SIMD4(0, 0, s.u.lod.z, 0)
+             let tex = p.texture ?? dummy
+             for k in 0..<8 {
+                 enc.setFragmentTexture(k < 2 ? tex : dummy, index: k)
+@@ -502,6 +556,7 @@ public final class RHLERenderer {
+         let dd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: depthFormat, width: width, height: height, mipmapped: false)
+         dd.usage = .renderTarget
+         dd.storageMode = .private
++        if sampleCount > 1 { dd.textureType = .type2DMultisample; dd.sampleCount = sampleCount }
+         guard let color = device.makeTexture(descriptor: cd), let depth = device.makeTexture(descriptor: dd),
+               let cb = queue.makeCommandBuffer() else { return nil }
+         let rp = MTLRenderPassDescriptor()
+@@ -509,6 +564,15 @@ public final class RHLERenderer {
+         rp.colorAttachments[0].loadAction = .clear
+         rp.colorAttachments[0].clearColor = MTLClearColor(red: clear.x, green: clear.y, blue: clear.z, alpha: clear.w)
+         rp.colorAttachments[0].storeAction = .store
++        if sampleCount > 1 {   // draw multisampled, resolve into `color`
++            let md = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: colorFormat, width: width, height: height, mipmapped: false)
++            md.textureType = .type2DMultisample; md.sampleCount = sampleCount
++            md.usage = .renderTarget; md.storageMode = .private
++            guard let ms = device.makeTexture(descriptor: md) else { return nil }
++            rp.colorAttachments[0].texture = ms
++            rp.colorAttachments[0].resolveTexture = color
++            rp.colorAttachments[0].storeAction = .multisampleResolve
++        }
+         rp.depthAttachment.texture = depth
+         rp.depthAttachment.loadAction = .clear
+         rp.depthAttachment.clearDepth = 1.0
+diff --git a/Rush2049-Mac/Sources/RenderHLE/RHLEShaders.swift b/Rush2049-Mac/Sources/RenderHLE/RHLEShaders.swift
+index c8bb29b97..e15245174 100644
+--- a/Rush2049-Mac/Sources/RenderHLE/RHLEShaders.swift
++++ b/Rush2049-Mac/Sources/RenderHLE/RHLEShaders.swift
+@@ -36,7 +36,7 @@ enum RHLEShaders {
+         int4 mode;            // cycle type, kind, alpha compare, cycle-0 blender in shader
+         int4 bl0;             // blender cycle 0: P, A, M, B
+         int4 bl1;             // final blender:   P, A, M, B
+-        int4 lod;             // TEXLOD on, max level, -, -
++        int4 lod;             // TEXLOD on, max level, alpha to coverage (high quality), -
+         float4 misc;          // prim lod frac, prim depth (<0: none), final blend in shader, target px per fb px
+     };
+ 
+@@ -132,8 +132,17 @@ enum RHLEShaders {
+         FOut o;
+         o.depth = (u.misc.y >= 0.0) ? u.misc.y : zpos;
+         // alpha compare: 1 = threshold vs blend alpha, 2 = coverage-from-alpha (tex edge)
+-        if (u.mode.z == 1 && cmb.a < max(u.blendc.a, 1.0 / 255.0)) discard_fragment();
+-        if (u.mode.z == 2 && cmb.a < 0.5) discard_fragment();
++        float alphaWidth = fwidth(cmb.a);
++        float coverage = 1.0;
++        if (u.lod.z != 0) {
++            // high quality, multisampled (alpha-to-coverage pipeline): the alpha test as a coverage ramp one pixel wide
++            float cut = (u.mode.z == 1) ? max(u.blendc.a, 1.0 / 255.0) : 0.5;
++            coverage = clamp((cmb.a - cut) / max(alphaWidth, 1.0 / 255.0) + 0.5, 0.0, 1.0);
++            if (coverage <= 0.0) discard_fragment();
++        } else {
++            if (u.mode.z == 1 && cmb.a < max(u.blendc.a, 1.0 / 255.0)) discard_fragment();
++            if (u.mode.z == 2 && cmb.a < 0.5) discard_fragment();
++        }
+         if (u.mode.x == 2 && cmb.a < 0.5) discard_fragment();
+         float4 inc = cmb;
+         if (u.mode.w == 1) {
+@@ -144,7 +153,7 @@ enum RHLEShaders {
+         if (u.misc.z > 0.5) {                                   // final blend fully in shader
+             float a = bl_a(u.bl1.y, inc, shade, u);
+             float b = bl_b(u.bl1.w, a);
+-            o.color = float4(bl_pm(u.bl1.x, inc, u) * a + bl_pm(u.bl1.z, inc, u) * b, 1.0);
++            o.color = float4(bl_pm(u.bl1.x, inc, u) * a + bl_pm(u.bl1.z, inc, u) * b, coverage);
+         } else {
+             // P*A + MEM*B via fixed-function blending: rgb = P, alpha = A
+             o.color = float4(bl_pm(u.bl1.x, inc, u), bl_a(u.bl1.y, inc, shade, u));
+diff --git a/Rush2049-Mac/Sources/RenderHLE/RHLETextureCache.swift b/Rush2049-Mac/Sources/RenderHLE/RHLETextureCache.swift
+index f17262568..9c7d007a2 100644
+--- a/Rush2049-Mac/Sources/RenderHLE/RHLETextureCache.swift
++++ b/Rush2049-Mac/Sources/RenderHLE/RHLETextureCache.swift
+@@ -18,6 +18,12 @@
+ // game's and a 4x pack needs no UV changes. Replacements larger than the
+ // original get a Metal mip chain (trilinear) so minification does not alias;
+ // the N64 mip chain (G_TL_LOD) itself is still the game's tiles.
++//
++// High quality (highQuality, RHLEConfig.highQuality): every texture gets a mip chain built on the CPU (RHLEMipChain: alpha-
++// weighted box, cut-out coverage kept), the replacements' on the background decode. A replacement file is uploaded once and
++// shared by every key that resolves to it (a pack points all the N64 mip-level keys of a texture at one image): the entry
++// carries the file's path, and the renderer samples the key of N64 level k from mip k of the shared chain (RHLERenderer,
++// lodMinClamp), so each level is the replacement downscaled to that level and the two-cycle LOD blend mixes real levels.
+ 
+ import Foundation
+ import Metal
+@@ -74,6 +80,8 @@ public final class RHLETextureCache {
+         public let substituted: Bool
+         public let mipmapped: Bool
+         var lastFrame: UInt64
++        /// High quality: the replacement file this key shares its texture with (nil: an image of its own).
++        public var sharedFile: String? = nil
+     }
+ 
+     let device: MTLDevice
+@@ -83,6 +91,17 @@ public final class RHLETextureCache {
+     var packFolder: RHLETextureFolder?
+     var resourceFolder: RHLETextureFolder?
+     var entries: [UInt64: Entry] = [:]
++    /// High quality: one texture (with its mip chain) per replacement file, shared by the keys that resolve to it.
++    var fileTextures: [String: MTLTexture] = [:]
++    /// High quality: CPU mip chains for every texture, replacements shared per file (see the header). Changing it drops the cache.
++    public var highQuality = false {
++        didSet {
++            guard highQuality != oldValue else { return }
++            entries.removeAll()
++            fileTextures.removeAll()
++            decodeInBackground()
++        }
++    }
+     public var maxResident = 4096          // textures kept (LRU beyond this)
+     /// Keys not seen for this many frames are dropped at endFrame() (animated water/ticker frames are distinct keys,
+     /// references/display-lists-and-textures.md; maxResident bounds them too). Ten minutes: at 10 s a lap's track sections were
+@@ -103,6 +122,7 @@ public final class RHLETextureCache {
+         resources = url
+         resourceFolder = url.map { RHLETextureFolder(root: $0) }
+         entries.removeAll()
++        fileTextures.removeAll()
+         decodeInBackground()
+     }
+ 
+@@ -111,6 +131,7 @@ public final class RHLETextureCache {
+         texturePack = url
+         packFolder = url.map { RHLETextureFolder(root: $0) }
+         entries.removeAll()
++        fileTextures.removeAll()
+         decodeInBackground()
+     }
+ 
+@@ -125,17 +146,21 @@ public final class RHLETextureCache {
+                 .sorted { $0.path < $1.path }
+         }
+         guard !files.isEmpty else { return }
++        let chains = highQuality
+         DispatchQueue.global(qos: .utility).async { [weak self] in
+             for f in files {
+                 guard let self = self, self.decodeGeneration.withLock({ $0 }) == generation else { return }
+                 if self.decoded.withLock({ $0[f.path] != nil }) { continue }
+-                if let img = RHLEImage.loadPNG(f) { self.decoded.withLock { $0[f.path] = img } }
++                if let img = RHLEImage.loadPNG(f) {
++                    let levels = chains ? RHLEMipChain.build(w: img.w, h: img.h, rgba: img.rgba) : []
++                    self.decoded.withLock { $0[f.path] = (img.w, img.h, img.rgba, levels) }
++                }
+             }
+         }
+     }
+ 
+-    /// The replacement images decoded so far (file path -> RGBA), filled by decodeInBackground.
+-    let decoded = RHLELocked<[String: (w: Int, h: Int, rgba: [UInt8])]>([:])
++    /// The replacement images decoded so far (file path -> RGBA; with highQuality, its CPU mip chain), filled by decodeInBackground.
++    let decoded = RHLELocked<[String: (w: Int, h: Int, rgba: [UInt8], levels: [RHLEMipChain.Level])]>([:])
+     let decodeGeneration = RHLELocked<Int>(0)
+ 
+     /// Keys the texture pack replaces (its PNGs and its aliases).
+@@ -168,6 +193,10 @@ public final class RHLETextureCache {
+             }
+             for k in drop { entries.removeValue(forKey: k) }
+             stats.evicted += drop.count
++            if !drop.isEmpty && !fileTextures.isEmpty {
++                let used = Set(entries.values.compactMap { $0.sharedFile })
++                fileTextures = fileTextures.filter { used.contains($0.key) }
++            }
+         }
+         stats.resident = entries.count
+     }
+@@ -192,9 +221,15 @@ public final class RHLETextureCache {
+         }
+         stats.misses += 1
+         var made: Entry?
+-        if let f = replacementFile(info.key) {
++        if highQuality, let f = replacementFile(info.key) {
+             let t0 = CFAbsoluteTimeGetCurrent()
+-            if let img = decoded.withLock({ $0[f.path] }) ?? RHLEImage.loadPNG(f) {
++            if let t = sharedTexture(f) {
++                made = Entry(texture: t, substituted: true, mipmapped: true, lastFrame: self.frame, sharedFile: f.path)
++            }
++            stats.substituteMs += (CFAbsoluteTimeGetCurrent() - t0) * 1000
++        } else if let f = replacementFile(info.key) {
++            let t0 = CFAbsoluteTimeGetCurrent()
++            if let img = decoded.withLock({ $0[f.path] }).map({ (w: $0.w, h: $0.h, rgba: $0.rgba) }) ?? RHLEImage.loadPNG(f) {
+                 let big = img.w > info.w || img.h > info.h
+                 if let t = upload(w: img.w, h: img.h, bytes: img.rgba, mipmapped: big) {
+                     made = Entry(texture: t, substituted: true, mipmapped: big, lastFrame: self.frame)
+@@ -206,7 +241,11 @@ public final class RHLETextureCache {
+         }
+         if made == nil, let px = frame.decodedPixels(i), info.w > 0, info.h > 0 {
+             let bytes = [UInt8](px)
+-            if let t = upload(w: info.w, h: info.h, bytes: bytes, mipmapped: false) {
++            if highQuality {
++                if let t = upload(levels: RHLEMipChain.build(w: info.w, h: info.h, rgba: bytes)) {
++                    made = Entry(texture: t, substituted: false, mipmapped: true, lastFrame: self.frame)
++                }
++            } else if let t = upload(w: info.w, h: info.h, bytes: bytes, mipmapped: false) {
+                 made = Entry(texture: t, substituted: false, mipmapped: false, lastFrame: self.frame)
+             }
+         }
+@@ -214,6 +253,31 @@ public final class RHLETextureCache {
+         return made
+     }
+ 
++    /// High quality: the shared texture of replacement file `f`, its mip chain from the background decode (or built now).
++    func sharedTexture(_ f: URL) -> MTLTexture? {
++        if let t = fileTextures[f.path] { return t }
++        var levels = decoded.withLock { $0[f.path]?.levels } ?? []
++        if levels.isEmpty, let img = RHLEImage.loadPNG(f) { levels = RHLEMipChain.build(w: img.w, h: img.h, rgba: img.rgba) }
++        guard let t = upload(levels: levels) else { return nil }
++        fileTextures[f.path] = t
++        stats.substituted += 1
++        stats.substitutedBytes += levels[0].w * levels[0].h * 4
++        return t
++    }
++
++    /// A texture with every level of `levels` (level 0 first).
++    func upload(levels: [RHLEMipChain.Level]) -> MTLTexture? {
++        guard let l0 = levels.first, l0.w > 0, l0.h > 0 else { return nil }
++        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: l0.w, height: l0.h, mipmapped: levels.count > 1)
++        d.mipmapLevelCount = levels.count
++        d.usage = .shaderRead
++        guard let t = device.makeTexture(descriptor: d) else { return nil }
++        for (k, l) in levels.enumerated() {
++            l.rgba.withUnsafeBytes { t.replace(region: MTLRegionMake2D(0, 0, l.w, l.h), mipmapLevel: k, withBytes: $0.baseAddress!, bytesPerRow: l.w * 4) }
++        }
++        return t
++    }
++
+     func upload(w: Int, h: Int, bytes: [UInt8], mipmapped: Bool) -> MTLTexture? {
+         let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: w, height: h, mipmapped: mipmapped)
+         d.usage = .shaderRead
+diff --git a/Rush2049-Mac/Sources/Rendering/Renderer.swift b/Rush2049-Mac/Sources/Rendering/Renderer.swift
+index 036e2a87c..ba3f14594 100644
+--- a/Rush2049-Mac/Sources/Rendering/Renderer.swift
++++ b/Rush2049-Mac/Sources/Rendering/Renderer.swift
+@@ -273,6 +273,10 @@ class Renderer {
+     /// nil = no draw-time interpolation (boot path, fixed-step runs)
+     var presentTick: Double?
+     var hleLabel: String? { active ? (hle?.label ?? "HLE: renderer unavailable") : nil }
++    /// High quality (AppSettings.highQuality; View > High Quality): 4x MSAA in the view, RHLEConfig.highQuality in the renderer, the
++    /// replaced car bodies one level of detail finer (RHLEConfig.modelLodBias). Applied at the next refresh.
++    var highQuality = AppSettings.highQuality
++    static let highQualitySamples = 4
+ 
+     init() {
+         device = MTLCreateSystemDefaultDevice()!
+@@ -289,8 +293,22 @@ class Renderer {
+         hle?.latch()
+     }
+ 
++    /// Bring the view's sample count and the renderer in line with `highQuality`. The MTKView makes its multisample colour / depth
++    /// textures for the next drawable; the renderer's pipelines follow its sample count.
++    private func applyQuality(_ view: MTKView) {
++        let samples = highQuality ? Renderer.highQualitySamples : 1
++        if let r = hle?.rhle {
++            r.config.highQuality = highQuality
++            r.config.modelLodBias = highQuality ? 1 : 0   // the game picks the N64 LOD; only a substituted (GLB) body is drawn finer
++            r.textures.highQuality = highQuality
++            if r.sampleCount != samples { r.sampleCount = samples }
++        }
++        if view.sampleCount != samples { view.sampleCount = samples }
++    }
++
+     func render(_ view: MTKView) {
+         frameNo += 1
++        if view.sampleCount != (highQuality ? Renderer.highQualitySamples : 1) { applyQuality(view) }
+         guard let drawable = view.currentDrawable, let commandBuffer = commandQueue.makeCommandBuffer(),
+               let rpd = view.currentRenderPassDescriptor else { return }
+         view.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+@@ -299,6 +317,7 @@ class Renderer {
+             if hle == nil { hle = HLEView(device: view.device ?? device); hle?.interpEnabled = interpEnabled }
+             hle?.update(frameNo: frameNo)
+         }
++        applyQuality(view)
+         guard let enc = commandBuffer.makeRenderCommandEncoder(descriptor: rpd) else { return }
+         if active {
+             hle?.encode(into: enc, width: Int(view.drawableSize.width), height: Int(view.drawableSize.height), presentTick: presentTick)
+diff --git a/Rush2049-Mac/Sources/main.swift b/Rush2049-Mac/Sources/main.swift
+index d7e6265c7..631be4c3c 100644
+--- a/Rush2049-Mac/Sources/main.swift
++++ b/Rush2049-Mac/Sources/main.swift
+@@ -94,6 +94,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
+         appMenu.addItem(.separator())
+         appMenu.addItem(withTitle: "Quit \(name)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+         appItem.submenu = appMenu
++        let viewItem = NSMenuItem(); main.addItem(viewItem)
++        let viewMenu = NSMenu(title: "View")
++        let hq = viewMenu.addItem(withTitle: "High Quality", action: #selector(AppDelegate.toggleHighQuality(_:)), keyEquivalent: "h")
++        hq.keyEquivalentModifierMask = [.command, .shift]
++        viewItem.submenu = viewMenu
+         let winItem = NSMenuItem(); main.addItem(winItem)
+         let winMenu = NSMenu(title: "Window")
+         winMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+@@ -104,6 +109,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
+         return main
+     }
+ 
++    /// View > High Quality (remaster patch): MSAA, anisotropic / trilinear filtering, real mip chains (AppSettings.highQuality). Kept in
++    /// the user default HighQuality.
++    @objc func toggleHighQuality(_ sender: NSMenuItem) {
++        game.renderer.highQuality.toggle()
++        UserDefaults.standard.set(game.renderer.highQuality, forKey: "HighQuality")
++    }
++
++    @objc func validateMenuItem(_ item: NSMenuItem) -> Bool {
++        if item.action == #selector(toggleHighQuality(_:)) { item.state = game?.renderer.highQuality == true ? .on : .off }
++        return true
++    }
++
+     func applicationWillTerminate(_ aNotification: Notification) {
+         AudioOutput.shared.saveRecording()
+         game.quit()
