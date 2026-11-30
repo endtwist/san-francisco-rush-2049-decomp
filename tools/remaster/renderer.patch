@@ -1,0 +1,1171 @@
+diff --git a/Rush2049-Mac/Sources/Core/Settings.swift b/Rush2049-Mac/Sources/Core/Settings.swift
+index a75457fa2..0943cee68 100644
+--- a/Rush2049-Mac/Sources/Core/Settings.swift
++++ b/Rush2049-Mac/Sources/Core/Settings.swift
+@@ -23,4 +23,20 @@ enum AppSettings {
+     /// Controller Pak. Boot path only. RUSH_UNLOCK_ALL=1, or the user default UnlockAll.
+     static var unlockAll: Bool { flag(env: "RUSH_UNLOCK_ALL", key: "UnlockAll") }
+ 
++    /// Remaster pack (NEW, NOT original art; tools/remaster): a folder whose textures/<KEY>.png (and textures/aliases.json) replace the
++    /// game's textures and whose models/<OBJ>[_LOD<n>][@paint...].glb replace objects (the car bodies), before the resources folder's.
++    /// tools/remaster/build_pack.sh builds one from the user's own arcade and Dreamcast discs. View only; off unless set.
++    /// RUSH_PACK=/path/to/pack (empty or 0 = off), or the user default Pack (a path).
++    static var pack: URL? {
++        let path = ProcessInfo.processInfo.environment["RUSH_PACK"] ?? UserDefaults.standard.string(forKey: "Pack") ?? ""
++        guard !path.isEmpty, path != "0" else { return nil }
++        let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
++        var isDir: ObjCBool = false
++        let hasFolder = ["textures", "models"].contains { FileManager.default.fileExists(atPath: url.appendingPathComponent($0).path, isDirectory: &isDir) && isDir.boolValue }
++        guard hasFolder else {
++            FileHandle.standardError.write(Data("[pack] \(url.path) has no textures/ or models/ folder; not used\n".utf8))
++            return nil
++        }
++        return url
++    }
+ }
+diff --git a/Rush2049-Mac/Sources/GameCoreBridge/gcb.c b/Rush2049-Mac/Sources/GameCoreBridge/gcb.c
+index 9594bf9bb..7aef439a3 100644
+--- a/Rush2049-Mac/Sources/GameCoreBridge/gcb.c
++++ b/Rush2049-Mac/Sources/GameCoreBridge/gcb.c
+@@ -509,8 +509,57 @@ typedef struct HleSnap {
+     float clip_x;                   /* the x clip scale the frame was recorded and is built with */
+     RdlObjMapEntry *objmap;         /* the track scene's object identity, made from the native state when the frame was recorded */
+     uint32_t nobjmap;
++    char (*names)[16];              /* remaster pack: the name of each objmap entry's model record ("" unknown), read with the map */
+     int refs;
+ } HleSnap;
++
++/* ---- remaster pack (tools/remaster; HOST, view only) ---------------------------------------------------------------------------
++ * The renderer replaces an object by models/<NAME>[_LOD<n>][@paint...].glb. The live map's records are named here, from the model lists
++ * (model_tabs) the records belong to: the frame's recorded pages need not hold a record (the car bodies' are not), and the interpreter
++ * names an object by reading it there. A car body's paint is the TLUT its CI8 textures were drawn with (entries 32, 64, 96: the
++ * primary, second and third colours car_paint_palette_build wrote), read from the frozen frame and appended to the packed frame as a
++ * trailer. Reads only: nothing here is written to the game.
++ * gcb_remaster.c: the name of each entry of the map ("" unknown), from the model lists the records belong to */
++void gcb_remaster_name_objmap(const RdlObjMapEntry *map, uint32_t n, char (*names)[16]);
++/* the objects the map names get those names (the interpreter read "" where the frame's pages lack the record) */
++static void name_frame_objects(RdlFrame *fr, const HleSnap *s)
++{
++    if (!s->names) return;
++    for (uint32_t i = 0; i < fr->nobjects; i++)
++        for (uint32_t k = 0; k < s->nobjmap; k++)
++            if (s->objmap[k].record == fr->objects[i].entry && s->names[k][0]) {
++                memcpy(fr->objects[i].name, s->names[k], 16); fr->objects[i].name[15] = 0;
++                break;
++            }
++}
++/* append "PNT3", u32 call count, per call u16 TLUT entries 32, 64, 96 + u16 pad (little-endian as the blob): the TLUT of the first
++ * CI8 texture the call draws, 0 when none (RHLEFrame reads it) */
++static int append_paint(const RdlFrame *fr, RdlMemory *mem, uint8_t **out, size_t *len)
++{
++    size_t add = 8 + 8 * (size_t)fr->ncalls;
++    uint8_t *b = (uint8_t *)realloc(*out, *len + add);
++    if (!b) return -1;
++    uint8_t *p = b + *len;
++    memset(p, 0, add);
++    memcpy(p, "PNT3", 4);
++    p[4] = (uint8_t)fr->ncalls; p[5] = (uint8_t)(fr->ncalls >> 8); p[6] = (uint8_t)(fr->ncalls >> 16); p[7] = (uint8_t)(fr->ncalls >> 24);
++    for (uint32_t c = 0; c < fr->ncalls; c++) {
++        const RdlObjCall *oc = &fr->calls[c];
++        for (uint32_t d = oc->first_draw; d < oc->first_draw + oc->ndraws && d < fr->ndraws; d++) {
++            int t = fr->draws[d].tex[0];
++            if (t < 0 || (uint32_t)t >= fr->ntextures) continue;
++            const RdlTexture *tx = &fr->textures[t];
++            if (tx->fmt != 2 || tx->siz != 1 || !tx->tlut_src) continue;   /* CI 8-bit, its 256-entry palette */
++            for (int k = 0; k < 3; k++) {
++                uint16_t v = rdl_mem_r16(mem, tx->tlut_src + 2u * 32u * (uint32_t)(k + 1));
++                p[8 + 8 * c + 2 * k] = (uint8_t)v; p[8 + 8 * c + 2 * k + 1] = (uint8_t)(v >> 8);
++            }
++            break;
++        }
++    }
++    *out = b; *len += add;
++    return 0;
++}
+ static void fill_live(void *user, uint32_t phys, uint8_t *dst)
+ {
+     (void)user;
+@@ -527,6 +576,8 @@ static HleSnap *hle_record(RdlMemory *mem, uint32_t task)
+     s->clip_x = rdl_host_clip_x_scale();
+     s->objmap = (RdlObjMapEntry *)malloc(GCB_OBJMAP_MAX * sizeof *s->objmap);
+     s->nobjmap = s->objmap ? rdl_live_track_objmap(s->objmap, GCB_OBJMAP_MAX) : 0;
++    s->names = s->nobjmap ? (char (*)[16])malloc((size_t)s->nobjmap * 16) : NULL;
++    if (s->names) gcb_remaster_name_objmap(s->objmap, s->nobjmap, s->names);
+     uint32_t dl, ds;
+     rdl_task_dl(mem, task, &dl, &ds, NULL, NULL);
+     RdlParams p; memset(&p, 0, sizeof p);
+@@ -555,6 +606,7 @@ static void hle_snap_release(HleSnap *s)
+     if (__atomic_sub_fetch(&s->refs, 1, __ATOMIC_ACQ_REL) > 0) return;
+     rdl_mem_free(s->mem);
+     free(s->objmap);
++    free(s->names);
+     free(s);
+ }
+ 
+@@ -645,8 +697,9 @@ int gcb_hle_build_ex(void *snap, uint32_t task, uint8_t **out, size_t *len, void
+     RdlFrame fr;
+     memset(&fr, 0, sizeof fr);
+     int n = 0;
+-    if (rdl_run_frame(&p, &fr) >= 0 && rdl_pack_frame(&fr, out, len) == 0) {
++    if (rdl_run_frame(&p, &fr) >= 0 && (name_frame_objects(&fr, s), rdl_pack_frame(&fr, out, len)) == 0) {
+         n = (int)fr.ndraws;
++        if (append_paint(&fr, s->mem, out, len) != 0) { free(*out); *out = NULL; *len = 0; n = 0; }
+         if (blend) *blend = rdl_blend_keep(&fr);
+     }
+     rdl_frame_free(&fr);
+diff --git a/Rush2049-Mac/Sources/GameCoreBridge/gcb_remaster.c b/Rush2049-Mac/Sources/GameCoreBridge/gcb_remaster.c
+new file mode 100644
+index 000000000..3e548c93f
+--- /dev/null
++++ b/Rush2049-Mac/Sources/GameCoreBridge/gcb_remaster.c
+@@ -0,0 +1,89 @@
++/* GameCoreBridge/gcb_remaster.c -- HOST, remaster pack only (tools/remaster; view only): what the renderer needs to replace the car
++ * bodies, read from the game state and never written to it.
++ *   - gcb_remaster_name_objmap: the name of each model record of the frame's object map. The renderer replaces an object by
++ *     models/<NAME>[_LOD<n>][@paint...].glb, and the interpreter names an object by reading its record in the frame's pages, which do
++ *     not hold every record (the car bodies' are not there).
++ *   - gcb_paint_index: the N64 paint colour index of an RGBA5551 colour (a car body call's TLUT entries 32, 64, 96, gcb.c).
++ * Kept apart from gcb.c: the game's type headers (native/types.h) declare a global `clock`, which the system headers (as modules)
++ * declare as the C library function; this file includes those first and renames the game's declaration, which it does not use. */
++#include <stdlib.h>
++#include <string.h>
++#define clock gcb_remaster_game_clock_unused
++#include "native/types.h"
++#include "native/loaders/nl_objs.h"
++#include "native/gbi.h"
++#undef clock
++#include "render/rdl.h"
++
++int gcb_paint_index(uint16_t color);
++void gcb_remaster_name_objmap(const RdlObjMapEntry *map, uint32_t n, char (*names)[16]);
++
++/* the N64 paint colour index (0..31) whose RGBA5551 colour is `color` (paint_colors_rgba5551), -1 none */
++int gcb_paint_index(uint16_t color)
++{
++    for (int k = 0; k < 32; k++)
++        if ((uint16_t)paint_colors_rgba5551[k] == color) return k;
++    return -1;
++}
++
++typedef struct { u32 addr; const NlModel *model; } RecName;
++static RecName *g_recnames;          /* the model records of model_tabs by address word, sorted (boot thread only) */
++static int g_nrecnames;
++static const NlModel *g_recname_ptr[64];
++static s32 g_recname_count[64];
++
++static int recname_cmp(const void *a, const void *b)
++{
++    u32 x = ((const RecName *)a)->addr, y = ((const RecName *)b)->addr;
++    return x < y ? -1 : x > y;
++}
++
++/* the record's name, up to 15 characters: the 12 bytes of NlModel.name run on into the word after them (big-endian characters) for a
++ * name of 13 to 15 characters; a NUL or a byte that is not a printable character ends it */
++static void model_name(const NlModel *model, char out[16])
++{
++    char full[16];
++    memcpy(full, model->name, 12);
++    full[12] = (char)(model->fmt >> 24);
++    full[13] = (char)(model->fmt >> 16);
++    full[14] = (char)(model->fmt >> 8);
++    full[15] = 0;
++    memset(out, 0, 16);
++    for (int k = 0; k < 15 && full[k] >= 0x20 && full[k] < 0x7F; k++) out[k] = full[k];
++}
++
++/* Name every entry of the map (the boot thread, when it records a frame). The address table is rebuilt when the model lists change. */
++void gcb_remaster_name_objmap(const RdlObjMapEntry *map, uint32_t n, char (*names)[16])
++{
++    int changed = 0;
++    for (int l = 0; l < 64; l++)
++        if (model_tabs[l].ptr != g_recname_ptr[l] || model_tabs[l].count != g_recname_count[l]) changed = 1;
++    if (changed) {
++        int total = 0;
++        for (int l = 0; l < 64; l++) {
++            g_recname_ptr[l] = model_tabs[l].ptr;
++            g_recname_count[l] = model_tabs[l].count;
++            if (model_tabs[l].ptr && model_tabs[l].count > 0) total += model_tabs[l].count;
++        }
++        free(g_recnames);
++        g_recnames = total ? (RecName *)malloc((size_t)total * sizeof *g_recnames) : NULL;
++        g_nrecnames = 0;
++        for (int l = 0; g_recnames && l < 64; l++) {
++            for (s32 j = 0; model_tabs[l].ptr && j < model_tabs[l].count; j++) {
++                u32 word;
++                if (gfx_origin_of(&model_tabs[l].ptr[j], &word)) {
++                    g_recnames[g_nrecnames].addr = word;
++                    g_recnames[g_nrecnames].model = &model_tabs[l].ptr[j];
++                    g_nrecnames++;
++                }
++            }
++        }
++        if (g_nrecnames) qsort(g_recnames, (size_t)g_nrecnames, sizeof *g_recnames, recname_cmp);
++    }
++    for (uint32_t i = 0; i < n; i++) {
++        RecName key = { map[i].record, NULL };
++        const RecName *r = g_nrecnames ? (const RecName *)bsearch(&key, g_recnames, (size_t)g_nrecnames, sizeof *g_recnames, recname_cmp) : NULL;
++        if (r) model_name(r->model, names[i]);
++        else names[i][0] = 0;
++    }
++}
+diff --git a/Rush2049-Mac/Sources/GameCoreBridge/include/gcb.h b/Rush2049-Mac/Sources/GameCoreBridge/include/gcb.h
+index a96caf104..f62e19f2c 100644
+--- a/Rush2049-Mac/Sources/GameCoreBridge/include/gcb.h
++++ b/Rush2049-Mac/Sources/GameCoreBridge/include/gcb.h
+@@ -103,6 +103,9 @@ void  gcb_hle_snapshot_free(void *snap);
+ int   gcb_hle_build(void *snap, uint32_t task, uint8_t **packed, size_t *len);
+ void  gcb_hle_free(void *p);
+ void  gcb_hle_set_aspect(float aspect);   /* references/display-lists-and-textures.md host view (4/3 = ROM) */
++/* remaster pack: the N64 paint colour index (0..31) of an RGBA5551 colour (paint_colors_rgba5551), -1 none; a car body call's paint
++ * colours (the packed frame's "PNT3" trailer) select models/<OBJ>[_LOD<n>]@paint... */
++int   gcb_paint_index(uint16_t color);
+ /* probe + build when *hash changed; *packed_len = blob size built (0 = none) */
+ int   gcb_hle_frame(uint64_t *hash, uint32_t *task, int *source, size_t *packed_len);
+ 
+diff --git a/Rush2049-Mac/Sources/RenderHLE/RHLEDrawList.swift b/Rush2049-Mac/Sources/RenderHLE/RHLEDrawList.swift
+index 037c78b30..8800da3a3 100644
+--- a/Rush2049-Mac/Sources/RenderHLE/RHLEDrawList.swift
++++ b/Rush2049-Mac/Sources/RenderHLE/RHLEDrawList.swift
+@@ -98,6 +98,10 @@ public struct RHLEObjCall {
+     public var nlights: Int
+     public var lightCol: [SIMD3<Float>]   // nlights lights, then ambient
+     public var lightDir: [SIMD3<Float>]
++    /// TLUT entries 32, 64, 96 the call's CI8 textures were drawn with (RGBA5551): for a car body, the primary, second and third
++    /// colours of its paint palette (car_paint_palette_build). From the host's "PNT3" trailer after the RDLF blob (gcb.c), else 0.
++    public var paintColor: UInt16 = 0
++    public var paintColor2: UInt16 = 0, paintColor3: UInt16 = 0
+ }
+ 
+ public enum RHLEFrameError: Error { case badMagic, badVersion, truncated, io(String) }
+@@ -212,6 +216,16 @@ public final class RHLEFrame {
+                                   fogMul: f32(p + 168), fogOfs: f32(p + 172), geom: u32(p + 176), nlights: nl,
+                                   lightCol: lc, lightDir: ld))
+         }
++        // host trailer (Rush2049-Mac GameCoreBridge gcb_hle_build_ex): "PNT3", u32 call count, then per call u16 TLUT entries 32, 64,
++        // 96 and a u16 pad
++        let tail = Int(u32(88))
++        if b.count >= tail + 8, u8(tail) == 0x50, u8(tail + 1) == 0x4E, u8(tail + 2) == 0x54, u8(tail + 3) == 0x33,
++           Int(u32(tail + 4)) == cs.count, b.count >= tail + 8 + 8 * cs.count {
++            for i in 0..<cs.count {
++                let p = tail + 8 + 8 * i
++                cs[i].paintColor = u16(p); cs[i].paintColor2 = u16(p + 2); cs[i].paintColor3 = u16(p + 4)
++            }
++        }
+         calls = cs
+     }
+ 
+diff --git a/Rush2049-Mac/Sources/RenderHLE/RHLEModels.swift b/Rush2049-Mac/Sources/RenderHLE/RHLEModels.swift
+index 847b94560..ffc6d4932 100644
+--- a/Rush2049-Mac/Sources/RenderHLE/RHLEModels.swift
++++ b/Rush2049-Mac/Sources/RenderHLE/RHLEModels.swift
+@@ -4,6 +4,9 @@
+ // is one object call (RHLEObjCall: OBJS name + LOD, from the decompiled draw
+ // driver's tables). When the single resources folder holds
+ //   models/<OBJNAME>_LOD<n>.glb   or   models/<OBJNAME>.glb
++// (or, with RUSH_PACK=<dir>, <dir>/models/...; per car paint <OBJ>_LOD<n>@paint<k>.glb, k = the N64 paint
++// colour index of the body's primary colour, RHLEObjCall.paintColor; or one repaintable <OBJ>@paint.glb, whose
++// materials name a paint map and take the call's three paint colours when loaded, see "Repaintable models")
+ // the renderer skips the game's triangles for that call and draws the GLB
+ // instead, with the SAME MV / P / viewport the game set up for the call, so
+ // the game's transforms, culling, LOD choice and far-object scaling are kept.
+@@ -16,6 +19,13 @@
+ // white), times baseColorFactor. Positions are in the object's own units
+ // (the N64 vertex units of the original model).
+ //
++// Repaintable models (references/remaster-car-models.md). A material whose extras hold "rhle_paint": "<png uri>"
++// has a paint map beside its base colour texture: its red, green and blue are the weights w1, w2, w3 of the
++// primary, second and third paint colours C1..C3 of the call (TLUT entries 32, 64, 96: the colours
++// car_paint_palette_build wrote). The texture drawn is  base.rgb + w1 C1 + w2 C2 + w3 C3  (clamped), base alpha.
++// The model is built once per colour triple and kept; in the app on a background queue (buildsInBackground), the
++// game's own geometry being drawn until it is ready.
++//
+ // Minimal glTF 2.0 binary reader: meshes/primitives (triangles), node
+ // hierarchy with matrix or TRS, float/normalized-integer accessors, u8/u16/u32
+ // indices, embedded (bufferView) or sibling-file PNG images, samplers.
+@@ -63,9 +73,24 @@ public enum RHLEGLBError: Error { case notGLB, badJSON, badAccessor(String) }
+ public final class RHLEModelLibrary {
+     let device: MTLDevice
+     public private(set) var resources: URL?
+-    var files: Set<String> = []                 // file names in models/
++    /// The optional pack (AppSettings.pack: RUSH_PACK or the Pack default): its models/ folder is searched before the resources folder's.
++    public private(set) var pack: URL?
++    var files: [String: URL] = [:]              // file name in a models/ folder -> its path (the pack's win)
++    public private(set) var packCount = 0       // models the pack holds
+     var cache: [String: RHLEModel?] = [:]
++    var decodedImages: [URL: (w: Int, h: Int, rgba: [UInt8])] = [:]   // base and paint-map PNGs of repaintable models
+     public private(set) var loadErrors: [String: String] = [:]
++    /// Time spent reading and building models (GLB parse, repaint, upload) since the last `takeBuildTime()` (RUSH_PERF_LOG).
++    public private(set) var buildSeconds: Double = 0
++    public func takeBuildTime() -> Double { lock.lock(); defer { buildSeconds = 0; lock.unlock() }; return buildSeconds }
++    /// Build models on a background queue (the app's renderer): a model not built yet is nil for the frames until it is
++    /// ready, so the game's own geometry is drawn meanwhile and no frame waits for a GLB read or a repaint. Off (built
++    /// in the call) for tools and tests.
++    public var buildsInBackground = false
++    let buildQueue = DispatchQueue(label: "RHLEModelLibrary.build", qos: .userInitiated)
++    let lock = NSLock()                         // cache, pending, decodedImages, loadErrors, buildSeconds, generation
++    var pending: Set<String> = []
++    var generation = 0                          // reload() drops the builds started before it
+ 
+     public init(device: MTLDevice, resources: URL?) {
+         self.device = device
+@@ -74,29 +99,118 @@ public final class RHLEModelLibrary {
+ 
+     public func setResources(_ url: URL?) {
+         resources = url
+-        files = []
++        reload()
++    }
++
++    public func setPack(_ url: URL?) {
++        pack = url
++        reload()
++    }
++
++    func reload() {
++        lock.lock()
++        generation += 1
++        pending = []
+         cache = [:]
+-        guard let dir = url?.appendingPathComponent("models"),
+-              let names = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else { return }
+-        files = Set(names.filter { $0.lowercased().hasSuffix(".glb") })
++        decodedImages = [:]
++        lock.unlock()
++        files = [:]
++        packCount = 0
++        for base in [resources, pack] {     // later folders replace earlier names: the pack wins
++            guard let dir = base?.appendingPathComponent("models"),
++                  let names = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else { continue }
++            let glbs = names.filter { $0.lowercased().hasSuffix(".glb") }
++            for n in glbs { files[n] = dir.appendingPathComponent(n) }
++            if base == pack { packCount = glbs.count }
++        }
+     }
+ 
+     public var isEmpty: Bool { files.isEmpty }
+ 
+-    /// The substitute for (object name, LOD), or nil.
+-    public func model(name: String, lod: Int) -> RHLEModel? {
++    /// The substitute for (object name, LOD, paint), or nil. `paint` is the N64 paint colour index (0..31) of a car body's
++    /// primary colour, `trim` its second and third colours (stripes, trim), or nil. Files, first that exists:
++    /// <OBJ>[_LOD<n>]@paint<k>-<second>-<third>.glb (a car whose stripes show), <OBJ>[_LOD<n>]@paint<k>.glb, <OBJ>_LOD<n>.glb, <OBJ>.glb.
++    /// An object that has paint variants but none for this paint keeps the game's own geometry, unless an unpainted file exists.
++    /// `colors` are the call's three paint colours (RGBA5551, TLUT entries 32, 64, 96); with them a repaintable
++    /// <OBJ>[_LOD<n>]@paint.glb is tried after the per-paint files and built for those colours.
++    public func model(name: String, lod: Int, paint: Int? = nil, trim: (second: Int, third: Int)? = nil,
++                      colors: (UInt16, UInt16, UInt16)? = nil) -> RHLEModel? {
+         if files.isEmpty || name.isEmpty { return nil }
+-        let key = "\(name)_LOD\(lod)"
+-        if let m = cache[key] { return m }
+-        var file: String?
+-        if files.contains(key + ".glb") { file = key + ".glb" } else if files.contains(name + ".glb") { file = name + ".glb" }
+-        var m: RHLEModel?
+-        if let f = file, let dir = resources?.appendingPathComponent("models") {
+-            do { m = try RHLEModelLibrary.loadGLB(url: dir.appendingPathComponent(f), device: device, name: name) }
+-            catch { loadErrors[f] = "\(error)" }
++        let lodName = "\(name)_LOD\(lod)"
++        var candidates: [String] = []
++        if let k = paint {
++            if let t = trim { candidates += ["\(lodName)@paint\(k)-\(t.second)-\(t.third)", "\(name)@paint\(k)-\(t.second)-\(t.third)"] }
++            candidates += ["\(lodName)@paint\(k)", "\(name)@paint\(k)"]
++        }
++        if colors != nil { candidates += ["\(lodName)@paint", "\(name)@paint"] }
++        candidates += [lodName, name]
++        guard let file = candidates.first(where: { files[$0 + ".glb"] != nil }) else { return nil }
++        let repaint = file.hasSuffix("@paint") ? colors : nil
++        let key = repaint.map { "\(file)#\($0.0)-\($0.1)-\($0.2)" } ?? file
++        lock.lock()
++        if let m = cache[key] { lock.unlock(); return m }
++        if pending.contains(key) { lock.unlock(); return nil }
++        pending.insert(key)
++        let started = generation
++        lock.unlock()
++        let url = files[file + ".glb"]!
++        let colors = repaint.map { [$0.0, $0.1, $0.2].map(RHLEModelLibrary.rgb5551) }
++        let build = { [self] in
++            let t0 = CFAbsoluteTimeGetCurrent()
++            var m: RHLEModel?
++            var failure: String?
++            do {
++                m = try RHLEModelLibrary.loadGLB(url: url, device: device, name: name, paint: colors, decoded: { url in
++                    self.lock.lock(); let known = self.decodedImages[url]; self.lock.unlock()
++                    if let d = known { return d }
++                    let d = RHLEImage.loadPNG(url)
++                    if let d = d { self.lock.lock(); self.decodedImages[url] = d; self.lock.unlock() }
++                    return d
++                })
++            } catch { failure = "\(error)" }
++            lock.lock()
++            if generation == started {
++                cache[key] = m
++                if let f = failure { loadErrors[key] = f }
++                pending.remove(key)
++                buildSeconds += CFAbsoluteTimeGetCurrent() - t0
++            }
++            lock.unlock()
++        }
++        if buildsInBackground {
++            buildQueue.async(execute: build)
++            return nil
++        }
++        build()
++        lock.lock(); defer { lock.unlock() }
++        return cache[key] ?? nil
++    }
++
++    /// An RGBA5551 colour as 0..1 RGB (each 5-bit field / 31, as the renderer reads TLUT colours).
++    static func rgb5551(_ c: UInt16) -> SIMD3<Float> {
++        SIMD3(Float((c >> 11) & 31) / 31, Float((c >> 6) & 31) / 31, Float((c >> 1) & 31) / 31)
++    }
++
++    /// The texture of a repaintable material: base.rgb + paint.r * C1 + paint.g * C2 + paint.b * C3, clamped; base alpha.
++    static func paintedPixels(base: (w: Int, h: Int, rgba: [UInt8]), paintMap: (w: Int, h: Int, rgba: [UInt8]),
++                              colors: [SIMD3<Float>]) -> [UInt8]? {
++        guard base.w == paintMap.w, base.h == paintMap.h, colors.count == 3 else { return nil }
++        var out = base.rgba
++        let c1 = colors[0], c2 = colors[1], c3 = colors[2]
++        base.rgba.withUnsafeBufferPointer { b in
++            paintMap.rgba.withUnsafeBufferPointer { p in
++                out.withUnsafeMutableBufferPointer { o in
++                    for i in 0..<(base.w * base.h) {
++                        let w1 = Float(p[4 * i]) / 255, w2 = Float(p[4 * i + 1]) / 255, w3 = Float(p[4 * i + 2]) / 255
++                        if w1 == 0 && w2 == 0 && w3 == 0 { continue }
++                        let rgb = SIMD3(Float(b[4 * i]), Float(b[4 * i + 1]), Float(b[4 * i + 2])) + 255 * (w1 * c1 + w2 * c2 + w3 * c3)
++                        let v = simd_clamp(rgb, SIMD3(repeating: 0), SIMD3(repeating: 255)) + 0.5
++                        o[4 * i] = UInt8(v.x); o[4 * i + 1] = UInt8(v.y); o[4 * i + 2] = UInt8(v.z)
++                    }
++                }
++            }
+         }
+-        cache[key] = m
+-        return m
++        return out
+     }
+ 
+     /// DEV-ONLY (RUSH_XTRACK prototype): one primitive per distinct material state, so a
+@@ -135,7 +249,10 @@ public final class RHLEModelLibrary {
+ 
+     // MARK: glTF binary
+ 
+-    public static func loadGLB(url: URL, device: MTLDevice, name: String) throws -> RHLEModel {
++    /// `paint`: the three paint colours for a repaintable model (nil = draw the base colour textures as they are);
++    /// `decoded` reads (and may cache) the PNGs of repaintable materials.
++    public static func loadGLB(url: URL, device: MTLDevice, name: String, paint: [SIMD3<Float>]? = nil,
++                               decoded: ((URL) -> (w: Int, h: Int, rgba: [UInt8])?)? = nil) throws -> RHLEModel {
+         let data = try Data(contentsOf: url)
+         func u32(_ o: Int) -> UInt32 { data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: o, as: UInt32.self) } }
+         guard data.count >= 20, u32(0) == 0x46546C67, u32(4) == 2 else { throw RHLEGLBError.notGLB }
+@@ -207,14 +324,29 @@ public final class RHLEModelLibrary {
+             else if let uri = im["uri"] as? String, !uri.hasPrefix("data:") {
+                 px = RHLEImage.loadPNG(url.deletingLastPathComponent().appendingPathComponent(uri))
+             }
+-            guard let p = px else { return nil }
+-            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: p.w, height: p.h, mipmapped: false)
+-            d.usage = .shaderRead
+-            guard let t = device.makeTexture(descriptor: d) else { return nil }
+-            p.rgba.withUnsafeBytes { t.replace(region: MTLRegionMake2D(0, 0, p.w, p.h), mipmapLevel: 0, withBytes: $0.baseAddress!, bytesPerRow: p.w * 4) }
++            guard let p = px, let t = makeTexture(p.w, p.h, p.rgba) else { return nil }
+             imageTex[ii] = (t, p.w, p.h)
+             return imageTex[ii]
+         }
++        func makeTexture(_ w: Int, _ h: Int, _ rgba: [UInt8]) -> MTLTexture? {
++            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: w, height: h, mipmapped: false)
++            d.usage = .shaderRead
++            guard let t = device.makeTexture(descriptor: d) else { return nil }
++            rgba.withUnsafeBytes { t.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, withBytes: $0.baseAddress!, bytesPerRow: w * 4) }
++            return t
++        }
++        // a repaintable material's texture for `paint` (one per material and image)
++        var paintedTex: [String: (MTLTexture, Int, Int)] = [:]
++        func painted(_ ii: Int, paintMapURI: String, colors: [SIMD3<Float>]) -> (MTLTexture, Int, Int)? {
++            let key = "\(ii)|\(paintMapURI)"
++            if let t = paintedTex[key] { return t }
++            guard ii >= 0, ii < images.count, let uri = images[ii]["uri"] as? String, let read = decoded else { return nil }
++            let dir = url.deletingLastPathComponent()
++            guard let base = read(dir.appendingPathComponent(uri)), let map = read(dir.appendingPathComponent(paintMapURI)),
++                  let px = paintedPixels(base: base, paintMap: map, colors: colors), let t = makeTexture(base.w, base.h, px) else { return nil }
++            paintedTex[key] = (t, base.w, base.h)
++            return paintedTex[key]
++        }
+         // node transforms
+         func nodeMatrix(_ n: [String: Any]) -> simd_float4x4 {
+             if let m = n["matrix"] as? [NSNumber], m.count == 16 {
+@@ -294,7 +426,11 @@ public final class RHLEModelLibrary {
+                     if let f = pbr["baseColorFactor"] as? [NSNumber], f.count == 4 { factor = SIMD4(f.map { $0.floatValue }) }
+                     if let bct = pbr["baseColorTexture"] as? [String: Any], let ti = bct["index"] as? NSNumber, ti.intValue < textures.count {
+                         let tx = textures[ti.intValue]
+-                        if let src = tx["source"] as? NSNumber { tex = image(src.intValue) }
++                        if let src = tx["source"] as? NSNumber {
++                            if let colors = paint, let ex = mat["extras"] as? [String: Any], let map = ex["rhle_paint"] as? String {
++                                tex = painted(src.intValue, paintMapURI: map, colors: colors) ?? image(src.intValue)
++                            } else { tex = image(src.intValue) }
++                        }
+                         if let si = tx["sampler"] as? NSNumber, si.intValue < samplers.count {
+                             let s = samplers[si.intValue]
+                             func wm(_ v: Int) -> Int { v == 33648 ? 1 : (v == 33071 ? 2 : 0) }
+diff --git a/Rush2049-Mac/Sources/RenderHLE/RHLERenderer.swift b/Rush2049-Mac/Sources/RenderHLE/RHLERenderer.swift
+index c02940de1..df64a9119 100644
+--- a/Rush2049-Mac/Sources/RenderHLE/RHLERenderer.swift
++++ b/Rush2049-Mac/Sources/RenderHLE/RHLERenderer.swift
+@@ -85,6 +85,11 @@ public final class RHLERenderer {
+     public let models: RHLEModelLibrary
+     var ring: [MTLBuffer] = []
+     var ringIndex = 0
++    /// The N64 paint colour index of an RGBA5551 colour (the host's game state: paint_colors_rgba5551), nil = none; selects
++    /// models/<OBJ>_LOD<n>@paint<k>.glb by a call's paint colour.
++    public var paintIndex: ((UInt16) -> Int?)?
++    let traceModels = ProcessInfo.processInfo.environment["RUSH_HLE_TRACE"] == "models"
++    var modelTraceFrames = 0
+     let dummy: MTLTexture
+ 
+     /// Single resources folder: textures/<KEY>.png,
+@@ -94,6 +99,13 @@ public final class RHLERenderer {
+         set { textures.setResources(newValue); models.setResources(newValue) }
+     }
+ 
++    /// Optional texture pack: a folder with the same textures/ layout, searched
++    /// before the resources folder (RHLETextureCache). nil = none.
++    public var texturePack: URL? {
++        get { textures.texturePack }
++        set { textures.setTexturePack(newValue) }
++    }
++
+     public init?(device: MTLDevice? = nil, colorFormat: MTLPixelFormat = .rgba8Unorm, depthFormat: MTLPixelFormat = .depth32Float,
+                  sampleCount: Int = 1, resources: URL? = nil, precompile: Bool = true) {
+         guard let dev = device ?? MTLCreateSystemDefaultDevice(), let q = dev.makeCommandQueue() else { return nil }
+@@ -316,8 +328,29 @@ public final class RHLERenderer {
+         // substituted object calls
+         var subst: [Int: RHLEModel] = [:]       // call index -> model
+         if config.substituteModels && !models.isEmpty {
++            // a car's SHEEN shell is drawn right after its body with the sheen's own palette: it takes the paint of that body call
++            typealias Paint = (primary: Int?, trim: (second: Int, third: Int)?, colors: (UInt16, UInt16, UInt16)?)
++            var bodyPaint: [Substring: Paint] = [:]   // "CAR<n>" -> the paint of its last FRAME1 call
+             for (ci, c) in frame.calls.enumerated() where c.objectIndex >= 0 && c.objectIndex < frame.objects.count {
+-                if let m = models.model(name: frame.objects[c.objectIndex].name, lod: c.lod) { subst[ci] = m }
++                let name = frame.objects[c.objectIndex].name
++                var paint: Paint = (paintIndex?(c.paintColor), nil, nil)
++                if let k2 = paintIndex?(c.paintColor2), let k3 = paintIndex?(c.paintColor3) { paint.trim = (k2, k3) }
++                if name.hasPrefix("CAR") { paint.colors = (c.paintColor, c.paintColor2, c.paintColor3) }
++                if name.hasPrefix("CAR"), let r = name.range(of: "FRAME1") { bodyPaint[name[..<r.lowerBound]] = paint }
++                else if name.hasPrefix("CAR"), name.hasSuffix("SHEEN") { paint = bodyPaint[name.dropLast(5)] ?? (nil, nil, nil) }
++                if let m = models.model(name: name, lod: c.lod, paint: paint.primary, trim: paint.trim, colors: paint.colors) { subst[ci] = m }
++            }
++        }
++        if traceModels {   // RUSH_HLE_TRACE=models: which car objects the frame calls and how many calls have a substitute
++            modelTraceFrames += 1
++            if modelTraceFrames % 120 == 1 {
++                let carCalls = Set(frame.calls.compactMap { c -> String? in
++                    guard c.objectIndex >= 0, c.objectIndex < frame.objects.count else { return nil }
++                    let name = frame.objects[c.objectIndex].name
++                    let k = [c.paintColor, c.paintColor2, c.paintColor3].map { paintIndex?($0).map(String.init) ?? "-" }.joined(separator: "-")
++                    return name.hasPrefix("CAR") ? "\(name)_LOD\(c.lod) paint \(k)" : nil
++                }).sorted()
++                FileHandle.standardError.write(Data("[models] \(models.resources?.path ?? "no resources"): \(models.files.count) files, \(frame.calls.count) object calls, \(subst.count) substituted; car calls \(carCalls)\n".utf8))
+             }
+         }
+         var zimg: UInt32 = 0
+diff --git a/Rush2049-Mac/Sources/RenderHLE/RHLETextureCache.swift b/Rush2049-Mac/Sources/RenderHLE/RHLETextureCache.swift
+index 6f3e7e33c..f17262568 100644
+--- a/Rush2049-Mac/Sources/RenderHLE/RHLETextureCache.swift
++++ b/Rush2049-Mac/Sources/RenderHLE/RHLETextureCache.swift
+@@ -2,12 +2,16 @@
+ //
+ // One Metal texture per KEY, persistent across frames, LRU-evicted by the
+ // frame it was last used in. A key is resolved in this order:
+-//   1. <resources>/textures/<KEY>.png          (any resolution: hi-res packs)
+-//   2. <resources>/textures/aliases.json       {"KEY": "OTHERKEY" | "file.png"}
++//   1. <pack>/textures/<KEY>.png, then <pack>/textures/aliases.json, when a
++//      texture pack is set (setTexturePack; off unless the user picks one:
++//      RUSH_PACK / the Pack user default, AppSettings.pack)
++//   2. <resources>/textures/<KEY>.png          (any resolution: hi-res packs)
++//   3. <resources>/textures/aliases.json       {"KEY": "OTHERKEY" | "file.png"}
+ //      (many keys -> one asset: animated / per-frame textures, references/display-lists-and-textures.md)
+-//   3. the texels the interpreter decoded from TMEM for this frame
+-// There is exactly one resources folder: no ROM step, no
+-// override layer; swapping an asset means replacing its file.
++//   4. the texels the interpreter decoded from TMEM for this frame
++// The pack is an overlay folder with the same textures/ layout
++// (tools/remaster/build_pack.sh writes one); everything else comes
++// from the one resources folder.
+ //
+ // A replacement is sampled in the ORIGINAL texel space: the shader divides by
+ // the decoded (w, h) of the key, so ST, tile shift/mask/mirror/clamp stay the
+@@ -20,6 +24,48 @@ import Metal
+ 
+ public struct RHLETextureCacheStats {
+     public var hits = 0, misses = 0, substituted = 0, evicted = 0, resident = 0
++    /// Replacement images loaded and uploaded: their bytes (level 0, RGBA8) and the time spent
++    /// reading the PNG, uploading and building the mip chain.
++    public var substitutedBytes = 0
++    public var substituteMs = 0.0
++}
++
++/// A value behind a lock (the pack's background decode and the render thread share it).
++final class RHLELocked<T> {
++    private var value: T
++    private let lock = NSLock()
++    init(_ v: T) { value = v }
++    func withLock<R>(_ body: (inout T) -> R) -> R { lock.lock(); defer { lock.unlock() }; return body(&value) }
++}
++
++/// One folder searched for replacements: textures/<KEY>.png and textures/aliases.json.
++struct RHLETextureFolder {
++    let textures: URL
++    var available: Set<UInt64> = []       // keys with a textures/<KEY>.png
++    var aliases: [UInt64: String] = [:]   // key -> file name in textures/
++
++    init(root: URL) {
++        textures = root.appendingPathComponent("textures")
++        if let names = try? FileManager.default.contentsOfDirectory(atPath: textures.path) {
++            for n in names where n.hasSuffix(".png") && n.count == 20 {
++                if let k = UInt64(n.prefix(16), radix: 16) { available.insert(k) }
++            }
++        }
++        if let d = try? Data(contentsOf: textures.appendingPathComponent("aliases.json")),
++           let obj = try? JSONSerialization.jsonObject(with: d) as? [String: String] {
++            for (k, v) in obj {
++                guard let key = UInt64(k, radix: 16) else { continue }
++                aliases[key] = v.hasSuffix(".png") ? v : v.uppercased() + ".png"
++            }
++        }
++    }
++
++    /// The file replacing `key` in this folder, directly or by alias.
++    func file(for key: UInt64) -> URL? {
++        if available.contains(key) { return textures.appendingPathComponent(String(format: "%016llX.png", key)) }
++        if let a = aliases[key] { return textures.appendingPathComponent(a) }
++        return nil
++    }
+ }
+ 
+ public final class RHLETextureCache {
+@@ -33,13 +79,15 @@ public final class RHLETextureCache {
+     let device: MTLDevice
+     let queue: MTLCommandQueue?
+     public private(set) var resources: URL?
+-    var available: Set<UInt64> = []        // keys with a textures/<KEY>.png
+-    var aliases: [UInt64: String] = [:]   // key -> file name in textures/
++    public private(set) var texturePack: URL?
++    var packFolder: RHLETextureFolder?
++    var resourceFolder: RHLETextureFolder?
+     var entries: [UInt64: Entry] = [:]
+     public var maxResident = 4096          // textures kept (LRU beyond this)
+-    /// Keys not seen for this many frames are dropped at endFrame()
+-    /// (animated water/ticker frames are distinct keys, references/display-lists-and-textures.md).
+-    public var maxIdleFrames: UInt64 = 600
++    /// Keys not seen for this many frames are dropped at endFrame() (animated water/ticker frames are distinct keys,
++    /// references/display-lists-and-textures.md; maxResident bounds them too). Ten minutes: at 10 s a lap's track sections were
++    /// dropped before the car came round again, and each return made 80-200 textures in one refresh (12-40 ms of encode on track 1).
++    public var maxIdleFrames: UInt64 = 36000
+     public private(set) var frame: UInt64 = 0
+     public var stats = RHLETextureCacheStats()
+ 
+@@ -53,27 +101,64 @@ public final class RHLETextureCache {
+     /// the folder changes; never per frame.
+     public func setResources(_ url: URL?) {
+         resources = url
+-        available = []
+-        aliases = [:]
++        resourceFolder = url.map { RHLETextureFolder(root: $0) }
+         entries.removeAll()
+-        guard let dir = url?.appendingPathComponent("textures") else { return }
+-        if let names = try? FileManager.default.contentsOfDirectory(atPath: dir.path) {
+-            for n in names where n.hasSuffix(".png") && n.count == 20 {
+-                if let k = UInt64(n.prefix(16), radix: 16) { available.insert(k) }
+-            }
++        decodeInBackground()
++    }
++
++    /// Set (or clear, nil) the texture pack searched before the resources folder.
++    public func setTexturePack(_ url: URL?) {
++        texturePack = url
++        packFolder = url.map { RHLETextureFolder(root: $0) }
++        entries.removeAll()
++        decodeInBackground()
++    }
++
++    /// The replacement images of the pack and the resources folder are decoded on a background queue as soon as the folders are
++    /// set, the pack's first, so a key's first use only uploads (decoding a pack's PNGs as the race started drew the first race
++    /// frames up to 290 ms late; the resources folder's, 10-17 ms refreshes as new track sections came into view).
++    private func decodeInBackground() {
++        decoded.withLock { $0 = [:] }
++        let generation = decodeGeneration.withLock { g -> Int in g += 1; return g }
++        let files = [packFolder, resourceFolder].compactMap { $0 }.flatMap { folder in
++            Set(folder.available.map { folder.file(for: $0)! } + folder.aliases.keys.compactMap { folder.file(for: $0) })
++                .sorted { $0.path < $1.path }
+         }
+-        if let d = try? Data(contentsOf: dir.appendingPathComponent("aliases.json")),
+-           let obj = try? JSONSerialization.jsonObject(with: d) as? [String: String] {
+-            for (k, v) in obj {
+-                guard let key = UInt64(k, radix: 16) else { continue }
+-                aliases[key] = v.hasSuffix(".png") ? v : v.uppercased() + ".png"
++        guard !files.isEmpty else { return }
++        DispatchQueue.global(qos: .utility).async { [weak self] in
++            for f in files {
++                guard let self = self, self.decodeGeneration.withLock({ $0 }) == generation else { return }
++                if self.decoded.withLock({ $0[f.path] != nil }) { continue }
++                if let img = RHLEImage.loadPNG(f) { self.decoded.withLock { $0[f.path] = img } }
+             }
+         }
+     }
+ 
++    /// The replacement images decoded so far (file path -> RGBA), filled by decodeInBackground.
++    let decoded = RHLELocked<[String: (w: Int, h: Int, rgba: [UInt8])]>([:])
++    let decodeGeneration = RHLELocked<Int>(0)
++
++    /// Keys the texture pack replaces (its PNGs and its aliases).
++    public var texturePackCount: Int { (packFolder?.available.count ?? 0) + (packFolder?.aliases.count ?? 0) }
++
+     public func beginFrame() { frame += 1 }
+ 
++    /// Textures made this refresh whose mipmaps are still to be generated: one command buffer at endFrame for all of them (one
++    /// command buffer per texture cost about 0.3 ms each, 14 ms in a refresh that met 46 new replacements).
++    private var pendingMipmaps: [MTLTexture] = []
++
++    private func generatePendingMipmaps() {
++        guard !pendingMipmaps.isEmpty else { return }
++        if let cb = queue?.makeCommandBuffer(), let bl = cb.makeBlitCommandEncoder() {
++            for t in pendingMipmaps { bl.generateMipmaps(for: t) }
++            bl.endEncoding()
++            cb.commit()
++        }
++        pendingMipmaps.removeAll(keepingCapacity: true)
++    }
++
+     public func endFrame() {
++        generatePendingMipmaps()
+         if entries.count > maxResident || frame % 60 == 0 {
+             let cutoff = frame > maxIdleFrames ? frame - maxIdleFrames : 0
+             var drop = entries.filter { $0.value.lastFrame < cutoff }.map { $0.key }
+@@ -88,7 +173,12 @@ public final class RHLETextureCache {
+     }
+ 
+     /// Whether the resources folder replaces `key` (directly or by alias).
+-    public func hasReplacement(_ key: UInt64) -> Bool { available.contains(key) || aliases[key] != nil }
++    public func hasReplacement(_ key: UInt64) -> Bool { replacementFile(key) != nil }
++
++    /// The pack's file for `key`, else the resources folder's.
++    func replacementFile(_ key: UInt64) -> URL? {
++        packFolder?.file(for: key) ?? resourceFolder?.file(for: key)
++    }
+ 
+     /// The Metal texture for texture-table entry `i` of `frame`.
+     public func texture(_ i: Int, of frame: RHLEFrame) -> Entry? {
+@@ -102,17 +192,17 @@ public final class RHLETextureCache {
+         }
+         stats.misses += 1
+         var made: Entry?
+-        if let dir = resources?.appendingPathComponent("textures") {
+-            var file: String?
+-            if available.contains(info.key) { file = String(format: "%016llX.png", info.key) }
+-            else if let a = aliases[info.key] { file = a }
+-            if let f = file, let img = RHLEImage.loadPNG(dir.appendingPathComponent(f)) {
++        if let f = replacementFile(info.key) {
++            let t0 = CFAbsoluteTimeGetCurrent()
++            if let img = decoded.withLock({ $0[f.path] }) ?? RHLEImage.loadPNG(f) {
+                 let big = img.w > info.w || img.h > info.h
+                 if let t = upload(w: img.w, h: img.h, bytes: img.rgba, mipmapped: big) {
+                     made = Entry(texture: t, substituted: true, mipmapped: big, lastFrame: self.frame)
+                     stats.substituted += 1
++                    stats.substitutedBytes += img.w * img.h * 4
+                 }
+             }
++            stats.substituteMs += (CFAbsoluteTimeGetCurrent() - t0) * 1000
+         }
+         if made == nil, let px = frame.decodedPixels(i), info.w > 0, info.h > 0 {
+             let bytes = [UInt8](px)
+@@ -129,11 +219,7 @@ public final class RHLETextureCache {
+         d.usage = .shaderRead
+         guard let t = device.makeTexture(descriptor: d) else { return nil }
+         bytes.withUnsafeBytes { t.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, withBytes: $0.baseAddress!, bytesPerRow: w * 4) }
+-        if mipmapped, let cb = queue?.makeCommandBuffer(), let bl = cb.makeBlitCommandEncoder() {
+-            bl.generateMipmaps(for: t)
+-            bl.endEncoding()
+-            cb.commit()
+-        }
++        if mipmapped { pendingMipmaps.append(t) }
+         return t
+     }
+ }
+diff --git a/Rush2049-Mac/Sources/Rendering/Renderer.swift b/Rush2049-Mac/Sources/Rendering/Renderer.swift
+index db6d14770..036e2a87c 100644
+--- a/Rush2049-Mac/Sources/Rendering/Renderer.swift
++++ b/Rush2049-Mac/Sources/Rendering/Renderer.swift
+@@ -99,6 +99,13 @@ final class HLEView {
+         guard let r = RHLERenderer(device: device, colorFormat: .bgra8Unorm, depthFormat: .depth32Float,
+                                    resources: ResourceFolder.url) else { return nil }
+         rhle = r
++        r.paintIndex = { color in let k = Int(gcb_paint_index(color)); return k >= 0 ? k : nil }   // car body paint (RUSH_HLE_TRACE=models)
++        if let pack = AppSettings.pack {                     // remaster pack (tools/remaster): view only
++            r.models.buildsInBackground = true              // a model (GLB read, car repaint) never holds up a frame
++            r.texturePack = pack
++            r.models.setPack(pack)
++            FileHandle.standardError.write(Data("[pack] \(pack.path): \(r.textures.texturePackCount) texture keys, \(r.models.packCount) models\n".utf8))
++        }
+     }
+     deinit { if let b = prevB?.blend { gcb_hle_blend_free(b) }; if let b = curB?.blend { gcb_hle_blend_free(b) } }
+ 
+diff --git a/Rush2049-Win/src/hle.c b/Rush2049-Win/src/hle.c
+index a7fd101aa..1722e5667 100644
+--- a/Rush2049-Win/src/hle.c
++++ b/Rush2049-Win/src/hle.c
+@@ -183,7 +183,7 @@ HleView *hle_create(void)
+ {
+     HleView *h = calloc(1, sizeof *h);
+     if (!h) return NULL;
+-    if (hle_renderer_init(&h->rhle, res_dir()) != 0) { hle_renderer_free(&h->rhle); free(h); return NULL; }
++    if (hle_renderer_init(&h->rhle, res_dir(), remaster_pack_dir()) != 0) { hle_renderer_free(&h->rhle); free(h); return NULL; }
+     const char *e = getenv("RUSH_HLE_INTERP");
+     h->interpEnabled = !(e && strcmp(e, "0") == 0);
+     e = getenv("RUSH_HLE_TRACE");
+diff --git a/Rush2049-Win/src/hle_internal.h b/Rush2049-Win/src/hle_internal.h
+index cd65168b7..6832a69d3 100644
+--- a/Rush2049-Win/src/hle_internal.h
++++ b/Rush2049-Win/src/hle_internal.h
+@@ -80,16 +80,24 @@ typedef struct {
+ 
+ typedef struct {
+     int hits, misses, substituted, evicted, resident;
++    long long substitutedBytes;   /* replacement images uploaded: level-0 RGBA bytes */
++    double substituteMs;          /* time reading + uploading them */
+ } HleTexStats;
+ 
+ typedef struct { uint64_t key; char *file; } HleTexAlias;
+ 
++/* One folder searched for replacements: <root>/textures/<KEY>.png and <root>/textures/aliases.json. */
+ typedef struct {
+-    char *resources;        /* the resources folder, or NULL */
++    char *root;             /* the folder, or NULL when unused */
+     uint64_t *available;    /* sorted keys with a textures/<KEY>.png */
+     int navailable;
+     HleTexAlias *aliases;   /* sorted by key */
+     int naliases;
++} HleTexFolder;
++
++typedef struct {
++    HleTexFolder pack;      /* the texture pack (searched first), root NULL when none */
++    HleTexFolder resources; /* the resources folder */
+     HleTexEntry *entries;
+     int nentries, capentries;
+     int *table;             /* open addressing: entry index + 1, 0 empty */
+@@ -100,7 +108,8 @@ typedef struct {
+     HleTexStats stats;
+ } HleTexCache;
+ 
+-void hle_tex_init(HleTexCache *c, const char *resources);
++/* texture_pack: an optional folder with the same textures/ layout, searched before resources (NULL = none). */
++void hle_tex_init(HleTexCache *c, const char *resources, const char *texture_pack);
+ void hle_tex_free(HleTexCache *c);
+ void hle_tex_begin_frame(HleTexCache *c);
+ void hle_tex_end_frame(HleTexCache *c);
+@@ -157,7 +166,7 @@ typedef struct HleRenderer {
+     HleTexCache textures;
+ } HleRenderer;
+ 
+-int  hle_renderer_init(HleRenderer *r, const char *resources);
++int  hle_renderer_init(HleRenderer *r, const char *resources, const char *texture_pack);
+ void hle_renderer_free(HleRenderer *r);
+ /* Draw into the bound framebuffer (width x height px; caller cleared colour +
+  * depth, viewport = full target). verts: replacement vertex data of the
+diff --git a/Rush2049-Win/src/hle_render.c b/Rush2049-Win/src/hle_render.c
+index 0bbdafc8c..abc647fcd 100644
+--- a/Rush2049-Win/src/hle_render.c
++++ b/Rush2049-Win/src/hle_render.c
+@@ -30,7 +30,7 @@ static PFNGLBINDBUFFERRANGEPROC hle_glBindBufferRange;
+ 
+ enum { BLEND_OPAQUE = 0, BLEND_ALPHA = 1, BLEND_ADDITIVE = 2, BLEND_MULDST = 3 };
+ 
+-int hle_renderer_init(HleRenderer *r, const char *resources)
++int hle_renderer_init(HleRenderer *r, const char *resources, const char *texture_pack)
+ {
+     memset(r, 0, sizeof *r);
+     r->config.aspect = 4.0f / 3.0f;
+@@ -65,7 +65,7 @@ int hle_renderer_init(HleRenderer *r, const char *resources)
+     r->dummy = gl_texture_rgba(1, 1, white);
+     glBindTexture(GL_TEXTURE_2D, 0);
+ 
+-    hle_tex_init(&r->textures, resources);
++    hle_tex_init(&r->textures, resources, texture_pack);
+     return 0;
+ }
+ 
+diff --git a/Rush2049-Win/src/hle_tex.c b/Rush2049-Win/src/hle_tex.c
+index 099785a75..c99a36ff7 100644
+--- a/Rush2049-Win/src/hle_tex.c
++++ b/Rush2049-Win/src/hle_tex.c
+@@ -3,9 +3,11 @@
+  *
+  * One GL texture per KEY, persistent across frames, LRU-evicted by the frame
+  * it was last used in. A key is resolved in this order:
+- *   1. <resources>/textures/<KEY>.png          (any resolution: hi-res packs)
+- *   2. <resources>/textures/aliases.json       {"KEY": "OTHERKEY" | "file.png"}
+- *   3. the texels the interpreter decoded from TMEM for this frame
++ *   1. <pack>/textures/<KEY>.png, then <pack>/textures/aliases.json, when a
++ *      texture pack is set ($RUSH_PACK, util.c remaster_pack_dir; off by default)
++ *   2. <resources>/textures/<KEY>.png          (any resolution: hi-res packs)
++ *   3. <resources>/textures/aliases.json       {"KEY": "OTHERKEY" | "file.png"}
++ *   4. the texels the interpreter decoded from TMEM for this frame
+  * A replacement is sampled in the ORIGINAL texel space (the shader divides by
+  * the decoded (w, h) of the key). Replacements larger than the original get a
+  * GL mip chain (glGenerateMipmap) so minification does not alias. Main thread
+@@ -54,15 +56,22 @@ static void drop_all_entries(HleTexCache *c)
+     if (c->table) memset(c->table, 0, sizeof(int) * (size_t)c->tablecap);
+ }
+ 
+-static void index_resources(HleTexCache *c)
++static void folder_free(HleTexFolder *f)
+ {
+-    free(c->available); c->available = NULL; c->navailable = 0;
+-    for (int i = 0; i < c->naliases; i++) free(c->aliases[i].file);
+-    free(c->aliases); c->aliases = NULL; c->naliases = 0;
+-    drop_all_entries(c);
+-    if (!c->resources) return;
++    free(f->available);
++    for (int i = 0; i < f->naliases; i++) free(f->aliases[i].file);
++    free(f->aliases);
++    free(f->root);
++    memset(f, 0, sizeof *f);
++}
++
++static void folder_index(HleTexFolder *f, const char *root)
++{
++    memset(f, 0, sizeof *f);
++    if (!root || !*root) return;
++    f->root = strdup(root);
+     char dir[1200];
+-    snprintf(dir, sizeof dir, "%s/textures", c->resources);
++    snprintf(dir, sizeof dir, "%s/textures", root);
+     DIR *d = opendir(dir);
+     if (d) {
+         int cap = 0;
+@@ -72,16 +81,16 @@ static void index_resources(HleTexCache *c)
+             size_t L = strlen(n);
+             uint64_t k;
+             if (L != 20 || strcmp(n + 16, ".png") != 0 || !parse_hex64(n, 16, &k)) continue;
+-            if (c->navailable == cap) {
++            if (f->navailable == cap) {
+                 cap = cap ? cap * 2 : 256;
+-                uint64_t *a = realloc(c->available, sizeof *a * (size_t)cap);
++                uint64_t *a = realloc(f->available, sizeof *a * (size_t)cap);
+                 if (!a) break;
+-                c->available = a;
++                f->available = a;
+             }
+-            c->available[c->navailable++] = k;
++            f->available[f->navailable++] = k;
+         }
+         closedir(d);
+-        if (c->navailable) qsort(c->available, (size_t)c->navailable, sizeof *c->available, cmp_u64);
++        if (f->navailable) qsort(f->available, (size_t)f->navailable, sizeof *f->available, cmp_u64);
+     }
+     char path[1300];
+     snprintf(path, sizeof path, "%s/aliases.json", dir);
+@@ -90,8 +99,8 @@ static void index_resources(HleTexCache *c)
+     if (txt) {
+         Js *j = json_parse((const char *)txt);
+         if (j && j->type == JS_OBJ && j->n > 0) {
+-            c->aliases = calloc((size_t)j->n, sizeof *c->aliases);
+-            for (int i = 0; c->aliases && i < j->n; i++) {
++            f->aliases = calloc((size_t)j->n, sizeof *f->aliases);
++            for (int i = 0; f->aliases && i < j->n; i++) {
+                 const Js *m = &j->kids[i];
+                 uint64_t key;
+                 if (!m->key || m->type != JS_STR || !m->str || !parse_hex64(m->key, strlen(m->key), &key)) continue;
+@@ -103,24 +112,44 @@ static void index_resources(HleTexCache *c)
+                     for (size_t q = 0; q < sl; q++) file[q] = (char)toupper((unsigned char)m->str[q]);
+                     memcpy(file + sl, ".png", 5);
+                 }
+-                c->aliases[c->naliases].key = key;
+-                c->aliases[c->naliases].file = file;
+-                c->naliases++;
++                f->aliases[f->naliases].key = key;
++                f->aliases[f->naliases].file = file;
++                f->naliases++;
+             }
+-            if (c->naliases) qsort(c->aliases, (size_t)c->naliases, sizeof *c->aliases, cmp_alias);
++            if (f->naliases) qsort(f->aliases, (size_t)f->naliases, sizeof *f->aliases, cmp_alias);
+         }
+         json_free(j);
+         free(txt);
+     }
+ }
+ 
+-void hle_tex_init(HleTexCache *c, const char *resources)
++/* The path of the file replacing `key` in folder f (directly or by alias), or NULL. */
++static const char *folder_file(const HleTexFolder *f, uint64_t key, char *path, size_t size)
++{
++    if (!f->root) return NULL;
++    const char *file = NULL;
++    char name[32];
++    if (f->navailable && bsearch(&key, f->available, (size_t)f->navailable, sizeof *f->available, cmp_u64)) {
++        snprintf(name, sizeof name, "%016llX.png", (unsigned long long)key);
++        file = name;
++    } else if (f->naliases) {
++        const void *a = bsearch(&key, f->aliases, (size_t)f->naliases, sizeof *f->aliases, cmp_alias);
++        if (a) file = ((const HleTexAlias *)a)->file;
++    }
++    if (!file) return NULL;
++    snprintf(path, size, "%s/textures/%s", f->root, file);
++    return path;
++}
++
++void hle_tex_init(HleTexCache *c, const char *resources, const char *texture_pack)
+ {
+     memset(c, 0, sizeof *c);
+     c->maxResident = 4096;
+     c->maxIdleFrames = 600;
+-    c->resources = resources ? strdup(resources) : NULL;
+-    index_resources(c);
++    folder_index(&c->resources, resources);
++    folder_index(&c->pack, texture_pack);
++    if (c->pack.root)
++        fprintf(stderr, "[texture pack] %s: %d textures, %d aliases\n", c->pack.root, c->pack.navailable, c->pack.naliases);
+ }
+ 
+ void hle_tex_free(HleTexCache *c)
+@@ -128,10 +157,8 @@ void hle_tex_free(HleTexCache *c)
+     drop_all_entries(c);
+     free(c->entries);
+     free(c->table);
+-    free(c->available);
+-    for (int i = 0; i < c->naliases; i++) free(c->aliases[i].file);
+-    free(c->aliases);
+-    free(c->resources);
++    folder_free(&c->pack);
++    folder_free(&c->resources);
+     memset(c, 0, sizeof *c);
+ }
+ 
+@@ -250,26 +277,24 @@ const HleTexEntry *hle_tex_get(HleTexCache *c, int i, const HleFrame *f)
+     memset(&e, 0, sizeof e);
+     e.key = info->key;
+     e.lastFrame = c->frame;
+-    if (c->resources) {
+-        const char *file = NULL;
+-        char name[32];
+-        if (c->navailable && bsearch(&info->key, c->available, (size_t)c->navailable, sizeof *c->available, cmp_u64)) {
+-            snprintf(name, sizeof name, "%016llX.png", (unsigned long long)info->key);
+-            file = name;
+-        } else if (c->naliases) {
+-            uint64_t k = info->key;
+-            const void *a = bsearch(&k, c->aliases, (size_t)c->naliases, sizeof *c->aliases, cmp_alias);
+-            if (a) file = ((const HleTexAlias *)a)->file;
+-        }
+-        const char *path = file ? res_file("textures", file) : NULL;
++    char path[1300];
++    const char *file = folder_file(&c->pack, info->key, path, sizeof path);
++    if (!file) file = folder_file(&c->resources, info->key, path, sizeof path);
++    if (file) {
++        double t0 = now_s();
+         int w = 0, h = 0;
+-        unsigned char *img = path ? png_load(path, &w, &h) : NULL;
++        unsigned char *img = png_load(file, &w, &h);
+         if (img && w > 0 && h > 0) {
+             int big = w > info->w || h > info->h;
+             e.tex = upload(w, h, img, big);
+-            if (e.tex) { e.substituted = 1; e.mipmapped = big; c->stats.substituted++; }
++            if (e.tex) {
++                e.substituted = 1; e.mipmapped = big;
++                c->stats.substituted++;
++                c->stats.substitutedBytes += (long long)w * h * 4;
++            }
+         }
+         free(img);
++        c->stats.substituteMs += (now_s() - t0) * 1000.0;
+     }
+     if (!e.tex && info->w > 0 && info->h > 0) {
+         uint32_t nb = 0;
+diff --git a/Rush2049-Win/src/util.c b/Rush2049-Win/src/util.c
+index 8f83e3bd0..db678d6c4 100644
+--- a/Rush2049-Win/src/util.c
++++ b/Rush2049-Win/src/util.c
+@@ -4,6 +4,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <ctype.h>
++#include <dirent.h>
+ #include <zlib.h>
+ #include <SDL.h>
+ #ifdef _WIN32
+@@ -86,6 +87,26 @@ const char *res_dir(void)
+     return dir;
+ }
+ 
++const char *remaster_pack_dir(void)
++{
++    static char dir[1024];
++    const char *e = getenv("RUSH_PACK");
++    if (!e || !*e || strcmp(e, "0") == 0) return NULL;
++    snprintf(dir, sizeof dir, "%s", e);
++    normalize(dir);
++    size_t L = strlen(dir);
++    while (L > 1 && dir[L - 1] == '/') dir[--L] = 0;
++    char t[1100];
++    snprintf(t, sizeof t, "%s/textures", dir);
++    DIR *d = opendir(t);
++    if (d) closedir(d);
++    else {
++        fprintf(stderr, "[texture pack] %s has no textures/ folder; not used\n", dir);
++        return NULL;
++    }
++    return dir;
++}
++
+ const char *res_file(const char *sub, const char *name)
+ {
+     static char ring[8][1200];
+diff --git a/Rush2049-Win/src/util.h b/Rush2049-Win/src/util.h
+index ddd2cf8f9..a4f9bf528 100644
+--- a/Rush2049-Win/src/util.h
++++ b/Rush2049-Win/src/util.h
+@@ -12,6 +12,9 @@
+ const char *res_dir(void);
+ /* "<res>/<sub>/<name>" into a static rotating buffer if the file exists, else NULL. */
+ const char *res_file(const char *sub, const char *name);
++/* The optional texture pack (NEW, not original art): $RUSH_PACK when it names a folder with a
++ * textures/ subfolder (tools/remaster/build_pack.sh), else NULL. Off by default; view only. */
++const char *remaster_pack_dir(void);
+ 
+ /* whole file -> malloc'd buffer (NUL-terminated as a convenience); NULL on error */
+ unsigned char *read_file(const char *path, size_t *len);
+diff --git a/tools/render/rhle_render/main.swift b/tools/render/rhle_render/main.swift
+index 2c3a97dd5..a113e1835 100644
+--- a/tools/render/rhle_render/main.swift
++++ b/tools/render/rhle_render/main.swift
+@@ -1,17 +1,18 @@
+ // tools/render/rhle_render — offscreen Metal render of a packed frame
+ // (rdl_dump --pack -> FRAMEDIR/frame.rdlf) through Rush2049-Mac/Sources/RenderHLE.
+ //
+-//   rhle_render FRAMEDIR OUT.png [--size 640x480] [--resources DIR] [--upto N] [--hide OBJNAME]...
++//   rhle_render FRAMEDIR OUT.png [--size 640x480] [--resources DIR] [--pack DIR] [--upto N] [--hide OBJNAME]...
+ //               [--aspect 16:9] [--uber] [--no-models] [--frames N] [--stats-json F]
+ import Foundation
+ 
+ let args = CommandLine.arguments
+ guard args.count >= 3 else {
+-    print("usage: rhle_render FRAMEDIR OUT.png [--size WxH] [--resources DIR] [--upto N] [--hide OBJ]... [--aspect W:H] [--uber] [--no-models] [--frames N] [--stats-json F]")
++    print("usage: rhle_render FRAMEDIR OUT.png [--size WxH] [--resources DIR] [--pack DIR] [--upto N] [--hide OBJ]... [--aspect W:H] [--uber] [--no-models] [--frames N] [--stats-json F]")
+     exit(2)
+ }
+ var w = 640, h = 480
+ var resources: URL? = nil
++var texturePack: URL? = nil
+ var upto: Int? = nil
+ var hide = Set<String>()
+ var aspect: Float = 4.0 / 3.0
+@@ -26,6 +27,7 @@ while i < args.count {
+         if p.count == 2 { w = p[0]; h = p[1] }
+         i += 1
+     case "--resources": resources = URL(fileURLWithPath: args[i + 1]); i += 1
++    case "--pack": texturePack = URL(fileURLWithPath: args[i + 1]); i += 1
+     case "--upto": upto = Int(args[i + 1]); i += 1
+     case "--hide": hide.insert(args[i + 1]); i += 1
+     case "--frames": frames = Int(args[i + 1]) ?? 1; i += 1
+@@ -46,6 +48,7 @@ do {
+     let loadMs = Date().timeIntervalSince(tl) * 1000
+     let ti = Date()
+     guard let r = RHLERenderer(resources: resources) else { print("no Metal device"); exit(1) }
++    r.texturePack = texturePack
+     let initMs = Date().timeIntervalSince(ti) * 1000
+     r.config.hiddenObjects = hide
+     r.config.aspect = aspect
