@@ -127,7 +127,7 @@ def write_fonts(resdir):
         glyphs = {}
         for o in range(0x14, len(met) - 11, 12):
             code, bank, x0, y0, x1, y1 = met[o:o + 6]
-            if 33 <= code <= 126:
+            if code >= 33:   # every glyph: the 19 accented ones (codes above 126) too
                 glyphs[str(code)] = {'bank': bank, 'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1}
         metrics[sheet] = glyphs
         used = {g['bank'] for g in glyphs.values()}
