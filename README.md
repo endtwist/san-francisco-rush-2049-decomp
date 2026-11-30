@@ -102,6 +102,57 @@ These are off by default because they aren't part of the original game:
   parts. It switches on the game's own ALL CARS, ALL TRACKS and ALL PARTS cheats, and none of it is saved
   to the Controller Pak, so turning it off brings back your real progress.
 
+### Remaster pack (optional)
+
+The arcade and Dreamcast editions of the game used the same art at a higher resolution, and the Dreamcast
+cars have more detailed bodies. `tools/remaster` can build a pack from **your own disc images** that the Mac
+app draws in place of the N64 textures and car bodies. The pack is view-only: it changes what is drawn, never
+what the game does. It is off by default, and the repository stays the faithful port: the renderer support is
+a patch you apply yourself. Nothing derived from a ROM or a disc is in this repository, and the pack must not be
+shared.
+
+1. **Build the pack** from your arcade hard-disk image and Dreamcast discs (after `./extract.sh`):
+
+   ```sh
+   tools/remaster/build_pack.sh --arcade path/to/sf2049te.chd --dc path/to/dreamcast-discs
+   ```
+
+   `--arcade` takes a MAME CHD (the Tournament Edition matches best) and needs `chdman`. `--dc` takes a GD-ROM
+   folder (`.gdi` and its tracks) or a folder of several. Either is enough on its own; both give the most. With
+   `sf2049-chd/sf2049te.chd` and `dc-versions/` in the repository folder, no arguments are needed. The script
+   needs Python 3 with numpy, Pillow, scipy and opencv-python. If your `python3` lacks them, it makes a virtual
+   environment in the work folder and installs them there, and nothing else. It first makes the N64 side from
+   your extracted game data (the headless runner plays into every venue and car). Then it matches every N64
+   texture against the disc art, which is cached, so later runs take minutes. The pack goes to
+   `~/Library/Application Support/Rush2049/Pack`, or to `--out`. Never put it in the repository; the script
+   refuses that.
+2. **Apply the renderer patch:**
+
+   ```sh
+   tools/remaster/apply_patch.sh            # --check: only test it; --revert: take it out again
+   ```
+
+   It changes only the app hosts and the renderer (`Rush2049-Mac/Sources`, `Rush2049-Win/src`, `tools/render`),
+   never `game/`. It adds the pack loading, the car-body replacement and recolouring, background texture
+   decoding, and a high-quality setting. High quality (`RUSH_HQ=1`/`0`, or View > High Quality; on by default
+   when a pack is loaded) adds 4× MSAA, 16× anisotropic filtering, real mip chains and alpha-to-coverage
+   cut-outs, and draws the replaced car bodies one level of detail finer. The game itself chooses draw
+   distances and the N64 levels of detail, so the patch leaves those as they are.
+3. **Build and run:**
+
+   ```sh
+   Rush2049-Mac/build.sh
+   RUSH_PACK="$HOME/Library/Application Support/Rush2049/Pack" Rush2049-Mac/.build/debug/Rush2049
+   ```
+
+   Or set it once with `defaults write Rush2049 Pack <folder>`; `RUSH_PACK=0` turns it off for a run. The
+   Windows app reads the pack's textures with `RUSH_PACK` too, but not its car bodies.
+
+What you get: about a third of each race track's textures at a higher resolution, and the Dreamcast bodies of
+eight cars (FORMULA 1, 8-BALL, ROCKET ZX, SUPER GT, BRUISER, LOCUST LX, GX-2, MINI XS), recoloured to whatever
+N64 paint the car has. The other five keep their N64 bodies. `references/remaster-car-models.md` explains how the
+bodies are made and drawn.
+
 ## How it works
 
 The game runs as native C. Its data lives in typed structures, and the game's heaps hold typed records
