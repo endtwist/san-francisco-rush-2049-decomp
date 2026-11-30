@@ -15,4 +15,4 @@ if __name__ == '__main__':
     if len(sys.argv) != 2:
         print(__doc__)
         sys.exit(2)
-    sys.exit(extract_rom.main(['extract_rom.py', '--out', sys.argv[1]]))
+    sys.exit(extract_rom.main(['extract_rom.py', '--out', sys.argv[1], '--no-assets']))

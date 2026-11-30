@@ -116,7 +116,7 @@ def write(r, out, quiet=False):
     if not quiet:
         print("samples: %d, songs: %d (%d parsed)" % (
             len(meta), len(songs), sum(1 for s in songs if s["ok"])))
-    return sum(len(fs) for _, _, fs in os.walk(out))
+    return sum(len([f for f in fs if f != "README.md"]) for _, _, fs in os.walk(out))
 
 
 if __name__ == "__main__":
