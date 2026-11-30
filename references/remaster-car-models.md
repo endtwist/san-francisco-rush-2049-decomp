@@ -37,8 +37,8 @@ review frames the extra length shows as the front of the car, with no gap or ove
 - A repaintable model's materials name a paint map (`extras.rhle_paint`). The texture drawn is
   `fixed.rgb + w1 C1 + w2 C2 + w3 C3` (clamped, fixed alpha), where `fixed` is the base colour texture, w1..w3 the paint map's red,
   green and blue, and C1..C3 the call's TLUT entries 32, 64 and 96 (the RGBA5551 colours `car_paint_palette_build` wrote, each 5-bit
-  field / 31). It is built on the CPU the first time a colour triple is drawn, then kept: one model per car and triple, so a 16-car
-  race builds at most 16. Recolouring at load was chosen over pre-baking: 32 x 32 x 32 triples per car would be about 400,000
+  field / 31). It is built on the CPU the first time a colour triple is drawn, then kept: one model per car and triple, so a race
+  builds at most one per car. Recolouring at load was chosen over pre-baking: 32 x 32 x 32 triples per car would be about 400,000
   textures, and a shader path would need the paint maps bound beside every car draw.
 - The pack's `CAR<n>SHEEN@paint.glb` is empty: the N64 environment-map shell has the N64 body's shape, so it is not drawn over
   the Dreamcast body. HOOD is written too, although the N64 draws no hood in a race view.
@@ -84,24 +84,87 @@ For each Dreamcast car (`CarPaint`):
    (weight x Dreamcast vertex shade) is scaled (one scale per slot: the fit's where it was measured) to the median of (N64 ramp shade x N64 vertex shade), clamped to 0.25..2. A slot with
    under 400 texels takes the slot's other weight source, else the primary fit. `car_paint.json` lists the scales per car.
 
+6. Reviewed corrections (`PAINT_FIXES` in `car_models.py`, `PaintFix` in `car_paint.py`). Where a car's Dreamcast art differs
+   from the N64's in a way the rules above read wrong, a short list per car overrides the decisions for chosen texels: by texel
+   rect (with the texture size it was measured on, checked), surface height, and CIELAB hue, chroma or lightness of the default
+   livery's texel. A fix paints the texels in one slot (weighted by their luminance), paints them by the N64's labels texel by
+   texel (`n64=True`: the N64's unpainted texels, such as MAGNUM's fins, are filled from the nearest painted ones, optionally
+   along the texel row, and the slot edges are soft), leaves them unpainted (lights, chrome), or recolours them (a*, b* and mean
+   lightness to a target, or to the N64's colour under them). Each fix says what it is for; `car_paint.json` lists them per
+   texture. The fixes:
+   - MAGNUM: the rear band and its lines follow the N64's labels across the tail, filled along the rows where the N64 has its
+     red fins, and the Dreamcast's round tail-light pods (and their highlights) sit unpainted on the band; the side vent panels
+     take the N64's band and lines.
+   - VENOM: the rear face is third colour up to the top of the tail lights (height 34.5, as on the N64) and body colour above,
+     one straight edge; the tail lights and the exhaust tips are unpainted.
+   - CRUSHER: the bed cover takes the N64's black, keeping the Dreamcast liner's grain; the windshield is dark grey glass (the
+     paint jobs showed through it); the rear bumper corners take the second colour like the N64's lower body.
+   - EURO LX: the rear panel follows the N64's bands (second-colour bumper, body-colour strip, third-colour boot face), so the
+     dotted decal on the boot face stays in the boot's colour; the number plate, plate lamps, emblem and tail-light bar are
+     unpainted.
+   - PANTHER: the inner tail lights are the N64's bright red, the outer ones keep their amber, the grille between them and the
+     outlets under the bumper are neutral dark grey, and the blue-tinted windows are dark grey glass.
+
+   Differences left (review sheets, every primary and the yellow/magenta trim): MAGNUM's tail lights are the Dreamcast's round
+   pods on the band, not the N64's fins, and the band's lower line is thin across the centre panel, with a few light specks at
+   its lower corners; VENOM's third colour on the rear is a little brighter than the N64's; CRUSHER's tailgate keeps the
+   Dreamcast's RUSH lettering and white marker lights (the N64's are red); EURO LX's boot face shows the dotted decal faintly in
+   the boot's colour, and its number plate reads RUSH; PANTHER's lights are round, the N64's square.
+
 ## Review
 
 The review was made in the online repo, whose dev hooks `RUSH_DEV_PAINT_CYCLE` / `RUSH_DEV_PAINT_TRIM` repaint car 0 through every
 paint (they change game state, so they are not in this repository's patch). Two runs at the same fields, one N64 and one with the
-pack, gave side-by-side crops of every car and paint.
+pack (`RUSH_UNLOCK_ALL=1` for the locked cars), gave side-by-side crops of every car and paint.
 
-Result (every car, every primary, with its own trim and with second/third = yellow/magenta): FORMULA 1, 8-BALL, ROCKET ZX, SUPER GT,
-BRUISER, LOCUST LX, GX-2 and MINI XS read as the N64's paint jobs in more detail. `REVIEWED_KEEP_N64` in `car_models.py` keeps the
-N64 body for MAGNUM, VENOM, CRUSHER, EURO LX and PANTHER, with the reason for each; `--all-cars` writes them anyway for review.
+Result (every car, every primary, with its own trim and with second/third = yellow/magenta): all 13 cars read as the N64's paint
+jobs in more detail. MAGNUM, VENOM, CRUSHER, EURO LX and PANTHER do so with their `PAINT_FIXES`; the differences left are listed
+there under "Differences left". `REVIEWED_KEEP_N64` in `car_models.py` (empty) would keep a car's N64 body; `--all-cars` writes
+such cars anyway for review.
 
 ## Cost
 
-Models build on a background queue in the app (`RHLEModelLibrary.buildsInBackground`): until a car's model is ready the game's
-own body is drawn, so no frame waits for a GLB read or a repaint (43-58 ms per car in the debug app). Race frames with the car
-bodies measure as without them (RUSH_PERF_LOG; 16-car race: encode p99 4.6 against 4.0 ms, frame gap p99 26.2 against 26.0 ms).
+Models build on a background queue in the Mac app (`RHLEModelLibrary.buildsInBackground`) and over several frames in the
+Windows app (hle_models.c): until a car's model is ready the game's own body is drawn, so no frame waits for a GLB read or a
+repaint (43-58 ms per car in the debug Mac app). Race frames with the car bodies measured as without them in the online repo
+(its frame-time log; a 16-car race: encode p99 4.6 against 4.0 ms, frame gap p99 26.2 against 26.0 ms).
 
 ## Not covered
 
-- The Windows host: it reads the pack's textures but has no GLB substitution.
-- Wheels stay N64: the Dreamcast car files hold no wheel object.
+- Wheels: the Dreamcast car files hold no wheel object. With high quality the N64 wheel is drawn round (below).
 - Wreck (HULK) and damage objects are not replaced.
+
+## High quality: round wheels and rounded N64 bodies
+
+Both are view-only and on only with high quality (RUSH_HQ / View > High Quality / F7 on Windows); with it off the frames are the
+game's own, byte for byte. Both use data build_pack.sh writes into the pack's models/ folder from the N64 car tables. Collision uses its own data, so the sim is unchanged.
+
+**Wheels.** Every car draws one shared wheel, `WHEELWHEEL1_LOD`: 12 sides, 44 triangles at level 0 (cars-and-models.md "The wheel").
+`tools/remaster/smooth_wheel.py` measures it from the N64 car mesh (`n64_tables.py`; x -7..7, mean vertex radius 14.88, tread s
+affine in x, one 8-texel tread period per side) and writes `<pack>/models/WHEELWHEEL1_LOD_LOD0.glb`. The new wheel has 32 sides and tyre
+shoulders of radius 2 units (640 triangles). The hubcap points take the s, t of the N64 face triangle under them, the tread keeps
+the N64's own t at each N64 side, and the shoulders carry the tread image. Its materials name the tile they sample
+(`extras.rhle_n64_tile`: 0 hubcap, 2 tread), and the renderer draws each one with the state, tiles and textures of the call's
+draw on that tile. So the hubcap the game loads is the one drawn: RIM01..RIM21, or the blurred RIMB1..RIMB3 at speed (there is no
+separate blur wheel model). The spin and steer come with the call's matrix. `extras.rhle_high_quality_only` keeps the model out
+when high quality is off. Level 1 (20 triangles, far away) stays N64.
+
+**Bodies.** A car body the game draws with its own model (no pack, or no Dreamcast body for the car) can be drawn as
+curved PN triangles (`RHLEBodySmoothing.swift`). Each triangle the game drew becomes 16 sub-triangles on a cubic patch through its
+corners. The s, t, colour and fog of every sub-triangle vertex are interpolated linearly from the triangle's own vertices, so
+paint, decals and the SHEEN's environment-map coordinates stay where the N64 puts them. The SHEEN shares the body's positions and
+is smoothed with the same data, so it stays on the body. The data comes from the whole body, since a frame lacks the culled back
+faces: `tools/remaster/smooth_bodies.py` writes `<pack>/models/body_smoothing.json`, which holds per-corner normals with a
+40 degree crease angle and the edges allowed to curve (an edge curves only when both of its faces give its ends the same
+normals; every other edge stays straight on both sides, so nothing cracks). The tessellation is CPU work each frame, with each
+triangle's patch cached by its vertices.
+
+Review of all 13 cars, N64 against smoothed, from the finish camera's orbit (the online repo's `RUSH_DEV_CAMERA`) in the Mac app at
+high quality:
+- On (the json's `allow`): EURO LX, PANTHER, 8-BALL, LOCUST LX and GX-2. They read as rounder cars (fenders, nose, roof and
+  canopy lines) with the decals in place and no cracks. The pack replaces every car body, so smoothing shows only without a
+  pack.
+- Off: MAGNUM, VENOM, ROCKET ZX, SUPER GT and BRUISER barely change (mostly creases over 40 degrees). CRUSHER (the truck's flat cab
+  roof, hood and bed lid), MINI XS (hood) and FORMULA 1 (the narrow nose) puff up.
+`RUSH_SMOOTH_CARS=all|none|CAR<n>,...` overrides the list for review. Crease 30 and 60 degrees were also tried: 60 rounds a little
+more and puffs flat panels sooner; 30 changes less.
