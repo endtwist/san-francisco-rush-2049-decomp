@@ -15,6 +15,11 @@
 # Optional texture packs and models (Rush2049-Mac/Resources/README.md)
 /Rush2049-Mac/Resources/textures/
 /Rush2049-Mac/Resources/models/
+# The remaster pack and its work folder (tools/remaster/build_pack.sh builds them outside the repository from your own ROM and
+# discs; these catch a copy put here by hand)
+/tools/remaster/n64/
+Pack/
+PackWork/
 # Exported from emulator captures, Dreamcast GD-ROMs and arcade disk images (assets/README.md)
 /assets/tracks/
 /assets/cars/
