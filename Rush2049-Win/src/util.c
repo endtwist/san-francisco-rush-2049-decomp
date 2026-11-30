@@ -31,16 +31,6 @@ unsigned char *read_file(const char *path, size_t *len)
     return b;
 }
 
-static int is_dir(const char *p)
-{
-#ifdef _WIN32
-    DWORD a = GetFileAttributesA(p);
-    return a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY);
-#else
-    FILE *f = fopen(p, "r"); if (f) fclose(f); return f != NULL;
-#endif
-}
-
 static int file_exists(const char *p)
 {
 #ifdef _WIN32
