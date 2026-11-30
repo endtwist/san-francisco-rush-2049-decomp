@@ -12,15 +12,9 @@ fi
 [ -n "${PY3:-}" ] || { echo "error: no python3 with numpy, Pillow and scipy (set PY3)"; exit 2; }
 OUT=${GC_BUILD_DIR:-/tmp/repaint-test}
 rm -rf "$OUT/fixture"; mkdir -p "$OUT/fixture"
-# the renderer with the remaster pack support: this tree's when renderer.patch is applied, else a patched copy of RenderHLE
-SRC="$ROOT/Rush2049-Mac/Sources/RenderHLE"
-if ! grep -q setTexturePack "$SRC/RHLETextureCache.swift"; then
-  T="$OUT/patched"; rm -rf "$T"; mkdir -p "$T/Rush2049-Mac/Sources"; cp -R "$SRC" "$T/Rush2049-Mac/Sources/"
-  git init -q "$T"; (cd "$T" && git apply --include='Rush2049-Mac/Sources/RenderHLE/*' "$HERE/renderer.patch")
-  SRC="$T/Rush2049-Mac/Sources/RenderHLE"
-fi
 "$PY3" "$HERE/test_car_models.py"
 "$PY3" "$HERE/test/repaint/make_fixture.py" "$OUT/fixture"
+SRC=$("$HERE/renderhle_src.sh" "$OUT")   # the renderer with tools/remaster/renderer.patch
 swiftc -O -swift-version 5 -o "$OUT/repaint" "$SRC"/*.swift "$HERE/test/repaint/main.swift" \
     -framework Metal -framework CoreGraphics -framework ImageIO 2>/dev/null
 "$OUT/repaint" "$OUT/fixture"

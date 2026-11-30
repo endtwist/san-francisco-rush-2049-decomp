@@ -13,12 +13,13 @@ index.json per origin:
 arcade: every /TRACKS/TRACK<n> and /CARS/CAR<n>/COL<m> texture set of one CHD (FSYS file
 system read on demand with chdman; tools/arcade/fsys.py), NCC and plain formats
 (tools/arcade/ncc.py).
+Both also decode the front-end and HUD sets (FRONT_END_PREFIX, for the screens set).
 dc: every Dreamcast GD-ROM under DIR (a folder with a .gdi, or a folder of such folders;
 tools/dc/gdfs.py). A level or car file is taken from the newest disc that has it, newest by the
 IP.BIN release date, so the Aug 2000 v1.000 white label comes first and the prototypes fill in
 the files its trimmed file system lacks. TRACK<n>, DM<n>, STUNT<n>, OBSTACLE1, CAR<n> and the paint jobs CAR<n>PJ<m>,
-LZS-decompressed (tools/dc/lzs.py), PowerVR textures (tools/dc/pvrtex.py: twiddled or VQ,
-RGB565 / ARGB4444, the top mip level).
+LZS-decompressed (tools/dc/lzs.py), PowerVR textures (tools/dc/pvrtex.py: twiddled, scan order or VQ,
+RGB565 / ARGB1555 / ARGB4444, the top mip level).
 
 Everything written here is derived from the discs: it belongs in the user's own work folder,
 never in the repository.
@@ -62,6 +63,16 @@ def write_index(out_dir, origin, index):
 
 # ------------------------------------------------------------------ arcade
 
+# Front-end and HUD texture sets (the screens set, texpack.py SCREENS): their set names start with FRONT_END_PREFIX so the
+# level and car matching leaves them out. Arcade: /ATTRACT, /SELECT (+ LANG1, English), /HISCORE (+ LANG1), /HUD,
+# /STATIC, /EFFECTS. Dreamcast: the menu, HUD and attract containers and the disc's boot-menu texture 0GDTEX.PVR.
+FRONT_END_PREFIX = 'FE_'
+ARCADE_FRONT_END = re.compile(r'^/(ATTRACT|SELECT|SELECT/LANG1|HISCORE|HISCORE/LANG1|HUD|STATIC|EFFECTS)/(OBJECTS|TEXTURES)\.ROM$')
+DC_FRONT_END = re.compile(r'^(ATTRACT|HISCORE|HUD|HUDBATTLE|HUDCOM|HUDLOGO|HUDMULTI|HUDSTUNT|INTERFACE|SELCAR|SELCIRC|SELCOM|'
+                          r'SELOPT|SELTRK|TARGETSNOPAK|TARGETST3|VEHICLES|WEAPONS|WINGS)\.(LZS|ROM)$')
+DC_PVR_FILES = {'0GDTEX.PVR': 'FE_0GDTEX'}
+
+
 def arcade(chd, out_dir, cars=True):
     import fsys, ncc
     fs = fsys.Fsys(chd)
@@ -75,6 +86,10 @@ def arcade(chd, out_dir, cars=True):
             m = re.match(r'^/CARS/(CAR\d+/COL\d+)/(OBJECTS|TEXTURES)\.ROM$', u)
         if m:
             sets.setdefault(m.group(1).replace('/', '_'), {})[m.group(2)] = h
+            continue
+        m = ARCADE_FRONT_END.match(u)
+        if m:   # the attract, select, high-score, HUD and effects art: the "screens" target set's sources
+            sets.setdefault(FRONT_END_PREFIX + m.group(1).replace('/', '_'), {})[m.group(2)] = h
     index = {}
     edition = os.path.splitext(os.path.basename(chd))[0]
     for set_name in sorted(sets):
@@ -128,17 +143,35 @@ def dc_texture_rows(blob):
         if not t['w'] or not t['h']:
             continue
         end = starts[starts.index(t['off']) + 1]
-        mip = bool(t['w24'] & 0x04000000)
-        vq = bool(t['w28'] & 0x2000)
-        # TXHD format: 0x0102 RGB565 (opaque); 0x0002 and 0x0202 ARGB4444 (cut-outs)
-        pixel = '565' if (t['fmt'] >> 8) == 1 else '4444'
         try:
-            rgba = pvrtex.decode(blob, t['off'], t['w'], t['h'], pixel, vq, mip, end)
+            lay = pvrtex.txhd_layout(t)
+            rgba = pvrtex.decode_txhd(blob, t, end)
         except (ValueError, IndexError):
             continue
-        out.append((t['name'], np.ascontiguousarray(rgba), ('VQ ' if vq else '') + pixel + (' mip' if mip else ''),
-                    pixel == '4444'))
+        out.append((t['name'], np.ascontiguousarray(rgba),
+                    ('VQ ' if lay['vq'] else '') + lay['pixel'] + (' mip' if lay['mip'] else '') + ('' if lay['twiddled'] else ' stride'),
+                    pvrtex.has_alpha(lay['pixel'])))
     return out
+
+
+PVRT_PIXEL = {0: '1555', 1: '565', 2: '4444'}
+PVRT_TWIDDLED = {1: False, 2: False, 3: True, 4: True}   # data format -> VQ (1, 2: twiddled; 3, 4: VQ)
+
+
+def pvr_file_rows(raw, name):
+    """A stand-alone PowerVR file (optional GBIX chunk, then PVRT: u32 size, u8 pixel format, u8 data format, u16 0,
+    u16 w, u16 h, texels) -> [(name, rgba, format, alpha)]; [] for a layout this does not decode."""
+    import pvrtex
+    off = 0
+    if raw[:4] == b'GBIX':
+        off = 8 + struct.unpack_from('<I', raw, 4)[0]
+    if raw[off:off + 4] != b'PVRT':
+        return []
+    pixel, data, w, h = raw[off + 8], raw[off + 9], *struct.unpack_from('<HH', raw, off + 12)
+    if pixel not in PVRT_PIXEL or data not in PVRT_TWIDDLED:
+        return []
+    rgba = pvrtex.decode(raw, off + 16, w, h, PVRT_PIXEL[pixel], vq=PVRT_TWIDDLED[data])
+    return [(name.split('.')[0], np.ascontiguousarray(rgba), PVRT_PIXEL[pixel], PVRT_PIXEL[pixel] != '565')]
 
 
 def dreamcast(root, out_dir):
@@ -158,21 +191,44 @@ def dreamcast(root, out_dir):
     for date, ver, label, disc in discs:
         for name in sorted(disc.files):
             m = DC_FILE.match(name)
-            if m and m.group(1) not in taken:
-                taken[m.group(1)] = (date, ver, label, disc, name)
+            set_name = m.group(1) if m else None
+            if not m:
+                m = DC_FRONT_END.match(name)
+                set_name = FRONT_END_PREFIX + m.group(1) if m else DC_PVR_FILES.get(name)
+            if set_name and set_name not in taken:
+                taken[set_name] = (date, ver, label, disc, name)
     index = {}
     for set_name in sorted(taken):
         date, ver, label, disc, name = taken[set_name]
         raw = disc.get(name)
-        blob = lzs.decode(raw) if name.endswith('.LZS') else raw
-        try:
-            items = dc_texture_rows(blob)
-        except (ValueError, KeyError):
-            continue
+        if name.endswith('.PVR'):
+            items = pvr_file_rows(raw, name)
+        else:
+            blob = lzs.decode(raw) if name.endswith('.LZS') else raw
+            try:
+                items = dc_texture_rows(blob)
+            except (ValueError, KeyError):
+                continue
         index[set_name] = save_set(out_dir, 'dc', set_name, items, '%s %s (%s)' % (date, ver, label))
         print('[sources] dc %s from %s %s: %d textures' % (set_name, date, ver, len(items)), flush=True)
     write_index(out_dir, 'dc', index)
     return index
+
+
+def dc_level_blob(root, build, set_name):
+    """The decompressed level file <set_name>.LZS/.ROM from the disc sources.py took it from (its index row's build,
+    '<date> <version> (<disc folder>)'), under the --dc folder root; None if that disc is not there."""
+    from gdfs import Disc
+    import lzs
+    label = re.search(r'\((.*)\)$', build).group(1)
+    for d in [root] + [os.path.join(root, label)]:
+        if os.path.basename(os.path.normpath(d)) == label and os.path.isdir(d):
+            disc = Disc(d)
+            for name in sorted(disc.files):
+                if name in (set_name + '.LZS', set_name + '.ROM'):
+                    raw = disc.get(name)
+                    return lzs.decode(raw) if name.endswith('.LZS') else raw
+    return None
 
 
 def main():

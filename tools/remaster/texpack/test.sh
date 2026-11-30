@@ -1,7 +1,11 @@
 #!/bin/sh
 # tools/remaster/texpack/test.sh — checks of the texture pack tools and the renderer's pack overlay (no disc data needed):
 #   1. test/test_matcher.py: orientations, non-integer / non-uniform scales, sub-rectangles, determinism, selection, alpha
-#   2. test/pack_layer: RHLETextureCache (Rush2049-Mac RenderHLE) takes a key from the pack before the resources folder
+#      test/test_screens.py: the screens set (capture bookkeeping, its source sets, the colour bleed; the captured table
+#      itself when $RUSH_N64_TABLES holds one)
+#      test/test_byname.py: the screens set by name (N64 records and keys, the animation tables, placement, colour fit)
+#   2. tools/dc/test_pvrtex.py: the Dreamcast texture decoder (made-up textures; your discs too with RUSH_DC_DISCS=DIR)
+#   3. test/pack_layer: RHLETextureCache (Rush2049-Mac RenderHLE) takes a key from the pack before the resources folder
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../../.." && pwd)
@@ -14,14 +18,11 @@ fi
 [ -n "${PY3:-}" ] || { echo "error: no python3 with numpy, Pillow and opencv-python (set PY3)"; exit 2; }
 OUT=${GC_BUILD_DIR:-/tmp/texpack-test}
 mkdir -p "$OUT"
-# the renderer with the remaster pack support: this tree's when renderer.patch is applied, else a patched copy of RenderHLE
-SRC="$ROOT/Rush2049-Mac/Sources/RenderHLE"
-if ! grep -q setTexturePack "$SRC/RHLETextureCache.swift"; then
-  T="$OUT/patched"; rm -rf "$T"; mkdir -p "$T/Rush2049-Mac/Sources"; cp -R "$SRC" "$T/Rush2049-Mac/Sources/"
-  git init -q "$T"; (cd "$T" && git apply --include='Rush2049-Mac/Sources/RenderHLE/*' "$HERE/../renderer.patch")
-  SRC="$T/Rush2049-Mac/Sources/RenderHLE"
-fi
 "$PY3" "$HERE/test/test_matcher.py"
+"$PY3" "$HERE/test/test_screens.py"
+"$PY3" "$HERE/test/test_byname.py"
+"$PY3" "$ROOT/tools/dc/test_pvrtex.py"
+SRC=$("$HERE/../renderhle_src.sh" "$OUT")   # the renderer with tools/remaster/renderer.patch
 swiftc -O -swift-version 5 -o "$OUT/pack_layer" "$SRC"/*.swift "$HERE/test/pack_layer/main.swift" \
     -framework Metal -framework CoreGraphics -framework ImageIO 2>/dev/null
 "$OUT/pack_layer"
